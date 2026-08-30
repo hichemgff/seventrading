@@ -2224,10 +2224,12 @@ async function enterApp(user){
     runBootSequence();
   }
   userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
-  initMonths();
-  renderVault();
-  renderHome();
+  // Un rendu qui echoue ne doit jamais retenir l'utilisateur sur l'ecran
+  // de connexion : on masque d'abord, on dessine ensuite.
   document.getElementById('login-overlay').style.display='none';
+  try{ initMonths(); }catch(e){ console.error('initMonths:',e) }
+  try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
+  try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
   setTxt('hud-user',user.email.split('@')[0]);
   if(userDataCache.setup){
     setTxt('hud-instrument',userDataCache.setup.instrument||'—');
@@ -4843,7 +4845,9 @@ function renderHome(){
     const e=document.getElementById(id); if(!e)return;
     e.textContent=money(v);
     e.classList.remove('green','red');
-    e.classList.add(v>0?'green':v<0?'red':'');
+    // classList.add('') leve une SyntaxError : on n'ajoute rien a zero.
+    if(v>0)e.classList.add('green');
+    else if(v<0)e.classList.add('red');
   };
   // ─── Performance ───
   const dPL=sum(dayS);
