@@ -966,6 +966,35 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:rgba(232,222,196,.42);text-transform:uppercase}
 .creed b{color:var(--gold-lit);font-weight:700}
 .creed i{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.55}
+
+/* ─── Équation du risque dans la journée ─── */
+.drisk{border:1px solid var(--hud-border2);border-radius:3px;background:rgba(0,0,0,.22);overflow:hidden;transition:border-color .2s}
+.drisk.has{border-color:rgba(212,175,55,.3)}
+.drisk-head{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;user-select:none;transition:background .18s}
+.drisk-head:hover{background:rgba(212,175,55,.05)}
+.drisk-chev{color:var(--gold);font-size:11px;transition:transform .22s;display:inline-block}
+.drisk.open .drisk-chev{transform:rotate(90deg)}
+.drisk-title{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:2.6px;color:var(--gold-lit);text-transform:uppercase}
+.drisk-count{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);
+  background:rgba(255,255,255,.04);border:1px solid var(--hud-border2);padding:2px 9px;border-radius:9px}
+.drisk.has .drisk-count{color:var(--gold-lit);border-color:rgba(212,175,55,.3);background:rgba(212,175,55,.08)}
+.drisk-saved{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;color:var(--green);
+  text-transform:uppercase;opacity:0;transition:opacity .25s}
+.drisk-saved.show{opacity:1}
+.drisk-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.drisk.open .drisk-body{max-height:2400px}
+.drisk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:9px;padding:4px 14px 14px}
+.rcell{display:flex;flex-direction:column;gap:6px;border:1px solid var(--hud-border2);border-left:2px solid rgba(255,255,255,.08);
+  border-radius:2px;padding:9px 11px;background:rgba(0,0,0,.3);transition:all .18s}
+.rcell:hover{border-color:rgba(212,175,55,.26)}
+.rcell.filled{border-left-color:var(--gold);background:rgba(212,175,55,.045)}
+.rcell-top{display:flex;align-items:baseline;gap:7px;font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.rcell.filled .rcell-top{color:var(--gold-lit)}
+.rcell-top b{font-family:'Share Tech Mono',monospace;font-weight:400;font-size:9px;opacity:.55}
+.rcell-in{width:100%;min-height:30px;background:transparent;border:none;outline:none;resize:none;overflow:hidden;
+  color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13.5px;line-height:1.45;padding:0}
+.rcell-in::placeholder{color:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
@@ -1437,9 +1466,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <div class="acc-page-title" id="acc-page-title">—</div>
       <div class="acc-life" id="acc-life"></div>
     </div>
-    <div class="section-title">Équation du Risque — 12 Paramètres</div>
-    <div id="risk-panel"></div>
-    <div class="section-title" style="margin-top:34px">Suivi du Compte</div>
     <div id="account-page-host"></div>
   </div>
 </div>
@@ -3344,6 +3370,7 @@ function renderDays(){
           ${[1,2,3,4,5,6,7,8,9,10].map(n=>{let cls='';if(d.score>=n){if(d.score<=3)cls='active-low';else if(d.score<=6)cls='active-mid';else cls='active-high'}return `<div class="score-cell ${cls}" onclick="setScore(${i},${n})">${n}</div>`}).join('')}
         </div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${d.notes||''}</textarea></div>
+        <div class="day-field day-field-full">${dayRiskHTML(i,d)}</div>
       </div>
     </div>`;
   }).join('');
@@ -4496,7 +4523,6 @@ function openAccountPage(name){
   document.getElementById('acc-page-title').textContent=
     (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
   renderAccountLife(acc,name);
-  renderRisk(name);
   switchView('account');
 }
 // Lifecycle dates: when the account was opened, and how it ended.
@@ -4542,54 +4568,6 @@ const RISK_PARAMS=[
   {id:'branche',     name:"Branche de l'arbre",   hint:'Palier DCA en cours.',                        opts:['T4 et au-delà','T2 – T3','T1']},
   {id:'macro',       name:'Contexte macro',       hint:'News, politique, événement à risque.',        opts:['News majeure','Calme relatif','Dégagé']}
 ];
-function riskOf(name){
-  const acc=getUserData().accounts[name];
-  if(!acc)return{};
-  if(!acc.risk)acc.risk={};
-  return acc.risk;
-}
-function renderRisk(name){
-  const r=riskOf(name);
-  const filled=RISK_PARAMS.filter(p=>r[p.id]&&String(r[p.id].txt||'').trim()).length;
-  document.getElementById('risk-panel').innerHTML=
-    '<div class="risk-bar">'+
-      '<div class="risk-count">'+filled+' / '+RISK_PARAMS.length+' paramètres notés</div>'+
-      '<button class="risk-save" id="risk-save" onclick="saveRisk(\''+name+'\')">Enregistrer</button>'+
-    '</div>'+
-    '<div class="risk-grid">'+RISK_PARAMS.map(function(p,i){
-      const cur=r[p.id]||{};
-      return '<div class="risk-card">'+
-        '<div class="risk-num">'+String(i+1).padStart(2,'0')+'</div>'+
-        '<div class="risk-name">'+p.name+'</div>'+
-        '<textarea class="risk-note" data-param="'+p.id+'" placeholder="Ta lecture du jour…">'+esc(cur.txt||'')+'</textarea>'+
-      '</div>';
-    }).join('')+'</div>'+
-    '<div class="risk-bar bottom">'+
-      '<button class="risk-save" onclick="saveRisk(\''+name+'\')">Enregistrer l\'équation</button>'+
-    '</div>';
-}
-async function saveRisk(name){
-  const data=ensureAccountingShape(getUserData());
-  const acc=data.accounts[name]; if(!acc)return;
-  if(!acc.risk)acc.risk={};
-  document.querySelectorAll('#risk-panel .risk-note').forEach(function(t){
-    const id=t.dataset.param;
-    acc.risk[id]=Object.assign({},acc.risk[id],{txt:t.value});
-  });
-  acc.riskSavedAt=new Date().toISOString();
-  await saveUserData(data);
-  document.querySelectorAll('#risk-panel .risk-save').forEach(function(btn){
-    const label=btn.textContent;
-    btn.classList.add('ok'); btn.textContent='✓ Enregistré';
-    setTimeout(function(){btn.classList.remove('ok');btn.textContent=label},1800);
-  });
-  const c=document.querySelector('#risk-panel .risk-count');
-  if(c){
-    const r=riskOf(name);
-    const filled=RISK_PARAMS.filter(p=>r[p.id]&&String(r[p.id].txt||'').trim()).length;
-    c.textContent=filled+' / '+RISK_PARAMS.length+' paramètres notés';
-  }
-}
 
 
 /* Champ de chandeliers de l'écran d'accès — bâti une fois, purement décoratif. */
@@ -4616,6 +4594,64 @@ async function saveRisk(name){
   build(document.getElementById('candles-login'),46);
   build(document.getElementById('candles-boot'),46);
 })();
+
+/* ─── Équation du risque, au niveau de la journée ───
+   Elle se rejoue chaque séance : elle vit donc sur la journée, pas sur le
+   compte. Chaque note s'enregistre a la volee, sans bouton. */
+function dayRiskCount(d){
+  const r=d.risk||{};
+  return RISK_PARAMS.filter(p=>String(r[p.id]||'').trim()).length;
+}
+function dayRiskHTML(i,d){
+  const r=d.risk||{};
+  const n=dayRiskCount(d);
+  return '<div class="drisk'+(n?' has':'')+'" id="drisk-'+i+'">'+
+    '<div class="drisk-head" onclick="toggleDayRisk('+i+')">'+
+      '<span class="drisk-chev">▸</span>'+
+      '<span class="drisk-title">Équation du risque</span>'+
+      '<span class="drisk-count" id="drisk-n-'+i+'">'+n+' / '+RISK_PARAMS.length+'</span>'+
+      '<span class="drisk-saved" id="drisk-ok-'+i+'">✓ enregistré</span>'+
+    '</div>'+
+    '<div class="drisk-body">'+
+      '<div class="drisk-grid">'+RISK_PARAMS.map(function(p,k){
+        const v=String(r[p.id]||'');
+        return '<label class="rcell'+(v.trim()?' filled':'')+'" id="rcell-'+i+'-'+p.id+'">'+
+          '<span class="rcell-top"><b>'+String(k+1).padStart(2,'0')+'</b>'+p.name+'</span>'+
+          '<textarea class="rcell-in" rows="1" placeholder="—" '+
+            'oninput="updateDayRisk('+i+',\''+p.id+'\',this)">'+esc(v)+'</textarea>'+
+        '</label>';
+      }).join('')+'</div>'+
+    '</div>'+
+  '</div>';
+}
+function toggleDayRisk(i){
+  const el=document.getElementById('drisk-'+i);
+  if(el)el.classList.toggle('open');
+}
+let driskTimer=null;
+function updateDayRisk(i,param,el){
+  const data=getUserData();
+  const day=data.accounts[currentAccount][currentPhase].days[i];
+  if(!day.risk)day.risk={};
+  day.risk[param]=el.value;
+  // Hauteur suivant le contenu, sans re-rendu : le focus reste dans le champ.
+  el.style.height='auto';
+  el.style.height=Math.max(30,el.scrollHeight)+'px';
+  const cell=document.getElementById('rcell-'+i+'-'+param);
+  if(cell)cell.classList.toggle('filled',!!el.value.trim());
+  const n=dayRiskCount(day);
+  const cnt=document.getElementById('drisk-n-'+i);
+  if(cnt)cnt.textContent=n+' / '+RISK_PARAMS.length;
+  const wrap=document.getElementById('drisk-'+i);
+  if(wrap)wrap.classList.toggle('has',n>0);
+  saveUserData(data);
+  const ok=document.getElementById('drisk-ok-'+i);
+  if(ok){
+    clearTimeout(driskTimer);
+    ok.classList.add('show');
+    driskTimer=setTimeout(function(){ok.classList.remove('show')},1400);
+  }
+}
 </script>
 </body>
 </html>
