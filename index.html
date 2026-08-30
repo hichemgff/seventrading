@@ -283,6 +283,32 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
 .chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
+/* ═══ ASSISTANT NOUVEAU COMPTE ═══ */
+.wiz-track{height:2px;background:rgba(255,255,255,.06)}
+.wiz-track-fill{height:100%;background:var(--cyan);box-shadow:0 0 10px var(--cyan-glow);transition:width .3s ease}
+.wiz-step{display:none}
+.wiz-step.active{display:block}
+.wiz-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
+.wiz-hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.wiz-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wiz-sizes .onb-choice{padding:20px 8px;text-align:center;cursor:pointer}
+.wiz-sizes .onb-choice-val{font-size:20px}
+.wiz-in{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--hud-border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:15px;padding:11px 13px;border-radius:2px;outline:none}
+.wiz-in:focus{border-color:var(--cyan);background:rgba(255,136,0,.05)}
+.wiz-in.big{font-size:30px;color:var(--cyan);border:none;border-bottom:1px solid var(--hud-border);border-radius:0;padding:6px 0;background:transparent}
+.wiz-in.small{width:130px;text-align:right;font-size:16px;color:var(--cyan)}
+.wiz-money{display:flex;align-items:baseline;gap:8px}
+.wiz-money span{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--muted)}
+.wiz-stepper{display:flex;align-items:center;gap:18px}
+.wiz-pm{width:44px;height:44px;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);font-size:22px;border-radius:2px;cursor:pointer;line-height:1;transition:all .18s}
+.wiz-pm:hover{border-color:var(--cyan);background:var(--cyan-dim)}
+.wiz-days{display:flex;align-items:baseline;gap:8px;font-family:'Share Tech Mono',monospace;font-size:34px;color:var(--cyan)}
+.wiz-days small{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.wiz-rule{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--hud-border2)}
+.wiz-rule-name{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--cyan);text-transform:uppercase}
+.wiz-rule-sub{font-size:11px;color:var(--muted);margin-top:3px}
+@media(max-width:560px){.wiz-sizes{grid-template-columns:repeat(2,1fr)}}
+
 /* ═══ SETUP / NOTES / FICHE COMPTE ═══ */
 .note-area{width:100%;min-height:120px;background:rgba(0,0,0,.25);border:1px solid var(--hud-border2);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.6;padding:12px 14px;border-radius:3px;outline:none;resize:vertical}
 .note-area:focus{border-color:var(--cyan);background:rgba(255,136,0,.04)}
@@ -293,6 +319,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-back{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:8px 15px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .18s}
 .acc-back:hover{border-color:var(--cyan);color:var(--cyan)}
 .acc-page-title{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase}
+.acc-life{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.acc-life b{display:block;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.4px;color:var(--muted);opacity:.7;margin-bottom:2px;text-transform:uppercase}
+.acc-life .d-ok{color:var(--green)}.acc-life .d-ko{color:var(--red)}.acc-life .d-new{color:var(--cyan)}
 /* The account detail box is the modal's own markup, relocated into the page:
    every id stays intact so the existing tracking code keeps working. */
 #account-page-host .modal{max-width:none;max-height:none;overflow:visible;box-shadow:none;border-color:var(--hud-border)}
@@ -1048,14 +1077,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <button class="phase-btn active" id="btn-f">PHASE 02 — FUNDED PAYOUT</button>
   </div>
 
-  <div class="section-title" id="metrics-title">Global Metrics — Funded Phase</div>
-  <div class="metrics-grid">
-    <div class="metric-card"><div class="metric-label">Active Accounts</div><div class="metric-value">5 / 5</div><div class="metric-sub">LucidFlex 50K</div></div>
-    <div class="metric-card"><div class="metric-label" id="m2-label">Daily Target / Account</div><div class="metric-value gold" id="m2-val">$250</div><div class="metric-sub" id="m2-sub">Per account per day</div></div>
-    <div class="metric-card"><div class="metric-label" id="m3-label">Total Daily Target</div><div class="metric-value green" id="m3-val">$1,250</div><div class="metric-sub" id="m3-sub">5 accounts × $250</div></div>
-    <div class="metric-card"><div class="metric-label" id="m4-label">Days to Payout</div><div class="metric-value" id="m4-val">5</div><div class="metric-sub" id="m4-sub">Qualifying days needed</div></div>
-  </div>
-
   <div class="section-title">Accounts Tracking <button onclick="addAccount()" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">+ AJOUTER COMPTE</button></div>
   <div class="accounts-grid" id="accounts-grid"></div>
 
@@ -1185,6 +1206,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="acc-page-bar">
       <button class="acc-back" onclick="closeAccountPage()">← Retour</button>
       <div class="acc-page-title" id="acc-page-title">—</div>
+      <div class="acc-life" id="acc-life"></div>
     </div>
     <div id="account-page-host"></div>
     <div class="section-title" style="margin-top:32px">Équation du Risque — 12 Paramètres</div>
@@ -1318,37 +1340,79 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 <!-- SIZE PICKER POPUP -->
 <div class="modal-overlay" id="size-picker-overlay" style="z-index:2500">
-  <div class="modal" style="max-width:480px">
+  <div class="modal" style="max-width:560px">
     <div class="modal-header">
       <div>
         <div class="modal-title">NOUVEAU COMPTE</div>
-        <div class="modal-sub">Sélectionne la taille du compte</div>
+        <div class="modal-sub" id="wiz-sub">Taille du compte</div>
       </div>
       <button class="modal-close" onclick="closeSizePicker()">×</button>
     </div>
+    <div class="wiz-track"><div class="wiz-track-fill" id="wiz-fill"></div></div>
     <div class="modal-body" style="padding:24px 28px">
-      <div style="font-family:'Orbitron',sans-serif;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:14px">TAILLE DU COMPTE</div>
-      <div class="onb-choices" id="size-picker-choices" style="grid-template-columns:repeat(4,1fr);gap:10px">
-        <div class="onb-choice" data-val="25000" style="padding:18px 8px">
-          <div class="onb-choice-val" style="font-size:20px">$25K</div>
-          <div class="onb-choice-label">Starter</div>
+
+      <div class="wiz-step" data-step="0">
+        <div class="wiz-label">Taille du compte</div>
+        <div class="wiz-sizes" id="size-picker-choices">
+          <div class="onb-choice" data-val="25000"><div class="onb-choice-val">$25K</div></div>
+          <div class="onb-choice" data-val="50000"><div class="onb-choice-val">$50K</div></div>
+          <div class="onb-choice" data-val="100000"><div class="onb-choice-val">$100K</div></div>
+          <div class="onb-choice" data-val="150000"><div class="onb-choice-val">$150K</div></div>
         </div>
-        <div class="onb-choice" data-val="50000" style="padding:18px 8px">
-          <div class="onb-choice-val" style="font-size:20px">$50K</div>
-          <div class="onb-choice-label">Standard</div>
-        </div>
-        <div class="onb-choice" data-val="100000" style="padding:18px 8px">
-          <div class="onb-choice-val" style="font-size:20px">$100K</div>
-          <div class="onb-choice-label">Pro</div>
-        </div>
-        <div class="onb-choice" data-val="150000" style="padding:18px 8px">
-          <div class="onb-choice-val" style="font-size:20px">$150K</div>
-          <div class="onb-choice-label">Elite</div>
-        </div>
+        <div class="wiz-hint">Autre taille</div>
+        <input class="wiz-in" type="number" id="wiz-size-custom" placeholder="Ex: 75000" oninput="wizCustomSize(this.value)"/>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
-        <button class="settings-btn" style="background:transparent;border:1px solid var(--hud-border);color:var(--muted)" onclick="closeSizePicker()">ANNULER</button>
-        <button class="settings-btn settings-btn-primary" id="size-picker-confirm" onclick="confirmSizePicker()">CRÉER LE COMPTE</button>
+
+      <div class="wiz-step" data-step="1">
+        <div class="wiz-label">Prop firm</div>
+        <input class="wiz-in" type="text" id="wiz-firm" list="propfirm-list" autocomplete="off" placeholder="TakeProfitTrader, Apex, TradeDay…"/>
+        <div class="wiz-label" style="margin-top:20px">Nom du compte</div>
+        <input class="wiz-in" type="text" id="wiz-name" autocomplete="off" placeholder="Ex: Apex 50K n°2"/>
+        <div class="wiz-hint">Laisse vide pour garder l'identifiant automatique.</div>
+      </div>
+
+      <div class="wiz-step" data-step="2">
+        <div class="wiz-label">Objectif total challenge</div>
+        <div class="wiz-money"><span>$</span><input class="wiz-in big" type="number" id="wiz-ctarget"/></div>
+        <div class="wiz-hint">Montant à atteindre pour valider l'évaluation.</div>
+      </div>
+
+      <div class="wiz-step" data-step="3">
+        <div class="wiz-label">Objectif journalier</div>
+        <div class="wiz-money"><span>$</span><input class="wiz-in big" type="number" id="wiz-dtarget"/></div>
+        <div class="wiz-hint" id="wiz-dtarget-hint">Cible de gain par séance.</div>
+      </div>
+
+      <div class="wiz-step" data-step="4">
+        <div class="wiz-label">Jours d'objectif à atteindre</div>
+        <div class="wiz-stepper">
+          <button class="wiz-pm" onclick="wizDays(-1)">−</button>
+          <div class="wiz-days"><span id="wiz-days-val">5</span><small>jours</small></div>
+          <button class="wiz-pm" onclick="wizDays(1)">+</button>
+        </div>
+        <div class="wiz-hint">Nombre de séances gagnantes requises.</div>
+      </div>
+
+      <div class="wiz-step" data-step="5">
+        <div class="wiz-label">Rules of engagement</div>
+        <div class="wiz-rule">
+          <div><div class="wiz-rule-name">Clip size</div><div class="wiz-rule-sub">Contrats max par trade</div></div>
+          <input class="wiz-in small" type="number" id="wiz-clip" min="1"/>
+        </div>
+        <div class="wiz-rule">
+          <div><div class="wiz-rule-name">Drawdown</div><div class="wiz-rule-sub">Perte totale tolérée</div></div>
+          <input class="wiz-in small" type="number" id="wiz-dd"/>
+        </div>
+        <div class="wiz-rule">
+          <div><div class="wiz-rule-name">Daily Loss Limit</div><div class="wiz-rule-sub">Stop trading si atteint</div></div>
+          <input class="wiz-in small" type="number" id="wiz-dll"/>
+        </div>
+        <div class="wiz-hint">Valeurs suggérées d'après la taille du compte — ajuste-les selon ta prop firm.</div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px">
+        <button class="settings-btn" style="background:transparent;border:1px solid var(--hud-border);color:var(--muted)" id="wiz-back" onclick="wizBack()">← RETOUR</button>
+        <button class="settings-btn settings-btn-primary" id="size-picker-confirm" onclick="wizNext()">SUIVANT →</button>
       </div>
     </div>
   </div>
@@ -2000,30 +2064,34 @@ function applyPhase(phase){
     });
     targetAvg=Math.round(targetTotal/accCount);
   }
-  // Metrics
-  document.getElementById('metrics-title').textContent='Global Metrics — '+(phase==='challenge'?'Challenge':'Funded')+' Phase';
+  // Metrics — the dashboard block is currently removed from the page, so every
+  // write is optional and stays scoped to the dashboard view.
+  const mSet=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt};
+  mSet('metrics-title','Global Metrics — '+(phase==='challenge'?'Challenge':'Funded')+' Phase');
+  const noAcc='No active accounts';
   if(phase==='challenge'){
-    document.getElementById('m2-label').textContent='Target / Account';
-    document.getElementById('m2-val').textContent=accCount>0?'$'+targetAvg.toLocaleString('en-US'):'—';
-    document.getElementById('m2-sub').textContent=accCount>0?'Average per account':'No active accounts';
-    document.getElementById('m3-label').textContent='Total Target';
-    document.getElementById('m3-val').textContent=accCount>0?'$'+targetTotal.toLocaleString('en-US'):'—';
-    document.getElementById('m3-sub').textContent=accCount>0?accCount+' accounts cumulative':'No active accounts';
-    document.getElementById('m4-label').textContent='Target Window';
-    document.getElementById('m4-val').textContent=accCount>0?'1 WEEK':'—';
-    document.getElementById('m4-sub').textContent=accCount>0?'Lundi → Vendredi':'No active accounts';
+    mSet('m2-label','Target / Account');
+    mSet('m2-val',accCount>0?'$'+targetAvg.toLocaleString('en-US'):'—');
+    mSet('m2-sub',accCount>0?'Average per account':noAcc);
+    mSet('m3-label','Total Target');
+    mSet('m3-val',accCount>0?'$'+targetTotal.toLocaleString('en-US'):'—');
+    mSet('m3-sub',accCount>0?accCount+' accounts cumulative':noAcc);
+    mSet('m4-label','Target Window');
+    mSet('m4-val',accCount>0?'1 WEEK':'—');
+    mSet('m4-sub',accCount>0?'Lundi → Vendredi':noAcc);
   } else {
-    document.getElementById('m2-label').textContent='Daily Target / Account';
-    document.getElementById('m2-val').textContent=accCount>0?'$'+targetAvg.toLocaleString('en-US'):'—';
-    document.getElementById('m2-sub').textContent=accCount>0?'Average per account per day':'No active accounts';
-    document.getElementById('m3-label').textContent='Total Daily Target';
-    document.getElementById('m3-val').textContent=accCount>0?'$'+targetTotal.toLocaleString('en-US'):'—';
-    document.getElementById('m3-sub').textContent=accCount>0?accCount+' accounts cumulative':'No active accounts';
-    document.getElementById('m4-label').textContent='Days to Payout';
-    document.getElementById('m4-val').textContent=accCount>0?'5':'—';
-    document.getElementById('m4-sub').textContent=accCount>0?'Qualifying days needed':'No active accounts';
+    mSet('m2-label','Daily Target / Account');
+    mSet('m2-val',accCount>0?'$'+targetAvg.toLocaleString('en-US'):'—');
+    mSet('m2-sub',accCount>0?'Average per account per day':noAcc);
+    mSet('m3-label','Total Daily Target');
+    mSet('m3-val',accCount>0?'$'+targetTotal.toLocaleString('en-US'):'—');
+    mSet('m3-sub',accCount>0?accCount+' accounts cumulative':noAcc);
+    mSet('m4-label','Days to Payout');
+    mSet('m4-val',accCount>0?'5':'—');
+    mSet('m4-sub',accCount>0?'Qualifying days needed':noAcc);
   }
-  document.querySelector('.metric-card .metric-value').textContent=accCount+' / '+accCount;
+  const activeCell=document.querySelector('#view-dashboard .metric-card .metric-value');
+  if(activeCell)activeCell.textContent=accCount+' / '+accCount;
   renderAccounts();
   // Toggle "+ AJOUTER COMPTE" button visibility based on phase (only in challenge)
   const addBtn=document.querySelector('.section-title button[onclick="addAccount()"]');
@@ -2559,24 +2627,97 @@ function renderAccounts(){
 
 let pickedSize=0;
 function addAccount(){
-  // Open size picker popup
-  pickedSize=0;
+  wizStep=0;
+  wizState={size:0,firm:'',name:'',cTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.remove('selected'));
+  const d=getUserData();
+  wizState.firm=(d.setup&&d.setup.broker&&d.setup.broker!=='—')?d.setup.broker:'';
+  wizState.cTarget=(d.setup&&d.setup.challengeTarget)||3000;
+  document.getElementById('wiz-size-custom').value='';
   document.getElementById('size-picker-overlay').classList.add('active');
+  renderWiz();
 }
 function closeSizePicker(){
   document.getElementById('size-picker-overlay').classList.remove('active');
   pickedSize=0;
+}
+let wizStep=0;
+let wizState={size:0,firm:'',name:'',cTarget:3000,dTarget:0,days:5,clip:3,dd:0,dll:0};
+const WIZ_TITLES=['Taille du compte','Prop firm & nom','Objectif total challenge','Objectif journalier',"Jours d'objectif",'Rules of engagement'];
+
+function renderWiz(){
+  document.querySelectorAll('.wiz-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step,10)===wizStep));
+  document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+WIZ_TITLES[wizStep];
+  document.getElementById('wiz-fill').style.width=Math.round((wizStep+1)/WIZ_TITLES.length*100)+'%';
+  document.getElementById('wiz-back').style.visibility=wizStep===0?'hidden':'visible';
+  document.getElementById('size-picker-confirm').textContent=wizStep===WIZ_TITLES.length-1?'CRÉER LE COMPTE':'SUIVANT →';
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v};
+  set('wiz-firm',wizState.firm);
+  set('wiz-name',wizState.name);
+  set('wiz-ctarget',wizState.cTarget);
+  set('wiz-dtarget',wizState.dTarget);
+  set('wiz-clip',wizState.clip);
+  set('wiz-dd',wizState.dd);
+  set('wiz-dll',wizState.dll);
+  document.getElementById('wiz-days-val').textContent=wizState.days;
+  const h=document.getElementById('wiz-dtarget-hint');
+  if(h)h.textContent=wizState.days>0
+    ? 'Cible de gain par séance — '+wizState.days+' jours à ce rythme couvrent $'+(wizState.dTarget*wizState.days).toLocaleString('en-US')+'.'
+    : 'Cible de gain par séance.';
+}
+// Suggested limits scale with the account size; the user adjusts them to match
+// the prop firm's real rules on the last step.
+function wizApplySize(size){
+  wizState.size=size;
+  wizState.dTarget=getFundedDailyTarget(size,Math.round(wizState.cTarget/Math.max(1,wizState.days)));
+  wizState.dd=Math.round(size*0.04);
+  wizState.dll=Math.round(size*0.02);
+}
+function wizCustomSize(v){
+  const n=parseInt(v,10)||0;
+  if(!n)return;
+  document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.remove('selected'));
+  wizApplySize(n);
+  pickedSize=n;
+}
+function wizDays(delta){
+  wizState.days=Math.max(1,Math.min(60,wizState.days+delta));
+  renderWiz();
+}
+function wizReadStep(){
+  const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+  if(wizStep===1){wizState.firm=val('wiz-firm').trim();wizState.name=val('wiz-name').trim()}
+  if(wizStep===2)wizState.cTarget=parseFloat(val('wiz-ctarget'))||0;
+  if(wizStep===3)wizState.dTarget=parseFloat(val('wiz-dtarget'))||0;
+  if(wizStep===5){
+    wizState.clip=parseInt(val('wiz-clip'),10)||1;
+    wizState.dd=parseFloat(val('wiz-dd'))||0;
+    wizState.dll=parseFloat(val('wiz-dll'))||0;
+  }
+}
+function wizBack(){
+  wizReadStep();
+  if(wizStep>0){wizStep--;renderWiz()}
+}
+function wizNext(){
+  wizReadStep();
+  if(wizStep===0&&!wizState.size){alert('Sélectionne une taille de compte');return}
+  if(wizStep===2&&wizState.cTarget<=0){alert("Renseigne l'objectif total du challenge");return}
+  if(wizStep===3&&wizState.dTarget<=0){alert("Renseigne l'objectif journalier");return}
+  if(wizStep<WIZ_TITLES.length-1){wizStep++;renderWiz();return}
+  createAccountFromWizard();
 }
 // Size picker choice clicks
 document.getElementById('size-picker-choices').addEventListener('click',function(e){
   const choice=e.target.closest('.onb-choice');if(!choice)return;
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.remove('selected'));
   choice.classList.add('selected');
-  pickedSize=parseInt(choice.dataset.val)||0;
+  document.getElementById('wiz-size-custom').value='';
+  wizApplySize(parseInt(choice.dataset.val,10)||0);
+  pickedSize=wizState.size;
+  renderWiz();
 });
-function confirmSizePicker(){
-  if(!pickedSize){alert('Sélectionne une taille de compte');return;}
+function createAccountFromWizard(){
   const data=getUserData();
   const suffix=currentPhase==='challenge'?'-C':'-F';
   const existingNums=Object.keys(data.accounts)
@@ -2585,14 +2726,25 @@ function confirmSizePicker(){
     .filter(n=>!isNaN(n))
     .sort((a,b)=>a-b);
   const next=existingNums.length?existingNums[existingNums.length-1]+1:1;
-  const name='ACC-'+String(next).padStart(2,'0')+suffix;
-  const cTarget=data.setup&&data.setup.challengeTarget?data.setup.challengeTarget:3000;
-  const fTarget=getFundedDailyTarget(pickedSize, data.setup&&data.setup.fundedTarget);
-  data.accounts[name]={
-    phase:currentPhase,state:'active',size:pickedSize,
-    propFirm:(data.setup&&data.setup.broker)||'—',
-    challenge:{target:cTarget,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fTarget,days:Array(5).fill(0).map(()=>emptyDay())}
+  const id='ACC-'+String(next).padStart(2,'0')+suffix;
+  const money=v=>'$'+Number(v||0).toLocaleString('en-US');
+  data.accounts[id]={
+    phase:currentPhase,state:'active',size:wizState.size,
+    createdAt:new Date().toISOString(),
+    propFirm:wizState.firm||'—',
+    displayName:wizState.name||'',
+    drawdown:wizState.dd,
+    dailyLoss:wizState.dll,
+    clipSize:wizState.clip,
+    rules:[
+      {label:'CLIP SIZE',value:String(wizState.clip),desc:'contrats max par trade',kind:'clip'},
+      {label:'DRAWDOWN',value:money(wizState.dd),desc:'perte totale tolérée',kind:'danger'},
+      {label:'DAILY LOSS LIMIT',value:money(wizState.dll),desc:'stop trading si atteint',kind:'danger'}
+    ],
+    challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
+               days:Array(wizState.days).fill(0).map(()=>emptyDay())},
+    funded:{target:getFundedDailyTarget(wizState.size,data.setup&&data.setup.fundedTarget),
+            days:Array(5).fill(0).map(()=>emptyDay())}
   };
   saveUserData(data);
   closeSizePicker();
@@ -2613,6 +2765,7 @@ function markChallengePassed(challengeName){
   if(!challengeAcc||challengeAcc.state==='passed')return;
   // Mark the challenge as passed (kept visible with green status)
   challengeAcc.state='passed';
+  challengeAcc.passedAt=new Date().toISOString();
   // Derive the funded account name by swapping -C suffix for -F
   let fundedName;
   if(challengeName.endsWith('-C')){
@@ -2631,6 +2784,7 @@ function markChallengePassed(challengeName){
   data.accounts[fundedName]={
     phase:'funded',
     state:'active',
+    createdAt:new Date().toISOString(),
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||(data.setup&&data.setup.broker)||'—',
     sourceChallengeName:challengeName,
@@ -2651,6 +2805,7 @@ function undoChallengePassed(challengeName){
   const data=getUserData();
   const acc=data.accounts[challengeName];
   if(!acc||acc.state!=='passed')return;
+  delete acc.passedAt;
   // Find the linked funded account (if any)
   const linkedFundedName=Object.keys(data.accounts).find(n=>{
     const f=data.accounts[n];
@@ -4107,8 +4262,29 @@ function openAccountPage(name){
   const acc=getUserData().accounts[name]||{};
   document.getElementById('acc-page-title').textContent=
     (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
+  renderAccountLife(acc,name);
   renderRisk(name);
   switchView('account');
+}
+// Lifecycle dates: when the account was opened, and how it ended.
+function fmtDay(iso){
+  if(!iso)return null;
+  const d=new Date(iso);
+  return isNaN(d)?null:d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+}
+function renderAccountLife(acc,name){
+  const host=document.getElementById('acc-life');
+  if(!host)return;
+  const bits=[];
+  bits.push('<div><b>Créé le</b><span class="d-new">'+(fmtDay(acc.createdAt)||'non renseigné')+'</span></div>');
+  if(acc.passedAt)bits.push('<div><b>Passé le</b><span class="d-ok">'+fmtDay(acc.passedAt)+'</span></div>');
+  if(acc.blownAt)bits.push('<div><b>Cramé le</b><span class="d-ko">'+fmtDay(acc.blownAt)+'</span></div>');
+  const end=acc.passedAt||acc.blownAt;
+  if(acc.createdAt&&end){
+    const days=Math.max(0,Math.round((new Date(end)-new Date(acc.createdAt))/86400000));
+    bits.push('<div><b>Durée</b><span>'+days+' jour'+(days>1?'s':'')+'</span></div>');
+  }
+  host.innerHTML=bits.join('');
 }
 function closeAccountPage(){
   const box=document.querySelector('#account-page-host > .modal');
