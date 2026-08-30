@@ -995,6 +995,55 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .rcell-in{width:100%;min-height:30px;background:transparent;border:none;outline:none;resize:none;overflow:hidden;
   color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13.5px;line-height:1.45;padding:0}
 .rcell-in::placeholder{color:rgba(255,255,255,.16)}
+
+/* ─── Tableau de bord ─── */
+.home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding:26px 28px;margin-bottom:30px;border:1px solid rgba(212,175,55,.2);border-radius:3px;
+  background:linear-gradient(120deg,rgba(18,15,10,.95),rgba(6,6,6,.95));position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-white),var(--gold),transparent)}
+.home-hello{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:2px;color:var(--gold-lit)}
+.home-date{font-family:var(--font-ui);font-size:10px;font-weight:500;letter-spacing:2.6px;color:var(--muted);
+  margin-top:7px;text-transform:uppercase}
+.home-net{text-align:right}
+.home-net-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:var(--muted);text-transform:uppercase}
+.home-net-val{font-family:'Share Tech Mono',monospace;font-size:40px;line-height:1.1;margin-top:5px}
+.home-net-val.green{color:var(--green)}.home-net-val.red{color:var(--red)}
+.home-net-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:30px}
+.kpi{border:1px solid rgba(212,175,55,.16);border-radius:2px;padding:18px 20px;position:relative;overflow:hidden;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));transition:all .2s}
+.kpi::after{content:'';position:absolute;top:-1px;left:-1px;width:13px;height:13px;
+  border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.6}
+.kpi:hover{border-color:rgba(212,175,55,.38);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.kpi-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.4px;color:var(--muted);text-transform:uppercase}
+.kpi-val{font-family:'Share Tech Mono',monospace;font-size:29px;color:var(--gold-lit);margin-top:9px;line-height:1.1}
+.kpi-val.green{color:var(--green)}.kpi-val.red{color:var(--red)}
+.kpi-sub{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px}
+.kpi-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:12px}
+.kpi-bar-fill{height:100%;background:var(--gold-grad);border-radius:2px;transition:width .4s}
+.sec-count{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--gold-lit);
+  background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.28);padding:1px 9px;border-radius:9px;letter-spacing:0}
+.spark-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.home-accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}
+.hacc{border:1px solid rgba(212,175,55,.16);border-radius:2px;padding:16px 18px;cursor:pointer;transition:all .2s;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96))}
+.hacc:hover{border-color:var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.1);transform:translateY(-2px)}
+.hacc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hacc-name{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:1.6px;color:var(--gold-lit)}
+.hacc-tag{font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:1.6px;padding:2px 8px;border-radius:2px;text-transform:uppercase}
+.hacc-tag.c{background:rgba(212,175,55,.12);color:var(--gold-lit);border:1px solid rgba(212,175,55,.35)}
+.hacc-tag.f{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+.hacc-firm{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px}
+.hacc-pl{font-family:'Share Tech Mono',monospace;font-size:23px;color:var(--text);margin-top:12px}
+.hacc-pl.green{color:var(--green)}.hacc-pl.red{color:var(--red)}
+.hacc-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:11px}
+.hacc-bar-fill{height:100%;background:var(--gold-grad);border-radius:2px}
+.hacc-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.kpi-grid{grid-template-columns:1fr}.home-net{text-align:left}.home-net-val{font-size:30px}}
 </style>
 </head>
 <body>
@@ -1251,8 +1300,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 <!-- NAVIGATION DRAWER -->
 <div class="sidebar-scrim" id="sidebar-scrim" onclick="closeSidebar()"></div>
 <nav class="sidebar" id="sidebar">
+  <div class="nav-item active" data-view="home" onclick="switchView('home')">
+    <span class="nav-item-icon">◆</span> Tableau de bord
+  </div>
+  <div class="nav-sep"></div>
   <div class="nav-group">▾ Trading</div>
-  <div class="nav-item active" data-view="dashboard" data-phase="challenge" onclick="openPhase('challenge')">
+  <div class="nav-item" data-view="dashboard" data-phase="challenge" onclick="openPhase('challenge')">
     <span class="nav-item-icon">◆</span> Challenges
   </div>
   <div class="nav-item" data-view="dashboard" data-phase="funded" onclick="openPhase('funded')">
@@ -1327,7 +1380,79 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   </div>
 </div>
 
-<div class="view active" id="view-dashboard">
+<!-- ═══ VIEW · TABLEAU DE BORD ═══ -->
+<div class="view active" id="view-home">
+  <div class="container">
+    <div class="home-hero">
+      <div>
+        <div class="home-hello" id="home-hello">Bonjour</div>
+        <div class="home-date" id="home-date">—</div>
+      </div>
+      <div class="home-net">
+        <div class="home-net-lbl">Bénéfice net global</div>
+        <div class="home-net-val" id="h-net-global">—</div>
+        <div class="home-net-sub" id="h-net-global-sub">Payouts encaissés − dépenses</div>
+      </div>
+    </div>
+
+    <div class="section-title">Performance de Trading</div>
+    <div class="kpi-grid">
+      <div class="kpi" id="k-day">
+        <div class="kpi-lbl">P&L Aujourd'hui</div>
+        <div class="kpi-val" id="h-day">—</div>
+        <div class="kpi-sub" id="h-day-sub">—</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" id="h-day-bar"></div></div>
+      </div>
+      <div class="kpi" id="k-week">
+        <div class="kpi-lbl">P&L Semaine</div>
+        <div class="kpi-val" id="h-week">—</div>
+        <div class="kpi-sub" id="h-week-sub">—</div>
+      </div>
+      <div class="kpi" id="k-month">
+        <div class="kpi-lbl">P&L Mois</div>
+        <div class="kpi-val" id="h-month">—</div>
+        <div class="kpi-sub" id="h-month-sub">—</div>
+      </div>
+      <div class="kpi" id="k-disc">
+        <div class="kpi-lbl">Discipline du Mois</div>
+        <div class="kpi-val" id="h-wr">—</div>
+        <div class="kpi-sub" id="h-wr-sub">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">Argent Réel — Dépenses & Payouts</div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Net du Mois</div>
+        <div class="kpi-val" id="h-net-month">—</div>
+        <div class="kpi-sub" id="h-net-month-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Payouts Encaissés</div>
+        <div class="kpi-val green" id="h-pay">—</div>
+        <div class="kpi-sub" id="h-pay-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Dépenses</div>
+        <div class="kpi-val red" id="h-dep">—</div>
+        <div class="kpi-sub" id="h-dep-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Seuil de Rentabilité</div>
+        <div class="kpi-val" id="h-be">—</div>
+        <div class="kpi-sub" id="h-be-sub">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">Courbe 30 Jours — P&L Cumulé</div>
+    <div class="chart-card"><div id="h-spark"></div></div>
+
+    <div class="section-title">Comptes en Cours <span class="sec-count" id="h-acc-count">0</span></div>
+    <div class="home-accs" id="h-accs"></div>
+  </div>
+</div>
+
+<div class="view" id="view-dashboard">
 <div class="container">
 
   <div class="phase-toggle">
@@ -2101,6 +2226,7 @@ async function enterApp(user){
   userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
   initMonths();
   renderVault();
+  renderHome();
   document.getElementById('login-overlay').style.display='none';
   setTxt('hud-user',user.email.split('@')[0]);
   if(userDataCache.setup){
@@ -4036,7 +4162,8 @@ function switchView(view){
   });
   closeSidebar();
   window.scrollTo(0,0);
-  if(view==='compta-global')renderGlobal();
+  if(view==='home')renderHome();
+  else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
   else if(view==='technique')renderTechnique();
@@ -4651,6 +4778,183 @@ function updateDayRisk(i,param,el){
     ok.classList.add('show');
     driskTimer=setTimeout(function(){ok.classList.remove('show')},1400);
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TABLEAU DE BORD — recapitulatif d'ouverture
+   Deux natures distinctes : le P&L des sessions (performance sur les
+   comptes) et l'argent reel (payouts encaisses moins depenses).
+   ══════════════════════════════════════════════════════════════════ */
+function isoDay(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function weekStartISO(){
+  const d=new Date();
+  const dow=(d.getDay()+6)%7;            // lundi = 0
+  d.setDate(d.getDate()-dow);
+  return isoDay(d);
+}
+// Toutes les sessions datees, tous comptes et toutes phases confondus.
+function allSessions(){
+  const data=getUserData()||{};
+  const out=[];
+  Object.entries(data.accounts||{}).forEach(function(e){
+    const name=e[0],acc=e[1];
+    ['challenge','funded'].forEach(function(ph){
+      const pd=acc[ph];
+      if(!pd||!Array.isArray(pd.days))return;
+      pd.days.forEach(function(d){
+        const date=(d&&d.date||'').trim();
+        if(!date)return;
+        const pl=parseFloat(d.pl)||0;
+        const status=d.status||(d.validated?'validated':'');
+        if(pl===0&&!status)return;
+        out.push({date:date,pl:pl,status:status,account:name,phase:ph});
+      });
+    });
+  });
+  return out.sort(function(a,b){return a.date.localeCompare(b.date)});
+}
+function dailyObjectiveOf(acc){
+  const ph=acc.phase||'challenge';
+  const pd=acc[ph];
+  if(!pd)return 0;
+  if(ph==='funded')return Number(pd.target)||0;
+  if(typeof pd.dailyTarget==='number'&&pd.dailyTarget>0)return pd.dailyTarget;
+  if(typeof pd.dailyAim==='number'&&pd.dailyAim>0)return pd.dailyAim;
+  const n=(pd.days&&pd.days.length)||1;
+  return Math.round((Number(pd.target)||0)/n);
+}
+function renderHome(){
+  const data=ensureAccountingShape(getUserData()||{});
+  const sess=allSessions();
+  const today=isoDay(new Date()), wk=weekStartISO(), mk=today.slice(0,7);
+  const sum=function(list){return list.reduce(function(a,x){return a+x.pl},0)};
+  const dayS=sess.filter(function(x){return x.date===today});
+  const weekS=sess.filter(function(x){return x.date>=wk});
+  const monthS=sess.filter(function(x){return x.date.slice(0,7)===mk});
+
+  const accs=data.accounts||{};
+  const active=Object.entries(accs).filter(function(e){return (e[1].state||'active')==='active'});
+  const objDay=active.reduce(function(a,e){return a+dailyObjectiveOf(e[1])},0);
+
+  document.getElementById('home-hello').textContent='Bonjour'+(currentUser&&currentUser.email?', '+currentUser.email.split('@')[0]:'');
+  document.getElementById('home-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const paint=function(id,v){
+    const e=document.getElementById(id); if(!e)return;
+    e.textContent=money(v);
+    e.classList.remove('green','red');
+    e.classList.add(v>0?'green':v<0?'red':'');
+  };
+  // ─── Performance ───
+  const dPL=sum(dayS);
+  paint('h-day',dPL);
+  document.getElementById('h-day-sub').textContent=objDay>0
+    ? money(dPL)+' / '+money(objDay)+' visé'
+    : (dayS.length?dayS.length+' session'+(dayS.length>1?'s':''):'Aucune session aujourd\'hui');
+  const bar=document.getElementById('h-day-bar');
+  const ratio=objDay>0?Math.max(0,Math.min(1,dPL/objDay)):0;
+  bar.style.width=(ratio*100).toFixed(0)+'%';
+  bar.style.background=dPL<0?'var(--red)':'var(--gold-grad)';
+
+  paint('h-week',sum(weekS));
+  document.getElementById('h-week-sub').textContent=weekS.length+' session'+(weekS.length>1?'s':'')+' depuis lundi';
+  paint('h-month',sum(monthS));
+  document.getElementById('h-month-sub').textContent=monthS.length+' session'+(monthS.length>1?'s':'')+' ce mois';
+
+  const pos=monthS.filter(function(x){return x.pl>0}).length;
+  const neg=monthS.filter(function(x){return x.pl<0}).length;
+  const wr=monthS.length?Math.round(pos/monthS.length*100):0;
+  document.getElementById('h-wr').textContent=monthS.length?wr+' %':'—';
+  document.getElementById('h-wr-sub').textContent=monthS.length
+    ? pos+' positive'+(pos>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':'')
+    : 'Aucune session ce mois';
+
+  // ─── Argent réel ───
+  const exp=data.accounting.expenses, pay=data.accounting.payouts;
+  const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
+  const inMonth=function(l){return l.filter(function(x){return (x.date||'').slice(0,7)===mk})};
+  const payAll=tot(pay,'amount'), depAll=tot(exp,'price');
+  const payM=tot(inMonth(pay),'amount'), depM=tot(inMonth(exp),'price');
+  const netAll=payAll-depAll, netM=payM-depM;
+
+  const ng=document.getElementById('h-net-global');
+  ng.textContent=money(netAll);
+  ng.className='home-net-val '+(netAll>=0?'green':'red');
+  document.getElementById('h-net-global-sub').textContent=
+    money(payAll)+' encaissés − '+money(depAll)+' dépensés';
+
+  paint('h-net-month',netM);
+  document.getElementById('h-net-month-sub').textContent=money(payM)+' − '+money(depM);
+  document.getElementById('h-pay').textContent=money(payAll);
+  document.getElementById('h-pay-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'')+' · '+money(payM)+' ce mois';
+  document.getElementById('h-dep').textContent=money(depAll);
+  document.getElementById('h-dep-sub').textContent=exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':'')+' · '+money(depM)+' ce mois';
+  document.getElementById('h-be').textContent=netAll>=0?'Atteint':money(-netAll);
+  document.getElementById('h-be-sub').textContent=netAll>=0?'Tu es en bénéfice':'Reste à encaisser';
+
+  renderHomeSpark(sess);
+  renderHomeAccounts(active);
+}
+function renderHomeSpark(sess){
+  const host=document.getElementById('h-spark');
+  const days=[];
+  for(var i=29;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(isoDay(d))}
+  const byDay=days.map(function(k){
+    return sess.filter(function(x){return x.date===k}).reduce(function(a,x){return a+x.pl},0);
+  });
+  if(!byDay.some(function(v){return v!==0})){
+    host.innerHTML='<div class="tbl-empty">La courbe apparaîtra dès la première session datée</div>';
+    return;
+  }
+  var c=0; const cum=byDay.map(function(v){return c+=v});
+  const W=1000,H=200,PT=14,PB=26;
+  const lo=Math.min(0,Math.min.apply(null,cum)), hi=Math.max(0,Math.max.apply(null,cum));
+  const span=(hi-lo)||1;
+  const y=function(v){return PT+(1-(v-lo)/span)*(H-PT-PB)};
+  const x=function(i){return i*(W/(days.length-1))};
+  const line=cum.map(function(v,i){return x(i)+','+y(v)}).join(' ');
+  const area=x(0)+','+y(lo)+' '+line+' '+x(days.length-1)+','+y(lo);
+  const last=cum[cum.length-1];
+  const col=last>=0?'var(--green)':'var(--red)';
+  host.innerHTML='<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:560px;height:'+H+'px" preserveAspectRatio="none">'+
+    '<defs><linearGradient id="hspark" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="'+(last>=0?'rgba(34,197,94,.28)':'rgba(229,72,77,.28)')+'"/>'+
+    '<stop offset="100%" stop-color="transparent"/></linearGradient></defs>'+
+    '<line x1="0" y1="'+y(0)+'" x2="'+W+'" y2="'+y(0)+'" stroke="rgba(212,175,55,.22)" stroke-width="1" stroke-dasharray="4 5"/>'+
+    '<polygon points="'+area+'" fill="url(#hspark)"/>'+
+    '<polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<circle cx="'+x(days.length-1)+'" cy="'+y(last)+'" r="4" fill="'+col+'"/>'+
+    '</svg></div>'+
+    '<div class="spark-foot"><span>'+days[0].slice(8)+'/'+days[0].slice(5,7)+'</span>'+
+    '<span>Cumulé 30 jours : <b style="color:'+col+'">'+money(last)+'</b></span>'+
+    '<span>'+days[days.length-1].slice(8)+'/'+days[days.length-1].slice(5,7)+'</span></div>';
+}
+function renderHomeAccounts(active){
+  const host=document.getElementById('h-accs');
+  document.getElementById('h-acc-count').textContent=active.length;
+  if(!active.length){
+    host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun compte actif — ajoute-en un depuis Challenges</div>';
+    return;
+  }
+  host.innerHTML=active.map(function(e){
+    const name=e[0],acc=e[1],ph=acc.phase||'challenge',pd=acc[ph]||{};
+    const days=Array.isArray(pd.days)?pd.days:[];
+    const done=days.reduce(function(a,d){return a+(parseFloat(d.pl)||0)},0);
+    const target=Number(pd.target)||0;
+    const pctv=target>0?Math.max(0,Math.min(100,done/target*100)):0;
+    const qual=days.filter(function(d){return (d.status||(d.validated?'validated':''))==='validated'}).length;
+    return '<div class="hacc" onclick="openPhase(\''+ph+'\');openAccountPage(\''+name+'\')">'+
+      '<div class="hacc-top">'+
+        '<div class="hacc-name">'+esc(acc.displayName||name)+'</div>'+
+        '<span class="hacc-tag '+(ph==='funded'?'f':'c')+'">'+(ph==='funded'?'Financé':'Challenge')+'</span>'+
+      '</div>'+
+      '<div class="hacc-firm">'+esc(acc.propFirm||'—')+' · $'+Math.round((acc.size||0)/1000)+'K</div>'+
+      '<div class="hacc-pl '+(done>0?'green':done<0?'red':'')+'">'+money(done)+'</div>'+
+      '<div class="hacc-bar"><div class="hacc-bar-fill" style="width:'+pctv.toFixed(0)+'%"></div></div>'+
+      '<div class="hacc-foot"><span>'+(target>0?pctv.toFixed(0)+'% de '+money(target):'Pas d\'objectif')+'</span>'+
+      '<span>'+qual+' jour'+(qual>1?'s':'')+' validé'+(qual>1?'s':'')+'</span></div>'+
+    '</div>';
+  }).join('');
 }
 </script>
 </body>
