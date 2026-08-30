@@ -342,27 +342,22 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 #account-page-host .modal-close{display:none}
 
 /* ═══ ÉQUATION DU RISQUE ═══ */
-.risk-verdict{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border:1px solid var(--hud-border);border-radius:4px;padding:20px 24px;margin-bottom:20px;background:linear-gradient(180deg,rgba(10,6,4,.8),rgba(6,4,3,.8))}
-.risk-score{font-family:'Share Tech Mono',monospace;font-size:44px;line-height:1}
-.risk-label{font-family:'Orbitron',sans-serif;font-size:17px;letter-spacing:4px;text-transform:uppercase}
-.risk-go{color:var(--green)}.risk-wait{color:var(--gold)}.risk-stop{color:var(--red)}
-.risk-meter{flex:1;min-width:190px;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
-.risk-meter-fill{height:100%;border-radius:4px;transition:width .3s}
-.risk-clip{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--muted)}
-.risk-clip b{color:var(--cyan);font-size:19px}
+.risk-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.risk-bar.bottom{justify-content:flex-end;margin:20px 0 0}
+.risk-count{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)}
+.risk-save{font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;
+  padding:11px 22px;border-radius:1px;cursor:pointer;transition:all .2s;
+  background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));
+  border:1px solid rgba(212,175,55,.55);color:var(--gold-lit)}
+.risk-save:hover{background:var(--gold-grad);color:#0a0806;box-shadow:0 0 26px rgba(212,175,55,.4)}
+.risk-save.ok{background:var(--green-dim);border-color:var(--green);color:var(--green);box-shadow:none}
 .risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .risk-card{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.75),rgba(6,4,3,.75));padding:15px 17px}
 .risk-num{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
-.risk-name{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase;margin:3px 0 4px}
-.risk-hint{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:11px}
-.risk-opts{display:flex;gap:7px}
-.risk-opt{flex:1;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1px;padding:8px 4px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .16s}
-.risk-opt:hover{border-color:var(--cyan);color:var(--cyan)}
-.risk-opt.on[data-v="2"]{background:var(--green-dim);border-color:var(--green);color:var(--green)}
-.risk-opt.on[data-v="1"]{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
-.risk-opt.on[data-v="0"]{background:var(--red-dim);border-color:var(--red);color:var(--red)}
-.risk-val{width:100%;margin-top:9px;background:rgba(0,0,0,.25);border:1px solid var(--hud-border2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;padding:6px 9px;border-radius:2px;outline:none}
-.risk-val:focus{border-color:var(--cyan)}
+.risk-name{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase;margin:3px 0 11px}
+.risk-note{width:100%;min-height:78px;background:rgba(0,0,0,.28);border:1px solid var(--hud-border2);color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.55;padding:10px 12px;border-radius:2px;outline:none;resize:vertical}
+.risk-note:focus{border-color:var(--gold);background:rgba(212,175,55,.05)}
 
 /* ═══ PAYOUT VAULT ═══ */
 .drop{border:1px dashed var(--hud-border);border-radius:4px;padding:34px 22px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:26px;background:rgba(255,136,0,.02)}
@@ -876,8 +871,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 /* ─── Équation du risque ─── */
 .risk-name{font-family:var(--font-display);font-weight:700;letter-spacing:2.2px;color:var(--gold-lit)}
 .risk-label{font-family:var(--font-display);font-weight:800}
-.risk-opt{font-family:var(--font-ui);font-weight:600;border-radius:1px}
-.risk-score{color:var(--gold-lit)}
 
 /* ─── Connexion : rideau noir, sceau, chandeliers ─── */
 .login-overlay{background:radial-gradient(ellipse 70% 60% at 50% 42%,#0e0c08 0%,#040404 72%)}
@@ -4557,56 +4550,45 @@ function riskOf(name){
 }
 function renderRisk(name){
   const r=riskOf(name);
-  const answered=RISK_PARAMS.filter(p=>r[p.id]&&typeof r[p.id].v==='number');
-  const score=answered.reduce((s,p)=>s+r[p.id].v,0);
-  const max=RISK_PARAMS.length*2;
-  const ratio=answered.length?score/max:0;
-  const p100=Math.round(ratio*100);
-  const complete=answered.length===RISK_PARAMS.length;
-  const verdict=!complete?{t:'Incomplet',c:'risk-wait',col:'var(--gold)'}
-    :ratio>=.75?{t:'Go',c:'risk-go',col:'var(--green)'}
-    :ratio>=.5 ?{t:'Attendre',c:'risk-wait',col:'var(--gold)'}
-    :           {t:'Stop',c:'risk-stop',col:'var(--red)'};
-  const cs=r.clipsize||{};
-  const base=parseInt(cs.n,10)||3;
-  const advised=!complete?0:ratio>=.75?base:ratio>=.5?Math.max(1,Math.round(base/2)):0;
-
+  const filled=RISK_PARAMS.filter(p=>r[p.id]&&String(r[p.id].txt||'').trim()).length;
   document.getElementById('risk-panel').innerHTML=
-    '<div class="risk-verdict">'+
-      '<div class="risk-score '+verdict.c+'">'+p100+'<span style="font-size:19px">%</span></div>'+
-      '<div><div class="risk-label '+verdict.c+'">'+verdict.t+'</div>'+
-      '<div class="risk-clip">'+answered.length+' / '+RISK_PARAMS.length+' paramètres renseignés</div></div>'+
-      '<div class="risk-meter"><div class="risk-meter-fill" style="width:'+p100+'%;background:'+verdict.col+'"></div></div>'+
-      '<div class="risk-clip">Clip conseillé<br/><b>'+advised+'</b> contrat'+(advised>1?'s':'')+'</div>'+
+    '<div class="risk-bar">'+
+      '<div class="risk-count">'+filled+' / '+RISK_PARAMS.length+' paramètres notés</div>'+
+      '<button class="risk-save" id="risk-save" onclick="saveRisk(\''+name+'\')">Enregistrer</button>'+
     '</div>'+
     '<div class="risk-grid">'+RISK_PARAMS.map(function(p,i){
       const cur=r[p.id]||{};
       return '<div class="risk-card">'+
         '<div class="risk-num">'+String(i+1).padStart(2,'0')+'</div>'+
         '<div class="risk-name">'+p.name+'</div>'+
-        '<div class="risk-hint">'+p.hint+'</div>'+
-        '<div class="risk-opts">'+p.opts.map(function(o,v){
-          return '<button class="risk-opt '+(cur.v===v?'on':'')+'" data-v="'+v+'" onclick="setRisk(\''+name+'\',\''+p.id+'\','+v+')">'+o+'</button>';
-        }).join('')+'</div>'+
-        (p.unit?'<input class="risk-val" type="number" step="any" value="'+(cur.n!=null?cur.n:'')+'" placeholder="Valeur en '+p.unit+'" onchange="setRiskVal(\''+name+'\',\''+p.id+'\',this.value)"/>':'')+
+        '<textarea class="risk-note" data-param="'+p.id+'" placeholder="Ta lecture du jour…">'+esc(cur.txt||'')+'</textarea>'+
       '</div>';
-    }).join('')+'</div>';
+    }).join('')+'</div>'+
+    '<div class="risk-bar bottom">'+
+      '<button class="risk-save" onclick="saveRisk(\''+name+'\')">Enregistrer l\'équation</button>'+
+    '</div>';
 }
-async function setRisk(name,id,v){
+async function saveRisk(name){
   const data=ensureAccountingShape(getUserData());
   const acc=data.accounts[name]; if(!acc)return;
   if(!acc.risk)acc.risk={};
-  acc.risk[id]=Object.assign({},acc.risk[id],{v:v});
+  document.querySelectorAll('#risk-panel .risk-note').forEach(function(t){
+    const id=t.dataset.param;
+    acc.risk[id]=Object.assign({},acc.risk[id],{txt:t.value});
+  });
+  acc.riskSavedAt=new Date().toISOString();
   await saveUserData(data);
-  renderRisk(name);
-}
-async function setRiskVal(name,id,val){
-  const data=ensureAccountingShape(getUserData());
-  const acc=data.accounts[name]; if(!acc)return;
-  if(!acc.risk)acc.risk={};
-  acc.risk[id]=Object.assign({},acc.risk[id],{n:val===''?null:(parseFloat(val)||0)});
-  await saveUserData(data);
-  renderRisk(name);
+  document.querySelectorAll('#risk-panel .risk-save').forEach(function(btn){
+    const label=btn.textContent;
+    btn.classList.add('ok'); btn.textContent='✓ Enregistré';
+    setTimeout(function(){btn.classList.remove('ok');btn.textContent=label},1800);
+  });
+  const c=document.querySelector('#risk-panel .risk-count');
+  if(c){
+    const r=riskOf(name);
+    const filled=RISK_PARAMS.filter(p=>r[p.id]&&String(r[p.id].txt||'').trim()).length;
+    c.textContent=filled+' / '+RISK_PARAMS.length+' paramètres notés';
+  }
 }
 
 
