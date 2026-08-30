@@ -224,6 +224,92 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 
 /* CONTAINER */
 .container{max-width:1600px;margin:0 auto;padding:32px;position:relative;z-index:1}
+
+/* ═══ NAVIGATION DRAWER ═══
+   The rail floats over the page instead of pushing it, so every view keeps
+   the full viewport width the Command Center was designed around. */
+.nav-burger{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:34px;height:32px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1;margin-right:14px;transition:all .2s;flex-shrink:0}
+.nav-burger:hover{border-color:var(--cyan);background:var(--cyan-dim);box-shadow:0 0 12px var(--cyan-glow)}
+.sidebar{position:fixed;top:64px;left:0;bottom:0;width:248px;background:linear-gradient(180deg,rgba(12,7,4,.98),rgba(8,5,3,.98));border-right:1px solid var(--hud-border);z-index:90;padding:22px 0;overflow-y:auto;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.sidebar.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.6)}
+.sidebar-scrim{position:fixed;inset:64px 0 0 0;background:rgba(5,3,2,.7);z-index:89;display:none}
+.sidebar-scrim.show{display:block}
+.nav-group{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;padding:0 20px;margin:20px 0 8px;display:flex;align-items:center;gap:7px;opacity:.85}
+.nav-group:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 20px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--text);border-left:2px solid transparent;transition:all .16s}
+.nav-item:hover{background:rgba(255,136,0,.06);color:var(--cyan-bright)}
+.nav-item.active{background:linear-gradient(90deg,rgba(255,136,0,.14),transparent);border-left-color:var(--cyan);color:var(--cyan)}
+.nav-item-icon{width:16px;text-align:center;font-size:13px;opacity:.9}
+.nav-badge{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);padding:1px 7px;border-radius:8px}
+.nav-sep{height:1px;background:var(--hud-border2);margin:14px 20px}
+.nav-foot{padding:14px 20px 0;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;line-height:1.7}
+.view{display:none}
+.view.active{display:block}
+
+/* ═══ ACCOUNTING ═══ */
+.ledger{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.7),rgba(6,4,3,.7));margin-bottom:26px;overflow:hidden}
+.ledger-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hud-border2);background:rgba(255,136,0,.03)}
+.ledger-name{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan)}
+.ledger-name.green{color:var(--green)}.ledger-name.red{color:var(--red)}.ledger-name.gold{color:var(--gold)}
+.ledger-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);padding:2px 8px;border-radius:8px}
+.ledger-btn{margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 13px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .18s}
+.ledger-btn:hover{background:var(--cyan);color:#0a0604}
+.ledger-scroll{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;font-size:14px;min-width:640px}
+.tbl th{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;text-align:left;padding:10px 14px;border-bottom:1px solid var(--hud-border2);white-space:nowrap;font-weight:500}
+.tbl td{padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+.tbl tbody tr:hover{background:rgba(255,136,0,.04)}
+.tbl tfoot td{padding:11px 14px;border-top:1px solid var(--hud-border);font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--cyan);background:rgba(255,136,0,.04)}
+.tbl .num{font-family:'Share Tech Mono',monospace;text-align:right;white-space:nowrap}
+.tbl .pos{color:var(--green)}.tbl .neg{color:var(--red)}
+.tbl-empty{padding:34px 18px;text-align:center;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted)}
+.cell-in{width:100%;background:transparent;border:1px solid transparent;color:var(--text);font-family:inherit;font-size:14px;padding:4px 6px;border-radius:2px;outline:none}
+.cell-in:hover{border-color:var(--hud-border2)}
+.cell-in:focus{border-color:var(--cyan);background:rgba(255,136,0,.06)}
+.cell-in.num{font-family:'Share Tech Mono',monospace;text-align:right}
+.row-del{background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:3px 7px;border-radius:2px}
+.row-del:hover{color:var(--red);border-color:var(--red);background:var(--red-dim)}
+.chk{width:17px;height:17px;accent-color:var(--green);cursor:pointer;vertical-align:middle}
+.pill{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.2px;padding:2px 7px;border-radius:2px;text-transform:uppercase}
+.pill.ok{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+.pill.ko{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
+.rate-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:5px;min-width:70px}
+.rate-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:2px}
+.month-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.month-btn{font-family:'Share Tech Mono',monospace;font-size:12px;padding:7px 14px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;transition:all .16s}
+.month-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.month-btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
+.chart-card{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.7),rgba(6,4,3,.7));padding:20px;margin-bottom:26px}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* ═══ PAYOUT VAULT ═══ */
+.drop{border:1px dashed var(--hud-border);border-radius:4px;padding:34px 22px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:26px;background:rgba(255,136,0,.02)}
+.drop:hover,.drop.over{border-color:var(--cyan);background:var(--cyan-dim);box-shadow:inset 0 0 30px rgba(255,136,0,.05)}
+.drop-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;margin-bottom:7px}
+.drop-sub{font-size:13px;color:var(--muted)}
+.vault-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.doc{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.8),rgba(6,4,3,.8));overflow:hidden;transition:all .2s;position:relative}
+.doc:hover{border-color:var(--cyan);box-shadow:0 6px 26px rgba(0,0,0,.5)}
+.doc-thumb{height:150px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative}
+.doc-thumb img{width:100%;height:100%;object-fit:cover}
+.doc-thumb .ph{font-size:38px;opacity:.4}
+.doc-body{padding:12px 14px}
+.doc-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.doc-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.doc-amt{color:var(--green);font-size:13px}
+.doc-acts{display:flex;gap:6px;padding:0 14px 12px}
+.doc-act{flex:1;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1px;padding:6px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .16s}
+.doc-act:hover{border-color:var(--cyan);color:var(--cyan)}
+.doc-act.danger:hover{border-color:var(--red);color:var(--red)}
+.lightbox{position:fixed;inset:0;background:rgba(3,2,1,.94);z-index:3200;display:none;align-items:center;justify-content:center;padding:40px}
+.lightbox.active{display:flex}
+.lightbox img,.lightbox iframe{max-width:94vw;max-height:88vh;border:1px solid var(--hud-border);background:#fff}
+.lightbox-close{position:absolute;top:22px;right:28px;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:38px;height:38px;border-radius:2px;cursor:pointer;font-size:19px}
+@media(max-width:720px){
+  .hud-bar{padding:0 16px}
+  .container{padding:20px 14px}
+}
 .section-title{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--cyan);letter-spacing:4px;margin-bottom:18px;display:flex;align-items:center;gap:12px;text-transform:uppercase}
 .section-title::before{content:'';width:24px;height:1px;background:var(--cyan)}
 .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--cyan-glow),transparent)}
@@ -954,6 +1040,7 @@ a.ni-cheat-item:hover::after{opacity:1}
 
 <div class="hud-bar">
   <div class="hud-brand">
+    <button class="nav-burger" onclick="toggleSidebar()" title="Afficher le menu">☰</button>
     <div class="hud-reactor"></div>
     <div>
       <div class="hud-title">SEVEN TRADING</div>
@@ -969,6 +1056,30 @@ a.ni-cheat-item:hover::after{opacity:1}
     <div class="hud-online"><div class="hud-online-dot"></div>SYSTEM ONLINE</div>
   </div>
 </div>
+
+<!-- NAVIGATION DRAWER -->
+<div class="sidebar-scrim" id="sidebar-scrim" onclick="closeSidebar()"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="nav-group">▾ Trading</div>
+  <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+    <span class="nav-item-icon">◆</span> Command Center
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-group">▾ Comptabilité</div>
+  <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
+    <span class="nav-item-icon">▤</span> Comptabilité Global
+  </div>
+  <div class="nav-item" data-view="compta-mensuel" onclick="switchView('compta-mensuel')">
+    <span class="nav-item-icon">▦</span> Mensuel <span class="nav-badge" id="nav-month">—</span>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-group">▾ Payout</div>
+  <div class="nav-item" data-view="payout" onclick="switchView('payout')">
+    <span class="nav-item-icon">◈</span> Coffre-fort <span class="nav-badge" id="nav-vault">0</span>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-foot">SEVEN TRADING v2.0<br/>PAYOUT COMMAND</div>
+</nav>
 
 <!-- SETTINGS OVERLAY -->
 <div class="settings-overlay" id="settings-overlay">
@@ -1015,6 +1126,7 @@ a.ni-cheat-item:hover::after{opacity:1}
   </div>
 </div>
 
+<div class="view active" id="view-dashboard">
 <div class="container">
 
   <div class="phase-toggle">
@@ -1266,6 +1378,131 @@ a.ni-cheat-item:hover::after{opacity:1}
     </div>
   </div>
 
+</div>
+</div><!-- /view-dashboard -->
+
+<!-- ═══ VIEW · COMPTABILITÉ GLOBAL ═══ -->
+<div class="view" id="view-compta-global">
+  <div class="container">
+    <div class="section-title">Comptabilité Global — Toutes Périodes</div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-label">Payout Encaissé</div><div class="metric-value green" id="g-payout">$0</div><div class="metric-sub" id="g-payout-sub">0 versements</div></div>
+      <div class="metric-card"><div class="metric-label">Dépenses Totales</div><div class="metric-value" style="color:var(--red)" id="g-dep">$0</div><div class="metric-sub" id="g-dep-sub">0 comptes achetés</div></div>
+      <div class="metric-card"><div class="metric-label">Balance Nette</div><div class="metric-value gold" id="g-net">$0</div><div class="metric-sub" id="g-net-sub">Payout − dépenses</div></div>
+      <div class="metric-card"><div class="metric-label">Seuil de Rentabilité</div><div class="metric-value" id="g-be">—</div><div class="metric-sub" id="g-be-sub">Reste à encaisser</div></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-legend">
+        <span><i style="background:var(--green)"></i>Payout</span>
+        <span><i style="background:var(--red)"></i>Dépenses</span>
+        <span><i style="background:var(--gold)"></i>Net cumulé</span>
+      </div>
+      <div id="g-chart"></div>
+    </div>
+
+    <div class="section-title">Registres — Saisie</div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-name red">Historique Dépenses</span>
+        <span class="ledger-count" id="dep-count">0</span>
+        <button class="ledger-btn" onclick="addExpense()">+ Ligne</button>
+      </div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-expenses"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-name green">Historique Payout</span>
+        <span class="ledger-count" id="pay-count">0</span>
+        <button class="ledger-btn" onclick="addPayout()">+ Ligne</button>
+      </div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-payouts"></table></div>
+    </div>
+
+    <div class="section-title">Synthèse par Prop Firm</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name red">Dépenses Global</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-dep-global"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name green">Payout Global</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-pay-global"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name gold">Total</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-total-global"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">% Réussite Éval</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-eval-global"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">% Réussite Payout</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-rate-global"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · MENSUEL ═══ -->
+<div class="view" id="view-compta-mensuel">
+  <div class="container">
+    <div class="section-title">Comptabilité Mensuelle</div>
+    <div class="month-bar" id="month-bar"></div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-label">Payout du Mois</div><div class="metric-value green" id="m-payout">$0</div><div class="metric-sub" id="m-payout-sub">0 versements</div></div>
+      <div class="metric-card"><div class="metric-label">Dépenses du Mois</div><div class="metric-value" style="color:var(--red)" id="m-dep">$0</div><div class="metric-sub" id="m-dep-sub">0 comptes</div></div>
+      <div class="metric-card"><div class="metric-label">Total du Mois</div><div class="metric-value gold" id="m-net">$0</div><div class="metric-sub">Payout − dépenses</div></div>
+      <div class="metric-card"><div class="metric-label">Réussite Éval</div><div class="metric-value" id="m-rate">—</div><div class="metric-sub" id="m-rate-sub">Comptes validés</div></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name green">Historique Payout</span><span class="ledger-count" id="m-pay-count">0</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-payouts"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name red">Dépenses</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-dep"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">% Réussite Éval</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-eval"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">% Réussite Payout</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-rate"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name green">Payout par Prop Firm</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-pay-firm"></table></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name gold">Total</span></div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-total"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · COFFRE-FORT PAYOUT ═══ -->
+<div class="view" id="view-payout">
+  <div class="container">
+    <div class="section-title">Coffre-fort Payout — Certificats & Preuves de Virement</div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-label">Documents</div><div class="metric-value" id="v-count">0</div><div class="metric-sub">Certificats & virements</div></div>
+      <div class="metric-card"><div class="metric-label">Montant Justifié</div><div class="metric-value green" id="v-amount">$0</div><div class="metric-sub">Somme des documents</div></div>
+      <div class="metric-card"><div class="metric-label">Dernier Payout</div><div class="metric-value gold" id="v-last">—</div><div class="metric-sub" id="v-last-sub">Aucun document</div></div>
+      <div class="metric-card"><div class="metric-label">Stockage</div><div class="metric-value" id="v-size">0 Ko</div><div class="metric-sub">Sur cet appareil</div></div>
+    </div>
+    <div class="drop" id="drop" onclick="document.getElementById('vault-file').click()">
+      <div class="drop-title">◈ Déposer un document</div>
+      <div class="drop-sub">Glisse tes certificats de payout et preuves de virement ici, ou clique pour parcourir<br/>Images et PDF · 10 Mo par fichier</div>
+    </div>
+    <input type="file" id="vault-file" accept="image/*,application/pdf" multiple style="display:none" onchange="handleVaultFiles(this.files);this.value=''"/>
+    <div class="vault-grid" id="vault-grid"></div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <div id="lightbox-content"></div>
 </div>
 
 <!-- SIZE PICKER POPUP -->
@@ -1727,7 +1964,9 @@ async function enterApp(user){
     bootStarted=true;
     runBootSequence();
   }
-  userDataCache=await loadUserDataFromCloud(user.uid,user.email);
+  userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
+  initMonths();
+  renderVault();
   document.getElementById('login-overlay').style.display='none';
   document.getElementById('hud-user').textContent=user.email.split('@')[0];
   if(userDataCache.setup){
@@ -3698,6 +3937,430 @@ document.addEventListener('DOMContentLoaded',()=>{setTimeout(renderDailyRecap,30
   document.addEventListener('DOMContentLoaded', attach);
   setInterval(attach, 1000); // safety: account grid is recreated on phase switch
 })();
+
+/* ══════════════════════════════════════════════════════════════════════
+   NAVIGATION · COMPTABILITÉ · COFFRE-FORT PAYOUT
+   ══════════════════════════════════════════════════════════════════════ */
+
+// ─── Drawer ───
+function syncBurger(){
+  const btn=document.querySelector('.nav-burger');
+  if(!btn)return;
+  const open=document.getElementById('sidebar').classList.contains('open');
+  btn.textContent=open?'✕':'☰';
+  btn.title=open?'Masquer le menu':'Afficher le menu';
+}
+function setSidebar(open){
+  document.getElementById('sidebar').classList.toggle('open',open);
+  document.getElementById('sidebar-scrim').classList.toggle('show',open);
+  syncBurger();
+}
+function toggleSidebar(){setSidebar(!document.getElementById('sidebar').classList.contains('open'))}
+function closeSidebar(){setSidebar(false)}
+
+let currentView='dashboard';
+function switchView(view){
+  currentView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  closeSidebar();
+  window.scrollTo(0,0);
+  if(view==='compta-global')renderGlobal();
+  else if(view==='compta-mensuel')renderMonthly();
+  else if(view==='payout')renderVault();
+}
+
+// ─── Data shape ───
+// Each expense row is one account bought: `validated` marks a passed eval
+// (it became funded), `paidOut` marks one that produced a payout. Both
+// success-rate tables derive from this single register.
+function ensureAccountingShape(data){
+  if(!data.accounting)data.accounting={expenses:[],payouts:[]};
+  if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
+  if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
+  if(!Array.isArray(data.vault))data.vault=[];
+  return data;
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+function money(v){
+  const n=Number(v)||0;
+  return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function monthKey(iso){return (iso||'').slice(0,7)}
+function monthLabel(key){
+  if(!key)return'—';
+  const [y,m]=key.split('-');
+  const names=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  return (names[parseInt(m,10)-1]||'?')+' '+y;
+}
+
+function acctData(){return ensureAccountingShape(getUserData()||{}).accounting}
+async function persist(){await saveUserData(ensureAccountingShape(getUserData()))}
+
+// ─── Register CRUD ───
+function addExpense(){
+  acctData().expenses.push({id:uid(),date:todayISO(),propfirm:'',account:'',price:0,validated:false,paidOut:false,comment:''});
+  persist(); renderGlobal();
+}
+function addPayout(){
+  acctData().payouts.push({id:uid(),date:todayISO(),propfirm:'',account:'',amount:0,comment:''});
+  persist(); renderGlobal();
+}
+function editRow(kind,id,field,value){
+  const list=kind==='exp'?acctData().expenses:acctData().payouts;
+  const row=list.find(r=>r.id===id);
+  if(!row)return;
+  row[field]=(field==='price'||field==='amount')?(parseFloat(value)||0)
+            :(field==='validated'||field==='paidOut')?!!value:value;
+  persist();
+  if(currentView==='compta-global')renderGlobal(); else renderMonthly();
+}
+function delRow(kind,id){
+  const a=acctData();
+  if(kind==='exp')a.expenses=a.expenses.filter(r=>r.id!==id);
+  else a.payouts=a.payouts.filter(r=>r.id!==id);
+  persist();
+  if(currentView==='compta-global')renderGlobal(); else renderMonthly();
+}
+
+// ─── Aggregation ───
+function aggregate(expenses,payouts){
+  const firms={};
+  const touch=f=>{const k=f||'—';return firms[k]||(firms[k]={firm:k,count:0,spent:0,validated:0,paidOut:0,payout:0})};
+  expenses.forEach(e=>{const f=touch(e.propfirm);f.count++;f.spent+=Number(e.price)||0;if(e.validated)f.validated++;if(e.paidOut)f.paidOut++});
+  payouts.forEach(p=>{const f=touch(p.propfirm);f.payout+=Number(p.amount)||0});
+  const rows=Object.values(firms).sort((a,b)=>(b.payout-b.spent)-(a.payout-a.spent));
+  return {
+    rows,
+    spent:rows.reduce((s,r)=>s+r.spent,0),
+    payout:rows.reduce((s,r)=>s+r.payout,0),
+    count:rows.reduce((s,r)=>s+r.count,0),
+    validated:rows.reduce((s,r)=>s+r.validated,0),
+    paidOut:rows.reduce((s,r)=>s+r.paidOut,0)
+  };
+}
+const pct=(n,d)=>d>0?Math.round(n/d*100):0;
+
+function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tbl-empty">${msg}</td></tr></tbody>`}
+
+// ─── Global view ───
+function renderGlobal(){
+  const a=acctData();
+  const exp=[...a.expenses].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const pay=[...a.payouts].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const g=aggregate(exp,pay);
+  const net=g.payout-g.spent;
+
+  document.getElementById('g-payout').textContent=money(g.payout);
+  document.getElementById('g-payout-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'');
+  document.getElementById('g-dep').textContent=money(g.spent);
+  document.getElementById('g-dep-sub').textContent=g.count+' compte'+(g.count>1?'s':'')+' acheté'+(g.count>1?'s':'');
+  const netEl=document.getElementById('g-net');
+  netEl.textContent=money(net);
+  netEl.style.color=net>=0?'var(--green)':'var(--red)';
+  document.getElementById('g-be').textContent=net>=0?'ATTEINT':money(-net);
+  document.getElementById('g-be-sub').textContent=net>=0?'Tu es en bénéfice':'Reste à encaisser pour rentabiliser';
+
+  // Expenses register
+  document.getElementById('dep-count').textContent=exp.length;
+  document.getElementById('tbl-expenses').innerHTML=
+    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Prix</th><th>Validé</th><th>Payout</th><th>Commentaire</th><th></th></tr></thead>`+
+    (exp.length===0?emptyTable(8,'Aucune dépense — clique sur « + Ligne »'):
+    `<tbody>${exp.map(r=>`<tr>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value)"/></td>
+      <td><button class="row-del" onclick="delRow('exp','${r.id}')" title="Supprimer">×</button></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">DÉCOMPTE ${exp.length}</td><td class="num">${money(g.spent)}</td><td colspan="4"></td></tr></tfoot>`);
+
+  // Payout register
+  document.getElementById('pay-count').textContent=pay.length;
+  document.getElementById('tbl-payouts').innerHTML=
+    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th><th>Commentaire</th><th></th></tr></thead>`+
+    (pay.length===0?emptyTable(6,'Aucun payout — clique sur « + Ligne »'):
+    `<tbody>${pay.map(r=>`<tr>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value)"/></td>
+      <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">DÉCOMPTE ${pay.length}</td><td class="num pos">${money(g.payout)}</td><td colspan="2"></td></tr></tfoot>`);
+
+  renderFirmTables(g,'g');
+  renderChart(exp,pay);
+}
+
+function renderFirmTables(g,prefix){
+  const ids=prefix==='g'
+    ?{dep:'tbl-dep-global',pay:'tbl-pay-global',tot:'tbl-total-global',ev:'tbl-eval-global',rt:'tbl-rate-global'}
+    :{dep:'tbl-m-dep',pay:'tbl-m-pay-firm',tot:'tbl-m-total',ev:'tbl-m-eval',rt:'tbl-m-rate'};
+  const R=g.rows;
+
+  document.getElementById(ids.dep).innerHTML=
+    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Nombre de comptes</th><th style="text-align:right">Montant</th></tr></thead>`+
+    (R.length===0?emptyTable(3,'Aucune donnée'):
+    `<tbody>${R.filter(r=>r.count>0).map(r=>`<tr><td>${esc(r.firm)}</td><td class="num">${r.count}</td><td class="num">${money(r.spent)}</td></tr>`).join('')}</tbody>
+     <tfoot><tr><td>SOMME</td><td class="num">${g.count}</td><td class="num">${money(g.spent)}</td></tr></tfoot>`);
+
+  document.getElementById(ids.pay).innerHTML=
+    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Montant</th></tr></thead>`+
+    (R.length===0?emptyTable(2,'Aucune donnée'):
+    `<tbody>${R.map(r=>`<tr><td>${esc(r.firm)}</td><td class="num ${r.payout>0?'pos':''}">${money(r.payout)}</td></tr>`).join('')}</tbody>
+     <tfoot><tr><td>SOMME</td><td class="num pos">${money(g.payout)}</td></tr></tfoot>`);
+
+  const net=g.payout-g.spent;
+  document.getElementById(ids.tot).innerHTML=
+    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Total</th></tr></thead>`+
+    (R.length===0?emptyTable(2,'Aucune donnée'):
+    `<tbody>${R.map(r=>{const t=r.payout-r.spent;return `<tr><td>${t>=0?'✅':'❌'} ${esc(r.firm)}</td><td class="num ${t>=0?'pos':'neg'}">${money(t)}</td></tr>`}).join('')}</tbody>
+     <tfoot><tr><td>SOMME</td><td class="num ${net>=0?'pos':'neg'}">${money(net)}</td></tr></tfoot>`);
+
+  document.getElementById(ids.ev).innerHTML=
+    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Comptes</th><th style="text-align:right">Comptes validés</th><th style="text-align:right">% de réussite</th></tr></thead>`+
+    (R.filter(r=>r.count>0).length===0?emptyTable(4,'Aucune donnée'):
+    `<tbody>${R.filter(r=>r.count>0).map(r=>{const p=pct(r.validated,r.count);return `<tr><td>${esc(r.firm)}</td><td class="num">${r.count}</td><td class="num">${r.validated}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
+     <tfoot><tr><td>SOMME</td><td class="num">${g.count}</td><td class="num">${g.validated}</td><td class="num">${pct(g.validated,g.count)} %</td></tr></tfoot>`);
+
+  document.getElementById(ids.rt).innerHTML=
+    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Funded</th><th style="text-align:right">Payout</th><th style="text-align:right">% de réussite</th></tr></thead>`+
+    (R.filter(r=>r.validated>0).length===0?emptyTable(4,'Aucun compte validé'):
+    `<tbody>${R.filter(r=>r.validated>0).map(r=>{const p=pct(r.paidOut,r.validated);return `<tr><td>${esc(r.firm)}</td><td class="num">${r.validated}</td><td class="num">${r.paidOut}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
+     <tfoot><tr><td>SOMME</td><td class="num">${g.validated}</td><td class="num">${g.paidOut}</td><td class="num">${pct(g.paidOut,g.validated)} %</td></tr></tfoot>`);
+}
+
+// ─── 12-month chart ───
+function renderChart(exp,pay){
+  const host=document.getElementById('g-chart');
+  if(exp.length===0&&pay.length===0){
+    host.innerHTML='<div class="tbl-empty">Le graphique apparaîtra dès la première ligne saisie</div>';
+    return;
+  }
+  const keys=[];
+  const d=new Date();
+  for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);keys.push(x.toISOString().slice(0,7))}
+  const byMonth=k=>({
+    pay:pay.filter(r=>monthKey(r.date)===k).reduce((s,r)=>s+(Number(r.amount)||0),0),
+    dep:exp.filter(r=>monthKey(r.date)===k).reduce((s,r)=>s+(Number(r.price)||0),0)
+  });
+  const series=keys.map(byMonth);
+  let cum=0; const cums=series.map(s=>cum+=s.pay-s.dep);
+  const max=Math.max(1,...series.map(s=>Math.max(s.pay,s.dep)),...cums.map(Math.abs));
+  const W=1000,H=230,PB=26,PT=12,BW=W/keys.length;
+  const y=v=>PT+(1-v/max)*(H-PT-PB);
+  const zero=y(0);
+  const bars=series.map((s,i)=>{
+    const x=i*BW, w=BW/2-5;
+    const hp=Math.max(0,zero-y(s.pay)), hd=Math.max(0,zero-y(s.dep));
+    return `<rect x="${x+6}" y="${zero-hp}" width="${w}" height="${hp}" fill="var(--green)" opacity=".75"/>`+
+           `<rect x="${x+8+w}" y="${zero-hd}" width="${w}" height="${hd}" fill="var(--red)" opacity=".65"/>`;
+  }).join('');
+  const line=cums.map((c,i)=>`${i*BW+BW/2},${y(c)}`).join(' ');
+  const labels=keys.map((k,i)=>`<text x="${i*BW+BW/2}" y="${H-8}" fill="rgba(255,255,255,.35)" font-size="11" font-family="Share Tech Mono, monospace" text-anchor="middle">${k.slice(5)}/${k.slice(2,4)}</text>`).join('');
+  host.innerHTML=`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:620px;height:${H}px" preserveAspectRatio="none">
+    <line x1="0" y1="${zero}" x2="${W}" y2="${zero}" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+    ${bars}
+    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${labels}
+  </svg></div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px">Net cumulé sur 12 mois : <span style="color:${cums[cums.length-1]>=0?'var(--green)':'var(--red)'}">${money(cums[cums.length-1])}</span></div>`;
+}
+
+// ─── Monthly view ───
+let currentMonth=todayISO().slice(0,7);
+function initMonths(){
+  const a=acctData();
+  const set=new Set([...a.expenses,...a.payouts].map(r=>monthKey(r.date)).filter(Boolean));
+  set.add(todayISO().slice(0,7));
+  const months=[...set].sort().reverse();
+  if(!months.includes(currentMonth))currentMonth=months[0];
+  document.getElementById('month-bar').innerHTML=months.map(k=>
+    `<button class="month-btn ${k===currentMonth?'active':''}" onclick="selectMonth('${k}')">${monthLabel(k)}</button>`).join('');
+  const nm=document.getElementById('nav-month');
+  if(nm)nm.textContent=monthLabel(currentMonth).split(' ')[0].slice(0,4).toUpperCase();
+}
+function selectMonth(k){currentMonth=k;initMonths();renderMonthly()}
+function renderMonthly(){
+  initMonths();
+  const a=acctData();
+  const exp=a.expenses.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const pay=a.payouts.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const g=aggregate(exp,pay);
+  const net=g.payout-g.spent;
+
+  document.getElementById('m-payout').textContent=money(g.payout);
+  document.getElementById('m-payout-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'');
+  document.getElementById('m-dep').textContent=money(g.spent);
+  document.getElementById('m-dep-sub').textContent=g.count+' compte'+(g.count>1?'s':'');
+  const mn=document.getElementById('m-net');
+  mn.textContent=money(net);
+  mn.style.color=net>=0?'var(--green)':'var(--red)';
+  document.getElementById('m-rate').textContent=g.count?pct(g.validated,g.count)+' %':'—';
+  document.getElementById('m-rate-sub').textContent=g.validated+' / '+g.count+' comptes validés';
+
+  document.getElementById('m-pay-count').textContent=pay.length;
+  document.getElementById('tbl-m-payouts').innerHTML=
+    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th></tr></thead>`+
+    (pay.length===0?emptyTable(4,'Aucun payout sur '+monthLabel(currentMonth)):
+    `<tbody>${pay.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.propfirm)||'—'}</td><td>${esc(r.account)||'—'}</td><td class="num pos">${money(r.amount)}</td></tr>`).join('')}</tbody>
+     <tfoot><tr><td colspan="3">DÉCOMPTE ${pay.length}</td><td class="num pos">${money(g.payout)}</td></tr></tfoot>`);
+
+  renderFirmTables(g,'m');
+}
+
+// ─── Payout vault (files in IndexedDB, metadata synced with the account) ───
+const VDB='seven_vault';
+function vdb(){
+  return new Promise((res,rej)=>{
+    const rq=indexedDB.open(VDB,1);
+    rq.onupgradeneeded=()=>{if(!rq.result.objectStoreNames.contains('files'))rq.result.createObjectStore('files')};
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>rej(rq.error);
+  });
+}
+async function vaultPut(id,blob){
+  const db=await vdb();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').put(blob,id);
+    tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
+  });
+}
+async function vaultGet(id){
+  const db=await vdb();
+  return new Promise((res,rej)=>{
+    const rq=db.transaction('files','readonly').objectStore('files').get(id);
+    rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error);
+  });
+}
+async function vaultDel(id){
+  const db=await vdb();
+  return new Promise(res=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete=res; tx.onerror=res;
+  });
+}
+
+async function handleVaultFiles(files){
+  // Snapshot before the first await: the input is cleared right after this
+  // call, which would empty a live FileList mid-loop and drop every file
+  // after the first.
+  const list=Array.from(files||[]);
+  const data=ensureAccountingShape(getUserData());
+  for(const f of list){
+    if(f.size>10*1024*1024){alert(`« ${f.name} » dépasse 10 Mo et n'a pas été ajouté.`);continue}
+    const id=uid();
+    try{await vaultPut(id,f)}catch(e){alert('Stockage impossible : '+e.message);continue}
+    data.vault.push({id,name:f.name,type:f.type,size:f.size,added:todayISO(),date:todayISO(),propfirm:'',account:'',amount:0});
+  }
+  await saveUserData(data);
+  renderVault();
+}
+async function renderVault(){
+  const data=ensureAccountingShape(getUserData()||{});
+  const docs=[...data.vault].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total=docs.reduce((s,d)=>s+(Number(d.amount)||0),0);
+  const bytes=docs.reduce((s,d)=>s+(d.size||0),0);
+  document.getElementById('v-count').textContent=docs.length;
+  document.getElementById('v-amount').textContent=money(total);
+  document.getElementById('v-size').textContent=bytes>1048576?(bytes/1048576).toFixed(1)+' Mo':Math.round(bytes/1024)+' Ko';
+  const last=docs.find(d=>Number(d.amount)>0);
+  document.getElementById('v-last').textContent=last?money(last.amount):'—';
+  document.getElementById('v-last-sub').textContent=last?`${esc(last.propfirm)||'—'} · ${esc(last.date)}`:'Aucun document';
+  const nv=document.getElementById('nav-vault');
+  if(nv)nv.textContent=docs.length;
+
+  const grid=document.getElementById('vault-grid');
+  if(docs.length===0){
+    grid.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun document — dépose tes certificats de payout ci-dessus</div>';
+    return;
+  }
+  grid.innerHTML=docs.map(d=>`<div class="doc">
+    <div class="doc-thumb" id="th-${d.id}" onclick="openDoc('${d.id}')"><span class="ph">${d.type==='application/pdf'?'📄':'🖼'}</span></div>
+    <div class="doc-body">
+      <div class="doc-name" title="${esc(d.name)}">${esc(d.name)}</div>
+      <div class="doc-meta">
+        <input class="cell-in" style="font-size:11px;padding:2px 4px" value="${esc(d.propfirm)}" placeholder="Prop firm" onchange="editDoc('${d.id}','propfirm',this.value)"/>
+        <input class="cell-in num doc-amt" style="width:88px;padding:2px 4px" type="number" step="0.01" value="${Number(d.amount)||0}" onchange="editDoc('${d.id}','amount',this.value)"/>
+      </div>
+      <div class="doc-meta" style="margin-top:5px">
+        <input class="cell-in" style="font-size:11px;padding:2px 4px" type="date" value="${esc(d.date)}" onchange="editDoc('${d.id}','date',this.value)"/>
+      </div>
+    </div>
+    <div class="doc-acts">
+      <button class="doc-act" onclick="openDoc('${d.id}')">Ouvrir</button>
+      <button class="doc-act" onclick="docToPayout('${d.id}')" title="Créer la ligne dans le registre payout">→ Registre</button>
+      <button class="doc-act danger" onclick="delDoc('${d.id}')">Suppr.</button>
+    </div>
+  </div>`).join('');
+  // Thumbnails are loaded lazily so a large vault does not block the render.
+  docs.filter(d=>(d.type||'').startsWith('image/')).forEach(async d=>{
+    const blob=await vaultGet(d.id);
+    const el=document.getElementById('th-'+d.id);
+    if(blob&&el)el.innerHTML=`<img src="${URL.createObjectURL(blob)}" alt="${esc(d.name)}"/>`;
+  });
+}
+async function editDoc(id,field,value){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.vault.find(x=>x.id===id);
+  if(!d)return;
+  d[field]=field==='amount'?(parseFloat(value)||0):value;
+  await saveUserData(data);
+  renderVault();
+}
+async function delDoc(id){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.vault.find(x=>x.id===id);
+  if(!d||!confirm(`Supprimer « ${d.name} » ? Le fichier sera effacé de cet appareil.`))return;
+  await vaultDel(id);
+  data.vault=data.vault.filter(x=>x.id!==id);
+  await saveUserData(data);
+  renderVault();
+}
+async function docToPayout(id){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.vault.find(x=>x.id===id);
+  if(!d)return;
+  data.accounting.payouts.push({id:uid(),date:d.date||todayISO(),propfirm:d.propfirm||'',account:d.account||'',amount:Number(d.amount)||0,comment:'Justificatif : '+d.name});
+  await saveUserData(data);
+  switchView('compta-global');
+}
+async function openDoc(id){
+  const blob=await vaultGet(id);
+  if(!blob){alert("Ce fichier n'est pas disponible sur cet appareil.");return}
+  const url=URL.createObjectURL(blob);
+  document.getElementById('lightbox-content').innerHTML=blob.type==='application/pdf'
+    ?`<iframe src="${url}" style="width:88vw;height:86vh"></iframe>`
+    :`<img src="${url}"/>`;
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightbox-content').innerHTML='';
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('lightbox').classList.contains('active'))closeLightbox();
+  else if(document.getElementById('sidebar').classList.contains('open'))closeSidebar();
+});
+(function initDrop(){
+  const d=document.getElementById('drop');
+  if(!d)return;
+  ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
+  d.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)handleVaultFiles(e.dataTransfer.files)});
+})();
+syncBurger();
 
 function toggleNasdaqIntel(){
   const wrap = document.getElementById('ni-wrap');
