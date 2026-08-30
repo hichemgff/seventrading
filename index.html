@@ -360,7 +360,8 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 @media(max-width:1200px){.accounts-grid{grid-template-columns:repeat(2,1fr)}.metrics-grid{grid-template-columns:repeat(2,1fr)}.rules-grid{grid-template-columns:1fr}}
 
 /* ============ SIDEBAR NAVIGATION ============ */
-.nav-burger{display:none;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:34px;height:32px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1;margin-right:12px}
+.nav-burger{display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:34px;height:32px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1;margin-right:12px;transition:all .2s;flex-shrink:0}
+.nav-burger:hover{border-color:var(--cyan);background:var(--cyan-dim);box-shadow:0 0 12px var(--cyan-glow)}
 .sidebar{position:fixed;top:64px;left:0;bottom:0;width:248px;z-index:90;background:linear-gradient(180deg,rgba(14,8,4,0.97),rgba(8,5,3,0.99));border-right:1px solid var(--hud-border);overflow-y:auto;padding:16px 0 48px;transition:transform .28s cubic-bezier(.4,0,.2,1)}
 .sidebar::-webkit-scrollbar{width:5px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(255,136,0,0.25);border-radius:3px}
@@ -381,15 +382,14 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 .nav-foot{padding:12px 18px;font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,0.22);font-family:'Share Tech Mono',monospace}
 .sidebar-scrim{position:fixed;inset:64px 0 0 0;background:rgba(5,3,2,0.7);z-index:89;display:none}
 .sidebar-scrim.show{display:block}
-.shell{margin-left:248px}
+/* The rail is a drawer at every width: it floats over the page instead of
+   pushing it, so each view keeps the full viewport width it was designed for. */
+.sidebar{transform:translateX(-100%)}
+/* Shadow only while open — on a closed drawer it bleeds onto the page edge. */
+.sidebar.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.6)}
+.shell{margin-left:0}
 .view{display:none}
 .view.active{display:block}
-@media(max-width:1100px){
-  .nav-burger{display:inline-block}
-  .sidebar{transform:translateX(-100%);box-shadow:12px 0 40px rgba(0,0,0,.6)}
-  .sidebar.open{transform:none}
-  .shell{margin-left:0}
-}
 
 /* ============ PAGE HEADS ============ */
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:26px;border-bottom:1px solid var(--hud-border)}
@@ -2204,21 +2204,28 @@ document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded
    ================================================================== */
 let currentView='dashboard';
 
-function toggleSidebar(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('sidebar-scrim').classList.toggle('show');
+function syncBurger(){
+  const btn=document.querySelector('.nav-burger');
+  if(!btn)return;
+  const open=document.getElementById('sidebar').classList.contains('open');
+  btn.textContent=open?'✕':'☰';
+  btn.title=open?'Masquer le menu':'Afficher le menu';
 }
-function closeSidebarMobile(){
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebar-scrim').classList.remove('show');
+function setSidebar(open){
+  document.getElementById('sidebar').classList.toggle('open',open);
+  document.getElementById('sidebar-scrim').classList.toggle('show',open);
+  syncBurger();
 }
+function toggleSidebar(){setSidebar(!document.getElementById('sidebar').classList.contains('open'))}
+function closeSidebar(){setSidebar(false)}
+syncBurger();
 function toggleNavGroup(id){document.getElementById(id).classList.toggle('collapsed')}
 
 function switchView(view){
   currentView=view;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
-  closeSidebarMobile();
+  closeSidebar();
   window.scrollTo({top:0,behavior:'smooth'});
   renderAll();
 }
@@ -2808,7 +2815,9 @@ function renderAll(){
 }
 
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.getElementById('lightbox').classList.contains('active'))closeLightbox();
+  if(e.key!=='Escape')return;
+  if(document.getElementById('lightbox').classList.contains('active'))closeLightbox();
+  else if(document.getElementById('sidebar').classList.contains('open'))closeSidebar();
 });
 </script>
 <!-- Financial Juice Widgets Loader (ECOCAL + News) -->
