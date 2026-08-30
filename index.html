@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SEVEN TRADING — Payout Command</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<title>JEDUSOR TRADING — Payout Command</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -26,22 +26,36 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0604;--bg2:#1a0e06;
-  --cyan:#FF8800;--cyan-dim:rgba(255,136,0,0.08);--cyan-glow:rgba(255,136,0,0.3);--cyan-bright:#ffaa40;
-  --gold:#c9a227;--gold-dim:rgba(201,162,39,0.1);--gold-glow:rgba(201,162,39,0.3);
-  --red:#ff3040;--red-dim:rgba(255,48,64,0.1);
-  --green:#00ff88;--green-dim:rgba(0,255,136,0.1);
+  /* JEDUSOR — or sur laque noire */
+  --bg:#040404;--bg2:#0b0a07;
+  --gold-deep:#7A5C12;--gold-mid:#C9A227;--gold:#D4AF37;--gold-lit:#F3DC8A;--gold-white:#FFF6D5;
+  --gold-grad:linear-gradient(180deg,#FFF6D5 0%,#F3DC8A 18%,#D4AF37 45%,#A87F1B 72%,#F3DC8A 100%);
+  /* Legacy accent names still used across the sheet, remapped to gold. */
+  --cyan:#D4AF37;--cyan-dim:rgba(212,175,55,0.07);--cyan-glow:rgba(212,175,55,0.28);--cyan-bright:#F3DC8A;
+  --gold-dim:rgba(212,175,55,0.1);--gold-glow:rgba(212,175,55,0.3);
+  --red:#E5484D;--red-dim:rgba(229,72,77,0.1);
+  --green:#22C55E;--green-dim:rgba(34,197,94,0.1);
   --purple:#a855f7;--purple-dim:rgba(168,85,247,0.1);
-  --orange:#ff8800;--orange-dim:rgba(255,136,0,0.1);
-  --white:rgba(255,255,255,0.9);--muted:rgba(255,255,255,0.4);
-  --text:#f0d8c0;
-  --hud-border:rgba(255,136,0,0.2);
-  --hud-border2:rgba(255,136,0,0.1);
+  --orange:#D4AF37;--orange-dim:rgba(212,175,55,0.1);
+  --white:rgba(255,255,255,0.92);--muted:rgba(232,222,196,0.42);
+  --text:#EDE4CC;
+  --hud-border:rgba(212,175,55,0.22);
+  --hud-border2:rgba(212,175,55,0.1);
+  --font-display:'Cinzel',Georgia,serif;
+  --font-ui:'Montserrat','Rajdhani',sans-serif;
 }
 body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;position:relative;padding-bottom:60px}
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 99px,rgba(0,212,255,0.02) 100px),repeating-linear-gradient(90deg,transparent,transparent 99px,rgba(0,212,255,0.02) 100px);pointer-events:none;z-index:0}
-body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,0.04) 0%,transparent 60%);pointer-events:none;z-index:0}
-.scanline{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.15),transparent);z-index:1000;animation:scanMove 4s linear infinite;pointer-events:none}
+/* Chandeliers en filigrane, halo doré au sommet, vignettage aux angles. */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:
+    repeating-linear-gradient(90deg,transparent,transparent 46px,rgba(212,175,55,0.05) 46px,rgba(212,175,55,0.05) 47px,transparent 47px,transparent 60px),
+    repeating-linear-gradient(0deg,transparent,transparent 119px,rgba(212,175,55,0.028) 120px)}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -8%,rgba(212,175,55,0.10),transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%,rgba(122,92,18,0.07),transparent 70%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,transparent 55%,rgba(0,0,0,0.75) 100%)}
+.scanline{position:fixed;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.35),rgba(255,246,213,0.55),rgba(212,175,55,0.35),transparent);z-index:1000;animation:scanMove 9s linear infinite;pointer-events:none;opacity:.7}
 @keyframes scanMove{0%{top:-3px}100%{top:100vh}}
 
 /* HUD BAR */
@@ -764,9 +778,233 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .dr-empty{grid-column:1/-1;padding:30px;text-align:center;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);border:1px dashed var(--hud-border)}
 @media(max-width:1200px){.dr-stats{grid-template-columns:repeat(2,1fr)}}
 
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR — couche d'identité
+   Or sur laque noire. Le sceau encapuchonné remplace le réacteur.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── Or liquide ─── */
+.gold-text{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@keyframes goldShimmer{0%,100%{background-position:0% 50%}50%{background-position:0% 130%}}
+
+/* ─── Sceau encapuchonné ─── */
+.seal{position:relative;flex-shrink:0;display:block}
+.seal svg{width:100%;height:100%;display:block;overflow:visible}
+.seal-ring{fill:none;stroke:url(#jd-gold);stroke-width:2.5}
+.seal-hood{fill:#0b0b0c}
+.seal-hood-edge{fill:none;stroke:url(#jd-gold);stroke-width:2;stroke-linejoin:round}
+.seal-void{fill:#000}
+.seal-eye{fill:#FFF0B8;filter:url(#jd-eyeglow)}
+.seal.lit .seal-eye{animation:eyeFlare 4.5s ease-in-out infinite}
+@keyframes eyeFlare{0%,88%,100%{opacity:1}92%{opacity:.25}95%{opacity:1}}
+.seal.spin .seal-ring{transform-origin:50% 50%;animation:sealSpin 26s linear infinite}
+@keyframes sealSpin{to{transform:rotate(360deg)}}
+
+/* ─── Barre du haut ─── */
+.hud-bar{height:74px;background:linear-gradient(180deg,rgba(8,7,5,.96),rgba(4,4,4,.92));
+  border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,rgba(212,175,55,.55),rgba(255,246,213,.75),rgba(212,175,55,.55),transparent) 1;
+  backdrop-filter:blur(18px)}
+.hud-brand{gap:0}
+.hud-reactor{display:none}
+.hud-seal{width:40px;height:40px;margin-right:14px}
+.hud-title{font-family:var(--font-display);font-size:23px;font-weight:800;letter-spacing:5px;line-height:1;
+  background:var(--gold-grad);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;animation:goldShimmer 7s ease-in-out infinite}
+.hud-subtitle{font-family:var(--font-ui);font-size:8.5px;font-weight:500;letter-spacing:6.5px;color:rgba(232,232,232,.62);margin-top:4px;text-transform:uppercase}
+.hud-stat-label{font-family:var(--font-ui);font-size:8px;letter-spacing:2.4px;font-weight:600}
+.hud-stat-val{font-family:'Share Tech Mono',monospace;color:var(--gold-lit)}
+.hud-settings-btn,.hud-status button{font-family:var(--font-ui)!important;font-weight:600;letter-spacing:2px!important;border-radius:1px!important}
+.hud-online{font-family:var(--font-ui);font-size:8.5px;letter-spacing:2.4px;font-weight:600}
+
+/* ─── Bouton menu ─── */
+.nav-burger{border-color:rgba(212,175,55,.32);color:var(--gold-lit);border-radius:1px;width:36px;height:34px}
+.nav-burger:hover{background:rgba(212,175,55,.1);border-color:var(--gold);box-shadow:0 0 16px rgba(212,175,55,.28)}
+
+/* ─── Tiroir ─── */
+.sidebar{width:262px;background:linear-gradient(180deg,#0a0908 0%,#050505 100%);
+  border-right:1px solid rgba(212,175,55,.16);top:74px}
+.sidebar-scrim{inset:74px 0 0 0;background:rgba(0,0,0,.78)}
+.nav-group{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:3.4px;color:var(--gold);opacity:1;
+  padding:0 22px;margin:22px 0 9px}
+.nav-item{font-family:var(--font-ui);font-size:12.5px;font-weight:500;letter-spacing:1.1px;padding:11px 22px;border-left-width:2px}
+.nav-item:hover{background:linear-gradient(90deg,rgba(212,175,55,.09),transparent);color:var(--gold-lit)}
+.nav-item.active{background:linear-gradient(90deg,rgba(212,175,55,.16),transparent 80%);border-left-color:var(--gold);color:var(--gold-lit)}
+.nav-item-icon{color:var(--gold);opacity:.85}
+.nav-sep{background:linear-gradient(90deg,transparent,rgba(212,175,55,.22),transparent);margin:16px 22px}
+.nav-badge{font-family:'Share Tech Mono',monospace;background:rgba(212,175,55,.1);color:var(--gold-lit);border:1px solid rgba(212,175,55,.2)}
+.nav-foot{font-family:var(--font-ui);font-size:8.5px;letter-spacing:2.6px;color:rgba(232,222,196,.3)}
+
+/* ─── Titres de section : filet doré et capitales gravées ─── */
+.section-title{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:4.5px;color:var(--gold-lit);margin-bottom:22px}
+.section-title::before{content:'';width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));flex-shrink:0}
+.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.3),transparent)}
+
+/* ─── Cartes : laque noire, filet doré, équerres aux angles ─── */
+.metric-card,.ledger,.chart-card,.risk-card,.doc,.account-card{
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));
+  border:1px solid rgba(212,175,55,.16);border-radius:2px;position:relative}
+.metric-card::after,.ledger::after,.risk-card::after{content:'';position:absolute;top:-1px;left:-1px;width:13px;height:13px;
+  border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.65;pointer-events:none}
+.metric-card::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)!important;opacity:.5}
+.metric-card:hover,.risk-card:hover{border-color:rgba(212,175,55,.38);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 26px rgba(212,175,55,.07)}
+.metric-label{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.6px}
+.metric-value{font-family:'Share Tech Mono',monospace;color:var(--gold-lit);text-shadow:0 0 26px rgba(212,175,55,.35)}
+.metric-value.gold{color:var(--gold)}
+
+/* ─── Boutons ─── */
+.settings-btn,.ledger-btn,.doc-act,.acc-back,.month-btn,.wiz-pm,.onb-btn{
+  font-family:var(--font-ui)!important;font-weight:600;border-radius:1px!important;letter-spacing:2px!important}
+.settings-btn-primary,.ledger-btn{background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));
+  border:1px solid rgba(212,175,55,.55);color:var(--gold-lit)}
+.settings-btn-primary:hover,.ledger-btn:hover{background:var(--gold-grad);color:#0a0806;border-color:var(--gold-lit);
+  box-shadow:0 0 26px rgba(212,175,55,.4)}
+.month-btn.active{background:rgba(212,175,55,.12);border-color:var(--gold);color:var(--gold-lit)}
+
+/* ─── Tables ─── */
+.tbl th{font-family:var(--font-ui);font-weight:600;letter-spacing:2px;color:rgba(232,222,196,.5)}
+.tbl tfoot td{color:var(--gold-lit);background:rgba(212,175,55,.05);border-top-color:rgba(212,175,55,.28)}
+.tbl tbody tr:hover{background:rgba(212,175,55,.045)}
+.ledger-name{font-family:var(--font-display);font-weight:700;letter-spacing:3px;color:var(--gold-lit)}
+.ledger-head{background:linear-gradient(180deg,rgba(212,175,55,.06),transparent);border-bottom-color:rgba(212,175,55,.16)}
+
+/* ─── Bascule de phase ─── */
+.phase-btn{font-family:var(--font-ui);font-weight:600;letter-spacing:2.6px;border-radius:1px}
+.phase-btn.active{background:linear-gradient(180deg,rgba(212,175,55,.18),rgba(212,175,55,.05));border-color:var(--gold);color:var(--gold-lit)}
+
+/* ─── Équation du risque ─── */
+.risk-name{font-family:var(--font-display);font-weight:700;letter-spacing:2.2px;color:var(--gold-lit)}
+.risk-label{font-family:var(--font-display);font-weight:800}
+.risk-opt{font-family:var(--font-ui);font-weight:600;border-radius:1px}
+.risk-score{color:var(--gold-lit)}
+
+/* ─── Connexion : rideau noir, sceau, chandeliers ─── */
+.login-overlay{background:radial-gradient(ellipse 70% 60% at 50% 42%,#0e0c08 0%,#040404 72%)}
+.login-box{background:linear-gradient(170deg,rgba(14,12,9,.97),rgba(4,4,4,.97));
+  border:1px solid rgba(212,175,55,.3);border-radius:3px;
+  box-shadow:0 0 90px rgba(212,175,55,.1),0 30px 90px rgba(0,0,0,.85);position:relative;overflow:hidden}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-white),var(--gold),transparent)}
+.login-reactor{display:none}
+.login-seal{width:96px;height:96px;margin:0 auto 20px}
+.login-title{font-family:var(--font-display);font-size:33px;font-weight:800;letter-spacing:8px;
+  background:var(--gold-grad);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;animation:goldShimmer 7s ease-in-out infinite}
+.login-subtitle{font-family:var(--font-ui);font-size:9px;font-weight:500;letter-spacing:7px;color:rgba(232,232,232,.5);margin-top:8px}
+.login-tab{font-family:var(--font-ui);font-weight:600;letter-spacing:2.4px;border-radius:1px}
+.login-tab.active{background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.04));color:var(--gold-lit);border-color:rgba(212,175,55,.5)}
+.login-btn{font-family:var(--font-ui);font-weight:700;letter-spacing:3.4px;border-radius:1px;
+  background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));border:1px solid rgba(212,175,55,.55);color:var(--gold-lit)}
+.login-btn:hover{background:var(--gold-grad);color:#0a0806;box-shadow:0 0 34px rgba(212,175,55,.42)}
+.login-label{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.4px}
+.login-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.08)}
+
+/* ─── Séquence d'ouverture ─── */
+.boot-overlay{background:radial-gradient(ellipse 60% 50% at 50% 45%,#0c0a07 0%,#020202 75%)}
+.boot-reactor{display:none}
+.boot-seal{width:190px;height:190px;margin-bottom:38px}
+.boot-title{font-family:var(--font-display);font-size:46px;font-weight:900;letter-spacing:13px;
+  background:var(--gold-grad);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;animation:goldShimmer 5s ease-in-out infinite}
+.boot-version{font-family:var(--font-ui);font-size:9.5px;font-weight:500;letter-spacing:8px;color:rgba(232,232,232,.45)}
+.boot-log{font-family:'Share Tech Mono',monospace;color:rgba(212,175,55,.62)}
+.boot-progress-bar{background:linear-gradient(90deg,var(--gold-deep),var(--gold-white),var(--gold))}
+
+/* ─── Modales & assistant ─── */
+.modal{background:linear-gradient(170deg,rgba(14,12,9,.985),rgba(5,5,5,.985));
+  border:1px solid rgba(212,175,55,.34);border-radius:3px;
+  box-shadow:0 0 80px rgba(212,175,55,.08),0 30px 90px rgba(0,0,0,.85)}
+.modal-overlay{background:rgba(2,2,2,.9)}
+.modal-title,.settings-title{font-family:var(--font-display);font-weight:700;letter-spacing:3.4px;color:var(--gold-lit)}
+.modal-header{border-bottom-color:rgba(212,175,55,.18);background:linear-gradient(180deg,rgba(212,175,55,.05),transparent)}
+.modal-close{border-radius:1px}
+.wiz-track-fill{background:var(--gold-grad)}
+.wiz-label,.wiz-rule-name{font-family:var(--font-ui);font-weight:600;letter-spacing:2.4px}
+.wiz-rule-name{font-family:var(--font-display);font-weight:700;color:var(--gold-lit)}
+.onb-choice.selected{border-color:var(--gold);background:rgba(212,175,55,.1);box-shadow:0 0 22px rgba(212,175,55,.16)}
+.onb-choice-val{font-family:'Share Tech Mono',monospace;color:var(--gold-lit)}
+
+/* ─── Fiche compte ─── */
+.acc-page-title{font-family:var(--font-display);font-weight:700;letter-spacing:4px;color:var(--gold-lit)}
+.acc-rule-label{font-family:var(--font-ui);font-weight:600;letter-spacing:2px}
+
+/* ─── Archives ─── */
+.archived-title{font-family:var(--font-display);font-weight:700;letter-spacing:3px}
+
+/* ─── Coffre-fort ─── */
+.drop-title{font-family:var(--font-display);font-weight:700;letter-spacing:3.4px;color:var(--gold-lit)}
+.drop:hover,.drop.over{border-color:var(--gold);background:rgba(212,175,55,.05)}
+
+@media(max-width:720px){
+  .hud-bar{height:64px}
+  .sidebar,.sidebar-scrim{top:64px}
+  .sidebar-scrim{inset:64px 0 0 0}
+  .hud-title{font-size:17px;letter-spacing:3px}
+  .hud-subtitle{letter-spacing:4px}
+  .hud-seal{width:32px;height:32px;margin-right:10px}
+  .boot-title{font-size:28px;letter-spacing:7px}
+  .login-title{font-size:25px;letter-spacing:5px}
+}
+
+/* ─── Verrou de marque : TRADING encadré de filets, comme le logo ─── */
+.brand-rule{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:9px}
+.brand-rule i{flex:1;max-width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.brand-rule i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.brand-rule span{font-family:var(--font-ui);font-size:12px;font-weight:600;letter-spacing:10px;text-indent:10px;
+  color:#E9E9E9;text-shadow:0 0 18px rgba(255,255,255,.18)}
+.boot-rule{margin-top:14px}
+.boot-rule span{font-size:15px;letter-spacing:15px;text-indent:15px}
+.boot-rule i{max-width:96px}
+@media(max-width:720px){
+  .brand-rule span{font-size:10px;letter-spacing:6px;text-indent:6px}
+  .boot-rule span{font-size:11px;letter-spacing:8px;text-indent:8px}
+}
+
+/* ─── Champ de chandeliers : la ville de nuit derrière le sceau ─── */
+.candles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+  mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 12%,#000 78%);
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 12%,#000 78%)}
+.candles svg{width:100%;height:100%;display:block}
+.login-box,.boot-text-area,.boot-seal{position:relative;z-index:1}
+.creed{margin-top:24px;padding-top:18px;border-top:1px solid rgba(212,175,55,.14);
+  display:flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap;
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:3.2px;
+  color:rgba(232,222,196,.42);text-transform:uppercase}
+.creed b{color:var(--gold-lit);font-weight:700}
+.creed i{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.55}
 </style>
 </head>
 <body>
+<!-- SCEAU JEDUSOR — défini une fois, réutilisé partout -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="jd-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF6D5"/><stop offset="22%" stop-color="#F3DC8A"/>
+      <stop offset="52%" stop-color="#D4AF37"/><stop offset="78%" stop-color="#8A6614"/>
+      <stop offset="100%" stop-color="#F3DC8A"/>
+    </linearGradient>
+    <filter id="jd-eyeglow" x="-320%" y="-320%" width="740%" height="740%">
+      <feGaussianBlur stdDeviation="2.1" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="jd-seal" viewBox="0 0 120 120">
+      <circle class="seal-ring" cx="60" cy="60" r="56.5" stroke-dasharray="238 10 44 10 88 10"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(212,175,55,.14)" stroke-width=".8"/>
+      <!-- silhouette : capuche et épaules -->
+      <path class="seal-hood" d="M60 15c-15.5 0-26 12-29 29.5-1.9 12-3.8 20.5-9.5 28C17.5 78.5 16 84.5 16 90h88c0-5.5-1.5-11.5-5.5-17.5-5.7-7.5-7.6-16-9.5-28C86 27 75.5 15 60 15z"/>
+      <path class="seal-hood-edge" d="M60 15c-15.5 0-26 12-29 29.5-1.9 12-3.8 20.5-9.5 28C17.5 78.5 16 84.5 16 90h88c0-5.5-1.5-11.5-5.5-17.5-5.7-7.5-7.6-16-9.5-28C86 27 75.5 15 60 15z"/>
+      <!-- lumière rasante sur le bord gauche de la capuche -->
+      <path d="M60 19c-13 0-22 10-25 25.5" fill="none" stroke="url(#jd-gold)" stroke-width="2.6" stroke-linecap="round" opacity=".95"/>
+      <path d="M35 44.5c-1.8 11-3.6 19-8.4 26" fill="none" stroke="url(#jd-gold)" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+      <!-- creux d'ombre du visage -->
+      <path class="seal-void" d="M60 29c-10.5 0-17.5 9.5-18.5 22.5-.85 11 2.1 21 6.3 28.5h24.4C76.4 72.5 79.35 62.5 78.5 51.5 77.5 38.5 70.5 29 60 29z"/>
+      <!-- regard -->
+      <path class="seal-eye" d="M44.5 52.5 57 57.4v4.8l-12.1-2.9z"/>
+      <path class="seal-eye" d="M75.5 52.5 63 57.4v4.8l12.1-2.9z"/>
+    </symbol>
+  </defs>
+</svg>
 <datalist id="propfirm-list">
   <option value="LucidFlex"></option>
   <option value="Topstep"></option>
@@ -789,15 +1027,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 <!-- BOOT INTRO OVERLAY -->
 <div class="boot-overlay" id="boot-overlay">
-  <div class="boot-reactor">
-    <div class="boot-ring-1"></div>
-    <div class="boot-ring-2"></div>
-    <div class="boot-ring-3"></div>
-    <div class="boot-core-wrap"><div class="boot-core"></div></div>
-  </div>
+  <div class="candles" id="candles-boot"></div>
+  <span class="seal boot-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
   <div class="boot-text-area">
-    <div class="boot-title">SEVEN TRADING</div>
-    <div class="boot-version">COMMAND CENTER v1.0</div>
+    <div class="boot-title">JEDUSOR</div>
+    <div class="brand-rule boot-rule"><i></i><span>TRADING</span><i></i></div>
+    <div class="boot-version">COMMAND CENTER</div>
     <div class="boot-log" id="boot-log"></div>
     <div class="boot-progress"><div class="boot-progress-bar"></div></div>
   </div>
@@ -806,11 +1041,13 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 <!-- LOGIN OVERLAY -->
 <div class="login-overlay" id="login-overlay">
+  <div class="candles" id="candles-login"></div>
   <div class="login-box">
     <div class="login-brand">
-      <div class="login-reactor"></div>
-      <div class="login-title">SEVEN TRADING</div>
-      <div class="login-subtitle">COMMAND CENTER ACCESS</div>
+      <span class="seal login-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
+      <div class="login-title">JEDUSOR</div>
+      <div class="brand-rule"><i></i><span>TRADING</span><i></i></div>
+      <div class="login-subtitle">ACCÈS COMMAND CENTER</div>
     </div>
     <div class="login-tabs">
       <button class="login-tab active" id="tab-login" onclick="switchAuthTab('login')">CONNEXION</button>
@@ -829,6 +1066,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <button class="login-btn" onclick="doSignup()">CRÉER MON ESPACE</button>
       <div class="login-error" id="signup-error"></div>
     </div>
+    <div class="creed">Discipline<i></i>Stratégie<i></i>Exécution<i></i><b>Persévérance</b></div>
   </div>
 </div>
 
@@ -846,7 +1084,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="onb-step active" data-step="0">
       <div class="onb-welcome-reactor"></div>
       <div class="onb-welcome-title">BIENVENUE</div>
-      <div class="onb-welcome-text">Seven Trading est ton Command Center personnel pour passer tes challenges prop firm et sortir tes payouts avec discipline. En quelques questions, on va construire ton espace sur mesure.</div>
+      <div class="onb-welcome-text">Jedusor Trading est ton Command Center personnel pour passer tes challenges prop firm et sortir tes payouts avec discipline. En quelques questions, on va construire ton espace sur mesure.</div>
     </div>
     <div class="onb-step" data-step="1">
       <div class="onb-step-num">ÉTAPE 01 / 05</div>
@@ -906,7 +1144,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="onb-step" data-step="3">
       <div class="onb-step-num">ÉTAPE 03 / 05</div>
       <div class="onb-step-title">COMPTES FUNDED EXISTANTS ?</div>
-      <div class="onb-step-subtitle">As-tu déjà des comptes funded actifs (obtenus via d'autres prop firms ou passés avant de rejoindre Seven Trading) ?</div>
+      <div class="onb-step-subtitle">As-tu déjà des comptes funded actifs (obtenus via d'autres prop firms ou passés avant de rejoindre Jedusor Trading) ?</div>
       <div class="onb-field">
         <div class="onb-choices">
           <div class="onb-choice" data-phase="has-f" data-val="1"><div class="onb-choice-val">OUI</div><div class="onb-choice-label">J'ai des funded</div></div>
@@ -974,10 +1212,10 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 <div class="hud-bar">
   <div class="hud-brand">
     <button class="nav-burger" onclick="toggleSidebar()" title="Afficher le menu">☰</button>
-    <div class="hud-reactor"></div>
+    <span class="seal seal-lit hud-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
     <div>
-      <div class="hud-title">SEVEN TRADING</div>
-      <div class="hud-subtitle">COMMAND CENTER</div>
+      <div class="hud-title">JEDUSOR</div>
+      <div class="hud-subtitle">TRADING</div>
     </div>
   </div>
   <div class="hud-status">
@@ -1019,7 +1257,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <span class="nav-item-icon">◈</span> Coffre-fort <span class="nav-badge" id="nav-vault">0</span>
   </div>
   <div class="nav-sep"></div>
-  <div class="nav-foot">SEVEN TRADING v2.0<br/>PAYOUT COMMAND</div>
+  <div class="nav-foot">JEDUSOR TRADING<br/>DISCIPLINE · STRATÉGIE<br/>EXÉCUTION · PERSÉVÉRANCE</div>
 </nav>
 
 <!-- SETTINGS OVERLAY -->
@@ -1028,7 +1266,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="settings-header">
       <div>
         <div class="settings-title">⚙ SETTINGS</div>
-        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px">Configuration de ton espace Seven Trading</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px">Configuration de ton espace Jedusor Trading</div>
       </div>
       <button class="modal-close" onclick="closeSettings()">×</button>
     </div>
@@ -1998,7 +2236,7 @@ function runBootSequence(){
   const bootLog=document.getElementById('boot-log');
   if(bootLog)bootLog.innerHTML='';
   const bootLines=[
-    {text:'Initializing SEVEN TRADING v1.0 core systems...',delay:400},
+    {text:'Initializing JEDUSOR TRADING core systems...',delay:400},
     {text:'Loading trading engine ████████████████ 100%',delay:900},
     {text:'Connecting to Firebase Authentication...',delay:1400},
     {text:'Firestore cloud sync established.',delay:1900},
@@ -4370,6 +4608,31 @@ async function setRiskVal(name,id,val){
   renderRisk(name);
 }
 
+
+/* Champ de chandeliers de l'écran d'accès — bâti une fois, purement décoratif. */
+(function candleField(){
+  function build(host,count){
+    if(!host)return;
+    const W=1200,H=600,step=W/count;
+    let mid=H*0.55,out='';
+    for(let i=0;i<count;i++){
+      const drift=(Math.random()-0.46)*38;
+      const open=mid, close=Math.max(60,Math.min(H-60,mid+drift));
+      mid=close;
+      const up=close<open;
+      const top=Math.min(open,close), h=Math.max(4,Math.abs(close-open));
+      const wickTop=top-Math.random()*26, wickBot=top+h+Math.random()*26;
+      const x=i*step+step*0.5, w=Math.max(4,step*0.42);
+      const col=up?'rgba(34,197,94,':'rgba(229,72,77,';
+      const a=(0.10+Math.random()*0.16).toFixed(2);
+      out+='<line x1="'+x.toFixed(1)+'" y1="'+wickTop.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+wickBot.toFixed(1)+'" stroke="'+col+a+')" stroke-width="1.2"/>';
+      out+='<rect x="'+(x-w/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+col+a+')"/>';
+    }
+    host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+out+'</svg>';
+  }
+  build(document.getElementById('candles-login'),46);
+  build(document.getElementById('candles-boot'),46);
+})();
 </script>
 </body>
 </html>
