@@ -981,8 +981,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     </div>
   </div>
   <div class="hud-status">
-    <div class="hud-stat"><div class="hud-stat-label">Instrument</div><div class="hud-stat-val" id="hud-instrument">—</div></div>
-    <div class="hud-stat"><div class="hud-stat-label">Prop Firm</div><div class="hud-stat-val" id="hud-broker">—</div></div>
     <div class="hud-stat"><div class="hud-stat-label">User</div><div class="hud-stat-val" id="hud-user">—</div></div>
     <button class="hud-settings-btn" onclick="openSettings()">⚙ SETTINGS</button>
     <button onclick="logout()" style="background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase">LOGOUT</button>
@@ -1552,6 +1550,9 @@ let currentAccount=null;
 let userDataCache=null;
 let saveTimeout=null;
 
+// Instrument and prop firm were removed from the HUD; their writes stay but
+// must tolerate the missing elements.
+function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',trades:0,winrate:0,mood:'',hours:'',score:0}}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
@@ -1716,8 +1717,8 @@ async function finishOnboarding(){
   userDataCache=data;
   await saveUserData(data);
   document.getElementById('onb-overlay').classList.remove('active');
-  document.getElementById('hud-instrument').textContent=onbState.instrument;
-  document.getElementById('hud-broker').textContent=onbState.broker;
+  setTxt('hud-instrument',onbState.instrument);
+  setTxt('hud-broker',onbState.broker);
   // Default phase: challenge (always created first)
   applyPhase('challenge');
 }
@@ -1843,10 +1844,10 @@ async function enterApp(user){
   initMonths();
   renderVault();
   document.getElementById('login-overlay').style.display='none';
-  document.getElementById('hud-user').textContent=user.email.split('@')[0];
+  setTxt('hud-user',user.email.split('@')[0]);
   if(userDataCache.setup){
-    document.getElementById('hud-instrument').textContent=userDataCache.setup.instrument||'—';
-    document.getElementById('hud-broker').textContent=userDataCache.setup.broker||'—';
+    setTxt('hud-instrument',userDataCache.setup.instrument||'—');
+    setTxt('hud-broker',userDataCache.setup.broker||'—');
   }
   if(!userDataCache.onboarded){
     startOnboarding();
@@ -3436,8 +3437,8 @@ function saveSetup(){
   data.setup.challengeTarget=parseFloat(document.getElementById('set-ctarget').value)||3000;
   data.setup.fundedTarget=parseFloat(document.getElementById('set-ftarget').value)||250;
   saveUserData(data);
-  document.getElementById('hud-instrument').textContent=data.setup.instrument;
-  document.getElementById('hud-broker').textContent=data.setup.broker;
+  setTxt('hud-instrument',data.setup.instrument);
+  setTxt('hud-broker',data.setup.broker);
   alert('✓ Setup sauvegardé');
 }
 function quickAddAccount(phase){
