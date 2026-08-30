@@ -358,6 +358,148 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 .kill-btn:hover{background:var(--red);color:var(--bg);box-shadow:0 0 20px var(--red)}
 
 @media(max-width:1200px){.accounts-grid{grid-template-columns:repeat(2,1fr)}.metrics-grid{grid-template-columns:repeat(2,1fr)}.rules-grid{grid-template-columns:1fr}}
+
+/* ============ SIDEBAR NAVIGATION ============ */
+.nav-burger{display:none;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:34px;height:32px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1;margin-right:12px}
+.sidebar{position:fixed;top:64px;left:0;bottom:0;width:248px;z-index:90;background:linear-gradient(180deg,rgba(14,8,4,0.97),rgba(8,5,3,0.99));border-right:1px solid var(--hud-border);overflow-y:auto;padding:16px 0 48px;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,136,0,0.25);border-radius:3px}
+.nav-group{margin-bottom:4px}
+.nav-group-head{display:flex;align-items:center;gap:9px;padding:11px 18px;cursor:pointer;user-select:none;transition:background .2s}
+.nav-group-head:hover{background:rgba(255,136,0,0.05)}
+.nav-caret{font-size:8px;color:var(--muted);transition:transform .25s;width:9px;flex-shrink:0}
+.nav-group.collapsed .nav-caret{transform:rotate(-90deg)}
+.nav-group-label{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;font-weight:700}
+.nav-group-body{overflow:hidden;max-height:600px;transition:max-height .28s ease}
+.nav-group.collapsed .nav-group-body{max-height:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px 9px 38px;cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.6px;color:var(--muted);border-left:2px solid transparent;transition:all .18s}
+.nav-item:hover{color:var(--text);background:rgba(255,136,0,0.04)}
+.nav-item.active{color:var(--cyan-bright);background:linear-gradient(90deg,rgba(255,136,0,0.13),transparent);border-left-color:var(--cyan)}
+.nav-ico{font-size:13px;width:16px;text-align:center;flex-shrink:0;opacity:.9}
+.nav-badge{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);background:rgba(255,255,255,0.05);padding:1px 6px;border-radius:8px}
+.nav-sep{height:1px;background:var(--hud-border2);margin:14px 18px}
+.nav-foot{padding:12px 18px;font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,0.22);font-family:'Share Tech Mono',monospace}
+.sidebar-scrim{position:fixed;inset:64px 0 0 0;background:rgba(5,3,2,0.7);z-index:89;display:none}
+.sidebar-scrim.show{display:block}
+.shell{margin-left:248px}
+.view{display:none}
+.view.active{display:block}
+@media(max-width:1100px){
+  .nav-burger{display:inline-block}
+  .sidebar{transform:translateX(-100%);box-shadow:12px 0 40px rgba(0,0,0,.6)}
+  .sidebar.open{transform:none}
+  .shell{margin-left:0}
+}
+
+/* ============ PAGE HEADS ============ */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:26px;border-bottom:1px solid var(--hud-border)}
+.page-title{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;letter-spacing:5px;color:var(--white);text-transform:uppercase;line-height:1.1}
+.page-title span{color:var(--cyan)}
+.page-sub{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:7px;text-transform:uppercase}
+.page-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:8px 15px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var(--cyan-glow)}
+.btn-ghost{background:transparent;border-color:var(--hud-border);color:var(--muted)}
+.btn-ghost:hover{background:transparent;color:var(--cyan);border-color:var(--cyan);box-shadow:none}
+.btn-danger{background:var(--red-dim);border-color:rgba(255,48,64,.5);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:var(--bg);box-shadow:0 0 16px rgba(255,48,64,.4)}
+
+/* ============ KPI STRIP ============ */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:30px}
+.kpi{position:relative;background:linear-gradient(150deg,rgba(20,12,6,0.95),rgba(9,6,4,0.95));border:1px solid var(--hud-border);border-radius:4px;padding:16px 18px;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.kpi-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.kpi-val{font-family:'Share Tech Mono',monospace;font-size:26px;margin-top:8px;color:var(--white);line-height:1}
+.kpi-val.green{color:var(--green)}.kpi-val.red{color:var(--red)}.kpi-val.gold{color:var(--gold)}.kpi-val.cyan{color:var(--cyan)}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:7px;letter-spacing:.8px}
+
+/* ============ DATA PANELS / TABLES ============ */
+.panel{border:1px solid var(--hud-border);border-radius:5px;margin-bottom:22px;overflow:hidden;background:linear-gradient(180deg,rgba(16,10,5,0.75),rgba(9,6,4,0.85))}
+.panel.tone-red{border-color:rgba(255,48,64,0.22)}
+.panel.tone-red .panel-head{background:linear-gradient(90deg,rgba(74,26,26,0.55),rgba(20,8,8,0.3))}
+.panel.tone-green{border-color:rgba(0,255,136,0.2)}
+.panel.tone-green .panel-head{background:linear-gradient(90deg,rgba(14,54,34,0.55),rgba(6,20,14,0.3))}
+.panel.tone-blue{border-color:rgba(90,140,220,0.22)}
+.panel.tone-blue .panel-head{background:linear-gradient(90deg,rgba(22,42,74,0.6),rgba(8,16,28,0.3))}
+.panel.tone-gold{border-color:rgba(201,162,39,0.28)}
+.panel.tone-gold .panel-head{background:linear-gradient(90deg,rgba(66,50,12,0.55),rgba(22,17,5,0.3))}
+.panel-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--hud-border2);background:linear-gradient(90deg,rgba(40,24,8,0.5),rgba(14,9,5,0.3))}
+.panel-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2.5px;color:var(--white);text-transform:uppercase;font-weight:700}
+.panel-tools{margin-left:auto;display:flex;gap:7px;align-items:center}
+.panel-note{padding:10px 18px;font-size:11px;color:var(--muted);letter-spacing:.5px;border-bottom:1px solid var(--hud-border2);background:rgba(0,0,0,0.15)}
+.tbl-scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.tbl th{text-align:left;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;font-weight:600;padding:11px 14px;border-bottom:1px solid var(--hud-border2);white-space:nowrap;background:rgba(0,0,0,0.2)}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.035);color:var(--text);vertical-align:middle}
+.tbl tbody tr:hover{background:rgba(255,136,0,0.035)}
+.tbl td.mono,.tbl th.mono{font-family:'Share Tech Mono',monospace}
+.tbl tfoot td{padding:11px 14px;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);border-top:1px solid var(--hud-border);background:rgba(0,0,0,0.25)}
+.tbl-empty{padding:26px 18px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:1px}
+.cell-in{width:100%;background:transparent;border:1px solid transparent;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;padding:5px 7px;border-radius:2px;outline:none;transition:all .15s}
+.cell-in:hover{border-color:var(--hud-border2)}
+.cell-in:focus{border-color:var(--cyan);background:rgba(255,136,0,0.06)}
+.cell-in.mono{font-family:'Share Tech Mono',monospace;text-align:right}
+.cell-in::placeholder{color:rgba(255,255,255,0.18)}
+.row-del{background:transparent;border:none;color:rgba(255,255,255,0.2);cursor:pointer;font-size:15px;line-height:1;padding:3px 6px;border-radius:2px;transition:all .18s}
+.row-del:hover{color:var(--red);background:var(--red-dim)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;padding:3px 9px;border-radius:2px;background:rgba(255,136,0,0.09);border:1px solid rgba(255,136,0,0.22);color:var(--cyan-bright);white-space:nowrap}
+.tag.g{background:var(--green-dim);border-color:rgba(0,255,136,0.25);color:var(--green)}
+.tag.r{background:var(--red-dim);border-color:rgba(255,48,64,0.25);color:var(--red)}
+.tag.n{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1);color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.bar-mini{height:4px;border-radius:2px;background:rgba(255,255,255,0.07);overflow:hidden;min-width:60px;margin-top:5px}
+.bar-mini i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--cyan-bright))}
+.bar-mini i.g{background:linear-gradient(90deg,#0a7,#0f9)}
+.bar-mini i.r{background:linear-gradient(90deg,#a22,#f34)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:1000px){.grid-2{grid-template-columns:1fr}}
+
+/* ============ MONTH SELECTOR ============ */
+.month-nav{display:flex;align-items:center;gap:10px;background:rgba(255,136,0,0.05);border:1px solid var(--hud-border);border-radius:3px;padding:5px 7px}
+.month-nav button{background:transparent;border:none;color:var(--cyan);font-size:15px;cursor:pointer;padding:3px 9px;border-radius:2px;line-height:1;transition:background .2s}
+.month-nav button:hover{background:rgba(255,136,0,0.15)}
+.month-nav select{background:transparent;border:none;color:var(--white);font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;outline:none;font-weight:700}
+.month-nav select option{background:#140c06;color:var(--text);font-family:'Rajdhani',sans-serif;letter-spacing:0}
+
+/* ============ CHART ============ */
+.chart-wrap{padding:20px 18px 12px}
+.chart-legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 18px 16px;font-size:10px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* ============ PAYOUT DOCS ============ */
+.drop-zone{border:1.5px dashed rgba(255,136,0,0.3);border-radius:5px;padding:34px 22px;text-align:center;cursor:pointer;transition:all .22s;background:rgba(255,136,0,0.02);margin-bottom:24px}
+.drop-zone:hover,.drop-zone.over{border-color:var(--cyan);background:rgba(255,136,0,0.07)}
+.drop-ico{font-size:26px;color:var(--cyan);margin-bottom:10px}
+.drop-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase}
+.drop-sub{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.8px}
+.docs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.doc-card{border:1px solid var(--hud-border);border-radius:5px;overflow:hidden;background:linear-gradient(180deg,rgba(16,10,5,0.9),rgba(8,5,3,0.9));transition:all .22s;position:relative}
+.doc-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.doc-thumb{height:150px;background:#0d0805;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;position:relative}
+.doc-thumb img{width:100%;height:100%;object-fit:cover}
+.doc-thumb .doc-file-ico{font-size:38px;color:rgba(255,136,0,0.4)}
+.doc-body{padding:12px 14px}
+.doc-firm{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.6px;color:var(--white);text-transform:uppercase;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;gap:8px}
+.doc-amount{font-family:'Share Tech Mono',monospace;font-size:16px;color:var(--green)}
+.doc-date{font-size:10px;color:var(--muted);letter-spacing:1px;font-family:'Share Tech Mono',monospace}
+.doc-acc{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-actions{display:flex;gap:6px;border-top:1px solid var(--hud-border2);padding:8px 10px}
+.doc-actions button{flex:1;background:transparent;border:1px solid var(--hud-border2);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.2px;padding:5px;border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .18s}
+.doc-actions button:hover{color:var(--cyan);border-color:var(--cyan)}
+.doc-actions button.del:hover{color:var(--red);border-color:var(--red)}
+.lightbox{position:fixed;inset:0;background:rgba(4,2,1,0.94);backdrop-filter:blur(8px);z-index:4000;display:none;align-items:center;justify-content:center;padding:40px;flex-direction:column;gap:16px}
+.lightbox.active{display:flex}
+.lightbox img{max-width:100%;max-height:80vh;border-radius:4px;border:1px solid var(--hud-border);box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.lightbox iframe{width:min(1000px,100%);height:80vh;border:1px solid var(--hud-border);border-radius:4px;background:#fff}
+.lightbox-cap{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.lb-close{position:absolute;top:22px;right:26px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);width:38px;height:38px;border-radius:2px;font-size:20px;cursor:pointer;line-height:1}
+.lb-close:hover{color:var(--red);border-color:var(--red)}
+.empty-state{border:1px dashed var(--hud-border);border-radius:5px;padding:46px 24px;text-align:center}
+.empty-ico{font-size:30px;opacity:.35;margin-bottom:12px}
+.empty-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase}
+.empty-sub{font-size:12px;color:rgba(255,255,255,0.28);margin-top:9px;letter-spacing:.6px}
 </style>
 </head>
 <body>
@@ -567,6 +709,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 
 <div class="hud-bar">
   <div class="hud-brand">
+    <button class="nav-burger" onclick="toggleSidebar()" title="Menu">☰</button>
     <div class="hud-reactor"></div>
     <div>
       <div class="hud-title">SEVEN TRADING</div>
@@ -628,6 +771,58 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
   </div>
 </div>
 
+<!-- ============ SIDEBAR NAVIGATION ============ -->
+<div class="sidebar-scrim" id="sidebar-scrim" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+
+  <div class="nav-group" id="grp-trading">
+    <div class="nav-group-head" onclick="toggleNavGroup('grp-trading')">
+      <span class="nav-caret">▼</span><span class="nav-group-label">Trading</span>
+    </div>
+    <div class="nav-group-body">
+      <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <span class="nav-ico">◈</span>Command Center
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-sep"></div>
+
+  <div class="nav-group" id="grp-compta">
+    <div class="nav-group-head" onclick="toggleNavGroup('grp-compta')">
+      <span class="nav-caret">▼</span><span class="nav-group-label">Comptabilité</span>
+    </div>
+    <div class="nav-group-body">
+      <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
+        <span class="nav-ico">▤</span>Comptabilité Global
+      </div>
+      <div class="nav-item" data-view="compta-mensuel" onclick="switchView('compta-mensuel')">
+        <span class="nav-ico">▦</span>Mensuel<span class="nav-badge" id="nav-month-badge">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-sep"></div>
+
+  <div class="nav-group" id="grp-payout">
+    <div class="nav-group-head" onclick="toggleNavGroup('grp-payout')">
+      <span class="nav-caret">▼</span><span class="nav-group-label">Payout</span>
+    </div>
+    <div class="nav-group-body">
+      <div class="nav-item" data-view="payout" onclick="switchView('payout')">
+        <span class="nav-ico">◆</span>Coffre-fort<span class="nav-badge" id="nav-docs-badge">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-sep"></div>
+  <div class="nav-foot">SEVEN TRADING v2.0<br/>PAYOUT COMMAND</div>
+</aside>
+
+<div class="shell">
+
+<!-- ============ VIEW : DASHBOARD ============ -->
+<div class="view active" id="view-dashboard">
 <div class="container">
 
   <div class="phase-toggle">
@@ -675,6 +870,186 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
     </div>
   </div>
 
+</div>
+</div><!-- /view-dashboard -->
+
+<!-- ============ VIEW : COMPTABILITÉ GLOBAL ============ -->
+<div class="view" id="view-compta-global">
+<div class="container">
+  <div class="page-head">
+    <div>
+      <div class="page-title">COMPTABILITÉ <span>GLOBAL</span></div>
+      <div class="page-sub">Vue consolidée — toutes prop firms, depuis le début</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-ghost" onclick="exportCompta()">↓ Export CSV</button>
+      <button class="btn" onclick="addLedgerRow('expenses')">+ Dépense</button>
+      <button class="btn" onclick="addLedgerRow('payouts')">+ Payout</button>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="cg-kpis"></div>
+
+  <div class="panel tone-blue">
+    <div class="panel-head"><div class="panel-title">Évolution mensuelle</div>
+      <div class="panel-tools"><span style="font-size:10px;color:var(--muted);letter-spacing:1.2px">12 DERNIERS MOIS</span></div>
+    </div>
+    <div class="chart-wrap" id="cg-chart"></div>
+    <div class="chart-legend">
+      <span><i style="background:#00ff88"></i>Payout</span>
+      <span><i style="background:#ff3040"></i>Dépenses</span>
+      <span><i style="background:#FF8800"></i>Net cumulé</span>
+    </div>
+  </div>
+
+  <div class="panel tone-blue">
+    <div class="panel-head"><div class="panel-title">Comptes actuels</div>
+      <div class="panel-tools"><span class="tag n" id="cg-acc-count">0</span></div>
+    </div>
+    <div class="tbl-scroll" id="cg-accounts"></div>
+  </div>
+
+  <div class="panel tone-red">
+    <div class="panel-head"><div class="panel-title">Historique Dépenses — Global</div>
+      <div class="panel-tools"><button class="btn btn-ghost" onclick="addLedgerRow('expenses')">+ Nouvelle ligne</button></div>
+    </div>
+    <div class="tbl-scroll" id="cg-exp-hist"></div>
+  </div>
+
+  <div class="panel tone-green">
+    <div class="panel-head"><div class="panel-title">Historique Payout — Global</div>
+      <div class="panel-tools"><button class="btn btn-ghost" onclick="addLedgerRow('payouts')">+ Nouvelle ligne</button></div>
+    </div>
+    <div class="tbl-scroll" id="cg-pay-hist"></div>
+  </div>
+
+  <div class="panel tone-gold">
+    <div class="panel-head"><div class="panel-title">Validations — Éval passées &amp; comptes funded</div>
+      <div class="panel-tools"><button class="btn btn-ghost" onclick="addLedgerRow('validations')">+ Nouvelle ligne</button></div>
+    </div>
+    <div class="panel-note">Chaque ligne = un compte d'évaluation validé. Coche « Payout » quand ce compte funded a effectivement délivré un payout — ça alimente les taux de réussite.</div>
+    <div class="tbl-scroll" id="cg-val-hist"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel tone-red">
+      <div class="panel-head"><div class="panel-title">Dépenses Global</div></div>
+      <div class="tbl-scroll" id="cg-exp-agg"></div>
+    </div>
+    <div class="panel tone-green">
+      <div class="panel-head"><div class="panel-title">Payout Global</div></div>
+      <div class="tbl-scroll" id="cg-pay-agg"></div>
+    </div>
+  </div>
+
+  <div class="panel tone-blue">
+    <div class="panel-head"><div class="panel-title">Total — Balance par prop firm</div></div>
+    <div class="tbl-scroll" id="cg-total"></div>
+  </div>
+</div>
+</div><!-- /view-compta-global -->
+
+<!-- ============ VIEW : COMPTABILITÉ MENSUEL ============ -->
+<div class="view" id="view-compta-mensuel">
+<div class="container">
+  <div class="page-head">
+    <div>
+      <div class="page-title">COMPTABILITÉ <span id="cm-title-month">MENSUEL</span></div>
+      <div class="page-sub">Performance, coûts et taux de réussite du mois</div>
+    </div>
+    <div class="page-actions">
+      <div class="month-nav">
+        <button onclick="shiftMonth(-1)" title="Mois précédent">‹</button>
+        <select id="cm-month-select" onchange="setMonth(this.value)"></select>
+        <button onclick="shiftMonth(1)" title="Mois suivant">›</button>
+      </div>
+      <button class="btn btn-ghost" onclick="setMonth(currentMonthKey())">Ce mois</button>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="cm-kpis"></div>
+
+  <div class="panel tone-red">
+    <div class="panel-head"><div class="panel-title">Historique Dépenses — <span id="cm-lbl-1"></span></div>
+      <div class="panel-tools"><button class="btn btn-ghost" onclick="addLedgerRow('expenses')">+ Nouvelle ligne</button></div>
+    </div>
+    <div class="tbl-scroll" id="cm-exp-hist"></div>
+  </div>
+
+  <div class="panel tone-green">
+    <div class="panel-head"><div class="panel-title">Historique Payout — <span id="cm-lbl-2"></span></div>
+      <div class="panel-tools"><button class="btn btn-ghost" onclick="addLedgerRow('payouts')">+ Nouvelle ligne</button></div>
+    </div>
+    <div class="tbl-scroll" id="cm-pay-hist"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel tone-red">
+      <div class="panel-head"><div class="panel-title">Dépenses — <span id="cm-lbl-3"></span></div></div>
+      <div class="tbl-scroll" id="cm-exp-agg"></div>
+    </div>
+    <div class="panel tone-green">
+      <div class="panel-head"><div class="panel-title">Payout — <span id="cm-lbl-4"></span></div></div>
+      <div class="tbl-scroll" id="cm-pay-agg"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel tone-gold">
+      <div class="panel-head"><div class="panel-title">% Réussite Éval — <span id="cm-lbl-5"></span></div></div>
+      <div class="tbl-scroll" id="cm-eval-rate"></div>
+    </div>
+    <div class="panel tone-gold">
+      <div class="panel-head"><div class="panel-title">% Réussite Payout — <span id="cm-lbl-6"></span></div></div>
+      <div class="tbl-scroll" id="cm-payout-rate"></div>
+    </div>
+  </div>
+
+  <div class="panel tone-blue">
+    <div class="panel-head"><div class="panel-title">Total — <span id="cm-lbl-7"></span></div></div>
+    <div class="tbl-scroll" id="cm-total"></div>
+  </div>
+</div>
+</div><!-- /view-compta-mensuel -->
+
+<!-- ============ VIEW : PAYOUT ============ -->
+<div class="view" id="view-payout">
+<div class="container">
+  <div class="page-head">
+    <div>
+      <div class="page-title">PAYOUT <span>VAULT</span></div>
+      <div class="page-sub">Certificats, virements et preuves de retrait</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="document.getElementById('doc-input').click()">+ Ajouter un document</button>
+    </div>
+  </div>
+
+  <div class="kpi-strip" id="pv-kpis"></div>
+
+  <input type="file" id="doc-input" accept="image/*,application/pdf" multiple style="display:none" onchange="handleDocFiles(this.files);this.value=''"/>
+  <div class="drop-zone" id="drop-zone" onclick="document.getElementById('doc-input').click()">
+    <div class="drop-ico">⬆</div>
+    <div class="drop-title">Déposer un certificat ou une preuve de virement</div>
+    <div class="drop-sub">Glisse tes fichiers ici, ou clique pour parcourir — images &amp; PDF</div>
+  </div>
+
+  <div class="panel tone-green">
+    <div class="panel-head"><div class="panel-title">Documents archivés</div>
+      <div class="panel-tools"><span class="tag n" id="pv-doc-count">0</span></div>
+    </div>
+    <div style="padding:18px" id="pv-docs"></div>
+  </div>
+</div>
+</div><!-- /view-payout -->
+
+</div><!-- /shell -->
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="if(event.target.id==='lightbox')closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">×</button>
+  <div id="lightbox-content"></div>
+  <div class="lightbox-cap" id="lightbox-cap"></div>
 </div>
 
 <!-- MODAL DETAIL CHALLENGE -->
@@ -738,8 +1113,19 @@ function defaultUserData(){
     accounts:{},
     rules:{challenge:[],funded:[]},
     setup:{instrument:'—',broker:'—',accountSize:50000,challengeTarget:3000,fundedTarget:250},
-    onboarded:false
+    onboarded:false,
+    ledgers:{expenses:[],payouts:[],validations:[]},
+    payoutDocs:[]
   };
+}
+
+// Older accounts predate the accounting module — backfill the shape so every
+// render path can assume the ledgers exist.
+function ensureAccountingShape(data){
+  if(!data.ledgers)data.ledgers={};
+  ['expenses','payouts','validations'].forEach(k=>{if(!Array.isArray(data.ledgers[k]))data.ledgers[k]=[]});
+  if(!Array.isArray(data.payoutDocs))data.payoutDocs=[];
+  return data;
 }
 
 // ===== ONBOARDING =====
@@ -1014,7 +1400,7 @@ async function enterApp(user){
     runBootSequence();
   }
   manualLogin=false;
-  userDataCache=await loadUserDataFromCloud(user.uid,user.email);
+  userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
   document.getElementById('login-overlay').classList.remove('active');
   document.getElementById('hud-user').textContent=user.email.split('@')[0];
   if(userDataCache.setup){
@@ -1028,6 +1414,8 @@ async function enterApp(user){
     const hasChallengeAccounts=Object.values(userDataCache.accounts||{}).some(a=>(a.phase||'funded')==='challenge'&&(a.state||'active')==='active');
     applyPhase(hasChallengeAccounts?'challenge':'funded');
   }
+  initMonths();
+  renderAll();
 }
 
 function getUserData(){return userDataCache}
@@ -1810,6 +2198,618 @@ document.getElementById('settings-overlay').addEventListener('click',e=>{
 // Phase toggle
 document.getElementById('btn-c').addEventListener('click',()=>applyPhase('challenge'));
 document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded'));
+
+/* ==================================================================
+   NAVIGATION — SIDEBAR & VIEWS
+   ================================================================== */
+let currentView='dashboard';
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-scrim').classList.toggle('show');
+}
+function closeSidebarMobile(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-scrim').classList.remove('show');
+}
+function toggleNavGroup(id){document.getElementById(id).classList.toggle('collapsed')}
+
+function switchView(view){
+  currentView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  closeSidebarMobile();
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderAll();
+}
+
+/* ==================================================================
+   COMPTABILITÉ — HELPERS
+   ================================================================== */
+const MONTHS_FR=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function num(v){const n=parseFloat(v);return isNaN(n)?0:n}
+function usd(n){
+  const s=Math.abs(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (n<0?'-':'')+s+' $';
+}
+function usd0(n){return (n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('fr-FR')+' $'}
+function pct(n){return (isFinite(n)?Math.round(n):0)+' %'}
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function monthKeyOf(iso){return (iso||'').slice(0,7)}
+function currentMonthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function monthLabel(key){
+  if(!key||key.length<7)return '—';
+  const [y,m]=key.split('-');
+  return MONTHS_FR[parseInt(m,10)-1]+' '+y;
+}
+function fmtDate(iso){
+  if(!iso)return '—';
+  const [y,m,d]=iso.split('-');
+  if(!d)return iso;
+  const full=MONTHS_FR[parseInt(m,10)-1].toLowerCase();
+  const short=full.length<=4?full:full.slice(0,4)+'.';
+  return parseInt(d,10)+' '+short+' '+y;
+}
+function ledger(kind){return ensureAccountingShape(getUserData()).ledgers[kind]}
+function firmName(r){return (r.firm||'').trim()||'—'}
+
+/* ---- CRUD ledgers ---- */
+function addLedgerRow(kind){
+  const data=ensureAccountingShape(getUserData());
+  const base={id:uid(),date:todayISO(),firm:'',account:'',comment:''};
+  if(kind==='expenses')Object.assign(base,{amount:0});
+  if(kind==='payouts')Object.assign(base,{amount:0});
+  if(kind==='validations')Object.assign(base,{paid:false});
+  data.ledgers[kind].unshift(base);
+  saveUserData(data);
+  renderAll();
+}
+function updateLedgerRow(kind,id,field,val){
+  const data=ensureAccountingShape(getUserData());
+  const row=data.ledgers[kind].find(r=>r.id===id);
+  if(!row)return;
+  row[field]=(field==='amount')?num(val):(field==='paid'?!!val:val);
+  saveUserData(data);
+  renderAll();
+}
+function deleteLedgerRow(kind,id){
+  const data=ensureAccountingShape(getUserData());
+  data.ledgers[kind]=data.ledgers[kind].filter(r=>r.id!==id);
+  saveUserData(data);
+  renderAll();
+}
+
+/* ---- Aggregation ---- */
+function inMonth(rows,mk){return mk?rows.filter(r=>monthKeyOf(r.date)===mk):rows.slice()}
+function byDateDesc(rows){return rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+
+function aggregateByFirm(rows){
+  const map={};
+  rows.forEach(r=>{
+    const f=firmName(r);
+    if(!map[f])map[f]={firm:f,count:0,amount:0,accounts:[]};
+    map[f].count++;
+    map[f].amount+=num(r.amount);
+    if(r.account&&map[f].accounts.indexOf(r.account)<0)map[f].accounts.push(r.account);
+  });
+  return Object.values(map).sort((a,b)=>b.amount-a.amount);
+}
+
+/* Union of every prop firm seen across the ledgers, for balance tables. */
+function allFirms(exp,pay,val){
+  const set=[];
+  [exp,pay,val].forEach(list=>list.forEach(r=>{
+    const f=firmName(r);
+    if(f!=='—'&&set.indexOf(f)<0)set.push(f);
+  }));
+  return set;
+}
+
+/* ==================================================================
+   TABLE BUILDERS
+   ================================================================== */
+function emptyRow(cols,msg){return `<tr><td colspan="${cols}"><div class="tbl-empty">${esc(msg)}</div></td></tr>`}
+
+function ledgerTable(kind,rows,opts){
+  const isVal=kind==='validations';
+  const amountLabel=kind==='expenses'?'Prix':'Montant';
+  const head=isVal
+    ? `<tr><th style="width:130px">Date</th><th>Prop firm</th><th>Compte</th><th style="width:90px" class="num">Payout</th><th>Commentaire</th><th style="width:40px"></th></tr>`
+    : `<tr><th style="width:130px">Date</th><th>Prop firm</th><th>Compte</th><th style="width:130px" class="num">${amountLabel}</th><th>Commentaire</th><th style="width:40px"></th></tr>`;
+  let body='';
+  if(!rows.length){
+    body=emptyRow(6,opts&&opts.empty?opts.empty:'Aucune ligne — clique sur « + Nouvelle ligne » pour commencer.');
+  }else{
+    body=rows.map(r=>{
+      const amountCell=isVal
+        ? `<td class="num"><input type="checkbox" ${r.paid?'checked':''} onchange="updateLedgerRow('${kind}','${r.id}','paid',this.checked)" style="width:16px;height:16px;accent-color:#00ff88;cursor:pointer"/></td>`
+        : `<td class="num"><input class="cell-in mono" type="number" step="0.01" value="${num(r.amount)}" onchange="updateLedgerRow('${kind}','${r.id}','amount',this.value)"/></td>`;
+      return `<tr>
+        <td><input class="cell-in mono" style="text-align:left" type="date" value="${esc(r.date)}" onchange="updateLedgerRow('${kind}','${r.id}','date',this.value)"/></td>
+        <td><input class="cell-in" list="propfirm-list" value="${esc(r.firm)}" placeholder="Prop firm" onchange="updateLedgerRow('${kind}','${r.id}','firm',this.value)"/></td>
+        <td><input class="cell-in" value="${esc(r.account)}" placeholder="ex. 25K PRO+ Live" onchange="updateLedgerRow('${kind}','${r.id}','account',this.value)"/></td>
+        ${amountCell}
+        <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="updateLedgerRow('${kind}','${r.id}','comment',this.value)"/></td>
+        <td><button class="row-del" title="Supprimer cette ligne" onclick="deleteLedgerRow('${kind}','${r.id}')">×</button></td>
+      </tr>`;
+    }).join('');
+  }
+  let foot='';
+  if(rows.length){
+    if(isVal){
+      const paid=rows.filter(r=>r.paid).length;
+      foot=`<tfoot><tr><td colspan="3">DÉCOMPTE ${rows.length}</td><td class="num">${paid} PAYÉ${paid>1?'S':''}</td><td colspan="2"></td></tr></tfoot>`;
+    }else{
+      const sum=rows.reduce((a,r)=>a+num(r.amount),0);
+      foot=`<tfoot><tr><td colspan="3">DÉCOMPTE ${rows.length}</td><td class="num">SOMME ${usd(sum)}</td><td colspan="2"></td></tr></tfoot>`;
+    }
+  }
+  return `<table class="tbl"><thead>${head}</thead><tbody>${body}</tbody>${foot}</table>`;
+}
+
+function aggTable(rows,mode){
+  // mode: 'exp' (count + amount) | 'pay' (accounts + amount)
+  const isExp=mode==='exp';
+  const head=isExp
+    ? `<tr><th>Prop firm</th><th class="num" style="width:170px">Nombre de comptes</th><th class="num" style="width:150px">Montant</th></tr>`
+    : `<tr><th>Prop firm</th><th style="width:220px">Comptes</th><th class="num" style="width:150px">Montant</th></tr>`;
+  if(!rows.length)return `<table class="tbl"><thead>${head}</thead><tbody>${emptyRow(3,'Aucune donnée sur cette période.')}</tbody></table>`;
+  const max=Math.max(...rows.map(r=>Math.abs(r.amount)),1);
+  const body=rows.map(r=>`<tr>
+      <td><span class="tag ${isExp?'r':'g'}">${esc(r.firm)}</span>
+        <div class="bar-mini"><i class="${isExp?'r':'g'}" style="width:${Math.round(Math.abs(r.amount)/max*100)}%"></i></div></td>
+      <td class="${isExp?'num mono':''}">${isExp?r.count:(r.accounts.length?esc(r.accounts.join(' · ')):'—')}</td>
+      <td class="num mono ${isExp?'neg':'pos'}">${usd(r.amount)}</td>
+    </tr>`).join('');
+  const totalCount=rows.reduce((a,r)=>a+r.count,0);
+  const totalAmt=rows.reduce((a,r)=>a+r.amount,0);
+  return `<table class="tbl"><thead>${head}</thead><tbody>${body}</tbody>
+    <tfoot><tr><td>DÉCOMPTE ${rows.length}</td><td class="${isExp?'num':''}">${isExp?'SOMME '+totalCount:''}</td><td class="num">SOMME ${usd(totalAmt)}</td></tr></tfoot></table>`;
+}
+
+function totalTable(exp,pay){
+  const firms=allFirms(exp,pay,[]);
+  const head=`<tr><th>Prop firm</th><th class="num" style="width:140px">Payout</th><th class="num" style="width:140px">Dépenses</th><th class="num" style="width:150px">Total</th></tr>`;
+  if(!firms.length)return `<table class="tbl"><thead>${head}</thead><tbody>${emptyRow(4,'Aucune donnée sur cette période.')}</tbody></table>`;
+  const rows=firms.map(f=>{
+    const p=pay.filter(r=>firmName(r)===f).reduce((a,r)=>a+num(r.amount),0);
+    const e=exp.filter(r=>firmName(r)===f).reduce((a,r)=>a+num(r.amount),0);
+    return {firm:f,pay:p,exp:e,total:p-e};
+  }).sort((a,b)=>b.total-a.total);
+  const body=rows.map(r=>`<tr>
+      <td>${r.total>=0?'<span class="tag g">✔</span>':'<span class="tag r">✕</span>'} <strong style="letter-spacing:1px">${esc(r.firm)}</strong></td>
+      <td class="num mono pos">${usd(r.pay)}</td>
+      <td class="num mono neg">${usd(r.exp)}</td>
+      <td class="num mono ${r.total>=0?'pos':'neg'}" style="font-size:14px">${usd(r.total)}</td>
+    </tr>`).join('');
+  const t=rows.reduce((a,r)=>a+r.total,0);
+  const tp=rows.reduce((a,r)=>a+r.pay,0);
+  const te=rows.reduce((a,r)=>a+r.exp,0);
+  return `<table class="tbl"><thead>${head}</thead><tbody>${body}</tbody>
+    <tfoot><tr><td>BALANCE</td><td class="num">${usd(tp)}</td><td class="num">${usd(te)}</td>
+    <td class="num" style="color:${t>=0?'var(--green)':'var(--red)'};font-size:14px">SOMME ${usd(t)}</td></tr></tfoot></table>`;
+}
+
+function rateTable(rows,labelA,labelB){
+  const head=`<tr><th>Prop firm</th><th class="num" style="width:110px">${esc(labelA)}</th><th class="num" style="width:130px">${esc(labelB)}</th><th class="num" style="width:130px">% de réussite</th></tr>`;
+  if(!rows.length)return `<table class="tbl"><thead>${head}</thead><tbody>${emptyRow(4,'Aucune donnée sur cette période.')}</tbody></table>`;
+  const body=rows.map(r=>{
+    // A firm can be validated in a month it bought nothing in (account carried over):
+    // no denominator means no rate, not a 0 % rate.
+    const rated=r.a>0;
+    const p=rated?(r.b/r.a*100):0;
+    const cls=!rated?'':(p>=50?'pos':'neg');
+    return `<tr>
+      <td><span class="tag n">${esc(r.firm)}</span><div class="bar-mini"><i class="${p>=50?'g':'r'}" style="width:${rated?Math.min(100,Math.round(p)):0}%"></i></div></td>
+      <td class="num mono">${r.a}</td>
+      <td class="num mono">${r.b}</td>
+      <td class="num mono ${cls}" style="font-size:14px">${rated?pct(p):'—'}</td>
+    </tr>`;
+  }).join('');
+  const sa=rows.reduce((x,r)=>x+r.a,0), sb=rows.reduce((x,r)=>x+r.b,0);
+  const rated=rows.filter(r=>r.a>0);
+  const avg=rated.length?rated.reduce((x,r)=>x+r.b/r.a*100,0)/rated.length:0;
+  return `<table class="tbl"><thead>${head}</thead><tbody>${body}</tbody>
+    <tfoot><tr><td>DÉCOMPTE ${rows.length}</td><td class="num">SOMME ${sa}</td><td class="num">SOMME ${sb}</td><td class="num">MOYENNE ${pct(avg)}</td></tr></tfoot></table>`;
+}
+
+function kpi(label,value,cls,sub){
+  return `<div class="kpi"><div class="kpi-label">${esc(label)}</div><div class="kpi-val ${cls||''}">${value}</div><div class="kpi-sub">${esc(sub||'')}</div></div>`;
+}
+
+/* ==================================================================
+   MONTHLY CHART (inline SVG, no library)
+   ================================================================== */
+function monthlySeries(exp,pay,limit){
+  const keys=[];
+  [...exp,...pay].forEach(r=>{const k=monthKeyOf(r.date);if(k&&keys.indexOf(k)<0)keys.push(k)});
+  const cur=currentMonthKey();
+  if(keys.indexOf(cur)<0)keys.push(cur);
+  keys.sort();
+  const recent=keys.slice(-limit);
+  let cum=0;
+  // Cumulative net must include every month before the window, not just visible ones.
+  keys.forEach(k=>{
+    if(recent.indexOf(k)>=0)return;
+    cum+=pay.filter(r=>monthKeyOf(r.date)===k).reduce((a,r)=>a+num(r.amount),0);
+    cum-=exp.filter(r=>monthKeyOf(r.date)===k).reduce((a,r)=>a+num(r.amount),0);
+  });
+  return recent.map(k=>{
+    const p=pay.filter(r=>monthKeyOf(r.date)===k).reduce((a,r)=>a+num(r.amount),0);
+    const e=exp.filter(r=>monthKeyOf(r.date)===k).reduce((a,r)=>a+num(r.amount),0);
+    cum+=p-e;
+    return {key:k,pay:p,exp:e,cum:cum};
+  });
+}
+
+function renderMonthlyChart(el,series){
+  if(!series.length||series.every(s=>!s.pay&&!s.exp)){
+    el.innerHTML='<div class="tbl-empty">Pas encore de données à tracer — ajoute des dépenses et des payouts.</div>';
+    return;
+  }
+  const W=1000,H=250,ML=64,MR=16,MT=14,MB=34;
+  const iw=W-ML-MR, ih=H-MT-MB;
+  const maxBar=Math.max(...series.map(s=>Math.max(s.pay,s.exp)),1);
+  const cums=series.map(s=>s.cum);
+  const cMin=Math.min(0,...cums), cMax=Math.max(0,...cums);
+  const cRange=(cMax-cMin)||1;
+  const slot=iw/series.length;
+  const bw=Math.min(22,slot*0.3);
+  const yBar=v=>MT+ih-(v/maxBar)*ih;
+  const yCum=v=>MT+ih-((v-cMin)/cRange)*ih;
+
+  let grid='';
+  for(let i=0;i<=4;i++){
+    const y=MT+ih*(i/4);
+    grid+=`<line x1="${ML}" y1="${y}" x2="${W-MR}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    grid+=`<text x="${ML-9}" y="${y+4}" text-anchor="end" fill="rgba(255,255,255,0.32)" font-size="10" font-family="Share Tech Mono,monospace">${usd0(maxBar*(1-i/4))}</text>`;
+  }
+  let bars='',labels='';
+  series.forEach((s,i)=>{
+    const cx=ML+slot*i+slot/2;
+    const py=yBar(s.pay), ey=yBar(s.exp);
+    bars+=`<rect x="${cx-bw-2}" y="${py}" width="${bw}" height="${Math.max(0,MT+ih-py)}" fill="url(#gGreen)" rx="1"><title>${monthLabel(s.key)} — Payout ${usd(s.pay)}</title></rect>`;
+    bars+=`<rect x="${cx+2}" y="${ey}" width="${bw}" height="${Math.max(0,MT+ih-ey)}" fill="url(#gRed)" rx="1"><title>${monthLabel(s.key)} — Dépenses ${usd(s.exp)}</title></rect>`;
+    const [y,m]=s.key.split('-');
+    labels+=`<text x="${cx}" y="${H-12}" text-anchor="middle" fill="rgba(255,255,255,0.38)" font-size="10" font-family="Share Tech Mono,monospace">${MONTHS_FR[parseInt(m,10)-1].slice(0,3).toUpperCase()} ${y.slice(2)}</text>`;
+  });
+  const pts=series.map((s,i)=>`${ML+slot*i+slot/2},${yCum(s.cum)}`).join(' ');
+  const dots=series.map((s,i)=>`<circle cx="${ML+slot*i+slot/2}" cy="${yCum(s.cum)}" r="3.5" fill="#0a0604" stroke="#FF8800" stroke-width="2"><title>${monthLabel(s.key)} — Net cumulé ${usd(s.cum)}</title></circle>`).join('');
+  const zeroY=yCum(0);
+  const zeroLine=(cMin<0&&cMax>0)?`<line x1="${ML}" y1="${zeroY}" x2="${W-MR}" y2="${zeroY}" stroke="rgba(255,136,0,0.25)" stroke-dasharray="4 4" stroke-width="1"/>`:'';
+
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Payout et dépenses par mois">
+    <defs>
+      <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff88"/><stop offset="100%" stop-color="#00754a"/></linearGradient>
+      <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3040"/><stop offset="100%" stop-color="#7a1420"/></linearGradient>
+    </defs>
+    ${grid}${zeroLine}${bars}
+    <polyline points="${pts}" fill="none" stroke="#FF8800" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${labels}
+  </svg>`;
+}
+
+/* ==================================================================
+   RENDER — COMPTABILITÉ GLOBAL
+   ================================================================== */
+function renderComptaGlobal(){
+  const data=ensureAccountingShape(getUserData());
+  const exp=data.ledgers.expenses, pay=data.ledgers.payouts, val=data.ledgers.validations;
+  const totalExp=exp.reduce((a,r)=>a+num(r.amount),0);
+  const totalPay=pay.reduce((a,r)=>a+num(r.amount),0);
+  const net=totalPay-totalExp;
+  const roi=totalExp>0?(net/totalExp*100):0;
+  const evalRate=exp.length>0?(val.length/exp.length*100):0;
+  const paidVal=val.filter(r=>r.paid).length;
+  const payRate=val.length>0?(paidVal/val.length*100):0;
+
+  document.getElementById('cg-kpis').innerHTML=
+    kpi('Payout encaissé',usd(totalPay),'green',pay.length+' virement'+(pay.length>1?'s':''))+
+    kpi('Dépenses totales',usd(totalExp),'red',exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':''))+
+    kpi('Balance nette',usd(net),net>=0?'green':'red',net>=0?'Tu es dans le vert':'À rattraper')+
+    kpi('ROI global',pct(roi),roi>=0?'gold':'red','Net / dépenses')+
+    kpi('Réussite éval',pct(evalRate),'cyan',val.length+' validées / '+exp.length+' achetées')+
+    kpi('Réussite payout',pct(payRate),'cyan',paidVal+' payées / '+val.length+' funded');
+
+  renderMonthlyChart(document.getElementById('cg-chart'),monthlySeries(exp,pay,12));
+
+  // Comptes actuels — reads the live tracking accounts, no double entry
+  const accs=Object.keys(data.accounts||{}).filter(n=>((data.accounts[n].state||'active')==='active'));
+  document.getElementById('cg-acc-count').textContent=accs.length+' ACTIF'+(accs.length>1?'S':'');
+  document.getElementById('cg-accounts').innerHTML=accs.length
+    ? `<table class="tbl"><thead><tr><th>Prop firm</th><th>Compte</th><th style="width:150px">Phase</th><th class="num" style="width:150px">Objectif</th></tr></thead><tbody>`+
+      accs.map(n=>{
+        const a=data.accounts[n];
+        const ph=a.phase||'challenge';
+        const t=(a[ph]&&a[ph].target)||0;
+        return `<tr><td><span class="tag">${esc(a.propfirm||'—')}</span></td><td><strong>${esc(n)}</strong></td>
+          <td><span class="tag ${ph==='funded'?'g':'n'}">${ph==='funded'?'FUNDED':'CHALLENGE'}</span></td>
+          <td class="num mono">${t?usd0(t):'—'}</td></tr>`;
+      }).join('')+
+      `</tbody><tfoot><tr><td colspan="3">DÉCOMPTE ${accs.length}</td><td></td></tr></tfoot></table>`
+    : `<div class="tbl-empty">Aucun compte actif — ajoute-les depuis le Command Center.</div>`;
+
+  document.getElementById('cg-exp-hist').innerHTML=ledgerTable('expenses',byDateDesc(exp),{empty:'Aucune dépense enregistrée.'});
+  document.getElementById('cg-pay-hist').innerHTML=ledgerTable('payouts',byDateDesc(pay),{empty:'Aucun payout enregistré.'});
+  document.getElementById('cg-val-hist').innerHTML=ledgerTable('validations',byDateDesc(val),{empty:'Aucune validation enregistrée.'});
+  document.getElementById('cg-exp-agg').innerHTML=aggTable(aggregateByFirm(exp),'exp');
+  document.getElementById('cg-pay-agg').innerHTML=aggTable(aggregateByFirm(pay),'pay');
+  document.getElementById('cg-total').innerHTML=totalTable(exp,pay);
+}
+
+/* ==================================================================
+   RENDER — COMPTABILITÉ MENSUEL
+   ================================================================== */
+let selectedMonth=currentMonthKey();
+
+function initMonths(){
+  const data=ensureAccountingShape(getUserData());
+  const keys=[];
+  [...data.ledgers.expenses,...data.ledgers.payouts,...data.ledgers.validations].forEach(r=>{
+    const k=monthKeyOf(r.date);
+    if(k&&keys.indexOf(k)<0)keys.push(k);
+  });
+  const cur=currentMonthKey();
+  if(keys.indexOf(cur)<0)keys.push(cur);
+  if(keys.indexOf(selectedMonth)<0)keys.push(selectedMonth);
+  keys.sort().reverse();
+  const sel=document.getElementById('cm-month-select');
+  sel.innerHTML=keys.map(k=>`<option value="${k}" ${k===selectedMonth?'selected':''}>${monthLabel(k)}</option>`).join('');
+}
+function setMonth(k){selectedMonth=k;initMonths();renderAll()}
+function shiftMonth(delta){
+  const [y,m]=selectedMonth.split('-').map(Number);
+  const d=new Date(y,m-1+delta,1);
+  setMonth(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+}
+
+function renderComptaMensuel(){
+  const data=ensureAccountingShape(getUserData());
+  const mk=selectedMonth, label=monthLabel(mk);
+  const exp=inMonth(data.ledgers.expenses,mk);
+  const pay=inMonth(data.ledgers.payouts,mk);
+  const val=inMonth(data.ledgers.validations,mk);
+
+  document.getElementById('cm-title-month').textContent=label.toUpperCase();
+  document.getElementById('nav-month-badge').textContent=label.split(' ')[0].slice(0,4).toUpperCase();
+  for(let i=1;i<=7;i++){const e=document.getElementById('cm-lbl-'+i);if(e)e.textContent=label}
+
+  const totalExp=exp.reduce((a,r)=>a+num(r.amount),0);
+  const totalPay=pay.reduce((a,r)=>a+num(r.amount),0);
+  const net=totalPay-totalExp;
+  const paidVal=val.filter(r=>r.paid).length;
+
+  document.getElementById('cm-kpis').innerHTML=
+    kpi('Payout du mois',usd(totalPay),'green',pay.length+' virement'+(pay.length>1?'s':''))+
+    kpi('Dépenses du mois',usd(totalExp),'red',exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':''))+
+    kpi('Résultat net',usd(net),net>=0?'green':'red',net>=0?'Mois profitable':'Mois déficitaire')+
+    kpi('Évals validées',String(val.length),'gold',exp.length?pct(val.length/exp.length*100)+' de réussite':'—')+
+    kpi('Comptes payés',String(paidVal),'cyan',val.length?pct(paidVal/val.length*100)+' des funded':'—');
+
+  document.getElementById('cm-exp-hist').innerHTML=ledgerTable('expenses',byDateDesc(exp),{empty:'Aucune dépense sur '+label+'.'});
+  document.getElementById('cm-pay-hist').innerHTML=ledgerTable('payouts',byDateDesc(pay),{empty:'Aucun payout sur '+label+'.'});
+  document.getElementById('cm-exp-agg').innerHTML=aggTable(aggregateByFirm(exp),'exp');
+  document.getElementById('cm-pay-agg').innerHTML=aggTable(aggregateByFirm(pay),'pay');
+
+  const firms=allFirms(exp,pay,val);
+  document.getElementById('cm-eval-rate').innerHTML=rateTable(
+    firms.map(f=>({firm:f,a:exp.filter(r=>firmName(r)===f).length,b:val.filter(r=>firmName(r)===f).length}))
+         .filter(r=>r.a||r.b).sort((a,b)=>b.a-a.a),
+    'Comptes','Comptes validés');
+  document.getElementById('cm-payout-rate').innerHTML=rateTable(
+    firms.map(f=>({firm:f,a:val.filter(r=>firmName(r)===f).length,b:val.filter(r=>firmName(r)===f&&r.paid).length}))
+         .filter(r=>r.a||r.b).sort((a,b)=>b.a-a.a),
+    'Funded','Payout');
+
+  document.getElementById('cm-total').innerHTML=totalTable(exp,pay);
+}
+
+/* ==================================================================
+   PAYOUT VAULT — file store (IndexedDB) + metadata (Firestore)
+   ================================================================== */
+const DOC_DB='seven_payout_docs', DOC_STORE='files';
+const docUrls={};
+
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DOC_DB,1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore(DOC_STORE)};
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+function idbTx(mode,fn){
+  return idbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction(DOC_STORE,mode);
+    const out=fn(tx.objectStore(DOC_STORE));
+    tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);
+    tx.onerror=()=>rej(tx.error);
+  }));
+}
+const idbPut=(k,blob)=>idbTx('readwrite',s=>s.put(blob,k));
+const idbGet=k=>idbTx('readonly',s=>s.get(k));
+const idbDel=k=>idbTx('readwrite',s=>s.delete(k));
+
+const MAX_DOC_BYTES=15*1024*1024;
+
+async function handleDocFiles(files){
+  const data=ensureAccountingShape(getUserData());
+  for(const file of Array.from(files||[])){
+    if(file.size>MAX_DOC_BYTES){alert('« '+file.name+' » dépasse 15 Mo et n\'a pas été ajouté.');continue}
+    const id=uid();
+    try{
+      await idbPut(id,file);
+    }catch(e){
+      console.error('Doc store error:',e);
+      alert('Impossible de stocker « '+file.name+' » sur cet appareil.');
+      continue;
+    }
+    data.payoutDocs.unshift({
+      id,date:todayISO(),firm:'',account:'',amount:0,
+      fileName:file.name,mime:file.type||'application/octet-stream',size:file.size
+    });
+  }
+  saveUserData(data);
+  renderAll();
+}
+
+function updateDoc(id,field,val){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.payoutDocs.find(x=>x.id===id);
+  if(!d)return;
+  d[field]=(field==='amount')?num(val):val;
+  saveUserData(data);
+  renderPayoutVault();
+}
+
+async function deleteDoc(id){
+  if(!confirm('Supprimer définitivement ce document ?'))return;
+  const data=ensureAccountingShape(getUserData());
+  data.payoutDocs=data.payoutDocs.filter(x=>x.id!==id);
+  if(docUrls[id]){URL.revokeObjectURL(docUrls[id]);delete docUrls[id]}
+  try{await idbDel(id)}catch(e){console.error('Doc delete error:',e)}
+  saveUserData(data);
+  renderAll();
+}
+
+function docToLedger(id){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.payoutDocs.find(x=>x.id===id);
+  if(!d)return;
+  data.ledgers.payouts.unshift({id:uid(),date:d.date,firm:d.firm,account:d.account,amount:num(d.amount),comment:'Doc : '+d.fileName});
+  saveUserData(data);
+  alert('Ligne ajoutée à l\'historique payout.');
+  renderAll();
+}
+
+async function openLightbox(id){
+  const data=ensureAccountingShape(getUserData());
+  const d=data.payoutDocs.find(x=>x.id===id);
+  if(!d)return;
+  let blob;
+  try{blob=await idbGet(id)}catch(e){blob=null}
+  const box=document.getElementById('lightbox');
+  const content=document.getElementById('lightbox-content');
+  if(!blob){
+    content.innerHTML='<div class="empty-state"><div class="empty-ico">⚠</div><div class="empty-title">Fichier introuvable</div><div class="empty-sub">Ce document a été ajouté depuis un autre appareil ou navigateur.</div></div>';
+  }else{
+    const url=docUrls[id]||(docUrls[id]=URL.createObjectURL(blob));
+    content.innerHTML=(d.mime||'').startsWith('image/')
+      ? `<img src="${url}" alt="${esc(d.fileName)}"/>`
+      : `<iframe src="${url}" title="${esc(d.fileName)}"></iframe>`;
+  }
+  document.getElementById('lightbox-cap').textContent=(d.firm?d.firm+' — ':'')+(d.amount?usd(num(d.amount))+' — ':'')+fmtDate(d.date);
+  box.classList.add('active');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightbox-content').innerHTML='';
+}
+
+async function renderPayoutVault(){
+  const data=ensureAccountingShape(getUserData());
+  const docs=data.payoutDocs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const pay=data.ledgers.payouts;
+  const totalPay=pay.reduce((a,r)=>a+num(r.amount),0);
+  const best=monthlySeries([],pay,240).reduce((m,s)=>s.pay>m.pay?s:m,{pay:0,key:''});
+  const avg=pay.length?totalPay/pay.length:0;
+
+  document.getElementById('pv-kpis').innerHTML=
+    kpi('Total encaissé',usd(totalPay),'green',pay.length+' virement'+(pay.length>1?'s':''))+
+    kpi('Payout moyen',usd(avg),'gold','Par virement')+
+    kpi('Meilleur mois',best.pay?usd(best.pay):'—','cyan',best.key?monthLabel(best.key):'Pas encore de données')+
+    kpi('Documents',String(docs.length),'',docs.length?'Archivés dans le coffre':'Coffre vide');
+
+  document.getElementById('pv-doc-count').textContent=docs.length+' DOCUMENT'+(docs.length>1?'S':'');
+  document.getElementById('nav-docs-badge').textContent=docs.length;
+
+  const grid=document.getElementById('pv-docs');
+  if(!docs.length){
+    grid.innerHTML='<div class="empty-state"><div class="empty-ico">◆</div><div class="empty-title">Coffre-fort vide</div><div class="empty-sub">Dépose tes certificats de payout et tes confirmations de virement — ils resteront classés ici.</div></div>';
+    return;
+  }
+  grid.innerHTML='<div class="docs-grid">'+docs.map(d=>{
+    const isImg=(d.mime||'').startsWith('image/');
+    return `<div class="doc-card">
+      <div class="doc-thumb" onclick="openLightbox('${d.id}')" id="thumb-${d.id}">
+        ${isImg?'<span class="doc-file-ico">◵</span>':'<span class="doc-file-ico">▤</span>'}
+      </div>
+      <div class="doc-body">
+        <input class="cell-in" list="propfirm-list" value="${esc(d.firm)}" placeholder="Prop firm" onchange="updateDoc('${d.id}','firm',this.value)" style="font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--white)"/>
+        <div class="doc-meta">
+          <input class="cell-in mono" type="number" step="0.01" value="${num(d.amount)}" onchange="updateDoc('${d.id}','amount',this.value)" style="text-align:left;font-size:16px;color:var(--green);max-width:130px"/>
+          <input class="cell-in mono" type="date" value="${esc(d.date)}" onchange="updateDoc('${d.id}','date',this.value)" style="text-align:right;font-size:11px;color:var(--muted);max-width:130px"/>
+        </div>
+        <input class="cell-in" value="${esc(d.account)}" placeholder="Compte — ex. 2 x 25K PRO+ Live" onchange="updateDoc('${d.id}','account',this.value)" style="font-size:11px;color:var(--muted)"/>
+      </div>
+      <div class="doc-actions">
+        <button onclick="openLightbox('${d.id}')">Ouvrir</button>
+        <button onclick="docToLedger('${d.id}')" title="Créer une ligne dans l'historique payout">→ Ledger</button>
+        <button class="del" onclick="deleteDoc('${d.id}')">Suppr.</button>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+
+  // Thumbnails resolve asynchronously from IndexedDB.
+  docs.filter(d=>(d.mime||'').startsWith('image/')).forEach(async d=>{
+    try{
+      const blob=await idbGet(d.id);
+      if(!blob)return;
+      const el=document.getElementById('thumb-'+d.id);
+      if(!el)return;
+      const url=docUrls[d.id]||(docUrls[d.id]=URL.createObjectURL(blob));
+      el.innerHTML=`<img src="${url}" alt="${esc(d.fileName)}"/>`;
+    }catch(e){/* thumbnail is optional */}
+  });
+}
+
+/* ---- drag & drop ---- */
+(function(){
+  const dz=document.getElementById('drop-zone');
+  if(!dz)return;
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files)handleDocFiles(e.dataTransfer.files)});
+})();
+
+/* ==================================================================
+   EXPORT CSV
+   ================================================================== */
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+function exportCompta(){
+  const data=ensureAccountingShape(getUserData());
+  const lines=[['Type','Date','Prop firm','Compte','Montant','Commentaire'].map(csvCell).join(',')];
+  byDateDesc(data.ledgers.expenses).forEach(r=>lines.push(['Depense',r.date,r.firm,r.account,num(r.amount),r.comment].map(csvCell).join(',')));
+  byDateDesc(data.ledgers.payouts).forEach(r=>lines.push(['Payout',r.date,r.firm,r.account,num(r.amount),r.comment].map(csvCell).join(',')));
+  byDateDesc(data.ledgers.validations).forEach(r=>lines.push(['Validation',r.date,r.firm,r.account,r.paid?'PAYE':'',r.comment].map(csvCell).join(',')));
+  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='seven-trading-comptabilite-'+todayISO()+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* ==================================================================
+   MASTER RENDER
+   ================================================================== */
+function renderAll(){
+  if(!getUserData())return;
+  if(currentView==='compta-global')renderComptaGlobal();
+  else if(currentView==='compta-mensuel')renderComptaMensuel();
+  else if(currentView==='payout')renderPayoutVault();
+  // Sidebar badges stay accurate whatever the active view.
+  const d=ensureAccountingShape(getUserData());
+  document.getElementById('nav-docs-badge').textContent=d.payoutDocs.length;
+  document.getElementById('nav-month-badge').textContent=monthLabel(selectedMonth).split(' ')[0].slice(0,4).toUpperCase();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.getElementById('lightbox').classList.contains('active'))closeLightbox();
+});
 </script>
 <!-- Financial Juice Widgets Loader (ECOCAL + News) -->
 <script type="text/javascript">
