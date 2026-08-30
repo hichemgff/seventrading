@@ -1055,6 +1055,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   background:rgba(212,175,55,.04)}
 .imp-txt,.imp-ok{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)}
 .imp-ok{color:var(--green)}
+
+.month-btn.add{border-color:rgba(212,175,55,.5);color:var(--gold-lit);background:rgba(212,175,55,.07)}
+.month-btn.add:hover{background:var(--gold-grad);color:#0a0806}
+.month-btn.del{border-color:rgba(229,72,77,.4);color:var(--red)}
+.month-btn.del:hover{background:var(--red-dim);border-color:var(--red)}
+
+.chart-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--hud-border2);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.chart-foot b{font-size:14px}
 </style>
 </head>
 <body>
@@ -1617,14 +1626,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <div class="metric-card"><div class="metric-label">Seuil de Rentabilité</div><div class="metric-value" id="g-be">—</div><div class="metric-sub" id="g-be-sub">Reste à encaisser</div></div>
     </div>
 
-    <div class="chart-card">
-      <div class="chart-legend">
-        <span><i style="background:var(--green)"></i>Payout</span>
-        <span><i style="background:var(--red)"></i>Dépenses</span>
-        <span><i style="background:var(--gold)"></i>Net cumulé</span>
-      </div>
-      <div id="g-chart"></div>
-    </div>
+    <div class="chart-card"><div id="g-chart"></div></div>
 
     <div class="section-title">Registres — Saisie</div>
     <div class="import-bar" id="import-bar"></div>
@@ -1658,14 +1660,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <div class="ledger-head"><span class="ledger-name gold">Total</span></div>
       <div class="ledger-scroll"><table class="tbl" id="tbl-total-global"></table></div>
     </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">% Réussite Éval</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-eval-global"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">% Réussite Payout</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-rate-global"></table></div>
-    </div>
   </div>
 </div>
 
@@ -1680,12 +1674,30 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <div class="metric-card"><div class="metric-label">Total du Mois</div><div class="metric-value gold" id="m-net">$0</div><div class="metric-sub">Payout − dépenses</div></div>
       <div class="metric-card"><div class="metric-label">Réussite Éval</div><div class="metric-value" id="m-rate">—</div><div class="metric-sub" id="m-rate-sub">Comptes validés</div></div>
     </div>
+    <div class="section-title">Flux du Mois</div>
+    <div class="chart-card"><div id="m-chart"></div></div>
+
+    <div class="section-title">Registres du Mois — Saisie</div>
     <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name green">Historique Payout</span><span class="ledger-count" id="m-pay-count">0</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-payouts"></table></div>
+      <div class="ledger-head">
+        <span class="ledger-name red">Dépenses</span>
+        <span class="ledger-count" id="m-dep-count">0</span>
+        <button class="ledger-btn" onclick="addExpense()">+ Ligne</button>
+      </div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-expenses"></table></div>
     </div>
     <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name red">Dépenses</span></div>
+      <div class="ledger-head">
+        <span class="ledger-name green">Payouts</span>
+        <span class="ledger-count" id="m-pay-count">0</span>
+        <button class="ledger-btn" onclick="addPayout()">+ Ligne</button>
+      </div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-m-payouts"></table></div>
+    </div>
+
+    <div class="section-title">Synthèse du Mois</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name red">Dépenses par Prop Firm</span></div>
       <div class="ledger-scroll"><table class="tbl" id="tbl-m-dep"></table></div>
     </div>
     <div class="ledger">
@@ -4197,6 +4209,7 @@ function ensureAccountingShape(data){
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
   if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
   if(!Array.isArray(data.vault))data.vault=[];
+  if(!Array.isArray(data.accounting.months))data.accounting.months=[];
   if(!data.playbook)data.playbook={};
   const pb=data.playbook;
   if(typeof pb.amplitude!=='number')pb.amplitude=100;
@@ -4237,13 +4250,22 @@ function acctData(){return ensureAccountingShape(getUserData()||{}).accounting}
 async function persist(){await saveUserData(ensureAccountingShape(getUserData()))}
 
 // ─── Register CRUD ───
+// Une ligne ajoutee depuis un mois donne y est datee, pas a aujourd'hui.
+function newRowDate(){
+  if(currentView!=='compta-mensuel')return todayISO();
+  const t=todayISO();
+  return t.slice(0,7)===currentMonth?t:currentMonth+'-01';
+}
+function afterRowChange(){
+  if(currentView==='compta-mensuel')renderMonthly(); else renderGlobal();
+}
 function addExpense(){
-  acctData().expenses.push({id:uid(),date:todayISO(),propfirm:'',account:'',price:0,validated:false,paidOut:false,comment:''});
-  persist(); renderGlobal();
+  acctData().expenses.push({id:uid(),date:newRowDate(),propfirm:'',account:'',price:0,validated:false,paidOut:false,comment:''});
+  persist(); afterRowChange();
 }
 function addPayout(){
-  acctData().payouts.push({id:uid(),date:todayISO(),propfirm:'',account:'',amount:0,comment:''});
-  persist(); renderGlobal();
+  acctData().payouts.push({id:uid(),date:newRowDate(),propfirm:'',account:'',amount:0,comment:''});
+  persist(); afterRowChange();
 }
 function editRow(kind,id,field,value){
   const list=kind==='exp'?acctData().expenses:acctData().payouts;
@@ -4280,6 +4302,38 @@ function aggregate(expenses,payouts){
 }
 const pct=(n,d)=>d>0?Math.round(n/d*100):0;
 
+
+/* Les deux registres sont identiques dans la vue globale et la vue
+   mensuelle : une seule fabrique, pour que tout reste modifiable partout. */
+function expensesTableHTML(list,total,emptyMsg){
+  return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Prix</th><th>Validé</th><th>Payout</th><th>Commentaire</th><th></th></tr></thead>`+
+    (list.length===0?emptyTable(8,emptyMsg):
+    `<tbody>${list.map(r=>`<tr>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value)"/></td>
+      <td><button class="row-del" onclick="delRow('exp','${r.id}')" title="Supprimer">×</button></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${money(total)}</td><td colspan="4"></td></tr></tfoot>`);
+}
+function payoutsTableHTML(list,total,emptyMsg){
+  return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th><th>Commentaire</th><th></th></tr></thead>`+
+    (list.length===0?emptyTable(6,emptyMsg):
+    `<tbody>${list.map(r=>`<tr>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value)"/></td>
+      <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num pos">${money(total)}</td><td colspan="2"></td></tr></tfoot>`);
+}
+
 function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tbl-empty">${msg}</td></tr></tbody>`}
 
 // ─── Global view ───
@@ -4300,37 +4354,13 @@ function renderGlobal(){
   document.getElementById('g-be').textContent=net>=0?'ATTEINT':money(-net);
   document.getElementById('g-be-sub').textContent=net>=0?'Tu es en bénéfice':'Reste à encaisser pour rentabiliser';
 
-  // Expenses register
+  // Registres — memes tableaux que la vue mensuelle
   document.getElementById('dep-count').textContent=exp.length;
   document.getElementById('tbl-expenses').innerHTML=
-    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Prix</th><th>Validé</th><th>Payout</th><th>Commentaire</th><th></th></tr></thead>`+
-    (exp.length===0?emptyTable(8,'Aucune dépense — clique sur « + Ligne »'):
-    `<tbody>${exp.map(r=>`<tr>
-      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value)"/></td>
-      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value)"/></td>
-      <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked)"/></td>
-      <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked)"/></td>
-      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value)"/></td>
-      <td><button class="row-del" onclick="delRow('exp','${r.id}')" title="Supprimer">×</button></td>
-    </tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="3">DÉCOMPTE ${exp.length}</td><td class="num">${money(g.spent)}</td><td colspan="4"></td></tr></tfoot>`);
-
-  // Payout register
+    expensesTableHTML(exp,g.spent,'Aucune dépense — clique sur « + Ligne »');
   document.getElementById('pay-count').textContent=pay.length;
   document.getElementById('tbl-payouts').innerHTML=
-    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th><th>Commentaire</th><th></th></tr></thead>`+
-    (pay.length===0?emptyTable(6,'Aucun payout — clique sur « + Ligne »'):
-    `<tbody>${pay.map(r=>`<tr>
-      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value)"/></td>
-      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value)"/></td>
-      <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
-    </tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="3">DÉCOMPTE ${pay.length}</td><td class="num pos">${money(g.payout)}</td><td colspan="2"></td></tr></tfoot>`);
+    payoutsTableHTML(pay,g.payout,'Aucun payout — clique sur « + Ligne »');
 
   renderFirmTables(g,'g');
   renderChart(exp,pay);
@@ -4338,8 +4368,10 @@ function renderGlobal(){
 }
 
 function renderFirmTables(g,prefix){
+  // Les taux de reussite n'existent que mois par mois : au global ils
+  // melangeraient des mois ou les cases n'ont jamais ete cochees.
   const ids=prefix==='g'
-    ?{dep:'tbl-dep-global',pay:'tbl-pay-global',tot:'tbl-total-global',ev:'tbl-eval-global',rt:'tbl-rate-global'}
+    ?{dep:'tbl-dep-global',pay:'tbl-pay-global',tot:'tbl-total-global'}
     :{dep:'tbl-m-dep',pay:'tbl-m-pay-firm',tot:'tbl-m-total',ev:'tbl-m-eval',rt:'tbl-m-rate'};
   const R=g.rows;
 
@@ -4362,66 +4394,168 @@ function renderFirmTables(g,prefix){
     `<tbody>${R.map(r=>{const t=r.payout-r.spent;return `<tr><td>${t>=0?'✅':'❌'} ${esc(r.firm)}</td><td class="num ${t>=0?'pos':'neg'}">${money(t)}</td></tr>`}).join('')}</tbody>
      <tfoot><tr><td>SOMME</td><td class="num ${net>=0?'pos':'neg'}">${money(net)}</td></tr></tfoot>`);
 
-  document.getElementById(ids.ev).innerHTML=
+  if(ids.ev)document.getElementById(ids.ev).innerHTML=
     `<thead><tr><th>Prop Firm</th><th style="text-align:right">Comptes</th><th style="text-align:right">Comptes validés</th><th style="text-align:right">% de réussite</th></tr></thead>`+
     (R.filter(r=>r.count>0).length===0?emptyTable(4,'Aucune donnée'):
     `<tbody>${R.filter(r=>r.count>0).map(r=>{const p=pct(r.validated,r.count);return `<tr><td>${esc(r.firm)}</td><td class="num">${r.count}</td><td class="num">${r.validated}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
      <tfoot><tr><td>SOMME</td><td class="num">${g.count}</td><td class="num">${g.validated}</td><td class="num">${pct(g.validated,g.count)} %</td></tr></tfoot>`);
 
-  document.getElementById(ids.rt).innerHTML=
+  if(ids.rt)document.getElementById(ids.rt).innerHTML=
     `<thead><tr><th>Prop Firm</th><th style="text-align:right">Funded</th><th style="text-align:right">Payout</th><th style="text-align:right">% de réussite</th></tr></thead>`+
     (R.filter(r=>r.validated>0).length===0?emptyTable(4,'Aucun compte validé'):
     `<tbody>${R.filter(r=>r.validated>0).map(r=>{const p=pct(r.paidOut,r.validated);return `<tr><td>${esc(r.firm)}</td><td class="num">${r.validated}</td><td class="num">${r.paidOut}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
      <tfoot><tr><td>SOMME</td><td class="num">${g.validated}</td><td class="num">${g.paidOut}</td><td class="num">${pct(g.paidOut,g.validated)} %</td></tr></tfoot>`);
 }
 
-// ─── 12-month chart ───
-function renderChart(exp,pay){
-  const host=document.getElementById('g-chart');
-  if(exp.length===0&&pay.length===0){
+/* ─── Graphique argent reel ───
+   Un seul moteur : barres appairees payout / depenses par periode, et
+   courbe du net cumule en aire degradee. L'echelle englobe le negatif —
+   c'est ce qui manquait a la version precedente, dont la courbe sortait
+   du cadre des que le cumul passait sous zero. */
+function renderMoneyChart(hostId,buckets,footLabel){
+  const host=document.getElementById(hostId);
+  if(!host)return;
+  const live=buckets.filter(function(b){return b.pay!==0||b.dep!==0});
+  if(live.length===0){
     host.innerHTML='<div class="tbl-empty">Le graphique apparaîtra dès la première ligne saisie</div>';
     return;
   }
-  const keys=[];
-  const d=new Date();
-  for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);keys.push(x.toISOString().slice(0,7))}
-  const byMonth=k=>({
-    pay:pay.filter(r=>monthKey(r.date)===k).reduce((s,r)=>s+(Number(r.amount)||0),0),
-    dep:exp.filter(r=>monthKey(r.date)===k).reduce((s,r)=>s+(Number(r.price)||0),0)
+  var c=0; const cum=buckets.map(function(b){return c+=b.pay-b.dep});
+  const W=1000,H=290,PL=64,PR=18,PT=22,PB=54;
+  const barTop=PT, barH=118, lineTop=PT+barH+26, lineH=H-PB-lineTop;
+  const maxBar=Math.max(1,...buckets.map(function(b){return Math.max(b.pay,b.dep)}));
+  const lo=Math.min(0,...cum), hi=Math.max(0,...cum), span=(hi-lo)||1;
+  const n=buckets.length, step=(W-PL-PR)/n;
+  const cx=function(i){return PL+step*(i+0.5)};
+  const yb=function(v){return barTop+barH-(v/maxBar)*barH};
+  const yl=function(v){return lineTop+(1-(v-lo)/span)*lineH};
+  const fmt=function(v){return (v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')};
+
+  // Identifiants propres a chaque graphique : deux SVG partageant un id
+  // feraient pointer le second vers des degrades situes dans une vue
+  // masquee, et un degrade sous display:none ne peint pas.
+  const gid=hostId.replace(/[^a-z0-9]/gi,'');
+  const idPay='mcPay-'+gid, idDep='mcDep-'+gid, idArea='mcArea-'+gid;
+  const bw=Math.min(20,step*0.32);
+  var bars='',labels='',grid='';
+  buckets.forEach(function(b,i){
+    const x=cx(i);
+    if(b.pay>0){
+      const h=barTop+barH-yb(b.pay);
+      bars+='<rect x="'+(x-bw-1.5)+'" y="'+yb(b.pay)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="url(#'+idPay+')"/>';
+      if(step>52)labels+='<text x="'+(x-bw/2-1.5)+'" y="'+(yb(b.pay)-5)+'" text-anchor="middle" fill="#22C55E" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(b.pay)+'</text>';
+    }
+    if(b.dep>0){
+      const h=barTop+barH-yb(b.dep);
+      bars+='<rect x="'+(x+1.5)+'" y="'+yb(b.dep)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="url(#'+idDep+')"/>';
+      if(step>52)labels+='<text x="'+(x+bw/2+1.5)+'" y="'+(yb(b.dep)-5)+'" text-anchor="middle" fill="#E5484D" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(b.dep)+'</text>';
+    }
+    grid+='<text x="'+x+'" y="'+(H-30)+'" text-anchor="middle" fill="rgba(232,222,196,.42)" font-family="Share Tech Mono,monospace" font-size="10">'+b.label+'</text>';
   });
-  const series=keys.map(byMonth);
-  let cum=0; const cums=series.map(s=>cum+=s.pay-s.dep);
-  const max=Math.max(1,...series.map(s=>Math.max(s.pay,s.dep)),...cums.map(Math.abs));
-  const W=1000,H=230,PB=26,PT=12,BW=W/keys.length;
-  const y=v=>PT+(1-v/max)*(H-PT-PB);
-  const zero=y(0);
-  const bars=series.map((s,i)=>{
-    const x=i*BW, w=BW/2-5;
-    const hp=Math.max(0,zero-y(s.pay)), hd=Math.max(0,zero-y(s.dep));
-    return `<rect x="${x+6}" y="${zero-hp}" width="${w}" height="${hp}" fill="var(--green)" opacity=".75"/>`+
-           `<rect x="${x+8+w}" y="${zero-hd}" width="${w}" height="${hd}" fill="var(--red)" opacity=".65"/>`;
+
+  const pts=cum.map(function(v,i){return cx(i)+','+yl(v)});
+  const path='M'+pts.join(' L');
+  const area=path+' L'+cx(n-1)+','+yl(Math.max(lo,0))+' L'+cx(0)+','+yl(Math.max(lo,0))+' Z';
+  const last=cum[n-1], up=last>=0;
+  const lineCol=up?'#22C55E':'#E5484D';
+  const dots=cum.map(function(v,i){
+    return '<circle cx="'+cx(i)+'" cy="'+yl(v)+'" r="2.6" fill="'+lineCol+'"/>';
   }).join('');
-  const line=cums.map((c,i)=>`${i*BW+BW/2},${y(c)}`).join(' ');
-  const labels=keys.map((k,i)=>`<text x="${i*BW+BW/2}" y="${H-8}" fill="rgba(255,255,255,.35)" font-size="11" font-family="Share Tech Mono, monospace" text-anchor="middle">${k.slice(5)}/${k.slice(2,4)}</text>`).join('');
-  host.innerHTML=`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:620px;height:${H}px" preserveAspectRatio="none">
-    <line x1="0" y1="${zero}" x2="${W}" y2="${zero}" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
-    ${bars}
-    <polyline points="${line}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${labels}
-  </svg></div>
-  <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px">Net cumulé sur 12 mois : <span style="color:${cums[cums.length-1]>=0?'var(--green)':'var(--red)'}">${money(cums[cums.length-1])}</span></div>`;
+  const endLbl='<text x="'+(cx(n-1)-6)+'" y="'+(yl(last)+(up?-11:16))+'" text-anchor="end" fill="'+lineCol+'" font-family="Share Tech Mono,monospace" font-size="12">'+fmt(last)+'</text>';
+
+  host.innerHTML=
+   '<div class="chart-legend">'+
+     '<span><i style="background:#22C55E"></i>Payouts</span>'+
+     '<span><i style="background:#E5484D"></i>Dépenses</span>'+
+     '<span><i style="background:'+lineCol+'"></i>Net cumulé</span>'+
+   '</div>'+
+   '<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:640px;height:'+H+'px">'+
+    '<defs>'+
+      '<linearGradient id="'+idPay+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="rgba(34,197,94,.28)"/></linearGradient>'+
+      '<linearGradient id="'+idDep+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="rgba(229,72,77,.28)"/></linearGradient>'+
+      '<linearGradient id="'+idArea+'" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="'+(up?'rgba(34,197,94,.34)':'rgba(229,72,77,.34)')+'"/>'+
+        '<stop offset="100%" stop-color="transparent"/></linearGradient>'+
+    '</defs>'+
+    '<line x1="'+PL+'" y1="'+(barTop+barH)+'" x2="'+(W-PR)+'" y2="'+(barTop+barH)+'" stroke="rgba(212,175,55,.28)" stroke-width="1"/>'+
+    '<text x="'+(PL-10)+'" y="'+(barTop+8)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(maxBar)+'</text>'+
+    '<text x="'+(PL-10)+'" y="'+(barTop+barH+4)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">0</text>'+
+    bars+labels+
+    '<line x1="'+PL+'" y1="'+yl(0)+'" x2="'+(W-PR)+'" y2="'+yl(0)+'" stroke="rgba(212,175,55,.3)" stroke-width="1" stroke-dasharray="4 5"/>'+
+    '<text x="'+(PL-10)+'" y="'+(yl(0)+3)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">0</text>'+
+    '<path d="'+area+'" fill="url(#'+idArea+')"/>'+
+    '<path d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'+
+    dots+endLbl+grid+
+   '</svg></div>'+
+   '<div class="chart-foot"><span>'+footLabel+'</span>'+
+   '<span>Net cumulé : <b style="color:'+lineCol+'">'+fmt(last)+'</b></span></div>';
+}
+function renderChart(exp,pay){
+  // Toute la periode couverte par les registres, mois par mois.
+  const keys=[...new Set(exp.concat(pay).map(function(r){return monthKey(r.date)}).filter(Boolean))].sort();
+  if(!keys.length){renderMoneyChart('g-chart',[],'');return}
+  const months=[]; var k=keys[0];
+  while(k<=keys[keys.length-1]){months.push(k);k=nextMonthKey(k)}
+  const buckets=months.map(function(m){
+    return {label:m.slice(5)+'/'+m.slice(2,4),
+      pay:pay.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
+      dep:exp.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.price)||0)},0)};
+  });
+  renderMoneyChart('g-chart',buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]));
+}
+function renderMonthChart(exp,pay){
+  // Jour par jour a l'interieur du mois selectionne.
+  const y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7);
+  const nb=new Date(y,m,0).getDate();
+  const buckets=[];
+  for(var d=1;d<=nb;d++){
+    const key=currentMonth+'-'+String(d).padStart(2,'0');
+    buckets.push({label:String(d),
+      pay:pay.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
+      dep:exp.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.price)||0)},0)});
+  }
+  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour');
 }
 
 // ─── Monthly view ───
 let currentMonth=todayISO().slice(0,7);
+function nextMonthKey(k){
+  const y=+k.slice(0,4), m=+k.slice(5,7);
+  return m===12?(y+1)+'-01':y+'-'+String(m+1).padStart(2,'0');
+}
+function monthHasRows(k){
+  const a=acctData();
+  return a.expenses.some(r=>monthKey(r.date)===k)||a.payouts.some(r=>monthKey(r.date)===k);
+}
+async function addMonth(){
+  const data=ensureAccountingShape(getUserData());
+  const known=[...new Set([...data.accounting.expenses,...data.accounting.payouts]
+    .map(r=>monthKey(r.date)).filter(Boolean).concat(data.accounting.months,[todayISO().slice(0,7)]))].sort();
+  const next=nextMonthKey(known[known.length-1]);
+  if(!data.accounting.months.includes(next))data.accounting.months.push(next);
+  await saveUserData(data);
+  currentMonth=next;
+  renderMonthly();
+}
+async function removeMonth(k){
+  if(monthHasRows(k)){alert('Ce mois contient des lignes — supprime-les avant de le retirer.');return}
+  const data=ensureAccountingShape(getUserData());
+  data.accounting.months=data.accounting.months.filter(m=>m!==k);
+  await saveUserData(data);
+  if(currentMonth===k)currentMonth=todayISO().slice(0,7);
+  renderMonthly();
+}
 function initMonths(){
   const a=acctData();
   const set=new Set([...a.expenses,...a.payouts].map(r=>monthKey(r.date)).filter(Boolean));
+  (a.months||[]).forEach(m=>set.add(m));
   set.add(todayISO().slice(0,7));
   const months=[...set].sort().reverse();
   if(!months.includes(currentMonth))currentMonth=months[0];
   document.getElementById('month-bar').innerHTML=months.map(k=>
-    `<button class="month-btn ${k===currentMonth?'active':''}" onclick="selectMonth('${k}')">${monthLabel(k)}</button>`).join('');
+    `<button class="month-btn ${k===currentMonth?'active':''}" onclick="selectMonth('${k}')">${monthLabel(k)}</button>`).join('')
+    +`<button class="month-btn add" onclick="addMonth()" title="Créer le mois suivant">+ Ajouter un mois</button>`
+    +(monthHasRows(currentMonth)?'':`<button class="month-btn del" onclick="removeMonth('${currentMonth}')" title="Retirer ce mois vide">× Retirer ${monthLabel(currentMonth)}</button>`);
   const nm=document.getElementById('nav-month');
   if(nm)nm.textContent=monthLabel(currentMonth).split(' ')[0].slice(0,4).toUpperCase();
 }
@@ -4444,13 +4578,15 @@ function renderMonthly(){
   document.getElementById('m-rate').textContent=g.count?pct(g.validated,g.count)+' %':'—';
   document.getElementById('m-rate-sub').textContent=g.validated+' / '+g.count+' comptes validés';
 
+  const lbl=monthLabel(currentMonth);
+  document.getElementById('m-dep-count').textContent=exp.length;
+  document.getElementById('tbl-m-expenses').innerHTML=
+    expensesTableHTML(exp,g.spent,'Aucune dépense sur '+lbl+' — clique sur « + Ligne »');
   document.getElementById('m-pay-count').textContent=pay.length;
   document.getElementById('tbl-m-payouts').innerHTML=
-    `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th></tr></thead>`+
-    (pay.length===0?emptyTable(4,'Aucun payout sur '+monthLabel(currentMonth)):
-    `<tbody>${pay.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.propfirm)||'—'}</td><td>${esc(r.account)||'—'}</td><td class="num pos">${money(r.amount)}</td></tr>`).join('')}</tbody>
-     <tfoot><tr><td colspan="3">DÉCOMPTE ${pay.length}</td><td class="num pos">${money(g.payout)}</td></tr></tfoot>`);
+    payoutsTableHTML(pay,g.payout,'Aucun payout sur '+lbl+' — clique sur « + Ligne »');
 
+  renderMonthChart(exp,pay);
   renderFirmTables(g,'m');
 }
 
