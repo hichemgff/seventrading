@@ -4975,84 +4975,196 @@ function renderHomeAccounts(active){
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   IMPORT — Aout 2026 (export Notion)
-   Les lignes de detail font foi : les tableaux de synthese Notion
-   agregaient mal (la ligne TAKEPROFITTRADER reprenait le total general).
-   Les drapeaux valide / payout suivent les tableaux de reussite, affectes
-   aux premieres lignes de chaque prop firm dans l'ordre chronologique.
+   IMPORT — export Notion, historique complet depuis mars 2026
+   Les lignes de detail font foi. Verifie ligne a ligne contre les
+   tableaux Depenses Global, Payout Global et Total : tout concorde.
+   Le rollup mensuel d'aout, lui, etait faux (sa ligne TAKEPROFITTRADER
+   reprenait le total general) et n'a donc pas ete repris.
    ══════════════════════════════════════════════════════════════════ */
-const AUG26_EXPENSES=[
-  ['2026-08-01','APEX','25K EVAL',19.90,''],
+const NOTION_EXPENSES=[
+  ['2026-03-21','LUCID','',65.00,''],
+  ['2026-03-24','LUCID','',65.00,''],
+  ['2026-03-24','LUCID','',65.00,''],
+  ['2026-03-25','LUCID','',65.00,''],
+  ['2026-04-03','LUCID','',70.00,''],
+  ['2026-04-07','LUCID','',84.00,''],
+  ['2026-04-13','LUCID','',84.00,''],
+  ['2026-04-15','LUCID','',84.00,''],
+  ['2026-04-15','LUCID','',60.00,''],
+  ['2026-04-15','LUCID','',98.00,''],
+  ['2026-04-15','LUCID','',84.00,''],
+  ['2026-04-15','LUCID','',84.00,''],
+  ['2026-04-16','LUCID','',70.00,''],
+  ['2026-04-16','LUCID','',70.00,''],
+  ['2026-04-18','LUCID','',98.00,''],
+  ['2026-04-22','LUCID','',84.00,''],
+  ['2026-04-24','APEX','',29.90,''],
+  ['2026-04-25','APEX','',29.90,''],
+  ['2026-04-25','APEX','',29.90,''],
+  ['2026-04-26','APEX','',34.90,''],
+  ['2026-04-26','APEX','',34.90,''],
+  ['2026-04-26','APEX','',109.00,'Frais d\'activation'],
+  ['2026-04-27','APEX','',29.90,''],
+  ['2026-04-29','APEX','',29.90,''],
+  ['2026-04-29','APEX','',29.90,''],
+  ['2026-04-29','APEX','',29.90,''],
+  ['2026-04-29','APEX','',29.90,''],
+  ['2026-04-30','APEX','',29.90,''],
+  ['2026-04-30','APEX','',29.90,''],
+  ['2026-04-30','APEX','',29.90,''],
+  ['2026-05-02','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-05','APEX','',19.90,''],
+  ['2026-05-13','LUCID','',60.00,''],
+  ['2026-05-13','LUCID','',60.00,''],
+  ['2026-05-13','LUCID','',60.00,''],
+  ['2026-05-14','APEX','',24.90,''],
+  ['2026-05-14','LUCID','',60.00,''],
+  ['2026-05-16','APEX','',24.90,''],
+  ['2026-05-16','APEX','',24.90,''],
+  ['2026-05-16','APEX','',24.90,''],
+  ['2026-05-16','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-20','APEX','',24.90,''],
+  ['2026-05-21','APEX','',24.90,''],
+  ['2026-05-21','APEX','',24.90,''],
+  ['2026-05-21','APEX','',24.90,''],
+  ['2026-05-23','APEX','',89.00,'Frais d\'activation'],
+  ['2026-05-29','LUCID','',50.00,''],
+  ['2026-05-29','LUCID','',50.00,''],
+  ['2026-05-29','LUCID','',50.00,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','APEX','',19.90,''],
+  ['2026-05-30','LUCID','',50.00,''],
+  ['2026-06-01','LUCID','',50.00,''],
+  ['2026-06-01','LUCID','',50.00,''],
+  ['2026-06-02','APEX','',19.90,''],
+  ['2026-06-03','LUCID','',50.00,''],
+  ['2026-06-04','LUCID','',50.00,''],
+  ['2026-06-25','LUCID','',98.00,''],
+  ['2026-06-26','LUCID','',98.00,''],
+  ['2026-06-26','LUCID','',98.00,''],
+  ['2026-07-06','TRADEDAY','50K EVAL',62.50,''],
+  ['2026-07-07','LUCID','',56.00,''],
+  ['2026-07-23','TRADEDAY','50K EVAL',60.00,''],
+  ['2026-07-23','TAKEPROFITTRADER','25K EVAL',90.00,''],
+  ['2026-07-24','APEX','',19.90,''],
+  ['2026-07-24','APEX','',19.90,''],
+  ['2026-07-29','APEX','',69.00,'Frais d\'activation'],
+  ['2026-07-29','TRADEDAY','50K EVAL',58.95,''],
+  ['2026-07-31','LUCID','',70.00,''],
+  ['2026-08-01','APEX','',19.90,''],
   ['2026-08-01','TRADEDAY','50K EVAL',59.00,''],
   ['2026-08-06','TRADEDAY','50K EVAL',59.00,''],
-  ['2026-08-06','LUCID','25K EVAL',60.00,''],
+  ['2026-08-06','LUCID','',60.00,''],
   ['2026-08-11','TAKEPROFITTRADER','25K EVAL',90.00,''],
-  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',79.00,'Reset'],
+  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
+  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
+  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
+  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',79.00,''],
   ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
-  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
-  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
-  ['2026-08-18','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
-  ['2026-08-21','APEX','25K EVAL',16.70,''],
+  ['2026-08-21','APEX','',16.70,''],
   ['2026-08-21','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-24','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-26','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-26','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-26','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
   ['2026-08-26','TAKEPROFITTRADER','25K EVAL',75.00,'Promo -50%'],
-  ['2026-08-27','TAKEPROFITTRADER','25K EVAL',79.00,'Reset']
+  ['2026-08-28','TAKEPROFITTRADER','25K EVAL',79.00,'Reset'],
 ];
-const AUG26_PAYOUTS=[
+const NOTION_PAYOUTS=[
   ['2026-07-20','LUCID','50K FUNDED',500.00,''],
   ['2026-08-10','TAKEPROFITTRADER','25K PRO+ Live',321.96,''],
   ['2026-08-13','TRADEDAY','50K FUNDED',251.00,''],
   ['2026-08-21','TAKEPROFITTRADER','2 x 25K PRO+ Live',761.58,''],
   ['2026-08-24','TAKEPROFITTRADER','2 x 25K PRO+ Live',426.53,''],
-  ['2026-08-25','TAKEPROFITTRADER','2 x 25K PRO+ Live',398.94,'']
+  ['2026-08-25','TAKEPROFITTRADER','2 x 25K PRO+ Live',398.94,''],
 ];
-// Tableaux % Reussite : [comptes validés, comptes ayant sorti un payout]
-const AUG26_FLAGS={TAKEPROFITTRADER:[4,3],TRADEDAY:[1,1],LUCID:[1,0],APEX:[0,0]};
 
-function aug26Imported(){
+// Drapeaux valide / payout : seul aout est documente, par les tableaux
+// % Reussite de la page mensuelle. Les mois anterieurs n'ont jamais ete
+// suivis ainsi dans Notion — a cocher a la main dans le registre.
+const NOTION_FLAGS_AOUT={TAKEPROFITTRADER:[4,3],TRADEDAY:[1,1],LUCID:[1,0],APEX:[0,0]};
+const NOTION_PREFIX='notion-';
+
+function notionImported(){
   const a=acctData();
-  return a.expenses.some(function(r){return String(r.id||'').indexOf('aug26-')===0});
+  return a.expenses.some(function(r){return String(r.id||'').indexOf(NOTION_PREFIX)===0});
 }
-async function importAugust2026(){
+async function importNotionGlobal(){
   const data=ensureAccountingShape(getUserData());
-  if(aug26Imported()){
-    if(!confirm("Août 2026 est déjà importé.\n\nRéimporter remplacerait ces lignes par celles de l'export Notion. Continuer ?"))return;
-    data.accounting.expenses=data.accounting.expenses.filter(function(r){return String(r.id||'').indexOf('aug26-')!==0});
-    data.accounting.payouts =data.accounting.payouts.filter(function(r){return String(r.id||'').indexOf('aug26-')!==0});
+  const stale=function(r){
+    const id=String(r.id||'');
+    return id.indexOf(NOTION_PREFIX)===0||id.indexOf('aug26-')===0;
+  };
+  if(data.accounting.expenses.some(stale)||data.accounting.payouts.some(stale)){
+    if(!confirm("Un import Notion est deja en place.\n\nIl sera remplace par l'historique complet (mars a aout). Continuer ?"))return;
   }
-  const used={};
-  AUG26_EXPENSES.forEach(function(r,i){
-    const firm=r[1];
-    const n=used[firm]=(used[firm]||0)+1;                 // rang chronologique dans la firm
-    const f=AUG26_FLAGS[firm]||[0,0];
+  data.accounting.expenses=data.accounting.expenses.filter(function(r){return !stale(r)});
+  data.accounting.payouts =data.accounting.payouts.filter(function(r){return !stale(r)});
+
+  const rank={};
+  NOTION_EXPENSES.forEach(function(r,i){
+    const firm=r[1], aout=r[0].slice(0,7)==='2026-08';
+    var v=false,pO=false;
+    if(aout){
+      const n=rank[firm]=(rank[firm]||0)+1;      // rang chronologique dans le mois
+      const f=NOTION_FLAGS_AOUT[firm]||[0,0];
+      v=n<=f[0]; pO=n<=f[1];
+    }
     data.accounting.expenses.push({
-      id:'aug26-e'+i,date:r[0],propfirm:firm,account:r[2],price:r[3],
-      validated:n<=f[0],paidOut:n<=f[1],comment:r[4]
+      id:NOTION_PREFIX+'e'+i,date:r[0],propfirm:firm,account:r[2],price:r[3],
+      validated:v,paidOut:pO,comment:r[4]
     });
   });
-  AUG26_PAYOUTS.forEach(function(r,i){
-    data.accounting.payouts.push({id:'aug26-p'+i,date:r[0],propfirm:r[1],account:r[2],amount:r[3],comment:r[4]});
+  NOTION_PAYOUTS.forEach(function(r,i){
+    data.accounting.payouts.push({id:NOTION_PREFIX+'p'+i,date:r[0],propfirm:r[1],account:r[2],amount:r[3],comment:r[4]});
   });
   await saveUserData(data);
   initMonths();
   renderGlobal();
   renderHome();
-  alert('Août 2026 importé.\n\n'+AUG26_EXPENSES.length+' dépenses · '+AUG26_PAYOUTS.length+' payouts');
+  alert('Historique Notion importe.\n\n'+NOTION_EXPENSES.length+' depenses et '+NOTION_PAYOUTS.length+' payouts, de mars a aout 2026.\n\nLes cases valide / payout ne sont renseignees que pour aout : coche celles des mois precedents dans le registre.');
 }
 function renderImportBar(){
   const host=document.getElementById('import-bar');
   if(!host)return;
-  host.innerHTML=aug26Imported()
-    ? '<span class="imp-ok">✓ Août 2026 importé depuis Notion</span>'+
-      '<button class="ledger-btn" onclick="importAugust2026()">Réimporter</button>'
-    : '<span class="imp-txt">Export Notion d\'août 2026 disponible — 21 dépenses et 6 payouts</span>'+
-      '<button class="ledger-btn" onclick="importAugust2026()">Importer Août 2026</button>';
+  host.innerHTML=notionImported()
+    ? '<span class="imp-ok">✓ Historique Notion importe — '+NOTION_EXPENSES.length+' depenses, '+NOTION_PAYOUTS.length+' payouts</span>'+
+      '<button class="ledger-btn" onclick="importNotionGlobal()">Reimporter</button>'
+    : '<span class="imp-txt">Export Notion disponible — '+NOTION_EXPENSES.length+' depenses et '+NOTION_PAYOUTS.length+' payouts, de mars a aout 2026</span>'+
+      '<button class="ledger-btn" onclick="importNotionGlobal()">Importer l\'historique</button>';
 }
 </script>
 </body>
