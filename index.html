@@ -283,6 +283,44 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
 .chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
+/* ═══ SETUP / NOTES / FICHE COMPTE ═══ */
+.note-area{width:100%;min-height:120px;background:rgba(0,0,0,.25);border:1px solid var(--hud-border2);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.6;padding:12px 14px;border-radius:3px;outline:none;resize:vertical}
+.note-area:focus{border-color:var(--cyan);background:rgba(255,136,0,.04)}
+.setup-in{width:92px;background:transparent;border:none;border-bottom:1px solid var(--hud-border);color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:26px;padding:2px 0;outline:none}
+.setup-in:focus{border-bottom-color:var(--cyan);color:var(--cyan-bright)}
+.setup-unit{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.acc-page-bar{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.acc-back{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:8px 15px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .18s}
+.acc-back:hover{border-color:var(--cyan);color:var(--cyan)}
+.acc-page-title{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase}
+/* The account detail box is the modal's own markup, relocated into the page:
+   every id stays intact so the existing tracking code keeps working. */
+#account-page-host .modal{max-width:none;max-height:none;overflow:visible;box-shadow:none;border-color:var(--hud-border)}
+#account-page-host .modal-close{display:none}
+
+/* ═══ ÉQUATION DU RISQUE ═══ */
+.risk-verdict{display:flex;align-items:center;gap:22px;flex-wrap:wrap;border:1px solid var(--hud-border);border-radius:4px;padding:20px 24px;margin-bottom:20px;background:linear-gradient(180deg,rgba(10,6,4,.8),rgba(6,4,3,.8))}
+.risk-score{font-family:'Share Tech Mono',monospace;font-size:44px;line-height:1}
+.risk-label{font-family:'Orbitron',sans-serif;font-size:17px;letter-spacing:4px;text-transform:uppercase}
+.risk-go{color:var(--green)}.risk-wait{color:var(--gold)}.risk-stop{color:var(--red)}
+.risk-meter{flex:1;min-width:190px;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+.risk-meter-fill{height:100%;border-radius:4px;transition:width .3s}
+.risk-clip{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--muted)}
+.risk-clip b{color:var(--cyan);font-size:19px}
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.risk-card{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.75),rgba(6,4,3,.75));padding:15px 17px}
+.risk-num{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.risk-name{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase;margin:3px 0 4px}
+.risk-hint{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:11px}
+.risk-opts{display:flex;gap:7px}
+.risk-opt{flex:1;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1px;padding:8px 4px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .16s}
+.risk-opt:hover{border-color:var(--cyan);color:var(--cyan)}
+.risk-opt.on[data-v="2"]{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.risk-opt.on[data-v="1"]{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.risk-opt.on[data-v="0"]{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.risk-val{width:100%;margin-top:9px;background:rgba(0,0,0,.25);border:1px solid var(--hud-border2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;padding:6px 9px;border-radius:2px;outline:none}
+.risk-val:focus{border-color:var(--cyan)}
+
 /* ═══ PAYOUT VAULT ═══ */
 .drop{border:1px dashed var(--hud-border);border-radius:4px;padding:34px 22px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:26px;background:rgba(255,136,0,.02)}
 .drop:hover,.drop.over{border-color:var(--cyan);background:var(--cyan-dim);box-shadow:inset 0 0 30px rgba(255,136,0,.05)}
@@ -927,8 +965,18 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 <div class="sidebar-scrim" id="sidebar-scrim" onclick="closeSidebar()"></div>
 <nav class="sidebar" id="sidebar">
   <div class="nav-group">▾ Trading</div>
-  <div class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
-    <span class="nav-item-icon">◆</span> Command Center
+  <div class="nav-item active" data-view="dashboard" data-phase="challenge" onclick="openPhase('challenge')">
+    <span class="nav-item-icon">◆</span> Challenges
+  </div>
+  <div class="nav-item" data-view="dashboard" data-phase="funded" onclick="openPhase('funded')">
+    <span class="nav-item-icon">◆</span> Financés
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-item" data-view="macro" onclick="switchView('macro')">
+    <span class="nav-item-icon">◇</span> Macroéconomie
+  </div>
+  <div class="nav-item" data-view="technique" onclick="switchView('technique')">
+    <span class="nav-item-icon">◈</span> Analyse Technique
   </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
@@ -1027,21 +1075,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="dr-grid" id="dr-grid"></div>
   </div>
 
-  <div class="section-title">Market Intelligence — Financial Juice Live</div>
-  <div class="fj-wrapper">
-    <div class="fj-col">
-      <div class="fj-col-label">ECONOMIC CALENDAR</div>
-      <div id="financialjuice-eco-widget-container"></div>
-    </div>
-    <div class="fj-col">
-      <div class="fj-col-label">NEWS FEED</div>
-      <div id="financialjuice-news-widget-container"></div>
-    </div>
-    <div class="fj-col">
-      <div class="fj-col-label">VOICE SQUAWK</div>
-      <div id="financialjuice-voice-widget-container"></div>
-    </div>
-  </div>
 
   <!-- BATTLE PLAN removed -->
 
@@ -1058,6 +1091,106 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 </div>
 </div><!-- /view-dashboard -->
+
+<!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
+<div class="view" id="view-macro">
+  <div class="container">
+    <div class="section-title">Macroéconomie — Financial Juice Live</div>
+    <div class="fj-wrapper">
+      <div class="fj-col">
+        <div class="fj-col-label">ECONOMIC CALENDAR</div>
+        <div id="financialjuice-eco-widget-container"></div>
+      </div>
+      <div class="fj-col">
+        <div class="fj-col-label">NEWS FEED</div>
+        <div id="financialjuice-news-widget-container"></div>
+      </div>
+      <div class="fj-col">
+        <div class="fj-col-label">VOICE SQUAWK</div>
+        <div id="financialjuice-voice-widget-container"></div>
+      </div>
+    </div>
+    <div class="section-title">Contexte du Jour</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Note macro / politique</span></div>
+      <div style="padding:16px 18px">
+        <textarea class="note-area" id="macro-note" placeholder="FOMC, CPI, NFP, discours, tensions géopolitiques… ce qui peut faire bouger le MNQ aujourd'hui." oninput="saveNote('macro',this.value)"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · ANALYSE TECHNIQUE ═══ -->
+<div class="view" id="view-technique">
+  <div class="container">
+    <div class="section-title">Analyse Technique — Setup Contrarien MNQ</div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Amplitude Minimum</div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <input class="setup-in" type="number" id="su-amp" oninput="saveSetupParam('amplitude',this.value)"/>
+          <span class="setup-unit">pts</span>
+        </div>
+        <div class="metric-sub">Mouvement requis avant de chercher une entrée</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dynamique Maximum</div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <input class="setup-in" type="number" id="su-dyn" oninput="saveSetupParam('dynamique',this.value)"/>
+          <span class="setup-unit">min</span>
+        </div>
+        <div class="metric-sub">Durée max du mouvement pour être « rapide »</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Matelas Minimum</div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <input class="setup-in" type="number" id="su-mat" oninput="saveSetupParam('matelas',this.value)"/>
+          <span class="setup-unit">pts</span>
+        </div>
+        <div class="metric-sub">Correction du vendeur formant le matelas</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Objectif par Scalp</div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <input class="setup-in" type="number" id="su-tgt" oninput="saveSetupParam('objectif',this.value)"/>
+          <span class="setup-unit">pts</span>
+        </div>
+        <div class="metric-sub">Points visés sur chaque retracement</div>
+      </div>
+    </div>
+
+    <div class="section-title">Branches de l'Arbre — Entrées Successives</div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-name">Plan DCA</span>
+        <span class="ledger-count" id="branch-count">0</span>
+        <button class="ledger-btn" onclick="addBranch()">+ Branche</button>
+      </div>
+      <div class="ledger-scroll"><table class="tbl" id="tbl-branches"></table></div>
+    </div>
+
+    <div class="section-title">Zones & Niveaux</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Notes techniques</span></div>
+      <div style="padding:16px 18px">
+        <textarea class="note-area" id="tech-note" placeholder="Zones H4, plus haut / plus bas de la veille, niveaux clés, VWAP, gaps…" oninput="saveNote('tech',this.value)"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · FICHE COMPTE ═══ -->
+<div class="view" id="view-account">
+  <div class="container">
+    <div class="acc-page-bar">
+      <button class="acc-back" onclick="closeAccountPage()">← Retour</button>
+      <div class="acc-page-title" id="acc-page-title">—</div>
+    </div>
+    <div id="account-page-host"></div>
+    <div class="section-title" style="margin-top:32px">Équation du Risque — 12 Paramètres</div>
+    <div id="risk-panel"></div>
+  </div>
+</div>
 
 <!-- ═══ VIEW · COMPTABILITÉ GLOBAL ═══ -->
 <div class="view" id="view-compta-global">
@@ -2354,7 +2487,7 @@ function renderAccounts(){
     const dailyRemainingPct = Math.max(0, 100 - dailyProgressPct);
     const dailyReached = lastDayPL >= dailyObjective && dailyObjective > 0;
     const dailyNeg = lastDayPL < 0;
-    return `<div class="account-card clickable${isPassed?' passed':''}" data-name="${name}" draggable="false" onclick="openModal('${name}')">
+    return `<div class="account-card clickable${isPassed?' passed':''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
       <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
@@ -3480,12 +3613,23 @@ let currentView='dashboard';
 function switchView(view){
   currentView=view;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  // The two Trading entries share the dashboard view, so the active one is
+  // decided by the phase rather than by the view alone.
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    const match=n.dataset.view===view&&(!n.dataset.phase||n.dataset.phase===currentPhase);
+    n.classList.toggle('active',match);
+  });
   closeSidebar();
   window.scrollTo(0,0);
   if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
+  else if(view==='technique')renderTechnique();
+  else if(view==='macro')renderNotes();
+}
+function openPhase(phase){
+  applyPhase(phase);
+  switchView('dashboard');
 }
 
 // ─── Data shape ───
@@ -3497,7 +3641,26 @@ function ensureAccountingShape(data){
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
   if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
   if(!Array.isArray(data.vault))data.vault=[];
+  if(!data.playbook)data.playbook={};
+  const pb=data.playbook;
+  if(typeof pb.amplitude!=='number')pb.amplitude=100;
+  if(typeof pb.dynamique!=='number')pb.dynamique=15;
+  if(typeof pb.matelas!=='number')pb.matelas=10;
+  if(typeof pb.objectif!=='number')pb.objectif=10;
+  if(!Array.isArray(pb.branches)||pb.branches.length===0)pb.branches=defaultBranches();
+  if(typeof pb.macroNote!=='string')pb.macroNote='';
+  if(typeof pb.techNote!=='string')pb.techNote='';
   return data;
+}
+// The tree: each new leg is a fresh amplitude+dynamique+matelas setup taken
+// against the move, averaging the price down while scalping the retracements.
+function defaultBranches(){
+  return [
+    {id:uid(),tier:'T1',trigger:'Amplitude + dynamique + matelas',clip:1,note:'Entrée initiale, haut de matelas'},
+    {id:uid(),tier:'T2',trigger:'Le marché continue — nouveau matelas plus haut',clip:1,note:'Moyenne le prix, scalp le retracement'},
+    {id:uid(),tier:'T3',trigger:'Troisième matelas validé',clip:2,note:'Grattage sur chaque retracement'},
+    {id:uid(),tier:'T4',trigger:'Extension rare — matelas confirmé',clip:2,note:'Sortie par paliers, pas tout en une fois'}
+  ];
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayISO=()=>new Date().toISOString().slice(0,10);
@@ -3879,6 +4042,156 @@ document.addEventListener('keydown',e=>{
   d.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)handleVaultFiles(e.dataTransfer.files)});
 })();
 syncBurger();
+
+/* ─── Playbook : setup technique & branches de l'arbre ─── */
+function playbook(){return ensureAccountingShape(getUserData()||{}).playbook}
+async function saveSetupParam(key,value){
+  const data=ensureAccountingShape(getUserData());
+  data.playbook[key]=parseFloat(value)||0;
+  await saveUserData(data);
+}
+async function saveNote(kind,value){
+  const data=ensureAccountingShape(getUserData());
+  data.playbook[kind==='macro'?'macroNote':'techNote']=value;
+  await saveUserData(data);
+}
+function renderNotes(){
+  const pb=playbook();
+  const m=document.getElementById('macro-note'); if(m)m.value=pb.macroNote||'';
+  const t=document.getElementById('tech-note'); if(t)t.value=pb.techNote||'';
+}
+function renderTechnique(){
+  const pb=playbook();
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+  set('su-amp',pb.amplitude); set('su-dyn',pb.dynamique);
+  set('su-mat',pb.matelas);   set('su-tgt',pb.objectif);
+  renderNotes();
+  document.getElementById('branch-count').textContent=pb.branches.length;
+  document.getElementById('tbl-branches').innerHTML=
+    `<thead><tr><th>Palier</th><th>Déclencheur</th><th style="text-align:right">Contrats</th><th>Gestion</th><th></th></tr></thead>
+     <tbody>${pb.branches.map(b=>`<tr>
+      <td><input class="cell-in" style="width:64px" value="${esc(b.tier)}" onchange="editBranch('${b.id}','tier',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(b.trigger)}" onchange="editBranch('${b.id}','trigger',this.value)"/></td>
+      <td><input class="cell-in num" style="width:70px" type="number" min="0" value="${b.clip}" onchange="editBranch('${b.id}','clip',this.value)"/></td>
+      <td><input class="cell-in" value="${esc(b.note)}" onchange="editBranch('${b.id}','note',this.value)"/></td>
+      <td><button class="row-del" onclick="delBranch('${b.id}')" title="Supprimer">×</button></td>
+     </tr>`).join('')}</tbody>
+     <tfoot><tr><td colspan="2">TOTAL EXPOSITION MAX</td><td class="num">${pb.branches.reduce((s,b)=>s+(Number(b.clip)||0),0)} contrats</td><td colspan="2"></td></tr></tfoot>`;
+}
+async function addBranch(){
+  const data=ensureAccountingShape(getUserData());
+  const n=data.playbook.branches.length+1;
+  data.playbook.branches.push({id:uid(),tier:'T'+n,trigger:'',clip:1,note:''});
+  await saveUserData(data); renderTechnique();
+}
+async function editBranch(id,field,value){
+  const data=ensureAccountingShape(getUserData());
+  const b=data.playbook.branches.find(x=>x.id===id);
+  if(!b)return;
+  b[field]=field==='clip'?(parseInt(value,10)||0):value;
+  await saveUserData(data);
+  if(field==='clip')renderTechnique();
+}
+async function delBranch(id){
+  const data=ensureAccountingShape(getUserData());
+  data.playbook.branches=data.playbook.branches.filter(x=>x.id!==id);
+  await saveUserData(data); renderTechnique();
+}
+
+/* ─── Fiche compte : la boite du modal est deplacee dans la page ─── */
+function openAccountPage(name){
+  openModal(name);                                   // remplit tous les champs
+  document.getElementById('modal').classList.remove('active');
+  const box=document.querySelector('#modal > .modal');
+  if(box)document.getElementById('account-page-host').appendChild(box);
+  const acc=getUserData().accounts[name]||{};
+  document.getElementById('acc-page-title').textContent=
+    (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
+  renderRisk(name);
+  switchView('account');
+}
+function closeAccountPage(){
+  const box=document.querySelector('#account-page-host > .modal');
+  if(box)document.getElementById('modal').appendChild(box);   // on la remet
+  currentAccount=null;
+  renderAccounts();
+  switchView('dashboard');
+}
+
+/* ─── Équation du risque — 12 paramètres ─── */
+const RISK_PARAMS=[
+  {id:'amplitude',   name:'Amplitude',            hint:"Ampleur du mouvement avant l'entrée.",        opts:['Insuffisante','Limite','Franche'], unit:'pts'},
+  {id:'dynamique',   name:'Dynamique',            hint:'Rapidité du mouvement.',                      opts:['Molle','Correcte','Explosive'],    unit:'min'},
+  {id:'matelas',     name:'Matelas',              hint:'Correction du vendeur qui forme le matelas.', opts:['Absent','Fin','Épais'],            unit:'pts'},
+  {id:'retracement', name:'Retracement',          hint:'Qualité du retour attendu pour scalper.',     opts:['Aucun','Partiel','Net']},
+  {id:'jour',        name:'Jour',                 hint:'Jour de la semaine.',                         opts:['Défavorable','Neutre','Favorable']},
+  {id:'heure',       name:'Heure',                hint:'Créneau de session.',                         opts:['Hors zone','Acceptable','Prime time'], unit:'h'},
+  {id:'volatilite',  name:'Volatilité',           hint:'Volatilité générale du marché.',              opts:['Extrême','Modérée','Idéale']},
+  {id:'carnet',      name:'Tendance au carnet',   hint:'Pression acheteur / vendeur au carnet.',      opts:['Contre moi','Neutre','Pour moi']},
+  {id:'clipsize',    name:'Clip size',            hint:'Taille de position engagée.',                 opts:['Trop gros','Standard','Prudent'],  unit:'contrats'},
+  {id:'position',    name:'Où on se situe',       hint:'Haut, bas, zone H4, milieu de range.',        opts:['Milieu de range','Zone correcte','Extrême de zone']},
+  {id:'branche',     name:"Branche de l'arbre",   hint:'Palier DCA en cours.',                        opts:['T4 et au-delà','T2 – T3','T1']},
+  {id:'macro',       name:'Contexte macro',       hint:'News, politique, événement à risque.',        opts:['News majeure','Calme relatif','Dégagé']}
+];
+function riskOf(name){
+  const acc=getUserData().accounts[name];
+  if(!acc)return{};
+  if(!acc.risk)acc.risk={};
+  return acc.risk;
+}
+function renderRisk(name){
+  const r=riskOf(name);
+  const answered=RISK_PARAMS.filter(p=>r[p.id]&&typeof r[p.id].v==='number');
+  const score=answered.reduce((s,p)=>s+r[p.id].v,0);
+  const max=RISK_PARAMS.length*2;
+  const ratio=answered.length?score/max:0;
+  const p100=Math.round(ratio*100);
+  const complete=answered.length===RISK_PARAMS.length;
+  const verdict=!complete?{t:'Incomplet',c:'risk-wait',col:'var(--gold)'}
+    :ratio>=.75?{t:'Go',c:'risk-go',col:'var(--green)'}
+    :ratio>=.5 ?{t:'Attendre',c:'risk-wait',col:'var(--gold)'}
+    :           {t:'Stop',c:'risk-stop',col:'var(--red)'};
+  const cs=r.clipsize||{};
+  const base=parseInt(cs.n,10)||3;
+  const advised=!complete?0:ratio>=.75?base:ratio>=.5?Math.max(1,Math.round(base/2)):0;
+
+  document.getElementById('risk-panel').innerHTML=
+    '<div class="risk-verdict">'+
+      '<div class="risk-score '+verdict.c+'">'+p100+'<span style="font-size:19px">%</span></div>'+
+      '<div><div class="risk-label '+verdict.c+'">'+verdict.t+'</div>'+
+      '<div class="risk-clip">'+answered.length+' / '+RISK_PARAMS.length+' paramètres renseignés</div></div>'+
+      '<div class="risk-meter"><div class="risk-meter-fill" style="width:'+p100+'%;background:'+verdict.col+'"></div></div>'+
+      '<div class="risk-clip">Clip conseillé<br/><b>'+advised+'</b> contrat'+(advised>1?'s':'')+'</div>'+
+    '</div>'+
+    '<div class="risk-grid">'+RISK_PARAMS.map(function(p,i){
+      const cur=r[p.id]||{};
+      return '<div class="risk-card">'+
+        '<div class="risk-num">'+String(i+1).padStart(2,'0')+'</div>'+
+        '<div class="risk-name">'+p.name+'</div>'+
+        '<div class="risk-hint">'+p.hint+'</div>'+
+        '<div class="risk-opts">'+p.opts.map(function(o,v){
+          return '<button class="risk-opt '+(cur.v===v?'on':'')+'" data-v="'+v+'" onclick="setRisk(\''+name+'\',\''+p.id+'\','+v+')">'+o+'</button>';
+        }).join('')+'</div>'+
+        (p.unit?'<input class="risk-val" type="number" step="any" value="'+(cur.n!=null?cur.n:'')+'" placeholder="Valeur en '+p.unit+'" onchange="setRiskVal(\''+name+'\',\''+p.id+'\',this.value)"/>':'')+
+      '</div>';
+    }).join('')+'</div>';
+}
+async function setRisk(name,id,v){
+  const data=ensureAccountingShape(getUserData());
+  const acc=data.accounts[name]; if(!acc)return;
+  if(!acc.risk)acc.risk={};
+  acc.risk[id]=Object.assign({},acc.risk[id],{v:v});
+  await saveUserData(data);
+  renderRisk(name);
+}
+async function setRiskVal(name,id,val){
+  const data=ensureAccountingShape(getUserData());
+  const acc=data.accounts[name]; if(!acc)return;
+  if(!acc.risk)acc.risk={};
+  acc.risk[id]=Object.assign({},acc.risk[id],{n:val===''?null:(parseFloat(val)||0)});
+  await saveUserData(data);
+  renderRisk(name);
+}
 
 </script>
 </body>
