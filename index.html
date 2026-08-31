@@ -1092,6 +1092,16 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .ch-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;
   border-top:1px solid var(--hud-border2);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
 .ch-foot b{font-size:15px}
+
+.rsum{display:flex;flex-direction:column;gap:6px;margin:0 14px 14px;padding:11px 13px;border-radius:2px;
+  border:1px solid var(--hud-border2);border-left:2px solid rgba(255,255,255,.08);
+  background:rgba(0,0,0,.3);transition:all .18s}
+.rsum:hover{border-color:rgba(212,175,55,.26)}
+.rsum.filled{border-left-color:var(--gold);background:rgba(212,175,55,.06)}
+.rsum .rcell-top{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:2.4px;
+  color:var(--muted);text-transform:uppercase}
+.rsum.filled .rcell-top{color:var(--gold-lit)}
+.rsum .rcell-in{min-height:46px}
 </style>
 </head>
 <body>
@@ -4968,6 +4978,12 @@ function dayRiskHTML(i,d){
             'oninput="updateDayRisk('+i+',\''+p.id+'\',this)">'+esc(v)+'</textarea>'+
         '</label>';
       }).join('')+'</div>'+
+      // Synthese des douze : pleine largeur, sans numero, et hors du compteur.
+      '<div class="rsum'+(String(r.avis||'').trim()?' filled':'')+'" id="rcell-'+i+'-avis">'+
+        '<span class="rcell-top">Avis global</span>'+
+        '<textarea class="rcell-in" rows="2" placeholder="Ta synthèse des douze paramètres…" '+
+          'oninput="updateDayRisk('+i+',\'avis\',this)">'+esc(r.avis||'')+'</textarea>'+
+      '</div>'+
     '</div>'+
   '</div>';
 }
