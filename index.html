@@ -294,8 +294,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .month-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 .month-btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
 .chart-card{border:1px solid var(--hud-border);border-radius:4px;background:linear-gradient(180deg,rgba(10,6,4,.7),rgba(6,4,3,.7));padding:20px;margin-bottom:26px}
-.chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
-.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
 /* ═══ ASSISTANT NOUVEAU COMPTE ═══ */
 .wiz-track{height:2px;background:rgba(255,255,255,.06)}
@@ -1061,9 +1059,39 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .month-btn.del{border-color:rgba(229,72,77,.4);color:var(--red)}
 .month-btn.del:hover{background:var(--red-dim);border-color:var(--red)}
 
-.chart-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:12px;
+
+/* ─── Graphique argent reel ─── */
+.chart-card{padding:22px 24px 18px}
+.ch-legend{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px;
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:2.2px;
+  color:rgba(232,222,196,.55);text-transform:uppercase}
+.ch-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.ch-legend i.ln{height:3px;border-radius:2px;margin-bottom:1px}
+.ch-wrap{position:relative;overflow-x:auto}
+.ch-svg{width:100%;min-width:660px;height:330px;display:block}
+.ch-svg text{font-family:'Share Tech Mono',monospace}
+.ch-tick{font-size:9.5px;fill:rgba(232,222,196,.38)}
+.ch-axis{font-size:10px;fill:rgba(232,222,196,.45)}
+.ch-val{font-size:9.5px;fill:rgba(237,228,204,.82)}
+.ch-end{font-size:12px;fill:rgba(237,228,204,.95)}
+.ch-panel{font-family:var(--font-ui)!important;font-size:8.5px;font-weight:600;letter-spacing:2.4px;
+  fill:rgba(212,175,55,.6);text-transform:uppercase}
+.ch-hit{cursor:crosshair}
+.ch-tip{position:absolute;top:6px;min-width:172px;pointer-events:none;z-index:5;
+  background:linear-gradient(180deg,rgba(18,16,12,.98),rgba(8,8,7,.98));
+  border:1px solid rgba(212,175,55,.4);border-radius:3px;padding:10px 12px;
+  box-shadow:0 12px 34px rgba(0,0,0,.7)}
+.ch-tip b{display:block;font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:1.8px;
+  color:var(--gold-lit);text-transform:uppercase;margin-bottom:8px;padding-bottom:7px;
+  border-bottom:1px solid var(--hud-border2)}
+.ch-tip span{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--muted);margin-top:4px}
+.ch-tip em{margin-left:auto;font-style:normal;color:var(--text)}
+.ch-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.ch-tip i.ln{height:3px}
+.ch-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;
   border-top:1px solid var(--hud-border2);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
-.chart-foot b{font-size:14px}
+.ch-foot b{font-size:15px}
 </style>
 </head>
 <body>
@@ -4407,114 +4435,155 @@ function renderFirmTables(g,prefix){
      <tfoot><tr><td>SOMME</td><td class="num">${g.validated}</td><td class="num">${g.paidOut}</td><td class="num">${pct(g.paidOut,g.validated)} %</td></tr></tfoot>`);
 }
 
-/* ─── Graphique argent reel ───
-   Un seul moteur : barres appairees payout / depenses par periode, et
-   courbe du net cumule en aire degradee. L'echelle englobe le negatif —
-   c'est ce qui manquait a la version precedente, dont la courbe sortait
-   du cadre des que le cumul passait sous zero. */
-function renderMoneyChart(hostId,buckets,footLabel){
+/* ─── Graphique argent reel ─────────────────────────────────────────
+   Deux panneaux empiles plutot qu'un double axe : les barres du flux en
+   haut, le net cumule en bas, chacun avec son echelle. Un seul axe par
+   panneau, jamais deux echelles superposees.
+   Le couple de couleurs est valide pour le daltonisme : vert-turquoise
+   #0D9488 contre rouge #E5484D, ecart deutan 11.6 — le vert vif habituel
+   tombait a 1.8, indissociable.
+   ─────────────────────────────────────────────────────────────────── */
+const CH_IN='#0D9488', CH_OUT='#E5484D';
+function chFmt(v){return (v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
+function chTicks(max){
+  const raw=max/3, mag=Math.pow(10,Math.floor(Math.log10(raw)||0));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=raw)||mag*10;
+  // La derniere graduation doit couvrir le maximum, sinon la plus haute
+  // barre depasse le cadre et son etiquette sort de la zone visible.
+  const top=Math.ceil(max/step)*step;
+  const out=[]; for(var v=0;v<=top+step*0.001;v+=step)out.push(v);
+  return out;
+}
+function renderMoneyChart(hostId,buckets,footLabel,labelAll){
   const host=document.getElementById(hostId);
   if(!host)return;
-  const live=buckets.filter(function(b){return b.pay!==0||b.dep!==0});
-  if(live.length===0){
+  if(!buckets.some(function(b){return b.pay!==0||b.dep!==0})){
     host.innerHTML='<div class="tbl-empty">Le graphique apparaîtra dès la première ligne saisie</div>';
     return;
   }
   var c=0; const cum=buckets.map(function(b){return c+=b.pay-b.dep});
-  const W=1000,H=290,PL=64,PR=18,PT=22,PB=54;
-  const barTop=PT, barH=118, lineTop=PT+barH+26, lineH=H-PB-lineTop;
-  const maxBar=Math.max(1,...buckets.map(function(b){return Math.max(b.pay,b.dep)}));
-  const lo=Math.min(0,...cum), hi=Math.max(0,...cum), span=(hi-lo)||1;
-  const n=buckets.length, step=(W-PL-PR)/n;
-  const cx=function(i){return PL+step*(i+0.5)};
-  const yb=function(v){return barTop+barH-(v/maxBar)*barH};
-  const yl=function(v){return lineTop+(1-(v-lo)/span)*lineH};
-  const fmt=function(v){return (v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')};
+  const n=buckets.length;
+  const W=1000,H=330,PL=70,PR=22,PT=30;
+  const barH=132, gap=38, lineH=74, PB=42;
+  const barTop=PT, barBase=barTop+barH;
+  const lineTop=barBase+gap, lineBase=lineTop+lineH;
 
-  // Identifiants propres a chaque graphique : deux SVG partageant un id
-  // feraient pointer le second vers des degrades situes dans une vue
-  // masquee, et un degrade sous display:none ne peint pas.
-  const gid=hostId.replace(/[^a-z0-9]/gi,'');
-  const idPay='mcPay-'+gid, idDep='mcDep-'+gid, idArea='mcArea-'+gid;
-  const bw=Math.min(20,step*0.32);
-  var bars='',labels='',grid='';
+  const maxBar=Math.max(1,...buckets.map(function(b){return Math.max(b.pay,b.dep)}));
+  const ticks=chTicks(maxBar), tickMax=ticks[ticks.length-1];
+  const lo=Math.min(0,...cum), hi=Math.max(0,...cum), span=(hi-lo)||1;
+  const step=(W-PL-PR)/n;
+  const cx=function(i){return PL+step*(i+0.5)};
+  const yb=function(v){return barBase-(v/tickMax)*barH};
+  const yl=function(v){return lineBase-((v-lo)/span)*lineH};
+
+  // Barre plafonnee a 24px, jamais plus large que sa place, 2px d'air au centre.
+  const bw=Math.max(3,Math.min(24,step*0.34));
+  const r=Math.min(4,bw/2);
+  const cap=function(x,y,w,h){        // sommet arrondi, pied carre
+    if(h<=r)return '<rect x="'+x+'" y="'+(barBase-h)+'" width="'+w+'" height="'+h+'"/>';
+    return '<path d="M'+x+' '+barBase+' V'+(y+r)+' q0 -'+r+' '+r+' -'+r+' h'+(w-2*r)+' q'+r+' 0 '+r+' '+r+' V'+barBase+' Z"/>';
+  };
+
+  var grid='',bars='',vals='',axis='';
+  ticks.forEach(function(t){
+    const y=yb(t);
+    grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,.13)" stroke-width="1"/>';
+    grid+='<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(t)+'</text>';
+  });
   buckets.forEach(function(b,i){
     const x=cx(i);
     if(b.pay>0){
-      const h=barTop+barH-yb(b.pay);
-      bars+='<rect x="'+(x-bw-1.5)+'" y="'+yb(b.pay)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="url(#'+idPay+')"/>';
-      if(step>52)labels+='<text x="'+(x-bw/2-1.5)+'" y="'+(yb(b.pay)-5)+'" text-anchor="middle" fill="#22C55E" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(b.pay)+'</text>';
+      bars+='<g fill="'+CH_IN+'">'+cap(x-bw-1,yb(b.pay),bw,barBase-yb(b.pay))+'</g>';
+      if(labelAll||step>56)vals+='<text x="'+(x-bw/2-1)+'" y="'+(yb(b.pay)-7)+'" text-anchor="middle" class="ch-val">'+chFmt(b.pay)+'</text>';
     }
     if(b.dep>0){
-      const h=barTop+barH-yb(b.dep);
-      bars+='<rect x="'+(x+1.5)+'" y="'+yb(b.dep)+'" width="'+bw+'" height="'+h+'" rx="1.5" fill="url(#'+idDep+')"/>';
-      if(step>52)labels+='<text x="'+(x+bw/2+1.5)+'" y="'+(yb(b.dep)-5)+'" text-anchor="middle" fill="#E5484D" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(b.dep)+'</text>';
+      bars+='<g fill="'+CH_OUT+'">'+cap(x+1,yb(b.dep),bw,barBase-yb(b.dep))+'</g>';
+      if(labelAll||step>56)vals+='<text x="'+(x+bw/2+1)+'" y="'+(yb(b.dep)-7)+'" text-anchor="middle" class="ch-val">'+chFmt(b.dep)+'</text>';
     }
-    grid+='<text x="'+x+'" y="'+(H-30)+'" text-anchor="middle" fill="rgba(232,222,196,.42)" font-family="Share Tech Mono,monospace" font-size="10">'+b.label+'</text>';
+    const showX=n<=16||i===0||i===n-1||(i+1)%Math.ceil(n/16)===0;
+    if(showX)axis+='<text x="'+x+'" y="'+(H-14)+'" text-anchor="middle" class="ch-axis">'+b.label+'</text>';
   });
 
-  const pts=cum.map(function(v,i){return cx(i)+','+yl(v)});
+  const last=cum[n-1], up=last>=0, lineCol=up?CH_IN:CH_OUT;
+  const pts=cum.map(function(v,i){return cx(i)+','+yl(v).toFixed(1)});
   const path='M'+pts.join(' L');
-  const area=path+' L'+cx(n-1)+','+yl(Math.max(lo,0))+' L'+cx(0)+','+yl(Math.max(lo,0))+' Z';
-  const last=cum[n-1], up=last>=0;
-  const lineCol=up?'#22C55E':'#E5484D';
-  const dots=cum.map(function(v,i){
-    return '<circle cx="'+cx(i)+'" cy="'+yl(v)+'" r="2.6" fill="'+lineCol+'"/>';
+  const base=yl(Math.max(lo,0));
+  const area=path+' L'+cx(n-1)+','+base+' L'+cx(0)+','+base+' Z';
+
+  const hit=buckets.map(function(b,i){
+    return '<rect class="ch-hit" x="'+(cx(i)-step/2)+'" y="'+PT+'" width="'+step+'" height="'+(lineBase-PT+10)+'" '+
+      'fill="transparent" data-i="'+i+'"/>';
   }).join('');
-  const endLbl='<text x="'+(cx(n-1)-6)+'" y="'+(yl(last)+(up?-11:16))+'" text-anchor="end" fill="'+lineCol+'" font-family="Share Tech Mono,monospace" font-size="12">'+fmt(last)+'</text>';
 
   host.innerHTML=
-   '<div class="chart-legend">'+
-     '<span><i style="background:#22C55E"></i>Payouts</span>'+
-     '<span><i style="background:#E5484D"></i>Dépenses</span>'+
-     '<span><i style="background:'+lineCol+'"></i>Net cumulé</span>'+
+   '<div class="ch-legend">'+
+     '<span><i style="background:'+CH_IN+'"></i>Payouts</span>'+
+     '<span><i style="background:'+CH_OUT+'"></i>Dépenses</span>'+
+     '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé</span>'+
    '</div>'+
-   '<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:640px;height:'+H+'px">'+
-    '<defs>'+
-      '<linearGradient id="'+idPay+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="rgba(34,197,94,.28)"/></linearGradient>'+
-      '<linearGradient id="'+idDep+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="rgba(229,72,77,.28)"/></linearGradient>'+
-      '<linearGradient id="'+idArea+'" x1="0" y1="0" x2="0" y2="1">'+
-        '<stop offset="0%" stop-color="'+(up?'rgba(34,197,94,.34)':'rgba(229,72,77,.34)')+'"/>'+
-        '<stop offset="100%" stop-color="transparent"/></linearGradient>'+
-    '</defs>'+
-    '<line x1="'+PL+'" y1="'+(barTop+barH)+'" x2="'+(W-PR)+'" y2="'+(barTop+barH)+'" stroke="rgba(212,175,55,.28)" stroke-width="1"/>'+
-    '<text x="'+(PL-10)+'" y="'+(barTop+8)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">'+fmt(maxBar)+'</text>'+
-    '<text x="'+(PL-10)+'" y="'+(barTop+barH+4)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">0</text>'+
-    bars+labels+
-    '<line x1="'+PL+'" y1="'+yl(0)+'" x2="'+(W-PR)+'" y2="'+yl(0)+'" stroke="rgba(212,175,55,.3)" stroke-width="1" stroke-dasharray="4 5"/>'+
-    '<text x="'+(PL-10)+'" y="'+(yl(0)+3)+'" text-anchor="end" fill="rgba(232,222,196,.4)" font-family="Share Tech Mono,monospace" font-size="9">0</text>'+
-    '<path d="'+area+'" fill="url(#'+idArea+')"/>'+
-    '<path d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'+
-    dots+endLbl+grid+
-   '</svg></div>'+
-   '<div class="chart-foot"><span>'+footLabel+'</span>'+
-   '<span>Net cumulé : <b style="color:'+lineCol+'">'+fmt(last)+'</b></span></div>';
+   '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg">'+
+    '<defs><linearGradient id="chA-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0%" stop-color="'+lineCol+'" stop-opacity=".22"/>'+
+      '<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient></defs>'+
+    grid+
+    '<text x="'+PL+'" y="'+(PT-13)+'" class="ch-panel">Flux</text>'+
+    bars+vals+
+    '<text x="'+PL+'" y="'+(lineTop-11)+'" class="ch-panel">Net cumulé</text>'+
+    '<line x1="'+PL+'" y1="'+yl(0)+'" x2="'+(W-PR)+'" y2="'+yl(0)+'" stroke="rgba(212,175,55,.22)" stroke-width="1"/>'+
+    '<path d="'+area+'" fill="url(#chA-'+hostId+')"/>'+
+    '<path d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<circle cx="'+cx(n-1)+'" cy="'+yl(last)+'" r="4.5" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>'+
+    '<text x="'+(cx(n-1)-9)+'" y="'+(yl(last)+(up?-9:15))+'" text-anchor="end" class="ch-end">'+chFmt(last)+'</text>'+
+    axis+
+    '<line class="ch-cross" x1="0" y1="'+PT+'" x2="0" y2="'+lineBase+'" stroke="rgba(212,175,55,.5)" stroke-width="1" opacity="0"/>'+
+    hit+
+   '</svg><div class="ch-tip" hidden></div></div>'+
+   '<div class="ch-foot"><span>'+footLabel+'</span>'+
+   '<span>Net cumulé&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
+
+  // Survol : croix + infobulle. Les valeurs restent lisibles sans elle.
+  const svg=host.querySelector('.ch-svg'), tip=host.querySelector('.ch-tip'), cross=host.querySelector('.ch-cross');
+  const wrap=host.querySelector('.ch-wrap');
+  host.querySelectorAll('.ch-hit').forEach(function(el){
+    el.addEventListener('mouseenter',function(){
+      const i=+el.dataset.i, b=buckets[i];
+      cross.setAttribute('x1',cx(i)); cross.setAttribute('x2',cx(i)); cross.setAttribute('opacity','1');
+      tip.innerHTML='<b>'+b.full+'</b>'+
+        '<span><i style="background:'+CH_IN+'"></i>Payouts<em>'+chFmt(b.pay)+'</em></span>'+
+        '<span><i style="background:'+CH_OUT+'"></i>Dépenses<em>'+chFmt(b.dep)+'</em></span>'+
+        '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé<em>'+chFmt(cum[i])+'</em></span>';
+      tip.hidden=false;
+      const rect=wrap.getBoundingClientRect();
+      const px=(cx(i)/W)*rect.width;
+      tip.style.left=Math.max(8,Math.min(rect.width-176,px-88))+'px';
+    });
+    el.addEventListener('mouseleave',function(){tip.hidden=true;cross.setAttribute('opacity','0')});
+  });
 }
 function renderChart(exp,pay){
-  // Toute la periode couverte par les registres, mois par mois.
   const keys=[...new Set(exp.concat(pay).map(function(r){return monthKey(r.date)}).filter(Boolean))].sort();
   if(!keys.length){renderMoneyChart('g-chart',[],'');return}
   const months=[]; var k=keys[0];
   while(k<=keys[keys.length-1]){months.push(k);k=nextMonthKey(k)}
   const buckets=months.map(function(m){
-    return {label:m.slice(5)+'/'+m.slice(2,4),
+    return {label:m.slice(5)+'/'+m.slice(2,4), full:monthLabel(m),
       pay:pay.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.price)||0)},0)};
   });
-  renderMoneyChart('g-chart',buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]));
+  renderMoneyChart('g-chart',buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),false);
 }
 function renderMonthChart(exp,pay){
-  // Jour par jour a l'interieur du mois selectionne.
   const y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7);
   const nb=new Date(y,m,0).getDate();
   const buckets=[];
   for(var d=1;d<=nb;d++){
     const key=currentMonth+'-'+String(d).padStart(2,'0');
-    buckets.push({label:String(d),
+    buckets.push({label:String(d), full:d+' '+monthLabel(currentMonth),
       pay:pay.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.price)||0)},0)});
   }
-  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour');
+  // labelAll : le detail jour par jour est justement ce qu'on veut lire ici.
+  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour',true);
 }
 
 // ─── Monthly view ───
