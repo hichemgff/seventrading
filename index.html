@@ -1102,6 +1102,92 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:var(--muted);text-transform:uppercase}
 .rsum.filled .rcell-top{color:var(--gold-lit)}
 .rsum .rcell-in{min-height:46px}
+
+/* ─── Risk Management ─── */
+.rm-hero{display:flex;align-items:center;gap:34px;flex-wrap:wrap;justify-content:space-between;
+  padding:24px 28px;margin-bottom:30px;border:1px solid rgba(212,175,55,.2);border-radius:3px;
+  background:linear-gradient(120deg,rgba(18,15,10,.95),rgba(6,6,6,.95));position:relative;overflow:hidden}
+.rm-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--gold-white),var(--gold),transparent)}
+.rm-hero-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.6px;color:var(--muted);text-transform:uppercase}
+.rm-hero-date{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:1.4px;color:var(--gold-lit);margin-top:8px;text-transform:capitalize}
+.rm-gauge{position:relative;width:118px;height:118px;flex-shrink:0}
+.rm-ring{width:100%;height:100%;display:block}
+.rm-ring circle{transition:stroke-dasharray .5s ease,stroke .3s}
+.rm-gauge-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.rm-gauge-txt b{font-family:'Share Tech Mono',monospace;font-size:25px;color:var(--gold-lit)}
+.rm-gauge-txt span{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.rm-gauge-cap{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;line-height:1.6;margin-left:-18px}
+.rm-verdicts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rm-vb{font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  padding:10px 16px;border-radius:1px;cursor:pointer;transition:all .18s;
+  background:transparent;border:1px solid var(--hud-border);color:var(--muted)}
+.rm-vb:hover{border-color:var(--gold);color:var(--gold-lit)}
+.rm-vb.ok.on{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.rm-vb.partial.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold-lit)}
+.rm-vb.ko.on{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.rm-list{padding:6px 0}
+.rm-row{display:flex;align-items:flex-start;gap:13px;padding:12px 18px;cursor:pointer;transition:background .16s;
+  border-left:2px solid transparent}
+.rm-row:hover{background:rgba(212,175,55,.05)}
+.rm-row.on{border-left-color:var(--green);background:rgba(34,197,94,.05)}
+.rm-box{width:19px;height:19px;flex-shrink:0;margin-top:1px;border:1px solid var(--hud-border);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--green);transition:all .16s}
+.rm-row.on .rm-box{border-color:var(--green);background:var(--green-dim)}
+.rm-txt b{display:block;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.rm-txt em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.rm-hist{display:flex;gap:5px;flex-wrap:wrap}
+.rm-d{width:20px;height:20px;border-radius:2px;background:rgba(255,255,255,.05);border:1px solid var(--hud-border2)}
+.rm-d.ok{background:rgba(34,197,94,.55);border-color:var(--green)}
+.rm-d.partial{background:rgba(212,175,55,.5);border-color:var(--gold)}
+.rm-d.ko{background:rgba(229,72,77,.5);border-color:var(--red)}
+.rm-cfg{padding:6px 0}
+.rm-cfg-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.04)}
+.rm-cfg-row:last-child{border-bottom:none}
+.rm-cfg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rm-cfg-t b{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.rm-cfg-t em{font-style:normal;font-size:12px;color:var(--muted)}
+.rm-sw{font-family:var(--font-ui);font-size:8.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  padding:8px 15px;border-radius:1px;cursor:pointer;transition:all .18s;flex-shrink:0;
+  background:transparent;border:1px solid var(--hud-border);color:var(--muted)}
+.rm-sw.on{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+
+/* ─── Objectifs ─── */
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:15px}
+.goal{border:1px solid rgba(212,175,55,.16);border-radius:2px;padding:17px 19px;position:relative;overflow:hidden;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));transition:all .2s}
+.goal::after{content:'';position:absolute;top:-1px;left:-1px;width:13px;height:13px;
+  border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.6}
+.goal:hover{border-color:rgba(212,175,55,.38)}
+.goal.done{border-color:rgba(34,197,94,.4)}
+.goal.done::after{border-color:var(--green)}
+.goal-top{display:flex;align-items:center;gap:8px}
+.goal-name{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:2px;padding:3px 5px;
+  font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--gold-lit);
+  text-transform:uppercase;outline:none}
+.goal-name:hover{border-color:var(--hud-border2)}
+.goal-name:focus{border-color:var(--gold);background:rgba(212,175,55,.06)}
+.goal-fig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:13px;font-family:'Share Tech Mono',monospace}
+.goal-fig b{font-size:26px;color:var(--text)}
+.goal.done .goal-fig b{color:var(--green)}
+.goal-fig span{font-size:13px;color:var(--muted)}
+.goal-ok{font-family:var(--font-ui);font-style:normal;font-size:8px;font-weight:700;letter-spacing:1.4px;
+  color:var(--green);background:var(--green-dim);border:1px solid var(--green);padding:2px 7px;border-radius:2px;
+  text-transform:uppercase;margin-left:auto}
+.goal-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:12px}
+.goal-bar-fill{height:100%;background:var(--gold-grad);border-radius:2px;transition:width .4s}
+.goal.done .goal-bar-fill{background:linear-gradient(90deg,#0D9488,#22C55E)}
+.goal-cfg{display:flex;align-items:center;gap:7px;margin-top:13px}
+.goal-sel{flex:1;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--hud-border2);color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:12.5px;padding:6px 8px;border-radius:2px;outline:none}
+.goal-sel:focus{border-color:var(--gold)}
+.goal-in{width:78px;background:rgba(0,0,0,.28);border:1px solid var(--hud-border2);color:var(--gold-lit);
+  font-family:'Share Tech Mono',monospace;font-size:12.5px;padding:6px 8px;border-radius:2px;outline:none;text-align:right}
+.goal-in:focus{border-color:var(--gold)}
+.goal-auto{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;color:var(--muted);
+  text-transform:uppercase;padding:6px 8px;border:1px dashed var(--hud-border2);border-radius:2px}
+@media(max-width:640px){.rm-hero{gap:20px}.rm-gauge{width:96px;height:96px}}
 </style>
 </head>
 <body>
@@ -1370,6 +1456,13 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <span class="nav-item-icon">◆</span> Financés
   </div>
   <div class="nav-sep"></div>
+  <div class="nav-item" data-view="risk" onclick="switchView('risk')">
+    <span class="nav-item-icon">◈</span> Risk Management <span class="nav-badge" id="nav-risk">—</span>
+  </div>
+  <div class="nav-item" data-view="goals" onclick="switchView('goals')">
+    <span class="nav-item-icon">◆</span> Objectifs <span class="nav-badge" id="nav-goals">—</span>
+  </div>
+  <div class="nav-sep"></div>
   <div class="nav-item" data-view="macro" onclick="switchView('macro')">
     <span class="nav-item-icon">◇</span> Macroéconomie
   </div>
@@ -1471,10 +1564,11 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
         <div class="kpi-val" id="h-month">—</div>
         <div class="kpi-sub" id="h-month-sub">—</div>
       </div>
-      <div class="kpi" id="k-disc">
-        <div class="kpi-lbl">Discipline du Mois</div>
-        <div class="kpi-val" id="h-wr">—</div>
-        <div class="kpi-sub" id="h-wr-sub">—</div>
+      <div class="kpi" id="k-disc" style="cursor:pointer" onclick="switchView('risk')">
+        <div class="kpi-lbl">Engagements du Jour</div>
+        <div class="kpi-val" id="h-rm">—</div>
+        <div class="kpi-sub" id="h-rm-sub">—</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" id="h-rm-bar"></div></div>
       </div>
     </div>
 
@@ -1553,6 +1647,86 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 </div>
 </div><!-- /view-dashboard -->
+
+<!-- ═══ VIEW · RISK MANAGEMENT ═══ -->
+<div class="view" id="view-risk">
+  <div class="container">
+    <div class="rm-hero">
+      <div>
+        <div class="rm-hero-lbl">Discipline du jour</div>
+        <div class="rm-hero-date" id="rm-date">—</div>
+      </div>
+      <div class="rm-gauge">
+        <svg viewBox="0 0 120 120" class="rm-ring">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="9"
+                  stroke-linecap="round" id="rm-arc" transform="rotate(-90 60 60)"
+                  stroke-dasharray="0 327"/>
+        </svg>
+        <div class="rm-gauge-txt"><b id="rm-pct">—</b><span id="rm-frac">0 / 0</span></div>
+      </div>
+      <div class="rm-gauge-cap">engagements<br/>respectés</div>
+      <div class="rm-verdict-wrap">
+        <div class="rm-hero-lbl">Verdict de fin de journée</div>
+        <div class="rm-verdicts">
+          <button class="rm-vb ok"      data-v="ok"      onclick="setVerdict('ok')">Respecté</button>
+          <button class="rm-vb partial" data-v="partial" onclick="setVerdict('partial')">Partiel</button>
+          <button class="rm-vb ko"      data-v="ko"      onclick="setVerdict('ko')">Non respecté</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Checklist du Jour</div>
+    <div id="rm-check"></div>
+
+    <div class="section-title">Conclusion de Journée</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Bilan à froid</span><span class="drisk-saved" id="rm-saved">✓ enregistré</span></div>
+      <div style="padding:16px 18px">
+        <textarea class="note-area" id="rm-note" placeholder="Ce que j'ai respecté, ce que j'ai laissé filer, et pourquoi. À remplir en fin de séance, à froid."
+          oninput="setConclusion(this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="section-title">30 Derniers Jours <span class="sec-count" id="rm-streak">—</span></div>
+    <div class="ledger"><div style="padding:18px"><div class="rm-hist" id="rm-hist"></div></div></div>
+
+    <div class="section-title">Paramétrage des Engagements</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Sessions autorisées</span></div>
+      <div class="rm-cfg" id="rm-cfg-sessions"></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Clip size par type de compte</span></div>
+      <div class="rm-cfg" id="rm-cfg-clips"></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-name">Règles personnelles</span>
+        <span class="ledger-count" id="rm-rules-count">0</span>
+        <button class="ledger-btn" onclick="addRiskRule()">+ Règle</button>
+      </div>
+      <div class="rm-cfg" id="rm-cfg-rules"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · OBJECTIFS ═══ -->
+<div class="view" id="view-goals">
+  <div class="container">
+    <div class="section-title">Objectifs de la Semaine
+      <span class="sec-count" id="gl-week-lbl">—</span>
+      <button class="ledger-btn" style="margin-left:auto" onclick="addGoal('week')">+ Objectif</button>
+    </div>
+    <div class="goal-grid" id="gl-week"></div>
+
+    <div class="section-title" style="margin-top:34px">Objectifs du Mois
+      <span class="sec-count" id="gl-month-lbl">—</span>
+      <button class="ledger-btn" style="margin-left:auto" onclick="addGoal('month')">+ Objectif</button>
+    </div>
+    <div class="goal-grid" id="gl-month"></div>
+  </div>
+</div>
 
 <!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
 <div class="view" id="view-macro">
@@ -4227,6 +4401,8 @@ function switchView(view){
   closeSidebar();
   window.scrollTo(0,0);
   if(view==='home')renderHome();
+  else if(view==='risk')renderRisk();
+  else if(view==='goals')renderGoals();
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
@@ -5102,10 +5278,15 @@ function renderHome(){
   const pos=monthS.filter(function(x){return x.pl>0}).length;
   const neg=monthS.filter(function(x){return x.pl<0}).length;
   const wr=monthS.length?Math.round(pos/monthS.length*100):0;
-  document.getElementById('h-wr').textContent=monthS.length?wr+' %':'—';
-  document.getElementById('h-wr-sub').textContent=monthS.length
-    ? pos+' positive'+(pos>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':'')
-    : 'Aucune session ce mois';
+  // Engagements du jour — le detail vit dans Risk Management.
+  const rs=riskScore(today), rp=rs.total?Math.round(rs.done/rs.total*100):0;
+  document.getElementById('h-rm').textContent=rs.total?rp+' %':'—';
+  document.getElementById('h-rm-sub').textContent=rs.total
+    ? rs.done+' / '+rs.total+' respectés · '+pos+'J+ / '+neg+'J− ce mois'
+    : 'Aucun engagement paramétré';
+  const rb=document.getElementById('h-rm-bar');
+  rb.style.width=rp+'%';
+  rb.style.background=rp===100?'var(--green)':rp>=60?'var(--gold-grad)':'var(--red)';
 
   // ─── Argent réel ───
   const exp=data.accounting.expenses, pay=data.accounting.payouts;
@@ -5386,6 +5567,279 @@ function renderImportBar(){
       '<button class="ledger-btn" onclick="importNotionGlobal()">Reimporter</button>'
     : '<span class="imp-txt">Export Notion disponible — '+NOTION_EXPENSES.length+' depenses et '+NOTION_PAYOUTS.length+' payouts, de mars a aout 2026</span>'+
       '<button class="ledger-btn" onclick="importNotionGlobal()">Importer l\'historique</button>';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RISK MANAGEMENT — engagements du jour
+   Les engagements se parametrent une fois ; chaque journee ne garde que
+   les cases cochees, sa conclusion et son verdict. Le parametrage peut
+   donc evoluer sans reecrire l'historique.
+   ══════════════════════════════════════════════════════════════════ */
+function ensureRiskShape(data){
+  if(!data.risk)data.risk={};
+  const R=data.risk;
+  if(!Array.isArray(R.sessions))R.sessions=[
+    {id:'asia',   name:'Session Asiatique', hours:'01h00 — 09h00', allowed:false},
+    {id:'london', name:'Session Londres',   hours:'09h00 — 15h30', allowed:false},
+    {id:'us',     name:'Session US',        hours:'15h30 — 22h00', allowed:true}
+  ];
+  if(!R.clips)R.clips={challenge:3,funded:2};
+  if(!Array.isArray(R.rules))R.rules=[
+    {id:'r1',label:'Aucun trade avant le premier matelas',desc:'Amplitude et dynamique validées avant toute entrée.'},
+    {id:'r2',label:'Daily loss limit non franchie',desc:'Je coupe la séance si la limite est atteinte.'},
+    {id:'r3',label:'Pas de revenge trading',desc:'Après une perte, je laisse passer un matelas complet.'},
+    {id:'r4',label:'Sortie par paliers',desc:'Je ne sors jamais toute la position d\'un coup.'}
+  ];
+  if(!R.days)R.days={};
+  if(!Array.isArray(data.goals))data.goals=[];
+  return data;
+}
+function riskData(){return ensureRiskShape(ensureAccountingShape(getUserData()||{})).risk}
+function riskDay(k){
+  const R=riskData();
+  if(!R.days[k])R.days[k]={checks:{},conclusion:'',verdict:''};
+  return R.days[k];
+}
+// Ce que la journee doit valider, deduit du parametrage courant.
+function riskItems(){
+  const R=riskData(), out=[];
+  R.sessions.filter(function(x){return x.allowed}).forEach(function(x){
+    out.push({key:'sess:'+x.id,group:'Sessions',label:x.name,desc:x.hours});
+  });
+  out.push({key:'clip:challenge',group:'Clip size',label:'Challenge — '+R.clips.challenge+' contrat'+(R.clips.challenge>1?'s':''),desc:'Taille max par trade sur un compte en évaluation.'});
+  out.push({key:'clip:funded',   group:'Clip size',label:'Financé — '+R.clips.funded+' contrat'+(R.clips.funded>1?'s':''),   desc:'Taille max par trade sur un compte financé.'});
+  R.rules.forEach(function(r){out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc})});
+  return out;
+}
+function riskScore(k){
+  const d=riskData().days[k];
+  const items=riskItems();
+  if(!d)return{done:0,total:items.length};
+  return {done:items.filter(function(i){return d.checks[i.key]}).length,total:items.length};
+}
+function renderRisk(){
+  const today=todayISO();
+  const day=riskDay(today), items=riskItems();
+  const sc=riskScore(today), pctv=sc.total?Math.round(sc.done/sc.total*100):0;
+
+  document.getElementById('rm-date').textContent=
+    new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const C=2*Math.PI*52;
+  const arc=document.getElementById('rm-arc');
+  arc.setAttribute('stroke-dasharray',(C*pctv/100).toFixed(1)+' '+C.toFixed(1));
+  arc.setAttribute('stroke',pctv===100?'var(--green)':pctv>=60?'var(--gold)':'var(--red)');
+  document.getElementById('rm-pct').textContent=pctv+'%';
+  document.getElementById('rm-frac').textContent=sc.done+' / '+sc.total;
+  document.querySelectorAll('.rm-vb').forEach(function(b){b.classList.toggle('on',b.dataset.v===day.verdict)});
+  const note=document.getElementById('rm-note');
+  if(note&&document.activeElement!==note)note.value=day.conclusion||'';
+
+  // Checklist, groupee
+  const groups=[];
+  items.forEach(function(it){
+    var g=groups.find(function(x){return x.name===it.group});
+    if(!g){g={name:it.group,items:[]};groups.push(g)}
+    g.items.push(it);
+  });
+  document.getElementById('rm-check').innerHTML=groups.map(function(g){
+    return '<div class="ledger"><div class="ledger-head"><span class="ledger-name">'+g.name+'</span>'+
+      '<span class="ledger-count">'+g.items.filter(function(i){return day.checks[i.key]}).length+' / '+g.items.length+'</span></div>'+
+      '<div class="rm-list">'+g.items.map(function(i){
+        const on=!!day.checks[i.key];
+        return '<div class="rm-row'+(on?' on':'')+'" onclick="toggleCheck(\''+i.key+'\')">'+
+          '<span class="rm-box">'+(on?'✓':'')+'</span>'+
+          '<span class="rm-txt"><b>'+esc(i.label)+'</b><em>'+esc(i.desc||'')+'</em></span>'+
+        '</div>';
+      }).join('')+'</div></div>';
+  }).join('')||'<div class="tbl-empty">Aucun engagement — active une session ou ajoute une règle plus bas.</div>';
+
+  renderRiskHistory();
+  renderRiskConfig();
+  const nb=document.getElementById('nav-risk');
+  if(nb)nb.textContent=sc.done+'/'+sc.total;
+}
+function renderRiskHistory(){
+  const R=riskData(), out=[];
+  var streak=0, broken=false;
+  for(var i=29;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=isoDay(d), rec=R.days[k];
+    const sc=rec?riskScore(k):null;
+    const p=sc&&sc.total?Math.round(sc.done/sc.total*100):null;
+    const cls=rec&&rec.verdict==='ok'?'ok':rec&&rec.verdict==='ko'?'ko':rec&&rec.verdict==='partial'?'partial':p===null?'none':p===100?'ok':p>=60?'partial':'ko';
+    out.push('<i class="rm-d '+cls+'" title="'+k+(p!==null?' — '+p+'%':' — non renseigné')+'"></i>');
+  }
+  for(var j=0;j<30;j++){
+    const d=new Date(); d.setDate(d.getDate()-j);
+    const rec=R.days[isoDay(d)];
+    const ok=rec&&(rec.verdict==='ok'||(!rec.verdict&&riskScore(isoDay(d)).done===riskItems().length&&riskItems().length));
+    if(ok&&!broken)streak++; else if(j>0||rec)broken=true;
+  }
+  document.getElementById('rm-hist').innerHTML=out.join('');
+  document.getElementById('rm-streak').textContent=streak+' jour'+(streak>1?'s':'')+' d\'affilée';
+}
+function renderRiskConfig(){
+  const R=riskData();
+  document.getElementById('rm-cfg-sessions').innerHTML=R.sessions.map(function(x){
+    return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+esc(x.name)+'</b><em>'+esc(x.hours||'')+'</em></div>'+
+      '<button class="rm-sw'+(x.allowed?' on':'')+'" onclick="toggleSession(\''+x.id+'\')">'+(x.allowed?'Autorisée':'Interdite')+'</button></div>';
+  }).join('');
+  document.getElementById('rm-cfg-clips').innerHTML=
+    ['challenge','funded'].map(function(t){
+      return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+(t==='challenge'?'Challenge':'Financé')+'</b>'+
+        '<em>Contrats maximum par trade</em></div>'+
+        '<input class="wiz-in small" type="number" min="1" value="'+R.clips[t]+'" onchange="setClip(\''+t+'\',this.value)"/></div>';
+    }).join('');
+  document.getElementById('rm-rules-count').textContent=R.rules.length;
+  document.getElementById('rm-cfg-rules').innerHTML=R.rules.length?R.rules.map(function(r){
+    return '<div class="rm-cfg-row"><div class="rm-cfg-t" style="flex:1">'+
+      '<input class="cell-in" style="font-weight:600" value="'+esc(r.label)+'" onchange="editRiskRule(\''+r.id+'\',\'label\',this.value)"/>'+
+      '<input class="cell-in" style="font-size:12px" value="'+esc(r.desc||'')+'" placeholder="Précision…" onchange="editRiskRule(\''+r.id+'\',\'desc\',this.value)"/></div>'+
+      '<button class="row-del" onclick="delRiskRule(\''+r.id+'\')" title="Supprimer">×</button></div>';
+  }).join(''):'<div class="tbl-empty">Aucune règle personnelle</div>';
+}
+async function riskSave(){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  await saveUserData(data);
+  const ok=document.getElementById('rm-saved');
+  if(ok){ok.classList.add('show');clearTimeout(window.__rmT);window.__rmT=setTimeout(function(){ok.classList.remove('show')},1400)}
+}
+function toggleCheck(key){
+  const d=riskDay(todayISO());
+  d.checks[key]=!d.checks[key];
+  riskSave(); renderRisk(); renderHome();
+}
+function setVerdict(v){
+  const d=riskDay(todayISO());
+  d.verdict=d.verdict===v?'':v;
+  riskSave(); renderRisk(); renderHome();
+}
+function setConclusion(v){
+  riskDay(todayISO()).conclusion=v;
+  riskSave();
+}
+function toggleSession(id){
+  const x=riskData().sessions.find(function(s){return s.id===id});
+  if(x)x.allowed=!x.allowed;
+  riskSave(); renderRisk();
+}
+function setClip(t,v){
+  riskData().clips[t]=parseInt(v,10)||1;
+  riskSave(); renderRisk();
+}
+function addRiskRule(){
+  riskData().rules.push({id:uid(),label:'Nouvelle règle',desc:''});
+  riskSave(); renderRisk();
+}
+function editRiskRule(id,f,v){
+  const r=riskData().rules.find(function(x){return x.id===id});
+  if(r){r[f]=v;riskSave();if(f==='label')renderRisk()}
+}
+function delRiskRule(id){
+  const R=riskData();
+  R.rules=R.rules.filter(function(x){return x.id!==id});
+  riskSave(); renderRisk();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   OBJECTIFS — par semaine et par mois
+   Chaque objectif se branche sur une mesure deja tenue par l'app, ou
+   se suit a la main. Rien a ressaisir quand la donnee existe deja.
+   ══════════════════════════════════════════════════════════════════ */
+const GOAL_SOURCES=[
+  {id:'manual', name:'Manuel',              unit:''},
+  {id:'profit', name:'Profit (P&L)',        unit:'$'},
+  {id:'payout', name:'Payouts encaissés',   unit:'$'},
+  {id:'passed', name:'Challenges validés',  unit:''},
+  {id:'funded', name:'Comptes financés',    unit:''},
+  {id:'expense',name:'Dépenses',            unit:'$'}
+];
+function periodRange(period){
+  const t=new Date();
+  if(period==='week'){
+    const d=new Date(t); d.setDate(d.getDate()-((d.getDay()+6)%7));
+    const e=new Date(d); e.setDate(e.getDate()+6);
+    return {from:isoDay(d),to:isoDay(e),
+      label:'du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+  }
+  const y=t.getFullYear(), m=t.getMonth();
+  return {from:isoDay(new Date(y,m,1)),to:isoDay(new Date(y,m+1,0)),label:monthLabel(todayISO().slice(0,7))};
+}
+function goalValue(g){
+  if(g.source==='manual')return Number(g.current)||0;
+  const R=periodRange(g.period), data=ensureAccountingShape(getUserData()||{});
+  const inR=function(d){return d&&d>=R.from&&d<=R.to};
+  if(g.source==='profit')
+    return allSessions().filter(function(x){return inR(x.date)}).reduce(function(a,x){return a+x.pl},0);
+  if(g.source==='payout')
+    return data.accounting.payouts.filter(function(r){return inR(r.date)}).reduce(function(a,r){return a+(Number(r.amount)||0)},0);
+  if(g.source==='expense')
+    return data.accounting.expenses.filter(function(r){return inR(r.date)}).reduce(function(a,r){return a+(Number(r.price)||0)},0);
+  if(g.source==='passed')
+    return Object.values(data.accounts||{}).filter(function(a){return a.passedAt&&inR(a.passedAt.slice(0,10))}).length;
+  if(g.source==='funded')
+    return Object.values(data.accounts||{}).filter(function(a){return (a.phase||'')==='funded'&&(a.state||'active')==='active'}).length;
+  return 0;
+}
+function renderGoals(){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  ['week','month'].forEach(function(period){
+    const R=periodRange(period);
+    document.getElementById('gl-'+period+'-lbl').textContent=R.label;
+    const list=data.goals.filter(function(g){return g.period===period});
+    const host=document.getElementById('gl-'+period);
+    if(!list.length){
+      host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun objectif — clique sur « + Objectif »</div>';
+      return;
+    }
+    host.innerHTML=list.map(function(g){
+      const src=GOAL_SOURCES.find(function(s){return s.id===g.source})||GOAL_SOURCES[0];
+      const val=goalValue(g), tgt=Number(g.target)||0;
+      const pctv=tgt>0?Math.max(0,Math.min(100,val/tgt*100)):0;
+      const done=tgt>0&&val>=tgt;
+      const fmtv=function(v){return src.unit==='$'?money(v):Math.round(v)};
+      return '<div class="goal'+(done?' done':'')+'">'+
+        '<div class="goal-top">'+
+          '<input class="goal-name" value="'+esc(g.label)+'" onchange="editGoal(\''+g.id+'\',\'label\',this.value)"/>'+
+          '<button class="row-del" onclick="delGoal(\''+g.id+'\')" title="Supprimer">×</button>'+
+        '</div>'+
+        '<div class="goal-fig"><b>'+fmtv(val)+'</b><span>/ '+fmtv(tgt)+'</span>'+(done?'<i class="goal-ok">✓ atteint</i>':'')+'</div>'+
+        '<div class="goal-bar"><div class="goal-bar-fill" style="width:'+pctv.toFixed(0)+'%"></div></div>'+
+        '<div class="goal-cfg">'+
+          '<select class="goal-sel" onchange="editGoal(\''+g.id+'\',\'source\',this.value)">'+
+            GOAL_SOURCES.map(function(s){return '<option value="'+s.id+'"'+(s.id===g.source?' selected':'')+'>'+s.name+'</option>'}).join('')+
+          '</select>'+
+          (g.source==='manual'
+            ?'<input class="goal-in" type="number" step="any" value="'+(Number(g.current)||0)+'" title="Valeur actuelle" onchange="editGoal(\''+g.id+'\',\'current\',this.value)"/>'
+            :'<span class="goal-auto">auto</span>')+
+          '<input class="goal-in" type="number" step="any" value="'+tgt+'" title="Objectif" onchange="editGoal(\''+g.id+'\',\'target\',this.value)"/>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  });
+  const nb=document.getElementById('nav-goals');
+  if(nb){
+    const all=data.goals, hit=all.filter(function(g){return (Number(g.target)||0)>0&&goalValue(g)>=g.target}).length;
+    nb.textContent=all.length?hit+'/'+all.length:'—';
+  }
+}
+async function addGoal(period){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  data.goals.push({id:uid(),period:period,label:period==='week'?'Objectif de la semaine':'Objectif du mois',
+    source:'profit',target:0,current:0});
+  await saveUserData(data); renderGoals();
+}
+async function editGoal(id,f,v){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  const g=data.goals.find(function(x){return x.id===id});
+  if(!g)return;
+  g[f]=(f==='target'||f==='current')?(parseFloat(v)||0):v;
+  await saveUserData(data); renderGoals();
+}
+async function delGoal(id){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  data.goals=data.goals.filter(function(x){return x.id!==id});
+  await saveUserData(data); renderGoals();
 }
 </script>
 </body>
