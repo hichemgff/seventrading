@@ -1682,24 +1682,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 <!-- ═══ VIEW · RISK MANAGEMENT ═══ -->
 <div class="view" id="view-risk">
   <div class="container">
-    <div class="section-title">Paramétrage des Engagements</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Sessions autorisées</span></div>
-      <div class="rm-cfg" id="rm-cfg-sessions"></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Clip size par type de compte</span></div>
-      <div class="rm-cfg" id="rm-cfg-clips"></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name">Règles personnelles</span>
-        <span class="ledger-count" id="rm-rules-count">0</span>
-        <button class="ledger-btn" onclick="addRiskRule()">+ Règle</button>
-      </div>
-      <div class="rm-cfg" id="rm-cfg-rules"></div>
-    </div>
-
     <div class="section-title" style="margin-top:34px">Journées
       <span class="sec-count" id="rm-days-count">0</span>
       <span class="rm-add">
@@ -1744,6 +1726,24 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
           <button class="rm-vb ko"      data-v="ko"      onclick="setVerdict('ko')">Non respecté</button>
         </div>
       </div>
+    </div>
+
+    <div class="section-title">Paramétrage de la Journée</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Sessions autorisées</span></div>
+      <div class="rm-cfg" id="rm-cfg-sessions"></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Clip size par type de compte</span></div>
+      <div class="rm-cfg" id="rm-cfg-clips"></div>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-name">Règles personnelles</span>
+        <span class="ledger-count" id="rm-rules-count">0</span>
+        <button class="ledger-btn" onclick="addRiskRule()">+ Règle</button>
+      </div>
+      <div class="rm-cfg" id="rm-cfg-rules"></div>
     </div>
 
     <div class="section-title">Checklist</div>
@@ -5645,39 +5645,53 @@ function ensureRiskShape(data){
   return data;
 }
 function riskData(){return ensureRiskShape(ensureAccountingShape(getUserData()||{})).risk}
+// Chaque journee porte son propre parametrage : le clip size depend des
+// comptes actifs ce jour-la, les sessions autorisees peuvent changer.
+// Une nouvelle journee herite de la derniere, sinon du modele par defaut.
+function seedConfig(before){
+  const R=riskData();
+  const prev=Object.keys(R.days).filter(function(k){return k<before&&R.days[k].sessions}).sort().pop();
+  const src=prev?R.days[prev]:R;
+  return {
+    sessions:JSON.parse(JSON.stringify(src.sessions||R.sessions)),
+    clips:JSON.parse(JSON.stringify(src.clips||R.clips)),
+    rules:JSON.parse(JSON.stringify(src.rules||R.rules))
+  };
+}
 function riskDay(k){
   const R=riskData();
   if(!R.days[k])R.days[k]={checks:{},conclusion:'',verdict:''};
-  return R.days[k];
+  const d=R.days[k];
+  if(!d.sessions||!d.clips||!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
+  return d;
 }
-// Ce que la journee doit valider, deduit du parametrage courant.
-function riskItems(){
-  const R=riskData(), out=[];
-  R.sessions.filter(function(x){return x.allowed}).forEach(function(x){
+// Ce que la journee doit valider, deduit de SON parametrage.
+function riskItems(k){
+  const d=riskDay(k||todayISO()), out=[];
+  d.sessions.filter(function(x){return x.allowed}).forEach(function(x){
     out.push({key:'sess:'+x.id,group:'Sessions',label:x.name,desc:x.hours});
   });
-  out.push({key:'clip:challenge',group:'Clip size',label:'Challenge — '+R.clips.challenge+' contrat'+(R.clips.challenge>1?'s':''),desc:'Taille max par trade sur un compte en évaluation.'});
-  out.push({key:'clip:funded',   group:'Clip size',label:'Financé — '+R.clips.funded+' contrat'+(R.clips.funded>1?'s':''),   desc:'Taille max par trade sur un compte financé.'});
-  R.rules.forEach(function(r){out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc})});
+  out.push({key:'clip:challenge',group:'Clip size',label:'Challenge — '+d.clips.challenge+' contrat'+(d.clips.challenge>1?'s':''),desc:'Taille max par trade sur un compte en évaluation.'});
+  out.push({key:'clip:funded',   group:'Clip size',label:'Financé — '+d.clips.funded+' contrat'+(d.clips.funded>1?'s':''),   desc:'Taille max par trade sur un compte financé.'});
+  d.rules.forEach(function(r){out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc})});
   return out;
 }
 function riskScore(k){
-  const d=riskData().days[k];
-  const items=riskItems();
-  if(!d)return{done:0,total:items.length};
+  const R=riskData();
+  if(!R.days[k])return{done:0,total:0};
+  const items=riskItems(k), d=R.days[k];
   return {done:items.filter(function(i){return d.checks[i.key]}).length,total:items.length};
 }
 var currentRiskDay=null;
 
 function renderRisk(){
-  renderRiskConfig();
   renderRiskDays();
   renderRiskHistory();
   const inp=document.getElementById('rm-new-date');
   if(inp&&!inp.value)inp.value=todayISO();
   const sc=riskScore(todayISO());
   const nb=document.getElementById('nav-risk');
-  if(nb)nb.textContent=riskData().days[todayISO()]?sc.done+'/'+sc.total:'—';
+  if(nb)nb.textContent=sc.total?sc.done+'/'+sc.total:'—';
 }
 // Une carte par journee creee, sur le modele des cartes de compte.
 function renderRiskDays(){
@@ -5734,7 +5748,7 @@ function openRiskDay(k){
 // Le detail : checklist, verdict, conclusion — sur la journee ouverte.
 function renderRiskDay(){
   const k=currentRiskDay||todayISO();
-  const day=riskDay(k), items=riskItems();
+  const day=riskDay(k), items=riskItems(k);
   const sc=riskScore(k), pctv=sc.total?Math.round(sc.done/sc.total*100):0;
   const dt=new Date(k+'T00:00:00');
 
@@ -5768,7 +5782,8 @@ function renderRiskDay(){
           '<span class="rm-txt"><b>'+esc(i.label)+'</b><em>'+esc(i.desc||'')+'</em></span>'+
         '</div>';
       }).join('')+'</div></div>';
-  }).join('')||'<div class="tbl-empty">Aucun engagement — paramètre tes sessions et tes règles depuis Risk Management.</div>';
+  }).join('')||'<div class="tbl-empty">Aucun engagement — active une session ou ajoute une règle ci-dessus.</div>';
+  renderRiskConfig();
 }
 function renderRiskHistory(){
   const R=riskData(), out=[];
@@ -5784,15 +5799,16 @@ function renderRiskHistory(){
   for(var j=0;j<30;j++){
     const d=new Date(); d.setDate(d.getDate()-j);
     const rec=R.days[isoDay(d)];
-    const ok=rec&&(rec.verdict==='ok'||(!rec.verdict&&riskScore(isoDay(d)).done===riskItems().length&&riskItems().length));
+    const sc2=rec?riskScore(isoDay(d)):null;
+    const ok=rec&&(rec.verdict==='ok'||(!rec.verdict&&sc2.total>0&&sc2.done===sc2.total));
     if(ok&&!broken)streak++; else if(j>0||rec)broken=true;
   }
   document.getElementById('rm-hist').innerHTML=out.join('');
   document.getElementById('rm-streak').textContent=streak+' jour'+(streak>1?'s':'')+' d\'affilée';
 }
 function renderRiskConfig(){
-  const R=riskData();
-  document.getElementById('rm-cfg-sessions').innerHTML=R.sessions.map(function(x){
+  const k=currentRiskDay||todayISO(), d=riskDay(k);
+  document.getElementById('rm-cfg-sessions').innerHTML=d.sessions.map(function(x){
     return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+esc(x.name)+'</b><em>'+esc(x.hours||'')+'</em></div>'+
       '<button class="rm-sw'+(x.allowed?' on':'')+'" onclick="toggleSession(\''+x.id+'\')">'+(x.allowed?'Autorisée':'Interdite')+'</button></div>';
   }).join('');
@@ -5800,10 +5816,10 @@ function renderRiskConfig(){
     ['challenge','funded'].map(function(t){
       return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+(t==='challenge'?'Challenge':'Financé')+'</b>'+
         '<em>Contrats maximum par trade</em></div>'+
-        '<input class="wiz-in small" type="number" min="1" value="'+R.clips[t]+'" onchange="setClip(\''+t+'\',this.value)"/></div>';
+        '<input class="wiz-in small" type="number" min="1" value="'+d.clips[t]+'" onchange="setClip(\''+t+'\',this.value)"/></div>';
     }).join('');
-  document.getElementById('rm-rules-count').textContent=R.rules.length;
-  document.getElementById('rm-cfg-rules').innerHTML=R.rules.length?R.rules.map(function(r){
+  document.getElementById('rm-rules-count').textContent=d.rules.length;
+  document.getElementById('rm-cfg-rules').innerHTML=d.rules.length?d.rules.map(function(r){
     return '<div class="rm-cfg-row"><div class="rm-cfg-t" style="flex:1">'+
       '<input class="cell-in" style="font-weight:600" value="'+esc(r.label)+'" onchange="editRiskRule(\''+r.id+'\',\'label\',this.value)"/>'+
       '<input class="cell-in" style="font-size:12px" value="'+esc(r.desc||'')+'" placeholder="Précision…" onchange="editRiskRule(\''+r.id+'\',\'desc\',this.value)"/></div>'+
@@ -5831,26 +5847,28 @@ function setConclusion(v){
   riskSave();
 }
 function toggleSession(id){
-  const x=riskData().sessions.find(function(s){return s.id===id});
+  const d=riskDay(currentRiskDay||todayISO());
+  const x=d.sessions.find(function(s){return s.id===id});
   if(x)x.allowed=!x.allowed;
-  riskSave(); renderRisk();
+  riskSave(); renderRiskDay();
 }
 function setClip(t,v){
-  riskData().clips[t]=parseInt(v,10)||1;
-  riskSave(); renderRisk();
+  riskDay(currentRiskDay||todayISO()).clips[t]=parseInt(v,10)||1;
+  riskSave(); renderRiskDay();
 }
 function addRiskRule(){
-  riskData().rules.push({id:uid(),label:'Nouvelle règle',desc:''});
-  riskSave(); renderRisk();
+  riskDay(currentRiskDay||todayISO()).rules.push({id:uid(),label:'Nouvelle règle',desc:''});
+  riskSave(); renderRiskDay();
 }
 function editRiskRule(id,f,v){
-  const r=riskData().rules.find(function(x){return x.id===id});
-  if(r){r[f]=v;riskSave();if(f==='label')renderRisk()}
+  const d=riskDay(currentRiskDay||todayISO());
+  const r=d.rules.find(function(x){return x.id===id});
+  if(r){r[f]=v;riskSave();if(f==='label')renderRiskDay()}
 }
 function delRiskRule(id){
-  const R=riskData();
-  R.rules=R.rules.filter(function(x){return x.id!==id});
-  riskSave(); renderRisk();
+  const d=riskDay(currentRiskDay||todayISO());
+  d.rules=d.rules.filter(function(x){return x.id!==id});
+  riskSave(); renderRiskDay();
 }
 
 /* ══════════════════════════════════════════════════════════════════
