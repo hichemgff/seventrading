@@ -735,41 +735,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 @media(max-width:1200px){.metrics-grid{grid-template-columns:repeat(2,1fr)}.rules-grid{grid-template-columns:1fr}}
 @media(max-width:768px){.accounts-grid > *{flex:0 0 260px;min-width:260px;max-width:260px}}
 
-/* RÉCAP JOURNALIER */
-.dr-wrap{margin-bottom:32px}
-.dr-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
-.dr-stat{padding:12px 14px;background:linear-gradient(180deg,rgba(0,212,255,0.04),rgba(10,6,4,0.7));border:1px solid var(--hud-border);position:relative;overflow:hidden}
-.dr-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan-glow),transparent)}
-.dr-stat-lbl{font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dr-stat-val{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--white);font-weight:700;letter-spacing:0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dr-stat-val.green{color:var(--green);text-shadow:0 0 8px rgba(0,255,136,0.4)}
-.dr-stat-val.red{color:var(--red);text-shadow:0 0 8px rgba(255,48,64,0.4)}
-.dr-stat-val.gold{color:var(--gold);text-shadow:0 0 8px var(--gold-glow)}
-.dr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.dr-day{padding:14px;background:rgba(10,6,4,0.7);border:1px solid var(--hud-border);position:relative;overflow:hidden;transition:all .2s}
-.dr-day:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.4)}
-.dr-day::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.dr-day.pos::before{background:var(--green);box-shadow:0 0 8px var(--green)}
-.dr-day.neg::before{background:var(--red);box-shadow:0 0 8px var(--red)}
-.dr-day.zero::before{background:var(--gold)}
-.dr-day-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--hud-border2)}
-.dr-day-num{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:700;text-transform:uppercase}
-.dr-day-total{font-family:'Share Tech Mono',monospace;font-size:18px;font-weight:700;letter-spacing:0.5px}
-.dr-day.pos .dr-day-total{color:var(--green);text-shadow:0 0 8px rgba(0,255,136,0.4)}
-.dr-day.neg .dr-day-total{color:var(--red);text-shadow:0 0 8px rgba(255,48,64,0.4)}
-.dr-day.zero .dr-day-total{color:var(--gold)}
-.dr-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.dr-bk{padding:5px 7px;background:rgba(255,255,255,0.02);border:1px solid var(--hud-border2);border-radius:2px}
-.dr-bk-lbl{font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
-.dr-bk-val{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);font-weight:600}
-.dr-bk-val.eval{color:var(--cyan)}
-.dr-bk-val.pa{color:var(--gold)}
-.dr-acc-list{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.5px;line-height:1.5;padding-top:6px;border-top:1px dashed var(--hud-border2);max-height:90px;overflow-y:auto}
-.dr-acc-list .acc-line{display:flex;justify-content:space-between;padding:1px 0}
-.dr-acc-list .acc-line .pl-pos{color:var(--green)}
-.dr-acc-list .acc-line .pl-neg{color:var(--red)}
-.dr-empty{grid-column:1/-1;padding:30px;text-align:center;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);border:1px dashed var(--hud-border)}
-@media(max-width:1200px){.dr-stats{grid-template-columns:repeat(2,1fr)}}
 
 
 /* ════════════════════════════════════════════════════════════════════
@@ -1638,29 +1603,28 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       </div>
     </div>
 
-    <div class="section-title">Performance de Trading</div>
+    <div class="section-title">Suivi du Jour</div>
     <div class="kpi-grid">
-      <div class="kpi" id="k-day">
-        <div class="kpi-lbl">P&L Aujourd'hui</div>
-        <div class="kpi-val" id="h-day">—</div>
-        <div class="kpi-sub" id="h-day-sub">—</div>
-        <div class="kpi-bar"><div class="kpi-bar-fill" id="h-day-bar"></div></div>
-      </div>
-      <div class="kpi" id="k-week">
-        <div class="kpi-lbl">P&L Semaine</div>
-        <div class="kpi-val" id="h-week">—</div>
-        <div class="kpi-sub" id="h-week-sub">—</div>
-      </div>
-      <div class="kpi" id="k-month">
-        <div class="kpi-lbl">P&L Mois</div>
-        <div class="kpi-val" id="h-month">—</div>
-        <div class="kpi-sub" id="h-month-sub">—</div>
-      </div>
       <div class="kpi" id="k-disc" style="cursor:pointer" onclick="switchView('risk')">
         <div class="kpi-lbl">Engagements du Jour</div>
         <div class="kpi-val" id="h-rm">—</div>
         <div class="kpi-sub" id="h-rm-sub">—</div>
         <div class="kpi-bar"><div class="kpi-bar-fill" id="h-rm-bar"></div></div>
+      </div>
+      <div class="kpi" style="cursor:pointer" onclick="openPhase('challenge')">
+        <div class="kpi-lbl">Comptes Actifs</div>
+        <div class="kpi-val" id="h-acc">—</div>
+        <div class="kpi-sub" id="h-acc-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Challenges Validés</div>
+        <div class="kpi-val" id="h-pass">—</div>
+        <div class="kpi-sub" id="h-pass-sub">Ce mois</div>
+      </div>
+      <div class="kpi" style="cursor:pointer" onclick="switchView('calendar')">
+        <div class="kpi-lbl">Journées Notées</div>
+        <div class="kpi-val" id="h-days">—</div>
+        <div class="kpi-sub" id="h-days-sub">Ce mois</div>
       </div>
     </div>
 
@@ -1688,7 +1652,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       </div>
     </div>
 
-    <div class="section-title">Courbe 30 Jours — P&L Cumulé</div>
+    <div class="section-title">Flux — Payouts, Dépenses & Net Cumulé</div>
     <div class="chart-card"><div id="h-spark"></div></div>
 
     <div class="section-title">Comptes en Cours <span class="sec-count" id="h-acc-count">0</span></div>
@@ -1707,21 +1671,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   <div class="section-title">Accounts Tracking <button onclick="addAccount()" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">+ AJOUTER COMPTE</button></div>
   <div class="accounts-grid" id="accounts-grid"></div>
 
-  <!-- ═══ RÉCAP JOURNALIER GLOBAL ═══ -->
-  <div class="section-title">
-    Récap Journalier — Tous comptes
-    <button onclick="toggleDailyRecap()" id="dr-toggle-btn" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">▲ REPLIER</button>
-  </div>
-  <div class="dr-wrap" id="dr-wrap">
-    <div class="dr-stats">
-      <div class="dr-stat"><div class="dr-stat-lbl">P&L TOTAL CUMULÉ</div><div class="dr-stat-val" id="dr-total">$0</div></div>
-      <div class="dr-stat"><div class="dr-stat-lbl">JOURS POSITIFS</div><div class="dr-stat-val green" id="dr-pos">0</div></div>
-      <div class="dr-stat"><div class="dr-stat-lbl">JOURS NÉGATIFS</div><div class="dr-stat-val red" id="dr-neg">0</div></div>
-      <div class="dr-stat"><div class="dr-stat-lbl">MEILLEUR JOUR</div><div class="dr-stat-val gold" id="dr-best">—</div></div>
-      <div class="dr-stat"><div class="dr-stat-lbl">PIRE JOUR</div><div class="dr-stat-val" id="dr-worst">—</div></div>
-    </div>
-    <div class="dr-grid" id="dr-grid"></div>
-  </div>
 
 
   <!-- BATTLE PLAN removed -->
@@ -4299,108 +4248,6 @@ document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded
 </script>
 
 <script>
-// ═══ RÉCAP JOURNALIER GLOBAL ═══
-function renderDailyRecap(){
-  const grid=document.getElementById('dr-grid');
-  if(!grid)return;
-  const data=getUserData();
-  // Aggregate by REAL DATE (YYYY-MM-DD). Days without date → "Sans date" bucket.
-  const dateMap={};   // date -> { total, eval, pa, accounts:[] }
-  let undated=0;
-  Object.entries(data.accounts||{}).forEach(([name,acc])=>{
-    const state=acc.state||'active';
-    if(state!=='active')return; // Comptes actifs uniquement (exclut passed/blown/archived)
-    const displayName=acc.displayName||name;
-    ['challenge','funded'].forEach(phase=>{
-      const phaseData=acc[phase];
-      if(!phaseData||!Array.isArray(phaseData.days))return;
-      phaseData.days.forEach((d,i)=>{
-        const pl=parseFloat(d.pl)||0;
-        const status=d.status||(d.validated?'validated':'');
-        if(pl===0 && !status)return;
-        const date=(d.date||'').trim();
-        if(!date){undated++;return;}
-        if(!dateMap[date])dateMap[date]={total:0,eval:0,pa:0,accounts:[]};
-        dateMap[date].total+=pl;
-        if(phase==='challenge')dateMap[date].eval+=pl;
-        else dateMap[date].pa+=pl;
-        dateMap[date].accounts.push({name:displayName,phase,pl,status,dayIdx:i+1});
-      });
-    });
-  });
-  const dateKeys=Object.keys(dateMap).sort();
-  if(dateKeys.length===0){
-    const msg=undated>0
-      ?`${undated} jour(s) sans date assignée — ouvre une fiche compte et clique sur le picker DATE de chaque jour tradé`
-      :'AUCUNE DONNÉE — saisis du P&L et une date sur tes comptes';
-    grid.innerHTML=`<div class="dr-empty">${msg}</div>`;
-    document.getElementById('dr-total').textContent='$0';
-    document.getElementById('dr-pos').textContent='0';
-    document.getElementById('dr-neg').textContent='0';
-    document.getElementById('dr-best').textContent='—';
-    document.getElementById('dr-worst').textContent='—';
-    return;
-  }
-  // Stats
-  let total=0,pos=0,neg=0,best={pl:-Infinity,date:null},worst={pl:Infinity,date:null};
-  dateKeys.forEach(k=>{
-    const v=dateMap[k].total;
-    total+=v;
-    if(v>0)pos++;else if(v<0)neg++;
-    if(v>best.pl){best={pl:v,date:k}}
-    if(v<worst.pl){worst={pl:v,date:k}}
-  });
-  const fmt=v=>(v>=0?'+':'')+'$'+v.toLocaleString('en-US');
-  const fmtDate=iso=>{const d=new Date(iso+'T00:00:00');return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}).toUpperCase().replace('.','')};
-  const fmtDateLong=iso=>{const d=new Date(iso+'T00:00:00');const w=['DIM','LUN','MAR','MER','JEU','VEN','SAM'][d.getDay()];return w+' '+d.getDate()+' '+['JAN','FÉV','MAR','AVR','MAI','JUN','JUI','AOÛ','SEP','OCT','NOV','DÉC'][d.getMonth()];};
-  document.getElementById('dr-total').textContent=fmt(total);
-  document.getElementById('dr-total').style.color=total>=0?'var(--green)':'var(--red)';
-  document.getElementById('dr-pos').textContent=pos;
-  document.getElementById('dr-neg').textContent=neg;
-  document.getElementById('dr-best').textContent=best.date?(fmtDate(best.date)+' · '+fmt(best.pl)):'—';
-  document.getElementById('dr-worst').textContent=worst.date?(fmtDate(worst.date)+' · '+fmt(worst.pl)):'—';
-  document.getElementById('dr-worst').style.color=worst.pl<0?'var(--red)':'var(--white)';
-  // Grid (most recent first)
-  const undatedNote=undated>0?`<div class="dr-empty" style="grid-column:1/-1;padding:10px;font-size:9px;color:var(--gold)">⚠ ${undated} jour(s) avec P&L mais SANS date — agrégés à part. Ouvre les fiches comptes pour leur attribuer une date.</div>`:'';
-  grid.innerHTML=undatedNote+dateKeys.map(date=>{
-    const day=dateMap[date];
-    const cls=day.total>0?'pos':(day.total<0?'neg':'zero');
-    const accLines=day.accounts.map(a=>{
-      const cls2=a.pl>0?'pl-pos':(a.pl<0?'pl-neg':'');
-      const tag=a.phase==='challenge'?'[E]':'[PA]';
-      return `<div class="acc-line"><span>${tag} ${a.name} (J${a.dayIdx})</span><span class="${cls2}">${fmt(a.pl)}</span></div>`;
-    }).join('');
-    return `<div class="dr-day ${cls}">
-      <div class="dr-day-hd">
-        <div class="dr-day-num">${fmtDateLong(date)}</div>
-        <div class="dr-day-total">${fmt(day.total)}</div>
-      </div>
-      <div class="dr-breakdown">
-        <div class="dr-bk"><div class="dr-bk-lbl">EVAL</div><div class="dr-bk-val eval">${fmt(day.eval)}</div></div>
-        <div class="dr-bk"><div class="dr-bk-lbl">PA</div><div class="dr-bk-val pa">${fmt(day.pa)}</div></div>
-      </div>
-      <div class="dr-acc-list">${accLines}</div>
-    </div>`;
-  }).join('');
-}
-function toggleDailyRecap(){
-  const wrap=document.getElementById('dr-wrap');
-  const btn=document.getElementById('dr-toggle-btn');
-  if(!wrap||!btn)return;
-  const open=wrap.style.display!=='none';
-  wrap.style.display=open?'none':'block';
-  btn.textContent=open?'▼ DÉPLOYER':'▲ REPLIER';
-  if(!open)renderDailyRecap();
-}
-// Re-render after every save
-const _origSaveUserData=window.saveUserData;
-if(_origSaveUserData){
-  window.saveUserData=function(d){
-    _origSaveUserData(d);
-    try{renderDailyRecap();}catch(_){}
-  };
-}
-document.addEventListener('DOMContentLoaded',()=>{setTimeout(renderDailyRecap,300);});
 
 // Drag-and-drop reorder sur les cartes de compte (via handle ⠿)
 (function enableAccountsReorder(){
@@ -4896,9 +4743,10 @@ function renderMoneyChart(hostId,buckets,footLabel,labelAll){
     el.addEventListener('mouseleave',function(){tip.hidden=true;cross.setAttribute('opacity','0')});
   });
 }
-function renderChart(exp,pay){
+function renderChart(exp,pay,hostId){
+  const H=hostId||'g-chart';
   const keys=[...new Set(exp.concat(pay).map(function(r){return monthKey(r.date)}).filter(Boolean))].sort();
-  if(!keys.length){renderMoneyChart('g-chart',[],'');return}
+  if(!keys.length){renderMoneyChart(H,[],'');return}
   const months=[]; var k=keys[0];
   while(k<=keys[keys.length-1]){months.push(k);k=nextMonthKey(k)}
   const buckets=months.map(function(m){
@@ -4906,7 +4754,7 @@ function renderChart(exp,pay){
       pay:pay.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.price)||0)},0)};
   });
-  renderMoneyChart('g-chart',buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),false);
+  renderMoneyChart(H,buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),false);
 }
 function renderMonthChart(exp,pay){
   const y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7);
@@ -5354,27 +5202,6 @@ function weekStartISO(){
   d.setDate(d.getDate()-dow);
   return isoDay(d);
 }
-// Toutes les sessions datees, tous comptes et toutes phases confondus.
-function allSessions(){
-  const data=getUserData()||{};
-  const out=[];
-  Object.entries(data.accounts||{}).forEach(function(e){
-    const name=e[0],acc=e[1];
-    ['challenge','funded'].forEach(function(ph){
-      const pd=acc[ph];
-      if(!pd||!Array.isArray(pd.days))return;
-      pd.days.forEach(function(d){
-        const date=(d&&d.date||'').trim();
-        if(!date)return;
-        const pl=parseFloat(d.pl)||0;
-        const status=d.status||(d.validated?'validated':'');
-        if(pl===0&&!status)return;
-        out.push({date:date,pl:pl,status:status,account:name,phase:ph});
-      });
-    });
-  });
-  return out.sort(function(a,b){return a.date.localeCompare(b.date)});
-}
 function dailyObjectiveOf(acc){
   const ph=acc.phase||'challenge';
   const pd=acc[ph];
@@ -5386,17 +5213,10 @@ function dailyObjectiveOf(acc){
   return Math.round((Number(pd.target)||0)/n);
 }
 function renderHome(){
-  const data=ensureAccountingShape(getUserData()||{});
-  const sess=allSessions();
-  const today=isoDay(new Date()), wk=weekStartISO(), mk=today.slice(0,7);
-  const sum=function(list){return list.reduce(function(a,x){return a+x.pl},0)};
-  const dayS=sess.filter(function(x){return x.date===today});
-  const weekS=sess.filter(function(x){return x.date>=wk});
-  const monthS=sess.filter(function(x){return x.date.slice(0,7)===mk});
-
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  const today=isoDay(new Date()), mk=today.slice(0,7);
   const accs=data.accounts||{};
   const active=Object.entries(accs).filter(function(e){return (e[1].state||'active')==='active'});
-  const objDay=active.reduce(function(a,e){return a+dailyObjectiveOf(e[1])},0);
 
   document.getElementById('home-hello').textContent='Bonjour'+(currentUser&&currentUser.email?', '+currentUser.email.split('@')[0]:'');
   document.getElementById('home-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -5405,38 +5225,29 @@ function renderHome(){
     const e=document.getElementById(id); if(!e)return;
     e.textContent=money(v);
     e.classList.remove('green','red');
-    // classList.add('') leve une SyntaxError : on n'ajoute rien a zero.
-    if(v>0)e.classList.add('green');
-    else if(v<0)e.classList.add('red');
+    if(v>0)e.classList.add('green'); else if(v<0)e.classList.add('red');
   };
-  // ─── Performance ───
-  const dPL=sum(dayS);
-  paint('h-day',dPL);
-  document.getElementById('h-day-sub').textContent=objDay>0
-    ? money(dPL)+' / '+money(objDay)+' visé'
-    : (dayS.length?dayS.length+' session'+(dayS.length>1?'s':''):'Aucune session aujourd\'hui');
-  const bar=document.getElementById('h-day-bar');
-  const ratio=objDay>0?Math.max(0,Math.min(1,dPL/objDay)):0;
-  bar.style.width=(ratio*100).toFixed(0)+'%';
-  bar.style.background=dPL<0?'var(--red)':'var(--gold-grad)';
 
-  paint('h-week',sum(weekS));
-  document.getElementById('h-week-sub').textContent=weekS.length+' session'+(weekS.length>1?'s':'')+' depuis lundi';
-  paint('h-month',sum(monthS));
-  document.getElementById('h-month-sub').textContent=monthS.length+' session'+(monthS.length>1?'s':'')+' ce mois';
-
-  const pos=monthS.filter(function(x){return x.pl>0}).length;
-  const neg=monthS.filter(function(x){return x.pl<0}).length;
-  const wr=monthS.length?Math.round(pos/monthS.length*100):0;
-  // Engagements du jour — le detail vit dans Risk Management.
+  // ─── Suivi du jour ───
   const rs=riskScore(today), rp=rs.total?Math.round(rs.done/rs.total*100):0;
   document.getElementById('h-rm').textContent=rs.total?rp+' %':'—';
   document.getElementById('h-rm-sub').textContent=rs.total
-    ? rs.done+' / '+rs.total+' respectés · '+pos+'J+ / '+neg+'J− ce mois'
-    : 'Aucun engagement paramétré';
+    ? rs.done+' / '+rs.total+' respectés'
+    : "Aucune journée ouverte aujourd'hui";
   const rb=document.getElementById('h-rm-bar');
   rb.style.width=rp+'%';
   rb.style.background=rp===100?'var(--green)':rp>=60?'var(--gold-grad)':'var(--red)';
+
+  const nbC=active.filter(function(e){return (e[1].phase||'challenge')==='challenge'}).length;
+  const nbF=active.filter(function(e){return (e[1].phase||'')==='funded'}).length;
+  document.getElementById('h-acc').textContent=active.length;
+  document.getElementById('h-acc-sub').textContent=nbC+' challenge'+(nbC>1?'s':'')+' · '+nbF+' financé'+(nbF>1?'s':'');
+
+  const passedM=Object.values(accs).filter(function(a){return a.passedAt&&a.passedAt.slice(0,7)===mk}).length;
+  document.getElementById('h-pass').textContent=passedM;
+
+  const notedM=Object.keys(data.risk.days).filter(function(k){return k.slice(0,7)===mk}).length;
+  document.getElementById('h-days').textContent=notedM;
 
   // ─── Argent réel ───
   const exp=data.accounting.expenses, pay=data.accounting.payouts;
@@ -5449,8 +5260,7 @@ function renderHome(){
   const ng=document.getElementById('h-net-global');
   ng.textContent=money(netAll);
   ng.className='home-net-val '+(netAll>=0?'green':'red');
-  document.getElementById('h-net-global-sub').textContent=
-    money(payAll)+' encaissés − '+money(depAll)+' dépensés';
+  document.getElementById('h-net-global-sub').textContent=money(payAll)+' encaissés − '+money(depAll)+' dépensés';
 
   paint('h-net-month',netM);
   document.getElementById('h-net-month-sub').textContent=money(payM)+' − '+money(depM);
@@ -5461,42 +5271,9 @@ function renderHome(){
   document.getElementById('h-be').textContent=netAll>=0?'Atteint':money(-netAll);
   document.getElementById('h-be-sub').textContent=netAll>=0?'Tu es en bénéfice':'Reste à encaisser';
 
-  renderHomeSpark(sess);
+  // La courbe d'accueil suit l'argent reel, pas le P&L des comptes.
+  renderChart(exp,pay,'h-spark');
   renderHomeAccounts(active);
-}
-function renderHomeSpark(sess){
-  const host=document.getElementById('h-spark');
-  const days=[];
-  for(var i=29;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(isoDay(d))}
-  const byDay=days.map(function(k){
-    return sess.filter(function(x){return x.date===k}).reduce(function(a,x){return a+x.pl},0);
-  });
-  if(!byDay.some(function(v){return v!==0})){
-    host.innerHTML='<div class="tbl-empty">La courbe apparaîtra dès la première session datée</div>';
-    return;
-  }
-  var c=0; const cum=byDay.map(function(v){return c+=v});
-  const W=1000,H=200,PT=14,PB=26;
-  const lo=Math.min(0,Math.min.apply(null,cum)), hi=Math.max(0,Math.max.apply(null,cum));
-  const span=(hi-lo)||1;
-  const y=function(v){return PT+(1-(v-lo)/span)*(H-PT-PB)};
-  const x=function(i){return i*(W/(days.length-1))};
-  const line=cum.map(function(v,i){return x(i)+','+y(v)}).join(' ');
-  const area=x(0)+','+y(lo)+' '+line+' '+x(days.length-1)+','+y(lo);
-  const last=cum[cum.length-1];
-  const col=last>=0?'var(--green)':'var(--red)';
-  host.innerHTML='<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:560px;height:'+H+'px" preserveAspectRatio="none">'+
-    '<defs><linearGradient id="hspark" x1="0" y1="0" x2="0" y2="1">'+
-    '<stop offset="0%" stop-color="'+(last>=0?'rgba(34,197,94,.28)':'rgba(229,72,77,.28)')+'"/>'+
-    '<stop offset="100%" stop-color="transparent"/></linearGradient></defs>'+
-    '<line x1="0" y1="'+y(0)+'" x2="'+W+'" y2="'+y(0)+'" stroke="rgba(212,175,55,.22)" stroke-width="1" stroke-dasharray="4 5"/>'+
-    '<polygon points="'+area+'" fill="url(#hspark)"/>'+
-    '<polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+
-    '<circle cx="'+x(days.length-1)+'" cy="'+y(last)+'" r="4" fill="'+col+'"/>'+
-    '</svg></div>'+
-    '<div class="spark-foot"><span>'+days[0].slice(8)+'/'+days[0].slice(5,7)+'</span>'+
-    '<span>Cumulé 30 jours : <b style="color:'+col+'">'+money(last)+'</b></span>'+
-    '<span>'+days[days.length-1].slice(8)+'/'+days[days.length-1].slice(5,7)+'</span></div>';
 }
 function renderHomeAccounts(active){
   const host=document.getElementById('h-accs');
@@ -5978,7 +5755,6 @@ function delRiskRule(id){
    ══════════════════════════════════════════════════════════════════ */
 const GOAL_SOURCES=[
   {id:'manual', name:'Manuel',              unit:''},
-  {id:'profit', name:'Profit (P&L)',        unit:'$'},
   {id:'payout', name:'Payouts encaissés',   unit:'$'},
   {id:'passed', name:'Challenges validés',  unit:''},
   {id:'funded', name:'Comptes financés',    unit:''},
@@ -6024,8 +5800,6 @@ function goalValue(g){
   if(g.source==='manual')return Number(g.current)||0;
   const R=periodRange(g.period,g.periodKey), data=ensureAccountingShape(getUserData()||{});
   const inR=function(d){return d&&d>=R.from&&d<=R.to};
-  if(g.source==='profit')
-    return allSessions().filter(function(x){return inR(x.date)}).reduce(function(a,x){return a+x.pl},0);
   if(g.source==='payout')
     return data.accounting.payouts.filter(function(r){return inR(r.date)}).reduce(function(a,r){return a+(Number(r.amount)||0)},0);
   if(g.source==='expense')
@@ -6096,7 +5870,7 @@ async function addGoal(period){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
   data.goals.push({id:uid(),period:period,periodKey:periodKey(period),
     label:period==='week'?'Objectif de la semaine':'Objectif du mois',
-    source:'profit',target:0,current:0});
+    source:'payout',target:0,current:0});
   await saveUserData(data); renderGoals();
 }
 async function editGoal(id,f,v){
@@ -6142,14 +5916,13 @@ function renderCalendar(){
   tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':'';
 
   // Agregats du jour, une seule passe sur chaque source
-  const pl={}, pay={}, dep={};
-  allSessions().forEach(function(x){pl[x.date]=(pl[x.date]||0)+x.pl});
+  const pay={}, dep={};
   data.accounting.payouts.forEach(function(r){pay[r.date]=(pay[r.date]||0)+(Number(r.amount)||0)});
   data.accounting.expenses.forEach(function(r){dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0)});
 
   const first=new Date(y,m-1,1), last=new Date(y,m,0);
   const start=new Date(first); start.setDate(start.getDate()-((first.getDay()+6)%7));
-  var html='', cur=new Date(start), mPL=0, mPay=0, mDep=0, mDays=0;
+  var html='', cur=new Date(start), mPay=0, mDep=0, mDays=0;
   while(cur<=last||((cur.getDay()+6)%7)!==0){
     html+='<div class="cal-row">';
     const wkIso=isoDay(cur);
@@ -6158,14 +5931,15 @@ function renderCalendar(){
       const iso=isoDay(cur), inM=cur.getMonth()===m-1, isToday=iso===todayISO();
       const rec=data.risk.days[iso];
       const v=rec?(rec.verdict||(riskScore(iso).total&&riskScore(iso).done===riskScore(iso).total?'ok':'')):'';
-      const p=pl[iso]||0;
-      if(inM){mPL+=p;mPay+=pay[iso]||0;mDep+=dep[iso]||0;if(p!==0)mDays++}
+      const vp=pay[iso]||0, vd=dep[iso]||0;
+      if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++}
       html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+(rec?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+iso+'">'+
         '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
-        (p!==0?'<div class="cal-pl '+(p>0?'up':'down')+'">'+(p>0?'+':'')+Math.round(p)+'</div>':'')+
+        (vp?'<div class="cal-pl up">+'+Math.round(vp)+'</div>':'')+
+        (vd?'<div class="cal-pl down">−'+Math.round(vd)+'</div>':'')+
         '<div class="cal-m">'+
-          (pay[iso]?'<i class="cal-k pay" title="Payout"></i>':'')+
-          (dep[iso]?'<i class="cal-k dep" title="Dépense"></i>':'')+
+          (vp?'<i class="cal-k pay" title="Payout"></i>':'')+
+          (vd?'<i class="cal-k dep" title="Dépense"></i>':'')+
         '</div>'+
       '</div>';
       cur.setDate(cur.getDate()+1);
@@ -6177,7 +5951,7 @@ function renderCalendar(){
   const net=mPay-mDep;
   document.getElementById('cal-sum').innerHTML=
     '<div class="cal-s"><b>'+monthLabel(k)+'</b></div>'+
-    '<div class="cal-s"><span>P&L des sessions</span><b class="'+(mPL>0?'up':mPL<0?'down':'')+'">'+money(mPL)+'</b><em>'+mDays+' jour'+(mDays>1?'s':'')+' tradé'+(mDays>1?'s':'')+'</em></div>'+
+    '<div class="cal-s"><span>Jours avec mouvement</span><b>'+mDays+'</b></div>'+
     '<div class="cal-s"><span>Payouts</span><b class="up">'+money(mPay)+'</b></div>'+
     '<div class="cal-s"><span>Dépenses</span><b class="down">'+money(mDep)+'</b></div>'+
     '<div class="cal-s"><span>Net réel</span><b class="'+(net>=0?'up':'down')+'">'+money(net)+'</b></div>';
