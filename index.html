@@ -1219,6 +1219,64 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .rd-tag.partial{background:var(--gold-dim);color:var(--gold-lit);border:1px solid var(--gold)}
 .rd-tag.ko{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
 .rd-tag.none{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--hud-border2)}
+
+.per-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 20px}
+.per-nav{width:32px;height:32px;flex-shrink:0;background:transparent;border:1px solid var(--hud-border);
+  color:var(--gold-lit);font-size:17px;line-height:1;border-radius:2px;cursor:pointer;transition:all .18s}
+.per-nav:hover{border-color:var(--gold);background:rgba(212,175,55,.1)}
+.per-lbl{display:flex;align-items:baseline;gap:9px;min-width:200px}
+.per-lbl b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--gold-lit);font-weight:400}
+.per-now-tag{font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--green);background:var(--green-dim);border:1px solid var(--green);padding:2px 7px;border-radius:2px}
+.per-now{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;
+  padding:8px 13px;background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  border-radius:2px;cursor:pointer;transition:all .18s}
+.per-now:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+/* ─── Calendrier ─── */
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto;
+  font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+.cal-legend span{display:flex;align-items:center;gap:6px}
+.cal-k{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cal-k.ok{background:var(--green)}.cal-k.partial{background:var(--gold)}.cal-k.ko{background:var(--red)}
+.cal-k.none{background:rgba(255,255,255,.28)}
+.cal-k.pay{background:#0D9488}.cal-k.dep{background:#E5484D}
+.cal-wrap{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(10,6,4,.7),rgba(6,4,3,.7))}
+.cal-head,.cal-row{display:grid;grid-template-columns:52px repeat(7,1fr)}
+.cal-head{background:rgba(212,175,55,.05);border-bottom:1px solid var(--hud-border2)}
+.cal-head>div{padding:11px 8px;text-align:center;font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.cal-wk{display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--muted);border-right:1px solid var(--hud-border2);cursor:pointer;transition:all .16s}
+.cal-head .cal-wk{cursor:default}
+.cal-row .cal-wk:hover{background:rgba(212,175,55,.1);color:var(--gold-lit)}
+.cal-d{min-height:78px;padding:8px 9px;border-right:1px solid rgba(255,255,255,.035);
+  border-bottom:1px solid rgba(255,255,255,.035);cursor:pointer;transition:background .16s;
+  display:flex;flex-direction:column;gap:4px}
+.cal-d:hover{background:rgba(212,175,55,.06)}
+.cal-d.out{opacity:.28}
+.cal-d.today{background:rgba(212,175,55,.09);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-d.has{background:rgba(255,255,255,.02)}
+.cal-n{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text)}
+.cal-d.today .cal-n{color:var(--gold-lit)}
+.cal-pl{font-family:'Share Tech Mono',monospace;font-size:12px}
+.cal-pl.up{color:var(--green)}.cal-pl.down{color:var(--red)}
+.cal-m{display:flex;gap:4px;margin-top:auto}
+.cal-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;margin-top:18px;padding:16px 20px;
+  border:1px solid var(--hud-border);border-radius:3px;background:rgba(255,255,255,.015)}
+.cal-s{display:flex;flex-direction:column;gap:4px}
+.cal-s span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase}
+.cal-s b{font-family:'Share Tech Mono',monospace;font-size:17px;color:var(--text)}
+.cal-s b.up{color:var(--green)}.cal-s b.down{color:var(--red)}
+.cal-s:first-child b{font-family:var(--font-display);font-size:15px;letter-spacing:2px;color:var(--gold-lit);text-transform:uppercase}
+.cal-s em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+@media(max-width:720px){
+  .cal-head,.cal-row{grid-template-columns:34px repeat(7,1fr)}
+  .cal-d{min-height:58px;padding:5px}
+  .cal-pl{font-size:10px}
+  .cal-legend{display:none}
+}
 </style>
 </head>
 <body>
@@ -1490,6 +1548,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   <div class="nav-item" data-view="risk" onclick="switchView('risk')">
     <span class="nav-item-icon">◈</span> Risk Management <span class="nav-badge" id="nav-risk">—</span>
   </div>
+  <div class="nav-item" data-view="calendar" onclick="switchView('calendar')">
+    <span class="nav-item-icon">▦</span> Calendrier
+  </div>
   <div class="nav-item" data-view="goals" onclick="switchView('goals')">
     <span class="nav-item-icon">◆</span> Objectifs <span class="nav-badge" id="nav-goals">—</span>
   </div>
@@ -1760,17 +1821,55 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   </div>
 </div>
 
+<!-- ═══ VIEW · CALENDRIER ═══ -->
+<div class="view" id="view-calendar">
+  <div class="container">
+    <div class="section-title">Calendrier</div>
+    <div class="per-bar">
+      <button class="per-nav" onclick="shiftCal(-1)" title="Mois précédent">‹</button>
+      <div class="per-lbl"><b id="cal-lbl">—</b><span id="cal-tag"></span></div>
+      <button class="per-nav" onclick="shiftCal(1)" title="Mois suivant">›</button>
+      <button class="per-now" onclick="resetCal()">Ce mois</button>
+      <div class="cal-legend">
+        <span><i class="cal-k ok"></i>Journée respectée</span>
+        <span><i class="cal-k partial"></i>Partielle</span>
+        <span><i class="cal-k ko"></i>Non respectée</span>
+        <span><i class="cal-k pay"></i>Payout</span>
+        <span><i class="cal-k dep"></i>Dépense</span>
+      </div>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-head">
+        <div class="cal-wk">Sem.</div>
+        <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+      </div>
+      <div id="cal-grid"></div>
+    </div>
+    <div class="cal-sum" id="cal-sum"></div>
+  </div>
+</div>
+
 <!-- ═══ VIEW · OBJECTIFS ═══ -->
 <div class="view" id="view-goals">
   <div class="container">
-    <div class="section-title">Objectifs de la Semaine
-      <span class="sec-count" id="gl-week-lbl">—</span>
+    <div class="section-title">Objectifs de la Semaine</div>
+    <div class="per-bar">
+      <button class="per-nav" onclick="shiftPeriod('week',-1)" title="Semaine précédente">‹</button>
+      <div class="per-lbl"><b id="gl-week-lbl">—</b><span id="gl-week-tag"></span></div>
+      <button class="per-nav" onclick="shiftPeriod('week',1)" title="Semaine suivante">›</button>
+      <button class="per-now" onclick="resetPeriod('week')">Cette semaine</button>
+      <input type="date" class="rm-date-in" id="gl-week-pick" onchange="pickPeriod('week',this.value)" title="Aller à la semaine de cette date"/>
       <button class="ledger-btn" style="margin-left:auto" onclick="addGoal('week')">+ Objectif</button>
     </div>
     <div class="goal-grid" id="gl-week"></div>
 
-    <div class="section-title" style="margin-top:34px">Objectifs du Mois
-      <span class="sec-count" id="gl-month-lbl">—</span>
+    <div class="section-title" style="margin-top:34px">Objectifs du Mois</div>
+    <div class="per-bar">
+      <button class="per-nav" onclick="shiftPeriod('month',-1)" title="Mois précédent">‹</button>
+      <div class="per-lbl"><b id="gl-month-lbl">—</b><span id="gl-month-tag"></span></div>
+      <button class="per-nav" onclick="shiftPeriod('month',1)" title="Mois suivant">›</button>
+      <button class="per-now" onclick="resetPeriod('month')">Ce mois</button>
+      <input type="month" class="rm-date-in" id="gl-month-pick" onchange="pickPeriod('month',this.value)" title="Aller à ce mois"/>
       <button class="ledger-btn" style="margin-left:auto" onclick="addGoal('month')">+ Objectif</button>
     </div>
     <div class="goal-grid" id="gl-month"></div>
@@ -4453,6 +4552,7 @@ function switchView(view){
   else if(view==='risk')renderRisk();
   else if(view==='riskday')renderRiskDay();
   else if(view==='goals')renderGoals();
+  else if(view==='calendar')renderCalendar();
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
@@ -5884,20 +5984,45 @@ const GOAL_SOURCES=[
   {id:'funded', name:'Comptes financés',    unit:''},
   {id:'expense',name:'Dépenses',            unit:'$'}
 ];
-function periodRange(period){
-  const t=new Date();
+// La periode affichee est choisie par l'utilisateur ; par defaut, la courante.
+function mondayOf(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return isoDay(x)}
+var selWeek=null, selMonth=null;
+function curWeek(){return selWeek||mondayOf(new Date())}
+function curMonth(){return selMonth||todayISO().slice(0,7)}
+function periodKey(period){return period==='week'?curWeek():curMonth()}
+function periodRange(period,key){
   if(period==='week'){
-    const d=new Date(t); d.setDate(d.getDate()-((d.getDay()+6)%7));
-    const e=new Date(d); e.setDate(e.getDate()+6);
-    return {from:isoDay(d),to:isoDay(e),
-      label:'du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+    const k=key||curWeek();
+    const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+6);
+    return {from:k,to:isoDay(e),
+      label:'du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
   }
-  const y=t.getFullYear(), m=t.getMonth();
-  return {from:isoDay(new Date(y,m,1)),to:isoDay(new Date(y,m+1,0)),label:monthLabel(todayISO().slice(0,7))};
+  const k=key||curMonth(), y=+k.slice(0,4), m=+k.slice(5,7);
+  return {from:isoDay(new Date(y,m-1,1)),to:isoDay(new Date(y,m,0)),label:monthLabel(k)};
+}
+function shiftPeriod(period,dir){
+  if(period==='week'){
+    const d=new Date(curWeek()+'T00:00:00'); d.setDate(d.getDate()+7*dir); selWeek=isoDay(d);
+  }else{
+    const k=curMonth(); var y=+k.slice(0,4), m=+k.slice(5,7)+dir;
+    if(m<1){m=12;y--} if(m>12){m=1;y++}
+    selMonth=y+'-'+String(m).padStart(2,'0');
+  }
+  renderGoals();
+}
+function resetPeriod(period){
+  if(period==='week')selWeek=null; else selMonth=null;
+  renderGoals();
+}
+function pickPeriod(period,v){
+  if(!v)return;
+  if(period==='week')selWeek=mondayOf(new Date(v+'T00:00:00'));
+  else selMonth=v;
+  renderGoals();
 }
 function goalValue(g){
   if(g.source==='manual')return Number(g.current)||0;
-  const R=periodRange(g.period), data=ensureAccountingShape(getUserData()||{});
+  const R=periodRange(g.period,g.periodKey), data=ensureAccountingShape(getUserData()||{});
   const inR=function(d){return d&&d>=R.from&&d<=R.to};
   if(g.source==='profit')
     return allSessions().filter(function(x){return inR(x.date)}).reduce(function(a,x){return a+x.pl},0);
@@ -5913,13 +6038,26 @@ function goalValue(g){
 }
 function renderGoals(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  // Objectifs d'avant la selection de periode : rattaches a la periode courante.
+  var patched=false;
+  data.goals.forEach(function(g){
+    if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(new Date()):todayISO().slice(0,7);patched=true}
+  });
+  if(patched)saveUserData(data);
+
   ['week','month'].forEach(function(period){
-    const R=periodRange(period);
+    const key=periodKey(period), R=periodRange(period,key);
     document.getElementById('gl-'+period+'-lbl').textContent=R.label;
-    const list=data.goals.filter(function(g){return g.period===period});
+    const isNow=key===(period==='week'?mondayOf(new Date()):todayISO().slice(0,7));
+    document.getElementById('gl-'+period+'-tag').textContent=isNow?'en cours':'';
+    document.getElementById('gl-'+period+'-tag').className=isNow?'per-now-tag':'';
+    const pick=document.getElementById('gl-'+period+'-pick');
+    if(pick&&document.activeElement!==pick)pick.value=period==='week'?key:key;
+
+    const list=data.goals.filter(function(g){return g.period===period&&g.periodKey===key});
     const host=document.getElementById('gl-'+period);
     if(!list.length){
-      host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun objectif — clique sur « + Objectif »</div>';
+      host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun objectif sur cette période — clique sur « + Objectif »</div>';
       return;
     }
     host.innerHTML=list.map(function(g){
@@ -5949,13 +6087,15 @@ function renderGoals(){
   });
   const nb=document.getElementById('nav-goals');
   if(nb){
-    const all=data.goals, hit=all.filter(function(g){return (Number(g.target)||0)>0&&goalValue(g)>=g.target}).length;
-    nb.textContent=all.length?hit+'/'+all.length:'—';
+    const shown=data.goals.filter(function(g){return g.periodKey===periodKey(g.period)});
+    const hit=shown.filter(function(g){return (Number(g.target)||0)>0&&goalValue(g)>=g.target}).length;
+    nb.textContent=shown.length?hit+'/'+shown.length:'—';
   }
 }
 async function addGoal(period){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
-  data.goals.push({id:uid(),period:period,label:period==='week'?'Objectif de la semaine':'Objectif du mois',
+  data.goals.push({id:uid(),period:period,periodKey:periodKey(period),
+    label:period==='week'?'Objectif de la semaine':'Objectif du mois',
     source:'profit',target:0,current:0});
   await saveUserData(data); renderGoals();
 }
@@ -5970,6 +6110,91 @@ async function delGoal(id){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
   data.goals=data.goals.filter(function(x){return x.id!==id});
   await saveUserData(data); renderGoals();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CALENDRIER — le mois d'un coup d'oeil
+   Reunit ce que les autres pages tiennent separement : le P&L des
+   sessions, les payouts et depenses du registre, et le verdict de la
+   journee de Risk Management. Chaque case y mene.
+   ══════════════════════════════════════════════════════════════════ */
+var calMonth=null;
+function calKey(){return calMonth||todayISO().slice(0,7)}
+function shiftCal(dir){
+  const k=calKey(); var y=+k.slice(0,4), m=+k.slice(5,7)+dir;
+  if(m<1){m=12;y--} if(m>12){m=1;y++}
+  calMonth=y+'-'+String(m).padStart(2,'0');
+  renderCalendar();
+}
+function resetCal(){calMonth=null;renderCalendar()}
+function isoWeekNo(iso){
+  const d=new Date(iso+'T00:00:00');
+  const t=new Date(d.valueOf()); t.setDate(t.getDate()-((d.getDay()+6)%7)+3);
+  const f=new Date(t.getFullYear(),0,4);
+  return 1+Math.round(((t-f)/86400000-3+((f.getDay()+6)%7))/7);
+}
+function renderCalendar(){
+  const k=calKey(), y=+k.slice(0,4), m=+k.slice(5,7);
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  document.getElementById('cal-lbl').textContent=monthLabel(k);
+  const isNow=k===todayISO().slice(0,7);
+  const tag=document.getElementById('cal-tag');
+  tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':'';
+
+  // Agregats du jour, une seule passe sur chaque source
+  const pl={}, pay={}, dep={};
+  allSessions().forEach(function(x){pl[x.date]=(pl[x.date]||0)+x.pl});
+  data.accounting.payouts.forEach(function(r){pay[r.date]=(pay[r.date]||0)+(Number(r.amount)||0)});
+  data.accounting.expenses.forEach(function(r){dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0)});
+
+  const first=new Date(y,m-1,1), last=new Date(y,m,0);
+  const start=new Date(first); start.setDate(start.getDate()-((first.getDay()+6)%7));
+  var html='', cur=new Date(start), mPL=0, mPay=0, mDep=0, mDays=0;
+  while(cur<=last||((cur.getDay()+6)%7)!==0){
+    html+='<div class="cal-row">';
+    const wkIso=isoDay(cur);
+    html+='<div class="cal-wk" onclick="jumpWeek(\''+wkIso+'\')" title="Voir les objectifs de cette semaine">S'+isoWeekNo(wkIso)+'</div>';
+    for(var i=0;i<7;i++){
+      const iso=isoDay(cur), inM=cur.getMonth()===m-1, isToday=iso===todayISO();
+      const rec=data.risk.days[iso];
+      const v=rec?(rec.verdict||(riskScore(iso).total&&riskScore(iso).done===riskScore(iso).total?'ok':'')):'';
+      const p=pl[iso]||0;
+      if(inM){mPL+=p;mPay+=pay[iso]||0;mDep+=dep[iso]||0;if(p!==0)mDays++}
+      html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+(rec?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+iso+'">'+
+        '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
+        (p!==0?'<div class="cal-pl '+(p>0?'up':'down')+'">'+(p>0?'+':'')+Math.round(p)+'</div>':'')+
+        '<div class="cal-m">'+
+          (pay[iso]?'<i class="cal-k pay" title="Payout"></i>':'')+
+          (dep[iso]?'<i class="cal-k dep" title="Dépense"></i>':'')+
+        '</div>'+
+      '</div>';
+      cur.setDate(cur.getDate()+1);
+    }
+    html+='</div>';
+    if(cur>last&&((cur.getDay()+6)%7)===0)break;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+  const net=mPay-mDep;
+  document.getElementById('cal-sum').innerHTML=
+    '<div class="cal-s"><b>'+monthLabel(k)+'</b></div>'+
+    '<div class="cal-s"><span>P&L des sessions</span><b class="'+(mPL>0?'up':mPL<0?'down':'')+'">'+money(mPL)+'</b><em>'+mDays+' jour'+(mDays>1?'s':'')+' tradé'+(mDays>1?'s':'')+'</em></div>'+
+    '<div class="cal-s"><span>Payouts</span><b class="up">'+money(mPay)+'</b></div>'+
+    '<div class="cal-s"><span>Dépenses</span><b class="down">'+money(mDep)+'</b></div>'+
+    '<div class="cal-s"><span>Net réel</span><b class="'+(net>=0?'up':'down')+'">'+money(net)+'</b></div>';
+}
+// Une case mene a sa journee de Risk Management, creee au besoin.
+async function calOpen(iso){
+  const R=riskData();
+  if(!R.days[iso]){
+    if(!confirm('Aucune journée sur le '+new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.\n\nLa créer ?'))return;
+    R.days[iso]={checks:{},conclusion:'',verdict:''};
+    await riskSave();
+  }
+  openRiskDay(iso);
+}
+function jumpWeek(iso){
+  selWeek=iso;
+  switchView('goals');
 }
 </script>
 </body>
