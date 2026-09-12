@@ -1188,6 +1188,37 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .goal-auto{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;color:var(--muted);
   text-transform:uppercase;padding:6px 8px;border:1px dashed var(--hud-border2);border-radius:2px}
 @media(max-width:640px){.rm-hero{gap:20px}.rm-gauge{width:96px;height:96px}}
+
+.rm-add{margin-left:auto;display:flex;align-items:center;gap:9px}
+.rm-date-in{background:rgba(0,0,0,.28);border:1px solid var(--hud-border);color:var(--gold-lit);
+  font-family:'Share Tech Mono',monospace;font-size:12px;padding:6px 9px;border-radius:2px;outline:none}
+.rm-date-in:focus{border-color:var(--gold)}
+.rm-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
+.rd-card{border:1px solid rgba(212,175,55,.16);border-radius:2px;padding:16px 18px;cursor:pointer;transition:all .2s;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));position:relative;overflow:hidden}
+.rd-card::after{content:'';position:absolute;top:-1px;left:-1px;width:13px;height:13px;
+  border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.6}
+.rd-card:hover{border-color:var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.1);transform:translateY(-2px)}
+.rd-card.today{border-color:rgba(212,175,55,.45)}
+.rd-card.today::before{content:"AUJOURD'HUI";position:absolute;top:0;right:0;
+  font-family:var(--font-ui);font-size:7px;font-weight:700;letter-spacing:1.4px;color:#0a0806;
+  background:var(--gold-grad);padding:3px 9px;border-bottom-left-radius:2px}
+.rd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rd-dow{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.rd-date{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:1.2px;color:var(--gold-lit);margin-top:4px}
+.rd-fig{display:flex;align-items:baseline;gap:9px;margin-top:14px;font-family:'Share Tech Mono',monospace}
+.rd-fig b{font-size:27px}
+.rd-fig span{font-size:12px;color:var(--muted)}
+.rd-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:11px}
+.rd-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+.rd-foot{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.rd-foot em{font-style:normal;font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--muted);line-height:1.4}
+.rd-tag{align-self:flex-start;font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:1.5px;
+  padding:3px 8px;border-radius:2px;text-transform:uppercase}
+.rd-tag.ok{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+.rd-tag.partial{background:var(--gold-dim);color:var(--gold-lit);border:1px solid var(--gold)}
+.rd-tag.ko{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
+.rd-tag.none{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--hud-border2)}
 </style>
 </head>
 <body>
@@ -1651,46 +1682,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 <!-- ═══ VIEW · RISK MANAGEMENT ═══ -->
 <div class="view" id="view-risk">
   <div class="container">
-    <div class="rm-hero">
-      <div>
-        <div class="rm-hero-lbl">Discipline du jour</div>
-        <div class="rm-hero-date" id="rm-date">—</div>
-      </div>
-      <div class="rm-gauge">
-        <svg viewBox="0 0 120 120" class="rm-ring">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="9"
-                  stroke-linecap="round" id="rm-arc" transform="rotate(-90 60 60)"
-                  stroke-dasharray="0 327"/>
-        </svg>
-        <div class="rm-gauge-txt"><b id="rm-pct">—</b><span id="rm-frac">0 / 0</span></div>
-      </div>
-      <div class="rm-gauge-cap">engagements<br/>respectés</div>
-      <div class="rm-verdict-wrap">
-        <div class="rm-hero-lbl">Verdict de fin de journée</div>
-        <div class="rm-verdicts">
-          <button class="rm-vb ok"      data-v="ok"      onclick="setVerdict('ok')">Respecté</button>
-          <button class="rm-vb partial" data-v="partial" onclick="setVerdict('partial')">Partiel</button>
-          <button class="rm-vb ko"      data-v="ko"      onclick="setVerdict('ko')">Non respecté</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-title">Checklist du Jour</div>
-    <div id="rm-check"></div>
-
-    <div class="section-title">Conclusion de Journée</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Bilan à froid</span><span class="drisk-saved" id="rm-saved">✓ enregistré</span></div>
-      <div style="padding:16px 18px">
-        <textarea class="note-area" id="rm-note" placeholder="Ce que j'ai respecté, ce que j'ai laissé filer, et pourquoi. À remplir en fin de séance, à froid."
-          oninput="setConclusion(this.value)"></textarea>
-      </div>
-    </div>
-
-    <div class="section-title">30 Derniers Jours <span class="sec-count" id="rm-streak">—</span></div>
-    <div class="ledger"><div style="padding:18px"><div class="rm-hist" id="rm-hist"></div></div></div>
-
     <div class="section-title">Paramétrage des Engagements</div>
     <div class="ledger">
       <div class="ledger-head"><span class="ledger-name">Sessions autorisées</span></div>
@@ -1707,6 +1698,64 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
         <button class="ledger-btn" onclick="addRiskRule()">+ Règle</button>
       </div>
       <div class="rm-cfg" id="rm-cfg-rules"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:34px">Journées
+      <span class="sec-count" id="rm-days-count">0</span>
+      <span class="rm-add">
+        <input type="date" id="rm-new-date" class="rm-date-in"/>
+        <button class="ledger-btn" onclick="addRiskDay()">+ Journée</button>
+      </span>
+    </div>
+    <div class="rm-days" id="rm-days"></div>
+
+    <div class="section-title" style="margin-top:34px">30 Derniers Jours <span class="sec-count" id="rm-streak">—</span></div>
+    <div class="ledger"><div style="padding:18px"><div class="rm-hist" id="rm-hist"></div></div></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · JOURNÉE DE RISK MANAGEMENT ═══ -->
+<div class="view" id="view-riskday">
+  <div class="container">
+    <div class="acc-page-bar">
+      <button class="acc-back" onclick="switchView('risk')">← Retour</button>
+      <div class="acc-page-title" id="rd-title">—</div>
+    </div>
+
+    <div class="rm-hero">
+      <div>
+        <div class="rm-hero-lbl">Discipline de la journée</div>
+        <div class="rm-hero-date" id="rm-date">—</div>
+      </div>
+      <div class="rm-gauge">
+        <svg viewBox="0 0 120 120" class="rm-ring">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="9"
+                  stroke-linecap="round" id="rm-arc" transform="rotate(-90 60 60)" stroke-dasharray="0 327"/>
+        </svg>
+        <div class="rm-gauge-txt"><b id="rm-pct">—</b><span id="rm-frac">0 / 0</span></div>
+      </div>
+      <div class="rm-gauge-cap">engagements<br/>respectés</div>
+      <div class="rm-verdict-wrap">
+        <div class="rm-hero-lbl">Verdict de fin de journée</div>
+        <div class="rm-verdicts">
+          <button class="rm-vb ok"      data-v="ok"      onclick="setVerdict('ok')">Respecté</button>
+          <button class="rm-vb partial" data-v="partial" onclick="setVerdict('partial')">Partiel</button>
+          <button class="rm-vb ko"      data-v="ko"      onclick="setVerdict('ko')">Non respecté</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Checklist</div>
+    <div id="rm-check"></div>
+
+    <div class="section-title">Conclusion de Journée</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Bilan à froid</span><span class="drisk-saved" id="rm-saved">✓ enregistré</span></div>
+      <div style="padding:16px 18px">
+        <textarea class="note-area" id="rm-note" placeholder="Ce que j'ai respecté, ce que j'ai laissé filer, et pourquoi. À remplir en fin de séance, à froid."
+          oninput="setConclusion(this.value)"></textarea>
+      </div>
     </div>
   </div>
 </div>
@@ -4402,6 +4451,7 @@ function switchView(view){
   window.scrollTo(0,0);
   if(view==='home')renderHome();
   else if(view==='risk')renderRisk();
+  else if(view==='riskday')renderRiskDay();
   else if(view==='goals')renderGoals();
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
@@ -5617,13 +5667,81 @@ function riskScore(k){
   if(!d)return{done:0,total:items.length};
   return {done:items.filter(function(i){return d.checks[i.key]}).length,total:items.length};
 }
-function renderRisk(){
-  const today=todayISO();
-  const day=riskDay(today), items=riskItems();
-  const sc=riskScore(today), pctv=sc.total?Math.round(sc.done/sc.total*100):0;
+var currentRiskDay=null;
 
+function renderRisk(){
+  renderRiskConfig();
+  renderRiskDays();
+  renderRiskHistory();
+  const inp=document.getElementById('rm-new-date');
+  if(inp&&!inp.value)inp.value=todayISO();
+  const sc=riskScore(todayISO());
+  const nb=document.getElementById('nav-risk');
+  if(nb)nb.textContent=riskData().days[todayISO()]?sc.done+'/'+sc.total:'—';
+}
+// Une carte par journee creee, sur le modele des cartes de compte.
+function renderRiskDays(){
+  const R=riskData();
+  const keys=Object.keys(R.days).sort().reverse();
+  document.getElementById('rm-days-count').textContent=keys.length;
+  const host=document.getElementById('rm-days');
+  if(!keys.length){
+    host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucune journée — clique sur « + Journée » pour ouvrir celle d\'aujourd\'hui</div>';
+    return;
+  }
+  host.innerHTML=keys.map(function(k){
+    const d=R.days[k], sc=riskScore(k), pctv=sc.total?Math.round(sc.done/sc.total*100):0;
+    const dt=new Date(k+'T00:00:00');
+    const vb=d.verdict==='ok'?'<span class="rd-tag ok">Respecté</span>'
+      :d.verdict==='partial'?'<span class="rd-tag partial">Partiel</span>'
+      :d.verdict==='ko'?'<span class="rd-tag ko">Non respecté</span>'
+      :'<span class="rd-tag none">Sans verdict</span>';
+    const col=pctv===100?'var(--green)':pctv>=60?'var(--gold)':'var(--red)';
+    return '<div class="rd-card'+(k===todayISO()?' today':'')+'" onclick="openRiskDay(\''+k+'\')">'+
+      '<div class="rd-top">'+
+        '<div><div class="rd-dow">'+dt.toLocaleDateString('fr-FR',{weekday:'long'})+'</div>'+
+        '<div class="rd-date">'+dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</div></div>'+
+        '<button class="row-del" onclick="event.stopPropagation();delRiskDay(\''+k+'\')" title="Supprimer">×</button>'+
+      '</div>'+
+      '<div class="rd-fig"><b style="color:'+col+'">'+pctv+'%</b><span>'+sc.done+' / '+sc.total+'</span></div>'+
+      '<div class="rd-bar"><div class="rd-bar-fill" style="width:'+pctv+'%;background:'+col+'"></div></div>'+
+      '<div class="rd-foot">'+vb+(d.conclusion?'<em>'+esc(d.conclusion.slice(0,46))+(d.conclusion.length>46?'…':'')+'</em>':'')+'</div>'+
+    '</div>';
+  }).join('');
+}
+async function addRiskDay(){
+  const inp=document.getElementById('rm-new-date');
+  const k=(inp&&inp.value)||todayISO();
+  const R=riskData();
+  if(R.days[k]){openRiskDay(k);return}
+  R.days[k]={checks:{},conclusion:'',verdict:''};
+  await riskSave();
+  openRiskDay(k);
+}
+async function delRiskDay(k){
+  const dt=new Date(k+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  if(!confirm('Supprimer la journée du '+dt+' ?\n\nSes cases, son verdict et sa conclusion seront perdus.'))return;
+  const R=riskData();
+  delete R.days[k];
+  await riskSave();
+  renderRisk();
+}
+function openRiskDay(k){
+  currentRiskDay=k;
+  renderRiskDay();
+  switchView('riskday');
+}
+// Le detail : checklist, verdict, conclusion — sur la journee ouverte.
+function renderRiskDay(){
+  const k=currentRiskDay||todayISO();
+  const day=riskDay(k), items=riskItems();
+  const sc=riskScore(k), pctv=sc.total?Math.round(sc.done/sc.total*100):0;
+  const dt=new Date(k+'T00:00:00');
+
+  document.getElementById('rd-title').textContent=
+    dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+(k===todayISO()?" — aujourd'hui":'');
   document.getElementById('rm-date').textContent=
-    new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const C=2*Math.PI*52;
   const arc=document.getElementById('rm-arc');
   arc.setAttribute('stroke-dasharray',(C*pctv/100).toFixed(1)+' '+C.toFixed(1));
@@ -5634,7 +5752,6 @@ function renderRisk(){
   const note=document.getElementById('rm-note');
   if(note&&document.activeElement!==note)note.value=day.conclusion||'';
 
-  // Checklist, groupee
   const groups=[];
   items.forEach(function(it){
     var g=groups.find(function(x){return x.name===it.group});
@@ -5651,12 +5768,7 @@ function renderRisk(){
           '<span class="rm-txt"><b>'+esc(i.label)+'</b><em>'+esc(i.desc||'')+'</em></span>'+
         '</div>';
       }).join('')+'</div></div>';
-  }).join('')||'<div class="tbl-empty">Aucun engagement — active une session ou ajoute une règle plus bas.</div>';
-
-  renderRiskHistory();
-  renderRiskConfig();
-  const nb=document.getElementById('nav-risk');
-  if(nb)nb.textContent=sc.done+'/'+sc.total;
+  }).join('')||'<div class="tbl-empty">Aucun engagement — paramètre tes sessions et tes règles depuis Risk Management.</div>';
 }
 function renderRiskHistory(){
   const R=riskData(), out=[];
@@ -5705,17 +5817,17 @@ async function riskSave(){
   if(ok){ok.classList.add('show');clearTimeout(window.__rmT);window.__rmT=setTimeout(function(){ok.classList.remove('show')},1400)}
 }
 function toggleCheck(key){
-  const d=riskDay(todayISO());
+  const d=riskDay(currentRiskDay||todayISO());
   d.checks[key]=!d.checks[key];
-  riskSave(); renderRisk(); renderHome();
+  riskSave(); renderRiskDay(); renderHome();
 }
 function setVerdict(v){
-  const d=riskDay(todayISO());
+  const d=riskDay(currentRiskDay||todayISO());
   d.verdict=d.verdict===v?'':v;
-  riskSave(); renderRisk(); renderHome();
+  riskSave(); renderRiskDay(); renderHome();
 }
 function setConclusion(v){
-  riskDay(todayISO()).conclusion=v;
+  riskDay(currentRiskDay||todayISO()).conclusion=v;
   riskSave();
 }
 function toggleSession(id){
