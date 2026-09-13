@@ -35,9 +35,9 @@
   --gold-dim:rgba(212,175,55,0.1);--gold-glow:rgba(212,175,55,0.3);
   --red:#E5484D;--red-dim:rgba(229,72,77,0.1);
   --green:#22C55E;--green-dim:rgba(34,197,94,0.1);
-  --purple:#a855f7;--purple-dim:rgba(168,85,247,0.1);
+  --purple:#D4AF37;--purple-dim:rgba(212,175,55,0.1);   /* remappe sur l'or */
   --orange:#D4AF37;--orange-dim:rgba(212,175,55,0.1);
-  --white:rgba(255,255,255,0.92);--muted:rgba(232,222,196,0.42);
+  --white:rgba(255,255,255,0.92);--muted:rgba(232,222,196,0.56);   /* 0.42 tombait a 3.1:1 sur le noir */
   --text:#EDE4CC;
   --hud-border:rgba(212,175,55,0.22);
   --hud-border2:rgba(212,175,55,0.1);
@@ -567,10 +567,10 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-target-meta span:last-child{color:var(--gold)}
 
 /* Apex specific */
-.acc-target-block.apex{background:linear-gradient(180deg,rgba(255,136,0,0.06),rgba(168,85,247,0.04));border-color:rgba(168,85,247,0.25)}
+.acc-target-block.apex{background:linear-gradient(180deg,rgba(255,136,0,0.06),rgba(212,175,55,0.04));border-color:rgba(212,175,55,0.25)}
 .acc-target-block.apex.buffer-reached{background:linear-gradient(180deg,rgba(255,136,0,0.05),rgba(0,255,136,0.06));border-color:rgba(0,255,136,0.25)}
 .acc-target-block.apex.buffer-reached::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
-.acc-apex-tag{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:2.5px;color:var(--purple);text-transform:uppercase;margin-bottom:8px;padding:3px 7px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);display:inline-block}
+.acc-apex-tag{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:2.5px;color:var(--purple);text-transform:uppercase;margin-bottom:8px;padding:3px 7px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.32);display:inline-block}
 .acc-target-block.apex.buffer-reached .acc-apex-tag{color:var(--green);background:rgba(0,255,136,0.08);border-color:rgba(0,255,136,0.3)}
 .acc-target-block.apex.reached .acc-apex-tag{background:rgba(0,255,136,0.15);color:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(0,255,136,0.4)}
 .acc-target-sub{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -647,23 +647,23 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .day-status-btn{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:8px 16px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:2px;cursor:pointer;transition:all .25s;text-transform:uppercase}
 .day-status-btn.success{border-color:var(--green);color:var(--green);background:var(--green-dim);box-shadow:0 0 12px rgba(0,255,136,0.2)}
 .day-objective{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1px}
-.day-date-wrap{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.25);border-radius:2px}
+.day-date-wrap{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.25);border-radius:2px}
 .day-date-lbl{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;color:var(--purple);text-transform:uppercase;font-weight:700}
 .day-date-input{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--white);background:transparent;border:none;outline:none;padding:2px;cursor:pointer;color-scheme:dark}
 .day-date-input:hover{color:var(--purple)}
 .modal-summary{margin-top:20px;padding:18px;background:linear-gradient(135deg,rgba(201,162,39,0.05),rgba(0,212,255,0.05));border:1px solid var(--gold);border-radius:4px;display:flex;justify-content:space-between;align-items:center}
 
 /* RULES OF ENGAGEMENT per account */
-.acc-rules-section{margin-bottom:24px;padding:16px 18px;background:rgba(168,85,247,0.04);border:1px solid rgba(168,85,247,0.25);border-radius:4px;position:relative;overflow:hidden}
+.acc-rules-section{margin-bottom:24px;padding:16px 18px;background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.25);border-radius:4px;position:relative;overflow:hidden}
 .acc-rules-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),transparent)}
 .acc-rules-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
 .acc-rules-title{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:3px;color:var(--purple);font-weight:700;text-transform:uppercase}
 .acc-rules-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:3px}
-.acc-rules-add{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 12px;background:rgba(168,85,247,0.1);color:var(--purple);border:1px solid var(--purple);cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:2px}
-.acc-rules-add:hover{background:var(--purple);color:#fff;box-shadow:0 0 12px rgba(168,85,247,0.4)}
+.acc-rules-add{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 12px;background:rgba(212,175,55,0.1);color:var(--purple);border:1px solid var(--purple);cursor:pointer;text-transform:uppercase;transition:all .2s;border-radius:2px}
+.acc-rules-add:hover{background:var(--purple);color:#0A0908;box-shadow:0 0 12px rgba(212,175,55,0.4)}
 .acc-rules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .acc-rule{padding:12px 14px;background:rgba(0,0,0,0.3);border:1px solid var(--hud-border);transition:all .2s;position:relative}
-.acc-rule:hover{border-color:var(--purple);background:rgba(168,85,247,0.05)}
+.acc-rule:hover{border-color:var(--purple);background:rgba(212,175,55,0.06)}
 .acc-rule.danger{border-color:rgba(255,48,64,0.35);background:rgba(255,48,64,0.05)}
 .acc-rule.clip{border-color:var(--cyan);background:rgba(0,212,255,0.05)}
 .acc-rule-label{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:var(--purple);text-transform:uppercase;margin-bottom:6px;outline:none;border-bottom:1px dashed transparent;cursor:text}
@@ -681,7 +681,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 @media(max-width:900px){.acc-rules-grid{grid-template-columns:1fr}}
 
 /* RESTE À FAIRE — dynamic remaining objective */
-.modal-remaining{margin-bottom:20px;padding:16px 18px;background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(168,85,247,0.04));border:1px solid var(--cyan);border-radius:4px;position:relative;overflow:hidden}
+.modal-remaining{margin-bottom:20px;padding:16px 18px;background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(212,175,55,0.04));border:1px solid var(--cyan);border-radius:4px;position:relative;overflow:hidden}
 .modal-remaining::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
 .modal-remaining-header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .mr-tag{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--cyan);font-weight:700;padding:3px 10px;background:rgba(0,212,255,0.1);border:1px solid var(--cyan);text-transform:uppercase}
@@ -1332,6 +1332,374 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   .cal-pl{font-size:10px}
   .cal-legend{display:none}
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR 2026 — couche de matière, de lumière et de mouvement
+   Posée par-dessus la feuille existante : elle ne touche à aucune
+   géométrie (largeurs, paddings, grilles), seulement à la surface,
+   à l'ombre et au mouvement. Tout s'anime en transform et opacity.
+   ════════════════════════════════════════════════════════════════════ */
+:root{
+  /* Courbes : une détente qui décélère fort, un ressort discret. */
+  --e-out:cubic-bezier(.16,1,.3,1);
+  --e-spring:cubic-bezier(.34,1.56,.64,1);
+  --e-io:cubic-bezier(.65,0,.35,1);
+  /* Élévation : trois marches, jamais plus. */
+  --lift-1:0 1px 2px rgba(0,0,0,.5), 0 4px 14px -6px rgba(0,0,0,.6);
+  --lift-2:0 2px 6px rgba(0,0,0,.55), 0 16px 44px -16px rgba(0,0,0,.75);
+  --lift-3:0 4px 12px rgba(0,0,0,.6), 0 34px 80px -28px rgba(0,0,0,.85);
+  /* Le liseré de lumière au sommet d'une surface : c'est lui qui donne
+     l'épaisseur, bien plus que l'ombre. */
+  --edge:inset 0 1px 0 rgba(255,246,213,.07);
+  --edge-hi:inset 0 1px 0 rgba(255,246,213,.14);
+  --halo:0 0 0 1px rgba(212,175,55,.16), 0 0 28px -6px rgba(212,175,55,.22);
+  --r-s:6px; --r-m:10px; --r-l:14px;
+}
+
+/* ─── Grain : une trame fine qui casse le plat des aplats noirs ─── */
+.jd-grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.4;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+
+/* ─── Aura : une lueur d'or qui suit le curseur, très basse ─── */
+.jd-aura{position:fixed;top:0;left:0;width:620px;height:620px;margin:-310px 0 0 -310px;z-index:1;
+  pointer-events:none;opacity:0;transition:opacity .6s var(--e-out);mix-blend-mode:screen;
+  background:radial-gradient(circle closest-side,rgba(212,175,55,.10),rgba(212,175,55,.035) 45%,transparent 72%);
+  transform:translate3d(-999px,-999px,0);will-change:transform}
+body.jd-pointer .jd-aura{opacity:1}
+
+/* ─── Barre haute : verre dépoli, filet d'or vivant ─── */
+.hud-bar{background:linear-gradient(180deg,rgba(10,8,6,.82),rgba(4,4,4,.72))!important;
+  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);
+  box-shadow:var(--edge),0 1px 0 rgba(212,175,55,.1),0 18px 40px -30px #000}
+.hud-bar::after{background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),rgba(255,246,213,.75),rgba(212,175,55,.5),transparent)!important;
+  background-size:200% 100%;animation:jd-rail 9s linear infinite}
+@keyframes jd-rail{to{background-position:-200% 0}}
+
+/* ─── Titres de section : gravure + reflet qui passe ─── */
+.section-title{position:relative}
+.section-title::before{height:2px!important;border-radius:1px;
+  background:var(--gold-grad)!important;box-shadow:0 0 10px rgba(212,175,55,.5)}
+.jd-sheen{background:linear-gradient(100deg,var(--gold-mid) 0%,var(--gold-lit) 34%,#FFFDF2 46%,var(--gold-lit) 58%,var(--gold-mid) 100%);
+  background-size:280% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:jd-sheen 7.5s var(--e-io) infinite}
+@keyframes jd-sheen{0%,62%{background-position:150% 0}100%{background-position:-90% 0}}
+
+/* ─── Surfaces : matière commune à toutes les cartes ─── */
+.kpi,.hacc,.goal,.chart-card,.ledger,.metric-card,.cal-wrap,.rd-card,.home-hero,.rm-hero,
+.acc-page-bar,.cal-sum,.mr-wrap{
+  border-radius:var(--r-m)!important;
+  box-shadow:var(--edge),var(--lift-1);
+  transition:transform .45s var(--e-out),box-shadow .45s var(--e-out),border-color .3s var(--e-out);
+}
+.kpi,.hacc,.goal,.chart-card,.metric-card,.home-hero{position:relative;isolation:isolate}
+/* Un halo interne qui suit le curseur : la carte réagit à la lumière. */
+.kpi::before,.hacc::before,.goal::before,.metric-card::before{
+  content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  opacity:0;transition:opacity .4s var(--e-out);
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(212,175,55,.13),transparent 62%)}
+.kpi:hover::before,.hacc:hover::before,.goal:hover::before,.metric-card:hover::before{opacity:1}
+.kpi:hover,.hacc:hover,.goal:hover,.metric-card:hover{
+  transform:translateY(-3px);box-shadow:var(--edge-hi),var(--lift-2),var(--halo)}
+
+/* Le hero d'accueil : socle plus profond, bord vivant */
+.home-hero{border-radius:var(--r-l)!important;box-shadow:var(--edge-hi),var(--lift-3);overflow:hidden}
+.home-hero::after{content:'';position:absolute;inset:-40% -10% auto auto;width:60%;height:220%;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 70% 30%,rgba(212,175,55,.10),transparent 60%);
+  animation:jd-breathe 11s var(--e-io) infinite alternate}
+@keyframes jd-breathe{from{opacity:.5;transform:translate3d(0,0,0) scale(1)}
+                      to{opacity:1;transform:translate3d(-4%,3%,0) scale(1.08)}}
+
+/* ─── Chiffres : chasse fixe, gravure dorée ─── */
+.kpi-val,.home-net-val,.hacc-pl,.goal-fig b,.cal-s b,.cm-stat-val,.metric-value,.acc-balance,
+.mr-val,.dr-stat-val,.rd-pct{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
+.home-net-val,.kpi-val{text-shadow:0 0 26px rgba(212,175,55,.14)}
+.home-net-val.green,.kpi-val.green{text-shadow:0 0 26px rgba(34,197,94,.2)}
+.home-net-val.red,.kpi-val.red{text-shadow:0 0 26px rgba(229,72,77,.2)}
+
+/* ─── Barres de progression : remplissage vivant ─── */
+.kpi-bar,.goal-bar,.acc-progress,.rm-bar{overflow:hidden;position:relative}
+.kpi-bar-fill,.goal-bar-fill{position:relative;overflow:hidden;
+  transition:width .9s var(--e-out)}
+.kpi-bar-fill::after,.goal-bar-fill::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,253,242,.55),transparent);
+  transform:translateX(-100%);animation:jd-slide 2.8s var(--e-io) infinite}
+@keyframes jd-slide{60%,100%{transform:translateX(100%)}}
+
+/* ─── Navigation : indicateur qui glisse, pastille qui s'allume ─── */
+.nav-item{position:relative;overflow:hidden;transition:color .25s var(--e-out),
+  background .25s var(--e-out),padding-left .3s var(--e-out)}
+.nav-item::after{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:0 2px 2px 0;
+  background:var(--gold-grad);transform:scaleY(0);transform-origin:center;
+  transition:transform .38s var(--e-spring);box-shadow:0 0 12px rgba(212,175,55,.6)}
+.nav-item:hover::after{transform:scaleY(.45)}
+.nav-item.active::after{transform:scaleY(1)}
+.nav-item:hover{padding-left:26px}
+.nav-item-icon{display:inline-block;transition:transform .45s var(--e-spring)}
+.nav-item:hover .nav-item-icon{transform:rotate(90deg) scale(1.15)}
+.sidebar.open{box-shadow:24px 0 70px -20px rgba(0,0,0,.9),1px 0 0 rgba(212,175,55,.14)!important}
+.sidebar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+
+/* ─── Boutons : l'or monte du bas ─── */
+.ledger-btn,.per-now,.per-nav,.settings-btn,.acc-back,.rm-sw,.goal-dir button,.doc-act,.wiz-btn{
+  position:relative;overflow:hidden;isolation:isolate;
+  transition:color .3s var(--e-out),border-color .3s var(--e-out),transform .18s var(--e-out),box-shadow .3s var(--e-out)}
+.ledger-btn::before,.per-now::before,.settings-btn::before,.acc-back::before,.doc-act::before{
+  content:'';position:absolute;inset:0;z-index:-1;transform:translateY(101%);
+  background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08));
+  transition:transform .42s var(--e-out)}
+.ledger-btn:hover::before,.per-now:hover::before,.settings-btn:hover::before,
+.acc-back:hover::before,.doc-act:hover::before{transform:translateY(0)}
+.ledger-btn:active,.per-now:active,.per-nav:active,.settings-btn:active,.doc-act:active{transform:scale(.96)}
+.per-nav:hover{box-shadow:0 0 18px -4px rgba(212,175,55,.5)}
+
+/* ─── Champs : le focus allume un anneau, pas une bordure ─── */
+.cell-in:focus,.goal-in:focus,.goal-sel:focus,.rm-date-in:focus,.life-in:focus,
+.note-area:focus,.wiz-in:focus,.target-config-input:focus,input:focus,textarea:focus,select:focus{
+  box-shadow:0 0 0 3px rgba(212,175,55,.16);outline:none}
+.cell-in,.goal-in,.goal-sel,.life-in{transition:box-shadow .25s var(--e-out),border-color .25s var(--e-out),background .25s var(--e-out)}
+
+/* ─── Tableaux : la ligne survolée se détache ─── */
+.tbl tbody tr{transition:background .2s var(--e-out),box-shadow .2s var(--e-out)}
+.tbl tbody tr:hover{background:rgba(212,175,55,.045);box-shadow:inset 2px 0 0 var(--gold)}
+
+/* ─── Calendrier : la case du jour respire ─── */
+.cal-d{transition:background .22s var(--e-out),transform .22s var(--e-out)}
+.cal-d:hover{transform:scale(1.02);z-index:2;position:relative;box-shadow:var(--lift-1)}
+.cal-d.today{animation:jd-today 3.6s var(--e-io) infinite}
+@keyframes jd-today{0%,100%{box-shadow:inset 0 0 0 1px var(--gold)}
+                    50%{box-shadow:inset 0 0 0 1px var(--gold-lit),0 0 22px -4px rgba(212,175,55,.45)}}
+.cal-ev{transition:transform .2s var(--e-spring)}
+.cal-ev:hover{transform:translateX(2px)}
+
+/* ─── Entrée de vue : les blocs montent en cascade ─── */
+.view.active > .container > *{animation:jd-rise .62s var(--e-out) backwards}
+.view.active > .container > *:nth-child(1){animation-delay:.02s}
+.view.active > .container > *:nth-child(2){animation-delay:.06s}
+.view.active > .container > *:nth-child(3){animation-delay:.10s}
+.view.active > .container > *:nth-child(4){animation-delay:.14s}
+.view.active > .container > *:nth-child(5){animation-delay:.18s}
+.view.active > .container > *:nth-child(6){animation-delay:.22s}
+.view.active > .container > *:nth-child(7){animation-delay:.26s}
+.view.active > .container > *:nth-child(n+8){animation-delay:.30s}
+@keyframes jd-rise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+
+/* ─── Révélation au défilement ─── */
+.jd-rv{opacity:0;transform:translate3d(0,22px,0);
+  transition:opacity .7s var(--e-out),transform .7s var(--e-out)}
+.jd-rv.in{opacity:1;transform:none}
+
+/* ─── Bascule de vue : un balayage d'or traverse la page ─── */
+.jd-wipe{position:fixed;inset:0;z-index:120;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,transparent 42%,rgba(212,175,55,.14) 50%,transparent 58%);
+  background-size:280% 100%}
+.jd-wipe.go{animation:jd-wipe .72s var(--e-io)}
+@keyframes jd-wipe{0%{opacity:1;background-position:130% 0}100%{opacity:0;background-position:-60% 0}}
+
+/* ─── Le sceau tourne doucement au survol de la marque ─── */
+.hud-bar .jd-mark,.hud-bar svg{transition:transform .8s var(--e-spring),filter .5s var(--e-out)}
+.hud-bar a:hover svg,.hud-bar .brand:hover svg{transform:rotate(8deg) scale(1.06);
+  filter:drop-shadow(0 0 14px rgba(212,175,55,.55))}
+
+/* ─── Chargement d'un graphique : le tracé se dessine ─── */
+.chart-card svg path,.chart-card svg polyline{stroke-dasharray:var(--len,0);stroke-dashoffset:var(--len,0);
+  animation:jd-draw 1.5s var(--e-out) forwards}
+@keyframes jd-draw{to{stroke-dashoffset:0}}
+
+/* ─── Étiquettes et pastilles : légère montée au survol ─── */
+.goal-chip,.hacc-tag,.rd-tag,.per-now-tag{transition:transform .22s var(--e-spring),box-shadow .22s var(--e-out)}
+.goal-chip:hover,.hacc-tag:hover{transform:translateY(-1px);box-shadow:0 4px 12px -4px rgba(0,0,0,.7)}
+
+/* ─── Défilement : une barre discrète, dorée ─── */
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
+*::-webkit-scrollbar-thumb{background:rgba(212,175,55,.22);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:rgba(212,175,55,.45);background-clip:content-box}
+html{scrollbar-color:rgba(212,175,55,.3) transparent;scrollbar-width:thin}
+
+/* ─── Le compte qui vient d'être ouvert garde sa carte en avant ─── */
+.account-card{transition:transform .4s var(--e-out),box-shadow .4s var(--e-out),border-color .3s var(--e-out)}
+.account-card:hover{transform:translateY(-4px);box-shadow:var(--edge-hi),var(--lift-2),var(--halo)}
+
+/* ─── Rien de tout cela pour qui demande moins de mouvement ─── */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .jd-aura,.jd-grain{display:none}
+  .jd-rv{opacity:1;transform:none}
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR 2026 — second passage : le langage visuel
+   La couche precedente donnait la matiere. Celle-ci change l'echelle,
+   le fond et la hierarchie. Toujours aucune geometrie de carte compte
+   modifiee : les largeurs fixes du suivi de comptes restent intactes.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── Aurore : trois nappes d'or qui derivent tres lentement.
+       C'est elle qui donne sa profondeur au noir. ─── */
+.jd-aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:1;filter:blur(26px)}
+.jd-aurora i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen}
+.jd-aurora i:nth-child(1){width:52vw;height:52vw;left:-8vw;top:-12vw;
+  background:radial-gradient(circle,rgba(212,175,55,.13),transparent 66%);
+  animation:jd-drift1 34s var(--e-io) infinite alternate}
+.jd-aurora i:nth-child(2){width:44vw;height:44vw;right:-6vw;top:18vh;
+  background:radial-gradient(circle,rgba(160,120,26,.14),transparent 68%);
+  animation:jd-drift2 41s var(--e-io) infinite alternate}
+.jd-aurora i:nth-child(3){width:60vw;height:38vw;left:22vw;bottom:-16vw;
+  background:radial-gradient(ellipse,rgba(243,220,138,.075),transparent 70%);
+  animation:jd-drift3 52s var(--e-io) infinite alternate}
+@keyframes jd-drift1{to{transform:translate3d(9vw,7vh,0) scale(1.18)}}
+@keyframes jd-drift2{to{transform:translate3d(-11vw,-6vh,0) scale(1.24)}}
+@keyframes jd-drift3{to{transform:translate3d(-7vw,-9vh,0) scale(1.14)}}
+
+/* ─── Respiration : la page s'aere ─── */
+.container{padding:44px 40px 80px!important}
+@media(max-width:900px){.container{padding:26px 18px 60px!important}}
+
+/* ─── Titres de section : plus grands, numerotes, graves ─── */
+.section-title{font-family:var(--font-display)!important;font-size:17px!important;font-weight:700!important;
+  letter-spacing:5px!important;margin:44px 0 22px!important;gap:16px!important;align-items:center}
+.view.active > .container > .section-title:first-child{margin-top:6px!important}
+.section-title::before{width:34px!important;height:2px!important}
+.section-title::after{height:1px!important;
+  background:linear-gradient(90deg,rgba(212,175,55,.34),rgba(212,175,55,.05) 55%,transparent)!important}
+
+/* ─── Le hero d'accueil : la piece de reception ─── */
+.home-hero{padding:38px 40px!important;
+  background:
+    radial-gradient(120% 180% at 88% -30%,rgba(212,175,55,.13),transparent 58%),
+    linear-gradient(152deg,rgba(22,18,11,.96),rgba(7,6,5,.97))!important;
+  border:1px solid rgba(212,175,55,.24)!important;margin-bottom:14px!important}
+/* Filigrane : le sceau, immense et presque efface, derriere le texte. */
+.home-hero .jd-seal-bg{position:absolute;right:38px;top:50%;width:230px;height:230px;
+  transform:translateY(-50%);opacity:.055;pointer-events:none;z-index:0;color:var(--gold)}
+/* Un anneau qui tourne autour du hero : la lumiere fait le tour du cadre. */
+.home-hero::before{content:''!important;position:absolute!important;inset:-1px!important;
+  height:auto!important;border-radius:inherit;padding:1px;pointer-events:none;z-index:0;
+  background:conic-gradient(from var(--a,0deg),transparent 0 62%,rgba(212,175,55,.55) 78%,rgba(255,246,213,.85) 84%,rgba(212,175,55,.45) 90%,transparent 100%)!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;animation:jd-ring 12s linear infinite}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes jd-ring{to{--a:360deg}}
+.home-hero > *{position:relative;z-index:1}
+.home-hello{font-size:36px!important;letter-spacing:3.5px!important;line-height:1.1}
+.home-date{font-size:10.5px!important;letter-spacing:3.4px!important;margin-top:9px!important}
+.home-net-val{font-size:56px!important;letter-spacing:-1px;font-weight:400}
+.home-net-lbl{font-size:9px!important;letter-spacing:3.4px!important}
+.home-net-sub{font-size:11.5px!important;margin-top:8px!important}
+
+/* ─── Tuiles de chiffre : identite propre, socle et accent ─── */
+.kpi-grid{gap:18px!important}
+.kpi{padding:22px 24px 24px!important;border:1px solid rgba(212,175,55,.14)!important;
+  background:linear-gradient(168deg,rgba(19,16,11,.94),rgba(7,6,5,.96))!important}
+/* L'accent superieur : un trait d'or qui se deploie au survol. */
+.kpi::after{content:''!important;position:absolute!important;top:0!important;left:0!important;
+  width:100%!important;height:2px!important;border:0!important;opacity:1!important;
+  background:var(--gold-grad);transform:scaleX(.18);transform-origin:left;
+  transition:transform .55s var(--e-out);box-shadow:0 0 14px rgba(212,175,55,.4)}
+.kpi:hover::after{transform:scaleX(1)}
+.kpi-lbl{font-size:9px!important;letter-spacing:2.8px!important}
+.kpi-val{font-size:37px!important;margin-top:14px!important;letter-spacing:-.5px}
+.kpi-sub{font-size:11.5px!important;margin-top:9px!important}
+.kpi-bar{height:4px!important;margin-top:16px!important}
+
+/* ─── Cartes de compte en cours sur l'accueil ─── */
+.hacc{padding:20px 22px!important;border:1px solid rgba(212,175,55,.14)!important;
+  background:linear-gradient(168deg,rgba(19,16,11,.94),rgba(7,6,5,.96))!important}
+.hacc-name{font-size:14.5px!important}
+.hacc-pl{font-size:27px!important;margin-top:15px!important}
+
+/* ─── Objectifs : meme famille ─── */
+.goal{border:1px solid rgba(212,175,55,.14)!important;
+  background:linear-gradient(168deg,rgba(19,16,11,.94),rgba(7,6,5,.96))!important}
+.goal-fig b{font-size:34px!important}
+
+/* ─── Le graphique : un vrai panneau ─── */
+.chart-card{padding:26px 28px!important;border:1px solid rgba(212,175,55,.16)!important;
+  background:linear-gradient(168deg,rgba(16,14,10,.9),rgba(6,5,4,.94))!important}
+
+/* ─── Registres et calendrier : meme socle ─── */
+.ledger,.cal-wrap{border:1px solid rgba(212,175,55,.16)!important;
+  background:linear-gradient(168deg,rgba(16,14,10,.88),rgba(6,5,4,.92))!important}
+.ledger-head{background:linear-gradient(180deg,rgba(212,175,55,.07),transparent)!important}
+
+/* ─── Les quatre equerres d'or, signature de la maison ─── */
+.jd-corners{position:relative}
+.jd-c{position:absolute;width:16px;height:16px;pointer-events:none;opacity:.5;z-index:2;
+  transition:opacity .45s var(--e-out),width .45s var(--e-out),height .45s var(--e-out)}
+.jd-c.tl{top:9px;left:9px;border-top:1.5px solid var(--gold);border-left:1.5px solid var(--gold);border-radius:4px 0 0 0}
+.jd-c.tr{top:9px;right:9px;border-top:1.5px solid var(--gold);border-right:1.5px solid var(--gold);border-radius:0 4px 0 0}
+.jd-c.bl{bottom:9px;left:9px;border-bottom:1.5px solid var(--gold);border-left:1.5px solid var(--gold);border-radius:0 0 0 4px}
+.jd-c.br{bottom:9px;right:9px;border-bottom:1.5px solid var(--gold);border-right:1.5px solid var(--gold);border-radius:0 0 4px 0}
+.jd-corners:hover .jd-c{opacity:.95;width:24px;height:24px}
+
+/* ─── Barre haute : la marque prend de l'ampleur ─── */
+.hud-bar{height:78px!important}
+.hud-bar .brand-name,.hud-bar .jd-word{letter-spacing:7px!important}
+
+/* ─── Sidebar : panneau de verre, item actif nappe d'or ─── */
+.sidebar{width:272px!important;
+  background:linear-gradient(180deg,rgba(13,11,8,.93),rgba(5,5,5,.95))!important;
+  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.nav-item.active{background:linear-gradient(90deg,rgba(212,175,55,.14),transparent 78%)!important}
+.nav-group{font-size:9px!important;letter-spacing:3.4px!important;opacity:.75}
+
+/* ─── Journees de Risk Management ─── */
+.rd-card{border:1px solid rgba(212,175,55,.14)!important;
+  background:linear-gradient(168deg,rgba(19,16,11,.94),rgba(7,6,5,.96))!important;
+  transition:transform .4s var(--e-out),box-shadow .4s var(--e-out),border-color .3s var(--e-out)}
+.rd-card:hover{transform:translateY(-3px);box-shadow:var(--edge-hi),var(--lift-2),var(--halo)}
+
+/* ─── Pied de synthese du calendrier ─── */
+.cal-sum{background:linear-gradient(168deg,rgba(19,16,11,.9),rgba(7,6,5,.94))!important;
+  border:1px solid rgba(212,175,55,.16)!important;padding:20px 26px!important}
+.cal-s b{font-size:19px!important}
+
+/* ─── Le coffre-fort ─── */
+.doc{border-radius:var(--r-m)!important;box-shadow:var(--edge),var(--lift-1);
+  transition:transform .4s var(--e-out),box-shadow .4s var(--e-out)}
+.doc:hover{transform:translateY(-3px);box-shadow:var(--edge-hi),var(--lift-2),var(--halo)}
+
+/* ─── Le titre de page compte ─── */
+.acc-page-title{font-size:19px!important;letter-spacing:5px!important}
+
+/* ─── Modales : le fond se trouble ─── */
+.modal-overlay,#modal,.settings-overlay,.chart-modal-overlay{
+  backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%)}
+
+/* ─── Ecran d'acces : l'or pulse doucement ─── */
+.login-overlay .jd-lock,.login-box{animation:jd-glow 6s var(--e-io) infinite alternate}
+@keyframes jd-glow{from{filter:drop-shadow(0 0 14px rgba(212,175,55,.16))}
+                   to{filter:drop-shadow(0 0 34px rgba(212,175,55,.34))}}
+
+/* ─── Cases a cocher : de l'or, pas du blanc systeme ─── */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:0 0 auto;
+  border:1px solid rgba(212,175,55,.4);border-radius:4px;background:rgba(0,0,0,.4);cursor:pointer;
+  position:relative;vertical-align:middle;transition:all .22s var(--e-out)}
+input[type=checkbox]:hover{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+input[type=checkbox]:checked{background:var(--gold-grad);border-color:var(--gold-lit);
+  box-shadow:0 0 12px -2px rgba(212,175,55,.6)}
+input[type=checkbox]:checked::after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;
+  border:solid #0A0908;border-width:0 2px 2px 0;transform:rotate(42deg);
+  animation:jd-tick .3s var(--e-spring)}
+@keyframes jd-tick{from{transform:rotate(42deg) scale(.2);opacity:0}to{transform:rotate(42deg) scale(1);opacity:1}}
+input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.28)}
+
+/* ─── Le selecteur de date : l'icone du navigateur passe a l'or ─── */
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=month]::-webkit-calendar-picker-indicator{
+  filter:invert(74%) sepia(58%) saturate(452%) hue-rotate(2deg) brightness(92%);
+  opacity:.55;cursor:pointer;transition:opacity .2s var(--e-out)}
+input[type=date]:hover::-webkit-calendar-picker-indicator,
+input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
+
+/* ─── Selection de texte ─── */
+::selection{background:rgba(212,175,55,.3);color:var(--gold-white)}
+
+@media (prefers-reduced-motion: reduce){.jd-aurora{display:none}}
+
 </style>
 </head>
 <body>
@@ -6348,5 +6716,155 @@ function jumpWeek(iso){
   switchView('goals');
 }
 </script>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR 2026 — moteur de mouvement
+   Rien ici ne touche aux données ni aux fonctions de rendu : la couche
+   observe le DOM et l'anime. Tout se coupe si le systeme demande moins
+   de mouvement, et rien ne s'anime hors de l'ecran.
+   ════════════════════════════════════════════════════════════════════ */
+(function(){
+  const CALME=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* ── Décor : le grain, l'aura, le balayage ── */
+  ['jd-grain','jd-aura','jd-wipe'].forEach(function(c){
+    const d=document.createElement('div'); d.className=c; document.body.appendChild(d);
+  });
+  // L'aurore, tout au fond : trois nappes qui derivent.
+  const au=document.createElement('div'); au.className='jd-aurora';
+  au.innerHTML='<i></i><i></i><i></i>'; document.body.insertBefore(au,document.body.firstChild);
+  // Le sceau en filigrane derriere le hero d'accueil.
+  const hero=document.querySelector('.home-hero');
+  if(hero&&!hero.querySelector('.jd-seal-bg')){
+    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    sv.setAttribute('class','jd-seal-bg'); sv.setAttribute('viewBox','0 0 120 120');
+    sv.innerHTML='<use href="#jd-seal"/>'; hero.insertBefore(sv,hero.firstChild);
+  }
+  const aura=document.querySelector('.jd-aura'), wipe=document.querySelector('.jd-wipe');
+
+  /* ── L'aura suit le curseur, une image par trame au plus ── */
+  if(!CALME&&window.matchMedia('(pointer:fine)').matches){
+    var ax=0,ay=0,pending=false;
+    window.addEventListener('pointermove',function(e){
+      ax=e.clientX; ay=e.clientY;
+      document.body.classList.add('jd-pointer');
+      if(pending)return; pending=true;
+      requestAnimationFrame(function(){
+        pending=false;
+        aura.style.transform='translate3d('+ax+'px,'+ay+'px,0)';
+        // La carte survolée reçoit la position du curseur pour son halo.
+        const c=document.elementFromPoint(ax,ay);
+        const card=c&&c.closest&&c.closest('.kpi,.hacc,.goal,.metric-card');
+        if(card){
+          const r=card.getBoundingClientRect();
+          card.style.setProperty('--mx',((ax-r.left)/r.width*100).toFixed(1)+'%');
+          card.style.setProperty('--my',((ay-r.top)/r.height*100).toFixed(1)+'%');
+        }
+      });
+    },{passive:true});
+    window.addEventListener('pointerleave',function(){document.body.classList.remove('jd-pointer')});
+  }
+
+  /* ── Reflet doré sur les titres et la marque ── */
+  function sheen(){
+    $('.section-title,.acc-page-title,.home-hello,.modal-title,.chart-modal-title').forEach(function(e){
+      if(!e.dataset.jdSheen){e.dataset.jdSheen='1';e.classList.add('jd-sheen')}
+    });
+  }
+
+  /* ── Révélation au défilement ── */
+  var io=null;
+  if(!CALME&&'IntersectionObserver' in window){
+    io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}
+      });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.06});
+  }
+  function reveal(){
+    if(!io)return;
+    $('.kpi,.hacc,.goal,.rd-card,.chart-card,.ledger,.cal-wrap,.doc,.account-card').forEach(function(e){
+      if(e.dataset.jdRv)return; e.dataset.jdRv='1';
+      // Ce qui est déjà à l'écran ne doit pas clignoter : on ne cache
+      // que ce qui est encore dessous.
+      const r=e.getBoundingClientRect();
+      if(r.top<window.innerHeight*1.05){e.classList.add('jd-rv','in');return}
+      e.classList.add('jd-rv'); io.observe(e);
+    });
+  }
+
+  /* ── Comptage des grands nombres ──
+     Le texte final est celui qu'a écrit la fonction de rendu : on ne
+     fait qu'y mener, chiffre par chiffre, et on le repose intact. */
+  function compte(el){
+    if(CALME)return;
+    // Ne compter que ce qui est une quantite : un libelle comme
+    // « Septembre 2026 » n'a pas a defiler, et son texte ne
+    // survivrait pas au remplacement chiffre a chiffre.
+    if(!/^\s*[-+−]?\s*[$€]?\s*\d[\d.,   ]*\s*[%$€]?\s*$/.test(el.textContent))return;
+    const fin=el.textContent, m=fin.match(/-?[\d  ,. ]*\d/);
+    if(!m)return;
+    const brut=m[0], cible=parseFloat(brut.replace(/[   ]/g,'').replace(/,/g,''));
+    if(!isFinite(cible)||Math.abs(cible)<1)return;
+    const dec=(brut.split('.')[1]||'').length, t0=performance.now(), D=900;
+    const sep=/,/.test(brut);
+    function pas(t){
+      const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,4);
+      const v=cible*e;
+      var s=Math.abs(v).toFixed(dec);
+      if(sep)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+      el.textContent=fin.replace(brut,(v<0?'-':'')+s);
+      if(k<1)requestAnimationFrame(pas); else el.textContent=fin;
+    }
+    requestAnimationFrame(pas);
+  }
+  function chiffres(racine){
+    $('.kpi-val,.home-net-val,.goal-fig b,.cal-s b,.cm-stat-val,.hacc-pl',racine).forEach(compte);
+  }
+
+  /* ── Tracé des courbes : la ligne se dessine ── */
+  function traces(racine){
+    $('.chart-card svg path[stroke],.chart-card svg polyline[stroke]',racine).forEach(function(p){
+      if(p.dataset.jdDraw)return; p.dataset.jdDraw='1';
+      var L=0; try{L=p.getTotalLength()}catch(_){}
+      if(L>0&&L<20000)p.style.setProperty('--len',L.toFixed(0));
+    });
+  }
+
+  /* ── Changement de vue : balayage, cascade, chiffres ── */
+  const bascule=window.switchView;
+  if(typeof bascule==='function'){
+    window.switchView=function(v){
+      const r=bascule.apply(this,arguments);
+      if(!CALME&&wipe){wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go')}
+      requestAnimationFrame(function(){
+        const vue=document.querySelector('.view.active');
+        sheen(); reveal(); traces(vue); chiffres(vue);
+      });
+      return r;
+    };
+  }
+
+  /* ── Le DOM est reconstruit par les rendus : on repasse derrière ── */
+  function equerres(){
+    $('.home-hero,.chart-card,.cal-wrap,.rm-hero').forEach(function(e){
+      if(e.dataset.jdC)return; e.dataset.jdC='1';
+      e.classList.add('jd-corners');
+      ['tl','tr','bl','br'].forEach(function(k){
+        const i=document.createElement('i'); i.className='jd-c '+k; e.appendChild(i);
+      });
+    });
+  }
+  function passe(){ sheen(); reveal(); traces(document); equerres(); }
+  document.addEventListener('DOMContentLoaded',function(){
+    passe();
+    requestAnimationFrame(function(){chiffres(document.querySelector('.view.active')||document)});
+  });
+  setInterval(passe,900);
+  window.jdChiffres=chiffres;
+})();
+</script>
+
 </body>
 </html>
