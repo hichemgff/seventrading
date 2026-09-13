@@ -334,6 +334,11 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-life{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
 .acc-life b{display:block;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.4px;color:var(--muted);opacity:.7;margin-bottom:2px;text-transform:uppercase}
 .acc-life .d-ok{color:var(--green)}.acc-life .d-ko{color:var(--red)}.acc-life .d-new{color:var(--cyan)}
+.life-in{background:transparent;border:1px solid transparent;border-radius:2px;padding:1px 3px;margin:-1px -3px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:inherit;outline:none;color-scheme:dark;cursor:pointer}
+.life-in[value=""]{color:var(--muted);opacity:.5}   /* une date vide ne crie pas */
+.life-in:hover{border-color:var(--hud-border2)}
+.life-in:focus{border-color:var(--gold);background:rgba(212,175,55,.07)}
 /* The account detail box is the modal's own markup, relocated into the page:
    every id stays intact so the existing tracking code keeps working. */
 #account-page-host .modal{max-width:none;max-height:none;overflow:visible;box-shadow:none;border-color:var(--hud-border)}
@@ -3570,7 +3575,7 @@ function markChallengePassed(challengeName){
   if(!challengeAcc||challengeAcc.state==='passed')return;
   // Mark the challenge as passed (kept visible with green status)
   challengeAcc.state='passed';
-  challengeAcc.passedAt=new Date().toISOString();
+  challengeAcc.passedAt=stampTradingDay();
   // Derive the funded account name by swapping -C suffix for -F
   let fundedName;
   if(challengeName.endsWith('-C')){
@@ -3667,7 +3672,7 @@ function markAccountBlown(name){
   const acc=data.accounts[name];
   if(!acc)return;
   acc.state='blown';
-  acc.blownAt=new Date().toISOString();
+  acc.blownAt=stampTradingDay();
   saveUserData(data);
   applyPhase(currentPhase);
 }
@@ -4501,6 +4506,17 @@ function openPhase(phase){
 // (it became funded), `paidOut` marks one that produced a payout. Both
 // success-rate tables derive from this single register.
 function ensureAccountingShape(data){
+  // Jalons de compte enregistres un week-end : ramenes au vendredi, jour de
+  // marche. Ils etaient horodates a l'instant du clic, week-end compris.
+  Object.values(data.accounts||{}).forEach(function(a){
+    ['passedAt','blownAt'].forEach(function(f){
+      if(!a[f])return;
+      const k=lastTradingDay(a[f]);
+      if(k&&k!==String(a[f]).slice(0,10))a[f]=k;
+      else if(String(a[f]).length>10)a[f]=String(a[f]).slice(0,10);
+    });
+    if(a.createdAt&&String(a.createdAt).length>10)a.createdAt=String(a.createdAt).slice(0,10);
+  });
   if(!data.accounting)data.accounting={expenses:[],payouts:[]};
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
   if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
@@ -5155,6 +5171,17 @@ function openAccountPage(name){
   renderAccountLife(acc,name);
   switchView('account');
 }
+// Un challenge ne se valide ni ne se crame un samedi : les marches sont
+// fermes. Une date tombant sur le week-end revient au vendredi precedent.
+function lastTradingDay(iso){
+  const k=String(iso||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return k;
+  const d=new Date(k+'T00:00:00'), w=d.getDay();
+  if(w===6)d.setDate(d.getDate()-1);        // samedi -> vendredi
+  else if(w===0)d.setDate(d.getDate()-2);   // dimanche -> vendredi
+  return isoDay(d);
+}
+function stampTradingDay(){return lastTradingDay(todayISO())}
 // Lifecycle dates: when the account was opened, and how it ended.
 function fmtDay(iso){
   if(!iso)return null;
@@ -5164,16 +5191,31 @@ function fmtDay(iso){
 function renderAccountLife(acc,name){
   const host=document.getElementById('acc-life');
   if(!host)return;
-  const bits=[];
-  bits.push('<div><b>Créé le</b><span class="d-new">'+(fmtDay(acc.createdAt)||'non renseigné')+'</span></div>');
-  if(acc.passedAt)bits.push('<div><b>Passé le</b><span class="d-ok">'+fmtDay(acc.passedAt)+'</span></div>');
-  if(acc.blownAt)bits.push('<div><b>Cramé le</b><span class="d-ko">'+fmtDay(acc.blownAt)+'</span></div>');
+  const champ=function(f,lbl,cls){
+    return '<div><b>'+lbl+'</b><input type="date" class="life-in '+cls+'" value="'+esc(String(acc[f]||'').slice(0,10))+'" '
+      +'onchange="setAccountDate(\''+esc(name)+'\',\''+f+'\',this.value,this)" title="'+lbl+'"/></div>';
+  };
+  const bits=[champ('createdAt','Créé le','d-new'),champ('passedAt','Passé le','d-ok'),champ('blownAt','Cramé le','d-ko')];
   const end=acc.passedAt||acc.blownAt;
   if(acc.createdAt&&end){
     const days=Math.max(0,Math.round((new Date(end)-new Date(acc.createdAt))/86400000));
     bits.push('<div><b>Durée</b><span>'+days+' jour'+(days>1?'s':'')+'</span></div>');
   }
   host.innerHTML=bits.join('');
+}
+// Dater un compte a la main : ceux ouverts avant que l'app ne tienne ces
+// dates n'en avaient aucune, et n'apparaissaient donc pas au calendrier.
+async function setAccountDate(name,field,v,el){
+  const data=getUserData();
+  const acc=data.accounts[name];
+  if(!acc)return;
+  if(v)acc[field]=(field==='createdAt')?v:lastTradingDay(v); else delete acc[field];
+  await saveUserData(data);
+  renderAfterEdit(el,function(){
+    const a=getUserData().accounts[name];
+    if(a)renderAccountLife(a,name);
+    renderAccounts();
+  });
 }
 function closeAccountPage(){
   const box=document.querySelector('#account-page-host > .modal');
