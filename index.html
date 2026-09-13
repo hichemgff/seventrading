@@ -1365,7 +1365,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   </defs>
 </svg>
 <datalist id="propfirm-list">
-  <option value="LucidFlex"></option>
   <option value="Topstep"></option>
   <option value="FTMO"></option>
   <option value="Apex Trader Funding"></option>
@@ -1450,7 +1449,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
       <div class="onb-step-title">TON SETUP TRADING</div>
       <div class="onb-step-subtitle">Quel instrument et quelle prop firm utilises-tu ?</div>
       <div class="onb-field"><div class="onb-field-label">Instrument principal</div><input id="onb-instrument" type="text" placeholder="MNQ, ES, NQ, CL, GC..."/></div>
-      <div class="onb-field"><div class="onb-field-label">Prop Firm</div><input id="onb-broker" type="text" list="propfirm-list" placeholder="LucidFlex, Topstep, FTMO, Apex..." autocomplete="off"/></div>
+      <div class="onb-field"><div class="onb-field-label">Prop Firm</div><input id="onb-broker" type="text" list="propfirm-list" placeholder="Topstep, FTMO, Apex, TakeProfitTrader..." autocomplete="off"/></div>
     </div>
     <div class="onb-step" data-step="2">
       <div class="onb-step-num">ÉTAPE 02 / 05</div>
@@ -2161,7 +2160,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <div class="modal-header">
       <div>
         <div class="modal-title" id="modal-title">ACC-01 — CHALLENGE DETAIL</div>
-        <div class="modal-sub">Tracking jour par jour • LucidFlex 50K</div>
+        <div class="modal-sub" id="modal-sub">Tracking jour par jour</div>
       </div>
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
@@ -2216,7 +2215,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
           <div class="target-config-label">Prop Firm</div>
           <div style="font-size:10px;color:var(--muted);margin-top:3px">Plateforme où est hébergé ce compte</div>
         </div>
-        <input class="target-config-input" id="modal-propfirm" type="text" list="propfirm-list" autocomplete="off" style="width:200px;text-align:left" placeholder="LucidFlex, Topstep..."/>
+        <input class="target-config-input" id="modal-propfirm" type="text" list="propfirm-list" autocomplete="off" style="width:200px;text-align:left" placeholder="Topstep, FTMO, Apex..."/>
       </div>
       <div id="modal-remaining" class="modal-remaining">
         <div class="modal-remaining-header">
@@ -2512,7 +2511,12 @@ async function loadUserDataFromCloud(uid,email){
         if(!a.phase){a.phase='challenge';changed=true}
         if(!a.state){a.state='active';changed=true}
         if(!a.size){a.size=50000;changed=true}
-        if(!a.propFirm){a.propFirm=(data.setup&&data.setup.broker)||'LucidFlex';changed=true}
+        // Ne pas inventer de prop firm : un compte sans firm affiche « — »
+        // jusqu'a ce qu'on la renseigne. LucidFlex etait pose d'office.
+        if(a.propFirm==='LucidFlex'){delete a.propFirm;changed=true}
+        if(!a.propFirm&&data.setup&&data.setup.broker&&data.setup.broker!=='LUCIDFLEX'){
+          a.propFirm=data.setup.broker;changed=true;
+        }
         // Rename legacy "ACC-01" to "ACC-01-C" if no suffix present
         if(!name.endsWith('-C')&&!name.endsWith('-F')){
           renamed[name+'-C']=a;
@@ -2535,7 +2539,7 @@ async function loadUserDataFromCloud(uid,email){
     const legacy=getLegacyDataForEmail(email);
     if(legacy){
       legacy.onboarded=true;
-      if(!legacy.setup)legacy.setup={instrument:'MNQ',broker:'LUCIDFLEX',accountSize:50000,challengeTarget:3000,fundedTarget:250};
+      if(!legacy.setup)legacy.setup={instrument:'MNQ',broker:'',accountSize:50000,challengeTarget:3000,fundedTarget:250};
       await setDoc(ref,legacy);
       console.log('✓ Migration réussie depuis localStorage vers Firestore');
       return legacy;
@@ -4372,6 +4376,9 @@ function ensureAccountingShape(data){
   // Jalons de compte enregistres un week-end : ramenes au vendredi, jour de
   // marche. Ils etaient horodates a l'instant du clic, week-end compris.
   Object.values(data.accounts||{}).forEach(function(a){
+    // LucidFlex etait attribue d'office aux comptes sans prop firm : on le
+    // retire, un compte sans firm vaut mieux qu'un compte mal etiquete.
+    if(a.propFirm==='LucidFlex')delete a.propFirm;
     ['passedAt','blownAt'].forEach(function(f){
       if(!a[f])return;
       const k=lastTradingDay(a[f]);
@@ -4976,6 +4983,10 @@ function openAccountPage(name){
   const acc=getUserData().accounts[name]||{};
   document.getElementById('acc-page-title').textContent=
     (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
+  // Le sous-titre etait fige sur un exemple ; il suit maintenant le compte ouvert.
+  const sub=document.getElementById('modal-sub');
+  if(sub)sub.textContent='Tracking jour par jour · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
+    +(acc.size?' · $'+Math.round(acc.size/1000)+'K':'');
   renderAccountLife(acc,name);
   switchView('account');
 }
@@ -5738,7 +5749,7 @@ function firmCatalog(){
     function(o){return o.value});
 }
 // Une meme enseigne s'ecrit de plusieurs facons — APEX et « Apex Trader
-// Funding », LUCID, LUCID PRO et LucidFlex. La cle la plus courte qui prefixe
+// Funding », LUCID et LUCID PRO. La cle la plus courte qui prefixe
 // les autres fait foi : elles se rangent alors sous une seule entree.
 function firmRoot(k,keys){
   if(!k)return '';
