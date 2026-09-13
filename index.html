@@ -1700,6 +1700,158 @@ input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
 
 @media (prefers-reduced-motion: reduce){.jd-aurora{display:none}}
 
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR — troisieme couche
+   Trois pieces : une palette de commandes, le Rituel du Matin, et une
+   ambiance qui repond a l'etat reel du compte.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── Les deux entrees de la barre haute ─── */
+.hud-act{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--hud-border);
+  color:var(--gold-lit);padding:7px 14px;border-radius:7px;cursor:pointer;
+  font-family:var(--font-ui);font-size:8.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  transition:all .28s var(--e-out);white-space:nowrap}
+.hud-act:hover{border-color:var(--gold);background:rgba(212,175,55,.1);
+  box-shadow:0 0 22px -6px rgba(212,175,55,.6);transform:translateY(-1px)}
+.hud-act kbd{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0;color:var(--muted);
+  border:1px solid var(--hud-border2);border-radius:4px;padding:1px 5px}
+@media(max-width:900px){.hud-act kbd{display:none}}
+
+/* ─────────────── PALETTE DE COMMANDES (⌘K) ─────────────── */
+.jdk{position:fixed;inset:0;z-index:400;display:none;align-items:flex-start;justify-content:center;
+  padding-top:12vh;background:rgba(3,3,3,.62);backdrop-filter:blur(16px) saturate(120%);
+  -webkit-backdrop-filter:blur(16px) saturate(120%)}
+.jdk.on{display:flex;animation:jdk-in .3s var(--e-out)}
+@keyframes jdk-in{from{opacity:0}to{opacity:1}}
+.jdk-box{width:min(680px,92vw);max-height:70vh;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(212,175,55,.3);border-radius:16px;
+  background:linear-gradient(168deg,rgba(20,17,12,.97),rgba(8,7,6,.98));
+  box-shadow:var(--edge-hi),0 40px 120px -30px #000,0 0 80px -30px rgba(212,175,55,.4);
+  animation:jdk-pop .42s var(--e-spring)}
+@keyframes jdk-pop{from{opacity:0;transform:translateY(-22px) scale(.96)}to{opacity:1;transform:none}}
+.jdk-in{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid rgba(212,175,55,.14)}
+.jdk-in i{font-style:normal;font-size:16px;color:var(--gold);opacity:.7;flex:0 0 auto}
+.jdk-in input,.jdk-in input:focus{flex:1;min-width:0;background:transparent;border:0;outline:none;
+  box-shadow:none!important;color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:20px;letter-spacing:.4px}
+.jdk-in input::placeholder{color:var(--muted)}
+.jdk-in kbd{flex:0 0 auto;font-family:var(--font-ui);font-size:8px;font-weight:700;letter-spacing:1.4px;
+  color:var(--muted);border:1px solid var(--hud-border2);border-radius:4px;padding:4px 7px}
+.jdk-list{overflow-y:auto;padding:8px}
+.jdk-grp{font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;
+  color:var(--muted);padding:12px 16px 6px}
+.jdk-it{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:9px;cursor:pointer;
+  transition:background .14s var(--e-out),transform .14s var(--e-out)}
+.jdk-it b{flex:1;min-width:0;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jdk-it em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);flex:0 0 auto}
+.jdk-it .jdk-ic{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;
+  border-radius:7px;background:rgba(212,175,55,.08);border:1px solid var(--hud-border2);color:var(--gold)}
+.jdk-it.sel{background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.04));transform:translateX(3px)}
+.jdk-it.sel .jdk-ic{background:var(--gold-grad);color:#0A0908;border-color:var(--gold-lit);
+  box-shadow:0 0 16px -3px rgba(212,175,55,.7)}
+.jdk-empty{padding:34px;text-align:center;font-family:var(--font-ui);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted)}
+.jdk-foot{display:flex;gap:18px;padding:12px 22px;border-top:1px solid rgba(212,175,55,.12);
+  font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.jdk-foot span{display:flex;align-items:center;gap:6px}
+.jdk-foot b{font-family:'Share Tech Mono',monospace;font-weight:400;color:var(--gold);font-size:10px}
+
+/* ─────────────── RITUEL DU MATIN ─────────────── */
+.jdr{position:fixed;inset:0;z-index:420;display:none;flex-direction:column;background:#040404}
+.jdr::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 95% at 50% -22%,rgba(48,38,16,.9),transparent 58%),
+             radial-gradient(70% 60% at 84% 108%,rgba(122,92,18,.22),transparent 62%)}
+.jdr > *{position:relative;z-index:1}
+.jdr.on{display:flex;animation:jdk-in .45s var(--e-out)}
+.jdr-top{display:flex;align-items:center;gap:20px;padding:24px 34px;flex:0 0 auto}
+.jdr-brand{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:5px;color:var(--gold-lit)}
+.jdr-dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.jdr-dot{width:20px;height:3px;border-radius:2px;background:rgba(212,175,55,.16);transition:all .45s var(--e-out)}
+.jdr-dot.done{background:var(--gold);box-shadow:0 0 8px rgba(212,175,55,.6)}
+.jdr-dot.now{background:var(--gold-white);width:34px;box-shadow:0 0 14px rgba(255,246,213,.8)}
+.jdr-x{background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:7px;
+  padding:7px 13px;cursor:pointer;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;transition:all .25s var(--e-out)}
+.jdr-x:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+.jdr-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 34px}
+.jdr-step{width:min(760px,94vw);animation:jdr-step .55s var(--e-out)}
+@keyframes jdr-step{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
+.jdr-num{font-family:'Share Tech Mono',monospace;font-size:110px;line-height:1;color:rgba(212,175,55,.09);
+  letter-spacing:-4px;margin-bottom:-52px;user-select:none}
+.jdr-name{font-family:var(--font-display);font-size:46px;font-weight:700;letter-spacing:2px;color:var(--gold-lit);
+  position:relative;z-index:1}
+@media(max-width:700px){.jdr-name{font-size:31px}.jdr-num{font-size:74px;margin-bottom:-36px}}
+.jdr-hint{font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--muted);margin-top:8px;letter-spacing:.3px}
+.jdr-opts{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.jdr-opt{font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;
+  padding:9px 15px;border-radius:8px;cursor:pointer;background:transparent;
+  border:1px solid var(--hud-border);color:var(--muted);transition:all .22s var(--e-out)}
+.jdr-opt:hover{border-color:var(--gold);color:var(--gold-lit);transform:translateY(-2px)}
+.jdr-ta{width:100%;margin-top:16px;min-height:118px;resize:vertical;background:rgba(0,0,0,.42);
+  border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:18px 20px;color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:18px;line-height:1.55;outline:none;
+  transition:border-color .3s var(--e-out),box-shadow .3s var(--e-out)}
+.jdr-ta:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.11)}
+.jdr-ta::placeholder{color:rgba(232,222,196,.3)}
+
+.jdr-foot{flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:22px 34px 30px}
+.jdr-keys{flex:1;display:flex;gap:20px;flex-wrap:wrap;font-family:var(--font-ui);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.jdr-keys b{font-family:'Share Tech Mono',monospace;font-weight:400;color:var(--gold);font-size:10px;
+  border:1px solid var(--hud-border2);border-radius:4px;padding:2px 6px;margin-right:5px}
+.jdr-go{font-family:var(--font-ui);font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:13px 26px;border-radius:9px;cursor:pointer;color:#0A0908;background:var(--gold-grad);
+  border:1px solid var(--gold-lit);box-shadow:0 8px 26px -8px rgba(212,175,55,.6);
+  transition:transform .2s var(--e-out),box-shadow .3s var(--e-out)}
+.jdr-go:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(212,175,55,.75)}
+.jdr-go:active{transform:scale(.97)}
+.jdr-back{background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:9px;
+  padding:13px 20px;cursor:pointer;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;transition:all .25s var(--e-out)}
+.jdr-back:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+/* L'ecran de cloture */
+.jdr-done{text-align:center}
+.jdr-seal{width:130px;height:130px;margin:0 auto 22px;color:var(--gold);
+  animation:jdr-seal 2.4s var(--e-spring)}
+@keyframes jdr-seal{from{opacity:0;transform:scale(.5) rotate(-25deg)}to{opacity:1;transform:none}}
+.jdr-done h2{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:3px;color:var(--gold-lit)}
+.jdr-done p{font-family:'Rajdhani',sans-serif;font-size:16px;color:var(--muted);margin-top:10px}
+.jdr-recap{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin:26px 0 4px;text-align:left}
+.jdr-rc{padding:11px 14px;border:1px solid var(--hud-border2);border-radius:9px;background:rgba(255,255,255,.02)}
+.jdr-rc.vide{opacity:.4}
+.jdr-rc b{display:block;font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.jdr-rc span{font-family:'Rajdhani',sans-serif;font-size:12.5px;color:var(--text);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* L'equation du matin, reprise sur la page de la journee */
+.jdr-eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:16px 18px}
+.jdr-eq .jdr-rc{background:rgba(0,0,0,.25)}
+
+/* ─────────────── AMBIANCE REACTIVE ─────────────── */
+/* Les nappes de l'aurore prennent la couleur de l'etat reel : l'or quand
+   le net est positif, un rouge sourd quand il est en retrait. */
+.jd-aurora i:nth-child(1){background:radial-gradient(circle,rgba(var(--amb),.13),transparent 66%)!important}
+.jd-aurora i:nth-child(2){background:radial-gradient(circle,rgba(var(--amb2),.14),transparent 68%)!important}
+:root{--amb:212,175,55;--amb2:160,120,26}
+body.amb-bas{--amb:150,60,45;--amb2:110,45,35}
+body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
+/* Le sceau bat au rythme de la serie de journees respectees. */
+.hud-bar svg .seal-ring{animation:jd-pulse var(--pulse,6s) var(--e-io) infinite}
+@keyframes jd-pulse{0%,100%{opacity:.65}50%{opacity:1}}
+
+/* ─────────────── AIMANT ET RELIEF ─────────────── */
+.jd-mag{transition:transform .32s var(--e-out)}
+.jd-tilt{transform-style:preserve-3d;will-change:transform}
+
+@media (prefers-reduced-motion: reduce){
+  .jdk.on,.jdk-box,.jdr.on,.jdr-step,.jdr-seal{animation:none!important}
+  .hud-bar svg .seal-ring{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1947,6 +2099,8 @@ input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
   <div class="hud-status">
     <div class="hud-stat"><div class="hud-stat-label">User</div><div class="hud-stat-val" id="hud-user">—</div></div>
     <button class="hud-settings-btn" onclick="openSettings()">⚙ SETTINGS</button>
+    <button class="hud-act" onclick="ouvrirRituel()" title="Rituel du Matin — équation du risque">✦ RITUEL</button>
+    <button class="hud-act" onclick="ouvrirPalette()" title="Tout chercher (⌘K)">⌕ <kbd>⌘K</kbd></button>
     <button onclick="logout()" style="background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase">LOGOUT</button>
     <div class="hud-online"><div class="hud-online-dot"></div>SYSTEM ONLINE</div>
   </div>
@@ -2186,6 +2340,15 @@ input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
           <button class="rm-vb ko"      data-v="ko"      onclick="setVerdict('ko')">Non respecté</button>
         </div>
       </div>
+    </div>
+
+    <div class="section-title">Équation du Risque — Rituel du Matin</div>
+    <div class="ledger">
+      <div class="ledger-head"><span class="ledger-name">Les douze paramètres</span>
+        <span class="ledger-count" id="rd-eq-n">0 / 13</span>
+        <button class="ledger-btn" style="margin-left:auto" id="rd-eq-go">✦ Ouvrir le rituel</button>
+      </div>
+      <div class="jdr-eq" id="rd-eq"></div>
     </div>
 
     <div class="section-title">Paramétrage de la Journée</div>
@@ -5979,6 +6142,21 @@ function renderRiskDay(){
   const note=document.getElementById('rm-note');
   if(note&&document.activeElement!==note)note.value=day.conclusion||'';
 
+  // L'equation posee le matin, telle qu'elle a ete dictee au rituel.
+  const eq=day.equation||{}, host=document.getElementById('rd-eq');
+  if(host){
+    const pas=RISK_PARAMS.concat([{id:'avis',name:'Avis global'}]);
+    const n=pas.filter(function(x){return eq[x.id]}).length;
+    document.getElementById('rd-eq-n').textContent=n+' / '+pas.length;
+    const go=document.getElementById('rd-eq-go');
+    if(go){go.textContent=n?'✦ Reprendre le rituel':'✦ Ouvrir le rituel';
+      go.onclick=function(){ouvrirRituel(k)}}
+    host.innerHTML=n
+      ? pas.map(function(x){return '<div class="jdr-rc'+(eq[x.id]?'':' vide')+'"><b>'+esc(x.name)+'</b>'
+          +'<span>'+esc(eq[x.id]||'—')+'</span></div>'}).join('')
+      : '<div class="tbl-empty" style="grid-column:1/-1">Équation non posée — clique sur « Ouvrir le rituel »</div>';
+  }
+
   const groups=[];
   items.forEach(function(it){
     var g=groups.find(function(x){return x.name===it.group});
@@ -6863,6 +7041,301 @@ function jumpWeek(iso){
   });
   setInterval(passe,900);
   window.jdChiffres=chiffres;
+})();
+</script>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR — palette de commandes, Rituel du Matin, ambiance reactive
+   ════════════════════════════════════════════════════════════════════ */
+(function(){
+  const CALME=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  const D=function(h,c){const e=document.createElement(h);if(c)e.className=c;return e};
+
+  /* ══════════ 1. PALETTE DE COMMANDES ══════════
+     Une seule entree vers tout : les vues, les comptes, les mois, les
+     journees, les objectifs, et les gestes courants. */
+  const pal=D('div','jdk');
+  pal.innerHTML=
+    '<div class="jdk-box">'
+    +'<div class="jdk-in"><i>⌕</i><input id="jdk-q" placeholder="Aller à, chercher, faire…" '
+      +'autocomplete="off" spellcheck="false"/><kbd>ESC</kbd></div>'
+    +'<div class="jdk-list" id="jdk-l"></div>'
+    +'<div class="jdk-foot"><span><b>↑↓</b>naviguer</span><span><b>↵</b>ouvrir</span>'
+      +'<span><b>⌘K</b>rappeler</span></div>'
+    +'</div>';
+  document.body.appendChild(pal);
+  const qEl=pal.querySelector('#jdk-q'), lEl=pal.querySelector('#jdk-l');
+  var items=[], sel=0;
+
+  const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  function libMois(k){return (MOIS[+k.slice(5,7)-1]||'?')+' '+k.slice(0,4)}
+
+  // L'inventaire est reconstruit a chaque ouverture : il suit les donnees.
+  function inventaire(){
+    const out=[];
+    const add=function(grp,ic,lab,det,go){out.push({grp:grp,ic:ic,lab:lab,det:det||'',go:go})};
+    [['Tableau de bord','◆','home'],['Challenges','◆','_c'],['Comptes financés','◆','_f'],
+     ['Risk Management','◈','risk'],['Calendrier','▦','calendar'],['Objectifs','◆','goals'],
+     ['Comptabilité Global','▤','compta-global'],['Comptabilité Mensuelle','▦','compta-mensuel'],
+     ['Coffre-fort payout','◈','payout']].forEach(function(v){
+      add('Aller à',v[1],v[0],'',function(){
+        if(v[2]==='_c'){applyPhase('challenge');switchView('dashboard')}
+        else if(v[2]==='_f'){applyPhase('funded');switchView('dashboard')}
+        else switchView(v[2]);
+      });
+    });
+    add('Rituel','✦','Rituel du Matin','Équation du risque, 12 paramètres',function(){ouvrirRituel()});
+
+    var data={};
+    try{data=ensureRiskShape(ensureAccountingShape(getUserData()||{}))}catch(_){data={accounts:{}}}
+    Object.entries(data.accounts||{}).forEach(function(e){
+      const n=e[0],a=e[1],ph=a.phase||'challenge';
+      const etat=a.state==='passed'?'validé':a.state==='blown'?'cramé':a.state==='archived'?'archivé':'actif';
+      add('Comptes',ph==='funded'?'⬢':'◇',a.displayName||n,
+        (a.propFirm||'—')+' · $'+Math.round((a.size||0)/1000)+'K · '+etat,
+        function(){applyPhase(ph);openAccountPage(n)});
+    });
+    const douze=[]; (function(){var d=new Date();
+      for(var i=0;i<12;i++){douze.push(isoDay(d).slice(0,7));d.setMonth(d.getMonth()-1)}})();
+    ((data.accounting&&data.accounting.months)||[]).concat(douze).concat(
+      Object.keys((function(){const m={};
+        (data.accounting?data.accounting.expenses:[]).forEach(function(r){if(r.date)m[r.date.slice(0,7)]=1});
+        (data.accounting?data.accounting.payouts:[]).forEach(function(r){if(r.date)m[r.date.slice(0,7)]=1});
+        return m})())
+    ).filter(function(v,i,a){return v&&a.indexOf(v)===i}).sort().reverse().forEach(function(k){
+      add('Mois','▦',libMois(k),'Comptabilité mensuelle',function(){selectMonth(k);switchView('compta-mensuel')});
+    });
+    Object.keys((data.risk&&data.risk.days)||{}).sort().reverse().slice(0,40).forEach(function(k){
+      const d=data.risk.days[k];
+      const v=d.verdict==='ok'?'Respecté':d.verdict==='partial'?'Partiel':d.verdict==='ko'?'Non respecté':'Sans verdict';
+      add('Journées','◈',new Date(k+'T00:00:00').toLocaleDateString('fr-FR',
+        {weekday:'long',day:'numeric',month:'long'}),v,function(){openRiskDay(k)});
+    });
+    (data.goals||[]).forEach(function(g){
+      add('Objectifs','◆',g.label||'Objectif',
+        (g.period==='week'?'Semaine':'Mois')+' · '+(g.periodKey||''),
+        function(){if(g.period==='week')selWeek=g.periodKey;else selMonth=g.periodKey;switchView('goals')});
+    });
+    add('Faire','+','Ajouter un compte','',function(){switchView('dashboard');addAccount()});
+    add('Faire','+','Ajouter un objectif de la semaine','',function(){switchView('goals');addGoal('week')});
+    add('Faire','+','Ajouter un objectif du mois','',function(){switchView('goals');addGoal('month')});
+    add('Faire','+',"Ouvrir la journée d'aujourd'hui",'Risk Management',function(){
+      const R=riskData();
+      if(!R.days[todayISO()]){R.days[todayISO()]={checks:{},conclusion:'',verdict:''};riskSave()}
+      openRiskDay(todayISO());
+    });
+    return out;
+  }
+
+  // Filtrage souple : les lettres doivent apparaitre dans l'ordre, pas cote a cote.
+  function score(q,t){
+    if(!q)return 0;
+    const a=q.toLowerCase(), b=t.toLowerCase();
+    const direct=b.indexOf(a);
+    if(direct>=0)return 1000-direct;
+    var i=0,pts=0;
+    for(var j=0;j<b.length&&i<a.length;j++){if(b[j]===a[i]){i++;pts+=(j<3?3:1)}}
+    return i===a.length?pts:-1;
+  }
+  function dessine(){
+    const q=qEl.value.trim();
+    const vus=items.map(function(it){
+      return {it:it,s:q?Math.max(score(q,it.lab),score(q,it.det)-40,score(q,it.grp)-80):0};
+    }).filter(function(x){return !q||x.s>=0})
+      .sort(function(x,y){return y.s-x.s}).slice(0,q?40:60);
+    if(!vus.length){lEl.innerHTML='<div class="jdk-empty">Rien pour « '+E(q)+' »</div>';items._v=[];return}
+    var html='',grp='';
+    vus.forEach(function(x,i){
+      if(x.it.grp!==grp){grp=x.it.grp;html+='<div class="jdk-grp">'+E(grp)+'</div>'}
+      html+='<div class="jdk-it'+(i===sel?' sel':'')+'" data-i="'+i+'">'
+        +'<span class="jdk-ic">'+E(x.it.ic)+'</span><b>'+E(x.it.lab)+'</b>'
+        +(x.it.det?'<em>'+E(x.it.det)+'</em>':'')+'</div>';
+    });
+    lEl.innerHTML=html;
+    items._v=vus.map(function(x){return x.it});
+    const s=lEl.querySelector('.jdk-it.sel'); if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});
+  }
+  function ouvrirPalette(){
+    items=inventaire(); sel=0; qEl.value=''; dessine();
+    pal.classList.add('on'); setTimeout(function(){qEl.focus()},40);
+  }
+  function fermerPalette(){pal.classList.remove('on')}
+  function lancer(){
+    const v=items._v||[];
+    if(!v[sel])return;
+    fermerPalette();
+    setTimeout(function(){try{v[sel].go()}catch(e){console.error(e)}},80);
+  }
+  qEl.addEventListener('input',function(){sel=0;dessine()});
+  lEl.addEventListener('click',function(e){
+    const it=e.target.closest('.jdk-it'); if(!it)return;
+    sel=+it.dataset.i; lancer();
+  });
+  lEl.addEventListener('mousemove',function(e){
+    const it=e.target.closest('.jdk-it'); if(!it||+it.dataset.i===sel)return;
+    sel=+it.dataset.i;
+    lEl.querySelectorAll('.jdk-it').forEach(function(x){x.classList.toggle('sel',x===it)});
+  });
+  pal.addEventListener('click',function(e){if(e.target===pal)fermerPalette()});
+
+  /* ══════════ 2. RITUEL DU MATIN ══════════
+     Les douze parametres, un par un, en grand. Ce qui s'y ecrit va dans
+     la journee de Risk Management du jour : l'equation se joue une fois
+     le matin, pas une fois par compte. */
+  const rit=D('div','jdr');
+  rit.innerHTML=
+    '<div class="jdr-top"><div class="jdr-brand">RITUEL DU MATIN</div>'
+    +'<div class="jdr-dots" id="jdr-dots"></div>'
+    +'<button class="jdr-x" onclick="fermerRituel()">Quitter</button></div>'
+    +'<div class="jdr-body"><div id="jdr-body"></div></div>'
+    +'<div class="jdr-foot"><div class="jdr-keys">'
+      +'<span><b>↵</b>continuer</span><span><b>⇧↵</b>aller à la ligne</span>'
+      +'<span><b>⇧TAB</b>revenir</span><span><b>ESC</b>quitter</span></div>'
+    +'<button class="jdr-back" id="jdr-back" onclick="ritPas(-1)">← Précédent</button>'
+    +'<button class="jdr-go" id="jdr-go" onclick="ritPas(1)">Continuer</button></div>';
+  document.body.appendChild(rit);
+  var ritI=0, ritJour=null;
+
+  function ritEq(){
+    const R=riskData(), k=ritJour||todayISO();
+    if(!R.days[k])R.days[k]={checks:{},conclusion:'',verdict:''};
+    if(!R.days[k].equation)R.days[k].equation={};
+    return R.days[k].equation;
+  }
+  function ritEcrire(id,v){
+    const eq=ritEq();
+    if(v&&v.trim())eq[id]=v; else delete eq[id];
+    riskSave();
+  }
+  const ETAPES=function(){return RISK_PARAMS.concat([{id:'avis',name:'Avis global',
+    hint:'La synthèse des douze : ce que tu retiens, et ce que tu fais aujourd\'hui.',opts:[]}])};
+
+  function ritDots(){
+    const E2=ETAPES(), eq=ritEq();
+    document.getElementById('jdr-dots').innerHTML=E2.map(function(p,i){
+      return '<span class="jdr-dot'+(i===ritI?' now':(eq[p.id]?' done':''))+'"></span>';
+    }).join('');
+  }
+  function ritRendu(){
+    const E2=ETAPES(), eq=ritEq(), b=document.getElementById('jdr-body');
+    document.getElementById('jdr-back').style.visibility=ritI>0?'visible':'hidden';
+    if(ritI>=E2.length){
+      const faits=E2.filter(function(p){return eq[p.id]}).length;
+      document.getElementById('jdr-go').textContent='Terminer';
+      b.innerHTML='<div class="jdr-step jdr-done">'
+        +'<svg class="jdr-seal" viewBox="0 0 120 120"><use href="#jd-seal"/></svg>'
+        +'<h2>Équation posée</h2>'
+        +'<p>'+faits+' paramètre'+(faits>1?'s':'')+' sur '+E2.length+' · '
+        +new Date((ritJour||todayISO())+'T00:00:00').toLocaleDateString('fr-FR',
+          {weekday:'long',day:'numeric',month:'long'})+'</p>'
+        +'<div class="jdr-recap">'+E2.map(function(p){
+            return '<div class="jdr-rc'+(eq[p.id]?'':' vide')+'"><b>'+E(p.name)+'</b>'
+              +'<span>'+E(eq[p.id]||'—')+'</span></div>';
+          }).join('')+'</div></div>';
+      ritDots(); return;
+    }
+    const p=E2[ritI];
+    document.getElementById('jdr-go').textContent=(ritI===E2.length-1)?'Voir le récapitulatif':'Continuer';
+    b.innerHTML='<div class="jdr-step">'
+      +(p.id==='avis'?'':'<div class="jdr-num">'+String(ritI+1).padStart(2,'0')+'</div>')
+      +'<div class="jdr-name">'+E(p.name)+'</div>'
+      +'<div class="jdr-hint">'+E(p.hint||'')+'</div>'
+      +((p.opts&&p.opts.length)?'<div class="jdr-opts">'+p.opts.map(function(o){
+          return '<button class="jdr-opt" data-o="'+E(o)+'">'+E(o)+'</button>'}).join('')+'</div>':'')
+      +'<textarea class="jdr-ta" id="jdr-ta" placeholder="Ce que tu observes…">'+E(eq[p.id]||'')+'</textarea>'
+      +'</div>';
+    const ta=document.getElementById('jdr-ta');
+    ta.addEventListener('input',function(){ritEcrire(p.id,ta.value);ritDots()});
+    b.querySelectorAll('.jdr-opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        ta.value=(ta.value?ta.value.replace(/\s*$/,'')+' — ':'')+btn.dataset.o;
+        ritEcrire(p.id,ta.value); ritDots(); ta.focus();
+      });
+    });
+    setTimeout(function(){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)},CALME?0:120);
+    ritDots();
+  }
+  window.ritPas=function(d){
+    const E2=ETAPES();
+    if(ritI>=E2.length&&d>0){fermerRituel();switchView('risk');return}
+    ritI=Math.max(0,Math.min(E2.length,ritI+d));
+    ritRendu();
+  };
+  window.ouvrirRituel=function(jour){
+    ritJour=jour||todayISO(); ritI=0;
+    rit.classList.add('on'); ritRendu();
+  };
+  window.fermerRituel=function(){
+    rit.classList.remove('on');
+    try{if(currentView==='risk')renderRisk();if(currentView==='riskday')renderRiskDay()}catch(_){}
+  };
+
+  /* ══════════ Clavier ══════════ */
+  document.addEventListener('keydown',function(e){
+    const k=e.key;
+    if((e.metaKey||e.ctrlKey)&&(k==='k'||k==='K')){e.preventDefault();
+      pal.classList.contains('on')?fermerPalette():ouvrirPalette();return}
+    if(pal.classList.contains('on')){
+      if(k==='Escape'){e.preventDefault();fermerPalette()}
+      else if(k==='ArrowDown'){e.preventDefault();sel=Math.min((items._v||[]).length-1,sel+1);dessine()}
+      else if(k==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);dessine()}
+      else if(k==='Enter'){e.preventDefault();lancer()}
+      return;
+    }
+    if(rit.classList.contains('on')){
+      if(k==='Escape'){e.preventDefault();fermerRituel()}
+      else if(k==='Enter'&&!e.shiftKey){e.preventDefault();ritPas(1)}
+      else if(k==='Tab'&&e.shiftKey){e.preventDefault();ritPas(-1)}
+      return;
+    }
+  });
+
+  /* ══════════ 3. AMBIANCE REACTIVE ══════════
+     Le fond et le sceau suivent l'etat reel : la piece se rechauffe quand
+     le net est positif, se referme quand il ne l'est pas, et le sceau bat
+     au rythme de la serie de journees respectees. */
+  function ambiance(){
+    var d; try{d=ensureRiskShape(ensureAccountingShape(getUserData()||{}))}catch(_){return}
+    if(!d.accounting)return;
+    const pay=d.accounting.payouts.reduce(function(a,r){return a+(Number(r.amount)||0)},0);
+    const dep=d.accounting.expenses.reduce(function(a,r){return a+(Number(r.price)||0)},0);
+    const net=pay-dep;
+    document.body.classList.toggle('amb-haut',net>=0);
+    document.body.classList.toggle('amb-bas',net<0);
+    // Serie : journees consecutives respectees en remontant depuis aujourd'hui.
+    var serie=0, jour=new Date();
+    for(var i=0;i<60;i++){
+      const k=isoDay(jour), rec=d.risk.days[k];
+      if(!rec){jour.setDate(jour.getDate()-1);continue}
+      const sc=riskScore(k);
+      if(rec.verdict==='ok'||(!rec.verdict&&sc.total>0&&sc.done===sc.total))serie++;
+      else break;
+      jour.setDate(jour.getDate()-1);
+    }
+    // Plus la serie est longue, plus le sceau bat vite et fort.
+    document.documentElement.style.setProperty('--pulse',Math.max(1.7,6-serie*0.55).toFixed(2)+'s');
+  }
+  setInterval(ambiance,2500);
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(ambiance,900)});
+
+  /* ══════════ Relief : les cartes suivent le regard ══════════ */
+  if(!CALME&&window.matchMedia('(pointer:fine)').matches){
+    document.addEventListener('pointermove',function(e){
+      const c=e.target.closest&&e.target.closest('.kpi,.hacc,.goal,.rd-card,.doc');
+      if(!c)return;
+      const r=c.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      c.style.transform='perspective(900px) rotateX('+(-y*3.2).toFixed(2)+'deg) rotateY('
+        +(x*3.2).toFixed(2)+'deg) translateY(-3px)';
+    },{passive:true});
+    document.addEventListener('pointerout',function(e){
+      const c=e.target.closest&&e.target.closest('.kpi,.hacc,.goal,.rd-card,.doc');
+      if(c&&!c.contains(e.relatedTarget))c.style.transform='';
+    },{passive:true});
+  }
+  window.ouvrirPalette=ouvrirPalette;
 })();
 </script>
 
