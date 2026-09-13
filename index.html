@@ -1303,6 +1303,13 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .cal-d.today .cal-n{color:var(--gold-lit)}
 .cal-pl{font-family:'Share Tech Mono',monospace;font-size:12px}
 .cal-pl.up{color:var(--green)}.cal-pl.down{color:var(--red)}
+/* Jalons de compte : un challenge validé, un compte cramé. */
+.cal-ev{display:flex;align-items:center;gap:4px;font-family:var(--font-ui);font-size:8px;font-weight:700;
+  letter-spacing:.8px;text-transform:uppercase;padding:2px 5px;border-radius:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal-ev.pass{color:#2DD4BF;background:rgba(13,148,136,.14);border:1px solid rgba(13,148,136,.45)}
+.cal-ev.blow{color:var(--red);background:var(--red-dim);border:1px solid rgba(229,72,77,.45)}
+.cal-k.pass{background:#2DD4BF}.cal-k.blow{background:var(--red);border-radius:0;transform:rotate(45deg)}
 .cal-m{display:flex;gap:4px;margin-top:auto}
 .cal-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;margin-top:18px;padding:16px 20px;
   border:1px solid var(--hud-border);border-radius:3px;background:rgba(255,255,255,.015)}
@@ -1861,6 +1868,8 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
         <span><i class="cal-k ko"></i>Non respectée</span>
         <span><i class="cal-k pay"></i>Payout</span>
         <span><i class="cal-k dep"></i>Dépense</span>
+        <span><i class="cal-k pass"></i>Challenge validé</span>
+        <span><i class="cal-k blow"></i>Compte cramé</span>
       </div>
     </div>
     <div class="cal-wrap">
@@ -3875,7 +3884,7 @@ function renderDays(){
           <div class="day-card-num">JOUR ${i+1}</div>
           <div class="day-date-wrap">
             <span class="day-date-lbl">DATE</span>
-            <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value)" title="Date réelle de cette session"/>
+            <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -3913,7 +3922,7 @@ function renderDays(){
   }).join('');
   updateModalSummary();
 }
-function updateDay(idx,field,val){
+function updateDay(idx,field,val,el){
   const data=getUserData();
   const day=data.accounts[currentAccount][currentPhase].days[idx];
   const numFields=['pl','trades','winrate','score'];
@@ -3925,7 +3934,7 @@ function updateDay(idx,field,val){
   saveUserData(data);
   updateModalSummary();
   // Re-render days only if date field was edited (label may need refresh)
-  if(field==='date')renderDays();
+  if(field==='date')renderAfterEdit(el,renderDays);
 }
 function setScore(idx,n){
   const data=getUserData();
@@ -4525,6 +4534,18 @@ function money(v){
   return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* Un rendu reconstruit les champs de sa zone. Declenche pendant la saisie,
+   il detruit le champ en cours : le focus saute et la frappe suivante part
+   sur un element neuf. Un <input type="date"> emet justement « change » des
+   que ses segments forment une date valide — donc en plein milieu de la
+   saisie, ou « 21/09/2026 » passe par « 21/09/0002 ». Le rendu attend donc
+   que le champ soit quitte. */
+function renderAfterEdit(el,render){
+  if(!el||typeof el.addEventListener!=='function'||document.activeElement!==el){render();return}
+  if(el.dataset.pendingRender==='1')return;   // deja arme sur ce champ
+  el.dataset.pendingRender='1';
+  el.addEventListener('blur',function(){delete el.dataset.pendingRender;render()},{once:true});
+}
 function monthKey(iso){return (iso||'').slice(0,7)}
 function monthLabel(key){
   if(!key)return'—';
@@ -4554,14 +4575,16 @@ function addPayout(){
   acctData().payouts.push({id:uid(),date:newRowDate(),propfirm:'',account:'',amount:0,comment:''});
   persist(); afterRowChange();
 }
-function editRow(kind,id,field,value){
+function editRow(kind,id,field,value,el){
   const list=kind==='exp'?acctData().expenses:acctData().payouts;
   const row=list.find(r=>r.id===id);
   if(!row)return;
   row[field]=(field==='price'||field==='amount')?(parseFloat(value)||0)
             :(field==='validated'||field==='paidOut')?!!value:value;
   persist();
-  if(currentView==='compta-global')renderGlobal(); else renderMonthly();
+  renderAfterEdit(el,function(){
+    if(currentView==='compta-global')renderGlobal(); else renderMonthly();
+  });
 }
 function delRow(kind,id){
   const a=acctData();
@@ -4596,13 +4619,13 @@ function expensesTableHTML(list,total,emptyMsg){
   return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Prix</th><th>Validé</th><th>Payout</th><th>Commentaire</th><th></th></tr></thead>`+
     (list.length===0?emptyTable(8,emptyMsg):
     `<tbody>${list.map(r=>`<tr>
-      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value)"/></td>
-      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value)"/></td>
-      <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked)"/></td>
-      <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked)"/></td>
-      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value)"/></td>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value,this)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value,this)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value,this)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value,this)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked,this)"/></td>
+      <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked,this)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('exp','${r.id}')" title="Supprimer">×</button></td>
     </tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${money(total)}</td><td colspan="4"></td></tr></tfoot>`);
@@ -4611,11 +4634,11 @@ function payoutsTableHTML(list,total,emptyMsg){
   return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th><th>Commentaire</th><th></th></tr></thead>`+
     (list.length===0?emptyTable(6,emptyMsg):
     `<tbody>${list.map(r=>`<tr>
-      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value)"/></td>
-      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value)"/></td>
+      <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
+      <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></td>
+      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
+      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)"/></td>
+      <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
     </tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num pos">${money(total)}</td><td colspan="2"></td></tr></tfoot>`);
@@ -4992,11 +5015,11 @@ async function renderVault(){
     <div class="doc-body">
       <div class="doc-name" title="${esc(d.name)}">${esc(d.name)}</div>
       <div class="doc-meta">
-        <input class="cell-in" style="font-size:11px;padding:2px 4px" value="${esc(d.propfirm)}" placeholder="Prop firm" onchange="editDoc('${d.id}','propfirm',this.value)"/>
-        <input class="cell-in num doc-amt" style="width:88px;padding:2px 4px" type="number" step="0.01" value="${Number(d.amount)||0}" onchange="editDoc('${d.id}','amount',this.value)"/>
+        <input class="cell-in" style="font-size:11px;padding:2px 4px" value="${esc(d.propfirm)}" placeholder="Prop firm" onchange="editDoc('${d.id}','propfirm',this.value,this)"/>
+        <input class="cell-in num doc-amt" style="width:88px;padding:2px 4px" type="number" step="0.01" value="${Number(d.amount)||0}" onchange="editDoc('${d.id}','amount',this.value,this)"/>
       </div>
       <div class="doc-meta" style="margin-top:5px">
-        <input class="cell-in" style="font-size:11px;padding:2px 4px" type="date" value="${esc(d.date)}" onchange="editDoc('${d.id}','date',this.value)"/>
+        <input class="cell-in" style="font-size:11px;padding:2px 4px" type="date" value="${esc(d.date)}" onchange="editDoc('${d.id}','date',this.value,this)"/>
       </div>
     </div>
     <div class="doc-acts">
@@ -5012,13 +5035,13 @@ async function renderVault(){
     if(blob&&el)el.innerHTML=`<img src="${URL.createObjectURL(blob)}" alt="${esc(d.name)}"/>`;
   });
 }
-async function editDoc(id,field,value){
+async function editDoc(id,field,value,el){
   const data=ensureAccountingShape(getUserData());
   const d=data.vault.find(x=>x.id===id);
   if(!d)return;
   d[field]=field==='amount'?(parseFloat(value)||0):value;
   await saveUserData(data);
-  renderVault();
+  renderAfterEdit(el,renderVault);
 }
 async function delDoc(id){
   const data=ensureAccountingShape(getUserData());
@@ -5649,7 +5672,8 @@ function renderRisk(){
 // Une carte par journee creee, sur le modele des cartes de compte.
 function renderRiskDays(){
   const R=riskData();
-  const keys=Object.keys(R.days).sort().reverse();
+  // Les journees se lisent dans l'ordre de la semaine : lundi d'abord.
+  const keys=Object.keys(R.days).sort();
   document.getElementById('rm-days-count').textContent=keys.length;
   const host=document.getElementById('rm-days');
   if(!keys.length){
@@ -5851,23 +5875,56 @@ function goalSrc(id){return GOAL_SOURCES.find(function(s){return s.id===id})||GO
 // Les prop firms s'ecrivent differemment d'une saisie a l'autre
 // (« TAKEPROFITTRADER », « TakeProfitTrader ») : on compare a plat.
 function firmKey(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function goalFirms(){
-  const data=ensureAccountingShape(getUserData()||{}), seen={}, out=[];
-  const add=function(v){
-    const k=firmKey(v); if(!k||seen[k])return; seen[k]=1; out.push({key:k,name:String(v).trim()});
-  };
-  Object.values(data.accounts||{}).forEach(function(a){add(a.propFirm)});
-  data.accounting.expenses.forEach(function(r){add(r.propfirm)});
-  data.accounting.payouts.forEach(function(r){add(r.propfirm)});
-  return out.sort(function(a,b){return a.name.localeCompare(b.name)});
+// Le vocabulaire des prop firms est celui du formulaire de creation de compte.
+function firmCatalog(){
+  return Array.prototype.map.call(document.querySelectorAll('#propfirm-list option'),
+    function(o){return o.value});
 }
+// Une meme enseigne s'ecrit de plusieurs facons — APEX et « Apex Trader
+// Funding », LUCID, LUCID PRO et LucidFlex. La cle la plus courte qui prefixe
+// les autres fait foi : elles se rangent alors sous une seule entree.
+function firmRoot(k,keys){
+  if(!k)return '';
+  var best=k;
+  keys.forEach(function(o){if(o&&k.indexOf(o)===0&&o.length<best.length)best=o});
+  return best;
+}
+var _firmCache=null;
+function firmIndex(){
+  const data=ensureAccountingShape(getUserData()||{});
+  const raw=[];
+  Object.values(data.accounts||{}).forEach(function(a){if(a.propFirm)raw.push(a.propFirm)});
+  data.accounting.expenses.forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
+  data.accounting.payouts.forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
+  const cat=firmCatalog();
+  const sig=cat.join('|')+'##'+raw.join('|');
+  if(_firmCache&&_firmCache.sig===sig)return _firmCache;
+  const keys=[];
+  cat.concat(raw).forEach(function(v){const k=firmKey(v);if(k&&keys.indexOf(k)<0)keys.push(k)});
+  // Une entree par enseigne effectivement presente, nommee comme au formulaire.
+  const groups={};
+  raw.forEach(function(v){
+    const k=firmKey(v); if(!k)return;
+    const r=firmRoot(k,keys);
+    if(!groups[r])groups[r]={key:r,name:String(v).trim()};
+  });
+  cat.forEach(function(v){
+    const r=firmRoot(firmKey(v),keys);
+    if(groups[r])groups[r].name=String(v).trim();   // l'orthographe du formulaire prime
+  });
+  const idx={sig:sig,keys:keys,list:Object.keys(groups).map(function(k){return groups[k]})
+    .sort(function(a,b){return a.name.localeCompare(b.name)})};
+  _firmCache=idx; return idx;
+}
+function goalFirms(){return firmIndex().list}
+function firmGroupOf(v){const idx=firmIndex();return firmRoot(firmKey(v),idx.keys)}
 function goalSizes(){
   const data=getUserData()||{}, seen={};
   Object.values(data.accounts||{}).forEach(function(a){const n=Number(a.size)||0;if(n)seen[n]=1});
   return Object.keys(seen).map(Number).sort(function(a,b){return a-b});
 }
 function goalMatch(g,firm,size){
-  if(g.firm&&firmKey(firm)!==g.firm)return false;
+  if(g.firm&&firmGroupOf(firm)!==g.firm)return false;
   if(g.size&&Number(size||0)!==Number(g.size))return false;
   return true;
 }
@@ -5877,10 +5934,12 @@ var selWeek=null, selMonth=null;
 function curWeek(){return selWeek||mondayOf(new Date())}
 function curMonth(){return selMonth||todayISO().slice(0,7)}
 function periodKey(period){return period==='week'?curWeek():curMonth()}
+// Une semaine de trading tient en cinq jours : lundi au vendredi.
+const WEEK_DAYS=5;
 function periodRange(period,key){
   if(period==='week'){
     const k=key||curWeek();
-    const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+6);
+    const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+WEEK_DAYS-1);
     return {from:k,to:isoDay(e),
       label:'du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
   }
@@ -5914,39 +5973,54 @@ function periodDays(period,key){
   while(d<=end){out.push(isoDay(d)); d.setDate(d.getDate()+1)}
   return out;
 }
+// A quelle journee de la periode revient une date. Le week-end n'est pas une
+// journee de trading, mais ce qui y tombe — un payout du samedi, une note du
+// dimanche — ne doit pas disparaitre : il revient au vendredi.
+function goalBucket(g,days,k){
+  if(!k||!days.length)return null;
+  if(days.indexOf(k)>=0)return k;
+  if(g.period!=='week')return null;
+  const last=days[days.length-1];
+  const sun=isoDay(new Date(new Date(last+'T00:00:00').getTime()+2*86400000));
+  return (k>last&&k<=sun)?last:null;
+}
 // La valeur de chaque jour de la periode. Vide pour une mesure d'etat.
 function goalSeries(g){
   const src=goalSrc(g.source), days=periodDays(g.period,g.periodKey), out={};
   days.forEach(function(k){out[k]=0});
   if(src.kind==='stock')return out;
+  if(!days.length)return out;
   if(src.kind==='log'){
     const log=g.log||{};
-    days.forEach(function(k){out[k]=Number(log[k])||0});
+    Object.keys(log).forEach(function(k){
+      const b=goalBucket(g,days,k);
+      if(b)out[b]+=Number(log[k])||0;
+    });
     return out;
   }
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  const hit=function(k){return Object.prototype.hasOwnProperty.call(out,k)};
+  const at=function(k){return goalBucket(g,days,k)};
   if(g.source==='payout'||g.source==='net')
     data.accounting.payouts.forEach(function(r){
-      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=Number(r.amount)||0});
+      const b=at(r.date); if(b&&goalMatch(g,r.propfirm,0))out[b]+=Number(r.amount)||0});
   if(g.source==='expense'||g.source==='net')
     data.accounting.expenses.forEach(function(r){
-      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=(g.source==='net'?-1:1)*(Number(r.price)||0)});
+      const b=at(r.date); if(b&&goalMatch(g,r.propfirm,0))out[b]+=(g.source==='net'?-1:1)*(Number(r.price)||0)});
   if(g.source==='bought')
     data.accounting.expenses.forEach(function(r){
-      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=1});
+      const b=at(r.date); if(b&&goalMatch(g,r.propfirm,0))out[b]+=1});
   if(g.source==='passed'||g.source==='blown'){
     const f=g.source==='passed'?'passedAt':'blownAt';
     Object.values(data.accounts||{}).forEach(function(a){
-      const k=(a[f]||'').slice(0,10);
-      if(hit(k)&&goalMatch(g,a.propFirm,a.size))out[k]+=1});
+      const b=at((a[f]||'').slice(0,10));
+      if(b&&goalMatch(g,a.propFirm,a.size))out[b]+=1});
   }
   if(g.source==='discipline'||g.source==='noted')
     Object.keys(data.risk.days).forEach(function(k){
-      if(!hit(k))return;
-      if(g.source==='noted'){out[k]+=1;return}
+      const b=at(k); if(!b)return;
+      if(g.source==='noted'){out[b]+=1;return}
       const rec=data.risk.days[k], sc=riskScore(k);
-      if(rec.verdict==='ok'||(!rec.verdict&&sc.total>0&&sc.done===sc.total))out[k]+=1});
+      if(rec.verdict==='ok'||(!rec.verdict&&sc.total>0&&sc.done===sc.total))out[b]+=1});
   return out;
 }
 function goalValue(g){
@@ -5996,6 +6070,7 @@ async function setGoalDay(id,iso,v){
   const g=data.goals.find(function(x){return x.id===id});
   if(!g)return;
   if(!g.log)g.log={};
+  iso=goalBucket(g,periodDays(g.period,g.periodKey),iso)||iso;
   const n=parseFloat(v);
   if(!n)delete g.log[iso]; else g.log[iso]=n;
   goalDayOpen[id]=null;
@@ -6046,9 +6121,10 @@ function goalCard(g){
         +'onkeydown="if(event.key===\'Enter\')this.blur()" '
         +'onblur="setGoalDay(\''+g.id+'\',\''+ok+'\',this.value)"/></div>';
     }
-    const inPer=keys.indexOf(t)>=0;
-    const shortcut=(editable&&inPer)
-      ?'<button class="goal-today" onclick="openGoalDay(\''+g.id+'\',\''+t+'\')">+ aujourd\'hui</button>':'';
+    const cible=goalBucket(g,keys,t);
+    const shortcut=(editable&&cible)
+      ?'<button class="goal-today" onclick="openGoalDay(\''+g.id+'\',\''+cible+'\')">+ '
+        +(cible===t?'aujourd\'hui':'vendredi')+'</button>':'';
     trace='<div class="goal-trace">'
       +'<div class="goal-trace-hd"><span>Jour par jour</span>'
       +shortcut
@@ -6160,9 +6236,10 @@ function goalSplit(g){
 function goalHint(g,src,fname){
   const R=periodRange(g.period,g.periodKey);
   const port=(g.firm?' chez '+(fname||g.firm):'')+(g.size?' en $'+(g.size/1000)+'K':'');
+  const sem=g.period==='week'?' Semaine de trading : 5 jours, lundi au vendredi — ce qui tombe le week-end est rattaché au vendredi.':'';
   if(src.kind==='stock')return src.name+port+', comptés à l\'instant — indépendant de la période.';
-  if(src.kind==='log')return 'Valeur saisie à la main, jour par jour : clique une barre de la trace pour renseigner un jour.';
-  return src.name+port+', cumulés '+R.label+'.';
+  if(src.kind==='log')return 'Valeur saisie à la main, jour par jour : clique une barre de la trace pour renseigner un jour.'+sem;
+  return src.name+port+', cumulés '+R.label+'.'+sem;
 }
 
 function renderGoals(){
@@ -6173,6 +6250,7 @@ function renderGoals(){
   data.goals.forEach(function(g){
     if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(new Date()):todayISO().slice(0,7);patched=true}
     if(g.firm===undefined){g.firm='';patched=true}
+    if(g.firm){const r=firmRoot(g.firm,firmIndex().keys);if(r!==g.firm){g.firm=r;patched=true}}
     if(g.size===undefined){g.size=0;patched=true}
     if(!g.dir){g.dir=goalSrc(g.source).dir;patched=true}
     if(g.source==='manual'&&!g.log){
@@ -6270,10 +6348,18 @@ function renderCalendar(){
   const pay={}, dep={};
   data.accounting.payouts.forEach(function(r){pay[r.date]=(pay[r.date]||0)+(Number(r.amount)||0)});
   data.accounting.expenses.forEach(function(r){dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0)});
+  // Challenges validés et comptes cramés — les comptes archivés comptent aussi,
+  // c'est meme la qu'ils finissent une fois l'evenement passe.
+  const pass={}, blow={};
+  Object.entries(data.accounts||{}).forEach(function(e){
+    const name=e[0], a=e[1], nom=a.displayName||name;
+    const p=(a.passedAt||'').slice(0,10); if(p)(pass[p]=pass[p]||[]).push(nom);
+    const c=(a.blownAt||'').slice(0,10);  if(c)(blow[c]=blow[c]||[]).push(nom);
+  });
 
   const first=new Date(y,m-1,1), last=new Date(y,m,0);
   const start=new Date(first); start.setDate(start.getDate()-((first.getDay()+6)%7));
-  var html='', cur=new Date(start), mPay=0, mDep=0, mDays=0;
+  var html='', cur=new Date(start), mPay=0, mDep=0, mDays=0, mPass=0, mBlow=0;
   while(cur<=last||((cur.getDay()+6)%7)!==0){
     html+='<div class="cal-row">';
     const wkIso=isoDay(cur);
@@ -6283,9 +6369,15 @@ function renderCalendar(){
       const rec=data.risk.days[iso];
       const v=rec?(rec.verdict||(riskScore(iso).total&&riskScore(iso).done===riskScore(iso).total?'ok':'')):'';
       const vp=pay[iso]||0, vd=dep[iso]||0;
-      if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++}
-      html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+(rec?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+iso+'">'+
+      const vps=pass[iso]||[], vbs=blow[iso]||[];
+      if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++;mPass+=vps.length;mBlow+=vbs.length}
+      const info=[iso]
+        .concat(vps.map(function(n){return '✓ '+n+' validé'}))
+        .concat(vbs.map(function(n){return '✗ '+n+' cramé'})).join('\n');
+      html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+((rec||vps.length||vbs.length)?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+esc(info)+'">'+
         '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
+        vps.map(function(n){return '<div class="cal-ev pass">✓ '+esc(n)+'</div>'}).join('')+
+        vbs.map(function(n){return '<div class="cal-ev blow">✗ '+esc(n)+'</div>'}).join('')+
         (vp?'<div class="cal-pl up">+'+Math.round(vp)+'</div>':'')+
         (vd?'<div class="cal-pl down">−'+Math.round(vd)+'</div>':'')+
         '<div class="cal-m">'+
@@ -6305,7 +6397,9 @@ function renderCalendar(){
     '<div class="cal-s"><span>Jours avec mouvement</span><b>'+mDays+'</b></div>'+
     '<div class="cal-s"><span>Payouts</span><b class="up">'+money(mPay)+'</b></div>'+
     '<div class="cal-s"><span>Dépenses</span><b class="down">'+money(mDep)+'</b></div>'+
-    '<div class="cal-s"><span>Net réel</span><b class="'+(net>=0?'up':'down')+'">'+money(net)+'</b></div>';
+    '<div class="cal-s"><span>Net réel</span><b class="'+(net>=0?'up':'down')+'">'+money(net)+'</b></div>'+
+    '<div class="cal-s"><span>Challenges validés</span><b class="'+(mPass?'up':'')+'">'+mPass+'</b></div>'+
+    '<div class="cal-s"><span>Comptes cramés</span><b class="'+(mBlow?'down':'')+'">'+mBlow+'</b></div>';
 }
 // Une case mene a sa journee de Risk Management, creee au besoin.
 async function calOpen(iso){
