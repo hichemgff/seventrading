@@ -1119,39 +1119,115 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .rm-sw.on{background:var(--green-dim);border-color:var(--green);color:var(--green)}
 
 /* ─── Objectifs ─── */
-.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:15px}
-.goal{border:1px solid rgba(212,175,55,.16);border-radius:2px;padding:17px 19px;position:relative;overflow:hidden;
-  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));transition:all .2s}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.goal{border:1px solid rgba(212,175,55,.16);border-radius:3px;position:relative;overflow:hidden;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));transition:border-color .2s}
 .goal::after{content:'';position:absolute;top:-1px;left:-1px;width:13px;height:13px;
   border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.6}
 .goal:hover{border-color:rgba(212,175,55,.38)}
-.goal.done{border-color:rgba(34,197,94,.4)}
-.goal.done::after{border-color:var(--green)}
-.goal-top{display:flex;align-items:center;gap:8px}
+.goal.done{border-color:rgba(13,148,136,.45)}
+.goal.done::after{border-color:#14B8A6}
+.goal.over{border-color:rgba(229,72,77,.45)}
+.goal.over::after{border-color:var(--red)}
+
+.goal-top{display:flex;align-items:center;gap:6px;padding:14px 15px 0}
 .goal-name{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:2px;padding:3px 5px;
-  font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.6px;color:var(--gold-lit);
+  font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gold-lit);
   text-transform:uppercase;outline:none}
 .goal-name:hover{border-color:var(--hud-border2)}
 .goal-name:focus{border-color:var(--gold);background:rgba(212,175,55,.06)}
-.goal-fig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:13px;font-family:'Share Tech Mono',monospace}
-.goal-fig b{font-size:26px;color:var(--text)}
-.goal.done .goal-fig b{color:var(--green)}
+.goal-gear{background:transparent;border:1px solid transparent;border-radius:2px;color:var(--muted);
+  font-size:12px;line-height:1;padding:4px 6px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.goal-gear:hover{color:var(--gold);border-color:var(--hud-border2)}
+.goal-gear.on{color:var(--gold);border-color:var(--gold);background:rgba(212,175,55,.08)}
+
+.goal-scope{display:flex;flex-wrap:wrap;gap:5px;padding:5px 15px 0 20px}
+.goal-chip{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--hud-border2);border-radius:2px;padding:2px 6px;white-space:nowrap}
+.goal-chip.key{color:var(--gold);border-color:rgba(212,175,55,.3)}
+
+.goal-body{padding:12px 15px 15px}
+.goal-fig{display:flex;align-items:baseline;gap:7px;font-family:'Share Tech Mono',monospace}
+.goal-fig b{font-size:29px;line-height:1;color:var(--text)}
+.goal.done .goal-fig b{color:#2DD4BF}
+.goal.over .goal-fig b{color:var(--red)}
 .goal-fig span{font-size:13px;color:var(--muted)}
-.goal-ok{font-family:var(--font-ui);font-style:normal;font-size:8px;font-weight:700;letter-spacing:1.4px;
-  color:var(--green);background:var(--green-dim);border:1px solid var(--green);padding:2px 7px;border-radius:2px;
-  text-transform:uppercase;margin-left:auto}
-.goal-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:12px}
-.goal-bar-fill{height:100%;background:var(--gold-grad);border-radius:2px;transition:width .4s}
-.goal.done .goal-bar-fill{background:linear-gradient(90deg,#0D9488,#22C55E)}
-.goal-cfg{display:flex;align-items:center;gap:7px;margin-top:13px}
-.goal-sel{flex:1;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--hud-border2);color:var(--text);
+.goal-pct{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--gold)}
+.goal.done .goal-pct{color:#2DD4BF}
+.goal.over .goal-pct{color:var(--red)}
+.goal-bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-top:11px}
+.goal-bar-fill{height:100%;background:var(--gold-grad);border-radius:3px;transition:width .4s}
+.goal.done .goal-bar-fill{background:linear-gradient(90deg,#0D9488,#2DD4BF)}
+.goal.over .goal-bar-fill{background:linear-gradient(90deg,#9B2C2F,var(--red))}
+
+/* trace jour par jour */
+.goal-trace{margin-top:14px}
+.goal-trace-hd{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;font-family:var(--font-ui);font-size:7.5px;
+  font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.goal-trace-hd>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-trace-hd i{flex:0 0 auto;font-style:normal;margin-left:auto;white-space:nowrap;color:var(--gold);
+  letter-spacing:.5px;font-family:'Share Tech Mono',monospace;font-size:9px}
+.goal-today{flex:0 0 auto;font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;white-space:nowrap;color:var(--gold);background:rgba(212,175,55,.08);
+  border:1px solid var(--hud-border);border-radius:2px;padding:3px 7px;margin-left:auto;cursor:pointer;transition:all .15s}
+.goal-today:hover{border-color:var(--gold);background:rgba(212,175,55,.16)}
+.goal-today+i{margin-left:9px}
+.goal-days{display:flex;align-items:flex-end;gap:2px;height:34px;padding-bottom:1px;border-bottom:1px solid var(--hud-border2)}
+.goal-day{flex:1;min-width:3px;position:relative;height:100%;display:flex;align-items:flex-end;
+  background:none;border:0;padding:0;cursor:default}
+.goal-day i{display:block;width:100%;background:rgba(212,175,55,.16);border-radius:1px 1px 0 0;min-height:2px;transition:background .15s}
+.goal-day.has i{background:var(--gold)}
+.goal-day.neg i{background:var(--red)}
+.goal-day.today::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--gold-lit)}
+.goal-day.edit i{background:var(--gold-white)}
+.goal.can-edit .goal-day{cursor:pointer}
+.goal.can-edit .goal-day:hover i{background:var(--gold-lit)}
+.goal-scale{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:var(--muted);letter-spacing:.5px;margin-top:4px}
+
+.goal-edit{display:flex;align-items:center;gap:7px;margin-top:9px;padding:8px 9px;border:1px solid var(--gold);
+  border-radius:2px;background:rgba(212,175,55,.06)}
+.goal-edit label{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold-lit)}
+.goal-edit .goal-in{flex:1;width:auto}
+
+.goal-pace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px;
+  padding-top:11px;border-top:1px solid var(--hud-border2)}
+.goal-pace div{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);min-width:0}
+.goal-pace div b{display:block;font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400;
+  letter-spacing:.5px;text-transform:none;color:var(--text);margin-top:2px}
+.goal-pace div b.ok{color:#2DD4BF}
+.goal-pace div b.warn{color:var(--red)}
+
+.goal-split{margin-top:12px;padding-top:10px;border-top:1px solid var(--hud-border2)}
+.goal-split-hd{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.goal-split-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+.goal-split-row span{flex:0 0 104px;font-family:'Rajdhani',sans-serif;font-size:11.5px;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-split-row i{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.goal-split-row i em{display:block;height:100%;background:var(--gold);border-radius:2px}
+.goal-split-row b{flex:0 0 auto;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:400;color:var(--gold-lit)}
+
+/* panneau de configuration */
+.goal-cfg{border-top:1px solid var(--hud-border2);background:rgba(0,0,0,.3);padding:13px 15px 15px}
+.goal-row{display:flex;align-items:center;gap:9px;margin-top:9px}
+.goal-row:first-child{margin-top:0}
+.goal-row>label{flex:0 0 74px;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--muted)}
+.goal-sel{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--hud-border2);color:var(--text);
   font-family:'Rajdhani',sans-serif;font-size:12.5px;padding:6px 8px;border-radius:2px;outline:none}
 .goal-sel:focus{border-color:var(--gold)}
-.goal-in{width:78px;background:rgba(0,0,0,.28);border:1px solid var(--hud-border2);color:var(--gold-lit);
+.goal-in{width:92px;background:rgba(0,0,0,.35);border:1px solid var(--hud-border2);color:var(--gold-lit);
   font-family:'Share Tech Mono',monospace;font-size:12.5px;padding:6px 8px;border-radius:2px;outline:none;text-align:right}
 .goal-in:focus{border-color:var(--gold)}
-.goal-auto{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;color:var(--muted);
-  text-transform:uppercase;padding:6px 8px;border:1px dashed var(--hud-border2);border-radius:2px}
+.goal-dir{display:flex;gap:6px;flex:1}
+.goal-dir button{flex:1;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  padding:6px 4px;border-radius:2px;cursor:pointer;background:transparent;border:1px solid var(--hud-border2);color:var(--muted);transition:all .15s}
+.goal-dir button:hover{border-color:var(--hud-border);color:var(--text)}
+.goal-dir button.on{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.09)}
+.goal-hint{font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--muted);line-height:1.45;margin-top:10px;
+  padding-top:9px;border-top:1px dashed var(--hud-border2)}
 @media(max-width:640px){.rm-hero{gap:20px}.rm-gauge{width:96px;height:96px}}
 
 .rm-add{margin-left:auto;display:flex;align-items:center;gap:9px}
@@ -5750,16 +5826,51 @@ function delRiskRule(id){
 
 /* ══════════════════════════════════════════════════════════════════
    OBJECTIFS — par semaine et par mois
-   Chaque objectif se branche sur une mesure deja tenue par l'app, ou
-   se suit a la main. Rien a ressaisir quand la donnee existe deja.
+   Un objectif se definit en quatre traits : la mesure, sa portee
+   (prop firm, taille de compte), le sens et la cible. La mesure est
+   tiree des donnees deja tenues par l'app — registres, comptes,
+   journees de risk — ou saisie a la main jour par jour.
    ══════════════════════════════════════════════════════════════════ */
+// kind flow : cumul sur la periode, donc une trace jour par jour.
+// kind stock : etat a l'instant, sans trace (ex. comptes financés ouverts).
 const GOAL_SOURCES=[
-  {id:'manual', name:'Manuel',              unit:''},
-  {id:'payout', name:'Payouts encaissés',   unit:'$'},
-  {id:'passed', name:'Challenges validés',  unit:''},
-  {id:'funded', name:'Comptes financés',    unit:''},
-  {id:'expense',name:'Dépenses',            unit:'$'}
+  {id:'manual',    name:'Saisie manuelle',        unit:'',  kind:'log',   firm:false,size:false,dir:'up'},
+  {id:'payout',    name:'Payouts encaissés',      unit:'$', kind:'flow',  firm:true, size:false,dir:'up'},
+  {id:'expense',   name:'Dépenses',               unit:'$', kind:'flow',  firm:true, size:false,dir:'down'},
+  {id:'net',       name:'Net réel (payouts − dép.)',unit:'$',kind:'flow', firm:true, size:false,dir:'up'},
+  {id:'bought',    name:'Comptes achetés',        unit:'',  kind:'flow',  firm:true, size:false,dir:'up'},
+  {id:'passed',    name:'Challenges validés',     unit:'',  kind:'flow',  firm:true, size:true, dir:'up'},
+  {id:'blown',     name:'Comptes cramés',         unit:'',  kind:'flow',  firm:true, size:true, dir:'down'},
+  {id:'funded',    name:'Comptes financés ouverts',unit:'', kind:'stock', firm:true, size:true, dir:'up'},
+  {id:'active',    name:'Comptes en cours',       unit:'',  kind:'stock', firm:true, size:true, dir:'up'},
+  {id:'discipline',name:'Journées 100 % respectées',unit:'',kind:'flow',  firm:false,size:false,dir:'up'},
+  {id:'noted',     name:'Journées notées',        unit:'',  kind:'flow',  firm:false,size:false,dir:'up'}
 ];
+function goalSrc(id){return GOAL_SOURCES.find(function(s){return s.id===id})||GOAL_SOURCES[0]}
+
+// Les prop firms s'ecrivent differemment d'une saisie a l'autre
+// (« TAKEPROFITTRADER », « TakeProfitTrader ») : on compare a plat.
+function firmKey(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function goalFirms(){
+  const data=ensureAccountingShape(getUserData()||{}), seen={}, out=[];
+  const add=function(v){
+    const k=firmKey(v); if(!k||seen[k])return; seen[k]=1; out.push({key:k,name:String(v).trim()});
+  };
+  Object.values(data.accounts||{}).forEach(function(a){add(a.propFirm)});
+  data.accounting.expenses.forEach(function(r){add(r.propfirm)});
+  data.accounting.payouts.forEach(function(r){add(r.propfirm)});
+  return out.sort(function(a,b){return a.name.localeCompare(b.name)});
+}
+function goalSizes(){
+  const data=getUserData()||{}, seen={};
+  Object.values(data.accounts||{}).forEach(function(a){const n=Number(a.size)||0;if(n)seen[n]=1});
+  return Object.keys(seen).map(Number).sort(function(a,b){return a-b});
+}
+function goalMatch(g,firm,size){
+  if(g.firm&&firmKey(firm)!==g.firm)return false;
+  if(g.size&&Number(size||0)!==Number(g.size))return false;
+  return true;
+}
 // La periode affichee est choisie par l'utilisateur ; par defaut, la courante.
 function mondayOf(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return isoDay(x)}
 var selWeek=null, selMonth=null;
@@ -5796,26 +5907,279 @@ function pickPeriod(period,v){
   else selMonth=v;
   renderGoals();
 }
-function goalValue(g){
-  if(g.source==='manual')return Number(g.current)||0;
-  const R=periodRange(g.period,g.periodKey), data=ensureAccountingShape(getUserData()||{});
-  const inR=function(d){return d&&d>=R.from&&d<=R.to};
-  if(g.source==='payout')
-    return data.accounting.payouts.filter(function(r){return inR(r.date)}).reduce(function(a,r){return a+(Number(r.amount)||0)},0);
-  if(g.source==='expense')
-    return data.accounting.expenses.filter(function(r){return inR(r.date)}).reduce(function(a,r){return a+(Number(r.price)||0)},0);
-  if(g.source==='passed')
-    return Object.values(data.accounts||{}).filter(function(a){return a.passedAt&&inR(a.passedAt.slice(0,10))}).length;
-  if(g.source==='funded')
-    return Object.values(data.accounts||{}).filter(function(a){return (a.phase||'')==='funded'&&(a.state||'active')==='active'}).length;
-  return 0;
+// Liste des jours de la periode, dans l'ordre.
+function periodDays(period,key){
+  const R=periodRange(period,key), out=[];
+  var d=new Date(R.from+'T00:00:00'), end=new Date(R.to+'T00:00:00');
+  while(d<=end){out.push(isoDay(d)); d.setDate(d.getDate()+1)}
+  return out;
 }
+// La valeur de chaque jour de la periode. Vide pour une mesure d'etat.
+function goalSeries(g){
+  const src=goalSrc(g.source), days=periodDays(g.period,g.periodKey), out={};
+  days.forEach(function(k){out[k]=0});
+  if(src.kind==='stock')return out;
+  if(src.kind==='log'){
+    const log=g.log||{};
+    days.forEach(function(k){out[k]=Number(log[k])||0});
+    return out;
+  }
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  const hit=function(k){return Object.prototype.hasOwnProperty.call(out,k)};
+  if(g.source==='payout'||g.source==='net')
+    data.accounting.payouts.forEach(function(r){
+      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=Number(r.amount)||0});
+  if(g.source==='expense'||g.source==='net')
+    data.accounting.expenses.forEach(function(r){
+      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=(g.source==='net'?-1:1)*(Number(r.price)||0)});
+  if(g.source==='bought')
+    data.accounting.expenses.forEach(function(r){
+      if(hit(r.date)&&goalMatch(g,r.propfirm,0))out[r.date]+=1});
+  if(g.source==='passed'||g.source==='blown'){
+    const f=g.source==='passed'?'passedAt':'blownAt';
+    Object.values(data.accounts||{}).forEach(function(a){
+      const k=(a[f]||'').slice(0,10);
+      if(hit(k)&&goalMatch(g,a.propFirm,a.size))out[k]+=1});
+  }
+  if(g.source==='discipline'||g.source==='noted')
+    Object.keys(data.risk.days).forEach(function(k){
+      if(!hit(k))return;
+      if(g.source==='noted'){out[k]+=1;return}
+      const rec=data.risk.days[k], sc=riskScore(k);
+      if(rec.verdict==='ok'||(!rec.verdict&&sc.total>0&&sc.done===sc.total))out[k]+=1});
+  return out;
+}
+function goalValue(g){
+  const src=goalSrc(g.source);
+  if(src.kind==='stock'){
+    const data=getUserData()||{};
+    return Object.values(data.accounts||{}).filter(function(a){
+      if((a.state||'active')!=='active')return false;
+      if(g.source==='funded'&&(a.phase||'')!=='funded')return false;
+      return goalMatch(g,a.propFirm,a.size);
+    }).length;
+  }
+  const s=goalSeries(g); var t=0;
+  Object.keys(s).forEach(function(k){t+=s[k]});
+  return t;
+}
+// Deux repères : ce qui reste a faire, et le rythme que ça impose.
+function goalPace(g){
+  const days=periodDays(g.period,g.periodKey), t=todayISO();
+  const total=days.length;
+  const elapsed=days.filter(function(d){return d<=t}).length;
+  const left=days.filter(function(d){return d>=t}).length;
+  return {total:total,elapsed:Math.min(elapsed,total),left:left,current:elapsed>0&&left>0};
+}
+function goalDone(g){
+  const tgt=Number(g.target)||0, val=goalValue(g);
+  if(tgt<=0)return false;
+  // Un plafond n'est tenu qu'une fois la periode close : avant, rien n'est acquis.
+  if(g.dir==='down')return val<=tgt&&todayISO()>periodRange(g.period,g.periodKey).to;
+  return val>=tgt;
+}
+function goalOver(g){
+  const tgt=Number(g.target)||0;
+  return g.dir==='down'&&tgt>0&&goalValue(g)>tgt;
+}
+
+var goalCfgOpen={}, goalDayOpen={};
+function toggleGoalCfg(id){goalCfgOpen[id]=!goalCfgOpen[id];renderGoals()}
+function openGoalDay(id,iso){
+  goalDayOpen[id]=(goalDayOpen[id]===iso)?null:iso;
+  renderGoals();
+  const el=document.getElementById('gd-'+id);
+  if(el){el.focus();el.select()}
+}
+async function setGoalDay(id,iso,v){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  const g=data.goals.find(function(x){return x.id===id});
+  if(!g)return;
+  if(!g.log)g.log={};
+  const n=parseFloat(v);
+  if(!n)delete g.log[iso]; else g.log[iso]=n;
+  goalDayOpen[id]=null;
+  await saveUserData(data); renderGoals();
+}
+
+function goalCard(g){
+  const src=goalSrc(g.source);
+  const val=goalValue(g), tgt=Number(g.target)||0;
+  const done=goalDone(g), over=goalOver(g);
+  const fmtv=function(v){return src.unit==='$'?money(v):(Math.round(v*100)/100).toLocaleString('fr-FR')};
+  const pct=tgt>0?Math.max(0,Math.min(100,(g.dir==='down'?(tgt?val/tgt:0):val/tgt)*100)):0;
+  const P=goalPace(g);
+  const firms=goalFirms(), sizes=goalSizes();
+  const fname=(firms.find(function(f){return f.key===g.firm})||{}).name;
+
+  // portee : ce que l'objectif compte exactement, en clair.
+  var chips='<span class="goal-chip key">'+esc(src.name)+'</span>';
+  if(g.firm)chips+='<span class="goal-chip">'+esc(fname||g.firm)+'</span>';
+  if(g.size)chips+='<span class="goal-chip">$'+(g.size/1000)+'K</span>';
+  chips+='<span class="goal-chip">'+(g.dir==='down'?'max':'min')+' '+fmtv(tgt)+'</span>';
+
+  // trace jour par jour
+  var trace='';
+  if(src.kind!=='stock'){
+    const s=goalSeries(g), keys=Object.keys(s).sort();
+    var max=0; keys.forEach(function(k){if(Math.abs(s[k])>max)max=Math.abs(s[k])});
+    const t=todayISO(), editable=src.kind==='log';
+    const bars=keys.map(function(k){
+      const v=s[k], h=max>0?Math.max(6,Math.abs(v)/max*100):2;
+      const cls=(v?(v<0?'goal-day has neg':'goal-day has'):'goal-day')
+        +(k===t?' today':'')+(goalDayOpen[g.id]===k?' edit':'');
+      const d=new Date(k+'T00:00:00');
+      const ttl=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+fmtv(v);
+      return '<button class="'+cls+'" title="'+esc(ttl)+'"'
+        +(editable?' onclick="openGoalDay(\''+g.id+'\',\''+k+'\')"':' disabled')
+        +'><i style="height:'+h.toFixed(1)+'%"></i></button>';
+    }).join('');
+    const R=periodRange(g.period,g.periodKey);
+    const shortD=function(iso){const d=new Date(iso+'T00:00:00');
+      return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+    var edit='';
+    const ok=goalDayOpen[g.id];
+    if(editable&&ok){
+      const cur=(g.log&&g.log[ok])||'';
+      edit='<div class="goal-edit"><label>'+esc(shortD(ok))+'</label>'
+        +'<input class="goal-in" id="gd-'+g.id+'" type="number" step="any" value="'+cur+'" '
+        +'onkeydown="if(event.key===\'Enter\')this.blur()" '
+        +'onblur="setGoalDay(\''+g.id+'\',\''+ok+'\',this.value)"/></div>';
+    }
+    const inPer=keys.indexOf(t)>=0;
+    const shortcut=(editable&&inPer)
+      ?'<button class="goal-today" onclick="openGoalDay(\''+g.id+'\',\''+t+'\')">+ aujourd\'hui</button>':'';
+    trace='<div class="goal-trace">'
+      +'<div class="goal-trace-hd"><span>Jour par jour</span>'
+      +shortcut
+      +'<i>'+keys.filter(function(k){return s[k]}).length+' j actifs</i></div>'
+      +'<div class="goal-days">'+bars+'</div>'
+      +'<div class="goal-scale"><span>'+esc(shortD(R.from))+'</span><span>'+esc(shortD(R.to))+'</span></div>'
+      +edit+'</div>';
+  }else{
+    trace='<div class="goal-trace"><div class="goal-trace-hd"><span>État instantané</span></div>'
+      +'<div class="goal-scale" style="margin-top:0">'
+      +'<span>Mesuré maintenant, pas cumulé sur la période</span></div></div>';
+  }
+
+  // rythme et projection
+  var pace='';
+  const rest=tgt-val;
+  if(tgt>0){
+    // Depasser une cible basse est un echec, depasser une cible haute une reussite.
+    const lbl=g.dir==='down'?(rest<0?'Dépassement':'Marge'):(rest>0?'Reste':'Avance');
+    const cls=g.dir==='down'?(rest<0?'warn':''):(rest>0?'':'ok');
+    pace+='<div>'+lbl+'<b class="'+cls+'">'+fmtv(Math.abs(rest))+'</b></div>';
+  }
+  if(src.kind!=='stock'&&P.left>0&&tgt>0&&rest>0){
+    pace+='<div>'+(g.dir==='down'?'Rythme max':'Rythme requis')+'<b>'+fmtv(rest/P.left)+' / j</b></div>';
+  }
+  // Periode close : la valeur est le resultat, projeter n'a plus de sens.
+  if(src.kind!=='stock'&&P.left>0&&P.elapsed>0&&val!==0){
+    const proj=val/P.elapsed*P.total;
+    const good=g.dir==='down'?(tgt>0&&proj<=tgt):(tgt>0&&proj>=tgt);
+    pace+='<div>Projection<b class="'+(tgt>0?(good?'ok':'warn'):'')+'">'+fmtv(proj)+'</b></div>';
+  }
+  pace+='<div>Jours restants<b>'+P.left+' / '+P.total+'</b></div>';
+
+  // detail par prop firm
+  var split='';
+  const parts=goalSplit(g);
+  if(parts.length>1){
+    var mx=0; parts.forEach(function(r){if(Math.abs(r.val)>mx)mx=Math.abs(r.val)});
+    split='<div class="goal-split"><div class="goal-split-hd">Par prop firm</div>'
+      +parts.slice(0,5).map(function(r){
+        return '<div class="goal-split-row"><span>'+esc(r.name)+'</span>'
+          +'<i><em style="width:'+(mx?Math.abs(r.val)/mx*100:0).toFixed(0)+'%"></em></i>'
+          +'<b>'+fmtv(r.val)+'</b></div>';
+      }).join('')+'</div>';
+  }
+
+  // configuration
+  var cfg='';
+  if(goalCfgOpen[g.id]){
+    cfg='<div class="goal-cfg">'
+      +'<div class="goal-row"><label>Mesure</label><select class="goal-sel" onchange="editGoal(\''+g.id+'\',\'source\',this.value)">'
+      +GOAL_SOURCES.map(function(s){return '<option value="'+s.id+'"'+(s.id===g.source?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')
+      +'</select></div>';
+    if(src.firm){
+      cfg+='<div class="goal-row"><label>Prop firm</label><select class="goal-sel" onchange="editGoal(\''+g.id+'\',\'firm\',this.value)">'
+        +'<option value="">Toutes</option>'
+        +firms.map(function(f){return '<option value="'+esc(f.key)+'"'+(f.key===g.firm?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')
+        +'</select></div>';
+    }
+    if(src.size){
+      cfg+='<div class="goal-row"><label>Taille</label><select class="goal-sel" onchange="editGoal(\''+g.id+'\',\'size\',this.value)">'
+        +'<option value="0">Toutes</option>'
+        +sizes.map(function(n){return '<option value="'+n+'"'+(n===Number(g.size)?' selected':'')+'>$'+(n/1000)+'K</option>'}).join('')
+        +'</select></div>';
+    }
+    cfg+='<div class="goal-row"><label>Sens</label><div class="goal-dir">'
+      +'<button class="'+(g.dir!=='down'?'on':'')+'" onclick="editGoal(\''+g.id+'\',\'dir\',\'up\')">Atteindre au moins</button>'
+      +'<button class="'+(g.dir==='down'?'on':'')+'" onclick="editGoal(\''+g.id+'\',\'dir\',\'down\')">Ne pas dépasser</button>'
+      +'</div></div>'
+      +'<div class="goal-row"><label>Cible</label>'
+      +'<input class="goal-in" style="flex:1;width:auto" type="number" step="any" value="'+tgt+'" '
+      +'onchange="editGoal(\''+g.id+'\',\'target\',this.value)"/></div>'
+      +'<div class="goal-hint">'+esc(goalHint(g,src,fname))+'</div>'
+      +'</div>';
+  }
+
+  return '<div class="goal'+(done?' done':'')+(over?' over':'')+(src.kind==='log'?' can-edit':'')+'">'
+    +'<div class="goal-top">'
+      +'<input class="goal-name" value="'+esc(g.label)+'" onchange="editGoal(\''+g.id+'\',\'label\',this.value)"/>'
+      +'<button class="goal-gear'+(goalCfgOpen[g.id]?' on':'')+'" onclick="toggleGoalCfg(\''+g.id+'\')" title="Configurer">⚙</button>'
+      +'<button class="row-del" onclick="delGoal(\''+g.id+'\')" title="Supprimer">×</button>'
+    +'</div>'
+    +'<div class="goal-scope">'+chips+'</div>'
+    +'<div class="goal-body">'
+      +'<div class="goal-fig"><b>'+fmtv(val)+'</b><span>/ '+fmtv(tgt)+'</span>'
+        +'<span class="goal-pct">'+Math.round(pct)+' %</span></div>'
+      +'<div class="goal-bar"><div class="goal-bar-fill" style="width:'+pct.toFixed(0)+'%"></div></div>'
+      +trace
+      +'<div class="goal-pace">'+pace+'</div>'
+      +split
+    +'</div>'
+    +cfg
+  +'</div>';
+}
+// Quand la mesure depend des prop firms et qu'aucune n'est isolee, la carte
+// montre d'ou vient le chiffre : le detail par prop firm, du plus gros au plus petit.
+function goalSplit(g){
+  const src=goalSrc(g.source);
+  if(!src.firm||g.firm)return[];
+  return goalFirms().map(function(f){
+    const probe={};
+    Object.keys(g).forEach(function(k){probe[k]=g[k]});
+    probe.firm=f.key;
+    return {name:f.name,val:goalValue(probe)};
+  }).filter(function(r){return r.val!==0})
+    .sort(function(a,b){return Math.abs(b.val)-Math.abs(a.val)});
+}
+// Une phrase qui dit exactement ce que la carte compte.
+function goalHint(g,src,fname){
+  const R=periodRange(g.period,g.periodKey);
+  const port=(g.firm?' chez '+(fname||g.firm):'')+(g.size?' en $'+(g.size/1000)+'K':'');
+  if(src.kind==='stock')return src.name+port+', comptés à l\'instant — indépendant de la période.';
+  if(src.kind==='log')return 'Valeur saisie à la main, jour par jour : clique une barre de la trace pour renseigner un jour.';
+  return src.name+port+', cumulés '+R.label+'.';
+}
+
 function renderGoals(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
   // Objectifs d'avant la selection de periode : rattaches a la periode courante.
+  // Objectifs d'avant la portee : sens par defaut de leur mesure, saisie manuelle reportee au premier jour.
   var patched=false;
   data.goals.forEach(function(g){
     if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(new Date()):todayISO().slice(0,7);patched=true}
+    if(g.firm===undefined){g.firm='';patched=true}
+    if(g.size===undefined){g.size=0;patched=true}
+    if(!g.dir){g.dir=goalSrc(g.source).dir;patched=true}
+    if(g.source==='manual'&&!g.log){
+      g.log={};
+      if(Number(g.current)>0)g.log[periodRange(g.period,g.periodKey).from]=Number(g.current);
+      patched=true;
+    }
   });
   if(patched)saveUserData(data);
 
@@ -5826,7 +6190,7 @@ function renderGoals(){
     document.getElementById('gl-'+period+'-tag').textContent=isNow?'en cours':'';
     document.getElementById('gl-'+period+'-tag').className=isNow?'per-now-tag':'';
     const pick=document.getElementById('gl-'+period+'-pick');
-    if(pick&&document.activeElement!==pick)pick.value=period==='week'?key:key;
+    if(pick&&document.activeElement!==pick)pick.value=key;
 
     const list=data.goals.filter(function(g){return g.period===period&&g.periodKey===key});
     const host=document.getElementById('gl-'+period);
@@ -5834,55 +6198,42 @@ function renderGoals(){
       host.innerHTML='<div class="tbl-empty" style="grid-column:1/-1;border:1px solid var(--hud-border);border-radius:4px">Aucun objectif sur cette période — clique sur « + Objectif »</div>';
       return;
     }
-    host.innerHTML=list.map(function(g){
-      const src=GOAL_SOURCES.find(function(s){return s.id===g.source})||GOAL_SOURCES[0];
-      const val=goalValue(g), tgt=Number(g.target)||0;
-      const pctv=tgt>0?Math.max(0,Math.min(100,val/tgt*100)):0;
-      const done=tgt>0&&val>=tgt;
-      const fmtv=function(v){return src.unit==='$'?money(v):Math.round(v)};
-      return '<div class="goal'+(done?' done':'')+'">'+
-        '<div class="goal-top">'+
-          '<input class="goal-name" value="'+esc(g.label)+'" onchange="editGoal(\''+g.id+'\',\'label\',this.value)"/>'+
-          '<button class="row-del" onclick="delGoal(\''+g.id+'\')" title="Supprimer">×</button>'+
-        '</div>'+
-        '<div class="goal-fig"><b>'+fmtv(val)+'</b><span>/ '+fmtv(tgt)+'</span>'+(done?'<i class="goal-ok">✓ atteint</i>':'')+'</div>'+
-        '<div class="goal-bar"><div class="goal-bar-fill" style="width:'+pctv.toFixed(0)+'%"></div></div>'+
-        '<div class="goal-cfg">'+
-          '<select class="goal-sel" onchange="editGoal(\''+g.id+'\',\'source\',this.value)">'+
-            GOAL_SOURCES.map(function(s){return '<option value="'+s.id+'"'+(s.id===g.source?' selected':'')+'>'+s.name+'</option>'}).join('')+
-          '</select>'+
-          (g.source==='manual'
-            ?'<input class="goal-in" type="number" step="any" value="'+(Number(g.current)||0)+'" title="Valeur actuelle" onchange="editGoal(\''+g.id+'\',\'current\',this.value)"/>'
-            :'<span class="goal-auto">auto</span>')+
-          '<input class="goal-in" type="number" step="any" value="'+tgt+'" title="Objectif" onchange="editGoal(\''+g.id+'\',\'target\',this.value)"/>'+
-        '</div>'+
-      '</div>';
-    }).join('');
+    host.innerHTML=list.map(goalCard).join('');
   });
   const nb=document.getElementById('nav-goals');
   if(nb){
     const shown=data.goals.filter(function(g){return g.periodKey===periodKey(g.period)});
-    const hit=shown.filter(function(g){return (Number(g.target)||0)>0&&goalValue(g)>=g.target}).length;
+    const hit=shown.filter(goalDone).length;
     nb.textContent=shown.length?hit+'/'+shown.length:'—';
   }
 }
 async function addGoal(period){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
-  data.goals.push({id:uid(),period:period,periodKey:periodKey(period),
+  const id=uid();
+  data.goals.push({id:id,period:period,periodKey:periodKey(period),
     label:period==='week'?'Objectif de la semaine':'Objectif du mois',
-    source:'payout',target:0,current:0});
+    source:'payout',firm:'',size:0,dir:'up',target:0,current:0,log:{}});
+  goalCfgOpen[id]=true;   // un objectif neuf s'ouvre sur sa configuration
   await saveUserData(data); renderGoals();
 }
 async function editGoal(id,f,v){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
   const g=data.goals.find(function(x){return x.id===id});
   if(!g)return;
-  g[f]=(f==='target'||f==='current')?(parseFloat(v)||0):v;
+  g[f]=(f==='target'||f==='current'||f==='size')?(parseFloat(v)||0):v;
+  if(f==='source'){
+    const src=goalSrc(v);
+    if(!src.firm)g.firm='';
+    if(!src.size)g.size=0;
+    g.dir=src.dir;
+    if(src.kind==='log'&&!g.log)g.log={};
+  }
   await saveUserData(data); renderGoals();
 }
 async function delGoal(id){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
   data.goals=data.goals.filter(function(x){return x.id!==id});
+  delete goalCfgOpen[id]; delete goalDayOpen[id];
   await saveUserData(data); renderGoals();
 }
 
