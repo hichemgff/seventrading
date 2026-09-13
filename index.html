@@ -97,11 +97,6 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .login-user-badge .logout-btn{background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:5px 12px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s}
 .login-user-badge .logout-btn:hover{border-color:var(--red);color:var(--red)}
 
-.fj-wrapper{background:linear-gradient(180deg,rgba(26,14,6,0.9),rgba(10,6,4,0.9));border:1px solid var(--hud-border);border-radius:4px;padding:24px;margin-bottom:32px;position:relative;display:flex;gap:24px;justify-content:center;flex-wrap:wrap;min-height:200px}
-.fj-wrapper::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
-.fj-col{display:flex;flex-direction:column;align-items:center;gap:10px}
-.fj-col-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--cyan);letter-spacing:3px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--hud-border);width:100%;text-align:center}
-#financialjuice-eco-widget-container,#financialjuice-news-widget-container{max-width:100%}
 
 
 /* ONBOARDING */
@@ -1136,6 +1131,13 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .goal.over::after{border-color:var(--red)}
 
 .goal-top{display:flex;align-items:center;gap:6px;padding:14px 15px 0}
+.goal-grip{flex:0 0 auto;font-size:13px;line-height:1;letter-spacing:-2px;font-weight:700;color:var(--muted);
+  opacity:.3;cursor:grab;padding:2px 3px;border-radius:2px;transition:all .18s;user-select:none}
+.goal:hover .goal-grip{opacity:.7}
+.goal-grip:hover{opacity:1;color:var(--gold);background:rgba(212,175,55,.1)}
+.goal-grip:active{cursor:grabbing}
+.goal.is-dragging{opacity:.4}
+.goal.drop-target{box-shadow:0 0 0 2px var(--gold),0 0 20px var(--gold-glow)}
 .goal-name{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:2px;padding:3px 5px;
   font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gold-lit);
   text-transform:uppercase;outline:none}
@@ -1608,13 +1610,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
     <span class="nav-item-icon">◆</span> Objectifs <span class="nav-badge" id="nav-goals">—</span>
   </div>
   <div class="nav-sep"></div>
-  <div class="nav-item" data-view="macro" onclick="switchView('macro')">
-    <span class="nav-item-icon">◇</span> Macroéconomie
-  </div>
-  <div class="nav-item" data-view="technique" onclick="switchView('technique')">
-    <span class="nav-item-icon">◈</span> Analyse Technique
-  </div>
-  <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
   <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
     <span class="nav-item-icon">▤</span> Comptabilité Global
@@ -1916,92 +1911,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 </div>
 
 <!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
-<div class="view" id="view-macro">
-  <div class="container">
-    <div class="section-title">Macroéconomie — Financial Juice Live</div>
-    <div class="fj-wrapper">
-      <div class="fj-col">
-        <div class="fj-col-label">ECONOMIC CALENDAR</div>
-        <div id="financialjuice-eco-widget-container"></div>
-      </div>
-      <div class="fj-col">
-        <div class="fj-col-label">NEWS FEED</div>
-        <div id="financialjuice-news-widget-container"></div>
-      </div>
-      <div class="fj-col">
-        <div class="fj-col-label">VOICE SQUAWK</div>
-        <div id="financialjuice-voice-widget-container"></div>
-      </div>
-    </div>
-    <div class="section-title">Contexte du Jour</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Note macro / politique</span></div>
-      <div style="padding:16px 18px">
-        <textarea class="note-area" id="macro-note" placeholder="FOMC, CPI, NFP, discours, tensions géopolitiques… ce qui peut faire bouger le MNQ aujourd'hui." oninput="saveNote('macro',this.value)"></textarea>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ VIEW · ANALYSE TECHNIQUE ═══ -->
-<div class="view" id="view-technique">
-  <div class="container">
-    <div class="section-title">Analyse Technique — Setup Contrarien MNQ</div>
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <div class="metric-label">Amplitude Minimum</div>
-        <div style="display:flex;align-items:baseline;gap:6px">
-          <input class="setup-in" type="number" id="su-amp" oninput="saveSetupParam('amplitude',this.value)"/>
-          <span class="setup-unit">pts</span>
-        </div>
-        <div class="metric-sub">Mouvement requis avant de chercher une entrée</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-label">Dynamique Maximum</div>
-        <div style="display:flex;align-items:baseline;gap:6px">
-          <input class="setup-in" type="number" id="su-dyn" oninput="saveSetupParam('dynamique',this.value)"/>
-          <span class="setup-unit">min</span>
-        </div>
-        <div class="metric-sub">Durée max du mouvement pour être « rapide »</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-label">Matelas Minimum</div>
-        <div style="display:flex;align-items:baseline;gap:6px">
-          <input class="setup-in" type="number" id="su-mat" oninput="saveSetupParam('matelas',this.value)"/>
-          <span class="setup-unit">pts</span>
-        </div>
-        <div class="metric-sub">Correction du vendeur formant le matelas</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-label">Objectif par Scalp</div>
-        <div style="display:flex;align-items:baseline;gap:6px">
-          <input class="setup-in" type="number" id="su-tgt" oninput="saveSetupParam('objectif',this.value)"/>
-          <span class="setup-unit">pts</span>
-        </div>
-        <div class="metric-sub">Points visés sur chaque retracement</div>
-      </div>
-    </div>
-
-    <div class="section-title">Branches de l'Arbre — Entrées Successives</div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name">Plan DCA</span>
-        <span class="ledger-count" id="branch-count">0</span>
-        <button class="ledger-btn" onclick="addBranch()">+ Branche</button>
-      </div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-branches"></table></div>
-    </div>
-
-    <div class="section-title">Zones & Niveaux</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Notes techniques</span></div>
-      <div style="padding:16px 18px">
-        <textarea class="note-area" id="tech-note" placeholder="Zones H4, plus haut / plus bas de la veille, niveaux clés, VWAP, gaps…" oninput="saveNote('tech',this.value)"></textarea>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ═══ VIEW · FICHE COMPTE ═══ -->
 <div class="view" id="view-account">
   <div class="container">
@@ -4293,50 +4202,6 @@ document.getElementById('settings-overlay').addEventListener('click',e=>{
 document.getElementById('btn-c').addEventListener('click',()=>applyPhase('challenge'));
 document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded'));
 </script>
-<!-- Financial Juice Widgets Loader (ECOCAL + News) -->
-<script type="text/javascript">
-  (function(){
-    var jo = document.createElement("script");
-    jo.type = "text/javascript";
-    jo.id = "FJ-Widgets";
-    var r = Math.floor(Math.random() * (9999 - 0 + 1) + 0);
-    jo.src = "https://feed.financialjuice.com/widgets/widgets.js?r=" + r;
-    jo.onload = function(){
-      // Economic calendar widget
-      new window.FJWidgets.createWidget({
-        container: "financialjuice-eco-widget-container",
-        mode: "standard",
-        width: "340px",
-        height: "600px",
-        backColor: "1e222d",
-        fontColor: "b2b5be",
-        widgetType: "ECOCAL"
-      });
-      // News feed widget
-      new window.FJWidgets.createWidget({
-        container: "financialjuice-news-widget-container",
-        mode: "Dark",
-        width: "500px",
-        height: "600px",
-        backColor: "1e222d",
-        fontColor: "b2b5be",
-        widgetType: "NEWS"
-      });
-      // Voice squawk widget
-      new window.FJWidgets.createWidget({
-        container: "financialjuice-voice-widget-container",
-        mode: "standard",
-        width: "350px",
-        height: "undefinedpx",
-        backColor: "",
-        fontColor: "",
-        widgetType: "Voice"
-      });
-    };
-    document.getElementsByTagName("head")[0].appendChild(jo);
-  })();
-</script>
-
 <script>
 
 // Drag-and-drop reorder sur les cartes de compte (via handle ⠿)
@@ -4493,8 +4358,6 @@ function switchView(view){
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
-  else if(view==='technique')renderTechnique();
-  else if(view==='macro')renderNotes();
 }
 function openPhase(phase){
   applyPhase(phase);
@@ -5103,61 +4966,6 @@ document.addEventListener('keydown',e=>{
   d.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)handleVaultFiles(e.dataTransfer.files)});
 })();
 syncBurger();
-
-/* ─── Playbook : setup technique & branches de l'arbre ─── */
-function playbook(){return ensureAccountingShape(getUserData()||{}).playbook}
-async function saveSetupParam(key,value){
-  const data=ensureAccountingShape(getUserData());
-  data.playbook[key]=parseFloat(value)||0;
-  await saveUserData(data);
-}
-async function saveNote(kind,value){
-  const data=ensureAccountingShape(getUserData());
-  data.playbook[kind==='macro'?'macroNote':'techNote']=value;
-  await saveUserData(data);
-}
-function renderNotes(){
-  const pb=playbook();
-  const m=document.getElementById('macro-note'); if(m)m.value=pb.macroNote||'';
-  const t=document.getElementById('tech-note'); if(t)t.value=pb.techNote||'';
-}
-function renderTechnique(){
-  const pb=playbook();
-  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
-  set('su-amp',pb.amplitude); set('su-dyn',pb.dynamique);
-  set('su-mat',pb.matelas);   set('su-tgt',pb.objectif);
-  renderNotes();
-  document.getElementById('branch-count').textContent=pb.branches.length;
-  document.getElementById('tbl-branches').innerHTML=
-    `<thead><tr><th>Palier</th><th>Déclencheur</th><th style="text-align:right">Contrats</th><th>Gestion</th><th></th></tr></thead>
-     <tbody>${pb.branches.map(b=>`<tr>
-      <td><input class="cell-in" style="width:64px" value="${esc(b.tier)}" onchange="editBranch('${b.id}','tier',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(b.trigger)}" onchange="editBranch('${b.id}','trigger',this.value)"/></td>
-      <td><input class="cell-in num" style="width:70px" type="number" min="0" value="${b.clip}" onchange="editBranch('${b.id}','clip',this.value)"/></td>
-      <td><input class="cell-in" value="${esc(b.note)}" onchange="editBranch('${b.id}','note',this.value)"/></td>
-      <td><button class="row-del" onclick="delBranch('${b.id}')" title="Supprimer">×</button></td>
-     </tr>`).join('')}</tbody>
-     <tfoot><tr><td colspan="2">TOTAL EXPOSITION MAX</td><td class="num">${pb.branches.reduce((s,b)=>s+(Number(b.clip)||0),0)} contrats</td><td colspan="2"></td></tr></tfoot>`;
-}
-async function addBranch(){
-  const data=ensureAccountingShape(getUserData());
-  const n=data.playbook.branches.length+1;
-  data.playbook.branches.push({id:uid(),tier:'T'+n,trigger:'',clip:1,note:''});
-  await saveUserData(data); renderTechnique();
-}
-async function editBranch(id,field,value){
-  const data=ensureAccountingShape(getUserData());
-  const b=data.playbook.branches.find(x=>x.id===id);
-  if(!b)return;
-  b[field]=field==='clip'?(parseInt(value,10)||0):value;
-  await saveUserData(data);
-  if(field==='clip')renderTechnique();
-}
-async function delBranch(id){
-  const data=ensureAccountingShape(getUserData());
-  data.playbook.branches=data.playbook.branches.filter(x=>x.id!==id);
-  await saveUserData(data); renderTechnique();
-}
 
 /* ─── Fiche compte : la boite du modal est deplacee dans la page ─── */
 function openAccountPage(name){
@@ -5950,9 +5758,12 @@ function firmIndex(){
     const r=firmRoot(k,keys);
     if(!groups[r])groups[r]={key:r,name:String(v).trim()};
   });
+  // Toute la liste du formulaire est proposee, meme sans compte encore ouvert :
+  // un objectif se fixe aussi sur une prop firm qu'on n'a pas encore touchee.
   cat.forEach(function(v){
     const r=firmRoot(firmKey(v),keys);
-    if(groups[r])groups[r].name=String(v).trim();   // l'orthographe du formulaire prime
+    groups[r]=groups[r]||{key:r,name:''};
+    groups[r].name=String(v).trim();   // l'orthographe du formulaire prime
   });
   const idx={sig:sig,keys:keys,list:Object.keys(groups).map(function(k){return groups[k]})
     .sort(function(a,b){return a.name.localeCompare(b.name)})};
@@ -6243,8 +6054,9 @@ function goalCard(g){
       +'</div>';
   }
 
-  return '<div class="goal'+(done?' done':'')+(over?' over':'')+(src.kind==='log'?' can-edit':'')+'">'
+  return '<div class="goal'+(done?' done':'')+(over?' over':'')+(src.kind==='log'?' can-edit':'')+'" data-goal="'+esc(g.id)+'">'
     +'<div class="goal-top">'
+      +'<span class="goal-grip" draggable="true" title="Glisser pour réorganiser">⠿</span>'
       +'<input class="goal-name" value="'+esc(g.label)+'" onchange="editGoal(\''+g.id+'\',\'label\',this.value)"/>'
       +'<button class="goal-gear'+(goalCfgOpen[g.id]?' on':'')+'" onclick="toggleGoalCfg(\''+g.id+'\')" title="Configurer">⚙</button>'
       +'<button class="row-del" onclick="delGoal(\''+g.id+'\')" title="Supprimer">×</button>'
@@ -6326,6 +6138,62 @@ function renderGoals(){
     const hit=shown.filter(goalDone).length;
     nb.textContent=shown.length?hit+'/'+shown.length:'—';
   }
+}
+/* Reordonner les cartes : l'ordre voulu est celui de data.goals, la ou
+   renderGoals les lit. Deplacer une carte deplace donc son objectif dans la
+   liste, entre les objectifs de la meme periode. */
+(function enableGoalsReorder(){
+  var dragged=null;
+  function attach(){
+    ['gl-week','gl-month'].forEach(function(hostId){
+      const host=document.getElementById(hostId);
+      if(!host)return;
+      host.querySelectorAll('.goal-grip').forEach(function(h){
+        if(h.dataset.dragInit)return;
+        h.dataset.dragInit='1';
+        const card=h.closest('.goal');
+        if(!card)return;
+        h.addEventListener('dragstart',function(e){
+          dragged=card; card.classList.add('is-dragging');
+          e.dataTransfer.effectAllowed='move';
+          try{e.dataTransfer.setData('text/plain',card.dataset.goal||'')}catch(_){}
+          if(e.dataTransfer.setDragImage)e.dataTransfer.setDragImage(card,20,20);
+        });
+        h.addEventListener('dragend',function(){
+          if(dragged)dragged.classList.remove('is-dragging');
+          document.querySelectorAll('.goal.drop-target').forEach(function(c){c.classList.remove('drop-target')});
+          dragged=null;
+        });
+      });
+      host.querySelectorAll('.goal').forEach(function(card){
+        if(card.dataset.dropInit)return;
+        card.dataset.dropInit='1';
+        card.addEventListener('dragover',function(e){
+          if(!dragged||dragged===card||dragged.parentNode!==card.parentNode)return;
+          e.preventDefault(); e.dataTransfer.dropEffect='move';
+          document.querySelectorAll('.goal.drop-target').forEach(function(c){c.classList.remove('drop-target')});
+          card.classList.add('drop-target');
+        });
+        card.addEventListener('dragleave',function(){card.classList.remove('drop-target')});
+        card.addEventListener('drop',function(e){
+          e.preventDefault(); card.classList.remove('drop-target');
+          if(!dragged||dragged===card||dragged.parentNode!==card.parentNode)return;
+          moveGoal(dragged.dataset.goal,card.dataset.goal);
+        });
+      });
+    });
+  }
+  document.addEventListener('DOMContentLoaded',attach);
+  setInterval(attach,1000);   // renderGoals remplace le DOM
+})();
+async function moveGoal(fromId,toId){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()));
+  const from=data.goals.findIndex(function(g){return g.id===fromId});
+  const to=data.goals.findIndex(function(g){return g.id===toId});
+  if(from<0||to<0||from===to)return;
+  const moved=data.goals.splice(from,1)[0];
+  data.goals.splice(data.goals.findIndex(function(g){return g.id===toId}),0,moved);
+  await saveUserData(data); renderGoals();
 }
 async function addGoal(period){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
