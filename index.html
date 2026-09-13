@@ -1639,7 +1639,17 @@ html{scrollbar-color:rgba(212,175,55,.3) transparent;scrollbar-width:thin}
 .jd-corners:hover .jd-c{opacity:.95;width:24px;height:24px}
 
 /* ─── Barre haute : la marque prend de l'ampleur ─── */
-.hud-bar{height:78px!important}
+/* ─── La hauteur de la barre, une seule fois ───
+   Elle etait ecrite en dur a quatre endroits — 64, 74, 74 et 64 px — alors
+   que la barre en fait 78. Sous 720 px la regle mobile ramenait le tiroir a
+   64 sans pouvoir ramener la barre, qui portait un !important : le tiroir
+   passait donc 14 px sous l'en-tete, et sa premiere ligne s'y cachait. */
+:root{--bar-h:78px}
+@media(max-width:900px){:root{--bar-h:68px}}
+@media(max-width:620px){:root{--bar-h:62px}}
+.hud-bar{height:var(--bar-h)!important}
+.sidebar{top:var(--bar-h)!important}
+.sidebar-scrim{inset:var(--bar-h) 0 0 0!important}
 .hud-bar .brand-name,.hud-bar .jd-word{letter-spacing:7px!important}
 
 /* ─── Sidebar : panneau de verre, item actif nappe d'or ─── */
@@ -1676,6 +1686,12 @@ html{scrollbar-color:rgba(212,175,55,.3) transparent;scrollbar-width:thin}
 .login-overlay .jd-lock,.login-box{animation:jd-glow 6s var(--e-io) infinite alternate}
 @keyframes jd-glow{from{filter:drop-shadow(0 0 14px rgba(212,175,55,.16))}
                    to{filter:drop-shadow(0 0 34px rgba(212,175,55,.34))}}
+
+/* ─── Le contour de focus : de l'or, jamais le bleu du systeme ─── */
+:focus{outline:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
 
 /* ─── Cases a cocher : de l'or, pas du blanc systeme ─── */
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:0 0 auto;
