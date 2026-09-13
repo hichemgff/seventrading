@@ -1701,6 +1701,101 @@ input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
 /* ─── Selection de texte ─── */
 ::selection{background:rgba(212,175,55,.3);color:var(--gold-white)}
 
+/* ════════════════════════════════════════════════════════════════════
+   TENIR DANS L'ECRAN
+   La barre haute alignait six blocs incompressibles : 406 px de contenu
+   dans 390 px d'ecran, ce qui poussait la page a 615 px. Comme le corps
+   masque le debordement, tout ce qui depassait etait coupe — d'ou les
+   elements qui semblaient sortir du cadre. Chaque bloc peut desormais se
+   retracter, et les accessoires s'effacent avant l'essentiel.
+   ════════════════════════════════════════════════════════════════════ */
+.hud-bar{gap:12px}
+.hud-brand{min-width:0;flex:0 1 auto;overflow:hidden}
+.hud-brand > div{min-width:0;overflow:hidden}
+.hud-title,.hud-subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-status{min-width:0;flex:0 1 auto;gap:14px;overflow:hidden}
+.hud-status > *{flex:0 0 auto;min-width:0}
+.hud-stat{min-width:0;overflow:hidden}
+.hud-stat-val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:15ch}
+
+@media(max-width:1100px){ .hud-status{gap:10px} .hud-online{display:none} }
+@media(max-width:860px){
+  .hud-stat{display:none}                    /* l'utilisateur est deja dans les reglages */
+  .hud-settings-btn{font-size:0;padding:7px 11px}
+  .hud-settings-btn::before{content:'⚙';font-size:13px}
+}
+@media(max-width:620px){
+  .hud-bar{padding:0 14px!important;gap:8px}
+  .hud-status button[onclick*="logout"]{font-size:0!important;padding:7px 11px!important}
+  .hud-status button[onclick*="logout"]::before{content:'⏻';font-size:13px}
+  .hud-subtitle{display:none}
+  .hud-title{font-size:15px!important;letter-spacing:3px!important}
+}
+
+/* Les barres d'action d'une section passent a la ligne plutot que de pousser */
+.section-title{flex-wrap:wrap}
+.rm-add,.per-bar,.ledger-head{flex-wrap:wrap;min-width:0}
+.rm-add{gap:8px}
+@media(max-width:620px){
+  .rm-add{width:100%;margin-left:0}
+  .rm-date-in{flex:1;min-width:0}
+}
+
+/* Un graphique trop large defile chez lui, il n'elargit pas la page */
+.chart-card > div{max-width:100%;overflow-x:auto}
+.ch-svg,.chart-card svg{max-width:100%}
+
+/* Les registres defilent deja : on s'assure qu'ils ne poussent rien */
+.ledger,.ledger-scroll{max-width:100%}
+.ledger-scroll{overflow-x:auto}
+
+/* Le document lui-meme ne defile pas lateralement : « overflow-x » n'etait
+   pose que sur le corps, et un navigateur mobile laisse alors la page
+   glisser malgre tout — c'est ce glissement qui rognait la gauche. */
+html{overflow-x:hidden;max-width:100%}
+body{max-width:100%}
+
+/* Un item de menu ne pousse jamais son compteur dehors */
+.nav-item{min-width:0}
+.nav-badge{flex:0 0 auto;max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar{overflow-x:hidden}
+/* Le decalage au survol n'a de sens qu'avec un vrai pointeur : au doigt,
+   l'etat reste colle apres le tap. */
+@media(hover:none){.nav-item:hover{padding-left:22px}}
+
+/* La typographie redescend d'un cran : les grands chiffres de la refonte
+   etaient poses en dur et sortaient de leur carte sur un telephone. */
+@media(max-width:620px){
+  .home-hero{padding:26px 22px!important}
+  .home-hello{font-size:27px!important;letter-spacing:2px!important}
+  .home-date{font-size:9.5px!important;letter-spacing:2.4px!important}
+  .home-net-val{font-size:32px!important;letter-spacing:0!important}
+  .home-net-lbl{font-size:8px!important;letter-spacing:2.4px!important}
+  .home-net-sub{font-size:10.5px!important}
+  .home-hero .jd-seal-bg{width:150px;height:150px;right:-14px;opacity:.045}
+  .kpi{padding:18px 18px 20px!important}
+  .kpi-val{font-size:29px!important}
+  .goal-fig b{font-size:27px!important}
+  .hacc-pl{font-size:22px!important}
+  .section-title{font-size:14px!important;letter-spacing:3.4px!important;margin:32px 0 16px!important}
+  .acc-page-title{font-size:14px!important;letter-spacing:3px!important}
+  .cal-s b{font-size:15px!important}
+}
+@media(max-width:430px){
+  .home-net-val{font-size:27px!important}
+  .kpi-val{font-size:26px!important}
+}
+
+/* Le rituel et la palette tiennent aussi dans un telephone */
+@media(max-width:620px){
+  .jdr-top,.jdr-foot{padding-left:18px;padding-right:18px;gap:10px}
+  .jdr-body{padding:0 18px}
+  .jdr-keys{display:none}
+  .jdr-go,.jdr-back{padding:12px 16px}
+  .phase-row{gap:10px}
+  .phase-rit{width:100%;justify-content:center}
+}
+
 @media (prefers-reduced-motion: reduce){.jd-aurora{display:none}}
 
 /* ════════════════════════════════════════════════════════════════════
