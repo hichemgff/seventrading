@@ -4990,6 +4990,12 @@ function lastTradingDay(iso){
   return isoDay(d);
 }
 function stampTradingDay(){return lastTradingDay(todayISO())}
+/* Avant septembre 2026, les jalons de compte ne sont pas fiables : la reprise
+   de l'historique a date d'un coup des dizaines de comptes au 1er juillet.
+   Ils restent en base et modifiables sur la fiche, mais ne sont ni affiches
+   ni comptes. Remonter ce seuil quand les dates auront ete corrigees. */
+const MILESTONE_FROM='2026-09-01';
+function milestoneOK(iso){const k=String(iso||'').slice(0,10);return !!k&&k>=MILESTONE_FROM}
 // Lifecycle dates: when the account was opened, and how it ended.
 function fmtDay(iso){
   if(!iso)return null;
@@ -5192,7 +5198,8 @@ function renderHome(){
   document.getElementById('h-acc').textContent=active.length;
   document.getElementById('h-acc-sub').textContent=nbC+' challenge'+(nbC>1?'s':'')+' · '+nbF+' financé'+(nbF>1?'s':'');
 
-  const passedM=Object.values(accs).filter(function(a){return a.passedAt&&a.passedAt.slice(0,7)===mk}).length;
+  const passedM=Object.values(accs).filter(function(a){
+    return a.passedAt&&milestoneOK(a.passedAt)&&a.passedAt.slice(0,7)===mk}).length;
   document.getElementById('h-pass').textContent=passedM;
 
   const notedM=Object.keys(data.risk.days).filter(function(k){return k.slice(0,7)===mk}).length;
@@ -5865,7 +5872,9 @@ function goalSeries(g){
   if(g.source==='passed'||g.source==='blown'){
     const f=g.source==='passed'?'passedAt':'blownAt';
     Object.values(data.accounts||{}).forEach(function(a){
-      const b=at((a[f]||'').slice(0,10));
+      const k=(a[f]||'').slice(0,10);
+      if(!milestoneOK(k))return;
+      const b=at(k);
       if(b&&goalMatch(g,a.propFirm,a.size))out[b]+=1});
   }
   if(g.source==='discipline'||g.source==='noted')
@@ -6263,8 +6272,8 @@ function renderCalendar(){
   const pass={}, blow={};
   Object.entries(data.accounts||{}).forEach(function(e){
     const name=e[0], a=e[1], nom=a.displayName||name;
-    const p=(a.passedAt||'').slice(0,10); if(p)(pass[p]=pass[p]||[]).push(nom);
-    const c=(a.blownAt||'').slice(0,10);  if(c)(blow[c]=blow[c]||[]).push(nom);
+    const p=(a.passedAt||'').slice(0,10); if(milestoneOK(p))(pass[p]=pass[p]||[]).push(nom);
+    const c=(a.blownAt||'').slice(0,10);  if(milestoneOK(c))(blow[c]=blow[c]||[]).push(nom);
   });
 
   const first=new Date(y,m-1,1), last=new Date(y,m,0);
@@ -6279,7 +6288,9 @@ function renderCalendar(){
       const rec=data.risk.days[iso];
       const v=rec?(rec.verdict||(riskScore(iso).total&&riskScore(iso).done===riskScore(iso).total?'ok':'')):'';
       const vp=pay[iso]||0, vd=dep[iso]||0;
-      const vps=pass[iso]||[], vbs=blow[iso]||[];
+      // Un jalon n'apparait que dans son propre mois, jamais dans le debord
+      // des cases voisines : le mois affiche doit se lire sans ambiguite.
+      const vps=inM?(pass[iso]||[]):[], vbs=inM?(blow[iso]||[]):[];
       if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++;mPass+=vps.length;mBlow+=vbs.length}
       const info=[iso]
         .concat(vps.map(function(n){return '✓ '+n+' validé'}))
