@@ -2001,6 +2001,182 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   .hud-bar svg .seal-ring{animation:none!important}
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   ONBOARDING — l'entree dans la maison
+   Pensee pour trois personnes : celle qui debute et n'a rien a saisir,
+   celle qui vient d'acheter ses comptes, et celle qui arrive avec un
+   portefeuille deja en cours. Une seule mecanique les sert toutes trois.
+   ════════════════════════════════════════════════════════════════════ */
+.onb-overlay{position:fixed;inset:0;z-index:500;display:none;background:#040404}
+.onb-overlay.active{display:block;animation:onb-in .5s var(--e-out)}
+@keyframes onb-in{from{opacity:0}to{opacity:1}}
+.onb-overlay::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 90% at 20% -20%,rgba(48,38,16,.85),transparent 58%),
+             radial-gradient(70% 60% at 92% 108%,rgba(122,92,18,.2),transparent 62%)}
+.onb2{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:286px 1fr}
+
+
+/* ─── La colonne de gauche : la marque et le chemin ─── */
+.onb2-rail{display:flex;flex-direction:column;gap:34px;padding:38px 30px;
+  border-right:1px solid rgba(212,175,55,.16);background:linear-gradient(180deg,rgba(14,12,8,.7),rgba(5,5,5,.5))}
+.onb2-brand{display:flex;align-items:center;gap:14px}
+.onb2-seal{width:46px;height:46px;color:var(--gold);flex:0 0 auto}
+.onb2-brand b{display:block;font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:4px;color:var(--gold-lit)}
+.onb2-brand span{display:block;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:5px;color:var(--muted);margin-top:2px}
+.onb2-steps{display:flex;flex-direction:column;gap:3px;flex:1}
+.onb2-st{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:9px;
+  font-family:var(--font-ui);font-size:10.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);transition:all .35s var(--e-out)}
+.onb2-st i{flex:0 0 22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid var(--hud-border2);font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
+  transition:all .35s var(--e-out)}
+.onb2-st.on{color:var(--gold-lit);background:linear-gradient(90deg,rgba(212,175,55,.13),transparent)}
+.onb2-st.on i{border-color:var(--gold);color:#0A0908;background:var(--gold-grad);box-shadow:0 0 14px -3px rgba(212,175,55,.7)}
+.onb2-st.done{color:var(--gold)}
+.onb2-st.done i{border-color:var(--gold);color:var(--gold)}
+.onb2-devise{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2.6px;line-height:2;
+  text-transform:uppercase;color:var(--muted);opacity:.6}
+
+/* ─── La colonne de droite : l'etape en cours ─── */
+.onb2-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.onb2-body{flex:1;min-height:0;overflow-y:auto;padding:46px 52px}
+@media(max-width:860px){.onb2-body{padding:30px 20px}}
+.onb2-foot{flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:20px 52px;
+  border-top:1px solid rgba(212,175,55,.14);background:rgba(0,0,0,.35)}
+@media(max-width:860px){.onb2-foot{padding:16px 20px}}
+.onb2-hint{flex:1;font-family:'Rajdhani',sans-serif;font-size:12.5px;color:var(--muted);min-width:0}
+.onb2-next{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;
+  padding:14px 28px;border-radius:9px;cursor:pointer;color:#0A0908;background:var(--gold-grad);
+  border:1px solid var(--gold-lit);box-shadow:0 8px 26px -8px rgba(212,175,55,.6);
+  transition:transform .2s var(--e-out),box-shadow .3s var(--e-out);white-space:nowrap}
+.onb2-next:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(212,175,55,.78)}
+.onb2-next:active{transform:scale(.97)}
+.onb2-next:disabled{opacity:.34;cursor:not-allowed;transform:none;box-shadow:none}
+.onb2-back{background:transparent;border:1px solid var(--hud-border);color:var(--muted);border-radius:9px;
+  padding:14px 20px;cursor:pointer;font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;transition:all .25s var(--e-out);white-space:nowrap}
+.onb2-back:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+/* ─── Titres d'etape ─── */
+.onb2-eyebrow{font-family:var(--font-ui);font-size:8.5px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.onb2-h{font-family:var(--font-display);font-size:38px;font-weight:700;letter-spacing:2px;color:var(--gold-lit);line-height:1.15}
+@media(max-width:860px){.onb2-h{font-size:27px}}
+.onb2-p{font-family:'Rajdhani',sans-serif;font-size:16px;color:var(--muted);margin-top:12px;max-width:62ch;line-height:1.55}
+
+/* ─── Les trois chemins ─── */
+.onb2-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:34px}
+.onb2-path{text-align:left;padding:24px 22px;border-radius:13px;cursor:pointer;position:relative;overflow:hidden;
+  border:1px solid var(--hud-border2);background:linear-gradient(165deg,rgba(19,16,11,.9),rgba(7,6,5,.94));
+  transition:all .32s var(--e-out)}
+.onb2-path:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.45);box-shadow:var(--lift-2)}
+.onb2-path.on{border-color:var(--gold);box-shadow:var(--edge-hi),0 0 30px -8px rgba(212,175,55,.6)}
+.onb2-path.on::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold-grad)}
+.onb2-path em{font-style:normal;font-size:26px;line-height:1;display:block;margin-bottom:14px}
+.onb2-path b{display:block;font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:1.2px;color:var(--text)}
+.onb2-path.on b{color:var(--gold-lit)}
+.onb2-path span{display:block;font-family:'Rajdhani',sans-serif;font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+/* ─── Le constructeur de comptes ─── */
+.onb2-accs{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.oacc{border:1px solid var(--hud-border2);border-radius:13px;padding:18px 20px;position:relative;
+  background:linear-gradient(165deg,rgba(19,16,11,.9),rgba(7,6,5,.94));animation:jd-rise .45s var(--e-out) backwards}
+.oacc-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.oacc-n{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--gold);background:rgba(212,175,55,.1);
+  border:1px solid rgba(212,175,55,.26)}
+.oacc-ph{display:flex;gap:5px}
+.oacc-ph button{font-family:var(--font-ui);font-size:8.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:7px 13px;border-radius:7px;cursor:pointer;background:transparent;border:1px solid var(--hud-border2);
+  color:var(--muted);transition:all .22s var(--e-out)}
+.oacc-ph button.on{border-color:var(--gold);color:var(--gold-lit);background:rgba(212,175,55,.11)}
+.oacc-del{margin-left:auto;background:transparent;border:1px solid transparent;color:var(--muted);
+  border-radius:7px;padding:5px 9px;cursor:pointer;font-size:14px;line-height:1;transition:all .22s var(--e-out)}
+.oacc-del:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.oacc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ofield{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ofield label{font-family:var(--font-ui);font-size:8px;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--muted)}
+.ofield label em{font-style:normal;color:var(--gold);opacity:.8;text-transform:none;letter-spacing:.4px;font-weight:600}
+.ofield input{background:rgba(0,0,0,.42);border:1px solid var(--hud-border2);border-radius:8px;padding:10px 12px;
+  color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13.5px;outline:none;min-width:0;
+  transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out)}
+.ofield input::placeholder{color:rgba(232,222,196,.28)}
+.ofield input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
+.ofield input.txt{font-family:'Rajdhani',sans-serif;font-size:14.5px}
+.osizes{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.osizes button{font-family:'Share Tech Mono',monospace;font-size:10.5px;padding:5px 9px;border-radius:6px;cursor:pointer;
+  background:transparent;border:1px solid var(--hud-border2);color:var(--muted);transition:all .2s var(--e-out)}
+.osizes button:hover{border-color:rgba(212,175,55,.5);color:var(--gold-lit)}
+.osizes button.on{border-color:var(--gold);color:#0A0908;background:var(--gold-grad);font-weight:700}
+.onb2-add{width:100%;padding:16px;border-radius:13px;cursor:pointer;border:1px dashed rgba(212,175,55,.34);
+  background:transparent;color:var(--gold);font-family:var(--font-ui);font-size:10px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;transition:all .28s var(--e-out)}
+.onb2-add:hover{border-color:var(--gold);background:rgba(212,175,55,.07);border-style:solid}
+.onb2-vide{padding:40px;text-align:center;border:1px dashed var(--hud-border);border-radius:13px;
+  font-family:var(--font-ui);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+/* ─── Discipline ─── */
+.onb2-rules{display:flex;flex-direction:column;gap:9px;margin-top:26px}
+.orule{display:flex;align-items:flex-start;gap:14px;padding:15px 18px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--hud-border2);background:rgba(255,255,255,.015);transition:all .26s var(--e-out);text-align:left}
+.orule:hover{border-color:rgba(212,175,55,.4)}
+.orule.on{border-color:var(--gold);background:linear-gradient(150deg,rgba(212,175,55,.11),rgba(212,175,55,.02))}
+.orule i{flex:0 0 19px;height:19px;margin-top:1px;border-radius:6px;border:1px solid rgba(212,175,55,.4);
+  background:rgba(0,0,0,.4);position:relative;transition:all .22s var(--e-out)}
+.orule.on i{background:var(--gold-grad);border-color:var(--gold-lit)}
+.orule.on i::after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;
+  border:solid #0A0908;border-width:0 2px 2px 0;transform:rotate(42deg)}
+.orule div{flex:1;min-width:0}
+.orule b{display:block;font-family:var(--font-ui);font-size:11.5px;font-weight:600;letter-spacing:.8px;color:var(--text)}
+.orule span{display:block;font-family:'Rajdhani',sans-serif;font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* ─── Recapitulatif ─── */
+.onb2-recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin-top:30px}
+.orec{padding:19px 20px;border-radius:12px;border:1px solid var(--hud-border2);
+  background:linear-gradient(165deg,rgba(19,16,11,.9),rgba(7,6,5,.94))}
+.orec b{display:block;font-family:var(--font-ui);font-size:8px;font-weight:700;letter-spacing:1.9px;
+  text-transform:uppercase;color:var(--muted)}
+.orec span{display:block;font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--gold-lit);margin-top:9px;line-height:1}
+.orec.acc span{font-size:15px;line-height:1.5;color:var(--text)}
+.onb2-liste{margin-top:22px;border:1px solid var(--hud-border2);border-radius:12px;overflow:hidden}
+.onb2-liste-l{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.04);
+  font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--text)}
+.onb2-liste-l:last-child{border-bottom:0}
+.onb2-liste-l em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;flex:0 0 auto}
+.onb2-liste-l em.c{color:var(--gold-lit);background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.34)}
+.onb2-liste-l em.f{color:#2DD4BF;background:rgba(13,148,136,.14);border:1px solid rgba(13,148,136,.4)}
+.onb2-liste-l span{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:12.5px;color:var(--muted);flex:0 0 auto}
+
+/* ─── Sur un telephone : plus de rail, et un pied qui ne se chevauche pas.
+       Ces regles closent le bloc : a specificite egale, la derniere gagne. ─── */
+@media(max-width:860px){
+  .onb2{grid-template-columns:1fr;height:100%}
+  .onb2-rail{display:none}
+  .onb2-hint{display:none}
+  .onb2-foot{gap:10px}
+  .onb2-next,.onb2-back{flex:1;text-align:center;padding:14px 12px}
+  .onb2-paths{grid-template-columns:1fr;gap:11px}
+  .onb2-path{padding:18px 18px}
+  .onb2-path em{font-size:21px;margin-bottom:10px}
+  .oacc-grid{grid-template-columns:1fr 1fr}
+  .onb2-recap{grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){
+  .oacc-grid{grid-template-columns:1fr}
+  .onb2-recap{grid-template-columns:1fr}
+  .onb2-h{font-size:24px}
+  .onb2-p{font-size:14.5px}
+}
+/* La taille et ses pastilles ont besoin de deux colonnes pour tenir sur une ligne */
+@media(min-width:861px){.oacc-grid .ofield:nth-child(3){grid-column:span 2}}
+
+.onb2-inline{background:rgba(0,0,0,.42);border:1px solid var(--hud-border2);border-radius:8px;padding:9px 11px;
+  color:var(--gold-lit);font-family:'Share Tech Mono',monospace;font-size:17px;outline:none;width:100%;margin-top:9px;
+  transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out)}
+.onb2-inline:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
+
 </style>
 </head>
 <body>
@@ -2099,138 +2275,19 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 
 <!-- ONBOARDING OVERLAY -->
 <div class="onb-overlay" id="onb-overlay">
-  <div class="onb-box">
-    <div class="onb-progress">
-      <div class="onb-progress-dot current" data-step="0"></div>
-      <div class="onb-progress-dot" data-step="1"></div>
-      <div class="onb-progress-dot" data-step="2"></div>
-      <div class="onb-progress-dot" data-step="3"></div>
-      <div class="onb-progress-dot" data-step="4"></div>
-      <div class="onb-progress-dot" data-step="5"></div>
+  <div class="onb2">
+    <div class="onb2-rail">
+      <div class="onb2-brand"><svg class="onb2-seal" viewBox="0 0 120 120"><use href="#jd-seal"/></svg>
+        <div><b>JEDUSOR</b><span>TRADING</span></div></div>
+      <div class="onb2-steps" id="onb2-steps"></div>
+      <div class="onb2-devise">Discipline · Stratégie<br/>Exécution · Persévérance</div>
     </div>
-    <div class="onb-step active" data-step="0">
-      <div class="onb-welcome-reactor"></div>
-      <div class="onb-welcome-title">BIENVENUE</div>
-      <div class="onb-welcome-text">Jedusor Trading est ton Command Center personnel pour passer tes challenges prop firm et sortir tes payouts avec discipline. En quelques questions, on va construire ton espace sur mesure.</div>
-    </div>
-    <div class="onb-step" data-step="1">
-      <div class="onb-step-num">ÉTAPE 01 / 05</div>
-      <div class="onb-step-title">TON SETUP TRADING</div>
-      <div class="onb-step-subtitle">Quel instrument et quelle prop firm utilises-tu ?</div>
-      <div class="onb-field"><div class="onb-field-label">Instrument principal</div><input id="onb-instrument" type="text" placeholder="MNQ, ES, NQ, CL, GC..."/></div>
-      <div class="onb-field"><div class="onb-field-label">Prop Firm</div><input id="onb-broker" type="text" list="propfirm-list" placeholder="Topstep, FTMO, Apex, TakeProfitTrader..." autocomplete="off"/></div>
-    </div>
-    <div class="onb-step" data-step="2">
-      <div class="onb-step-num">ÉTAPE 02 / 05</div>
-      <div class="onb-step-title">TES COMPTES CHALLENGE</div>
-      <div class="onb-step-subtitle">Configure les comptes challenge que tu as achetés. Les comptes funded seront créés automatiquement quand tu valideras chaque challenge comme passé.</div>
-      <div class="onb-field">
-        <div class="onb-field-label">Nombre de comptes Challenge</div>
-        <div class="onb-choices" id="onb-ccount-choices">
-          <div class="onb-choice" data-val="1"><div class="onb-choice-val">1</div><div class="onb-choice-label">Compte</div></div>
-          <div class="onb-choice" data-val="2"><div class="onb-choice-val">2</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="3"><div class="onb-choice-val">3</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="5"><div class="onb-choice-val">5</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="10"><div class="onb-choice-val">10</div><div class="onb-choice-label">Comptes</div></div>
-        </div>
-      </div>
-      <div class="onb-field">
-        <div class="onb-field-label">Taille de compte</div>
-        <div class="onb-choices" id="onb-csize-choices">
-          <div class="onb-choice" data-val="25000"><div class="onb-choice-val">$25K</div><div class="onb-choice-label">Starter</div></div>
-          <div class="onb-choice" data-val="50000"><div class="onb-choice-val">$50K</div><div class="onb-choice-label">Standard</div></div>
-          <div class="onb-choice" data-val="100000"><div class="onb-choice-val">$100K</div><div class="onb-choice-label">Pro</div></div>
-          <div class="onb-choice" data-val="150000"><div class="onb-choice-val">$150K</div><div class="onb-choice-label">Elite</div></div>
-          <div class="onb-choice" data-val="250000"><div class="onb-choice-val">$250K</div><div class="onb-choice-label">Master</div></div>
-        </div>
-      </div>
-      <div class="onb-field">
-        <div class="onb-field-label">Target par compte ($)</div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:10px;font-style:italic">Le target est automatiquement pré-rempli selon la taille de compte. Tu peux le modifier si besoin.</div>
-        <div class="onb-choices" id="onb-ctarget-choices">
-          <div class="onb-choice" data-val="1250"><div class="onb-choice-val">$1,250</div><div class="onb-choice-label">25K Target</div></div>
-          <div class="onb-choice" data-val="3000"><div class="onb-choice-val">$3,000</div><div class="onb-choice-label">50K Target</div></div>
-          <div class="onb-choice" data-val="6000"><div class="onb-choice-val">$6,000</div><div class="onb-choice-label">100K Target</div></div>
-          <div class="onb-choice" data-val="9000"><div class="onb-choice-val">$9,000</div><div class="onb-choice-label">150K Target</div></div>
-        </div>
-      </div>
-      <div class="onb-field"><div class="onb-field-label">Ou montant personnalisé ($)</div><input id="onb-ctarget-custom" type="number" placeholder="ex: 2500"/></div>
-      <div class="onb-field">
-        <div class="onb-field-label">Jours d'objectif à atteindre</div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:10px;font-style:italic">Nombre de qualifying days nécessaires pour valider le challenge. Varie selon la prop firm.</div>
-        <div class="onb-choices" id="onb-cdays-choices">
-          <div class="onb-choice" data-val="3"><div class="onb-choice-val">3</div><div class="onb-choice-label">Jours</div></div>
-          <div class="onb-choice selected" data-val="5"><div class="onb-choice-val">5</div><div class="onb-choice-label">Jours</div></div>
-          <div class="onb-choice" data-val="7"><div class="onb-choice-val">7</div><div class="onb-choice-label">Jours</div></div>
-          <div class="onb-choice" data-val="10"><div class="onb-choice-val">10</div><div class="onb-choice-label">Jours</div></div>
-          <div class="onb-choice" data-val="15"><div class="onb-choice-val">15</div><div class="onb-choice-label">Jours</div></div>
-        </div>
-      </div>
-      <div class="onb-field"><div class="onb-field-label">Ou nombre personnalisé</div><input id="onb-cdays-custom" type="number" min="1" max="60" placeholder="ex: 8"/></div>
-    </div>
-    <div class="onb-step" data-step="3">
-      <div class="onb-step-num">ÉTAPE 03 / 05</div>
-      <div class="onb-step-title">COMPTES FUNDED EXISTANTS ?</div>
-      <div class="onb-step-subtitle">As-tu déjà des comptes funded actifs (obtenus via d'autres prop firms ou passés avant de rejoindre Jedusor Trading) ?</div>
-      <div class="onb-field">
-        <div class="onb-choices">
-          <div class="onb-choice" data-phase="has-f" data-val="1"><div class="onb-choice-val">OUI</div><div class="onb-choice-label">J'ai des funded</div></div>
-          <div class="onb-choice" data-phase="has-f" data-val="0"><div class="onb-choice-val">NON</div><div class="onb-choice-label">Pas encore</div></div>
-        </div>
-      </div>
-      <div style="margin-top:24px;padding:16px;background:rgba(255,136,0,0.04);border:1px solid var(--hud-border);border-radius:3px;font-size:12px;color:var(--muted);line-height:1.6">
-        <strong style="color:var(--cyan);font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1.5px">ℹ INFO</strong><br/>
-        Si tu réponds NON, pas de souci — les comptes funded seront créés automatiquement quand tu valideras un challenge comme PASSÉ.
-      </div>
-    </div>
-    <div class="onb-step" data-step="4">
-      <div class="onb-step-num">ÉTAPE 04 / 05</div>
-      <div class="onb-step-title">TES COMPTES FUNDED</div>
-      <div class="onb-step-subtitle">Configure tes comptes funded existants.</div>
-      <div class="onb-field">
-        <div class="onb-field-label">Nombre de comptes Funded</div>
-        <div class="onb-choices" id="onb-fcount-choices">
-          <div class="onb-choice" data-val="1"><div class="onb-choice-val">1</div><div class="onb-choice-label">Compte</div></div>
-          <div class="onb-choice" data-val="2"><div class="onb-choice-val">2</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="3"><div class="onb-choice-val">3</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="5"><div class="onb-choice-val">5</div><div class="onb-choice-label">Comptes</div></div>
-          <div class="onb-choice" data-val="10"><div class="onb-choice-val">10</div><div class="onb-choice-label">Comptes</div></div>
-        </div>
-      </div>
-      <div class="onb-field">
-        <div class="onb-field-label">Taille de compte</div>
-        <div class="onb-choices" id="onb-fsize-choices">
-          <div class="onb-choice" data-val="25000"><div class="onb-choice-val">$25K</div><div class="onb-choice-label">Starter</div></div>
-          <div class="onb-choice" data-val="50000"><div class="onb-choice-val">$50K</div><div class="onb-choice-label">Standard</div></div>
-          <div class="onb-choice" data-val="100000"><div class="onb-choice-val">$100K</div><div class="onb-choice-label">Pro</div></div>
-          <div class="onb-choice" data-val="150000"><div class="onb-choice-val">$150K</div><div class="onb-choice-label">Elite</div></div>
-          <div class="onb-choice" data-val="250000"><div class="onb-choice-val">$250K</div><div class="onb-choice-label">Master</div></div>
-        </div>
-      </div>
-      <div class="onb-field">
-        <div class="onb-field-label">Target journalier par compte</div>
-        <div class="onb-choices" id="onb-ftarget-choices">
-          <div class="onb-choice" data-val="100"><div class="onb-choice-val">$100</div><div class="onb-choice-label">Safe</div></div>
-          <div class="onb-choice" data-val="150"><div class="onb-choice-val">$150</div><div class="onb-choice-label">Min Payout</div></div>
-          <div class="onb-choice" data-val="250"><div class="onb-choice-val">$250</div><div class="onb-choice-label">Standard</div></div>
-          <div class="onb-choice" data-val="500"><div class="onb-choice-val">$500</div><div class="onb-choice-label">Aggressive</div></div>
-          <div class="onb-choice" data-val="1000"><div class="onb-choice-val">$1,000</div><div class="onb-choice-label">Elite</div></div>
-        </div>
-      </div>
-      <div class="onb-field"><div class="onb-field-label">Ou montant personnalisé ($)</div><input id="onb-ftarget-custom" type="number" placeholder="ex: 300"/></div>
-    </div>
-    <div class="onb-step" data-step="5">
-      <div class="onb-step-num">ÉTAPE 05 / 05</div>
-      <div class="onb-step-title">RULES OF ENGAGEMENT</div>
-      <div class="onb-step-subtitle">Sélectionne les règles de discipline que tu veux t'imposer. Tu pourras en ajouter ou les modifier plus tard.</div>
-      <div class="onb-rules-list" id="onb-rules-list"></div>
-      <div class="onb-custom-rule"><input id="onb-custom-rule-input" type="text" placeholder="Ajouter ta propre règle..."/><button onclick="addCustomOnbRule()">AJOUTER</button></div>
-    </div>
-    <div class="onb-footer">
-      <button class="onb-btn onb-btn-back" id="onb-back" onclick="onbBack()" style="visibility:hidden">← RETOUR</button>
-      <div style="display:flex;gap:10px">
-        <button class="onb-btn onb-btn-back" id="onb-skip" onclick="onbSkip()" style="display:none">PASSER CETTE ÉTAPE</button>
-        <button class="onb-btn onb-btn-next" id="onb-next" onclick="onbNext()">COMMENCER →</button>
+    <div class="onb2-main">
+      <div class="onb2-body" id="onb2-body"></div>
+      <div class="onb2-foot">
+        <button class="onb2-back" id="onb2-back" onclick="onbGo(-1)">← Retour</button>
+        <div class="onb2-hint" id="onb2-hint"></div>
+        <button class="onb2-next" id="onb2-next" onclick="onbGo(1)">Commencer →</button>
       </div>
     </div>
   </div>
@@ -2958,200 +3015,27 @@ function defaultUserData(){
   };
 }
 
-// ===== ONBOARDING =====
-let onbStep=0;
-const onbState={instrument:'',broker:'',hasC:null,hasF:null,cCount:0,cSize:0,cTarget:0,cDays:5,fCount:0,fSize:0,fTarget:0,rules:[],customRules:[],clipSize:3};
-
-function startOnboarding(){
-  onbStep=0;
-  Object.assign(onbState,{instrument:'',broker:'',hasC:null,hasF:null,cCount:0,cSize:0,cTarget:0,cDays:5,fCount:0,fSize:0,fTarget:0,rules:[],customRules:[],clipSize:3});
-  document.getElementById('onb-overlay').classList.add('active');
-  renderOnbStep();
-  renderOnbRules();
+/* ══════════════════════════════════════════════════════════════════
+   ONBOARDING
+   Trois personnes a servir : celle qui debute et n'a rien a saisir,
+   celle qui vient d'acheter ses comptes, et celle qui arrive avec un
+   portefeuille en cours. Un seul constructeur les sert toutes trois —
+   seule la colonne « deja realise » n'apparait que pour la troisieme.
+   ══════════════════════════════════════════════════════════════════ */
+const ONB_TAILLES=[25000,50000,100000,150000,250000];
+// Objectif standard d'un challenge : 6 % de la taille du compte.
+function onbCible(taille,phase){
+  const t=Number(taille)||0;
+  if(!t)return 0;
+  return phase==='funded'?Math.round(t*0.005/25)*25:Math.round(t*0.06);
 }
-function renderOnbStep(){
-  document.querySelectorAll('.onb-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step)===onbStep));
-  document.querySelectorAll('.onb-progress-dot').forEach(d=>{
-    const n=parseInt(d.dataset.step);
-    d.classList.toggle('done',n<onbStep);
-    d.classList.toggle('current',n===onbStep);
-  });
-  document.getElementById('onb-back').style.visibility=onbStep===0?'hidden':'visible';
-  // Next button label
-  const nextBtn=document.getElementById('onb-next');
-  nextBtn.textContent=onbStep===0?'COMMENCER →':(onbStep===5?'ACTIVER MON ESPACE ✓':'SUIVANT →');
-  // Skip button visible only on step 4 (funded config — user can skip if no existing funded)
-  const skipBtn=document.getElementById('onb-skip');
-  skipBtn.style.display=onbStep===4?'inline-block':'none';
-}
-function renderOnbRules(){
-  const base=suggestedRules.map((r,i)=>{
-    const checked=onbState.rules.includes(i);
-    const clipInput=(r.hasClipSize&&checked)?`<input type="number" id="onb-clip-size-input" min="1" max="99" value="${onbState.clipSize||r.clipSize}" onclick="event.stopPropagation()" onchange="onbState.clipSize=parseInt(this.value)||1" style="width:50px;background:rgba(255,136,0,0.08);border:1px solid var(--cyan);color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:13px;padding:4px 6px;border-radius:2px;text-align:center;margin-left:8px"/> <span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">contrats max</span>`:'';
-    return `<div class="onb-rule-item${checked?' checked':''}" onclick="toggleOnbRule(${i})">
-      <div class="onb-rule-check"></div>
-      <div class="onb-rule-text"><strong>${r.t}</strong> — ${r.d}${clipInput}</div>
-    </div>`;
-  }).join('');
-  const customs=onbState.customRules.map(r=>`
-    <div class="onb-rule-item checked">
-      <div class="onb-rule-check"></div>
-      <div class="onb-rule-text"><strong>${r.t}</strong></div>
-    </div>`).join('');
-  document.getElementById('onb-rules-list').innerHTML=base+customs;
-}
-function toggleOnbRule(i){
-  const idx=onbState.rules.indexOf(i);
-  if(idx>=0)onbState.rules.splice(idx,1);else onbState.rules.push(i);
-  renderOnbRules();
-}
-function addCustomOnbRule(){
-  const input=document.getElementById('onb-custom-rule-input');
-  const val=input.value.trim();
-  if(!val)return;
-  onbState.customRules.push({t:val,d:'',danger:false});
-  input.value='';
-  renderOnbRules();
-}
-
-function advanceStep(){
-  // Challenge is always mandatory (step 2). Funded depends on hasF answer (step 3).
-  // If user said NO to funded on step 3, skip step 4 (funded config)
-  let next=onbStep+1;
-  if(next===4&&onbState.hasF===0)next=5;
-  onbStep=next;
-  renderOnbStep();
-}
-function retreatStep(){
-  let prev=onbStep-1;
-  if(prev===4&&onbState.hasF===0)prev=3;
-  onbStep=Math.max(0,prev);
-  renderOnbStep();
-}
-
-function onbNext(){
-  if(onbStep===1){
-    onbState.instrument=document.getElementById('onb-instrument').value.trim()||'—';
-    onbState.broker=document.getElementById('onb-broker').value.trim()||'—';
-  }
-  if(onbStep===2){
-    // Challenge is mandatory
-    const custom=parseFloat(document.getElementById('onb-ctarget-custom').value);
-    if(custom>0)onbState.cTarget=custom;
-    const customDays=parseInt(document.getElementById('onb-cdays-custom').value);
-    if(customDays>0)onbState.cDays=customDays;
-    if(!onbState.cCount||!onbState.cSize||!onbState.cTarget){alert('Complète tous les champs Challenge');return}
-    if(!onbState.cDays||onbState.cDays<1){onbState.cDays=5}
-    onbState.hasC=1;
-  }
-  if(onbStep===3){
-    if(onbState.hasF===null){alert('Réponds à la question');return}
-  }
-  if(onbStep===4){
-    const custom=parseFloat(document.getElementById('onb-ftarget-custom').value);
-    if(custom>0)onbState.fTarget=custom;
-    if(!onbState.fCount||!onbState.fSize||!onbState.fTarget){alert('Complète tous les champs Funded');return}
-  }
-  if(onbStep===5){finishOnboarding();return}
-  advanceStep();
-}
-function onbBack(){retreatStep()}
-function onbSkip(){
-  // Skip only applies on step 4 (funded config)
-  if(onbStep===4){onbState.hasF=0;onbState.fCount=0;onbState.fSize=0;onbState.fTarget=0}
-  advanceStep();
-}
-
-async function finishOnboarding(){
-  const data=defaultUserData();
-  data.setup={instrument:onbState.instrument,broker:onbState.broker,challengeTarget:onbState.cTarget,fundedTarget:onbState.fTarget};
-  data.hasChallenge=onbState.hasC===1;
-  data.hasFunded=onbState.hasF===1;
-  // Build Challenge accounts (suffix -C)
-  if(onbState.hasC===1){
-    for(let i=1;i<=onbState.cCount;i++){
-      const name='ACC-'+String(i).padStart(2,'0')+'-C';
-      data.accounts[name]={
-        phase:'challenge',state:'active',size:onbState.cSize,
-        propFirm:onbState.broker||'—',
-        challenge:{target:onbState.cTarget,days:Array(onbState.cDays||5).fill(0).map(()=>emptyDay())},
-        funded:{target:onbState.fTarget||250,days:Array(5).fill(0).map(()=>emptyDay())}
-      };
-    }
-  }
-  // Build Funded accounts (suffix -F)
-  if(onbState.hasF===1){
-    for(let i=1;i<=onbState.fCount;i++){
-      const name='ACC-'+String(i).padStart(2,'0')+'-F';
-      data.accounts[name]={
-        phase:'funded',state:'active',size:onbState.fSize,
-        propFirm:onbState.broker||'—',
-        challenge:{target:onbState.cTarget||3000,days:Array(5).fill(0).map(()=>emptyDay())},
-        funded:{target:onbState.fTarget,days:Array(5).fill(0).map(()=>emptyDay())}
-      };
-    }
-  }
-  // Build rules (same for both phases initially) — preserve clip size for special rule
-  const selected=onbState.rules.map(i=>{
-    const r=suggestedRules[i];
-    const obj={t:r.t,d:r.d,danger:false};
-    if(r.hasClipSize){obj.hasClipSize=true;obj.clipSize=onbState.clipSize||3}
-    return obj;
-  });
-  const allRules=[...selected,...onbState.customRules];
-  data.rules={challenge:JSON.parse(JSON.stringify(allRules)),funded:JSON.parse(JSON.stringify(allRules))};
-  // Also store clip size in setup for quick access
-  data.setup.clipSize=onbState.clipSize||3;
-  data.onboarded=true;
-  userDataCache=data;
-  await saveUserData(data);
-  document.getElementById('onb-overlay').classList.remove('active');
-  setTxt('hud-instrument',onbState.instrument);
-  setTxt('hud-broker',onbState.broker);
-  // Default phase: challenge (always created first)
-  applyPhase('challenge');
-}
-
-// Onboarding choice clicks — updated to handle has-c/has-f phase tags
-document.addEventListener('click',e=>{
-  const choice=e.target.closest('.onb-choice');
-  if(!choice)return;
-  const parent=choice.parentElement;
-  const phaseTag=choice.dataset.phase;
-  const val=parseFloat(choice.dataset.val);
-  if(phaseTag){
-    // Unselect siblings sharing same data-phase
-    parent.querySelectorAll(`[data-phase="${phaseTag}"]`).forEach(c=>c.classList.remove('selected'));
-    choice.classList.add('selected');
-    if(phaseTag==='has-c')onbState.hasC=val;
-    if(phaseTag==='has-f')onbState.hasF=val;
-    return;
-  }
-  parent.querySelectorAll('.onb-choice').forEach(c=>c.classList.remove('selected'));
-  choice.classList.add('selected');
-  if(parent.id==='onb-ccount-choices')onbState.cCount=val;
-  if(parent.id==='onb-csize-choices'){
-    onbState.cSize=val;
-    // Auto-fill challenge target based on size (standard 6%)
-    const autoTargetMap={25000:1250,50000:3000,100000:6000,150000:9000,250000:15000};
-    if(autoTargetMap[val]){
-      onbState.cTarget=autoTargetMap[val];
-      // Visually highlight the matching target preset if available
-      const targetChoices=document.querySelectorAll('#onb-ctarget-choices .onb-choice');
-      targetChoices.forEach(c=>c.classList.remove('selected'));
-      const match=document.querySelector(`#onb-ctarget-choices .onb-choice[data-val="${autoTargetMap[val]}"]`);
-      if(match){match.classList.add('selected')}
-      // Update custom field to show the auto-filled value
-      const customInput=document.getElementById('onb-ctarget-custom');
-      if(customInput)customInput.value=autoTargetMap[val];
-    }
-  }
-  if(parent.id==='onb-ctarget-choices'){onbState.cTarget=val;document.getElementById('onb-ctarget-custom').value=''}
-  if(parent.id==='onb-cdays-choices'){onbState.cDays=val;document.getElementById('onb-cdays-custom').value=''}
-  if(parent.id==='onb-fcount-choices')onbState.fCount=val;
-  if(parent.id==='onb-fsize-choices')onbState.fSize=val;
-  if(parent.id==='onb-ftarget-choices'){onbState.fTarget=val;document.getElementById('onb-ftarget-custom').value=''}
-});
+const ONB_ETAPES=[
+  {id:'hello', nom:'Bienvenue'},
+  {id:'chemin',nom:'Où tu en es'},
+  {id:'comptes',nom:'Tes comptes'},
+  {id:'regles',nom:'Ta discipline'},
+  {id:'recap', nom:'Récapitulatif'}
+];
 const suggestedRules=[
   {t:'Clip size maximum défini',d:'Respecter la taille de position max par trade.',hasClipSize:true,clipSize:3},
   {t:'Objectif atteint = STOP',d:'Arrêter immédiatement dès l\'objectif journalier touché.'},
@@ -3159,6 +3043,272 @@ const suggestedRules=[
   {t:'Fenêtre de trading fixe',d:'Ne trader que dans les heures définies, pas avant pas après.'},
   {t:'Setup validé uniquement',d:'Pas de setups moyens. Discipline absolue sur les entrées.'}
 ];
+
+var onbStep=0;
+var onbState={chemin:'',instrument:'MNQ',clipSize:3,regles:[0,1],comptes:[]};
+
+function onbCompteVide(phase){
+  return {id:uid(),firm:'',nom:'',phase:phase||'challenge',taille:50000,
+          cible:onbCible(50000,phase||'challenge'),jours:5,fait:0,prix:0,ouvert:todayISO()};
+}
+function startOnboarding(){
+  onbStep=0;
+  onbState={chemin:'',instrument:'MNQ',clipSize:3,regles:[0,1],comptes:[]};
+  document.getElementById('onb-overlay').classList.add('active');
+  onbRendu();
+}
+/* ─── Etat d'un compte ─── */
+function onbSet(id,champ,v){
+  const c=onbState.comptes.find(function(x){return x.id===id}); if(!c)return;
+  const num=['taille','cible','jours','fait','prix'].indexOf(champ)>=0;
+  c[champ]=num?(parseFloat(v)||0):v;
+  if(champ==='taille'||champ==='phase'){
+    c.cible=onbCible(c.taille,c.phase);
+    onbRendu();
+  }else if(champ==='phase')onbRendu();
+}
+function onbPhase(id,p){
+  const c=onbState.comptes.find(function(x){return x.id===id}); if(!c)return;
+  c.phase=p; c.cible=onbCible(c.taille,p); onbRendu();
+}
+function onbTaille(id,t){onbSet(id,'taille',t)}
+function onbAjout(){onbState.comptes.push(onbCompteVide());onbRendu();
+  setTimeout(function(){const l=document.querySelectorAll('.oacc input');if(l.length)l[l.length-0-8]&&l[l.length-8].focus()},60)}
+function onbRetire(id){onbState.comptes=onbState.comptes.filter(function(x){return x.id!==id});onbRendu()}
+function onbChemin(c){
+  onbState.chemin=c;
+  if(c!=='debut'&&!onbState.comptes.length)onbState.comptes=[onbCompteVide()];
+  if(c==='debut')onbState.comptes=[];
+  onbRendu();
+}
+function onbRegle(i){
+  const k=onbState.regles.indexOf(i);
+  if(k>=0)onbState.regles.splice(k,1); else onbState.regles.push(i);
+  onbRendu();
+}
+
+/* ─── Navigation ─── */
+function onbEtapes(){
+  // Celui qui debute n'a pas de comptes a saisir : l'etape s'efface.
+  return ONB_ETAPES.filter(function(e){return !(e.id==='comptes'&&onbState.chemin==='debut')});
+}
+function onbGo(d){
+  const E=onbEtapes();
+  if(d>0&&onbStep>=E.length-1){finishOnboarding();return}
+  onbStep=Math.max(0,Math.min(E.length-1,onbStep+d));
+  onbRendu();
+  const b=document.getElementById('onb2-body'); if(b)b.scrollTop=0;
+}
+
+function onbRendu(){
+  const E=onbEtapes(), et=E[Math.min(onbStep,E.length-1)];
+  document.getElementById('onb2-steps').innerHTML=E.map(function(e,i){
+    return '<div class="onb2-st'+(i===onbStep?' on':(i<onbStep?' done':''))+'">'
+      +'<i>'+(i<onbStep?'✓':String(i+1).padStart(2,'0'))+'</i>'+esc(e.nom)+'</div>';
+  }).join('');
+  document.getElementById('onb2-back').style.visibility=onbStep>0?'visible':'hidden';
+  const suiv=document.getElementById('onb2-next'), hint=document.getElementById('onb2-hint');
+  const body=document.getElementById('onb2-body');
+  suiv.disabled=false; hint.textContent='';
+
+  if(et.id==='hello'){
+    suiv.textContent='Commencer →';
+    body.innerHTML='<div class="onb2-eyebrow">Bienvenue</div>'
+      +'<div class="onb2-h">Ton poste de commande</div>'
+      +'<div class="onb2-p">Jedusor Trading tient tes comptes prop firm, ta discipline et ton argent réel au même endroit : '
+      +'chaque challenge et son avancement, tes engagements du jour, tes dépenses et tes payouts. '
+      +'Quelques questions et ton espace est prêt — rien n\'est définitif, tout se modifie ensuite.</div>'
+      +'<div class="onb2-recap"><div class="orec"><b>Tes comptes</b><span>Suivis un par un</span></div>'
+      +'<div class="orec"><b>Ta discipline</b><span>Tenue chaque jour</span></div>'
+      +'<div class="orec"><b>Ton argent</b><span>Dépenses et payouts</span></div></div>';
+    return;
+  }
+
+  if(et.id==='chemin'){
+    suiv.textContent='Continuer →';
+    suiv.disabled=!onbState.chemin;
+    if(!onbState.chemin)hint.textContent='Choisis la situation qui te correspond.';
+    const opt=[
+      ['debut','◇','Je débute','Aucun compte pour l\'instant. On part d\'une page blanche, tu les ouvriras quand tu les achèteras.'],
+      ['neuf','◈','Je viens d\'acheter','Des comptes tout neufs, encore à zéro. On les met en place avec leurs objectifs.'],
+      ['encours','◆','J\'ai déjà des comptes','Un portefeuille en cours. On reprend chacun avec ce que tu as déjà fait dessus.']
+    ];
+    body.innerHTML='<div class="onb2-eyebrow">Étape 01</div>'
+      +'<div class="onb2-h">Où tu en es</div>'
+      +'<div class="onb2-p">Cela décide seulement de ce qu\'on te demande maintenant. Tu pourras ajouter, modifier ou supprimer des comptes à tout moment.</div>'
+      +'<div class="onb2-paths">'+opt.map(function(o){
+        return '<button class="onb2-path'+(onbState.chemin===o[0]?' on':'')+'" onclick="onbChemin(\''+o[0]+'\')">'
+          +'<em>'+o[1]+'</em><b>'+esc(o[2])+'</b><span>'+esc(o[3])+'</span></button>';
+      }).join('')+'</div>';
+    return;
+  }
+
+  if(et.id==='comptes'){
+    const enCours=onbState.chemin==='encours';
+    suiv.textContent='Continuer →';
+    const n=onbState.comptes.length;
+    hint.textContent=n?(n+' compte'+(n>1?'s':'')+' · tout reste modifiable ensuite'):'Tu peux continuer sans rien saisir.';
+    body.innerHTML='<div class="onb2-eyebrow">Étape 02</div>'
+      +'<div class="onb2-h">'+(enCours?'Ton portefeuille':'Tes comptes')+'</div>'
+      +'<div class="onb2-p">'+(enCours
+        ? 'Reprends chaque compte tel qu\'il est aujourd\'hui : sa prop firm, sa taille, et ce que tu as déjà fait dessus. Le montant réalisé sera inscrit comme ta première journée.'
+        : 'Un compte par carte. L\'objectif se remplit tout seul à partir de la taille — corrige-le si ta prop firm demande autre chose.')
+      +'</div>'
+      +'<div class="onb2-accs">'
+      +(n?onbState.comptes.map(function(c,i){return onbCarte(c,i,enCours)}).join('')
+         :'<div class="onb2-vide">Aucun compte — ajoute le premier ci-dessous</div>')
+      +'</div>'
+      +'<button class="onb2-add" onclick="onbAjout()" style="margin-top:14px">+ Ajouter un compte</button>';
+    return;
+  }
+
+  if(et.id==='regles'){
+    suiv.textContent='Continuer →';
+    hint.textContent='Tu pourras en ajouter d\'autres depuis Risk Management.';
+    body.innerHTML='<div class="onb2-eyebrow">Étape 03</div>'
+      +'<div class="onb2-h">Ta discipline</div>'
+      +'<div class="onb2-p">Les engagements que tu veux tenir chaque jour. Ils deviendront ta checklist quotidienne.</div>'
+      +'<div class="onb2-recap" style="margin-top:26px">'
+        +'<div class="orec"><b>Instrument</b><input class="onb2-inline" value="'+esc(onbState.instrument)+'" '
+          +'oninput="onbState.instrument=this.value" placeholder="MNQ, ES, NQ…"/></div>'
+        +'<div class="orec"><b>Clip size max</b><input class="onb2-inline" type="number" min="1" value="'+(onbState.clipSize||3)+'" '
+          +'oninput="onbState.clipSize=parseInt(this.value)||1"/></div>'
+      +'</div>'
+      +'<div class="onb2-rules">'+suggestedRules.map(function(r,i){
+        return '<button class="orule'+(onbState.regles.indexOf(i)>=0?' on':'')+'" onclick="onbRegle('+i+')">'
+          +'<i></i><div><b>'+esc(r.t)+'</b><span>'+esc(r.d)+'</span></div></button>';
+      }).join('')+'</div>';
+    return;
+  }
+
+  // Recapitulatif
+  suiv.textContent='Entrer dans Jedusor →';
+  hint.textContent='';
+  const cs=onbState.comptes.filter(function(c){return c.taille>0});
+  const nbC=cs.filter(function(c){return c.phase==='challenge'}).length;
+  const nbF=cs.filter(function(c){return c.phase==='funded'}).length;
+  const fait=cs.reduce(function(a,c){return a+(Number(c.fait)||0)},0);
+  const prix=cs.reduce(function(a,c){return a+(Number(c.prix)||0)},0);
+  body.innerHTML='<div class="onb2-eyebrow">C\'est prêt</div>'
+    +'<div class="onb2-h">Ce qui va être créé</div>'
+    +'<div class="onb2-p">Vérifie, puis entre. Rien n\'est figé : chaque compte se modifie depuis sa fiche.</div>'
+    +'<div class="onb2-recap">'
+      +'<div class="orec"><b>Challenges</b><span>'+nbC+'</span></div>'
+      +'<div class="orec"><b>Comptes financés</b><span>'+nbF+'</span></div>'
+      +(fait?'<div class="orec"><b>Déjà réalisé</b><span>'+money(fait)+'</span></div>':'')
+      +(prix?'<div class="orec"><b>Dépensé</b><span>'+money(prix)+'</span></div>':'')
+      +'<div class="orec"><b>Engagements</b><span>'+onbState.regles.length+'</span></div>'
+    +'</div>'
+    +(cs.length?'<div class="onb2-liste">'+cs.map(function(c){
+        return '<div class="onb2-liste-l"><em class="'+(c.phase==='funded'?'f':'c')+'">'
+          +(c.phase==='funded'?'Financé':'Challenge')+'</em>'
+          +esc(c.nom||((c.firm||'Compte')+' '+Math.round(c.taille/1000)+'K'))
+          +'<span>'+esc(c.firm||'—')+' · $'+Math.round(c.taille/1000)+'K · objectif '+money(c.cible)+'</span></div>';
+      }).join('')+'</div>'
+      :'<div class="onb2-vide" style="margin-top:22px">Page blanche — tu ouvriras tes comptes depuis le tableau de bord</div>');
+}
+
+/* ─── La carte d'un compte ─── */
+function onbCarte(c,i,enCours){
+  const F=function(lbl,champ,type,ph,extra){
+    return '<div class="ofield"><label>'+lbl+'</label>'
+      +'<input '+(type==='text'?'class="txt" type="text"':'type="number" step="any"')+' '
+      +(extra||'')+' value="'+esc(String(c[champ]===0&&type!=='text'?'':c[champ]))+'" placeholder="'+esc(ph||'')+'" '
+      +'oninput="onbSet(\''+c.id+'\',\''+champ+'\',this.value)"/></div>';
+  };
+  return '<div class="oacc" style="animation-delay:'+(i*.04).toFixed(2)+'s">'
+    +'<div class="oacc-top"><span class="oacc-n">'+String(i+1).padStart(2,'0')+'</span>'
+      +'<div class="oacc-ph">'
+        +'<button class="'+(c.phase==='challenge'?'on':'')+'" onclick="onbPhase(\''+c.id+'\',\'challenge\')">Challenge</button>'
+        +'<button class="'+(c.phase==='funded'?'on':'')+'" onclick="onbPhase(\''+c.id+'\',\'funded\')">Financé</button>'
+      +'</div>'
+      +'<button class="oacc-del" onclick="onbRetire(\''+c.id+'\')" title="Retirer">×</button></div>'
+    +'<div class="oacc-grid">'
+      +'<div class="ofield"><label>Prop firm</label><input class="txt" type="text" list="propfirm-list" '
+        +'value="'+esc(c.firm)+'" placeholder="Apex, TradeDay…" '
+        +'oninput="onbSet(\''+c.id+'\',\'firm\',this.value)"/></div>'
+      +F('Nom du compte <em>facultatif</em>','nom','text',(c.firm||'Compte')+' '+Math.round(c.taille/1000)+'K')
+      +'<div class="ofield"><label>Taille</label>'
+        +'<input type="number" step="any" value="'+(c.taille||'')+'" placeholder="50000" '
+          +'oninput="onbSet(\''+c.id+'\',\'taille\',this.value)"/>'
+        +'<div class="osizes">'+ONB_TAILLES.map(function(t){
+            return '<button class="'+(Number(c.taille)===t?'on':'')+'" onclick="onbTaille(\''+c.id+'\','+t+')">$'+(t/1000)+'K</button>';
+          }).join('')+'</div></div>'
+      +F(c.phase==='funded'?'Objectif de payout ($)':'Objectif du challenge ($)','cible','num','3000')
+      +(c.phase==='challenge'?F('Jours d\'objectif','jours','num','5'):'')
+      +(enCours?F('Déjà réalisé ($)','fait','num','0'):'')
+      +F('Prix payé <em>facultatif</em>','prix','num','0')
+      +'<div class="ofield"><label>Ouvert le</label><input type="date" value="'+esc(c.ouvert||'')+'" '
+        +'oninput="onbSet(\''+c.id+'\',\'ouvert\',this.value)" style="font-size:12.5px;color-scheme:dark"/></div>'
+    +'</div></div>';
+}
+
+/* ─── Ecriture ─── */
+async function finishOnboarding(){
+  const data=defaultUserData();
+  data.setup={instrument:onbState.instrument||'—',broker:'',
+    accountSize:50000,challengeTarget:3000,fundedTarget:250,clipSize:onbState.clipSize||3};
+
+  const cs=onbState.comptes.filter(function(c){return (Number(c.taille)||0)>0});
+  // Les challenges se numerotent d'abord : passer ACC-01-C creera ACC-01-F,
+  // qui ne doit heurter aucun compte finance saisi ici.
+  const chal=cs.filter(function(c){return c.phase==='challenge'});
+  const fin=cs.filter(function(c){return c.phase==='funded'});
+  var n=0;
+  const poser=function(c,suffixe){
+    n++;
+    const nom='ACC-'+String(n).padStart(2,'0')+suffixe;
+    const jours=Math.max(1,Math.min(60,Math.round(Number(c.jours)||5)));
+    const mkJours=function(k){return Array(k).fill(0).map(function(){return emptyDay()})};
+    const cibleC=c.phase==='challenge'?(Number(c.cible)||onbCible(c.taille,'challenge')):onbCible(c.taille,'challenge');
+    const cibleF=c.phase==='funded'?(Number(c.cible)||onbCible(c.taille,'funded')):onbCible(c.taille,'funded');
+    const acc={
+      phase:c.phase,state:'active',size:Number(c.taille)||0,
+      propFirm:(c.firm||'').trim(),
+      displayName:(c.nom||'').trim()||((c.firm||'Compte').trim()+' '+Math.round((Number(c.taille)||0)/1000)+'K'),
+      createdAt:c.ouvert||todayISO(),
+      challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:mkJours(c.phase==='challenge'?jours:5)},
+      funded:{target:cibleF,days:mkJours(5)}
+    };
+    // Ce qui a deja ete fait sur le compte devient sa premiere journee.
+    const fait=Number(c.fait)||0;
+    if(fait!==0){
+      const pd=acc[c.phase], j=pd.days[0]||emptyDay();
+      j.pl=fait; j.date=lastTradingDay(c.ouvert||todayISO());
+      j.status=fait>0?'validated':'failed';
+      j.notes='Reporté à la création du compte';
+      pd.days[0]=j;
+    }
+    data.accounts[nom]=acc;
+    // Le prix paye rejoint la comptabilite : c'est une depense reelle.
+    const prix=Number(c.prix)||0;
+    if(prix>0){
+      if(!data.accounting)data.accounting={expenses:[],payouts:[],months:[]};
+      data.accounting.expenses.push({id:uid(),date:c.ouvert||todayISO(),
+        propfirm:(c.firm||'').trim(),account:acc.displayName,price:prix,
+        validated:false,paidOut:false,comment:'Achat du compte'});
+    }
+  };
+  chal.forEach(function(c){poser(c,'-C')});
+  fin.forEach(function(c){poser(c,'-F')});
+
+  const regles=onbState.regles.map(function(i){
+    const r=suggestedRules[i], o={t:r.t,d:r.d,danger:false};
+    if(r.hasClipSize){o.hasClipSize=true;o.clipSize=onbState.clipSize||3}
+    return o;
+  });
+  data.rules={challenge:JSON.parse(JSON.stringify(regles)),funded:JSON.parse(JSON.stringify(regles))};
+  data.hasChallenge=chal.length>0;
+  data.hasFunded=fin.length>0;
+  data.onboarded=true;
+
+  userDataCache=ensureRiskShape(ensureAccountingShape(data));
+  await saveUserData(userDataCache);
+  document.getElementById('onb-overlay').classList.remove('active');
+  setTxt('hud-instrument',onbState.instrument);
+  applyPhase(chal.length||!fin.length?'challenge':'funded');
+  try{switchView('home')}catch(_){}
+}
 // Retrieve legacy localStorage data for migration
 function getLegacyDataForEmail(email){
   try{
