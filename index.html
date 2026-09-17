@@ -2350,21 +2350,8 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     <div class="settings-body">
 
       <div class="settings-section">
-        <div class="settings-section-title">Setup Trading</div>
-        <div class="settings-row">
-          <div class="settings-field"><label>Instrument</label><input id="set-instrument" type="text"/></div>
-          <div class="settings-field"><label>Prop Firm</label><input id="set-broker" type="text" list="propfirm-list" autocomplete="off"/></div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-field"><label>Target Challenge ($)</label><input id="set-ctarget" type="number"/></div>
-          <div class="settings-field"><label>Target Funded ($/jour)</label><input id="set-ftarget" type="number"/></div>
-        </div>
-        <button class="settings-btn settings-btn-primary" style="margin-top:10px" onclick="saveSetup()">💾 Sauvegarder le setup</button>
-      </div>
-
-      <div class="settings-section">
         <div class="settings-section-title">Ajout rapide de comptes</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Ajoute un compte Challenge ou un compte Funded directement depuis ici. La taille et le target sont repris du setup ci-dessus.</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Ajoute un compte Challenge ou un compte Funded en un clic. Il démarre sur une taille de 50 000 $ et l'objectif standard — sa prop firm, sa taille et son objectif se règlent ensuite sur sa fiche.</div>
         <div class="settings-quick-add">
           <button class="settings-btn settings-btn-primary" onclick="quickAddAccount('challenge')">+ AJOUTER CHALLENGE</button>
           <button class="settings-btn settings-btn-primary" onclick="quickAddAccount('funded')">+ AJOUTER FUNDED</button>
@@ -2987,6 +2974,12 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',trades:0,winrate:0,mood:'',hours:'',score:0}}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
+/* Valeurs de depart d'un compte cree en un clic. Elles etaient tirees d'un
+   reglage global — une prop firm, une taille et un objectif pour tous les
+   comptes. Chaque compte porte desormais les siens, saisis a l'onboarding
+   ou sur sa fiche, donc il ne reste que des valeurs de depart. */
+const CIBLE_CHALLENGE_DEFAUT=3000;
+const TAILLE_DEFAUT=50000;
 function getFundedDailyTarget(size, fallback){
   if (FUNDED_DAILY_MIN[size]) return FUNDED_DAILY_MIN[size];
   return fallback || 250;
@@ -2995,7 +2988,7 @@ function defaultUserData(){
   return{
     accounts:{},
     rules:{challenge:[],funded:[]},
-    setup:{instrument:'—',broker:'—',accountSize:50000,challengeTarget:3000,fundedTarget:250},
+    setup:{instrument:'—',clipSize:3},
     onboarded:false
   };
 }
@@ -3231,8 +3224,7 @@ function onbCarte(c,i,enCours){
 /* ─── Ecriture ─── */
 async function finishOnboarding(){
   const data=defaultUserData();
-  data.setup={instrument:onbState.instrument||'—',broker:'',
-    accountSize:50000,challengeTarget:3000,fundedTarget:250,clipSize:onbState.clipSize||3};
+  data.setup={instrument:onbState.instrument||'—',clipSize:onbState.clipSize||3};
 
   const cs=onbState.comptes.filter(function(c){return (Number(c.taille)||0)>0});
   // Les challenges se numerotent d'abord : passer ACC-01-C creera ACC-01-F,
@@ -3290,7 +3282,6 @@ async function finishOnboarding(){
   userDataCache=ensureRiskShape(ensureAccountingShape(data));
   await saveUserData(userDataCache);
   document.getElementById('onb-overlay').classList.remove('active');
-  setTxt('hud-instrument',onbState.instrument);
   applyPhase(chal.length||!fin.length?'challenge':'funded');
   try{switchView('home')}catch(_){}
 }
@@ -3313,20 +3304,26 @@ async function loadUserDataFromCloud(uid,email){
     // Backfill phase/state/size on legacy accounts
     // Legacy accounts (pre-refonte) are all considered CHALLENGE by default
     // and renamed with -C suffix if they don't already have a suffix
+    // Le setup global — une prop firm, une taille et deux objectifs pour tous
+    // les comptes — n'est plus lu nulle part depuis que chaque compte porte les
+    // siens. Ses restes sont effaces plutot que gardes en fantome.
+    let changed=false;
+    if(data.setup){
+      ['broker','accountSize','challengeTarget','fundedTarget'].forEach(function(k){
+        if(k in data.setup){delete data.setup[k];changed=true}
+      });
+    }
     if(data.accounts){
       const renamed={};
-      let changed=false;
       for(const name in data.accounts){
         const a=data.accounts[name];
         if(!a.phase){a.phase='challenge';changed=true}
         if(!a.state){a.state='active';changed=true}
         if(!a.size){a.size=50000;changed=true}
         // Ne pas inventer de prop firm : un compte sans firm affiche « — »
-        // jusqu'a ce qu'on la renseigne. LucidFlex etait pose d'office.
+        // jusqu'a ce qu'on la renseigne. LucidFlex etait pose d'office, et
+        // la prop firm du setup global venait ensuite couvrir les autres.
         if(a.propFirm==='LucidFlex'){delete a.propFirm;changed=true}
-        if(!a.propFirm&&data.setup&&data.setup.broker&&data.setup.broker!=='LUCIDFLEX'){
-          a.propFirm=data.setup.broker;changed=true;
-        }
         // Rename legacy "ACC-01" to "ACC-01-C" if no suffix present
         if(!name.endsWith('-C')&&!name.endsWith('-F')){
           renamed[name+'-C']=a;
@@ -3335,11 +3332,9 @@ async function loadUserDataFromCloud(uid,email){
           renamed[name]=a;
         }
       }
-      if(changed){
-        data.accounts=renamed;
-        await setDoc(ref,data);
-      }
+      data.accounts=renamed;
     }
+    if(changed)await setDoc(ref,data);
     // Default hasChallenge/hasFunded for legacy users
     if(data.hasChallenge===undefined)data.hasChallenge=true;
     if(data.hasFunded===undefined)data.hasFunded=false;
@@ -3349,7 +3344,7 @@ async function loadUserDataFromCloud(uid,email){
     const legacy=getLegacyDataForEmail(email);
     if(legacy){
       legacy.onboarded=true;
-      if(!legacy.setup)legacy.setup={instrument:'MNQ',broker:'',accountSize:50000,challengeTarget:3000,fundedTarget:250};
+      if(!legacy.setup)legacy.setup={instrument:'MNQ',clipSize:3};
       await setDoc(ref,legacy);
       console.log('✓ Migration réussie depuis localStorage vers Firestore');
       return legacy;
@@ -3377,10 +3372,6 @@ async function enterApp(user){
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
   setTxt('hud-user',user.email.split('@')[0]);
-  if(userDataCache.setup){
-    setTxt('hud-instrument',userDataCache.setup.instrument||'—');
-    setTxt('hud-broker',userDataCache.setup.broker||'—');
-  }
   if(!userDataCache.onboarded){
     startOnboarding();
   } else {
@@ -4161,11 +4152,8 @@ function renderAccounts(){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={size:0,firm:'',name:'',cTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={size:0,firm:'',name:'',cTarget:CIBLE_CHALLENGE_DEFAUT,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.remove('selected'));
-  const d=getUserData();
-  wizState.firm=(d.setup&&d.setup.broker&&d.setup.broker!=='—')?d.setup.broker:'';
-  wizState.cTarget=(d.setup&&d.setup.challengeTarget)||3000;
   document.getElementById('wiz-size-custom').value='';
   document.getElementById('size-picker-overlay').classList.add('active');
   renderWiz();
@@ -4276,7 +4264,7 @@ function createAccountFromWizard(){
     ],
     challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
                days:Array(wizState.days).fill(0).map(()=>emptyDay())},
-    funded:{target:getFundedDailyTarget(wizState.size,data.setup&&data.setup.fundedTarget),
+    funded:{target:getFundedDailyTarget(wizState.size),
             days:Array(5).fill(0).map(()=>emptyDay())}
   };
   saveUserData(data);
@@ -4313,13 +4301,13 @@ function markChallengePassed(challengeName){
     fundedName=fundedName+'-'+i;
   }
   // Build the new funded account — daily target auto by size
-  const fundedTarget=getFundedDailyTarget(challengeAcc.size||50000, data.setup&&data.setup.fundedTarget);
+  const fundedTarget=getFundedDailyTarget(challengeAcc.size||TAILLE_DEFAUT);
   data.accounts[fundedName]={
     phase:'funded',
     state:'active',
     createdAt:new Date().toISOString(),
     size:challengeAcc.size||50000,
-    propFirm:challengeAcc.propFirm||(data.setup&&data.setup.broker)||'—',
+    propFirm:challengeAcc.propFirm||'—',
     sourceChallengeName:challengeName,
     challenge:{target:challengeAcc.challenge.target,days:Array(5).fill(0).map(()=>emptyDay())},
     funded:{target:fundedTarget,days:Array(5).fill(0).map(()=>emptyDay())}
@@ -4950,29 +4938,10 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 
 // ===== SETTINGS PANEL =====
 function openSettings(){
-  const data=getUserData();
-  if(!data)return;
-  const setup=data.setup||{};
-  document.getElementById('set-instrument').value=setup.instrument||'';
-  document.getElementById('set-broker').value=setup.broker||'';
-  document.getElementById('set-ctarget').value=setup.challengeTarget||3000;
-  document.getElementById('set-ftarget').value=setup.fundedTarget||250;
   document.getElementById('settings-overlay').classList.add('active');
 }
 function closeSettings(){
   document.getElementById('settings-overlay').classList.remove('active');
-}
-function saveSetup(){
-  const data=getUserData();
-  data.setup=data.setup||{};
-  data.setup.instrument=document.getElementById('set-instrument').value.trim()||'—';
-  data.setup.broker=document.getElementById('set-broker').value.trim()||'—';
-  data.setup.challengeTarget=parseFloat(document.getElementById('set-ctarget').value)||3000;
-  data.setup.fundedTarget=parseFloat(document.getElementById('set-ftarget').value)||250;
-  saveUserData(data);
-  setTxt('hud-instrument',data.setup.instrument);
-  setTxt('hud-broker',data.setup.broker);
-  alert('✓ Setup sauvegardé');
 }
 function quickAddAccount(phase){
   const data=getUserData();
@@ -4984,12 +4953,12 @@ function quickAddAccount(phase){
     .sort((a,b)=>a-b);
   const next=existingNums.length?existingNums[existingNums.length-1]+1:1;
   const name='ACC-'+String(next).padStart(2,'0')+suffix;
-  const cTarget=(data.setup&&data.setup.challengeTarget)||3000;
-  const size=50000;
-  const fTarget=getFundedDailyTarget(size, data.setup&&data.setup.fundedTarget);
+  const cTarget=CIBLE_CHALLENGE_DEFAUT;
+  const size=TAILLE_DEFAUT;
+  const fTarget=getFundedDailyTarget(size);
   data.accounts[name]={
     phase:phase,state:'active',size:size,
-    propFirm:(data.setup&&data.setup.broker)||'—',
+    propFirm:'—',
     challenge:{target:cTarget,days:Array(5).fill(0).map(()=>emptyDay())},
     funded:{target:fTarget,days:Array(5).fill(0).map(()=>emptyDay())}
   };
