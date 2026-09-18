@@ -483,6 +483,130 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
    sa valeur, sa cible et ou l'on en est — le detail reste sur sa page. */
 /* La carte d'une journee : tout ce qu'une case de calendrier ne peut pas
    porter, rassemble en quatre sections. */
+/* ═══ FICHE COMPTE ═════════════════════════════════════════════════════
+   La page empilait sept barres pleine largeur qui ne portaient qu'un
+   champ chacune, puis trente formulaires entiers. Meme matiere, meme
+   couleurs, mais posees autrement : un sommet qui dit l'essentiel, des
+   reglages en grille, et des journees qui ne s'ouvrent qu'a la demande.
+   ═══════════════════════════════════════════════════════════════════ */
+.fc-hero{padding:20px 22px;margin-bottom:26px;border-radius:4px;position:relative;overflow:hidden;
+  border:1px solid var(--hud-border);border-top:2px solid rgba(212,175,55,.5);
+  background:linear-gradient(150deg,rgba(212,175,55,.08),rgba(0,0,0,.4) 58%)}
+.fc-h-top{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.fc-h-lbl{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2.2px;
+  text-transform:uppercase;color:rgba(212,175,55,.6)}
+.fc-h-bal{font-family:'Share Tech Mono',monospace;font-size:38px;line-height:1.05;color:var(--text);
+  margin-top:4px;font-variant-numeric:tabular-nums}
+.fc-h-pl{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--muted);margin-top:3px}
+.fc-h-pl.up{color:#3FBF7F}.fc-h-pl.down{color:var(--red)}
+.fc-h-pl em{font-style:normal;color:var(--muted);font-size:12px}
+.fc-h-chips{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+.fc-chip{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(232,222,196,.6);border:1px solid var(--hud-border2);
+  border-radius:2px;padding:4px 9px;white-space:nowrap}
+.fc-chip.active{color:var(--cyan);border-color:rgba(0,212,255,.45)}
+.fc-chip.passed{color:#3FBF7F;border-color:rgba(63,191,127,.5)}
+.fc-chip.blown{color:var(--red);border-color:rgba(229,72,77,.5)}
+.fc-chip.payout{color:#3FBF7F;border-color:rgba(63,191,127,.5);background:rgba(63,191,127,.1)}
+.fc-h-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin:18px 0 16px;overflow:hidden}
+.fc-h-bar i{display:block;height:100%;border-radius:2px;background:var(--gold-grad);
+  transition:width .8s var(--e-out)}
+.fc-h-bar.full i{background:#3FBF7F}
+.fc-h-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px}
+.fc-h-grid > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fc-h-grid b{font-family:'Share Tech Mono',monospace;font-size:16px;color:var(--text);font-weight:400;
+  font-variant-numeric:tabular-nums}
+.fc-h-grid b.ok{color:#3FBF7F}.fc-h-grid b.up{color:#3FBF7F}.fc-h-grid b.down{color:var(--red)}
+.fc-h-grid span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:rgba(232,222,196,.4)}
+
+.fc-sec-t{display:flex;align-items:center;gap:12px;font-family:var(--font-ui);font-size:9px;
+  font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:rgba(212,175,55,.6);
+  margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--hud-border2)}
+.fc-sec-n{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0;
+  color:rgba(232,222,196,.45);border:1px solid var(--hud-border2);border-radius:2px;padding:1px 7px}
+.fc-fold{margin-left:auto;background:transparent;border:1px solid var(--hud-border2);
+  color:rgba(232,222,196,.5);font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;padding:5px 11px;border-radius:2px;cursor:pointer;
+  transition:color .2s var(--e-out),border-color .2s var(--e-out)}
+.fc-fold:hover{color:var(--gold-lit);border-color:rgba(212,175,55,.45)}
+
+/* Cinq reglages sur une ligne chacun tenaient sept ecrans de haut. */
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:26px}
+.cfg-grid .target-config{margin-bottom:0;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;gap:12px;padding:15px 16px;
+  background:linear-gradient(160deg,rgba(212,175,55,.045),rgba(0,0,0,.3));
+  border-radius:3px;transition:border-color .2s var(--e-out)}
+.cfg-grid .target-config:hover{border-color:rgba(212,175,55,.4)}
+.cfg-grid .target-config > div:first-child{flex:0 0 auto}
+.cfg-grid .target-config-input{width:100%!important;text-align:left!important}
+.cfg-grid .days-stepper{justify-content:space-between}
+.cfg-grid .days-stepper-display{flex:1}
+.cfg-grid #modal-buffer-config > div:last-child{width:100%}
+.cfg-grid #modal-buffer-config input{flex:1;width:auto!important}
+
+/* Une journee repliee : une ligne qui se lit d'un coup d'oeil. Ces regles
+   sont ancrees a la liste, car les memes elements sont habilles plus bas
+   dans la feuille et l'emporteraient a specificite egale. */
+#modal-days .day-card{padding:0;overflow:hidden}
+#modal-days .day-card:hover{background:rgba(255,136,0,0.045)}
+.dc-sum{display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer;
+  transition:background .18s var(--e-out)}
+.dc-sum:hover{background:rgba(212,175,55,.06)}
+.dc-ch{font-size:9px;color:rgba(232,222,196,.4);transition:transform .25s var(--e-spring);
+  transform:rotate(-90deg);flex-shrink:0}
+.day-card.open .dc-ch{transform:rotate(0)}
+.dc-n{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:2px;
+  color:var(--cyan);min-width:30px;flex-shrink:0}
+.day-card.validated .dc-n{color:var(--green)}
+.day-card.failed .dc-n{color:var(--red)}
+.day-card.zero .dc-n{color:var(--orange)}
+.dc-d{font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.7);
+  min-width:104px;flex-shrink:0;text-transform:capitalize}
+.dc-d.vide{color:rgba(232,222,196,.25)}
+.dc-sum em{font-style:normal;font-family:var(--font-ui);font-size:8px;font-weight:600;
+  letter-spacing:1.4px;text-transform:uppercase;border:1px solid var(--hud-border2);
+  border-radius:2px;padding:2px 7px;color:var(--muted);flex-shrink:0}
+.dc-sum em.ok{color:var(--green);border-color:rgba(0,255,136,.4);background:rgba(0,255,136,.08)}
+.dc-sum em.ko{color:var(--red);border-color:rgba(255,48,64,.4);background:rgba(255,48,64,.08)}
+.dc-sum em.eq{color:var(--orange);border-color:rgba(255,136,0,.4);background:rgba(255,136,0,.08)}
+.dc-sum em.vide{color:rgba(232,222,196,.3)}
+.dc-marks{display:flex;gap:5px;flex-shrink:0}
+.dm{font-style:normal;font-size:10px;width:19px;height:19px;border-radius:2px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--hud-border2);color:rgba(232,222,196,.45)}
+.dm.vid{color:#FF4D4D;border-color:rgba(255,77,77,.4)}
+.dm.note{color:var(--cyan);border-color:rgba(0,212,255,.35)}
+.dm.eq{color:var(--gold-lit);border-color:rgba(212,175,55,.4)}
+.dc-sc{font-family:'Share Tech Mono',monospace;font-size:10px;flex-shrink:0;
+  border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px;color:var(--muted)}
+.dc-sc.slo{color:var(--red);border-color:rgba(255,48,64,.35)}
+.dc-sc.smi{color:var(--orange);border-color:rgba(255,136,0,.35)}
+.dc-sc.shi{color:var(--green);border-color:rgba(0,255,136,.35)}
+.dc-pl{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:15px;
+  color:rgba(232,222,196,.3);font-variant-numeric:tabular-nums;flex-shrink:0}
+.dc-pl.up{color:#3FBF7F}.dc-pl.down{color:var(--red)}
+.dc-ok{color:#3FBF7F;font-size:12px;flex-shrink:0}
+.dc-body{display:none;padding:0 15px 15px;border-top:1px solid var(--hud-border2)}
+.day-card.open .dc-body{display:block;animation:dc-in .3s var(--e-out)}
+@keyframes dc-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#modal-days .day-card-header{margin-top:14px;padding-bottom:12px}
+#modal-days .day-date-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  padding:0;background:none;border:0}
+#modal-days .day-date-lbl{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted)}
+#modal-days .day-date-input{border:1px solid var(--hud-border);border-radius:2px;padding:7px 10px;
+  background:rgba(212,175,55,.05);font-size:12px}
+
+@media(prefers-reduced-motion:reduce){.day-card.open .dc-body{animation:none}.dc-ch{transition:none}}
+@media(max-width:620px){
+  .fc-h-bal{font-size:30px}
+  .fc-h-chips{margin-left:0;max-width:100%;justify-content:flex-start}
+  .dc-d{min-width:0}
+  .dc-sum{flex-wrap:wrap;gap:8px}
+  .dc-pl{margin-left:auto}
+}
+
 .jd-box{max-width:620px}
 .jd-box .settings-header{gap:18px;align-items:flex-start}
 .jd-box .settings-title{text-transform:capitalize;font-size:14px}
@@ -3183,6 +3307,10 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
     <div class="modal-body">
+      <div class="fc-hero" id="modal-hero"></div>
+
+      <div class="fc-sec-t">Paramètres du compte</div>
+      <div class="cfg-grid">
       <div class="target-config">
         <div>
           <div class="target-config-label" id="modal-target-label">Objectif Total Challenge</div>
@@ -3235,6 +3363,8 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
         </div>
         <input class="target-config-input" id="modal-propfirm" type="text" list="propfirm-list" autocomplete="off" style="width:200px;text-align:left" placeholder="Apex, Top Step, Lucid…"/>
       </div>
+      </div>
+
       <div id="modal-remaining" class="modal-remaining">
         <div class="modal-remaining-header">
           <span class="mr-tag">RESTE À FAIRE</span>
@@ -3261,6 +3391,10 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
         <div class="acc-rules-grid" id="acc-rules-grid"></div>
       </div>
 
+      <div class="fc-sec-t">Journées
+        <span class="fc-sec-n" id="fc-days-n">0</span>
+        <button type="button" class="fc-fold" id="fc-fold" onclick="jourTout()">Tout déplier</button>
+      </div>
       <div id="modal-days"></div>
       <div class="modal-summary">
         <div>
@@ -5018,6 +5152,56 @@ function closeModal(){
   currentAccount=null;
   renderAccounts();
 }
+/* Une journee repliee ne montre que ce qu'on lit d'un coup d'oeil : son
+   rang, sa date, son resultat, son etat, sa note et ce qu'elle porte —
+   video, notes, equation. Depliee, elle redonne le formulaire entier.
+   L'etat de chaque pli survit aux rendus, sinon corriger une date
+   refermerait la journee qu'on etait en train de remplir. */
+var jourPlis={}, jourCle='';
+function jourTout(){
+  const d=getUserData().accounts[currentAccount][currentPhase];
+  const tout=d.days.every(function(_,i){return !jourPlis[jourCle+':'+i]});
+  d.days.forEach(function(_,i){jourPlis[jourCle+':'+i]=tout});
+  renderDays();
+}
+function jourBascule(i){
+  const k=jourCle+':'+i;
+  jourPlis[k]=!jourPlis[k];
+  const el=document.getElementById('dc-'+i);
+  if(el)el.classList.toggle('open',!!jourPlis[k]);
+  majFold();
+}
+function majFold(){
+  const b=document.getElementById('fc-fold');
+  if(!b)return;
+  const n=document.querySelectorAll('#modal-days .day-card.open').length;
+  b.textContent=n?'Tout replier':'Tout déplier';
+}
+function jourResume(d,i,objectif){
+  const st=d.status||(d.validated?'validated':'');
+  const pl=parseFloat(d.pl)||0;
+  const marques=[];
+  if(lienOK(d.video))marques.push('<i class="dm vid" title="Séance filmée">▶</i>');
+  if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
+  if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
+  if(d.mood)marques.push('<i class="dm mood" title="Ressenti noté">☯</i>');
+  const et=st==='validated'?'<em class="ok">Positif</em>'
+    :st==='failed'?'<em class="ko">Négatif</em>'
+    :st==='zero'?'<em class="eq">Breakeven</em>'
+    :'<em class="vide">À saisir</em>';
+  const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'—';
+  const atteint=objectif>0&&pl>=objectif;
+  return '<div class="dc-sum" onclick="jourBascule('+i+')">'
+    +'<span class="dc-ch">▾</span>'
+    +'<span class="dc-n">J'+(i+1)+'</span>'
+    +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
+    +et
+    +'<span class="dc-marks">'+marques.join('')+'</span>'
+    +(d.score?'<span class="dc-sc s'+(d.score<=3?'lo':d.score<=6?'mi':'hi')+'">'+d.score+'/10</span>':'')
+    +'<span class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?chFmt(pl):'—')+'</span>'
+    +(atteint?'<span class="dc-ok" title="Objectif du jour atteint">✓</span>':'')
+    +'</div>';
+}
 function renderDays(){
   const data=getUserData().accounts[currentAccount][currentPhase];
   // Daily objective shown on each day card:
@@ -5026,19 +5210,21 @@ function renderDays(){
   const dailyObjective=currentPhase==='challenge'
     ? ((typeof data.dailyAim==='number'&&data.dailyAim>0)?data.dailyAim:Math.round(data.target/data.days.length))
     : data.target;
+  jourCle=currentAccount+'|'+currentPhase;
   const container=document.getElementById('modal-days');
+  setTxt('fc-days-n',data.days.length);
   container.innerHTML=data.days.map((d,i)=>{
     const st=d.status||(d.validated?'validated':'');
     const cardCls=st==='validated'?' validated':(st==='failed'?' failed':(st==='zero'?' zero':''));
+    const ouvert=jourPlis[jourCle+':'+i]?' open':'';
     return `
-    <div class="day-card${cardCls}">
+    <div class="day-card${cardCls}${ouvert}" id="dc-${i}">
+      ${jourResume(d,i,dailyObjective)}
+      <div class="dc-body">
       <div class="day-card-header">
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <div class="day-card-num">JOUR ${i+1}</div>
-          <div class="day-date-wrap">
-            <span class="day-date-lbl">DATE</span>
-            <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
-          </div>
+        <div class="day-date-wrap">
+          <span class="day-date-lbl">Date de la séance</span>
+          <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <div class="day-objective">Objectif: $${dailyObjective}</div>
@@ -5073,8 +5259,10 @@ function renderDays(){
         <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${d.notes||''}</textarea></div>
         <div class="day-field day-field-full">${dayRiskHTML(i,d)}</div>
       </div>
+      </div>
     </div>`;
   }).join('');
+  majFold();
   updateModalSummary();
 }
 /* Le lien d'une seance filmee. On accepte n'importe quelle adresse http,
@@ -5137,6 +5325,46 @@ function updateModalSummary(){
   document.getElementById('modal-total').textContent='$'+total.toLocaleString('en-US');
   document.getElementById('modal-progress-text').textContent='$'+total.toLocaleString('en-US')+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
   updateModalRemaining(data, total, totalTarget);
+  ficheHero(data, total, totalTarget, pct);
+}
+/* Le sommet de la fiche : l'etat du compte en quatre chiffres et une barre.
+   Tout y est deja calcule plus bas — on ne recalcule rien, on le montre
+   avant le reste plutot qu'a la toute fin de la page. */
+function ficheHero(pd,total,cible,pct){
+  const host=document.getElementById('modal-hero');
+  if(!host)return;
+  const acc=getUserData().accounts[currentAccount]||{};
+  const taille=acc.size||0, solde=taille+total;
+  const jours=pd.days||[];
+  const faits=jours.filter(function(d){
+    return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0}).length;
+  const val=jours.filter(function(d){return (d.status||(d.validated?'validated':''))==='validated'}).length;
+  const best=jours.reduce(function(m,d){const v=parseFloat(d.pl)||0;return v>m?v:m},0);
+  const pire=jours.reduce(function(m,d){const v=parseFloat(d.pl)||0;return v<m?v:m},0);
+  const etat=acc.state==='blown'?['blown','✗ Cramé']:acc.state==='passed'?['passed','✓ Validé']:['active','En cours'];
+  const atteint=pct>=100;
+  host.innerHTML=
+    '<div class="fc-h-top">'
+      +'<div><div class="fc-h-lbl">Solde du compte</div>'
+      +'<div class="fc-h-bal">'+money(solde)+'</div>'
+      +'<div class="fc-h-pl '+(total>0?'up':total<0?'down':'')+'">'+(total>=0?'+':'')+money(total)
+        +'<em> · '+(taille?((total/taille*100).toFixed(2)+' %'):'—')+'</em></div></div>'
+      +'<div class="fc-h-chips">'
+        +'<span class="fc-chip '+etat[0]+'">'+etat[1]+'</span>'
+        +'<span class="fc-chip">'+(currentPhase==='funded'?'Financé':'Challenge')+'</span>'
+        +'<span class="fc-chip">'+esc(acc.propFirm||'Prop firm à renseigner')+'</span>'
+        +(taille?'<span class="fc-chip">$'+Math.round(taille/1000)+'K</span>':'')
+        +(acc.payoutSorti?'<span class="fc-chip payout">✓ Payout sorti</span>':'')
+      +'</div>'
+    +'</div>'
+    +'<div class="fc-h-bar'+(atteint?' full':'')+'"><i style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i></div>'
+    +'<div class="fc-h-grid">'
+      +'<div><b>'+money(total)+'</b><span>Réalisé sur '+money(cible)+'</span></div>'
+      +'<div><b'+(atteint?' class="ok"':'')+'>'+(atteint?'✓ Atteint':Math.round(pct)+' %')+'</b><span>de l\u2019objectif</span></div>'
+      +'<div><b>'+faits+' / '+jours.length+'</b><span>séances saisies · '+val+' positive'+(val>1?'s':'')+'</span></div>'
+      +'<div><b class="up">'+(best?money(best):'—')+'</b><span>meilleure séance</span></div>'
+      +'<div><b class="down">'+(pire?money(pire):'—')+'</b><span>pire séance</span></div>'
+    +'</div>';
 }
 
 function updateModalRemaining(phaseData, totalDone, totalTarget){
