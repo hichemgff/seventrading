@@ -535,6 +535,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:var(--text);font-variant-numeric:tabular-nums}
 .jd-se-h span.up{color:#3FBF7F}.jd-se-h span.down{color:var(--red)}
 .jd-se-m{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px}
+/* Le lien d'une seance filmee : discret tant qu'on ne le cherche pas, net
+   des qu'on le survole. */
+.jd-vid,.day-vid{display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:#FF4D4D;text-decoration:none;border:1px solid rgba(255,77,77,.4);border-radius:2px;
+  padding:5px 10px;transition:background .2s var(--e-out),color .2s var(--e-out)}
+.jd-vid:hover,.day-vid:hover{background:rgba(255,77,77,.14);color:#FF7A7A}
+.day-vid{margin-top:0;margin-left:10px;padding:2px 8px;font-size:8px;letter-spacing:1.2px;
+  vertical-align:middle}
 .jd-se-n{font-family:'Rajdhani',sans-serif;font-size:13px;line-height:1.55;color:rgba(232,222,196,.8);
   margin-top:7px;padding-top:7px;border-top:1px solid var(--hud-border2);white-space:pre-wrap}
 
@@ -5059,12 +5068,22 @@ function renderDays(){
         <div class="day-field day-field-full"><div class="day-field-label">Note de session sur 10</div><div class="score-bar">
           ${[1,2,3,4,5,6,7,8,9,10].map(n=>{let cls='';if(d.score>=n){if(d.score<=3)cls='active-low';else if(d.score<=6)cls='active-mid';else cls='active-high'}return `<div class="score-cell ${cls}" onclick="setScore(${i},${n})">${n}</div>`}).join('')}
         </div></div>
+        <div class="day-field day-field-full"><div class="day-field-label">Vidéo de la séance${lienOK(d.video)?` <a class="day-vid" href="${esc(d.video)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ Voir sur ${lienNom(d.video)}</a>`:''}</div>
+          <input type="url" value="${esc(d.video||'')}" placeholder="https://youtu.be/… — colle le lien de ton enregistrement" onchange="updateDay(${i},'video',this.value,this)"/></div>
         <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${d.notes||''}</textarea></div>
         <div class="day-field day-field-full">${dayRiskHTML(i,d)}</div>
       </div>
     </div>`;
   }).join('');
   updateModalSummary();
+}
+/* Le lien d'une seance filmee. On accepte n'importe quelle adresse http,
+   pas seulement YouTube — mais on refuse ce qui n'en est pas une, pour ne
+   jamais poser sur la page un lien qui n'ouvrirait rien. */
+function lienOK(u){return /^https?:\/\/\S+$/i.test(String(u||'').trim())}
+function lienNom(u){
+  const t=String(u||'').trim();
+  return /youtu\.?be/i.test(t)?'YouTube':/twitch/i.test(t)?'Twitch':/vimeo/i.test(t)?'Vimeo':'Vidéo';
 }
 function updateDay(idx,field,val,el){
   const data=getUserData();
@@ -5077,8 +5096,9 @@ function updateDay(idx,field,val,el){
   }
   saveUserData(data);
   updateModalSummary();
-  // Re-render days only if date field was edited (label may need refresh)
-  if(field==='date')renderAfterEdit(el,renderDays);
+  // Un rendu remet a jour l'etiquette : la date affichee, ou le lien de la
+  // video qui apparait des qu'on l'a colle.
+  if(field==='date'||field==='video')renderAfterEdit(el,renderDays);
 }
 function setScore(idx,n){
   const data=getUserData();
@@ -7810,7 +7830,7 @@ function jourDetail(iso){
         if(String(j.date||'').slice(0,10)!==iso)return;
         seances.push({compte:q,phase:ph,jour:i+1,pl:parseFloat(j.pl)||0,
           statut:j.status||(j.validated?'validated':''),notes:j.notes||'',
-          trades:j.trades||0,winrate:j.winrate||0,risk:j.risk||null});
+          trades:j.trades||0,winrate:j.winrate||0,risk:j.risk||null,video:j.video||''});
       });
     });
   });
@@ -7862,6 +7882,7 @@ function jourOuvrir(iso){
       +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
       +(s.trades||s.winrate?'<div class="jd-se-m">'+(s.trades?s.trades+' trade'+(s.trades>1?'s':''):'')
         +(s.trades&&s.winrate?' · ':'')+(s.winrate?s.winrate+' % réussite':'')+'</div>':'')
+      +(lienOK(s.video)?'<a class="jd-vid" href="'+esc(s.video)+'" target="_blank" rel="noopener">▶ Voir la séance sur '+lienNom(s.video)+'</a>':'')
       +(s.notes?'<div class="jd-se-n">'+esc(s.notes)+'</div>':'')
       +'</div>';
   }).join('');
