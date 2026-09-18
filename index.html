@@ -481,6 +481,87 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 /* Le recap des objectifs du mois sur l'accueil. Une carte par objectif,
    sa valeur, sa cible et ou l'on en est — le detail reste sur sa page. */
+/* La carte d'une journee : tout ce qu'une case de calendrier ne peut pas
+   porter, rassemble en quatre sections. */
+.jd-box{max-width:620px}
+.jd-box .settings-header{gap:18px;align-items:flex-start}
+.jd-box .settings-title{text-transform:capitalize;font-size:14px}
+.jd-net{margin-left:auto;text-align:right;flex-shrink:0}
+.jd-net-l{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(212,175,55,.55)}
+.jd-net-v{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--text);margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.jd-net-v.green{color:#3FBF7F}.jd-net-v.red{color:var(--red)}
+.jd-net-s{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--muted);margin-top:1px}
+
+.jd-sec{margin-bottom:22px}
+.jd-sec:last-child{margin-bottom:0}
+.jd-sec-t{display:flex;align-items:center;gap:9px;font-family:var(--font-ui);font-size:9px;
+  font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:rgba(212,175,55,.6);
+  margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--hud-border2)}
+.jd-sec-t i{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  letter-spacing:0;color:rgba(232,222,196,.4);border:1px solid var(--hud-border2);
+  border-radius:2px;padding:1px 6px}
+
+.jd-jal{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:8px 11px;border-radius:2px;
+  font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.jd-jal em{font-style:normal;margin-left:auto;font-weight:400;font-size:9px;
+  letter-spacing:1.2px;opacity:.65}
+.jd-jal.pass{color:#2DD4BF;background:rgba(13,148,136,.13);border:1px solid rgba(13,148,136,.42)}
+.jd-jal.blow{color:var(--red);background:var(--red-dim);border:1px solid rgba(229,72,77,.42)}
+
+.jd-mv{display:flex;align-items:baseline;gap:11px;padding:8px 11px;margin-bottom:6px;border-radius:2px;
+  border:1px solid var(--hud-border2);background:rgba(0,0,0,.28);
+  font-family:'Share Tech Mono',monospace;font-size:12px}
+.jd-mv b{min-width:88px;font-variant-numeric:tabular-nums}
+.jd-mv.up b{color:#3FBF7F}.jd-mv.down b{color:var(--red)}
+.jd-mv span{color:var(--text)}
+.jd-mv em{font-style:normal;margin-left:auto;font-size:10.5px;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.jd-se{padding:10px 12px;margin-bottom:8px;border-radius:2px;
+  border:1px solid var(--hud-border2);border-left:2px solid rgba(212,175,55,.3);
+  background:rgba(0,0,0,.28)}
+.jd-se-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.jd-se-h b{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:1.6px;
+  color:var(--text);text-transform:uppercase}
+.jd-se-h i{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.jd-se-h em{font-style:normal;font-family:var(--font-ui);font-size:8px;font-weight:600;
+  letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--hud-border2);border-radius:2px;padding:1px 6px}
+.jd-se-h em.ok{color:#3FBF7F;border-color:rgba(63,191,127,.45)}
+.jd-se-h em.ko{color:var(--red);border-color:rgba(229,72,77,.45)}
+.jd-se-h span{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:14px;
+  color:var(--text);font-variant-numeric:tabular-nums}
+.jd-se-h span.up{color:#3FBF7F}.jd-se-h span.down{color:var(--red)}
+.jd-se-m{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px}
+.jd-se-n{font-family:'Rajdhani',sans-serif;font-size:13px;line-height:1.55;color:rgba(232,222,196,.8);
+  margin-top:7px;padding-top:7px;border-top:1px solid var(--hud-border2);white-space:pre-wrap}
+
+.jd-rm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:2px;
+  border:1px solid var(--hud-border2);background:rgba(0,0,0,.28);
+  font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text)}
+.jd-rm i{font-style:normal;margin-left:auto;font-size:10.5px;color:var(--muted)}
+.jd-rm u{flex-basis:100%;text-decoration:none;font-family:'Rajdhani',sans-serif;font-size:13px;
+  line-height:1.5;color:rgba(232,222,196,.75);padding-top:7px;border-top:1px solid var(--hud-border2)}
+.jd-k{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0;background:var(--muted)}
+.jd-k.ok{background:#3FBF7F}.jd-k.mid{background:var(--gold-lit)}.jd-k.ko{background:var(--red)}
+.jd-go{margin-top:10px;width:100%;background:transparent;border:1px solid var(--hud-border2);
+  color:rgba(232,222,196,.55);font-family:var(--font-ui);font-size:9px;font-weight:600;
+  letter-spacing:1.8px;padding:9px;border-radius:2px;cursor:pointer;text-transform:uppercase;
+  transition:color .2s var(--e-out),border-color .2s var(--e-out)}
+.jd-go:hover{color:var(--gold-lit);border-color:rgba(212,175,55,.45)}
+.jd-vide{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--muted);
+  text-align:center;padding:14px 0;line-height:1.6}
+
+.cal-ln.plus{cursor:pointer}
+.cal-ln.plus:hover{color:var(--gold-lit)}
+
+@media(max-width:560px){
+  .jd-box .settings-header{flex-wrap:wrap}
+  .jd-net{margin-left:0;text-align:left;width:100%;order:3}
+}
+
 .hobj{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin-bottom:30px}
 .hobj-c{padding:14px 15px;border-radius:3px;cursor:pointer;
   border:1px solid var(--hud-border2);border-left:2px solid rgba(212,175,55,.45);
@@ -2574,6 +2655,23 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   </div>
 </div>
 
+<!-- CARTE D'UNE JOURNEE -->
+<div class="settings-overlay" id="jour-overlay">
+  <div class="settings-box jd-box">
+    <div class="settings-header">
+      <div>
+        <div class="settings-title" id="jd-titre">—</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px" id="jd-sous">—</div>
+      </div>
+      <div class="jd-net"><div class="jd-net-l">Net du jour</div>
+        <div class="jd-net-v" id="jd-net">—</div>
+        <div class="jd-net-s" id="jd-net-sub">—</div></div>
+      <button class="modal-close" onclick="jourFermer()">×</button>
+    </div>
+    <div class="settings-body" id="jd-corps"></div>
+  </div>
+</div>
+
 <!-- ═══ VIEW · TABLEAU DE BORD ═══ -->
 <div class="view active" id="view-home">
   <div class="container">
@@ -4196,14 +4294,25 @@ function accDateRef(a){
   return /^\d{4}-\d{2}-\d{2}$/.test(k)?k:'';
 }
 const ACC_ETATS={active:'en cours',passed:'validés',blown:'cramés'};
-var accGroupe='mois', accFiltre='tous', accPlie={};
+/* Le regroupement est une facon de lire, commune aux deux phases. Le filtre,
+   lui, repond a une question posee sur une phase precise — « quels challenges
+   ai-je crames ? » n'a rien a voir avec « quels comptes finances ont rendu de
+   l'argent ? ». Chaque phase garde donc le sien. */
+var accGroupe='mois', accFiltres={challenge:'tous',funded:'tous'}, accPlie={};
 try{
   accGroupe=localStorage.getItem('jd-acc-groupe')||'mois';
-  accFiltre=localStorage.getItem('jd-acc-filtre')||'tous';
+  accFiltres.challenge=localStorage.getItem('jd-acc-filtre-challenge')||'tous';
+  accFiltres.funded   =localStorage.getItem('jd-acc-filtre-funded')||'tous';
 }catch(_){}
+function accFiltre(){return accFiltres[currentPhase]||'tous'}
 function accVue(champ,v){
-  if(champ==='groupe')accGroupe=v; else accFiltre=v;
-  try{localStorage.setItem('jd-acc-'+champ,v)}catch(_){}
+  if(champ==='groupe'){
+    accGroupe=v;
+    try{localStorage.setItem('jd-acc-groupe',v)}catch(_){}
+  }else{
+    accFiltres[currentPhase]=v;
+    try{localStorage.setItem('jd-acc-filtre-'+currentPhase,v)}catch(_){}
+  }
   renderAccounts();
 }
 function accPlier(k){accPlie[k]=!accPlie[k];renderAccounts()}
@@ -4238,15 +4347,16 @@ function renderAccounts(){
     cpt[data.accounts[n].state||'active']++;
     if(data.accounts[n].payoutSorti)cpt.payout++;
   });
+  const fil=accFiltre();
   const filtered=tous.filter(function(n){
-    if(accFiltre==='tous')return true;
-    if(accFiltre==='payout')return !!data.accounts[n].payoutSorti;
-    return accFiltre===(data.accounts[n].state||'active');
+    if(fil==='tous')return true;
+    if(fil==='payout')return !!data.accounts[n].payoutSorti;
+    return fil===(data.accounts[n].state||'active');
   });
 
   if(bar){
     const b=function(champ,v,txt,n){
-      const cur=champ==='groupe'?accGroupe:accFiltre;
+      const cur=champ==='groupe'?accGroupe:fil;
       return '<button type="button" class="acc-seg-b'+(cur===v?' on':'')+'" aria-pressed="'+(cur===v)+'" '
         +'onclick="accVue(\''+champ+'\',\''+v+'\')">'+txt+(n==null?'':'<i>'+n+'</i>')+'</button>';
     };
@@ -4261,7 +4371,7 @@ function renderAccounts(){
 
   if(!filtered.length){
     const msg=tous.length
-      ?(accFiltre==='payout'
+      ?(fil==='payout'
         ?'AUCUN COMPTE N\'A ENCORE SORTI DE PAYOUT<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Marque-le depuis sa carte, avec le bouton « Payout sorti »</span>'
         :'AUCUN COMPTE DANS CE FILTRE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Choisis « Tous » pour revoir l\'ensemble des comptes</span>')
       :(currentPhase==='challenge'
@@ -7610,7 +7720,7 @@ function renderCalendar(){
     var h=l.slice(0,CAL_MAX).map(function(x){
       return '<div class="cal-ln '+cl+'">'+sg+Math.round(x.v)+'<em>'+esc(x.q)+'</em></div>';
     }).join('');
-    if(l.length>CAL_MAX)h+='<div class="cal-ln plus">+'+(l.length-CAL_MAX)+' autre'+(l.length-CAL_MAX>1?'s':'')+'</div>';
+    if(l.length>CAL_MAX)h+='<div class="cal-ln plus">+'+(l.length-CAL_MAX)+' autre'+(l.length-CAL_MAX>1?'s':'')+' ▸</div>';
     return h;
   };
   // Challenges validés et comptes cramés — les comptes archivés comptent aussi,
@@ -7675,15 +7785,119 @@ function renderCalendar(){
     '<div class="cal-s"><span>Comptes cramés</span><b class="'+(mBlow?'down':'')+'">'+mBlow+'</b></div>';
 }
 // Une case mene a sa journee de Risk Management, creee au besoin.
-async function calOpen(iso){
+/* La carte d'une journee. Une case de calendrier ne peut porter que
+   l'essentiel ; tout ce qu'elle resume se retrouve ici, rassemble depuis
+   les quatre endroits ou une journee laisse une trace : les jalons des
+   comptes, le registre de comptabilite, les seances saisies sur les
+   cartes, et la journee de Risk Management. */
+var jourOuvert=null;
+function jourDetail(iso){
+  const d=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  const nom=function(r){
+    const a=(d.accounts||{})[r.account];
+    return (a&&(a.displayName||r.account))||r.account||r.propfirm||'—';
+  };
+  const pay=d.accounting.payouts.filter(function(r){return r.date===iso});
+  const dep=d.accounting.expenses.filter(function(r){return r.date===iso});
+  const val=[], cra=[], seances=[];
+  Object.keys(d.accounts||{}).forEach(function(n){
+    const a=d.accounts[n], q=a.displayName||n;
+    if((a.passedAt||'').slice(0,10)===iso&&milestoneOK(a.passedAt))val.push(q);
+    if((a.blownAt||'').slice(0,10)===iso&&milestoneOK(a.blownAt))cra.push(q);
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
+      pd.days.forEach(function(j,i){
+        if(String(j.date||'').slice(0,10)!==iso)return;
+        seances.push({compte:q,phase:ph,jour:i+1,pl:parseFloat(j.pl)||0,
+          statut:j.status||(j.validated?'validated':''),notes:j.notes||'',
+          trades:j.trades||0,winrate:j.winrate||0,risk:j.risk||null});
+      });
+    });
+  });
+  const sp=pay.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  const sd=dep.reduce(function(s,r){return s+(Number(r.price)||0)},0);
+  return {pay:pay,dep:dep,val:val,cra:cra,seances:seances,sp:sp,sd:sd,
+          rec:d.risk.days[iso]||null,nom:nom};
+}
+function jourOuvrir(iso){
+  jourOuvert=iso;
+  const J=jourDetail(iso), dt=new Date(iso+'T00:00:00');
+  setTxt('jd-titre',dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  const we=dt.getDay()===0||dt.getDay()===6;
+  setTxt('jd-sous',(we?'Week-end · hors séance':'Séance')+(iso===todayISO()?" · aujourd'hui":''));
+
+  const net=J.sp-J.sd;
+  const nv=document.getElementById('jd-net');
+  if(nv){nv.textContent=chFmt(net);nv.className='jd-net-v '+(net>0?'green':net<0?'red':'')}
+  setTxt('jd-net-sub',chFmt(J.sp)+' encaissés − '+chFmt(J.sd)+' dépensés');
+
+  const bloc=function(titre,corps){
+    return corps?'<div class="jd-sec"><div class="jd-sec-t">'+titre+'</div>'+corps+'</div>':'';
+  };
+  var h='';
+
+  // Jalons : ce que la journee a change dans le sort des comptes.
+  const jal=J.val.map(function(n){return '<div class="jd-jal pass">✓ '+esc(n)+' <em>challenge validé</em></div>'})
+    .concat(J.cra.map(function(n){return '<div class="jd-jal blow">✗ '+esc(n)+' <em>compte cramé</em></div>'})).join('');
+  h+=bloc('Jalons',jal);
+
+  // Mouvements : chaque ligne du registre, avec son compte et son motif.
+  const mv=J.pay.map(function(r){
+    return '<div class="jd-mv up"><b>+'+chFmt(Number(r.amount)||0).replace('$','$')+'</b>'
+      +'<span>'+esc(J.nom(r))+'</span>'+(r.comment?'<em>'+esc(r.comment)+'</em>':'')+'</div>';
+  }).concat(J.dep.map(function(r){
+    return '<div class="jd-mv down"><b>−'+chFmt(Number(r.price)||0)+'</b>'
+      +'<span>'+esc(J.nom(r))+'</span>'+(r.comment?'<em>'+esc(r.comment)+'</em>':'')+'</div>';
+  })).join('');
+  h+=bloc('Mouvements <i>'+(J.pay.length+J.dep.length)+'</i>',mv);
+
+  // Seances : ce que chaque compte a fait ce jour-la, note comprise.
+  const se=J.seances.map(function(s){
+    const cl=s.pl>0?'up':s.pl<0?'down':'';
+    const et=s.statut==='validated'?'<em class="ok">validée</em>'
+      :s.statut==='failed'?'<em class="ko">ratée</em>'
+      :s.statut==='zero'?'<em>blanche</em>':'';
+    return '<div class="jd-se"><div class="jd-se-h"><b>'+esc(s.compte)+'</b>'
+      +'<i>'+(s.phase==='funded'?'Financé':'Challenge')+' · jour '+s.jour+'</i>'
+      +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
+      +(s.trades||s.winrate?'<div class="jd-se-m">'+(s.trades?s.trades+' trade'+(s.trades>1?'s':''):'')
+        +(s.trades&&s.winrate?' · ':'')+(s.winrate?s.winrate+' % réussite':'')+'</div>':'')
+      +(s.notes?'<div class="jd-se-n">'+esc(s.notes)+'</div>':'')
+      +'</div>';
+  }).join('');
+  h+=bloc('Séances des comptes <i>'+J.seances.length+'</i>',se);
+
+  // Risk Management : l'etat de la journee, et la porte pour y aller.
+  const sc=J.rec?riskScore(iso):null;
+  const v=J.rec?(J.rec.verdict||(sc.total&&sc.done===sc.total?'ok':'')):'';
+  h+='<div class="jd-sec"><div class="jd-sec-t">Risk Management</div>'
+    +(J.rec
+      ? '<div class="jd-rm"><span class="jd-k '+(v||'none')+'"></span>'
+        +'<b>'+(v==='ok'?'Journée respectée':v==='ko'?'Non respectée':v==='mid'?'Partielle':'Journée ouverte')+'</b>'
+        +'<i>'+sc.done+' / '+sc.total+' engagements</i>'
+        +(J.rec.conclusion?'<u>'+esc(J.rec.conclusion)+'</u>':'')+'</div>'
+      : '<div class="jd-vide">Aucune journée ouverte</div>')
+    +'<button class="jd-go" onclick="jourVersRisk()">'+(J.rec?'Ouvrir la journée ▸':'Créer la journée ▸')+'</button>'
+    +'</div>';
+
+  if(!jal&&!mv&&!se&&!J.rec)
+    h='<div class="jd-vide" style="padding:34px 0">Rien n’a été enregistré ce jour-là.</div>'+h;
+
+  document.getElementById('jd-corps').innerHTML=h;
+  document.getElementById('jour-overlay').classList.add('active');
+}
+function jourFermer(){
+  document.getElementById('jour-overlay').classList.remove('active');
+  jourOuvert=null;
+}
+async function jourVersRisk(){
+  const iso=jourOuvert; if(!iso)return;
   const R=riskData();
-  if(!R.days[iso]){
-    if(!confirm('Aucune journée sur le '+new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.\n\nLa créer ?'))return;
-    R.days[iso]={checks:{},conclusion:'',verdict:''};
-    await riskSave();
-  }
+  if(!R.days[iso]){R.days[iso]={checks:{},conclusion:'',verdict:''};await riskSave()}
+  jourFermer();
   openRiskDay(iso);
 }
+function calOpen(iso){jourOuvrir(iso)}
 function jumpWeek(iso){
   selWeek=iso;
   switchView('goals');
