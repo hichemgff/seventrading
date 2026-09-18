@@ -1102,6 +1102,8 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .ch-axis{font-size:10px;fill:rgba(232,222,196,.45)}
 .ch-axis.we{fill:rgba(232,222,196,.2)}
 .ch-val{font-size:9.5px;fill:rgba(237,228,204,.84)}
+.ch-svg.dense .ch-val{font-size:8px}
+.ch-lead{stroke:rgba(232,222,196,.2);stroke-width:1}
 .ch-end{font-size:12.5px;fill:rgba(237,228,204,.96)}
 .ch-panel{font-family:var(--font-ui)!important;font-size:8.5px;font-weight:600;letter-spacing:2.4px;
   fill:rgba(212,175,55,.6);text-transform:uppercase}
@@ -5558,6 +5560,45 @@ function chTicks(max){
    opts : {upto} derniere periode a relier — le cumul ne se prolonge pas
    sur des journees qui ne sont pas encore arrivees ; {unite} le mot qui
    nomme une colonne dans le tableau. */
+/* Toutes les valeurs sont ecrites — aucune ne doit en couvrir une autre.
+   Les largeurs dependent de la police rendue, du texte et de la mise a
+   l'echelle du cadre : on ne peut pas les deviner a l'avance. On dessine
+   donc d'abord, puis on mesure les boites obtenues et on remonte d'un cran
+   celle qui en heurte une autre, jusqu'a ce qu'elle soit libre. Un filet la
+   relie alors a sa barre, pour qu'on sache toujours de qui elle parle. */
+function placerEtiquettes(host,plafond){
+  const svg=host.querySelector('.ch-svg');
+  const nid=host.querySelector('.ch-leads');
+  if(!svg||!nid)return;
+  const labs=Array.prototype.slice.call(svg.querySelectorAll('.ch-val'));
+  if(!labs.length)return;
+  const PAS=10, MARGE=3, NS='http://www.w3.org/2000/svg';
+  // De gauche a droite : une etiquette ne cede qu'a celles deja posees.
+  labs.sort(function(a,b){return (+a.getAttribute('x'))-(+b.getAttribute('x'))});
+  const poses=[];
+  labs.forEach(function(t){
+    const y0=+t.getAttribute('y');
+    var y=y0, n=0;
+    const heurte=function(){
+      var b;
+      try{b=t.getBBox()}catch(_){return false}
+      return poses.some(function(p){
+        return b.x<p.x+p.width+MARGE&&p.x<b.x+b.width+MARGE
+            &&b.y<p.y+p.height+MARGE&&p.y<b.y+b.height+MARGE;
+      });
+    };
+    while(heurte()&&y-PAS>=plafond&&n<60){y-=PAS;t.setAttribute('y',y);n++}
+    try{poses.push(t.getBBox())}catch(_){}
+    if(y<y0-1){
+      // Remontee : un filet part du sommet de la barre jusqu'a l'etiquette.
+      const l=document.createElementNS(NS,'line');
+      l.setAttribute('class','ch-lead');
+      l.setAttribute('x1',t.dataset.bx); l.setAttribute('x2',t.dataset.bx);
+      l.setAttribute('y1',(+t.dataset.y0)+3); l.setAttribute('y2',y+2);
+      nid.appendChild(l);
+    }
+  });
+}
 function renderMoneyChart(hostId,buckets,footLabel,opts){
   const host=document.getElementById(hostId);
   if(!host)return;
@@ -5596,18 +5637,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     return '<path d="M'+x+' '+barBase+' V'+(y+r)+' q0 -'+r+' '+r+' -'+r+' h'+(w-2*r)+' q'+r+' 0 '+r+' '+r+' V'+barBase+' Z"/>';
   };
 
-  // Une valeur sur chaque barre serait illisible et se chevaucherait : on
-  // n'ecrit que les deux extremes. Quand ils tombent sur la meme colonne,
-  // chaque etiquette part vers l'exterieur au lieu de se superposer.
-  var iPay=-1,iDep=-1,vPay=0,vDep=0;
-  buckets.forEach(function(b,i){
-    if(i<=upto||!partiel){
-      if(b.pay>vPay){vPay=b.pay;iPay=i}
-      if(b.dep>vDep){vDep=b.dep;iDep=i}
-    }
-  });
-  const duo=(iPay>=0&&iPay===iDep);
-
+  // Chaque barre porte sa valeur. Deux etiquettes d'une meme colonne
+  // partent vers l'exterieur ; la separation d'une colonne a l'autre est
+  // ensuite reglee sur les boites reellement mesurees, une fois dessinees.
   var grid='',bands='',bars='',vals='',axis='';
   ticks.forEach(function(t){
     const y=yb(t);
@@ -5634,10 +5666,15 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     if(b.dep>0)
       bars+='<g class="ch-bar" data-i="'+i+'" fill="url(#chO-'+hostId+')" style="animation-delay:'+dly+'">'
            +cap(x+1,yb(b.dep),bw,barBase-yb(b.dep))+'</g>';
-    if(i===iPay&&b.pay>0)
-      vals+='<text x="'+(duo?x-3:x-bw/2-1)+'" y="'+(yb(b.pay)-8)+'" text-anchor="'+(duo?'end':'middle')+'" class="ch-val">'+chFmt(b.pay)+'</text>';
-    if(i===iDep&&b.dep>0)
-      vals+='<text x="'+(duo?x+3:x+bw/2+1)+'" y="'+(yb(b.dep)-8)+'" text-anchor="'+(duo?'start':'middle')+'" class="ch-val">'+chFmt(b.dep)+'</text>';
+    const duo=b.pay>0&&b.dep>0;
+    if(b.pay>0)
+      vals+='<text class="ch-val" data-bx="'+(x-bw/2-1).toFixed(1)+'" data-y0="'+(yb(b.pay)-8).toFixed(1)+'" '
+           +'x="'+(duo?x-3:x-bw/2-1).toFixed(1)+'" y="'+(yb(b.pay)-8).toFixed(1)+'" '
+           +'text-anchor="'+(duo?'end':'middle')+'">'+chFmt(b.pay)+'</text>';
+    if(b.dep>0)
+      vals+='<text class="ch-val" data-bx="'+(x+bw/2+1).toFixed(1)+'" data-y0="'+(yb(b.dep)-8).toFixed(1)+'" '
+           +'x="'+(duo?x+3:x+bw/2+1).toFixed(1)+'" y="'+(yb(b.dep)-8).toFixed(1)+'" '
+           +'text-anchor="'+(duo?'start':'middle')+'">'+chFmt(b.dep)+'</text>';
     const pas=Math.ceil(n/14);
     const showX=n<=16||i===0||i===n-1||i%pas===0;
     if(showX)axis+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="ch-axis'+(b.weekend?' we':'')+'">'+esc2(b.label)+'</text>';
@@ -5674,7 +5711,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
      '<span><i style="background:'+CH_OUT+'"></i>Dépenses</span>'+
      '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé</span>'+
    '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
-   '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg" tabindex="0" role="img" '+
+   '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg'+(step<44?' dense':'')+'" tabindex="0" role="img" '+
      'aria-label="'+esc2(footLabel)+'. Net cumulé '+chFmt(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
     '<defs>'+
       '<linearGradient id="chI-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
@@ -5687,7 +5724,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     '</defs>'+
     bands+grid+fut+
     '<text x="'+PL+'" y="'+(PT-13)+'" class="ch-panel">Flux</text>'+
-    bars+vals+
+    bars+'<g class="ch-leads"></g>'+vals+
     '<text x="'+PL+'" y="'+(lineTop-11)+'" class="ch-panel">Net cumulé</text>'+
     (area?'<path class="ch-area" d="'+area+'" fill="url(#chA-'+hostId+')"/>':'')+
     '<path class="ch-line" d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2" '+
@@ -5707,6 +5744,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
    '<span>Net cumulé&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
 
   // ── Lecture : survol, clavier, tableau. Trois chemins, un seul chiffre.
+  placerEtiquettes(host,barTop-8);
   const svg=host.querySelector('.ch-svg'), tip=host.querySelector('.ch-tip');
   const cross=host.querySelector('.ch-cross'), live=host.querySelector('.ch-live');
   const wrap=host.querySelector('.ch-wrap');
@@ -5719,12 +5757,10 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     cross.setAttribute('x1',x); cross.setAttribute('x2',x); cross.setAttribute('opacity','1');
     svg.classList.add('hov');
     svg.querySelectorAll('.ch-bar').forEach(function(g){g.classList.toggle('hi',+g.dataset.i===i)});
-    // La colonne lue porte ses valeurs en clair, la ou la barre les tient.
-    var l='';
-    if(b.pay>0)l+='<text x="'+(x-bw/2-1)+'" y="'+(yb(b.pay)-8)+'" text-anchor="middle" class="ch-val">'+chFmt(b.pay)+'</text>';
-    if(b.dep>0)l+='<text x="'+(x+bw/2+1)+'" y="'+(yb(b.dep)-8)+'" text-anchor="middle" class="ch-val">'+chFmt(b.dep)+'</text>';
-    if(i<=upto)l+='<circle cx="'+x+'" cy="'+yl(cum[i])+'" r="4" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>';
-    live.innerHTML=l;
+    // Les valeurs sont deja ecrites sur les barres : le survol ne pose que
+    // le point du cumul, qui n'a pas d'etiquette permanente.
+    live.innerHTML=(i<=upto)
+      ?'<circle cx="'+x+'" cy="'+yl(cum[i])+'" r="4" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>':'';
     tip.innerHTML='<b>'+esc2(b.full)+'</b>'+
       '<span><i style="background:'+CH_IN+'"></i>Payouts<em>'+chFmt(b.pay)+'</em></span>'+
       '<span><i style="background:'+CH_OUT+'"></i>Dépenses<em>'+chFmt(b.dep)+'</em></span>'+
