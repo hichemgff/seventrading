@@ -519,39 +519,81 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .fc-chip.payout{color:#3FBF7F;border-color:rgba(63,191,127,.5);background:rgba(63,191,127,.1)}
 .fc-kpi{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-bottom:30px}
 
-/* Les trois sessions du globe, a cocher. Un bouton plutot qu'une case :
-   la cible est plus large, et l'etat se lit sans chercher la coche. */
-.sess-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.sess-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;
-  padding:11px 14px;border-radius:3px;text-align:left;
-  border:1px solid var(--hud-border2);border-left:2px solid rgba(232,222,196,.14);
-  background:linear-gradient(140deg,rgba(255,255,255,.02),rgba(0,0,0,.28));
-  transition:border-color .2s var(--e-out),background .2s var(--e-out),transform .2s var(--e-out)}
-.sess-b:hover{border-left-color:rgba(212,175,55,.5);transform:translateY(-2px)}
-.sess-b b{font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.8px;
-  text-transform:uppercase;color:rgba(232,222,196,.55)}
-.sess-b em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
-  color:rgba(232,222,196,.3)}
-.sess-b.on{border-color:rgba(212,175,55,.45);border-left-color:var(--gold-lit);
-  background:linear-gradient(140deg,rgba(212,175,55,.14),rgba(0,0,0,.3))}
-.sess-b.on b{color:var(--gold-lit)}
-.sess-b.on em{color:rgba(232,222,196,.5)}
-.sess-b.on::after{content:'✓';position:absolute;right:12px;top:10px;font-size:11px;color:var(--gold-lit)}
-.sess-b{position:relative}
+/* ═══ FICHE COMPTE · HABILLAGE ══════════════════════════════════════════
+   Un vocabulaire commun aux trois sections : le coin biseaute d'un afficheur
+   d'instrument, un lisere de lumiere au sommet, un balayage qui traverse la
+   surface au survol, et une lueur qui ne s'allume que sur ce qui est actif.
+   Rien de decoratif qui ne dise quelque chose : le biseau marque une surface
+   reglable, la couleur du lisere dit l'issue, la barre dit l'avancement.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{
+  --chamfer:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));
+  --sheen:linear-gradient(105deg,transparent 30%,rgba(243,220,138,.1) 47%,transparent 64%);
+}
+.fc-surf{position:relative;overflow:hidden;clip-path:var(--chamfer);
+  box-shadow:var(--edge);
+  transition:border-color .22s var(--e-out),transform .22s var(--e-out),box-shadow .22s var(--e-out)}
+.fc-surf::before{content:'';position:absolute;inset:0;background:var(--sheen);
+  background-size:280% 100%;background-position:180% 0;pointer-events:none;opacity:0;
+  transition:background-position .75s var(--e-out),opacity .3s var(--e-out)}
+.fc-surf:hover::before{background-position:-80% 0;opacity:1}
+.fc-surf::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(243,220,138,.42),transparent);
+  opacity:.5;transition:opacity .22s var(--e-out)}
+.fc-surf:hover::after{opacity:1}
+
+/* ── Les sessions : trois pastilles qui s'allument. ── */
+.sess-pick{display:flex;gap:10px;flex-wrap:wrap}
+.sess-b{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  padding:11px 20px 11px 16px;min-width:126px;
+  clip-path:var(--chamfer);border:0;
+  background:linear-gradient(140deg,rgba(255,255,255,.035),rgba(0,0,0,.34));
+  box-shadow:inset 0 0 0 1px var(--hud-border2);
+  font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:2.2px;
+  text-transform:uppercase;color:rgba(232,222,196,.5);
+  transition:color .2s var(--e-out),box-shadow .22s var(--e-out),background .22s var(--e-out),transform .2s var(--e-out)}
+.sess-b::before{content:'';width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:rgba(232,222,196,.2);transition:background .22s var(--e-out),box-shadow .22s var(--e-out)}
+.sess-b:hover{transform:translateY(-2px);color:rgba(232,222,196,.8);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+.sess-b.on{color:var(--gold-lit);
+  background:linear-gradient(140deg,rgba(212,175,55,.2),rgba(0,0,0,.3));
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.6),0 0 22px -8px rgba(212,175,55,.7)}
+.sess-b.on::before{background:var(--gold-lit);box-shadow:0 0 9px 1px rgba(243,220,138,.85)}
 .dc-sess{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.4);
   flex-shrink:0;white-space:nowrap}
 
-/* ── Le langage de l'accueil applique aux trois sections de la fiche :
-   un lisere de couleur a gauche, un fond en degrade, et la carte se
-   souleve au survol. ── */
-.cfg-grid .target-config{border-left:2px solid rgba(212,175,55,.4)!important;
-  background:linear-gradient(140deg,rgba(212,175,55,.06),rgba(0,0,0,.3))!important}
-.cfg-grid .target-config:hover{border-left-color:var(--gold-lit)!important;
-  transform:translateY(-2px);box-shadow:var(--lift-1)}
-.cfg-grid .target-config{transition:border-color .2s var(--e-out),transform .2s var(--e-out),box-shadow .2s var(--e-out)}
-.cfg-grid .target-config-label{font-family:var(--font-ui)!important;font-size:9px;font-weight:600;
-  letter-spacing:1.8px;color:rgba(232,222,196,.6)!important}
+/* ── Paramètres : l'etiquette en haut, la valeur en grand, le trait qui
+      s'allume quand on ecrit dedans. ── */
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:12px;margin-bottom:30px}
+.cfg-grid .target-config{position:relative;overflow:hidden;clip-path:var(--chamfer);
+  margin-bottom:0;flex-direction:column;align-items:stretch;gap:14px;padding:16px 18px 15px;
+  border:0!important;border-radius:0;box-shadow:inset 0 0 0 1px var(--hud-border2),var(--edge)!important;
+  background:linear-gradient(150deg,rgba(212,175,55,.075),rgba(0,0,0,.36) 62%)!important;
+  transition:box-shadow .22s var(--e-out),transform .22s var(--e-out)}
+.cfg-grid .target-config::before{content:'';position:absolute;inset:0;background:var(--sheen);
+  background-size:280% 100%;background-position:180% 0;pointer-events:none;opacity:0;
+  transition:background-position .75s var(--e-out),opacity .3s var(--e-out)}
+.cfg-grid .target-config:hover::before{background-position:-80% 0;opacity:1}
+.cfg-grid .target-config:hover{transform:translateY(-3px);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.45),0 0 30px -12px rgba(212,175,55,.5),var(--lift-1)!important}
+.cfg-grid .target-config > div:first-child{position:relative;padding-left:13px}
+.cfg-grid .target-config > div:first-child::before{content:'';position:absolute;left:0;top:2px;bottom:2px;
+  width:2px;border-radius:1px;background:var(--gold-grad);opacity:.75}
+.cfg-grid .target-config-label{font-family:var(--font-ui)!important;font-size:9px!important;font-weight:600;
+  letter-spacing:2.2px!important;color:var(--gold-lit)!important;text-transform:uppercase}
+.cfg-grid .target-config-input{width:100%!important;text-align:left!important;
+  background:rgba(0,0,0,.34)!important;border:0!important;border-bottom:1px solid var(--hud-border2)!important;
+  border-radius:0!important;color:var(--text)!important;font-size:17px!important;padding:9px 11px!important;
+  transition:border-color .2s var(--e-out),box-shadow .2s var(--e-out),background .2s var(--e-out)}
+.cfg-grid .target-config-input:focus{border-bottom-color:var(--gold-lit)!important;
+  background:rgba(212,175,55,.07)!important;box-shadow:0 6px 18px -12px rgba(243,220,138,.8)!important}
+.cfg-grid .days-stepper{justify-content:space-between;background:rgba(0,0,0,.34);border-color:var(--hud-border2)}
+.cfg-grid .days-stepper-display{flex:1}
+.cfg-grid #modal-buffer-config > div:last-child{width:100%}
+.cfg-grid #modal-buffer-config input{flex:1;width:auto!important}
 
+/* ── Rules of engagement ── */
 .acc-rules-section{background:none;border:0;padding:0;margin-bottom:30px}
 .acc-rules-section::before{display:none}
 .acc-rules-header{margin-bottom:14px}
@@ -560,25 +602,104 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-rules-sub{font-family:var(--font-ui);font-size:9px;letter-spacing:1.4px;
   text-transform:uppercase;color:rgba(232,222,196,.35)}
 .acc-rules-add{font-family:var(--font-ui)!important;font-size:8.5px!important;font-weight:600;
-  letter-spacing:1.6px!important;padding:6px 12px!important;background:transparent!important;
-  color:rgba(232,222,196,.5)!important;border-color:var(--hud-border2)!important}
-.acc-rules-add:hover{color:var(--gold-lit)!important;border-color:rgba(212,175,55,.45)!important;
-  background:rgba(212,175,55,.07)!important;box-shadow:none!important}
-.acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+  letter-spacing:1.6px!important;padding:7px 13px!important;background:transparent!important;
+  color:rgba(232,222,196,.5)!important;border:0!important;border-radius:0!important;
+  clip-path:var(--chamfer);box-shadow:inset 0 0 0 1px var(--hud-border2)}
+.acc-rules-add:hover{color:var(--gold-lit)!important;background:rgba(212,175,55,.09)!important;
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.5),0 0 20px -8px rgba(212,175,55,.6)!important}
+.acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:12px}
 
-/* La journee reprend le lisere de l'accueil, colore par son issue. */
-#modal-days .day-card{border-left:2px solid rgba(232,222,196,.12);border-radius:3px;
-  background:linear-gradient(140deg,rgba(255,255,255,.018),rgba(0,0,0,.26));
-  transition:border-color .2s var(--e-out),transform .2s var(--e-out),box-shadow .2s var(--e-out)}
-#modal-days .day-card:hover{transform:translateY(-2px);box-shadow:var(--lift-1);
-  background:linear-gradient(140deg,rgba(212,175,55,.05),rgba(0,0,0,.26))}
-#modal-days .day-card.validated{border-left-color:#3FBF7F;
-  background:linear-gradient(140deg,rgba(63,191,127,.08),rgba(0,0,0,.28))}
-#modal-days .day-card.failed{border-left-color:var(--red);
-  background:linear-gradient(140deg,rgba(229,72,77,.08),rgba(0,0,0,.28))}
-#modal-days .day-card.zero{border-left-color:var(--orange);
-  background:linear-gradient(140deg,rgba(255,136,0,.07),rgba(0,0,0,.28))}
-#modal-days .day-card.open{transform:none;box-shadow:var(--lift-2)}
+/* ── Les journées : un rail de couleur, un badge biseaute, et une barre
+      qui dit ce que la seance a fait de son objectif. ── */
+#modal-days .day-card{position:relative;overflow:hidden;clip-path:var(--chamfer);
+  border:0!important;border-radius:0;padding:0;
+  box-shadow:inset 0 0 0 1px var(--hud-border2),var(--edge);
+  background:linear-gradient(140deg,rgba(255,255,255,.022),rgba(0,0,0,.32));
+  transition:box-shadow .22s var(--e-out),transform .22s var(--e-out),background .22s var(--e-out)}
+#modal-days .day-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:rgba(232,222,196,.14);transition:background .22s var(--e-out),box-shadow .22s var(--e-out)}
+#modal-days .day-card:hover{transform:translateY(-2px);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.32),0 0 26px -12px rgba(212,175,55,.45),var(--lift-1)}
+#modal-days .day-card.validated::before{background:#3FBF7F;box-shadow:0 0 16px 0 rgba(63,191,127,.6)}
+#modal-days .day-card.failed::before{background:var(--red);box-shadow:0 0 16px 0 rgba(229,72,77,.55)}
+#modal-days .day-card.zero::before{background:var(--orange);box-shadow:0 0 16px 0 rgba(255,136,0,.5)}
+#modal-days .day-card.validated{background:linear-gradient(140deg,rgba(63,191,127,.085),rgba(0,0,0,.32))}
+#modal-days .day-card.failed{background:linear-gradient(140deg,rgba(229,72,77,.085),rgba(0,0,0,.32))}
+#modal-days .day-card.zero{background:linear-gradient(140deg,rgba(255,136,0,.075),rgba(0,0,0,.32))}
+#modal-days .day-card.open{transform:none;
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.4),var(--lift-2)}
+
+.dc-sum{display:flex;align-items:center;gap:13px;padding:12px 16px 12px 19px;cursor:pointer;
+  position:relative;transition:background .18s var(--e-out)}
+.dc-sum:hover{background:rgba(212,175,55,.05)}
+/* La part de l'objectif faite ce jour-la, sous la ligne. */
+.dc-sum::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--dp,0%);
+  background:var(--gold-grad);opacity:.5;transition:width .8s var(--e-out)}
+.day-card.validated .dc-sum::after{background:#3FBF7F;opacity:.75}
+.day-card.failed .dc-sum::after{background:var(--red);opacity:.6}
+.dc-ch{font-size:9px;color:rgba(232,222,196,.4);transition:transform .25s var(--e-spring);
+  transform:rotate(-90deg);flex-shrink:0}
+.day-card.open .dc-ch{transform:rotate(0)}
+.dc-n{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:1.6px;
+  color:rgba(232,222,196,.55);flex-shrink:0;padding:4px 9px;min-width:38px;text-align:center;
+  clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));
+  background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px var(--hud-border2)}
+.day-card.validated .dc-n{color:#3FBF7F;box-shadow:inset 0 0 0 1px rgba(63,191,127,.45)}
+.day-card.failed .dc-n{color:var(--red);box-shadow:inset 0 0 0 1px rgba(229,72,77,.45)}
+.day-card.zero .dc-n{color:var(--orange);box-shadow:inset 0 0 0 1px rgba(255,136,0,.45)}
+.dc-d{font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.7);
+  min-width:104px;flex-shrink:0;text-transform:capitalize}
+.dc-d.vide{color:rgba(232,222,196,.22)}
+.dc-sum em{font-style:normal;font-family:var(--font-ui);font-size:8px;font-weight:600;
+  letter-spacing:1.4px;text-transform:uppercase;border-radius:0;padding:3px 8px;flex-shrink:0;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+  color:var(--muted);background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2)}
+.dc-sum em.ok{color:#3FBF7F;background:rgba(63,191,127,.13);box-shadow:inset 0 0 0 1px rgba(63,191,127,.45)}
+.dc-sum em.ko{color:var(--red);background:rgba(229,72,77,.13);box-shadow:inset 0 0 0 1px rgba(229,72,77,.45)}
+.dc-sum em.eq{color:var(--orange);background:rgba(255,136,0,.13);box-shadow:inset 0 0 0 1px rgba(255,136,0,.45)}
+.dc-sum em.vide{color:rgba(232,222,196,.28)}
+.dc-marks{display:flex;gap:5px;flex-shrink:0}
+.dm{font-style:normal;font-size:10px;width:20px;height:20px;
+  display:inline-flex;align-items:center;justify-content:center;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+  background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2);color:rgba(232,222,196,.45)}
+.dm.vid{color:#FF4D4D;box-shadow:inset 0 0 0 1px rgba(255,77,77,.45)}
+.dm.note{color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,212,255,.4)}
+.dm.eq{color:var(--gold-lit);box-shadow:inset 0 0 0 1px rgba(212,175,55,.45)}
+.dc-sc{font-family:'Share Tech Mono',monospace;font-size:10px;flex-shrink:0;padding:3px 8px;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+  background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2);color:var(--muted)}
+.dc-sc.slo{color:var(--red);box-shadow:inset 0 0 0 1px rgba(229,72,77,.4)}
+.dc-sc.smi{color:var(--orange);box-shadow:inset 0 0 0 1px rgba(255,136,0,.4)}
+.dc-sc.shi{color:#3FBF7F;box-shadow:inset 0 0 0 1px rgba(63,191,127,.4)}
+.dc-pl{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:16px;
+  color:rgba(232,222,196,.28);font-variant-numeric:tabular-nums;flex-shrink:0}
+.dc-pl.up{color:#3FBF7F;text-shadow:0 0 18px rgba(63,191,127,.45)}
+.dc-pl.down{color:var(--red);text-shadow:0 0 18px rgba(229,72,77,.4)}
+.dc-ok{color:#3FBF7F;font-size:12px;flex-shrink:0}
+.dc-body{display:none;padding:0 17px 16px;border-top:1px solid var(--hud-border2)}
+.day-card.open .dc-body{display:block;animation:dc-in .3s var(--e-out)}
+@keyframes dc-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#modal-days .day-card-header{margin-top:15px;padding-bottom:13px}
+#modal-days .day-date-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  padding:0;background:none;border:0}
+#modal-days .day-date-lbl{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted)}
+#modal-days .day-date-input{border:0;box-shadow:inset 0 0 0 1px var(--hud-border);padding:8px 11px;
+  background:rgba(0,0,0,.34);font-size:12px;
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+
+@media(prefers-reduced-motion:reduce){
+  .day-card.open .dc-body{animation:none}
+  .dc-ch,.fc-surf::before,.cfg-grid .target-config::before,.dc-sum::after{transition:none}
+}
+@media(max-width:620px){
+  .fc-h-bal{font-size:30px}
+  .fc-h-chips{margin-left:0;max-width:100%;justify-content:flex-start}
+  .dc-d{min-width:0}
+  .dc-sum{flex-wrap:wrap;gap:9px}
+  .dc-pl{margin-left:auto}
+}
 .fc-sec-t{display:flex;align-items:center;gap:12px;font-family:var(--font-ui);font-size:9px;
   font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:rgba(212,175,55,.6);
   margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--hud-border2)}
@@ -3484,11 +3605,7 @@ let saveTimeout=null;
 function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 /* Les trois sessions du globe. Une journee peut en porter plusieurs — on
    ouvre parfois sur l'Asie et on finit sur les US. */
-const SESSIONS=[
-  {id:'asia', nom:'Asian', h:'00h — 09h'},
-  {id:'eu',   nom:'UE',    h:'09h — 15h'},
-  {id:'us',   nom:'US',    h:'15h — 22h'}
-];
+const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0}}
 // Min profit target $/day in Funded phase, by account size
@@ -5262,7 +5379,9 @@ function jourResume(d,i,objectif){
     :'<em class="vide">À saisir</em>';
   const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'—';
   const atteint=objectif>0&&pl>=objectif;
-  return '<div class="dc-sum" onclick="jourBascule('+i+')">'
+  // La part de l'objectif faite ce jour-la, tracee sous la ligne.
+  const part=objectif>0&&pl>0?Math.min(100,pl/objectif*100):0;
+  return '<div class="dc-sum" style="--dp:'+part.toFixed(1)+'%" onclick="jourBascule('+i+')">'
     +'<span class="dc-ch">▾</span>'
     +'<span class="dc-n">J'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
@@ -5310,7 +5429,7 @@ function renderDays(){
       <div class="day-card-grid">
         <div class="day-field"><div class="day-field-label">P&L du jour ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
         <div class="day-field day-field-full"><div class="day-field-label">Sessions tradées</div>
-          <div class="sess-pick">${SESSIONS.map(x=>`<button type="button" class="sess-b${(d.sessions||[]).indexOf(x.id)>=0?' on':''}" onclick="basculerSessionJour(${i},'${x.id}')"><b>${x.nom}</b><em>${x.h}</em></button>`).join('')}</div></div>
+          <div class="sess-pick">${SESSIONS.map(x=>`<button type="button" class="sess-b${(d.sessions||[]).indexOf(x.id)>=0?' on':''}" onclick="basculerSessionJour(${i},'${x.id}')"><b>${x.nom}</b></button>`).join('')}</div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Note de session sur 10</div><div class="score-bar">
           ${[1,2,3,4,5,6,7,8,9,10].map(n=>{let cls='';if(d.score>=n){if(d.score<=3)cls='active-low';else if(d.score<=6)cls='active-mid';else cls='active-high'}return `<div class="score-cell ${cls}" onclick="setScore(${i},${n})">${n}</div>`}).join('')}
         </div></div>
