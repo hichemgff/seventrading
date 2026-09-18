@@ -8629,7 +8629,8 @@ function jumpWeek(iso){
     i=pd.days.findIndex(function(x){return !String(x.date||'').trim()});
     if(i>=0){if(creer)pd.days[i].date=k;return {pd:pd,i:i,neuf:true}}
     if(!creer)return {pd:pd,i:pd.days.length,neuf:true};
-    pd.days.push({pl:0,notes:'',validated:false,status:'',date:k,trades:0,winrate:0,mood:'',hours:'',score:0});
+    // Une seule forme de journee vierge, pour que les nouveaux champs suivent.
+    pd.days.push(Object.assign(emptyDay(),{date:k}));
     return {pd:pd,i:pd.days.length-1,neuf:true};
   }
   /* Le report : ce qui est ecrit au rituel se retrouve sur la carte du jour
