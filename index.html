@@ -1501,6 +1501,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .cal-n{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text)}
 .cal-d.today .cal-n{color:var(--gold-lit)}
 .cal-pl{font-family:'Share Tech Mono',monospace;font-size:12px}
+/* Une ligne du jour : le montant, puis le compte d'ou il vient. Le nom se
+   coupe plutot que d'elargir la case — l'infobulle le donne en entier. */
+.cal-ln{display:flex;align-items:baseline;gap:5px;font-family:'Share Tech Mono',monospace;
+  font-size:11px;line-height:1.35;margin-top:1px}
+.cal-ln em{font-style:normal;font-size:9px;color:rgba(232,222,196,.45);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cal-ln.up{color:var(--green)}
+.cal-ln.down{color:var(--red)}
+.cal-ln.plus{font-size:9px;color:rgba(232,222,196,.35)}
 .cal-pl.up{color:var(--green)}.cal-pl.down{color:var(--red)}
 /* Jalons de compte : un challenge validé, un compte cramé. */
 .cal-ev{display:flex;align-items:center;gap:4px;font-family:var(--font-ui);font-size:8px;font-weight:700;
@@ -2389,6 +2398,13 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     </symbol>
   </defs>
 </svg>
+<!-- Les comptes ouverts, proposes a la saisie d'une depense ou d'un payout.
+     Rempli au rendu depuis les comptes challenge et finances : une ligne de
+     comptabilite designe ainsi un compte reel, et le calendrier peut dire
+     d'ou vient chaque montant. La saisie libre reste possible — l'historique
+     repris de Notion porte des libelles qui ne sont pas des comptes. -->
+<datalist id="account-list"></datalist>
+
 <!-- Le vocabulaire des prop firms de toute l'application : creation de compte,
      onboarding, fiche compte, comptabilite et choix d'un objectif y puisent. -->
 <datalist id="propfirm-list">
@@ -5469,6 +5485,21 @@ function monthLabel(key){
 }
 
 function acctData(){return ensureAccountingShape(getUserData()||{}).accounting}
+/* La liste proposee a la saisie : tous les comptes ouverts, crames compris —
+   une depense ou un payout peut concerner un compte qui n'existe plus. Le
+   libelle affiche est celui que porte la carte, pour qu'on reconnaisse le
+   compte sans avoir a retenir sa cle. */
+function majListeComptes(){
+  const dl=document.getElementById('account-list');
+  if(!dl)return;
+  const a=(getUserData()||{}).accounts||{};
+  dl.innerHTML=Object.keys(a).map(function(n){
+    const c=a[n], ph=(c.phase||'challenge')==='funded'?'Financé':'Challenge';
+    const et=c.state==='blown'?' · cramé':c.state==='passed'?' · validé':'';
+    return {v:c.displayName||n, l:ph+' · '+(c.propFirm||'—')+' · $'+((c.size||0)/1000)+'K'+et};
+  }).sort(function(x,y){return x.v.localeCompare(y.v)})
+    .map(function(o){return '<option value="'+esc(o.v)+'" label="'+esc(o.l)+'"></option>'}).join('');
+}
 async function persist(){await saveUserData(ensureAccountingShape(getUserData()))}
 
 // ─── Register CRUD ───
@@ -5535,7 +5566,7 @@ function expensesTableHTML(list,total,emptyMsg){
     `<tbody>${list.map(r=>`<tr>
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value,this)"/></td>
       <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value,this)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value,this)"/></td>
+      <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value,this)"/></td>
       <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value,this)"/></td>
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked,this)"/></td>
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked,this)"/></td>
@@ -5550,7 +5581,7 @@ function payoutsTableHTML(list,total,emptyMsg){
     `<tbody>${list.map(r=>`<tr>
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></td>
-      <td><input class="cell-in" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
+      <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
       <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)"/></td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
@@ -5562,6 +5593,7 @@ function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tb
 
 // ─── Global view ───
 function renderGlobal(){
+  majListeComptes();
   const a=acctData();
   const exp=[...a.expenses].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
   const pay=[...a.payouts].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
@@ -5974,6 +6006,7 @@ function initMonths(){
 function selectMonth(k){currentMonth=k;initMonths();renderMonthly()}
 function renderMonthly(){
   initMonths();
+  majListeComptes();
   const a=acctData();
   const exp=a.expenses.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
   const pay=a.payouts.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
@@ -7532,10 +7565,33 @@ function renderCalendar(){
   const tag=document.getElementById('cal-tag');
   tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':'';
 
-  // Agregats du jour, une seule passe sur chaque source
-  const pay={}, dep={};
-  data.accounting.payouts.forEach(function(r){pay[r.date]=(pay[r.date]||0)+(Number(r.amount)||0)});
-  data.accounting.expenses.forEach(function(r){dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0)});
+  // Le total du jour, et le detail ligne a ligne qui le compose : a partir
+  // de septembre, chaque montant dit de quel compte il vient. Avant, les
+  // dates de la reprise d'historique ne valent rien et le detail non plus.
+  const pay={}, dep={}, payL={}, depL={};
+  const qui=function(r){
+    const a=(data.accounts||{})[r.account];
+    return (a&&(a.displayName||r.account))||r.account||r.propfirm||'—';
+  };
+  data.accounting.payouts.forEach(function(r){
+    pay[r.date]=(pay[r.date]||0)+(Number(r.amount)||0);
+    (payL[r.date]=payL[r.date]||[]).push({q:qui(r),v:Number(r.amount)||0});
+  });
+  data.accounting.expenses.forEach(function(r){
+    dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0);
+    (depL[r.date]=depL[r.date]||[]).push({q:qui(r),v:Number(r.price)||0});
+  });
+  // Trois lignes au plus dans une case ; le reste se lit dans l'infobulle.
+  const CAL_MAX=3;
+  const lignes=function(l,sens){
+    if(!l||!l.length)return '';
+    const sg=sens>0?'+':'−', cl=sens>0?'up':'down';
+    var h=l.slice(0,CAL_MAX).map(function(x){
+      return '<div class="cal-ln '+cl+'">'+sg+Math.round(x.v)+'<em>'+esc(x.q)+'</em></div>';
+    }).join('');
+    if(l.length>CAL_MAX)h+='<div class="cal-ln plus">+'+(l.length-CAL_MAX)+' autre'+(l.length-CAL_MAX>1?'s':'')+'</div>';
+    return h;
+  };
   // Challenges validés et comptes cramés — les comptes archivés comptent aussi,
   // c'est meme la qu'ils finissent une fois l'evenement passe.
   const pass={}, blow={};
@@ -7561,15 +7617,21 @@ function renderCalendar(){
       // des cases voisines : le mois affiche doit se lire sans ambiguite.
       const vps=inM?(pass[iso]||[]):[], vbs=inM?(blow[iso]||[]):[];
       if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++;mPass+=vps.length;mBlow+=vbs.length}
+      const detail=milestoneOK(iso);
+      const lp=payL[iso]||[], ld=depL[iso]||[];
       const info=[iso]
         .concat(vps.map(function(n){return '✓ '+n+' validé'}))
-        .concat(vbs.map(function(n){return '✗ '+n+' cramé'})).join('\n');
+        .concat(vbs.map(function(n){return '✗ '+n+' cramé'}))
+        .concat(lp.map(function(x){return '+ '+Math.round(x.v)+' · '+x.q}))
+        .concat(ld.map(function(x){return '− '+Math.round(x.v)+' · '+x.q})).join('\n');
       html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+((rec||vps.length||vbs.length)?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+esc(info)+'">'+
         '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
         vps.map(function(n){return '<div class="cal-ev pass">✓ '+esc(n)+'</div>'}).join('')+
         vbs.map(function(n){return '<div class="cal-ev blow">✗ '+esc(n)+'</div>'}).join('')+
-        (vp?'<div class="cal-pl up">+'+Math.round(vp)+'</div>':'')+
-        (vd?'<div class="cal-pl down">−'+Math.round(vd)+'</div>':'')+
+        (detail
+          ? lignes(lp,1)+lignes(ld,-1)
+          : (vp?'<div class="cal-pl up">+'+Math.round(vp)+'</div>':'')
+           +(vd?'<div class="cal-pl down">−'+Math.round(vd)+'</div>':''))+
         '<div class="cal-m">'+
           (vp?'<i class="cal-k pay" title="Payout"></i>':'')+
           (vd?'<i class="cal-k dep" title="Dépense"></i>':'')+
