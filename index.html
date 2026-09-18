@@ -518,6 +518,67 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .fc-chip.blown{color:var(--red);border-color:rgba(229,72,77,.5)}
 .fc-chip.payout{color:#3FBF7F;border-color:rgba(63,191,127,.5);background:rgba(63,191,127,.1)}
 .fc-kpi{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-bottom:30px}
+
+/* Les trois sessions du globe, a cocher. Un bouton plutot qu'une case :
+   la cible est plus large, et l'etat se lit sans chercher la coche. */
+.sess-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sess-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;
+  padding:11px 14px;border-radius:3px;text-align:left;
+  border:1px solid var(--hud-border2);border-left:2px solid rgba(232,222,196,.14);
+  background:linear-gradient(140deg,rgba(255,255,255,.02),rgba(0,0,0,.28));
+  transition:border-color .2s var(--e-out),background .2s var(--e-out),transform .2s var(--e-out)}
+.sess-b:hover{border-left-color:rgba(212,175,55,.5);transform:translateY(-2px)}
+.sess-b b{font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:rgba(232,222,196,.55)}
+.sess-b em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:rgba(232,222,196,.3)}
+.sess-b.on{border-color:rgba(212,175,55,.45);border-left-color:var(--gold-lit);
+  background:linear-gradient(140deg,rgba(212,175,55,.14),rgba(0,0,0,.3))}
+.sess-b.on b{color:var(--gold-lit)}
+.sess-b.on em{color:rgba(232,222,196,.5)}
+.sess-b.on::after{content:'✓';position:absolute;right:12px;top:10px;font-size:11px;color:var(--gold-lit)}
+.sess-b{position:relative}
+.dc-sess{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.4);
+  flex-shrink:0;white-space:nowrap}
+
+/* ── Le langage de l'accueil applique aux trois sections de la fiche :
+   un lisere de couleur a gauche, un fond en degrade, et la carte se
+   souleve au survol. ── */
+.cfg-grid .target-config{border-left:2px solid rgba(212,175,55,.4)!important;
+  background:linear-gradient(140deg,rgba(212,175,55,.06),rgba(0,0,0,.3))!important}
+.cfg-grid .target-config:hover{border-left-color:var(--gold-lit)!important;
+  transform:translateY(-2px);box-shadow:var(--lift-1)}
+.cfg-grid .target-config{transition:border-color .2s var(--e-out),transform .2s var(--e-out),box-shadow .2s var(--e-out)}
+.cfg-grid .target-config-label{font-family:var(--font-ui)!important;font-size:9px;font-weight:600;
+  letter-spacing:1.8px;color:rgba(232,222,196,.6)!important}
+
+.acc-rules-section{background:none;border:0;padding:0;margin-bottom:30px}
+.acc-rules-section::before{display:none}
+.acc-rules-header{margin-bottom:14px}
+.acc-rules-title{font-family:var(--font-display)!important;font-size:14px!important;font-weight:700;
+  letter-spacing:4.5px!important;color:var(--gold-lit)!important}
+.acc-rules-sub{font-family:var(--font-ui);font-size:9px;letter-spacing:1.4px;
+  text-transform:uppercase;color:rgba(232,222,196,.35)}
+.acc-rules-add{font-family:var(--font-ui)!important;font-size:8.5px!important;font-weight:600;
+  letter-spacing:1.6px!important;padding:6px 12px!important;background:transparent!important;
+  color:rgba(232,222,196,.5)!important;border-color:var(--hud-border2)!important}
+.acc-rules-add:hover{color:var(--gold-lit)!important;border-color:rgba(212,175,55,.45)!important;
+  background:rgba(212,175,55,.07)!important;box-shadow:none!important}
+.acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+
+/* La journee reprend le lisere de l'accueil, colore par son issue. */
+#modal-days .day-card{border-left:2px solid rgba(232,222,196,.12);border-radius:3px;
+  background:linear-gradient(140deg,rgba(255,255,255,.018),rgba(0,0,0,.26));
+  transition:border-color .2s var(--e-out),transform .2s var(--e-out),box-shadow .2s var(--e-out)}
+#modal-days .day-card:hover{transform:translateY(-2px);box-shadow:var(--lift-1);
+  background:linear-gradient(140deg,rgba(212,175,55,.05),rgba(0,0,0,.26))}
+#modal-days .day-card.validated{border-left-color:#3FBF7F;
+  background:linear-gradient(140deg,rgba(63,191,127,.08),rgba(0,0,0,.28))}
+#modal-days .day-card.failed{border-left-color:var(--red);
+  background:linear-gradient(140deg,rgba(229,72,77,.08),rgba(0,0,0,.28))}
+#modal-days .day-card.zero{border-left-color:var(--orange);
+  background:linear-gradient(140deg,rgba(255,136,0,.07),rgba(0,0,0,.28))}
+#modal-days .day-card.open{transform:none;box-shadow:var(--lift-2)}
 .fc-sec-t{display:flex;align-items:center;gap:12px;font-family:var(--font-ui);font-size:9px;
   font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:rgba(212,175,55,.6);
   margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--hud-border2)}
@@ -3421,7 +3482,15 @@ let saveTimeout=null;
 // Instrument and prop firm were removed from the HUD; their writes stay but
 // must tolerate the missing elements.
 function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
-function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',trades:0,winrate:0,mood:'',hours:'',score:0}}
+/* Les trois sessions du globe. Une journee peut en porter plusieurs — on
+   ouvre parfois sur l'Asie et on finit sur les US. */
+const SESSIONS=[
+  {id:'asia', nom:'Asian', h:'00h — 09h'},
+  {id:'eu',   nom:'UE',    h:'09h — 15h'},
+  {id:'us',   nom:'US',    h:'15h — 22h'}
+];
+function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
+function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0}}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
 /* Valeurs de depart d'un compte cree en un clic. Elles etaient tirees d'un
@@ -4210,7 +4279,7 @@ function renderChartModal(){
       </div>
       <div class="cm-tl-pl ${plCls}">${has?fmtMoney(pl):'—'}</div>
       ${st?`<div class="cm-tl-status ${stCls}">${stLabel}</div>`:''}
-      ${d.trades?`<div class="cm-tl-meta">${d.trades} trades · WR ${d.winrate||0}%</div>`:''}
+      ${(d.sessions&&d.sessions.length)?`<div class="cm-tl-meta">${d.sessions.map(sessionNom).join(' · ')}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -5186,7 +5255,7 @@ function jourResume(d,i,objectif){
   if(lienOK(d.video))marques.push('<i class="dm vid" title="Séance filmée">▶</i>');
   if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
-  if(d.mood)marques.push('<i class="dm mood" title="Ressenti noté">☯</i>');
+  const ses=(d.sessions||[]).map(function(x){const o=SESSIONS.filter(function(s){return s.id===x})[0];return o?o.nom:x});
   const et=st==='validated'?'<em class="ok">Positif</em>'
     :st==='failed'?'<em class="ko">Négatif</em>'
     :st==='zero'?'<em class="eq">Breakeven</em>'
@@ -5198,6 +5267,7 @@ function jourResume(d,i,objectif){
     +'<span class="dc-n">J'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
     +et
+    +'<span class="dc-sess">'+esc(ses.join(' · '))+'</span>'
     +'<span class="dc-marks">'+marques.join('')+'</span>'
     +(d.score?'<span class="dc-sc s'+(d.score<=3?'lo':d.score<=6?'mi':'hi')+'">'+d.score+'/10</span>':'')
     +'<span class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?chFmt(pl):'—')+'</span>'
@@ -5239,20 +5309,8 @@ function renderDays(){
       </div>
       <div class="day-card-grid">
         <div class="day-field"><div class="day-field-label">P&L du jour ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
-        <div class="day-field"><div class="day-field-label">Nombre de trades</div><input type="number" value="${d.trades||''}" placeholder="0" onchange="updateDay(${i},'trades',this.value)"/></div>
-        <div class="day-field"><div class="day-field-label">Win Rate (%)</div><input type="number" min="0" max="100" value="${d.winrate||''}" placeholder="0" onchange="updateDay(${i},'winrate',this.value)"/></div>
-        <div class="day-field"><div class="day-field-label">Heures tradées</div><input type="text" value="${d.hours||''}" placeholder="ex: 15h30 — 17h45" onchange="updateDay(${i},'hours',this.value)"/></div>
-        <div class="day-field day-field-full"><div class="day-field-label">Ressenti psychologique</div><select onchange="updateDay(${i},'mood',this.value)">
-          <option value="">— Sélectionner —</option>
-          <option value="discipline" ${d.mood==='discipline'?'selected':''}>🟢 Discipliné — plan respecté</option>
-          <option value="focus" ${d.mood==='focus'?'selected':''}>🔵 Focus — concentré et patient</option>
-          <option value="confiant" ${d.mood==='confiant'?'selected':''}>🟡 Confiant — bonne lecture du marché</option>
-          <option value="hesitant" ${d.mood==='hesitant'?'selected':''}>🟠 Hésitant — manque de conviction</option>
-          <option value="stresse" ${d.mood==='stresse'?'selected':''}>🟠 Stressé — pression du résultat</option>
-          <option value="frustre" ${d.mood==='frustre'?'selected':''}>🔴 Frustré — revenge trading</option>
-          <option value="fatigue" ${d.mood==='fatigue'?'selected':''}>🔴 Fatigué — manque de clarté</option>
-          <option value="overtrading" ${d.mood==='overtrading'?'selected':''}>🔴 Overtrading — perte de discipline</option>
-        </select></div>
+        <div class="day-field day-field-full"><div class="day-field-label">Sessions tradées</div>
+          <div class="sess-pick">${SESSIONS.map(x=>`<button type="button" class="sess-b${(d.sessions||[]).indexOf(x.id)>=0?' on':''}" onclick="basculerSessionJour(${i},'${x.id}')"><b>${x.nom}</b><em>${x.h}</em></button>`).join('')}</div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Note de session sur 10</div><div class="score-bar">
           ${[1,2,3,4,5,6,7,8,9,10].map(n=>{let cls='';if(d.score>=n){if(d.score<=3)cls='active-low';else if(d.score<=6)cls='active-mid';else cls='active-high'}return `<div class="score-cell ${cls}" onclick="setScore(${i},${n})">${n}</div>`}).join('')}
         </div></div>
@@ -5278,7 +5336,7 @@ function lienNom(u){
 function updateDay(idx,field,val,el){
   const data=getUserData();
   const day=data.accounts[currentAccount][currentPhase].days[idx];
-  const numFields=['pl','trades','winrate','score'];
+  const numFields=['pl','score'];
   day[field]=numFields.includes(field)?(parseFloat(val)||0):val;
   // Auto-set today's date if user enters P&L without a date
   if(field==='pl' && (parseFloat(val)||0)!==0 && !day.date){
@@ -5289,6 +5347,24 @@ function updateDay(idx,field,val,el){
   // Un rendu remet a jour l'etiquette : la date affichee, ou le lien de la
   // video qui apparait des qu'on l'a colle.
   if(field==='date'||field==='video')renderAfterEdit(el,renderDays);
+}
+/* Nom explicite : « toggleSession » appartient deja aux sessions de Risk
+   Management, declarees plus bas — la derniere definition l'emportait et
+   nos clics tombaient dans le vide. */
+async function basculerSessionJour(idx,id){
+  const data=getUserData();
+  const day=data.accounts[currentAccount][currentPhase].days[idx];
+  const l=Array.isArray(day.sessions)?day.sessions.slice():[];
+  const k=l.indexOf(id);
+  if(k>=0)l.splice(k,1); else l.push(id);
+  // Toujours dans l'ordre du globe, quel que soit l'ordre des clics.
+  day.sessions=SESSIONS.filter(function(s){return l.indexOf(s.id)>=0}).map(function(s){return s.id});
+  await saveUserData(data);
+  const h=document.querySelector('#dc-'+idx+' .sess-pick');
+  if(h)h.querySelectorAll('.sess-b').forEach(function(b,j){
+    b.classList.toggle('on',day.sessions.indexOf(SESSIONS[j].id)>=0)});
+  const m=document.querySelector('#dc-'+idx+' .dc-sess');
+  if(m)m.textContent=day.sessions.map(function(x){return SESSIONS.filter(function(s){return s.id===x})[0].nom}).join(' · ');
 }
 function setScore(idx,n){
   const data=getUserData();
@@ -5654,7 +5730,7 @@ function adjustDaysCount(delta){
   } else {
     // Reduction: protect existing data
     const daysToRemove=currentDays.slice(newCount);
-    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||d.trades||d.winrate||d.hours||d.mood||d.score);
+    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||d.video||d.score);
     if(hasData){
       alert('⚠ Impossible de retirer le jour '+currentCount+'\n\nIl contient déjà des données saisies. Vide-le d\'abord depuis la fiche détaillée.');
       return;
@@ -8127,7 +8203,7 @@ function jourDetail(iso){
         if(String(j.date||'').slice(0,10)!==iso)return;
         seances.push({compte:q,phase:ph,jour:i+1,pl:parseFloat(j.pl)||0,
           statut:j.status||(j.validated?'validated':''),notes:j.notes||'',
-          trades:j.trades||0,winrate:j.winrate||0,risk:j.risk||null,video:j.video||''});
+          sessions:j.sessions||[],risk:j.risk||null,video:j.video||''});
       });
     });
   });
@@ -8177,8 +8253,7 @@ function jourOuvrir(iso){
     return '<div class="jd-se"><div class="jd-se-h"><b>'+esc(s.compte)+'</b>'
       +'<i>'+(s.phase==='funded'?'Financé':'Challenge')+' · jour '+s.jour+'</i>'
       +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
-      +(s.trades||s.winrate?'<div class="jd-se-m">'+(s.trades?s.trades+' trade'+(s.trades>1?'s':''):'')
-        +(s.trades&&s.winrate?' · ':'')+(s.winrate?s.winrate+' % réussite':'')+'</div>':'')
+      +(s.sessions&&s.sessions.length?'<div class="jd-se-m">'+esc(s.sessions.map(sessionNom).join(' · '))+'</div>':'')
       +(lienOK(s.video)?'<a class="jd-vid" href="'+esc(s.video)+'" target="_blank" rel="noopener">▶ Voir la séance sur '+lienNom(s.video)+'</a>':'')
       +(s.notes?'<div class="jd-se-n">'+esc(s.notes)+'</div>':'')
       +'</div>';
