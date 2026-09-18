@@ -5615,8 +5615,8 @@ function ficheChart(pd,jours,cible){
   });
   renderMoneyChart('fc-chart',buckets,
     jours.length+' séance'+(jours.length>1?'s':'')+' — cumul arrêté à la dernière saisie',
-    {upto:dernier<0?0:dernier, unite:'Séance', cible:cible, partielTxt:'',
-     labels:{flux:'P&L par séance',up:'Séances gagnantes',down:'Séances perdantes',cum:'Équity cumulée'},
+    {upto:dernier<0?0:dernier, unite:'Séance', cible:cible, partielTxt:'', simple:true,
+     labels:{flux:'P&L par séance',up:'P&L de la journée',down:'',cum:'Équity cumulée'},
      vide:'La courbe apparaîtra dès la première séance saisie'});
 }
 
@@ -6302,8 +6302,11 @@ function chTicks(max){
   const raw=max/3, mag=Math.pow(10,Math.floor(Math.log10(raw)||0));
   const step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=raw)||mag*10;
   // La derniere graduation doit couvrir le maximum, sinon la plus haute
-  // barre depasse le cadre et son etiquette sort de la zone visible.
-  const top=Math.ceil(max/step)*step;
+  // barre depasse le cadre et son etiquette sort de la zone visible. Quand
+  // le maximum tombe pile sur une graduation, la barre touche le plafond et
+  // son etiquette n'a plus ou se poser : on ajoute un cran de marge.
+  var top=Math.ceil(max/step)*step;
+  if(top<=max)top+=step;
   const out=[]; for(var v=0;v<=top+step*0.001;v+=step)out.push(v);
   return out;
 }
@@ -6327,6 +6330,13 @@ function placerEtiquettes(host,plafond){
   if(!svg||!nid)return;
   const labs=Array.prototype.slice.call(svg.querySelectorAll('.ch-val'));
   if(!labs.length)return;
+  // Un element hors ecran ne se mesure pas : getBBox y renvoie des boites
+  // nulles, et toutes les etiquettes se croiraient alors superposees. On
+  // laisse dans ce cas les positions naturelles, qui ne se chevauchent que
+  // si la place manque vraiment ; la passe sera rejouee une fois visible.
+  var mesurable=false;
+  try{mesurable=labs.some(function(t){const b=t.getBBox();return b.width>0&&b.height>0})}catch(_){}
+  if(!mesurable)return;
   const PAS=10, MARGE=3, NS='http://www.w3.org/2000/svg';
   // De gauche a droite : une etiquette ne cede qu'a celles deja posees.
   labs.sort(function(a,b){return (+a.getAttribute('x'))-(+b.getAttribute('x'))});
@@ -6466,15 +6476,17 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   }).join('');
 
   const lignes=buckets.map(function(b,i){
+    const net=b.pay-b.dep;
     return '<tr'+(i>upto?' class="fut"':'')+'><td>'+esc2(b.full)+'</td>'
-      +'<td>'+(b.pay?chFmt(b.pay):'—')+'</td><td>'+(b.dep?chFmt(b.dep):'—')+'</td>'
+      +(o.simple?'<td>'+(net?chFmt(net):'—')+'</td>'
+                :'<td>'+(b.pay?chFmt(b.pay):'—')+'</td><td>'+(b.dep?chFmt(b.dep):'—')+'</td>')
       +'<td>'+(i<=upto?chFmt(cum[i]):'—')+'</td></tr>';
   }).join('');
 
   host.innerHTML=
    '<div class="ch-head"><div class="ch-legend">'+
-     '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'</span>'+
-     '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'</span>'+
+     (o.simple?'':'<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'</span>'+
+                  '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'</span>')+
      '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'</span>'+
    '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
    '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg'+(step<44?' dense':'')+'" tabindex="0" role="img" '+
@@ -6504,7 +6516,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     hit+
    '</svg><div class="ch-tip"></div></div>'+
    '<div class="ch-tbl-wrap"><table class="ch-tbl"><thead><tr>'+
-     '<th>'+esc2(o.unite||'Période')+'</th><th>'+esc2(L.up)+'</th><th>'+esc2(L.down)+'</th><th>'+esc2(L.cum)+'</th>'+
+     '<th>'+esc2(o.unite||'Période')+'</th>'+(o.simple?'<th>'+esc2(L.up)+'</th>':'<th>'+esc2(L.up)+'</th><th>'+esc2(L.down)+'</th>')+'<th>'+esc2(L.cum)+'</th>'+
    '</tr></thead><tbody>'+lignes+'</tbody></table></div>'+
    '<div class="ch-foot"><span>'+esc2(footLabel)+(partiel?esc2(o.partielTxt==null?' · arrêté au jour en cours':o.partielTxt):'')+'</span>'+
    '<span>'+esc2(L.cum)+'&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
@@ -6527,10 +6539,13 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     // le point du cumul, qui n'a pas d'etiquette permanente.
     live.innerHTML=(i<=upto)
       ?'<circle cx="'+x+'" cy="'+yl(cum[i])+'" r="4" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>':'';
+    const net=b.pay-b.dep;
     tip.innerHTML='<b>'+esc2(b.full)+'</b>'+
-      '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'<em>'+chFmt(b.pay)+'</em></span>'+
-      '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'<em>'+chFmt(b.dep)+'</em></span>'+
-      '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>'+
+      (o.simple
+        ? '<span><i style="background:'+(net<0?CH_OUT:CH_IN)+'"></i>'+esc2(L.up)+'<em>'+chFmt(net)+'</em></span>'
+        : '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'<em>'+chFmt(b.pay)+'</em></span>'+
+          '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'<em>'+chFmt(b.dep)+'</em></span>'+
+          '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>')+
       (i>upto?'<u>Pas encore arrivé</u>':(b.weekend?'<u>Week-end — hors séance</u>':''));
     tip.classList.add('on');
     // L'infobulle se pose du cote oppose a la colonne lue : centree sur elle,
@@ -6832,6 +6847,10 @@ function openAccountPage(name){
     +(acc.size?' · $'+Math.round(acc.size/1000)+'K':'');
   renderAccountLife(acc,name);
   switchView('account');
+  // Le graphique a ete construit pendant que la fiche etait encore masquee :
+  // ses etiquettes n'ont pas pu etre mesurees. On le redessine une fois la
+  // vue affichee, ou les boites ont enfin une taille.
+  try{updateModalSummary()}catch(_){}
 }
 // Un challenge ne se valide ni ne se crame un samedi : les marches sont
 // fermes. Une date tombant sur le week-end revient au vendredi precedent.
