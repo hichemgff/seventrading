@@ -6635,23 +6635,40 @@ function pickPeriod(period,v){
   else selMonth=v;
   renderGoals();
 }
-// Liste des jours de la periode, dans l'ordre.
+// Les jours ouvrables de la periode, dans l'ordre. Un objectif se juge sur
+// des seances : octobre 2026 en compte 22, pas 31. La semaine s'arretait deja
+// au vendredi ; le mois ecarte desormais ses week-ends de la meme facon.
 function periodDays(period,key){
   const R=periodRange(period,key), out=[];
   var d=new Date(R.from+'T00:00:00'), end=new Date(R.to+'T00:00:00');
-  while(d<=end){out.push(isoDay(d)); d.setDate(d.getDate()+1)}
+  while(d<=end){
+    const w=d.getDay();
+    if(w>=1&&w<=5)out.push(isoDay(d));
+    d.setDate(d.getDate()+1);
+  }
   return out;
 }
-// A quelle journee de la periode revient une date. Le week-end n'est pas une
-// journee de trading, mais ce qui y tombe — un payout du samedi, une note du
-// dimanche — ne doit pas disparaitre : il revient au vendredi.
+// Sur quelle seance retombe une date. Le week-end ne se trade pas, mais ce
+// qui y tombe — un payout du samedi, un achat du dimanche — ne doit pas
+// disparaitre : il revient sur le vendredi qui vient de fermer.
+//
+// Sauf pour un objectif mensuel dont ce vendredi appartient au mois d'avant :
+// les deux achats du samedi 1er aout seraient comptes en juillet, et le total
+// du mois ne collerait plus au registre de comptabilite. Ils reviennent alors
+// sur le lundi suivant. Chaque date garde ainsi une seule seance d'accueil,
+// dans son propre mois : rien n'est perdu ni compte deux fois.
+function goalHome(period,k){
+  const ven=lastTradingDay(k);
+  if(ven===k||period==='week')return ven;
+  if(ven.slice(0,7)===k.slice(0,7))return ven;
+  const d=new Date(k+'T00:00:00');
+  d.setDate(d.getDate()+(d.getDay()===6?2:1));   // samedi/dimanche -> lundi
+  return isoDay(d);
+}
 function goalBucket(g,days,k){
   if(!k||!days.length)return null;
-  if(days.indexOf(k)>=0)return k;
-  if(g.period!=='week')return null;
-  const last=days[days.length-1];
-  const sun=isoDay(new Date(new Date(last+'T00:00:00').getTime()+2*86400000));
-  return (k>last&&k<=sun)?last:null;
+  const h=goalHome(g.period,String(k).slice(0,10));
+  return days.indexOf(h)>=0?h:null;
 }
 // La valeur de chaque jour de la periode. Vide pour une mesure d'etat.
 function goalSeries(g){
@@ -6780,8 +6797,10 @@ function goalCard(g){
         +(editable?' onclick="openGoalDay(\''+g.id+'\',\''+k+'\')"':' disabled')
         +'><i style="height:'+h.toFixed(1)+'%"></i></button>';
     }).join('');
-    const R=periodRange(g.period,g.periodKey);
-    const shortD=function(iso){const d=new Date(iso+'T00:00:00');
+    // L'echelle annonce la premiere et la derniere seance, pas le premier et
+    // le dernier jour du calendrier : octobre se lit du 1er au 30, un vendredi.
+    const bornes={from:keys[0]||'',to:keys[keys.length-1]||''};
+    const shortD=function(iso){if(!iso)return '—';const d=new Date(iso+'T00:00:00');
       return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
     var edit='';
     const ok=goalDayOpen[g.id];
@@ -6801,7 +6820,7 @@ function goalCard(g){
       +shortcut
       +'<i>'+keys.filter(function(k){return s[k]}).length+' j actifs</i></div>'
       +'<div class="goal-days">'+bars+'</div>'
-      +'<div class="goal-scale"><span>'+esc(shortD(R.from))+'</span><span>'+esc(shortD(R.to))+'</span></div>'
+      +'<div class="goal-scale"><span>'+esc(shortD(bornes.from))+'</span><span>'+esc(shortD(bornes.to))+'</span></div>'
       +edit+'</div>';
   }else{
     trace='<div class="goal-trace"><div class="goal-trace-hd"><span>État instantané</span></div>'
