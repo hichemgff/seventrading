@@ -435,6 +435,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-grp-e em.active{color:var(--cyan)}
 .acc-grp-e em.passed{color:#3FBF7F}
 .acc-grp-e em.blown{color:var(--red)}
+.acc-grp-e em.payout{color:#3FBF7F}
 .acc-grp-pl{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:13px;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .acc-grp-pl.pos{color:#3FBF7F}
@@ -461,13 +462,11 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 /* Un payout sorti est le seul evenement qui fasse entrer de l'argent reel :
    il merite d'etre marque sur la carte du compte qui l'a produit, et pas
    seulement dans le registre de comptabilite. */
-.acc-payout{margin-top:10px;padding:9px 12px;border-radius:3px;
+.acc-payout{margin-top:10px;padding:10px 12px;border-radius:3px;
   border:1px solid rgba(63,191,127,.32);border-left:2px solid #3FBF7F;
   background:linear-gradient(90deg,rgba(63,191,127,.1),rgba(63,191,127,.02))}
 .acc-payout-hd{font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:2.2px;
   text-transform:uppercase;color:#3FBF7F}
-.acc-payout-last{font-family:'Share Tech Mono',monospace;font-size:9.5px;
-  color:var(--muted);margin-top:3px}
 
 .acc-act2{display:flex;gap:8px}
 .acc-act2 > button{flex:1;width:auto!important;min-width:0}
@@ -2614,6 +2613,12 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       </div>
     </div>
 
+    <div class="section-title">Objectifs de la Semaine
+      <span class="sec-count" id="h-objw-count">0</span>
+      <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
+    </div>
+    <div class="hobj" id="h-objw"></div>
+
     <div class="section-title">Objectifs du Mois
       <span class="sec-count" id="h-obj-count">0</span>
       <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
@@ -4226,10 +4231,17 @@ function renderAccounts(){
     const a=data.accounts[n], st=a.state||'active';
     return (a.phase||'challenge')===currentPhase&&(st==='active'||st==='passed'||st==='blown');
   });
-  const cpt={active:0,passed:0,blown:0};
-  tous.forEach(function(n){cpt[data.accounts[n].state||'active']++});
+  // Le payout traverse les etats : un compte en cours, valide ou meme crame
+  // peut en avoir sorti un. Il se filtre donc a part, sans s'y confondre.
+  const cpt={active:0,passed:0,blown:0,payout:0};
+  tous.forEach(function(n){
+    cpt[data.accounts[n].state||'active']++;
+    if(data.accounts[n].payoutSorti)cpt.payout++;
+  });
   const filtered=tous.filter(function(n){
-    return accFiltre==='tous'||accFiltre===(data.accounts[n].state||'active');
+    if(accFiltre==='tous')return true;
+    if(accFiltre==='payout')return !!data.accounts[n].payoutSorti;
+    return accFiltre===(data.accounts[n].state||'active');
   });
 
   if(bar){
@@ -4243,12 +4255,15 @@ function renderAccounts(){
         +b('groupe','mois','Mois')+b('groupe','semaine','Semaine')+b('groupe','aucun','Aucun')+'</div>'
       +'<div class="acc-seg"><span>Afficher</span>'
         +b('filtre','tous','Tous',tous.length)+b('filtre','active','En cours',cpt.active)
-        +b('filtre','passed','Validés',cpt.passed)+b('filtre','blown','Cramés',cpt.blown)+'</div>';
+        +b('filtre','passed','Validés',cpt.passed)+b('filtre','blown','Cramés',cpt.blown)
+        +b('filtre','payout','Payout',cpt.payout)+'</div>';
   }
 
   if(!filtered.length){
     const msg=tous.length
-      ?'AUCUN COMPTE DANS CE FILTRE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Choisis « Tous » pour revoir l\'ensemble des comptes</span>'
+      ?(accFiltre==='payout'
+        ?'AUCUN COMPTE N\'A ENCORE SORTI DE PAYOUT<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Marque-le depuis sa carte, avec le bouton « Payout sorti »</span>'
+        :'AUCUN COMPTE DANS CE FILTRE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Choisis « Tous » pour revoir l\'ensemble des comptes</span>')
       :(currentPhase==='challenge'
         ?'AUCUN COMPTE EN PHASE CHALLENGE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Clique sur "+ AJOUTER COMPTE" pour en créer un</span>'
         :'AUCUN COMPTE EN PHASE FUNDED<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Les comptes funded seront créés automatiquement<br/>quand tu valideras un challenge comme PASSÉ</span>');
@@ -4289,8 +4304,10 @@ function renderAccounts(){
       pl+=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
       e[a.state||'active']++;
     });
-    const puces=['active','passed','blown'].filter(function(s){return e[s]})
+    var puces=['active','passed','blown'].filter(function(s){return e[s]})
       .map(function(s){return '<em class="'+s+'">'+e[s]+' '+ACC_ETATS[s]+'</em>'}).join('');
+    const po=l.filter(function(n){return data.accounts[n].payoutSorti}).length;
+    if(po)puces+='<em class="payout">'+po+' payout'+(po>1?'s':'')+'</em>';
     return '<section class="acc-grp'+(accPlie[k]?' plie':'')+'">'
       +'<button type="button" class="acc-grp-h" aria-expanded="'+(accPlie[k]?'false':'true')+'" '
         +'onclick="accPlier(\''+k+'\')">'
@@ -4316,8 +4333,8 @@ async function basculerPayout(name){
   const data=getUserData();
   const a=data&&data.accounts&&data.accounts[name];
   if(!a)return;
-  if(a.payoutSorti){delete a.payoutSorti;delete a.payoutAt}
-  else{a.payoutSorti=true;a.payoutAt=stampTradingDay()}
+  if(a.payoutSorti)delete a.payoutSorti; else a.payoutSorti=true;
+  delete a.payoutAt;   // une date etait notee, elle n'etait affichee nulle part
   await saveUserData(data);
   renderAccounts();
 }
@@ -4363,10 +4380,7 @@ function carteCompte(name,data){
     // meme un compte depuis crame, dont le retrait reste un fait acquis.
     const poSorti=!!acc.payoutSorti;
     const payoutBtn=`<button class="payout-btn${poSorti?' on':''}" title="${poSorti?'Retirer la marque':'Marquer que ce compte a sorti un payout'}" onclick="event.stopPropagation();basculerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`;
-    const poBloc=poSorti?`<div class="acc-payout">
-      <div class="acc-payout-hd"><span>✓ Payout sorti</span></div>
-      ${acc.payoutAt?`<div class="acc-payout-last">Marqué le ${poDate(acc.payoutAt)}</div>`:''}
-    </div>`:'';
+    const poBloc=poSorti?`<div class="acc-payout"><div class="acc-payout-hd">✓ Payout sorti</div></div>`:'';
     // Un compte crame se remet en course ou se supprime, depuis sa carte.
     const blownActions=isBlown?`<div class="acc-blown-act">
       ${payoutBtn}
@@ -6469,21 +6483,29 @@ function renderHome(){
 /* Le recap des objectifs du mois en cours. Il ne recalcule rien : il lit le
    meme moteur que la page Objectifs, donc les deux ne peuvent pas diverger.
    Ceux qui restent a faire passent devant ceux qui sont deja tenus. */
+/* Le recap des objectifs en cours sur l'accueil. Deux horizons, un seul
+   bloc : la semaine puis le mois. Il ne recalcule rien — il lit le meme
+   moteur que la page Objectifs, donc les deux ne peuvent pas diverger.
+   Ceux qui restent a faire passent devant ceux qui sont deja tenus. */
 function renderHomeGoals(){
-  const host=document.getElementById('h-obj');
+  hobjBloc('week','h-objw','h-objw-count');
+  hobjBloc('month','h-obj','h-obj-count');
+}
+function hobjBloc(periode,hostId,countId){
+  const host=document.getElementById(hostId);
   if(!host)return;
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  const mois=todayISO().slice(0,7);
+  const cle=periodKey(periode), R=periodRange(periode,cle);
   const l=(data.goals||[]).filter(function(g){
-    return g.period==='month'&&(g.periodKey||mois)===mois;
+    return g.period===periode&&(g.periodKey||cle)===cle;
   });
-  setTxt('h-obj-count',l.length);
+  setTxt(countId,l.length);
   if(!l.length){
-    host.innerHTML='<div class="hobj-vide">Aucun objectif pour '+esc(monthLabel(mois))+''
+    host.innerHTML='<div class="hobj-vide">Aucun objectif '+(periode==='week'?'cette semaine':'pour '+esc(R.label))
       +'<button onclick="switchView(\'goals\')">Fixer un objectif</button></div>';
     return;
   }
-  const P=goalPace({period:'month',periodKey:mois});
+  const P=goalPace({period:periode,periodKey:cle});
   l.sort(function(a,b){return (goalDone(a)?1:0)-(goalDone(b)?1:0)});
   host.innerHTML=l.map(function(g){
     const src=goalSrc(g.source), val=goalValue(g), tgt=Number(g.target)||0;
@@ -6493,7 +6515,6 @@ function renderHomeGoals(){
     // Un plafond se lit a l'envers : ce qui reste de marge, pas ce qui est fait.
     const bas=g.dir==='down';
     const etat=trop?'over':fait?'done':'';
-    const reste=bas?(tgt-val):(tgt-val);
     return '<div class="hobj-c '+etat+'" onclick="switchView(\'goals\')">'
       +'<div class="hobj-t">'+esc(g.label||src.name)+'</div>'
       +'<div class="hobj-v">'+f(val)+'<em> / '+f(tgt)+'</em></div>'
@@ -6501,11 +6522,11 @@ function renderHomeGoals(){
       +'<div class="hobj-m"><span>'+Math.round(pct)+' %</span><span>'
         +(trop?'Dépassé de '+f(val-tgt)
           :fait?'✓ Atteint'
-          :(bas?'Marge '+f(reste):'Reste '+f(reste)))+'</span></div>'
+          :(bas?'Marge '+f(tgt-val):'Reste '+f(tgt-val)))+'</span></div>'
       +'</div>';
   }).join('')
   +'<div class="hobj-pace">'+P.left+' séance'+(P.left>1?'s':'')+' restante'+(P.left>1?'s':'')
-  +' sur '+P.total+' en '+esc(monthLabel(mois))+'</div>';
+  +' sur '+P.total+' · '+esc(R.label)+'</div>';
 }
 function renderHomeAccounts(active){
   const host=document.getElementById('h-accs');
