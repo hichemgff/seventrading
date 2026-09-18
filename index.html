@@ -1024,36 +1024,118 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 /* ─── Graphique argent reel ─── */
 .chart-card{padding:22px 24px 18px}
-.ch-legend{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px;
+/* ═══ GRAPHIQUES ═══════════════════════════════════════════════════════
+   Deux panneaux qui partagent une meme abscisse : les flux de la periode
+   en barres, le net cumule en aire. Jamais deux echelles sur un seul
+   cadre — l'alignement de l'une sur l'autre serait arbitraire, et le
+   graphique inventerait une correlation absente des donnees.
+
+   Aucune valeur n'est ecrite sur chaque barre : seulement sur les deux
+   extremes et sur le dernier point du cumul. Le reste se lit au survol,
+   au clavier, ou dans le tableau — trois chemins vers le meme chiffre.
+   ═══════════════════════════════════════════════════════════════════ */
+.ch-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.ch-legend{display:flex;gap:20px;flex-wrap:wrap;
   font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:2.2px;
   color:rgba(232,222,196,.55);text-transform:uppercase}
 .ch-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:middle}
 .ch-legend i.ln{height:3px;border-radius:2px;margin-bottom:1px}
-.ch-wrap{position:relative;overflow-x:auto}
-.ch-svg{width:100%;min-width:660px;height:330px;display:block}
+.ch-tgl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(232,222,196,.45);background:transparent;border:1px solid var(--hud-border2);
+  border-radius:2px;padding:5px 10px;transition:color .18s var(--e-out),border-color .18s var(--e-out),background .18s var(--e-out)}
+.ch-tgl:hover,.ch-tgl:focus-visible{color:var(--gold-lit);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
+.ch-tgl[aria-pressed="true"]{color:var(--gold-lit);border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.1)}
+
+.ch-wrap{position:relative;overflow-x:auto;border-radius:3px}
+.ch-svg{width:100%;min-width:660px;height:350px;display:block;outline:none}
 .ch-svg text{font-family:'Share Tech Mono',monospace}
-.ch-tick{font-size:9.5px;fill:rgba(232,222,196,.38)}
+.ch-tick{font-size:9.5px;fill:rgba(232,222,196,.34)}
 .ch-axis{font-size:10px;fill:rgba(232,222,196,.45)}
-.ch-val{font-size:9.5px;fill:rgba(237,228,204,.82)}
-.ch-end{font-size:12px;fill:rgba(237,228,204,.95)}
+.ch-axis.we{fill:rgba(232,222,196,.2)}
+.ch-val{font-size:9.5px;fill:rgba(237,228,204,.84)}
+.ch-end{font-size:12.5px;fill:rgba(237,228,204,.96)}
 .ch-panel{font-family:var(--font-ui)!important;font-size:8.5px;font-weight:600;letter-spacing:2.4px;
   fill:rgba(212,175,55,.6);text-transform:uppercase}
+.ch-note{font-family:var(--font-ui)!important;font-size:8px;font-weight:600;letter-spacing:1.8px;
+  fill:rgba(232,222,196,.3);text-transform:uppercase}
+
+/* Le samedi et le dimanche ne se tradent pas : la colonne s'efface au lieu
+   de disparaitre, pour que le rythme de la semaine reste lisible. */
+.ch-we-band{fill:rgba(255,255,255,.018)}
+/* Ce qui n'est pas encore arrive : la courbe s'arrete, le fond le dit. */
+.ch-fut-band{fill:rgba(0,0,0,.28)}
+.ch-now-line{stroke:rgba(212,175,55,.34);stroke-width:1}
+
+/* Une barre pousse de son pied, en cascade. */
+.ch-bar{transform-box:fill-box;transform-origin:bottom;
+  animation:ch-rise .62s var(--e-out) backwards}
+@keyframes ch-rise{from{transform:scaleY(.02);opacity:.2}to{transform:scaleY(1);opacity:1}}
+/* Contexte et focus : la colonne survolee garde sa couleur, les autres
+   reculent. On lit un instant sans perdre l'ensemble de vue. */
+.ch-svg.hov .ch-bar{opacity:.3;transition:opacity .16s var(--e-out)}
+.ch-svg.hov .ch-bar.hi{opacity:1}
+
+/* Le trait se dessine, une seule fois. */
+.ch-line{animation:ch-draw 1.05s var(--e-out) backwards}
+@keyframes ch-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ch-area{animation:ch-fade .9s var(--e-out) .2s backwards}
+@keyframes ch-fade{from{opacity:0}to{opacity:1}}
+.ch-halo{animation:ch-pulse 3.4s var(--e-io) infinite}
+@keyframes ch-pulse{0%,100%{opacity:.16;r:6}50%{opacity:.42;r:11}}
+
 .ch-hit{cursor:crosshair}
-.ch-tip{position:absolute;top:6px;min-width:172px;pointer-events:none;z-index:5;
+.ch-cross{pointer-events:none}
+.ch-live{pointer-events:none}
+
+.ch-tip{position:absolute;min-width:178px;pointer-events:none;z-index:5;opacity:0;
+  transition:opacity .14s var(--e-out),transform .14s var(--e-out);transform:translateY(-4px);
   background:linear-gradient(180deg,rgba(18,16,12,.98),rgba(8,8,7,.98));
   border:1px solid rgba(212,175,55,.4);border-radius:3px;padding:10px 12px;
   box-shadow:0 12px 34px rgba(0,0,0,.7)}
+.ch-tip.on{opacity:1;transform:translateY(0)}
 .ch-tip b{display:block;font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:1.8px;
   color:var(--gold-lit);text-transform:uppercase;margin-bottom:8px;padding-bottom:7px;
   border-bottom:1px solid var(--hud-border2)}
 .ch-tip span{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;font-size:11px;
   color:var(--muted);margin-top:4px}
-.ch-tip em{margin-left:auto;font-style:normal;color:var(--text)}
+.ch-tip em{margin-left:auto;font-style:normal;color:var(--text);font-variant-numeric:tabular-nums}
 .ch-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;flex-shrink:0}
 .ch-tip i.ln{height:3px}
+.ch-tip u{display:block;margin-top:7px;padding-top:6px;border-top:1px solid var(--hud-border2);
+  font-family:var(--font-ui);font-size:8px;letter-spacing:1.6px;text-transform:uppercase;
+  color:rgba(232,222,196,.34);text-decoration:none}
+
 .ch-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;
   border-top:1px solid var(--hud-border2);font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
 .ch-foot b{font-size:15px}
+.ch-foot kbd{font-family:'Share Tech Mono',monospace;font-size:9px;border:1px solid var(--hud-border2);
+  border-radius:2px;padding:1px 4px;color:rgba(232,222,196,.4)}
+
+/* Le jumeau lisible du graphique : les memes chiffres, sans couleur. */
+.ch-tbl-wrap{display:none;max-height:340px;overflow:auto;margin-top:4px;
+  border:1px solid var(--hud-border2);border-radius:3px}
+.ch-tbl-wrap.on{display:block}
+.ch-tbl{width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:11px}
+.ch-tbl th,.ch-tbl td{padding:7px 12px;text-align:right;white-space:nowrap;
+  border-bottom:1px solid rgba(212,175,55,.08)}
+.ch-tbl th{position:sticky;top:0;z-index:1;background:rgba(12,11,9,.97);
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;
+  color:rgba(212,175,55,.6)}
+.ch-tbl th:first-child,.ch-tbl td:first-child{text-align:left}
+.ch-tbl td{color:var(--text);font-variant-numeric:tabular-nums}
+.ch-tbl tr:last-child td{border-bottom:0}
+.ch-tbl tr.fut td{color:rgba(232,222,196,.26)}
+.ch-tbl tbody tr:hover td{background:rgba(212,175,55,.05)}
+
+@media(prefers-reduced-motion:reduce){
+  .ch-bar,.ch-line,.ch-area,.ch-halo{animation:none!important}
+  .ch-tip{transition:none}
+}
+@media(max-width:620px){
+  .ch-svg{height:310px}
+  .ch-legend{gap:14px;font-size:8.5px;letter-spacing:1.6px}
+}
 
 .rsum{display:flex;flex-direction:column;gap:6px;margin:0 14px 14px;padding:11px 13px;border-radius:2px;
   border:1px solid var(--hud-border2);border-left:2px solid rgba(255,255,255,.08);
@@ -5413,17 +5495,32 @@ function chTicks(max){
   const out=[]; for(var v=0;v<=top+step*0.001;v+=step)out.push(v);
   return out;
 }
-function renderMoneyChart(hostId,buckets,footLabel,labelAll){
+/* Deux panneaux, une seule abscisse. En haut les flux de chaque periode,
+   en bas le net cumule. Les valeurs ne sont pas ecrites sur chaque barre :
+   sur les deux extremes et sur le dernier point du cumul, pas davantage.
+   Le detail se lit au survol, aux fleches du clavier, ou dans le tableau.
+
+   opts : {upto} derniere periode a relier — le cumul ne se prolonge pas
+   sur des journees qui ne sont pas encore arrivees ; {unite} le mot qui
+   nomme une colonne dans le tableau. */
+function renderMoneyChart(hostId,buckets,footLabel,opts){
   const host=document.getElementById(hostId);
   if(!host)return;
-  if(!buckets.some(function(b){return b.pay!==0||b.dep!==0})){
+  const o=opts||{}, n=buckets.length;
+  if(!n||!buckets.some(function(b){return b.pay!==0||b.dep!==0})){
     host.innerHTML='<div class="tbl-empty">Le graphique apparaîtra dès la première ligne saisie</div>';
     return;
   }
-  var c=0; const cum=buckets.map(function(b){return c+=b.pay-b.dep});
-  const n=buckets.length;
-  const W=1000,H=330,PL=70,PR=22,PT=30;
-  const barH=132, gap=38, lineH=74, PB=42;
+  const upto=Math.max(0,Math.min(n-1,(o.upto==null?n-1:o.upto)));
+  const partiel=upto<n-1;
+
+  // Le cumul s'arrete la ou s'arrete le connu.
+  var c=0; const cum=[];
+  for(var i=0;i<=upto;i++){c+=buckets[i].pay-buckets[i].dep; cum.push(c)}
+  const last=cum[cum.length-1];
+
+  const W=1000,H=350,PL=64,PR=26,PT=32;
+  const barH=142, gap=44, lineH=86, PB=46;
   const barTop=PT, barBase=barTop+barH;
   const lineTop=barBase+gap, lineBase=lineTop+lineH;
 
@@ -5434,89 +5531,182 @@ function renderMoneyChart(hostId,buckets,footLabel,labelAll){
   const cx=function(i){return PL+step*(i+0.5)};
   const yb=function(v){return barBase-(v/tickMax)*barH};
   const yl=function(v){return lineBase-((v-lo)/span)*lineH};
+  const esc2=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 
-  // Barre plafonnee a 24px, jamais plus large que sa place, 2px d'air au centre.
-  const bw=Math.max(3,Math.min(24,step*0.34));
+  const bw=Math.max(3,Math.min(22,step*0.34));
   const r=Math.min(4,bw/2);
-  const cap=function(x,y,w,h){        // sommet arrondi, pied carre
-    if(h<=r)return '<rect x="'+x+'" y="'+(barBase-h)+'" width="'+w+'" height="'+h+'"/>';
+  // Sommet arrondi, pied carre : la barre est ancree a sa ligne de base.
+  const cap=function(x,y,w,h){
+    if(h<=r)return '<rect x="'+x+'" y="'+(barBase-h)+'" width="'+w+'" height="'+Math.max(h,.6)+'"/>';
     return '<path d="M'+x+' '+barBase+' V'+(y+r)+' q0 -'+r+' '+r+' -'+r+' h'+(w-2*r)+' q'+r+' 0 '+r+' '+r+' V'+barBase+' Z"/>';
   };
 
-  var grid='',bars='',vals='',axis='';
+  // Une valeur sur chaque barre serait illisible et se chevaucherait : on
+  // n'ecrit que les deux extremes. Quand ils tombent sur la meme colonne,
+  // chaque etiquette part vers l'exterieur au lieu de se superposer.
+  var iPay=-1,iDep=-1,vPay=0,vDep=0;
+  buckets.forEach(function(b,i){
+    if(i<=upto||!partiel){
+      if(b.pay>vPay){vPay=b.pay;iPay=i}
+      if(b.dep>vDep){vDep=b.dep;iDep=i}
+    }
+  });
+  const duo=(iPay>=0&&iPay===iDep);
+
+  var grid='',bands='',bars='',vals='',axis='';
   ticks.forEach(function(t){
     const y=yb(t);
-    grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,.13)" stroke-width="1"/>';
-    grid+='<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(t)+'</text>';
+    grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,.11)" stroke-width="1"/>'
+        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(t)+'</text>';
   });
-  buckets.forEach(function(b,i){
-    const x=cx(i);
-    if(b.pay>0){
-      bars+='<g fill="'+CH_IN+'">'+cap(x-bw-1,yb(b.pay),bw,barBase-yb(b.pay))+'</g>';
-      if(labelAll||step>56)vals+='<text x="'+(x-bw/2-1)+'" y="'+(yb(b.pay)-7)+'" text-anchor="middle" class="ch-val">'+chFmt(b.pay)+'</text>';
-    }
-    if(b.dep>0){
-      bars+='<g fill="'+CH_OUT+'">'+cap(x+1,yb(b.dep),bw,barBase-yb(b.dep))+'</g>';
-      if(labelAll||step>56)vals+='<text x="'+(x+bw/2+1)+'" y="'+(yb(b.dep)-7)+'" text-anchor="middle" class="ch-val">'+chFmt(b.dep)+'</text>';
-    }
-    const showX=n<=16||i===0||i===n-1||(i+1)%Math.ceil(n/16)===0;
-    if(showX)axis+='<text x="'+x+'" y="'+(H-14)+'" text-anchor="middle" class="ch-axis">'+b.label+'</text>';
+  // Le panneau du cumul porte ses propres reperes : sans eux, seule la
+  // derniere valeur serait lisible et la pente ne voudrait rien dire.
+  const reps=[hi,0,lo].filter(function(v,k,a){return a.indexOf(v)===k});
+  reps.forEach(function(v){
+    const y=yl(v), zero=v===0;
+    grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,'+(zero?'.2':'.08')+')" stroke-width="1"/>'
+        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(v)+'</text>';
   });
 
-  const last=cum[n-1], up=last>=0, lineCol=up?CH_IN:CH_OUT;
+  buckets.forEach(function(b,i){
+    const x=cx(i);
+    if(b.weekend)
+      bands+='<rect class="ch-we-band" x="'+(x-step/2)+'" y="'+barTop+'" width="'+step+'" height="'+(lineBase-barTop)+'"/>';
+    const dly=(i*(n>40?12:26))+'ms';
+    if(b.pay>0)
+      bars+='<g class="ch-bar" data-i="'+i+'" fill="url(#chI-'+hostId+')" style="animation-delay:'+dly+'">'
+           +cap(x-bw-1,yb(b.pay),bw,barBase-yb(b.pay))+'</g>';
+    if(b.dep>0)
+      bars+='<g class="ch-bar" data-i="'+i+'" fill="url(#chO-'+hostId+')" style="animation-delay:'+dly+'">'
+           +cap(x+1,yb(b.dep),bw,barBase-yb(b.dep))+'</g>';
+    if(i===iPay&&b.pay>0)
+      vals+='<text x="'+(duo?x-3:x-bw/2-1)+'" y="'+(yb(b.pay)-8)+'" text-anchor="'+(duo?'end':'middle')+'" class="ch-val">'+chFmt(b.pay)+'</text>';
+    if(i===iDep&&b.dep>0)
+      vals+='<text x="'+(duo?x+3:x+bw/2+1)+'" y="'+(yb(b.dep)-8)+'" text-anchor="'+(duo?'start':'middle')+'" class="ch-val">'+chFmt(b.dep)+'</text>';
+    const pas=Math.ceil(n/14);
+    const showX=n<=16||i===0||i===n-1||i%pas===0;
+    if(showX)axis+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="ch-axis'+(b.weekend?' we':'')+'">'+esc2(b.label)+'</text>';
+  });
+
+  // Ce qui reste du mois n'est pas plat : il n'est pas encore ecrit.
+  var fut='';
+  if(partiel){
+    const xf=cx(upto)+step/2;
+    fut='<rect class="ch-fut-band" x="'+xf+'" y="'+barTop+'" width="'+(W-PR-xf)+'" height="'+(lineBase-barTop)+'"/>'
+       +'<line class="ch-now-line" x1="'+xf+'" y1="'+barTop+'" x2="'+xf+'" y2="'+lineBase+'"/>'
+       +'<text x="'+(xf+8)+'" y="'+(barTop+11)+'" class="ch-note">À venir</text>';
+  }
+
+  const up=last>=0, lineCol=up?CH_IN:CH_OUT;
   const pts=cum.map(function(v,i){return cx(i)+','+yl(v).toFixed(1)});
   const path='M'+pts.join(' L');
   const base=yl(Math.max(lo,0));
-  const area=path+' L'+cx(n-1)+','+base+' L'+cx(0)+','+base+' Z';
+  const area=cum.length>1?(path+' L'+cx(upto)+','+base+' L'+cx(0)+','+base+' Z'):'';
 
   const hit=buckets.map(function(b,i){
-    return '<rect class="ch-hit" x="'+(cx(i)-step/2)+'" y="'+PT+'" width="'+step+'" height="'+(lineBase-PT+10)+'" '+
-      'fill="transparent" data-i="'+i+'"/>';
+    return '<rect class="ch-hit" x="'+(cx(i)-step/2)+'" y="'+barTop+'" width="'+step+'" height="'+(lineBase-barTop+12)+'" fill="transparent" data-i="'+i+'"/>';
+  }).join('');
+
+  const lignes=buckets.map(function(b,i){
+    return '<tr'+(i>upto?' class="fut"':'')+'><td>'+esc2(b.full)+'</td>'
+      +'<td>'+(b.pay?chFmt(b.pay):'—')+'</td><td>'+(b.dep?chFmt(b.dep):'—')+'</td>'
+      +'<td>'+(i<=upto?chFmt(cum[i]):'—')+'</td></tr>';
   }).join('');
 
   host.innerHTML=
-   '<div class="ch-legend">'+
+   '<div class="ch-head"><div class="ch-legend">'+
      '<span><i style="background:'+CH_IN+'"></i>Payouts</span>'+
      '<span><i style="background:'+CH_OUT+'"></i>Dépenses</span>'+
      '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé</span>'+
-   '</div>'+
-   '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg">'+
-    '<defs><linearGradient id="chA-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
-      '<stop offset="0%" stop-color="'+lineCol+'" stop-opacity=".22"/>'+
-      '<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient></defs>'+
-    grid+
+   '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
+   '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg" tabindex="0" role="img" '+
+     'aria-label="'+esc2(footLabel)+'. Net cumulé '+chFmt(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
+    '<defs>'+
+      '<linearGradient id="chI-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="'+CH_IN+'"/><stop offset="100%" stop-color="'+CH_IN+'" stop-opacity=".62"/></linearGradient>'+
+      '<linearGradient id="chO-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="'+CH_OUT+'"/><stop offset="100%" stop-color="'+CH_OUT+'" stop-opacity=".62"/></linearGradient>'+
+      '<linearGradient id="chA-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="'+lineCol+'" stop-opacity=".26"/>'+
+        '<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient>'+
+    '</defs>'+
+    bands+grid+fut+
     '<text x="'+PL+'" y="'+(PT-13)+'" class="ch-panel">Flux</text>'+
     bars+vals+
     '<text x="'+PL+'" y="'+(lineTop-11)+'" class="ch-panel">Net cumulé</text>'+
-    '<line x1="'+PL+'" y1="'+yl(0)+'" x2="'+(W-PR)+'" y2="'+yl(0)+'" stroke="rgba(212,175,55,.22)" stroke-width="1"/>'+
-    '<path d="'+area+'" fill="url(#chA-'+hostId+')"/>'+
-    '<path d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
-    '<circle cx="'+cx(n-1)+'" cy="'+yl(last)+'" r="4.5" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>'+
-    '<text x="'+(cx(n-1)-9)+'" y="'+(yl(last)+(up?-9:15))+'" text-anchor="end" class="ch-end">'+chFmt(last)+'</text>'+
+    (area?'<path class="ch-area" d="'+area+'" fill="url(#chA-'+hostId+')"/>':'')+
+    '<path class="ch-line" d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2" '+
+      'stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>'+
+    '<circle class="ch-halo" cx="'+cx(upto)+'" cy="'+yl(last)+'" fill="'+lineCol+'"/>'+
+    '<circle cx="'+cx(upto)+'" cy="'+yl(last)+'" r="4.5" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>'+
+    '<text x="'+(cx(upto)-9)+'" y="'+(yl(last)+(up?-10:16))+'" text-anchor="end" class="ch-end">'+chFmt(last)+'</text>'+
     axis+
-    '<line class="ch-cross" x1="0" y1="'+PT+'" x2="0" y2="'+lineBase+'" stroke="rgba(212,175,55,.5)" stroke-width="1" opacity="0"/>'+
+    '<line class="ch-cross" x1="0" y1="'+barTop+'" x2="0" y2="'+lineBase+'" stroke="rgba(212,175,55,.42)" stroke-width="1" opacity="0"/>'+
+    '<g class="ch-live"></g>'+
     hit+
-   '</svg><div class="ch-tip" hidden></div></div>'+
-   '<div class="ch-foot"><span>'+footLabel+'</span>'+
+   '</svg><div class="ch-tip"></div></div>'+
+   '<div class="ch-tbl-wrap"><table class="ch-tbl"><thead><tr>'+
+     '<th>'+esc2(o.unite||'Période')+'</th><th>Payouts</th><th>Dépenses</th><th>Net cumulé</th>'+
+   '</tr></thead><tbody>'+lignes+'</tbody></table></div>'+
+   '<div class="ch-foot"><span>'+esc2(footLabel)+(partiel?' · arrêté au jour en cours':'')+'</span>'+
    '<span>Net cumulé&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
 
-  // Survol : croix + infobulle. Les valeurs restent lisibles sans elle.
-  const svg=host.querySelector('.ch-svg'), tip=host.querySelector('.ch-tip'), cross=host.querySelector('.ch-cross');
+  // ── Lecture : survol, clavier, tableau. Trois chemins, un seul chiffre.
+  const svg=host.querySelector('.ch-svg'), tip=host.querySelector('.ch-tip');
+  const cross=host.querySelector('.ch-cross'), live=host.querySelector('.ch-live');
   const wrap=host.querySelector('.ch-wrap');
+  var vu=-1;
+
+  function montrer(i){
+    if(i<0||i>=n)return;
+    vu=i;
+    const b=buckets[i], x=cx(i);
+    cross.setAttribute('x1',x); cross.setAttribute('x2',x); cross.setAttribute('opacity','1');
+    svg.classList.add('hov');
+    svg.querySelectorAll('.ch-bar').forEach(function(g){g.classList.toggle('hi',+g.dataset.i===i)});
+    // La colonne lue porte ses valeurs en clair, la ou la barre les tient.
+    var l='';
+    if(b.pay>0)l+='<text x="'+(x-bw/2-1)+'" y="'+(yb(b.pay)-8)+'" text-anchor="middle" class="ch-val">'+chFmt(b.pay)+'</text>';
+    if(b.dep>0)l+='<text x="'+(x+bw/2+1)+'" y="'+(yb(b.dep)-8)+'" text-anchor="middle" class="ch-val">'+chFmt(b.dep)+'</text>';
+    if(i<=upto)l+='<circle cx="'+x+'" cy="'+yl(cum[i])+'" r="4" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>';
+    live.innerHTML=l;
+    tip.innerHTML='<b>'+esc2(b.full)+'</b>'+
+      '<span><i style="background:'+CH_IN+'"></i>Payouts<em>'+chFmt(b.pay)+'</em></span>'+
+      '<span><i style="background:'+CH_OUT+'"></i>Dépenses<em>'+chFmt(b.dep)+'</em></span>'+
+      '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>'+
+      (i>upto?'<u>Pas encore arrivé</u>':(b.weekend?'<u>Week-end — hors séance</u>':''));
+    tip.classList.add('on');
+    // L'infobulle se pose du cote oppose a la colonne lue : centree sur elle,
+    // elle couvrirait justement les barres qu'on est en train de regarder.
+    const rw=wrap.clientWidth, tw=tip.offsetWidth||180;
+    const px=(x/W)*wrap.scrollWidth-wrap.scrollLeft;
+    const cote=(px>rw/2)?(px-tw-20):(px+20);
+    tip.style.left=Math.max(6,Math.min(rw-tw-6,cote))+'px';
+    tip.style.top='6px';
+  }
+  function cacher(){
+    vu=-1; tip.classList.remove('on'); cross.setAttribute('opacity','0');
+    svg.classList.remove('hov'); live.innerHTML='';
+    svg.querySelectorAll('.ch-bar').forEach(function(g){g.classList.remove('hi')});
+  }
   host.querySelectorAll('.ch-hit').forEach(function(el){
-    el.addEventListener('mouseenter',function(){
-      const i=+el.dataset.i, b=buckets[i];
-      cross.setAttribute('x1',cx(i)); cross.setAttribute('x2',cx(i)); cross.setAttribute('opacity','1');
-      tip.innerHTML='<b>'+b.full+'</b>'+
-        '<span><i style="background:'+CH_IN+'"></i>Payouts<em>'+chFmt(b.pay)+'</em></span>'+
-        '<span><i style="background:'+CH_OUT+'"></i>Dépenses<em>'+chFmt(b.dep)+'</em></span>'+
-        '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé<em>'+chFmt(cum[i])+'</em></span>';
-      tip.hidden=false;
-      const rect=wrap.getBoundingClientRect();
-      const px=(cx(i)/W)*rect.width;
-      tip.style.left=Math.max(8,Math.min(rect.width-176,px-88))+'px';
-    });
-    el.addEventListener('mouseleave',function(){tip.hidden=true;cross.setAttribute('opacity','0')});
+    el.addEventListener('mouseenter',function(){montrer(+el.dataset.i)});
+  });
+  wrap.addEventListener('mouseleave',cacher);
+  svg.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      montrer(vu<0?(e.key==='ArrowRight'?0:n-1):Math.max(0,Math.min(n-1,vu+(e.key==='ArrowRight'?1:-1))));
+    }else if(e.key==='Home'){e.preventDefault();montrer(0)}
+    else if(e.key==='End'){e.preventDefault();montrer(n-1)}
+    else if(e.key==='Escape')cacher();
+  });
+  svg.addEventListener('blur',cacher);
+  const tgl=host.querySelector('.ch-tgl'), tbl=host.querySelector('.ch-tbl-wrap');
+  tgl.addEventListener('click',function(){
+    const on=tbl.classList.toggle('on');
+    tgl.setAttribute('aria-pressed',on?'true':'false');
+    tgl.textContent=on?'▤ Masquer le tableau':'▤ Tableau';
   });
 }
 function renderChart(exp,pay,hostId){
@@ -5530,20 +5720,24 @@ function renderChart(exp,pay,hostId){
       pay:pay.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return monthKey(r.date)===m}).reduce(function(a,r){return a+(Number(r.price)||0)},0)};
   });
-  renderMoneyChart(H,buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),false);
+  renderMoneyChart(H,buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),{unite:'Mois'});
 }
 function renderMonthChart(exp,pay){
   const y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7);
   const nb=new Date(y,m,0).getDate();
+  const auj=todayISO(), moisEnCours=currentMonth===auj.slice(0,7);
   const buckets=[];
   for(var d=1;d<=nb;d++){
     const key=currentMonth+'-'+String(d).padStart(2,'0');
-    buckets.push({label:String(d), full:d+' '+monthLabel(currentMonth),
+    const w=new Date(key+'T00:00:00').getDay();
+    buckets.push({label:String(d), full:d+' '+monthLabel(currentMonth), iso:key, weekend:(w===0||w===6),
       pay:pay.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.price)||0)},0)});
   }
-  // labelAll : le detail jour par jour est justement ce qu'on veut lire ici.
-  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour',true);
+  // Un cumul ne se prolonge pas sur des journees qui ne sont pas arrivees :
+  // la courbe s'arretait au 30 en tracant un plat qui ne voulait rien dire.
+  const upto=moisEnCours?(+auj.slice(8,10)-1):(currentMonth>auj.slice(0,7)?0:nb-1);
+  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour',{upto:upto,unite:'Jour'});
 }
 
 // ─── Monthly view ───
