@@ -489,18 +489,27 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
    couleurs, mais posees autrement : un sommet qui dit l'essentiel, des
    reglages en grille, et des journees qui ne s'ouvrent qu'a la demande.
    ═══════════════════════════════════════════════════════════════════ */
-.fc-hero{padding:20px 22px;margin-bottom:26px;border-radius:4px;position:relative;overflow:hidden;
+.fc-hero{padding:24px 26px;margin-bottom:16px;border-radius:4px;position:relative;overflow:hidden;
   border:1px solid var(--hud-border);border-top:2px solid rgba(212,175,55,.5);
   background:linear-gradient(150deg,rgba(212,175,55,.08),rgba(0,0,0,.4) 58%)}
+.fc-h-in{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+/* Un anneau plutot qu'une barre : une part se lit d'un coup d'oeil, la ou
+   deux longueurs demandent d'etre comparees. */
+.fc-ring{width:132px;height:132px;flex-shrink:0}
+.fc-ring circle:last-of-type{transition:stroke-dashoffset 1.1s var(--e-out)}
+.fc-ring-v{font-family:'Share Tech Mono',monospace;font-size:30px;fill:var(--text)}
+.fc-ring-u{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.6px;
+  fill:rgba(232,222,196,.45)}
+.fc-h-txt{flex:1;min-width:230px}
 .fc-h-top{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
 .fc-h-lbl{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2.2px;
   text-transform:uppercase;color:rgba(212,175,55,.6)}
-.fc-h-bal{font-family:'Share Tech Mono',monospace;font-size:38px;line-height:1.05;color:var(--text);
+.fc-h-bal{font-family:'Share Tech Mono',monospace;font-size:40px;line-height:1.05;color:var(--text);
   margin-top:4px;font-variant-numeric:tabular-nums}
 .fc-h-pl{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--muted);margin-top:3px}
 .fc-h-pl.up{color:#3FBF7F}.fc-h-pl.down{color:var(--red)}
 .fc-h-pl em{font-style:normal;color:var(--muted);font-size:12px}
-.fc-h-chips{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+.fc-h-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .fc-chip{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.5px;
   text-transform:uppercase;color:rgba(232,222,196,.6);border:1px solid var(--hud-border2);
   border-radius:2px;padding:4px 9px;white-space:nowrap}
@@ -508,18 +517,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .fc-chip.passed{color:#3FBF7F;border-color:rgba(63,191,127,.5)}
 .fc-chip.blown{color:var(--red);border-color:rgba(229,72,77,.5)}
 .fc-chip.payout{color:#3FBF7F;border-color:rgba(63,191,127,.5);background:rgba(63,191,127,.1)}
-.fc-h-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin:18px 0 16px;overflow:hidden}
-.fc-h-bar i{display:block;height:100%;border-radius:2px;background:var(--gold-grad);
-  transition:width .8s var(--e-out)}
-.fc-h-bar.full i{background:#3FBF7F}
-.fc-h-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px}
-.fc-h-grid > div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.fc-h-grid b{font-family:'Share Tech Mono',monospace;font-size:16px;color:var(--text);font-weight:400;
-  font-variant-numeric:tabular-nums}
-.fc-h-grid b.ok{color:#3FBF7F}.fc-h-grid b.up{color:#3FBF7F}.fc-h-grid b.down{color:var(--red)}
-.fc-h-grid span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;
-  text-transform:uppercase;color:rgba(232,222,196,.4)}
-
+.fc-kpi{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-bottom:30px}
 .fc-sec-t{display:flex;align-items:center;gap:12px;font-family:var(--font-ui);font-size:9px;
   font-weight:600;letter-spacing:2.6px;text-transform:uppercase;color:rgba(212,175,55,.6);
   margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--hud-border2)}
@@ -3308,8 +3306,12 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     </div>
     <div class="modal-body">
       <div class="fc-hero" id="modal-hero"></div>
+      <div class="kpi-grid fc-kpi" id="modal-kpi"></div>
 
-      <div class="fc-sec-t">Paramètres du compte</div>
+      <div class="section-title">Progression des séances</div>
+      <div class="chart-card"><div id="fc-chart"></div></div>
+
+      <div class="section-title">Paramètres du compte</div>
       <div class="cfg-grid">
       <div class="target-config">
         <div>
@@ -3391,8 +3393,8 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
         <div class="acc-rules-grid" id="acc-rules-grid"></div>
       </div>
 
-      <div class="fc-sec-t">Journées
-        <span class="fc-sec-n" id="fc-days-n">0</span>
+      <div class="section-title">Journées
+        <span class="sec-count" id="fc-days-n">0</span>
         <button type="button" class="fc-fold" id="fc-fold" onclick="jourTout()">Tout déplier</button>
       </div>
       <div id="modal-days"></div>
@@ -5327,44 +5329,100 @@ function updateModalSummary(){
   updateModalRemaining(data, total, totalTarget);
   ficheHero(data, total, totalTarget, pct);
 }
-/* Le sommet de la fiche : l'etat du compte en quatre chiffres et une barre.
-   Tout y est deja calcule plus bas — on ne recalcule rien, on le montre
-   avant le reste plutot qu'a la toute fin de la page. */
+/* Le sommet de la fiche. Un anneau pour la progression — on lit une part
+   d'un coup d'oeil la ou une barre demande de comparer deux longueurs —,
+   le solde en grand, et l'etat du compte en pastilles. Rien n'y est
+   recalcule : ces nombres existent deja plus bas dans la page. */
 function ficheHero(pd,total,cible,pct){
   const host=document.getElementById('modal-hero');
   if(!host)return;
   const acc=getUserData().accounts[currentAccount]||{};
   const taille=acc.size||0, solde=taille+total;
   const jours=pd.days||[];
-  const faits=jours.filter(function(d){
-    return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0}).length;
+  const faite=function(d){return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0};
+  const faits=jours.filter(faite).length;
   const val=jours.filter(function(d){return (d.status||(d.validated?'validated':''))==='validated'}).length;
-  const best=jours.reduce(function(m,d){const v=parseFloat(d.pl)||0;return v>m?v:m},0);
-  const pire=jours.reduce(function(m,d){const v=parseFloat(d.pl)||0;return v<m?v:m},0);
+  const neg=jours.filter(function(d){return (d.status||'')==='failed'}).length;
+  const pls=jours.filter(faite).map(function(d){return parseFloat(d.pl)||0});
+  const best=pls.length?Math.max.apply(null,pls):0, pire=pls.length?Math.min.apply(null,pls):0;
+  const moy=pls.length?pls.reduce(function(a,b){return a+b},0)/pls.length:0;
+  const serie=(function(){var m=0,c=0;jours.forEach(function(d){
+    if((d.status||(d.validated?'validated':''))==='validated'){c++;if(c>m)m=c}else if(faite(d))c=0});return m})();
   const etat=acc.state==='blown'?['blown','✗ Cramé']:acc.state==='passed'?['passed','✓ Validé']:['active','En cours'];
-  const atteint=pct>=100;
+  const p=Math.max(0,Math.min(100,pct||0)), atteint=p>=100;
+  const R=52, C=2*Math.PI*R;
+  const anneau='<svg class="fc-ring" viewBox="0 0 120 120" aria-hidden="true">'
+    +'<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="7"/>'
+    +'<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+(atteint?'#3FBF7F':'url(#fcRing)')+'" stroke-width="7" '
+      +'stroke-linecap="round" transform="rotate(-90 60 60)" '
+      +'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/>'
+    +'<defs><linearGradient id="fcRing" x1="0" y1="0" x2="1" y2="1">'
+      +'<stop offset="0%" stop-color="#8A6B1F"/><stop offset="100%" stop-color="#E8C86A"/></linearGradient></defs>'
+    +'<text x="60" y="58" text-anchor="middle" class="fc-ring-v">'+Math.round(p)+'</text>'
+    +'<text x="60" y="76" text-anchor="middle" class="fc-ring-u">'+(atteint?'ATTEINT':'% OBJECTIF')+'</text>'
+    +'</svg>';
   host.innerHTML=
-    '<div class="fc-h-top">'
-      +'<div><div class="fc-h-lbl">Solde du compte</div>'
-      +'<div class="fc-h-bal">'+money(solde)+'</div>'
-      +'<div class="fc-h-pl '+(total>0?'up':total<0?'down':'')+'">'+(total>=0?'+':'')+money(total)
-        +'<em> · '+(taille?((total/taille*100).toFixed(2)+' %'):'—')+'</em></div></div>'
-      +'<div class="fc-h-chips">'
-        +'<span class="fc-chip '+etat[0]+'">'+etat[1]+'</span>'
-        +'<span class="fc-chip">'+(currentPhase==='funded'?'Financé':'Challenge')+'</span>'
-        +'<span class="fc-chip">'+esc(acc.propFirm||'Prop firm à renseigner')+'</span>'
-        +(taille?'<span class="fc-chip">$'+Math.round(taille/1000)+'K</span>':'')
-        +(acc.payoutSorti?'<span class="fc-chip payout">✓ Payout sorti</span>':'')
+    '<div class="fc-h-in">'
+      +anneau
+      +'<div class="fc-h-txt">'
+        +'<div class="fc-h-lbl">Solde du compte</div>'
+        +'<div class="fc-h-bal">'+money(solde)+'</div>'
+        +'<div class="fc-h-pl '+(total>0?'up':total<0?'down':'')+'">'+(total>=0?'+':'')+money(total)
+          +'<em> · '+(taille?((total/taille*100).toFixed(2)+' %'):'—')+' · objectif '+money(cible)+'</em></div>'
+        +'<div class="fc-h-chips">'
+          +'<span class="fc-chip '+etat[0]+'">'+etat[1]+'</span>'
+          +'<span class="fc-chip">'+(currentPhase==='funded'?'Financé':'Challenge')+'</span>'
+          +'<span class="fc-chip">'+esc(acc.propFirm||'Prop firm à renseigner')+'</span>'
+          +(taille?'<span class="fc-chip">$'+Math.round(taille/1000)+'K</span>':'')
+          +(acc.payoutSorti?'<span class="fc-chip payout">✓ Payout sorti</span>':'')
+        +'</div>'
       +'</div>'
-    +'</div>'
-    +'<div class="fc-h-bar'+(atteint?' full':'')+'"><i style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i></div>'
-    +'<div class="fc-h-grid">'
-      +'<div><b>'+money(total)+'</b><span>Réalisé sur '+money(cible)+'</span></div>'
-      +'<div><b'+(atteint?' class="ok"':'')+'>'+(atteint?'✓ Atteint':Math.round(pct)+' %')+'</b><span>de l\u2019objectif</span></div>'
-      +'<div><b>'+faits+' / '+jours.length+'</b><span>séances saisies · '+val+' positive'+(val>1?'s':'')+'</span></div>'
-      +'<div><b class="up">'+(best?money(best):'—')+'</b><span>meilleure séance</span></div>'
-      +'<div><b class="down">'+(pire?money(pire):'—')+'</b><span>pire séance</span></div>'
     +'</div>';
+
+  // Les memes cartes que le tableau de bord, pour que la lecture soit la meme.
+  const k=document.getElementById('modal-kpi');
+  if(!k)return;
+  const carte=function(lbl,v,cls,sub){
+    return '<div class="kpi"><div class="kpi-lbl">'+lbl+'</div>'
+      +'<div class="kpi-val '+(cls||'')+'">'+v+'</div>'
+      +'<div class="kpi-sub">'+sub+'</div></div>';
+  };
+  const reste=Math.max(0,cible-total);
+  const restants=Math.max(0,jours.length-faits);
+  k.innerHTML=
+    carte('Séances saisies',faits+' / '+jours.length,'',
+      val+' positive'+(val>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':''))
+    +carte('Moyenne par séance',pls.length?money(moy):'—',moy>0?'green':moy<0?'red':'',
+      pls.length?'sur '+pls.length+' séance'+(pls.length>1?'s':''):'Aucune séance saisie')
+    +carte('Meilleure / Pire',pls.length?money(best):'—','green',
+      pls.length?'pire : '+money(pire):'—')
+    +carte(atteint?'Objectif':'Reste à faire',atteint?'✓ Atteint':money(reste),atteint?'green':'',
+      restants+' séance'+(restants>1?'s':'')+' disponible'+(restants>1?'s':'')
+      +(serie>1?' · série de '+serie:''));
+
+  ficheChart(pd,jours,cible);
+}
+/* La progression du compte, seance par seance : chaque journee en barre,
+   le cumul en aire, et l'objectif en repere. Le meme moteur que les
+   graphiques du tableau de bord — donc le meme survol, le meme clavier et
+   le meme tableau de replis. */
+function ficheChart(pd,jours,cible){
+  const host=document.getElementById('fc-chart');
+  if(!host)return;
+  const faite=function(d){return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0};
+  var dernier=-1;
+  jours.forEach(function(d,i){if(faite(d))dernier=i});
+  const buckets=jours.map(function(d,i){
+    const pl=parseFloat(d.pl)||0;
+    const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
+    return {label:'J'+(i+1), full:'Jour '+(i+1)+' · '+dt,
+            pay:pl>0?pl:0, dep:pl<0?-pl:0};
+  });
+  renderMoneyChart('fc-chart',buckets,
+    jours.length+' séance'+(jours.length>1?'s':'')+' — cumul arrêté à la dernière saisie',
+    {upto:dernier<0?0:dernier, unite:'Séance', cible:cible, partielTxt:'',
+     labels:{flux:'P&L par séance',up:'Séances gagnantes',down:'Séances perdantes',cum:'Équity cumulée'},
+     vide:'La courbe apparaîtra dès la première séance saisie'});
 }
 
 function updateModalRemaining(phaseData, totalDone, totalTarget){
@@ -6105,8 +6163,11 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   const host=document.getElementById(hostId);
   if(!host)return;
   const o=opts||{}, n=buckets.length;
+  // Les memes panneaux racontent l'argent reel ou les seances d'un compte :
+  // seuls les mots changent, et le repere d'objectif quand il y en a un.
+  const L=Object.assign({flux:'Flux',up:'Payouts',down:'Dépenses',cum:'Net cumulé'},o.labels||{});
   if(!n||!buckets.some(function(b){return b.pay!==0||b.dep!==0})){
-    host.innerHTML='<div class="tbl-empty">Le graphique apparaîtra dès la première ligne saisie</div>';
+    host.innerHTML='<div class="tbl-empty">'+esc(o.vide||'Le graphique apparaîtra dès la première ligne saisie')+'</div>';
     return;
   }
   const upto=Math.max(0,Math.min(n-1,(o.upto==null?n-1:o.upto)));
@@ -6124,7 +6185,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
 
   const maxBar=Math.max(1,...buckets.map(function(b){return Math.max(b.pay,b.dep)}));
   const ticks=chTicks(maxBar), tickMax=ticks[ticks.length-1];
-  const lo=Math.min(0,...cum), hi=Math.max(0,...cum), span=(hi-lo)||1;
+  // Le repere d'objectif entre dans l'echelle, sinon il sortirait du cadre.
+  const cible=Number(o.cible)||0;
+  const lo=Math.min(0,...cum,cible<0?cible:0), hi=Math.max(0,...cum,cible>0?cible:0), span=(hi-lo)||1;
   const step=(W-PL-PR)/n;
   const cx=function(i){return PL+step*(i+0.5)};
   const yb=function(v){return barBase-(v/tickMax)*barH};
@@ -6150,6 +6213,12 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   });
   // Le panneau du cumul porte ses propres reperes : sans eux, seule la
   // derniere valeur serait lisible et la pente ne voudrait rien dire.
+  var refCible='';
+  if(cible){
+    const yc=yl(cible);
+    refCible='<line x1="'+PL+'" y1="'+yc+'" x2="'+(W-PR)+'" y2="'+yc+'" stroke="rgba(212,175,55,.5)" stroke-width="1"/>'
+      +'<text x="'+(W-PR)+'" y="'+(yc-6)+'" text-anchor="end" class="ch-note">Objectif '+chFmt(cible)+'</text>';
+  }
   const reps=[hi,0,lo].filter(function(v,k,a){return a.indexOf(v)===k});
   reps.forEach(function(v){
     const y=yl(v), zero=v===0;
@@ -6209,9 +6278,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
 
   host.innerHTML=
    '<div class="ch-head"><div class="ch-legend">'+
-     '<span><i style="background:'+CH_IN+'"></i>Payouts</span>'+
-     '<span><i style="background:'+CH_OUT+'"></i>Dépenses</span>'+
-     '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé</span>'+
+     '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'</span>'+
+     '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'</span>'+
+     '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'</span>'+
    '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
    '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg'+(step<44?' dense':'')+'" tabindex="0" role="img" '+
      'aria-label="'+esc2(footLabel)+'. Net cumulé '+chFmt(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
@@ -6225,9 +6294,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
         '<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient>'+
     '</defs>'+
     bands+grid+fut+
-    '<text x="'+PL+'" y="'+(PT-13)+'" class="ch-panel">Flux</text>'+
+    '<text x="'+PL+'" y="'+(PT-13)+'" class="ch-panel">'+esc2(L.flux)+'</text>'+
     bars+'<g class="ch-leads"></g>'+vals+
-    '<text x="'+PL+'" y="'+(lineTop-11)+'" class="ch-panel">Net cumulé</text>'+
+    '<text x="'+PL+'" y="'+(lineTop-11)+'" class="ch-panel">'+esc2(L.cum)+'</text>'+refCible+
     (area?'<path class="ch-area" d="'+area+'" fill="url(#chA-'+hostId+')"/>':'')+
     '<path class="ch-line" d="'+path+'" fill="none" stroke="'+lineCol+'" stroke-width="2" '+
       'stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>'+
@@ -6240,10 +6309,10 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     hit+
    '</svg><div class="ch-tip"></div></div>'+
    '<div class="ch-tbl-wrap"><table class="ch-tbl"><thead><tr>'+
-     '<th>'+esc2(o.unite||'Période')+'</th><th>Payouts</th><th>Dépenses</th><th>Net cumulé</th>'+
+     '<th>'+esc2(o.unite||'Période')+'</th><th>'+esc2(L.up)+'</th><th>'+esc2(L.down)+'</th><th>'+esc2(L.cum)+'</th>'+
    '</tr></thead><tbody>'+lignes+'</tbody></table></div>'+
-   '<div class="ch-foot"><span>'+esc2(footLabel)+(partiel?' · arrêté au jour en cours':'')+'</span>'+
-   '<span>Net cumulé&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
+   '<div class="ch-foot"><span>'+esc2(footLabel)+(partiel?esc2(o.partielTxt==null?' · arrêté au jour en cours':o.partielTxt):'')+'</span>'+
+   '<span>'+esc2(L.cum)+'&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
 
   // ── Lecture : survol, clavier, tableau. Trois chemins, un seul chiffre.
   placerEtiquettes(host,barTop-8);
@@ -6264,9 +6333,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     live.innerHTML=(i<=upto)
       ?'<circle cx="'+x+'" cy="'+yl(cum[i])+'" r="4" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>':'';
     tip.innerHTML='<b>'+esc2(b.full)+'</b>'+
-      '<span><i style="background:'+CH_IN+'"></i>Payouts<em>'+chFmt(b.pay)+'</em></span>'+
-      '<span><i style="background:'+CH_OUT+'"></i>Dépenses<em>'+chFmt(b.dep)+'</em></span>'+
-      '<span><i class="ln" style="background:'+lineCol+'"></i>Net cumulé<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>'+
+      '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'<em>'+chFmt(b.pay)+'</em></span>'+
+      '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'<em>'+chFmt(b.dep)+'</em></span>'+
+      '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>'+
       (i>upto?'<u>Pas encore arrivé</u>':(b.weekend?'<u>Week-end — hors séance</u>':''));
     tip.classList.add('on');
     // L'infobulle se pose du cote oppose a la colonne lue : centree sur elle,
