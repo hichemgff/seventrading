@@ -451,11 +451,55 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .account-card.blown .acc-balance,.account-card.blown .acc-name{opacity:.86}
 .acc-status.blown{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
 .acc-blown-act{display:flex;gap:8px;margin-top:8px}
+.acc-blown-act .payout-btn{flex:1;margin-top:0;min-width:0}
 .acc-blown-act button{flex:1;background:transparent;border:1px solid var(--hud-border);color:var(--muted);
   font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.2px;padding:7px 4px;cursor:pointer;
   border-radius:2px;text-transform:uppercase;transition:border-color .2s,color .2s}
 .acc-blown-act .restore-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 .acc-blown-act .delete-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* Un payout sorti est le seul evenement qui fasse entrer de l'argent reel :
+   il merite d'etre marque sur la carte du compte qui l'a produit, et pas
+   seulement dans le registre de comptabilite. */
+.acc-payout{margin-top:10px;padding:10px 12px;border-radius:3px;
+  border:1px solid rgba(63,191,127,.32);border-left:2px solid #3FBF7F;
+  background:linear-gradient(90deg,rgba(63,191,127,.1),rgba(63,191,127,.02));
+  cursor:pointer;transition:border-color .2s var(--e-out),background .2s var(--e-out)}
+.acc-payout:hover{border-color:rgba(63,191,127,.6);
+  background:linear-gradient(90deg,rgba(63,191,127,.17),rgba(63,191,127,.04))}
+.acc-payout-hd{display:flex;align-items:center;gap:8px;
+  font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:#3FBF7F}
+.acc-payout-hd b{font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:400;
+  background:rgba(63,191,127,.16);border-radius:2px;padding:1px 6px;letter-spacing:0}
+.acc-payout-hd i{margin-left:auto;font-style:normal;font-size:10px;opacity:.55}
+.acc-payout-tot{font-family:'Share Tech Mono',monospace;font-size:19px;color:#3FBF7F;
+  margin-top:5px;font-variant-numeric:tabular-nums}
+.acc-payout-last{font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:var(--muted);margin-top:2px}
+
+.acc-act2{display:flex;gap:8px}
+.acc-act2 > button{flex:1;width:auto!important;min-width:0}
+/* Meme rembourrage que le bouton qu'il accompagne : la rangee garde la
+   hauteur exacte de celle qu'elle remplace, et la carte ne bouge pas. */
+.payout-btn{margin-top:8px;background:rgba(63,191,127,.1);border:1px solid rgba(63,191,127,.55);
+  color:#3FBF7F;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px 4px;
+  cursor:pointer;border-radius:2px;text-transform:uppercase;transition:background .2s,color .2s}
+.payout-btn:hover{background:#3FBF7F;color:var(--bg)}
+
+.po-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:2px;
+  border:1px solid var(--hud-border2);background:rgba(0,0,0,.28);margin-bottom:7px;
+  font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text)}
+.po-row time{color:var(--muted);font-size:11px;min-width:82px}
+.po-row b{margin-left:auto;color:#3FBF7F;font-variant-numeric:tabular-nums}
+.po-row em{font-style:normal;color:var(--muted);font-size:11px;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.po-del{background:transparent;border:1px solid var(--hud-border2);color:var(--muted);
+  border-radius:2px;width:24px;height:24px;cursor:pointer;flex-shrink:0;line-height:1;
+  transition:border-color .2s,color .2s}
+.po-del:hover{border-color:var(--red);color:var(--red)}
+.po-vide{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--muted);
+  padding:10px 0 14px;line-height:1.6}
 
 .acc-vide{grid-column:1/-1;text-align:center;padding:52px 20px;border:1px dashed var(--hud-border);
   border-radius:4px;color:var(--muted);font-family:var(--font-display);font-size:11px;letter-spacing:2px}
@@ -2496,6 +2540,40 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   </div>
 </div>
 
+<!-- PAYOUT D'UN COMPTE -->
+<div class="settings-overlay" id="payout-overlay">
+  <div class="settings-box" style="max-width:520px">
+    <div class="settings-header">
+      <div>
+        <div class="settings-title" style="color:#3FBF7F">$ PAYOUT SORTI</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px" id="po-sub">—</div>
+      </div>
+      <button class="modal-close" onclick="fermerPayout()">×</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-section" style="margin-bottom:22px">
+        <div class="settings-section-title" style="color:#3FBF7F">Enregistrer un payout</div>
+        <div class="settings-row">
+          <div class="settings-field"><label>Montant ($)</label>
+            <input id="po-amt" type="number" step="any" placeholder="500"/></div>
+          <div class="settings-field"><label>Date</label>
+            <input id="po-date" type="date" style="color-scheme:dark"/></div>
+        </div>
+        <div class="settings-field" style="margin-bottom:12px"><label>Commentaire <em style="text-transform:none;font-style:normal">facultatif</em></label>
+          <input id="po-note" type="text" placeholder="Premier retrait, virement reçu…"/></div>
+        <button class="settings-btn settings-btn-primary" style="background:rgba(63,191,127,.12);color:#3FBF7F;border-color:#3FBF7F"
+          onclick="validerPayout()">✓ Enregistrer le payout</button>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6">
+          Le payout part aussi dans la comptabilité, sous la prop firm du compte.</div>
+      </div>
+      <div class="settings-section" style="margin-bottom:0">
+        <div class="settings-section-title">Payouts déjà sortis <span id="po-count"></span></div>
+        <div id="po-liste"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ VIEW · TABLEAU DE BORD ═══ -->
 <div class="view active" id="view-home">
   <div class="container">
@@ -4218,6 +4296,78 @@ function renderAccounts(){
       +'</section>';
   }).join('');
 }
+/* Un payout sorti d'un compte vit dans le registre de comptabilite, ou il
+   porte deja le nom du compte : pas de second stockage a tenir a jour, donc
+   pas de risque que les deux divergent. La carte ne fait que lire ce que le
+   registre contient, et ecrire dedans quand on lui en declare un. */
+function poDate(iso){
+  const d=new Date(String(iso||'')+'T00:00:00');
+  return isNaN(d)?'—':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+}
+function payoutsDuCompte(data,name){
+  const a=(data.accounts||{})[name]||{};
+  const noms=[name,a.displayName].filter(Boolean);
+  return ensureAccountingShape(data).accounting.payouts
+    .filter(function(r){return noms.indexOf(r.account)>=0})
+    .sort(function(x,y){return String(y.date).localeCompare(String(x.date))});
+}
+var poCompte=null;
+function ouvrirPayout(name){
+  poCompte=name;
+  const d=getUserData(), a=(d.accounts||{})[name]||{};
+  setTxt('po-sub',(a.displayName||name)+' · '+(a.propFirm||'—')+' · $'+((a.size||0)/1000)+'K');
+  const dt=document.getElementById('po-date');
+  if(dt)dt.value=stampTradingDay();
+  const amt=document.getElementById('po-amt'); if(amt)amt.value='';
+  const nt=document.getElementById('po-note'); if(nt)nt.value='';
+  rendrePayouts();
+  document.getElementById('payout-overlay').classList.add('active');
+  if(amt)amt.focus();
+}
+function fermerPayout(){
+  document.getElementById('payout-overlay').classList.remove('active');
+  poCompte=null;
+}
+function rendrePayouts(){
+  if(!poCompte)return;
+  const l=payoutsDuCompte(getUserData(),poCompte);
+  setTxt('po-count',l.length?'('+l.length+')':'');
+  const h=document.getElementById('po-liste');
+  if(!h)return;
+  h.innerHTML=l.length?l.map(function(r){
+    return '<div class="po-row"><time>'+esc(poDate(r.date))+'</time>'
+      +'<em>'+esc(r.comment||'—')+'</em>'
+      +'<b>'+chFmt(Number(r.amount)||0)+'</b>'
+      +'<button class="po-del" title="Retirer ce payout" onclick="retirerPayout(\''+r.id+'\')">×</button></div>';
+  }).join(''):'<div class="po-vide">Aucun payout enregistré sur ce compte.<br/>Le premier que tu déclares apparaîtra sur sa carte.</div>';
+}
+async function validerPayout(){
+  if(!poCompte)return;
+  const m=parseFloat(document.getElementById('po-amt').value);
+  if(!(m>0)){alert('Indique un montant supérieur à zéro.');return}
+  const data=ensureAccountingShape(getUserData());
+  const a=(data.accounts||{})[poCompte]||{};
+  data.accounting.payouts.push({
+    id:uid(), date:document.getElementById('po-date').value||stampTradingDay(),
+    propfirm:a.propFirm||'', account:poCompte, amount:m,
+    comment:document.getElementById('po-note').value.trim()
+  });
+  await saveUserData(data);
+  document.getElementById('po-amt').value='';
+  document.getElementById('po-note').value='';
+  rendrePayouts();
+  renderAccounts();
+  try{renderHome()}catch(_){}
+}
+async function retirerPayout(id){
+  if(!confirm('Retirer ce payout ?\n\nIl disparaîtra aussi de la comptabilité.'))return;
+  const data=ensureAccountingShape(getUserData());
+  data.accounting.payouts=data.accounting.payouts.filter(function(r){return r.id!==id});
+  await saveUserData(data);
+  rendrePayouts();
+  renderAccounts();
+  try{renderHome()}catch(_){}
+}
 /* Une carte de compte. Le meme dessin sert un compte en cours, un
    challenge valide et un compte crame : seuls le bandeau d'etat et les
    actions changent, si bien qu'un compte crame garde sa courbe, ses
@@ -4256,13 +4406,24 @@ function carteCompte(name,data){
       :'';
     const deleteBtn=(!isPassed&&!isBlown)?`<button onclick="event.stopPropagation();removeAccount('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase">SUPPRIMER</button>`:'';
     const blownBtn=(!isPassed&&!isBlown)?`<button class="blown-btn" onclick="event.stopPropagation();markAccountBlown('${name}')">✗ COMPTE CRAMÉ</button>`:'';
+    // Tout compte peut avoir produit un payout — y compris un compte depuis
+    // crame, dont le retrait reste un fait acquis.
+    const payoutBtn=`<button class="payout-btn" onclick="event.stopPropagation();ouvrirPayout('${name}')">$ PAYOUT SORTI</button>`;
+    const pos=payoutsDuCompte(data,name);
+    const poTot=pos.reduce((s2,r)=>s2+(Number(r.amount)||0),0);
+    const poBloc=pos.length?`<div class="acc-payout" onclick="event.stopPropagation();ouvrirPayout('${name}')" title="Voir et gérer les payouts de ce compte">
+      <div class="acc-payout-hd"><span>Payouts sortis</span><b>${pos.length}</b><i>▸</i></div>
+      <div class="acc-payout-tot">${chFmt(poTot)}</div>
+      <div class="acc-payout-last">Dernier : ${poDate(pos[0].date)}</div>
+    </div>`:'';
     // Un compte crame se remet en course ou se supprime, depuis sa carte.
     const blownActions=isBlown?`<div class="acc-blown-act">
+      ${payoutBtn}
       <button class="restore-btn" onclick="event.stopPropagation();restoreAccount('${name}')">↻ Restaurer</button>
       <button class="delete-btn" onclick="event.stopPropagation();deleteAccountPermanently('${name}')">✗ Supprimer</button></div>`:'';
     // Actions on passed challenge cards: undo validation + delete permanently
     const passedActions=isPassed?`
-      <button onclick="event.stopPropagation();undoChallengePassed('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button>
+      <div class="acc-act2">${payoutBtn}<button onclick="event.stopPropagation();undoChallengePassed('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button></div>
       <button onclick="event.stopPropagation();deletePassedChallenge('${name}')" style="margin-top:6px;width:100%;background:transparent;border:1px solid rgba(255,48,64,0.4);color:var(--red);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.background='var(--red)';this.style.color='var(--bg)'" onmouseout="this.style.background='transparent';this.style.color='var(--red)'">✗ SUPPRIMER DÉFINITIVEMENT</button>`:'';
     // Apex funded — buffer + payout dual targets
     const APEX_TARGETS = {
@@ -4373,12 +4534,14 @@ function carteCompte(name,data){
         </div>
       </div>`}
 
+      ${poBloc}
+
       <div class="progress-section">
         <div class="progress-label"><span>${phaseLabel}</span><span>${validated}/${phaseData.days.length}</span></div>
         <div class="progress-dots">${dotsHtml}</div>
         ${passBtn}
         ${blownBtn}
-        ${deleteBtn}
+        ${(isPassed||isBlown)?'':`<div class="acc-act2">${payoutBtn}${deleteBtn}</div>`}
         ${passedActions}
         ${blownActions}
       </div>
