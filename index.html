@@ -211,28 +211,6 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 /* CONTAINER */
 .blown-btn{margin-top:6px;width:100%;background:rgba(255,48,64,0.08);border:1px solid rgba(255,48,64,0.5);color:var(--red);font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:8px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .25s}
 .blown-btn:hover{background:var(--red);color:var(--bg);box-shadow:0 0 15px var(--red)}
-.archived-section{margin-top:40px;border:1px solid rgba(255,48,64,0.2);border-radius:4px;background:linear-gradient(180deg,rgba(20,6,8,0.6),rgba(10,6,4,0.6));overflow:hidden}
-.archived-header{padding:18px 24px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:all .2s}
-.archived-header:hover{background:rgba(255,48,64,0.04)}
-.archived-title{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--red);letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-.archived-count{background:var(--red-dim);border:1px solid var(--red);color:var(--red);font-size:10px;padding:3px 10px;border-radius:2px;letter-spacing:1px}
-.archived-toggle{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--red);letter-spacing:1.5px;transition:transform .25s}
-.archived-section.expanded .archived-toggle{transform:rotate(180deg)}
-.archived-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
-.archived-section.expanded .archived-body{max-height:3000px}
-.archived-grid{padding:20px 24px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.archived-card{background:rgba(10,6,4,0.9);border:1px solid rgba(255,48,64,0.25);border-radius:3px;padding:16px;position:relative;opacity:0.75;transition:opacity .2s}
-.archived-card:hover{opacity:1}
-.archived-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
-.archived-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.archived-card-name{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--red);letter-spacing:2px}
-.archived-card-badge{font-size:8px;padding:3px 8px;border-radius:2px;letter-spacing:1.5px;background:var(--red-dim);color:var(--red);border:1px solid var(--red);text-transform:uppercase}
-.archived-card-stats{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:12px}
-.archived-card-stats span{color:var(--text)}
-.archived-card-actions{display:flex;gap:8px}
-.archived-card-actions button{flex:1;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1px;padding:7px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s}
-.archived-card-actions .restore-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-.archived-card-actions .delete-btn:hover{border-color:var(--red);color:var(--red)}
 
 /* CONTAINER */
 .container{max-width:1600px;margin:0 auto;padding:32px;position:relative;z-index:1}
@@ -408,20 +386,92 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .metric-sub{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:1px}
 
 /* ACCOUNTS GRID */
-.accounts-grid{display:flex;gap:14px;margin-bottom:32px;overflow-x:auto;overflow-y:visible;padding-bottom:14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--cyan) rgba(255,136,0,0.05)}
-.accounts-grid:active{cursor:grabbing}
-.accounts-grid::-webkit-scrollbar{height:8px}
-.accounts-grid::-webkit-scrollbar-track{background:rgba(255,136,0,0.04);border:1px solid var(--hud-border2)}
-.accounts-grid::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));border-radius:4px;box-shadow:0 0 6px var(--cyan-glow)}
-.accounts-grid::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
-.accounts-grid > *{flex:0 0 320px;scroll-snap-align:start;min-width:320px;max-width:320px}
-.accounts-grid > div[style*="grid-column"]{flex:1 1 100%;min-width:100%;max-width:none}
+/* ═══ COMPTES ══════════════════════════════════════════════════════════
+   Les cartes tenaient sur un rail horizontal : il fallait pousser vers la
+   droite pour atteindre la sixieme, et rien ne disait ou l'on en etait.
+   Elles se posent maintenant en grille qui revient a la ligne — la carte
+   garde ses 320 px au pixel pres, c'est la page qui s'adapte.
+
+   Et elles se rangent par periode : un compte se classe au jour ou son
+   sort s'est joue, crame ou valide, sinon au jour de son ouverture.
+   ═══════════════════════════════════════════════════════════════════ */
+.accounts-grid{margin-bottom:32px}
+.acc-cards{display:grid;grid-template-columns:repeat(auto-fill,320px);gap:14px;
+  justify-content:start;align-items:start}
+.acc-cards > div[style*="grid-column"]{grid-column:1/-1}
+
+.acc-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.acc-seg{display:inline-flex;align-items:center;gap:0;border:1px solid var(--hud-border2);
+  border-radius:3px;background:rgba(0,0,0,.28);overflow:hidden}
+.acc-seg > span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(212,175,55,.5);padding:0 11px;white-space:nowrap}
+.acc-seg-b{background:transparent;border:0;border-left:1px solid var(--hud-border2);
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;
+  color:rgba(232,222,196,.5);padding:8px 13px;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:color .18s var(--e-out),background .18s var(--e-out)}
+.acc-seg-b:hover{color:var(--gold-lit);background:rgba(212,175,55,.07)}
+.acc-seg-b.on{color:var(--gold-lit);background:rgba(212,175,55,.13)}
+.acc-seg-b i{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(232,222,196,.4);background:rgba(255,255,255,.05);border-radius:2px;padding:1px 5px}
+.acc-seg-b.on i{color:var(--gold-lit);background:rgba(212,175,55,.16)}
+
+.acc-grp{margin-bottom:30px}
+.acc-grp-h{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+  background:linear-gradient(90deg,rgba(212,175,55,.07),transparent 62%);
+  border:0;border-left:2px solid rgba(212,175,55,.45);border-bottom:1px solid var(--hud-border2);
+  padding:11px 14px;margin-bottom:16px;
+  transition:background .2s var(--e-out),border-color .2s var(--e-out)}
+.acc-grp-h:hover{background:linear-gradient(90deg,rgba(212,175,55,.13),transparent 62%);
+  border-left-color:var(--gold-lit)}
+.acc-grp-ch{font-size:10px;color:rgba(212,175,55,.6);transition:transform .25s var(--e-spring)}
+.acc-grp.plie .acc-grp-ch{transform:rotate(-90deg)}
+.acc-grp-t{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2.4px;
+  color:var(--gold-lit);text-transform:uppercase;white-space:nowrap}
+.acc-grp-n{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.45);
+  border:1px solid var(--hud-border2);border-radius:2px;padding:1px 7px}
+.acc-grp-e{display:flex;gap:9px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:9.5px}
+.acc-grp-e em{font-style:normal;color:rgba(232,222,196,.4)}
+.acc-grp-e em.active{color:var(--cyan)}
+.acc-grp-e em.passed{color:#3FBF7F}
+.acc-grp-e em.blown{color:var(--red)}
+.acc-grp-pl{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:13px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-grp-pl.pos{color:#3FBF7F}
+.acc-grp-pl.neg{color:var(--red)}
+.acc-grp.plie .acc-cards{display:none}
+/* Ranger par periode et ranger a la main sont deux ordres contradictoires :
+   la poignee ne s'offre que sur la vue non groupee. */
+.acc-grp .acc-drag-handle{display:none}
+
+/* Un compte crame garde la meme carte que les autres — ses notes, sa
+   courbe et son P&L restent lisibles. Seul son bandeau change. */
+.account-card.blown{border-color:rgba(255,48,64,.3)}
+.account-card.blown::before{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.account-card.blown .acc-balance,.account-card.blown .acc-name{opacity:.86}
+.acc-status.blown{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
+.acc-blown-act{display:flex;gap:8px;margin-top:8px}
+.acc-blown-act button{flex:1;background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.2px;padding:7px 4px;cursor:pointer;
+  border-radius:2px;text-transform:uppercase;transition:border-color .2s,color .2s}
+.acc-blown-act .restore-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.acc-blown-act .delete-btn:hover{border-color:var(--red);color:var(--red)}
+
+.acc-vide{grid-column:1/-1;text-align:center;padding:52px 20px;border:1px dashed var(--hud-border);
+  border-radius:4px;color:var(--muted);font-family:var(--font-display);font-size:11px;letter-spacing:2px}
+
+@media(max-width:400px){
+  .acc-cards{grid-template-columns:1fr}
+  .acc-cards > *{max-width:320px}
+  .acc-grp-h{flex-wrap:wrap;gap:9px}
+  .acc-grp-pl{margin-left:0}
+}
 .account-card{background:linear-gradient(180deg,rgba(6,14,26,0.95),rgba(3,8,16,0.95));border:1px solid var(--hud-border);border-radius:4px;padding:18px;position:relative;transition:all .3s}
 .account-card:hover{border-color:var(--cyan);box-shadow:0 0 25px rgba(0,212,255,0.15)}
 .account-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
 .acc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .acc-name{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--cyan);letter-spacing:2px}
-.acc-status{font-size:8px;padding:3px 8px;border-radius:2px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.acc-status{font-size:8px;padding:3px 8px;border-radius:2px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;white-space:nowrap;flex-shrink:0;align-self:flex-start}
 .acc-status.active{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
 .acc-status.pending{background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange)}
 .acc-status.done{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold)}
@@ -736,7 +786,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .kill-btn:hover{background:var(--red);color:var(--bg);box-shadow:0 0 20px var(--red)}
 
 @media(max-width:1200px){.metrics-grid{grid-template-columns:repeat(2,1fr)}.rules-grid{grid-template-columns:1fr}}
-@media(max-width:768px){.accounts-grid > *{flex:0 0 260px;min-width:260px;max-width:260px}}
 
 
 
@@ -883,7 +932,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .acc-rule-label{font-family:var(--font-ui);font-weight:600;letter-spacing:2px}
 
 /* ─── Archives ─── */
-.archived-title{font-family:var(--font-display);font-weight:700;letter-spacing:3px}
 
 /* ─── Coffre-fort ─── */
 .drop-title{font-family:var(--font-display);font-weight:700;letter-spacing:3.4px;color:var(--gold-lit)}
@@ -2532,22 +2580,13 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   </div>
 
   <div class="section-title">Accounts Tracking <button onclick="addAccount()" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">+ AJOUTER COMPTE</button></div>
+  <div class="acc-bar" id="acc-bar"></div>
   <div class="accounts-grid" id="accounts-grid"></div>
 
 
 
   <!-- BATTLE PLAN removed -->
 
-
-  <div class="archived-section" id="archived-section">
-    <div class="archived-header" onclick="toggleArchived()">
-      <div class="archived-title">✗ ARCHIVED ACCOUNTS <span class="archived-count" id="archived-count">0</span></div>
-      <div class="archived-toggle">▼</div>
-    </div>
-    <div class="archived-body">
-      <div class="archived-grid" id="archived-grid"></div>
-    </div>
-  </div>
 
 </div>
 </div><!-- /view-dashboard -->
@@ -4057,36 +4096,131 @@ function buildEquityChart(phaseData, totalFinal, phase){
   </div>`;
 }
 
+/* Un compte se range au jour ou son sort s'est joue — crame ou valide —
+   et a defaut au jour de son ouverture. Un compte crame reste donc a sa
+   place dans l'historique, avec ses notes et son P&L, au lieu de tomber
+   dans une archive a part. */
+function accDateRef(a){
+  const k=String((a&&(a.blownAt||a.passedAt||a.createdAt))||'').slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(k)?k:'';
+}
+const ACC_ETATS={active:'en cours',passed:'validés',blown:'cramés'};
+var accGroupe='mois', accFiltre='tous', accPlie={};
+try{
+  accGroupe=localStorage.getItem('jd-acc-groupe')||'mois';
+  accFiltre=localStorage.getItem('jd-acc-filtre')||'tous';
+}catch(_){}
+function accVue(champ,v){
+  if(champ==='groupe')accGroupe=v; else accFiltre=v;
+  try{localStorage.setItem('jd-acc-'+champ,v)}catch(_){}
+  renderAccounts();
+}
+function accPlier(k){accPlie[k]=!accPlie[k];renderAccounts()}
+function accCle(iso){
+  if(!iso)return '0000-00';
+  return accGroupe==='semaine'?mondayOf(new Date(iso+'T00:00:00')):iso.slice(0,7);
+}
+function accLibelle(k){
+  if(k==='0000-00')return 'Sans date';
+  if(accGroupe!=='semaine')return monthLabel(k);
+  const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+WEEK_DAYS-1);
+  return 'Semaine du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})
+    +' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+}
 function renderAccounts(){
   const data=getUserData();
   const grid=document.getElementById('accounts-grid');
-  // Hide "Add Account" button in Funded phase (funded accounts are auto-created from passed challenges)
+  const bar=document.getElementById('acc-bar');
+  if(!grid||!data)return;
   const addBtn=document.querySelector('.section-title button[onclick="addAccount()"]');
   if(addBtn)addBtn.style.display=currentPhase==='challenge'?'inline-block':'none';
-  // Filter: active + passed accounts in this phase
-  const filtered=Object.keys(data.accounts).filter(name=>{
-    const a=data.accounts[name];
-    const state=a.state||'active';
-    if(state!=='active'&&state!=='passed')return false;
-    const phase=a.phase||'challenge';
-    return phase===currentPhase;
+
+  // Les comptes crames ne sont plus mis de cote : ils sont de la liste.
+  const tous=Object.keys(data.accounts||{}).filter(function(n){
+    const a=data.accounts[n], st=a.state||'active';
+    return (a.phase||'challenge')===currentPhase&&(st==='active'||st==='passed'||st==='blown');
   });
-  // Apply user-defined order (sortKey: phase) when present
-  const orderKey = currentPhase==='challenge' ? 'orderChallenge' : 'orderFunded';
-  const savedOrder = (data[orderKey] && Array.isArray(data[orderKey])) ? data[orderKey] : [];
-  if (savedOrder.length) {
-    const orderIdx = (n) => { const i = savedOrder.indexOf(n); return i === -1 ? 9999 : i; };
-    filtered.sort((a,b) => orderIdx(a) - orderIdx(b));
+  const cpt={active:0,passed:0,blown:0};
+  tous.forEach(function(n){cpt[data.accounts[n].state||'active']++});
+  const filtered=tous.filter(function(n){
+    return accFiltre==='tous'||accFiltre===(data.accounts[n].state||'active');
+  });
+
+  if(bar){
+    const b=function(champ,v,txt,n){
+      const cur=champ==='groupe'?accGroupe:accFiltre;
+      return '<button type="button" class="acc-seg-b'+(cur===v?' on':'')+'" aria-pressed="'+(cur===v)+'" '
+        +'onclick="accVue(\''+champ+'\',\''+v+'\')">'+txt+(n==null?'':'<i>'+n+'</i>')+'</button>';
+    };
+    bar.innerHTML=
+      '<div class="acc-seg"><span>Grouper</span>'
+        +b('groupe','mois','Mois')+b('groupe','semaine','Semaine')+b('groupe','aucun','Aucun')+'</div>'
+      +'<div class="acc-seg"><span>Afficher</span>'
+        +b('filtre','tous','Tous',tous.length)+b('filtre','active','En cours',cpt.active)
+        +b('filtre','passed','Validés',cpt.passed)+b('filtre','blown','Cramés',cpt.blown)+'</div>';
   }
-  if(filtered.length===0){
-    const emptyMsg=currentPhase==='challenge'
-      ?'AUCUN COMPTE EN PHASE CHALLENGE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Clique sur "+ AJOUTER COMPTE" pour en créer un</span>'
-      :'AUCUN COMPTE EN PHASE FUNDED<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Les comptes funded seront créés automatiquement<br/>quand tu valideras un challenge comme PASSÉ</span>';
-    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:60px 20px;border:1px dashed var(--hud-border);border-radius:4px;color:var(--muted);font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px">${emptyMsg}</div>`;
-    renderArchived();
+
+  if(!filtered.length){
+    const msg=tous.length
+      ?'AUCUN COMPTE DANS CE FILTRE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Choisis « Tous » pour revoir l\'ensemble des comptes</span>'
+      :(currentPhase==='challenge'
+        ?'AUCUN COMPTE EN PHASE CHALLENGE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Clique sur "+ AJOUTER COMPTE" pour en créer un</span>'
+        :'AUCUN COMPTE EN PHASE FUNDED<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Les comptes funded seront créés automatiquement<br/>quand tu valideras un challenge comme PASSÉ</span>');
+    grid.innerHTML='<div class="acc-cards"><div class="acc-vide">'+msg+'</div></div>';
     return;
   }
-  grid.innerHTML=filtered.map(name=>{
+
+  // En cours d'abord, puis les valides, puis les crames.
+  const rang={active:0,passed:1,blown:2};
+  const tri=function(x,y){
+    const a=rang[data.accounts[x].state||'active'], b2=rang[data.accounts[y].state||'active'];
+    return a!==b2?a-b2:x.localeCompare(y);
+  };
+
+  if(accGroupe==='aucun'){
+    const ordre=data[currentPhase==='challenge'?'orderChallenge':'orderFunded'];
+    if(Array.isArray(ordre)&&ordre.length){
+      const idx=function(n){const i=ordre.indexOf(n);return i<0?9999:i};
+      filtered.sort(function(x,y){return idx(x)-idx(y)});
+    }else filtered.sort(tri);
+    grid.innerHTML='<div class="acc-cards">'
+      +filtered.map(function(n){return carteCompte(n,data)}).join('')+'</div>';
+    return;
+  }
+
+  const grp={};
+  filtered.forEach(function(n){
+    const k=accCle(accDateRef(data.accounts[n]));
+    (grp[k]=grp[k]||[]).push(n);
+  });
+  grid.innerHTML=Object.keys(grp).sort().reverse().map(function(k){
+    const l=grp[k].sort(tri);
+    var pl=0; const e={active:0,passed:0,blown:0};
+    l.forEach(function(n){
+      const a=data.accounts[n], pd=a[a.phase||'challenge']||{};
+      pl+=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+      e[a.state||'active']++;
+    });
+    const puces=['active','passed','blown'].filter(function(s){return e[s]})
+      .map(function(s){return '<em class="'+s+'">'+e[s]+' '+ACC_ETATS[s]+'</em>'}).join('');
+    return '<section class="acc-grp'+(accPlie[k]?' plie':'')+'">'
+      +'<button type="button" class="acc-grp-h" aria-expanded="'+(accPlie[k]?'false':'true')+'" '
+        +'onclick="accPlier(\''+k+'\')">'
+        +'<span class="acc-grp-ch">▾</span>'
+        +'<span class="acc-grp-t">'+esc(accLibelle(k))+'</span>'
+        +'<span class="acc-grp-n">'+l.length+'</span>'
+        +'<span class="acc-grp-e">'+puces+'</span>'
+        +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
+      +'</button>'
+      +'<div class="acc-cards">'+l.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+      +'</section>';
+  }).join('');
+}
+/* Une carte de compte. Le meme dessin sert un compte en cours, un
+   challenge valide et un compte crame : seuls le bandeau d'etat et les
+   actions changent, si bien qu'un compte crame garde sa courbe, ses
+   notes et son P&L, consultables comme n'importe quel autre. */
+function carteCompte(name,data){
     const acc=data.accounts[name];
     const phaseData=acc[currentPhase];
     const size=acc.size||50000;
@@ -4096,6 +4230,7 @@ function renderAccounts(){
     }
     const state=acc.state||'active';
     const isPassed=state==='passed';
+    const isBlown=state==='blown';
     const total=phaseData.days.reduce((s,d)=>s+(parseFloat(d.pl)||0),0);
     const validated=phaseData.days.filter(d=>d.validated).length;
     const newBal=size+total;
@@ -4110,13 +4245,19 @@ function renderAccounts(){
       return '';
     };
     const dotsHtml=phaseData.days.map(d=>`<div class="dot ${dotClassFor(d)}" title="${d.status||(d.validated?'validated':'—')}"></div>`).join('');
-    const statusBadge=isPassed?'<div class="acc-status passed">✓ PASSÉ</div>':'<div class="acc-status active">ACTIVE</div>';
+    const statusBadge=isBlown?'<div class="acc-status blown">✗ CRAMÉ</div>'
+      :isPassed?'<div class="acc-status passed">✓ PASSÉ</div>'
+      :'<div class="acc-status active">ACTIVE</div>';
     // Pass button only shows on active challenge cards
-    const passBtn=(currentPhase==='challenge'&&!isPassed)
+    const passBtn=(currentPhase==='challenge'&&!isPassed&&!isBlown)
       ?`<button class="pass-btn" onclick="event.stopPropagation();markChallengePassed('${name}')">✓ CHALLENGE PASSÉ</button>`
       :'';
-    const deleteBtn=!isPassed?`<button onclick="event.stopPropagation();removeAccount('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase">SUPPRIMER</button>`:'';
-    const blownBtn=!isPassed?`<button class="blown-btn" onclick="event.stopPropagation();markAccountBlown('${name}')">✗ COMPTE CRAMÉ</button>`:'';
+    const deleteBtn=(!isPassed&&!isBlown)?`<button onclick="event.stopPropagation();removeAccount('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase">SUPPRIMER</button>`:'';
+    const blownBtn=(!isPassed&&!isBlown)?`<button class="blown-btn" onclick="event.stopPropagation();markAccountBlown('${name}')">✗ COMPTE CRAMÉ</button>`:'';
+    // Un compte crame se remet en course ou se supprime, depuis sa carte.
+    const blownActions=isBlown?`<div class="acc-blown-act">
+      <button class="restore-btn" onclick="event.stopPropagation();restoreAccount('${name}')">↻ Restaurer</button>
+      <button class="delete-btn" onclick="event.stopPropagation();deleteAccountPermanently('${name}')">✗ Supprimer</button></div>`:'';
     // Actions on passed challenge cards: undo validation + delete permanently
     const passedActions=isPassed?`
       <button onclick="event.stopPropagation();undoChallengePassed('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button>
@@ -4173,7 +4314,7 @@ function renderAccounts(){
     const dailyRemainingPct = Math.max(0, 100 - dailyProgressPct);
     const dailyReached = lastDayPL >= dailyObjective && dailyObjective > 0;
     const dailyNeg = lastDayPL < 0;
-    return `<div class="account-card clickable${isPassed?' passed':''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
+    return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
       <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
@@ -4237,10 +4378,9 @@ function renderAccounts(){
         ${blownBtn}
         ${deleteBtn}
         ${passedActions}
+        ${blownActions}
       </div>
     </div>`;
-  }).join('');
-  renderArchived();
 }
 
 let pickedSize=0;
@@ -4480,52 +4620,6 @@ function markAccountBlown(name){
   acc.blownAt=stampTradingDay();
   saveUserData(data);
   applyPhase(currentPhase);
-}
-
-function renderArchived(){
-  const data=getUserData();
-  const section=document.getElementById('archived-section');
-  if(!section)return;
-  const blown=Object.keys(data.accounts||{}).filter(n=>(data.accounts[n].state||'')==='blown');
-  document.getElementById('archived-count').textContent=blown.length;
-  // Hide the whole section if no archived accounts
-  section.style.display=blown.length===0?'none':'block';
-  if(blown.length===0)return;
-  const grid=document.getElementById('archived-grid');
-  grid.innerHTML=blown.map(name=>{
-    const acc=data.accounts[name];
-    const phase=acc.phase||'challenge';
-    const phaseData=acc[phase];
-    const size=acc.size||50000;
-    const total=phaseData.days.reduce((s,d)=>s+(parseFloat(d.pl)||0),0);
-    const tradedDays=phaseData.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
-    const validated=phaseData.days.filter(d=>d.validated).length;
-    const sign=total>=0?'+':'';
-    const blownDate=acc.blownAt?new Date(acc.blownAt).toLocaleDateString('fr-FR'):'—';
-    const phaseLabel=phase==='challenge'?'CHALLENGE':'FUNDED';
-    return `<div class="archived-card">
-      <div class="archived-card-header">
-        <div class="archived-card-name">${name}</div>
-        <div class="archived-card-badge">${phaseLabel} CRAMÉ</div>
-      </div>
-      <div class="archived-card-stats">
-        Prop Firm : <span>${acc.propFirm||'—'}</span><br/>
-        P&L final : <span>${sign}$${total.toLocaleString('en-US')}</span><br/>
-        Jours tradés : <span>${tradedDays} / ${phaseData.days.length}</span><br/>
-        Jours validés : <span>${validated} / ${phaseData.days.length}</span><br/>
-        Taille compte : <span>$${size.toLocaleString('en-US')}</span><br/>
-        Date : <span>${blownDate}</span>
-      </div>
-      <div class="archived-card-actions">
-        <button class="restore-btn" onclick="restoreAccount('${name}')">↻ RESTAURER</button>
-        <button class="delete-btn" onclick="deleteAccountPermanently('${name}')">✗ SUPPRIMER</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function toggleArchived(){
-  document.getElementById('archived-section').classList.toggle('expanded');
 }
 
 function restoreAccount(name){
@@ -5154,46 +5248,7 @@ document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded
   setInterval(attach, 1000); // re-attach after each renderAccounts replaces the DOM
 })();
 
-// Drag-to-scroll horizontal sur la grille comptes
-(function enableAccountsDragScroll(){
-  function attach(){
-    const grid = document.getElementById('accounts-grid');
-    if(!grid || grid.dataset.dragInit) return;
-    grid.dataset.dragInit = '1';
-    let isDown = false, startX = 0, scrollLeft = 0, moved = false;
-    grid.addEventListener('mousedown', (e) => {
-      // ignore drag start on interactive children (buttons, links)
-      if (e.target.closest('button,a,input,select')) return;
-      isDown = true; moved = false;
-      grid.classList.add('dragging');
-      startX = e.pageX - grid.offsetLeft;
-      scrollLeft = grid.scrollLeft;
-    });
-    grid.addEventListener('mouseleave', () => { isDown = false; grid.classList.remove('dragging'); });
-    grid.addEventListener('mouseup', (e) => {
-      isDown = false;
-      grid.classList.remove('dragging');
-      // if user dragged more than 5px, prevent the click on the card from triggering openModal
-      if (moved) {
-        e.preventDefault();
-        const stopClick = (ev) => { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', stopClick, true); };
-        document.addEventListener('click', stopClick, true);
-        setTimeout(() => document.removeEventListener('click', stopClick, true), 50);
-      }
-    });
-    grid.addEventListener('mousemove', (e) => {
-      if (!isDown) return;
-      const x = e.pageX - grid.offsetLeft;
-      const walk = (x - startX) * 1.4;
-      if (Math.abs(walk) > 5) moved = true;
-      grid.scrollLeft = scrollLeft - walk;
-    });
-  }
-  // re-attach after each render (renderAccounts replaces inner HTML)
-  const origPush = window.dispatchEvent;
-  document.addEventListener('DOMContentLoaded', attach);
-  setInterval(attach, 1000); // safety: account grid is recreated on phase switch
-})();
+
 
 /* ══════════════════════════════════════════════════════════════════════
    NAVIGATION · COMPTABILITÉ · COFFRE-FORT PAYOUT
