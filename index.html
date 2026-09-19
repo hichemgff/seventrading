@@ -519,6 +519,147 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .fc-chip.payout{color:#3FBF7F;border-color:rgba(63,191,127,.5);background:rgba(63,191,127,.1)}
 .fc-kpi{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin-bottom:30px}
 
+/* ═══ STATISTIQUES ═════════════════════════════════════════════════════
+   Meme matiere que le tableau de bord : cartes KPI, titres a filet d'or,
+   surfaces biseautees. Chaque bloc porte une mesure et une seule, et les
+   barres partagent une echelle commune pour que les longueurs se comparent.
+   ═══════════════════════════════════════════════════════════════════════ */
+.st-live{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  letter-spacing:1.2px;color:rgba(63,191,127,.75);text-transform:none;
+  animation:st-pulse 2.8s var(--e-io) infinite}
+@keyframes st-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+.st-jours{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:30px}
+.st-j{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:15px 17px;
+  box-shadow:inset 0 0 0 1px var(--hud-border2),var(--edge);
+  background:linear-gradient(150deg,rgba(255,255,255,.022),rgba(0,0,0,.32));
+  transition:box-shadow .22s var(--e-out),transform .22s var(--e-out)}
+.st-j::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:rgba(232,222,196,.14)}
+.st-j:hover{transform:translateY(-2px);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.34),0 0 26px -12px rgba(212,175,55,.45),var(--lift-1)}
+.st-j.best::before{background:#3FBF7F;box-shadow:0 0 16px 0 rgba(63,191,127,.6)}
+.st-j.worst::before{background:var(--red);box-shadow:0 0 16px 0 rgba(229,72,77,.55)}
+.st-j.off{opacity:.42}
+.st-j.we{opacity:.72}
+.st-j-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.st-j-h b{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2.6px;
+  text-transform:uppercase;color:var(--text)}
+.st-j-h em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
+  letter-spacing:1.4px;text-transform:uppercase;padding:2px 7px;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))}
+.st-j-h em.best{color:#3FBF7F;background:rgba(63,191,127,.15)}
+.st-j-h em.worst{color:var(--red);background:rgba(229,72,77,.15)}
+.st-j-h em.we{color:var(--muted);background:rgba(255,255,255,.05)}
+.st-j-net{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:19px;
+  color:rgba(232,222,196,.35);font-variant-numeric:tabular-nums}
+.st-j-net.up{color:#3FBF7F;text-shadow:0 0 18px rgba(63,191,127,.4)}
+.st-j-net.down{color:var(--red);text-shadow:0 0 18px rgba(229,72,77,.35)}
+.st-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.st-bar{position:relative;height:16px;background:rgba(255,255,255,.045);border-radius:2px}
+.st-bar i{display:block;height:100%;border-radius:2px;transition:width .85s var(--e-out)}
+.st-bar.up i{background:linear-gradient(90deg,rgba(13,148,136,.6),#0D9488)}
+.st-bar.down i{background:linear-gradient(90deg,rgba(229,72,77,.55),#E5484D)}
+.st-bar u{position:absolute;right:7px;top:0;line-height:16px;text-decoration:none;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.65)}
+.st-j-m{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.st-j-m span{display:flex;flex-direction:column;gap:1px;min-width:0;
+  font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.1px;
+  text-transform:uppercase;color:rgba(232,222,196,.35);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-j-m b{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400;
+  letter-spacing:0;color:var(--text);text-transform:none}
+
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:12px;margin-bottom:30px}
+.st-c{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:15px 17px;
+  box-shadow:inset 0 0 0 1px var(--hud-border2),var(--edge);
+  background:linear-gradient(150deg,rgba(255,255,255,.022),rgba(0,0,0,.32));
+  transition:box-shadow .22s var(--e-out),transform .22s var(--e-out)}
+.st-c::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(232,222,196,.14)}
+.st-c:hover{transform:translateY(-2px);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.34),0 0 26px -12px rgba(212,175,55,.45),var(--lift-1)}
+.st-c.ok::before{background:#3FBF7F;box-shadow:0 0 16px 0 rgba(63,191,127,.55)}
+.st-c.mid::before{background:var(--gold);box-shadow:0 0 16px 0 rgba(212,175,55,.5)}
+.st-c.ko::before{background:var(--red);box-shadow:0 0 16px 0 rgba(229,72,77,.5)}
+.st-c-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.st-c-h b{font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:2.2px;
+  text-transform:uppercase;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-c-t{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:20px;
+  color:var(--text);font-variant-numeric:tabular-nums}
+.st-c.ok .st-c-t{color:#3FBF7F}.st-c.mid .st-c-t{color:var(--gold-lit)}.st-c.ko .st-c-t{color:var(--red)}
+.st-gauge{height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:12px}
+.st-gauge i{display:block;height:100%;border-radius:2px;background:var(--gold-grad);
+  transition:width .9s var(--e-out)}
+.st-c.ok .st-gauge i{background:#3FBF7F}.st-c.ko .st-gauge i{background:var(--red)}
+.st-c-m{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:11px}
+.st-c-m span{display:flex;flex-direction:column;gap:1px;
+  font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(232,222,196,.35)}
+.st-c-m b{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:400;letter-spacing:0;
+  color:var(--text);text-transform:none}
+.st-c-m b.ok,.st-c-f b.ok{color:#3FBF7F}
+.st-c-m b.ko,.st-c-f b.ko{color:var(--red)}
+.st-c-f{display:flex;gap:14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--hud-border2);
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
+.st-c-f b{color:var(--text);font-size:12px}
+.st-c-f u{text-decoration:none;opacity:.6;margin-left:5px;font-size:9.5px}
+.st-c-n{margin-top:9px;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.3);line-height:1.5}
+
+.st-note{display:grid;grid-template-columns:minmax(210px,1fr) 2fr;gap:12px;margin-bottom:14px}
+.st-note-g,.st-note-j{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:17px 19px;
+  box-shadow:inset 0 0 0 1px var(--hud-border2),var(--edge)}
+.st-note-g{background:linear-gradient(150deg,rgba(212,175,55,.1),rgba(0,0,0,.34) 62%)}
+.st-note-v{font-family:'Share Tech Mono',monospace;font-size:44px;line-height:1;color:var(--gold-lit)}
+.st-note-v em{font-style:normal;font-size:17px;color:rgba(232,222,196,.4)}
+.st-note-l{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(232,222,196,.5);margin-top:8px}
+.st-note-s{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.32);margin-top:3px}
+.st-note-j{display:flex;align-items:flex-end;gap:12px;
+  background:linear-gradient(150deg,rgba(255,255,255,.022),rgba(0,0,0,.32))}
+.st-nj{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.st-nj-b{width:100%;max-width:54px;height:84px;background:rgba(255,255,255,.045);border-radius:2px;
+  display:flex;align-items:flex-end;overflow:hidden}
+.st-nj-b i{display:block;width:100%;background:var(--gold-grad);border-radius:2px;
+  transition:height .9s var(--e-out)}
+.st-nj b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);font-weight:400}
+.st-nj span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:rgba(232,222,196,.35)}
+.st-nj.off{opacity:.38}
+
+.st-mois{display:flex;flex-direction:column;gap:7px;margin-bottom:30px}
+.st-m{display:flex;align-items:center;gap:13px;padding:9px 15px;clip-path:var(--chamfer);
+  box-shadow:inset 0 0 0 1px var(--hud-border2);background:rgba(0,0,0,.28)}
+.st-m-l{font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;color:rgba(232,222,196,.55);min-width:132px}
+.st-m-b{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.05);overflow:hidden;min-width:60px}
+.st-m-b i{display:block;height:100%;border-radius:3px;background:var(--gold-grad);
+  transition:width .9s var(--e-out)}
+.st-m b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);
+  font-weight:400;min-width:38px;text-align:right}
+.st-m b.ok{color:#3FBF7F}.st-m b.ko{color:var(--red)}
+.st-m u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.3);min-width:82px;text-align:right}
+.st-u{font-style:normal;font-size:15px;color:rgba(232,222,196,.35);margin-left:2px}
+
+.st-vide{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
+  padding:32px 20px;margin-bottom:30px;border:1px dashed var(--hud-border);border-radius:4px;
+  font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
+.st-vide button{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.5);color:var(--gold-lit);
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.6px;padding:8px 14px;
+  border-radius:2px;cursor:pointer;text-transform:uppercase}
+
+@media(prefers-reduced-motion:reduce){
+  .st-live{animation:none}
+  .st-bar i,.st-gauge i,.st-nj-b i,.st-m-b i{transition:none}
+}
+@media(max-width:620px){
+  .st-note{grid-template-columns:1fr}
+  .st-note-v{font-size:36px}
+  .st-m-l{min-width:96px;font-size:8.5px}
+  .st-m u{display:none}
+}
+
 /* ═══ FICHE COMPTE · HABILLAGE ══════════════════════════════════════════
    Un vocabulaire commun aux trois sections : le coin biseaute d'un afficheur
    d'instrument, un lisere de lumiere au sommet, un balayage qui traverse la
@@ -2919,6 +3060,9 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   <div class="nav-item" data-view="goals" onclick="switchView('goals')">
     <span class="nav-item-icon">◆</span> Objectifs <span class="nav-badge" id="nav-goals">—</span>
   </div>
+  <div class="nav-item" data-view="stats" onclick="switchView('stats')">
+    <span class="nav-item-icon">▨</span> Statistiques
+  </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
   <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
@@ -3245,6 +3389,16 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 </div>
 
 <!-- ═══ VIEW · COMPTABILITÉ GLOBAL ═══ -->
+<!-- ═══ VIEW · STATISTIQUES ═══ -->
+<div class="view" id="view-stats">
+  <div class="container">
+    <div class="section-title">Statistiques
+      <span class="st-live" title="Recalculé à chaque saisie">● temps réel</span>
+    </div>
+    <div id="stats-host"></div>
+  </div>
+</div>
+
 <div class="view" id="view-compta-global">
   <div class="container">
     <div class="section-title">Comptabilité Global — Toutes Périodes</div>
@@ -4038,6 +4192,9 @@ function getUserData(){return userDataCache}
 
 async function saveUserData(data){
   userDataCache=data;
+  // Les statistiques ne stockent rien : elles se recalculent. Toute ecriture
+  // passant par ici, il suffit de les redessiner si elles sont a l'ecran.
+  if(currentView==='stats'){try{renderStats()}catch(_){}}
   // Debounced save to reduce Firestore writes
   clearTimeout(saveTimeout);
   saveTimeout=setTimeout(async()=>{
@@ -6027,6 +6184,7 @@ function switchView(view){
   else if(view==='risk')renderRisk();
   else if(view==='riskday')renderRiskDay();
   else if(view==='goals')renderGoals();
+  else if(view==='stats')renderStats();
   else if(view==='calendar')renderCalendar();
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
@@ -8069,6 +8227,238 @@ function goalHint(g,src,fname){
   return src.name+port+', cumulés '+R.label+'.'+sem;
 }
 
+/* ══ STATISTIQUES ══════════════════════════════════════════════════════
+   Tout y est recalcule a chaque rendu depuis les comptes eux-memes : il n'y
+   a aucun total range quelque part qui pourrait vieillir. Une saisie, une
+   sauvegarde, et la page se refait — c'est la sauvegarde qui la rappelle.
+
+   La lecture couvre les deux phases de chaque compte, en cours, valides et
+   crames : un compte perdu compte autant qu'un compte gagne dans un taux
+   de reussite, et ses journees comptent dans les moyennes.
+   ═══════════════════════════════════════════════════════════════════════ */
+const JOURS_SEM=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const JOURS_ABR=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+
+function statsCalc(){
+  const d=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  const accs=d.accounts||{};
+  const vide=function(){return {n:0,gains:0,pertes:0,net:0,pos:0,neg:0,nul:0,notes:0,noteN:0}};
+  const jours=[0,1,2,3,4,5,6].map(vide);
+  const mois={}, firmes={}, tailles={};
+  var seances=0, netTotal=0, noteSom=0, noteN=0;
+
+  const bucket=function(o,pl,score){
+    o.n++; o.net+=pl;
+    if(pl>0){o.gains+=pl;o.pos++} else if(pl<0){o.pertes+=-pl;o.neg++} else o.nul++;
+    if(score>0){o.notes+=score;o.noteN++}
+  };
+
+  Object.keys(accs).forEach(function(nom){
+    const a=accs[nom];
+    const firme=(a.propFirm&&a.propFirm!=='—')?firmGroupOf(a.propFirm):'';
+    const cleF=firme||'—', cleT=Number(a.size)||0;
+    if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0,net:0,jours:0,delais:[]};
+    if(!tailles[cleT])tailles[cleT]={taille:cleT,passes:0,crames:0,actifs:0,net:0,jours:0};
+    const F=firmes[cleF], T=tailles[cleT];
+    const etat=a.state||'active';
+    if(etat==='passed'){F.passes++;T.passes++}
+    else if(etat==='blown'){F.crames++;T.crames++}
+    else {F.actifs++;T.actifs++}
+
+    // Le delai de validation : seules les dates fiables comptent, sinon la
+    // reprise d'historique — des dizaines de comptes dates du meme jour —
+    // ecraserait la moyenne.
+    const ouv=String(a.createdAt||'').slice(0,10), val=String(a.passedAt||'').slice(0,10);
+    if(etat==='passed'&&ouv&&val&&milestoneOK(val)&&val>=ouv){
+      const j=Math.round((new Date(val+'T00:00:00')-new Date(ouv+'T00:00:00'))/86400000);
+      if(j>=0&&j<400)F.delais.push(j);
+    }
+
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
+      pd.days.forEach(function(j){
+        const iso=String(j.date||'').slice(0,10);
+        const pl=parseFloat(j.pl)||0, sc=Number(j.score)||0;
+        const tenue=!!iso||pl!==0||(j.status||'')!=='';
+        if(!tenue)return;
+        seances++; netTotal+=pl;
+        if(sc>0){noteSom+=sc;noteN++}
+        F.net+=pl; F.jours++; T.net+=pl; T.jours++;
+        if(!iso)return;
+        const dt=new Date(iso+'T00:00:00');
+        if(isNaN(dt))return;
+        bucket(jours[dt.getDay()],pl,sc);
+        const mk=iso.slice(0,7);
+        if(!mois[mk])mois[mk]=vide();
+        bucket(mois[mk],pl,sc);
+      });
+    });
+  });
+
+  const tx=function(o){const t=o.passes+o.crames;return t?o.passes/t*100:null};
+  const listeF=Object.keys(firmes).map(function(k){
+    const F=firmes[k];
+    F.taux=tx(F);
+    F.delai=F.delais.length?F.delais.reduce(function(a,b){return a+b},0)/F.delais.length:null;
+    return F;
+  }).filter(function(F){return F.passes+F.crames+F.actifs>0})
+    .sort(function(a,b){
+      if((b.taux==null)!==(a.taux==null))return a.taux==null?1:-1;
+      return (b.taux||0)-(a.taux||0)||b.net-a.net;
+    });
+  const listeT=Object.keys(tailles).map(function(k){
+    const T=tailles[k]; T.taux=tx(T); return T;
+  }).filter(function(T){return T.taille>0}).sort(function(a,b){return a.taille-b.taille});
+
+  var gP=0,gC=0;
+  Object.values(accs).forEach(function(a){
+    const e=a.state||'active';
+    if(e==='passed')gP++; else if(e==='blown')gC++;
+  });
+
+  return {jours:jours,mois:mois,firmes:listeF,tailles:listeT,
+    seances:seances,net:netTotal,
+    note:noteN?noteSom/noteN:null,noteN:noteN,
+    passes:gP,crames:gC,taux:(gP+gC)?gP/(gP+gC)*100:null,
+    comptes:Object.keys(accs).length};
+}
+
+function renderStats(){
+  const host=document.getElementById('stats-host');
+  if(!host)return;
+  const S=statsCalc();
+  if(!S.comptes){
+    host.innerHTML='<div class="st-vide">Aucun compte à analyser pour l’instant'
+      +'<button onclick="openPhase(\'challenge\')">Ouvrir un compte</button></div>';
+    return;
+  }
+  const pc=function(v){return v==null?'—':Math.round(v)+' %'};
+  const kpi=function(l,v,cls,sub){
+    return '<div class="kpi"><div class="kpi-lbl">'+l+'</div>'
+      +'<div class="kpi-val '+(cls||'')+'">'+v+'</div><div class="kpi-sub">'+sub+'</div></div>';
+  };
+
+  // ── Le sommet : quatre chiffres qui resument tout le reste.
+  var h='<div class="kpi-grid fc-kpi">'
+    +kpi('Séances analysées',S.seances,'',S.comptes+' compte'+(S.comptes>1?'s':'')+' · toutes phases')
+    +kpi('Net de toutes les séances',money(S.net),S.net>0?'green':S.net<0?'red':'',
+        'P&amp;L cumulé des comptes')
+    +kpi('Taux de réussite',pc(S.taux),S.taux!=null&&S.taux>=50?'green':S.taux!=null?'red':'',
+        S.passes+' validé'+(S.passes>1?'s':'')+' · '+S.crames+' cramé'+(S.crames>1?'s':''))
+    +kpi('Note moyenne',S.note==null?'—':(Math.round(S.note*10)/10)+'<em class="st-u">/10</em>',
+        S.note==null?'':S.note>=7?'green':S.note<4?'red':'',
+        S.noteN?'sur '+S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note saisie')
+    +'</div>';
+
+  // ── Les jours de la semaine. Les cinq seances d'abord ; le week-end
+  //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
+  //    de saisie plutot qu'une habitude.
+  const ordre=[1,2,3,4,5].concat([6,0].filter(function(i){return S.jours[i].n>0}));
+  const maxAbs=Math.max(1,...ordre.map(function(i){
+    return Math.max(S.jours[i].gains,S.jours[i].pertes)}));
+  var meilleur=null, pire=null;
+  ordre.forEach(function(i){
+    const j=S.jours[i]; if(!j.n)return;
+    if(meilleur===null||j.net>S.jours[meilleur].net)meilleur=i;
+    if(pire===null||j.net<S.jours[pire].net)pire=i;
+  });
+  h+='<div class="section-title">Par jour de la semaine</div>';
+  h+='<div class="st-jours">'+ordre.map(function(i){
+    const j=S.jours[i];
+    const moy=j.n?j.net/j.n:0;
+    const cls=i===meilleur&&j.net>0?' best':(i===pire&&j.net<0?' worst':'');
+    const gp=(j.gains/maxAbs*100).toFixed(1), pp=(j.pertes/maxAbs*100).toFixed(1);
+    return '<div class="st-j'+cls+(j.n?'':' off')+(i===0||i===6?' we':'')+'">'
+      +'<div class="st-j-h"><b>'+JOURS_SEM[i]+'</b>'
+        +(i===meilleur&&j.net>0?'<em class="best">Meilleur</em>':'')
+        +(i===pire&&j.net<0?'<em class="worst">Pire</em>':'')
+        +(i===0||i===6?'<em class="we">Hors séance</em>':'')
+        +'<span class="st-j-net '+(j.net>0?'up':j.net<0?'down':'')+'">'+chFmt(j.net)+'</span></div>'
+      +'<div class="st-bars">'
+        +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(j.gains)+'</u></div>'
+        +'<div class="st-bar down"><i style="width:'+pp+'%"></i><u>'+chFmt(j.pertes)+'</u></div>'
+      +'</div>'
+      +'<div class="st-j-m">'
+        +'<span><b>'+j.n+'</b>séance'+(j.n>1?'s':'')+'</span>'
+        +'<span><b>'+j.pos+'</b>positive'+(j.pos>1?'s':'')+'</span>'
+        +'<span><b>'+j.neg+'</b>négative'+(j.neg>1?'s':'')+'</span>'
+        +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
+        +'<span><b>'+(j.noteN?(Math.round(j.notes/j.noteN*10)/10):'—')+'</b>note moy.</span>'
+      +'</div></div>';
+  }).join('')+'</div>';
+
+  // ── Les prop firms : ou l'on passe, ou l'on crame, et a quelle vitesse.
+  h+='<div class="section-title">Par prop firm <span class="sec-count">'+S.firmes.length+'</span></div>';
+  h+=S.firmes.length
+    ? '<div class="st-grid">'+S.firmes.map(function(F){
+        const t=F.taux, clos=F.passes+F.crames;
+        const cls=t==null?'':t>=60?'ok':t>=35?'mid':'ko';
+        return '<div class="st-c '+cls+'">'
+          +'<div class="st-c-h"><b>'+esc(F.nom)+'</b>'
+            +'<span class="st-c-t">'+pc(t)+'</span></div>'
+          +'<div class="st-gauge"><i style="width:'+(t==null?0:t).toFixed(1)+'%"></i></div>'
+          +'<div class="st-c-m">'
+            +'<span><b class="ok">'+F.passes+'</b>validé'+(F.passes>1?'s':'')+'</span>'
+            +'<span><b class="ko">'+F.crames+'</b>cramé'+(F.crames>1?'s':'')+'</span>'
+            +'<span><b>'+F.actifs+'</b>en cours</span>'
+          +'</div>'
+          +'<div class="st-c-f">'
+            +'<span>Validé en <b>'+(F.delai==null?'—':Math.round(F.delai)+' j')+'</b>'
+              +(F.delais.length?'<u>sur '+F.delais.length+' daté'+(F.delais.length>1?'s':'')+'</u>':'')+'</span>'
+            +'<span>Net <b class="'+(F.net>0?'ok':F.net<0?'ko':'')+'">'+chFmt(F.net)+'</b></span>'
+          +'</div>'
+          +(clos?'':'<div class="st-c-n">Aucun compte clos — le taux attend un dénouement</div>')
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Aucune prop firm renseignée sur tes comptes</div>';
+
+  // ── Les tailles de compte.
+  h+='<div class="section-title">Par taille de compte</div>';
+  h+=S.tailles.length
+    ? '<div class="st-grid">'+S.tailles.map(function(T){
+        const t=T.taux;
+        const cls=t==null?'':t>=60?'ok':t>=35?'mid':'ko';
+        return '<div class="st-c '+cls+'">'
+          +'<div class="st-c-h"><b>$'+Math.round(T.taille/1000)+'K</b>'
+            +'<span class="st-c-t">'+pc(t)+'</span></div>'
+          +'<div class="st-gauge"><i style="width:'+(t==null?0:t).toFixed(1)+'%"></i></div>'
+          +'<div class="st-c-m">'
+            +'<span><b class="ok">'+T.passes+'</b>validé'+(T.passes>1?'s':'')+'</span>'
+            +'<span><b class="ko">'+T.crames+'</b>cramé'+(T.crames>1?'s':'')+'</span>'
+            +'<span><b>'+T.actifs+'</b>en cours</span>'
+          +'</div>'
+          +'<div class="st-c-f"><span>Net <b class="'+(T.net>0?'ok':T.net<0?'ko':'')+'">'+chFmt(T.net)+'</b></span>'
+            +'<span><b>'+T.jours+'</b> séance'+(T.jours>1?'s':'')+'</span></div>'
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Aucune taille de compte renseignée</div>';
+
+  // ── Les notations : globale, par jour, puis mois apres mois.
+  const mk=Object.keys(S.mois).filter(function(k){return S.mois[k].noteN>0}).sort();
+  h+='<div class="section-title">Notation des séances</div>';
+  h+='<div class="st-note">'
+    +'<div class="st-note-g"><div class="st-note-v">'+(S.note==null?'—':(Math.round(S.note*10)/10))
+      +'<em>/10</em></div><div class="st-note-l">Moyenne depuis le début</div>'
+      +'<div class="st-note-s">'+(S.noteN?S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note')+'</div></div>'
+    +'<div class="st-note-j">'+[1,2,3,4,5].map(function(i){
+        const j=S.jours[i], v=j.noteN?j.notes/j.noteN:null;
+        return '<div class="st-nj'+(v==null?' off':'')+'">'
+          +'<div class="st-nj-b"><i style="height:'+(v==null?0:v*10).toFixed(0)+'%"></i></div>'
+          +'<b>'+(v==null?'—':Math.round(v*10)/10)+'</b><span>'+JOURS_ABR[i]+'</span></div>';
+      }).join('')+'</div>'
+    +'</div>';
+  h+=mk.length
+    ? '<div class="st-mois">'+mk.map(function(k){
+        const m=S.mois[k], v=m.notes/m.noteN;
+        return '<div class="st-m"><span class="st-m-l">'+esc(monthLabel(k))+'</span>'
+          +'<div class="st-m-b"><i style="width:'+(v*10).toFixed(1)+'%"></i></div>'
+          +'<b class="'+(v>=7?'ok':v<4?'ko':'')+'">'+(Math.round(v*10)/10)+'</b>'
+          +'<u>'+m.noteN+' séance'+(m.noteN>1?'s':'')+'</u></div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Aucune séance notée — la note se met sur la fiche d’un compte, journée par journée</div>';
+
+  host.innerHTML=h;
+}
 function renderGoals(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
   // Objectifs d'avant la selection de periode : rattaches a la periode courante.
