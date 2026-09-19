@@ -976,6 +976,70 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .dm.note{color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,212,255,.4)}
 .dm.eq{color:var(--gold-lit);box-shadow:inset 0 0 0 1px rgba(212,175,55,.45)}
 .dm.shot{color:#8BE3D2;box-shadow:inset 0 0 0 1px rgba(139,227,210,.42)}
+.dm.hr{color:var(--gold-lit);box-shadow:inset 0 0 0 1px rgba(212,175,55,.42)}
+
+/* Une regle visant des comptes : les pastilles du choix, et le nom du
+   compte rappele sur la ligne de checklist. */
+.rm-cfg-regle{align-items:flex-start}
+.rm-cpt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rm-cpt-b{background:transparent;border:1px solid var(--hud-border);color:rgba(232,222,196,.5);
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;padding:5px 10px;border-radius:2px;cursor:pointer;
+  transition:border-color .2s var(--e-out),color .2s var(--e-out),background .2s var(--e-out)}
+.rm-cpt-b:hover{border-color:rgba(212,175,55,.5);color:var(--gold-lit)}
+.rm-cpt-b.on{border-color:var(--gold-lit);color:var(--gold-lit);background:rgba(212,175,55,.13)}
+.rm-pour{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:var(--gold-lit);background:rgba(212,175,55,.13);border-radius:2px;padding:1px 7px;
+  margin-left:8px;white-space:nowrap}
+
+/* Le recapitulatif par compte : les memes cases, rangees par compte. */
+.rm-pc-l{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.rm-pc-r{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:2px;cursor:pointer;
+  background:rgba(255,255,255,.022);font-family:var(--font-ui);font-size:9.5px;font-weight:600;
+  letter-spacing:.5px;color:rgba(232,222,196,.55);
+  transition:background .18s var(--e-out),color .18s var(--e-out)}
+.rm-pc-r:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.rm-pc-r > span{font-family:'Share Tech Mono',monospace;font-size:11px;width:13px;text-align:center;
+  color:var(--red);flex:0 0 13px}
+.rm-pc-r.on{color:var(--text)}
+.rm-pc-r.on > span{color:#3FBF7F}
+
+/* Les plages horaires. Deux champs et une fleche : ce qu'on lit d'un coup
+   d'oeil, c'est de quand a quand — la duree se calcule toute seule a cote. */
+.plg{display:flex;flex-direction:column;gap:6px}
+.plg-tot{float:right;font-family:'Share Tech Mono',monospace;font-size:10px;
+  letter-spacing:0;text-transform:none;color:var(--gold-lit)}
+.plg-r{display:grid;grid-template-columns:auto 18px auto minmax(0,1fr) 28px;
+  align-items:center;gap:8px}
+.plg-r input[type="time"]{width:auto!important;min-width:104px;
+  font-family:'Share Tech Mono',monospace!important;font-size:12.5px;
+  color-scheme:dark;padding:7px 9px}
+.plg-r.vide input[type="time"]{border-color:rgba(212,175,55,.32)}
+.plg-fl{text-align:center;font-size:11px;color:rgba(232,222,196,.3)}
+.plg-d{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:rgba(232,222,196,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plg-r.vide .plg-d{color:rgba(232,222,196,.25)}
+.plg-x{background:transparent;border:1px solid var(--hud-border);color:rgba(232,222,196,.45);
+  width:28px;height:28px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1;padding:0;
+  transition:border-color .2s,color .2s}
+.plg-x:hover{border-color:var(--red);color:var(--red)}
+.plg-add{align-self:flex-start;background:transparent;border:1px dashed var(--hud-border);
+  color:rgba(232,222,196,.55);font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:1.3px;text-transform:uppercase;padding:7px 12px;border-radius:2px;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s}
+.plg-add:hover{border-color:rgba(212,175,55,.5);color:var(--gold-lit);background:rgba(212,175,55,.06)}
+
+/* Les plages rappelees dans la carte detaillee d'une journee. */
+.jd-se-h2{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.jd-se-h2 i{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.5);border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px}
+.jd-se-h2 u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:var(--gold-lit)}
+
+@media(max-width:520px){
+  .plg-r{grid-template-columns:auto 16px auto 28px;row-gap:4px}
+  .plg-d{grid-column:1/-1;text-align:right}
+}
 
 /* La capture d'une seance : une zone qui prend le glisser, le coller et le
    clic, puis la vignette de ce qui a ete depose. Le fichier reste sur
@@ -1106,6 +1170,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .dm.note{color:var(--cyan);border-color:rgba(0,212,255,.35)}
 .dm.eq{color:var(--gold-lit);border-color:rgba(212,175,55,.4)}
 .dm.shot{color:#8BE3D2;border-color:rgba(139,227,210,.4)}
+.dm.hr{color:var(--gold-lit);border-color:rgba(212,175,55,.4)}
 .dc-sc{font-family:'Share Tech Mono',monospace;font-size:10px;flex-shrink:0;
   border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px;color:var(--muted)}
 .dc-sc.slo{color:var(--red);border-color:rgba(255,48,64,.35)}
@@ -3517,6 +3582,9 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     <div class="section-title">Checklist</div>
     <div id="rm-check"></div>
 
+    <div class="section-title">Par compte</div>
+    <div id="rm-parcompte"></div>
+
     <div class="section-title">Conclusion de Journée</div>
     <div class="ledger">
       <div class="ledger-head"><span class="ledger-name">Bilan à froid</span><span class="drisk-saved" id="rm-saved">✓ enregistré</span></div>
@@ -3971,7 +4039,7 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
    ouvre parfois sur l'Asie et on finit sur les US. */
 const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
-function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0}}
+function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0,plages:[]}}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
 /* Valeurs de depart d'un compte cree en un clic. Elles etaient tirees d'un
@@ -5737,6 +5805,8 @@ function jourResume(d,i,objectif){
   const pl=parseFloat(d.pl)||0;
   const marques=[];
   if(lienOK(d.video))marques.push('<i class="dm vid" title="Séance filmée">▶</i>');
+  const mn=plagesMinutes(d);
+  if(mn)marques.push('<i class="dm hr" title="'+esc(plagesTotalTxt(d))+' au clavier">◷</i>');
   if(d.shot)marques.push('<i class="dm shot" title="Capture du graphique">▣</i>');
   if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
@@ -5798,6 +5868,9 @@ function renderDays(){
         <div class="day-field"><div class="day-field-label">P&L du jour ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
         <div class="day-field day-field-full"><div class="day-field-label">Sessions tradées</div>
           <div class="sess-pick">${SESSIONS.map(x=>`<button type="button" class="sess-b${(d.sessions||[]).indexOf(x.id)>=0?' on':''}" onclick="basculerSessionJour(${i},'${x.id}')"><b>${x.nom}</b></button>`).join('')}</div></div>
+        <div class="day-field day-field-full"><div class="day-field-label">Plages horaires
+          <span class="plg-tot" id="plg-tot-${i}">${plagesTotalTxt(d)}</span></div>
+          <div class="plg" id="plg-${i}">${plagesHTML(i,d)}</div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Note de session sur 10</div><div class="score-bar">
           ${[1,2,3,4,5,6,7,8,9,10].map(n=>{let cls='';if(d.score>=n){if(d.score<=3)cls='active-low';else if(d.score<=6)cls='active-mid';else cls='active-high'}return `<div class="score-cell ${cls}" onclick="setScore(${i},${n})">${n}</div>`}).join('')}
         </div></div>
@@ -5815,6 +5888,127 @@ function renderDays(){
   updateModalSummary();
   shotVignettes();
 }
+/* Les plages horaires d'une seance. Une journee de trading n'est pas un
+   bloc : on ouvre, on coupe, on revient. Chaque plage porte donc son
+   debut et sa fin, et il peut y en avoir autant qu'il en faut.
+
+   Une plage dont la fin precede le debut passe minuit — la session
+   asiatique le fait tous les jours. On ne la refuse pas : on ajoute les
+   vingt-quatre heures et on le dit, pour qu'une faute de frappe se voie
+   au lieu de se cacher dans un total. */
+function plagesDe(d){return Array.isArray(d&&d.plages)?d.plages:[]}
+function hhmmOK(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))}
+function hhmmMin(v){const m=String(v).split(':');return (+m[0])*60+(+m[1])}
+function plageMinutes(pl){
+  if(!hhmmOK(pl&&pl.de)||!hhmmOK(pl&&pl.a))return 0;
+  const a=hhmmMin(pl.de), b=hhmmMin(pl.a);
+  return b>a?b-a:(b<a?b+1440-a:0);
+}
+function plagesMinutes(d){
+  return plagesDe(d).reduce(function(s,pl){return s+plageMinutes(pl)},0);
+}
+function dureeTxt(mn){
+  mn=Math.max(0,Math.round(mn));
+  const h=Math.floor(mn/60), m=mn%60;
+  return h?(h+' h'+(m?' '+String(m).padStart(2,'0'):'')):(m+' min');
+}
+function plagesTotalTxt(d){
+  const mn=plagesMinutes(d), n=plagesDe(d).length;
+  if(!n)return '';
+  return dureeTxt(mn)+' sur '+n+' plage'+(n>1?'s':'');
+}
+function plagesHTML(i,d){
+  const l=plagesDe(d);
+  const lignes=l.map(function(pl,k){
+    const mn=plageMinutes(pl), nuit=hhmmOK(pl.de)&&hhmmOK(pl.a)&&hhmmMin(pl.a)<hhmmMin(pl.de);
+    const vide=!hhmmOK(pl.de)||!hhmmOK(pl.a);
+    return '<div class="plg-r'+(vide?' vide':'')+'">'
+      +'<input type="time" value="'+esc(pl.de||'')+'" aria-label="D\u00e9but de la plage '+(k+1)+'" '
+        +'onchange="plageMaj('+i+','+k+',\'de\',this.value)"/>'
+      +'<span class="plg-fl">\u2192</span>'
+      +'<input type="time" value="'+esc(pl.a||'')+'" aria-label="Fin de la plage '+(k+1)+'" '
+        +'onchange="plageMaj('+i+','+k+',\'a\',this.value)"/>'
+      +'<em class="plg-d">'+(vide?'\u2014':dureeTxt(mn)+(nuit?' \u00b7 passe minuit':''))+'</em>'
+      +'<button type="button" class="plg-x" title="Retirer cette plage" '
+        +'onclick="plageRetirer('+i+','+k+')">\u00d7</button>'
+      +'</div>';
+  }).join('');
+  return lignes
+    +'<button type="button" class="plg-add" onclick="plageAjouter('+i+')">'
+    +(l.length?'+ Ajouter une plage':'+ Ajouter une plage horaire')+'</button>';
+}
+function plageJour(i){
+  const data=getUserData();
+  const day=data.accounts[currentAccount][currentPhase].days[i];
+  if(!day)return null;
+  if(!Array.isArray(day.plages))day.plages=[];
+  return {data:data,day:day};
+}
+/* Seul le bloc des plages se refait : reconstruire toute la journee
+   arracherait le curseur du champ qu'on vient de quitter. */
+function plagesRefaire(i,day){
+  const box=document.getElementById('plg-'+i);
+  if(box)box.innerHTML=plagesHTML(i,day);
+  plagesEcho(i,day);
+}
+/* Le resume replie porte une marque des qu'une plage est saisie. Il n'est
+   pas refait ici : on la pose et on la retire a la main, sinon elle
+   n'apparaitrait qu'au prochain rendu complet de la fiche. */
+function plagesEcho(i,day){
+  const tot=document.getElementById('plg-tot-'+i);
+  const txt=plagesTotalTxt(day);
+  if(tot)tot.textContent=txt;
+  const carte=document.getElementById('dc-'+i);
+  const zone=carte&&carte.querySelector('.dc-marks');
+  if(zone){
+    var m=zone.querySelector('.dm.hr');
+    if(plagesMinutes(day)){
+      if(!m){
+        m=document.createElement('i');
+        m.className='dm hr';
+        m.textContent='\u25f7';
+        zone.insertBefore(m,zone.firstChild);
+      }
+      m.setAttribute('title',txt+' au clavier');
+    }else if(m)m.remove();
+  }
+  majFold();
+}
+async function plageAjouter(i){
+  const c=plageJour(i); if(!c)return;
+  const l=c.day.plages;
+  // La nouvelle plage part de la fin de la precedente : on reprend apres
+  // une coupure bien plus souvent qu'on ne recommence de zero.
+  const prec=l.length?l[l.length-1]:null;
+  l.push({de:(prec&&hhmmOK(prec.a))?prec.a:'',a:''});
+  plagesRefaire(i,c.day);
+  await saveUserData(c.data);
+}
+async function plageRetirer(i,k){
+  const c=plageJour(i); if(!c)return;
+  c.day.plages.splice(k,1);
+  plagesRefaire(i,c.day);
+  await saveUserData(c.data);
+}
+async function plageMaj(i,k,champ,val){
+  const c=plageJour(i); if(!c)return;
+  const pl=c.day.plages[k]; if(!pl)return;
+  pl[champ]=String(val||'');
+  // La duree et le total changent, pas les champs : on ne refait que ce
+  // qui se lit, pour ne pas reprendre la main sur la saisie en cours.
+  const r=document.querySelectorAll('#plg-'+i+' .plg-r')[k];
+  if(r){
+    const mn=plageMinutes(pl);
+    const vide=!hhmmOK(pl.de)||!hhmmOK(pl.a);
+    const nuit=!vide&&hhmmMin(pl.a)<hhmmMin(pl.de);
+    r.classList.toggle('vide',vide);
+    const e=r.querySelector('.plg-d');
+    if(e)e.textContent=vide?'\u2014':dureeTxt(mn)+(nuit?' \u00b7 passe minuit':'');
+  }
+  plagesEcho(i,c.day);
+  await saveUserData(c.data);
+}
+
 /* La capture d'une seance. Le fichier lui-meme reste sur l'appareil, dans
    la reserve IndexedDB du coffre-fort ; seule sa fiche — un identifiant, un
    nom, un poids — part dans Firestore avec la journee. Un document Firestore
@@ -7923,6 +8117,27 @@ function riskDay(k){
   if(!d.sessions||!d.clips||!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
   return d;
 }
+/* Une regle peut ne valoir que pour certains comptes : « pas de revenge
+   trading » se tient sur un challenge tout neuf et se relache sur un
+   compte finance qu'on laisse courir. Une regle sans compte vaut pour
+   tous — c'est le cas le plus frequent, donc le cas par defaut.
+
+   Les comptes disparus sont ecartes : une regle qui ne viserait plus que
+   des comptes supprimes redeviendrait generale sans qu'on l'ait voulu,
+   alors autant qu'elle le redevienne franchement. */
+function jsq(v){return String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function compteNom(n){
+  const a=((getUserData()||{}).accounts||{})[n];
+  return (a&&a.displayName)||n;
+}
+function comptesVivants(){
+  const A=(getUserData()||{}).accounts||{};
+  return Object.keys(A).filter(function(n){return (A[n].state||'active')==='active'});
+}
+function regleComptes(r){
+  const A=((getUserData()||{}).accounts||{});
+  return (Array.isArray(r&&r.accounts)?r.accounts:[]).filter(function(n){return !!A[n]});
+}
 // Ce que la journee doit valider, deduit de SON parametrage.
 function riskItems(k){
   const d=riskDay(k||todayISO()), out=[];
@@ -7931,7 +8146,17 @@ function riskItems(k){
   });
   out.push({key:'clip:challenge',group:'Clip size',label:'Challenge — '+d.clips.challenge+' contrat'+(d.clips.challenge>1?'s':''),desc:'Taille max par trade sur un compte en évaluation.'});
   out.push({key:'clip:funded',   group:'Clip size',label:'Financé — '+d.clips.funded+' contrat'+(d.clips.funded>1?'s':''),   desc:'Taille max par trade sur un compte financé.'});
-  d.rules.forEach(function(r){out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc})});
+  d.rules.forEach(function(r){
+    const cps=regleComptes(r);
+    if(!cps.length){
+      out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc});
+      return;
+    }
+    cps.forEach(function(n){
+      out.push({key:'rule:'+r.id+'@'+n,group:'Règles',label:r.label,desc:r.desc,
+        compte:n,compteNom:compteNom(n),regle:r.id});
+    });
+  });
   return out;
 }
 function riskScore(k){
@@ -8037,13 +8262,51 @@ function renderRiskDay(){
       '<span class="ledger-count">'+g.items.filter(function(i){return day.checks[i.key]}).length+' / '+g.items.length+'</span></div>'+
       '<div class="rm-list">'+g.items.map(function(i){
         const on=!!day.checks[i.key];
-        return '<div class="rm-row'+(on?' on':'')+'" onclick="toggleCheck(\''+i.key+'\')">'+
+        return '<div class="rm-row'+(on?' on':'')+'" onclick="toggleCheck(\''+esc(jsq(i.key))+'\')">'+
           '<span class="rm-box">'+(on?'✓':'')+'</span>'+
-          '<span class="rm-txt"><b>'+esc(i.label)+'</b><em>'+esc(i.desc||'')+'</em></span>'+
+          '<span class="rm-txt"><b>'+esc(i.label)+
+            (i.compte?'<u class="rm-pour">'+esc(i.compteNom)+'</u>':'')+'</b>'+
+            '<em>'+esc(i.desc||'')+'</em></span>'+
         '</div>';
       }).join('')+'</div></div>';
   }).join('')||'<div class="tbl-empty">Aucun engagement — active une session ou ajoute une règle ci-dessus.</div>';
+  renderRiskParCompte(day,items);
   renderRiskConfig();
+}
+/* Ce que la journee dit de chaque compte. Les memes cases que la
+   checklist, rangees autrement : cliquer ici ou la revient au meme. */
+function renderRiskParCompte(day,items){
+  const host=document.getElementById('rm-parcompte');
+  if(!host)return;
+  const par={}, ordre=[];
+  items.forEach(function(it){
+    if(!it.compte)return;
+    if(!par[it.compte]){par[it.compte]={nom:it.compteNom,items:[]};ordre.push(it.compte)}
+    par[it.compte].items.push(it);
+  });
+  if(!ordre.length){
+    host.innerHTML='<div class="tbl-empty">Aucune règle n’est assignée à un compte en particulier '
+      +'— elles valent toutes pour l’ensemble des comptes. Assigne-les dans « Règles personnelles ».</div>';
+    return;
+  }
+  host.innerHTML='<div class="st-grid">'+ordre.map(function(n){
+    const P=par[n], t=P.items.length;
+    const ok=P.items.filter(function(i){return day.checks[i.key]}).length;
+    const cls=ok===t?'ok':(ok?'mid':'ko');
+    return '<div class="st-c '+cls+'">'
+      +'<div class="st-c-h"><b>'+esc(P.nom)+'</b>'
+        +'<span class="st-c-t">'+ok+' / '+t+'</span></div>'
+      +'<div class="st-gauge"><i style="width:'+(t?ok/t*100:0).toFixed(1)+'%"></i></div>'
+      +'<div class="rm-pc-l">'+P.items.map(function(i){
+        const on=!!day.checks[i.key];
+        return '<div class="rm-pc-r'+(on?' on':'')+'" '
+          +'onclick="toggleCheck(\''+esc(jsq(i.key))+'\')">'
+          +'<span>'+(on?'✓':'✕')+'</span>'+esc(i.label)+'</div>';
+      }).join('')+'</div>'
+      +'<div class="st-c-n">'+(ok===t?'Toutes les règles de ce compte sont tenues'
+        :(t-ok)+' règle'+((t-ok)>1?'s':'')+' encore à cocher')+'</div>'
+      +'</div>';
+  }).join('')+'</div>';
 }
 function renderRiskHistory(){
   const R=riskData(), out=[];
@@ -8080,10 +8343,23 @@ function renderRiskConfig(){
     }).join('');
   document.getElementById('rm-rules-count').textContent=d.rules.length;
   document.getElementById('rm-cfg-rules').innerHTML=d.rules.length?d.rules.map(function(r){
-    return '<div class="rm-cfg-row"><div class="rm-cfg-t" style="flex:1">'+
-      '<input class="cell-in" style="font-weight:600" value="'+esc(r.label)+'" onchange="editRiskRule(\''+r.id+'\',\'label\',this.value)"/>'+
-      '<input class="cell-in" style="font-size:12px" value="'+esc(r.desc||'')+'" placeholder="Précision…" onchange="editRiskRule(\''+r.id+'\',\'desc\',this.value)"/></div>'+
-      '<button class="row-del" onclick="delRiskRule(\''+r.id+'\')" title="Supprimer">×</button></div>';
+    const sel=regleComptes(r);
+    // Les comptes proposes : ceux qui tournent, plus ceux que cette regle
+    // vise deja — sinon un compte valide sortirait de la liste et on ne
+    // pourrait plus l'en retirer.
+    const liste=comptesVivants();
+    sel.forEach(function(n){if(liste.indexOf(n)<0)liste.push(n)});
+    const chip=function(n,txt,on){
+      return '<button type="button" class="rm-cpt-b'+(on?' on':'')+'" '
+        +'onclick="regleCompte(\''+esc(jsq(r.id))+'\',\''+esc(jsq(n))+'\')">'+esc(txt)+'</button>';
+    };
+    return '<div class="rm-cfg-row rm-cfg-regle"><div class="rm-cfg-t" style="flex:1">'+
+      '<input class="cell-in" style="font-weight:600" value="'+esc(r.label)+'" onchange="editRiskRule(\''+esc(jsq(r.id))+'\',\'label\',this.value)"/>'+
+      '<input class="cell-in" style="font-size:12px" value="'+esc(r.desc||'')+'" placeholder="Précision…" onchange="editRiskRule(\''+esc(jsq(r.id))+'\',\'desc\',this.value)"/>'+
+      '<div class="rm-cpt">'+chip('','Tous les comptes',!sel.length)
+        +liste.map(function(n){return chip(n,compteNom(n),sel.indexOf(n)>=0)}).join('')+'</div>'+
+      '</div>'+
+      '<button class="row-del" onclick="delRiskRule(\''+esc(jsq(r.id))+'\')" title="Supprimer">×</button></div>';
   }).join(''):'<div class="tbl-empty">Aucune règle personnelle</div>';
 }
 async function riskSave(){
@@ -8124,6 +8400,20 @@ function editRiskRule(id,f,v){
   const d=riskDay(currentRiskDay||todayISO());
   const r=d.rules.find(function(x){return x.id===id});
   if(r){r[f]=v;riskSave();if(f==='label')renderRiskDay()}
+}
+/* Cocher « Tous les comptes » vide la liste : c'est la meme chose dite
+   autrement, et une regle sans compte reste la regle generale. */
+function regleCompte(id,n){
+  const d=riskDay(currentRiskDay||todayISO());
+  const r=d.rules.find(function(x){return x.id===id});
+  if(!r)return;
+  if(!Array.isArray(r.accounts))r.accounts=[];
+  if(!n)r.accounts=[];
+  else{
+    const i=r.accounts.indexOf(n);
+    if(i>=0)r.accounts.splice(i,1); else r.accounts.push(n);
+  }
+  riskSave(); renderRiskDay();
 }
 function delRiskRule(id){
   const d=riskDay(currentRiskDay||todayISO());
@@ -9852,6 +10142,8 @@ function jourDetail(iso){
         seances.push({compte:q,phase:ph,jour:i+1,pl:parseFloat(j.pl)||0,
           statut:j.status||(j.validated?'validated':''),notes:j.notes||'',
           sessions:j.sessions||[],risk:j.risk||null,video:j.video||'',
+          plages:plagesDe(j).filter(function(x){return hhmmOK(x.de)&&hhmmOK(x.a)}),
+          minutes:plagesMinutes(j),
           shot:(j.shot&&j.shot.id)?j.shot:null});
       });
     });
@@ -9903,6 +10195,9 @@ function jourOuvrir(iso){
       +'<i>'+(s.phase==='funded'?'Financé':'Challenge')+' · jour '+s.jour+'</i>'
       +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
       +(s.sessions&&s.sessions.length?'<div class="jd-se-m">'+esc(s.sessions.map(sessionNom).join(' · '))+'</div>':'')
+      +(s.plages.length?'<div class="jd-se-h2">'+s.plages.map(function(x){
+          return '<i>'+esc(x.de)+' → '+esc(x.a)+'</i>'}).join('')
+          +'<u>'+dureeTxt(s.minutes)+'</u></div>':'')
       +(lienOK(s.video)?'<a class="jd-vid" href="'+esc(s.video)+'" target="_blank" rel="noopener">▶ Voir la séance sur '+lienNom(s.video)+'</a>':'')
       +(s.shot?'<button type="button" class="jd-vid jd-shot" onclick="openDoc(\''+esc(s.shot.id)+'\')">▣ Voir la capture</button>':'')
       +(s.notes?'<div class="jd-se-n">'+esc(s.notes)+'</div>':'')
