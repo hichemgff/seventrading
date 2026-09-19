@@ -8366,22 +8366,13 @@ function statsCalc(){
     const a=accs[nom];
     const firme=(a.propFirm&&a.propFirm!=='—')?firmGroupOf(a.propFirm):'';
     const cleF=firme||'—', cleT=Number(a.size)||0;
-    if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0,net:0,jours:0,delais:[]};
+    if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0};
     if(!tailles[cleT])tailles[cleT]={taille:cleT,passes:0,crames:0,actifs:0,net:0,jours:0};
     const F=firmes[cleF], T=tailles[cleT];
     const etat=a.state||'active';
     if(etat==='passed'){F.passes++;T.passes++}
     else if(etat==='blown'){F.crames++;T.crames++}
     else {F.actifs++;T.actifs++}
-
-    // Le delai de validation : seules les dates fiables comptent, sinon la
-    // reprise d'historique — des dizaines de comptes dates du meme jour —
-    // ecraserait la moyenne.
-    const ouv=String(a.createdAt||'').slice(0,10), val=String(a.passedAt||'').slice(0,10);
-    if(etat==='passed'&&ouv&&val&&milestoneOK(val)&&val>=ouv){
-      const j=Math.round((new Date(val+'T00:00:00')-new Date(ouv+'T00:00:00'))/86400000);
-      if(j>=0&&j<400)F.delais.push(j);
-    }
 
     ['challenge','funded'].forEach(function(ph){
       const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
@@ -8398,7 +8389,7 @@ function statsCalc(){
           if(pl>0){N.gains+=pl;N.pos++} else if(pl<0){N.pertes+=-pl;N.neg++}
         }
         pls.push(pl);
-        F.net+=pl; F.jours++; T.net+=pl; T.jours++;
+        T.net+=pl; T.jours++;
         if(!iso)return;
         const dt=new Date(iso+'T00:00:00');
         if(isNaN(dt))return;
@@ -8615,16 +8606,6 @@ function statsCalc(){
   argent.couvre=argent.coutMoy>0?argent.payMoy/argent.coutMoy:null;
 
   const tx=function(o){const t=o.passes+o.crames;return t?o.passes/t*100:null};
-  const listeF=Object.keys(firmes).map(function(k){
-    const F=firmes[k];
-    F.taux=tx(F);
-    F.delai=F.delais.length?F.delais.reduce(function(a,b){return a+b},0)/F.delais.length:null;
-    return F;
-  }).filter(function(F){return F.passes+F.crames+F.actifs>0})
-    .sort(function(a,b){
-      if((b.taux==null)!==(a.taux==null))return a.taux==null?1:-1;
-      return (b.taux||0)-(a.taux||0)||b.net-a.net;
-    });
   const listeT=Object.keys(tailles).map(function(k){
     const T=tailles[k]; T.taux=tx(T); return T;
   }).filter(function(T){return T.taille>0}).sort(function(a,b){return a.taille-b.taille});
@@ -8635,7 +8616,7 @@ function statsCalc(){
     if(e==='passed')gP++; else if(e==='blown')gC++;
   });
 
-  return {jours:jours,mois:mois,firmes:listeF,tailles:listeT,
+  return {jours:jours,mois:mois,tailles:listeT,
     notes:notes,position:posAgg,parJour:parJour,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
     // « crames » est deja pris plus bas par le nombre de comptes perdus :
@@ -8882,31 +8863,6 @@ function renderStats(){
       +'</div>'
       +'<div class="st-c-n">Une journ\u00e9e = tous les comptes du jour r\u00e9unis</div></div>'
     +'</div>';
-
-  // ── Les prop firms : ou l'on passe, ou l'on crame, et a quelle vitesse.
-  h+='<div class="section-title">Par prop firm <span class="sec-count">'+S.firmes.length+'</span></div>';
-  h+=S.firmes.length
-    ? '<div class="st-grid">'+S.firmes.map(function(F){
-        const t=F.taux, clos=F.passes+F.crames;
-        const cls=t==null?'':t>=60?'ok':t>=35?'mid':'ko';
-        return '<div class="st-c '+cls+'">'
-          +'<div class="st-c-h"><b>'+esc(F.nom)+'</b>'
-            +'<span class="st-c-t">'+pc(t)+'</span></div>'
-          +'<div class="st-gauge"><i style="width:'+(t==null?0:t).toFixed(1)+'%"></i></div>'
-          +'<div class="st-c-m">'
-            +'<span><b class="ok">'+F.passes+'</b>validé'+(F.passes>1?'s':'')+'</span>'
-            +'<span><b class="ko">'+F.crames+'</b>cramé'+(F.crames>1?'s':'')+'</span>'
-            +'<span><b>'+F.actifs+'</b>en cours</span>'
-          +'</div>'
-          +'<div class="st-c-f">'
-            +'<span>Validé en <b>'+(F.delai==null?'—':Math.round(F.delai)+' j')+'</b>'
-              +(F.delais.length?'<u>sur '+F.delais.length+' daté'+(F.delais.length>1?'s':'')+'</u>':'')+'</span>'
-            +'<span>Net <b class="'+(F.net>0?'ok':F.net<0?'ko':'')+'">'+chFmt(F.net)+'</b></span>'
-          +'</div>'
-          +(clos?'':'<div class="st-c-n">Aucun compte clos — le taux attend un dénouement</div>')
-          +'</div>';
-      }).join('')+'</div>'
-    : '<div class="st-vide">Aucune prop firm renseignée sur tes comptes</div>';
 
   // ── L'argent reel. Le P&L dans un compte n'est pas de l'argent : seuls
   //    les frais payes et les payouts encaisses le sont.
