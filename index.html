@@ -8354,6 +8354,14 @@ function statsCalc(){
   // Le jour de la semaine ou un compte se joue : crame d'un cote, valide de
   // l'autre. Les jalons sont deja ramenes au dernier jour ouvre.
   const jalJour=[0,1,2,3,4,5,6].map(function(){return {crame:0,valide:0}});
+  // Ce que la note annonce. « Note et gain » dit ce que vaut la seance qu'on
+  // vient de noter ; ici c'est la seance d'APRES, rangee selon la note de
+  // celle d'avant — une note qui voit venir n'est plus un ressenti, c'est
+  // un feu rouge.
+  const apresNote=[
+    {l:'1 \u00e0 3',sub:'une s\u00e9ance que tu as mal v\u00e9cue',n:0,som:0,pos:0,neg:0},
+    {l:'4 \u00e0 6',sub:'une s\u00e9ance sans relief',n:0,som:0,pos:0,neg:0},
+    {l:'7 \u00e0 10',sub:'une s\u00e9ance dont tu es content',n:0,som:0,pos:0,neg:0}];
   var seances=0, netTotal=0, noteSom=0, noteN=0;
 
   const bucket=function(o,pl,score){
@@ -8369,6 +8377,9 @@ function statsCalc(){
     if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0};
     if(!tailles[cleT])tailles[cleT]={taille:cleT,passes:0,crames:0,actifs:0,net:0,jours:0};
     const F=firmes[cleF], T=tailles[cleT];
+    // Les seances datees du compte, les deux phases melees : un funded
+    // prolonge le challenge qui l'a ouvert, la chaine ne s'y coupe pas.
+    const suiteC=[];
     const etat=a.state||'active';
     if(etat==='passed'){F.passes++;T.passes++}
     else if(etat==='blown'){F.crames++;T.crames++}
@@ -8399,11 +8410,21 @@ function statsCalc(){
         bucket(jours[wd],pl,sc);
         if(!parJour[iso])parJour[iso]={net:0,n:0};
         parJour[iso].net+=pl; parJour[iso].n++;
+        suiteC.push({iso:iso,pl:pl,sc:sc});
         const mk=iso.slice(0,7);
         if(!mois[mk])mois[mk]=vide();
         bucket(mois[mk],pl,sc);
       });
     });
+
+    suiteC.sort(function(x,y){return x.iso<y.iso?-1:(x.iso>y.iso?1:0)});
+    for(var q=1;q<suiteC.length;q++){
+      const av=suiteC[q-1], ap=suiteC[q];
+      if(!(av.sc>=1&&av.sc<=10))continue;
+      const BN=apresNote[av.sc<=3?0:(av.sc<=6?1:2)];
+      BN.n++; BN.som+=ap.pl;
+      if(ap.pl>0)BN.pos++; else if(ap.pl<0)BN.neg++;
+    }
 
     // Le jour de la semaine ou le sort d'un compte s'est joue. Les jalons
     // sont deja ramenes au dernier jour ouvre : le dimanche n'y tombe pas,
@@ -8617,7 +8638,7 @@ function statsCalc(){
   });
 
   return {jours:jours,mois:mois,tailles:listeT,
-    notes:notes,position:posAgg,parJour:parJour,
+    notes:notes,position:posAgg,parJour:parJour,apresNote:apresNote,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
     // « crames » est deja pris plus bas par le nombre de comptes perdus :
     // deux cles du meme nom, et la seconde efface la premiere sans un mot.
@@ -8971,6 +8992,37 @@ function renderStats(){
           +'</div>';
       }).join('')+'</div>'
     : '<div class="st-vide">Aucune s\u00e9ance not\u00e9e \u2014 la note se met sur la fiche d\u2019un compte, journ\u00e9e par journ\u00e9e</div>';
+
+  // ── Ce que la note annonce. Elle se met a chaud, avant de savoir ce que
+  //    la seance vaudra : si elle voit venir la suivante, elle cesse d'etre
+  //    un ressenti pour devenir un signal.
+  const AN=S.apresNote, anTot=AN.reduce(function(a2,b2){return a2+b2.n},0);
+  const anBas=AN[0], anHaut=AN[2];
+  h+='<div class="section-title">Ce que la note annonce</div>';
+  h+= anTot
+    ? ((anBas.n&&anHaut.n)
+        ? '<div class="st-leg">Apr\u00e8s une s\u00e9ance que tu notes <b>3 ou moins</b>, la suivante '
+          +'rapporte <b>'+chFmt(anBas.som/anBas.n)+'</b> en moyenne \u2014 contre <b>'
+          +chFmt(anHaut.som/anHaut.n)+'</b> apr\u00e8s une s\u00e9ance not\u00e9e 7 ou plus.</div>'
+        : '')
+      +'<div class="st-grid">'+AN.map(function(B2){
+        const m=B2.n?B2.som/B2.n:0;
+        return '<div class="st-c '+(B2.n?(m>0?'ok':m<0?'ko':'mid'):'off')+'">'
+          +'<div class="st-c-h"><b>Apr\u00e8s une note '+B2.l+'</b>'
+            +'<span class="st-c-t">'+(B2.n?chFmt(m):'\u2014')+'</span></div>'
+          +'<div class="st-c-m">'
+            +'<span><b>'+B2.n+'</b>fois</span>'
+            +'<span><b class="ok">'+B2.pos+'</b>positive'+(B2.pos>1?'s':'')+'</span>'
+            +'<span><b class="ko">'+B2.neg+'</b>n\u00e9gative'+(B2.neg>1?'s':'')+'</span>'
+          +'</div>'
+          +'<div class="st-c-f">'
+            +'<span>Total <b class="'+(B2.som>0?'ok':B2.som<0?'ko':'')+'">'+chFmt(B2.som)+'</b></span>'
+            +'<span>R\u00e9ussite <b>'+(B2.n?Math.round(B2.pos/B2.n*100)+' %':'\u2014')+'</b></span>'
+          +'</div>'
+          +'<div class="st-c-n">'+B2.sub+' \u2192 ce que donne la s\u00e9ance suivante du m\u00eame compte</div>'
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Pas encore deux s\u00e9ances qui se suivent sur un m\u00eame compte, dont la premi\u00e8re est not\u00e9e</div>';
 
   // ── Combien de temps tient un compte avant de cramer, challenge et
   //    funded separes : on n'y joue pas la meme chose.
