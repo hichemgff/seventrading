@@ -901,6 +901,44 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .dm.vid{color:#FF4D4D;box-shadow:inset 0 0 0 1px rgba(255,77,77,.45)}
 .dm.note{color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,212,255,.4)}
 .dm.eq{color:var(--gold-lit);box-shadow:inset 0 0 0 1px rgba(212,175,55,.45)}
+.dm.shot{color:#8BE3D2;box-shadow:inset 0 0 0 1px rgba(139,227,210,.42)}
+
+/* La capture d'une seance : une zone qui prend le glisser, le coller et le
+   clic, puis la vignette de ce qui a ete depose. Le fichier reste sur
+   l'appareil ; la fiche seule voyage. */
+.shot-zone{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+  padding:18px 14px;cursor:pointer;border:1px dashed var(--hud-border);border-radius:3px;
+  background:rgba(255,255,255,.015);
+  transition:border-color .2s var(--e-out),background .2s var(--e-out)}
+.shot-zone:hover,.shot-zone:focus-visible,.shot-zone.sur{border-color:rgba(212,175,55,.5);
+  background:rgba(212,175,55,.06);outline:none}
+.shot-ic{font-size:17px;color:rgba(212,175,55,.55)}
+.shot-zone b{font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:rgba(232,222,196,.6)}
+.shot-zone em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.32);line-height:1.5}
+.shot-vue{display:flex;gap:13px;align-items:flex-start}
+.shot-th{width:132px;height:80px;flex:0 0 132px;padding:0;cursor:pointer;border-radius:3px;
+  border:1px solid var(--hud-border);background:rgba(0,0,0,.4) center/cover no-repeat;
+  font-family:'Share Tech Mono',monospace;font-size:8.5px;color:rgba(232,222,196,.3);
+  transition:border-color .2s var(--e-out),transform .2s var(--e-out)}
+.shot-th:hover{border-color:var(--gold-lit);transform:translateY(-2px)}
+.shot-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.shot-meta b{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.6px;
+  color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shot-meta em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.32)}
+.shot-act{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
+.shot-act button{background:transparent;border:1px solid var(--hud-border);
+  color:rgba(232,222,196,.6);font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;padding:5px 9px;border-radius:2px;cursor:pointer;
+  transition:border-color .2s,color .2s}
+.shot-act button:hover{border-color:var(--gold-lit);color:var(--gold-lit)}
+.shot-act button.ko:hover{border-color:var(--red);color:var(--red)}
+@media(max-width:520px){
+  .shot-vue{flex-direction:column}
+  .shot-th{width:100%;flex:0 0 auto;height:112px}
+}
 .dc-sc{font-family:'Share Tech Mono',monospace;font-size:10px;flex-shrink:0;padding:3px 8px;
   clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
   background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2);color:var(--muted)}
@@ -993,6 +1031,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .dm.vid{color:#FF4D4D;border-color:rgba(255,77,77,.4)}
 .dm.note{color:var(--cyan);border-color:rgba(0,212,255,.35)}
 .dm.eq{color:var(--gold-lit);border-color:rgba(212,175,55,.4)}
+.dm.shot{color:#8BE3D2;border-color:rgba(139,227,210,.4)}
 .dc-sc{font-family:'Share Tech Mono',monospace;font-size:10px;flex-shrink:0;
   border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px;color:var(--muted)}
 .dc-sc.slo{color:var(--red);border-color:rgba(255,48,64,.35)}
@@ -1081,6 +1120,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:#FF4D4D;text-decoration:none;border:1px solid rgba(255,77,77,.4);border-radius:2px;
   padding:5px 10px;transition:background .2s var(--e-out),color .2s var(--e-out)}
 .jd-vid:hover,.day-vid:hover{background:rgba(255,77,77,.14);color:#FF7A7A}
+.jd-shot{color:#8BE3D2;border-color:rgba(139,227,210,.4);background:rgba(139,227,210,.07);cursor:pointer;
+  font:inherit;margin-left:8px}
+.jd-shot:hover{background:rgba(139,227,210,.15);color:#B5F0E4}
 .day-vid{margin-top:0;margin-left:10px;padding:2px 8px;font-size:8px;letter-spacing:1.2px;
   vertical-align:middle}
 .jd-se-n{font-family:'Rajdhani',sans-serif;font-size:13px;line-height:1.55;color:rgba(232,222,196,.8);
@@ -5621,6 +5663,7 @@ function jourResume(d,i,objectif){
   const pl=parseFloat(d.pl)||0;
   const marques=[];
   if(lienOK(d.video))marques.push('<i class="dm vid" title="Séance filmée">▶</i>');
+  if(d.shot)marques.push('<i class="dm shot" title="Capture du graphique">▣</i>');
   if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
   const ses=(d.sessions||[]).map(function(x){const o=SESSIONS.filter(function(s){return s.id===x})[0];return o?o.nom:x});
@@ -5686,6 +5729,8 @@ function renderDays(){
         </div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Vidéo de la séance${lienOK(d.video)?` <a class="day-vid" href="${esc(d.video)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ Voir sur ${lienNom(d.video)}</a>`:''}</div>
           <input type="url" value="${esc(d.video||'')}" placeholder="https://youtu.be/… — colle le lien de ton enregistrement" onchange="updateDay(${i},'video',this.value,this)"/></div>
+        <div class="day-field day-field-full"><div class="day-field-label">Capture du graphique</div>
+          ${shotHTML(i,d)}</div>
         <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${d.notes||''}</textarea></div>
         <div class="day-field day-field-full">${dayRiskHTML(i,d)}</div>
       </div>
@@ -5694,7 +5739,123 @@ function renderDays(){
   }).join('');
   majFold();
   updateModalSummary();
+  shotVignettes();
 }
+/* La capture d'une seance. Le fichier lui-meme reste sur l'appareil, dans
+   la reserve IndexedDB du coffre-fort ; seule sa fiche — un identifiant, un
+   nom, un poids — part dans Firestore avec la journee. Un document Firestore
+   plafonne a 1 Mo : y coller une image le ferait eclater, et c'est toute la
+   sauvegarde du compte qui tomberait avec.
+
+   Trois gestes valent pour la deposer, parce qu'une capture d'ecran arrive
+   par trois chemins : le presse-papier juste apres l'avoir prise, le
+   glisser depuis le bureau, ou le choix dans un dossier. */
+const SHOT_MAX=10*1024*1024;
+var shotURLs={};
+function shotPoids(n){
+  n=Number(n)||0;
+  return n>1048576?(n/1048576).toFixed(1)+' Mo':Math.round(n/1024)+' Ko';
+}
+function shotHTML(i,d){
+  const inp='<input type="file" id="shot-in-'+i+'" accept="image/*" style="display:none" '
+    +'onchange="shotFichier('+i+',this.files);this.value=\'\'"/>';
+  const s=d.shot;
+  if(!s)
+    return '<div class="shot-zone" tabindex="0" '
+      +'onclick="document.getElementById(\'shot-in-'+i+'\').click()" '
+      +'onpaste="shotColler('+i+',event)" '
+      +'ondragover="event.preventDefault();this.classList.add(\'sur\')" '
+      +'ondragleave="this.classList.remove(\'sur\')" '
+      +'ondrop="shotDrop('+i+',event)">'
+      +'<span class="shot-ic">\u25a3</span>'
+      +'<b>D\u00e9pose, colle ou choisis ta capture</b>'
+      +'<em>Clique pour parcourir, Ctrl+V pour coller \u2014 image de 10 Mo maximum,<br/>'
+      +'conserv\u00e9e sur cet appareil</em>'
+      +inp+'</div>';
+  return '<div class="shot-vue">'
+    +'<button type="button" class="shot-th" data-shot="'+esc(s.id)+'" '
+      +'onclick="shotVoir('+i+')" title="Voir en grand">\u2026</button>'
+    +'<div class="shot-meta"><b>'+esc(s.name||'Capture')+'</b>'
+      +'<em>'+shotPoids(s.size)+(s.added?' \u00b7 ajout\u00e9e le '+fmtDay(s.added):'')+'</em>'
+      +'<div class="shot-act">'
+        +'<button type="button" onclick="shotVoir('+i+')">Voir</button>'
+        +'<button type="button" onclick="document.getElementById(\'shot-in-'+i+'\').click()">Remplacer</button>'
+        +'<button type="button" class="ko" onclick="shotRetirer('+i+')">Retirer</button>'
+      +'</div></div>'
+    +inp+'</div>';
+}
+async function shotPoser(i,f){
+  if(!f)return;
+  if(!/^image\//.test(f.type||'')){alert('Seules les images sont accept\u00e9es pour une capture.');return}
+  if(f.size>SHOT_MAX){alert('\u00ab\u00a0'+(f.name||'capture')+'\u00a0\u00bb d\u00e9passe 10 Mo et n\u2019a pas \u00e9t\u00e9 ajout\u00e9e.');return}
+  const data=getUserData();
+  const day=data.accounts[currentAccount][currentPhase].days[i];
+  if(!day)return;
+  const ancien=day.shot&&day.shot.id;
+  const id=uid();
+  try{await vaultPut(id,f)}catch(e){alert('Stockage impossible : '+e.message);return}
+  day.shot={id:id,name:f.name||'capture.png',type:f.type,size:f.size,added:todayISO()};
+  // L'ancienne image ne part qu'une fois la nouvelle ecrite : si le stockage
+  // refuse, la journee garde celle qu'elle avait.
+  if(ancien)try{await vaultDel(ancien)}catch(_){}
+  await saveUserData(data);
+  renderDays();
+}
+function shotFichier(i,files){
+  const l=Array.prototype.slice.call(files||[]);
+  if(l.length)shotPoser(i,l[0]);
+}
+function shotDrop(i,e){
+  e.preventDefault();
+  e.currentTarget.classList.remove('sur');
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)shotPoser(i,f);
+}
+function shotColler(i,e){
+  const it=(e.clipboardData&&e.clipboardData.items)||[];
+  for(var k=0;k<it.length;k++){
+    if(it[k].type&&it[k].type.indexOf('image/')===0){
+      e.preventDefault();
+      const f=it[k].getAsFile();
+      if(f)shotPoser(i,f);
+      return;
+    }
+  }
+}
+async function shotRetirer(i){
+  const data=getUserData();
+  const day=data.accounts[currentAccount][currentPhase].days[i];
+  if(!day||!day.shot)return;
+  if(!confirm('Retirer la capture de cette s\u00e9ance ?'))return;
+  const id=day.shot.id;
+  delete day.shot;
+  try{await vaultDel(id)}catch(_){}
+  await saveUserData(data);
+  renderDays();
+}
+async function shotVoir(i){
+  const d=getUserData().accounts[currentAccount][currentPhase].days[i];
+  if(d&&d.shot)await openDoc(d.shot.id);
+}
+/* Les vignettes se chargent apres le rendu : une fiche de trente journees
+   ne doit pas attendre trente lectures de disque pour s'afficher. */
+async function shotVignettes(){
+  const els=document.querySelectorAll('#modal-days [data-shot]');
+  for(var k=0;k<els.length;k++){
+    const el=els[k], id=el.getAttribute('data-shot');
+    if(el.dataset.charge==='1')continue;
+    el.dataset.charge='1';
+    try{
+      const b=await vaultGet(id);
+      if(!b){el.textContent='Absente de cet appareil';continue}
+      if(shotURLs[id])URL.revokeObjectURL(shotURLs[id]);
+      shotURLs[id]=URL.createObjectURL(b);
+      el.style.backgroundImage='url("'+shotURLs[id]+'")';
+      el.textContent='';
+    }catch(_){el.textContent='Illisible'}
+  }
+}
+
 /* Le lien d'une seance filmee. On accepte n'importe quelle adresse http,
    pas seulement YouTube — mais on refuse ce qui n'en est pas une, pour ne
    jamais poser sur la page un lien qui n'ouvrirait rien. */
@@ -6100,7 +6261,7 @@ function adjustDaysCount(delta){
   } else {
     // Reduction: protect existing data
     const daysToRemove=currentDays.slice(newCount);
-    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||d.video||d.score);
+    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||d.video||d.score||d.shot);
     if(hasData){
       alert('⚠ Impossible de retirer le jour '+currentCount+'\n\nIl contient déjà des données saisies. Vide-le d\'abord depuis la fiche détaillée.');
       return;
@@ -9387,7 +9548,8 @@ function jourDetail(iso){
         if(String(j.date||'').slice(0,10)!==iso)return;
         seances.push({compte:q,phase:ph,jour:i+1,pl:parseFloat(j.pl)||0,
           statut:j.status||(j.validated?'validated':''),notes:j.notes||'',
-          sessions:j.sessions||[],risk:j.risk||null,video:j.video||''});
+          sessions:j.sessions||[],risk:j.risk||null,video:j.video||'',
+          shot:(j.shot&&j.shot.id)?j.shot:null});
       });
     });
   });
@@ -9439,6 +9601,7 @@ function jourOuvrir(iso){
       +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
       +(s.sessions&&s.sessions.length?'<div class="jd-se-m">'+esc(s.sessions.map(sessionNom).join(' · '))+'</div>':'')
       +(lienOK(s.video)?'<a class="jd-vid" href="'+esc(s.video)+'" target="_blank" rel="noopener">▶ Voir la séance sur '+lienNom(s.video)+'</a>':'')
+      +(s.shot?'<button type="button" class="jd-vid jd-shot" onclick="openDoc(\''+esc(s.shot.id)+'\')">▣ Voir la capture</button>':'')
       +(s.notes?'<div class="jd-se-n">'+esc(s.notes)+'</div>':'')
       +'</div>';
   }).join('');
