@@ -794,15 +794,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .st-sem-plus{font-family:'Share Tech Mono',monospace;font-size:9.5px;
   color:rgba(232,222,196,.3);padding:4px 7px}
 
-/* Le jour d'ouverture : la barre compte les comptes, le chiffre dit leur
-   taux de reussite. */
-.st-ouv{margin-bottom:12px}
-.st-ouv .st-note-g{background:linear-gradient(150deg,rgba(63,191,127,.1),rgba(0,0,0,.34) 62%)}
-.st-ouv .st-note-v{font-size:26px;color:#3FBF7F;letter-spacing:1.5px;
-  font-family:var(--font-display);font-weight:700;text-transform:uppercase}
-.st-ouv .st-nj-b i{background:linear-gradient(180deg,rgba(212,175,55,.85),rgba(212,175,55,.35))}
-.st-ouv .st-nj b{font-size:13px}
-
 @media(max-width:760px){
   .hm-grid{grid-template-columns:52px repeat(var(--c),minmax(0,1fr)) 68px;gap:2px}
   .hm-c{height:24px}
@@ -8607,10 +8598,6 @@ function statsCalc(){
                {l:'Deux comptes',n:0,som:0,pos:0,seances:0},
                {l:'Trois comptes',n:0,som:0,pos:0,seances:0},
                {l:'Quatre comptes et plus',n:0,som:0,pos:0,seances:0}];
-  // Le jour de la semaine ou un compte a ete ouvert, croise avec son sort.
-  // Ici pas de report du dimanche : acheter un challenge n'est pas trader,
-  // ca se fait le jour qu'on veut.
-  const ouvJour=[0,1,2,3,4,5,6].map(function(){return {n:0,passes:0,crames:0,actifs:0}});
   // Toutes les seances datees, pour pouvoir decortiquer une semaine.
   const seancesToutes=[];
   const apresNote=[
@@ -8695,14 +8682,6 @@ function statsCalc(){
     }
     if(etat==='passed'&&milestoneOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
-    }
-    if(milestoneOK(a.createdAt)){
-      const t=new Date(String(a.createdAt).slice(0,10)+'T00:00:00');
-      if(!isNaN(t)){
-        const O=ouvJour[t.getDay()];
-        O.n++;
-        if(etat==='passed')O.passes++; else if(etat==='blown')O.crames++; else O.actifs++;
-      }
     }
 
     if(etat==='blown'){
@@ -8915,7 +8894,7 @@ function statsCalc(){
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
     // « seances » compte deja les seances plus bas : la liste porte donc un
     // autre nom, sinon la seconde cle effacerait la premiere sans un mot.
-    paral:paral,ouvJour:ouvJour,listeSeances:seancesToutes,
+    paral:paral,listeSeances:seancesToutes,
     // « crames » est deja pris plus bas par le nombre de comptes perdus :
     // deux cles du meme nom, et la seconde efface la premiere sans un mot.
     cramage:{challenge:cramStat(crames.challenge),funded:cramStat(crames.funded)},
@@ -9562,44 +9541,6 @@ function renderStats(){
         +'<b>'+J2.crame+'</b><span>'+JOURS_ABR[i]+'</span>'
         +'<u>'+J2.valide+' valid\u00e9'+(J2.valide>1?'s':'')+'</u></div>';
     }).join('')+'</div></div>';
-
-  // ── Le jour ou l'on ouvre un compte. Rien n'oblige a acheter un
-  //    challenge un lundi : si le jour change le sort, c'est une decision
-  //    gratuite a corriger.
-  const OJ=S.ouvJour;
-  const ordO=[1,2,3,4,5,6,0].filter(function(i){return OJ[i].n>0});
-  const txO=function(O){const c=O.passes+O.crames;return c?O.passes/c*100:null};
-  h+='<div class="section-title">Le jour o\u00f9 tu ouvres un compte</div>';
-  if(ordO.length){
-    var oBest=null;
-    ordO.forEach(function(i){
-      const t=txO(OJ[i]);
-      if(t==null)return;
-      if(oBest===null||t>txO(OJ[oBest]))oBest=i;
-    });
-    const oTot=ordO.reduce(function(a2,i){return a2+OJ[i].n},0);
-    const mxO=Math.max(1,...ordO.map(function(i){return OJ[i].n}));
-    h+='<div class="st-note st-ouv">'
-      +'<div class="st-note-g"><div class="st-note-v">'
-        +(oBest===null?'\u2014':JOURS_SEM[oBest])+'</div>'
-        +'<div class="st-note-l">Le jour qui r\u00e9ussit le mieux</div>'
-        +'<div class="st-note-s">'+(oBest===null
-          ? 'Aucun compte ouvert puis clos \u00e0 une date fiable'
-          : Math.round(txO(OJ[oBest]))+' % de r\u00e9ussite \u00b7 '+OJ[oBest].n+' compte'
-            +(OJ[oBest].n>1?'s':'')+' ouvert'+(OJ[oBest].n>1?'s':'')+' ce jour-l\u00e0')
-        +'</div></div>'
-      +'<div class="st-note-j">'+ordO.map(function(i){
-        const O=OJ[i], t=txO(O);
-        return '<div class="st-nj'+(O.n?'':' off')+'">'
-          +'<div class="st-nj-b"><i style="height:'+(O.n/mxO*100).toFixed(0)+'%"></i></div>'
-          +'<b>'+(t==null?'\u2014':Math.round(t)+' %')+'</b>'
-          +'<span>'+JOURS_ABR[i]+'</span>'
-          +'<u>'+O.n+' compte'+(O.n>1?'s':'')+'</u></div>';
-      }).join('')+'</div></div>'
-      +'<div class="st-leg">La barre dit combien de comptes ont \u00e9t\u00e9 ouverts ce jour-l\u00e0, '
-      +'le chiffre leur taux de r\u00e9ussite. '+oTot+' compte'+(oTot>1?'s':'')+' dat\u00e9'+(oTot>1?'s':'')
-      +' de fa\u00e7on fiable sur '+S.comptes+'.</div>';
-  } else h+='<div class="st-vide">Aucun compte ouvert \u00e0 une date fiable</div>';
 
   // ── Et surtout : a quelle distance du but. Cramer a deux doigts de
   //    valider et cramer des le depart ne se corrigent pas pareil.
