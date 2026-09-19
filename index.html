@@ -713,6 +713,20 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .st-pos-r > b{font-family:'Share Tech Mono',monospace;font-size:15px;font-weight:400;
   color:var(--text);text-align:right}
 
+/* La courbe globale reprend le panneau des autres graphiques ; seule la
+   barre du pas de lecture lui est propre. */
+.st-chart{margin-bottom:22px}
+
+/* Le jour ou les comptes se jouent : les barres disent les cramages, le
+   chiffre du dessous les validations du meme jour. */
+.st-jal{margin-bottom:30px}
+.st-jal .st-note-g{background:linear-gradient(150deg,rgba(229,72,77,.13),rgba(0,0,0,.34) 62%)}
+.st-jal .st-note-v{font-size:26px;color:var(--red);letter-spacing:1.5px;
+  font-family:var(--font-display);font-weight:700;text-transform:uppercase}
+.st-jal .st-nj-b i{background:linear-gradient(180deg,#E5484D,rgba(229,72,77,.5))}
+.st-nj u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(232,222,196,.3);white-space:nowrap}
+
 .st-vide{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
   padding:32px 20px;margin-bottom:30px;border:1px dashed var(--hud-border);border-radius:4px;
   font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
@@ -8331,6 +8345,15 @@ function statsCalc(){
   // Ce qu'un compte perdu raconte : combien de seances il a tenu, combien de
   // jours il a vecu, et — pour un challenge — ou il en etait de son objectif.
   const crames={challenge:[],funded:[]};
+  // La chronologie tous comptes confondus : une journee porte ce que les
+  // comptes ont fait ce jour-la, et c'est cette suite qui dit les series,
+  // les lendemains de perte et la courbe globale.
+  const parJour={};
+  // Et la liste brute des seances, pour mesurer la qualite du resultat.
+  const pls=[];
+  // Le jour de la semaine ou un compte se joue : crame d'un cote, valide de
+  // l'autre. Les jalons sont deja ramenes au dernier jour ouvre.
+  const jalJour=[0,1,2,3,4,5,6].map(function(){return {crame:0,valide:0}});
   var seances=0, netTotal=0, noteSom=0, noteN=0;
 
   const bucket=function(o,pl,score){
@@ -8374,6 +8397,7 @@ function statsCalc(){
           N.n++; N.net+=pl;
           if(pl>0){N.gains+=pl;N.pos++} else if(pl<0){N.pertes+=-pl;N.neg++}
         }
+        pls.push(pl);
         F.net+=pl; F.jours++; T.net+=pl; T.jours++;
         if(!iso)return;
         const dt=new Date(iso+'T00:00:00');
@@ -8382,11 +8406,28 @@ function statsCalc(){
         // dimanche ouvre la semaine, elle se range donc avec le lundi.
         var wd=dt.getDay(); if(wd===0)wd=1;
         bucket(jours[wd],pl,sc);
+        if(!parJour[iso])parJour[iso]={net:0,n:0};
+        parJour[iso].net+=pl; parJour[iso].n++;
         const mk=iso.slice(0,7);
         if(!mois[mk])mois[mk]=vide();
         bucket(mois[mk],pl,sc);
       });
     });
+
+    // Le jour de la semaine ou le sort d'un compte s'est joue. Les jalons
+    // sont deja ramenes au dernier jour ouvre : le dimanche n'y tombe pas,
+    // mais la regle du lundi tient quand meme pour une date reprise a la main.
+    const jourJalon=function(iso){
+      const t=new Date(String(iso||'').slice(0,10)+'T00:00:00');
+      if(isNaN(t))return null;
+      const w=t.getDay(); return w===0?1:w;
+    };
+    if(etat==='blown'&&milestoneOK(a.blownAt)){
+      const w=jourJalon(a.blownAt); if(w!=null)jalJour[w].crame++;
+    }
+    if(etat==='passed'&&milestoneOK(a.passedAt)){
+      const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
+    }
 
     if(etat==='blown'){
       const ph=(a.phase==='funded')?'funded':'challenge';
@@ -8451,6 +8492,128 @@ function statsCalc(){
       bandes:bandes,verdict:domin.n?domin.v:''};
   }
 
+  const ecartJours=function(a2,b2){
+    if(!a2||!b2)return null;
+    return Math.round((new Date(b2+'T00:00:00')-new Date(a2+'T00:00:00'))/86400000);
+  };
+
+  // ── Ce qui suit une perte. Une journee ne se trade pas tous les jours :
+  //    la « journee suivante » est la prochaine journee saisie, pas le
+  //    lendemain au calendrier. Les series se lisent sur la meme suite.
+  const isos=Object.keys(parJour).sort();
+  const apres={perte:{n:0,som:0,pos:0,neg:0},gain:{n:0,som:0,pos:0,neg:0}};
+  const serie={gain:0,perte:0};
+  var cG=0,cP=0,netDate=0,meilleurJ=null,pireJ=null;
+  isos.forEach(function(k,i){
+    const v=parJour[k].net;
+    netDate+=v;
+    if(v>0){cG++;cP=0;if(cG>serie.gain)serie.gain=cG}
+    else if(v<0){cP++;cG=0;if(cP>serie.perte)serie.perte=cP}
+    else {cG=0;cP=0}
+    if(meilleurJ===null||v>parJour[meilleurJ].net)meilleurJ=k;
+    if(pireJ===null||v<parJour[pireJ].net)pireJ=k;
+    if(!i)return;
+    const av=parJour[isos[i-1]].net;
+    const c=av<0?apres.perte:(av>0?apres.gain:null);
+    if(!c)return;
+    c.n++; c.som+=v; if(v>0)c.pos++; else if(v<0)c.neg++;
+  });
+  const chrono={jours:isos.length,apres:apres,serie:serie,
+    moy:isos.length?netDate/isos.length:0,
+    meilleur:meilleurJ?{d:meilleurJ,v:parJour[meilleurJ].net}:null,
+    pire:pireJ?{d:pireJ,v:parJour[pireJ].net}:null};
+
+  // ── La qualite du resultat : ce que rapporte une seance gagnante contre
+  //    ce que coute une perdante, et si le total tient a quelques coups.
+  const gagn=pls.filter(function(v){return v>0});
+  const perd=pls.filter(function(v){return v<0});
+  const sGain=gagn.reduce(function(a2,b2){return a2+b2},0);
+  const sPerte=-perd.reduce(function(a2,b2){return a2+b2},0);
+  const triG=gagn.slice().sort(function(a2,b2){return b2-a2});
+  var c80=0,n80=0;
+  while(n80<triG.length&&c80<sGain*0.8){c80+=triG[n80];n80++}
+  const qual={n:pls.length,pos:gagn.length,neg:perd.length,
+    nul:pls.length-gagn.length-perd.length,gains:sGain,pertes:sPerte,
+    pf:sPerte>0?sGain/sPerte:null,
+    gainMoy:gagn.length?sGain/gagn.length:0,
+    perteMoy:perd.length?sPerte/perd.length:0,
+    esper:pls.length?netTotal/pls.length:0,
+    taux:pls.length?gagn.length/pls.length*100:null,
+    n80:sGain>0?n80:null,
+    top3:sGain>0?triG.slice(0,3).reduce(function(a2,b2){return a2+b2},0)/sGain*100:null,
+    meilleure:triG.length?triG[0]:0,
+    pireS:perd.length?Math.min.apply(null,perd):0};
+  qual.ratio=qual.perteMoy>0?qual.gainMoy/qual.perteMoy:null;
+
+  // ── L'equity globale et sa pire descente : de quel sommet, jusqu'ou,
+  //    et si elle a ete resorbee. Une descente encore ouverte compte aussi.
+  var eq=0,pic=0,picD=isos[0]||'',ouvert=null,pireDD={mt:0},sous=0;
+  const courbe=isos.map(function(k){
+    eq+=parJour[k].net;
+    if(eq>=pic){
+      pic=eq; picD=k;
+      if(ouvert){ouvert.fin=k; if(ouvert.mt>pireDD.mt)pireDD=ouvert; ouvert=null}
+    }else{
+      sous++;
+      const b2=pic-eq;
+      if(!ouvert)ouvert={mt:b2,de:picD,bas:k,fin:'',pic:pic};
+      else if(b2>ouvert.mt){ouvert.mt=b2;ouvert.bas=k}
+    }
+    return {d:k,v:eq};
+  });
+  if(ouvert&&ouvert.mt>pireDD.mt)pireDD=ouvert;
+  const equity={courbe:courbe,fin:eq,sommet:pic,sommetD:picD,sousLeHaut:sous,
+    dd:pireDD.mt>0?{mt:pireDD.mt,de:pireDD.de,bas:pireDD.bas,fin:pireDD.fin,
+      resorbe:!!pireDD.fin,picVal:pireDD.pic,
+      jours:ecartJours(pireDD.de,pireDD.fin||isos[isos.length-1]||'')}:null};
+
+  // ── L'argent reel. Une ligne du registre qui nomme un compte herite de
+  //    la firme de ce compte ; sinon c'est la firme ecrite sur la ligne.
+  const roi={};
+  // La liste deroulante du registre propose le nom affiche d'un compte, qui
+  // n'est pas toujours sa cle : sans cette table les deux se manqueraient et
+  // la ligne tomberait dans « Sans prop firm ».
+  const parNom={};
+  Object.keys(accs).forEach(function(n){
+    parNom[n]=accs[n];
+    const dn=String(accs[n].displayName||'').trim();
+    if(dn&&!parNom[dn])parNom[dn]=accs[n];
+  });
+  const firmeLigne=function(r){
+    const a2=r.account&&(parNom[r.account]||parNom[String(r.account).trim()]);
+    return (a2&&a2.propFirm)||r.propfirm||'';
+  };
+  const touchR=function(f){
+    const k=f?firmGroupOf(f):'—';
+    if(!roi[k])roi[k]={nom:f||'Sans prop firm',dep:0,pay:0,nDep:0,nPay:0};
+    return roi[k];
+  };
+  (d.accounting.expenses||[]).forEach(function(r){
+    const R2=touchR(firmeLigne(r)); R2.dep+=Number(r.price)||0; R2.nDep++;
+  });
+  (d.accounting.payouts||[]).forEach(function(r){
+    const R2=touchR(firmeLigne(r)); R2.pay+=Number(r.amount)||0; R2.nPay++;
+  });
+  const listeR=Object.keys(roi).map(function(k){
+    const R2=roi[k], F2=firmes[k];
+    R2.net=R2.pay-R2.dep;
+    R2.roi=R2.dep>0?R2.net/R2.dep*100:null;
+    R2.coutMoy=R2.nDep?R2.dep/R2.nDep:0;
+    R2.payMoy=R2.nPay?R2.pay/R2.nPay:0;
+    R2.passes=F2?F2.passes:0; R2.crames=F2?F2.crames:0; R2.actifs=F2?F2.actifs:0;
+    return R2;
+  }).sort(function(a2,b2){return b2.net-a2.net});
+  const argent={firmes:listeR,
+    dep:listeR.reduce(function(a2,r){return a2+r.dep},0),
+    pay:listeR.reduce(function(a2,r){return a2+r.pay},0),
+    nDep:listeR.reduce(function(a2,r){return a2+r.nDep},0),
+    nPay:listeR.reduce(function(a2,r){return a2+r.nPay},0)};
+  argent.net=argent.pay-argent.dep;
+  argent.roi=argent.dep>0?argent.net/argent.dep*100:null;
+  argent.coutMoy=argent.nDep?argent.dep/argent.nDep:0;
+  argent.payMoy=argent.nPay?argent.pay/argent.nPay:0;
+  argent.couvre=argent.coutMoy>0?argent.payMoy/argent.coutMoy:null;
+
   const tx=function(o){const t=o.passes+o.crames;return t?o.passes/t*100:null};
   const listeF=Object.keys(firmes).map(function(k){
     const F=firmes[k];
@@ -8473,7 +8636,8 @@ function statsCalc(){
   });
 
   return {jours:jours,mois:mois,firmes:listeF,tailles:listeT,
-    notes:notes,position:posAgg,
+    notes:notes,position:posAgg,parJour:parJour,
+    chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
     // « crames » est deja pris plus bas par le nombre de comptes perdus :
     // deux cles du meme nom, et la seconde efface la premiere sans un mot.
     cramage:{challenge:cramStat(crames.challenge),funded:cramStat(crames.funded)},
@@ -8483,6 +8647,68 @@ function statsCalc(){
     comptes:Object.keys(accs).length};
 }
 
+/* Le pas de lecture de la courbe globale. Une journee, une semaine et un
+   mois ne racontent pas la meme chose : la journee montre la secousse, le
+   mois montre la pente. Le choix se garde d'une visite a l'autre. */
+var statsVue='semaine';
+try{statsVue=localStorage.getItem('jd-stats-vue')||'semaine'}catch(_){}
+function statsVueSet(v){
+  statsVue=v;
+  try{localStorage.setItem('jd-stats-vue',v)}catch(_){}
+  renderStats();
+}
+function statsBuckets(parJour,mode){
+  const isos=Object.keys(parJour).sort();
+  if(!isos.length)return [];
+  const sac=function(v){return {pay:v>0?v:0,dep:v<0?-v:0}};
+  if(mode==='jour'){
+    // Au jour, seules les journees saisies : les jours sans seance
+    // n'ecrivent rien et etireraient la courbe pour rien.
+    const l=isos.length>60?isos.slice(isos.length-60):isos;
+    return l.map(function(k){
+      const dt=new Date(k+'T00:00:00'), b=sac(parJour[k].net);
+      b.label=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+      b.full=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+      b.weekend=false;
+      return b;
+    });
+  }
+  // A la semaine et au mois, toute la plage : un trou est une information.
+  const mois=mode==='mois';
+  const cle=function(iso){return mois?iso.slice(0,7):mondayOf(new Date(iso+'T00:00:00'))};
+  const g={};
+  isos.forEach(function(k){
+    const c=cle(k), v=parJour[k].net;
+    if(!g[c])g[c]={pay:0,dep:0};
+    if(v>0)g[c].pay+=v; else g[c].dep+=-v;
+  });
+  const out=[];
+  if(mois){
+    var y=+isos[0].slice(0,4), m=+isos[0].slice(5,7);
+    const fy=+isos[isos.length-1].slice(0,4), fm=+isos[isos.length-1].slice(5,7);
+    while(y<fy||(y===fy&&m<=fm)){
+      const c=y+'-'+String(m).padStart(2,'0'), v=g[c]||{pay:0,dep:0};
+      const dt=new Date(c+'-01T00:00:00');
+      out.push({pay:v.pay,dep:v.dep,weekend:false,
+        label:dt.toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}),
+        full:monthLabel(c)});
+      m++; if(m>12){m=1;y++}
+    }
+  }else{
+    var d1=new Date(mondayOf(new Date(isos[0]+'T00:00:00'))+'T00:00:00');
+    const fin=new Date(mondayOf(new Date(isos[isos.length-1]+'T00:00:00'))+'T00:00:00');
+    while(d1<=fin){
+      const c=isoDay(d1), v=g[c]||{pay:0,dep:0};
+      const e=new Date(d1); e.setDate(e.getDate()+WEEK_DAYS-1);
+      out.push({pay:v.pay,dep:v.dep,weekend:false,
+        label:d1.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),
+        full:'Semaine du '+d1.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})
+          +' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})});
+      d1.setDate(d1.getDate()+7);
+    }
+  }
+  return out;
+}
 function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
@@ -8493,6 +8719,14 @@ function renderStats(){
     return;
   }
   const pc=function(v){return v==null?'—':Math.round(v)+' %'};
+  const nb=function(v,d){
+    const f=Math.pow(10,d||0);
+    return (Math.round(v*f)/f).toLocaleString('fr-FR',{maximumFractionDigits:d||0});
+  };
+  const jf=function(k){
+    return k?new Date(k+'T00:00:00').toLocaleDateString('fr-FR',
+      {day:'numeric',month:'short',year:'2-digit'}):'—';
+  };
   const kpi=function(l,v,cls,sub){
     return '<div class="kpi"><div class="kpi-lbl">'+l+'</div>'
       +'<div class="kpi-val '+(cls||'')+'">'+v+'</div><div class="kpi-sub">'+sub+'</div></div>';
@@ -8505,10 +8739,60 @@ function renderStats(){
         'P&amp;L cumulé des comptes')
     +kpi('Taux de réussite',pc(S.taux),S.taux!=null&&S.taux>=50?'green':S.taux!=null?'red':'',
         S.passes+' validé'+(S.passes>1?'s':'')+' · '+S.crames+' cramé'+(S.crames>1?'s':''))
-    +kpi('Note moyenne',S.note==null?'—':(Math.round(S.note*10)/10)+'<em class="st-u">/10</em>',
+    +kpi('Note moyenne',S.note==null?'—':nb(S.note,1)+'<em class="st-u">/10</em>',
         S.note==null?'':S.note>=7?'green':S.note<4?'red':'',
         S.noteN?'sur '+S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note saisie')
     +'</div>';
+
+  // ── La courbe globale : toutes les seances de tous les comptes mises
+  //    bout a bout, au pas qu'on choisit. Ce qu'elle montre de plus qu'un
+  //    total, c'est la descente : d'ou elle part et si elle est rattrapee.
+  const E=S.equity, D=E.dd;
+  const segV=function(v,t){
+    return '<button type="button" class="acc-seg-b'+(statsVue===v?' on':'')+'" '
+      +'aria-pressed="'+(statsVue===v)+'" onclick="statsVueSet(\''+v+'\')">'+t+'</button>';
+  };
+  h+='<div class="section-title">Courbe globale</div>'
+    +'<div class="acc-bar"><div class="acc-seg"><span>Pas</span>'
+      +segV('jour','Jour')+segV('semaine','Semaine')+segV('mois','Mois')+'</div></div>'
+    +'<div id="st-chart" class="st-chart"></div>';
+  h+='<div class="kpi-grid fc-kpi">'
+    +kpi('Sommet atteint',chFmt(E.sommet),E.sommet>0?'green':'',
+        E.sommetD?'le '+jf(E.sommetD):'Aucune s\u00e9ance dat\u00e9e')
+    +kpi('Pire descente',D?chFmt(-D.mt):'\u2014',D?'red':'',
+        D?('depuis '+chFmt(D.picVal)+' atteint le '+jf(D.de)+', creux le '+jf(D.bas))
+         :'La courbe n\u2019est jamais redescendue')
+    +kpi('Dur\u00e9e de la descente',D&&D.jours!=null?D.jours+' j':'\u2014','',
+        D?(D.resorbe?'r\u00e9sorb\u00e9e le '+jf(D.fin):'toujours en cours'):'\u2014')
+    +kpi('Journ\u00e9es sous le sommet',E.sousLeHaut+' / '+E.courbe.length,'',
+        E.courbe.length?Math.round(E.sousLeHaut/E.courbe.length*100)+' % du temps':'\u2014')
+    +'</div>';
+
+  // ── La qualite du resultat. Un net positif ne dit pas si la methode
+  //    tient : le profit factor et la concentration, eux, le disent.
+  const Q=S.qual;
+  h+='<div class="section-title">Qualit\u00e9 de la performance</div>';
+  h+= Q.n
+    ? '<div class="kpi-grid fc-kpi">'
+      +kpi('Profit factor',Q.pf==null?'\u2014':nb(Q.pf,2),
+          Q.pf==null?'':Q.pf>=1.5?'green':Q.pf>=1?'':'red',
+          chFmt(Q.gains)+' de gains contre '+chFmt(Q.pertes)+' de pertes')
+      +kpi('Gain moyen / perte moyenne',Q.ratio==null?'\u2014':nb(Q.ratio,2),
+          Q.ratio==null?'':Q.ratio>=1?'green':'red',
+          chFmt(Q.gainMoy)+' contre '+chFmt(Q.perteMoy))
+      +kpi('Esp\u00e9rance par s\u00e9ance',chFmt(Q.esper),
+          Q.esper>0?'green':Q.esper<0?'red':'','sur '+Q.n+' s\u00e9ance'+(Q.n>1?'s':''))
+      +kpi('S\u00e9ances positives',Q.taux==null?'\u2014':Math.round(Q.taux)+' %',
+          Q.taux!=null&&Q.taux>=50?'green':Q.taux!=null?'red':'',
+          Q.pos+' positives \u00b7 '+Q.neg+' n\u00e9gatives'+(Q.nul?' \u00b7 '+Q.nul+' nulles':''))
+      +'</div>'
+      +(Q.n80!=null
+        ? '<div class="st-leg"><b>'+Q.n80+' s\u00e9ance'+(Q.n80>1?'s':'')+'</b> sur '+Q.pos
+          +' font 80 % de tes gains'
+          +(Q.top3!=null?', et les trois meilleures en font <b>'+Math.round(Q.top3)+' %</b>':'')
+          +'. Meilleure s\u00e9ance '+chFmt(Q.meilleure)+', pire '+chFmt(Q.pireS)+'.</div>'
+        : '')
+    : '<div class="st-vide">Aucune s\u00e9ance saisie</div>';
 
   // ── Les jours de la semaine. Les cinq seances d'abord ; le samedi
   //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
@@ -8544,9 +8828,60 @@ function renderStats(){
         +'<span><b>'+j.pos+'</b>positive'+(j.pos>1?'s':'')+'</span>'
         +'<span><b>'+j.neg+'</b>négative'+(j.neg>1?'s':'')+'</span>'
         +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
-        +'<span><b>'+(j.noteN?(Math.round(j.notes/j.noteN*10)/10):'—')+'</b>note moy.</span>'
+        +'<span><b>'+(j.noteN?nb(j.notes/j.noteN,1):'—')+'</b>note moy.</span>'
       +'</div></div>';
   }).join('')+'</div>';
+
+  // ── Ce qui suit une perte. Le revenge trading ne se declare pas, il
+  //    se mesure : la journee d'apres, comparee a la journee d'apres un gain.
+  const C=S.chrono, AP=C.apres.perte, AG=C.apres.gain;
+  const carteSuite=function(titre,A,sous){
+    if(!A.n)
+      return '<div class="st-c off"><div class="st-c-h"><b>'+titre+'</b></div>'
+        +'<div class="st-c-n">Pas encore assez de journ\u00e9es pour le dire</div></div>';
+    const m=A.som/A.n;
+    return '<div class="st-c '+(m>0?'ok':m<0?'ko':'mid')+'">'
+      +'<div class="st-c-h"><b>'+titre+'</b>'
+        +'<span class="st-c-t">'+chFmt(m)+'</span></div>'
+      +'<div class="st-c-m">'
+        +'<span><b>'+A.n+'</b>fois</span>'
+        +'<span><b class="ok">'+A.pos+'</b>positive'+(A.pos>1?'s':'')+'</span>'
+        +'<span><b class="ko">'+A.neg+'</b>n\u00e9gative'+(A.neg>1?'s':'')+'</span>'
+      +'</div>'
+      +'<div class="st-c-f">'
+        +'<span>Total <b class="'+(A.som>0?'ok':A.som<0?'ko':'')+'">'+chFmt(A.som)+'</b></span>'
+        +'<span>R\u00e9ussite <b>'+Math.round(A.pos/A.n*100)+' %</b></span>'
+      +'</div>'
+      +'<div class="st-c-n">'+sous+'</div></div>';
+  };
+  h+='<div class="section-title">Ce qui suit une perte</div>';
+  const mp=AP.n?AP.som/AP.n:null, mg=AG.n?AG.som/AG.n:null;
+  if(mp!=null&&mg!=null)
+    h+='<div class="st-leg">Apr\u00e8s une journ\u00e9e perdante tu fais <b>'+chFmt(mp)
+      +'</b> en moyenne, apr\u00e8s une gagnante <b>'+chFmt(mg)+'</b> \u2014 soit '
+      +chFmt(Math.abs(mp-mg))+(mp<mg?' de moins':' de plus')
+      +'. Ta journ\u00e9e moyenne, elle, vaut '+chFmt(C.moy)+'.</div>';
+  h+='<div class="st-grid">'
+    +carteSuite('Apr\u00e8s une journ\u00e9e perdante',AP,
+        'Ce que rapporte ta prochaine journ\u00e9e saisie')
+    +carteSuite('Apr\u00e8s une journ\u00e9e gagnante',AG,
+        'Le m\u00eame calcul, de l\u2019autre c\u00f4t\u00e9')
+    +'<div class="st-c'+(C.jours?'':' off')+'">'
+      +'<div class="st-c-h"><b>S\u00e9ries et extr\u00eames</b>'
+        +'<span class="st-c-t">'+C.jours+'<em class="st-u">journ\u00e9es</em></span></div>'
+      +'<div class="st-c-m">'
+        +'<span><b class="ok">'+C.serie.gain+'</b>d\u2019affil\u00e9e au vert</span>'
+        +'<span><b class="ko">'+C.serie.perte+'</b>d\u2019affil\u00e9e au rouge</span>'
+        +'<span><b>'+chFmt(C.moy)+'</b>par journ\u00e9e</span>'
+      +'</div>'
+      +'<div class="st-c-f">'
+        +'<span>Meilleure <b class="ok">'+(C.meilleur?chFmt(C.meilleur.v):'\u2014')+'</b>'
+          +(C.meilleur?'<u>'+jf(C.meilleur.d)+'</u>':'')+'</span>'
+        +'<span>Pire <b class="ko">'+(C.pire?chFmt(C.pire.v):'\u2014')+'</b>'
+          +(C.pire?'<u>'+jf(C.pire.d)+'</u>':'')+'</span>'
+      +'</div>'
+      +'<div class="st-c-n">Une journ\u00e9e = tous les comptes du jour r\u00e9unis</div></div>'
+    +'</div>';
 
   // ── Les prop firms : ou l'on passe, ou l'on crame, et a quelle vitesse.
   h+='<div class="section-title">Par prop firm <span class="sec-count">'+S.firmes.length+'</span></div>';
@@ -8573,6 +8908,44 @@ function renderStats(){
       }).join('')+'</div>'
     : '<div class="st-vide">Aucune prop firm renseignée sur tes comptes</div>';
 
+  // ── L'argent reel. Le P&L dans un compte n'est pas de l'argent : seuls
+  //    les frais payes et les payouts encaisses le sont.
+  const M=S.argent;
+  h+='<div class="section-title">Le vrai co\u00fbt, le vrai gain '
+    +'<span class="sec-count">'+M.firmes.length+'</span></div>';
+  h+= (M.nDep||M.nPay)
+    ? '<div class="kpi-grid fc-kpi">'
+      +kpi('D\u00e9pens\u00e9 en challenges',chFmt(M.dep),'',
+          M.nDep+' achat'+(M.nDep>1?'s':'')+(M.nDep?' \u00b7 '+chFmt(M.coutMoy)+' en moyenne':''))
+      +kpi('Encaiss\u00e9 en payouts',chFmt(M.pay),M.pay>0?'green':'',
+          M.nPay+' versement'+(M.nPay>1?'s':'')+(M.nPay?' \u00b7 '+chFmt(M.payMoy)+' en moyenne':''))
+      +kpi('Net r\u00e9el',chFmt(M.net),M.net>0?'green':M.net<0?'red':'',
+          M.net>=0?'tu es en b\u00e9n\u00e9fice':'reste '+chFmt(-M.net)+' \u00e0 encaisser')
+      +kpi('Retour sur investissement',
+          M.roi==null?'\u2014':(M.roi>0?'+':'')+Math.round(M.roi)+' %',
+          M.roi==null?'':M.roi>0?'green':'red',
+          M.couvre!=null?'un payout moyen couvre '+nb(M.couvre,1)+' challenge'+(M.couvre>1?'s':''):'\u2014')
+      +'</div>'
+      +'<div class="st-grid">'+M.firmes.map(function(F){
+        const r=F.roi, cls=r==null?'':r>0?'ok':r<0?'ko':'mid';
+        return '<div class="st-c '+cls+'">'
+          +'<div class="st-c-h"><b>'+esc(F.nom)+'</b>'
+            +'<span class="st-c-t">'+(r==null?'\u2014':(r>0?'+':'')+Math.round(r)+' %')+'</span></div>'
+          +'<div class="st-c-m">'
+            +'<span><b class="ko">'+chFmt(F.dep)+'</b>d\u00e9pens\u00e9</span>'
+            +'<span><b class="ok">'+chFmt(F.pay)+'</b>encaiss\u00e9</span>'
+            +'<span><b class="'+(F.net>0?'ok':F.net<0?'ko':'')+'">'+chFmt(F.net)+'</b>net r\u00e9el</span>'
+          +'</div>'
+          +'<div class="st-c-f">'
+            +'<span><b>'+F.nDep+'</b> challenge'+(F.nDep>1?'s':'')+' achet\u00e9'+(F.nDep>1?'s':'')+'</span>'
+            +'<span><b>'+F.nPay+'</b> payout'+(F.nPay>1?'s':'')+'</span>'
+            +'<span><b class="ok">'+F.passes+'</b> valid\u00e9'+(F.passes>1?'s':'')+'</span>'
+          +'</div>'
+          +(F.nPay?'':'<div class="st-c-n">Aucun payout \u2014 tout ce qui est pay\u00e9 est encore \u00e0 r\u00e9cup\u00e9rer</div>')
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Aucune d\u00e9pense ni payout saisis \u2014 c\u2019est la comptabilit\u00e9 qui les alimente</div>';
+
   // ── Les tailles de compte.
   h+='<div class="section-title">Par taille de compte</div>';
   h+=S.tailles.length
@@ -8598,14 +8971,14 @@ function renderStats(){
   const mk=Object.keys(S.mois).filter(function(k){return S.mois[k].noteN>0}).sort();
   h+='<div class="section-title">Notation des séances</div>';
   h+='<div class="st-note">'
-    +'<div class="st-note-g"><div class="st-note-v">'+(S.note==null?'—':(Math.round(S.note*10)/10))
+    +'<div class="st-note-g"><div class="st-note-v">'+(S.note==null?'—':nb(S.note,1))
       +'<em>/10</em></div><div class="st-note-l">Moyenne depuis le début</div>'
       +'<div class="st-note-s">'+(S.noteN?S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note')+'</div></div>'
     +'<div class="st-note-j">'+[1,2,3,4,5].map(function(i){
         const j=S.jours[i], v=j.noteN?j.notes/j.noteN:null;
         return '<div class="st-nj'+(v==null?' off':'')+'">'
           +'<div class="st-nj-b"><i style="height:'+(v==null?0:v*10).toFixed(0)+'%"></i></div>'
-          +'<b>'+(v==null?'—':Math.round(v*10)/10)+'</b><span>'+JOURS_ABR[i]+'</span></div>';
+          +'<b>'+(v==null?'—':nb(v,1))+'</b><span>'+JOURS_ABR[i]+'</span></div>';
       }).join('')+'</div>'
     +'</div>';
   h+=mk.length
@@ -8613,7 +8986,7 @@ function renderStats(){
         const m=S.mois[k], v=m.notes/m.noteN;
         return '<div class="st-m"><span class="st-m-l">'+esc(monthLabel(k))+'</span>'
           +'<div class="st-m-b"><i style="width:'+(v*10).toFixed(1)+'%"></i></div>'
-          +'<b class="'+(v>=7?'ok':v<4?'ko':'')+'">'+(Math.round(v*10)/10)+'</b>'
+          +'<b class="'+(v>=7?'ok':v<4?'ko':'')+'">'+nb(v,1)+'</b>'
           +'<u>'+m.noteN+' séance'+(m.noteN>1?'s':'')+'</u></div>';
       }).join('')+'</div>'
     : '<div class="st-vide">Aucune séance notée — la note se met sur la fiche d’un compte, journée par journée</div>';
@@ -8651,13 +9024,12 @@ function renderStats(){
         +'<div class="st-c-n">Aucun compte cram\u00e9 \u2014 rien \u00e0 analyser de ce c\u00f4t\u00e9</div></div>';
     const s=C.seances, c=C.cal;
     const mx=Math.max(1,...C.tranches.map(function(t){return t.n}));
-    const un=function(v){return Math.round(v*10)/10};
     return '<div class="st-c ko">'
       +'<div class="st-c-h"><b>'+titre+'</b><span class="st-c-t">'
-        +(s?un(s.moy):'\u2014')+'<em class="st-u">s\u00e9ances</em></span></div>'
+        +(s?nb(s.moy,1):'\u2014')+'<em class="st-u">s\u00e9ances</em></span></div>'
       +'<div class="st-c-m">'
         +'<span><b class="ko">'+C.total+'</b>cram\u00e9'+(C.total>1?'s':'')+'</span>'
-        +'<span><b>'+(s?un(s.med):'\u2014')+'</b>m\u00e9diane</span>'
+        +'<span><b>'+(s?nb(s.med,1):'\u2014')+'</b>m\u00e9diane</span>'
         +'<span><b>'+(c?Math.round(c.moy)+' j':'\u2014')+'</b>en calendrier</span>'
       +'</div>'
       +'<div class="st-tr">'+C.tranches.map(function(t){
@@ -8676,6 +9048,28 @@ function renderStats(){
   h+='<div class="section-title">Apr\u00e8s combien de s\u00e9ances je crame</div>';
   h+='<div class="st-grid">'+cr('Challenges',S.cramage.challenge)
     +cr('Comptes financ\u00e9s',S.cramage.funded)+'</div>';
+
+  // Et quel jour de la semaine ils se jouent : le jour ou l'on crame le
+  // plus n'est pas forcement celui ou l'on perd le plus d'argent.
+  const JJ=S.jalJour, jTot=[1,2,3,4,5].reduce(function(a,i){return a+JJ[i].crame},0);
+  const jMax=Math.max(1,...[1,2,3,4,5].map(function(i){return Math.max(JJ[i].crame,JJ[i].valide)}));
+  var jPire=null;
+  [1,2,3,4,5].forEach(function(i){if(jPire===null||JJ[i].crame>JJ[jPire].crame)jPire=i});
+  h+='<div class="st-note st-jal">'
+    +'<div class="st-note-g"><div class="st-note-v">'
+      +(jTot&&JJ[jPire].crame?JOURS_SEM[jPire]:'\u2014')+'</div>'
+      +'<div class="st-note-l">Le jour o\u00f9 tu crames le plus</div>'
+      +'<div class="st-note-s">'+(jTot
+        ? JJ[jPire].crame+' compte'+(JJ[jPire].crame>1?'s':'')+' sur '+jTot
+          +' \u00b7 '+Math.round(JJ[jPire].crame/jTot*100)+' % des cramages'
+        : 'Aucun compte cram\u00e9 \u00e0 une date fiable')+'</div></div>'
+    +'<div class="st-note-j">'+[1,2,3,4,5].map(function(i){
+      const J2=JJ[i];
+      return '<div class="st-nj'+(J2.crame||J2.valide?'':' off')+'">'
+        +'<div class="st-nj-b"><i style="height:'+(J2.crame/jMax*100).toFixed(0)+'%"></i></div>'
+        +'<b>'+J2.crame+'</b><span>'+JOURS_ABR[i]+'</span>'
+        +'<u>'+J2.valide+' valid\u00e9'+(J2.valide>1?'s':'')+'</u></div>';
+    }).join('')+'</div></div>';
 
   // ── Et surtout : a quelle distance du but. Cramer a deux doigts de
   //    valider et cramer des le depart ne se corrigent pas pareil.
@@ -8697,6 +9091,21 @@ function renderStats(){
     : '<div class="st-vide">Aucun challenge cram\u00e9 avec un objectif renseign\u00e9</div>';
 
   host.innerHTML=h;
+
+  // Le graphique se dessine apres coup : il mesure ses etiquettes sur
+  // l'ecran, et il lui faut donc un hote deja pose dans la page.
+  const B=statsBuckets(S.parJour,statsVue);
+  const pas=statsVue==='jour'?'Journ\u00e9e':statsVue==='mois'?'Mois':'Semaine';
+  const tot=Object.keys(S.parJour).length;
+  const coupe=statsVue==='jour'&&tot>60;
+  renderMoneyChart('st-chart',B,
+    tot+' journ\u00e9e'+(tot>1?'s':'')+' saisie'+(tot>1?'s':'')
+      +(coupe?' \u2014 les 60 derni\u00e8res affich\u00e9es':'')
+      +' \u00b7 tous comptes confondus',
+    {unite:pas,simple:false,
+     labels:{flux:'Gains et pertes par '+pas.toLowerCase(),up:'Gains',down:'Pertes',
+             cum:'\u00c9quity cumul\u00e9e'},
+     vide:'La courbe appara\u00eetra d\u00e8s la premi\u00e8re s\u00e9ance dat\u00e9e'});
 }
 function renderGoals(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
