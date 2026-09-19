@@ -727,6 +727,89 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .st-nj u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;
   color:rgba(232,222,196,.3);white-space:nowrap}
 
+/* La carte des seances. L'echelle est divergente : deux teintes opposees,
+   un gris neutre au milieu, quatre paliers de chaque cote. Les teintes
+   composees sur le fond montent en clarte sans jamais redescendre — c'est
+   ce qui rend l'intensite lisible comme une quantite. */
+.hm{position:relative;margin-bottom:30px}
+.hm-grid{display:grid;grid-template-columns:74px repeat(var(--c),minmax(40px,92px)) 104px;
+  gap:3px;align-items:center;justify-content:start}
+.hm-hd{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;color:rgba(232,222,196,.35);text-align:center;padding-bottom:3px}
+.hm-hd.end{text-align:right}
+.hm-sem{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.4);
+  white-space:nowrap}
+.hm-c{height:30px;border-radius:2px;background:#161514;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);
+  transition:transform .14s var(--e-out),box-shadow .14s var(--e-out)}
+.hm-c[data-t]{cursor:default}
+.hm-c[data-t]:hover{transform:scale(1.09);box-shadow:inset 0 0 0 1px rgba(243,220,138,.55)}
+.hm-c.vide{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)}
+.hm-c.g1,.hm-leg i.g1{background:#0b2522}
+.hm-c.g2,.hm-leg i.g2{background:#0b433e}
+.hm-c.g3,.hm-leg i.g3{background:#0c655c}
+.hm-c.g4,.hm-leg i.g4{background:#0d897e}
+.hm-c.p1,.hm-leg i.p1{background:#361616}
+.hm-c.p2,.hm-leg i.p2{background:#662325}
+.hm-c.p3,.hm-leg i.p3{background:#9b3336}
+.hm-c.p4,.hm-leg i.p4{background:#d34347}
+.hm-c.z,.hm-leg i.z{background:#161514}
+.hm-net{font-family:'Share Tech Mono',monospace;font-size:11.5px;text-align:right;
+  color:rgba(232,222,196,.4);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-net.up{color:#3FBF7F}
+.hm-net.down{color:var(--red)}
+.hm-leg{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px;
+  font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(232,222,196,.35)}
+.hm-leg i{width:17px;height:11px;border-radius:2px;display:inline-block}
+.hm-leg span{margin:0 5px}
+.hm-leg em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  letter-spacing:0;text-transform:none;color:rgba(232,222,196,.28);margin-left:10px}
+.hm-tip{position:absolute;left:0;top:0;pointer-events:none;opacity:0;
+  transition:opacity .13s var(--e-out);z-index:6;white-space:nowrap;
+  background:rgba(10,9,8,.97);box-shadow:0 0 0 1px var(--hud-border),0 10px 28px rgba(0,0,0,.6);
+  border-radius:3px;padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:var(--text)}
+.hm-tip.on{opacity:1}
+
+/* Les deux semaines qu'on ouvre : le chiffre, puis ce qui l'a fait. */
+.st-sem-g{grid-template-columns:repeat(auto-fit,minmax(324px,1fr))}
+.st-sem-d{font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:rgba(232,222,196,.35);margin:-4px 0 11px}
+.st-sem-l{display:flex;flex-direction:column;gap:2px;margin-bottom:11px}
+.st-sem-r{display:grid;grid-template-columns:86px minmax(0,1fr) 26px 78px;align-items:center;gap:9px;
+  padding:4px 7px;border-radius:2px;background:rgba(255,255,255,.022)}
+.st-sem-r time{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:rgba(232,222,196,.42)}
+.st-sem-r > span{font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:.7px;
+  color:rgba(232,222,196,.62);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-sem-r i{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  text-align:center;border-radius:2px;background:rgba(255,255,255,.05);color:var(--text)}
+.st-sem-r i.slo{color:var(--red);background:rgba(229,72,77,.13)}
+.st-sem-r i.smi{color:var(--gold-lit);background:rgba(212,175,55,.13)}
+.st-sem-r i.shi{color:#3FBF7F;background:rgba(63,191,127,.13)}
+.st-sem-r i.vide{color:rgba(232,222,196,.25);background:transparent}
+.st-sem-r b{font-family:'Share Tech Mono',monospace;font-size:11.5px;font-weight:400;
+  text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.st-sem-r b.up{color:#3FBF7F}
+.st-sem-r b.down{color:var(--red)}
+.st-sem-plus{font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.3);padding:4px 7px}
+
+/* Le jour d'ouverture : la barre compte les comptes, le chiffre dit leur
+   taux de reussite. */
+.st-ouv{margin-bottom:12px}
+.st-ouv .st-note-g{background:linear-gradient(150deg,rgba(63,191,127,.1),rgba(0,0,0,.34) 62%)}
+.st-ouv .st-note-v{font-size:26px;color:#3FBF7F;letter-spacing:1.5px;
+  font-family:var(--font-display);font-weight:700;text-transform:uppercase}
+.st-ouv .st-nj-b i{background:linear-gradient(180deg,rgba(212,175,55,.85),rgba(212,175,55,.35))}
+.st-ouv .st-nj b{font-size:13px}
+
+@media(max-width:760px){
+  .hm-grid{grid-template-columns:52px repeat(var(--c),minmax(0,1fr)) 68px;gap:2px}
+  .hm-c{height:24px}
+  .hm-sem,.hm-net{font-size:9px}
+  .st-sem-r{grid-template-columns:72px minmax(0,1fr) 24px 68px;gap:7px}
+}
+
 .st-vide{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
   padding:32px 20px;margin-bottom:30px;border:1px dashed var(--hud-border);border-radius:4px;
   font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
@@ -8519,6 +8602,17 @@ function statsCalc(){
   // vient de noter ; ici c'est la seance d'APRES, rangee selon la note de
   // celle d'avant — une note qui voit venir n'est plus un ressenti, c'est
   // un feu rouge.
+  // Combien de comptes menes le meme jour, et ce que ca change.
+  const paral=[{l:'Un seul compte',n:0,som:0,pos:0,seances:0},
+               {l:'Deux comptes',n:0,som:0,pos:0,seances:0},
+               {l:'Trois comptes',n:0,som:0,pos:0,seances:0},
+               {l:'Quatre comptes et plus',n:0,som:0,pos:0,seances:0}];
+  // Le jour de la semaine ou un compte a ete ouvert, croise avec son sort.
+  // Ici pas de report du dimanche : acheter un challenge n'est pas trader,
+  // ca se fait le jour qu'on veut.
+  const ouvJour=[0,1,2,3,4,5,6].map(function(){return {n:0,passes:0,crames:0,actifs:0}});
+  // Toutes les seances datees, pour pouvoir decortiquer une semaine.
+  const seancesToutes=[];
   const apresNote=[
     {l:'1 \u00e0 3',sub:'une s\u00e9ance que tu as mal v\u00e9cue',n:0,som:0,pos:0,neg:0},
     {l:'4 \u00e0 6',sub:'une s\u00e9ance sans relief',n:0,som:0,pos:0,neg:0},
@@ -8569,9 +8663,10 @@ function statsCalc(){
         // dimanche ouvre la semaine, elle se range donc avec le lundi.
         var wd=dt.getDay(); if(wd===0)wd=1;
         bucket(jours[wd],pl,sc);
-        if(!parJour[iso])parJour[iso]={net:0,n:0};
-        parJour[iso].net+=pl; parJour[iso].n++;
+        if(!parJour[iso])parJour[iso]={net:0,n:0,cpt:{}};
+        parJour[iso].net+=pl; parJour[iso].n++; parJour[iso].cpt[nom]=1;
         suiteC.push({iso:iso,pl:pl,sc:sc});
+        seancesToutes.push({iso:iso,compte:a.displayName||nom,phase:ph,pl:pl,sc:sc});
         const mk=iso.slice(0,7);
         if(!mois[mk])mois[mk]=vide();
         bucket(mois[mk],pl,sc);
@@ -8600,6 +8695,14 @@ function statsCalc(){
     }
     if(etat==='passed'&&milestoneOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
+    }
+    if(milestoneOK(a.createdAt)){
+      const t=new Date(String(a.createdAt).slice(0,10)+'T00:00:00');
+      if(!isNaN(t)){
+        const O=ouvJour[t.getDay()];
+        O.n++;
+        if(etat==='passed')O.passes++; else if(etat==='blown')O.crames++; else O.actifs++;
+      }
     }
 
     if(etat==='blown'){
@@ -8695,6 +8798,15 @@ function statsCalc(){
     moy:isos.length?netDate/isos.length:0,
     meilleur:meilleurJ?{d:meilleurJ,v:parJour[meilleurJ].net}:null,
     pire:pireJ?{d:pireJ,v:parJour[pireJ].net}:null};
+
+  // ── Mener plusieurs comptes le meme jour : est-ce que ca rapporte, ou
+  //    est-ce que se disperser coute ?
+  isos.forEach(function(k){
+    const J2=parJour[k], nc=Object.keys(J2.cpt||{}).length||1;
+    const P2=paral[Math.min(nc,4)-1];
+    P2.n++; P2.som+=J2.net; P2.seances+=J2.n;
+    if(J2.net>0)P2.pos++;
+  });
 
   // ── La qualite du resultat : ce que rapporte une seance gagnante contre
   //    ce que coute une perdante, et si le total tient a quelques coups.
@@ -8801,6 +8913,9 @@ function statsCalc(){
   return {jours:jours,mois:mois,tailles:listeT,
     notes:notes,position:posAgg,parJour:parJour,apresNote:apresNote,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
+    // « seances » compte deja les seances plus bas : la liste porte donc un
+    // autre nom, sinon la seconde cle effacerait la premiere sans un mot.
+    paral:paral,ouvJour:ouvJour,listeSeances:seancesToutes,
     // « crames » est deja pris plus bas par le nombre de comptes perdus :
     // deux cles du meme nom, et la seconde efface la premiere sans un mot.
     cramage:{challenge:cramStat(crames.challenge),funded:cramStat(crames.funded)},
@@ -8872,6 +8987,86 @@ function statsBuckets(parJour,mode){
   }
   return out;
 }
+/* Une seance du dimanche ouvre la semaine : elle se range avec le lundi,
+   ici comme partout ailleurs dans les statistiques. */
+function semaineDe(iso){
+  const d=new Date(iso+'T00:00:00');
+  if(isNaN(d))return '';
+  if(d.getDay()===0)d.setDate(d.getDate()+1);
+  return mondayOf(d);
+}
+function libSemaine(k){
+  const d=new Date(k+'T00:00:00'), e=new Date(d);
+  e.setDate(e.getDate()+WEEK_DAYS-1);
+  return 'Semaine du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})
+    +' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+}
+function statsSemaines(parJour){
+  const par={};
+  Object.keys(parJour).forEach(function(k){
+    const lun=semaineDe(k); if(!lun)return;
+    const d=new Date(k+'T00:00:00');
+    if(d.getDay()===0)d.setDate(d.getDate()+1);
+    const w=d.getDay();
+    if(!par[lun])par[lun]={lundi:lun,net:0,n:0,jours:{}};
+    const W=par[lun];
+    W.net+=parJour[k].net; W.n+=parJour[k].n;
+    if(!W.jours[w])W.jours[w]={net:0,n:0,isos:[]};
+    W.jours[w].net+=parJour[k].net; W.jours[w].n+=parJour[k].n; W.jours[w].isos.push(k);
+  });
+  return par;
+}
+/* La carte des seances : une ligne par semaine, une case par jour ouvre.
+   Les paliers de couleur sortent des quartiles et non du maximum — une
+   seule journee enorme ecraserait sinon toutes les autres dans la meme
+   teinte pale, et la carte ne dirait plus rien. */
+function statsHeat(parJour){
+  const par=statsSemaines(parJour);
+  const cles=Object.keys(par).sort();
+  if(!cles.length)return null;
+  const samedi=cles.some(function(k){return !!par[k].jours[6]});
+  const cols=samedi?[1,2,3,4,5,6]:[1,2,3,4,5];
+  const vals=[];
+  cles.forEach(function(k){cols.forEach(function(w){
+    const c=par[k].jours[w];
+    if(c&&c.net)vals.push(Math.abs(c.net));
+  })});
+  vals.sort(function(a,b){return a-b});
+  const q=function(f){return vals.length?vals[Math.min(vals.length-1,Math.floor(vals.length*f))]:0};
+  const seuils=[q(0.25),q(0.5),q(0.75)];
+  const pas=function(v){
+    v=Math.abs(v);
+    return v<=seuils[0]?1:(v<=seuils[1]?2:(v<=seuils[2]?3:4));
+  };
+  const lignes=[];
+  var d=new Date(cles[0]+'T00:00:00');
+  const fin=new Date(cles[cles.length-1]+'T00:00:00');
+  while(d<=fin){
+    const k=isoDay(d);
+    lignes.push(par[k]||{lundi:k,net:0,n:0,jours:{}});
+    d.setDate(d.getDate()+7);
+  }
+  return {par:par,lignes:lignes,cols:cols,seuils:seuils,pas:pas};
+}
+/* L'infobulle de la carte : une seule, deplacee sous le curseur. Chaque
+   case porte aussi son texte en « title », pour qui n'a pas de souris. */
+function statsHeatLier(){
+  const box=document.querySelector('#stats-host .hm');
+  if(!box)return;
+  const tip=box.querySelector('.hm-tip');
+  if(!tip)return;
+  box.addEventListener('mousemove',function(e){
+    const c=e.target.closest?e.target.closest('.hm-c[data-t]'):null;
+    if(!c){tip.classList.remove('on');return}
+    tip.textContent=c.getAttribute('data-t');
+    const r=box.getBoundingClientRect(), b=c.getBoundingClientRect();
+    const x=b.left-r.left+b.width/2-tip.offsetWidth/2;
+    tip.style.left=Math.max(2,Math.min(r.width-tip.offsetWidth-2,x))+'px';
+    tip.style.top=Math.max(0,b.top-r.top-tip.offsetHeight-7)+'px';
+    tip.classList.add('on');
+  });
+  box.addEventListener('mouseleave',function(){tip.classList.remove('on')});
+}
 function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
@@ -8930,6 +9125,101 @@ function renderStats(){
     +kpi('Journ\u00e9es sous le sommet',E.sousLeHaut+' / '+E.courbe.length,'',
         E.courbe.length?Math.round(E.sousLeHaut/E.courbe.length*100)+' % du temps':'\u2014')
     +'</div>';
+
+  // ── La carte des seances : une annee de trading en un coup d'oeil.
+  //    Les trous s'y voient autant que les bonnes passes.
+  const HM=statsHeat(S.parJour);
+  h+='<div class="section-title">Carte des s\u00e9ances</div>';
+  if(HM){
+    const cel=function(L,w){
+      const c=L.jours[w];
+      if(!c)return '<div class="hm-c vide"></div>';
+      const cl=c.net>0?('g'+HM.pas(c.net)):(c.net<0?('p'+HM.pas(c.net)):'z');
+      const d=new Date(c.isos[0]+'T00:00:00');
+      const t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
+        +' \u00b7 '+chFmt(c.net)+' \u00b7 '+c.n+' s\u00e9ance'+(c.n>1?'s':'');
+      return '<div class="hm-c '+cl+'" data-t="'+esc(t)+'" title="'+esc(t)+'"></div>';
+    };
+    h+='<div class="hm">'
+      +'<div class="hm-grid" style="--c:'+HM.cols.length+'">'
+        +'<div class="hm-hd"></div>'
+        +HM.cols.map(function(w){return '<div class="hm-hd">'+JOURS_ABR[w]+'</div>'}).join('')
+        +'<div class="hm-hd end">Semaine</div>'
+        +HM.lignes.map(function(L){
+          const d=new Date(L.lundi+'T00:00:00');
+          return '<div class="hm-sem">'+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</div>'
+            +HM.cols.map(function(w){return cel(L,w)}).join('')
+            +'<div class="hm-net '+(L.net>0?'up':(L.net<0?'down':''))+'">'
+              +(L.n?chFmt(L.net):'\u2014')+'</div>';
+        }).join('')
+      +'</div>'
+      +'<div class="hm-leg"><span>Perte</span>'
+        +[4,3,2,1].map(function(i){return '<i class="p'+i+'"></i>'}).join('')
+        +'<i class="z"></i>'
+        +[1,2,3,4].map(function(i){return '<i class="g'+i+'"></i>'}).join('')
+        +'<span>Gain</span>'
+        +'<em>paliers \u00e0 '+chFmt(HM.seuils[0])+' \u00b7 '+chFmt(HM.seuils[1])
+        +' \u00b7 '+chFmt(HM.seuils[2])+'</em></div>'
+      +'<div class="hm-tip"></div></div>';
+  } else h+='<div class="st-vide">Aucune s\u00e9ance dat\u00e9e \u00e0 poser sur la carte</div>';
+
+  // ── Les deux semaines qui comptent, avec ce qui les a faites.
+  h+='<div class="section-title">La meilleure et la pire semaine</div>';
+  // Une seance du dimanche porte sa vraie date mais compte pour la semaine
+  // qu'elle ouvre : sans un mot, « dim. 9 aout » dans la semaine du 10 se
+  // lirait comme une erreur.
+  if((S.listeSeances||[]).some(function(x){
+      const d=new Date(x.iso+'T00:00:00');return !isNaN(d)&&d.getDay()===0}))
+    h+='<div class="st-leg">Une s\u00e9ance du dimanche garde sa date mais compte pour la '
+      +'semaine qu\u2019elle ouvre \u2014 les march\u00e9s sont ferm\u00e9s ce jour-l\u00e0.</div>';
+  if(HM){
+    const par=HM.par;
+    const cles=Object.keys(par).filter(function(k){return par[k].n>0});
+    var kb=null,kp=null;
+    cles.forEach(function(k){
+      if(kb===null||par[k].net>par[kb].net)kb=k;
+      if(kp===null||par[k].net<par[kp].net)kp=k;
+    });
+    const carteSem=function(titre,k,cls,vide){
+      if(!k)return '<div class="st-c off"><div class="st-c-h"><b>'+titre+'</b></div>'
+        +'<div class="st-c-n">'+vide+'</div></div>';
+      const W=par[k];
+      const lst=(S.listeSeances||[]).filter(function(x){return semaineDe(x.iso)===k})
+        .sort(function(a2,b2){return a2.iso<b2.iso?-1:(a2.iso>b2.iso?1:0)});
+      var sn=0,nn=0,pos=0,neg=0;
+      lst.forEach(function(x){
+        if(x.sc>0){sn+=x.sc;nn++}
+        if(x.pl>0)pos++; else if(x.pl<0)neg++;
+      });
+      return '<div class="st-c '+cls+'">'
+        +'<div class="st-c-h"><b>'+titre+'</b>'
+          +'<span class="st-c-t">'+chFmt(W.net)+'</span></div>'
+        +'<div class="st-sem-d">'+esc(libSemaine(k))+'</div>'
+        +'<div class="st-c-m">'
+          +'<span><b>'+lst.length+'</b>s\u00e9ance'+(lst.length>1?'s':'')+'</span>'
+          +'<span><b class="ok">'+pos+'</b>positive'+(pos>1?'s':'')+'</span>'
+          +'<span><b class="ko">'+neg+'</b>n\u00e9gative'+(neg>1?'s':'')+'</span>'
+        +'</div>'
+        +'<div class="st-sem-l">'+lst.slice(0,12).map(function(x){
+            const d=new Date(x.iso+'T00:00:00');
+            return '<div class="st-sem-r">'
+              +'<time>'+d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+'</time>'
+              +'<span>'+esc(x.compte)+'</span>'
+              +(x.sc?'<i class="s'+(x.sc<=3?'lo':(x.sc<=6?'mi':'hi'))+'">'+x.sc+'</i>':'<i class="vide">\u2014</i>')
+              +'<b class="'+(x.pl>0?'up':(x.pl<0?'down':''))+'">'+chFmt(x.pl)+'</b></div>';
+          }).join('')
+          +(lst.length>12?'<div class="st-sem-plus">+ '+(lst.length-12)+' autres s\u00e9ances</div>':'')
+        +'</div>'
+        +'<div class="st-c-f">'
+          +'<span>Note moyenne <b>'+(nn?nb(sn/nn,1):'\u2014')+'</b></span>'
+          +'<span>Par s\u00e9ance <b class="'+(W.net>0?'ok':(W.net<0?'ko':''))+'">'
+            +chFmt(W.net/(lst.length||1))+'</b></span>'
+        +'</div></div>';
+    };
+    h+='<div class="st-grid st-sem-g">'
+      +carteSem('La meilleure',kb,'ok','Aucune semaine saisie')
+      +carteSem('La pire',kp,'ko','Aucune semaine saisie')+'</div>';
+  } else h+='<div class="st-vide">Aucune semaine \u00e0 comparer</div>';
 
   // ── La qualite du resultat. Un net positif ne dit pas si la methode
   //    tient : le profit factor et la concentration, eux, le disent.
@@ -9045,6 +9335,39 @@ function renderStats(){
       +'</div>'
       +'<div class="st-c-n">Une journ\u00e9e = tous les comptes du jour r\u00e9unis</div></div>'
     +'</div>';
+
+  // ── Se disperser, ou pas. Le net par seance est la seule mesure
+  //    comparable : une journee a trois comptes porte trois seances.
+  const PA=S.paral, paTot=PA.reduce(function(a2,b2){return a2+b2.n},0);
+  h+='<div class="section-title">Comptes men\u00e9s en parall\u00e8le</div>';
+  if(paTot){
+    const ms=function(P){return P.seances?P.som/P.seances:0};
+    const seul=PA[0];
+    var mieux=null;
+    PA.forEach(function(P,i){if(i&&P.n&&(mieux===null||ms(P)>ms(PA[mieux])))mieux=i});
+    if(seul.n&&mieux!==null)
+      h+='<div class="st-leg">Sur une journ\u00e9e \u00e0 un seul compte tu fais <b>'+chFmt(ms(seul))
+        +'</b> par s\u00e9ance ; \u00e0 '+(mieux+1)+' compte'+(mieux?'s':'')+', <b>'+chFmt(ms(PA[mieux]))
+        +'</b>.</div>';
+    h+='<div class="st-grid">'+PA.map(function(P){
+      if(!P.n)
+        return '<div class="st-c off"><div class="st-c-h"><b>'+P.l+'</b></div>'
+          +'<div class="st-c-n">Jamais arriv\u00e9</div></div>';
+      const moy=P.som/P.n, sea=ms(P);
+      return '<div class="st-c '+(sea>0?'ok':(sea<0?'ko':'mid'))+'">'
+        +'<div class="st-c-h"><b>'+P.l+'</b><span class="st-c-t">'+chFmt(sea)+'</span></div>'
+        +'<div class="st-c-m">'
+          +'<span><b>'+P.n+'</b>journ\u00e9e'+(P.n>1?'s':'')+'</span>'
+          +'<span><b>'+P.seances+'</b>s\u00e9ance'+(P.seances>1?'s':'')+'</span>'
+          +'<span><b>'+Math.round(P.pos/P.n*100)+' %</b>positives</span>'
+        +'</div>'
+        +'<div class="st-c-f">'
+          +'<span>Par journ\u00e9e <b class="'+(moy>0?'ok':(moy<0?'ko':''))+'">'+chFmt(moy)+'</b></span>'
+          +'<span>Total <b class="'+(P.som>0?'ok':(P.som<0?'ko':''))+'">'+chFmt(P.som)+'</b></span>'
+        +'</div>'
+        +'<div class="st-c-n">Le grand chiffre est le net par s\u00e9ance</div></div>';
+    }).join('')+'</div>';
+  } else h+='<div class="st-vide">Aucune journ\u00e9e saisie</div>';
 
   // ── L'argent reel. Le P&L dans un compte n'est pas de l'argent : seuls
   //    les frais payes et les payouts encaisses le sont.
@@ -9240,6 +9563,44 @@ function renderStats(){
         +'<u>'+J2.valide+' valid\u00e9'+(J2.valide>1?'s':'')+'</u></div>';
     }).join('')+'</div></div>';
 
+  // ── Le jour ou l'on ouvre un compte. Rien n'oblige a acheter un
+  //    challenge un lundi : si le jour change le sort, c'est une decision
+  //    gratuite a corriger.
+  const OJ=S.ouvJour;
+  const ordO=[1,2,3,4,5,6,0].filter(function(i){return OJ[i].n>0});
+  const txO=function(O){const c=O.passes+O.crames;return c?O.passes/c*100:null};
+  h+='<div class="section-title">Le jour o\u00f9 tu ouvres un compte</div>';
+  if(ordO.length){
+    var oBest=null;
+    ordO.forEach(function(i){
+      const t=txO(OJ[i]);
+      if(t==null)return;
+      if(oBest===null||t>txO(OJ[oBest]))oBest=i;
+    });
+    const oTot=ordO.reduce(function(a2,i){return a2+OJ[i].n},0);
+    const mxO=Math.max(1,...ordO.map(function(i){return OJ[i].n}));
+    h+='<div class="st-note st-ouv">'
+      +'<div class="st-note-g"><div class="st-note-v">'
+        +(oBest===null?'\u2014':JOURS_SEM[oBest])+'</div>'
+        +'<div class="st-note-l">Le jour qui r\u00e9ussit le mieux</div>'
+        +'<div class="st-note-s">'+(oBest===null
+          ? 'Aucun compte ouvert puis clos \u00e0 une date fiable'
+          : Math.round(txO(OJ[oBest]))+' % de r\u00e9ussite \u00b7 '+OJ[oBest].n+' compte'
+            +(OJ[oBest].n>1?'s':'')+' ouvert'+(OJ[oBest].n>1?'s':'')+' ce jour-l\u00e0')
+        +'</div></div>'
+      +'<div class="st-note-j">'+ordO.map(function(i){
+        const O=OJ[i], t=txO(O);
+        return '<div class="st-nj'+(O.n?'':' off')+'">'
+          +'<div class="st-nj-b"><i style="height:'+(O.n/mxO*100).toFixed(0)+'%"></i></div>'
+          +'<b>'+(t==null?'\u2014':Math.round(t)+' %')+'</b>'
+          +'<span>'+JOURS_ABR[i]+'</span>'
+          +'<u>'+O.n+' compte'+(O.n>1?'s':'')+'</u></div>';
+      }).join('')+'</div></div>'
+      +'<div class="st-leg">La barre dit combien de comptes ont \u00e9t\u00e9 ouverts ce jour-l\u00e0, '
+      +'le chiffre leur taux de r\u00e9ussite. '+oTot+' compte'+(oTot>1?'s':'')+' dat\u00e9'+(oTot>1?'s':'')
+      +' de fa\u00e7on fiable sur '+S.comptes+'.</div>';
+  } else h+='<div class="st-vide">Aucun compte ouvert \u00e0 une date fiable</div>';
+
   // ── Et surtout : a quelle distance du but. Cramer a deux doigts de
   //    valider et cramer des le depart ne se corrigent pas pareil.
   h+='<div class="section-title">O\u00f9 j\u2019en \u00e9tais en cramant un challenge</div>';
@@ -9263,6 +9624,7 @@ function renderStats(){
 
   // Le graphique se dessine apres coup : il mesure ses etiquettes sur
   // l'ecran, et il lui faut donc un hote deja pose dans la page.
+  statsHeatLier();
   const B=statsBuckets(S.parJour,statsVue);
   const pas=statsVue==='jour'?'Journ\u00e9e':statsVue==='mois'?'Mois':'Semaine';
   const tot=Object.keys(S.parJour).length;
