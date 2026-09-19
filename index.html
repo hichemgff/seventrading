@@ -361,6 +361,31 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .lightbox.active{display:flex}
 .lightbox img,.lightbox iframe{max-width:94vw;max-height:88vh;border:1px solid var(--hud-border);background:#fff}
 .lightbox-close{position:absolute;top:22px;right:28px;background:transparent;border:1px solid var(--hud-border);color:var(--cyan);width:38px;height:38px;border-radius:2px;cursor:pointer;font-size:19px}
+
+/* La confirmation ne depend plus de la boite native du navigateur : certains
+   navigateurs mobiles, une fois l'application ajoutee a l'ecran d'accueil,
+   ne l'affichent pas ou lui repondent tout seuls sans attendre un geste —
+   le clic sur « Supprimer » ne faisait alors plus rien. */
+.cf-overlay{position:fixed;inset:0;background:rgba(3,2,1,.82);backdrop-filter:blur(6px);
+  z-index:5100;display:none;align-items:center;justify-content:center;padding:24px}
+.cf-overlay.active{display:flex}
+.cf-box{max-width:420px;width:100%;background:linear-gradient(160deg,rgba(20,12,6,.98),rgba(8,6,4,.99));
+  border:1px solid var(--hud-border);border-radius:6px;padding:26px 26px 22px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cf-titre{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:2px;
+  color:var(--gold-lit);text-transform:uppercase;margin-bottom:12px}
+.cf-msg{font-family:'Rajdhani',sans-serif;font-size:14px;line-height:1.55;
+  color:rgba(232,222,196,.75);white-space:pre-line;margin-bottom:22px}
+.cf-act{display:flex;gap:10px;justify-content:flex-end}
+.cf-act button{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;padding:10px 18px;border-radius:2px;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s}
+.cf-annuler{background:transparent;border:1px solid var(--hud-border);color:rgba(232,222,196,.6)}
+.cf-annuler:hover{border-color:rgba(232,222,196,.4);color:var(--text)}
+.cf-ok{background:rgba(229,72,77,.14);border:1px solid var(--red);color:#FF7A7A}
+.cf-ok:hover{background:rgba(229,72,77,.24)}
+.cf-ok.doux{background:rgba(212,175,55,.14);border-color:var(--gold-lit);color:var(--gold-lit)}
+.cf-ok.doux:hover{background:rgba(212,175,55,.24)}
 @media(max-width:720px){
   .hud-bar{padding:0 16px}
   .container{padding:20px 14px}
@@ -851,24 +876,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   opacity:.5;transition:opacity .22s var(--e-out)}
 .fc-surf:hover::after{opacity:1}
 
-/* ── Les sessions : trois pastilles qui s'allument. ── */
-.sess-pick{display:flex;gap:10px;flex-wrap:wrap}
-.sess-b{position:relative;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
-  padding:11px 20px 11px 16px;min-width:126px;
-  clip-path:var(--chamfer);border:0;
-  background:linear-gradient(140deg,rgba(255,255,255,.035),rgba(0,0,0,.34));
-  box-shadow:inset 0 0 0 1px var(--hud-border2);
-  font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:2.2px;
-  text-transform:uppercase;color:rgba(232,222,196,.5);
-  transition:color .2s var(--e-out),box-shadow .22s var(--e-out),background .22s var(--e-out),transform .2s var(--e-out)}
-.sess-b::before{content:'';width:7px;height:7px;border-radius:50%;flex-shrink:0;
-  background:rgba(232,222,196,.2);transition:background .22s var(--e-out),box-shadow .22s var(--e-out)}
-.sess-b:hover{transform:translateY(-2px);color:rgba(232,222,196,.8);
-  box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
-.sess-b.on{color:var(--gold-lit);
-  background:linear-gradient(140deg,rgba(212,175,55,.2),rgba(0,0,0,.3));
-  box-shadow:inset 0 0 0 1px rgba(212,175,55,.6),0 0 22px -8px rgba(212,175,55,.7)}
-.sess-b.on::before{background:var(--gold-lit);box-shadow:0 0 9px 1px rgba(243,220,138,.85)}
+/* ── Le rappel des heures sur la journee repliee. ── */
 .dc-sess{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.4);
   flex-shrink:0;white-space:nowrap}
 
@@ -3804,6 +3812,18 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   <div id="lightbox-content"></div>
 </div>
 
+<!-- CONFIRMATION -->
+<div class="cf-overlay" id="cf-overlay">
+  <div class="cf-box">
+    <div class="cf-titre" id="cf-titre"></div>
+    <div class="cf-msg" id="cf-msg"></div>
+    <div class="cf-act">
+      <button type="button" class="cf-annuler" onclick="cfRepondre(false)">Annuler</button>
+      <button type="button" class="cf-ok" id="cf-ok" onclick="cfRepondre(true)"></button>
+    </div>
+  </div>
+</div>
+
 <!-- SIZE PICKER POPUP -->
 <div class="modal-overlay" id="size-picker-overlay" style="z-index:2500">
   <div class="modal" style="max-width:560px">
@@ -4831,7 +4851,7 @@ function renderChartModal(){
       </div>
       <div class="cm-tl-pl ${plCls}">${has?fmtMoney(pl):'—'}</div>
       ${st?`<div class="cm-tl-status ${stCls}">${stLabel}</div>`:''}
-      ${(d.sessions&&d.sessions.length)?`<div class="cm-tl-meta">${d.sessions.map(sessionNom).join(' · ')}</div>`:''}
+      ${plagesDe(d).length?`<div class="cm-tl-meta">${plagesDe(d).map(x=>x.de+'→'+x.a).join(' · ')}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -5810,7 +5830,6 @@ function jourResume(d,i,objectif){
   if(d.shot)marques.push('<i class="dm shot" title="Capture du graphique">▣</i>');
   if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
-  const ses=(d.sessions||[]).map(function(x){const o=SESSIONS.filter(function(s){return s.id===x})[0];return o?o.nom:x});
   const et=st==='validated'?'<em class="ok">Positif</em>'
     :st==='failed'?'<em class="ko">Négatif</em>'
     :st==='zero'?'<em class="eq">Breakeven</em>'
@@ -5824,7 +5843,7 @@ function jourResume(d,i,objectif){
     +'<span class="dc-n">J'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
     +et
-    +'<span class="dc-sess">'+esc(ses.join(' · '))+'</span>'
+    +(plagesDe(d).length?'<span class="dc-sess">'+esc(plagesDe(d).map(function(x){return x.de+'→'+x.a}).join(' · '))+'</span>':'')
     +'<span class="dc-marks">'+marques.join('')+'</span>'
     +(d.score?'<span class="dc-sc s'+(d.score<=3?'lo':d.score<=6?'mi':'hi')+'">'+d.score+'/10</span>':'')
     +'<span class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?chFmt(pl):'—')+'</span>'
@@ -5866,8 +5885,6 @@ function renderDays(){
       </div>
       <div class="day-card-grid">
         <div class="day-field"><div class="day-field-label">P&L du jour ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
-        <div class="day-field day-field-full"><div class="day-field-label">Sessions tradées</div>
-          <div class="sess-pick">${SESSIONS.map(x=>`<button type="button" class="sess-b${(d.sessions||[]).indexOf(x.id)>=0?' on':''}" onclick="basculerSessionJour(${i},'${x.id}')"><b>${x.nom}</b></button>`).join('')}</div></div>
         <div class="day-field day-field-full"><div class="day-field-label">Plages horaires
           <span class="plg-tot" id="plg-tot-${i}">${plagesTotalTxt(d)}</span></div>
           <div class="plg" id="plg-${i}">${plagesHTML(i,d)}</div></div>
@@ -6146,24 +6163,6 @@ function updateDay(idx,field,val,el){
   // Un rendu remet a jour l'etiquette : la date affichee, ou le lien de la
   // video qui apparait des qu'on l'a colle.
   if(field==='date'||field==='video')renderAfterEdit(el,renderDays);
-}
-/* Nom explicite : « toggleSession » appartient deja aux sessions de Risk
-   Management, declarees plus bas — la derniere definition l'emportait et
-   nos clics tombaient dans le vide. */
-async function basculerSessionJour(idx,id){
-  const data=getUserData();
-  const day=data.accounts[currentAccount][currentPhase].days[idx];
-  const l=Array.isArray(day.sessions)?day.sessions.slice():[];
-  const k=l.indexOf(id);
-  if(k>=0)l.splice(k,1); else l.push(id);
-  // Toujours dans l'ordre du globe, quel que soit l'ordre des clics.
-  day.sessions=SESSIONS.filter(function(s){return l.indexOf(s.id)>=0}).map(function(s){return s.id});
-  await saveUserData(data);
-  const h=document.querySelector('#dc-'+idx+' .sess-pick');
-  if(h)h.querySelectorAll('.sess-b').forEach(function(b,j){
-    b.classList.toggle('on',day.sessions.indexOf(SESSIONS[j].id)>=0)});
-  const m=document.querySelector('#dc-'+idx+' .dc-sess');
-  if(m)m.textContent=day.sessions.map(function(x){return SESSIONS.filter(function(s){return s.id===x})[0].nom}).join(' · ');
 }
 function setScore(idx,n){
   const data=getUserData();
@@ -6529,7 +6528,7 @@ function adjustDaysCount(delta){
   } else {
     // Reduction: protect existing data
     const daysToRemove=currentDays.slice(newCount);
-    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||d.video||d.score||d.shot);
+    const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||(d.plages&&d.plages.length)||d.video||d.score||d.shot);
     if(hasData){
       alert('⚠ Impossible de retirer le jour '+currentCount+'\n\nIl contient déjà des données saisies. Vide-le d\'abord depuis la fiche détaillée.');
       return;
@@ -8216,9 +8215,30 @@ async function addRiskDay(){
   await riskSave();
   openRiskDay(k);
 }
+/* Une confirmation qui vit dans la page plutot que dans le navigateur : le
+   clic sur un bouton resout toujours la promesse, quel que soit l'appareil
+   ou la fenetre dans laquelle l'application tourne. */
+var cfResoudre=null;
+function cfBoite(titre,msg,texteOK,doux){
+  return new Promise(function(resolve){
+    document.getElementById('cf-titre').textContent=titre;
+    document.getElementById('cf-msg').textContent=msg;
+    const ok=document.getElementById('cf-ok');
+    ok.textContent=texteOK||'Confirmer';
+    ok.classList.toggle('doux',!!doux);
+    cfResoudre=resolve;
+    document.getElementById('cf-overlay').classList.add('active');
+  });
+}
+function cfRepondre(v){
+  document.getElementById('cf-overlay').classList.remove('active');
+  if(cfResoudre){const r=cfResoudre;cfResoudre=null;r(v)}
+}
 async function delRiskDay(k){
   const dt=new Date(k+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-  if(!confirm('Supprimer la journée du '+dt+' ?\n\nSes cases, son verdict et sa conclusion seront perdus.'))return;
+  const ok=await cfBoite('Supprimer la journée',
+    'La journée du '+dt+' — ses cases, son verdict et sa conclusion seront perdus.','Supprimer');
+  if(!ok)return;
   const R=riskData();
   delete R.days[k];
   await riskSave();
