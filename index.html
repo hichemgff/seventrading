@@ -642,6 +642,77 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:rgba(232,222,196,.3);min-width:82px;text-align:right}
 .st-u{font-style:normal;font-size:15px;color:rgba(232,222,196,.35);margin-left:2px}
 
+/* Le croisement note x gain : dix lignes, une par palier, meme vides — une
+   note jamais mise en dit autant qu'une note rentable. */
+.st-leg{font-family:'Share Tech Mono',monospace;font-size:10.5px;line-height:1.6;
+  color:rgba(232,222,196,.45);margin:-4px 0 13px;padding-left:2px}
+.st-leg b{color:var(--gold-lit);font-weight:400}
+.st-ng{display:flex;flex-direction:column;gap:6px;margin-bottom:30px}
+.st-ng-r{display:grid;grid-template-columns:34px minmax(60px,1fr) 96px 116px 96px;
+  align-items:center;gap:13px;padding:8px 15px;clip-path:var(--chamfer);
+  box-shadow:inset 0 0 0 1px var(--hud-border2);background:rgba(0,0,0,.28);
+  transition:box-shadow .2s var(--e-out),background .2s var(--e-out)}
+.st-ng-r:hover{background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px var(--hud-border)}
+.st-ng-r.off{opacity:.34}
+.st-ng-r.top{box-shadow:inset 0 0 0 1px rgba(63,191,127,.45);
+  background:linear-gradient(90deg,rgba(63,191,127,.1),rgba(0,0,0,.3) 58%)}
+.st-ng-n{font-family:'Share Tech Mono',monospace;font-size:15px;text-align:center;
+  border-radius:2px;padding:2px 0;background:rgba(255,255,255,.05);color:var(--text)}
+.st-ng-n.slo{color:var(--red);background:rgba(229,72,77,.13)}
+.st-ng-n.smi{color:var(--gold-lit);background:rgba(212,175,55,.13)}
+.st-ng-n.shi{color:#3FBF7F;background:rgba(63,191,127,.13)}
+.st-ng-b{height:10px;border-radius:2px;background:rgba(255,255,255,.045);overflow:hidden}
+.st-ng-b i{display:block;height:100%;border-radius:2px;transition:width .9s var(--e-out)}
+.st-ng-b i.up{background:linear-gradient(90deg,rgba(13,148,136,.55),#0D9488)}
+.st-ng-b i.down{background:linear-gradient(90deg,rgba(229,72,77,.5),#E5484D)}
+.st-ng-r > b{font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:400;
+  color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.st-ng-r > b.up{color:#3FBF7F}
+.st-ng-r > b.down{color:var(--red)}
+.st-ng-r u{text-decoration:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  font-family:'Share Tech Mono',monospace;font-size:12px;color:rgba(232,222,196,.62);
+  font-variant-numeric:tabular-nums}
+.st-ng-r u em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
+  letter-spacing:1.3px;text-transform:uppercase;color:rgba(232,222,196,.3)}
+.st-ng-c{font-family:'Share Tech Mono',monospace;font-size:10px;text-align:right;
+  color:rgba(232,222,196,.35)}
+
+/* Combien de seances un compte tient avant de cramer, par tranches. */
+.st-tr{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.st-tr-r{display:grid;grid-template-columns:116px 1fr 22px;align-items:center;gap:10px}
+.st-tr-r.off{opacity:.34}
+.st-tr-r > span{display:flex;flex-direction:column;gap:1px;font-family:var(--font-ui);font-size:8px;
+  font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:rgba(232,222,196,.45)}
+.st-tr-r > span em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  letter-spacing:0;text-transform:none;color:rgba(232,222,196,.28)}
+.st-tr-b{height:7px;border-radius:3px;background:rgba(255,255,255,.05);overflow:hidden}
+.st-tr-b i{display:block;height:100%;border-radius:3px;background:var(--gold-grad);
+  transition:width .9s var(--e-out)}
+.st-tr-r > b{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400;
+  color:var(--text);text-align:right}
+.st-c.off{opacity:.6}
+.st-c.off::before{background:rgba(232,222,196,.14)}
+
+/* La distance au but au moment de cramer : le chiffre a gauche, sa
+   repartition a droite. */
+.st-pos{display:grid;grid-template-columns:minmax(210px,1fr) 2fr;gap:12px;margin-bottom:30px}
+.st-pos-g,.st-pos-b{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:17px 19px;
+  box-shadow:inset 0 0 0 1px var(--hud-border2);background:rgba(0,0,0,.3)}
+.st-pos-g{background:linear-gradient(150deg,rgba(229,72,77,.13),rgba(0,0,0,.34) 62%)}
+.st-pos-v{font-family:'Share Tech Mono',monospace;font-size:38px;line-height:1;color:var(--red);
+  text-shadow:0 0 22px rgba(229,72,77,.3)}
+.st-pos-b{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.st-pos-r{display:grid;grid-template-columns:186px 1fr 26px;align-items:center;gap:12px}
+.st-pos-r.off{opacity:.34}
+.st-pos-r.ok .st-tr-b i{background:#3FBF7F}
+.st-pos-r.ko .st-tr-b i{background:var(--red)}
+.st-pos-r > span{display:flex;flex-direction:column;gap:1px;font-family:var(--font-ui);font-size:8.5px;
+  font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(232,222,196,.5)}
+.st-pos-r > span em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  letter-spacing:0;text-transform:none;color:rgba(232,222,196,.3)}
+.st-pos-r > b{font-family:'Share Tech Mono',monospace;font-size:15px;font-weight:400;
+  color:var(--text);text-align:right}
+
 .st-vide{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
   padding:32px 20px;margin-bottom:30px;border:1px dashed var(--hud-border);border-radius:4px;
   font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
@@ -651,13 +722,22 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 
 @media(prefers-reduced-motion:reduce){
   .st-live{animation:none}
-  .st-bar i,.st-gauge i,.st-nj-b i,.st-m-b i{transition:none}
+  .st-bar i,.st-gauge i,.st-nj-b i,.st-m-b i,.st-ng-b i,.st-tr-b i{transition:none}
+}
+@media(max-width:860px){
+  .st-ng-r{grid-template-columns:30px minmax(50px,1fr) 90px 104px;gap:10px}
+  .st-ng-c{display:none}
 }
 @media(max-width:620px){
-  .st-note{grid-template-columns:1fr}
+  .st-note,.st-pos{grid-template-columns:1fr}
   .st-note-v{font-size:36px}
+  .st-pos-v{font-size:32px}
   .st-m-l{min-width:96px;font-size:8.5px}
   .st-m u{display:none}
+  .st-ng-r{grid-template-columns:28px 1fr 92px;gap:9px}
+  .st-ng-r u{display:none}
+  .st-tr-r{grid-template-columns:94px 1fr 20px}
+  .st-pos-r{grid-template-columns:118px 1fr 24px}
 }
 
 /* ═══ FICHE COMPTE · HABILLAGE ══════════════════════════════════════════
@@ -8245,6 +8325,12 @@ function statsCalc(){
   const vide=function(){return {n:0,gains:0,pertes:0,net:0,pos:0,neg:0,nul:0,notes:0,noteN:0}};
   const jours=[0,1,2,3,4,5,6].map(vide);
   const mois={}, firmes={}, tailles={};
+  // Une note ne vaut que rapportee a ce qu'elle a produit : chaque palier de
+  // 1 a 10 garde son total, son nombre de seances et sa moyenne.
+  const notes=[]; for(var ni=1;ni<=10;ni++)notes.push({note:ni,n:0,net:0,gains:0,pertes:0,pos:0,neg:0});
+  // Ce qu'un compte perdu raconte : combien de seances il a tenu, combien de
+  // jours il a vecu, et — pour un challenge — ou il en etait de son objectif.
+  const crames={challenge:[],funded:[]};
   var seances=0, netTotal=0, noteSom=0, noteN=0;
 
   const bucket=function(o,pl,score){
@@ -8283,17 +8369,87 @@ function statsCalc(){
         if(!tenue)return;
         seances++; netTotal+=pl;
         if(sc>0){noteSom+=sc;noteN++}
+        if(sc>=1&&sc<=10){
+          const N=notes[Math.round(sc)-1];
+          N.n++; N.net+=pl;
+          if(pl>0){N.gains+=pl;N.pos++} else if(pl<0){N.pertes+=-pl;N.neg++}
+        }
         F.net+=pl; F.jours++; T.net+=pl; T.jours++;
         if(!iso)return;
         const dt=new Date(iso+'T00:00:00');
         if(isNaN(dt))return;
-        bucket(jours[dt.getDay()],pl,sc);
+        // Les marches sont fermes le dimanche : une seance datee d'un
+        // dimanche ouvre la semaine, elle se range donc avec le lundi.
+        var wd=dt.getDay(); if(wd===0)wd=1;
+        bucket(jours[wd],pl,sc);
         const mk=iso.slice(0,7);
         if(!mois[mk])mois[mk]=vide();
         bucket(mois[mk],pl,sc);
       });
     });
+
+    if(etat==='blown'){
+      const ph=(a.phase==='funded')?'funded':'challenge';
+      const pd=a[ph]||{};
+      const js=(Array.isArray(pd.days)?pd.days:[]).filter(function(j){
+        return !!String(j.date||'').slice(0,10)||(parseFloat(j.pl)||0)!==0||(j.status||'')!=='';
+      });
+      var cum=0; js.forEach(function(j){cum+=parseFloat(j.pl)||0});
+      // Un funded ne commence pas a l'ouverture du compte mais le jour ou le
+      // challenge a ete valide : c'est de la que se comptent ses jours.
+      const dep=String((ph==='funded'?(a.passedAt||a.createdAt):a.createdAt)||'').slice(0,10);
+      const fin=String(a.blownAt||'').slice(0,10);
+      var cal=null;
+      if(dep&&fin&&milestoneOK(a.blownAt)&&fin>=dep){
+        const e=Math.round((new Date(fin+'T00:00:00')-new Date(dep+'T00:00:00'))/86400000);
+        if(e>=0&&e<400)cal=e;
+      }
+      crames[ph].push({nom:a.displayName||nom,seances:js.length,cal:cal,cumul:cum,
+        cible:ph==='challenge'?(Number(pd.target)||0):0});
+    }
   });
+
+  // Moyenne, mediane et bornes : la moyenne seule se laisse tirer par un
+  // compte qui a dure trois mois, la mediane dit l'habitude.
+  const stat=function(v){
+    if(!v.length)return null;
+    const t=v.slice().sort(function(x,y){return x-y});
+    const som=t.reduce(function(a2,b2){return a2+b2},0);
+    const m=t.length%2?t[(t.length-1)/2]:(t[t.length/2-1]+t[t.length/2])/2;
+    return {n:t.length,moy:som/t.length,med:m,min:t[0],max:t[t.length-1]};
+  };
+  const cramStat=function(list){
+    const sea=list.map(function(c){return c.seances}).filter(function(n){return n>0});
+    const cals=list.map(function(c){return c.cal}).filter(function(n){return n!=null});
+    const tranches=[{l:'1 \u00e0 2 s\u00e9ances',n:0},{l:'3 \u00e0 5 s\u00e9ances',n:0},
+                    {l:'6 \u00e0 10 s\u00e9ances',n:0},{l:'11 s\u00e9ances et plus',n:0}];
+    sea.forEach(function(n){tranches[n<=2?0:n<=5?1:n<=10?2:3].n++});
+    return {total:list.length,seances:stat(sea),cal:stat(cals),tranches:tranches,
+      perte:list.reduce(function(a2,c){return a2+c.cumul},0)};
+  };
+
+  // Ou en etait le challenge quand il a crame : ce qu'il restait a faire.
+  const posC=crames.challenge.filter(function(c){return c.cible>0});
+  var posAgg=null;
+  if(posC.length){
+    const bandes=[
+      {l:'Moins du quart fait',sub:'il restait presque tout \u00e0 faire',cls:'ko',n:0,
+       v:'quand il te reste encore presque tout \u00e0 faire'},
+      {l:'Entre 25 % et 75 %',sub:'a mi-parcours',cls:'mid',n:0,
+       v:'\u00e0 mi-parcours de l\u2019objectif'},
+      {l:'Plus des trois quarts',sub:'l\u2019objectif \u00e9tait \u00e0 port\u00e9e',cls:'ok',n:0,
+       v:'alors que l\u2019objectif \u00e9tait \u00e0 port\u00e9e'}];
+    var sr=0, sp=0;
+    posC.forEach(function(c){
+      const p=Math.max(0,Math.min(1,Math.max(0,c.cumul)/c.cible));
+      c.pct=p*100; c.restant=Math.max(0,c.cible-c.cumul);
+      sr+=c.restant; sp+=p;
+      bandes[p<0.25?0:(p<=0.75?1:2)].n++;
+    });
+    const domin=bandes.slice().sort(function(a2,b2){return b2.n-a2.n})[0];
+    posAgg={n:posC.length,restMoy:sr/posC.length,pctMoy:sp/posC.length*100,
+      bandes:bandes,verdict:domin.n?domin.v:''};
+  }
 
   const tx=function(o){const t=o.passes+o.crames;return t?o.passes/t*100:null};
   const listeF=Object.keys(firmes).map(function(k){
@@ -8317,6 +8473,10 @@ function statsCalc(){
   });
 
   return {jours:jours,mois:mois,firmes:listeF,tailles:listeT,
+    notes:notes,position:posAgg,
+    // « crames » est deja pris plus bas par le nombre de comptes perdus :
+    // deux cles du meme nom, et la seconde efface la premiere sans un mot.
+    cramage:{challenge:cramStat(crames.challenge),funded:cramStat(crames.funded)},
     seances:seances,net:netTotal,
     note:noteN?noteSom/noteN:null,noteN:noteN,
     passes:gP,crames:gC,taux:(gP+gC)?gP/(gP+gC)*100:null,
@@ -8350,10 +8510,11 @@ function renderStats(){
         S.noteN?'sur '+S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note saisie')
     +'</div>';
 
-  // ── Les jours de la semaine. Les cinq seances d'abord ; le week-end
+  // ── Les jours de la semaine. Les cinq seances d'abord ; le samedi
   //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
-  //    de saisie plutot qu'une habitude.
-  const ordre=[1,2,3,4,5].concat([6,0].filter(function(i){return S.jours[i].n>0}));
+  //    de saisie plutot qu'une habitude. Le dimanche, lui, a deja ete
+  //    reporte sur le lundi : les marches y sont fermes.
+  const ordre=[1,2,3,4,5].concat(S.jours[6].n>0?[6]:[]);
   const maxAbs=Math.max(1,...ordre.map(function(i){
     return Math.max(S.jours[i].gains,S.jours[i].pertes)}));
   var meilleur=null, pire=null;
@@ -8456,6 +8617,84 @@ function renderStats(){
           +'<u>'+m.noteN+' séance'+(m.noteN>1?'s':'')+'</u></div>';
       }).join('')+'</div>'
     : '<div class="st-vide">Aucune séance notée — la note se met sur la fiche d’un compte, journée par journée</div>';
+
+  // ── Note et gain. La note se met avant de savoir ce que la seance
+  //    rapportera vraiment : la croiser avec le resultat dit si elle voit
+  //    juste. Les dix paliers restent affiches, meme vides.
+  const nMax=Math.max(1,...S.notes.map(function(N){return Math.abs(N.net)}));
+  const nTen=S.notes.filter(function(N){return N.n});
+  var nBest=null;
+  nTen.forEach(function(N){if(nBest===null||N.net/N.n>nBest.net/nBest.n)nBest=N});
+  h+='<div class="section-title">Note et gain <span class="sec-count">'+nTen.length+'</span></div>';
+  h+= nTen.length
+    ? (nBest?'<div class="st-leg">Tes s\u00e9ances not\u00e9es <b>'+nBest.note+'/10</b> sont les plus '
+        +'rentables : '+chFmt(nBest.net/nBest.n)+' en moyenne, '+chFmt(nBest.net)+' au total sur '
+        +nBest.n+' s\u00e9ance'+(nBest.n>1?'s':'')+'.</div>':'')
+      +'<div class="st-ng">'+S.notes.map(function(N){
+        const moy=N.n?N.net/N.n:0;
+        return '<div class="st-ng-r'+(N.n?'':' off')+(nBest&&N.note===nBest.note?' top':'')+'">'
+          +'<span class="st-ng-n s'+(N.note<=3?'lo':N.note<=6?'mi':'hi')+'">'+N.note+'</span>'
+          +'<div class="st-ng-b"><i class="'+(N.net>=0?'up':'down')+'" style="width:'
+            +(Math.abs(N.net)/nMax*100).toFixed(1)+'%"></i></div>'
+          +'<b class="'+(N.net>0?'up':N.net<0?'down':'')+'">'+(N.n?chFmt(N.net):'\u2014')+'</b>'
+          +'<u>'+(N.n?chFmt(moy):'\u2014')+'<em>par s\u00e9ance</em></u>'
+          +'<span class="st-ng-c">'+(N.n?N.n+' s\u00e9ance'+(N.n>1?'s':''):'jamais mise')+'</span>'
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="st-vide">Aucune s\u00e9ance not\u00e9e \u2014 la note se met sur la fiche d\u2019un compte, journ\u00e9e par journ\u00e9e</div>';
+
+  // ── Combien de temps tient un compte avant de cramer, challenge et
+  //    funded separes : on n'y joue pas la meme chose.
+  const cr=function(titre,C){
+    if(!C.total)
+      return '<div class="st-c off"><div class="st-c-h"><b>'+titre+'</b></div>'
+        +'<div class="st-c-n">Aucun compte cram\u00e9 \u2014 rien \u00e0 analyser de ce c\u00f4t\u00e9</div></div>';
+    const s=C.seances, c=C.cal;
+    const mx=Math.max(1,...C.tranches.map(function(t){return t.n}));
+    const un=function(v){return Math.round(v*10)/10};
+    return '<div class="st-c ko">'
+      +'<div class="st-c-h"><b>'+titre+'</b><span class="st-c-t">'
+        +(s?un(s.moy):'\u2014')+'<em class="st-u">s\u00e9ances</em></span></div>'
+      +'<div class="st-c-m">'
+        +'<span><b class="ko">'+C.total+'</b>cram\u00e9'+(C.total>1?'s':'')+'</span>'
+        +'<span><b>'+(s?un(s.med):'\u2014')+'</b>m\u00e9diane</span>'
+        +'<span><b>'+(c?Math.round(c.moy)+' j':'\u2014')+'</b>en calendrier</span>'
+      +'</div>'
+      +'<div class="st-tr">'+C.tranches.map(function(t){
+        return '<div class="st-tr-r'+(t.n?'':' off')+'"><span>'+t.l+'</span>'
+          +'<div class="st-tr-b"><i style="width:'+(t.n/mx*100).toFixed(1)+'%"></i></div>'
+          +'<b>'+t.n+'</b></div>';
+      }).join('')+'</div>'
+      +'<div class="st-c-f">'
+        +'<span>Le plus court <b>'+(s?s.min:'\u2014')+'</b></span>'
+        +'<span>Le plus long <b>'+(s?s.max:'\u2014')+'</b></span>'
+        +'<span>P&amp;L cumul\u00e9 <b class="'+(C.perte>0?'ok':C.perte<0?'ko':'')+'">'+chFmt(C.perte)+'</b></span>'
+      +'</div>'
+      +(c?'':'<div class="st-c-n">Dates trop incertaines pour compter les jours \u2014 seules les s\u00e9ances saisies comptent</div>')
+      +'</div>';
+  };
+  h+='<div class="section-title">Apr\u00e8s combien de s\u00e9ances je crame</div>';
+  h+='<div class="st-grid">'+cr('Challenges',S.cramage.challenge)
+    +cr('Comptes financ\u00e9s',S.cramage.funded)+'</div>';
+
+  // ── Et surtout : a quelle distance du but. Cramer a deux doigts de
+  //    valider et cramer des le depart ne se corrigent pas pareil.
+  h+='<div class="section-title">O\u00f9 j\u2019en \u00e9tais en cramant un challenge</div>';
+  const P=S.position;
+  h+= P
+    ? (P.verdict?'<div class="st-leg">Le plus souvent, tu crames <b>'+P.verdict+'</b>.</div>':'')
+      +'<div class="st-pos">'
+      +'<div class="st-pos-g"><div class="st-pos-v">'+chFmt(P.restMoy)+'</div>'
+        +'<div class="st-note-l">Restait \u00e0 faire en moyenne</div>'
+        +'<div class="st-note-s">'+Math.round(P.pctMoy)+' % de l\u2019objectif d\u00e9j\u00e0 fait \u00b7 '
+        +P.n+' challenge'+(P.n>1?'s':'')+' cram\u00e9'+(P.n>1?'s':'')+' avec un objectif chiffr\u00e9</div></div>'
+      +'<div class="st-pos-b">'+P.bandes.map(function(b){
+        return '<div class="st-pos-r '+b.cls+(b.n?'':' off')+'">'
+          +'<span>'+b.l+'<em>'+b.sub+'</em></span>'
+          +'<div class="st-tr-b"><i style="width:'+(b.n/P.n*100).toFixed(1)+'%"></i></div>'
+          +'<b>'+b.n+'</b></div>';
+      }).join('')+'</div></div>'
+    : '<div class="st-vide">Aucun challenge cram\u00e9 avec un objectif renseign\u00e9</div>';
 
   host.innerHTML=h;
 }
