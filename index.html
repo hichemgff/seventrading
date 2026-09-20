@@ -1000,6 +1000,45 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:var(--gold-lit);background:rgba(212,175,55,.13);border-radius:2px;padding:1px 7px;
   margin-left:8px;white-space:nowrap}
 
+/* Le parametrage par compte : on choisit, puis on assigne. */
+.rm-sel-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:14px 18px;
+  border-bottom:1px solid var(--hud-border2)}
+.rm-cpt-b.fait{border-color:rgba(63,191,127,.45);color:#7FD9A8}
+.rm-cpt-b.fait.on{border-color:var(--gold-lit);color:var(--gold-lit)}
+.rm-sel-tout{margin-left:auto;background:transparent;border:0;cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.35);
+  text-decoration:underline;padding:4px 2px}
+.rm-sel-tout:hover{color:var(--gold-lit)}
+.rm-assign{padding:16px 18px;border-bottom:1px solid var(--hud-border2)}
+.rm-assign.vide{font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(232,222,196,.35);line-height:1.6}
+.rm-assign-t{font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(232,222,196,.45);margin-bottom:14px}
+.rm-assign-t b{color:var(--gold-lit);font-weight:400}
+.rm-assign-l{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:rgba(212,175,55,.55);margin:0 0 8px}
+.rm-assign .plg{margin-bottom:16px}
+.rm-assign .wiz-in.small{width:110px}
+.rm-assign-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.rm-appliquer{background:rgba(212,175,55,.14);border:1px solid var(--gold-lit);color:var(--gold-lit);
+  font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;padding:10px 18px;border-radius:2px;cursor:pointer;
+  transition:background .2s var(--e-out)}
+.rm-appliquer:hover{background:rgba(212,175,55,.26)}
+.rm-assign-act em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.3)}
+.rm-fiches{display:flex;flex-direction:column}
+.rm-fiche{display:flex;align-items:center;gap:14px;padding:11px 18px;
+  border-bottom:1px solid var(--hud-border2)}
+.rm-fiche:last-child{border-bottom:0}
+.rm-fiche-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.rm-fiche-t b{font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:1px;
+  color:var(--text)}
+.rm-fiche-t em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:rgba(232,222,196,.4)}
+.rm-fiche-clip{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:var(--gold-lit);
+  white-space:nowrap}
+
 /* Le recapitulatif par compte : les memes cases, rangees par compte. */
 .rm-pc-l{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
 .rm-pc-r{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:2px;cursor:pointer;
@@ -3569,14 +3608,13 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       </div>
     </div>
 
-    <div class="section-title">Paramétrage de la Journée</div>
+    <div class="section-title">Paramétrage par compte</div>
     <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Sessions autorisées</span></div>
-      <div class="rm-cfg" id="rm-cfg-sessions"></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">Clip size par type de compte</span></div>
-      <div class="rm-cfg" id="rm-cfg-clips"></div>
+      <div class="ledger-head">
+        <span class="ledger-name">Comptes à paramétrer</span>
+        <span class="ledger-count" id="rm-sel-count">0</span>
+      </div>
+      <div class="rm-cfg" id="rm-cfg-comptes"></div>
     </div>
     <div class="ledger">
       <div class="ledger-head">
@@ -8079,12 +8117,12 @@ function renderImportBar(){
 function ensureRiskShape(data){
   if(!data.risk)data.risk={};
   const R=data.risk;
-  if(!Array.isArray(R.sessions))R.sessions=[
-    {id:'asia',   name:'Session Asiatique', hours:'01h00 — 09h00', allowed:false},
-    {id:'london', name:'Session Londres',   hours:'09h00 — 15h30', allowed:false},
-    {id:'us',     name:'Session US',        hours:'15h30 — 22h00', allowed:true}
-  ];
-  if(!R.clips)R.clips={challenge:3,funded:2};
+  /* Les horaires et le clip size appartiennent au compte, pas a la journee :
+     un compte se trade dans la meme fenetre et a la meme taille tous les
+     jours, et c'est ce qui change d'un compte a l'autre. Les trois sessions
+     figees d'avant (Asiatique, Londres, US) ne s'ecrivent plus : on pose
+     ses heures a la main, compte par compte. */
+  if(!R.comptes)R.comptes={};
   if(!Array.isArray(R.rules))R.rules=[
     {id:'r1',label:'Aucun trade avant le premier matelas',desc:'Amplitude et dynamique validées avant toute entrée.'},
     {id:'r2',label:'Daily loss limit non franchie',desc:'Je coupe la séance si la limite est atteinte.'},
@@ -8096,25 +8134,47 @@ function ensureRiskShape(data){
   return data;
 }
 function riskData(){return ensureRiskShape(ensureAccountingShape(getUserData()||{})).risk}
-// Chaque journee porte son propre parametrage : le clip size depend des
-// comptes actifs ce jour-la, les sessions autorisees peuvent changer.
-// Une nouvelle journee herite de la derniere, sinon du modele par defaut.
+// Chaque journee garde sa propre liste de regles : ajouter une regle
+// aujourd'hui ne doit pas reecrire les journees deja jugees. Une nouvelle
+// journee herite de la derniere, sinon du modele par defaut.
 function seedConfig(before){
   const R=riskData();
-  const prev=Object.keys(R.days).filter(function(k){return k<before&&R.days[k].sessions}).sort().pop();
+  const prev=Object.keys(R.days).filter(function(k){return k<before&&R.days[k].rules}).sort().pop();
   const src=prev?R.days[prev]:R;
-  return {
-    sessions:JSON.parse(JSON.stringify(src.sessions||R.sessions)),
-    clips:JSON.parse(JSON.stringify(src.clips||R.clips)),
-    rules:JSON.parse(JSON.stringify(src.rules||R.rules))
-  };
+  return {rules:JSON.parse(JSON.stringify(src.rules||R.rules))};
 }
 function riskDay(k){
   const R=riskData();
   if(!R.days[k])R.days[k]={checks:{},conclusion:'',verdict:''};
   const d=R.days[k];
-  if(!d.sessions||!d.clips||!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
+  if(!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
   return d;
+}
+/* La fiche d'un compte : ses heures autorisees et sa taille maximale. */
+function compteFiche(n){
+  const R=riskData();
+  if(!R.comptes[n])R.comptes[n]={horaires:[],clip:0};
+  const C=R.comptes[n];
+  if(!Array.isArray(C.horaires))C.horaires=[];
+  return C;
+}
+function ficheHoraires(C){
+  return (C&&Array.isArray(C.horaires)?C.horaires:[]).filter(function(x){
+    return hhmmOK(x&&x.de)&&hhmmOK(x&&x.a);
+  });
+}
+function ficheTxt(C){
+  const h=ficheHoraires(C);
+  return h.map(function(x){return x.de+' \u2192 '+x.a}).join('  \u00b7  ');
+}
+// Les comptes qui portent une fiche, dans l'ordre ou ils sont ranges.
+function comptesParametres(){
+  const R=riskData(), A=((getUserData()||{}).accounts||{});
+  return Object.keys(R.comptes).filter(function(n){
+    if(!A[n])return false;
+    const C=R.comptes[n];
+    return ficheHoraires(C).length>0||(Number(C.clip)||0)>0;
+  });
 }
 /* Une regle peut ne valoir que pour certains comptes : « pas de revenge
    trading » se tient sur un challenge tout neuf et se relache sur un
@@ -8139,12 +8199,17 @@ function regleComptes(r){
 }
 // Ce que la journee doit valider, deduit de SON parametrage.
 function riskItems(k){
-  const d=riskDay(k||todayISO()), out=[];
-  d.sessions.filter(function(x){return x.allowed}).forEach(function(x){
-    out.push({key:'sess:'+x.id,group:'Sessions',label:x.name,desc:x.hours});
+  const d=riskDay(k||todayISO()), out=[], R=riskData();
+  // Ce que chaque compte parametre demande : ses heures, puis sa taille.
+  comptesParametres().forEach(function(n){
+    const C=R.comptes[n], h=ficheHoraires(C), cl=Number(C.clip)||0;
+    if(h.length)
+      out.push({key:'hor:'+n,group:'Horaires',label:'Tradé dans la fenêtre',
+        desc:ficheTxt(C),compte:n,compteNom:compteNom(n)});
+    if(cl>0)
+      out.push({key:'clip:'+n,group:'Clip size',label:cl+' contrat'+(cl>1?'s':'')+' au maximum',
+        desc:'Taille maximale par trade sur ce compte.',compte:n,compteNom:compteNom(n)});
   });
-  out.push({key:'clip:challenge',group:'Clip size',label:'Challenge — '+d.clips.challenge+' contrat'+(d.clips.challenge>1?'s':''),desc:'Taille max par trade sur un compte en évaluation.'});
-  out.push({key:'clip:funded',   group:'Clip size',label:'Financé — '+d.clips.funded+' contrat'+(d.clips.funded>1?'s':''),   desc:'Taille max par trade sur un compte financé.'});
   d.rules.forEach(function(r){
     const cps=regleComptes(r);
     if(!cps.length){
@@ -8351,16 +8416,7 @@ function renderRiskHistory(){
 }
 function renderRiskConfig(){
   const k=currentRiskDay||todayISO(), d=riskDay(k);
-  document.getElementById('rm-cfg-sessions').innerHTML=d.sessions.map(function(x){
-    return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+esc(x.name)+'</b><em>'+esc(x.hours||'')+'</em></div>'+
-      '<button class="rm-sw'+(x.allowed?' on':'')+'" onclick="toggleSession(\''+x.id+'\')">'+(x.allowed?'Autorisée':'Interdite')+'</button></div>';
-  }).join('');
-  document.getElementById('rm-cfg-clips').innerHTML=
-    ['challenge','funded'].map(function(t){
-      return '<div class="rm-cfg-row"><div class="rm-cfg-t"><b>'+(t==='challenge'?'Challenge':'Financé')+'</b>'+
-        '<em>Contrats maximum par trade</em></div>'+
-        '<input class="wiz-in small" type="number" min="1" value="'+d.clips[t]+'" onchange="setClip(\''+t+'\',this.value)"/></div>';
-    }).join('');
+  renderRiskComptes();
   document.getElementById('rm-rules-count').textContent=d.rules.length;
   document.getElementById('rm-cfg-rules').innerHTML=d.rules.length?d.rules.map(function(r){
     const sel=regleComptes(r);
@@ -8402,15 +8458,134 @@ function setConclusion(v){
   riskDay(currentRiskDay||todayISO()).conclusion=v;
   riskSave();
 }
-function toggleSession(id){
-  const d=riskDay(currentRiskDay||todayISO());
-  const x=d.sessions.find(function(s){return s.id===id});
-  if(x)x.allowed=!x.allowed;
-  riskSave(); renderRiskDay();
+/* On choisit d'abord les comptes, ensuite on leur donne leurs heures et
+   leur taille. La selection ne se sauvegarde pas : c'est un geste, pas un
+   reglage — ce qui reste, c'est la fiche posee sur chaque compte. */
+var rmSel=[], rmBrouillon={horaires:[],clip:0};
+function rmSelCompte(n){
+  const i=rmSel.indexOf(n);
+  if(i>=0)rmSel.splice(i,1); else rmSel.push(n);
+  // Un seul compte choisi : on ouvre sa fiche telle qu'elle est, pour la
+  // corriger plutot que de la retaper.
+  if(rmSel.length===1){
+    const C=riskData().comptes[rmSel[0]];
+    rmBrouillon=C?{horaires:JSON.parse(JSON.stringify(C.horaires||[])),clip:Number(C.clip)||0}
+                 :{horaires:[],clip:0};
+  }
+  renderRiskComptes();
 }
-function setClip(t,v){
-  riskDay(currentRiskDay||todayISO()).clips[t]=parseInt(v,10)||1;
-  riskSave(); renderRiskDay();
+function rmSelTous(v){
+  rmSel=v?comptesVivants().slice():[];
+  renderRiskComptes();
+}
+function rmHorAjouter(){
+  const l=rmBrouillon.horaires;
+  const prec=l.length?l[l.length-1]:null;
+  l.push({de:(prec&&hhmmOK(prec.a))?prec.a:'',a:''});
+  renderRiskComptes();
+}
+function rmHorRetirer(k){
+  rmBrouillon.horaires.splice(k,1);
+  renderRiskComptes();
+}
+function rmHorMaj(k,champ,v){
+  const h=rmBrouillon.horaires[k];
+  if(h){h[champ]=String(v||'');renderRiskComptes()}
+}
+function rmClipMaj(v){rmBrouillon.clip=Math.max(0,parseInt(v,10)||0)}
+async function rmAppliquer(){
+  if(!rmSel.length)return;
+  const R=riskData();
+  rmSel.forEach(function(n){
+    const C=compteFiche(n);
+    C.horaires=JSON.parse(JSON.stringify(rmBrouillon.horaires));
+    C.clip=Number(rmBrouillon.clip)||0;
+  });
+  await riskSave();
+  renderRiskDay();
+}
+async function rmEffacerFiche(n){
+  const ok=await cfBoite('Retirer le param\u00e9trage',
+    compteNom(n)+' \u2014 ses horaires et son clip size ne seront plus demand\u00e9s dans la checklist.',
+    'Retirer');
+  if(!ok)return;
+  delete riskData().comptes[n];
+  const i=rmSel.indexOf(n); if(i>=0)rmSel.splice(i,1);
+  await riskSave();
+  renderRiskDay();
+}
+function renderRiskComptes(){
+  const host=document.getElementById('rm-cfg-comptes');
+  if(!host)return;
+  const R=riskData();
+  // Les comptes qu'on peut parametrer : ceux qui tournent, plus ceux qui
+  // portent deja une fiche — sinon un compte valide en garderait une qu'on
+  // ne pourrait plus ni voir ni retirer.
+  const liste=comptesVivants();
+  comptesParametres().forEach(function(n){if(liste.indexOf(n)<0)liste.push(n)});
+  rmSel=rmSel.filter(function(n){return liste.indexOf(n)>=0});
+  setTxt('rm-sel-count',rmSel.length);
+
+  if(!liste.length){
+    host.innerHTML='<div class="tbl-empty">Aucun compte \u00e0 param\u00e9trer \u2014 ouvre d\u2019abord un challenge.</div>';
+    return;
+  }
+
+  var h='<div class="rm-sel-bar">'
+    +liste.map(function(n){
+      const fait=comptesParametres().indexOf(n)>=0;
+      return '<button type="button" class="rm-cpt-b'+(rmSel.indexOf(n)>=0?' on':'')+(fait?' fait':'')+'" '
+        +'onclick="rmSelCompte(\''+esc(jsq(n))+'\')">'+esc(compteNom(n))+'</button>';
+    }).join('')
+    +'<button type="button" class="rm-sel-tout" onclick="rmSelTous('+(rmSel.length<liste.length)+')">'
+    +(rmSel.length<liste.length?'Tout s\u00e9lectionner':'Tout d\u00e9s\u00e9lectionner')+'</button>'
+    +'</div>';
+
+  if(rmSel.length){
+    const l=rmBrouillon.horaires;
+    h+='<div class="rm-assign">'
+      +'<div class="rm-assign-t">\u00c0 appliquer sur <b>'+rmSel.map(function(n){return esc(compteNom(n))}).join(', ')+'</b></div>'
+      +'<div class="rm-assign-l">Horaires o\u00f9 ce compte peut \u00eatre trad\u00e9</div>'
+      +'<div class="plg">'+l.map(function(x,k){
+        const vide=!hhmmOK(x.de)||!hhmmOK(x.a);
+        const nuit=!vide&&hhmmMin(x.a)<hhmmMin(x.de);
+        return '<div class="plg-r'+(vide?' vide':'')+'">'
+          +'<input type="time" value="'+esc(x.de||'')+'" aria-label="D\u00e9but '+(k+1)+'" '
+            +'onchange="rmHorMaj('+k+',\'de\',this.value)"/>'
+          +'<span class="plg-fl">\u2192</span>'
+          +'<input type="time" value="'+esc(x.a||'')+'" aria-label="Fin '+(k+1)+'" '
+            +'onchange="rmHorMaj('+k+',\'a\',this.value)"/>'
+          +'<em class="plg-d">'+(vide?'\u2014':dureeTxt(plageMinutes(x))+(nuit?' \u00b7 passe minuit':''))+'</em>'
+          +'<button type="button" class="plg-x" title="Retirer" onclick="rmHorRetirer('+k+')">\u00d7</button>'
+          +'</div>';
+      }).join('')
+      +'<button type="button" class="plg-add" onclick="rmHorAjouter()">+ Ajouter une plage</button></div>'
+      +'<div class="rm-assign-l">Clip size \u2014 contrats au maximum par trade</div>'
+      +'<input class="wiz-in small" type="number" min="0" value="'+(Number(rmBrouillon.clip)||0)+'" '
+        +'onchange="rmClipMaj(this.value)" placeholder="0"/>'
+      +'<div class="rm-assign-act">'
+        +'<button type="button" class="rm-appliquer" onclick="rmAppliquer()">Appliquer \u00e0 '
+        +rmSel.length+' compte'+(rmSel.length>1?'s':'')+'</button>'
+        +'<em>Un clip size \u00e0 z\u00e9ro ne demande rien dans la checklist.</em>'
+      +'</div></div>';
+  }else{
+    h+='<div class="rm-assign vide">Choisis un ou plusieurs comptes ci-dessus pour leur donner '
+      +'leurs horaires et leur clip size.</div>';
+  }
+
+  const faits=comptesParametres();
+  h+=faits.length
+    ? '<div class="rm-fiches">'+faits.map(function(n){
+        const C=R.comptes[n], cl=Number(C.clip)||0, t=ficheTxt(C);
+        return '<div class="rm-fiche"><div class="rm-fiche-t"><b>'+esc(compteNom(n))+'</b>'
+          +'<em>'+(t?esc(t):'Aucun horaire')+'</em></div>'
+          +'<span class="rm-fiche-clip">'+(cl?cl+' contrat'+(cl>1?'s':''):'\u2014')+'</span>'
+          +'<button class="row-del" onclick="rmEffacerFiche(\''+esc(jsq(n))+'\')" title="Retirer">\u00d7</button>'
+          +'</div>';
+      }).join('')+'</div>'
+    : '<div class="tbl-empty">Aucun compte param\u00e9tr\u00e9 pour l\u2019instant</div>';
+
+  host.innerHTML=h;
 }
 function addRiskRule(){
   riskDay(currentRiskDay||todayISO()).rules.push({id:uid(),label:'Nouvelle règle',desc:''});
