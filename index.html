@@ -774,6 +774,11 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .hm-c[data-t]{cursor:default}
 .hm-c[data-t]:hover{transform:scale(1.09);box-shadow:inset 0 0 0 1px rgba(243,220,138,.55)}
 .hm-c.vide{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)}
+/* Une case ou un compte s'est joue porte un point : le jalon se voit sans
+   survol, meme quand la journee n'a pas ete tradee. */
+.hm-c.jal{position:relative}
+.hm-c.jal::after{content:'';position:absolute;top:3px;right:3px;width:3px;height:3px;
+  border-radius:50%;background:#F3DC8A;box-shadow:0 0 5px rgba(243,220,138,.85)}
 .hm-c.g1,.hm-leg i.g1{background:#0b2522}
 .hm-c.g2,.hm-leg i.g2{background:#0b433e}
 .hm-c.g3,.hm-leg i.g3{background:#0c655c}
@@ -5296,8 +5301,10 @@ async function basculerPayout(name){
   const data=getUserData();
   const a=data&&data.accounts&&data.accounts[name];
   if(!a)return;
-  if(a.payoutSorti)delete a.payoutSorti; else a.payoutSorti=true;
-  delete a.payoutAt;   // une date etait notee, elle n'etait affichee nulle part
+  // La date du jour se note avec la marque : sans elle, le payout ne pourrait
+  // se poser ni sur la carte des seances ni dans les statistiques par jour.
+  if(a.payoutSorti){delete a.payoutSorti;delete a.payoutAt}
+  else {a.payoutSorti=true;a.payoutAt=todayISO()}
   await saveUserData(data);
   renderAccounts();
 }
@@ -7610,12 +7617,12 @@ function lastTradingDay(iso){
   return isoDay(d);
 }
 function stampTradingDay(){return lastTradingDay(todayISO())}
-/* Avant septembre 2026, les jalons de compte ne sont pas fiables : la reprise
-   de l'historique a date d'un coup des dizaines de comptes au 1er juillet.
-   Ils restent en base et modifiables sur la fiche, mais ne sont ni affiches
-   ni comptes. Remonter ce seuil quand les dates auront ete corrigees. */
-const MILESTONE_FROM='2026-09-01';
-function milestoneOK(iso){const k=String(iso||'').slice(0,10);return !!k&&k>=MILESTONE_FROM}
+/* Tout jalon portant une vraie date compte, quelle que soit son anciennete :
+   l'historique repris se lit avec le reste. Un seuil masquait auparavant tout
+   ce qui precedait septembre 2026 a cause de la reprise qui avait date d'un
+   coup des dizaines de comptes au 1er juillet — ces dates-la se corrigent sur
+   la fiche du compte, elles ne se cachent plus. */
+function milestoneOK(iso){return /^\d{4}-\d{2}-\d{2}$/.test(String(iso||'').slice(0,10))}
 // Lifecycle dates: when the account was opened, and how it ended.
 function fmtDay(iso){
   if(!iso)return null;
@@ -9178,6 +9185,10 @@ function statsCalc(){
   // par semaine : la carte des seances s'en sert pour dire, case par case,
   // ce qui s'est joue ce jour-la sans rouvrir chaque compte.
   const milJour={};
+  // Un payout peut etre nomme deux fois : la marque posee sur le compte et la
+  // ligne du registre comptable. On garde la trace de ceux deja comptes
+  // (date + nom du compte) pour ne pas les additionner a eux-memes.
+  const payoutsVus={};
   const milAdd=function(iso,type,label){
     iso=String(iso||'').slice(0,10); if(!iso)return;
     if(!milJour[iso])milJour[iso]={crame:[],valide:[],payout:[]};
@@ -9283,6 +9294,15 @@ function statsCalc(){
     if(etat==='passed'&&milestoneOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
       milAdd(a.passedAt,'valide',a.displayName||nom);
+    }
+    // Un compte marque « payout sorti » porte sa date : il compte comme
+    // payout meme si aucune ligne du registre comptable ne le reprend.
+    if(a.payoutSorti&&milestoneOK(a.payoutAt)){
+      const w=jourJalon(a.payoutAt); if(w!=null)jalJour[w].payout++;
+      milAdd(a.payoutAt,'payout',a.displayName||nom);
+      payoutsVus[String(a.payoutAt).slice(0,10)+'|'+nom]=1;
+      const dn=String(a.displayName||'').trim();
+      if(dn)payoutsVus[String(a.payoutAt).slice(0,10)+'|'+dn]=1;
     }
 
     if(etat==='blown'){
@@ -9448,11 +9468,13 @@ function statsCalc(){
     const a2=r.account&&(parNom[r.account]||parNom[String(r.account).trim()]);
     return (a2&&a2.propFirm)||r.propfirm||'';
   };
-  // Chaque ligne de payout datee rejoint les jalons du jour : un compte
-  // n'a besoin d'aucune date propre, le registre comptable en porte deja une.
+  // Chaque ligne de payout datee rejoint les jalons du jour — sauf celle qui
+  // ne fait que redire un payout deja marque sur le compte a la meme date.
   (d.accounting.payouts||[]).forEach(function(r){
     const iso=String(r.date||'').slice(0,10); if(!iso)return;
-    const a2=r.account&&(parNom[r.account]||parNom[String(r.account).trim()]);
+    const cle=String(r.account||'').trim();
+    if(cle&&payoutsVus[iso+'|'+cle])return;
+    const a2=cle&&(parNom[cle]||parNom[r.account]);
     milAdd(iso,'payout',(a2&&a2.displayName)||r.account||r.propfirm||'Payout');
     const t=new Date(iso+'T00:00:00');
     if(!isNaN(t)){const w=t.getDay(); jalJour[w===0?1:w].payout++}
@@ -9622,10 +9644,13 @@ function statsSemaines(parJour){
    Les paliers de couleur sortent des quartiles et non du maximum — une
    seule journee enorme ecraserait sinon toutes les autres dans la meme
    teinte pale, et la carte ne dirait plus rien. */
-function statsHeat(parJour){
+function statsHeat(parJour,milSem){
   const par=statsSemaines(parJour);
   const cles=Object.keys(par).sort();
   if(!cles.length)return null;
+  // Une semaine sans seance mais qui a vu cramer, valider ou encaisser garde
+  // sa ligne : sans elle, le jalon n'aurait nulle part ou se poser.
+  const bornes=cles.concat(Object.keys(milSem||{})).sort();
   const samedi=cles.some(function(k){return !!par[k].jours[6]});
   const cols=samedi?[1,2,3,4,5,6]:[1,2,3,4,5];
   const vals=[];
@@ -9641,8 +9666,8 @@ function statsHeat(parJour){
     return v<=seuils[0]?1:(v<=seuils[1]?2:(v<=seuils[2]?3:4));
   };
   const lignes=[];
-  var d=new Date(cles[0]+'T00:00:00');
-  const fin=new Date(cles[cles.length-1]+'T00:00:00');
+  var d=new Date(bornes[0]+'T00:00:00');
+  const fin=new Date(bornes[bornes.length-1]+'T00:00:00');
   while(d<=fin){
     const k=isoDay(d);
     lignes.push(par[k]||{lundi:k,net:0,n:0,jours:{}});
@@ -9730,17 +9755,19 @@ function renderStats(){
 
   // ── La carte des seances : une annee de trading en un coup d'oeil.
   //    Les trous s'y voient autant que les bonnes passes.
-  const HM=statsHeat(S.parJour);
+  const HM=statsHeat(S.parJour,S.milSem);
   h+='<div class="section-title">Carte des s\u00e9ances</div>';
   if(HM){
     const milJ=S.milJour||{}, milS=S.milSem||{};
-    const cel=function(L,w){
-      const c=L.jours[w];
-      if(!c)return '<div class="hm-c vide"></div>';
-      const cl=c.net>0?('g'+HM.pas(c.net)):(c.net<0?('p'+HM.pas(c.net)):'z');
-      const d=new Date(c.isos[0]+'T00:00:00');
+    // La date exacte d'une case : le lundi de la ligne, plus le rang du jour.
+    const isoCase=function(L,w){
+      const d=new Date(L.lundi+'T00:00:00');
+      d.setDate(d.getDate()+(w-1));
+      return isoDay(d);
+    };
+    const jalBits=function(isos){
       var crame=0,valide=0,payout=0;
-      c.isos.forEach(function(iso){
+      isos.forEach(function(iso){
         const M=milJ[iso]; if(!M)return;
         crame+=M.crame.length; valide+=M.valide.length; payout+=M.payout.length;
       });
@@ -9748,10 +9775,27 @@ function renderStats(){
       if(crame)bits.push(crame+' cram\u00e9'+(crame>1?'s':''));
       if(valide)bits.push(valide+' valid\u00e9'+(valide>1?'s':''));
       if(payout)bits.push(payout+' payout'+(payout>1?'s':''));
+      return bits;
+    };
+    const cel=function(L,w){
+      const c=L.jours[w];
+      // Sans seance, la case reste vide \u2014 mais si un compte s'y est joue,
+      // elle le dit quand meme au survol plutot que de le taire.
+      if(!c){
+        const iso=isoCase(L,w), bits=jalBits([iso]);
+        if(!bits.length)return '<div class="hm-c vide"></div>';
+        const t0=new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',
+            {weekday:'long',day:'numeric',month:'long'})
+          +' \u00b7 aucune s\u00e9ance \u00b7 '+bits.join(' \u00b7 ');
+        return '<div class="hm-c vide jal" data-t="'+esc(t0)+'" title="'+esc(t0)+'"></div>';
+      }
+      const cl=c.net>0?('g'+HM.pas(c.net)):(c.net<0?('p'+HM.pas(c.net)):'z');
+      const d=new Date(c.isos[0]+'T00:00:00');
+      const bits=jalBits(c.isos);
       const t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
         +' \u00b7 '+chFmt(c.net)+' \u00b7 '+c.n+' s\u00e9ance'+(c.n>1?'s':'')
         +(bits.length?' \u00b7 '+bits.join(' \u00b7 '):'');
-      return '<div class="hm-c '+cl+'" data-t="'+esc(t)+'" title="'+esc(t)+'"></div>';
+      return '<div class="hm-c '+cl+(bits.length?' jal':'')+'" data-t="'+esc(t)+'" title="'+esc(t)+'"></div>';
     };
     // \u2500\u2500 En bas de chaque colonne, le compte des cases vertes et rouges de
     //    ce jour de la semaine, toutes semaines confondues.
