@@ -762,7 +762,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
    composees sur le fond montent en clarte sans jamais redescendre — c'est
    ce qui rend l'intensite lisible comme une quantite. */
 .hm{position:relative;margin-bottom:30px}
-.hm-grid{display:grid;grid-template-columns:74px repeat(var(--c),minmax(40px,92px)) 104px;
+.hm-grid{display:grid;grid-template-columns:74px repeat(var(--c),minmax(40px,92px)) minmax(104px,max-content);
   gap:3px;align-items:center;justify-content:start}
 .hm-hd{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;
   text-transform:uppercase;color:rgba(232,222,196,.35);text-align:center;padding-bottom:3px}
@@ -785,15 +785,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .hm-c.z,.hm-leg i.z{background:#161514}
 .hm-net{font-family:'Share Tech Mono',monospace;font-size:11.5px;text-align:right;
   color:rgba(232,222,196,.4);font-variant-numeric:tabular-nums;white-space:nowrap;
-  display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  display:flex;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:7px}
 .hm-net.up{color:#3FBF7F}
 .hm-net.down{color:var(--red)}
-.hm-mi-row{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
-.hm-mi{font-family:var(--font-ui);font-size:7px;font-weight:700;letter-spacing:.4px;
-  text-transform:uppercase;padding:1px 4px;border-radius:2px;white-space:nowrap}
-.hm-mi.crame{color:var(--red);background:rgba(211,67,71,.14)}
-.hm-mi.valide{color:#3FBF7F;background:rgba(63,191,127,.14)}
-.hm-mi.payout{color:#F3DC8A;background:rgba(243,220,138,.14)}
+.hm-mi-row{display:flex;gap:6px;flex-wrap:nowrap;align-items:baseline;white-space:nowrap}
+.hm-mi{font-family:var(--font-ui);font-size:8px;font-weight:700;letter-spacing:.3px;
+  text-transform:uppercase;white-space:nowrap}
+.hm-mi.crame{color:var(--red)}
+.hm-mi.valide{color:#3FBF7F}
+.hm-mi.payout{color:#F3DC8A}
 .hm-c.foot{height:auto;background:transparent;box-shadow:none;display:flex;
   flex-direction:row;align-items:center;justify-content:center;gap:5px;
   font-family:'Share Tech Mono',monospace;font-size:9.5px;padding-top:2px}
@@ -839,7 +839,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:rgba(232,222,196,.3);padding:4px 7px}
 
 @media(max-width:760px){
-  .hm-grid{grid-template-columns:52px repeat(var(--c),minmax(0,1fr)) 68px;gap:2px}
+  .hm-grid{grid-template-columns:52px repeat(var(--c),minmax(0,1fr)) minmax(68px,max-content);gap:2px}
   .hm-c{height:24px}
   .hm-sem,.hm-net{font-size:9px}
   .st-sem-r{grid-template-columns:72px minmax(0,1fr) 24px 68px;gap:7px}
@@ -1024,6 +1024,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   border-bottom:1px solid var(--hud-border2)}
 .rm-cpt-b.fait{border-color:rgba(63,191,127,.45);color:#7FD9A8}
 .rm-cpt-b.fait.on{border-color:var(--gold-lit);color:var(--gold-lit)}
+.rm-jour-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.rm-cpt-b.has{border-color:rgba(0,212,255,.5);color:#6FD3E8}
+.rm-cpt-b.has.on{border-color:var(--gold-lit);color:var(--gold-lit)}
+.rm-jour-clear{background:transparent;border:0;cursor:pointer;font-family:'Share Tech Mono',monospace;
+  font-size:9.5px;color:var(--red);text-decoration:underline;padding:0;margin-left:10px}
+.rm-fiche-t em b{color:#6FD3E8;font-weight:400}
 .rm-sel-tout{margin-left:auto;background:transparent;border:0;cursor:pointer;
   font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.35);
   text-decoration:underline;padding:4px 2px}
@@ -8179,12 +8185,17 @@ function riskDay(k){
   if(!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
   return d;
 }
-/* La fiche d'un compte : ses heures autorisees et sa taille maximale. */
+/* La fiche d'un compte : ses heures autorisees et sa taille maximale. Un
+   meme compte peut se trader autrement selon le jour \u2014 deux contrats le
+   lundi, un seul le jeudi \u2014 donc chaque jour de la semaine peut porter sa
+   propre exception dans parJour ; sans exception, le reglage par defaut
+   (horaires/clip a la racine de la fiche) s'applique. */
 function compteFiche(n){
   const R=riskData();
-  if(!R.comptes[n])R.comptes[n]={horaires:[],clip:0};
+  if(!R.comptes[n])R.comptes[n]={horaires:[],clip:0,parJour:{}};
   const C=R.comptes[n];
   if(!Array.isArray(C.horaires))C.horaires=[];
+  if(!C.parJour||typeof C.parJour!=='object')C.parJour={};
   return C;
 }
 function ficheHoraires(C){
@@ -8196,13 +8207,37 @@ function ficheTxt(C){
   const h=ficheHoraires(C);
   return h.map(function(x){return x.de+' \u2192 '+x.a}).join('  \u00b7  ');
 }
+// La fiche effective d'un compte pour un jour de la semaine donne : son
+// exception si ce jour en porte une, sinon son reglage par defaut.
+function ficheJourEff(C,dow){
+  const pj=C&&C.parJour&&C.parJour[dow];
+  return pj?pj:{horaires:(C&&C.horaires)||[],clip:Number(C&&C.clip)||0};
+}
+// Le resume affiche sous le nom du compte : le reglage par defaut, puis
+// chaque jour qui s'en ecarte.
+function ficheResume(C){
+  const base=ficheTxt(C), cl=Number(C.clip)||0;
+  const bits=[(cl?cl+' contrat'+(cl>1?'s':''):'\u2014')+(base?' \u00b7 '+base:'')+' (par d\u00e9faut)'];
+  [1,2,3,4,5,6,0].forEach(function(dow){
+    const F=C.parJour&&C.parJour[dow]; if(!F)return;
+    const t=ficheTxt(F), c2=Number(F.clip)||0;
+    bits.push('<b>'+JOURS_ABR[dow]+'</b> '+(c2?c2+' contrat'+(c2>1?'s':''):'\u2014')+(t?' \u00b7 '+t:''));
+  });
+  return bits.join('  &middot;&middot;  ');
+}
 // Les comptes qui portent une fiche, dans l'ordre ou ils sont ranges.
 function comptesParametres(){
   const R=riskData(), A=((getUserData()||{}).accounts||{});
   return Object.keys(R.comptes).filter(function(n){
     if(!A[n])return false;
     const C=R.comptes[n];
-    return ficheHoraires(C).length>0||(Number(C.clip)||0)>0;
+    if(ficheHoraires(C).length>0||(Number(C.clip)||0)>0)return true;
+    // Un compte peut n'exister que par ses exceptions — sans reglage par
+    // defaut, mais avec par exemple un clip pose seulement le lundi.
+    return Object.keys(C.parJour||{}).some(function(j){
+      const F=C.parJour[j];
+      return ficheHoraires(F).length>0||(Number(F.clip)||0)>0;
+    });
   });
 }
 /* Une regle peut ne valoir que pour certains comptes : « pas de revenge
@@ -8226,15 +8261,18 @@ function regleComptes(r){
   const A=((getUserData()||{}).accounts||{});
   return (Array.isArray(r&&r.accounts)?r.accounts:[]).filter(function(n){return !!A[n]});
 }
-// Ce que la journee doit valider, deduit de SON parametrage.
+// Ce que la journee doit valider, deduit de SON parametrage — celui du
+// jour de la semaine ou elle tombe, s'il porte une exception.
 function riskItems(k){
-  const d=riskDay(k||todayISO()), out=[], R=riskData();
+  const kk=k||todayISO();
+  const d=riskDay(kk), out=[], R=riskData();
+  const dow=new Date(kk+'T00:00:00').getDay();
   // Ce que chaque compte parametre demande : ses heures, puis sa taille.
   comptesParametres().forEach(function(n){
-    const C=R.comptes[n], h=ficheHoraires(C), cl=Number(C.clip)||0;
+    const F=ficheJourEff(R.comptes[n],dow), h=ficheHoraires(F), cl=Number(F.clip)||0;
     if(h.length)
       out.push({key:'hor:'+n,group:'Horaires',label:'Tradé dans la fenêtre',
-        desc:ficheTxt(C),compte:n,compteNom:compteNom(n)});
+        desc:ficheTxt(F),compte:n,compteNom:compteNom(n)});
     if(cl>0)
       out.push({key:'clip:'+n,group:'Clip size',label:cl+' contrat'+(cl>1?'s':'')+' au maximum',
         desc:'Taille maximale par trade sur ce compte.',compte:n,compteNom:compteNom(n)});
@@ -8488,23 +8526,37 @@ function setConclusion(v){
   riskSave();
 }
 /* On choisit d'abord les comptes, ensuite on leur donne leurs heures et
-   leur taille. La selection ne se sauvegarde pas : c'est un geste, pas un
-   reglage — ce qui reste, c'est la fiche posee sur chaque compte. */
-var rmSel=[], rmBrouillon={horaires:[],clip:0};
+   leur taille — pour tous les jours par defaut, ou pour un seul jour de la
+   semaine choisi a part : le meme compte peut ainsi se trader a 2 contrats
+   le lundi et 1 seul le jeudi. La selection ne se sauvegarde pas : c'est un
+   geste, pas un reglage — ce qui reste, c'est la fiche posee sur chaque
+   compte (et ses exceptions par jour). */
+var rmSel=[], rmJour='all', rmBrouillon={horaires:[],clip:0};
+function rmBrouillonDepuis(n,jour){
+  const C=riskData().comptes[n];
+  if(!C)return {horaires:[],clip:0};
+  if(jour==='all')return {horaires:JSON.parse(JSON.stringify(C.horaires||[])),clip:Number(C.clip)||0};
+  const F=C.parJour&&C.parJour[jour];
+  return F?{horaires:JSON.parse(JSON.stringify(F.horaires||[])),clip:Number(F.clip)||0}
+          :{horaires:[],clip:0};
+}
 function rmSelCompte(n){
   const i=rmSel.indexOf(n);
   if(i>=0)rmSel.splice(i,1); else rmSel.push(n);
-  // Un seul compte choisi : on ouvre sa fiche telle qu'elle est, pour la
-  // corriger plutot que de la retaper.
-  if(rmSel.length===1){
-    const C=riskData().comptes[rmSel[0]];
-    rmBrouillon=C?{horaires:JSON.parse(JSON.stringify(C.horaires||[])),clip:Number(C.clip)||0}
-                 :{horaires:[],clip:0};
-  }
+  // Un seul compte choisi : on ouvre sa fiche telle qu'elle est (pour le
+  // jour choisi), pour la corriger plutot que de la retaper.
+  if(rmSel.length===1)rmBrouillon=rmBrouillonDepuis(rmSel[0],rmJour);
   renderRiskComptes();
 }
 function rmSelTous(v){
   rmSel=v?comptesVivants().slice():[];
+  renderRiskComptes();
+}
+// Bascule le jour concerne par la fiche en cours d'edition : « tous les
+// jours » pose le reglage par defaut, un jour precis pose son exception.
+function rmJourChoisir(j){
+  rmJour=j;
+  rmBrouillon=rmSel.length===1?rmBrouillonDepuis(rmSel[0],j):{horaires:[],clip:0};
   renderRiskComptes();
 }
 function rmHorAjouter(){
@@ -8524,14 +8576,26 @@ function rmHorMaj(k,champ,v){
 function rmClipMaj(v){rmBrouillon.clip=Math.max(0,parseInt(v,10)||0)}
 async function rmAppliquer(){
   if(!rmSel.length)return;
-  const R=riskData();
   rmSel.forEach(function(n){
     const C=compteFiche(n);
-    C.horaires=JSON.parse(JSON.stringify(rmBrouillon.horaires));
-    C.clip=Number(rmBrouillon.clip)||0;
+    if(rmJour==='all'){
+      C.horaires=JSON.parse(JSON.stringify(rmBrouillon.horaires));
+      C.clip=Number(rmBrouillon.clip)||0;
+      return;
+    }
+    const cl=Number(rmBrouillon.clip)||0, h=ficheHoraires(rmBrouillon);
+    if(!cl&&!h.length)delete C.parJour[rmJour];   // fiche vide : retour au reglage par defaut
+    else C.parJour[rmJour]={horaires:JSON.parse(JSON.stringify(rmBrouillon.horaires)),clip:cl};
   });
   await riskSave();
   renderRiskDay();
+}
+async function rmJourEffacer(){
+  if(rmJour==='all'||rmSel.length!==1)return;
+  delete compteFiche(rmSel[0]).parJour[rmJour];
+  await riskSave();
+  rmBrouillon=rmBrouillonDepuis(rmSel[0],rmJour);
+  renderRiskComptes();
 }
 async function rmEffacerFiche(n){
   const ok=await cfBoite('Retirer le param\u00e9trage',
@@ -8572,9 +8636,22 @@ function renderRiskComptes(){
 
   if(rmSel.length){
     const l=rmBrouillon.horaires;
+    const CselUniq=rmSel.length===1?R.comptes[rmSel[0]]:null;
+    const jourChip=function(j,txt){
+      const has=j!=='all'&&CselUniq&&CselUniq.parJour&&CselUniq.parJour[j];
+      return '<button type="button" class="rm-cpt-b'+(rmJour===j?' on':'')+(has?' has':'')+'" '
+        +'onclick="rmJourChoisir(\''+j+'\')">'+esc(txt)+'</button>';
+    };
     h+='<div class="rm-assign">'
       +'<div class="rm-assign-t">\u00c0 appliquer sur <b>'+rmSel.map(function(n){return esc(compteNom(n))}).join(', ')+'</b></div>'
-      +'<div class="rm-assign-l">Horaires o\u00f9 ce compte peut \u00eatre trad\u00e9</div>'
+      +'<div class="rm-assign-l">Jour concern\u00e9 \u2014 une exception ne vaut que pour ce jour-l\u00e0</div>'
+      +'<div class="rm-jour-sel">'+jourChip('all','Tous les jours')
+        +['1','2','3','4','5','6','0'].map(function(j){return jourChip(j,JOURS_ABR[j])}).join('')
+        +(rmJour!=='all'&&CselUniq&&CselUniq.parJour&&CselUniq.parJour[rmJour]
+          ?'<button type="button" class="rm-jour-clear" onclick="rmJourEffacer()">Retirer cette exception</button>':'')
+      +'</div>'
+      +'<div class="rm-assign-l">Horaires o\u00f9 ce compte peut \u00eatre trad\u00e9'
+        +(rmJour==='all'?'':' le '+JOURS_SEM[rmJour].toLowerCase())+'</div>'
       +'<div class="plg">'+l.map(function(x,k){
         const vide=!hhmmOK(x.de)||!hhmmOK(x.a);
         const nuit=!vide&&hhmmMin(x.a)<hhmmMin(x.de);
@@ -8605,10 +8682,9 @@ function renderRiskComptes(){
   const faits=comptesParametres();
   h+=faits.length
     ? '<div class="rm-fiches">'+faits.map(function(n){
-        const C=R.comptes[n], cl=Number(C.clip)||0, t=ficheTxt(C);
+        const C=R.comptes[n];
         return '<div class="rm-fiche"><div class="rm-fiche-t"><b>'+esc(compteNom(n))+'</b>'
-          +'<em>'+(t?esc(t):'Aucun horaire')+'</em></div>'
-          +'<span class="rm-fiche-clip">'+(cl?cl+' contrat'+(cl>1?'s':''):'\u2014')+'</span>'
+          +'<em>'+ficheResume(C)+'</em></div>'
           +'<button class="row-del" onclick="rmEffacerFiche(\''+esc(jsq(n))+'\')" title="Retirer">\u00d7</button>'
           +'</div>';
       }).join('')+'</div>'
@@ -9807,10 +9883,11 @@ function renderStats(){
         : '')
     : '<div class="st-vide">Aucune s\u00e9ance saisie</div>';
 
-  // ── Les jours de la semaine, tous montres : le dimanche n'a jamais de
-  //    seance propre (reportee sur le lundi) mais reste affiche a sa place,
-  //    « hors seance », pour que la semaine s'y lise en entier.
-  const ordre=[1,2,3,4,5,6,0];
+  // ── Les jours de la semaine. Les cinq seances d'abord ; le samedi
+  //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
+  //    de saisie plutot qu'une habitude. Le dimanche, lui, a deja ete
+  //    reporte sur le lundi : les marches y sont fermes.
+  const ordre=[1,2,3,4,5].concat(S.jours[6].n>0?[6]:[]);
   const maxAbs=Math.max(1,...ordre.map(function(i){
     return Math.max(S.jours[i].gains,S.jours[i].pertes)}));
   var meilleur=null, pire=null;
@@ -9825,13 +9902,15 @@ function renderStats(){
     const moy=j.n?j.net/j.n:0;
     const cls=i===meilleur&&j.net>0?' best':(i===pire&&j.net<0?' worst':'');
     const gp=(j.gains/maxAbs*100).toFixed(1), pp=(j.pertes/maxAbs*100).toFixed(1);
-    const jTot=JJ.crame+JJ.valide;
-    const reussite=jTot?Math.round(JJ.valide/jTot*100)+' %':'—';
+    // La reussite ici porte sur les seances tradees ce jour-la, pas sur le
+    // sort des comptes (cramage/validation) qui se joue a part, plus bas.
+    const jSea=j.pos+j.neg;
+    const reussite=jSea?Math.round(j.pos/jSea*100)+' %':'—';
     return '<div class="st-j'+cls+(j.n?'':' off')+(i===0||i===6?' we':'')+'">'
       +'<div class="st-j-h"><b>'+JOURS_SEM[i]+'</b>'
         +(i===meilleur&&j.net>0?'<em class="best">Meilleur</em>':'')
         +(i===pire&&j.net<0?'<em class="worst">Pire</em>':'')
-        +(i===0?'<em class="we">Hors séance</em>':'')
+        +(i===0||i===6?'<em class="we">Hors séance</em>':'')
         +'<span class="st-j-net '+(j.net>0?'up':j.net<0?'down':'')+'">'+chFmt(j.net)+'</span></div>'
       +'<div class="st-bars">'
         +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(j.gains)+'</u></div>'
@@ -9845,7 +9924,7 @@ function renderStats(){
         +'<span><b>'+(j.noteN?nb(j.notes/j.noteN,1):'—')+'</b>note moy.</span>'
       +'</div>'
       +'<div class="st-j-m st-j-jal">'
-        +'<span><b class="'+(jTot?(JJ.valide>=JJ.crame?'ok':'ko'):'')+'">'+reussite+'</b>réussite</span>'
+        +'<span><b class="'+(jSea?(j.pos>=j.neg?'ok':'ko'):'')+'">'+reussite+'</b>réussite</span>'
         +'<span><b class="ko">'+JJ.crame+'</b>cramé'+(JJ.crame>1?'s':'')+'</span>'
         +'<span><b class="ok">'+JJ.valide+'</b>validé'+(JJ.valide>1?'s':'')+'</span>'
         +'<span><b>'+JJ.payout+'</b>payout'+(JJ.payout>1?'s':'')+'</span>'
