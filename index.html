@@ -1822,10 +1822,6 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.3),transparent)}
 
 /* ─── Les jours de cramage : la courbe, puis la liste exhaustive ─── */
-.cr-chart{margin-bottom:16px}
-.cr-pt circle{fill:var(--red);stroke:var(--bg);stroke-width:2;
-  filter:drop-shadow(0 0 5px rgba(229,72,77,.6))}
-.cr-pt:hover circle{fill:#fff;cursor:default}
 .cr-liste{display:flex;flex-direction:column;margin-bottom:30px;
   border:1px solid rgba(212,175,55,.14);border-radius:2px;overflow:hidden}
 .cr-r{display:grid;grid-template-columns:132px 30px minmax(0,1fr) 92px 110px;
@@ -7233,83 +7229,17 @@ function placerEtiquettes(host,plafond){
     }
   });
 }
-/* La courbe des cramages. L'axe du temps y est proportionnel aux dates et
-   non au rang des points : c'est ce qui fait voir les rafales — trois
-   comptes emportes en une semaine ne doivent pas s'etaler comme trois
-   comptes perdus sur trois mois. La ligne monte par marches, parce qu'un
-   compte tombe d'un coup et non progressivement. */
-function chartCramages(liste){
-  const n=liste.length;
-  if(!n)return '';
-  const W=1000,H=228,PL=46,PR=22,PT=26,PB=38;
-  const t=function(iso){return new Date(iso+'T00:00:00').getTime()};
-  const t0=t(liste[0].iso), t1=t(liste[n-1].iso);
-  const span=(t1-t0)||1;
-  const x=function(iso){return n===1?(PL+(W-PL-PR)/2):PL+((t(iso)-t0)/span)*(W-PL-PR);};
-  var cum=0; const pts=liste.map(function(d){cum+=d.n; return {d:d,c:cum,x:x(d.iso)}});
-  const total=cum;
-  const y=function(v){return (H-PB)-(v/Math.max(1,total))*(H-PB-PT)};
-
-  // Les reperes : jamais plus de cinq, et toujours des entiers.
-  var grid='';
-  const pas=Math.max(1,Math.ceil(total/4));
-  for(var v=0;v<=total;v+=pas){
-    const yy=y(v);
-    grid+='<line x1="'+PL+'" y1="'+yy+'" x2="'+(W-PR)+'" y2="'+yy+'" '
-      +'stroke="rgba(212,175,55,'+(v?'.08':'.2')+')" stroke-width="1"/>'
-      +'<text x="'+(PL-10)+'" y="'+(yy+3.5)+'" text-anchor="end" class="ch-tick">'+v+'</text>';
-  }
-  // Une ligne en marches : palier jusqu'a la date, puis la chute.
-  var dPath='M'+PL+','+y(0);
-  pts.forEach(function(p){dPath+=' L'+p.x.toFixed(1)+','+y(p.c-p.d.n).toFixed(1)
-                                +' L'+p.x.toFixed(1)+','+y(p.c).toFixed(1)});
-  dPath+=' L'+(W-PR)+','+y(total).toFixed(1);
-
-  const jf=function(iso){return new Date(iso+'T00:00:00')
-    .toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})};
-  const points=pts.map(function(p){
-    const d=p.d;
-    const bits=[jf(d.iso),d.n+' compte'+(d.n>1?'s':'')+' cram\u00e9'+(d.n>1?'s':'')];
-    if(d.seances)bits.push(chFmt(d.net)+' sur '+d.seances+' s\u00e9ance'+(d.seances>1?'s':''));
-    if(d.macro&&d.macro.length)bits.push('jour de '+d.macro.join(' et '));
-    bits.push(d.comptes.join(', '));
-    return '<g class="cr-pt"><circle cx="'+p.x.toFixed(1)+'" cy="'+y(p.c).toFixed(1)+'" '
-      +'r="'+(d.n>1?5.5:4)+'"><title>'+esc(bits.join(' \u00b7 '))+'</title></circle></g>';
-  }).join('');
-
-  /* Les dates en pied se filtrent sur la distance reelle, pas sur le rang :
-     l'axe etant proportionnel au temps, trois cramages de la meme semaine se
-     chevaucheraient. La derniere est toujours posee, et les etiquettes des
-     bords s'ancrent vers l'interieur pour ne pas sortir du cadre. */
-  const ECART=86;
-  const garde=[];
-  pts.forEach(function(p,i){
-    if(i===n-1||!garde.length||p.x-garde[garde.length-1].x>=ECART)garde.push(p);
-  });
-  if(garde.length>1&&garde[garde.length-1].x-garde[garde.length-2].x<ECART)
-    garde.splice(garde.length-2,1);
-  const axe=garde.map(function(p){
-    const ancre=p.x<PL+34?'start':(p.x>W-PR-34?'end':'middle');
-    return '<text x="'+p.x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+ancre+'" class="ch-axis">'
-      +esc(new Date(p.d.iso+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))
-      +'</text>';
-  }).join('');
-
-  return '<div class="st-chart cr-chart"><svg viewBox="0 0 '+W+' '+H+'" '
-    +'preserveAspectRatio="xMidYMid meet" role="img" '
-    +'aria-label="Comptes cram\u00e9s cumul\u00e9s dans le temps">'
-    +grid
-    +'<path d="'+dPath+'" fill="none" stroke="var(--red)" stroke-width="2" '
-      +'stroke-linejoin="round" stroke-linecap="round"/>'
-    +points+axe
-    +'<text x="'+(W-PR)+'" y="'+(y(total)-10).toFixed(1)+'" text-anchor="end" class="ch-note">'
-      +total+' au total</text>'
-    +'</svg></div>';
-}
 function renderMoneyChart(hostId,buckets,footLabel,opts){
   const host=document.getElementById(hostId);
   if(!host)return;
   const o=opts||{}, n=buckets.length;
+  /* Ce graphique compte des dollars la plupart du temps, mais pas toujours :
+     la courbe des cramages, elle, compte des comptes. Le formateur se passe
+     donc en option et retombe sur l'argent quand rien n'est demande. */
+  const F=o.fmt||chFmt;
+  // Et les deux teintes se passent aussi : un compte crame n'est pas un gain,
+  // meme quand il se compte du cote positif pour que le cumul monte.
+  const CIN=o.couleurIn||CH_IN, COUT=o.couleurOut||CH_OUT;
   // Les memes panneaux racontent l'argent reel ou les seances d'un compte :
   // seuls les mots changent, et le repere d'objectif quand il y en a un.
   const L=Object.assign({flux:'Flux',up:'Payouts',down:'Dépenses',cum:'Net cumulé'},o.labels||{});
@@ -7356,7 +7286,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   ticks.forEach(function(t){
     const y=yb(t);
     grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,.11)" stroke-width="1"/>'
-        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(t)+'</text>';
+        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+F(t)+'</text>';
   });
   // Le panneau du cumul porte ses propres reperes : sans eux, seule la
   // derniere valeur serait lisible et la pente ne voudrait rien dire.
@@ -7364,13 +7294,13 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   if(cible){
     const yc=yl(cible);
     refCible='<line x1="'+PL+'" y1="'+yc+'" x2="'+(W-PR)+'" y2="'+yc+'" stroke="rgba(212,175,55,.5)" stroke-width="1"/>'
-      +'<text x="'+(W-PR)+'" y="'+(yc-6)+'" text-anchor="end" class="ch-note">Objectif '+chFmt(cible)+'</text>';
+      +'<text x="'+(W-PR)+'" y="'+(yc-6)+'" text-anchor="end" class="ch-note">Objectif '+F(cible)+'</text>';
   }
   const reps=[hi,0,lo].filter(function(v,k,a){return a.indexOf(v)===k});
   reps.forEach(function(v){
     const y=yl(v), zero=v===0;
     grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,'+(zero?'.2':'.08')+')" stroke-width="1"/>'
-        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+chFmt(v)+'</text>';
+        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+F(v)+'</text>';
   });
 
   buckets.forEach(function(b,i){
@@ -7388,11 +7318,11 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     if(b.pay>0)
       vals+='<text class="ch-val" data-bx="'+(x-bw/2-1).toFixed(1)+'" data-y0="'+(yb(b.pay)-8).toFixed(1)+'" '
            +'x="'+(duo?x-3:x-bw/2-1).toFixed(1)+'" y="'+(yb(b.pay)-8).toFixed(1)+'" '
-           +'text-anchor="'+(duo?'end':'middle')+'">'+chFmt(b.pay)+'</text>';
+           +'text-anchor="'+(duo?'end':'middle')+'">'+F(b.pay)+'</text>';
     if(b.dep>0)
       vals+='<text class="ch-val" data-bx="'+(x+bw/2+1).toFixed(1)+'" data-y0="'+(yb(b.dep)-8).toFixed(1)+'" '
            +'x="'+(duo?x+3:x+bw/2+1).toFixed(1)+'" y="'+(yb(b.dep)-8).toFixed(1)+'" '
-           +'text-anchor="'+(duo?'start':'middle')+'">'+chFmt(b.dep)+'</text>';
+           +'text-anchor="'+(duo?'start':'middle')+'">'+F(b.dep)+'</text>';
     const pas=Math.ceil(n/14);
     const showX=n<=16||i===0||i===n-1||i%pas===0;
     if(showX)axis+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="ch-axis'+(b.weekend?' we':'')+'">'+esc2(b.label)+'</text>';
@@ -7407,7 +7337,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
        +'<text x="'+(xf+8)+'" y="'+(barTop+11)+'" class="ch-note">À venir</text>';
   }
 
-  const up=last>=0, lineCol=up?CH_IN:CH_OUT;
+  const up=last>=0, lineCol=up?CIN:COUT;
   const pts=cum.map(function(v,i){return cx(i)+','+yl(v).toFixed(1)});
   const path='M'+pts.join(' L');
   const base=yl(Math.max(lo,0));
@@ -7420,24 +7350,24 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   const lignes=buckets.map(function(b,i){
     const net=b.pay-b.dep;
     return '<tr'+(i>upto?' class="fut"':'')+'><td>'+esc2(b.full)+'</td>'
-      +(o.simple?'<td>'+(net?chFmt(net):'—')+'</td>'
-                :'<td>'+(b.pay?chFmt(b.pay):'—')+'</td><td>'+(b.dep?chFmt(b.dep):'—')+'</td>')
-      +'<td>'+(i<=upto?chFmt(cum[i]):'—')+'</td></tr>';
+      +(o.simple?'<td>'+(net?F(net):'—')+'</td>'
+                :'<td>'+(b.pay?F(b.pay):'—')+'</td><td>'+(b.dep?F(b.dep):'—')+'</td>')
+      +'<td>'+(i<=upto?F(cum[i]):'—')+'</td></tr>';
   }).join('');
 
   host.innerHTML=
    '<div class="ch-head"><div class="ch-legend">'+
-     (o.simple?'':'<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'</span>'+
-                  '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'</span>')+
+     (o.simple?'':'<span><i style="background:'+CIN+'"></i>'+esc2(L.up)+'</span>'+
+                  '<span><i style="background:'+COUT+'"></i>'+esc2(L.down)+'</span>')+
      '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'</span>'+
    '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
    '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg'+(step<44?' dense':'')+'" tabindex="0" role="img" '+
-     'aria-label="'+esc2(footLabel)+'. Net cumulé '+chFmt(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
+     'aria-label="'+esc2(footLabel)+'. Net cumulé '+F(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
     '<defs>'+
       '<linearGradient id="chI-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
-        '<stop offset="0%" stop-color="'+CH_IN+'"/><stop offset="100%" stop-color="'+CH_IN+'" stop-opacity=".62"/></linearGradient>'+
+        '<stop offset="0%" stop-color="'+CIN+'"/><stop offset="100%" stop-color="'+CIN+'" stop-opacity=".62"/></linearGradient>'+
       '<linearGradient id="chO-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
-        '<stop offset="0%" stop-color="'+CH_OUT+'"/><stop offset="100%" stop-color="'+CH_OUT+'" stop-opacity=".62"/></linearGradient>'+
+        '<stop offset="0%" stop-color="'+COUT+'"/><stop offset="100%" stop-color="'+COUT+'" stop-opacity=".62"/></linearGradient>'+
       '<linearGradient id="chA-'+hostId+'" x1="0" y1="0" x2="0" y2="1">'+
         '<stop offset="0%" stop-color="'+lineCol+'" stop-opacity=".26"/>'+
         '<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient>'+
@@ -7451,7 +7381,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
       'stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>'+
     '<circle class="ch-halo" cx="'+cx(upto)+'" cy="'+yl(last)+'" fill="'+lineCol+'"/>'+
     '<circle cx="'+cx(upto)+'" cy="'+yl(last)+'" r="4.5" fill="'+lineCol+'" stroke="#0A0908" stroke-width="2"/>'+
-    '<text x="'+(cx(upto)-9)+'" y="'+(yl(last)+(up?-10:16))+'" text-anchor="end" class="ch-end">'+chFmt(last)+'</text>'+
+    '<text x="'+(cx(upto)-9)+'" y="'+(yl(last)+(up?-10:16))+'" text-anchor="end" class="ch-end">'+F(last)+'</text>'+
     axis+
     '<line class="ch-cross" x1="0" y1="'+barTop+'" x2="0" y2="'+lineBase+'" stroke="rgba(212,175,55,.42)" stroke-width="1" opacity="0"/>'+
     '<g class="ch-live"></g>'+
@@ -7461,7 +7391,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
      '<th>'+esc2(o.unite||'Période')+'</th>'+(o.simple?'<th>'+esc2(L.up)+'</th>':'<th>'+esc2(L.up)+'</th><th>'+esc2(L.down)+'</th>')+'<th>'+esc2(L.cum)+'</th>'+
    '</tr></thead><tbody>'+lignes+'</tbody></table></div>'+
    '<div class="ch-foot"><span>'+esc2(footLabel)+(partiel?esc2(o.partielTxt==null?' · arrêté au jour en cours':o.partielTxt):'')+'</span>'+
-   '<span>'+esc2(L.cum)+'&nbsp;: <b style="color:'+lineCol+'">'+chFmt(last)+'</b></span></div>';
+   '<span>'+esc2(L.cum)+'&nbsp;: <b style="color:'+lineCol+'">'+F(last)+'</b></span></div>';
 
   // ── Lecture : survol, clavier, tableau. Trois chemins, un seul chiffre.
   placerEtiquettes(host,barTop-8);
@@ -7484,10 +7414,10 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     const net=b.pay-b.dep;
     tip.innerHTML='<b>'+esc2(b.full)+'</b>'+
       (o.simple
-        ? '<span><i style="background:'+(net<0?CH_OUT:CH_IN)+'"></i>'+esc2(L.up)+'<em>'+chFmt(net)+'</em></span>'
-        : '<span><i style="background:'+CH_IN+'"></i>'+esc2(L.up)+'<em>'+chFmt(b.pay)+'</em></span>'+
-          '<span><i style="background:'+CH_OUT+'"></i>'+esc2(L.down)+'<em>'+chFmt(b.dep)+'</em></span>'+
-          '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'<em>'+(i<=upto?chFmt(cum[i]):'—')+'</em></span>')+
+        ? '<span><i style="background:'+(net<0?COUT:CIN)+'"></i>'+esc2(L.up)+'<em>'+F(net)+'</em></span>'
+        : '<span><i style="background:'+CIN+'"></i>'+esc2(L.up)+'<em>'+F(b.pay)+'</em></span>'+
+          '<span><i style="background:'+COUT+'"></i>'+esc2(L.down)+'<em>'+F(b.dep)+'</em></span>'+
+          '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'<em>'+(i<=upto?F(cum[i]):'—')+'</em></span>')+
       (i>upto?'<u>Pas encore arrivé</u>':(b.weekend?'<u>Week-end — hors séance</u>':''));
     tip.classList.add('on');
     // L'infobulle se pose du cote oppose a la colonne lue : centree sur elle,
@@ -10611,6 +10541,7 @@ function renderStats(){
   /* ── Tous les jours ou un compte est tombe. La courbe dit le rythme,
      la liste dit le detail : elle est exhaustive, rien n'y est replie. */
   const CJ=S.cramJours||[];
+  var cramBuckets=null;
   secComptes+='<div class="section-title">Les jours o\u00f9 j\u2019ai cram\u00e9 '
     +'<span class="sec-count">'+CJ.length+'</span></div>';
   if(!CJ.length){
@@ -10630,7 +10561,14 @@ function renderStats(){
       +(moyEc!=null?' \u00b7 une journ\u00e9e de cramage tous les <b>'+Math.round(moyEc)+' jours</b> en moyenne':'')
       +(pire&&pire.n>1?' \u00b7 la pire en a emport\u00e9 <b>'+pire.n+'</b> d\u2019un coup':'')
       +'</div>';
-    secComptes+=chartCramages(CJ);
+    /* Les cramages se lisent a la semaine, sur le meme graphique que la
+       courbe globale — barres par periode, cumul dessous. Un net negatif
+       range la valeur du cote positif pour que le cumul monte, et la teinte
+       se force en rouge : ce qui s'accumule ici n'a rien d'un gain. */
+    const fauxJour={};
+    CJ.forEach(function(d){fauxJour[d.iso]={net:d.n,n:d.n}});
+    cramBuckets=statsBuckets(fauxJour,'semaine');
+    secComptes+='<div id="st-cram-chart" class="st-chart"></div>';
     secComptes+='<div class="cr-liste">'+CJ.slice().reverse().map(function(d){
       const dt=new Date(d.iso+'T00:00:00');
       return '<div class="cr-r">'
@@ -10847,6 +10785,19 @@ function renderStats(){
   const pas=statsVue==='jour'?'Journ\u00e9e':statsVue==='mois'?'Mois':'Semaine';
   const tot=Object.keys(S.parJour).length;
   const coupe=statsVue==='jour'&&tot>60;
+  if(cramBuckets&&cramBuckets.length){
+    const totalCr=CJ.reduce(function(a2,d){return a2+d.n},0);
+    renderMoneyChart('st-cram-chart',cramBuckets,
+      totalCr+' compte'+(totalCr>1?'s':'')+' tomb\u00e9'+(totalCr>1?'s':'')
+        +' sur '+CJ.length+' journ\u00e9e'+(CJ.length>1?'s':''),
+      {simple:true,unite:'Semaine',
+       // Ici on compte des comptes : pas de dollars, pas de decimales.
+       fmt:function(v){return String(Math.abs(Math.round(v)))},
+       couleurIn:'#E5484D',
+       labels:{flux:'Comptes cram\u00e9s par semaine',up:'Cram\u00e9s',down:'',
+               cum:'Comptes cram\u00e9s, cumul\u00e9'},
+       vide:'Aucun compte cram\u00e9 \u00e0 une date connue'});
+  }
   renderMoneyChart('st-chart',B,
     tot+' journ\u00e9e'+(tot>1?'s':'')+' saisie'+(tot>1?'s':'')
       +(coupe?' \u2014 les 60 derni\u00e8res affich\u00e9es':'')
