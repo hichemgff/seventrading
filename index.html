@@ -9850,6 +9850,13 @@ function statsVueSet(v){
    la page entiere et non pour une section : deux sections qui ne couvrent
    pas la meme periode donneraient des chiffres qui se contredisent sans
    que rien ne le dise. */
+var statsCramVue='semaine';
+try{statsCramVue=localStorage.getItem('jd-stats-cram')||'semaine'}catch(_){}
+function statsCramVueSet(v){
+  statsCramVue=v;
+  try{localStorage.setItem('jd-stats-cram',v)}catch(_){}
+  renderStats();
+}
 var statsMois='';
 try{statsMois=localStorage.getItem('jd-stats-mois')||''}catch(_){}
 function statsMoisSet(v){
@@ -9877,20 +9884,34 @@ function statsMoisDispos(){
   (d.accounting.expenses||[]).forEach(function(r){mk(r.date)});
   return Object.keys(vus).sort().reverse();
 }
-function statsBuckets(parJour,mode){
+function statsBuckets(parJour,mode,o){
+  o=o||{};
   const isos=Object.keys(parJour).sort();
   if(!isos.length)return [];
   const sac=function(v){return {pay:v>0?v:0,dep:v<0?-v:0}};
+  const jourLbl=function(dt,b){
+    b.label=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+    b.full=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    b.weekend=false;
+    return b;
+  };
   if(mode==='jour'){
-    // Au jour, seules les journees saisies : les jours sans seance
-    // n'ecrivent rien et etireraient la courbe pour rien.
+    /* Au jour, seules les journees saisies, et les soixante dernieres : les
+       jours vides n'ecrivent rien et etireraient la courbe pour rien.
+       Sauf si on demande TOUTE la plage — alors chaque jour du calendrier a
+       sa place, vide compris, parce que c'est l'espacement qui raconte. */
+    if(o.tous){
+      const out=[], d=new Date(isos[0]+'T00:00:00'), fin=new Date(isos[isos.length-1]+'T00:00:00');
+      while(d<=fin){
+        const k=isoDay(d), v=parJour[k];
+        out.push(jourLbl(new Date(d),sac(v?v.net:0)));
+        d.setDate(d.getDate()+1);
+      }
+      return out;
+    }
     const l=isos.length>60?isos.slice(isos.length-60):isos;
     return l.map(function(k){
-      const dt=new Date(k+'T00:00:00'), b=sac(parJour[k].net);
-      b.label=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-      b.full=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-      b.weekend=false;
-      return b;
+      return jourLbl(new Date(k+'T00:00:00'),sac(parJour[k].net));
     });
   }
   // A la semaine et au mois, toute la plage : un trou est une information.
@@ -10583,8 +10604,16 @@ function renderStats(){
        se force en rouge : ce qui s'accumule ici n'a rien d'un gain. */
     const fauxJour={};
     CJ.forEach(function(d){fauxJour[d.iso]={net:d.n,n:d.n}});
-    cramBuckets=statsBuckets(fauxJour,'semaine');
-    secComptes+='<div id="st-cram-chart" class="st-chart"></div>';
+    // Toute la plage, a tous les pas : rien n'est tronque ici, ni les jours
+    // vides entre deux cramages, ni les mois sans aucun.
+    cramBuckets=statsBuckets(fauxJour,statsCramVue,{tous:true});
+    const segC=function(v,t){
+      return '<button type="button" class="acc-seg-b'+(statsCramVue===v?' on':'')+'" '
+        +'aria-pressed="'+(statsCramVue===v)+'" onclick="statsCramVueSet(\''+v+'\')">'+t+'</button>';
+    };
+    secComptes+='<div class="acc-bar"><div class="acc-seg"><span>Pas</span>'
+      +segC('jour','Jour')+segC('semaine','Semaine')+segC('mois','Mois')+'</div></div>'
+      +'<div id="st-cram-chart" class="st-chart"></div>';
     secComptes+='<div class="cr-liste">'+CJ.slice().reverse().map(function(d){
       const dt=new Date(d.iso+'T00:00:00');
       return '<div class="cr-r">'
@@ -10806,11 +10835,14 @@ function renderStats(){
     renderMoneyChart('st-cram-chart',cramBuckets,
       totalCr+' compte'+(totalCr>1?'s':'')+' tomb\u00e9'+(totalCr>1?'s':'')
         +' sur '+CJ.length+' journ\u00e9e'+(CJ.length>1?'s':''),
-      {simple:true,unite:'Semaine',
+      {simple:true,
+       unite:statsCramVue==='jour'?'Jour':statsCramVue==='mois'?'Mois':'Semaine',
        // Ici on compte des comptes : pas de dollars, pas de decimales.
        fmt:function(v){return String(Math.abs(Math.round(v)))},
        couleurIn:'#E5484D',
-       labels:{flux:'Comptes cram\u00e9s par semaine',up:'Cram\u00e9s',down:'',
+       labels:{flux:'Comptes cram\u00e9s par '
+                 +(statsCramVue==='jour'?'jour':statsCramVue==='mois'?'mois':'semaine'),
+               up:'Cram\u00e9s',down:'',
                cum:'Comptes cram\u00e9s, cumul\u00e9'},
        vide:'Aucun compte cram\u00e9 \u00e0 une date connue'});
   }
