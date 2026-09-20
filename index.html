@@ -1303,6 +1303,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   letter-spacing:1.2px;opacity:.65}
 .jd-jal.pass{color:#2DD4BF;background:rgba(13,148,136,.13);border:1px solid rgba(13,148,136,.42)}
 .jd-jal.blow{color:var(--red);background:var(--red-dim);border:1px solid rgba(229,72,77,.42)}
+.jd-jal.po{color:#F3DC8A;background:rgba(243,220,138,.11);border:1px solid rgba(243,220,138,.42)}
 
 .jd-mv{display:flex;align-items:baseline;gap:11px;padding:8px 11px;margin-bottom:6px;border-radius:2px;
   border:1px solid var(--hud-border2);background:rgba(0,0,0,.28);
@@ -2403,6 +2404,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cal-ev.pass{color:#2DD4BF;background:rgba(13,148,136,.14);border:1px solid rgba(13,148,136,.45)}
 .cal-ev.blow{color:var(--red);background:var(--red-dim);border:1px solid rgba(229,72,77,.45)}
+.cal-ev.po{color:#F3DC8A;background:rgba(243,220,138,.12);border:1px solid rgba(243,220,138,.45)}
 .cal-k.pass{background:#2DD4BF}.cal-k.blow{background:var(--red);border-radius:0;transform:rotate(45deg)}
 .cal-m{display:flex;gap:4px;margin-top:auto}
 .cal-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;margin-top:18px;padding:16px 20px;
@@ -10451,9 +10453,8 @@ function renderCalendar(){
   const tag=document.getElementById('cal-tag');
   tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':'';
 
-  // Le total du jour, et le detail ligne a ligne qui le compose : a partir
-  // de septembre, chaque montant dit de quel compte il vient. Avant, les
-  // dates de la reprise d'historique ne valent rien et le detail non plus.
+  // Le total du jour, et le detail ligne a ligne qui le compose : chaque
+  // montant dit de quel compte il vient, sur tous les mois tenus.
   const pay={}, dep={}, payL={}, depL={};
   const qui=function(r){
     const a=(data.accounts||{})[r.account];
@@ -10478,18 +10479,22 @@ function renderCalendar(){
     if(l.length>CAL_MAX)h+='<div class="cal-ln plus">+'+(l.length-CAL_MAX)+' autre'+(l.length-CAL_MAX>1?'s':'')+' ▸</div>';
     return h;
   };
-  // Challenges validés et comptes cramés — les comptes archivés comptent aussi,
-  // c'est meme la qu'ils finissent une fois l'evenement passe.
-  const pass={}, blow={};
+  // Challenges validés, comptes cramés et payouts marqués — les comptes
+  // archivés comptent aussi, c'est meme la qu'ils finissent une fois
+  // l'evenement passe. Tous les mois tenus se lisent, pas seulement les
+  // derniers : une date valide suffit.
+  const pass={}, blow={}, poC={};
   Object.entries(data.accounts||{}).forEach(function(e){
     const name=e[0], a=e[1], nom=a.displayName||name;
     const p=(a.passedAt||'').slice(0,10); if(milestoneOK(p))(pass[p]=pass[p]||[]).push(nom);
     const c=(a.blownAt||'').slice(0,10);  if(milestoneOK(c))(blow[c]=blow[c]||[]).push(nom);
+    const o=(a.payoutAt||'').slice(0,10);
+    if(a.payoutSorti&&milestoneOK(o))(poC[o]=poC[o]||[]).push(nom);
   });
 
   const first=new Date(y,m-1,1), last=new Date(y,m,0);
   const start=new Date(first); start.setDate(start.getDate()-((first.getDay()+6)%7));
-  var html='', cur=new Date(start), mPay=0, mDep=0, mDays=0, mPass=0, mBlow=0;
+  var html='', cur=new Date(start), mPay=0, mDep=0, mDays=0, mPass=0, mBlow=0, mPo=0;
   while(cur<=last||((cur.getDay()+6)%7)!==0){
     html+='<div class="cal-row">';
     const wkIso=isoDay(cur);
@@ -10502,22 +10507,21 @@ function renderCalendar(){
       // Un jalon n'apparait que dans son propre mois, jamais dans le debord
       // des cases voisines : le mois affiche doit se lire sans ambiguite.
       const vps=inM?(pass[iso]||[]):[], vbs=inM?(blow[iso]||[]):[];
-      if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++;mPass+=vps.length;mBlow+=vbs.length}
-      const detail=milestoneOK(iso);
+      const vos=inM?(poC[iso]||[]):[];
+      if(inM){mPay+=vp;mDep+=vd;if(vp||vd)mDays++;mPass+=vps.length;mBlow+=vbs.length;mPo+=vos.length}
       const lp=payL[iso]||[], ld=depL[iso]||[];
       const info=[iso]
         .concat(vps.map(function(n){return '✓ '+n+' validé'}))
         .concat(vbs.map(function(n){return '✗ '+n+' cramé'}))
+        .concat(vos.map(function(n){return '$ '+n+' payout sorti'}))
         .concat(lp.map(function(x){return '+ '+Math.round(x.v)+' · '+x.q}))
         .concat(ld.map(function(x){return '− '+Math.round(x.v)+' · '+x.q})).join('\n');
-      html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+((rec||vps.length||vbs.length)?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+esc(info)+'">'+
+      html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+((rec||vps.length||vbs.length||vos.length)?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+esc(info)+'">'+
         '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
         vps.map(function(n){return '<div class="cal-ev pass">✓ '+esc(n)+'</div>'}).join('')+
         vbs.map(function(n){return '<div class="cal-ev blow">✗ '+esc(n)+'</div>'}).join('')+
-        (detail
-          ? lignes(lp,1)+lignes(ld,-1)
-          : (vp?'<div class="cal-pl up">+'+Math.round(vp)+'</div>':'')
-           +(vd?'<div class="cal-pl down">−'+Math.round(vd)+'</div>':''))+
+        vos.map(function(n){return '<div class="cal-ev po">$ '+esc(n)+'</div>'}).join('')+
+        lignes(lp,1)+lignes(ld,-1)+
         '<div class="cal-m">'+
           (vp?'<i class="cal-k pay" title="Payout"></i>':'')+
           (vd?'<i class="cal-k dep" title="Dépense"></i>':'')+
@@ -10537,7 +10541,8 @@ function renderCalendar(){
     '<div class="cal-s"><span>Dépenses</span><b class="down">'+money(mDep)+'</b></div>'+
     '<div class="cal-s"><span>Net réel</span><b class="'+(net>=0?'up':'down')+'">'+money(net)+'</b></div>'+
     '<div class="cal-s"><span>Challenges validés</span><b class="'+(mPass?'up':'')+'">'+mPass+'</b></div>'+
-    '<div class="cal-s"><span>Comptes cramés</span><b class="'+(mBlow?'down':'')+'">'+mBlow+'</b></div>';
+    '<div class="cal-s"><span>Comptes cramés</span><b class="'+(mBlow?'down':'')+'">'+mBlow+'</b></div>'+
+    '<div class="cal-s"><span>Comptes en payout</span><b class="'+(mPo?'up':'')+'">'+mPo+'</b></div>';
 }
 // Une case mene a sa journee de Risk Management, creee au besoin.
 /* La carte d'une journee. Une case de calendrier ne peut porter que
@@ -10554,11 +10559,12 @@ function jourDetail(iso){
   };
   const pay=d.accounting.payouts.filter(function(r){return r.date===iso});
   const dep=d.accounting.expenses.filter(function(r){return r.date===iso});
-  const val=[], cra=[], seances=[];
+  const val=[], cra=[], po=[], seances=[];
   Object.keys(d.accounts||{}).forEach(function(n){
     const a=d.accounts[n], q=a.displayName||n;
     if((a.passedAt||'').slice(0,10)===iso&&milestoneOK(a.passedAt))val.push(q);
     if((a.blownAt||'').slice(0,10)===iso&&milestoneOK(a.blownAt))cra.push(q);
+    if(a.payoutSorti&&(a.payoutAt||'').slice(0,10)===iso&&milestoneOK(a.payoutAt))po.push(q);
     ['challenge','funded'].forEach(function(ph){
       const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
       pd.days.forEach(function(j,i){
@@ -10574,7 +10580,7 @@ function jourDetail(iso){
   });
   const sp=pay.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
   const sd=dep.reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  return {pay:pay,dep:dep,val:val,cra:cra,seances:seances,sp:sp,sd:sd,
+  return {pay:pay,dep:dep,val:val,cra:cra,po:po,seances:seances,sp:sp,sd:sd,
           rec:d.risk.days[iso]||null,nom:nom};
 }
 function jourOuvrir(iso){
@@ -10596,7 +10602,8 @@ function jourOuvrir(iso){
 
   // Jalons : ce que la journee a change dans le sort des comptes.
   const jal=J.val.map(function(n){return '<div class="jd-jal pass">✓ '+esc(n)+' <em>challenge validé</em></div>'})
-    .concat(J.cra.map(function(n){return '<div class="jd-jal blow">✗ '+esc(n)+' <em>compte cramé</em></div>'})).join('');
+    .concat(J.cra.map(function(n){return '<div class="jd-jal blow">✗ '+esc(n)+' <em>compte cramé</em></div>'}))
+    .concat(J.po.map(function(n){return '<div class="jd-jal po">$ '+esc(n)+' <em>payout sorti</em></div>'})).join('');
   h+=bloc('Jalons',jal);
 
   // Mouvements : chaque ligne du registre, avec son compte et son motif.
