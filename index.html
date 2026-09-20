@@ -594,6 +594,10 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-j-m b{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400;
   letter-spacing:0;color:var(--text);text-transform:none}
+.st-j-m.st-j-jal{grid-template-columns:repeat(4,1fr);margin-top:9px;padding-top:9px;
+  border-top:1px solid rgba(255,255,255,.06)}
+.st-j-m.st-j-jal b.ok{color:#3FBF7F}
+.st-j-m.st-j-jal b.ko{color:var(--red)}
 
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:12px;margin-bottom:30px}
 .st-c{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:15px 17px;
@@ -751,6 +755,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .st-jal .st-nj-b i{background:linear-gradient(180deg,#E5484D,rgba(229,72,77,.5))}
 .st-nj u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;
   color:rgba(232,222,196,.3);white-space:nowrap}
+.st-nj u.st-nj-r{color:#F3DC8A}
 
 /* La carte des seances. L'echelle est divergente : deux teintes opposees,
    un gris neutre au milieu, quatre paliers de chaque cote. Les teintes
@@ -779,9 +784,23 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .hm-c.p4,.hm-leg i.p4{background:#d34347}
 .hm-c.z,.hm-leg i.z{background:#161514}
 .hm-net{font-family:'Share Tech Mono',monospace;font-size:11.5px;text-align:right;
-  color:rgba(232,222,196,.4);font-variant-numeric:tabular-nums;white-space:nowrap}
+  color:rgba(232,222,196,.4);font-variant-numeric:tabular-nums;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .hm-net.up{color:#3FBF7F}
 .hm-net.down{color:var(--red)}
+.hm-mi-row{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.hm-mi{font-family:var(--font-ui);font-size:7px;font-weight:700;letter-spacing:.4px;
+  text-transform:uppercase;padding:1px 4px;border-radius:2px;white-space:nowrap}
+.hm-mi.crame{color:var(--red);background:rgba(211,67,71,.14)}
+.hm-mi.valide{color:#3FBF7F;background:rgba(63,191,127,.14)}
+.hm-mi.payout{color:#F3DC8A;background:rgba(243,220,138,.14)}
+.hm-c.foot{height:auto;background:transparent;box-shadow:none;display:flex;
+  flex-direction:row;align-items:center;justify-content:center;gap:5px;
+  font-family:'Share Tech Mono',monospace;font-size:9.5px;padding-top:2px}
+.hm-c.foot b{font-weight:600}
+.hm-c.foot b.g{color:#3FBF7F}
+.hm-c.foot b.r{color:var(--red)}
+.hm-hd.foot{padding-top:6px;font-size:7px;color:rgba(232,222,196,.25)}
 .hm-leg{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px;
   font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.5px;
   text-transform:uppercase;color:rgba(232,222,196,.35)}
@@ -5160,22 +5179,26 @@ function renderAccounts(){
   if(addBtn)addBtn.style.display=currentPhase==='challenge'?'inline-block':'none';
 
   // Les comptes crames ne sont plus mis de cote : ils sont de la liste.
+  // Un etat inconnu ou absent (compte ancien, jamais retouche depuis) ne
+  // doit pas faire disparaitre le compte : il tombe simplement en « actif ».
   const tous=Object.keys(data.accounts||{}).filter(function(n){
-    const a=data.accounts[n], st=a.state||'active';
-    return (a.phase||'challenge')===currentPhase&&(st==='active'||st==='passed'||st==='blown');
+    const a=data.accounts[n];
+    return (a.phase||'challenge')===currentPhase;
   });
   // Le payout traverse les etats : un compte en cours, valide ou meme crame
   // peut en avoir sorti un. Il se filtre donc a part, sans s'y confondre.
   const cpt={active:0,passed:0,blown:0,payout:0};
   tous.forEach(function(n){
-    cpt[data.accounts[n].state||'active']++;
+    const st=data.accounts[n].state||'active';
+    cpt[(st==='passed'||st==='blown')?st:'active']++;
     if(data.accounts[n].payoutSorti)cpt.payout++;
   });
   const fil=accFiltre();
   const filtered=tous.filter(function(n){
     if(fil==='tous')return true;
     if(fil==='payout')return !!data.accounts[n].payoutSorti;
-    return fil===(data.accounts[n].state||'active');
+    const st=data.accounts[n].state||'active';
+    return fil===((st==='passed'||st==='blown')?st:'active');
   });
 
   if(bar){
@@ -8136,10 +8159,16 @@ function ensureRiskShape(data){
 function riskData(){return ensureRiskShape(ensureAccountingShape(getUserData()||{})).risk}
 // Chaque journee garde sa propre liste de regles : ajouter une regle
 // aujourd'hui ne doit pas reecrire les journees deja jugees. Une nouvelle
-// journee herite de la derniere, sinon du modele par defaut.
+// journee herite de la derniere journee du MEME jour de la semaine (le
+// lundi suit le lundi d'avant, pas le dimanche qui le precede juste avant
+// au calendrier) : des regles posees un lundi ne doivent pas se retrouver
+// sur un mardi ou un mercredi qui n'en veulent pas.
 function seedConfig(before){
   const R=riskData();
-  const prev=Object.keys(R.days).filter(function(k){return k<before&&R.days[k].rules}).sort().pop();
+  const dow=new Date(before+'T00:00:00').getDay();
+  const prev=Object.keys(R.days).filter(function(k){
+    return k<before&&R.days[k].rules&&new Date(k+'T00:00:00').getDay()===dow;
+  }).sort().pop();
   const src=prev?R.days[prev]:R;
   return {rules:JSON.parse(JSON.stringify(src.rules||R.rules))};
 }
@@ -9069,11 +9098,20 @@ function statsCalc(){
   // comptes ont fait ce jour-la, et c'est cette suite qui dit les series,
   // les lendemains de perte et la courbe globale.
   const parJour={};
+  // Les jalons de compte (crame, valide, payout) ranges par date exacte puis
+  // par semaine : la carte des seances s'en sert pour dire, case par case,
+  // ce qui s'est joue ce jour-la sans rouvrir chaque compte.
+  const milJour={};
+  const milAdd=function(iso,type,label){
+    iso=String(iso||'').slice(0,10); if(!iso)return;
+    if(!milJour[iso])milJour[iso]={crame:[],valide:[],payout:[]};
+    milJour[iso][type].push(label);
+  };
   // Et la liste brute des seances, pour mesurer la qualite du resultat.
   const pls=[];
   // Le jour de la semaine ou un compte se joue : crame d'un cote, valide de
   // l'autre. Les jalons sont deja ramenes au dernier jour ouvre.
-  const jalJour=[0,1,2,3,4,5,6].map(function(){return {crame:0,valide:0}});
+  const jalJour=[0,1,2,3,4,5,6].map(function(){return {crame:0,valide:0,payout:0}});
   // Ce que la note annonce. « Note et gain » dit ce que vaut la seance qu'on
   // vient de noter ; ici c'est la seance d'APRES, rangee selon la note de
   // celle d'avant — une note qui voit venir n'est plus un ressenti, c'est
@@ -9164,9 +9202,11 @@ function statsCalc(){
     };
     if(etat==='blown'&&milestoneOK(a.blownAt)){
       const w=jourJalon(a.blownAt); if(w!=null)jalJour[w].crame++;
+      milAdd(a.blownAt,'crame',a.displayName||nom);
     }
     if(etat==='passed'&&milestoneOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
+      milAdd(a.passedAt,'valide',a.displayName||nom);
     }
 
     if(etat==='blown'){
@@ -9332,6 +9372,27 @@ function statsCalc(){
     const a2=r.account&&(parNom[r.account]||parNom[String(r.account).trim()]);
     return (a2&&a2.propFirm)||r.propfirm||'';
   };
+  // Chaque ligne de payout datee rejoint les jalons du jour : un compte
+  // n'a besoin d'aucune date propre, le registre comptable en porte deja une.
+  (d.accounting.payouts||[]).forEach(function(r){
+    const iso=String(r.date||'').slice(0,10); if(!iso)return;
+    const a2=r.account&&(parNom[r.account]||parNom[String(r.account).trim()]);
+    milAdd(iso,'payout',(a2&&a2.displayName)||r.account||r.propfirm||'Payout');
+    const t=new Date(iso+'T00:00:00');
+    if(!isNaN(t)){const w=t.getDay(); jalJour[w===0?1:w].payout++}
+  });
+  // Les jalons du jour, regroupes par semaine (le lundi qui l'ouvre) pour la
+  // carte des seances : combien de comptes cranes, valides ou payes sur
+  // chaque semaine, sans recompter les comptes deja vus jour par jour.
+  const milSem={};
+  Object.keys(milJour).forEach(function(iso){
+    const wk=semaineDe(iso); if(!wk)return;
+    if(!milSem[wk])milSem[wk]={crame:0,valide:0,payout:0};
+    const M=milJour[iso];
+    milSem[wk].crame+=M.crame.length;
+    milSem[wk].valide+=M.valide.length;
+    milSem[wk].payout+=M.payout.length;
+  });
   const touchR=function(f){
     const k=f?firmGroupOf(f):'—';
     if(!roi[k])roi[k]={nom:f||'Sans prop firm',dep:0,pay:0,nDep:0,nPay:0};
@@ -9377,6 +9438,7 @@ function statsCalc(){
   return {jours:jours,mois:mois,tailles:listeT,
     notes:notes,position:posAgg,parJour:parJour,apresNote:apresNote,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
+    milJour:milJour,milSem:milSem,
     // « seances » compte deja les seances plus bas : la liste porte donc un
     // autre nom, sinon la seconde cle effacerait la premiere sans un mot.
     paral:paral,listeSeances:seancesToutes,
@@ -9595,15 +9657,36 @@ function renderStats(){
   const HM=statsHeat(S.parJour);
   h+='<div class="section-title">Carte des s\u00e9ances</div>';
   if(HM){
+    const milJ=S.milJour||{}, milS=S.milSem||{};
     const cel=function(L,w){
       const c=L.jours[w];
       if(!c)return '<div class="hm-c vide"></div>';
       const cl=c.net>0?('g'+HM.pas(c.net)):(c.net<0?('p'+HM.pas(c.net)):'z');
       const d=new Date(c.isos[0]+'T00:00:00');
+      var crame=0,valide=0,payout=0;
+      c.isos.forEach(function(iso){
+        const M=milJ[iso]; if(!M)return;
+        crame+=M.crame.length; valide+=M.valide.length; payout+=M.payout.length;
+      });
+      const bits=[];
+      if(crame)bits.push(crame+' cram\u00e9'+(crame>1?'s':''));
+      if(valide)bits.push(valide+' valid\u00e9'+(valide>1?'s':''));
+      if(payout)bits.push(payout+' payout'+(payout>1?'s':''));
       const t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
-        +' \u00b7 '+chFmt(c.net)+' \u00b7 '+c.n+' s\u00e9ance'+(c.n>1?'s':'');
+        +' \u00b7 '+chFmt(c.net)+' \u00b7 '+c.n+' s\u00e9ance'+(c.n>1?'s':'')
+        +(bits.length?' \u00b7 '+bits.join(' \u00b7 '):'');
       return '<div class="hm-c '+cl+'" data-t="'+esc(t)+'" title="'+esc(t)+'"></div>';
     };
+    // \u2500\u2500 En bas de chaque colonne, le compte des cases vertes et rouges de
+    //    ce jour de la semaine, toutes semaines confondues.
+    const foot=HM.cols.map(function(w){
+      var g=0,r=0;
+      HM.lignes.forEach(function(L){
+        const c=L.jours[w];
+        if(c&&c.net>0)g++; else if(c&&c.net<0)r++;
+      });
+      return {g:g,r:r};
+    });
     h+='<div class="hm">'
       +'<div class="hm-grid" style="--c:'+HM.cols.length+'">'
         +'<div class="hm-hd"></div>'
@@ -9611,11 +9694,24 @@ function renderStats(){
         +'<div class="hm-hd end">Semaine</div>'
         +HM.lignes.map(function(L){
           const d=new Date(L.lundi+'T00:00:00');
+          const M=milS[L.lundi];
           return '<div class="hm-sem">'+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</div>'
             +HM.cols.map(function(w){return cel(L,w)}).join('')
             +'<div class="hm-net '+(L.net>0?'up':(L.net<0?'down':''))+'">'
-              +(L.n?chFmt(L.net):'\u2014')+'</div>';
+              +(L.n?chFmt(L.net):'\u2014')
+              +(M&&(M.crame||M.valide||M.payout)
+                ?'<span class="hm-mi-row">'
+                  +(M.crame?'<i class="hm-mi crame">'+M.crame+' cram\u00e9'+(M.crame>1?'s':'')+'</i>':'')
+                  +(M.valide?'<i class="hm-mi valide">'+M.valide+' valid\u00e9'+(M.valide>1?'s':'')+'</i>':'')
+                  +(M.payout?'<i class="hm-mi payout">'+M.payout+' payout'+(M.payout>1?'s':'')+'</i>':'')
+                +'</span>':'')
+            +'</div>';
         }).join('')
+        +'<div class="hm-hd foot">Total</div>'
+        +foot.map(function(fc){
+          return '<div class="hm-c foot"><b class="g">'+fc.g+'</b><b class="r">'+fc.r+'</b></div>';
+        }).join('')
+        +'<div class="hm-hd end foot"></div>'
       +'</div>'
       +'<div class="hm-leg"><span>Perte</span>'
         +[4,3,2,1].map(function(i){return '<i class="p'+i+'"></i>'}).join('')
@@ -9711,11 +9807,10 @@ function renderStats(){
         : '')
     : '<div class="st-vide">Aucune s\u00e9ance saisie</div>';
 
-  // ── Les jours de la semaine. Les cinq seances d'abord ; le samedi
-  //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
-  //    de saisie plutot qu'une habitude. Le dimanche, lui, a deja ete
-  //    reporte sur le lundi : les marches y sont fermes.
-  const ordre=[1,2,3,4,5].concat(S.jours[6].n>0?[6]:[]);
+  // ── Les jours de la semaine, tous montres : le dimanche n'a jamais de
+  //    seance propre (reportee sur le lundi) mais reste affiche a sa place,
+  //    « hors seance », pour que la semaine s'y lise en entier.
+  const ordre=[1,2,3,4,5,6,0];
   const maxAbs=Math.max(1,...ordre.map(function(i){
     return Math.max(S.jours[i].gains,S.jours[i].pertes)}));
   var meilleur=null, pire=null;
@@ -9726,15 +9821,17 @@ function renderStats(){
   });
   h+='<div class="section-title">Par jour de la semaine</div>';
   h+='<div class="st-jours">'+ordre.map(function(i){
-    const j=S.jours[i];
+    const j=S.jours[i], JJ=S.jalJour[i];
     const moy=j.n?j.net/j.n:0;
     const cls=i===meilleur&&j.net>0?' best':(i===pire&&j.net<0?' worst':'');
     const gp=(j.gains/maxAbs*100).toFixed(1), pp=(j.pertes/maxAbs*100).toFixed(1);
+    const jTot=JJ.crame+JJ.valide;
+    const reussite=jTot?Math.round(JJ.valide/jTot*100)+' %':'—';
     return '<div class="st-j'+cls+(j.n?'':' off')+(i===0||i===6?' we':'')+'">'
       +'<div class="st-j-h"><b>'+JOURS_SEM[i]+'</b>'
         +(i===meilleur&&j.net>0?'<em class="best">Meilleur</em>':'')
         +(i===pire&&j.net<0?'<em class="worst">Pire</em>':'')
-        +(i===0||i===6?'<em class="we">Hors séance</em>':'')
+        +(i===0?'<em class="we">Hors séance</em>':'')
         +'<span class="st-j-net '+(j.net>0?'up':j.net<0?'down':'')+'">'+chFmt(j.net)+'</span></div>'
       +'<div class="st-bars">'
         +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(j.gains)+'</u></div>'
@@ -9746,6 +9843,12 @@ function renderStats(){
         +'<span><b>'+j.neg+'</b>négative'+(j.neg>1?'s':'')+'</span>'
         +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
         +'<span><b>'+(j.noteN?nb(j.notes/j.noteN,1):'—')+'</b>note moy.</span>'
+      +'</div>'
+      +'<div class="st-j-m st-j-jal">'
+        +'<span><b class="'+(jTot?(JJ.valide>=JJ.crame?'ok':'ko'):'')+'">'+reussite+'</b>réussite</span>'
+        +'<span><b class="ko">'+JJ.crame+'</b>cramé'+(JJ.crame>1?'s':'')+'</span>'
+        +'<span><b class="ok">'+JJ.valide+'</b>validé'+(JJ.valide>1?'s':'')+'</span>'
+        +'<span><b>'+JJ.payout+'</b>payout'+(JJ.payout>1?'s':'')+'</span>'
       +'</div></div>';
   }).join('')+'</div>';
 
@@ -10020,11 +10123,14 @@ function renderStats(){
           +' \u00b7 '+Math.round(JJ[jPire].crame/jTot*100)+' % des cramages'
         : 'Aucun compte cram\u00e9 \u00e0 une date fiable')+'</div></div>'
     +'<div class="st-note-j">'+[1,2,3,4,5].map(function(i){
-      const J2=JJ[i];
+      const J2=JJ[i], jt=J2.crame+J2.valide;
+      const rj=jt?Math.round(J2.valide/jt*100)+' % r\u00e9ussite':'\u2014';
       return '<div class="st-nj'+(J2.crame||J2.valide?'':' off')+'">'
         +'<div class="st-nj-b"><i style="height:'+(J2.crame/jMax*100).toFixed(0)+'%"></i></div>'
         +'<b>'+J2.crame+'</b><span>'+JOURS_ABR[i]+'</span>'
-        +'<u>'+J2.valide+' valid\u00e9'+(J2.valide>1?'s':'')+'</u></div>';
+        +'<u>'+J2.valide+' valid\u00e9'+(J2.valide>1?'s':'')+'</u>'
+        +'<u>'+J2.payout+' payout'+(J2.payout>1?'s':'')+'</u>'
+        +'<u class="st-nj-r">'+rj+'</u></div>';
     }).join('')+'</div></div>';
 
   // ── Et surtout : a quelle distance du but. Cramer a deux doigts de
