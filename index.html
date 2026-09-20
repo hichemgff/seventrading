@@ -9317,9 +9317,10 @@ function statsCalc(){
   // cramage se compte par journee, pas par seance.
   const jalVide=function(){return {crame:0,valide:0,payout:0}};
   const semMois=[0,1,2,3].map(vide), semMoisJal=[0,1,2,3].map(jalVide);
-  const macro={}, macroJal={}, macroDates={};
+  const macro={}, macroJal={}, macroDates={}, macroCrameD={};
   MACRO_TYPES.concat([{id:'calme'}]).forEach(function(t){
-    macro[t.id]=vide(); macroJal[t.id]=jalVide(); macroDates[t.id]={};
+    macro[t.id]=vide(); macroJal[t.id]=jalVide();
+    macroDates[t.id]={}; macroCrameD[t.id]={};
   });
   // Ce que la note annonce. « Note et gain » dit ce que vaut la seance qu'on
   // vient de noter ; ici c'est la seance d'APRES, rangee selon la note de
@@ -9444,7 +9445,13 @@ function statsCalc(){
     const jalRange=function(iso,type){
       const sm=semaineDuMois(iso); if(sm>=0)semMoisJal[sm][type]++;
       const mac=macroDe(iso); if(!mac)return;
-      (mac.length?mac:['calme']).forEach(function(t){macroJal[t][type]++});
+      const k=String(iso).slice(0,10);
+      (mac.length?mac:['calme']).forEach(function(t){
+        macroJal[t][type]++;
+        // Une journee ou un compte a crame compte comme telle, meme si elle
+        // ne porte aucune seance saisie : sinon le taux pourrait depasser 100 %.
+        if(type==='crame'){macroCrameD[t][k]=1; macroDates[t][k]=1}
+      });
     };
     if(etat==='blown'&&milestoneOK(a.blownAt)&&moisOK(a.blownAt)){
       const w=jourJalon(a.blownAt); if(w!=null)jalJour[w].crame++;
@@ -9709,6 +9716,11 @@ function statsCalc(){
     // ferait croire a cinq occasions de cramer.
     macroJours:Object.keys(macroDates).reduce(function(o,t){
       o[t]=Object.keys(macroDates[t]).length; return o;
+    },{}),
+    // Et parmi elles, celles ou au moins un compte a crame : c'est ce
+    // rapport-la qui est un taux, et lui seul ne peut pas depasser 100 %.
+    macroJoursCrame:Object.keys(macroCrameD).reduce(function(o,t){
+      o[t]=Object.keys(macroCrameD[t]).length; return o;
     },{}),
     // « seances » compte deja les seances plus bas : la liste porte donc un
     // autre nom, sinon la seconde cle effacerait la premiere sans un mot.
@@ -10158,6 +10170,42 @@ function renderStats(){
         : '')
     : '<div class="st-vide">Aucune s\u00e9ance saisie</div>';
 
+  /* Une carte de periode : le meme dessin sert le jour de la semaine, la
+     semaine du mois et le jour d'annonce — un net, deux barres, les seances
+     puis le sort des comptes. Trois copies du meme bloc finissaient par
+     diverger, alors il n'y en a plus qu'une.
+       b     : le panier de seances (n, gains, pertes, net, pos, neg, notes)
+       jal   : ses jalons {crame, valide, payout}
+       max   : l'echelle commune des barres, pour que les cartes se comparent */
+  const carteJ=function(titre,b,jal,max,o){
+    o=o||{};
+    const moy=b.n?b.net/b.n:0, sea=b.pos+b.neg;
+    const gp=(b.gains/max*100).toFixed(1), pp=(b.pertes/max*100).toFixed(1);
+    return '<div class="st-j'+(o.cls||'')+(b.n?'':' off')+'">'
+      +'<div class="st-j-h"><b>'+titre+'</b>'+(o.badges||'')
+        +'<span class="st-j-net '+(b.net>0?'up':b.net<0?'down':'')+'">'+chFmt(b.net)+'</span></div>'
+      +'<div class="st-bars">'
+        +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(b.gains)+'</u></div>'
+        +'<div class="st-bar down"><i style="width:'+pp+'%"></i><u>'+chFmt(b.pertes)+'</u></div>'
+      +'</div>'
+      +'<div class="st-j-m">'
+        +'<span><b>'+b.n+'</b>séance'+(b.n>1?'s':'')+'</span>'
+        +'<span><b>'+b.pos+'</b>positive'+(b.pos>1?'s':'')+'</span>'
+        +'<span><b>'+b.neg+'</b>négative'+(b.neg>1?'s':'')+'</span>'
+        +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
+        +'<span><b>'+(b.noteN?nb(b.notes/b.noteN,1):'—')+'</b>note moy.</span>'
+      +'</div>'
+      // La reussite porte sur les seances, pas sur le sort des comptes :
+      // ce sont deux choses differentes et elles se lisent cote a cote.
+      +'<div class="st-j-m st-j-jal">'
+        +'<span><b class="'+(sea?(b.pos>=b.neg?'ok':'ko'):'')+'">'
+          +(sea?Math.round(b.pos/sea*100)+' %':'—')+'</b>réussite</span>'
+        +'<span><b class="ko">'+jal.crame+'</b>cramé'+(jal.crame>1?'s':'')+'</span>'
+        +'<span><b class="ok">'+jal.valide+'</b>validé'+(jal.valide>1?'s':'')+'</span>'
+        +'<span><b>'+jal.payout+'</b>payout'+(jal.payout>1?'s':'')+'</span>'
+      +'</div></div>';
+  };
+
   // ── Les jours de la semaine. Les cinq seances d'abord ; le samedi
   //    n'apparait que s'il porte quelque chose, ce qui signale une erreur
   //    de saisie plutot qu'une habitude. Le dimanche, lui, a deja ete
@@ -10173,37 +10221,13 @@ function renderStats(){
   });
   secTemps+='<div class="section-title">Par jour de la semaine</div>';
   secTemps+='<div class="st-jours">'+ordre.map(function(i){
-    const j=S.jours[i], JJ=S.jalJour[i];
-    const moy=j.n?j.net/j.n:0;
-    const cls=i===meilleur&&j.net>0?' best':(i===pire&&j.net<0?' worst':'');
-    const gp=(j.gains/maxAbs*100).toFixed(1), pp=(j.pertes/maxAbs*100).toFixed(1);
-    // La reussite ici porte sur les seances tradees ce jour-la, pas sur le
-    // sort des comptes (cramage/validation) qui se joue a part, plus bas.
-    const jSea=j.pos+j.neg;
-    const reussite=jSea?Math.round(j.pos/jSea*100)+' %':'—';
-    return '<div class="st-j'+cls+(j.n?'':' off')+(i===0||i===6?' we':'')+'">'
-      +'<div class="st-j-h"><b>'+JOURS_SEM[i]+'</b>'
-        +(i===meilleur&&j.net>0?'<em class="best">Meilleur</em>':'')
+    const j=S.jours[i];
+    return carteJ(JOURS_SEM[i],j,S.jalJour[i],maxAbs,{
+      cls:(i===meilleur&&j.net>0?' best':(i===pire&&j.net<0?' worst':''))+(i===0||i===6?' we':''),
+      badges:(i===meilleur&&j.net>0?'<em class="best">Meilleur</em>':'')
         +(i===pire&&j.net<0?'<em class="worst">Pire</em>':'')
         +(i===0||i===6?'<em class="we">Hors séance</em>':'')
-        +'<span class="st-j-net '+(j.net>0?'up':j.net<0?'down':'')+'">'+chFmt(j.net)+'</span></div>'
-      +'<div class="st-bars">'
-        +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(j.gains)+'</u></div>'
-        +'<div class="st-bar down"><i style="width:'+pp+'%"></i><u>'+chFmt(j.pertes)+'</u></div>'
-      +'</div>'
-      +'<div class="st-j-m">'
-        +'<span><b>'+j.n+'</b>séance'+(j.n>1?'s':'')+'</span>'
-        +'<span><b>'+j.pos+'</b>positive'+(j.pos>1?'s':'')+'</span>'
-        +'<span><b>'+j.neg+'</b>négative'+(j.neg>1?'s':'')+'</span>'
-        +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
-        +'<span><b>'+(j.noteN?nb(j.notes/j.noteN,1):'—')+'</b>note moy.</span>'
-      +'</div>'
-      +'<div class="st-j-m st-j-jal">'
-        +'<span><b class="'+(jSea?(j.pos>=j.neg?'ok':'ko'):'')+'">'+reussite+'</b>réussite</span>'
-        +'<span><b class="ko">'+JJ.crame+'</b>cramé'+(JJ.crame>1?'s':'')+'</span>'
-        +'<span><b class="ok">'+JJ.valide+'</b>validé'+(JJ.valide>1?'s':'')+'</span>'
-        +'<span><b>'+JJ.payout+'</b>payout'+(JJ.payout>1?'s':'')+'</span>'
-      +'</div></div>';
+    });
   }).join('')+'</div>';
 
   // ── La semaine du mois. Le debut de mois n'a pas le meme gout que la fin :
@@ -10218,47 +10242,31 @@ function renderStats(){
   });
   secTemps+='<div class="section-title">Par semaine du mois</div>';
   secTemps+='<div class="st-jours">'+SM.map(function(b,i){
-    const J2=SMJ[i], moy=b.n?b.net/b.n:0, sea=b.pos+b.neg;
-    const cls=i===smBest&&b.net>0?' best':(i===smPire&&b.net<0?' worst':'');
-    const gp=(b.gains/smMax*100).toFixed(1), pp=(b.pertes/smMax*100).toFixed(1);
-    return '<div class="st-j'+cls+(b.n?'':' off')+'">'
-      +'<div class="st-j-h"><b>'+SEM_MOIS[i].l+'</b>'
-        +'<em class="we">'+SEM_MOIS[i].sub+'</em>'
+    return carteJ(SEM_MOIS[i].l,b,SMJ[i],smMax,{
+      cls:i===smBest&&b.net>0?' best':(i===smPire&&b.net<0?' worst':''),
+      badges:'<em class="we">'+SEM_MOIS[i].sub+'</em>'
         +(i===smBest&&b.net>0?'<em class="best">Meilleure</em>':'')
         +(i===smPire&&b.net<0?'<em class="worst">Pire</em>':'')
-        +'<span class="st-j-net '+(b.net>0?'up':b.net<0?'down':'')+'">'+chFmt(b.net)+'</span></div>'
-      +'<div class="st-bars">'
-        +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(b.gains)+'</u></div>'
-        +'<div class="st-bar down"><i style="width:'+pp+'%"></i><u>'+chFmt(b.pertes)+'</u></div>'
-      +'</div>'
-      +'<div class="st-j-m">'
-        +'<span><b>'+b.n+'</b>séance'+(b.n>1?'s':'')+'</span>'
-        +'<span><b>'+b.pos+'</b>positive'+(b.pos>1?'s':'')+'</span>'
-        +'<span><b>'+b.neg+'</b>négative'+(b.neg>1?'s':'')+'</span>'
-        +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
-        +'<span><b>'+(b.noteN?nb(b.notes/b.noteN,1):'—')+'</b>note moy.</span>'
-      +'</div>'
-      +'<div class="st-j-m st-j-jal">'
-        +'<span><b class="'+(sea?(b.pos>=b.neg?'ok':'ko'):'')+'">'
-          +(sea?Math.round(b.pos/sea*100)+' %':'—')+'</b>réussite</span>'
-        +'<span><b class="ko">'+J2.crame+'</b>cramé'+(J2.crame>1?'s':'')+'</span>'
-        +'<span><b class="ok">'+J2.valide+'</b>validé'+(J2.valide>1?'s':'')+'</span>'
-        +'<span><b>'+J2.payout+'</b>payout'+(J2.payout>1?'s':'')+'</span>'
-      +'</div></div>';
+    });
   }).join('')+'</div>';
 
   // ── Les jours de grosse annonce. La question n'est pas de savoir si le
   //    marche bouge — il bouge — mais si TOI tu t'y abimes plus qu'ailleurs.
   //    Le calendrier est fige : les seances hors de sa plage sont ecartees
   //    plutot que rangees d'office parmi les jours calmes.
-  const MA=S.macro, MAJ=S.macroJal, MAD=S.macroJours;
+  const MA=S.macro, MAJ=S.macroJal, MAD=S.macroJours, MADC=S.macroJoursCrame;
   const calme=MA.calme, calmeJ=MAJ.calme;
   const annNet=MACRO_TYPES.reduce(function(a,t){return a+MA[t.id].net},0);
   const annN=MACRO_TYPES.reduce(function(a,t){return a+MA[t.id].n},0);
   const annCr=MACRO_TYPES.reduce(function(a,t){return a+MAJ[t.id].crame},0);
   const annJ=MACRO_TYPES.reduce(function(a,t){return a+MAD[t.id]},0);
-  const tauxCr=function(cr,j){return j?cr/j*100:null};
-  const trA=tauxCr(annCr,annJ), trC=tauxCr(calmeJ.crame,MAD.calme);
+  const annJC=MACRO_TYPES.reduce(function(a,t){return a+MADC[t.id]},0);
+  /* Le taux se compte en JOURNEES, pas en comptes : plusieurs comptes
+     peuvent cramer le meme jour, et rapporter des cramages a des journees
+     donnerait des « 141 % » qui ne veulent rien dire. Ici, c'est la part
+     des journees ou au moins un compte est tombe — donc jamais plus de 100 %. */
+  const tauxCr=function(jc,j){return j?jc/j*100:null};
+  const trA=tauxCr(annJC,annJ), trC=tauxCr(MADC.calme,MAD.calme);
   secTemps+='<div class="section-title">Les jours de grosse annonce</div>';
   const couvre=function(k){
     return new Date(k+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'});
@@ -10271,29 +10279,33 @@ function renderStats(){
     secTemps+='<div class="st-vide">Aucune séance dans la période couverte par le calendrier</div>';
   }else{
     // Le verdict d'abord : le chiffre qu'on est venu chercher.
-    const ecart=(trA!=null&&trC!=null)?trA-trC:null;
+    // Le rapport parle mieux qu'un ecart : « deux fois plus souvent » se
+    // comprend sans reflechir, la ou « +99 points » n'evoque rien.
+    const rap=(trA!=null&&trC!=null&&trC>0)?trA/trC:null;
+    const pire=trA!=null&&trC!=null&&trA>trC;
     secTemps+='<div class="st-note st-macro">'
-      +'<div class="st-note-g"><div class="st-note-v '+(ecart==null?'':(ecart>0?'ko':'ok'))+'">'
-        +(ecart==null?'—':(ecart>0?'+':'')+Math.round(ecart)+' pts')+'</div>'
-        +'<div class="st-note-l">Cramages les jours d’annonce</div>'
-        +'<div class="st-note-s">'+(ecart==null
+      +'<div class="st-note-g"><div class="st-note-v '+(trA==null?'':(pire?'ko':'ok'))+'">'
+        +(rap==null?(trA==null?'—':Math.round(trA)+' %'):nb(rap,1)+'×')+'</div>'
+        +'<div class="st-note-l">'+(rap==null?'Journées d’annonce avec un cramage'
+          :'Plus souvent que les jours calmes')+'</div>'
+        +'<div class="st-note-s">'+(trA==null||trC==null
           ? 'Pas encore assez de journées pour comparer'
-          : (ecart>0
-            ? 'Tu crames plus souvent quand une grosse annonce tombe'
-            : ecart<0 ? 'Tu crames moins souvent les jours d’annonce'
-                      : 'Les jours d’annonce ne changent rien'))
+          : 'Un compte crame sur <b>'+Math.round(trA)+' %</b> des journées d’annonce, '
+            +'contre <b>'+Math.round(trC)+' %</b> des journées calmes'
+            +(trC===0?' — aucun cramage un jour calme, le rapport ne se calcule pas':''))
         +'</div></div>'
       +'<div class="st-macro-duo">'
-        +[{l:'Jours d’annonce',n:annN,net:annNet,cr:annCr,j:annJ,tr:trA,cls:'ko'},
-          {l:'Jours calmes',n:calme.n,net:calme.net,cr:calmeJ.crame,j:MAD.calme,tr:trC,cls:'ok'}]
+        +[{l:'Jours d’annonce',n:annN,net:annNet,cr:annCr,j:annJ,jc:annJC,tr:trA,cls:'ko'},
+          {l:'Jours calmes',n:calme.n,net:calme.net,cr:calmeJ.crame,j:MAD.calme,
+           jc:MADC.calme,tr:trC,cls:'ok'}]
           .map(function(g){
             return '<div class="st-c '+(g.n?g.cls:'off')+'">'
               +'<div class="st-c-h"><b>'+g.l+'</b>'
                 +'<span class="st-c-t">'+(g.tr==null?'—':Math.round(g.tr)+' %')+'</span></div>'
               +'<div class="st-c-m">'
-                +'<span><b>'+g.j+'</b>journée'+(g.j>1?'s':'')+'</span>'
+                +'<span><b>'+g.jc+' / '+g.j+'</b>journées avec cramage</span>'
                 +'<span><b>'+g.n+'</b>séance'+(g.n>1?'s':'')+'</span>'
-                +'<span><b class="ko">'+g.cr+'</b>cramé'+(g.cr>1?'s':'')+'</span>'
+                +'<span><b class="ko">'+g.cr+'</b>compte'+(g.cr>1?'s':'')+' cramé'+(g.cr>1?'s':'')+'</span>'
               +'</div>'
               +'<div class="st-c-f">'
                 +'<span>Net <b class="'+(g.net>0?'ok':g.net<0?'ko':'')+'">'+chFmt(g.net)+'</b></span>'
@@ -10302,28 +10314,16 @@ function renderStats(){
               +'</div></div>';
           }).join('')
       +'</div></div>';
-    // Puis le detail, annonce par annonce.
-    secTemps+='<div class="st-grid">'+MACRO_TYPES.map(function(t){
-      const b=MA[t.id], J2=MAJ[t.id], j=MAD[t.id], sea=b.pos+b.neg;
-      const tr=tauxCr(J2.crame,j);
-      return '<div class="st-c '+(b.n?(b.net>0?'ok':b.net<0?'ko':'mid'):'off')+'">'
-        +'<div class="st-c-h"><b>'+t.l+'</b>'
-          +'<span class="st-c-t '+(b.net>0?'up':b.net<0?'down':'')+'">'+chFmt(b.net)+'</span></div>'
-        +'<div class="st-sem-d">'+t.sub+'</div>'
-        +'<div class="st-c-m">'
-          +'<span><b>'+j+'</b>journée'+(j>1?'s':'')+'</span>'
-          +'<span><b>'+b.n+'</b>séance'+(b.n>1?'s':'')+'</span>'
-          +'<span><b class="'+(sea?(b.pos>=b.neg?'ok':'ko'):'')+'">'
-            +(sea?Math.round(b.pos/sea*100)+' %':'—')+'</b>réussite</span>'
-        +'</div>'
-        +'<div class="st-c-f">'
-          +'<span>Par séance <b class="'+(b.net>0?'ok':b.net<0?'ko':'')+'">'
-            +chFmt(b.n?b.net/b.n:0)+'</b></span>'
-          +'<span>Cramés <b class="'+(J2.crame?'ko':'')+'">'+J2.crame
-            +(tr!=null?' · '+Math.round(tr)+' %':'')+'</b></span>'
-        +'</div>'
-        +(b.n?'':'<div class="st-c-n">Aucune séance sur ces journées</div>')
-        +'</div>';
+    // Puis le detail, annonce par annonce — meme carte que les periodes
+    // au-dessus, pour que les deux lectures se comparent sans effort.
+    const maMax=Math.max(1,...MACRO_TYPES.map(function(t){
+      return Math.max(MA[t.id].gains,MA[t.id].pertes)}));
+    secTemps+='<div class="st-jours">'+MACRO_TYPES.map(function(t){
+      const j=MAD[t.id], jc=MADC[t.id];
+      return carteJ(t.l,MA[t.id],MAJ[t.id],maMax,{
+        badges:'<em class="we">'+j+' journée'+(j>1?'s':'')+'</em>'
+          +(jc?'<em class="worst">cramé '+jc+' fois sur '+j+'</em>':'')
+      });
     }).join('')+'</div>';
   }
 
