@@ -278,9 +278,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .wiz-step.active{display:block}
 .wiz-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
 .wiz-hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
-.wiz-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.wiz-sizes .onb-choice{padding:20px 8px;text-align:center;cursor:pointer}
-.wiz-sizes .onb-choice-val{font-size:20px}
+.wiz-sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
+.wiz-sizes .onb-choice{padding:16px 8px;text-align:center;cursor:pointer}
+.wiz-sizes .onb-choice-val{font-size:17px}
 .wiz-in{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--hud-border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:15px;padding:11px 13px;border-radius:2px;outline:none}
 .wiz-in:focus{border-color:var(--cyan);background:rgba(255,136,0,.05)}
 .wiz-in.big{font-size:30px;color:var(--cyan);border:none;border-bottom:1px solid var(--hud-border);border-radius:0;padding:6px 0;background:transparent}
@@ -3938,14 +3938,11 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 
       <div class="wiz-step" data-step="0">
         <div class="wiz-label">Taille du compte</div>
-        <div class="wiz-sizes" id="size-picker-choices">
-          <div class="onb-choice" data-val="25000"><div class="onb-choice-val">$25K</div></div>
-          <div class="onb-choice" data-val="50000"><div class="onb-choice-val">$50K</div></div>
-          <div class="onb-choice" data-val="100000"><div class="onb-choice-val">$100K</div></div>
-          <div class="onb-choice" data-val="150000"><div class="onb-choice-val">$150K</div></div>
-        </div>
+        <!-- Les choix sont poses par ONB_TAILLES a l'ouverture : une seule
+             liste pour l'onboarding, la creation d'un compte et les objectifs. -->
+        <div class="wiz-sizes" id="size-picker-choices"></div>
         <div class="wiz-hint">Autre taille</div>
-        <input class="wiz-in" type="number" id="wiz-size-custom" placeholder="Ex: 75000" oninput="wizCustomSize(this.value)"/>
+        <input class="wiz-in" type="number" id="wiz-size-custom" placeholder="Ex: 200000" oninput="wizCustomSize(this.value)"/>
       </div>
 
       <div class="wiz-step" data-step="1">
@@ -4187,7 +4184,11 @@ function defaultUserData(){
    portefeuille en cours. Un seul constructeur les sert toutes trois —
    seule la colonne « deja realise » n'apparait que pour la troisieme.
    ══════════════════════════════════════════════════════════════════ */
-const ONB_TAILLES=[25000,50000,100000,150000,250000];
+/* Les tailles de compte proposees partout : a l'onboarding, a la creation
+   d'un compte et dans la portee d'un objectif. Une seule liste, pour qu'un
+   ecran ne se mette pas a en proposer moins qu'un autre. */
+const ONB_TAILLES=[25000,50000,75000,100000,150000,250000,300000];
+function tailleLabel(n){return '$'+Math.round(n/1000)+'K'}
 // Objectif standard d'un challenge : 6 % de la taille du compte.
 function onbCible(taille,phase){
   const t=Number(taille)||0;
@@ -5518,7 +5519,10 @@ let pickedSize=0;
 function addAccount(){
   wizStep=0;
   wizState={size:0,firm:'',name:'',cTarget:CIBLE_CHALLENGE_DEFAUT,dTarget:0,days:5,clip:3,dd:0,dll:0};
-  document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
+    return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
+      +tailleLabel(t)+'</div></div>';
+  }).join('');
   document.getElementById('wiz-size-custom').value='';
   document.getElementById('size-picker-overlay').classList.add('active');
   renderWiz();
