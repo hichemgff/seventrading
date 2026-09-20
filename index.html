@@ -8861,8 +8861,12 @@ function firmIndex(){
 }
 function goalFirms(){return firmIndex().list}
 function firmGroupOf(v){const idx=firmIndex();return firmRoot(firmKey(v),idx.keys)}
+/* Les tailles proposees : celles du carnet, plus les tailles courantes du
+   marche. Sans ces dernieres, on ne pourrait viser un $150K qu'apres en
+   avoir deja ouvert un — or c'est justement avant qu'on s'en fixe l'objectif. */
 function goalSizes(){
   const data=getUserData()||{}, seen={};
+  ONB_TAILLES.forEach(function(n){seen[n]=1});
   Object.values(data.accounts||{}).forEach(function(a){const n=Number(a.size)||0;if(n)seen[n]=1});
   return Object.keys(seen).map(Number).sort(function(a,b){return a-b});
 }
