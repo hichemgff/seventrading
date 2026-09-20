@@ -756,6 +756,13 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .st-nj u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;
   color:rgba(232,222,196,.3);white-space:nowrap}
 .st-nj u.st-nj-r{color:#F3DC8A}
+/* Les jours de grosse annonce : le verdict a gauche, les deux camps a droite. */
+.st-macro .st-note-v{font-size:26px;font-family:var(--font-display);font-weight:700;
+  letter-spacing:1.5px;color:rgba(232,222,196,.5)}
+.st-macro .st-note-v.ko{color:var(--red)}
+.st-macro .st-note-v.ok{color:#3FBF7F}
+.st-macro-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;flex:1}
+@media(max-width:760px){.st-macro-duo{grid-template-columns:1fr}}
 
 /* La carte des seances. L'echelle est divergente : deux teintes opposees,
    un gris neutre au milieu, quatre paliers de chaque cote. Les teintes
@@ -9227,6 +9234,45 @@ function goalHint(g,src,fname){
 const JOURS_SEM=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const JOURS_ABR=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 
+/* La semaine du mois se compte en quantiemes, pas en semaines calendaires :
+   du 1 au 7, du 8 au 14, du 15 au 21, puis le reste. Ainsi la 1re semaine
+   est toujours le debut du mois, meme quand le 1er tombe un jeudi. */
+const SEM_MOIS=[{l:'1re semaine',sub:'du 1er au 7'},{l:'2e semaine',sub:'du 8 au 14'},
+                {l:'3e semaine',sub:'du 15 au 21'},{l:'4e semaine',sub:'du 22 à la fin'}];
+function semaineDuMois(iso){
+  const j=parseInt(String(iso||'').slice(8,10),10);
+  return j?Math.min(3,Math.floor((j-1)/7)):-1;
+}
+
+/* Les grosses annonces macro, relevees a la main sur le calendrier
+   economique. La table est FIGEE : hors de la plage couverte, une seance
+   n'est pas comptee du tout — la prendre pour un jour calme ferait mentir
+   la comparaison a mesure que le temps passe. Pour prolonger, ajouter les
+   dates ici et repousser MACRO_FIN. */
+const MACRO_DEBUT='2026-04-01', MACRO_FIN='2026-09-16';
+const MACRO_TYPES=[
+  {id:'CPI', l:'CPI',  sub:'inflation consommateur'},
+  {id:'PPI', l:'PPI',  sub:'prix a la production'},
+  {id:'NFP', l:'NFP',  sub:'emploi americain'},
+  {id:'FOMC',l:'FOMC', sub:'decision de taux et minutes'}
+];
+const MACRO_CAL={
+  '2026-04-03':['NFP'],  '2026-04-08':['FOMC'], '2026-04-10':['CPI'],  '2026-04-14':['PPI'],
+  '2026-04-29':['FOMC'], '2026-05-08':['NFP'],  '2026-05-12':['CPI'],  '2026-05-13':['PPI'],
+  '2026-05-20':['FOMC'], '2026-06-05':['NFP'],  '2026-06-10':['CPI'],  '2026-06-11':['PPI'],
+  '2026-06-17':['FOMC'], '2026-07-02':['NFP'],  '2026-07-08':['FOMC'], '2026-07-14':['CPI'],
+  '2026-07-15':['PPI'],  '2026-07-29':['FOMC'], '2026-08-07':['NFP'],  '2026-08-12':['CPI'],
+  '2026-08-13':['PPI'],  '2026-08-19':['FOMC'], '2026-09-04':['NFP'],  '2026-09-10':['PPI'],
+  '2026-09-11':['CPI'],  '2026-09-16':['FOMC']
+};
+// Ce que porte une date : la liste des annonces, [] pour un jour calme, et
+// null quand la date sort du calendrier tenu — auquel cas on ne conclut rien.
+function macroDe(iso){
+  const k=String(iso||'').slice(0,10);
+  if(!k||k<MACRO_DEBUT||k>MACRO_FIN)return null;
+  return MACRO_CAL[k]||[];
+}
+
 function statsCalc(){
   const d=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
   const accs=d.accounts||{};
@@ -9266,6 +9312,15 @@ function statsCalc(){
   // Le jour de la semaine ou un compte se joue : crame d'un cote, valide de
   // l'autre. Les jalons sont deja ramenes au dernier jour ouvre.
   const jalJour=[0,1,2,3,4,5,6].map(function(){return {crame:0,valide:0,payout:0}});
+  // La semaine du mois, et ce que les grosses annonces changent. Chaque
+  // panier garde ses seances, ses journees distinctes et ses jalons : un
+  // cramage se compte par journee, pas par seance.
+  const jalVide=function(){return {crame:0,valide:0,payout:0}};
+  const semMois=[0,1,2,3].map(vide), semMoisJal=[0,1,2,3].map(jalVide);
+  const macro={}, macroJal={}, macroDates={};
+  MACRO_TYPES.concat([{id:'calme'}]).forEach(function(t){
+    macro[t.id]=vide(); macroJal[t.id]=jalVide(); macroDates[t.id]={};
+  });
   // Ce que la note annonce. « Note et gain » dit ce que vaut la seance qu'on
   // vient de noter ; ici c'est la seance d'APRES, rangee selon la note de
   // celle d'avant — une note qui voit venir n'est plus un ressenti, c'est
@@ -9334,6 +9389,14 @@ function statsCalc(){
         // dimanche ouvre la semaine, elle se range donc avec le lundi.
         var wd=dt.getDay(); if(wd===0)wd=1;
         bucket(jours[wd],pl,sc);
+        // La semaine du mois, puis ce que la journee portait comme annonce.
+        const sm=semaineDuMois(iso);
+        if(sm>=0)bucket(semMois[sm],pl,sc);
+        const mac=macroDe(iso);
+        if(mac){
+          const cles=mac.length?mac:['calme'];
+          cles.forEach(function(t){bucket(macro[t],pl,sc); macroDates[t][iso]=1});
+        }
         if(!parJour[iso])parJour[iso]={net:0,n:0,cpt:{}};
         parJour[iso].net+=pl; parJour[iso].n++; parJour[iso].cpt[nom]=1;
         suiteC.push({iso:iso,pl:pl,sc:sc});
@@ -9376,19 +9439,29 @@ function statsCalc(){
       if(isNaN(t))return null;
       const w=t.getDay(); return w===0?1:w;
     };
+    // Un jalon se range aussi dans sa semaine du mois et sous l'annonce du
+    // jour : c'est la que se lit « est-ce que je crame les jours de news ».
+    const jalRange=function(iso,type){
+      const sm=semaineDuMois(iso); if(sm>=0)semMoisJal[sm][type]++;
+      const mac=macroDe(iso); if(!mac)return;
+      (mac.length?mac:['calme']).forEach(function(t){macroJal[t][type]++});
+    };
     if(etat==='blown'&&milestoneOK(a.blownAt)&&moisOK(a.blownAt)){
       const w=jourJalon(a.blownAt); if(w!=null)jalJour[w].crame++;
       milAdd(a.blownAt,'crame',a.displayName||nom);
+      jalRange(a.blownAt,'crame');
     }
     if(etat==='passed'&&milestoneOK(a.passedAt)&&moisOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
       milAdd(a.passedAt,'valide',a.displayName||nom);
+      jalRange(a.passedAt,'valide');
     }
     // Un compte marque « payout sorti » porte sa date : il compte comme
     // payout meme si aucune ligne du registre comptable ne le reprend.
     if(a.payoutSorti&&milestoneOK(a.payoutAt)&&moisOK(a.payoutAt)){
       const w=jourJalon(a.payoutAt); if(w!=null)jalJour[w].payout++;
       milAdd(a.payoutAt,'payout',a.displayName||nom);
+      jalRange(a.payoutAt,'payout');
       payoutsVus[String(a.payoutAt).slice(0,10)+'|'+nom]=1;
       const dn=String(a.displayName||'').trim();
       if(dn)payoutsVus[String(a.payoutAt).slice(0,10)+'|'+dn]=1;
@@ -9629,6 +9702,14 @@ function statsCalc(){
     notes:notes,position:posAgg,parJour:parJour,apresNote:apresNote,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
     milJour:milJour,milSem:milSem,
+    semMois:semMois,semMoisJal:semMoisJal,
+    macro:macro,macroJal:macroJal,
+    // Les journees distinctes de chaque panier : un cramage se rapporte a
+    // une journee, pas a une seance, sinon mener cinq comptes le meme jour
+    // ferait croire a cinq occasions de cramer.
+    macroJours:Object.keys(macroDates).reduce(function(o,t){
+      o[t]=Object.keys(macroDates[t]).length; return o;
+    },{}),
     // « seances » compte deja les seances plus bas : la liste porte donc un
     // autre nom, sinon la seconde cle effacerait la premiere sans un mot.
     paral:paral,listeSeances:seancesToutes,
@@ -10124,6 +10205,127 @@ function renderStats(){
         +'<span><b>'+JJ.payout+'</b>payout'+(JJ.payout>1?'s':'')+'</span>'
       +'</div></div>';
   }).join('')+'</div>';
+
+  // ── La semaine du mois. Le debut de mois n'a pas le meme gout que la fin :
+  //    un compte tout neuf, un objectif encore loin, et la fatigue en moins.
+  const SM=S.semMois, SMJ=S.semMoisJal;
+  const smMax=Math.max(1,...SM.map(function(b){return Math.max(b.gains,b.pertes)}));
+  var smBest=null, smPire=null;
+  SM.forEach(function(b,i){
+    if(!b.n)return;
+    if(smBest===null||b.net>SM[smBest].net)smBest=i;
+    if(smPire===null||b.net<SM[smPire].net)smPire=i;
+  });
+  secTemps+='<div class="section-title">Par semaine du mois</div>';
+  secTemps+='<div class="st-jours">'+SM.map(function(b,i){
+    const J2=SMJ[i], moy=b.n?b.net/b.n:0, sea=b.pos+b.neg;
+    const cls=i===smBest&&b.net>0?' best':(i===smPire&&b.net<0?' worst':'');
+    const gp=(b.gains/smMax*100).toFixed(1), pp=(b.pertes/smMax*100).toFixed(1);
+    return '<div class="st-j'+cls+(b.n?'':' off')+'">'
+      +'<div class="st-j-h"><b>'+SEM_MOIS[i].l+'</b>'
+        +'<em class="we">'+SEM_MOIS[i].sub+'</em>'
+        +(i===smBest&&b.net>0?'<em class="best">Meilleure</em>':'')
+        +(i===smPire&&b.net<0?'<em class="worst">Pire</em>':'')
+        +'<span class="st-j-net '+(b.net>0?'up':b.net<0?'down':'')+'">'+chFmt(b.net)+'</span></div>'
+      +'<div class="st-bars">'
+        +'<div class="st-bar up"><i style="width:'+gp+'%"></i><u>'+chFmt(b.gains)+'</u></div>'
+        +'<div class="st-bar down"><i style="width:'+pp+'%"></i><u>'+chFmt(b.pertes)+'</u></div>'
+      +'</div>'
+      +'<div class="st-j-m">'
+        +'<span><b>'+b.n+'</b>séance'+(b.n>1?'s':'')+'</span>'
+        +'<span><b>'+b.pos+'</b>positive'+(b.pos>1?'s':'')+'</span>'
+        +'<span><b>'+b.neg+'</b>négative'+(b.neg>1?'s':'')+'</span>'
+        +'<span><b>'+chFmt(moy)+'</b>par séance</span>'
+        +'<span><b>'+(b.noteN?nb(b.notes/b.noteN,1):'—')+'</b>note moy.</span>'
+      +'</div>'
+      +'<div class="st-j-m st-j-jal">'
+        +'<span><b class="'+(sea?(b.pos>=b.neg?'ok':'ko'):'')+'">'
+          +(sea?Math.round(b.pos/sea*100)+' %':'—')+'</b>réussite</span>'
+        +'<span><b class="ko">'+J2.crame+'</b>cramé'+(J2.crame>1?'s':'')+'</span>'
+        +'<span><b class="ok">'+J2.valide+'</b>validé'+(J2.valide>1?'s':'')+'</span>'
+        +'<span><b>'+J2.payout+'</b>payout'+(J2.payout>1?'s':'')+'</span>'
+      +'</div></div>';
+  }).join('')+'</div>';
+
+  // ── Les jours de grosse annonce. La question n'est pas de savoir si le
+  //    marche bouge — il bouge — mais si TOI tu t'y abimes plus qu'ailleurs.
+  //    Le calendrier est fige : les seances hors de sa plage sont ecartees
+  //    plutot que rangees d'office parmi les jours calmes.
+  const MA=S.macro, MAJ=S.macroJal, MAD=S.macroJours;
+  const calme=MA.calme, calmeJ=MAJ.calme;
+  const annNet=MACRO_TYPES.reduce(function(a,t){return a+MA[t.id].net},0);
+  const annN=MACRO_TYPES.reduce(function(a,t){return a+MA[t.id].n},0);
+  const annCr=MACRO_TYPES.reduce(function(a,t){return a+MAJ[t.id].crame},0);
+  const annJ=MACRO_TYPES.reduce(function(a,t){return a+MAD[t.id]},0);
+  const tauxCr=function(cr,j){return j?cr/j*100:null};
+  const trA=tauxCr(annCr,annJ), trC=tauxCr(calmeJ.crame,MAD.calme);
+  secTemps+='<div class="section-title">Les jours de grosse annonce</div>';
+  const couvre=function(k){
+    return new Date(k+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'});
+  };
+  secTemps+='<div class="st-leg">CPI, PPI, NFP et FOMC — calendrier tenu du <b>'
+    +couvre(MACRO_DEBUT)+'</b> au <b>'+couvre(MACRO_FIN)+'</b>. '
+    +'Une séance hors de cette plage n’est comptée nulle part ici : '
+    +'la ranger parmi les jours calmes fausserait la comparaison.</div>';
+  if(!annN&&!calme.n){
+    secTemps+='<div class="st-vide">Aucune séance dans la période couverte par le calendrier</div>';
+  }else{
+    // Le verdict d'abord : le chiffre qu'on est venu chercher.
+    const ecart=(trA!=null&&trC!=null)?trA-trC:null;
+    secTemps+='<div class="st-note st-macro">'
+      +'<div class="st-note-g"><div class="st-note-v '+(ecart==null?'':(ecart>0?'ko':'ok'))+'">'
+        +(ecart==null?'—':(ecart>0?'+':'')+Math.round(ecart)+' pts')+'</div>'
+        +'<div class="st-note-l">Cramages les jours d’annonce</div>'
+        +'<div class="st-note-s">'+(ecart==null
+          ? 'Pas encore assez de journées pour comparer'
+          : (ecart>0
+            ? 'Tu crames plus souvent quand une grosse annonce tombe'
+            : ecart<0 ? 'Tu crames moins souvent les jours d’annonce'
+                      : 'Les jours d’annonce ne changent rien'))
+        +'</div></div>'
+      +'<div class="st-macro-duo">'
+        +[{l:'Jours d’annonce',n:annN,net:annNet,cr:annCr,j:annJ,tr:trA,cls:'ko'},
+          {l:'Jours calmes',n:calme.n,net:calme.net,cr:calmeJ.crame,j:MAD.calme,tr:trC,cls:'ok'}]
+          .map(function(g){
+            return '<div class="st-c '+(g.n?g.cls:'off')+'">'
+              +'<div class="st-c-h"><b>'+g.l+'</b>'
+                +'<span class="st-c-t">'+(g.tr==null?'—':Math.round(g.tr)+' %')+'</span></div>'
+              +'<div class="st-c-m">'
+                +'<span><b>'+g.j+'</b>journée'+(g.j>1?'s':'')+'</span>'
+                +'<span><b>'+g.n+'</b>séance'+(g.n>1?'s':'')+'</span>'
+                +'<span><b class="ko">'+g.cr+'</b>cramé'+(g.cr>1?'s':'')+'</span>'
+              +'</div>'
+              +'<div class="st-c-f">'
+                +'<span>Net <b class="'+(g.net>0?'ok':g.net<0?'ko':'')+'">'+chFmt(g.net)+'</b></span>'
+                +'<span>Par séance <b class="'+(g.net>0?'ok':g.net<0?'ko':'')+'">'
+                  +chFmt(g.n?g.net/g.n:0)+'</b></span>'
+              +'</div></div>';
+          }).join('')
+      +'</div></div>';
+    // Puis le detail, annonce par annonce.
+    secTemps+='<div class="st-grid">'+MACRO_TYPES.map(function(t){
+      const b=MA[t.id], J2=MAJ[t.id], j=MAD[t.id], sea=b.pos+b.neg;
+      const tr=tauxCr(J2.crame,j);
+      return '<div class="st-c '+(b.n?(b.net>0?'ok':b.net<0?'ko':'mid'):'off')+'">'
+        +'<div class="st-c-h"><b>'+t.l+'</b>'
+          +'<span class="st-c-t '+(b.net>0?'up':b.net<0?'down':'')+'">'+chFmt(b.net)+'</span></div>'
+        +'<div class="st-sem-d">'+t.sub+'</div>'
+        +'<div class="st-c-m">'
+          +'<span><b>'+j+'</b>journée'+(j>1?'s':'')+'</span>'
+          +'<span><b>'+b.n+'</b>séance'+(b.n>1?'s':'')+'</span>'
+          +'<span><b class="'+(sea?(b.pos>=b.neg?'ok':'ko'):'')+'">'
+            +(sea?Math.round(b.pos/sea*100)+' %':'—')+'</b>réussite</span>'
+        +'</div>'
+        +'<div class="st-c-f">'
+          +'<span>Par séance <b class="'+(b.net>0?'ok':b.net<0?'ko':'')+'">'
+            +chFmt(b.n?b.net/b.n:0)+'</b></span>'
+          +'<span>Cramés <b class="'+(J2.crame?'ko':'')+'">'+J2.crame
+            +(tr!=null?' · '+Math.round(tr)+' %':'')+'</b></span>'
+        +'</div>'
+        +(b.n?'':'<div class="st-c-n">Aucune séance sur ces journées</div>')
+        +'</div>';
+    }).join('')+'</div>';
+  }
 
   // ── Ce qui suit une perte. Le revenge trading ne se declare pas, il
   //    se mesure : la journee d'apres, comparee a la journee d'apres un gain.
