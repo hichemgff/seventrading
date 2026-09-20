@@ -1798,6 +1798,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .section-title::before{content:'';width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));flex-shrink:0}
 .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.3),transparent)}
 
+/* ─── La barre des mois : elle dit sur quelle période porte toute la page ─── */
+.st-mois-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:30px;
+  padding:13px 16px;border:1px solid rgba(212,175,55,.16);border-radius:2px;
+  background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96))}
+.st-mois-l{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:rgba(232,222,196,.32);margin-right:6px}
+.st-mois-bar .acc-seg-b{font-size:8.5px}
+.st-chap.filtre em{color:var(--gold-lit)}
+
 /* ─── Titres de chapitre : un cran au-dessus des titres de section, pour
    que la page des statistiques se lise par blocs et non d'une traite ─── */
 .st-chap{margin:52px 0 26px;padding-bottom:14px;position:relative;
@@ -9226,6 +9235,11 @@ function statsCalc(){
   // comptes ont fait ce jour-la, et c'est cette suite qui dit les series,
   // les lendemains de perte et la courbe globale.
   const parJour={};
+  // Le mois regarde, s'il y en a un : tout ce qui porte une date doit y
+  // tomber pour compter. Sans filtre, tout passe.
+  const moisOK=function(iso){return !statsMois||String(iso||'').slice(0,7)===statsMois};
+  // Les comptes qui pesent dans la periode — pas forcement tous ceux du carnet.
+  const comptesVus={};
   // Les jalons de compte (crame, valide, payout) ranges par date exacte puis
   // par semaine : la carte des seances s'en sert pour dire, case par case,
   // ce qui s'est joue ce jour-la sans rouvrir chaque compte.
@@ -9278,9 +9292,12 @@ function statsCalc(){
     // prolonge le challenge qui l'a ouvert, la chaine ne s'y coupe pas.
     const suiteC=[];
     const etat=a.state||'active';
-    if(etat==='passed'){F.passes++;T.passes++}
-    else if(etat==='blown'){F.crames++;T.crames++}
-    else {F.actifs++;T.actifs++}
+    // Sur un mois donne, un compte n'est « valide » ou « crame » que si le
+    // jalon est tombe dans ce mois : un compte perdu en juin n'a rien perdu
+    // en septembre. Le compte des seances dira s'il a seulement ete joue.
+    const passeIci=etat==='passed'&&moisOK(a.passedAt);
+    const crameIci=etat==='blown'&&moisOK(a.blownAt);
+    var nJours=0;
 
     ['challenge','funded'].forEach(function(ph){
       const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
@@ -9289,6 +9306,10 @@ function statsCalc(){
         const pl=parseFloat(j.pl)||0, sc=Number(j.score)||0;
         const tenue=!!iso||pl!==0||(j.status||'')!=='';
         if(!tenue)return;
+        // Filtrer sur un mois, c'est ne garder que ce qui y est date : une
+        // seance sans date ne peut etre rangee dans aucun mois.
+        if(statsMois&&!moisOK(iso))return;
+        nJours++;
         seances++; netTotal+=pl;
         if(sc>0){noteSom+=sc;noteN++}
         if(sc>=1&&sc<=10){
@@ -9324,6 +9345,21 @@ function statsCalc(){
       if(ap.pl>0)BN.pos++; else if(ap.pl<0)BN.neg++;
     }
 
+    // Ce que le compte pese dans la periode regardee : sur toute l'histoire,
+    // son etat courant ; sur un mois, seulement s'il y a ete joue ou s'il
+    // s'y est joue son sort.
+    if(!statsMois){
+      if(etat==='passed'){F.passes++;T.passes++}
+      else if(etat==='blown'){F.crames++;T.crames++}
+      else {F.actifs++;T.actifs++}
+      comptesVus[nom]=1;
+    }else if(nJours||passeIci||crameIci){
+      if(passeIci){F.passes++;T.passes++}
+      else if(crameIci){F.crames++;T.crames++}
+      else {F.actifs++;T.actifs++}
+      comptesVus[nom]=1;
+    }
+
     // Le jour de la semaine ou le sort d'un compte s'est joue. Les jalons
     // sont deja ramenes au dernier jour ouvre : le dimanche n'y tombe pas,
     // mais la regle du lundi tient quand meme pour une date reprise a la main.
@@ -9332,17 +9368,17 @@ function statsCalc(){
       if(isNaN(t))return null;
       const w=t.getDay(); return w===0?1:w;
     };
-    if(etat==='blown'&&milestoneOK(a.blownAt)){
+    if(etat==='blown'&&milestoneOK(a.blownAt)&&moisOK(a.blownAt)){
       const w=jourJalon(a.blownAt); if(w!=null)jalJour[w].crame++;
       milAdd(a.blownAt,'crame',a.displayName||nom);
     }
-    if(etat==='passed'&&milestoneOK(a.passedAt)){
+    if(etat==='passed'&&milestoneOK(a.passedAt)&&moisOK(a.passedAt)){
       const w=jourJalon(a.passedAt); if(w!=null)jalJour[w].valide++;
       milAdd(a.passedAt,'valide',a.displayName||nom);
     }
     // Un compte marque « payout sorti » porte sa date : il compte comme
     // payout meme si aucune ligne du registre comptable ne le reprend.
-    if(a.payoutSorti&&milestoneOK(a.payoutAt)){
+    if(a.payoutSorti&&milestoneOK(a.payoutAt)&&moisOK(a.payoutAt)){
       const w=jourJalon(a.payoutAt); if(w!=null)jalJour[w].payout++;
       milAdd(a.payoutAt,'payout',a.displayName||nom);
       payoutsVus[String(a.payoutAt).slice(0,10)+'|'+nom]=1;
@@ -9350,7 +9386,7 @@ function statsCalc(){
       if(dn)payoutsVus[String(a.payoutAt).slice(0,10)+'|'+dn]=1;
     }
 
-    if(etat==='blown'){
+    if(etat==='blown'&&moisOK(a.blownAt)){
       const ph=(a.phase==='funded')?'funded':'challenge';
       const pd=a[ph]||{};
       const js=(Array.isArray(pd.days)?pd.days:[]).filter(function(j){
@@ -9516,7 +9552,7 @@ function statsCalc(){
   // Chaque ligne de payout datee rejoint les jalons du jour — sauf celle qui
   // ne fait que redire un payout deja marque sur le compte a la meme date.
   (d.accounting.payouts||[]).forEach(function(r){
-    const iso=String(r.date||'').slice(0,10); if(!iso)return;
+    const iso=String(r.date||'').slice(0,10); if(!iso||!moisOK(iso))return;
     const cle=String(r.account||'').trim();
     if(cle&&payoutsVus[iso+'|'+cle])return;
     const a2=cle&&(parNom[cle]||parNom[r.account]);
@@ -9542,9 +9578,11 @@ function statsCalc(){
     return roi[k];
   };
   (d.accounting.expenses||[]).forEach(function(r){
+    if(!moisOK(r.date))return;
     const R2=touchR(firmeLigne(r)); R2.dep+=Number(r.price)||0; R2.nDep++;
   });
   (d.accounting.payouts||[]).forEach(function(r){
+    if(!moisOK(r.date))return;
     const R2=touchR(firmeLigne(r)); R2.pay+=Number(r.amount)||0; R2.nPay++;
   });
   const listeR=Object.keys(roi).map(function(k){
@@ -9575,7 +9613,8 @@ function statsCalc(){
   var gP=0,gC=0;
   Object.values(accs).forEach(function(a){
     const e=a.state||'active';
-    if(e==='passed')gP++; else if(e==='blown')gC++;
+    if(e==='passed'&&moisOK(a.passedAt))gP++;
+    else if(e==='blown'&&moisOK(a.blownAt))gC++;
   });
 
   return {jours:jours,mois:mois,tailles:listeT,
@@ -9591,7 +9630,7 @@ function statsCalc(){
     seances:seances,net:netTotal,
     note:noteN?noteSom/noteN:null,noteN:noteN,
     passes:gP,crames:gC,taux:(gP+gC)?gP/(gP+gC)*100:null,
-    comptes:Object.keys(accs).length};
+    comptes:Object.keys(comptesVus).length};
 }
 
 /* Le pas de lecture de la courbe globale. Une journee, une semaine et un
@@ -9603,6 +9642,37 @@ function statsVueSet(v){
   statsVue=v;
   try{localStorage.setItem('jd-stats-vue',v)}catch(_){}
   renderStats();
+}
+/* Le mois qu'on regarde. Vide, c'est toute l'histoire. Le filtre vaut pour
+   la page entiere et non pour une section : deux sections qui ne couvrent
+   pas la meme periode donneraient des chiffres qui se contredisent sans
+   que rien ne le dise. */
+var statsMois='';
+try{statsMois=localStorage.getItem('jd-stats-mois')||''}catch(_){}
+function statsMoisSet(v){
+  statsMois=v===statsMois?'':v;
+  try{localStorage.setItem('jd-stats-mois',statsMois)}catch(_){}
+  renderStats();
+}
+// Les mois qui portent quelque chose : une seance, un jalon de compte ou une
+// ligne du registre. Ce sont eux, et eux seuls, qu'on propose au filtre.
+function statsMoisDispos(){
+  const d=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  const vus={}, mk=function(iso){
+    const k=String(iso||'').slice(0,7);
+    if(/^\d{4}-\d{2}$/.test(k))vus[k]=1;
+  };
+  Object.keys(d.accounts||{}).forEach(function(n){
+    const a=d.accounts[n];
+    mk(a.passedAt); mk(a.blownAt); if(a.payoutSorti)mk(a.payoutAt);
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
+      pd.days.forEach(function(j){mk(j.date)});
+    });
+  });
+  (d.accounting.payouts||[]).forEach(function(r){mk(r.date)});
+  (d.accounting.expenses||[]).forEach(function(r){mk(r.date)});
+  return Object.keys(vus).sort().reverse();
 }
 function statsBuckets(parJour,mode){
   const isos=Object.keys(parJour).sort();
@@ -9743,9 +9813,28 @@ function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
   const S=statsCalc();
+  /* La barre des mois, posee avant tout le reste : c'est elle qui dit sur
+     quoi porte la page. Elle s'affiche meme quand le mois choisi est vide —
+     sinon on n'aurait plus par ou revenir. */
+  const moisD=statsMoisDispos();
+  const barreMois=moisD.length<2?'':'<div class="st-mois-bar">'
+    +'<span class="st-mois-l">Période</span>'
+    +'<button type="button" class="acc-seg-b'+(statsMois?'':' on')+'" '
+      +'onclick="statsMoisSet(\'\')">Tout</button>'
+    +moisD.map(function(k){
+      const d=new Date(k+'-01T00:00:00');
+      return '<button type="button" class="acc-seg-b'+(statsMois===k?' on':'')+'" '
+        +'onclick="statsMoisSet(\''+k+'\')">'
+        +esc(d.toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}))+'</button>';
+    }).join('')+'</div>';
   if(!S.comptes){
-    host.innerHTML='<div class="st-vide">Aucun compte à analyser pour l’instant'
-      +'<button onclick="openPhase(\'challenge\')">Ouvrir un compte</button></div>';
+    host.innerHTML=barreMois+'<div class="st-vide">'
+      +(statsMois
+        ? 'Rien de saisi sur '+esc(monthLabel(statsMois))
+          +'<button onclick="statsMoisSet(\'\')">Revoir toute l’histoire</button>'
+        : 'Aucun compte à analyser pour l’instant'
+          +'<button onclick="openPhase(\'challenge\')">Ouvrir un compte</button>')
+      +'</div>';
     return;
   }
   const pc=function(v){return v==null?'—':Math.round(v)+' %'};
@@ -10333,11 +10422,15 @@ function renderStats(){
   // \u2500\u2500 L'ordre de lecture. Chaque chapitre porte son titre et la question a
   //    laquelle il repond, pour qu'on sache toujours ce qu'on est en train
   //    de regarder \u2014 et pourquoi ca vient la.
+  //    Le mois regarde se rappelle sous chaque titre : on peut arriver au
+  //    milieu de la page par le defilement et devoir savoir ce qu'on lit.
+  const port=statsMois?' \u00b7 '+monthLabel(statsMois):'';
   const chap=function(t,sous){
-    return '<div class="st-chap"><b>'+t+'</b><em>'+sous+'</em></div>';
+    return '<div class="st-chap'+(statsMois?' filtre':'')+'"><b>'+t+'</b>'
+      +'<em>'+sous+esc(port)+'</em></div>';
   };
-  host.innerHTML=
-     chap('Le r\u00e9sultat','Ce que tout \u00e7a donne, au bout du compte')      +secRes
+  host.innerHTML=barreMois
+    +chap('Le r\u00e9sultat','Ce que tout \u00e7a donne, au bout du compte')      +secRes
     +chap('Le rythme','Quand je trade, et quand \u00e7a marche')                 +secTemps
     +chap('Ma mani\u00e8re de faire','Ce que je r\u00e9p\u00e8te, en bien comme en mal') +secStyle
     +chap('Le sort des comptes','Ce qu\u2019ils deviennent, et \u00e0 quelle vitesse') +secComptes
