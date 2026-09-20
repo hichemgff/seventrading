@@ -1096,8 +1096,24 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .plg{display:flex;flex-direction:column;gap:6px}
 .plg-tot{float:right;font-family:'Share Tech Mono',monospace;font-size:10px;
   letter-spacing:0;text-transform:none;color:var(--gold-lit)}
-.plg-r{display:grid;grid-template-columns:auto 18px auto minmax(0,1fr) 28px;
+.plg-r{display:grid;grid-template-columns:auto 18px auto auto minmax(0,1fr) 28px;
   align-items:center;gap:8px}
+/* Le clip size tenu sur cette plage : on ne trade pas la meme taille a
+   l'ouverture de New York et en fin de seance. */
+.plg-clip{display:flex;align-items:center;gap:5px}
+.plg-clip input{width:54px!important;min-width:0!important;text-align:center;
+  font-family:'Share Tech Mono',monospace!important;font-size:12.5px;padding:7px 4px!important;
+  border:1px solid var(--hud-border)!important;border-radius:2px;
+  background:rgba(0,0,0,.28)!important;color:var(--gold-lit)}
+.plg-clip input:hover{border-color:rgba(212,175,55,.45)!important}
+.plg-clip input:focus{border-color:var(--gold)!important;background:rgba(212,175,55,.07)!important}
+.plg-clip input::placeholder{color:rgba(232,222,196,.22)}
+.plg-clip em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
+  letter-spacing:1.1px;text-transform:uppercase;color:rgba(232,222,196,.32);white-space:nowrap}
+@media(max-width:560px){
+  .plg-r{grid-template-columns:auto 14px auto auto 28px}
+  .plg-r .plg-d{grid-column:1/-1}
+}
 .plg-r input[type="time"]{width:auto!important;min-width:104px;
   font-family:'Share Tech Mono',monospace!important;font-size:12.5px;
   color-scheme:dark;padding:7px 9px}
@@ -4958,7 +4974,7 @@ function renderChartModal(){
       </div>
       <div class="cm-tl-pl ${plCls}">${has?fmtMoney(pl):'—'}</div>
       ${st?`<div class="cm-tl-status ${stCls}">${stLabel}</div>`:''}
-      ${plagesDe(d).length?`<div class="cm-tl-meta">${plagesDe(d).map(x=>x.de+'→'+x.a).join(' · ')}</div>`:''}
+      ${plagesDe(d).length?`<div class="cm-tl-meta">${esc(plagesDe(d).map(plageTxt).join(' · '))}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -5959,7 +5975,7 @@ function jourResume(d,i,objectif){
     +'<span class="dc-n">J'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
     +et
-    +(plagesDe(d).length?'<span class="dc-sess">'+esc(plagesDe(d).map(function(x){return x.de+'→'+x.a}).join(' · '))+'</span>':'')
+    +(plagesDe(d).length?'<span class="dc-sess">'+esc(plagesDe(d).map(plageTxt).join(' · '))+'</span>':'')
     +'<span class="dc-marks">'+marques.join('')+'</span>'
     +(d.score?'<span class="dc-sc s'+(d.score<=3?'lo':d.score<=6?'mi':'hi')+'">'+d.score+'/10</span>':'')
     +'<span class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?chFmt(pl):'—')+'</span>'
@@ -6030,6 +6046,12 @@ function renderDays(){
    vingt-quatre heures et on le dit, pour qu'une faute de frappe se voie
    au lieu de se cacher dans un total. */
 function plagesDe(d){return Array.isArray(d&&d.plages)?d.plages:[]}
+// Une plage rappelee ailleurs que dans la saisie : ses heures, et la taille
+// tenue dessus quand elle est renseignee.
+function plageTxt(pl){
+  const c=Number(pl&&pl.clip)||0;
+  return (pl&&pl.de||'')+' \u2192 '+(pl&&pl.a||'')+(c?' \u00b7 '+c+'c':'');
+}
 function hhmmOK(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))}
 function hhmmMin(v){const m=String(v).split(':');return (+m[0])*60+(+m[1])}
 function plageMinutes(pl){
@@ -6046,9 +6068,19 @@ function dureeTxt(mn){
   return h?(h+' h'+(m?' '+String(m).padStart(2,'0'):'')):(m+' min');
 }
 function plagesTotalTxt(d){
-  const mn=plagesMinutes(d), n=plagesDe(d).length;
+  const l=plagesDe(d), mn=plagesMinutes(d), n=l.length;
   if(!n)return '';
-  return dureeTxt(mn)+' sur '+n+' plage'+(n>1?'s':'');
+  return dureeTxt(mn)+' sur '+n+' plage'+(n>1?'s':'')+clipsTxt(l);
+}
+/* Le clip size tenu sur les plages, dit en une fois : « 2 contrats » quand
+   il ne bouge pas, « 2 \u2192 1 contrat » quand il change en cours de seance.
+   Une plage sans clip renseigne ne dit rien plutot que zero. */
+function clipsTxt(l){
+  const c=(l||[]).map(function(pl){return Number(pl&&pl.clip)||0}).filter(function(n){return n>0});
+  if(!c.length)return '';
+  const uniq=c.filter(function(n,i){return c.indexOf(n)===i});
+  const mot=function(n){return n+' contrat'+(n>1?'s':'')};
+  return ' \u00b7 '+(uniq.length===1?mot(uniq[0]):c.join(' \u2192 ')+' contrats');
 }
 function plagesHTML(i,d){
   const l=plagesDe(d);
@@ -6061,6 +6093,10 @@ function plagesHTML(i,d){
       +'<span class="plg-fl">\u2192</span>'
       +'<input type="time" value="'+esc(pl.a||'')+'" aria-label="Fin de la plage '+(k+1)+'" '
         +'onchange="plageMaj('+i+','+k+',\'a\',this.value)"/>'
+      +'<span class="plg-clip"><input type="number" min="0" step="1" class="cell-in" '
+        +'value="'+(Number(pl.clip)||0?Number(pl.clip):'')+'" placeholder="\u2014" '
+        +'aria-label="Clip size sur la plage '+(k+1)+'" '
+        +'onchange="plageMaj('+i+','+k+',\'clip\',this.value)"/><em>contrats</em></span>'
       +'<em class="plg-d">'+(vide?'\u2014':dureeTxt(mn)+(nuit?' \u00b7 passe minuit':''))+'</em>'
       +'<button type="button" class="plg-x" title="Retirer cette plage" '
         +'onclick="plageRetirer('+i+','+k+')">\u00d7</button>'
@@ -6113,7 +6149,9 @@ async function plageAjouter(i){
   // La nouvelle plage part de la fin de la precedente : on reprend apres
   // une coupure bien plus souvent qu'on ne recommence de zero.
   const prec=l.length?l[l.length-1]:null;
-  l.push({de:(prec&&hhmmOK(prec.a))?prec.a:'',a:''});
+  const nouvelle={de:(prec&&hhmmOK(prec.a))?prec.a:'',a:''};
+  if(prec&&Number(prec.clip)>0)nouvelle.clip=Number(prec.clip);
+  l.push(nouvelle);
   plagesRefaire(i,c.day);
   await saveUserData(c.data);
 }
@@ -6126,7 +6164,10 @@ async function plageRetirer(i,k){
 async function plageMaj(i,k,champ,val){
   const c=plageJour(i); if(!c)return;
   const pl=c.day.plages[k]; if(!pl)return;
-  pl[champ]=String(val||'');
+  if(champ==='clip'){
+    const n=Math.max(0,parseInt(val,10)||0);
+    if(n)pl.clip=n; else delete pl.clip;   // zero ou vide : rien de tenu
+  }else pl[champ]=String(val||'');
   // La duree et le total changent, pas les champs : on ne refait que ce
   // qui se lit, pour ne pas reprendre la main sur la saisie en cours.
   const r=document.querySelectorAll('#plg-'+i+' .plg-r')[k];
@@ -10994,7 +11035,7 @@ function jourOuvrir(iso){
       +et+'<span class="'+cl+'">'+chFmt(s.pl)+'</span></div>'
       +(s.sessions&&s.sessions.length?'<div class="jd-se-m">'+esc(s.sessions.map(sessionNom).join(' · '))+'</div>':'')
       +(s.plages.length?'<div class="jd-se-h2">'+s.plages.map(function(x){
-          return '<i>'+esc(x.de)+' → '+esc(x.a)+'</i>'}).join('')
+          return '<i>'+esc(plageTxt(x))+'</i>'}).join('')
           +'<u>'+dureeTxt(s.minutes)+'</u></div>':'')
       +(lienOK(s.video)?'<a class="jd-vid" href="'+esc(s.video)+'" target="_blank" rel="noopener">▶ Voir la séance sur '+lienNom(s.video)+'</a>':'')
       +(s.shot?'<button type="button" class="jd-vid jd-shot" onclick="openDoc(\''+esc(s.shot.id)+'\')">▣ Voir la capture</button>':'')
