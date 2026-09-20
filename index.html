@@ -9903,8 +9903,12 @@ function statsBuckets(parJour,mode,o){
     if(o.tous){
       const out=[], d=new Date(isos[0]+'T00:00:00'), fin=new Date(isos[isos.length-1]+'T00:00:00');
       while(d<=fin){
-        const k=isoDay(d), v=parJour[k];
-        out.push(jourLbl(new Date(d),sac(v?v.net:0)));
+        const k=isoDay(d), v=parJour[k], w=d.getDay();
+        // Les marches sont fermes le week-end : un samedi ou un dimanche vide
+        // n'est pas un trou, c'est une absence de jour. Il ne s'affiche donc
+        // pas — sauf s'il porte quelque chose, auquel cas le taire ferait
+        // disparaitre la valeur du graphique sans rien en dire.
+        if((w!==0&&w!==6)||(v&&v.net))out.push(jourLbl(new Date(d),sac(v?v.net:0)));
         d.setDate(d.getDate()+1);
       }
       return out;
