@@ -8213,11 +8213,25 @@ const NOTION_PAYOUTS=[
 const NOTION_FLAGS_AOUT={TAKEPROFITTRADER:[4,3],TRADEDAY:[1,1],LUCID:[1,0],APEX:[0,0]};
 const NOTION_PREFIX='notion-';
 
+/* Cet historique est celui d'une seule personne : lui seul peut le verser
+   dans son registre. Le bouton disparait pour tout autre compte, et la
+   fonction refuse d'agir meme appelee a la main — cacher un bouton n'a
+   jamais empeche personne de le declencher depuis la console. */
+const NOTION_IMPORT_EMAILS=['hichemgff@gmail.com'];
+function notionImportAutorise(){
+  const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
+  return !!e&&NOTION_IMPORT_EMAILS.indexOf(e)>=0;
+}
+
 function notionImported(){
   const a=acctData();
   return a.expenses.some(function(r){return String(r.id||'').indexOf(NOTION_PREFIX)===0});
 }
 async function importNotionGlobal(){
+  if(!notionImportAutorise()){
+    alert("Cet import est r\u00e9serv\u00e9 au compte qui en est l\u2019auteur.");
+    return;
+  }
   const data=ensureAccountingShape(getUserData());
   const stale=function(r){
     const id=String(r.id||'');
@@ -8255,6 +8269,8 @@ async function importNotionGlobal(){
 function renderImportBar(){
   const host=document.getElementById('import-bar');
   if(!host)return;
+  // Rien a proposer a qui n'est pas l'auteur de cet historique.
+  if(!notionImportAutorise()){host.innerHTML='';return}
   host.innerHTML=notionImported()
     ? '<span class="imp-ok">✓ Historique Notion importe — '+NOTION_EXPENSES.length+' depenses, '+NOTION_PAYOUTS.length+' payouts</span>'+
       '<button class="ledger-btn" onclick="importNotionGlobal()">Reimporter</button>'
