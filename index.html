@@ -1030,6 +1030,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .rm-cpt-b.fait{border-color:rgba(63,191,127,.45);color:#7FD9A8}
 .rm-cpt-b.fait.on{border-color:var(--gold-lit);color:var(--gold-lit)}
 .rm-jour-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.rm-jour-note{font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:rgba(232,222,196,.4);padding:11px 18px;border-bottom:1px solid var(--hud-border2)}
+.rm-jour-note b{color:var(--gold-lit);font-weight:400}
 .rm-cpt-b.has{border-color:rgba(0,212,255,.5);color:#6FD3E8}
 .rm-cpt-b.has.on{border-color:var(--gold-lit);color:var(--gold-lit)}
 .rm-jour-clear{background:transparent;border:0;cursor:pointer;font-family:'Share Tech Mono',monospace;
@@ -8156,11 +8159,13 @@ function ensureRiskShape(data){
   if(!data.risk)data.risk={};
   const R=data.risk;
   /* Les horaires et le clip size appartiennent au compte, pas a la journee :
-     un compte se trade dans la meme fenetre et a la meme taille tous les
-     jours, et c'est ce qui change d'un compte a l'autre. Les trois sessions
-     figees d'avant (Asiatique, Londres, US) ne s'ecrivent plus : on pose
-     ses heures a la main, compte par compte. */
+     c'est ce qui change d'un compte a l'autre. Un meme compte peut toutefois
+     se trader autrement selon le jour de la semaine, et sa fiche porte alors
+     une exception par jour. Les trois sessions figees d'avant (Asiatique,
+     Londres, US) ne s'ecrivent plus : on pose ses heures a la main. */
   if(!R.comptes)R.comptes={};
+  // Les regles personnelles se tiennent par jour de la semaine : voir reglesJour.
+  if(!R.rulesJour||typeof R.rulesJour!=='object')R.rulesJour={};
   if(!Array.isArray(R.rules))R.rules=[
     {id:'r1',label:'Aucun trade avant le premier matelas',desc:'Amplitude et dynamique validées avant toute entrée.'},
     {id:'r2',label:'Daily loss limit non franchie',desc:'Je coupe la séance si la limite est atteinte.'},
@@ -8172,28 +8177,38 @@ function ensureRiskShape(data){
   return data;
 }
 function riskData(){return ensureRiskShape(ensureAccountingShape(getUserData()||{})).risk}
-// Chaque journee garde sa propre liste de regles : ajouter une regle
-// aujourd'hui ne doit pas reecrire les journees deja jugees. Une nouvelle
-// journee herite de la derniere journee du MEME jour de la semaine (le
-// lundi suit le lundi d'avant, pas le dimanche qui le precede juste avant
-// au calendrier) : des regles posees un lundi ne doivent pas se retrouver
-// sur un mardi ou un mercredi qui n'en veulent pas.
-function seedConfig(before){
-  const R=riskData();
-  const dow=new Date(before+'T00:00:00').getDay();
-  const prev=Object.keys(R.days).filter(function(k){
-    return k<before&&R.days[k].rules&&new Date(k+'T00:00:00').getDay()===dow;
-  }).sort().pop();
-  const src=prev?R.days[prev]:R;
-  return {rules:JSON.parse(JSON.stringify(src.rules||R.rules))};
-}
+/* Une journee ne garde que ce qui lui est propre : ses cases cochees, son
+   verdict, sa conclusion. Les regles, elles, appartiennent au jour de la
+   semaine (voir reglesJour) — les listes rangees journee par journee par les
+   versions d'avant restent en base et servent de reprise. */
 function riskDay(k){
   const R=riskData();
   if(!R.days[k])R.days[k]={checks:{},conclusion:'',verdict:''};
-  const d=R.days[k];
-  if(!d.rules)Object.assign(d,seedConfig(k));  // reprise des journees d'avant
-  return d;
+  return R.days[k];
 }
+function dowDe(k){
+  const d=new Date(String(k||'').slice(0,10)+'T00:00:00');
+  return isNaN(d)?1:d.getDay();
+}
+/* Les regles personnelles se tiennent par JOUR DE LA SEMAINE : celles du
+   lundi valent pour tous les lundis, passes comme a venir, et n'ont rien a
+   voir avec celles du jeudi. Le premier acces a un jour reprend les regles
+   de la derniere journee de ce jour-la deja tenue — leurs identifiants avec,
+   pour que les cases deja cochees continuent de correspondre —, sinon le
+   modele par defaut. */
+function reglesJour(dow){
+  const R=riskData();
+  if(!R.rulesJour||typeof R.rulesJour!=='object')R.rulesJour={};
+  if(!Array.isArray(R.rulesJour[dow])){
+    const prev=Object.keys(R.days).filter(function(k){
+      return Array.isArray(R.days[k].rules)&&dowDe(k)===Number(dow);
+    }).sort().pop();
+    const src=(prev&&R.days[prev].rules)||R.rules||[];
+    R.rulesJour[dow]=JSON.parse(JSON.stringify(src));
+  }
+  return R.rulesJour[dow];
+}
+function reglesDuJour(k){return reglesJour(dowDe(k))}
 /* La fiche d'un compte : ses heures autorisees et sa taille maximale. Un
    meme compte peut se trader autrement selon le jour \u2014 deux contrats le
    lundi, un seul le jeudi \u2014 donc chaque jour de la semaine peut porter sa
@@ -8274,8 +8289,8 @@ function regleComptes(r){
 // jour de la semaine ou elle tombe, s'il porte une exception.
 function riskItems(k){
   const kk=k||todayISO();
-  const d=riskDay(kk), out=[], R=riskData();
-  const dow=new Date(kk+'T00:00:00').getDay();
+  const out=[], R=riskData();
+  const dow=dowDe(kk);
   // Ce que chaque compte parametre demande : ses heures, puis sa taille.
   comptesParametres().forEach(function(n){
     const F=ficheJourEff(R.comptes[n],dow), h=ficheHoraires(F), cl=Number(F.clip)||0;
@@ -8286,7 +8301,7 @@ function riskItems(k){
       out.push({key:'clip:'+n,group:'Clip size',label:cl+' contrat'+(cl>1?'s':'')+' au maximum',
         desc:'Taille maximale par trade sur ce compte.',compte:n,compteNom:compteNom(n)});
   });
-  d.rules.forEach(function(r){
+  reglesJour(dow).forEach(function(r){
     const cps=regleComptes(r);
     if(!cps.length){
       out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc});
@@ -8387,6 +8402,11 @@ async function delRiskDay(k){
 }
 function openRiskDay(k){
   currentRiskDay=k;
+  // Le parametrage vise d'emblee le jour de la semaine ouvert : regler un
+  // lundi doit regler les lundis, pas la semaine entiere a son insu. Le
+  // brouillon repart a zero, sinon celui d'un autre jour s'appliquerait ici.
+  rmJour=String(dowDe(k));
+  rmSel=[]; rmBrouillon={horaires:[],clip:0};
   renderRiskDay();
   switchView('riskday');
 }
@@ -8491,10 +8511,15 @@ function renderRiskHistory(){
   document.getElementById('rm-streak').textContent=streak+' jour'+(streak>1?'s':'')+' d\'affilée';
 }
 function renderRiskConfig(){
-  const k=currentRiskDay||todayISO(), d=riskDay(k);
+  const k=currentRiskDay||todayISO();
   renderRiskComptes();
-  document.getElementById('rm-rules-count').textContent=d.rules.length;
-  document.getElementById('rm-cfg-rules').innerHTML=d.rules.length?d.rules.map(function(r){
+  const rg=reglesDuJour(k), jourNom=JOURS_SEM[dowDe(k)].toLowerCase();
+  // Dit a qui ces regles s'appliquent : sans ce mot, on croit regler la
+  // journee ouverte alors qu'on regle tous les jours qui lui ressemblent.
+  const note='<div class="rm-jour-note">Ces règles valent pour <b>tous les '
+    +esc(jourNom)+'s</b> — les autres jours ont les leurs.</div>';
+  document.getElementById('rm-rules-count').textContent=rg.length;
+  document.getElementById('rm-cfg-rules').innerHTML=note+(rg.length?rg.map(function(r){
     const sel=regleComptes(r);
     // Les comptes proposes : ceux qui tournent, plus ceux que cette regle
     // vise deja — sinon un compte valide sortirait de la liste et on ne
@@ -8512,7 +8537,7 @@ function renderRiskConfig(){
         +liste.map(function(n){return chip(n,compteNom(n),sel.indexOf(n)>=0)}).join('')+'</div>'+
       '</div>'+
       '<button class="row-del" onclick="delRiskRule(\''+esc(jsq(r.id))+'\')" title="Supprimer">×</button></div>';
-  }).join(''):'<div class="tbl-empty">Aucune règle personnelle</div>';
+  }).join(''):'<div class="tbl-empty">Aucune règle personnelle ce jour-là</div>');
 }
 async function riskSave(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()));
@@ -8701,20 +8726,20 @@ function renderRiskComptes(){
 
   host.innerHTML=h;
 }
+/* Ces quatre gestes portent sur les regles du jour de la semaine ouvert :
+   ajouter une regle un lundi la pose sur tous les lundis, et sur eux seuls. */
 function addRiskRule(){
-  riskDay(currentRiskDay||todayISO()).rules.push({id:uid(),label:'Nouvelle règle',desc:''});
+  reglesDuJour(currentRiskDay||todayISO()).push({id:uid(),label:'Nouvelle règle',desc:''});
   riskSave(); renderRiskDay();
 }
 function editRiskRule(id,f,v){
-  const d=riskDay(currentRiskDay||todayISO());
-  const r=d.rules.find(function(x){return x.id===id});
+  const r=reglesDuJour(currentRiskDay||todayISO()).find(function(x){return x.id===id});
   if(r){r[f]=v;riskSave();if(f==='label')renderRiskDay()}
 }
 /* Cocher « Tous les comptes » vide la liste : c'est la meme chose dite
    autrement, et une regle sans compte reste la regle generale. */
 function regleCompte(id,n){
-  const d=riskDay(currentRiskDay||todayISO());
-  const r=d.rules.find(function(x){return x.id===id});
+  const r=reglesDuJour(currentRiskDay||todayISO()).find(function(x){return x.id===id});
   if(!r)return;
   if(!Array.isArray(r.accounts))r.accounts=[];
   if(!n)r.accounts=[];
@@ -8725,8 +8750,9 @@ function regleCompte(id,n){
   riskSave(); renderRiskDay();
 }
 function delRiskRule(id){
-  const d=riskDay(currentRiskDay||todayISO());
-  d.rules=d.rules.filter(function(x){return x.id!==id});
+  const dow=dowDe(currentRiskDay||todayISO()), R=riskData();
+  reglesJour(dow);
+  R.rulesJour[dow]=R.rulesJour[dow].filter(function(x){return x.id!==id});
   riskSave(); renderRiskDay();
 }
 
