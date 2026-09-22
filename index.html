@@ -3343,6 +3343,63 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out)}
 .onb2-inline:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
 
+/* ─── Before 30 : dominance bleue, l'or reste l'or ───
+   Un espace a part se reconnait d'un coup d'oeil : le fond et les bordures
+   passent au bleu, mais tout ce qui est deja dore (le texte, les chiffres,
+   les accents) n'est pas touche — seules les couleurs de fond et de
+   structure changent, jamais var(--gold) ni var(--gold-lit). */
+:root{--b30-blue:#2F81F7;--b30-blue-lit:#7FB2FF;--b30-blue-dim:rgba(47,129,247,.12);
+  --b30-blue-glow:rgba(47,129,247,.3);--b30-border:rgba(47,129,247,.28)}
+#view-before30.b30-scope{
+  background:radial-gradient(ellipse 1400px 700px at 50% -120px,rgba(47,129,247,.1),transparent 65%),
+             linear-gradient(180deg,#03060d,#020408 60%)}
+.b30-scope .kpi,.b30-scope .st-c,.b30-scope .ledger,.b30-scope .chart-card,.b30-scope .b30-card{
+  background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))!important;
+  border-color:var(--b30-border)!important}
+.b30-scope .kpi::after{background:linear-gradient(90deg,transparent,var(--b30-blue),transparent)!important}
+.b30-scope .ledger::after{border-top-color:var(--b30-blue)!important;border-left-color:var(--b30-blue)!important}
+.b30-scope .st-c::before{background:var(--b30-blue)!important;box-shadow:0 0 16px 0 var(--b30-blue-glow)!important}
+.b30-scope .st-tr-b i{background:linear-gradient(90deg,var(--b30-blue),var(--b30-blue-lit))!important}
+.b30-scope .ledger-btn{background:linear-gradient(180deg,var(--b30-blue-dim),rgba(47,129,247,.04))!important;
+  border-color:rgba(47,129,247,.5)!important;color:var(--b30-blue-lit)!important}
+.b30-scope .ledger-btn:hover{background:var(--b30-blue)!important;color:#04070f!important;border-color:var(--b30-blue-lit)!important}
+.b30-scope .section-title::before{background:linear-gradient(90deg,transparent,var(--b30-blue))!important}
+.b30-scope .section-title::after{background:linear-gradient(90deg,rgba(47,129,247,.3),transparent)!important}
+/* La carte de pocket : clic entier, un rappel visuel a l'ouverture. */
+.b30-card{cursor:pointer;padding:16px 18px;border-radius:2px;position:relative;
+  transition:border-color .2s var(--e-out),transform .2s var(--e-out),box-shadow .2s var(--e-out)}
+.b30-card:hover{border-color:var(--b30-blue-lit)!important;transform:translateY(-2px);
+  box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px var(--b30-blue-glow)}
+.b30-card-jed{border-color:rgba(212,175,55,.4)!important}
+.b30-card-jed:hover{border-color:var(--gold-lit)!important;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(212,175,55,.28)}
+.b30-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.b30-card-h b{font-family:var(--font-ui);font-size:10.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:rgba(232,222,196,.8)}
+.b30-card-v{font-family:'Share Tech Mono',monospace;font-size:19px;color:rgba(232,222,196,.4);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.b30-card-v.up{color:var(--b30-blue-lit)}
+.b30-card-v.down{color:var(--red)}
+.b30-card-jed .b30-card-v.up{color:var(--gold-lit)}
+.b30-card-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.35)}
+.b30-card-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  padding-top:9px;border-top:1px solid rgba(255,255,255,.06);
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
+.b30-card-f b{color:var(--text);font-weight:400}
+.b30-open{color:var(--b30-blue-lit);font-family:var(--font-ui);font-size:8.5px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase}
+/* Le modal de detail : meme bleu, ancre au-dessus du reste de l'app. */
+.b30-modal-overlay{background:rgba(1,4,10,.88)!important}
+.b30-modal{background:linear-gradient(170deg,rgba(8,16,32,.985),rgba(3,7,16,.99))!important;
+  border-color:rgba(47,129,247,.4)!important;
+  box-shadow:0 0 60px rgba(47,129,247,.2),inset 0 0 30px rgba(47,129,247,.05)!important}
+.b30-modal .modal-header{border-bottom-color:rgba(47,129,247,.22)!important;
+  background:linear-gradient(180deg,rgba(47,129,247,.08),transparent)!important}
+.b30-modal .modal-title{color:var(--b30-blue-lit)!important}
+/* Le modal est plus etroit que la page : quatre KPI cote a cote y coupent
+   leurs chiffres sans un peu moins de gras. */
+#b30-modal-kpi.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#b30-modal-kpi .kpi-val{font-size:22px!important;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -3963,23 +4020,41 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 </div>
 
 <!-- ═══ VIEW · BEFORE 30 ═══ -->
-<div class="view" id="view-before30">
+<div class="view b30-scope" id="view-before30">
   <div class="container">
     <div class="section-title">Before 30 — Capital au 24 février</div>
     <div id="b30-hero"></div>
     <div class="section-title">Les cinq pockets</div>
+    <div class="st-leg">Tout se saisit à la main, pocket par pocket — clique une carte pour
+      ouvrir son détail, sa courbe et son registre d'entrées et de sorties.</div>
     <div id="b30-pockets" class="st-grid"></div>
-    <div class="section-title">Mouvements — saisie manuelle</div>
-    <div class="st-leg">Jedusor Trading se remplit seul, depuis la comptabilité. Les quatre
-      autres pockets reçoivent automatiquement leur part de chaque payout — le reste, les
-      dépenses et les ajustements, se saisit ici, pocket par pocket.</div>
-    <div id="b30-ledgers"></div>
-    <div class="section-title">Réglages <span class="sec-count" id="b30-somme">—</span></div>
-    <div class="st-leg" id="b30-alerte" style="display:none"></div>
+    <div class="section-title">Réglages</div>
     <div class="ledger">
       <div class="ledger-scroll"><table class="tbl" id="b30-tbl-reglages"></table></div>
     </div>
   </div>
+</div>
+
+<!-- DÉTAIL D'UNE POCKET BEFORE 30 -->
+<div class="b30-scope">
+<div class="modal-overlay b30-modal-overlay" id="b30-modal-overlay" onclick="if(event.target===this)before30Close()">
+  <div class="modal b30-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="b30-modal-title">—</div>
+        <div class="modal-sub" id="b30-modal-sub">—</div>
+      </div>
+      <button class="modal-close" onclick="before30Close()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="kpi-grid fc-kpi" id="b30-modal-kpi"></div>
+      <div class="section-title">Courbe du solde</div>
+      <div class="chart-card"><div id="b30-modal-chart"></div></div>
+      <div class="section-title">Registre</div>
+      <div class="ledger" id="b30-modal-ledger"></div>
+    </div>
+  </div>
+</div>
 </div>
 
 <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
@@ -7704,227 +7779,204 @@ async function docToPayout(id){
 }
 /* ══════════════════════════════════════════════════════════════════
    BEFORE 30 — le capital au 24 fevrier
-   Cinq pockets Vivid, un seul revenu suivi : les payouts trading deja
-   saisis dans le registre. Chaque payout encaisse se repartit selon un
-   pourcentage fixe par pocket ; rien n'est stocke, tout se recalcule au
-   rendu, comme le reste de l'app. La pocket Jedusor Trading ne recoit pas
-   sa part virtuelle du split — elle EST le registre de comptabilite
-   (payouts moins depenses), pour ne rien compter deux fois.
+   Cinq pockets Vivid, entierement tenues a la main : chaque entree et
+   chaque sortie se saisit, pocket par pocket, comme un vrai releve de
+   compte. Rien n'est calcule depuis la comptabilite trading — Jedusor
+   Trading a ici sa PROPRE fiche, distincte du registre de challenges et
+   payouts, parce que ce n'est pas la meme question qui se pose : l'une
+   suit la performance de trading, l'autre le capital reel disponible.
+   Une carte par pocket, cliquable, ouvre son detail : solde, courbe et
+   registre — le meme geste que sur une carte de compte de trading.
    ══════════════════════════════════════════════════════════════════ */
 const B30_POCKETS=[
-  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes',pct:20,lien:true},
-  {id:'charges',    l:'Charges mensuelles', sub:'Loyer, courses, abonnements',pct:30},
-  {id:'ponctuelles',l:'D\u00e9penses ponctuelles',sub:'Impr\u00e9vus, r\u00e9parations',pct:10},
-  {id:'loisirs',    l:'Loisirs',            sub:'Sorties, plaisir',pct:10},
-  {id:'fed',        l:'FED',                sub:'Mis de c\u00f4t\u00e9, matelas',pct:30}
+  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes'},
+  {id:'charges',    l:'Charges mensuelles', sub:'Loyer, courses, abonnements'},
+  {id:'ponctuelles',l:'Dépenses ponctuelles',sub:'Imprévus, réparations'},
+  {id:'loisirs',    l:'Loisirs',            sub:'Sorties, plaisir'},
+  {id:'fed',        l:'FED',                sub:'Mis de côté, matelas'}
 ];
 const B30_DATE_DEFAUT='2027-02-24';
 function ensureBefore30Shape(data){
   if(!data.before30||typeof data.before30!=='object')data.before30={};
   const B=data.before30;
   if(!B.date)B.date=B30_DATE_DEFAUT;
-  /* Before 30 ne reprend pas tout l'historique de la comptabilite : il
-     repart d'ici, avec une mise de depart. Sans ce point zero, un vieux
-     cramage ou un vieux payout d'avant Before 30 fausserait un chiffre qui
-     doit raconter la suite, pas le passe. La mise se partage entre les
-     cinq pockets selon les memes pourcentages que les payouts, pour que
-     leur somme retombe exactement dessus. */
-  if(!B.depart||typeof B.depart!=='object')B.depart={date:todayISO(),montant:7000};
-  if(typeof B.depart.montant!=='number')B.depart.montant=7000;
-  if(!B.depart.date)B.depart.date=todayISO();
   if(!B.pockets||typeof B.pockets!=='object')B.pockets={};
   B30_POCKETS.forEach(function(p){
-    if(!B.pockets[p.id])B.pockets[p.id]={pct:p.pct,target:0};
-    if(typeof B.pockets[p.id].pct!=='number')B.pockets[p.id].pct=p.pct;
+    if(!B.pockets[p.id])B.pockets[p.id]={target:0};
     if(typeof B.pockets[p.id].target!=='number')B.pockets[p.id].target=0;
   });
-  // Les mouvements manuels : chacun rejoint une pocket precise, jamais
-  // Jedusor Trading qui n'existe que par la comptabilite.
   if(!Array.isArray(B.moves))B.moves=[];
   return data;
 }
-/* Le calcul tient par construction : chaque payout se partage a 100 % entre
-   les cinq pockets, jamais plus — sinon la somme des pockets depasserait
-   l'argent reellement recu, comme quand Jedusor recevait en plus son
-   propre pourcentage ET tout le net comptable du meme payout. Chaque reset
-   se paie en entier depuis Jedusor Trading (c'est de la que part l'argent,
-   dans la vraie banque), donc elle seule absorbe les depenses. Ainsi :
-     somme des 5 pockets = mise + payouts encaisses - depenses + ajustements
-   toujours, sans fuite ni double compte. Seuls la mise et les mouvements
-   dates depuis le point de depart comptent : l'historique d'avant Before 30
-   ne doit pas fausser un chiffre cense raconter la suite. */
+/* Le calcul : chaque pocket vaut la somme de ses mouvements, un point
+   c'est tout. Aucune source automatique, aucune mise de depart — tout ce
+   qui entre et tout ce qui sort a ete saisi a la main. */
 function before30Calc(){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()||{}));
+  const data=ensureBefore30Shape(getUserData()||{});
   const B=data.before30;
-  const totalPay=(data.accounting.payouts||[]).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
-  const totalDep=(data.accounting.expenses||[]).reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  const depDate=B.depart.date, miseTotale=Number(B.depart.montant)||0;
-  const payDepuis=(data.accounting.payouts||[])
-    .filter(function(r){return (r.date||'')>=depDate})
-    .reduce(function(s,r){return s+(Number(r.amount)||0)},0);
-  const depDepuis=(data.accounting.expenses||[])
-    .filter(function(r){return (r.date||'')>=depDate})
-    .reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  const manuels={};
-  B30_POCKETS.forEach(function(p){manuels[p.id]=0});
+  const soldes={}, entrees={}, sorties={}, n={};
+  B30_POCKETS.forEach(function(p){soldes[p.id]=0;entrees[p.id]=0;sorties[p.id]=0;n[p.id]=0});
   B.moves.forEach(function(m){
-    if(manuels[m.pocket]===undefined)return;
-    manuels[m.pocket]+=Number(m.amount)||0;
-  });
-  const soldes={};
-  B30_POCKETS.forEach(function(p){
-    const pct=B.pockets[p.id].pct/100;
-    soldes[p.id]=miseTotale*pct+payDepuis*pct+manuels[p.id]-(p.lien?depDepuis:0);
+    if(soldes[m.pocket]===undefined)return;
+    const v=Number(m.amount)||0;
+    soldes[m.pocket]+=v; n[m.pocket]++;
+    if(v>0)entrees[m.pocket]+=v; else sorties[m.pocket]+=-v;
   });
   const totalSolde=B30_POCKETS.reduce(function(s,p){return s+soldes[p.id]},0);
   const totalCible=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].target)||0)},0);
-  const sommePct=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].pct)||0)},0);
-  // Le compte a rebours : le 24 fevrier le plus proche a venir, ou celui
-  // choisi a la main s'il a ete change.
   var jours=null;
   if(/^\d{4}-\d{2}-\d{2}$/.test(B.date)){
     const ms=new Date(B.date+'T00:00:00')-new Date(todayISO()+'T00:00:00');
     jours=Math.round(ms/86400000);
   }
-  return {data:data,B:B,totalPay:totalPay,totalDep:totalDep,soldes:soldes,manuels:manuels,
-          totalSolde:totalSolde,totalCible:totalCible,sommePct:sommePct,jours:jours};
+  return {data:data,B:B,soldes:soldes,entrees:entrees,sorties:sorties,n:n,
+          totalSolde:totalSolde,totalCible:totalCible,jours:jours};
 }
 function renderBefore30(){
   const R=before30Calc(), B=R.B;
   const nb=document.getElementById('nav-b30');
   if(nb)nb.textContent=money(R.totalSolde);
 
-  // ── Le sommet : compte a rebours et capital face a l'objectif.
   const pct=R.totalCible>0?Math.max(0,Math.min(100,R.totalSolde/R.totalCible*100)):0;
-  const jTxt=R.jours==null?'\u2014':(R.jours>0?R.jours+' jour'+(R.jours>1?'s':'')+' restants'
-    :(R.jours===0?'C\u2019est aujourd\u2019hui':'D\u00e9pass\u00e9 de '+(-R.jours)+' jour'+(-R.jours>1?'s':'')));
+  const jTxt=R.jours==null?'—':(R.jours>0?R.jours+' jour'+(R.jours>1?'s':'')+' restants'
+    :(R.jours===0?'C’est aujourd’hui':'Dépassé de '+(-R.jours)+' jour'+(-R.jours>1?'s':'')));
   document.getElementById('b30-hero').innerHTML=
     '<div class="kpi-grid fc-kpi">'
     +'<div class="kpi"><div class="kpi-lbl">Objectif</div>'
       +'<div class="kpi-val">'+esc(new Date(B.date+'T00:00:00').toLocaleDateString('fr-FR',
         {day:'numeric',month:'long',year:'numeric'}))+'</div>'
       +'<div class="kpi-sub">'+jTxt+'</div></div>'
-    +'<div class="kpi"><div class="kpi-lbl">Capital cumul\u00e9</div>'
+    +'<div class="kpi"><div class="kpi-lbl">Capital cumulé</div>'
       +'<div class="kpi-val gold">'+money(R.totalSolde)+'</div>'
       +'<div class="kpi-sub">toutes pockets confondues</div></div>'
     +'<div class="kpi"><div class="kpi-lbl">Objectif total</div>'
-      +'<div class="kpi-val">'+(R.totalCible?money(R.totalCible):'\u2014')+'</div>'
+      +'<div class="kpi-val">'+(R.totalCible?money(R.totalCible):'—')+'</div>'
       +'<div class="kpi-sub">somme des cibles par pocket</div></div>'
     +'<div class="kpi"><div class="kpi-lbl">Progression</div>'
-      +'<div class="kpi-val '+(pct>=100?'green':'')+'">'+(R.totalCible?Math.round(pct)+' %':'\u2014')+'</div>'
+      +'<div class="kpi-val '+(pct>=100?'green':'')+'">'+(R.totalCible?Math.round(pct)+' %':'—')+'</div>'
       +'<div class="kpi-sub">'+(R.totalCible?money(Math.max(0,R.totalCible-R.totalSolde))+' restants':'Fixe une cible par pocket')+'</div></div>'
     +'</div>'
     +(R.totalCible?'<div class="st-tr-b" style="margin:14px 0 26px"><i style="width:'+pct.toFixed(1)+'%"></i></div>':'');
 
-  // ── Les cinq pockets.
+  // ── Les cinq pockets : des cartes cliquables, comme les comptes de trading.
   document.getElementById('b30-pockets').innerHTML=B30_POCKETS.map(function(p){
     const solde=R.soldes[p.id], cible=Number(B.pockets[p.id].target)||0;
     const pp=cible>0?Math.max(0,Math.min(100,solde/cible*100)):0;
-    return '<div class="st-c '+(solde>0?'ok':'')+'">'
-      +'<div class="st-c-h"><b>'+esc(p.l)+'</b>'
-        +'<span class="st-c-t">'+money(solde)+'</span></div>'
-      +'<div class="st-sem-d">'+esc(p.sub)+' \u00b7 '+B.pockets[p.id].pct+' % de la mise et des payouts'
-        +(p.lien?', moins les d\u00e9penses':'')+'</div>'
+    return '<div class="b30-card'+(p.id==='jedusor'?' b30-card-jed':'')+'" onclick="before30Open(\''+p.id+'\')">'
+      +'<div class="b30-card-h"><b>'+esc(p.l)+'</b>'
+        +'<span class="b30-card-v '+(solde>0?'up':solde<0?'down':'')+'">'+money(solde)+'</span></div>'
+      +'<div class="b30-card-sub">'+esc(p.sub)+' · '+R.n[p.id]+' mouvement'+(R.n[p.id]>1?'s':'')+'</div>'
       +(cible>0?'<div class="st-tr-b" style="margin:8px 0"><i style="width:'+pp.toFixed(1)+'%"></i></div>':'')
-      +'<div class="st-c-f">'
-        +'<span>Objectif <b>'+(cible?money(cible):'\u2014')+'</b></span>'
-        +(cible?'<span>'+Math.round(pp)+' % atteint</span>':'')
+      +'<div class="b30-card-f">'
+        +'<span>Objectif <b>'+(cible?money(cible):'—')+'</b></span>'
+        +'<span class="b30-open">Ouvrir →</span>'
       +'</div></div>';
   }).join('');
 
-  // ── Les registres manuels, un par pocket alimentee a la main : Jedusor
-  //    Trading n'en a pas, il n'existe que par la comptabilite.
-  document.getElementById('b30-ledgers').innerHTML=B30_POCKETS.filter(function(p){return !p.lien}).map(function(p){
-    const lignes=B.moves.filter(function(m){return m.pocket===p.id})
-      .sort(function(a2,b2){return (b2.date||'').localeCompare(a2.date||'')});
-    return '<div class="ledger">'
-      +'<div class="ledger-head"><span class="ledger-name">'+esc(p.l)+'</span>'
-        +'<span class="ledger-count">'+lignes.length+'</span>'
-        +'<span style="margin-left:auto;margin-right:10px;font-family:\'Share Tech Mono\',monospace;font-size:12px">'
-          +'auto '+money(R.totalPay*(B.pockets[p.id].pct/100))+' + saisi '+money(R.manuels[p.id])+'</span>'
-        +'<button class="ledger-btn" onclick="before30AddMove(\''+p.id+'\')">+ Ligne</button></div>'
-      +'<div class="ledger-scroll"><table class="tbl">'
-        +'<thead><tr><th>Date</th><th>Libell\u00e9</th><th>Montant</th><th></th></tr></thead><tbody>'
-        +(lignes.length?lignes.map(function(m){
-          return '<tr><td><input class="cell-in" type="date" value="'+esc(m.date||'')+'" '
-              +'onchange="before30EditMove(\''+m.id+'\',\'date\',this.value)"/></td>'
-            +'<td><input class="cell-in" type="text" value="'+esc(m.label||'')+'" placeholder="D\u00e9pense, ajustement\u2026" '
-              +'onchange="before30EditMove(\''+m.id+'\',\'label\',this.value)"/></td>'
-            +'<td><input class="cell-in num" type="number" step="0.01" value="'+(m.amount||0)+'" '
-              +'onchange="before30EditMove(\''+m.id+'\',\'amount\',this.value)"/></td>'
-            +'<td><button class="row-del" onclick="before30DelMove(\''+m.id+'\')" title="Supprimer">\u00d7</button></td></tr>';
-        }).join(''):'<tr><td colspan="4" class="tbl-empty">Aucun mouvement saisi</td></tr>')
-        +'</tbody></table></div></div>';
-  }).join('');
-
-  // ── Les reglages : pourcentage et cible par pocket, plus la date.
-  const alerte=document.getElementById('b30-alerte');
-  const hors100=Math.round(R.sommePct)!==100;
-  alerte.style.display=hors100?'block':'none';
-  if(hors100)alerte.innerHTML='Les pourcentages totalisent <b>'+Math.round(R.sommePct)
-    +' %</b> et non 100 % \u2014 corrige-les ci-dessous pour que le split reste juste.';
-  document.getElementById('b30-somme').textContent=Math.round(R.sommePct)+' %';
   document.getElementById('b30-tbl-reglages').innerHTML=
-    '<thead><tr><th>Pocket</th><th>Part (mise + payouts)</th><th>Objectif</th></tr></thead><tbody>'
+    '<thead><tr><th>Pocket</th><th>Objectif</th></tr></thead><tbody>'
     +B30_POCKETS.map(function(p){
       const pk=B.pockets[p.id];
-      return '<tr><td>'+esc(p.l)+(p.lien?'<div class="imp-txt" style="margin-top:2px">absorbe les d\u00e9penses de reset</div>':'')+'</td>'
-        +'<td><span style="display:inline-flex;align-items:center;gap:6px;width:80px">'
-            +'<input class="cell-in num" type="number" min="0" max="100" step="1" value="'+pk.pct+'" '
-            +'onchange="before30SetPct(\''+p.id+'\',this.value)"/><span>%</span></span></td>'
+      return '<tr><td>'+esc(p.l)+'</td>'
         +'<td><input class="cell-in num" type="number" min="0" step="50" value="'+(pk.target||'')+'" '
-          +'placeholder="\u2014" onchange="before30SetTarget(\''+p.id+'\',this.value)"/></td></tr>';
+          +'placeholder="—" onchange="before30SetTarget(\''+p.id+'\',this.value)"/></td></tr>';
     }).join('')
-    +'<tr><td>Mise de d\u00e9part <div class="imp-txt" style="margin-top:2px">r\u00e9partie entre les pockets ci-dessus</div></td>'
-      +'<td colspan="2" style="display:flex;gap:10px;flex-wrap:wrap">'
-      +'<input class="cell-in" type="date" value="'+esc(B.depart.date)+'" '
-        +'onchange="before30SetDepartDate(this.value)"/>'
-      +'<span style="display:inline-flex;align-items:center;gap:6px">'
-        +'<span>Total $</span>'
-        +'<input class="cell-in num" type="number" min="0" step="100" value="'+B.depart.montant+'" '
-          +'onchange="before30SetDepartMontant(this.value)"/></span></td></tr>'
-    +'<tr><td>\u00c9ch\u00e9ance</td><td colspan="2">'
+    +'<tr><td>Échéance</td><td>'
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
     +'</tbody>';
-}
-async function before30SetDepartDate(v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
-  if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.depart.date=v;
-  await saveUserData(data);
-  renderBefore30();
-}
-async function before30SetDepartMontant(v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
-  data.before30.depart.montant=Math.max(0,parseFloat(v)||0);
-  await saveUserData(data);
-  renderBefore30();
-}
-async function before30SetPct(id,v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
-  data.before30.pockets[id].pct=Math.max(0,Math.min(100,parseFloat(v)||0));
-  await saveUserData(data);
-  renderBefore30();
+
+  // Si une pocket est ouverte, son detail se rafraichit avec les memes donnees.
+  if(b30Ouverte)before30RenderModal();
 }
 async function before30SetTarget(id,v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  const data=ensureBefore30Shape(getUserData());
   data.before30.pockets[id].target=Math.max(0,parseFloat(v)||0);
   await saveUserData(data);
   renderBefore30();
 }
 async function before30SetDate(v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  const data=ensureBefore30Shape(getUserData());
   if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.date=v;
   await saveUserData(data);
   renderBefore30();
 }
+
+/* ── Le detail d'une pocket : solde, courbe et registre, dans une boite a
+   part — le meme geste qu'ouvrir une carte de compte de trading, mais
+   tenue en bleu pour qu'on sache tout de suite qu'on n'est plus dans le
+   trading. */
+var b30Ouverte=null;
+function before30Open(id){
+  b30Ouverte=id;
+  before30RenderModal();
+  document.getElementById('b30-modal-overlay').classList.add('active');
+}
+function before30Close(){
+  b30Ouverte=null;
+  document.getElementById('b30-modal-overlay').classList.remove('active');
+}
+function before30RenderModal(){
+  const R=before30Calc(), B=R.B;
+  const p=B30_POCKETS.find(function(x){return x.id===b30Ouverte});
+  if(!p)return;
+  const solde=R.soldes[p.id], cible=Number(B.pockets[p.id].target)||0;
+  document.getElementById('b30-modal-title').textContent=p.l;
+  document.getElementById('b30-modal-sub').textContent=p.sub;
+
+  document.getElementById('b30-modal-kpi').innerHTML=
+    '<div class="kpi"><div class="kpi-lbl">Solde</div>'
+      +'<div class="kpi-val gold">'+money(solde)+'</div>'
+      +'<div class="kpi-sub">'+R.n[p.id]+' mouvement'+(R.n[p.id]>1?'s':'')+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Entrées</div>'
+      +'<div class="kpi-val up">'+money(R.entrees[p.id])+'</div><div class="kpi-sub">total encaissé</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Sorties</div>'
+      +'<div class="kpi-val down">'+money(R.sorties[p.id])+'</div><div class="kpi-sub">total dépensé</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Objectif</div>'
+      +'<div class="kpi-val">'+(cible?money(cible):'—')+'</div>'
+      +'<div class="kpi-sub">'+(cible?Math.round(Math.max(0,Math.min(100,solde/cible*100)))+' % atteint':'Aucune cible fixée')+'</div></div>';
+
+  // La courbe : le solde de la pocket, jour apres jour, comme une equity.
+  const parJour={};
+  B.moves.filter(function(m){return m.pocket===p.id}).forEach(function(m){
+    const k=String(m.date||'').slice(0,10)||'0000-00-00';
+    if(!parJour[k])parJour[k]={net:0,n:0};
+    parJour[k].net+=Number(m.amount)||0; parJour[k].n++;
+  });
+  const buckets=statsBuckets(parJour,'jour');
+  renderMoneyChart('b30-modal-chart',buckets,
+    R.n[p.id]+' mouvement'+(R.n[p.id]>1?'s':'')+' saisi'+(R.n[p.id]>1?'s':''),
+    {simple:true,unite:'Jour',
+     labels:{flux:'Mouvements par jour',up:'Solde',down:'',cum:'Solde cumulé'},
+     vide:'Le graphique apparaîtra dès la première entrée ou sortie'});
+
+  // Le registre : chaque ligne, la plus recente d'abord.
+  const lignes=B.moves.filter(function(m){return m.pocket===p.id})
+    .sort(function(a2,b2){return (b2.date||'').localeCompare(a2.date||'')});
+  document.getElementById('b30-modal-ledger').innerHTML=
+    '<div class="ledger-head"><span class="ledger-name">Mouvements</span>'
+      +'<span class="ledger-count">'+lignes.length+'</span>'
+      +'<button class="ledger-btn" onclick="before30AddMove(\''+p.id+'\')">+ Ligne</button></div>'
+    +'<div class="ledger-scroll"><table class="tbl">'
+      +'<thead><tr><th>Date</th><th>Libellé</th><th>Montant</th><th></th></tr></thead><tbody>'
+      +(lignes.length?lignes.map(function(m){
+        return '<tr><td><input class="cell-in" type="date" value="'+esc(m.date||'')+'" '
+            +'onchange="before30EditMove(\''+m.id+'\',\'date\',this.value)"/></td>'
+          +'<td><input class="cell-in" type="text" value="'+esc(m.label||'')+'" placeholder="Loyer, salaire, courses…" '
+            +'onchange="before30EditMove(\''+m.id+'\',\'label\',this.value)"/></td>'
+          +'<td><input class="cell-in num" type="number" step="0.01" value="'+(m.amount||0)+'" '
+            +'onchange="before30EditMove(\''+m.id+'\',\'amount\',this.value)"/></td>'
+          +'<td><button class="row-del" onclick="before30DelMove(\''+m.id+'\')" title="Supprimer">×</button></td></tr>';
+      }).join(''):'<tr><td colspan="4" class="tbl-empty">Aucun mouvement saisi — une entrée positive, une sortie négative</td></tr>')
+      +'</tbody></table></div>';
+}
 async function before30AddMove(pocket){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  const data=ensureBefore30Shape(getUserData());
   data.before30.moves.push({id:uid(),pocket:pocket,date:todayISO(),label:'',amount:0});
   await saveUserData(data);
   renderBefore30();
 }
 async function before30EditMove(id,field,v){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  const data=ensureBefore30Shape(getUserData());
   const m=data.before30.moves.find(function(x){return x.id===id});
   if(!m)return;
   m[field]=field==='amount'?(parseFloat(v)||0):v;
@@ -7932,7 +7984,7 @@ async function before30EditMove(id,field,v){
   renderBefore30();
 }
 async function before30DelMove(id){
-  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  const data=ensureBefore30Shape(getUserData());
   data.before30.moves=data.before30.moves.filter(function(x){return x.id!==id});
   await saveUserData(data);
   renderBefore30();
