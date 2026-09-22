@@ -3749,12 +3749,12 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     <span class="nav-item-icon">◈</span> Coffre-fort <span class="nav-badge" id="nav-vault">0</span>
   </div>
   <div class="nav-sep"></div>
-  <div class="nav-b30" data-view="before30" onclick="switchView('before30')" title="L'espace de l'argent réel">
+  <div class="nav-b30" data-view="before30" onclick="switchView('before30')" title="L'espace de l'argent réel" style="display:none">
     <span class="nav-b30-ico">◆</span>
     <span>Before 30<span class="nav-b30-sub">L'argent réel, jusqu'au 24 février</span></span>
     <span class="nav-b30-v" id="nav-b30">—</span>
   </div>
-  <div class="nav-sep"></div>
+  <div class="nav-sep" id="nav-sep-b30" style="display:none"></div>
   <div class="nav-foot">JEDUSOR TRADING<br/>DISCIPLINE · STRATÉGIE<br/>EXÉCUTION · PERSÉVÉRANCE</div>
 </nav>
 
@@ -5013,6 +5013,7 @@ async function enterApp(user){
   // de connexion : on masque d'abord, on dessine ensuite.
   document.getElementById('login-overlay').style.display='none';
   try{ initMonths(); }catch(e){ console.error('initMonths:',e) }
+  try{ appliquerAccesBefore30(); }catch(e){ console.error('accesBefore30:',e) }
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
   setTxt('hud-user',user.email.split('@')[0]);
@@ -7284,7 +7285,11 @@ function switchView(view){
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
-  else if(view==='before30')renderBefore30();
+  else if(view==='before30'){
+    // Un espace prive ne s'ouvre pas parce qu'on a devine son nom.
+    if(!before30Autorise()){switchView('home');return}
+    renderBefore30();
+  }
 }
 function openPhase(phase){
   applyPhase(phase);
@@ -8084,6 +8089,28 @@ const B30_POCKETS=[
   {id:'fed',        l:'FED',                sub:'Mis de côté, matelas',pct:30}
 ];
 const B30_DATE_DEFAUT='2027-02-24';
+/* Before 30 tient des finances personnelles : un loyer, des courses, ce qui
+   est mis de cote. Ce n'est pas un espace de travail partageable, c'est un
+   espace prive. Il n'appartient donc qu'a son proprietaire, et la regle se
+   pose aux trois endroits ou l'on peut entrer : le bouton qui n'apparait
+   pas, le routeur qui refuse la vue, et le rendu qui ne dessine rien —
+   parce que masquer un bouton n'a jamais empeche personne d'appeler la
+   fonction depuis la console. */
+const B30_EMAILS=['hichemgff@gmail.com'];
+function before30Autorise(){
+  const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
+  return !!e&&B30_EMAILS.indexOf(e)>=0;
+}
+function appliquerAccesBefore30(){
+  const autorise=before30Autorise();
+  document.querySelectorAll('.nav-b30').forEach(function(n){
+    n.style.display=autorise?'':'none';
+  });
+  // Un separateur seul sous un bouton absent ne separe plus rien.
+  const sep=document.getElementById('nav-sep-b30');
+  if(sep)sep.style.display=autorise?'':'none';
+  if(!autorise&&currentView==='before30')switchView('home');
+}
 function ensureBefore30Shape(data){
   if(!data.before30||typeof data.before30!=='object')data.before30={};
   const B=data.before30;
@@ -8162,6 +8189,7 @@ function before30Tab(t){
   renderBefore30();
 }
 function renderBefore30(){
+  if(!before30Autorise())return;
   const R=before30Calc();
   const nb=document.getElementById('nav-b30');
   if(nb)nb.textContent=eurC(R.totalSolde);
