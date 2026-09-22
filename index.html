@@ -7712,7 +7712,7 @@ async function docToPayout(id){
    (payouts moins depenses), pour ne rien compter deux fois.
    ══════════════════════════════════════════════════════════════════ */
 const B30_POCKETS=[
-  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes \u2014 = comptabilit\u00e9',pct:20,lien:true},
+  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes',pct:20,lien:true},
   {id:'charges',    l:'Charges mensuelles', sub:'Loyer, courses, abonnements',pct:30},
   {id:'ponctuelles',l:'D\u00e9penses ponctuelles',sub:'Impr\u00e9vus, r\u00e9parations',pct:10},
   {id:'loisirs',    l:'Loisirs',            sub:'Sorties, plaisir',pct:10},
@@ -7723,14 +7723,15 @@ function ensureBefore30Shape(data){
   if(!data.before30||typeof data.before30!=='object')data.before30={};
   const B=data.before30;
   if(!B.date)B.date=B30_DATE_DEFAUT;
-  /* Jedusor Trading ne reprend pas tout l'historique de la comptabilite :
-     elle repart d'ici, avec un capital de depart. Sans ce point zero, les
-     comptes crames et les payouts d'avant Before 30 fausseraient un chiffre
-     qui doit raconter la suite, pas le passe. */
-  if(!B.jedusorDepart||typeof B.jedusorDepart!=='object')
-    B.jedusorDepart={date:todayISO(),montant:7000};
-  if(typeof B.jedusorDepart.montant!=='number')B.jedusorDepart.montant=7000;
-  if(!B.jedusorDepart.date)B.jedusorDepart.date=todayISO();
+  /* Before 30 ne reprend pas tout l'historique de la comptabilite : il
+     repart d'ici, avec une mise de depart. Sans ce point zero, un vieux
+     cramage ou un vieux payout d'avant Before 30 fausserait un chiffre qui
+     doit raconter la suite, pas le passe. La mise se partage entre les
+     cinq pockets selon les memes pourcentages que les payouts, pour que
+     leur somme retombe exactement dessus. */
+  if(!B.depart||typeof B.depart!=='object')B.depart={date:todayISO(),montant:7000};
+  if(typeof B.depart.montant!=='number')B.depart.montant=7000;
+  if(!B.depart.date)B.depart.date=todayISO();
   if(!B.pockets||typeof B.pockets!=='object')B.pockets={};
   B30_POCKETS.forEach(function(p){
     if(!B.pockets[p.id])B.pockets[p.id]={pct:p.pct,target:0};
@@ -7742,27 +7743,28 @@ function ensureBefore30Shape(data){
   if(!Array.isArray(B.moves))B.moves=[];
   return data;
 }
-/* Le calcul : les payouts deja saisis dans la comptabilite sont l'unique
-   revenu suivi ici. Jedusor Trading affiche le net comptable ; les quatre
-   autres pockets recoivent chacune leur pourcentage du total encaisse. */
+/* Le calcul tient par construction : chaque payout se partage a 100 % entre
+   les cinq pockets, jamais plus — sinon la somme des pockets depasserait
+   l'argent reellement recu, comme quand Jedusor recevait en plus son
+   propre pourcentage ET tout le net comptable du meme payout. Chaque reset
+   se paie en entier depuis Jedusor Trading (c'est de la que part l'argent,
+   dans la vraie banque), donc elle seule absorbe les depenses. Ainsi :
+     somme des 5 pockets = mise + payouts encaisses - depenses + ajustements
+   toujours, sans fuite ni double compte. Seuls la mise et les mouvements
+   dates depuis le point de depart comptent : l'historique d'avant Before 30
+   ne doit pas fausser un chiffre cense raconter la suite. */
 function before30Calc(){
   const data=ensureBefore30Shape(ensureAccountingShape(getUserData()||{}));
   const B=data.before30;
   const totalPay=(data.accounting.payouts||[]).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
   const totalDep=(data.accounting.expenses||[]).reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  // Le net de Jedusor Trading, lui, ne compte qu'a partir du point de
-  // depart : le capital de depart, plus ce qui est encaisse et depense
-  // depuis cette date-la seulement.
-  const depDate=B.jedusorDepart.date;
+  const depDate=B.depart.date, miseTotale=Number(B.depart.montant)||0;
   const payDepuis=(data.accounting.payouts||[])
     .filter(function(r){return (r.date||'')>=depDate})
     .reduce(function(s,r){return s+(Number(r.amount)||0)},0);
   const depDepuis=(data.accounting.expenses||[])
     .filter(function(r){return (r.date||'')>=depDate})
     .reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  const jedusorNet=Number(B.jedusorDepart.montant)+payDepuis-depDepuis;
-  // Une pocket reçoit sa part automatique de chaque payout, plus ce qui a
-  // ete saisi a la main — depenses (negatif) et ajustements (positif).
   const manuels={};
   B30_POCKETS.forEach(function(p){manuels[p.id]=0});
   B.moves.forEach(function(m){
@@ -7771,7 +7773,8 @@ function before30Calc(){
   });
   const soldes={};
   B30_POCKETS.forEach(function(p){
-    soldes[p.id]=p.lien?jedusorNet:(totalPay*(B.pockets[p.id].pct/100)+manuels[p.id]);
+    const pct=B.pockets[p.id].pct/100;
+    soldes[p.id]=miseTotale*pct+payDepuis*pct+manuels[p.id]-(p.lien?depDepuis:0);
   });
   const totalSolde=B30_POCKETS.reduce(function(s,p){return s+soldes[p.id]},0);
   const totalCible=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].target)||0)},0);
@@ -7820,7 +7823,8 @@ function renderBefore30(){
     return '<div class="st-c '+(solde>0?'ok':'')+'">'
       +'<div class="st-c-h"><b>'+esc(p.l)+'</b>'
         +'<span class="st-c-t">'+money(solde)+'</span></div>'
-      +'<div class="st-sem-d">'+esc(p.sub)+(p.lien?'':' \u00b7 '+B.pockets[p.id].pct+' % des payouts')+'</div>'
+      +'<div class="st-sem-d">'+esc(p.sub)+' \u00b7 '+B.pockets[p.id].pct+' % de la mise et des payouts'
+        +(p.lien?', moins les d\u00e9penses':'')+'</div>'
       +(cible>0?'<div class="st-tr-b" style="margin:8px 0"><i style="width:'+pp.toFixed(1)+'%"></i></div>':'')
       +'<div class="st-c-f">'
         +'<span>Objectif <b>'+(cible?money(cible):'\u2014')+'</b></span>'
@@ -7861,38 +7865,37 @@ function renderBefore30(){
     +' %</b> et non 100 % \u2014 corrige-les ci-dessous pour que le split reste juste.';
   document.getElementById('b30-somme').textContent=Math.round(R.sommePct)+' %';
   document.getElementById('b30-tbl-reglages').innerHTML=
-    '<thead><tr><th>Pocket</th><th>Part des payouts</th><th>Objectif</th></tr></thead><tbody>'
+    '<thead><tr><th>Pocket</th><th>Part (mise + payouts)</th><th>Objectif</th></tr></thead><tbody>'
     +B30_POCKETS.map(function(p){
       const pk=B.pockets[p.id];
-      return '<tr><td>'+esc(p.l)+'</td>'
-        +'<td>'+(p.lien
-          ?'<span class="imp-txt">= comptabilit\u00e9 depuis le d\u00e9part</span>'
-          :'<span style="display:inline-flex;align-items:center;gap:6px;width:80px">'
+      return '<tr><td>'+esc(p.l)+(p.lien?'<div class="imp-txt" style="margin-top:2px">absorbe les d\u00e9penses de reset</div>':'')+'</td>'
+        +'<td><span style="display:inline-flex;align-items:center;gap:6px;width:80px">'
             +'<input class="cell-in num" type="number" min="0" max="100" step="1" value="'+pk.pct+'" '
-            +'onchange="before30SetPct(\''+p.id+'\',this.value)"/><span>%</span></span>')+'</td>'
+            +'onchange="before30SetPct(\''+p.id+'\',this.value)"/><span>%</span></span></td>'
         +'<td><input class="cell-in num" type="number" min="0" step="50" value="'+(pk.target||'')+'" '
           +'placeholder="\u2014" onchange="before30SetTarget(\''+p.id+'\',this.value)"/></td></tr>';
     }).join('')
-    +'<tr><td>D\u00e9part Jedusor Trading</td><td colspan="2" style="display:flex;gap:10px;flex-wrap:wrap">'
-      +'<input class="cell-in" type="date" value="'+esc(B.jedusorDepart.date)+'" '
-        +'onchange="before30SetJedusorDate(this.value)"/>'
+    +'<tr><td>Mise de d\u00e9part <div class="imp-txt" style="margin-top:2px">r\u00e9partie entre les pockets ci-dessus</div></td>'
+      +'<td colspan="2" style="display:flex;gap:10px;flex-wrap:wrap">'
+      +'<input class="cell-in" type="date" value="'+esc(B.depart.date)+'" '
+        +'onchange="before30SetDepartDate(this.value)"/>'
       +'<span style="display:inline-flex;align-items:center;gap:6px">'
-        +'<span>Capital initial $</span>'
-        +'<input class="cell-in num" type="number" min="0" step="100" value="'+B.jedusorDepart.montant+'" '
-          +'onchange="before30SetJedusorMontant(this.value)"/></span></td></tr>'
+        +'<span>Total $</span>'
+        +'<input class="cell-in num" type="number" min="0" step="100" value="'+B.depart.montant+'" '
+          +'onchange="before30SetDepartMontant(this.value)"/></span></td></tr>'
     +'<tr><td>\u00c9ch\u00e9ance</td><td colspan="2">'
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
     +'</tbody>';
 }
-async function before30SetJedusorDate(v){
+async function before30SetDepartDate(v){
   const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
-  if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.jedusorDepart.date=v;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.depart.date=v;
   await saveUserData(data);
   renderBefore30();
 }
-async function before30SetJedusorMontant(v){
+async function before30SetDepartMontant(v){
   const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
-  data.before30.jedusorDepart.montant=Math.max(0,parseFloat(v)||0);
+  data.before30.depart.montant=Math.max(0,parseFloat(v)||0);
   await saveUserData(data);
   renderBefore30();
 }
