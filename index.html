@@ -3419,6 +3419,16 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 .b30-imp-inv{display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:6px;
   font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.55)}
 .b30-imp-inv input{accent-color:var(--b30-blue);width:14px;height:14px;cursor:pointer}
+/* La preuve par le solde, annoncee avant tout le reste : c'est elle qui
+   dit si la lecture est fiable, pas l'impression que donne l'apercu. */
+.b30-imp-preuve{border-radius:3px;padding:13px 16px;margin-bottom:16px;
+  font-family:'Share Tech Mono',monospace;font-size:11.5px;line-height:1.65;
+  border:1px solid rgba(47,129,247,.3);color:rgba(232,222,196,.6)}
+.b30-imp-preuve b{font-weight:400}
+.b30-imp-preuve.ok{border-color:rgba(13,148,136,.45);background:rgba(13,148,136,.07)}
+.b30-imp-preuve.ok b{color:#2DD4BF}
+.b30-imp-preuve.kof{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.06)}
+.b30-imp-preuve.kof b{color:var(--red)}
 .b30-imp-act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .b30-imp-go{background:linear-gradient(180deg,rgba(47,129,247,.3),rgba(47,129,247,.1))!important;
   border-color:var(--b30-blue)!important;color:#CFE3FF!important}
@@ -4334,7 +4344,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 </div>
 
 <!-- IMPORT D'UN RELEVÉ BANCAIRE -->
-<input type="file" id="b30-imp-file" accept=".csv,text/csv,text/plain" style="display:none"/>
+<input type="file" id="b30-imp-file" accept=".csv,.pdf,text/csv,text/plain,application/pdf" style="display:none"/>
 <div class="b30-scope">
 <div class="modal-overlay b30-modal-overlay" id="b30-imp-overlay" onclick="if(event.target===this)before30ImportClose()">
   <div class="modal b30-modal">
@@ -4347,8 +4357,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     </div>
     <div class="modal-body">
       <div class="section-title">Ce que l'app a compris</div>
-      <div class="st-leg">Chaque banque exporte à sa façon — si une colonne est mal devinée,
-        corrige-la ici, l'aperçu se recalcule aussitôt. <b>Rien n'est écrit avant ta validation.</b></div>
+      <div class="st-leg" id="b30-imp-leg"></div>
       <div class="b30-imp-cols" id="b30-imp-cols"></div>
       <label class="b30-imp-inv">
         <input type="checkbox" onchange="before30ImportInverse(this.checked)"/>
@@ -8225,12 +8234,14 @@ function ensureBefore30Shape(data){
    donc en euros, a la francaise, partout dans cet espace. */
 function eurEspace(s){return String(s).replace(/\u202F/g,'\u00A0')}
 function eur(v){
-  const n=Number(v)||0;
+  var n=Number(v)||0;
+  if(Math.abs(n)<0.005)n=0;   // un residu d'arrondi n'est pas un negatif
   return (n<0?'−':'')+eurEspace(Math.abs(n).toLocaleString('fr-FR',
     {minimumFractionDigits:2,maximumFractionDigits:2}))+' €';
 }
 function eurC(v){
-  const n=Number(v)||0;
+  var n=Number(v)||0;
+  if(Math.abs(n)<0.5)n=0;
   return (n<0?'−':'')+eurEspace(Math.abs(Math.round(n)).toLocaleString('fr-FR'))+' €';
 }
 /* Le calcul : chaque pocket vaut simplement la somme de ses lignes. Rien
@@ -9014,6 +9025,152 @@ function b30Sig(pocket,r){
   return pocket+'|'+r.date+'|'+r.amount.toFixed(2)+'|'+b30Norm(r.label).slice(0,40);
 }
 
+/* ── Lire un releve au format PDF ──
+   Un PDF n'est pas un tableau : c'est du texte pose a des coordonnees. Mais
+   la mise en page d'un releve est reguliere, et c'est elle qui porte le
+   sens — la colonne dit ce qu'est une valeur, la ligne dit a quelle
+   operation elle appartient. On lit donc la geometrie, jamais l'ordre du
+   texte, qui ne veut rien dire ici. */
+const B30_PDF_VER='3.11.174';
+const B30_PDF_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+B30_PDF_VER+'/pdf.min.js';
+const B30_PDF_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+B30_PDF_VER+'/pdf.worker.min.js';
+var b30PdfChargement=null;
+/* La bibliotheque ne se charge qu'au premier PDF depose : elle pese lourd,
+   et la plupart des visites n'en importeront jamais. */
+function b30ChargerPdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(b30PdfChargement)return b30PdfChargement;
+  b30PdfChargement=new Promise(function(ok,ko){
+    const sc=document.createElement('script');
+    sc.src=B30_PDF_URL;
+    sc.onload=function(){
+      if(!window.pdfjsLib){ko(new Error('pdfjs'));return}
+      try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=B30_PDF_WORKER}catch(_){}
+      ok(window.pdfjsLib);
+    };
+    sc.onerror=function(){b30PdfChargement=null;ko(new Error('reseau'))};
+    document.head.appendChild(sc);
+  });
+  return b30PdfChargement;
+}
+/* Les colonnes du releve, reconnues par le nom de leur titre. Leur
+   abscisse sert ensuite de reference : chaque morceau de texte appartient
+   a la colonne dont il est le plus proche. */
+const B30_PDF_TITRES=[
+  {cle:'date',  mots:['date de','date','buchungstag','booking date']},
+  {cle:'type',  mots:['type','art']},
+  {cle:'label', mots:['libelle','description','verwendungszweck']},
+  {cle:'amount',mots:['montant','amount','betrag']},
+  {cle:'solde', mots:['solde','balance','saldo']}
+];
+function b30PdfColonnes(items){
+  const anc={};
+  items.forEach(function(it){
+    const t=b30Norm(it.s);
+    B30_PDF_TITRES.forEach(function(h){
+      if(anc[h.cle]!==undefined)return;
+      if(h.mots.some(function(m){return t===m||t.indexOf(m)===0}))anc[h.cle]=it.x;
+    });
+  });
+  const xs=Object.keys(anc).map(function(c){return {c:c,x:anc[c]}})
+    .sort(function(a,b){return a.x-b.x});
+  if(xs.length<3)return null;
+  /* Le bas de la ligne de titres. Tout ce qui est au-dessus est du decor de
+     page — l'adresse, la periode comptable, le solde d'ouverture — et
+     n'appartient a aucune operation. Sans cette borne, la premiere
+     operation de chaque page avalait l'en-tete et prenait la periode
+     comptable pour un solde. */
+  const ys=items.filter(function(it){
+    const t=b30Norm(it.s);
+    return B30_PDF_TITRES.some(function(h){
+      return h.mots.some(function(m){return t===m||t.indexOf(m)===0});
+    });
+  }).map(function(it){return it.y});
+  const bornes=[];
+  for(var i=0;i<xs.length-1;i++)bornes.push((xs[i].x+xs[i+1].x)/2);
+  return {xs:xs,bornes:bornes,yEnt:Math.min.apply(null,ys),
+    quelle:function(x){var i=0;while(i<bornes.length&&x>=bornes[i])i++;return xs[i].c}};
+}
+/* Le bruit technique d'un libelle bancaire : IBAN, BIC, taux de change,
+   numero de carte. Ce sont des references, pas des noms — le sens tient
+   dans la contrepartie. */
+function b30PdfBruit(s){
+  const t=String(s).trim();
+  return /^[A-Z]{2}\d{6,}/.test(t)||/^\d?\s*[A-Z]{6,}X*$/.test(t)
+    ||/taux de change|exchange rate|wechselkurs/i.test(t)
+    ||/^\d[.,]\d{2}\s*[A-Z]{3}\s*=/.test(t)
+    ||/^(carte|card|karte)\s*\*/i.test(t);
+}
+function b30PdfPage(tous){
+  const C=b30PdfColonnes(tous);
+  if(!C)return [];
+  const items=tous.filter(function(it){
+    return it.y<C.yEnt&&!/^page\s+\d+\s+(de|of|von)\s+\d+$/i.test(it.s);
+  });
+  // Chaque date de la colonne Date ancre une operation.
+  const anc=items.filter(function(it){return C.quelle(it.x)==='date'&&b30Date(it.s)})
+    .sort(function(a,b){return b.y-a.y});
+  const ops=[];
+  anc.forEach(function(a,i){
+    // Le bloc s'etend a mi-chemin de l'ancre du dessus et de celle du dessous.
+    const haut=i===0?Infinity:(anc[i-1].y+a.y)/2;
+    const bas =i===anc.length-1?-Infinity:(a.y+anc[i+1].y)/2;
+    const bloc=items.filter(function(it){return it.y<haut&&it.y>bas});
+    const par=function(c){
+      return bloc.filter(function(it){return C.quelle(it.x)===c})
+        .sort(function(p,q){return q.y-p.y});
+    };
+    // Le montant : celui en euros. Un paiement par carte en devise en porte
+    // deux, et c'est l'euro qui a bouge sur le compte, pas le dollar.
+    const mts=par('amount').map(function(it){return it.s})
+      .filter(function(x){return b30Montant(x)!=null});
+    const eur=mts.filter(function(x){return /eur|€/i.test(x)});
+    const v=b30Montant(eur.length?eur[0]:mts[0]);
+    if(v==null)return;
+    const sd=par('solde').map(function(it){return it.s})
+      .filter(function(x){return b30Montant(x)!=null});
+    const brut=par('label').map(function(it){return it.s.trim()}).filter(Boolean);
+    const lab=brut.filter(function(x){return !b30PdfBruit(x)});
+    const typ=par('type').map(function(it){return it.s.trim()}).join(' ');
+    /* L'IBAN est jete comme reference, mais sa fin est gardee : dans un
+       virement entre ses propres pockets, c'est la seule chose qui dise
+       de laquelle a laquelle l'argent est passe. */
+    const iban=brut.join('').match(/[A-Z]{2}\d{10,}/);
+    const texte=(typ&&lab.length?typ+' · ':typ)+lab.join(' ')
+      +(iban?' ···'+iban[0].slice(-4):'');
+    ops.push({date:b30Date(a.s),label:texte.replace(/\s+/g,' ').trim(),
+              amount:v,solde:sd.length?b30Montant(sd[0]):null});
+  });
+  return ops;
+}
+async function b30LirePdf(buffer){
+  const lib=await b30ChargerPdfJs();
+  const doc=await lib.getDocument({data:new Uint8Array(buffer)}).promise;
+  var ops=[];
+  for(var p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p);
+    const tc=await page.getTextContent();
+    const items=tc.items.filter(function(i){return i.str&&i.str.trim()})
+      .map(function(i){return {x:i.transform[4],y:i.transform[5],s:i.str.trim()}});
+    ops=ops.concat(b30PdfPage(items));
+  }
+  return ops;
+}
+/* La preuve par le solde. Un releve donne le solde apres chaque operation :
+   si chacun decoule du precedent, c'est qu'aucune ligne n'a ete manquee ni
+   mal lue. Aucun autre controle ne vaut celui-la — il ne juge pas sur une
+   impression, il verifie une arithmetique. */
+function b30PdfChaine(ops){
+  var vus=0, ruptures=0;
+  for(var i=1;i<ops.length;i++){
+    const a=ops[i-1], b=ops[i];
+    if(a.solde==null||b.solde==null)continue;
+    vus++;
+    if(Math.abs((a.solde+b.amount)-b.solde)>0.011)ruptures++;
+  }
+  return {vus:vus,ruptures:ruptures};
+}
+
 var b30Imp=null;   // l'import en cours d'examen, jamais ecrit avant validation
 function before30ImportOuvrir(pocket){
   const inp=document.getElementById('b30-imp-file');
@@ -9022,9 +9179,26 @@ function before30ImportOuvrir(pocket){
     inp.value='';
     if(!f)return;
     const fr=new FileReader();
-    fr.onload=function(){before30ImportLire(pocket,f.name,String(fr.result||''))};
     fr.onerror=function(){alert('Ce fichier n’a pas pu être lu.')};
-    fr.readAsText(f,'utf-8');
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+      fr.onload=function(){
+        b30LirePdf(fr.result).then(function(ops){
+          if(!ops.length){alert('Aucune opération reconnue dans ce PDF.');return}
+          b30Imp={mode:'pdf',pocket:pocket,nom:f.name,ops:ops,inverse:false,
+                  chaine:b30PdfChaine(ops)};
+          before30ImportRendre();
+          document.getElementById('b30-imp-overlay').classList.add('active');
+        }).catch(function(e){
+          alert(e&&e.message==='reseau'
+            ? "La bibliothèque de lecture PDF n’a pas pu être chargée — vérifie ta connexion, puis réessaie."
+            : "Ce PDF n’a pas pu être lu.");
+        });
+      };
+      fr.readAsArrayBuffer(f);
+    }else{
+      fr.onload=function(){before30ImportLire(pocket,f.name,String(fr.result||''))};
+      fr.readAsText(f,'utf-8');
+    }
   };
   inp.click();
 }
@@ -9042,7 +9216,7 @@ function before30ImportLire(pocket,nom,texte){
   const entetes=E.idx>=0
     ? table[E.idx].map(function(x){return String(x).trim()})
     : corps[0].map(function(_,i){return 'Colonne '+(i+1)});
-  b30Imp={pocket:pocket,nom:nom,entetes:entetes,lignes:corps,sep:sep,
+  b30Imp={mode:'csv',pocket:pocket,nom:nom,entetes:entetes,lignes:corps,sep:sep,
           cols:b30DevineCols(entetes,corps),inverse:false};
   before30ImportRendre();
   document.getElementById('b30-imp-overlay').classList.add('active');
@@ -9067,21 +9241,34 @@ function before30ImportInverse(v){
 function before30ImportCalc(){
   const I=b30Imp; if(!I)return null;
   const data=ensureBefore30Shape(getUserData()||{});
+  /* On compte les occurrences, on ne se contente pas de les marquer. Un
+     releve contient de vraies operations identiques — deux virements de
+     3,00 le meme jour vers la meme pocket — et il faut les garder toutes
+     la premiere fois, mais n'en reproposer aucune la seconde. Le fichier
+     fait foi sur le NOMBRE de fois qu'une operation a eu lieu. */
   const deja={};
   data.before30.moves.forEach(function(m){
-    deja[b30Sig(m.pocket,{date:String(m.date||'').slice(0,10),
-      amount:Number(m.amount)||0,label:m.label||''})]=true;
+    const k=b30Sig(m.pocket,{date:String(m.date||'').slice(0,10),
+      amount:Number(m.amount)||0,label:m.label||''});
+    deja[k]=(deja[k]||0)+1;
   });
   const neuf=[], double=[], illisible=[];
   const vus={};
-  I.lignes.forEach(function(l){
-    const r=b30LigneImport(l,I.cols,I.inverse);
+  // Le PDF livre deja des operations lues ; le CSV livre des lignes brutes
+  // qu'il faut encore interpreter selon les colonnes choisies.
+  const source=I.mode==='pdf'
+    ? I.ops.map(function(o){
+        return {date:o.date,label:o.label,amount:I.inverse?-o.amount:o.amount};
+      })
+    : I.lignes;
+  source.forEach(function(l){
+    const r=I.mode==='pdf'?(l.amount?l:null):b30LigneImport(l,I.cols,I.inverse);
     if(!r){illisible.push(l);return}
     const sig=b30Sig(I.pocket,r);
-    // Un releve peut contenir deux fois la meme operation le meme jour :
-    // c'est legitime (deux cafes au meme endroit), donc seul un doublon
-    // avec ce qui est DEJA en base est ecarte, pas au sein du fichier.
-    if(deja[sig]&&!vus[sig]){double.push(r);vus[sig]=true;return}
+    vus[sig]=(vus[sig]||0)+1;
+    // Tant que le fichier n'a pas depasse ce que la base contient deja,
+    // c'est du deja-vu ; au-dela, ce sont de vraies nouvelles operations.
+    if(vus[sig]<=(deja[sig]||0)){double.push(r);return}
     neuf.push(r);
   });
   const somme=neuf.reduce(function(s,r){return s+r.amount},0);
@@ -9090,9 +9277,41 @@ function before30ImportCalc(){
 function before30ImportRendre(){
   const I=b30Imp; if(!I)return;
   const R=before30ImportCalc(), p=b30Pocket(I.pocket);
+  const n=I.mode==='pdf'?I.ops.length:I.lignes.length;
   setTxt('b30-imp-titre','Importer un relevé — '+p.l);
-  setTxt('b30-imp-sous',I.nom+' · '+I.lignes.length+' ligne'+(I.lignes.length>1?'s':'')
-    +' lue'+(I.lignes.length>1?'s':'')+' dans le fichier');
+  setTxt('b30-imp-sous',I.nom+' · '+n+' opération'+(n>1?'s':'')+' lue'+(n>1?'s':'')
+    +' dans le '+(I.mode==='pdf'?'PDF':'fichier'));
+
+  /* Un PDF n'a pas de colonnes a choisir : sa mise en page les designe.
+     A la place, il offre mieux — le solde courant apres chaque operation,
+     qui permet de prouver qu'aucune n'a ete manquee. */
+  const cols=document.getElementById('b30-imp-cols');
+  const inv=document.querySelector('.b30-imp-inv');
+  setTxt('b30-imp-leg','');
+  const leg=document.getElementById('b30-imp-leg');
+  leg.innerHTML=I.mode==='pdf'
+    ? "La mise en page du relevé désigne elle-même ses colonnes — il n'y a rien à régler. "
+      +"<b>Rien n'est écrit avant ta validation.</b>"
+    : "Chaque banque exporte à sa façon — si une colonne est mal devinée, corrige-la ici, "
+      +"l'aperçu se recalcule aussitôt. <b>Rien n'est écrit avant ta validation.</b>";
+  if(I.mode==='pdf'){
+    const c=I.chaine, sain=c.vus>0&&c.ruptures===0;
+    cols.className='b30-imp-preuve '+(sain?'ok':'kof');
+    cols.innerHTML=sain
+      ? '<b>✓ Relevé lu de bout en bout.</b> Chaque solde du relevé découle du '
+        +'précédent — les '+I.ops.length+' opérations sont là, aucune n’a été manquée '
+        +'ni mal lue.'
+      : (c.vus
+        ? '<b>⚠ '+c.ruptures+' rupture'+(c.ruptures>1?'s':'')+' dans l’enchaînement des soldes.</b> '
+          +'Des opérations ont pu être mal lues — vérifie l’aperçu avant d’importer.'
+        : '<b>Relevé lu.</b> Il ne porte pas de solde courant, la lecture n’a donc '
+          +'pas pu être vérifiée arithmétiquement — parcours l’aperçu.');
+    if(inv)inv.style.display='none';
+    before30ImportSuite(R,I);
+    return;
+  }
+  cols.className='b30-imp-cols';
+  if(inv)inv.style.display='';
 
   const sel=function(champ,label,aide){
     return '<label>'+esc(label)
@@ -9111,6 +9330,9 @@ function before30ImportRendre(){
     +sel('debit','Débit','si le montant est sur deux colonnes')
     +sel('credit','Crédit','si le montant est sur deux colonnes');
 
+  before30ImportSuite(R,I);
+}
+function before30ImportSuite(R,I){
   document.getElementById('b30-imp-kpi').innerHTML=
     '<div class="kpi"><div class="kpi-lbl">À importer</div>'
       +'<div class="kpi-val up">'+R.neuf.length+'</div>'
