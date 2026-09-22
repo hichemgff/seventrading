@@ -7723,6 +7723,14 @@ function ensureBefore30Shape(data){
   if(!data.before30||typeof data.before30!=='object')data.before30={};
   const B=data.before30;
   if(!B.date)B.date=B30_DATE_DEFAUT;
+  /* Jedusor Trading ne reprend pas tout l'historique de la comptabilite :
+     elle repart d'ici, avec un capital de depart. Sans ce point zero, les
+     comptes crames et les payouts d'avant Before 30 fausseraient un chiffre
+     qui doit raconter la suite, pas le passe. */
+  if(!B.jedusorDepart||typeof B.jedusorDepart!=='object')
+    B.jedusorDepart={date:todayISO(),montant:7000};
+  if(typeof B.jedusorDepart.montant!=='number')B.jedusorDepart.montant=7000;
+  if(!B.jedusorDepart.date)B.jedusorDepart.date=todayISO();
   if(!B.pockets||typeof B.pockets!=='object')B.pockets={};
   B30_POCKETS.forEach(function(p){
     if(!B.pockets[p.id])B.pockets[p.id]={pct:p.pct,target:0};
@@ -7742,6 +7750,17 @@ function before30Calc(){
   const B=data.before30;
   const totalPay=(data.accounting.payouts||[]).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
   const totalDep=(data.accounting.expenses||[]).reduce(function(s,r){return s+(Number(r.price)||0)},0);
+  // Le net de Jedusor Trading, lui, ne compte qu'a partir du point de
+  // depart : le capital de depart, plus ce qui est encaisse et depense
+  // depuis cette date-la seulement.
+  const depDate=B.jedusorDepart.date;
+  const payDepuis=(data.accounting.payouts||[])
+    .filter(function(r){return (r.date||'')>=depDate})
+    .reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  const depDepuis=(data.accounting.expenses||[])
+    .filter(function(r){return (r.date||'')>=depDate})
+    .reduce(function(s,r){return s+(Number(r.price)||0)},0);
+  const jedusorNet=Number(B.jedusorDepart.montant)+payDepuis-depDepuis;
   // Une pocket reçoit sa part automatique de chaque payout, plus ce qui a
   // ete saisi a la main — depenses (negatif) et ajustements (positif).
   const manuels={};
@@ -7752,7 +7771,7 @@ function before30Calc(){
   });
   const soldes={};
   B30_POCKETS.forEach(function(p){
-    soldes[p.id]=p.lien?(totalPay-totalDep):(totalPay*(B.pockets[p.id].pct/100)+manuels[p.id]);
+    soldes[p.id]=p.lien?jedusorNet:(totalPay*(B.pockets[p.id].pct/100)+manuels[p.id]);
   });
   const totalSolde=B30_POCKETS.reduce(function(s,p){return s+soldes[p.id]},0);
   const totalCible=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].target)||0)},0);
@@ -7847,16 +7866,35 @@ function renderBefore30(){
       const pk=B.pockets[p.id];
       return '<tr><td>'+esc(p.l)+'</td>'
         +'<td>'+(p.lien
-          ?'<span class="imp-txt">reprend la comptabilit\u00e9</span>'
+          ?'<span class="imp-txt">= comptabilit\u00e9 depuis le d\u00e9part</span>'
           :'<span style="display:inline-flex;align-items:center;gap:6px;width:80px">'
             +'<input class="cell-in num" type="number" min="0" max="100" step="1" value="'+pk.pct+'" '
             +'onchange="before30SetPct(\''+p.id+'\',this.value)"/><span>%</span></span>')+'</td>'
         +'<td><input class="cell-in num" type="number" min="0" step="50" value="'+(pk.target||'')+'" '
           +'placeholder="\u2014" onchange="before30SetTarget(\''+p.id+'\',this.value)"/></td></tr>';
     }).join('')
+    +'<tr><td>D\u00e9part Jedusor Trading</td><td colspan="2" style="display:flex;gap:10px;flex-wrap:wrap">'
+      +'<input class="cell-in" type="date" value="'+esc(B.jedusorDepart.date)+'" '
+        +'onchange="before30SetJedusorDate(this.value)"/>'
+      +'<span style="display:inline-flex;align-items:center;gap:6px">'
+        +'<span>Capital initial $</span>'
+        +'<input class="cell-in num" type="number" min="0" step="100" value="'+B.jedusorDepart.montant+'" '
+          +'onchange="before30SetJedusorMontant(this.value)"/></span></td></tr>'
     +'<tr><td>\u00c9ch\u00e9ance</td><td colspan="2">'
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
     +'</tbody>';
+}
+async function before30SetJedusorDate(v){
+  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.jedusorDepart.date=v;
+  await saveUserData(data);
+  renderBefore30();
+}
+async function before30SetJedusorMontant(v){
+  const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
+  data.before30.jedusorDepart.montant=Math.max(0,parseFloat(v)||0);
+  await saveUserData(data);
+  renderBefore30();
 }
 async function before30SetPct(id,v){
   const data=ensureBefore30Shape(ensureAccountingShape(getUserData()));
