@@ -3404,8 +3404,26 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 .b30-modal .modal-title{color:var(--b30-blue-lit)!important}
 /* Le modal est plus etroit que la page : quatre KPI cote a cote y coupent
    leurs chiffres sans un peu moins de gras. */
-#b30-modal-kpi.kpi-grid,#b30-jour-kpi.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-#b30-modal-kpi .kpi-val,#b30-jour-kpi .kpi-val{font-size:22px!important;white-space:nowrap}
+#b30-modal-kpi.kpi-grid,#b30-jour-kpi.kpi-grid,#b30-imp-kpi.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#b30-modal-kpi .kpi-val,#b30-jour-kpi .kpi-val,#b30-imp-kpi .kpi-val{font-size:22px!important;white-space:nowrap}
+
+/* ─── L'import d'un releve : le reglage des colonnes, puis l'apercu. ─── */
+.b30-imp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-bottom:14px}
+.b30-imp-cols label{display:flex;flex-direction:column;gap:5px;font-family:var(--font-ui);font-size:7.5px;
+  font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.b30-imp-cols select{background:rgba(0,0,0,.35);border:1px solid rgba(47,129,247,.25);border-radius:2px;
+  color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11.5px;padding:7px 8px;outline:none;width:100%}
+.b30-imp-cols select:focus{border-color:var(--b30-blue)}
+.b30-imp-aide{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  letter-spacing:0;text-transform:none;color:rgba(232,222,196,.3)}
+.b30-imp-inv{display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:6px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.55)}
+.b30-imp-inv input{accent-color:var(--b30-blue);width:14px;height:14px;cursor:pointer}
+.b30-imp-act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.b30-imp-go{background:linear-gradient(180deg,rgba(47,129,247,.3),rgba(47,129,247,.1))!important;
+  border-color:var(--b30-blue)!important;color:#CFE3FF!important}
+.b30-imp-go:disabled{opacity:.35;cursor:not-allowed;background:transparent!important;
+  border-color:rgba(47,129,247,.2)!important;color:var(--muted)!important}
 
 /* ─── Le bouton dedie dans le rail : c'est une porte, pas une rubrique.
    Il ne ressemble a aucun autre element de la barre parce qu'il ne mene
@@ -4313,6 +4331,40 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     </div>
 
   </div>
+</div>
+
+<!-- IMPORT D'UN RELEVÉ BANCAIRE -->
+<input type="file" id="b30-imp-file" accept=".csv,text/csv,text/plain" style="display:none"/>
+<div class="b30-scope">
+<div class="modal-overlay b30-modal-overlay" id="b30-imp-overlay" onclick="if(event.target===this)before30ImportClose()">
+  <div class="modal b30-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="b30-imp-titre">—</div>
+        <div class="modal-sub" id="b30-imp-sous">—</div>
+      </div>
+      <button class="modal-close" onclick="before30ImportClose()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">Ce que l'app a compris</div>
+      <div class="st-leg">Chaque banque exporte à sa façon — si une colonne est mal devinée,
+        corrige-la ici, l'aperçu se recalcule aussitôt. <b>Rien n'est écrit avant ta validation.</b></div>
+      <div class="b30-imp-cols" id="b30-imp-cols"></div>
+      <label class="b30-imp-inv">
+        <input type="checkbox" onchange="before30ImportInverse(this.checked)"/>
+        Inverser les signes — à cocher si les dépenses arrivent en positif
+      </label>
+      <div class="section-title">Ce qui sera importé</div>
+      <div class="kpi-grid fc-kpi" id="b30-imp-kpi"></div>
+      <div class="section-title">Aperçu</div>
+      <div class="ledger" id="b30-imp-apercu"></div>
+      <div class="b30-imp-act">
+        <button class="ledger-btn" onclick="before30ImportClose()">Annuler</button>
+        <button class="ledger-btn b30-imp-go" id="b30-imp-ok" onclick="before30ImportValider()">Importer</button>
+      </div>
+    </div>
+  </div>
+</div>
 </div>
 
 <!-- UNE JOURNÉE DE BEFORE 30 -->
@@ -8729,6 +8781,359 @@ function before30JourRender(){
       +'<button class="ledger-btn" onclick="before30JourAdd()">+ Ajouter</button>'
     +'</div>';
 }
+/* ══════════════════════════════════════════════════════════════════
+   BEFORE 30 · IMPORT D'UN RELEVE BANCAIRE
+   Deux banques n'exportent jamais le meme CSV, et une meme banque change
+   de format d'une annee sur l'autre : le separateur est un point-virgule
+   ou une virgule, la decimale l'inverse, le montant est tantot une seule
+   colonne signee, tantot deux colonnes debit et credit. Coder le format
+   d'une banque precise, c'est se condamner a le recoder au prochain
+   changement. On lit donc l'en-tete et on devine — puis on montre ce
+   qu'on a compris, et rien ne s'ecrit avant que ce soit confirme.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Le separateur : pas celui de la premiere ligne — un releve commence
+   souvent par un en-tete de banque qui n'en contient aucun. C'est celui
+   qui revient le MEME nombre de fois sur le plus de lignes, parce qu'un
+   tableau est regulier et qu'une phrase ne l'est pas. */
+function b30Separateur(lignes){
+  const cands=[';',',','\t','|'];
+  var best=';', score=-1;
+  cands.forEach(function(c){
+    const cnt={};
+    lignes.slice(0,30).forEach(function(l){
+      const n=l.split(c).length-1;
+      if(n>0)cnt[n]=(cnt[n]||0)+1;
+    });
+    Object.keys(cnt).forEach(function(n){
+      const sc=cnt[n]*100+Math.min(+n,20);
+      if(sc>score){score=sc;best=c}
+    });
+  });
+  return best;
+}
+/* Une ligne de donnees porte une date ET un montant. C'est ce qui
+   distingue le tableau de tout ce qui le precede. */
+function b30EstData(l){
+  var d=false, m=false;
+  l.forEach(function(c){
+    if(!d&&b30Date(c))d=true;
+    if(!m&&b30Montant(c)!=null)m=true;
+  });
+  return d&&m;
+}
+/* La ligne d'en-tete : d'abord la largeur du tableau — le nombre de
+   colonnes qui revient le plus souvent — puis, parmi les lignes de cette
+   largeur, la premiere qui ne soit pas deja des donnees. Compter les
+   separateurs ne suffisait pas : un libelle entre guillemets en contient,
+   et la premiere ligne de donnees passait alors pour l'en-tete. */
+function b30Entete(table){
+  const cnt={};
+  table.forEach(function(l){const n=l.length;if(n>1)cnt[n]=(cnt[n]||0)+1});
+  var larg=0, n=-1;
+  Object.keys(cnt).forEach(function(k){if(cnt[k]>n||(cnt[k]===n&&+k>larg)){n=cnt[k];larg=+k}});
+  if(!larg)return {idx:-1,larg:0};
+  for(var i=0;i<table.length;i++){
+    if(table[i].length!==larg)continue;
+    if(!b30EstData(table[i]))return {idx:i,larg:larg};
+    break;   // le tableau commence directement par des donnees
+  }
+  return {idx:-1,larg:larg};
+}
+/* Un CSV se coupe en respectant les guillemets : un libelle bancaire
+   contient tres souvent le separateur lui-meme ("CARREFOUR, PARIS"). */
+function b30CsvParse(texte,sep){
+  const out=[]; var ligne=[], champ='', quote=false;
+  const t=String(texte).replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for(var i=0;i<t.length;i++){
+    const c=t[i];
+    if(quote){
+      if(c==='"'){ if(t[i+1]==='"'){champ+='"';i++} else quote=false }
+      else champ+=c;
+    }else if(c==='"')quote=true;
+    else if(c===sep){ligne.push(champ);champ=''}
+    else if(c==='\n'){ligne.push(champ);champ='';out.push(ligne);ligne=[]}
+    else champ+=c;
+  }
+  ligne.push(champ);
+  if(ligne.some(function(x){return String(x).trim()!==''}))out.push(ligne);
+  return out;
+}
+/* Un montant bancaire : "1 234,56", "1,234.56", "-1 234,56 EUR",
+   "(1 234,56)" pour un debit, avec ou sans symbole. On separe les
+   milliers de la decimale par le dernier separateur rencontre. */
+function b30Montant(v){
+  var s=String(v==null?'':v).trim();
+  if(!s)return null;
+  var neg=/^\(.*\)$/.test(s)||/-/.test(s);
+  s=s.replace(/[^\d.,]/g,'');
+  if(!s)return null;
+  const dp=s.lastIndexOf('.'), vp=s.lastIndexOf(',');
+  if(dp>=0&&vp>=0){
+    // Le dernier des deux est la decimale, l'autre separait les milliers.
+    if(vp>dp)s=s.replace(/\./g,'').replace(',','.');
+    else s=s.replace(/,/g,'');
+  }else if(vp>=0){
+    // Une virgule seule : decimale si elle laisse 1 ou 2 chiffres derriere,
+    // separateur de milliers sinon ("1,234" vaut mille deux cent trente-quatre).
+    s=(s.length-vp-1)<=2?s.replace(',','.'):s.replace(/,/g,'');
+  }else if(dp>=0&&(s.length-dp-1)>2){
+    s=s.replace(/\./g,'');
+  }
+  const n=parseFloat(s);
+  if(!isFinite(n))return null;
+  return neg?-Math.abs(n):n;
+}
+/* Une date : ISO, francaise, pointee, avec ou sans heure derriere. */
+function b30Date(v){
+  const s=String(v==null?'':v).trim();
+  if(!s)return null;
+  var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if(m){
+    var a=m[3]; if(a.length===2)a='20'+a;
+    const mo=m[2].padStart(2,'0'), j=m[1].padStart(2,'0');
+    if(+mo>=1&&+mo<=12&&+j>=1&&+j<=31)return a+'-'+mo+'-'+j;
+  }
+  return null;
+}
+/* Les colonnes : reconnues par leur nom quand l'en-tete en porte un,
+   et verifiees sur les donnees — un en-tete ment plus souvent qu'une
+   colonne entiere de dates ou de nombres. */
+const B30_COLS={
+  date:['date','date operation','date d operation','date de valeur','date valeur',
+        'booking date','value date','transaction date','completed date','datum'],
+  label:['libelle','libelle operation','description','intitule','nom','details','detail',
+         'objet','reference','beneficiaire','contrepartie','payee','merchant','narrative',
+         'communication','motif','title'],
+  amount:['montant','montant eur','amount','value','betrag','somme','montant de l operation'],
+  debit:['debit','debits','sortie','retrait','withdrawal','paid out','out'],
+  credit:['credit','credits','entree','depot','deposit','paid in','in']
+};
+function b30Norm(s){
+  return String(s==null?'':s).toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+function b30DevineCols(entetes,lignes){
+  const norm=entetes.map(b30Norm);
+  const trouve=function(cles){
+    // Un nom exact d'abord, un nom contenu ensuite : « Date » avant
+    // « Date de valeur » quand les deux existent.
+    for(var i=0;i<norm.length;i++)if(cles.indexOf(norm[i])>=0)return i;
+    // La recherche par sous-chaine ne vaut que pour les noms assez longs :
+    // « in » se retrouve dans « Booking Date », et faisait passer une
+    // colonne de dates pour une colonne de credits.
+    for(var j=0;j<norm.length;j++)
+      for(var k=0;k<cles.length;k++){
+        const cle=cles[k];
+        if(cle.length<4)continue;
+        if((' '+norm[j]+' ').indexOf(' '+cle+' ')>=0||norm[j].indexOf(cle)>=0)return j;
+      }
+    return -1;
+  };
+  const c={date:trouve(B30_COLS.date),label:trouve(B30_COLS.label),
+           amount:trouve(B30_COLS.amount),debit:trouve(B30_COLS.debit),
+           credit:trouve(B30_COLS.credit)};
+  // Le debit et le credit ne valent que s'ils ne sont pas la meme colonne
+  // qu'un montant deja trouve.
+  if(c.debit===c.amount)c.debit=-1;
+  if(c.credit===c.amount)c.credit=-1;
+  // Rien reconnu par le nom : on regarde ce que les colonnes contiennent.
+  const ech=lignes.slice(0,25);
+  const taux=function(i,f){
+    if(i<0||!ech.length)return 0;
+    var ok=0; ech.forEach(function(l){if(f(l[i])!=null)ok++});
+    return ok/ech.length;
+  };
+  if(c.date<0)for(var i=0;i<entetes.length;i++)
+    if(taux(i,b30Date)>=.8){c.date=i;break}
+  if(c.amount<0&&c.debit<0&&c.credit<0)
+    for(var j=entetes.length-1;j>=0;j--)
+      if(j!==c.date&&taux(j,b30Montant)>=.8){c.amount=j;break}
+  if(c.label<0){
+    // Le libelle : la colonne de texte la plus longue en moyenne.
+    var best=-1, len=0;
+    for(var k=0;k<entetes.length;k++){
+      if(k===c.date||k===c.amount||k===c.debit||k===c.credit)continue;
+      var t=0; ech.forEach(function(l){t+=String(l[k]||'').trim().length});
+      const moy=ech.length?t/ech.length:0;
+      if(moy>len&&moy>3){len=moy;best=k}
+    }
+    c.label=best;
+  }
+  return c;
+}
+/* Une ligne du releve, telle qu'elle atterrirait dans la pocket. */
+function b30LigneImport(l,c,inverse){
+  const d=b30Date(l[c.date]);
+  if(!d)return null;
+  var v=null;
+  if(c.amount>=0)v=b30Montant(l[c.amount]);
+  if(v==null&&(c.debit>=0||c.credit>=0)){
+    const de=c.debit>=0?b30Montant(l[c.debit]):null;
+    const cr=c.credit>=0?b30Montant(l[c.credit]):null;
+    if(de!=null&&de!==0)v=-Math.abs(de);
+    else if(cr!=null&&cr!==0)v=Math.abs(cr);
+  }
+  if(v==null||v===0)return null;
+  const lib=c.label>=0?String(l[c.label]||'').trim():'';
+  return {date:d,label:lib,amount:inverse?-v:v};
+}
+/* L'empreinte d'une ligne : ce qui permet de reconnaitre un mouvement
+   deja importe, pour qu'un second passage du meme releve n'ecrive rien
+   deux fois. Le meme invariant que partout ailleurs : jamais deux fois
+   le meme euro. */
+function b30Sig(pocket,r){
+  return pocket+'|'+r.date+'|'+r.amount.toFixed(2)+'|'+b30Norm(r.label).slice(0,40);
+}
+
+var b30Imp=null;   // l'import en cours d'examen, jamais ecrit avant validation
+function before30ImportOuvrir(pocket){
+  const inp=document.getElementById('b30-imp-file');
+  inp.onchange=function(){
+    const f=inp.files&&inp.files[0];
+    inp.value='';
+    if(!f)return;
+    const fr=new FileReader();
+    fr.onload=function(){before30ImportLire(pocket,f.name,String(fr.result||''))};
+    fr.onerror=function(){alert('Ce fichier n’a pas pu être lu.')};
+    fr.readAsText(f,'utf-8');
+  };
+  inp.click();
+}
+function before30ImportLire(pocket,nom,texte){
+  const brut=String(texte).split(/\r\n|\r|\n/).filter(function(l){return l.trim()!==''});
+  if(!brut.length){alert('Ce fichier est vide.');return}
+  const sep=b30Separateur(brut);
+  const table=b30CsvParse(brut.join('\n'),sep);
+  const E=b30Entete(table);
+  if(!E.larg){alert('Aucun tableau reconnaissable dans ce fichier.');return}
+  // Les lignes plus courtes ou plus longues que le tableau sont du decor :
+  // en-tete de banque, totaux de bas de page, ligne vide.
+  const corps=table.filter(function(l,i){return l.length===E.larg&&i>E.idx});
+  if(!corps.length){alert('Aucune ligne exploitable dans ce fichier.');return}
+  const entetes=E.idx>=0
+    ? table[E.idx].map(function(x){return String(x).trim()})
+    : corps[0].map(function(_,i){return 'Colonne '+(i+1)});
+  b30Imp={pocket:pocket,nom:nom,entetes:entetes,lignes:corps,sep:sep,
+          cols:b30DevineCols(entetes,corps),inverse:false};
+  before30ImportRendre();
+  document.getElementById('b30-imp-overlay').classList.add('active');
+}
+function before30ImportClose(){
+  b30Imp=null;
+  document.getElementById('b30-imp-overlay').classList.remove('active');
+}
+function before30ImportCol(champ,v){
+  if(!b30Imp)return;
+  b30Imp.cols[champ]=parseInt(v,10);
+  before30ImportRendre();
+}
+function before30ImportInverse(v){
+  if(!b30Imp)return;
+  b30Imp.inverse=!!v;
+  before30ImportRendre();
+}
+/* Ce que l'import donnerait : les lignes retenues, celles deja presentes,
+   celles qu'on n'a pas su lire. Tout se recalcule a chaque reglage — rien
+   n'est retenu tant que le bouton n'est pas clique. */
+function before30ImportCalc(){
+  const I=b30Imp; if(!I)return null;
+  const data=ensureBefore30Shape(getUserData()||{});
+  const deja={};
+  data.before30.moves.forEach(function(m){
+    deja[b30Sig(m.pocket,{date:String(m.date||'').slice(0,10),
+      amount:Number(m.amount)||0,label:m.label||''})]=true;
+  });
+  const neuf=[], double=[], illisible=[];
+  const vus={};
+  I.lignes.forEach(function(l){
+    const r=b30LigneImport(l,I.cols,I.inverse);
+    if(!r){illisible.push(l);return}
+    const sig=b30Sig(I.pocket,r);
+    // Un releve peut contenir deux fois la meme operation le meme jour :
+    // c'est legitime (deux cafes au meme endroit), donc seul un doublon
+    // avec ce qui est DEJA en base est ecarte, pas au sein du fichier.
+    if(deja[sig]&&!vus[sig]){double.push(r);vus[sig]=true;return}
+    neuf.push(r);
+  });
+  const somme=neuf.reduce(function(s,r){return s+r.amount},0);
+  return {neuf:neuf,double:double,illisible:illisible,somme:somme};
+}
+function before30ImportRendre(){
+  const I=b30Imp; if(!I)return;
+  const R=before30ImportCalc(), p=b30Pocket(I.pocket);
+  setTxt('b30-imp-titre','Importer un relevé — '+p.l);
+  setTxt('b30-imp-sous',I.nom+' · '+I.lignes.length+' ligne'+(I.lignes.length>1?'s':'')
+    +' lue'+(I.lignes.length>1?'s':'')+' dans le fichier');
+
+  const sel=function(champ,label,aide){
+    return '<label>'+esc(label)
+      +'<select onchange="before30ImportCol(\''+champ+'\',this.value)">'
+      +'<option value="-1"'+(I.cols[champ]<0?' selected':'')+'>— aucune —</option>'
+      +I.entetes.map(function(h,i){
+        return '<option value="'+i+'"'+(I.cols[champ]===i?' selected':'')+'>'
+          +esc(h||('Colonne '+(i+1)))+'</option>';
+      }).join('')+'</select>'
+      +(aide?'<em class="b30-imp-aide">'+esc(aide)+'</em>':'')+'</label>';
+  };
+  document.getElementById('b30-imp-cols').innerHTML=
+    sel('date','Date')
+    +sel('label','Libellé')
+    +sel('amount','Montant signé','− pour une sortie')
+    +sel('debit','Débit','si le montant est sur deux colonnes')
+    +sel('credit','Crédit','si le montant est sur deux colonnes');
+
+  document.getElementById('b30-imp-kpi').innerHTML=
+    '<div class="kpi"><div class="kpi-lbl">À importer</div>'
+      +'<div class="kpi-val up">'+R.neuf.length+'</div>'
+      +'<div class="kpi-sub">lignes retenues</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Déjà présentes</div>'
+      +'<div class="kpi-val">'+R.double.length+'</div>'
+      +'<div class="kpi-sub">ignorées, pas de doublon</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Non lues</div>'
+      +'<div class="kpi-val'+(R.illisible.length?' down':'')+'">'+R.illisible.length+'</div>'
+      +'<div class="kpi-sub">ni date ni montant trouvés</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Effet sur la pocket</div>'
+      +'<div class="kpi-val '+(R.somme>0?'green':R.somme<0?'red':'')+'">'+eurC(R.somme)+'</div>'
+      +'<div class="kpi-sub">somme des lignes retenues</div></div>';
+
+  const apercu=R.neuf.slice(0,12);
+  document.getElementById('b30-imp-apercu').innerHTML=
+    '<div class="ledger-scroll"><table class="tbl">'
+    +'<thead><tr><th>Date</th><th>Libellé</th><th>Montant</th></tr></thead><tbody>'
+    +(apercu.length?apercu.map(function(r){
+      return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.label||'—')+'</td>'
+        +'<td class="'+(r.amount>0?'up':'down')+'" style="text-align:right">'
+        +(r.amount>0?'+':'')+eur(r.amount)+'</td></tr>';
+    }).join('')
+      :'<tr><td colspan="3" class="tbl-empty">Aucune ligne retenue — vérifie les colonnes ci-dessus</td></tr>')
+    +(R.neuf.length>apercu.length
+      ?'<tr><td colspan="3" class="tbl-empty">… et '+(R.neuf.length-apercu.length)+' autres</td></tr>':'')
+    +'</tbody></table></div>';
+
+  const btn=document.getElementById('b30-imp-ok');
+  btn.disabled=!R.neuf.length;
+  btn.textContent=R.neuf.length
+    ?'Importer '+R.neuf.length+' ligne'+(R.neuf.length>1?'s':'')
+    :'Rien à importer';
+}
+async function before30ImportValider(){
+  const I=b30Imp; if(!I)return;
+  const R=before30ImportCalc();
+  if(!R.neuf.length)return;
+  const data=ensureBefore30Shape(getUserData());
+  R.neuf.forEach(function(r){
+    data.before30.moves.push({id:uid(),pocket:I.pocket,date:r.date,
+      label:r.label,amount:r.amount,src:'import'});
+  });
+  await saveUserData(data);
+  before30ImportClose();
+  renderBefore30();
+}
+
 async function before30JourAdd(){
   const iso=b30JourOuvert; if(!iso)return;
   const pocket=document.getElementById('b30-j-pocket').value;
@@ -8824,6 +9229,8 @@ function before30RenderModal(){
   document.getElementById('b30-modal-ledger').innerHTML=
     '<div class="ledger-head"><span class="ledger-name">Mouvements</span>'
       +'<span class="ledger-count">'+lignes.length+'</span>'
+      +'<button class="ledger-btn" onclick="before30ImportOuvrir(\''+p.id+'\')" '
+        +'title="Importer un relevé bancaire dans cette pocket">⬆ Importer un relevé</button>'
       +'<button class="ledger-btn" onclick="before30AddMove(\''+p.id+'\')">+ Ligne</button></div>'
     +'<div class="ledger-scroll"><table class="tbl">'
       +'<thead><tr><th>Date</th><th>Libellé</th><th>Montant</th><th></th></tr></thead><tbody>'
