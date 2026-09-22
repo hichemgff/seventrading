@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
@@ -23,7 +23,7 @@
   const app = initializeApp(firebaseConfig);
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
-  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, doc, getDoc, setDoc };
+  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -96,6 +96,7 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .login-btn{width:100%;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:3px;padding:14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase;margin-top:8px;transition:all .25s}
 .login-btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 25px var(--cyan)}
 .login-error{color:var(--red);font-size:11px;margin-top:10px;text-align:center;letter-spacing:0.5px;min-height:14px}
+.login-error.ok{color:#2DD4BF}
 .login-user-badge{position:absolute;top:18px;right:32px;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace}
 .login-user-badge .logout-btn{background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:5px 12px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s}
 .login-user-badge .logout-btn:hover{border-color:var(--red);color:var(--red)}
@@ -1931,6 +1932,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .login-btn:hover{background:var(--gold-grad);color:#0a0806;box-shadow:0 0 34px rgba(212,175,55,.42)}
 .login-label{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.4px}
 .login-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.08)}
+/* Le lien d'oubli : present, mais discret — il ne dispute pas la place au
+   bouton de connexion, il attend qu'on en ait besoin. */
+.login-oubli{display:block;width:100%;margin-top:11px;padding:4px;background:transparent;border:0;
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;letter-spacing:.4px;
+  color:rgba(232,222,196,.4);cursor:pointer;transition:color .2s}
+.login-oubli:hover{color:var(--gold-lit);text-decoration:underline}
 
 /* ─── Séquence d'ouverture ─── */
 .boot-overlay{background:radial-gradient(ellipse 60% 50% at 50% 45%,#0c0a07 0%,#020202 75%)}
@@ -3657,6 +3664,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       <div class="login-field"><label>Email</label><input type="email" id="login-email" placeholder="votre@email.com"/></div>
       <div class="login-field"><label>Mot de passe</label><input type="password" id="login-password" placeholder="••••••••"/></div>
       <button class="login-btn" onclick="doLogin()">SE CONNECTER</button>
+      <button class="login-oubli" onclick="doReset()">Mot de passe oublié ?</button>
       <div class="login-error" id="login-error"></div>
     </div>
     <div id="auth-form-signup" style="display:none">
@@ -5054,12 +5062,38 @@ async function doLogin(){
   const e=document.getElementById('login-email').value.trim().toLowerCase();
   const p=document.getElementById('login-password').value;
   const errEl=document.getElementById('login-error');
+  errEl.className='login-error';
   errEl.textContent='Connexion...';
   try{
     await window.fbFns.signInWithEmailAndPassword(window.fbAuth,e,p);
     errEl.textContent='';
   }catch(err){
     errEl.textContent=translateFbError(err.code);
+  }
+}
+/* Un mot de passe oublie ne doit pas couter son espace a quelqu'un. Firebase
+   envoie le lien de reinitialisation lui-meme : l'app n'a jamais le mot de
+   passe entre les mains, ni l'ancien ni le nouveau.
+   Le message de retour ne dit jamais si l'adresse existe ou non — le dire
+   transformerait cet ecran en verificateur de comptes pour n'importe qui. */
+async function doReset(){
+  const e=document.getElementById('login-email').value.trim().toLowerCase();
+  const errEl=document.getElementById('login-error');
+  errEl.className='login-error';
+  if(!e){errEl.textContent='Entre ton email au-dessus, puis reclique';return}
+  errEl.textContent='Envoi...';
+  try{
+    await window.fbFns.sendPasswordResetEmail(window.fbAuth,e);
+    errEl.className='login-error ok';
+    errEl.textContent='Si un compte existe pour '+e+', le lien vient de partir. Pense aux spams.';
+  }catch(err){
+    // Une adresse inconnue renvoie la meme chose qu'une adresse connue.
+    if(err&&err.code==='auth/user-not-found'){
+      errEl.className='login-error ok';
+      errEl.textContent='Si un compte existe pour '+e+', le lien vient de partir. Pense aux spams.';
+      return;
+    }
+    errEl.textContent=translateFbError(err&&err.code);
   }
 }
 
@@ -5088,7 +5122,9 @@ function translateFbError(code){
     'auth/invalid-credential':'Identifiants incorrects',
     'auth/email-already-in-use':'Ce compte existe déjà',
     'auth/weak-password':'Mot de passe trop faible (6 car. min)',
-    'auth/network-request-failed':'Erreur réseau'
+    'auth/network-request-failed':'Erreur réseau',
+    'auth/missing-email':'Entre ton email au-dessus',
+    'auth/too-many-requests':'Trop de tentatives — réessaie dans quelques minutes'
   };
   return map[code]||'Erreur : '+code;
 }
