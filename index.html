@@ -3429,6 +3429,81 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 .b30-imp-preuve.ok b{color:#2DD4BF}
 .b30-imp-preuve.kof{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.06)}
 .b30-imp-preuve.kof b{color:var(--red)}
+/* ─── Le cap : l'autonomie tient la page a elle seule, parce que c'est le
+   chiffre qui decide de tout le reste. ─── */
+.b30-auto{display:flex;align-items:stretch;gap:26px;flex-wrap:wrap;
+  border:1px solid var(--b30-border);border-radius:4px;padding:24px 26px;margin-bottom:26px;
+  background:linear-gradient(135deg,rgba(10,24,50,.96),rgba(3,8,18,.98) 60%,rgba(24,19,6,.94));
+  position:relative;overflow:hidden}
+.b30-auto::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--b30-blue) 35%,var(--gold) 75%,transparent)}
+.b30-auto-l{flex:1;min-width:220px}
+.b30-auto-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.6px;
+  color:var(--muted);text-transform:uppercase}
+.b30-auto-v{font-family:'Share Tech Mono',monospace;font-size:46px;line-height:1.1;margin-top:8px;
+  color:rgba(232,222,196,.5);white-space:nowrap}
+.b30-auto-v.ok{color:#2DD4BF}
+.b30-auto-v.court{color:var(--gold-lit)}
+.b30-auto-s{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:7px}
+.b30-auto-r{flex:1;min-width:260px;display:flex;flex-direction:column;justify-content:flex-end;gap:11px}
+.b30-auto-cmp{font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.6;
+  color:var(--gold-lit)}
+.b30-auto-cmp.ok{color:#2DD4BF}
+.b30-auto-bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.06);
+  margin-bottom:19px}   /* la legende se pose dessous : il lui faut la place */
+.b30-auto-bar i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--b30-blue),var(--b30-blue-lit))}
+.b30-auto-bar span{position:absolute;right:0;top:13px;font-family:'Share Tech Mono',monospace;
+  font-size:9.5px;color:rgba(232,222,196,.3)}
+/* Une extrapolation s'annonce comme telle. */
+.b30-hyp{margin-top:16px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);
+  border-radius:3px;padding:12px 15px;font-family:'Share Tech Mono',monospace;
+  font-size:11px;line-height:1.65;color:rgba(232,222,196,.55)}
+.b30-hyp b{font-weight:400;color:var(--gold-lit)}
+.b30-hyp.ok{border-color:rgba(47,129,247,.3);background:rgba(47,129,247,.05)}
+.b30-hyp.ok b{color:var(--b30-blue-lit)}
+/* La trajectoire : le trait plein est constate, le pointille est suppose. */
+.b30-traj{width:100%;height:auto;display:block}
+.b30-traj-reel{fill:none;stroke:var(--b30-blue-lit);stroke-width:2.2;
+  stroke-linejoin:round;stroke-linecap:round}
+.b30-traj-proj{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:7 6;opacity:.85}
+.b30-traj-cible{stroke:rgba(13,148,136,.6);stroke-width:1.2;stroke-dasharray:3 4}
+.b30-traj-zero{stroke:rgba(255,255,255,.1);stroke-width:1}
+.b30-traj-pt{fill:var(--b30-blue-lit)}
+.b30-traj-fin{fill:var(--gold-lit)}
+.b30-traj-lbl{font-family:'Share Tech Mono',monospace;font-size:14px;fill:rgba(232,222,196,.4)}
+.b30-traj-leg{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:6px;
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
+.b30-traj-leg span{display:flex;align-items:center;gap:7px}
+.b30-traj-leg i{width:18px;height:2px;background:var(--b30-blue-lit);flex-shrink:0}
+.b30-traj-leg i.proj{background:repeating-linear-gradient(90deg,var(--gold) 0 5px,transparent 5px 9px)}
+.b30-traj-leg i.cible{background:repeating-linear-gradient(90deg,rgba(13,148,136,.8) 0 3px,transparent 3px 6px)}
+/* Le pont avec le trading : quatre lignes qui se lisent d'un trait. */
+.b30-pont-t{margin-top:16px;border:1px solid var(--b30-border);border-radius:3px;overflow:hidden;
+  background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))}
+.b30-pt{display:flex;align-items:baseline;gap:12px;padding:12px 17px;
+  border-bottom:1px solid rgba(255,255,255,.045);font-family:'Share Tech Mono',monospace;font-size:11.5px}
+.b30-pt:last-child{border-bottom:0}
+.b30-pt span{flex:1;min-width:0;color:rgba(232,222,196,.55)}
+.b30-pt b{font-size:15px;font-weight:400;color:var(--text);white-space:nowrap}
+.b30-pt b.up{color:var(--b30-blue-lit)}.b30-pt b.down{color:var(--red)}
+.b30-pt em{font-style:normal;font-size:10px;color:rgba(232,222,196,.3);white-space:nowrap}
+/* Le rappel d'autonomie sur l'accueil, cliquable vers le cap. */
+.b30-ac-auto{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;cursor:pointer;
+  border:1px solid rgba(212,175,55,.3);border-radius:3px;padding:14px 18px;margin:-8px 0 26px;
+  background:linear-gradient(100deg,rgba(24,19,6,.6),rgba(9,20,42,.7));
+  transition:border-color .2s var(--e-out),box-shadow .2s var(--e-out)}
+.b30-ac-auto:hover{border-color:var(--gold-lit);box-shadow:0 0 22px rgba(212,175,55,.18)}
+.b30-ac-auto.ok{border-color:rgba(13,148,136,.4)}
+.b30-ac-auto.ok:hover{border-color:#2DD4BF;box-shadow:0 0 22px rgba(13,148,136,.2)}
+.b30-ac-auto-l{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.2px;
+  text-transform:uppercase;color:var(--muted)}
+.b30-ac-auto b{font-family:'Share Tech Mono',monospace;font-size:21px;font-weight:400;
+  color:var(--gold-lit);white-space:nowrap}
+.b30-ac-auto.ok b{color:#2DD4BF}
+.b30-ac-auto-s{flex:1;min-width:0;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:rgba(232,222,196,.4)}
+@media(max-width:720px){.b30-auto-v{font-size:34px}}
 .b30-imp-act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .b30-imp-go{background:linear-gradient(180deg,rgba(47,129,247,.3),rgba(47,129,247,.1))!important;
   border-color:var(--b30-blue)!important;color:#CFE3FF!important}
@@ -4258,6 +4333,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     <div class="b30-tabs">
       <button class="b30-tab on" id="b30-tab-accueil" onclick="before30Tab('accueil')"><i>◆</i> Accueil</button>
       <button class="b30-tab" id="b30-tab-pockets" onclick="before30Tab('pockets')"><i>▤</i> Pockets</button>
+      <button class="b30-tab" id="b30-tab-cap" onclick="before30Tab('cap')"><i>➤</i> Cap</button>
       <button class="b30-tab" id="b30-tab-objectifs" onclick="before30Tab('objectifs')"><i>◈</i> Objectifs</button>
       <button class="b30-tab" id="b30-tab-calendrier" onclick="before30Tab('calendrier')"><i>▦</i> Calendrier</button>
     </div>
@@ -4293,6 +4369,23 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       <div class="ledger">
         <div class="ledger-scroll"><table class="tbl" id="b30-tbl-reglages"></table></div>
       </div>
+    </div>
+
+    <!-- ── CAP ── -->
+    <div class="b30-pane" id="b30-pane-cap">
+      <div class="section-title">Combien de temps je tiens</div>
+      <div class="st-leg">Quand le revenu est irrégulier, ce qui compte n'est pas le solde
+        mais le temps qu'il représente. Les virements entre tes pockets sont écartés du
+        calcul : l'argent a changé de poche, il n'a pas quitté ton patrimoine.</div>
+      <div id="b30-cap-auto"></div>
+      <div class="section-title">Le train de vie</div>
+      <div id="b30-cap-burn"></div>
+      <div class="section-title">Où j'atterris le 24 février</div>
+      <div id="b30-cap-atter"></div>
+      <div class="chart-card" style="margin-top:18px"><div id="b30-cap-traj"></div></div>
+      <div class="section-title">Ce que le trading finance</div>
+      <div class="st-leg">Le seul endroit où les deux espaces se parlent — en lecture seule.</div>
+      <div id="b30-cap-pont"></div>
     </div>
 
     <!-- ── OBJECTIFS ── -->
@@ -8186,6 +8279,10 @@ const B30_POCKETS=[
   {id:'fed',        l:'FED',                sub:'Mis de côté, matelas',pct:30}
 ];
 const B30_DATE_DEFAUT='2027-02-24';
+/* Les payouts se comptent en dollars, la vie en euros. Le taux se regle a
+   la main : le deviner supposerait un appel reseau a chaque rendu, et une
+   valeur fausse silencieusement le jour ou il echoue. */
+const B30_TAUX_DEFAUT=1.15;
 /* Before 30 tient des finances personnelles : un loyer, des courses, ce qui
    est mis de cote. Ce n'est pas un espace de travail partageable, c'est un
    espace prive. Il n'appartient donc qu'a son proprietaire, et la regle se
@@ -8219,6 +8316,7 @@ function ensureBefore30Shape(data){
     if(typeof B.pockets[p.id].pct!=='number')B.pockets[p.id].pct=p.pct;
   });
   if(!Array.isArray(B.moves))B.moves=[];
+  if(typeof B.taux!=='number'||B.taux<=0)B.taux=B30_TAUX_DEFAUT;
   if(!Array.isArray(B.goals))B.goals=[];
   B.goals.forEach(function(g){
     if(!g.portee)g.portee='mois';
@@ -8280,7 +8378,7 @@ function before30Calc(){
 var b30Onglet='accueil';
 function before30Tab(t){
   b30Onglet=t;
-  ['accueil','pockets','objectifs','calendrier'].forEach(function(x){
+  ['accueil','pockets','cap','objectifs','calendrier'].forEach(function(x){
     const tab=document.getElementById('b30-tab-'+x), pane=document.getElementById('b30-pane-'+x);
     if(tab)tab.classList.toggle('on',x===t);
     if(pane)pane.classList.toggle('on',x===t);
@@ -8295,6 +8393,7 @@ function renderBefore30(){
   before30Entete(R);
   if(b30Onglet==='accueil')before30Accueil(R);
   else if(b30Onglet==='pockets')before30Pockets(R);
+  else if(b30Onglet==='cap')before30Cap(R);
   else if(b30Onglet==='objectifs')before30Goals(R);
   else if(b30Onglet==='calendrier')before30Calendrier(R);
   // Si une pocket est ouverte, son detail se rafraichit avec les memes donnees.
@@ -8377,6 +8476,12 @@ function before30Pockets(R){
     }).join('')
     +'<tr><td>Échéance</td><td></td><td>'
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
+    +'<tr><td>Taux de change</td>'
+      +'<td><span style="display:inline-flex;align-items:center;gap:6px;width:130px">'
+        +'<input class="cell-in num" type="number" min="0.1" max="10" step="0.001" value="'+(B.taux||B30_TAUX_DEFAUT)+'" '
+        +'onchange="before30SetTaux(this.value)"/> USD / €</span></td>'
+      +'<td style="font-family:\'Share Tech Mono\',monospace;font-size:10.5px;color:rgba(232,222,196,.35)">'
+        +'pour convertir les payouts du trading</td></tr>'
     +'</tbody>'
     +(R.sommePct!==100?'<tfoot><tr><td colspan="3" style="color:var(--red);font-family:\'Share Tech Mono\',monospace;'
       +'font-size:10.5px;padding-top:8px">⚠ La somme des parts fait '+R.sommePct+' % — elle devrait faire 100 %.</td></tr></tfoot>':'');
@@ -8390,6 +8495,13 @@ async function before30SetTarget(id,v){
 async function before30SetDate(v){
   const data=ensureBefore30Shape(getUserData());
   if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.date=v;
+  await saveUserData(data);
+  renderBefore30();
+}
+async function before30SetTaux(v){
+  const data=ensureBefore30Shape(getUserData());
+  const t=parseFloat(v);
+  if(t>0)data.before30.taux=t;
   await saveUserData(data);
   renderBefore30();
 }
@@ -8438,7 +8550,21 @@ function before30Accueil(R){
       +'<div class="kpi-sub">'+(rythme!=null?'par mois jusqu’au '+new Date(B.date+'T00:00:00')
         .toLocaleDateString('fr-FR',{day:'numeric',month:'short'})
         :'Fixe une cible par pocket')+'</div></div>'
-    +'</div>';
+    +'</div>'
+    /* L'autonomie a sa place des l'accueil : c'est la premiere chose a
+       savoir en ouvrant, avant meme le detail du mois. */
+    +(function(){
+      const F=before30Flux();
+      if(F.autonomie==null)return '';
+      const tient=F.moisRest!=null&&F.autonomie>=F.moisRest;
+      return '<div class="b30-ac-auto'+(tient?' ok':'')+'" onclick="before30Tab(\'cap\')">'
+        +'<span class="b30-ac-auto-l">Autonomie sans aucune rentrée</span>'
+        +'<b>'+b30Duree(F.autonomie)+'</b>'
+        +'<span class="b30-ac-auto-s">'+(F.moisRest!=null
+          ?(tient?'de quoi tenir jusqu’au 24 février':'il manque '+b30Duree(F.moisRest-F.autonomie))
+          :'')+'</span>'
+        +'<span class="b30-open">Le cap →</span></div>';
+    })();
 
   // ── La repartition : une seule barre, chaque pocket a sa part du reel.
   const positifs=B30_POCKETS.filter(function(p){return R.soldes[p.id]>0});
@@ -8496,6 +8622,113 @@ function before30Accueil(R){
 function b30JourCourt(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return '—';
   return new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BEFORE 30 · CAP — ou l'on va, et combien de temps on tient
+   Trois questions auxquelles un registre ne repond pas tout seul :
+   combien de temps je tiens sans rentree, ou j'atterris le 24 fevrier,
+   et ce que le trading finance vraiment de ma vie.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Un virement entre deux pockets n'est pas une depense : l'argent a change
+   de poche, il n'a pas quitte le patrimoine. On les reconnait par paire —
+   un montant qui sort d'une pocket et le meme qui entre dans une autre le
+   meme jour. Sans ce tri, importer les releves ferait passer chaque
+   repartition de payout pour une depense, et le train de vie serait faux
+   du simple au triple. */
+function b30Internes(moves){
+  const interne={}, parJour={};
+  moves.forEach(function(m){
+    const k=String(m.date||'').slice(0,10);
+    if(k)(parJour[k]=parJour[k]||[]).push(m);
+  });
+  Object.keys(parJour).forEach(function(k){
+    const jour=parJour[k], pris={};
+    jour.forEach(function(a){
+      const va=Number(a.amount)||0;
+      if(pris[a.id]||va>=0)return;
+      const jumeau=jour.find(function(b){
+        const vb=Number(b.amount)||0;
+        return !pris[b.id]&&b.id!==a.id&&b.pocket!==a.pocket
+          &&vb>0&&Math.abs(vb+va)<0.005;
+      });
+      if(jumeau){pris[a.id]=true;pris[jumeau.id]=true;
+                 interne[a.id]=true;interne[jumeau.id]=true}
+    });
+  });
+  return interne;
+}
+/* Le train de vie, mois par mois, en ne comptant que ce qui entre et sort
+   vraiment. Le mois en cours est ecarte des moyennes : a mi-parcours il
+   ne montre qu'une moitie de mois et tirerait tout vers le bas. */
+function before30Flux(){
+  const R=before30Calc(), B=R.B;
+  const interne=b30Internes(B.moves);
+  const mois={};
+  B.moves.forEach(function(m){
+    if(interne[m.id])return;
+    const k=String(m.date||'').slice(0,7);
+    if(!/^\d{4}-\d{2}$/.test(k))return;
+    if(!mois[k])mois[k]={e:0,s:0,pockets:{}};
+    const v=Number(m.amount)||0;
+    if(v>0)mois[k].e+=v;
+    else{mois[k].s+=-v;mois[k].pockets[m.pocket]=(mois[k].pockets[m.pocket]||0)+(-v)}
+  });
+  const cles=Object.keys(mois).sort();
+  const courant=todayISO().slice(0,7);
+  const complets=cles.filter(function(k){return k<courant});
+  // Faute de mois complet, on se rabat sur ce qu'on a, en le disant.
+  const base=complets.length?complets:cles;
+  const moy=function(champ){
+    if(!base.length)return 0;
+    return base.reduce(function(a,k){return a+mois[k][champ]},0)/base.length;
+  };
+  const sortieM=moy('s'), entreeM=moy('e'), netM=entreeM-sortieM;
+  // La composition du train de vie : quelle pocket pese quoi.
+  const parPocket={};
+  base.forEach(function(k){
+    Object.keys(mois[k].pockets).forEach(function(p){
+      parPocket[p]=(parPocket[p]||0)+mois[k].pockets[p];
+    });
+  });
+  Object.keys(parPocket).forEach(function(p){parPocket[p]/=(base.length||1)});
+  // L'autonomie : le capital divise par ce qu'il part chaque mois.
+  const autonomie=sortieM>0?R.totalSolde/sortieM:null;
+  const moisRest=R.jours!=null?R.jours/30.44:null;
+  // L'atterrissage : la ou l'on arrive si rien ne change.
+  const arrivee=moisRest!=null?R.totalSolde+netM*Math.max(0,moisRest):null;
+  return {R:R,mois:mois,cles:cles,complets:complets,base:base,
+          sortieM:sortieM,entreeM:entreeM,netM:netM,parPocket:parPocket,
+          autonomie:autonomie,moisRest:moisRest,arrivee:arrivee,
+          fiable:complets.length};
+}
+/* Le pont avec Jedusor Trading. Lecture seule, toujours : Before 30 lit la
+   comptabilite du trading, il ne lui ecrit jamais rien — c'est ce qui
+   empeche de recompter une seconde fois un argent deja compte.
+   Les payouts sont en dollars, la vie en euros : le taux se regle a la
+   main plutot que de se deviner. */
+function before30Pont(F){
+  const d=ensureAccountingShape(getUserData()||{});
+  const taux=Number(F.R.B.taux)||B30_TAUX_DEFAUT;
+  const enEuros=function(v){return (Number(v)||0)/taux};
+  const pays=(d.accounting.payouts||[]).filter(function(r){return Number(r.amount)>0});
+  const deps=(d.accounting.expenses||[]).filter(function(r){return Number(r.price)>0});
+  const totalPay=pays.reduce(function(a,r){return a+enEuros(r.amount)},0);
+  const totalDep=deps.reduce(function(a,r){return a+enEuros(r.price)},0);
+  const moyen=pays.length?totalPay/pays.length:0;
+  const jourM=F.sortieM/30.44;                       // ce que coute une journee
+  const couvre=jourM>0?moyen/jourM:null;             // jours payes par un payout
+  const parMois=moyen>0?F.sortieM/moyen:null;        // payouts necessaires par mois
+  // Ce mois-ci : quelle part des sorties le trading a-t-il financee.
+  const m=todayISO().slice(0,7);
+  const payMois=pays.filter(function(r){return String(r.date||'').slice(0,7)===m})
+    .reduce(function(a,r){return a+enEuros(r.amount)},0);
+  const sortMois=F.mois[m]?F.mois[m].s:0;
+  const part=sortMois>0?payMois/sortMois*100:null;
+  return {taux:taux,n:pays.length,nDeps:deps.length,totalPay:totalPay,totalDep:totalDep,
+          net:totalPay-totalDep,moyen:moyen,couvre:couvre,parMois:parMois,
+          payMois:payMois,sortMois:sortMois,part:part};
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -8637,6 +8870,212 @@ async function before30DelGoal(id){
   data.before30.goals=data.before30.goals.filter(function(x){return x.id!==id});
   await saveUserData(data);
   renderBefore30();
+}
+
+/* ── Le rendu de l'onglet Cap ── */
+function b30Duree(mois){
+  if(mois==null||!isFinite(mois))return '—';
+  if(mois>=24)return (mois/12).toFixed(1).replace('.',',')+' ans';
+  const m=Math.floor(mois), j=Math.round((mois-m)*30.44);
+  if(m<1)return j+' jour'+(j>1?'s':'');
+  return m+' mois'+(j>2?' '+j+' j':'');
+}
+function before30Cap(R){
+  const F=before30Flux(), P=before30Pont(F);
+
+  /* ── L'autonomie. Le chiffre qui compte quand le revenu est irregulier :
+     pas le solde, mais le temps qu'il represente. ── */
+  const a=F.autonomie, tient=a!=null&&F.moisRest!=null&&a>=F.moisRest;
+  document.getElementById('b30-cap-auto').innerHTML=
+    '<div class="b30-auto">'
+    +'<div class="b30-auto-l">'
+      +'<div class="b30-auto-lbl">Autonomie</div>'
+      +'<div class="b30-auto-v '+(a==null?'':tient?'ok':'court')+'">'+b30Duree(a)+'</div>'
+      +'<div class="b30-auto-s">'+(a==null
+        ? 'Aucune sortie enregistrée — l’autonomie apparaîtra dès la première dépense'
+        : 'sans la moindre rentrée, à '+eurC(F.sortieM)+' par mois')+'</div>'
+    +'</div>'
+    +'<div class="b30-auto-r">'
+      +(a!=null&&F.moisRest!=null
+        ? '<div class="b30-auto-cmp '+(tient?'ok':'court')+'">'
+          +(tient?'✓ Tu tiens jusqu’au 24 février sans un seul payout'
+                 :'Il manque '+b30Duree(F.moisRest-a)+' pour aller jusqu’au 24 février')
+          +'</div>'
+          +'<div class="b30-auto-bar"><i style="width:'
+          +Math.max(2,Math.min(100,a/F.moisRest*100)).toFixed(1)+'%"></i>'
+          +'<span>'+b30Duree(F.moisRest)+' à couvrir</span></div>'
+        : '')
+    +'</div></div>';
+
+  // La composition du train de vie : d'ou part l'argent chaque mois.
+  const comp=B30_POCKETS.filter(function(p){return F.parPocket[p.id]>0})
+    .sort(function(x,y){return F.parPocket[y.id]-F.parPocket[x.id]});
+  document.getElementById('b30-cap-burn').innerHTML=
+    '<div class="kpi-grid fc-kpi">'
+    +'<div class="kpi"><div class="kpi-lbl">Sorties par mois</div>'
+      +'<div class="kpi-val down">'+eurC(F.sortieM)+'</div>'
+      +'<div class="kpi-sub">'+(F.fiable?'moyenne sur '+F.fiable+' mois complet'+(F.fiable>1?'s':'')
+        :'mois en cours seulement')+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Entrées par mois</div>'
+      +'<div class="kpi-val up">'+eurC(F.entreeM)+'</div>'
+      +'<div class="kpi-sub">hors virements entre pockets</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Net mensuel</div>'
+      +'<div class="kpi-val '+(F.netM>0?'green':F.netM<0?'red':'')+'">'+eurC(F.netM)+'</div>'
+      +'<div class="kpi-sub">'+(F.netM>=0?'le capital monte':'le capital fond')+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Une journée coûte</div>'
+      +'<div class="kpi-val">'+eurC(F.sortieM/30.44)+'</div>'
+      +'<div class="kpi-sub">tout compris</div></div>'
+    +'</div>'
+    +(comp.length
+      ? '<div class="b30-split" style="margin-top:18px"><div class="b30-bar">'
+        +comp.map(function(p){
+          return '<i style="width:'+(F.parPocket[p.id]/F.sortieM*100).toFixed(2)+'%;background:'
+            +B30_TEINTES[p.id]+'" title="'+esc(p.l)+'"></i>';
+        }).join('')+'</div><div class="b30-leg">'
+        +comp.map(function(p){
+          return '<span class="b30-leg-i"><em style="background:'+B30_TEINTES[p.id]+'"></em>'
+            +esc(p.l)+' <b>'+eurC(F.parPocket[p.id])+'</b>/mois</span>';
+        }).join('')+'</div></div>'
+      : '');
+
+  /* ── L'atterrissage. Une extrapolation est une hypothese, pas une
+     promesse : on dit sur combien de mois elle s'appuie. ── */
+  const cible=R.totalCible, arr=F.arrivee;
+  const ecart=(cible&&arr!=null)?arr-cible:null;
+  document.getElementById('b30-cap-atter').innerHTML=
+    '<div class="kpi-grid fc-kpi">'
+    +'<div class="kpi"><div class="kpi-lbl">Aujourd’hui</div>'
+      +'<div class="kpi-val gold">'+eurC(R.totalSolde)+'</div>'
+      +'<div class="kpi-sub">capital réel</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Au 24 février</div>'
+      +'<div class="kpi-val '+(ecart==null?'':ecart>=0?'green':'red')+'">'
+      +(arr==null?'—':eurC(arr))+'</div>'
+      +'<div class="kpi-sub">à ce rythme</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Objectif</div>'
+      +'<div class="kpi-val">'+(cible?eurC(cible):'—')+'</div>'
+      +'<div class="kpi-sub">'+(cible?'somme des cibles':'Fixe une cible par pocket')+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Écart prévu</div>'
+      +'<div class="kpi-val '+(ecart==null?'':ecart>=0?'green':'red')+'">'
+      +(ecart==null?'—':(ecart>0?'+':'')+eurC(ecart))+'</div>'
+      +'<div class="kpi-sub">'+(ecart==null?'—':ecart>=0?'objectif dépassé':'il manquera ça')+'</div></div>'
+    +'</div>'
+    +'<div class="b30-hyp'+(F.fiable>=3?' ok':'')+'">'
+      +(F.fiable>=3
+        ? '<b>Projection appuyée sur '+F.fiable+' mois complets.</b> Elle vaut ce que vaut '
+          +'la régularité de ces mois-là.'
+        : '<b>⚠ Projection indicative.</b> Elle ne s’appuie que sur '
+          +(F.fiable?F.fiable+' mois complet'+(F.fiable>1?'s':''):'le mois en cours')
+          +' — trop peu pour prédire cinq mois. Elle se fiabilisera d’elle-même.')
+    +'</div>';
+  b30Trajectoire('b30-cap-traj',F,R);
+
+  /* ── Le pont avec Jedusor Trading. ── */
+  const pont=document.getElementById('b30-cap-pont');
+  if(!P.n){
+    pont.innerHTML='<div class="tbl-empty" style="border:1px solid var(--b30-border);border-radius:3px">'
+      +'Aucun payout dans la comptabilité — le pont apparaîtra dès le premier encaissé</div>';
+  }else{
+    pont.innerHTML=
+      '<div class="kpi-grid fc-kpi">'
+      +'<div class="kpi"><div class="kpi-lbl">Un payout moyen</div>'
+        +'<div class="kpi-val gold">'+eurC(P.moyen)+'</div>'
+        +'<div class="kpi-sub">sur '+P.n+' payout'+(P.n>1?'s':'')+' encaissé'+(P.n>1?'s':'')+'</div></div>'
+      +'<div class="kpi"><div class="kpi-lbl">Il couvre</div>'
+        +'<div class="kpi-val">'+(P.couvre==null?'—':Math.round(P.couvre)+' jours')+'</div>'
+        +'<div class="kpi-sub">de ta vie, tout compris</div></div>'
+      +'<div class="kpi"><div class="kpi-lbl">Pour vivre, il faut</div>'
+        +'<div class="kpi-val">'+(P.parMois==null?'—':(P.parMois<10
+          ?P.parMois.toFixed(1).replace('.',','):Math.round(P.parMois)))+'</div>'
+        +'<div class="kpi-sub">payouts par mois</div></div>'
+      +'<div class="kpi"><div class="kpi-lbl">Financé ce mois</div>'
+        +'<div class="kpi-val '+(P.part>=100?'green':'')+'">'
+        +(P.part==null?'—':Math.round(P.part)+' %')+'</div>'
+        +'<div class="kpi-sub">de tes sorties du mois</div></div>'
+      +'</div>'
+      +'<div class="b30-pont-t">'
+      +'<div class="b30-pt"><span>Payouts encaissés</span><b class="up">'+eurC(P.totalPay)+'</b></div>'
+      +'<div class="b30-pt"><span>Coût des comptes et resets</span><b class="down">'+eurC(P.totalDep)+'</b>'
+        +'<em>'+P.nDeps+' ligne'+(P.nDeps>1?'s':'')+'</em></div>'
+      +'<div class="b30-pt"><span>Net dégagé par le trading</span>'
+        +'<b class="'+(P.net>=0?'up':'down')+'">'+eurC(P.net)+'</b></div>'
+      +'<div class="b30-pt"><span>Soit, en journées de vie</span><b>'
+        +(F.sortieM>0?Math.round(P.net/(F.sortieM/30.44))+' jours':'—')+'</b></div>'
+      +'</div>'
+      +'<div class="b30-hyp"><b>Converti au taux de '+P.taux.toString().replace('.',',')
+        +' USD pour 1 €</b>, réglable dans l’onglet Pockets. La comptabilité du trading est '
+        +'lue, jamais modifiée d’ici.</div>';
+  }
+}
+/* La trajectoire : le capital mois par mois, puis le prolongement en
+   pointille jusqu'a l'echeance. Le trait plein est constate, le pointille
+   est une hypothese — la difference doit se voir sans legende. */
+function b30Trajectoire(hostId,F,R){
+  const host=document.getElementById(hostId);
+  if(!host)return;
+  if(!F.cles.length){
+    host.innerHTML='<div class="tbl-empty">La trajectoire apparaîtra dès le premier mois saisi</div>';
+    return;
+  }
+  // Le capital a la fin de chaque mois, virements internes compris : ici
+  // c'est le patrimoine total qu'on suit, pas les flux.
+  const parMois={};
+  F.R.B.moves.forEach(function(m){
+    const k=String(m.date||'').slice(0,7);
+    if(/^\d{4}-\d{2}$/.test(k))parMois[k]=(parMois[k]||0)+(Number(m.amount)||0);
+  });
+  const ks=Object.keys(parMois).sort();
+  var c=0; const reel=ks.map(function(k){c+=parMois[k];return {k:k,v:c}});
+  // Le prolongement, mois par mois jusqu'a l'echeance.
+  const proj=[];
+  if(F.moisRest!=null&&F.moisRest>0){
+    var an=+ks[ks.length-1].slice(0,4), mo=+ks[ks.length-1].slice(5,7), cum=c;
+    const n=Math.ceil(F.moisRest);
+    for(var i=0;i<n;i++){
+      mo++; if(mo>12){mo=1;an++}
+      cum+=F.netM;
+      proj.push({k:an+'-'+String(mo).padStart(2,'0'),v:cum});
+    }
+  }
+  const tous=reel.concat(proj);
+  const cible=R.totalCible;
+  const vals=tous.map(function(p){return p.v}).concat(cible?[cible]:[]).concat([0]);
+  const vMin=Math.min.apply(null,vals), vMax=Math.max.apply(null,vals);
+  const W=1000,H=300,PL=76,PR=26,PT=26,PB=42;
+  const x=function(i){return PL+(tous.length<2?0:i*(W-PL-PR)/(tous.length-1))};
+  const y=function(v){
+    const e=vMax-vMin||1;
+    return PT+(1-(v-vMin)/e)*(H-PT-PB);
+  };
+  const trace=function(pts,i0){
+    return pts.map(function(p,i){return (i?'L':'M')+x(i0+i).toFixed(1)+' '+y(p.v).toFixed(1)}).join(' ');
+  };
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="b30-traj">';
+  // La ligne d'objectif, s'il y en a une.
+  if(cible)svg+='<line x1="'+PL+'" y1="'+y(cible).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+y(cible).toFixed(1)
+    +'" class="b30-traj-cible"/><text x="'+(PL-8)+'" y="'+(y(cible)+4).toFixed(1)
+    +'" class="b30-traj-lbl" text-anchor="end">'+esc(eurC(cible))+'</text>';
+  svg+='<line x1="'+PL+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+y(0).toFixed(1)+'" class="b30-traj-zero"/>';
+  // Le constate, puis l'hypothese.
+  svg+='<path d="'+trace(reel,0)+'" class="b30-traj-reel"/>';
+  if(proj.length)svg+='<path d="'+trace([reel[reel.length-1]].concat(proj),reel.length-1)
+    +'" class="b30-traj-proj"/>';
+  svg+='<circle cx="'+x(reel.length-1).toFixed(1)+'" cy="'+y(reel[reel.length-1].v).toFixed(1)
+    +'" r="4" class="b30-traj-pt"/>';
+  if(proj.length)svg+='<circle cx="'+x(tous.length-1).toFixed(1)+'" cy="'
+    +y(proj[proj.length-1].v).toFixed(1)+'" r="4" class="b30-traj-fin"/>';
+  // Les reperes : le premier mois, aujourd'hui, l'echeance.
+  const lbl=function(i,t,anc){
+    return '<text x="'+x(i).toFixed(1)+'" y="'+(H-16)+'" class="b30-traj-lbl" text-anchor="'
+      +anc+'">'+esc(t)+'</text>';
+  };
+  svg+=lbl(0,monthLabel(reel[0].k),'start');
+  if(reel.length>1)svg+=lbl(reel.length-1,'aujourd’hui','middle');
+  if(proj.length)svg+=lbl(tous.length-1,'24 févr.','end');
+  svg+='</svg>'
+    +'<div class="b30-traj-leg"><span><i class="reel"></i>Constaté</span>'
+    +'<span><i class="proj"></i>Si le rythme se maintient</span>'
+    +(cible?'<span><i class="cible"></i>Objectif</span>':'')+'</div>';
+  host.innerHTML=svg;
 }
 
 /* ══════════════════════════════════════════════════════════════════
