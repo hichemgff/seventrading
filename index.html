@@ -8884,7 +8884,25 @@ function b30Montant(v){
   if(!isFinite(n))return null;
   return neg?-Math.abs(n):n;
 }
-/* Une date : ISO, francaise, pointee, avec ou sans heure derriere. */
+/* Les mois ecrits plutot que numerotes : les releves francais datent
+   volontiers « 1 sept. 2026 ». Le mois est reconnu par son debut, ce qui
+   couvre l'abrege comme le nom entier, en francais et en anglais. */
+const B30_MOIS_FR=['janvier','fevrier','mars','avril','mai','juin','juillet',
+                   'aout','septembre','octobre','novembre','decembre'];
+const B30_MOIS_EN=['january','february','march','april','may','june','july',
+                   'august','september','october','november','december'];
+/* Nomme b30MoisNum et non b30Mois : b30Mois est deja le mois choisi dans
+   l'onglet Objectifs, et un « var » ecrase une fonction du meme nom au
+   chargement — la fonction disparaissait sans un mot. */
+function b30MoisNum(tok){
+  const t=b30Norm(tok).replace(/\s/g,'');
+  if(!t||t.length<3)return 0;
+  for(var i=0;i<12;i++)
+    if(B30_MOIS_FR[i].indexOf(t)===0||B30_MOIS_EN[i].indexOf(t)===0)return i+1;
+  return 0;
+}
+/* Une date : ISO, francaise, pointee, en toutes lettres, avec ou sans
+   heure derriere. */
 function b30Date(v){
   const s=String(v==null?'':v).trim();
   if(!s)return null;
@@ -8895,6 +8913,13 @@ function b30Date(v){
     var a=m[3]; if(a.length===2)a='20'+a;
     const mo=m[2].padStart(2,'0'), j=m[1].padStart(2,'0');
     if(+mo>=1&&+mo<=12&&+j>=1&&+j<=31)return a+'-'+mo+'-'+j;
+  }
+  // « 1 sept. 2026 », « 22 septembre 2026 », « 1 Sep 2026 »
+  m=s.match(/^(\d{1,2})\s+([^\s\d]+)\.?\s+(\d{4})/);
+  if(m){
+    const mo=b30MoisNum(m[2]);
+    if(mo&&+m[1]>=1&&+m[1]<=31)
+      return m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0');
   }
   return null;
 }
