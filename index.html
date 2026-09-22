@@ -7789,11 +7789,11 @@ async function docToPayout(id){
    registre — le meme geste que sur une carte de compte de trading.
    ══════════════════════════════════════════════════════════════════ */
 const B30_POCKETS=[
-  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes'},
-  {id:'charges',    l:'Charges mensuelles', sub:'Loyer, courses, abonnements'},
-  {id:'ponctuelles',l:'Dépenses ponctuelles',sub:'Imprévus, réparations'},
-  {id:'loisirs',    l:'Loisirs',            sub:'Sorties, plaisir'},
-  {id:'fed',        l:'FED',                sub:'Mis de côté, matelas'}
+  {id:'jedusor',    l:'Jedusor Trading',    sub:'Reset des comptes',pct:20},
+  {id:'charges',    l:'Charges mensuelles', sub:'Loyer, courses, abonnements',pct:30},
+  {id:'ponctuelles',l:'Dépenses ponctuelles',sub:'Imprévus, réparations',pct:10},
+  {id:'loisirs',    l:'Loisirs',            sub:'Sorties, plaisir',pct:10},
+  {id:'fed',        l:'FED',                sub:'Mis de côté, matelas',pct:30}
 ];
 const B30_DATE_DEFAUT='2027-02-24';
 function ensureBefore30Shape(data){
@@ -7804,13 +7804,17 @@ function ensureBefore30Shape(data){
   B30_POCKETS.forEach(function(p){
     if(!B.pockets[p.id])B.pockets[p.id]={target:0};
     if(typeof B.pockets[p.id].target!=='number')B.pockets[p.id].target=0;
+    if(typeof B.pockets[p.id].pct!=='number')B.pockets[p.id].pct=p.pct;
   });
   if(!Array.isArray(B.moves))B.moves=[];
   return data;
 }
-/* Le calcul : chaque pocket vaut la somme de ses mouvements, un point
-   c'est tout. Aucune source automatique, aucune mise de depart — tout ce
-   qui entre et tout ce qui sort a ete saisi a la main. */
+/* Le calcul : chaque pocket vaut simplement la somme de ses lignes. Rien
+   n'est recalcule ou reparti a la volee — la repartition d'un payout a
+   deja eu lieu au moment de sa saisie (before30AddPayout), sous forme de
+   vraies lignes ecrites dans chaque pocket concernee, marquees auto:true
+   pour qu'on comprenne d'ou elles viennent. Le capital deja alloue a la
+   main avant l'existence de cette regle n'est jamais retouche. */
 function before30Calc(){
   const data=ensureBefore30Shape(getUserData()||{});
   const B=data.before30;
@@ -7824,13 +7828,14 @@ function before30Calc(){
   });
   const totalSolde=B30_POCKETS.reduce(function(s,p){return s+soldes[p.id]},0);
   const totalCible=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].target)||0)},0);
+  const sommePct=B30_POCKETS.reduce(function(s,p){return s+(Number(B.pockets[p.id].pct)||0)},0);
   var jours=null;
   if(/^\d{4}-\d{2}-\d{2}$/.test(B.date)){
     const ms=new Date(B.date+'T00:00:00')-new Date(todayISO()+'T00:00:00');
     jours=Math.round(ms/86400000);
   }
   return {data:data,B:B,soldes:soldes,entrees:entrees,sorties:sorties,n:n,
-          totalSolde:totalSolde,totalCible:totalCible,jours:jours};
+          sommePct:sommePct,totalSolde:totalSolde,totalCible:totalCible,jours:jours};
 }
 function renderBefore30(){
   const R=before30Calc(), B=R.B;
@@ -7856,7 +7861,9 @@ function renderBefore30(){
       +'<div class="kpi-val '+(pct>=100?'green':'')+'">'+(R.totalCible?Math.round(pct)+' %':'—')+'</div>'
       +'<div class="kpi-sub">'+(R.totalCible?money(Math.max(0,R.totalCible-R.totalSolde))+' restants':'Fixe une cible par pocket')+'</div></div>'
     +'</div>'
-    +(R.totalCible?'<div class="st-tr-b" style="margin:14px 0 26px"><i style="width:'+pct.toFixed(1)+'%"></i></div>':'');
+    +(R.totalCible?'<div class="st-tr-b" style="margin:14px 0 26px"><i style="width:'+pct.toFixed(1)+'%"></i></div>':'')
+    +'<div style="display:flex;justify-content:flex-end;margin:-8px 0 22px">'
+      +'<button class="ledger-btn" onclick="before30AddPayout()">+ Nouveau payout</button></div>';
 
   // ── Les cinq pockets : des cartes cliquables, comme les comptes de trading.
   document.getElementById('b30-pockets').innerHTML=B30_POCKETS.map(function(p){
@@ -7874,16 +7881,21 @@ function renderBefore30(){
   }).join('');
 
   document.getElementById('b30-tbl-reglages').innerHTML=
-    '<thead><tr><th>Pocket</th><th>Objectif</th></tr></thead><tbody>'
+    '<thead><tr><th>Pocket</th><th>Part d’un payout Jedusor</th><th>Objectif</th></tr></thead><tbody>'
     +B30_POCKETS.map(function(p){
       const pk=B.pockets[p.id];
       return '<tr><td>'+esc(p.l)+'</td>'
+        +'<td><span style="display:inline-flex;align-items:center;gap:6px;width:80px">'
+          +'<input class="cell-in num" type="number" min="0" max="100" step="1" value="'+(pk.pct||0)+'" '
+          +'onchange="before30SetPct(\''+p.id+'\',this.value)"/> %</span></td>'
         +'<td><input class="cell-in num" type="number" min="0" step="50" value="'+(pk.target||'')+'" '
           +'placeholder="—" onchange="before30SetTarget(\''+p.id+'\',this.value)"/></td></tr>';
     }).join('')
-    +'<tr><td>Échéance</td><td>'
+    +'<tr><td>Échéance</td><td></td><td>'
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
-    +'</tbody>';
+    +'</tbody>'
+    +(R.sommePct!==100?'<tfoot><tr><td colspan="3" style="color:var(--red);font-family:\'Share Tech Mono\',monospace;'
+      +'font-size:10.5px;padding-top:8px">⚠ La somme des parts fait '+R.sommePct+' % — elle devrait faire 100 %.</td></tr></tfoot>':'');
 
   // Si une pocket est ouverte, son detail se rafraichit avec les memes donnees.
   if(b30Ouverte)before30RenderModal();
@@ -7897,6 +7909,36 @@ async function before30SetTarget(id,v){
 async function before30SetDate(v){
   const data=ensureBefore30Shape(getUserData());
   if(/^\d{4}-\d{2}-\d{2}$/.test(v))data.before30.date=v;
+  await saveUserData(data);
+  renderBefore30();
+}
+async function before30SetPct(id,v){
+  const data=ensureBefore30Shape(getUserData());
+  data.before30.pockets[id].pct=Math.max(0,Math.min(100,parseFloat(v)||0));
+  await saveUserData(data);
+  renderBefore30();
+}
+/* Un nouveau payout : on saisit un seul montant brut, et l'appli ecrit
+   elle-meme une ligne dans chacune des cinq pockets, chacune a sa part —
+   20% pour Jedusor Trading y compris. Ce sont de vraies lignes, editables
+   et supprimables comme les autres, juste marquees auto:true pour qu'on
+   sache d'ou elles viennent. Le capital deja reparti a la main avant
+   cette regle n'est jamais touche par cette fonction. */
+async function before30AddPayout(){
+  const data=ensureBefore30Shape(getUserData());
+  const B=data.before30;
+  const brut=parseFloat(prompt('Montant brut du payout (€) :'));
+  if(!brut||brut<=0)return;
+  const date=todayISO();
+  const dTxt=new Date(date+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  B30_POCKETS.forEach(function(p){
+    const pct=Number(B.pockets[p.id].pct)||0;
+    const part=Math.round(brut*pct)/100;
+    if(part<=0)return;
+    B.moves.push({id:uid(),pocket:p.id,date:date,
+      label:'Virement auto — '+pct+' % du payout du '+dTxt,
+      amount:part,auto:true});
+  });
   await saveUserData(data);
   renderBefore30();
 }
