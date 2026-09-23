@@ -4406,6 +4406,23 @@ input[type=date][type=date][type=date]:hover{
   .mtx-g:hover::before,.mtx-g:hover::after{animation:none}
 }
 
+/* Les mesures de l'analyse portent une précision sous leur chiffre : la
+   grille du carnet n'en avait pas besoin, celle-ci si — « 84 contrats » ne
+   dit pas s'ils sont comptés par côté ou en aller-retour.
+
+   Elle abandonne aussi le fond coloré et les interstices d'un pixel qui
+   font les séparations du carnet : à neuf mesures, la dernière rangée reste
+   incomplète quel que soit le nombre de colonnes, et les cases manquantes
+   laissaient voir le fond comme autant de rectangles verts. Chaque case
+   porte donc son propre trait, et une rangée incomplète ne se remarque
+   plus. */
+.st-analyse{margin-top:14px;background:transparent;border:0;gap:10px;
+  grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+.st-analyse .tv-g{border:1px solid var(--hud-border);border-radius:3px;padding:12px 14px}
+.st-analyse .tv-g u{display:block;text-decoration:none;font-family:'Share Tech Mono',monospace;
+  font-size:9.5px;color:rgba(186,240,208,.45);margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(0,255,65,.42);border-radius:3px;padding:10px 12px;
@@ -12290,7 +12307,12 @@ function tvTrier(l){
 }
 
 /* ── Ce que les trades racontent ── */
-function tvFrais(t,taux){return Math.round(t.qty*taux*100)/100}
+/* Le taux de frais est soit un nombre — le carnet d'un compte n'en a qu'un —
+   soit une fonction, quand la synthèse traverse plusieurs comptes et que
+   chacun a le sien. Une moyenne des taux ne voudrait rien dire : ce sont les
+   frais réels de chaque trade qu'on additionne. */
+function tvTaux(t,taux){return typeof taux==='function'?taux(t):taux}
+function tvFrais(t,taux){return Math.round(t.qty*tvTaux(t,taux)*100)/100}
 function tvNet(t,taux){return Math.round((t.brut-tvFrais(t,taux))*100)/100}
 function tvPoints(t){return t.sens==='L'?(t.sor-t.ent):(t.ent-t.sor)}
 
@@ -12356,6 +12378,34 @@ function tvSeances(trades,taux){
       net:l.reduce(function(s,t){return s+tvNet(t,taux)},0)};
   });
 }
+
+/* ─── Tous les trades du compte courant ET des autres ───────────────────
+   Le carnet vit dans un compte et dans une phase. Pour la page Statistiques,
+   qui regarde l'ensemble, il faut les parcourir tous — challenge et financé,
+   actifs, validés ou cramés : une séance passée reste une séance passée, et
+   l'analyse de sa façon de trader n'a aucune raison de s'arrêter au compte
+   qu'on a fini de brûler. Chaque trade emporte le taux de frais de son
+   carnet, pour que le net reste juste d'un compte à l'autre. */
+function tvTousTrades(mois){
+  const d=getUserData();
+  if(!d||!d.accounts)return [];
+  const out=[];
+  Object.keys(d.accounts).forEach(function(n){
+    const a=d.accounts[n];
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a&&a[ph];
+      if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+      const taux=(typeof pd.tv.frais==='number')?pd.tv.frais:TV_FRAIS_DEFAUT;
+      pd.tv.trades.forEach(function(t){
+        if(mois&&String(t.date||'').slice(0,7)!==mois)return;
+        // On ne recopie pas le trade : on lui adjoint d'où il vient.
+        out.push(Object.assign({},t,{taux:taux,compte:a.displayName||n,phase:ph}));
+      });
+    });
+  });
+  return tvTrier(out);
+}
+function tvTauxDeChacun(t){return t.taux}
 
 /* ── Écriture dans les journées ──
    Une séance cherche d'abord la journée qui porte déjà sa date, puis une
@@ -15386,6 +15436,56 @@ function statsHeatLier(){
   });
   box.addEventListener('mouseleave',function(){tip.classList.remove('on')});
 }
+/* ═══ ANALYSE TRADING ═════════════════════════════════════════════════
+   La page Statistiques lit les comptes : combien ont passé, combien ont
+   cramé, ce que ça a coûté. Elle ne disait rien de la façon de trader
+   elle-même — or les relevés Tradovate importés dans les journées la
+   contiennent, trade par trade.
+
+   Ce bloc en fait la synthèse sur la période déjà choisie en haut de la
+   page. Il ne recalcule rien de neuf : il appelle le même moteur que le
+   carnet d'un compte, sur un ensemble plus large. Les deux ne peuvent donc
+   pas diverger — une mesure corrigée ici l'est là aussi. */
+function statsAnalyseHTML(){
+  const l=tvTousTrades(statsMois);
+  if(!l.length){
+    return '<div class="st-vide" style="padding:26px 20px">'
+      +(statsMois?'Aucun trade importé sur '+esc(monthLabel(statsMois))
+                 :'Aucun trade importé pour l’instant')
+      +'<span style="display:block;font-size:11px;color:var(--muted);margin-top:10px;'
+      +'letter-spacing:.4px;text-transform:none;font-family:\'Rajdhani\',sans-serif">'
+      +'Les relevés Tradovate s’importent depuis la fiche d’un compte, '
+      +'journée par journée — cette synthèse s’en nourrit.</span></div>';
+  }
+  const R=tvStats(l,tvTauxDeChacun);
+  // Les points pris en moyenne, tous trades confondus : c'est la mesure que
+  // le gain moyen en dollars ne donne pas, puisqu'elle ne dépend ni de la
+  // taille de la position ni de l'instrument.
+  const pts=l.reduce(function(a,t){return a+tvPoints(t)},0)/l.length;
+  const comptes={};
+  l.forEach(function(t){comptes[t.compte]=1});
+  const nComptes=Object.keys(comptes).length;
+  const cell=function(lb,v,sub,cls){
+    return '<div class="tv-g"><b>'+lb+'</b><s'+(cls?' class="'+cls+'"':'')+'>'+v+'</s>'
+      +(sub?'<u>'+sub+'</u>':'')+'</div>';
+  };
+  return '<div class="st-leg">'+R.n+' trades sur '+nComptes+' compte'+(nComptes>1?'s':'')
+      +' · '+(statsMois?esc(monthLabel(statsMois)):'toute l’histoire')
+      +' · net après frais <b class="'+tvCls(R.net)+'">'+tvSigne(R.net)+'</b>'
+      +' (brut '+tvSigne(R.brut)+', frais −'+tvUsd(R.frais)+')</div>'
+    +'<div class="tv-grid st-analyse">'
+      +cell('Nb séances',R.jours,R.jours?(Math.round(R.n/R.jours*10)/10)+' trades par séance':'')
+      +cell('Nb contrats',R.contrats,'aller-retour')
+      +cell('Clip moyen',Math.round(R.moyClip*100)/100,'contrats par trade')
+      +cell('Durée moyenne',tvDuree(R.moySec),'position tenue')
+      +cell('Meilleur trade',tvSigne(R.best),'net','pos')
+      +cell('Pire trade',tvSigne(R.pire),'net','neg')
+      +cell('Points en moyenne',tvPts(pts),'par trade',pts>=0?'pos':'neg')
+      +cell('Gain moyen',tvUsd(R.moyG),tvPts(R.moyPtsG)+' pts','pos')
+      +cell('Perte moyenne',tvUsd(R.moyP),tvPts(R.moyPtsP)+' pts','neg')
+    +'</div>';
+}
+
 function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
@@ -16174,7 +16274,8 @@ function renderStats(){
     +chap('Le rythme','Quand je trade, et quand \u00e7a marche')                 +secTemps
     +chap('Ma mani\u00e8re de faire','Ce que je r\u00e9p\u00e8te, en bien comme en mal') +secStyle
     +chap('Le sort des comptes','Ce qu\u2019ils deviennent, et \u00e0 quelle vitesse') +secComptes
-    +chap('L\u2019argent r\u00e9el','Ce qui est vraiment sorti et rentr\u00e9')  +secArgent;
+    +chap('L\u2019argent r\u00e9el','Ce qui est vraiment sorti et rentr\u00e9')  +secArgent
+    +chap('Analyse Trading','Ce que les relev\u00e9s disent de ma fa\u00e7on de trader') +statsAnalyseHTML();
 
   // Le graphique se dessine apres coup : il mesure ses etiquettes sur
   // l'ecran, et il lui faut donc un hote deja pose dans la page.
