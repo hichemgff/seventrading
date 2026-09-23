@@ -3369,6 +3369,182 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   color:var(--muted);text-transform:uppercase}
 .sim-tot-d b{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:400;color:var(--text)}
 .sim-tot-d.ok b{color:#2DD4BF}
+/* ─── Deux outils sous la main : convertisseur et calculatrice. ─── */
+.outil-overlay{position:fixed;inset:0;z-index:2200;display:none;align-items:flex-start;
+  justify-content:center;padding:14vh 20px 20px;background:rgba(2,2,2,.78);
+  backdrop-filter:blur(7px)}
+.outil-overlay.on{display:flex;animation:jd-fade .2s var(--e-out)}
+.outil{width:100%;max-width:430px;border:1px solid rgba(212,175,55,.42);border-radius:5px;
+  overflow:hidden;background:linear-gradient(168deg,rgba(20,17,12,.99),rgba(6,5,4,.99));
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 50px rgba(212,175,55,.12);
+  animation:jd-rise .26s var(--e-out)}
+.outil-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;
+  border-bottom:1px solid rgba(212,175,55,.2);background:linear-gradient(180deg,rgba(212,175,55,.07),transparent)}
+.outil-tabs{display:flex;gap:6px;flex:1;min-width:0}
+.outil-tab{display:flex;align-items:center;gap:7px;font-family:var(--font-ui);font-size:8.5px;
+  font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:8px 13px;border-radius:2px;
+  background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;
+  transition:all .18s var(--e-out)}
+.outil-tab i{font-style:normal;font-size:12px}
+.outil-tab:hover{color:var(--gold-lit)}
+.outil-tab.on{color:var(--gold-lit);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.09)}
+.outil-b{padding:20px}
+.outil-f{padding:11px 16px;border-top:1px solid rgba(255,255,255,.055);
+  font-family:'Share Tech Mono',monospace;font-size:9.5px;color:rgba(232,222,196,.28);text-align:center}
+.outil-f kbd{font-family:'Share Tech Mono',monospace;border:1px solid var(--hud-border2);
+  border-radius:2px;padding:1px 5px;color:rgba(232,222,196,.5)}
+/* Le convertisseur : les deux sens face a face. */
+.cv{display:flex;align-items:flex-end;gap:12px}
+.cv-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.cv-f>span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted)}
+.cv-in{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.4);
+  border:1px solid var(--hud-border2);border-radius:3px;padding:10px 12px;
+  transition:border-color .18s}
+.cv-in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.09)}
+.cv-in b{font-family:'Share Tech Mono',monospace;font-size:16px;color:rgba(212,175,55,.55);font-weight:400}
+.cv-in input{flex:1;min-width:0;background:transparent;border:0;outline:none;
+  font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--gold-lit)}
+.cv-eq{padding-bottom:12px;font-size:15px;color:rgba(212,175,55,.4)}
+.cv-taux{margin-top:16px;font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(232,222,196,.5);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cv-taux .sim-in{width:82px}
+.cv-taux em{flex-basis:100%;font-style:normal;font-size:9.5px;color:rgba(232,222,196,.28)}
+.cv-rap{display:flex;flex-direction:column;gap:5px;margin-top:15px;padding-top:13px;
+  border-top:1px solid rgba(255,255,255,.055);font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:rgba(232,222,196,.4)}
+.cv-rap b{font-weight:400;color:var(--gold-lit)}
+/* La calculatrice. */
+.ca{display:flex;flex-direction:column;gap:10px}
+.ca-exp{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--hud-border2);border-radius:3px;
+  padding:11px 13px;outline:none;font-family:'Share Tech Mono',monospace;font-size:17px;
+  color:var(--text);transition:border-color .18s}
+.ca-exp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.09)}
+.ca-res{text-align:right;font-family:'Share Tech Mono',monospace;font-size:30px;
+  color:var(--gold-lit);line-height:1.15;min-height:36px;word-break:break-all}
+.ca-res.ko{color:rgba(229,72,77,.6);font-size:18px}
+.ca-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}
+.ca-k{height:44px;border-radius:3px;background:rgba(255,255,255,.035);
+  border:1px solid var(--hud-border2);color:var(--text);cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:16px;transition:all .14s}
+.ca-k:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.4);color:var(--gold-lit)}
+.ca-k.op{color:var(--gold);background:rgba(212,175,55,.06)}
+.ca-k.eff{color:rgba(232,222,196,.45);font-size:13px}
+.ca-k.eg{grid-column:span 2;background:var(--gold-grad);color:#0a0806;border-color:var(--gold);
+  font-weight:700;font-size:18px}
+.ca-k.eg:hover{box-shadow:0 0 22px rgba(212,175,55,.4)}
+.ca-hist{margin-top:15px;padding-top:12px;border-top:1px solid rgba(255,255,255,.055);
+  display:flex;flex-direction:column;gap:2px;max-height:158px;overflow-y:auto}
+.ca-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 8px;
+  border-radius:2px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:11.5px;
+  color:rgba(232,222,196,.4);transition:background .14s}
+.ca-h:hover{background:rgba(212,175,55,.08)}
+.ca-h b{font-weight:400;color:var(--gold-lit);white-space:nowrap}
+.ca-h-vide{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.25);
+  text-align:center;padding:6px}
+
+/* ─── Les cartes : une par enseigne. On y choisit la gamme, la taille et
+   la quantite, et le prix suit sous les doigts. Rien a valider : monter
+   une quantite suffit a remplir le panier. ─── */
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;
+  align-items:start;margin-bottom:30px}
+.pf{border:1px solid var(--hud-border);border-radius:4px;overflow:hidden;position:relative;
+  background:linear-gradient(158deg,rgba(18,15,11,.96),rgba(7,6,5,.97));
+  transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out),transform .25s var(--e-out)}
+.pf::after{content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;
+  border-top:1px solid rgba(212,175,55,.5);border-left:1px solid rgba(212,175,55,.5);opacity:.5}
+.pf:hover{border-color:rgba(212,175,55,.45);transform:translateY(-2px);
+  box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.pf.on{border-color:rgba(212,175,55,.6);box-shadow:0 0 26px rgba(212,175,55,.14)}
+.pf.on::after{opacity:1;border-color:var(--gold)}
+.pf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:15px 17px 0}
+.pf-h b{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:2.2px;
+  text-transform:uppercase;color:var(--gold-lit);flex:1;min-width:0}
+.pf-tag{font-family:var(--font-ui);font-size:7px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;padding:2px 6px;border-radius:2px;white-space:nowrap;
+  color:rgba(232,222,196,.45);border:1px solid var(--hud-border2)}
+.pf-tag.rec{color:#7FB2FF;border-color:rgba(47,129,247,.4)}
+.pf-tag.rem{color:#2DD4BF;border-color:rgba(13,148,136,.45)}
+.pf-tag.tva{color:var(--gold);border-color:rgba(212,175,55,.45)}
+/* Le parc : ce qu'on detient deja, annonce avant tout le reste. */
+.pf-parc{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:13px 17px 0;
+  padding:9px 12px;border-radius:3px;border:1px solid var(--hud-border2);
+  background:rgba(0,0,0,.28)}
+.pf-parc.vif{border-color:rgba(13,148,136,.4);background:rgba(13,148,136,.07)}
+.pf-parc b{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:400;
+  color:#2DD4BF;line-height:1}
+.pf-parc b.zero{color:rgba(232,222,196,.25)}
+.pf-parc span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--muted)}
+.pf-parc em{flex-basis:100%;font-style:normal;font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:rgba(232,222,196,.35)}
+.pf-chips{display:flex;gap:6px;flex-wrap:wrap;padding:12px 17px 0}
+.pf-chip{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:6px 11px;border-radius:2px;cursor:pointer;
+  background:transparent;border:1px solid var(--hud-border2);color:var(--muted);
+  transition:all .18s var(--e-out)}
+.pf-chip:hover{color:var(--gold-lit);border-color:rgba(212,175,55,.4)}
+.pf-chip.on{color:#0a0806;background:var(--gold-grad);border-color:var(--gold);font-weight:700}
+.pf-note{padding:11px 17px 0;font-family:'Share Tech Mono',monospace;font-size:10px;
+  line-height:1.6;color:rgba(232,222,196,.32)}
+.pf-tailles{display:flex;gap:7px;flex-wrap:wrap;padding:13px 17px 0}
+.pf-t{position:relative;font-family:'Share Tech Mono',monospace;font-size:12.5px;
+  padding:8px 13px;border-radius:2px;cursor:pointer;background:rgba(0,0,0,.3);
+  border:1px solid var(--hud-border2);color:rgba(232,222,196,.6);
+  transition:all .18s var(--e-out)}
+.pf-t:hover{border-color:rgba(212,175,55,.45);color:var(--gold-lit)}
+.pf-t.on{border-color:var(--gold);color:var(--gold-lit);background:rgba(212,175,55,.1)}
+.pf-t.pris{border-color:rgba(13,148,136,.5)}
+.pf-t i{position:absolute;top:-7px;right:-7px;font-style:normal;font-family:var(--font-ui);
+  font-size:8.5px;font-weight:700;min-width:17px;height:17px;line-height:17px;text-align:center;
+  border-radius:9px;background:#0D9488;color:#04100e;padding:0 4px}
+.pf-prix{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:16px 17px 0}
+.pf-pu{font-family:'Share Tech Mono',monospace;font-size:21px;color:var(--text);line-height:1.15}
+.pf-pu em{display:block;font-style:normal;font-size:9.5px;color:rgba(232,222,196,.35);margin-top:4px}
+/* Le compteur : deux boutons et un nombre, assez gros pour le pouce. */
+.pf-step{display:flex;align-items:center;gap:3px;flex-shrink:0;
+  border:1px solid var(--hud-border2);border-radius:3px;overflow:hidden}
+.pf-step button{width:34px;height:34px;background:rgba(0,0,0,.35);border:0;cursor:pointer;
+  color:var(--gold-lit);font-family:'Share Tech Mono',monospace;font-size:17px;line-height:1;
+  transition:background .15s}
+.pf-step button:hover:not(:disabled){background:rgba(212,175,55,.18)}
+.pf-step button:disabled{color:rgba(232,222,196,.15);cursor:not-allowed}
+.pf-step b{min-width:34px;text-align:center;font-family:'Share Tech Mono',monospace;
+  font-size:16px;font-weight:400;color:var(--gold-lit)}
+.pf-opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px 17px 0}
+.pf-opt label{display:flex;flex-direction:column;gap:5px;font-family:var(--font-ui);font-size:7.5px;
+  font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.pf-opt em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  letter-spacing:0;text-transform:none;color:rgba(232,222,196,.3)}
+.pf-tot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:15px 17px 0;padding:12px 0 15px;border-top:1px solid rgba(212,175,55,.18)}
+.pf-tot span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--muted)}
+.pf-tot b{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:400;color:var(--gold-lit)}
+.pf-recap{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 17px 15px;
+  padding-top:11px;border-top:1px solid rgba(255,255,255,.055);
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
+.pf-recap span{border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px}
+.pf-recap i{font-style:normal;color:rgba(232,222,196,.28)}
+.pf-recap b{margin-left:auto;font-weight:400;color:var(--gold-lit);font-size:12px}
+.pf-vide{padding:18px 17px;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:rgba(232,222,196,.3)}
+/* Le rappel du panier : une ligne par selection, pas un tableur. */
+.sim-r{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 17px;
+  border-bottom:1px solid rgba(255,255,255,.045);font-family:'Share Tech Mono',monospace;font-size:12px}
+.sim-r:last-of-type{border-bottom:0}
+.sim-r-n{color:var(--gold-lit);min-width:34px}
+.sim-r-f{color:var(--text)}
+.sim-r-t{color:rgba(232,222,196,.55);border:1px solid var(--hud-border2);border-radius:2px;
+  padding:1px 7px;font-size:11px}
+.sim-r-d{flex:1;min-width:0;font-size:10px;color:rgba(232,222,196,.32)}
+.sim-r-v{font-size:14px;color:var(--gold-lit);white-space:nowrap}
+@media(max-width:520px){
+  .pf-opt{grid-template-columns:1fr}
+  .pf-grid{grid-template-columns:1fr}
+}
+
 /* Une ligne du panier. */
 .sim-l{display:grid;grid-template-columns:2fr 1fr .7fr .8fr .9fr 1.2fr 1.1fr 40px;gap:10px;
   align-items:center;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.045)}
@@ -4046,7 +4222,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     <span class="nav-item-icon">▨</span> Statistiques
   </div>
   <div class="nav-item" data-view="sim" onclick="switchView('sim')">
-    <span class="nav-item-icon">▦</span> Simulateur d'achat
+    <span class="nav-item-icon">▦</span> Gestion Prop Firms
   </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
@@ -4373,7 +4549,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 <!-- ═══ VIEW · SIMULATEUR D'ACHAT ═══ -->
 <div class="view" id="view-sim">
   <div class="container">
-    <div class="section-title">Combien coûte un panier de comptes</div>
+    <div class="section-title">Ton parc et ce qu'il coûterait de l'agrandir</div>
     <div class="st-leg">Compose ton achat, l'addition se fait toute seule. Les prop firms ne
       vendent pas de la même façon — abonnement chez Take Profit Trader et Trade Day, achat
       unique ailleurs, reset et frais d'activation à part — et le catalogue porte ces
@@ -4381,7 +4557,12 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       prévenir, un prix figé serait faux dans un mois.</div>
     <div id="sim-hero"></div>
 
-    <div class="section-title">Le panier</div>
+    <div class="section-title">Les prop firms</div>
+    <div class="st-leg">Chaque carte dit d'abord ce que tu détiens déjà chez cette enseigne —
+      comptes en cours, cramés, validés — avant de te laisser en composer d'autres.</div>
+    <div id="sim-cartes" class="pf-grid"></div>
+
+    <div class="section-title">Ton panier</div>
     <div class="ledger" id="sim-panier"></div>
 
     <div class="section-title">Ce que ton historique en dit</div>
@@ -4750,6 +4931,19 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
     </div>
   </div>
 </div>
+</div>
+
+<!-- DEUX OUTILS SOUS LA MAIN -->
+<div class="outil-overlay" id="outil-overlay" onclick="if(event.target===this)outilFermer()">
+  <div class="outil">
+    <div class="outil-h">
+      <div class="outil-tabs" id="outil-tabs"></div>
+      <button class="modal-close" onclick="outilFermer()">×</button>
+    </div>
+    <div class="outil-b" id="outil-body"></div>
+    <div class="outil-f"><kbd>⌘D</kbd> convertisseur · <kbd>⌘C</kbd> calculatrice ·
+      <kbd>Échap</kbd> fermer</div>
+  </div>
 </div>
 
 <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
@@ -10580,7 +10774,7 @@ function catalogueDefaut(){
         {id:uid(),taille:100000,prix:153,plein:255,reset:169,objectif:6000,perteMax:3500},
         {id:uid(),taille:150000,prix:221,plein:369,reset:229,objectif:9000,perteMax:5000}
       ]},
-    TOPSTEPSTANDARD:{nom:'Top Step',gamme:'Standard',recurrent:true,remise:0,
+    TOPSTEPSTANDARD:{nom:'Top Step',gamme:'Standard',recurrent:true,remise:0,tva:20,
       note:'Abonnement mensuel. Frais d’activation de 149 $ à la validation, '
         +'crédit de reset mensuel inclus au renouvellement.',
       offres:[
@@ -10591,7 +10785,7 @@ function catalogueDefaut(){
         {id:uid(),taille:150000,prix:199,prix5:0,plein:0,reset:199,activation:149,
          objectif:9000,perteMax:4500}
       ]},
-    TOPSTEPSANSACTIV:{nom:'Top Step',gamme:'Sans frais d’activation',recurrent:true,remise:0,
+    TOPSTEPSANSACTIV:{nom:'Top Step',gamme:'Sans frais d’activation',recurrent:true,remise:0,tva:20,
       note:'Abonnement mensuel plus cher, mais aucun frais d’activation à la validation.',
       offres:[
         {id:uid(),taille:50000, prix:95, prix5:0,plein:0,reset:95, activation:0,
@@ -10668,6 +10862,15 @@ function ensureSimShape(data){
     if(typeof f.gamme!=='string')f.gamme='';
     if(typeof f.recurrent!=='boolean')f.recurrent=false;
     if(typeof f.remise!=='number')f.remise=0;
+    /* La TVA ne frappe pas tout le monde : seul Top Step la facture. Elle
+       appartient donc a la gamme et non au panier. Un catalogue deja
+       enregistre sans ce champ reprend la valeur d'origine de sa gamme,
+       sans quoi la migration effacerait silencieusement les 20 % de Top
+       Step. */
+    if(typeof f.tva!=='number'){
+      const d=catalogueDefaut()[k];
+      f.tva=(d&&typeof d.tva==='number')?d.tva:0;
+    }
     if(typeof f.note!=='string')f.note='';
     if(!Array.isArray(f.offres))f.offres=[];
     f.offres.forEach(function(o){
@@ -10697,7 +10900,7 @@ function panierCalc(){
   const data=ensureSimShape(ensureAccountingShape(getUserData()||{}));
   const cat=data.catalogue, P=data.panier;
   const lignes=[], parFirme={};
-  var brut=0, remise=0, resets=0, activ=0;
+  var brut=0, remise=0, resets=0, activ=0, tva=0;
   P.lignes.forEach(function(l){
     const f=cat[l.firm]; if(!f)return;
     const o=f.offres.find(function(x){return x.id===l.offre}); if(!o)return;
@@ -10712,15 +10915,17 @@ function panierCalc(){
        compter d'office sur tout le panier gonflerait la facture d'un argent
        qu'on ne sortira jamais pour les comptes crames. */
     const ac=(Number(o.activation)||0)*(Number(l.actives)||0);
-    brut+=b; remise+=r; resets+=rs; activ+=ac;
+    const ht=b-r+rs+ac;
+    const tv=ht*(Number(f.tva)||0)/100;
+    brut+=b; remise+=r; resets+=rs; activ+=ac; tva+=tv;
     lignes.push({l:l,f:f,o:o,mois:mois,pu:pu,pack:pu!==(Number(o.prix)||0),
-                 brut:b,remise:r,net:b-r,resets:rs,activ:ac,total:b-r+rs+ac});
+                 brut:b,remise:r,net:b-r,resets:rs,activ:ac,
+                 ht:ht,tva:tv,total:ht+tv});
     if(!parFirme[l.firm])parFirme[l.firm]={f:f,comptes:0,total:0,cle:l.firm};
     parFirme[l.firm].comptes+=l.n;
-    parFirme[l.firm].total+=b-r+rs+ac;
+    parFirme[l.firm].total+=ht+tv;
   });
   const ht=brut-remise+resets+activ;
-  const tva=ht*(Number(P.tva)||0)/100;
   const net=ht+tva;
   return {data:data,cat:cat,P:P,lignes:lignes,parFirme:parFirme,
           brut:brut,remise:remise,resets:resets,activ:activ,
@@ -10805,6 +11010,93 @@ function panierHistoire(C){
           sansHisto:sansHisto.length,courtes:courtes.length};
 }
 
+/* Une enseigne peut vendre plusieurs gammes : la carte les regroupe, et
+   c'est au sein de la carte qu'on choisit laquelle. */
+function simGroupes(cat){
+  const g={};
+  Object.keys(cat).forEach(function(k){
+    const nom=cat[k].nom||k;
+    if(!g[nom])g[nom]={nom:nom,gammes:[]};
+    g[nom].gammes.push({k:k,f:cat[k]});
+  });
+  return Object.keys(g).sort(function(a,b){return a.localeCompare(b)})
+    .map(function(n){return g[n]});
+}
+/* Ce que la carte montre en ce moment. C'est un etat d'affichage, pas une
+   donnee : il ne se sauvegarde pas, il ne fait que decider quelle taille est
+   sous les yeux. Le panier, lui, garde toutes les tailles choisies. */
+var simSel={};
+function simSelOf(g){
+  const s=simSel[g.nom]||{};
+  var k=(s.k&&g.gammes.some(function(x){return x.k===s.k}))?s.k:g.gammes[0].k;
+  const f=g.gammes.find(function(x){return x.k===k}).f;
+  var o=(s.o&&f.offres.some(function(x){return x.id===s.o}))?s.o
+       :(f.offres[0]?f.offres[0].id:'');
+  return {k:k,o:o,f:f};
+}
+function simPick(nom,k,o){
+  const anc=simSel[nom]||{};
+  // Changer de gamme remet la taille a celle qui existe dans la nouvelle.
+  simSel[nom]={k:k,o:o||(k===anc.k?anc.o:null)};
+  renderSim();
+}
+/* La quantite : monter, descendre, ou retirer d'un coup. Une ligne tombee a
+   zero disparait plutot que de trainer a vide dans le panier. */
+function simQte(k,o,d){
+  simPersist(function(data){
+    var l=data.panier.lignes.find(function(x){return x.firm===k&&x.offre===o});
+    if(!l){
+      if(d<0)return;
+      l={id:uid(),firm:k,offre:o,n:0,resets:0,actives:0};
+      data.panier.lignes.push(l);
+    }
+    l.n=Math.max(0,l.n+d);
+    if(l.actives>l.n)l.actives=l.n;
+    if(l.n===0)data.panier.lignes=data.panier.lignes.filter(function(x){return x!==l});
+  });
+}
+function simSetTva(k,v){simPersist(function(d){
+  d.catalogue[k].tva=Math.max(0,Math.min(30,parseFloat(v)||0));
+})}
+
+/* ── Le parc : combien de comptes on detient vraiment chez chaque
+   enseigne, et dans quel etat. Cette lecture vient du carnet de comptes,
+   pas du panier : elle dit ce qu'on a, quand le panier dit ce qu'on
+   envisage. Les deux cote a cote evitent d'acheter un huitieme compte
+   chez une enseigne ou l'on en a deja sept qui dorment. */
+function simParc(){
+  const data=ensureAccountingShape(getUserData()||{});
+  const idx=firmIndex(), parc={};
+  Object.keys(data.accounts||{}).forEach(function(n){
+    const a=data.accounts[n];
+    const k=firmRoot(firmKey(a.propFirm||''),idx.keys);
+    if(!k)return;
+    if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
+    const p=parc[k], e=a.state||'active';
+    p.total++;
+    if(e==='blown')p.crames++;
+    else if(e==='passed')p.passes++;
+    else if(e==='archived')p.archives++;
+    else{
+      p.actifs++;
+      const ph=(a.phase||'challenge')==='funded'?'funded':'challenge';
+      p.phases[ph]++;
+    }
+  });
+  return {parc:parc,idx:idx,
+    de:function(nom){return parc[firmRoot(firmKey(nom),idx.keys)]||null}};
+}
+
+/* Les prix des prop firms tombent rarement rond : 24,90 affiche « 25 » se
+   lit comme un autre prix, et sur un panier de dix comptes l'ecart se voit.
+   Les centimes s'affichent donc des qu'il y en a, et se taisent sinon. */
+function simFmt(v){
+  const n=Number(v)||0;
+  const rond=Math.abs(n-Math.round(n))<0.005;
+  return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',
+    {minimumFractionDigits:rond?0:2,maximumFractionDigits:2});
+}
+
 /* ── Le rendu du simulateur ── */
 function renderSim(){
   const C=panierCalc(), H=panierHistoire(C);
@@ -10817,67 +11109,131 @@ function renderSim(){
     '<div class="sim-tot">'
     +'<div class="sim-tot-l">'
       +'<div class="sim-tot-lbl">Ce panier te coûte'+(C.tva?' — TTC':'')+'</div>'
-      +'<div class="sim-tot-v">'+chFmt(C.net)+'</div>'
+      +'<div class="sim-tot-v">'+simFmt(C.net)+'</div>'
       +'<div class="sim-tot-s">'+(C.comptes
         ? C.comptes+' compte'+(C.comptes>1?'s':'')+' · soit '+eurC(enEuros(C.net))
           +(recur?' sur '+C.P.mois+' mois':'')
         : 'Ajoute une ligne pour commencer')+'</div>'
     +'</div>'
     +'<div class="sim-tot-r">'
-      +'<div class="sim-tot-d"><span>Comptes</span><b>'+chFmt(C.brut)+'</b></div>'
-      +(C.remise?'<div class="sim-tot-d ok"><span>Remise</span><b>−'+chFmt(C.remise)+'</b></div>':'')
-      +(C.resets?'<div class="sim-tot-d"><span>Resets</span><b>'+chFmt(C.resets)+'</b></div>':'')
-      +(C.activ?'<div class="sim-tot-d"><span>Activations</span><b>'+chFmt(C.activ)+'</b></div>':'')
-      +(C.tva?'<div class="sim-tot-d"><span>Total HT</span><b>'+chFmt(C.ht)+'</b></div>'
-        +'<div class="sim-tot-d"><span>TVA '+C.P.tva+' %</span><b>'+chFmt(C.tva)+'</b></div>':'')
+      +'<div class="sim-tot-d"><span>Comptes</span><b>'+simFmt(C.brut)+'</b></div>'
+      +(C.remise?'<div class="sim-tot-d ok"><span>Remise</span><b>−'+simFmt(C.remise)+'</b></div>':'')
+      +(C.resets?'<div class="sim-tot-d"><span>Resets</span><b>'+simFmt(C.resets)+'</b></div>':'')
+      +(C.activ?'<div class="sim-tot-d"><span>Activations</span><b>'+simFmt(C.activ)+'</b></div>':'')
+      +(C.tva?'<div class="sim-tot-d"><span>Total HT</span><b>'+simFmt(C.ht)+'</b></div>'
+        +'<div class="sim-tot-d"><span>TVA</span><b>'+simFmt(C.tva)+'</b></div>':'')
     +'</div></div>';
 
-  /* ── Le panier lui-meme. ── */
-  const opts=Object.keys(C.cat).sort(function(a,b){
-    return firmeNom(C.cat[a]).localeCompare(firmeNom(C.cat[b]));
-  });
+  /* ── Une carte par enseigne. Une prop firm qui vend plusieurs gammes n'en
+     a qu'une : on choisit la gamme, puis la taille, puis la quantite, et le
+     prix suit. Le panier se remplit en montant une quantite, sans etape
+     d'ajout — un bouton « ajouter » de plus serait un clic pour rien. ── */
+  const groupes=simGroupes(C.cat);
+  const PARC=simParc();
+  document.getElementById('sim-cartes').innerHTML=groupes.map(function(g){
+    const pc=PARC.de(g.nom);
+    const S=simSelOf(g), f=S.f, o=f.offres.find(function(x){return x.id===S.o});
+    const ligne=C.P.lignes.find(function(x){return x.firm===S.k&&x.offre===S.o});
+    const n=ligne?ligne.n:0;
+    const x=C.lignes.find(function(y){return y.l===ligne});
+    // Tout ce que cette enseigne porte deja au panier, gammes confondues.
+    const siennes=C.lignes.filter(function(y){
+      return g.gammes.some(function(gg){return gg.k===y.l.firm});
+    });
+    const totalF=siennes.reduce(function(a,y){return a+y.total},0);
+    const pu=o?((n>=SIM_PACK&&Number(o.prix5)>0)?Number(o.prix5):Number(o.prix)):0;
+    return '<div class="pf'+(siennes.length?' on':'')+'">'
+      +'<div class="pf-h"><b>'+esc(g.nom)+'</b>'
+        +'<span class="pf-tag'+(f.recurrent?' rec':'')+'">'
+          +(f.recurrent?'abonnement':'achat unique')+'</span>'
+        +(Number(f.remise)?'<span class="pf-tag rem">−'+f.remise+' %</span>':'')
+        +(Number(f.tva)?'<span class="pf-tag tva">TVA '+f.tva+' %</span>':'')
+      +'</div>'
+      +'<div class="pf-parc'+(pc&&pc.actifs?' vif':'')+'">'
+        +(pc&&pc.total
+          ? '<b'+(pc.actifs?'':' class="zero"')+'>'+pc.actifs+'</b>'
+            +'<span>compte'+(pc.actifs>1?'s':'')+' en cours</span>'
+            +'<em>'+[
+                pc.phases.challenge?pc.phases.challenge+' en challenge':'',
+                pc.phases.funded?pc.phases.funded+' financé'+(pc.phases.funded>1?'s':''):'',
+                pc.crames?pc.crames+' cramé'+(pc.crames>1?'s':''):'',
+                pc.passes?pc.passes+' validé'+(pc.passes>1?'s':''):''
+              ].filter(Boolean).join(' · ')+'</em>'
+          : '<b class="zero">0</b><span>aucun compte ici</span>')
+      +'</div>'
+      +(g.gammes.length>1
+        ? '<div class="pf-chips">'+g.gammes.map(function(gg){
+            return '<button class="pf-chip'+(gg.k===S.k?' on':'')+'" '
+              +'onclick="simPick(\''+esc(g.nom)+'\',\''+gg.k+'\',null)">'
+              +esc(gg.f.gamme||'Standard')+'</button>';
+          }).join('')+'</div>'
+        : '')
+      +(f.note?'<div class="pf-note">'+esc(f.note)+'</div>':'')
+      +'<div class="pf-tailles">'+f.offres.map(function(of){
+          const li=C.P.lignes.find(function(y){return y.firm===S.k&&y.offre===of.id});
+          return '<button class="pf-t'+(of.id===S.o?' on':'')+(li&&li.n?' pris':'')+'" '
+            +'onclick="simPick(\''+esc(g.nom)+'\',\''+S.k+'\',\''+of.id+'\')">'
+            +'$'+Math.round(of.taille/1000)+'K'
+            +(li&&li.n?'<i>'+li.n+'</i>':'')+'</button>';
+        }).join('')+'</div>'
+      +(o
+        ? '<div class="pf-prix">'
+            +'<div class="pf-pu">'+simFmt(pu)+'<em>'+(f.recurrent?'par mois et par compte':'par compte')
+              +(pu!==Number(o.prix)?' · tarif de pack':'')+'</em></div>'
+            +'<div class="pf-step">'
+              +'<button onclick="simQte(\''+S.k+'\',\''+S.o+'\',-1)"'+(n?'':' disabled')+'>−</button>'
+              +'<b>'+n+'</b>'
+              +'<button onclick="simQte(\''+S.k+'\',\''+S.o+'\',1)">+</button>'
+            +'</div>'
+          +'</div>'
+          +(n
+            ? '<div class="pf-opt">'
+              +(Number(o.reset)>0
+                ? '<label>Resets par compte<input class="sim-in num" type="number" min="0" step="1" '
+                  +'value="'+(ligne.resets||0)+'" onchange="simSetResets(\''+ligne.id+'\',this.value)"/>'
+                  +'<em>'+simFmt(o.reset)+' l’unité</em></label>' : '')
+              +(Number(o.activation)>0
+                ? '<label>Comptes activés<input class="sim-in num" type="number" min="0" max="'+n+'" '
+                  +'step="1" value="'+(ligne.actives||0)+'" '
+                  +'onchange="simSetActives(\''+ligne.id+'\',this.value)"/>'
+                  +'<em>'+simFmt(o.activation)+' à la validation</em></label>' : '')
+              +'</div>'
+              +'<div class="pf-tot"><span>'+(x&&x.tva?'Cette taille, TTC':'Cette taille')+'</span>'
+                +'<b>'+simFmt(x?x.total:0)+'</b></div>'
+            : '')
+        : '<div class="pf-vide">Aucune taille enregistrée — ajoute-la dans le catalogue</div>')
+      +(siennes.length>1
+        ? '<div class="pf-recap">'+siennes.map(function(y){
+            return '<span>'+y.l.n+' × $'+Math.round(y.o.taille/1000)+'K'
+              +(y.f.gamme?' <i>'+esc(y.f.gamme)+'</i>':'')+'</span>';
+          }).join('')+'<b>'+simFmt(totalF)+'</b></div>'
+        : '')
+    +'</div>';
+  }).join('');
+
+  /* ── Le panier, en une ligne par selection : un rappel, pas un tableur. ── */
   document.getElementById('sim-panier').innerHTML=
     (C.lignes.length
-      ? '<div class="sim-l sim-l-h"><span>Prop firm</span><span>Taille</span>'
-        +'<span title="Nombre de comptes">Nb</span>'
-        +'<span title="Resets attendus par compte">Resets</span>'
-        +'<span title="Comptes que tu comptes valider et activer">Activés</span>'
-        +'<span>Prix unitaire</span><span>Total</span><span></span></div>'
-        +C.lignes.map(function(x){
-          const l=x.l;
-          return '<div class="sim-l">'
-            +'<span><select class="sim-in" onchange="simSetFirm(\''+l.id+'\',this.value)">'
-              +opts.map(function(k){
-                return '<option value="'+k+'"'+(k===l.firm?' selected':'')+'>'
-                  +esc(firmeNom(C.cat[k]))+'</option>';
-              }).join('')+'</select></span>'
-            +'<span><select class="sim-in" onchange="simSetOffre(\''+l.id+'\',this.value)">'
-              +x.f.offres.map(function(o){
-                return '<option value="'+o.id+'"'+(o.id===l.offre?' selected':'')+'>$'
-                  +Math.round(o.taille/1000)+'K</option>';
-              }).join('')+'</select></span>'
-            +'<span><input class="sim-in num" type="number" min="1" step="1" value="'+l.n+'" '
-              +'onchange="simSetN(\''+l.id+'\',this.value)"/></span>'
-            +'<span><input class="sim-in num" type="number" min="0" step="1" value="'+(l.resets||0)+'" '
-              +'onchange="simSetResets(\''+l.id+'\',this.value)"/></span>'
-            +'<span>'+(Number(x.o.activation)>0
-              ? '<input class="sim-in num" type="number" min="0" max="'+l.n+'" step="1" value="'
-                +(l.actives||0)+'" onchange="simSetActives(\''+l.id+'\',this.value)"/>'
-              : '<em class="sim-na" title="Cette gamme n’a pas de frais d’activation">—</em>')+'</span>'
-            +'<span class="sim-pu">'+chFmt(x.pu)+(x.f.recurrent?'<em>/mois</em>':'')
-              +(x.pack?'<em class="sim-pack" title="Tarif de pack appliqué">pack</em>':'')+'</span>'
-            +'<span class="sim-tl">'+chFmt(x.total)+'</span>'
-            +'<span><button class="row-del" onclick="simDel(\''+l.id+'\')" title="Retirer">×</button></span>'
+      ? C.lignes.map(function(x){
+          return '<div class="sim-r">'
+            +'<span class="sim-r-n">'+x.l.n+' ×</span>'
+            +'<span class="sim-r-f">'+esc(firmeNom(x.f))+'</span>'
+            +'<span class="sim-r-t">$'+Math.round(x.o.taille/1000)+'K</span>'
+            +'<span class="sim-r-d">'+simFmt(x.pu)+(x.f.recurrent?'/mois':'')
+              +(x.resets?' · '+simFmt(x.resets)+' de resets':'')
+              +(x.activ?' · '+simFmt(x.activ)+' d’activation':'')
+              +(x.tva?' · TVA '+simFmt(x.tva):'')+'</span>'
+            +'<span class="sim-r-v">'+simFmt(x.total)+'</span>'
+            +'<button class="row-del" onclick="simQte(\''+x.l.firm+'\',\''+x.l.offre+'\',-99)">×</button>'
           +'</div>';
         }).join('')
-      : '<div class="tbl-empty">Panier vide — ajoute une ligne pour chiffrer un achat</div>')
+      : '<div class="tbl-empty">Panier vide — monte une quantité sur une carte</div>')
     +'<div class="sim-act">'
-      +'<button class="ledger-btn" onclick="simAdd()">+ Ligne</button>'
-      +(recur?'<label class="sim-mois">Pendant <input class="sim-in num" type="number" min="1" max="24" '
-        +'step="1" value="'+C.P.mois+'" onchange="simSetMois(this.value)"/> mois</label>':'')
-      +'<label class="sim-mois">TVA <input class="sim-in num" type="number" min="0" max="30" '
-        +'step="0.1" value="'+C.P.tva+'" onchange="simSetTva(this.value)"/> %</label>'
-      +(C.lignes.length?'<button class="ledger-btn" onclick="simVider()">Vider</button>':'')
+      +(recur?'<label class="sim-mois">Abonnements tenus pendant '
+        +'<input class="sim-in num" type="number" min="1" max="24" step="1" value="'+C.P.mois+'" '
+        +'onchange="simSetMois(this.value)"/> mois</label>':'')
+      +(C.lignes.length?'<button class="ledger-btn" style="margin-left:auto" '
+        +'onclick="simVider()">Vider le panier</button>':'')
     +'</div>';
 
   /* ── Ce que l'historique en dit. ── */
@@ -10889,12 +11245,12 @@ function renderSim(){
     const net=H.attendu-C.net;
     host.innerHTML=
       '<div class="sim-esp'+(net>=0?' ok':'')+'">'
-      +'<div class="sim-esp-l"><span>Coût du panier</span><b>'+chFmt(C.net)+'</b>'
+      +'<div class="sim-esp-l"><span>Coût du panier</span><b>'+simFmt(C.net)+'</b>'
         +(C.tva?'<em>TVA comprise</em>':'')+'</div>'
-      +'<div class="sim-esp-l"><span>Retour attendu</span><b>'+chFmt(H.attendu)+'</b>'
+      +'<div class="sim-esp-l"><span>Retour attendu</span><b>'+simFmt(H.attendu)+'</b>'
         +'<em>d’après ton historique</em></div>'
       +'<div class="sim-esp-l"><span>Espérance nette</span>'
-        +'<b class="'+(net>=0?'up':'down')+'">'+(net>=0?'+':'')+chFmt(net)+'</b>'
+        +'<b class="'+(net>=0?'up':'down')+'">'+(net>=0?'+':'')+simFmt(net)+'</b>'
         +'<em>'+(net>=0?'statistiquement rentable':'statistiquement perdant')+'</em></div>'
       +'</div>'
       +'<div class="sim-hyp'+(H.fiable?' ok':'')+'">'+H.reserve+'</div>'
@@ -10905,7 +11261,7 @@ function renderSim(){
             +'<span><em>achetés</em>'+x.achetes+'</span>'
             +'<span><em>validés</em>'+x.valides+' · '+Math.round(x.tauxValide)+' %</span>'
             +'<span><em>payés</em>'+x.payes+' · '+Math.round(x.tauxPaye)+' %</span>'
-            +'<span><em>par compte</em>'+chFmt(x.parCompte)+'</span>'
+            +'<span><em>par compte</em>'+simFmt(x.parCompte)+'</span>'
             +'<span class="'+(x.retour>=1?'up':'down')+'"><em>par $ dépensé</em>'
               +(x.retour==null?'—':x.retour.toFixed(2).replace('.',',')+' $')+'</span>'
           +'</div>';
@@ -10913,8 +11269,12 @@ function renderSim(){
         : '');
   }
 
-  /* ── Le catalogue, entierement modifiable. ── */
-  document.getElementById('sim-cat').innerHTML=opts.map(function(k){
+  /* ── Le catalogue, entierement modifiable. Range par enseigne puis par
+     gamme, comme les cartes, pour qu'on s'y retrouve entre les deux. ── */
+  const clefs=groupes.reduce(function(a,g){
+    return a.concat(g.gammes.map(function(x){return x.k}));
+  },[]);
+  document.getElementById('sim-cat').innerHTML=clefs.map(function(k){
     const f=C.cat[k];
     return '<div class="sim-f">'
       +'<div class="sim-f-h">'
@@ -10923,6 +11283,8 @@ function renderSim(){
           +'onchange="simSetRecur(\''+k+'\',this.checked)"/> prix mensuel</label>'
         +'<label class="sim-f-o">remise <input class="sim-in num" type="number" min="0" max="90" '
           +'step="1" value="'+f.remise+'" onchange="simSetRemise(\''+k+'\',this.value)"/> %</label>'
+        +'<label class="sim-f-o">TVA <input class="sim-in num" type="number" min="0" max="30" '
+          +'step="0.1" value="'+f.tva+'" onchange="simSetTva(\''+k+'\',this.value)"/> %</label>'
         +'<button class="row-del" onclick="simDelFirme(\''+k+'\')" title="Retirer cette gamme">×</button>'
       +'</div>'
       +(f.note?'<div class="sim-f-n">'+esc(f.note)+'</div>':'')
@@ -10952,37 +11314,9 @@ async function simPersist(f){
   await saveUserData(data);
   renderSim();
 }
-function simAdd(){
-  simPersist(function(d){
-    const k=Object.keys(d.catalogue)[0];
-    if(!k)return;
-    const o=d.catalogue[k].offres[0];
-    d.panier.lignes.push({id:uid(),firm:k,offre:o?o.id:'',n:1,resets:0});
-  });
-}
-function simDel(id){simPersist(function(d){
-  d.panier.lignes=d.panier.lignes.filter(function(x){return x.id!==id});
-})}
 function simVider(){simPersist(function(d){d.panier.lignes=[]})}
 function simSetMois(v){simPersist(function(d){
   d.panier.mois=Math.max(1,Math.min(24,parseInt(v,10)||1));
-})}
-function simSetTva(v){simPersist(function(d){
-  d.panier.tva=Math.max(0,Math.min(30,parseFloat(v)||0));
-})}
-function simSetFirm(id,v){simPersist(function(d){
-  const l=d.panier.lignes.find(function(x){return x.id===id}); if(!l)return;
-  l.firm=v;
-  // La taille choisie appartenait a l'ancienne enseigne : on reprend la premiere.
-  const o=d.catalogue[v]&&d.catalogue[v].offres[0];
-  l.offre=o?o.id:'';
-})}
-function simSetOffre(id,v){simPersist(function(d){
-  const l=d.panier.lignes.find(function(x){return x.id===id}); if(l)l.offre=v;
-})}
-function simSetN(id,v){simPersist(function(d){
-  const l=d.panier.lignes.find(function(x){return x.id===id});
-  if(l)l.n=Math.max(1,parseInt(v,10)||1);
 })}
 function simSetResets(id,v){simPersist(function(d){
   const l=d.panier.lignes.find(function(x){return x.id===id});
@@ -11021,6 +11355,174 @@ function simDelFirme(k){simPersist(function(d){
   delete d.catalogue[k];
   d.panier.lignes=d.panier.lignes.filter(function(l){return l.firm!==k});
 })}
+
+/* ══════════════════════════════════════════════════════════════════
+   DEUX OUTILS SOUS LA MAIN — convertisseur et calculatrice
+   On calcule tout le temps dans ce metier : combien font 449 dollars en
+   euros, combien coutent trois resets a 85. Ouvrir une autre application
+   pour ca coupe le geste. Ces deux-la vivent dans un panneau qui s'ouvre
+   au clavier et se ferme a l'echappe.
+   ══════════════════════════════════════════════════════════════════ */
+var outilMode='conv';
+function outilOuvrir(mode){
+  outilMode=mode||'conv';
+  const ov=document.getElementById('outil-overlay');
+  outilRendre();
+  ov.classList.add('on');
+  setTimeout(function(){
+    const f=document.getElementById(outilMode==='conv'?'outil-usd':'outil-exp');
+    if(f){f.focus();f.select&&f.select()}
+  },40);
+}
+function outilFermer(){document.getElementById('outil-overlay').classList.remove('on')}
+function outilOnglet(m){outilMode=m;outilRendre();
+  const f=document.getElementById(m==='conv'?'outil-usd':'outil-exp');
+  if(f)f.focus();
+}
+function outilTaux(){
+  const d=getUserData();
+  if(!d)return B30_TAUX_DEFAUT;
+  return Number(ensureBefore30Shape(d).before30.taux)||B30_TAUX_DEFAUT;
+}
+function outilRendre(){
+  document.getElementById('outil-tabs').innerHTML=
+    [['conv','Convertisseur','⇄'],['calc','Calculatrice','=']].map(function(t){
+      return '<button class="outil-tab'+(outilMode===t[0]?' on':'')+'" '
+        +'onclick="outilOnglet(\''+t[0]+'\')"><i>'+t[2]+'</i> '+t[1]+'</button>';
+    }).join('');
+  const body=document.getElementById('outil-body');
+  if(outilMode==='conv'){
+    const t=outilTaux();
+    body.innerHTML=
+      '<div class="cv">'
+      +'<label class="cv-f"><span>Dollars</span>'
+        +'<div class="cv-in"><b>$</b><input id="outil-usd" type="text" inputmode="decimal" '
+          +'placeholder="0" oninput="outilConv(\'usd\')"/></div></label>'
+      +'<div class="cv-eq">⇄</div>'
+      +'<label class="cv-f"><span>Euros</span>'
+        +'<div class="cv-in"><b>€</b><input id="outil-eur" type="text" inputmode="decimal" '
+          +'placeholder="0" oninput="outilConv(\'eur\')"/></div></label>'
+      +'</div>'
+      +'<div class="cv-taux">1 € = <input id="outil-rate" class="sim-in num" type="number" '
+        +'min="0.1" max="10" step="0.001" value="'+t+'" onchange="outilSetTaux(this.value)"/> $'
+        +'<em>le même taux que Before 30 — le changer ici le change partout</em></div>'
+      +'<div class="cv-rap" id="outil-rap"></div>';
+    outilConv('usd');
+  }else{
+    body.innerHTML=
+      '<div class="ca">'
+      +'<input id="outil-exp" type="text" class="ca-exp" placeholder="85 × 3 + 59" '
+        +'oninput="outilCalc()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();outilGarder()}"/>'
+      +'<div class="ca-res" id="outil-res">—</div>'
+      +'</div>'
+      +'<div class="ca-pad">'+
+        ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','%','+']
+        .map(function(c){
+          const op='÷×−+%'.indexOf(c)>=0;
+          return '<button class="ca-k'+(op?' op':'')+'" onclick="outilTape(\''+c+'\')">'+c+'</button>';
+        }).join('')
+      +'<button class="ca-k eff" onclick="outilTape(\'\\b\')">←</button>'
+      +'<button class="ca-k eff" onclick="outilTape(\'C\')">C</button>'
+      +'<button class="ca-k eg" onclick="outilGarder()">=</button>'
+      +'</div>'
+      +'<div class="ca-hist" id="outil-hist"></div>';
+    outilCalc(); outilHist();
+  }
+}
+/* ── Le convertisseur. Les deux sens, en meme temps : on tape d'un cote,
+   l'autre suit. ── */
+function outilNombre(v){
+  const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));
+  return isFinite(n)?n:null;
+}
+function outilConv(source){
+  const t=outilTaux();
+  const usd=document.getElementById('outil-usd'), eur=document.getElementById('outil-eur');
+  if(!usd||!eur)return;
+  const fmt=function(n){return n.toLocaleString('fr-FR',{maximumFractionDigits:2})};
+  if(source==='usd'){
+    const n=outilNombre(usd.value);
+    eur.value=n==null?'':fmt(n/t);
+  }else{
+    const n=outilNombre(eur.value);
+    usd.value=n==null?'':fmt(n*t);
+  }
+  // Quelques repères pour que le chiffre veuille dire quelque chose.
+  const n=outilNombre(usd.value);
+  const rap=document.getElementById('outil-rap');
+  if(!rap)return;
+  if(n==null||!n){rap.innerHTML='';return}
+  const e=n/t;
+  const F=(typeof before30Flux==='function')?(function(){try{return before30Flux()}catch(_){return null}})():null;
+  const jour=(F&&F.sortieM>0)?F.sortieM/30.44:0;
+  rap.innerHTML='<span>'+chFmt(n)+' font <b>'+eurC(e)+'</b></span>'
+    +(jour?'<span>soit <b>'+(e/jour).toFixed(1).replace('.',',')+' jours</b> de ta vie</span>':'');
+}
+async function outilSetTaux(v){
+  const t=parseFloat(v);
+  if(!(t>0))return;
+  const data=ensureBefore30Shape(getUserData());
+  data.before30.taux=t;
+  await saveUserData(data);
+  outilConv('usd');
+}
+/* ── La calculatrice. L'expression est validee caractere par caractere
+   avant d'etre evaluee : seuls des chiffres et des operateurs passent, donc
+   rien d'autre qu'un calcul ne peut s'y glisser. ── */
+var outilHistorique=[];
+function outilEval(txt){
+  var e=String(txt||'').replace(/[×x]/g,'*').replace(/÷/g,'/')
+    .replace(/[−–]/g,'-').replace(/\s/g,'').replace(/,/g,'.');
+  if(!e)return null;
+  // « 20% » vaut un cinquieme, pas un modulo : c'est ce qu'on attend en tapant.
+  e=e.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+  if(!/^[0-9+\-*/().]+$/.test(e))return null;
+  if(/[+\-*/.]{3,}/.test(e))return null;
+  try{
+    const r=Function('"use strict";return ('+e+')')();
+    return (typeof r==='number'&&isFinite(r))?r:null;
+  }catch(_){return null}
+}
+function outilCalc(){
+  const exp=document.getElementById('outil-exp'), res=document.getElementById('outil-res');
+  if(!exp||!res)return;
+  const r=outilEval(exp.value);
+  res.textContent=r==null?(exp.value.trim()?'—':'—')
+    :r.toLocaleString('fr-FR',{maximumFractionDigits:6});
+  res.className='ca-res'+(r==null&&exp.value.trim()?' ko':'');
+}
+function outilTape(c){
+  const exp=document.getElementById('outil-exp');
+  if(!exp)return;
+  if(c==='C')exp.value='';
+  else if(c==='\b')exp.value=exp.value.slice(0,-1);
+  else exp.value+=c;
+  exp.focus(); outilCalc();
+}
+function outilGarder(){
+  const exp=document.getElementById('outil-exp');
+  const r=outilEval(exp.value);
+  if(r==null)return;
+  outilHistorique.unshift({e:exp.value.trim(),r:r});
+  if(outilHistorique.length>8)outilHistorique.pop();
+  exp.value=String(r).replace('.',',');
+  outilCalc(); outilHist(); exp.focus();
+}
+function outilHist(){
+  const h=document.getElementById('outil-hist');
+  if(!h)return;
+  h.innerHTML=outilHistorique.length
+    ? outilHistorique.map(function(x){
+        return '<div class="ca-h" onclick="outilReprendre(\''+esc(String(x.r))+'\')">'
+          +'<span>'+esc(x.e)+'</span><b>'
+          +x.r.toLocaleString('fr-FR',{maximumFractionDigits:6})+'</b></div>';
+      }).join('')
+    : '<div class="ca-h-vide">Entrée valide le calcul et le garde ici</div>';
+}
+function outilReprendre(v){
+  const exp=document.getElementById('outil-exp');
+  if(exp){exp.value=String(v).replace('.',',');exp.focus();outilCalc()}
+}
 
 async function openDoc(id){
   const blob=await vaultGet(id);
@@ -15066,6 +15568,23 @@ function jumpWeek(iso){
     const k=e.key;
     if((e.metaKey||e.ctrlKey)&&(k==='k'||k==='K')){e.preventDefault();
       pal.classList.contains('on')?fermerPalette():ouvrirPalette();return}
+    /* Les deux outils. ⌘D n'a pas d'usage ici, il se prend sans scrupule.
+       ⌘C est autre chose : c'est le raccourci de la copie, et le detourner
+       casserait le geste le plus courant qui soit. On ne l'attrape donc que
+       lorsqu'il n'y a rien a copier — ni selection, ni champ de saisie
+       actif. Des qu'une selection existe, la copie reprend ses droits. */
+    const ov=document.getElementById('outil-overlay');
+    if((e.metaKey||e.ctrlKey)&&(k==='d'||k==='D')){e.preventDefault();
+      ov.classList.contains('on')&&outilMode==='conv'?outilFermer():outilOuvrir('conv');return}
+    if((e.metaKey||e.ctrlKey)&&(k==='c'||k==='C')){
+      const sel=String((window.getSelection&&window.getSelection().toString())||'');
+      const el=document.activeElement, tag=el&&el.tagName;
+      const saisie=tag==='INPUT'||tag==='TEXTAREA'||(el&&el.isContentEditable);
+      if(sel.trim()||saisie)return;          // il y a quelque chose a copier
+      e.preventDefault();
+      ov.classList.contains('on')&&outilMode==='calc'?outilFermer():outilOuvrir('calc');return;
+    }
+    if(ov.classList.contains('on')&&k==='Escape'){e.preventDefault();outilFermer();return}
     if(pal.classList.contains('on')){
       if(k==='Escape'){e.preventDefault();fermerPalette()}
       else if(k==='ArrowDown'){e.preventDefault();sel=Math.min((items._v||[]).length-1,sel+1);dessine()}
