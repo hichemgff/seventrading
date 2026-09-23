@@ -4227,6 +4227,43 @@ input[type=date][type=date][type=date]:hover{
 .tv-c-r b{font-family:'Share Tech Mono',monospace;font-weight:400;font-size:15px;color:var(--white);
   min-width:62px;text-align:right;letter-spacing:-.2px}
 
+/* ─── L'accueil : le calendrier à gauche, ce qu'on vise à droite ─── */
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:22px;align-items:start;
+  margin-bottom:8px}
+.home-cal,.home-side{min-width:0}
+.home-cal .per-bar{margin-bottom:12px}
+.home-cal .cal-wrap{margin-bottom:12px}
+.home-side .section-title{margin-top:0}
+.home-side .hobj{margin-bottom:26px}
+/* Quatre mesures dans une colonne étroite : deux par deux, jamais en file. */
+.hside-kpi{grid-template-columns:1fr 1fr!important;gap:10px!important}
+.hside-kpi .kpi{padding:14px 15px!important}
+.hside-kpi .kpi-val{font-size:21px!important;margin-top:7px!important}
+.hside-kpi .kpi-sub{font-size:9.5px!important;margin-top:5px!important}
+@media(max-width:1320px){
+  .home-grid{grid-template-columns:1fr;gap:6px}
+  .home-side .section-title{margin-top:30px}
+}
+/* ─── Le filtre de période ─── */
+.hfil{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 26px;padding:11px 14px;
+  border:1px solid var(--hud-border);border-radius:3px;
+  background:linear-gradient(168deg,rgba(19,16,11,.94),rgba(7,6,5,.96))}
+.hfil-t{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.2px;
+  color:var(--muted);text-transform:uppercase}
+.hfil-b{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border:1px solid var(--hud-border);
+  border-radius:3px;background:rgba(0,0,0,.4)}
+.hfil-p{font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:7px 12px;border:0;border-radius:2px;cursor:pointer;
+  background:transparent;color:var(--muted);transition:all .18s}
+.hfil-p:hover{color:var(--gold-lit)}
+.hfil-p.on{background:rgba(212,175,55,.14);color:var(--gold-lit)}
+.hfil-d{display:flex;align-items:center;gap:7px}
+.hfil-d em{font-style:normal;color:var(--muted);font-size:11px}
+.hfil-d input{background:rgba(0,0,0,.4);border:1px solid var(--hud-border);border-radius:2px;
+  color:var(--white);font-family:'Share Tech Mono',monospace;font-size:11.5px;padding:7px 9px}
+.hfil-r{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--gold-lit)}
+@media(max-width:700px){.hfil-r{margin-left:0}}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(212,175,55,.42);border-radius:3px;padding:10px 12px;
@@ -4525,10 +4562,22 @@ input[type=date][type=date][type=date]:hover{
         <div class="home-date" id="home-date">—</div>
       </div>
       <div class="home-net">
-        <div class="home-net-lbl">Bénéfice net global</div>
+        <div class="home-net-lbl" id="h-net-global-lbl">Bénéfice net global</div>
         <div class="home-net-val" id="h-net-global">—</div>
         <div class="home-net-sub" id="h-net-global-sub">Payouts encaissés − dépenses</div>
       </div>
+    </div>
+
+    <!-- La période que lit tout l'accueil : les jalons, l'argent réel, le flux. -->
+    <div class="hfil">
+      <span class="hfil-t">Période</span>
+      <div class="hfil-b" id="hfil-b"></div>
+      <span class="hfil-d">
+        <input type="date" id="hfil-de" onchange="homeFiltrePerso()" title="Depuis"/>
+        <em>→</em>
+        <input type="date" id="hfil-a" onchange="homeFiltrePerso()" title="Jusqu'à"/>
+      </span>
+      <span class="hfil-r" id="hfil-lbl">—</span>
     </div>
 
     <div class="section-title">Suivi du Jour</div>
@@ -4546,52 +4595,76 @@ input[type=date][type=date][type=date]:hover{
       <div class="kpi">
         <div class="kpi-lbl">Challenges Validés</div>
         <div class="kpi-val green" id="h-pass">—</div>
-        <div class="kpi-sub" id="h-pass-sub">Ce mois</div>
+        <div class="kpi-sub" id="h-pass-sub">—</div>
       </div>
       <div class="kpi" style="cursor:pointer" onclick="openPhase('challenge')">
         <div class="kpi-lbl">Comptes Cramés</div>
         <div class="kpi-val" id="h-blown">—</div>
-        <div class="kpi-sub" id="h-blown-sub">Ce mois</div>
+        <div class="kpi-sub" id="h-blown-sub">—</div>
       </div>
     </div>
 
-    <div class="section-title">Objectifs de la Semaine
-      <span class="sec-count" id="h-objw-count">0</span>
-      <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
-    </div>
-    <div class="hobj" id="h-objw"></div>
+    <!-- Le calendrier à gauche, ce qu'on vise et ce qu'on a à droite. -->
+    <div class="home-grid">
+      <section class="home-cal">
+        <div class="section-title">Calendrier</div>
+        <div class="per-bar">
+          <button class="per-nav" onclick="shiftCal(-1)" title="Mois précédent">‹</button>
+          <div class="per-lbl"><b id="hcal-lbl">—</b><span id="hcal-tag"></span></div>
+          <button class="per-nav" onclick="shiftCal(1)" title="Mois suivant">›</button>
+          <button class="per-now" onclick="resetCal()">Ce mois</button>
+          <button class="per-now" style="margin-left:auto" onclick="switchView('calendar')">Tout voir ▸</button>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-head">
+            <div class="cal-wk">Sem.</div>
+            <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+          </div>
+          <div id="hcal-grid"></div>
+        </div>
+        <div class="cal-sum" id="hcal-sum"></div>
+      </section>
 
-    <div class="section-title">Objectifs du Mois
-      <span class="sec-count" id="h-obj-count">0</span>
-      <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
-    </div>
-    <div class="hobj" id="h-obj"></div>
+      <aside class="home-side">
+        <div class="section-title">Objectifs de la Semaine
+          <span class="sec-count" id="h-objw-count">0</span>
+          <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
+        </div>
+        <div class="hobj" id="h-objw"></div>
 
-    <div class="section-title">Argent Réel — Dépenses & Payouts</div>
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-lbl">Net du Mois</div>
-        <div class="kpi-val" id="h-net-month">—</div>
-        <div class="kpi-sub" id="h-net-month-sub">—</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Payouts Encaissés</div>
-        <div class="kpi-val green" id="h-pay">—</div>
-        <div class="kpi-sub" id="h-pay-sub">—</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Dépenses</div>
-        <div class="kpi-val red" id="h-dep">—</div>
-        <div class="kpi-sub" id="h-dep-sub">—</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Seuil de Rentabilité</div>
-        <div class="kpi-val" id="h-be">—</div>
-        <div class="kpi-sub" id="h-be-sub">—</div>
-      </div>
+        <div class="section-title">Objectifs du Mois
+          <span class="sec-count" id="h-obj-count">0</span>
+          <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
+        </div>
+        <div class="hobj" id="h-obj"></div>
+
+        <div class="section-title">Argent Réel — Dépenses &amp; Payouts</div>
+        <div class="kpi-grid hside-kpi">
+          <div class="kpi">
+            <div class="kpi-lbl" id="h-net-month-lbl">Net de la Période</div>
+            <div class="kpi-val" id="h-net-month">—</div>
+            <div class="kpi-sub" id="h-net-month-sub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Payouts Encaissés</div>
+            <div class="kpi-val green" id="h-pay">—</div>
+            <div class="kpi-sub" id="h-pay-sub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Dépenses</div>
+            <div class="kpi-val red" id="h-dep">—</div>
+            <div class="kpi-sub" id="h-dep-sub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Seuil de Rentabilité</div>
+            <div class="kpi-val" id="h-be">—</div>
+            <div class="kpi-sub" id="h-be-sub">—</div>
+          </div>
+        </div>
+      </aside>
     </div>
 
-    <div class="section-title">Flux — Payouts, Dépenses & Net Cumulé</div>
+    <div class="section-title">Flux — Payouts, Dépenses &amp; Net Cumulé</div>
     <div class="chart-card"><div id="h-spark"></div></div>
 
     <div class="section-title">Comptes en Cours <span class="sec-count" id="h-acc-count">0</span></div>
@@ -12835,11 +12908,92 @@ function dailyObjectiveOf(acc){
   const n=(pd.days&&pd.days.length)||1;
   return Math.round((Number(pd.target)||0)/n);
 }
+/* ─── La période que lit l'accueil ───────────────────────────────────────
+   Trois blocs répondent à « combien » : les jalons du Suivi du jour, l'argent
+   réel, et le flux. Sans borne, ils répondaient chacun sur un horizon
+   différent — le mois pour les uns, tout l'historique pour les autres — et
+   deux chiffres voisins ne parlaient pas de la même chose. Ils partagent
+   maintenant une seule période, choisie en haut de la page.
+
+   Ce qui relève du jour — le P&L de la séance, les comptes actifs — n'en
+   dépend pas : ce sont des faits d'aujourd'hui, pas des cumuls. */
+const H_PRESETS=[
+  {id:'mois', lbl:'Ce mois'},
+  {id:'30',   lbl:'30 jours'},
+  {id:'90',   lbl:'90 jours'},
+  {id:'annee',lbl:'Cette année'},
+  {id:'tout', lbl:'Tout'}
+];
+var homeFiltre={mode:'tout',de:'',a:''};
+try{
+  const v=JSON.parse(localStorage.getItem('jd-home-filtre')||'null');
+  if(v&&typeof v==='object'&&v.mode)homeFiltre=v;
+}catch(_){}
+function homeFiltreGarder(){
+  try{localStorage.setItem('jd-home-filtre',JSON.stringify(homeFiltre))}catch(_){}
+}
+function homeRecule(n){
+  const d=new Date(); d.setDate(d.getDate()-(n-1));
+  return isoDay(d);
+}
+function homeRange(){
+  const t=todayISO();
+  switch(homeFiltre.mode){
+    case 'mois':  return {de:t.slice(0,7)+'-01',a:t,label:monthLabel(t.slice(0,7))};
+    case '30':    return {de:homeRecule(30),a:t,label:'30 derniers jours'};
+    case '90':    return {de:homeRecule(90),a:t,label:'90 derniers jours'};
+    case 'annee': return {de:t.slice(0,4)+'-01-01',a:t,label:'Année '+t.slice(0,4)};
+    case 'perso': {
+      const de=homeFiltre.de||'', a=homeFiltre.a||'';
+      return {de:de,a:a,label:(de?poDate(de):'origine')+' → '+(a?poDate(a):"aujourd'hui")};
+    }
+    default:      return {de:'',a:'',label:'Tout l\'historique'};
+  }
+}
+function homeDansRange(iso,R){
+  const k=String(iso||'').slice(0,10);
+  if(!k)return false;
+  if(R.de&&k<R.de)return false;
+  if(R.a&&k>R.a)return false;
+  return true;
+}
+function homeFiltreMode(m){
+  homeFiltre.mode=m;
+  homeFiltreGarder();
+  renderHome();
+}
+/* Saisir une date bascule en période personnalisée : on ne demande pas de
+   cliquer d'abord sur un bouton pour avoir le droit de choisir ses bornes. */
+function homeFiltrePerso(){
+  const de=document.getElementById('hfil-de'), a=document.getElementById('hfil-a');
+  homeFiltre.mode='perso';
+  homeFiltre.de=de?de.value:'';
+  homeFiltre.a=a?a.value:'';
+  homeFiltreGarder();
+  renderHome();
+}
+function homeFiltreRendre(R){
+  const host=document.getElementById('hfil-b');
+  if(host)host.innerHTML=H_PRESETS.map(function(p){
+    return '<button type="button" class="hfil-p'+(homeFiltre.mode===p.id?' on':'')+'" '
+      +'aria-pressed="'+(homeFiltre.mode===p.id)+'" onclick="homeFiltreMode(\''+p.id+'\')">'
+      +esc(p.lbl)+'</button>';
+  }).join('');
+  const de=document.getElementById('hfil-de'), a=document.getElementById('hfil-a');
+  // Les deux champs montrent toujours les bornes réelles, même issues d'un
+  // bouton : on voit ce qu'on filtre, on n'a pas à le déduire.
+  if(de&&document.activeElement!==de)de.value=R.de||'';
+  if(a&&document.activeElement!==a)a.value=R.a||'';
+  setTxt('hfil-lbl',R.label);
+}
+
 function renderHome(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  const today=isoDay(new Date()), mk=today.slice(0,7);
+  const today=isoDay(new Date());
   const accs=data.accounts||{};
   const active=Object.entries(accs).filter(function(e){return (e[1].state||'active')==='active'});
+  const R=homeRange();
+  homeFiltreRendre(R);
 
   document.getElementById('home-hello').textContent='Bonjour'+(currentUser&&currentUser.email?', '+currentUser.email.split('@')[0]:'');
   document.getElementById('home-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -12876,42 +13030,45 @@ function renderHome(){
   document.getElementById('h-acc-sub').textContent=nbC+' challenge'+(nbC>1?'s':'')+' · '+nbF+' financé'+(nbF>1?'s':'');
 
   const passedM=Object.values(accs).filter(function(a){
-    return a.passedAt&&milestoneOK(a.passedAt)&&a.passedAt.slice(0,7)===mk}).length;
+    return a.passedAt&&milestoneOK(a.passedAt)&&homeDansRange(a.passedAt,R)}).length;
   document.getElementById('h-pass').textContent=passedM;
+  setTxt('h-pass-sub',R.label);
 
-  // Le pendant des challenges valides : ce que le mois a coute en comptes.
+  // Le pendant des challenges valides : ce que la periode a coute en comptes.
   const blownM=Object.values(accs).filter(function(a){
-    return a.blownAt&&milestoneOK(a.blownAt)&&a.blownAt.slice(0,7)===mk}).length;
+    return a.blownAt&&milestoneOK(a.blownAt)&&homeDansRange(a.blownAt,R)}).length;
   const bl=document.getElementById('h-blown');
   bl.textContent=blownM;
   bl.className='kpi-val '+(blownM?'red':'');
   document.getElementById('h-blown-sub').textContent=(passedM+blownM)
-    ? 'Ce mois · '+Math.round(passedM/(passedM+blownM)*100)+' % de réussite'
-    : 'Ce mois';
+    ? R.label+' · '+Math.round(passedM/(passedM+blownM)*100)+' % de réussite'
+    : R.label;
 
   // ─── Argent réel ───
-  const exp=data.accounting.expenses, pay=data.accounting.payouts;
+  const expT=data.accounting.expenses, payT=data.accounting.payouts;
+  const exp=expT.filter(function(x){return homeDansRange(x.date,R)});
+  const pay=payT.filter(function(x){return homeDansRange(x.date,R)});
   const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
-  const inMonth=function(l){return l.filter(function(x){return (x.date||'').slice(0,7)===mk})};
-  const payAll=tot(pay,'amount'), depAll=tot(exp,'price');
-  const payM=tot(inMonth(pay),'amount'), depM=tot(inMonth(exp),'price');
-  const netAll=payAll-depAll, netM=payM-depM;
+  const payP=tot(pay,'amount'), depP=tot(exp,'price'), netP=payP-depP;
 
   const ng=document.getElementById('h-net-global');
-  ng.textContent=money(netAll);
-  ng.className='home-net-val '+(netAll>=0?'green':'red');
-  document.getElementById('h-net-global-sub').textContent=money(payAll)+' encaissés − '+money(depAll)+' dépensés';
+  ng.textContent=money(netP);
+  ng.className='home-net-val '+(netP>=0?'green':'red');
+  setTxt('h-net-global-lbl',homeFiltre.mode==='tout'?'Bénéfice net global':'Bénéfice net · '+R.label);
+  document.getElementById('h-net-global-sub').textContent=money(payP)+' encaissés − '+money(depP)+' dépensés';
 
-  paint('h-net-month',netM);
-  document.getElementById('h-net-month-sub').textContent=money(payM)+' − '+money(depM);
-  document.getElementById('h-pay').textContent=money(payAll);
-  document.getElementById('h-pay-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'')+' · '+money(payM)+' ce mois';
-  document.getElementById('h-dep').textContent=money(depAll);
-  document.getElementById('h-dep-sub').textContent=exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':'')+' · '+money(depM)+' ce mois';
-  document.getElementById('h-be').textContent=netAll>=0?'Atteint':money(-netAll);
-  document.getElementById('h-be-sub').textContent=netAll>=0?'Tu es en bénéfice':'Reste à encaisser';
+  paint('h-net-month',netP);
+  setTxt('h-net-month-lbl',homeFiltre.mode==='tout'?'Net Global':'Net de la Période');
+  document.getElementById('h-net-month-sub').textContent=money(payP)+' − '+money(depP);
+  document.getElementById('h-pay').textContent=money(payP);
+  document.getElementById('h-pay-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'')+' · '+R.label;
+  document.getElementById('h-dep').textContent=money(depP);
+  document.getElementById('h-dep-sub').textContent=exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':'')+' · '+R.label;
+  document.getElementById('h-be').textContent=netP>=0?'Atteint':money(-netP);
+  document.getElementById('h-be-sub').textContent=netP>=0?'Tu es en bénéfice':'Reste à encaisser';
 
   renderHomeGoals();
+  renderHomeCal();
   // La courbe d'accueil suit l'argent reel, pas le P&L des comptes.
   renderChart(exp,pay,'h-spark');
   renderHomeAccounts(active);
@@ -15923,22 +16080,30 @@ function shiftCal(dir){
   const k=calKey(); var y=+k.slice(0,4), m=+k.slice(5,7)+dir;
   if(m<1){m=12;y--} if(m>12){m=1;y++}
   calMonth=y+'-'+String(m).padStart(2,'0');
-  renderCalendar();
+  renderCalendar();renderHomeCal();
 }
-function resetCal(){calMonth=null;renderCalendar()}
+function resetCal(){calMonth=null;renderCalendar();renderHomeCal()}
 function isoWeekNo(iso){
   const d=new Date(iso+'T00:00:00');
   const t=new Date(d.valueOf()); t.setDate(t.getDate()-((d.getDay()+6)%7)+3);
   const f=new Date(t.getFullYear(),0,4);
   return 1+Math.round(((t-f)/86400000-3+((f.getDay()+6)%7))/7);
 }
-function renderCalendar(){
+/* Le calendrier se rend maintenant dans deux hôtes : sa propre page et
+   l'accueil. Plutôt qu'une copie qui finirait par diverger, les identifiants
+   des quatre boîtes qu'il remplit prennent un préfixe. Le mois affiché reste
+   commun aux deux — c'est la même notion de « mois courant », et la voir
+   bouger d'un côté sans l'autre serait déroutant. */
+function renderCalendar(){calRendre('cal')}
+function renderHomeCal(){if(document.getElementById('hcal-grid'))calRendre('hcal')}
+function calRendre(pre){
   const k=calKey(), y=+k.slice(0,4), m=+k.slice(5,7);
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  document.getElementById('cal-lbl').textContent=monthLabel(k);
+  const lbl=document.getElementById(pre+'-lbl');
+  if(lbl)lbl.textContent=monthLabel(k);
   const isNow=k===todayISO().slice(0,7);
-  const tag=document.getElementById('cal-tag');
-  tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':'';
+  const tag=document.getElementById(pre+'-tag');
+  if(tag){tag.textContent=isNow?'en cours':''; tag.className=isNow?'per-now-tag':''}
 
   // Le total du jour, et le detail ligne a ligne qui le compose : chaque
   // montant dit de quel compte il vient, sur tous les mois tenus.
@@ -16019,9 +16184,13 @@ function renderCalendar(){
     html+='</div>';
     if(cur>last&&((cur.getDay()+6)%7)===0)break;
   }
-  document.getElementById('cal-grid').innerHTML=html;
+  const grille=document.getElementById(pre+'-grid');
+  if(!grille)return;
+  grille.innerHTML=html;
   const net=mPay-mDep;
-  document.getElementById('cal-sum').innerHTML=
+  const som=document.getElementById(pre+'-sum');
+  if(!som)return;
+  som.innerHTML=
     '<div class="cal-s"><b>'+monthLabel(k)+'</b></div>'+
     '<div class="cal-s"><span>Jours avec mouvement</span><b>'+mDays+'</b></div>'+
     '<div class="cal-s"><span>Payouts</span><b class="up">'+money(mPay)+'</b></div>'+
