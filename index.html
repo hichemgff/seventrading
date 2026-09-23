@@ -3446,9 +3446,14 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 /* ─── Les cartes : une par enseigne. On y choisit la gamme, la taille et
    la quantite, et le prix suit sous les doigts. Rien a valider : monter
    une quantite suffit a remplir le panier. ─── */
+/* Toutes les cartes a la meme hauteur : « grid-auto-rows:1fr » egalise
+   les lignes entre elles, « stretch » etire chaque carte sur la hauteur de
+   sa ligne. Sans les deux, une carte aux options ouvertes depasserait ses
+   voisines et la grille se lirait en dents de scie. */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;
-  align-items:start;margin-bottom:30px}
+  align-items:stretch;grid-auto-rows:1fr;margin-bottom:30px}
 .pf{border:1px solid var(--hud-border);border-radius:4px;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
   background:linear-gradient(158deg,rgba(18,15,11,.96),rgba(7,6,5,.97));
   transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out),transform .25s var(--e-out)}
 .pf::after{content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;
@@ -3518,18 +3523,21 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 .pf-opt em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
   letter-spacing:0;text-transform:none;color:rgba(232,222,196,.3)}
 .pf-tot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  margin:15px 17px 0;padding:12px 0 15px;border-top:1px solid rgba(212,175,55,.18)}
+  margin:15px 17px 0;padding:12px 0 15px;border-top:1px solid rgba(212,175,55,.18);
+  margin-top:auto}
 .pf-tot span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
   text-transform:uppercase;color:var(--muted)}
 .pf-tot b{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:400;color:var(--gold-lit)}
-.pf-recap{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 17px 15px;
+.pf-prix:last-child{padding-bottom:18px}
+.pf-recap{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:auto 17px 15px;
   padding-top:11px;border-top:1px solid rgba(255,255,255,.055);
   font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
 .pf-recap span{border:1px solid var(--hud-border2);border-radius:2px;padding:2px 7px}
 .pf-recap i{font-style:normal;color:rgba(232,222,196,.28)}
 .pf-recap b{margin-left:auto;font-weight:400;color:var(--gold-lit);font-size:12px}
-.pf-vide{padding:18px 17px;font-family:'Share Tech Mono',monospace;font-size:10.5px;
-  color:rgba(232,222,196,.3)}
+.pf-vide{margin-top:auto;padding:18px 17px;font-family:'Share Tech Mono',monospace;
+  font-size:10.5px;color:rgba(232,222,196,.3)}
+.pf-tot+.pf-recap{margin-top:0}
 /* Le rappel du panier : une ligne par selection, pas un tableur. */
 .sim-r{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 17px;
   border-bottom:1px solid rgba(255,255,255,.045);font-family:'Share Tech Mono',monospace;font-size:12px}
