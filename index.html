@@ -3369,6 +3369,61 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   color:var(--muted);text-transform:uppercase}
 .sim-tot-d b{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:400;color:var(--text)}
 .sim-tot-d.ok b{color:#2DD4BF}
+/* ─── Les champs date et nombre, habilles maison ───
+   Le selecteur du navigateur et ses fleches sont dessines par le systeme :
+   gris, arrondis, etrangers au reste. On les efface et on peint les
+   notres dans le fond du champ — aucun enrobage, donc aucune mise en page
+   touchee. */
+input[type=number].num,input[type=number]{
+  -moz-appearance:textfield;
+  /* Deux chevrons dores, l'un au-dessus de l'autre, colles a droite. */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;
+  padding-right:26px!important}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;display:none}
+input[type=number]:hover{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Le champ date : l'icone du navigateur disparait, la notre prend sa place. */
+input[type=date]::-webkit-calendar-picker-indicator{opacity:0;display:none}
+input[type=date]{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23D4AF37' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  padding-right:28px!important;cursor:pointer}
+input[type=date]:hover{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23F3DC8A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* Le panneau du calendrier. */
+.cal-pop{position:absolute;z-index:3000;display:none;width:258px;padding:12px;
+  border:1px solid rgba(212,175,55,.45);border-radius:4px;
+  background:linear-gradient(168deg,rgba(20,17,12,.995),rgba(6,5,4,.995));
+  box-shadow:0 22px 60px rgba(0,0,0,.72),0 0 38px rgba(212,175,55,.13)}
+.cal-pop.on{display:block;animation:jd-rise .18s var(--e-out)}
+.cal-pop-h{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.cal-pop-t{flex:1;text-align:center;font-family:var(--font-display);font-size:10.5px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-lit)}
+.cal-pop-nav{width:26px;height:26px;border-radius:2px;background:rgba(0,0,0,.35);
+  border:1px solid var(--hud-border2);color:var(--gold);cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:15px;line-height:1;transition:all .15s}
+.cal-pop-nav:hover{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.5);color:var(--gold-lit)}
+.cal-pop-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-pop-sem span{text-align:center;font-family:var(--font-ui);font-size:8px;font-weight:600;
+  letter-spacing:1px;color:rgba(232,222,196,.3)}
+.cal-pop-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-pop-d{height:30px;border-radius:2px;background:transparent;border:1px solid transparent;
+  color:rgba(232,222,196,.72);cursor:pointer;font-family:'Share Tech Mono',monospace;
+  font-size:12px;transition:all .13s}
+.cal-pop-d:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.4);color:var(--gold-lit)}
+.cal-pop-d.hors{color:rgba(232,222,196,.2)}
+.cal-pop-d.auj{border-color:rgba(212,175,55,.42)}
+.cal-pop-d.on{background:var(--gold-grad);border-color:var(--gold);color:#0a0806;font-weight:700}
+.cal-pop-f{display:flex;gap:8px;margin-top:11px;padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.06)}
+.cal-pop-f button{flex:1;padding:7px;border-radius:2px;background:rgba(0,0,0,.3);
+  border:1px solid var(--hud-border2);color:rgba(232,222,196,.5);cursor:pointer;
+  font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;transition:all .15s}
+.cal-pop-f button:hover{border-color:rgba(212,175,55,.45);color:var(--gold-lit)}
+
 /* ─── Deux outils sous la main : convertisseur et calculatrice. ─── */
 .outil-overlay{position:fixed;inset:0;z-index:2200;display:none;align-items:flex-start;
   justify-content:center;padding:14vh 20px 20px;background:rgba(2,2,2,.78);
@@ -11253,6 +11308,204 @@ function outilReprendre(v){
   const exp=document.getElementById('outil-exp');
   if(exp){exp.value=String(v).replace('.',',');exp.focus();outilCalc()}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   LE CALENDRIER ET LES FLECHES MAISON
+   Le selecteur de date du navigateur et les fleches d'un champ nombre
+   sont dessines par le systeme : gris, arrondis, etrangers a tout le
+   reste. Ils se remplacent ici par les leurs.
+
+   Aucun des quarante-sept champs existants n'est modifie pour autant.
+   Les enrober un par un aurait demande de toucher chaque table, chaque
+   grille et chaque formulaire, avec autant d'occasions de casser une
+   mise en page. Tout passe donc par deux ecouteurs poses sur le document
+   et par le fond du champ : ce qui existe continue de fonctionner sans
+   savoir que quelque chose a change.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── Les fleches d'un champ nombre ──
+   Le pas suit l'attribut « step » quand il vaut au moins un — 50 pour une
+   cible, 1000 pour une taille de compte — et retombe sur 1 sinon. Un champ
+   en step="0,01" garde donc la saisie au centime, mais ses fleches montent
+   par unites : cliquer trente fois pour passer de 65 a 65,30 n'a jamais
+   servi personne. */
+const NUM_ZONE=24;   // largeur de la zone des fleches, a droite du champ
+function numPas(inp){
+  const s=parseFloat(inp.getAttribute('step'));
+  return (isFinite(s)&&s>=1)?s:1;
+}
+function numBouge(inp,sens){
+  const pas=numPas(inp);
+  const v=parseFloat(String(inp.value).replace(',','.'))||0;
+  var n=v+sens*pas;
+  const min=parseFloat(inp.getAttribute('min')), max=parseFloat(inp.getAttribute('max'));
+  if(isFinite(min)&&n<min)n=min;
+  if(isFinite(max)&&n>max)n=max;
+  // Les flottants tranainent des queues binaires : 0,1+0,2 ne fait pas 0,3.
+  n=Math.round(n*1e6)/1e6;
+  if(n===v)return;
+  inp.value=String(n);
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
+
+/* ── Le calendrier ──
+   Un seul panneau, reutilise par tous les champs de date. Il ecrit la
+   valeur au format ISO et declenche « change » : les gestionnaires deja
+   poses sur chaque champ continuent de s'executer tels quels, sans savoir
+   que la date ne vient plus du navigateur. */
+var calPopInp=null, calPopMois=null;
+const CAL_JOURS=['L','M','M','J','V','S','D'];
+function calPopEl(){
+  var el=document.getElementById('cal-pop');
+  if(el)return el;
+  el=document.createElement('div');
+  el.id='cal-pop'; el.className='cal-pop';
+  el.innerHTML=
+    '<div class="cal-pop-h">'
+      +'<button type="button" class="cal-pop-nav" data-mois="-1">‹</button>'
+      +'<div class="cal-pop-t" id="cal-pop-t">—</div>'
+      +'<button type="button" class="cal-pop-nav" data-mois="1">›</button>'
+    +'</div>'
+    +'<div class="cal-pop-sem">'+CAL_JOURS.map(function(j){return '<span>'+j+'</span>'}).join('')+'</div>'
+    +'<div class="cal-pop-g" id="cal-pop-g"></div>'
+    +'<div class="cal-pop-f">'
+      +'<button type="button" data-act="vider">Effacer</button>'
+      +'<button type="button" data-act="today">Aujourd’hui</button>'
+    +'</div>';
+  document.body.appendChild(el);
+  el.addEventListener('mousedown',function(e){
+    // Le panneau ne doit jamais voler le focus au champ qu'il sert.
+    e.preventDefault();
+    const nav=e.target.closest('.cal-pop-nav');
+    if(nav){calPopShift(+nav.dataset.mois);return}
+    const act=e.target.closest('[data-act]');
+    if(act){
+      if(act.dataset.act==='vider')calPopChoisir('');
+      else calPopChoisir(todayISO());
+      return;
+    }
+    const j=e.target.closest('.cal-pop-d');
+    if(j&&j.dataset.iso)calPopChoisir(j.dataset.iso);
+  });
+  return el;
+}
+function calPopShift(d){
+  var y=+calPopMois.slice(0,4), m=+calPopMois.slice(5,7)+d;
+  y+=Math.floor((m-1)/12); m=((m-1)%12+12)%12+1;
+  calPopMois=y+'-'+String(m).padStart(2,'0');
+  calPopDessine();
+}
+function calPopDessine(){
+  const el=calPopEl();
+  const y=+calPopMois.slice(0,4), m=+calPopMois.slice(5,7);
+  document.getElementById('cal-pop-t').textContent=monthLabel(calPopMois);
+  const choisi=calPopInp?String(calPopInp.value||'').slice(0,10):'';
+  const auj=todayISO();
+  const first=new Date(y,m-1,1);
+  const cur=new Date(first);
+  cur.setDate(cur.getDate()-((first.getDay()+6)%7));
+  var h='';
+  for(var i=0;i<42;i++){
+    const iso=isoDay(cur), hors=cur.getMonth()!==m-1;
+    h+='<button type="button" class="cal-pop-d'+(hors?' hors':'')
+      +(iso===choisi?' on':'')+(iso===auj?' auj':'')+'" data-iso="'+iso+'">'
+      +cur.getDate()+'</button>';
+    cur.setDate(cur.getDate()+1);
+    if(i>=27&&((cur.getDay()+6)%7)===0&&cur.getMonth()!==m-1)break;
+  }
+  document.getElementById('cal-pop-g').innerHTML=h;
+}
+function calPopOuvrir(inp){
+  calPopInp=inp;
+  const v=String(inp.value||'').slice(0,10);
+  calPopMois=/^\d{4}-\d{2}/.test(v)?v.slice(0,7):todayISO().slice(0,7);
+  const el=calPopEl();
+  el.classList.add('on');
+  calPopDessine();
+  // Sous le champ, ou au-dessus s'il n'y a plus de place en bas.
+  const r=inp.getBoundingClientRect(), h=el.offsetHeight, w=el.offsetWidth;
+  var top=r.bottom+6, left=r.left;
+  if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-6);
+  if(left+w>window.innerWidth-8)left=Math.max(8,window.innerWidth-w-8);
+  el.style.top=Math.round(top+window.scrollY)+'px';
+  el.style.left=Math.round(left+window.scrollX)+'px';
+  calPopSurveiller();
+}
+function calPopFermer(){
+  const el=document.getElementById('cal-pop');
+  if(el)el.classList.remove('on');
+  calPopInp=null;
+  if(calPopGuet){calPopGuet.disconnect();calPopGuet=null}
+}
+/* Un rendu peut remplacer la ligne pendant que le calendrier est ouvert —
+   il suffit qu'une autre saisie soit validee ailleurs. Le panneau tiendrait
+   alors un champ detache du document : il montrerait l'ancienne valeur et
+   ecrirait dans le vide. On le referme plutot que de le laisser mentir. */
+var calPopGuet=null;
+function calPopSurveiller(){
+  if(calPopGuet)calPopGuet.disconnect();
+  calPopGuet=new MutationObserver(function(){
+    if(calPopInp&&!document.contains(calPopInp))calPopFermer();
+  });
+  calPopGuet.observe(document.body,{childList:true,subtree:true});
+}
+function calPopChoisir(iso){
+  const inp=calPopInp;
+  if(!inp)return;
+  inp.value=iso;
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+  calPopFermer();
+}
+/* Les deux ecouteurs, poses une fois pour toutes sur le document : ils
+   valent pour les champs deja la comme pour ceux qu'un rendu creera. */
+/* Donner le focus a ce champ fait quitter le precedent — et un rendu mis en
+   attente par renderAfterEdit se declenche alors, reconstruisant la zone.
+   Le champ qu'on tenait est detruit dans l'operation : on vide donc l'attente
+   d'abord, puis on reprend le champ qui occupe desormais le point clique. */
+function champVivant(inp,e){
+  const actif=document.activeElement;
+  if(actif&&actif!==inp&&typeof actif.blur==='function')actif.blur();
+  if(document.contains(inp))return inp;
+  const n=document.elementFromPoint(e.clientX,e.clientY);
+  return (n&&n.tagName==='INPUT'&&n.type===inp.type)?n:null;
+}
+(function brancherChamps(){
+  document.addEventListener('mousedown',function(e){
+    const inp=e.target;
+    if(!inp||inp.tagName!=='INPUT'){
+      if(!e.target.closest||!e.target.closest('#cal-pop'))calPopFermer();
+      return;
+    }
+    if(inp.type==='number'){
+      const r=inp.getBoundingClientRect();
+      if(e.clientX<r.right-NUM_ZONE||inp.disabled||inp.readOnly)return;
+      e.preventDefault();
+      const c=champVivant(inp,e);
+      if(!c)return;
+      c.focus();
+      numBouge(c,e.clientY<r.top+r.height/2?1:-1);
+      return;
+    }
+    if(inp.type==='date'&&!inp.disabled&&!inp.readOnly){
+      // On empeche le selecteur du navigateur et on ouvre le notre.
+      e.preventDefault();
+      const memeChamp=(calPopInp===inp&&document.getElementById('cal-pop')
+        &&document.getElementById('cal-pop').classList.contains('on'));
+      const c=champVivant(inp,e);
+      if(!c)return;
+      c.focus();
+      memeChamp?calPopFermer():calPopOuvrir(c);
+      return;
+    }
+    calPopFermer();
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&calPopInp)calPopFermer();
+  });
+  window.addEventListener('resize',calPopFermer);
+})();
 
 async function openDoc(id){
   const blob=await vaultGet(id);
