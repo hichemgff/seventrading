@@ -10628,10 +10628,12 @@ function catalogueDefaut(){
          objectif:9000,perteMax:4500}
       ]},
     APEXSTANDARD:{nom:'Apex',gamme:'Standard',recurrent:false,remise:0,
-      note:'Achat unique, coupon déjà déduit. Frais d’activation de 59 $ à la validation. '
-        +'Tarif dégressif à partir de 5 comptes.',
+      note:'Achat unique, coupon déjà déduit. Frais d’activation de 59 $ à la validation, '
+        +'quelle que soit la taille. Aucun reset possible. Tarif dégressif dès 5 comptes.',
       offres:[
-        {id:uid(),taille:50000,prix:24.9,prix5:19,plein:249,reset:0,activation:59,
+        {id:uid(),taille:25000,prix:16.7,prix5:14.99,plein:167,reset:0,activation:59,
+         objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000,prix:24.9,prix5:19,   plein:249,reset:0,activation:59,
          objectif:3000,perteMax:2000}
       ]},
     APEXSANSACTIV:{nom:'Apex',gamme:'Sans frais d’activation',recurrent:false,remise:0,
