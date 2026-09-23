@@ -4200,6 +4200,14 @@ input[type=date]:hover{
   white-space:nowrap}
 .tv-kpi .kpi-sub{font-size:10px!important;margin-top:6px!important}
 
+/* Le bouton d'import posé sur une journée : discret à côté de sa date, et
+   franchement doré au survol — c'est le geste le plus fréquent de la fiche. */
+.day-date-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.day-csv{background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.28);color:var(--gold-lit);
+  font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:1.4px;text-transform:uppercase;
+  padding:7px 10px;border-radius:2px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.day-csv:hover{background:rgba(212,175,55,.18);border-color:var(--gold)}
+
 /* Le carnet, resume sur la carte du compte. */
 .acc-tv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:6px 9px;
   border:1px solid rgba(212,175,55,0.18);border-radius:2px;background:rgba(212,175,55,0.045);
@@ -5352,6 +5360,7 @@ input[type=date]:hover{
         <span class="sec-count" id="fc-days-n">0</span>
         <button type="button" class="fc-fold" id="fc-fold" onclick="jourTout()">Tout déplier</button>
       </div>
+      <input type="file" id="tv-file-jour" accept=".csv,text/csv" style="display:none"/>
       <div id="modal-days"></div>
       <div class="modal-summary">
         <div>
@@ -7249,7 +7258,11 @@ function renderDays(){
       <div class="day-card-header">
         <div class="day-date-wrap">
           <span class="day-date-lbl">Date de la séance</span>
-          <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
+          <div class="day-date-row">
+            <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
+            <button type="button" class="day-csv" onclick="event.stopPropagation();tvJourImport(${i})"
+              title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV du jour</button>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <div class="day-objective">Objectif: $${dailyObjective}</div>
@@ -11933,6 +11946,21 @@ function tvSeances(trades,taux){
    ne doit pas gonfler le nombre de jours d'objectif d'un challenge sans
    raison. La simulation sert l'aperçu, qui annonce ce qui va se passer
    avant que quoi que ce soit ne soit écrit. */
+/* Où va cette séance. Un import lancé depuis le haut du carnet cherche la
+   journée qui porte déjà la date, puis une journée vierge. Un import posé sur
+   la carte d'une journée va dans celle-là — sauf si une autre porte déjà la
+   date du relevé : on ne crée pas deux journées pour le même jour, c'est
+   l'existante qui se remplit, et l'aperçu le dit avant d'écrire. */
+function tvCibleImport(C,iso,pris){
+  if(tvImp&&tvImp.jour!=null){
+    const j=tvImp.jour;
+    for(var k=0;k<C.pd.days.length;k++)
+      if(k!==j&&String(C.pd.days[k].date||'').slice(0,10)===iso)
+        return {i:k,mode:'existante',detourne:true};
+    return {i:j,mode:String(C.pd.days[j].date||'').slice(0,10)===iso?'existante':'posee'};
+  }
+  return tvViser(C.pd,iso,pris);
+}
 function tvViser(pd,iso,pris){
   for(var i=0;i<pd.days.length;i++)
     if(String(pd.days[i].date||'').slice(0,10)===iso)return {i:i,mode:'existante'};
@@ -11957,7 +11985,10 @@ function tvClipDominant(l){
 async function tvAppliquer(muet){
   const C=tvCtx();
   if(!C)return 0;
-  const S=tvSeances(C.tv.trades,C.tv.frais), pris=[];
+  // Les séances se rangent du plus ancien au plus récent : les journées d'un
+  // compte se lisent dans l'ordre du calendrier, et la première séance doit
+  // donc prendre la première journée libre, pas la dernière.
+  const S=tvSeances(C.tv.trades,C.tv.frais).slice().reverse(), pris=[];
   var touchees=0;
   S.forEach(function(s){
     const cible=tvViser(C.pd,s.date,pris);
@@ -12075,15 +12106,16 @@ function tvRendre(){
   if(!C){host.innerHTML='';act.innerHTML='';return}
   const T=C.tv.trades, taux=C.tv.frais;
   act.innerHTML=
-    '<input type="file" id="tv-file" accept=".csv,text/csv" style="display:none" onchange="tvFichier(this.files)"/>'
-    +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer un CSV Tradovate</button>'
+    '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
+    +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
     +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des journées depuis les trades">↻ Réappliquer aux journées</button>'
       +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
   if(!T.length){
     host.innerHTML='<div class="tv-vide" id="tv-zone">'
       +'<div class="tv-vide-t">Dépose ici ton export Tradovate</div>'
       +'<div class="tv-vide-s">Sur Tradovate : <b>Performance</b> → choisis la journée → <b>Télécharger le CSV</b>. '
-      +'Chaque trade y figure avec sa taille, ses deux prix et ses horaires. '
+      +'L\'export se fait <b>une journée à la fois</b> : tu peux en sélectionner plusieurs d\'un coup pour '
+      +'rattraper une semaine, ou déposer celui d\'un jour directement sur sa journée, plus bas. '
       +'Le P&amp;L du fichier est <b>brut</b> : les frais seront reconstitués au contrat, '
       +'pour que le net inscrit dans tes journées soit celui que la prop firm verra.</div></div>';
     tvBrancherDepot();
@@ -12233,31 +12265,73 @@ function tvBrancherDepot(){
 }
 
 /* ── L'import, en deux temps : on montre, puis on écrit ── */
-function tvFichier(files){
-  const f=files&&files[0];
+/* L'export de Tradovate se fait journée par journée : un fichier, une séance.
+   On en accepte donc plusieurs d'un coup — une semaine se rattrape en une
+   sélection — et chacun peut aussi être déposé sur la journée qu'il concerne,
+   depuis sa carte. Un même trade présent dans deux fichiers n'est compté
+   qu'une fois : son identifiant vient des deux ordres exécutés. */
+function tvTexte(f){
+  return new Promise(function(res,rej){
+    const fr=new FileReader();
+    fr.onload=function(){res(String(fr.result||''))};
+    fr.onerror=function(){rej(new Error(f.name))};
+    fr.readAsText(f);
+  });
+}
+async function tvFichier(files,jour){
+  const l=Array.prototype.slice.call(files||[]);
   const el=document.getElementById('tv-file');
   if(el)el.value='';
-  if(!f)return;
+  const ej=document.getElementById('tv-file-jour');
+  if(ej)ej.value='';
+  if(!l.length)return;
   const C=tvCtx();
   if(!C){alert('Ouvre d\'abord la fiche d\'un compte.');return}
-  const fr=new FileReader();
-  fr.onload=function(){
-    const L=tvLire(String(fr.result||''));
-    if(L.err){alert('⚠ '+L.err);return}
-    if(!L.trades.length){alert('⚠ Aucun trade lisible dans ce fichier.');return}
-    const deja={};
-    C.tv.trades.forEach(function(t){deja[t.id]=1});
-    tvImp={nom:f.name,
-           tous:L.trades,
-           neuf:L.trades.filter(function(t){return !deja[t.id]}),
-           double:L.trades.filter(function(t){return !!deja[t.id]}),
-           rejets:L.rejets||[],
-           frais:C.tv.frais};
-    tvImportRendre();
-    document.getElementById('tv-imp-overlay').classList.add('active');
-  };
-  fr.onerror=function(){alert('⚠ Lecture du fichier impossible.')};
-  fr.readAsText(f);
+  const tous=[], vus={}, rejets=[], noms=[], soucis=[];
+  for(var i=0;i<l.length;i++){
+    var txt;
+    try{txt=await tvTexte(l[i])}catch(_){soucis.push(l[i].name+' — lecture impossible');continue}
+    const L=tvLire(txt);
+    if(L.err){soucis.push(l[i].name+' — '+L.err);continue}
+    if(!L.trades.length){soucis.push(l[i].name+' — aucun trade lisible');continue}
+    noms.push(l[i].name);
+    (L.rejets||[]).forEach(function(r){rejets.push(l[i].name+':'+r)});
+    L.trades.forEach(function(t){
+      if(vus[t.id])return;            // le même fichier fourni deux fois
+      vus[t.id]=1; tous.push(t);
+    });
+  }
+  if(soucis.length)alert('⚠ '+soucis.join('\n'));
+  if(!tous.length)return;
+  const deja={};
+  C.tv.trades.forEach(function(t){deja[t.id]=1});
+  const dates=Object.keys(tous.reduce(function(o,t){o[t.date]=1;return o},{})).sort();
+  // Un import posé sur une journée précise n'accepte qu'une seule séance :
+  // sinon on ne saurait pas laquelle des deux y inscrire.
+  if(jour!=null&&dates.length>1){
+    alert('⚠ Ce fichier couvre '+dates.length+' séances ('+dates.join(', ')+').\n\n'
+      +'Une journée n\'en porte qu\'une. Passe par « Importer un CSV Tradovate » '
+      +'en haut du carnet : chaque séance ira dans sa propre journée.');
+    return;
+  }
+  tvImp={nom:noms.length===1?noms[0]:(noms.length+' fichiers'),
+         fichiers:noms,
+         tous:tous,
+         neuf:tvTrier(tous.filter(function(t){return !deja[t.id]})),
+         double:tous.filter(function(t){return !!deja[t.id]}),
+         rejets:rejets,
+         jour:(jour==null?null:jour),
+         frais:C.tv.frais};
+  tvImportRendre();
+  document.getElementById('tv-imp-overlay').classList.add('active');
+}
+/* Le bouton posé sur la carte d'une journée : le fichier ira dans celle-là,
+   et c'est elle qui prendra la date du relevé. */
+function tvJourImport(i){
+  const el=document.getElementById('tv-file-jour');
+  if(!el)return;
+  el.onchange=function(){tvFichier(el.files,i)};
+  el.click();
 }
 function tvImportFrais(v){
   if(!tvImp)return;
@@ -12273,8 +12347,12 @@ function tvImportRendre(garderChamp){
   const R=tvStats(tvImp.neuf,taux);
   const dates=tvImp.tous.map(function(t){return t.date}).sort();
   setTxt('tv-imp-titre',tvImp.nom);
-  setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · du '+tvJourTxt(dates[0])
-    +' au '+tvJourTxt(dates[dates.length-1]));
+  const uniq=Object.keys(dates.reduce(function(o,d){o[d]=1;return o},{}));
+  setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · '
+    +(uniq.length===1?('séance du '+tvJourTxt(uniq[0])):(uniq.length+' séances, du '
+      +tvJourTxt(dates[0])+' au '+tvJourTxt(dates[dates.length-1])))
+    +(tvImp.jour!=null?' · destination : journée '+(tvImp.jour+1):'')
+    +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':''));
   const champ=document.getElementById('tv-imp-fee');
   if(champ&&!garderChamp)champ.value=taux.toFixed(2);
   const note=document.getElementById('tv-imp-fee-note');
@@ -12309,10 +12387,12 @@ function tvImportRendre(garderChamp){
   const S=tvSeances(fusion,taux).filter(function(s){return touchees[s.date]});
   const pris=[];
   const lignes=S.slice().reverse().map(function(s){
-    const cible=tvViser(C.pd,s.date,pris);
+    const cible=tvCibleImport(C,s.date,pris);
     if(cible.i>=0)pris.push(cible.i);
     const avant=C.pd.days[cible.i];
-    const mot=cible.mode==='existante'?('Journée '+(cible.i+1)+' — remplacée')
+    const mot=cible.detourne?('Journée '+(cible.i+1)+' — porte déjà cette date')
+      :cible.mode==='posee'?('Journée '+(cible.i+1)+' — datée du relevé')
+      :cible.mode==='existante'?('Journée '+(cible.i+1)+' — remplacée')
       :cible.mode==='vierge'?('Journée '+(cible.i+1)+' — encore vide')
       :'Nouvelle journée ajoutée';
     const ancien=avant?(parseFloat(avant.pl)||0):0;
@@ -12343,6 +12423,15 @@ async function tvImportValider(){
   const C=tvCtx();
   if(!C)return;
   C.tv.frais=tvImp.frais;
+  // Un import posé sur une journée lui donne la date du relevé : c'est par
+  // elle que les trades la retrouveront ensuite, à chaque réapplication.
+  if(tvImp.jour!=null){
+    const iso=tvImp.neuf[0].date, j=tvImp.jour;
+    var autre=-1;
+    for(var k=0;k<C.pd.days.length;k++)
+      if(k!==j&&String(C.pd.days[k].date||'').slice(0,10)===iso){autre=k;break}
+    if(autre<0)C.pd.days[j].date=iso;
+  }
   C.tv.trades=tvTrier(C.tv.trades.concat(tvImp.neuf));
   // Un carnet ne grossit pas sans fin : la base tient dans un seul document,
   // et les séances anciennes ont déjà laissé leur P&L dans les journées.
