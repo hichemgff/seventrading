@@ -11761,6 +11761,22 @@ function champVivant(inp,e){
     }
     calPopFermer();
   },true);
+  /* Les fleches ne sont qu'une image de fond : le navigateur ne sait pas
+     qu'on survole un bouton, et garde le curseur de saisie. On le change donc
+     a la main des que la souris entre dans leur bande, a droite du champ —
+     le geste se voit alors avant d'etre tente. */
+  document.addEventListener('mousemove',function(e){
+    const inp=e.target;
+    if(!inp||inp.tagName!=='INPUT'||inp.type!=='number')return;
+    if(inp.disabled||inp.readOnly){if(inp.style.cursor)inp.style.cursor='';return}
+    const r=inp.getBoundingClientRect();
+    const veut=(e.clientX>=r.right-NUM_ZONE)?'pointer':'';
+    if(inp.style.cursor!==veut)inp.style.cursor=veut;
+  },true);
+  document.addEventListener('mouseout',function(e){
+    const inp=e.target;
+    if(inp&&inp.tagName==='INPUT'&&inp.type==='number'&&inp.style.cursor)inp.style.cursor='';
+  },true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&calPopInp)calPopFermer();
   });
