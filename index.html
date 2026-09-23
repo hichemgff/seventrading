@@ -12195,6 +12195,84 @@ function tvBrancherTip(){
   window.addEventListener('scroll',function(){tip.classList.remove('on')},true);
 }
 /* ── Le panneau ── */
+/* Les trois blocs de tête — le bandeau du net, les quatre cadrans, la grille
+   des mesures — ne dépendent que d'un jeu de trades et d'un taux de frais.
+   Ils servent donc aussi bien au compte entier qu'à une seule séance : on
+   lit la même chose, à deux échelles, sans deuxième écriture à maintenir. */
+function tvBandeau(R,taux,sous){
+  return '<div class="tv-net">'
+    +'<div class="gros"><b>P&amp;L net · après frais</b><s class="'+tvCls(R.net)+'">'+tvSigne(R.net)+'</s>'
+      +'<i>'+esc(sous)+'</i></div>'
+    +'<div><b>Brut (CSV)</b><s class="'+tvCls(R.brut)+'">'+tvSigne(R.brut)+'</s><i>tel que Tradovate l\'exporte</i></div>'
+    +'<div><b>Frais &amp; commissions</b><s class="neg">−'+tvUsd(R.frais)+'</s>'
+      +'<i>'+R.contrats+' contrats × '+tvUsd(taux)+' A/R</i></div>'
+    +'<div><b>Espérance par trade</b><s class="'+tvCls(R.esper)+'">'+tvSigne(R.esper)+'</s>'
+      +'<i>profit factor '+(R.pf?R.pf.toFixed(2):'—')+'</i></div>'
+  +'</div>';
+}
+function tvCadrans(R){
+  const ech=Math.max(R.moyG,Math.abs(R.moyP))||1;
+  // Avec ce gain et cette perte moyens, la part de trades gagnants en dessous
+  // de laquelle le compte perd de l'argent. C'est la question que pose
+  // vraiment un taux de réussite.
+  const seuil=(R.moyG+Math.abs(R.moyP))?Math.abs(R.moyP)/(R.moyG+Math.abs(R.moyP))*100:0;
+  const marge=R.tauxG-seuil;
+  return '<div class="tv-cad">'
+    +'<div class="tv-c"><div class="tv-c-t">Réussite</div><div class="tv-c-f">'
+      +tvDonut([{v:R.g,col:'#22C55E'},{v:R.be,col:'#D4AF37'},{v:R.p,col:'#E5484D'}],
+               Math.round(R.tauxG)+'%','GAGNÉS')
+      +'<div class="tv-c-l">'
+        +'<span style="color:var(--green)">Gagnés</span> <em>'+R.g+' · '+tvPct(R.tauxG)+'</em><br/>'
+        +'<span style="color:var(--gold-lit)">Breakeven</span> <em>'+R.be+' · '+tvPct(R.tauxBE)+'</em><br/>'
+        +'<span style="color:var(--red)">Perdus</span> <em>'+R.p+' · '+tvPct(R.tauxP)+'</em>'
+      +'</div></div></div>'
+    +'<div class="tv-c"><div class="tv-c-t">Sens des positions</div><div class="tv-c-f">'
+      +tvDonut([{v:R.longs,col:'#22C55E'},{v:R.shorts,col:'#E5484D'}],
+               Math.round(R.pcLong)+'%','LONG')
+      +'<div class="tv-c-l">'
+        +'Long <em>'+R.longs+' · '+tvPct(R.pcLong)+'</em><br/>'
+        +'Short <em>'+R.shorts+' · '+tvPct(R.pcShort)+'</em>'
+      +'</div></div></div>'
+    +'<div class="tv-c"><div class="tv-c-t">Gain moyen contre perte moyenne</div>'
+      +'<div class="tv-duo">'
+        +'<div class="tv-duo-r"><span class="tv-duo-k">Gain</span><span class="tv-duo-b">'
+          +'<i class="g" style="width:'+(R.moyG/ech*100).toFixed(1)+'%"></i></span>'
+          +'<span class="tv-duo-v pos">'+tvUsd(R.moyG)+'</span></div>'
+        +'<div class="tv-duo-r"><span class="tv-duo-k">Perte</span><span class="tv-duo-b">'
+          +'<i class="p" style="width:'+(Math.abs(R.moyP)/ech*100).toFixed(1)+'%"></i></span>'
+          +'<span class="tv-duo-v neg">'+tvUsd(R.moyP)+'</span></div>'
+        +'<div class="tv-c-l" style="line-height:1.7">Ratio gain / perte <em class="or">'
+          +(R.ratio?R.ratio.toFixed(2):'—')+'</em><br/>'
+          +'En points <em>'+tvPts(R.moyPtsG)+' / '+tvPts(R.moyPtsP)+'</em></div>'
+      +'</div></div>'
+    +'<div class="tv-c"><div class="tv-c-t">Le seuil à tenir</div><div class="tv-c-f">'
+      +tvDonut([{v:Math.min(seuil,100),col:'#D4AF37'},{v:Math.max(0,100-seuil),col:'rgba(255,255,255,0.06)'}],
+               Math.round(seuil)+'%','SEUIL')
+      +'<div class="tv-c-l">Ta réussite <em>'+tvPct(R.tauxG)+'</em><br/>'
+      +'Seuil d\'équilibre <em>'+tvPct(seuil)+'</em><br/>'
+      +'<span class="tv-mu">Marge</span> <em class="'+(marge>=0?'pos':'neg')+'">'
+      +(marge>=0?'+':'')+tvPct(marge).replace(' %','')+' pts</em></div></div></div>'
+  +'</div>';
+}
+function tvGrille(R,jour){
+  const cell=function(l,v,c){return '<div class="tv-g"><b>'+l+'</b><s'+(c?' class="'+c+'"':'')+'>'+v+'</s></div>'};
+  return '<div class="tv-grid">'
+    +(jour?cell('Trades',R.n):cell('Séances',R.jours))
+    +cell('Contrats',R.contrats)
+    +cell('Clip moyen',(Math.round(R.moyClip*100)/100))
+    +cell('Durée moyenne',tvDuree(R.moySec))
+    +cell('Meilleur trade',tvSigne(R.best),'pos')
+    +cell('Pire trade',tvSigne(R.pire),'neg')
+    +cell('Max run-up',tvUsd(R.runup),'pos')
+    +cell('Max drawdown',tvUsd(R.dd),'neg')
+    +cell('Série gagnante',R.serieG,'pos')
+    +cell('Série perdante',R.serieP,'neg')
+    +cell('Frais / trade',tvUsd(R.fraisTrade))
+    +cell('Part des frais',(R.brut>0?tvPct(R.frais/R.brut*100):'—'))
+    +'</div>';
+}
+
+/* ── Le panneau ── */
 function tvRendre(){
   const host=document.getElementById('tv-body'), act=document.getElementById('tv-act');
   if(!host||!act)return;
@@ -12218,84 +12296,11 @@ function tvRendre(){
     return;
   }
   const R=tvStats(T,taux);
-  const bandeau=
-    '<div class="tv-net">'
-      +'<div class="gros"><b>P&amp;L net · après frais</b><s class="'+tvCls(R.net)+'">'+tvSigne(R.net)+'</s>'
-        +'<i>'+R.n+' trades sur '+R.jours+' séance'+(R.jours>1?'s':'')+'</i></div>'
-      +'<div><b>Brut (CSV)</b><s class="'+tvCls(R.brut)+'">'+tvSigne(R.brut)+'</s><i>tel que Tradovate l\'exporte</i></div>'
-      +'<div><b>Frais &amp; commissions</b><s class="neg">−'+tvUsd(R.frais)+'</s>'
-        +'<i>'+R.contrats+' contrats × '+tvUsd(taux)+' A/R</i></div>'
-      +'<div><b>Espérance par trade</b><s class="'+tvCls(R.esper)+'">'+tvSigne(R.esper)+'</s>'
-        +'<i>profit factor '+(R.pf?R.pf.toFixed(2):'—')+'</i></div>'
-    +'</div>';
-  const cadrans=
-    '<div class="tv-cad">'
-      +'<div class="tv-c"><div class="tv-c-t">Réussite</div><div class="tv-c-f">'
-        +tvDonut([{v:R.g,col:'#22C55E'},{v:R.be,col:'#D4AF37'},{v:R.p,col:'#E5484D'}],
-                 Math.round(R.tauxG)+'%','GAGNÉS')
-        +'<div class="tv-c-l">'
-          +'<span style="color:var(--green)">Gagnés</span> <em>'+R.g+' · '+tvPct(R.tauxG)+'</em><br/>'
-          +'<span style="color:var(--gold-lit)">Breakeven</span> <em>'+R.be+' · '+tvPct(R.tauxBE)+'</em><br/>'
-          +'<span style="color:var(--red)">Perdus</span> <em>'+R.p+' · '+tvPct(R.tauxP)+'</em>'
-        +'</div></div></div>'
-      +'<div class="tv-c"><div class="tv-c-t">Sens des positions</div><div class="tv-c-f">'
-        +tvDonut([{v:R.longs,col:'#22C55E'},{v:R.shorts,col:'#E5484D'}],
-                 Math.round(R.pcLong)+'%','LONG')
-        +'<div class="tv-c-l">'
-          +'Long <em>'+R.longs+' · '+tvPct(R.pcLong)+'</em><br/>'
-          +'Short <em>'+R.shorts+' · '+tvPct(R.pcShort)+'</em>'
-        +'</div></div></div>'
-      +(function(){
-        const ech=Math.max(R.moyG,Math.abs(R.moyP))||1;
-        return '<div class="tv-c"><div class="tv-c-t">Gain moyen contre perte moyenne</div>'
-          +'<div class="tv-duo">'
-            +'<div class="tv-duo-r"><span class="tv-duo-k">Gain</span><span class="tv-duo-b">'
-              +'<i class="g" style="width:'+(R.moyG/ech*100).toFixed(1)+'%"></i></span>'
-              +'<span class="tv-duo-v pos">'+tvUsd(R.moyG)+'</span></div>'
-            +'<div class="tv-duo-r"><span class="tv-duo-k">Perte</span><span class="tv-duo-b">'
-              +'<i class="p" style="width:'+(Math.abs(R.moyP)/ech*100).toFixed(1)+'%"></i></span>'
-              +'<span class="tv-duo-v neg">'+tvUsd(R.moyP)+'</span></div>'
-            +'<div class="tv-c-l" style="line-height:1.7">Ratio gain / perte <em class="or">'
-              +(R.ratio?R.ratio.toFixed(2):'—')+'</em><br/>'
-              +'En points <em>'+tvPts(R.moyPtsG)+' / '+tvPts(R.moyPtsP)+'</em></div>'
-          +'</div></div>';
-      })()
-      +'<div class="tv-c"><div class="tv-c-t">Le seuil à tenir</div>'
-        +(function(){
-          // Avec ce gain et cette perte moyens, la part de trades gagnants
-          // en dessous de laquelle le compte perd de l'argent. C'est la
-          // question que pose vraiment un taux de réussite.
-          const seuil=(R.moyG+Math.abs(R.moyP))?Math.abs(R.moyP)/(R.moyG+Math.abs(R.moyP))*100:0;
-          const marge=R.tauxG-seuil;
-          return '<div class="tv-c-f">'
-            +tvDonut([{v:Math.min(seuil,100),col:'#D4AF37'},{v:Math.max(0,100-seuil),col:'rgba(255,255,255,0.06)'}],
-                     Math.round(seuil)+'%','SEUIL')
-            +'<div class="tv-c-l">Ta réussite <em>'+tvPct(R.tauxG)+'</em><br/>'
-            +'Seuil d\'équilibre <em>'+tvPct(seuil)+'</em><br/>'
-            +'<span class="tv-mu">Marge</span> <em class="'+(marge>=0?'pos':'neg')+'">'
-            +(marge>=0?'+':'')+tvPct(marge).replace(' %','')+' pts</em></div></div>';
-        })()
-      +'</div>'
-    +'</div>';
-  const cell=function(l,v,c){return '<div class="tv-g"><b>'+l+'</b><s'+(c?' class="'+c+'"':'')+'>'+v+'</s></div>'};
-  const grille='<div class="tv-grid">'
-    +cell('Séances',R.jours)
-    +cell('Contrats',R.contrats)
-    +cell('Clip moyen',(Math.round(R.moyClip*100)/100))
-    +cell('Durée moyenne',tvDuree(R.moySec))
-    +cell('Meilleur trade',tvSigne(R.best),'pos')
-    +cell('Pire trade',tvSigne(R.pire),'neg')
-    +cell('Max run-up',tvUsd(R.runup),'pos')
-    +cell('Max drawdown',tvUsd(R.dd),'neg')
-    +cell('Série gagnante',R.serieG,'pos')
-    +cell('Série perdante',R.serieP,'neg')
-    +cell('Frais / trade',tvUsd(R.fraisTrade))
-    +cell('Part des frais',(R.brut>0?tvPct(R.frais/R.brut*100):'—'))
-    +'</div>';
   const graph='<div class="tv-chart">'
     +tvCourbe(T,taux,'P&L history — cumulé, frais compris',tvSigne(R.net))
     +'</div>';
-  host.innerHTML=bandeau+cadrans+grille+graph+tvSeancesHTML(C,taux);
+  host.innerHTML=tvBandeau(R,taux,R.n+' trades sur '+R.jours+' séance'+(R.jours>1?'s':''))
+    +tvCadrans(R)+tvGrille(R)+graph+tvSeancesHTML(C,taux);
   tvBrancherDepot();
   tvBrancherTip();
 }
@@ -12359,23 +12364,11 @@ function tvJourCarnet(i,d){
   const taux=C.tv.frais, R=tvStats(l,taux);
   const cle=currentAccount+'|'+currentPhase+'|j'+i;
   const ouvert=!!tvJourPlis[cle];
-  const cell=function(lb,v,c){return '<div class="tv-g"><b>'+lb+'</b><s'+(c?' class="'+c+'"':'')+'>'+v+'</s></div>'};
   const corps=ouvert
     ? '<div class="tvj-b">'
-        +'<div class="tv-grid">'
-          +cell('Net de la séance',tvSigne(R.net),tvCls(R.net))
-          +cell('Brut',tvSigne(R.brut),tvCls(R.brut))
-          +cell('Frais','−'+tvUsd(R.frais),'neg')
-          +cell('Réussite',tvPct(R.tauxG))
-          +cell('Long / Short',R.longs+' / '+R.shorts)
-          +cell('Contrats',R.contrats)
-          +cell('Gain moyen',tvUsd(R.moyG),'pos')
-          +cell('Perte moyenne',tvUsd(R.moyP),'neg')
-          +cell('Meilleur',tvSigne(R.best),'pos')
-          +cell('Pire',tvSigne(R.pire),'neg')
-          +cell('Max drawdown',tvUsd(R.dd),'neg')
-          +cell('Durée moyenne',tvDuree(R.moySec))
-        +'</div>'
+        +tvBandeau(R,taux,R.n+' trades · de '+l[0].t0.slice(0,5)+' à '+l[l.length-1].t1.slice(0,5))
+        +tvCadrans(R)
+        +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
         +tvTable(l,taux)
       +'</div>'
