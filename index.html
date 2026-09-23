@@ -2465,9 +2465,15 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:var(--muted);border-right:1px solid var(--hud-border2);cursor:pointer;transition:all .16s}
 .cal-head .cal-wk{cursor:default}
 .cal-row .cal-wk:hover{background:rgba(212,175,55,.1);color:var(--gold-lit)}
-.cal-d{min-height:78px;padding:8px 9px;border-right:1px solid rgba(255,255,255,.035);
+/* Hauteur fixe, et non plus « au moins » : une case qui grandit entraîne
+   toute sa semaine avec elle, et le mois se lit alors comme une suite de
+   bandes de tailles différentes. Ce qui dépasse est annoncé, pas étiré. */
+.cal-d{height:112px;padding:8px 9px;border-right:1px solid rgba(255,255,255,.035);
   border-bottom:1px solid rgba(255,255,255,.035);cursor:pointer;transition:background .16s;
-  display:flex;flex-direction:column;gap:4px}
+  display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.cal-b{display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
+.cal-plus{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(232,222,196,.45);margin-left:auto}
 .cal-d:hover{background:rgba(212,175,55,.06)}
 .cal-d.out{opacity:.28}
 .cal-d.today{background:rgba(212,175,55,.09);box-shadow:inset 0 0 0 1px var(--gold)}
@@ -2478,7 +2484,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 /* Une ligne du jour : le montant, puis le compte d'ou il vient. Le nom se
    coupe plutot que d'elargir la case — l'infobulle le donne en entier. */
 .cal-ln{display:flex;align-items:baseline;gap:5px;font-family:'Share Tech Mono',monospace;
-  font-size:11px;line-height:1.35;margin-top:1px}
+  font-size:11px;line-height:1.35;margin-top:0;white-space:nowrap;min-width:0}
 .cal-ln em{font-style:normal;font-size:9px;color:rgba(232,222,196,.45);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cal-ln.up{color:var(--green)}
@@ -2486,9 +2492,9 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .cal-ln.plus{font-size:9px;color:rgba(232,222,196,.35)}
 .cal-pl.up{color:var(--green)}.cal-pl.down{color:var(--red)}
 /* Jalons de compte : un challenge validé, un compte cramé. */
-.cal-ev{display:flex;align-items:center;gap:4px;font-family:var(--font-ui);font-size:8px;font-weight:700;
+.cal-ev{display:block;font-family:var(--font-ui);font-size:8px;font-weight:700;
   letter-spacing:.8px;text-transform:uppercase;padding:2px 5px;border-radius:2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:0 0 auto}
 .cal-ev.pass{color:#2DD4BF;background:rgba(13,148,136,.14);border:1px solid rgba(13,148,136,.45)}
 .cal-ev.blow{color:var(--red);background:var(--red-dim);border:1px solid rgba(229,72,77,.45)}
 .cal-ev.po{color:#F3DC8A;background:rgba(243,220,138,.12);border:1px solid rgba(243,220,138,.45)}
@@ -2518,7 +2524,7 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .cal-s em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
 @media(max-width:720px){
   .cal-head,.cal-row{grid-template-columns:34px repeat(7,1fr)}
-  .cal-d{min-height:58px;padding:5px}
+  .cal-d{height:86px;padding:5px}
   .cal-pl{font-size:10px}
   .cal-legend{display:none}
 }
@@ -16134,16 +16140,16 @@ function calRendre(pre){
     dep[r.date]=(dep[r.date]||0)+(Number(r.price)||0);
     (depL[r.date]=depL[r.date]||[]).push({q:qui(r),v:Number(r.price)||0});
   });
-  // Trois lignes au plus dans une case ; le reste se lit dans l'infobulle.
+  /* Toutes les cases font la même hauteur : un mois dont une semaine porte
+     quatre jalons ne doit pas se déformer autour d'elle. Ce qui entre est
+     donc compté, pas coupé au hasard — trois lignes au plus, et le reste
+     annoncé par un « +n » posé dans le bas de la case, là où les pastilles
+     ont déjà leur place et où il ne coûte pas une ligne de plus. Le détail
+     complet reste dans l'infobulle et dans la fiche du jour. */
   const CAL_MAX=3;
-  const lignes=function(l,sens){
-    if(!l||!l.length)return '';
+  const ligne=function(x,sens){
     const sg=sens>0?'+':'−', cl=sens>0?'up':'down';
-    var h=l.slice(0,CAL_MAX).map(function(x){
-      return '<div class="cal-ln '+cl+'">'+sg+Math.round(x.v)+'<em>'+esc(x.q)+'</em></div>';
-    }).join('');
-    if(l.length>CAL_MAX)h+='<div class="cal-ln plus">+'+(l.length-CAL_MAX)+' autre'+(l.length-CAL_MAX>1?'s':'')+' ▸</div>';
-    return h;
+    return '<div class="cal-ln '+cl+'">'+sg+Math.round(x.v)+'<em>'+esc(x.q)+'</em></div>';
   };
   // Challenges validés, comptes cramés et payouts marqués — les comptes
   // archivés comptent aussi, c'est meme la qu'ils finissent une fois
@@ -16182,15 +16188,22 @@ function calRendre(pre){
         .concat(vos.map(function(n){return '$ '+n+' payout sorti'}))
         .concat(lp.map(function(x){return '+ '+Math.round(x.v)+' · '+x.q}))
         .concat(ld.map(function(x){return '− '+Math.round(x.v)+' · '+x.q})).join('\n');
+      // Les jalons passent devant l'argent : un compte validé ou cramé est
+      // l'événement du jour, un versement se relit ailleurs.
+      const tout=[]
+        .concat(vps.map(function(n){return '<div class="cal-ev pass">✓ '+esc(n)+'</div>'}))
+        .concat(vbs.map(function(n){return '<div class="cal-ev blow">✗ '+esc(n)+'</div>'}))
+        .concat(vos.map(function(n){return '<div class="cal-ev po">$ '+esc(n)+'</div>'}))
+        .concat(lp.map(function(x){return ligne(x,1)}))
+        .concat(ld.map(function(x){return ligne(x,-1)}));
+      const reste=Math.max(0,tout.length-CAL_MAX);
       html+='<div class="cal-d'+(inM?'':' out')+(isToday?' today':'')+((rec||vps.length||vbs.length||vos.length)?' has':'')+'" onclick="calOpen(\''+iso+'\')" title="'+esc(info)+'">'+
         '<div class="cal-n">'+cur.getDate()+(rec?'<i class="cal-k '+(v||'none')+'"></i>':'')+'</div>'+
-        vps.map(function(n){return '<div class="cal-ev pass">✓ '+esc(n)+'</div>'}).join('')+
-        vbs.map(function(n){return '<div class="cal-ev blow">✗ '+esc(n)+'</div>'}).join('')+
-        vos.map(function(n){return '<div class="cal-ev po">$ '+esc(n)+'</div>'}).join('')+
-        lignes(lp,1)+lignes(ld,-1)+
+        '<div class="cal-b">'+tout.slice(0,CAL_MAX).join('')+'</div>'+
         '<div class="cal-m">'+
           (vp?'<i class="cal-k pay" title="Payout"></i>':'')+
           (vd?'<i class="cal-k dep" title="Dépense"></i>':'')+
+          (reste?'<em class="cal-plus">+'+reste+'</em>':'')+
         '</div>'+
       '</div>';
       cur.setDate(cur.getDate()+1);
