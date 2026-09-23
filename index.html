@@ -4063,6 +4063,164 @@ input[type=date]:hover{
   .b30-g-cfg{grid-template-columns:1fr}
 }
 
+/* ─── Le carnet de trades : ce que le CSV Tradovate raconte d'une seance. ───
+   Le CSV ne porte que le brut : les frais n'y figurent nulle part. Ils se
+   reconstituent au contrat aller-retour, et tout ce qui suit — le net, les
+   moyennes, la courbe — se recalcule a partir de la, jamais depuis une somme
+   figee dans la base. */
+.tv-sec{margin-top:26px;border:1px solid var(--hud-border);border-radius:4px;
+  background:linear-gradient(180deg,rgba(212,175,55,0.045),rgba(0,0,0,0) 60%);overflow:hidden}
+.tv-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;
+  border-bottom:1px solid var(--hud-border);background:rgba(0,0,0,0.35)}
+.tv-hd h4{margin:0;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2.4px;
+  color:var(--gold-lit);text-transform:uppercase}
+.tv-hd p{margin:3px 0 0;font-size:10px;color:var(--muted);letter-spacing:.4px;max-width:520px}
+.tv-hd-act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tv-b{background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:7px 11px;
+  border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all .18s}
+.tv-b:hover{border-color:var(--gold);color:var(--gold-lit)}
+.tv-b.go{border-color:rgba(212,175,55,0.5);color:var(--gold-lit);background:rgba(212,175,55,0.08)}
+.tv-b.go:hover{background:rgba(212,175,55,0.18)}
+.tv-b.ko:hover{border-color:var(--red);color:var(--red)}
+.tv-body{padding:16px}
+/* La zone d'accueil, quand rien n'a encore ete importe. */
+.tv-vide{border:1px dashed rgba(212,175,55,0.35);border-radius:4px;padding:34px 20px;text-align:center;
+  transition:all .18s}
+.tv-vide.survol{border-color:var(--gold);background:rgba(212,175,55,0.07)}
+.tv-vide-t{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--gold-lit)}
+.tv-vide-s{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6;max-width:460px;
+  margin-left:auto;margin-right:auto}
+/* Le bandeau du net : le seul chiffre qui compte vraiment. */
+.tv-net{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:1px;background:var(--hud-border);
+  border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.tv-net>div{background:#08070a;padding:13px 15px}
+.tv-net b{display:block;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.8px;
+  color:var(--muted);text-transform:uppercase}
+.tv-net s{display:block;text-decoration:none;font-family:'Share Tech Mono',monospace;
+  font-size:19px;margin-top:6px;color:var(--white)}
+.tv-net i{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:3px}
+.tv-net .gros s{font-size:30px;line-height:1}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}.or{color:var(--gold-lit)!important}
+/* Les quatre cadrans. */
+.tv-cad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tv-c{border:1px solid var(--hud-border);border-radius:3px;background:rgba(0,0,0,0.35);padding:13px}
+.tv-c-t{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.6px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px}
+.tv-c-f{display:flex;align-items:center;gap:12px}
+.tv-c-l{flex:1;min-width:0;font-size:10px;color:var(--muted);line-height:1.8}
+.tv-c-l em{font-style:normal;font-family:'Share Tech Mono',monospace;color:var(--white);float:right}
+.tv-don{width:74px;height:74px;flex:0 0 74px}
+.tv-don-c{font-family:'Share Tech Mono',monospace;font-size:11px;fill:var(--gold-lit)}
+.tv-don-s{font-size:4.4px;letter-spacing:.5px;fill:rgba(232,222,196,0.6);font-family:'Orbitron',sans-serif}
+/* Deux barres face a face : le gain moyen et la perte moyenne a la meme echelle. */
+.tv-duo{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.tv-duo-r{display:flex;align-items:center;gap:8px}
+.tv-duo-k{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.2px;color:var(--muted);
+  width:46px;flex:0 0 46px;text-transform:uppercase}
+.tv-duo-b{flex:1;height:9px;background:rgba(255,255,255,0.05);border-radius:1px;overflow:hidden}
+.tv-duo-b i{display:block;height:100%}
+.tv-duo-b i.g{background:linear-gradient(90deg,rgba(34,197,94,0.35),var(--green))}
+.tv-duo-b i.p{background:linear-gradient(90deg,rgba(229,72,77,0.35),var(--red))}
+.tv-duo-v{font-family:'Share Tech Mono',monospace;font-size:11px;width:64px;text-align:right;flex:0 0 64px}
+/* La grille des mesures secondaires. */
+.tv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--hud-border);
+  border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.tv-g{background:#08070a;padding:10px 11px}
+.tv-g b{display:block;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.3px;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-g s{display:block;text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:14px;
+  margin-top:5px;color:var(--white)}
+/* La courbe cumulee, batie comme celle de Tradovate : une barre par trade. */
+.tv-chart{border:1px solid var(--hud-border);border-radius:3px;background:rgba(0,0,0,0.35);
+  padding:12px 14px 8px;margin-bottom:14px}
+.tv-chart-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.tv-chart-h b{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.6px;color:var(--muted);
+  text-transform:uppercase}
+.tv-chart-h span{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:11px}
+.tv-chart svg{display:block;width:100%;height:150px;overflow:visible}
+.tv-ax{font-family:'Share Tech Mono',monospace;font-size:8px;fill:rgba(232,222,196,0.4)}
+.tv-bar{transition:opacity .15s}
+.tv-bar:hover{opacity:.65}
+/* Les seances, repliables, et leurs trades. */
+.tv-seance{border:1px solid var(--hud-border);border-radius:3px;margin-bottom:8px;overflow:hidden;
+  background:rgba(0,0,0,0.3)}
+.tv-s-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px 13px;background:transparent;
+  border:0;cursor:pointer;text-align:left;color:inherit;font-family:inherit}
+.tv-s-h:hover{background:rgba(212,175,55,0.05)}
+.tv-s-ch{color:var(--gold);font-size:10px;transition:transform .2s}
+.tv-seance.plie .tv-s-ch{transform:rotate(-90deg)}
+.tv-seance.plie .tv-s-b{display:none}
+.tv-s-d{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1.4px;color:var(--gold-lit)}
+.tv-s-n{font-size:10px;color:var(--muted);letter-spacing:.5px}
+.tv-s-p{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:14px}
+.tv-s-b{overflow-x:auto}
+.tv-t{width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:11px;
+  min-width:820px}
+.tv-t th{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.2px;color:var(--muted);
+  text-transform:uppercase;text-align:right;padding:7px 10px;border-top:1px solid var(--hud-border);
+  border-bottom:1px solid var(--hud-border);background:rgba(0,0,0,0.4);white-space:nowrap}
+.tv-t th:first-child,.tv-t td:first-child{text-align:left}
+.tv-t th.g,.tv-t td.g{text-align:left}
+.tv-t td{padding:6px 10px;text-align:right;border-bottom:1px solid rgba(212,175,55,0.08);
+  color:var(--white);white-space:nowrap}
+.tv-t tr:last-child td{border-bottom:0}
+.tv-t tr:hover td{background:rgba(212,175,55,0.05)}
+.tv-sens{display:inline-block;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.2px;
+  padding:2px 6px;border-radius:2px;border:1px solid}
+.tv-sens.L{color:var(--green);border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.08)}
+.tv-sens.S{color:var(--red);border-color:rgba(229,72,77,0.4);background:rgba(229,72,77,0.08)}
+.tv-mu{color:var(--muted)!important}
+/* L'ecran d'import : ce qui sera ecrit, avant de l'ecrire. */
+.tv-imp-frais{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--hud-border);
+  border-radius:3px;padding:12px 14px;background:rgba(212,175,55,0.04);margin-bottom:6px}
+.tv-imp-frais label{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.4px;
+  color:var(--gold-lit);text-transform:uppercase}
+.tv-imp-frais input{width:92px;background:#000;border:1px solid var(--hud-border);color:var(--white);
+  font-family:'Share Tech Mono',monospace;font-size:13px;padding:6px 8px;border-radius:2px;text-align:right}
+.tv-imp-frais em{font-style:normal;font-size:10px;color:var(--muted);flex:1;min-width:220px;line-height:1.5}
+.tv-imp-act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.tv-av{width:100%;border-collapse:collapse;font-size:11px}
+.tv-av th{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.2px;color:var(--muted);
+  text-transform:uppercase;text-align:right;padding:7px 9px;border-bottom:1px solid var(--hud-border)}
+.tv-av th:first-child{text-align:left}
+.tv-av td{font-family:'Share Tech Mono',monospace;padding:6px 9px;text-align:right;
+  border-bottom:1px solid rgba(212,175,55,0.08);color:var(--white)}
+.tv-av td:first-child{text-align:left}
+.tv-av .neuf{color:var(--gold-lit)}
+
+/* L'axe des ordonnees vit hors du SVG : celui-ci est etire en largeur pour
+   occuper toute la place, ce qui deformerait n'importe quel texte dedans. */
+
+/* L'ecran d'import garde le noir et or de la maison, et des chiffres qui
+   tiennent sur une ligne : ici on compare quatre nombres, on n'en met pas
+   un en vedette. */
+.tv-modal{max-width:1040px}
+.tv-kpi .kpi-val{font-size:22px!important;margin-top:8px!important;letter-spacing:0!important;
+  white-space:nowrap}
+.tv-kpi .kpi-sub{font-size:10px!important;margin-top:6px!important}
+
+/* Le carnet, resume sur la carte du compte. */
+.acc-tv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:6px 9px;
+  border:1px solid rgba(212,175,55,0.18);border-radius:2px;background:rgba(212,175,55,0.045);
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.acc-tv-p{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.4px;color:var(--gold-lit)}
+.acc-tv b{margin-left:auto;font-weight:400}
+.tv-plot{display:grid;grid-template-columns:58px 1fr;align-items:stretch}
+.tv-plot-y{position:relative}
+.tv-plot-y span{position:absolute;right:8px;transform:translateY(-50%);
+  font-family:'Share Tech Mono',monospace;font-size:8px;color:rgba(232,222,196,0.45);white-space:nowrap}
+.tv-plot svg{display:block;width:100%;height:150px}
+@media(max-width:1100px){
+  .tv-cad{grid-template-columns:repeat(2,1fr)}
+  .tv-grid{grid-template-columns:repeat(3,1fr)}
+  .tv-net{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .tv-cad{grid-template-columns:1fr}
+  .tv-grid{grid-template-columns:repeat(2,1fr)}
+  .tv-net{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -4950,6 +5108,35 @@ input[type=date]:hover{
 </div>
 
 <!-- SIZE PICKER POPUP -->
+<div class="modal-overlay" id="tv-imp-overlay" onclick="if(event.target===this)tvImportClose()">
+  <div class="modal tv-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="tv-imp-titre">—</div>
+        <div class="modal-sub" id="tv-imp-sous">—</div>
+      </div>
+      <button class="modal-close" onclick="tvImportClose()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">Les frais, que le CSV ne dit pas</div>
+      <div class="tv-imp-frais">
+        <label for="tv-imp-fee">Frais par contrat aller-retour ($)</label>
+        <input id="tv-imp-fee" type="number" step="0.01" min="0" value="1.30"
+               oninput="tvImportFrais(this.value)"/>
+        <em id="tv-imp-fee-note"></em>
+      </div>
+      <div class="st-leg" id="tv-imp-leg"></div>
+      <div class="section-title">Ce qui sera écrit</div>
+      <div class="kpi-grid fc-kpi tv-kpi" id="tv-imp-kpi"></div>
+      <div class="section-title">Séances touchées</div>
+      <div style="overflow-x:auto"><table class="tv-av" id="tv-imp-av"></table></div>
+      <div class="tv-imp-act">
+        <button class="tv-b" onclick="tvImportClose()">Annuler</button>
+        <button class="tv-b go" id="tv-imp-ok" onclick="tvImportValider()">Importer</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="size-picker-overlay" style="z-index:2500">
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
@@ -5147,6 +5334,18 @@ input[type=date]:hover{
           <button class="acc-rules-add" onclick="addAccountRule()">+ AJOUTER RÈGLE</button>
         </div>
         <div class="acc-rules-grid" id="acc-rules-grid"></div>
+      </div>
+
+      <!-- LE CARNET DE TRADES — import du CSV Tradovate -->
+      <div class="tv-sec" id="tv-sec">
+        <div class="tv-hd">
+          <div>
+            <h4>Carnet de trades · Tradovate</h4>
+            <p>Le relevé de la plateforme, trade par trade : le net après frais, le détail des entrées et des sorties, et ce que les chiffres disent de ta façon de trader.</p>
+          </div>
+          <div class="tv-hd-act" id="tv-act"></div>
+        </div>
+        <div class="tv-body" id="tv-body"></div>
       </div>
 
       <div class="section-title">Journées
@@ -6499,11 +6698,25 @@ function carteCompte(name,data){
     const dailyRemainingPct = Math.max(0, 100 - dailyProgressPct);
     const dailyReached = lastDayPL >= dailyObjective && dailyObjective > 0;
     const dailyNeg = lastDayPL < 0;
+    // Le carnet de trades, resume en une ligne : on voit depuis la grille
+    // quels comptes ont leur releve importe, et ce qu'il dit.
+    const tvBadge=(function(){
+      try{
+        const l=(phaseData.tv&&Array.isArray(phaseData.tv.trades))?phaseData.tv.trades:[];
+        if(!l.length)return '';
+        const R=tvStats(l,(phaseData.tv&&typeof phaseData.tv.frais==='number')?phaseData.tv.frais:TV_FRAIS_DEFAUT);
+        return '<div class="acc-tv"><span class="acc-tv-p">CARNET</span>'
+          +'<span>'+R.n+' trades</span><span>'+Math.round(R.tauxG)+' % gagnés</span>'
+          +'<span>'+R.longs+'L / '+R.shorts+'S</span>'
+          +'<b class="'+(R.net>=0?'pos':'neg')+'">'+tvSigne(R.net)+' net</b></div>';
+      }catch(_){return ''}
+    })();
     return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
       <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
       <div class="acc-pl ${plClass}">${sign}$${total.toLocaleString('en-US')} / ${sign}${(total/(size/100)).toFixed(2)}%</div>
+      ${tvBadge}
 
       <div onclick="event.stopPropagation();openChartModal('${name.replace(/'/g,"\\'")}')" style="cursor:pointer">${buildEquityChart(phaseData, total, currentPhase)}<div class="acc-chart-expand-hint">CLIQUE POUR AGRANDIR ↗</div></div>
 
@@ -7068,6 +7281,7 @@ function renderDays(){
   majFold();
   updateModalSummary();
   shotVignettes();
+  try{tvRendre()}catch(_){}
 }
 /* Les plages horaires d'une seance. Une journee de trading n'est pas un
    bloc : on ouvre, on coupe, on revient. Chaque plage porte donc son
@@ -11536,6 +11750,634 @@ document.addEventListener('keydown',e=>{
 syncBurger();
 
 /* ─── Fiche compte : la boite du modal est deplacee dans la page ─── */
+/* ─── Le carnet de trades : le relevé Tradovate, lu et rendu ──────────────
+   Un export « Performance » de Tradovate donne une ligne par trade : la
+   taille, les deux prix, les deux horodatages et le P&L — mais BRUT. Les
+   frais et commissions n'y figurent nulle part, alors que la plateforme les
+   affiche dans son résumé. Ils se reconstituent donc au contrat aller-retour,
+   à un taux que l'on règle une fois pour le compte : le net cesse d'être une
+   approximation et devient le chiffre exact que la prop firm verra.
+
+   Fidèle au reste de l'app, rien de dérivé n'est stocké : la base ne garde
+   que les trades bruts et le taux de frais. Le net, les moyennes, la courbe
+   et les pourcentages se recalculent à chaque rendu — changer le taux met
+   tout à jour d'un coup, sans migration ni recalcul à la main. */
+
+const TV_FRAIS_DEFAUT=1.30;   // $ par contrat aller-retour — micros CME
+const TV_MAX=3000;            // trades conservés par phase, les plus récents
+var tvImp=null;               // l'import en cours d'examen
+var tvPlis={};                // séances repliées, par compte et par date
+
+function ensureTvShape(pd){
+  if(!pd.tv||typeof pd.tv!=='object')pd.tv={};
+  const t=pd.tv;
+  if(typeof t.frais!=='number'||!isFinite(t.frais)||t.frais<0)t.frais=TV_FRAIS_DEFAUT;
+  if(!Array.isArray(t.trades))t.trades=[];
+  return t;
+}
+/* Le contexte de travail : le compte ouvert, sa phase, son carnet. Tout
+   passe par là, si bien qu'aucune fonction plus bas n'a besoin de savoir
+   où vivent les données. */
+function tvCtx(){
+  const d=getUserData();
+  if(!d||!d.accounts||!currentAccount)return null;
+  const acc=d.accounts[currentAccount];
+  if(!acc||!acc[currentPhase])return null;
+  return {data:d,acc:acc,pd:acc[currentPhase],tv:ensureTvShape(acc[currentPhase])};
+}
+
+/* ── Lecture du fichier ── */
+function tvP2(n){return String(n).length<2?'0'+n:String(n)}
+/* Tradovate exporte en MM/JJ/AAAA — format américain, comme toute sa
+   plateforme. Une date ambiguë (03/04) serait donc lue « 4 mars », jamais
+   « 3 avril » : c'est bien ce que dit le fichier. */
+function tvHorodate(v){
+  const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(v||''));
+  if(!m)return null;
+  const iso=m[3]+'-'+tvP2(m[1])+'-'+tvP2(m[2]);
+  const hms=tvP2(m[4])+':'+m[5]+':'+tvP2(m[6]||'0');
+  const ms=Date.parse(iso+'T'+hms);
+  return isFinite(ms)?{iso:iso,hms:hms,ms:ms}:null;
+}
+/* « $27.00 », « $(69.00) », « $1,234.00 » : le dollar, la virgule des
+   milliers et la parenthèse comptable qui tient lieu de signe moins. */
+function tvMontant(v){
+  const s=String(v==null?'':v).trim();
+  if(!s)return null;
+  const neg=s.indexOf('(')>=0||/-/.test(s);
+  const n=parseFloat(s.replace(/[^\d.]/g,''));
+  return isFinite(n)?(neg?-n:n):null;
+}
+function tvNombre(v){
+  const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));
+  return isFinite(n)?n:null;
+}
+/* Le sens ne se lit pas dans une colonne : il se déduit de l'ordre des deux
+   horodatages. Acheté d'abord, vendu ensuite → long. Vendu d'abord → short.
+   L'entrée est le prix du premier des deux, la sortie celui du second. */
+function tvLire(texte){
+  const lignes=b30CsvParse(String(texte||''),',');
+  var h=-1;
+  for(var i=0;i<lignes.length&&i<20;i++){
+    const b=lignes[i].map(function(c){return String(c).trim().toLowerCase()});
+    if(b.indexOf('pnl')>=0&&b.indexOf('qty')>=0){h=i;break}
+  }
+  if(h<0)return {err:'Ce fichier ne ressemble pas à un export « Performance » de Tradovate : les colonnes « pnl » et « qty » sont introuvables.',trades:[]};
+  const bas=lignes[h].map(function(c){return String(c).trim().toLowerCase()});
+  const col=function(n){return bas.indexOf(n)};
+  const cQ=col('qty'), cP=col('pnl'), cA=col('buyprice'), cV=col('sellprice'),
+        cTA=col('boughttimestamp'), cTV=col('soldtimestamp'),
+        cS=col('symbol'), cFA=col('buyfillid'), cFV=col('sellfillid');
+  if(cTA<0||cTV<0||cA<0||cV<0)
+    return {err:'Colonnes manquantes : il faut buyPrice, sellPrice, boughtTimestamp et soldTimestamp.',trades:[]};
+  const out=[], rejets=[];
+  for(var r=h+1;r<lignes.length;r++){
+    const L=lignes[r];
+    if(!L||!L.some(function(c){return String(c).trim()!==''}))continue;
+    const ta=tvHorodate(L[cTA]), tv=tvHorodate(L[cTV]);
+    const brut=cP>=0?tvMontant(L[cP]):null;
+    const qty=Math.abs(tvNombre(L[cQ])||0);
+    const pa=tvNombre(L[cA]), pv=tvNombre(L[cV]);
+    if(!ta||!tv||brut===null||!qty||pa===null||pv===null){rejets.push(r+1);continue}
+    const long=ta.ms<=tv.ms;
+    const ouvre=long?ta:tv, ferme=long?tv:ta;
+    const fid=(String(cFA>=0?L[cFA]:'').trim()+'-'+String(cFV>=0?L[cFV]:'').trim());
+    out.push({
+      id:(fid.length>1?fid:ouvre.iso+'T'+ouvre.hms+'|'+qty+'|'+brut),
+      sym:String(cS>=0?L[cS]:'').trim(),
+      qty:qty, sens:long?'L':'S',
+      ent:long?pa:pv, sor:long?pv:pa, brut:brut,
+      date:ouvre.iso, t0:ouvre.hms, t1:ferme.hms,
+      sec:Math.round(Math.abs(tv.ms-ta.ms)/1000)
+    });
+  }
+  return {trades:tvTrier(out),rejets:rejets};
+}
+function tvTrier(l){
+  return l.slice().sort(function(a,b){
+    return (a.date+a.t0).localeCompare(b.date+b.t0);
+  });
+}
+
+/* ── Ce que les trades racontent ── */
+function tvFrais(t,taux){return Math.round(t.qty*taux*100)/100}
+function tvNet(t,taux){return Math.round((t.brut-tvFrais(t,taux))*100)/100}
+function tvPoints(t){return t.sens==='L'?(t.sor-t.ent):(t.ent-t.sor)}
+
+function tvStats(trades,taux){
+  const R={n:trades.length,brut:0,frais:0,net:0,contrats:0,
+           g:0,p:0,be:0,longs:0,shorts:0,gLong:0,gShort:0,
+           sommeG:0,sommeP:0,ptsG:0,ptsP:0,sec:0,
+           best:null,pire:null,runup:0,dd:0,serieG:0,serieP:0,
+           cum:[],jours:0};
+  var cum=0, haut=0, bas=0, sg=0, sp=0;
+  const jours={};
+  trades.forEach(function(t){
+    const f=tvFrais(t,taux), n=tvNet(t,taux), pts=tvPoints(t);
+    R.brut+=t.brut; R.frais+=f; R.net+=n; R.contrats+=t.qty; R.sec+=t.sec;
+    jours[t.date]=1;
+    if(t.sens==='L')R.longs++; else R.shorts++;
+    if(n>0){
+      R.g++; R.sommeG+=n; R.ptsG+=pts; sg++; sp=0;
+      if(t.sens==='L')R.gLong++; else R.gShort++;
+    }else if(n<0){R.p++; R.sommeP+=n; R.ptsP+=pts; sp++; sg=0}
+    else {R.be++; sg=0; sp=0}
+    if(sg>R.serieG)R.serieG=sg;
+    if(sp>R.serieP)R.serieP=sp;
+    if(R.best===null||n>R.best)R.best=n;
+    if(R.pire===null||n<R.pire)R.pire=n;
+    cum+=n; R.cum.push(cum);
+    // Le pic et le creux se mesurent sur la courbe cumulée, pas sur les
+    // trades pris un à un : un gain suivi d'une perte plus petite reste une
+    // progression, et c'est cela qu'on veut voir.
+    if(cum>haut)haut=cum;
+    if(cum<bas)bas=cum;
+    if(cum-bas>R.runup)R.runup=cum-bas;
+    if(cum-haut<R.dd)R.dd=cum-haut;
+  });
+  R.jours=Object.keys(jours).length;
+  const pc=function(x){return R.n?x/R.n*100:0};
+  R.tauxG=pc(R.g); R.tauxP=pc(R.p); R.tauxBE=pc(R.be);
+  R.pcLong=pc(R.longs); R.pcShort=pc(R.shorts);
+  R.moyG=R.g?R.sommeG/R.g:0;
+  R.moyP=R.p?R.sommeP/R.p:0;            // négatif
+  R.moyPtsG=R.g?R.ptsG/R.g:0;
+  R.moyPtsP=R.p?R.ptsP/R.p:0;
+  R.ratio=R.moyP?Math.abs(R.moyG/R.moyP):0;
+  R.esper=R.n?R.net/R.n:0;
+  R.pf=R.sommeP?Math.abs(R.sommeG/R.sommeP):0;
+  R.moySec=R.n?R.sec/R.n:0;
+  R.moyClip=R.n?R.contrats/R.n:0;
+  R.fraisTrade=R.n?R.frais/R.n:0;
+  R.reussiteLong=R.longs?R.gLong/R.longs*100:0;
+  R.reussiteShort=R.shorts?R.gShort/R.shorts*100:0;
+  return R;
+}
+/* Les trades regroupés par séance, du jour le plus récent au plus ancien —
+   on relit d'abord celle qu'on vient de faire. */
+function tvSeances(trades,taux){
+  const par={};
+  trades.forEach(function(t){(par[t.date]=par[t.date]||[]).push(t)});
+  return Object.keys(par).sort().reverse().map(function(d){
+    const l=tvTrier(par[d]);
+    return {date:d,trades:l,
+      brut:l.reduce(function(s,t){return s+t.brut},0),
+      frais:l.reduce(function(s,t){return s+tvFrais(t,taux)},0),
+      net:l.reduce(function(s,t){return s+tvNet(t,taux)},0)};
+  });
+}
+
+/* ── Écriture dans les journées ──
+   Une séance cherche d'abord la journée qui porte déjà sa date, puis une
+   journée encore vierge, et n'en crée une qu'en dernier recours : un import
+   ne doit pas gonfler le nombre de jours d'objectif d'un challenge sans
+   raison. La simulation sert l'aperçu, qui annonce ce qui va se passer
+   avant que quoi que ce soit ne soit écrit. */
+function tvViser(pd,iso,pris){
+  for(var i=0;i<pd.days.length;i++)
+    if(String(pd.days[i].date||'').slice(0,10)===iso)return {i:i,mode:'existante'};
+  for(var j=0;j<pd.days.length;j++){
+    const d=pd.days[j];
+    if(pris.indexOf(j)>=0)continue;
+    if(!String(d.date||'').trim()&&!(parseFloat(d.pl)||0)&&!(d.status||'')&&!(d.notes||''))
+      return {i:j,mode:'vierge'};
+  }
+  return {i:-1,mode:'nouvelle'};
+}
+function tvClipDominant(l){
+  const c={};
+  l.forEach(function(t){c[t.qty]=(c[t.qty]||0)+1});
+  var best=0,n=-1;
+  Object.keys(c).forEach(function(k){if(c[k]>n){n=c[k];best=Number(k)}});
+  return best;
+}
+/* Réécrit le P&L des journées à partir des trades conservés. C'est aussi ce
+   qui rattrape un changement de taux de frais : on ne recalcule jamais une
+   journée à la main. */
+async function tvAppliquer(muet){
+  const C=tvCtx();
+  if(!C)return 0;
+  const S=tvSeances(C.tv.trades,C.tv.frais), pris=[];
+  var touchees=0;
+  S.forEach(function(s){
+    const cible=tvViser(C.pd,s.date,pris);
+    var d;
+    if(cible.i<0){d=emptyDay();C.pd.days.push(d);pris.push(C.pd.days.length-1)}
+    else {d=C.pd.days[cible.i];pris.push(cible.i)}
+    const net=Math.round(s.net*100)/100;
+    d.date=s.date;
+    d.pl=net;
+    d.status=net>0?'validated':(net<0?'failed':'zero');
+    d.validated=(d.status==='validated');
+    // Les plages horaires ne s'écrasent pas : si elles sont déjà saisies,
+    // c'est que la séance a été découpée à la main, plus finement que ne le
+    // dirait le premier et le dernier trade.
+    if(!Array.isArray(d.plages)||!d.plages.length){
+      d.plages=[{de:s.trades[0].t0.slice(0,5),
+                 a:s.trades[s.trades.length-1].t1.slice(0,5),
+                 clip:tvClipDominant(s.trades)}];
+    }
+    touchees++;
+  });
+  await saveUserData(C.data);
+  if(!muet){
+    try{renderDays()}catch(_){}
+    try{updateModalSummary()}catch(_){}
+    try{renderAccounts()}catch(_){}
+  }
+  return touchees;
+}
+
+/* ── Mise en forme ── */
+function tvUsd(v,dec){
+  const n=Number(v)||0, d=dec==null?2:dec;
+  return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function tvSigne(v){return (Number(v)>0?'+':'')+tvUsd(v)}
+function tvPrix(v){
+  return Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+}
+function tvPts(v){return (v>0?'+':'')+(Math.round(v*100)/100).toLocaleString('en-US')}
+function tvDuree(sec){
+  const s=Math.max(0,Math.round(sec));
+  if(s<60)return s+'sec';
+  const m=Math.floor(s/60), r=s%60;
+  if(m<60)return m+'min'+(r?' '+r+'sec':'');
+  const h=Math.floor(m/60);
+  return h+'h'+(m%60?' '+(m%60)+'min':'');
+}
+function tvPct(v){return (Math.round(v*10)/10).toFixed(1)+' %'}
+function tvJourTxt(iso){
+  const d=new Date(iso+'T00:00:00');
+  return isNaN(d)?iso:d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function tvCls(v){return v>0?'pos':(v<0?'neg':'tv-mu')}
+
+/* Un anneau : la part se lit d'un coup d'œil là où trois barres demandent
+   de comparer des longueurs. Le rayon est choisi pour que la circonférence
+   fasse exactement 100, si bien qu'un pourcentage s'écrit tel quel. */
+function tvDonut(segs,centre,sous){
+  const tot=segs.reduce(function(s,x){return s+x.v},0)||1;
+  var off=25, arcs='';
+  segs.forEach(function(x){
+    const p=x.v/tot*100;
+    if(p<=0)return;
+    arcs+='<circle cx="20" cy="20" r="15.9155" fill="none" stroke="'+x.col+'" stroke-width="4.6" '
+      +'stroke-dasharray="'+p.toFixed(2)+' '+(100-p).toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'"/>';
+    off-=p;
+  });
+  return '<svg class="tv-don" viewBox="0 0 40 40" aria-hidden="true">'
+    +'<circle cx="20" cy="20" r="15.9155" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4.6"/>'
+    +arcs
+    +'<text class="tv-don-c" x="20" y="'+(sous?19:21)+'" text-anchor="middle">'+esc(centre)+'</text>'
+    +(sous?'<text class="tv-don-s" x="20" y="25.6" text-anchor="middle">'+esc(sous)+'</text>':'')
+    +'</svg>';
+}
+/* Le graphique de Tradovate, refait aux couleurs de la maison : une barre
+   par trade, partant de zéro. Les étiquettes de l'axe restent du HTML —
+   l'SVG est étiré en largeur pour occuper toute la place, ce qui déformerait
+   n'importe quel texte placé dedans. */
+function tvPlot(vals,titre,val){
+  if(!vals.length)return '';
+  const max=Math.max(0,Math.max.apply(null,vals)), min=Math.min(0,Math.min.apply(null,vals));
+  const etendue=(max-min)||1;
+  const H=150, W=1000;
+  const y=function(v){return H-((v-min)/etendue)*H};
+  const pas=W/vals.length, larg=Math.max(1,Math.min(26,pas*0.62)), z=y(0);
+  var barres='';
+  vals.forEach(function(v,i){
+    const yy=y(v), h=Math.max(1,Math.abs(yy-z));
+    barres+='<rect class="tv-bar" x="'+(i*pas+(pas-larg)/2).toFixed(2)+'" y="'+Math.min(yy,z).toFixed(2)
+      +'" width="'+larg.toFixed(2)+'" height="'+h.toFixed(2)+'" fill="'+(v>=0?'#22C55E':'#E5484D')
+      +'" opacity="'+(v>=0?0.82:0.78)+'"><title>#'+(i+1)+' — '+tvUsd(v)+'</title></rect>';
+  });
+  // Quatre repères horizontaux : assez pour situer, pas assez pour encombrer.
+  var grilles='', etiq='';
+  for(var k=0;k<=4;k++){
+    const v=min+etendue*k/4, yy=y(v);
+    grilles+='<line x1="0" x2="'+W+'" y1="'+yy.toFixed(2)+'" y2="'+yy.toFixed(2)
+      +'" stroke="rgba(212,175,55,'+(Math.abs(v)<1e-9?'0.35':'0.09')+')" stroke-width="1"/>';
+    etiq+='<span style="top:'+(yy/H*100).toFixed(2)+'%">'+tvUsd(v,0)+'</span>';
+  }
+  if(min<0&&max>0)grilles+='<line x1="0" x2="'+W+'" y1="'+z.toFixed(2)+'" y2="'+z.toFixed(2)
+    +'" stroke="rgba(212,175,55,0.45)" stroke-width="1"/>';
+  return '<div class="tv-chart-h"><b>'+esc(titre)+'</b><span class="'+tvCls(vals[vals.length-1])+'">'
+      +esc(val||'')+'</span></div>'
+    +'<div class="tv-plot"><div class="tv-plot-y">'+etiq+'</div>'
+    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+barres+'</svg></div>';
+}
+
+/* ── Le panneau ── */
+function tvRendre(){
+  const host=document.getElementById('tv-body'), act=document.getElementById('tv-act');
+  if(!host||!act)return;
+  const C=tvCtx();
+  if(!C){host.innerHTML='';act.innerHTML='';return}
+  const T=C.tv.trades, taux=C.tv.frais;
+  act.innerHTML=
+    '<input type="file" id="tv-file" accept=".csv,text/csv" style="display:none" onchange="tvFichier(this.files)"/>'
+    +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer un CSV Tradovate</button>'
+    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des journées depuis les trades">↻ Réappliquer aux journées</button>'
+      +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
+  if(!T.length){
+    host.innerHTML='<div class="tv-vide" id="tv-zone">'
+      +'<div class="tv-vide-t">Dépose ici ton export Tradovate</div>'
+      +'<div class="tv-vide-s">Sur Tradovate : <b>Performance</b> → choisis la journée → <b>Télécharger le CSV</b>. '
+      +'Chaque trade y figure avec sa taille, ses deux prix et ses horaires. '
+      +'Le P&amp;L du fichier est <b>brut</b> : les frais seront reconstitués au contrat, '
+      +'pour que le net inscrit dans tes journées soit celui que la prop firm verra.</div></div>';
+    tvBrancherDepot();
+    return;
+  }
+  const R=tvStats(T,taux);
+  const nets=T.map(function(t){return tvNet(t,taux)});
+  const bandeau=
+    '<div class="tv-net">'
+      +'<div class="gros"><b>P&amp;L net · après frais</b><s class="'+tvCls(R.net)+'">'+tvSigne(R.net)+'</s>'
+        +'<i>'+R.n+' trades sur '+R.jours+' séance'+(R.jours>1?'s':'')+'</i></div>'
+      +'<div><b>Brut (CSV)</b><s class="'+tvCls(R.brut)+'">'+tvSigne(R.brut)+'</s><i>tel que Tradovate l\'exporte</i></div>'
+      +'<div><b>Frais &amp; commissions</b><s class="neg">−'+tvUsd(R.frais)+'</s>'
+        +'<i>'+R.contrats+' contrats × '+tvUsd(taux)+' A/R</i></div>'
+      +'<div><b>Espérance par trade</b><s class="'+tvCls(R.esper)+'">'+tvSigne(R.esper)+'</s>'
+        +'<i>profit factor '+(R.pf?R.pf.toFixed(2):'—')+'</i></div>'
+    +'</div>';
+  const cadrans=
+    '<div class="tv-cad">'
+      +'<div class="tv-c"><div class="tv-c-t">Réussite</div><div class="tv-c-f">'
+        +tvDonut([{v:R.g,col:'#22C55E'},{v:R.be,col:'#D4AF37'},{v:R.p,col:'#E5484D'}],
+                 Math.round(R.tauxG)+'%','GAGNÉS')
+        +'<div class="tv-c-l">'
+          +'<span style="color:var(--green)">Gagnés</span> <em>'+R.g+' · '+tvPct(R.tauxG)+'</em><br/>'
+          +'<span style="color:var(--gold-lit)">Breakeven</span> <em>'+R.be+' · '+tvPct(R.tauxBE)+'</em><br/>'
+          +'<span style="color:var(--red)">Perdus</span> <em>'+R.p+' · '+tvPct(R.tauxP)+'</em>'
+        +'</div></div></div>'
+      +'<div class="tv-c"><div class="tv-c-t">Sens des positions</div><div class="tv-c-f">'
+        +tvDonut([{v:R.longs,col:'#22C55E'},{v:R.shorts,col:'#E5484D'}],
+                 Math.round(R.pcLong)+'%','LONG')
+        +'<div class="tv-c-l">'
+          +'Long <em>'+R.longs+' · '+tvPct(R.pcLong)+'</em><br/>'
+          +'Short <em>'+R.shorts+' · '+tvPct(R.pcShort)+'</em><br/>'
+          +'<span class="tv-mu">Réussite L / S</span> <em>'+Math.round(R.reussiteLong)+'% / '+Math.round(R.reussiteShort)+'%</em>'
+        +'</div></div></div>'
+      +(function(){
+        const ech=Math.max(R.moyG,Math.abs(R.moyP))||1;
+        return '<div class="tv-c"><div class="tv-c-t">Gain moyen contre perte moyenne</div>'
+          +'<div class="tv-duo">'
+            +'<div class="tv-duo-r"><span class="tv-duo-k">Gain</span><span class="tv-duo-b">'
+              +'<i class="g" style="width:'+(R.moyG/ech*100).toFixed(1)+'%"></i></span>'
+              +'<span class="tv-duo-v pos">'+tvUsd(R.moyG)+'</span></div>'
+            +'<div class="tv-duo-r"><span class="tv-duo-k">Perte</span><span class="tv-duo-b">'
+              +'<i class="p" style="width:'+(Math.abs(R.moyP)/ech*100).toFixed(1)+'%"></i></span>'
+              +'<span class="tv-duo-v neg">'+tvUsd(R.moyP)+'</span></div>'
+            +'<div class="tv-c-l" style="line-height:1.7">Ratio gain / perte <em class="or">'
+              +(R.ratio?R.ratio.toFixed(2):'—')+'</em><br/>'
+              +'En points <em>'+tvPts(R.moyPtsG)+' / '+tvPts(R.moyPtsP)+'</em></div>'
+          +'</div></div>';
+      })()
+      +'<div class="tv-c"><div class="tv-c-t">Le seuil à tenir</div>'
+        +(function(){
+          // Avec ce gain et cette perte moyens, la part de trades gagnants
+          // en dessous de laquelle le compte perd de l'argent. C'est la
+          // question que pose vraiment un taux de réussite.
+          const seuil=(R.moyG+Math.abs(R.moyP))?Math.abs(R.moyP)/(R.moyG+Math.abs(R.moyP))*100:0;
+          const marge=R.tauxG-seuil;
+          return '<div class="tv-c-f">'
+            +tvDonut([{v:Math.min(seuil,100),col:'#D4AF37'},{v:Math.max(0,100-seuil),col:'rgba(255,255,255,0.06)'}],
+                     Math.round(seuil)+'%','SEUIL')
+            +'<div class="tv-c-l">Ta réussite <em>'+tvPct(R.tauxG)+'</em><br/>'
+            +'Seuil d\'équilibre <em>'+tvPct(seuil)+'</em><br/>'
+            +'<span class="tv-mu">Marge</span> <em class="'+(marge>=0?'pos':'neg')+'">'
+            +(marge>=0?'+':'')+tvPct(marge).replace(' %','')+' pts</em></div></div>';
+        })()
+      +'</div>'
+    +'</div>';
+  const cell=function(l,v,c){return '<div class="tv-g"><b>'+l+'</b><s'+(c?' class="'+c+'"':'')+'>'+v+'</s></div>'};
+  const grille='<div class="tv-grid">'
+    +cell('Séances',R.jours)
+    +cell('Contrats',R.contrats)
+    +cell('Clip moyen',(Math.round(R.moyClip*100)/100))
+    +cell('Durée moyenne',tvDuree(R.moySec))
+    +cell('Meilleur trade',tvSigne(R.best),'pos')
+    +cell('Pire trade',tvSigne(R.pire),'neg')
+    +cell('Max run-up',tvUsd(R.runup),'pos')
+    +cell('Max drawdown',tvUsd(R.dd),'neg')
+    +cell('Série gagnante',R.serieG,'pos')
+    +cell('Série perdante',R.serieP,'neg')
+    +cell('Frais / trade',tvUsd(R.fraisTrade))
+    +cell('Part des frais',(R.brut>0?tvPct(R.frais/R.brut*100):'—'))
+    +'</div>';
+  const graph='<div class="tv-chart">'
+    +tvPlot(R.cum,'P&L history — cumulé, frais compris',tvSigne(R.net))
+    +'<div style="height:12px"></div>'
+    +tvPlot(nets,'P&L par trade — net',R.n+' trades')
+    +'</div>';
+  host.innerHTML=bandeau+cadrans+grille+graph+tvSeancesHTML(C,taux);
+  tvBrancherDepot();
+}
+function tvSeancesHTML(C,taux){
+  const S=tvSeances(C.tv.trades,taux);
+  return S.map(function(s){
+    const cle=currentAccount+'|'+currentPhase+'|'+s.date;
+    const plie=tvPlis[cle]?' plie':'';
+    const lignes=s.trades.map(function(t,i){
+      const f=tvFrais(t,taux), n=tvNet(t,taux), p=tvPoints(t);
+      return '<tr><td class="g tv-mu">'+(i+1)+'</td>'
+        +'<td class="g">'+t.t0.slice(0,8)+' <span class="tv-mu">→ '+t.t1.slice(0,8)+'</span></td>'
+        +'<td class="g"><span class="tv-sens '+t.sens+'">'+(t.sens==='L'?'LONG':'SHORT')+'</span></td>'
+        +'<td>'+t.qty+'</td>'
+        +'<td>'+tvPrix(t.ent)+'</td>'
+        +'<td>'+tvPrix(t.sor)+'</td>'
+        +'<td class="'+tvCls(p)+'">'+tvPts(p)+'</td>'
+        +'<td class="tv-mu">'+tvDuree(t.sec)+'</td>'
+        +'<td class="'+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</td>'
+        +'<td class="tv-mu">−'+tvUsd(f)+'</td>'
+        +'<td class="'+tvCls(n)+'">'+tvSigne(n)+'</td></tr>';
+    }).join('');
+    return '<div class="tv-seance'+plie+'">'
+      +'<button type="button" class="tv-s-h" onclick="tvPlier(\''+s.date+'\')">'
+        +'<span class="tv-s-ch">▾</span>'
+        +'<span class="tv-s-d">'+esc(tvJourTxt(s.date))+'</span>'
+        +'<span class="tv-s-n">'+s.trades.length+' trades · brut '+tvSigne(s.brut)
+          +' · frais −'+tvUsd(s.frais)+'</span>'
+        +'<span class="tv-s-p '+tvCls(s.net)+'">'+tvSigne(s.net)+'</span>'
+      +'</button>'
+      +'<div class="tv-s-b"><table class="tv-t"><thead><tr>'
+        +'<th class="g">#</th><th class="g">Entrée → sortie</th><th class="g">Sens</th><th>Clip</th>'
+        +'<th>Prix entrée</th><th>Prix sortie</th><th>Points</th><th>Durée</th>'
+        +'<th>Brut</th><th>Frais</th><th>Net</th></tr></thead><tbody>'+lignes+'</tbody></table></div>'
+    +'</div>';
+  }).join('');
+}
+function tvPlier(date){
+  const cle=currentAccount+'|'+currentPhase+'|'+date;
+  tvPlis[cle]=!tvPlis[cle];
+  tvRendre();
+}
+/* Déposer le fichier sur la zone plutôt que de passer par le sélecteur :
+   un export qui vient d'être téléchargé est déjà sous la souris. */
+function tvBrancherDepot(){
+  const z=document.getElementById('tv-sec');
+  if(!z||z.dataset.depot==='1')return;
+  z.dataset.depot='1';
+  const zone=function(){return document.getElementById('tv-zone')};
+  z.addEventListener('dragover',function(e){
+    e.preventDefault();
+    const v=zone();if(v)v.classList.add('survol');
+  });
+  z.addEventListener('dragleave',function(){const v=zone();if(v)v.classList.remove('survol')});
+  z.addEventListener('drop',function(e){
+    e.preventDefault();
+    const v=zone();if(v)v.classList.remove('survol');
+    if(e.dataTransfer&&e.dataTransfer.files)tvFichier(e.dataTransfer.files);
+  });
+}
+
+/* ── L'import, en deux temps : on montre, puis on écrit ── */
+function tvFichier(files){
+  const f=files&&files[0];
+  const el=document.getElementById('tv-file');
+  if(el)el.value='';
+  if(!f)return;
+  const C=tvCtx();
+  if(!C){alert('Ouvre d\'abord la fiche d\'un compte.');return}
+  const fr=new FileReader();
+  fr.onload=function(){
+    const L=tvLire(String(fr.result||''));
+    if(L.err){alert('⚠ '+L.err);return}
+    if(!L.trades.length){alert('⚠ Aucun trade lisible dans ce fichier.');return}
+    const deja={};
+    C.tv.trades.forEach(function(t){deja[t.id]=1});
+    tvImp={nom:f.name,
+           tous:L.trades,
+           neuf:L.trades.filter(function(t){return !deja[t.id]}),
+           double:L.trades.filter(function(t){return !!deja[t.id]}),
+           rejets:L.rejets||[],
+           frais:C.tv.frais};
+    tvImportRendre();
+    document.getElementById('tv-imp-overlay').classList.add('active');
+  };
+  fr.onerror=function(){alert('⚠ Lecture du fichier impossible.')};
+  fr.readAsText(f);
+}
+function tvImportFrais(v){
+  if(!tvImp)return;
+  const n=parseFloat(String(v).replace(',','.'));
+  tvImp.frais=(isFinite(n)&&n>=0)?n:0;
+  tvImportRendre(true);
+}
+function tvImportRendre(garderChamp){
+  if(!tvImp)return;
+  const C=tvCtx();
+  if(!C)return;
+  const taux=tvImp.frais;
+  const R=tvStats(tvImp.neuf,taux);
+  const dates=tvImp.tous.map(function(t){return t.date}).sort();
+  setTxt('tv-imp-titre',tvImp.nom);
+  setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · du '+tvJourTxt(dates[0])
+    +' au '+tvJourTxt(dates[dates.length-1]));
+  const champ=document.getElementById('tv-imp-fee');
+  if(champ&&!garderChamp)champ.value=taux.toFixed(2);
+  const note=document.getElementById('tv-imp-fee-note');
+  if(note)note.innerHTML='Le CSV ne porte que le P&amp;L brut. Sur '+R.contrats+' contrats, ce taux donne '
+    +'<b>'+tvUsd(R.frais)+'</b> de frais — compare avec la case « Trade Fees &amp; Comm. » '
+    +'de ta page Performance et ajuste jusqu\'à tomber juste. Le taux vaut pour tout le carnet de ce compte.';
+  const leg=document.getElementById('tv-imp-leg');
+  if(leg)leg.innerHTML='Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
+    +'c\'est un long ; vendu avant acheté, un short. Les dates sont lues au format américain MM/JJ/AAAA, '
+    +'celui qu\'exporte Tradovate.'
+    +(tvImp.rejets.length?' <b>'+tvImp.rejets.length+' ligne'+(tvImp.rejets.length>1?'s':'')
+      +'</b> n\'ont pas pu être lues (lignes '+tvImp.rejets.slice(0,6).join(', ')
+      +(tvImp.rejets.length>6?'…':'')+') et seront ignorées.':'');
+  document.getElementById('tv-imp-kpi').innerHTML=
+    '<div class="kpi"><div class="kpi-lbl">À importer</div>'
+      +'<div class="kpi-val up">'+tvImp.neuf.length+'</div>'
+      +'<div class="kpi-sub">trades nouveaux</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Déjà présents</div>'
+      +'<div class="kpi-val">'+tvImp.double.length+'</div>'
+      +'<div class="kpi-sub">ignorés, pas de doublon</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Frais reconstitués</div>'
+      +'<div class="kpi-val red">−'+tvUsd(R.frais)+'</div>'
+      +'<div class="kpi-sub">'+R.contrats+' contrats × '+tvUsd(taux)+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">P&amp;L net ajouté</div>'
+      +'<div class="kpi-val '+(R.net>0?'green':R.net<0?'red':'')+'">'+tvSigne(R.net)+'</div>'
+      +'<div class="kpi-sub">brut '+tvSigne(R.brut)+'</div></div>';
+  // L'aperçu dit le P&L que chaque journée portera APRÈS l'import : les
+  // trades déjà présents pour cette date comptent avec les nouveaux.
+  const fusion=C.tv.trades.concat(tvImp.neuf);
+  const touchees={};
+  tvImp.neuf.forEach(function(t){touchees[t.date]=1});
+  const S=tvSeances(fusion,taux).filter(function(s){return touchees[s.date]});
+  const pris=[];
+  const lignes=S.slice().reverse().map(function(s){
+    const cible=tvViser(C.pd,s.date,pris);
+    if(cible.i>=0)pris.push(cible.i);
+    const avant=C.pd.days[cible.i];
+    const mot=cible.mode==='existante'?('Journée '+(cible.i+1)+' — remplacée')
+      :cible.mode==='vierge'?('Journée '+(cible.i+1)+' — encore vide')
+      :'Nouvelle journée ajoutée';
+    const ancien=avant?(parseFloat(avant.pl)||0):0;
+    return '<tr><td>'+esc(tvJourTxt(s.date))+'</td>'
+      +'<td>'+s.trades.length+'</td>'
+      +'<td class="'+tvCls(s.brut)+'">'+tvSigne(s.brut)+'</td>'
+      +'<td class="tv-mu">−'+tvUsd(s.frais)+'</td>'
+      +'<td class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</td>'
+      +'<td class="'+(cible.mode==='existante'?'':'neuf')+'">'+mot
+        +(cible.mode==='existante'&&ancien?' <span class="tv-mu">('+tvSigne(ancien)+')</span>':'')+'</td></tr>';
+  }).reverse();
+  document.getElementById('tv-imp-av').innerHTML=
+    '<thead><tr><th>Séance</th><th>Trades</th><th>Brut</th><th>Frais</th><th>Net</th>'
+    +'<th style="text-align:right">Journée visée</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
+  const ok=document.getElementById('tv-imp-ok');
+  if(ok){
+    ok.disabled=!tvImp.neuf.length;
+    ok.textContent=tvImp.neuf.length?('Importer '+tvImp.neuf.length+' trades'):'Rien de nouveau à importer';
+    ok.style.opacity=tvImp.neuf.length?'1':'0.45';
+  }
+}
+function tvImportClose(){
+  document.getElementById('tv-imp-overlay').classList.remove('active');
+  tvImp=null;
+}
+async function tvImportValider(){
+  if(!tvImp||!tvImp.neuf.length)return;
+  const C=tvCtx();
+  if(!C)return;
+  C.tv.frais=tvImp.frais;
+  C.tv.trades=tvTrier(C.tv.trades.concat(tvImp.neuf));
+  // Un carnet ne grossit pas sans fin : la base tient dans un seul document,
+  // et les séances anciennes ont déjà laissé leur P&L dans les journées.
+  if(C.tv.trades.length>TV_MAX)C.tv.trades=C.tv.trades.slice(-TV_MAX);
+  const n=tvImp.neuf.length;
+  await saveUserData(C.data);
+  await tvAppliquer();
+  tvImportClose();
+  tvRendre();
+  return n;
+}
+/* Réappliquer sert après un changement de taux : les journées se réécrivent
+   depuis les trades, sans qu'on ait à retoucher un seul P&L. */
+async function tvReappliquer(){
+  const C=tvCtx();
+  if(!C||!C.tv.trades.length)return;
+  const v=prompt('Frais par contrat aller-retour ($) — le net des journées sera recalculé avec ce taux.',
+                 String(C.tv.frais));
+  if(v===null)return;
+  const n=parseFloat(String(v).replace(',','.'));
+  if(isFinite(n)&&n>=0)C.tv.frais=n;
+  const t=await tvAppliquer();
+  tvRendre();
+  alert('✓ '+t+' journée'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' au taux de '+tvUsd(C.tv.frais)+' par contrat.');
+}
+async function tvVider(){
+  const C=tvCtx();
+  if(!C||!C.tv.trades.length)return;
+  if(!confirm('Vider le carnet de trades de ce compte ?\n\n'+C.tv.trades.length
+    +' trades seront effacés. Le P&L déjà inscrit dans les journées, lui, reste en place.'))return;
+  C.tv.trades=[];
+  await saveUserData(C.data);
+  tvRendre();
+}
+
 function openAccountPage(name){
   openModal(name);                                   // remplit tous les champs
   document.getElementById('modal').classList.remove('active');
