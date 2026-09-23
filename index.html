@@ -3350,6 +3350,102 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   transition:border-color .25s var(--e-out),box-shadow .25s var(--e-out)}
 .onb2-inline:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
 
+/* ─── Le simulateur d'achat ───
+   Un tableau de saisie doit se lire comme une addition : les colonnes
+   alignees, le total en bout, et le resultat annonce avant le detail. */
+.sim-tot{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;
+  border:1px solid rgba(212,175,55,.3);border-radius:4px;padding:24px 26px;margin-bottom:22px;
+  background:linear-gradient(135deg,rgba(24,19,6,.85),rgba(8,7,5,.95));position:relative;overflow:hidden}
+.sim-tot::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold) 45%,transparent)}
+.sim-tot-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.6px;
+  color:var(--muted);text-transform:uppercase}
+.sim-tot-v{font-family:'Share Tech Mono',monospace;font-size:44px;line-height:1.1;margin-top:6px;
+  color:var(--gold-lit);white-space:nowrap}
+.sim-tot-s{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:6px}
+.sim-tot-r{display:flex;gap:24px;flex-wrap:wrap}
+.sim-tot-d{display:flex;flex-direction:column;gap:4px}
+.sim-tot-d span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
+  color:var(--muted);text-transform:uppercase}
+.sim-tot-d b{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:400;color:var(--text)}
+.sim-tot-d.ok b{color:#2DD4BF}
+/* Une ligne du panier. */
+.sim-l{display:grid;grid-template-columns:2fr 1fr .7fr .8fr .9fr 1.2fr 1.1fr 40px;gap:10px;
+  align-items:center;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.045)}
+.sim-l:last-of-type{border-bottom:0}
+.sim-l-h{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(232,222,196,.32);padding-top:13px}
+.sim-l-h span:nth-child(n+3){text-align:right}
+.sim-in{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--hud-border2);border-radius:2px;
+  color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11.5px;padding:6px 8px;outline:none}
+.sim-in:focus{border-color:var(--gold)}
+.sim-in.num{text-align:right}
+.sim-pu,.sim-tl{text-align:right;font-family:'Share Tech Mono',monospace;font-size:12px;white-space:nowrap}
+.sim-pu{color:rgba(232,222,196,.55)}
+.sim-tl{color:var(--gold-lit);font-size:13.5px}
+.sim-pu em,.sim-pack{font-style:normal;font-size:9px;color:rgba(232,222,196,.3);margin-left:5px}
+.sim-pack{color:#2DD4BF;border:1px solid rgba(13,148,136,.4);border-radius:2px;padding:0 4px}
+.sim-na{font-style:normal;color:rgba(232,222,196,.2);display:block;text-align:right}
+.sim-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px 4px}
+.sim-mois{display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;
+  font-size:11.5px;color:rgba(232,222,196,.5)}
+.sim-mois .sim-in{width:64px}
+/* L'esperance, tiree du vecu. */
+.sim-esp{display:flex;gap:34px;flex-wrap:wrap;border:1px solid var(--hud-border);border-radius:3px;
+  padding:18px 22px;background:rgba(255,255,255,.015)}
+.sim-esp.ok{border-color:rgba(13,148,136,.4);background:rgba(13,148,136,.05)}
+.sim-esp-l{display:flex;flex-direction:column;gap:4px}
+.sim-esp-l span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
+  color:var(--muted);text-transform:uppercase}
+.sim-esp-l b{font-family:'Share Tech Mono',monospace;font-size:24px;font-weight:400;
+  color:var(--text);white-space:nowrap}
+.sim-esp-l b.up{color:#2DD4BF}.sim-esp-l b.down{color:var(--red)}
+.sim-esp-l em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:rgba(232,222,196,.4)}
+.sim-hyp{margin-top:14px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);
+  border-radius:3px;padding:12px 16px;font-family:'Share Tech Mono',monospace;
+  font-size:11px;line-height:1.7;color:rgba(232,222,196,.55)}
+.sim-hyp b{font-weight:400;color:var(--gold-lit)}
+.sim-hyp.ok{border-color:rgba(13,148,136,.35);background:rgba(13,148,136,.05)}
+.sim-hyp.ok b{color:#2DD4BF}
+.sim-h{margin-top:14px;border:1px solid var(--hud-border);border-radius:3px;overflow:hidden}
+.sim-h-r{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:12px;align-items:baseline;
+  padding:12px 17px;border-bottom:1px solid rgba(255,255,255,.045);
+  font-family:'Share Tech Mono',monospace;font-size:12px}
+.sim-h-r:last-child{border-bottom:0}
+.sim-h-r span{text-align:right}
+.sim-h-r span:first-child{text-align:left}
+.sim-h-r em{display:block;font-style:normal;font-family:var(--font-ui);font-size:7px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;color:rgba(232,222,196,.3);margin-bottom:3px}
+.sim-h-n{color:var(--gold-lit)}
+.sim-h-r .up{color:#2DD4BF}.sim-h-r .down{color:var(--red)}
+/* Le catalogue, gamme par gamme. */
+.sim-f{border:1px solid var(--hud-border);border-radius:3px;margin-bottom:14px;overflow:hidden;
+  background:linear-gradient(158deg,rgba(16,14,10,.9),rgba(6,6,6,.92))}
+.sim-f-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:13px 17px;
+  border-bottom:1px solid rgba(255,255,255,.05);background:rgba(212,175,55,.04)}
+.sim-f-h b{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--gold-lit);flex:1;min-width:0}
+.sim-f-o{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;
+  font-size:10.5px;color:rgba(232,222,196,.45);white-space:nowrap}
+.sim-f-o .sim-in{width:58px}
+.sim-f-o input[type=checkbox]{accent-color:var(--gold);width:13px;height:13px;cursor:pointer}
+.sim-f-n{padding:10px 17px 0;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  line-height:1.6;color:rgba(232,222,196,.35)}
+.sim-o{display:grid;grid-template-columns:repeat(7,1fr) 40px;gap:9px;align-items:center;
+  padding:8px 17px}
+.sim-o-h{font-family:var(--font-ui);font-size:7px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:rgba(232,222,196,.3);padding-top:12px}
+.sim-o-h span{text-align:right}
+.sim-o-h span:first-child{text-align:left}
+@media(max-width:900px){
+  .sim-l,.sim-l-h{grid-template-columns:1.6fr 1fr .7fr .7fr .7fr 1fr 1fr 36px;gap:6px;font-size:11px}
+  .sim-o,.sim-o-h{grid-template-columns:repeat(4,1fr) 36px}
+  .sim-o span:nth-child(n+5):not(:last-child),.sim-o-h span:nth-child(n+5):not(:last-child){display:none}
+  .sim-tot-v{font-size:30px}
+  .sim-h-r{grid-template-columns:1fr 1fr 1fr;font-size:11px}
+}
+
 /* ─── Before 30 : dominance bleue, l'or reste l'or ───
    Un espace a part se reconnait d'un coup d'oeil : le fond et les bordures
    passent au bleu, mais tout ce qui est deja dore (le texte, les chiffres,
@@ -3949,6 +4045,9 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
   <div class="nav-item" data-view="stats" onclick="switchView('stats')">
     <span class="nav-item-icon">▨</span> Statistiques
   </div>
+  <div class="nav-item" data-view="sim" onclick="switchView('sim')">
+    <span class="nav-item-icon">▦</span> Simulateur d'achat
+  </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
   <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
@@ -4271,6 +4370,32 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 
 <!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
 <!-- ═══ VIEW · FICHE COMPTE ═══ -->
+<!-- ═══ VIEW · SIMULATEUR D'ACHAT ═══ -->
+<div class="view" id="view-sim">
+  <div class="container">
+    <div class="section-title">Combien coûte un panier de comptes</div>
+    <div class="st-leg">Compose ton achat, l'addition se fait toute seule. Les prop firms ne
+      vendent pas de la même façon — abonnement chez Take Profit Trader et Trade Day, achat
+      unique ailleurs, reset et frais d'activation à part — et le catalogue porte ces
+      différences. <b>Tous les prix se modifient plus bas</b> : les tarifs bougent sans
+      prévenir, un prix figé serait faux dans un mois.</div>
+    <div id="sim-hero"></div>
+
+    <div class="section-title">Le panier</div>
+    <div class="ledger" id="sim-panier"></div>
+
+    <div class="section-title">Ce que ton historique en dit</div>
+    <div class="st-leg">Le seul chiffre qui compte vraiment : ce qu'un compte de plus chez
+      cette enseigne t'a rapporté en moyenne, d'après ce que tu y as déjà acheté.</div>
+    <div id="sim-histoire"></div>
+
+    <div class="section-title">Le catalogue</div>
+    <div class="st-leg">Tout est modifiable, et une gamme absente s'ajoute à la main —
+      une prop firm vend souvent plusieurs familles aux règles et aux prix différents.</div>
+    <div id="sim-cat"></div>
+  </div>
+</div>
+
 <div class="view" id="view-account">
   <div class="container">
     <div class="acc-page-bar">
@@ -7595,6 +7720,7 @@ function switchView(view){
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
+  else if(view==='sim')renderSim();
   else if(view==='before30'){
     // Un espace prive ne s'ouvre pas parce qu'on a devine son nom.
     if(!before30Autorise()){switchView('home');return}
@@ -10384,6 +10510,515 @@ async function before30DelMove(id){
   renderBefore30();
   if(b30JourOuvert)before30JourRender();
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   SIMULATEUR D'ACHAT — ce que coute un panier de comptes
+   Les prop firms ne vendent pas de la meme facon : chez Take Profit
+   Trader on paie un abonnement tous les mois, chez Lucid on achete une
+   fois pour toutes. Et le reset se facture a part, ce qui compte
+   enormement quand on reset souvent. Le catalogue porte donc les deux
+   natures, et reste entierement modifiable : les tarifs des prop firms
+   changent sans prevenir, un prix code en dur serait faux dans un mois.
+   ══════════════════════════════════════════════════════════════════ */
+function offreVide(){return {id:uid(),taille:50000,prix:0,prix5:0,plein:0,reset:0,
+                            activation:0,objectif:0,perteMax:0}}
+/* L'amorce : ce que l'utilisateur a transmis, et rien d'invente. Une
+   taille absente de cette liste se saisit a la main plutot que d'etre
+   devinee — un prix approximatif servirait a decider avec de l'argent
+   reel, ce qui serait pire que pas de prix du tout. */
+function catalogueDefaut(){
+  return {
+    TAKEPROFITTRADER:{nom:'Take Profit Trader',gamme:'',recurrent:true,remise:40,
+      note:'Abonnement mensuel. La remise de 40 % s’applique à chaque échéance.',
+      offres:[
+        {id:uid(),taille:25000, prix:150,plein:0,reset:0,objectif:1500,perteMax:0},
+        {id:uid(),taille:50000, prix:170,plein:0,reset:0,objectif:3000,perteMax:0},
+        {id:uid(),taille:150000,prix:360,plein:0,reset:0,objectif:9000,perteMax:0}
+      ]},
+    LUCID:{nom:'Lucid',gamme:'Flex Eval',recurrent:false,remise:0,
+      note:'Achat unique, coupon déjà déduit. Le reset se paie à part.',
+      offres:[
+        {id:uid(),taille:25000, prix:65.3, plein:89, reset:65, objectif:1250,perteMax:1000},
+        {id:uid(),taille:50000, prix:105.2,plein:146,reset:105,objectif:3000,perteMax:2000},
+        {id:uid(),taille:150000,prix:250.4,plein:407,reset:250,objectif:9000,perteMax:4500}
+      ]},
+    FUNDEDNEXTFLEX:{nom:'Funded Next',gamme:'Flex',recurrent:false,remise:0,
+      note:'Achat unique, code FNFLEX déjà déduit (−47 %). Récompense 95 %.',
+      offres:[
+        {id:uid(),taille:50000, prix:69.99, prix5:0,plein:133.99,reset:77.99,activation:0,
+         objectif:2500,perteMax:1500},
+        {id:uid(),taille:100000,prix:129.99,prix5:0,plein:249.99,reset:0,activation:0,
+         objectif:0,perteMax:0},
+        {id:uid(),taille:150000,prix:249.99,prix5:0,plein:483.99,reset:0,activation:0,
+         objectif:0,perteMax:0}
+      ]},
+    FUNDEDNEXTLEGACY:{nom:'Funded Next',gamme:'Legacy',recurrent:false,remise:0,
+      note:'Achat unique. Pas de tampon requis, récompense 80 %.',
+      offres:[
+        {id:uid(),taille:25000, prix:79.99, prix5:0,plein:0,reset:73.99,activation:0,
+         objectif:1250,perteMax:1000},
+        {id:uid(),taille:50000, prix:199.99,prix5:0,plein:0,reset:0,activation:0,
+         objectif:0,perteMax:0},
+        {id:uid(),taille:100000,prix:239.99,prix5:0,plein:0,reset:0,activation:0,
+         objectif:0,perteMax:0}
+      ]},
+    FUNDEDNEXTRAPID:{nom:'Funded Next',gamme:'Rapid Pro',recurrent:false,remise:0,
+      note:'Achat unique, code RAPID déjà déduit. Validation en 1 jour, récompense 90 %.',
+      offres:[
+        {id:uid(),taille:25000, prix:79.99, prix5:0,plein:159.98,reset:84.99,activation:0,
+         objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000, prix:159.99,prix5:0,plein:299.98,reset:0,activation:0,
+         objectif:0,perteMax:0},
+        {id:uid(),taille:100000,prix:279.99,prix5:0,plein:499.98,reset:0,activation:0,
+         objectif:0,perteMax:0}
+      ]},
+    TRADEIFYGROWTH:{nom:'Tradeify',gamme:'Growth',recurrent:false,remise:0,
+      note:'Achat unique, code SEP déjà déduit. Validation en 1 jour.',
+      offres:[
+        {id:uid(),taille:25000, prix:59, plein:99, reset:60, objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000, prix:87, plein:145,reset:95, objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:153,plein:255,reset:169,objectif:6000,perteMax:3500},
+        {id:uid(),taille:150000,prix:221,plein:369,reset:229,objectif:9000,perteMax:5000}
+      ]},
+    TOPSTEPSTANDARD:{nom:'Top Step',gamme:'Standard',recurrent:true,remise:0,
+      note:'Abonnement mensuel. Frais d’activation de 149 $ à la validation, '
+        +'crédit de reset mensuel inclus au renouvellement.',
+      offres:[
+        {id:uid(),taille:50000, prix:49, prix5:0,plein:0,reset:49, activation:149,
+         objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:99, prix5:0,plein:0,reset:99, activation:149,
+         objectif:6000,perteMax:3000},
+        {id:uid(),taille:150000,prix:199,prix5:0,plein:0,reset:199,activation:149,
+         objectif:9000,perteMax:4500}
+      ]},
+    TOPSTEPSANSACTIV:{nom:'Top Step',gamme:'Sans frais d’activation',recurrent:true,remise:0,
+      note:'Abonnement mensuel plus cher, mais aucun frais d’activation à la validation.',
+      offres:[
+        {id:uid(),taille:50000, prix:95, prix5:0,plein:0,reset:95, activation:0,
+         objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:149,prix5:0,plein:0,reset:149,activation:0,
+         objectif:6000,perteMax:3000},
+        {id:uid(),taille:150000,prix:229,prix5:0,plein:0,reset:229,activation:0,
+         objectif:9000,perteMax:4500}
+      ]},
+    TRADEDAYQUICK:{nom:'Trade Day',gamme:'QuickPay · Intraday',recurrent:true,remise:0,
+      note:'Abonnement mensuel, remise de 55 % déjà déduite. Reset au prix du mois, '
+        +'aucun frais d’activation.',
+      offres:[
+        {id:uid(),taille:25000, prix:45, prix5:0,plein:100,reset:45, activation:0,
+         objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000, prix:59, prix5:0,plein:131,reset:59, activation:0,
+         objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:108,prix5:0,plein:240,reset:108,activation:0,
+         objectif:6000,perteMax:3000},
+        {id:uid(),taille:150000,prix:162,prix5:0,plein:360,reset:162,activation:0,
+         objectif:9000,perteMax:4500}
+      ]},
+    TRADEDAYFAST:{nom:'Trade Day',gamme:'FastPass · End of Day',recurrent:true,remise:0,
+      note:'Abonnement mensuel, remise de 55 % déjà déduite. 3 jours de trading minimum, '
+        +'consistance 45 %.',
+      offres:[
+        {id:uid(),taille:25000, prix:59, prix5:0,plein:130,reset:59, activation:0,
+         objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000, prix:85, prix5:0,plein:189,reset:85, activation:0,
+         objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:149,prix5:0,plein:330,reset:149,activation:0,
+         objectif:6000,perteMax:3000},
+        {id:uid(),taille:150000,prix:225,prix5:0,plein:500,reset:225,activation:0,
+         objectif:9000,perteMax:4500}
+      ]},
+    APEXSTANDARD:{nom:'Apex',gamme:'Standard',recurrent:false,remise:0,
+      note:'Achat unique, coupon déjà déduit. Frais d’activation de 59 $ à la validation. '
+        +'Tarif dégressif à partir de 5 comptes.',
+      offres:[
+        {id:uid(),taille:50000,prix:24.9,prix5:19,plein:249,reset:0,activation:59,
+         objectif:3000,perteMax:2000}
+      ]},
+    APEXSANSACTIV:{nom:'Apex',gamme:'Sans frais d’activation',recurrent:false,remise:0,
+      note:'Achat unique, coupon déjà déduit. Aucun frais d’activation. '
+        +'Tarif dégressif à partir de 5 comptes.',
+      offres:[
+        {id:uid(),taille:25000,prix:69,prix5:59,plein:690,reset:0,activation:0,
+         objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000,prix:49,prix5:49,plein:490,reset:0,activation:0,
+         objectif:3000,perteMax:2000}
+      ]},
+    TRADEIFYSELECT:{nom:'Tradeify',gamme:'Select',recurrent:false,remise:0,
+      note:'Achat unique, code SEP déjà déduit. Validation en 3 jours, consistance 40 %.',
+      offres:[
+        {id:uid(),taille:25000, prix:65, plein:109,reset:75, objectif:1500,perteMax:1000},
+        {id:uid(),taille:50000, prix:99, plein:165,reset:109,objectif:3000,perteMax:2000},
+        {id:uid(),taille:100000,prix:159,plein:265,reset:169,objectif:6000,perteMax:3000},
+        {id:uid(),taille:150000,prix:221,plein:369,reset:239,objectif:9000,perteMax:4500}
+      ]}
+  };
+}
+/* Le nom affiche : une prop firm peut vendre plusieurs gammes distinctes —
+   Tradeify a ses Growth et ses Select, aux prix et aux resets differents.
+   Elles vivent comme deux entrees, mais se rattachent a la meme enseigne
+   quand on interroge l'historique. */
+function firmeNom(f){return f.nom+(f.gamme?' · '+f.gamme:'')}
+function ensureSimShape(data){
+  if(!data.catalogue||typeof data.catalogue!=='object')data.catalogue=catalogueDefaut();
+  Object.keys(data.catalogue).forEach(function(k){
+    const f=data.catalogue[k];
+    if(typeof f.nom!=='string')f.nom=k;
+    if(typeof f.gamme!=='string')f.gamme='';
+    if(typeof f.recurrent!=='boolean')f.recurrent=false;
+    if(typeof f.remise!=='number')f.remise=0;
+    if(typeof f.note!=='string')f.note='';
+    if(!Array.isArray(f.offres))f.offres=[];
+    f.offres.forEach(function(o){
+      ['taille','prix','prix5','plein','reset','activation','objectif','perteMax'].forEach(function(c){
+        if(typeof o[c]!=='number')o[c]=0;
+      });
+      if(!o.id)o.id=uid();
+    });
+  });
+  if(!data.panier||typeof data.panier!=='object')data.panier={mois:1,tva:SIM_TVA_DEFAUT,lignes:[]};
+  if(typeof data.panier.mois!=='number'||data.panier.mois<1)data.panier.mois=1;
+  if(typeof data.panier.tva!=='number'||data.panier.tva<0)data.panier.tva=SIM_TVA_DEFAUT;
+  if(!Array.isArray(data.panier.lignes))data.panier.lignes=[];
+  data.panier.lignes.forEach(function(l){
+    if(!l.id)l.id=uid();
+    if(typeof l.n!=='number'||l.n<1)l.n=1;
+    if(typeof l.resets!=='number'||l.resets<0)l.resets=0;
+    if(typeof l.actives!=='number'||l.actives<0)l.actives=0;
+  });
+  return data;
+}
+/* Le calcul d'un panier. Un abonnement se paie autant de fois qu'il y a de
+   mois ; un achat unique une seule fois, quelle que soit la duree. Les
+   resets s'ajoutent par-dessus, hors remise quand la prop firm les facture
+   au prix fort — c'est le cas general. */
+function panierCalc(){
+  const data=ensureSimShape(ensureAccountingShape(getUserData()||{}));
+  const cat=data.catalogue, P=data.panier;
+  const lignes=[], parFirme={};
+  var brut=0, remise=0, resets=0, activ=0;
+  P.lignes.forEach(function(l){
+    const f=cat[l.firm]; if(!f)return;
+    const o=f.offres.find(function(x){return x.id===l.offre}); if(!o)return;
+    const mois=f.recurrent?Math.max(1,P.mois):1;
+    /* Le tarif de pack : certaines enseignes baissent le prix unitaire a
+       partir d'un certain nombre de comptes — Apex a son pack de cinq. */
+    const pu=(l.n>=SIM_PACK&&Number(o.prix5)>0)?Number(o.prix5):(Number(o.prix)||0);
+    const b=pu*l.n*mois;
+    const r=b*(Number(f.remise)||0)/100;
+    const rs=(Number(o.reset)||0)*(Number(l.resets)||0)*l.n;
+    /* Les frais d'activation ne se paient qu'aux comptes qu'on valide : les
+       compter d'office sur tout le panier gonflerait la facture d'un argent
+       qu'on ne sortira jamais pour les comptes crames. */
+    const ac=(Number(o.activation)||0)*(Number(l.actives)||0);
+    brut+=b; remise+=r; resets+=rs; activ+=ac;
+    lignes.push({l:l,f:f,o:o,mois:mois,pu:pu,pack:pu!==(Number(o.prix)||0),
+                 brut:b,remise:r,net:b-r,resets:rs,activ:ac,total:b-r+rs+ac});
+    if(!parFirme[l.firm])parFirme[l.firm]={f:f,comptes:0,total:0,cle:l.firm};
+    parFirme[l.firm].comptes+=l.n;
+    parFirme[l.firm].total+=b-r+rs+ac;
+  });
+  const ht=brut-remise+resets+activ;
+  const tva=ht*(Number(P.tva)||0)/100;
+  const net=ht+tva;
+  return {data:data,cat:cat,P:P,lignes:lignes,parFirme:parFirme,
+          brut:brut,remise:remise,resets:resets,activ:activ,
+          ht:ht,tva:tva,net:net,
+          comptes:lignes.reduce(function(a,x){return a+x.l.n},0)};
+}
+/* Ce que l'historique dit du panier. Les comptes deja achetes chez une
+   enseigne disent ce qu'un compte de plus rapporte en moyenne — pas une
+   promesse, une moyenne, et elle ne vaut que si l'echantillon tient. */
+const SIM_SEUIL=5;   // en deca, un taux de reussite ne veut rien dire
+const SIM_PACK=5;    // a partir de combien de comptes le tarif de pack s'applique
+/* Les prop firms affichent hors taxes : la TVA s'ajoute au paiement et fait
+   pourtant bel et bien partie de ce qu'on sort. La cacher donnerait un total
+   qu'on ne verrait jamais sur son relevé. */
+const SIM_TVA_DEFAUT=20;
+function panierHistoire(C){
+  const a=aggregate(C.data.accounting.expenses,C.data.accounting.payouts);
+  const idx=firmIndex();
+  // Les lignes de comptabilite portent le nom libre de l'enseigne : on les
+  // regroupe par racine, comme partout ailleurs dans l'app.
+  const parRacine={};
+  a.rows.forEach(function(r){
+    const k=firmRoot(firmKey(r.firm),idx.keys);
+    if(!k)return;
+    if(!parRacine[k])parRacine[k]={count:0,spent:0,validated:0,paidOut:0,payout:0};
+    ['count','spent','validated','paidOut','payout'].forEach(function(c){
+      parRacine[k][c]+=r[c]||0;
+    });
+  });
+  const lignes=Object.keys(C.parFirme).map(function(k){
+    const pf=C.parFirme[k];
+    // L'historique se lit sous l'enseigne, pas sous la gamme : les comptes
+    // Tradeify Growth et Select sont tous des « Tradeify » en comptabilite.
+    const racine=firmRoot(firmKey(pf.f.nom),idx.keys);
+    const h=parRacine[racine]||parRacine[firmRoot(firmKey(k),idx.keys)]||null;
+    if(!h||!h.count)return {firm:k,nom:firmeNom(pf.f),comptes:pf.comptes,total:pf.total,vide:true};
+    return {firm:k,nom:firmeNom(pf.f),comptes:pf.comptes,total:pf.total,vide:false,
+            achetes:h.count,valides:h.validated,payes:h.paidOut,
+            depense:h.spent,encaisse:h.payout,
+            tauxValide:h.count?h.validated/h.count*100:null,
+            tauxPaye:h.count?h.paidOut/h.count*100:null,
+            parCompte:h.count?h.payout/h.count:0,
+            retour:h.spent>0?h.payout/h.spent:null,
+            fiable:h.count>=SIM_SEUIL};
+  });
+  // L'esperance : pour chaque enseigne du panier, le retour moyen par
+  // compte achete, multiplie par le nombre de comptes envisages.
+  var attendu=0, assise=0;
+  lignes.forEach(function(x){
+    if(x.vide)return;
+    attendu+=x.parCompte*x.comptes;
+    assise+=x.achetes;
+  });
+  /* La reserve doit dire ce qui cloche vraiment. Annoncer « seulement 12
+     comptes » quand le seuil est de 5 serait faux et ferait douter du
+     reste : ce qui manque ici, ce sont les enseignes sans historique, dont
+     le cout est compte sans qu'aucun retour ne leur soit attribue. */
+  const sansHisto=lignes.filter(function(x){return x.vide});
+  const courtes=lignes.filter(function(x){return !x.vide&&!x.fiable});
+  const fiable=lignes.length>0&&!sansHisto.length&&!courtes.length;
+  const liste=function(l){
+    return l.map(function(x){return x.nom}).join(', ');
+  };
+  var reserve;
+  if(!lignes.length)reserve='<b>Panier vide.</b>';
+  else if(!assise)
+    reserve='<b>Aucun historique sur ces enseignes.</b> L’espérance ne peut pas se calculer '
+      +'tant que tu n’y as pas acheté de compte.';
+  else if(sansHisto.length)
+    reserve='<b>⚠ Aucun historique chez '+esc(liste(sansHisto))+'.</b> Leur coût est bien '
+      +'compté, mais aucun retour ne leur est attribué — l’espérance affichée est donc '
+      +'plus basse que la réalité si ces comptes-là produisent quelque chose.'
+      +(courtes.length?' Et '+esc(liste(courtes))+' tient sur moins de '+SIM_SEUIL+' comptes.':'');
+  else if(courtes.length)
+    reserve='<b>⚠ '+esc(liste(courtes))+' tient sur moins de '+SIM_SEUIL+' comptes.</b> '
+      +'En dessous de ce seuil, un taux de réussite est du hasard et non une tendance — '
+      +'lis ce chiffre, ne décide pas dessus.';
+  else
+    reserve='<b>Appuyé sur '+assise+' comptes déjà achetés.</b> Une moyenne, pas une promesse : '
+      +'elle dit ce qui s’est passé, pas ce qui va se passer.';
+  return {lignes:lignes,attendu:attendu,assise:assise,fiable:fiable,reserve:reserve,
+          sansHisto:sansHisto.length,courtes:courtes.length};
+}
+
+/* ── Le rendu du simulateur ── */
+function renderSim(){
+  const C=panierCalc(), H=panierHistoire(C);
+  const taux=Number(ensureBefore30Shape(C.data).before30.taux)||B30_TAUX_DEFAUT;
+  const enEuros=function(v){return v/taux};
+
+  /* ── Le total, en haut : c'est la reponse a la question posee. ── */
+  const recur=C.lignes.some(function(x){return x.f.recurrent});
+  document.getElementById('sim-hero').innerHTML=
+    '<div class="sim-tot">'
+    +'<div class="sim-tot-l">'
+      +'<div class="sim-tot-lbl">Ce panier te coûte'+(C.tva?' — TTC':'')+'</div>'
+      +'<div class="sim-tot-v">'+chFmt(C.net)+'</div>'
+      +'<div class="sim-tot-s">'+(C.comptes
+        ? C.comptes+' compte'+(C.comptes>1?'s':'')+' · soit '+eurC(enEuros(C.net))
+          +(recur?' sur '+C.P.mois+' mois':'')
+        : 'Ajoute une ligne pour commencer')+'</div>'
+    +'</div>'
+    +'<div class="sim-tot-r">'
+      +'<div class="sim-tot-d"><span>Comptes</span><b>'+chFmt(C.brut)+'</b></div>'
+      +(C.remise?'<div class="sim-tot-d ok"><span>Remise</span><b>−'+chFmt(C.remise)+'</b></div>':'')
+      +(C.resets?'<div class="sim-tot-d"><span>Resets</span><b>'+chFmt(C.resets)+'</b></div>':'')
+      +(C.activ?'<div class="sim-tot-d"><span>Activations</span><b>'+chFmt(C.activ)+'</b></div>':'')
+      +(C.tva?'<div class="sim-tot-d"><span>Total HT</span><b>'+chFmt(C.ht)+'</b></div>'
+        +'<div class="sim-tot-d"><span>TVA '+C.P.tva+' %</span><b>'+chFmt(C.tva)+'</b></div>':'')
+    +'</div></div>';
+
+  /* ── Le panier lui-meme. ── */
+  const opts=Object.keys(C.cat).sort(function(a,b){
+    return firmeNom(C.cat[a]).localeCompare(firmeNom(C.cat[b]));
+  });
+  document.getElementById('sim-panier').innerHTML=
+    (C.lignes.length
+      ? '<div class="sim-l sim-l-h"><span>Prop firm</span><span>Taille</span>'
+        +'<span title="Nombre de comptes">Nb</span>'
+        +'<span title="Resets attendus par compte">Resets</span>'
+        +'<span title="Comptes que tu comptes valider et activer">Activés</span>'
+        +'<span>Prix unitaire</span><span>Total</span><span></span></div>'
+        +C.lignes.map(function(x){
+          const l=x.l;
+          return '<div class="sim-l">'
+            +'<span><select class="sim-in" onchange="simSetFirm(\''+l.id+'\',this.value)">'
+              +opts.map(function(k){
+                return '<option value="'+k+'"'+(k===l.firm?' selected':'')+'>'
+                  +esc(firmeNom(C.cat[k]))+'</option>';
+              }).join('')+'</select></span>'
+            +'<span><select class="sim-in" onchange="simSetOffre(\''+l.id+'\',this.value)">'
+              +x.f.offres.map(function(o){
+                return '<option value="'+o.id+'"'+(o.id===l.offre?' selected':'')+'>$'
+                  +Math.round(o.taille/1000)+'K</option>';
+              }).join('')+'</select></span>'
+            +'<span><input class="sim-in num" type="number" min="1" step="1" value="'+l.n+'" '
+              +'onchange="simSetN(\''+l.id+'\',this.value)"/></span>'
+            +'<span><input class="sim-in num" type="number" min="0" step="1" value="'+(l.resets||0)+'" '
+              +'onchange="simSetResets(\''+l.id+'\',this.value)"/></span>'
+            +'<span>'+(Number(x.o.activation)>0
+              ? '<input class="sim-in num" type="number" min="0" max="'+l.n+'" step="1" value="'
+                +(l.actives||0)+'" onchange="simSetActives(\''+l.id+'\',this.value)"/>'
+              : '<em class="sim-na" title="Cette gamme n’a pas de frais d’activation">—</em>')+'</span>'
+            +'<span class="sim-pu">'+chFmt(x.pu)+(x.f.recurrent?'<em>/mois</em>':'')
+              +(x.pack?'<em class="sim-pack" title="Tarif de pack appliqué">pack</em>':'')+'</span>'
+            +'<span class="sim-tl">'+chFmt(x.total)+'</span>'
+            +'<span><button class="row-del" onclick="simDel(\''+l.id+'\')" title="Retirer">×</button></span>'
+          +'</div>';
+        }).join('')
+      : '<div class="tbl-empty">Panier vide — ajoute une ligne pour chiffrer un achat</div>')
+    +'<div class="sim-act">'
+      +'<button class="ledger-btn" onclick="simAdd()">+ Ligne</button>'
+      +(recur?'<label class="sim-mois">Pendant <input class="sim-in num" type="number" min="1" max="24" '
+        +'step="1" value="'+C.P.mois+'" onchange="simSetMois(this.value)"/> mois</label>':'')
+      +'<label class="sim-mois">TVA <input class="sim-in num" type="number" min="0" max="30" '
+        +'step="0.1" value="'+C.P.tva+'" onchange="simSetTva(this.value)"/> %</label>'
+      +(C.lignes.length?'<button class="ledger-btn" onclick="simVider()">Vider</button>':'')
+    +'</div>';
+
+  /* ── Ce que l'historique en dit. ── */
+  const host=document.getElementById('sim-histoire');
+  if(!C.lignes.length){
+    host.innerHTML='<div class="tbl-empty" style="border:1px solid var(--hud-border);border-radius:3px">'
+      +'Compose un panier — son espérance se lira ici</div>';
+  }else{
+    const net=H.attendu-C.net;
+    host.innerHTML=
+      '<div class="sim-esp'+(net>=0?' ok':'')+'">'
+      +'<div class="sim-esp-l"><span>Coût du panier</span><b>'+chFmt(C.net)+'</b>'
+        +(C.tva?'<em>TVA comprise</em>':'')+'</div>'
+      +'<div class="sim-esp-l"><span>Retour attendu</span><b>'+chFmt(H.attendu)+'</b>'
+        +'<em>d’après ton historique</em></div>'
+      +'<div class="sim-esp-l"><span>Espérance nette</span>'
+        +'<b class="'+(net>=0?'up':'down')+'">'+(net>=0?'+':'')+chFmt(net)+'</b>'
+        +'<em>'+(net>=0?'statistiquement rentable':'statistiquement perdant')+'</em></div>'
+      +'</div>'
+      +'<div class="sim-hyp'+(H.fiable?' ok':'')+'">'+H.reserve+'</div>'
+      +(H.lignes.some(function(x){return !x.vide})
+        ? '<div class="sim-h">'+H.lignes.filter(function(x){return !x.vide}).map(function(x){
+          return '<div class="sim-h-r">'
+            +'<span class="sim-h-n">'+esc(x.nom)+'</span>'
+            +'<span><em>achetés</em>'+x.achetes+'</span>'
+            +'<span><em>validés</em>'+x.valides+' · '+Math.round(x.tauxValide)+' %</span>'
+            +'<span><em>payés</em>'+x.payes+' · '+Math.round(x.tauxPaye)+' %</span>'
+            +'<span><em>par compte</em>'+chFmt(x.parCompte)+'</span>'
+            +'<span class="'+(x.retour>=1?'up':'down')+'"><em>par $ dépensé</em>'
+              +(x.retour==null?'—':x.retour.toFixed(2).replace('.',',')+' $')+'</span>'
+          +'</div>';
+        }).join('')+'</div>'
+        : '');
+  }
+
+  /* ── Le catalogue, entierement modifiable. ── */
+  document.getElementById('sim-cat').innerHTML=opts.map(function(k){
+    const f=C.cat[k];
+    return '<div class="sim-f">'
+      +'<div class="sim-f-h">'
+        +'<b>'+esc(firmeNom(f))+'</b>'
+        +'<label class="sim-f-o"><input type="checkbox"'+(f.recurrent?' checked':'')+' '
+          +'onchange="simSetRecur(\''+k+'\',this.checked)"/> prix mensuel</label>'
+        +'<label class="sim-f-o">remise <input class="sim-in num" type="number" min="0" max="90" '
+          +'step="1" value="'+f.remise+'" onchange="simSetRemise(\''+k+'\',this.value)"/> %</label>'
+        +'<button class="row-del" onclick="simDelFirme(\''+k+'\')" title="Retirer cette gamme">×</button>'
+      +'</div>'
+      +(f.note?'<div class="sim-f-n">'+esc(f.note)+'</div>':'')
+      +'<div class="sim-o sim-o-h"><span>Taille</span><span>Prix</span>'
+        +'<span title="Prix unitaire à partir de '+SIM_PACK+' comptes">Pack de '+SIM_PACK+'</span>'
+        +'<span>Prix plein</span><span>Reset</span>'
+        +'<span title="Payés à la validation">Activation</span><span>Objectif</span><span></span></div>'
+      +f.offres.map(function(o){
+        const ch=function(c,pas){
+          return '<span><input class="sim-in num" type="number" step="'+pas+'" value="'+o[c]+'" '
+            +'onchange="simSetOffreVal(\''+k+'\',\''+o.id+'\',\''+c+'\',this.value)"/></span>';
+        };
+        return '<div class="sim-o">'+ch('taille',1000)+ch('prix',1)+ch('prix5',1)+ch('plein',1)
+          +ch('reset',1)+ch('activation',1)+ch('objectif',100)
+          +'<span><button class="row-del" onclick="simDelOffre(\''+k+'\',\''+o.id+'\')">×</button></span>'
+        +'</div>';
+      }).join('')
+      +'<div class="sim-act"><button class="ledger-btn" onclick="simAddOffre(\''+k+'\')">+ Taille</button></div>'
+    +'</div>';
+  }).join('')
+  +'<div class="sim-act" style="margin-top:14px">'
+    +'<button class="ledger-btn" onclick="simAddFirme()">+ Prop firm / gamme</button></div>';
+}
+async function simPersist(f){
+  const data=ensureSimShape(ensureAccountingShape(getUserData()));
+  f(data);
+  await saveUserData(data);
+  renderSim();
+}
+function simAdd(){
+  simPersist(function(d){
+    const k=Object.keys(d.catalogue)[0];
+    if(!k)return;
+    const o=d.catalogue[k].offres[0];
+    d.panier.lignes.push({id:uid(),firm:k,offre:o?o.id:'',n:1,resets:0});
+  });
+}
+function simDel(id){simPersist(function(d){
+  d.panier.lignes=d.panier.lignes.filter(function(x){return x.id!==id});
+})}
+function simVider(){simPersist(function(d){d.panier.lignes=[]})}
+function simSetMois(v){simPersist(function(d){
+  d.panier.mois=Math.max(1,Math.min(24,parseInt(v,10)||1));
+})}
+function simSetTva(v){simPersist(function(d){
+  d.panier.tva=Math.max(0,Math.min(30,parseFloat(v)||0));
+})}
+function simSetFirm(id,v){simPersist(function(d){
+  const l=d.panier.lignes.find(function(x){return x.id===id}); if(!l)return;
+  l.firm=v;
+  // La taille choisie appartenait a l'ancienne enseigne : on reprend la premiere.
+  const o=d.catalogue[v]&&d.catalogue[v].offres[0];
+  l.offre=o?o.id:'';
+})}
+function simSetOffre(id,v){simPersist(function(d){
+  const l=d.panier.lignes.find(function(x){return x.id===id}); if(l)l.offre=v;
+})}
+function simSetN(id,v){simPersist(function(d){
+  const l=d.panier.lignes.find(function(x){return x.id===id});
+  if(l)l.n=Math.max(1,parseInt(v,10)||1);
+})}
+function simSetResets(id,v){simPersist(function(d){
+  const l=d.panier.lignes.find(function(x){return x.id===id});
+  if(l)l.resets=Math.max(0,parseInt(v,10)||0);
+})}
+function simSetActives(id,v){simPersist(function(d){
+  const l=d.panier.lignes.find(function(x){return x.id===id});
+  // On ne peut pas activer plus de comptes qu'on n'en achete.
+  if(l)l.actives=Math.max(0,Math.min(l.n,parseInt(v,10)||0));
+})}
+function simSetRecur(k,v){simPersist(function(d){d.catalogue[k].recurrent=!!v})}
+function simSetRemise(k,v){simPersist(function(d){
+  d.catalogue[k].remise=Math.max(0,Math.min(90,parseFloat(v)||0));
+})}
+function simSetOffreVal(k,id,champ,v){simPersist(function(d){
+  const o=d.catalogue[k].offres.find(function(x){return x.id===id});
+  if(o)o[champ]=Math.max(0,parseFloat(v)||0);
+})}
+function simAddOffre(k){simPersist(function(d){d.catalogue[k].offres.push(offreVide())})}
+function simDelOffre(k,id){simPersist(function(d){
+  d.catalogue[k].offres=d.catalogue[k].offres.filter(function(x){return x.id!==id});
+  d.panier.lignes=d.panier.lignes.filter(function(l){return l.offre!==id});
+})}
+function simAddFirme(){
+  const nom=prompt('Nom de la prop firm (ajoute la gamme après un « · » si besoin) :');
+  if(!nom)return;
+  simPersist(function(d){
+    const parts=String(nom).split('·');
+    const n=parts[0].trim(), g=(parts[1]||'').trim();
+    var k=firmKey(n+g)||('F'+uid());
+    while(d.catalogue[k])k+='X';
+    d.catalogue[k]={nom:n,gamme:g,recurrent:false,remise:0,note:'',offres:[offreVide()]};
+  });
+}
+function simDelFirme(k){simPersist(function(d){
+  delete d.catalogue[k];
+  d.panier.lignes=d.panier.lignes.filter(function(l){return l.firm!==k});
+})}
 
 async function openDoc(id){
   const blob=await vaultGet(id);
