@@ -2494,9 +2494,23 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .cal-ev.po{color:#F3DC8A;background:rgba(243,220,138,.12);border:1px solid rgba(243,220,138,.45)}
 .cal-k.pass{background:#2DD4BF}.cal-k.blow{background:var(--red);border-radius:0;transform:rotate(45deg)}
 .cal-m{display:flex;gap:4px;margin-top:auto}
-.cal-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;margin-top:18px;padding:16px 20px;
+/* Le résumé du mois : sept mesures de même rang, donc sept colonnes de même
+   largeur. En file souple elles se répartissaient au petit bonheur et la
+   dernière se retrouvait seule sur une ligne, comme si elle comptait moins.
+   Le mois, lui, n'est pas une mesure : il titre le bloc, sur sa propre
+   ligne. */
+.cal-sum{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:14px 18px;align-items:start;margin-top:18px;padding:16px 20px;
   border:1px solid var(--hud-border);border-radius:3px;background:rgba(255,255,255,.015)}
-.cal-s{display:flex;flex-direction:column;gap:4px}
+.cal-s{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-s-m{grid-column:1/-1;padding-bottom:12px;border-bottom:1px solid var(--hud-border)}
+/* Un libellé long passe à la ligne plutôt que d'être coupé, et tous les
+   libellés réservent la même hauteur : sans cela, la mesure dont le nom tient
+   sur deux lignes verrait son chiffre descendre plus bas que ses voisines. */
+.cal-s span{display:block;line-height:11px;min-height:22px}
+@media(max-width:1500px){.cal-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:980px){.cal-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.cal-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cal-s span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase}
 .cal-s b{font-family:'Share Tech Mono',monospace;font-size:17px;color:var(--text)}
 .cal-s b.up{color:var(--green)}.cal-s b.down{color:var(--red)}
@@ -16191,7 +16205,7 @@ function calRendre(pre){
   const som=document.getElementById(pre+'-sum');
   if(!som)return;
   som.innerHTML=
-    '<div class="cal-s"><b>'+monthLabel(k)+'</b></div>'+
+    '<div class="cal-s cal-s-m"><b>'+monthLabel(k)+'</b></div>'+
     '<div class="cal-s"><span>Jours avec mouvement</span><b>'+mDays+'</b></div>'+
     '<div class="cal-s"><span>Payouts</span><b class="up">'+money(mPay)+'</b></div>'+
     '<div class="cal-s"><span>Dépenses</span><b class="down">'+money(mDep)+'</b></div>'+
