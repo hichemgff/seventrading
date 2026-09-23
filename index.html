@@ -3504,6 +3504,109 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
 .b30-ac-auto-s{flex:1;min-width:0;font-family:'Share Tech Mono',monospace;font-size:10.5px;
   color:rgba(232,222,196,.4)}
 @media(max-width:720px){.b30-auto-v{font-size:34px}}
+/* ─── Le solveur : l'ecart, puis les trois leviers qui le comblent. ─── */
+.b30-manque{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border:1px solid rgba(212,175,55,.32);background:rgba(212,175,55,.06);border-radius:3px;
+  padding:14px 18px;margin-bottom:16px;
+  font-family:'Share Tech Mono',monospace;font-size:11.5px;color:rgba(232,222,196,.55)}
+.b30-manque b{font-family:'Share Tech Mono',monospace;font-size:23px;font-weight:400;
+  color:var(--gold-lit);white-space:nowrap}
+.b30-manque b.pt{font-size:11.5px;color:var(--gold-lit)}
+.b30-levs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.b30-lev{border:1px solid var(--b30-border);border-radius:3px;padding:15px 17px;
+  background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))}
+.b30-lev.off{opacity:.45}
+.b30-lev-t{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.2px;
+  text-transform:uppercase;color:var(--muted)}
+.b30-lev-v{font-family:'Share Tech Mono',monospace;font-size:27px;line-height:1.15;margin-top:7px;
+  color:var(--b30-blue-lit);white-space:nowrap}
+.b30-lev-v span{font-size:11px;color:rgba(232,222,196,.4);margin-left:7px}
+.b30-lev-s{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.35);margin-top:6px}
+.b30-ou{text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:rgba(232,222,196,.4);margin:18px 0 12px}
+/* Les curseurs : on melange les leviers et l'atterrissage suit. */
+.b30-curs{display:grid;gap:11px;border:1px solid var(--b30-border);border-radius:3px;
+  padding:17px 19px;background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))}
+.b30-cur{display:grid;grid-template-columns:200px 1fr 120px;align-items:center;gap:14px}
+.b30-cur>span{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted)}
+.b30-cur>b{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400;
+  color:var(--b30-blue-lit);text-align:right;white-space:nowrap}
+.b30-cur input[type=range]{width:100%;accent-color:var(--b30-blue);cursor:pointer}
+.b30-simr{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;
+  border:1px solid var(--b30-border);border-radius:3px;padding:15px 19px;
+  background:rgba(47,129,247,.05)}
+.b30-simr.ok{border-color:rgba(13,148,136,.45);background:rgba(13,148,136,.07)}
+.b30-simr-l{display:flex;flex-direction:column;gap:4px}
+.b30-simr-l span{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--muted)}
+.b30-simr-l b{font-family:'Share Tech Mono',monospace;font-size:20px;font-weight:400;
+  color:var(--text);white-space:nowrap}
+.b30-simr.ok .b30-simr-l b{color:#2DD4BF}
+.b30-simr-l em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:rgba(232,222,196,.4)}
+.b30-simr-ok{margin-left:auto;align-self:center;font-family:'Share Tech Mono',monospace;
+  font-size:12px;color:#2DD4BF}
+/* ─── Les paliers : une ligne par mois, l'ecart en bout. ─── */
+.b30-pal-h{font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.7;
+  color:rgba(232,222,196,.5);margin-bottom:12px}
+.b30-pal-h b{font-weight:400;color:var(--gold-lit)}
+.b30-pal-h em{font-style:normal;color:rgba(232,222,196,.3)}
+.b30-pal{border:1px solid var(--b30-border);border-radius:3px;overflow:hidden;
+  background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))}
+.b30-pal-r{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px;align-items:baseline;
+  padding:11px 17px;border-bottom:1px solid rgba(255,255,255,.045);
+  font-family:'Share Tech Mono',monospace;font-size:12px}
+.b30-pal-r:last-child{border-bottom:0}
+.b30-pal-r.futur{color:rgba(232,222,196,.35)}
+.b30-pal-r.now{background:rgba(47,129,247,.08)}
+.b30-pal-m{color:rgba(232,222,196,.7);display:flex;align-items:baseline;gap:8px}
+.b30-pal-m i{font-style:normal;font-family:var(--font-ui);font-size:7px;font-weight:700;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--b30-blue-lit);
+  border:1px solid rgba(47,129,247,.4);border-radius:2px;padding:1px 5px}
+.b30-pal-c,.b30-pal-a{text-align:right;color:rgba(232,222,196,.55)}
+.b30-pal-r.futur .b30-pal-c{color:rgba(232,222,196,.45)}
+.b30-pal-e{text-align:right;font-size:12.5px}
+.b30-pal-r.avance .b30-pal-e{color:#2DD4BF}
+.b30-pal-r.retard .b30-pal-e{color:var(--red)}
+.b30-pal-r.avance .b30-pal-a{color:#2DD4BF}
+.b30-pal-r.retard .b30-pal-a{color:var(--red)}
+.b30-pal-l{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px;padding:8px 17px 0;
+  font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(232,222,196,.28)}
+.b30-pal-l span:not(:first-child){text-align:right}
+/* ─── Le coût d'un jour de semaine. ─── */
+.b30-jrs{border:1px solid var(--b30-border);border-radius:3px;overflow:hidden;
+  background:linear-gradient(158deg,rgba(9,20,42,.95),rgba(4,10,22,.97))}
+.b30-jr-r{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:12px;align-items:center;
+  padding:11px 17px;border-bottom:1px solid rgba(255,255,255,.045);
+  font-family:'Share Tech Mono',monospace;font-size:12px}
+.b30-jr-r:last-child{border-bottom:0}
+.b30-jr-j{color:rgba(232,222,196,.7)}
+.b30-jr-b{height:8px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
+.b30-jr-b i{display:block;height:100%;border-radius:4px}
+.b30-jr-b i.p{background:linear-gradient(90deg,var(--b30-blue),var(--b30-blue-lit))}
+.b30-jr-b i.n{background:linear-gradient(90deg,#B4353A,var(--red))}
+.b30-jr-v{text-align:right;color:var(--b30-blue-lit);white-space:nowrap}
+.b30-jr-r.neg .b30-jr-v{color:var(--red)}
+.b30-jr-d{text-align:right;font-size:10px;color:rgba(232,222,196,.3);white-space:nowrap}
+.b30-enjeu{margin-top:14px;border:1px solid rgba(212,175,55,.32);background:rgba(212,175,55,.06);
+  border-radius:3px;padding:13px 17px;font-family:'Share Tech Mono',monospace;
+  font-size:11.5px;line-height:1.7;color:rgba(232,222,196,.6)}
+.b30-enjeu b{font-weight:400;color:var(--gold-lit)}
+.b30-enjeu b.pt{font-size:14px}
+.b30-enjeu em{font-style:normal;color:rgba(232,222,196,.35)}
+/* Le prix d'une sortie en jours de retard : discret, jamais moralisateur. */
+.b30-jr{font-style:normal;flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(212,175,55,.5);border:1px solid rgba(212,175,55,.22);border-radius:2px;
+  padding:1px 6px;white-space:nowrap;cursor:help}
+@media(max-width:720px){
+  .b30-cur{grid-template-columns:1fr;gap:6px}
+  .b30-cur>b{text-align:left}
+  .b30-pal-r,.b30-pal-l{grid-template-columns:1.4fr 1fr 1fr;font-size:11px}
+  .b30-pal-c{display:none}
+  .b30-pal-l span:nth-child(2){display:none}
+}
 .b30-imp-act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 .b30-imp-go{background:linear-gradient(180deg,rgba(47,129,247,.3),rgba(47,129,247,.1))!important;
   border-color:var(--b30-blue)!important;color:#CFE3FF!important}
@@ -4383,6 +4486,23 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       <div class="section-title">Où j'atterris le 24 février</div>
       <div id="b30-cap-atter"></div>
       <div class="chart-card" style="margin-top:18px"><div id="b30-cap-traj"></div></div>
+
+      <div class="section-title">Qu'est-ce qu'il me faut, exactement</div>
+      <div class="st-leg">Projeter ne suffit pas : savoir qu'on arrivera en dessous ne dit pas
+        quoi faire. Voici l'écart résolu dans l'autre sens — trois leviers, chacun capable de
+        le combler seul, puis mélangeables au curseur.</div>
+      <div id="b30-cap-solv"></div>
+
+      <div class="section-title">Les paliers, mois par mois</div>
+      <div class="st-leg">Le mécanisme d'un objectif de challenge, appliqué à ton capital :
+        où il faut en être chaque mois, et l'écart avec ce qui a eu lieu.</div>
+      <div id="b30-cap-pal"></div>
+
+      <div class="section-title">Ce que chaque jour de semaine te coûte</div>
+      <div class="st-leg">Le trading sait quel jour tu crames le plus. L'argent réel sait ce que
+        coûte une journée. Croisés, ils disent ce qu'un vendredi vaut vraiment.</div>
+      <div id="b30-cap-jours"></div>
+
       <div class="section-title">Ce que le trading finance</div>
       <div class="st-leg">Le seul endroit où les deux espaces se parlent — en lecture seule.</div>
       <div id="b30-cap-pont"></div>
@@ -8606,6 +8726,7 @@ function before30Accueil(R){
   const derniers=B.moves.slice().sort(function(a,b){
     return String(b.date||'').localeCompare(String(a.date||''));
   }).slice(0,10);
+  const FJ=before30Flux();
   document.getElementById('b30-ac-flux').innerHTML=derniers.length
     ?derniers.map(function(m){
       const v=Number(m.amount)||0, p=b30Pocket(m.pocket);
@@ -8614,6 +8735,7 @@ function before30Accueil(R){
         +'<span class="b30-fl-p'+(m.pocket==='jedusor'?' jed':'')+'">'+esc(p.l)+'</span>'
         +'<span class="b30-fl-l">'+esc(m.label||'—')
           +(m.auto?'<span class="b30-auto">auto</span>':'')+'</span>'
+        +(v<0?b30JoursTxt(v,FJ):'')
         +'<span class="b30-fl-v '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+eur(v)+'</span>'
       +'</div>';
     }).join('')
@@ -8728,7 +8850,9 @@ function before30Pont(F){
   const part=sortMois>0?payMois/sortMois*100:null;
   return {taux:taux,n:pays.length,nDeps:deps.length,totalPay:totalPay,totalDep:totalDep,
           net:totalPay-totalDep,moyen:moyen,couvre:couvre,parMois:parMois,
-          payMois:payMois,sortMois:sortMois,part:part};
+          payMois:payMois,sortMois:sortMois,part:part,
+          // Ce que coute un compte : c'est aussi le prix d'un cramage.
+          resetMoyen:deps.length?totalDep/deps.length:0};
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -8872,6 +8996,144 @@ async function before30DelGoal(id){
   renderBefore30();
 }
 
+/* ── Ce qui manque, et les trois facons de le combler ──
+   Projeter ne suffit pas : savoir qu'on arrivera 4 800 en dessous ne dit
+   pas quoi faire. On resout donc dans l'autre sens — combien de payouts
+   en plus, combien de depenses en moins, combien de cramages evites. Trois
+   leviers, chacun capable de combler l'ecart a lui seul, puis melangeables
+   au curseur : c'est en les melangeant qu'un plan devient tenable. */
+function before30Leviers(F,P){
+  const cible=F.R.totalCible;
+  if(!cible||F.moisRest==null||F.moisRest<=0)return null;
+  const manque=Math.max(0,cible-(F.arrivee==null?F.R.totalSolde:F.arrivee));
+  const parMois=manque/F.moisRest;
+  return {manque:manque,parMois:parMois,mois:F.moisRest,
+          payout:P.moyen>0?parMois/P.moyen:null,
+          depense:parMois,
+          crame:P.resetMoyen>0?parMois/P.resetMoyen:null,
+          atteint:manque<=0};
+}
+/* ── Ce que chaque jour de semaine rapporte, ou coute ──
+   Le trading sait deja quel jour on crame le plus. L'argent reel sait ce
+   que coute une journee de vie. Croiser les deux donne une phrase qu'aucun
+   des deux espaces ne pouvait dire seul : ce qu'un vendredi vaut, tout
+   compris. Avec une reserve annoncee, parce que trois cramages ne font pas
+   une tendance — ils font un hasard. */
+const B30_SEUIL_FIABLE=8;   // en deca, le jour de semaine ne veut rien dire
+function before30Jours(F,P){
+  // Les statistiques du trading se lisent sur TOUT l'historique, meme si la
+  // page Statistiques est filtree sur un mois : le filtre appartient a cette
+  // page, pas a cette analyse.
+  const garde=(typeof statsMois==='string')?statsMois:'';
+  var S=null;
+  try{ if(typeof statsMois==='string')statsMois=''; S=statsCalc(); }
+  catch(e){ S=null }
+  finally{ if(typeof statsMois==='string')statsMois=garde }
+  if(!S||!S.jours)return null;
+  const taux=P.taux;
+  // Les journees distinctes reellement tradees, par jour de semaine : deux
+  // comptes menes le meme jour ne font pas deux occasions de cramer.
+  const jTrade=[0,0,0,0,0,0,0];
+  Object.keys(S.parJour||{}).forEach(function(iso){
+    const d=new Date(iso+'T00:00:00');
+    if(!isNaN(d))jTrade[d.getDay()]++;
+  });
+  const total=[1,2,3,4,5].reduce(function(a,w){
+    return a+((S.jalJour[w]&&S.jalJour[w].crame)||0);
+  },0);
+  const lignes=[1,2,3,4,5].map(function(w){
+    const net=(S.jours[w]&&S.jours[w].net)||0;         // en dollars
+    const cr=(S.jalJour[w]&&S.jalJour[w].crame)||0;
+    const n=jTrade[w]||0;
+    const gainEur=net/taux;
+    const coutEur=cr*P.resetMoyen;
+    const soldeEur=gainEur-coutEur;
+    return {w:w,l:JOURS_SEM[w],seances:(S.jours[w]&&S.jours[w].n)||0,
+            journees:n,crames:cr,gain:gainEur,cout:coutEur,solde:soldeEur,
+            parJournee:n>0?soldeEur/n:null};
+  });
+  // Combien de fois chaque jour de semaine revient d'ici l'echeance.
+  const reste=[0,0,0,0,0,0,0];
+  if(F.R.jours!=null&&F.R.jours>0){
+    const d=new Date(todayISO()+'T00:00:00');
+    for(var i=0;i<F.R.jours;i++){d.setDate(d.getDate()+1);reste[d.getDay()]++}
+  }
+  lignes.forEach(function(x){
+    x.reste=reste[x.w];
+    x.enjeu=x.parJournee!=null?x.parJournee*x.reste:null;
+  });
+  const pire=lignes.filter(function(x){return x.parJournee!=null&&x.parJournee<0})
+    .sort(function(a,b){return a.parJournee-b.parJournee})[0]||null;
+  return {lignes:lignes,total:total,fiable:total>=B30_SEUIL_FIABLE,pire:pire,
+          resetMoyen:P.resetMoyen};
+}
+/* ── Les paliers ──
+   Un challenge se tient parce qu'il annonce ou il faut en etre chaque jour.
+   Le meme mecanisme, applique au capital : la droite qui va du premier mois
+   suivi jusqu'a la cible a l'echeance, et mois par mois, l'ecart entre ce
+   qui etait attendu et ce qui a eu lieu. */
+function before30Paliers(F){
+  const R=F.R, cible=R.totalCible;
+  if(!cible||F.moisRest==null)return null;
+  const parMois={};
+  R.B.moves.forEach(function(m){
+    const k=String(m.date||'').slice(0,7);
+    if(/^\d{4}-\d{2}$/.test(k))parMois[k]=(parMois[k]||0)+(Number(m.amount)||0);
+  });
+  const ks=Object.keys(parMois).sort();
+  if(!ks.length)return null;
+  const fin=String(R.B.date||'').slice(0,7);
+  const avance=function(k,n){
+    var y=+k.slice(0,4), m=+k.slice(5,7)+n;
+    y+=Math.floor((m-1)/12); m=((m-1)%12+12)%12+1;
+    return y+'-'+String(m).padStart(2,'0');
+  };
+  const ecart=function(a,b){
+    return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+  };
+  const depart=ks[0], n=ecart(depart,fin);
+  if(n<=0)return null;
+  // Le capital reellement atteint a la fin de chaque mois.
+  var c=0; const reel={};
+  ks.forEach(function(k){c+=parMois[k];reel[k]=c});
+  const capDepart=reel[depart];
+  const courant=todayISO().slice(0,7);
+  const lignes=[];
+  for(var i=1;i<=n;i++){
+    const k=avance(depart,i);
+    const palier=capDepart+(cible-capDepart)*(i/n);
+    // Le capital a la fin de ce mois : le dernier connu a cette date.
+    var atteint=null;
+    if(k<=courant){
+      atteint=capDepart;
+      ks.forEach(function(x){if(x<=k)atteint=reel[x]});
+    }
+    lignes.push({mois:k,palier:palier,atteint:atteint,
+                 ecart:atteint==null?null:atteint-palier,
+                 passe:k<courant,encours:k===courant});
+  }
+  return {lignes:lignes,depart:depart,capDepart:capDepart,cible:cible,
+          parMois:(cible-capDepart)/n};
+}
+/* ── Une sortie, dite en jours de retard ──
+   Tu ne comptes pas en euros en ce moment, tu comptes en jours jusqu'au 24
+   fevrier. Autant que l'argent parle cette langue-la. Sans progression, la
+   question n'a pas de sens : on ne dit rien plutot que d'inventer. */
+const B30_SEUIL_JOURS=50;   // en deca, commenter serait du harcelement
+function b30EnJours(montant,F){
+  const m=Math.abs(Number(montant)||0);
+  if(m<B30_SEUIL_JOURS||!F||!(F.netM>0))return null;
+  return m/(F.netM/30.44);
+}
+function b30JoursTxt(montant,F){
+  const j=b30EnJours(montant,F);
+  if(j==null||j<0.1)return '';
+  const t=j<1?j.toFixed(1).replace('.',','):Math.round(j);
+  return '<em class="b30-jr" title="Repousse l’objectif du 24 février de '
+    +(j<1?j.toFixed(1).replace('.',','):Math.round(j))+' jour'+(j>=2?'s':'')
+    +'">↻ '+t+' j</em>';
+}
+
 /* ── Le rendu de l'onglet Cap ── */
 function b30Duree(mois){
   if(mois==null||!isFinite(mois))return '—';
@@ -8969,6 +9231,10 @@ function before30Cap(R){
     +'</div>';
   b30Trajectoire('b30-cap-traj',F,R);
 
+  before30Solveur(F,P);
+  before30PaliersRendre(F);
+  before30JoursRendre(F,P);
+
   /* ── Le pont avec Jedusor Trading. ── */
   const pont=document.getElementById('b30-cap-pont');
   if(!P.n){
@@ -9006,6 +9272,168 @@ function before30Cap(R){
         +'lue, jamais modifiée d’ici.</div>';
   }
 }
+/* ── Le solveur. Trois leviers, puis trois curseurs pour les melanger :
+   c'est en les melangeant qu'un plan devient tenable. La simulation ne
+   touche a rien — elle ne vit que le temps qu'on la regarde. */
+var b30Sim={payout:0,depense:0,crame:0};
+function before30Solveur(F,P){
+  const host=document.getElementById('b30-cap-solv');
+  if(!host)return;
+  const L=before30Leviers(F,P);
+  if(!L){
+    host.innerHTML='<div class="tbl-empty" style="border:1px solid var(--b30-border);border-radius:3px">'
+      +'Fixe une cible par pocket dans l’onglet Pockets — le solveur a besoin d’un objectif à résoudre</div>';
+    return;
+  }
+  if(L.atteint){
+    host.innerHTML='<div class="b30-hyp ok"><b>✓ À ce rythme, tu dépasses ton objectif.</b> '
+      +'Rien à combler — les curseurs ci-dessous te diront de combien tu peux relâcher, '
+      +'ou de combien tu peux viser plus haut.</div>'+b30SolvCurseurs(F,P);
+    b30SimMaj();
+    return;
+  }
+  const lev=function(v,unite,titre,sub,dispo){
+    return '<div class="b30-lev'+(dispo?'':' off')+'">'
+      +'<div class="b30-lev-t">'+esc(titre)+'</div>'
+      +'<div class="b30-lev-v">'+(dispo?v:'—')+'<span>'+esc(unite)+'</span></div>'
+      +'<div class="b30-lev-s">'+esc(sub)+'</div></div>';
+  };
+  const nb=function(x){return x<10?x.toFixed(1).replace('.',','):String(Math.round(x))};
+  host.innerHTML=
+    '<div class="b30-manque">'
+      +'<span>Il te manque</span><b>'+eurC(L.manque)+'</b>'
+      +'<span>d’ici au 24 février, soit <b class="pt">'+eurC(L.parMois)+' par mois</b></span>'
+    +'</div>'
+    +'<div class="b30-levs">'
+    +lev(L.payout!=null?nb(L.payout):'','payouts / mois','Trouver plus',
+         L.payout!=null?'payouts en plus chaque mois':'Aucun payout encaissé pour l’instant',
+         L.payout!=null)
+    +lev(eurC(L.depense).replace(' €',''),'€ / mois','Dépenser moins',
+         'de sorties en moins chaque mois',true)
+    +lev(L.crame!=null?nb(L.crame):'','cramages / mois','Cramer moins',
+         L.crame!=null?'comptes sauvés chaque mois':'Aucun coût de compte enregistré',
+         L.crame!=null)
+    +'</div>'
+    +'<div class="b30-ou">Chacun comble l’écart à lui seul. Mélange-les :</div>'
+    +b30SolvCurseurs(F,P);
+  b30SimMaj();
+}
+function b30SolvCurseurs(F,P){
+  const c=function(cle,lbl,max,pas,unite,val){
+    return '<label class="b30-cur"><span>'+esc(lbl)+'</span>'
+      +'<input type="range" min="0" max="'+max+'" step="'+pas+'" value="'+val+'" '
+      +'oninput="b30SimSet(\''+cle+'\',this.value)"/>'
+      +'<b id="b30-cur-'+cle+'">'+val.toString().replace('.',',')+' '+esc(unite)+'</b></label>';
+  };
+  return '<div class="b30-curs">'
+    +c('payout','Payouts en plus par mois',5,0.1,'payouts',b30Sim.payout)
+    +c('depense','Dépenses en moins par mois',1500,25,'€',b30Sim.depense)
+    +c('crame','Cramages évités par mois',6,0.5,'cramages',b30Sim.crame)
+    +'</div><div id="b30-sim"></div>';
+}
+function b30SimSet(cle,v){
+  b30Sim[cle]=parseFloat(v)||0;
+  const e=document.getElementById('b30-cur-'+cle);
+  if(e)e.textContent=String(b30Sim[cle]).replace('.',',')+' '
+    +(cle==='depense'?'€':cle==='payout'?'payouts':'cramages');
+  b30SimMaj();
+}
+/* Seul le resultat se redessine : refaire la section entiere arracherait
+   le curseur des doigts au milieu du geste. */
+function b30SimMaj(){
+  const host=document.getElementById('b30-sim');
+  if(!host)return;
+  const F=before30Flux(), P=before30Pont(F), cible=F.R.totalCible;
+  if(F.moisRest==null){host.innerHTML='';return}
+  const gain=b30Sim.payout*P.moyen+b30Sim.depense+b30Sim.crame*P.resetMoyen;
+  const net=F.netM+gain;
+  const arr=F.R.totalSolde+net*Math.max(0,F.moisRest);
+  const ok=cible&&arr>=cible;
+  host.innerHTML='<div class="b30-simr'+(ok?' ok':'')+'">'
+    +'<div class="b30-simr-l"><span>Nouveau rythme</span><b>'+eurC(net)+' / mois</b>'
+      +(gain?'<em>+'+eurC(gain)+' par rapport à aujourd’hui</em>':'<em>inchangé</em>')+'</div>'
+    +'<div class="b30-simr-l"><span>Au 24 février</span><b>'+eurC(arr)+'</b>'
+      +(cible?'<em>'+(arr>=cible?'objectif dépassé de '+eurC(arr-cible)
+                              :'il manque encore '+eurC(cible-arr))+'</em>':'')+'</div>'
+    +(ok?'<div class="b30-simr-ok">✓ Ce mélange-là suffit</div>':'')
+    +'</div>';
+}
+/* ── Les paliers, mois par mois. ── */
+function before30PaliersRendre(F){
+  const host=document.getElementById('b30-cap-pal');
+  if(!host)return;
+  const PA=before30Paliers(F);
+  if(!PA){
+    host.innerHTML='<div class="tbl-empty" style="border:1px solid var(--b30-border);border-radius:3px">'
+      +'Les paliers demandent une cible et au moins un mois saisi</div>';
+    return;
+  }
+  // Trop de lignes noient le present : on garde les trois derniers mois
+  // passes et tout ce qui reste a faire.
+  const l=PA.lignes, iCour=l.findIndex(function(x){return x.encours||!x.passe});
+  const debut=Math.max(0,(iCour<0?l.length:iCour)-3);
+  const vues=l.slice(debut);
+  host.innerHTML=
+    '<div class="b30-pal-h">De '+esc(monthLabel(PA.depart))+' ('+eurC(PA.capDepart)+') '
+      +'à '+eurC(PA.cible)+' le 24 février, soit <b>'+eurC(PA.parMois)+' par mois</b>.'
+      +(debut>0?' <em>'+debut+' mois plus anciens masqués.</em>':'')+'</div>'
+    +'<div class="b30-pal">'+vues.map(function(x){
+      const cl=x.atteint==null?'futur':(x.ecart>=0?'avance':'retard');
+      return '<div class="b30-pal-r '+cl+(x.encours?' now':'')+'">'
+        +'<span class="b30-pal-m">'+esc(monthLabel(x.mois))
+          +(x.encours?'<i>en cours</i>':'')+'</span>'
+        +'<span class="b30-pal-c">'+eurC(x.palier)+'</span>'
+        +'<span class="b30-pal-a">'+(x.atteint==null?'—':eurC(x.atteint))+'</span>'
+        +'<span class="b30-pal-e">'+(x.ecart==null?''
+          :(x.ecart>=0?'+':'')+eurC(x.ecart))+'</span>'
+      +'</div>';
+    }).join('')+'</div>'
+    +'<div class="b30-pal-l"><span>Mois</span><span>Palier</span>'
+      +'<span>Atteint</span><span>Écart</span></div>';
+}
+/* ── Ce que chaque jour de semaine vaut, tout compris. ── */
+function before30JoursRendre(F,P){
+  const host=document.getElementById('b30-cap-jours');
+  if(!host)return;
+  const J=before30Jours(F,P);
+  if(!J){
+    host.innerHTML='<div class="tbl-empty" style="border:1px solid var(--b30-border);border-radius:3px">'
+      +'Cette lecture a besoin des séances et des cramages du trading</div>';
+    return;
+  }
+  const max=Math.max.apply(null,J.lignes.map(function(x){return Math.abs(x.solde)||0}).concat([1]));
+  host.innerHTML=
+    '<div class="b30-hyp'+(J.fiable?' ok':'')+'">'
+      +(J.fiable
+        ? '<b>'+J.total+' cramages observés.</b> Assez pour que le jour de la semaine '
+          +'veuille dire quelque chose.'
+        : '<b>⚠ Seulement '+J.total+' cramage'+(J.total>1?'s':'')+' observé'+(J.total>1?'s':'')+'.</b> '
+          +'En dessous de '+B30_SEUIL_FIABLE+', le jour de la semaine est du hasard et non une '
+          +'tendance — lis ce tableau, mais ne change pas d’habitude dessus.')
+    +'</div>'
+    +'<div class="b30-jrs">'+J.lignes.map(function(x){
+      const pos=x.solde>=0;
+      return '<div class="b30-jr-r'+(pos?'':' neg')+'">'
+        +'<span class="b30-jr-j">'+esc(x.l)+'</span>'
+        +'<span class="b30-jr-b"><i class="'+(pos?'p':'n')+'" style="width:'
+          +(Math.abs(x.solde)/max*100).toFixed(1)+'%"></i></span>'
+        +'<span class="b30-jr-v">'+(x.solde>0?'+':'')+eurC(x.solde)+'</span>'
+        +'<span class="b30-jr-d">'+x.journees+' j · '+x.crames+' cramage'+(x.crames>1?'s':'')+'</span>'
+      +'</div>';
+    }).join('')+'</div>'
+    +'<div class="b30-pal-l" style="grid-template-columns:1fr 2fr 1fr 1fr">'
+      +'<span>Jour</span><span>Solde, gains moins cramages</span><span></span><span>Journées tradées</span></div>'
+    +(J.pire&&J.pire.enjeu!=null&&J.pire.enjeu<-20
+      ? '<div class="b30-enjeu"><b>'+esc(J.pire.l)+'</b> te coûte en moyenne '
+        +eurC(Math.abs(J.pire.parJournee))+' par journée tradée. Il en reste '
+        +J.pire.reste+' d’ici au 24 février : ne plus les trader vaudrait '
+        +'<b class="pt">'+eurC(Math.abs(J.pire.enjeu))+'</b>'
+        +(F.R.totalCible?', soit '+Math.round(Math.abs(J.pire.enjeu)/F.R.totalCible*100)
+          +' % de ton objectif':'')+'.'
+        +(J.fiable?'':' <em>À confirmer : l’échantillon est encore trop court.</em>')+'</div>'
+      : '');
+}
+
 /* La trajectoire : le capital mois par mois, puis le prolongement en
    pointille jusqu'a l'echeance. Le trait plein est constate, le pointille
    est une hypothese — la difference doit se voir sans legende. */
@@ -9196,6 +9624,9 @@ function before30JourRender(){
     ?l.length+' mouvement'+(l.length>1?'s':'')+' · net '+eurC(e-s)
     :'Aucun mouvement ce jour-là'+(iso===todayISO()?" · aujourd'hui":''));
 
+  // Ce qu'une sortie repousse l'objectif : dit une seule fois, au-dela d'un
+  // seuil — commenter chaque cafe serait du harcelement, pas de l'aide.
+  const FJ=before30Flux();
   const parPocket=B30_POCKETS.map(function(p){
     const rows=l.filter(function(m){return m.pocket===p.id});
     if(!rows.length)return '';
@@ -9204,6 +9635,7 @@ function before30JourRender(){
         const v=Number(m.amount)||0;
         return '<div class="b30-fl">'
           +'<span class="b30-fl-l">'+esc(m.label||'—')+(m.auto?'<span class="b30-auto">auto</span>':'')+'</span>'
+          +(v<0?b30JoursTxt(v,FJ):'')
           +'<span class="b30-fl-v '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+eur(v)+'</span>'
           +'<button class="b30-g-del" onclick="before30DelMove(\''+m.id+'\')" title="Supprimer">×</button>'
         +'</div>';
