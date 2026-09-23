@@ -4941,7 +4941,7 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
       <button class="modal-close" onclick="outilFermer()">×</button>
     </div>
     <div class="outil-b" id="outil-body"></div>
-    <div class="outil-f"><kbd>⌘D</kbd> convertisseur · <kbd>⌘C</kbd> calculatrice ·
+    <div class="outil-f"><kbd>⌘D</kbd> convertisseur · <kbd>⌘E</kbd> calculatrice ·
       <kbd>Échap</kbd> fermer</div>
   </div>
 </div>
@@ -15568,22 +15568,17 @@ function jumpWeek(iso){
     const k=e.key;
     if((e.metaKey||e.ctrlKey)&&(k==='k'||k==='K')){e.preventDefault();
       pal.classList.contains('on')?fermerPalette():ouvrirPalette();return}
-    /* Les deux outils. ⌘D n'a pas d'usage ici, il se prend sans scrupule.
-       ⌘C est autre chose : c'est le raccourci de la copie, et le detourner
-       casserait le geste le plus courant qui soit. On ne l'attrape donc que
-       lorsqu'il n'y a rien a copier — ni selection, ni champ de saisie
-       actif. Des qu'une selection existe, la copie reprend ses droits. */
+    /* Les deux outils. ⌘D et ⌘E n'ont pas d'usage ici et se prennent sans
+       scrupule. La calculatrice etait d'abord sur ⌘C, qui est le raccourci
+       de la copie : il fallait alors ne l'attraper que lorsqu'il n'y avait
+       rien a copier, une precaution qui rendait le raccourci capricieux
+       selon ce qui etait selectionne. Sur ⌘E, plus rien a menager — elle
+       s'ouvre toujours. */
     const ov=document.getElementById('outil-overlay');
     if((e.metaKey||e.ctrlKey)&&(k==='d'||k==='D')){e.preventDefault();
       ov.classList.contains('on')&&outilMode==='conv'?outilFermer():outilOuvrir('conv');return}
-    if((e.metaKey||e.ctrlKey)&&(k==='c'||k==='C')){
-      const sel=String((window.getSelection&&window.getSelection().toString())||'');
-      const el=document.activeElement, tag=el&&el.tagName;
-      const saisie=tag==='INPUT'||tag==='TEXTAREA'||(el&&el.isContentEditable);
-      if(sel.trim()||saisie)return;          // il y a quelque chose a copier
-      e.preventDefault();
-      ov.classList.contains('on')&&outilMode==='calc'?outilFermer():outilOuvrir('calc');return;
-    }
+    if((e.metaKey||e.ctrlKey)&&(k==='e'||k==='E')){e.preventDefault();
+      ov.classList.contains('on')&&outilMode==='calc'?outilFermer():outilOuvrir('calc');return}
     if(ov.classList.contains('on')&&k==='Escape'){e.preventDefault();outilFermer();return}
     if(pal.classList.contains('on')){
       if(k==='Escape'){e.preventDefault();fermerPalette()}
