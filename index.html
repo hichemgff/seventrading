@@ -4413,6 +4413,24 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .adm-brut summary:hover{color:var(--gold-lit)}
 .adm-brut pre{max-height:420px;overflow:auto;font-family:'Share Tech Mono',monospace;font-size:10.5px;
   color:rgba(232,222,196,.75);line-height:1.5;padding-bottom:14px;white-space:pre-wrap;word-break:break-word}
+.adm-card-wrap{display:flex;flex-direction:column}
+.adm-card-wrap .account-card.adm-ro{cursor:default}
+.adm-card-open,.adm-card-del{margin-top:6px;background:transparent;border:1px solid var(--hud-border);
+  color:var(--muted);font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:9px 10px;border-radius:3px;cursor:pointer;transition:.15s}
+.adm-card-open:hover{border-color:var(--gold-lit);color:var(--gold-lit)}
+.adm-card-del{margin-top:4px;color:rgba(255,90,90,.7);border-color:rgba(255,90,90,.25)}
+.adm-card-del:hover{border-color:#ff5a5a;color:#ff5a5a;background:rgba(255,90,90,.08)}
+#adm-bandeau{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;align-items:center;
+  justify-content:center;gap:18px;flex-wrap:wrap;padding:12px 20px;background:#3a0d0d;
+  border-top:2px solid #ff5a5a;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+#adm-bandeau.on{display:flex}
+#adm-bandeau span{font-family:var(--font-ui);font-size:11px;letter-spacing:.5px;color:#ffb3b3}
+#adm-bandeau b{color:#fff}
+#adm-bandeau button{background:transparent;border:1px solid #ff5a5a;color:#ff5a5a;font-family:var(--font-ui);
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;
+  border-radius:3px;cursor:pointer}
+#adm-bandeau button:hover{background:#ff5a5a;color:#3a0d0d}
 
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
@@ -9297,6 +9315,73 @@ async function adminCharger(){
   renderAdmin();
 }
 function adminOuvrir(uid){adminOuvert=uid;renderAdmin()}
+/* ═══ VUE LECTURE SEULE — explorer un compte comme s'il était le tien ═══
+   Une carte ne dit pas tout : les journées, le carnet de trades importé,
+   les notes, les plages horaires ne vivent que dans la fiche complète du
+   compte — celle que chaque utilisateur ouvre pour le sien. La reconstruire
+   à part aurait voulu dire dupliquer une bonne moitié de l'application, au
+   risque de diverger d'elle dès le premier changement. On préfère donc
+   PRÊTER cette même fiche : le temps de la consultation, `userDataCache`
+   porte les données de l'autre compte, et la page entière — dashboard,
+   comptabilité, statistiques, fiche de compte — les affiche normalement.
+
+   Deux verrous, pas un seul, empêchent qu'un geste distrait n'écrive quoi
+   que ce soit pendant ce temps : `saveUserData` devient un no-op qui ne
+   fait que mettre à jour la copie en mémoire, ET `fbFns.setDoc` lui-même
+   est neutralisé — au cas où un chemin oublié l'appellerait en direct. Les
+   deux sont restaurés à la sortie, avec tout le reste de l'état. */
+var adminVueOriginal=null;
+function adminVueActive(){return !!adminVueOriginal}
+function adminBanniereMonter(){
+  if(document.getElementById('adm-bandeau'))return;
+  const b=document.createElement('div');
+  b.id='adm-bandeau';
+  b.innerHTML='<span>🔒 VUE LECTURE SEULE — compte de <b id="adm-bandeau-qui"></b> '
+    +'— rien de ce que tu fais ici n’est enregistré</span>'
+    +'<button type="button" onclick="adminQuitterVue()">✗ Quitter et revenir à Admin</button>';
+  document.body.appendChild(b);
+}
+function adminOuvrirCompte(uid,name){
+  const u=(adminListe||[]).find(function(x){return x.uid===uid});
+  if(!u)return;
+  adminBanniereMonter();
+  // Une copie profonde : rien de ce que les fonctions de rendu font au
+  // passage — l'appui de la cible sur la taille du financé, par exemple —
+  // ne doit retoucher le document original tel qu'il a été lu.
+  var clone=JSON.parse(JSON.stringify(u.data));
+  clone=ensureAccountingShape(clone);
+  try{ensureRiskShape(clone)}catch(_){}
+  try{ensureBefore30Shape(clone)}catch(_){}
+  try{ensureSimShape(clone)}catch(_){}
+  adminVueOriginal={
+    cu:currentUser, ud:userDataCache, cp:currentPhase, ca:currentAccount, vue:'admin',
+    save:window.saveUserData,
+    setDoc:(window.fbFns&&window.fbFns.setDoc)||null
+  };
+  window.saveUserData=async function(d){userDataCache=d;return d};
+  if(window.fbFns)window.fbFns.setDoc=async function(){
+    console.warn('Écriture bloquée : vue admin en lecture seule.');
+  };
+  userDataCache=clone;
+  currentPhase=(clone.accounts[name]&&clone.accounts[name].phase)||'challenge';
+  document.getElementById('adm-bandeau-qui').textContent=u.data.__email||u.uid;
+  document.getElementById('adm-bandeau').classList.add('on');
+  openAccountPage(name);
+}
+function adminQuitterVue(){
+  if(!adminVueOriginal)return;
+  currentUser=adminVueOriginal.cu;
+  userDataCache=adminVueOriginal.ud;
+  currentPhase=adminVueOriginal.cp;
+  currentAccount=adminVueOriginal.ca;
+  window.saveUserData=adminVueOriginal.save;
+  if(window.fbFns&&adminVueOriginal.setDoc)window.fbFns.setDoc=adminVueOriginal.setDoc;
+  adminVueOriginal=null;
+  const b=document.getElementById('adm-bandeau');
+  if(b)b.classList.remove('on');
+  switchView('admin');
+  renderAdmin();
+}
 function adminFermer(){adminOuvert=null;renderAdmin()}
 /* Un resume par compte : ce qu'un support veut voir d'un coup d'oeil, sans
    reconstruire mentalement la structure des donnees. Aucune ecriture n'est
@@ -9335,14 +9420,14 @@ function adminLigneCompte(u){
    inertes, pour qu'aucun clic ne puisse jamais agir sur le compte d'un
    autre utilisateur — même par accident, même si un bouton restait
    visuellement présent sans faire ce qu'il semble faire. */
-function adminCarteHTML(name,data,phase){
+function adminCarteHTML(uid,name,data,phase){
   const av=currentPhase;
   currentPhase=phase;
   var html;
   try{html=carteCompte(name,data)}
   catch(e){html='<div class="account-card">Carte illisible pour '+esc(name)+'</div>'}
   currentPhase=av;
-  return html
+  html=html
     .replace(/\sonclick="[^"]*"/g,'')
     .replace(/\sonmouseover="[^"]*"/g,'')
     .replace(/\sonmouseout="[^"]*"/g,'')
@@ -9357,12 +9442,46 @@ function adminCarteHTML(name,data,phase){
     .replace(/<button[^>]*>[^<]*ANNULER LA VALIDATION[^<]*<\/button>/gi,'')
     .replace(/<div class="acc-chart-expand-hint">.*?<\/div>/s,'')
     .replace(/class="account-card clickable/,'class="account-card adm-ro');
+  // Le bouton qui ouvre la fiche complète — journées, carnet de trades,
+  // notes, plages horaires — reste, lui, un vrai bouton : c'est la
+  // fonctionnalite demandee. Il ne mene jamais a openAccountPage tel quel,
+  // seulement a adminOuvrirCompte, qui pose ses propres garde-fous avant
+  // d'appeler cette meme fonction.
+  return '<div class="adm-card-wrap">'+html
+    +'<button type="button" class="adm-card-open" '
+      +'onclick="adminOuvrirCompte(\''+esc(uid)+'\',\''+esc(name)+'\')">'
+      +'↗ Détails complets — journées, carnet de trades, notes</button>'
+    +'<button type="button" class="adm-card-del" '
+      +'onclick="adminSupprimerCompte(\''+esc(uid)+'\',\''+esc(name)+'\')">'
+      +'🗑 Supprimer ce compte</button></div>';
+}
+/* Suppression reelle, celle-la — contrairement a la vue lecture seule, un
+   clic ici ecrit pour de vrai dans le document Firestore de l'utilisateur
+   cible : c'est la fonctionnalite demandee, pas un accident possible. Une
+   confirmation nommant explicitement le compte et l'email du proprietaire
+   protege du clic distrait ; la liste en memoire est mise a jour aussitot
+   pour que l'ecran reflete l'etat reel sans recharger. */
+async function adminSupprimerCompte(uid,name){
+  const u=(adminListe||[]).find(function(x){return x.uid===uid});
+  if(!u||!u.data.accounts||!u.data.accounts[name])return;
+  const qui=u.data.__email||u.uid;
+  if(!confirm('Supprimer definitivement le compte "'+name+'" de '+qui+' ?\nCette action est irreversible.'))return;
+  try{
+    const { doc, setDoc } = window.fbFns;
+    const copie=JSON.parse(JSON.stringify(u.data));
+    delete copie.accounts[name];
+    await setDoc(doc(window.fbDb,'users',uid),copie);
+    u.data=copie;
+    renderAdmin();
+  }catch(e){
+    alert('Suppression impossible : '+((e&&e.message)||'erreur inconnue'));
+  }
 }
 /* Les cartes d'un utilisateur, groupées comme sur son propre tableau de
    bord : challenges d'abord, financés ensuite, chacun avec ses comptes
    actifs, validés et cramés — c'est bien tout ce qui a été demandé, pas
    seulement les comptes encore en vie. */
-function adminCartesHTML(d){
+function adminCartesHTML(d,uid){
   const accs=d.accounts||{};
   const groupe=function(phase,titre){
     const noms=Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===phase});
@@ -9373,10 +9492,26 @@ function adminCartesHTML(d){
       const ey=ay.state==='blown'?2:(ay.state==='passed'?1:0);
       return ex!==ey?ex-ey:x.localeCompare(y);
     });
-    return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(n,d,phase)}).join('')+'</div>';
+    return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(uid,n,d,phase)}).join('')+'</div>';
   };
   return '<div class="section-title" style="margin-top:26px">Challenges</div>'+groupe('challenge','Challenge')
     +'<div class="section-title" style="margin-top:26px">Financés</div>'+groupe('funded','Financé');
+}
+/* L'historique complet des depenses de l'utilisateur, trie du plus recent
+   au plus ancien — pas un total, la liste ligne par ligne telle qu'elle
+   existe dans sa propre comptabilite. */
+function adminDepensesHTML(d){
+  const deps=(d.accounting&&d.accounting.expenses)||[];
+  if(!deps.length)return '<div class="tv-mu" style="padding:6px 0">Aucune dépense enregistrée</div>';
+  const tri=deps.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  return '<table class="tv-t"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Commentaire</th><th>Montant</th></tr></thead><tbody>'
+    +tri.map(function(r){
+      return '<tr><td>'+esc(r.date||'—')+'</td>'
+        +'<td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td>'
+        +'<td class="tv-mu">'+esc(r.comment||'—')+'</td>'
+        +'<td class="neg">'+money(Number(r.price)||0)+'</td></tr>';
+    }).join('')
+    +'</tbody></table>';
 }
 function adminFicheHTML(u){
   const d=u.data, R=adminResumeCompte(d);
@@ -9393,7 +9528,9 @@ function adminFicheHTML(u){
       +'<div class="tv-g"><b>Net réel</b><s class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</s></div>'
       +'<div class="tv-g"><b>Before 30</b><s>'+(R.before30?'Oui':'Non')+'</s></div>'
     +'</div>'
-    +adminCartesHTML(d)
+    +adminCartesHTML(d,u.uid)
+    +'<div class="section-title" style="margin-top:26px">Historique Dépenses</div>'
+    +adminDepensesHTML(d)
     +'<details class="adm-brut"><summary>Données brutes (JSON) — pour le support</summary>'
     +'<pre>'+esc(JSON.stringify(d,null,2))+'</pre></details>'
     +'</div>';
