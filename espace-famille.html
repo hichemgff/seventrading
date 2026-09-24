@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EducFind — Espace Famille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1457FF; --blue-soft:#E9F1FF; --blue-deep:#0B3BB8;
+    --ink:#14161B; --ink-2:#34394A; --grey:#6B7386; --grey-2:#8A93A6; --grey-3:#B4BACB;
+    --line:#E7EAF2; --line-2:#F0F2F7; --bg:#F5F7FB; --white:#fff;
+    --green:#1C9A5B; --green-bg:#E9F9F0;
+    --orange:#C8621F; --orange-bg:#FFF1E6;
+    --red:#C4303B; --red-bg:#FDECEE;
+    --violet:#6B4BE0; --violet-bg:#F0ECFF;
+    --radius:14px; --shadow:0 1px 2px rgba(20,22,27,.04), 0 8px 24px rgba(20,22,27,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5}
+  button{font-family:inherit}
+  input,select,textarea{font-family:inherit;color:inherit}
+  .serif{font-family:'DM Serif Display',Georgia,serif;font-weight:400}
+
+  /* ---------- ÉCRAN DE CONNEXION ---------- */
+  .auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+  .auth-left{background:linear-gradient(150deg,#0B3BB8 0%,#1457FF 55%,#4C86FF 100%);color:#fff;padding:56px 56px;display:flex;flex-direction:column;justify-content:space-between}
+  .auth-left .logo{font-family:'DM Serif Display',serif;font-size:32px;color:#fff}
+  .auth-left .tag{font-size:11.5px;letter-spacing:.06em;opacity:.75;margin-top:2px}
+  .auth-claim{font-family:'DM Serif Display',serif;font-size:40px;line-height:1.15;margin-bottom:18px}
+  .auth-sub{font-size:15px;opacity:.85;max-width:420px;line-height:1.65}
+  .auth-points{margin-top:32px;display:flex;flex-direction:column;gap:14px}
+  .auth-point{display:flex;gap:12px;align-items:flex-start;font-size:14px;opacity:.95}
+  .auth-point .dot{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex-shrink:0;font-size:14px}
+  .auth-foot{font-size:12.5px;opacity:.7}
+
+  .auth-right{display:flex;align-items:center;justify-content:center;padding:40px 32px;background:var(--white)}
+  .auth-box{width:100%;max-width:410px}
+  .auth-tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:26px}
+  .auth-tab{flex:1;border:none;background:none;padding:10px;border-radius:9px;font-size:14px;color:var(--grey);cursor:pointer;font-weight:500;transition:.15s}
+  .auth-tab.active{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(20,22,27,.09)}
+  .auth-h{font-family:'DM Serif Display',serif;font-size:27px;margin-bottom:4px}
+  .auth-p{font-size:14px;color:var(--grey);margin-bottom:24px}
+  .auth-help{font-size:12.5px;color:var(--grey-2);margin-top:18px;text-align:center;line-height:1.6}
+  .auth-error{background:var(--red-bg);color:var(--red);font-size:13px;padding:10px 13px;border-radius:9px;margin-bottom:14px;display:none}
+  .auth-error.show{display:block}
+
+  /* ---------- CHAMPS ---------- */
+  .f{margin-bottom:14px}
+  .f label,.lbl{display:block;font-size:12.5px;color:var(--grey);margin-bottom:6px;font-weight:500}
+  .f .hint{font-size:12px;color:var(--grey-3);margin-top:5px;line-height:1.45}
+  .inp{width:100%;font-size:14.5px;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:10px;transition:.15s;outline:none}
+  .inp::placeholder{color:var(--grey-3)}
+  .inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,87,255,.12)}
+  textarea.inp{min-height:88px;resize:vertical;line-height:1.6}
+  select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238A93A6' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .f-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:13px 20px;font-size:14.5px;font-weight:500;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{background:var(--blue-deep)}
+  .btn.full{width:100%}
+  .btn.ghost{background:var(--white);color:var(--ink-2);border:1px solid var(--line)}
+  .btn.ghost:hover{background:var(--bg)}
+  .btn.small{padding:9px 14px;font-size:13.5px;border-radius:9px}
+  .btn.danger{background:var(--red-bg);color:var(--red)}
+  .btn.danger:hover{background:#f9dcdf}
+
+  /* ---------- APP ---------- */
+  .app{display:none;min-height:100vh}
+  .app.show{display:flex}
+  .sidebar{width:262px;background:var(--white);border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+  .logo{font-family:'DM Serif Display',serif;font-size:26px;color:var(--blue)}
+  .logo-tag{font-size:10.5px;color:var(--grey-2);letter-spacing:.05em;margin-top:2px;margin-bottom:26px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;font-size:14.5px;color:var(--ink-2);margin-bottom:3px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:.15s}
+  .nav-item:hover{background:#F0F3FA}
+  .nav-item.active{background:var(--blue);color:#fff;font-weight:500}
+  .nav-item .ico{width:19px;text-align:center;font-size:15px;flex-shrink:0}
+  .nav-item .badge{margin-left:auto;background:var(--line);color:var(--ink-2);font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700}
+  .nav-item.active .badge{background:rgba(255,255,255,.25);color:#fff}
+  .nav-item .badge.alert{background:var(--orange-bg);color:var(--orange)}
+  .sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line-2)}
+  .who{display:flex;align-items:center;gap:10px;padding:10px 6px;margin-bottom:6px}
+  .avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#7AA2FF);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .who-name{font-size:13.5px;font-weight:500;line-height:1.2}
+  .who-mail{font-size:11.5px;color:var(--grey-2);overflow:hidden;text-overflow:ellipsis;max-width:150px;white-space:nowrap}
+  .nav-item.quiet{color:var(--grey-3);font-size:13.5px}
+
+  .main{flex:1;padding:34px 44px 64px;max-width:980px;min-width:0}
+  .view{display:none}
+  .view.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:.05em}
+  h1{font-family:'DM Serif Display',serif;font-size:33px;font-weight:400;margin:5px 0 6px}
+  .subtitle{color:var(--grey);font-size:14.5px;margin-bottom:26px;max-width:640px}
+  h2.sec{font-size:15.5px;font-weight:700;margin-bottom:3px}
+  .sec-desc{font-size:13px;color:var(--grey-2);margin-bottom:16px;line-height:1.55}
+
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px}
+  .panels{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card-label{font-size:11.5px;color:var(--grey-2);margin-bottom:8px;letter-spacing:.03em;font-weight:500}
+  .card-value{font-size:27px;font-weight:700;line-height:1.1}
+  .card-value .accent{color:var(--blue)}
+  .pill{display:inline-block;margin-top:8px;font-size:11.5px;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:2px 9px;font-weight:500}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line-2);font-size:14px}
+  .row:first-of-type{border-top:none}
+  .row-note{color:var(--grey-2);font-size:12.5px;white-space:nowrap}
+  .tag-yes{color:var(--green);background:var(--green-bg);padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+  .tag-no{color:var(--orange);background:var(--orange-bg);padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+  .tag-info{color:var(--blue);background:var(--blue-soft);padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+  .tag-soft{color:var(--violet);background:var(--violet-bg);padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap}
+
+  /* progression */
+  .progress-wrap{background:linear-gradient(120deg,#0B3BB8,#1457FF);color:#fff;border-radius:var(--radius);padding:22px 24px;margin-bottom:22px}
+  .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+  .progress-title{font-size:16px;font-weight:700}
+  .progress-pct{font-family:'DM Serif Display',serif;font-size:30px}
+  .bar{height:8px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:#fff;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .step{font-size:12.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;cursor:pointer;color:#fff;font-family:inherit;transition:.15s}
+  .step:hover{background:rgba(255,255,255,.26)}
+  .step.done{background:rgba(255,255,255,.95);color:var(--blue-deep);border-color:transparent;font-weight:500}
+
+  .mini-bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .mini-bar > i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .4s}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,24px);background:var(--ink);color:#fff;font-size:13.5px;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* accordéon simple */
+  .acc{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);margin-bottom:12px;overflow:hidden}
+  .acc-head{display:flex;align-items:center;gap:13px;padding:17px 20px;cursor:pointer;background:none;border:none;width:100%;text-align:left;font-family:inherit}
+  .acc-head:hover{background:#FAFBFE}
+  .acc-ico{width:36px;height:36px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:17px;flex-shrink:0}
+  .acc-t{font-size:15px;font-weight:700;display:block}
+  .acc-d{font-size:12.5px;color:var(--grey-2);margin-top:1px;display:block}
+  .acc-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .chev{color:var(--grey-3);transition:transform .2s;font-size:13px}
+  .acc.open .chev{transform:rotate(180deg)}
+  .acc-body{display:none;padding:4px 20px 20px}
+  .acc.open .acc-body{display:block;animation:fade .2s}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--blue-soft);color:var(--blue-deep);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500}
+  .chip button{background:none;border:none;color:inherit;opacity:.55;cursor:pointer;font-size:14px;line-height:1;padding:0}
+  .chip button:hover{opacity:1}
+  .chip.soft{background:var(--violet-bg);color:var(--violet)}
+  .chip.warm{background:var(--orange-bg);color:var(--orange)}
+  .chip.green{background:var(--green-bg);color:var(--green)}
+  .chip-add{display:flex;gap:8px}
+  .chip-add .inp{flex:1}
+  .suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .suggest button{background:var(--bg);border:1px dashed var(--line);color:var(--grey);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .suggest button:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+
+  .empty{text-align:center;padding:26px 18px;color:var(--grey-2);font-size:13.5px;background:var(--bg);border-radius:12px;border:1px dashed var(--line)}
+  .note{font-size:12.5px;color:var(--grey);background:#F6F9FF;border:1px dashed #C7D3F5;border-radius:10px;padding:12px 14px;line-height:1.6}
+  .note.warm{background:var(--orange-bg);border-color:#F3D3B7;color:#8A4A15}
+</style>
+</head>
+<body>
+<style>
+  /* ---------- FICHE ENFANT ---------- */
+  .kid-switch{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .kid-tab{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;cursor:pointer;font-family:inherit;font-size:14px;transition:.15s}
+  .kid-tab:hover{border-color:var(--blue)}
+  .kid-tab.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-deep);font-weight:500}
+  .kid-tab .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#7AA2FF);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden}
+  .kid-tab .av img{width:100%;height:100%;object-fit:cover}
+  .kid-tab.add{border-style:dashed;color:var(--grey);padding:10px 18px}
+
+  .kid-hero{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+  .kid-photo{width:104px;height:104px;border-radius:20px;background:linear-gradient(135deg,var(--blue),#7AA2FF);display:grid;place-items:center;color:#fff;font-size:34px;font-family:'DM Serif Display',serif;overflow:hidden;position:relative;cursor:pointer;flex-shrink:0}
+  .kid-photo img{width:100%;height:100%;object-fit:cover}
+  .kid-photo .over{position:absolute;inset:0;background:rgba(11,59,184,.72);color:#fff;font-size:11.5px;display:grid;place-items:center;opacity:0;transition:.15s;text-align:center;padding:8px;font-family:'DM Sans',sans-serif}
+  .kid-photo:hover .over{opacity:1}
+  .kid-name{font-family:'DM Serif Display',serif;font-size:27px;line-height:1.15}
+  .kid-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .metric{background:var(--bg);border-radius:11px;padding:8px 14px;min-width:78px}
+  .metric .k{font-size:10.5px;color:var(--grey-2);letter-spacing:.04em;font-weight:500}
+  .metric .v{font-size:16px;font-weight:700;margin-top:1px}
+
+  .kid-nav{display:flex;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:16px;overflow-x:auto}
+  .kid-nav button{flex:1;white-space:nowrap;border:none;background:none;padding:10px 14px;border-radius:9px;font-size:13.5px;color:var(--grey);cursor:pointer;font-family:inherit;transition:.15s}
+  .kid-nav button:hover{background:var(--bg)}
+  .kid-nav button.active{background:var(--blue);color:#fff;font-weight:500}
+  .kid-pane{display:none}
+  .kid-pane.active{display:block;animation:fade .2s}
+
+  /* listes d'éléments (traitements, pros, documents) */
+  .item{border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:10px;background:var(--white);display:flex;gap:14px;align-items:flex-start}
+  .item .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex-shrink:0;background:var(--blue-soft)}
+  .item .body{flex:1;min-width:0}
+  .item .t{font-size:14.5px;font-weight:700}
+  .item .s{font-size:13px;color:var(--grey);margin-top:2px;line-height:1.5}
+  .item .x{background:none;border:none;color:var(--grey-3);cursor:pointer;font-size:17px;padding:2px 4px;line-height:1}
+  .item .x:hover{color:var(--red)}
+  .add-form{border:1px dashed var(--line);border-radius:12px;padding:16px 17px;background:#FAFBFE;margin-top:6px}
+
+  /* échelles */
+  .scale{padding:14px 0;border-top:1px solid var(--line-2)}
+  .scale:first-child{border-top:none}
+  .scale-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}
+  .scale-name{font-size:14px;font-weight:500}
+  .scale-val{font-size:12.5px;color:var(--blue);font-weight:500;background:var(--blue-soft);border-radius:999px;padding:2px 10px}
+  .dots{display:flex;gap:7px}
+  .dots button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:12.5px;color:var(--grey-3);font-family:inherit;transition:.15s}
+  .dots button:hover{border-color:var(--blue)}
+  .dots button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  .scale-legend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey-3);margin-top:6px}
+
+  /* documents */
+  .doc-row{display:flex;align-items:center;gap:13px;padding:14px 16px;background:var(--bg);border-radius:11px;font-size:14px;margin-bottom:9px}
+  .doc-row .ico{font-size:19px}
+  .doc-row .body{flex:1;min-width:0}
+  .doc-row .s{font-size:12.5px;color:var(--grey-2)}
+  .file-btn{position:relative;overflow:hidden;display:inline-flex}
+  .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+  /* paiement */
+  .cb{background:linear-gradient(140deg,#14161B,#2C3142 60%,#1457FF);color:#fff;border-radius:16px;padding:22px 24px;max-width:380px;box-shadow:var(--shadow)}
+  .cb-brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;font-size:13px;letter-spacing:.06em;opacity:.8}
+  .cb-num{font-size:20px;letter-spacing:.14em;font-weight:500}
+  .cb-bot{display:flex;justify-content:space-between;margin-top:20px;font-size:12.5px;opacity:.85}
+  .cb-bot .k{font-size:9.5px;letter-spacing:.1em;opacity:.6;display:block;margin-bottom:2px}
+  .pay-grid{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+  .tx{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line-2);font-size:14px}
+  .tx:first-of-type{border-top:none}
+  .tx .ico{width:36px;height:36px;border-radius:11px;background:var(--bg);display:grid;place-items:center;font-size:15px;flex-shrink:0}
+  .tx .body{flex:1;min-width:0}
+  .tx .s{font-size:12.5px;color:var(--grey-2)}
+  .tx .amt{font-weight:700;white-space:nowrap}
+
+  /* messagerie */
+  .msg-wrap{display:grid;grid-template-columns:270px 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--white);height:560px}
+  .msg-list{border-right:1px solid var(--line);overflow-y:auto;background:#FAFBFE}
+  .msg-item{display:flex;gap:11px;padding:15px 16px;border-bottom:1px solid var(--line-2);cursor:pointer;width:100%;border-left:3px solid transparent;background:none;text-align:left;font-family:inherit;transition:.15s}
+  .msg-item:hover{background:var(--white)}
+  .msg-item.active{background:var(--white);border-left-color:var(--blue)}
+  .msg-item .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+  .msg-item .n{font-size:14px;font-weight:500;line-height:1.2}
+  .msg-item .r{font-size:11.5px;color:var(--blue);margin-top:1px}
+  .msg-item .p{font-size:12.5px;color:var(--grey-2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+  .msg-item .unread{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-left:auto;margin-top:6px;flex-shrink:0}
+  .msg-thread{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .msg-head{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .msg-body{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+  .bubble{max-width:74%;padding:11px 15px;border-radius:15px;font-size:14px;line-height:1.55}
+  .bubble.them{background:var(--white);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+  .bubble.me{background:var(--blue);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .bubble .time{display:block;font-size:10.5px;opacity:.6;margin-top:5px}
+  .msg-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:var(--white)}
+  .msg-form .inp{flex:1}
+  .msg-tips{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 12px;background:var(--white)}
+  .msg-tips button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--grey);cursor:pointer;font-family:inherit}
+  .msg-tips button:hover{color:var(--blue);border-color:var(--blue)}
+
+  /* missions */
+  .mission-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px}
+  .mission-title{font-size:17px;font-weight:700;margin-bottom:4px}
+  .mission-need{font-size:13.5px;color:var(--grey);margin-bottom:12px}
+  .mission-desc{font-size:14px;color:var(--ink-2);line-height:1.65;margin-bottom:16px}
+  .child-block{border-top:1px dashed var(--line);padding-top:16px;margin-top:4px}
+  .child-locked{display:flex;align-items:center;gap:11px;color:var(--grey-2);font-size:13.5px;background:var(--bg);border-radius:11px;padding:14px 16px}
+  .toggle-row{display:flex;align-items:center;gap:11px;margin:14px 0;font-size:13px;color:var(--grey)}
+  .switch{position:relative;width:38px;height:21px;background:#D8DDEA;border-radius:999px;cursor:pointer;transition:.15s;flex-shrink:0;border:none;padding:0}
+  .switch.on{background:var(--blue)}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;background:#fff;border-radius:50%;transition:left .15s}
+  .switch.on::after{left:19px}
+  .cand{display:flex;gap:13px;align-items:center;padding:14px 0;border-top:1px solid var(--line-2)}
+  .cand .av{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+  .cand .body{flex:1;min-width:0}
+  .cand .n{font-size:14.5px;font-weight:700}
+  .cand .s{font-size:12.5px;color:var(--grey);margin-top:2px}
+
+  /* modale */
+  .modal{position:fixed;inset:0;background:rgba(20,22,27,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  .modal.show{display:flex;animation:fade .15s}
+  .modal-box{background:var(--white);border-radius:16px;padding:26px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto;box-shadow:0 30px 70px rgba(0,0,0,.28)}
+  .modal-h{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:4px}
+  .modal-p{font-size:13.5px;color:var(--grey);margin-bottom:20px}
+  .modal-actions{display:flex;gap:10px;margin-top:20px}
+  .modal-actions .btn{flex:1}
+
+  /* burger mobile */
+  .topbar{display:none;position:sticky;top:0;z-index:40;background:var(--white);border-bottom:1px solid var(--line);padding:12px 16px;align-items:center;gap:12px}
+  .burger{border:1px solid var(--line);background:var(--white);border-radius:9px;width:38px;height:38px;font-size:16px;cursor:pointer}
+
+  @media (max-width:900px){
+    .auth{grid-template-columns:1fr}
+    .auth-left{padding:34px 26px;gap:26px}
+    .auth-claim{font-size:31px}
+    .auth-points{display:none}
+    .panels,.pay-grid,.kid-hero{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .msg-wrap{grid-template-columns:1fr;height:auto}
+    .msg-list{max-height:200px;border-right:none;border-bottom:1px solid var(--line)}
+    .msg-body{min-height:300px}
+    .main{padding:20px 16px 60px}
+    .topbar{display:flex}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);transition:transform .22s;box-shadow:0 0 40px rgba(0,0,0,.2)}
+    .sidebar.open{transform:none}
+    .f-row,.f-row-3{grid-template-columns:1fr}
+    h1{font-size:27px}
+    .kid-hero{text-align:center;justify-items:center}
+    .kid-photo{margin:0 auto}
+  }
+</style>
+
+<!-- ============ CONNEXION ============ -->
+<div class="auth" id="auth">
+  <div class="auth-left">
+    <div>
+      <div class="logo">educfind.</div>
+      <div class="tag">PLATEFORME · FRANCE — ESPACE FAMILLE</div>
+    </div>
+    <div>
+      <div class="auth-claim">Un seul espace,<br>pour tout le suivi<br>de votre enfant.</div>
+      <div class="auth-sub">Vous remplissez la fiche de votre enfant une fois. Les éducateurs qui vous accompagnent la découvrent seulement quand vous le décidez.</div>
+      <div class="auth-points">
+        <div class="auth-point"><span class="dot">👤</span><span>Vos informations personnelles et vos documents, au même endroit</span></div>
+        <div class="auth-point"><span class="dot">🧒</span><span>Une fiche enfant complète : santé, traitements, médecins, passions</span></div>
+        <div class="auth-point"><span class="dot">💳</span><span>Carte enregistrée : plus rien à régler à la fin de chaque mission</span></div>
+        <div class="auth-point"><span class="dot">💬</span><span>Une messagerie simple avec les éducateurs</span></div>
+      </div>
+    </div>
+    <div class="auth-foot">Vos données restent sur cet appareil dans cette maquette. Rien n'est envoyé en ligne.</div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">J'ai déjà un compte</button>
+        <button class="auth-tab" data-auth="signup">Créer mon compte</button>
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Connexion -->
+      <form id="form-login">
+        <div class="auth-h">Bonjour 👋</div>
+        <div class="auth-p">Entrez votre e-mail et votre mot de passe pour retrouver votre espace.</div>
+        <div class="f"><label>Votre e-mail</label><input class="inp" type="email" id="login-mail" placeholder="sophie.martin@email.fr" autocomplete="email"></div>
+        <div class="f"><label>Votre mot de passe</label><input class="inp" type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="btn full" type="submit">Me connecter</button>
+        <div class="auth-help">Mot de passe oublié ? Appelez-nous au 01 23 45 67 89,<br>nous vous aidons à vous reconnecter en 2 minutes.</div>
+      </form>
+
+      <!-- Inscription -->
+      <form id="form-signup" style="display:none">
+        <div class="auth-h">Créons votre espace</div>
+        <div class="auth-p">3 informations suffisent pour commencer. Le reste se remplit tranquillement après.</div>
+        <div class="f-row">
+          <div class="f"><label>Votre prénom</label><input class="inp" id="su-prenom" placeholder="Sophie"></div>
+          <div class="f"><label>Votre nom</label><input class="inp" id="su-nom" placeholder="Martin"></div>
+        </div>
+        <div class="f"><label>Votre e-mail</label><input class="inp" type="email" id="su-mail" placeholder="sophie.martin@email.fr" autocomplete="email"></div>
+        <div class="f"><label>Votre téléphone</label><input class="inp" id="su-tel" placeholder="06 12 34 56 78" inputmode="tel"></div>
+        <div class="f"><label>Choisissez un mot de passe</label><input class="inp" type="password" id="su-pass" placeholder="6 caractères minimum" autocomplete="new-password">
+          <div class="hint">Notez-le quelque part : il vous servira à chaque connexion.</div></div>
+        <button class="btn full" type="submit">Créer mon espace</button>
+        <div class="auth-help">En créant votre compte, vous acceptez que vos informations servent uniquement à mettre en relation votre famille avec des éducateurs vérifiés.</div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APPLICATION ============ -->
+<div class="app" id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="logo">educfind.</div>
+    <div class="logo-tag">PLATEFORME · FRANCE — ESPACE FAMILLE</div>
+
+    <button class="nav-item active" data-view="dashboard"><span class="ico">🏠</span>Tableau de bord</button>
+    <button class="nav-item" data-view="missions"><span class="ico">📋</span>Missions <span class="badge" id="badge-missions">1</span></button>
+    <button class="nav-item" data-view="enfant"><span class="ico">🧒</span>Fiche enfant <span class="badge" id="badge-enfant">0%</span></button>
+    <button class="nav-item" data-view="profil"><span class="ico">👤</span>Mes informations</button>
+    <button class="nav-item" data-view="paiements"><span class="ico">💳</span>Mes paiements</button>
+    <button class="nav-item" data-view="messages"><span class="ico">💬</span>Messages <span class="badge alert" id="badge-msg">2</span></button>
+
+    <div class="sidebar-foot">
+      <div class="who">
+        <div class="avatar" id="side-initials">SM</div>
+        <div style="min-width:0">
+          <div class="who-name" id="side-name">Sophie Martin</div>
+          <div class="who-mail" id="side-mail">sophie.martin@email.fr</div>
+        </div>
+      </div>
+      <button class="nav-item quiet" id="btn-logout"><span class="ico">↩</span>Déconnexion</button>
+    </div>
+  </div>
+
+  <div style="flex:1;min-width:0">
+    <div class="topbar">
+      <button class="burger" id="burger">☰</button>
+      <div class="logo" style="font-size:21px">educfind.</div>
+    </div>
+
+    <div class="main">
+
+      <!-- ---------- TABLEAU DE BORD ---------- -->
+      <div class="view active" id="view-dashboard">
+        <div class="eyebrow">VUE D'ENSEMBLE</div>
+        <h1 id="dash-hello">Bonjour Sophie</h1>
+        <div class="subtitle">Voici où en est votre compte famille aujourd'hui.</div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <div>
+              <div class="progress-title">Votre espace est prêt à <span id="pct-word">0 %</span></div>
+              <div style="font-size:13px;opacity:.85;margin-top:2px" id="pct-next">Continuez, il reste quelques étapes.</div>
+            </div>
+            <div class="progress-pct" id="pct-num">0 %</div>
+          </div>
+          <div class="bar"><i id="pct-bar" style="width:0%"></i></div>
+          <div class="steps" id="steps"></div>
+        </div>
+
+        <div class="cards">
+          <div class="card"><div class="card-label">MISSIONS ACTIVES</div><div class="card-value" id="stat-missions">1</div></div>
+          <div class="card"><div class="card-label">CANDIDATURES REÇUES</div><div class="card-value" id="stat-cand">4</div><div class="pill">2 en attente</div></div>
+          <div class="card"><div class="card-label">NOTE MOYENNE</div><div class="card-value">4.6 <span class="accent">★</span></div><div class="pill">3 avis</div></div>
+        </div>
+
+        <div class="panels">
+          <div class="panel">
+            <h2 class="sec">Activité récente</h2>
+            <div class="sec-desc">Derniers événements liés à votre compte.</div>
+            <div id="activity"></div>
+          </div>
+          <div class="panel">
+            <h2 class="sec">État du compte</h2>
+            <div class="sec-desc">Complétude et statut de vérification.</div>
+            <div id="account-state"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <h2 class="sec">Besoin d'un coup de main ?</h2>
+          <div class="sec-desc">Pas besoin d'être à l'aise avec l'informatique : on remplit avec vous.</div>
+          <div class="row"><span>☎️ Nous appeler (lundi → samedi, 9h–19h)</span><span class="tag-info">01 23 45 67 89</span></div>
+          <div class="row"><span>✉️ Écrire à l'équipe EducFind</span><span class="tag-info">aide@educfind.fr</span></div>
+          <div class="row"><span>🧑‍🏫 Se faire rappeler pour remplir la fiche enfant</span><button class="btn small ghost" id="btn-rappel">Être rappelé</button></div>
+        </div>
+      </div>
+
+      <!-- ---------- MISSIONS ---------- -->
+      <div class="view" id="view-missions">
+        <div class="eyebrow">MES MISSIONS</div>
+        <h1>Missions</h1>
+        <div class="subtitle">Détail de la mission publiée et des candidatures reçues.</div>
+
+        <div class="mission-card">
+          <div class="mission-title">Accompagnement périscolaire — 8 ans</div>
+          <div class="mission-need">La nécessité : soutien comportemental à la sortie d'école, 2 à 3 fois / semaine</div>
+          <div class="mission-desc">La mission : aide aux devoirs, gestion des émotions et accompagnement jusqu'au domicile familial, en lien avec l'éducateur référent.</div>
+
+          <div class="child-block">
+            <h2 class="sec">Profil de l'enfant <span class="tag-info" style="margin-left:6px">débloqué après candidature</span></h2>
+            <div class="sec-desc">Par respect de la vie privée de votre enfant, sa fiche n'est visible qu'après qu'un éducateur a postulé.</div>
+
+            <div class="toggle-row">
+              <button class="switch" id="toggle-candidature" aria-label="Simuler une candidature"></button>
+              <span id="toggle-label">Simuler : candidature envoyée par un éducateur</span>
+            </div>
+
+            <div id="child-locked">
+              <div class="child-locked"><span>🔒</span> Le profil de l'enfant (anamnèse, photo, passions) apparaît ici une fois qu'un éducateur a envoyé sa candidature sur cette mission.</div>
+            </div>
+            <div id="child-unlocked" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sec">Candidatures reçues</h2>
+          <div class="sec-desc">Des éducateurs vérifiés, diplômés et contrôlés par EducFind.</div>
+          <div id="cand-list"></div>
+        </div>
+      </div>
+
+      <!-- ---------- FICHE ENFANT ---------- -->
+      <div class="view" id="view-enfant">
+        <div class="eyebrow">MON ENFANT</div>
+        <h1>Fiche de l'enfant</h1>
+        <div class="subtitle">Tout ce qu'un éducateur doit savoir pour bien accompagner votre enfant. Remplissez à votre rythme : tout s'enregistre tout seul.</div>
+
+        <div class="kid-switch" id="kid-switch"></div>
+        <div id="kid-content">
+          <div class="kid-hero" id="kid-hero"></div>
+
+          <div class="panel" style="padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div style="flex:1;min-width:190px">
+              <div style="font-size:13.5px;font-weight:500">Fiche complétée à <span id="kid-pct-txt">0 %</span></div>
+              <div class="mini-bar"><i id="kid-pct-bar" style="width:0%"></i></div>
+            </div>
+            <div style="font-size:12.5px;color:var(--grey-2);max-width:340px" id="kid-pct-hint">Plus la fiche est complète, mieux l'éducateur prépare sa première séance.</div>
+          </div>
+
+          <div class="kid-nav" id="kid-nav">
+            <button class="active" data-pane="identite">🧒 Identité</button>
+            <button data-pane="sante">🩺 Santé</button>
+            <button data-pane="soins">💊 Traitements</button>
+            <button data-pane="pros">👩‍⚕️ Professionnels</button>
+            <button data-pane="suivi">📁 Suivi & école</button>
+            <button data-pane="aime">💙 Ce qu'il aime</button>
+            <button data-pane="jour">🕒 Une journée type</button>
+          </div>
+
+          <!-- Identité -->
+          <div class="kid-pane active" data-pane="identite">
+            <div class="panel">
+              <h2 class="sec">Qui est votre enfant</h2>
+              <div class="sec-desc">Les bases : son prénom, son âge, sa taille et son poids (utiles en cas d'urgence ou pour un traitement).</div>
+              <div class="f-row">
+                <div class="f"><label>Prénom</label><input class="inp" data-kid="prenom" placeholder="Léo"></div>
+                <div class="f"><label>Nom</label><input class="inp" data-kid="nom" placeholder="Martin"></div>
+              </div>
+              <div class="f-row">
+                <div class="f"><label>Date de naissance</label><input class="inp" type="date" data-kid="naissance"></div>
+                <div class="f"><label>Genre</label><select class="inp" data-kid="genre"><option value="">—</option><option>Garçon</option><option>Fille</option><option>Non précisé</option></select></div>
+              </div>
+              <div class="f-row-3">
+                <div class="f"><label>Poids (kg)</label><input class="inp" type="number" min="0" step="0.1" data-kid="poids" placeholder="26"></div>
+                <div class="f"><label>Taille (cm)</label><input class="inp" type="number" min="0" data-kid="taille" placeholder="128"></div>
+                <div class="f"><label>Groupe sanguin</label><select class="inp" data-kid="sang"><option value="">Je ne sais pas</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option><option>O+</option><option>O−</option></select></div>
+              </div>
+              <div class="f"><label>Langue(s) parlée(s) à la maison</label><input class="inp" data-kid="langues" placeholder="Français, arabe…"></div>
+              <div class="f"><label>En deux phrases, comment décririez-vous votre enfant ?</label>
+                <textarea class="inp" data-kid="portrait" placeholder="Léo est un enfant curieux et affectueux. Il a besoin de temps pour faire confiance, et devient très bavard une fois à l'aise."></textarea>
+                <div class="hint">C'est souvent la ligne que les éducateurs lisent en premier.</div></div>
+            </div>
+
+            <div class="panel">
+              <h2 class="sec">En cas d'urgence</h2>
+              <div class="sec-desc">La personne à joindre si vous n'êtes pas disponible.</div>
+              <div class="f-row">
+                <div class="f"><label>Nom et prénom</label><input class="inp" data-kid="urg_nom" placeholder="Claire Martin"></div>
+                <div class="f"><label>Lien avec l'enfant</label><input class="inp" data-kid="urg_lien" placeholder="Grand-mère"></div>
+              </div>
+              <div class="f-row">
+                <div class="f"><label>Téléphone</label><input class="inp" data-kid="urg_tel" placeholder="06 98 76 54 32" inputmode="tel"></div>
+                <div class="f"><label>Médecin traitant à prévenir</label><input class="inp" data-kid="urg_medecin" placeholder="Dr Nadia Belkacem — 01 45 22 18 04"></div>
+              </div>
+              <div class="note warm">⚠️ Conduite à tenir en cas de crise ou de malaise — écrivez-la simplement, comme vous l'expliqueriez à une nounou.
+                <textarea class="inp" style="margin-top:10px" data-kid="urg_conduite" placeholder="S'il se met à crier et se bouche les oreilles : l'emmener dans un endroit calme, éteindre la lumière, ne pas le toucher, attendre 5 minutes. M'appeler ensuite."></textarea></div>
+            </div>
+          </div>
+
+          <!-- Santé -->
+          <div class="kid-pane" data-pane="sante">
+            <div class="panel">
+              <h2 class="sec">Problématiques et diagnostics</h2>
+              <div class="sec-desc">Ajoutez ce qui a été posé par un professionnel, ou simplement ce que vous observez. Rien n'est obligatoire.</div>
+              <div class="chips" id="chips-diag"></div>
+              <div class="chip-add"><input class="inp" id="in-diag" placeholder="Ex. : trouble du langage, TDAH, TSA…"><button class="btn small" data-add="diag">Ajouter</button></div>
+              <div class="suggest" data-suggest="diag"></div>
+            </div>
+
+            <div class="panel">
+              <h2 class="sec">Allergies et intolérances</h2>
+              <div class="sec-desc">Alimentaires, médicamenteuses, environnementales.</div>
+              <div class="chips" id="chips-allergies"></div>
+              <div class="chip-add"><input class="inp" id="in-allergies" placeholder="Ex. : arachide, pénicilline, acariens…"><button class="btn small" data-add="allergies">Ajouter</button></div>
+              <div class="suggest" data-suggest="allergies"></div>
+              <div class="f" style="margin-top:16px"><label>Régime alimentaire particulier</label><input class="inp" data-kid="regime" placeholder="Sans gluten, sans porc, textures mixées…"></div>
+            </div>
+
+            <div class="panel">
+              <h2 class="sec">Où en est-il aujourd'hui ?</h2>
+              <div class="sec-desc">Déplacez les curseurs selon votre ressenti. Ce n'est pas une note : c'est un repère pour l'éducateur.</div>
+              <div id="scales"></div>
+            </div>
+
+            <div class="panel">
+              <h2 class="sec">Anamnèse — l'histoire de votre enfant</h2>
+              <div class="sec-desc">Naissance, étapes importantes, événements marquants, hospitalisations. Écrivez librement.</div>
+              <textarea class="inp" style="min-height:130px" data-kid="anamnese" placeholder="Né à 36 semaines, marche à 15 mois, premiers mots vers 2 ans et demi. Suivi en orthophonie depuis la moyenne section. Bonne autonomie à la maison."></textarea>
+            </div>
+          </div>
+
+          <!-- Traitements -->
+          <div class="kid-pane" data-pane="soins">
+            <div class="panel">
+              <h2 class="sec">Traitements en cours</h2>
+              <div class="sec-desc">Nom du médicament, dose et moment de la prise. Laissez vide s'il n'y en a pas.</div>
+              <div id="list-traitements"></div>
+              <div class="add-form">
+                <div class="f-row"><div class="f"><label>Nom du traitement</label><input class="inp" id="tr-nom" placeholder="Méthylphénidate"></div>
+                  <div class="f"><label>Dose</label><input class="inp" id="tr-dose" placeholder="10 mg"></div></div>
+                <div class="f-row"><div class="f"><label>Quand ?</label><select class="inp" id="tr-quand"><option>Le matin</option><option>Le midi</option><option>Le soir</option><option>Matin et soir</option><option>Si besoin</option></select></div>
+                  <div class="f"><label>Qui l'administre ?</label><select class="inp" id="tr-qui"><option>Les parents uniquement</option><option>L'école / l'infirmière</option><option>L'éducateur peut rappeler la prise</option></select></div></div>
+                <div class="f"><label>Précautions ou effets à surveiller</label><input class="inp" id="tr-note" placeholder="Peut couper l'appétit le midi"></div>
+                <button class="btn small" id="add-traitement">+ Ajouter ce traitement</button>
+              </div>
+              <div class="note" style="margin-top:14px">🔒 Ces informations médicales ne sont visibles que par les éducateurs retenus pour une mission, jamais publiquement.</div>
+            </div>
+          </div>
+
+          <!-- Professionnels -->
+          <div class="kid-pane" data-pane="pros">
+            <div class="panel">
+              <h2 class="sec">Les professionnels qui suivent votre enfant</h2>
+              <div class="sec-desc">Médecin, psychologue, orthophoniste, psychomotricien, éducateur référent… Tout ce qui compose son suivi.</div>
+              <div id="list-pros"></div>
+              <div class="add-form">
+                <div class="f-row"><div class="f"><label>Rôle</label><select class="inp" id="pro-role">
+                  <option>Médecin traitant</option><option>Pédiatre</option><option>Pédopsychiatre</option><option>Psychologue</option><option>Orthophoniste</option><option>Psychomotricien(ne)</option><option>Ergothérapeute</option><option>Éducateur spécialisé</option><option>AESH</option><option>Kinésithérapeute</option><option>Autre</option></select></div>
+                  <div class="f"><label>Nom du professionnel</label><input class="inp" id="pro-nom" placeholder="Dr Nadia Belkacem"></div></div>
+                <div class="f-row"><div class="f"><label>Structure / cabinet</label><input class="inp" id="pro-lieu" placeholder="CMPP de Bagneux"></div>
+                  <div class="f"><label>Téléphone</label><input class="inp" id="pro-tel" placeholder="01 45 22 18 04" inputmode="tel"></div></div>
+                <div class="f-row"><div class="f"><label>À quelle fréquence ?</label><select class="inp" id="pro-freq"><option>1 fois par semaine</option><option>2 fois par semaine</option><option>Tous les 15 jours</option><option>1 fois par mois</option><option>Quelques fois par an</option><option>Suivi terminé</option></select></div>
+                  <div class="f"><label>L'éducateur peut-il le contacter ?</label><select class="inp" id="pro-contact"><option>Non, passez par moi</option><option>Oui, avec mon accord</option><option>Oui, librement</option></select></div></div>
+                <button class="btn small" id="add-pro">+ Ajouter ce professionnel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suivi & école -->
+          <div class="kid-pane" data-pane="suivi">
+            <div class="panel">
+              <h2 class="sec">École et scolarité</h2>
+              <div class="sec-desc">Pour que l'éducateur sache où le récupérer et comment se passe la journée.</div>
+              <div class="f-row"><div class="f"><label>Établissement</label><input class="inp" data-kid="ecole" placeholder="École élémentaire Jean Jaurès"></div>
+                <div class="f"><label>Classe</label><input class="inp" data-kid="classe" placeholder="CE2"></div></div>
+              <div class="f-row"><div class="f"><label>Accompagnement à l'école</label><select class="inp" data-kid="aesh"><option value="">—</option><option>Aucun</option><option>AESH individuelle</option><option>AESH mutualisée</option><option>ULIS</option><option>SESSAD</option><option>IME / ITEP</option></select></div>
+                <div class="f"><label>Heure de sortie habituelle</label><input class="inp" type="time" data-kid="sortie"></div></div>
+              <div class="f"><label>Comment se passe l'école en ce moment ?</label><textarea class="inp" data-kid="ecole_note" placeholder="Bonne entente avec sa maîtresse. Les fins de journée sont difficiles, surtout le jeudi."></textarea></div>
+            </div>
+
+            <div class="panel">
+              <h2 class="sec">Dossiers et reconnaissances</h2>
+              <div class="sec-desc">Cochez uniquement ce qui vous concerne. Aucune de ces cases n'est obligatoire.</div>
+              <div id="suivi-checks"></div>
+              <div class="f" style="margin-top:14px"><label>Notes libres sur le suivi</label><textarea class="inp" data-kid="suivi_note" placeholder="Dossier MDPH renouvelé en mars. Prochaine ESS prévue en janvier."></textarea></div>
+            </div>
+          </div>
+
+          <!-- Ce qu'il aime -->
+          <div class="kid-pane" data-pane="aime">
+            <div class="panel">
+              <h2 class="sec">Ses passions 💙</h2>
+              <div class="sec-desc">C'est souvent par là qu'un éducateur crée le lien dès la première séance.</div>
+              <div class="chips" id="chips-passions"></div>
+              <div class="chip-add"><input class="inp" id="in-passions" placeholder="Ex. : dinosaures, vélo, Lego…"><button class="btn small" data-add="passions">Ajouter</button></div>
+              <div class="suggest" data-suggest="passions"></div>
+            </div>
+            <div class="panel">
+              <h2 class="sec">Ce qui l'apaise 🌿</h2>
+              <div class="sec-desc">Les gestes, objets ou activités qui font retomber la tension.</div>
+              <div class="chips" id="chips-apaise"></div>
+              <div class="chip-add"><input class="inp" id="in-apaise" placeholder="Ex. : musique douce, câlin, son doudou…"><button class="btn small" data-add="apaise">Ajouter</button></div>
+              <div class="suggest" data-suggest="apaise"></div>
+            </div>
+            <div class="panel">
+              <h2 class="sec">Ce qu'il faut éviter 🚫</h2>
+              <div class="sec-desc">Les situations qui déclenchent l'angoisse ou la colère.</div>
+              <div class="chips" id="chips-eviter"></div>
+              <div class="chip-add"><input class="inp" id="in-eviter" placeholder="Ex. : le bruit fort, les changements imprévus…"><button class="btn small" data-add="eviter">Ajouter</button></div>
+              <div class="suggest" data-suggest="eviter"></div>
+            </div>
+            <div class="panel">
+              <h2 class="sec">Comment il communique</h2>
+              <div class="f"><label>Sa façon de s'exprimer</label><select class="inp" data-kid="communication"><option value="">—</option><option>Parle sans difficulté</option><option>Parle mais cherche ses mots</option><option>Phrases courtes</option><option>Quelques mots isolés</option><option>Communication non verbale (gestes, images, tablette)</option></select></div>
+              <div class="f"><label>Ce qui le motive vraiment</label><input class="inp" data-kid="motivation" placeholder="Les félicitations, un temps de vélo à la fin, gagner des points"></div>
+              <div class="f"><label>Ce dont il est fier</label><input class="inp" data-kid="fierte" placeholder="Il sait faire du vélo sans les petites roues depuis cet été"></div>
+            </div>
+          </div>
+
+          <!-- Journée type -->
+          <div class="kid-pane" data-pane="jour">
+            <div class="panel">
+              <h2 class="sec">Une journée type</h2>
+              <div class="sec-desc">Les repères d'une journée ordinaire. Très utile pour ne rien casser du rythme de l'enfant.</div>
+              <div id="journee"></div>
+            </div>
+            <div class="panel">
+              <h2 class="sec">Les règles de la maison</h2>
+              <div class="sec-desc">Ce que l'éducateur doit appliquer comme vous le feriez.</div>
+              <div class="f"><label>Écrans</label><input class="inp" data-kid="regle_ecran" placeholder="30 minutes après les devoirs, pas après 19h"></div>
+              <div class="f"><label>Goûter / repas</label><input class="inp" data-kid="regle_repas" placeholder="Goûter à 16h30, pas de sucré avant"></div>
+              <div class="f"><label>Sanctions et encouragements</label><textarea class="inp" data-kid="regle_cadre" placeholder="On ne crie pas. On l'isole 5 minutes dans sa chambre puis on reparle calmement. Les efforts sont notés sur un tableau d'autocollants."></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="kid-empty" class="empty" style="display:none">Aucune fiche pour l'instant. Cliquez sur « + Ajouter un enfant » pour commencer.</div>
+      </div>
+
+      <!-- ---------- MES INFORMATIONS ---------- -->
+      <div class="view" id="view-profil">
+        <div class="eyebrow">MES INFORMATIONS</div>
+        <h1>Informations personnelles</h1>
+        <div class="subtitle">Votre identité, votre adresse et vos documents. Tout est enregistré automatiquement.</div>
+
+        <div class="acc open" data-acc="identite">
+          <button class="acc-head"><span class="acc-ico">👤</span><span><span class="acc-t">Mon identité</span><span class="acc-d">Qui fait la demande d'accompagnement</span></span><span class="acc-right"><span class="tag-yes" data-acc-state="identite">À compléter</span><span class="chev">▾</span></span></button>
+          <div class="acc-body">
+            <div class="f-row-3">
+              <div class="f"><label>Civilité</label><select class="inp" data-me="civilite"><option value="">—</option><option>Madame</option><option>Monsieur</option><option>Autre</option></select></div>
+              <div class="f"><label>Prénom</label><input class="inp" data-me="prenom"></div>
+              <div class="f"><label>Nom</label><input class="inp" data-me="nom"></div>
+            </div>
+            <div class="f-row">
+              <div class="f"><label>Lien avec l'enfant</label><select class="inp" data-me="lien"><option value="">—</option><option>Mère</option><option>Père</option><option>Tuteur / tutrice</option><option>Grand-parent</option><option>Famille d'accueil</option><option>Autre</option></select></div>
+              <div class="f"><label>Situation familiale</label><select class="inp" data-me="situation"><option value="">—</option><option>En couple</option><option>Parent solo</option><option>Garde alternée</option><option>Famille recomposée</option></select></div>
+            </div>
+            <div class="f-row">
+              <div class="f"><label>Date de naissance</label><input class="inp" type="date" data-me="naissance"></div>
+              <div class="f"><label>Nationalité</label><input class="inp" data-me="nationalite" placeholder="Française"></div>
+            </div>
+            <div class="f-row">
+              <div class="f"><label>Téléphone</label><input class="inp" data-me="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+              <div class="f"><label>E-mail</label><input class="inp" type="email" data-me="email"></div>
+            </div>
+            <div class="f"><label>Profession (facultatif)</label><input class="inp" data-me="profession" placeholder="Infirmière"></div>
+          </div>
+        </div>
+
+        <div class="acc" data-acc="adresse">
+          <button class="acc-head"><span class="acc-ico">🏠</span><span><span class="acc-t">Mon adresse</span><span class="acc-d">Où l'éducateur raccompagne l'enfant</span></span><span class="acc-right"><span class="tag-yes" data-acc-state="adresse">À compléter</span><span class="chev">▾</span></span></button>
+          <div class="acc-body">
+            <div class="f"><label>Numéro et rue</label><input class="inp" data-me="rue" placeholder="12 rue des Lilas"></div>
+            <div class="f"><label>Complément (bâtiment, étage, digicode)</label><input class="inp" data-me="complement" placeholder="Bât. B, 3e étage, code 4512"></div>
+            <div class="f-row-3">
+              <div class="f"><label>Code postal</label><input class="inp" data-me="cp" inputmode="numeric" placeholder="92220"></div>
+              <div class="f"><label>Ville</label><input class="inp" data-me="ville" placeholder="Bagneux"></div>
+              <div class="f"><label>Pays</label><input class="inp" data-me="pays" placeholder="France"></div>
+            </div>
+            <div class="f"><label>Accès et stationnement</label><input class="inp" data-me="acces" placeholder="Interphone au nom de Martin, parking visiteurs devant"></div>
+          </div>
+        </div>
+
+        <div class="acc" data-acc="second">
+          <button class="acc-head"><span class="acc-ico">👥</span><span><span class="acc-t">Deuxième parent / second contact</span><span class="acc-d">Facultatif — utile en garde alternée</span></span><span class="acc-right"><span class="tag-yes" data-acc-state="second">Facultatif</span><span class="chev">▾</span></span></button>
+          <div class="acc-body">
+            <div class="f-row"><div class="f"><label>Prénom et nom</label><input class="inp" data-me="p2_nom" placeholder="Karim Martin"></div>
+              <div class="f"><label>Lien avec l'enfant</label><input class="inp" data-me="p2_lien" placeholder="Père"></div></div>
+            <div class="f-row"><div class="f"><label>Téléphone</label><input class="inp" data-me="p2_tel" inputmode="tel"></div>
+              <div class="f"><label>E-mail</label><input class="inp" type="email" data-me="p2_mail"></div></div>
+            <div class="f"><label>Autorisé à récupérer l'enfant ?</label><select class="inp" data-me="p2_autorise"><option value="">—</option><option>Oui</option><option>Non</option><option>Sur accord préalable</option></select></div>
+          </div>
+        </div>
+
+        <div class="acc" data-acc="docs">
+          <button class="acc-head"><span class="acc-ico">📄</span><span><span class="acc-t">Mes documents</span><span class="acc-d">Carte d'identité et justificatif de domicile</span></span><span class="acc-right"><span class="tag-no" data-acc-state="docs">1 manquant</span><span class="chev">▾</span></span></button>
+          <div class="acc-body">
+            <div id="docs-list"></div>
+            <div class="note" style="margin-top:6px">📸 Une photo prise avec votre téléphone suffit, tant qu'elle est lisible. Vos documents servent uniquement à vérifier votre identité et ne sont jamais montrés aux éducateurs.</div>
+          </div>
+        </div>
+
+        <div class="acc" data-acc="prefs">
+          <button class="acc-head"><span class="acc-ico">🔔</span><span><span class="acc-t">Mes préférences</span><span class="acc-d">Notifications et confidentialité</span></span><span class="acc-right"><span class="chev">▾</span></span></button>
+          <div class="acc-body" id="prefs-body"></div>
+        </div>
+      </div>
+
+      <!-- ---------- PAIEMENTS ---------- -->
+      <div class="view" id="view-paiements">
+        <div class="eyebrow">MES PAIEMENTS</div>
+        <h1>Mes paiements</h1>
+        <div class="subtitle">Enregistrez votre carte une fois. Le règlement part tout seul quand la mission est terminée — vous n'avez plus rien à faire.</div>
+
+        <div class="panel">
+          <div class="pay-grid">
+            <div>
+              <div class="cb">
+                <div class="cb-brand"><span id="cb-brand">CARTE BANCAIRE</span><span>💳</span></div>
+                <div class="cb-num" id="cb-num">•••• •••• •••• ••••</div>
+                <div class="cb-bot">
+                  <div><span class="k">TITULAIRE</span><span id="cb-name">—</span></div>
+                  <div><span class="k">EXPIRE</span><span id="cb-exp">--/--</span></div>
+                </div>
+              </div>
+              <button class="btn small ghost" id="btn-card" style="margin-top:14px">Modifier ma carte</button>
+            </div>
+            <div>
+              <h2 class="sec">Comment ça marche</h2>
+              <div class="sec-desc">En trois étapes, sans mauvaise surprise.</div>
+              <div class="row"><span><b>1.</b> L'éducateur termine la mission</span><span class="row-note">il la marque comme accomplie</span></div>
+              <div class="row"><span><b>2.</b> Vous recevez un récapitulatif</span><span class="row-note">par e-mail, 24 h avant</span></div>
+              <div class="row"><span><b>3.</b> Le montant est prélevé</span><span class="row-note">automatiquement</span></div>
+              <div class="note" style="margin-top:14px">🛡️ Un doute sur une séance ? Vous avez 24 h pour signaler un problème avant tout prélèvement. Rien ne part sans votre carte enregistrée.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sec">Plafond de sécurité</h2>
+          <div class="sec-desc">Fixez un montant maximum prélevé par mois. Au-delà, on vous demande votre accord.</div>
+          <div class="f-row"><div class="f"><label>Plafond mensuel</label><select class="inp" data-pay="plafond"><option>Sans plafond</option><option>150 € / mois</option><option>300 € / mois</option><option>500 € / mois</option><option>800 € / mois</option></select></div>
+            <div class="f"><label>Recevoir une facture</label><select class="inp" data-pay="facture"><option>Après chaque mission</option><option>Une fois par mois</option></select></div></div>
+          <div class="note">💡 Pensez à vérifier si vous avez droit au <b>crédit d'impôt service à la personne (50 %)</b> ou à une aide CAF / AEEH. Une attestation fiscale est générée chaque année en janvier.</div>
+        </div>
+
+        <div class="panel">
+          <h2 class="sec">Historique des règlements</h2>
+          <div class="sec-desc">Toutes vos missions réglées.</div>
+          <div id="tx-list"></div>
+        </div>
+      </div>
+
+      <!-- ---------- MESSAGES ---------- -->
+      <div class="view" id="view-messages">
+        <div class="eyebrow">MESSAGERIE</div>
+        <h1>Messages</h1>
+        <div class="subtitle">Échangez directement avec les éducateurs. Vos coordonnées personnelles restent masquées.</div>
+        <div class="msg-wrap">
+          <div class="msg-list" id="msg-list"></div>
+          <div class="msg-thread">
+            <div class="msg-head" id="msg-head"></div>
+            <div class="msg-body" id="msg-body"></div>
+            <div class="msg-tips" id="msg-tips"></div>
+            <form class="msg-form" id="msg-form">
+              <input class="inp" id="msg-input" placeholder="Écrivez votre message…" autocomplete="off">
+              <button class="btn" type="submit">Envoyer</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modale générique -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-h" id="modal-h"></div>
+    <div class="modal-p" id="modal-p"></div>
+    <div id="modal-fields"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modal-cancel">Annuler</button>
+      <button class="btn" id="modal-ok">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   EducFind — Espace Famille
+   Maquette interactive : toutes les données sont stockées
+   localement (localStorage), rien n'est envoyé sur un serveur.
+   ========================================================= */
+
+const KEY = 'educfind_famille_v2';
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ---------- Modèle de données ---------- */
+function blankChild(prenom){
+  return {
+    id: 'c' + Date.now(),
+    prenom: prenom || '', nom: '', naissance: '', genre: '', poids: '', taille: '', sang: '',
+    langues: '', portrait: '',
+    urg_nom: '', urg_lien: '', urg_tel: '', urg_medecin: '', urg_conduite: '',
+    diag: [], allergies: [], regime: '', anamnese: '',
+    scales: {},
+    traitements: [], pros: [],
+    ecole: '', classe: '', aesh: '', sortie: '', ecole_note: '', suivi: {}, suivi_note: '',
+    passions: [], apaise: [], eviter: [], communication: '', motivation: '', fierte: '',
+    journee: {}, regle_ecran: '', regle_repas: '', regle_cadre: '',
+    photo: ''
+  };
+}
+
+function freshState(){
+  return {
+    account: null,
+    parent: {},
+    enfants: [],
+    currentKid: null,
+    pay: { numero:'', titulaire:'', exp:'', marque:'', plafond:'Sans plafond', facture:'Après chaque mission' },
+    docs: { cni:{label:"Carte d'identité", ico:'🪪', file:'', requis:true},
+            domicile:{label:'Justificatif de domicile', ico:'🏠', file:'', requis:true},
+            livret:{label:'Livret de famille (facultatif)', ico:'📘', file:'', requis:false} },
+    prefs: { notif_candidature:true, notif_message:true, notif_rappel:true, partage_sante:true },
+    conversations: null,
+    activite: [],
+    candidatureRecue: false
+  };
+}
+
+function seedConversations(){
+  return [
+    { id:'e1', nom:'Camille Dubreuil', role:'Éducatrice spécialisée', couleur:'#1457FF', unread:1,
+      msgs:[
+        {from:'them', text:"Bonjour, j'ai bien reçu votre mission d'accompagnement périscolaire. J'interviens déjà sur Bagneux le mardi et le jeudi.", time:'Hier 17:42'},
+        {from:'them', text:"Serait-il possible d'échanger 10 minutes au téléphone cette semaine ?", time:'Hier 17:43'}
+      ]},
+    { id:'e2', nom:'Yanis Ferrand', role:'Moniteur-éducateur', couleur:'#6B4BE0', unread:1,
+      msgs:[
+        {from:'them', text:"Bonjour, j'ai lu la fiche de votre enfant, notamment la partie sur la gestion des émotions. J'ai l'habitude de ce type d'accompagnement.", time:'Lundi 09:15'}
+      ]},
+    { id:'e3', nom:'Équipe EducFind', role:'Support famille', couleur:'#1C9A5B', unread:0,
+      msgs:[
+        {from:'them', text:"Bienvenue sur EducFind ! Je reste disponible si vous avez la moindre question pour remplir votre espace.", time:'Il y a 2 semaines'},
+        {from:'me',   text:"Merci, je vais regarder tout ça ce week-end.", time:'Il y a 2 semaines'}
+      ]}
+  ];
+}
+
+let S = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return freshState();
+    return Object.assign(freshState(), JSON.parse(raw));
+  }catch(e){ return freshState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- Utilitaires ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+let savedTimer;
+function saved(){
+  save();
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(()=>toast('✓ Enregistré'), 450);
+}
+function initials(n){ return (n||'?').split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function age(iso){
+  if(!iso) return null;
+  const d = new Date(iso); if(isNaN(d)) return null;
+  const now = new Date();
+  let a = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if(m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
+  return a >= 0 && a < 130 ? a : null;
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function kid(){ return S.enfants.find(k => k.id === S.currentKid) || S.enfants[0] || null; }
+function logAct(text){
+  S.activite.unshift({text, when:"à l'instant"});
+  S.activite = S.activite.slice(0,6);
+  save();
+}
+
+/* =========================================================
+   CONNEXION
+   ========================================================= */
+$$('.auth-tab').forEach(tab => tab.addEventListener('click', () => {
+  $$('.auth-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const signup = tab.dataset.auth === 'signup';
+  $('#form-login').style.display  = signup ? 'none' : 'block';
+  $('#form-signup').style.display = signup ? 'block' : 'none';
+  $('#auth-error').classList.remove('show');
+}));
+
+function authError(msg){ const e = $('#auth-error'); e.textContent = msg; e.classList.add('show'); }
+
+$('#form-signup').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const prenom = $('#su-prenom').value.trim(), nom = $('#su-nom').value.trim();
+  const mail = $('#su-mail').value.trim().toLowerCase(), tel = $('#su-tel').value.trim(), pass = $('#su-pass').value;
+  if(!prenom || !nom) return authError('Merci d’indiquer votre prénom et votre nom.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return authError('Cette adresse e-mail ne semble pas valide.');
+  if(pass.length < 6) return authError('Votre mot de passe doit contenir au moins 6 caractères.');
+
+  S = freshState();
+  S.account = { mail, pass, prenom, nom };
+  S.parent  = { prenom, nom, email: mail, tel, pays:'France' };
+  S.conversations = seedConversations();
+  S.activite = [{text:'● Compte créé', when:"à l'instant"}];
+  save(); enterApp(); toast('Bienvenue sur EducFind 👋');
+});
+
+$('#form-login').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const mail = $('#login-mail').value.trim().toLowerCase(), pass = $('#login-pass').value;
+  if(!S.account) return authError("Aucun compte n'existe encore sur cet appareil. Créez-le en un instant.");
+  if(mail !== S.account.mail || pass !== S.account.pass) return authError('E-mail ou mot de passe incorrect.');
+  enterApp(); toast('Content de vous revoir 👋');
+});
+
+$('#btn-logout').addEventListener('click', () => {
+  $('#app').classList.remove('show'); $('#auth').style.display = 'grid';
+  $('#login-mail').value = S.account ? S.account.mail : ''; $('#login-pass').value = '';
+});
+
+function enterApp(){
+  $('#auth').style.display = 'none';
+  $('#app').classList.add('show');
+  if(!S.conversations) S.conversations = seedConversations();
+  if(!S.enfants.length){ const c = blankChild(); S.enfants = [c]; S.currentKid = c.id; }
+  if(!S.currentKid) S.currentKid = S.enfants[0].id;
+  save();
+  renderAll();
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+$$('.nav-item[data-view]').forEach(btn => btn.addEventListener('click', () => {
+  $$('.nav-item[data-view]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#view-' + btn.dataset.view).classList.add('active');
+  $('#sidebar').classList.remove('open');
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+function goto(view){ const b = $('.nav-item[data-view="'+view+'"]'); if(b) b.click(); }
+$('#burger').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+
+/* accordéons */
+$$('.acc-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+
+/* =========================================================
+   LIAISON AUTOMATIQUE DES CHAMPS
+   ========================================================= */
+function bindSimple(attr, getObj){
+  $$('[' + attr + ']').forEach(el => {
+    el.addEventListener('input', () => {
+      const o = getObj(); if(!o) return;
+      o[el.getAttribute(attr)] = el.value;
+      saved(); refreshLight();
+    });
+  });
+}
+function fillSimple(attr, obj){
+  $$('[' + attr + ']').forEach(el => { el.value = obj ? (obj[el.getAttribute(attr)] || '') : ''; });
+}
+bindSimple('data-me',  () => S.parent);
+bindSimple('data-pay', () => S.pay);
+bindSimple('data-kid', () => kid());
+
+function refreshLight(){ renderProgress(); renderAccountState(); renderKidHero(); renderKidSwitch(); renderAccStates(); }
+
+/* =========================================================
+   FICHE ENFANT
+   ========================================================= */
+const SCALES = [
+  {k:'langage',  n:'Langage et expression',      lo:'Peu de mots',        hi:'Parle très bien'},
+  {k:'motricite',n:'Motricité et coordination',  lo:'Difficile',          hi:'À l’aise'},
+  {k:'autonomie',n:'Autonomie du quotidien',     lo:'A besoin d’aide',    hi:'Se débrouille seul'},
+  {k:'emotions', n:'Gestion des émotions',       lo:'Débordé souvent',    hi:'Se calme seul'},
+  {k:'social',   n:'Relations avec les autres',  lo:'S’isole',            hi:'Va vers les autres'},
+  {k:'attention',n:'Attention et concentration', lo:'Très courte',        hi:'Longue'},
+  {k:'sommeil',  n:'Sommeil',                    lo:'Agité',              hi:'Paisible'}
+];
+const SUIVI_CHECKS = [
+  {k:'mdph',  l:'Dossier MDPH déposé ou en cours'},
+  {k:'notif', l:'Notification MDPH obtenue'},
+  {k:'aeeh',  l:'AEEH (allocation d’éducation enfant handicapé)'},
+  {k:'pch',   l:'PCH (prestation de compensation)'},
+  {k:'pai',   l:'PAI / PPS mis en place à l’école'},
+  {k:'ess',   l:'Équipe de suivi de scolarisation (ESS)'},
+  {k:'aide',  l:'Suivi par l’aide sociale à l’enfance'}
+];
+const JOURNEE = [
+  {k:'reveil', ico:'🌅', l:'Le matin',            ph:'Réveil à 7h, il a besoin de calme et de ses repères'},
+  {k:'ecole',  ico:'🏫', l:'À l’école',           ph:'Cantine le lundi, mardi, jeudi. Sieste non.'},
+  {k:'sortie', ico:'🎒', l:'La sortie d’école',   ph:'Souvent fatigué et irritable, il a besoin d’un goûter tout de suite'},
+  {k:'devoirs',ico:'📚', l:'Les devoirs',         ph:'20 minutes maximum, par tranches de 10 minutes'},
+  {k:'soir',   ico:'🌙', l:'La soirée',           ph:'Bain à 19h, histoire, couché à 20h30'},
+  {k:'weekend',ico:'⚽', l:'Le week-end',          ph:'Foot le samedi matin, visite chez sa grand-mère le dimanche'}
+];
+const SUGGEST = {
+  diag:      ['Trouble du langage','TDAH','TSA','Dyslexie','Dyspraxie','Retard de développement','Anxiété','Troubles du comportement','Épilepsie','Asthme'],
+  allergies: ['Arachide','Fruits à coque','Lactose','Gluten','Œuf','Acariens','Pollen','Pénicilline','Piqûres d’insectes'],
+  passions:  ['Dinosaures','Vélo','Lego','Dessin','Foot','Animaux','Trains','Musique','Jeux vidéo','Cuisine','Espace','Voitures'],
+  apaise:    ['Musique douce','Son doudou','Un câlin','Sortir marcher','Le calme','Les histoires','L’eau / le bain','Une balle anti-stress'],
+  eviter:    ['Le bruit fort','Les changements imprévus','La foule','Être pressé','Les lumières vives','Qu’on lui parle fort','Le contact physique soudain']
+};
+const CHIP_STYLE = { diag:'warm', allergies:'warm', passions:'', apaise:'green', eviter:'warm' };
+
+function renderKidSwitch(){
+  const box = $('#kid-switch');
+  box.innerHTML = S.enfants.map(k => {
+    const nm = k.prenom || 'Nouvel enfant';
+    const av = k.photo ? '<img src="'+k.photo+'" alt="">' : esc(initials(nm));
+    return '<button class="kid-tab' + (k.id===S.currentKid?' active':'') + '" data-kid-id="'+k.id+'"><span class="av">'+av+'</span>'+esc(nm)+'</button>';
+  }).join('') + '<button class="kid-tab add" id="add-kid">+ Ajouter un enfant</button>';
+
+  $$('[data-kid-id]', box).forEach(b => b.addEventListener('click', () => {
+    S.currentKid = b.dataset.kidId; save(); renderKid();
+  }));
+  $('#add-kid').addEventListener('click', () => {
+    const c = blankChild(); S.enfants.push(c); S.currentKid = c.id; save(); renderKid();
+    toast('Nouvelle fiche créée'); $('.kid-nav button[data-pane="identite"]').click();
+  });
+}
+
+function kidPct(k){
+  if(!k) return 0;
+  const checks = [
+    !!k.prenom, !!k.naissance, !!k.genre, !!k.poids, !!k.taille, !!k.portrait,
+    !!k.urg_nom && !!k.urg_tel, !!k.urg_conduite,
+    (k.diag||[]).length>0, (k.allergies||[]).length>0, !!k.anamnese,
+    Object.keys(k.scales||{}).length >= 4,
+    (k.traitements||[]).length>0 || k.noTraitement === true,
+    (k.pros||[]).length>0,
+    !!k.ecole, !!k.classe,
+    (k.passions||[]).length>0, (k.apaise||[]).length>0, (k.eviter||[]).length>0,
+    !!k.communication, !!k.motivation,
+    Object.values(k.journee||{}).filter(Boolean).length >= 2,
+    !!k.photo
+  ];
+  return Math.round(checks.filter(Boolean).length / checks.length * 100);
+}
+
+function renderKidHero(){
+  const k = kid(); if(!k) return;
+  const a = age(k.naissance);
+  const nm = [k.prenom, k.nom].filter(Boolean).join(' ') || 'Votre enfant';
+  const photo = k.photo ? '<img src="'+k.photo+'" alt="">' : esc(initials(k.prenom||'?'));
+  $('#kid-hero').innerHTML =
+    '<div class="kid-photo" id="kid-photo">'+photo+'<div class="over">Changer la photo</div>' +
+      '<input type="file" accept="image/*" id="kid-photo-input" style="position:absolute;inset:0;opacity:0;cursor:pointer"></div>' +
+    '<div><div class="kid-name">'+esc(nm)+'</div>' +
+      '<div style="font-size:13.5px;color:var(--grey);margin-top:4px">'+ esc(k.portrait || 'Ajoutez une courte description dans l’onglet Identité.') +'</div>' +
+      '<div class="kid-meta">' +
+        metric('ÂGE', a!=null ? a+' ans' : '—') +
+        metric('POIDS', k.poids ? k.poids+' kg' : '—') +
+        metric('TAILLE', k.taille ? k.taille+' cm' : '—') +
+        metric('CLASSE', k.classe || '—') +
+        metric('SUIVIS', (k.pros||[]).length || '—') +
+        metric('TRAITEMENTS', (k.traitements||[]).length || '—') +
+      '</div></div>';
+
+  $('#kid-photo-input').addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    if(f.size > 2.2*1024*1024) return toast('Photo trop lourde (2 Mo max)');
+    const r = new FileReader();
+    r.onload = () => { k.photo = r.result; save(); renderKid(); toast('Photo ajoutée'); };
+    r.readAsDataURL(f);
+  });
+
+  const p = kidPct(k);
+  $('#kid-pct-txt').textContent = p + ' %';
+  $('#kid-pct-bar').style.width = p + '%';
+  $('#kid-pct-hint').textContent = p < 40
+    ? 'Commencez par l’identité et ce qu’il aime : c’est déjà énorme pour un éducateur.'
+    : p < 80 ? 'Très bien. Complétez la santé et les professionnels pour une fiche vraiment utile.'
+             : 'Fiche complète — bravo, l’éducateur saura exactement comment s’y prendre.';
+  $('#badge-enfant').textContent = p + '%';
+}
+function metric(k,v){ return '<div class="metric"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div></div>'; }
+
+function renderChips(field){
+  const k = kid(); if(!k) return;
+  const map = {diag:'#chips-diag', allergies:'#chips-allergies', passions:'#chips-passions', apaise:'#chips-apaise', eviter:'#chips-eviter'};
+  const box = $(map[field]); if(!box) return;
+  const list = k[field] || [];
+  box.innerHTML = list.length
+    ? list.map((v,i)=>'<span class="chip '+CHIP_STYLE[field]+'">'+esc(v)+'<button data-rm="'+i+'" aria-label="Retirer">×</button></span>').join('')
+    : '<span style="font-size:13px;color:var(--grey-3)">Rien pour l’instant.</span>';
+  $$('[data-rm]', box).forEach(b => b.addEventListener('click', () => {
+    k[field].splice(+b.dataset.rm,1); save(); renderChips(field); renderKidHero();
+  }));
+
+  const sg = $('[data-suggest="'+field+'"]');
+  if(sg){
+    sg.innerHTML = (SUGGEST[field]||[]).filter(v => !list.includes(v)).slice(0,8)
+      .map(v=>'<button data-sg="'+esc(v)+'">+ '+esc(v)+'</button>').join('');
+    $$('[data-sg]', sg).forEach(b => b.addEventListener('click', () => addChip(field, b.dataset.sg)));
+  }
+}
+function addChip(field, val){
+  const k = kid(); if(!k || !val) return;
+  k[field] = k[field] || [];
+  if(!k[field].includes(val)) k[field].push(val);
+  saved(); renderChips(field); renderKidHero();
+}
+$$('[data-add]').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.add, inp = $('#in-'+f);
+  const v = inp.value.trim(); if(!v) return;
+  addChip(f, v); inp.value = ''; inp.focus();
+}));
+['diag','allergies','passions','apaise','eviter'].forEach(f => {
+  const inp = $('#in-'+f);
+  if(inp) inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('[data-add="'+f+'"]').click(); } });
+});
+
+function renderScales(){
+  const k = kid(); if(!k) return;
+  k.scales = k.scales || {};
+  $('#scales').innerHTML = SCALES.map(s => {
+    const v = k.scales[s.k] || 0;
+    return '<div class="scale"><div class="scale-top"><span class="scale-name">'+s.n+'</span>' +
+      '<span class="scale-val">'+(v ? v+' / 5' : 'non renseigné')+'</span></div>' +
+      '<div class="dots" data-scale="'+s.k+'">' +
+        [1,2,3,4,5].map(i=>'<button class="'+(i<=v?'on':'')+'" data-v="'+i+'">'+i+'</button>').join('') +
+      '</div><div class="scale-legend"><span>'+s.lo+'</span><span>'+s.hi+'</span></div></div>';
+  }).join('');
+  $$('[data-scale]').forEach(row => $$('button', row).forEach(b => b.addEventListener('click', () => {
+    k.scales[row.dataset.scale] = +b.dataset.v; saved(); renderScales(); renderKidHero();
+  })));
+}
+
+function renderTraitements(){
+  const k = kid(); if(!k) return;
+  const box = $('#list-traitements');
+  box.innerHTML = (k.traitements||[]).length
+    ? k.traitements.map((t,i) =>
+      '<div class="item"><div class="ico">💊</div><div class="body"><div class="t">'+esc(t.nom)+(t.dose?' — '+esc(t.dose):'')+'</div>' +
+      '<div class="s">'+esc(t.quand)+' · '+esc(t.qui)+(t.note?' · '+esc(t.note):'')+'</div></div>' +
+      '<button class="x" data-rm-tr="'+i+'">×</button></div>').join('')
+    : '<div class="empty">Aucun traitement enregistré. C’est très bien aussi 🙂</div>';
+  $$('[data-rm-tr]').forEach(b => b.addEventListener('click', () => { k.traitements.splice(+b.dataset.rmTr,1); saved(); renderTraitements(); renderKidHero(); }));
+}
+$('#add-traitement').addEventListener('click', () => {
+  const k = kid(); if(!k) return;
+  const nom = $('#tr-nom').value.trim();
+  if(!nom) return toast('Indiquez au moins le nom du traitement');
+  k.traitements = k.traitements || [];
+  k.traitements.push({nom, dose:$('#tr-dose').value.trim(), quand:$('#tr-quand').value, qui:$('#tr-qui').value, note:$('#tr-note').value.trim()});
+  ['#tr-nom','#tr-dose','#tr-note'].forEach(s => $(s).value = '');
+  saved(); renderTraitements(); renderKidHero(); toast('Traitement ajouté');
+});
+
+const PRO_ICO = {'Médecin traitant':'🩺','Pédiatre':'🩺','Pédopsychiatre':'🧠','Psychologue':'🧠','Orthophoniste':'🗣️','Psychomotricien(ne)':'🤸','Ergothérapeute':'✋','Éducateur spécialisé':'🎓','AESH':'🏫','Kinésithérapeute':'💪','Autre':'👤'};
+function renderPros(){
+  const k = kid(); if(!k) return;
+  const box = $('#list-pros');
+  box.innerHTML = (k.pros||[]).length
+    ? k.pros.map((p,i) =>
+      '<div class="item"><div class="ico">'+(PRO_ICO[p.role]||'👤')+'</div><div class="body">' +
+      '<div class="t">'+esc(p.nom)+' <span style="font-weight:400;color:var(--grey)">— '+esc(p.role)+'</span></div>' +
+      '<div class="s">'+[p.lieu,p.tel,p.freq].filter(Boolean).map(esc).join(' · ')+'</div>' +
+      '<div class="s" style="color:var(--blue)">Contact par l’éducateur : '+esc(p.contact)+'</div></div>' +
+      '<button class="x" data-rm-pro="'+i+'">×</button></div>').join('')
+    : '<div class="empty">Aucun professionnel enregistré pour l’instant.</div>';
+  $$('[data-rm-pro]').forEach(b => b.addEventListener('click', () => { k.pros.splice(+b.dataset.rmPro,1); saved(); renderPros(); renderKidHero(); }));
+}
+$('#add-pro').addEventListener('click', () => {
+  const k = kid(); if(!k) return;
+  const nom = $('#pro-nom').value.trim();
+  if(!nom) return toast('Indiquez le nom du professionnel');
+  k.pros = k.pros || [];
+  k.pros.push({role:$('#pro-role').value, nom, lieu:$('#pro-lieu').value.trim(), tel:$('#pro-tel').value.trim(), freq:$('#pro-freq').value, contact:$('#pro-contact').value});
+  ['#pro-nom','#pro-lieu','#pro-tel'].forEach(s => $(s).value = '');
+  saved(); renderPros(); renderKidHero(); toast('Professionnel ajouté');
+});
+
+function renderSuiviChecks(){
+  const k = kid(); if(!k) return;
+  k.suivi = k.suivi || {};
+  $('#suivi-checks').innerHTML = SUIVI_CHECKS.map(c =>
+    '<div class="row"><span>'+c.l+'</span><button class="switch '+(k.suivi[c.k]?'on':'')+'" data-suivi="'+c.k+'"></button></div>').join('');
+  $$('[data-suivi]').forEach(b => b.addEventListener('click', () => {
+    k.suivi[b.dataset.suivi] = !k.suivi[b.dataset.suivi]; saved(); renderSuiviChecks();
+  }));
+}
+
+function renderJournee(){
+  const k = kid(); if(!k) return;
+  k.journee = k.journee || {};
+  $('#journee').innerHTML = JOURNEE.map(j =>
+    '<div class="f"><label>'+j.ico+' '+j.l+'</label><input class="inp" data-jour="'+j.k+'" value="'+esc(k.journee[j.k]||'')+'" placeholder="'+esc(j.ph)+'"></div>').join('');
+  $$('[data-jour]').forEach(el => el.addEventListener('input', () => { k.journee[el.dataset.jour] = el.value; saved(); renderKidHero(); }));
+}
+
+function renderKid(){
+  if(!S.enfants.length){ $('#kid-content').style.display='none'; $('#kid-empty').style.display='block'; renderKidSwitch(); return; }
+  $('#kid-content').style.display=''; $('#kid-empty').style.display='none';
+  renderKidSwitch();
+  fillSimple('data-kid', kid());
+  renderKidHero();
+  ['diag','allergies','passions','apaise','eviter'].forEach(renderChips);
+  renderScales(); renderTraitements(); renderPros(); renderSuiviChecks(); renderJournee();
+}
+
+$$('.kid-nav button').forEach(b => b.addEventListener('click', () => {
+  $$('.kid-nav button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  $$('.kid-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === b.dataset.pane));
+}));
+
+/* =========================================================
+   MES INFORMATIONS — documents & préférences
+   ========================================================= */
+function renderDocs(){
+  const box = $('#docs-list');
+  box.innerHTML = Object.entries(S.docs).map(([k,d]) =>
+    '<div class="doc-row"><span class="ico">'+d.ico+'</span><div class="body"><div>'+esc(d.label)+'</div>' +
+    '<div class="s">'+(d.file ? esc(d.file) : (d.requis ? 'Obligatoire pour vérifier votre compte' : 'Facultatif'))+'</div></div>' +
+    (d.file
+      ? '<span class="tag-yes">Envoyé</span><button class="x" data-rm-doc="'+k+'" style="background:none;border:none;color:var(--grey-3);cursor:pointer;font-size:17px">×</button>'
+      : '<span class="file-btn"><button class="btn small ghost">Ajouter</button><input type="file" accept="image/*,.pdf" data-doc="'+k+'"></span>') +
+    '</div>').join('');
+
+  $$('[data-doc]').forEach(inp => inp.addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    S.docs[inp.dataset.doc].file = f.name;
+    logAct('● Document envoyé : ' + S.docs[inp.dataset.doc].label);
+    saved(); renderDocs(); renderProgress(); renderAccountState(); renderAccStates(); renderActivity();
+    toast('Document enregistré ✓');
+  }));
+  $$('[data-rm-doc]').forEach(b => b.addEventListener('click', () => {
+    S.docs[b.dataset.rmDoc].file = ''; saved(); renderDocs(); renderProgress(); renderAccountState(); renderAccStates();
+  }));
+}
+
+const PREFS = [
+  {k:'notif_candidature', l:'M’avertir par e-mail quand un éducateur postule'},
+  {k:'notif_message',     l:'M’avertir quand je reçois un message'},
+  {k:'notif_rappel',      l:'Me rappeler de compléter la fiche de mon enfant'},
+  {k:'partage_sante',     l:'Partager les informations de santé avec l’éducateur retenu'}
+];
+function renderPrefs(){
+  $('#prefs-body').innerHTML = PREFS.map(p =>
+    '<div class="row"><span>'+p.l+'</span><button class="switch '+(S.prefs[p.k]?'on':'')+'" data-pref="'+p.k+'"></button></div>').join('') +
+    '<div class="note" style="margin-top:14px">Si vous désactivez le partage des informations de santé, l’éducateur ne verra ni les traitements ni les diagnostics — seulement les passions et le portrait de votre enfant.</div>';
+  $$('[data-pref]').forEach(b => b.addEventListener('click', () => {
+    S.prefs[b.dataset.pref] = !S.prefs[b.dataset.pref]; saved(); renderPrefs();
+  }));
+}
+
+function parentPct(){
+  const p = S.parent || {};
+  const checks = [!!p.prenom, !!p.nom, !!p.lien, !!p.tel, !!p.email, !!p.naissance, !!p.rue, !!p.cp, !!p.ville];
+  return Math.round(checks.filter(Boolean).length / checks.length * 100);
+}
+function renderAccStates(){
+  const p = S.parent || {};
+  const set = (key, ok, okTxt, koTxt) => {
+    const el = $('[data-acc-state="'+key+'"]'); if(!el) return;
+    el.className = ok ? 'tag-yes' : 'tag-no';
+    el.textContent = ok ? okTxt : koTxt;
+  };
+  set('identite', !!(p.prenom && p.nom && p.lien && p.tel), 'Complété', 'À compléter');
+  set('adresse',  !!(p.rue && p.cp && p.ville), 'Complété', 'À compléter');
+  const el2 = $('[data-acc-state="second"]');
+  if(el2){ el2.className = p.p2_nom ? 'tag-yes' : 'tag-info'; el2.textContent = p.p2_nom ? 'Renseigné' : 'Facultatif'; }
+  const manquants = Object.values(S.docs).filter(d => d.requis && !d.file).length;
+  set('docs', manquants === 0, 'Complet', manquants + ' manquant' + (manquants>1?'s':''));
+}
+
+/* =========================================================
+   PAIEMENTS
+   ========================================================= */
+function brandOf(num){
+  const n = (num||'').replace(/\s/g,'');
+  if(/^4/.test(n)) return 'VISA';
+  if(/^5[1-5]/.test(n) || /^2[2-7]/.test(n)) return 'MASTERCARD';
+  if(/^3[47]/.test(n)) return 'AMERICAN EXPRESS';
+  return 'CARTE BANCAIRE';
+}
+function renderPay(){
+  const p = S.pay;
+  const n = (p.numero||'').replace(/\s/g,'');
+  $('#cb-num').textContent   = n ? '•••• •••• •••• ' + n.slice(-4) : '•••• •••• •••• ••••';
+  $('#cb-name').textContent  = p.titulaire || '—';
+  $('#cb-exp').textContent   = p.exp || '--/--';
+  $('#cb-brand').textContent = n ? brandOf(n) : 'CARTE BANCAIRE';
+  $('#btn-card').textContent = n ? 'Modifier ma carte' : 'Enregistrer ma carte';
+  fillSimple('data-pay', p);
+
+  const tx = [
+    {ico:'✅', t:'Accompagnement périscolaire — 12 sept.', s:'Camille Dubreuil · 2 h', a:'48,00 €'},
+    {ico:'✅', t:'Accompagnement périscolaire — 5 sept.',  s:'Camille Dubreuil · 2 h', a:'48,00 €'},
+    {ico:'🕒', t:'Séance du 19 sept.',                      s:'En attente de validation', a:'24,00 €'}
+  ];
+  $('#tx-list').innerHTML = n
+    ? tx.map(t=>'<div class="tx"><div class="ico">'+t.ico+'</div><div class="body"><div>'+t.t+'</div><div class="s">'+t.s+'</div></div><div class="amt">'+t.a+'</div></div>').join('')
+    : '<div class="empty">Aucun règlement pour l’instant. Enregistrez votre carte pour lancer votre première mission.</div>';
+}
+
+$('#btn-card').addEventListener('click', () => {
+  openModal({
+    titre:'Ma carte bancaire',
+    texte:'Comme sur un site de courses en ligne. Dans cette maquette, rien n’est envoyé nulle part.',
+    html:
+      '<div class="f"><label>Nom du titulaire</label><input class="inp" id="m-tit" placeholder="SOPHIE MARTIN" value="'+esc(S.pay.titulaire||'')+'"></div>' +
+      '<div class="f"><label>Numéro de carte</label><input class="inp" id="m-num" inputmode="numeric" placeholder="4242 4242 4242 4242" value="'+esc(S.pay.numero||'')+'"></div>' +
+      '<div class="f-row"><div class="f"><label>Expiration</label><input class="inp" id="m-exp" placeholder="09/28" value="'+esc(S.pay.exp||'')+'"></div>' +
+      '<div class="f"><label>Cryptogramme</label><input class="inp" id="m-cvc" inputmode="numeric" placeholder="123"></div></div>' +
+      '<div class="note">🔒 Paiement sécurisé. Le prélèvement ne part qu’une fois la mission marquée comme accomplie.</div>',
+    onOk: () => {
+      const num = $('#m-num').value.replace(/\s/g,'');
+      if(num.length < 13 || !/^\d+$/.test(num)) { toast('Numéro de carte incomplet'); return false; }
+      if(!/^\d{2}\/\d{2}$/.test($('#m-exp').value.trim())) { toast('Date d’expiration au format MM/AA'); return false; }
+      S.pay.titulaire = $('#m-tit').value.trim().toUpperCase();
+      S.pay.numero = num; S.pay.exp = $('#m-exp').value.trim(); S.pay.marque = brandOf(num);
+      logAct('● Carte bancaire enregistrée');
+      save(); renderPay(); renderProgress(); renderAccountState(); renderActivity();
+      toast('Carte enregistrée ✓'); return true;
+    }
+  });
+  setTimeout(() => {
+    const f = $('#m-num');
+    f.addEventListener('input', () => {
+      f.value = f.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim();
+    });
+    const e = $('#m-exp');
+    e.addEventListener('input', () => {
+      let v = e.value.replace(/\D/g,'').slice(0,4);
+      if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+      e.value = v;
+    });
+  }, 30);
+});
+
+/* =========================================================
+   MODALE
+   ========================================================= */
+let modalOk = null;
+function openModal({titre, texte, html, onOk, okLabel}){
+  $('#modal-h').textContent = titre;
+  $('#modal-p').textContent = texte || '';
+  $('#modal-fields').innerHTML = html || '';
+  $('#modal-ok').textContent = okLabel || 'Enregistrer';
+  modalOk = onOk;
+  $('#modal').classList.add('show');
+}
+function closeModal(){ $('#modal').classList.remove('show'); modalOk = null; }
+$('#modal-cancel').addEventListener('click', closeModal);
+$('#modal-ok').addEventListener('click', () => { if(!modalOk || modalOk() !== false) closeModal(); });
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+
+/* =========================================================
+   MESSAGERIE
+   ========================================================= */
+let currentConv = null;
+const MSG_TIPS = [
+  'Bonjour, merci pour votre message 🙂',
+  'Seriez-vous disponible cette semaine ?',
+  'Je vous appelle ce soir après 18h.',
+  'Avez-vous bien reçu la fiche de mon enfant ?'
+];
+function nowHM(){ const d = new Date(); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
+
+function renderConvList(){
+  const box = $('#msg-list');
+  box.innerHTML = S.conversations.map(c => {
+    const last = c.msgs[c.msgs.length-1];
+    return '<button class="msg-item'+(c.id===currentConv?' active':'')+'" data-conv="'+c.id+'">' +
+      '<span class="av" style="background:'+c.couleur+'">'+esc(initials(c.nom))+'</span>' +
+      '<span style="min-width:0"><span class="n">'+esc(c.nom)+'</span><div class="r">'+esc(c.role)+'</div>' +
+      '<div class="p">'+esc(last ? last.text : '')+'</div></span>' +
+      (c.unread ? '<span class="unread"></span>' : '') + '</button>';
+  }).join('');
+  $$('[data-conv]').forEach(b => b.addEventListener('click', () => openConv(b.dataset.conv)));
+  const unread = S.conversations.reduce((n,c)=>n+(c.unread?1:0),0);
+  const badge = $('#badge-msg');
+  badge.textContent = unread; badge.style.display = unread ? '' : 'none';
+}
+
+function openConv(id){
+  currentConv = id;
+  const c = S.conversations.find(x => x.id === id);
+  if(!c) return;
+  c.unread = 0; save();
+  $('#msg-head').innerHTML = '<span class="avatar" style="background:'+c.couleur+'">'+esc(initials(c.nom))+'</span>' +
+    '<div><div style="font-weight:700;font-size:14.5px">'+esc(c.nom)+'</div>' +
+    '<div style="font-size:12.5px;color:var(--blue)">'+esc(c.role)+' · <span style="color:var(--green)">vérifié ✓</span></div></div>';
+  $('#msg-body').innerHTML = c.msgs.map(m =>
+    '<div class="bubble '+(m.from==='me'?'me':'them')+'">'+esc(m.text)+'<span class="time">'+esc(m.time)+'</span></div>').join('');
+  $('#msg-body').scrollTop = $('#msg-body').scrollHeight;
+  $('#msg-tips').innerHTML = MSG_TIPS.map(t=>'<button data-tip="'+esc(t)+'">'+esc(t)+'</button>').join('');
+  $$('[data-tip]').forEach(b => b.addEventListener('click', () => { $('#msg-input').value = b.dataset.tip; $('#msg-input').focus(); }));
+  renderConvList();
+}
+
+$('#msg-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#msg-input').value.trim(); if(!v || !currentConv) return;
+  const c = S.conversations.find(x => x.id === currentConv);
+  c.msgs.push({from:'me', text:v, time:'Aujourd’hui ' + nowHM()});
+  $('#msg-input').value = '';
+  save(); openConv(currentConv);
+  setTimeout(() => {
+    c.msgs.push({from:'them', text:'Bien reçu, merci ! Je reviens vers vous très vite.', time:'Aujourd’hui ' + nowHM()});
+    save(); if(currentConv === c.id) openConv(c.id); else renderConvList();
+  }, 1400);
+});
+
+/* =========================================================
+   TABLEAU DE BORD
+   ========================================================= */
+function steps(){
+  const p = S.parent || {}, k = kid();
+  const docsOk = Object.values(S.docs).filter(d => d.requis && !d.file).length === 0;
+  return [
+    {l:'Compte créé',              ok:!!S.account,                              view:null},
+    {l:'Mes informations',         ok:parentPct() >= 80,                        view:'profil'},
+    {l:'Mes documents',            ok:docsOk,                                   view:'profil'},
+    {l:'Fiche de mon enfant',      ok:kidPct(k) >= 60,                          view:'enfant'},
+    {l:'Carte bancaire',           ok:!!S.pay.numero,                           view:'paiements'}
+  ];
+}
+function renderProgress(){
+  const st = steps();
+  const pct = Math.round(st.filter(s=>s.ok).length / st.length * 100);
+  $('#pct-num').textContent = pct + ' %';
+  $('#pct-word').textContent = pct + ' %';
+  $('#pct-bar').style.width = pct + '%';
+  const next = st.find(s => !s.ok);
+  $('#pct-next').textContent = next
+    ? 'Prochaine étape : ' + next.l.toLowerCase() + '. Cliquez sur l’étiquette pour y aller.'
+    : 'Tout est en ordre — vous pouvez recevoir des candidatures en toute sérénité.';
+  $('#steps').innerHTML = st.map((s,i) =>
+    '<button class="step'+(s.ok?' done':'')+'" data-step="'+i+'">'+(s.ok?'✓ ':'')+esc(s.l)+'</button>').join('');
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const s = st[+b.dataset.step]; if(s.view) goto(s.view);
+  }));
+  const nm = (S.parent.prenom || (S.account && S.account.prenom) || '');
+  $('#dash-hello').textContent = nm ? 'Bonjour ' + nm : 'Bonjour';
+  const full = [S.parent.prenom || (S.account&&S.account.prenom), S.parent.nom || (S.account&&S.account.nom)].filter(Boolean).join(' ');
+  $('#side-name').textContent = full || 'Mon compte';
+  $('#side-initials').textContent = initials(full || '?');
+  $('#side-mail').textContent = (S.account && S.account.mail) || '';
+}
+function renderAccountState(){
+  const docsManquants = Object.values(S.docs).filter(d => d.requis && !d.file).length;
+  const k = kid();
+  const rows = [
+    ['Profil vérifié',        parentPct() >= 80 ? ['tag-yes','Oui'] : ['tag-no','En cours']],
+    ['Documents en attente',  docsManquants ? ['tag-no', String(docsManquants)] : ['tag-yes','Aucun']],
+    ['Fiche enfant',          kidPct(k) >= 60 ? ['tag-yes', kidPct(k)+' %'] : ['tag-no', kidPct(k)+' %']],
+    ['Carte bancaire',        S.pay.numero ? ['tag-yes','Enregistrée'] : ['tag-no','Non']],
+    ['Abonnement',            ['tag-soft','Gratuit']]
+  ];
+  $('#account-state').innerHTML = rows.map(([l,[cls,txt]]) =>
+    '<div class="row"><span>'+l+'</span><span class="'+cls+'">'+txt+'</span></div>').join('');
+}
+function renderActivity(){
+  const base = [
+    {text:'● Nouvelle candidature reçue', when:'3 jours'},
+    {text:'● Mission publiée',            when:'1 semaine'},
+    {text:'● Profil vérifié avec succès', when:'2 semaines'}
+  ];
+  const list = (S.activite || []).concat(base).slice(0,6);
+  $('#activity').innerHTML = list.map(a =>
+    '<div class="row"><span>'+esc(a.text)+'</span><span class="row-note">'+esc(a.when)+'</span></div>').join('');
+}
+$('#btn-rappel').addEventListener('click', () => {
+  openModal({titre:'Être rappelé', texte:'Un conseiller EducFind vous appelle et remplit la fiche avec vous, au téléphone.',
+    html:'<div class="f"><label>Votre numéro</label><input class="inp" id="m-tel" value="'+esc(S.parent.tel||'')+'" placeholder="06 12 34 56 78"></div>' +
+         '<div class="f"><label>Quand vous appeler ?</label><select class="inp" id="m-when"><option>Ce matin</option><option>Cet après-midi</option><option>En fin de journée</option><option>Demain</option></select></div>',
+    okLabel:'Demander à être rappelé',
+    onOk: () => { logAct('● Demande de rappel envoyée'); renderActivity(); toast('C’est noté, on vous appelle 🙂'); return true; }});
+});
+
+/* =========================================================
+   MISSIONS
+   ========================================================= */
+const CANDIDATS = [
+  {n:'Camille Dubreuil', c:'#1457FF', s:'Éducatrice spécialisée · 7 ans d’expérience · 4.9 ★ · Bagneux'},
+  {n:'Yanis Ferrand',    c:'#6B4BE0', s:'Moniteur-éducateur · 4 ans d’expérience · 4.7 ★ · Montrouge'},
+  {n:'Aïcha Benali',     c:'#1C9A5B', s:'Éducatrice de jeunes enfants · 9 ans · 4.8 ★ · Châtillon'},
+  {n:'Thomas Riva',      c:'#C8621F', s:'Éducateur spécialisé · 3 ans · 4.4 ★ · Clamart'}
+];
+function renderCandidats(){
+  $('#cand-list').innerHTML = CANDIDATS.map(c =>
+    '<div class="cand"><div class="av" style="background:'+c.c+'">'+esc(initials(c.n))+'</div>' +
+    '<div class="body"><div class="n">'+esc(c.n)+' <span class="tag-yes" style="margin-left:6px">vérifié</span></div>' +
+    '<div class="s">'+esc(c.s)+'</div></div>' +
+    '<button class="btn small ghost" data-see="'+esc(c.n)+'">Écrire</button></div>').join('');
+  $$('[data-see]').forEach(b => b.addEventListener('click', () => {
+    goto('messages');
+    const c = S.conversations.find(x => x.nom === b.dataset.see);
+    if(c) openConv(c.id);
+  }));
+}
+function renderChildPreview(){
+  const k = kid(); if(!k) return;
+  const a = age(k.naissance);
+  const photo = k.photo ? '<img src="'+k.photo+'" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(initials(k.prenom||'?'));
+  const line = (l,v) => v ? '<div style="font-size:13.5px;margin-bottom:6px"><b>'+l+' :</b> '+esc(v)+'</div>' : '';
+  $('#child-unlocked').innerHTML =
+    '<div style="display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:start">' +
+    '<div style="width:86px;height:86px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#1457FF,#7AA2FF);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700">'+photo+'</div><div>' +
+    line('Prénom', (k.prenom||'—') + (a!=null ? ' — ' + a + ' ans' : '')) +
+    line('Anamnèse', k.anamnese) +
+    line('Problématiques', (k.diag||[]).join(', ')) +
+    (S.prefs.partage_sante ? line('Traitements', (k.traitements||[]).map(t=>t.nom).join(', ')) : '') +
+    line('Suivi', (k.pros||[]).map(p=>p.role).join(', ')) +
+    line('Passions', (k.passions||[]).join(', ')) +
+    line('Ce qui l’apaise', (k.apaise||[]).join(', ')) +
+    '<div style="font-size:12.5px;color:var(--grey-2);margin-top:10px">Cette fiche est celle que l’éducateur voit. Elle se met à jour automatiquement quand vous modifiez la fiche enfant.</div>' +
+    '</div></div>';
+}
+$('#toggle-candidature').addEventListener('click', () => {
+  const on = $('#toggle-candidature').classList.toggle('on');
+  S.candidatureRecue = on; save();
+  $('#child-locked').style.display   = on ? 'none' : 'block';
+  $('#child-unlocked').style.display = on ? 'block' : 'none';
+  $('#toggle-label').textContent = on ? 'Candidature envoyée — profil enfant visible' : 'Simuler : candidature envoyée par un éducateur';
+  if(on) renderChildPreview();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function renderAll(){
+  fillSimple('data-me', S.parent);
+  renderDocs(); renderPrefs(); renderAccStates();
+  renderPay();
+  renderKid();
+  renderProgress(); renderAccountState(); renderActivity();
+  renderCandidats(); renderChildPreview();
+  renderConvList();
+  openConv(currentConv || (S.conversations[0] && S.conversations[0].id));
+  if(S.candidatureRecue){
+    $('#toggle-candidature').classList.add('on');
+    $('#child-locked').style.display = 'none';
+    $('#child-unlocked').style.display = 'block';
+    $('#toggle-label').textContent = 'Candidature envoyée — profil enfant visible';
+  }
+}
+
+if(S.account){
+  $('#login-mail').value = S.account.mail;
+  enterApp();
+}
+</script>
+</body>
+</html>
