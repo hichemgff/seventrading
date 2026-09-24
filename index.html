@@ -12299,8 +12299,10 @@ function tvFirmeOptions(cour){
   const choisi=B?B.nom:v;
   var h='<option value="">— Choisir la prop firm —</option>';
   TV_BAREME.forEach(function(x){
+    // Le menu ne sert qu'à nommer la firme : ses tarifs se lisent là où ils
+    // s'appliquent — sur l'écran d'import et dans le carnet de la séance.
     h+='<option value="'+esc(x.nom)+'"'+(choisi===x.nom?' selected':'')+'>'
-      +esc(x.nom)+' · '+tvUsd(x.std)+' / '+tvUsd(x.micro)+'</option>';
+      +esc(x.nom)+'</option>';
   });
   if(v&&v!=='—'&&!B)
     h+='<option value="'+esc(v)+'" selected>'+esc(v)+' · hors barème</option>';
