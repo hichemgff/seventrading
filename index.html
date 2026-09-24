@@ -4309,6 +4309,41 @@ input[type=date][type=date][type=date]:hover{
   white-space:nowrap;transition:all .18s;opacity:.55}
 .tvj-x:hover{opacity:1;border-color:var(--red);color:var(--red);background:rgba(229,72,77,.1)}
 
+/* Les frais d'une séance se corrigent dans l'aperçu : un champ dans la
+   colonne, pas un réglage à part — on modifie la ligne qu'on regarde. */
+.tv-av-f{white-space:nowrap}
+.tv-av-f input{width:96px;background:rgba(0,0,0,.4);border:1px solid var(--hud-border);
+  border-radius:2px;color:var(--white);font-family:'Share Tech Mono',monospace;
+  font-size:12px;padding:5px 7px;text-align:right}
+.tv-av-f input:focus{border-color:var(--gold)}
+.tv-av-corr{display:inline-block;margin-left:7px;font-style:normal;font-family:var(--font-ui);
+  font-size:7.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--gold-lit);border:1px solid rgba(212,175,55,.35);border-radius:2px;padding:2px 5px}
+.tv-imp-frais{display:block}
+
+/* La barre des frais d'une séance, en tête de son carnet. */
+.tvj-f{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:12px;
+  padding:10px 12px;border:1px solid var(--hud-border);border-radius:3px;
+  background:rgba(212,175,55,.035)}
+.tvj-f label{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.4px;
+  color:var(--gold-lit);text-transform:uppercase}
+.tvj-f input{width:104px;background:#000;border:1px solid var(--hud-border);color:var(--white);
+  font-family:'Share Tech Mono',monospace;font-size:13px;padding:6px 8px;border-radius:2px;
+  text-align:right}
+.tvj-f input:focus{border-color:var(--gold)}
+.tvj-f span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.tvj-r{margin-left:auto;background:transparent;border:1px solid var(--hud-border);
+  color:var(--muted);font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:1.3px;
+  text-transform:uppercase;padding:6px 10px;border-radius:2px;cursor:pointer;transition:all .18s}
+.tvj-r:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+/* Un menu déroulant reste un champ de la fiche : même fond, même filet,
+   et le chevron du système remplacé par le nôtre. */
+select.target-config-input,select.wiz-in{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1 L5 5 L9 1' fill='none' stroke='%23D4AF37' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+select.target-config-input option,select.wiz-in option{background:#0b0a07;color:var(--text)}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(212,175,55,.42);border-radius:3px;padding:10px 12px;
@@ -5302,12 +5337,7 @@ input[type=date][type=date][type=date]:hover{
     </div>
     <div class="modal-body">
       <div class="section-title">Les frais, que le CSV ne dit pas</div>
-      <div class="tv-imp-frais">
-        <label for="tv-imp-fee">Frais par contrat aller-retour ($)</label>
-        <input id="tv-imp-fee" type="number" step="0.01" min="0" value="1.30"
-               oninput="tvImportFrais(this.value)"/>
-        <em id="tv-imp-fee-note"></em>
-      </div>
+      <div class="tv-imp-frais"><em id="tv-imp-fee-note"></em></div>
       <div class="st-leg" id="tv-imp-leg"></div>
       <div class="section-title">Ce qui sera écrit</div>
       <div class="kpi-grid fc-kpi tv-kpi" id="tv-imp-kpi"></div>
@@ -5343,7 +5373,7 @@ input[type=date][type=date][type=date]:hover{
 
       <div class="wiz-step" data-step="1">
         <div class="wiz-label">Prop firm</div>
-        <input class="wiz-in" type="text" id="wiz-firm" list="propfirm-list" autocomplete="off" placeholder="Apex, Take Profit Trader, Trade Day…"/>
+        <select class="wiz-in" id="wiz-firm"></select>
         <div class="wiz-label" style="margin-top:20px">Nom du compte</div>
         <input class="wiz-in" type="text" id="wiz-name" autocomplete="off" placeholder="Ex: Apex 50K n°2"/>
         <div class="wiz-hint">Laisse vide pour garder l'identifiant automatique.</div>
@@ -5487,9 +5517,9 @@ input[type=date][type=date][type=date]:hover{
       <div class="target-config">
         <div>
           <div class="target-config-label">Prop Firm</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:3px">Plateforme où est hébergé ce compte</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px">Plateforme où est hébergé ce compte — elle détermine le barème des commissions</div>
         </div>
-        <input class="target-config-input" id="modal-propfirm" type="text" list="propfirm-list" autocomplete="off" style="width:200px;text-align:left" placeholder="Apex, Top Step, Lucid…"/>
+        <select class="target-config-input" id="modal-propfirm" style="width:230px;text-align:left"></select>
       </div>
       </div>
 
@@ -6888,7 +6918,7 @@ function carteCompte(name,data){
       try{
         const l=(phaseData.tv&&Array.isArray(phaseData.tv.trades))?phaseData.tv.trades:[];
         if(!l.length)return '';
-        const R=tvStats(l,(phaseData.tv&&typeof phaseData.tv.frais==='number')?phaseData.tv.frais:TV_FRAIS_DEFAUT);
+        const R=tvStats(l,tvTauxFn(phaseData,acc));
         return '<div class="acc-tv"><span class="acc-tv-p">CARNET</span>'
           +'<span>'+R.n+' trades</span><span>'+Math.round(R.tauxG)+' % gagnés</span>'
           +'<span>'+R.longs+'L / '+R.shorts+'S</span>'
@@ -6994,7 +7024,7 @@ function renderWiz(){
   document.getElementById('wiz-back').style.visibility=wizStep===0?'hidden':'visible';
   document.getElementById('size-picker-confirm').textContent=wizStep===WIZ_TITLES.length-1?'CRÉER LE COMPTE':'SUIVANT →';
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v};
-  set('wiz-firm',wizState.firm);
+  tvFirmeMenu('wiz-firm',wizState.firm);
   set('wiz-name',wizState.name);
   set('wiz-ctarget',wizState.cTarget);
   set('wiz-dtarget',wizState.dTarget);
@@ -7028,7 +7058,11 @@ function wizDays(delta){
 }
 function wizReadStep(){
   const val=id=>{const e=document.getElementById(id);return e?e.value:''};
-  if(wizStep===1){wizState.firm=val('wiz-firm').trim();wizState.name=val('wiz-name').trim()}
+  if(wizStep===1){
+    const f=val('wiz-firm').trim(), Bf=tvFirme(f);
+    wizState.firm=Bf?Bf.nom:f;
+    wizState.name=val('wiz-name').trim();
+  }
   if(wizStep===2)wizState.cTarget=parseFloat(val('wiz-ctarget'))||0;
   if(wizStep===3)wizState.dTarget=parseFloat(val('wiz-dtarget'))||0;
   if(wizStep===5){
@@ -7285,10 +7319,7 @@ function openModal(accName){
   const data=acc[currentPhase];
   document.getElementById('modal-title').textContent=(acc.displayName||accName)+' — '+(currentPhase==='challenge'?'CHALLENGE DETAIL':'FUNDED PAYOUT DETAIL');
   // Pre-fill prop firm field for this account
-  const propFirmInput=document.getElementById('modal-propfirm');
-  if(propFirmInput){
-    propFirmInput.value=acc.propFirm||'—';
-  }
+  tvFirmeMenu('modal-propfirm',acc.propFirm);
   const displayNameInput=document.getElementById('modal-displayname');
   if(displayNameInput){
     displayNameInput.value=acc.displayName||'';
@@ -8077,9 +8108,14 @@ document.getElementById('modal-displayname').addEventListener('input',e=>{
 document.getElementById('modal-propfirm').addEventListener('change',e=>{
   if(!currentAccount)return;
   const data=getUserData();
-  data.accounts[currentAccount].propFirm=e.target.value.trim()||'—';
+  const v=e.target.value.trim();
+  const B=tvFirme(v);
+  data.accounts[currentAccount].propFirm=(B?B.nom:v)||'—';
   saveUserData(data);
   renderAccounts();
+  // Changer de prop firm change le barème : les journées se réécrivent.
+  try{if(getUserData().accounts[currentAccount][currentPhase].tv.trades.length)tvAppliquer()}catch(_){}
+  try{tvRendre()}catch(_){}
 });
 // Days count stepper (Challenge & Funded) — adjustDaysCount(delta) adds/removes days
 // Auto-syncs with daily/total target inputs
@@ -11968,7 +12004,85 @@ syncBurger();
    et les pourcentages se recalculent à chaque rendu — changer le taux met
    tout à jour d'un coup, sans migration ni recalcul à la main. */
 
-const TV_FRAIS_DEFAUT=1.30;   // $ par contrat aller-retour — micros CME
+/* ─── Le barème des commissions, prop firm par prop firm ────────────────
+   Chaque firme facture son propre aller-retour, et le micro coûte environ
+   le quart du contrat standard. Ces deux nombres suffisent ici : on ne
+   trade que le NQ et le MNQ, et tenir un barème complet de tous les
+   instruments serait entretenir des chiffres que personne ne vérifierait.
+
+   Les montants sont des ALLER-RETOURS COMPLETS, tout compris — commission
+   du courtier, bourse, clearing et NFA. C'est ce que la prop firm retient
+   réellement, et donc ce qui doit être déduit du brut.
+
+   Les clés de reconnaissance sont normalisées : « Apex », « apex trader
+   funding » et « APEX 50K » tombent tous sur la même ligne. Une firme non
+   reconnue ne reçoit pas un taux inventé en silence : elle retombe sur le
+   taux saisi à la main, et l'interface le dit. */
+const TV_BAREME=[
+  {nom:'Apex',               std:3.98, micro:1.02, cles:['apex','apextraderfunding']},
+  {nom:'Bulenox',            std:4.18, micro:1.22, cles:['bulenox']},
+  {nom:'Funded Next',        std:5.76, micro:1.90, cles:['fundednext','fundenext']},
+  {nom:'Lucid',              std:3.50, micro:1.00, cles:['lucid','lucidtrading','lucidflex']},
+  {nom:'My Funded Futures',  std:4.68, micro:1.90, cles:['myfundedfutures','mff']},
+  {nom:'Take Profit Trader', std:4.50, micro:1.50, cles:['takeprofittrader','tpt']},
+  {nom:'Top Step',           std:2.80, micro:0.74, cles:['topstep']},
+  {nom:'Trade Day',          std:5.76, micro:1.90, cles:['tradeday']},
+  {nom:'Tradeify',           std:5.76, micro:1.82, cles:['tradeify']}
+];
+const TV_FRAIS_DEFAUT=1.30;   // $ par contrat aller-retour — repli, firme inconnue
+/* On ne garde que les lettres : « Top Step », « TopStep » et « top-step »
+   deviennent la même chose, et un nom de compte collé derrière la firme ne
+   gêne pas la reconnaissance. */
+function tvNorm(v){return String(v||'').toLowerCase().replace(/[^a-z]/g,'')}
+/* Les prop firms se choisissent dans une liste fermée : c'est elle qui
+   décide du barème des commissions, et un nom tapé de travers — « TopStep »
+   pour « Top Step » — ferait silencieusement retomber le compte sur le taux
+   par défaut. Un compte dont la firme n'est pas au barème garde tout de
+   même sa valeur dans le menu, signalée comme telle : on ne réécrit pas
+   l'historique de quelqu'un sans le lui dire. */
+function tvFirmeOptions(cour){
+  const v=String(cour||'').trim();
+  const B=tvFirme(v);
+  const choisi=B?B.nom:v;
+  var h='<option value="">— Choisir la prop firm —</option>';
+  TV_BAREME.forEach(function(x){
+    h+='<option value="'+esc(x.nom)+'"'+(choisi===x.nom?' selected':'')+'>'
+      +esc(x.nom)+' · '+tvUsd(x.std)+' / '+tvUsd(x.micro)+'</option>';
+  });
+  if(v&&v!=='—'&&!B)
+    h+='<option value="'+esc(v)+'" selected>'+esc(v)+' · hors barème</option>';
+  return h;
+}
+function tvFirmeMenu(id,cour){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=tvFirmeOptions(cour);
+  const B=tvFirme(cour);
+  el.value=B?B.nom:(String(cour||'').trim()==='—'?'':String(cour||'').trim());
+}
+function tvFirme(nom){
+  const n=tvNorm(nom);
+  if(!n)return null;
+  for(var i=0;i<TV_BAREME.length;i++){
+    const B=TV_BAREME[i];
+    for(var j=0;j<B.cles.length;j++){
+      // « apex » doit reconnaître « apex50k », mais « tradeday » ne doit pas
+      // attraper « tradeify » : on compare par préfixe et par inclusion, et
+      // les clés sont assez longues pour ne pas se chevaucher.
+      if(n.indexOf(B.cles[j])>=0)return B;
+    }
+  }
+  return null;
+}
+/* Le micro se lit dans le symbole : MNQZ6 est un micro, NQZ6 n'en est pas
+   un. Tous les micros du CME commencent par M — MES, MNQ, MYM, M2K, MCL,
+   MGC — et aucun contrat standard de cette liste ne commence par là. */
+function tvEstMicro(sym){return /^M/i.test(String(sym||'').trim())}
+function tvBaremeDe(acc){
+  const B=tvFirme(acc&&acc.propFirm);
+  return B?{nom:B.nom,std:B.std,micro:B.micro,reconnue:true}
+          :{nom:(acc&&acc.propFirm)||'',std:null,micro:null,reconnue:false};
+}
 const TV_MAX=3000;            // trades conservés par phase, les plus récents
 var tvImp=null;               // l'import en cours d'examen
 var tvPlis={};                // séances repliées, par compte et par date
@@ -11978,6 +12092,9 @@ function ensureTvShape(pd){
   const t=pd.tv;
   if(typeof t.frais!=='number'||!isFinite(t.frais)||t.frais<0)t.frais=TV_FRAIS_DEFAUT;
   if(!Array.isArray(t.trades))t.trades=[];
+  // Les frais d'une séance, quand ils ont été corrigés à la main. Absent
+  // d'une date = le barème de la prop firm fait foi.
+  if(!t.fraisJour||typeof t.fraisJour!=='object')t.fraisJour={};
   return t;
 }
 /* Le contexte de travail : le compte ouvert, sa phase, son carnet. Tout
@@ -11988,7 +12105,9 @@ function tvCtx(){
   if(!d||!d.accounts||!currentAccount)return null;
   const acc=d.accounts[currentAccount];
   if(!acc||!acc[currentPhase])return null;
-  return {data:d,acc:acc,pd:acc[currentPhase],tv:ensureTvShape(acc[currentPhase])};
+  const pd=acc[currentPhase];
+  return {data:d,acc:acc,pd:pd,tv:ensureTvShape(pd),
+          bareme:tvBaremeDe(acc),taux:tvTauxFn(pd,acc)};
 }
 
 /* ── Lecture du fichier ── */
@@ -12070,6 +12189,62 @@ function tvTrier(l){
    chacun a le sien. Une moyenne des taux ne voudrait rien dire : ce sont les
    frais réels de chaque trade qu'on additionne. */
 function tvTaux(t,taux){return typeof taux==='function'?taux(t):taux}
+/* Le taux qui s'applique vraiment à un trade.
+
+   Sans correction, c'est celui du barème : standard ou micro selon le
+   symbole. Avec une correction — un total saisi à la main pour la séance —
+   ce total est réparti entre les trades du jour au prorata des contrats.
+   La somme retombe alors exactement sur le montant voulu, et chaque trade
+   garde une part cohérente avec sa taille.
+
+   Le repli, quand la prop firm n'est pas reconnue, est le taux unique du
+   carnet : celui que l'utilisateur a saisi lui-même. */
+function tvTauxFn(pd,acc){
+  const tv=ensureTvShape(pd);
+  const B=tvBaremeDe(acc);
+  const repli=(typeof tv.frais==='number')?tv.frais:TV_FRAIS_DEFAUT;
+  const parDate={};
+  (tv.trades||[]).forEach(function(t){(parDate[t.date]=parDate[t.date]||[]).push(t)});
+  const part={};      // le taux propre à un trade, quand sa séance est corrigée
+  /* Un total réparti au prorata puis arrondi trade par trade ne retombe pas
+     sur ses pieds : 100 $ sur vingt et un trades de deux contrats donnaient
+     99,96 $. Or le montant saisi doit être celui qu'on retrouve, au centime.
+     On distribue donc les centimes restants aux plus gros trades d'abord —
+     c'est la règle du plus fort reste, et elle garantit que la somme des
+     parts fait exactement le total. */
+  function repartir(iso,total){
+    const l=parDate[iso]||[];
+    const q=l.reduce(function(a,x){return a+x.qty},0);
+    if(!q)return;
+    const cents=Math.round(total*100);
+    const brut=l.map(function(x){return cents*x.qty/q});
+    const bas=brut.map(function(v){return Math.floor(v)});
+    var reste=cents-bas.reduce(function(a,v){return a+v},0);
+    // Les rangs par reste décroissant, l'ordre d'origine départageant.
+    const ordre=l.map(function(_,i){return i}).sort(function(i,j){
+      const d=(brut[j]-bas[j])-(brut[i]-bas[i]);
+      return d!==0?d:i-j;
+    });
+    for(var k=0;k<ordre.length&&reste>0;k++,reste--)bas[ordre[k]]++;
+    l.forEach(function(x,i){part[x.id]=(bas[i]/100)/x.qty});
+  }
+  Object.keys(tv.fraisJour||{}).forEach(function(iso){
+    const o=tv.fraisJour[iso];
+    if(typeof o==='number'&&isFinite(o))repartir(iso,o);
+  });
+  return function(t){
+    if(part[t.id]!=null)return part[t.id];
+    if(!B.reconnue)return repli;
+    return tvEstMicro(t.sym)?B.micro:B.std;
+  };
+}
+/* Ce que le barème réclame pour un lot de trades, avant toute correction. */
+function tvFraisAuto(l,B,repli){
+  return Math.round(l.reduce(function(a,t){
+    const r=B&&B.reconnue?(tvEstMicro(t.sym)?B.micro:B.std):repli;
+    return a+t.qty*r;
+  },0)*100)/100;
+}
 function tvFrais(t,taux){return Math.round(t.qty*tvTaux(t,taux)*100)/100}
 function tvNet(t,taux){return Math.round((t.brut-tvFrais(t,taux))*100)/100}
 function tvPoints(t){return t.sens==='L'?(t.sor-t.ent):(t.ent-t.sor)}
@@ -12153,10 +12328,11 @@ function tvTousTrades(mois){
     ['challenge','funded'].forEach(function(ph){
       const pd=a&&a[ph];
       if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
-      const taux=(typeof pd.tv.frais==='number')?pd.tv.frais:TV_FRAIS_DEFAUT;
+      const taux=tvTauxFn(pd,a);
       pd.tv.trades.forEach(function(t){
         if(mois&&String(t.date||'').slice(0,7)!==mois)return;
-        out.push(Object.assign({},t,{taux:taux,compte:a.displayName||n,phase:ph}));
+        // On ne recopie pas le trade : on lui adjoint d'où il vient.
+        out.push(Object.assign({},t,{taux:taux(t),compte:a.displayName||n,phase:ph}));
       });
     });
   });
@@ -12165,12 +12341,7 @@ function tvTousTrades(mois){
 function tvTauxDeChacun(t){return t.taux}
 
 /* ── Écriture dans les journées ──
-   Une séance cherche d'abord la journée qui porte déjà sa date, puis une
-   journée encore vierge, et n'en crée une qu'en dernier recours : un import
-   ne doit pas gonfler le nombre de jours d'objectif d'un challenge sans
-   raison. La simulation sert l'aperçu, qui annonce ce qui va se passer
-   avant que quoi que ce soit ne soit écrit. */
-/* Où va cette séance. Un import lancé depuis le haut du carnet cherche la
+   Où va cette séance. Un import lancé depuis le haut du carnet cherche la
    journée qui porte déjà la date, puis une journée vierge. Un import posé sur
    la carte d'une journée va dans celle-là — sauf si une autre porte déjà la
    date du relevé : on ne crée pas deux journées pour le même jour, c'est
@@ -12212,7 +12383,7 @@ async function tvAppliquer(muet){
   // Les séances se rangent du plus ancien au plus récent : les journées d'un
   // compte se lisent dans l'ordre du calendrier, et la première séance doit
   // donc prendre la première journée libre, pas la dernière.
-  const S=tvSeances(C.tv.trades,C.tv.frais).slice().reverse(), pris=[];
+  const S=tvSeances(C.tv.trades,C.taux).slice().reverse(), pris=[];
   var touchees=0;
   S.forEach(function(s){
     const cible=tvViser(C.pd,s.date,pris);
@@ -12446,7 +12617,7 @@ function tvRendre(){
   if(!host||!act)return;
   const C=tvCtx();
   if(!C){host.innerHTML='';act.innerHTML='';return}
-  const T=C.tv.trades, taux=C.tv.frais;
+  const T=C.tv.trades, taux=C.taux;
   act.innerHTML=
     '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
     +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
@@ -12529,11 +12700,28 @@ function tvJourCarnet(i,d){
       +'<span class="tvj-n">Aucun trade importé'+(iso?'':' — date à renseigner')
       +'</span><span class="tvj-a">« ⤓ CSV du jour » ci-dessus</span></div>';
   }
-  const taux=C.tv.frais, R=tvStats(l,taux);
+  const taux=C.taux, R=tvStats(l,taux);
   const cle=currentAccount+'|'+currentPhase+'|j'+i;
   const ouvert=!!tvJourPlis[cle];
+  // Ce que le barème réclamerait, pour dire si le montant a été corrigé.
+  const auto=tvFraisAuto(l,C.bareme,(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT);
+  const corrige=Math.abs(R.frais-auto)>0.005;
+  const barreFrais='<div class="tvj-f">'
+    +'<label for="tvf-'+i+'">Frais de la séance ($)</label>'
+    +'<input id="tvf-'+i+'" type="number" step="0.01" min="0" value="'+R.frais.toFixed(2)+'" '
+      +'onchange="tvJourFrais('+i+',this.value)"/>'
+    +(corrige?'<em class="tv-av-corr">corrigé</em>'
+             :'')
+    +'<span>'+(C.bareme.reconnue
+        ? 'Barème '+esc(C.bareme.nom)+' — '+tvUsd(C.bareme.std)+' le standard, '
+          +tvUsd(C.bareme.micro)+' le micro'+(corrige?' → '+tvUsd(auto):'')
+        : 'Prop firm non reconnue — estimé à '+tvUsd((typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT)+' par contrat')
+      +'</span>'
+    +(corrige?'<button type="button" class="tvj-r" onclick="tvJourFrais('+i+',\'\')">↻ Barème</button>':'')
+    +'</div>';
   const corps=ouvert
     ? '<div class="tvj-b">'
+        +barreFrais
         +tvBandeau(R,taux,R.n+' trades · de '+l[0].t0.slice(0,5)+' à '+l[l.length-1].t1.slice(0,5))
         +tvCadrans(R)
         +tvGrille(R,true)
@@ -12568,6 +12756,27 @@ function tvJourCarnet(i,d){
    horaires, la note, la capture et le reste de la journée ne sont pas
    touchés — l'import ne les avait pas écrasés, l'effacement n'a pas à les
    emporter. */
+/* Corriger les frais d'une séance après coup — parce que la plateforme a
+   compté autrement, ou parce qu'on a changé la prop firm du compte. Un
+   champ vide remet la séance au barème plutôt que d'inscrire zéro : il faut
+   pouvoir revenir en arrière aussi simplement qu'on a corrigé. */
+async function tvJourFrais(i,v){
+  const C=tvCtx();
+  if(!C)return;
+  const d=C.pd.days[i];
+  if(!d)return;
+  const iso=String(d.date||'').slice(0,10);
+  if(!iso)return;
+  const l=C.tv.trades.filter(function(t){return t.date===iso});
+  if(!l.length)return;
+  const txt=String(v==null?'':v).replace(',','.').trim();
+  const n=parseFloat(txt);
+  const auto=tvFraisAuto(l,C.bareme,(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT);
+  if(!txt||!isFinite(n)||n<0||Math.abs(n-auto)<=0.005)delete C.tv.fraisJour[iso];
+  else C.tv.fraisJour[iso]=Math.round(n*100)/100;
+  // Le P&L de la journée suit : c'est tout l'intérêt de la correction.
+  await tvAppliquer();
+}
 async function tvJourVider(i){
   const C=tvCtx();
   if(!C)return 0;
@@ -12669,7 +12878,9 @@ async function tvFichier(files,jour){
          double:tous.filter(function(t){return !!deja[t.id]}),
          rejets:rejets,
          jour:(jour==null?null:jour),
-         frais:C.tv.frais};
+         // Les frais de chaque séance se remplissent au premier rendu,
+         // depuis le barème de la prop firm du compte.
+         fraisSeance:{}};
   tvImportRendre();
   document.getElementById('tv-imp-overlay').classList.add('active');
 }
@@ -12681,32 +12892,75 @@ function tvJourImport(i){
   el.onchange=function(){tvFichier(el.files,i)};
   el.click();
 }
-function tvImportFrais(v){
+/* Les frais d'une séance, corrigés à la main dans l'aperçu. Le champ part
+   toujours du barème de la prop firm ; on ne le touche que si la plateforme
+   a compté autrement — et c'est bien pour ça qu'il reste modifiable. */
+function tvImportFrais(iso,v){
   if(!tvImp)return;
   const n=parseFloat(String(v).replace(',','.'));
-  tvImp.frais=(isFinite(n)&&n>=0)?n:0;
+  tvImp.fraisSeance[iso]=(isFinite(n)&&n>=0)?Math.round(n*100)/100:0;
   tvImportRendre(true);
+}
+/* Le taux effectif que l'aperçu doit appliquer : le total de la séance,
+   réparti au prorata des contrats. C'est la même règle qu'après l'import,
+   donc ce qu'on lit avant d'écrire est exactement ce qui sera écrit. */
+function tvImportTaux(S){
+  const part={};
+  S.forEach(function(s){
+    const l=s.trades, q=l.reduce(function(a,t){return a+t.qty},0);
+    if(!q)return;
+    const cents=Math.round((tvImp.fraisSeance[s.date]||0)*100);
+    const brut=l.map(function(x){return cents*x.qty/q});
+    const bas=brut.map(function(v){return Math.floor(v)});
+    var reste=cents-bas.reduce(function(a,v){return a+v},0);
+    const ordre=l.map(function(_,i){return i}).sort(function(i,j){
+      const d=(brut[j]-bas[j])-(brut[i]-bas[i]);
+      return d!==0?d:i-j;
+    });
+    for(var k=0;k<ordre.length&&reste>0;k++,reste--)bas[ordre[k]]++;
+    l.forEach(function(x,i){part[x.id]=(bas[i]/100)/x.qty});
+  });
+  return function(t){return part[t.id]||0};
 }
 function tvImportRendre(garderChamp){
   if(!tvImp)return;
   const C=tvCtx();
   if(!C)return;
-  const taux=tvImp.frais;
-  const R=tvStats(tvImp.neuf,taux);
   const dates=tvImp.tous.map(function(t){return t.date}).sort();
+  const uniq=Object.keys(dates.reduce(function(o,d){o[d]=1;return o},{})).sort();
   setTxt('tv-imp-titre',tvImp.nom);
-  const uniq=Object.keys(dates.reduce(function(o,d){o[d]=1;return o},{}));
   setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · '
     +(uniq.length===1?('séance du '+tvJourTxt(uniq[0])):(uniq.length+' séances, du '
       +tvJourTxt(dates[0])+' au '+tvJourTxt(dates[dates.length-1])))
     +(tvImp.jour!=null?' · destination : journée '+(tvImp.jour+1):'')
     +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':''));
-  const champ=document.getElementById('tv-imp-fee');
-  if(champ&&!garderChamp)champ.value=taux.toFixed(2);
+
+  // L'aperçu porte sur les séances touchées, trades déjà présents compris :
+  // les frais d'une journée valent pour la journée entière, pas pour le
+  // seul morceau qu'on ajoute.
+  const fusion=C.tv.trades.concat(tvImp.neuf);
+  const touchees={};
+  tvImp.neuf.forEach(function(t){touchees[t.date]=1});
+  const S=tvSeances(fusion,0).filter(function(s){return touchees[s.date]});
+  const B=C.bareme, repli=(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT;
+  S.forEach(function(s){
+    if(typeof tvImp.fraisSeance[s.date]!=='number')
+      tvImp.fraisSeance[s.date]=tvFraisAuto(s.trades,B,repli);
+  });
+  const taux=tvImportTaux(S);
+  const R=tvStats(tvImp.neuf,taux);
+  const fraisTotal=S.reduce(function(a,s){return a+(tvImp.fraisSeance[s.date]||0)},0);
+
   const note=document.getElementById('tv-imp-fee-note');
-  if(note)note.innerHTML='Le CSV ne porte que le P&amp;L brut. Sur '+R.contrats+' contrats, ce taux donne '
-    +'<b>'+tvUsd(R.frais)+'</b> de frais — compare avec la case « Trade Fees &amp; Comm. » '
-    +'de ta page Performance et ajuste jusqu\'à tomber juste. Le taux vaut pour tout le carnet de ce compte.';
+  if(note)note.innerHTML=B.reconnue
+    ? 'Le CSV ne porte que le P&amp;L brut. D’après le barème de <b>'+esc(B.nom)+'</b> — '
+      +tvUsd(B.std)+' l’aller-retour sur le contrat standard, '+tvUsd(B.micro)+' sur le micro — '
+      +'la facture de '+(S.length>1?'ces séances':'cette séance')+' est de <b>'+tvUsd(fraisTotal)+'</b>. '
+      +'Corrige le montant ci-dessous si ta plateforme en affiche un autre.'
+    : 'La prop firm de ce compte (<b>'+esc(B.nom||'non renseignée')+'</b>) n’est pas au barème : '
+      +'les frais sont estimés à '+tvUsd(repli)+' par contrat. '
+      +'Corrige le montant ci-dessous, ou choisis la prop firm sur la fiche du compte.';
+
   const leg=document.getElementById('tv-imp-leg');
   if(leg)leg.innerHTML='Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
     +'c\'est un long ; vendu avant acheté, un short. Les dates sont lues au format américain MM/JJ/AAAA, '
@@ -12721,18 +12975,13 @@ function tvImportRendre(garderChamp){
     +'<div class="kpi"><div class="kpi-lbl">Déjà présents</div>'
       +'<div class="kpi-val">'+tvImp.double.length+'</div>'
       +'<div class="kpi-sub">ignorés, pas de doublon</div></div>'
-    +'<div class="kpi"><div class="kpi-lbl">Frais reconstitués</div>'
-      +'<div class="kpi-val red">−'+tvUsd(R.frais)+'</div>'
-      +'<div class="kpi-sub">'+R.contrats+' contrats × '+tvUsd(taux)+'</div></div>'
+    +'<div class="kpi"><div class="kpi-lbl">Frais des séances</div>'
+      +'<div class="kpi-val red">−'+tvUsd(fraisTotal)+'</div>'
+      +'<div class="kpi-sub">'+(B.reconnue?esc(B.nom):'taux saisi')+'</div></div>'
     +'<div class="kpi"><div class="kpi-lbl">P&amp;L net ajouté</div>'
       +'<div class="kpi-val '+(R.net>0?'green':R.net<0?'red':'')+'">'+tvSigne(R.net)+'</div>'
       +'<div class="kpi-sub">brut '+tvSigne(R.brut)+'</div></div>';
-  // L'aperçu dit le P&L que chaque journée portera APRÈS l'import : les
-  // trades déjà présents pour cette date comptent avec les nouveaux.
-  const fusion=C.tv.trades.concat(tvImp.neuf);
-  const touchees={};
-  tvImp.neuf.forEach(function(t){touchees[t.date]=1});
-  const S=tvSeances(fusion,taux).filter(function(s){return touchees[s.date]});
+
   const pris=[];
   const lignes=S.slice().reverse().map(function(s){
     const cible=tvCibleImport(C,s.date,pris);
@@ -12744,16 +12993,23 @@ function tvImportRendre(garderChamp){
       :cible.mode==='vierge'?('Journée '+(cible.i+1)+' — encore vide')
       :'Nouvelle journée ajoutée';
     const ancien=avant?(parseFloat(avant.pl)||0):0;
+    const f=tvImp.fraisSeance[s.date]||0;
+    const auto=tvFraisAuto(s.trades,B,repli);
+    const net=Math.round((s.brut-f)*100)/100;
     return '<tr><td>'+esc(tvJourTxt(s.date))+'</td>'
       +'<td>'+s.trades.length+'</td>'
       +'<td class="'+tvCls(s.brut)+'">'+tvSigne(s.brut)+'</td>'
-      +'<td class="tv-mu">−'+tvUsd(s.frais)+'</td>'
-      +'<td class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</td>'
+      +'<td class="tv-av-f"><input type="number" step="0.01" min="0" value="'+f.toFixed(2)+'" '
+        +'onchange="tvImportFrais(\''+s.date+'\',this.value)" '
+        +'title="Frais de cette séance — barème : '+tvUsd(auto)+'"/>'
+        +(Math.abs(f-auto)>0.005?'<em class="tv-av-corr" title="Le barème donnerait '+tvUsd(auto)+'">corrigé</em>':'')
+        +'</td>'
+      +'<td class="'+tvCls(net)+'">'+tvSigne(net)+'</td>'
       +'<td class="'+(cible.mode==='existante'?'':'neuf')+'">'+mot
         +(cible.mode==='existante'&&ancien?' <span class="tv-mu">('+tvSigne(ancien)+')</span>':'')+'</td></tr>';
   }).reverse();
   document.getElementById('tv-imp-av').innerHTML=
-    '<thead><tr><th>Séance</th><th>Trades</th><th>Brut</th><th>Frais</th><th>Net</th>'
+    '<thead><tr><th>Séance</th><th>Trades</th><th>Brut</th><th>Frais de la séance</th><th>Net</th>'
     +'<th style="text-align:right">Journée visée</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
   const ok=document.getElementById('tv-imp-ok');
   if(ok){
@@ -12770,7 +13026,21 @@ async function tvImportValider(){
   if(!tvImp||!tvImp.neuf.length)return;
   const C=tvCtx();
   if(!C)return;
-  C.tv.frais=tvImp.frais;
+  /* On n'enregistre que ce qui s'écarte du barème. Une séance laissée au
+     tarif de sa prop firm n'a rien à stocker : si le barème change demain,
+     elle suivra toute seule, alors qu'un montant figé mentirait. */
+  const Bv=C.bareme, repliv=(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT;
+  const parDateV={};
+  C.tv.trades.concat(tvImp.neuf).forEach(function(t){
+    (parDateV[t.date]=parDateV[t.date]||[]).push(t);
+  });
+  Object.keys(tvImp.fraisSeance).forEach(function(iso){
+    const l=parDateV[iso]||[];
+    const auto=tvFraisAuto(l,Bv,repliv);
+    const v=tvImp.fraisSeance[iso];
+    if(typeof v==='number'&&Math.abs(v-auto)>0.005)C.tv.fraisJour[iso]=v;
+    else delete C.tv.fraisJour[iso];
+  });
   // Un import posé sur une journée lui donne la date du relevé : c'est par
   // elle que les trades la retrouveront ensuite, à chaque réapplication.
   if(tvImp.jour!=null){
@@ -12791,19 +13061,17 @@ async function tvImportValider(){
   tvRendre();
   return n;
 }
-/* Réappliquer sert après un changement de taux : les journées se réécrivent
-   depuis les trades, sans qu'on ait à retoucher un seul P&L. */
+/* Réécrire les journées depuis les trades. Utile après avoir corrigé les
+   frais d'une séance, ou changé la prop firm du compte : le barème suit, et
+   les journées se remettent d'aplomb sans qu'on retouche un seul P&L. */
 async function tvReappliquer(){
   const C=tvCtx();
   if(!C||!C.tv.trades.length)return;
-  const v=prompt('Frais par contrat aller-retour ($) — le net des journées sera recalculé avec ce taux.',
-                 String(C.tv.frais));
-  if(v===null)return;
-  const n=parseFloat(String(v).replace(',','.'));
-  if(isFinite(n)&&n>=0)C.tv.frais=n;
   const t=await tvAppliquer();
   tvRendre();
-  alert('✓ '+t+' journée'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' au taux de '+tvUsd(C.tv.frais)+' par contrat.');
+  alert('✓ '+t+' journée'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' '
+    +(C.bareme.reconnue?('au barème '+C.bareme.nom):'au taux saisi')
+    +', corrections comprises.');
 }
 async function tvVider(){
   const C=tvCtx();
