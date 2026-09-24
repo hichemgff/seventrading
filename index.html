@@ -4344,6 +4344,42 @@ select.target-config-input,select.wiz-in{appearance:none;-webkit-appearance:none
   background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
 select.target-config-input option,select.wiz-in option{background:#0b0a07;color:var(--text)}
 
+/* ─── Les cycles du simulateur ───
+   Une vague d'achats, puis la suivante. Les onglets portent leur compte et
+   leur addition : on choisit celui qu'on regarde sans avoir à l'ouvrir. */
+.cyc-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cyc-lbl{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:2.2px;
+  color:var(--muted);text-transform:uppercase}
+.cyc-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border:1px solid var(--hud-border);
+  border-radius:3px;background:rgba(0,0,0,.4)}
+.cyc-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:transparent;border:0;border-radius:2px;cursor:pointer;padding:7px 13px;
+  transition:all .18s;text-align:left}
+.cyc-t b{font-family:var(--font-ui);font-size:9.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--muted)}
+.cyc-t em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.4)}
+.cyc-t:hover b{color:var(--gold-lit)}
+.cyc-t.on{background:rgba(212,175,55,.12)}
+.cyc-t.on b{color:var(--gold-lit)}
+.cyc-t.on em{color:var(--gold)}
+.cyc-add{background:transparent;border:1px dashed rgba(212,175,55,.3);color:var(--muted);
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:0 13px;border-radius:2px;cursor:pointer;transition:all .18s}
+.cyc-add:hover{border-color:var(--gold);color:var(--gold-lit)}
+.cyc-act{display:flex;gap:6px;margin-left:auto}
+.cyc-act button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:7px 12px;border-radius:2px;cursor:pointer;transition:all .18s}
+.cyc-act button:hover{border-color:var(--gold);color:var(--gold-lit)}
+.cyc-act button.ko:hover{border-color:var(--red);color:var(--red)}
+.cyc-tab tfoot td{border-top:1px solid var(--hud-border);padding-top:10px}
+.cyc-tab tr.on td{background:rgba(212,175,55,.05)}
+.cyc-go{background:transparent;border:0;color:var(--gold-lit);cursor:pointer;padding:0;
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.3px;text-transform:uppercase}
+.cyc-go:hover{text-decoration:underline}
+.cyc-tab td.or,.cyc-tab .or{color:var(--gold-lit)}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(212,175,55,.42);border-radius:3px;padding:10px 12px;
@@ -4928,6 +4964,7 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
       unique ailleurs, reset et frais d'activation à part — et le catalogue porte ces
       différences. <b>Tous les prix se modifient plus bas</b> : les tarifs bougent sans
       prévenir, un prix figé serait faux dans un mois.</div>
+    <div id="sim-cycles"></div>
     <div id="sim-hero"></div>
 
     <div class="section-title">Les prop firms</div>
@@ -4937,6 +4974,8 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 
     <div class="section-title">Ton panier</div>
     <div class="ledger" id="sim-panier"></div>
+
+    <div id="sim-recap"></div>
 
     <div class="section-title">Ce que ton historique en dit</div>
     <div class="st-leg">Le seul chiffre qui compte vraiment : ce qu'un compte de plus chez
@@ -5589,6 +5628,7 @@ let saveTimeout=null;
 
 // Instrument and prop firm were removed from the HUD; their writes stay but
 // must tolerate the missing elements.
+function setHTML(id,h){const e=document.getElementById(id);if(e)e.innerHTML=h}
 function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 /* Les trois sessions du globe. Une journee peut en porter plusieurs — on
    ouvre parfois sur l'Asie et on finit sur les US. */
@@ -11104,25 +11144,58 @@ function ensureSimShape(data){
       if(!o.id)o.id=uid();
     });
   });
-  if(!data.panier||typeof data.panier!=='object')data.panier={mois:1,tva:SIM_TVA_DEFAUT,lignes:[]};
-  if(typeof data.panier.mois!=='number'||data.panier.mois<1)data.panier.mois=1;
-  if(typeof data.panier.tva!=='number'||data.panier.tva<0)data.panier.tva=SIM_TVA_DEFAUT;
-  if(!Array.isArray(data.panier.lignes))data.panier.lignes=[];
-  data.panier.lignes.forEach(function(l){
-    if(!l.id)l.id=uid();
-    if(typeof l.n!=='number'||l.n<1)l.n=1;
-    if(typeof l.resets!=='number'||l.resets<0)l.resets=0;
-    if(typeof l.actives!=='number'||l.actives<0)l.actives=0;
+  /* ─── Les cycles ───────────────────────────────────────────────────────
+     On n'achète pas des comptes une fois pour toutes : on procède par
+     vagues. Une première série de challenges, ce qu'elle donne, puis une
+     deuxième composée en conséquence. Chaque vague a ses comptes, son
+     échéance et son addition ; les mélanger dans un seul panier revenait à
+     additionner des décisions prises à des moments différents.
+
+     Le panier d'origine devient le premier cycle : rien n'est perdu, et un
+     carnet qui n'a jamais connu les cycles s'y retrouve sans rien faire. */
+  if(!data.cycles||typeof data.cycles!=='object')data.cycles={actif:'',liste:[]};
+  if(!Array.isArray(data.cycles.liste))data.cycles.liste=[];
+  if(!data.cycles.liste.length){
+    const anc=(data.panier&&typeof data.panier==='object')?data.panier:null;
+    data.cycles.liste.push({
+      id:uid(),nom:'Cycle 1',
+      mois:(anc&&typeof anc.mois==='number')?anc.mois:1,
+      tva:(anc&&typeof anc.tva==='number')?anc.tva:SIM_TVA_DEFAUT,
+      lignes:(anc&&Array.isArray(anc.lignes))?anc.lignes:[]
+    });
+  }
+  delete data.panier;   // il vit désormais dans son cycle
+  data.cycles.liste.forEach(function(c,i){
+    if(!c.id)c.id=uid();
+    if(typeof c.nom!=='string'||!c.nom.trim())c.nom='Cycle '+(i+1);
+    if(typeof c.mois!=='number'||c.mois<1)c.mois=1;
+    if(typeof c.tva!=='number'||c.tva<0)c.tva=SIM_TVA_DEFAUT;
+    if(!Array.isArray(c.lignes))c.lignes=[];
+    c.lignes.forEach(function(l){
+      if(!l.id)l.id=uid();
+      if(typeof l.n!=='number'||l.n<1)l.n=1;
+      if(typeof l.resets!=='number'||l.resets<0)l.resets=0;
+      if(typeof l.actives!=='number'||l.actives<0)l.actives=0;
+    });
   });
+  if(!data.cycles.liste.some(function(c){return c.id===data.cycles.actif}))
+    data.cycles.actif=data.cycles.liste[0].id;
   return data;
+}
+/* Le cycle qu'on regarde. Tout le simulateur travaille sur celui-là, et sur
+   lui seul : c'est ce qui permet au reste du code de n'avoir rien à savoir
+   des cycles. */
+function simP(data){
+  const C=data.cycles;
+  return C.liste.find(function(c){return c.id===C.actif})||C.liste[0];
 }
 /* Le calcul d'un panier. Un abonnement se paie autant de fois qu'il y a de
    mois ; un achat unique une seule fois, quelle que soit la duree. Les
    resets s'ajoutent par-dessus, hors remise quand la prop firm les facture
    au prix fort — c'est le cas general. */
-function panierCalc(){
+function panierCalc(cycle){
   const data=ensureSimShape(ensureAccountingShape(getUserData()||{}));
-  const cat=data.catalogue, P=data.panier;
+  const cat=data.catalogue, P=cycle||simP(data);
   const lignes=[], parFirme={};
   var brut=0, remise=0, resets=0, activ=0, tva=0;
   P.lignes.forEach(function(l){
@@ -11268,15 +11341,16 @@ function simPick(nom,k,o){
    zero disparait plutot que de trainer a vide dans le panier. */
 function simQte(k,o,d){
   simPersist(function(data){
-    var l=data.panier.lignes.find(function(x){return x.firm===k&&x.offre===o});
+    const P=simP(data);
+    var l=P.lignes.find(function(x){return x.firm===k&&x.offre===o});
     if(!l){
       if(d<0)return;
       l={id:uid(),firm:k,offre:o,n:0,resets:0,actives:0};
-      data.panier.lignes.push(l);
+      P.lignes.push(l);
     }
     l.n=Math.max(0,l.n+d);
     if(l.actives>l.n)l.actives=l.n;
-    if(l.n===0)data.panier.lignes=data.panier.lignes.filter(function(x){return x!==l});
+    if(l.n===0)P.lignes=P.lignes.filter(function(x){return x!==l});
   });
 }
 function simSetTva(k,v){simPersist(function(d){
@@ -11322,8 +11396,116 @@ function simFmt(v){
 }
 
 /* ── Le rendu du simulateur ── */
+/* ─── Les cycles : une vague d'achats, puis la suivante ────────────────
+   On change de cycle comme on change d'onglet, et tout le simulateur suit :
+   le total, les cartes, le panier. Ce qui est composé dans l'un n'apparaît
+   pas dans l'autre — c'est tout l'intérêt. */
+function simCycleAller(id){
+  return simPersist(function(d){d.cycles.actif=id});
+}
+function simCycleAjouter(){
+  return simPersist(function(d){
+    // Le numéro suit le plus grand déjà pris, pas le nombre de cycles :
+    // après une suppression, on ne veut pas de doublon.
+    var max=0;
+    d.cycles.liste.forEach(function(c){
+      const m=/^Cycle\s+(\d+)$/.exec(String(c.nom||'').trim());
+      if(m)max=Math.max(max,parseInt(m[1],10));
+    });
+    const n={id:uid(),nom:'Cycle '+(max+1),mois:1,tva:SIM_TVA_DEFAUT,lignes:[]};
+    d.cycles.liste.push(n);
+    d.cycles.actif=n.id;
+  });
+}
+function simCycleRenommer(id){
+  const d0=ensureSimShape(getUserData()||{});
+  const c0=d0.cycles.liste.find(function(c){return c.id===id});
+  if(!c0)return;
+  const v=prompt('Nom de ce cycle',c0.nom);
+  if(v===null)return;
+  const t=String(v).trim();
+  if(!t)return;
+  return simPersist(function(d){
+    const c=d.cycles.liste.find(function(x){return x.id===id});
+    if(c)c.nom=t.slice(0,40);
+  });
+}
+function simCycleSupprimer(id){
+  const d0=ensureSimShape(getUserData()||{});
+  if(d0.cycles.liste.length<2){
+    alert('Il faut au moins un cycle : celui-ci se vide plutôt qu\'il ne se supprime.');
+    return;
+  }
+  const c0=d0.cycles.liste.find(function(c){return c.id===id});
+  if(!c0)return;
+  const n=c0.lignes.length;
+  if(!confirm('Supprimer « '+c0.nom+' » ?'
+    +(n?'\n\n'+n+' ligne'+(n>1?'s':'')+' de comptes '+(n>1?'seront perdues':'sera perdue')+'.':'')))return;
+  return simPersist(function(d){
+    d.cycles.liste=d.cycles.liste.filter(function(x){return x.id!==id});
+    if(d.cycles.actif===id)d.cycles.actif=d.cycles.liste[0].id;
+  });
+}
+function simCyclesHTML(data){
+  const L=data.cycles.liste, act=data.cycles.actif;
+  return '<div class="cyc-bar">'
+    +'<span class="cyc-lbl">Cycle</span>'
+    +'<div class="cyc-tabs">'
+    +L.map(function(c){
+      const K=panierCalc(c);
+      const on=c.id===act;
+      return '<button type="button" class="cyc-t'+(on?' on':'')+'" aria-pressed="'+on+'" '
+        +'onclick="simCycleAller(\''+c.id+'\')" title="'+esc(c.nom)+' — '+K.comptes
+        +' compte'+(K.comptes>1?'s':'')+', '+simFmt(K.net)+'">'
+        +'<b>'+esc(c.nom)+'</b>'
+        +'<em>'+(K.comptes?K.comptes+'c · '+simFmt(K.net):'vide')+'</em>'
+      +'</button>';
+    }).join('')
+    +'<button type="button" class="cyc-add" onclick="simCycleAjouter()" '
+      +'title="Composer une nouvelle vague d\'achats">+ Cycle</button>'
+    +'</div>'
+    +'<span class="cyc-act">'
+      +'<button type="button" onclick="simCycleRenommer(\''+act+'\')">Renommer</button>'
+      +(L.length>1?'<button type="button" class="ko" onclick="simCycleSupprimer(\''+act+'\')">Supprimer</button>':'')
+    +'</span></div>';
+}
+/* Le récapitulatif : ce que chaque cycle coûte, et ce que coûte le plan
+   entier. C'est la seule vue qui additionne les cycles — partout ailleurs
+   ils restent séparés, sinon la notion n'aurait servi à rien. */
+function simRecapHTML(data){
+  const L=data.cycles.liste;
+  if(L.length<2)return '';
+  var tot=0, cpt=0;
+  const lignes=L.map(function(c){
+    const K=panierCalc(c);
+    tot+=K.net; cpt+=K.comptes;
+    const firmes=Object.keys(K.parFirme).map(function(k){
+      return esc(K.parFirme[k].f.nom)+' ×'+K.parFirme[k].comptes;
+    }).join(' · ');
+    return '<tr'+(c.id===data.cycles.actif?' class="on"':'')+'>'
+      +'<td class="g"><button type="button" class="cyc-go" onclick="simCycleAller(\''+c.id+'\')">'
+        +esc(c.nom)+'</button></td>'
+      +'<td class="g tv-mu">'+(firmes||'aucun compte')+'</td>'
+      +'<td>'+K.comptes+'</td>'
+      +'<td>'+(K.remise?'−'+simFmt(K.remise):'—')+'</td>'
+      +'<td class="or">'+simFmt(K.net)+'</td></tr>';
+  }).join('');
+  return '<div class="section-title">Le plan, cycle par cycle</div>'
+    +'<div class="st-leg">Chaque cycle garde ses comptes de son côté. Seule cette table les '
+      +'additionne, pour dire ce que le plan entier engage.</div>'
+    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t cyc-tab">'
+    +'<thead><tr><th class="g">Cycle</th><th class="g">Ce qu\'il contient</th>'
+      +'<th>Comptes</th><th>Remise</th><th>Total</th></tr></thead>'
+    +'<tbody>'+lignes+'</tbody>'
+    +'<tfoot><tr><td class="g"><b>Tout le plan</b></td><td></td><td><b>'+cpt+'</b></td>'
+      +'<td></td><td class="or"><b>'+simFmt(tot)+'</b></td></tr></tfoot>'
+    +'</table></div></div>';
+}
+
 function renderSim(){
   const C=panierCalc(), H=panierHistoire(C);
+  setHTML('sim-cycles',simCyclesHTML(C.data));
+  setHTML('sim-recap',simRecapHTML(C.data));
   const taux=Number(ensureBefore30Shape(C.data).before30.taux)||B30_TAUX_DEFAUT;
   const enEuros=function(v){return v/taux};
 
@@ -11332,7 +11514,7 @@ function renderSim(){
   document.getElementById('sim-hero').innerHTML=
     '<div class="sim-tot">'
     +'<div class="sim-tot-l">'
-      +'<div class="sim-tot-lbl">Ce panier te coûte'+(C.tva?' — TTC':'')+'</div>'
+      +'<div class="sim-tot-lbl">'+esc(C.P.nom||'Ce panier')+' te coûte'+(C.tva?' — TTC':'')+'</div>'
       +'<div class="sim-tot-v">'+simFmt(C.net)+'</div>'
       +'<div class="sim-tot-s">'+(C.comptes
         ? C.comptes+' compte'+(C.comptes>1?'s':'')+' · soit '+eurC(enEuros(C.net))
@@ -11538,16 +11720,16 @@ async function simPersist(f){
   await saveUserData(data);
   renderSim();
 }
-function simVider(){simPersist(function(d){d.panier.lignes=[]})}
+function simVider(){simPersist(function(d){simP(d).lignes=[]})}
 function simSetMois(v){simPersist(function(d){
-  d.panier.mois=Math.max(1,Math.min(24,parseInt(v,10)||1));
+  simP(d).mois=Math.max(1,Math.min(24,parseInt(v,10)||1));
 })}
 function simSetResets(id,v){simPersist(function(d){
-  const l=d.panier.lignes.find(function(x){return x.id===id});
+  const l=simP(d).lignes.find(function(x){return x.id===id});
   if(l)l.resets=Math.max(0,parseInt(v,10)||0);
 })}
 function simSetActives(id,v){simPersist(function(d){
-  const l=d.panier.lignes.find(function(x){return x.id===id});
+  const l=simP(d).lignes.find(function(x){return x.id===id});
   // On ne peut pas activer plus de comptes qu'on n'en achete.
   if(l)l.actives=Math.max(0,Math.min(l.n,parseInt(v,10)||0));
 })}
@@ -11562,7 +11744,7 @@ function simSetOffreVal(k,id,champ,v){simPersist(function(d){
 function simAddOffre(k){simPersist(function(d){d.catalogue[k].offres.push(offreVide())})}
 function simDelOffre(k,id){simPersist(function(d){
   d.catalogue[k].offres=d.catalogue[k].offres.filter(function(x){return x.id!==id});
-  d.panier.lignes=d.panier.lignes.filter(function(l){return l.offre!==id});
+  d.cycles.liste.forEach(function(c){c.lignes=c.lignes.filter(function(l){return l.offre!==id})});
 })}
 function simAddFirme(){
   const nom=prompt('Nom de la prop firm (ajoute la gamme après un « · » si besoin) :');
@@ -11577,7 +11759,7 @@ function simAddFirme(){
 }
 function simDelFirme(k){simPersist(function(d){
   delete d.catalogue[k];
-  d.panier.lignes=d.panier.lignes.filter(function(l){return l.firm!==k});
+  d.cycles.liste.forEach(function(c){c.lignes=c.lignes.filter(function(l){return l.firm!==k})});
 })}
 
 /* ══════════════════════════════════════════════════════════════════
