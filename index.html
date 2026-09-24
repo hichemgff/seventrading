@@ -9328,19 +9328,58 @@ function adminLigneCompte(u){
     +'<td class="g tv-mu">'+(R.before30?'Before 30 · ':'')+(R.cycles>1?R.cycles+' cycles':'')+'</td>'
     +'</tr>';
 }
+/* Une carte de compte, telle qu'elle apparaît sur le tableau de bord —
+   même composant, même graphique d'équité. Elle est ensuite désarmée :
+   tous les gestes qui écrivent (marquer passé, cramer, supprimer, payout,
+   ouvrir la fiche complète) sont retirés de son HTML plutôt que laissés
+   inertes, pour qu'aucun clic ne puisse jamais agir sur le compte d'un
+   autre utilisateur — même par accident, même si un bouton restait
+   visuellement présent sans faire ce qu'il semble faire. */
+function adminCarteHTML(name,data,phase){
+  const av=currentPhase;
+  currentPhase=phase;
+  var html;
+  try{html=carteCompte(name,data)}
+  catch(e){html='<div class="account-card">Carte illisible pour '+esc(name)+'</div>'}
+  currentPhase=av;
+  return html
+    .replace(/\sonclick="[^"]*"/g,'')
+    .replace(/\sonmouseover="[^"]*"/g,'')
+    .replace(/\sonmouseout="[^"]*"/g,'')
+    .replace(/\sdraggable="[^"]*"/g,'')
+    .replace(/<div class="acc-drag-handle"[^>]*>.*?<\/div>/s,'')
+    .replace(/<button[^>]*class="pass-btn"[^>]*>.*?<\/button>/s,'')
+    .replace(/<button[^>]*class="blown-btn"[^>]*>.*?<\/button>/s,'')
+    .replace(/<button[^>]*class="payout-btn[^"]*"[^>]*>.*?<\/button>/s,'')
+    .replace(/<button[^>]*class="restore-btn"[^>]*>.*?<\/button>/s,'')
+    .replace(/<button[^>]*class="delete-btn"[^>]*>.*?<\/button>/s,'')
+    .replace(/<button[^>]*>[^<]*SUPPRIMER[^<]*<\/button>/gi,'')
+    .replace(/<button[^>]*>[^<]*ANNULER LA VALIDATION[^<]*<\/button>/gi,'')
+    .replace(/<div class="acc-chart-expand-hint">.*?<\/div>/s,'')
+    .replace(/class="account-card clickable/,'class="account-card adm-ro');
+}
+/* Les cartes d'un utilisateur, groupées comme sur son propre tableau de
+   bord : challenges d'abord, financés ensuite, chacun avec ses comptes
+   actifs, validés et cramés — c'est bien tout ce qui a été demandé, pas
+   seulement les comptes encore en vie. */
+function adminCartesHTML(d){
+  const accs=d.accounts||{};
+  const groupe=function(phase,titre){
+    const noms=Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===phase});
+    if(!noms.length)return '<div class="tv-mu" style="padding:6px 0">Aucun compte '+titre.toLowerCase()+'</div>';
+    noms.sort(function(x,y){
+      const ax=accs[x], ay=accs[y];
+      const ex=ax.state==='blown'?2:(ax.state==='passed'?1:0);
+      const ey=ay.state==='blown'?2:(ay.state==='passed'?1:0);
+      return ex!==ey?ex-ey:x.localeCompare(y);
+    });
+    return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(n,d,phase)}).join('')+'</div>';
+  };
+  return '<div class="section-title" style="margin-top:26px">Challenges</div>'+groupe('challenge','Challenge')
+    +'<div class="section-title" style="margin-top:26px">Financés</div>'+groupe('funded','Financé');
+}
 function adminFicheHTML(u){
   const d=u.data, R=adminResumeCompte(d);
-  const accs=Object.entries(d.accounts||{});
-  const lignesComptes=accs.map(function(e){
-    const n=e[0], a=e[1], pd=a[a.phase||'challenge']||{};
-    const total=(pd.days||[]).reduce(function(s,j){return s+(parseFloat(j.pl)||0)},0);
-    return '<tr><td class="g">'+esc(a.displayName||n)+'<u>'+esc(n)+'</u></td>'
-      +'<td class="g tv-mu">'+esc(a.propFirm||'—')+'</td>'
-      +'<td>$'+Math.round((a.size||0)/1000)+'K</td>'
-      +'<td class="g tv-mu">'+esc(a.phase||'challenge')+'</td>'
-      +'<td class="g">'+esc(a.state||'active')+'</td>'
-      +'<td class="'+(total>=0?'pos':'neg')+'">'+money(total)+'</td></tr>';
-  }).join('')||'<tr><td colspan="6" class="tv-mu">Aucun compte</td></tr>';
   return '<div class="adm-fiche">'
     +'<div class="adm-fiche-hd">'
       +'<div><b>'+esc(d.__email||u.uid)+'</b><span class="tv-mu">'+esc(u.uid)+'</span></div>'
@@ -9354,11 +9393,7 @@ function adminFicheHTML(u){
       +'<div class="tv-g"><b>Net réel</b><s class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</s></div>'
       +'<div class="tv-g"><b>Before 30</b><s>'+(R.before30?'Oui':'Non')+'</s></div>'
     +'</div>'
-    +'<div class="section-title" style="margin-top:22px">Comptes</div>'
-    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t">'
-    +'<thead><tr><th class="g">Compte</th><th class="g">Prop firm</th><th>Taille</th>'
-      +'<th class="g">Phase</th><th class="g">État</th><th>P&amp;L</th></tr></thead>'
-    +'<tbody>'+lignesComptes+'</tbody></table></div></div>'
+    +adminCartesHTML(d)
     +'<details class="adm-brut"><summary>Données brutes (JSON) — pour le support</summary>'
     +'<pre>'+esc(JSON.stringify(d,null,2))+'</pre></details>'
     +'</div>';
