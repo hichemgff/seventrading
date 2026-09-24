@@ -11,7 +11,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
     authDomain: "seven-tracking.firebaseapp.com",
@@ -23,7 +23,7 @@
   const app = initializeApp(firebaseConfig);
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
-  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc };
+  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, getDocs };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -4380,6 +4380,40 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .cyc-go:hover{text-decoration:underline}
 .cyc-tab td.or,.cyc-tab .or{color:var(--gold-lit)}
 
+/* ─── L'écran admin ─── */
+.nav-admin.nav-item{color:var(--red)}
+.nav-admin.nav-item:hover{background:rgba(229,72,77,.08)}
+.adm-vide{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px dashed var(--hud-border);
+  border-radius:3px}
+.adm-err{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;
+  border:1px solid rgba(229,72,77,.4);border-radius:3px;background:rgba(229,72,77,.06);
+  color:var(--text);font-size:12px;line-height:1.6}
+.adm-err button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:8px 14px;border-radius:2px;cursor:pointer}
+.adm-err button:hover{border-color:var(--gold);color:var(--gold-lit)}
+#admin-host table.tv-t tbody tr{cursor:pointer}
+#admin-host table.tv-t tbody tr:hover td{background:rgba(212,175,55,.05)}
+#admin-host table.tv-t tbody tr.on td{background:rgba(212,175,55,.09)}
+#admin-host table.tv-t td u{display:block;text-decoration:none;font-size:9px;
+  color:rgba(232,222,196,.4);margin-top:2px}
+.adm-fiche{margin-top:22px;border-top:1px solid var(--hud-border);padding-top:20px}
+.adm-fiche-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.adm-fiche-hd b{font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:1px;color:var(--gold-lit);
+  display:block}
+.adm-fiche-hd span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--muted);margin-top:2px}
+.adm-fiche-hd button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:8px 14px;border-radius:2px;cursor:pointer}
+.adm-fiche-hd button:hover{border-color:var(--red);color:var(--red)}
+.adm-brut{margin-top:18px;border:1px solid var(--hud-border);border-radius:3px;padding:2px 14px}
+.adm-brut summary{cursor:pointer;padding:12px 0;font-family:var(--font-ui);font-size:9px;
+  font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.adm-brut summary:hover{color:var(--gold-lit)}
+.adm-brut pre{max-height:420px;overflow:auto;font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:rgba(232,222,196,.75);line-height:1.5;padding-bottom:14px;white-space:pre-wrap;word-break:break-word}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(212,175,55,.42);border-radius:3px;padding:10px 12px;
@@ -4617,6 +4651,10 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
     <span class="nav-b30-v" id="nav-b30">—</span>
   </div>
   <div class="nav-sep" id="nav-sep-b30" style="display:none"></div>
+  <div class="nav-admin nav-item" data-view="admin" onclick="switchView('admin')" title="Lecture de tous les comptes inscrits" style="display:none">
+    <span class="nav-item-icon">⛨</span> Admin
+  </div>
+  <div class="nav-sep nav-admin" id="nav-sep-admin" style="display:none"></div>
   <div class="nav-foot">JEDUSOR TRADING<br/>DISCIPLINE · STRATÉGIE<br/>EXÉCUTION · PERSÉVÉRANCE</div>
 </nav>
 
@@ -5134,6 +5172,13 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 </div>
 
 <!-- ═══ VIEW · BEFORE 30 ═══ -->
+<div class="view" id="view-admin">
+  <div class="container">
+    <div class="section-title">Admin — tous les comptes</div>
+    <div id="admin-host"></div>
+  </div>
+</div>
+
 <div class="view b30-scope" id="view-before30">
   <div class="container">
 
@@ -6022,6 +6067,7 @@ async function loadUserDataFromCloud(uid,email){
     // Default hasChallenge/hasFunded for legacy users
     if(data.hasChallenge===undefined)data.hasChallenge=true;
     if(data.hasFunded===undefined)data.hasFunded=false;
+    if(data.__email!==String(email||'').toLowerCase()){data.__email=String(email||'').toLowerCase();await setDoc(ref,data)}
     return data;
   } else {
     // First time for this uid: try migrating legacy localStorage data for this email
@@ -6029,12 +6075,14 @@ async function loadUserDataFromCloud(uid,email){
     if(legacy){
       legacy.onboarded=true;
       if(!legacy.setup)legacy.setup={instrument:'MNQ',clipSize:3};
+      legacy.__email=String(email||'').toLowerCase();
       await setDoc(ref,legacy);
       console.log('✓ Migration réussie depuis localStorage vers Firestore');
       return legacy;
     }
     // Brand new user: create empty space, onboarding will run
     const data=defaultUserData();
+    data.__email=String(email||'').toLowerCase();
     await setDoc(ref,data);
     return data;
   }
@@ -6054,6 +6102,7 @@ async function enterApp(user){
   document.getElementById('login-overlay').style.display='none';
   try{ initMonths(); }catch(e){ console.error('initMonths:',e) }
   try{ appliquerAccesBefore30(); }catch(e){ console.error('accesBefore30:',e) }
+  try{ appliquerAccesAdmin(); }catch(e){ console.error('accesAdmin:',e) }
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
   setTxt('hud-user',user.email.split('@')[0]);
@@ -8385,6 +8434,10 @@ function switchView(view){
     if(!before30Autorise()){switchView('home');return}
     renderBefore30();
   }
+  else if(view==='admin'){
+    if(!adminAutorise()){switchView('home');return}
+    renderAdmin();
+  }
 }
 function openPhase(phase){
   applyPhase(phase);
@@ -9195,6 +9248,152 @@ const B30_TAUX_DEFAUT=1.15;
    pas, le routeur qui refuse la vue, et le rendu qui ne dessine rien —
    parce que masquer un bouton n'a jamais empeche personne d'appeler la
    fonction depuis la console. */
+/* ═══ ADMIN — lecture de tous les comptes ══════════════════════════════
+   Un espace reserve, sur le meme principe que Before 30 : une liste
+   d'emails, et rien de plus subtil, parce que le vrai verrou n'est pas ici.
+
+   Le client peut bien cacher ce bouton a tout le monde sauf a cet email :
+   n'importe qui lisant le JavaScript verrait comment le debloquer. Ce qui
+   protege reellement les donnees des autres, c'est la regle de securite
+   posee dans la console Firebase, qui n'autorise la LECTURE d'un document
+   `users/{uid}` que pour son proprietaire ou pour cet email precis. Sans
+   cette regle, l'ecran ci-dessous se contente d'echouer poliment — chaque
+   requete est refusee par Firestore avant meme d'arriver ici. */
+const ADMIN_EMAILS=['hichemgff@gmail.com'];
+function adminAutorise(){
+  const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
+  return !!e&&ADMIN_EMAILS.indexOf(e)>=0;
+}
+function appliquerAccesAdmin(){
+  const ok=adminAutorise();
+  document.querySelectorAll('.nav-admin').forEach(function(n){n.style.display=ok?'':'none'});
+  const sep=document.getElementById('nav-sep-admin');
+  if(sep)sep.style.display=ok?'':'none';
+  if(!ok&&currentView==='admin')switchView('home');
+}
+var adminListe=null, adminOuvert=null, adminErreur='';
+/* La liste de tous les documents `users`. Un `getDocs` sur la collection
+   entiere : c'est exactement l'operation qu'une regle mal posee refuse, et
+   c'est voulu — mieux vaut un ecran qui echoue clairement qu'un serveur qui
+   laisse tout passer. */
+async function adminCharger(){
+  if(!adminAutorise())return;
+  adminErreur=''; adminListe=null;
+  renderAdmin();
+  try{
+    const { collection, getDocs } = window.fbFns;
+    const snap=await getDocs(collection(window.fbDb,'users'));
+    const l=[];
+    snap.forEach(function(doc){l.push({uid:doc.id,data:doc.data()})});
+    l.sort(function(a,b){
+      return String(a.data.__email||a.uid).localeCompare(String(b.data.__email||b.uid));
+    });
+    adminListe=l;
+  }catch(e){
+    adminErreur=(e&&e.code==='permission-denied')
+      ? 'permission-denied'
+      : ((e&&e.message)||'Erreur inconnue');
+  }
+  renderAdmin();
+}
+function adminOuvrir(uid){adminOuvert=uid;renderAdmin()}
+function adminFermer(){adminOuvert=null;renderAdmin()}
+/* Un resume par compte : ce qu'un support veut voir d'un coup d'oeil, sans
+   reconstruire mentalement la structure des donnees. Aucune ecriture n'est
+   jamais tentee depuis cet ecran — il n'appelle que des fonctions de
+   lecture, meme celles qui existent par ailleurs pour modifier. */
+function adminResumeCompte(d){
+  const accs=Object.values(d.accounts||{});
+  const actifs=accs.filter(function(a){return (a.state||'active')==='active'}).length;
+  const passes=accs.filter(function(a){return a.state==='passed'}).length;
+  const crames=accs.filter(function(a){return a.state==='blown'}).length;
+  const pay=(d.accounting&&d.accounting.payouts)||[];
+  const dep=(d.accounting&&d.accounting.expenses)||[];
+  const totPay=pay.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  const totDep=dep.reduce(function(s,r){return s+(Number(r.price)||0)},0);
+  return {n:accs.length,actifs:actifs,passes:passes,crames:crames,
+          payouts:pay.length,totPay:totPay,depenses:dep.length,totDep:totDep,
+          net:totPay-totDep,before30:!!(d.before30&&Array.isArray(d.before30.moves)&&d.before30.moves.length),
+          cycles:(d.cycles&&Array.isArray(d.cycles.liste))?d.cycles.liste.length:0};
+}
+function adminLigneCompte(u){
+  const R=adminResumeCompte(u.data);
+  const nom=u.data.__email||u.uid;
+  return '<tr class="'+(adminOuvert===u.uid?'on':'')+'" onclick="adminOuvrir(\''+u.uid+'\')">'
+    +'<td class="g">'+esc(nom)+'<u>'+esc(u.uid)+'</u></td>'
+    +'<td>'+R.n+'</td>'
+    +'<td>'+R.actifs+' / '+R.passes+' / '+R.crames+'</td>'
+    +'<td>'+R.payouts+'</td>'
+    +'<td class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</td>'
+    +'<td class="g tv-mu">'+(R.before30?'Before 30 · ':'')+(R.cycles>1?R.cycles+' cycles':'')+'</td>'
+    +'</tr>';
+}
+function adminFicheHTML(u){
+  const d=u.data, R=adminResumeCompte(d);
+  const accs=Object.entries(d.accounts||{});
+  const lignesComptes=accs.map(function(e){
+    const n=e[0], a=e[1], pd=a[a.phase||'challenge']||{};
+    const total=(pd.days||[]).reduce(function(s,j){return s+(parseFloat(j.pl)||0)},0);
+    return '<tr><td class="g">'+esc(a.displayName||n)+'<u>'+esc(n)+'</u></td>'
+      +'<td class="g tv-mu">'+esc(a.propFirm||'—')+'</td>'
+      +'<td>$'+Math.round((a.size||0)/1000)+'K</td>'
+      +'<td class="g tv-mu">'+esc(a.phase||'challenge')+'</td>'
+      +'<td class="g">'+esc(a.state||'active')+'</td>'
+      +'<td class="'+(total>=0?'pos':'neg')+'">'+money(total)+'</td></tr>';
+  }).join('')||'<tr><td colspan="6" class="tv-mu">Aucun compte</td></tr>';
+  return '<div class="adm-fiche">'
+    +'<div class="adm-fiche-hd">'
+      +'<div><b>'+esc(d.__email||u.uid)+'</b><span class="tv-mu">'+esc(u.uid)+'</span></div>'
+      +'<button type="button" onclick="adminFermer()">✗ Fermer</button>'
+    +'</div>'
+    +'<div class="tv-grid">'
+      +'<div class="tv-g"><b>Comptes</b><s>'+R.n+'</s></div>'
+      +'<div class="tv-g"><b>Actifs / passés / cramés</b><s>'+R.actifs+' / '+R.passes+' / '+R.crames+'</s></div>'
+      +'<div class="tv-g"><b>Payouts encaissés</b><s class="pos">'+money(R.totPay)+'</s><u>'+R.payouts+' versement'+(R.payouts>1?'s':'')+'</u></div>'
+      +'<div class="tv-g"><b>Dépenses</b><s class="neg">'+money(R.totDep)+'</s><u>'+R.depenses+' ligne'+(R.depenses>1?'s':'')+'</u></div>'
+      +'<div class="tv-g"><b>Net réel</b><s class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</s></div>'
+      +'<div class="tv-g"><b>Before 30</b><s>'+(R.before30?'Oui':'Non')+'</s></div>'
+    +'</div>'
+    +'<div class="section-title" style="margin-top:22px">Comptes</div>'
+    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t">'
+    +'<thead><tr><th class="g">Compte</th><th class="g">Prop firm</th><th>Taille</th>'
+      +'<th class="g">Phase</th><th class="g">État</th><th>P&amp;L</th></tr></thead>'
+    +'<tbody>'+lignesComptes+'</tbody></table></div></div>'
+    +'<details class="adm-brut"><summary>Données brutes (JSON) — pour le support</summary>'
+    +'<pre>'+esc(JSON.stringify(d,null,2))+'</pre></details>'
+    +'</div>';
+}
+function renderAdmin(){
+  const host=document.getElementById('admin-host');
+  if(!host)return;
+  if(!adminAutorise()){host.innerHTML='';return}
+  if(adminErreur){
+    host.innerHTML='<div class="adm-err">'
+      +(adminErreur==='permission-denied'
+        ? '<b>Accès refusé par Firestore.</b> La règle de sécurité qui autorise cet email à '
+          +'lire tous les documents n’est pas encore posée dans la console Firebase — c’est '
+          +'elle, et elle seule, qui protège vraiment les données des autres utilisateurs.'
+        : '<b>Erreur :</b> '+esc(adminErreur))
+      +'<button type="button" onclick="adminCharger()">Réessayer</button></div>';
+    return;
+  }
+  if(!adminListe){
+    host.innerHTML='<div class="adm-vide">'
+      +'<button type="button" class="ledger-btn" onclick="adminCharger()">Charger tous les comptes</button>'
+      +'<span class="tv-mu">Rien n’est chargé tant que tu ne le demandes pas.</span></div>';
+    return;
+  }
+  const detail=adminOuvert?adminListe.find(function(u){return u.uid===adminOuvert}):null;
+  host.innerHTML='<div class="st-leg">'+adminListe.length+' compte'+(adminListe.length>1?'s':'')
+      +' inscrit'+(adminListe.length>1?'s':'')+' · lecture seule, rien ici n’écrit jamais dans un autre compte.'
+      +' <button type="button" class="cyc-go" onclick="adminCharger()" style="margin-left:8px">↻ Recharger</button></div>'
+    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t">'
+    +'<thead><tr><th class="g">Compte</th><th>Comptes</th><th>Actifs/passés/cramés</th>'
+      +'<th>Payouts</th><th>Net réel</th><th class="g">Autres espaces</th></tr></thead>'
+    +'<tbody>'+adminListe.map(adminLigneCompte).join('')+'</tbody></table></div></div>'
+    +(detail?adminFicheHTML(detail):'');
+}
+
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
