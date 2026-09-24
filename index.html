@@ -4423,6 +4423,17 @@ input[type=date][type=date][type=date]:hover{
   font-size:9.5px;color:rgba(186,240,208,.45);margin-top:4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* Le bandeau du carnet d'une journée : le dépliant prend toute la place,
+   l'effacement se tient au bout, discret jusqu'au survol — c'est un geste
+   qu'on ne fait pas par mégarde. */
+.tvj-hd{display:flex;align-items:stretch;gap:0}
+.tvj-x{flex:0 0 auto;align-self:center;margin-right:11px;background:transparent;
+  border:1px solid rgba(255,42,109,.28);color:rgba(255,42,109,.72);
+  font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:1.3px;
+  text-transform:uppercase;padding:6px 10px;border-radius:2px;cursor:pointer;
+  white-space:nowrap;transition:all .18s;opacity:.55}
+.tvj-x:hover{opacity:1;border-color:var(--red);color:var(--red);background:rgba(255,42,109,.1)}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(0,255,65,.42);border-radius:3px;padding:10px 12px;
@@ -12784,14 +12795,52 @@ function tvJourCarnet(i,d){
         +tvTable(l,taux)
       +'</div>'
     : '';
+  // Le bouton d'effacement est un frère du dépliant, pas son enfant : un
+  // bouton dans un bouton n'est pas du HTML valide, et le clic de l'un
+  // déclencherait l'autre.
   return '<div class="tvj'+(ouvert?' on':'')+'">'
-    +'<button type="button" class="tvj-h" onclick="event.stopPropagation();tvJourPlier('+i+')">'
-      +'<span class="tvj-ch">▾</span>'
-      +'<span class="tvj-t">Carnet de la séance</span>'
-      +'<span class="tvj-n">'+R.n+' trades · '+R.longs+'L / '+R.shorts+'S · '
-        +tvPct(R.tauxG)+' gagnés · frais −'+tvUsd(R.frais)+'</span>'
-      +'<span class="tvj-p '+tvCls(R.net)+'">'+tvSigne(R.net)+'</span>'
-    +'</button>'+corps+'</div>';
+    +'<div class="tvj-hd">'
+      +'<button type="button" class="tvj-h" onclick="event.stopPropagation();tvJourPlier('+i+')">'
+        +'<span class="tvj-ch">▾</span>'
+        +'<span class="tvj-t">Carnet de la séance</span>'
+        +'<span class="tvj-n">'+R.n+' trades · '+R.longs+'L / '+R.shorts+'S · '
+          +tvPct(R.tauxG)+' gagnés · frais −'+tvUsd(R.frais)+'</span>'
+        +'<span class="tvj-p '+tvCls(R.net)+'">'+tvSigne(R.net)+'</span>'
+      +'</button>'
+      +'<button type="button" class="tvj-x" title="Effacer le relevé de cette séance pour en importer un autre" '
+        +'onclick="event.stopPropagation();tvJourVider('+i+')">✗ Effacer le CSV</button>'
+    +'</div>'+corps+'</div>';
+}
+/* Effacer le relevé d'une seule journée, pour en réimporter un autre.
+   Un import ne remplace pas : il ajoute ce qu'il ne connaît pas encore. Un
+   relevé corrigé, réimporté par-dessus le premier, viendrait donc s'ajouter
+   aux trades déjà là au lieu de les remplacer — d'où ce bouton, qui fait
+   place nette pour cette date et pour elle seule.
+
+   Le P&L de la journée retombe à zéro avec eux : le laisser en place
+   afficherait un chiffre que plus aucun trade ne justifie. Les plages
+   horaires, la note, la capture et le reste de la journée ne sont pas
+   touchés — l'import ne les avait pas écrasés, l'effacement n'a pas à les
+   emporter. */
+async function tvJourVider(i){
+  const C=tvCtx();
+  if(!C)return 0;
+  const d=C.pd.days[i];
+  if(!d)return 0;
+  const iso=String(d.date||'').slice(0,10);
+  const l=iso?C.tv.trades.filter(function(t){return t.date===iso}):[];
+  if(!l.length)return 0;
+  if(!confirm('Effacer les '+l.length+' trades du '+tvJourTxt(iso)+' ?\n\n'
+    +'Le P&L de cette journée revient à zéro. Ses plages horaires, sa note et '
+    +'sa capture restent en place.\n\n'
+    +'Tu pourras réimporter un autre relevé pour cette journée juste après.'))return 0;
+  C.tv.trades=C.tv.trades.filter(function(t){return t.date!==iso});
+  d.pl=0; d.status=''; d.validated=false;
+  await saveUserData(C.data);
+  try{renderDays()}catch(_){}
+  try{updateModalSummary()}catch(_){}
+  try{renderAccounts()}catch(_){}
+  return l.length;
 }
 function tvPlier(date){
   const cle=currentAccount+'|'+currentPhase+'|'+date;
