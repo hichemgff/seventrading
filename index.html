@@ -15266,33 +15266,43 @@ function statsCalc(){
 
   /* Deux réussites très différentes, longtemps confondues dans un seul
      taux. Passer un challenge, c'est franchir un objectif. Sortir un payout
-     d'un compte financé, c'est en tirer de l'argent — et c'est seulement
-     là que le compte a servi à quelque chose.
+     d'un compte financé, c'est en tirer de l'argent — et c'est seulement là
+     que le compte a servi à quelque chose.
 
-     Le dénominateur du second demande une décision : un compte financé
-     encore en cours n'a ni réussi ni échoué, il n'a pas fini. Le compter
-     comme un échec ferait baisser le taux à chaque compte fraîchement
-     obtenu, ce qui est exactement l'inverse de la vérité. Seuls les comptes
-     dont le sort est joué entrent donc au dénominateur — ceux qui ont sorti
-     un payout, et ceux qui sont morts sans en sortir. Les comptes encore
-     vivants sont comptés à part, et annoncés. */
-  var gP=0,gC=0, cP=0,cC=0, fPay=0,fMort=0,fVif=0;
-  Object.values(accs).forEach(function(a){
-    const e=a.state||'active', ph=a.phase||'challenge';
-    const passe=(e==='passed'&&moisOK(a.passedAt));
-    const crame=(e==='blown'&&moisOK(a.blownAt));
-    if(passe)gP++; else if(crame)gC++;
-    if(ph==='challenge'){
-      if(passe)cP++; else if(crame)cC++;
-    }else{
-      // Un payout sorti reste un payout sorti, même si le compte a cramé
-      // ensuite : l'argent, lui, a bien été encaissé.
-      if(a.payoutSorti&&moisOK(a.payoutAt))fPay++;
-      else if(crame)fMort++;
-      else if(e!=='blown'&&!statsMois)fVif++;
-    }
+     Les deux se mesurent sur l'ENSEMBLE des comptes de leur phase, pas sur
+     les seuls comptes tranchés : la question posée est « sur tous les
+     challenges que j'ai pris, combien ai-je validés » et « sur tous les
+     financés que j'ai eus, combien ont rendu de l'argent ». Un compte encore
+     en cours pèse donc au dénominateur, et c'est voulu : il a coûté.
+
+     Un payout se lit à DEUX endroits, et c'est ce qui manquait. La pastille
+     « payout sorti » posée sur la carte, et le registre de comptabilité, où
+     chaque versement nomme son compte. Ne regarder que la pastille affichait
+     0 % à qui n'a jamais pris l'habitude de la poser, alors que ses payouts
+     étaient bel et bien saisis. Un compte cramé après son payout compte du
+     côté des réussites : l'argent a été encaissé. */
+  const aPayout={};
+  Object.keys(accs).forEach(function(n){
+    if(accs[n].payoutSorti&&moisOK(accs[n].payoutAt))aPayout[n]=1;
+  });
+  (d.accounting.payouts||[]).forEach(function(r){
+    if(r&&r.account&&moisOK(r.date))aPayout[r.account]=1;
   });
 
+  var gP=0,gC=0, cTot=0,cVal=0, fTot=0,fPay=0;
+  Object.keys(accs).forEach(function(n){
+    const a=accs[n], e=a.state||'active', ph=a.phase||'challenge';
+    const passe=(e==='passed'&&moisOK(a.passedAt));
+    const crame=(e==='blown'&&moisOK(a.blownAt));
+    const paye=!!aPayout[n];
+    if(passe)gP++; else if(crame)gC++;
+    /* Sur un mois, un compte ne pèse que s'il s'y est passé quelque chose :
+       il y est né, son sort s'y est joué, ou il y a sorti un payout. Sans
+       cela, le dénominateur traînerait toute l'histoire dans chaque mois. */
+    if(statsMois&&!(moisOK(a.createdAt)||passe||crame||paye))return;
+    if(ph==='challenge'){cTot++; if(e==='passed')cVal++}
+    else {fTot++; if(paye)fPay++}
+  });
   return {jours:jours,mois:mois,tailles:listeT,
     notes:notes,position:posAgg,parJour:parJour,apresNote:apresNote,
     chrono:chrono,qual:qual,equity:equity,argent:argent,jalJour:jalJour,
@@ -15319,9 +15329,8 @@ function statsCalc(){
     seances:seances,net:netTotal,
     note:noteN?noteSom/noteN:null,noteN:noteN,
     passes:gP,crames:gC,taux:(gP+gC)?gP/(gP+gC)*100:null,
-    chalP:cP,chalC:cC,chalTaux:(cP+cC)?cP/(cP+cC)*100:null,
-    fundPay:fPay,fundMort:fMort,fundVif:fVif,
-    fundTaux:(fPay+fMort)?fPay/(fPay+fMort)*100:null,
+    chalP:cVal,chalTot:cTot,chalTaux:cTot?cVal/cTot*100:null,
+    fundPay:fPay,fundTot:fTot,fundTaux:fTot?fPay/fTot*100:null,
     comptes:Object.keys(comptesVus).length};
 }
 
@@ -15635,16 +15644,14 @@ function renderStats(){
         S.passes+' validé'+(S.passes>1?'s':'')+' · '+S.crames+' cramé'+(S.crames>1?'s':''))
     +kpi('Challenges validés',pc(S.chalTaux),
         S.chalTaux!=null&&S.chalTaux>=50?'green':S.chalTaux!=null?'red':'',
-        (S.chalP+S.chalC)
-          ? S.chalP+' passé'+(S.chalP>1?'s':'')+' sur '+(S.chalP+S.chalC)+' joué'+((S.chalP+S.chalC)>1?'s':'')
-          : 'Aucun challenge tranché')
+        S.chalTot
+          ? S.chalP+' validé'+(S.chalP>1?'s':'')+' sur '+S.chalTot+' challenge'+(S.chalTot>1?'s':'')
+          : 'Aucun challenge')
     +kpi('Financés en payout',pc(S.fundTaux),
         S.fundTaux!=null&&S.fundTaux>=50?'green':S.fundTaux!=null?'red':'',
-        (S.fundPay+S.fundMort)
-          ? S.fundPay+' payout sur '+(S.fundPay+S.fundMort)+' compte'+((S.fundPay+S.fundMort)>1?'s':'')
-            +(S.fundVif?' · '+S.fundVif+' en cours':'')
-          : (S.fundVif?S.fundVif+' financé'+(S.fundVif>1?'s':'')+' en cours, aucun tranché'
-                      :'Aucun compte financé'))
+        S.fundTot
+          ? S.fundPay+' sur '+S.fundTot+' financé'+(S.fundTot>1?'s':'')+' ont payé'
+          : 'Aucun compte financé')
     +kpi('Note moyenne',S.note==null?'—':nb(S.note,1)+'<em class="st-u">/10</em>',
         S.note==null?'':S.note>=7?'green':S.note<4?'red':'',
         S.noteN?'sur '+S.noteN+' séance'+(S.noteN>1?'s':'')+' notée'+(S.noteN>1?'s':''):'Aucune note saisie')
