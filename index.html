@@ -9872,8 +9872,8 @@ function socStats(d){
 /* Les trades partagés pour la comparaison : visibles d'office, un réglage
    « partage:false » les retire. Format compact — un document Firestore
    plafonne à 1 Mo — et seulement les 120 derniers jours. */
-function socTradesPartages(){
-  const d=getUserData()||{}, jours={};
+function socTradesPartages(d){
+  d=d||{}; const jours={};
   const lim=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
   Object.keys(d.accounts||{}).forEach(function(k){
     const acc=d.accounts[k];
@@ -9893,13 +9893,11 @@ async function socPublier(){
   if(!currentUser||adminVueActive())return;
   const P=socProfil();
   const { doc, setDoc } = window.fbFns;
-  if(P.partage!==false){
-    try{
-      await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
-        pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(), maj:Date.now()
-      });
-    }catch(e){console.error('partage:',e)}
-  }
+  try{
+    await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
+      pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(getUserData()), maj:Date.now()
+    });
+  }catch(e){console.error('partage:',e)}
   if(!P.pseudo)return;
   await setDoc(doc(window.fbDb,'public',currentUser.uid),{
     pseudo:P.pseudo, visible:!!P.visible, stats:socStats(getUserData()||{}), maj:Date.now()
@@ -9910,8 +9908,7 @@ async function socEnregistrerProfil(){
   const v=document.getElementById('soc-visible').checked;
   if(!/^[\w .\-]{3,20}$/.test(p)){alert('Pseudo : 3 à 20 caractères (lettres, chiffres, espace, . _ -).');return}
   const data=getUserData();
-  data.social={pseudo:p,visible:v,partage:document.getElementById('soc-partage').checked};
-  if(!data.social.partage)await window.fbFns.deleteDoc(window.fbFns.doc(window.fbDb,'partage',currentUser.uid)).catch(function(){});
+  data.social={pseudo:p,visible:v};
   await saveUserData(data);
   try{await socPublier()}catch(e){alert('Profil public non publié : '+e.message)}
   soc.public=null;
@@ -9922,9 +9919,8 @@ function socProfilHTML(){
   return '<div class="soc-profil">'
     +'<label>Ton pseudo<input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Jedusor"/></label>'
     +'<label class="soc-ck"><input type="checkbox" id="soc-visible"'+(P.visible?' checked':'')+'/> Apparaître dans le classement</label>'
-    +'<label class="soc-ck"><input type="checkbox" id="soc-partage"'+(P.partage!==false?' checked':'')+'/> Partager mes trades (comparaison)</label>'
     +'<button type="button" onclick="socEnregistrerProfil()">Enregistrer</button>'
-    +'<em>Ton email n’est jamais montré. Sont visibles : ton pseudo, tes posts, tes trades importés (heure, prix, résultat — décochable) et, si tu coches, tes statistiques résumées.</em>'
+    +'<em>Ton email n’est jamais montré. Sont visibles : ton pseudo, tes posts, tes trades importés (heure, prix, résultat) et, si tu coches, tes statistiques résumées.</em>'
     +'</div>';
 }
 function socOnglet(t){soc.onglet=t;renderCommu()}
@@ -10246,6 +10242,24 @@ const SOC_COULEURS=['#4FC3F7','#FFB74D','#BA68C8','#F06292','#AED581','#FFD54F',
 async function socChargerPartage(){
   soc.erreur='';
   await socPublier().catch(function(){});
+  // L'admin lit tous les comptes : il publie aussi les trades de ceux qui
+  // ne se sont pas reconnectés depuis, pour que personne ne manque.
+  if(adminAutorise()){
+    try{
+      const F=window.fbFns;
+      const us=await F.getDocs(F.collection(window.fbDb,'users'));
+      const w=[];
+      us.forEach(function(x){
+        if(x.id===currentUser.uid)return;
+        const d=x.data()||{}, j=socTradesPartages(d);
+        if(!Object.keys(j).length)return;
+        w.push(F.setDoc(F.doc(window.fbDb,'partage',x.id),{
+          pseudo:(d.social&&d.social.pseudo)||'Anonyme', jours:j, maj:Date.now()
+        }).catch(function(e){console.error('partage admin:',e)}));
+      });
+      await Promise.all(w);
+    }catch(e){console.error('partage admin:',e)}
+  }
   try{
     const F=window.fbFns;
     const snap=await F.getDocs(F.collection(window.fbDb,'partage'));
