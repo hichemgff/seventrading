@@ -11,7 +11,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
     authDomain: "seven-tracking.firebaseapp.com",
@@ -23,7 +23,7 @@
   const app = initializeApp(firebaseConfig);
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
-  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, getDocs };
+  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -4557,6 +4557,72 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
   border-radius:3px;cursor:pointer}
 #adm-bandeau button:hover{background:#ff5a5a;color:#3a0d0d}
 
+/* ─── La Communauté ─── */
+.soc-profil{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:16px 18px;
+  border:1px solid var(--hud-border);border-radius:3px;margin-bottom:18px}
+.soc-profil label{display:flex;flex-direction:column;gap:6px;font-family:var(--font-ui);font-size:9px;
+  font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.soc-profil input[type=text],.soc-profil #soc-pseudo{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);
+  color:var(--text);padding:9px 12px;border-radius:2px;font-size:13px;min-width:200px;text-transform:none;letter-spacing:0}
+.soc-profil .soc-ck{flex-direction:row;align-items:center;padding-bottom:10px;cursor:pointer}
+.soc-profil em{flex-basis:100%;font-style:normal;font-size:11px;color:var(--muted)}
+.soc-profil button,.soc-tabs button,.soc-tri button,.soc-new-act button,.soc-sig button,.soc-c-new button{
+  background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:var(--font-ui);
+  font-size:9px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;padding:9px 14px;
+  border-radius:2px;cursor:pointer;transition:all .18s}
+.soc-profil button:hover,.soc-tabs button:hover,.soc-tri button:hover,.soc-new-act button:hover,
+.soc-c-new button:hover{border-color:var(--gold);color:var(--gold-lit)}
+.soc-tabs,.soc-tri{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.soc-tabs button.on,.soc-tri button.on{border-color:var(--gold);color:var(--gold-lit)}
+.soc-new{border:1px solid var(--hud-border);border-radius:3px;padding:14px;margin-bottom:20px}
+.soc-new textarea{width:100%;min-height:80px;resize:vertical;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);
+  color:var(--text);padding:10px 12px;border-radius:2px;font-size:13px;font-family:inherit;box-sizing:border-box}
+.soc-new-act{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.soc-new-act button.go{border-color:var(--gold);color:var(--gold-lit)}
+.soc-new-act button:disabled{opacity:.4;cursor:not-allowed}
+.soc-prev{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.soc-prev img{max-height:140px;max-width:100%;border:1px solid var(--hud-border);border-radius:2px}
+.soc-prev button{background:transparent;border:0;color:var(--red);cursor:pointer;font-size:11px}
+.soc-post{border:1px solid var(--hud-border);border-radius:3px;padding:14px 16px;margin-bottom:14px}
+.soc-post header{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.soc-post header b{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1px;color:var(--gold-lit)}
+.soc-post header span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.soc-txt{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.55;color:var(--text);margin:0 0 10px}
+.soc-post>img{display:block;max-width:100%;max-height:520px;border:1px solid var(--hud-border);border-radius:2px;
+  cursor:zoom-in;margin-bottom:10px;min-height:40px;color:var(--muted);font-size:11px}
+.soc-post footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.soc-post footer>button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);
+  padding:6px 11px;border-radius:2px;cursor:pointer;font-size:12px}
+.soc-post footer>button:hover{color:var(--gold-lit);border-color:var(--gold)}
+.soc-like.on{color:var(--red)!important;border-color:var(--red)!important}
+.soc-stars{display:flex;align-items:center;gap:1px}
+.soc-stars button{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:0 1px;opacity:.5}
+.soc-stars button.on{color:var(--gold-lit);opacity:1}
+.soc-stars button:hover{opacity:1}
+.soc-stars em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-left:6px}
+.soc-sp{flex:1}
+.soc-post footer>button.soc-mini{font-size:9px;letter-spacing:1px;text-transform:uppercase;font-family:var(--font-ui)}
+.soc-post footer>button.soc-mini.ko:hover{color:var(--red);border-color:var(--red)}
+.soc-com{display:none;margin-top:12px;border-top:1px solid var(--hud-border);padding-top:10px}
+.soc-com.on{display:block}
+.soc-c{position:relative;padding:6px 0 8px}
+.soc-c b{font-size:12px;color:var(--gold-lit);margin-right:8px}
+.soc-c span{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--muted)}
+.soc-c p{margin:3px 0 0;font-size:12.5px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.soc-c button{position:absolute;right:0;top:6px;background:transparent;border:0;color:var(--muted);cursor:pointer}
+.soc-c button:hover{color:var(--red)}
+.soc-c-new{display:flex;gap:8px;margin-top:6px}
+.soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
+  padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
+.soc-rang{font-size:14px}
+.soc-sig{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
+  border-top:1px solid rgba(229,72,77,.25)}
+.soc-sig span{flex:1;min-width:200px}
+.soc-lb{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);display:none;align-items:center;
+  justify-content:center;cursor:zoom-out;padding:20px}
+.soc-lb.on{display:flex}
+.soc-lb img{max-width:100%;max-height:100%}
+
 /* ─── L'infobulle des barres : le trade en entier, sous la souris. ─── */
 .tv-tip{position:fixed;z-index:4000;display:none;pointer-events:none;min-width:190px;
   border:1px solid rgba(0,255,65,.42);border-radius:3px;padding:10px 12px;
@@ -4797,6 +4863,10 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
   <div class="nav-group">▾ Payout</div>
   <div class="nav-item" data-view="payout" onclick="switchView('payout')">
     <span class="nav-item-icon">◈</span> Coffre-fort <span class="nav-badge" id="nav-vault">0</span>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-item" data-view="commu" onclick="switchView('commu')">
+    <span class="nav-item-icon">✦</span> Communauté
   </div>
   <div class="nav-sep"></div>
   <div class="nav-b30" data-view="before30" onclick="switchView('before30')" title="L'espace de l'argent réel" style="display:none">
@@ -5325,6 +5395,20 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
     <div class="vault-grid" id="vault-grid"></div>
   </div>
 </div>
+
+<div class="view" id="view-commu">
+  <div class="container">
+    <div class="section-title">Communauté</div>
+    <div id="soc-signal"></div>
+    <div id="soc-profil"></div>
+    <div class="soc-tabs">
+      <button type="button" data-t="fil" onclick="socOnglet('fil')">Fil des graphiques</button>
+      <button type="button" data-t="classement" onclick="socOnglet('classement')">Classement</button>
+    </div>
+    <div id="soc-host"></div>
+  </div>
+</div>
+<div id="soc-lb" class="soc-lb" onclick="this.classList.remove('on')"><img alt=""/></div>
 
 <!-- ═══ VIEW · BEFORE 30 ═══ -->
 <div class="view" id="view-admin">
@@ -6258,6 +6342,7 @@ async function enterApp(user){
   try{ initMonths(); }catch(e){ console.error('initMonths:',e) }
   try{ appliquerAccesBefore30(); }catch(e){ console.error('accesBefore30:',e) }
   try{ appliquerAccesAdmin(); }catch(e){ console.error('accesAdmin:',e) }
+  socPublier().catch(function(e){console.error('socPublier:',e)});
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
   setTxt('hud-user',user.email.split('@')[0]);
@@ -8627,6 +8712,10 @@ function switchView(view){
     if(!adminAutorise()){switchView('home');return}
     renderAdmin();
   }
+  else if(view==='commu'){
+    soc.posts=null;soc.public=null;soc.signaux=null;soc.erreur='';
+    renderCommu();
+  }
 }
 function openPhase(phase){
   applyPhase(phase);
@@ -9735,6 +9824,373 @@ function renderAdmin(){
       +'<th>Payouts</th><th>Net réel</th><th class="g">Autres espaces</th></tr></thead>'
     +'<tbody>'+adminListe.map(adminLigneCompte).join('')+'</tbody></table></div></div>'
     +(detail?adminFicheHTML(detail):'');
+}
+
+/* ═══ COMMUNAUTÉ — profils publics, classement, fil de graphiques ═══
+   Tout ce qui est partagé vit hors du document privé `users/{uid}`, que
+   personne d'autre que son propriétaire (et l'admin) ne peut lire :
+     public/{uid}                 pseudo + statistiques résumées
+     posts/{pid}                  un post léger : texte, votes, compteur
+     postImg/{pid}                l'image, compressée en JPEG base64
+     posts/{pid}/comments/{cid}   les commentaires
+     reports/{rid}                les signalements, lus par l'admin seul
+   L'image est à part pour que charger le fil ne télécharge pas cinquante
+   images d'un coup : chacune se lit quand son post s'affiche. Pas de
+   Firebase Storage : il exige le plan payant, Firestore suffit sous 1 Mo. */
+var soc={onglet:'fil',posts:null,public:null,tri:'pay',erreur:'',img:null,envoi:false,signaux:null};
+function socProfil(){
+  const d=getUserData()||{};
+  return d.social||{pseudo:'',visible:false};
+}
+function socStats(d){
+  const accs=Object.values(d.accounts||{});
+  const pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return Number(r.amount)>0});
+  const chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
+  const val=chal.filter(function(a){return a.state==='passed'}).length;
+  const cra=chal.filter(function(a){return a.state==='blown'}).length;
+  return {
+    pay:pays.reduce(function(s,r){return s+(Number(r.amount)||0)},0),
+    nPay:pays.length,
+    fin:accs.filter(function(a){return a.phase==='funded'}).length,
+    val:val,
+    taux:(val+cra)?Math.round(val/(val+cra)*100):null
+  };
+}
+async function socPublier(){
+  if(!currentUser||adminVueActive())return;
+  const P=socProfil();
+  if(!P.pseudo)return;
+  const { doc, setDoc } = window.fbFns;
+  await setDoc(doc(window.fbDb,'public',currentUser.uid),{
+    pseudo:P.pseudo, visible:!!P.visible, stats:socStats(getUserData()||{}), maj:Date.now()
+  });
+}
+async function socEnregistrerProfil(){
+  const p=String(document.getElementById('soc-pseudo').value||'').trim();
+  const v=document.getElementById('soc-visible').checked;
+  if(!/^[\w .\-]{3,20}$/.test(p)){alert('Pseudo : 3 à 20 caractères (lettres, chiffres, espace, . _ -).');return}
+  const data=getUserData();
+  data.social={pseudo:p,visible:v};
+  await saveUserData(data);
+  try{await socPublier()}catch(e){alert('Profil public non publié : '+e.message)}
+  soc.public=null;
+  renderCommu();
+}
+function socProfilHTML(){
+  const P=socProfil();
+  return '<div class="soc-profil">'
+    +'<label>Ton pseudo<input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Jedusor"/></label>'
+    +'<label class="soc-ck"><input type="checkbox" id="soc-visible"'+(P.visible?' checked':'')+'/> Apparaître dans le classement</label>'
+    +'<button type="button" onclick="socEnregistrerProfil()">Enregistrer</button>'
+    +'<em>Ton email n’est jamais montré. Seuls ton pseudo, tes posts et — si tu coches — tes statistiques résumées sont visibles.</em>'
+    +'</div>';
+}
+function socOnglet(t){soc.onglet=t;renderCommu()}
+function socDate(ms){
+  const d=new Date(Number(ms)||0);
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+async function socChargerPosts(){
+  soc.erreur='';
+  try{
+    const F=window.fbFns;
+    const snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts'),F.orderBy('cree','desc'),F.limit(50)));
+    const l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+    soc.posts=l;
+  }catch(e){soc.erreur=e.code==='permission-denied'?'permission-denied':(e.message||'Erreur')}
+  renderCommu();
+}
+async function socChargerPublic(){
+  soc.erreur='';
+  await socPublier().catch(function(){});
+  try{
+    const F=window.fbFns;
+    const snap=await F.getDocs(F.collection(window.fbDb,'public'));
+    const l=[]; snap.forEach(function(x){l.push(Object.assign({uid:x.id},x.data()))});
+    soc.public=l;
+  }catch(e){soc.erreur=e.code==='permission-denied'?'permission-denied':(e.message||'Erreur')}
+  renderCommu();
+}
+async function socChargerSignaux(){
+  if(!adminAutorise())return;
+  try{
+    const F=window.fbFns;
+    const snap=await F.getDocs(F.collection(window.fbDb,'reports'));
+    const l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+    soc.signaux=l;
+  }catch(_){soc.signaux=[]}
+  renderCommu();
+}
+/* Une capture de 4 Mo ne tient pas dans un document Firestore (1 Mo) :
+   on la redessine en JPEG, d'abord en baissant la qualité, puis la taille,
+   jusqu'à passer sous 900 Ko. Un graphique reste lisible bien avant. */
+function socCompresser(f){
+  return new Promise(function(ok,ko){
+    const url=URL.createObjectURL(f), im=new Image();
+    im.onload=function(){
+      URL.revokeObjectURL(url);
+      var w=im.naturalWidth, h=im.naturalHeight, q=.85;
+      if(w>1600){h=Math.round(h*1600/w);w=1600}
+      const c=document.createElement('canvas');
+      for(var k=0;k<10;k++){
+        c.width=w;c.height=h;
+        const x=c.getContext('2d');
+        x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+        const out=c.toDataURL('image/jpeg',q);
+        if(out.length<900000)return ok(out);
+        if(q>.56)q-=.1; else {w=Math.round(w*.8);h=Math.round(h*.8)}
+      }
+      ko(new Error('image trop lourde, même compressée'));
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);ko(new Error('image illisible'))};
+    im.src=url;
+  });
+}
+async function socChoisirImage(f){
+  if(!f)return;
+  if(!/^image\//.test(f.type||'')){alert('Seules les images sont acceptées.');return}
+  try{soc.img=await socCompresser(f)}catch(e){alert('Image refusée : '+e.message);return}
+  const t=document.getElementById('soc-texte');
+  const garde=t?t.value:'';
+  renderCommu();
+  const t2=document.getElementById('soc-texte'); if(t2)t2.value=garde;
+}
+function socColler(e){
+  const it=(e.clipboardData&&e.clipboardData.items)||[];
+  for(var k=0;k<it.length;k++){
+    if(it[k].type&&it[k].type.indexOf('image/')===0){e.preventDefault();socChoisirImage(it[k].getAsFile());return}
+  }
+}
+async function socPublierPost(){
+  const P=socProfil();
+  if(!P.pseudo){alert('Choisis d’abord un pseudo, juste au-dessus.');return}
+  const texte=String(document.getElementById('soc-texte').value||'').trim().slice(0,2000);
+  if(!texte&&!soc.img){alert('Ajoute un texte ou un graphique.');return}
+  if(soc.envoi)return;
+  soc.envoi=true;
+  try{
+    const F=window.fbFns;
+    const ref=await F.addDoc(F.collection(window.fbDb,'posts'),{
+      uid:currentUser.uid, pseudo:P.pseudo, texte:texte, img:!!soc.img,
+      cree:Date.now(), votes:{}, nCom:0
+    });
+    if(soc.img)await F.setDoc(F.doc(window.fbDb,'postImg',ref.id),{uid:currentUser.uid,data:soc.img});
+    soc.img=null;
+    document.getElementById('soc-texte').value='';
+  }catch(e){alert('Publication impossible : '+(e.code==='permission-denied'?'règles Firestore pas encore publiées.':e.message))}
+  soc.envoi=false;
+  socChargerPosts();
+}
+function socPost(pid){return (soc.posts||[]).find(function(p){return p.id===pid})}
+async function socVoter(pid,champ,val){
+  const p=socPost(pid); if(!p)return;
+  const me=currentUser.uid;
+  const v=Object.assign({l:false,n:0},(p.votes||{})[me]);
+  if(champ==='l')v.l=!v.l; else v.n=(v.n===val?0:val);
+  p.votes=p.votes||{}; p.votes[me]=v;
+  renderCommu();
+  try{
+    const F=window.fbFns, maj={};
+    maj['votes.'+me]=v;
+    await F.updateDoc(F.doc(window.fbDb,'posts',pid),maj);
+  }catch(e){alert('Vote non enregistré : '+e.message);socChargerPosts()}
+}
+async function socSupprimer(pid){
+  const p=socPost(pid); if(!p)return;
+  if(!confirm('Supprimer ce post'+(p.uid!==currentUser.uid?' de '+p.pseudo:'')+' ?'))return;
+  try{
+    const F=window.fbFns;
+    if(p.img)await F.deleteDoc(F.doc(window.fbDb,'postImg',pid)).catch(function(){});
+    await F.deleteDoc(F.doc(window.fbDb,'posts',pid));
+    (soc.signaux||[]).filter(function(s){return s.pid===pid}).forEach(function(s){
+      F.deleteDoc(F.doc(window.fbDb,'reports',s.id)).catch(function(){});
+    });
+    soc.signaux=(soc.signaux||[]).filter(function(s){return s.pid!==pid});
+    soc.posts=soc.posts.filter(function(x){return x.id!==pid});
+    renderCommu();
+  }catch(e){alert('Suppression impossible : '+e.message)}
+}
+async function socSignaler(pid){
+  const r=prompt('Pourquoi signaler ce post ? (spam, insulte, arnaque…)');
+  if(r===null)return;
+  try{
+    const F=window.fbFns;
+    await F.addDoc(F.collection(window.fbDb,'reports'),{pid:pid,uid:currentUser.uid,raison:String(r).slice(0,300),cree:Date.now()});
+    alert('Merci, le post a été signalé à l’admin.');
+  }catch(e){alert('Signalement impossible : '+e.message)}
+}
+async function socIgnorerSignal(rid){
+  const F=window.fbFns;
+  try{await F.deleteDoc(F.doc(window.fbDb,'reports',rid))}catch(e){alert(e.message);return}
+  soc.signaux=soc.signaux.filter(function(s){return s.id!==rid});
+  renderCommu();
+}
+async function socCommentaires(pid){
+  const box=document.getElementById('soc-com-'+pid);
+  if(!box)return;
+  if(box.classList.toggle('on')===false)return;
+  box.innerHTML='<div class="tv-mu">Chargement…</div>';
+  try{
+    const F=window.fbFns;
+    const snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
+    const l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+    const moi=currentUser.uid, adm=adminAutorise();
+    box.innerHTML=l.map(function(c){
+      return '<div class="soc-c"><b>'+esc(c.pseudo)+'</b><span>'+socDate(c.cree)+'</span>'
+        +((c.uid===moi||adm)?'<button type="button" onclick="socSupprimerCom(\''+pid+'\',\''+c.id+'\')">✗</button>':'')
+        +'<p>'+esc(c.texte)+'</p></div>';
+    }).join('')
+    +'<div class="soc-c-new"><input id="soc-ci-'+pid+'" maxlength="500" placeholder="Ton commentaire…" '
+      +'onkeydown="if(event.key===\'Enter\')socCommenter(\''+pid+'\')"/>'
+      +'<button type="button" onclick="socCommenter(\''+pid+'\')">Envoyer</button></div>';
+  }catch(e){box.innerHTML='<div class="tv-mu">Commentaires illisibles : '+esc(e.message)+'</div>'}
+}
+async function socCommenter(pid){
+  const P=socProfil();
+  if(!P.pseudo){alert('Choisis d’abord un pseudo.');return}
+  const i=document.getElementById('soc-ci-'+pid);
+  const t=String(i&&i.value||'').trim().slice(0,500);
+  if(!t)return;
+  try{
+    const F=window.fbFns;
+    await F.addDoc(F.collection(window.fbDb,'posts',pid,'comments'),{uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:Date.now()});
+    await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(1)}).catch(function(){});
+    const p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
+    const n=document.getElementById('soc-nc-'+pid); if(n&&p)n.textContent=p.nCom;
+    const box=document.getElementById('soc-com-'+pid); if(box)box.classList.remove('on');
+    socCommentaires(pid);
+  }catch(e){alert('Commentaire non envoyé : '+e.message)}
+}
+async function socSupprimerCom(pid,cid){
+  if(!confirm('Supprimer ce commentaire ?'))return;
+  try{
+    const F=window.fbFns;
+    await F.deleteDoc(F.doc(window.fbDb,'posts',pid,'comments',cid));
+    await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(-1)}).catch(function(){});
+    const p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
+    const n=document.getElementById('soc-nc-'+pid); if(n&&p)n.textContent=p.nCom;
+    const box=document.getElementById('soc-com-'+pid); if(box)box.classList.remove('on');
+    socCommentaires(pid);
+  }catch(e){alert(e.message)}
+}
+var socImgCache={};
+async function socImages(){
+  const els=document.querySelectorAll('#soc-host img[data-pid]');
+  for(var k=0;k<els.length;k++){
+    const el=els[k], pid=el.getAttribute('data-pid');
+    if(el.dataset.ok)continue;
+    el.dataset.ok='1';
+    try{
+      if(!socImgCache[pid]){
+        const F=window.fbFns;
+        const s=await F.getDoc(F.doc(window.fbDb,'postImg',pid));
+        const d=s.exists()?String(s.data().data||''):'';
+        socImgCache[pid]=d.indexOf('data:image/')===0?d:'';
+      }
+      if(socImgCache[pid])el.src=socImgCache[pid]; else el.alt='Image indisponible';
+    }catch(_){el.alt='Image indisponible'}
+  }
+}
+function socAgrandir(pid){
+  if(!socImgCache[pid])return;
+  const lb=document.getElementById('soc-lb');
+  lb.querySelector('img').src=socImgCache[pid];
+  lb.classList.add('on');
+}
+function socPostHTML(p){
+  const moi=currentUser.uid, votes=p.votes||{};
+  const mv=votes[moi]||{};
+  const likes=Object.values(votes).filter(function(v){return v&&v.l}).length;
+  const notes=Object.values(votes).map(function(v){return v&&Number(v.n)||0}).filter(Boolean);
+  const moy=notes.length?notes.reduce(function(a,b){return a+b},0)/notes.length:0;
+  var etoiles='';
+  for(var k=1;k<=5;k++)etoiles+='<button type="button" class="'+(k<=(mv.n||0)?'on':'')+'" title="Noter '+k+'/5" onclick="socVoter(\''+p.id+'\',\'n\','+k+')">★</button>';
+  return '<article class="soc-post">'
+    +'<header><b>'+esc(p.pseudo)+'</b><span>'+socDate(p.cree)+'</span></header>'
+    +(p.texte?'<p class="soc-txt">'+esc(p.texte)+'</p>':'')
+    +(p.img?'<img data-pid="'+esc(p.id)+'" alt="Chargement du graphique…" onclick="socAgrandir(\''+p.id+'\')"/>':'')
+    +'<footer>'
+      +'<button type="button" class="soc-like'+(mv.l?' on':'')+'" onclick="socVoter(\''+p.id+'\',\'l\')">♥ '+likes+'</button>'
+      +'<span class="soc-stars">'+etoiles+'<em>'+(notes.length?moy.toFixed(1)+' ('+notes.length+')':'pas encore noté')+'</em></span>'
+      +'<button type="button" onclick="socCommentaires(\''+p.id+'\')">💬 <span id="soc-nc-'+p.id+'">'+(p.nCom||0)+'</span></button>'
+      +'<span class="soc-sp"></span>'
+      +(p.uid!==moi?'<button type="button" class="soc-mini" onclick="socSignaler(\''+p.id+'\')">Signaler</button>':'')
+      +((p.uid===moi||adminAutorise())?'<button type="button" class="soc-mini ko" onclick="socSupprimer(\''+p.id+'\')">Supprimer</button>':'')
+    +'</footer>'
+    +'<div class="soc-com" id="soc-com-'+p.id+'"></div>'
+    +'</article>';
+}
+function socFilHTML(){
+  const aPseudo=!!socProfil().pseudo;
+  var h='<div class="soc-new" onpaste="socColler(event)">'
+    +'<textarea id="soc-texte" maxlength="2000" placeholder="'+(aPseudo?'Ton setup, ton marché, ton résultat… (Ctrl+V pour coller un graphique)':'Choisis un pseudo au-dessus pour publier')+'"'+(aPseudo?'':' disabled')+'></textarea>'
+    +(soc.img?'<div class="soc-prev"><img src="'+soc.img+'" alt=""/><button type="button" onclick="soc.img=null;renderCommu()">✗ Retirer</button></div>':'')
+    +'<div class="soc-new-act">'
+      +'<input type="file" id="soc-file" accept="image/*" style="display:none" onchange="socChoisirImage(this.files[0]);this.value=\'\'"/>'
+      +'<button type="button" onclick="document.getElementById(\'soc-file\').click()"'+(aPseudo?'':' disabled')+'>▣ Ajouter un graphique</button>'
+      +'<button type="button" class="go" onclick="socPublierPost()"'+(aPseudo?'':' disabled')+'>'+(soc.envoi?'Publication…':'Publier')+'</button>'
+    +'</div></div>';
+  if(soc.posts===null)return h+'<div class="tv-mu" style="padding:14px 0">Chargement du fil…</div>';
+  if(!soc.posts.length)return h+'<div class="adm-vide">Aucun post pour l’instant — sois le premier.</div>';
+  return h+soc.posts.map(socPostHTML).join('');
+}
+function socClassementHTML(){
+  if(soc.public===null)return '<div class="tv-mu" style="padding:14px 0">Chargement du classement…</div>';
+  const cles={pay:'Payouts encaissés',fin:'Comptes financés',val:'Challenges validés',taux:'Taux de réussite'};
+  const l=soc.public.filter(function(u){return u.visible&&u.stats}).slice();
+  l.sort(function(a,b){return (Number(b.stats[soc.tri])||0)-(Number(a.stats[soc.tri])||0)});
+  const onglets='<div class="soc-tri">'+Object.keys(cles).map(function(k){
+    return '<button type="button" class="'+(soc.tri===k?'on':'')+'" onclick="soc.tri=\''+k+'\';renderCommu()">'+cles[k]+'</button>';
+  }).join('')+'</div>';
+  if(!l.length)return onglets+'<div class="adm-vide">Personne n’est encore dans le classement. Coche « Apparaître dans le classement » pour ouvrir le bal.</div>';
+  return onglets+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
+    +'<th class="g">#</th><th class="g">Trader</th><th>Payouts</th><th>Financés</th><th>Validés</th><th>Réussite</th></tr></thead><tbody>'
+    +l.map(function(u,i){
+      const S=u.stats, rang=i+1;
+      return '<tr'+(currentUser&&u.uid===currentUser.uid?' class="on"':'')+'>'
+        +'<td class="g soc-rang">'+(rang===1?'🥇':rang===2?'🥈':rang===3?'🥉':rang)+'</td>'
+        +'<td class="g">'+esc(u.pseudo)+'</td>'
+        +'<td class="pos">'+money(S.pay)+'</td>'
+        +'<td>'+(S.fin||0)+'</td><td>'+(S.val||0)+'</td>'
+        +'<td>'+(S.taux==null?'—':S.taux+' %')+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+}
+function socSignauxHTML(){
+  if(!adminAutorise()||!soc.signaux||!soc.signaux.length)return '';
+  return '<div class="adm-err" style="margin-bottom:18px;display:block"><b>⛨ '+soc.signaux.length+' signalement'+(soc.signaux.length>1?'s':'')+'</b>'
+    +soc.signaux.map(function(s){
+      const p=socPost(s.pid);
+      return '<div class="soc-sig"><span>'+(p?'Post de <b>'+esc(p.pseudo)+'</b> — « '+esc(String(p.texte||'').slice(0,80))+' »':'Post déjà supprimé')
+        +'<br/><em>Motif : '+esc(s.raison||'—')+'</em></span>'
+        +(p?'<button type="button" onclick="socSupprimer(\''+s.pid+'\')">Supprimer le post</button>':'')
+        +'<button type="button" onclick="socIgnorerSignal(\''+s.id+'\')">Ignorer</button></div>';
+    }).join('')+'</div>';
+}
+function renderCommu(){
+  const host=document.getElementById('soc-host');
+  if(!host||!currentUser)return;
+  setHTML('soc-profil',socProfilHTML());
+  document.querySelectorAll('.soc-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===soc.onglet)});
+  if(soc.erreur==='permission-denied'){
+    host.innerHTML='<div class="adm-err"><b>Accès refusé par Firestore.</b> Les règles de la Communauté ne sont pas encore publiées dans la console Firebase.'
+      +'<button type="button" onclick="soc.erreur=\'\';soc.posts=null;soc.public=null;renderCommu()">Réessayer</button></div>';
+    return;
+  }
+  if(soc.onglet==='fil'){
+    if(soc.posts===null&&!soc.erreur)socChargerPosts();
+    if(adminAutorise()&&soc.signaux===null)socChargerSignaux();
+    setHTML('soc-signal',socSignauxHTML());
+    const garde=document.getElementById('soc-texte');
+    const txt=garde?garde.value:'';
+    host.innerHTML=socFilHTML();
+    const t=document.getElementById('soc-texte'); if(t&&txt)t.value=txt;
+    socImages();
+  }else{
+    setHTML('soc-signal','');
+    if(soc.public===null&&!soc.erreur)socChargerPublic();
+    host.innerHTML=socClassementHTML();
+  }
+  if(soc.erreur&&soc.erreur!=='permission-denied')host.insertAdjacentHTML('afterbegin','<div class="adm-err">'+esc(soc.erreur)+'</div>');
 }
 
 const B30_EMAILS=['hichemgff@gmail.com'];
