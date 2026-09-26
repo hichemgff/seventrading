@@ -4668,6 +4668,12 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .acc-tv-p{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1.4px;color:var(--gold-lit)}
 .acc-tv b{margin-left:auto;font-weight:400}
 .tv-plot{display:grid;grid-template-columns:58px 1fr;align-items:stretch}
+.tv-niv-plot{grid-template-columns:74px 1fr}
+.tvj-b .tv-niv-plot svg,.tv-niv-plot svg{height:560px}
+.tv-niv-x{position:relative;height:18px;margin-top:4px}
+.tv-niv-x span{position:absolute;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;
+  font-size:9.5px;color:var(--muted);white-space:nowrap}
+@media(max-width:700px){.tvj-b .tv-niv-plot svg,.tv-niv-plot svg{height:420px}}
 .tv-plot-y{position:relative}
 .tv-plot-y span{position:absolute;right:8px;transform:translateY(-50%);
   font-family:'Share Tech Mono',monospace;font-size:8px;color:rgba(186,240,208,0.45);white-space:nowrap}
@@ -13788,20 +13794,39 @@ function tvNiveaux(l,taux){
     return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0};
   const deb=Math.min.apply(null,l.map(function(t){return versSec(t.t0)}));
   const fin=Math.max.apply(null,l.map(function(t){return versSec(t.t1)}));
-  const duree=Math.max(1,fin-deb);
+  // Le temps en tranches de 5 minutes, comme un graphique 5m : la séance
+  // commence et finit sur une bougie entière.
+  const T5=300, deb5=Math.floor(deb/T5)*T5, fin5=Math.ceil((fin+1)/T5)*T5;
+  const duree=Math.max(T5,fin5-deb5);
   const prix=[]; l.forEach(function(t){prix.push(t.ent,t.sor)});
   const pMax=Math.max.apply(null,prix), pMin=Math.min.apply(null,prix);
-  const marge=(pMax-pMin)*0.12||Math.max(1,pMax*0.001);
-  const haut=pMax+marge, bas=pMin-marge, etendue=(haut-bas)||1;
-  const H=220, W=1000;
-  const x=function(s){return (s-deb)/duree*W};
+  // Au moins 200 points visibles, graduation de 20 en 20. Au-delà, le pas
+  // grandit pour garder une dizaine de niveaux lisibles.
+  var bas=pMin-10, haut=pMax+10;
+  if(haut-bas<200){const c=(pMax+pMin)/2;bas=c-100;haut=c+100}
+  const paliers=[20,25,50,100,200,250,500,1000];
+  var pas=paliers[paliers.length-1];
+  for(var q=0;q<paliers.length;q++)if((haut-bas)/paliers[q]<=20){pas=paliers[q];break}
+  bas=Math.floor(bas/pas)*pas; haut=Math.ceil(haut/pas)*pas;
+  const etendue=haut-bas;
+  const H=560, W=1000;
+  const x=function(s){return (s-deb5)/duree*W};
   const y=function(p){return H-(p-bas)/etendue*H};
-  var lignes='', points='', grilles='', etiq='';
-  for(var k=0;k<=4;k++){
-    const v=bas+etendue*k/4, yy=y(v);
+  var lignes='', points='', grilles='', etiq='', etiqX='';
+  for(var v=bas;v<=haut+1e-9;v+=pas){
+    const yy=y(v);
     grilles+='<line x1="0" x2="'+W+'" y1="'+yy.toFixed(2)+'" y2="'+yy.toFixed(2)
-      +'" stroke="rgba(0,255,65,0.09)" stroke-width="1"/>';
-    etiq+='<span style="top:'+(yy/H*100).toFixed(2)+'%">'+tvPrix(v)+'</span>';
+      +'" stroke="rgba(0,255,65,0.09)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    etiq+='<span style="top:'+(yy/H*100).toFixed(2)+'%">'+v.toLocaleString('en-US')+'</span>';
+  }
+  // Une verticale par bougie de 5 min ; une étiquette assez espacée pour se lire.
+  const nb=duree/T5, tous=Math.max(1,Math.ceil(nb/12));
+  const hm=function(s){return String(Math.floor(s/3600)%24).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+  for(var k=0;k<=nb;k++){
+    const s=deb5+k*T5, xx=x(s);
+    grilles+='<line x1="'+xx.toFixed(2)+'" x2="'+xx.toFixed(2)+'" y1="0" y2="'+H
+      +'" stroke="rgba(0,255,65,'+(k%tous===0?'0.08':'0.035')+')" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    if(k%tous===0)etiqX+='<span style="left:'+(xx/W*100).toFixed(2)+'%">'+hm(s)+'</span>';
   }
   l.forEach(function(t,i){
     const xe=x(versSec(t.t0)), xs=x(versSec(t.t1)), ye=y(t.ent), ys=y(t.sor);
@@ -13811,7 +13836,7 @@ function tvNiveaux(l,taux){
       +' data-h="'+esc(t.t0.slice(0,8))+' → '+esc(t.t1.slice(0,8))+'"'
       +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"';
     lignes+='<line class="tv-niv-l" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
-      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85"/>';
+      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85" vector-effect="non-scaling-stroke"/>';
     points+='<circle class="tv-niv" cx="'+xe.toFixed(2)+'" cy="'+ye.toFixed(2)+'" r="5" '
       +'fill="'+col+'" data-typ="ENTRÉE"'+meta+'></circle>'
       +'<circle class="tv-niv" cx="'+xs.toFixed(2)+'" cy="'+ys.toFixed(2)+'" r="5" '
@@ -13819,9 +13844,10 @@ function tvNiveaux(l,taux){
       +'data-typ="SORTIE"'+meta+'></circle>';
   });
   return '<div class="tv-chart-h"><b>Entrées et sorties de la séance</b>'
-      +'<span class="tv-mu">prix contre temps — sans bougies</span></div>'
-    +'<div class="tv-plot"><div class="tv-plot-y">'+etiq+'</div>'
-    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+lignes+points+'</svg></div>';
+      +'<span class="tv-mu">5 min · '+etendue+' pts affichés · pas de '+pas+' pts</span></div>'
+    +'<div class="tv-plot tv-niv-plot"><div class="tv-plot-y">'+etiq+'</div>'
+    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+lignes+points+'</svg>'
+    +'<div></div><div class="tv-niv-x">'+etiqX+'</div></div>';
 }
 /* L'infobulle des barres. Le titre natif du navigateur mettait deux secondes
    a paraitre et ne disait qu'une ligne ; celle-ci suit la souris et donne le
