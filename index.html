@@ -9882,7 +9882,8 @@ function socTradesPartages(){
       const taux=tvTauxFn(pd,acc);
       pd.tv.trades.forEach(function(t){
         if(!t.date||t.date<lim)return;
-        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,tvNet(t,taux),t.sec||0]);
+        // Firestore refuse les tableaux imbriqués : un trade = une chaîne.
+        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,tvNet(t,taux),t.sec||0].join('|'));
       });
     });
   });
@@ -9893,9 +9894,11 @@ async function socPublier(){
   const P=socProfil();
   const { doc, setDoc } = window.fbFns;
   if(P.partage!==false){
-    await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
-      pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(), maj:Date.now()
-    }).catch(function(e){console.error('partage:',e)});
+    try{
+      await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
+        pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(), maj:Date.now()
+      });
+    }catch(e){console.error('partage:',e)}
   }
   if(!P.pseudo)return;
   await setDoc(doc(window.fbDb,'public',currentUser.uid),{
@@ -10267,7 +10270,8 @@ function socComparerHTML(){
   const couleur={}, trades=[];
   us.forEach(function(u,i){
     couleur[u.uid]=SOC_COULEURS[i%SOC_COULEURS.length];
-    (u.jours[iso]||[]).forEach(function(a){
+    (u.jours[iso]||[]).forEach(function(x){
+      const a=String(x).split('|').map(function(v,k){return (k>=2&&k!==4)?Number(v):v});
       trades.push({t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],qui:u.pseudo,uid:u.uid});
     });
   });
@@ -10278,7 +10282,7 @@ function socComparerHTML(){
       return '<option value="'+d+'"'+(d===iso?' selected':'')+'>'+esc(tvJourTxt(d))+' — '+n+' trader'+(n>1?'s':'')+'</option>';
     }).join('')+'</select>';
   const leg='<div class="soc-leg">'+us.map(function(u){
-    const l=u.jours[iso]||[], net=l.reduce(function(s,a){return s+(Number(a[6])||0)},0);
+    const l=u.jours[iso]||[], net=l.reduce(function(s,a){return s+(Number(String(a).split('|')[6])||0)},0);
     return '<span><i style="background:'+couleur[u.uid]+'"></i>'+esc(u.pseudo)
       +' · '+l.length+' trade'+(l.length>1?'s':'')+' · <em class="'+tvCls(net)+'">'+tvSigne(net)+'</em></span>';
   }).join('')+'<span class="tv-mu">● entrée · ○ sortie</span></div>';
