@@ -13949,7 +13949,12 @@ function tvNiveaux(l,taux,o){
       +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"'
       +(t.qui?' data-qui="'+esc(t.qui)+'"':'');
     lignes+='<line class="tv-niv-l" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
-      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85" vector-effect="non-scaling-stroke"/>';
+      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85" vector-effect="non-scaling-stroke"/>'
+      // Une bande invisible et large le long du trade : survoler la ligne
+      // suffit, sans viser le point d'entrée ou de sortie.
+      +'<line class="tv-niv-hit" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
+      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="transparent" stroke-width="14" '
+      +'vector-effect="non-scaling-stroke" style="pointer-events:stroke;cursor:pointer"'+meta+'></line>';
     points+='<circle class="tv-niv" cx="'+xe.toFixed(2)+'" cy="'+ye.toFixed(2)+'" r="5" '
       +'fill="'+col+'" data-typ="ENTRÉE"'+meta+'></circle>'
       +'<circle class="tv-niv" cx="'+xs.toFixed(2)+'" cy="'+ys.toFixed(2)+'" r="5" '
@@ -13968,9 +13973,9 @@ function tvNiveaux(l,taux,o){
 function tvTipTexte(el){
   const n=el.getAttribute('data-net'), c=el.getAttribute('data-cum');
   const cl=function(v){return Number(v)>0?'pos':(Number(v)<0?'neg':'tv-mu')};
-  if(el.classList.contains('tv-niv')){
+  if(el.classList.contains('tv-niv')||el.classList.contains('tv-niv-hit')){
     return (el.getAttribute('data-qui')?'<b>'+esc(el.getAttribute('data-qui'))+'</b>':'')
-      +'<u>Trade n°'+esc(el.getAttribute('data-n'))+' — '+esc(el.getAttribute('data-typ'))+'</u>'
+      +'<u>Trade n°'+esc(el.getAttribute('data-n'))+(el.getAttribute('data-typ')?' — '+esc(el.getAttribute('data-typ')):'')+'</u>'
       +'<i>'+esc(el.getAttribute('data-h'))+' · '+esc(el.getAttribute('data-d'))+'</i>'
       +'<b><span class="tv-sens '+(el.getAttribute('data-s')==='LONG'?'L':'S')+'">'
         +esc(el.getAttribute('data-s'))+'</span> '+esc(el.getAttribute('data-q'))+' contrats</b>'
@@ -13991,7 +13996,7 @@ function tvBrancherTip(){
   tip.id='tv-tip'; tip.className='tv-tip';
   document.body.appendChild(tip);
   document.addEventListener('mousemove',function(e){
-    const el=(e.target&&e.target.closest)?e.target.closest('.tv-bar, .tv-niv'):null;
+    const el=(e.target&&e.target.closest)?e.target.closest('.tv-bar, .tv-niv, .tv-niv-hit'):null;
     if(!el){tip.classList.remove('on');return}
     tip.innerHTML=tvTipTexte(el);
     tip.classList.add('on');
