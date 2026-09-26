@@ -4615,6 +4615,12 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.soc-cmp-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.soc-jour{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
+  padding:9px 12px;border-radius:2px;font-size:13px}
+.soc-leg{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--text)}
+.soc-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.soc-leg em{font-style:normal}
 .soc-sig{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
   border-top:1px solid rgba(229,72,77,.25)}
 .soc-sig span{flex:1;min-width:200px}
@@ -4669,11 +4675,11 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .acc-tv b{margin-left:auto;font-weight:400}
 .tv-plot{display:grid;grid-template-columns:58px 1fr;align-items:stretch}
 .tv-niv-plot{grid-template-columns:74px 1fr}
-.tvj-b .tv-niv-plot svg,.tv-niv-plot svg{height:560px}
+.tvj-b .tv-niv-plot svg,.tv-chart .tv-niv-plot svg{height:560px}
 .tv-niv-x{position:relative;height:18px;margin-top:4px}
 .tv-niv-x span{position:absolute;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;
   font-size:9.5px;color:var(--muted);white-space:nowrap}
-@media(max-width:700px){.tvj-b .tv-niv-plot svg,.tv-niv-plot svg{height:420px}}
+@media(max-width:700px){.tvj-b .tv-niv-plot svg,.tv-chart .tv-niv-plot svg{height:420px}}
 .tv-plot-y{position:relative}
 .tv-plot-y span{position:absolute;right:8px;transform:translateY(-50%);
   font-family:'Share Tech Mono',monospace;font-size:8px;color:rgba(186,240,208,0.45);white-space:nowrap}
@@ -5410,6 +5416,7 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
     <div class="soc-tabs">
       <button type="button" data-t="fil" onclick="socOnglet('fil')">Fil des graphiques</button>
       <button type="button" data-t="classement" onclick="socOnglet('classement')">Classement</button>
+      <button type="button" data-t="comparer" onclick="socOnglet('comparer')">Comparer les séances</button>
     </div>
     <div id="soc-host"></div>
   </div>
@@ -8719,7 +8726,7 @@ function switchView(view){
     renderAdmin();
   }
   else if(view==='commu'){
-    soc.posts=null;soc.public=null;soc.signaux=null;soc.erreur='';
+    soc.posts=null;soc.public=null;soc.signaux=null;soc.partage=null;soc.erreur='';
     renderCommu();
   }
 }
@@ -9843,7 +9850,7 @@ function renderAdmin(){
    L'image est à part pour que charger le fil ne télécharge pas cinquante
    images d'un coup : chacune se lit quand son post s'affiche. Pas de
    Firebase Storage : il exige le plan payant, Firestore suffit sous 1 Mo. */
-var soc={onglet:'fil',posts:null,public:null,tri:'pay',erreur:'',img:null,envoi:false,signaux:null};
+var soc={onglet:'fil',partage:null,jourCmp:'',posts:null,public:null,tri:'pay',erreur:'',img:null,envoi:false,signaux:null};
 function socProfil(){
   const d=getUserData()||{};
   return d.social||{pseudo:'',visible:false};
@@ -9862,11 +9869,35 @@ function socStats(d){
     taux:(val+cra)?Math.round(val/(val+cra)*100):null
   };
 }
+/* Les trades partagés pour la comparaison : visibles d'office, un réglage
+   « partage:false » les retire. Format compact — un document Firestore
+   plafonne à 1 Mo — et seulement les 120 derniers jours. */
+function socTradesPartages(){
+  const d=getUserData()||{}, jours={};
+  const lim=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
+  Object.keys(d.accounts||{}).forEach(function(k){
+    const acc=d.accounts[k];
+    ['challenge','funded'].forEach(function(ph){
+      const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+      const taux=tvTauxFn(pd,acc);
+      pd.tv.trades.forEach(function(t){
+        if(!t.date||t.date<lim)return;
+        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,tvNet(t,taux),t.sec||0]);
+      });
+    });
+  });
+  return jours;
+}
 async function socPublier(){
   if(!currentUser||adminVueActive())return;
   const P=socProfil();
-  if(!P.pseudo)return;
   const { doc, setDoc } = window.fbFns;
+  if(P.partage!==false){
+    await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
+      pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(), maj:Date.now()
+    }).catch(function(e){console.error('partage:',e)});
+  }
+  if(!P.pseudo)return;
   await setDoc(doc(window.fbDb,'public',currentUser.uid),{
     pseudo:P.pseudo, visible:!!P.visible, stats:socStats(getUserData()||{}), maj:Date.now()
   });
@@ -9876,7 +9907,8 @@ async function socEnregistrerProfil(){
   const v=document.getElementById('soc-visible').checked;
   if(!/^[\w .\-]{3,20}$/.test(p)){alert('Pseudo : 3 à 20 caractères (lettres, chiffres, espace, . _ -).');return}
   const data=getUserData();
-  data.social={pseudo:p,visible:v};
+  data.social={pseudo:p,visible:v,partage:document.getElementById('soc-partage').checked};
+  if(!data.social.partage)await window.fbFns.deleteDoc(window.fbFns.doc(window.fbDb,'partage',currentUser.uid)).catch(function(){});
   await saveUserData(data);
   try{await socPublier()}catch(e){alert('Profil public non publié : '+e.message)}
   soc.public=null;
@@ -9887,8 +9919,9 @@ function socProfilHTML(){
   return '<div class="soc-profil">'
     +'<label>Ton pseudo<input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Jedusor"/></label>'
     +'<label class="soc-ck"><input type="checkbox" id="soc-visible"'+(P.visible?' checked':'')+'/> Apparaître dans le classement</label>'
+    +'<label class="soc-ck"><input type="checkbox" id="soc-partage"'+(P.partage!==false?' checked':'')+'/> Partager mes trades (comparaison)</label>'
     +'<button type="button" onclick="socEnregistrerProfil()">Enregistrer</button>'
-    +'<em>Ton email n’est jamais montré. Seuls ton pseudo, tes posts et — si tu coches — tes statistiques résumées sont visibles.</em>'
+    +'<em>Ton email n’est jamais montré. Sont visibles : ton pseudo, tes posts, tes trades importés (heure, prix, résultat — décochable) et, si tu coches, tes statistiques résumées.</em>'
     +'</div>';
 }
 function socOnglet(t){soc.onglet=t;renderCommu()}
@@ -10191,12 +10224,72 @@ function renderCommu(){
     host.innerHTML=socFilHTML();
     const t=document.getElementById('soc-texte'); if(t&&txt)t.value=txt;
     socImages();
+  }else if(soc.onglet==='comparer'){
+    setHTML('soc-signal','');
+    if(soc.partage===null&&!soc.erreur)socChargerPartage();
+    host.innerHTML=socComparerHTML();
   }else{
     setHTML('soc-signal','');
     if(soc.public===null&&!soc.erreur)socChargerPublic();
     host.innerHTML=socClassementHTML();
   }
   if(soc.erreur&&soc.erreur!=='permission-denied')host.insertAdjacentHTML('afterbegin','<div class="adm-err">'+esc(soc.erreur)+'</div>');
+}
+
+/* ── Comparer les séances : les trades de plusieurs traders, le même jour,
+   sur le même graphique. Une couleur par trader ; point plein = entrée,
+   anneau = sortie. ── */
+const SOC_COULEURS=['#4FC3F7','#FFB74D','#BA68C8','#F06292','#AED581','#FFD54F','#4DB6AC','#E57373'];
+async function socChargerPartage(){
+  soc.erreur='';
+  await socPublier().catch(function(){});
+  try{
+    const F=window.fbFns;
+    const snap=await F.getDocs(F.collection(window.fbDb,'partage'));
+    const l=[]; snap.forEach(function(x){l.push(Object.assign({uid:x.id},x.data()))});
+    soc.partage=l;
+  }catch(e){soc.erreur=e.code==='permission-denied'?'permission-denied':(e.message||'Erreur')}
+  renderCommu();
+}
+function socComparerHTML(){
+  if(soc.partage===null)return '<div class="tv-mu" style="padding:14px 0">Chargement des séances…</div>';
+  const parJour={};
+  soc.partage.forEach(function(u){
+    Object.keys(u.jours||{}).forEach(function(iso){
+      if((u.jours[iso]||[]).length)(parJour[iso]=parJour[iso]||[]).push(u);
+    });
+  });
+  const dates=Object.keys(parJour).sort().reverse();
+  if(!dates.length)return '<div class="adm-vide">Aucune séance partagée pour l’instant. Les trades importés depuis un CSV Tradovate apparaîtront ici.</div>';
+  const communes=dates.filter(function(iso){return parJour[iso].length>=2});
+  if(!soc.jourCmp||!parJour[soc.jourCmp])soc.jourCmp=communes[0]||dates[0];
+  const iso=soc.jourCmp, us=parJour[iso];
+  const couleur={}, trades=[];
+  us.forEach(function(u,i){
+    couleur[u.uid]=SOC_COULEURS[i%SOC_COULEURS.length];
+    (u.jours[iso]||[]).forEach(function(a){
+      trades.push({t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],qui:u.pseudo,uid:u.uid});
+    });
+  });
+  trades.sort(function(a,b){return String(a.t0).localeCompare(String(b.t0))});
+  const sel='<select class="soc-jour" onchange="soc.jourCmp=this.value;renderCommu()">'
+    +dates.map(function(d){
+      const n=parJour[d].length;
+      return '<option value="'+d+'"'+(d===iso?' selected':'')+'>'+esc(tvJourTxt(d))+' — '+n+' trader'+(n>1?'s':'')+'</option>';
+    }).join('')+'</select>';
+  const leg='<div class="soc-leg">'+us.map(function(u){
+    const l=u.jours[iso]||[], net=l.reduce(function(s,a){return s+(Number(a[6])||0)},0);
+    return '<span><i style="background:'+couleur[u.uid]+'"></i>'+esc(u.pseudo)
+      +' · '+l.length+' trade'+(l.length>1?'s':'')+' · <em class="'+tvCls(net)+'">'+tvSigne(net)+'</em></span>';
+  }).join('')+'<span class="tv-mu">● entrée · ○ sortie</span></div>';
+  tvBrancherTip();
+  return '<div class="soc-cmp-hd">'+sel
+      +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
+    +'</div>'+leg
+    +'<div class="tv-chart">'+tvNiveaux(trades,0,{
+      titre:'Séance du '+tvJourTxt(iso),
+      col:function(t){return couleur[t.uid]}
+    })+'</div>';
 }
 
 const B30_EMAILS=['hichemgff@gmail.com'];
@@ -13788,8 +13881,9 @@ function tvCourbe(trades,taux,titre,val){
    Sans bougies — Tradovate ne les exporte pas, TradingView les réserve à
    ses abonnés — mais l'axe des prix et celui du temps, eux, viennent bien
    du relevé réel : c'est le graphique qu'on peut construire sans rien payer. */
-function tvNiveaux(l,taux){
+function tvNiveaux(l,taux,o){
   if(!l.length)return '';
+  o=o||{};
   const versSec=function(h){const m=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h||''));
     return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0};
   const deb=Math.min.apply(null,l.map(function(t){return versSec(t.t0)}));
@@ -13830,11 +13924,12 @@ function tvNiveaux(l,taux){
   }
   l.forEach(function(t,i){
     const xe=x(versSec(t.t0)), xs=x(versSec(t.t1)), ye=y(t.ent), ys=y(t.sor);
-    const net=tvNet(t,taux), col=net>=0?'#3DFF88':'#FF2A6D';
+    const net=tvNet(t,taux), col=o.col?o.col(t):(net>=0?'#3DFF88':'#FF2A6D');
     const meta=' data-n="'+(i+1)+'" data-s="'+(t.sens==='L'?'LONG':'SHORT')+'" data-q="'+t.qty+'"'
       +' data-e="'+tvPrix(t.ent)+'" data-x="'+tvPrix(t.sor)+'"'
       +' data-h="'+esc(t.t0.slice(0,8))+' → '+esc(t.t1.slice(0,8))+'"'
-      +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"';
+      +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"'
+      +(t.qui?' data-qui="'+esc(t.qui)+'"':'');
     lignes+='<line class="tv-niv-l" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
       +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85" vector-effect="non-scaling-stroke"/>';
     points+='<circle class="tv-niv" cx="'+xe.toFixed(2)+'" cy="'+ye.toFixed(2)+'" r="5" '
@@ -13843,7 +13938,7 @@ function tvNiveaux(l,taux){
       +'fill="rgba(0,0,0,0.7)" stroke="'+col+'" stroke-width="2" '
       +'data-typ="SORTIE"'+meta+'></circle>';
   });
-  return '<div class="tv-chart-h"><b>Entrées et sorties de la séance</b>'
+  return '<div class="tv-chart-h"><b>'+esc(o.titre||'Entrées et sorties de la séance')+'</b>'
       +'<span class="tv-mu">5 min</span></div>'
     +'<div class="tv-plot tv-niv-plot"><div class="tv-plot-y">'+etiq+'</div>'
     +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+lignes+points+'</svg>'
@@ -13856,7 +13951,8 @@ function tvTipTexte(el){
   const n=el.getAttribute('data-net'), c=el.getAttribute('data-cum');
   const cl=function(v){return Number(v)>0?'pos':(Number(v)<0?'neg':'tv-mu')};
   if(el.classList.contains('tv-niv')){
-    return '<u>Trade n°'+esc(el.getAttribute('data-n'))+' — '+esc(el.getAttribute('data-typ'))+'</u>'
+    return (el.getAttribute('data-qui')?'<b>'+esc(el.getAttribute('data-qui'))+'</b>':'')
+      +'<u>Trade n°'+esc(el.getAttribute('data-n'))+' — '+esc(el.getAttribute('data-typ'))+'</u>'
       +'<i>'+esc(el.getAttribute('data-h'))+' · '+esc(el.getAttribute('data-d'))+'</i>'
       +'<b><span class="tv-sens '+(el.getAttribute('data-s')==='LONG'?'L':'S')+'">'
         +esc(el.getAttribute('data-s'))+'</span> '+esc(el.getAttribute('data-q'))+' contrats</b>'
