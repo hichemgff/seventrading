@@ -13777,12 +13777,66 @@ function tvCourbe(trades,taux,titre,val){
     +'<div class="tv-plot"><div class="tv-plot-y">'+etiq+'</div>'
     +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+barres+'</svg></div>';
 }
+/* Le prix contre le temps : à quelle heure et à quel niveau chaque trade
+   est entré et sorti, relié par une ligne verte ou rouge selon son résultat.
+   Sans bougies — Tradovate ne les exporte pas, TradingView les réserve à
+   ses abonnés — mais l'axe des prix et celui du temps, eux, viennent bien
+   du relevé réel : c'est le graphique qu'on peut construire sans rien payer. */
+function tvNiveaux(l,taux){
+  if(!l.length)return '';
+  const versSec=function(h){const m=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h||''));
+    return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0};
+  const deb=Math.min.apply(null,l.map(function(t){return versSec(t.t0)}));
+  const fin=Math.max.apply(null,l.map(function(t){return versSec(t.t1)}));
+  const duree=Math.max(1,fin-deb);
+  const prix=[]; l.forEach(function(t){prix.push(t.ent,t.sor)});
+  const pMax=Math.max.apply(null,prix), pMin=Math.min.apply(null,prix);
+  const marge=(pMax-pMin)*0.12||Math.max(1,pMax*0.001);
+  const haut=pMax+marge, bas=pMin-marge, etendue=(haut-bas)||1;
+  const H=220, W=1000;
+  const x=function(s){return (s-deb)/duree*W};
+  const y=function(p){return H-(p-bas)/etendue*H};
+  var lignes='', points='', grilles='', etiq='';
+  for(var k=0;k<=4;k++){
+    const v=bas+etendue*k/4, yy=y(v);
+    grilles+='<line x1="0" x2="'+W+'" y1="'+yy.toFixed(2)+'" y2="'+yy.toFixed(2)
+      +'" stroke="rgba(0,255,65,0.09)" stroke-width="1"/>';
+    etiq+='<span style="top:'+(yy/H*100).toFixed(2)+'%">'+tvPrix(v)+'</span>';
+  }
+  l.forEach(function(t,i){
+    const xe=x(versSec(t.t0)), xs=x(versSec(t.t1)), ye=y(t.ent), ys=y(t.sor);
+    const net=tvNet(t,taux), col=net>=0?'#3DFF88':'#FF2A6D';
+    const meta=' data-n="'+(i+1)+'" data-s="'+(t.sens==='L'?'LONG':'SHORT')+'" data-q="'+t.qty+'"'
+      +' data-e="'+tvPrix(t.ent)+'" data-x="'+tvPrix(t.sor)+'"'
+      +' data-h="'+esc(t.t0.slice(0,8))+' → '+esc(t.t1.slice(0,8))+'"'
+      +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"';
+    lignes+='<line class="tv-niv-l" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
+      +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85"/>';
+    points+='<circle class="tv-niv" cx="'+xe.toFixed(2)+'" cy="'+ye.toFixed(2)+'" r="5" '
+      +'fill="'+col+'" data-typ="ENTRÉE"'+meta+'></circle>'
+      +'<circle class="tv-niv" cx="'+xs.toFixed(2)+'" cy="'+ys.toFixed(2)+'" r="5" '
+      +'fill="rgba(0,0,0,0.7)" stroke="'+col+'" stroke-width="2" '
+      +'data-typ="SORTIE"'+meta+'></circle>';
+  });
+  return '<div class="tv-chart-h"><b>Entrées et sorties de la séance</b>'
+      +'<span class="tv-mu">prix contre temps — sans bougies</span></div>'
+    +'<div class="tv-plot"><div class="tv-plot-y">'+etiq+'</div>'
+    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+lignes+points+'</svg></div>';
+}
 /* L'infobulle des barres. Le titre natif du navigateur mettait deux secondes
    a paraitre et ne disait qu'une ligne ; celle-ci suit la souris et donne le
    trade en entier — ce qu'il a rapporte, et ou en etait le compte apres lui. */
 function tvTipTexte(el){
   const n=el.getAttribute('data-net'), c=el.getAttribute('data-cum');
   const cl=function(v){return Number(v)>0?'pos':(Number(v)<0?'neg':'tv-mu')};
+  if(el.classList.contains('tv-niv')){
+    return '<u>Trade n°'+esc(el.getAttribute('data-n'))+' — '+esc(el.getAttribute('data-typ'))+'</u>'
+      +'<i>'+esc(el.getAttribute('data-h'))+' · '+esc(el.getAttribute('data-d'))+'</i>'
+      +'<b><span class="tv-sens '+(el.getAttribute('data-s')==='LONG'?'L':'S')+'">'
+        +esc(el.getAttribute('data-s'))+'</span> '+esc(el.getAttribute('data-q'))+' contrats</b>'
+      +'<i>'+esc(el.getAttribute('data-e'))+' → '+esc(el.getAttribute('data-x'))+'</i>'
+      +'<s class="'+cl(n)+'">'+tvSigne(Number(n))+'</s>';
+  }
   return '<u>Trade n°'+esc(el.getAttribute('data-n'))+'</u>'
     +'<i>'+esc(el.getAttribute('data-h'))+' · '+esc(el.getAttribute('data-d'))+'</i>'
     +'<b><span class="tv-sens '+(el.getAttribute('data-s')==='LONG'?'L':'S')+'">'
@@ -13797,7 +13851,7 @@ function tvBrancherTip(){
   tip.id='tv-tip'; tip.className='tv-tip';
   document.body.appendChild(tip);
   document.addEventListener('mousemove',function(e){
-    const el=(e.target&&e.target.closest)?e.target.closest('.tv-bar'):null;
+    const el=(e.target&&e.target.closest)?e.target.closest('.tv-bar, .tv-niv'):null;
     if(!el){tip.classList.remove('on');return}
     tip.innerHTML=tvTipTexte(el);
     tip.classList.add('on');
@@ -13996,12 +14050,14 @@ function tvJourCarnet(i,d){
         +tvCadrans(R)
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
+        +'<div class="tv-chart">'+tvNiveaux(l,taux)+'</div>'
         +tvTable(l,taux)
       +'</div>'
     : '';
   // Le bouton d'effacement est un frère du dépliant, pas son enfant : un
   // bouton dans un bouton n'est pas du HTML valide, et le clic de l'un
   // déclencherait l'autre.
+  tvBrancherTip();
   return '<div class="tvj'+(ouvert?' on':'')+'">'
     +'<div class="tvj-hd">'
       +'<button type="button" class="tvj-h" onclick="event.stopPropagation();tvJourPlier('+i+')">'
