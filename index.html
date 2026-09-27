@@ -4686,6 +4686,7 @@ body.cine-actif{overflow:hidden}
 .mv{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden}
 .mv canvas{display:block;width:100%;height:320px}
 .mv-verdict{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1px;color:var(--gold-lit);margin:12px 0}
+.coach-c em a{color:var(--gold-lit)}
 .mv-s{width:80px;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);padding:2px 5px;border-radius:2px;font-family:'Share Tech Mono',monospace}
 .rw{position:fixed;inset:0;z-index:18000;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:background .3s}
 .rw.on{background:rgba(0,0,0,.8);pointer-events:auto}
@@ -11597,10 +11598,36 @@ function radarHTML(d){
 }
 /* ═══ 18 · LE MULTIVERS — 1000 carrières possibles tirées de tes vraies journées ═══ */
 var mvCache=null;
+/* Le risque de cramer se mesure compte par compte, comme la prop firm le
+   mesure : des séances d'un seul compte, sur la vie d'un compte, contre la
+   perte max de la prop firm. Additionner tous les comptes du jour et
+   regarder toute la carrière d'un bloc gonflait le risque vers 100 %. */
+function mvRisqueCompte(d,seuilForce){
+  const accs=Object.values(d.accounts||{}), pool=[], vies=[], pertes=[];
+  accs.forEach(function(a){
+    var n=0;
+    ['challenge','funded'].forEach(function(ph){
+      ((a[ph]&&a[ph].days)||[]).forEach(function(x){const v=Number(x.pl)||0;if(x.date&&v){pool.push(v);n++}});
+    });
+    if(n)vies.push(n);
+    pertes.push(coachPerteMax(d,a).v);
+  });
+  if(pool.length<5)return null;
+  pertes.sort(function(a,b){return a-b});
+  const seuil=Number(seuilForce)||pertes[Math.floor(pertes.length/2)]||2000;
+  const H=Math.max(5,Math.round(vies.reduce(function(s,v){return s+v},0)/Math.max(1,vies.length)));
+  var tombes=0; const N=1000;
+  for(var u=0;u<N;u++){
+    var c=0,pk=0;
+    for(var i=0;i<H;i++){c+=pool[Math.floor(Math.random()*pool.length)];if(c>pk)pk=c;if(pk-c>=seuil){tombes++;break}}
+  }
+  return {p:tombes/N,seuil:seuil,H:H,n:pool.length,auto:!seuilForce};
+}
 function mvCalc(d){
   const J=pcPnlJours(d), ks=Object.keys(J).sort(), v=ks.map(function(k){return J[k]});
   if(v.length<5)return null;
-  const seuil=Number((d.multivers&&d.multivers.seuil)||2000), N=1000, univ=[];
+  const RC=mvRisqueCompte(d,d.multivers&&d.multivers.seuil);
+  const seuil=RC?RC.seuil:2000, N=1000, univ=[];
   for(var u=0;u<N;u++){
     var c=0,pk=0,dd=0; const path=[0];
     for(var i=0;i<v.length;i++){c+=v[Math.floor(Math.random()*v.length)];if(c>pk)pk=c;if(pk-c>dd)dd=pk-c;path.push(c)}
@@ -11611,7 +11638,7 @@ function mvCalc(d){
   const q=function(p){return fins[Math.min(N-1,Math.floor(p*N))]};
   return {univ:univ,reel:reel,finR:c,ddR:ddR,n:v.length,seuil:seuil,
     pos:univ.filter(function(x){return x.fin>0}).length/N,
-    crame:univ.filter(function(x){return x.dd>=seuil}).length/N,
+    crame:RC?RC.p:0,rc:RC,
     rang:fins.filter(function(f){return f<c}).length/N,
     q05:q(.05),q50:q(.5),q95:q(.95)};
 }
@@ -11627,12 +11654,15 @@ function mvHTML(d){
     +'<div class="coach-3">'
       +'<div class="coach-c"><span>Ton résultat réel</span><b class="'+tvCls(M.finR)+'">'+tvSigne(M.finR)+'</b><em>mieux que '+Math.round(M.rang*100)+' % des univers</em></div>'
       +'<div class="coach-c"><span>Fourchette des univers</span><b>'+tvSigne(M.q05)+' → '+tvSigne(M.q95)+'</b><em>90 % des carrières possibles · médiane '+tvSigne(M.q50)+'</em></div>'
-      +'<div class="coach-c"><span>Risque de cramer</span><b class="'+(M.crame>.3?'neg':'')+'">'+Math.round(M.crame*100)+' %</b>'
-        +'<em>univers où la chute depuis un sommet dépasse <input class="mv-s" type="number" min="100" step="100" value="'+M.seuil+'" onchange="mvSeuil(this.value)"/> $</em></div>'
+      +'<div class="coach-c"><span>Risque de cramer un compte</span><b class="'+(M.crame>.3?'neg':'')+'">'+Math.round(M.crame*100)+' %</b>'
+        +'<em>'+(M.rc?'sur '+M.rc.H+' séances (la vie moyenne de tes comptes), part des comptes dont la chute depuis leur plus haut atteint la perte max de '
+          +'<input class="mv-s" type="number" min="100" step="100" value="'+M.seuil+'" onchange="mvSeuil(this.value)"/> $'
+          +(M.rc.auto?' (tirée de ton catalogue)':' (saisie à la main · <a href="#" onclick="mvSeuil(0);return false">revenir au catalogue</a>)'):'—')+'</em></div>'
     +'</div>'
-    +'<div class="st-leg">1 000 carrières tirées au sort dans tes '+M.n+' vraies journées (avec remise), chacune de même longueur que la tienne. Ta vraie courbe est en blanc.</div>';
+    +'<div class="st-leg">Courbe : 1 000 carrières tirées au sort dans tes '+M.n+' vraies journées (tous comptes), de même longueur que la tienne ; ta vraie courbe est en blanc. '
+    +'Risque de cramer : 1 000 comptes simulés à partir des séances d’un seul compte'+(M.rc?' ('+M.rc.n+' séances de compte)':'')+', chute mesurée depuis le plus haut du compte.</div>';
 }
-async function mvSeuil(v){const d=getUserData();d.multivers={seuil:parseFloat(v)||2000};await saveUserData(d);renderStats()}
+async function mvSeuil(v){const d=getUserData();const n=parseFloat(v)||0;if(n>0)d.multivers={seuil:n};else delete d.multivers;await saveUserData(d);renderStats()}
 function mvDessiner(){
   const c=document.getElementById('mv-c'), M=mvCache; if(!c||!M)return;
   const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
@@ -11644,7 +11674,7 @@ function mvDessiner(){
   const X=function(i){return 10+i/n*(W-20)}, Y=function(v){return H-12-(v-mn)/Math.max(1,mx-mn)*(H-24)};
   x.strokeStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
   M.univ.slice(0,220).forEach(function(u){
-    x.strokeStyle=u.dd>=M.seuil?'rgba(255,42,109,.13)':(u.fin>0?'rgba(61,255,136,.11)':'rgba(255,170,90,.12)');
+    x.strokeStyle=u.fin>0?'rgba(61,255,136,.11)':'rgba(255,42,109,.13)';
     x.beginPath();u.path.forEach(function(v,i){i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))});x.stroke();
   });
   x.strokeStyle='#fff';x.lineWidth=2.5;x.shadowColor='#fff';x.shadowBlur=10;
