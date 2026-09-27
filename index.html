@@ -4668,9 +4668,7 @@ body.cine-actif{overflow:hidden}
 .au-l{font-size:13px;line-height:1.55;color:var(--text);margin:0 0 8px;opacity:0;animation:au-in .5s ease-out forwards}
 .au-l b{color:#FF6B95}
 @keyframes au-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-.gal{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;background:#020206}
-.gal canvas{display:block;width:100%;height:560px}
-@media(max-width:700px){.jg{grid-template-columns:1fr;justify-items:center}.gal canvas{height:420px}}
+@media(max-width:700px){.jg{grid-template-columns:1fr;justify-items:center}}
 .rd{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:20px;align-items:center;border:1px solid var(--hud-border);border-radius:3px;padding:14px;background:rgba(0,0,0,.25)}
 .rd-svg{width:100%;height:auto}
 .rd-ax{font-family:var(--font-ui);font-size:10px;letter-spacing:.8px;fill:var(--muted);text-transform:uppercase}
@@ -4685,15 +4683,6 @@ body.cine-actif{overflow:hidden}
 .rd-row span{flex:1;font-size:12px;color:var(--text)}
 .rd-row b{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--gold-lit)}
 .rd-row em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:11px;min-width:54px;text-align:right}
-.jum-reg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
-.jum-reg label{display:flex;flex-direction:column;gap:6px;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);position:relative}
-.jum-reg input{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);padding:8px 10px;border-radius:2px;font-family:'Share Tech Mono',monospace;font-size:14px;width:150px}
-.jum-reg em{position:absolute;right:10px;bottom:9px;font-style:normal;color:var(--muted)}
-.jum-c{border-color:var(--gold)!important}
-.jum-g{border:1px solid var(--hud-border);border-radius:3px;padding:10px;background:rgba(0,0,0,.25)}
-.jum-g svg{display:block;width:100%;height:200px}
-.jum-r{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;vector-effect:non-scaling-stroke}
-.jum-j{fill:none;stroke:var(--gold-lit);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .mv{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden}
 .mv canvas{display:block;width:100%;height:320px}
 .mv-verdict{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1px;color:var(--gold-lit);margin:12px 0}
@@ -5584,9 +5573,6 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
     <div class="section-title" style="margin-top:30px">Le radar du trader</div>
     <div class="st-leg">Six compétences notées sur 100 à partir de tes trades : ce mois-ci, par-dessus le mois précédent.</div>
     <div id="stats-radar"></div>
-    <div class="section-title" style="margin-top:30px">Ton jumeau numérique</div>
-    <div class="st-leg">Le même toi, qui rejoue tes vrais trades mais respecte tes règles. Modifie-les : il recalcule tout.</div>
-    <div id="stats-jumeau"></div>
     <div class="section-title" style="margin-top:30px">Le multivers</div>
     <div class="st-leg">Talent ou chance ? Tes journées rejouées dans 1 000 ordres et combinaisons différents.</div>
     <div id="stats-mv"></div>
@@ -5730,7 +5716,6 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
       <button type="button" data-t="fil" onclick="socOnglet('fil')">Fil des graphiques</button>
       <button type="button" data-t="classement" onclick="socOnglet('classement')">Classement</button>
       <button type="button" data-t="comparer" onclick="socOnglet('comparer')">Comparer les séances</button>
-      <button type="button" data-t="galaxie" onclick="socOnglet('galaxie')">La planète Jedusor</button>
     </div>
     <div id="soc-host"></div>
   </div>
@@ -10212,7 +10197,6 @@ function socStats(d){
     fin:accs.filter(function(a){return a.phase==='funded'}).length,
     val:val,
     taux:(val+cra)?Math.round(val/(val+cra)*100):null,
-    cra:accs.filter(function(a){return a.state==='blown'}).length,
     jours:socJours(d)
   };
 }
@@ -10595,11 +10579,6 @@ function renderCommu(){
     host.innerHTML=socFilHTML()+socSuccesHTML();
     const t=document.getElementById('soc-texte'); if(t&&txt)t.value=txt;
     socImages();
-  }else if(soc.onglet==='galaxie'){
-    setHTML('soc-signal','');
-    if(soc.public===null&&!soc.erreur)socChargerPublic();
-    host.innerHTML=galHTML();
-    galMonter();
   }else if(soc.onglet==='comparer'){
     setHTML('soc-signal','');
     if(soc.partage===null&&!soc.erreur)socChargerPartage();
@@ -11616,52 +11595,6 @@ function radarHTML(d){
         +(df!=null?'<em class="'+(df>0?'pos':(df<0?'neg':'tv-mu'))+'">'+(df>0?'▲ +':(df<0?'▼ ':'= '))+(df||'')+'</em>':'')+'</div>';
     }).join('')+'</div></div>';
 }
-/* ═══ 9 · LE JUMEAU NUMÉRIQUE — toi, en respectant tes propres règles ═══ */
-function jumReg(d){if(!d.jumeau)d.jumeau={stop:300,max:6,fin:'16:00'};return d.jumeau}
-function jumCalc(d){
-  const R=jumReg(d), fin=coachSec(R.fin||'16:00'), J={};
-  coachTrades(d).forEach(function(t){(J[t.date]=J[t.date]||[]).push(t)});
-  var cr=0,cj=0,mieux=0,pire=0; const pts=[];
-  Object.keys(J).sort().forEach(function(iso){
-    const l=J[iso].slice().sort(function(a,b){return a.s0-b.s0});
-    var reel=0,jum=0,n=0,arret=false;
-    l.forEach(function(t){
-      reel+=t.net;
-      if(arret)return;
-      if(t.s0>=fin||n>=Number(R.max)||jum<=-Number(R.stop)){arret=true;return}
-      jum+=t.net;n++;
-    });
-    cr+=reel;cj+=jum;
-    if(jum>reel+0.005)mieux++; else if(jum<reel-0.005)pire++;
-    pts.push({k:iso,r:cr,j:cj});
-  });
-  return {pts:pts,reel:cr,jum:cj,mieux:mieux,pire:pire,n:pts.length};
-}
-function jumHTML(d){
-  const R=jumReg(d), C=jumCalc(d);
-  const reg='<div class="jum-reg"><label>Stop journalier<input type="number" min="0" step="50" value="'+R.stop+'" onchange="jumMaj(\'stop\',this.value)"/><em>$</em></label>'
-    +'<label>Trades max / jour<input type="number" min="1" step="1" value="'+R.max+'" onchange="jumMaj(\'max\',this.value)"/></label>'
-    +'<label>Pas de trade après<input type="time" value="'+esc(R.fin)+'" onchange="jumMaj(\'fin\',this.value)"/></label></div>';
-  if(!C.n)return reg+'<div class="adm-vide">Ton jumeau a besoin de trades importés pour rejouer tes séances.</div>';
-  const vals=C.pts.map(function(p){return p.r}).concat(C.pts.map(function(p){return p.j}),[0]);
-  const mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
-  const X=function(i){return C.pts.length>1?i/(C.pts.length-1)*1000:500}, Y=function(v){return 190-(v-mn)/Math.max(1,mx-mn)*175};
-  const ln=function(k,cl){return '<polyline class="'+cl+'" points="'+C.pts.map(function(p,i){return X(i).toFixed(1)+','+Y(p[k]).toFixed(1)}).join(' ')+'"/>'};
-  const ec=C.jum-C.reel;
-  return reg+'<div class="coach-3">'
-      +'<div class="coach-c"><span>Toi</span><b class="'+tvCls(C.reel)+'">'+tvSigne(C.reel)+'</b><em>'+C.n+' séances</em></div>'
-      +'<div class="coach-c jum-c"><span>Ton jumeau discipliné</span><b class="'+tvCls(C.jum)+'">'+tvSigne(C.jum)+'</b><em>'+C.mieux+' séances meilleures, '+C.pire+' moins bonnes</em></div>'
-      +'<div class="coach-c"><span>Ce que tes règles valent</span><b class="'+tvCls(ec)+'">'+tvSigne(ec)+'</b><em>'+(ec>0?'à gagner en les respectant':'tes règles actuelles te coûteraient')+'</em></div>'
-    +'</div>'
-    +'<div class="jum-g"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><line x1="0" x2="1000" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(255,255,255,.12)" vector-effect="non-scaling-stroke"/>'
-      +ln('r','jum-r')+ln('j','jum-j')+'</svg>'
-      +'<div class="rd-leg"><span><i class="av"></i>Toi</span><span><i class="ap"></i>Ton jumeau</span></div></div>';
-}
-async function jumMaj(k,v){
-  const d=getUserData(), R=jumReg(d);
-  R[k]=k==='fin'?String(v||'16:00'):(parseFloat(v)||0);
-  await saveUserData(d); renderStats();
-}
 /* ═══ 18 · LE MULTIVERS — 1000 carrières possibles tirées de tes vraies journées ═══ */
 var mvCache=null;
 function mvCalc(d){
@@ -11809,83 +11742,6 @@ function autopsieOuvrir(k){
   requestAnimationFrame(function(){o.classList.add('on')});
 }
 function autopsieFermer(){const o=document.getElementById('au');if(!o)return;o.classList.remove('on');setTimeout(function(){o.remove()},300)}
-/* ═══ 33 · LA PLANÈTE JEDUSOR — la communauté en système solaire ═══
-   Taille = payouts, vitesse = régularité (jours verts), lunes = comptes
-   financés ; une planète s'éteint quand les comptes cramés dépassent les
-   réussites. Les profils visibles dans le classement seulement. */
-var gal={anim:null,pl:[],hover:null};
-function galHTML(){
-  if(soc.public===null)return '<div class="tv-mu" style="padding:14px 0">Chargement de la galaxie…</div>';
-  const l=soc.public.filter(function(u){return u.visible&&u.stats});
-  if(!l.length)return '<div class="adm-vide">La galaxie est vide. Coche « Apparaître dans le classement » pour y faire naître ta planète.</div>';
-  return '<div class="gal"><canvas id="gal-c"></canvas>'
-    +'<div class="cst-leg"><span>taille = payouts</span><span>vitesse = régularité</span><span>lunes = comptes financés</span><span>planète éteinte = plus de comptes cramés que de réussites</span></div></div>';
-}
-function galMonter(){
-  const c=document.getElementById('gal-c'); if(!c)return;
-  const l=soc.public.filter(function(u){return u.visible&&u.stats}).slice().sort(function(a,b){return (b.stats.pay||0)-(a.stats.pay||0)});
-  const mx=Math.max.apply(null,l.map(function(u){return u.stats.pay||0}))||1;
-  gal.pl=l.map(function(u,i){
-    const J=Object.values(u.stats.jours||{}).map(function(x){return Number(x.pnl)||0}).filter(function(v){return v});
-    const reg=J.length?J.filter(function(v){return v>0}).length/J.length:.5;
-    var h=0;for(var k=0;k<u.uid.length;k++)h=(h*31+u.uid.charCodeAt(k))%360;
-    const cra=Number(u.stats.cra)||0, reuss=(Number(u.stats.val)||0)+(Number(u.stats.fin)||0);
-    return {u:u,orb:i,r:5+Math.sqrt((u.stats.pay||0)/mx)*20,v:.05+reg*.3,a0:h/57.3,h:h,
-      lunes:Math.min(8,Number(u.stats.fin)||0),eteinte:cra>reuss,reg:reg,moi:currentUser&&u.uid===currentUser.uid};
-  });
-  if(!c.dataset.ok){
-    c.dataset.ok='1';
-    c.addEventListener('mousemove',function(e){
-      const R=c.getBoundingClientRect(), x=e.clientX-R.left, y=e.clientY-R.top;
-      gal.hover=gal.pl.find(function(p){return p.px!=null&&Math.hypot(p.px-x,p.py-y)<p.r+6})||null;
-      var tp=document.getElementById('gal-tip');
-      if(!gal.hover){if(tp)tp.classList.remove('on');return}
-      if(!tp){tp=document.createElement('div');tp.id='gal-tip';tp.className='tv-tip';document.body.appendChild(tp)}
-      const S=gal.hover.u.stats;
-      tp.innerHTML='<u>'+esc(gal.hover.u.pseudo)+'</u><b>'+money(S.pay||0)+' de payouts</b>'
-        +'<i>'+(S.fin||0)+' financé'+((S.fin||0)>1?'s':'')+' · '+(S.val||0)+' validé'+((S.val||0)>1?'s':'')+(S.cra!=null?' · '+S.cra+' cramé'+(S.cra>1?'s':''):'')+'</i>'
-        +'<i>régularité '+Math.round(gal.hover.reg*100)+' % de jours verts</i>';
-      tp.classList.add('on');tp.style.left=(e.clientX+14)+'px';tp.style.top=(e.clientY-70)+'px';
-    });
-    c.addEventListener('mouseleave',function(){gal.hover=null;const tp=document.getElementById('gal-tip');if(tp)tp.classList.remove('on')});
-  }
-  if(!gal.anim)gal.anim=requestAnimationFrame(galDessiner);
-}
-function galDessiner(ts){
-  const c=document.getElementById('gal-c');
-  if(!c||!c.isConnected||!c.offsetParent){gal.anim=null;return}
-  const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight, tm=(ts||0)/1000;
-  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
-  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
-  x.fillStyle='#020206';x.fillRect(0,0,W,H);
-  const alea=function(n){const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
-  for(var i=0;i<140;i++){x.globalAlpha=.2+.3*Math.abs(Math.sin(tm*.6+i));x.fillStyle='#dfe6ff';x.fillRect(alea(i)*W,alea(i+500)*H,1.2,1.2)}
-  x.globalAlpha=1;
-  const cx=W/2, cy=H/2, n=gal.pl.length, rMax=Math.min(W,H*1.9)/2-30;
-  // Le soleil Jedusor.
-  const s=x.createRadialGradient(cx,cy,0,cx,cy,60);
-  s.addColorStop(0,'rgba(255,240,190,1)');s.addColorStop(.35,'rgba(255,200,80,.9)');s.addColorStop(1,'rgba(255,170,40,0)');
-  x.fillStyle=s;x.beginPath();x.arc(cx,cy,60,0,6.283);x.fill();
-  x.fillStyle='#4a3000';x.font='bold 9px Orbitron,sans-serif';x.textAlign='center';x.fillText('JEDUSOR',cx,cy+3);
-  gal.pl.forEach(function(p){
-    const R=70+(p.orb+1)/(n+1)*(rMax-70), ang=p.a0+tm*p.v;
-    // Orbites en ellipse : un peu de perspective.
-    x.strokeStyle='rgba(255,255,255,.06)';x.beginPath();x.ellipse(cx,cy,R,R*.42,0,0,6.283);x.stroke();
-    const px=cx+Math.cos(ang)*R, py=cy+Math.sin(ang)*R*.42;
-    p.px=px;p.py=py;
-    const col=p.eteinte?'hsl('+p.h+',8%,32%)':'hsl('+p.h+',70%,58%)';
-    if(!p.eteinte){const g=x.createRadialGradient(px,py,0,px,py,p.r*2.4);g.addColorStop(0,'hsla('+p.h+',80%,60%,.35)');g.addColorStop(1,'hsla('+p.h+',80%,60%,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,p.r*2.4,0,6.283);x.fill()}
-    const g2=x.createRadialGradient(px-p.r*.35,py-p.r*.35,0,px,py,p.r);
-    g2.addColorStop(0,p.eteinte?'#666':'#fff');g2.addColorStop(.25,col);g2.addColorStop(1,p.eteinte?'#111':'hsl('+p.h+',60%,18%)');
-    x.fillStyle=g2;x.beginPath();x.arc(px,py,p.r,0,6.283);x.fill();
-    if(p.moi||p===gal.hover){x.strokeStyle=p.moi?'rgba(255,215,90,.9)':'#fff';x.lineWidth=1.5;x.beginPath();x.ellipse(px,py,p.r+7,(p.r+7)*.4,-.3,0,6.283);x.stroke();x.lineWidth=1}
-    for(var m=0;m<p.lunes;m++){const am=tm*(1.4+m*.3)+m*2.1, rm=p.r+6+m*3.2;
-      x.fillStyle='rgba(230,230,240,.85)';x.beginPath();x.arc(px+Math.cos(am)*rm,py+Math.sin(am)*rm*.6,1.6,0,6.283);x.fill()}
-    x.fillStyle=p.eteinte?'rgba(255,255,255,.35)':'rgba(255,255,255,.8)';x.font='10px "Share Tech Mono",monospace';
-    x.fillText(p.u.pseudo,px,py+p.r+14);
-  });
-  gal.anim=requestAnimationFrame(galDessiner);
-}
 /* ═══ LE FILM DE TA CARRIÈRE — la version cinéma, en plein écran ═══
    Une seule toile dessinée à la main : ouverture en vitesse lumière, puis
    ta courbe de P&L qui traverse le temps comme une comète, chaque moment
@@ -18950,7 +18806,6 @@ function renderStats(){
   if(!host)return;
   try{setHTML('stats-rapport',rapHTML(getUserData()||{}))}catch(e){console.error('rapport:',e)}
   try{setHTML('stats-radar',radarHTML(getUserData()||{}))}catch(e){console.error('radar:',e)}
-  try{setHTML('stats-jumeau',jumHTML(getUserData()||{}))}catch(e){console.error('jumeau:',e)}
   try{setHTML('stats-mv',mvHTML(getUserData()||{}));requestAnimationFrame(mvDessiner)}catch(e){console.error('multivers:',e)}
   try{const dd=getUserData()||{};setHTML('stats-cst',cstHTML(dd));cstMonter(dd)}catch(e){console.error('constellation:',e)}
   try{setHTML('stats-mur',murHTML(getUserData()||{}))}catch(e){console.error('mur:',e)}
