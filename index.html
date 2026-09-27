@@ -4490,6 +4490,11 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.riv{border:1px solid var(--hud-border);border-radius:3px;margin:16px 0 4px;background:radial-gradient(ellipse at 85% 60%,rgba(255,213,79,.07),rgba(0,0,0,.35) 60%)}
+.riv-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 0}
+.riv-hd b{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-lit)}
+.riv-hd span{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:var(--muted)}
+.riv canvas{display:block;width:100%;height:190px}
 .cst{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;background:#010104}
 .cst canvas{display:block;width:100%;height:520px;cursor:grab}
 .cst canvas:active{cursor:grabbing}
@@ -4972,6 +4977,7 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
         <div id="h-ech"></div>
       </div>
     </div>
+    <div id="h-riviere"></div>
 
     <!-- La période que lit tout l'accueil : les jalons, l'argent réel, le flux. -->
     <div class="hfil">
@@ -11109,6 +11115,88 @@ function sonEcouter(id){
   if(b)b.textContent='■ Arrêter';
   sonLecture={id:id,bus:bus,fin:setTimeout(function(){sonLecture=null;if(b)b.textContent='♪ Écouter'},l.length*pas*1000+1400)};
 }
+/* ═══ LA RIVIÈRE D'ARGENT — le mois en cours : chaque jour de payout fait
+   couler un filet d'or vers un coffre qui grossit avec le total du mois. ═══ */
+var riv={anim:null,parts:[],src:[],mois:''};
+function rivDonnees(d){
+  const m=todayISO().slice(0,7), jours={};
+  ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){
+    const v=Number(r.amount)||0, iso=String(r.date||'');
+    if(v>0&&iso.slice(0,7)===m){const j=+iso.slice(8,10);jours[j]=(jours[j]||0)+v}
+  });
+  const [a,mo]=m.split('-').map(Number);
+  return {m:m,n:new Date(a,mo,0).getDate(),jours:jours,
+    total:Object.values(jours).reduce(function(s,v){return s+v},0),auj:+todayISO().slice(8,10)};
+}
+function rivHTML(d){
+  const D=rivDonnees(d), nom=new Date(D.m+'-01T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  return '<div class="riv"><div class="riv-hd"><b>La rivière de '+esc(nom)+'</b>'
+    +'<span>'+(D.total?Object.keys(D.jours).length+' jour'+(Object.keys(D.jours).length>1?'s':'')+' de payout':'aucun payout ce mois — le coffre attend')+'</span></div>'
+    +'<canvas id="riv-c"></canvas></div>';
+}
+function rivMonter(d){
+  const c=document.getElementById('riv-c'); if(!c)return;
+  riv.D=rivDonnees(d); riv.parts=[];
+  const cs=getComputedStyle(document.documentElement);
+  riv.or=(cs.getPropertyValue('--gold-lit')||'#FFD54F').trim()||'#FFD54F';
+  if(!riv.anim)riv.anim=requestAnimationFrame(rivDessiner);
+}
+function rivGeo(W,H,D){
+  const l=24, r=W-150, jx=function(j){return l+(j-1)/Math.max(1,D.n-1)*(r-l)};
+  const ref=Math.max(D.total,3000), cw=46+Math.sqrt(D.total/ref)*50;
+  return {jx:jx,top:30,cx:W-78,cy:H/2+12,cw:cw,ch:cw*.72};
+}
+function rivCourbe(G,x0,t){
+  // Une courbe de Bézier du jour (en haut) vers la bouche du coffre.
+  const x1=G.cx-G.cw/2, y1=G.cy-G.ch/2+4, y0=G.top+6;
+  const ax=x0, ay=y0+60, bx=x1-80, by=y1-10, u=1-t;
+  return {x:u*u*u*x0+3*u*u*t*ax+3*u*t*t*bx+t*t*t*x1,y:u*u*u*y0+3*u*u*t*ay+3*u*t*t*by+t*t*t*y1};
+}
+function rivDessiner(ts){
+  const c=document.getElementById('riv-c');
+  if(!c||!c.isConnected||!c.offsetParent){riv.anim=null;return}
+  const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight, D=riv.D;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const G=rivGeo(W,H,D), or=riv.or, tm=(ts||0)/1000;
+  // Les jours du mois, en haut.
+  x.font='9px "Share Tech Mono",monospace'; x.textAlign='center';
+  for(var j=1;j<=D.n;j++){
+    const px=G.jx(j), v=D.jours[j];
+    x.fillStyle=v?or:(j===D.auj?'rgba(255,255,255,.7)':'rgba(255,255,255,.18)');
+    x.beginPath();x.arc(px,G.top,v?4:(j===D.auj?3:1.6),0,6.283);x.fill();
+    if(v||j===1||j===D.n||j===D.auj||j%5===0){x.fillStyle=v?or:'rgba(255,255,255,.35)';x.fillText(j,px,G.top-9)}
+    // Les filets : une source par jour de payout, un débit selon le montant.
+    if(v&&Math.random()<Math.min(.9,.12+v/2500))riv.parts.push({x0:px,t:0,s:.0045+Math.random()*.004,r:1+Math.random()*1.8,v:v});
+  }
+  // Les lits des rivières, en filigrane.
+  Object.keys(D.jours).forEach(function(j){
+    x.strokeStyle='rgba(255,213,79,.08)'; x.lineWidth=2; x.beginPath();
+    for(var t=0;t<=1.001;t+=.05){const p=rivCourbe(G,G.jx(+j),t);t?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}
+    x.stroke();
+  });
+  // Les gouttes d'or.
+  x.shadowColor=or; x.shadowBlur=8; x.fillStyle=or;
+  riv.parts=riv.parts.filter(function(p){
+    p.t+=p.s; if(p.t>=1)return false;
+    const q=rivCourbe(G,p.x0,p.t);
+    x.globalAlpha=Math.min(1,p.t*6)*(1-Math.max(0,p.t-.85)*4);
+    x.beginPath();x.arc(q.x,q.y,p.r,0,6.283);x.fill();
+    return true;
+  });
+  x.globalAlpha=1; x.shadowBlur=0;
+  // Le coffre : il grossit avec le total du mois, et respire doucement.
+  const k=1+.025*Math.sin(tm*2), cw=G.cw*k, ch=G.ch*k, cx=G.cx-cw/2, cy=G.cy-ch/2;
+  const gr=x.createLinearGradient(cx,cy,cx,cy+ch);
+  gr.addColorStop(0,'rgba(255,225,130,.95)');gr.addColorStop(1,'rgba(150,105,25,.95)');
+  x.shadowColor=or; x.shadowBlur=D.total?26:6;
+  x.fillStyle=gr; x.beginPath(); x.roundRect?x.roundRect(cx,cy+ch*.28,cw,ch*.72,5):x.rect(cx,cy+ch*.28,cw,ch*.72); x.fill();
+  x.beginPath(); x.roundRect?x.roundRect(cx-2,cy,cw+4,ch*.34,[8,8,3,3]):x.rect(cx-2,cy,cw+4,ch*.34); x.fill();
+  x.shadowBlur=0; x.fillStyle='rgba(60,40,5,.8)'; x.fillRect(cx+cw/2-4,cy+ch*.26,8,ch*.2);
+  x.fillStyle=D.total?or:'rgba(255,255,255,.4)'; x.font='bold 15px "Share Tech Mono",monospace'; x.textAlign='center';
+  x.fillText(money(D.total),G.cx,cy+ch+22);
+  riv.anim=requestAnimationFrame(rivDessiner);
+}
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
@@ -15661,6 +15749,7 @@ function renderHome(){
   setTxt('h-net-global-lbl',homeFiltre.mode==='tout'?'Bénéfice net global':'Bénéfice net · '+R.label);
   document.getElementById('h-net-global-sub').textContent=money(payP)+' encaissés − '+money(depP)+' dépensés';
   try{setHTML('h-ech',echHTML(data,payP))}catch(e){console.error('echelle:',e)}
+  try{const rh=rivHTML(data);if(riv.html!==rh||!document.getElementById('riv-c')){setHTML('h-riviere',rh);riv.html=rh}rivMonter(data)}catch(e){console.error('riviere:',e)}
 
   paint('h-net-month',netP);
   setTxt('h-net-month-lbl',homeFiltre.mode==='tout'?'Net Global':'Net de la Période');
