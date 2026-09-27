@@ -4615,6 +4615,24 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.sig-portrait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--gold);border-radius:3px;margin-bottom:12px;background:rgba(0,0,0,.25)}
+.sig-portrait span{font-family:var(--font-ui);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.sig-portrait b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--gold-lit);border:1px solid var(--hud-border);padding:5px 10px;border-radius:2px}
+.sig-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-family:'Share Tech Mono',monospace;font-size:11.5px}
+.sig-check em{font-style:normal;font-family:var(--font-ui);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.sig-check .ok{color:#3DFF88}.sig-check .ko{color:#FF2A6D}
+.rap-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.rap-nav b{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text)}
+.rap-nav button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:7px 12px;border-radius:2px;cursor:pointer;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+.rap-nav button.go{border-color:var(--gold);color:var(--gold-lit)}
+.rap-nav button:disabled{opacity:.35;cursor:default}
+.coach-c b i,.coach-c em i{font-style:normal}
+.soc-rp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.soc-rp button{background:transparent;border:1px solid var(--gold);color:var(--gold-lit);font-family:var(--font-ui);
+  font-size:9px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;padding:9px 14px;border-radius:2px;cursor:pointer}
+.soc-rp input[type=range]{flex:1;min-width:180px;accent-color:var(--gold)}
+.soc-rp b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);min-width:110px}
+.soc-rp select{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);padding:7px 8px;border-radius:2px}
 .soc-mb{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
 .soc-mb-c{border:1px solid var(--hud-border);border-radius:3px;padding:12px 14px}
 .soc-mb-h{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
@@ -5327,6 +5345,11 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
     <div class="section-title" style="margin-top:30px">Tes heures</div>
     <div class="st-leg">Ton P&amp;L net par tranche de 15 minutes, selon l'heure d'entrée du trade — tous tes trades Tradovate importés.</div>
     <div id="stats-heures"></div>
+    <div class="section-title" style="margin-top:30px">Le rapport de la semaine</div>
+    <div id="stats-rapport"></div>
+    <div class="section-title" style="margin-top:30px">La signature de tes meilleures journées</div>
+    <div class="st-leg">Ce qui distingue tes meilleures journées de tes pires, mesuré sur tes trades Tradovate.</div>
+    <div id="stats-signature"></div>
   </div>
 </div>
 
@@ -10377,7 +10400,7 @@ function socComparerHTML(){
     });
   });
   trades.sort(function(a,b){return String(a.t0).localeCompare(String(b.t0))});
-  const sel='<select class="soc-jour" onchange="soc.jourCmp=this.value;renderCommu()">'
+  const sel='<select class="soc-jour" onchange="socReplayStop();soc.jourCmp=this.value;renderCommu()">'
     +dates.map(function(d){
       const n=parJour[d].length;
       return '<option value="'+d+'"'+(d===iso?' selected':'')+'>'+esc(tvJourTxt(d))+' — '+n+' trader'+(n>1?'s':'')+'</option>';
@@ -10391,12 +10414,71 @@ function socComparerHTML(){
   return '<div class="soc-cmp-hd">'+sel
       +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
     +'</div>'+leg
-    +'<div class="tv-chart">'+tvNiveaux(trades,0,{
-      titre:'Séance du '+tvJourTxt(iso),
-      col:function(t){return couleur[t.uid]}
-    })+'</div>'
+    +socReplayBarreHTML(trades,iso)
+    +'<div class="tv-chart" id="soc-cmp-chart">'+socCmpChart(trades,iso,couleur)+'</div>'
     +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
     +socConsensusHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur);
+}
+/* Le replay : la séance rejouée minute par minute. Les échelles restent
+   celles de la journée entière ; seuls les trades déjà entrés à l'instant
+   montré apparaissent, ceux encore ouverts n'ont que leur point d'entrée. */
+function socCmpChart(trades,iso,couleur){
+  soc.cmp={trades:trades,iso:iso,couleur:couleur};
+  return tvNiveaux(trades,0,{
+    titre:'Séance du '+tvJourTxt(iso),
+    col:function(t){return couleur[t.uid]},
+    jusqua:(soc.replay&&soc.replay.iso===iso)?soc.replay.t:null
+  });
+}
+function socReplayBornes(trades){
+  const d=Math.min.apply(null,trades.map(function(t){return coachSec(t.t0)}));
+  const f=Math.max.apply(null,trades.map(function(t){return coachSec(t.t1)}));
+  return {d:Math.floor(d/300)*300,f:Math.ceil((f+1)/300)*300};
+}
+function socReplayBarreHTML(trades,iso){
+  const B=socReplayBornes(trades), R=(soc.replay&&soc.replay.iso===iso)?soc.replay:null;
+  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+  return '<div class="soc-rp">'
+    +'<button type="button" id="soc-rp-go" onclick="socReplayJouer()">'+(R&&R.timer?'⏸ Pause':'▶ Rejouer la séance')+'</button>'
+    +'<input type="range" id="soc-rp-t" min="'+B.d+'" max="'+B.f+'" step="30" value="'+(R?R.t:B.f)+'" oninput="socReplayAller(+this.value)"/>'
+    +'<b id="soc-rp-h">'+(R?hm(R.t):'séance entière')+'</b>'
+    +'<select id="soc-rp-v" onchange="soc.vitesse=+this.value">'
+      +[[30,'×1'],[60,'×2'],[150,'×5']].map(function(v){return '<option value="'+v[0]+'"'+((soc.vitesse||30)===v[0]?' selected':'')+'>'+v[1]+'</option>'}).join('')
+    +'</select>'
+    +(R?'<button type="button" onclick="socReplayStop()">✗ Voir tout</button>':'')
+    +'</div>';
+}
+function socReplayMaj(){
+  const C=soc.cmp; if(!C)return;
+  const el=document.getElementById('soc-cmp-chart'); if(el)el.innerHTML=socCmpChart(C.trades,C.iso,C.couleur);
+  const R=soc.replay, h=document.getElementById('soc-rp-h'), t=document.getElementById('soc-rp-t'), g=document.getElementById('soc-rp-go');
+  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+  if(h)h.textContent=R?hm(R.t):'séance entière';
+  if(t&&R)t.value=R.t;
+  if(g)g.textContent=R&&R.timer?'⏸ Pause':'▶ Rejouer la séance';
+}
+function socReplayAller(t){
+  const C=soc.cmp; if(!C)return;
+  if(!soc.replay||soc.replay.iso!==C.iso)soc.replay={iso:C.iso,t:t,timer:null};
+  soc.replay.t=t; socReplayMaj();
+}
+function socReplayJouer(){
+  const C=soc.cmp; if(!C)return;
+  const B=socReplayBornes(C.trades);
+  if(soc.replay&&soc.replay.timer){clearInterval(soc.replay.timer);soc.replay.timer=null;socReplayMaj();return}
+  if(!soc.replay||soc.replay.iso!==C.iso||soc.replay.t>=B.f)soc.replay={iso:C.iso,t:B.d,timer:null};
+  soc.replay.timer=setInterval(function(){
+    const R=soc.replay;
+    if(!R||!document.getElementById('soc-cmp-chart')){if(R&&R.timer)clearInterval(R.timer);if(R)R.timer=null;return}
+    R.t=Math.min(B.f,R.t+(soc.vitesse||30));
+    if(R.t>=B.f){clearInterval(R.timer);R.timer=null}
+    socReplayMaj();
+  },200);
+  socReplayMaj();
+}
+function socReplayStop(){
+  if(soc.replay&&soc.replay.timer)clearInterval(soc.replay.timer);
+  soc.replay=null; renderCommu();
 }
 function socPts(t){return Math.round((t.sor-t.ent)*(t.sens==='L'?1:-1)*100)/100}
 /* La même bougie, deux décisions : les trades de traders différents entrés
@@ -10569,6 +10651,135 @@ document.addEventListener('mousemove',function(e){
   tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-40)+'px';
 });
 
+/* ── La signature de tes meilleures journées ──
+   Une journée = un compte à une date, avec ses trades Tradovate. On compare
+   tes meilleures et tes pires sur quatre mesures, et on en tire un portrait. */
+function sigJournees(d){
+  const m={};
+  coachTrades(d).forEach(function(t){
+    const k=t.cpt+'|'+t.date;
+    (m[k]=m[k]||{cpt:t.cpt,date:t.date,l:[]}).l.push(t);
+  });
+  return Object.values(m).map(function(j){
+    const l=tvFusionner(j.l.map(function(t){return Object.assign({},t,{brut:t.net})}));
+    const s0=l.map(function(t){return coachSec(t.t0)});
+    return {cpt:j.cpt,date:j.date,
+      net:Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100,
+      n:l.length, debut:Math.min.apply(null,s0),
+      clip:l.reduce(function(s,t){return s+t.qty},0)/l.length,
+      duree:l.reduce(function(s,t){return s+(t.sec||0)},0)/l.length,
+      apres16:s0.filter(function(x){return x>=16*3600}).length};
+  });
+}
+function sigCalc(d){
+  const J=sigJournees(d);
+  if(J.length<4)return null;
+  const tri=J.slice().sort(function(a,b){return b.net-a.net}), k=Math.min(10,Math.floor(J.length/2));
+  const moy=function(l,c){return l.reduce(function(s,x){return s+x[c]},0)/l.length};
+  const B=tri.slice(0,k), W=tri.slice(-k);
+  const g={};
+  ['n','debut','clip','duree','apres16','net'].forEach(function(c){g[c]={b:moy(B,c),w:moy(W,c)}});
+  return {k:k,N:J.length,g:g,
+    regles:{n:Math.max(1,Math.ceil(g.n.b)),debut:Math.ceil(g.debut.b/300)*300,
+            clip:Math.max(1,Math.round(g.clip.b)),apres16:Math.round(g.apres16.b)}};
+}
+function sigHM(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}
+function sigHTML(d){
+  const S=sigCalc(d);
+  if(!S)return '<div class="adm-vide">Il faut au moins 4 journées avec des trades Tradovate importés pour dresser ta signature.</div>';
+  const g=S.g, R=S.regles;
+  const lig=function(lbl,b,w,f,mieux){
+    if(mieux&&f(b)===f(w))mieux='pareil';
+    return '<tr><td class="g">'+lbl+'</td><td class="pos">'+f(b)+'</td><td class="neg">'+f(w)+'</td><td class="g tv-mu">'+mieux+'</td></tr>'};
+  return '<div class="sig-portrait"><span>Tes grosses journées, c’est :</span>'
+      +'<b>'+R.n+' trade'+(R.n>1?'s':'')+' max</b><b>premier trade avant '+sigHM(R.debut)+'</b>'
+      +'<b>clip '+R.clip+'</b><b>'+(R.apres16?R.apres16+' trade'+(R.apres16>1?'s':'')+' max après 16h':'aucun trade après 16h')+'</b></div>'
+    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
+      +'<th class="g">Mesure (moyenne)</th><th>Tes '+S.k+' meilleures</th><th>Tes '+S.k+' pires</th><th class="g"></th></tr></thead><tbody>'
+      +lig('P&L de la journée',g.net.b,g.net.w,function(v){return tvSigne(v)},'')
+      +lig('Nombre de trades',g.n.b,g.n.w,function(v){return v.toFixed(1)},g.n.b<g.n.w?'moins de trades quand ça va bien':'plus de trades quand ça va bien')
+      +lig('Premier trade',g.debut.b,g.debut.w,sigHM,g.debut.b<g.debut.w?'tu commences plus tôt':'tu commences plus tard')
+      +lig('Clip moyen',g.clip.b,g.clip.w,function(v){return v.toFixed(1)},g.clip.b<g.clip.w?'plus petit':'plus gros')
+      +lig('Durée moyenne',g.duree.b,g.duree.w,tvDuree,g.duree.b<g.duree.w?'trades plus courts':'trades plus longs')
+      +lig('Trades après 16h',g.apres16.b,g.apres16.w,function(v){return v.toFixed(1)},g.apres16.b<g.apres16.w?'moins de trades tardifs':'plus de trades tardifs')
+    +'</tbody></table></div></div>'
+    +'<div class="st-leg" style="margin-top:8px">Calculé sur tes '+S.N+' journées avec trades importés (une journée = un compte à une date). La même checklist s’affiche dans le carnet de chaque séance.</div>';
+}
+/* La checklist dans le carnet d'une séance : ce jour respecte-t-il la signature ? */
+function sigChecklist(l){
+  const S=sigCalc(getUserData()||{}); if(!S||!l.length)return '';
+  const f=tvFusionner(l.map(function(t){return Object.assign({},t)}));
+  const s0=f.map(function(t){return coachSec(t.t0)});
+  const n=f.length, deb=Math.min.apply(null,s0), clip=f.reduce(function(s,t){return s+t.qty},0)/n, a16=s0.filter(function(x){return x>=16*3600}).length, R=S.regles;
+  const it=function(ok,txt){return '<span class="'+(ok?'ok':'ko')+'">'+(ok?'✓':'✗')+' '+txt+'</span>'};
+  return '<div class="sig-check"><em>Ta signature</em>'
+    +it(n<=R.n,n+' trades (max '+R.n+')')
+    +it(deb<=R.debut,'1er trade '+sigHM(deb)+' (avant '+sigHM(R.debut)+')')
+    +it(clip<=R.clip+0.01,'clip '+(Math.round(clip*10)/10)+' (max '+R.clip+')')
+    +it(a16<=R.apres16,a16+' après 16h (max '+R.apres16+')')+'</div>';
+}
+/* ── Le rapport de la semaine ── du lundi au dimanche, tous comptes. */
+var rapSem=0;
+function rapLundi(dec){
+  const d=new Date(todayISO()+'T00:00:00');
+  d.setDate(d.getDate()-((d.getDay()+6)%7)+7*dec);
+  return d;
+}
+function rapIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function rapCalc(d,dec){
+  const L=rapLundi(dec), D=new Date(L); D.setDate(L.getDate()+6);
+  const de=rapIso(L), a=rapIso(D), jours={};
+  Object.values(d.accounts||{}).forEach(function(acc){
+    ['challenge','funded'].forEach(function(ph){
+      ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){
+        const v=Number(x.pl)||0;
+        if(!x.date||x.date<de||x.date>a||!v)return;
+        jours[x.date]=(jours[x.date]||0)+v;
+      });
+    });
+  });
+  const T=coachTrades(d).filter(function(t){return t.date>=de&&t.date<=a});
+  const b={};
+  T.forEach(function(t){const k=Math.floor(t.s0/900)*900;b[k]=(b[k]||0)+t.net});
+  const cles=Object.keys(b).map(Number).sort(function(x,y){return b[y]-b[x]});
+  const ds=Object.keys(jours).sort(function(x,y){return jours[y]-jours[x]});
+  return {de:de,a:a,pnl:Object.values(jours).reduce(function(s,v){return s+v},0),seances:ds.length,
+    meilleure:ds[0]?{d:ds[0],v:jours[ds[0]]}:null,pire:ds.length?{d:ds[ds.length-1],v:jours[ds[ds.length-1]]}:null,
+    tranche:cles.length&&b[cles[0]]>0?{k:cles[0],v:b[cles[0]]}:null,
+    trades:T.length,gagnes:T.filter(function(t){return t.net>0}).length};
+}
+function rapHTML(d){
+  const R=rapCalc(d,rapSem), P=rapCalc(d,rapSem-1), diff=R.pnl-P.pnl;
+  const titre='Semaine du '+fmtDay(R.de)+' au '+fmtDay(R.a);
+  return '<div class="rap-nav"><button type="button" onclick="rapSem--;renderStats()">◀</button><b>'+titre+'</b>'
+      +'<button type="button" onclick="rapSem=Math.min(0,rapSem+1);renderStats()"'+(rapSem>=0?' disabled':'')+'>▶</button>'
+      +'<span class="soc-sp"></span><button type="button" class="go" onclick="rapPartager()">Partager dans la Communauté</button></div>'
+    +'<div class="coach-3">'
+      +'<div class="coach-c"><span>P&amp;L de la semaine</span><b class="'+tvCls(R.pnl)+'">'+tvSigne(R.pnl)+'</b>'
+        +'<em>'+R.seances+' séance'+(R.seances>1?'s':'')+' · <i class="'+tvCls(diff)+'">'+tvSigne(diff)+'</i> vs la semaine d’avant ('+tvSigne(P.pnl)+')</em></div>'
+      +'<div class="coach-c"><span>Meilleure / pire séance</span><b>'+(R.meilleure?'<i class="pos">'+tvSigne(R.meilleure.v)+'</i> / <i class="'+tvCls(R.pire.v)+'">'+tvSigne(R.pire.v)+'</i>':'—')+'</b>'
+        +'<em>'+(R.meilleure?fmtDay(R.meilleure.d)+' / '+fmtDay(R.pire.d):'aucune séance')+'</em></div>'
+      +'<div class="coach-c"><span>La tranche qui a payé</span><b class="pos">'+(R.tranche?sigHM(R.tranche.k)+' – '+sigHM(R.tranche.k+900):'—')+'</b>'
+        +'<em>'+(R.tranche?tvSigne(R.tranche.v)+' · ':'')+R.trades+' trades, '+(R.trades?Math.round(R.gagnes/R.trades*100):0)+' % gagnés'
+        +(P.trades?' (semaine d’avant : '+Math.round(P.gagnes/P.trades*100)+' %)':'')+'</em></div>'
+    +'</div>';
+}
+async function rapPartager(){
+  const P=socProfil();
+  if(!P.pseudo){alert('Choisis d’abord un pseudo dans Communauté.');return}
+  const R=rapCalc(getUserData()||{},rapSem), Pr=rapCalc(getUserData()||{},rapSem-1);
+  const txt='📊 Ma semaine du '+fmtDay(R.de)+' au '+fmtDay(R.a)+'\n'
+    +'P&L : '+tvSigne(R.pnl)+' sur '+R.seances+' séance'+(R.seances>1?'s':'')+' ('+tvSigne(R.pnl-Pr.pnl)+' vs la semaine d’avant)\n'
+    +(R.meilleure?'Meilleure séance : '+tvSigne(R.meilleure.v)+' — pire : '+tvSigne(R.pire.v)+'\n':'')
+    +(R.tranche?'Tranche qui a payé : '+sigHM(R.tranche.k)+' – '+sigHM(R.tranche.k+900)+' ('+tvSigne(R.tranche.v)+')\n':'')
+    +R.trades+' trades, '+(R.trades?Math.round(R.gagnes/R.trades*100):0)+' % gagnés';
+  if(!confirm('Publier ce rapport dans le fil de la Communauté ?\n\n'+txt))return;
+  try{
+    const F=window.fbFns;
+    await F.addDoc(F.collection(window.fbDb,'posts'),{uid:currentUser.uid,pseudo:P.pseudo,texte:txt,img:false,cree:Date.now(),votes:{},nCom:0});
+    alert('Rapport publié dans la Communauté.');
+  }catch(e){alert('Publication impossible : '+e.message)}
+}
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
@@ -14186,6 +14397,8 @@ function tvNiveaux(l,taux,o){
   taux=0;
   const versSec=function(h){const m=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h||''));
     return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0};
+  // En replay, les échelles viennent de la séance entière (tous les trades),
+  // pour que le graphique ne bouge pas pendant que les trades apparaissent.
   const deb=Math.min.apply(null,l.map(function(t){return versSec(t.t0)}));
   const fin=Math.max.apply(null,l.map(function(t){return versSec(t.t1)}));
   // Le temps en tranches de 5 minutes, comme un graphique 5m : la séance
@@ -14222,7 +14435,15 @@ function tvNiveaux(l,taux,o){
       +'" stroke="rgba(0,255,65,'+(k%tous===0?'0.08':'0.035')+')" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     if(k%tous===0)etiqX+='<span style="left:'+(xx/W*100).toFixed(2)+'%">'+hm(s)+'</span>';
   }
+  const J=o.jusqua;
+  if(J!=null){
+    const xj=x(Math.min(J,deb5+duree));
+    grilles+='<line x1="'+xj.toFixed(2)+'" x2="'+xj.toFixed(2)+'" y1="0" y2="'+H
+      +'" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>';
+  }
   l.forEach(function(t,i){
+    if(J!=null&&versSec(t.t0)>J)return;
+    const ouvert=J!=null&&versSec(t.t1)>J;
     const xe=x(versSec(t.t0)), xs=x(versSec(t.t1)), ye=y(t.ent), ys=y(t.sor);
     const net=tvNet(t,taux), col=o.col?o.col(t):(net>=0?'#3DFF88':'#FF2A6D');
     const meta=' data-n="'+(i+1)+'" data-s="'+(t.sens==='L'?'LONG':'SHORT')+'" data-q="'+t.qty+'"'
@@ -14230,6 +14451,11 @@ function tvNiveaux(l,taux,o){
       +' data-h="'+esc(t.t0.slice(0,8))+' → '+esc(t.t1.slice(0,8))+'"'
       +' data-d="'+esc(tvDuree(t.sec))+'" data-net="'+net.toFixed(2)+'"'
       +(t.qui?' data-qui="'+esc(t.qui)+'"':'');
+    if(ouvert){
+      points+='<circle class="tv-niv" cx="'+xe.toFixed(2)+'" cy="'+ye.toFixed(2)+'" r="6" '
+        +'fill="'+col+'" data-typ="ENTRÉE — en cours"'+meta.replace(/ data-x="[^"]*"| data-net="[^"]*"/g,'')+'></circle>';
+      return;
+    }
     lignes+='<line class="tv-niv-l" x1="'+xe.toFixed(2)+'" y1="'+ye.toFixed(2)
       +'" x2="'+xs.toFixed(2)+'" y2="'+ys.toFixed(2)+'" stroke="'+col+'" stroke-width="2" opacity="0.85" vector-effect="non-scaling-stroke"/>'
       // Une bande invisible et large le long du trade : survoler la ligne
@@ -14262,7 +14488,7 @@ function tvTipTexte(el){
       +'<b><span class="tv-sens '+(el.getAttribute('data-s')==='LONG'?'L':'S')+'">'
         +esc(el.getAttribute('data-s'))+'</span> '+esc(el.getAttribute('data-q'))+' contrats</b>'
       +'<i>'+esc(el.getAttribute('data-e'))+' → '+esc(el.getAttribute('data-x'))+'</i>'
-      +'<s class="'+cl(n)+'">'+tvSigne(Number(n))+'</s>';
+      +(n!=null?'<s class="'+cl(n)+'">'+tvSigne(Number(n))+'</s>':'');
   }
   return '<u>Trade n°'+esc(el.getAttribute('data-n'))+'</u>'
     +'<i>'+esc(el.getAttribute('data-h'))+' · '+esc(el.getAttribute('data-d'))+'</i>'
@@ -14473,6 +14699,7 @@ function tvJourCarnet(i,d){
   const corps=ouvert
     ? '<div class="tvj-b">'
         +barreFrais
+        +sigChecklist(l)
         +tvBandeau(R,taux,R.n+' trades · de '+l[0].t0.slice(0,5)+' à '+l[l.length-1].t1.slice(0,5))
         +tvCadrans(R)
         +tvGrille(R,true)
@@ -17339,6 +17566,8 @@ function statsAnalyseHTML(){
 function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
+  try{setHTML('stats-rapport',rapHTML(getUserData()||{}))}catch(e){console.error('rapport:',e)}
+  try{setHTML('stats-signature',sigHTML(getUserData()||{}))}catch(e){console.error('signature:',e)}
   try{setHTML('stats-heures',coachHeuresHTML(coachTrades(getUserData()||{}))||'<div class="adm-vide">Aucun trade importé pour l’instant.</div>')}catch(e){console.error('heures:',e)}
   const S=statsCalc();
   /* La barre des mois, posee avant tout le reste : c'est elle qui dit sur
