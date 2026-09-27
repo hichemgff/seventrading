@@ -4615,6 +4615,13 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.cst{border:1px solid var(--hud-border);border-radius:3px;overflow:hidden;background:#010104}
+.cst canvas{display:block;width:100%;height:520px;cursor:grab}
+.cst canvas:active{cursor:grabbing}
+.cst-leg{display:flex;gap:18px;flex-wrap:wrap;padding:10px 14px;font-size:11px;color:var(--text);border-top:1px solid var(--hud-border)}
+.cst-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cst-leg i.g{background:#3DFF88;box-shadow:0 0 8px #3DFF88}.cst-leg i.p{background:#FF2A6D;box-shadow:0 0 8px #FF2A6D}
+@media(max-width:700px){.cst canvas{height:380px}}
 .mur-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .mur-hd b{font-family:'Share Tech Mono',monospace;font-size:42px;color:var(--red)}
 .mur-hd span{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text)}
@@ -5433,6 +5440,9 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
     <div class="section-title" style="margin-top:30px">La signature de tes meilleures journées</div>
     <div class="st-leg">Ce qui distingue tes meilleures journées de tes pires, mesuré sur tes trades Tradovate.</div>
     <div id="stats-signature"></div>
+    <div class="section-title" style="margin-top:30px">La constellation de tes trades</div>
+    <div class="st-leg">Chaque étoile est un trade : à gauche le jour, en bas l’heure d’entrée. Les amas verts sont tes moments forts, les rouges tes pièges.</div>
+    <div id="stats-cst"></div>
     <div class="section-title" style="margin-top:30px">Le mur des cicatrices</div>
     <div class="st-leg">Chaque compte tombé, avec ce qu’il a coûté, combien de temps il a tenu, et la leçon que tu en tires.</div>
     <div id="stats-mur"></div>
@@ -11096,6 +11106,130 @@ async function echMaj(i,champ,v){
   else if(R[i])R[i][champ]=champ==='montant'?(parseFloat(v)||0):String(v||'').slice(0,60);
   await saveUserData(d);
   renderHome();
+}
+/* ═══ LA CONSTELLATION — tous tes trades comme des étoiles.
+   x = heure d'entrée, y = jour ; taille = ampleur du résultat ;
+   couleur = gain ou perte. Molette pour zoomer, glisser pour se déplacer,
+   double-clic pour revenir à la vue d'ensemble. ═══ */
+var cst={v:{k:1,x:0,y:0},pts:[],anim:null,drag:null,hover:null};
+function cstHTML(d){
+  const T=coachTrades(d);
+  if(!T.length)return '<div class="adm-vide">Aucun trade importé pour l’instant — la constellation s’allumera avec ton premier CSV Tradovate.</div>';
+  return '<div class="cst"><canvas id="cst-c"></canvas>'
+    +'<div class="cst-leg"><span><i class="g"></i>gain</span><span><i class="p"></i>perte</span>'
+    +'<span>taille = ampleur</span><span class="tv-mu">molette : zoom · glisser : déplacer · double-clic : vue d’ensemble</span></div></div>';
+}
+function cstMonter(d){
+  const c=document.getElementById('cst-c'); if(!c)return;
+  const T=coachTrades(d);
+  const jours=Array.from(new Set(T.map(function(t){return t.date}))).sort();
+  const s0=T.map(function(t){return t.s0});
+  const hMin=Math.floor(Math.min.apply(null,s0)/1800)*1800, hMax=Math.ceil((Math.max.apply(null,s0)+1)/1800)*1800;
+  const mx=Math.max.apply(null,T.map(function(t){return Math.abs(t.net)}))||1;
+  // Un léger décalage vertical déterministe : les trades d'un même jour ne
+  // se superposent pas en une ligne, ils forment un petit nuage.
+  cst.pts=T.map(function(t,i){
+    const j=jours.indexOf(t.date);
+    const jit=((i*2654435761)%1000)/1000-.5;
+    return {t:t,x:(t.s0-hMin)/Math.max(1,hMax-hMin),
+      y:jours.length>1?(j+.5+jit*.55)/jours.length:.5+jit*.3,
+      r:1.6+Math.sqrt(Math.abs(t.net)/mx)*9,ph:(i*0.7)%6.28};
+  });
+  cst.bornes={hMin:hMin,hMax:hMax,jours:jours};
+  cst.fond=Array.from({length:180},function(_,i){return {x:((i*7919)%1000)/1000,y:((i*104729)%1000)/1000,r:((i*31)%10)/10*1.1+.2}});
+  cst.v={k:1,x:0,y:0};
+  if(!c.dataset.ok){
+    c.dataset.ok='1';
+    c.addEventListener('wheel',function(e){
+      e.preventDefault();
+      const R=c.getBoundingClientRect(), mxp=(e.clientX-R.left), myp=(e.clientY-R.top);
+      const f=e.deltaY<0?1.18:1/1.18, k=Math.max(1,Math.min(40,cst.v.k*f)), f2=k/cst.v.k;
+      cst.v.x=mxp-(mxp-cst.v.x)*f2; cst.v.y=myp-(myp-cst.v.y)*f2; cst.v.k=k;
+      if(k===1){cst.v.x=0;cst.v.y=0}
+    },{passive:false});
+    c.addEventListener('mousedown',function(e){cst.drag={x:e.clientX,y:e.clientY,vx:cst.v.x,vy:cst.v.y}});
+    window.addEventListener('mouseup',function(){cst.drag=null});
+    c.addEventListener('mousemove',function(e){
+      const R=c.getBoundingClientRect();
+      if(cst.drag){cst.v.x=cst.drag.vx+(e.clientX-cst.drag.x);cst.v.y=cst.drag.vy+(e.clientY-cst.drag.y);return}
+      cstSurvol(e.clientX-R.left,e.clientY-R.top,e.clientX,e.clientY);
+    });
+    c.addEventListener('mouseleave',function(){cst.hover=null;const tp=document.getElementById('cst-tip');if(tp)tp.classList.remove('on')});
+    c.addEventListener('dblclick',function(){cst.v={k:1,x:0,y:0}});
+  }
+  if(!cst.anim)cst.anim=requestAnimationFrame(cstDessiner);
+}
+function cstGeo(c){
+  const W=c.clientWidth, H=c.clientHeight, g={l:70,r:20,t:16,b:30};
+  return {W:W,H:H,g:g,px:function(x){return g.l+(x*(W-g.l-g.r))*cst.v.k+cst.v.x},
+    py:function(y){return g.t+(y*(H-g.t-g.b))*cst.v.k+cst.v.y}};
+}
+function cstSurvol(x,y,cx,cy){
+  const c=document.getElementById('cst-c'); if(!c)return;
+  const G=cstGeo(c); var best=null,bd=1e9;
+  cst.pts.forEach(function(p){
+    const dx=G.px(p.x)-x, dy=G.py(p.y)-y, dd=dx*dx+dy*dy, rr=Math.max(8,p.r*Math.sqrt(cst.v.k)+4);
+    if(dd<rr*rr&&dd<bd){bd=dd;best=p}
+  });
+  cst.hover=best;
+  var tp=document.getElementById('cst-tip');
+  if(!best){if(tp)tp.classList.remove('on');return}
+  if(!tp){tp=document.createElement('div');tp.id='cst-tip';tp.className='tv-tip';document.body.appendChild(tp)}
+  const t=best.t;
+  tp.innerHTML='<u>'+esc(fmtDay(t.date))+' · '+esc(t.t0.slice(0,5))+'</u>'
+    +'<i>'+esc(t.cpt)+'</i>'
+    +'<b><span class="tv-sens '+t.sens+'">'+(t.sens==='L'?'LONG':'SHORT')+'</span> '+t.qty+' contrats</b>'
+    +'<i>'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+' · '+esc(tvDuree(t.sec))+'</i>'
+    +'<s class="'+tvCls(t.net)+'">'+tvSigne(t.net)+'</s>';
+  tp.classList.add('on');
+  tp.style.left=Math.min(window.innerWidth-240,cx+14)+'px'; tp.style.top=Math.max(8,cy-110)+'px';
+}
+function cstDessiner(ts){
+  const c=document.getElementById('cst-c');
+  if(!c||!c.isConnected||!c.offsetParent){cst.anim=null;return}
+  const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const G=cstGeo(c), tm=(ts||0)/1000;
+  const bg=x.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.75);
+  bg.addColorStop(0,'#0b0f1c');bg.addColorStop(1,'#010104');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  // Le ciel lointain, qui bouge moins vite que les trades : un peu de profondeur.
+  cst.fond.forEach(function(s,i){
+    x.globalAlpha=.25+.25*Math.sin(tm*.8+i);
+    x.fillStyle='#cfd8ff';
+    x.fillRect(s.x*W+cst.v.x*.15,s.y*H+cst.v.y*.15,s.r,s.r);
+  });
+  x.globalAlpha=1;
+  // Axes : les heures en bas, les jours à gauche.
+  x.font='10px "Share Tech Mono",monospace'; x.fillStyle='rgba(200,210,255,.45)'; x.strokeStyle='rgba(200,210,255,.06)';
+  const B=cst.bornes, pas=(B.hMax-B.hMin)>4*3600?3600:1800;
+  for(var h=B.hMin;h<=B.hMax;h+=pas){
+    const px=G.px((h-B.hMin)/Math.max(1,B.hMax-B.hMin));
+    if(px<G.g.l||px>W)continue;
+    x.beginPath();x.moveTo(px,G.g.t);x.lineTo(px,H-G.g.b);x.stroke();
+    x.fillText(String(Math.floor(h/3600)).padStart(2,'0')+':'+String(Math.floor(h%3600/60)).padStart(2,'0'),px-15,H-10);
+  }
+  const nj=B.jours.length, tous=Math.max(1,Math.ceil(nj/(12*cst.v.k)));
+  B.jours.forEach(function(iso,j){
+    if(j%tous)return;
+    const py=G.py(nj>1?(j+.5)/nj:.5);
+    if(py<G.g.t||py>H-G.g.b)return;
+    x.fillText(fmtDay(iso).replace(/ 20\d\d$/,''),6,py+3);
+  });
+  // Les étoiles.
+  cst.pts.forEach(function(p){
+    const px=G.px(p.x), py=G.py(p.y);
+    if(px<G.g.l-20||px>W+20||py<-20||py>H+20)return;
+    const r=p.r*Math.sqrt(cst.v.k)*(1+.12*Math.sin(tm*2+p.ph));
+    const col=p.t.net>=0?'61,255,136':'255,42,109';
+    const halo=x.createRadialGradient(px,py,0,px,py,r*3.2);
+    halo.addColorStop(0,'rgba('+col+',.55)');halo.addColorStop(1,'rgba('+col+',0)');
+    x.fillStyle=halo;x.beginPath();x.arc(px,py,r*3.2,0,6.283);x.fill();
+    x.fillStyle=p===cst.hover?'#fff':'rgba('+col+',1)';
+    x.beginPath();x.arc(px,py,Math.max(1,r*.55),0,6.283);x.fill();
+  });
+  cst.anim=requestAnimationFrame(cstDessiner);
 }
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
@@ -17886,6 +18020,7 @@ function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
   try{setHTML('stats-rapport',rapHTML(getUserData()||{}))}catch(e){console.error('rapport:',e)}
+  try{const dd=getUserData()||{};setHTML('stats-cst',cstHTML(dd));cstMonter(dd)}catch(e){console.error('constellation:',e)}
   try{setHTML('stats-mur',murHTML(getUserData()||{}))}catch(e){console.error('mur:',e)}
   try{setHTML('stats-signature',sigHTML(getUserData()||{}))}catch(e){console.error('signature:',e)}
   try{setHTML('stats-heures',coachHeuresHTML(coachTrades(getUserData()||{}))||'<div class="adm-vide">Aucun trade importé pour l’instant.</div>')}catch(e){console.error('heures:',e)}
