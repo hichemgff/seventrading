@@ -4615,6 +4615,33 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.pc-film-bar .pc-cine-go{background:linear-gradient(135deg,rgba(255,213,79,.18),rgba(255,213,79,.04));box-shadow:0 0 24px -8px var(--gold)}
+#cine{position:fixed;inset:0;z-index:21000;background:#000;opacity:0;transition:opacity .6s;cursor:default}
+#cine.on{opacity:1}
+#cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine-x{position:absolute;top:18px;right:22px;z-index:2;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;padding:8px 13px;border-radius:2px;cursor:pointer}
+.cine-x:hover{border-color:#fff;color:#fff}
+.cine-aide{position:absolute;bottom:14px;right:22px;z-index:2;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
+.cine-fin{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(20,14,2,.88),rgba(0,0,0,.97));opacity:0;pointer-events:none;transition:opacity 1.2s}
+.cine-fin.on{opacity:1;pointer-events:auto}
+.cine-fin u{text-decoration:none;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:6px;text-transform:uppercase;color:var(--gold-lit)}
+.cine-fin em{font-style:normal;font-family:var(--font-display);font-size:30px;color:#fff;margin-top:8px}
+.cine-fin-g{display:grid;grid-template-columns:repeat(3,minmax(170px,240px));gap:30px 40px;margin:44px 0 34px}
+.cine-fin-g div{text-align:center;opacity:0;transform:translateY(14px);animation:cine-up .8s ease-out forwards}
+@keyframes cine-up{to{opacity:1;transform:none}}
+.cine-fin-g b{display:block;font-family:'Share Tech Mono',monospace;font-size:44px;font-weight:400;color:#fff}
+.cine-fin-g b.or{color:var(--gold-lit);text-shadow:0 0 24px var(--gold)}
+.cine-fin-g b.pos{color:#3DFF88}.cine-fin-g b.neg{color:#FF2A6D}
+.cine-fin-g span{font-family:var(--font-ui);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.cine-fin p{font-family:var(--font-display);font-size:20px;font-style:italic;color:rgba(255,255,255,.75);margin:0 0 26px}
+.cine-fin-b{display:flex;gap:12px}
+.cine-fin-b button{background:transparent;border:1px solid var(--gold);color:var(--gold-lit);font-family:var(--font-ui);font-size:10px;
+  font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:12px 20px;border-radius:2px;cursor:pointer}
+.cine-fin-b button:hover{background:var(--gold);color:#000}
+body.cine-actif{overflow:hidden}
+@media(max-width:700px){.cine-fin-g{grid-template-columns:repeat(2,1fr);gap:20px}.cine-fin-g b{font-size:30px}}
 .jg{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center;border:1px solid var(--hud-border);border-radius:3px;padding:16px 20px;margin-bottom:22px;background:rgba(0,0,0,.25)}
 .jg-s{width:200px;height:200px}
 .jg-f{fill:none;stroke:rgba(255,255,255,.07);stroke-width:14}
@@ -11450,10 +11477,11 @@ function pcTempsJouer(){
 /* ── 31 · Le film de ta carrière ── */
 var pcFilm={timer:null,i:null};
 const PC_ICO={achat:'◆',passe:'✓',crame:'✗',payout:'$',medaille:'★'};
-function pcFilmHTML(d){
+/* Les moments du film : les événements datés, plus la pire séance et la
+   plus belle remontée, lues sur le P&L cumulé. */
+function pcFilmEvenements(d){
   const E=pcEvenements(d);
-  if(!E.length)return '<div class="adm-vide">Ton film commencera avec ton premier compte.</div>';
-  // Le pire moment et la plus belle remontée, lus sur le P&L cumulé.
+  if(!E.length)return [];
   const J=pcPnlJours(d), ks=Object.keys(J).sort();
   var cum=0,pire=null,creux={v:0,k:null},remontee=null,sommet=0;
   ks.forEach(function(k){
@@ -11466,7 +11494,15 @@ function pcFilmHTML(d){
   const ev=E.concat(pire&&pire.v<0?[{date:pire.k,type:'pire',txt:'Pire séance · '+tvSigne(pire.v)}]:[])
     .concat(remontee&&remontee.v>0&&remontee.de!==remontee.a?[{date:remontee.a,type:'remontee',txt:'Plus belle remontée · '+tvSigne(remontee.v)+' depuis le '+fmtDay(remontee.de)}]:[])
     .sort(function(a,b){return a.date.localeCompare(b.date)});
-  return '<div class="pc-film-bar"><button type="button" id="pc-film-go" onclick="pcFilmJouer()">▶ Lancer le film</button>'
+  if(pire&&pire.v<0)ev.forEach(function(e){if(e.type==='pire')e.v=pire.v});
+  if(remontee)ev.forEach(function(e){if(e.type==='remontee'){e.v=remontee.v;e.de=remontee.de}});
+  return ev;
+}
+function pcFilmHTML(d){
+  const ev=pcFilmEvenements(d);
+  if(!ev.length)return '<div class="adm-vide">Ton film commencera avec ton premier compte.</div>';
+  return '<div class="pc-film-bar"><button type="button" class="pc-cine-go" onclick="cineOuvrir()">⛶ Voir le film en plein écran</button>'
+      +'<button type="button" id="pc-film-go" onclick="pcFilmJouer()">▶ Dérouler ici</button>'
       +'<span class="tv-mu">'+ev.length+' moments · du '+fmtDay(ev[0].date)+' au '+fmtDay(ev[ev.length-1].date)+'</span></div>'
     +'<div class="pc-film" id="pc-film">'+ev.map(function(e,i){
       return '<div class="pc-ev pc-'+e.type+(pcFilm.i!=null&&i>pcFilm.i?' cache':'')+'" data-i="'+i+'">'
@@ -11849,6 +11885,280 @@ function galDessiner(ts){
     x.fillText(p.u.pseudo,px,py+p.r+14);
   });
   gal.anim=requestAnimationFrame(galDessiner);
+}
+/* ═══ LE FILM DE TA CARRIÈRE — la version cinéma, en plein écran ═══
+   Une seule toile dessinée à la main : ouverture en vitesse lumière, puis
+   ta courbe de P&L qui traverse le temps comme une comète, chaque moment
+   de ta carrière déclenchant son effet, et un générique de fin. */
+var cine=null;
+function cineOuvrir(){
+  const d=getUserData()||{}, ev=pcFilmEvenements(d);
+  if(!ev.length||document.getElementById('cine'))return;
+  const J=pcPnlJours(d), ks=Object.keys(J).sort();
+  const deb=[ev[0].date,ks[0]].filter(Boolean).sort()[0];
+  const fin=[ev[ev.length-1].date,ks[ks.length-1]].filter(Boolean).sort().pop();
+  const jour=function(iso){return Math.round((new Date(iso+'T00:00:00')-new Date(deb+'T00:00:00'))/864e5)};
+  var cum=0; const eq=[{x:-1,v:0}].concat(ks.map(function(k){cum+=J[k];return {x:jour(k),v:cum}}));
+  // Le montage : un trajet vers chaque moment, puis un arrêt sur image.
+  const INTRO=4.6, seg=[]; var t=INTRO, x=Math.min(-1,jour(ev[0].date)-3);
+  ev.forEach(function(e,i){
+    const xe=jour(e.date), dist=Math.abs(xe-x);
+    const trajet=dist?Math.min(2.4,.7+dist*.035):.35;
+    seg.push({t0:t,t1:t+trajet,x0:x,x1:xe,type:'move'}); t+=trajet; x=xe;
+    const pause=e.type==='crame'||e.type==='pire'?2.6:(e.type==='payout'||e.type==='passe'||e.type==='remontee'?2.2:1.5);
+    seg.push({t0:t,t1:t+pause,x0:xe,x1:xe,type:'hold',e:e,i:i}); t+=pause;
+  });
+  const xf=Math.max(x,jour(fin));
+  seg.push({t0:t,t1:t+1.6,x0:x,x1:xf,type:'move'}); t+=1.6;
+  const vals=eq.map(function(p){return p.v});
+  const nomSoi=(d.social&&d.social.pseudo)||(currentUser&&currentUser.email?currentUser.email.split('@')[0]:'');
+  const o=document.createElement('div'); o.id='cine';
+  o.innerHTML='<canvas id="cine-c"></canvas>'
+    +'<button type="button" class="cine-x" onclick="cineFermer()">✗ Quitter</button>'
+    +'<div class="cine-aide">Espace : pause · Échap : quitter</div>'
+    +'<div class="cine-fin" id="cine-fin"></div>';
+  document.body.appendChild(o);
+  document.body.classList.add('cine-actif');
+  const cs=getComputedStyle(document.documentElement);
+  cine={d:d,ev:ev,eq:eq,seg:seg,deb:deb,fin:t,jour:jour,vMin:Math.min(0,Math.min.apply(null,vals)),vMax:Math.max(0,Math.max.apply(null,vals)),
+    span:Math.max(10,xf+4),t:0,last:null,pause:false,parts:[],ondes:[],tampons:[],flash:null,secousse:0,
+    fait:{},legende:null,cam:null,camY:null,payAff:0,nom:nomSoi,finAff:false,
+    or:(cs.getPropertyValue('--gold-lit')||'#FFD54F').trim()||'#FFD54F',
+    police:getComputedStyle(document.getElementById('home-hello')||document.body).fontFamily||'serif',
+    etoiles:Array.from({length:420},function(){return {x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}}),
+    grain:cineGrain()};
+  document.addEventListener('keydown',cineTouche);
+  requestAnimationFrame(function(){o.classList.add('on')});
+  cine.raf=requestAnimationFrame(cineImage);
+}
+function cineTouche(e){
+  if(!cine)return;
+  if(e.key==='Escape'){e.preventDefault();cineFermer()}
+  else if(e.key===' '){e.preventDefault();cine.pause=!cine.pause}
+}
+function cineFermer(){
+  const o=document.getElementById('cine');
+  document.removeEventListener('keydown',cineTouche);
+  if(cine&&cine.raf)cancelAnimationFrame(cine.raf);
+  cine=null; document.body.classList.remove('cine-actif');
+  if(o){o.classList.remove('on');setTimeout(function(){o.remove()},500)}
+}
+function cineRevoir(){cineFermer();setTimeout(cineOuvrir,550)}
+function cineGrain(){
+  const g=document.createElement('canvas');g.width=g.height=256;
+  const x=g.getContext('2d'), im=x.createImageData(256,256);
+  for(var i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
+  x.putImageData(im,0,0);return g;
+}
+/* Le P&L cumulé au jour x : celui de la dernière journée passée. */
+function cineEqA(x){
+  const eq=cine.eq; var v=0;
+  for(var i=0;i<eq.length&&eq[i].x<=x;i++)v=eq[i].v;
+  return v;
+}
+function cineAise(u){return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}
+function cineCurseur(t){
+  const S=cine.seg;
+  for(var i=0;i<S.length;i++){const s=S[i];if(t<s.t1){const u=Math.max(0,(t-s.t0)/(s.t1-s.t0));return {x:s.x0+(s.x1-s.x0)*cineAise(u),s:s,u:u}}}
+  const l=S[S.length-1];return {x:l.x1,s:null,u:1};
+}
+function cineEclat(wx,wy,n,col,type,vit){
+  for(var i=0;i<n&&cine.parts.length<900;i++){
+    const a=Math.random()*6.283, v=(vit||1)*(1.5+Math.random()*5);
+    cine.parts.push({x:wx,y:wy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(type==='piece'?4:0),g:type==='piece'?.18:.03,
+      vie:1,dec:.008+Math.random()*.012,col:col,r:type==='piece'?3+Math.random()*3:1+Math.random()*2.2,type:type,rot:Math.random()*6});
+  }
+}
+function cineDeclencher(s,wx,wy){
+  const e=s.e, C=cine, or=C.or;
+  const leg={t0:C.t,dur:s.t1-s.t0,titre:'',sous:fmtDay(e.date),col:'#fff'};
+  if(e.type==='payout'){cineEclat(wx,wy,140,or,'piece',1.3);C.ondes.push({x:wx,y:wy,r:4,vie:1,col:or,w:4});
+    leg.titre='PAYOUT · '+money(e.v||0);leg.col=or}
+  else if(e.type==='passe'){C.ondes.push({x:wx,y:wy,r:4,vie:1,col:'#3DFF88',w:6},{x:wx,y:wy,r:4,vie:1.35,col:'#3DFF88',w:2});
+    cineEclat(wx,wy,70,'#3DFF88','point',1.1);C.tampons.push({x:wx,y:wy,txt:'PASSÉ',col:'#3DFF88',t0:C.t});
+    leg.titre=e.txt.replace('Challenge passé · ','CHALLENGE PASSÉ · ');leg.col='#3DFF88'}
+  else if(e.type==='crame'){C.flash={col:'255,42,109',vie:1};C.secousse=1;cineEclat(wx,wy,160,'#FF2A6D','debris',1.6);
+    C.tampons.push({x:wx,y:wy,txt:'CRAMÉ',col:'#FF2A6D',t0:C.t});leg.titre=e.txt.replace('Compte cramé · ','COMPTE CRAMÉ · ');leg.col='#FF2A6D'}
+  else if(e.type==='medaille'){C.ondes.push({x:wx,y:wy,r:2,vie:1,col:'#fff',w:3,rayons:true});cineEclat(wx,wy,60,'#fff','point',.9);
+    leg.titre='★ '+e.txt.replace('Médaille · ','');leg.col=or}
+  else if(e.type==='achat'){C.ondes.push({x:wx,y:wy,r:2,vie:.7,col:'#6FB7FF',w:2});leg.titre=e.txt.replace('Nouveau compte · ','NOUVEAU COMPTE · ');leg.col='#9CCBFF'}
+  else if(e.type==='pire'){C.flash={col:'120,0,20',vie:1.4,lent:true};leg.titre='TA PIRE SÉANCE · '+tvSigne(e.v||0);leg.col='#FF2A6D'}
+  else if(e.type==='remontee'){cineEclat(wx,wy,90,'#3DFF88','point',1.2);C.ondes.push({x:wx,y:wy,r:4,vie:1,col:'#3DFF88',w:3});
+    leg.titre='TA PLUS BELLE REMONTÉE · '+tvSigne(e.v||0);leg.sous='du '+fmtDay(e.de)+' au '+fmtDay(e.date);leg.col='#3DFF88'}
+  C.legende=leg;
+}
+function cineCompteurs(){
+  const C=cine, r={pay:0,passe:0,crame:0,medaille:0,achat:0};
+  Object.keys(C.fait).forEach(function(i){const e=C.ev[i];if(e.type==='payout')r.pay+=e.v||0;if(r[e.type]!=null&&e.type!=='payout')r[e.type]++});
+  return r;
+}
+function cineImage(now){
+  const C=cine; if(!C)return;
+  const c=document.getElementById('cine-c'); if(!c){cine=null;return}
+  const dt=C.last==null?0:Math.min(.05,(now-C.last)/1000); C.last=now;
+  if(!C.pause)C.t+=dt*(C.flash&&C.flash.lent?.45:1);
+  const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=c.clientHeight;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const t=C.t, or=C.or, bande=H*.085;
+  x.fillStyle='#020204';x.fillRect(0,0,W,H);
+  const ppj=W/Math.min(C.span,70);
+  // La secousse d'un compte cramé.
+  var sx=0,sy=0;
+  if(C.secousse>0){sx=(Math.random()-.5)*26*C.secousse;sy=(Math.random()-.5)*18*C.secousse;C.secousse=Math.max(0,C.secousse-dt*1.6)}
+  x.save();x.translate(sx,sy);
+  // ── Les étoiles : vitesse lumière pendant l'ouverture, dérive ensuite. ──
+  const warp=t<4.2?Math.max(0,1-Math.pow(Math.max(0,t-3.1)/1.1,2)):0;
+  C.etoiles.forEach(function(s){
+    if(warp>0){
+      const z0=s.z; s.z-=dt*(.15+warp*1.6); if(s.z<=.02){s.z=1;s.x=Math.random()*2-1;s.y=Math.random()*2-1}
+      const px=W/2+s.x/s.z*W*.5, py=H/2+s.y/s.z*H*.5, qx=W/2+s.x/z0*W*.5, qy=H/2+s.y/z0*H*.5;
+      x.strokeStyle='rgba(220,228,255,'+Math.min(1,(1-s.z)*1.3)+')';x.lineWidth=(1-s.z)*2.2;
+      x.beginPath();x.moveTo(qx,qy);x.lineTo(px,py);x.stroke();
+    }else{
+      const cam=C.cam||0, px=((s.x+1)/2*W*1.6-cam*ppj*.04*(1.2-s.z))%(W*1.6), py=(s.y+1)/2*H;
+      x.fillStyle='rgba(220,228,255,'+(.15+.5*(1-s.z))+')';x.fillRect(px<0?px+W*1.6:px,py,1.3,1.3);
+    }
+  });
+  // ── L'ouverture ──
+  if(t<INTRO_CINE){
+    const a=function(t0,t1){return Math.max(0,Math.min(1,(t-t0)/(t1-t0)))};
+    const f=a(.6,1.4)*(1-a(3.6,4.4));
+    x.textAlign='center';x.fillStyle='rgba(255,255,255,'+(.75*f)+')';
+    x.font='600 '+Math.round(H*.022)+'px Orbitron,sans-serif';
+    x.fillText('J E D U S O R   T R A D I N G   P R É S E N T E',W/2,H*.4);
+    const f2=a(1.7,2.5)*(1-a(3.8,4.5)), sc=.85+.15*cineAise(a(1.7,3.2));
+    x.save();x.translate(W/2,H*.52);x.scale(sc,sc);
+    x.shadowColor=or;x.shadowBlur=40*f2;x.fillStyle=cineRgba(or,f2);
+    x.font='700 '+Math.round(H*.075)+'px '+C.police;x.fillText('Le film de ta carrière',0,0);
+    x.shadowBlur=0;x.fillStyle='rgba(255,255,255,'+(.6*f2)+')';x.font=Math.round(H*.024)+'px '+C.police;
+    if(C.nom)x.fillText(C.nom,0,H*.06);
+    x.restore();
+  }
+  // ── Le voyage ──
+  if(t>=INTRO_CINE-.3){
+    const K=cineCurseur(Math.max(t,INTRO_CINE)), cx=K.x;
+    const cible=cx*ppj-W*.62; C.cam=C.cam==null?cible:C.cam+(cible-C.cam)*Math.min(1,dt*6);
+    const y=function(v){return H*.74-(v-C.vMin)/Math.max(1,C.vMax-C.vMin)*H*.44};
+    const X=function(j){return j*ppj-C.cam};
+    const ap=Math.min(1,(t-INTRO_CINE+.3)/1.2);
+    x.globalAlpha=ap;
+    // la ligne du zéro
+    x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;x.setLineDash([6,8]);
+    x.beginPath();x.moveTo(0,y(0));x.lineTo(W,y(0));x.stroke();x.setLineDash([]);
+    // la courbe parcourue, en comète dorée
+    const pts=C.eq.filter(function(p){return p.x<=cx});
+    const vt=cineEqA(cx);
+    x.shadowColor=or;x.shadowBlur=22;x.strokeStyle=or;x.lineWidth=3.2;x.lineJoin='round';
+    x.beginPath();pts.forEach(function(p,i){const px=X(p.x),py=y(p.v);i?x.lineTo(px,py):x.moveTo(px,py)});
+    x.lineTo(X(cx),y(vt));x.stroke();x.shadowBlur=0;
+    // la tête de la comète et sa traînée
+    const hx=X(cx),hy=y(vt);
+    if(!C.pause&&Math.random()<.9)C.parts.push({x:cx*ppj,y:hy,vx:-1-Math.random()*1.5,vy:(Math.random()-.5)*.8,g:0,vie:1,dec:.03,col:or,r:1.5+Math.random()*1.5,type:'point'});
+    const gh=x.createRadialGradient(hx,hy,0,hx,hy,26);gh.addColorStop(0,'rgba(255,255,255,1)');gh.addColorStop(.25,cineRgba(or,.9));gh.addColorStop(1,cineRgba(or,0));
+    x.fillStyle=gh;x.beginPath();x.arc(hx,hy,26,0,6.283);x.fill();
+    // les moments déjà vécus, posés sur la courbe
+    C.ev.forEach(function(e,i){
+      if(!C.fait[i])return;
+      const ex=X(C.jour(e.date)), ey=y(cineEqA(C.jour(e.date)));
+      if(ex<-40||ex>W+40)return;
+      const col=e.type==='payout'||e.type==='medaille'?or:(e.type==='passe'||e.type==='remontee'?'#3DFF88':(e.type==='achat'?'#6FB7FF':'#FF2A6D'));
+      x.fillStyle=col;x.beginPath();x.arc(ex,ey,5,0,6.283);x.fill();
+      x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.stroke();
+    });
+    // l'arrivée sur un moment : son effet, une seule fois
+    if(K.s&&K.s.type==='hold'&&!C.fait[K.s.i]){C.fait[K.s.i]=1;cineDeclencher(K.s,cx*ppj,hy)}
+    // ondes de choc
+    C.ondes=C.ondes.filter(function(o){
+      o.r+=dt*(o.rayons?160:240);o.vie-=dt*.9;if(o.vie<=0)return false;
+      const ox=o.x-C.cam;x.strokeStyle=cineRgba(o.col,Math.max(0,o.vie));x.lineWidth=o.w;
+      x.beginPath();x.arc(ox,o.y,o.r,0,6.283);x.stroke();
+      if(o.rayons){for(var k=0;k<12;k++){const a=k*.5236+t;x.beginPath();x.moveTo(ox+Math.cos(a)*o.r*.3,o.y+Math.sin(a)*o.r*.3);x.lineTo(ox+Math.cos(a)*o.r*1.4,o.y+Math.sin(a)*o.r*1.4);x.stroke()}}
+      return true;
+    });
+    // particules : pièces d'or, débris, étincelles
+    C.parts=C.parts.filter(function(p){
+      if(!C.pause){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.vie-=p.dec;p.rot+=.2}
+      if(p.vie<=0)return false;
+      const px=p.x-C.cam;x.globalAlpha=ap*Math.max(0,p.vie);x.fillStyle=p.col;
+      if(p.type==='piece'){x.save();x.translate(px,p.y);x.scale(Math.abs(Math.cos(p.rot)),1);x.beginPath();x.arc(0,0,p.r,0,6.283);x.fill();x.restore()}
+      else if(p.type==='debris'){x.save();x.translate(px,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*.4,p.r*2.2,p.r*.8);x.restore()}
+      else{x.beginPath();x.arc(px,p.y,p.r,0,6.283);x.fill()}
+      return true;
+    });
+    x.globalAlpha=1;
+    // tampons « PASSÉ » / « CRAMÉ »
+    C.tampons=C.tampons.filter(function(s){
+      const u=t-s.t0;if(u>2.6)return false;
+      const sc=u<.25?2.4-5.6*u:1, al=u>2?1-(u-2)/.6:1;
+      x.save();x.translate(s.x-C.cam,s.y-70);x.rotate(-.14);x.scale(sc,sc);x.globalAlpha=Math.max(0,al);
+      x.strokeStyle=s.col;x.lineWidth=4;x.font='900 '+Math.round(H*.05)+'px Orbitron,sans-serif';x.textAlign='center';
+      const w=x.measureText(s.txt).width+34;x.strokeRect(-w/2,-H*.045,w,H*.065);x.fillStyle=s.col;x.fillText(s.txt,0,H*.004);
+      x.restore();return true;
+    });
+    // ── Le cadre : date, compteurs, légende ──
+    const iso=pcJourAjoute(C.deb,Math.round(cx)), N=cineCompteurs();
+    C.payAff+=(N.pay-C.payAff)*Math.min(1,dt*3);
+    x.globalAlpha=ap;x.textAlign='left';x.fillStyle='#fff';
+    x.font='700 '+Math.round(H*.045)+'px '+C.police;x.fillText(fmtDay(iso),40,bande+H*.07);
+    x.textAlign='right';x.font='600 '+Math.round(H*.016)+'px Orbitron,sans-serif';
+    const hud=[['PAYOUTS',money(Math.round(C.payAff)),or],['CHALLENGES PASSÉS',N.passe,'#3DFF88'],['COMPTES CRAMÉS',N.crame,'#FF2A6D'],['MÉDAILLES',N.medaille,or]];
+    hud.forEach(function(h,i){
+      const hx2=W-40-i*Math.min(210,W*.15);
+      x.fillStyle='rgba(255,255,255,.45)';x.font='600 '+Math.round(H*.013)+'px Orbitron,sans-serif';x.fillText(h[0],hx2,bande+H*.035);
+      x.fillStyle=h[2];x.font=Math.round(H*.034)+'px "Share Tech Mono",monospace';x.fillText(h[1],hx2,bande+H*.075);
+    });
+    const L=C.legende;
+    if(L){const u=t-L.t0, f=Math.min(1,u/.35)*(u>L.dur-.3?Math.max(0,(L.dur+.2-u)/.5):1);
+      if(f>0){x.textAlign='center';x.globalAlpha=f;x.shadowColor=L.col;x.shadowBlur=24;x.fillStyle=L.col;
+        x.font='700 '+Math.round(H*.042)+'px '+C.police;x.fillText(L.titre,W/2,H-bande-H*.08);
+        x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.7)';x.font=Math.round(H*.02)+'px Orbitron,sans-serif';x.fillText(L.sous,W/2,H-bande-H*.035)}}
+    x.globalAlpha=1;
+    if(t>=C.fin&&!C.finAff){C.finAff=true;cineGenerique()}
+  }
+  x.restore();
+  // Flash, ralenti rouge, vignette, grain, bandes cinéma.
+  if(C.flash){x.fillStyle='rgba('+C.flash.col+','+Math.max(0,C.flash.vie*(C.flash.lent?.45:.55))+')';x.fillRect(0,0,W,H);
+    C.flash.vie-=dt*(C.flash.lent?.5:1.6);if(C.flash.vie<=0)C.flash=null}
+  const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+  x.globalAlpha=.055;const gx=-Math.random()*256, gy=-Math.random()*256;
+  for(var a=gx;a<W;a+=256)for(var b=gy;b<H;b+=256)x.drawImage(C.grain,a,b);
+  x.globalAlpha=1;
+  const lb=bande*Math.min(1,t/1.2);x.fillStyle='#000';x.fillRect(0,0,W,lb);x.fillRect(0,H-lb,W,lb);
+  if(C.pause){x.fillStyle='rgba(255,255,255,.85)';x.font='600 '+Math.round(H*.02)+'px Orbitron,sans-serif';x.textAlign='center';x.fillText('❚❚  PAUSE',W/2,H/2)}
+  C.raf=requestAnimationFrame(cineImage);
+}
+const INTRO_CINE=4.6;
+function cineRgba(hex,a){
+  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if(!m)return 'rgba(255,213,79,'+a+')';
+  const n=parseInt(m[1],16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+}
+/* Le générique : tes chiffres, qui défilent un à un. */
+function cineGenerique(){
+  const C=cine, h=document.getElementById('cine-fin'); if(!C||!h)return;
+  const d=C.d, accs=Object.values(d.accounts||{});
+  const pay=((d.accounting&&d.accounting.payouts)||[]).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  const pnl=Object.values(pcPnlJours(d)).reduce(function(s,v){return s+v},0);
+  const L=[['comptes ouverts',accs.length,''],['challenges passés',accs.filter(function(a){return a.passedAt||a.state==='passed'}).length,'pos'],
+    ['comptes cramés',accs.filter(function(a){return a.state==='blown'}).length,'neg'],['encaissés en payouts',pay,'or',1],
+    ['de P&L sur tes journées',pnl,pnl>=0?'pos':'neg',1],['médailles',Object.keys(ensureTrophShape(d)).length,'or']];
+  h.innerHTML='<u>Le film de ta carrière</u>'+(C.nom?'<em>'+esc(C.nom)+'</em>':'')
+    +'<div class="cine-fin-g">'+L.map(function(l,i){return '<div style="animation-delay:'+(.3+i*.35)+'s"><b class="'+l[2]+'" data-v="'+l[1]+'" data-m="'+(l[3]||0)+'">0</b><span>'+l[0]+'</span></div>'}).join('')+'</div>'
+    +'<p>La suite s’écrit demain.</p>'
+    +'<div class="cine-fin-b"><button type="button" onclick="cineRevoir()">↻ Revoir le film</button><button type="button" onclick="cineFermer()">Fermer</button></div>';
+  h.classList.add('on');
+  const t0=performance.now();
+  (function compte(){
+    if(!document.getElementById('cine-fin'))return;
+    const u=Math.min(1,(performance.now()-t0)/2600);
+    h.querySelectorAll('b[data-v]').forEach(function(b){
+      const v=Number(b.getAttribute('data-v'))*cineAise(u);
+      b.textContent=b.getAttribute('data-m')==='1'?(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'):Math.round(v);
+    });
+    if(u<1)requestAnimationFrame(compte);
+  })();
 }
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
