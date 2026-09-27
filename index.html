@@ -10414,72 +10414,76 @@ function socComparerHTML(){
   return '<div class="soc-cmp-hd">'+sel
       +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
     +'</div>'+leg
-    +socReplayBarreHTML(trades,iso)
-    +'<div class="tv-chart" id="soc-cmp-chart">'+socCmpChart(trades,iso,couleur)+'</div>'
+    +rpBarre('soc-cmp-chart',trades)
+    +'<div class="tv-chart">'+socCmpChart(trades,iso,couleur)+'</div>'
     +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
     +socConsensusHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur);
 }
-/* Le replay : la séance rejouée minute par minute. Les échelles restent
-   celles de la journée entière ; seuls les trades déjà entrés à l'instant
-   montré apparaissent, ceux encore ouverts n'ont que leur point d'entrée. */
-function socCmpChart(trades,iso,couleur){
-  soc.cmp={trades:trades,iso:iso,couleur:couleur};
-  return tvNiveaux(trades,0,{
-    titre:'Séance du '+tvJourTxt(iso),
-    col:function(t){return couleur[t.uid]},
-    jusqua:(soc.replay&&soc.replay.iso===iso)?soc.replay.t:null
-  });
-}
-function socReplayBornes(trades){
-  const d=Math.min.apply(null,trades.map(function(t){return coachSec(t.t0)}));
-  const f=Math.max.apply(null,trades.map(function(t){return coachSec(t.t1)}));
+/* Le replay : une séance rejouée minute par minute, sur n'importe quel
+   graphique entrées/sorties. Les échelles restent celles de la séance
+   entière ; seuls les trades déjà entrés à l'instant montré apparaissent,
+   ceux encore ouverts n'ont que leur point d'entrée. L'état vit par id de
+   graphique, pour survivre aux re-rendus de la page. */
+var rpEtat={};
+function rpHM(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}
+function rpBornes(l){
+  const d=Math.min.apply(null,l.map(function(t){return coachSec(t.t0)}));
+  const f=Math.max.apply(null,l.map(function(t){return coachSec(t.t1)}));
   return {d:Math.floor(d/300)*300,f:Math.ceil((f+1)/300)*300};
 }
-function socReplayBarreHTML(trades,iso){
-  const B=socReplayBornes(trades), R=(soc.replay&&soc.replay.iso===iso)?soc.replay:null;
-  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+function rpGraph(id,l,taux,o){
+  const E=rpEtat[id]=rpEtat[id]||{t:null,timer:null};
+  E.l=l;E.taux=taux;E.o=o;
+  return '<div id="'+id+'">'+tvNiveaux(l,taux,Object.assign({},o,{jusqua:E.t}))+'</div>';
+}
+function rpBarre(id,l){
+  const B=rpBornes(l), E=rpEtat[id]||{};
   return '<div class="soc-rp">'
-    +'<button type="button" id="soc-rp-go" onclick="socReplayJouer()">'+(R&&R.timer?'⏸ Pause':'▶ Rejouer la séance')+'</button>'
-    +'<input type="range" id="soc-rp-t" min="'+B.d+'" max="'+B.f+'" step="30" value="'+(R?R.t:B.f)+'" oninput="socReplayAller(+this.value)"/>'
-    +'<b id="soc-rp-h">'+(R?hm(R.t):'séance entière')+'</b>'
-    +'<select id="soc-rp-v" onchange="soc.vitesse=+this.value">'
+    +'<button type="button" id="rp-go-'+id+'" onclick="rpJouer(\''+id+'\')">'+(E.timer?'⏸ Pause':'▶ Rejouer la séance')+'</button>'
+    +'<input type="range" id="rp-t-'+id+'" min="'+B.d+'" max="'+B.f+'" step="30" value="'+(E.t!=null?E.t:B.f)+'" oninput="rpAller(\''+id+'\',+this.value)"/>'
+    +'<b id="rp-h-'+id+'">'+(E.t!=null?rpHM(E.t):'séance entière')+'</b>'
+    +'<select onchange="soc.vitesse=+this.value">'
       +[[30,'×1'],[60,'×2'],[150,'×5']].map(function(v){return '<option value="'+v[0]+'"'+((soc.vitesse||30)===v[0]?' selected':'')+'>'+v[1]+'</option>'}).join('')
     +'</select>'
-    +(R?'<button type="button" onclick="socReplayStop()">✗ Voir tout</button>':'')
+    +'<button type="button" id="rp-x-'+id+'" onclick="rpStop(\''+id+'\')"'+(E.t!=null?'':' style="display:none"')+'>✗ Voir tout</button>'
     +'</div>';
 }
-function socReplayMaj(){
-  const C=soc.cmp; if(!C)return;
-  const el=document.getElementById('soc-cmp-chart'); if(el)el.innerHTML=socCmpChart(C.trades,C.iso,C.couleur);
-  const R=soc.replay, h=document.getElementById('soc-rp-h'), t=document.getElementById('soc-rp-t'), g=document.getElementById('soc-rp-go');
-  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
-  if(h)h.textContent=R?hm(R.t):'séance entière';
-  if(t&&R)t.value=R.t;
-  if(g)g.textContent=R&&R.timer?'⏸ Pause':'▶ Rejouer la séance';
+function rpMaj(id){
+  const E=rpEtat[id]; if(!E)return;
+  const el=document.getElementById(id);
+  if(el)el.innerHTML=tvNiveaux(E.l,E.taux,Object.assign({},E.o,{jusqua:E.t}));
+  const h=document.getElementById('rp-h-'+id), t=document.getElementById('rp-t-'+id),
+        g=document.getElementById('rp-go-'+id), x=document.getElementById('rp-x-'+id);
+  if(h)h.textContent=E.t!=null?rpHM(E.t):'séance entière';
+  if(t&&E.t!=null)t.value=E.t;
+  if(g)g.textContent=E.timer?'⏸ Pause':'▶ Rejouer la séance';
+  if(x)x.style.display=E.t!=null?'':'none';
 }
-function socReplayAller(t){
-  const C=soc.cmp; if(!C)return;
-  if(!soc.replay||soc.replay.iso!==C.iso)soc.replay={iso:C.iso,t:t,timer:null};
-  soc.replay.t=t; socReplayMaj();
-}
-function socReplayJouer(){
-  const C=soc.cmp; if(!C)return;
-  const B=socReplayBornes(C.trades);
-  if(soc.replay&&soc.replay.timer){clearInterval(soc.replay.timer);soc.replay.timer=null;socReplayMaj();return}
-  if(!soc.replay||soc.replay.iso!==C.iso||soc.replay.t>=B.f)soc.replay={iso:C.iso,t:B.d,timer:null};
-  soc.replay.timer=setInterval(function(){
-    const R=soc.replay;
-    if(!R||!document.getElementById('soc-cmp-chart')){if(R&&R.timer)clearInterval(R.timer);if(R)R.timer=null;return}
-    R.t=Math.min(B.f,R.t+(soc.vitesse||30));
-    if(R.t>=B.f){clearInterval(R.timer);R.timer=null}
-    socReplayMaj();
+function rpAller(id,t){const E=rpEtat[id];if(!E)return;E.t=t;rpMaj(id)}
+function rpJouer(id){
+  const E=rpEtat[id]; if(!E)return;
+  if(E.timer){clearInterval(E.timer);E.timer=null;rpMaj(id);return}
+  const B=rpBornes(E.l);
+  if(E.t==null||E.t>=B.f)E.t=B.d;
+  E.timer=setInterval(function(){
+    if(!document.getElementById(id)){clearInterval(E.timer);E.timer=null;return}
+    E.t=Math.min(B.f,E.t+(soc.vitesse||30));
+    if(E.t>=B.f){clearInterval(E.timer);E.timer=null}
+    rpMaj(id);
   },200);
-  socReplayMaj();
+  rpMaj(id);
 }
-function socReplayStop(){
-  if(soc.replay&&soc.replay.timer)clearInterval(soc.replay.timer);
-  soc.replay=null; renderCommu();
+function rpStop(id){
+  const E=rpEtat[id]; if(!E)return;
+  if(E.timer)clearInterval(E.timer);
+  E.timer=null;E.t=null;rpMaj(id);
 }
+function socCmpChart(trades,iso,couleur){
+  return rpGraph('soc-cmp-chart',trades,0,{titre:'Séance du '+tvJourTxt(iso),col:function(t){return couleur[t.uid]}});
+}
+function socReplayAller(t){rpAller('soc-cmp-chart',t)}
+function socReplayJouer(){rpJouer('soc-cmp-chart')}
+function socReplayStop(){rpStop('soc-cmp-chart')}
 function socPts(t){return Math.round((t.sor-t.ent)*(t.sens==='L'?1:-1)*100)/100}
 /* La même bougie, deux décisions : les trades de traders différents entrés
    dans la même tranche de 5 minutes, côte à côte. */
@@ -14704,7 +14708,8 @@ function tvJourCarnet(i,d){
         +tvCadrans(R)
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
-        +'<div class="tv-chart">'+tvNiveaux(l,taux)+'</div>'
+        +rpBarre('rpj-'+i+'-'+iso.replace(/-/g,''),l)
+        +'<div class="tv-chart">'+rpGraph('rpj-'+i+'-'+iso.replace(/-/g,''),l,taux,{})+'</div>'
         +tvTable(l,taux)
       +'</div>'
     : '';
