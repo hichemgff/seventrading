@@ -4525,6 +4525,25 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
   font-family:var(--font-ui);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#FF6B95}
 .acc-boss b{font-family:'Share Tech Mono',monospace;letter-spacing:0}
 @media(prefers-reduced-motion:reduce){.account-card.boss,.account-card.boss-2,.account-card.boss-3{animation:none}}
+.wow-cine-open{background:transparent;border:1px solid var(--gold);color:var(--gold-lit);font-family:var(--font-ui);
+  font-size:9px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;padding:9px 14px;border-radius:2px;cursor:pointer}
+#wow-cine{position:fixed;inset:0;z-index:19500;background:#000;opacity:0;pointer-events:none;
+  transition:opacity .3s;display:flex;flex-direction:column;padding:26px 20px;overflow:auto}
+#wow-cine.on{opacity:1;pointer-events:auto}
+.wow-cine-x{position:absolute;top:20px;right:24px;background:transparent;border:1px solid var(--hud-border);
+  color:var(--muted);font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;padding:9px 14px;border-radius:2px;cursor:pointer}
+.wow-cine-x:hover{border-color:var(--red);color:var(--red)}
+.wow-cine-hd{text-align:center;margin:10px 0 26px}
+.wow-cine-hd b{display:block;font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:2px;
+  color:var(--gold-lit);text-transform:uppercase}
+.wow-cine-hd span{display:block;margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:38px}
+.wow-cine-stage{flex:1;max-width:1300px;width:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.wow-cine-stage .rp-block .tv-chart{background:transparent;border:0;padding:0}
+.wow-cine-stage .tv-niv-plot svg{height:min(66vh,720px)!important}
+.wow-cine-stage .soc-rp{justify-content:center}
+.wow-cine-stage .wow-cine-open{display:none}
+
 
 .sig-portrait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--gold);border-radius:3px;margin-bottom:12px;background:rgba(0,0,0,.25)}
 .sig-portrait span{font-family:var(--font-ui);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
@@ -7238,7 +7257,7 @@ function carteCompte(name,data){
           +'<b class="'+(R.net>=0?'pos':'neg')+'">'+tvSigne(R.net)+' net</b></div>';
       }catch(_){return ''}
     })();
-    const bossActif=currentPhase==='challenge'&&!isPassed&&!isBlown&&progressPct>=50;
+    const bossActif=!isPassed&&!isBlown&&progressPct>=50;
     const bossNiv=bossActif?(progressPct>=90?3:(progressPct>=75?2:1)):0;
     const bossHTML=bossActif?'<div class="acc-boss"><span>⚔ Mode boss</span><b>'+Math.round(100-progressPct)+' % restants</b></div>':'';
     return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
@@ -10289,8 +10308,7 @@ function socComparerHTML(){
   return '<div class="soc-cmp-hd">'+sel
       +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
     +'</div>'+leg
-    +rpBarre('soc-cmp-chart',trades)
-    +'<div class="tv-chart">'+socCmpChart(trades,iso,couleur)+'</div>'
+    +rpBloc('soc-cmp-chart',rpBarre('soc-cmp-chart',trades)+'<div class="tv-chart">'+socCmpChart(trades,iso,couleur)+'</div>','Séance du '+tvJourTxt(iso))
     +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
     +socConsensusHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur);
 }
@@ -10321,7 +10339,21 @@ function rpBarre(id,l){
       +[[30,'×1'],[60,'×2'],[150,'×5']].map(function(v){return '<option value="'+v[0]+'"'+((soc.vitesse||30)===v[0]?' selected':'')+'>'+v[1]+'</option>'}).join('')
     +'</select>'
     +'<button type="button" id="rp-x-'+id+'" onclick="rpStop(\''+id+'\')"'+(E.t!=null?'':' style="display:none"')+'>✗ Voir tout</button>'
+    +'<button type="button" class="wow-cine-open" onclick="wowCineOuvrir(\'blk-'+id+'\')">⛶ Plein écran</button>'
     +'</div>';
+}
+/* Le bloc replay + graphique, encapsulé pour pouvoir être déplacé tel quel
+   dans l'overlay cinématique — sans dupliquer la moindre logique de lecture. */
+function rpBloc(id,inner,titre){
+  const E=rpEtat[id]=rpEtat[id]||{t:null,timer:null};
+  E.titre=titre||E.titre;
+  return '<div class="rp-block" id="blk-'+id+'">'+inner+'</div>';
+}
+function rpNetAt(E){
+  if(!E||!E.l)return 0;
+  const j=E.t;
+  return E.l.filter(function(t){return j==null||coachSec(t.t0)<=j})
+    .reduce(function(s,t){return s+(typeof E.taux==='number'?tvNet(t,E.taux):t.brut)},0);
 }
 function rpMaj(id){
   const E=rpEtat[id]; if(!E)return;
@@ -10333,6 +10365,28 @@ function rpMaj(id){
   if(t&&E.t!=null)t.value=E.t;
   if(g)g.textContent=E.timer?'⏸ Pause':'▶ Rejouer la séance';
   if(x)x.style.display=E.t!=null?'':'none';
+  // Le ticker de l'overlay cinématique, quand ce bloc y est affiché.
+  if(document.getElementById('wow-cine-tk')&&document.getElementById('blk-'+id)&&document.getElementById('blk-'+id).closest('#wow-cine')){
+    const net=rpNetAt(E), tk=document.getElementById('wow-cine-tk');
+    tk.textContent=tvSigne(net); tk.className=tvCls(net);
+    const nf=(E.l||[]).filter(function(t){return E.t==null||coachSec(t.t1)<=E.t}).length;
+    if(E.timer&&nf>(E._nf||0))rpTon(net>=(E._netAv||0));
+    E._nf=nf; E._netAv=net;
+  }
+}
+/* Un ding synthétisé à chaque trade qui se clôt pendant la lecture — une
+   note qui monte pour un gain, qui descend pour une perte. */
+function rpTon(hausse){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    const ctx=rpTon._ctx||(rpTon._ctx=new C());
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=hausse?880:440;
+    g.gain.setValueAtTime(0.08,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime+0.24);
+  }catch(_){}
 }
 function rpAller(id,t){const E=rpEtat[id];if(!E)return;E.t=t;rpMaj(id)}
 function rpJouer(id){
@@ -10359,6 +10413,31 @@ function socCmpChart(trades,iso,couleur){
 function socReplayAller(t){rpAller('soc-cmp-chart',t)}
 function socReplayJouer(){rpJouer('soc-cmp-chart')}
 function socReplayStop(){rpStop('soc-cmp-chart')}
+/* ── Le rejeu cinématique : le même bloc replay, déplacé en plein écran. ── */
+function wowCineOuvrir(blockId){
+  if(document.getElementById('wow-cine'))return;
+  const el=document.getElementById(blockId); if(!el)return;
+  const id=blockId.replace(/^blk-/,''), E=rpEtat[id]||{};
+  const home=document.createElement('div'); home.id='wow-cine-home'; home.style.display='none';
+  el.parentNode.insertBefore(home,el);
+  const ov=document.createElement('div'); ov.id='wow-cine';
+  ov.innerHTML='<button type="button" class="wow-cine-x" onclick="wowCineFermer()">✗ Fermer le plein écran</button>'
+    +'<div class="wow-cine-hd"><b>'+esc(E.titre||'Rejeu de la séance')+'</b><span id="wow-cine-tk" class="tv-mu">$0.00</span></div>'
+    +'<div class="wow-cine-stage"></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('.wow-cine-stage').appendChild(el);
+  document.body.classList.add('wow-cine-actif');
+  requestAnimationFrame(function(){ov.classList.add('on')});
+  rpMaj(id);
+}
+function wowCineFermer(){
+  const ov=document.getElementById('wow-cine'); if(!ov)return;
+  const home=document.getElementById('wow-cine-home'), el=ov.querySelector('.rp-block');
+  if(home&&el){home.parentNode.insertBefore(el,home);home.remove()}
+  document.body.classList.remove('wow-cine-actif');
+  ov.classList.remove('on');
+  setTimeout(function(){ov.remove()},280);
+}
 function socPts(t){return Math.round((t.sor-t.ent)*(t.sens==='L'?1:-1)*100)/100}
 /* La même bougie, deux décisions : les trades de traders différents entrés
    dans la même tranche de 5 minutes, côte à côte. */
@@ -14585,8 +14664,8 @@ function tvJourCarnet(i,d){
         +tvCadrans(R)
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
-        +rpBarre('rpj-'+i+'-'+iso.replace(/-/g,''),l)
-        +'<div class="tv-chart">'+rpGraph('rpj-'+i+'-'+iso.replace(/-/g,''),l,taux,{})+'</div>'
+        +(function(){const rid='rpj-'+i+'-'+iso.replace(/-/g,'');
+          return rpBloc(rid,rpBarre(rid,l)+'<div class="tv-chart">'+rpGraph(rid,l,taux,{})+'</div>','Séance du '+tvJourTxt(iso));})()
         +tvTable(l,taux)
       +'</div>'
     : '';
