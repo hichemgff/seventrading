@@ -4615,6 +4615,45 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.soc-mb{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.soc-mb-c{border:1px solid var(--hud-border);border-radius:3px;padding:12px 14px}
+.soc-mb-h{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
+.soc-mb-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:12px;border-top:1px solid var(--hud-border2,rgba(255,255,255,.05))}
+.soc-mb-l:first-of-type{border-top:0}
+.soc-mb-l i,.soc-pt{display:inline-block;width:9px;height:9px;border-radius:50%}
+.soc-pt{margin:0 4px 0 8px}
+.soc-mb-l span{font-family:'Share Tech Mono',monospace;color:var(--muted)}
+.soc-mb-l em{margin-left:auto;font-style:normal;font-family:'Share Tech Mono',monospace}
+.soc-mb-l.top b::after{content:' ★';color:var(--gold-lit)}
+tr.soc-piege td{background:rgba(255,42,109,.06)}
+tr.soc-aimant td{background:rgba(61,255,136,.05)}
+.coach-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.coach-hero>div,.coach-c,.coach-pc{border:1px solid var(--hud-border);border-radius:3px;padding:14px 16px;background:rgba(0,0,0,.25)}
+.coach-hero span,.coach-c span,.coach-pc-l span{display:block;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.coach-hero b{display:block;font-family:'Share Tech Mono',monospace;font-size:30px;margin:6px 0 2px}
+.coach-hero.neg>div:first-child b{color:var(--red)}
+.coach-hero em,.coach-c em{font-style:normal;font-size:11px;color:var(--muted)}
+.coach-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.coach-c b{display:block;font-family:'Share Tech Mono',monospace;font-size:20px;margin:6px 0 2px}
+.coach-h{display:flex;gap:4px;align-items:stretch;height:240px;border:1px solid var(--hud-border);border-radius:3px;padding:12px;overflow-x:auto;margin-bottom:24px}
+.coach-hb{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;cursor:default}
+.coach-hv{flex:1;width:100%;display:flex;flex-direction:column}
+.coach-hv>div{flex:1;display:flex;flex-direction:column;align-items:center}
+.coach-hv>div:first-child{justify-content:flex-end;border-bottom:1px solid rgba(255,255,255,.12)}
+.coach-hv i{display:block;width:70%;border-radius:2px}
+.coach-hv i.up{background:#3DFF88}
+.coach-hv i.dn{background:#FF2A6D}
+.coach-hb s{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:10px;margin-top:4px}
+.coach-hb u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted)}
+.coach-pil{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.coach-pc-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.coach-pc-h b{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:var(--gold-lit)}
+.coach-pc-p{font-family:'Share Tech Mono',monospace;font-size:34px;margin-bottom:10px}
+.coach-pc-p em{display:block;font-style:normal;font-size:10px;color:var(--muted);font-family:var(--font-ui);letter-spacing:1px;text-transform:uppercase}
+.coach-pc-l{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid rgba(255,255,255,.05)}
+.coach-pc-l b{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:400}
+.coach-pc>em{display:block;margin-top:8px;font-size:10.5px;font-style:normal}
+@media(max-width:800px){.coach-hero,.coach-3{grid-template-columns:1fr}.soc-mb{grid-template-columns:1fr}}
 .soc-cmp-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .soc-jour{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:9px 12px;border-radius:2px;font-size:13px}
@@ -4859,6 +4898,9 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
   </div>
   <div class="nav-item" data-view="stats" onclick="switchView('stats')">
     <span class="nav-item-icon">▨</span> Statistiques
+  </div>
+  <div class="nav-item" data-view="coach" onclick="switchView('coach')">
+    <span class="nav-item-icon">✚</span> Coach
   </div>
   <div class="nav-item" data-view="sim" onclick="switchView('sim')">
     <span class="nav-item-icon">▦</span> Gestion Prop Firms
@@ -5277,6 +5319,21 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 
 <!-- ═══ VIEW · COMPTABILITÉ GLOBAL ═══ -->
 <!-- ═══ VIEW · STATISTIQUES ═══ -->
+<div class="view" id="view-coach">
+  <div class="container">
+    <div class="section-title">Le détecteur de tilt</div>
+    <div class="st-leg">Les trades pris sous le coup d'une perte — revanche, taille qui grossit,
+      série qui s'enchaîne — et ce qu'ils t'ont coûté. Calculé sur tous tes trades importés de Tradovate.</div>
+    <div id="coach-tilt"></div>
+    <div class="section-title">Tes heures</div>
+    <div class="st-leg">Ton P&amp;L net par tranche de 15 minutes, selon l'heure d'entrée du trade.</div>
+    <div id="coach-heures"></div>
+    <div class="section-title">Le pilote de challenge</div>
+    <div class="st-leg">Pour chaque challenge en cours, tes chances de le passer, simulées sur tes propres journées passées.</div>
+    <div id="coach-pilote"></div>
+  </div>
+</div>
+
 <div class="view" id="view-stats">
   <div class="container">
     <div class="section-title">Statistiques
@@ -8725,6 +8782,7 @@ function switchView(view){
     if(!adminAutorise()){switchView('home');return}
     renderAdmin();
   }
+  else if(view==='coach')renderCoach();
   else if(view==='commu'){
     soc.posts=null;soc.public=null;soc.signaux=null;soc.partage=null;soc.erreur='';
     renderCommu();
@@ -10347,8 +10405,237 @@ function socComparerHTML(){
     +'<div class="tv-chart">'+tvNiveaux(trades,0,{
       titre:'Séance du '+tvJourTxt(iso),
       col:function(t){return couleur[t.uid]}
-    })+'</div>';
+    })+'</div>'
+    +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
+    +socConsensusHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur);
 }
+function socPts(t){return Math.round((t.sor-t.ent)*(t.sens==='L'?1:-1)*100)/100}
+/* La même bougie, deux décisions : les trades de traders différents entrés
+   dans la même tranche de 5 minutes, côte à côte. */
+function socMemeBougieHTML(T,couleur){
+  const b={};
+  T.forEach(function(t){const k=Math.floor(coachSec(t.t0)/300)*300;(b[k]=b[k]||[]).push(t)});
+  const cles=Object.keys(b).map(Number).filter(function(k){
+    return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return x-y});
+  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+  const tete='<div class="section-title" style="margin-top:26px">La même bougie, deux décisions</div>'
+    +'<div class="st-leg">Les moments où plusieurs traders sont entrés dans la même bougie de 5 minutes — et ce que chacun en a fait.</div>';
+  if(!cles.length)return tete+'<div class="adm-vide">Personne n’est entré dans la même bougie ce jour-là.</div>';
+  return tete+'<div class="soc-mb">'+cles.map(function(k){
+    const l=b[k].slice().sort(function(x,y){return y.brut-x.brut});
+    return '<div class="soc-mb-c"><div class="soc-mb-h">Bougie '+hm(k)+' – '+hm(k+300)+'</div>'
+      +l.map(function(t,i){
+        return '<div class="soc-mb-l'+(i===0&&t.brut>0?' top':'')+'"><i style="background:'+couleur[t.uid]+'"></i>'
+          +'<b>'+esc(t.qui)+'</b><span class="tv-sens '+t.sens+'">'+(t.sens==='L'?'LONG':'SHORT')+'</span>'
+          +'<span>'+t.qty+'c · '+esc(t.t0.slice(0,5))+' → '+esc(t.t1.slice(0,5))+'</span>'
+          +'<span>'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span>'
+          +'<span class="'+tvCls(socPts(t))+'">'+tvPts(socPts(t))+' pts</span>'
+          +'<em class="'+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</em></div>';
+      }).join('')+'</div>';
+  }).join('')+'</div>';
+}
+/* Le consensus : les niveaux de 10 points où plusieurs traders sont entrés,
+   et ce qui leur est arrivé. Une zone où la majorité a perdu est un piège. */
+function socConsensusHTML(T,couleur){
+  const b={};
+  T.forEach(function(t){const k=Math.floor(t.ent/10)*10;(b[k]=b[k]||[]).push(t)});
+  const lv=Object.keys(b).map(Number).filter(function(k){
+    return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return y-x});
+  const tete='<div class="section-title" style="margin-top:26px">Le consensus du jour</div>'
+    +'<div class="st-leg">Les niveaux de prix (par tranches de 10 points) où au moins deux traders sont entrés. Une majorité de perdants = zone piège.</div>';
+  if(!lv.length)return tete+'<div class="adm-vide">Aucun niveau commun à deux traders ce jour-là.</div>';
+  return tete+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
+    +'<th class="g">Niveau</th><th class="g">Traders</th><th>Longs / Shorts</th><th>Gagnants / Perdants</th><th>Net cumulé</th><th class="g">Verdict</th></tr></thead><tbody>'
+    +lv.map(function(k){
+      const l=b[k], us={};
+      l.forEach(function(t){us[t.uid]=t.qui});
+      const lo=l.filter(function(t){return t.sens==='L'}).length, g=l.filter(function(t){return t.brut>0}).length, p=l.filter(function(t){return t.brut<0}).length;
+      const net=l.reduce(function(s,t){return s+t.brut},0);
+      const piege=p>=Math.max(2,l.length*0.6), aimant=g>=Math.max(2,l.length*0.6);
+      return '<tr class="'+(piege?'soc-piege':(aimant?'soc-aimant':''))+'"><td class="g"><b>'+k.toLocaleString('en-US')+' – '+(k+10).toLocaleString('en-US')+'</b></td>'
+        +'<td class="g">'+Object.keys(us).map(function(u){return '<i class="soc-pt" style="background:'+couleur[u]+'"></i>'+esc(us[u])}).join(' ')+'</td>'
+        +'<td>'+lo+' / '+(l.length-lo)+'</td><td>'+g+' / '+p+'</td>'
+        +'<td class="'+tvCls(net)+'">'+tvSigne(net)+'</td>'
+        +'<td class="g">'+(piege?'<b class="neg">⚠ Zone piège</b>':(aimant?'<b class="pos">✓ Zone qui paie</b>':'<span class="tv-mu">Partagé</span>'))+'</td></tr>';
+    }).join('')+'</tbody></table></div></div>';
+}
+
+/* ═══ COACH — ce que tes trades disent de toi ═══
+   Tout part des trades Tradovate importés, tous comptes confondus, chacun
+   avec son net (frais du compte déduits). */
+function coachSec(h){const m=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h||''));return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0}
+function coachTrades(d){
+  const out=[];
+  Object.keys((d&&d.accounts)||{}).forEach(function(k){
+    const acc=d.accounts[k];
+    ['challenge','funded'].forEach(function(ph){
+      const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+      const taux=tvTauxFn(pd,acc);
+      pd.tv.trades.forEach(function(t){
+        out.push(Object.assign({},t,{net:tvNet(t,taux),cpt:acc.displayName||k,s0:coachSec(t.t0),s1:coachSec(t.t1)}));
+      });
+    });
+  });
+  return out.sort(function(a,b){return (a.date+a.t0).localeCompare(b.date+b.t0)});
+}
+/* Trois schémas de tilt, lus dans l'ordre des trades d'une même journée :
+   - revanche : entrée moins de 2 min après la sortie d'un trade perdant,
+     ou pendant qu'il est encore ouvert (on renforce une position perdante) ;
+   - taille : plus de contrats que le trade perdant qui précède ;
+   - série : tout trade pris après deux pertes d'affilée.
+   Un trade qui coche plusieurs cases n'est compté qu'une fois dans le coût. */
+function coachTilt(T){
+  const flag=[], jours={};
+  T.forEach(function(t){(jours[t.date]=jours[t.date]||[]).push(t)});
+  Object.keys(jours).forEach(function(iso){
+    const l=jours[iso]; var pertes=0;
+    l.forEach(function(t,i){
+      const p=l[i-1], motifs=[];
+      if(p&&p.net<0&&t.s0-p.s1<120)motifs.push('revanche');
+      if(p&&p.net<0&&t.qty>p.qty)motifs.push('taille');
+      if(pertes>=2)motifs.push('serie');
+      if(motifs.length)flag.push({t:t,motifs:motifs});
+      pertes=t.net<0?pertes+1:0;
+    });
+  });
+  const par={revanche:{n:0,net:0},taille:{n:0,net:0},serie:{n:0,net:0}};
+  flag.forEach(function(f){f.motifs.forEach(function(m){par[m].n++;par[m].net+=f.t.net})});
+  const cout=flag.reduce(function(s,f){return s+f.t.net},0);
+  const total=T.reduce(function(s,t){return s+t.net},0);
+  return {flag:flag,par:par,cout:cout,total:total,sans:total-cout};
+}
+function coachTiltHTML(T){
+  if(!T.length)return '<div class="adm-vide">Aucun trade importé pour l’instant — importe un CSV Tradovate dans une journée.</div>';
+  const R=coachTilt(T), mois=todayISO().slice(0,7);
+  const Rm=coachTilt(T.filter(function(t){return t.date.slice(0,7)===mois}));
+  const lbl={revanche:'Trades de revanche',taille:'Taille qui grossit après une perte',serie:'Trades après 2 pertes d’affilée'};
+  const exp={revanche:'moins de 2 min après une perte, ou en la renforçant',taille:'plus de contrats que la perte précédente',serie:'la série continue au lieu de s’arrêter'};
+  const derniers=R.flag.slice(-8).reverse();
+  return '<div class="coach-hero '+(R.cout<0?'neg':'pos')+'">'
+      +'<div><span>Ce que le tilt t’a coûté'+(Rm.flag.length?' ce mois':'')+'</span><b>'+tvSigne(Rm.flag.length?Rm.cout:R.cout)+'</b>'
+      +'<em>'+(Rm.flag.length?Rm.flag.length:R.flag.length)+' trade'+((Rm.flag.length||R.flag.length)>1?'s':'')+' sous tilt</em></div>'
+      +'<div><span>Ton P&amp;L sans ces trades (tout l’historique)</span><b class="'+tvCls(R.sans)+'">'+tvSigne(R.sans)+'</b>'
+      +'<em>au lieu de '+tvSigne(R.total)+'</em></div>'
+    +'</div>'
+    +'<div class="coach-3">'+Object.keys(lbl).map(function(k){
+      const x=R.par[k];
+      return '<div class="coach-c"><span>'+lbl[k]+'</span><b class="'+tvCls(x.net)+'">'+tvSigne(x.net)+'</b>'
+        +'<em>'+x.n+' trade'+(x.n>1?'s':'')+' · '+exp[k]+'</em></div>';
+    }).join('')+'</div>'
+    +(derniers.length?'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
+      +'<th class="g">Jour</th><th class="g">Heure</th><th class="g">Compte</th><th class="g">Motif</th><th>Clip</th><th>Net</th></tr></thead><tbody>'
+      +derniers.map(function(f){
+        return '<tr><td class="g">'+esc(fmtDay(f.t.date))+'</td><td class="g">'+esc(f.t.t0.slice(0,5))+'</td>'
+          +'<td class="g tv-mu">'+esc(f.t.cpt)+'</td><td class="g">'+f.motifs.map(function(m){return {revanche:'Revanche',taille:'Taille',serie:'Série'}[m]}).join(' · ')+'</td>'
+          +'<td>'+f.t.qty+'</td><td class="'+tvCls(f.t.net)+'">'+tvSigne(f.t.net)+'</td></tr>';
+      }).join('')+'</tbody></table></div></div>':'');
+}
+/* Tranches de 15 minutes, et l'heure d'arrêt qui aurait le plus rapporté :
+   pour chaque journée on ne garde que les trades entrés avant cette heure. */
+function coachHeuresHTML(T){
+  if(!T.length)return '';
+  const Q=900, b={};
+  T.forEach(function(t){const k=Math.floor(t.s0/Q)*Q;b[k]=b[k]||{net:0,n:0,g:0};b[k].net+=t.net;b[k].n++;if(t.net>0)b[k].g++});
+  const cles=Object.keys(b).map(Number).sort(function(x,y){return x-y});
+  const max=Math.max.apply(null,cles.map(function(k){return Math.abs(b[k].net)}))||1;
+  const hm=function(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')};
+  const total=T.reduce(function(s,t){return s+t.net},0);
+  var best={k:null,net:total};
+  cles.concat([cles[cles.length-1]+Q]).forEach(function(k){
+    const v=T.filter(function(t){return t.s0<k}).reduce(function(s,t){return s+t.net},0);
+    if(v>best.net+0.005)best={k:k,net:v};
+  });
+  const meill=cles.slice().sort(function(x,y){return b[y].net-b[x].net})[0];
+  const pire=cles.slice().sort(function(x,y){return b[x].net-b[y].net})[0];
+  return '<div class="coach-3">'
+      +'<div class="coach-c"><span>Ta meilleure tranche</span><b class="pos">'+hm(meill)+' – '+hm(meill+Q)+'</b><em>'+tvSigne(b[meill].net)+' sur '+b[meill].n+' trades</em></div>'
+      +'<div class="coach-c"><span>Ta pire tranche</span><b class="neg">'+hm(pire)+' – '+hm(pire+Q)+'</b><em>'+tvSigne(b[pire].net)+' sur '+b[pire].n+' trades</em></div>'
+      +'<div class="coach-c"><span>La règle d’arrêt</span>'
+        +(best.k==null?'<b class="pos">Aucune</b><em>arrêter plus tôt ne t’aurait rien fait gagner</em>'
+          :'<b class="pos">Stop à '+hm(best.k)+'</b><em>'+tvSigne(best.net)+' au lieu de '+tvSigne(total)+'</em>')+'</div>'
+    +'</div>'
+    +'<div class="coach-h">'+cles.map(function(k){
+      const x=b[k], h=Math.round(Math.abs(x.net)/max*100);
+      return '<div class="coach-hb" data-tip="'+hm(k)+' · '+x.n+' trades · '+Math.round(x.g/x.n*100)+' % gagnés · '+tvSigne(x.net)+'">'
+        +'<div class="coach-hv"><div>'+(x.net>=0?'<i class="up" style="height:'+Math.max(2,h)+'%"></i>':'')+'</div>'
+          +'<div>'+(x.net<0?'<i class="dn" style="height:'+Math.max(2,h)+'%"></i>':'')+'</div></div>'
+        +'<s class="'+tvCls(x.net)+'">'+Math.round(x.net)+'</s><u>'+hm(k)+'</u></div>';
+    }).join('')+'</div>';
+}
+/* Le pilote : on rejoue 2000 fois la suite du challenge en tirant au sort
+   des journées dans ton propre historique. Passé = objectif atteint avant
+   que la perte depuis le plus haut n'atteigne la perte max autorisée. */
+function coachPerteMax(d,acc){
+  const cat=(ensureSimShape(d).catalogue)||{}, fk=firmKey(acc.propFirm||'');
+  var v=0;
+  Object.keys(cat).forEach(function(k){
+    const f=cat[k], n=firmKey(f.nom);
+    if(!n||!(fk.indexOf(n)===0||n.indexOf(fk)===0))return;
+    (f.offres||[]).forEach(function(o){if(!v&&Number(o.taille)===Number(acc.size)&&Number(o.perteMax)>0)v=Number(o.perteMax)});
+  });
+  return v?{v:v,estime:false}:{v:Math.round((Number(acc.size)||50000)*0.04),estime:true};
+}
+function coachSimuler(cum,peak,cible,dd,jours,n){
+  if(!jours.length)return {p:null,med:null};
+  var ok=0; const dur=[];
+  for(var s=0;s<n;s++){
+    var c=cum,pk=peak;
+    for(var j=1;j<=60;j++){
+      c+=jours[Math.floor(Math.random()*jours.length)];
+      if(c>pk)pk=c;
+      if(c>=cible){ok++;dur.push(j);break}
+      if(pk-c>=dd)break;
+    }
+  }
+  dur.sort(function(a,b){return a-b});
+  return {p:ok/n,med:dur.length?dur[Math.floor(dur.length/2)]:null};
+}
+function coachPiloteHTML(d){
+  const accs=Object.keys(d.accounts||{}).filter(function(k){const a=d.accounts[k];return (a.phase||'challenge')==='challenge'&&(a.state||'active')==='active'});
+  if(!accs.length)return '<div class="adm-vide">Aucun challenge en cours.</div>';
+  const jours=[];
+  Object.values(d.accounts).forEach(function(a){((a.challenge&&a.challenge.days)||[]).forEach(function(x){if(x.date&&Number(x.pl))jours.push(Number(x.pl))})});
+  if(jours.length<5)return '<div class="adm-vide">Il faut au moins 5 journées de challenge remplies pour simuler tes chances (tu en as '+jours.length+').</div>';
+  return '<div class="coach-pil">'+accs.map(function(k){
+    const a=d.accounts[k], pd=a.challenge||{}, cible=Number(pd.target)||0;
+    var cum=0,peak=0;
+    (pd.days||[]).slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}).forEach(function(x){cum+=Number(x.pl)||0;if(cum>peak)peak=cum});
+    const DD=coachPerteMax(d,a), marge=DD.v-(peak-cum);
+    const S=coachSimuler(cum,peak,cible,DD.v,jours,2000);
+    // La perte du jour à ne pas dépasser : la plus grande qui laisse tes
+    // chances à moins de 10 points sous leur niveau actuel.
+    var stop=0;
+    if(S.p!=null)for(var L=50;L<marge;L+=50){
+      const S2=coachSimuler(cum-L,peak,cible,DD.v,jours,600);
+      if(S2.p<S.p-0.10)break; stop=L;
+    }
+    const pct=S.p==null?'—':Math.round(S.p*100)+' %';
+    return '<div class="coach-pc">'
+      +'<div class="coach-pc-h"><b>'+esc(a.displayName||k)+'</b><span class="tv-mu">'+esc(a.propFirm||'')+'</span></div>'
+      +'<div class="coach-pc-p '+(S.p>=0.6?'pos':(S.p>=0.35?'':'neg'))+'">'+pct+'<em>de chances de passer</em></div>'
+      +'<div class="coach-pc-l"><span>Objectif restant</span><b>'+tvUsd(Math.max(0,cible-cum),0)+'</b></div>'
+      +'<div class="coach-pc-l"><span>Marge avant la perte max</span><b class="'+(marge<DD.v*0.3?'neg':'')+'">'+tvUsd(marge,0)+'</b></div>'
+      +'<div class="coach-pc-l"><span>Durée probable</span><b>'+(S.med?S.med+' jour'+(S.med>1?'s':''):'—')+'</b></div>'
+      +'<div class="coach-pc-l"><span>Stop du jour conseillé</span><b class="neg">'+(stop?'−'+tvUsd(stop,0):'aucune perte')+'</b></div>'
+      +(DD.estime?'<em class="tv-mu">Perte max estimée à 4 % de la taille : ajoute-la au catalogue (Gestion Prop Firms) pour un calcul exact.</em>':'')
+      +'</div>';
+  }).join('')+'</div>'
+  +'<div class="st-leg" style="margin-top:10px">Simulation sur tes '+jours.length+' journées de challenge passées, horizon 60 jours. Le stop conseillé est la plus grosse perte du jour qui ne fait pas chuter tes chances de plus de 10 points.</div>';
+}
+function renderCoach(){
+  const d=getUserData()||{}, T=coachTrades(d);
+  setHTML('coach-tilt',coachTiltHTML(T));
+  setHTML('coach-heures',coachHeuresHTML(T));
+  setHTML('coach-pilote',coachPiloteHTML(d));
+}
+document.addEventListener('mousemove',function(e){
+  const el=e.target.closest&&e.target.closest('.coach-hb');
+  var tip=document.getElementById('coach-tip');
+  if(!el){if(tip)tip.classList.remove('on');return}
+  if(!tip){tip=document.createElement('div');tip.id='coach-tip';tip.className='tv-tip';document.body.appendChild(tip)}
+  tip.textContent=el.getAttribute('data-tip');tip.classList.add('on');
+  tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-40)+'px';
+});
 
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
