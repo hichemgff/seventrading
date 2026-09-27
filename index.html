@@ -9855,6 +9855,23 @@ function socProfil(){
   const d=getUserData()||{};
   return d.social||{pseudo:'',visible:false};
 }
+/* Payouts et P&L par date, sur 400 jours : de quoi classer au jour, à la
+   semaine ou au mois sans publier tout le compte. */
+function socJours(d){
+  const j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
+  const add=function(iso,k,v){
+    iso=String(iso||'').slice(0,10); v=Number(v)||0;
+    if(!iso||iso<lim||!v)return;
+    j[iso]=j[iso]||{pay:0,pnl:0}; j[iso][k]=Math.round((j[iso][k]+v)*100)/100;
+  };
+  ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){add(r.date,'pay',r.amount)});
+  Object.values(d.accounts||{}).forEach(function(a){
+    ['challenge','funded'].forEach(function(ph){
+      ((a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)});
+    });
+  });
+  return j;
+}
 function socStats(d){
   const accs=Object.values(d.accounts||{});
   const pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return Number(r.amount)>0});
@@ -9866,7 +9883,8 @@ function socStats(d){
     nPay:pays.length,
     fin:accs.filter(function(a){return a.phase==='funded'}).length,
     val:val,
-    taux:(val+cra)?Math.round(val/(val+cra)*100):null
+    taux:(val+cra)?Math.round(val/(val+cra)*100):null,
+    jours:socJours(d)
   };
 }
 /* Les trades partagés pour la comparaison : visibles d'office, un réglage
@@ -10172,25 +10190,47 @@ function socFilHTML(){
   if(!soc.posts.length)return h+'<div class="adm-vide">Aucun post pour l’instant — sois le premier.</div>';
   return h+soc.posts.map(socPostHTML).join('');
 }
+/* Le classement se lit sur une période — le jour, la semaine (lundi à
+   aujourd'hui), le mois — et ne dit que deux choses : l'argent encaissé en
+   payouts et le P&L des journées. Les deux viennent de `stats.jours`,
+   publié par chaque membre avec son profil. */
+function socPeriode(){
+  const auj=todayISO(), d=new Date(auj+'T00:00:00');
+  if(soc.periode==='jour')return {de:auj,a:auj};
+  if(soc.periode==='semaine'){
+    const lun=new Date(d); lun.setDate(d.getDate()-((d.getDay()+6)%7));
+    const iso=lun.getFullYear()+'-'+String(lun.getMonth()+1).padStart(2,'0')+'-'+String(lun.getDate()).padStart(2,'0');
+    return {de:iso,a:auj};
+  }
+  return {de:auj.slice(0,8)+'01',a:auj};
+}
 function socClassementHTML(){
   if(soc.public===null)return '<div class="tv-mu" style="padding:14px 0">Chargement du classement…</div>';
-  const cles={pay:'Payouts encaissés',fin:'Comptes financés',val:'Challenges validés',taux:'Taux de réussite'};
-  const l=soc.public.filter(function(u){return u.visible&&u.stats}).slice();
-  l.sort(function(a,b){return (Number(b.stats[soc.tri])||0)-(Number(a.stats[soc.tri])||0)});
-  const onglets='<div class="soc-tri">'+Object.keys(cles).map(function(k){
-    return '<button type="button" class="'+(soc.tri===k?'on':'')+'" onclick="soc.tri=\''+k+'\';renderCommu()">'+cles[k]+'</button>';
-  }).join('')+'</div>';
-  if(!l.length)return onglets+'<div class="adm-vide">Personne n’est encore dans le classement. Coche « Apparaître dans le classement » pour ouvrir le bal.</div>';
-  return onglets+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
-    +'<th class="g">#</th><th class="g">Trader</th><th>Payouts</th><th>Financés</th><th>Validés</th><th>Réussite</th></tr></thead><tbody>'
+  soc.periode=soc.periode||'mois';
+  if(soc.tri!=='pay'&&soc.tri!=='pnl')soc.tri='pay';
+  const P=socPeriode();
+  const l=soc.public.filter(function(u){return u.visible&&u.stats}).map(function(u){
+    var pay=0,pnl=0;
+    Object.keys(u.stats.jours||{}).forEach(function(iso){
+      if(iso<P.de||iso>P.a)return;
+      pay+=Number(u.stats.jours[iso].pay)||0; pnl+=Number(u.stats.jours[iso].pnl)||0;
+    });
+    return {uid:u.uid,pseudo:u.pseudo,pay:pay,pnl:pnl};
+  });
+  l.sort(function(a,b){return b[soc.tri]-a[soc.tri]});
+  const bt=function(k,v,lbl){return '<button type="button" class="'+(soc[k]===v?'on':'')+'" onclick="soc.'+k+'=\''+v+'\';renderCommu()">'+lbl+'</button>'};
+  const barre='<div class="soc-tri">'+bt('periode','jour','Aujourd’hui')+bt('periode','semaine','Cette semaine')+bt('periode','mois','Ce mois')
+    +'<span class="soc-sp"></span>'+bt('tri','pay','Trier : payouts')+bt('tri','pnl','Trier : P&L')+'</div>';
+  if(!l.length)return barre+'<div class="adm-vide">Personne n’est encore dans le classement. Coche « Apparaître dans le classement » pour ouvrir le bal.</div>';
+  return barre+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
+    +'<th class="g">#</th><th class="g">Trader</th><th>Payouts encaissés</th><th>P&amp;L</th></tr></thead><tbody>'
     +l.map(function(u,i){
-      const S=u.stats, rang=i+1;
+      const rang=i+1;
       return '<tr'+(currentUser&&u.uid===currentUser.uid?' class="on"':'')+'>'
         +'<td class="g soc-rang">'+(rang===1?'🥇':rang===2?'🥈':rang===3?'🥉':rang)+'</td>'
         +'<td class="g">'+esc(u.pseudo)+'</td>'
-        +'<td class="pos">'+money(S.pay)+'</td>'
-        +'<td>'+(S.fin||0)+'</td><td>'+(S.val||0)+'</td>'
-        +'<td>'+(S.taux==null?'—':S.taux+' %')+'</td></tr>';
+        +'<td class="pos">'+money(u.pay)+'</td>'
+        +'<td class="'+tvCls(u.pnl)+'">'+money(u.pnl)+'</td></tr>';
     }).join('')+'</tbody></table></div></div>';
 }
 function socSignauxHTML(){
