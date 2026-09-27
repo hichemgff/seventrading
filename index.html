@@ -4490,6 +4490,42 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+/* ─── Médailles, succès, mode boss ─── */
+.wow-medaille{position:fixed;inset:0;z-index:20000;background:rgba(4,4,2,0);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;cursor:pointer;opacity:0;pointer-events:none;transition:background .4s,opacity .4s}
+.wow-medaille.on{background:rgba(4,4,2,.88);opacity:1;pointer-events:auto}
+.wow-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wow-confetti i{position:absolute;top:-20px;left:var(--x);width:7px;height:12px;opacity:0;border-radius:1px;
+  animation:wow-fall var(--d) linear .1s forwards}
+@keyframes wow-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.9;transform:translateY(112vh) rotate(var(--r))}}
+.wow-med-disc{width:150px;height:150px;border-radius:50%;perspective:600px;transform:scale(.4) rotateY(0deg);
+  opacity:0;transition:transform .7s cubic-bezier(.2,1.4,.4,1),opacity .5s}
+.wow-medaille.on .wow-med-disc{transform:scale(1) rotateY(720deg);opacity:1}
+.wow-med-face{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,var(--gold-lit) 40%,var(--gold) 75%,#8a6a1e 100%);
+  box-shadow:0 0 60px 10px rgba(255,213,79,.5),inset 0 0 0 6px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center}
+.wow-med-face span{font-size:60px;color:#5a4008;text-shadow:0 2px 2px rgba(255,255,255,.4)}
+.wow-medaille b{font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:2px;color:var(--gold-lit);text-transform:uppercase;
+  text-align:center;padding:0 20px;opacity:0;transform:translateY(10px);transition:opacity .5s .3s,transform .5s .3s}
+.wow-medaille em{font-style:normal;font-size:13px;color:var(--text);opacity:0;transition:opacity .5s .4s;text-align:center;padding:0 20px}
+.wow-medaille u{position:absolute;bottom:34px;text-decoration:none;font-family:var(--font-ui);font-size:9px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);opacity:0;transition:opacity .5s .6s}
+.wow-medaille.on b,.wow-medaille.on em,.wow-medaille.on u{opacity:1;transform:none}
+.wow-vitrine{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.wow-troph{border:1px solid var(--gold);border-radius:3px;padding:16px;text-align:center;background:rgba(0,0,0,.25)}
+.wow-troph-ic{font-size:26px;color:var(--gold-lit);margin-bottom:8px}
+.wow-troph b{display:block;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:var(--text)}
+.wow-troph span{display:block;font-size:10.5px;color:var(--muted);margin-top:4px}
+.wow-troph u{display:block;text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:8px}
+.account-card.boss{border-color:var(--red);animation:wow-boss-pulse 1.8s ease-in-out infinite}
+.account-card.boss-2{animation-duration:1.2s}
+.account-card.boss-3{animation-duration:.7s;border-color:#FF2A6D}
+@keyframes wow-boss-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,42,109,.35)}50%{box-shadow:0 0 22px 3px rgba(255,42,109,.55)}}
+.acc-boss{display:flex;justify-content:space-between;align-items:center;background:rgba(255,42,109,.1);
+  border:1px solid rgba(255,42,109,.4);border-radius:2px;padding:6px 10px;margin-bottom:8px;
+  font-family:var(--font-ui);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#FF6B95}
+.acc-boss b{font-family:'Share Tech Mono',monospace;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){.account-card.boss,.account-card.boss-2,.account-card.boss-3{animation:none}}
+
 .sig-portrait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--gold);border-radius:3px;margin-bottom:12px;background:rgba(0,0,0,.25)}
 .sig-portrait span{font-family:var(--font-ui);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 .sig-portrait b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--gold-lit);border:1px solid var(--hud-border);padding:5px 10px;border-radius:2px}
@@ -6288,6 +6324,7 @@ async function enterApp(user){
   try{ initMonths(); }catch(e){ console.error('initMonths:',e) }
   try{ appliquerAccesBefore30(); }catch(e){ console.error('accesBefore30:',e) }
   try{ appliquerAccesAdmin(); }catch(e){ console.error('accesAdmin:',e) }
+  wowVerifierSuccesGlobaux();
   socPublier().catch(function(e){console.error('socPublier:',e)});
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
@@ -7082,6 +7119,7 @@ async function basculerPayout(name){
   else {a.payoutSorti=true;a.payoutAt=todayISO()}
   await saveUserData(data);
   renderAccounts();
+  if(a.payoutSorti)wowDebloquer('payout-'+name+'-'+a.payoutAt,'Payout sorti',a.displayName||name);
 }
 /* Une carte de compte. Le meme dessin sert un compte en cours, un
    challenge valide et un compte crame : seuls le bandeau d'etat et les
@@ -7200,7 +7238,11 @@ function carteCompte(name,data){
           +'<b class="'+(R.net>=0?'pos':'neg')+'">'+tvSigne(R.net)+' net</b></div>';
       }catch(_){return ''}
     })();
-    return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
+    const bossActif=currentPhase==='challenge'&&!isPassed&&!isBlown&&progressPct>=50;
+    const bossNiv=bossActif?(progressPct>=90?3:(progressPct>=75?2:1)):0;
+    const bossHTML=bossActif?'<div class="acc-boss"><span>⚔ Mode boss</span><b>'+Math.round(100-progressPct)+' % restants</b></div>':'';
+    return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
+      ${bossHTML}
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
       <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
@@ -7447,9 +7489,9 @@ function markChallengePassed(challengeName){
   saveUserData(data);
   applyPhase(currentPhase);
   // Small celebration notification
-  setTimeout(()=>{
-    alert('🎉 Félicitations ! '+challengeName+' est marqué PASSÉ.\n\nLe compte funded '+fundedName+' a été créé et t\'attend en Phase Funded.');
-  },100);
+  setTimeout(function(){
+    wowDebloquer('passe-'+challengeName,'Challenge passé',challengeName+' — le funded '+fundedName+' t’attend');
+  },150);
 }
 
 function undoChallengePassed(challengeName){
@@ -9842,6 +9884,9 @@ function socProfilHTML(){
     +'</div>';
 }
 function socOnglet(t){soc.onglet=t;renderCommu()}
+function socSuccesHTML(){
+  return '<div class="section-title" style="margin-top:26px">Tes succès</div>'+wowVitrineHTML(getUserData()||{});
+}
 function socDate(ms){
   const d=new Date(Number(ms)||0);
   return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -10160,7 +10205,7 @@ function renderCommu(){
     setHTML('soc-signal',socSignauxHTML());
     const garde=document.getElementById('soc-texte');
     const txt=garde?garde.value:'';
-    host.innerHTML=socFilHTML();
+    host.innerHTML=socFilHTML()+socSuccesHTML();
     const t=document.getElementById('soc-texte'); if(t&&txt)t.value=txt;
     socImages();
   }else if(soc.onglet==='comparer'){
@@ -10613,6 +10658,96 @@ async function rapPartager(){
     await F.addDoc(F.collection(window.fbDb,'posts'),{uid:currentUser.uid,pseudo:P.pseudo,texte:txt,img:false,cree:Date.now(),votes:{},nCom:0});
     alert('Rapport publié dans la Communauté.');
   }catch(e){alert('Publication impossible : '+e.message)}
+}
+/* ═══ MOTEUR "WOW" — médailles, succès, mode boss ═══
+   Un succès n'est déclenché qu'une fois : sa clé se pose dans
+   `data.trophees` et y reste, pour que se reconnecter n'en rejoue aucun. */
+function ensureTrophShape(d){
+  if(!d.trophees||typeof d.trophees!=='object')d.trophees={};
+  return d.trophees;
+}
+async function wowDebloquer(cle,titre,sous){
+  const d=getUserData(); if(!d)return;
+  const T=ensureTrophShape(d);
+  if(T[cle])return;
+  T[cle]={titre:titre,sous:sous,quand:Date.now()};
+  await saveUserData(d);
+  wowMedaille(titre,sous);
+}
+/* Le son : trois notes synthétisées, aucun fichier à charger. */
+function wowSon(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    const ctx=wowSon._ctx||(wowSon._ctx=new C());
+    const notes=[523.25,659.25,783.99,1046.5];
+    notes.forEach(function(f,i){
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      const t=ctx.currentTime+i*0.09;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.11,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t+0.55);
+    });
+  }catch(_){}
+}
+function wowMedaille(titre,sous){
+  const h=document.createElement('div');
+  h.className='wow-medaille';
+  var conf='';
+  for(var i=0;i<28;i++){
+    const c=['#FFD54F','#E8B84B','#fff','#3DFF88'][i%4];
+    conf+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--d:'+(1.1+Math.random()*1.1).toFixed(2)+'s;'
+      +'--r:'+(Math.random()*360|0)+'deg;background:'+c+'"></i>';
+  }
+  h.innerHTML='<div class="wow-confetti">'+conf+'</div>'
+    +'<div class="wow-med-disc"><div class="wow-med-face"><span>★</span></div></div>'
+    +'<b>'+esc(titre)+'</b>'+(sous?'<em>'+esc(sous)+'</em>':'')
+    +'<u>Cliquer pour continuer</u>';
+  h.onclick=function(){h.classList.remove('on');setTimeout(function(){h.remove()},400)};
+  document.body.appendChild(h);
+  requestAnimationFrame(function(){h.classList.add('on')});
+  wowSon();
+  setTimeout(function(){if(h.isConnected)h.onclick()},5200);
+}
+function wowVitrineHTML(d){
+  const T=ensureTrophShape(d||{});
+  const l=Object.keys(T).map(function(k){return Object.assign({cle:k},T[k])}).sort(function(a,b){return b.quand-a.quand});
+  if(!l.length)return '<div class="adm-vide">Aucun succès débloqué pour l’instant.</div>';
+  return '<div class="wow-vitrine">'+l.map(function(t){
+    return '<div class="wow-troph"><div class="wow-troph-ic">★</div><b>'+esc(t.titre)+'</b>'
+      +(t.sous?'<span>'+esc(t.sous)+'</span>':'')+'<u>'+fmtDay(new Date(t.quand).toISOString().slice(0,10))+'</u></div>';
+  }).join('')+'</div>';
+}
+/* Les jours verts d'affilée, tous comptes confondus : la plus longue série
+   qui se termine aujourd'hui (ou à la dernière journée saisie). */
+function wowSerieVerte(d){
+  var meilleure=0;
+  Object.values(d.accounts||{}).forEach(function(a){
+    ['challenge','funded'].forEach(function(ph){
+      const jours=((a[ph]||{}).days||[]).filter(function(x){return x.date}).slice().sort(function(x,y){return x.date.localeCompare(y.date)});
+      var s=0;
+      jours.forEach(function(x){
+        const v=Number(x.pl)||0;
+        if(v>0)s++; else if(v<0)s=0;
+        if(s>meilleure)meilleure=s;
+      });
+    });
+  });
+  return meilleure;
+}
+async function wowVerifierSuccesGlobaux(){
+  try{
+    const d=getUserData(); if(!d)return;
+    const serie=wowSerieVerte(d);
+    [5,10,20,30].forEach(function(n){
+      if(serie>=n)wowDebloquer('serie'+n,n+' jours verts d’affilée','Sur l’ensemble de tes comptes');
+    });
+    const pay=((d.accounting&&d.accounting.payouts)||[]).length;
+    if(pay>=1)wowDebloquer('payout1','Premier payout','Le premier d’une longue série');
+    const val=Object.values(d.accounts||{}).filter(function(a){return a.state==='passed'}).length;
+    if(val>=1)wowDebloquer('challenge1','Premier challenge passé','');
+  }catch(e){console.error('succes:',e)}
 }
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
