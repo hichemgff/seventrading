@@ -4615,6 +4615,33 @@ select.target-config-input option,select.wiz-in option{background:#050b07;color:
 .soc-c-new input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);
   padding:8px 10px;border-radius:2px;font-size:12.5px;min-width:0}
 .soc-rang{font-size:14px}
+.mur-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mur-hd b{font-family:'Share Tech Mono',monospace;font-size:42px;color:var(--red)}
+.mur-hd span{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text)}
+.mur-hd em{font-style:normal;font-size:12px;color:var(--gold-lit)}
+.mur{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mur-c{position:relative;border:1px solid rgba(255,42,109,.35);border-radius:3px;padding:14px;
+  background:linear-gradient(160deg,rgba(255,42,109,.07),rgba(0,0,0,.3))}
+.mur-x{position:absolute;top:8px;right:12px;font-size:22px;color:rgba(255,42,109,.35)}
+.mur-c>b{display:block;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:var(--text);padding-right:24px}
+.mur-c>span{display:block;font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--muted);margin:3px 0 10px;text-transform:uppercase}
+.mur-l{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(255,255,255,.05);font-size:11px}
+.mur-l u{text-decoration:none;color:var(--muted);font-family:var(--font-ui);font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.mur-l i{font-style:normal;font-family:'Share Tech Mono',monospace}
+.mur-c textarea{width:100%;box-sizing:border-box;margin-top:10px;min-height:52px;resize:vertical;background:rgba(0,0,0,.3);
+  border:1px solid var(--hud-border);color:var(--text);font-size:11.5px;padding:7px 9px;border-radius:2px;font-family:inherit}
+.ech-bar{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.ech-bar button,.ech-ed button{background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:var(--font-ui);
+  font-size:8.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding:6px 10px;border-radius:2px;cursor:pointer}
+.ech-bar button:hover,.ech-ed button:hover{border-color:var(--gold);color:var(--gold-lit)}
+.ech-l{display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:10px}
+.ech-l span{font-size:13px;color:var(--text)}
+.ech-l b{font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--gold-lit)}
+.ech-ed{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:10px}
+.ech-ed div{display:flex;gap:6px;align-items:center}
+.ech-ed input{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);padding:6px 8px;border-radius:2px;font-size:12px;width:150px}
+.ech-ed input[type=number]{width:80px}
+.ech-ed em{font-style:normal;color:var(--muted);font-size:12px}
 /* ─── Médailles, succès, mode boss ─── */
 .wow-medaille{position:fixed;inset:0;z-index:20000;background:rgba(4,4,2,0);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;cursor:pointer;opacity:0;pointer-events:none;transition:background .4s,opacity .4s}
@@ -5069,6 +5096,7 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
         <div class="home-net-lbl" id="h-net-global-lbl">Bénéfice net global</div>
         <div class="home-net-val" id="h-net-global">—</div>
         <div class="home-net-sub" id="h-net-global-sub">Payouts encaissés − dépenses</div>
+        <div id="h-ech"></div>
       </div>
     </div>
 
@@ -5405,6 +5433,9 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
     <div class="section-title" style="margin-top:30px">La signature de tes meilleures journées</div>
     <div class="st-leg">Ce qui distingue tes meilleures journées de tes pires, mesuré sur tes trades Tradovate.</div>
     <div id="stats-signature"></div>
+    <div class="section-title" style="margin-top:30px">Le mur des cicatrices</div>
+    <div class="st-leg">Chaque compte tombé, avec ce qu’il a coûté, combien de temps il a tenu, et la leçon que tu en tires.</div>
+    <div id="stats-mur"></div>
   </div>
 </div>
 
@@ -7745,6 +7776,8 @@ function markAccountBlown(name){
   if(!acc)return;
   acc.state='blown';
   acc.blownAt=stampTradingDay();
+  const pourquoi=prompt('Pour le mur des cicatrices : pourquoi est-il tombé ? (facultatif)','');
+  if(pourquoi)acc.blownReason=String(pourquoi).slice(0,500);
   saveUserData(data);
   applyPhase(currentPhase);
 }
@@ -10997,6 +11030,72 @@ async function wowVerifierSuccesGlobaux(){
     const val=Object.values(d.accounts||{}).filter(function(a){return a.state==='passed'}).length;
     if(val>=1)wowDebloquer('challenge1','Premier challenge passé','');
   }catch(e){console.error('succes:',e)}
+}
+/* ═══ LE MUR DES CICATRICES — chaque compte cramé, exposé comme un trophée
+   inversé : ce qu'il a coûté, combien de temps il a tenu, et pourquoi. ═══ */
+function murHTML(d){
+  const accs=d.accounts||{};
+  const cr=Object.keys(accs).filter(function(k){return accs[k].state==='blown'}).map(function(k){
+    const a=accs[k], ph=a.phase||'challenge', pd=a[ph]||{};
+    const pl=(pd.days||[]).reduce(function(s,x){return s+(Number(x.pl)||0)},0);
+    const deb=String(a.createdAt||'').slice(0,10), fin=String(a.blownAt||'').slice(0,10);
+    const jours=(deb&&fin)?Math.max(0,Math.round((new Date(fin)-new Date(deb))/864e5)):null;
+    return {k:k,a:a,ph:ph,pl:pl,deb:deb,fin:fin,jours:jours};
+  }).sort(function(x,y){return String(y.fin).localeCompare(String(x.fin))});
+  const val=Object.values(accs).filter(function(a){return a.state==='passed'}).length;
+  const po=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return Number(r.amount)>0}).length;
+  if(!cr.length)return '<div class="adm-vide">Aucun compte cramé. Le mur est vide — pour l’instant.</div>';
+  return '<div class="mur-hd"><b>'+cr.length+'</b><span>compte'+(cr.length>1?'s':'')+' tombé'+(cr.length>1?'s':'')+' pour arriver ici</span>'
+      +'<em>et '+val+' challenge'+(val>1?'s':'')+' validé'+(val>1?'s':'')+' · '+po+' payout'+(po>1?'s':'')+' encaissé'+(po>1?'s':'')+'</em></div>'
+    +'<div class="mur">'+cr.map(function(c){
+      const a=c.a, sz=Number(a.size)||0;
+      return '<div class="mur-c"><div class="mur-x">✗</div>'
+        +'<b>'+esc(a.displayName||c.k)+'</b><span>'+esc(a.propFirm||'—')+' · $'+(sz/1000)+'K · '+(c.ph==='funded'?'financé':'challenge')+'</span>'
+        +'<div class="mur-l"><u>Tombé le</u><i>'+(c.fin?esc(fmtDay(c.fin)):'—')+'</i></div>'
+        +'<div class="mur-l"><u>A tenu</u><i>'+(c.jours!=null?c.jours+' jour'+(c.jours>1?'s':''):'—')+'</i></div>'
+        +'<div class="mur-l"><u>Solde final</u><i>'+money(sz+c.pl)+'</i></div>'
+        +'<div class="mur-l"><u>P&amp;L</u><i class="'+tvCls(c.pl)+'">'+tvSigne(c.pl)+'</i></div>'
+        +'<textarea placeholder="Pourquoi il est tombé… (la leçon)" onchange="murRaison(\''+esc(c.k).replace(/'/g,"\\'")+'\',this.value)">'+esc(a.blownReason||'')+'</textarea>'
+        +'</div>';
+    }).join('')+'</div>';
+}
+async function murRaison(k,v){
+  const d=getUserData(); if(!d||!d.accounts[k])return;
+  d.accounts[k].blownReason=String(v||'').slice(0,500);
+  await saveUserData(d);
+}
+/* ═══ LA CONVERSION D'ÉCHELLE — les payouts traduits en choses concrètes.
+   Les repères sont en euros ; le taux vient de Before 30 (ou du défaut). ═══ */
+var echAlt=false, echEdit=false;
+function echReperes(d){if(!Array.isArray(d.reperes))d.reperes=[];return d.reperes}
+function echTaux(d){return Number(ensureBefore30Shape(d).before30.taux)||B30_TAUX_DEFAUT}
+function echHTML(d,pay){
+  const R=echReperes(d), eur=pay/echTaux(d);
+  var h='';
+  if(echAlt){
+    h+=R.length?'<div class="ech-l">'+R.map(function(r){
+      const n=Number(r.montant)>0?eur/Number(r.montant):0;
+      return '<span><b>'+(n>=10?Math.round(n):(Math.round(n*10)/10)).toLocaleString('fr-FR')+'</b> '+esc(r.label)+'</span>';
+    }).join('')+'</div>'
+      :'<div class="ech-l"><span class="tv-mu">Ajoute un repère (loyer, iPhone…) pour voir tes payouts autrement.</span></div>';
+  }
+  if(echEdit){
+    h+='<div class="ech-ed">'+R.map(function(r,i){
+      return '<div><input value="'+esc(r.label)+'" placeholder="mois de loyer" onchange="echMaj('+i+',\'label\',this.value)"/>'
+        +'<input type="number" min="0" step="1" value="'+(Number(r.montant)||'')+'" placeholder="900" onchange="echMaj('+i+',\'montant\',this.value)"/><em>€</em>'
+        +'<button type="button" onclick="echMaj('+i+',null)">✗</button></div>';
+    }).join('')+'<button type="button" class="ech-add" onclick="echMaj(-1,\'ajout\')">+ Ajouter un repère</button></div>';
+  }
+  return '<div class="ech-bar"><button type="button" onclick="echAlt=!echAlt;renderHome()">'+(echAlt?'$ Voir en dollars':'⇄ Voir autrement')+'</button>'
+    +'<button type="button" onclick="echEdit=!echEdit;if(echEdit)echAlt=true;renderHome()">⚙ Repères</button></div>'+h;
+}
+async function echMaj(i,champ,v){
+  const d=getUserData(), R=echReperes(d);
+  if(champ==='ajout')R.push({label:'',montant:0});
+  else if(champ===null)R.splice(i,1);
+  else if(R[i])R[i][champ]=champ==='montant'?(parseFloat(v)||0):String(v||'').slice(0,60);
+  await saveUserData(d);
+  renderHome();
 }
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
@@ -15637,6 +15736,7 @@ function renderHome(){
   ng.className='home-net-val '+(netP>=0?'green':'red');
   setTxt('h-net-global-lbl',homeFiltre.mode==='tout'?'Bénéfice net global':'Bénéfice net · '+R.label);
   document.getElementById('h-net-global-sub').textContent=money(payP)+' encaissés − '+money(depP)+' dépensés';
+  try{setHTML('h-ech',echHTML(data,payP))}catch(e){console.error('echelle:',e)}
 
   paint('h-net-month',netP);
   setTxt('h-net-month-lbl',homeFiltre.mode==='tout'?'Net Global':'Net de la Période');
@@ -17786,6 +17886,7 @@ function renderStats(){
   const host=document.getElementById('stats-host');
   if(!host)return;
   try{setHTML('stats-rapport',rapHTML(getUserData()||{}))}catch(e){console.error('rapport:',e)}
+  try{setHTML('stats-mur',murHTML(getUserData()||{}))}catch(e){console.error('mur:',e)}
   try{setHTML('stats-signature',sigHTML(getUserData()||{}))}catch(e){console.error('signature:',e)}
   try{setHTML('stats-heures',coachHeuresHTML(coachTrades(getUserData()||{}))||'<div class="adm-vide">Aucun trade importé pour l’instant.</div>')}catch(e){console.error('heures:',e)}
   const S=statsCalc();
