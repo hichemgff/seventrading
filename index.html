@@ -13599,6 +13599,25 @@ function tvLire(texte){
   }
   return {trades:tvTrier(out),rejets:rejets};
 }
+/* Tradovate scinde parfois un ordre en plusieurs lignes : 2 contrats
+   deviennent deux trades de 1, à la même seconde d'entrée et de sortie,
+   dans le même sens. Ce n'est qu'un trade : on les réunit, contrats et
+   brut additionnés, prix moyens pondérés par les contrats. */
+function tvFusionner(l){
+  const m={}, out=[];
+  l.forEach(function(t){
+    const k=(t.uid||'')+'|'+t.date+'|'+t.t0+'|'+t.t1+'|'+t.sens+'|'+(t.sym||'');
+    const g=m[k];
+    if(!g){m[k]=Object.assign({},t);out.push(m[k]);return}
+    const q=g.qty+t.qty;
+    g.ent=Math.round((g.ent*g.qty+t.ent*t.qty)/q*100)/100;
+    g.sor=Math.round((g.sor*g.qty+t.sor*t.qty)/q*100)/100;
+    g.brut=Math.round((g.brut+t.brut)*100)/100;
+    g.qty=q;
+    g.id=String(g.id).split('+').concat(String(t.id).split('+')).sort().join('+');
+  });
+  return out;
+}
 function tvTrier(l){
   return l.slice().sort(function(a,b){
     return (a.date+a.t0).localeCompare(b.date+b.t0);
@@ -13942,6 +13961,10 @@ function tvCourbe(trades,taux,titre,val){
 function tvNiveaux(l,taux,o){
   if(!l.length)return '';
   o=o||{};
+  // Sur le graphique seulement, un ordre scindé par Tradovate redevient un
+  // trade. Le net de chaque ligne est calculé avant, avec ses propres frais.
+  l=tvFusionner(l.map(function(t){return Object.assign({},t,{brut:tvNet(t,taux)})}));
+  taux=0;
   const versSec=function(h){const m=/(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h||''));
     return m?(+m[1]*3600+ +m[2]*60+ +(m[3]||0)):0};
   const deb=Math.min.apply(null,l.map(function(t){return versSec(t.t0)}));
