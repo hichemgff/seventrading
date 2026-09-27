@@ -4596,6 +4596,8 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
   font-size:9px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;padding:9px 14px;border-radius:2px;cursor:pointer}
 .soc-rp input[type=range]{flex:1;min-width:180px;accent-color:var(--gold)}
 .soc-rp b{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);min-width:110px}
+.soc-rp .son-go{border-color:var(--hud-border);color:var(--text)}
+.soc-rp .son-mute{border-color:var(--hud-border);padding:7px 10px;font-size:13px;letter-spacing:0}
 .soc-rp select{background:rgba(0,0,0,.3);border:1px solid var(--hud-border);color:var(--text);padding:7px 8px;border-radius:2px}
 .soc-mb{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
 .soc-mb-c{border:1px solid var(--hud-border);border-radius:3px;padding:12px 14px}
@@ -10383,6 +10385,8 @@ function rpBarre(id,l){
     +'</select>'
     +'<button type="button" id="rp-x-'+id+'" onclick="rpStop(\''+id+'\')"'+(E.t!=null?'':' style="display:none"')+'>✗ Voir tout</button>'
     +'<button type="button" class="wow-cine-open" onclick="wowCineOuvrir(\'blk-'+id+'\')">⛶ Plein écran</button>'
+    +'<button type="button" class="son-go" id="son-go-'+id+'" onclick="sonEcouter(\''+id+'\')">♪ Écouter</button>'
+    +'<button type="button" class="son-mute" title="Son du replay" onclick="sonBascule()">'+(sonActif()?'🔊':'🔇')+'</button>'
     +'</div>';
 }
 /* Le bloc replay + graphique, encapsulé pour pouvoir être déplacé tel quel
@@ -10408,28 +10412,17 @@ function rpMaj(id){
   if(t&&E.t!=null)t.value=E.t;
   if(g)g.textContent=E.timer?'⏸ Pause':'▶ Rejouer la séance';
   if(x)x.style.display=E.t!=null?'':'none';
+  // Une note par trade qui se clôt pendant la lecture.
+  const clos=(E.l||[]).filter(function(t){return E.t==null||coachSec(t.t1)<=E.t})
+    .sort(function(a,b){return coachSec(a.t1)-coachSec(b.t1)});
+  if(E.timer&&sonActif()&&clos.length>(E._nf||0))
+    clos.slice(E._nf||0).forEach(function(t,i){sonNote(typeof E.taux==='number'?tvNet(t,E.taux):t.brut,i*0.12)});
+  E._nf=clos.length;
   // Le ticker de l'overlay cinématique, quand ce bloc y est affiché.
   if(document.getElementById('wow-cine-tk')&&document.getElementById('blk-'+id)&&document.getElementById('blk-'+id).closest('#wow-cine')){
     const net=rpNetAt(E), tk=document.getElementById('wow-cine-tk');
     tk.textContent=tvSigne(net); tk.className=tvCls(net);
-    const nf=(E.l||[]).filter(function(t){return E.t==null||coachSec(t.t1)<=E.t}).length;
-    if(E.timer&&nf>(E._nf||0))rpTon(net>=(E._netAv||0));
-    E._nf=nf; E._netAv=net;
   }
-}
-/* Un ding synthétisé à chaque trade qui se clôt pendant la lecture — une
-   note qui monte pour un gain, qui descend pour une perte. */
-function rpTon(hausse){
-  try{
-    const C=window.AudioContext||window.webkitAudioContext;
-    const ctx=rpTon._ctx||(rpTon._ctx=new C());
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sine'; o.frequency.value=hausse?880:440;
-    g.gain.setValueAtTime(0.08,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.22);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime+0.24);
-  }catch(_){}
 }
 function rpAller(id,t){const E=rpEtat[id];if(!E)return;E.t=t;rpMaj(id)}
 function rpJouer(id){
@@ -11060,6 +11053,61 @@ function cstDessiner(ts){
     x.beginPath();x.arc(px,py,Math.max(1,r*.55),0,6.283);x.fill();
   });
   cst.anim=requestAnimationFrame(cstDessiner);
+}
+/* ═══ LE SON DU MARCHÉ — chaque trade devient une note de piano.
+   Gain : une note au-dessus du do central, d'autant plus haute que le
+   gain est grand. Perte : une note en dessous, d'autant plus grave que la
+   perte est lourde. Gamme pentatonique : aucune suite ne sonne faux.
+   Coupable d'un clic (🔊/🔇), réglage retenu sur l'appareil. ═══ */
+const SON_PENTA=[0,2,4,7,9];
+function sonActif(){try{return localStorage.getItem('jt-son')!=='0'}catch(_){return true}}
+function sonBascule(){
+  try{localStorage.setItem('jt-son',sonActif()?'0':'1')}catch(_){}
+  document.querySelectorAll('.son-mute').forEach(function(b){b.textContent=sonActif()?'🔊':'🔇'});
+}
+function sonCtx(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return null;
+  const c=sonCtx._c||(sonCtx._c=new C());
+  if(c.state==='suspended')c.resume();
+  return c;
+}
+function sonFreq(net){
+  const pas=Math.min(9,Math.floor(Math.log2(1+Math.abs(net)/20)*1.6));
+  const oct=Math.floor(pas/5), deg=SON_PENTA[pas%5];
+  // En descendant depuis le do : do, la, sol, mi, ré — la même gamme à l'envers.
+  const bas=[0,3,5,8,10][pas%5]+12*oct;
+  return net>=0?523.25*Math.pow(2,(deg+12*oct)/12):261.63*Math.pow(2,-bas/12);
+}
+/* Un piano très simplifié : trois harmoniques, attaque sèche, extinction lente. */
+function sonNote(net,quand,sortie){
+  const ctx=sonCtx(); if(!ctx)return;
+  const f=sonFreq(net), t=ctx.currentTime+(quand||0);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.16,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.05,t+0.25); g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+  g.connect(sortie||ctx.destination);
+  [[1,1],[2,.35],[3,.12]].forEach(function(h){
+    const o=ctx.createOscillator(), gh=ctx.createGain();
+    o.type=h[0]===1?'triangle':'sine'; o.frequency.value=f*h[0]; gh.gain.value=h[1];
+    o.connect(gh); gh.connect(g); o.start(t); o.stop(t+1.45);
+  });
+}
+/* La mélodie d'une séance, dans l'ordre de clôture des trades. */
+var sonLecture=null;
+function sonEcouter(id){
+  const E=rpEtat[id]; if(!E||!E.l)return;
+  const b=document.getElementById('son-go-'+id);
+  if(sonLecture){clearTimeout(sonLecture.fin);try{sonLecture.bus.disconnect()}catch(_){}
+    const avant=sonLecture.id;sonLecture=null;
+    document.querySelectorAll('[id^="son-go-"]').forEach(function(x){x.textContent='♪ Écouter'});
+    if(avant===id)return}
+  const l=E.l.slice().sort(function(a,b){return coachSec(a.t1)-coachSec(b.t1)});
+  const pas=0.28, ctx=sonCtx(); if(!ctx)return;
+  const bus=ctx.createGain(); bus.connect(ctx.destination);
+  l.forEach(function(t,i){sonNote(typeof E.taux==='number'?tvNet(t,E.taux):t.brut,i*pas,bus)});
+  if(b)b.textContent='■ Arrêter';
+  sonLecture={id:id,bus:bus,fin:setTimeout(function(){sonLecture=null;if(b)b.textContent='♪ Écouter'},l.length*pas*1000+1400)};
 }
 const B30_EMAILS=['hichemgff@gmail.com'];
 function before30Autorise(){
