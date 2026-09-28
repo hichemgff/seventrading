@@ -1429,106 +1429,196 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   padding:8px 14px;border-radius:2px;cursor:pointer;text-transform:uppercase}
 .hobj-vide button:hover{background:rgba(212,175,55,.2)}
 
-/* ═══ L'EMPIRE JEDUSOR ══════════════════════════════════════
-   Un territoire par prop firm, une cite par compte, et l'or des routes
-   qui a reellement traverse d'un territoire a l'autre. Les liaisons se
-   dessinent en SVG par-dessus, mesurees sur les boites une fois posees.
+/* ═══ L'EMPIRE JEDUSOR — la carte ══════════════════════════════
+   Une vraie carte SVG : iles par prop firm autour du tresor, cites par
+   compte, routes de l'or et des achats, et un curseur du temps.
    ════════════════════════════════════════════════════════════ */
-.emp-seg{margin-left:16px;display:inline-flex;border:1px solid var(--hud-border2);border-radius:3px;
-  overflow:hidden;vertical-align:middle}
-.emp-seg-b{background:transparent;border:0;border-left:1px solid var(--hud-border2);
-  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
-  color:rgba(232,222,196,.5);padding:7px 13px;cursor:pointer;transition:color .18s,background .18s}
-.emp-seg-b:first-child{border-left:0}
-.emp-seg-b:hover{color:var(--gold-lit);background:rgba(212,175,55,.07)}
-.emp-seg-b.on{color:var(--gold-lit);background:rgba(212,175,55,.14)}
+.mapx-bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:14px}
+.mapx-b{position:relative;clip-path:var(--chamfer);padding:13px 16px 12px;
+  background:linear-gradient(160deg,rgba(16,14,10,.92),rgba(6,6,6,.95));
+  box-shadow:inset 0 0 0 1px var(--hud-border2)}
+.mapx-b h4{margin:0 0 9px;display:flex;align-items:baseline;gap:8px;font-family:var(--font-display);
+  font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold-lit)}
+.mapx-b h4 em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.3px;
+  color:rgba(232,222,196,.35)}
+.mapx-b-n{display:flex;gap:6px 16px;flex-wrap:wrap}
+.mapx-b-n span{display:flex;flex-direction:column;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
+  letter-spacing:1.1px;text-transform:uppercase;color:rgba(232,222,196,.4)}
+.mapx-b-n b{font-family:'Share Tech Mono',monospace;font-size:19px;font-weight:400;letter-spacing:0;
+  color:var(--c,var(--gold-lit));text-shadow:0 0 14px color-mix(in srgb,var(--c,#D4AF37) 35%,transparent)}
+.mapx-b p{margin:9px 0 0;font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.5)}
+.mapx-b p b{color:var(--gold-lit);font-weight:400}
+.mapx-b p.mapx-age-t{margin-top:0;font-size:11px;color:rgba(232,222,196,.62)}
+.mapx-b.age.or{background:linear-gradient(150deg,rgba(212,175,55,.18),rgba(0,0,0,.4) 62%)}
+.mapx-b.age.or h4{color:#FFE9A8;text-shadow:0 0 18px rgba(255,222,120,.5)}
+.mapx-b.age.sombre{background:linear-gradient(150deg,rgba(229,72,77,.15),rgba(0,0,0,.4) 62%)}
+.mapx-b.age.sombre h4{color:var(--red)}
 
-.emp-civ{margin-bottom:24px}
-.emp-civ-age{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:16px 20px;
-  box-shadow:inset 0 0 0 1px var(--hud-border2);margin-bottom:12px;
-  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.emp-civ-age b{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:1.6px;
-  text-transform:uppercase;color:var(--gold-lit);white-space:nowrap}
-.emp-civ-age span{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:rgba(232,222,196,.55)}
-.emp-civ-age.or{background:linear-gradient(150deg,rgba(212,175,55,.16),rgba(0,0,0,.34) 62%)}
-.emp-civ-age.or b{color:#FFE9A8;text-shadow:0 0 18px rgba(255,222,120,.5)}
-.emp-civ-age.sombre{background:linear-gradient(150deg,rgba(229,72,77,.14),rgba(0,0,0,.34) 62%)}
-.emp-civ-age.sombre b{color:var(--red)}
-.emp-civ-age.stable{background:rgba(0,0,0,.28)}
-.emp-civ-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.emp-civ-m span{display:flex;flex-direction:column;gap:2px;padding:12px 14px;
-  background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--hud-border2);border-radius:3px}
-.emp-civ-m b{font-family:'Share Tech Mono',monospace;font-size:19px;color:var(--gold-lit)}
-.emp-civ-m em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
-  letter-spacing:1.3px;text-transform:uppercase;color:rgba(232,222,196,.35)}
+.mapx-scene{position:relative;height:clamp(460px,76vh,800px);overflow:hidden;clip-path:var(--chamfer);
+  background:#030506;box-shadow:inset 0 0 0 1px rgba(212,175,55,.24);user-select:none;-webkit-user-select:none}
+.mapx-scene.plein{position:fixed;inset:0;height:auto;z-index:9000;clip-path:none}
+body.mapx-verrou{overflow:hidden}
+.mapx-svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 50px);display:block;
+  touch-action:none;cursor:grab}
+.mapx-scene.glisse .mapx-svg{cursor:grabbing}
+.mapx-vignette{position:absolute;left:0;right:0;top:0;bottom:50px;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6) 100%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
 
-.emp-carte{position:relative;display:flex;flex-direction:column;gap:20px}
-.emp-terr{position:relative;overflow:visible;clip-path:var(--chamfer);padding:16px 20px 18px;
-  background:linear-gradient(160deg,rgba(16,14,10,.9),rgba(6,6,6,.94));
-  box-shadow:inset 0 0 0 1px rgba(212,175,55,.16)}
-.emp-terr-h{display:flex;align-items:baseline;gap:12px;margin-bottom:13px;flex-wrap:wrap}
-.emp-terr-h b{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:2px;
+.mapx-grat{fill:none;stroke:rgba(94,200,220,.045);stroke-width:1}
+.mapx-radar{fill:none;stroke:rgba(212,175,55,.08);stroke-width:1;stroke-dasharray:2 7}
+.mapx-balai{fill:rgba(212,175,55,.035)}
+.mapx-mer{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:26px;letter-spacing:.12em;
+  fill:rgba(94,200,220,.13);pointer-events:none}
+.mapx-hf{fill:rgba(46,150,160,.07);stroke:rgba(94,200,220,.16);stroke-width:1;stroke-dasharray:3 5}
+.mapx-lueur{fill:none;stroke-width:10;opacity:.25;stroke:#58C4DC;transition:stroke .5s,opacity .5s}
+.mapx-ile.gagne .mapx-lueur{stroke:#FFD45E;opacity:.6}
+.mapx-ile.perd .mapx-lueur{stroke:#E5484D;opacity:.45}
+.mapx-terre{fill:url(#mapx-terre);stroke:rgba(212,175,55,.55);stroke-width:1.4}
+.mapx-topo{fill:none;stroke:rgba(212,175,55,.11);stroke-width:1}
+.mapx-rempart{fill:rgba(88,196,220,.04);stroke:rgba(88,196,220,.38);stroke-width:1.3;stroke-dasharray:5 3}
+.mapx-ile{transition:opacity .4s}
+.mapx-ile.brume{opacity:.22}
+.mapx-scene.foc .mapx-ile:not(.on){opacity:.4}
+.mapx-scene.foc .mapx-rg:not(.on){opacity:.07}
+.mapx-rg{transition:opacity .25s}
+
+.mapx-route{fill:none;stroke-linecap:round}
+.mapx-route.or{stroke:rgba(255,212,94,.5)}
+.mapx-route.sang{stroke:rgba(229,72,77,.38);stroke-dasharray:7 6}
+.mapx-piece{fill:#FFE59A;filter:drop-shadow(0 0 3px #FFD45E)}
+.mapx-piece.sang{fill:#FF8A8D;filter:drop-shadow(0 0 3px #E5484D)}
+.mapx-conq{fill:none;stroke:#3FBF7F;stroke-width:1.7;stroke-dasharray:3 4;opacity:.85;
+  animation:mapxMarche 1.4s linear infinite}
+@keyframes mapxMarche{to{stroke-dashoffset:-14}}
+
+.mapx-cite{cursor:pointer}
+.mapx-cible{fill:transparent}
+.mapx-cite use{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.95))}
+.mapx-cite:hover use{filter:drop-shadow(0 0 5px currentColor)}
+.mapx-cite.c-crame,.mapx-cite.f-crame{opacity:.75}
+.mapx-halo{fill:rgba(255,212,94,.14);stroke:rgba(255,212,94,.55);stroke-width:.8;
+  transform-box:fill-box;transform-origin:center;animation:mapxPouls 2.8s ease-in-out infinite}
+@keyframes mapxPouls{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.14);opacity:1}}
+.mapx-onde{fill:none;stroke:currentColor;stroke-width:2;transform-box:fill-box;transform-origin:center;
+  animation:mapxOnde 1.1s ease-out forwards}
+@keyframes mapxOnde{from{transform:scale(.6);opacity:1}to{transform:scale(3.4);opacity:0}}
+.mapx-badge circle{fill:#FFD45E;stroke:#0B0A07;stroke-width:1}
+.mapx-badge text{font-family:var(--font-ui);font-size:6.6px;font-weight:700;fill:#0B0A07;text-anchor:middle}
+.mapx-joyau{transform-box:fill-box;transform-origin:center;animation:mapxScint 3s ease-in-out infinite}
+@keyframes mapxScint{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+.mapx-lbl{font-family:var(--font-ui);font-size:6.5px;font-weight:600;fill:rgba(232,222,196,.88);text-anchor:middle;
+  paint-order:stroke;stroke:#050607;stroke-width:2.4px;opacity:0;transition:opacity .25s;pointer-events:none}
+.mapx-scene.mapx-z .mapx-lbl{opacity:1}
+.mapx-nom{cursor:pointer}
+.mapx-nom-t{font-family:var(--font-display);font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  fill:var(--gold-lit);text-anchor:middle;paint-order:stroke;stroke:#040506;stroke-width:5px}
+.mapx-nom-s{font-family:'Share Tech Mono',monospace;fill:rgba(232,222,196,.55);text-anchor:middle;
+  paint-order:stroke;stroke:#040506;stroke-width:4px}
+.mapx-nom.brume{opacity:.3}
+
+.mapx-tresor{cursor:pointer}
+.mapx-tr-ann{fill:none;stroke:rgba(255,212,94,.5);stroke-width:1.6;stroke-dasharray:2 6}
+.mapx-tr-oct{fill:url(#mapx-or);stroke:#FFD45E;stroke-width:1.8}
+.mapx-tr-in{fill:none;stroke:rgba(255,212,94,.35);stroke-width:1}
+.mapx-tr-t{font-family:var(--font-display);font-size:9px;font-weight:700;letter-spacing:.32em;fill:#FFE9A8;text-anchor:middle}
+.mapx-tr-v{font-family:'Share Tech Mono',monospace;font-size:17px;fill:#FFF3C8;text-anchor:middle}
+.mapx-tr-n{font-family:'Share Tech Mono',monospace;font-size:9.5px;text-anchor:middle;fill:rgba(232,222,196,.6)}
+.mapx-tr-n.up{fill:#3FBF7F}
+.mapx-tr-n.down{fill:#E5484D}
+
+.mapx-ctrl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mapx-ctrl button,.mapx-leg-b,.mapx-temps button{background:rgba(6,7,8,.84);border:1px solid rgba(212,175,55,.38);
+  color:var(--gold-lit);cursor:pointer;border-radius:2px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  transition:background .18s}
+.mapx-ctrl button{width:34px;height:34px;font-size:16px;line-height:1;padding:0}
+.mapx-ctrl button:hover,.mapx-leg-b:hover,.mapx-temps button:hover{background:rgba(212,175,55,.18)}
+.mapx-rose{position:absolute;top:12px;right:12px;width:76px;height:76px;pointer-events:none;opacity:.9}
+.mapx-rose svg{width:100%;height:100%;display:block}
+.mapx-cart{position:absolute;left:12px;bottom:62px;padding:9px 14px 8px;pointer-events:none;
+  background:rgba(6,7,8,.8);box-shadow:inset 0 0 0 1px rgba(212,175,55,.32),0 0 0 3px rgba(6,7,8,.5)}
+.mapx-cart b{display:block;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.32em;
   text-transform:uppercase;color:var(--gold-lit)}
-.emp-terr-h span{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
-.emp-villes{display:flex;flex-wrap:wrap;gap:10px}
-.emp-ville{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
-  width:calc(64px + var(--s) * 0.5px);padding:12px 8px 9px;border-radius:3px;
-  background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2);
-  transition:transform .18s var(--e-out),box-shadow .18s var(--e-out)}
-.emp-ville:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(212,175,55,.5)}
-.emp-ville-ic{width:9px;height:9px;border-radius:50%;background:rgba(232,222,196,.25)}
-.emp-ville.active .emp-ville-ic{background:var(--gold-lit);box-shadow:0 0 9px 1px rgba(243,220,138,.7)}
-.emp-ville.passed{box-shadow:inset 0 0 0 1px rgba(63,191,127,.45)}
-.emp-ville.passed .emp-ville-ic{background:#3FBF7F;box-shadow:0 0 9px 1px rgba(63,191,127,.6)}
-.emp-ville.blown{opacity:.55;box-shadow:inset 0 0 0 1px rgba(229,72,77,.4)}
-.emp-ville.blown .emp-ville-ic{background:var(--red)}
-.emp-ville.blown::after{content:'';position:absolute;inset:0;border-radius:3px;
-  background:repeating-linear-gradient(115deg,transparent 0 7px,rgba(229,72,77,.09) 7px 8px)}
-.emp-ville b{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:.4px;
-  color:rgba(232,222,196,.7);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap}
-.emp-ville u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9.5px;
-  color:rgba(232,222,196,.35)}
-.emp-terr-f{display:flex;gap:12px;margin-top:13px;padding-top:11px;border-top:1px solid var(--hud-border2);
-  font-family:'Share Tech Mono',monospace;font-size:10px}
-.emp-terr-f .ok{color:#3FBF7F}
-.emp-terr-f .or{color:var(--gold-lit)}
-.emp-terr-f .ko{color:var(--red)}
+.mapx-cart span{display:block;font-family:Georgia,serif;font-style:italic;font-size:10px;color:rgba(232,222,196,.5)}
+.mapx-cart em{display:block;margin-top:3px;font-style:normal;font-family:'Share Tech Mono',monospace;font-size:11px;color:#FFE9A8}
+.mapx-leg-w{position:absolute;right:12px;bottom:62px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mapx-leg-b{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;padding:8px 12px}
+.mapx-leg{display:none;flex-direction:column;gap:6px;padding:12px 14px;max-width:280px;
+  background:rgba(6,7,8,.94);box-shadow:inset 0 0 0 1px rgba(212,175,55,.3)}
+.mapx-leg-w.on .mapx-leg{display:flex}
+.mapx-leg span{display:flex;align-items:center;gap:9px;font-family:var(--font-ui);font-size:9.5px;color:rgba(232,222,196,.75)}
+.mapx-leg svg{width:18px;height:18px;flex:0 0 18px}
+.mapx-leg i{flex:0 0 18px;height:0;border-top:3px solid}
+.mapx-leg i.l-or{border-color:#FFD45E}
+.mapx-leg i.l-sang{border-top-style:dashed;border-color:#E5484D}
+.mapx-leg i.l-conq{border-top:2px dashed #3FBF7F}
+.mapx-leg i.l-rem{height:10px;border:1.5px dashed rgba(88,196,220,.6);border-radius:50%}
+.mapx-leg i.l-cote{height:10px;border:0;border-radius:50%;background:radial-gradient(circle,#2E2717 40%,transparent 42%),
+  radial-gradient(circle,#FFD45E,transparent 70%)}
 
-.emp-svg{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}
-.emp-route{fill:none;stroke:url(#empG);stroke-linecap:round;opacity:.75}
+.mapx-temps{position:absolute;left:0;right:0;bottom:0;height:50px;z-index:2;display:flex;align-items:center;gap:12px;
+  padding:0 14px;background:linear-gradient(0deg,rgba(4,5,6,.99),rgba(8,9,10,.94));border-top:1px solid rgba(212,175,55,.24)}
+.mapx-temps button{width:34px;height:30px;font-size:12px;padding:0;flex:0 0 34px}
+.mapx-temps button:disabled{opacity:.35;cursor:default}
+.mapx-temps input[type=range]{flex:1;min-width:0;accent-color:#D4AF37;cursor:pointer}
+.mapx-borne{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.35);white-space:nowrap}
+.mapx-quand{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--gold-lit);min-width:96px;
+  text-align:right;white-space:nowrap}
+.mapx-chron{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(440px,64%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.mapx-ev{display:flex;align-items:center;gap:8px;max-width:100%;padding:5px 11px;background:rgba(6,7,8,.9);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.3);font-family:var(--font-ui);font-size:10px;color:rgba(232,222,196,.85);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:mapxEv .3s var(--e-out);transition:opacity .5s}
+.mapx-ev.out{opacity:0}
+.mapx-ev i{flex:0 0 7px;height:7px;border-radius:50%}
+.mapx-ev time{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:rgba(232,222,196,.4)}
+@keyframes mapxEv{from{opacity:0;transform:translateY(8px)}}
 
-/* L'arbre genealogique : les rangs se lisent de haut en bas, l'ancetre en
-   tete, chaque generation sur sa ligne. */
-.emp-arbre-tete{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;
-  margin-bottom:26px}
-.emp-arbre{position:relative;display:flex;flex-direction:column;gap:34px;padding:6px 0}
-.emp-rang{display:flex;flex-wrap:wrap;gap:16px;align-items:center;position:relative;z-index:1}
-.emp-rang-n{flex:0 0 100%;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
-  text-transform:uppercase;color:rgba(212,175,55,.5);margin-bottom:-4px}
-.emp-racine{justify-content:center}
-.emp-noeud{position:relative;overflow:visible;clip-path:var(--chamfer);padding:12px 16px;
-  min-width:150px;background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));
-  box-shadow:inset 0 0 0 1px rgba(212,175,55,.18);display:flex;flex-direction:column;gap:3px}
-.emp-noeud b{font-family:var(--font-ui);font-size:10.5px;font-weight:600;color:var(--text)}
-.emp-noeud-firme{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.2px;
-  text-transform:uppercase;color:rgba(212,175,55,.5)}
-.emp-noeud u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--gold-lit)}
-.emp-noeud-cap{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:8.5px;
-  color:rgba(232,222,196,.35)}
-.emp-etat{font-style:normal;font-family:var(--font-ui);font-size:7px;font-weight:600;letter-spacing:1px;
-  text-transform:uppercase;align-self:flex-start;padding:1px 6px;border-radius:2px;
-  background:rgba(255,255,255,.06);color:rgba(232,222,196,.5)}
-.emp-etat.passed{background:rgba(63,191,127,.16);color:#3FBF7F}
-.emp-etat.blown{background:rgba(229,72,77,.16);color:var(--red)}
-.emp-noeud.capital{align-items:center;box-shadow:inset 0 0 0 1px var(--gold-lit);
-  background:linear-gradient(158deg,rgba(212,175,55,.16),rgba(6,6,6,.96))}
-.emp-noeud.capital b{color:var(--gold-lit);letter-spacing:1.4px;text-transform:uppercase;font-size:9.5px}
-.emp-noeud.blown{opacity:.6}
+.mapx-tt{position:absolute;left:0;top:0;z-index:3;display:none;min-width:200px;max-width:270px;padding:11px 13px 12px;
+  background:rgba(7,8,9,.96);box-shadow:inset 0 0 0 1px rgba(212,175,55,.42),0 14px 34px rgba(0,0,0,.65);
+  pointer-events:none}
+.mapx-tt.on{display:block}
+.mapx-tt.dock{left:8px;right:8px;top:auto;bottom:58px;max-width:none;transform:none}
+.mapx-tt-x{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;background:transparent;border:0;
+  color:rgba(232,222,196,.5);font-size:17px;line-height:1;cursor:pointer}
+.mapx-tt-x:hover{color:var(--gold-lit)}
+.mapx-tt.pin .mapx-tt-h{padding-right:22px}
+.mapx-tt.pin{pointer-events:auto}
+.mapx-tt-h{display:flex;align-items:center;gap:8px;color:var(--gold-lit)}
+.mapx-tt-h svg{width:20px;height:20px;flex:0 0 20px}
+.mapx-tt-h b{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1px;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapx-tt-s{margin-top:3px;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(212,175,55,.55)}
+.mapx-tt-e{margin-top:7px;font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.mapx-tt dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.mapx-tt dt{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(232,222,196,.38);padding-top:2px}
+.mapx-tt dd{margin:0;font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.85);text-align:right}
+.mapx-tt dd.up{color:#3FBF7F}
+.mapx-tt dd.down{color:#E5484D}
+.mapx-tt dd.or{color:#FFD45E}
+.mapx-tt-go{margin-top:11px;width:100%;padding:8px 10px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.5);
+  color:var(--gold-lit);font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;
+  cursor:pointer;border-radius:2px}
+.mapx-tt-go:hover{background:rgba(212,175,55,.24)}
 
 @media(max-width:640px){
-  .emp-carte,.emp-arbre{gap:16px}
-  .emp-ville{width:56px}
+  .mapx-bilan{grid-template-columns:1fr 1fr;gap:8px}
+  .mapx-b{padding:11px 12px 10px}
+  .mapx-b-n{gap:4px 10px}
+  .mapx-b-n b{font-size:16px}
+  .mapx-scene{height:clamp(440px,72vh,640px)}
+  .mapx-rose{width:52px;height:52px}
+  .mapx-cart{padding:6px 10px 5px;top:12px;bottom:auto;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+  .mapx-cart span{display:none}
+  .mapx-borne{display:none}
+  .mapx-mer{font-size:18px}
+  .mapx-chron{width:88%;bottom:104px}
+}
+@media(max-width:420px){.mapx-bilan{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  .mapx-conq,.mapx-halo,.mapx-joyau,.mapx-onde,.mapx-ev{animation:none}
 }
 
 
@@ -5544,13 +5634,8 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
 
 <div class="view" id="view-empire">
   <div class="container">
-    <div class="section-title">L'Empire Jedusor
-      <span class="emp-seg" id="emp-onglets">
-        <button type="button" class="emp-seg-b on" onclick="empireOnglet('carte')">Carte</button>
-        <button type="button" class="emp-seg-b" onclick="empireOnglet('arbre')">Généalogie du capital</button>
-      </span>
-    </div>
-    <div class="st-leg" id="emp-sous">Chaque prop firm est un territoire, chaque compte une cité — et l'or qui les relie raconte d'où vient ton capital.</div>
+    <div class="section-title">L'Empire Jedusor</div>
+    <div class="st-leg">Chaque prop firm est une île, chaque compte une cité. Les challenges campent sur la frontière ; les funded tiennent le cœur, derrière le rempart — eux ne se valident pas : ils paient ou ils tombent. L'or des payouts navigue vers le trésor.</div>
     <div id="emp-host"></div>
   </div>
 </div>
@@ -8973,336 +9058,835 @@ function closeSidebar(){setSidebar(false)}
 
 let currentView='dashboard';
 /* ═══════════════════════════════════════════════════════════════
-   L'EMPIRE JEDUSOR — la généalogie du capital, et le territoire qu'elle dessine
-   Un compte ne nait jamais de rien : soit il est paye avec de l'argent venu
-   de l'exterieur (le capital de depart), soit il est paye avec l'argent
-   d'un payout deja touche. La file FIFO ci-dessous rejoue chaque ligne du
-   registre dans l'ordre chronologique et retrouve, pour chaque compte
-   achete, quels payouts anterieurs l'ont finance et dans quelle
-   proportion — sans qu'aucun lien n'ait jamais ete saisi a la main.
+   L'EMPIRE JEDUSOR — la carte
+   Chaque prop firm est une ile, chaque compte une cite. Un challenge vit
+   sur la frontiere de son ile : il campe, puis il est valide ou il tombe.
+   Un funded tient le coeur, derriere le rempart : il ne se valide jamais —
+   il paie ou il tombe. L'or des payouts navigue de chaque ile vers le
+   tresor, l'argent des achats en repart. Le curseur du temps rejoue
+   l'empire a n'importe quelle date : le plan des iles reste fixe, seuls
+   les etats bougent, si bien qu'une cite ne saute jamais d'un endroit a
+   l'autre pendant la lecture.
    ════════════════════════════════════════════════════════════ */
-function empireLignage(){
+const MAPX_COUL={'c-actif':'#CDBB8E','c-valide':'#3FBF7F','c-crame':'#E5484D',
+  'f-actif':'#58C4DC','f-payout':'#FFD45E','f-crame':'#B5474B'};
+const MAPX_SYM={'c-actif':'tente','c-valide':'drapeau','c-crame':'cendres',
+  'f-actif':'citadelle','f-payout':'citadelle','f-crame':'ruine'};
+const MAPX_TXT={'c-actif':'Challenge en cours','c-valide':'Challenge validé','c-crame':'Challenge cramé',
+  'f-actif':'Funded en cours','f-payout':'Funded — payout généré','f-crame':'Funded cramé'};
+var MAPX=null;
+
+function mapxHash(s){
+  var h=2166136261; s=String(s);
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+// Un tirage deterministe : la meme firme dessine toujours la meme cote.
+function mapxAlea(seed){
+  var t=seed>>>0;
+  return function(){
+    t=(t+0x6D2B79F5)>>>0;
+    var r=Math.imul(t^t>>>15,1|t);
+    r^=r+Math.imul(r^r>>>7,61|r);
+    return ((r^r>>>14)>>>0)/4294967296;
+  };
+}
+function mapxJour(v){const s=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''}
+function mapxPlus(iso,n){return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10)}
+function mapxEcart(a,b){return Math.max(0,Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5))}
+function mapxDateFr(iso){
+  const d=new Date(String(iso||'')+'T00:00:00');
+  return isNaN(d)?'—':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+}
+function mapxK(v){v=Number(v)||0;return v>=1000?'$'+(Math.round(v/100)/10)+'K':'$'+Math.round(v)}
+
+/* ── Les donnees : comptes, payouts et achats rattaches a leur ile. */
+function mapxDonnees(){
   const data=ensureAccountingShape(getUserData()||{});
   const accs=data.accounts||{};
+  const nomsFirme={};
+  firmIndex().list.forEach(function(f){nomsFirme[f.key]=f.name||f.key});
+  const terrs={};
   // La cle groupe (« APEX ») range les comptes ensemble ; le nom du
   // formulaire (« Apex ») est ce qu'on affiche.
-  const firmes=firmIndex(), nomsFirme={};
-  firmes.list.forEach(function(f){nomsFirme[f.key]=f.name||f.key});
-  // Le registre nomme un compte par son nom affiche, pas toujours par sa
-  // cle : sans cette table, chaque ligne manquerait son compte.
+  const terr=function(firme){
+    const f=String(firme||'').trim();
+    const k=(f&&f!=='—')?(firmGroupOf(f)||f.toUpperCase()):'';
+    if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||f):'Terres sans bannière',comptes:[],payouts:[],depenses:[]};
+    return k;
+  };
+  // Le registre nomme un compte par son nom affiche, pas toujours par sa cle.
   const parNom={};
   Object.keys(accs).forEach(function(n){
     parNom[n]=n;
-    const dn=String(accs[n].displayName||'').trim();
+    const dn=String((accs[n]||{}).displayName||'').trim();
     if(dn&&parNom[dn]===undefined)parNom[dn]=n;
   });
-  const resoudre=function(v){
-    const s=String(v||'').trim();
-    return parNom[s]!==undefined?parNom[s]:(accs[s]?s:'');
-  };
+  const resoudre=function(v){const s=String(v||'').trim();return s&&parNom[s]!==undefined?parNom[s]:''};
 
-  // Chronologie unique des deux registres : achats et payouts, dans
-  // l'ordre ou l'argent a reellement bouge.
-  const evts=[];
-  (data.accounting.expenses||[]).forEach(function(r){
-    const n=resoudre(r.account), montant=Number(r.price)||0;
-    if(n&&montant>0)evts.push({t:'achat',date:String(r.date||'').slice(0,10)||'0000-00-00',compte:n,montant:montant});
+  const liste=[], parCle={};
+  Object.keys(accs).forEach(function(n){
+    const a=accs[n]||{};
+    const phase=a.phase==='funded'?'funded':'challenge';
+    const jours=((a[phase]||{}).days)||[];
+    const c={i:liste.length,cle:n,nom:String(a.displayName||n),terr:terr(a.propFirm),
+      taille:Number(a.size)||0,phase:phase,
+      // Un funded n'a pas d'etat « valide » : il est en vie ou il est tombe.
+      etat:a.state==='blown'?'blown':(phase==='challenge'&&a.state==='passed'?'passed':'active'),
+      ne:mapxJour(a.createdAt),valideLe:phase==='challenge'?mapxJour(a.passedAt):'',crameLe:mapxJour(a.blownAt),
+      source:phase==='funded'?String(a.sourceChallengeName||''):'',enfant:'',
+      pl:jours.reduce(function(s,d){return s+(parseFloat(d&&d.pl)||0)},0),
+      payouts:[],depense:0,
+      drapeau:(phase==='funded'&&a.payoutSorti)?(mapxJour(a.payoutAt)||'?'):''};
+    liste.push(c); parCle[n]=c; terrs[c.terr].comptes.push(c);
   });
+  liste.forEach(function(c){
+    const s=c.source&&parCle[c.source];
+    if(s&&s.phase==='challenge'&&!s.enfant)s.enfant=c.cle;
+  });
+
+  const payouts=[], depenses=[];
   (data.accounting.payouts||[]).forEach(function(r){
-    const n=resoudre(r.account), montant=Number(r.amount)||0;
-    if(n&&montant>0)evts.push({t:'payout',date:String(r.date||'').slice(0,10)||'0000-00-00',compte:n,montant:montant});
+    const m=Number(r.amount)||0;
+    if(!(m>0))return;
+    var c=parCle[resoudre(r.account)]||null, tk=null;
+    // Un payout note sous le nom du challenge revient au funded qui en est ne.
+    if(c&&c.phase==='challenge'){tk=c.terr;c=c.enfant?parCle[c.enfant]:null}
+    if(c)tk=c.terr;
+    else if(tk===null&&String(r.propfirm||'').trim())tk=terr(r.propfirm);
+    const p={date:mapxJour(r.date),montant:m,compte:c,terr:tk};
+    payouts.push(p);
+    if(c)c.payouts.push(p);
+    if(tk!==null)terrs[tk].payouts.push(p);
   });
-  // A egalite de date, un achat n'attend jamais un payout du meme jour :
-  // sans cet ordre, un compte semblerait finance par son propre payout.
-  evts.sort(function(a,b){
-    if(a.date!==b.date)return a.date<b.date?-1:1;
-    if(a.t!==b.t)return a.t==='achat'?-1:1;
-    return 0;
+  (data.accounting.expenses||[]).forEach(function(r){
+    const m=Number(r.price)||0;
+    const c=parCle[resoudre(r.account)]||null;
+    // La case « payout » de la ligne d'achat suffit a faire payer le funded.
+    if(c&&r.paidOut){
+      const f=c.phase==='funded'?c:(c.enfant?parCle[c.enfant]:null);
+      if(f&&!f.drapeau)f.drapeau='?';
+    }
+    if(!(m>0))return;
+    var tk=null;
+    if(c)tk=c.terr;
+    else if(String(r.propfirm||'').trim())tk=terr(r.propfirm);
+    const e={date:mapxJour(r.date),montant:m,compte:c,terr:tk};
+    depenses.push(e);
+    if(c)c.depense+=m;
+    if(tk!==null)terrs[tk].depenses.push(e);
   });
 
-  const noeuds={};
-  const noeud=function(n){
-    if(!noeuds[n]){
-      const a=accs[n]||{};
-      const tk=a.propFirm?firmGroupOf(a.propFirm):'';
-      noeuds[n]={compte:n,nom:a.displayName||n,firme:a.propFirm||'',
-        territoire:tk?(nomsFirme[tk]||a.propFirm):'—',
-        taille:Number(a.size)||0,etat:a.state||'active',
-        generation:0,parents:[],enfants:[],capitalFrais:0,recu:0,
-        // Vrai des qu'un achat resolu du registre a fixe son financement.
-        // Un compte jamais cite dans le registre — le champ « compte » y
-        // etait laisse vide — reste dans l'empire, mais sans lignage.
-        origineConnue:false};
-    }
-    return noeuds[n];
-  };
-  var file=[];   // {montant, source} — source='capital' ou une cle de compte
-  var capitalTotal=0, payoutsTotal=0;
+  const fin=todayISO();
+  var debut=fin;
+  const voir=function(d){if(d&&d!=='?'&&d<debut)debut=d};
+  liste.forEach(function(c){voir(c.ne);voir(c.valideLe);voir(c.crameLe);voir(c.drapeau)});
+  payouts.forEach(function(p){voir(p.date)});
+  depenses.forEach(function(e){voir(e.date)});
 
-  evts.forEach(function(e){
-    if(e.t==='payout'){
-      const src=noeud(e.compte);
-      src.recu+=e.montant;
-      payoutsTotal+=e.montant;
-      file.push({montant:e.montant,source:e.compte});
-      return;
+  // La chronique : ce que le curseur du temps raconte en avancant.
+  const evts=[];
+  liste.forEach(function(c){
+    if(c.ne)evts.push({date:c.ne,c:c,k:c.phase==='funded'?'f-actif':'c-actif',
+      txt:(c.phase==='funded'?'Citadelle fondée':'Camp dressé')+' — '+c.nom});
+    if(c.valideLe)evts.push({date:c.valideLe,c:c,k:'c-valide',txt:'Conquête — '+c.nom+' validé'});
+    if(c.crameLe)evts.push({date:c.crameLe,c:c,k:c.phase==='funded'?'f-crame':'c-crame',txt:'Chute — '+c.nom+' cramé'});
+    if(c.drapeau&&c.drapeau!=='?'&&!c.payouts.length)evts.push({date:c.drapeau,c:c,k:'f-payout',txt:'Payout — '+c.nom});
+  });
+  payouts.forEach(function(p){
+    if(p.date)evts.push({date:p.date,c:p.compte,k:'f-payout',
+      txt:'Payout '+chFmt(p.montant)+' — '+(p.compte?p.compte.nom:(p.terr!==null?terrs[p.terr].nom:'trésor'))});
+  });
+  evts.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+
+  return {liste:liste,parCle:parCle,terrs:terrs,payouts:payouts,depenses:depenses,
+    debut:debut,fin:fin,N:mapxEcart(debut,fin),evts:evts};
+}
+
+/* L'etat d'un compte a la date T. A la date du jour (live), on croit
+   l'etat enregistre sur le compte ; avant, on le deduit des dates. */
+function mapxEtat(c,T,live){
+  if(!live&&c.ne&&c.ne>T)return null;
+  const avant=function(d){return live||(!!d&&d!=='?'&&d<=T)};
+  const ps=c.payouts.filter(function(p){return avant(p.date)});
+  var nbP=ps.length;
+  const somme=ps.reduce(function(s,p){return s+p.montant},0);
+  if(!c.payouts.length&&c.drapeau&&avant(c.drapeau))nbP=1;
+  const e=live?c.etat:(avant(c.crameLe)?'blown':(c.phase==='challenge'&&avant(c.valideLe)?'passed':'active'));
+  const k=c.phase==='funded'
+    ?(e==='blown'?'f-crame':(nbP?'f-payout':'f-actif'))
+    :(e==='blown'?'c-crame':(e==='passed'?'c-valide':'c-actif'));
+  return {k:k,nbP:nbP,somme:somme};
+}
+
+/* ── Le plan : les iles en spirale autour du tresor, les plus peuplees
+   au plus pres ; dans chaque ile, les funded au coeur et les challenges
+   sur la frontiere. */
+function mapxPlan(D,portrait){
+  const TR=80, GA=2.39996;
+  // Le monde s'etire dans le sens de l'ecran : en largeur sur un bureau,
+  // en hauteur sur un telephone tenu droit.
+  const fx=portrait?0.62:1, fy=portrait?1:0.78;
+  const cles=Object.keys(D.terrs).sort(function(a,b){
+    const A=D.terrs[a], B=D.terrs[b];
+    return (B.comptes.length-A.comptes.length)||(B.payouts.length-A.payouts.length)||(a<b?-1:1);
+  });
+  const maxT=Math.max(1,...D.liste.map(function(c){return c.taille}));
+  const iles=[];
+  cles.forEach(function(k,i){
+    const t=D.terrs[k], n=t.comptes.length;
+    const il={cle:k,t:t,R:n?58+32*Math.sqrt(n):46,seed:mapxHash(k||'~'),x:0,y:0,rs:0};
+    const rnd=mapxAlea(il.seed);
+    il.rot=rnd()*6.2832;
+    var ang=i*GA+rnd()*0.5, d=(TR+il.R)*1.3+30;
+    for(var essai=0;essai<6000;essai++){
+      const x=Math.cos(ang)*d*fx, y=Math.sin(ang)*d*fy;
+      if(Math.hypot(x,y)>(TR+il.R)*1.3+26
+        &&iles.every(function(o){return Math.hypot(o.x-x,o.y-y)>(o.R+il.R)*1.3+40})){il.x=x;il.y=y;break}
+      ang+=0.23; d+=1.6;
     }
-    // Un achat consomme la file, la plus vieille part d'abord — c'est
-    // l'argent qui est arrive en premier qui repart en premier.
-    var reste=e.montant;
-    const dest=noeud(e.compte);
-    const parGen={};   // generation -> montant pris a cette generation, pour agreger les parents
-    while(reste>1e-9&&file.length){
-      const u=file[0], pris=Math.min(reste,u.montant);
-      reste-=pris; u.montant-=pris;
-      const gen=u.source==='capital'?-1:noeud(u.source).generation;
-      if(!parGen[u.source])parGen[u.source]={source:u.source,montant:0,generation:gen};
-      parGen[u.source].montant+=pris;
-      if(u.montant<=1e-9)file.shift();
-    }
-    if(reste>1e-9){
-      capitalTotal+=reste; dest.capitalFrais+=reste;
-      if(!parGen.capital)parGen.capital={source:'capital',montant:0,generation:-1};
-      parGen.capital.montant+=reste;
-    }
-    const parents=Object.values(parGen).filter(function(p){return p.montant>1e-6});
-    dest.parents=dest.parents.concat(parents.map(function(p){
-      return {source:p.source,montant:p.montant,pct:p.montant/e.montant*100};
-    }));
-    dest.generation=Math.max(dest.generation,1+Math.max.apply(null,parents.map(function(p){return p.generation})));
-    dest.origineConnue=true;
-    parents.forEach(function(p){
-      if(p.source==='capital')return;
-      noeud(p.source).enfants.push({compte:e.compte,montant:p.montant,pct:p.montant/e.montant*100});
+    iles.push(il);
+
+    // La cote rentre jusqu'a 0.745R : aucune cite ne doit deborder sur la mer.
+    const R=Math.min(il.R*0.68,il.R*0.745-15);
+    const tri=function(a,b){return (b.taille-a.taille)||(a.ne<b.ne?-1:a.ne>b.ne?1:(a.cle<b.cle?-1:1))};
+    const fs=t.comptes.filter(function(c){return c.phase==='funded'}).sort(tri);
+    const cs=t.comptes.filter(function(c){return c.phase!=='funded'}).sort(tri);
+    const tot=fs.length+cs.length;
+    t.comptes.forEach(function(c){c.s=0.8+0.5*Math.sqrt(c.taille/maxT)});
+    il.rs=(fs.length&&cs.length)?R*Math.sqrt(fs.length/tot):0;
+    const rF=cs.length?il.rs*0.84:R;
+    fs.forEach(function(c,j){
+      const r=fs.length===1?0:rF*Math.sqrt((j+.5)/fs.length), th=il.rot+j*GA;
+      c.x=il.x+r*Math.cos(th); c.y=il.y+r*Math.sin(th);
+    });
+    const r0=fs.length?Math.min(R*0.8,il.rs*1.16):0;
+    const places=cs.map(function(_,j){
+      const r=(cs.length===1&&!fs.length)?0:Math.sqrt(r0*r0+(R*R-r0*r0)*(j+.5)/cs.length), th=il.rot+1.1+j*GA;
+      return {x:il.x+r*Math.cos(th),y:il.y+r*Math.sin(th),pris:false};
+    });
+    // Un challenge valide se pose au plus pres du funded qu'il a fait
+    // naitre : la route de conquete reste courte et lisible.
+    const lie=function(c){return c.enfant&&D.parCle[c.enfant].terr===k};
+    cs.filter(lie).forEach(function(c){
+      const f=D.parCle[c.enfant];
+      var best=null, bd=Infinity;
+      places.forEach(function(p){
+        if(p.pris)return;
+        const dd=(p.x-f.x)*(p.x-f.x)+(p.y-f.y)*(p.y-f.y);
+        if(dd<bd){bd=dd;best=p}
+      });
+      best.pris=true; c.x=best.x; c.y=best.y;
+    });
+    cs.filter(function(c){return !lie(c)}).forEach(function(c){
+      const p=places.find(function(q){return !q.pris});
+      p.pris=true; c.x=p.x; c.y=p.y;
     });
   });
 
-  // Un compte existe meme si le registre n'a jamais dit comment il a ete
-  // paye — un champ « compte » laisse vide sur une ligne de depense est
-  // frequent, et l'empire doit reprendre l'historique entier, pas
-  // seulement les lignes qui pointent explicitement dessus.
-  Object.keys(accs).forEach(function(n){noeud(n)});
-
-  const liste=Object.keys(noeuds).map(function(n){return noeuds[n]});
-  const tracee=liste.filter(function(x){return x.origineConnue});
-  const generations=tracee.length?Math.max.apply(null,tracee.map(function(x){return x.generation}))+1:0;
-  return {noeuds:noeuds,liste:liste,generations:generations,
-    capitalTotal:capitalTotal,payoutsTotal:payoutsTotal,
-    multiplicateur:capitalTotal>0?payoutsTotal/capitalTotal:null};
-}
-
-var empireVue='carte';
-function empireOnglet(v){
-  empireVue=v;
-  document.querySelectorAll('#emp-onglets .emp-seg-b').forEach(function(b,i){
-    b.classList.toggle('on',(i===0)===(v==='carte'));
+  var x0=-TR*1.5, x1=TR*1.5, y0=-TR*1.5, y1=TR*1.5;
+  iles.forEach(function(il){
+    x0=Math.min(x0,il.x-il.R*1.35); x1=Math.max(x1,il.x+il.R*1.35);
+    y0=Math.min(y0,il.y-il.R*1.35); y1=Math.max(y1,il.y+il.R*1.3+44);
   });
-  setTxt('emp-sous',v==='carte'
-    ?'Chaque prop firm est un territoire, chaque compte une cit\u00e9 \u2014 et l\u2019or qui les relie raconte d\u2019o\u00f9 vient ton capital.'
-    :'Ton tout premier dollar risqu\u00e9 est l\u2019anc\u00eatre ; chaque compte achet\u00e9 avec un payout devient une branche.');
-  renderEmpire();
+  // Sur telephone, le cartouche passe en haut : on lui laisse sa bande de mer.
+  const pad=56, haut=portrait?90:0;
+  return {iles:iles,TR:TR,vb:[x0-pad,y0-pad-haut,x1-x0+2*pad,y1-y0+2*pad+haut]};
 }
-function renderEmpire(){
-  const host=document.getElementById('emp-host');
-  if(!host)return;
-  const L=empireLignage();
-  if(!L.liste.length){
-    host.innerHTML='<div class="st-vide">Aucun compte achet\u00e9 pour l\u2019instant \u2014 l\u2019empire nait avec ton premier compte</div>';
-    return;
+
+/* Une cote organique : quelques harmoniques tirees de la firme, lissees
+   en courbes de Catmull-Rom. f met la meme cote a l'echelle, pour les
+   hauts-fonds et les courbes de niveau. */
+function mapxCote(il,f){
+  const rnd=mapxAlea(il.seed^0x9E3779B9);
+  const H=[[2,.06+rnd()*.04],[3,.04+rnd()*.04],[5,.02+rnd()*.03],[8,.01+rnd()*.015]]
+    .map(function(h){return [h[0],h[1],rnd()*6.2832]});
+  const N=64, P=[];
+  for(var i=0;i<N;i++){
+    const th=i/N*6.283185;
+    var r=1;
+    H.forEach(function(h){r+=h[1]*Math.sin(h[0]*th+h[2])});
+    r*=il.R*f;
+    P.push([il.x+r*Math.cos(th),il.y+r*Math.sin(th)]);
   }
-  if(empireVue==='arbre')renderGenealogie(L,host);
-  else renderCarteEmpire(L,host);
+  const q=function(v){return v.toFixed(1)};
+  var d='M'+q(P[0][0])+' '+q(P[0][1]);
+  for(var j=0;j<N;j++){
+    const p0=P[(j-1+N)%N], p1=P[j], p2=P[(j+1)%N], p3=P[(j+2)%N];
+    d+='C'+q(p1[0]+(p2[0]-p0[0])/6)+' '+q(p1[1]+(p2[1]-p0[1])/6)+' '
+      +q(p2[0]-(p3[0]-p1[0])/6)+' '+q(p2[1]-(p3[1]-p1[1])/6)+' '+q(p2[0])+' '+q(p2[1]);
+  }
+  return d+'Z';
 }
 
-/* Les racines partagees par les deux vues : un identifiant sur, un
-   accrochage aux notes du compte pour l'etat de son sort. */
-function empireIds(L){
-  const ids={}; var i=0;
-  Object.keys(L.noeuds).forEach(function(n){ids[n]='emp-n'+(i++)});
-  return ids;
-}
-function empireEtatTxt(e){
-  return e==='passed'?'valid\u00e9':e==='blown'?'cram\u00e9':'actif';
-}
-/* Les liaisons se dessinent apres coup, une fois les boites reellement
-   posees dans la page — meme principe que les etiquettes des graphiques :
-   mesurer un element hors ecran ne donnerait que des rectangles nuls. */
-function empireRelier(host,liens){
-  const old=host.querySelector('.emp-svg'); if(old)old.remove();
-  if(!liens.length)return;
-  const rH=host.getBoundingClientRect();
-  const NS='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(NS,'svg');
-  svg.setAttribute('class','emp-svg');
-  svg.setAttribute('width',rH.width); svg.setAttribute('height',rH.height);
-  var chemins='';
-  liens.forEach(function(l){
-    const a=document.getElementById(l.de), b=document.getElementById(l.a);
-    if(!a||!b)return;
-    const rA=a.getBoundingClientRect(), rB=b.getBoundingClientRect();
-    const x1=rA.left-rH.left+rA.width/2, y1=rA.bottom-rH.top;
-    const x2=rB.left-rH.left+rB.width/2, y2=rB.top-rH.top;
-    const midY=(y1+y2)/2;
-    chemins+='<path class="emp-route" d="M'+x1+' '+y1+' C '+x1+' '+midY+', '+x2+' '+midY+', '+x2+' '+y2
-      +'" stroke-width="'+Math.max(1,Math.min(7,l.poids)).toFixed(1)+'"/>';
-  });
-  svg.innerHTML='<defs><linearGradient id="empG" x1="0" y1="0" x2="0" y2="1">'
-    +'<stop offset="0%" stop-color="'+CH_IN+'" stop-opacity=".85"/>'
-    +'<stop offset="100%" stop-color="'+CH_IN+'" stop-opacity=".15"/></linearGradient></defs>'+chemins;
-  host.style.position='relative';
-  host.appendChild(svg);
+function mapxDefs(anim){
+  const K='#0B0A07';
+  return '<defs>'
+    +'<radialGradient id="mapx-ocean" cx="50%" cy="46%" r="70%"><stop offset="0" stop-color="#0D191B"/>'
+      +'<stop offset=".55" stop-color="#071012"/><stop offset="1" stop-color="#020405"/></radialGradient>'
+    +'<radialGradient id="mapx-terre" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#2E2717"/>'
+      +'<stop offset=".65" stop-color="#1B170E"/><stop offset="1" stop-color="#100D07"/></radialGradient>'
+    +'<radialGradient id="mapx-or" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#6B5418"/>'
+      +'<stop offset=".6" stop-color="#2E2408"/><stop offset="1" stop-color="#171203"/></radialGradient>'
+    +'<radialGradient id="mapx-trh" r="50%"><stop offset="0" stop-color="rgba(255,212,94,.22)"/>'
+      +'<stop offset="1" stop-color="rgba(255,212,94,0)"/></radialGradient>'
+    +'<pattern id="mapx-vagues" width="48" height="26" patternUnits="userSpaceOnUse">'
+      +'<path d="M0 13q12-6 24 0t24 0" fill="none" stroke="rgba(94,200,220,.075)" stroke-width="1"/>'
+      +(anim?'<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="48 0" dur="16s" repeatCount="indefinite"/>':'')
+    +'</pattern>'
+    +'<filter id="mapx-flou" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>'
+    +'<symbol id="mapx-s-tente" viewBox="-12 -12 24 24">'
+      +'<path d="M0-9L10 8H-10Z" fill="currentColor" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'
+      +'<path d="M-3 8L0 1.5L3 8Z" fill="'+K+'"/><path d="M0-9L-1.4-12" stroke="currentColor" stroke-width="1.3"/></symbol>'
+    +'<symbol id="mapx-s-drapeau" viewBox="-12 -12 24 24">'
+      +'<path d="M-9 9.5Q0 3 9 9.5Z" fill="currentColor" opacity=".5"/>'
+      +'<path d="M-1 8V-10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+      +'<path d="M-.2-10.5L10-6.5L-.2-2.5Z" fill="currentColor" stroke="'+K+'" stroke-width=".8" stroke-linejoin="round"/></symbol>'
+    +'<symbol id="mapx-s-cendres" viewBox="-12 -12 24 24">'
+      +'<path d="M-10 9L-6 2L-3 5L0-1L3 4L6 1.5L10 9Z" fill="currentColor" opacity=".85" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="M-5-10L5-1M5-10L-5-1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+    +'<symbol id="mapx-s-citadelle" viewBox="-12 -12 24 24">'
+      +'<path d="M-10 10V-4H-8.6V-6.4H-7V-4H-5.6V-6.4H-4V0H-2.6V-7H-1.4V-10.4H1.4V-7H2.6V0H4V-6.4H5.6V-4H7V-6.4H8.6V-4H10V10Z" '
+      +'fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="M-2 10V6.2A2 2 0 0 1 2 6.2V10Z" fill="'+K+'"/>'
+      +'<path d="M-7.6 1H-6.2V3.4H-7.6ZM6.2 1H7.6V3.4H6.2ZM-.6-5H.6V-2.8H-.6Z" fill="'+K+'"/></symbol>'
+    +'<symbol id="mapx-s-ruine" viewBox="-12 -12 24 24">'
+      +'<path d="M-10 10V-3H-8.4V-5.6H-6.4V-1L-4-4L-2.4 1L-.4-6.4L1.6-1.6L3.6-3.4V0L6-5L7.6-1.6L10-.8V10Z" '
+      +'fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="M-3 10L-1 5.4L1 7.2L2 3.4M5 10L6.2 6" stroke="'+K+'" stroke-width="1" fill="none"/></symbol>'
+    +'<symbol id="mapx-s-couronne" viewBox="-12 -12 24 24">'
+      +'<path d="M-10 6L-11-5L-5 0L0-9L5 0L11-5L10 6Z" fill="#FFD45E" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'
+      +'<path d="M-10 8H10" stroke="#FFD45E" stroke-width="2.4"/></symbol>'
+    +'<symbol id="mapx-s-joyau" viewBox="-12 -12 24 24">'
+      +'<path d="M0-11L2.6-2.6L11 0L2.6 2.6L0 11L-2.6 2.6L-11 0L-2.6-2.6Z" fill="#FFF1B8"/></symbol>'
+    +'</defs>';
 }
 
-/* ── La carte : chaque prop firm un territoire, chaque compte une cite. */
-function renderCarteEmpire(L,host){
-  const ids=empireIds(L);
+function mapxTresorSVG(anim){
+  const poly=function(r){
+    var d='';
+    for(var i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
+    return d+'Z';
+  };
+  return '<g class="mapx-tresor" data-tr="1">'
+    +'<circle r="130" fill="url(#mapx-trh)"/>'
+    +'<g><circle class="mapx-tr-ann" r="80"/>'
+      +(anim?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="80s" repeatCount="indefinite"/>':'')+'</g>'
+    +'<path class="mapx-tr-oct" d="'+poly(62)+'"/><path class="mapx-tr-in" d="'+poly(53)+'"/>'
+    +'<text class="mapx-tr-t" y="-22">TRÉSOR</text>'
+    +'<text class="mapx-tr-v" id="mapx-tr-v" y="6">$0</text>'
+    +'<text class="mapx-tr-n" id="mapx-tr-n" y="26"></text></g>';
+}
+
+function mapxAge(){
   const S=(function(){try{return statsCalc()}catch(_){return null}})();
-  const T=ensureTrophShape(getUserData()||{});
-  const territoires={};
-  L.liste.forEach(function(n){
-    const k=n.territoire||'\u2014';
-    (territoires[k]=territoires[k]||[]).push(n);
-  });
-  const cles=Object.keys(territoires).sort(function(a,b){
-    const va=territoires[a].reduce(function(s,n){return s+n.taille},0);
-    const vb=territoires[b].reduce(function(s,n){return s+n.taille},0);
-    return vb-va;
-  });
-  const maxTaille=Math.max(1,...L.liste.map(function(n){return n.taille}));
-
-  // ── La civilisation : ce que l'empire vit en ce moment.
-  const population=L.liste.filter(function(n){return n.etat==='active'}).length;
-  var age={titre:'\u00c2ge stable',cls:'stable',
-    txt:'Le territoire tient sa ligne, ni conqu\u00eate ni recul notable.'};
+  var age={titre:'Âge stable',cls:'stable',txt:'Le territoire tient sa ligne, ni conquête ni recul notable.'};
   if(S&&S.equity){
     const dd=S.equity.dd;
     if(dd&&!dd.resorbe&&dd.mt>0&&S.equity.sommet>0&&dd.mt/S.equity.sommet>=0.15){
-      age={titre:'\u00c2ge sombre',cls:'sombre',
-        txt:'Une retraite de '+chFmt(-dd.mt)+' depuis le sommet, toujours ouverte.'};
+      age={titre:'Âge sombre',cls:'sombre',txt:'Une retraite de '+chFmt(-dd.mt)+' depuis le sommet, toujours ouverte.'};
     }else{
       const c=S.equity.courbe||[], n=c.length;
       if(n>=5){
         const recent=c.slice(-5), gain=recent[recent.length-1].v-recent[0].v;
         if(gain>0&&recent.every(function(pt,i){return i===0||pt.v>=recent[i-1].v-1e-6}))
-          age={titre:'\u00c2ge d\u2019or',cls:'or',
-            txt:'Cinq derni\u00e8res journ\u00e9es en hausse continue : '+chFmt(gain)+'.'};
+          age={titre:'Âge d’or',cls:'or',txt:'Cinq dernières journées en hausse continue : '+chFmt(gain)+'.'};
       }
     }
   }
-  const monuments=Object.keys(T).length;
-
-  var h='<div class="emp-civ">'
-    +'<div class="emp-civ-age '+age.cls+'"><b>'+age.titre+'</b><span>'+age.txt+'</span></div>'
-    +'<div class="emp-civ-m"><span><b>'+population+'</b>population<em>comptes actifs</em></span>'
-      +'<span><b>'+cles.length+'</b>territoires<em>prop firms</em></span>'
-      +'<span><b>'+monuments+'</b>monuments<em>succ\u00e8s b\u00e2tis</em></span>'
-      +'<span><b>'+(L.multiplicateur==null?'\u2014':'\u00d7'+(Math.round(L.multiplicateur*10)/10))+'</b>multiplicateur<em>payouts / capital</em></span>'
-    +'</div></div>';
-
-  h+='<div class="emp-carte">'+cles.map(function(k){
-    const l=territoires[k], val=l.reduce(function(s,n){return s+n.taille},0);
-    const actifs=l.filter(function(n){return n.etat==='active'}).length;
-    const valides=l.filter(function(n){return n.etat==='passed'}).length;
-    const cranes=l.filter(function(n){return n.etat==='blown'}).length;
-    return '<section class="emp-terr">'
-      +'<div class="emp-terr-h"><b>'+esc(k)+'</b><span>$'+Math.round(val/1000)+'K de parc \u00b7 '+l.length+' cit\u00e9'+(l.length>1?'s':'')+'</span></div>'
-      +'<div class="emp-villes">'+l.map(function(n){
-        const pct=Math.max(14,Math.sqrt(n.taille/maxTaille)*100);
-        return '<div id="'+ids[n.compte]+'" class="emp-ville '+n.etat+'" style="--s:'+pct.toFixed(0)+'%" '
-          +'title="'+esc(n.nom)+' \u00b7 '+empireEtatTxt(n.etat)+'">'
-          +'<i class="emp-ville-ic"></i><b>'+esc(n.nom)+'</b><u>'+(n.taille?'$'+Math.round(n.taille/1000)+'K':'')+'</u></div>';
-      }).join('')+'</div>'
-      +'<div class="emp-terr-f"><span class="ok">'+actifs+' actif'+(actifs>1?'s':'')+'</span>'
-        +'<span class="or">'+valides+' valid\u00e9'+(valides>1?'s':'')+'</span>'
-        +'<span class="ko">'+cranes+' cram\u00e9'+(cranes>1?'s':'')+'</span></div>'
-      +'</section>';
-  }).join('')+'</div>';
-
-  host.innerHTML=h;
-
-  // Les routes : l'or qui a traverse d'un territoire a l'autre.
-  const routes={};
-  L.liste.forEach(function(n){
-    n.parents.forEach(function(p){
-      if(p.source==='capital')return;
-      const src=L.noeuds[p.source]; if(!src)return;
-      if(src.territoire===n.territoire)return;
-      const cle=[ids[p.source],ids[n.compte]].join('>');
-      if(!routes[cle])routes[cle]={de:ids[p.source],a:ids[n.compte],poids:0};
-      routes[cle].poids+=p.montant;
-    });
-  });
-  const maxRoute=Math.max(1,...Object.values(routes).map(function(r){return r.poids}));
-  empireRelier(host,Object.values(routes).map(function(r){return {de:r.de,a:r.a,poids:r.poids/maxRoute*6+1}}));
+  return age;
 }
 
-/* ── L'arbre : ton premier dollar risque est l'ancetre, chaque compte
-   achete avec un payout en est une branche. */
-function renderGenealogie(L,host){
-  const ids=empireIds(L);
-  // Seuls les comptes dont un achat resolu a fixe le financement entrent
-  // dans l'arbre \u2014 un compte reste un compte, mais on ne lui invente pas
-  // de parent qu'aucune ligne du registre ne prouve.
-  const tracee=L.liste.filter(function(n){return n.origineConnue});
-  const nonTracee=L.liste.filter(function(n){return !n.origineConnue});
-  const rangs={};
-  tracee.forEach(function(n){(rangs[n.generation]=rangs[n.generation]||[]).push(n)});
-  const ordre=Object.keys(rangs).map(Number).sort(function(a,b){return a-b});
-  const noeudHTML=function(n){
-    const capMarque=n.capitalFrais>1e-6&&n.parents.length>1;
-    return '<div id="'+ids[n.compte]+'" class="emp-noeud '+n.etat+'">'
-      +'<b>'+esc(n.nom)+'</b>'
-      +'<span class="emp-noeud-firme">'+esc(n.territoire||'\u2014')+'</span>'
-      +'<u>'+(n.recu?chFmt(n.recu)+' re\u00e7u':'\u2014')+'</u>'
-      +'<em class="emp-etat '+n.etat+'">'+empireEtatTxt(n.etat)+'</em>'
-      +(capMarque?'<i class="emp-noeud-cap">+'+chFmt(n.capitalFrais)+' de capital frais</i>':'')
-      +'</div>';
-  };
+function renderEmpire(){
+  const host=document.getElementById('emp-host');
+  if(!host)return;
+  mapxStop();
+  document.body.classList.remove('mapx-verrou');
+  const D=mapxDonnees();
+  if(!D.liste.length&&!D.payouts.length&&!D.depenses.length){
+    MAPX=null;
+    host.innerHTML='<div class="st-vide">Aucun compte pour l’instant — l’empire naît avec ton premier compte</div>';
+    return;
+  }
+  const P=mapxPlan(D,host.clientWidth<560);
+  const anim=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  MAPX={D:D,P:P,T:D.fin,v:D.N,live:true,anim:anim,k:1,x:0,y:0,epingle:null,flash:{},jeu:null,
+    age:mapxAge(),monuments:Object.keys(ensureTrophShape(getUserData()||{})).length};
 
-  var h='<div class="emp-arbre-tete">'
-    +'<div class="hobj-c"><div class="hobj-t">Capital de d\u00e9part</div>'
-      +'<div class="hobj-v">'+chFmt(L.capitalTotal)+'</div></div>'
-    +'<div class="hobj-c"><div class="hobj-t">Payouts engendr\u00e9s</div>'
-      +'<div class="hobj-v">'+chFmt(L.payoutsTotal)+'</div></div>'
-    +'<div class="hobj-c"><div class="hobj-t">Multiplicateur</div>'
-      +'<div class="hobj-v">'+(L.multiplicateur==null?'\u2014':'\u00d7'+(Math.round(L.multiplicateur*10)/10))+'</div></div>'
-    +'<div class="hobj-c"><div class="hobj-t">G\u00e9n\u00e9rations</div>'
-      +'<div class="hobj-v">'+L.generations+'</div></div>'
+  const vb=P.vb, W=vb[2], H=vb[3];
+  // Une mer bien plus large que le monde : un panoramique ne tombe jamais au bord.
+  const bx=vb[0]-W*3, by=vb[1]-H*3, bw=W*7, bh=H*7;
+  const pas=120;
+  var grat='';
+  for(var gx=Math.floor(bx/pas)*pas;gx<bx+bw;gx+=pas)grat+='M'+gx+' '+by.toFixed(0)+'V'+(by+bh).toFixed(0);
+  for(var gy=Math.floor(by/pas)*pas;gy<by+bh;gy+=pas)grat+='M'+bx.toFixed(0)+' '+gy+'H'+(bx+bw).toFixed(0);
+  const rMax=Math.max(Math.abs(vb[0]),Math.abs(vb[0]+W),Math.abs(vb[1]),Math.abs(vb[1]+H))*1.2;
+  var radar='';
+  for(var r=190;r<rMax;r+=190)radar+='<circle class="mapx-radar" r="'+r+'"/>';
+  const bA=0.5;
+  radar+='<g><path class="mapx-balai" d="M0 0L'+rMax.toFixed(0)+' 0A'+rMax.toFixed(0)+' '+rMax.toFixed(0)+' 0 0 1 '
+    +(rMax*Math.cos(bA)).toFixed(0)+' '+(rMax*Math.sin(bA)).toFixed(0)+'Z"/>'
+    +(anim?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>':'')+'</g>';
+
+  var iles='';
+  P.iles.forEach(function(il,i){
+    iles+='<g class="mapx-ile" data-t="'+i+'">'
+      +'<path class="mapx-hf" d="'+mapxCote(il,1.2)+'"/>'
+      +'<path class="mapx-lueur" filter="url(#mapx-flou)" d="'+mapxCote(il,1.02)+'"/>'
+      +'<path class="mapx-terre" d="'+mapxCote(il,1)+'"/>'
+      +'<path class="mapx-topo" d="'+mapxCote(il,.8)+'"/>'
+      +'<path class="mapx-topo" d="'+mapxCote(il,.56)+'"/>'
+      +(il.rs?'<circle class="mapx-rempart" cx="'+il.x.toFixed(1)+'" cy="'+il.y.toFixed(1)+'" r="'+il.rs.toFixed(1)+'"/>':'')
+      +'</g>';
+  });
+  const mers='<text class="mapx-mer" x="'+(vb[0]+W*.1).toFixed(0)+'" y="'+(vb[1]+H*.1).toFixed(0)+'">Mer des Drawdowns</text>'
+    +'<text class="mapx-mer" x="'+(vb[0]+W*.9).toFixed(0)+'" y="'+(vb[1]+H*.93).toFixed(0)+'" text-anchor="end">Océan des Payouts</text>';
+
+  const legende=['c-actif','c-valide','c-crame','f-actif','f-payout','f-crame'].map(function(k){
+    return '<span><svg viewBox="-12 -12 24 24" style="color:'+MAPX_COUL[k]+'"><use href="#mapx-s-'+MAPX_SYM[k]+'"/></svg>'+MAPX_TXT[k]+'</span>';
+  }).join('')
+    +'<span><i class="l-or"></i>Route de l’or — payouts vers le trésor</span>'
+    +'<span><i class="l-sang"></i>Route des achats — comptes payés</span>'
+    +'<span><i class="l-conq"></i>Route de conquête — challenge → funded</span>'
+    +'<span><i class="l-rem"></i>Rempart — les funded au cœur, les challenges en frontière</span>'
+    +'<span><i class="l-cote"></i>Côte dorée : île rentable · rouge : déficitaire</span>';
+
+  const rose='<svg viewBox="-50 -50 100 100"><circle r="45" fill="rgba(4,6,7,.6)" stroke="rgba(212,175,55,.35)"/>'
+    +'<circle r="37" fill="none" stroke="rgba(212,175,55,.18)" stroke-dasharray="1 3"/>'
+    +'<path d="M-32 -32L0-5L32-32L5 0L32 32L0 5L-32 32L-5 0Z" fill="rgba(212,175,55,.14)"/>'
+    +'<path d="M0-44L6 0L0 44L-6 0Z" fill="rgba(212,175,55,.3)"/><path d="M-44 0L0-6L44 0L0 6Z" fill="rgba(212,175,55,.2)"/>'
+    +'<path d="M0-44L6 0H-6Z" fill="#F3DC8A"/><circle r="3" fill="#F3DC8A"/>'
+    +'<text y="-47" text-anchor="middle" font-size="11" fill="#F3DC8A" font-weight="700">N</text></svg>';
+
+  host.innerHTML='<div class="mapx-bilan" id="mapx-bilan"></div>'
+    +'<div class="mapx-scene" id="mapx-scene">'
+      +'<svg class="mapx-svg" id="mapx-svg" viewBox="'+vb.map(function(v){return v.toFixed(0)}).join(' ')+'" preserveAspectRatio="xMidYMid meet">'
+        +mapxDefs(anim)
+        +'<rect x="'+bx.toFixed(0)+'" y="'+by.toFixed(0)+'" width="'+bw.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="url(#mapx-ocean)"/>'
+        +'<g id="mapx-monde">'
+          +'<rect x="'+bx.toFixed(0)+'" y="'+by.toFixed(0)+'" width="'+bw.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="url(#mapx-vagues)"/>'
+          +'<path class="mapx-grat" d="'+grat+'"/>'+radar+mers
+          +'<g id="mapx-routes"></g>'+iles
+          +'<g id="mapx-conq"></g><g id="mapx-cites"></g><g id="mapx-noms"></g>'
+          +mapxTresorSVG(anim)
+        +'</g></svg>'
+      +'<div class="mapx-vignette"></div>'
+      +'<div class="mapx-ctrl">'
+        +'<button type="button" title="Zoomer" onclick="mapxZoom(1.45)">+</button>'
+        +'<button type="button" title="Dézoomer" onclick="mapxZoom(1/1.45)">−</button>'
+        +'<button type="button" title="Recadrer" onclick="mapxCadrer()">⌖</button>'
+        +'<button type="button" title="Plein écran" onclick="mapxPlein()">⛶</button></div>'
+      +'<div class="mapx-rose">'+rose+'</div>'
+      +'<div class="mapx-cart"><b>Carta Imperii</b><span>Jedusor Trading</span><em id="mapx-date"></em></div>'
+      +'<div class="mapx-leg-w" id="mapx-leg-w"><div class="mapx-leg">'+legende+'</div>'
+        +'<button type="button" class="mapx-leg-b" onclick="document.getElementById(\'mapx-leg-w\').classList.toggle(\'on\')">Légende</button></div>'
+      +'<div class="mapx-chron" id="mapx-chron"></div>'
+      +'<div class="mapx-tt" id="mapx-tt"></div>'
+      +'<div class="mapx-temps">'
+        +'<button type="button" id="mapx-play" title="Rejouer l’histoire de l’empire" onclick="mapxJouer()"'+(D.N?'':' disabled')+'>▶</button>'
+        +'<span class="mapx-borne">'+mapxDateFr(D.debut)+'</span>'
+        +'<input type="range" id="mapx-curseur" min="0" max="'+D.N+'" value="'+D.N+'"'+(D.N?'':' disabled')+' oninput="mapxStop();mapxAller(+this.value)">'
+        +'<span class="mapx-quand" id="mapx-quand"></span></div>'
     +'</div>';
 
-  if(tracee.length){
-    h+='<div class="emp-arbre">';
-    h+='<div class="emp-rang emp-racine"><div id="emp-root" class="emp-noeud capital">'
-      +'<b>Capital de d\u00e9part</b><u>'+chFmt(L.capitalTotal)+'</u></div></div>';
-    ordre.forEach(function(g){
-      h+='<div class="emp-rang"><span class="emp-rang-n">G\u00e9n\u00e9ration '+(g+1)+'</span>'
-        +rangs[g].map(noeudHTML).join('')+'</div>';
-    });
-    h+='</div>';
-  }else{
-    h+='<div class="st-vide">Aucun lignage encore \u00e9tabli \u2014 le registre ne pr\u00e9cise pas encore, '
-      +'ligne par ligne, quel compte chaque d\u00e9pense ou payout concerne.</div>';
-  }
+  mapxDessiner();
+  mapxBrancher();
+  mapxAppliquer();
+}
 
-  if(nonTracee.length){
-    h+='<div class="section-title" style="margin-top:26px">Origine non tra\u00e7\u00e9e'
-      +'<span class="sec-count">'+nonTracee.length+'</span></div>'
-      +'<div class="st-leg">Ces comptes existent bien, mais aucune ligne du registre ne dit encore '
-      +'avec quel argent ils ont \u00e9t\u00e9 achet\u00e9s \u2014 pr\u00e9cise le champ \u00ab compte \u00bb sur leurs d\u00e9penses '
-      +'pour qu\u2019ils rejoignent l\u2019arbre.</div>'
-      +'<div class="emp-rang">'+nonTracee.map(noeudHTML).join('')+'</div>';
-  }
-
-  host.innerHTML=h;
-
-  const liens=[];
-  tracee.forEach(function(n){
-    n.parents.forEach(function(p){
-      const de=p.source==='capital'?'emp-root':ids[p.source];
-      liens.push({de:de,a:ids[n.compte],poids:Math.max(1,p.pct/100*6)});
+/* ── Ce qui bouge avec le temps : etats, routes, noms, tresor, bilan. */
+function mapxDessiner(){
+  const M=MAPX;
+  if(!M||!document.getElementById('mapx-svg'))return;
+  const D=M.D, P=M.P, T=M.T, live=M.live;
+  const idx={};
+  P.iles.forEach(function(il,i){idx[il.cle]=i});
+  const agg=P.iles.map(function(){
+    return {'c-actif':0,'c-valide':0,'c-crame':0,'f-actif':0,'f-payout':0,'f-crame':0,
+      nb:0,nbF:0,fPaye:0,fApresP:0,pay:0,nbPay:0,dep:0};
+  });
+  const tot={'c-actif':0,'c-valide':0,'c-crame':0,'f-actif':0,'f-payout':0,'f-crame':0,
+    nb:0,nbF:0,fPaye:0,fApresP:0,pay:0,nbPay:0,dep:0,libreP:0,libreD:0};
+  M.etats=[];
+  D.liste.forEach(function(c){
+    const e=mapxEtat(c,T,live);
+    M.etats[c.i]=e;
+    if(!e)return;
+    [agg[idx[c.terr]],tot].forEach(function(a){
+      a[e.k]++; a.nb++;
+      if(c.phase==='funded'){a.nbF++;if(e.nbP)a.fPaye++;if(e.k==='f-crame'&&e.nbP)a.fApresP++}
     });
   });
-  empireRelier(host,liens);
+  const avant=function(d){return live||(!!d&&d<=T)};
+  D.payouts.forEach(function(p){
+    if(!avant(p.date))return;
+    tot.pay+=p.montant; tot.nbPay++;
+    if(p.terr!==null){agg[idx[p.terr]].pay+=p.montant;agg[idx[p.terr]].nbPay++}
+    else tot.libreP+=p.montant;
+  });
+  D.depenses.forEach(function(e){
+    if(!avant(e.date))return;
+    tot.dep+=e.montant;
+    if(e.terr!==null)agg[idx[e.terr]].dep+=e.montant;
+    else tot.libreD+=e.montant;
+  });
+  M.agg=agg; M.tot=tot;
+
+  // Les routes maritimes : l'or monte vers le tresor d'un bord, l'argent
+  // des achats en redescend de l'autre.
+  const maxF=Math.max(1,...agg.map(function(a){return Math.max(a.pay,a.dep)}));
+  const q=function(v){return v.toFixed(1)};
+  var routes='';
+  P.iles.forEach(function(il,i){
+    const a=agg[i];
+    if(!(a.pay>0||a.dep>0))return;
+    const L=Math.hypot(il.x,il.y)||1, nx=il.y/L, ny=-il.x/L;
+    const dur=Math.max(4,L/55);
+    var g='';
+    [['or',a.pay,1,a.nbPay],['sang',a.dep,-1,0]].forEach(function(r){
+      if(!(r[1]>0))return;
+      const w=1.4+7*Math.sqrt(r[1]/maxF), cx=il.x/2+nx*L*.2*r[2], cy=il.y/2+ny*L*.2*r[2];
+      const id='mapx-r'+r[0]+i;
+      g+='<path id="'+id+'" class="mapx-route '+r[0]+'" d="M'+q(il.x)+' '+q(il.y)+'Q'+q(cx)+' '+q(cy)+' 0 0" stroke-width="'+w.toFixed(1)+'"/>';
+      if(!M.anim)return;
+      const n=r[0]==='or'?Math.min(5,1+Math.floor(Math.sqrt(r[3]))):2;
+      for(var j=0;j<n;j++){
+        g+='<circle class="mapx-piece '+r[0]+'" r="'+(1.8+w*.32).toFixed(1)+'"><animateMotion dur="'+dur.toFixed(1)+'s" begin="-'+(dur*j/n).toFixed(2)+'s" repeatCount="indefinite"'
+          +(r[0]==='sang'?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':'')+'><mpath href="#'+id+'"/></animateMotion></circle>';
+      }
+    });
+    routes+='<g class="mapx-rg" data-rt="'+i+'">'+g+'</g>';
+  });
+  document.getElementById('mapx-routes').innerHTML=routes;
+
+  // Les routes de conquete : du challenge valide au funded qu'il a fait naitre.
+  var conq='';
+  D.liste.forEach(function(c){
+    if(c.phase!=='funded'||!c.source)return;
+    const s=D.parCle[c.source];
+    if(!s||!M.etats[c.i]||!M.etats[s.i])return;
+    const mx=(s.x+c.x)/2+(c.y-s.y)*.2, my=(s.y+c.y)/2-(c.x-s.x)*.2;
+    conq+='<path class="mapx-conq" d="M'+q(s.x)+' '+q(s.y)+'Q'+q(mx)+' '+q(my)+' '+q(c.x)+' '+q(c.y)+'"/>';
+  });
+  document.getElementById('mapx-conq').innerHTML=conq;
+
+  // Le joyau de l'empire : le funded qui a le plus rapporte.
+  var joyau=-1, jm=0;
+  D.liste.forEach(function(c){const e=M.etats[c.i];if(e&&c.phase==='funded'&&e.somme>jm){jm=e.somme;joyau=c.i}});
+  var cites='';
+  D.liste.forEach(function(c){
+    const e=M.etats[c.i];
+    if(!e)return;
+    const z=11.5*c.s, fl=M.flash[c.i];
+    cites+='<g class="mapx-cite '+e.k+'" data-c="'+c.i+'" transform="translate('+q(c.x)+' '+q(c.y)+')" style="color:'+MAPX_COUL[e.k]+'">'
+      +'<circle class="mapx-cible" r="'+q(z+5)+'"/>'
+      +(e.k==='f-payout'?'<circle class="mapx-halo" r="'+q(z*1.3)+'"/>':'')
+      +(fl?'<circle class="mapx-onde" r="'+q(z)+'"/>':'')
+      +'<use href="#mapx-s-'+MAPX_SYM[e.k]+'" x="'+q(-z)+'" y="'+q(-z)+'" width="'+q(2*z)+'" height="'+q(2*z)+'"/>'
+      +(e.nbP?'<g class="mapx-badge" transform="translate('+q(z*.85)+' '+q(-z*.85)+')"><circle r="5.4"/><text y="2.3">'+(e.nbP>9?'9+':e.nbP)+'</text></g>':'')
+      +(c.i===joyau?'<use class="mapx-joyau" href="#mapx-s-joyau" x="-6" y="'+q(-z-15)+'" width="12" height="12"/>':'')
+      +'<text class="mapx-lbl" y="'+q(z+8)+'">'+esc(c.nom)+'</text>'
+      +'</g>';
+  });
+  document.getElementById('mapx-cites').innerHTML=cites;
+
+  // Les noms des iles, et la couronne sur la capitale : l'ile qui a le plus paye.
+  var capitale=-1, cm=0;
+  agg.forEach(function(a,i){if(a.pay>cm){cm=a.pay;capitale=i}});
+  var noms='';
+  P.iles.forEach(function(il,i){
+    const a=agg[i], fs=Math.max(13,Math.min(24,9+il.R*.055));
+    const vide=!(a.nb||a.pay||a.dep);
+    const larg=il.t.nom.length*fs*.72;
+    noms+='<g class="mapx-nom'+(vide?' brume':'')+'" data-t="'+i+'" transform="translate('+q(il.x)+' '+q(il.y+il.R*1.2+fs*.6)+')">'
+      +(i===capitale?'<use href="#mapx-s-couronne" x="'+q(-larg/2-26)+'" y="'+q(-fs*.95)+'" width="20" height="20"/>':'')
+      +'<text class="mapx-nom-t" style="font-size:'+fs.toFixed(0)+'px">'+esc(il.t.nom)+'</text>'
+      +'<text class="mapx-nom-s" y="'+q(fs*.95)+'" style="font-size:'+(fs*.58).toFixed(1)+'px">'
+        +a.nb+' cité'+(a.nb>1?'s':'')+' · '+(a.pay?chFmt(a.pay)+' de payouts':'aucun payout')+'</text></g>';
+  });
+  document.getElementById('mapx-noms').innerHTML=noms;
+
+  document.querySelectorAll('#mapx-svg .mapx-ile').forEach(function(g){
+    const a=agg[+g.dataset.t], net=a.pay-a.dep;
+    g.setAttribute('class','mapx-ile '+(!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre'));
+  });
+
+  const net=tot.pay-tot.dep;
+  setTxt('mapx-tr-v',chFmt(tot.pay));
+  const tn=document.getElementById('mapx-tr-n');
+  if(tn){tn.textContent='net '+(net>=0?'+':'')+chFmt(net);tn.setAttribute('class','mapx-tr-n '+(net>=0?'up':'down'))}
+  setTxt('mapx-date',live?'Aujourd’hui · '+mapxDateFr(T):mapxDateFr(T));
+  setTxt('mapx-quand',live?'Aujourd’hui':mapxDateFr(T));
+  const bl=document.getElementById('mapx-bilan');
+  if(bl)bl.innerHTML=mapxBilan();
+  if(M.epingle)mapxBulle(M.epingle);
+}
+
+function mapxBilan(){
+  const M=MAPX, t=M.tot;
+  const pct=function(a,b){return b?Math.round(a/b*100)+'%':'—'};
+  const n=function(k,lab){return '<span style="--c:'+MAPX_COUL[k]+'"><b>'+t[k]+'</b>'+lab+'</span>'};
+  const net=t.pay-t.dep, pop=t['c-actif']+t['f-actif']+t['f-payout'];
+  return '<div class="mapx-b"><h4>La frontière<em>challenges</em></h4><div class="mapx-b-n">'
+      +n('c-actif','en cours')+n('c-valide','validés')+n('c-crame','cramés')+'</div>'
+      +'<p>Taux de conquête <b>'+pct(t['c-valide'],t['c-valide']+t['c-crame'])+'</b></p></div>'
+    +'<div class="mapx-b"><h4>Le cœur<em>funded</em></h4><div class="mapx-b-n">'
+      +n('f-actif','en cours')+n('f-payout','ont payé')+n('f-crame','cramés')+'</div>'
+      +'<p><b>'+pct(t.fPaye,t.nbF)+'</b> ont versé un payout'
+      +(t.fApresP?' · '+t.fApresP+' tombé'+(t.fApresP>1?'s':'')+' après avoir payé':'')+'</p></div>'
+    +'<div class="mapx-b"><h4>Le trésor<em>payouts − achats</em></h4><div class="mapx-b-n">'
+      +'<span style="--c:#FFD45E"><b>'+chFmt(t.pay)+'</b>payouts</span>'
+      +'<span style="--c:#E5484D"><b>'+chFmt(t.dep)+'</b>achats</span>'
+      +'<span style="--c:'+(net>=0?'#3FBF7F':'#E5484D')+'"><b>'+chFmt(net)+'</b>net</span></div>'
+      +'<p>Multiplicateur <b>'+(t.dep?'×'+(Math.round(t.pay/t.dep*10)/10):'—')+'</b> · '+t.nbPay+' payout'+(t.nbPay>1?'s':'')+'</p></div>'
+    +'<div class="mapx-b age '+M.age.cls+'"><h4>'+M.age.titre+'</h4><p class="mapx-age-t">'+M.age.txt+'</p>'
+      +'<p>Population <b>'+pop+'</b> · monuments <b>'+M.monuments+'</b></p></div>';
+}
+
+/* ── Les bulles : au survol a la souris, epinglees au toucher. */
+function mapxBulleHTML(sel){
+  const M=MAPX, D=M.D, T=M.T, live=M.live;
+  const vu=function(d){return !!d&&(live||d<=T)};
+  if(sel.c!==undefined){
+    const c=D.liste[sel.c], e=M.etats[sel.c];
+    if(!e)return '';
+    const src=c.source&&D.parCle[c.source], enf=c.enfant&&D.parCle[c.enfant];
+    return '<div class="mapx-tt-h" style="color:'+MAPX_COUL[e.k]+'"><svg viewBox="-12 -12 24 24"><use href="#mapx-s-'+MAPX_SYM[e.k]+'"/></svg><b>'+esc(c.nom)+'</b></div>'
+      +'<div class="mapx-tt-s">'+esc(D.terrs[c.terr].nom)+' · '+(c.taille?mapxK(c.taille):'—')+' · '+(c.phase==='funded'?'Funded':'Challenge')+'</div>'
+      +'<div class="mapx-tt-e" style="color:'+MAPX_COUL[e.k]+'">'+MAPX_TXT[e.k]+'</div>'
+      +'<dl><dt>P&amp;L</dt><dd class="'+(c.pl>=0?'up':'down')+'">'+chFmt(c.pl)+'</dd>'
+      +(c.phase==='funded'?'<dt>Payouts</dt><dd>'+(e.nbP?e.nbP+(e.somme?' · '+chFmt(e.somme):''):'aucun')+'</dd>':'')
+      +(c.depense?'<dt>Coût</dt><dd>'+chFmt(c.depense)+'</dd>':'')
+      +(c.ne?'<dt>Fondé</dt><dd>'+mapxDateFr(c.ne)+'</dd>':'')
+      +(vu(c.valideLe)?'<dt>Validé</dt><dd>'+mapxDateFr(c.valideLe)+'</dd>':'')
+      +(vu(c.crameLe)?'<dt>Tombé</dt><dd>'+mapxDateFr(c.crameLe)+'</dd>':'')
+      +(src?'<dt>Né de</dt><dd>'+esc(src.nom)+'</dd>':'')
+      +(enf&&M.etats[enf.i]?'<dt>A engendré</dt><dd>'+esc(enf.nom)+'</dd>':'')
+      +'</dl><button type="button" class="mapx-tt-go" onclick="mapxOuvrir('+sel.c+')">Ouvrir le compte →</button>';
+  }
+  if(sel.t!==undefined){
+    const il=M.P.iles[sel.t], a=M.agg[sel.t], net=a.pay-a.dep;
+    return '<div class="mapx-tt-h"><b>'+esc(il.t.nom)+'</b></div>'
+      +'<div class="mapx-tt-s">'+a.nb+' cité'+(a.nb>1?'s':'')+'</div>'
+      +'<dl><dt>Challenges</dt><dd>'+a['c-actif']+' en cours · '+a['c-valide']+' validé'+(a['c-valide']>1?'s':'')+' · '+a['c-crame']+' cramé'+(a['c-crame']>1?'s':'')+'</dd>'
+      +'<dt>Conquête</dt><dd>'+((a['c-valide']+a['c-crame'])?Math.round(a['c-valide']/(a['c-valide']+a['c-crame'])*100)+'%':'—')+'</dd>'
+      +'<dt>Funded</dt><dd>'+a['f-actif']+' en cours · '+a['f-payout']+' payé'+(a['f-payout']>1?'s':'')+' · '+a['f-crame']+' cramé'+(a['f-crame']>1?'s':'')+'</dd>'
+      +'<dt>Payouts</dt><dd class="or">'+chFmt(a.pay)+(a.nbPay?' ('+a.nbPay+')':'')+'</dd>'
+      +'<dt>Achats</dt><dd class="down">'+chFmt(a.dep)+'</dd>'
+      +'<dt>Net</dt><dd class="'+(net>=0?'up':'down')+'">'+chFmt(net)+'</dd></dl>';
+  }
+  const t=M.tot, net=t.pay-t.dep;
+  return '<div class="mapx-tt-h" style="color:#FFD45E"><b>Le trésor</b></div>'
+    +'<div class="mapx-tt-s">Tout l’or de l’empire</div>'
+    +'<dl><dt>Payouts</dt><dd class="or">'+chFmt(t.pay)+' ('+t.nbPay+')</dd>'
+    +'<dt>Achats</dt><dd class="down">'+chFmt(t.dep)+'</dd>'
+    +'<dt>Net</dt><dd class="'+(net>=0?'up':'down')+'">'+chFmt(net)+'</dd>'
+    +'<dt>Multiplicateur</dt><dd>'+(t.dep?'×'+(Math.round(t.pay/t.dep*10)/10):'—')+'</dd>'
+    +(t.libreP||t.libreD?'<dt>Sans île</dt><dd>'+chFmt(t.libreP)+' / '+chFmt(-t.libreD)+'</dd>':'')
+    +'</dl>';
+}
+function mapxBulle(sel){
+  const tt=document.getElementById('mapx-tt'), sc=document.getElementById('mapx-scene');
+  if(!tt||!sc)return;
+  const html=sel?mapxBulleHTML(sel):'';
+  if(!html){tt.className='mapx-tt';if(MAPX)MAPX.epingle=null;return}
+  tt.innerHTML=(sel.pin?'<button type="button" class="mapx-tt-x" title="Fermer" onclick="mapxBulle(null);mapxFocus(null)">×</button>':'')+html;
+  const r=sc.getBoundingClientRect();
+  // Sur un ecran etroit, la bulle se range au-dessus du curseur du temps
+  // plutot que de recouvrir la cite qu'on vient de toucher.
+  const dock=r.width<560;
+  tt.className='mapx-tt on'+(sel.pin?' pin':'')+(dock?' dock':'');
+  if(dock){tt.style.transform='';return}
+  var x=sel.cx-r.left+16, y=sel.cy-r.top+16;
+  const w=tt.offsetWidth, h=tt.offsetHeight;
+  if(x+w>r.width-8)x=sel.cx-r.left-w-16;
+  if(x<8)x=8;
+  if(y+h>r.height-58)y=Math.max(8,r.height-58-h);
+  tt.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+}
+function mapxSel(el,cx,cy,pin){
+  if(!el)return null;
+  const c=el.closest('[data-c]'), t=el.closest('[data-t]'), tr=el.closest('[data-tr]');
+  if(c)return {c:+c.dataset.c,cx:cx,cy:cy,pin:pin};
+  if(t)return {t:+t.dataset.t,cx:cx,cy:cy,pin:pin};
+  if(tr)return {tr:1,cx:cx,cy:cy,pin:pin};
+  return null;
+}
+function mapxFocus(i){
+  const sc=document.getElementById('mapx-scene');
+  if(!sc)return;
+  sc.classList.toggle('foc',i!=null);
+  sc.querySelectorAll('.mapx-rg,.mapx-ile').forEach(function(g){
+    g.classList.toggle('on',i!=null&&+(g.dataset.rt!==undefined?g.dataset.rt:g.dataset.t)===i);
+  });
+}
+function mapxOuvrir(i){
+  const c=MAPX&&MAPX.D.liste[i];
+  if(!c)return;
+  const sc=document.getElementById('mapx-scene');
+  if(sc&&sc.classList.contains('plein'))mapxPlein();
+  mapxStop();
+  openPhase(c.phase);
+  openAccountPage(c.cle);
+}
+
+/* ── Naviguer : molette, glisser, pincer, double-tap. */
+function mapxAppliquer(){
+  const M=MAPX, g=document.getElementById('mapx-monde'), svg=document.getElementById('mapx-svg');
+  if(!M||!g||!svg)return;
+  g.setAttribute('transform','translate('+M.x.toFixed(2)+' '+M.y.toFixed(2)+') scale('+M.k.toFixed(4)+')');
+  // Les noms des cites n'apparaissent qu'une fois lisibles a l'ecran.
+  const m=svg.getScreenCTM();
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.toggle('mapx-z',!!m&&m.a*M.k>=1.25);
+}
+function mapxZoomA(p,f){
+  const M=MAPX;
+  if(!M)return;
+  const k2=Math.max(.6,Math.min(12,M.k*f));
+  M.x=p.x-(p.x-M.x)*(k2/M.k); M.y=p.y-(p.y-M.y)*(k2/M.k); M.k=k2;
+  mapxAppliquer();
+}
+function mapxZoom(f){
+  if(!MAPX)return;
+  const vb=MAPX.P.vb;
+  mapxZoomA({x:vb[0]+vb[2]/2,y:vb[1]+vb[3]/2},f);
+}
+function mapxCadrer(){if(!MAPX)return;MAPX.k=1;MAPX.x=0;MAPX.y=0;mapxAppliquer()}
+function mapxPlein(){
+  const sc=document.getElementById('mapx-scene');
+  if(!sc)return;
+  const on=!sc.classList.contains('plein');
+  sc.classList.toggle('plein',on);
+  document.body.classList.toggle('mapx-verrou',on);
+  requestAnimationFrame(mapxAppliquer);
+}
+function mapxBrancher(){
+  const svg=document.getElementById('mapx-svg'), sc=document.getElementById('mapx-scene');
+  if(!svg||!sc)return;
+  const pts=new Map();
+  var bouge=0, pinch=null, cible=null;
+  const user=function(cx,cy){const m=svg.getScreenCTM();return {x:(cx-m.e)/m.a,y:(cy-m.f)/m.d}};
+  svg.addEventListener('wheel',function(e){
+    e.preventDefault();
+    mapxZoomA(user(e.clientX,e.clientY),Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0016)));
+  },{passive:false});
+  svg.addEventListener('dblclick',function(e){mapxZoomA(user(e.clientX,e.clientY),1.8)});
+  svg.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){bouge=0;cible=e.target}
+    if(pts.size===2){
+      const a=Array.from(pts.values());
+      pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};
+      bouge+=99;
+    }
+    sc.classList.add('glisse');
+  });
+  svg.addEventListener('pointermove',function(e){
+    if(!pts.has(e.pointerId)){
+      // Survol a la souris : la bulle suit, et l'ile survolee s'allume.
+      if(e.pointerType!=='mouse'||!MAPX||(MAPX.epingle&&MAPX.epingle.pin))return;
+      const s=mapxSel(e.target,e.clientX,e.clientY,false);
+      MAPX.epingle=s; mapxBulle(s);
+      const t=e.target.closest&&e.target.closest('[data-t]');
+      const c=e.target.closest&&e.target.closest('[data-c]');
+      mapxFocus(t?+t.dataset.t:(c?MAPX.P.iles.findIndex(function(il){return il.cle===MAPX.D.liste[+c.dataset.c].terr}):null));
+      return;
+    }
+    const prev=pts.get(e.pointerId), m=svg.getScreenCTM();
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){
+      const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+      bouge+=Math.abs(dx)+Math.abs(dy);
+      if(bouge<5)return;
+      MAPX.x+=dx/m.a; MAPX.y+=dy/m.d; mapxAppliquer();
+    }else if(pts.size===2&&pinch){
+      const a=Array.from(pts.values());
+      const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
+      MAPX.x+=(mx-pinch.mx)/m.a; MAPX.y+=(my-pinch.my)/m.d;
+      mapxZoomA(user(mx,my),pinch.d?d/pinch.d:1);
+      pinch={d:d,mx:mx,my:my};
+    }
+  });
+  const lacher=function(e){
+    if(!pts.has(e.pointerId))return;
+    pts.delete(e.pointerId);
+    if(pts.size<2)pinch=null;
+    if(pts.size)return;
+    sc.classList.remove('glisse');
+    // Un toucher sans glisser : on epingle la bulle de ce qui est touche.
+    if(e.type==='pointerup'&&bouge<5&&MAPX){
+      const s=mapxSel(cible,e.clientX,e.clientY,true);
+      MAPX.epingle=s; mapxBulle(s);
+      if(!s)mapxFocus(null);
+    }
+  };
+  svg.addEventListener('pointerup',lacher);
+  svg.addEventListener('pointercancel',lacher);
+  svg.addEventListener('pointerleave',function(e){
+    if(e.pointerType==='mouse'&&!pts.size&&MAPX&&!(MAPX.epingle&&MAPX.epingle.pin)){MAPX.epingle=null;mapxBulle(null);mapxFocus(null)}
+  });
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  const sc=document.getElementById('mapx-scene');
+  if(sc&&sc.classList.contains('plein'))mapxPlein();
+});
+
+/* ── Le temps : le curseur rejoue l'empire, jour apres jour. */
+function mapxAller(v){
+  const M=MAPX;
+  if(!M)return;
+  v=Math.max(0,Math.min(M.D.N,Math.round(v)));
+  const T=mapxPlus(M.D.debut,v), T0=M.T;
+  M.flash={};
+  if(T>T0){
+    const nv=M.D.evts.filter(function(ev){return ev.date>T0&&ev.date<=T});
+    if(nv.length&&nv.length<=12){
+      nv.forEach(function(ev){if(ev.c)M.flash[ev.c.i]=1});
+      mapxChronique(nv);
+    }
+  }
+  M.v=v; M.T=T; M.live=v===M.D.N;
+  const cur=document.getElementById('mapx-curseur');
+  if(cur&&+cur.value!==v)cur.value=v;
+  mapxDessiner();
+}
+function mapxChronique(nv){
+  const el=document.getElementById('mapx-chron');
+  if(!el)return;
+  nv.slice(-3).forEach(function(ev){
+    const d=document.createElement('div');
+    d.className='mapx-ev';
+    d.innerHTML='<i style="background:'+MAPX_COUL[ev.k]+'"></i><time>'+mapxDateFr(ev.date)+'</time>'+esc(ev.txt);
+    el.appendChild(d);
+    setTimeout(function(){d.classList.add('out')},2600);
+    setTimeout(function(){d.remove()},3200);
+  });
+  while(el.children.length>4)el.firstChild.remove();
+}
+function mapxJouer(){
+  const M=MAPX;
+  if(!M||!M.D.N)return;
+  if(M.jeu){mapxStop();return}
+  if(M.v>=M.D.N){M.T=mapxPlus(M.D.debut,-1);mapxAller(0)}
+  const pas=Math.max(1,Math.ceil(M.D.N/260));
+  M.jeu=setInterval(function(){
+    if(MAPX!==M||currentView!=='empire'||!document.getElementById('mapx-svg')){mapxStop(M);return}
+    const v=Math.min(M.D.N,M.v+pas);
+    mapxAller(v);
+    if(v>=M.D.N)mapxStop();
+  },70);
+  const b=document.getElementById('mapx-play');
+  if(b)b.textContent='❚❚';
+}
+function mapxStop(M){
+  M=M||MAPX;
+  if(M&&M.jeu){clearInterval(M.jeu);M.jeu=null}
+  const b=document.getElementById('mapx-play');
+  if(b)b.textContent='▶';
 }
 
 function switchView(view){
@@ -9336,7 +9920,7 @@ function switchView(view){
     renderAdmin();
   }
   else if(view==='parcours')renderParcours();
-  else if(view==='empire'){empireVue='carte';renderEmpire()}
+  else if(view==='empire')renderEmpire()
   else if(view==='commu'){
     soc.posts=null;soc.public=null;soc.signaux=null;soc.partage=null;soc.erreur='';
     renderCommu();
