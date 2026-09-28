@@ -1458,11 +1458,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   background:#030506;box-shadow:inset 0 0 0 1px rgba(212,175,55,.24);user-select:none;-webkit-user-select:none}
 .mapx-scene.plein{position:fixed;inset:0;height:auto;z-index:9000;clip-path:none}
 /* L'encoche et la barre d'accueil d'un telephone ne mangent aucun bouton. */
-.mapx-scene.plein .mapx-ctrl{top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
-.mapx-scene.plein .mapx-rose{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+.mapx-scene.plein .mapx-ctrl{top:calc(18px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
+.mapx-scene.plein .mapx-rose{top:calc(16px + env(safe-area-inset-top,0px));right:calc(18px + env(safe-area-inset-right,0px))}
 .mapx-scene.plein .mapx-svg{top:env(safe-area-inset-top,0px);height:calc(100% - 50px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .mapx-scene.plein .mapx-temps{height:calc(50px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
-.mapx-scene.plein .mapx-cart,.mapx-scene.plein .mapx-leg-w{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+.mapx-scene.plein .mapx-cart,.mapx-scene.plein .mapx-leg-w{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+.mapx-scene.plein .mapx-cadre{top:calc(6px + env(safe-area-inset-top,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 body.mapx-verrou{overflow:hidden}
 .mapx-svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 50px);display:block;
   touch-action:none;cursor:grab}
@@ -1470,49 +1471,146 @@ body.mapx-verrou{overflow:hidden}
 .mapx-vignette{position:absolute;left:0;right:0;top:0;bottom:50px;pointer-events:none;
   background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6) 100%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+.mapx-nuages{position:absolute;left:0;right:0;top:0;bottom:50px;overflow:hidden;pointer-events:none}
+.mapx-nuages i{position:absolute;left:-70%;width:65%;height:42%;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(200,222,226,.075),rgba(200,222,226,.03) 40%,transparent 68%);
+  animation:mapxNuage 110s linear infinite}
+.mapx-nuages i:nth-child(1){top:4%}
+.mapx-nuages i:nth-child(2){top:48%;width:80%;animation-duration:150s;animation-delay:-70s}
+.mapx-nuages i:nth-child(3){top:24%;width:50%;animation-duration:90s;animation-delay:-40s}
+@keyframes mapxNuage{to{transform:translateX(330%)}}
+/* Le cadre gradue des cartes anciennes, en alternance or et nuit. */
+.mapx-cadre{position:absolute;left:6px;right:6px;top:6px;bottom:56px;pointer-events:none;
+  border:1px solid rgba(212,175,55,.45);box-shadow:inset 0 0 0 5px rgba(3,5,6,.35),inset 0 0 0 6px rgba(212,175,55,.2)}
+.mapx-cadre i{position:absolute}
+.mapx-cadre i.h,.mapx-cadre i.b{left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,rgba(212,175,55,.5) 0 22px,rgba(3,5,6,.5) 22px 44px)}
+.mapx-cadre i.h{top:0}
+.mapx-cadre i.b{bottom:0}
+.mapx-cadre i.g,.mapx-cadre i.d{top:0;bottom:0;width:4px;
+  background:repeating-linear-gradient(180deg,rgba(212,175,55,.5) 0 22px,rgba(3,5,6,.5) 22px 44px)}
+.mapx-cadre i.g{left:0}
+.mapx-cadre i.d{right:0}
+.mapx-filigrane{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;opacity:0;
+  font-family:var(--font-display);font-size:clamp(34px,7vw,86px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,222,140,.1);transition:opacity .6s}
+.mapx-scene.joue .mapx-filigrane{opacity:1}
+.mapx-mini{position:absolute;right:18px;bottom:108px;z-index:2;width:176px;height:112px;cursor:pointer;opacity:0;
+  pointer-events:none;transform:translateY(8px);transition:opacity .3s,transform .3s;
+  background:rgba(4,7,8,.86);box-shadow:inset 0 0 0 1px rgba(212,175,55,.38),0 8px 22px rgba(0,0,0,.5)}
+.mapx-scene.mapx-zoome .mapx-mini{opacity:1;pointer-events:auto;transform:none}
+.mapx-mini svg{width:100%;height:100%;display:block}
+.mapx-mini path{fill:#3A3220;stroke:rgba(236,208,130,.5);stroke-width:4}
+.mapx-mini path.gagne{fill:#5A4A1C}
+.mapx-mini path.perd{fill:#4A2424}
+.mapx-mini path.vierge,.mapx-mini path.brume{fill:#1C2222;stroke:rgba(232,222,196,.2)}
+.mapx-mini .t{fill:#FFD45E}
+.mapx-mini rect{fill:rgba(255,212,94,.08);stroke:#FFD45E;stroke-width:2;vector-effect:non-scaling-stroke}
+.mapx-b h4 .mapx-b-i{width:17px;height:13px;flex:0 0 17px;align-self:center}
+.mapx-leg i.l-pil{height:12px;border:0;width:6px;flex:0 0 6px;margin:0 6px;background:linear-gradient(0deg,rgba(255,214,110,.9),transparent)}
 
-.mapx-grat{fill:none;stroke:rgba(94,200,220,.045);stroke-width:1}
+.mapx-grat{fill:none;stroke:rgba(94,200,220,.04);stroke-width:1}
+.mapx-rhumb{fill:none;stroke:rgba(212,175,55,.05);stroke-width:1}
+.mapx-rhumb.fort{stroke:rgba(212,175,55,.1);stroke-width:1.2}
 .mapx-radar{fill:none;stroke:rgba(212,175,55,.08);stroke-width:1;stroke-dasharray:2 7}
-.mapx-balai{fill:rgba(212,175,55,.035)}
+.mapx-balai{fill:rgba(212,175,55,.03)}
 .mapx-mer{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:26px;letter-spacing:.12em;
-  fill:rgba(94,200,220,.13);pointer-events:none}
-.mapx-hf{fill:rgba(46,150,160,.07);stroke:rgba(94,200,220,.16);stroke-width:1;stroke-dasharray:3 5}
-.mapx-lueur{fill:none;stroke-width:10;opacity:.25;stroke:#58C4DC;transition:stroke .5s,opacity .5s}
-.mapx-ile.gagne .mapx-lueur{stroke:#FFD45E;opacity:.6}
-.mapx-ile.perd .mapx-lueur{stroke:#E5484D;opacity:.45}
-.mapx-terre{fill:url(#mapx-terre);stroke:rgba(212,175,55,.55);stroke-width:1.4}
-.mapx-topo{fill:none;stroke:rgba(212,175,55,.11);stroke-width:1}
-.mapx-rempart{fill:rgba(88,196,220,.04);stroke:rgba(88,196,220,.38);stroke-width:1.3;stroke-dasharray:5 3}
+  fill:rgba(94,200,220,.14);pointer-events:none}
+/* Le serpent de mer et sa devise, dans le coin d'ocean le plus desert. */
+.mapx-serpent{pointer-events:none}
+.mapx-serpent .s-corps,.mapx-serpent .s-queue{fill:none;stroke:rgba(94,200,220,.26);stroke-width:6;stroke-linecap:round}
+.mapx-serpent .s-tete{fill:rgba(94,200,220,.26)}
+.mapx-serpent .s-oeil{fill:rgba(255,212,94,.7)}
+.mapx-serpent .s-eau{fill:none;stroke:rgba(220,240,240,.14);stroke-width:1.2;stroke-linecap:round}
+.mapx-dracones{font-family:Georgia,serif;font-style:italic;font-size:15px;letter-spacing:.1em;fill:rgba(94,200,220,.2);text-anchor:middle}
+
+/* Les fonds marins : trois paliers de bleu autour de chaque ile, et
+   l'ombre que l'ile porte sur l'eau. */
+.mapx-bathy{stroke:rgba(94,200,220,.1);stroke-width:1;stroke-dasharray:2 6}
+.mapx-bathy.b3{fill:rgba(46,150,160,.035)}
+.mapx-bathy.b2{fill:rgba(46,150,160,.055)}
+.mapx-bathy.b1{fill:rgba(60,170,175,.09);stroke:rgba(120,210,220,.16)}
+.mapx-ile-ombre{fill:rgba(0,0,0,.45)}
+.mapx-fond{transition:opacity .4s}
+.mapx-fond.brume{opacity:.3}
+.mapx-fond.vierge{opacity:.6}
+
+/* La terre : cote lumineuse, plage, terrasses du relief, grain, lumiere. */
+.mapx-lueur{fill:none;stroke:#58C4DC;transition:stroke .5s,opacity .5s}
+.mapx-lueur.l1{stroke-width:16;opacity:.07}
+.mapx-lueur.l2{stroke-width:7;opacity:.16}
+.mapx-ile.gagne .mapx-lueur{stroke:#FFD45E}
+.mapx-ile.gagne .mapx-lueur.l1{opacity:.16}
+.mapx-ile.gagne .mapx-lueur.l2{opacity:.34}
+.mapx-ile.perd .mapx-lueur{stroke:#E5484D}
+.mapx-ile.perd .mapx-lueur.l1{opacity:.13}
+.mapx-ile.perd .mapx-lueur.l2{opacity:.28}
+.mapx-plage{fill:#4B4026;stroke:rgba(236,208,130,.75);stroke-width:1.3}
+.mapx-terre{fill:#1B1F11;stroke:rgba(0,0,0,.35);stroke-width:1}
+.mapx-et-o{fill:rgba(0,0,0,.34)}
+.mapx-et{stroke:rgba(236,208,130,.16);stroke-width:.8}
+.mapx-grain{fill:url(#mapx-grain);opacity:.55;pointer-events:none}
+.mapx-lumiere{fill:url(#mapx-lum);pointer-events:none}
+.mapx-mont path{fill:#6E5A28;stroke:#0B0A07;stroke-width:.7;stroke-linejoin:round}
+.mapx-mont path.o{fill:#3A2F14;stroke:none}
+.mapx-mont path.n{fill:#EFE3C2;stroke:none}
+.mapx-arbres circle{fill:#26331B;stroke:#0B0A07;stroke-width:.5}
+.mapx-ressac{fill:none;stroke:rgba(225,245,245,.35);stroke-width:1.1;stroke-dasharray:3 11;stroke-linecap:round;
+  animation:mapxRessac 7s linear infinite}
+@keyframes mapxRessac{to{stroke-dashoffset:-140}}
+.mapx-rempart{fill:rgba(88,196,220,.05);stroke:rgba(88,196,220,.5);stroke-width:1.4;stroke-dasharray:5 3}
 .mapx-ile{transition:opacity .4s}
 .mapx-ile.brume{opacity:.22}
-.mapx-ile.vierge{opacity:.9}
+.mapx-ile.vierge{opacity:.92}
 .mapx-ile.vierge .mapx-lueur{opacity:0}
-.mapx-ile.vierge .mapx-terre{fill:rgba(24,30,30,.9);stroke:rgba(232,222,196,.45);stroke-width:1.3;stroke-dasharray:7 5}
-.mapx-ile.vierge .mapx-topo{stroke:rgba(232,222,196,.07)}
-.mapx-incog{font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.08em;fill:rgba(232,222,196,.42);
+.mapx-ile.vierge .mapx-plage{fill:#1E2424;stroke:rgba(232,222,196,.45);stroke-dasharray:7 5}
+.mapx-ile.vierge .mapx-terre{fill:#161B1B}
+.mapx-ile.vierge .mapx-relief,.mapx-ile.vierge .mapx-decor{opacity:.28;filter:grayscale(1)}
+.mapx-brouillard{fill:rgba(210,225,225,.09);transform-box:fill-box;transform-origin:center;
+  animation:mapxBrume 14s ease-in-out infinite alternate}
+.mapx-brouillard.b2{animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes mapxBrume{from{transform:translateX(-12%) scaleX(.9)}to{transform:translateX(12%) scaleX(1.08)}}
+.mapx-incog{font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.08em;fill:rgba(232,222,196,.5);
   text-anchor:middle;pointer-events:none}
 .mapx-nom.vierge .mapx-nom-t{fill:rgba(232,222,196,.55)}
 .mapx-scene.foc .mapx-ile:not(.on){opacity:.4}
 .mapx-scene.foc .mapx-rg:not(.on){opacity:.07}
 .mapx-rg{transition:opacity .25s}
 
-.mapx-route{fill:none;stroke-linecap:round}
-.mapx-route.or{stroke:rgba(255,212,94,.5)}
-.mapx-route.sang{stroke:rgba(229,72,77,.38);stroke-dasharray:7 6}
-.mapx-piece{fill:#FFE59A;filter:drop-shadow(0 0 3px #FFD45E)}
-.mapx-piece.sang{fill:#FF8A8D;filter:drop-shadow(0 0 3px #E5484D)}
-.mapx-conq{fill:none;stroke:#3FBF7F;stroke-width:1.7;stroke-dasharray:3 4;opacity:.85;
+/* Les routes : un halo, un chenal, un courant qui coule, et les navires. */
+.mapx-route,.mapx-route-h,.mapx-flux{fill:none;stroke-linecap:round}
+.mapx-route-h.or{stroke:rgba(255,212,94,.07)}
+.mapx-route-h.sang{stroke:rgba(229,72,77,.05)}
+.mapx-route.or{stroke:rgba(255,212,94,.42)}
+.mapx-route.sang{stroke:rgba(229,72,77,.3);stroke-dasharray:7 6}
+.mapx-flux.or{stroke:rgba(255,244,200,.85);stroke-dasharray:2 16;animation:mapxFlux 2.4s linear infinite}
+.mapx-flux.sang{stroke:rgba(255,160,160,.55);stroke-dasharray:2 18;animation:mapxFlux 3s linear infinite reverse}
+@keyframes mapxFlux{to{stroke-dashoffset:-36}}
+.mapx-navire.or{color:#FFD45E}
+.mapx-navire.sang{color:#C9474C}
+.mapx-conq-h{fill:none;stroke:rgba(63,191,127,.14);stroke-width:5;stroke-linecap:round}
+.mapx-conq{fill:none;stroke:#3FBF7F;stroke-width:1.7;stroke-dasharray:3 4;opacity:.9;
   animation:mapxMarche 1.4s linear infinite}
 @keyframes mapxMarche{to{stroke-dashoffset:-14}}
 
+/* Les cites : ombre au sol, phare sur les funded qui ont paye, feu de
+   camp sur les challenges en cours, fumee sur les ruines. */
 .mapx-cite{cursor:pointer}
 .mapx-cible{fill:transparent}
-.mapx-cite use{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.95))}
-.mapx-cite:hover use{filter:drop-shadow(0 0 5px currentColor)}
-.mapx-cite.c-crame,.mapx-cite.f-crame{opacity:.75}
+.mapx-ombre{fill:rgba(0,0,0,.55)}
+.mapx-cite:hover .mapx-icone{filter:drop-shadow(0 0 5px currentColor)}
+.mapx-cite.c-crame,.mapx-cite.f-crame{opacity:.8}
+.mapx-pilier{fill:url(#mapx-pil);pointer-events:none;animation:mapxPhare 3.4s ease-in-out infinite}
+@keyframes mapxPhare{0%,100%{opacity:.55}50%{opacity:1}}
 .mapx-halo{fill:rgba(255,212,94,.14);stroke:rgba(255,212,94,.55);stroke-width:.8;
   transform-box:fill-box;transform-origin:center;animation:mapxPouls 2.8s ease-in-out infinite}
 @keyframes mapxPouls{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.14);opacity:1}}
+.mapx-feu{fill:#FFB347;transform-box:fill-box;transform-origin:center;animation:mapxFeu 1.3s ease-in-out infinite}
+@keyframes mapxFeu{0%,100%{opacity:.95;transform:scale(1)}30%{opacity:.55;transform:scale(.7)}60%{opacity:1;transform:scale(1.25)}}
+.mapx-fumee{fill:rgba(190,190,185,.35);transform-box:fill-box;transform-origin:center;pointer-events:none;
+  animation:mapxFumee 4.2s ease-out infinite}
+.mapx-fumee.f2{animation-delay:-2.1s}
+@keyframes mapxFumee{from{transform:translateY(0) scale(.6);opacity:.7}to{transform:translateY(-16px) scale(2.6);opacity:0}}
 .mapx-onde{fill:none;stroke:currentColor;stroke-width:2;transform-box:fill-box;transform-origin:center;
   animation:mapxOnde 1.1s ease-out forwards}
 @keyframes mapxOnde{from{transform:scale(.6);opacity:1}to{transform:scale(3.4);opacity:0}}
@@ -1520,41 +1618,66 @@ body.mapx-verrou{overflow:hidden}
 .mapx-badge text{font-family:var(--font-ui);font-size:6.6px;font-weight:700;fill:#0B0A07;text-anchor:middle}
 .mapx-joyau{transform-box:fill-box;transform-origin:center;animation:mapxScint 3s ease-in-out infinite}
 @keyframes mapxScint{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
-.mapx-lbl{font-family:var(--font-ui);font-size:6.5px;font-weight:600;fill:rgba(232,222,196,.88);text-anchor:middle;
-  paint-order:stroke;stroke:#050607;stroke-width:2.4px;opacity:0;transition:opacity .25s;pointer-events:none}
-.mapx-scene.mapx-z .mapx-lbl{opacity:1}
+.mapx-lbl,.mapx-lbl2{font-family:var(--font-ui);font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#050607;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+.mapx-lbl{font-size:6.5px;fill:rgba(232,222,196,.9);stroke-width:2.4px}
+.mapx-lbl2{font-family:'Share Tech Mono',monospace;font-size:5px;stroke-width:2px}
+.mapx-lbl2.up{fill:#5FD39A}
+.mapx-lbl2.down{fill:#F07378}
+.mapx-scene.mapx-z .mapx-lbl,.mapx-scene.mapx-z2 .mapx-lbl2{opacity:1}
 .mapx-nom{cursor:pointer}
-.mapx-nom-t{font-family:var(--font-display);font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+.mapx-nom-t{font-family:var(--font-display);font-weight:700;letter-spacing:.2em;text-transform:uppercase;
   fill:var(--gold-lit);text-anchor:middle;paint-order:stroke;stroke:#040506;stroke-width:5px}
-.mapx-nom-s{font-family:'Share Tech Mono',monospace;fill:rgba(232,222,196,.55);text-anchor:middle;
+.mapx-nom-s{font-family:'Share Tech Mono',monospace;fill:rgba(232,222,196,.6);text-anchor:middle;
   paint-order:stroke;stroke:#040506;stroke-width:4px}
 .mapx-nom.brume{opacity:.3}
+.mapx-couronne{transform-box:fill-box;transform-origin:center bottom;animation:mapxCouronne 4s ease-in-out infinite}
+@keyframes mapxCouronne{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
+/* Le tresor : un octogone d'or battu, ses rayons et ses gemmes qui tournent. */
 .mapx-tresor{cursor:pointer}
 .mapx-tr-ann{fill:none;stroke:rgba(255,212,94,.5);stroke-width:1.6;stroke-dasharray:2 6}
-.mapx-tr-oct{fill:url(#mapx-or);stroke:#FFD45E;stroke-width:1.8}
-.mapx-tr-in{fill:none;stroke:rgba(255,212,94,.35);stroke-width:1}
+.mapx-tr-gemmes path{fill:rgba(255,225,140,.75)}
+.mapx-tr-eclat{fill:#FFF3C8}
+.mapx-tr-ombre{fill:rgba(0,0,0,.5)}
+.mapx-tr-oct{fill:url(#mapx-orm);stroke:#FFE9A8;stroke-width:1.2}
+.mapx-tr-in{fill:url(#mapx-or);stroke:rgba(0,0,0,.6);stroke-width:1.4}
+.mapx-tr-fil{fill:none;stroke:rgba(255,212,94,.4);stroke-width:.8}
 .mapx-tr-t{font-family:var(--font-display);font-size:9px;font-weight:700;letter-spacing:.32em;fill:#FFE9A8;text-anchor:middle}
 .mapx-tr-v{font-family:'Share Tech Mono',monospace;font-size:17px;fill:#FFF3C8;text-anchor:middle}
 .mapx-tr-n{font-family:'Share Tech Mono',monospace;font-size:9.5px;text-anchor:middle;fill:rgba(232,222,196,.6)}
 .mapx-tr-n.up{fill:#3FBF7F}
 .mapx-tr-n.down{fill:#E5484D}
 
-.mapx-ctrl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+/* L'entree en scene : les iles montent de la mer, les routes s'allument,
+   les cites se posent une a une. */
+.mapx-intro .mapx-ile,.mapx-intro .mapx-tresor{transform-box:fill-box;transform-origin:center;
+  animation:mapxLeve 1.2s var(--e-out) backwards;animation-delay:calc(var(--i,0) * 110ms)}
+@keyframes mapxLeve{from{opacity:0;transform:translateY(18px) scale(.8)}}
+.mapx-intro .mapx-fond{animation:mapxFondu 1.4s ease backwards;animation-delay:calc(var(--i) * 110ms)}
+.mapx-intro .mapx-rg{animation:mapxFondu 1.2s ease backwards;animation-delay:calc(1s + var(--i) * 80ms)}
+.mapx-intro .mapx-nom{animation:mapxFondu 1s ease backwards;animation-delay:calc(.6s + var(--i) * 110ms)}
+.mapx-intro .mapx-cite{animation:mapxFondu .4s ease backwards;animation-delay:calc(.8s + var(--d) * 16ms)}
+.mapx-intro .mapx-icone{transform-box:fill-box;transform-origin:50% 100%;
+  animation:mapxPop .6s var(--e-out) backwards;animation-delay:calc(.8s + var(--d) * 16ms)}
+@keyframes mapxPop{from{transform:scale(0)}60%{transform:scale(1.28)}}
+@keyframes mapxFondu{from{opacity:0}}
+
+.mapx-ctrl{position:absolute;top:18px;left:18px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .mapx-ctrl button,.mapx-leg-b,.mapx-temps button{background:rgba(6,7,8,.84);border:1px solid rgba(212,175,55,.38);
   color:var(--gold-lit);cursor:pointer;border-radius:2px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   transition:background .18s}
 .mapx-ctrl button{width:34px;height:34px;font-size:16px;line-height:1;padding:0}
 .mapx-ctrl button:hover,.mapx-leg-b:hover,.mapx-temps button:hover{background:rgba(212,175,55,.18)}
-.mapx-rose{position:absolute;top:12px;right:12px;width:76px;height:76px;pointer-events:none;opacity:.9}
+.mapx-rose{position:absolute;top:16px;right:18px;width:76px;height:76px;pointer-events:none;opacity:.9}
 .mapx-rose svg{width:100%;height:100%;display:block}
-.mapx-cart{position:absolute;left:12px;bottom:62px;padding:9px 14px 8px;pointer-events:none;
+.mapx-cart{position:absolute;left:18px;bottom:66px;padding:9px 14px 8px;pointer-events:none;
   background:rgba(6,7,8,.8);box-shadow:inset 0 0 0 1px rgba(212,175,55,.32),0 0 0 3px rgba(6,7,8,.5)}
 .mapx-cart b{display:block;font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.32em;
   text-transform:uppercase;color:var(--gold-lit)}
 .mapx-cart span{display:block;font-family:Georgia,serif;font-style:italic;font-size:10px;color:rgba(232,222,196,.5)}
 .mapx-cart em{display:block;margin-top:3px;font-style:normal;font-family:'Share Tech Mono',monospace;font-size:11px;color:#FFE9A8}
-.mapx-leg-w{position:absolute;right:12px;bottom:62px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mapx-leg-w{position:absolute;right:18px;bottom:66px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .mapx-leg-b{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;padding:8px 12px}
 .mapx-leg{display:none;flex-direction:column;gap:6px;padding:12px 14px;max-width:280px;
   background:rgba(6,7,8,.94);box-shadow:inset 0 0 0 1px rgba(212,175,55,.3)}
@@ -1625,16 +1748,18 @@ body.mapx-verrou{overflow:hidden}
   .mapx-b-n b{font-size:16px}
   .mapx-scene{height:clamp(440px,72vh,640px)}
   .mapx-rose{width:52px;height:52px}
-  .mapx-cart{padding:6px 10px 5px;top:12px;bottom:auto;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+  .mapx-cart{padding:6px 10px 5px;top:16px;bottom:auto;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
   .mapx-cart span{display:none}
-  .mapx-scene.plein .mapx-cart{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+  .mapx-scene.plein .mapx-cart{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
+  .mapx-mini{display:none}
   .mapx-borne{display:none}
   .mapx-mer{font-size:18px}
   .mapx-chron{width:88%;bottom:104px}
 }
 @media(max-width:420px){.mapx-bilan{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
-  .mapx-conq,.mapx-halo,.mapx-joyau,.mapx-onde,.mapx-ev{animation:none}
+  .mapx-conq,.mapx-halo,.mapx-joyau,.mapx-onde,.mapx-ev,.mapx-ressac,.mapx-flux,.mapx-pilier,.mapx-feu,.mapx-fumee,
+  .mapx-brouillard,.mapx-couronne,.mapx-nuages i{animation:none}
 }
 
 
@@ -9376,17 +9501,17 @@ function mapxPlan(D,portrait){
 /* Une cote organique : quelques harmoniques tirees de la firme, lissees
    en courbes de Catmull-Rom. f met la meme cote a l'echelle, pour les
    hauts-fonds et les courbes de niveau. */
-function mapxCote(il,f){
+function mapxCote(il,f,dx,dy){
   const rnd=mapxAlea(il.seed^0x9E3779B9);
   const H=[[2,.06+rnd()*.04],[3,.04+rnd()*.04],[5,.02+rnd()*.03],[8,.01+rnd()*.015]]
     .map(function(h){return [h[0],h[1],rnd()*6.2832]});
-  const N=64, P=[];
+  const N=64, P=[], cx=il.x+(dx||0), cy=il.y+(dy||0);
   for(var i=0;i<N;i++){
     const th=i/N*6.283185;
     var r=1;
     H.forEach(function(h){r+=h[1]*Math.sin(h[0]*th+h[2])});
     r*=il.R*f;
-    P.push([il.x+r*Math.cos(th),il.y+r*Math.sin(th)]);
+    P.push([cx+r*Math.cos(th),cy+r*Math.sin(th)]);
   }
   const q=function(v){return v.toFixed(1)};
   var d='M'+q(P[0][0])+' '+q(P[0][1]);
@@ -9398,46 +9523,138 @@ function mapxCote(il,f){
   return d+'Z';
 }
 
+/* Le grain du sol : un bruit doux tire une seule fois dans un canvas,
+   pose en motif sur les terres. Sans canvas, les iles restent lisses. */
+function mapxGrain(){
+  if(mapxGrain.u!==undefined)return mapxGrain.u;
+  try{
+    const N=128, c=document.createElement('canvas');
+    c.width=c.height=N;
+    const g=c.getContext('2d'), im=g.createImageData(N,N), rnd=mapxAlea(42);
+    // Deux octaves de bruit de valeur, periodiques sur la tuile : le motif
+    // se raccorde sans couture d'une tuile a l'autre.
+    const octave=function(G){
+      const v=[];
+      for(var k=0;k<G*G;k++)v.push(rnd());
+      return function(x,y){
+        const gx=x/N*G, gy=y/N*G, x0=Math.floor(gx), y0=Math.floor(gy), fx=gx-x0, fy=gy-y0;
+        const at=function(i,j){return v[((j%G+G)%G)*G+((i%G+G)%G)]};
+        const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+        const hautL=at(x0,y0)*(1-sx)+at(x0+1,y0)*sx, basL=at(x0,y0+1)*(1-sx)+at(x0+1,y0+1)*sx;
+        return hautL*(1-sy)+basL*sy;
+      };
+    };
+    const o1=octave(6), o2=octave(16);
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      const v=o1(x,y)*.62+o2(x,y)*.3+rnd()*.08;
+      const o=(y*N+x)*4, clair=v>.5;
+      im.data[o]=clair?255:0; im.data[o+1]=clair?236:0; im.data[o+2]=clair?190:0;
+      im.data[o+3]=Math.round(Math.min(1,Math.abs(v-.5)*2.4)*80);
+    }
+    g.putImageData(im,0,0);
+    mapxGrain.u=c.toDataURL('image/png');
+  }catch(_){mapxGrain.u=''}
+  return mapxGrain.u;
+}
+
+/* Le relief : des terrasses emboitees, chacune decalee vers le sommet et
+   doublee d'une ombre portee — l'altitude se lit comme sur une carte en
+   courbes de niveau eclairee du nord-ouest. */
+const MAPX_ETAGES=[[.8,'#232715'],[.62,'#2C2C16'],[.45,'#383218'],[.29,'#4A3E1B'],[.15,'#5E4D21']];
+function mapxRelief(il){
+  const rnd=mapxAlea(il.seed^0x51ED27), a=rnd()*6.2832;
+  var h='';
+  MAPX_ETAGES.forEach(function(e){
+    const d=(1-e[0])*.2*il.R, p=mapxCote(il,e[0],Math.cos(a)*d,Math.sin(a)*d);
+    h+='<path class="mapx-et-o" transform="translate(2.4 3.4)" d="'+p+'"/>'
+      +'<path class="mapx-et" style="fill:'+e[1]+'" d="'+p+'"/>';
+  });
+  const ds=(1-.15)*.2*il.R;
+  il.sx=il.x+Math.cos(a)*ds; il.sy=il.y+Math.sin(a)*ds;
+  return h;
+}
+/* Montagnes au sommet, bosquets sur les basses terres — jamais sur une cite. */
+function mapxDecor(il){
+  const rnd=mapxAlea(il.seed^0xA5A5A5), cs=il.t.comptes, q=function(v){return v.toFixed(1)};
+  const libre=function(x,y,m){return cs.every(function(c){return Math.hypot(c.x-x,c.y-y)>m+c.s*11.5})};
+  var h='';
+  const nM=Math.round(2+il.R/42);
+  for(var i=0,e1=0;i<nM&&e1<80;e1++){
+    const r=Math.sqrt(rnd())*il.R*.28, a=rnd()*6.2832, s=.8+rnd()*.8;
+    const x=il.sx+r*Math.cos(a), y=il.sy+r*Math.sin(a);
+    if(!libre(x,y,8*s))continue;
+    h+='<g class="mapx-mont" transform="translate('+q(x)+' '+q(y)+') scale('+s.toFixed(2)+')">'
+      +'<path d="M-8 4L-.5-7L7 4Z"/><path class="o" d="M-.5-7L7 4H.5Z"/><path class="n" d="M-3-3.3L-.5-7L2-3.3L.8-2.6L-.5-3.8L-1.8-2.6Z"/></g>';
+    i++;
+  }
+  const nA=Math.round(il.R/8);
+  for(var j=0,e2=0;j<nA&&e2<160;e2++){
+    const r=il.R*(.4+rnd()*.3), a=rnd()*6.2832, x=il.x+r*Math.cos(a), y=il.y+r*Math.sin(a);
+    if(!libre(x,y,6))continue;
+    h+='<g class="mapx-arbres" transform="translate('+q(x)+' '+q(y)+')"><circle cx="-2.2" cy=".6" r="2.2"/><circle cx="1.9" cy="-.4" r="2.5"/><circle cx=".2" cy="2.2" r="2"/></g>';
+    j++;
+  }
+  return h;
+}
+
 function mapxDefs(anim){
-  const K='#0B0A07';
+  const K='#0B0A07', grain=mapxGrain();
+  const reflet=function(d){return '<path d="'+d+'" fill="url(#mapx-reflet)"/>'};
+  const CIT='M-10 10V-4H-8.6V-6.4H-7V-4H-5.6V-6.4H-4V0H-2.6V-7H-1.4V-10.4H1.4V-7H2.6V0H4V-6.4H5.6V-4H7V-6.4H8.6V-4H10V10Z';
+  const RUI='M-10 10V-3H-8.4V-5.6H-6.4V-1L-4-4L-2.4 1L-.4-6.4L1.6-1.6L3.6-3.4V0L6-5L7.6-1.6L10-.8V10Z';
   return '<defs>'
-    +'<radialGradient id="mapx-ocean" cx="50%" cy="46%" r="70%"><stop offset="0" stop-color="#0D191B"/>'
-      +'<stop offset=".55" stop-color="#071012"/><stop offset="1" stop-color="#020405"/></radialGradient>'
-    +'<radialGradient id="mapx-terre" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#2E2717"/>'
-      +'<stop offset=".65" stop-color="#1B170E"/><stop offset="1" stop-color="#100D07"/></radialGradient>'
-    +'<radialGradient id="mapx-or" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#6B5418"/>'
-      +'<stop offset=".6" stop-color="#2E2408"/><stop offset="1" stop-color="#171203"/></radialGradient>'
-    +'<radialGradient id="mapx-trh" r="50%"><stop offset="0" stop-color="rgba(255,212,94,.22)"/>'
-      +'<stop offset="1" stop-color="rgba(255,212,94,0)"/></radialGradient>'
+    +'<radialGradient id="mapx-ocean" cx="50%" cy="46%" r="70%"><stop offset="0" stop-color="#0F1E21"/>'
+      +'<stop offset=".5" stop-color="#081315"/><stop offset="1" stop-color="#020506"/></radialGradient>'
+    +'<radialGradient id="mapx-lum" cx="30%" cy="26%" r="85%"><stop offset="0" stop-color="rgba(255,236,190,.2)"/>'
+      +'<stop offset=".42" stop-color="rgba(255,236,190,0)"/><stop offset=".75" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.42)"/></radialGradient>'
+    +'<radialGradient id="mapx-or" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#5A460F"/>'
+      +'<stop offset=".6" stop-color="#241B05"/><stop offset="1" stop-color="#110C02"/></radialGradient>'
+    +'<linearGradient id="mapx-orm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1BF"/>'
+      +'<stop offset=".3" stop-color="#E2BC4A"/><stop offset=".62" stop-color="#8A6414"/><stop offset="1" stop-color="#3B2A05"/></linearGradient>'
+    +'<radialGradient id="mapx-trh" r="50%"><stop offset="0" stop-color="rgba(255,212,94,.3)"/>'
+      +'<stop offset=".5" stop-color="rgba(255,212,94,.08)"/><stop offset="1" stop-color="rgba(255,212,94,0)"/></radialGradient>'
+    +'<radialGradient id="mapx-ray" r="50%"><stop offset=".4" stop-color="rgba(255,222,130,.2)"/>'
+      +'<stop offset="1" stop-color="rgba(255,222,130,0)"/></radialGradient>'
+    +'<linearGradient id="mapx-pil" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="rgba(255,214,110,.75)"/>'
+      +'<stop offset=".35" stop-color="rgba(255,214,110,.25)"/><stop offset="1" stop-color="rgba(255,214,110,0)"/></linearGradient>'
+    +'<linearGradient id="mapx-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/>'
+      +'<stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>'
     +'<pattern id="mapx-vagues" width="48" height="26" patternUnits="userSpaceOnUse">'
       +'<path d="M0 13q12-6 24 0t24 0" fill="none" stroke="rgba(94,200,220,.075)" stroke-width="1"/>'
       +(anim?'<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="48 0" dur="16s" repeatCount="indefinite"/>':'')
     +'</pattern>'
-    +'<filter id="mapx-flou" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>'
+    +(grain?'<pattern id="mapx-grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="'+grain+'" width="128" height="128"/></pattern>':'')
     +'<symbol id="mapx-s-tente" viewBox="-12 -12 24 24">'
-      +'<path d="M0-9L10 8H-10Z" fill="currentColor" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'
+      +'<path d="M0-9L10 8H-10Z" fill="currentColor" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'+reflet('M0-9L10 8H-10Z')
       +'<path d="M-3 8L0 1.5L3 8Z" fill="'+K+'"/><path d="M0-9L-1.4-12" stroke="currentColor" stroke-width="1.3"/></symbol>'
     +'<symbol id="mapx-s-drapeau" viewBox="-12 -12 24 24">'
       +'<path d="M-9 9.5Q0 3 9 9.5Z" fill="currentColor" opacity=".5"/>'
       +'<path d="M-1 8V-10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-      +'<path d="M-.2-10.5L10-6.5L-.2-2.5Z" fill="currentColor" stroke="'+K+'" stroke-width=".8" stroke-linejoin="round"/></symbol>'
+      +'<path d="M-.2-10.5Q5-9.5 10-6.5Q5-5 -.2-2.5Z" fill="currentColor" stroke="'+K+'" stroke-width=".8" stroke-linejoin="round"/>'
+      +reflet('M-.2-10.5Q5-9.5 10-6.5Q5-5 -.2-2.5Z')+'</symbol>'
     +'<symbol id="mapx-s-cendres" viewBox="-12 -12 24 24">'
       +'<path d="M-10 9L-6 2L-3 5L0-1L3 4L6 1.5L10 9Z" fill="currentColor" opacity=".85" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
       +'<path d="M-5-10L5-1M5-10L-5-1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>'
     +'<symbol id="mapx-s-citadelle" viewBox="-12 -12 24 24">'
-      +'<path d="M-10 10V-4H-8.6V-6.4H-7V-4H-5.6V-6.4H-4V0H-2.6V-7H-1.4V-10.4H1.4V-7H2.6V0H4V-6.4H5.6V-4H7V-6.4H8.6V-4H10V10Z" '
-      +'fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="'+CIT+'" fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'+reflet(CIT)
       +'<path d="M-2 10V6.2A2 2 0 0 1 2 6.2V10Z" fill="'+K+'"/>'
-      +'<path d="M-7.6 1H-6.2V3.4H-7.6ZM6.2 1H7.6V3.4H6.2ZM-.6-5H.6V-2.8H-.6Z" fill="'+K+'"/></symbol>'
+      +'<path d="M-7.6 1H-6.2V3.4H-7.6ZM6.2 1H7.6V3.4H6.2ZM-.6-5H.6V-2.8H-.6Z" fill="'+K+'"/>'
+      +'<path d="M0-10.4V-13.6L3.2-12.4L0-11.2" fill="currentColor" stroke="'+K+'" stroke-width=".5"/></symbol>'
     +'<symbol id="mapx-s-ruine" viewBox="-12 -12 24 24">'
-      +'<path d="M-10 10V-3H-8.4V-5.6H-6.4V-1L-4-4L-2.4 1L-.4-6.4L1.6-1.6L3.6-3.4V0L6-5L7.6-1.6L10-.8V10Z" '
-      +'fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="'+RUI+'" fill="currentColor" stroke="'+K+'" stroke-width="1" stroke-linejoin="round"/>'
       +'<path d="M-3 10L-1 5.4L1 7.2L2 3.4M5 10L6.2 6" stroke="'+K+'" stroke-width="1" fill="none"/></symbol>'
     +'<symbol id="mapx-s-couronne" viewBox="-12 -12 24 24">'
-      +'<path d="M-10 6L-11-5L-5 0L0-9L5 0L11-5L10 6Z" fill="#FFD45E" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'
-      +'<path d="M-10 8H10" stroke="#FFD45E" stroke-width="2.4"/></symbol>'
+      +'<path d="M-10 6L-11-5L-5 0L0-9L5 0L11-5L10 6Z" fill="url(#mapx-orm)" stroke="'+K+'" stroke-width="1.2" stroke-linejoin="round"/>'
+      +'<path d="M-10 8H10" stroke="#FFD45E" stroke-width="2.4"/><circle cy="-9" r="1.6" fill="#FFF1B8"/>'
+      +'<circle cx="-11" cy="-5" r="1.3" fill="#FFF1B8"/><circle cx="11" cy="-5" r="1.3" fill="#FFF1B8"/></symbol>'
     +'<symbol id="mapx-s-joyau" viewBox="-12 -12 24 24">'
       +'<path d="M0-11L2.6-2.6L11 0L2.6 2.6L0 11L-2.6 2.6L-11 0L-2.6-2.6Z" fill="#FFF1B8"/></symbol>'
+    // Un navire vu du ciel, proue vers +x : il suit la route qu'il emprunte.
+    +'<symbol id="mapx-s-navire" viewBox="-26 -12 38 24">'
+      +'<path d="M-10-3.4L-24-7.5M-10 3.4L-24 7.5M-10 0L-22 0" stroke="rgba(220,240,240,.4)" stroke-width="1" stroke-linecap="round"/>'
+      +'<path d="M11 0Q4-5.8-10-4.4L-10 4.4Q4 5.8 11 0Z" fill="currentColor" stroke="'+K+'" stroke-width="1"/>'
+      +'<path d="M-6-7.2V7.2M2-8V8" stroke="#F4E8C6" stroke-width="2.4" stroke-linecap="round"/>'
+      +'<path d="M-6-7.2V7.2M2-8V8" stroke="'+K+'" stroke-width=".5"/></symbol>'
     +'</defs>';
 }
 
@@ -9447,11 +9664,29 @@ function mapxTresorSVG(anim){
     for(var i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
     return d+'Z';
   };
+  const f=function(v){return v.toFixed(1)};
+  var rayons='';
+  for(var i=0;i<28;i++){
+    const a=i/28*6.2832, e=i%2?.028:.05, L=i%2?150:190;
+    rayons+='M'+f(76*Math.cos(a-e))+' '+f(76*Math.sin(a-e))+'L'+f(L*Math.cos(a))+' '+f(L*Math.sin(a))+'L'+f(76*Math.cos(a+e))+' '+f(76*Math.sin(a+e))+'Z';
+  }
+  var gemmes='';
+  for(var j=0;j<16;j++){
+    const a=j/16*6.2832, x=94*Math.cos(a), y=94*Math.sin(a), s=j%4?1.8:3;
+    gemmes+='M'+f(x)+' '+f(y-s)+'L'+f(x+s)+' '+f(y)+'L'+f(x)+' '+f(y+s)+'L'+f(x-s)+' '+f(y)+'Z';
+  }
+  const tourne=function(de,a,dur){return anim?'<animateTransform attributeName="transform" type="rotate" from="'+de+'" to="'+a+'" dur="'+dur+'s" repeatCount="indefinite"/>':''};
+  var orbite='';
+  if(anim)for(var k=0;k<3;k++)orbite+='<circle class="mapx-tr-eclat" r="'+(2.6-k*.5)+'"><animateMotion dur="'+(9+k*4)+'s" begin="-'+(k*3)+'s" repeatCount="indefinite"><mpath href="#mapx-orbite"/></animateMotion></circle>';
   return '<g class="mapx-tresor" data-tr="1">'
-    +'<circle r="130" fill="url(#mapx-trh)"/>'
-    +'<g><circle class="mapx-tr-ann" r="80"/>'
-      +(anim?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="80s" repeatCount="indefinite"/>':'')+'</g>'
-    +'<path class="mapx-tr-oct" d="'+poly(62)+'"/><path class="mapx-tr-in" d="'+poly(53)+'"/>'
+    +'<circle r="200" fill="url(#mapx-trh)"/>'
+    +'<g class="mapx-tr-rayons"><path d="'+rayons+'" fill="url(#mapx-ray)"/>'+tourne(0,360,160)+'</g>'
+    +'<g><circle class="mapx-tr-ann" r="80"/>'+tourne(0,360,80)+'</g>'
+    +'<g class="mapx-tr-gemmes"><path d="'+gemmes+'"/>'+tourne(360,0,60)+'</g>'
+    +'<path id="mapx-orbite" d="M-108 0A108 108 0 1 1 108 0A108 108 0 1 1 -108 0" fill="none"/>'+orbite
+    +'<path class="mapx-tr-ombre" transform="translate(5 8)" d="'+poly(64)+'"/>'
+    +'<path class="mapx-tr-oct" d="'+poly(64)+'"/><path class="mapx-tr-in" d="'+poly(54)+'"/>'
+    +'<path class="mapx-tr-fil" d="'+poly(50)+'"/>'
     +'<text class="mapx-tr-t" y="-22">TRÉSOR</text>'
     +'<text class="mapx-tr-v" id="mapx-tr-v" y="6">$0</text>'
     +'<text class="mapx-tr-n" id="mapx-tr-n" y="26"></text></g>';
@@ -9494,7 +9729,7 @@ function renderEmpire(){
   MAPX={D:D,P:P,T:D.fin,v:D.N,live:true,anim:anim,k:1,x:0,y:0,epingle:null,flash:{},jeu:null,
     age:mapxAge(),monuments:Object.keys(ensureTrophShape(getUserData()||{})).length};
 
-  const vb=P.vb, W=vb[2], H=vb[3];
+  const vb=P.vb, W=vb[2], H=vb[3], q=function(v){return v.toFixed(1)};
   // Une mer bien plus large que le monde : un panoramique ne tombe jamais au bord.
   const bx=vb[0]-W*3, by=vb[1]-H*3, bw=W*7, bh=H*7;
   const pas=120;
@@ -9502,63 +9737,126 @@ function renderEmpire(){
   for(var gx=Math.floor(bx/pas)*pas;gx<bx+bw;gx+=pas)grat+='M'+gx+' '+by.toFixed(0)+'V'+(by+bh).toFixed(0);
   for(var gy=Math.floor(by/pas)*pas;gy<by+bh;gy+=pas)grat+='M'+bx.toFixed(0)+' '+gy+'H'+(bx+bw).toFixed(0);
   const rMax=Math.max(Math.abs(vb[0]),Math.abs(vb[0]+W),Math.abs(vb[1]),Math.abs(vb[1]+H))*1.2;
-  var radar='';
+  // Les lignes de rhumb d'un portulan : trente-deux caps qui partent du tresor.
+  var rhumbs='', rhumbs4='';
+  for(var h=0;h<32;h++){
+    const a=h/32*6.2832, seg='M0 0L'+(rMax*1.6*Math.cos(a)).toFixed(0)+' '+(rMax*1.6*Math.sin(a)).toFixed(0);
+    if(h%4)rhumbs+=seg; else rhumbs4+=seg;
+  }
+  var radar='<path class="mapx-rhumb" d="'+rhumbs+'"/><path class="mapx-rhumb fort" d="'+rhumbs4+'"/>';
   for(var r=190;r<rMax;r+=190)radar+='<circle class="mapx-radar" r="'+r+'"/>';
   const bA=0.5;
   radar+='<g><path class="mapx-balai" d="M0 0L'+rMax.toFixed(0)+' 0A'+rMax.toFixed(0)+' '+rMax.toFixed(0)+' 0 0 1 '
     +(rMax*Math.cos(bA)).toFixed(0)+' '+(rMax*Math.sin(bA)).toFixed(0)+'Z"/>'
     +(anim?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/>':'')+'</g>';
 
-  var iles='';
+  // Les fonds marins de toutes les iles d'abord, puis les terres : un
+  // haut-fond ne recouvre jamais l'ile voisine.
+  var fonds='', iles='', arcs='';
   P.iles.forEach(function(il,i){
-    iles+='<g class="mapx-ile" data-t="'+i+'">'
-      +'<path class="mapx-hf" d="'+mapxCote(il,1.2)+'"/>'
-      +'<path class="mapx-lueur" filter="url(#mapx-flou)" d="'+mapxCote(il,1.02)+'"/>'
-      +'<path class="mapx-terre" d="'+mapxCote(il,1)+'"/>'
-      +'<path class="mapx-topo" d="'+mapxCote(il,.8)+'"/>'
-      +'<path class="mapx-topo" d="'+mapxCote(il,.56)+'"/>'
-      +(il.rs?'<circle class="mapx-rempart" cx="'+il.x.toFixed(1)+'" cy="'+il.y.toFixed(1)+'" r="'+il.rs.toFixed(1)+'"/>':'')
-      +(mapxVierge(il)?'<text class="mapx-incog" x="'+il.x.toFixed(1)+'" y="'+(il.y+4).toFixed(1)+'">Terra incognita</text>':'')
+    const c1=mapxCote(il,1), vierge=mapxVierge(il);
+    fonds+='<g class="mapx-fond" data-f="'+i+'" style="--i:'+i+'">'
+      +'<path class="mapx-bathy b3" d="'+mapxCote(il,1.46)+'"/>'
+      +'<path class="mapx-bathy b2" d="'+mapxCote(il,1.28)+'"/>'
+      +'<path class="mapx-bathy b1" d="'+mapxCote(il,1.13)+'"/>'
+      +'<path class="mapx-ile-ombre" transform="translate(8 12)" d="'+c1+'"/></g>';
+    iles+='<g class="mapx-ile" data-t="'+i+'" style="--i:'+i+'">'
+      +'<path class="mapx-lueur l1" d="'+c1+'"/><path class="mapx-lueur l2" d="'+c1+'"/>'
+      +'<path class="mapx-plage" d="'+c1+'"/>'
+      +'<path class="mapx-terre" d="'+mapxCote(il,.93)+'"/>'
+      +'<g class="mapx-relief">'+mapxRelief(il)+'</g>'
+      +(mapxGrain()?'<path class="mapx-grain" d="'+mapxCote(il,.93)+'"/>':'')
+      +'<path class="mapx-lumiere" d="'+c1+'"/>'
+      +'<g class="mapx-decor">'+mapxDecor(il)+'</g>'
+      +'<path class="mapx-ressac" d="'+mapxCote(il,1.04)+'"/>'
+      +(il.rs?'<circle class="mapx-rempart" cx="'+q(il.x)+'" cy="'+q(il.y)+'" r="'+q(il.rs)+'"/>':'')
+      +(vierge?'<ellipse class="mapx-brouillard" cx="'+q(il.x)+'" cy="'+q(il.y-il.R*.2)+'" rx="'+q(il.R*.95)+'" ry="'+q(il.R*.32)+'"/>'
+        +'<ellipse class="mapx-brouillard b2" cx="'+q(il.x)+'" cy="'+q(il.y+il.R*.25)+'" rx="'+q(il.R*.8)+'" ry="'+q(il.R*.26)+'"/>'
+        +'<text class="mapx-incog" x="'+q(il.x)+'" y="'+q(il.y+4)+'">Terra incognita</text>':'')
       +'</g>';
+    // Le nom epouse la cote, en arc sous l'ile, quand il y tient.
+    const fs=Math.max(13,Math.min(24,9+il.R*.055)), L=il.t.nom.length*fs*.86+fs;
+    const ra=il.R*1.28+fs*.95, span=L/ra;
+    il.fs=fs;
+    if(span<2.3){
+      const a0=Math.PI/2+span/2, a1=Math.PI/2-span/2;
+      arcs+='<path id="mapx-arc'+i+'" d="M'+q(il.x+ra*Math.cos(a0))+' '+q(il.y+ra*Math.sin(a0))+'A'+q(ra)+' '+q(ra)+' 0 0 0 '
+        +q(il.x+ra*Math.cos(a1))+' '+q(il.y+ra*Math.sin(a1))+'"/>';
+      il.arc=true; il.ny=il.y+ra; il.sy2=il.y+ra+fs*.85;
+    }else{
+      il.arc=false; il.ny=il.y+il.R*1.3+fs; il.sy2=il.ny+fs*.9;
+    }
   });
+
+  // Le serpent de mer : dans le coin d'ocean le plus loin de toute terre.
+  const cands=[[.1,.86],[.9,.12],[.5,.95],[.5,.05],[.06,.5],[.94,.5]].map(function(c){return {x:vb[0]+W*c[0],y:vb[1]+H*c[1]}});
+  var serp=null, sd=60;
+  cands.forEach(function(c){
+    const d=Math.min.apply(null,[Math.hypot(c.x,c.y)-190].concat(P.iles.map(function(il){return Math.hypot(il.x-c.x,il.y-c.y)-il.R*1.55-il.fs*2})));
+    if(d>sd){sd=d;serp=c}
+  });
+  const serpent=serp?'<g class="mapx-serpent" transform="translate('+q(serp.x)+' '+q(serp.y)+')"><g>'
+      +'<path class="s-eau" d="M-86 8H-58M-50 8H-22M-14 8H14M22 8H50"/>'
+      +'<path class="s-corps" d="M-80 5Q-70-20-58 5M-46 5Q-36-24-24 5M-12 5Q-2-20 10 5"/>'
+      +'<path class="s-tete" d="M22 6Q24-16 38-18Q50-19 54-12Q48-8 42-10Q36-8 34 6Z"/>'
+      +'<circle class="s-oeil" cx="44" cy="-14" r="1.4"/>'
+      +'<path class="s-queue" d="M-88 6Q-96-6-104-2"/>'
+      +(anim?'<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="6s" repeatCount="indefinite"/>':'')+'</g>'
+      +'<text class="mapx-dracones" y="34">Hic sunt dracones</text></g>':'';
+
   const mers='<text class="mapx-mer" x="'+(vb[0]+W*.1).toFixed(0)+'" y="'+(vb[1]+H*.1).toFixed(0)+'">Mer des Drawdowns</text>'
     +'<text class="mapx-mer" x="'+(vb[0]+W*.9).toFixed(0)+'" y="'+(vb[1]+H*.93).toFixed(0)+'" text-anchor="end">Océan des Payouts</text>';
 
   const legende=['c-actif','c-valide','c-crame','f-actif','f-payout','f-crame'].map(function(k){
     return '<span><svg viewBox="-12 -12 24 24" style="color:'+MAPX_COUL[k]+'"><use href="#mapx-s-'+MAPX_SYM[k]+'"/></svg>'+MAPX_TXT[k]+'</span>';
   }).join('')
-    +'<span><i class="l-or"></i>Route de l’or — payouts vers le trésor</span>'
-    +'<span><i class="l-sang"></i>Route des achats — comptes payés</span>'
+    +'<span><svg viewBox="-26 -12 38 24" style="color:#FFD45E"><use href="#mapx-s-navire"/></svg>Navire d’or — un payout qui rentre au trésor</span>'
+    +'<span><svg viewBox="-26 -12 38 24" style="color:#C9474C"><use href="#mapx-s-navire"/></svg>Navire rouge — l’argent parti acheter des comptes</span>'
     +'<span><i class="l-conq"></i>Route de conquête — challenge → funded</span>'
     +'<span><i class="l-rem"></i>Rempart — les funded au cœur, les challenges en frontière</span>'
+    +'<span><i class="l-pil"></i>Phare doré — un funded qui a payé</span>'
     +'<span><i class="l-cote"></i>Côte dorée : île rentable · rouge : déficitaire</span>';
 
-  const rose='<svg viewBox="-50 -50 100 100"><circle r="45" fill="rgba(4,6,7,.6)" stroke="rgba(212,175,55,.35)"/>'
-    +'<circle r="37" fill="none" stroke="rgba(212,175,55,.18)" stroke-dasharray="1 3"/>'
-    +'<path d="M-32 -32L0-5L32-32L5 0L32 32L0 5L-32 32L-5 0Z" fill="rgba(212,175,55,.14)"/>'
-    +'<path d="M0-44L6 0L0 44L-6 0Z" fill="rgba(212,175,55,.3)"/><path d="M-44 0L0-6L44 0L0 6Z" fill="rgba(212,175,55,.2)"/>'
-    +'<path d="M0-44L6 0H-6Z" fill="#F3DC8A"/><circle r="3" fill="#F3DC8A"/>'
-    +'<text y="-47" text-anchor="middle" font-size="11" fill="#F3DC8A" font-weight="700">N</text></svg>';
+  const rose='<svg viewBox="-50 -50 100 100"><circle r="46" fill="rgba(4,6,7,.66)" stroke="rgba(212,175,55,.4)"/>'
+    +'<circle r="40" fill="none" stroke="rgba(212,175,55,.22)" stroke-dasharray="1 2.4"/>'
+    +'<circle r="30" fill="none" stroke="rgba(212,175,55,.14)"/>'
+    +'<path d="M-30-30L0-6L30-30L6 0L30 30L0 6L-30 30L-6 0Z" fill="rgba(212,175,55,.16)"/>'
+    +'<path d="M0-44L6 0L0 44L-6 0Z" fill="rgba(212,175,55,.3)"/><path d="M-44 0L0-6L44 0L0 6Z" fill="rgba(212,175,55,.22)"/>'
+    +'<path d="M0-44L6 0H-6Z" fill="url(#mapx-orm)"/><path d="M-44 0L0-6V6Z" fill="rgba(243,220,138,.55)"/>'
+    +'<circle r="4" fill="url(#mapx-orm)" stroke="#0B0A07"/>'
+    +'<text y="-47" text-anchor="middle" font-size="11" fill="#F3DC8A" font-weight="700" font-family="Georgia,serif">N</text>'
+    +(anim?'<g><circle cy="-40" r="1.6" fill="#FFF1B8"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="30s" repeatCount="indefinite"/></g>':'')
+    +'</svg>';
 
+  // La mini-carte : le monde entier en vignette, et la fenetre qu'on regarde.
+  var mini='';
+  P.iles.forEach(function(il){mini+='<path class="'+(mapxVierge(il)?'v':'')+'" d="'+mapxCote(il,1)+'"/>'});
+
+  const vbTxt=vb.map(function(v){return v.toFixed(0)}).join(' ');
   host.innerHTML='<div class="mapx-bilan" id="mapx-bilan"></div>'
-    +'<div class="mapx-scene" id="mapx-scene">'
-      +'<svg class="mapx-svg" id="mapx-svg" viewBox="'+vb.map(function(v){return v.toFixed(0)}).join(' ')+'" preserveAspectRatio="xMidYMid meet">'
-        +mapxDefs(anim)
+    +'<div class="mapx-scene mapx-intro" id="mapx-scene">'
+      +'<svg class="mapx-svg" id="mapx-svg" viewBox="'+vbTxt+'" preserveAspectRatio="xMidYMid meet">'
+        +mapxDefs(anim).replace('</defs>',arcs+'</defs>')
         +'<rect x="'+bx.toFixed(0)+'" y="'+by.toFixed(0)+'" width="'+bw.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="url(#mapx-ocean)"/>'
         +'<g id="mapx-monde">'
           +'<rect x="'+bx.toFixed(0)+'" y="'+by.toFixed(0)+'" width="'+bw.toFixed(0)+'" height="'+bh.toFixed(0)+'" fill="url(#mapx-vagues)"/>'
-          +'<path class="mapx-grat" d="'+grat+'"/>'+radar+mers
-          +'<g id="mapx-routes"></g>'+iles
+          +'<path class="mapx-grat" d="'+grat+'"/>'+radar+mers+serpent
+          +fonds+'<g id="mapx-routes"></g>'+iles
           +'<g id="mapx-conq"></g><g id="mapx-cites"></g><g id="mapx-noms"></g>'
           +mapxTresorSVG(anim)
         +'</g></svg>'
+      +'<div class="mapx-nuages"><i></i><i></i><i></i></div>'
       +'<div class="mapx-vignette"></div>'
+      +'<div class="mapx-cadre"><i class="h"></i><i class="b"></i><i class="g"></i><i class="d"></i></div>'
+      +'<div class="mapx-filigrane" id="mapx-fil"></div>'
       +'<div class="mapx-ctrl">'
         +'<button type="button" title="Zoomer" onclick="mapxZoom(1.45)">+</button>'
         +'<button type="button" title="Dézoomer" onclick="mapxZoom(1/1.45)">−</button>'
         +'<button type="button" title="Recadrer" onclick="mapxCadrer()">⌖</button>'
         +'<button type="button" title="Plein écran" onclick="mapxPlein()">⛶</button></div>'
       +'<div class="mapx-rose">'+rose+'</div>'
+      +'<div class="mapx-mini" id="mapx-mini" title="Aller à cet endroit"><svg viewBox="'+vbTxt+'" preserveAspectRatio="xMidYMid meet">'
+        +mini+'<circle class="t" r="'+(P.TR*.9).toFixed(0)+'"/><rect id="mapx-mini-v"/></svg></div>'
       +'<div class="mapx-cart"><b>Carta Imperii</b><span>Jedusor Trading</span><em id="mapx-date"></em></div>'
       +'<div class="mapx-leg-w" id="mapx-leg-w"><div class="mapx-leg">'+legende+'</div>'
         +'<button type="button" class="mapx-leg-b" onclick="document.getElementById(\'mapx-leg-w\').classList.toggle(\'on\')">Légende</button></div>'
@@ -9574,6 +9872,10 @@ function renderEmpire(){
   mapxDessiner();
   mapxBrancher();
   mapxAppliquer();
+  // L'entree en scene ne se joue qu'une fois : les redessins du curseur du
+  // temps ne doivent pas refaire surgir les iles.
+  const sc=document.getElementById('mapx-scene');
+  setTimeout(function(){if(sc)sc.classList.remove('mapx-intro')},anim?2800:0);
 }
 
 /* ── Ce qui bouge avec le temps : etats, routes, noms, tresor, bilan. */
@@ -9614,8 +9916,8 @@ function mapxDessiner(){
   });
   M.agg=agg; M.tot=tot;
 
-  // Les routes maritimes : l'or monte vers le tresor d'un bord, l'argent
-  // des achats en redescend de l'autre.
+  // Les routes maritimes : les navires d'or montent vers le tresor d'un
+  // bord, ceux des achats en redescendent de l'autre.
   const maxF=Math.max(1,...agg.map(function(a){return Math.max(a.pay,a.dep)}));
   const q=function(v){return v.toFixed(1)};
   var routes='';
@@ -9623,21 +9925,24 @@ function mapxDessiner(){
     const a=agg[i];
     if(!(a.pay>0||a.dep>0))return;
     const L=Math.hypot(il.x,il.y)||1, nx=il.y/L, ny=-il.x/L;
-    const dur=Math.max(4,L/55);
+    const dur=Math.max(7,L/32);
     var g='';
     [['or',a.pay,1,a.nbPay],['sang',a.dep,-1,0]].forEach(function(r){
       if(!(r[1]>0))return;
       const w=1.4+7*Math.sqrt(r[1]/maxF), cx=il.x/2+nx*L*.2*r[2], cy=il.y/2+ny*L*.2*r[2];
-      const id='mapx-r'+r[0]+i;
-      g+='<path id="'+id+'" class="mapx-route '+r[0]+'" d="M'+q(il.x)+' '+q(il.y)+'Q'+q(cx)+' '+q(cy)+' 0 0" stroke-width="'+w.toFixed(1)+'"/>';
+      const id='mapx-r'+r[0]+i, d='M'+q(il.x)+' '+q(il.y)+'Q'+q(cx)+' '+q(cy)+' 0 0';
+      g+='<path class="mapx-route-h '+r[0]+'" d="'+d+'" stroke-width="'+(w*3.4).toFixed(1)+'"/>'
+        +'<path id="'+id+'" class="mapx-route '+r[0]+'" d="'+d+'" stroke-width="'+w.toFixed(1)+'"/>'
+        +'<path class="mapx-flux '+r[0]+'" d="'+d+'" stroke-width="'+Math.max(.8,w*.38).toFixed(1)+'"/>';
       if(!M.anim)return;
-      const n=r[0]==='or'?Math.min(5,1+Math.floor(Math.sqrt(r[3]))):2;
+      const n=r[0]==='or'?Math.min(4,1+Math.floor(Math.sqrt(r[3]))):1, s=.55+Math.min(.35,w*.05);
       for(var j=0;j<n;j++){
-        g+='<circle class="mapx-piece '+r[0]+'" r="'+(1.8+w*.32).toFixed(1)+'"><animateMotion dur="'+dur.toFixed(1)+'s" begin="-'+(dur*j/n).toFixed(2)+'s" repeatCount="indefinite"'
-          +(r[0]==='sang'?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':'')+'><mpath href="#'+id+'"/></animateMotion></circle>';
+        g+='<g class="mapx-navire '+r[0]+'"><animateMotion dur="'+dur.toFixed(1)+'s" begin="-'+(dur*(j+.3)/n).toFixed(2)+'s" repeatCount="indefinite"'
+          +(r[0]==='sang'?' keyPoints="1;0" keyTimes="0;1" calcMode="linear" rotate="auto-reverse"':' rotate="auto"')+'><mpath href="#'+id+'"/></animateMotion>'
+          +'<use href="#mapx-s-navire" x="'+q(-26*s)+'" y="'+q(-12*s)+'" width="'+q(38*s)+'" height="'+q(24*s)+'"/></g>';
       }
     });
-    routes+='<g class="mapx-rg" data-rt="'+i+'">'+g+'</g>';
+    routes+='<g class="mapx-rg" data-rt="'+i+'" style="--i:'+i+'">'+g+'</g>';
   });
   document.getElementById('mapx-routes').innerHTML=routes;
 
@@ -9648,50 +9953,64 @@ function mapxDessiner(){
     const s=D.parCle[c.source];
     if(!s||!M.etats[c.i]||!M.etats[s.i])return;
     const mx=(s.x+c.x)/2+(c.y-s.y)*.2, my=(s.y+c.y)/2-(c.x-s.x)*.2;
-    conq+='<path class="mapx-conq" d="M'+q(s.x)+' '+q(s.y)+'Q'+q(mx)+' '+q(my)+' '+q(c.x)+' '+q(c.y)+'"/>';
+    const d='M'+q(s.x)+' '+q(s.y)+'Q'+q(mx)+' '+q(my)+' '+q(c.x)+' '+q(c.y);
+    conq+='<path class="mapx-conq-h" d="'+d+'"/><path class="mapx-conq" d="'+d+'"/>';
   });
   document.getElementById('mapx-conq').innerHTML=conq;
 
   // Le joyau de l'empire : le funded qui a le plus rapporte.
   var joyau=-1, jm=0;
   D.liste.forEach(function(c){const e=M.etats[c.i];if(e&&c.phase==='funded'&&e.somme>jm){jm=e.somme;joyau=c.i}});
-  var cites='';
+  var cites='', ordre=0, fumees=0;
   D.liste.forEach(function(c){
     const e=M.etats[c.i];
     if(!e)return;
-    const z=11.5*c.s, fl=M.flash[c.i];
-    cites+='<g class="mapx-cite '+e.k+'" data-c="'+c.i+'" transform="translate('+q(c.x)+' '+q(c.y)+')" style="color:'+MAPX_COUL[e.k]+'">'
+    const z=11.5*c.s, fl=M.flash[c.i], crame=e.k==='c-crame'||e.k==='f-crame';
+    const fume=M.anim&&crame&&fumees++<40;
+    cites+='<g class="mapx-cite '+e.k+'" data-c="'+c.i+'" transform="translate('+q(c.x)+' '+q(c.y)+')" style="color:'+MAPX_COUL[e.k]+';--d:'+Math.min(60,ordre++)+'">'
       +'<circle class="mapx-cible" r="'+q(z+5)+'"/>'
-      +(e.k==='f-payout'?'<circle class="mapx-halo" r="'+q(z*1.3)+'"/>':'')
+      +'<ellipse class="mapx-ombre" cx="'+q(z*.15)+'" cy="'+q(z*.9)+'" rx="'+q(z*.9)+'" ry="'+q(z*.28)+'"/>'
+      +(e.k==='f-payout'?'<rect class="mapx-pilier" x="'+q(-z*.34)+'" y="'+q(-z*5.2)+'" width="'+q(z*.68)+'" height="'+q(z*5.2)+'"/>'
+        +'<circle class="mapx-halo" r="'+q(z*1.3)+'"/>':'')
       +(fl?'<circle class="mapx-onde" r="'+q(z)+'"/>':'')
-      +'<use href="#mapx-s-'+MAPX_SYM[e.k]+'" x="'+q(-z)+'" y="'+q(-z)+'" width="'+q(2*z)+'" height="'+q(2*z)+'"/>'
+      +'<use class="mapx-icone" href="#mapx-s-'+MAPX_SYM[e.k]+'" x="'+q(-z)+'" y="'+q(-z)+'" width="'+q(2*z)+'" height="'+q(2*z)+'"/>'
+      +(M.anim&&e.k==='c-actif'?'<circle class="mapx-feu" cx="'+q(z*1.05)+'" cy="'+q(z*.7)+'" r="'+q(Math.max(1.4,z*.14))+'"/>':'')
+      +(fume?'<circle class="mapx-fumee" cx="'+q(-z*.2)+'" cy="'+q(-z*.5)+'" r="'+q(z*.2)+'"/>'
+        +'<circle class="mapx-fumee f2" cx="'+q(z*.25)+'" cy="'+q(-z*.4)+'" r="'+q(z*.16)+'"/>':'')
       +(e.nbP?'<g class="mapx-badge" transform="translate('+q(z*.85)+' '+q(-z*.85)+')"><circle r="5.4"/><text y="2.3">'+(e.nbP>9?'9+':e.nbP)+'</text></g>':'')
-      +(c.i===joyau?'<use class="mapx-joyau" href="#mapx-s-joyau" x="-6" y="'+q(-z-15)+'" width="12" height="12"/>':'')
+      +(c.i===joyau?'<use class="mapx-joyau" href="#mapx-s-joyau" x="-6" y="'+q(-z-(e.k==='f-payout'?z*5.2+4:15))+'" width="12" height="12"/>':'')
       +'<text class="mapx-lbl" y="'+q(z+8)+'">'+esc(c.nom)+'</text>'
+      +'<text class="mapx-lbl2 '+(c.pl>=0?'up':'down')+'" y="'+q(z+14.5)+'">'+(c.pl>=0?'+':'')+chFmt(c.pl)
+        +(e.somme?' · '+chFmt(e.somme)+' payé':'')+'</text>'
       +'</g>';
   });
   document.getElementById('mapx-cites').innerHTML=cites;
 
-  // Les noms des iles, et la couronne sur la capitale : l'ile qui a le plus paye.
+  // Les noms des iles, en arc sous la cote, et la couronne sur la capitale :
+  // l'ile qui a le plus paye.
   var capitale=-1, cm=0;
   agg.forEach(function(a,i){if(a.pay>cm){cm=a.pay;capitale=i}});
   var noms='';
   P.iles.forEach(function(il,i){
-    const a=agg[i], fs=Math.max(13,Math.min(24,9+il.R*.055));
+    const a=agg[i], fs=il.fs;
     const vide=!(a.nb||a.pay||a.dep), vierge=mapxVierge(il);
-    const larg=il.t.nom.length*fs*.72;
-    noms+='<g class="mapx-nom'+(vierge?' vierge':vide?' brume':'')+'" data-t="'+i+'" transform="translate('+q(il.x)+' '+q(il.y+il.R*1.2+fs*.6)+')">'
-      +(i===capitale?'<use href="#mapx-s-couronne" x="'+q(-larg/2-26)+'" y="'+q(-fs*.95)+'" width="20" height="20"/>':'')
-      +'<text class="mapx-nom-t" style="font-size:'+fs.toFixed(0)+'px">'+esc(il.t.nom)+'</text>'
-      +'<text class="mapx-nom-s" y="'+q(fs*.95)+'" style="font-size:'+(fs*.58).toFixed(1)+'px">'
+    noms+='<g class="mapx-nom'+(vierge?' vierge':vide?' brume':'')+'" data-t="'+i+'" style="--i:'+i+'">'
+      +(i===capitale?'<use class="mapx-couronne" href="#mapx-s-couronne" x="'+q(il.x-15)+'" y="'+q(il.y-il.R*1.3-34)+'" width="30" height="30"/>':'')
+      +(il.arc
+        ?'<text class="mapx-nom-t" style="font-size:'+fs.toFixed(0)+'px"><textPath href="#mapx-arc'+i+'" startOffset="50%">'+esc(il.t.nom)+'</textPath></text>'
+        :'<text class="mapx-nom-t" x="'+q(il.x)+'" y="'+q(il.ny)+'" style="font-size:'+fs.toFixed(0)+'px">'+esc(il.t.nom)+'</text>')
+      +'<text class="mapx-nom-s" x="'+q(il.x)+'" y="'+q(il.sy2)+'" style="font-size:'+(fs*.58).toFixed(1)+'px">'
         +(vierge?'jamais conquise':vide?'pas encore conquise':a.nb+' cité'+(a.nb>1?'s':'')+' · '+(a.pay?chFmt(a.pay)+' de payouts':'aucun payout'))+'</text></g>';
   });
   document.getElementById('mapx-noms').innerHTML=noms;
 
-  document.querySelectorAll('#mapx-svg .mapx-ile').forEach(function(g){
-    const a=agg[+g.dataset.t], net=a.pay-a.dep;
-    g.setAttribute('class','mapx-ile '+(mapxVierge(P.iles[+g.dataset.t])?'vierge':!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre'));
-  });
+  const etatIle=function(i){
+    const a=agg[i], net=a.pay-a.dep;
+    return mapxVierge(P.iles[i])?'vierge':!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre';
+  };
+  document.querySelectorAll('#mapx-svg .mapx-ile').forEach(function(g){g.setAttribute('class','mapx-ile '+etatIle(+g.dataset.t))});
+  document.querySelectorAll('#mapx-svg .mapx-fond').forEach(function(g){g.setAttribute('class','mapx-fond '+etatIle(+g.dataset.f))});
+  document.querySelectorAll('#mapx-mini path').forEach(function(p,i){p.setAttribute('class',etatIle(i))});
 
   const net=tot.pay-tot.dep;
   setTxt('mapx-tr-v',chFmt(tot.pay));
@@ -9699,6 +10018,8 @@ function mapxDessiner(){
   if(tn){tn.textContent='net '+(net>=0?'+':'')+chFmt(net);tn.setAttribute('class','mapx-tr-n '+(net>=0?'up':'down'))}
   setTxt('mapx-date',live?'Aujourd’hui · '+mapxDateFr(T):mapxDateFr(T));
   setTxt('mapx-quand',live?'Aujourd’hui':mapxDateFr(T));
+  const d=new Date(T+'T00:00:00');
+  setTxt('mapx-fil',isNaN(d)?'':d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
   const bl=document.getElementById('mapx-bilan');
   if(bl)bl.innerHTML=mapxBilan();
   if(M.epingle)mapxBulle(M.epingle);
@@ -9709,14 +10030,15 @@ function mapxBilan(){
   const pct=function(a,b){return b?Math.round(a/b*100)+'%':'—'};
   const n=function(k,lab){return '<span style="--c:'+MAPX_COUL[k]+'"><b>'+t[k]+'</b>'+lab+'</span>'};
   const net=t.pay-t.dep, pop=t['c-actif']+t['f-actif']+t['f-payout'];
-  return '<div class="mapx-b"><h4>La frontière<em>challenges</em></h4><div class="mapx-b-n">'
+  const ico=function(sym,c,vb){return '<svg class="mapx-b-i" viewBox="'+(vb||'-12 -12 24 24')+'" style="color:'+c+'"><use href="#mapx-s-'+sym+'"/></svg>'};
+  return '<div class="mapx-b"><h4>'+ico('tente','#CDBB8E')+'La frontière<em>challenges</em></h4><div class="mapx-b-n">'
       +n('c-actif','en cours')+n('c-valide','validés')+n('c-crame','cramés')+'</div>'
       +'<p>Taux de conquête <b>'+pct(t['c-valide'],t['c-valide']+t['c-crame'])+'</b></p></div>'
-    +'<div class="mapx-b"><h4>Le cœur<em>funded</em></h4><div class="mapx-b-n">'
+    +'<div class="mapx-b"><h4>'+ico('citadelle','#58C4DC')+'Le cœur<em>funded</em></h4><div class="mapx-b-n">'
       +n('f-actif','en cours')+n('f-payout','ont payé')+n('f-crame','cramés')+'</div>'
       +'<p><b>'+pct(t.fPaye,t.nbF)+'</b> ont versé un payout'
       +(t.fApresP?' · '+t.fApresP+' tombé'+(t.fApresP>1?'s':'')+' après avoir payé':'')+'</p></div>'
-    +'<div class="mapx-b"><h4>Le trésor<em>payouts − achats</em></h4><div class="mapx-b-n">'
+    +'<div class="mapx-b"><h4>'+ico('navire','#FFD45E','-26 -12 38 24')+'Le trésor<em>payouts − achats</em></h4><div class="mapx-b-n">'
       +'<span style="--c:#FFD45E"><b>'+chFmt(t.pay)+'</b>payouts</span>'
       +'<span style="--c:#E5484D"><b>'+chFmt(t.dep)+'</b>achats</span>'
       +'<span style="--c:'+(net>=0?'#3FBF7F':'#E5484D')+'"><b>'+chFmt(net)+'</b>net</span></div>'
@@ -9829,7 +10151,20 @@ function mapxAppliquer(){
   // Les noms des cites n'apparaissent qu'une fois lisibles a l'ecran.
   const m=svg.getScreenCTM();
   const sc=document.getElementById('mapx-scene');
-  if(sc)sc.classList.toggle('mapx-z',!!m&&m.a*M.k>=1.25);
+  if(sc){
+    sc.classList.toggle('mapx-z',!!m&&m.a*M.k>=1.25);
+    sc.classList.toggle('mapx-z2',!!m&&m.a*M.k>=1.9);
+    sc.classList.toggle('mapx-zoome',M.k>1.12);
+  }
+  // La fenetre de la mini-carte : ce que l'ecran montre, en coordonnees du monde.
+  const mv=document.getElementById('mapx-mini-v');
+  if(mv&&m){
+    const r=svg.getBoundingClientRect();
+    const w=function(cx,cy){return {x:((cx-m.e)/m.a-M.x)/M.k,y:((cy-m.f)/m.d-M.y)/M.k}};
+    const a=w(r.left,r.top), b=w(r.right,r.bottom);
+    mv.setAttribute('x',a.x.toFixed(0));mv.setAttribute('y',a.y.toFixed(0));
+    mv.setAttribute('width',Math.max(1,b.x-a.x).toFixed(0));mv.setAttribute('height',Math.max(1,b.y-a.y).toFixed(0));
+  }
 }
 function mapxZoomA(p,f){
   const M=MAPX;
@@ -9862,6 +10197,14 @@ function mapxBrancher(){
   if(!svg||!sc)return;
   const pts=new Map();
   var bouge=0, pinch=null, cible=null;
+  const mini=document.getElementById('mapx-mini');
+  if(mini)mini.addEventListener('click',function(e){
+    const ms=mini.querySelector('svg').getScreenCTM();
+    if(!ms||!MAPX)return;
+    const w={x:(e.clientX-ms.e)/ms.a,y:(e.clientY-ms.f)/ms.d}, vb=MAPX.P.vb;
+    MAPX.x=vb[0]+vb[2]/2-w.x*MAPX.k; MAPX.y=vb[1]+vb[3]/2-w.y*MAPX.k;
+    mapxAppliquer();
+  });
   const user=function(cx,cy){const m=svg.getScreenCTM();return {x:(cx-m.e)/m.a,y:(cy-m.f)/m.d}};
   svg.addEventListener('wheel',function(e){
     e.preventDefault();
@@ -9977,12 +10320,16 @@ function mapxJouer(){
   },70);
   const b=document.getElementById('mapx-play');
   if(b)b.textContent='❚❚';
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.add('joue');
 }
 function mapxStop(M){
   M=M||MAPX;
   if(M&&M.jeu){clearInterval(M.jeu);M.jeu=null}
   const b=document.getElementById('mapx-play');
   if(b)b.textContent='▶';
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.remove('joue');
 }
 
 function switchView(view){
