@@ -1506,6 +1506,67 @@ body.mapx-verrou{overflow:hidden}
 .mapx-mini path.vierge,.mapx-mini path.brume{fill:#1C2222;stroke:rgba(232,222,196,.2)}
 .mapx-mini .t{fill:#FFD45E}
 .mapx-mini rect{fill:rgba(255,212,94,.08);stroke:#FFD45E;stroke-width:2;vector-effect:non-scaling-stroke}
+.mapx-fx{position:absolute;left:0;top:0;width:100%;height:calc(100% - 50px);pointer-events:none;display:block}
+.mapx-scene.plein .mapx-fx{top:env(safe-area-inset-top,0px);height:calc(100% - 50px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+/* La nuit doree : un voile d'encre sur la carte, sous la toile des effets. */
+.mapx-voile{position:absolute;left:0;right:0;top:0;bottom:50px;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse at 50% 45%,rgba(2,6,18,.62),rgba(0,2,10,.9))}
+.mapx-scene.nuit .mapx-voile{opacity:1}
+.mapx-scene.nuit .mapx-nuages{opacity:.3}
+.mapx-eclair{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,226,140,.38),rgba(255,200,80,.08) 55%,transparent 75%)}
+.mapx-scene.eclair .mapx-eclair{animation:mapxEclair .7s ease-out}
+@keyframes mapxEclair{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.mapx-scene.secousse .mapx-svg,.mapx-scene.secousse .mapx-fx{animation:mapxSecousse .42s ease-out}
+@keyframes mapxSecousse{0%,100%{transform:none}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-3px)}
+  45%{transform:translate(-3px,-1px)}60%{transform:translate(2px,3px)}80%{transform:translate(-1px,-1px)}}
+.mapx-flaque{fill:url(#mapx-flq);pointer-events:none;transform-box:fill-box;transform-origin:center;
+  animation:mapxFlaque 3.6s ease-in-out infinite}
+.mapx-flaque.eteinte{opacity:.35;animation:none}
+@keyframes mapxFlaque{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+.mapx-ctrl button.on{background:rgba(212,175,55,.26);box-shadow:0 0 14px rgba(255,212,94,.45)}
+/* Le bouton de la ceremonie : de l'or qui respire. */
+.mapx-cer-b{flex:0 0 auto!important;width:auto!important;padding:0 14px!important;height:32px!important;white-space:nowrap;
+  font-family:var(--font-display);font-size:9.5px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#1A1203!important;border:1px solid #FFE9A8!important;
+  background:linear-gradient(180deg,#FFF1BF,#E2BC4A 45%,#8A6414)!important;
+  box-shadow:0 0 18px rgba(255,200,80,.45);animation:mapxRespire 2.6s ease-in-out infinite}
+.mapx-cer-b.on{animation:none;filter:brightness(.8)}
+@keyframes mapxRespire{0%,100%{box-shadow:0 0 10px rgba(255,200,80,.3)}50%{box-shadow:0 0 26px rgba(255,210,100,.75)}}
+/* Les bandes du cinema pendant la ceremonie. */
+.mapx-bande{position:absolute;left:0;right:0;height:9%;background:#000;z-index:4;pointer-events:none;
+  transform:scaleY(0);transition:transform .7s var(--e-out)}
+.mapx-bande.h{top:0;transform-origin:top}
+.mapx-bande.b{bottom:50px;transform-origin:bottom}
+.mapx-scene.cine .mapx-bande{transform:scaleY(1)}
+.mapx-scene.cine .mapx-ctrl,.mapx-scene.cine .mapx-rose,.mapx-scene.cine .mapx-leg-w,.mapx-scene.cine .mapx-mini,
+.mapx-scene.cine .mapx-cart{opacity:0;pointer-events:none;transition:opacity .5s}
+.mapx-cer{position:absolute;left:50%;bottom:calc(9% + 64px);z-index:5;min-width:260px;max-width:88%;padding:14px 26px 13px;
+  text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,18px) scale(.94);
+  background:linear-gradient(180deg,rgba(20,15,4,.94),rgba(6,5,2,.96));
+  box-shadow:inset 0 0 0 1px rgba(255,212,94,.6),inset 0 0 0 4px rgba(6,5,2,.9),inset 0 0 0 5px rgba(255,212,94,.25),
+    0 0 40px rgba(255,190,60,.35),0 18px 40px rgba(0,0,0,.7)}
+.mapx-cer.on{opacity:1;transform:translate(-50%,0) scale(1);transition:opacity .45s ease,transform .6s var(--e-out)}
+.mapx-cer-t{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,226,150,.75)}
+.mapx-cer-v{margin:4px 0 3px;font-family:'Share Tech Mono',monospace;font-size:40px;line-height:1.05;color:#FFF3C8;
+  text-shadow:0 0 18px rgba(255,200,80,.9),0 0 42px rgba(255,170,40,.5)}
+.mapx-cer-l{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--gold-lit)}
+.mapx-cer-d{margin-top:4px;font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(232,222,196,.6)}
+.mapx-cer.fin{bottom:auto;top:50%;transform:translate(-50%,-40%) scale(.9);padding:22px 40px 20px}
+.mapx-cer.fin.on{transform:translate(-50%,-50%) scale(1)}
+.mapx-cer.fin .mapx-cer-v{font-size:60px}
+/* La liste des payouts dans la bulle d'une cite. */
+.mapx-tt-pay{margin-top:9px;padding:8px 10px 6px;background:linear-gradient(160deg,rgba(255,212,94,.14),rgba(255,212,94,.03));
+  box-shadow:inset 0 0 0 1px rgba(255,212,94,.35)}
+.mapx-tt-pay b{display:block;margin-bottom:5px;font-family:var(--font-ui);font-size:8px;letter-spacing:1.3px;text-transform:uppercase;color:#FFD45E}
+.mapx-tt-pay span{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.mapx-tt-pay em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.55)}
+.mapx-tt-pay u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:11.5px;color:#FFE59A;text-shadow:0 0 8px rgba(255,200,80,.5)}
+/* La carte du tresor, quand il y a de l'or : un reflet la traverse. */
+.mapx-b.tresor.riche{overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,212,94,.45),inset 0 0 30px rgba(255,200,80,.08)}
+.mapx-b.tresor.riche::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:35%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,240,200,.16),transparent);animation:mapxReflet 4.5s ease-in-out infinite}
+@keyframes mapxReflet{0%{transform:translateX(0)}60%,100%{transform:translateX(420%)}}
 .mapx-b h4 .mapx-b-i{width:17px;height:13px;flex:0 0 17px;align-self:center}
 .mapx-leg i.l-pil{height:12px;border:0;width:6px;flex:0 0 6px;margin:0 6px;background:linear-gradient(0deg,rgba(255,214,110,.9),transparent)}
 
@@ -1752,6 +1813,10 @@ body.mapx-verrou{overflow:hidden}
   .mapx-cart span{display:none}
   .mapx-scene.plein .mapx-cart{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
   .mapx-mini{display:none}
+  .mapx-cer-b span{display:none}
+  .mapx-cer-v{font-size:30px}
+  .mapx-cer.fin .mapx-cer-v{font-size:40px}
+  .mapx-cer.fin{padding:18px 22px 16px}
   .mapx-borne{display:none}
   .mapx-mer{font-size:18px}
   .mapx-chron{width:88%;bottom:104px}
@@ -1759,7 +1824,7 @@ body.mapx-verrou{overflow:hidden}
 @media(max-width:420px){.mapx-bilan{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
   .mapx-conq,.mapx-halo,.mapx-joyau,.mapx-onde,.mapx-ev,.mapx-ressac,.mapx-flux,.mapx-pilier,.mapx-feu,.mapx-fumee,
-  .mapx-brouillard,.mapx-couronne,.mapx-nuages i{animation:none}
+  .mapx-brouillard,.mapx-couronne,.mapx-nuages i,.mapx-flaque,.mapx-cer-b,.mapx-b.tresor.riche::after{animation:none}
 }
 
 
@@ -9395,7 +9460,7 @@ function mapxDonnees(){
     if(c.drapeau&&c.drapeau!=='?'&&!c.payouts.length)evts.push({date:c.drapeau,c:c,k:'f-payout',txt:'Payout — '+c.nom});
   });
   payouts.forEach(function(p){
-    if(p.date)evts.push({date:p.date,c:p.compte,k:'f-payout',
+    if(p.date)evts.push({date:p.date,c:p.compte,k:'f-payout',montant:p.montant,terr:p.terr,
       txt:'Payout '+chFmt(p.montant)+' — '+(p.compte?p.compte.nom:(p.terr!==null?terrs[p.terr].nom:'trésor'))});
   });
   evts.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
@@ -9617,6 +9682,8 @@ function mapxDefs(anim){
       +'<stop offset="1" stop-color="rgba(255,222,130,0)"/></radialGradient>'
     +'<linearGradient id="mapx-pil" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="rgba(255,214,110,.75)"/>'
       +'<stop offset=".35" stop-color="rgba(255,214,110,.25)"/><stop offset="1" stop-color="rgba(255,214,110,0)"/></linearGradient>'
+    +'<radialGradient id="mapx-flq" r="50%"><stop offset="0" stop-color="rgba(255,214,110,.55)"/>'
+      +'<stop offset=".45" stop-color="rgba(255,190,70,.2)"/><stop offset="1" stop-color="rgba(255,190,70,0)"/></radialGradient>'
     +'<linearGradient id="mapx-reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/>'
       +'<stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>'
     +'<pattern id="mapx-vagues" width="48" height="26" patternUnits="userSpaceOnUse">'
@@ -9846,14 +9913,21 @@ function renderEmpire(){
           +mapxTresorSVG(anim)
         +'</g></svg>'
       +'<div class="mapx-nuages"><i></i><i></i><i></i></div>'
+      +'<div class="mapx-voile"></div>'
       +'<div class="mapx-vignette"></div>'
+      +'<canvas class="mapx-fx" id="mapx-fx"></canvas>'
+      +'<div class="mapx-eclair"></div>'
+      +'<div class="mapx-bande h"></div><div class="mapx-bande b"></div>'
+      +'<div class="mapx-cer" id="mapx-cer"></div>'
       +'<div class="mapx-cadre"><i class="h"></i><i class="b"></i><i class="g"></i><i class="d"></i></div>'
       +'<div class="mapx-filigrane" id="mapx-fil"></div>'
       +'<div class="mapx-ctrl">'
         +'<button type="button" title="Zoomer" onclick="mapxZoom(1.45)">+</button>'
         +'<button type="button" title="Dézoomer" onclick="mapxZoom(1/1.45)">−</button>'
         +'<button type="button" title="Recadrer" onclick="mapxCadrer()">⌖</button>'
-        +'<button type="button" title="Plein écran" onclick="mapxPlein()">⛶</button></div>'
+        +'<button type="button" title="Plein écran" onclick="mapxPlein()">⛶</button>'
+        +'<button type="button" id="mapx-lune" title="Nuit dorée : seul l’or brille" onclick="mapxNuit()">☾</button>'
+        +'<button type="button" id="mapx-son" title="Le tintement des pièces" onclick="mapxSonBascule()"'+(mapxSonOn()?' class="on">🔊':'>🔈')+'</button></div>'
       +'<div class="mapx-rose">'+rose+'</div>'
       +'<div class="mapx-mini" id="mapx-mini" title="Aller à cet endroit"><svg viewBox="'+vbTxt+'" preserveAspectRatio="xMidYMid meet">'
         +mini+'<circle class="t" r="'+(P.TR*.9).toFixed(0)+'"/><rect id="mapx-mini-v"/></svg></div>'
@@ -9866,12 +9940,15 @@ function renderEmpire(){
         +'<button type="button" id="mapx-play" title="Rejouer l’histoire de l’empire" onclick="mapxJouer()"'+(D.N?'':' disabled')+'>▶</button>'
         +'<span class="mapx-borne">'+mapxDateFr(D.debut)+'</span>'
         +'<input type="range" id="mapx-curseur" min="0" max="'+D.N+'" value="'+D.N+'"'+(D.N?'':' disabled')+' oninput="mapxStop();mapxAller(+this.value)">'
-        +'<span class="mapx-quand" id="mapx-quand"></span></div>'
+        +'<span class="mapx-quand" id="mapx-quand"></span>'
+        +'<button type="button" class="mapx-cer-b" id="mapx-cer-b" title="La cérémonie de l’or : un vol au-dessus de chaque payout" onclick="mapxCeremonie()">✦<span> Cérémonie de l’or</span></button></div>'
     +'</div>';
 
   mapxDessiner();
   mapxBrancher();
   mapxAppliquer();
+  try{if(localStorage.getItem('mapxNuit')==='1')mapxNuit(true)}catch(_){}
+  mapxFxDemarrer();
   // L'entree en scene ne se joue qu'une fois : les redessins du curseur du
   // temps ne doivent pas refaire surgir les iles.
   const sc=document.getElementById('mapx-scene');
@@ -9962,12 +10039,14 @@ function mapxDessiner(){
   var joyau=-1, jm=0;
   D.liste.forEach(function(c){const e=M.etats[c.i];if(e&&c.phase==='funded'&&e.somme>jm){jm=e.somme;joyau=c.i}});
   var cites='', ordre=0, fumees=0;
+  const maxSomme=Math.max(1,...D.liste.map(function(c){const e=M.etats[c.i];return e?e.somme:0}));
   D.liste.forEach(function(c){
     const e=M.etats[c.i];
     if(!e)return;
-    const z=11.5*c.s, fl=M.flash[c.i], crame=e.k==='c-crame'||e.k==='f-crame';
+    const z=11.5*c.s*(e.k==='f-payout'?1.2:1), fl=M.flash[c.i], crame=e.k==='c-crame'||e.k==='f-crame';
     const fume=M.anim&&crame&&fumees++<40;
     cites+='<g class="mapx-cite '+e.k+'" data-c="'+c.i+'" transform="translate('+q(c.x)+' '+q(c.y)+')" style="color:'+MAPX_COUL[e.k]+';--d:'+Math.min(60,ordre++)+'">'
+      +(e.nbP?'<circle class="mapx-flaque'+(e.k==='f-payout'?'':' eteinte')+'" r="'+q(z*(2.6+2.4*Math.sqrt((e.somme||maxSomme*.3)/maxSomme)))+'"/>':'')
       +'<circle class="mapx-cible" r="'+q(z+5)+'"/>'
       +'<ellipse class="mapx-ombre" cx="'+q(z*.15)+'" cy="'+q(z*.9)+'" rx="'+q(z*.9)+'" ry="'+q(z*.28)+'"/>'
       +(e.k==='f-payout'?'<rect class="mapx-pilier" x="'+q(-z*.34)+'" y="'+q(-z*5.2)+'" width="'+q(z*.68)+'" height="'+q(z*5.2)+'"/>'
@@ -10023,6 +10102,7 @@ function mapxDessiner(){
   const bl=document.getElementById('mapx-bilan');
   if(bl)bl.innerHTML=mapxBilan();
   if(M.epingle)mapxBulle(M.epingle);
+  mapxFxVilles();
 }
 
 function mapxBilan(){
@@ -10038,7 +10118,7 @@ function mapxBilan(){
       +n('f-actif','en cours')+n('f-payout','ont payé')+n('f-crame','cramés')+'</div>'
       +'<p><b>'+pct(t.fPaye,t.nbF)+'</b> ont versé un payout'
       +(t.fApresP?' · '+t.fApresP+' tombé'+(t.fApresP>1?'s':'')+' après avoir payé':'')+'</p></div>'
-    +'<div class="mapx-b"><h4>'+ico('navire','#FFD45E','-26 -12 38 24')+'Le trésor<em>payouts − achats</em></h4><div class="mapx-b-n">'
+    +'<div class="mapx-b tresor'+(t.pay>0?' riche':'')+'"><h4>'+ico('navire','#FFD45E','-26 -12 38 24')+'Le trésor<em>payouts − achats</em></h4><div class="mapx-b-n">'
       +'<span style="--c:#FFD45E"><b>'+chFmt(t.pay)+'</b>payouts</span>'
       +'<span style="--c:#E5484D"><b>'+chFmt(t.dep)+'</b>achats</span>'
       +'<span style="--c:'+(net>=0?'#3FBF7F':'#E5484D')+'"><b>'+chFmt(net)+'</b>net</span></div>'
@@ -10067,7 +10147,15 @@ function mapxBulleHTML(sel){
       +(vu(c.crameLe)?'<dt>Tombé</dt><dd>'+mapxDateFr(c.crameLe)+'</dd>':'')
       +(src?'<dt>Né de</dt><dd>'+esc(src.nom)+'</dd>':'')
       +(enf&&M.etats[enf.i]?'<dt>A engendré</dt><dd>'+esc(enf.nom)+'</dd>':'')
-      +'</dl><button type="button" class="mapx-tt-go" onclick="mapxOuvrir('+sel.c+')">Ouvrir le compte →</button>';
+      +'</dl>'
+      +(function(){
+        const ps=c.payouts.filter(function(p){return live||(p.date&&p.date<=T)}).slice().sort(function(a,b){return a.date<b.date?1:-1});
+        if(!ps.length)return '';
+        return '<div class="mapx-tt-pay"><b>Les payouts</b>'+ps.slice(0,6).map(function(p){
+          return '<span><em>'+(p.date?mapxDateFr(p.date):'—')+(p.devine?' ·&nbsp;déduit':'')+'</em><u>'+chFmt(p.montant)+'</u></span>';
+        }).join('')+(ps.length>6?'<span><em>et '+(ps.length-6)+' autre'+(ps.length>7?'s':'')+'</em></span>':'')+'</div>';
+      })()
+      +'<button type="button" class="mapx-tt-go" onclick="mapxOuvrir('+sel.c+')">Ouvrir le compte →</button>';
   }
   if(sel.t!==undefined){
     const il=M.P.iles[sel.t], a=M.agg[sel.t], net=a.pay-a.dep;
@@ -10139,6 +10227,7 @@ function mapxOuvrir(i){
   const sc=document.getElementById('mapx-scene');
   if(sc&&sc.classList.contains('plein'))mapxPlein();
   mapxStop();
+  mapxCeremonieFin();
   openPhase(c.phase);
   openAccountPage(c.cle);
 }
@@ -10165,6 +10254,7 @@ function mapxAppliquer(){
     mv.setAttribute('x',a.x.toFixed(0));mv.setAttribute('y',a.y.toFixed(0));
     mv.setAttribute('width',Math.max(1,b.x-a.x).toFixed(0));mv.setAttribute('height',Math.max(1,b.y-a.y).toFixed(0));
   }
+  mapxFxFixe();
 }
 function mapxZoomA(p,f){
   const M=MAPX;
@@ -10208,11 +10298,13 @@ function mapxBrancher(){
   const user=function(cx,cy){const m=svg.getScreenCTM();return {x:(cx-m.e)/m.a,y:(cy-m.f)/m.d}};
   svg.addEventListener('wheel',function(e){
     e.preventDefault();
+    if(MAPX&&MAPX.ceremonie)mapxCeremonieFin();
     mapxZoomA(user(e.clientX,e.clientY),Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0016)));
   },{passive:false});
   svg.addEventListener('dblclick',function(e){mapxZoomA(user(e.clientX,e.clientY),1.8)});
   svg.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(MAPX&&MAPX.ceremonie)mapxCeremonieFin();
     try{svg.setPointerCapture(e.pointerId)}catch(_){}
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){bouge=0;cible=e.target}
@@ -10270,6 +10362,7 @@ function mapxBrancher(){
 }
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
+  if(MAPX&&MAPX.ceremonie){mapxCeremonieFin();return}
   const sc=document.getElementById('mapx-scene');
   if(sc&&sc.classList.contains('plein'))mapxPlein();
 });
@@ -10292,6 +10385,15 @@ function mapxAller(v){
   const cur=document.getElementById('mapx-curseur');
   if(cur&&+cur.value!==v)cur.value=v;
   mapxDessiner();
+  // Chaque payout traverse pendant la lecture explose sur la carte.
+  if(T>T0&&M.jeu){
+    const iles={};
+    M.P.iles.forEach(function(il){iles[il.cle]=il});
+    M.D.evts.filter(function(ev){return ev.k==='f-payout'&&ev.date>T0&&ev.date<=T}).slice(-2).forEach(function(ev){
+      const pos=ev.c?ev.c:(ev.terr!=null&&iles[ev.terr]?iles[ev.terr]:null);
+      if(pos)mapxFxPayout(pos.x,pos.y,ev.montant||0,ev.c?ev.c.nom:'');
+    });
+  }
 }
 function mapxChronique(nv){
   const el=document.getElementById('mapx-chron');
@@ -10330,6 +10432,517 @@ function mapxStop(M){
   if(b)b.textContent='▶';
   const sc=document.getElementById('mapx-scene');
   if(sc)sc.classList.remove('joue');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   L'OR DE L'EMPIRE — les effets
+   Une toile posee par-dessus la carte dessine ce que le SVG ne sait pas
+   faire a bon compte : faisceaux de lumiere, etincelles, feux d'artifice,
+   pieces qui jaillissent du tresor, plaques d'or a taille d'ecran, ciel
+   etoile de la nuit doree et fil d'or des payouts. Tout vit en
+   coordonnees du monde : un panoramique ou un zoom emporte les
+   particules avec la carte.
+   ════════════════════════════════════════════════════════════ */
+var MAPXFX=null;
+const MAPX_ORS=['255,214,94','255,236,170','255,190,70','255,248,220','255,170,60'];
+
+function mapxFxDemarrer(){
+  const cv=document.getElementById('mapx-fx');
+  if(!cv||!MAPX)return;
+  if(MAPXFX&&MAPXFX.raf)cancelAnimationFrame(MAPXFX.raf);
+  const ctx=cv.getContext&&cv.getContext('2d');
+  if(!ctx){MAPXFX=null;return}
+  const F={cv:cv,ctx:ctx,parts:[],textes:[],anneaux:[],villes:[],fil:[],etoiles:[],etat:{},
+    t:performance.now(),raf:0,nuit:!!MAPX.nuit,tresor:0,pluie:0,record:-1};
+  for(var i=0;i<170;i++)F.etoiles.push({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.25,p:Math.random()*6.28,v:.4+Math.random()*1.6});
+  MAPXFX=F;
+  mapxFxVilles();
+  if(!MAPX.anim){mapxFxFrame(F,0,0);return}
+  const boucle=function(now){
+    if(MAPXFX!==F||!document.body.contains(cv))return;
+    F.raf=requestAnimationFrame(boucle);
+    if(document.hidden||currentView!=='empire'){F.t=now;return}
+    const dt=Math.min(.05,Math.max(0,(now-F.t)/1000));
+    F.t=now;
+    mapxFxFrame(F,dt,now/1000);
+  };
+  F.raf=requestAnimationFrame(boucle);
+}
+// Redessin ponctuel quand rien n'anime la toile (mouvement reduit).
+function mapxFxFixe(){if(MAPXFX&&MAPX&&!MAPX.anim)mapxFxFrame(MAPXFX,0,0)}
+
+/* Les cites qui ont paye, et le fil d'or : les payouts dans l'ordre ou
+   ils sont tombes, relies d'un trait. */
+function mapxFxVilles(){
+  const F=MAPXFX, M=MAPX;
+  if(!F||!M||!M.etats)return;
+  const D=M.D;
+  const villes=[];
+  var maxS=1;
+  D.liste.forEach(function(c){
+    const e=M.etats[c.i];
+    if(!e||c.phase!=='funded'||!e.nbP)return;
+    villes.push({i:c.i,x:c.x,y:c.y,z:11.5*c.s*(e.k==='f-payout'?1.2:1),somme:e.somme,nbP:e.nbP,vivant:e.k==='f-payout',nom:c.nom});
+    maxS=Math.max(maxS,e.somme);
+  });
+  villes.forEach(function(v){v.puis=.35+.65*Math.sqrt((v.somme||maxS*.25)/maxS)});
+  villes.sort(function(a,b){return b.somme-a.somme});
+  F.villes=villes;
+  // Le plus gros payout jamais verse, sur une seule ligne du registre.
+  var rec=-1, rm=0;
+  D.payouts.forEach(function(p){if(p.compte&&M.etats[p.compte.i]&&(M.live||(p.date&&p.date<=M.T))&&p.montant>rm){rm=p.montant;rec=p.compte.i}});
+  F.record=rec; F.recordMontant=rm;
+  const iles={};
+  M.P.iles.forEach(function(il){iles[il.cle]=il});
+  const fil=[];
+  D.payouts.filter(function(p){return p.date&&(M.live||p.date<=M.T)})
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})
+    .forEach(function(p){
+      const pos=p.compte?{x:p.compte.x,y:p.compte.y}:(p.terr!==null&&iles[p.terr]?{x:iles[p.terr].x,y:iles[p.terr].y}:null);
+      if(!pos)return;
+      const der=fil[fil.length-1];
+      if(der&&Math.abs(der.x-pos.x)<.5&&Math.abs(der.y-pos.y)<.5)return;
+      fil.push(pos);
+    });
+  F.fil=fil;
+  mapxFxFixe();
+}
+
+function mapxFxEtincelle(F,x,y,puis){
+  if(F.parts.length>1100)return;
+  F.parts.push({t:'e',x:x+(Math.random()-.5)*10,y:y,vx:(Math.random()-.5)*8,vy:-(18+Math.random()*30*puis),
+    vie:0,max:1.4+Math.random()*1.4,taille:.8+Math.random()*1.6,c:MAPX_ORS[Math.floor(Math.random()*MAPX_ORS.length)],ph:Math.random()*6.28});
+}
+function mapxFxFeu(F,x,y,puis,gros){
+  const n=Math.round((gros?110:40)+50*puis), v0=(gros?95:55)+45*puis;
+  const c1=MAPX_ORS[Math.floor(Math.random()*MAPX_ORS.length)];
+  for(var i=0;i<n&&F.parts.length<1400;i++){
+    const a=Math.random()*6.2832, v=v0*(.35+Math.random()*.65);
+    F.parts.push({t:'f',x:x,y:y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vie:0,max:1+Math.random()*(gros?1.4:.8),
+      taille:gros?1.8:1.3,c:Math.random()<.25?'255,255,255':c1,ph:Math.random()*6.28});
+  }
+  F.anneaux.push({x:x,y:y,vie:0,max:gros?1.2:.8,r:gros?90:45});
+}
+function mapxFxPiece(F,x,y,vx,vy,max){
+  if(F.parts.length>1400)return;
+  F.parts.push({t:'p',x:x,y:y,vx:vx,vy:vy,vie:0,max:max||1.6,taille:3.2+Math.random()*1.8,rot:Math.random()*6.28,vr:6+Math.random()*10});
+}
+
+function mapxFxFrame(F,dt,t){
+  const M=MAPX, svg=document.getElementById('mapx-svg');
+  if(!M||!svg)return;
+  const cv=F.cv, r=cv.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.round(r.width*dpr), H=Math.round(r.height*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const g=F.ctx;
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,r.width,r.height);
+  const m=svg.getScreenCTM();
+  if(!m)return;
+  const sc=m.a*M.k, s=Math.max(.55,Math.min(2.6,sc*1.3));
+  const P=function(wx,wy){return [m.a*(M.x+M.k*wx)+m.e-r.left,m.d*(M.y+M.k*wy)+m.f-r.top]};
+  const dedans=function(p,marge){return p[0]>-marge&&p[1]>-marge&&p[0]<r.width+marge&&p[1]<r.height+marge};
+  const nuit=F.nuit;
+
+  // Le ciel de la nuit doree.
+  if(nuit){
+    F.etoiles.forEach(function(e){
+      const a=.25+.55*(.5+.5*Math.sin(t*e.v+e.p));
+      g.fillStyle='rgba(235,240,255,'+a.toFixed(3)+')';
+      g.fillRect(e.x*r.width,e.y*r.height,e.r,e.r);
+    });
+  }
+  g.globalCompositeOperation='lighter';
+
+  // Les lumieres de la nuit : chaque cite vivante eclaire son sol.
+  if(nuit&&M.etats){
+    M.D.liste.forEach(function(c){
+      const e=M.etats[c.i];
+      if(!e||e.k==='c-crame'||e.k==='f-crame'||e.k==='f-payout')return;
+      const p=P(c.x,c.y);
+      if(!dedans(p,40))return;
+      const col=e.k==='f-actif'?'88,196,220':e.k==='c-valide'?'63,191,127':'255,170,80';
+      const rr=10*s, rg=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
+      rg.addColorStop(0,'rgba('+col+',.55)'); rg.addColorStop(1,'rgba('+col+',0)');
+      g.fillStyle=rg; g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);
+    });
+  }
+
+  // Le fil d'or : les payouts dans l'ordre, et une comete qui le parcourt.
+  if(nuit&&F.fil.length>1){
+    const pts=F.fil.map(function(q){return P(q.x,q.y)});
+    g.lineWidth=1.4; g.strokeStyle='rgba(255,210,110,.42)';
+    g.setLineDash([4,5]); g.lineDashOffset=-t*18;
+    g.beginPath(); pts.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}); g.stroke();
+    g.setLineDash([]);
+    var L=0; const seg=[];
+    for(var i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+    if(L>0){
+      var u=((t*.08)%1)*L, k=0;
+      while(k<seg.length-1&&u>seg[k]){u-=seg[k];k++}
+      const a=pts[k], b=pts[k+1], f=seg[k]?Math.min(1,u/seg[k]):0;
+      const cx=a[0]+(b[0]-a[0])*f, cy=a[1]+(b[1]-a[1])*f;
+      const rg=g.createRadialGradient(cx,cy,0,cx,cy,16);
+      rg.addColorStop(0,'rgba(255,250,220,.95)'); rg.addColorStop(.3,'rgba(255,214,94,.55)'); rg.addColorStop(1,'rgba(255,214,94,0)');
+      g.fillStyle=rg; g.fillRect(cx-16,cy-16,32,32);
+    }
+    pts.forEach(function(p,i){
+      const tw=.6+.4*Math.sin(t*3+i), R=(3+2*tw)*1.2;
+      g.fillStyle='rgba(255,240,190,'+(.7*tw).toFixed(2)+')';
+      g.beginPath(); g.moveTo(p[0],p[1]-R*2); g.lineTo(p[0]+R*.35,p[1]-R*.35); g.lineTo(p[0]+R*2,p[1]);
+      g.lineTo(p[0]+R*.35,p[1]+R*.35); g.lineTo(p[0],p[1]+R*2); g.lineTo(p[0]-R*.35,p[1]+R*.35);
+      g.lineTo(p[0]-R*2,p[1]); g.lineTo(p[0]-R*.35,p[1]-R*.35); g.closePath(); g.fill();
+    });
+  }
+
+  // Le tresor rayonne, et plus encore la nuit, quand tout le reste s'eteint.
+  if(M.tot&&M.tot.pay>0){
+    const p=P(0,0);
+    if(dedans(p,300)){
+      const rr=(nuit?150:95)*s, pl=.8+.2*Math.sin(t*1.7);
+      const rg=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
+      rg.addColorStop(0,'rgba(255,226,140,'+((nuit?.7:.28)*pl).toFixed(3)+')');
+      rg.addColorStop(.35,'rgba(255,200,80,'+((nuit?.25:.08)*pl).toFixed(3)+')');
+      rg.addColorStop(1,'rgba(255,200,80,0)');
+      g.fillStyle=rg; g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);
+    }
+  }
+  // Les cites qui ont paye : sol dore, faisceau, etincelles, feux.
+  F.villes.forEach(function(v){
+    const p=P(v.x,v.y), st=F.etat[v.i]||(F.etat[v.i]={acc:0,feu:1+Math.random()*5});
+    const vu=dedans(p,260);
+    const pulse=.72+.28*Math.sin(t*2.1+v.i), fort=(nuit?1.6:1)*(v.vivant?1:.45);
+    if(vu){
+      const rr=(26+46*v.puis)*s;
+      const rg=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
+      rg.addColorStop(0,'rgba(255,214,110,'+(.5*pulse*fort).toFixed(3)+')');
+      rg.addColorStop(.45,'rgba(255,190,70,'+(.16*pulse*fort).toFixed(3)+')');
+      rg.addColorStop(1,'rgba(255,190,70,0)');
+      g.fillStyle=rg; g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);
+      if(v.vivant){
+        const bh=(110+190*v.puis)*s*(nuit?1.35:1), bw=(4+7*v.puis)*s;
+        const lg=g.createLinearGradient(0,p[1],0,p[1]-bh);
+        lg.addColorStop(0,'rgba(255,226,150,'+(.62*pulse*fort).toFixed(3)+')');
+        lg.addColorStop(.5,'rgba(255,200,90,'+(.2*pulse*fort).toFixed(3)+')');
+        lg.addColorStop(1,'rgba(255,200,90,0)');
+        g.fillStyle=lg; g.fillRect(p[0]-bw/2,p[1]-bh,bw,bh);
+        g.fillStyle=lg; g.fillRect(p[0]-bw*.14,p[1]-bh*1.1,bw*.28,bh*1.1);
+      }
+    }
+    if(dt>0&&v.vivant){
+      st.acc+=dt*(1.5+4*v.puis)*(vu?1:.2);
+      while(st.acc>1){st.acc--;mapxFxEtincelle(F,v.x,v.y-v.z*.6,v.puis)}
+      st.feu-=dt;
+      if(st.feu<=0){
+        if(vu)mapxFxFeu(F,v.x+(Math.random()-.5)*14,v.y-v.z*5.2-18-Math.random()*26,v.puis,false);
+        st.feu=3.5+Math.random()*6*(1.25-v.puis);
+      }
+    }
+  });
+
+  // Le tresor deborde : des pieces jaillissent et retombent.
+  if(dt>0&&M.tot&&M.tot.pay>0){
+    F.tresor-=dt;
+    if(F.tresor<=0){
+      mapxFxPiece(F,(Math.random()-.5)*30,-30,(Math.random()-.5)*90,-(90+Math.random()*70),1.5);
+      F.tresor=.18+Math.random()*.3;
+    }
+  }
+  // La pluie d'or de la ceremonie.
+  if(dt>0&&F.pluie>0){
+    F.pluie-=dt;
+    const vb=M.P.vb;
+    for(var n=0;n<6;n++)mapxFxPiece(F,vb[0]+Math.random()*vb[2],vb[1]-40-Math.random()*80,(Math.random()-.5)*30,120+Math.random()*160,3.4);
+  }
+
+  // Les particules.
+  const vivantes=[];
+  F.parts.forEach(function(q){
+    q.vie+=dt;
+    if(q.vie>=q.max)return;
+    q.px=q.x; q.py=q.y;
+    if(q.t==='f'){q.vx*=1-1.6*dt;q.vy=q.vy*(1-1.6*dt)+34*dt}
+    else if(q.t==='p'){q.vy+=q.vy<0||q.max<3?220*dt:0;q.rot+=q.vr*dt}
+    else {q.vx+=Math.sin(t*2+q.ph)*6*dt}
+    q.x+=q.vx*dt; q.y+=q.vy*dt;
+    vivantes.push(q);
+    const p=P(q.x,q.y);
+    if(!dedans(p,30))return;
+    const a=1-q.vie/q.max;
+    if(q.t==='f'){
+      const p0=P(q.px,q.py);
+      g.strokeStyle='rgba('+q.c+','+(a*.95).toFixed(3)+')';
+      g.lineWidth=q.taille*Math.max(.8,s*.7);
+      g.beginPath(); g.moveTo(p0[0],p0[1]); g.lineTo(p[0]+(p[0]-p0[0])*2,p[1]+(p[1]-p0[1])*2); g.stroke();
+    }else if(q.t==='p'){
+      const w=q.taille*Math.max(.8,s*.8), cw=Math.abs(Math.cos(q.rot))*w+.4;
+      g.fillStyle='rgba(255,208,80,'+Math.min(1,a*1.6).toFixed(3)+')';
+      g.beginPath(); g.ellipse(p[0],p[1],cw,w,0,0,6.2832); g.fill();
+      g.fillStyle='rgba(255,250,220,'+(a*.8).toFixed(3)+')';
+      g.beginPath(); g.ellipse(p[0]-cw*.25,p[1]-w*.3,cw*.35,w*.3,0,0,6.2832); g.fill();
+    }else{
+      const tw=.55+.45*Math.sin(t*9+q.ph), R=q.taille*Math.max(.8,s*.7)*tw;
+      g.fillStyle='rgba('+q.c+','+(a*.9).toFixed(3)+')';
+      g.fillRect(p[0]-R/2,p[1]-R/2,R,R);
+      if(tw>.9){g.fillRect(p[0]-R*1.6,p[1]-.3,R*3.2,.6);g.fillRect(p[0]-.3,p[1]-R*1.6,.6,R*3.2)}
+    }
+  });
+  F.parts=vivantes;
+
+  // Les ondes de choc.
+  F.anneaux=F.anneaux.filter(function(o){
+    o.vie+=dt;
+    if(o.vie>=o.max)return false;
+    const p=P(o.x,o.y), f=o.vie/o.max;
+    g.strokeStyle='rgba(255,220,130,'+((1-f)*.8).toFixed(3)+')';
+    g.lineWidth=2.5*(1-f)+.5;
+    g.beginPath(); g.arc(p[0],p[1],o.r*f*Math.max(.7,s*.8),0,6.2832); g.stroke();
+    return true;
+  });
+
+  g.globalCompositeOperation='source-over';
+
+  // Les plaques d'or, a taille d'ecran : les plus riches toujours, toutes
+  // une fois le zoom assez proche, sans jamais se chevaucher.
+  const prises=[];
+  F.villes.forEach(function(v,rang){
+    if(!v.somme&&!v.nbP)return;
+    if(rang>=6&&sc<.95)return;
+    const p=P(v.x,v.y);
+    if(!dedans(p,40))return;
+    const rec=v.i===F.record;
+    const txt=v.somme?chFmt(v.somme):'Payout', sous=(rec?'★ RECORD · ':'')+(v.nbP>1?v.nbP+' payouts':'1 payout');
+    g.font='700 12px "Share Tech Mono",monospace';
+    const w=Math.max(g.measureText(txt).width,(g.font='600 8px sans-serif',g.measureText(sous).width))+16;
+    const h=28, x=p[0]-w/2, y=p[1]-v.z*sc-h-10;
+    const boite={x:x,y:y,w:w,h:h};
+    if(prises.some(function(b){return !(b.x+b.w<x||x+w<b.x||b.y+b.h<y||y+h<b.y)}))return;
+    prises.push(boite);
+    g.globalAlpha=v.vivant?1:.6;
+    g.shadowColor='rgba(255,200,80,.7)'; g.shadowBlur=nuit?16:10;
+    const lg=g.createLinearGradient(x,y,x,y+h);
+    lg.addColorStop(0,'#FFF1BF'); lg.addColorStop(.45,'#E2BC4A'); lg.addColorStop(1,'#8A6414');
+    g.fillStyle=lg;
+    g.beginPath();
+    if(g.roundRect)g.roundRect(x,y,w,h,4);else g.rect(x,y,w,h);
+    g.moveTo(p[0]-5,y+h); g.lineTo(p[0],y+h+6); g.lineTo(p[0]+5,y+h);
+    g.fill();
+    g.shadowBlur=0;
+    g.strokeStyle='rgba(60,40,5,.8)'; g.lineWidth=1; g.stroke();
+    // Un reflet balaie la plaque.
+    const bal=((t*.35+v.i*.17)%1.6)-.3;
+    if(bal>0&&bal<1){
+      g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+      const bx=x+w*bal, rl=g.createLinearGradient(bx-14,0,bx+14,0);
+      rl.addColorStop(0,'rgba(255,255,255,0)'); rl.addColorStop(.5,'rgba(255,255,255,.55)'); rl.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=rl; g.fillRect(bx-14,y,28,h); g.restore();
+    }
+    g.fillStyle='#1A1203'; g.textAlign='center';
+    g.font='700 12px "Share Tech Mono",monospace'; g.fillText(txt,p[0],y+13);
+    g.font='600 8px sans-serif'; g.fillStyle='#3A2A06'; g.fillText(sous,p[0],y+23);
+    g.globalAlpha=1;
+  });
+
+  // Les textes qui s'envolent : « +$1,500 ».
+  F.textes=F.textes.filter(function(o){
+    o.vie+=dt;
+    if(o.vie>=o.max)return false;
+    const p=P(o.x,o.y), f=o.vie/o.max, monte=f*70;
+    const a=f<.15?f/.15:1-Math.max(0,(f-.6)/.4);
+    const taille=o.taille*(1+.25*Math.min(1,f*4));
+    g.globalAlpha=Math.max(0,a);
+    g.textAlign='center';
+    g.font='800 '+taille.toFixed(0)+'px "Share Tech Mono",monospace';
+    g.shadowColor='rgba(255,190,60,.95)'; g.shadowBlur=22;
+    g.fillStyle='#FFF3C8'; g.fillText(o.txt,p[0],p[1]-monte);
+    g.shadowBlur=0;
+    if(o.sous){g.font='700 11px sans-serif';g.fillStyle='rgba(255,226,150,.95)';g.fillText(o.sous,p[0],p[1]-monte+16)}
+    g.globalAlpha=1;
+    return true;
+  });
+}
+
+/* Un payout qui tombe pendant la lecture du temps : explosion, onde de
+   choc, montant qui s'envole, eclair dore et secousse. */
+function mapxFxPayout(x,y,montant,nom){
+  const F=MAPXFX;
+  if(!F||!MAPX||!MAPX.anim)return;
+  mapxFxFeu(F,x,y-40,1,true);
+  setTimeout(function(){if(MAPXFX===F)mapxFxFeu(F,x-30,y-70,.8,false)},180);
+  setTimeout(function(){if(MAPXFX===F)mapxFxFeu(F,x+30,y-60,.8,false)},320);
+  for(var i=0;i<18;i++)mapxFxPiece(F,x,y-10,(Math.random()-.5)*140,-(80+Math.random()*120),1.6);
+  F.textes.push({x:x,y:y-30,txt:montant?'+'+chFmt(montant):'PAYOUT',sous:nom||'',vie:0,max:2.4,taille:26});
+  const sc=document.getElementById('mapx-scene');
+  if(sc){
+    sc.classList.remove('eclair','secousse'); void sc.offsetWidth;
+    sc.classList.add('eclair','secousse');
+    clearTimeout(mapxFxPayout.t);
+    mapxFxPayout.t=setTimeout(function(){sc.classList.remove('eclair','secousse')},700);
+  }
+  mapxSon('piece');
+}
+
+/* ── Le son : une piece qui tinte, synthetisee sur place. Coupe par defaut. */
+function mapxSonOn(){try{return localStorage.getItem('mapxSon')==='1'}catch(_){return false}}
+function mapxSon(type){
+  if(!mapxSonOn())return;
+  try{
+    const A=mapxSon.ctx||(mapxSon.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    if(A.state==='suspended')A.resume();
+    const t=A.currentTime, notes=type==='fin'?[1046.5,1318.5,1568,2093]:[1568,2093];
+    notes.forEach(function(f,i){
+      const o=A.createOscillator(), o2=A.createOscillator(), g=A.createGain(), t0=t+i*(type==='fin'?.11:.06);
+      o.type='sine'; o.frequency.value=f; o2.type='triangle'; o2.frequency.value=f*2.01;
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.09,t0+.008); g.gain.exponentialRampToValueAtTime(.0001,t0+.7);
+      o.connect(g); o2.connect(g); g.connect(A.destination);
+      o.start(t0); o2.start(t0); o.stop(t0+.75); o2.stop(t0+.75);
+    });
+  }catch(_){}
+}
+function mapxSonBascule(){
+  const on=!mapxSonOn();
+  try{localStorage.setItem('mapxSon',on?'1':'0')}catch(_){}
+  const b=document.getElementById('mapx-son');
+  if(b){b.textContent=on?'🔊':'🔈';b.classList.toggle('on',on)}
+  if(on)mapxSon('piece');
+}
+
+/* ── La nuit doree : la carte s'eteint, seul l'or brille. */
+function mapxNuit(forcer){
+  if(!MAPX)return;
+  MAPX.nuit=forcer!==undefined?!!forcer:!MAPX.nuit;
+  try{localStorage.setItem('mapxNuit',MAPX.nuit?'1':'0')}catch(_){}
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.toggle('nuit',MAPX.nuit);
+  const b=document.getElementById('mapx-lune');
+  if(b)b.classList.toggle('on',MAPX.nuit);
+  if(MAPXFX)MAPXFX.nuit=MAPX.nuit;
+  mapxFxFixe();
+}
+
+/* ── La ceremonie de l'or : la camera vole de payout en payout, dans
+   l'ordre ou ils sont tombes, puis revient au tresor sous une pluie d'or. */
+function mapxCeremonie(){
+  const M=MAPX;
+  if(!M)return;
+  if(M.ceremonie){mapxCeremonieFin();return}
+  mapxStop();
+  if(!M.live)mapxAller(M.D.N);
+  const D=M.D, iles={};
+  M.P.iles.forEach(function(il){iles[il.cle]=il});
+  const lieux={};
+  D.payouts.forEach(function(p){
+    const cle=p.compte?'c'+p.compte.i:(p.terr!==null&&iles[p.terr]?'t'+p.terr:null);
+    if(!cle)return;
+    const L=lieux[cle]||(lieux[cle]=p.compte
+      ?{x:p.compte.x,y:p.compte.y,nom:p.compte.nom,ile:D.terrs[p.compte.terr].nom,somme:0,nb:0,dates:[]}
+      :{x:iles[p.terr].x,y:iles[p.terr].y,nom:iles[p.terr].t.nom,ile:'Payout sans compte',somme:0,nb:0,dates:[]});
+    L.somme+=p.montant; L.nb++; if(p.date)L.dates.push(p.date);
+  });
+  D.liste.forEach(function(c){
+    if(c.phase==='funded'&&c.drapeau&&!c.payouts.length&&!lieux['c'+c.i])
+      lieux['c'+c.i]={x:c.x,y:c.y,nom:c.nom,ile:D.terrs[c.terr].nom,somme:0,nb:1,dates:c.drapeau!=='?'?[c.drapeau]:[]};
+  });
+  var arrets=Object.keys(lieux).map(function(k){const L=lieux[k];L.dates.sort();L.premier=L.dates[0]||'9999';return L});
+  if(!arrets.length){
+    mapxChronique([{date:D.fin,k:'f-payout',txt:'Aucun payout encore — la cérémonie attend ton premier'}]);
+    return;
+  }
+  if(arrets.length>12)arrets=arrets.sort(function(a,b){return b.somme-a.somme}).slice(0,12);
+  arrets.sort(function(a,b){return a.premier<b.premier?-1:a.premier>b.premier?1:0});
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.add('cine');
+  mapxBulle(null); mapxFocus(null);
+  M.ceremonie={arrets:arrets,i:-1,raf:0,minuteur:0};
+  const btn=document.getElementById('mapx-cer-b');
+  if(btn)btn.classList.add('on');
+  setTimeout(mapxCeremonieSuivant,500);
+}
+function mapxCeremonieSuivant(){
+  const M=MAPX, C=M&&M.ceremonie;
+  if(!C)return;
+  C.i++;
+  const svg=document.getElementById('mapx-svg'), m=svg&&svg.getScreenCTM();
+  if(!m){mapxCeremonieFin();return}
+  if(C.i>=C.arrets.length){
+    // Le retour au tresor.
+    mapxVol({x:0,y:0,k:1},1400,function(){
+      const F=MAPXFX;
+      if(F){
+        mapxFxFeu(F,0,-60,1,true);
+        setTimeout(function(){if(MAPXFX===F){mapxFxFeu(F,-90,-110,1,true);mapxFxFeu(F,90,-110,1,true)}},260);
+        for(var i=0;i<40;i++)mapxFxPiece(F,0,-20,(Math.random()-.5)*260,-(120+Math.random()*180),1.8);
+        F.pluie=3.6;
+      }
+      mapxSon('fin');
+      const t=M.tot;
+      mapxCeremoniePlaque('Le trésor de l’empire',t.pay,t.nbPay+' payout'+(t.nbPay>1?'s':'')+' · '+t.fPaye+' funded ont payé','Net '+(t.pay-t.dep>=0?'+':'')+chFmt(t.pay-t.dep),true);
+      C.minuteur=setTimeout(mapxCeremonieFin,5200);
+    });
+    return;
+  }
+  const A=C.arrets[C.i];
+  const k=Math.max(1.4,Math.min(8,2.3/m.a));
+  mapxVol({x:A.x,y:A.y,k:k},C.i?1150:1600,function(){
+    mapxFxPayout(A.x,A.y,A.somme,'');
+    mapxCeremoniePlaque('Payout '+(C.i+1)+' / '+C.arrets.length,A.somme,A.nom+' · '+A.ile,
+      (A.dates.length?mapxDateFr(A.dates[0])+(A.dates.length>1?' → '+mapxDateFr(A.dates[A.dates.length-1]):''):'')+(A.nb>1?' · '+A.nb+' payouts':''),false);
+    C.minuteur=setTimeout(mapxCeremonieSuivant,1600);
+  });
+}
+function mapxCeremoniePlaque(titre,montant,ligne,sous,fin){
+  const el=document.getElementById('mapx-cer');
+  if(!el)return;
+  el.className='mapx-cer'+(fin?' fin':'');
+  el.innerHTML='<div class="mapx-cer-t">'+esc(titre)+'</div><div class="mapx-cer-v" id="mapx-cer-v">$0</div>'
+    +'<div class="mapx-cer-l">'+esc(ligne)+'</div>'+(sous?'<div class="mapx-cer-d">'+esc(sous)+'</div>':'');
+  void el.offsetWidth; el.classList.add('on');
+  // Le montant compte jusqu'a sa valeur, comme un compteur de coffre.
+  const v=document.getElementById('mapx-cer-v'), t0=performance.now(), dur=fin?1800:900;
+  const pas=function(now){
+    if(!document.body.contains(v))return;
+    const f=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-f,3);
+    v.textContent=montant?chFmt(montant*e):'Payout';
+    if(f<1)requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+/* Un vol de camera : on s'eleve d'autant plus que le trajet est long,
+   comme un oiseau qui prend de la hauteur pour passer d'une ile a l'autre. */
+function mapxVol(cible,dur,fin){
+  const M=MAPX;
+  if(!M)return;
+  const vb=M.P.vb, cu={x:vb[0]+vb[2]/2,y:vb[1]+vb[3]/2};
+  const c0={x:(cu.x-M.x)/M.k,y:(cu.y-M.y)/M.k}, k0=M.k;
+  const c1=cible.k===1&&cible.x===0&&cible.y===0?{x:cu.x,y:cu.y}:{x:cible.x,y:cible.y}, k1=cible.k;
+  const saut=Math.min(1.3,Math.hypot(c1.x-c0.x,c1.y-c0.y)/Math.max(vb[2],vb[3])*2.4);
+  const t0=performance.now();
+  const C=M.ceremonie;
+  const pas=function(now){
+    if(MAPX!==M||(C&&M.ceremonie!==C))return;
+    const f=Math.min(1,(now-t0)/dur), e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;
+    const k=(k0+(k1-k0)*e)/(1+saut*Math.sin(Math.PI*f));
+    const cx=c0.x+(c1.x-c0.x)*e, cy=c0.y+(c1.y-c0.y)*e;
+    M.k=k; M.x=cu.x-cx*k; M.y=cu.y-cy*k;
+    mapxAppliquer();
+    if(f<1){if(C)C.raf=requestAnimationFrame(pas);else requestAnimationFrame(pas)}
+    else if(fin)fin();
+  };
+  if(C)C.raf=requestAnimationFrame(pas);else requestAnimationFrame(pas);
+}
+function mapxCeremonieFin(){
+  const M=MAPX, C=M&&M.ceremonie;
+  if(!C)return;
+  cancelAnimationFrame(C.raf); clearTimeout(C.minuteur);
+  M.ceremonie=null;
+  const sc=document.getElementById('mapx-scene');
+  if(sc)sc.classList.remove('cine');
+  const el=document.getElementById('mapx-cer');
+  if(el)el.className='mapx-cer';
+  const btn=document.getElementById('mapx-cer-b');
+  if(btn)btn.classList.remove('on');
 }
 
 function switchView(view){
