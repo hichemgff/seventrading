@@ -1429,6 +1429,109 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   padding:8px 14px;border-radius:2px;cursor:pointer;text-transform:uppercase}
 .hobj-vide button:hover{background:rgba(212,175,55,.2)}
 
+/* ═══ L'EMPIRE JEDUSOR ══════════════════════════════════════
+   Un territoire par prop firm, une cite par compte, et l'or des routes
+   qui a reellement traverse d'un territoire a l'autre. Les liaisons se
+   dessinent en SVG par-dessus, mesurees sur les boites une fois posees.
+   ════════════════════════════════════════════════════════════ */
+.emp-seg{margin-left:16px;display:inline-flex;border:1px solid var(--hud-border2);border-radius:3px;
+  overflow:hidden;vertical-align:middle}
+.emp-seg-b{background:transparent;border:0;border-left:1px solid var(--hud-border2);
+  font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:rgba(232,222,196,.5);padding:7px 13px;cursor:pointer;transition:color .18s,background .18s}
+.emp-seg-b:first-child{border-left:0}
+.emp-seg-b:hover{color:var(--gold-lit);background:rgba(212,175,55,.07)}
+.emp-seg-b.on{color:var(--gold-lit);background:rgba(212,175,55,.14)}
+
+.emp-civ{margin-bottom:24px}
+.emp-civ-age{position:relative;overflow:hidden;clip-path:var(--chamfer);padding:16px 20px;
+  box-shadow:inset 0 0 0 1px var(--hud-border2);margin-bottom:12px;
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.emp-civ-age b{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--gold-lit);white-space:nowrap}
+.emp-civ-age span{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:rgba(232,222,196,.55)}
+.emp-civ-age.or{background:linear-gradient(150deg,rgba(212,175,55,.16),rgba(0,0,0,.34) 62%)}
+.emp-civ-age.or b{color:#FFE9A8;text-shadow:0 0 18px rgba(255,222,120,.5)}
+.emp-civ-age.sombre{background:linear-gradient(150deg,rgba(229,72,77,.14),rgba(0,0,0,.34) 62%)}
+.emp-civ-age.sombre b{color:var(--red)}
+.emp-civ-age.stable{background:rgba(0,0,0,.28)}
+.emp-civ-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.emp-civ-m span{display:flex;flex-direction:column;gap:2px;padding:12px 14px;
+  background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--hud-border2);border-radius:3px}
+.emp-civ-m b{font-family:'Share Tech Mono',monospace;font-size:19px;color:var(--gold-lit)}
+.emp-civ-m em{font-style:normal;font-family:var(--font-ui);font-size:7.5px;font-weight:600;
+  letter-spacing:1.3px;text-transform:uppercase;color:rgba(232,222,196,.35)}
+
+.emp-carte{position:relative;display:flex;flex-direction:column;gap:20px}
+.emp-terr{position:relative;overflow:visible;clip-path:var(--chamfer);padding:16px 20px 18px;
+  background:linear-gradient(160deg,rgba(16,14,10,.9),rgba(6,6,6,.94));
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.16)}
+.emp-terr-h{display:flex;align-items:baseline;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.emp-terr-h b{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold-lit)}
+.emp-terr-h span{font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.4)}
+.emp-villes{display:flex;flex-wrap:wrap;gap:10px}
+.emp-ville{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:calc(64px + var(--s) * 0.5px);padding:12px 8px 9px;border-radius:3px;
+  background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px var(--hud-border2);
+  transition:transform .18s var(--e-out),box-shadow .18s var(--e-out)}
+.emp-ville:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(212,175,55,.5)}
+.emp-ville-ic{width:9px;height:9px;border-radius:50%;background:rgba(232,222,196,.25)}
+.emp-ville.active .emp-ville-ic{background:var(--gold-lit);box-shadow:0 0 9px 1px rgba(243,220,138,.7)}
+.emp-ville.passed{box-shadow:inset 0 0 0 1px rgba(63,191,127,.45)}
+.emp-ville.passed .emp-ville-ic{background:#3FBF7F;box-shadow:0 0 9px 1px rgba(63,191,127,.6)}
+.emp-ville.blown{opacity:.55;box-shadow:inset 0 0 0 1px rgba(229,72,77,.4)}
+.emp-ville.blown .emp-ville-ic{background:var(--red)}
+.emp-ville.blown::after{content:'';position:absolute;inset:0;border-radius:3px;
+  background:repeating-linear-gradient(115deg,transparent 0 7px,rgba(229,72,77,.09) 7px 8px)}
+.emp-ville b{font-family:var(--font-ui);font-size:8.5px;font-weight:600;letter-spacing:.4px;
+  color:rgba(232,222,196,.7);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.emp-ville u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:9.5px;
+  color:rgba(232,222,196,.35)}
+.emp-terr-f{display:flex;gap:12px;margin-top:13px;padding-top:11px;border-top:1px solid var(--hud-border2);
+  font-family:'Share Tech Mono',monospace;font-size:10px}
+.emp-terr-f .ok{color:#3FBF7F}
+.emp-terr-f .or{color:var(--gold-lit)}
+.emp-terr-f .ko{color:var(--red)}
+
+.emp-svg{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0}
+.emp-route{fill:none;stroke:url(#empG);stroke-linecap:round;opacity:.75}
+
+/* L'arbre genealogique : les rangs se lisent de haut en bas, l'ancetre en
+   tete, chaque generation sur sa ligne. */
+.emp-arbre-tete{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;
+  margin-bottom:26px}
+.emp-arbre{position:relative;display:flex;flex-direction:column;gap:34px;padding:6px 0}
+.emp-rang{display:flex;flex-wrap:wrap;gap:16px;align-items:center;position:relative;z-index:1}
+.emp-rang-n{flex:0 0 100%;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(212,175,55,.5);margin-bottom:-4px}
+.emp-racine{justify-content:center}
+.emp-noeud{position:relative;overflow:visible;clip-path:var(--chamfer);padding:12px 16px;
+  min-width:150px;background:linear-gradient(158deg,rgba(16,14,10,.96),rgba(6,6,6,.96));
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.18);display:flex;flex-direction:column;gap:3px}
+.emp-noeud b{font-family:var(--font-ui);font-size:10.5px;font-weight:600;color:var(--text)}
+.emp-noeud-firme{font-family:var(--font-ui);font-size:7.5px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(212,175,55,.5)}
+.emp-noeud u{text-decoration:none;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--gold-lit)}
+.emp-noeud-cap{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:8.5px;
+  color:rgba(232,222,196,.35)}
+.emp-etat{font-style:normal;font-family:var(--font-ui);font-size:7px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;align-self:flex-start;padding:1px 6px;border-radius:2px;
+  background:rgba(255,255,255,.06);color:rgba(232,222,196,.5)}
+.emp-etat.passed{background:rgba(63,191,127,.16);color:#3FBF7F}
+.emp-etat.blown{background:rgba(229,72,77,.16);color:var(--red)}
+.emp-noeud.capital{align-items:center;box-shadow:inset 0 0 0 1px var(--gold-lit);
+  background:linear-gradient(158deg,rgba(212,175,55,.16),rgba(6,6,6,.96))}
+.emp-noeud.capital b{color:var(--gold-lit);letter-spacing:1.4px;text-transform:uppercase;font-size:9.5px}
+.emp-noeud.blown{opacity:.6}
+
+@media(max-width:640px){
+  .emp-carte,.emp-arbre{gap:16px}
+  .emp-ville{width:56px}
+}
+
+
 /* Les trois grands objectifs : la meme carte que les objectifs de periode,
    mais la cible se tape a meme la ligne au lieu de se fixer ailleurs. */
 .hg-c{cursor:default}
@@ -4996,6 +5099,9 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
   <div class="nav-item" data-view="parcours" onclick="switchView('parcours')">
     <span class="nav-item-icon">✦</span> Parcours
   </div>
+  <div class="nav-item" data-view="empire" onclick="switchView('empire')">
+    <span class="nav-item-icon">♛</span> Empire
+  </div>
   <div class="nav-item" data-view="stats" onclick="switchView('stats')">
     <span class="nav-item-icon">▨</span> Statistiques
   </div>
@@ -5433,6 +5539,19 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
     <div class="section-title" style="margin-top:30px">Le simulateur de destin</div>
     <div class="st-leg">Fixe ton objectif : la date réaliste d’arrivée à ton rythme, et ce qu’il faut pour y être à temps.</div>
     <div id="pc-destin"></div>
+  </div>
+</div>
+
+<div class="view" id="view-empire">
+  <div class="container">
+    <div class="section-title">L'Empire Jedusor
+      <span class="emp-seg" id="emp-onglets">
+        <button type="button" class="emp-seg-b on" onclick="empireOnglet('carte')">Carte</button>
+        <button type="button" class="emp-seg-b" onclick="empireOnglet('arbre')">Généalogie du capital</button>
+      </span>
+    </div>
+    <div class="st-leg" id="emp-sous">Chaque prop firm est un territoire, chaque compte une cité — et l'or qui les relie raconte d'où vient ton capital.</div>
+    <div id="emp-host"></div>
   </div>
 </div>
 
@@ -8853,6 +8972,306 @@ function toggleSidebar(){setSidebar(!document.getElementById('sidebar').classLis
 function closeSidebar(){setSidebar(false)}
 
 let currentView='dashboard';
+/* ═══════════════════════════════════════════════════════════════
+   L'EMPIRE JEDUSOR — la généalogie du capital, et le territoire qu'elle dessine
+   Un compte ne nait jamais de rien : soit il est paye avec de l'argent venu
+   de l'exterieur (le capital de depart), soit il est paye avec l'argent
+   d'un payout deja touche. La file FIFO ci-dessous rejoue chaque ligne du
+   registre dans l'ordre chronologique et retrouve, pour chaque compte
+   achete, quels payouts anterieurs l'ont finance et dans quelle
+   proportion — sans qu'aucun lien n'ait jamais ete saisi a la main.
+   ════════════════════════════════════════════════════════════ */
+function empireLignage(){
+  const data=ensureAccountingShape(getUserData()||{});
+  const accs=data.accounts||{};
+  // La cle groupe (« APEX ») range les comptes ensemble ; le nom du
+  // formulaire (« Apex ») est ce qu'on affiche.
+  const firmes=firmIndex(), nomsFirme={};
+  firmes.list.forEach(function(f){nomsFirme[f.key]=f.name||f.key});
+  // Le registre nomme un compte par son nom affiche, pas toujours par sa
+  // cle : sans cette table, chaque ligne manquerait son compte.
+  const parNom={};
+  Object.keys(accs).forEach(function(n){
+    parNom[n]=n;
+    const dn=String(accs[n].displayName||'').trim();
+    if(dn&&parNom[dn]===undefined)parNom[dn]=n;
+  });
+  const resoudre=function(v){
+    const s=String(v||'').trim();
+    return parNom[s]!==undefined?parNom[s]:(accs[s]?s:'');
+  };
+
+  // Chronologie unique des deux registres : achats et payouts, dans
+  // l'ordre ou l'argent a reellement bouge.
+  const evts=[];
+  (data.accounting.expenses||[]).forEach(function(r){
+    const n=resoudre(r.account), montant=Number(r.price)||0;
+    if(n&&montant>0)evts.push({t:'achat',date:String(r.date||'').slice(0,10)||'0000-00-00',compte:n,montant:montant});
+  });
+  (data.accounting.payouts||[]).forEach(function(r){
+    const n=resoudre(r.account), montant=Number(r.amount)||0;
+    if(n&&montant>0)evts.push({t:'payout',date:String(r.date||'').slice(0,10)||'0000-00-00',compte:n,montant:montant});
+  });
+  // A egalite de date, un achat n'attend jamais un payout du meme jour :
+  // sans cet ordre, un compte semblerait finance par son propre payout.
+  evts.sort(function(a,b){
+    if(a.date!==b.date)return a.date<b.date?-1:1;
+    if(a.t!==b.t)return a.t==='achat'?-1:1;
+    return 0;
+  });
+
+  const noeuds={};
+  const noeud=function(n){
+    if(!noeuds[n]){
+      const a=accs[n]||{};
+      const tk=a.propFirm?firmGroupOf(a.propFirm):'';
+      noeuds[n]={compte:n,nom:a.displayName||n,firme:a.propFirm||'',
+        territoire:tk?(nomsFirme[tk]||a.propFirm):'—',
+        taille:Number(a.size)||0,etat:a.state||'active',
+        generation:0,parents:[],enfants:[],capitalFrais:0,recu:0};
+    }
+    return noeuds[n];
+  };
+  var file=[];   // {montant, source} — source='capital' ou une cle de compte
+  var capitalTotal=0, payoutsTotal=0;
+
+  evts.forEach(function(e){
+    if(e.t==='payout'){
+      const src=noeud(e.compte);
+      src.recu+=e.montant;
+      payoutsTotal+=e.montant;
+      file.push({montant:e.montant,source:e.compte});
+      return;
+    }
+    // Un achat consomme la file, la plus vieille part d'abord — c'est
+    // l'argent qui est arrive en premier qui repart en premier.
+    var reste=e.montant;
+    const dest=noeud(e.compte);
+    const parGen={};   // generation -> montant pris a cette generation, pour agreger les parents
+    while(reste>1e-9&&file.length){
+      const u=file[0], pris=Math.min(reste,u.montant);
+      reste-=pris; u.montant-=pris;
+      const gen=u.source==='capital'?-1:noeud(u.source).generation;
+      if(!parGen[u.source])parGen[u.source]={source:u.source,montant:0,generation:gen};
+      parGen[u.source].montant+=pris;
+      if(u.montant<=1e-9)file.shift();
+    }
+    if(reste>1e-9){
+      capitalTotal+=reste; dest.capitalFrais+=reste;
+      if(!parGen.capital)parGen.capital={source:'capital',montant:0,generation:-1};
+      parGen.capital.montant+=reste;
+    }
+    const parents=Object.values(parGen).filter(function(p){return p.montant>1e-6});
+    dest.parents=dest.parents.concat(parents.map(function(p){
+      return {source:p.source,montant:p.montant,pct:p.montant/e.montant*100};
+    }));
+    dest.generation=Math.max(dest.generation,1+Math.max.apply(null,parents.map(function(p){return p.generation})));
+    parents.forEach(function(p){
+      if(p.source==='capital')return;
+      noeud(p.source).enfants.push({compte:e.compte,montant:p.montant,pct:p.montant/e.montant*100});
+    });
+  });
+
+  const liste=Object.keys(noeuds).map(function(n){return noeuds[n]});
+  const generations=liste.length?Math.max.apply(null,liste.map(function(x){return x.generation}))+1:0;
+  return {noeuds:noeuds,liste:liste,generations:generations,
+    capitalTotal:capitalTotal,payoutsTotal:payoutsTotal,
+    multiplicateur:capitalTotal>0?payoutsTotal/capitalTotal:null};
+}
+
+var empireVue='carte';
+function empireOnglet(v){
+  empireVue=v;
+  document.querySelectorAll('#emp-onglets .emp-seg-b').forEach(function(b,i){
+    b.classList.toggle('on',(i===0)===(v==='carte'));
+  });
+  setTxt('emp-sous',v==='carte'
+    ?'Chaque prop firm est un territoire, chaque compte une cit\u00e9 \u2014 et l\u2019or qui les relie raconte d\u2019o\u00f9 vient ton capital.'
+    :'Ton tout premier dollar risqu\u00e9 est l\u2019anc\u00eatre ; chaque compte achet\u00e9 avec un payout devient une branche.');
+  renderEmpire();
+}
+function renderEmpire(){
+  const host=document.getElementById('emp-host');
+  if(!host)return;
+  const L=empireLignage();
+  if(!L.liste.length){
+    host.innerHTML='<div class="st-vide">Aucun compte achet\u00e9 pour l\u2019instant \u2014 l\u2019empire nait avec ton premier compte</div>';
+    return;
+  }
+  if(empireVue==='arbre')renderGenealogie(L,host);
+  else renderCarteEmpire(L,host);
+}
+
+/* Les racines partagees par les deux vues : un identifiant sur, un
+   accrochage aux notes du compte pour l'etat de son sort. */
+function empireIds(L){
+  const ids={}; var i=0;
+  Object.keys(L.noeuds).forEach(function(n){ids[n]='emp-n'+(i++)});
+  return ids;
+}
+function empireEtatTxt(e){
+  return e==='passed'?'valid\u00e9':e==='blown'?'cram\u00e9':'actif';
+}
+/* Les liaisons se dessinent apres coup, une fois les boites reellement
+   posees dans la page — meme principe que les etiquettes des graphiques :
+   mesurer un element hors ecran ne donnerait que des rectangles nuls. */
+function empireRelier(host,liens){
+  const old=host.querySelector('.emp-svg'); if(old)old.remove();
+  if(!liens.length)return;
+  const rH=host.getBoundingClientRect();
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('class','emp-svg');
+  svg.setAttribute('width',rH.width); svg.setAttribute('height',rH.height);
+  var chemins='';
+  liens.forEach(function(l){
+    const a=document.getElementById(l.de), b=document.getElementById(l.a);
+    if(!a||!b)return;
+    const rA=a.getBoundingClientRect(), rB=b.getBoundingClientRect();
+    const x1=rA.left-rH.left+rA.width/2, y1=rA.bottom-rH.top;
+    const x2=rB.left-rH.left+rB.width/2, y2=rB.top-rH.top;
+    const midY=(y1+y2)/2;
+    chemins+='<path class="emp-route" d="M'+x1+' '+y1+' C '+x1+' '+midY+', '+x2+' '+midY+', '+x2+' '+y2
+      +'" stroke-width="'+Math.max(1,Math.min(7,l.poids)).toFixed(1)+'"/>';
+  });
+  svg.innerHTML='<defs><linearGradient id="empG" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0%" stop-color="'+CH_IN+'" stop-opacity=".85"/>'
+    +'<stop offset="100%" stop-color="'+CH_IN+'" stop-opacity=".15"/></linearGradient></defs>'+chemins;
+  host.style.position='relative';
+  host.appendChild(svg);
+}
+
+/* ── La carte : chaque prop firm un territoire, chaque compte une cite. */
+function renderCarteEmpire(L,host){
+  const ids=empireIds(L);
+  const S=(function(){try{return statsCalc()}catch(_){return null}})();
+  const T=ensureTrophShape(getUserData()||{});
+  const territoires={};
+  L.liste.forEach(function(n){
+    const k=n.territoire||'\u2014';
+    (territoires[k]=territoires[k]||[]).push(n);
+  });
+  const cles=Object.keys(territoires).sort(function(a,b){
+    const va=territoires[a].reduce(function(s,n){return s+n.taille},0);
+    const vb=territoires[b].reduce(function(s,n){return s+n.taille},0);
+    return vb-va;
+  });
+  const maxTaille=Math.max(1,...L.liste.map(function(n){return n.taille}));
+
+  // ── La civilisation : ce que l'empire vit en ce moment.
+  const population=L.liste.filter(function(n){return n.etat==='active'}).length;
+  var age={titre:'\u00c2ge stable',cls:'stable',
+    txt:'Le territoire tient sa ligne, ni conqu\u00eate ni recul notable.'};
+  if(S&&S.equity){
+    const dd=S.equity.dd;
+    if(dd&&!dd.resorbe&&dd.mt>0&&S.equity.sommet>0&&dd.mt/S.equity.sommet>=0.15){
+      age={titre:'\u00c2ge sombre',cls:'sombre',
+        txt:'Une retraite de '+chFmt(-dd.mt)+' depuis le sommet, toujours ouverte.'};
+    }else{
+      const c=S.equity.courbe||[], n=c.length;
+      if(n>=5){
+        const recent=c.slice(-5), gain=recent[recent.length-1].v-recent[0].v;
+        if(gain>0&&recent.every(function(pt,i){return i===0||pt.v>=recent[i-1].v-1e-6}))
+          age={titre:'\u00c2ge d\u2019or',cls:'or',
+            txt:'Cinq derni\u00e8res journ\u00e9es en hausse continue : '+chFmt(gain)+'.'};
+      }
+    }
+  }
+  const monuments=Object.keys(T).length;
+
+  var h='<div class="emp-civ">'
+    +'<div class="emp-civ-age '+age.cls+'"><b>'+age.titre+'</b><span>'+age.txt+'</span></div>'
+    +'<div class="emp-civ-m"><span><b>'+population+'</b>population<em>comptes actifs</em></span>'
+      +'<span><b>'+cles.length+'</b>territoires<em>prop firms</em></span>'
+      +'<span><b>'+monuments+'</b>monuments<em>succ\u00e8s b\u00e2tis</em></span>'
+      +'<span><b>'+(L.multiplicateur==null?'\u2014':'\u00d7'+(Math.round(L.multiplicateur*10)/10))+'</b>multiplicateur<em>payouts / capital</em></span>'
+    +'</div></div>';
+
+  h+='<div class="emp-carte">'+cles.map(function(k){
+    const l=territoires[k], val=l.reduce(function(s,n){return s+n.taille},0);
+    const actifs=l.filter(function(n){return n.etat==='active'}).length;
+    const valides=l.filter(function(n){return n.etat==='passed'}).length;
+    const cranes=l.filter(function(n){return n.etat==='blown'}).length;
+    return '<section class="emp-terr">'
+      +'<div class="emp-terr-h"><b>'+esc(k)+'</b><span>$'+Math.round(val/1000)+'K de parc \u00b7 '+l.length+' cit\u00e9'+(l.length>1?'s':'')+'</span></div>'
+      +'<div class="emp-villes">'+l.map(function(n){
+        const pct=Math.max(14,Math.sqrt(n.taille/maxTaille)*100);
+        return '<div id="'+ids[n.compte]+'" class="emp-ville '+n.etat+'" style="--s:'+pct.toFixed(0)+'%" '
+          +'title="'+esc(n.nom)+' \u00b7 '+empireEtatTxt(n.etat)+'">'
+          +'<i class="emp-ville-ic"></i><b>'+esc(n.nom)+'</b><u>'+(n.taille?'$'+Math.round(n.taille/1000)+'K':'')+'</u></div>';
+      }).join('')+'</div>'
+      +'<div class="emp-terr-f"><span class="ok">'+actifs+' actif'+(actifs>1?'s':'')+'</span>'
+        +'<span class="or">'+valides+' valid\u00e9'+(valides>1?'s':'')+'</span>'
+        +'<span class="ko">'+cranes+' cram\u00e9'+(cranes>1?'s':'')+'</span></div>'
+      +'</section>';
+  }).join('')+'</div>';
+
+  host.innerHTML=h;
+
+  // Les routes : l'or qui a traverse d'un territoire a l'autre.
+  const routes={};
+  L.liste.forEach(function(n){
+    n.parents.forEach(function(p){
+      if(p.source==='capital')return;
+      const src=L.noeuds[p.source]; if(!src)return;
+      if(src.territoire===n.territoire)return;
+      const cle=[ids[p.source],ids[n.compte]].join('>');
+      if(!routes[cle])routes[cle]={de:ids[p.source],a:ids[n.compte],poids:0};
+      routes[cle].poids+=p.montant;
+    });
+  });
+  const maxRoute=Math.max(1,...Object.values(routes).map(function(r){return r.poids}));
+  empireRelier(host,Object.values(routes).map(function(r){return {de:r.de,a:r.a,poids:r.poids/maxRoute*6+1}}));
+}
+
+/* ── L'arbre : ton premier dollar risque est l'ancetre, chaque compte
+   achete avec un payout en est une branche. */
+function renderGenealogie(L,host){
+  const ids=empireIds(L);
+  const rangs={};
+  L.liste.forEach(function(n){(rangs[n.generation]=rangs[n.generation]||[]).push(n)});
+  const ordre=Object.keys(rangs).map(Number).sort(function(a,b){return a-b});
+
+  var h='<div class="emp-arbre-tete">'
+    +'<div class="hobj-c"><div class="hobj-t">Capital de d\u00e9part</div>'
+      +'<div class="hobj-v">'+chFmt(L.capitalTotal)+'</div></div>'
+    +'<div class="hobj-c"><div class="hobj-t">Payouts engendr\u00e9s</div>'
+      +'<div class="hobj-v">'+chFmt(L.payoutsTotal)+'</div></div>'
+    +'<div class="hobj-c"><div class="hobj-t">Multiplicateur</div>'
+      +'<div class="hobj-v">'+(L.multiplicateur==null?'\u2014':'\u00d7'+(Math.round(L.multiplicateur*10)/10))+'</div></div>'
+    +'<div class="hobj-c"><div class="hobj-t">G\u00e9n\u00e9rations</div>'
+      +'<div class="hobj-v">'+L.generations+'</div></div>'
+    +'</div>';
+
+  h+='<div class="emp-arbre">';
+  h+='<div class="emp-rang emp-racine"><div id="emp-root" class="emp-noeud capital">'
+    +'<b>Capital de d\u00e9part</b><u>'+chFmt(L.capitalTotal)+'</u></div></div>';
+  ordre.forEach(function(g){
+    h+='<div class="emp-rang"><span class="emp-rang-n">G\u00e9n\u00e9ration '+(g+1)+'</span>'
+      +rangs[g].map(function(n){
+        const capMarque=n.capitalFrais>1e-6&&n.parents.length>1;
+        return '<div id="'+ids[n.compte]+'" class="emp-noeud '+n.etat+'">'
+          +'<b>'+esc(n.nom)+'</b>'
+          +'<span class="emp-noeud-firme">'+esc(n.territoire||'\u2014')+'</span>'
+          +'<u>'+(n.recu?chFmt(n.recu)+' re\u00e7u':'\u2014')+'</u>'
+          +'<em class="emp-etat '+n.etat+'">'+empireEtatTxt(n.etat)+'</em>'
+          +(capMarque?'<i class="emp-noeud-cap">+'+chFmt(n.capitalFrais)+' de capital frais</i>':'')
+          +'</div>';
+      }).join('')+'</div>';
+  });
+  h+='</div>';
+  host.innerHTML=h;
+
+  const liens=[];
+  L.liste.forEach(function(n){
+    n.parents.forEach(function(p){
+      const de=p.source==='capital'?'emp-root':ids[p.source];
+      liens.push({de:de,a:ids[n.compte],poids:Math.max(1,p.pct/100*6)});
+    });
+  });
+  empireRelier(host,liens);
+}
+
 function switchView(view){
   currentView=view;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
@@ -8884,6 +9303,7 @@ function switchView(view){
     renderAdmin();
   }
   else if(view==='parcours')renderParcours();
+  else if(view==='empire'){empireVue='carte';renderEmpire()}
   else if(view==='commu'){
     soc.posts=null;soc.public=null;soc.signaux=null;soc.partage=null;soc.erreur='';
     renderCommu();
