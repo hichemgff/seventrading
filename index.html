@@ -1479,6 +1479,13 @@ body.mapx-verrou{overflow:hidden}
 .mapx-rempart{fill:rgba(88,196,220,.04);stroke:rgba(88,196,220,.38);stroke-width:1.3;stroke-dasharray:5 3}
 .mapx-ile{transition:opacity .4s}
 .mapx-ile.brume{opacity:.22}
+.mapx-ile.vierge{opacity:.9}
+.mapx-ile.vierge .mapx-lueur{opacity:0}
+.mapx-ile.vierge .mapx-terre{fill:rgba(24,30,30,.9);stroke:rgba(232,222,196,.45);stroke-width:1.3;stroke-dasharray:7 5}
+.mapx-ile.vierge .mapx-topo{stroke:rgba(232,222,196,.07)}
+.mapx-incog{font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.08em;fill:rgba(232,222,196,.42);
+  text-anchor:middle;pointer-events:none}
+.mapx-nom.vierge .mapx-nom-t{fill:rgba(232,222,196,.55)}
 .mapx-scene.foc .mapx-ile:not(.on){opacity:.4}
 .mapx-scene.foc .mapx-rg:not(.on){opacity:.07}
 .mapx-rg{transition:opacity .25s}
@@ -1591,6 +1598,8 @@ body.mapx-verrou{overflow:hidden}
 .mapx-tt-s{margin-top:3px;font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1.2px;
   text-transform:uppercase;color:rgba(212,175,55,.55)}
 .mapx-tt-e{margin-top:7px;font-family:var(--font-ui);font-size:9px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.mapx-tt-d{margin-top:5px;font-family:var(--font-ui);font-size:8.5px;color:rgba(232,222,196,.45);font-style:italic}
+.mapx-tt-p{margin:8px 0 0;font-family:var(--font-ui);font-size:10px;line-height:1.45;color:rgba(232,222,196,.6)}
 .mapx-tt dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
 .mapx-tt dt{font-family:var(--font-ui);font-size:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
   color:rgba(232,222,196,.38);padding-top:2px}
@@ -9109,12 +9118,23 @@ function mapxDonnees(){
   const terrs={};
   // La cle groupe (« APEX ») range les comptes ensemble ; le nom du
   // formulaire (« Apex ») est ce qu'on affiche.
+  const brute=function(v){const s=String(v||'').trim();return /^[\s—–\-?]*$/.test(s)?'':s};
   const terr=function(firme){
-    const f=String(firme||'').trim();
-    const k=(f&&f!=='—')?(firmGroupOf(f)||f.toUpperCase()):'';
-    if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||f):'Terres sans bannière',comptes:[],payouts:[],depenses:[]};
+    const f=brute(firme);
+    const k=f?(firmGroupOf(f)||firmKey(f)):'';
+    if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||f):'Terres sans bannière',comptes:[],payouts:[],depenses:[],offres:[]};
     return k;
   };
+  // Toutes les enseignes de Gestion Prop Firms sont sur la carte, meme
+  // celles ou aucun compte n'a encore ete ouvert : des terres vierges.
+  var catalogue={};
+  try{catalogue=ensureSimShape(data).catalogue||{}}catch(_){}
+  Object.keys(catalogue).forEach(function(k){
+    const g=catalogue[k]||{};
+    if(!brute(g.nom))return;
+    const t=terrs[terr(g.nom)];
+    (g.offres||[]).forEach(function(o){if(Number(o.taille)>0)t.offres.push({taille:Number(o.taille),prix:Number(o.prix)||0})});
+  });
   // Le registre nomme un compte par son nom affiche, pas toujours par sa cle.
   const parNom={};
   Object.keys(accs).forEach(function(n){
@@ -9124,12 +9144,53 @@ function mapxDonnees(){
   });
   const resoudre=function(v){const s=String(v||'').trim();return s&&parNom[s]!==undefined?parNom[s]:''};
 
+  /* La prop firm d'un compte qui n'en porte pas (« — » ou vide, souvent
+     apres un import) se retrouve dans ce qu'on sait deja de lui, du plus
+     sur au moins sur : une ligne du registre qui le nomme, son challenge
+     d'origine ou le funded qu'il a fait naitre, puis son propre nom
+     (« LUCID-50K-C », « Trade Day 50K »). */
+  const firmeDe={}, deduite={};
+  Object.keys(accs).forEach(function(n){const f=brute((accs[n]||{}).propFirm);if(f)firmeDe[n]=f});
+  (data.accounting.expenses||[]).concat(data.accounting.payouts||[]).forEach(function(r){
+    const n=resoudre(r.account), f=brute(r.propfirm);
+    if(n&&f&&!firmeDe[n]){firmeDe[n]=f;deduite[n]='registre'}
+  });
+  const parLignee=function(){
+    Object.keys(accs).forEach(function(n){
+      const src=String((accs[n]||{}).sourceChallengeName||'');
+      if(!src||!accs[src])return;
+      if(!firmeDe[n]&&firmeDe[src]){firmeDe[n]=firmeDe[src];deduite[n]='lignée'}
+      if(!firmeDe[src]&&firmeDe[n]){firmeDe[src]=firmeDe[n];deduite[src]='lignée'}
+    });
+  };
+  parLignee();
+  const connues={};
+  firmCatalog().concat(Object.keys(catalogue).map(function(k){return (catalogue[k]||{}).nom}),
+    Object.keys(firmeDe).map(function(n){return firmeDe[n]})).forEach(function(v){
+    const f=brute(v), k=firmKey(f);
+    if(k.length>=3&&!connues[k])connues[k]=f;
+  });
+  // Les sigles d'usage, reconnus seulement en tete du nom.
+  const sigles={TPT:'Take Profit Trader',MFFU:'My Funded Futures',MFF:'My Funded Futures'};
+  Object.keys(accs).forEach(function(n){
+    if(firmeDe[n])return;
+    const K=firmKey(n+'|'+((accs[n]||{}).displayName||''));
+    var best='';
+    Object.keys(connues).forEach(function(k){if(K.indexOf(k)>=0&&k.length>best.length)best=k});
+    if(best){firmeDe[n]=connues[best];deduite[n]='nom';return}
+    const K0=firmKey(n), K1=firmKey((accs[n]||{}).displayName||'');
+    Object.keys(sigles).forEach(function(sg){
+      if(!firmeDe[n]&&(K0.indexOf(sg)===0||K1.indexOf(sg)===0)){firmeDe[n]=sigles[sg];deduite[n]='nom'}
+    });
+  });
+  parLignee();
+
   const liste=[], parCle={};
   Object.keys(accs).forEach(function(n){
     const a=accs[n]||{};
     const phase=a.phase==='funded'?'funded':'challenge';
     const jours=((a[phase]||{}).days)||[];
-    const c={i:liste.length,cle:n,nom:String(a.displayName||n),terr:terr(a.propFirm),
+    const c={i:liste.length,cle:n,nom:String(a.displayName||n),terr:terr(firmeDe[n]),deduite:deduite[n]||'',
       taille:Number(a.size)||0,phase:phase,
       // Un funded n'a pas d'etat « valide » : il est en vie ou il est tombe.
       etat:a.state==='blown'?'blown':(phase==='challenge'&&a.state==='passed'?'passed':'active'),
@@ -9153,8 +9214,16 @@ function mapxDonnees(){
     // Un payout note sous le nom du challenge revient au funded qui en est ne.
     if(c&&c.phase==='challenge'){tk=c.terr;c=c.enfant?parCle[c.enfant]:null}
     if(c)tk=c.terr;
-    else if(tk===null&&String(r.propfirm||'').trim())tk=terr(r.propfirm);
-    const p={date:mapxJour(r.date),montant:m,compte:c,terr:tk};
+    else if(tk===null&&brute(r.propfirm))tk=terr(r.propfirm);
+    const p={date:mapxJour(r.date),montant:m,compte:c,terr:tk,devine:false};
+    // Un payout sans compte, sur une ile ou un seul funded vivait ce
+    // jour-la : c'est forcement lui qui a paye.
+    if(!c&&tk!==null&&p.date){
+      const vivants=terrs[tk].comptes.filter(function(f){
+        return f.phase==='funded'&&(!f.ne||f.ne<=p.date)&&!(f.crameLe&&f.crameLe<p.date);
+      });
+      if(vivants.length===1){c=vivants[0];p.compte=c;p.devine=true}
+    }
     payouts.push(p);
     if(c)c.payouts.push(p);
     if(tk!==null)terrs[tk].payouts.push(p);
@@ -9170,7 +9239,7 @@ function mapxDonnees(){
     if(!(m>0))return;
     var tk=null;
     if(c)tk=c.terr;
-    else if(String(r.propfirm||'').trim())tk=terr(r.propfirm);
+    else if(brute(r.propfirm))tk=terr(r.propfirm);
     const e={date:mapxJour(r.date),montant:m,compte:c,terr:tk};
     depenses.push(e);
     if(c)c.depense+=m;
@@ -9219,6 +9288,9 @@ function mapxEtat(c,T,live){
   return {k:k,nbP:nbP,somme:somme};
 }
 
+// Une ile vierge : une enseigne du catalogue ou rien ne s'est jamais passe.
+function mapxVierge(il){return !il.t.comptes.length&&!il.t.payouts.length&&!il.t.depenses.length}
+
 /* ── Le plan : les iles en spirale autour du tresor, les plus peuplees
    au plus pres ; dans chaque ile, les funded au coeur et les challenges
    sur la frontiere. */
@@ -9235,7 +9307,7 @@ function mapxPlan(D,portrait){
   const iles=[];
   cles.forEach(function(k,i){
     const t=D.terrs[k], n=t.comptes.length;
-    const il={cle:k,t:t,R:n?58+32*Math.sqrt(n):46,seed:mapxHash(k||'~'),x:0,y:0,rs:0};
+    const il={cle:k,t:t,R:n?58+32*Math.sqrt(n):62,seed:mapxHash(k||'~'),x:0,y:0,rs:0};
     const rnd=mapxAlea(il.seed);
     il.rot=rnd()*6.2832;
     var ang=i*GA+rnd()*0.5, d=(TR+il.R)*1.3+30;
@@ -9437,6 +9509,7 @@ function renderEmpire(){
       +'<path class="mapx-topo" d="'+mapxCote(il,.8)+'"/>'
       +'<path class="mapx-topo" d="'+mapxCote(il,.56)+'"/>'
       +(il.rs?'<circle class="mapx-rempart" cx="'+il.x.toFixed(1)+'" cy="'+il.y.toFixed(1)+'" r="'+il.rs.toFixed(1)+'"/>':'')
+      +(mapxVierge(il)?'<text class="mapx-incog" x="'+il.x.toFixed(1)+'" y="'+(il.y+4).toFixed(1)+'">Terra incognita</text>':'')
       +'</g>';
   });
   const mers='<text class="mapx-mer" x="'+(vb[0]+W*.1).toFixed(0)+'" y="'+(vb[1]+H*.1).toFixed(0)+'">Mer des Drawdowns</text>'
@@ -9596,19 +9669,19 @@ function mapxDessiner(){
   var noms='';
   P.iles.forEach(function(il,i){
     const a=agg[i], fs=Math.max(13,Math.min(24,9+il.R*.055));
-    const vide=!(a.nb||a.pay||a.dep);
+    const vide=!(a.nb||a.pay||a.dep), vierge=mapxVierge(il);
     const larg=il.t.nom.length*fs*.72;
-    noms+='<g class="mapx-nom'+(vide?' brume':'')+'" data-t="'+i+'" transform="translate('+q(il.x)+' '+q(il.y+il.R*1.2+fs*.6)+')">'
+    noms+='<g class="mapx-nom'+(vierge?' vierge':vide?' brume':'')+'" data-t="'+i+'" transform="translate('+q(il.x)+' '+q(il.y+il.R*1.2+fs*.6)+')">'
       +(i===capitale?'<use href="#mapx-s-couronne" x="'+q(-larg/2-26)+'" y="'+q(-fs*.95)+'" width="20" height="20"/>':'')
       +'<text class="mapx-nom-t" style="font-size:'+fs.toFixed(0)+'px">'+esc(il.t.nom)+'</text>'
       +'<text class="mapx-nom-s" y="'+q(fs*.95)+'" style="font-size:'+(fs*.58).toFixed(1)+'px">'
-        +a.nb+' cité'+(a.nb>1?'s':'')+' · '+(a.pay?chFmt(a.pay)+' de payouts':'aucun payout')+'</text></g>';
+        +(vierge?'jamais conquise':vide?'pas encore conquise':a.nb+' cité'+(a.nb>1?'s':'')+' · '+(a.pay?chFmt(a.pay)+' de payouts':'aucun payout'))+'</text></g>';
   });
   document.getElementById('mapx-noms').innerHTML=noms;
 
   document.querySelectorAll('#mapx-svg .mapx-ile').forEach(function(g){
     const a=agg[+g.dataset.t], net=a.pay-a.dep;
-    g.setAttribute('class','mapx-ile '+(!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre'));
+    g.setAttribute('class','mapx-ile '+(mapxVierge(P.iles[+g.dataset.t])?'vierge':!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre'));
   });
 
   const net=tot.pay-tot.dep;
@@ -9640,7 +9713,7 @@ function mapxBilan(){
       +'<span style="--c:'+(net>=0?'#3FBF7F':'#E5484D')+'"><b>'+chFmt(net)+'</b>net</span></div>'
       +'<p>Multiplicateur <b>'+(t.dep?'×'+(Math.round(t.pay/t.dep*10)/10):'—')+'</b> · '+t.nbPay+' payout'+(t.nbPay>1?'s':'')+'</p></div>'
     +'<div class="mapx-b age '+M.age.cls+'"><h4>'+M.age.titre+'</h4><p class="mapx-age-t">'+M.age.txt+'</p>'
-      +'<p>Population <b>'+pop+'</b> · monuments <b>'+M.monuments+'</b></p></div>';
+      +'<p>Population <b>'+pop+'</b> · îles conquises <b>'+M.agg.filter(function(a,i){return a.nb>0&&M.P.iles[i].cle!==''}).length+'/'+M.P.iles.filter(function(il){return il.cle!==''}).length+'</b></p></div>';
 }
 
 /* ── Les bulles : au survol a la souris, epinglees au toucher. */
@@ -9653,6 +9726,7 @@ function mapxBulleHTML(sel){
     const src=c.source&&D.parCle[c.source], enf=c.enfant&&D.parCle[c.enfant];
     return '<div class="mapx-tt-h" style="color:'+MAPX_COUL[e.k]+'"><svg viewBox="-12 -12 24 24"><use href="#mapx-s-'+MAPX_SYM[e.k]+'"/></svg><b>'+esc(c.nom)+'</b></div>'
       +'<div class="mapx-tt-s">'+esc(D.terrs[c.terr].nom)+' · '+(c.taille?mapxK(c.taille):'—')+' · '+(c.phase==='funded'?'Funded':'Challenge')+'</div>'
+      +(c.deduite?'<div class="mapx-tt-d">Prop firm absente de la fiche, déduite '+({registre:'du registre',lignée:'de sa lignée challenge ↔ funded',nom:'de son nom'})[c.deduite]+'</div>':'')
       +'<div class="mapx-tt-e" style="color:'+MAPX_COUL[e.k]+'">'+MAPX_TXT[e.k]+'</div>'
       +'<dl><dt>P&amp;L</dt><dd class="'+(c.pl>=0?'up':'down')+'">'+chFmt(c.pl)+'</dd>'
       +(c.phase==='funded'?'<dt>Payouts</dt><dd>'+(e.nbP?e.nbP+(e.somme?' · '+chFmt(e.somme):''):'aucun')+'</dd>':'')
@@ -9666,14 +9740,22 @@ function mapxBulleHTML(sel){
   }
   if(sel.t!==undefined){
     const il=M.P.iles[sel.t], a=M.agg[sel.t], net=a.pay-a.dep;
+    const tailles={};
+    il.t.offres.forEach(function(o){if(!tailles[o.taille]||(o.prix&&o.prix<tailles[o.taille]))tailles[o.taille]=o.prix||tailles[o.taille]||0});
+    const ts=Object.keys(tailles).map(Number).sort(function(x,y){return x-y});
+    const offres=ts.length?'<dt>Catalogue</dt><dd>'+ts.map(function(t){return mapxK(t)+(tailles[t]?' $'+Math.round(tailles[t]):'')}).join(' · ')+'</dd>':'';
+    if(mapxVierge(il))return '<div class="mapx-tt-h"><b>'+esc(il.t.nom)+'</b></div>'
+      +'<div class="mapx-tt-s">Terre vierge — jamais conquise</div>'
+      +'<dl>'+(offres||'<dt>Catalogue</dt><dd>—</dd>')+'</dl>'
+      +'<p class="mapx-tt-p">Aucun compte ouvert ici pour l’instant. Le premier challenge y plantera sa tente.</p>';
     return '<div class="mapx-tt-h"><b>'+esc(il.t.nom)+'</b></div>'
-      +'<div class="mapx-tt-s">'+a.nb+' cité'+(a.nb>1?'s':'')+'</div>'
+      +'<div class="mapx-tt-s">'+(a.nb?a.nb+' cité'+(a.nb>1?'s':''):'Pas encore conquise à cette date')+'</div>'
       +'<dl><dt>Challenges</dt><dd>'+a['c-actif']+' en cours · '+a['c-valide']+' validé'+(a['c-valide']>1?'s':'')+' · '+a['c-crame']+' cramé'+(a['c-crame']>1?'s':'')+'</dd>'
       +'<dt>Conquête</dt><dd>'+((a['c-valide']+a['c-crame'])?Math.round(a['c-valide']/(a['c-valide']+a['c-crame'])*100)+'%':'—')+'</dd>'
       +'<dt>Funded</dt><dd>'+a['f-actif']+' en cours · '+a['f-payout']+' payé'+(a['f-payout']>1?'s':'')+' · '+a['f-crame']+' cramé'+(a['f-crame']>1?'s':'')+'</dd>'
       +'<dt>Payouts</dt><dd class="or">'+chFmt(a.pay)+(a.nbPay?' ('+a.nbPay+')':'')+'</dd>'
       +'<dt>Achats</dt><dd class="down">'+chFmt(a.dep)+'</dd>'
-      +'<dt>Net</dt><dd class="'+(net>=0?'up':'down')+'">'+chFmt(net)+'</dd></dl>';
+      +'<dt>Net</dt><dd class="'+(net>=0?'up':'down')+'">'+chFmt(net)+'</dd>'+offres+'</dl>';
   }
   const t=M.tot, net=t.pay-t.dep;
   return '<div class="mapx-tt-h" style="color:#FFD45E"><b>Le trésor</b></div>'
