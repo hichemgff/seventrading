@@ -1428,6 +1428,16 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
   color:var(--gold-lit);font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.6px;
   padding:8px 14px;border-radius:2px;cursor:pointer;text-transform:uppercase}
 .hobj-vide button:hover{background:rgba(212,175,55,.2)}
+
+/* Les trois grands objectifs : la meme carte que les objectifs de periode,
+   mais la cible se tape a meme la ligne au lieu de se fixer ailleurs. */
+.hg-c{cursor:default}
+.hg-in{width:74px;background:transparent;border:0;border-bottom:1px dashed rgba(212,175,55,.4);
+  font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);text-align:right;
+  padding:0 2px 1px;outline:none;transition:border-color .18s,color .18s}
+.hg-in:hover{border-bottom-color:rgba(212,175,55,.75);color:rgba(232,222,196,.75)}
+.hg-in:focus{border-bottom-color:var(--gold-lit);color:var(--gold-lit)}
+.hg-in::-webkit-outer-spin-button,.hg-in::-webkit-inner-spin-button{opacity:.35}
 .sec-go{margin-left:auto;background:transparent;border:1px solid var(--hud-border2);
   color:rgba(232,222,196,.5);font-family:var(--font-ui);font-size:8.5px;font-weight:600;
   letter-spacing:1.6px;padding:6px 11px;border-radius:2px;cursor:pointer;text-transform:uppercase;
@@ -5087,6 +5097,11 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
         <div id="h-ech"></div>
       </div>
     </div>
+
+    <!-- Trois caps, poses une fois et suivis pour toujours : ils ne
+         regardent aucune periode, contrairement au reste de l'accueil. -->
+    <div class="section-title">Grands Objectifs</div>
+    <div class="hobj hg-grid" id="h-milestones"></div>
 
     <!-- La période que lit tout l'accueil : les jalons, l'argent réel, le flux. -->
     <div class="hfil">
@@ -16417,6 +16432,11 @@ function renderHome(){
 
   // ─── Argent réel ───
   const expT=data.accounting.expenses, payT=data.accounting.payouts;
+  // Les trois grands objectifs ne se filtrent jamais par periode : un cap
+  // se vise sur toute la carriere, pas sur la semaine affichee a l'ecran.
+  const tot0=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
+  const payPAll=tot0(payT,'amount'), depPAll=tot0(expT,'price'), netPAll=payPAll-depPAll;
+  renderHomeMilestones(payPAll,netPAll,active.length);
   const exp=expT.filter(function(x){return homeDansRange(x.date,R)});
   const pay=payT.filter(function(x){return homeDansRange(x.date,R)});
   const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
@@ -16455,6 +16475,43 @@ function renderHome(){
 function renderHomeGoals(){
   hobjBloc('week','h-objw','h-objw-count');
   hobjBloc('month','h-obj','h-obj-count');
+}
+/* Trois caps de carriere, independants de toute periode : le payout total
+   encaisse, le net global, et le nombre de comptes actifs a atteindre. Se
+   fixer un objectif est un geste sur la cible, pas une nouvelle donnee a
+   ressaisir : on tape le chiffre directement dans le champ. */
+async function setHomeMilestone(cle,v){
+  const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  if(!data.homeMilestones)data.homeMilestones={};
+  data.homeMilestones[cle]=Math.max(0,parseFloat(v)||0);
+  await saveUserData(data);
+  renderHome();
+}
+function renderHomeMilestones(payPAll,netPAll,nbActifs){
+  const host=document.getElementById('h-milestones');
+  if(!host)return;
+  const HM=(getUserData()||{}).homeMilestones||{};
+  const carte=function(cle,titre,val,cible,fmt,pas){
+    const c=Math.max(0,Number(cible)||0);
+    const pct=c>0?Math.max(0,Math.min(100,val/c*100)):0;
+    const fait=c>0&&val>=c;
+    return '<div class="hobj-c hg-c'+(fait?' done':'')+'">'
+      +'<div class="hobj-t">'+esc(titre)+'</div>'
+      +'<div class="hobj-v">'+fmt(val)+'<em> / </em>'
+        +'<input class="hg-in" type="number" min="0" step="'+(pas||1)+'" value="'+(c||'')+'" placeholder="0" '
+          +'onclick="event.stopPropagation()" onchange="setHomeMilestone(\''+cle+'\',this.value)"/>'
+      +'</div>'
+      +'<div class="hobj-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'
+      +'<div class="hobj-m"><span>'+(c>0?Math.round(pct)+' %':'\u2014')+'</span><span>'
+        +(c<=0?'Fixe un objectif \u00e0 droite'
+          :fait?'\u2713 Atteint'
+          :'Reste '+fmt(c-val))
+      +'</span></div></div>';
+  };
+  host.innerHTML=
+    carte('payout','Objectif de Payout',payPAll,HM.payout,money,100)
+    +carte('rentabilite','Objectif de Rentabilit\u00e9',netPAll,HM.rentabilite,money,100)
+    +carte('comptes','Comptes \u00e0 Avoir',nbActifs,HM.comptes,function(v){return Math.round(v)+' compte'+(Math.round(v)>1?'s':'')},1);
 }
 function hobjBloc(periode,hostId,countId){
   const host=document.getElementById(hostId);
