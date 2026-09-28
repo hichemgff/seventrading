@@ -16435,8 +16435,8 @@ function renderHome(){
   // Les trois grands objectifs ne se filtrent jamais par periode : un cap
   // se vise sur toute la carriere, pas sur la semaine affichee a l'ecran.
   const tot0=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
-  const payPAll=tot0(payT,'amount'), depPAll=tot0(expT,'price'), netPAll=payPAll-depPAll;
-  renderHomeMilestones(payPAll,netPAll,active.length);
+  const payPAll=tot0(payT,'amount');
+  renderHomeMilestones(payPAll,active.length);
   const exp=expT.filter(function(x){return homeDansRange(x.date,R)});
   const pay=payT.filter(function(x){return homeDansRange(x.date,R)});
   const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
@@ -16487,7 +16487,7 @@ async function setHomeMilestone(cle,v){
   await saveUserData(data);
   renderHome();
 }
-function renderHomeMilestones(payPAll,netPAll,nbActifs){
+function renderHomeMilestones(payPAll,nbActifs){
   const host=document.getElementById('h-milestones');
   if(!host)return;
   const HM=(getUserData()||{}).homeMilestones||{};
@@ -16510,7 +16510,6 @@ function renderHomeMilestones(payPAll,netPAll,nbActifs){
   };
   host.innerHTML=
     carte('payout','Objectif de Payout',payPAll,HM.payout,money,100)
-    +carte('rentabilite','Objectif de Rentabilit\u00e9',netPAll,HM.rentabilite,money,100)
     +carte('comptes','Comptes \u00e0 Avoir',nbActifs,HM.comptes,function(v){return Math.round(v)+' compte'+(Math.round(v)>1?'s':'')},1);
 }
 function hobjBloc(periode,hostId,countId){
