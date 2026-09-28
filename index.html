@@ -9028,7 +9028,11 @@ function empireLignage(){
       noeuds[n]={compte:n,nom:a.displayName||n,firme:a.propFirm||'',
         territoire:tk?(nomsFirme[tk]||a.propFirm):'—',
         taille:Number(a.size)||0,etat:a.state||'active',
-        generation:0,parents:[],enfants:[],capitalFrais:0,recu:0};
+        generation:0,parents:[],enfants:[],capitalFrais:0,recu:0,
+        // Vrai des qu'un achat resolu du registre a fixe son financement.
+        // Un compte jamais cite dans le registre — le champ « compte » y
+        // etait laisse vide — reste dans l'empire, mais sans lignage.
+        origineConnue:false};
     }
     return noeuds[n];
   };
@@ -9066,14 +9070,22 @@ function empireLignage(){
       return {source:p.source,montant:p.montant,pct:p.montant/e.montant*100};
     }));
     dest.generation=Math.max(dest.generation,1+Math.max.apply(null,parents.map(function(p){return p.generation})));
+    dest.origineConnue=true;
     parents.forEach(function(p){
       if(p.source==='capital')return;
       noeud(p.source).enfants.push({compte:e.compte,montant:p.montant,pct:p.montant/e.montant*100});
     });
   });
 
+  // Un compte existe meme si le registre n'a jamais dit comment il a ete
+  // paye — un champ « compte » laisse vide sur une ligne de depense est
+  // frequent, et l'empire doit reprendre l'historique entier, pas
+  // seulement les lignes qui pointent explicitement dessus.
+  Object.keys(accs).forEach(function(n){noeud(n)});
+
   const liste=Object.keys(noeuds).map(function(n){return noeuds[n]});
-  const generations=liste.length?Math.max.apply(null,liste.map(function(x){return x.generation}))+1:0;
+  const tracee=liste.filter(function(x){return x.origineConnue});
+  const generations=tracee.length?Math.max.apply(null,tracee.map(function(x){return x.generation}))+1:0;
   return {noeuds:noeuds,liste:liste,generations:generations,
     capitalTotal:capitalTotal,payoutsTotal:payoutsTotal,
     multiplicateur:capitalTotal>0?payoutsTotal/capitalTotal:null};
@@ -9228,9 +9240,24 @@ function renderCarteEmpire(L,host){
    achete avec un payout en est une branche. */
 function renderGenealogie(L,host){
   const ids=empireIds(L);
+  // Seuls les comptes dont un achat resolu a fixe le financement entrent
+  // dans l'arbre \u2014 un compte reste un compte, mais on ne lui invente pas
+  // de parent qu'aucune ligne du registre ne prouve.
+  const tracee=L.liste.filter(function(n){return n.origineConnue});
+  const nonTracee=L.liste.filter(function(n){return !n.origineConnue});
   const rangs={};
-  L.liste.forEach(function(n){(rangs[n.generation]=rangs[n.generation]||[]).push(n)});
+  tracee.forEach(function(n){(rangs[n.generation]=rangs[n.generation]||[]).push(n)});
   const ordre=Object.keys(rangs).map(Number).sort(function(a,b){return a-b});
+  const noeudHTML=function(n){
+    const capMarque=n.capitalFrais>1e-6&&n.parents.length>1;
+    return '<div id="'+ids[n.compte]+'" class="emp-noeud '+n.etat+'">'
+      +'<b>'+esc(n.nom)+'</b>'
+      +'<span class="emp-noeud-firme">'+esc(n.territoire||'\u2014')+'</span>'
+      +'<u>'+(n.recu?chFmt(n.recu)+' re\u00e7u':'\u2014')+'</u>'
+      +'<em class="emp-etat '+n.etat+'">'+empireEtatTxt(n.etat)+'</em>'
+      +(capMarque?'<i class="emp-noeud-cap">+'+chFmt(n.capitalFrais)+' de capital frais</i>':'')
+      +'</div>';
+  };
 
   var h='<div class="emp-arbre-tete">'
     +'<div class="hobj-c"><div class="hobj-t">Capital de d\u00e9part</div>'
@@ -9243,27 +9270,33 @@ function renderGenealogie(L,host){
       +'<div class="hobj-v">'+L.generations+'</div></div>'
     +'</div>';
 
-  h+='<div class="emp-arbre">';
-  h+='<div class="emp-rang emp-racine"><div id="emp-root" class="emp-noeud capital">'
-    +'<b>Capital de d\u00e9part</b><u>'+chFmt(L.capitalTotal)+'</u></div></div>';
-  ordre.forEach(function(g){
-    h+='<div class="emp-rang"><span class="emp-rang-n">G\u00e9n\u00e9ration '+(g+1)+'</span>'
-      +rangs[g].map(function(n){
-        const capMarque=n.capitalFrais>1e-6&&n.parents.length>1;
-        return '<div id="'+ids[n.compte]+'" class="emp-noeud '+n.etat+'">'
-          +'<b>'+esc(n.nom)+'</b>'
-          +'<span class="emp-noeud-firme">'+esc(n.territoire||'\u2014')+'</span>'
-          +'<u>'+(n.recu?chFmt(n.recu)+' re\u00e7u':'\u2014')+'</u>'
-          +'<em class="emp-etat '+n.etat+'">'+empireEtatTxt(n.etat)+'</em>'
-          +(capMarque?'<i class="emp-noeud-cap">+'+chFmt(n.capitalFrais)+' de capital frais</i>':'')
-          +'</div>';
-      }).join('')+'</div>';
-  });
-  h+='</div>';
+  if(tracee.length){
+    h+='<div class="emp-arbre">';
+    h+='<div class="emp-rang emp-racine"><div id="emp-root" class="emp-noeud capital">'
+      +'<b>Capital de d\u00e9part</b><u>'+chFmt(L.capitalTotal)+'</u></div></div>';
+    ordre.forEach(function(g){
+      h+='<div class="emp-rang"><span class="emp-rang-n">G\u00e9n\u00e9ration '+(g+1)+'</span>'
+        +rangs[g].map(noeudHTML).join('')+'</div>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="st-vide">Aucun lignage encore \u00e9tabli \u2014 le registre ne pr\u00e9cise pas encore, '
+      +'ligne par ligne, quel compte chaque d\u00e9pense ou payout concerne.</div>';
+  }
+
+  if(nonTracee.length){
+    h+='<div class="section-title" style="margin-top:26px">Origine non tra\u00e7\u00e9e'
+      +'<span class="sec-count">'+nonTracee.length+'</span></div>'
+      +'<div class="st-leg">Ces comptes existent bien, mais aucune ligne du registre ne dit encore '
+      +'avec quel argent ils ont \u00e9t\u00e9 achet\u00e9s \u2014 pr\u00e9cise le champ \u00ab compte \u00bb sur leurs d\u00e9penses '
+      +'pour qu\u2019ils rejoignent l\u2019arbre.</div>'
+      +'<div class="emp-rang">'+nonTracee.map(noeudHTML).join('')+'</div>';
+  }
+
   host.innerHTML=h;
 
   const liens=[];
-  L.liste.forEach(function(n){
+  tracee.forEach(function(n){
     n.parents.forEach(function(p){
       const de=p.source==='capital'?'emp-root':ids[p.source];
       liens.push({de:de,a:ids[n.compte],poids:Math.max(1,p.pct/100*6)});
