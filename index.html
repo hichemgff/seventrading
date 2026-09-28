@@ -1457,6 +1457,12 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .mapx-scene{position:relative;height:clamp(460px,76vh,800px);overflow:hidden;clip-path:var(--chamfer);
   background:#030506;box-shadow:inset 0 0 0 1px rgba(212,175,55,.24);user-select:none;-webkit-user-select:none}
 .mapx-scene.plein{position:fixed;inset:0;height:auto;z-index:9000;clip-path:none}
+/* L'encoche et la barre d'accueil d'un telephone ne mangent aucun bouton. */
+.mapx-scene.plein .mapx-ctrl{top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px))}
+.mapx-scene.plein .mapx-rose{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+.mapx-scene.plein .mapx-svg{top:env(safe-area-inset-top,0px);height:calc(100% - 50px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.mapx-scene.plein .mapx-temps{height:calc(50px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.mapx-scene.plein .mapx-cart,.mapx-scene.plein .mapx-leg-w{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 body.mapx-verrou{overflow:hidden}
 .mapx-svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 50px);display:block;
   touch-action:none;cursor:grab}
@@ -1621,6 +1627,7 @@ body.mapx-verrou{overflow:hidden}
   .mapx-rose{width:52px;height:52px}
   .mapx-cart{padding:6px 10px 5px;top:12px;bottom:auto;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
   .mapx-cart span{display:none}
+  .mapx-scene.plein .mapx-cart{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
   .mapx-borne{display:none}
   .mapx-mer{font-size:18px}
   .mapx-chron{width:88%;bottom:104px}
@@ -9474,6 +9481,8 @@ function renderEmpire(){
   if(!host)return;
   mapxStop();
   document.body.classList.remove('mapx-verrou');
+  const orphelin=document.querySelector('body > #mapx-scene');
+  if(orphelin)orphelin.remove();
   const D=mapxDonnees();
   if(!D.liste.length&&!D.payouts.length&&!D.depenses.length){
     MAPX=null;
@@ -9839,6 +9848,11 @@ function mapxPlein(){
   const sc=document.getElementById('mapx-scene');
   if(!sc)return;
   const on=!sc.classList.contains('plein');
+  // En plein ecran, la carte quitte la page pour la racine du document :
+  // laissee dans le contenu, elle resterait dans sa couche d'empilement,
+  // sous la barre du haut, quel que soit son z-index.
+  if(on)document.body.appendChild(sc);
+  else{const h=document.getElementById('emp-host');if(h)h.appendChild(sc)}
   sc.classList.toggle('plein',on);
   document.body.classList.toggle('mapx-verrou',on);
   requestAnimationFrame(mapxAppliquer);
@@ -9973,6 +9987,7 @@ function mapxStop(M){
 
 function switchView(view){
   currentView=view;
+  if(view!=='empire'){const sc=document.getElementById('mapx-scene');if(sc&&sc.classList.contains('plein'))mapxPlein()}
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   // The two Trading entries share the dashboard view, so the active one is
   // decided by the phase rather than by the view alone.
