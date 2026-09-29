@@ -1610,6 +1610,9 @@ body.mapx-verrou{overflow:hidden}
 .m3-puces em{font-style:normal;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
   font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.8);white-space:nowrap}
 .m3-puces em.on{color:#7FE0AE;box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
+.m3-puces em.alerte,.m3-puces em.volcan{color:#F07378;box-shadow:inset 0 0 0 1px rgba(229,72,77,.5)}
+.m3-puces em.dragon{color:#7FD4E6;box-shadow:inset 0 0 0 1px rgba(88,196,220,.5)}
+.m3-puces em.merveille{color:#FFE59A;box-shadow:inset 0 0 0 1px rgba(255,212,94,.45)}
 .m3-photo{position:absolute;right:16px;top:70px;width:260px;padding:14px 15px;display:none;flex-direction:column;gap:9px;
   background:rgba(6,8,10,.86);box-shadow:inset 0 0 0 1px rgba(212,175,55,.5),0 18px 40px rgba(0,0,0,.6);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:var(--font-ui)}
@@ -1629,6 +1632,29 @@ body.mapx-verrou{overflow:hidden}
 .m3.photo .m3-filtres,.m3.photo .m3-modes,.m3.photo .m3-iles,.m3.photo .m3-aide,.m3.photo .m3-carte,.m3.photo .m3-boussole,
 .m3.photo .m3-joy,.m3.photo .m3-titre{opacity:0;pointer-events:none;transition:opacity .4s}
 @media(max-width:700px){.m3-photo{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:60%;overflow:auto}}
+.m3-l.st span,.m3-l.mv span,.m3-l.vo span{display:block;font-size:8.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(232,222,196,.75);text-shadow:0 1px 3px #000}
+.m3-l.st b,.m3-l.vo b{display:block;font-family:'Share Tech Mono',monospace;font-size:13px;color:#FFE59A;text-shadow:0 0 12px rgba(255,200,80,.8),0 1px 3px #000}
+.m3-l.st.serie b{color:#F0B080}
+.m3-l.mv b{display:block;font-family:var(--font-display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#FFE9A8;text-shadow:0 0 16px rgba(255,200,80,.7),0 1px 4px #000}
+.m3-l.mv:not(.fait) b{color:rgba(232,222,196,.7);text-shadow:0 1px 4px #000}
+.m3-l.vo.actif b{color:#FF8A4A;text-shadow:0 0 14px rgba(255,90,20,.9),0 1px 3px #000}
+.m3-jauge{margin-top:9px;padding:8px 10px 7px;background:rgba(88,196,220,.08);box-shadow:inset 0 0 0 1px rgba(88,196,220,.3)}
+.m3-jauge b{display:block;font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:#7FD4E6;margin-bottom:6px}
+.m3-jauge i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.m3-jauge s{display:block;height:100%;text-decoration:none;background:linear-gradient(90deg,#2a7fa0,#58C4DC)}
+.m3-jauge span{display:block;margin-top:5px;font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.8)}
+.m3-jauge.alerte{background:rgba(229,72,77,.1);box-shadow:inset 0 0 0 1px rgba(229,72,77,.5)}
+.m3-jauge.alerte b{color:#F07378}
+.m3-jauge.alerte s{background:linear-gradient(90deg,#8a1c1c,#E5484D)}
+.m3-jauge.siege{background:rgba(205,187,142,.08);box-shadow:inset 0 0 0 1px rgba(205,187,142,.35)}
+.m3-jauge.siege b{color:#E4D2A4}
+.m3-jauge.siege s{background:linear-gradient(90deg,#8a6a3a,#E4D2A4)}
+.m3-annonce{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.9);text-align:center;pointer-events:none;opacity:0;
+  transition:opacity .6s ease,transform .9s var(--e-out);z-index:3}
+.m3-annonce.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.m3-annonce b{display:block;font-family:var(--font-display);font-size:clamp(20px,3.6vw,44px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:#FFE9A8;text-shadow:0 0 30px rgba(255,200,80,.8),0 2px 8px #000}
+.m3-annonce span{display:block;margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:13px;color:rgba(244,233,204,.85);text-shadow:0 1px 4px #000}
 .m3-filtres{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
   max-width:min(640px,56vw)}
 .m3-filtres button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;cursor:pointer;
@@ -11252,6 +11278,20 @@ function m3H(il,x,z){
     const ds=Math.hypot(x-il.sx,z-il.sy)/(il.R*.3);
     h+=il.hmont*Math.exp(-ds*ds*1.5);
   }
+  if(il.volcan){
+    const v=il.volcan, dv=Math.hypot(x-v.x,z-v.z)/v.r;
+    h+=v.h*Math.exp(-dv*dv*.9)-v.h*.55*Math.exp(-Math.pow(dv/.3,2));
+  }
+  if(il.creux){
+    const dc=Math.hypot(x-il.sx,z-il.sy)/(il.R*.35);
+    h-=il.creux*Math.exp(-dc*dc*1.4);
+  }
+  if(il.impacts)for(var q=0;q<il.impacts.length;q++){
+    const k=il.impacts[q], di=Math.hypot(x-k.x,z-k.z)/k.r;
+    if(di<2.4)h-=k.p*Math.exp(-di*di*1.6)-k.p*.5*Math.exp(-Math.pow((di-1.05)/.22,2));
+  }
+  // Un creux ne perce jamais le sol jusqu'a la mer au coeur de l'ile.
+  if(p<.8)h=Math.max(h,1.8);
   h+=m3Bruit(x*.045+il.seed%97,z*.045)*1.6*Math.min(1,(1-p)*4);
   // Des terrasses douces : des paliers aux parois raides, sans falaise.
   if(h>3){
@@ -11284,6 +11324,7 @@ function m3Couleurs(etat){
   const c={};
   Object.keys(pal).forEach(function(k){c[k]=m3Lin(pal[k])});
   c.sableM=m3Lin(0xa08a5e); c.sable=m3Lin(0xe6d3a3); c.lagon=m3Lin(0x5fc8c0); c.fond=m3Lin(0x0d4a58);
+  c.basalte=m3Lin(0x2a2522); c.charbon=m3Lin(0x2e2924);
   return c;
 }
 function m3Lin(hex){return new THREE.Color(hex).convertSRGBToLinear()}
@@ -11305,6 +11346,8 @@ function m3Terrain(il,etat,mat,fin){
     const h=m3H(il,x,z);
     pos.push(x,h,z); uv.push(x/22,z/22);
     const c=couleur(h), g=1+m3Bruit(x*.18,z*.18)*.07+m3Bruit(x*.9,z*.9)*.03;
+    if(il.volcan){const dv=Math.hypot(x-il.volcan.x,z-il.volcan.z)/il.volcan.r;if(dv<1.7)c.lerp(C.basalte,Math.min(1,(1.7-dv)/.7)*.9)}
+    if(il.impacts)for(var q=0;q<il.impacts.length;q++){const k=il.impacts[q],di=Math.hypot(x-k.x,z-k.z)/k.r;if(di<1.4)c.lerp(C.charbon,.75*(1-di/1.4))}
     col.push(c.r*g,c.g*g,c.b*g);
   };
   pousser(il.x,il.y);
@@ -11334,6 +11377,14 @@ function m3Terrain(il,etat,mat,fin){
     if(y>3&&pente>.22){
       const f=Math.min(1,(pente-.22)/.3);
       cl.setXYZ(v,cl.getX(v)+(roche.r-cl.getX(v))*f,cl.getY(v)+(roche.g-cl.getY(v))*f,cl.getZ(v)+(roche.b-cl.getZ(v))*f);
+    }
+  }
+  // Le volcan reste de basalte sombre, meme la ou la pente le ferait roche.
+  if(il.volcan){
+    const pp=geo.attributes.position, bs=C.basalte;
+    for(var w=0;w<pp.count;w++){
+      const dv=Math.hypot(pp.getX(w)-il.volcan.x,pp.getZ(w)-il.volcan.z)/il.volcan.r;
+      if(dv<1.7){const f=Math.min(1,(1.7-dv)/.7)*.9;cl.setXYZ(w,cl.getX(w)+(bs.r-cl.getX(w))*f,cl.getY(w)+(bs.g-cl.getY(w))*f,cl.getZ(w)+(bs.b-cl.getZ(w))*f)}
     }
   }
   const m=new T3.Mesh(geo,mat);
@@ -11546,6 +11597,724 @@ function m3Bassin(S,n,additif,tex){
   return B;
 }
 
+
+/* ═══ Le monde que sculptent les chiffres ═══════════════════════
+   Relief, volcan, douves, meches, sieges, dragon, ciel des payouts,
+   navires de vrais payouts, merveilles et statues : chaque element
+   de decor lit une donnee reelle du journal.
+   ════════════════════════════════════════════════════════════ */
+function m3Analyse(){
+  const M=MAPX, D=M.D, d=getUserData()||{}, accs=d.accounts||{};
+  const A={comptes:{},pnlIle:{},pire:null,meilleur:null,serie:null,grosPayout:null,dd:null,volcanActif:false};
+  const parDate={};
+  D.liste.forEach(function(c){
+    const a=accs[c.cle]||{};
+    const jours=((((a[c.phase]||{}).days)||[]).filter(function(j){return j&&((Number(j.pl)||0)!==0||j.validated)}))
+      .slice().sort(function(x,y){return String(x.date||'').localeCompare(String(y.date||''))});
+    var cum=0, peak=0;
+    jours.forEach(function(j){
+      const pl=parseFloat(j.pl)||0;
+      cum+=pl; if(cum>peak)peak=cum;
+      if(j.date){
+        const x=parDate[j.date]||(parDate[j.date]={pl:0,cles:{}});
+        x.pl+=pl; x.cles[c.cle]=(x.cles[c.cle]||0)+1;
+      }
+      if(!A.pire||pl<A.pire.pl)A.pire={pl:pl,date:j.date||'',c:c};
+      if(!A.meilleur||pl>A.meilleur.pl)A.meilleur={pl:pl,date:j.date||'',c:c};
+    });
+    var DD={v:0,estime:true};
+    try{DD=coachPerteMax(d,a)}catch(_){}
+    const marge=DD.v-(peak-cum), cible=Number((a.challenge||{}).target)||0;
+    A.comptes[c.cle]={cum:cum,peak:peak,dd:DD.v,estime:DD.estime,marge:marge,
+      ratio:DD.v?Math.max(0,Math.min(1,marge/DD.v)):1,cible:cible,
+      prog:c.phase==='challenge'&&cible>0?Math.max(0,Math.min(1,cum/cible)):null,jours:jours.length};
+    A.pnlIle[c.terr]=(A.pnlIle[c.terr]||0)+cum;
+  });
+  // La plus longue serie : jours de trading consecutifs termines dans le vert.
+  const dates=Object.keys(parDate).sort();
+  var cur=null, best=null;
+  dates.forEach(function(dt){
+    const x=parDate[dt];
+    if(x.pl>0){
+      if(!cur)cur={n:0,debut:dt,cles:{}};
+      cur.n++; cur.fin=dt;
+      Object.keys(x.cles).forEach(function(k){cur.cles[k]=(cur.cles[k]||0)+1});
+      if(!best||cur.n>best.n)best={n:cur.n,debut:cur.debut,fin:cur.fin,cles:Object.assign({},cur.cles)};
+    }else cur=null;
+  });
+  if(best&&best.n>=2){
+    const k=Object.keys(best.cles).sort(function(a,b){return best.cles[b]-best.cles[a]})[0];
+    best.c=D.parCle[k]; A.serie=best;
+  }
+  D.payouts.forEach(function(p){if(p.compte&&(!A.grosPayout||p.montant>A.grosPayout.montant))A.grosPayout=p});
+  if(A.meilleur&&!(A.meilleur.pl>0))A.meilleur=null;
+  // Le volcan dort si l'equite globale est repassee au-dessus de son
+  // niveau d'avant la pire journee.
+  if(A.pire&&A.pire.pl<0){
+    var c2=0, avant=0, maxApres=-Infinity;
+    dates.forEach(function(dt){
+      if(dt<A.pire.date)c2+=parDate[dt].pl;
+      else if(dt===A.pire.date){avant=c2;c2+=parDate[dt].pl}
+      else{c2+=parDate[dt].pl;if(c2>maxApres)maxApres=c2}
+    });
+    A.volcanActif=!A.pire.date||!(maxApres>=avant);
+  }else A.pire=null;
+  try{
+    const S2=statsCalc(), eq=S2&&S2.equity;
+    if(eq&&eq.dd&&!eq.dd.resorbe&&eq.dd.mt>0)A.dd={mt:eq.dd.mt,ratio:eq.sommet>0?eq.dd.mt/eq.sommet:0};
+  }catch(_){}
+  return A;
+}
+
+/* Le relief de chaque ile suit ses gains ; une ile deficitaire se creuse ;
+   un compte crame laisse un cratere ; la pire journee dresse un volcan. */
+function m3Sculpter(S,A){
+  const M=MAPX, pos=Object.keys(A.pnlIle).map(function(k){return A.pnlIle[k]});
+  const maxP=Math.max(1,...pos.filter(function(v){return v>0}));
+  const maxN=Math.max(1,...pos.filter(function(v){return v<0}).map(function(v){return -v}));
+  S.iles.forEach(function(I){
+    if(I.i<0)return;
+    const pnl=A.pnlIle[I.il.cle]||0;
+    I.pnl=pnl;
+    if(I.etat!=='vierge'){
+      I.hmont=pnl>0?8+60*Math.sqrt(pnl/maxP):5;
+      I.creux=pnl<0?4+9*Math.sqrt(-pnl/maxN):0;
+    }
+    I.impacts=[];
+  });
+  S.iles.forEach(function(I){
+    if(I.i<0)return;
+    I.il.t.comptes.forEach(function(c){
+      const e=M.etats[c.i];
+      if(e&&(e.k==='c-crame'||e.k==='f-crame'))I.impacts.push({x:c.x,z:c.y,r:15*c.s,p:2.6});
+    });
+  });
+  if(A.pire){
+    const I=S.iles.find(function(x){return x.i>=0&&x.il.cle===A.pire.c.terr});
+    if(I){
+      const f=Math.min(1,Math.abs(A.pire.pl)/1500), vr=I.R*.26;
+      // Le volcan s'eleve la ou l'ile est la plus deserte, loin de toute cite.
+      var vx=I.sx, vz=I.sy, bd=-1;
+      const rnd=mapxAlea(I.seed^0x7011);
+      for(var e=0;e<260;e++){
+        const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*.62*I.R*m3G(I,a), x=I.x+Math.cos(a)*r, z=I.y+Math.sin(a)*r;
+        const d=Math.min.apply(null,[1e9].concat(I.il.t.comptes.map(function(c){return Math.hypot(c.x-x,c.y-z)-18*c.s})));
+        if(d>bd){bd=d;vx=x;vz=z}
+      }
+      I.volcan={x:vx,z:vz,r:vr,h:26+34*f,actif:A.volcanActif,pl:A.pire.pl,date:A.pire.date,c:A.pire.c};
+      S.volcan=I.volcan; S.volcan.ile=I;
+    }
+  }
+}
+
+/* ── Les douves et la meche de chaque compte en vie. */
+function m3Douves(S,A,mats){
+  const T3=THREE;
+  S.douves=[]; S.meches=[];
+  const matMur=new T3.MeshStandardMaterial({color:m3Lin(0x8a8276),roughness:.9,flatShading:true});
+  const matFond=new T3.MeshStandardMaterial({color:m3Lin(0x3a3226),roughness:1});
+  const matEau=new T3.MeshStandardMaterial({color:m3Lin(0x2a7fa0),roughness:.06,metalness:.25,transparent:true,opacity:.86,envMapIntensity:1.6});
+  const matCorde=new T3.MeshStandardMaterial({color:m3Lin(0x5a4026),roughness:.95});
+  const matCendre=new T3.MeshStandardMaterial({color:m3Lin(0x3c3a38),roughness:1});
+  S.cites.forEach(function(C){
+    if(!(C.k==='c-actif'||C.k==='f-actif'||C.k==='f-payout'))return;
+    const a=A.comptes[C.c.cle];
+    if(!a||!a.dd)return;
+    const I=S.iles.find(function(x){return x.i>=0&&x.il.cle===C.c.terr});
+    const fort=C.k.charAt(0)==='f', rIn=(fort?9.6:6.4)*C.s, rOut=rIn+2.6*C.s;
+    // Le fond de la douve epouse la pente : on prend le point le plus bas.
+    var bas=Infinity, haut=-Infinity;
+    for(var k=0;k<12;k++){const th=k/12*Math.PI*2, h=m3H(I,C.x+Math.cos(th)*rOut,C.z+Math.sin(th)*rOut);bas=Math.min(bas,h);haut=Math.max(haut,h)}
+    const y0=bas-.3, hm=haut-bas+1.8;
+    const g=new T3.Group();
+    const mur=function(r){
+      const m=new T3.Mesh(new T3.CylinderGeometry(r,r,hm,48,1,true),matMur);
+      m.position.y=y0+hm/2; m.castShadow=!S.eco; m.receiveShadow=!S.eco; g.add(m);
+    };
+    mur(rIn); mur(rOut);
+    const fond=new T3.Mesh(new T3.RingGeometry(rIn,rOut,48),matFond);
+    fond.rotation.x=-Math.PI/2; fond.position.y=y0+.05; g.add(fond);
+    const bord=new T3.Mesh(new T3.RingGeometry(rOut,rOut+.7*C.s,48),matMur);
+    bord.rotation.x=-Math.PI/2; bord.position.y=y0+hm; g.add(bord);
+    // Le niveau d'eau : la marge qu'il reste avant la perte max.
+    const eau=new T3.Mesh(new T3.RingGeometry(rIn+.05,rOut-.05,48),matEau.clone());
+    eau.rotation.x=-Math.PI/2;
+    const niveau=y0+.15+(hm-.4)*a.ratio;
+    eau.position.y=niveau; g.add(eau);
+    const alarme=a.ratio<.3;
+    if(alarme){
+      eau.material.color.copy(m3Lin(0x7a2a2a));
+      const al=new T3.Mesh(new T3.TorusGeometry(rOut+.5*C.s,.22*C.s,6,48),new T3.MeshBasicMaterial({color:m3Lin(0xff3a2a),toneMapped:false,transparent:true}));
+      al.rotation.x=Math.PI/2; al.position.y=y0+hm+.3; g.add(al);
+      S.douves.push({alarme:al,ph:Math.random()*6});
+    }
+    g.position.set(C.x,0,C.z);
+    S.scene.add(g); S.groupes[C.k].push(g);
+    C.douve={ratio:a.ratio,marge:a.marge,dd:a.dd,estime:a.estime};
+    // La meche : une corde qui brule vers le compte. Sa part intacte est la
+    // marge restante ; la part consumee reste en cendre derriere l'etincelle.
+    const L=(34+10*C.s), th0=((C.i*2.399)%6.283), pts=[];
+    const n=22;
+    for(var j=0;j<=n;j++){
+      const u=j/n, r=rOut+1.5*C.s+u*L*.55, th=th0+u*1.9;
+      const x=C.x+Math.cos(th)*r, z=C.z+Math.sin(th)*r;
+      pts.push(new T3.Vector3(x,m3H(I,x,z)+.45,z));
+    }
+    const courbe=new T3.CatmullRomCurve3(pts);
+    const coupe=Math.max(.02,Math.min(.98,a.ratio));
+    const partie=function(u0,u1,rayon,mat){
+      const p2=[];
+      for(var q=0;q<=16;q++)p2.push(courbe.getPoint(u0+(u1-u0)*q/16));
+      const t=new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(p2),24,rayon,6,false),mat);
+      t.castShadow=!S.eco; S.scene.add(t); S.groupes[C.k].push(t);
+    };
+    partie(0,coupe,.34*C.s,matCorde);
+    partie(coupe,1,.16*C.s,matCendre);
+    const bout=courbe.getPoint(coupe);
+    const sp=new T3.Sprite(new T3.SpriteMaterial({map:S.texLueur,color:new T3.Color(alarme?1:.95,alarme?.3:.6,alarme?.1:.22),transparent:true,blending:T3.AdditiveBlending,depthWrite:false,toneMapped:false,opacity:.75}));
+    sp.position.copy(bout).add(new T3.Vector3(0,.5,0)); sp.scale.set(1.6,1.6,1);
+    S.scene.add(sp); S.groupes[C.k].push(sp);
+    S.meches.push({p:bout,sp:sp,alarme:alarme,C:C,ph:Math.random()*6,pts:pts});
+  });
+}
+
+/* ── Les sieges : chaque challenge en cours pousse une tour vers un rempart. */
+function m3Sieges(S,A,F,matBat){
+  const T3=THREE;
+  S.tours=[];
+  const matBois=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85});
+  const tour=function(brule){
+    const B={F:F,parts:{mat:[],or:[],lum:[]}};
+    B.base=new T3.Matrix4();
+    const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+    const b=brule?0x2a2420:0x7a5230, b2=brule?0x3a2e26:0x946638;
+    P('boite',0,1.6,0,5,1.2,5.6,b,'mat');
+    [[-2.6,-2.2],[2.6,-2.2],[-2.6,2.2],[2.6,2.2]].forEach(function(r){P('cyl',r[0],1,r[1],1.1,.5,1.1,0x3a2a18,'mat',0,0,Math.PI/2)});
+    P('boite',0,6.4,0,4.4,9,4.8,b2,'mat');
+    [[-2.2,-2.4],[2.2,-2.4],[-2.2,2.4],[2.2,2.4]].forEach(function(r){P('boite',r[0],6.4,r[1],.5,9.6,.5,b,'mat')});
+    P('boite',0,11.4,0,5.2,.6,5.6,b,'mat');
+    P('boite',2.8,9.2,0,.4,5,4,b,'mat',0,0,-.5);
+    const m=m3Fusion(B.parts.mat,matBois);
+    m.castShadow=!S.eco;
+    return m;
+  };
+  const rempart=function(x,y,z,rot,s){
+    const B={F:F,parts:{mat:[],or:[],lum:[]}};
+    B.base=new T3.Matrix4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(0,rot,0)),new T3.Vector3(s,s,s));
+    const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+    P('boite',0,4,0,2.6,8,14,0x9a9486,'mat');
+    for(var k=-5;k<=5;k+=2.5)P('boite',0,8.8,k,2.8,1.6,1.3,0x8a8476,'mat');
+    const m=m3Fusion(B.parts.mat,matBat);
+    m.castShadow=!S.eco; m.receiveShadow=!S.eco;
+    return m;
+  };
+  S.cites.forEach(function(C){
+    if(C.k!=='c-actif'&&C.k!=='c-valide'&&C.k!=='c-crame')return;
+    const I=S.iles.find(function(x){return x.i>=0&&x.il.cle===C.c.terr});
+    const a=A.comptes[C.c.cle]||{prog:0};
+    // Le rempart se dresse vers le coeur de l'ile, la ou vivent les funded.
+    var dx=I.x-C.x, dz=I.y-C.z;
+    const n=Math.hypot(dx,dz)||1; dx/=n; dz/=n;
+    const dist=26*C.s, wx=C.x+dx*dist, wz=C.z+dz*dist;
+    const rot=Math.atan2(-dz,dx);
+    const brule=C.k==='c-crame';
+    if(!brule){
+      const r=rempart(wx,m3H(I,wx,wz)-.4,wz,rot,C.s*.9);
+      S.scene.add(r); S.groupes[C.k].push(r);
+    }
+    const t=tour(brule);
+    t.scale.setScalar(C.s*.62);
+    const x0=C.x+dx*7*C.s, z0=C.z+dz*7*C.s, x1=wx-dx*4.2*C.s, z1=wz-dz*4.2*C.s;
+    const prog=C.k==='c-valide'?1:brule?.15:(a.prog==null?0:a.prog);
+    const T={m:t,x0:x0,z0:z0,x1:x1,z1:z1,rot:rot,prog:prog,affiche:0,I:I,brule:brule,C:C};
+    S.scene.add(t); S.groupes[C.k].push(t);
+    S.tours.push(T);
+    m3PoserTour(T,brule?prog:0);
+    C.siege={prog:prog,cum:a.cum,cible:a.cible};
+  });
+}
+function m3PoserTour(T,p){
+  const x=T.x0+(T.x1-T.x0)*p, z=T.z0+(T.z1-T.z0)*p;
+  T.m.position.set(x,m3H(T.I,x,z)-.2,z);
+  T.m.rotation.set(T.brule?.9:0,T.rot,T.brule?.25:0);
+  T.affiche=p;
+}
+
+/* ── Le dragon du drawdown : un serpent de mer qui tourne autour du compte
+   le plus proche de sa perte max, d'autant plus gros que le drawdown est
+   profond. */
+function m3Dragon(S,A){
+  const T3=THREE;
+  var prec=null;
+  try{prec=JSON.parse(localStorage.getItem('m3Dragon')||'null')}catch(_){}
+  try{localStorage.setItem('m3Dragon',JSON.stringify(A.dd?{mt:A.dd.mt,date:todayISO()}:null))}catch(_){}
+  const vaincu=!A.dd&&prec&&prec.mt>0;
+  if(!A.dd&&!vaincu)return;
+  // La cible : le compte en vie le plus menace, sinon le tresor.
+  var cible=null, rmin=2;
+  S.cites.forEach(function(C){if(C.douve&&C.douve.ratio<rmin){rmin=C.douve.ratio;cible=C}});
+  const I=cible?S.iles.find(function(x){return x.i>=0&&x.il.cle===cible.c.terr}):null;
+  const cx=I?I.x:0, cz=I?I.y:0, R=I?I.R*1.45+30:170;
+  const ratio=A.dd?Math.min(.6,A.dd.ratio):(prec.mt>0?.2:.1);
+  const taille=1+ratio*5;
+  const n=30, corps=[];
+  const matE=new T3.MeshStandardMaterial({color:m3Lin(0x1f4a44),roughness:.45,metalness:.35,flatShading:true});
+  const matV=new T3.MeshStandardMaterial({color:m3Lin(0x7a1c1c),roughness:.6,flatShading:true,side:T3.DoubleSide});
+  const geo=new T3.SphereGeometry(1,10,8);
+  const g=new T3.Group();
+  for(var i=0;i<n;i++){
+    const r=taille*(3.4-i*.085)*(i<3?1.15:1);
+    const m=new T3.Mesh(geo,matE); m.scale.set(r,r*.85,r); m.castShadow=!S.eco; g.add(m);
+    if(i%3===1&&i<n-4){
+      const f=new T3.Mesh(new T3.ConeGeometry(.32,.9,4),matV); f.position.y=.95; m.add(f);
+    }
+    corps.push(m);
+  }
+  const tete=corps[0];
+  const museau=new T3.Mesh(new T3.ConeGeometry(.7,2.2,6),matE); museau.rotation.z=-Math.PI/2; museau.position.x=1.6; tete.add(museau);
+  [-1,1].forEach(function(s){
+    const corne=new T3.Mesh(new T3.ConeGeometry(.22,1.6,5),matV); corne.position.set(-.3,.9,.5*s); corne.rotation.set(.4*s,0,.5); tete.add(corne);
+    const oeil=new T3.Sprite(new T3.SpriteMaterial({map:S.texLueur,color:m3Lin(0xff3020),blending:T3.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}));
+    oeil.position.set(.9,.45,.45*s); oeil.scale.set(1.1,1.1,1); tete.add(oeil);
+  });
+  S.scene.add(g);
+  S.dragon={g:g,corps:corps,cx:cx,cz:cz,R:R,taille:taille,t:0,vaincu:vaincu,piste:[],dd:A.dd,cible:cible};
+}
+function m3DragonFrame(dt,t){
+  const S=M3, Dg=S.dragon;
+  if(!Dg||!Dg.g.visible)return;
+  Dg.t+=dt;
+  const a=Dg.t*.12, hx=Dg.cx+Math.cos(a)*Dg.R, hz=Dg.cz+Math.sin(a)*Dg.R;
+  Dg.piste.unshift({x:hx,z:hz,a:a});
+  if(Dg.piste.length>400)Dg.piste.length=400;
+  Dg.corps.forEach(function(m,i){
+    const p=Dg.piste[Math.min(Dg.piste.length-1,i*4)];
+    const ond=Math.sin(Dg.t*2.2-i*.45)*Dg.taille*2.4;
+    m.position.set(p.x,ond,p.z);
+    if(i===0){m.lookAt(Dg.cx+Math.cos(a+.3)*Dg.R,ond+1,Dg.cz+Math.sin(a+.3)*Dg.R);m.rotateY(-Math.PI/2)}
+  });
+  Dg.hx=hx; Dg.hz=hz;
+  // Terrasse : le dragon d'un drawdown resorbe explose en feu d'artifice.
+  if(Dg.vaincu&&Dg.t>4.5&&!Dg.fini){
+    Dg.fini=true;
+    const E=S.etincelles, or=new THREE.Color(1,.84,.4);
+    for(var k=0;k<5;k++)for(var i=0;i<160;i++){
+      const u=Math.random()*2-1, b=Math.random()*Math.PI*2, rr=Math.sqrt(1-u*u), v=40+Math.random()*50;
+      E.emettre(hx+(k-2)*18,40+k*10,hz,Math.cos(b)*rr*v,u*v,Math.sin(b)*rr*v,1.6+Math.random(),3,Math.random()<.3?new THREE.Color(1,1,1):or,22,1,-.3,1.2);
+    }
+    S.flash=.6;
+    Dg.g.visible=false;
+    m3Annonce('Le dragon du drawdown est terrassé','Ton drawdown est résorbé : l’empire respire.');
+    if(typeof mapxSon==='function')mapxSon('fin');
+  }
+}
+
+/* ── Le ciel des payouts : une etoile par payout, au-dessus de son ile,
+   reliees en constellation dans l'ordre ou ils sont tombes. */
+function m3CielPayouts(S){
+  const T3=THREE, M=MAPX, D=M.D;
+  const iles={};
+  S.iles.forEach(function(I){if(I.i>=0)iles[I.il.cle]=I});
+  const liste=D.payouts.filter(function(p){return p.terr!=null&&iles[p.terr]}).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+  if(!liste.length)return;
+  const maxM=Math.max(1,...liste.map(function(p){return p.montant}));
+  const pos=new Float32Array(liste.length*3), taille=new Float32Array(liste.length), ph=new Float32Array(liste.length);
+  const parIle={};
+  liste.forEach(function(p,i){
+    const I=iles[p.terr], rnd=mapxAlea(mapxHash(p.date+'|'+p.montant+'|'+i));
+    const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*I.R*1.1, y=S.ext*.42+rnd()*S.ext*.12;
+    pos[i*3]=I.x+Math.cos(a)*r; pos[i*3+1]=y; pos[i*3+2]=I.y+Math.sin(a)*r;
+    taille[i]=10+26*Math.sqrt(p.montant/maxM); ph[i]=rnd()*6.28;
+    (parIle[p.terr]=parIle[p.terr]||[]).push(i);
+  });
+  const g=new T3.BufferGeometry();
+  g.setAttribute('position',new T3.BufferAttribute(pos,3));
+  g.setAttribute('aTaille',new T3.BufferAttribute(taille,1));
+  g.setAttribute('aPh',new T3.BufferAttribute(ph,1));
+  const mat=new T3.ShaderMaterial({
+    uniforms:{uT:{value:0},uNuit:{value:0},uEchelle:{value:600},uTex:{value:S.texLueur}},
+    vertexShader:'attribute float aTaille;attribute float aPh;uniform float uT;uniform float uEchelle;varying float vA;'
+      +'void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vA=.7+.3*sin(uT*2.+aPh);gl_PointSize=min(128.,aTaille*uEchelle/max(1.,-mv.z)*6.);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform sampler2D uTex;uniform float uNuit;varying float vA;'
+      +'void main(){vec4 t=texture2D(uTex,gl_PointCoord);float a=t.a*vA*(.18+.82*uNuit);gl_FragColor=vec4(vec3(1.,.9,.62)*a*2.,a);}',
+    transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false});
+  const pts=new T3.Points(g,mat); pts.frustumCulled=false;
+  S.scene.add(pts);
+  const seg=[];
+  Object.keys(parIle).forEach(function(k){
+    const l=parIle[k];
+    for(var i=1;i<l.length;i++)seg.push(pos[l[i-1]*3],pos[l[i-1]*3+1],pos[l[i-1]*3+2],pos[l[i]*3],pos[l[i]*3+1],pos[l[i]*3+2]);
+  });
+  const lg=new T3.BufferGeometry(); lg.setAttribute('position',new T3.Float32BufferAttribute(seg,3));
+  const lignes=new T3.LineSegments(lg,new T3.LineBasicMaterial({color:m3Lin(0xFFD27A),transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false}));
+  S.scene.add(lignes);
+  S.cielPayouts={pts:pts,lignes:lignes};
+}
+
+/* ── Les merveilles du tresor : un palier de payouts, un monument. */
+const M3_MERVEILLES=[
+  {k:'phare',nom:'Le Phare',seuil:1000,x:78,z:-50,txt:'Il s’allume à l’ouverture du marché américain.'},
+  {k:'colosse',nom:'Le Colosse',seuil:10000,x:-80,z:-44,txt:'Un géant d’or, torche levée, qui garde le trésor.'},
+  {k:'tour',nom:'La Tour d’or',seuil:50000,x:-70,z:62,txt:'La plus haute flèche de l’empire.'},
+  {k:'pyramide',nom:'La Pyramide',seuil:100000,x:72,z:64,txt:'Le sommet de l’empire : 100 000 $ de payouts.'}
+];
+function m3Merveilles(S,F,mats){
+  const T3=THREE, total=MAPX.tot.pay;
+  S.merveilles=[];
+  var suivante=null;
+  M3_MERVEILLES.forEach(function(W){
+    const fait=total>=W.seuil;
+    const prog=fait?1:(suivante?0:Math.max(.04,total/W.seuil));
+    if(!fait&&!suivante)suivante=W;
+    const h0=m3H(S.tresorI,W.x,W.z)-.4;
+    const B={F:F,parts:{mat:[],or:[],lum:[]}};
+    B.base=new T3.Matrix4().compose(new T3.Vector3(W.x,h0,W.z),new T3.Quaternion(),new T3.Vector3(1,1,1));
+    const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+    var H=40;
+    if(W.k==='phare'){
+      H=34;
+      [[0,0xF4EFE6],[1,0xC9474C],[2,0xF4EFE6],[3,0xC9474C]].forEach(function(b){P('cyl',0,2.6+b[0]*5,0,3.4-b[0]*.35,5,3.4-b[0]*.35,b[1],'mat')});
+      P('cyl',0,22.4,0,3.6,.8,3.6,0x2a2a2a,'mat'); P('cyl',0,25,0,2.2,4,2.2,0xFFF3C8,'lum'); P('cone',0,28.8,0,3.2,3.4,3.2,0x2a2a2a,'mat');
+    }else if(W.k==='colosse'){
+      H=62;
+      P('boite',0,3,0,18,6,18,0xD8BC7A,'mat'); P('boite',0,7,0,14,2,14,0xEAD196,'mat');
+      P('cyl',-2.6,15,0,2.2,14,2.2,0xF2C14E,'or'); P('cyl',2.6,15,0,2.2,14,2.2,0xF2C14E,'or');
+      P('boite',0,28,0,10,13,6,0xF2C14E,'or'); P('boite',0,21.6,0,10.6,2,6.4,0xB88A2A,'or');
+      P('sphere',0,38,0,3.6,4,3.6,0xFFD86B,'or');
+      for(var s=0;s<5;s++)P('cone',Math.cos(s/5*6.28)*2.8,41.6,Math.sin(s/5*6.28)*2.8,.7,3,.7,0xFFE9A8,'or');
+      P('cyl',-7.4,40,0,1.4,16,1.4,0xF2C14E,'or',0,0,.12); P('cyl',-8.4,49,0,1.1,4,1.1,0xB88A2A,'or');
+      P('sphere',-8.4,53,0,2.4,3.4,2.4,0xFFB347,'lum');
+      P('cyl',7,26,0,1.4,13,1.4,0xF2C14E,'or',0,0,.35);
+    }else if(W.k==='tour'){
+      H=96;
+      [[0,18,20],[20,15,18],[38,12,16],[54,9,14],[68,6,12]].forEach(function(e,i){P('oct',0,e[0]+e[2]/2,0,e[1],e[2],e[1],i%2?0xFFD86B:0xF2C14E,'or',Math.PI/8)});
+      for(var w=0;w<4;w++)P('boite',0,8+w*18,e1(w),1.6,3,.3,0xFFF3C8,'lum');
+      P('cone',0,88,0,4,18,4,0xFFE9A8,'or');
+    }else{
+      H=46;
+      for(var l=0;l<8;l++){const c=48-l*6;P('boite',0,l*5.2+2.6,0,c,5.2,c,l%2?0xE2BC4A:0xF2C14E,'or')}
+      P('cone4',0,46,0,3.6,5,3.6,0xFFF3C8,'lum',Math.PI/4);
+    }
+    function e1(w){return w%2?3.6:-3.6}
+    const g=new T3.Group();
+    [['mat',mats.bat],['or',mats.or],['lum',mats.lum]].forEach(function(p){
+      if(!B.parts[p[0]].length)return;
+      const m=m3Fusion(B.parts[p[0]],p[1]);
+      if(p[0]!=='lum'){m.castShadow=!S.eco;m.receiveShadow=!S.eco}
+      g.add(m);
+    });
+    // Une merveille en chantier monte de terre avec sa progression, sous
+    // son echafaudage ; les suivantes ne sont encore que des fondations.
+    if(!fait){
+      g.children.forEach(function(m){
+        m.geometry.translate(-W.x,-h0,-W.z);
+        m.position.set(W.x,h0,W.z);
+        m.scale.y=Math.max(.02,prog);
+      });
+      if(W===suivante){
+        const Bs={F:F,parts:{mat:[],or:[],lum:[]}};
+        Bs.base=new T3.Matrix4().compose(new T3.Vector3(W.x,h0,W.z),new T3.Quaternion(),new T3.Vector3(1,1,1));
+        const Ps=function(){m3Piece.apply(null,[Bs].concat(Array.prototype.slice.call(arguments)))};
+        const r=W.k==='pyramide'?27:W.k==='colosse'?11:12, hs=Math.max(8,H*prog+6);
+        for(var q=0;q<8;q++){const a=q/8*6.283;Ps('boite',Math.cos(a)*r,hs/2,Math.sin(a)*r,.45,hs,.45,0x8a6a44,'mat')}
+        for(var y=4;y<hs;y+=5)for(var q2=0;q2<8;q2++){const a=(q2+.5)/8*6.283;Ps('boite',Math.cos(a)*r*.93,y,Math.sin(a)*r*.93,.3,.3,r*.8,0x7a5a36,'mat',-a)}
+        Ps('boite',r+4,hs/2+8,0,.8,hs+16,.8,0xC9A040,'mat'); Ps('boite',r+4-10,hs+15.6,0,22,.7,.7,0xC9A040,'mat');
+        const sc=m3Fusion(Bs.parts.mat,mats.bat); sc.castShadow=!S.eco; g.add(sc);
+      }else{
+        g.visible=true;
+        g.children.forEach(function(m){m.scale.y=.02});
+      }
+    }
+    S.scene.add(g);
+    S.merveilles.push({W:W,g:g,fait:fait,prog:fait?1:(W===suivante?prog:0),x:W.x,y:h0,z:W.z,H:H});
+  });
+  S.merveilleSuivante=suivante;
+  // Une merveille nouvellement debloquee depuis la derniere visite : on
+  // la presente en cinematique.
+  var vues=0;
+  try{vues=+(localStorage.getItem('m3Merveilles')||0)}catch(_){}
+  const faites=S.merveilles.filter(function(m){return m.fait}).length;
+  try{localStorage.setItem('m3Merveilles',String(faites))}catch(_){}
+  S.merveilleNeuve=faites>vues?S.merveilles[faites-1]:null;
+}
+
+/* ── Les statues des records, erigees la ou ils ont eu lieu. */
+function m3Statues(S,A,F,mats){
+  const T3=THREE;
+  S.statues=[];
+  const poser=function(type,c,titre,val,date){
+    if(!c)return;
+    const C=S.cites.find(function(x){return x.i===c.i});
+    const I=S.iles.find(function(x){return x.i>=0&&x.il.cle===c.terr});
+    if(!I)return;
+    // Un peu a l'ecart du batiment, du cote de la mer.
+    var dx=(C?C.x:c.x)-I.x, dz=(C?C.z:c.y)-I.y;
+    const n=Math.hypot(dx,dz)||1; dx/=n; dz/=n;
+    const px=(C?C.x:c.x)+dx*18*c.s+dz*6, pz=(C?C.z:c.y)+dz*18*c.s-dx*6, h=m3H(I,px,pz)-.3;
+    const B={F:F,parts:{mat:[],or:[],lum:[]}};
+    B.base=new T3.Matrix4().compose(new T3.Vector3(px,h,pz),new T3.Quaternion().setFromEuler(new T3.Euler(0,Math.atan2(dx,dz),0)),new T3.Vector3(1,1,1));
+    const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+    const metal=type==='serie'?0xB87333:0xF2C14E;
+    P('boite',0,2,0,6,4,6,0xE8E0D0,'mat'); P('boite',0,4.3,0,6.8,.6,6.8,0xD8D0C0,'mat');
+    P('cyl',-.8,7.2,0,.6,5,.6,metal,'or'); P('cyl',.8,7.2,0,.6,5,.6,metal,'or');
+    P('boite',0,11.4,0,3,4.2,1.8,metal,'or'); P('sphere',0,14.6,0,1.2,1.3,1.2,metal,'or');
+    P('cyl',-2,11.8,0,.45,4.4,.45,metal,'or',0,0,.5);
+    P('cyl',1.9,14,0,.45,4.4,.45,metal,'or',0,0,-.25);
+    if(type==='jour'){P('cyl',2.7,19,0,.22,6,.22,0xE8E8F0,'or')}
+    else if(type==='serie'){P('cone',2.5,17.4,0,.8,1.4,.8,0x5a3a20,'mat');P('sphere',2.5,18.8,0,.9,1.4,.9,0xFFA040,'lum')}
+    else{P('cyl',2.4,17.6,0,1.6,.35,1.6,0xFFD45E,'or',0,Math.PI/2)}
+    const g=new T3.Group();
+    [['mat',mats.bat],['or',mats.or],['lum',mats.lum]].forEach(function(p){
+      if(!B.parts[p[0]].length)return;
+      const m=m3Fusion(B.parts[p[0]],p[1]);
+      if(p[0]!=='lum'){m.castShadow=!S.eco;m.receiveShadow=!S.eco}
+      g.add(m);
+    });
+    S.scene.add(g);
+    S.statues.push({type:type,titre:titre,val:val,date:date,c:c,x:px,y:h,z:pz,g:g});
+  };
+  if(A.meilleur)poser('jour',A.meilleur.c,'Meilleur jour','+'+chFmt(A.meilleur.pl),A.meilleur.date);
+  if(A.serie)poser('serie',A.serie.c,'Plus longue série',A.serie.n+' jours verts',A.serie.debut+'|'+A.serie.fin);
+  if(A.grosPayout)poser('payout',A.grosPayout.compte,'Plus gros payout',chFmt(A.grosPayout.montant),A.grosPayout.date);
+}
+
+/* ── Le volcan : cratere, lave, coulees et fumee. */
+function m3VolcanConstruire(S){
+  const T3=THREE, V=S.volcan;
+  if(!V)return;
+  const I=V.ile, cy=m3H(I,V.x,V.z);
+  const lave=new T3.Mesh(new T3.CircleGeometry(V.r*.2,32),new T3.MeshBasicMaterial({color:V.actif?new T3.Color(3,1.1,.25):m3Lin(0x3a3632),toneMapped:!V.actif}));
+  lave.rotation.x=-Math.PI/2; lave.position.set(V.x,cy+.6,V.z);
+  S.scene.add(lave);
+  V.fonds=cy;
+  if(!V.actif)return;
+  V.lumiere=new T3.PointLight(0xff6a20,3,V.r*4,2);
+  V.lumiere.position.set(V.x,cy+8,V.z);
+  S.scene.add(V.lumiere);
+  // Les coulees descendent la pente la plus forte depuis le bord du cratere.
+  const mat=new T3.ShaderMaterial({
+    uniforms:{uT:{value:0}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'
+      +'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'
+      +'void main(){float b=1.-abs(vUv.y*2.-1.);float v=n(vec2(vUv.x*18.-uT*1.4,vUv.y*3.))*.7+n(vec2(vUv.x*44.-uT*2.6,vUv.y*6.))*.3;'
+      +'float chaud=smoothstep(.35,.8,v)*b*(1.-vUv.x*.55);vec3 c=mix(vec3(.08,.03,.02),vec3(3.2,1.1,.2),chaud);gl_FragColor=vec4(c,1.);}',
+    toneMapped:false});
+  V.coulees=mat;
+  const force=Math.min(1,Math.abs(V.pl)/1500);
+  const nb=3+Math.round(force*3);
+  for(var k=0;k<nb;k++){
+    const a=k/nb*Math.PI*2+.4;
+    var x=V.x+Math.cos(a)*V.r*.24, z=V.z+Math.sin(a)*V.r*.24;
+    const pts=[];
+    for(var s=0;s<70;s++){
+      const h=m3H(I,x,z);
+      pts.push([x,h,z]);
+      if(h<2.5)break;
+      const e=1.5, gx=m3H(I,x+e,z)-m3H(I,x-e,z), gz=m3H(I,x,z+e)-m3H(I,x,z-e), gn=Math.hypot(gx,gz)||1;
+      x-=gx/gn*2.6+Math.cos(a)*.6; z-=gz/gn*2.6+Math.sin(a)*.6;
+      if(s>12+force*50)break;
+    }
+    if(pts.length<3)continue;
+    const w=2.2+force*2.4, pos=[], uv=[], ix=[];
+    for(var i=0;i<pts.length;i++){
+      const p=pts[i], q=pts[Math.min(pts.length-1,i+1)], o=pts[Math.max(0,i-1)];
+      var tx=q[0]-o[0], tz=q[2]-o[2]; const tn=Math.hypot(tx,tz)||1; tx/=tn; tz/=tn;
+      const lx=-tz*w/2, lz=tx*w/2;
+      pos.push(p[0]+lx,m3H(I,p[0]+lx,p[2]+lz)+.35,p[2]+lz, p[0]-lx,m3H(I,p[0]-lx,p[2]-lz)+.35,p[2]-lz);
+      uv.push(i/(pts.length-1),0,i/(pts.length-1),1);
+      if(i<pts.length-1)ix.push(i*2,i*2+1,i*2+2, i*2+1,i*2+3,i*2+2);
+    }
+    const g=new T3.BufferGeometry();
+    g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T3.Float32BufferAttribute(uv,2)); g.setIndex(ix);
+    S.scene.add(new T3.Mesh(g,mat));
+  }
+}
+
+/* ── Les annonces : un grand titre au centre de l'ecran. */
+function m3Annonce(titre,sous){
+  const S=M3;
+  if(!S)return;
+  var el=document.getElementById('m3-annonce');
+  if(!el){el=document.createElement('div');el.id='m3-annonce';el.className='m3-annonce';S.el.appendChild(el)}
+  el.innerHTML='<b>'+esc(titre)+'</b>'+(sous?'<span>'+esc(sous)+'</span>':'');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(m3Annonce.t);
+  m3Annonce.t=setTimeout(function(){el.classList.remove('on')},4800);
+}
+
+/* ── Ce qui bouge a chaque image dans le monde des chiffres. */
+function m3E2Frame(dt,t){
+  const S=M3, E=S.etincelles;
+  // Les tours de siege avancent jusqu'a leur progression.
+  if(S.tours)S.tours.forEach(function(T){
+    if(T.brule||T.affiche>=T.prog-1e-4)return;
+    m3PoserTour(T,Math.min(T.prog,T.affiche+dt*.28));
+  });
+  // Les meches crepitent ; celles qui sont courtes virent au rouge.
+  if(S.meches)S.meches.forEach(function(m){
+    if(!S.filtre[m.C.k])return;
+    const f=.75+.25*Math.sin(t*(m.alarme?22:14)+m.ph)+Math.random()*.2;
+    m.sp.scale.set(1.7*f,1.7*f,1);
+    if(Math.random()<dt*(m.alarme?40:16)){
+      const c=m.alarme?new THREE.Color(1,.35,.15):new THREE.Color(1,.8,.35);
+      E.emettre(m.p.x,m.p.y+.5,m.p.z,(Math.random()-.5)*10,6+Math.random()*10,(Math.random()-.5)*10,.35+Math.random()*.4,.9+Math.random()*.6,c,20,1,-.5,.8);
+    }
+  });
+  if(S.douves)S.douves.forEach(function(d){d.alarme.material.opacity=.45+.55*(.5+.5*Math.sin(t*6+d.ph))});
+  // Le volcan gronde : bombes de lave et colonne de fumee.
+  const V=S.volcan;
+  if(V){
+    if(V.actif){
+      if(V.coulees)V.coulees.uniforms.uT.value=t;
+      if(V.lumiere)V.lumiere.intensity=2.4+Math.sin(t*3.1)*.6+Math.random()*.5;
+      if(Math.random()<dt*18){
+        const a=Math.random()*Math.PI*2, v=18+Math.random()*26;
+        E.emettre(V.x+(Math.random()-.5)*V.r*.2,V.fonds+2,V.z+(Math.random()-.5)*V.r*.2,Math.cos(a)*v*.35,v,Math.sin(a)*v*.35,1.6+Math.random(),2.4+Math.random()*2,new THREE.Color(1,.35+Math.random()*.3,.08),24,1,-.2,.2);
+      }
+    }
+    if(Math.random()<dt*(V.actif?7:1.5))S.fumee.emettre(V.x+(Math.random()-.5)*6,V.fonds+4,V.z+(Math.random()-.5)*6,
+      (Math.random()-.5)*3+2,8+Math.random()*6,(Math.random()-.5)*3,7+Math.random()*4,V.actif?18:10,V.actif?new THREE.Color(.16,.14,.13):new THREE.Color(.7,.7,.7),0,V.actif?.55:.25,3,.05);
+  }
+  m3DragonFrame(dt,t);
+  if(S.cielPayouts){
+    const u=S.cielPayouts.pts.material.uniforms;
+    u.uT.value=t; u.uNuit.value=1-S.jour; u.uEchelle.value=S.etincelles.mat.uniforms.uEchelle.value;
+    S.cielPayouts.lignes.material.opacity=(1-S.jour)*.35;
+  }
+  if(S.merveilles){
+    const ph=S.merveilles[0];
+    if(S.phare&&ph&&!ph.fait){S.phare.m.visible=false;S.phare.lueur.visible=false}
+  }
+}
+
+
+/* Les fiches des objets du monde des chiffres. */
+function m3CarteObjet(sel){
+  const S=M3;
+  const bloc=function(titre,couleur,sous,lignes,note){
+    return '<div class="mapx-tt-h" style="color:'+couleur+'"><b>'+titre+'</b></div>'+(sous?'<div class="mapx-tt-s">'+sous+'</div>':'')
+      +'<dl>'+lignes.map(function(l){return '<dt>'+l[0]+'</dt><dd'+(l[2]?' class="'+l[2]+'"':'')+'>'+l[1]+'</dd>'}).join('')+'</dl>'
+      +(note?'<p class="mapx-tt-p">'+note+'</p>':'');
+  };
+  if(sel.nav!=null){
+    const n=S.navires[sel.nav];
+    if(!n)return '';
+    const or=n.type==='or';
+    return bloc(or?'Payout de '+chFmt(n.montant):'Achat de '+chFmt(n.montant),or?'#FFD45E':'#E5484D',esc(n.ile),
+      [['Date',n.date?mapxDateFr(n.date):'—'],['Compte',n.compte?esc(n.compte.nom)+(n.devine?' (déduit)':''):'—'],
+       ['Cargaison',or?'en route vers le trésor':'partie acheter un compte',or?'or':'down']]);
+  }
+  if(sel.st!=null){
+    const st=S.statues[sel.st];
+    if(!st)return '';
+    const d=st.type==='serie'?st.date.split('|').map(mapxDateFr).join(' → '):mapxDateFr(st.date);
+    return bloc(esc(st.titre),st.type==='serie'?'#E0A070':'#FFD45E','Statue des records',
+      [['Record',esc(st.val),st.type==='jour'?'up':'or'],['Quand',d],['Compte',esc(st.c.nom)]],
+      'Érigée là où le record a eu lieu. Bats-le, et elle changera de place.');
+  }
+  if(sel.mv!=null){
+    const m=S.merveilles[sel.mv];
+    if(!m)return '';
+    const t=MAPX.tot.pay;
+    return bloc(esc(m.W.nom),'#FFD45E','Merveille de l’empire',
+      [['Palier',chFmt(m.W.seuil)+' de payouts'],['État',m.fait?'Construite':m.prog>0?'En chantier · '+Math.round(m.prog*100)+' %':'Fondations',m.fait?'up':''],
+       ['Reste',m.fait?'—':chFmt(Math.max(0,m.W.seuil-t)),m.fait?'':'or']],esc(m.W.txt));
+  }
+  if(sel.vo){
+    const V=S.volcan;
+    return bloc('Le volcan de ta pire journée',V.actif?'#FF7A3A':'#B8B0A6',esc(V.ile.il.t.nom),
+      [['Perte',chFmt(V.pl),'down'],['Quand',V.date?mapxDateFr(V.date):'—'],['Compte',esc(V.c.nom)],['État',V.actif?'Actif — pas encore récupéré':'Endormi — tout est récupéré',V.actif?'down':'up']],
+      V.actif?'Il se rendormira quand ton capital repassera au-dessus de son niveau d’avant cette journée.':'Ton capital a dépassé son niveau d’avant cette journée : le volcan dort.');
+  }
+  if(sel.dr){
+    const Dg=S.dragon;
+    return bloc('Le dragon du drawdown','#58C4DC',Dg.cible?'Il rôde autour de '+esc(Dg.cible.c.nom):'Il rôde autour du trésor',
+      Dg.dd?[['Drawdown',chFmt(-Dg.dd.mt),'down'],['Depuis le sommet',Math.round(Dg.dd.ratio*100)+' %','down']]:[['État','Terrassé','up']],
+      'Plus ton drawdown est profond, plus il grandit. Résorbe-le, et il sera terrassé.');
+  }
+  return '';
+}
+function m3CarteChiffres(C){
+  var h='';
+  if(C.douve){
+    const d=C.douve, pct=Math.round(d.ratio*100);
+    h+='<div class="m3-jauge'+(d.ratio<.3?' alerte':'')+'"><b>Douves — marge avant la perte max</b><i><s style="width:'+pct+'%"></s></i>'
+      +'<span>'+chFmt(Math.max(0,d.marge))+' sur '+chFmt(d.dd)+' · '+pct+' %'+(d.estime?' (perte max estimée)':'')+'</span></div>';
+  }
+  if(C.siege&&C.k==='c-actif'){
+    const g=C.siege, pct=Math.round(g.prog*100);
+    h+='<div class="m3-jauge siege"><b>Siège — progression vers l’objectif</b><i><s style="width:'+pct+'%"></s></i>'
+      +'<span>'+chFmt(g.cum||0)+(g.cible?' sur '+chFmt(g.cible):'')+' · '+pct+' %</span></div>';
+  }
+  return h;
+}
+/* Les arbres s'ecartent des douves, des meches, des remparts et des statues. */
+function m3Degager(S){
+  if(!S.arbres)return;
+  const zones=[];
+  S.cites.forEach(function(C){if(C.douve)zones.push({x:C.x,z:C.z,r:(C.k.charAt(0)==='f'?14:10)*C.s+3})});
+  (S.meches||[]).forEach(function(m){m.pts.forEach(function(p){zones.push({x:p.x,z:p.z,r:4})})});
+  (S.tours||[]).forEach(function(T){
+    for(var k=0;k<=6;k++){const u=k/6;zones.push({x:T.x0+(T.x1-T.x0)*u,z:T.z0+(T.z1-T.z0)*u,r:6*T.C.s})}
+    zones.push({x:T.x1+(T.x1-T.x0)*.12,z:T.z1+(T.z1-T.z0)*.12,r:10*T.C.s});
+  });
+  (S.statues||[]).forEach(function(st){zones.push({x:st.x,z:st.z,r:8})});
+  if(S.volcan)zones.push({x:S.volcan.x,z:S.volcan.z,r:S.volcan.r*1.5});
+  const zero=new THREE.Matrix4().makeScale(0,0,0);
+  S.arbres.forEach(function(a){
+    var chg=false;
+    a.liste.forEach(function(t,i){
+      if(zones.some(function(z){return Math.hypot(z.x-t[0],z.z-t[2])<z.r})){a.im.setMatrixAt(i,zero);chg=true}
+    });
+    if(chg)a.im.instanceMatrix.needsUpdate=true;
+  });
+}
+/* La presentation d'une merveille : vol de camera, feu d'artifice, titre. */
+function m3DevoilerMerveille(m,discret){
+  const S=M3;
+  if(!S||!m)return;
+  m3Voler({tx:m.x,ty:m.y+m.H*.45,tz:m.z,d:m.H*2.6+80,yaw:S.orb.yaw,pitch:.3},2200,function(){
+    if(discret)return;
+    const E=S.etincelles, or=new THREE.Color(1,.84,.4), bl=new THREE.Color(1,1,1);
+    for(var k=0;k<4;k++)for(var i=0;i<150;i++){
+      const u=Math.random()*2-1, b=Math.random()*Math.PI*2, rr=Math.sqrt(1-u*u), v=36+Math.random()*40;
+      E.emettre(m.x+(k-1.5)*20,m.y+m.H+18+k*6,m.z,Math.cos(b)*rr*v,u*v,Math.sin(b)*rr*v,1.5+Math.random(),3,Math.random()<.25?bl:or,22,1,-.3,1.2);
+    }
+    S.flash=.5;
+    m3Annonce('Merveille débloquée : '+m.W.nom,m.W.txt);
+    if(typeof mapxSon==='function')mapxSon('fin');
+    m3Choisir({mv:S.merveilles.indexOf(m)});
+  });
+}
+/* L'alarme des douves basses : deux tons, si le son est active. */
+function m3Alarme(){
+  if(!(typeof mapxSonOn==='function'&&mapxSonOn()))return;
+  try{
+    const A=mapxSon.ctx||(mapxSon.ctx=new (window.AudioContext||window.webkitAudioContext)()), t=A.currentTime;
+    for(var i=0;i<4;i++){
+      const o=A.createOscillator(), g=A.createGain(), t0=t+i*.28;
+      o.type='square'; o.frequency.value=i%2?660:880;
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.04,t0+.02); g.gain.linearRampToValueAtTime(0,t0+.25);
+      o.connect(g); g.connect(A.destination); o.start(t0); o.stop(t0+.27);
+    }
+  }catch(_){}
+}
+
+
+/* Les puces de l'en-tete : ce qui menace l'empire, d'un coup d'oeil. */
+function m3Puces(S){
+  const box=S.el.querySelector('.m3-puces');
+  if(!box)return;
+  var h='';
+  const al=S.cites.filter(function(C){return C.douve&&C.douve.ratio<.3}).length;
+  if(al)h+='<em class="alerte">⚠ '+al+' compte'+(al>1?'s':'')+' près de la perte max</em>';
+  if(S.dragon&&!S.dragon.vaincu&&S.dragon.dd)h+='<em class="dragon">🐉 Drawdown '+chFmt(-S.dragon.dd.mt)+'</em>';
+  if(S.volcan&&S.volcan.actif)h+='<em class="volcan">🌋 Pire journée '+chFmt(S.volcan.pl)+'</em>';
+  if(S.merveilleSuivante){const m=S.merveilleSuivante;h+='<em class="merveille">🏛 '+esc(m.nom)+' · '+Math.round(Math.min(1,MAPX.tot.pay/m.seuil)*100)+' %</em>'}
+  box.insertAdjacentHTML('beforeend',h);
+}
+
 /* ── La position du soleil au-dessus de Paris, a une date donnee :
    hauteur et azimut (depuis le nord, dans le sens des aiguilles). */
 function m3PositionSoleil(d){
@@ -11756,6 +12525,7 @@ function m3Construire(el,focus){
   S.formes=F;
   const texLueur=m3TexLueur(S,false), texDur=m3TexLueur(S,true);
   S.texLueur=texLueur;
+  const A=m3Analyse(); S.analyse=A;
   const lagon=new T3.MeshBasicMaterial({map:texLueur,color:m3Lin(0x3fd0cc),transparent:true,opacity:eco?.3:.18,depthWrite:false,blending:T3.AdditiveBlending,fog:false});
   const etatIle=function(i){
     const a=M.agg[i], net=a.pay-a.dep;
@@ -11766,13 +12536,14 @@ function m3Construire(el,focus){
     const I={x:il.x,y:il.y,R:il.R,seed:il.seed,harm:mapxHarm(il),sx:il.sx==null?il.x:il.sx,sy:il.sy==null?il.y:il.sy,
       hmax:vierge?3:6+il.R*.05,hmont:vierge?6:10+il.R*.11,il:il,i:i,etat:etat};
     S.iles.push(I);
-    scene.add(m3Terrain(I,etat,matSol,!eco));
     const lg=new T3.Mesh(new T3.PlaneGeometry(1,1),lagon);
     lg.rotation.x=-Math.PI/2; lg.position.set(il.x,1.4,il.y); lg.scale.set(il.R*3.1,il.R*3.1,1);
     scene.add(lg);
   });
-  const TI={x:0,y:0,R:92,seed:7,harm:[[2,.03,0],[3,.02,1],[5,.012,2],[8,.006,3]],sx:0,sy:0,hmax:2.5,hmont:0,il:null,i:-1,etat:'tresor'};
-  S.iles.push(TI);
+  m3Sculpter(S,A);
+  S.iles.forEach(function(I){scene.add(m3Terrain(I,I.etat,matSol,!eco))});
+  const TI={x:0,y:0,R:118,seed:7,harm:[[2,.03,0],[3,.02,1],[5,.012,2],[8,.006,3]],sx:0,sy:0,hmax:2.5,hmont:0,il:null,i:-1,etat:'tresor'};
+  S.iles.push(TI); S.tresorI=TI;
   scene.add(m3Terrain(TI,'tresor',matSol,!eco));
 
   // Les batiments, par ile et par categorie.
@@ -11851,6 +12622,7 @@ function m3Construire(el,focus){
       });
       im.castShadow=!eco; im.receiveShadow=!eco;
       scene.add(im);
+      (S.arbres=S.arbres||[]).push({im:im,liste:liste});
     };
     const matV=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9});
     planter(coniferes,fusion([[F.cyl6,0,1.6,0,.45,3.2,.45,0x5a3a20],[F.cone,0,5.2,0,2.9,6,2.9,0x2d5424],[F.cone,0,8.4,0,2.1,4.6,2.1,0x3a6a2c],[F.cone,0,10.8,0,1.2,3,1.2,0x4a7a34]]),matV);
@@ -11878,11 +12650,8 @@ function m3Construire(el,focus){
     Pt('boite',0,h0+14,17.2,6,9,.6,0x2a1c0a,'mat');
     Pt('boite',0,h0+14,17.4,4.6,7.6,.5,0xFFE59A,'lum');
     // Le phare, a la pointe de l'ilot : il s'allume a l'ouverture du marche americain.
-    const px=64, pz=-44, ph=m3H(TI,px,pz)-.3;
-    [[0,0xF4EFE6],[1,0xC9474C],[2,0xF4EFE6],[3,0xC9474C]].forEach(function(b){Pt('cyl',px,ph+2.6+b[0]*5,pz,3.4-b[0]*.35,5,3.4-b[0]*.35,b[1],'mat')});
-    Pt('cyl',px,ph+22.4,pz,3.6,.8,3.6,0x2a2a2a,'mat');
-    Pt('cyl',px,ph+25,pz,2.2,4,2.2,0xFFF3C8,'lum');
-    Pt('cone',px,ph+28.8,pz,3.2,3.4,3.2,0x2a2a2a,'mat');
+    // Le phare est la premiere merveille : il n'existe qu'a 1 000 $ de payouts.
+    const px=M3_MERVEILLES[0].x, pz=M3_MERVEILLES[0].z, ph=m3H(TI,px,pz)-.4;
     [['mat',matBat],['or',matOr],['lum',matLum]].forEach(function(p){
       if(!B.parts[p[0]].length)return;
       const m=m3Fusion(B.parts[p[0]],p[1]);
@@ -11984,7 +12753,7 @@ function m3Construire(el,focus){
         if(!(r[1]>0))return;
         const L=Math.hypot(il.x,il.y)||1, nx=il.y/L, nz=-il.x/L;
         const cx=il.x/2+nx*L*.2*r[2], cz=il.y/2+nz*L*.2*r[2];
-        const d0=il.R*1.05/L, d1=110/L;
+        const d0=il.R*1.05/L, d1=175/L;
         const courbe=new T3.QuadraticBezierCurve3(new T3.Vector3(il.x*(1-d0),2.4,il.y*(1-d0)),new T3.Vector3(cx,2.4,cz),new T3.Vector3(il.x*d1,2.4,il.y*d1));
         const w=3+10*Math.sqrt(r[1]/maxF), N=80, pos=[], uv=[], ix=[];
         for(var k=0;k<=N;k++){
@@ -11998,13 +12767,17 @@ function m3Construire(el,focus){
         const mat=matRiv(r[0]==='or'?0xFFD27A:0xE5484D,r[0]==='or'?1:-1);
         mat.uniforms.uL.value=courbe.getLength();
         const riv=new T3.Mesh(g,mat); scene.add(riv); S.rayons.push(riv);
-        const n=r[0]==='or'?Math.min(3,1+Math.floor(Math.sqrt(r[3]))):1;
-        for(var j=0;j<n;j++){
+        // Un navire par vrai payout (les plus recents), un par achat de compte.
+        const cargo=(r[0]==='or'?D.payouts:D.depenses).filter(function(p){return p.terr===il.cle})
+          .slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,r[0]==='or'?6:2);
+        const n=cargo.length;
+        cargo.forEach(function(p,j){
           const nav=(r[0]==='or'?modeleOr:modeleRouge).clone();
-          nav.scale.setScalar(.9+Math.min(.6,w*.04));
+          nav.scale.setScalar(.8+Math.min(.9,Math.sqrt(p.montant)/60));
           scene.add(nav);
-          S.navires.push({m:nav,courbe:courbe,u:j/n,v:1/Math.max(30,courbe.getLength()/9),dir:r[0]==='or'?1:-1,ph:Math.random()*6});
-        }
+          S.navires.push({m:nav,courbe:courbe,u:j/n,v:1/Math.max(30,courbe.getLength()/9),dir:r[0]==='or'?1:-1,ph:Math.random()*6,
+            type:r[0],montant:p.montant,date:p.date,compte:p.compte,ile:il.t.nom,devine:!!p.devine});
+        });
       });
     });
   })();
@@ -12098,6 +12871,15 @@ function m3Construire(el,focus){
     S.composer=comp;
   }
 
+  m3Douves(S,A);
+  m3Sieges(S,A,F,matBat);
+  m3Merveilles(S,F,{bat:matBat,or:matOr,lum:matLum});
+  m3Statues(S,A,F,{bat:matBat,or:matOr,lum:matLum});
+  m3VolcanConstruire(S);
+  m3CielPayouts(S);
+  m3Dragon(S,A);
+  m3Degager(S);
+  m3Puces(S);
   m3Etiquettes();
   m3Hud();
   m3Taille();
@@ -12113,6 +12895,8 @@ function m3Construire(el,focus){
     m3Voler(fin,3200,function(){
       if(focus&&focus.c!=null)m3Choisir({c:focus.c});
       else if(focus&&focus.t!=null)m3Choisir({t:focus.t});
+      else if(S.merveilleNeuve)m3DevoilerMerveille(S.merveilleNeuve);
+      if(S.douves&&S.douves.length)m3Alarme();
     });
     setTimeout(function(){const i=document.getElementById('m3-intro');if(i)i.classList.add('fin')},2600);
   }
@@ -12147,6 +12931,20 @@ function m3Etiquettes(){
   });
   S.labels.push({t:'tr',x:0,y:S.tresorH+64,z:0,id:'m3l'+S.labels.length});
   h+='<div class="m3-l tr" id="m3l'+(S.labels.length-1)+'"><span>Trésor de l’empire</span><b>'+chFmt(M.tot.pay)+'</b></div>';
+  (S.statues||[]).forEach(function(st,i){
+    S.labels.push({t:'st',x:st.x,y:st.y+22,z:st.z,id:'m3l'+S.labels.length});
+    h+='<div class="m3-l st '+st.type+'" id="m3l'+(S.labels.length-1)+'"><span>'+esc(st.titre)+'</span><b>'+esc(st.val)+'</b></div>';
+  });
+  (S.merveilles||[]).forEach(function(m,i){
+    S.labels.push({t:'mv',x:m.x,y:m.y+(m.fait?m.H:Math.max(10,m.H*m.prog))+12,z:m.z,id:'m3l'+S.labels.length});
+    h+='<div class="m3-l mv'+(m.fait?' fait':'')+'" id="m3l'+(S.labels.length-1)+'"><b>'+esc(m.W.nom)+'</b><span>'
+      +(m.fait?'Merveille construite':m.prog>0?'En chantier · '+Math.round(m.prog*100)+' %':'Fondations · '+chFmt(m.W.seuil))+'</span></div>';
+  });
+  if(S.volcan){
+    const V=S.volcan;
+    S.labels.push({t:'vo',x:V.x,y:V.fonds+V.h*.6+16,z:V.z,id:'m3l'+S.labels.length});
+    h+='<div class="m3-l vo'+(V.actif?' actif':'')+'" id="m3l'+(S.labels.length-1)+'"><span>'+(V.actif?'Volcan actif':'Volcan endormi')+'</span><b>'+chFmt(V.pl)+'</b></div>';
+  }
   S.cites.forEach(function(C){
     S.labels.push({t:'cite',x:C.x,y:C.y+C.haut+3,z:C.z,id:'m3l'+S.labels.length,c:C.i,cat:C.k});
     h+='<div class="m3-l cite '+C.k+'" id="m3l'+(S.labels.length-1)+'" data-c="'+C.i+'">'+esc(C.c.nom)+'</div>';
@@ -12493,15 +13291,18 @@ function m3Choisir(sel){
   S.sel=sel;
   const carte=document.getElementById('m3-carte');
   if(!sel){carte.className='m3-carte';S.anneauSel.visible=false;return}
-  var html=mapxBulleHTML(sel), actions='';
+  var html=sel.c!=null||sel.t!=null||sel.tr?mapxBulleHTML(sel):m3CarteObjet(sel), actions='';
   if(sel.c!=null){
+    const C0=S.cites.find(function(x){return x.i===sel.c});
+    if(C0)html+=m3CarteChiffres(C0);
     const C=S.cites.find(function(x){return x.i===sel.c});
     if(C){S.anneauSel.visible=true;S.anneauSel.position.set(C.x,C.y+.6,C.z);S.anneauSel.userData.r=C.haut*.75+6}
     actions='<button type="button" onclick="m3Voler(m3CibleCite('+sel.c+'),1400)">Survoler</button><button type="button" onclick="m3Mode(\'balade\')">Y marcher</button>';
   }else{
     S.anneauSel.visible=false;
     if(sel.t!=null)actions='<button type="button" onclick="m3AllerIle('+sel.t+')">Survoler l’île</button><button type="button" onclick="m3Mode(\'balade\')">Se balader sur l’île</button>';
-    else actions='<button type="button" onclick="m3AllerTresor()">Survoler le trésor</button>';
+    else if(sel.tr)actions='<button type="button" onclick="m3AllerTresor()">Survoler le trésor</button>';
+    else if(sel.mv!=null)actions='<button type="button" onclick="m3DevoilerMerveille(M3.merveilles['+sel.mv+'],true)">Survoler</button>';
   }
   carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3Choisir(null)">×</button>'+html+'<div class="m3-carte-a">'+actions+'</div>';
   carte.className='m3-carte on';
@@ -12519,6 +13320,21 @@ function m3Pick(cx,cy){
   if(best)return best;
   const v=new THREE.Vector3();
   const ecran=function(px,py,pz){v.set(px,py,pz).project(S.camera);return v.z<1?{x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height}:null};
+  // Navires, statues, merveilles, volcan et dragon se touchent aussi.
+  const objets=[];
+  S.navires.forEach(function(n,i){if(n.type)objets.push({p:n.m.position,sel:{nav:i},r:22})});
+  (S.statues||[]).forEach(function(st,i){objets.push({p:{x:st.x,y:st.y+9,z:st.z},sel:{st:i},r:26})});
+  (S.merveilles||[]).forEach(function(m,i){objets.push({p:{x:m.x,y:m.y+m.H*.4,z:m.z},sel:{mv:i},r:34})});
+  if(S.volcan)objets.push({p:{x:S.volcan.x,y:S.volcan.fonds+8,z:S.volcan.z},sel:{vo:1},r:40});
+  if(S.dragon&&S.dragon.g.visible)objets.push({p:S.dragon.corps[0].position,sel:{dr:1},r:40});
+  var bo=null, bdo=1e9;
+  objets.forEach(function(o){
+    const e=ecran(o.p.x,o.p.y,o.p.z);
+    if(!e)return;
+    const d=Math.hypot(e.x-x,e.y-y);
+    if(d<o.r&&d<bdo){bdo=d;bo=o.sel}
+  });
+  if(bo)return bo;
   const t=ecran(0,S.tresorH+20,0);
   if(t&&Math.hypot(t.x-x,t.y-y)<60)return {tr:1};
   var bi=null, bdi=1e9;
@@ -12850,6 +13666,7 @@ function m3Frame(dt){
     E.emettre(Math.cos(a)*6,S.tresorH+46,Math.sin(a)*6,Math.cos(a)*(8+Math.random()*14),30+Math.random()*25,Math.sin(a)*(8+Math.random()*14),
       2.2+Math.random(),2.4,or[Math.floor(Math.random()*3)],22,1,0,.2);
   }
+  m3E2Frame(dt,t);
   E.maj(dt); Fm.maj(dt);
 
   if(S.composer)S.composer.render(dt);else S.renderer.render(S.scene,cam);
@@ -12883,7 +13700,7 @@ function m3Placer(){
     C.ecr={x:(v.x+1)/2*W,y:(1-v.y)/2*H,z:d,vu:vu,px:Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)};
   });
   if(!S.ordre){
-    const rang={tr:0,ile:1,or:2,cite:3};
+    const rang={tr:0,mv:1,ile:1,st:2,vo:2,or:2,cite:3};
     S.ordre=S.labels.slice().sort(function(a,b){return rang[a.t]-rang[b.t]||(b.somme||0)-(a.somme||0)});
   }
   const poses=[];
