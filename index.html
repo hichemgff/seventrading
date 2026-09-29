@@ -1655,6 +1655,36 @@ body.mapx-verrou{overflow:hidden}
 .m3-annonce b{display:block;font-family:var(--font-display);font-size:clamp(20px,3.6vw,44px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;
   color:#FFE9A8;text-shadow:0 0 30px rgba(255,200,80,.8),0 2px 8px #000}
 .m3-annonce span{display:block;margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:13px;color:rgba(244,233,204,.85);text-shadow:0 1px 4px #000}
+.m3-vert{position:absolute;right:24px;bottom:110px;display:none;flex-direction:column;gap:8px}
+.m3-vert button{width:52px;height:52px;border-radius:50%;cursor:pointer;font-size:18px;color:#1A1203;border:1px solid #FFE9A8;
+  background:radial-gradient(circle at 35% 30%,#FFF1BF,#E2BC4A 55%,#8A6414);touch-action:none}
+.m3.plongee .m3-joy,.m3.plongee .m3-vert{display:flex}
+.m3.plongee .m3-joy{display:block}
+.m3-epaves{position:absolute;left:0;right:0;bottom:0;display:none;gap:8px;overflow-x:auto;padding:14px 16px 16px;scrollbar-width:none;
+  background:linear-gradient(0deg,rgba(0,20,30,.75),transparent)}
+.m3-epaves::-webkit-scrollbar{display:none}
+.m3.plongee .m3-epaves{display:flex}
+.m3.plongee .m3-iles,.m3.plongee .m3-filtres{display:none}
+.m3-epaves button{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:9px 13px;cursor:pointer;border-radius:3px;
+  background:rgba(4,24,32,.78);border:1px solid rgba(127,216,224,.4)}
+.m3-epaves button b{font-family:var(--font-display);font-size:11px;letter-spacing:.14em;color:#BFEFF4;white-space:nowrap}
+.m3-epaves button span{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(200,235,240,.6);white-space:nowrap}
+.m3-epaves .m3-vide{font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(200,235,240,.7)}
+.m3.sous .m3-vign{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,20,30,.7) 100%)}
+.m3-l.ep b{display:block;font-family:var(--font-display);font-size:12px;letter-spacing:.14em;color:#BFEFF4;text-shadow:0 0 10px rgba(80,200,220,.7),0 1px 3px #000}
+.m3-l.ep span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(200,235,240,.75);text-shadow:0 1px 3px #000}
+.m3-l.cendres b{color:#D8CEC6;text-shadow:0 0 20px rgba(255,60,40,.5),0 2px 6px #000}
+.m3-l.cenc b{display:block;font-family:var(--font-display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#E8DCD4;text-shadow:0 1px 4px #000}
+.m3-l.cenc span{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;color:#F07378;text-shadow:0 1px 3px #000}
+.m3-l.co{padding:3px 9px;border-radius:3px;background:rgba(0,0,0,.6);text-align:left}
+.m3-l.co span{display:block;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:rgba(232,222,196,.8)}
+.m3-l.co b{display:block;font-family:'Share Tech Mono',monospace;font-size:12px}
+.m3-l.co.up b{color:#6FE0A0}
+.m3-l.co.down b{color:#F07378}
+.m3-iles button.cendres{border-color:rgba(200,190,180,.4)}
+.m3-iles button.cendres b{color:#D8CEC6}
+.m3-carte-a button.or{color:#1A1203;border-color:#FFE9A8;background:linear-gradient(180deg,#FFF1BF,#E2BC4A 50%,#8A6414)}
+@media(max-width:700px){.m3-vert{right:14px;bottom:200px}}
 .m3-filtres{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
   max-width:min(640px,56vw)}
 .m3-filtres button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;cursor:pointer;
@@ -1665,7 +1695,7 @@ body.mapx-verrou{overflow:hidden}
 .m3-filtres button em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:10px;opacity:.7}
 .m3-filtres button.on{color:#F4E9CC;border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}
 .m3-filtres button.on i{opacity:1;box-shadow:0 0 8px var(--c)}
-.m3-modes{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.m3-modes{position:absolute;left:16px;top:42%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
 .m3-modes button{display:flex;align-items:center;gap:10px;padding:10px 14px;text-align:left;font-size:10px;font-weight:600;
   letter-spacing:1.3px;text-transform:uppercase}
 .m3-modes button i{font-style:normal;font-size:16px;width:18px;text-align:center}
@@ -1702,7 +1732,7 @@ body.mapx-verrou{overflow:hidden}
 .m3-aide{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);padding:6px 14px;border-radius:20px;pointer-events:none;
   background:rgba(0,0,0,.45);font-family:'Share Tech Mono',monospace;font-size:10.5px;color:rgba(232,222,196,.62);white-space:nowrap;
   max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-.m3-joy{position:absolute;left:28px;bottom:100px;width:120px;height:120px;border-radius:50%;display:none;touch-action:none;
+.m3-joy{position:absolute;left:28px;bottom:92px;width:120px;height:120px;border-radius:50%;display:none;touch-action:none;
   background:radial-gradient(circle,rgba(255,212,94,.1),rgba(0,0,0,.35));box-shadow:inset 0 0 0 1px rgba(212,175,55,.5)}
 .m3-joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#FFF1BF,#E2BC4A 55%,#8A6414);box-shadow:0 0 18px rgba(255,200,80,.6)}
@@ -11271,7 +11301,7 @@ function m3G(il,th){var r=1;mapxHarm(il).forEach(function(h){r+=h[1]*Math.sin(h[
 function m3H(il,x,z){
   const dx=x-il.x, dz=z-il.y, d=Math.hypot(dx,dz), th=Math.atan2(dz,dx);
   const p=d/(il.R*m3G(il,th));
-  if(p>=1)return Math.max(-14,.6-(p-1)*55);
+  if(p>=1)return Math.max(-33,.6-(p-1)*55);
   var h=.6+Math.min(1,(1-p)/.12)*2.2;
   h+=Math.pow(Math.max(0,(.86-p)/.86),.75)*il.hmax;
   if(il.hmont){
@@ -11304,7 +11334,7 @@ function m3H(il,x,z){
 // L'altitude du sol n'importe ou : l'ile la plus proche decide, la mer ailleurs.
 function m3Sol(x,z){
   const S=M3;
-  var h=-14;
+  var h=-33.2;
   S.iles.forEach(function(il){
     const d=Math.hypot(x-il.x,z-il.y);
     if(d<il.R*1.45)h=Math.max(h,m3H(il,x,z));
@@ -11319,7 +11349,8 @@ function m3Couleurs(etat){
     neutre:{herbe:0x5f8c38,foret:0x2e5222,roche:0x7e7462,sommet:0xf0ebe0},
     brume:{herbe:0x5a6a58,foret:0x46564a,roche:0x6a6a66,sommet:0xd8dcd8},
     vierge:{herbe:0x56605e,foret:0x444e4c,roche:0x62686a,sommet:0xc8ccd0},
-    tresor:{herbe:0xcfb070,foret:0xb08c48,roche:0xd8b868,sommet:0xffecb0}
+    tresor:{herbe:0xcfb070,foret:0xb08c48,roche:0xd8b868,sommet:0xffecb0},
+    cendres:{herbe:0x3c3836,foret:0x2e2a28,roche:0x4a4440,sommet:0x6a625a}
   }[etat]||{herbe:0x5f8c38,foret:0x2e5222,roche:0x7e7462,sommet:0xf0ebe0};
   const c={};
   Object.keys(pal).forEach(function(k){c[k]=m3Lin(pal[k])});
@@ -11342,8 +11373,8 @@ function m3Terrain(il,etat,mat,fin){
     if(t<.8)return tmp.copy(C.foret).lerp(C.roche,(t-.45)/.35);
     return tmp.copy(C.roche).lerp(C.sommet,Math.min(1,(t-.8)/.2));
   };
-  const pousser=function(x,z){
-    const h=m3H(il,x,z);
+  const pousser=function(x,z,force){
+    const h=force!=null?force:m3H(il,x,z);
     pos.push(x,h,z); uv.push(x/22,z/22);
     const c=couleur(h), g=1+m3Bruit(x*.18,z*.18)*.07+m3Bruit(x*.9,z*.9)*.03;
     if(il.volcan){const dv=Math.hypot(x-il.volcan.x,z-il.volcan.z)/il.volcan.r;if(dv<1.7)c.lerp(C.basalte,Math.min(1,(1.7-dv)/.7)*.9)}
@@ -11358,8 +11389,10 @@ function m3Terrain(il,etat,mat,fin){
       pousser(il.x+r*Math.cos(th),il.y+r*Math.sin(th));
     }
   }
+  // Un talus sous-marin : l'ile plonge jusqu'au fond, ou l'on nage.
+  for(var i3=0;i3<NS;i3++){const th=i3/NS*Math.PI*2, r=1.75*il.R*m3G(il,th);pousser(il.x+r*Math.cos(th),il.y+r*Math.sin(th),-33.4)}
   for(var i2=0;i2<NS;i2++)idx.push(0,1+(i2+1)%NS,1+i2);
-  for(var j2=1;j2<NR;j2++)for(var k=0;k<NS;k++){
+  for(var j2=1;j2<=NR;j2++)for(var k=0;k<NS;k++){
     const a=1+(j2-1)*NS+k, b=1+(j2-1)*NS+(k+1)%NS, c=1+j2*NS+k, d=1+j2*NS+(k+1)%NS;
     idx.push(a,b,c, b,d,c);
   }
@@ -12227,6 +12260,18 @@ function m3CarteObjet(sel){
       [['Perte',chFmt(V.pl),'down'],['Quand',V.date?mapxDateFr(V.date):'—'],['Compte',esc(V.c.nom)],['État',V.actif?'Actif — pas encore récupéré':'Endormi — tout est récupéré',V.actif?'down':'up']],
       V.actif?'Il se rendormira quand ton capital repassera au-dessus de son niveau d’avant cette journée.':'Ton capital a dépassé son niveau d’avant cette journée : le volcan dort.');
   }
+  if(sel.cen!=null||sel.ep!=null){
+    const t=sel.cen!=null?S.steles[sel.cen].t:S.epaves[sel.ep].t, c=t.c;
+    return bloc(esc(c.nom),'#C9C0B8',(sel.ep!=null?'Épave · ':'Stèle · ')+esc(MAPX.D.terrs[c.terr].nom)+' · '+(c.phase==='funded'?'Funded':'Challenge'),
+      [['Tombé le',t.date?mapxDateFr(t.date):'—'],['Cause',esc(t.cause.nom)],['P&L',chFmt(c.pl),c.pl>=0?'up':'down']].concat(t.e.nbP?[['Payouts avant',t.e.nbP+(t.e.somme?' · '+chFmt(t.e.somme):''),'or']]:[]),
+      t.raison?'« '+esc(t.raison)+' »':'Aucune raison notée. Quand tu marques un compte cramé, écris pourquoi : l’île des Cendres regroupe tes erreurs.');
+  }
+  if(sel.cendres){
+    const tot=S.tombes.length;
+    return bloc('Île des Cendres','#C9C0B8',tot+' compte'+(tot>1?'s':'')+' tombé'+(tot>1?'s':''),
+      S.causes.map(function(c){return [esc(c.nom),c.l.length+' · '+Math.round(c.l.length/tot*100)+' %',c.k==='aucune'?'':'down']}),
+      S.causes[0]&&S.causes[0].k!=='aucune'?'Ta première cause de chute : <b>'+esc(S.causes[0].nom)+'</b> — '+S.causes[0].l.length+' compte'+(S.causes[0].l.length>1?'s':'')+'.':'Note la raison de chaque compte cramé pour voir tes erreurs récurrentes.');
+  }
   if(sel.dr){
     const Dg=S.dragon;
     return bloc('Le dragon du drawdown','#58C4DC',Dg.cible?'Il rôde autour de '+esc(Dg.cible.c.nom):'Il rôde autour du trésor',
@@ -12313,6 +12358,519 @@ function m3Puces(S){
   if(S.volcan&&S.volcan.actif)h+='<em class="volcan">🌋 Pire journée '+chFmt(S.volcan.pl)+'</em>';
   if(S.merveilleSuivante){const m=S.merveilleSuivante;h+='<em class="merveille">🏛 '+esc(m.nom)+' · '+Math.round(Math.min(1,MAPX.tot.pay/m.seuil)*100)+' %</em>'}
   box.insertAdjacentHTML('beforeend',h);
+}
+
+
+/* ═══ Les cendres, les epaves, le peuple, la coupe ══════════════
+   L'ile des Cendres garde une stele par compte tombe, rangee par cause ;
+   chaque compte crame coule aussi au fond de la mer, ou l'on plonge ;
+   un petit peuple vit sur les iles ; une ile se tranche comme un gateau
+   pour lire ses mois dans la roche.
+   ════════════════════════════════════════════════════════════ */
+const M3_CAUSES=[
+  ['overtrading','Overtrading',/over ?trad|trop de trad|surtrad|trop de positions|trop tradé|trop trade/i],
+  ['revenge','Revenge trading',/revenge|vengeance|revanche|rattrap|récupérer|recuperer/i],
+  ['news','News / annonces',/\bnews\b|annonce|\bnfp\b|\bcpi\b|fomc|\bfed\b|actu|powell/i],
+  ['stop','Sans stop',/sans stop|pas de stop|stop loss|\bsl\b|stop/i],
+  ['taille','Taille de position',/taille|\bsize\b|\blots?\b|risque|\brisk\b|contrats?|levier|sizing|trop gros/i],
+  ['emotion','Émotions',/peur|fomo|stress|émotion|emotion|tilt|énerv|enerv|colère|colere|impatien|ennui|greed|avidit|euphori/i],
+  ['regles','Règles non suivies',/règle|regle|plan|discipline|horaire|heure|setup/i],
+  ['fatigue','Fatigue',/fatigu|sommeil|malade|dormi|épuis|epuis/i],
+  ['limite','Drawdown / limite',/drawdown|trailing|\bdd\b|perte max|daily|limite|consistan/i]
+];
+function m3Cause(txt){
+  const t=String(txt||'').trim();
+  if(!t)return {k:'aucune',nom:'Sans raison notée'};
+  for(var i=0;i<M3_CAUSES.length;i++)if(M3_CAUSES[i][2].test(t))return {k:M3_CAUSES[i][0],nom:M3_CAUSES[i][1]};
+  return {k:'autre',nom:'Autre cause'};
+}
+const M3_CAUSE_COUL={overtrading:0xB86A3A,revenge:0xA83838,news:0x6A7AB0,stop:0x9A4A6A,taille:0xB09040,emotion:0x8A5AA8,regles:0x5A8A7A,fatigue:0x6A7080,limite:0xA85A4A,autre:0x807870,aucune:0x6A6660};
+
+/* Les comptes tombes, avec leur raison et leur cause. */
+function m3Tombes(){
+  const M=MAPX, accs=(getUserData()||{}).accounts||{};
+  return MAPX.D.liste.filter(function(c){const e=M.etats[c.i];return e&&(e.k==='c-crame'||e.k==='f-crame')}).map(function(c){
+    const raison=String((accs[c.cle]||{}).blownReason||'').trim();
+    const cause=m3Cause(raison);
+    return {c:c,raison:raison,cause:cause,date:c.crameLe,e:M.etats[c.i]};
+  });
+}
+
+/* ── L'ile des Cendres. */
+function m3IleCendres(S,F,mats){
+  const T3=THREE, tombes=m3Tombes();
+  S.tombes=tombes; S.steles=[];
+  if(!tombes.length)return;
+  const Rc=48+7*Math.sqrt(tombes.length);
+  // Une place libre en mer, du cote du couchant de preference.
+  var pos=null;
+  for(var r=260;r<S.ext*1.6&&!pos;r+=18){
+    for(var k=0;k<40&&!pos;k++){
+      const a=2.4+(k%2?1:-1)*Math.ceil(k/2)*.16, x=Math.cos(a)*r, z=Math.sin(a)*r;
+      if(S.iles.every(function(I){return Math.hypot(I.x-x,I.y-z)>(I.R+Rc)*1.32+50}))pos={x:x,z:z};
+    }
+  }
+  if(!pos)return;
+  const I={x:pos.x,y:pos.z,R:Rc,seed:666,harm:[[2,.08,1.2],[3,.06,2.1],[5,.035,.4],[8,.015,3.3]],sx:pos.x,sy:pos.z,
+    hmax:3.5,hmont:10,il:null,i:-2,etat:'cendres',cendres:true};
+  S.iles.push(I); S.cendres=I;
+  S.scene.add(m3Terrain(I,'cendres',mats.sol,!S.eco));
+  // Les causes, des plus meurtrieres aux plus rares, se partagent l'ile en secteurs.
+  const parCause={};
+  tombes.forEach(function(t){(parCause[t.cause.k]=parCause[t.cause.k]||{k:t.cause.k,nom:t.cause.nom,l:[]}).l.push(t)});
+  const causes=Object.keys(parCause).map(function(k){return parCause[k]}).sort(function(a,b){return b.l.length-a.l.length});
+  S.causes=causes;
+  const B={F:F,parts:{mat:[],or:[],lum:[]}};
+  B.base=new T3.Matrix4();
+  const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+  const h=function(x,z){return m3H(I,x,z)-.25};
+  // L'obelisque noir au centre, et sa rune rouge.
+  const h0=h(I.x,I.y);
+  P('boite',I.x,h0+1,I.y,9,2,9,0x2a2624,'mat');
+  P('boite',I.x,h0+13,I.y,4,22,4,0x1a1816,'mat');
+  P('cone4',I.x,h0+26,I.y,2.9,4,2.9,0x1a1816,'mat',Math.PI/4);
+  P('boite',I.x,h0+17,I.y,4.1,.9,4.1,0xff3a2a,'lum');
+  var a0=0;
+  const total=tombes.length;
+  causes.forEach(function(cz){
+    const span=Math.PI*2*cz.l.length/total, a1=a0+span;
+    cz.a0=a0; cz.a1=a1;
+    cz.l.sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+    var n=0;
+    for(var rr=.3;n<cz.l.length&&rr<.95;rr+=.14){
+      const rad=rr*I.R, cap=Math.max(1,Math.floor(span*rad/7.5));
+      for(var j=0;j<cap&&n<cz.l.length;j++){
+        const a=a0+span*(j+.5)/cap, x=I.x+Math.cos(a)*rad, z=I.y+Math.sin(a)*rad, t=cz.l[n++];
+        const y=h(x,z), rot=-a+Math.PI/2, coul=M3_CAUSE_COUL[t.cause.k]||0x807870;
+        B.base=new T3.Matrix4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(0,rot,(m3Hash(x,z)-.5)*.16)),new T3.Vector3(1,1,1));
+        P('boite',0,.3,0,2.6,.6,1.4,0x3a3634,'mat');
+        P('boite',0,2.2,0,1.8,3.2,.55,coul,'mat');
+        P('cyl',0,3.8,0,.9,.55,.9,coul,'mat',0,Math.PI/2);
+        if(t.c.phase==='funded'&&t.e.nbP)P('sphere',0,4.5,0,.35,.35,.35,0xFFD45E,'or');
+        B.base=new T3.Matrix4();
+        S.steles.push({x:x,y:y,z:z,t:t});
+      }
+    }
+    // Le menhir de la cause, a la lisiere du secteur.
+    const am=(a0+a1)/2, mx=I.x+Math.cos(am)*I.R*.9, mz=I.y+Math.sin(am)*I.R*.9, my=h(mx,mz);
+    P('boite',mx,my+4,mz,2.6,8,2,M3_CAUSE_COUL[cz.k]||0x807870,'mat',-am);
+    cz.x=mx; cz.y=my; cz.z=mz;
+    a0=a1;
+  });
+  // Arbres morts.
+  const rnd=mapxAlea(313);
+  for(var d=0;d<Math.round(Rc/6);d++){
+    const a=rnd()*Math.PI*2, r2=I.R*(.2+rnd()*.75), x=I.x+Math.cos(a)*r2, z=I.y+Math.sin(a)*r2;
+    if(S.steles.some(function(s){return Math.hypot(s.x-x,s.z-z)<5}))continue;
+    const y=h(x,z);
+    P('cyl6',x,y+3,z,.35,6,.35,0x3a3230,'mat');
+    P('cyl6',x+.9,y+5.2,z,.16,2.6,.16,0x3a3230,'mat',0,0,-.8);
+    P('cyl6',x-.7,y+4.6,z+.3,.14,2.2,.14,0x3a3230,'mat',0,.3,.9);
+  }
+  [['mat',mats.bat],['or',mats.or],['lum',mats.lum]].forEach(function(p){
+    if(!B.parts[p[0]].length)return;
+    const m=m3Fusion(B.parts[p[0]],p[1]);
+    if(p[0]!=='lum'){m.castShadow=!S.eco;m.receiveShadow=!S.eco}
+    S.scene.add(m);
+  });
+  const lue=new T3.Sprite(new T3.SpriteMaterial({map:S.texLueur,color:new T3.Color(1.2,.2,.1),transparent:true,blending:T3.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  lue.position.set(I.x,h0+17,I.y); lue.scale.set(22,22,1); S.scene.add(lue);
+  S.cendres.rune=lue; S.cendres.h0=h0;
+}
+
+/* ── Les epaves, le fond marin, la surface vue d'en dessous, les rais. */
+function m3Epaves(S,F,mats){
+  const T3=THREE;
+  S.epaves=[];
+  const fond=new T3.Mesh(new T3.PlaneGeometry(S.ext*9,S.ext*9),new T3.MeshStandardMaterial({color:m3Lin(0x2f4640),roughness:1,map:S.texSol}));
+  fond.rotation.x=-Math.PI/2; fond.position.y=-33.2; fond.receiveShadow=!S.eco;
+  S.scene.add(fond);
+  const surf=new T3.Mesh(new T3.PlaneGeometry(S.ext*9,S.ext*9),new T3.MeshBasicMaterial({color:m3Lin(0x7fd8e0),transparent:true,opacity:.55,side:T3.BackSide,fog:false,depthWrite:false}));
+  surf.rotation.x=-Math.PI/2; surf.position.y=-.4; surf.visible=false;
+  S.scene.add(surf); S.surfDessous=surf;
+  const rais=new T3.Group();
+  const matR=new T3.ShaderMaterial({
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 vUv;void main(){float a=pow(vUv.y,2.4)*.16;gl_FragColor=vec4(vec3(.6,.95,1.)*a,a);}',
+    transparent:true,depthWrite:false,blending:T3.AdditiveBlending,side:T3.DoubleSide,fog:false});
+  for(var i=0;i<14;i++){
+    const g=new T3.CylinderGeometry(2+Math.random()*3,.4,34,8,1,true); g.translate(0,-17,0);
+    const m=new T3.Mesh(g,matR);
+    m.position.set((Math.random()-.5)*160,0,(Math.random()-.5)*160); m.rotation.z=(Math.random()-.5)*.25;
+    rais.add(m);
+  }
+  rais.visible=false; S.scene.add(rais); S.rais=rais;
+  if(!S.tombes||!S.tombes.length)return;
+  const B={F:F,parts:{mat:[],or:[],lum:[]}};
+  const P=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
+  const algues=[];
+  S.tombes.forEach(function(t){
+    const c=t.c, I=S.iles.find(function(x){return x.i>=0&&x.il.cle===c.terr});
+    if(!I)return;
+    var dx=c.x-I.x, dz=c.y-I.y;
+    const n=Math.hypot(dx,dz)||1; dx/=n; dz/=n;
+    const r=I.R*(1.42+m3Hash(c.x,c.y)*.18);
+    const x=I.x+dx*r*m3G(I,Math.atan2(dz,dx)), z=I.y+dz*r*m3G(I,Math.atan2(dz,dx));
+    const y=Math.max(m3Sol(x,z),-33)+.3, rot=m3Hash(z,x)*Math.PI*2, s=.8+c.s*.4;
+    B.base=new T3.Matrix4().compose(new T3.Vector3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(.18,rot,.42)),new T3.Vector3(s,s,s));
+    const bois=c.phase==='funded'?0x4a3a2a:0x3e3226;
+    P('boite',0,1.4,0,12,2.8,4,bois,'mat');
+    P('cone4',7.6,1.4,0,2.2,3.4,2.8,bois,'mat',0,0,-Math.PI/2);
+    P('boite',-1,2.9,0,9,.3,3.4,0x5a4632,'mat');
+    P('cyl',1,5.5,0,.28,6,.28,0x2a2018,'mat',0,.3,.5);
+    P('boite',-7,.5,2.6,3,.25,.7,0x5a4632,'mat',.7);
+    P('boite',4,.4,-3,2.4,.25,.6,0x5a4632,'mat',-.4);
+    if(c.phase==='funded'&&t.e.nbP)for(var k=0;k<5;k++)P('cyl',-3+k*1.4,.35,1.8+(k%2),.7,.18,.7,0xFFD45E,'or');
+    B.base=new T3.Matrix4();
+    for(var a=0;a<5;a++)algues.push([x+(Math.random()-.5)*18,y-.3,z+(Math.random()-.5)*18,.8+Math.random()*1.2,Math.random()]);
+    S.epaves.push({x:x,y:y,z:z,t:t,I:I});
+  });
+  [['mat',mats.bat],['or',mats.or]].forEach(function(p){
+    if(!B.parts[p[0]].length)return;
+    const m=m3Fusion(B.parts[p[0]],p[1]);
+    m.castShadow=!S.eco; m.receiveShadow=!S.eco;
+    S.scene.add(m);
+  });
+  if(algues.length){
+    const g=new T3.ConeGeometry(.6,6,5); g.translate(0,3,0);
+    const im=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:m3Lin(0x2f6a3a),roughness:.8,flatShading:true}),algues.length);
+    const m=new T3.Matrix4();
+    algues.forEach(function(a,i){m.compose(new T3.Vector3(a[0],a[1],a[2]),new T3.Quaternion().setFromEuler(new T3.Euler((a[4]-.5)*.4,0,(a[4]-.5)*.4)),new T3.Vector3(a[3],a[3]*(1+a[4]),a[3]));im.setMatrixAt(i,m)});
+    S.scene.add(im);
+  }
+}
+
+/* ── Le peuple de l'empire. */
+function m3Peuple(S,A){
+  const T3=THREE, gens=[], maxTotal=S.eco?80:200;
+  const auj=todayISO();
+  S.iles.forEach(function(I){
+    if(I.i<0||!I.il.t.comptes.length)return;
+    var jours=0;
+    I.il.t.comptes.forEach(function(c){jours+=(A.comptes[c.cle]||{}).jours||0});
+    const vivantes=S.cites.filter(function(C){return C.c.terr===I.il.cle&&C.k!=='c-crame'&&C.k!=='f-crame'});
+    const n=Math.min(36,4+Math.round(jours/4));
+    for(var k=0;k<n;k++)gens.push({type:'m',I:I,cites:vivantes});
+    // Les porteurs d'or : de chaque citadelle qui a paye jusqu'au port.
+    S.cites.forEach(function(C){
+      if(C.c.terr!==I.il.cle||C.k!=='f-payout')return;
+      const L=Math.hypot(I.x,I.y)||1, port={x:I.x-I.x/L*I.R*.9,z:I.y-I.y/L*I.R*.9};
+      for(var q=0;q<2;q++)gens.push({type:'p',I:I,C:C,port:port,aller:q===0,u:q*.5});
+    });
+    // Les fuyards : autour des comptes tombes ces deux dernieres semaines.
+    S.cites.forEach(function(C){
+      if(C.c.terr!==I.il.cle||!(C.k==='c-crame'||C.k==='f-crame'))return;
+      const d=C.c.crameLe;
+      if(!d||mapxEcart(d,auj)>14)return;
+      for(var q=0;q<4;q++)gens.push({type:'f',I:I,C:C});
+    });
+  });
+  gens.length=Math.min(gens.length,maxTotal);
+  if(!gens.length)return;
+  const rnd=mapxAlea(77);
+  const surTerre=function(I){
+    for(var e=0;e<30;e++){const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*.72*I.R*m3G(I,a);const x=I.x+Math.cos(a)*r, z=I.y+Math.sin(a)*r;if(m3H(I,x,z)>2.5)return {x:x,z:z}}
+    return {x:I.x,z:I.y};
+  };
+  gens.forEach(function(g){
+    g.ph=rnd()*6.28;
+    if(g.type==='m'){const p=surTerre(g.I);g.x=p.x;g.z=p.z;g.v=4+rnd()*3;m3Cible(g,rnd,surTerre)}
+    else if(g.type==='p'){g.v=3.5;g.x=g.C.x;g.z=g.C.z}
+    else {g.v=13+rnd()*5;g.x=g.C.x;g.z=g.C.z;g.a=rnd()*6.28;g.d=0}
+  });
+  const corps=new T3.CylinderGeometry(.42,.55,1.8,7); corps.translate(0,.9,0);
+  const tete=new T3.SphereGeometry(.4,8,6);
+  const sac=new T3.SphereGeometry(.62,8,6);
+  const matC=new T3.MeshStandardMaterial({roughness:.8,flatShading:true});
+  const matT=new T3.MeshStandardMaterial({color:m3Lin(0xE0B48A),roughness:.7});
+  const nP=gens.filter(function(g){return g.type==='p'}).length;
+  const P={gens:gens,rnd:rnd,surTerre:surTerre,
+    corps:new T3.InstancedMesh(corps,matC,gens.length),tete:new T3.InstancedMesh(tete,matT,gens.length),
+    sac:nP?new T3.InstancedMesh(sac,new T3.MeshStandardMaterial({color:m3Lin(0xFFD45E),metalness:.8,roughness:.3,emissive:m3Lin(0x5a3a00),emissiveIntensity:.6}),nP):null};
+  const habits=[0x8a3a2a,0x2a4a8a,0x3a6a3a,0x7a6a2a,0x5a3a6a,0x8a8a8a,0x2a6a6a];
+  const col=new T3.Color();
+  gens.forEach(function(g,i){
+    col.copy(m3Lin(g.type==='p'?0x6a4a2a:g.type==='f'?0x9a9a9a:habits[i%habits.length]));
+    P.corps.setColorAt(i,col);
+  });
+  [P.corps,P.tete,P.sac].forEach(function(m){if(m){m.castShadow=!S.eco;m.frustumCulled=false;S.scene.add(m)}});
+  S.peuple=P;
+}
+function m3Cible(g,rnd,surTerre){
+  if(g.cites.length&&rnd()<.6){const C=g.cites[Math.floor(rnd()*g.cites.length)], a=rnd()*6.28, r=(C.k.charAt(0)==='f'?15:9)*C.s;g.tx=C.x+Math.cos(a)*r;g.tz=C.z+Math.sin(a)*r}
+  else{const p=surTerre(g.I);g.tx=p.x;g.tz=p.z}
+}
+function m3PeupleFrame(dt,t){
+  const S=M3, P=S.peuple;
+  if(!P)return;
+  const m=new THREE.Matrix4();
+  var ks=0;
+  P.gens.forEach(function(g,i){
+    if(g.type==='m'){
+      const dx=g.tx-g.x, dz=g.tz-g.z, d=Math.hypot(dx,dz);
+      if(d<1.2)m3Cible(g,P.rnd,P.surTerre);
+      else{g.x+=dx/d*g.v*dt;g.z+=dz/d*g.v*dt}
+    }else if(g.type==='p'){
+      const dep={x:g.C.x+(g.port.x-g.C.x)*.08,z:g.C.z+(g.port.z-g.C.z)*.08};
+      const a=g.aller?dep:g.port, b=g.aller?g.port:dep;
+      const L=Math.hypot(b.x-a.x,b.z-a.z)||1;
+      g.u+=g.v*dt/L;
+      if(g.u>=1){g.u=0;g.aller=!g.aller}
+      g.x=a.x+(b.x-a.x)*g.u; g.z=a.z+(b.z-a.z)*g.u;
+    }else{
+      g.d+=g.v*dt;
+      if(g.d>42){g.d=0;g.a=P.rnd()*6.28}
+      g.x=g.C.x+Math.cos(g.a)*(g.d+6*g.C.s); g.z=g.C.z+Math.sin(g.a)*(g.d+6*g.C.s);
+    }
+    const y=m3H(g.I,g.x,g.z), saut=Math.abs(Math.sin(t*(g.type==='f'?16:9)+g.ph))*(g.type==='f'?.4:.18);
+    m.makeTranslation(g.x,y+saut,g.z); P.corps.setMatrixAt(i,m);
+    m.makeTranslation(g.x,y+saut+2.15,g.z); P.tete.setMatrixAt(i,m);
+    if(g.type==='p'){
+      if(g.aller)m.makeTranslation(g.x,y+saut+1.6,g.z+.1);else m.makeScale(0,0,0);
+      P.sac.setMatrixAt(ks++,m);
+    }
+  });
+  P.corps.instanceMatrix.needsUpdate=true; P.tete.instanceMatrix.needsUpdate=true;
+  if(P.sac)P.sac.instanceMatrix.needsUpdate=true;
+}
+
+/* ── La plongee. */
+function m3SousEau(dessous){
+  const S=M3, T3=THREE;
+  if(!!S.dessous===dessous)return;
+  S.dessous=dessous;
+  const cacher=[S.sky,S.ciel,S.etoiles,S.pluie,S.arc,S.eclair,S.cielPayouts&&S.cielPayouts.pts,S.cielPayouts&&S.cielPayouts.lignes].concat((S.nuages||[]).map(function(c){return c.sp}));
+  if(dessous){
+    cacher.forEach(function(o){if(o){o.userData.visAvant=o.visible;o.visible=false}});
+    const c=m3Lin(S.jour>.35?0x0f5a68:0x05222a);
+    S.scene.fog.color.copy(c); S.scene.fog.density=1/95;
+    S.scene.background=c.clone();
+    S.surfDessous.visible=true; S.rais.visible=S.jour>.35;
+    if(S.finale){S.finale.uniforms.uTeinte.value.set(.82,1,1.08);S.finale.uniforms.uSat.value=1}
+    S.el.classList.add('sous');
+  }else{
+    cacher.forEach(function(o){if(o&&o.userData.visAvant!==undefined)o.visible=o.userData.visAvant});
+    S.scene.background=null; S.surfDessous.visible=false; S.rais.visible=false;
+    S.el.classList.remove('sous');
+    m3AppliquerCiel(true);
+  }
+}
+function m3PlongeeDebut(){
+  const S=M3;
+  var cible=null;
+  if(S.sel&&S.sel.ep!=null)cible=S.epaves[S.sel.ep];
+  else if(S.sel&&S.sel.c!=null)cible=S.epaves.find(function(e){return e.t.c.i===S.sel.c});
+  else if(S.sel&&S.sel.cen!=null)cible=S.epaves.find(function(e){return e.t===S.steles[S.sel.cen].t});
+  cible=cible||S.epaves[0];
+  if(cible)m3AllerEpave(S.epaves.indexOf(cible));
+  else S.swim={x:150,y:-10,z:0,yaw:-Math.PI/2,pitch:-.15};
+  m3Choisir(null);
+  const box=document.getElementById('m3-epaves');
+  if(box)box.innerHTML=S.epaves.length?S.epaves.map(function(e,i){
+    return '<button type="button" onclick="m3AllerEpave('+i+')"><b>'+esc(e.t.c.nom)+'</b><span>'+(e.t.date?mapxDateFr(e.t.date):'—')+' · '+esc(e.t.cause.nom)+'</span></button>';
+  }).join(''):'<span class="m3-vide">Aucune épave : aucun compte n’a jamais coulé.</span>';
+}
+function m3AllerEpave(i){
+  const S=M3, e=S.epaves[i];
+  if(!S||!e)return;
+  var dx=e.x-e.I.x, dz=e.z-e.I.y;
+  const n=Math.hypot(dx,dz)||1; dx/=n; dz/=n;
+  const x=e.x+dx*26, z=e.z+dz*26;
+  S.swim={x:x,y:Math.min(-4,e.y+9),z:z,yaw:Math.atan2(e.x-x,e.z-z),pitch:-.28};
+  if(S.mode!=='plongee')m3Mode('plongee',true);
+  S.epaveVue=i;
+}
+function m3PlongeeFrame(dt,t){
+  const S=M3, w=S.swim, k=S.touches, cam=S.camera;
+  var av=(k.z||k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-S.joy.y;
+  var la=(k.d||k.arrowright?1:0)-(k.q||k.a||k.arrowleft?1:0)+S.joy.x;
+  const vert=(k[' ']||k.monte?1:0)-(k.c||k.descend?1:0);
+  const v=(k.shift?40:18)*dt;
+  w.x+=(Math.sin(w.yaw)*Math.cos(w.pitch)*av-Math.cos(w.yaw)*la)*v;
+  w.z+=(Math.cos(w.yaw)*Math.cos(w.pitch)*av+Math.sin(w.yaw)*la)*v;
+  w.y+=(Math.sin(w.pitch)*av+vert)*v;
+  const fond=Math.max(m3Sol(w.x,w.z),-33.2);
+  w.y=Math.max(fond+2,Math.min(-2.5,w.y+Math.sin(t*1.3)*.01));
+  cam.position.set(w.x,w.y,w.z);
+  cam.lookAt(w.x+Math.sin(w.yaw)*Math.cos(w.pitch)*10,w.y+Math.sin(w.pitch)*10,w.z+Math.cos(w.yaw)*Math.cos(w.pitch)*10);
+  if(S.rais.visible){S.rais.position.set(w.x,0,w.z);S.rais.rotation.y=t*.05}
+  // Des bulles montent autour du plongeur et des epaves proches.
+  const E=S.etincelles, bc=new THREE.Color(.55,.8,.9);
+  if(Math.random()<dt*10)E.emettre(w.x+(Math.random()-.5)*30,w.y-6,w.z+(Math.random()-.5)*30,0,5+Math.random()*4,0,3,.9+Math.random(),bc,-.5,.6,.2,.1);
+  S.epaves.forEach(function(e){
+    if(Math.hypot(e.x-w.x,e.z-w.z)<90&&Math.random()<dt*2.5)E.emettre(e.x+(Math.random()-.5)*6,e.y+2,e.z+(Math.random()-.5)*6,0,4+Math.random()*3,0,4,1.2,bc,-.3,.7,.3,.1);
+  });
+}
+
+/* ── La coupe geologique : une ile tranchee, ses mois en strates. */
+function m3Coupe(i){
+  const S=M3, T3=THREE;
+  if(!S)return;
+  m3CoupeFin();
+  const I=S.iles.find(function(x){return x.i===i});
+  if(!I)return;
+  const d=getUserData()||{}, accs=d.accounts||{}, mois={};
+  I.il.t.comptes.forEach(function(c){
+    const a=accs[c.cle]||{};
+    ((a[c.phase]||{}).days||[]).forEach(function(j){
+      const dt=String(j&&j.date||'').slice(0,7);
+      if(!/^\d{4}-\d{2}$/.test(dt))return;
+      mois[dt]=(mois[dt]||0)+(parseFloat(j.pl)||0);
+    });
+  });
+  const cles=Object.keys(mois).sort();
+  if(!cles.length){m3Annonce('Pas encore de strates','Aucune journée datée sur cette île.');return}
+  const maxAbs=Math.max(1,...cles.map(function(k){return Math.abs(mois[k])}));
+  const couches=[{k:'socle',w:.8,pl:null}].concat(cles.map(function(k){return {k:k,w:.45+Math.abs(mois[k])/maxAbs,pl:mois[k]}}));
+  const tot=couches.reduce(function(s,c){return s+c.w},0);
+  var cum=0;
+  couches.forEach(function(c){c.f0=cum/tot;cum+=c.w;c.f1=cum/tot});
+  const cx=I.x, cz=I.y, lift=I.hmax+I.hmont+60;
+  // Des strates assez epaisses pour se lire : la roche descend d'autant
+  // plus bas qu'il y a de mois a raconter.
+  const bas=m3H(I,cx,cz)-Math.max(m3H(I,cx,cz)+34,couches.length*16);
+  const g=new T3.Group();
+  const surf=function(x,z){return Math.max(m3H(I,x,z),bas+2)};
+  // La demi-ile : la surface cote ouest de la coupe, et son flanc.
+  const NR=28, NS=60, pos=[], col=[], idx=[];
+  const C=m3Couleurs(I.etat), tmp=new T3.Color();
+  const teinte=function(h){
+    if(h<.4)return tmp.copy(C.sableM);
+    if(h<3.2)return tmp.copy(C.sable).lerp(C.herbe,Math.max(0,(h-2.4)/.8));
+    const t=(h-3.2)/Math.max(6,I.hmax+I.hmont*.6);
+    return t<.5?tmp.copy(C.herbe).lerp(C.foret,t/.5):tmp.copy(C.foret).lerp(C.roche,Math.min(1,(t-.5)/.5));
+  };
+  for(var j=0;j<=NR;j++){
+    const rho=j/NR*1.12;
+    for(var q=0;q<=NS;q++){
+      const th=Math.PI/2+q/NS*Math.PI, r=rho*I.R*m3G(I,th), x=cx+r*Math.cos(th), z=cz+r*Math.sin(th), h=surf(x,z);
+      pos.push(x,h,z); const c=teinte(h); col.push(c.r,c.g,c.b);
+    }
+  }
+  for(var q2=0;q2<=NS;q2++){
+    const th=Math.PI/2+q2/NS*Math.PI, r=1.12*I.R*m3G(I,th);
+    pos.push(cx+r*Math.cos(th),bas,cz+r*Math.sin(th)); col.push(.16,.14,.13);
+  }
+  for(var j2=0;j2<=NR;j2++)for(var q3=0;q3<NS;q3++){
+    const a=j2*(NS+1)+q3, b=a+1, c2=a+(NS+1), d2=c2+1;
+    idx.push(a,c2,b, b,c2,d2);
+  }
+  const geo=new T3.BufferGeometry();
+  geo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T3.Float32BufferAttribute(col,3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  g.add(new T3.Mesh(geo,new T3.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T3.DoubleSide,flatShading:true})));
+  // La face de coupe : les strates epousent la surface, les plus vieilles en bas.
+  const z0=cz+1.12*I.R*m3G(I,Math.PI*1.5)*-1, z1=cz+1.12*I.R*m3G(I,Math.PI/2);
+  const N=140, fp=[], fc=[], fi=[], lignes=[];
+  const coul=function(c,z,u){
+    if(c.pl==null)return tmp.set(.2,.19,.2);
+    const f=Math.min(1,Math.abs(c.pl)/maxAbs);
+    const base=c.pl>=0?new T3.Color(.22,.42,.2).lerp(new T3.Color(.85,.66,.2),f):new T3.Color(.42,.22,.16).lerp(new T3.Color(.5,.06,.06),f);
+    const n=1+m3Bruit(z*.35,u*12+couches.indexOf(c)*7)*.14;
+    return tmp.copy(base).multiplyScalar(n*((couches.indexOf(c)%2)?1:.9));
+  };
+  couches.forEach(function(c){
+    const b0=fp.length/3;
+    for(var s=0;s<=N;s++){
+      const z=z0+(z1-z0)*s/N, top=surf(cx,z);
+      [c.f0,c.f1].forEach(function(f,e){
+        const y=bas+(top-bas)*f;
+        fp.push(cx+.05,y,z); const k=coul(c,z,f); fc.push(k.r,k.g,k.b);
+      });
+      if(s<N)fi.push(b0+s*2,b0+s*2+2,b0+s*2+1, b0+s*2+1,b0+s*2+2,b0+s*2+3);
+    }
+    const lp=[];
+    for(var s2=0;s2<=N;s2++){const z=z0+(z1-z0)*s2/N;lp.push(new T3.Vector3(cx+.12,bas+(surf(cx,z)-bas)*c.f1,z))}
+    lignes.push(lp);
+  });
+  const fg=new T3.BufferGeometry();
+  fg.setAttribute('position',new T3.Float32BufferAttribute(fp,3));
+  fg.setAttribute('color',new T3.Float32BufferAttribute(fc,3));
+  fg.setIndex(fi); fg.computeVertexNormals();
+  g.add(new T3.Mesh(fg,new T3.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T3.DoubleSide})));
+  lignes.forEach(function(lp,k){
+    const derniere=k===lignes.length-1;
+    g.add(new T3.Line(new T3.BufferGeometry().setFromPoints(lp),new T3.LineBasicMaterial({color:derniere?new T3.Color(2.2,1.7,.6):new T3.Color(.05,.04,.03),toneMapped:!derniere})));
+  });
+  const anneau=new T3.Mesh(new T3.TorusGeometry(I.R*1.2,.8,8,120),new T3.MeshBasicMaterial({color:new T3.Color(1.8,1.3,.4),transparent:true,opacity:.7,blending:T3.AdditiveBlending,toneMapped:false,depthWrite:false}));
+  anneau.rotation.x=Math.PI/2; anneau.position.set(cx,bas-2,cz); g.add(anneau);
+  g.position.y=lift-90;
+  S.scene.add(g);
+  // Les etiquettes des strates, au milieu de la face.
+  const lbl=[];
+  const topC=surf(cx,cz);
+  couches.forEach(function(c){
+    if(c.pl==null)return;
+    const y=bas+(topC-bas)*(c.f0+c.f1)/2;
+    const d8=new Date(c.k+'-01T00:00:00');
+    lbl.push({t:'co',x:cx+.5,y:y+lift,z:cz,html:'<div class="m3-l co '+(c.pl>=0?'up':'down')+'">'
+      +'<span>'+d8.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+'</span><b>'+(c.pl>=0?'+':'')+chFmt(c.pl)+'</b></div>'});
+  });
+  m3AjouterLabels(lbl);
+  S.coupe={g:g,i:i,lift:lift,t:0,labels:lbl,couches:couches,I:I};
+  m3Voler({tx:cx,ty:lift+(topC+bas)/2,tz:cz,d:Math.max(I.R*1.4,(topC-bas)*1.9),yaw:Math.PI/2,pitch:.06},2000);
+  const carte=document.getElementById('m3-carte');
+  const liste=couches.filter(function(c){return c.pl!=null}).slice().reverse();
+  const pos2=liste.filter(function(c){return c.pl>=0}).length;
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3CoupeFin()">×</button>'
+    +'<div class="mapx-tt-h"><b>Coupe géologique — '+esc(I.il.t.nom)+'</b></div>'
+    +'<div class="mapx-tt-s">'+liste.length+' mois de roche · '+pos2+' verts · '+(liste.length-pos2)+' rouges</div>'
+    +'<dl>'+liste.map(function(c){const d8=new Date(c.k+'-01T00:00:00');return '<dt>'+d8.toLocaleDateString('fr-FR',{month:'short',year:'numeric'})+'</dt><dd class="'+(c.pl>=0?'up':'down')+'">'+(c.pl>=0?'+':'')+chFmt(c.pl)+'</dd>'}).join('')+'</dl>'
+    +'<p class="mapx-tt-p">La plus vieille roche est en bas. Plus une strate est épaisse, plus le mois a pesé — vert s’il a gagné, rouge s’il a perdu.</p>'
+    +'<div class="m3-carte-a"><button type="button" onclick="m3CoupeFin()">Refermer la coupe</button></div>';
+  carte.className='m3-carte on';
+  S.sel={coupe:i};
+}
+function m3CoupeFin(){
+  const S=M3;
+  if(!S||!S.coupe)return;
+  S.scene.remove(S.coupe.g);
+  S.coupe.g.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  m3RetirerLabels(S.coupe.labels);
+  S.coupe=null;
+  if(S.sel&&S.sel.coupe!=null)m3Choisir(null);
+}
+function m3AjouterLabels(liste){
+  const S=M3, box=document.getElementById('m3-lbl');
+  liste.forEach(function(l){
+    l.id='m3l'+(S.labels.length+Math.floor(Math.random()*1e6));
+    box.insertAdjacentHTML('beforeend',l.html.replace('<div ','<div id="'+l.id+'" '));
+    l.el=document.getElementById(l.id);
+    S.labels.push(l);
+  });
+  S.ordre=null;
+}
+function m3RetirerLabels(liste){
+  const S=M3;
+  liste.forEach(function(l){if(l.el)l.el.remove()});
+  S.labels=S.labels.filter(function(l){return liste.indexOf(l)<0});
+  S.ordre=null;
+}
+function m3AllerCendres(){
+  const S=M3;
+  if(!S||!S.cendres)return;
+  if(S.mode!=='orbite')m3Mode('orbite');
+  const I=S.cendres;
+  m3Voler({tx:I.x,ty:I.hmax,tz:I.y,d:Math.max(140,I.R*2.3),yaw:S.orb.yaw,pitch:.55},1800);
+  m3Choisir({cendres:1});
+}
+
+/* Ce qui bouge a chaque image : cendres qui volent, coupe qui s'eleve, peuple. */
+function m3E3Frame(dt,t){
+  const S=M3;
+  m3PeupleFrame(dt,t);
+  if(S.cendres){
+    const I=S.cendres;
+    if(Math.random()<dt*4)S.fumee.emettre(I.x+(Math.random()-.5)*I.R*1.4,I.hmax+2,I.y+(Math.random()-.5)*I.R*1.4,
+      2+Math.random()*2,1+Math.random()*2,(Math.random()-.5)*2,6,4+Math.random()*4,new THREE.Color(.45,.43,.42),0,.35,1.5,.02);
+    if(I.rune)I.rune.material.opacity=.6+.4*Math.sin(t*1.7);
+  }
+  if(S.coupe&&S.coupe.t<1){
+    S.coupe.t=Math.min(1,S.coupe.t+dt/1.8);
+    const e=1-Math.pow(1-S.coupe.t,3);
+    S.coupe.g.position.y=S.coupe.lift-90+90*e;
+  }
 }
 
 /* ── La position du soleil au-dessus de Paris, a une date donnee :
@@ -12404,12 +12962,15 @@ function m3Construire(el,focus){
     +'<div class="m3-modes" id="m3-modes">'
       +'<button type="button" data-m="orbite" class="on" onclick="m3Mode(\'orbite\')"><i>⟲</i><span>Survol</span></button>'
       +'<button type="button" data-m="balade" onclick="m3Mode(\'balade\')"><i>⛰</i><span>Balade</span></button>'
-      +'<button type="button" data-m="tour" onclick="m3Mode(\'tour\')"><i>✦</i><span>Tour de l’empire</span></button></div>'
+      +'<button type="button" data-m="tour" onclick="m3Mode(\'tour\')"><i>✦</i><span>Tour de l’empire</span></button>'
+      +'<button type="button" data-m="plongee" onclick="m3Mode(\'plongee\')"><i>≋</i><span>Plongée</span></button></div>'
     +'<div class="m3-boussole"><i id="m3-aig"></i><b>N</b></div>'
     +'<div class="m3-carte" id="m3-carte"></div>'
     +'<div class="m3-iles" id="m3-iles"></div>'
     +'<div class="m3-aide" id="m3-aide"></div>'
     +'<div class="m3-joy" id="m3-joy"><i id="m3-joy-p"></i></div>'
+    +'<div class="m3-vert" id="m3-vert"><button type="button" data-v="monte">▲</button><button type="button" data-v="descend">▼</button></div>'
+    +'<div class="m3-epaves" id="m3-epaves"></div>'
     +'<div class="m3-photo" id="m3-photo"></div>'
     +(reprise?'':'<div class="m3-intro" id="m3-intro"><b>L’Empire Jedusor</b><span>'+D.liste.length+' comptes · '+P.iles.filter(function(il){return il.t.comptes.length}).length+' îles · '+chFmt(M.tot.pay)+' de payouts</span></div>');
   const cv=document.getElementById('m3-cv');
@@ -12516,6 +13077,7 @@ function m3Construire(el,focus){
   const idx={};
   P.iles.forEach(function(il,i){idx[il.cle]=i});
   const texSol=m3TexSol(S);
+  S.texSol=texSol;
   const matSol=new T3.MeshStandardMaterial({vertexColors:true,map:texSol,roughness:.93,metalness:0,flatShading:eco});
   const matBat=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.78,metalness:.04});
   const matOr=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.24,metalness:.92,emissive:0x2a1800,emissiveIntensity:.5,envMapIntensity:1.4});
@@ -12878,6 +13440,9 @@ function m3Construire(el,focus){
   m3VolcanConstruire(S);
   m3CielPayouts(S);
   m3Dragon(S,A);
+  m3IleCendres(S,F,{sol:matSol,bat:matBat,or:matOr,lum:matLum});
+  m3Epaves(S,F,{bat:matBat,or:matOr});
+  m3Peuple(S,A);
   m3Degager(S);
   m3Puces(S);
   m3Etiquettes();
@@ -12931,6 +13496,23 @@ function m3Etiquettes(){
   });
   S.labels.push({t:'tr',x:0,y:S.tresorH+64,z:0,id:'m3l'+S.labels.length});
   h+='<div class="m3-l tr" id="m3l'+(S.labels.length-1)+'"><span>Trésor de l’empire</span><b>'+chFmt(M.tot.pay)+'</b></div>';
+  if(S.cendres){
+    const I=S.cendres;
+    S.labels.push({t:'cendres',x:I.x,y:I.h0+34,z:I.y,id:'m3l'+S.labels.length});
+    h+='<div class="m3-l ile cendres" id="m3l'+(S.labels.length-1)+'"><b>Île des Cendres</b><span>'+S.tombes.length+' compte'+(S.tombes.length>1?'s':'')+' tombé'+(S.tombes.length>1?'s':'')+'</span></div>';
+    S.causes.forEach(function(c){
+      S.labels.push({t:'cenc',x:c.x,y:c.y+11,z:c.z,id:'m3l'+S.labels.length,somme:c.l.length});
+      h+='<div class="m3-l cenc" id="m3l'+(S.labels.length-1)+'"><b>'+esc(c.nom)+'</b><span>'+c.l.length+' compte'+(c.l.length>1?'s':'')+'</span></div>';
+    });
+    S.steles.forEach(function(st){
+      S.labels.push({t:'cen',x:st.x,y:st.y+5.5,z:st.z,id:'m3l'+S.labels.length});
+      h+='<div class="m3-l cite c-crame" id="m3l'+(S.labels.length-1)+'">'+esc(st.t.c.nom)+'</div>';
+    });
+  }
+  (S.epaves||[]).forEach(function(e){
+    S.labels.push({t:'ep',x:e.x,y:e.y+9,z:e.z,id:'m3l'+S.labels.length});
+    h+='<div class="m3-l ep" id="m3l'+(S.labels.length-1)+'"><b>'+esc(e.t.c.nom)+'</b><span>'+(e.t.date?mapxDateFr(e.t.date):'—')+' · '+esc(e.t.cause.nom)+'</span></div>';
+  });
   (S.statues||[]).forEach(function(st,i){
     S.labels.push({t:'st',x:st.x,y:st.y+22,z:st.z,id:'m3l'+S.labels.length});
     h+='<div class="m3-l st '+st.type+'" id="m3l'+(S.labels.length-1)+'"><span>'+esc(st.titre)+'</span><b>'+esc(st.val)+'</b></div>';
@@ -12966,12 +13548,15 @@ function m3Hud(){
       +(I.etat==='vierge'?'jamais conquise':a.nb+' cité'+(a.nb>1?'s':''))+(a.pay?' · <u>'+chFmt(a.pay)+'</u>':'')+'</span></button>';
   });
   document.getElementById('m3-iles').innerHTML='<button type="button" class="tresor" onclick="m3AllerTresor()"><b>Trésor</b><span><u>'+chFmt(M.tot.pay)+'</u></span></button>'
-    +'<button type="button" class="tout" onclick="m3Vue()"><b>Vue d’ensemble</b><span>tout l’empire</span></button>'+iles.join('');
+    +'<button type="button" class="tout" onclick="m3Vue()"><b>Vue d’ensemble</b><span>tout l’empire</span></button>'+iles.join('')
+    +(S.cendres?'<button type="button" class="cendres" onclick="m3AllerCendres()"><b>Île des Cendres</b><span>'+S.tombes.length+' stèle'+(S.tombes.length>1?'s':'')+'</span></button>':'');
   m3Aide();
 }
 function m3Aide(){
   const S=M3, tactile=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-  const t=S.mode==='balade'
+  const t=S.mode==='plongee'
+    ?(tactile?'Joystick pour nager · ▲▼ pour monter et descendre · glisse pour regarder':'ZQSD pour nager · Espace pour monter, C pour descendre · glisse pour regarder · Échap pour remonter')
+    :S.mode==='balade'
     ?(tactile?'Joystick pour marcher · glisse pour regarder':'ZQSD ou flèches pour marcher · Maj pour courir · glisse pour regarder · Échap pour survoler')
     :S.mode==='tour'?'Le tour de l’empire — touche l’écran pour reprendre la main'
     :(tactile?'Glisse pour tourner · pince pour zoomer · deux doigts pour déplacer · touche un bâtiment':'Glisse pour tourner · molette pour zoomer · clic droit ou Maj pour déplacer · clic sur un bâtiment · double-clic pour s’y rendre');
@@ -13000,14 +13585,15 @@ function m3Voler(but,dur,fin){
   const saut=Math.min(1.4,Math.hypot(but.tx-de.tx,but.tz-de.tz)/S.ext*2.2);
   S.vol={de:de,a:{tx:but.tx,ty:but.ty,tz:but.tz,d:but.d,yaw:de.yaw+dy,pitch:but.pitch},t:0,dur:dur/1000,saut:saut,fin:fin};
 }
-function m3Vue(){m3Mode('orbite');m3Choisir(null);m3Voler({tx:0,ty:0,tz:0,d:M3.ext*.78,yaw:M3.orb.yaw,pitch:.8},1800)}
+function m3Vue(){m3CoupeFin();m3Mode('orbite');m3Choisir(null);m3Voler({tx:0,ty:0,tz:0,d:M3.ext*.78,yaw:M3.orb.yaw,pitch:.8},1800)}
 function m3AllerIle(i){if(!M3)return;if(M3.mode!=='orbite')m3Mode('orbite');m3Voler(m3CibleIle(i),1800);m3Choisir({t:i})}
 function m3AllerTresor(){if(!M3)return;if(M3.mode!=='orbite')m3Mode('orbite');m3Voler({tx:0,ty:M3.tresorH+20,tz:0,d:260,yaw:M3.orb.yaw,pitch:.4},1800);m3Choisir({tr:1})}
 
-function m3Mode(m){
+function m3Mode(m,garder){
   const S=M3;
   if(!S)return;
   if(S.mode==='tour'&&m!=='tour')S.tour=null;
+  if(m!=='orbite')m3CoupeFin();
   if(m==='balade'){
     // On pose pied a terre la ou l'on regardait, ou pres de la cite choisie.
     const o=S.orb;
@@ -13020,8 +13606,14 @@ function m3Mode(m){
     S.vol=null;
     m3Choisir(null);
     S.camera.near=.5; S.camera.fov=68; S.camera.updateProjectionMatrix();
+  }else if(m==='plongee'){
+    S.vol=null;
+    S.camera.near=.3; S.camera.fov=70; S.camera.updateProjectionMatrix();
   }else{
     S.camera.near=1; S.camera.fov=55; S.camera.updateProjectionMatrix();
+  }
+  if(m==='orbite'&&S.mode==='plongee'&&S.swim){
+    S.orb.tx=S.swim.x; S.orb.tz=S.swim.z; S.orb.ty=0; S.orb.d=170; S.orb.pitch=.6; S.orb.yaw=S.swim.yaw+Math.PI;
   }
   if(m==='orbite'&&S.mode==='balade'){
     const w=S.walk;
@@ -13032,8 +13624,10 @@ function m3Mode(m){
   document.querySelectorAll('#m3-modes button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});
   S.el.classList.toggle('balade',m==='balade');
   S.el.classList.toggle('tour',m==='tour');
-  setTxt('m3-sous',m==='balade'?'Balade à pied':m==='tour'?'Tour de l’empire':'Vue d’ensemble');
+  S.el.classList.toggle('plongee',m==='plongee');
+  setTxt('m3-sous',m==='balade'?'Balade à pied':m==='tour'?'Tour de l’empire':m==='plongee'?'Plongée — le cimetière des comptes':'Vue d’ensemble');
   if(m==='tour')m3TourDebut();
+  if(m==='plongee'&&!garder)m3PlongeeDebut();
   m3Aide();
 }
 
@@ -13297,10 +13891,15 @@ function m3Choisir(sel){
     if(C0)html+=m3CarteChiffres(C0);
     const C=S.cites.find(function(x){return x.i===sel.c});
     if(C){S.anneauSel.visible=true;S.anneauSel.position.set(C.x,C.y+.6,C.z);S.anneauSel.userData.r=C.haut*.75+6}
-    actions='<button type="button" onclick="m3Voler(m3CibleCite('+sel.c+'),1400)">Survoler</button><button type="button" onclick="m3Mode(\'balade\')">Y marcher</button>';
+    actions='<button type="button" onclick="m3Voler(m3CibleCite('+sel.c+'),1400)">Survoler</button><button type="button" onclick="m3Mode(\'balade\')">Y marcher</button>'
+      +(S.epaves&&S.epaves.some(function(e){return e.t.c.i===sel.c})?'<button type="button" onclick="m3Mode(\'plongee\')">Plonger vers l’épave</button>':'');
   }else{
     S.anneauSel.visible=false;
-    if(sel.t!=null)actions='<button type="button" onclick="m3AllerIle('+sel.t+')">Survoler l’île</button><button type="button" onclick="m3Mode(\'balade\')">Se balader sur l’île</button>';
+    if(sel.t!=null)actions='<button type="button" onclick="m3AllerIle('+sel.t+')">Survoler l’île</button><button type="button" onclick="m3Mode(\'balade\')">Se balader sur l’île</button>'
+      +'<button type="button" class="or" onclick="m3Coupe('+sel.t+')">Coupe géologique</button>';
+    else if(sel.cen!=null)actions='<button type="button" onclick="m3Mode(\'plongee\')">Voir son épave</button>';
+    else if(sel.ep!=null)actions='<button type="button" onclick="m3Mode(\'orbite\')">Remonter à la surface</button>';
+    else if(sel.cendres)actions='<button type="button" onclick="m3AllerCendres()">Survoler l’île</button><button type="button" onclick="m3Mode(\'plongee\')">Plonger vers les épaves</button>';
     else if(sel.tr)actions='<button type="button" onclick="m3AllerTresor()">Survoler le trésor</button>';
     else if(sel.mv!=null)actions='<button type="button" onclick="m3DevoilerMerveille(M3.merveilles['+sel.mv+'],true)">Survoler</button>';
   }
@@ -13324,6 +13923,9 @@ function m3Pick(cx,cy){
   const objets=[];
   S.navires.forEach(function(n,i){if(n.type)objets.push({p:n.m.position,sel:{nav:i},r:22})});
   (S.statues||[]).forEach(function(st,i){objets.push({p:{x:st.x,y:st.y+9,z:st.z},sel:{st:i},r:26})});
+  (S.steles||[]).forEach(function(st,i){objets.push({p:{x:st.x,y:st.y+2,z:st.z},sel:{cen:i},r:16})});
+  if(S.cendres)objets.push({p:{x:S.cendres.x,y:S.cendres.h0+12,z:S.cendres.y},sel:{cendres:1},r:34});
+  if(S.mode==='plongee')(S.epaves||[]).forEach(function(e,i){objets.push({p:{x:e.x,y:e.y+2,z:e.z},sel:{ep:i},r:60})});
   (S.merveilles||[]).forEach(function(m,i){objets.push({p:{x:m.x,y:m.y+m.H*.4,z:m.z},sel:{mv:i},r:34})});
   if(S.volcan)objets.push({p:{x:S.volcan.x,y:S.volcan.fonds+8,z:S.volcan.z},sel:{vo:1},r:40});
   if(S.dragon&&S.dragon.g.visible)objets.push({p:S.dragon.corps[0].position,sel:{dr:1},r:40});
@@ -13369,8 +13971,9 @@ function m3Brancher(){
     bouge+=Math.abs(dx)+Math.abs(dy);
     if(bouge<4)return;
     main();
-    if(S.mode==='balade'){
-      if(pts.size===1){S.walk.yaw-=dx*.0045;S.walk.pitch=Math.max(-1.1,Math.min(.9,S.walk.pitch-dy*.0035))}
+    if(S.mode==='balade'||S.mode==='plongee'){
+      const w=S.mode==='balade'?S.walk:S.swim;
+      if(pts.size===1){w.yaw-=dx*.0045;w.pitch=Math.max(-1.1,Math.min(.9,w.pitch-dy*.0035))}
       return;
     }
     const o=S.orb;
@@ -13406,19 +14009,25 @@ function m3Brancher(){
   on(cv,'wheel',function(e){
     e.preventDefault(); main();
     if(S.mode==='balade'){const w=S.walk;w.x+=Math.sin(w.yaw)*-e.deltaY*.05;w.z+=Math.cos(w.yaw)*-e.deltaY*.05;return}
+    if(S.mode==='plongee'){const w=S.swim;w.x+=Math.sin(w.yaw)*-e.deltaY*.03;w.z+=Math.cos(w.yaw)*-e.deltaY*.03;return}
     S.orb.d=Math.max(25,Math.min(S.ext*2.4,S.orb.d*Math.exp(e.deltaY*(e.deltaMode===1?.04:.0012))));
   },{passive:false});
   on(document,'keydown',function(e){
     if(!M3)return;
     if(e.key==='Escape'){if(S.photo)m3PhotoFin();else if(S.mode!=='orbite')m3Mode('orbite');else m3Fermer();return}
     const k=e.key.toLowerCase();
-    if(['z','w','q','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].indexOf(k)>=0){
+    if(['z','w','q','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' ','c'].indexOf(k)>=0){
       S.touches[k]=true;
-      if(S.mode!=='balade'&&k.indexOf('arrow')<0&&k!=='shift'){m3Mode('balade')}
-      if(k.indexOf('arrow')===0)e.preventDefault();
+      if(S.mode!=='balade'&&S.mode!=='plongee'&&k.indexOf('arrow')<0&&k!=='shift'&&k!==' '&&k!=='c'){m3Mode('balade')}
+      if(k.indexOf('arrow')===0||(k===' '&&S.mode==='plongee'))e.preventDefault();
     }
   });
   on(document,'keyup',function(e){if(M3)S.touches[e.key.toLowerCase()]=false});
+  document.querySelectorAll('#m3-vert button').forEach(function(b){
+    const k=b.dataset.v;
+    on(b,'pointerdown',function(e){S.touches[k]=true;e.preventDefault()});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){on(b,ev,function(){S.touches[k]=false})});
+  });
   on(window,'resize',m3Taille);
   // Le joystick : un pouce qui pousse le marcheur.
   const joy=document.getElementById('m3-joy'), pouce=document.getElementById('m3-joy-p');
@@ -13489,6 +14098,8 @@ function m3Frame(dt){
     w.y+=(sol+7+balance-w.y)*Math.min(1,dt*8);
     cam.position.set(w.x,w.y,w.z);
     cam.lookAt(w.x-Math.sin(w.yaw)*Math.cos(w.pitch)*-10,w.y+Math.sin(w.pitch)*10,w.z-Math.cos(w.yaw)*Math.cos(w.pitch)*-10);
+  }else if(S.mode==='plongee'&&S.swim){
+    m3PlongeeFrame(dt,t);
   }else{
     if(S.vol){
       const V=S.vol;
@@ -13516,6 +14127,7 @@ function m3Frame(dt){
     if(Math.abs(cam.near-pres)>.5){cam.near=pres;cam.updateProjectionMatrix()}
     cam.lookAt(o.tx,o.ty,o.tz);
   }
+  m3SousEau(cam.position.y<-.3);
   const aig=document.getElementById('m3-aig');
   if(aig){
     const dir=new T3.Vector3(); cam.getWorldDirection(dir);
@@ -13667,6 +14279,7 @@ function m3Frame(dt){
       2.2+Math.random(),2.4,or[Math.floor(Math.random()*3)],22,1,0,.2);
   }
   m3E2Frame(dt,t);
+  m3E3Frame(dt,t);
   E.maj(dt); Fm.maj(dt);
 
   if(S.composer)S.composer.render(dt);else S.renderer.render(S.scene,cam);
@@ -13700,7 +14313,7 @@ function m3Placer(){
     C.ecr={x:(v.x+1)/2*W,y:(1-v.y)/2*H,z:d,vu:vu,px:Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)};
   });
   if(!S.ordre){
-    const rang={tr:0,mv:1,ile:1,st:2,vo:2,or:2,cite:3};
+    const rang={co:0,tr:0,mv:1,ile:1,cendres:1,st:2,vo:2,or:2,cenc:2,cite:3,cen:3,ep:3};
     S.ordre=S.labels.slice().sort(function(a,b){return rang[a.t]-rang[b.t]||(b.somme||0)-(a.somme||0)});
   }
   const poses=[];
@@ -13709,12 +14322,14 @@ function m3Placer(){
     if(!el)return;
     const cacher=function(){if(l.aff!==false){el.style.display='none';l.aff=false}};
     if(l.cat&&!S.filtre[l.cat])return cacher();
+    if((S.mode==='plongee')!==(l.t==='ep'))return cacher();
     v.set(l.x,l.y,l.z);
     const d=v.distanceTo(cam.position);
     v.project(cam);
     if(!(v.z<1&&v.x>-1.15&&v.x<1.15&&v.y>-1.15&&v.y<1.15))return cacher();
     var op=1;
-    if(l.t==='cite'){if(d>260)return cacher();op=d<170?1:(260-d)/90}
+    if(l.t==='cite'||l.t==='cen'){if(d>260)return cacher();op=d<170?1:(260-d)/90}
+    else if(l.t==='ep'){if(d>150)return cacher();op=d<90?1:(150-d)/60}
     else if(l.t==='or'){if(d>S.ext*.55&&l.rang>=5)return cacher()}
     const x=(v.x+1)/2*W, y=(1-v.y)/2*H;
     if(l.aff!==true){el.style.display='block';l.aff=true}
