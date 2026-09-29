@@ -1685,6 +1685,48 @@ body.mapx-verrou{overflow:hidden}
 .m3-iles button.cendres b{color:#D8CEC6}
 .m3-carte-a button.or{color:#1A1203;border-color:#FFE9A8;background:linear-gradient(180deg,#FFF1BF,#E2BC4A 50%,#8A6414)}
 @media(max-width:700px){.m3-vert{right:14px;bottom:200px}}
+.m3-modes .m3-sep{display:block;height:1px;margin:2px 4px;background:rgba(212,175,55,.3)}
+.m3-modes button.outil{opacity:.92}
+.m3.salle .m3-lbl,.m3.salle .m3-filtres,.m3.salle .m3-modes,.m3.salle .m3-iles,.m3.salle .m3-boussole,.m3.salle .m3-joy{display:none}
+.m3.cine .m3-filtres,.m3.cine .m3-modes,.m3.cine .m3-iles,.m3.cine .m3-aide,.m3.cine .m3-carte,.m3.cine .m3-boussole,.m3.cine .m3-haut,.m3.cine .m3-lbl{opacity:0;pointer-events:none;transition:opacity .5s}
+.m3-bandes i{position:absolute;left:0;right:0;height:9%;background:#000;z-index:4;pointer-events:none;transform:scaleY(0);transition:transform .8s var(--e-out)}
+.m3-bandes i:first-child{top:0;transform-origin:top}
+.m3-bandes i:last-child{bottom:0;transform-origin:bottom}
+.m3.cine .m3-bandes i{transform:scaleY(1)}
+.m3-film{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;text-align:center;pointer-events:none;opacity:0;width:92%}
+.m3-film.on{animation:m3Film 1s var(--e-out) forwards}
+@keyframes m3Film{from{opacity:0;transform:translate(-50%,-40%);filter:blur(6px)}to{opacity:1;transform:translate(-50%,-50%);filter:none}}
+.m3-film i{display:block;font-style:normal;font-family:var(--font-display);font-size:13px;letter-spacing:.4em;text-transform:uppercase;color:rgba(232,222,196,.85);text-shadow:0 1px 4px #000}
+.m3-film b{display:block;margin-top:6px;font-family:var(--font-display);font-size:clamp(24px,4.6vw,56px);font-weight:700;letter-spacing:.12em;color:#FFE9A8;text-shadow:0 0 30px rgba(255,200,80,.7),0 2px 8px #000}
+.m3-film span{display:block;margin-top:8px;font-family:'Share Tech Mono',monospace;font-size:14px;color:rgba(244,233,204,.9);text-shadow:0 1px 4px #000}
+.m3-passer{position:absolute;right:18px;bottom:calc(9% + 14px);z-index:6;display:none;padding:9px 14px;border-radius:3px;cursor:pointer;
+  background:rgba(0,0,0,.55);border:1px solid rgba(212,175,55,.5);color:var(--gold-lit);font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
+.m3.cine .m3-passer{display:block}
+.m3-capture{display:block;width:100%;margin-top:9px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
+.m3-bl{display:flex;gap:12px;margin-top:10px;align-items:flex-start}
+.m3-bl canvas{width:110px;height:138px;flex:0 0 110px}
+.m3-bl-f{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.m3-bl-f label,.m3-bl-d{display:flex;flex-direction:column;gap:3px;font-size:8px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:rgba(232,222,196,.55)}
+.m3-bl-f select,.m3-bl-d input{background:rgba(0,0,0,.5);color:#F4E9CC;border:1px solid rgba(212,175,55,.4);border-radius:3px;padding:5px;font-family:var(--font-ui);font-size:11px;text-transform:none;letter-spacing:0}
+.m3-bl-m{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.m3-bl-m button{height:30px;font-size:17px;border-radius:3px;cursor:pointer;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12)}
+.m3-bl-m button.on{border-color:#FFD45E;background:rgba(212,175,55,.25);box-shadow:0 0 10px rgba(255,212,94,.4)}
+.m3-bl-d{margin-top:10px}
+.m3-plan-l{display:flex;flex-direction:column;gap:4px;margin-top:9px}
+.m3-plan-l span{display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(88,196,220,.1);box-shadow:inset 0 0 0 1px rgba(88,196,220,.35);font-family:'Share Tech Mono',monospace;font-size:10.5px;color:#CFEFF6}
+.m3-plan-l b{font-family:var(--font-display);font-size:10px;letter-spacing:.1em;color:#FFE9A8}
+.m3-plan-l button{margin-left:auto;background:none;border:0;color:rgba(232,222,196,.6);font-size:15px;cursor:pointer}
+.m3-plan-o{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.m3-plan-o b{display:block;font-family:var(--font-display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-lit)}
+.m3-plan-o em{display:block;font-style:normal;font-family:'Share Tech Mono',monospace;font-size:9.5px;color:rgba(232,222,196,.55);margin:2px 0 5px}
+.m3-plan-o p{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.m3-plan-o button{display:flex;flex-direction:column;align-items:flex-start;padding:5px 8px;border-radius:3px;cursor:pointer;background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.35);color:#F4E9CC;font-family:'Share Tech Mono',monospace;font-size:10px}
+.m3-plan-o button u{text-decoration:none;font-size:9px}
+.m3-plan-o button.up u{color:#6FE0A0}
+.m3-plan-o button.down u{color:#F07378}
+.m3-plan-o button:hover{background:rgba(212,175,55,.18)}
+@media(max-height:720px) and (min-width:701px){.m3-modes{top:52%;gap:5px}.m3-modes button{padding:8px 10px}.m3-modes button span{display:none}}
+@media(max-width:700px){.m3-modes .m3-sep{width:1px;height:auto;margin:4px 2px}.m3-bl canvas{width:90px;height:113px;flex:0 0 90px}}
 .m3-filtres{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
   max-width:min(640px,56vw)}
 .m3-filtres button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;cursor:pointer;
@@ -11262,6 +11304,7 @@ function m3Ouvrir(focus){
 }
 
 function m3Fermer(vite){
+  if(M3){try{m3ScenarioFin()}catch(_){}try{if(M3.salle)m3SalleSortir(true)}catch(_){}}
   const S=M3;
   M3=null;
   if(S){
@@ -12873,6 +12916,735 @@ function m3E3Frame(dt,t){
   }
 }
 
+
+/* ═══ La salle, le blason, le plan, la visite, la saga ══════════
+   On entre dans un compte ; on compose ses armoiries ; on prepare ses
+   prochaines conquetes ; l'empire raconte ce qui a change depuis la
+   derniere visite ; et il se filme lui-meme en bande-annonce.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Les gerbes : une explosion de particules, pour les grands moments. */
+function m3Gerbe(x,y,z,col,n,v){
+  const S=M3, E=S.etincelles, bl=new THREE.Color(1,1,1);
+  n=n||150; v=v||40;
+  for(var i=0;i<n;i++){
+    const u=Math.random()*2-1, b=Math.random()*Math.PI*2, rr=Math.sqrt(1-u*u), w=v*(.5+Math.random()*.6);
+    E.emettre(x,y,z,Math.cos(b)*rr*w,u*w,Math.sin(b)*rr*w,1.4+Math.random(),2.8,Math.random()<.2?bl:col,22,1,-.3,1.2);
+  }
+}
+
+/* ══ LA SALLE D'UN COMPTE ══ */
+function m3Salle(ci){
+  const S=M3, T3=THREE;
+  if(!S)return;
+  const c=MAPX.D.liste[ci];
+  if(!c)return;
+  m3ScenarioFin(); m3CoupeFin();
+  if(S.mode!=='orbite')m3Mode('orbite');
+  if(S.salle)m3SalleSortir(true);
+  const a=((getUserData()||{}).accounts||{})[c.cle]||{};
+  const jours=((a[c.phase]||{}).days||[]).map(function(d,i){return {d:d,i:i}})
+    .filter(function(x){return x.d&&((parseFloat(x.d.pl)||0)!==0||x.d.validated||x.d.shot)})
+    .sort(function(x,y){return String(x.d.date||'').localeCompare(String(y.d.date||''))});
+  const e=MAPX.etats[ci]||{k:'c-actif'};
+  const scene=new T3.Scene();
+  scene.background=m3Lin(0x140e08);
+  // Les reflets de la salle : une boite de lumiere chaude, comme un studio.
+  var envRT=null;
+  try{
+    const es=new T3.Scene();
+    es.add(new T3.Mesh(new T3.BoxGeometry(10,10,10),new T3.MeshBasicMaterial({color:new T3.Color(.55,.4,.26),side:T3.BackSide})));
+    [[0,4.9,0,6,.1,6,3.2],[-4.9,1,0,.1,4,6,1.6],[4.9,1,0,.1,4,6,1.6],[0,1,-4.9,6,4,.1,1.2]].forEach(function(q){
+      const m=new T3.Mesh(new T3.BoxGeometry(q[3],q[4],q[5]),new T3.MeshBasicMaterial({color:new T3.Color(q[6],q[6]*.92,q[6]*.78)}));
+      m.position.set(q[0],q[1],q[2]); es.add(m);
+    });
+    envRT=S.pmrem.fromScene(es,.04);
+    scene.environment=envRT.texture;
+    es.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  }catch(_){}
+  const SA={envRT:envRT,scene:scene,c:c,jours:jours,e:e,orbSauve:Object.assign({},S.orb),objets:[],tex:[],urls:[]};
+  S.salle=SA;
+  const or=MAPX_COUL[e.k]||'#FFD45E';
+  scene.add(new T3.HemisphereLight(0xfff0e0,0x3a2a1a,1.1));
+  [[0,46,0,1.4],[-36,40,-30,.8],[36,40,-30,.8],[0,40,40,.6]].forEach(function(p,i){
+    const l=new T3.SpotLight(0xffe2b0,p[3]*3.2,180,.8,.55,1);
+    l.position.set(p[0],p[1],p[2]); l.target.position.set(p[0]*.3,0,p[2]*.3);
+    if(i===0&&!S.eco){l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0005}
+    scene.add(l); scene.add(l.target);
+  });
+  const matMur=new T3.MeshStandardMaterial({color:m3Lin(0x6a5238),roughness:.85,envMapIntensity:.4});
+  const matSol=new T3.MeshStandardMaterial({color:m3Lin(0x3a3026),roughness:.5,metalness:.1,envMapIntensity:.35});
+  const matOr=new T3.MeshStandardMaterial({color:m3Lin(0xE2BC4A),roughness:.25,metalness:.95,envMapIntensity:1.4});
+  const boite=function(w,h,d,x,y,z,m){const b=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=!S.eco;b.receiveShadow=true;scene.add(b);return b};
+  const sol=new T3.Mesh(new T3.PlaneGeometry(124,124),matSol); sol.rotation.x=-Math.PI/2; sol.receiveShadow=true; scene.add(sol);
+  boite(124,50,2,0,25,-62,matMur); boite(2,50,124,-62,25,0,matMur); boite(2,50,124,62,25,0,matMur);
+  boite(53,50,2,-35.5,25,62,matMur); boite(53,50,2,35.5,25,62,matMur); boite(18,24,2,0,38,62,matMur);
+  boite(124,1.2,1,0,.6,-60.6,matOr); boite(1,1.2,124,-60.6,.6,0,matOr); boite(1,1.2,124,60.6,.6,0,matOr);
+  boite(124,1,1,0,49,-60.6,matOr);
+  // La porte, qui s'ouvre a l'arrivee.
+  const matBois=new T3.MeshStandardMaterial({color:m3Lin(0x4a2e18),roughness:.7});
+  SA.portes=[-1,1].map(function(s){
+    const pivot=new T3.Group(); pivot.position.set(s*9,0,62);
+    const v=new T3.Mesh(new T3.BoxGeometry(9,26,1),matBois); v.position.set(-s*4.5,13,0); pivot.add(v);
+    const poignee=new T3.Mesh(new T3.SphereGeometry(.5,10,8),matOr); poignee.position.set(-s*8,13,.8); pivot.add(poignee);
+    scene.add(pivot); return {g:pivot,s:s};
+  });
+  SA.ouverture=0;
+  // Les dalles : une par journee, dans l'ordre, qui s'elevent avec le P&L.
+  const maxPl=Math.max(1,...jours.map(function(x){return Math.abs(parseFloat(x.d.pl)||0)}));
+  // Les journees s'enroulent autour du socle, la premiere au plus pres.
+  const grille=[];
+  for(var gx=-46;gx<=46;gx+=4)for(var gz=-46;gz<=50;gz+=4){
+    if(Math.abs(gx)<19&&gz>-8&&gz<8)continue;
+    if(Math.abs(gx)<10&&gz>42)continue;
+    grille.push([gx,gz,Math.hypot(gx,gz*1.6)+Math.atan2(gz,gx)*.4]);
+  }
+  grille.sort(function(a,b){return a[2]-b[2]});
+  const places=grille.slice(0,jours.length);
+  if(places.length){
+    const g=new T3.BoxGeometry(3.4,1,3.4); g.translate(0,.5,0);
+    const im=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({roughness:.35,metalness:.1,envMapIntensity:.6}),places.length);
+    const m=new T3.Matrix4(), col=new T3.Color();
+    places.forEach(function(p,k){
+      const pl=parseFloat(jours[k].d.pl)||0, f=Math.abs(pl)/maxPl;
+      m.compose(new T3.Vector3(p[0],0,p[1]),new T3.Quaternion(),new T3.Vector3(1,.25+f*3.2,1));
+      im.setMatrixAt(k,m);
+      col.copy(pl>0?m3Lin(0x2f9a5a).lerp(m3Lin(0x7fe0a0),f):pl<0?m3Lin(0x8a2a2a).lerp(m3Lin(0xff5a5a),f):m3Lin(0x6a6a6a));
+      im.setColorAt(k,col);
+    });
+    im.castShadow=!S.eco; im.receiveShadow=true;
+    scene.add(im); SA.dalles=im;
+  }
+  // La courbe du P&L, sculptee sur son socle.
+  boite(32,2.4,8,0,1.2,0,new T3.MeshStandardMaterial({color:m3Lin(0x201a14),roughness:.4,metalness:.3}));
+  boite(32.6,.4,8.6,0,2.5,0,matOr);
+  if(jours.length){
+    var cum=0;
+    const pts=[0].concat(jours.map(function(x){cum+=parseFloat(x.d.pl)||0;return cum}));
+    const lo=Math.min.apply(null,pts), hi=Math.max.apply(null,pts), span=Math.max(1,hi-lo);
+    const Y=function(v){return 3.2+(v-lo)/span*14}, X=function(i){return -14+i/(pts.length-1||1)*28};
+    const pos=[], cc=[], ix=[];
+    pts.forEach(function(v,i){
+      pos.push(X(i),2.7,0, X(i),Y(v),0);
+      const k=v>=0?[.2,.75,.42]:[.85,.22,.2];
+      cc.push(k[0]*.35,k[1]*.35,k[2]*.35, k[0],k[1],k[2]);
+      if(i)ix.push((i-1)*2,i*2,(i-1)*2+1, (i-1)*2+1,i*2,i*2+1);
+    });
+    const g=new T3.BufferGeometry();
+    g.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T3.Float32BufferAttribute(cc,3)); g.setIndex(ix); g.computeVertexNormals();
+    const voile=new T3.Mesh(g,new T3.MeshStandardMaterial({vertexColors:true,side:T3.DoubleSide,roughness:.4,metalness:.2,transparent:true,opacity:.92}));
+    voile.castShadow=!S.eco; scene.add(voile);
+    const courbe=new T3.CatmullRomCurve3(pts.map(function(v,i){return new T3.Vector3(X(i),Y(v),0)}));
+    const tube=new T3.Mesh(new T3.TubeGeometry(courbe,Math.max(20,pts.length*6),.32,8,false),new T3.MeshStandardMaterial({color:m3Lin(0xFFD45E),metalness:.9,roughness:.2,emissive:m3Lin(0x6a4400),emissiveIntensity:.8}));
+    tube.castShadow=!S.eco; scene.add(tube);
+    if(lo<0&&hi>0)boite(28.4,.12,.5,0,Y(0),0,new T3.MeshBasicMaterial({color:new T3.Color(1.4,1.3,1.1),toneMapped:false}));
+  }
+  // Les tableaux : les captures de seance, accrochees aux murs.
+  const avecCapture=jours.filter(function(x){return x.d.shot&&x.d.shot.id}).slice(-14);
+  const murs=[];
+  for(var w=0;w<6;w++)murs.push({x:-50+w*20,y:24,z:-60.8,ry:0});
+  for(var w2=0;w2<4;w2++){murs.push({x:-60.8,y:24,z:-36+w2*20,ry:Math.PI/2});murs.push({x:60.8,y:24,z:-36+w2*20,ry:-Math.PI/2})}
+  avecCapture.forEach(function(x,k){
+    const p=murs[k];
+    if(!p)return;
+    const cadre=new T3.Group(); cadre.position.set(p.x,p.y,p.z); cadre.rotation.y=p.ry;
+    cadre.add(new T3.Mesh(new T3.BoxGeometry(17,11,.6),matOr));
+    const toile=new T3.Mesh(new T3.PlaneGeometry(15.6,9.6),new T3.MeshBasicMaterial({color:0x222222,toneMapped:false}));
+    toile.position.z=.35; toile.userData.jour=x; cadre.add(toile);
+    scene.add(cadre); SA.objets.push(toile);
+    if(typeof vaultGet!=='function')return;
+    vaultGet(x.d.shot.id).then(function(b){
+      if(!b||M3!==S||S.salle!==SA)return;
+      const u=URL.createObjectURL(b); SA.urls.push(u);
+      new T3.TextureLoader().load(u,function(t){
+        if(S.salle!==SA){t.dispose();return}
+        t.encoding=T3.sRGBEncoding; SA.tex.push(t);
+        toile.material.map=t; toile.material.color.set(0xffffff); toile.material.needsUpdate=true;
+        x.url=u;
+      });
+    }).catch(function(){});
+  });
+  SA.nbCaptures=avecCapture.length;
+  // L'enseigne du compte au-dessus du socle.
+  const cv=document.createElement('canvas'); cv.width=1024; cv.height=256;
+  const g2=cv.getContext('2d');
+  g2.textAlign='center'; g2.fillStyle='#FFE9A8'; g2.font='700 92px Georgia,serif'; g2.shadowColor='rgba(255,190,70,.8)'; g2.shadowBlur=24;
+  g2.fillText(c.nom,512,120);
+  g2.shadowBlur=0; g2.font='500 40px Georgia,serif'; g2.fillStyle=or;
+  g2.fillText(MAPX_TXT[e.k]+' · '+(c.pl>=0?'+':'')+chFmt(c.pl),512,196);
+  const te=new T3.CanvasTexture(cv); te.encoding=T3.sRGBEncoding; SA.tex.push(te);
+  const ens=new T3.Mesh(new T3.PlaneGeometry(40,10),new T3.MeshBasicMaterial({map:te,transparent:true,toneMapped:false,depthWrite:false}));
+  ens.position.set(0,30,-20); scene.add(ens);
+  S.el.classList.add('salle');
+  S.orb={tx:0,ty:10,tz:0,d:150,yaw:0,pitch:.06};
+  S.vol=null;
+  m3Voler({tx:0,ty:6,tz:0,d:56,yaw:.45,pitch:.62},2600);
+  m3SalleFiche(true);
+  setTxt('m3-sous','Dans la salle de '+c.nom);
+}
+function m3SalleFiche(){
+  const S=M3, SA=S&&S.salle;
+  if(!SA)return;
+  const carte=document.getElementById('m3-carte');
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3SalleSortir()">×</button>'
+    +mapxBulleHTML({c:SA.c.i}).replace(/<button[^>]*mapx-tt-go[^>]*>[^<]*<\/button>/g,'')
+    +'<p class="mapx-tt-p">Au sol, une dalle par journée — verte si elle a gagné, rouge si elle a perdu, d’autant plus haute que le montant est gros. Au centre, ta courbe de P&amp;L. '
+    +(SA.nbCaptures?'Aux murs, tes '+SA.nbCaptures+' capture'+(SA.nbCaptures>1?'s':'')+' de séance.':'Tes captures de séance s’accrocheront aux murs.')+' Touche une dalle ou un tableau.</p>'
+    +'<div class="m3-carte-a"><button type="button" onclick="mapxOuvrir('+SA.c.i+')">Ouvrir le compte</button><button type="button" class="or" onclick="m3SalleSortir()">Sortir de la salle</button></div>';
+  carte.className='m3-carte on';
+  S.sel={salle:SA.c.i};
+}
+function m3SalleClic(cx,cy){
+  const S=M3, SA=S.salle, T3=THREE;
+  const r=S.renderer.domElement.getBoundingClientRect();
+  const ray=new T3.Raycaster();
+  ray.setFromCamera(new T3.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1),S.camera);
+  const cibles=SA.objets.slice(); if(SA.dalles)cibles.push(SA.dalles);
+  const hit=ray.intersectObjects(cibles,false)[0];
+  if(!hit)return;
+  const x=hit.object===SA.dalles?SA.jours[hit.instanceId]:hit.object.userData.jour;
+  if(!x)return;
+  const d=x.d, pl=parseFloat(d.pl)||0;
+  const carte=document.getElementById('m3-carte');
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3SalleFiche()">×</button>'
+    +'<div class="mapx-tt-h"><b>'+(d.date?mapxDateFr(d.date):'Journée')+'</b></div>'
+    +'<div class="mapx-tt-s">'+esc(SA.c.nom)+'</div>'
+    +'<dl><dt>P&amp;L</dt><dd class="'+(pl>=0?'up':'down')+'">'+(pl>=0?'+':'')+chFmt(pl)+'</dd>'
+    +(d.score?'<dt>Note</dt><dd>'+esc(d.score)+'</dd>':'')+(d.validated?'<dt>Jour</dt><dd class="up">validé</dd>':'')+'</dl>'
+    +(x.url?'<img class="m3-capture" src="'+x.url+'" alt="">':'')
+    +(d.notes?'<p class="mapx-tt-p">« '+esc(String(d.notes).slice(0,500))+' »</p>':'')
+    +'<div class="m3-carte-a"><button type="button" onclick="m3SalleFiche()">Retour à la salle</button></div>';
+  carte.className='m3-carte on';
+  S.sel={salle:SA.c.i,jour:1};
+}
+function m3SalleSortir(vite){
+  const S=M3;
+  if(!S||!S.salle)return;
+  const SA=S.salle;
+  S.salle=null;
+  SA.scene.traverse(function(o){
+    if(o.geometry)o.geometry.dispose();
+    if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){m.dispose()});
+  });
+  SA.tex.forEach(function(t){t.dispose()});
+  if(SA.envRT)SA.envRT.dispose();
+  SA.urls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(_){}});
+  S.el.classList.remove('salle');
+  S.orb=SA.orbSauve; S.vol=null;
+  if(!vite){m3Choisir({c:SA.c.i});setTxt('m3-sous','Vue d’ensemble')}
+}
+function m3SalleFrame(dt){
+  const S=M3, SA=S.salle;
+  if(!SA)return;
+  if(SA.ouverture<1){
+    SA.ouverture=Math.min(1,SA.ouverture+dt/1.6);
+    const e=1-Math.pow(1-SA.ouverture,3);
+    SA.portes.forEach(function(p){p.g.rotation.y=p.s*e*1.9});
+  }
+  const o=S.orb;
+  if(!S.vol){o.d=Math.max(12,Math.min(56,o.d));o.pitch=Math.max(.05,Math.min(1.3,o.pitch))}
+  o.tx=Math.max(-40,Math.min(40,o.tx)); o.tz=Math.max(-40,Math.min(40,o.tz)); o.ty=Math.max(2,Math.min(30,o.ty));
+}
+
+/* ══ LE BLASON ══ */
+const M3_EMAUX={or:'#D4AF37',argent:'#E8E8EC',gueules:'#B8232A',azur:'#1F4FA8',sinople:'#1E7A3A',sable:'#141414',pourpre:'#6A2A7A'};
+const M3_PARTITIONS=[['plein','Plein'],['coupe','Coupé'],['parti','Parti'],['ecartele','Écartelé'],['bande','Bande'],['chevron','Chevron'],['pal','Pal'],['fasce','Fasce']];
+const M3_MEUBLES=['🦁','🦅','🐉','🐺','🐻','🦉','🐍','🐎','🦈','👑','⚜️','⚔️','🗝️','⭐','🔥','🏰'];
+function m3BlasonDefaut(cle){
+  if(cle==='empire')return {p:'ecartele',c1:'sable',c2:'or',m:'🐉',mc:'or',devise:'La discipline forge l’empire'};
+  const r=mapxAlea(mapxHash('blason|'+cle)), em=Object.keys(M3_EMAUX);
+  const c1=em[Math.floor(r()*em.length)];
+  var c2=em[Math.floor(r()*em.length)];
+  if(c2===c1)c2=c1==='or'?'azur':'or';
+  return {p:M3_PARTITIONS[Math.floor(r()*M3_PARTITIONS.length)][0],c1:c1,c2:c2,m:M3_MEUBLES[Math.floor(r()*M3_MEUBLES.length)],mc:r()<.6?'or':'argent',devise:''};
+}
+function m3Blason(cle){
+  const d=getUserData()||{}, b=d.empireBlason||{};
+  const x=cle==='empire'?b.empire:(b.iles||{})[cle];
+  return Object.assign(m3BlasonDefaut(cle),x||{});
+}
+function m3BlasonDessin(g,b,W,H,devise){
+  const x0=W*.1,x1=W*.9,y0=H*.05,yM=H*.46,yB=devise&&b.devise?H*.78:H*.95;
+  const forme=function(){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x1,yM);g.quadraticCurveTo(x1,yB*.94,W/2,yB);g.quadraticCurveTo(x0,yB*.94,x0,yM);g.closePath()};
+  g.save(); forme(); g.clip();
+  g.fillStyle=M3_EMAUX[b.c1]||'#333'; g.fillRect(0,0,W,H);
+  g.fillStyle=M3_EMAUX[b.c2]||'#999';
+  const cx=W/2, cy=(y0+yB)/2;
+  g.beginPath();
+  if(b.p==='coupe')g.rect(0,cy,W,H);
+  else if(b.p==='parti')g.rect(cx,0,W,H);
+  else if(b.p==='ecartele'){g.rect(cx,0,W,cy);g.rect(0,cy,cx,H)}
+  else if(b.p==='bande'){g.moveTo(x0-W*.2,y0);g.lineTo(x0+W*.1,y0-H*.05);g.lineTo(x1+W*.2,yB);g.lineTo(x1-W*.1,yB+H*.05)}
+  else if(b.p==='chevron'){g.moveTo(0,H);g.lineTo(cx,cy-H*.12);g.lineTo(W,H);g.lineTo(W,H*.99);g.lineTo(cx,cy+H*.06);g.lineTo(0,H*.99)}
+  else if(b.p==='pal')g.rect(W*.37,0,W*.26,H);
+  else if(b.p==='fasce')g.rect(0,cy-H*.11,W,H*.22);
+  g.fill();
+  // Le meuble : une silhouette de metal, frappee au centre.
+  const o=document.createElement('canvas'); o.width=o.height=Math.max(8,Math.round(W*.6));
+  const go=o.getContext('2d');
+  go.textAlign='center'; go.textBaseline='middle'; go.font=Math.round(W*.42)+'px serif';
+  go.fillText(b.m||'⭐',o.width/2,o.height/2+W*.02);
+  go.globalCompositeOperation='source-in';
+  const gr=go.createLinearGradient(0,0,o.width,o.height);
+  if(b.mc==='argent'){gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.5,'#BFC4CC');gr.addColorStop(1,'#7A808A')}
+  else{gr.addColorStop(0,'#FFF1BF');gr.addColorStop(.45,'#E2BC4A');gr.addColorStop(1,'#8A6414')}
+  go.fillStyle=gr; go.fillRect(0,0,o.width,o.height);
+  g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=W*.03; g.shadowOffsetY=W*.01;
+  g.drawImage(o,cx-o.width/2,cy-o.height/2);
+  g.shadowBlur=0; g.shadowOffsetY=0;
+  const lum=g.createLinearGradient(0,y0,W,yB);
+  lum.addColorStop(0,'rgba(255,255,255,.22)'); lum.addColorStop(.5,'rgba(255,255,255,0)'); lum.addColorStop(1,'rgba(0,0,0,.28)');
+  g.fillStyle=lum; g.fillRect(0,0,W,H);
+  g.restore();
+  forme();
+  const bord=g.createLinearGradient(0,0,W,H);
+  bord.addColorStop(0,'#FFF1BF'); bord.addColorStop(.5,'#C9A040'); bord.addColorStop(1,'#7A5410');
+  g.strokeStyle=bord; g.lineWidth=W*.035; g.stroke();
+  if(devise&&b.devise){
+    const yd=H*.88;
+    g.beginPath(); g.moveTo(W*.04,yd-H*.02); g.quadraticCurveTo(W/2,yd+H*.05,W*.96,yd-H*.02); g.lineTo(W*.96,yd+H*.05); g.quadraticCurveTo(W/2,yd+H*.12,W*.04,yd+H*.05); g.closePath();
+    g.fillStyle='#EADFC4'; g.fill(); g.strokeStyle='#6A4A1A'; g.lineWidth=W*.008; g.stroke();
+    g.fillStyle='#3A2A10'; g.textAlign='center'; g.textBaseline='middle';
+    var fs=W*.07; g.font='italic '+Math.round(fs)+'px Georgia,serif';
+    while(g.measureText(b.devise).width>W*.84&&fs>8){fs-=1;g.font='italic '+Math.round(fs)+'px Georgia,serif'}
+    g.fillText(b.devise,W/2,yd+H*.035);
+  }
+}
+/* Les bannieres : une par ile conquise, deux pour l'empire au tresor. */
+function m3Bannieres(S){
+  const T3=THREE;
+  S.bannieres=[];
+  const matMat=new T3.MeshStandardMaterial({color:m3Lin(0x3a2a18),roughness:.6,metalness:.3});
+  const matBoule=new T3.MeshStandardMaterial({color:m3Lin(0xE2BC4A),roughness:.25,metalness:.95});
+  const poser=function(cle,x,z,hauteur,grand){
+    const y=m3Sol(x,z)-.3, H=hauteur||42, L=grand?16:11, Hb=grand?24:16;
+    const mat=new T3.Mesh(new T3.CylinderGeometry(.35,.45,H,8),matMat); mat.position.set(x,y+H/2,z); mat.castShadow=!S.eco; S.scene.add(mat);
+    const boule=new T3.Mesh(new T3.SphereGeometry(.9,12,8),matBoule); boule.position.set(x,y+H+.8,z); S.scene.add(boule);
+    const cv=document.createElement('canvas'); cv.width=256; cv.height=384;
+    const tex=new T3.CanvasTexture(cv); tex.encoding=T3.sRGBEncoding; S.textures.push(tex);
+    const geo=new T3.PlaneGeometry(L,Hb,10,8); geo.translate(L/2,-Hb/2,0);
+    const tissu=new T3.Mesh(geo,new T3.MeshStandardMaterial({map:tex,side:T3.DoubleSide,roughness:.8,alphaTest:.5}));
+    tissu.position.set(x+.4,y+H-.5,z); tissu.castShadow=!S.eco;
+    S.scene.add(tissu);
+    const B={cle:cle,cv:cv,tex:tex,m:tissu,base:Float32Array.from(geo.attributes.position.array),L:L,ph:Math.random()*6};
+    m3BanniereDessin(B);
+    S.bannieres.push(B);
+  };
+  S.iles.forEach(function(I){
+    if(I.i<0||!I.il.t.comptes.length)return;
+    var x=I.sx, z=I.sy;
+    if(I.volcan&&Math.hypot(I.volcan.x-x,I.volcan.z-z)<I.volcan.r*1.6){x=I.x+(I.x-I.volcan.x)*.3;z=I.y+(I.y-I.volcan.z)*.3}
+    if(S.cites.some(function(C){return Math.hypot(C.x-x,C.z-z)<12*C.s})){x+=10;z+=10}
+    poser(I.il.cle,x,z,40);
+  });
+  poser('empire',-44,26,70,true);
+  poser('empire',44,26,70,true);
+}
+function m3BanniereDessin(B){
+  const g=B.cv.getContext('2d'), W=B.cv.width, H=B.cv.height, b=m3Blason(B.cle);
+  g.clearRect(0,0,W,H);
+  // Un etendard a queue d'aronde, bordure doree.
+  g.beginPath(); g.moveTo(0,0); g.lineTo(W,0); g.lineTo(W,H); g.lineTo(W/2,H*.84); g.lineTo(0,H); g.closePath();
+  g.fillStyle=M3_EMAUX[b.c1]||'#333'; g.fill();
+  g.fillStyle='rgba(0,0,0,.35)'; g.fill();
+  g.lineWidth=10; g.strokeStyle='#D4AF37'; g.stroke();
+  g.save(); g.translate(W*.1,H*.06); m3BlasonDessin(g,b,W*.8,H*.62,false); g.restore();
+  B.tex.needsUpdate=true;
+}
+function m3BannieresFrame(t){
+  const S=M3;
+  if(!S.bannieres)return;
+  S.bannieres.forEach(function(B){
+    const p=B.m.geometry.attributes.position, a=p.array, b=B.base;
+    for(var i=0;i<a.length;i+=3){
+      const x=b[i], f=x/B.L;
+      a[i+2]=Math.sin(x*.55-t*3.2+B.ph)*f*1.4+Math.sin(b[i+1]*.3-t*2+B.ph)*f*.4;
+    }
+    p.needsUpdate=true;
+    B.m.geometry.computeVertexNormals();
+  });
+}
+function m3BlasonEditeur(cle){
+  const S=M3;
+  if(!S)return;
+  m3ScenarioFin();
+  cle=cle||S.blasonCle||'empire';
+  S.blasonCle=cle;
+  const b=m3Blason(cle);
+  S.blasonBrouillon=b;
+  const cibles=[['empire','L’Empire']].concat(S.iles.filter(function(I){return I.i>=0&&I.il.t.comptes.length}).map(function(I){return [I.il.cle,I.il.t.nom]}));
+  const opt=function(l,v){return l.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')};
+  const emaux=Object.keys(M3_EMAUX).map(function(k){return [k,k.charAt(0).toUpperCase()+k.slice(1)]});
+  const carte=document.getElementById('m3-carte');
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3Choisir(null)">×</button>'
+    +'<div class="mapx-tt-h"><b>Armoiries</b></div><div class="mapx-tt-s">Elles flottent sur les bannières de l’empire</div>'
+    +'<div class="m3-bl"><canvas id="m3-bl-cv" width="240" height="300"></canvas><div class="m3-bl-f">'
+    +'<label>Pour<select onchange="m3BlasonEditeur(this.value)">'+opt(cibles,cle)+'</select></label>'
+    +'<label>Partition<select onchange="m3BlasonMaj(\'p\',this.value)">'+opt(M3_PARTITIONS,b.p)+'</select></label>'
+    +'<label>Émail 1<select onchange="m3BlasonMaj(\'c1\',this.value)">'+opt(emaux,b.c1)+'</select></label>'
+    +'<label>Émail 2<select onchange="m3BlasonMaj(\'c2\',this.value)">'+opt(emaux,b.c2)+'</select></label>'
+    +'<label>Métal<select onchange="m3BlasonMaj(\'mc\',this.value)">'+opt([['or','Or'],['argent','Argent']],b.mc)+'</select></label></div></div>'
+    +'<div class="m3-bl-m">'+M3_MEUBLES.map(function(m){return '<button type="button" class="'+(m===b.m?'on':'')+'" onclick="m3BlasonMaj(\'m\',\''+m+'\')">'+m+'</button>'}).join('')+'</div>'
+    +'<label class="m3-bl-d">Devise<input type="text" maxlength="40" value="'+esc(b.devise||'')+'" oninput="m3BlasonMaj(\'devise\',this.value)"></label>'
+    +'<div class="m3-carte-a"><button type="button" onclick="m3BlasonHasard()">Au hasard</button><button type="button" class="or" onclick="m3BlasonEnregistrer()">Enregistrer</button></div>';
+  carte.className='m3-carte on';
+  S.sel={blason:1};
+  m3BlasonApercu();
+}
+function m3BlasonApercu(){
+  const cv=document.getElementById('m3-bl-cv');
+  if(!cv||!M3)return;
+  const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
+  m3BlasonDessin(g,M3.blasonBrouillon,cv.width,cv.height,true);
+}
+function m3BlasonMaj(k,v){
+  const S=M3;
+  if(!S||!S.blasonBrouillon)return;
+  S.blasonBrouillon[k]=v;
+  if(k==='m')document.querySelectorAll('.m3-bl-m button').forEach(function(b){b.classList.toggle('on',b.textContent===v)});
+  m3BlasonApercu();
+}
+function m3BlasonHasard(){
+  const S=M3, em=Object.keys(M3_EMAUX), r=Math.random, b=S.blasonBrouillon;
+  b.p=M3_PARTITIONS[Math.floor(r()*M3_PARTITIONS.length)][0]; b.c1=em[Math.floor(r()*em.length)];
+  do{b.c2=em[Math.floor(r()*em.length)]}while(b.c2===b.c1);
+  b.m=M3_MEUBLES[Math.floor(r()*M3_MEUBLES.length)]; b.mc=r()<.6?'or':'argent';
+  document.querySelectorAll('.m3-bl-f select').forEach(function(s,i){if(i===1)s.value=b.p;if(i===2)s.value=b.c1;if(i===3)s.value=b.c2;if(i===4)s.value=b.mc});
+  document.querySelectorAll('.m3-bl-m button').forEach(function(x){x.classList.toggle('on',x.textContent===b.m)});
+  m3BlasonApercu();
+}
+function m3BlasonEnregistrer(){
+  const S=M3, d=getUserData();
+  if(!S||!d)return;
+  d.empireBlason=d.empireBlason||{};
+  const b=Object.assign({},S.blasonBrouillon);
+  if(S.blasonCle==='empire')d.empireBlason.empire=b;
+  else{d.empireBlason.iles=d.empireBlason.iles||{};d.empireBlason.iles[S.blasonCle]=b}
+  saveUserData(d);
+  (S.bannieres||[]).forEach(function(B){if(B.cle===S.blasonCle)m3BanniereDessin(B)});
+  m3Annonce('Armoiries enregistrées',S.blasonCle==='empire'?'Elles flottent sur les bannières du trésor.':'Elles flottent au sommet de l’île.');
+}
+
+/* ══ LE PLAN DE BATAILLE ══ */
+function m3PlanStats(cle){
+  const M=MAPX, D=M.D;
+  var v=0,b=0,nbF=0,paye=0,somme=0;
+  D.liste.forEach(function(c){
+    if(c.terr!==cle)return;
+    const e=M.etats[c.i];
+    if(!e)return;
+    if(c.phase==='challenge'){if(e.k==='c-valide')v++;else if(e.k==='c-crame')b++}
+    else{nbF++;if(e.nbP){paye++;somme+=e.somme}}
+  });
+  // Un lissage de Laplace : une firme sans historique n'est ni sure ni condamnee.
+  const pPass=(v+1)/(v+b+2), pPaie=(paye+1)/(nbF+2);
+  const glob=M.tot.fPaye?M.tot.pay/Math.max(1,M.tot.fPaye):0;
+  const moyP=paye&&somme?somme/paye:glob;
+  return {v:v,b:b,nbF:nbF,paye:paye,pPass:pPass,pPaie:pPaie,moyP:moyP,parCompte:pPass*pPaie*moyP};
+}
+function m3PlanOffres(){
+  const d=getUserData()||{};
+  var cat={};
+  try{cat=ensureSimShape(d).catalogue||{}}catch(_){}
+  const parIle={};
+  Object.keys(cat).forEach(function(k){
+    const f=cat[k]||{}, nom=String(f.nom||'').trim();
+    if(!nom)return;
+    const cle=firmGroupOf(nom)||firmKey(nom);
+    (f.offres||[]).forEach(function(o){
+      if(!(Number(o.taille)>0))return;
+      (parIle[cle]=parIle[cle]||[]).push({taille:Number(o.taille),prix:Number(o.prix)||0,gamme:f.gamme||''});
+    });
+  });
+  return parIle;
+}
+function m3Plan(){const d=getUserData()||{};return Array.isArray(d.empirePlan)?d.empirePlan:[]}
+function m3PlanOuvrir(){
+  const S=M3;
+  if(!S)return;
+  m3ScenarioFin();
+  const offres=m3PlanOffres(), plan=m3Plan();
+  var totP=0, totE=0;
+  plan.forEach(function(x){totP+=x.prix;totE+=m3PlanStats(x.terr).parCompte});
+  const iles=S.iles.filter(function(I){return I.i>=0&&offres[I.il.cle]});
+  const carte=document.getElementById('m3-carte');
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3Choisir(null)">×</button>'
+    +'<div class="mapx-tt-h"><b>Plan de bataille</b></div><div class="mapx-tt-s">Pose tes prochains achats — des tentes fantômes apparaissent sur les îles</div>'
+    +'<dl><dt>Dépense prévue</dt><dd class="down">'+chFmt(totP)+'</dd><dt>Payouts attendus</dt><dd class="or">'+chFmt(totE)+'</dd>'
+    +'<dt>Net attendu</dt><dd class="'+(totE-totP>=0?'up':'down')+'">'+(totE-totP>=0?'+':'')+chFmt(totE-totP)+'</dd></dl>'
+    +(plan.length?'<div class="m3-plan-l">'+plan.map(function(x,k){
+      const I=S.iles.find(function(i){return i.i>=0&&i.il.cle===x.terr});
+      return '<span><b>'+esc(I?I.il.t.nom:x.terr)+'</b> '+mapxK(x.taille)+' · '+chFmt(x.prix)+'<button type="button" title="Retirer" onclick="m3PlanRetirer('+k+')">×</button></span>';
+    }).join('')+'</div>':'')
+    +'<div class="m3-plan-o">'+(iles.length?iles.map(function(I){
+      const st=m3PlanStats(I.il.cle);
+      return '<div><b>'+esc(I.il.t.nom)+'</b><em>'+Math.round(st.pPass*100)+' % de conquête · '+Math.round(st.pPaie*100)+' % des funded paient · ≈ '+chFmt(st.parCompte)+' par compte</em>'
+        +'<p>'+offres[I.il.cle].slice().sort(function(a,b){return a.taille-b.taille}).map(function(o){
+          const net=st.parCompte-o.prix;
+          return '<button type="button" class="'+(net>=0?'up':'down')+'" onclick="m3PlanAjouter(\''+esc(I.il.cle)+'\','+o.taille+','+o.prix+')">'+mapxK(o.taille)+' · '+chFmt(o.prix)+'<u>'+(net>=0?'+':'')+chFmt(net)+'</u></button>';
+        }).join('')+'</p></div>';
+    }).join(''):'<p class="mapx-tt-p">Ajoute des offres dans Gestion Prop Firms pour préparer tes achats ici.</p>')+'</div>'
+    +'<p class="mapx-tt-p">Le rendement attendu vient de ton historique sur chaque firme : taux de validation, part des funded qui paient, payout moyen. Il reste une estimation.</p>'
+    +(plan.length?'<div class="m3-carte-a"><button type="button" onclick="m3PlanVider()">Tout effacer</button></div>':'');
+  carte.className='m3-carte on';
+  S.sel={plan:1};
+}
+function m3PlanSauver(plan){
+  const d=getUserData();
+  if(!d)return;
+  d.empirePlan=plan;
+  saveUserData(d);
+  m3PlanFantomes();
+  m3PlanOuvrir();
+}
+function m3PlanAjouter(terr,taille,prix){const p=m3Plan().slice();p.push({id:uid(),terr:terr,taille:taille,prix:prix});m3PlanSauver(p)}
+function m3PlanRetirer(k){const p=m3Plan().slice();p.splice(k,1);m3PlanSauver(p)}
+function m3PlanVider(){m3PlanSauver([])}
+function m3PlanFantomes(){
+  const S=M3, T3=THREE;
+  if(!S)return;
+  if(S.fantomes){S.scene.remove(S.fantomes);S.fantomes.traverse(function(o){if(o.geometry)o.geometry.dispose()})}
+  const g=new T3.Group();
+  const mat=S.matFantome||(S.matFantome=new T3.MeshStandardMaterial({color:m3Lin(0xBFF2FF),transparent:true,opacity:.45,emissive:m3Lin(0x3AA8C8),emissiveIntensity:1,depthWrite:false}));
+  const matH=S.matHalo||(S.matHalo=new T3.MeshBasicMaterial({color:new T3.Color(.6,1.6,2),transparent:true,opacity:.7,toneMapped:false,side:T3.DoubleSide,depthWrite:false}));
+  const prises=[];
+  m3Plan().forEach(function(x,k){
+    const I=S.iles.find(function(i){return i.i>=0&&i.il.cle===x.terr});
+    if(!I)return;
+    const rnd=mapxAlea(mapxHash(x.id||String(k)));
+    var p=null;
+    for(var e=0;e<200&&!p;e++){
+      const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*.7*I.R*m3G(I,a), px=I.x+Math.cos(a)*r, pz=I.y+Math.sin(a)*r;
+      if(m3H(I,px,pz)<3)continue;
+      if(S.cites.some(function(C){return Math.hypot(C.x-px,C.z-pz)<20*C.s}))continue;
+      if(prises.some(function(q){return Math.hypot(q.x-px,q.z-pz)<12}))continue;
+      p={x:px,z:pz};
+    }
+    if(!p)return;
+    prises.push(p);
+    const y=m3H(I,p.x,p.z), s=.7+Math.sqrt(x.taille/150000)*.6;
+    const tente=new T3.Mesh(new T3.ConeGeometry(5*s,8*s,4),mat); tente.position.set(p.x,y+4*s,p.z); tente.rotation.y=Math.PI/4;
+    const halo=new T3.Mesh(new T3.RingGeometry(6*s,7*s,32),matH); halo.rotation.x=-Math.PI/2; halo.position.set(p.x,y+.4,p.z);
+    g.add(tente); g.add(halo);
+  });
+  S.scene.add(g); S.fantomes=g;
+}
+
+/* ══ LES FILMS : un scenario de plans, avec titres ══ */
+function m3Scenario(plans,opts){
+  const S=M3;
+  if(!S)return;
+  m3ScenarioFin(); m3CoupeFin();
+  if(S.mode!=='orbite')m3Mode('orbite');
+  m3Choisir(null);
+  opts=opts||{};
+  S.scenario={plans:plans,k:-1,opts:opts,tourne:.06,minuteur:0};
+  S.el.classList.add('cine');
+  const b=document.getElementById('m3-passer');
+  if(b)b.textContent=opts.enregistrer?'■ Arrêter':'Passer ›';
+  m3ScenarioSuivant();
+}
+function m3ScenarioSuivant(){
+  const S=M3, Sc=S&&S.scenario;
+  if(!Sc)return;
+  Sc.k++;
+  if(Sc.k>=Sc.plans.length){m3ScenarioFin(true);return}
+  const p=Sc.plans[Sc.k];
+  m3FilmTexte(p.titre||'',p.sous||'',p.chap||'');
+  const tenir=function(){
+    if(S.scenario!==Sc)return;
+    Sc.tourne=p.tourne==null?.06:p.tourne;
+    if(p.effet)try{p.effet()}catch(_){}
+    Sc.minuteur=setTimeout(m3ScenarioSuivant,p.tenue||2800);
+  };
+  if(p.cible)m3Voler(p.cible,p.vol||2000,tenir);else tenir();
+}
+function m3ScenarioFin(fini){
+  const S=M3, Sc=S&&S.scenario;
+  if(!Sc)return;
+  clearTimeout(Sc.minuteur);
+  S.scenario=null; S.vol=null;
+  S.el.classList.remove('cine');
+  m3FilmTexte('','','');
+  if(S.enreg)m3EnregFin(fini===true);
+  if(Sc.opts.apres&&fini===true)Sc.opts.apres();
+}
+function m3FilmTexte(titre,sous,chap){
+  const S=M3, el=document.getElementById('m3-film');
+  S.filmTexte={titre:titre,sous:sous,chap:chap,t0:S.t};
+  if(!el)return;
+  if(!titre){el.classList.remove('on');return}
+  el.innerHTML=(chap?'<i>'+esc(chap)+'</i>':'')+'<b>'+esc(titre)+'</b>'+(sous?'<span>'+esc(sous)+'</span>':'');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+function m3Romain(n){return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][n-1]||String(n)}
+
+/* ── « Depuis ta derniere visite » : ce qui a change, rejoue en mini-film. */
+function m3DepuisVisite(evts,depuis,ensuite){
+  const S=M3;
+  const plans=[{titre:'Depuis ta dernière visite',sous:mapxDateFr(depuis)+' → aujourd’hui · '+evts.length+' événement'+(evts.length>1?'s':''),
+    cible:{tx:0,ty:0,tz:0,d:S.ext*.8,yaw:S.orb.yaw,pitch:.75},vol:1400,tenue:2200}];
+  evts.slice(-6).forEach(function(ev){
+    const C=ev.c&&S.cites.find(function(x){return x.i===ev.c.i});
+    const I=!C&&ev.terr!=null?S.iles.find(function(x){return x.i>=0&&x.il.cle===ev.terr}):null;
+    const x=C?C.x:I?I.x:0, y=C?C.y:I?I.hmax:10, z=C?C.z:I?I.y:0;
+    const crame=ev.k.indexOf('crame')>0;
+    const col=ev.k==='f-payout'?new THREE.Color(1,.84,.4):ev.k==='c-valide'?new THREE.Color(.3,1,.55):crame?new THREE.Color(1,.3,.25):new THREE.Color(.9,.95,1);
+    plans.push({titre:ev.txt,sous:mapxDateFr(ev.date),cible:{tx:x,ty:y+6,tz:z,d:C?Math.max(60,C.haut*3.4):220,yaw:S.orb.yaw+.6,pitch:.42},vol:1700,tenue:2300,
+      effet:function(){m3Gerbe(x,y+30,z,col,ev.k==='f-payout'?260:140,ev.k==='f-payout'?48:32);if(crame)S.flash=.4;if(ev.k==='f-payout'&&typeof mapxSon==='function')mapxSon('piece')}});
+  });
+  plans.push({titre:'',cible:{tx:0,ty:0,tz:0,d:S.ext*.78,yaw:S.orb.yaw,pitch:.8},vol:1800,tenue:200});
+  m3Scenario(plans,{apres:ensuite});
+}
+
+/* ── La Saga : la bande-annonce de l'empire, filmee et telechargee. */
+function m3SagaPlans(){
+  const S=M3, M=MAPX, plans=[];
+  var n=0;
+  const chap=function(){return 'Chapitre '+m3Romain(++n)};
+  plans.push({titre:'L’Empire Jedusor',sous:chFmt(M.tot.pay)+' de payouts · '+M.tot.nb+' comptes',cible:{tx:0,ty:0,tz:0,d:S.ext*1.1,yaw:S.orb.yaw,pitch:1},vol:2200,tenue:3200,tourne:.08});
+  const iles=S.iles.filter(function(I){return I.i>=0&&I.il.t.comptes.length});
+  const debut=function(I){return I.il.t.comptes.map(function(c){return c.ne||'9'}).sort()[0]};
+  const premiere=iles.slice().sort(function(a,b){return debut(a)<debut(b)?-1:1})[0];
+  if(premiere){
+    const d0=debut(premiere);
+    plans.push({chap:chap(),titre:'L’aube',sous:'Tout commence '+(d0&&d0!=='9'?'le '+mapxDateFr(d0)+' ':'')+'sur l’île '+premiere.il.t.nom+'.',cible:m3CibleIle(premiere.i),vol:2400,tenue:3400,tourne:.12});
+  }
+  iles.slice().sort(function(a,b){return M.agg[b.i].pay-M.agg[a.i].pay}).slice(0,2).forEach(function(I){
+    const a=M.agg[I.i];
+    if(!a.pay)return;
+    plans.push({chap:chap(),titre:'La conquête de '+I.il.t.nom,sous:a.nb+' cités · '+a.nbPay+' payouts · '+chFmt(a.pay),cible:m3CibleIle(I.i),vol:2400,tenue:3400,tourne:.14,
+      effet:function(){S.payouts.filter(function(p){return p.vivant&&p.C.c.terr===I.il.cle}).slice(0,3).forEach(function(p,k){setTimeout(function(){if(M3)m3Gerbe(p.C.x,p.C.y+60,p.C.z,new THREE.Color(1,.84,.4),200,44)},k*500)})}});
+  });
+  if(S.tombes&&S.tombes.length){
+    const c0=S.causes&&S.causes[0];
+    plans.push({chap:chap(),titre:'La chute',sous:S.tombes.length+' comptes tombés'+(c0&&c0.k!=='aucune'?' · première cause : '+c0.nom:''),
+      cible:S.cendres?{tx:S.cendres.x,ty:S.cendres.hmax,tz:S.cendres.y,d:Math.max(150,S.cendres.R*2.4),yaw:S.orb.yaw,pitch:.45}:{tx:0,ty:0,tz:0,d:S.ext*.7,yaw:0,pitch:.6},
+      vol:2400,tenue:3400,tourne:.1,effet:function(){S.flash=.6;setTimeout(function(){if(M3)M3.flash=.4},700)}});
+  }
+  if(S.volcan)plans.push({chap:chap(),titre:'La pire journée',sous:chFmt(S.volcan.pl)+(S.volcan.date?' · '+mapxDateFr(S.volcan.date):'')+(S.volcan.actif?' · le volcan gronde encore':' · le volcan s’est rendormi'),
+    cible:{tx:S.volcan.x,ty:S.volcan.fonds,tz:S.volcan.z,d:S.volcan.r*4,yaw:S.orb.yaw,pitch:.35},vol:2200,tenue:3000,tourne:.1});
+  plans.push({chap:chap(),titre:'L’or',sous:chFmt(M.tot.pay)+' de payouts · '+M.tot.fPaye+' funded ont payé',cible:{tx:0,ty:S.tresorH+20,tz:0,d:300,yaw:S.orb.yaw,pitch:.3},vol:2400,tenue:3800,tourne:.16,
+    effet:function(){for(var k=0;k<5;k++)setTimeout(function(){if(M3)m3Gerbe((Math.random()-.5)*120,S.tresorH+90+Math.random()*50,(Math.random()-.5)*120,new THREE.Color(1,.84,.4),220,50)},k*450);if(typeof mapxSon==='function')mapxSon('fin')}});
+  const net=M.tot.pay-M.tot.dep;
+  plans.push({titre:'L’Empire Jedusor',sous:'Net '+(net>=0?'+':'')+chFmt(net)+' · '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),
+    cible:{tx:0,ty:0,tz:0,d:S.ext*1.2,yaw:S.orb.yaw+1,pitch:.9},vol:3000,tenue:3600,tourne:.05});
+  return plans;
+}
+function m3SagaMenu(){
+  const S=M3;
+  if(!S)return;
+  const peut=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+  const carte=document.getElementById('m3-carte');
+  carte.innerHTML='<button type="button" class="m3-carte-x" onclick="m3Choisir(null)">×</button>'
+    +'<div class="mapx-tt-h"><b>La Saga de l’empire</b></div><div class="mapx-tt-s">Une bande-annonce montée à partir de ton histoire</div>'
+    +'<p class="mapx-tt-p">Chapitres, plans de caméra, musique : environ 40 secondes. '+(peut?'Tu peux la regarder, ou la filmer pour télécharger la vidéo.':'Ton navigateur ne sait pas enregistrer la vidéo : tu peux la regarder.')+'</p>'
+    +'<div class="m3-carte-a"><button type="button" onclick="m3Saga(false)">▶ Regarder</button>'+(peut?'<button type="button" class="or" onclick="m3Saga(true)">● Filmer et télécharger</button>':'')+'</div>';
+  carte.className='m3-carte on';
+  S.sel={saga:1};
+}
+function m3Saga(filmer){
+  const S=M3;
+  if(!S)return;
+  const plans=m3SagaPlans();
+  var duree=0;
+  plans.forEach(function(p){duree+=(p.vol||2000)+(p.tenue||2800)});
+  if(filmer&&!m3EnregDebut(duree/1000+2))filmer=false;
+  if(!filmer)m3Musique(duree/1000+1,null);
+  m3Scenario(plans,{enregistrer:filmer,apres:function(){m3Annonce(filmer?'Ta Saga est prête':'Fin de la Saga',filmer?'Le téléchargement de la vidéo commence.':'')}});
+}
+/* La musique : des accords de pad, une basse et des timbales, synthetises. */
+function m3Musique(duree,dest){
+  try{
+    const A=mapxSon.ctx||(mapxSon.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    if(A.state==='suspended')A.resume();
+    const t0=A.currentTime+.1, master=A.createGain();
+    master.gain.setValueAtTime(0,t0); master.gain.linearRampToValueAtTime(.32,t0+2); master.gain.setValueAtTime(.32,t0+Math.max(2,duree-2.5)); master.gain.linearRampToValueAtTime(0,t0+duree);
+    master.connect(A.destination); if(dest)master.connect(dest);
+    const filtre=A.createBiquadFilter(); filtre.type='lowpass'; filtre.frequency.value=1100; filtre.connect(master);
+    const accords=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+    for(var t=0,k=0;t<duree;t+=4,k++){
+      const ac=accords[k%4], ta=t0+t;
+      ac.concat([ac[0]/2]).forEach(function(f,j){
+        [-6,6].forEach(function(det){
+          const o=A.createOscillator(), g=A.createGain();
+          o.type=j===3?'sine':'sawtooth'; o.frequency.value=f; o.detune.value=j===3?0:det;
+          g.gain.setValueAtTime(0,ta); g.gain.linearRampToValueAtTime(j===3?.22:.05,ta+1.2); g.gain.linearRampToValueAtTime(0,ta+4.2);
+          o.connect(g); g.connect(filtre); o.start(ta); o.stop(ta+4.3);
+        });
+      });
+      if(k%2===0){
+        const o=A.createOscillator(), g=A.createGain();
+        o.type='sine'; o.frequency.setValueAtTime(90,ta); o.frequency.exponentialRampToValueAtTime(40,ta+.8);
+        g.gain.setValueAtTime(.9,ta); g.gain.exponentialRampToValueAtTime(.001,ta+1.2);
+        o.connect(g); g.connect(master); o.start(ta); o.stop(ta+1.3);
+      }
+    }
+    return true;
+  }catch(_){return false}
+}
+function m3EnregDebut(duree){
+  const S=M3;
+  try{
+    const W=S.qual==='ultra'?1920:1280, H=Math.round(W*9/16);
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const flux=cv.captureStream(30);
+    try{
+      const A=mapxSon.ctx||(mapxSon.ctx=new (window.AudioContext||window.webkitAudioContext)());
+      const audio=A.createMediaStreamDestination();
+      m3Musique(duree,audio);
+      audio.stream.getAudioTracks().forEach(function(t){flux.addTrack(t)});
+    }catch(_){}
+    const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+    const type=types.find(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})||'';
+    const rec=new MediaRecorder(flux,type?{mimeType:type,videoBitsPerSecond:W>1280?12e6:7e6}:{});
+    const morceaux=[];
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)morceaux.push(e.data)};
+    rec.onstop=function(){
+      if(!rec.garder)return;
+      const blob=new Blob(morceaux,{type:rec.mimeType||type||'video/webm'});
+      const ext=/mp4/.test(blob.type)?'mp4':'webm';
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='saga-empire-jedusor-'+todayISO()+'.'+ext;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},60000);
+    };
+    rec.start(500);
+    S.enreg={cv:cv,g:cv.getContext('2d'),rec:rec,W:W,H:H};
+    return true;
+  }catch(_){S.enreg=null;return false}
+}
+function m3EnregFrame(){
+  const S=M3, E=S.enreg;
+  if(!E)return;
+  const src=S.renderer.domElement, g=E.g, W=E.W, H=E.H;
+  const sw=src.width, sh=src.height, ra=W/H;
+  var cw=sw, ch=sw/ra;
+  if(ch>sh){ch=sh;cw=sh*ra}
+  g.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H);
+  const b=H*.09;
+  g.fillStyle='#000'; g.fillRect(0,0,W,b); g.fillRect(0,H-b,W,b);
+  const T=S.filmTexte, k=W/1280;
+  if(T&&T.titre){
+    g.save(); g.globalAlpha=Math.min(1,(S.t-T.t0)/.8); g.textAlign='center';
+    if(T.chap){g.font='600 '+Math.round(18*k)+'px Georgia,serif';g.fillStyle='rgba(232,222,196,.85)';g.fillText(T.chap.toUpperCase(),W/2,H*.36)}
+    g.font='700 '+Math.round(54*k)+'px Georgia,serif';
+    const gr=g.createLinearGradient(0,H*.36,0,H*.46); gr.addColorStop(0,'#FFF1BF'); gr.addColorStop(1,'#E2BC4A');
+    g.fillStyle=gr; g.shadowColor='rgba(0,0,0,.8)'; g.shadowBlur=18*k;
+    g.fillText(T.titre,W/2,H*.44);
+    if(T.sous){g.font='400 '+Math.round(24*k)+'px Georgia,serif';g.fillStyle='rgba(244,233,204,.92)';g.fillText(T.sous,W/2,H*.51)}
+    g.restore();
+  }
+  g.font='italic '+Math.round(16*k)+'px Georgia,serif'; g.fillStyle='rgba(232,222,196,.6)'; g.textAlign='right';
+  g.fillText('Jedusor Trading',W-20,H-b/2+5);
+}
+function m3EnregFin(garder){
+  const S=M3, E=S.enreg;
+  if(!E)return;
+  S.enreg=null;
+  E.rec.garder=garder;
+  try{E.rec.stop()}catch(_){}
+}
+
 /* ── La position du soleil au-dessus de Paris, a une date donnee :
    hauteur et azimut (depuis le nord, dans le sens des aiguilles). */
 function m3PositionSoleil(d){
@@ -12963,7 +13735,11 @@ function m3Construire(el,focus){
       +'<button type="button" data-m="orbite" class="on" onclick="m3Mode(\'orbite\')"><i>⟲</i><span>Survol</span></button>'
       +'<button type="button" data-m="balade" onclick="m3Mode(\'balade\')"><i>⛰</i><span>Balade</span></button>'
       +'<button type="button" data-m="tour" onclick="m3Mode(\'tour\')"><i>✦</i><span>Tour de l’empire</span></button>'
-      +'<button type="button" data-m="plongee" onclick="m3Mode(\'plongee\')"><i>≋</i><span>Plongée</span></button></div>'
+      +'<button type="button" data-m="plongee" onclick="m3Mode(\'plongee\')"><i>≋</i><span>Plongée</span></button>'
+      +'<em class="m3-sep"></em>'
+      +'<button type="button" class="outil" onclick="m3BlasonEditeur()"><i>⚜</i><span>Blason</span></button>'
+      +'<button type="button" class="outil" onclick="m3PlanOuvrir()"><i>⚔</i><span>Plan de bataille</span></button>'
+      +'<button type="button" class="outil" onclick="m3SagaMenu()"><i>🎬</i><span>La Saga</span></button></div>'
     +'<div class="m3-boussole"><i id="m3-aig"></i><b>N</b></div>'
     +'<div class="m3-carte" id="m3-carte"></div>'
     +'<div class="m3-iles" id="m3-iles"></div>'
@@ -12972,6 +13748,8 @@ function m3Construire(el,focus){
     +'<div class="m3-vert" id="m3-vert"><button type="button" data-v="monte">▲</button><button type="button" data-v="descend">▼</button></div>'
     +'<div class="m3-epaves" id="m3-epaves"></div>'
     +'<div class="m3-photo" id="m3-photo"></div>'
+    +'<div class="m3-bandes"><i></i><i></i></div><div class="m3-film" id="m3-film"></div>'
+    +'<button type="button" class="m3-passer" id="m3-passer" onclick="m3ScenarioFin()">Passer ›</button>'
     +(reprise?'':'<div class="m3-intro" id="m3-intro"><b>L’Empire Jedusor</b><span>'+D.liste.length+' comptes · '+P.iles.filter(function(il){return il.t.comptes.length}).length+' îles · '+chFmt(M.tot.pay)+' de payouts</span></div>');
   const cv=document.getElementById('m3-cv');
   var renderer;
@@ -13443,6 +14221,8 @@ function m3Construire(el,focus){
   m3IleCendres(S,F,{sol:matSol,bat:matBat,or:matOr,lum:matLum});
   m3Epaves(S,F,{bat:matBat,or:matOr});
   m3Peuple(S,A);
+  m3Bannieres(S);
+  m3PlanFantomes();
   m3Degager(S);
   m3Puces(S);
   m3Etiquettes();
@@ -13451,6 +14231,10 @@ function m3Construire(el,focus){
   m3AppliquerCiel(true);
   m3Brancher();
 
+  // Ce qui s'est passe depuis la derniere visite.
+  var visite=null;
+  if(!reprise){try{visite=localStorage.getItem('m3Visite');localStorage.setItem('m3Visite',todayISO())}catch(_){}}
+  const nouveaux=visite&&visite<todayISO()?D.evts.filter(function(ev){return ev.date>visite&&ev.date<=todayISO()}):[];
   if(reprise){
     S.orb=reprise.orb; S.cielMode=reprise.cielMode; S.meteo=reprise.meteo;
     m3AppliquerCiel(true);
@@ -13460,6 +14244,7 @@ function m3Construire(el,focus){
     m3Voler(fin,3200,function(){
       if(focus&&focus.c!=null)m3Choisir({c:focus.c});
       else if(focus&&focus.t!=null)m3Choisir({t:focus.t});
+      else if(nouveaux.length)m3DepuisVisite(nouveaux,visite,function(){if(S.merveilleNeuve)m3DevoilerMerveille(S.merveilleNeuve)});
       else if(S.merveilleNeuve)m3DevoilerMerveille(S.merveilleNeuve);
       if(S.douves&&S.douves.length)m3Alarme();
     });
@@ -13891,7 +14676,7 @@ function m3Choisir(sel){
     if(C0)html+=m3CarteChiffres(C0);
     const C=S.cites.find(function(x){return x.i===sel.c});
     if(C){S.anneauSel.visible=true;S.anneauSel.position.set(C.x,C.y+.6,C.z);S.anneauSel.userData.r=C.haut*.75+6}
-    actions='<button type="button" onclick="m3Voler(m3CibleCite('+sel.c+'),1400)">Survoler</button><button type="button" onclick="m3Mode(\'balade\')">Y marcher</button>'
+    actions='<button type="button" class="or" onclick="m3Salle('+sel.c+')">Entrer dans la salle</button><button type="button" onclick="m3Voler(m3CibleCite('+sel.c+'),1400)">Survoler</button><button type="button" onclick="m3Mode(\'balade\')">Y marcher</button>'
       +(S.epaves&&S.epaves.some(function(e){return e.t.c.i===sel.c})?'<button type="button" onclick="m3Mode(\'plongee\')">Plonger vers l’épave</button>':'');
   }else{
     S.anneauSel.visible=false;
@@ -13956,7 +14741,13 @@ function m3Brancher(){
   const on=function(cible,ev,f,o){cible.addEventListener(ev,f,o);S.off.push(function(){cible.removeEventListener(ev,f,o)})};
   const pts=new Map();
   var bouge=0, pinch=null, droit=false;
-  const main=function(){if(S.tour){S.tour=null;m3Mode('orbite')}S.vol=null};
+  // Un geste reprend la main — sauf pendant un film que l'on enregistre.
+  const main=function(){
+    if(S.scenario){if(S.scenario.opts.enregistrer)return false;m3ScenarioFin()}
+    if(S.tour){S.tour=null;m3Mode('orbite')}
+    S.vol=null;
+    return true;
+  };
   on(cv,'contextmenu',function(e){e.preventDefault()});
   on(cv,'pointerdown',function(e){
     try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -13992,12 +14783,14 @@ function m3Brancher(){
     pts.delete(e.pointerId);
     if(pts.size<2)pinch=null;
     if(!pts.size&&e.type==='pointerup'&&bouge<5){
-      main();
-      m3Choisir(m3Pick(e.clientX,e.clientY));
+      if(main()===false)return;
+      if(S.salle)m3SalleClic(e.clientX,e.clientY);
+      else m3Choisir(m3Pick(e.clientX,e.clientY));
     }
   };
   on(cv,'pointerup',lacher); on(cv,'pointercancel',lacher);
   on(cv,'dblclick',function(e){
+    if(S.salle||S.scenario)return;
     const s=m3Pick(e.clientX,e.clientY);
     if(!s)return;
     main();
@@ -14014,7 +14807,7 @@ function m3Brancher(){
   },{passive:false});
   on(document,'keydown',function(e){
     if(!M3)return;
-    if(e.key==='Escape'){if(S.photo)m3PhotoFin();else if(S.mode!=='orbite')m3Mode('orbite');else m3Fermer();return}
+    if(e.key==='Escape'){if(S.scenario)m3ScenarioFin();else if(S.photo)m3PhotoFin();else if(S.salle)m3SalleSortir();else if(S.mode!=='orbite')m3Mode('orbite');else m3Fermer();return}
     const k=e.key.toLowerCase();
     if(['z','w','q','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' ','c'].indexOf(k)>=0){
       S.touches[k]=true;
@@ -14113,13 +14906,15 @@ function m3Frame(dt){
       S.orb.yaw+=dt*Math.PI*2/9;
       S.tour.reste-=dt;
       if(S.tour.reste<=0)m3TourSuivant();
-    }else if(!S.tour&&!S.sel&&!S.photo){
+    }else if(S.scenario){
+      S.orb.yaw+=dt*(S.scenario.tourne||0);
+    }else if(!S.tour&&!S.sel&&!S.photo&&!S.salle){
       S.orb.yaw+=dt*.018;
     }
     const o=S.orb;
     const px=o.tx+o.d*Math.cos(o.pitch)*Math.sin(o.yaw), pz=o.tz+o.d*Math.cos(o.pitch)*Math.cos(o.yaw);
     var py=o.ty+o.d*Math.sin(o.pitch);
-    py=Math.max(py,m3Sol(px,pz)+6);
+    py=S.salle?Math.max(py,1.5):Math.max(py,m3Sol(px,pz)+6);
     cam.position.set(px,py,pz);
     // Le plan proche recule avec la distance : la profondeur reste precise
     // de loin, la ou la cote effleure l'eau.
@@ -14282,7 +15077,12 @@ function m3Frame(dt){
   m3E3Frame(dt,t);
   E.maj(dt); Fm.maj(dt);
 
-  if(S.composer)S.composer.render(dt);else S.renderer.render(S.scene,cam);
+  m3SalleFrame(dt);
+  m3BannieresFrame(t);
+  if(S.fantomes)S.matFantome.opacity=.32+.18*Math.sin(t*2.4);
+  const scn=S.salle?S.salle.scene:S.scene;
+  if(S.composer){S.composer.passes[0].scene=scn;if(S.bokeh)S.bokeh.scene=scn;S.composer.render(dt)}else S.renderer.render(scn,cam);
+  if(S.enreg)m3EnregFrame();
   m3Placer();
 }
 
