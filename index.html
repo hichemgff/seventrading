@@ -1606,6 +1606,29 @@ body.mapx-verrou{overflow:hidden}
 .m3-actions button.on{background:rgba(212,175,55,.24);box-shadow:0 0 16px rgba(255,212,94,.45)}
 .m3-actions .m3-x{font-size:16px;border-color:rgba(255,212,94,.7)}
 .m3-charge button:hover,.m3-actions button:hover,.m3-modes button:hover,.m3-carte-a button:hover{background:rgba(212,175,55,.2)}
+.m3-puces{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;pointer-events:auto}
+.m3-puces em{font-style:normal;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(232,222,196,.8);white-space:nowrap}
+.m3-puces em.on{color:#7FE0AE;box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
+.m3-photo{position:absolute;right:16px;top:70px;width:260px;padding:14px 15px;display:none;flex-direction:column;gap:9px;
+  background:rgba(6,8,10,.86);box-shadow:inset 0 0 0 1px rgba(212,175,55,.5),0 18px 40px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:var(--font-ui)}
+.m3-photo.on{display:flex}
+.m3-photo b{font-family:var(--font-display);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-lit)}
+.m3-photo label{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:rgba(232,222,196,.6)}
+.m3-photo label em{font-style:normal;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0;color:#FFE9A8;text-transform:none}
+.m3-photo label.case{flex-direction:row;align-items:center;gap:8px;cursor:pointer}
+.m3-photo input[type=range]{accent-color:#D4AF37;width:100%}
+.m3-photo select{background:rgba(0,0,0,.5);color:#F4E9CC;border:1px solid rgba(212,175,55,.4);border-radius:3px;padding:6px;font-family:var(--font-ui)}
+.m3-photo button{padding:9px 10px;border-radius:3px;cursor:pointer;background:rgba(8,10,12,.72);border:1px solid rgba(212,175,55,.42);
+  color:var(--gold-lit);font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+.m3-photo button.petit{padding:6px 8px;font-size:8.5px;opacity:.85}
+.m3-photo button.or{color:#1A1203;border-color:#FFE9A8;background:linear-gradient(180deg,#FFF1BF,#E2BC4A 50%,#8A6414)}
+.m3-ph-b{display:flex;gap:6px}
+.m3-ph-b button{flex:1}
+.m3.photo .m3-filtres,.m3.photo .m3-modes,.m3.photo .m3-iles,.m3.photo .m3-aide,.m3.photo .m3-carte,.m3.photo .m3-boussole,
+.m3.photo .m3-joy,.m3.photo .m3-titre{opacity:0;pointer-events:none;transition:opacity .4s}
+@media(max-width:700px){.m3-photo{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:60%;overflow:auto}}
 .m3-filtres{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
   max-width:min(640px,56vw)}
 .m3-filtres button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;cursor:pointer;
@@ -11125,25 +11148,42 @@ function mapxCeremonieFin(){
 var M3=null;
 const M3_CATS=[['c-actif','Camps'],['c-valide','Validés'],['c-crame','Cramés'],['f-actif','Citadelles'],['f-payout','Payouts'],['f-crame','Ruines']];
 
-function m3Charger(){
-  if(window.THREE)return Promise.resolve();
-  if(m3Charger.p)return m3Charger.p;
-  m3Charger.p=new Promise(function(ok,ko){
-    const urls=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
-    const essai=function(i){
-      if(i>=urls.length){m3Charger.p=null;ko(new Error('reseau'));return}
+/* Le moteur, puis ses modules d'image — ciel physique, eau miroir,
+   halo lumineux, profondeur de champ, lissage — charges un a un dans
+   l'ordre de leurs dependances. S'il en manque un, le monde s'affiche
+   quand meme, simplement moins riche. */
+const M3_EXEMPLES=['shaders/CopyShader','shaders/LuminosityHighPassShader','shaders/FXAAShader','shaders/BokehShader',
+  'postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/ShaderPass','postprocessing/UnrealBloomPass',
+  'postprocessing/BokehPass','objects/Sky','objects/Water'];
+function m3Script(urls){
+  return new Promise(function(ok,ko){
+    var i=0;
+    const essai=function(){
+      if(i>=urls.length){ko(new Error('reseau'));return}
       const sc=document.createElement('script');
-      sc.src=urls[i]; sc.async=true;
-      sc.onload=function(){if(window.THREE)ok();else essai(i+1)};
-      sc.onerror=function(){sc.remove();essai(i+1)};
+      sc.src=urls[i++]; sc.async=false;
+      sc.onload=function(){ok()};
+      sc.onerror=function(){sc.remove();essai()};
       document.head.appendChild(sc);
     };
-    essai(0);
+    essai();
   });
+}
+function m3Charger(){
+  if(m3Charger.p)return m3Charger.p;
+  const base=['https://cdn.jsdelivr.net/npm/three@0.128.0/','https://unpkg.com/three@0.128.0/'];
+  const coeur=window.THREE?Promise.resolve():m3Script(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    base[0]+'build/three.min.js',base[1]+'build/three.min.js']).then(function(){if(!window.THREE)throw new Error('reseau')});
+  m3Charger.p=coeur.then(function(){
+    return M3_EXEMPLES.reduce(function(pr,nom){
+      return pr.then(function(){
+        if(THREE[nom.split('/')[1]])return;
+        return m3Script(base.map(function(b){return b+'examples/js/'+nom+'.js'})).catch(function(){});
+      });
+    },Promise.resolve());
+  }).catch(function(e){m3Charger.p=null;throw e});
   return m3Charger.p;
 }
-
 function m3Ouvrir(focus){
   if(!MAPX)return;
   mapxStop(); mapxCeremonieFin(); mapxBulle(null);
@@ -11177,6 +11217,10 @@ function m3Fermer(vite){
     });
     S.textures.forEach(function(t){t.dispose()});
     if(S.formes)Object.keys(S.formes).forEach(function(k){S.formes[k].dispose()});
+    if(S.composer){S.composer.renderTarget1.dispose();S.composer.renderTarget2.dispose()}
+    if(S.envRT)S.envRT.dispose();
+    if(S.pmrem)S.pmrem.dispose();
+    S.scene.environment=null;
     S.renderer.dispose();
     if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();
   }
@@ -11229,26 +11273,27 @@ function m3Sol(x,z){
 }
 
 function m3Couleurs(etat){
-  const T3=THREE;
   const pal={
-    gagne:{herbe:0x6f9a3a,foret:0x3f6a2a,roche:0x8a7650,sommet:0xf3e3b0},
-    perd:{herbe:0x8a7040,foret:0x6a4f2c,roche:0x7a5a48,sommet:0xe8d2c0},
-    neutre:{herbe:0x5e8a3c,foret:0x3a5f2a,roche:0x7a6e5e,sommet:0xeee6d2},
+    gagne:{herbe:0x6e9a38,foret:0x2f5a22,roche:0x8a7a62,sommet:0xf5ecd8},
+    perd:{herbe:0x8c7442,foret:0x5e4a2a,roche:0x7a5e4c,sommet:0xeadccc},
+    neutre:{herbe:0x5f8c38,foret:0x2e5222,roche:0x7e7462,sommet:0xf0ebe0},
     brume:{herbe:0x5a6a58,foret:0x46564a,roche:0x6a6a66,sommet:0xd8dcd8},
     vierge:{herbe:0x56605e,foret:0x444e4c,roche:0x62686a,sommet:0xc8ccd0},
-    tresor:{herbe:0xb99a52,foret:0x9a7c3c,roche:0xc9a95a,sommet:0xffe9a8}
-  }[etat]||{herbe:0x5e8a3c,foret:0x3a5f2a,roche:0x7a6e5e,sommet:0xeee6d2};
+    tresor:{herbe:0xcfb070,foret:0xb08c48,roche:0xd8b868,sommet:0xffecb0}
+  }[etat]||{herbe:0x5f8c38,foret:0x2e5222,roche:0x7e7462,sommet:0xf0ebe0};
   const c={};
-  Object.keys(pal).forEach(function(k){c[k]=new T3.Color(pal[k])});
-  c.sableM=new T3.Color(0x8c7650); c.sable=new T3.Color(0xd9c08a); c.fond=new T3.Color(0x1d4a52);
+  Object.keys(pal).forEach(function(k){c[k]=m3Lin(pal[k])});
+  c.sableM=m3Lin(0xa08a5e); c.sable=m3Lin(0xe6d3a3); c.lagon=m3Lin(0x5fc8c0); c.fond=m3Lin(0x0d4a58);
   return c;
 }
-function m3Terrain(il,etat,mat){
+function m3Lin(hex){return new THREE.Color(hex).convertSRGBToLinear()}
+function m3Terrain(il,etat,mat,fin){
   const T3=THREE;
-  const NR=Math.round(16+il.R/9), NS=72, pos=[], col=[], idx=[];
+  const NR=Math.round((fin?22:14)+il.R/(fin?5.5:9)), NS=fin?120:72, pos=[], col=[], uv=[], idx=[];
   const C=m3Couleurs(etat), tmp=new T3.Color();
-  const couleur=function(h,p){
-    if(h<.4)return tmp.copy(C.fond).lerp(C.sableM,Math.max(0,(h+14)/14.4));
+  const couleur=function(h){
+    if(h<-3)return tmp.copy(C.fond).lerp(C.lagon,Math.max(0,(h+14)/11));
+    if(h<.4)return tmp.copy(C.lagon).lerp(C.sableM,(h+3)/3.4);
     if(h<1.4)return tmp.copy(C.sableM).lerp(C.sable,(h-.4));
     if(h<3.2)return tmp.copy(C.sable).lerp(C.herbe,Math.max(0,(h-2.4)/.8));
     const t=(h-3.2)/Math.max(6,il.hmax+il.hmont*.6);
@@ -11256,18 +11301,18 @@ function m3Terrain(il,etat,mat){
     if(t<.8)return tmp.copy(C.foret).lerp(C.roche,(t-.45)/.35);
     return tmp.copy(C.roche).lerp(C.sommet,Math.min(1,(t-.8)/.2));
   };
-  const hc=m3H(il,il.x,il.y);
-  pos.push(il.x,hc,il.y); const c0=couleur(hc,0); col.push(c0.r,c0.g,c0.b);
+  const pousser=function(x,z){
+    const h=m3H(il,x,z);
+    pos.push(x,h,z); uv.push(x/22,z/22);
+    const c=couleur(h), g=1+m3Bruit(x*.18,z*.18)*.07+m3Bruit(x*.9,z*.9)*.03;
+    col.push(c.r*g,c.g*g,c.b*g);
+  };
+  pousser(il.x,il.y);
   for(var j=1;j<=NR;j++){
-    const rho=Math.pow(j/NR,.9)*1.22;
+    const rho=Math.pow(j/NR,.85)*1.24;
     for(var i=0;i<NS;i++){
       const th=i/NS*Math.PI*2, r=rho*il.R*m3G(il,th);
-      const x=il.x+r*Math.cos(th), z=il.y+r*Math.sin(th), h=m3H(il,x,z);
-      pos.push(x,h,z);
-      const c=couleur(h,rho);
-      // Un grain de couleur, pour que les terrasses ne soient pas des aplats.
-      const g=1+m3Bruit(x*.2,z*.2)*.06;
-      col.push(c.r*g,c.g*g,c.b*g);
+      pousser(il.x+r*Math.cos(th),il.y+r*Math.sin(th));
     }
   }
   for(var i2=0;i2<NS;i2++)idx.push(0,1+(i2+1)%NS,1+i2);
@@ -11278,11 +11323,23 @@ function m3Terrain(il,etat,mat){
   const geo=new T3.BufferGeometry();
   geo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));
   geo.setAttribute('color',new T3.Float32BufferAttribute(col,3));
+  geo.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  return new T3.Mesh(geo,mat);
+  // Les pentes raides prennent la couleur de la roche : falaises et
+  // parois de terrasses se detachent de l'herbe.
+  const n=geo.attributes.normal, cl=geo.attributes.color, roche=C.roche;
+  for(var v=0;v<n.count;v++){
+    const pente=1-n.getY(v), y=geo.attributes.position.getY(v);
+    if(y>3&&pente>.22){
+      const f=Math.min(1,(pente-.22)/.3);
+      cl.setXYZ(v,cl.getX(v)+(roche.r-cl.getX(v))*f,cl.getY(v)+(roche.g-cl.getY(v))*f,cl.getZ(v)+(roche.b-cl.getZ(v))*f);
+    }
+  }
+  const m=new T3.Mesh(geo,mat);
+  m.receiveShadow=true;
+  return m;
 }
-
 /* ── Les batiments, assembles en une seule geometrie par ile et par
    categorie : un filtre masque une categorie d'un coup, et la carte
    entiere tient en quelques dizaines d'appels de dessin. */
@@ -11330,7 +11387,7 @@ function m3Piece(B,forme,x,y,z,sx,sy,sz,couleur,mat,ry,rx,rz){
   const T3=THREE, m=new T3.Matrix4(), q=new T3.Quaternion(), e=new T3.Euler(rx||0,ry||0,rz||0);
   q.setFromEuler(e);
   m.compose(new T3.Vector3(x,y,z),q,new T3.Vector3(sx,sy,sz));
-  B.parts[mat].push({g:B.F[forme],m:B.base.clone().multiply(m),c:new T3.Color(couleur)});
+  B.parts[mat].push({g:B.F[forme],m:B.base.clone().multiply(m),c:m3Lin(couleur)});
 }
 function m3Batiment(B,k,x,y,z,s,rot,rnd){
   const T3=THREE;
@@ -11393,18 +11450,55 @@ function m3TexLueur(S,dur){
   g.fillStyle=rg; g.fillRect(0,0,128,128);
   const t=new THREE.CanvasTexture(c); S.textures.push(t); return t;
 }
+/* Un bruit periodique : la tuile se raccorde a elle-meme sans couture. */
+function m3BruitTuile(N,G,graine){
+  const rnd=mapxAlea(graine), v=[];
+  for(var k=0;k<G*G;k++)v.push(rnd());
+  return function(x,y){
+    const gx=x/N*G, gy=y/N*G, x0=Math.floor(gx), y0=Math.floor(gy), fx=gx-x0, fy=gy-y0;
+    const at=function(i,j){return v[((j%G+G)%G)*G+((i%G+G)%G)]};
+    const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+    return (at(x0,y0)*(1-sx)+at(x0+1,y0)*sx)*(1-sy)+(at(x0,y0+1)*(1-sx)+at(x0+1,y0+1)*sx)*sy;
+  };
+}
+// Le grain du sol : herbe, sable et roche prennent une matiere.
+function m3TexSol(S){
+  const N=256, c=document.createElement('canvas'); c.width=c.height=N;
+  const g=c.getContext('2d'), im=g.createImageData(N,N), o1=m3BruitTuile(N,8,11), o2=m3BruitTuile(N,32,12), o3=m3BruitTuile(N,96,13);
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    const v=.72+o1(x,y)*.14+o2(x,y)*.1+o3(x,y)*.07, o=(y*N+x)*4, b=Math.round(Math.min(1,v)*255);
+    im.data[o]=b; im.data[o+1]=b; im.data[o+2]=b; im.data[o+3]=255;
+  }
+  g.putImageData(im,0,0);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=S.renderer.capabilities.getMaxAnisotropy();
+  S.textures.push(t); return t;
+}
+// Les normales de la houle, pour le miroir d'eau : une tuile periodique.
+function m3TexHoule(S){
+  const N=256, c=document.createElement('canvas'); c.width=c.height=N;
+  const g=c.getContext('2d'), im=g.createImageData(N,N), o1=m3BruitTuile(N,8,21), o2=m3BruitTuile(N,24,22), o3=m3BruitTuile(N,64,23);
+  const h=function(x,y){return o1(x,y)*1+o2(x,y)*.45+o3(x,y)*.18+Math.sin((x+y)/N*Math.PI*8)*.12};
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+    const dx=(h(x+1,y)-h(x-1,y))*6, dy=(h(x,y+1)-h(x,y-1))*6, n=Math.hypot(dx,dy,1), o=(y*N+x)*4;
+    im.data[o]=Math.round((-dx/n*.5+.5)*255); im.data[o+1]=Math.round((-dy/n*.5+.5)*255); im.data[o+2]=Math.round((1/n*.5+.5)*255); im.data[o+3]=255;
+  }
+  g.putImageData(im,0,0);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  S.textures.push(t); return t;
+}
 function m3TexNuage(S){
   const c=document.createElement('canvas'); c.width=256; c.height=128;
   const g=c.getContext('2d');
-  for(var i=0;i<14;i++){
-    const x=40+Math.random()*176, y=48+Math.random()*36, r=22+Math.random()*30;
-    const rg=g.createRadialGradient(x,y,0,x,y,r);
-    rg.addColorStop(0,'rgba(255,255,255,.55)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+  for(var i=0;i<18;i++){
+    const x=40+Math.random()*176, y=46+Math.random()*40, r=20+Math.random()*34;
+    const rg=g.createRadialGradient(x,y-r*.2,0,x,y,r);
+    rg.addColorStop(0,'rgba(255,255,255,.6)'); rg.addColorStop(.6,'rgba(236,240,245,.25)'); rg.addColorStop(1,'rgba(220,226,235,0)');
     g.fillStyle=rg; g.fillRect(0,0,256,128);
   }
   const t=new THREE.CanvasTexture(c); S.textures.push(t); return t;
 }
-
 /* ── Un bassin de particules : etincelles, feux, fumee, pieces de lumiere. */
 function m3Bassin(S,n,additif,tex){
   const T3=THREE, g=new T3.BufferGeometry();
@@ -11452,18 +11546,90 @@ function m3Bassin(S,n,additif,tex){
   return B;
 }
 
+/* ── La position du soleil au-dessus de Paris, a une date donnee :
+   hauteur et azimut (depuis le nord, dans le sens des aiguilles). */
+function m3PositionSoleil(d){
+  const lat=48.8566*Math.PI/180, lon=2.3522;
+  const n=d.getTime()/864e5+2440587.5-2451545;
+  const L=(280.46+.9856474*n)%360, g=((357.528+.9856003*n)%360)*Math.PI/180;
+  const lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*Math.PI/180, eps=(23.439-4e-7*n)*Math.PI/180;
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)), dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  const gmst=((18.697374558+24.06570982441908*n)%24+24)%24, H=(gmst*15+lon)*Math.PI/180-ra;
+  const el=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H));
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat))+Math.PI;
+  return {el:el,az:az};
+}
+// Le marche americain : ouvert de 15 h 30 a 22 h, heure de Paris, en semaine.
+function m3MarcheUS(d){
+  d=d||new Date();
+  const j=d.getDay(), m=d.getHours()*60+d.getMinutes();
+  const ouvert=j>=1&&j<=5&&m>=930&&m<1320;
+  var dans=null;
+  if(!ouvert){
+    const p=new Date(d); p.setSeconds(0,0);
+    for(var k=0;k<8*24*60&&dans==null;k+=5){
+      const t=new Date(p.getTime()+k*6e4), jj=t.getDay(), mm=t.getHours()*60+t.getMinutes();
+      if(jj>=1&&jj<=5&&mm>=930&&mm<1320)dans=k;
+    }
+  }
+  return {ouvert:ouvert,dans:dans};
+}
+/* La meteo de l'empire suit l'etat reel du trader. */
+function m3MeteoAuto(){
+  const M=MAPX, auj=todayISO();
+  const recent=function(d){return d&&d!=='?'&&mapxEcart(d,auj)<=2&&d<=auj};
+  if(M.D.payouts.some(function(p){return recent(p.date)})||M.D.liste.some(function(c){return recent(c.drapeau)}))
+    return {k:'arc',txt:'Arc-en-ciel — un payout est tombé ces derniers jours'};
+  const S2=(function(){try{return statsCalc()}catch(_){return null}})(), eq=S2&&S2.equity;
+  const dd=eq&&eq.dd;
+  if(dd&&!dd.resorbe&&dd.mt>0&&eq.sommet>0&&dd.mt/eq.sommet>=.08)
+    return {k:'orage',txt:'Orage — drawdown ouvert de '+Math.round(dd.mt/eq.sommet*100)+' % ('+chFmt(-dd.mt)+')'};
+  const c=(eq&&eq.courbe)||[];
+  if(c.length>=5){
+    const r=c.slice(-5);
+    if(r[4].v-r[0].v>0&&r.every(function(p,i){return !i||p.v>=r[i-1].v-1e-6}))return {k:'or',txt:'Soleil doré — cinq séances de suite en hausse'};
+  }
+  return {k:'clair',txt:'Ciel clair — rien à signaler'};
+}
+const M3_METEO={clair:'☀ Ciel clair',or:'✺ Soleil doré',orage:'⛈ Orage',arc:'🌈 Arc-en-ciel'};
+
+// Le passage final : couleur de sortie, saturation, vignette, grain, eclairs.
+function m3PasseFinale(){
+  return {
+    uniforms:{tDiffuse:{value:null},uVig:{value:.32},uGrain:{value:.028},uT:{value:0},uSat:{value:1.1},uFlash:{value:0},uTeinte:{value:new THREE.Vector3(1,1,1)},uContraste:{value:1.04}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D tDiffuse;uniform float uVig;uniform float uGrain;uniform float uT;uniform float uSat;uniform float uFlash;uniform vec3 uTeinte;uniform float uContraste;varying vec2 vUv;'
+      +'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'
+      +'vec3 s(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}'
+      +'void main(){vec3 c=s(texture2D(tDiffuse,vUv).rgb);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat)*uTeinte;'
+      +'c=(c-.5)*uContraste+.5;vec2 d=vUv-.5;c*=1.-uVig*dot(d,d)*2.4;c+=(h(vUv*1000.+uT)-.5)*uGrain;c+=uFlash;gl_FragColor=vec4(c,1.);}'
+  };
+}
+
+function m3QualiteChoisie(){
+  var q=null;
+  try{q=localStorage.getItem('m3Qualite')}catch(_){}
+  if(q==='eco'||q==='hd'||q==='ultra')return q;
+  if((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(navigator.hardwareConcurrency||8)<=4)return 'eco';
+  return (navigator.hardwareConcurrency||8)>=8?'ultra':'hd';
+}
+
 function m3Construire(el,focus){
   const T3=THREE, M=MAPX, D=M.D, P=M.P;
-  const eco=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(navigator.hardwareConcurrency||8)<=4;
+  const qual=m3QualiteChoisie(), eco=qual==='eco', ultra=qual==='ultra';
+  const reprise=m3Construire.reprise; m3Construire.reprise=null;
+  const meteoAuto=m3MeteoAuto(), marche=m3MarcheUS();
   el.innerHTML='<canvas class="m3-cv" id="m3-cv"></canvas>'
     +'<div class="m3-lbl" id="m3-lbl"></div>'
     +'<div class="m3-vign"></div>'
     +'<div class="m3-haut">'
-      +'<div class="m3-titre"><b>Empire Jedusor</b><span id="m3-sous">Vue d’ensemble</span></div>'
+      +'<div class="m3-titre"><b>Empire Jedusor</b><span id="m3-sous">Vue d’ensemble</span>'
+        +'<div class="m3-puces"><em id="m3-meteo" title="'+esc(meteoAuto.txt)+'">'+M3_METEO[meteoAuto.k]+'</em>'
+        +'<em id="m3-marche" class="'+(marche.ouvert?'on':'')+'">'+(marche.ouvert?'● Marché US ouvert':'○ Marché US fermé'+(marche.dans!=null?' · ouvre dans '+(marche.dans>=1440?Math.floor(marche.dans/1440)+' j ':'')+Math.floor(marche.dans%1440/60)+' h '+('0'+marche.dans%60).slice(-2):''))+'</em></div></div>'
       +'<div class="m3-actions">'
-        +'<button type="button" id="m3-jn" title="Jour / nuit" onclick="m3Nuit()">☾</button>'
-        +'<button type="button" id="m3-q" title="Qualité d’affichage" onclick="m3Qualite()">'+(eco?'ECO':'HD')+'</button>'
-        +'<button type="button" title="Photographier l’empire" onclick="m3Photo()">📷</button>'
+        +'<button type="button" id="m3-jn" title="Le ciel : heure réelle, jour ou nuit" onclick="m3Nuit()">⏱</button>'
+        +'<button type="button" id="m3-q" title="Qualité d’affichage : ECO, HD, ULTRA" onclick="m3Qualite()">'+(ultra?'4K':qual.toUpperCase())+'</button>'
+        +'<button type="button" title="Mode photo" onclick="m3PhotoMode()">📷</button>'
         +'<button type="button" class="m3-x" title="Revenir à la carte (Échap)" onclick="m3Fermer()">✕</button></div></div>'
     +'<div class="m3-filtres" id="m3-filtres"></div>'
     +'<div class="m3-modes" id="m3-modes">'
@@ -11475,40 +11641,56 @@ function m3Construire(el,focus){
     +'<div class="m3-iles" id="m3-iles"></div>'
     +'<div class="m3-aide" id="m3-aide"></div>'
     +'<div class="m3-joy" id="m3-joy"><i id="m3-joy-p"></i></div>'
-    +'<div class="m3-intro" id="m3-intro"><b>L’Empire Jedusor</b><span>'+D.liste.length+' comptes · '+P.iles.filter(function(il){return il.t.comptes.length}).length+' îles · '+chFmt(M.tot.pay)+' de payouts</span></div>';
+    +'<div class="m3-photo" id="m3-photo"></div>'
+    +(reprise?'':'<div class="m3-intro" id="m3-intro"><b>L’Empire Jedusor</b><span>'+D.liste.length+' comptes · '+P.iles.filter(function(il){return il.t.comptes.length}).length+' îles · '+chFmt(M.tot.pay)+' de payouts</span></div>');
   const cv=document.getElementById('m3-cv');
   var renderer;
-  try{renderer=new T3.WebGLRenderer({canvas:cv,antialias:!eco,powerPreference:'high-performance'})}
+  try{renderer=new T3.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}
   catch(_){
     el.innerHTML='<div class="m3-charge erreur"><b>La 3D n’est pas disponible ici</b><span>Ton navigateur ou ton appareil ne propose pas WebGL.</span>'
       +'<div><button type="button" onclick="m3Fermer()">Revenir à la carte</button></div></div>';
     return;
   }
+  renderer.outputEncoding=T3.sRGBEncoding;
+  renderer.toneMapping=T3.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=.95;
+  renderer.shadowMap.enabled=!eco;
+  renderer.shadowMap.type=T3.PCFSoftShadowMap;
   const scene=new T3.Scene();
   const vb=P.vb, ext=Math.max(vb[2],vb[3]);
   const camera=new T3.PerspectiveCamera(55,1,1,ext*9);
-  const S={el:el,renderer:renderer,scene:scene,camera:camera,eco:eco,textures:[],off:[],raf:0,t:0,dern:performance.now(),
-    ext:ext,iles:[],cites:[],labels:[],groupes:{},filtre:{},nuit:!!M.nuit,mode:'orbite',sel:null,
+  const S={el:el,renderer:renderer,scene:scene,camera:camera,eco:eco,qual:qual,textures:[],off:[],raf:0,t:0,dern:performance.now(),
+    ext:ext,iles:[],cites:[],labels:[],groupes:{},filtre:{},cielMode:M.nuit?'nuit':'reel',heure:null,
+    meteoAuto:meteoAuto,meteo:meteoAuto.k,mode:'orbite',sel:null,photo:null,
     orb:{tx:0,ty:0,tz:0,d:ext*.78,yaw:-.55,pitch:.82},cible:null,vol:null,
     walk:{x:0,z:0,yaw:0,pitch:-.05,y:10},touches:{},joy:{x:0,y:0},tour:null,
-    payouts:[],drapeaux:null,pieces:null,navires:[],rayons:[],lueurs:[],fumees:[],feux:[],animes:[]};
+    payouts:[],drapeaux:null,pieces:null,navires:[],rayons:[],lueurs:[],fumees:[],feux:[],animes:[],
+    soleilDir:new T3.Vector3(0,1,0),jour:1,flash:0,eclairDans:3,envCle:''};
   M3_CATS.forEach(function(c){S.filtre[c[0]]=true;S.groupes[c[0]]=[]});
   M3=S;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,eco?1:1.75));
 
-  // ── Le ciel.
-  const ciel=new T3.Mesh(new T3.SphereGeometry(ext*6,32,16),new T3.ShaderMaterial({
+  // ── Le ciel de nuit (degrade + etoiles) derriere le ciel physique de jour.
+  const ciel=new T3.Mesh(new T3.SphereGeometry(ext*6.2,32,16),new T3.ShaderMaterial({
     side:T3.BackSide,depthWrite:false,fog:false,
-    uniforms:{uHaut:{value:new T3.Color()},uHoriz:{value:new T3.Color()},uSol:{value:new T3.Color()},uSoleil:{value:new T3.Vector3(.5,.35,-.8).normalize()},uNuit:{value:0}},
+    uniforms:{uHaut:{value:m3Lin(0x02040c)},uHoriz:{value:m3Lin(0x0c1830)},uSol:{value:m3Lin(0x010208)}},
     vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 uHaut;uniform vec3 uHoriz;uniform vec3 uSol;uniform vec3 uSoleil;uniform float uNuit;varying vec3 vP;'
-      +'void main(){float y=vP.y;vec3 c=y>0.?mix(uHoriz,uHaut,pow(y,.55)):mix(uHoriz,uSol,min(1.,-y*4.));'
-      +'float s=max(dot(vP,uSoleil),0.);c+=vec3(1.,.8,.5)*(pow(s,420.)*2.+pow(s,12.)*.25)*(1.-uNuit*.75);gl_FragColor=vec4(c,1.);}'
+    fragmentShader:'uniform vec3 uHaut;uniform vec3 uHoriz;uniform vec3 uSol;varying vec3 vP;'
+      +'void main(){float y=vP.y;vec3 c=y>0.?mix(uHoriz,uHaut,pow(y,.55)):mix(uHoriz,uSol,min(1.,-y*4.));gl_FragColor=vec4(c,1.);}'
   }));
+  ciel.renderOrder=-2;
   scene.add(ciel); S.ciel=ciel;
-  // Les etoiles.
+  if(T3.Sky){
+    const sky=new T3.Sky();
+    sky.scale.setScalar(ext*5.8);
+    const mat=sky.material;
+    mat.uniforms.uGain={value:1};
+    mat.fragmentShader='uniform float uGain;\n'+mat.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );','gl_FragColor = vec4( retColor * uGain, 1.0 );');
+    mat.uniforms.turbidity.value=6; mat.uniforms.rayleigh.value=1.6; mat.uniforms.mieCoefficient.value=.004; mat.uniforms.mieDirectionalG.value=.82;
+    sky.renderOrder=-1;
+    scene.add(sky); S.sky=sky;
+  }
   (function(){
-    const n=1400, pos=new Float32Array(n*3);
+    const n=2200, pos=new Float32Array(n*3);
     for(var i=0;i<n;i++){
       const u=Math.random()*2-1, a=Math.random()*Math.PI*2, y=Math.abs(u)*.95+.05, r=Math.sqrt(1-y*y);
       pos[i*3]=Math.cos(a)*r*ext*5.5; pos[i*3+1]=y*ext*5.5; pos[i*3+2]=Math.sin(a)*r*ext*5.5;
@@ -11518,44 +11700,63 @@ function m3Construire(el,focus){
     scene.add(S.etoiles);
   })();
 
-  // ── La lumiere.
-  S.hemi=new T3.HemisphereLight(0xcfe6ff,0x3a3020,.75); scene.add(S.hemi);
-  S.soleil=new T3.DirectionalLight(0xfff0d0,1.05); S.soleil.position.set(ext*.5,ext*.35,-ext*.8); scene.add(S.soleil);
-  S.contre=new T3.DirectionalLight(0x88aaff,.25); S.contre.position.set(-ext*.4,ext*.3,ext*.6); scene.add(S.contre);
-  scene.fog=new T3.Fog(0x9ec3d0,ext*1.7,ext*5);
+  // ── La lumiere : soleil (ombres portees), lune, ciel.
+  S.hemi=new T3.HemisphereLight(0xcfe6ff,0x3a3020,.5); scene.add(S.hemi);
+  S.soleil=new T3.DirectionalLight(0xfff0d0,2.2);
+  scene.add(S.soleil); scene.add(S.soleil.target);
+  if(!eco){
+    S.soleil.castShadow=true;
+    const sm=ultra?4096:2048;
+    S.soleil.shadow.mapSize.set(sm,sm);
+    S.soleil.shadow.bias=-.0004; S.soleil.shadow.normalBias=.6;
+    S.soleil.shadow.camera.near=1; S.soleil.shadow.camera.far=ext*3;
+  }
+  S.lune=new T3.DirectionalLight(0x8aa4ff,0); S.lune.position.set(-ext*.3,ext*.6,ext*.4); scene.add(S.lune);
+  scene.fog=new T3.FogExp2(0xbfd6de,.45/ext);
+  S.pmrem=new T3.PMREMGenerator(renderer);
 
-  // ── La mer : des vagues dans le vertex shader, reflet du ciel et
-  //    eclats de soleil dans le fragment.
-  const mer=new T3.Mesh(new T3.PlaneGeometry(ext*9,ext*9,eco?120:200,eco?120:200),new T3.ShaderMaterial({
-    extensions:{derivatives:true},
-    uniforms:{uT:{value:0},uProf:{value:new T3.Color(0x06303e)},uClair:{value:new T3.Color(0x1d7a86)},uCiel:{value:new T3.Color(0x9ec3d0)},
-      uSoleil:{value:new T3.Vector3(.5,.35,-.8).normalize()},uNuit:{value:0},uBrume:{value:new T3.Color(0x9ec3d0)},uBP:{value:ext*1.7},uBL:{value:ext*5}},
-    vertexShader:'uniform float uT;varying vec3 vW;varying float vH;'
-      +'void main(){vec4 w=modelMatrix*vec4(position,1.);'
-      +'float h=sin(w.x*.021+uT*.8)*.9+sin(w.z*.027+uT*1.1)*.7+sin((w.x+w.z)*.055+uT*1.7)*.3+sin((w.x-w.z)*.09+uT*2.3)*.15;'
-      +'w.y+=h;vW=w.xyz;vH=h;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:'uniform vec3 uProf;uniform vec3 uClair;uniform vec3 uCiel;uniform vec3 uSoleil;uniform float uNuit;uniform vec3 uBrume;uniform float uBP;uniform float uBL;varying vec3 vW;varying float vH;'
-      +'void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(n.y<0.)n=-n;vec3 v=normalize(cameraPosition-vW);'
-      +'float fr=pow(1.-max(dot(n,v),0.),4.);vec3 c=mix(uProf,uClair,clamp(vH*.28+.4,0.,1.));c=mix(c,uCiel,fr*.55);'
-      +'vec3 hv=normalize(v+uSoleil);float sp=pow(max(dot(n,hv),0.),160.);c+=vec3(1.,.88,.62)*sp*(1.3-uNuit);'
-      +'float d=length(cameraPosition-vW);c=mix(c,uBrume,smoothstep(uBP,uBL,d));gl_FragColor=vec4(c,1.);}'
-  }));
-  mer.rotation.x=-Math.PI/2;
-  scene.add(mer); S.mer=mer;
+  // ── La mer : un miroir d'eau en HD, une houle dessinee en ECO.
+  if(!eco&&T3.Water){
+    const g=new T3.PlaneGeometry(ext*9,ext*9,64,64);
+    const eau=new T3.Water(g,{textureWidth:ultra?1024:512,textureHeight:ultra?1024:512,waterNormals:m3TexHoule(S),
+      sunDirection:new T3.Vector3(0,1,0),sunColor:0xfff4d8,waterColor:0x06303c,distortionScale:3.2,fog:true,alpha:.96});
+    eau.material.transparent=true;
+    eau.material.uniforms.size.value=2.6;
+    eau.rotation.x=-Math.PI/2;
+    scene.add(eau); S.eau=eau;
+  }else{
+    const mer=new T3.Mesh(new T3.PlaneGeometry(ext*9,ext*9,120,120),new T3.ShaderMaterial({
+      extensions:{derivatives:true},
+      uniforms:{uT:{value:0},uProf:{value:m3Lin(0x06303e)},uClair:{value:m3Lin(0x1d7a86)},uCiel:{value:m3Lin(0xa9ccd6)},
+        uSoleil:{value:new T3.Vector3(.5,.35,-.8).normalize()},uNuit:{value:0},uBrume:{value:m3Lin(0xbfd6de)},uBP:{value:ext*1.2},uBL:{value:ext*4.5}},
+      vertexShader:'uniform float uT;varying vec3 vW;varying float vH;'
+        +'void main(){vec4 w=modelMatrix*vec4(position,1.);'
+        +'float h=sin(w.x*.021+uT*.8)*.9+sin(w.z*.027+uT*1.1)*.7+sin((w.x+w.z)*.055+uT*1.7)*.3+sin((w.x-w.z)*.09+uT*2.3)*.15;'
+        +'w.y+=h;vW=w.xyz;vH=h;gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader:'uniform vec3 uProf;uniform vec3 uClair;uniform vec3 uCiel;uniform vec3 uSoleil;uniform float uNuit;uniform vec3 uBrume;uniform float uBP;uniform float uBL;varying vec3 vW;varying float vH;'
+        +'void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));if(n.y<0.)n=-n;vec3 v=normalize(cameraPosition-vW);'
+        +'float fr=pow(1.-max(dot(n,v),0.),4.);vec3 c=mix(uProf,uClair,clamp(vH*.28+.4,0.,1.));c=mix(c,uCiel,fr*.55);'
+        +'vec3 hv=normalize(v+uSoleil);float sp=pow(max(dot(n,hv),0.),160.);c+=vec3(1.,.88,.62)*sp*(1.3-uNuit);'
+        +'float d=length(cameraPosition-vW);c=mix(c,uBrume,smoothstep(uBP,uBL,d));gl_FragColor=vec4(c,1.);}'
+    }));
+    mer.rotation.x=-Math.PI/2;
+    scene.add(mer); S.mer=mer;
+  }
 
   // ── Les iles.
   const idx={};
   P.iles.forEach(function(il,i){idx[il.cle]=i});
-  const matSol=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0});
-  const matBat=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:.05});
-  const matOr=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.3,metalness:.35,emissive:0x6a4500,emissiveIntensity:.55});
-  const matLum=new T3.MeshBasicMaterial({vertexColors:true});
-  S.matOr=matOr;
+  const texSol=m3TexSol(S);
+  const matSol=new T3.MeshStandardMaterial({vertexColors:true,map:texSol,roughness:.93,metalness:0,flatShading:eco});
+  const matBat=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.78,metalness:.04});
+  const matOr=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.24,metalness:.92,emissive:0x2a1800,emissiveIntensity:.5,envMapIntensity:1.4});
+  const matLum=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+  S.matOr=matOr; S.matLum=matLum;
   const F=m3Formes();
   S.formes=F;
   const texLueur=m3TexLueur(S,false), texDur=m3TexLueur(S,true);
   S.texLueur=texLueur;
-  const lagon=new T3.MeshBasicMaterial({map:texLueur,color:0x38c7c9,transparent:true,opacity:.28,depthWrite:false,blending:T3.AdditiveBlending,fog:false});
+  const lagon=new T3.MeshBasicMaterial({map:texLueur,color:m3Lin(0x3fd0cc),transparent:true,opacity:eco?.3:.18,depthWrite:false,blending:T3.AdditiveBlending,fog:false});
   const etatIle=function(i){
     const a=M.agg[i], net=a.pay-a.dep;
     return mapxVierge(P.iles[i])?'vierge':!(a.nb||a.pay||a.dep)?'brume':net>0?'gagne':net<0?'perd':'neutre';
@@ -11565,15 +11766,14 @@ function m3Construire(el,focus){
     const I={x:il.x,y:il.y,R:il.R,seed:il.seed,harm:mapxHarm(il),sx:il.sx==null?il.x:il.sx,sy:il.sy==null?il.y:il.sy,
       hmax:vierge?3:6+il.R*.05,hmont:vierge?6:10+il.R*.11,il:il,i:i,etat:etat};
     S.iles.push(I);
-    scene.add(m3Terrain(I,etat,matSol));
+    scene.add(m3Terrain(I,etat,matSol,!eco));
     const lg=new T3.Mesh(new T3.PlaneGeometry(1,1),lagon);
-    lg.rotation.x=-Math.PI/2; lg.position.set(il.x,1.3,il.y); lg.scale.set(il.R*3.1,il.R*3.1,1);
+    lg.rotation.x=-Math.PI/2; lg.position.set(il.x,1.4,il.y); lg.scale.set(il.R*3.1,il.R*3.1,1);
     scene.add(lg);
   });
-  // Le tresor sur son ilot d'or.
   const TI={x:0,y:0,R:92,seed:7,harm:[[2,.03,0],[3,.02,1],[5,.012,2],[8,.006,3]],sx:0,sy:0,hmax:2.5,hmont:0,il:null,i:-1,etat:'tresor'};
   S.iles.push(TI);
-  scene.add(m3Terrain(TI,'tresor',matSol));
+  scene.add(m3Terrain(TI,'tresor',matSol,!eco));
 
   // Les batiments, par ile et par categorie.
   const parts={};
@@ -11587,7 +11787,7 @@ function m3Construire(el,focus){
     const cle=idx[c.terr]+'|'+e.k;
     const B=parts[cle]||(parts[cle]={k:e.k,F:F,parts:{mat:[],or:[],lum:[]}});
     m3Batiment(B,e.k,c.x,h-.3,c.y,s,rot,rndB);
-    const C={i:c.i,c:c,e:e,x:c.x,y:h,z:c.y,s:s,k:e.k,haut:(e.k.charAt(0)==='f'?22:e.k==='c-valide'?16:8)*s};
+    const C={i:c.i,c:c,e:e,x:c.x,y:h,z:c.y,s:s,k:e.k,rot:rot,haut:(e.k.charAt(0)==='f'?22:e.k==='c-valide'?16:8)*s};
     S.cites.push(C);
     if(e.k==='c-valide')S.feux.push({t:'drapeau',C:C,rot:rot});
     if(e.k==='c-actif')S.feux.push({t:'camp',C:C,x:c.x+Math.cos(-rot)*6.2*s-Math.sin(-rot)*3.4*s,z:c.y+Math.sin(-rot)*6.2*s+Math.cos(-rot)*3.4*s});
@@ -11599,58 +11799,77 @@ function m3Construire(el,focus){
     [['mat',matBat],['or',matOr],['lum',matLum]].forEach(function(p){
       if(!B.parts[p[0]].length)return;
       const mesh=m3Fusion(B.parts[p[0]],p[1]);
+      if(p[0]!=='lum'){mesh.castShadow=true;mesh.receiveShadow=true}
       scene.add(mesh); S.groupes[B.k].push(mesh);
     });
   });
 
-  // Les drapeaux qui flottent : un maillage instancie.
   const nDr=S.feux.filter(function(f){return f.t==='drapeau'}).length;
   if(nDr){
-    const g=new T3.PlaneGeometry(5,3.4,6,1); g.translate(2.5,0,0);
-    S.drapeaux=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:0x3FBF7F,side:T3.DoubleSide,roughness:.7,emissive:0x0e3a22,emissiveIntensity:.4}),nDr);
+    const g=new T3.PlaneGeometry(5,3.4,8,2); g.translate(2.5,0,0);
+    S.drapeaux=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:m3Lin(0x3FBF7F),side:T3.DoubleSide,roughness:.7,emissive:m3Lin(0x0e3a22),emissiveIntensity:.4}),nDr);
+    S.drapeaux.castShadow=true;
     scene.add(S.drapeaux); S.groupes['c-valide'].push(S.drapeaux);
   }
 
-  // Les forets : des coniferes instancies, jamais sur une cite.
+  // ── La vegetation : coniferes a deux etages, feuillus, rochers.
   (function(){
-    const arbres=[];
-    const rnd=mapxAlea(4242);
+    const rnd=mapxAlea(4242), coniferes=[], feuillus=[], rochers=[];
     S.iles.forEach(function(I){
       if(I.i<0)return;
-      const n=Math.round(I.R*(I.etat==='vierge'?.35:.8)), cs=I.il.t.comptes;
+      const n=Math.round(I.R*(I.etat==='vierge'?.35:(eco?.8:1.5))), cs=I.il.t.comptes;
       for(var k=0,e=0;k<n&&e<n*6;e++){
-        const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*.86*I.R*m3G(I,a);
+        const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*.88*I.R*m3G(I,a);
         const x=I.x+Math.cos(a)*r, z=I.y+Math.sin(a)*r, h=m3H(I,x,z);
-        if(h<3.2||h>I.hmax+I.hmont*.45)continue;
+        if(h<3.2)continue;
         if(cs.some(function(c){return Math.hypot(c.x-x,c.y-z)<16*c.s+5}))continue;
-        arbres.push([x,h,z,.55+rnd()*.5,rnd()]);
+        const haut=I.hmax+I.hmont*.45;
+        if(h>haut){if(!eco&&rnd()<.35)rochers.push([x,h,z,1+rnd()*2.6,rnd()]);continue}
+        (h<I.hmax*.55&&rnd()<.4?feuillus:coniferes).push([x,h,z,.55+rnd()*.55,rnd()]);
         k++;
       }
     });
-    if(!arbres.length)return;
-    const im=new T3.InstancedMesh(new T3.ConeGeometry(2.4,8,6),new T3.MeshStandardMaterial({flatShading:true,roughness:.9}),arbres.length);
-    const m=new T3.Matrix4(), col=new T3.Color();
-    arbres.forEach(function(a,i){
-      m.compose(new T3.Vector3(a[0],a[1]+3.6*a[3],a[2]),new T3.Quaternion(),new T3.Vector3(a[3],a[3]*(1+a[4]*.4),a[3]));
-      im.setMatrixAt(i,m);
-      col.setHSL(.27+a[4]*.06,.45,.18+a[4]*.1);
-      im.setColorAt(i,col);
-    });
-    scene.add(im);
+    const fusion=function(defs){
+      const parts=[];
+      defs.forEach(function(d){
+        const m=new T3.Matrix4().compose(new T3.Vector3(d[1],d[2],d[3]),new T3.Quaternion(),new T3.Vector3(d[4],d[5],d[6]));
+        parts.push({g:d[0],m:m,c:m3Lin(d[7])});
+      });
+      const mesh=m3Fusion(parts,null);
+      return mesh.geometry;
+    };
+    const planter=function(liste,geo,mat){
+      if(!liste.length)return;
+      const im=new T3.InstancedMesh(geo,mat,liste.length);
+      const m=new T3.Matrix4(), col=new T3.Color(), q=new T3.Quaternion(), e=new T3.Euler();
+      liste.forEach(function(a,i){
+        e.set(0,a[4]*6.28,0); q.setFromEuler(e);
+        m.compose(new T3.Vector3(a[0],a[1]-.3,a[2]),q,new T3.Vector3(a[3],a[3]*(1+a[4]*.35),a[3]));
+        im.setMatrixAt(i,m);
+        col.setHSL(0,0,.82+a[4]*.3);
+        im.setColorAt(i,col);
+      });
+      im.castShadow=!eco; im.receiveShadow=!eco;
+      scene.add(im);
+    };
+    const matV=new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.9});
+    planter(coniferes,fusion([[F.cyl6,0,1.6,0,.45,3.2,.45,0x5a3a20],[F.cone,0,5.2,0,2.9,6,2.9,0x2d5424],[F.cone,0,8.4,0,2.1,4.6,2.1,0x3a6a2c],[F.cone,0,10.8,0,1.2,3,1.2,0x4a7a34]]),matV);
+    planter(feuillus,fusion([[F.cyl6,0,1.8,0,.5,3.6,.5,0x6a4426],[F.sphere,0,6,0,3.4,3,3.4,0x4f7a2e],[F.sphere,1.4,7.4,.6,2.2,2,2.2,0x5f8a36]]),matV);
+    planter(rochers,fusion([[F.sphere,0,.6,0,1.4,1,1.2,0x8a8478],[F.sphere,.9,.4,.5,.8,.6,.8,0x7a746a]]),matV);
   })();
 
-  // ── Le temple du tresor.
+  // ── Le temple du tresor, et son phare.
   (function(){
     const B={F:F,parts:{mat:[],or:[],lum:[]}};
     B.base=new T3.Matrix4();
     const Pt=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
     const h0=m3H(TI,0,0)-.4;
-    Pt('oct',0,h0+2.5,0,40,5,40,0xC9A95A,'mat',Math.PI/8);
-    Pt('oct',0,h0+7,0,31,4,31,0xE2C070,'mat',Math.PI/8);
+    Pt('oct',0,h0+2.5,0,40,5,40,0xD8BC7A,'mat',Math.PI/8);
+    Pt('oct',0,h0+7,0,31,4,31,0xEAD196,'mat',Math.PI/8);
     for(var i=0;i<8;i++){
       const a=i/8*Math.PI*2+Math.PI/8;
-      Pt('cyl',Math.cos(a)*27,h0+15,Math.sin(a)*27,1.8,12,1.8,0xF4E6C0,'mat');
-      Pt('boite',Math.cos(a)*27,h0+21.6,Math.sin(a)*27,4.6,1.2,4.6,0xE2C070,'mat',-a);
+      Pt('cyl',Math.cos(a)*27,h0+15,Math.sin(a)*27,1.8,12,1.8,0xF6EBD0,'mat');
+      Pt('boite',Math.cos(a)*27,h0+21.6,Math.sin(a)*27,4.6,1.2,4.6,0xEAD196,'mat',-a);
       Pt('sphere',Math.cos(a)*27,h0+23.2,Math.sin(a)*27,1.4,1.4,1.4,0xFFD45E,'or');
     }
     Pt('oct',0,h0+17,0,17,16,17,0xF2C14E,'or',Math.PI/8);
@@ -11658,22 +11877,44 @@ function m3Construire(el,focus){
     Pt('cone',0,h0+42,0,2.4,10,2.4,0xFFE9A8,'or');
     Pt('boite',0,h0+14,17.2,6,9,.6,0x2a1c0a,'mat');
     Pt('boite',0,h0+14,17.4,4.6,7.6,.5,0xFFE59A,'lum');
-    [['mat',matBat],['or',matOr],['lum',matLum]].forEach(function(p){if(B.parts[p[0]].length)scene.add(m3Fusion(B.parts[p[0]],p[1]))});
+    // Le phare, a la pointe de l'ilot : il s'allume a l'ouverture du marche americain.
+    const px=64, pz=-44, ph=m3H(TI,px,pz)-.3;
+    [[0,0xF4EFE6],[1,0xC9474C],[2,0xF4EFE6],[3,0xC9474C]].forEach(function(b){Pt('cyl',px,ph+2.6+b[0]*5,pz,3.4-b[0]*.35,5,3.4-b[0]*.35,b[1],'mat')});
+    Pt('cyl',px,ph+22.4,pz,3.6,.8,3.6,0x2a2a2a,'mat');
+    Pt('cyl',px,ph+25,pz,2.2,4,2.2,0xFFF3C8,'lum');
+    Pt('cone',px,ph+28.8,pz,3.2,3.4,3.2,0x2a2a2a,'mat');
+    [['mat',matBat],['or',matOr],['lum',matLum]].forEach(function(p){
+      if(!B.parts[p[0]].length)return;
+      const m=m3Fusion(B.parts[p[0]],p[1]);
+      if(p[0]!=='lum'){m.castShadow=true;m.receiveShadow=true}
+      scene.add(m);
+    });
     S.anneaux=[];
     [[46,.35],[58,-.25],[70,.12]].forEach(function(r,i){
-      const t=new T3.Mesh(new T3.TorusGeometry(r[0],.9,8,96),new T3.MeshBasicMaterial({color:0xFFD45E,transparent:true,opacity:.75,blending:T3.AdditiveBlending,depthWrite:false}));
+      const t=new T3.Mesh(new T3.TorusGeometry(r[0],.9,8,120),new T3.MeshBasicMaterial({color:m3Lin(0xFFD45E),transparent:true,opacity:.8,blending:T3.AdditiveBlending,depthWrite:false,toneMapped:false}));
       t.position.set(0,h0+34+i*7,0); t.rotation.x=Math.PI/2+r[1];
       scene.add(t); S.anneaux.push(t);
     });
     S.tresorH=h0;
+    // Le faisceau tournant du phare.
+    const fg=new T3.ConeGeometry(34,300,24,1,true); fg.translate(0,-150,0); fg.rotateZ(Math.PI/2);
+    const fais=new T3.Mesh(fg,new T3.ShaderMaterial({
+      uniforms:{uI:{value:1}},
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'uniform float uI;varying vec2 vUv;void main(){float a=pow(vUv.y,2.2)*.55*uI;gl_FragColor=vec4(vec3(1.,.93,.7)*a,a);}',
+      transparent:true,depthWrite:false,blending:T3.AdditiveBlending,side:T3.DoubleSide}));
+    fais.position.set(px,ph+25,pz);
+    scene.add(fais); S.phare={m:fais,x:px,y:ph+25,z:pz};
+    const lp=new T3.Sprite(new T3.SpriteMaterial({map:texLueur,color:m3Lin(0xFFF0C0),transparent:true,blending:T3.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    lp.position.set(px,ph+25,pz); lp.scale.set(40,40,1); scene.add(lp); S.phare.lueur=lp;
   })();
 
   // ── Les faisceaux d'or au-dessus des funded qui ont paye, et du tresor.
   const matRayon=function(c){return new T3.ShaderMaterial({
-    uniforms:{uT:{value:0},uC:{value:new T3.Color(c)},uI:{value:1}},
+    uniforms:{uT:{value:0},uC:{value:m3Lin(c)},uI:{value:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform float uT;uniform vec3 uC;uniform float uI;varying vec2 vUv;'
-      +'void main(){float a=pow(1.-vUv.y,1.7)*(.62+.38*sin(vUv.y*46.-uT*4.2));gl_FragColor=vec4(uC*a*uI,a*uI);}',
+      +'void main(){float a=pow(1.-vUv.y,1.7)*(.62+.38*sin(vUv.y*46.-uT*4.2));gl_FragColor=vec4(uC*a*uI*1.6,a*uI);}',
     transparent:true,depthWrite:false,blending:T3.AdditiveBlending,side:T3.DoubleSide,fog:false})};
   S.payouts.forEach(function(p){
     const C=p.C;
@@ -11684,11 +11925,11 @@ function m3Construire(el,focus){
       const m=new T3.Mesh(g,matRayon(0xFFD27A));
       m.position.set(C.x,C.y+2,C.z);
       scene.add(m); S.rayons.push(m); S.groupes['f-payout'].push(m);
-      const sp=new T3.Sprite(new T3.SpriteMaterial({map:texLueur,color:0xFFC857,transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:.9}));
+      const sp=new T3.Sprite(new T3.SpriteMaterial({map:texLueur,color:m3Lin(0xFFC857),transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:.9,toneMapped:false}));
       sp.position.set(C.x,C.y+10*C.s,C.z); sp.scale.set(70*p.puis+30,70*p.puis+30,1);
       scene.add(sp); S.lueurs.push({sp:sp,base:70*p.puis+30,ph:Math.random()*6}); S.groupes['f-payout'].push(sp);
     }
-    const au=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:texLueur,color:0xFFB84A,transparent:true,opacity:p.vivant?.55:.25,blending:T3.AdditiveBlending,depthWrite:false}));
+    const au=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:texLueur,color:m3Lin(0xFFB84A),transparent:true,opacity:p.vivant?.5:.22,blending:T3.AdditiveBlending,depthWrite:false}));
     au.rotation.x=-Math.PI/2; au.position.set(C.x,C.y+.8,C.z);
     const ta=(60+90*p.puis)*(p.vivant?1:.6); au.scale.set(ta,ta,1);
     scene.add(au); S.groupes[p.vivant?'f-payout':'f-crame'].push(au);
@@ -11698,29 +11939,29 @@ function m3Construire(el,focus){
     g.translate(0,hauteur/2,0);
     const m=new T3.Mesh(g,matRayon(0xFFE3A0));
     m.position.set(0,S.tresorH+40,0); scene.add(m); S.rayons.push(m);
-    const sp=new T3.Sprite(new T3.SpriteMaterial({map:texLueur,color:0xFFD27A,transparent:true,blending:T3.AdditiveBlending,depthWrite:false}));
+    const sp=new T3.Sprite(new T3.SpriteMaterial({map:texLueur,color:m3Lin(0xFFD27A),transparent:true,blending:T3.AdditiveBlending,depthWrite:false,toneMapped:false}));
     sp.position.set(0,S.tresorH+30,0); sp.scale.set(220,220,1); scene.add(sp); S.lueurs.push({sp:sp,base:220,ph:0});
   })();
 
-  // ── Les pieces d'or : elles tournent autour des citadelles qui ont paye.
   (function(){
     var n=0;
     S.payouts.forEach(function(p){if(p.vivant){p.nPieces=Math.min(9,2+p.nbP*2);n+=p.nPieces}});
     if(!n)return;
-    const g=new T3.CylinderGeometry(1.5,1.5,.35,18); g.rotateX(Math.PI/2);
-    S.pieces=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:0xFFD45E,metalness:.6,roughness:.25,emissive:0x8a5a00,emissiveIntensity:.6}),n);
+    const g=new T3.CylinderGeometry(1.5,1.5,.35,20); g.rotateX(Math.PI/2);
+    S.pieces=new T3.InstancedMesh(g,new T3.MeshStandardMaterial({color:m3Lin(0xFFD45E),metalness:.95,roughness:.2,emissive:m3Lin(0x6a4200),emissiveIntensity:.5,envMapIntensity:1.5}),n);
+    S.pieces.castShadow=!eco;
     scene.add(S.pieces); S.groupes['f-payout'].push(S.pieces);
   })();
 
-  // ── Les routes de l'or : des rivieres de lumiere sur la mer, et les navires.
+  // ── Les routes de l'or : rivieres de lumiere et navires.
   (function(){
     const maxF=Math.max(1,...M.agg.map(function(a){return Math.max(a.pay,a.dep)}));
     const matRiv=function(c,dir){return new T3.ShaderMaterial({
-      uniforms:{uT:{value:0},uC:{value:new T3.Color(c)},uD:{value:dir},uL:{value:1}},
+      uniforms:{uT:{value:0},uC:{value:m3Lin(c)},uD:{value:dir},uL:{value:1}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float uT;uniform vec3 uC;uniform float uD;uniform float uL;varying vec2 vUv;'
-        +'void main(){float b=1.-abs(vUv.y*2.-1.);b=b*b;float tr=fract(vUv.x*uL/26.-uT*.9*uD);float a=b*(.28+.72*smoothstep(.0,.08,tr)*smoothstep(.34,.2,tr));'
-        +'gl_FragColor=vec4(uC*a,a);}',
+        +'void main(){float b=1.-abs(vUv.y*2.-1.);b=b*b;float tr=fract(vUv.x*uL/26.-uT*.9*uD);float a=b*(.25+.75*smoothstep(.0,.08,tr)*smoothstep(.34,.2,tr));'
+        +'gl_FragColor=vec4(uC*a*1.4,a);}',
       transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false})};
     const coque=function(voile){
       const B={F:F,parts:{mat:[],or:[],lum:[]}};
@@ -11728,10 +11969,13 @@ function m3Construire(el,focus){
       const Pn=function(){m3Piece.apply(null,[B].concat(Array.prototype.slice.call(arguments)))};
       Pn('boite',0,1.2,0,10,2.2,3.6,0x5a3a1e,'mat');
       Pn('cone4',6.4,1.2,0,1.9,3.2,2.6,0x5a3a1e,'mat',0,0,-Math.PI/2);
+      Pn('boite',0,2.4,0,9,.3,3.2,0x8a6a44,'mat');
       Pn('cyl',0,7,0,.22,11,.22,0x3a2a18,'mat');
       Pn('plan',.2,7.6,0,.1,7,6.2,voile,'mat',Math.PI/2);
       Pn('plan',-3.4,5.6,0,.1,4.4,4,voile,'mat',Math.PI/2);
-      return m3Fusion(B.parts.mat,new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,side:T3.DoubleSide}));
+      const m=m3Fusion(B.parts.mat,new T3.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,side:T3.DoubleSide}));
+      m.castShadow=!eco;
+      return m;
     };
     const modeleOr=coque(0xFFE9A8), modeleRouge=coque(0xC9474C);
     P.iles.forEach(function(il,i){
@@ -11765,9 +12009,8 @@ function m3Construire(el,focus){
     });
   })();
 
-  // ── Les routes de conquete : du challenge valide a son funded, au ras du sol.
   (function(){
-    const mat=new T3.LineDashedMaterial({color:0x3FBF7F,dashSize:4,gapSize:3,transparent:true,opacity:.9});
+    const mat=new T3.LineDashedMaterial({color:m3Lin(0x3FBF7F),dashSize:4,gapSize:3,transparent:true,opacity:.9});
     D.liste.forEach(function(c){
       if(c.phase!=='funded'||!c.source)return;
       const s=D.parCle[c.source];
@@ -11782,41 +12025,97 @@ function m3Construire(el,focus){
     });
   })();
 
-  // ── Les nuages.
+  // ── Les nuages : des bancs de brume lumineuse qui derivent.
   (function(){
-    if(eco)return;
     const tex=m3TexNuage(S);
     S.nuages=[];
-    for(var i=0;i<16;i++){
-      const sp=new T3.Sprite(new T3.SpriteMaterial({map:tex,transparent:true,opacity:.55,depthWrite:false,fog:false}));
-      sp.position.set((Math.random()-.5)*ext*2.2,180+Math.random()*140,(Math.random()-.5)*ext*2.2);
-      const t=260+Math.random()*260; sp.scale.set(t,t*.5,1);
-      scene.add(sp); S.nuages.push({sp:sp,v:6+Math.random()*8});
+    const n=eco?8:22;
+    for(var i=0;i<n;i++){
+      const sp=new T3.Sprite(new T3.SpriteMaterial({map:tex,transparent:true,opacity:.6,depthWrite:false,fog:false}));
+      sp.position.set((Math.random()-.5)*ext*2.4,170+Math.random()*160,(Math.random()-.5)*ext*2.4);
+      const t=240+Math.random()*300; sp.scale.set(t,t*.5,1);
+      scene.add(sp); S.nuages.push({sp:sp,v:6+Math.random()*8,base:.6});
     }
   })();
 
-  // ── Les particules.
-  S.etincelles=m3Bassin(S,eco?1600:3200,true,texDur);
-  S.fumee=m3Bassin(S,eco?500:1000,false,texLueur);
+  // ── La pluie de l'orage, et l'arc-en-ciel.
+  (function(){
+    const n=eco?1600:4200, pos=new Float32Array(n*6);
+    for(var i=0;i<n;i++){
+      const x=(Math.random()-.5)*700, y=Math.random()*320, z=(Math.random()-.5)*700;
+      pos.set([x,y,z,x-.6,y-7,z],i*6);
+    }
+    const g=new T3.BufferGeometry(); g.setAttribute('position',new T3.BufferAttribute(pos,3));
+    S.pluie=new T3.LineSegments(g,new T3.LineBasicMaterial({color:m3Lin(0xaec4d4),transparent:true,opacity:.45,depthWrite:false}));
+    S.pluie.frustumCulled=false; S.pluie.visible=false;
+    scene.add(S.pluie);
+    const ag=new T3.TorusGeometry(ext*1.05,ext*.045,12,160,Math.PI);
+    S.arc=new T3.Mesh(ag,new T3.ShaderMaterial({
+      uniforms:{uO:{value:0}},
+      vertexShader:'varying vec3 vN;varying vec3 vP;void main(){vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'uniform float uO;varying vec3 vN;varying vec3 vP;'
+        +'vec3 hsv(float h){vec3 k=vec3(1.,2./3.,1./3.);vec3 p=abs(fract(vec3(h)+k)*6.-3.);return clamp(p-1.,0.,1.);}'
+        +'void main(){float r=length(vP.xy);float t=clamp((r-'+(ext*1.005).toFixed(1)+')/'+(ext*.09).toFixed(1)+',0.,1.);'
+        +'vec3 c=hsv(.8-t*.8);float a=sin(t*3.14159)*uO;gl_FragColor=vec4(c*a,a);}',
+      transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false,side:T3.DoubleSide}));
+    S.arc.visible=false;
+    scene.add(S.arc);
+    // L'eclair : une ligne brisee qui ne vit qu'un instant.
+    S.eclair=new T3.Line(new T3.BufferGeometry().setFromPoints(Array.from({length:14},function(){return new T3.Vector3()})),
+      new T3.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,toneMapped:false}));
+    S.eclair.frustumCulled=false;
+    scene.add(S.eclair);
+  })();
 
-  // ── L'anneau de selection.
-  S.anneauSel=new T3.Mesh(new T3.TorusGeometry(1,.07,8,64),new T3.MeshBasicMaterial({color:0xFFE9A8,transparent:true,opacity:.9,depthWrite:false}));
+  S.etincelles=m3Bassin(S,eco?1600:3600,true,texDur);
+  S.fumee=m3Bassin(S,eco?500:1200,false,texLueur);
+  [S.etincelles,S.fumee].forEach(function(b){b.mat.toneMapped=false});
+
+  S.anneauSel=new T3.Mesh(new T3.TorusGeometry(1,.07,8,64),new T3.MeshBasicMaterial({color:m3Lin(0xFFE9A8),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
   S.anneauSel.rotation.x=-Math.PI/2; S.anneauSel.visible=false; scene.add(S.anneauSel);
+
+  // ── La chaine d'image : rendu, profondeur de champ, halo, passe finale.
+  if(T3.EffectComposer&&T3.RenderPass&&T3.ShaderPass&&T3.CopyShader){
+    var rt;
+    if(renderer.capabilities.isWebGL2&&!eco&&T3.WebGLMultisampleRenderTarget){
+      rt=new T3.WebGLMultisampleRenderTarget(1,1,{format:T3.RGBAFormat});
+      rt.samples=4;
+    }
+    const comp=new T3.EffectComposer(renderer,rt);
+    comp.addPass(new T3.RenderPass(scene,camera));
+    if(T3.BokehPass&&T3.BokehShader){
+      S.bokeh=new T3.BokehPass(scene,camera,{focus:200,aperture:.00003,maxblur:.009,width:1,height:1});
+      S.bokeh.enabled=false;
+      comp.addPass(S.bokeh);
+    }
+    if(T3.UnrealBloomPass&&T3.LuminosityHighPassShader){
+      S.bloom=new T3.UnrealBloomPass(new T3.Vector2(256,256),eco?.45:.5,.42,.9);
+      comp.addPass(S.bloom);
+    }
+    S.finale=new T3.ShaderPass(m3PasseFinale());
+    comp.addPass(S.finale);
+    if(!rt&&T3.FXAAShader){S.fxaa=new T3.ShaderPass(T3.FXAAShader);comp.addPass(S.fxaa)}
+    S.composer=comp;
+  }
 
   m3Etiquettes();
   m3Hud();
-  m3Nuit(S.nuit);
-  m3Brancher();
   m3Taille();
+  m3AppliquerCiel(true);
+  m3Brancher();
 
-  // L'entree : la camera tombe du ciel sur l'empire.
-  S.orb.pitch=1.42; S.orb.d=ext*1.9;
-  const fin=(focus&&focus.t!=null?m3CibleIle(focus.t):focus&&focus.c!=null?m3CibleCite(focus.c):null)||{tx:0,ty:0,tz:0,d:ext*.78,yaw:-.55,pitch:.8};
-  m3Voler(fin,3200,function(){
-    if(focus&&focus.c!=null)m3Choisir({c:focus.c});
-    else if(focus&&focus.t!=null)m3Choisir({t:focus.t});
-  });
-  setTimeout(function(){const i=document.getElementById('m3-intro');if(i)i.classList.add('fin')},2600);
+  if(reprise){
+    S.orb=reprise.orb; S.cielMode=reprise.cielMode; S.meteo=reprise.meteo;
+    m3AppliquerCiel(true);
+  }else{
+    S.orb.pitch=1.42; S.orb.d=ext*1.9;
+    const fin=(focus&&focus.t!=null?m3CibleIle(focus.t):focus&&focus.c!=null?m3CibleCite(focus.c):null)||{tx:0,ty:0,tz:0,d:ext*.78,yaw:-.55,pitch:.8};
+    m3Voler(fin,3200,function(){
+      if(focus&&focus.c!=null)m3Choisir({c:focus.c});
+      else if(focus&&focus.t!=null)m3Choisir({t:focus.t});
+    });
+    setTimeout(function(){const i=document.getElementById('m3-intro');if(i)i.classList.add('fin')},2600);
+  }
   const boucle=function(now){
     if(M3!==S)return;
     S.raf=requestAnimationFrame(boucle);
@@ -11827,7 +12126,6 @@ function m3Construire(el,focus){
   };
   S.raf=requestAnimationFrame(boucle);
 }
-
 /* ── Les etiquettes : noms des iles, plaques d'or, noms des cites de pres. */
 function m3Etiquettes(){
   const S=M3, M=MAPX, box=document.getElementById('m3-lbl');
@@ -11962,38 +12260,121 @@ function m3TourSuivant(){
   else{m3Voler(m3CibleIle(x),2200,function(){if(S.tour===T)T.reste=8});m3Choisir({t:x})}
 }
 
+/* Le ciel : heure reelle de Paris, plein jour ou nuit — un bouton qui
+   tourne entre les trois. La nuit se partage avec la carte 2D. */
 function m3Nuit(v){
   const S=M3;
   if(!S)return;
-  S.nuit=v===undefined?!S.nuit:!!v;
-  const n=S.nuit, T3=THREE;
-  const u=S.ciel.material.uniforms;
-  u.uHaut.value.set(n?0x02040c:0x2f6f9a); u.uHoriz.value.set(n?0x0c1830:0xcfe3e6); u.uSol.value.set(n?0x010208:0x0b2a33); u.uNuit.value=n?1:0;
-  const brume=n?0x07101e:0x9ec3d0;
-  S.scene.fog.color.set(brume);
-  const w=S.mer.material.uniforms;
-  w.uProf.value.set(n?0x020a14:0x06303e); w.uClair.value.set(n?0x0a2a3a:0x1d7a86); w.uCiel.value.set(n?0x0c1a30:0xa9ccd6);
-  w.uBrume.value.set(brume); w.uNuit.value=n?1:0;
-  S.hemi.intensity=n?.28:.75; S.hemi.color.set(n?0x6a80c0:0xcfe6ff);
-  S.soleil.intensity=n?.22:1.05; S.soleil.color.set(n?0x8aa0ff:0xfff0d0);
-  S.contre.intensity=n?.18:.25;
-  S.etoiles.material.opacity=n?.9:0;
-  S.matOr.emissiveIntensity=n?1.1:.55;
-  S.rayons.forEach(function(r){if(r.material.uniforms&&r.material.uniforms.uI)r.material.uniforms.uI.value=n?1.6:1});
-  if(S.nuages)S.nuages.forEach(function(c){c.sp.material.opacity=n?.12:.55});
+  const ordre=['reel','jour','nuit'];
+  S.cielMode=typeof v==='string'?v:v===true?'nuit':v===false?'reel':ordre[(ordre.indexOf(S.cielMode)+1)%3];
+  S.heure=null;
+  m3AppliquerCiel(true);
+  if(MAPX&&!!MAPX.nuit!==(S.cielMode==='nuit'))mapxNuit(S.cielMode==='nuit');
+}
+/* Applique le soleil, la lune, le ciel, la brume, l'eau et la meteo. */
+function m3AppliquerCiel(force){
+  const S=M3, T3=THREE;
+  if(!S)return;
+  var d=new Date();
+  if(S.heure!=null){d=new Date();d.setHours(Math.floor(S.heure),Math.round((S.heure%1)*60),0,0)}
+  const p=m3PositionSoleil(d);
+  var el=p.el, az=p.az;
+  if(S.heure==null&&S.cielMode==='jour')el=Math.max(el,.72);
+  if(S.heure==null&&S.cielMode==='nuit')el=Math.min(el,-.3);
+  const me=S.meteo;
+  if(me==='or'&&S.heure==null&&S.cielMode==='reel'&&el>.35)el=.35;
+  S.soleilEl=el; S.soleilAz=az;
+  const dir=S.soleilDir.set(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az));
+  const sm=function(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const jour=sm(-.12,.2,el), bas=1-sm(.05,.5,el);
+  S.jour=jour;
+  const orage=me==='orage';
+  // Le soleil, chaud quand il est bas.
+  const cs=new T3.Color(0xfff2dc).lerp(new T3.Color(0xff9a4a),bas*.8);
+  S.soleil.color.copy(cs);
+  S.soleil.intensity=jour*(orage?.7:2.3);
+  S.lune.intensity=(1-jour)*.4;
+  S.hemi.intensity=.18+jour*(orage?.28:.42);
+  S.hemi.color.set(jour>.5?0xcfe6ff:0x6a80c0);
+  // Le ciel physique de jour s'efface la nuit derriere le ciel etoile.
+  if(S.sky){
+    const u=S.sky.material.uniforms;
+    u.sunPosition.value.copy(dir);
+    u.turbidity.value=orage?18:me==='or'?9:5.5;
+    u.rayleigh.value=orage?4:me==='or'?2.6:1.5;
+    u.mieCoefficient.value=orage?.02:.004;
+    u.uGain.value=jour*(orage?.2:.42);
+    S.sky.visible=jour>.02;
+  }
+  S.etoiles.material.opacity=(1-jour)*(orage?.2:.95);
+  // La brume prend la couleur de l'horizon.
+  const brume=new T3.Color(0xc8dbe2).lerp(new T3.Color(0xf2c48e),bas*jour*.7);
+  if(orage)brume.set(0x55606a);
+  brume.lerp(new T3.Color(0x07101e),1-jour);
+  S.scene.fog.color.copy(brume.convertSRGBToLinear());
+  S.scene.fog.density=(orage?1.4:.32)/S.ext;
+  if(S.eau){
+    const u=S.eau.material.uniforms;
+    u.sunDirection.value.copy(dir);
+    u.sunColor.value.copy(cs).multiplyScalar(jour);
+    u.waterColor.value.set(orage?0x1d3038:0x06303c).lerp(new T3.Color(0x020a14),1-jour);
+  }
+  if(S.mer){
+    const w=S.mer.material.uniforms;
+    w.uSoleil.value.copy(dir); w.uNuit.value=1-jour; w.uBrume.value.copy(S.scene.fog.color);
+    w.uProf.value.copy(m3Lin(orage?0x14262e:0x06303e)).lerp(m3Lin(0x020a14),1-jour);
+    w.uClair.value.copy(m3Lin(orage?0x2a4a52:0x1d7a86)).lerp(m3Lin(0x0a2a3a),1-jour);
+  }
+  // Les fenetres, les feux et les faisceaux brillent plus fort la nuit.
+  S.matLum.color.setScalar(1.3+(1-jour)*1.8);
+  S.matOr.emissiveIntensity=.4+(1-jour)*.9;
+  S.rayons.forEach(function(r){if(r.material.uniforms&&r.material.uniforms.uI)r.material.uniforms.uI.value=1+(1-jour)*.8});
+  S.nuages.forEach(function(c){
+    c.sp.material.color.set(orage?0x5a6068:0xffffff).lerp(new T3.Color(0x202838),(1-jour)*.8);
+    c.sp.material.opacity=orage?.95:c.base*(.35+jour*.65);
+  });
+  S.pluie.visible=orage;
+  S.arc.visible=me==='arc'&&jour>.3;
+  if(S.arc.visible){
+    // A l'oppose du soleil, pose sur l'horizon.
+    const a=Math.atan2(dir.x,-dir.z)+Math.PI;
+    S.arc.position.set(Math.sin(a)*S.ext*1.2,-S.ext*.12,-Math.cos(a)*S.ext*1.2);
+    S.arc.rotation.set(0,-a,0);
+    S.arc.material.uniforms.uO.value=.55;
+  }
+  const f=S.finale&&S.finale.uniforms;
+  if(f){
+    f.uTeinte.value.set(me==='or'?1.07:1,me==='or'?1.01:1,me==='or'?.9:orage?1.04:1);
+    f.uSat.value=orage?.82:me==='or'?1.18:1.1;
+  }
+  S.renderer.toneMappingExposure=orage?.78:.9+(me==='or'?.08:0);
+  // Le phare suit l'ouverture du marche americain.
+  const mu=m3MarcheUS(d);
+  if(S.phare){S.phare.m.visible=mu.ouvert;S.phare.lueur.visible=mu.ouvert||jour<.35}
+  // L'environnement des reflets : regenere quand le ciel a vraiment change.
+  const cle=[Math.round(el*30),Math.round(az*10),me,S.cielMode].join('|');
+  if(force||cle!==S.envCle){
+    S.envCle=cle;
+    if(S.envRT){S.envRT.dispose();S.envRT=null}
+    const envScene=new T3.Scene();
+    if(S.sky&&S.sky.visible){const k=S.sky.clone();k.scale.setScalar(1000);envScene.add(k)}
+    else{const k=S.ciel.clone();k.scale.setScalar(1000/(S.ext*6.2));envScene.add(k)}
+    try{S.envRT=S.pmrem.fromScene(envScene,0,1,20000);S.scene.environment=S.envRT.texture}catch(_){}
+  }
   const b=document.getElementById('m3-jn');
-  if(b){b.textContent=n?'☀':'☾';b.classList.toggle('on',n)}
-  S.el.classList.toggle('nuit',n);
-  // La carte 2D suit le meme ciel.
-  if(MAPX&&!!MAPX.nuit!==n)mapxNuit(n);
+  if(b){b.textContent={reel:'⏱',jour:'☀',nuit:'☾'}[S.cielMode];b.title={reel:'Ciel à l’heure réelle de Paris',jour:'Plein jour',nuit:'Nuit dorée'}[S.cielMode];b.classList.toggle('on',S.cielMode!=='reel')}
+  S.el.classList.toggle('nuit',jour<.35);
+  const me2=document.getElementById('m3-meteo');
+  if(me2)me2.textContent=M3_METEO[me]+(me!==S.meteoAuto.k?' (forcé)':'');
 }
 function m3Qualite(){
   const S=M3;
   if(!S)return;
-  S.eco=!S.eco;
-  S.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,S.eco?1:1.75));
-  m3Taille();
-  setTxt('m3-q',S.eco?'ECO':'HD');
+  const ordre=['eco','hd','ultra'], q=ordre[(ordre.indexOf(S.qual)+1)%3];
+  try{localStorage.setItem('m3Qualite',q)}catch(_){}
+  // On reconstruit le monde a la nouvelle qualite, la camera ne bouge pas.
+  m3Construire.reprise={orb:Object.assign({},S.orb),cielMode:S.cielMode,meteo:S.meteo};
+  m3Ouvrir();
 }
 function m3Filtre(k){
   const S=M3;
@@ -12002,19 +12383,109 @@ function m3Filtre(k){
   S.groupes[k].forEach(function(o){o.visible=S.filtre[k]});
   document.querySelectorAll('#m3-filtres button').forEach(function(b){if(b.dataset.k===k)b.classList.toggle('on',S.filtre[k])});
 }
-function m3Photo(){
+/* ── Le mode photo : l'interface s'efface, on regle l'heure, la meteo,
+   la profondeur de champ, et on exporte en HD ou en 4K, avec ou sans
+   cadre d'affiche. */
+function m3PhotoMode(){
   const S=M3;
   if(!S)return;
-  try{
-    S.renderer.render(S.scene,S.camera);
-    const url=S.renderer.domElement.toDataURL('image/png');
-    const a=document.createElement('a');
-    a.href=url; a.download='empire-jedusor-'+todayISO()+'.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    S.el.classList.remove('flash'); void S.el.offsetWidth; S.el.classList.add('flash');
-  }catch(_){}
+  if(S.photo){m3PhotoFin();return}
+  if(S.mode==='tour')m3Mode('orbite');
+  S.photo={dof:false,ouv:40,cadre:true,etiq:false};
+  S.el.classList.add('photo');
+  const h=S.heure!=null?S.heure:new Date().getHours()+new Date().getMinutes()/60;
+  const box=document.getElementById('m3-photo');
+  box.innerHTML='<b>Mode photo</b>'
+    +'<label>Heure <em id="m3-ph-h">'+m3Heure(h)+'</em><input type="range" min="0" max="24" step=".25" value="'+h.toFixed(2)+'" oninput="m3PhotoHeure(+this.value)"></label>'
+    +'<button type="button" class="petit" onclick="m3PhotoHeure(null)">Heure réelle</button>'
+    +'<label>Météo<select onchange="m3PhotoMeteo(this.value)">'
+      +['auto','clair','or','orage','arc'].map(function(k){return '<option value="'+k+'"'+((k==='auto'&&S.meteo===S.meteoAuto.k)||(k!=='auto'&&k===S.meteo&&S.meteo!==S.meteoAuto.k)?' selected':'')+'>'+(k==='auto'?'Automatique':M3_METEO[k])+'</option>'}).join('')+'</select></label>'
+    +(S.bokeh?'<label class="case"><input type="checkbox" onchange="m3PhotoOpt(\'dof\',this.checked)"> Profondeur de champ</label>'
+      +'<label>Flou <input type="range" min="5" max="100" value="40" oninput="m3PhotoOpt(\'ouv\',+this.value)"></label>':'')
+    +'<label class="case"><input type="checkbox" onchange="m3PhotoOpt(\'etiq\',this.checked)"> Étiquettes</label>'
+    +'<label class="case"><input type="checkbox" checked onchange="m3PhotoOpt(\'cadre\',this.checked)"> Cadre d’affiche</label>'
+    +'<div class="m3-ph-b"><button type="button" onclick="m3Export(1920)">Exporter HD</button><button type="button" class="or" onclick="m3Export(3840)">Exporter 4K</button></div>'
+    +'<button type="button" class="petit" onclick="m3PhotoFin()">Quitter le mode photo</button>';
+  box.classList.add('on');
+  m3PhotoOpt('etiq',false);
 }
-
+function m3Heure(h){const H=Math.floor(h)%24, m=Math.round((h%1)*60);return ('0'+H).slice(-2)+' h '+('0'+m).slice(-2)}
+function m3PhotoHeure(h){
+  const S=M3;
+  if(!S)return;
+  S.heure=h;
+  if(h==null){S.cielMode='reel';const r=document.querySelector('#m3-photo input[type=range]');if(r){const n=new Date();r.value=(n.getHours()+n.getMinutes()/60).toFixed(2)}}
+  setTxt('m3-ph-h',h==null?'réelle':m3Heure(h));
+  m3AppliquerCiel();
+}
+function m3PhotoMeteo(k){const S=M3;if(!S)return;S.meteo=k==='auto'?S.meteoAuto.k:k;m3AppliquerCiel(true)}
+function m3PhotoOpt(k,v){
+  const S=M3;
+  if(!S||!S.photo)return;
+  S.photo[k]=v;
+  if(S.bokeh){S.bokeh.enabled=!!S.photo.dof;S.bokeh.uniforms.aperture.value=S.photo.ouv*1.2e-6}
+  document.getElementById('m3-lbl').style.visibility=S.photo.etiq?'':'hidden';
+}
+function m3PhotoFin(){
+  const S=M3;
+  if(!S||!S.photo)return;
+  S.photo=null;
+  if(S.bokeh)S.bokeh.enabled=false;
+  S.el.classList.remove('photo');
+  document.getElementById('m3-photo').classList.remove('on');
+  document.getElementById('m3-lbl').style.visibility='';
+}
+function m3Photo(){m3Export(1920)}
+/* Rend une image a la taille demandee — 3840 × 2160 pour la 4K — puis
+   la pose dans un cadre d'affiche dore avec les chiffres de l'empire. */
+function m3Export(largeur){
+  const S=M3;
+  if(!S)return;
+  const r=S.renderer, cam=S.camera, W=largeur, H=Math.round(largeur*9/16);
+  var url=null;
+  try{
+    r.setPixelRatio(1); r.setSize(W,H,false);
+    cam.aspect=W/H; cam.updateProjectionMatrix();
+    if(S.composer){S.composer.setPixelRatio(1);S.composer.setSize(W,H);if(S.fxaa)S.fxaa.uniforms.resolution.value.set(1/W,1/H)}
+    const e=H/(2*Math.tan(cam.fov*Math.PI/360));
+    [S.etincelles,S.fumee].forEach(function(b){b.mat.uniforms.uEchelle.value=e});
+    if(S.finale)S.finale.uniforms.uGrain.value=.018;
+    if(S.composer)S.composer.render(0);else r.render(S.scene,cam);
+    const src=r.domElement;
+    const c=document.createElement('canvas'); c.width=W; c.height=H;
+    const g=c.getContext('2d');
+    g.drawImage(src,0,0,W,H);
+    if(!S.photo||S.photo.cadre)m3Cadre(g,W,H);
+    url=c.toDataURL('image/png');
+  }catch(_){url=null}
+  if(S.finale)S.finale.uniforms.uGrain.value=.028;
+  m3Taille();
+  if(!url){if(largeur>1920)m3Export(1920);return}
+  const a=document.createElement('a');
+  a.href=url; a.download='empire-jedusor-'+todayISO()+'-'+(W>=3840?'4K':'HD')+'.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  S.flash=.9;
+}
+function m3Cadre(g,W,H){
+  const M=MAPX, k=W/1920, t=M.tot;
+  const or=g.createLinearGradient(0,0,W,H);
+  or.addColorStop(0,'#FFF1BF'); or.addColorStop(.35,'#E2BC4A'); or.addColorStop(.7,'#8A6414'); or.addColorStop(1,'#E2BC4A');
+  g.strokeStyle=or; g.lineWidth=14*k; g.strokeRect(22*k,22*k,W-44*k,H-44*k);
+  g.lineWidth=2*k; g.strokeRect(40*k,40*k,W-80*k,H-80*k);
+  const bas=g.createLinearGradient(0,H*.7,0,H);
+  bas.addColorStop(0,'rgba(0,0,0,0)'); bas.addColorStop(1,'rgba(0,0,0,.72)');
+  g.fillStyle=bas; g.fillRect(0,H*.7,W,H*.3);
+  g.textAlign='center';
+  g.fillStyle='#FFE9A8'; g.shadowColor='rgba(255,190,70,.8)'; g.shadowBlur=24*k;
+  g.font='700 '+(64*k)+'px Georgia,serif';
+  g.fillText('L’EMPIRE JEDUSOR',W/2,H-150*k);
+  g.shadowBlur=0;
+  g.font='500 '+(26*k)+'px Georgia,serif'; g.fillStyle='rgba(244,233,204,.92)';
+  const iles=M.agg.filter(function(a,i){return a.nb>0&&M.P.iles[i].cle!==''}).length;
+  g.fillText(chFmt(t.pay)+' de payouts  ·  '+t.nb+' comptes  ·  '+iles+' îles conquises  ·  '+t.fPaye+' funded ont payé',W/2,H-100*k);
+  g.font='italic '+(18*k)+'px Georgia,serif'; g.fillStyle='rgba(232,222,196,.6)';
+  g.fillText(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'  —  Jedusor Trading',W/2,H-68*k);
+}
 /* ── Choisir : une cite, une ile ou le tresor, et sa fiche. */
 function m3Choisir(sel){
   const S=M3;
@@ -12123,7 +12594,7 @@ function m3Brancher(){
   },{passive:false});
   on(document,'keydown',function(e){
     if(!M3)return;
-    if(e.key==='Escape'){if(S.mode!=='orbite')m3Mode('orbite');else m3Fermer();return}
+    if(e.key==='Escape'){if(S.photo)m3PhotoFin();else if(S.mode!=='orbite')m3Mode('orbite');else m3Fermer();return}
     const k=e.key.toLowerCase();
     if(['z','w','q','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].indexOf(k)>=0){
       S.touches[k]=true;
@@ -12160,12 +12631,21 @@ function m3Taille(){
   const S=M3;
   if(!S)return;
   const w=S.el.clientWidth||window.innerWidth, h=S.el.clientHeight||window.innerHeight;
+  // En 4K, le monde est rendu a 3840 pixels de large au moins, meme sur un
+  // ecran plus petit : l'image est calculee en 4K puis affinee a l'ecran.
+  const dpr=window.devicePixelRatio||1;
+  const pr=S.eco?1:S.qual==='ultra'?Math.min(3,Math.max(dpr,3840/Math.max(1,w))):Math.min(dpr,1.5);
+  S.renderer.setPixelRatio(pr);
   S.renderer.setSize(w,h,false);
   S.camera.aspect=w/h; S.camera.updateProjectionMatrix();
-  const e=h*S.renderer.getPixelRatio()/(2*Math.tan(S.camera.fov*Math.PI/360));
+  if(S.composer){
+    S.composer.setPixelRatio(pr); S.composer.setSize(w,h);
+    if(S.fxaa)S.fxaa.uniforms.resolution.value.set(1/(w*pr),1/(h*pr));
+    if(S.bloom)S.bloom.resolution.set(w,h);
+  }
+  const e=h*pr/(2*Math.tan(S.camera.fov*Math.PI/360));
   [S.etincelles,S.fumee].forEach(function(b){if(b)b.mat.uniforms.uEchelle.value=e});
 }
-
 /* ── Une image. */
 function m3Frame(dt){
   const S=M3, T3=THREE, cam=S.camera;
@@ -12206,7 +12686,7 @@ function m3Frame(dt){
       S.orb.yaw+=dt*Math.PI*2/9;
       S.tour.reste-=dt;
       if(S.tour.reste<=0)m3TourSuivant();
-    }else if(!S.tour&&!S.sel){
+    }else if(!S.tour&&!S.sel&&!S.photo){
       S.orb.yaw+=dt*.018;
     }
     const o=S.orb;
@@ -12214,6 +12694,10 @@ function m3Frame(dt){
     var py=o.ty+o.d*Math.sin(o.pitch);
     py=Math.max(py,m3Sol(px,pz)+6);
     cam.position.set(px,py,pz);
+    // Le plan proche recule avec la distance : la profondeur reste precise
+    // de loin, la ou la cote effleure l'eau.
+    const pres=Math.max(1,Math.min(25,o.d*.018));
+    if(Math.abs(cam.near-pres)>.5){cam.near=pres;cam.updateProjectionMatrix()}
     cam.lookAt(o.tx,o.ty,o.tz);
   }
   const aig=document.getElementById('m3-aig');
@@ -12223,7 +12707,60 @@ function m3Frame(dt){
   }
 
   // L'eau, les faisceaux, les rivieres.
-  S.mer.material.uniforms.uT.value=t;
+  if(S.mer)S.mer.material.uniforms.uT.value=t;
+  if(S.eau)S.eau.material.uniforms.time.value=t*.55;
+  // Le soleil suit l'heure reelle : on le recale chaque demi-minute.
+  S.cielT=(S.cielT||0)+dt;
+  if(S.cielT>30){S.cielT=0;m3AppliquerCiel()}
+  // L'ombre portee suit ce que l'on regarde : une fenetre d'ombre nette
+  // autour de la cible plutot qu'une ombre floue sur tout le monde.
+  if(S.soleil.castShadow){
+    const cx=S.mode==='balade'?S.walk.x:S.orb.tx, cz=S.mode==='balade'?S.walk.z:S.orb.tz;
+    const demi=Math.max(140,Math.min(S.ext*.8,(S.mode==='balade'?260:S.orb.d*1.1)));
+    const sc=S.soleil.shadow.camera;
+    const d=S.soleilDir.y>.05?S.soleilDir:S.lune.position.clone().normalize();
+    S.soleil.position.set(cx+d.x*S.ext,d.y*S.ext,cz+d.z*S.ext);
+    S.soleil.target.position.set(cx,0,cz); S.soleil.target.updateMatrixWorld();
+    if(sc.right!==demi){sc.left=-demi;sc.right=demi;sc.top=demi;sc.bottom=-demi;sc.updateProjectionMatrix()}
+  }else{
+    S.soleil.position.copy(S.soleilDir).multiplyScalar(S.ext);
+  }
+  // Le phare balaie la mer.
+  if(S.phare&&S.phare.m.visible)S.phare.m.rotation.y=t*.9;
+  // L'orage : la pluie tombe autour de la camera, l'eclair frappe au hasard.
+  if(S.pluie.visible){
+    const p=S.pluie.geometry.attributes.position, a=p.array, cx=cam.position.x, cy=cam.position.y, cz=cam.position.z;
+    for(var i=0;i<a.length;i+=6){
+      var y=a[i+1]-dt*260;
+      if(y<cy-160||y<-2||Math.abs(a[i]-cx)>350||Math.abs(a[i+2]-cz)>350){
+        const x=cx+(Math.random()-.5)*700, z=cz+(Math.random()-.5)*700;
+        y=cy+40+Math.random()*200;
+        a[i]=x; a[i+2]=z; a[i+3]=x-.6; a[i+5]=z;
+      }
+      a[i+1]=y; a[i+4]=y-7;
+    }
+    p.needsUpdate=true;
+    S.eclairDans-=dt;
+    if(S.eclairDans<=0){
+      S.eclairDans=3+Math.random()*7;
+      const ang=Math.random()*Math.PI*2, r=200+Math.random()*500;
+      const x0=cam.position.x+Math.cos(ang)*r, z0=cam.position.z+Math.sin(ang)*r;
+      const pts=S.eclair.geometry.attributes.position;
+      var x=x0, z=z0;
+      for(var k=0;k<14;k++){const y=380-k*29;pts.setXYZ(k,x,Math.max(y,0),z);x+=(Math.random()-.5)*30;z+=(Math.random()-.5)*30}
+      pts.needsUpdate=true;
+      S.eclair.material.opacity=1; S.flash=.55;
+      if(typeof mapxSonOn==='function'&&mapxSonOn())setTimeout(m3Tonnerre,300+r*2);
+    }
+    S.eclair.material.opacity=Math.max(0,S.eclair.material.opacity-dt*5);
+  }
+  if(S.flash>0){S.flash=Math.max(0,S.flash-dt*2.4)}
+  if(S.finale){S.finale.uniforms.uT.value=t;S.finale.uniforms.uFlash.value=S.flash*.5}
+  if(S.bokeh&&S.bokeh.enabled){
+    const f=S.sel&&S.sel.c!=null?S.cites.find(function(c){return c.i===S.sel.c}):null;
+    const cible=f?new THREE.Vector3(f.x,f.y+f.haut*.4,f.z):new THREE.Vector3(S.orb.tx,S.orb.ty,S.orb.tz);
+    S.bokeh.uniforms.focus.value=cam.position.distanceTo(cible);
+  }
   S.rayons.forEach(function(r){if(r.material.uniforms)r.material.uniforms.uT.value=t});
   S.lueurs.forEach(function(l){const s=l.base*(.88+.12*Math.sin(t*2.2+l.ph));l.sp.scale.set(s,s,1)});
   S.anneaux.forEach(function(a,i){a.rotation.z+=dt*(i%2?-.25:.35)});
@@ -12315,10 +12852,21 @@ function m3Frame(dt){
   }
   E.maj(dt); Fm.maj(dt);
 
-  S.renderer.render(S.scene,cam);
+  if(S.composer)S.composer.render(dt);else S.renderer.render(S.scene,cam);
   m3Placer();
 }
 
+/* Le tonnerre : un bruit filtre qui gronde, synthetise sur place. */
+function m3Tonnerre(){
+  try{
+    const A=mapxSon.ctx||(mapxSon.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    const n=A.sampleRate*2.2, buf=A.createBuffer(1,n,A.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);
+    const src=A.createBufferSource(), f=A.createBiquadFilter(), g=A.createGain();
+    src.buffer=buf; f.type='lowpass'; f.frequency.value=220; g.gain.value=.5;
+    src.connect(f); f.connect(g); g.connect(A.destination); src.start();
+  }catch(_){}
+}
 /* Les etiquettes suivent leur point du monde a l'ecran. Elles se posent
    par ordre d'importance — tresor, iles, plaques d'or des plus riches,
    puis noms des cites de pres — et une etiquette qui en chevaucherait une
