@@ -7258,6 +7258,30 @@ html.v2 .nav-b30-sub{font-family:var(--v-sans)!important;font-size:11.5px!import
   margin-top:3px!important;line-height:1.35!important}
 html.v2 .nav-b30-v{font-family:var(--v-mono)!important;font-size:12px!important;padding:3px 8px!important;border-radius:9999px!important;flex-shrink:0!important}
 
+/* ─── Plus de cadre carre autour des capsules ───
+   Les groupes de boutons gardaient leur cadre d'origine (fond noir, coins
+   de 2 ou 3 px) alors que les boutons sont devenus des capsules : un
+   rectangle sombre restait derriere. Ils prennent le rail de verre des
+   autres selecteurs. */
+html.v2 :is(.cyc-tabs,.st-mois-bar){border-radius:28px!important;border:1px solid rgba(255,255,255,.08)!important;padding:4px!important;gap:4px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .st-mois-bar{padding:4px 6px!important}
+html.v2 .acc-rules-section{border-radius:14px!important;border-color:rgba(212,175,55,.2)!important;
+  background:linear-gradient(180deg,rgba(212,175,55,.06),rgba(212,175,55,.015)),rgba(15,15,17,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.1)!important}
+/* Les bandeaux en tete d'une carte suivent ses coins arrondis. */
+html.v2 :is(.ledger-head,.tv-hd){border-top-left-radius:11px!important;border-top-right-radius:11px!important}
+/* Le bouton « Tableau » des graphiques : la meme capsule que les autres. */
+html.v2 .ch-tgl{border-radius:9999px!important;border:1px solid rgba(255,255,255,.1)!important;padding:5px 12px!important;color:var(--v-body)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 .ch-tgl:hover,html.v2 .ch-tgl[aria-pressed="true"]{color:var(--v-gold-lit)!important;border-color:var(--v-gold-line)!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.16),rgba(212,175,55,.05)),rgba(20,20,23,.55)!important}
+/* L'anneau du clavier suit la forme du bouton, plus discret. */
+html.v2 :focus-visible{outline:2px solid rgba(212,175,55,.6)!important;outline-offset:3px!important}
+html.v2 :is(button,[role=button],a):focus:not(:focus-visible){outline:none!important}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
