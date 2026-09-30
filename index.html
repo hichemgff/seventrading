@@ -279,6 +279,8 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .wiz-step.active{display:block}
 .wiz-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
 .wiz-hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.wiz-type{display:flex!important;width:100%}
+.wiz-type .acc-seg-b{flex:1;padding:9px 0;cursor:pointer;text-align:center}
 .wiz-sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
 .wiz-sizes .onb-choice{padding:16px 8px;text-align:center;cursor:pointer}
 .wiz-sizes .onb-choice-val{font-size:17px}
@@ -7205,6 +7207,19 @@ html.v2.v2-refr .v2-ile{backdrop-filter:blur(10px) saturate(190%) url(#jd-verre-
   html.v2 :is(.modal,.settings-box,.chart-modal){background:#121214!important}
 }
 
+/* ─── « + Ajouter compte » : une capsule de verre teintee d'or ─── */
+html.v2 .section-title button[onclick="addAccount()"]{height:32px!important;padding:0 16px!important;border-radius:9999px!important;
+  font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;color:var(--v-gold-lit)!important;
+  border:1px solid var(--v-gold-line)!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.2),rgba(212,175,55,.06)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.28),0 2px 10px -3px rgba(0,0,0,.6)!important;transition:background .15s,box-shadow .15s!important}
+html.v2 .section-title button[onclick="addAccount()"]:hover{color:#FFF1C4!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.3),rgba(212,175,55,.1)),rgba(24,24,27,.6)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.4),0 6px 18px -6px rgba(212,175,55,.45)!important}
+/* Le type de compte, a la creation : le rail de verre sur toute la largeur. */
+html.v2 .wiz-type{display:flex!important;width:100%}
+html.v2 .wiz-type .acc-seg-b{flex:1;height:34px;display:inline-flex!important;align-items:center;justify-content:center}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -8251,7 +8266,13 @@ function jdDesign(v2){
     <div class="modal-body" style="padding:24px 28px">
 
       <div class="wiz-step" data-step="0">
-        <div class="wiz-label">Taille du compte</div>
+        <div class="wiz-label">Type de compte</div>
+        <div class="acc-seg wiz-type" id="wiz-type">
+          <button type="button" class="acc-seg-b" data-t="challenge" onclick="wizType('challenge')">Challenge</button>
+          <button type="button" class="acc-seg-b" data-t="funded" onclick="wizType('funded')">Funded</button>
+        </div>
+        <div class="wiz-hint" id="wiz-type-hint"></div>
+        <div class="wiz-label" style="margin-top:20px">Taille du compte</div>
         <!-- Les choix sont poses par ONB_TAILLES a l'ouverture : une seule
              liste pour l'onboarding, la creation d'un compte et les objectifs. -->
         <div class="wiz-sizes" id="size-picker-choices"></div>
@@ -8268,9 +8289,9 @@ function jdDesign(v2){
       </div>
 
       <div class="wiz-step" data-step="2">
-        <div class="wiz-label">Objectif total challenge</div>
+        <div class="wiz-label" id="wiz-ctarget-l">Objectif total challenge</div>
         <div class="wiz-money"><span>$</span><input class="wiz-in big" type="number" id="wiz-ctarget"/></div>
-        <div class="wiz-hint">Montant à atteindre pour valider l'évaluation.</div>
+        <div class="wiz-hint" id="wiz-ctarget-h">Montant à atteindre pour valider l'évaluation.</div>
       </div>
 
       <div class="wiz-step" data-step="3">
@@ -9165,9 +9186,9 @@ function applyPhase(phase){
   const activeCell=document.querySelector('#view-dashboard .metric-card .metric-value');
   if(activeCell)activeCell.textContent=accCount+' / '+accCount;
   renderAccounts();
-  // Toggle "+ AJOUTER COMPTE" button visibility based on phase (only in challenge)
+  // Le bouton « + AJOUTER COMPTE » sert les deux phases.
   const addBtn=document.querySelector('.section-title button[onclick="addAccount()"]');
-  if(addBtn)addBtn.style.display=phase==='challenge'?'inline-block':'none';
+  if(addBtn)addBtn.style.display='inline-block';
   // Gray out the Funded phase toggle if user has no funded accounts yet
   const hasFundedAccounts=Object.values(data.accounts||{}).some(a=>(a.phase||'funded')==='funded'&&(a.state||'active')==='active');
   const btnF=document.getElementById('btn-f');
@@ -9175,7 +9196,7 @@ function applyPhase(phase){
     if(!hasFundedAccounts){
       btnF.style.opacity='0.35';
       btnF.style.cursor='not-allowed';
-      btnF.title='Tu n\'as pas encore de comptes funded — ils seront créés automatiquement quand tu valideras un challenge comme PASSÉ';
+      btnF.title='Pas encore de compte funded : crée-le directement avec « + Ajouter compte », ou valide un challenge comme PASSÉ';
     } else {
       btnF.style.opacity='';
       btnF.style.cursor='';
@@ -9559,7 +9580,7 @@ function renderAccounts(){
   const bar=document.getElementById('acc-bar');
   if(!grid||!data)return;
   const addBtn=document.querySelector('.section-title button[onclick="addAccount()"]');
-  if(addBtn)addBtn.style.display=currentPhase==='challenge'?'inline-block':'none';
+  if(addBtn)addBtn.style.display='inline-block';
 
   // Les comptes crames ne sont plus mis de cote : ils sont de la liste.
   // Un etat inconnu ou absent (compte ancien, jamais retouche depuis) ne
@@ -9840,7 +9861,7 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={size:0,firm:'',name:'',cTarget:CIBLE_CHALLENGE_DEFAUT,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -9854,19 +9875,36 @@ function closeSizePicker(){
   pickedSize=0;
 }
 let wizStep=0;
-let wizState={size:0,firm:'',name:'',cTarget:3000,dTarget:0,days:5,clip:3,dd:0,dll:0};
-const WIZ_TITLES=['Taille du compte','Prop firm & nom','Objectif total challenge','Rules of engagement'];
+let wizState={type:'challenge',size:0,firm:'',name:'',cTarget:3000,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+const WIZ_TITLES=['Type & taille','Prop firm & nom','Objectif total challenge','Rules of engagement'];
+// Un compte funded se cree aussi directement : l'objectif devient celui du payout,
+// calcule sur l'ensemble du compte.
+function wizFunded(){return wizState.type==='funded'}
+function wizType(t){
+  wizReadStep();
+  wizState.type=t==='funded'?'funded':'challenge';
+  renderWiz();
+}
 
 function renderWiz(){
   document.querySelectorAll('.wiz-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step,10)===wizStep));
-  document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+WIZ_TITLES[wizStep];
+  const titre=wizStep===2?(wizFunded()?'Objectif de payout':'Objectif total challenge'):WIZ_TITLES[wizStep];
+  document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
+  document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
+  document.getElementById('wiz-type-hint').textContent=wizFunded()
+    ?'Un compte déjà financé : il démarre directement en phase funded.'
+    :'Une évaluation à passer ; validée, elle crée son compte funded.';
+  document.getElementById('wiz-ctarget-l').textContent=wizFunded()?'Objectif de payout':'Objectif total challenge';
+  document.getElementById('wiz-ctarget-h').textContent=wizFunded()
+    ?'Profit à atteindre sur l\'ensemble du compte avant de demander le payout.'
+    :'Montant à atteindre pour valider l\'évaluation.';
   document.getElementById('wiz-fill').style.width=Math.round((wizStep+1)/WIZ_TITLES.length*100)+'%';
   document.getElementById('wiz-back').style.visibility=wizStep===0?'hidden':'visible';
   document.getElementById('size-picker-confirm').textContent=wizStep===WIZ_TITLES.length-1?'CRÉER LE COMPTE':'SUIVANT →';
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v};
   tvFirmeMenu('wiz-firm',wizState.firm);
   set('wiz-name',wizState.name);
-  set('wiz-ctarget',wizState.cTarget);
+  set('wiz-ctarget',wizFunded()?(wizState.fTarget||objectifFundedDefaut(wizState.size||TAILLE_DEFAUT)):wizState.cTarget);
   set('wiz-clip',wizState.clip);
   set('wiz-dd',wizState.dd);
   set('wiz-dll',wizState.dll);
@@ -9875,6 +9913,7 @@ function renderWiz(){
 // the prop firm's real rules on the last step.
 function wizApplySize(size){
   wizState.size=size;
+  wizState.fTarget=objectifFundedDefaut(size);
   wizState.dTarget=getFundedDailyTarget(size,Math.round(wizState.cTarget/Math.max(1,wizState.days)));
   wizState.dd=Math.round(size*0.04);
   wizState.dll=Math.round(size*0.02);
@@ -9893,7 +9932,10 @@ function wizReadStep(){
     wizState.firm=Bf?Bf.nom:f;
     wizState.name=val('wiz-name').trim();
   }
-  if(wizStep===2)wizState.cTarget=parseFloat(val('wiz-ctarget'))||0;
+  if(wizStep===2){
+    const v=parseFloat(val('wiz-ctarget'))||0;
+    if(wizFunded())wizState.fTarget=v; else wizState.cTarget=v;
+  }
   if(wizStep===3){
     wizState.clip=parseInt(val('wiz-clip'),10)||1;
     wizState.dd=parseFloat(val('wiz-dd'))||0;
@@ -9907,7 +9949,8 @@ function wizBack(){
 function wizNext(){
   wizReadStep();
   if(wizStep===0&&!wizState.size){alert('Sélectionne une taille de compte');return}
-  if(wizStep===2&&wizState.cTarget<=0){alert("Renseigne l'objectif total du challenge");return}
+  if(wizStep===2&&!wizFunded()&&wizState.cTarget<=0){alert("Renseigne l'objectif total du challenge");return}
+  if(wizStep===2&&wizFunded()&&wizState.fTarget<=0){alert("Renseigne l'objectif de payout");return}
   if(wizStep<WIZ_TITLES.length-1){wizStep++;renderWiz();return}
   createAccountFromWizard();
 }
@@ -9923,7 +9966,8 @@ document.getElementById('size-picker-choices').addEventListener('click',function
 });
 function createAccountFromWizard(){
   const data=getUserData();
-  const suffix=currentPhase==='challenge'?'-C':'-F';
+  const phase=wizFunded()?'funded':'challenge';
+  const suffix=phase==='challenge'?'-C':'-F';
   const existingNums=Object.keys(data.accounts)
     .filter(n=>n.endsWith(suffix))
     .map(n=>parseInt(n.split('-')[1]))
@@ -9933,7 +9977,7 @@ function createAccountFromWizard(){
   const id='ACC-'+String(next).padStart(2,'0')+suffix;
   const money=v=>'$'+Number(v||0).toLocaleString('en-US');
   data.accounts[id]={
-    phase:currentPhase,state:'active',size:wizState.size,
+    phase:phase,state:'active',size:wizState.size,
     createdAt:new Date().toISOString(),
     propFirm:wizState.firm||'—',
     displayName:wizState.name||'',
@@ -9947,12 +9991,14 @@ function createAccountFromWizard(){
     ],
     challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
                days:Array(wizState.days).fill(0).map(()=>emptyDay())},
-    funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:objectifFundedDefaut(wizState.size),
+    funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:phase==='funded'&&wizState.fTarget>0?wizState.fTarget:objectifFundedDefaut(wizState.size),
             days:Array(5).fill(0).map(()=>emptyDay())}
   };
+  if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
-  applyPhase(currentPhase);
+  // Le compte cree s'affiche dans sa phase.
+  applyPhase(phase);
 }
 function removeAccount(name){
   if(!confirm('Supprimer '+name+' ? Toutes ses données seront perdues.'))return;
