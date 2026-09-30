@@ -6808,6 +6808,82 @@ html.v2 .acc-chart-expand-hint{top:calc(50% + 6px)!important;left:50%!important;
 html.v2 .account-card:hover .acc-chart-expand-hint{opacity:0!important}
 html.v2 .account-card > div[style*="cursor:pointer"]:hover .acc-chart-expand-hint{opacity:1!important;transform:translate(-50%,-50%) scale(1)}
 
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LES GRANDS EFFETS
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── La grille lumineuse : des points qui s'allument autour du curseur ─── */
+.v2-grille{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s}
+html.v2:not(.v2-calme) .v2-grille.on{opacity:1}
+html:not(.v2) .v2-grille{display:none}
+.v2-grille{background-image:radial-gradient(circle at 1px 1px,rgba(246,227,161,.22) 1px,transparent 1.6px);background-size:22px 22px;
+  -webkit-mask:radial-gradient(240px circle at var(--cx,-999px) var(--cy,-999px),#000 0%,rgba(0,0,0,.35) 45%,transparent 72%);
+          mask:radial-gradient(240px circle at var(--cx,-999px) var(--cy,-999px),#000 0%,rgba(0,0,0,.35) 45%,transparent 72%)}
+
+/* ─── La poussiere d'or de l'accueil ─── */
+html.v2 .v2-poussiere{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s}
+html.v2 .v2-poussiere.on{opacity:1}
+html.v2.v2-calme .v2-poussiere{display:none}
+
+/* ─── Le grand solde roule chiffre a chiffre ─── */
+html.v2 .v2-od{display:inline-block;height:1.05em;line-height:1.05em;overflow:hidden;vertical-align:top;
+  -webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+html.v2 .v2-od-r{display:inline-block;transform:translate3d(0,0,0);transition:transform 1.6s cubic-bezier(.12,.9,.18,1);transition-delay:calc(var(--k) * 70ms);will-change:transform}
+html.v2 .v2-od-go .v2-od-r{transform:translate3d(0,calc(var(--n) * -1.05em),0)}
+html.v2 .v2-od-c{display:inline-block;animation:v2-titre .8s var(--ease-out) both;animation-delay:calc(var(--k) * 70ms)}
+
+/* ─── Le mode boss : un filet de lumiere tourne autour de la carte ─── */
+@property --v2-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+html.v2 .account-card.boss{border:1px solid transparent!important;
+  background:linear-gradient(var(--v-surface),var(--v-surface)) padding-box,
+    conic-gradient(from var(--v2-ang),rgba(242,85,90,.15),rgba(212,175,55,.9) 12%,rgba(242,85,90,.15) 26%,rgba(242,85,90,.15) 50%,rgba(246,227,161,.8) 62%,rgba(242,85,90,.15) 76%) border-box!important;
+  animation:v2-tour 4s linear infinite}
+html.v2 .account-card.boss-3{animation-duration:2.2s}
+@keyframes v2-tour{to{--v2-ang:360deg}}
+html.v2.v2-calme .account-card.boss{animation:none}
+
+/* ─── La barre haute mesure la lecture de la page ─── */
+html.v2 .v2-lu{position:absolute;left:0;right:0;bottom:-1px;height:1px;transform-origin:0 50%;transform:scaleX(0);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.9) 30%,#F6E3A1);opacity:.9}
+html:not(.v2) .v2-lu{display:none}
+
+/* ─── D'une carte a sa fiche : la carte devient la fiche ─── */
+html.v2 .hud-bar{view-transition-name:v2-barre}
+@media(min-width:1200px){html.v2 .sidebar{view-transition-name:v2-side}}
+::view-transition-group(v2-compte){animation-duration:.62s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-old(v2-compte),::view-transition-new(v2-compte){animation-duration:.45s;height:100%;object-fit:cover;object-position:top}
+::view-transition-old(root){animation:v2-vt-sort .3s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:v2-vt-entre .5s cubic-bezier(.16,1,.3,1) .05s both}
+@keyframes v2-vt-sort{to{opacity:0;transform:scale(.985);filter:blur(4px)}}
+@keyframes v2-vt-entre{from{opacity:0;transform:scale(1.01);filter:blur(4px)}}
+
+/* ─── L'ouverture : l'application s'ouvre comme un iris ─── */
+@keyframes v2-iris{from{clip-path:circle(0% at 50% 42%);filter:brightness(1.8) saturate(1.2)}to{clip-path:circle(150% at 50% 42%);filter:none}}
+html.v2.v2-revele body > .hud-bar,html.v2.v2-revele .sidebar,html.v2.v2-revele .view.active{animation:v2-iris 1.25s cubic-bezier(.7,0,.2,1) both}
+html.v2.v2-revele .view.active{animation-delay:.08s}
+.v2-anneau{position:fixed;left:50%;top:42%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;z-index:700;
+  border:2px solid rgba(246,227,161,.9);box-shadow:0 0 40px rgba(212,175,55,.8),inset 0 0 30px rgba(212,175,55,.5);animation:v2-anneau 1.25s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes v2-anneau{0%{transform:scale(.2);opacity:1}100%{transform:scale(60);opacity:0}}
+
+/* ─── Les celebrations ─── */
+.v2-fete{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:650}
+.v2-annonce{position:fixed;left:50%;top:84px;z-index:660;transform:translate(-50%,-12px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border-radius:14px;background:rgba(12,12,12,.92);backdrop-filter:blur(10px);
+  border:1px solid rgba(212,175,55,.45);box-shadow:0 20px 60px -20px rgba(0,0,0,.9),0 0 40px -12px rgba(212,175,55,.6);color:#ededed;font-family:var(--v-sans,sans-serif);
+  transition:opacity .35s,transform .5s cubic-bezier(.16,1,.3,1)}
+.v2-annonce.on{opacity:1;transform:translate(-50%,0)}
+.v2-annonce i{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;
+  background:radial-gradient(circle at 30% 25%,#F6E3A1,#D4AF37 55%,#8A6614);color:#1a1203;box-shadow:0 0 18px rgba(212,175,55,.6)}
+.v2-annonce b{display:block;font-size:14px;font-weight:600}
+.v2-annonce span{display:block;font-size:12.5px;color:#a1a1a1;margin-top:1px}
+.v2-annonce.ko{border-color:rgba(242,85,90,.45);box-shadow:0 20px 60px -20px rgba(0,0,0,.9),0 0 40px -12px rgba(242,85,90,.5)}
+.v2-annonce.ko i{background:radial-gradient(circle at 30% 25%,#ffb0b2,#F2555A 55%,#8a1c20);color:#fff}
+.v2-annonce.vert i{background:radial-gradient(circle at 30% 25%,#b8f5cf,#2FCB6E 55%,#11683a);color:#04210f}
+html:not(.v2) .v2-annonce,html:not(.v2) .v2-fete{display:none}
+@keyframes v2-secousse{0%,100%{transform:none}20%{transform:translate3d(-5px,1px,0)}40%{transform:translate3d(4px,-1px,0)}60%{transform:translate3d(-3px,0,0)}80%{transform:translate3d(2px,0,0)}}
+html.v2 .v2-secoue{animation:v2-secousse .42s cubic-bezier(.36,.07,.19,.97) both}
+html.v2 [data-v2-odo]{white-space:nowrap!important;font-variant-numeric:tabular-nums}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -27404,6 +27480,8 @@ function jumpWeek(iso){
      fait qu'y mener, chiffre par chiffre, et on le repose intact. */
   function compte(el){
     if(CALME)return;
+    // Le nouveau design fait rouler le grand solde de l'accueil chiffre a chiffre.
+    if(document.documentElement.classList.contains('v2')&&el.classList.contains('home-net-val'))return;
     // Ne compter que ce qui est une quantite : un libelle comme
     // « Septembre 2026 » n'a pas a defiler, et son texte ne
     // survivrait pas au remplacement chiffre a chiffre.
@@ -28142,11 +28220,17 @@ function jdMenuReplier(off){
   function placeInd(){
     if(!ind)return;
     var a=side.querySelector('.nav-item.active');
+    // Sur la fiche d'un compte, le repere reste sur sa phase : on sait d'ou l'on vient.
+    if(!a&&typeof currentView!=='undefined'&&currentView==='account'&&typeof currentPhase!=='undefined')a=side.querySelector('.nav-item[data-phase="'+currentPhase+'"]');
     if(!a||!v2()||!a.offsetParent){ind.style.opacity=0;side.classList.remove('v2-ind');return}
     side.classList.add('v2-ind');
+    // La premiere pose se fait sans glisser : le repere apparait a sa place.
+    var premiere=ind.style.opacity!=='1';
+    if(premiere)ind.style.transition='none';
     ind.style.height=a.offsetHeight+'px';
     ind.style.transform='translate3d(0,'+a.offsetTop+'px,0)';
     ind.style.opacity=1;
+    if(premiere){void ind.offsetWidth;ind.style.transition=''}
   }
   // Un raccourci discret vers l'aide des raccourcis, en bas de la barre.
   if(side){
@@ -28162,9 +28246,10 @@ function jdMenuReplier(off){
   var NOMS={account:'Fiche compte',riskday:'Journée',before30:'Before 30',admin:'Admin'};
   function nomVue(){
     var a=side&&side.querySelector('.nav-item.active');
+    if(a&&typeof currentView!=='undefined'&&currentView==='account')a=null;
     if(a){var t='';a.childNodes.forEach(function(n){if(n.nodeType===3)t+=n.nodeValue});t=t.trim();if(t)return t}
     var v=(typeof currentView!=='undefined')?currentView:'';
-    if(v==='account'){var p=document.querySelector('.acc-page-title');if(p&&p.textContent.trim())return p.textContent.trim()}
+    if(v==='account'){var p=document.getElementById('acc-page-title');if(p&&p.textContent.trim()&&p.textContent.trim()!=='—')return p.textContent.trim();return 'Fiche compte'}
     return NOMS[v]||'';
   }
   function majCrumb(){
@@ -28194,6 +28279,9 @@ function jdMenuReplier(off){
     setTimeout(guette,300);
   })();
   window.addEventListener('resize',function(){placeInd()},{passive:true});
+  // Les polices chargees ou un badge qui change deplacent les entrees : le repere suit.
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){placeInd()});
+  if(side&&'ResizeObserver' in window)new ResizeObserver(function(){placeInd()}).observe(side);
 
   /* ── La barre haute s'epaissit quand la page defile ── */
   var tDef=0;
@@ -28336,6 +28424,239 @@ function jdMenuReplier(off){
   }
   placeInd();majCrumb();
   window.jdV2Entree=function(){apresVue()};
+})();
+
+/* ═══ JEDUSOR V2 — LES GRANDS EFFETS ═══
+   Poussiere d'or, grille lumineuse, solde qui roule, carte qui devient
+   fiche, iris d'ouverture, celebrations. Chaque boucle d'animation
+   s'arrete des qu'elle n'est plus visible, et rien ne tourne en mode calme. */
+(function(){
+  var R=document.documentElement;
+  var fin=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);
+  function actif(){return R.classList.contains('v2')&&!R.classList.contains('v2-calme')}
+  var DPR=Math.min(2,window.devicePixelRatio||1);
+  var px=-999,py=-999;
+  document.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY},{passive:true});
+  document.addEventListener('pointerdown',function(e){px=e.clientX;py=e.clientY},{passive:true,capture:true});
+
+  /* ── La grille lumineuse ── */
+  var grille=document.createElement('div');grille.className='v2-grille';document.body.insertBefore(grille,document.body.firstChild);
+  if(fin){
+    var rg=0;
+    document.addEventListener('pointermove',function(){
+      if(!actif())return;
+      if(rg)return;rg=requestAnimationFrame(function(){rg=0;grille.style.setProperty('--cx',px+'px');grille.style.setProperty('--cy',py+'px');grille.classList.add('on')});
+    },{passive:true});
+    document.addEventListener('pointerleave',function(){grille.classList.remove('on')});
+  }
+
+  /* ── La poussiere d'or de l'accueil : des grains qui montent, se relient,
+        et s'ecartent du curseur ── */
+  var hero=document.querySelector('.home-hero'),cv=null,ctx=null,grains=[],vivant=false,visible=false,W=0,H=0,rafD=0;
+  function taille(){
+    if(!cv)return;var r=hero.getBoundingClientRect();W=r.width;H=r.height;
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+    var n=Math.round(Math.min(90,W*H/9000));
+    while(grains.length<n)grains.push(grain(true));grains.length=n;
+  }
+  function grain(partout){
+    return {x:Math.random()*W,y:partout?Math.random()*H:H+10,r:.4+Math.random()*1.5,v:.12+Math.random()*.38,
+      d:(Math.random()-.5)*.25,a:.25+Math.random()*.6,p:Math.random()*6.28}
+  }
+  function dessine(t){
+    rafD=0;
+    if(!vivant||!visible||!actif()||document.hidden)return;
+    ctx.clearRect(0,0,W,H);
+    var r=hero.getBoundingClientRect(),mx=px-r.left,my=py-r.top;
+    for(var i=0;i<grains.length;i++){
+      var g=grains[i];
+      g.y-=g.v;g.x+=g.d+Math.sin(t/1400+g.p)*.15;
+      var dx=g.x-mx,dy=g.y-my,dd=dx*dx+dy*dy;
+      if(dd<14400){var f=(1-Math.sqrt(dd)/120)*1.6;g.x+=dx/Math.sqrt(dd+1)*f;g.y+=dy/Math.sqrt(dd+1)*f}
+      if(g.y<-10||g.x<-20||g.x>W+20){grains[i]=grain(false);continue}
+      var sc=.6+.4*Math.sin(t/600+g.p);
+      ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,6.283);
+      ctx.fillStyle='rgba(246,227,161,'+(g.a*sc).toFixed(3)+')';ctx.fill();
+    }
+    // Les fils : deux grains proches se relient, plus fort pres du curseur.
+    ctx.lineWidth=.6;
+    for(var a=0;a<grains.length;a++)for(var b=a+1;b<grains.length;b++){
+      var A=grains[a],B=grains[b],x=A.x-B.x,y=A.y-B.y,q=x*x+y*y;
+      if(q<5200){
+        var cx=(A.x+B.x)/2-mx,cy=(A.y+B.y)/2-my,pres=Math.max(0,1-Math.sqrt(cx*cx+cy*cy)/220);
+        ctx.strokeStyle='rgba(212,175,55,'+((1-q/5200)*(.08+pres*.35)).toFixed(3)+')';
+        ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+      }
+    }
+    rafD=requestAnimationFrame(dessine);
+  }
+  function relance(){if(!rafD&&vivant&&visible&&actif()&&!document.hidden)rafD=requestAnimationFrame(dessine)}
+  if(hero){
+    cv=document.createElement('canvas');cv.className='v2-poussiere';ctx=cv.getContext('2d');hero.appendChild(cv);
+    vivant=true;taille();
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting&&es[0].target.offsetParent!==null;if(visible){taille();cv.classList.add('on');relance()}},{threshold:0}).observe(hero);
+    window.addEventListener('resize',function(){taille()},{passive:true});
+    document.addEventListener('visibilitychange',relance);
+  }
+
+  /* ── Le grand solde roule, chiffre a chiffre, comme un compteur ── */
+  function roule(el){
+    if(!el||!actif()||el.dataset.v2Odo)return;
+    var txt=el.textContent;
+    if(!/\d/.test(txt)||txt.length>24)return;
+    var html='',k=0;
+    for(var i=0;i<txt.length;i++){
+      var c=txt[i];
+      if(/\d/.test(c)){
+        var col='';for(var j=0;j<20;j++)col+=(j%10)+'<br>';
+        html+='<span class="v2-od"><span class="v2-od-r" style="--n:'+(10+ +c)+';--k:'+k+'">'+col+'</span></span>';
+      }else html+='<span class="v2-od-c" style="--k:'+k+'">'+(c===' '?'&nbsp;':c.replace(/[&<>]/g,''))+'</span>';
+      k++;
+    }
+    el.innerHTML=html;el.dataset.v2Odo=txt;
+    void el.offsetWidth;
+    requestAnimationFrame(function(){el.classList.add('v2-od-go')});
+    setTimeout(function(){
+      // Le texte d'origine revient, intact : un rendu suivant le retrouve tel quel.
+      if(el.dataset.v2Odo===txt&&el.querySelector('.v2-od')){el.textContent=txt}
+      delete el.dataset.v2Odo;el.classList.remove('v2-od-go');
+    },1600+k*70+300);
+  }
+
+  /* ── A l'entree d'une vue ── */
+  var sw=window.switchView;
+  window.switchView=function(v){
+    var r=sw.apply(this,arguments);
+    if(actif()&&(v==='home'))requestAnimationFrame(function(){roule(document.querySelector('#view-home .home-net-val'))});
+    return r;
+  };
+
+  /* ── D'une carte a sa fiche : la carte devient la fiche ── */
+  var ouvre=window.openAccountPage;
+  if(typeof ouvre==='function'){
+    window.openAccountPage=function(name){
+      var args=arguments,self=this;
+      var carte=null;
+      document.querySelectorAll('.view.active .account-card[data-name]').forEach(function(c){if(c.dataset.name===name)carte=c});
+      if(!document.startViewTransition||!actif()||!carte)return ouvre.apply(self,args);
+      carte.classList.remove('v2-tilt');
+      carte.style.viewTransitionName='v2-compte';
+      var cible=null;
+      var t=document.startViewTransition(function(){
+        carte.style.viewTransitionName='';
+        ouvre.apply(self,args);
+        cible=document.querySelector('#view-account .fc-hero')||document.querySelector('#view-account .acc-page-bar');
+        if(cible)cible.style.viewTransitionName='v2-compte';
+      });
+      t.finished.finally(function(){if(cible)cible.style.viewTransitionName=''});
+    };
+  }
+
+  /* ── L'ouverture : l'application s'ouvre comme un iris ── */
+  (function(){
+    var vu=false,etaitCache=false;
+    function montre(id){var e=document.getElementById(id);if(!e)return false;var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.05}
+    function guette(){
+      if(vu)return;
+      var cache=montre('login-overlay')||montre('boot-overlay');
+      if(cache){etaitCache=true;setTimeout(guette,120);return}
+      vu=true;
+      if(!etaitCache||!actif())return;
+      R.classList.add('v2-revele');
+      var an=document.createElement('div');an.className='v2-anneau';document.body.appendChild(an);
+      setTimeout(function(){R.classList.remove('v2-revele');an.remove()},1500);
+      roule(document.querySelector('#view-home.active .home-net-val'));
+    }
+    setTimeout(guette,200);
+  })();
+
+  /* ── La barre haute mesure la lecture de la page ── */
+  var barre=document.querySelector('.hud-bar'),lu=null,rl=0;
+  if(barre){lu=document.createElement('div');lu.className='v2-lu';barre.appendChild(lu)}
+  function mesure(){
+    rl=0;if(!lu)return;
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    lu.style.transform='scaleX('+(h>40?Math.min(1,window.scrollY/h):0).toFixed(4)+')';
+  }
+  window.addEventListener('scroll',function(){if(!rl)rl=requestAnimationFrame(mesure)},{passive:true});
+  var sw2=window.switchView;window.switchView=function(){var r=sw2.apply(this,arguments);requestAnimationFrame(mesure);return r};
+
+  /* ── Les celebrations ── */
+  var annonce=document.createElement('div');annonce.className='v2-annonce';annonce.innerHTML='<i></i><div><b></b><span></span></div>';
+  document.body.appendChild(annonce);var tA=0;
+  function annoncer(ic,titre,sous,genre){
+    if(!R.classList.contains('v2'))return;
+    annonce.className='v2-annonce '+(genre||'');annonce.querySelector('i').textContent=ic;
+    annonce.querySelector('b').textContent=titre;annonce.querySelector('span').textContent=sous||'';
+    void annonce.offsetWidth;annonce.classList.add('on');
+    clearTimeout(tA);tA=setTimeout(function(){annonce.classList.remove('on')},3200);
+  }
+  // Une gerbe de pieces et d'eclats d'or, partie du bouton qu'on vient de toucher.
+  function gerbe(x,y,palette,n,pieces){
+    if(!actif())return;
+    var c=document.createElement('canvas');c.className='v2-fete';document.body.appendChild(c);
+    var w=window.innerWidth,h=window.innerHeight,g=c.getContext('2d');
+    c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);g.setTransform(DPR,0,0,DPR,0,0);
+    var P=[];
+    for(var i=0;i<n;i++){
+      var a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,s=5+Math.random()*9;
+      P.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,rot:Math.random()*6.28,vr:(Math.random()-.5)*.35,
+        t:pieces&&Math.random()<.45?'piece':(Math.random()<.5?'eclat':'ruban'),c:palette[i%palette.length],
+        z:3+Math.random()*5,vie:1,dv:.006+Math.random()*.008});
+    }
+    var t0=performance.now();
+    function pas(t){
+      g.clearRect(0,0,w,h);var vivants=0;
+      for(var i=0;i<P.length;i++){
+        var p=P[i];if(p.vie<=0)continue;vivants++;
+        p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vie-=p.dv;
+        g.save();g.globalAlpha=Math.max(0,Math.min(1,p.vie*1.4));g.translate(p.x,p.y);g.rotate(p.rot);
+        if(p.t==='piece'){
+          var e=Math.abs(Math.cos(p.rot*2));
+          g.scale(Math.max(.15,e),1);
+          var gr=g.createRadialGradient(-p.z*.3,-p.z*.3,0,0,0,p.z*1.2);gr.addColorStop(0,'#FFF6D5');gr.addColorStop(.5,'#D4AF37');gr.addColorStop(1,'#7A5C12');
+          g.fillStyle=gr;g.beginPath();g.arc(0,0,p.z*1.1,0,6.283);g.fill();
+        }else if(p.t==='eclat'){
+          g.fillStyle=p.c;g.beginPath();g.moveTo(0,-p.z);g.lineTo(p.z*.35,0);g.lineTo(0,p.z);g.lineTo(-p.z*.35,0);g.closePath();g.fill();
+        }else{g.fillStyle=p.c;g.fillRect(-p.z*.9,-p.z*.28,p.z*1.8,p.z*.56)}
+        g.restore();
+      }
+      if(vivants&&t-t0<4500)requestAnimationFrame(pas);else c.remove();
+    }
+    requestAnimationFrame(pas);
+  }
+  function onde(x,y,couleur){
+    if(!actif())return;
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;z-index:650;'
+      +'border:2px solid '+couleur+';box-shadow:0 0 30px '+couleur+';animation:v2-anneau .9s cubic-bezier(.2,.7,.2,1) forwards';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},1000);
+  }
+  var OR=['#F6E3A1','#D4AF37','#E9C75F','#B38A22','#FFF6D5'],VERT=['#2FCB6E','#7BE3A6','#D4AF37','#F6E3A1'];
+  function surveille(nom,test,effet){
+    var f=window[nom];if(typeof f!=='function')return;
+    window[nom]=function(name){
+      var avant=test(name),x=px,y=py,r=f.apply(this,arguments);
+      Promise.resolve(r).then(function(){var apres=test(name);if(apres&&!avant)effet(name,x,y)});
+      return r;
+    };
+  }
+  function acc(n){try{return getUserData().accounts[n]||{}}catch(e){return {}}}
+  surveille('basculerPayout',function(n){return !!acc(n).payoutSorti},function(n,x,y){
+    gerbe(x,y,OR,110,true);onde(x,y,'rgba(212,175,55,.9)');
+    annoncer('$','Payout sorti',(acc(n).displayName||n)+' — l\'or entre au trésor');
+  });
+  surveille('markChallengePassed',function(n){return acc(n).state==='passed'},function(n,x,y){
+    gerbe(x,y,VERT,130,true);onde(x,y,'rgba(47,203,110,.9)');
+    annoncer('✓','Challenge validé',(acc(n).displayName||n)+' — son compte financé est créé','vert');
+  });
+  surveille('markAccountBlown',function(n){return acc(n).state==='blown'},function(n,x,y){
+    onde(x,y,'rgba(242,85,90,.9)');
+    var v=document.querySelector('.view.active > .container');
+    if(v){v.classList.remove('v2-secoue');void v.offsetWidth;v.classList.add('v2-secoue');setTimeout(function(){v.classList.remove('v2-secoue')},500)}
+    annoncer('✗','Compte cramé',(acc(n).displayName||n)+' — il rejoint l\'Île des Cendres','ko');
+  });
+  window.jdV2Fete=function(x,y){gerbe(x,y,OR,110,true);onde(x,y,'rgba(212,175,55,.9)')};
 })();
 </script>
 <!--/JD-V2-JS-->
