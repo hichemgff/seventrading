@@ -2401,7 +2401,7 @@ body.mapx-verrou{overflow:hidden}
 .modal-remaining-header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .mr-tag{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--cyan);font-weight:700;padding:3px 10px;background:rgba(0,212,255,0.1);border:1px solid var(--cyan);text-transform:uppercase}
 .mr-hint{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px}
-.modal-remaining-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.modal-remaining-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .mr-cell{padding:10px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--hud-border2);text-align:center;min-width:0;overflow:hidden}
 .mr-cell.highlight{background:rgba(0,212,255,0.07);border-color:var(--cyan)}
 .mr-cell.highlight.gold{background:var(--gold-dim);border-color:var(--gold);box-shadow:inset 0 0 12px rgba(201,162,39,0.08)}
@@ -7805,17 +7805,10 @@ function jdDesign(v2){
       <div class="cfg-grid">
       <div class="target-config">
         <div>
-          <div class="target-config-label" id="modal-target-label">Objectif Total Challenge</div>
+          <div class="target-config-label" id="modal-target-label">Objectif global</div>
           <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-target-sub">Modifiable selon ta stratégie</div>
         </div>
         <input class="target-config-input" id="modal-target" type="number" value="3000"/>
-      </div>
-      <div class="target-config" id="modal-daily-config">
-        <div>
-          <div class="target-config-label">Objectif Journalier</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-daily-sub">Cible $/jour</div>
-        </div>
-        <input class="target-config-input" id="modal-daily" type="number" value="600"/>
       </div>
       <div class="target-config" id="modal-buffer-config" style="display:none">
         <div>
@@ -7867,9 +7860,7 @@ function jdDesign(v2){
           <div class="mr-cell"><div class="mr-lbl">Déjà réalisé</div><div class="mr-val" id="mr-done">$0</div></div>
           <div class="mr-cell highlight"><div class="mr-lbl">Reste à faire</div><div class="mr-val" id="mr-left">$0</div></div>
           <div class="mr-cell"><div class="mr-lbl">Jours restants</div><div class="mr-val" id="mr-days-left">0</div></div>
-          <div class="mr-cell highlight gold"><div class="mr-lbl">Daily suggéré</div><div class="mr-val" id="mr-daily-sug">$0</div></div>
         </div>
-        <button type="button" class="mr-apply" onclick="applySuggestedDaily()" title="Remplacer l'objectif journalier par le daily suggéré">↻ APPLIQUER LE DAILY SUGGÉRÉ</button>
       </div>
       <!-- ACCOUNT-SPECIFIC RULES OF ENGAGEMENT -->
       <div class="acc-rules-section">
@@ -7945,6 +7936,18 @@ function getFundedDailyTarget(size, fallback){
   if (FUNDED_DAILY_MIN[size]) return FUNDED_DAILY_MIN[size];
   return fallback || 250;
 }
+/* L'objectif global d'un compte : un seul montant pour tout le compte, qui
+   ne depend pas du nombre de jours. Challenge : son total. Funded : son
+   « phaseTotal » ; un ancien compte qui n'en a pas encore garde ce qu'il
+   affichait, la cible par jour fois ses jours, fige au chargement. */
+function objectifGlobal(pd,phase){
+  if(!pd)return 0;
+  if(phase==='challenge')return Number(pd.target)||0;
+  if(typeof pd.phaseTotal==='number'&&pd.phaseTotal>0)return pd.phaseTotal;
+  return (Number(pd.target)||0)*((pd.days&&pd.days.length)||1);
+}
+// L'objectif global de depart d'un compte finance, selon sa taille.
+function objectifFundedDefaut(size){return getFundedDailyTarget(size)*5}
 function defaultUserData(){
   return{
     accounts:{},
@@ -7970,7 +7973,7 @@ function tailleLabel(n){return '$'+Math.round(n/1000)+'K'}
 function onbCible(taille,phase){
   const t=Number(taille)||0;
   if(!t)return 0;
-  return phase==='funded'?Math.round(t*0.005/25)*25:Math.round(t*0.06);
+  return phase==='funded'?Math.round(t*0.025/25)*25:Math.round(t*0.06);
 }
 const ONB_ETAPES=[
   {id:'hello', nom:'Bienvenue'},
@@ -8210,7 +8213,7 @@ async function finishOnboarding(){
       displayName:(c.nom||'').trim()||((c.firm||'Compte').trim()+' '+Math.round((Number(c.taille)||0)/1000)+'K'),
       createdAt:c.ouvert||todayISO(),
       challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:mkJours(c.phase==='challenge'?jours:5)},
-      funded:{target:cibleF,days:mkJours(5)}
+      funded:{target:getFundedDailyTarget(Number(c.taille)||TAILLE_DEFAUT),phaseTotal:cibleF,days:mkJours(5)}
     };
     // Ce qui a deja ete fait sur le compte devient sa premiere journee.
     const fait=Number(c.fait)||0;
@@ -9229,9 +9232,7 @@ function carteCompte(name,data){
       payoutReached = total >= payoutAmt;
       reachedClass = payoutReached ? 'reached' : (bufferReached ? 'buffer-reached' : '');
     } else {
-      phaseTarget = currentPhase==='challenge'
-        ? (phaseData.target||0)
-        : (phaseData.target||0) * (phaseData.days.length||1);
+      phaseTarget = objectifGlobal(phaseData, currentPhase);
       targetBal = size + phaseTarget;
       remaining = Math.max(0, phaseTarget - total);
       progressPct = phaseTarget>0 ? Math.max(0, Math.min(100, (total/phaseTarget)*100)) : 0;
@@ -9426,7 +9427,7 @@ function createAccountFromWizard(){
     ],
     challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
                days:Array(wizState.days).fill(0).map(()=>emptyDay())},
-    funded:{target:getFundedDailyTarget(wizState.size),
+    funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:objectifFundedDefaut(wizState.size),
             days:Array(5).fill(0).map(()=>emptyDay())}
   };
   saveUserData(data);
@@ -9472,7 +9473,7 @@ function markChallengePassed(challengeName){
     propFirm:challengeAcc.propFirm||'—',
     sourceChallengeName:challengeName,
     challenge:{target:challengeAcc.challenge.target,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fundedTarget,days:Array(5).fill(0).map(()=>emptyDay())}
+    funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:Array(5).fill(0).map(()=>emptyDay())}
   };
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;
@@ -9651,27 +9652,13 @@ function openModal(accName){
   }
   // Configure target inputs based on phase
   const targetInput=document.getElementById('modal-target');
-  const dailyInput=document.getElementById('modal-daily');
   const targetLabel=document.getElementById('modal-target-label');
   const targetSub=document.getElementById('modal-target-sub');
-  const dailySub=document.getElementById('modal-daily-sub');
-  if(currentPhase==='challenge'){
-    targetLabel.textContent='Objectif Total Challenge';
-    targetSub.textContent='Total à atteindre sur la phase (fixe)';
-    targetInput.value=data.target;
-    // Daily in challenge = personal aim, indépendant du total
-    const defaultDaily=Math.round(data.target/data.days.length);
-    dailyInput.value=(typeof data.dailyAim==='number'&&data.dailyAim>0)?data.dailyAim:defaultDaily;
-    if(dailySub)dailySub.textContent='Cible perso $/jour — n\'affecte pas le total';
-  }else{
-    targetLabel.textContent='Total Phase Funded';
-    targetSub.textContent='Total à atteindre — modifiable indépendamment';
-    // Use stored phaseTotal if available, else default to daily × days
-    const phaseTotal=(typeof data.phaseTotal==='number'&&data.phaseTotal>0)?data.phaseTotal:(data.target*data.days.length);
-    targetInput.value=phaseTotal;
-    dailyInput.value=data.target;
-    if(dailySub)dailySub.textContent='Cible $/jour — modifiable indépendamment';
-  }
+  targetLabel.textContent='Objectif global';
+  targetSub.textContent=currentPhase==='challenge'
+    ? 'Total à atteindre pour valider le challenge'
+    : 'Total à atteindre sur l\'ensemble du compte';
+  targetInput.value=objectifGlobal(data,currentPhase);
   // Apex Funded buffer/payout config — visible only when applicable
   const bufferConfig=document.getElementById('modal-buffer-config');
   if(bufferConfig){
@@ -9753,12 +9740,6 @@ function jourResume(d,i,objectif){
 }
 function renderDays(){
   const data=getUserData().accounts[currentAccount][currentPhase];
-  // Daily objective shown on each day card:
-  //  - Challenge: user-set dailyAim if any, else target / days
-  //  - Funded: target (= per-day requirement)
-  const dailyObjective=currentPhase==='challenge'
-    ? ((typeof data.dailyAim==='number'&&data.dailyAim>0)?data.dailyAim:Math.round(data.target/data.days.length))
-    : data.target;
   jourCle=currentAccount+'|'+currentPhase;
   const container=document.getElementById('modal-days');
   setTxt('fc-days-n',data.days.length);
@@ -9768,7 +9749,7 @@ function renderDays(){
     const ouvert=jourPlis[jourCle+':'+i]?' open':'';
     return `
     <div class="day-card${cardCls}${ouvert}" id="dc-${i}">
-      ${jourResume(d,i,dailyObjective)}
+      ${jourResume(d,i,0)}
       <div class="dc-body">
       <div class="day-card-header">
         <div class="day-date-wrap">
@@ -9780,7 +9761,6 @@ function renderDays(){
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <div class="day-objective">Objectif: $${dailyObjective}</div>
           <div class="day-status-group">
             <button class="day-st-btn ok ${st==='validated'?'active':''}" onclick="setDayStatus(${i},'validated')" title="Journée positive (P&L > 0)">▲ POSITIF</button>
             <button class="day-st-btn zero ${st==='zero'?'active':''}" onclick="setDayStatus(${i},'zero')" title="Breakeven (P&L = 0 ou aucun trade)">≡ BREAKEVEN</button>
@@ -10126,9 +10106,7 @@ function updateModalSummary(){
   // Total visé = la cible que l'utilisateur a explicitement définie
   //  - Challenge : data.target (le total saisi)
   //  - Funded : data.phaseTotal si défini, sinon fallback daily × days
-  const totalTarget=currentPhase==='challenge'
-    ? data.target
-    : ((typeof data.phaseTotal==='number'&&data.phaseTotal>0) ? data.phaseTotal : (data.target*data.days.length));
+  const totalTarget=objectifGlobal(data,currentPhase);
   const pct=Math.min(100,(total/totalTarget)*100);
   document.getElementById('modal-total').textContent='$'+total.toLocaleString('en-US');
   document.getElementById('modal-progress-text').textContent='$'+total.toLocaleString('en-US')+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
@@ -10241,7 +10219,6 @@ function updateModalRemaining(phaseData, totalDone, totalTarget){
   }).length;
   const daysLeft=Math.max(0, days.length - usedDays);
   const left=Math.max(0, totalTarget - totalDone);
-  const dailySug=daysLeft>0 ? Math.ceil(left/daysLeft) : 0;
   const reached=left<=0;
   // Update DOM
   const $=(id)=>document.getElementById(id);
@@ -10249,11 +10226,8 @@ function updateModalRemaining(phaseData, totalDone, totalTarget){
   if($('mr-done')){$('mr-done').textContent=(totalDone>=0?'+':'')+'$'+totalDone.toLocaleString('en-US');$('mr-done').style.color=totalDone>=0?'#9effd0':'#ff9ba4';}
   if($('mr-left')){$('mr-left').textContent=reached?'✓ ATTEINT':'$'+left.toLocaleString('en-US');}
   if($('mr-days-left'))$('mr-days-left').textContent=daysLeft;
-  if($('mr-daily-sug')){$('mr-daily-sug').textContent=reached?'—':(dailyS=>'$'+dailyS.toLocaleString('en-US'))(dailySug);}
   // Highlight reached
   document.querySelectorAll('.mr-cell.highlight').forEach(c=>c.classList.toggle('reached', reached));
-  const applyBtn=document.querySelector('.mr-apply');
-  if(applyBtn){applyBtn.disabled=reached||daysLeft===0;applyBtn.textContent=reached?'✓ OBJECTIF DÉJÀ ATTEINT':'↻ APPLIQUER LE DAILY SUGGÉRÉ ($'+dailySug+'/jour)';}
 }
 
 // ===== Per-account Rules of Engagement =====
@@ -10312,39 +10286,6 @@ function removeAccountRule(idx){
   renderAccountRules();
 }
 
-function applySuggestedDaily(){
-  if(!currentAccount)return;
-  const data=getUserData();
-  const phaseData=data.accounts[currentAccount][currentPhase];
-  const days=phaseData.days;
-  const totalDone=days.reduce((s,d)=>s+(parseFloat(d.pl)||0),0);
-  const totalTarget=currentPhase==='challenge'
-    ? phaseData.target
-    : ((typeof phaseData.phaseTotal==='number'&&phaseData.phaseTotal>0) ? phaseData.phaseTotal : (phaseData.target*days.length));
-  const usedDays=days.filter(d=>{const st=d.status||(d.validated?'validated':'');return st!=='' || (parseFloat(d.pl)||0)!==0;}).length;
-  const daysLeft=Math.max(0,days.length-usedDays);
-  const left=Math.max(0,totalTarget-totalDone);
-  if(daysLeft===0||left<=0)return;
-  const dailySug=Math.ceil(left/daysLeft);
-  if(currentPhase==='challenge'){
-    // Challenge: stocker dailyAim, NE PAS toucher au total
-    phaseData.dailyAim=dailySug;
-  }else{
-    // Funded: daily IS the target field, total auto = daily × days
-    phaseData.target=dailySug;
-  }
-  saveUserData(data);
-  // Refresh visible inputs
-  if(currentPhase==='challenge'){
-    document.getElementById('modal-target').value=phaseData.target;
-    document.getElementById('modal-daily').value=dailySug;
-  }else{
-    document.getElementById('modal-target').value=phaseData.target*days.length;
-    document.getElementById('modal-daily').value=phaseData.target;
-  }
-  renderDays();
-  renderAccounts();
-}
 document.getElementById('modal-target').addEventListener('input',e=>{
   if(!currentAccount)return;
   const data=getUserData();
@@ -10354,26 +10295,12 @@ document.getElementById('modal-target').addEventListener('input',e=>{
     // Challenge: total est la source UNIQUE
     phaseData.target=v||3000;
   }else{
-    // Funded: stocke le total dans phaseTotal (indépendant du daily)
+    // Funded: l'objectif global, pour tout le compte
     phaseData.phaseTotal=v||0;
   }
   saveUserData(data);
   renderDays();
-});
-document.getElementById('modal-daily').addEventListener('input',e=>{
-  if(!currentAccount)return;
-  const data=getUserData();
-  const phaseData=data.accounts[currentAccount][currentPhase];
-  const v=parseFloat(e.target.value)||0;
-  if(currentPhase==='challenge'){
-    // Challenge: daily aim perso, TOTAL inchangé
-    phaseData.dailyAim=v;
-  }else{
-    // Funded: daily indépendant — TOTAL inchangé
-    phaseData.target=v||250;
-  }
-  saveUserData(data);
-  renderDays();
+  renderAccounts();
 });
 // Apex buffer/payout editors — sync auto (payout = buffer + 1000 par défaut)
 document.getElementById('modal-buffer').addEventListener('input',e=>{
@@ -10431,28 +10358,9 @@ document.getElementById('modal-propfirm').addEventListener('change',e=>{
 // Days count stepper (Challenge & Funded) — adjustDaysCount(delta) adds/removes days
 // Auto-syncs with daily/total target inputs
 function syncTargetInputsAfterDaysChange(phaseData){
+  // L'objectif global ne suit pas le nombre de jours : il reste tel quel.
   const targetInput=document.getElementById('modal-target');
-  const dailyInput=document.getElementById('modal-daily');
-  const targetSub=document.getElementById('modal-target-sub');
-  const dailySub=document.getElementById('modal-daily-sub');
-  const days=phaseData.days.length;
-  if(currentPhase==='challenge'){
-    // Challenge: total fixe, daily = aim perso indépendant
-    if(targetInput)targetInput.value=phaseData.target;
-    if(dailyInput){
-      const defaultDaily=Math.round(phaseData.target/days);
-      dailyInput.value=(typeof phaseData.dailyAim==='number'&&phaseData.dailyAim>0)?phaseData.dailyAim:defaultDaily;
-    }
-    if(dailySub)dailySub.textContent='Cible perso $/jour — n\'affecte pas le total';
-  }else{
-    // Funded: total et daily sont indépendants — ne plus se modifier mutuellement
-    if(dailyInput)dailyInput.value=phaseData.target;
-    if(targetInput){
-      const phaseTotal=(typeof phaseData.phaseTotal==='number'&&phaseData.phaseTotal>0)?phaseData.phaseTotal:(phaseData.target*days);
-      targetInput.value=phaseTotal;
-    }
-    if(targetSub)targetSub.textContent='Total à atteindre — modifiable indépendamment';
-  }
+  if(targetInput)targetInput.value=objectifGlobal(phaseData,currentPhase);
 }
 function adjustDaysCount(delta){
   if(!currentAccount)return;
@@ -10460,6 +10368,7 @@ function adjustDaysCount(delta){
   const acc=data.accounts[currentAccount];
   const currentDays=acc[currentPhase].days;
   const currentCount=currentDays.length;
+  if(currentPhase==='funded'&&!(acc.funded.phaseTotal>0))acc.funded.phaseTotal=objectifGlobal(acc.funded,'funded');
   const newCount=Math.max(1,Math.min(60,currentCount+delta));
   if(newCount===currentCount)return;
   if(newCount>currentCount){
@@ -10507,7 +10416,7 @@ function quickAddAccount(phase){
     phase:phase,state:'active',size:size,
     propFirm:'—',
     challenge:{target:cTarget,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fTarget,days:Array(5).fill(0).map(()=>emptyDay())}
+    funded:{target:fTarget,phaseTotal:objectifFundedDefaut(size),days:Array(5).fill(0).map(()=>emptyDay())}
   };
   if(phase==='funded')data.hasFunded=true;
   if(phase==='challenge')data.hasChallenge=true;
@@ -16281,6 +16190,13 @@ function openPhase(phase){
 // (it became funded), `paidOut` marks one that produced a payout. Both
 // success-rate tables derive from this single register.
 function ensureAccountingShape(data){
+  Object.values(data.accounts||{}).forEach(function(a){
+    const f=a&&a.funded;
+    if(f&&!(typeof f.phaseTotal==='number'&&f.phaseTotal>0)){
+      const t=objectifGlobal(f,'funded');
+      if(t>0)f.phaseTotal=t;
+    }
+  });
   // Jalons de compte enregistres un week-end : ramenes au vendredi, jour de
   // marche. Ils etaient horodates a l'instant du clic, week-end compris.
   Object.values(data.accounts||{}).forEach(function(a){
@@ -23666,16 +23582,6 @@ function weekStartISO(){
   d.setDate(d.getDate()-dow);
   return isoDay(d);
 }
-function dailyObjectiveOf(acc){
-  const ph=acc.phase||'challenge';
-  const pd=acc[ph];
-  if(!pd)return 0;
-  if(ph==='funded')return Number(pd.target)||0;
-  if(typeof pd.dailyTarget==='number'&&pd.dailyTarget>0)return pd.dailyTarget;
-  if(typeof pd.dailyAim==='number'&&pd.dailyAim>0)return pd.dailyAim;
-  const n=(pd.days&&pd.days.length)||1;
-  return Math.round((Number(pd.target)||0)/n);
-}
 /* ─── La période que lit l'accueil ───────────────────────────────────────
    Trois blocs répondent à « combien » : les jalons du Suivi du jour, l'argent
    réel, et le flux. Sans borne, ils répondaient chacun sur un horizon
@@ -23942,7 +23848,7 @@ function renderHomeAccounts(active){
     const name=e[0],acc=e[1],ph=acc.phase||'challenge',pd=acc[ph]||{};
     const days=Array.isArray(pd.days)?pd.days:[];
     const done=days.reduce(function(a,d){return a+(parseFloat(d.pl)||0)},0);
-    const target=Number(pd.target)||0;
+    const target=objectifGlobal(pd,ph);
     const pctv=target>0?Math.max(0,Math.min(100,done/target*100)):0;
     const qual=days.filter(function(d){return (d.status||(d.validated?'validated':''))==='validated'}).length;
     return '<div class="hacc" onclick="openPhase(\''+ph+'\');openAccountPage(\''+name+'\')">'+
