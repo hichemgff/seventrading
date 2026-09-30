@@ -6167,8 +6167,15 @@ html.v2 .nav-foot{font-family:var(--v-sans)!important;font-size:11px!important;c
 @media(min-width:1200px){
   html.v2 .sidebar{transform:none!important;box-shadow:none!important}
   html.v2 .sidebar-scrim{display:none!important}
-  html.v2 .nav-burger{display:none!important}
-  html.v2 .view{padding-left:var(--v-side)}
+  /* Le bouton du menu reste la : il replie la barre au lieu d'ouvrir un tiroir. */
+  html.v2 .nav-burger{font-size:0!important}
+  html.v2 .nav-burger::before{content:'';width:16px;height:16px;background:var(--v-body);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Cpath d='M9 4v16'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2.5'/%3E%3Cpath d='M9 4v16'/%3E%3C/svg%3E") center/16px no-repeat}
+  html.v2 .nav-burger:hover::before{background:var(--v-ink)}
+  html.v2 .view{padding-left:var(--v-side);transition:padding-left .22s cubic-bezier(.4,0,.2,1)}
+  html.v2 .sidebar{transition:transform .22s cubic-bezier(.4,0,.2,1)!important}
+  html.v2.v2-side-off .sidebar{transform:translateX(-100%)!important}
+  html.v2.v2-side-off .view{padding-left:0}
 }
 
 /* ─── La page ─── */
@@ -6628,6 +6635,10 @@ html.v2 .onb2-foot{border-top:1px solid var(--v-line)!important;background:rgba(
   html.v2 .acc-life{margin-left:0!important;width:100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
   html.v2 .acc-life input{width:100%!important;min-width:0}
 }
+/* Le glyphe de recherche d'origine s'efface derriere le libelle du champ. */
+html.v2 .hud-status .hud-act{font-size:0!important}
+html.v2 .hud-status .hud-act::before{font-size:13px}
+html.v2 .hud-status .hud-act kbd{font-size:11px!important}
 
 </style>
 <script>
@@ -6641,6 +6652,7 @@ function jdDesign(v2){
   if(typeof jdV2Maj==='function')jdV2Maj();
 }
 (function(){var v2=jdDesignActif();document.documentElement.classList.toggle('v2',v2);
+  try{if(localStorage.getItem('jdSide')==='off')document.documentElement.classList.add('v2-side-off')}catch(e){}
   var f=document.getElementById('jd-v2-fonts');if(f)f.disabled=!v2})();
 </script>
 <!--/JD-V2-->
@@ -27967,6 +27979,36 @@ function jdV2Textes(v2){
   var ancien=jdV2Maj;
   jdV2Maj=function(){ancien();var v2=document.documentElement.classList.contains('v2');jdV2Textes(v2);jdCasse(v2)};
   jdV2Maj();
+})();
+
+/* ─── Le menu de gauche se replie sur un grand ecran ───
+   Le meme bouton ouvre le tiroir sur telephone et replie la barre fixe sur
+   ordinateur ; le choix est garde d'une visite a l'autre. Ctrl+B (⌘B) aussi. */
+function jdMenuFixe(){return document.documentElement.classList.contains('v2')&&window.innerWidth>=1200}
+function jdMenuReplier(off){
+  var r=document.documentElement;
+  if(off==null)off=!r.classList.contains('v2-side-off');
+  r.classList.toggle('v2-side-off',off);
+  try{localStorage.setItem('jdSide',off?'off':'on')}catch(e){}
+  syncBurger();
+  // Les graphiques et la carte se recalent sur la nouvelle largeur.
+  setTimeout(function(){window.dispatchEvent(new Event('resize'))},240);
+}
+(function(){
+  var basculer=toggleSidebar;
+  toggleSidebar=function(){if(jdMenuFixe())jdMenuReplier();else basculer()};
+  var synchro=syncBurger;
+  syncBurger=function(){
+    synchro();
+    var b=document.querySelector('.nav-burger');
+    if(b&&jdMenuFixe())b.title=document.documentElement.classList.contains('v2-side-off')?'Afficher le menu (Ctrl+B)':'Masquer le menu (Ctrl+B)';
+  };
+  document.addEventListener('keydown',function(e){
+    if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||(e.key||'').toLowerCase()!=='b'||!jdMenuFixe())return;
+    var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    e.preventDefault();jdMenuReplier();
+  });
+  syncBurger();
 })();
 </script>
 <!--/JD-V2-JS-->
