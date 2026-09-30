@@ -281,6 +281,10 @@ table.tbl{width:100%;border-collapse:collapse;font-family:'Rajdhani',sans-serif;
 .wiz-hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
 .wiz-type{display:flex!important;width:100%}
 .wiz-type .acc-seg-b{flex:1;padding:9px 0;cursor:pointer;text-align:center}
+.wiz-noms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-height:210px;overflow:auto}
+.wiz-noms:empty{display:none}
+.wiz-nb .wiz-pm{width:36px;height:36px;font-size:18px}
+.acc-dup{margin-left:auto;flex-shrink:0}
 .wiz-sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
 .wiz-sizes .onb-choice{padding:16px 8px;text-align:center;cursor:pointer}
 .wiz-sizes .onb-choice-val{font-size:17px}
@@ -7220,6 +7224,20 @@ html.v2 .section-title button[onclick="addAccount()"]:hover{color:#FFF1C4!import
 html.v2 .wiz-type{display:flex!important;width:100%}
 html.v2 .wiz-type .acc-seg-b{flex:1;height:34px;display:inline-flex!important;align-items:center;justify-content:center}
 
+/* Les champs de nombre et de date gardent leurs fleches et leur icone d'or,
+   posees par-dessus le verre du champ. */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
+  background-position:right 9px center,0 0!important;background-size:12px 30px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:28px!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23D4AF37' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
+  background-position:right 10px center,0 0!important;background-size:14px 14px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:30px!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23F3DC8A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+/* Les menus deroulants dessines par l'app gardent leur chevron d'or. */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) :is(select.target-config-input,select.wiz-in)[class][class]{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1 L5 5 L9 1' fill='none' stroke='%23D4AF37' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;
+  background-repeat:no-repeat,no-repeat!important;background-position:right 14px center,0 0!important;background-size:10px 6px,100% 100%!important;
+  background-color:rgba(12,12,14,.7)!important;padding-right:34px!important}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -7809,6 +7827,7 @@ function jdDesign(v2){
       <button class="acc-back" onclick="closeAccountPage()">← Retour</button>
       <div class="acc-page-title" id="acc-page-title">—</div>
       <div class="acc-life" id="acc-life"></div>
+      <button class="acc-back acc-dup" type="button" onclick="currentAccount&&dupliquerCompte(currentAccount)" title="Créer un ou plusieurs comptes identiques">⧉ Dupliquer</button>
     </div>
     <div id="account-page-host"></div>
   </div>
@@ -8257,7 +8276,7 @@ function jdDesign(v2){
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
       <div>
-        <div class="modal-title">NOUVEAU COMPTE</div>
+        <div class="modal-title" id="wiz-titre">NOUVEAU COMPTE</div>
         <div class="modal-sub" id="wiz-sub">Taille du compte</div>
       </div>
       <button class="modal-close" onclick="closeSizePicker()">×</button>
@@ -8283,9 +8302,16 @@ function jdDesign(v2){
       <div class="wiz-step" data-step="1">
         <div class="wiz-label">Prop firm</div>
         <select class="wiz-in" id="wiz-firm"></select>
-        <div class="wiz-label" style="margin-top:20px">Nom du compte</div>
+        <div class="wiz-label" style="margin-top:20px">Nombre de comptes</div>
+        <div class="wiz-stepper wiz-nb">
+          <button type="button" class="wiz-pm" onclick="wizNombre(-1)">−</button>
+          <div class="wiz-days"><span id="wiz-n-val">1</span><small id="wiz-n-u">compte</small></div>
+          <button type="button" class="wiz-pm" onclick="wizNombre(1)">+</button>
+        </div>
+        <div class="wiz-label" style="margin-top:20px" id="wiz-name-l">Nom du compte</div>
         <input class="wiz-in" type="text" id="wiz-name" autocomplete="off" placeholder="Ex: Apex 50K n°2"/>
-        <div class="wiz-hint">Laisse vide pour garder l'identifiant automatique.</div>
+        <div class="wiz-noms" id="wiz-noms"></div>
+        <div class="wiz-hint" id="wiz-name-h">Laisse vide pour garder l'identifiant automatique.</div>
       </div>
 
       <div class="wiz-step" data-step="2">
@@ -9861,7 +9887,7 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -9875,7 +9901,47 @@ function closeSizePicker(){
   pickedSize=0;
 }
 let wizStep=0;
-let wizState={type:'challenge',size:0,firm:'',name:'',cTarget:3000,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+let wizState={type:'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',cTarget:3000,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+const WIZ_MAX=10;
+// Plusieurs comptes identiques d'un coup : chacun recoit son propre nom.
+function wizNombre(delta){
+  wizReadStep();
+  wizState.n=Math.max(1,Math.min(WIZ_MAX,(wizState.n||1)+delta));
+  renderWiz();
+}
+function wizNomsHTML(){
+  const n=wizState.n||1, base=(wizState.name||'').trim();
+  let h='';
+  for(let i=1;i<n;i++){
+    const v=wizState.noms[i]||'';
+    h+='<input class="wiz-in" type="text" data-i="'+i+'" autocomplete="off" value="'+esc(v)+'" placeholder="'
+      +esc(base?base+' #'+(i+1):'Compte '+(i+1))+'"/>';
+  }
+  return h;
+}
+// Dupliquer un compte : l'assistant s'ouvre sur ses reglages, il ne reste
+// qu'a choisir combien de copies et leurs noms.
+function dupliquerCompte(name){
+  const d=getUserData(), a=d&&d.accounts[name]; if(!a)return;
+  addAccount();
+  const ph=a.phase||'challenge', size=Number(a.size)||TAILLE_DEFAUT;
+  wizState.type=ph==='funded'?'funded':'challenge';
+  wizApplySize(size);
+  wizState.src=name;
+  wizState.firm=a.propFirm&&a.propFirm!=='—'?a.propFirm:'';
+  wizState.name=(a.displayName||name)+' copie';
+  wizState.cTarget=Number((a.challenge||{}).target)||CIBLE_CHALLENGE_DEFAUT;
+  wizState.fTarget=Number((a.funded||{}).phaseTotal)||objectifFundedDefaut(size);
+  wizState.days=Math.max(1,Number((a.challenge||{}).daysCount)||5);
+  if(a.clipSize!=null)wizState.clip=Number(a.clipSize)||wizState.clip;
+  if(a.drawdown!=null)wizState.dd=Number(a.drawdown)||wizState.dd;
+  if(a.dailyLoss!=null)wizState.dll=Number(a.dailyLoss)||wizState.dll;
+  pickedSize=size;
+  document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.toggle('selected',Number(c.dataset.val)===size));
+  if(!document.querySelector('#size-picker-choices .onb-choice.selected'))document.getElementById('wiz-size-custom').value=size;
+  wizStep=1;
+  renderWiz();
+}
 const WIZ_TITLES=['Type & taille','Prop firm & nom','Objectif total challenge','Rules of engagement'];
 // Un compte funded se cree aussi directement : l'objectif devient celui du payout,
 // calcule sur l'ensemble du compte.
@@ -9889,6 +9955,16 @@ function wizType(t){
 function renderWiz(){
   document.querySelectorAll('.wiz-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step,10)===wizStep));
   const titre=wizStep===2?(wizFunded()?'Objectif de payout':'Objectif total challenge'):WIZ_TITLES[wizStep];
+  const nb=wizState.n||1;
+  document.getElementById('wiz-titre').textContent=wizState.src?'Dupliquer '+wizState.src:'Nouveau compte';
+  document.getElementById('wiz-n-val').textContent=nb;
+  document.getElementById('wiz-n-u').textContent=nb>1?'comptes':'compte';
+  document.getElementById('wiz-name-l').textContent=nb>1?'Noms des comptes':'Nom du compte';
+  document.getElementById('wiz-name-h').textContent=nb>1
+    ?'Mêmes réglages pour les '+nb+' comptes, chacun avec son nom. Un champ vide reprend le nom proposé.'
+    :'Laisse vide pour garder l\'identifiant automatique.';
+  const hn=document.getElementById('wiz-noms');
+  if(hn&&!hn.contains(document.activeElement))hn.innerHTML=wizNomsHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
   document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
   document.getElementById('wiz-type-hint').textContent=wizFunded()
@@ -9900,7 +9976,7 @@ function renderWiz(){
     :'Montant à atteindre pour valider l\'évaluation.';
   document.getElementById('wiz-fill').style.width=Math.round((wizStep+1)/WIZ_TITLES.length*100)+'%';
   document.getElementById('wiz-back').style.visibility=wizStep===0?'hidden':'visible';
-  document.getElementById('size-picker-confirm').textContent=wizStep===WIZ_TITLES.length-1?'CRÉER LE COMPTE':'SUIVANT →';
+  document.getElementById('size-picker-confirm').textContent=wizStep===WIZ_TITLES.length-1?(nb>1?'CRÉER LES '+nb+' COMPTES':'CRÉER LE COMPTE'):'SUIVANT →';
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v};
   tvFirmeMenu('wiz-firm',wizState.firm);
   set('wiz-name',wizState.name);
@@ -9931,6 +10007,7 @@ function wizReadStep(){
     const f=val('wiz-firm').trim(), Bf=tvFirme(f);
     wizState.firm=Bf?Bf.nom:f;
     wizState.name=val('wiz-name').trim();
+    document.querySelectorAll('#wiz-noms input').forEach(i=>{wizState.noms[+i.dataset.i]=i.value.trim()});
   }
   if(wizStep===2){
     const v=parseFloat(val('wiz-ctarget'))||0;
@@ -9973,32 +10050,53 @@ function createAccountFromWizard(){
     .map(n=>parseInt(n.split('-')[1]))
     .filter(n=>!isNaN(n))
     .sort((a,b)=>a-b);
-  const next=existingNums.length?existingNums[existingNums.length-1]+1:1;
-  const id='ACC-'+String(next).padStart(2,'0')+suffix;
+  let next=existingNums.length?existingNums[existingNums.length-1]+1:1;
   const money=v=>'$'+Number(v||0).toLocaleString('en-US');
-  data.accounts[id]={
-    phase:phase,state:'active',size:wizState.size,
-    createdAt:new Date().toISOString(),
-    propFirm:wizState.firm||'—',
-    displayName:wizState.name||'',
-    drawdown:wizState.dd,
-    dailyLoss:wizState.dll,
-    clipSize:wizState.clip,
-    rules:[
-      {label:'CLIP SIZE',value:String(wizState.clip),desc:'contrats max par trade',kind:'clip'},
-      {label:'DRAWDOWN',value:money(wizState.dd),desc:'perte totale tolérée',kind:'danger'},
-      {label:'DAILY LOSS LIMIT',value:money(wizState.dll),desc:'stop trading si atteint',kind:'danger'}
-    ],
-    challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
-               days:Array(wizState.days).fill(0).map(()=>emptyDay())},
-    funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:phase==='funded'&&wizState.fTarget>0?wizState.fTarget:objectifFundedDefaut(wizState.size),
-            days:Array(5).fill(0).map(()=>emptyDay())}
-  };
+  // Le compte duplique transmet aussi ses reglages hors assistant.
+  const src=wizState.src?data.accounts[wizState.src]:null;
+  const nb=Math.max(1,Math.min(WIZ_MAX,wizState.n||1)), base=(wizState.name||'').trim();
+  for(let i=0;i<nb;i++){
+    let id='ACC-'+String(next).padStart(2,'0')+suffix;
+    while(data.accounts[id]){next++;id='ACC-'+String(next).padStart(2,'0')+suffix}
+    next++;
+    const nom=i===0?base:((wizState.noms[i]||'').trim()||(base?base+' #'+(i+1):''));
+    const acc={
+      phase:phase,state:'active',size:wizState.size,
+      createdAt:new Date().toISOString(),
+      propFirm:wizState.firm||'—',
+      displayName:nom,
+      drawdown:wizState.dd,
+      dailyLoss:wizState.dll,
+      clipSize:wizState.clip,
+      rules:[
+        {label:'CLIP SIZE',value:String(wizState.clip),desc:'contrats max par trade',kind:'clip'},
+        {label:'DRAWDOWN',value:money(wizState.dd),desc:'perte totale tolérée',kind:'danger'},
+        {label:'DAILY LOSS LIMIT',value:money(wizState.dll),desc:'stop trading si atteint',kind:'danger'}
+      ],
+      challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
+                 days:Array(wizState.days).fill(0).map(()=>emptyDay())},
+      funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:phase==='funded'&&wizState.fTarget>0?wizState.fTarget:objectifFundedDefaut(wizState.size),
+              days:Array(5).fill(0).map(()=>emptyDay())}
+    };
+    if(src){
+      // Les regles ajoutees a la main suivent ; les trois de base prennent les valeurs saisies.
+      if(Array.isArray(src.rules)){
+        const std=['CLIP SIZE','DRAWDOWN','DAILY LOSS LIMIT'];
+        acc.rules=acc.rules.concat(src.rules.filter(r=>r&&std.indexOf(String(r.label||'').toUpperCase())<0).map(r=>Object.assign({},r)));
+      }
+      ['apexBuffer','apexPayout'].forEach(k=>{if(src[k]!=null)acc[k]=src[k]});
+      if(src.funded&&src.funded.target!=null)acc.funded.target=src.funded.target;
+      if(src.challenge&&src.challenge.dailyTarget!=null)acc.challenge.dailyTarget=src.challenge.dailyTarget;
+    }
+    data.accounts[id]=acc;
+  }
   if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
+  wizState.src='';
   // Le compte cree s'affiche dans sa phase.
   applyPhase(phase);
+  if(currentView==='account')switchView('dashboard');
 }
 function removeAccount(name){
   if(!confirm('Supprimer '+name+' ? Toutes ses données seront perdues.'))return;
