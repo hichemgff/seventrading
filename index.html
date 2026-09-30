@@ -6861,6 +6861,233 @@ html:not(.v2) .v2-lu{display:none}
 
 html.v2 [data-v2-odo]{white-space:nowrap!important;font-variant-numeric:tabular-nums}
 
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LE GRAND NIVEAU
+   Cartes holographiques, or liquide, taureau en relief, tresor en lingots,
+   aurore reactive, bandeau des marches, courbe de carriere, moment de
+   verite, calendrier en relief, titres a la plume, ile dynamique.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Cartes holographiques ─── */
+html.v2 .account-card{--hx:50%;--hy:50%;--ha:0}
+html.v2 .v2-holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;overflow:hidden}
+html.v2 .v2-holo::before,html.v2 .v2-holo::after{content:'';position:absolute;inset:0;border-radius:inherit;transition:opacity .35s}
+/* Le film irise : il glisse avec la main. */
+html.v2 .v2-holo::before{mix-blend-mode:color-dodge;opacity:calc(.07 + var(--ha) * .26);background-size:260% 260%;background-position:var(--hx) var(--hy);
+  background-image:linear-gradient(115deg,transparent 18%,rgba(255,80,170,.55) 30%,rgba(80,255,230,.5) 39%,rgba(255,236,90,.55) 48%,rgba(90,140,255,.5) 57%,rgba(255,80,170,.45) 66%,transparent 80%)}
+/* Le reflet : une lumiere blanche sous le curseur, et un grain d'etincelles. */
+html.v2 .v2-holo::after{mix-blend-mode:overlay;opacity:calc(var(--ha) * .9);
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.32),transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -6.2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Payee : l'or holographique. */
+html.v2 .account-card.v2-paye .v2-holo::before{opacity:calc(.16 + var(--ha) * .32);
+  background-image:linear-gradient(115deg,transparent 12%,rgba(255,246,213,.7) 26%,rgba(212,175,55,.75) 36%,rgba(255,214,120,.8) 46%,rgba(138,102,20,.7) 56%,rgba(255,240,190,.75) 66%,transparent 84%)}
+html.v2 .account-card.v2-paye{border-color:rgba(212,175,55,.45)!important}
+html.v2 .account-card.v2-paye .acc-balance{background:linear-gradient(180deg,#FFF6D5,#E9C75F 55%,#B38A22);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* Validee : un film vert d'eau. */
+html.v2 .account-card.passed:not(.v2-paye) .v2-holo::before{
+  background-image:linear-gradient(115deg,transparent 18%,rgba(47,203,110,.5) 32%,rgba(120,255,220,.5) 44%,rgba(212,175,55,.45) 55%,rgba(47,203,110,.45) 66%,transparent 80%)}
+/* Cramee : un metal brule, sans film. */
+html.v2 .account-card.blown .v2-holo::before{opacity:0}
+html.v2 .account-card.blown .v2-holo{background:radial-gradient(130% 80% at 50% 115%,rgba(255,96,40,.13),transparent 60%),
+  radial-gradient(90% 60% at 100% 0%,rgba(0,0,0,.45),transparent 70%),radial-gradient(90% 60% at 0% 100%,rgba(0,0,0,.35),transparent 70%)}
+html.v2 .account-card.blown .v2-holo::after{mix-blend-mode:multiply;opacity:.55;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.v2 .account-card.blown .acc-balance{color:#8f8f8f!important}
+html.v2.v2-calme .v2-holo::before{opacity:.08}
+
+/* ─── 2. L'or liquide ─── */
+.v2-liquide{position:fixed;inset:0;width:100vw;height:100vh;z-index:900;pointer-events:none;display:none}
+.v2-liquide.on{display:block}
+
+/* ─── 3. Le taureau en relief ─── */
+html:not(.v2) .v2-taureau,html.v2 .v2-taureau-ok .login-seal{display:none!important}
+html.v2 .v2-taureau{position:relative;width:92px;height:92px;margin:0 auto 18px;perspective:700px}
+html.v2 .v2-taureau-b{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--trx,0deg)) rotateY(var(--try,0deg));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+html.v2 .v2-taureau-b > svg,html.v2 .v2-taureau-b > i{position:absolute;inset:0;width:100%;height:100%}
+html.v2 .v2-taureau-b > i{-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;transform:translateZ(8.6px);
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 45%,rgba(255,236,170,.6) 52%,transparent 64%);background-size:280% 100%;mix-blend-mode:overlay;animation:v2-studio 3.6s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes v2-studio{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+html.v2 .v2-taureau::after{content:'';position:absolute;left:10%;right:10%;bottom:-14px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,175,55,.35),transparent);filter:blur(4px)}
+.v2-charge{position:fixed;z-index:950;pointer-events:none;transform-style:preserve-3d;perspective:600px}
+.v2-charge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 24px rgba(212,175,55,.8))}
+@keyframes v2-charge{0%{transform:translateZ(0) scale(1);opacity:1;filter:blur(0)}55%{opacity:1}100%{transform:translateZ(420px) scale(9);opacity:0;filter:blur(6px)}}
+
+/* ─── 4. Le tresor ─── */
+html:not(.v2) .v2-tresor-t,html:not(.v2) .v2-tresor{display:none!important}
+html.v2 .v2-tresor{position:relative;height:360px;border-radius:var(--v-r-xl);overflow:hidden;border:1px solid var(--v-line);margin-bottom:8px;
+  background:radial-gradient(70% 90% at 50% 100%,rgba(212,175,55,.10),transparent 60%),radial-gradient(60% 60% at 50% 0%,rgba(255,255,255,.03),transparent 70%),#070707;cursor:default}
+html.v2 .v2-tresor canvas{display:block;width:100%!important;height:100%!important}
+html.v2 .v2-tresor-l{position:absolute;left:22px;top:18px;pointer-events:none}
+html.v2 .v2-tresor-l b{display:block;font-size:13px;font-weight:500;color:var(--v-body)}
+html.v2 .v2-tresor-l span{display:block;margin-top:6px;font-size:30px;font-weight:600;letter-spacing:-.035em!important;
+  background:linear-gradient(180deg,#FFF6D5,#E9C75F 55%,#B38A22);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html.v2 .v2-tresor-l em{display:block;font-style:normal;margin-top:4px;font-size:12.5px;color:var(--v-mute)}
+html.v2 .v2-tresor-h{position:absolute;right:18px;bottom:14px;font-size:12px;color:var(--v-mute);pointer-events:none}
+html.v2 .v2-tresor-v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--v-mute);font-size:14px;pointer-events:none}
+html.v2 .v2-bulle{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));padding:9px 12px;border-radius:10px;white-space:nowrap;
+  background:rgba(10,10,10,.92);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 30px -10px rgba(0,0,0,.9)!important;backdrop-filter:blur(8px);opacity:0;transition:opacity .15s}
+html.v2 .v2-bulle.on{opacity:1}
+html.v2 .v2-bulle b{display:block;font-size:15px;font-weight:600;color:#F6E3A1}
+html.v2 .v2-bulle span{display:block;font-size:12px;color:var(--v-body);margin-top:2px}
+@media(max-width:700px){html.v2 .v2-tresor{height:270px}html.v2 .v2-tresor-l span{font-size:22px}}
+
+/* ─── 5. L'aurore qui suit la journee ─── */
+@property --a1{syntax:'<color>';inherits:true;initial-value:rgba(212,175,55,.16)}
+@property --a2{syntax:'<color>';inherits:true;initial-value:rgba(168,111,27,.14)}
+@property --a3{syntax:'<color>';inherits:true;initial-value:rgba(243,220,138,.08)}
+.v2-aurore{position:fixed;inset:-15%;z-index:0;pointer-events:none;transition:--a1 2.4s,--a2 2.4s,--a3 2.4s;filter:blur(40px)}
+html:not(.v2) .v2-aurore{display:none}
+.v2-aurore i{position:absolute;border-radius:50%;display:block}
+.v2-aurore i:nth-child(1){width:55vw;height:40vw;left:5vw;top:-8vw;background:radial-gradient(closest-side,var(--a1),transparent);animation:v2-au1 38s ease-in-out infinite alternate}
+.v2-aurore i:nth-child(2){width:45vw;height:45vw;right:-4vw;top:20vh;background:radial-gradient(closest-side,var(--a2),transparent);animation:v2-au2 46s ease-in-out infinite alternate}
+.v2-aurore i:nth-child(3){width:70vw;height:36vw;left:18vw;bottom:-14vw;background:radial-gradient(closest-side,var(--a3),transparent);animation:v2-au3 54s ease-in-out infinite alternate}
+@keyframes v2-au1{to{transform:translate3d(12vw,8vh,0) scale(1.2)}}
+@keyframes v2-au2{to{transform:translate3d(-14vw,-8vh,0) scale(1.25)}}
+@keyframes v2-au3{to{transform:translate3d(-9vw,-10vh,0) scale(1.15)}}
+.v2-aurore.vert{--a1:rgba(47,203,110,.15);--a2:rgba(212,175,55,.12);--a3:rgba(47,203,110,.08)}
+.v2-aurore.rouge{--a1:rgba(242,85,90,.15);--a2:rgba(120,20,24,.2);--a3:rgba(242,85,90,.07)}
+html.v2.v2-calme .v2-aurore i{animation:none}
+html.v2 .container{position:relative;z-index:1}
+
+/* ─── 6. Le bandeau des marches ─── */
+html.v2{--v2-tick:0px}
+html.v2.v2-a-tick{--v2-tick:30px}
+.v2-tick{display:none}
+html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-index:99;height:30px;overflow:hidden;
+  background:rgba(7,7,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--v-line);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent)}
+html.v2 .v2-tick-r{display:inline-flex;height:30px;align-items:center;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
+html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
+@keyframes v2-defile{to{transform:translate3d(-50%,0,0)}}
+html.v2 .v2-tk{display:inline-flex;align-items:center;gap:7px;padding:0 18px;font-family:var(--v-mono);font-size:12px;color:var(--v-body);border-right:1px solid var(--v-line);cursor:pointer;height:30px;transition:background .3s}
+html.v2 .v2-tk:hover{background:rgba(255,255,255,.04)}
+html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px}
+html.v2 .v2-tk .up{color:var(--v-green)}
+html.v2 .v2-tk .down{color:var(--v-red)}
+html.v2 .v2-tk.net b{color:#F6E3A1}
+html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
+html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
+@keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{background:transparent}}
+@keyframes v2-fld{0%{background:rgba(242,85,90,.35)}100%{background:transparent}}
+html.v2.v2-calme .v2-tick-r{animation-duration:calc(var(--dur,60s) * 3)}
+html.v2 .sidebar{top:calc(var(--bar-h) + var(--v2-tick))!important}
+html.v2 .sidebar-scrim{inset:calc(var(--bar-h) + var(--v2-tick)) 0 0 0!important}
+
+/* ─── 7. La courbe de la carriere, dans le bandeau d'accueil ─── */
+html.v2 .v2-carriere{position:absolute;left:0;right:0;bottom:0;height:78%;z-index:-1;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 55%);mask:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.25) 22%,#000 55%)}
+html.v2 .v2-carriere svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+html.v2 .v2-carriere .ligne{fill:none;stroke:url(#v2-cg);stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(212,175,55,.7));
+  stroke-dasharray:1;stroke-dashoffset:1;animation:v2-trace-c 2.6s cubic-bezier(.16,1,.3,1) .3s forwards}
+html.v2 .v2-carriere .aire{fill:url(#v2-ca);opacity:0;animation:v2-voile 1.6s ease-out 1.4s forwards}
+@keyframes v2-trace-c{to{stroke-dashoffset:0}}
+html.v2 .v2-etoile{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;opacity:0;animation:v2-etoile-in .6s cubic-bezier(.34,1.4,.64,1) forwards,v2-scint 2.8s ease-in-out infinite;
+  animation-delay:calc(1s + var(--d) * 1.6s),calc(1.6s + var(--d) * 1.6s)}
+html.v2 .v2-etoile::before,html.v2 .v2-etoile::after{content:'';position:absolute;left:50%;top:50%;background:#FFF6D5;border-radius:2px;transform:translate(-50%,-50%);
+  box-shadow:0 0 8px #F6E3A1,0 0 16px rgba(212,175,55,.8)!important}
+html.v2 .v2-etoile::before{width:2px;height:10px}
+html.v2 .v2-etoile::after{width:10px;height:2px}
+@keyframes v2-etoile-in{from{opacity:0;transform:scale(0) rotate(-45deg)}to{opacity:1;transform:none}}
+@keyframes v2-scint{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8)}}
+html.v2.v2-calme .v2-carriere .ligne{animation:none;stroke-dashoffset:0}
+html.v2.v2-calme .v2-carriere .aire,html.v2.v2-calme .v2-etoile{animation:none;opacity:1}
+
+/* ─── 8. Le moment de verite ─── */
+.v2-verite{position:fixed;inset:0;z-index:800;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);cursor:pointer}
+html.v2 .v2-verite.on{display:flex;animation:v2-voile .25s ease-out}
+.v2-verite-b{text-align:center;padding:24px;max-width:620px;width:100%}
+.v2-verite-q{font-family:var(--v-mono);font-size:13px;color:var(--v-body);opacity:0;animation:v2-titre .6s cubic-bezier(.16,1,.3,1) .05s forwards}
+.v2-verite-v{font-family:var(--v-sans);font-size:clamp(64px,13vw,128px);font-weight:700;letter-spacing:-.06em!important;line-height:1;margin:14px 0 8px;
+  opacity:0;animation:v2-choc .7s cubic-bezier(.2,1.4,.4,1) .2s forwards}
+.v2-verite-v.up{color:var(--v-green);text-shadow:0 0 60px rgba(47,203,110,.45)!important}
+.v2-verite-v.down{color:var(--v-red);text-shadow:0 0 60px rgba(242,85,90,.45)!important}
+.v2-verite-v.zero{color:var(--v-ink)}
+@keyframes v2-choc{0%{opacity:0;transform:scale(2.4);filter:blur(14px)}70%{opacity:1;transform:scale(.96);filter:blur(0)}100%{opacity:1;transform:none}}
+.v2-verite-s{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:120px;margin:28px auto 8px;max-width:420px}
+.v2-verite-s div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.v2-verite-s i{display:block;width:100%;border-radius:6px 6px 2px 2px;transform-origin:50% 100%;transform:scaleY(0);animation:v2-barre .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.75s + var(--k) * .09s)}
+.v2-verite-s i.up{background:linear-gradient(180deg,#7BE3A6,#2FCB6E)}
+.v2-verite-s i.down{background:linear-gradient(180deg,#F2555A,#8a1c20)}
+.v2-verite-s i.vide{background:#1f1f1f}
+.v2-verite-s div.ici i{box-shadow:0 0 0 2px #F6E3A1,0 0 24px rgba(212,175,55,.6)!important}
+.v2-verite-s em{font-style:normal;font-size:11px;color:var(--v-mute);font-family:var(--v-mono)}
+.v2-verite-s div.ici em{color:#F6E3A1}
+@keyframes v2-barre{to{transform:none}}
+.v2-verite-t{font-size:13px;color:var(--v-body);opacity:0;animation:v2-titre .6s ease-out 1.3s forwards}
+.v2-verite-t b{color:var(--v-ink);font-weight:600}
+.v2-verite-d{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;border-radius:9999px;font-size:14px;font-weight:600;opacity:0;
+  animation:v2-pose .55s cubic-bezier(.16,1,.3,1) 1.55s forwards}
+.v2-verite-d.ok{color:#04210f;background:linear-gradient(180deg,#7BE3A6,#2FCB6E)}
+.v2-verite-d.ko{color:#fff;background:linear-gradient(180deg,#F2555A,#b3262b)}
+.v2-verite-d.mi{color:#1a1203;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
+.v2-verite-f{margin-top:20px;font-size:11.5px;color:var(--v-mute);opacity:0;animation:v2-voile .5s ease-out 2s forwards}
+
+/* ─── 9. Le calendrier en relief ─── */
+html.v2 .v2-relief-b{margin-left:6px}
+html:not(.v2) .v2-relief-b{display:none}
+html.v2 .v2-relief-b.on{background:var(--v-gold-soft)!important;color:var(--v-gold-lit)!important;border-color:var(--v-gold-line)!important}
+html.v2 .v2-relief > .container{perspective:1600px;perspective-origin:50% 30%}
+html.v2 .v2-relief .cal-wrap{margin:30px 0 60px}
+html.v2 .v2-relief .cal-wrap{transform:rotateX(52deg) rotateZ(calc(-24deg + var(--rz,0deg))) scale(.86)!important;transform-style:preserve-3d;transform-origin:50% 60%;
+  transition:transform .9s cubic-bezier(.16,1,.3,1)!important;animation:none!important;overflow:visible!important;box-shadow:0 60px 80px -40px rgba(0,0,0,.9)!important}
+html.v2 .v2-relief .cal-row,html.v2 .v2-relief #cal-grid,html.v2 .v2-relief .cal-d{transform-style:preserve-3d}
+html.v2 .v2-relief .cal-d{overflow:visible!important;position:relative}
+html.v2 .v2-relief .cal-d .cal-b,html.v2 .v2-relief .cal-d .cal-m{visibility:hidden}
+html.v2 .v2-tour{display:none}
+html.v2 .v2-relief .v2-tour{display:block;position:absolute;left:50%;top:58%;width:34px;height:34px;margin:-17px 0 0 -17px;transform-style:preserve-3d;pointer-events:none}
+html.v2 .v2-tour i{position:absolute;display:block;transform-origin:0 0}
+html.v2 .v2-tour .h{left:0;top:0;width:34px;height:34px;transform:translateZ(var(--h));border-radius:2px}
+html.v2 .v2-relief .v2-tour{animation:v2-pousse .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k) * 40ms);transform-origin:50% 50%}
+@keyframes v2-pousse{from{transform:scale3d(1,1,0)}to{transform:none}}
+html.v2 .v2-tour .f{left:0;top:34px;width:34px;height:var(--h);transform:rotateX(90deg);transform-origin:0 0}
+html.v2 .v2-tour .c{left:34px;top:0;width:var(--h);height:34px;transform:rotateY(-90deg);transform-origin:0 0}
+html.v2 .v2-tour.up .h{background:linear-gradient(135deg,#9ff0c2,#2FCB6E);box-shadow:0 0 18px rgba(47,203,110,.55)!important}
+html.v2 .v2-tour.up .f{background:linear-gradient(180deg,#26a95a,#0f5a2e)}
+html.v2 .v2-tour.up .c{background:linear-gradient(90deg,#1c8a49,#0c4424)}
+html.v2 .v2-tour.down .h{background:radial-gradient(circle at 50% 50%,#3a0b0d,#F2555A 140%);box-shadow:inset 0 0 calc(4px + var(--p) * 18px) rgba(0,0,0,.95),0 0 14px rgba(242,85,90,.45)!important}
+html.v2 .v2-tour.down .f,html.v2 .v2-tour.down .c{display:none}
+@keyframes v2-monte-t{from{transform:translateZ(0)}to{transform:translateZ(var(--h))}}
+html.v2 .v2-relief .cal-d:hover .v2-tour .h{filter:brightness(1.35)}
+
+/* ─── 10. Les titres a la plume d'or, les chiffres qui prennent du poids ─── */
+html.v2 .v2-plume{animation:v2-plume 1.1s cubic-bezier(.65,0,.35,1) both}
+@keyframes v2-plume{0%{clip-path:inset(-20% 100% -20% 0);filter:drop-shadow(0 0 0 rgba(212,175,55,0))}
+  60%{filter:drop-shadow(0 0 10px rgba(246,227,161,.7))}100%{clip-path:inset(-20% -2% -20% 0);filter:drop-shadow(0 0 0 rgba(212,175,55,0))}}
+html.v2 .v2-st :is(.kpi-val,.metric-value,.hacc-pl,.acc-balance,.hobj-v,.mapx-b-n b,.fc-h-bal){animation:v2-poids 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 38ms + 120ms)}
+@keyframes v2-poids{from{font-weight:200;letter-spacing:.02em}to{font-weight:600}}
+html.v2.v2-calme .v2-plume,html.v2.v2-calme .v2-st *{animation:none!important}
+
+/* ─── 11. L'ile dynamique ─── */
+html.v2 .v2-save{display:none!important}
+.v2-ile{position:fixed;left:50%;top:14px;z-index:620;height:36px;width:36px;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;overflow:hidden;
+  border-radius:9999px;background:#000;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px -8px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.6)!important;
+  transition:width .55s cubic-bezier(.34,1.35,.64,1),height .45s cubic-bezier(.34,1.35,.64,1),transform .45s cubic-bezier(.34,1.35,.64,1),opacity .25s}
+html:not(.v2) .v2-ile{display:none}
+.v2-ile.on{opacity:1;transform:translateX(-50%) scale(1)}
+.v2-ile-in{position:absolute;left:0;top:0;height:36px;display:flex;align-items:center;gap:10px;padding:0 16px 0 7px;white-space:nowrap;opacity:0;transition:opacity .2s .12s}
+.v2-ile.on .v2-ile-in{opacity:1}
+.v2-ile-in i{width:24px;height:24px;border-radius:50%;flex:0 0 24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#1a1203;
+  background:radial-gradient(circle at 30% 25%,#FFF6D5,#D4AF37 60%,#8A6614)}
+.v2-ile-in i.ok{background:radial-gradient(circle at 30% 25%,#c9f7dc,#2FCB6E 60%,#11683a);color:#04210f}
+.v2-ile-in i.ko{background:radial-gradient(circle at 30% 25%,#ffc0c2,#F2555A 60%,#8a1c20);color:#fff}
+.v2-ile-in i.tourne{background:conic-gradient(#D4AF37,transparent 70%);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px);animation:v2-tourne .8s linear infinite}
+@keyframes v2-tourne{to{transform:rotate(360deg)}}
+.v2-ile-in b{font-family:var(--v-sans);font-size:13px;font-weight:600;color:#ededed}
+.v2-ile-in span{font-family:var(--v-sans);font-size:12.5px;color:#8f8f8f}
+@media(max-width:860px){.v2-ile{top:calc(var(--bar-h) + var(--v2-tick) + 10px)}}
+
+/* ─── Sur telephone : la courbe reste sous le texte, le relief tient dans l'ecran ─── */
+@media(max-width:700px){
+  html.v2 .v2-carriere{height:42%;opacity:.55}
+  html.v2 .v2-etoile{transform:scale(.7)}
+  html.v2 .v2-relief .cal-wrap{transform:rotateX(48deg) rotateZ(calc(-12deg + var(--rz,0deg))) scale(.8)!important;transform-origin:50% 50%;margin:0 0 20px}
+  html.v2 .v2-relief .v2-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
+  html.v2 .v2-relief .v2-tour .h{width:22px;height:22px}
+  html.v2 .v2-relief .v2-tour .f{top:22px;width:22px}
+  html.v2 .v2-relief .v2-tour .c{left:22px;height:22px}
+}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -28366,7 +28593,7 @@ function jdMenuReplier(off){
     if(arme&&Date.now()-arme<1500){
       var a=ALLER.filter(function(x){return x[0]===k})[0];
       desarme();
-      if(a){e.preventDefault();a[2]()}
+      if(a){e.preventDefault();(window.jdTransition||function(f){f()})(a[2])}
       return;
     }
     if(k==='g'&&!e.shiftKey){arme=Date.now();puce.classList.add('on');setTimeout(function(){if(arme&&Date.now()-arme>=1450)desarme()},1500)}
@@ -28523,6 +28750,574 @@ function jdMenuReplier(off){
   window.addEventListener('scroll',function(){if(!rl)rl=requestAnimationFrame(mesure)},{passive:true});
   var sw2=window.switchView;window.switchView=function(){var r=sw2.apply(this,arguments);requestAnimationFrame(mesure);return r};
 
+})();
+
+/* ═══ JEDUSOR V2 — LE GRAND NIVEAU ═══
+   Onze pieces, toutes branchees sur les vraies donnees. Chacune s'efface
+   dans l'ancien design, et ce qui bouge s'arrete en « Animations reduites ». */
+(function(){
+  var R=document.documentElement;
+  function v2(){return R.classList.contains('v2')}
+  function actif(){return v2()&&!R.classList.contains('v2-calme')}
+  function D(){try{return ensureAccountingShape(getUserData()||{accounts:{}})}catch(e){return {accounts:{},accounting:{payouts:[],expenses:[]}}}}
+  function argent(v){var s=Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'−$':'$')+s}
+  function signe(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function aujourd(){try{return todayISO()}catch(e){return new Date().toISOString().slice(0,10)}}
+  // Le P&L des seances d'un jour, tous comptes confondus.
+  function plDuJour(d,iso){
+    var t=0,n=0;
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];['challenge','funded'].forEach(function(ph){
+      var pd=a&&a[ph];if(!pd||!Array.isArray(pd.days))return;
+      pd.days.forEach(function(j){if(String(j.date||'').slice(0,10)===iso){t+=parseFloat(j.pl)||0;n++}});
+    })});
+    return {pl:t,n:n};
+  }
+
+  /* ══ 11. L'ile dynamique : une pastille qui s'etire pour dire les choses ══ */
+  var ile=document.createElement('div');ile.className='v2-ile';ile.innerHTML='<div class="v2-ile-in"><i></i><b></b><span></span></div>';
+  document.body.appendChild(ile);
+  var tIle=0;
+  function ileDire(ic,genre,titre,sous,duree){
+    if(!v2())return;
+    var inn=ile.firstChild,i=inn.querySelector('i');
+    i.className=genre||'';i.textContent=genre==='tourne'?'':ic;
+    inn.querySelector('b').textContent=titre;inn.querySelector('span').textContent=sous||'';
+    ile.classList.add('on');
+    requestAnimationFrame(function(){ile.style.width=Math.ceil(inn.scrollWidth+2)+'px'});
+    clearTimeout(tIle);
+    if(duree!==0)tIle=setTimeout(ileFermer,duree||2600);
+  }
+  function ileFermer(){ile.style.width='36px';ile.classList.remove('on')}
+  window.jdIle=ileDire;
+  // L'enregistrement passe par l'ile.
+  var interagi=false;['pointerdown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){interagi=true},{capture:true,passive:true})});
+  (function(){
+    var o=window.saveUserData;if(typeof o!=='function'||o._v5)return;
+    var w=function(){
+      var r;
+      if(interagi)ileDire('','tourne','Enregistrement…','',0);
+      try{r=o.apply(this,arguments)}catch(e){if(interagi)ileDire('!','ko','Échec de l\'enregistrement','',4200);throw e}
+      Promise.resolve(r).then(function(){if(interagi)ileDire('✓','ok','Enregistré','',1500)},function(){if(interagi)ileDire('!','ko','Échec de l\'enregistrement','',4200)});
+      return r;
+    };
+    w._v5=true;w._v2=true;window.saveUserData=w;
+  })();
+  function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||n}
+  function guette(nom,test,dire){
+    var f=window[nom];if(typeof f!=='function')return;
+    window[nom]=function(n){
+      var avant=test(n),r=f.apply(this,arguments);
+      Promise.resolve(r).then(function(){if(test(n)&&!avant)setTimeout(function(){dire(n)},1650)});
+      return r;
+    };
+  }
+  function acc(n){return (D().accounts||{})[n]||{}}
+  guette('basculerPayout',function(n){return !!acc(n).payoutSorti},function(n){ileDire('$','','Payout sorti',nomDe(n),3000)});
+  guette('markChallengePassed',function(n){return acc(n).state==='passed'},function(n){ileDire('✓','ok','Challenge validé',nomDe(n)+' · compte financé créé',3200)});
+  guette('markAccountBlown',function(n){return acc(n).state==='blown'},function(n){ileDire('✗','ko','Compte cramé',nomDe(n),2800)});
+  (function(){var f=window.openRiskDay;if(typeof f!=='function')return;
+    window.openRiskDay=function(k){var r=f.apply(this,arguments);
+      try{ileDire('◈','','Journée ouverte',new Date(k+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),2200)}catch(e){}
+      return r}})();
+
+  /* ══ 5. L'aurore qui suit la journee ══ */
+  var aur=document.createElement('div');aur.className='v2-aurore';aur.innerHTML='<i></i><i></i><i></i>';
+  document.body.insertBefore(aur,document.body.firstChild);
+  function humeur(){
+    var d=D(),iso=aujourd(),j=plDuJour(d,iso),crame=false;
+    Object.keys(d.accounts||{}).forEach(function(k){if(String((d.accounts[k]||{}).blownAt||'').slice(0,10)===iso)crame=true});
+    var c=crame||j.pl<0?'rouge':(j.pl>0?'vert':'');
+    if(aur.dataset.h!==c){aur.dataset.h=c;aur.className='v2-aurore'+(c?' '+c:'')}
+  }
+
+  /* ══ 6. Le bandeau des marches ══ */
+  var tick=document.createElement('div');tick.className='v2-tick';tick.innerHTML='<div class="v2-tick-r"></div>';
+  var barre=document.querySelector('.hud-bar');
+  if(barre&&barre.parentNode)barre.parentNode.insertBefore(tick,barre.nextSibling);
+  var tickSig='',tickVal={};
+  function bandeau(){
+    var d=D(),items=[],net=0;
+    (d.accounting.payouts||[]).forEach(function(r){net+=Number(r.amount)||0});
+    (d.accounting.expenses||[]).forEach(function(r){net-=Number(r.price)||0});
+    Object.keys(d.accounts||{}).forEach(function(k){
+      var a=d.accounts[k];if(!a||a.state!=='active')return;
+      var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
+      (pd.days||[]).forEach(function(j){t+=parseFloat(j.pl)||0});
+      var pc=a.size?t/a.size*100:0;
+      items.push({k:k,n:a.displayName||k,ph:ph,t:t,pc:pc});
+    });
+    R.classList.toggle('v2-a-tick',items.length>0);
+    if(!items.length)return;
+    items.sort(function(a,b){return b.pc-a.pc});
+    var sig=net+'|'+items.map(function(x){return x.k+':'+Math.round(x.t)}).join(',');
+    if(sig===tickSig)return;
+    var flash={};
+    items.forEach(function(x){if(tickVal[x.k]!=null&&Math.round(tickVal[x.k])!==Math.round(x.t))flash[x.k]=x.t>tickVal[x.k]?'flash-up':'flash-down';tickVal[x.k]=x.t});
+    tickSig=sig;
+    var h='<span class="v2-tk net"><b>NET RÉEL</b>'+argent(net)+'</span>'+items.map(function(x){
+      var cl=x.t>0?'up':x.t<0?'down':'';
+      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><b>'+esc(x.n)+'</b><span class="'+cl+'">'+(x.t>0?'▲':x.t<0?'▼':'•')+' '+signe(x.t)+'</span><span class="'+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
+    }).join('');
+    var r=tick.firstChild;r.innerHTML=h+h;
+    // La vitesse ne depend pas du nombre de comptes : 45 px par seconde.
+    requestAnimationFrame(function(){r.style.setProperty('--dur',Math.max(20,r.scrollWidth/2/45)+'s')});
+  }
+  tick.addEventListener('click',function(e){
+    var t=e.target.closest('.v2-tk[data-k]');if(!t)return;
+    try{applyPhase(t.dataset.ph);openAccountPage(t.dataset.k)}catch(_){}
+  });
+
+  /* ══ 1. Les cartes holographiques ══ */
+  function holos(){
+    if(!v2())return;
+    var d=D(),payes={};
+    (d.accounting.payouts||[]).forEach(function(r){if(r.account)payes[r.account]=1});
+    document.querySelectorAll('.account-card[data-name]').forEach(function(c){
+      if(!c.querySelector(':scope > .v2-holo')){var h=document.createElement('div');h.className='v2-holo';c.appendChild(h)}
+      var a=(d.accounts||{})[c.dataset.name]||{};
+      c.classList.toggle('v2-paye',!!(a.payoutSorti||payes[c.dataset.name]));
+    });
+  }
+  // Le film suit la main ; sur telephone, il suit l'inclinaison.
+  var carteH=null;
+  document.addEventListener('pointermove',function(e){
+    if(!v2())return;
+    var c=e.target&&e.target.closest?e.target.closest('.account-card'):null;
+    if(carteH&&carteH!==c){carteH.style.setProperty('--ha','0')}
+    carteH=c;if(!c)return;
+    var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty('--hx',(20+x*60).toFixed(1)+'%');c.style.setProperty('--hy',(20+y*60).toFixed(1)+'%');
+    c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    c.style.setProperty('--ha','1');
+  },{passive:true});
+  var gyroOk=false,rafG=0,gx=0,gy=0;
+  function gyro(e){
+    if(!actif())return;
+    gx=Math.max(-1,Math.min(1,(e.gamma||0)/30));gy=Math.max(-1,Math.min(1,((e.beta||0)-40)/30));
+    if(rafG)return;rafG=requestAnimationFrame(function(){rafG=0;
+      document.querySelectorAll('.view.active .account-card').forEach(function(c){
+        c.style.setProperty('--hx',(50+gx*30).toFixed(1)+'%');c.style.setProperty('--hy',(50+gy*30).toFixed(1)+'%');
+        c.style.setProperty('--mx',(50+gx*40).toFixed(1)+'%');c.style.setProperty('--my',(50+gy*40).toFixed(1)+'%');c.style.setProperty('--ha','.7');
+      })});
+  }
+  if(!(window.matchMedia&&matchMedia('(pointer:fine)').matches)&&'DeviceOrientationEvent' in window){
+    var brancher=function(){if(gyroOk)return;gyroOk=true;window.addEventListener('deviceorientation',gyro,{passive:true})};
+    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+      window.addEventListener('touchend',function f(){window.removeEventListener('touchend',f);
+        DeviceOrientationEvent.requestPermission().then(function(s){if(s==='granted')brancher()}).catch(function(){})},{passive:true});
+    }else brancher();
+  }
+
+  /* ══ 2. L'or liquide entre deux pages ══ */
+  var liq=document.createElement('canvas');liq.className='v2-liquide';document.body.appendChild(liq);
+  var gl=null,prog=null,uRes,uC,uR,uT,glOk=false;
+  function glInit(){
+    if(gl||glOk===null)return glOk;
+    try{
+      gl=liq.getContext('webgl',{premultipliedAlpha:false,alpha:true,antialias:false});
+      if(!gl){glOk=null;return false}
+      var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+      var fs='precision highp float;uniform vec2 uRes;uniform float uC;uniform float uR;uniform float uT;'
+        +'float h(float x){return fract(sin(x*127.1)*43758.5453);}'
+        +'float n1(float x){float i=floor(x),f=fract(x);float u=f*f*(3.-2.*f);return mix(h(i),h(i+1.),u);}'
+        +'float gouttes(float x){float d=n1(x*9.)*.55+n1(x*23.+3.)*.3+n1(x*57.+7.)*.15;return pow(d,3.)*.9;}'
+        +'void main(){vec2 uv=gl_FragCoord.xy/uRes;float y=1.-uv.y;float x=uv.x;'
+        +'float cv=uC*1.65-gouttes(x)*.62-.04*sin(x*13.+uT*4.);'
+        +'float rv=uR*1.65-.38+gouttes(x+.37)*.36;'
+        +'float a=smoothstep(y-.003,y+.003,cv)*(1.-smoothstep(y-.003,y+.003,rv));'
+        +'if(a<.002)discard;'
+        +'float b=sin((y*8.+n1(x*5.+uT*.8)*2.2)*1.3+uT*2.2)*.5+.5;'
+        +'vec3 sombre=vec3(.34,.23,.04),moyen=vec3(.83,.66,.21),clair=vec3(1.,.95,.76);'
+        +'vec3 c=mix(sombre,moyen,smoothstep(0.,.55,b));c=mix(c,clair,smoothstep(.78,1.,b)*.85);'
+        +'float bord=1.-smoothstep(0.,.035,cv-y);c=mix(c,clair,bord*.75);'
+        +'float bord2=1.-smoothstep(0.,.03,y-rv);c=mix(c,clair,bord2*.55);'
+        +'c*=.9+.1*n1(x*60.+y*30.);'
+        +'gl_FragColor=vec4(c,a);}';
+      function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+      prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');
+      gl.useProgram(prog);
+      var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      var loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      uRes=gl.getUniformLocation(prog,'uRes');uC=gl.getUniformLocation(prog,'uC');uR=gl.getUniformLocation(prog,'uR');uT=gl.getUniformLocation(prog,'uT');
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      glOk=true;
+    }catch(e){console.warn('or liquide:',e);glOk=null;gl=null}
+    return glOk;
+  }
+  var enCours=false;
+  function liquide(action){
+    if(!actif()||enCours||!glInit()){action();return}
+    enCours=true;
+    var dpr=Math.min(1,window.devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);
+    liq.width=W;liq.height=H;gl.viewport(0,0,W,H);gl.uniform2f(uRes,W,H);
+    liq.classList.add('on');
+    var t0=performance.now(),fait=false,T1=330,T2=70,T3=480;
+    function img(t){
+      var e=t-t0,c=Math.min(1,e/T1),r=0;
+      c=c*c*(3-2*c);
+      if(e>=T1&&!fait){fait=true;try{action()}catch(err){console.error(err)}}
+      if(e>T1+T2){r=Math.min(1,(e-T1-T2)/T3);r=1-Math.pow(1-r,3)}
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uC,c);gl.uniform1f(uR,r);gl.uniform1f(uT,e/1000);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      if(r<1)requestAnimationFrame(img);else{liq.classList.remove('on');enCours=false}
+    }
+    requestAnimationFrame(img);
+  }
+  window.jdTransition=liquide;
+  // Une image figee de la nappe (c : couverture, r : retrait), pour les tests.
+  window.jdLiquideImage=function(c,r){
+    if(!glInit())return false;
+    var W=innerWidth,H=innerHeight;liq.width=W;liq.height=H;gl.viewport(0,0,W,H);gl.uniform2f(uRes,W,H);
+    liq.classList.add('on');gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uC,c);gl.uniform1f(uR,r);gl.uniform1f(uT,1.3);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return true;
+  };
+  // Le menu passe par l'or liquide : le clic est retenu, puis rejoue sous la nappe.
+  document.addEventListener('click',function(e){
+    if(!actif()||e.button!==0||e.metaKey||e.ctrlKey)return;
+    var it=e.target.closest&&e.target.closest('.sidebar .nav-item,.sidebar .nav-b30');
+    if(!it||it.classList.contains('active')||typeof it.onclick!=='function')return;
+    e.stopPropagation();e.preventDefault();
+    var ev=e;liquide(function(){it.onclick.call(it,ev)});
+  },true);
+
+  /* ══ 3. Le taureau en relief, a l'ecran d'acces ══ */
+  var logo=(document.querySelector('#jd-seal image')||{getAttribute:function(){return ''}}).getAttribute('href');
+  function taureau(hote,couches){
+    var t=document.createElement('div');t.className='v2-taureau';
+    var b='<div class="v2-taureau-b">';
+    for(var i=0;i<couches;i++){
+      var z=(i-couches+1)*.6,f=i===couches-1?'':'filter:brightness('+(.28+.5*i/couches).toFixed(2)+') sepia(.6) saturate(1.6);';
+      b+='<svg viewBox="0 0 120 120" style="transform:translateZ('+(z+8).toFixed(1)+'px);'+f+'"><use href="#jd-seal"/></svg>';
+    }
+    b+='<i></i></div>';t.innerHTML=b;
+    if(logo)t.style.setProperty('--logo','url("'+logo+'")');
+    hote.parentNode.insertBefore(t,hote);hote.parentNode.classList.add('v2-taureau-ok');
+    return t;
+  }
+  var accesT=null,lb=document.querySelector('.login-seal');
+  if(lb){
+    accesT=taureau(lb,14);
+    var ang=0,px=0,py=0,rafT=0;
+    document.addEventListener('pointermove',function(e){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5},{passive:true});
+    (function tourne(t){
+      var lo=document.getElementById('login-overlay');
+      if(lo&&getComputedStyle(lo).display!=='none'&&v2()){
+        var calme=!actif();
+        var ry=(calme?0:Math.sin(t/2200)*22)+px*36,rx=-py*24;
+        accesT.firstChild.style.setProperty('--try',ry.toFixed(2)+'deg');accesT.firstChild.style.setProperty('--trx',rx.toFixed(2)+'deg');
+        // La derniere place connue : l'ecran d'acces disparait d'un coup.
+        var rr=accesT.getBoundingClientRect();if(rr.width)accesT._r=rr;
+      }
+      rafT=requestAnimationFrame(tourne);
+    })(0);
+    // A la connexion, le taureau charge vers l'ecran.
+    var lo=document.getElementById('login-overlay'),vu=lo&&getComputedStyle(lo).display!=='none';
+    if(lo)new MutationObserver(function(){
+      var mtn=getComputedStyle(lo).display!=='none';
+      if(vu&&!mtn&&actif()){
+        var r=accesT._r;
+        if(r&&r.width){
+          var c=document.createElement('div');c.className='v2-charge';
+          c.style.cssText+='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+          c.innerHTML='<svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>';
+          document.body.appendChild(c);
+          c.firstChild.style.animation='v2-charge .9s cubic-bezier(.55,0,.2,1) forwards';
+          setTimeout(function(){c.remove()},1000);
+        }
+      }
+      vu=mtn;
+    }).observe(lo,{attributes:true,attributeFilter:['style','class']});
+  }
+
+  /* ══ 7. La courbe de la carriere, derriere l'accueil ══ */
+  var heroA=document.querySelector('.home-hero');
+  var carr=null,carrSig='';
+  function carriere(){
+    if(!heroA||!v2())return;
+    var d=D(),ev=[];
+    (d.accounting.payouts||[]).forEach(function(r){if(r.date)ev.push({d:r.date,v:Number(r.amount)||0,p:1})});
+    (d.accounting.expenses||[]).forEach(function(r){if(r.date)ev.push({d:r.date,v:-(Number(r.price)||0),p:0})});
+    var sig=ev.length+':'+ev.reduce(function(s,x){return s+x.v},0);
+    if(sig===carrSig&&carr&&carr.parentNode)return;carrSig=sig;
+    if(carr)carr.remove();carr=null;
+    if(ev.length<2)return;
+    ev.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    var cum=0,pts=[],mn=0,mx=0;
+    ev.forEach(function(x,i){cum+=x.v;pts.push({c:cum,p:x.p,i:i});mn=Math.min(mn,cum);mx=Math.max(mx,cum)});
+    var n=pts.length,etendue=(mx-mn)||1;
+    function X(i){return i/(n-1)*1000}
+    function Y(c){return 288-(c-mn)/etendue*150}
+    var dd='M0,'+Y(0).toFixed(1);
+    pts.forEach(function(p,i){dd+=' L'+X(i).toFixed(1)+','+Y(p.c).toFixed(1)});
+    var aire=dd+' L1000,300 L0,300 Z';
+    carr=document.createElement('div');carr.className='v2-carriere';
+    var h='<svg viewBox="0 0 1000 300" preserveAspectRatio="none"><defs>'
+      +'<linearGradient id="v2-cg" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/><stop offset=".6" stop-color="#D4AF37"/><stop offset="1" stop-color="#FFF6D5"/></linearGradient>'
+      +'<linearGradient id="v2-ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(212,175,55,.18)"/><stop offset="1" stop-color="rgba(212,175,55,0)"/></linearGradient></defs>'
+      +'<path class="aire" d="'+aire+'"/><path class="ligne" pathLength="1" d="'+dd+'"/></svg>';
+    var etoiles=pts.filter(function(p){return p.p}),pas=Math.max(1,Math.ceil(etoiles.length/40));
+    etoiles.forEach(function(p,k){if(k%pas)return;
+      h+='<span class="v2-etoile" style="left:'+(X(p.i)/10).toFixed(2)+'%;top:'+(Y(p.c)/3).toFixed(2)+'%;--d:'+(p.i/(n-1)).toFixed(3)+'"></span>'});
+    carr.innerHTML=h;heroA.appendChild(carr);
+  }
+
+  /* ══ 4. Le tresor : un lingot par payout ══ */
+  var tr=null;
+  function tresorPoser(){
+    if(tr||!v2())return;
+    var hm=document.getElementById('h-milestones');if(!hm)return;
+    var titre=hm.previousElementSibling&&hm.previousElementSibling.classList.contains('section-title')?hm.previousElementSibling:hm;
+    var t=document.createElement('div');t.className='section-title v2-tresor-t';t.textContent='Le trésor';
+    var h=document.createElement('div');h.className='v2-tresor';
+    h.innerHTML='<div class="v2-tresor-l"><b>Chaque payout est un lingot</b><span>—</span><em></em></div><div class="v2-tresor-h">Survole un lingot</div><div class="v2-bulle"><b></b><span></span></div>';
+    titre.parentNode.insertBefore(t,titre);titre.parentNode.insertBefore(h,titre);
+    tr={hote:h,pret:false,vis:false};
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){
+      tr.vis=es[0].isIntersecting;
+      if(tr.vis&&!tr.pret&&!tr.charge)tresorCharger();
+      if(tr.vis&&tr.pret)tresorBoucle();
+    },{rootMargin:'200px'}).observe(h);
+  }
+  function tresorCharger(){
+    tr.charge=true;
+    var p=window.THREE?Promise.resolve():(typeof m3Charger==='function'?m3Charger():Promise.reject('three'));
+    p.then(function(){tresorConstruire();tr.pret=true;tresorBoucle()}).catch(function(e){
+      console.warn('tresor:',e);tr.hote.insertAdjacentHTML('beforeend','<div class="v2-tresor-v">Le trésor n\'a pas pu se charger (réseau).</div>');
+    });
+  }
+  function texteLingot(v,date,compte){
+    var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d');
+    g.textAlign='center';g.textBaseline='middle';
+    function grave(txt,y,taille,poids){
+      g.font=poids+' '+taille+'px Geist, Inter, system-ui, sans-serif';
+      g.fillStyle='rgba(255,246,213,.55)';g.fillText(txt,256+1.5,y+1.5);
+      g.fillStyle='rgba(74,50,8,.92)';g.fillText(txt,256,y);
+    }
+    grave('JEDUSOR · 999.9',46,30,'600');
+    grave('$'+Math.round(v).toLocaleString('en-US'),126,92,'700');
+    grave(date,206,30,'500');
+    var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+  }
+  function tresorConstruire(){
+    var T=THREE,h=tr.hote,W=h.clientWidth||800,H=h.clientHeight||360;
+    var r=new T.WebGLRenderer({antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));r.setSize(W,H);
+    r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;
+    h.insertBefore(r.domElement,h.firstChild);
+    var sc=new T.Scene(),cam=new T.PerspectiveCamera(30,W/H,.1,200);
+    // Un studio : des panneaux de lumiere que l'or reflete.
+    var pm=new T.PMREMGenerator(r),es=new T.Scene();es.background=new T.Color(0x030303);
+    function pan(w,hh,x,y,z,c,i){var m=new T.Mesh(new T.PlaneGeometry(w,hh),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)}
+    pan(10,2.2,0,8,5,0xffe2a8,1.25);pan(3,7,-8,2,1,0xffc870,.8);pan(3,7,8,3,-2,0xfff4dc,.55);pan(14,2,0,-4,-7,0x2a1c06,1);pan(6,1.2,-2,1,8,0xffd27a,.7);
+    var env=pm.fromScene(es,.02).texture;sc.environment=env;
+    sc.add(new T.HemisphereLight(0xffe7b0,0x0a0806,.25));
+    var dl=new T.DirectionalLight(0xffdca0,.8);dl.position.set(4,9,6);sc.add(dl);
+    // Le sol et son ombre douce.
+    var oc=document.createElement('canvas');oc.width=oc.height=256;var og=oc.getContext('2d'),gr=og.createRadialGradient(128,128,10,128,128,128);
+    gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');og.fillStyle=gr;og.fillRect(0,0,256,256);
+    var ombre=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(oc),transparent:true,depthWrite:false}));
+    ombre.rotation.x=-Math.PI/2;ombre.position.y=.002;sc.add(ombre);
+    var geo=new T.CylinderGeometry(.62,.8,.42,4,1);geo.rotateY(Math.PI/4);geo.scale(1.45,1,.72);
+    var mat=new T.MeshStandardMaterial({color:0xD19A1F,metalness:1,roughness:.3,envMapIntensity:1.05,flatShading:true});
+    var geoT=new T.PlaneGeometry(1.2,.6);geoT.rotateX(-Math.PI/2);
+    var groupe=new T.Group();sc.add(groupe);
+    var bulle=h.querySelector('.v2-bulle'),lab=h.querySelector('.v2-tresor-l');
+    var lingots=[],rc=new T.Raycaster(),souris=new T.Vector2(-9,-9),survol=null,mx=0,my=0,base=5,taille=1;
+    function batir(){
+      while(groupe.children.length)groupe.remove(groupe.children[0]);
+      lingots=[];
+      var d=D(),ps=(d.accounting.payouts||[]).filter(function(p){return Number(p.amount)>0}).slice().sort(function(a,b){return a.date<b.date?-1:1});
+      var total=ps.reduce(function(s,p){return s+(Number(p.amount)||0)},0);
+      lab.querySelector('span').textContent=argent(total);
+      lab.querySelector('em').textContent=ps.length+' lingot'+(ps.length>1?'s':'')+' au trésor';
+      var vide=h.querySelector('.v2-tresor-v');if(vide)vide.remove();
+      if(!ps.length){h.insertAdjacentHTML('beforeend','<div class="v2-tresor-v">Ton premier payout posera le premier lingot.</div>')}
+      var MAX=84,montres=ps.slice(-MAX);
+      base=3;
+      function cap(c){var s=0;for(var i=0;i<c;i++)s+=(c-i)*Math.max(1,Math.ceil((c-i)/2));return s}
+      while(cap(base)<montres.length&&base<9)base++;
+      var vus=0;try{vus=+localStorage.getItem('v2Lingots')||0}catch(e){}
+      var k=0;
+      for(var L=0;L<base&&k<montres.length;L++){
+        var cols=base-L,rows=Math.max(1,Math.ceil(cols/2));
+        for(var rw=0;rw<rows&&k<montres.length;rw++)for(var cl=0;cl<cols&&k<montres.length;cl++){
+          var p=montres[k],m=new T.Mesh(geo,mat);
+          var x=(cl-(cols-1)/2)*1.72+(L%2?.0:0),z=(rw-(rows-1)/2)*.92,y=.21+L*.43;
+          m.position.set(x,y,z);m.rotation.y=(Math.random()-.5)*.05;
+          var top=new T.Mesh(geoT,new T.MeshStandardMaterial({map:texteLingot(p.amount,new Date(p.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}),p.account),transparent:true,metalness:.9,roughness:.38,color:0xE0B04A}));
+          top.position.y=.212;m.add(top);
+          var neuf=k>=vus-(ps.length-montres.length)&&actif();
+          m.userData={y:y,p:p,chute:neuf?(4.5+ (k-vus)*.35):0,v:0,lift:0};
+          if(neuf)m.position.y=y+m.userData.chute;
+          groupe.add(m);lingots.push(m);k++;
+        }
+      }
+      try{localStorage.setItem('v2Lingots',String(ps.length))}catch(e){}
+      taille=base;ombre.scale.set(base*2.4,1,base*1.6);
+    }
+    batir();
+    tr.batir=batir;
+    function place(){
+      var w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;
+      r.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix();
+    }
+    if('ResizeObserver' in window)new ResizeObserver(place).observe(h);
+    h.addEventListener('pointermove',function(e){var b=h.getBoundingClientRect();souris.x=(e.clientX-b.left)/b.width*2-1;souris.y=-(e.clientY-b.top)/b.height*2+1;mx=souris.x;my=souris.y});
+    h.addEventListener('pointerleave',function(){souris.set(-9,-9);mx=my=0});
+    var t0=performance.now(),dernier=t0;
+    tr.frame=function(t){
+      var dt=Math.min(.05,(t-dernier)/1000);dernier=t;
+      var calme=!actif(),a=(calme?0:Math.sin((t-t0)/5200)*.28)+mx*.35;
+      // Sur un ecran etroit, la camera recule et le tas descend sous le titre.
+      var k=Math.max(1,1.7/(cam.aspect||2)),Rr=(5.4+taille*1.15)*k;
+      cam.position.set(Math.sin(a)*Rr,(3.1+taille*.5)*k+my*.8,Math.cos(a)*Rr);
+      cam.lookAt(0,.45+taille*.12+(k-1)*2.2,0);
+      rc.setFromCamera(souris,cam);
+      var hit=rc.intersectObjects(lingots,false)[0],cible=hit?hit.object:null;
+      survol=cible;
+      lingots.forEach(function(m){
+        var u=m.userData;
+        if(u.chute>0){u.v-=22*dt;u.chute+=u.v*dt;if(u.chute<=0){u.chute=0;u.v=Math.abs(u.v)>2.5?-u.v*.28:0;if(u.v)u.chute=.0001}}
+        u.lift+=((m===survol?.38:0)-u.lift)*Math.min(1,dt*10);
+        m.position.y=u.y+u.chute+u.lift;
+      });
+      if(survol){
+        var u=survol.userData,v=survol.position.clone();v.y+=.4;v.project(cam);
+        bulle.style.left=((v.x+1)/2*h.clientWidth)+'px';bulle.style.top=((1-v.y)/2*h.clientHeight)+'px';
+        bulle.querySelector('b').textContent='$'+Math.round(u.p.amount).toLocaleString('en-US');
+        var cpt=(D().accounts||{})[u.p.account];
+        bulle.querySelector('span').textContent=new Date(u.p.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' · '+((cpt&&cpt.displayName)||u.p.account||u.p.propfirm||'—');
+        bulle.classList.add('on');h.style.cursor='pointer';
+      }else{bulle.classList.remove('on');h.style.cursor=''}
+      r.render(sc,cam);
+    };
+  }
+  var rafTr=0;
+  function tresorBoucle(){
+    if(rafTr||!tr||!tr.pret)return;
+    (function b(t){
+      rafTr=0;
+      if(!tr.vis||document.hidden||!v2()||!tr.hote.offsetParent)return;
+      tr.frame(t);rafTr=requestAnimationFrame(b);
+    })(performance.now());
+  }
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)tresorBoucle()});
+  var sigTr='';
+  function tresorMaj(){
+    tresorPoser();
+    if(!tr||!tr.pret)return;
+    var d=D(),s=(d.accounting.payouts||[]).map(function(p){return p.id+':'+p.amount}).join(',');
+    if(s!==sigTr){sigTr=s;tr.batir()}
+    tresorBoucle();
+  }
+
+  /* ══ 8. Le moment de verite ══ */
+  var ver=document.createElement('div');ver.className='v2-verite';document.body.appendChild(ver);
+  var tVer=0;
+  function veriteFermer(){ver.classList.remove('on');clearTimeout(tVer)}
+  ver.addEventListener('click',veriteFermer);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ver.classList.contains('on')){veriteFermer();e.stopPropagation()}},true);
+  function lundi(iso){var d=new Date(iso+'T00:00:00'),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
+  function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+  function verite(nom,idx,pl){
+    if(!actif())return;
+    var d=D(),a=(d.accounts||{})[nom]||{},ph=(typeof currentPhase!=='undefined'?currentPhase:a.phase)||'challenge',j=((a[ph]||{}).days||[])[idx]||{};
+    var jour=String(j.date||'').slice(0,10)||aujourd();
+    var l=lundi(jour),semaine=[],tot=0;
+    for(var i=0;i<5;i++){var dd=new Date(l);dd.setDate(l.getDate()+i);var k=iso(dd),v=plDuJour(d,k);semaine.push({k:k,pl:v.pl,n:v.n});tot+=v.pl}
+    var mxx=Math.max.apply(null,semaine.map(function(s){return Math.abs(s.pl)}).concat([1]));
+    var rec=d.risk&&d.risk.days&&d.risk.days[jour],vd=rec&&rec.verdict;
+    var verdict=vd==='ok'?['ok','✓ Journée respectée']:vd==='ko'?['ko','✗ Règle cassée']:vd==='partial'?['mi','◐ Partiellement respectée']
+      :pl>0?['ok','Journée positive']:pl<0?['ko','Journée négative']:['mi','Journée neutre'];
+    var JL=['Lun','Mar','Mer','Jeu','Ven'];
+    ver.innerHTML='<div class="v2-verite-b">'
+      +'<div class="v2-verite-q">'+esc(a.displayName||nom)+' · Jour '+(idx+1)+' · '+new Date(jour+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div>'
+      +'<div class="v2-verite-v '+(pl>0?'up':pl<0?'down':'zero')+'">'+signe(pl)+'</div>'
+      +'<div class="v2-verite-s">'+semaine.map(function(s,k){
+          var hh=s.n?Math.max(6,Math.abs(s.pl)/mxx*100):4;
+          return '<div class="'+(s.k===jour?'ici':'')+'"><i class="'+(s.n?(s.pl>=0?'up':'down'):'vide')+'" style="height:'+hh.toFixed(0)+'%;--k:'+k+'"></i><em>'+JL[k]+'</em></div>'}).join('')+'</div>'
+      +'<div class="v2-verite-t">Semaine : <b>'+signe(tot)+'</b> tous comptes confondus</div>'
+      +'<div class="v2-verite-d '+verdict[0]+'">'+verdict[1]+'</div>'
+      +'<div class="v2-verite-f">Touche pour continuer</div></div>';
+    ver.classList.remove('on');void ver.offsetWidth;ver.classList.add('on');
+    clearTimeout(tVer);tVer=setTimeout(veriteFermer,5200);
+  }
+  (function(){
+    var f=window.updateDay;if(typeof f!=='function')return;
+    window.updateDay=function(idx,champ,val){
+      var avant=null,nom=typeof currentAccount!=='undefined'?currentAccount:null;
+      try{var a=D().accounts[nom];avant=parseFloat((a[currentPhase].days[idx]||{}).pl)||0}catch(e){}
+      var r=f.apply(this,arguments);
+      if(champ==='pl'&&nom&&String(val).trim()!==''){
+        var v=parseFloat(val)||0;
+        if(v!==avant)setTimeout(function(){verite(nom,idx,v)},60);
+      }
+      return r;
+    };
+  })();
+
+  /* ══ 9. Le calendrier en relief ══ */
+  var reliefOn=false;try{reliefOn=localStorage.getItem('v2Relief')==='1'}catch(e){}
+  var vc=document.getElementById('view-calendar'),bR=null;
+  if(vc){
+    var pn=vc.querySelector('.per-now');
+    if(pn){bR=document.createElement('button');bR.type='button';bR.className='per-now v2-relief-b';bR.textContent='Relief 3D';pn.parentNode.insertBefore(bR,pn.nextSibling);
+      bR.onclick=function(){reliefOn=!reliefOn;try{localStorage.setItem('v2Relief',reliefOn?'1':'0')}catch(e){}relief()}}
+    vc.addEventListener('pointermove',function(e){if(!reliefOn||!actif())return;var w=vc.querySelector('.cal-wrap');if(w)w.style.setProperty('--rz',((e.clientX/innerWidth-.5)*16).toFixed(2)+'deg')},{passive:true});
+  }
+  function relief(){
+    if(!vc)return;
+    var on=reliefOn&&v2();
+    vc.classList.toggle('v2-relief',on);if(bR)bR.classList.toggle('on',on);
+    var g=document.getElementById('cal-grid');if(!g)return;
+    g.querySelectorAll('.v2-tour').forEach(function(t){t.remove()});
+    if(!on)return;
+    var d=D(),jours=[],mx=1;
+    g.querySelectorAll('.cal-d').forEach(function(c){
+      var m=(c.getAttribute('onclick')||'').match(/'(\d{4}-\d{2}-\d{2})'/);if(!m)return;
+      var v=plDuJour(d,m[1]);if(!v.n)return;jours.push({c:c,pl:v.pl});mx=Math.max(mx,Math.abs(v.pl));
+    });
+    jours.forEach(function(j,k){
+      var p=Math.abs(j.pl)/mx,t=document.createElement('div');
+      t.className='v2-tour '+(j.pl>=0?'up':'down');
+      t.style.setProperty('--h',Math.round(8+p*70)+'px');t.style.setProperty('--p',p.toFixed(2));t.style.setProperty('--k',k);
+      t.innerHTML='<i class="f"></i><i class="c"></i><i class="h"></i>';
+      t.title=signe(j.pl);
+      j.c.appendChild(t);
+    });
+  }
+  (function(){var f=window.calAjuste;if(typeof f!=='function')return;
+    window.calAjuste=function(g){var r=f.apply(this,arguments);if(g&&g.id==='cal-grid')relief();return r}})();
+
+  /* ══ 10. Les titres a la plume d'or ══ */
+  var ioT=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;ioT.unobserve(e.target);
+    if(!actif())return;
+    e.target.classList.remove('v2-plume');void e.target.offsetWidth;e.target.classList.add('v2-plume');
+    setTimeout(function(){e.target.classList.remove('v2-plume')},1300);
+  })},{rootMargin:'0px 0px -10% 0px'}):null;
+  function plumes(){
+    if(!ioT||!actif())return;
+    var v=document.querySelector('.view.active');if(!v)return;
+    v.querySelectorAll('.section-title').forEach(function(t){ioT.unobserve(t);ioT.observe(t)});
+  }
+
+  /* ══ Le branchement : a chaque rendu et a chaque vue ══ */
+  function tout(){try{holos()}catch(e){}try{bandeau()}catch(e){}try{humeur()}catch(e){}try{carriere()}catch(e){}try{tresorMaj()}catch(e){console.warn(e)}}
+  ['renderAccounts','renderHome'].forEach(function(n){
+    var f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){var r=f.apply(this,arguments);try{tout()}catch(e){}return r};
+  });
+  var sw=window.switchView;
+  window.switchView=function(){var r=sw.apply(this,arguments);try{tout();plumes()}catch(e){}return r};
+  // Les donnees changent aussi ailleurs (rituel, import, autre onglet) : un tour lent suffit.
+  setInterval(function(){if(!document.hidden&&v2()){try{bandeau();humeur();holos()}catch(e){}}},4000);
+  var maj=window.jdV2Maj;
+  if(typeof maj==='function')window.jdV2Maj=function(){maj.apply(this,arguments);try{tout();relief()}catch(e){}};
+  setTimeout(tout,400);
 })();
 </script>
 <!--/JD-V2-JS-->
