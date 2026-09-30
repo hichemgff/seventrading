@@ -6065,7 +6065,7 @@ html.v2{
   --v-sans:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --v-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --v-brand:'Cinzel',Georgia,serif;
-  --v-side:240px;
+  --v-side:272px;
   --v-sh-2:0 0 0 1px var(--v-line),0 1px 1px rgba(0,0,0,.2),0 2px 2px rgba(0,0,0,.25);
   --v-sh-4:0 0 0 1px var(--v-line-2),0 2px 2px rgba(0,0,0,.3),0 8px 16px -4px rgba(0,0,0,.45);
   --v-sh-5:0 0 0 1px var(--v-line-2),0 1px 1px rgba(0,0,0,.3),0 8px 16px -4px rgba(0,0,0,.45),0 24px 32px -8px rgba(0,0,0,.6);
@@ -7237,6 +7237,26 @@ html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) 
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1 L5 5 L9 1' fill='none' stroke='%23D4AF37' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;
   background-repeat:no-repeat,no-repeat!important;background-position:right 14px center,0 0!important;background-size:10px 6px,100% 100%!important;
   background-color:rgba(12,12,14,.7)!important;padding-right:34px!important}
+
+/* ─── Le menu : plus large, sans barre de defilement visible ─── */
+html.v2 .sidebar{scrollbar-width:none!important;overflow-x:hidden!important}
+html.v2 .sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html.v2 .nav-item{white-space:nowrap}
+html.v2 .nav-item > :not(.nav-item-icon):not(.nav-badge){overflow:hidden;text-overflow:ellipsis}
+/* L'entree Before 30 : une plaque de verre bleutee, le titre et sa ligne
+   a gauche, le solde a droite, sans rien qui deborde. */
+html.v2 .nav-b30{margin:10px 0 4px!important;padding:11px 12px 11px 14px!important;gap:10px!important;border-radius:14px!important;
+  font-family:var(--v-sans)!important;font-size:14px!important;font-weight:600!important;color:#9CC3FF!important;line-height:1.25!important;
+  border:1px solid rgba(47,129,247,.35)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),linear-gradient(135deg,rgba(47,129,247,.2),rgba(47,129,247,.05) 65%),rgba(14,16,22,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(170,200,255,.18),0 6px 18px -10px rgba(0,0,0,.8)!important}
+html.v2 .nav-b30::before{display:none!important}
+html.v2 .nav-b30:hover{transform:none!important;border-color:rgba(127,178,255,.6)!important}
+html.v2 .nav-b30 > span:nth-child(2){flex:1 1 auto;min-width:0}
+html.v2 .nav-b30-ico{font-size:11px!important}
+html.v2 .nav-b30-sub{font-family:var(--v-sans)!important;font-size:11.5px!important;font-weight:400!important;color:rgba(156,195,255,.62)!important;
+  margin-top:3px!important;line-height:1.35!important}
+html.v2 .nav-b30-v{font-family:var(--v-mono)!important;font-size:12px!important;padding:3px 8px!important;border-radius:9999px!important;flex-shrink:0!important}
 
 </style>
 <script>
@@ -10724,7 +10744,7 @@ function updateDay(idx,field,val,el){
   day[field]=numFields.includes(field)?(parseFloat(val)||0):val;
   // Auto-set today's date if user enters P&L without a date
   if(field==='pl' && (parseFloat(val)||0)!==0 && !day.date){
-    day.date=new Date().toISOString().slice(0,10);
+    day.date=todayISO();
   }
   saveUserData(data);
   updateModalSummary();
@@ -15183,7 +15203,7 @@ function m3SagaPlans(){
   plans.push({chap:chap(),titre:'L’or',sous:chFmt(M.tot.pay)+' de payouts · '+M.tot.fPaye+' funded ont payé',cible:{tx:0,ty:S.tresorH+20,tz:0,d:300,yaw:S.orb.yaw,pitch:.3},vol:2400,tenue:3800,tourne:.16,
     effet:function(){for(var k=0;k<5;k++)setTimeout(function(){if(M3)m3Gerbe((Math.random()-.5)*120,S.tresorH+90+Math.random()*50,(Math.random()-.5)*120,new THREE.Color(1,.84,.4),220,50)},k*450);if(typeof mapxSon==='function')mapxSon('fin')}});
   const net=M.tot.pay-M.tot.dep;
-  plans.push({titre:'L’Empire Jedusor',sous:'Net '+(net>=0?'+':'')+chFmt(net)+' · '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),
+  plans.push({titre:'L’Empire Jedusor',sous:'Net '+(net>=0?'+':'')+chFmt(net)+' · '+parisNow().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),
     cible:{tx:0,ty:0,tz:0,d:S.ext*1.2,yaw:S.orb.yaw+1,pitch:.9},vol:3000,tenue:3600,tourne:.05});
   return plans;
 }
@@ -15316,7 +15336,7 @@ function m3PositionSoleil(d){
 }
 // Le marche americain : ouvert de 15 h 30 a 22 h, heure de Paris, en semaine.
 function m3MarcheUS(d){
-  d=d||new Date();
+  d=d||parisNow();
   const j=d.getDay(), m=d.getHours()*60+d.getMinutes();
   const ouvert=j>=1&&j<=5&&m>=930&&m<1320;
   var dans=null;
@@ -16317,7 +16337,7 @@ function m3Cadre(g,W,H){
   const iles=M.agg.filter(function(a,i){return a.nb>0&&M.P.iles[i].cle!==''}).length;
   g.fillText(chFmt(t.pay)+' de payouts  ·  '+t.nb+' comptes  ·  '+iles+' îles conquises  ·  '+t.fPaye+' funded ont payé',W/2,H-100*k);
   g.font='italic '+(18*k)+'px Georgia,serif'; g.fillStyle='rgba(232,222,196,.6)';
-  g.fillText(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'  —  Jedusor Trading',W/2,H-68*k);
+  g.fillText(parisNow().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'  —  Jedusor Trading',W/2,H-68*k);
 }
 /* ── Choisir : une cite, une ile ou le tresor, et sa fiche. */
 function m3Choisir(sel){
@@ -16894,7 +16914,20 @@ function defaultBranches(){
   ];
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const todayISO=()=>new Date().toISOString().slice(0,10);
+/* L'heure de Jedusor Trading est celle de Paris, quel que soit le fuseau de
+   l'appareil. « Aujourd'hui » se lisait en temps universel : entre minuit et
+   deux heures, l'application restait sur la veille. parisNow() rend une date
+   dont les champs locaux (jour, heure…) sont ceux de Paris a cet instant. */
+function parisNow(){
+  try{
+    const p={};
+    new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+      .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+    return new Date(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  }catch(_){return new Date()}
+}
+const todayISO=()=>isoDay(parisNow());
 function money(v){
   const n=Number(v)||0;
   return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -17470,7 +17503,11 @@ function initMonths(){
     +`<button class="month-btn add" onclick="addMonth()" title="Créer le mois suivant">+ Ajouter un mois</button>`
     +(monthHasRows(currentMonth)?'':`<button class="month-btn del" onclick="removeMonth('${currentMonth}')" title="Retirer ce mois vide">× Retirer ${monthLabel(currentMonth)}</button>`);
   const nm=document.getElementById('nav-month');
-  if(nm)nm.textContent=monthLabel(currentMonth).split(' ')[0].slice(0,4).toUpperCase();
+  // L'abreviation francaise du mois (« oct. », « févr. »), pas un mot coupe a quatre lettres.
+  if(nm){
+    const dm=/^\d{4}-\d{2}/.test(String(currentMonth))?new Date(String(currentMonth).slice(0,7)+'-01T00:00:00'):null;
+    nm.textContent=dm&&!isNaN(dm)?dm.toLocaleDateString('fr-FR',{month:'short'}):monthLabel(currentMonth).split(' ')[0].slice(0,4);
+  }
 }
 function selectMonth(k){currentMonth=k;initMonths();renderMonthly()}
 function renderMonthly(){
@@ -19287,7 +19324,7 @@ function pcRythme(d){
 }
 /* ── 25 · Le simulateur de destin ── */
 function pcDestinHTML(d){
-  const D=d.destin||{objectif:50000,date:new Date().getFullYear()+'-12-31'};
+  const D=d.destin||{objectif:50000,date:parisNow().getFullYear()+'-12-31'};
   const R=pcRythme(d), reste=Math.max(0,Number(D.objectif)-R.payTot);
   const moisRest=Math.max(0.1,(new Date(D.date)-new Date(todayISO()))/864e5/30.44);
   const besoinM=reste/moisRest;
@@ -19308,7 +19345,7 @@ function pcDestinHTML(d){
     +(comptes!=null?'<div class="st-leg">Calcul : un compte acheté rapporte en moyenne '+money(parCompte)+' ('+Math.round(R.tauxPayant*100)+' % de tes comptes ont sorti un payout, '+money(R.payParCompte)+' en moyenne chacun), pour un coût moyen de '+money(R.coutCompte)+'. Recalculé à chaque visite.</div>':'');
 }
 async function pcDestinMaj(k,v){
-  const d=getUserData(); d.destin=d.destin||{objectif:50000,date:new Date().getFullYear()+'-12-31'};
+  const d=getUserData(); d.destin=d.destin||{objectif:50000,date:parisNow().getFullYear()+'-12-31'};
   d.destin[k]=k==='objectif'?(parseFloat(v)||0):String(v||'');
   await saveUserData(d); renderParcours();
 }
@@ -24208,7 +24245,7 @@ function updateDayRisk(i,param,el){
    ══════════════════════════════════════════════════════════════════ */
 function isoDay(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function weekStartISO(){
-  const d=new Date();
+  const d=parisNow();
   const dow=(d.getDay()+6)%7;            // lundi = 0
   d.setDate(d.getDate()-dow);
   return isoDay(d);
@@ -24238,7 +24275,7 @@ function homeFiltreGarder(){
   try{localStorage.setItem('jd-home-filtre',JSON.stringify(homeFiltre))}catch(_){}
 }
 function homeRecule(n){
-  const d=new Date(); d.setDate(d.getDate()-(n-1));
+  const d=parisNow(); d.setDate(d.getDate()-(n-1));
   return isoDay(d);
 }
 function homeRange(){
@@ -24294,14 +24331,14 @@ function homeFiltreRendre(R){
 
 function renderHome(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  const today=isoDay(new Date());
+  const today=todayISO();
   const accs=data.accounts||{};
   const active=Object.entries(accs).filter(function(e){return (e[1].state||'active')==='active'});
   const R=homeRange();
   homeFiltreRendre(R);
 
   document.getElementById('home-hello').textContent='Bonjour'+(currentUser&&currentUser.email?', '+currentUser.email.split('@')[0]:'');
-  document.getElementById('home-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('home-date').textContent=parisNow().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
   const paint=function(id,v){
     const e=document.getElementById(id); if(!e)return;
@@ -25049,7 +25086,7 @@ function renderRiskHistory(){
   const R=riskData(), out=[];
   var streak=0, broken=false;
   for(var i=29;i>=0;i--){
-    const d=new Date(); d.setDate(d.getDate()-i);
+    const d=parisNow(); d.setDate(d.getDate()-i);
     const k=isoDay(d), rec=R.days[k];
     const sc=rec?riskScore(k):null;
     const p=sc&&sc.total?Math.round(sc.done/sc.total*100):null;
@@ -25057,7 +25094,7 @@ function renderRiskHistory(){
     out.push('<i class="rm-d '+cls+'" title="'+k+(p!==null?' — '+p+'%':' — non renseigné')+'"></i>');
   }
   for(var j=0;j<30;j++){
-    const d=new Date(); d.setDate(d.getDate()-j);
+    const d=parisNow(); d.setDate(d.getDate()-j);
     const rec=R.days[isoDay(d)];
     const sc2=rec?riskScore(isoDay(d)):null;
     const ok=rec&&(rec.verdict==='ok'||(!rec.verdict&&sc2.total>0&&sc2.done===sc2.total));
@@ -25408,7 +25445,7 @@ function goalMatch(g,firm,size){
 // La periode affichee est choisie par l'utilisateur ; par defaut, la courante.
 function mondayOf(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return isoDay(x)}
 var selWeek=null, selMonth=null;
-function curWeek(){return selWeek||mondayOf(new Date())}
+function curWeek(){return selWeek||mondayOf(parisNow())}
 function curMonth(){return selMonth||todayISO().slice(0,7)}
 function periodKey(period){return period==='week'?curWeek():curMonth()}
 // Une semaine de trading tient en cinq jours : lundi au vendredi.
@@ -27394,7 +27431,7 @@ function renderGoals(){
   // Objectifs d'avant la portee : sens par defaut de leur mesure, saisie manuelle reportee au premier jour.
   var patched=false;
   data.goals.forEach(function(g){
-    if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(new Date()):todayISO().slice(0,7);patched=true}
+    if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(parisNow()):todayISO().slice(0,7);patched=true}
     if(g.firm===undefined){g.firm='';patched=true}
     if(g.firm){const r=firmRoot(g.firm,firmIndex().keys);if(r!==g.firm){g.firm=r;patched=true}}
     if(g.size===undefined){g.size=0;patched=true}
@@ -27410,7 +27447,7 @@ function renderGoals(){
   ['week','month'].forEach(function(period){
     const key=periodKey(period), R=periodRange(period,key);
     document.getElementById('gl-'+period+'-lbl').textContent=R.label;
-    const isNow=key===(period==='week'?mondayOf(new Date()):todayISO().slice(0,7));
+    const isNow=key===(period==='week'?mondayOf(parisNow()):todayISO().slice(0,7));
     document.getElementById('gl-'+period+'-tag').textContent=isNow?'en cours':'';
     document.getElementById('gl-'+period+'-tag').className=isNow?'per-now-tag':'';
     const pick=document.getElementById('gl-'+period+'-pick');
@@ -28020,7 +28057,7 @@ function jumpWeek(iso){
         (a.propFirm||'—')+' · $'+Math.round((a.size||0)/1000)+'K · '+etat,
         function(){applyPhase(ph);openAccountPage(n)});
     });
-    const douze=[]; (function(){var d=new Date();
+    const douze=[]; (function(){var d=parisNow();
       for(var i=0;i<12;i++){douze.push(isoDay(d).slice(0,7));d.setMonth(d.getMonth()-1)}})();
     ((data.accounting&&data.accounting.months)||[]).concat(douze).concat(
       Object.keys((function(){const m={};
@@ -28341,7 +28378,7 @@ function jumpWeek(iso){
     document.body.classList.toggle('amb-haut',net>=0);
     document.body.classList.toggle('amb-bas',net<0);
     // Serie : journees consecutives respectees en remontant depuis aujourd'hui.
-    var serie=0, jour=new Date();
+    var serie=0, jour=parisNow();
     for(var i=0;i<60;i++){
       const k=isoDay(jour), rec=d.risk.days[k];
       if(!rec){jour.setDate(jour.getDate()-1);continue}
