@@ -2233,11 +2233,11 @@ body.mapx-verrou{overflow:hidden}
 .acc-chart-cur{font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.3px}
 .acc-chart-cur.pos{color:#00ff88;text-shadow:0 0 6px rgba(0,255,136,0.4)}
 .acc-chart-cur.neg{color:#ff3040;text-shadow:0 0 6px rgba(255,48,64,0.4)}
-.acc-chart-svg{width:100%;height:62px;display:block}
+.acc-chart-svg{width:100%;height:170px;display:block}
 .acc-chart-meta{display:flex;justify-content:space-between;margin-top:2px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:0.5px}
 .acc-chart-meta span:nth-child(1){color:rgba(255,48,64,0.7)}
 .acc-chart-meta span:nth-child(2){color:rgba(0,255,136,0.7)}
-.acc-chart-empty{margin-top:12px;padding:14px 10px;background:rgba(0,0,0,0.25);border:1px dashed var(--hud-border2);border-radius:3px;text-align:center;font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.acc-chart-empty{margin-top:12px;padding:68px 10px;background:rgba(0,0,0,0.25);border:1px dashed var(--hud-border2);border-radius:3px;text-align:center;font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
 
 /* Daily objective block — top of card */
 .acc-daily-block{margin-top:12px;padding:10px;background:linear-gradient(180deg,rgba(0,212,255,0.05),rgba(10,6,4,0.4));border:1px solid var(--hud-border2);border-radius:3px;position:relative;overflow:hidden}
@@ -7726,12 +7726,6 @@ function jdDesign(v2){
       </div>
 
       <div class="wiz-step" data-step="3">
-        <div class="wiz-label">Objectif journalier</div>
-        <div class="wiz-money"><span>$</span><input class="wiz-in big" type="number" id="wiz-dtarget"/></div>
-        <div class="wiz-hint" id="wiz-dtarget-hint">Cible de gain par séance.</div>
-      </div>
-
-      <div class="wiz-step" data-step="4">
         <div class="wiz-label">Jours d'objectif à atteindre</div>
         <div class="wiz-stepper">
           <button class="wiz-pm" onclick="wizDays(-1)">−</button>
@@ -7741,7 +7735,7 @@ function jdDesign(v2){
         <div class="wiz-hint">Nombre de séances gagnantes requises.</div>
       </div>
 
-      <div class="wiz-step" data-step="5">
+      <div class="wiz-step" data-step="4">
         <div class="wiz-label">Rules of engagement</div>
         <div class="wiz-rule">
           <div><div class="wiz-rule-name">Clip size</div><div class="wiz-rule-sub">Contrats max par trade</div></div>
@@ -8925,7 +8919,7 @@ function buildEquityChart(phaseData, totalFinal, phase){
   if(points.length<2)return '<div class="acc-chart-empty">Saisis ≥ 2 jours pour voir la courbe</div>';
   // Add starting point (0,0) for visual anchor
   points.unshift({x:Math.max(0,points[0].x-0.5),y:0});
-  const W=290, H=78, P=10;
+  const W=290, H=188, P=10;
   const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
   const xmin=Math.min(...xs), xmax=Math.max(...xs);
   const ymin=Math.min(0,...ys), ymax=Math.max(0,...ys);
@@ -9179,7 +9173,6 @@ function carteCompte(name,data){
     const newBal=size+total;
     const sign=total>=0?'+':'';
     const plClass=total>=0?'positive':'negative';
-    const phaseLabel=currentPhase==='challenge'?'Qualifying Days':'Profit Days';
     const dotClassFor=(d)=>{
       const st=d.status||(d.validated?'validated':'');
       if(st==='validated')return 'filled';
@@ -9245,24 +9238,6 @@ function carteCompte(name,data){
       remainingPct = Math.max(0, 100 - progressPct);
       reachedClass = progressPct >= 100 ? 'reached' : '';
     }
-    // ── Daily objective tracking ──
-    const dailyObjective = currentPhase==='challenge'
-      ? ((typeof phaseData.dailyAim==='number'&&phaseData.dailyAim>0) ? phaseData.dailyAim : Math.round((phaseData.target||0)/(phaseData.days.length||1)))
-      : (phaseData.target||0);
-    // Find LAST day with data (status set OR pl != 0)
-    let lastIdx = -1;
-    for (let i = phaseData.days.length - 1; i >= 0; i--) {
-      const d = phaseData.days[i];
-      const hasStatus = (d.status||'') !== '' || d.validated;
-      if (hasStatus || (parseFloat(d.pl)||0) !== 0) { lastIdx = i; break; }
-    }
-    const dailyHasData = lastIdx >= 0;
-    const lastDayPL = dailyHasData ? (parseFloat(phaseData.days[lastIdx].pl)||0) : 0;
-    const dailyRemaining = Math.max(0, dailyObjective - lastDayPL);
-    const dailyProgressPct = dailyObjective>0 ? Math.max(0, Math.min(100, (lastDayPL/dailyObjective)*100)) : 0;
-    const dailyRemainingPct = Math.max(0, 100 - dailyProgressPct);
-    const dailyReached = lastDayPL >= dailyObjective && dailyObjective > 0;
-    const dailyNeg = lastDayPL < 0;
     // Le carnet de trades, resume en une ligne : on voit depuis la grille
     // quels comptes ont leur releve importe, et ce qu'il dit.
     const tvBadge=(function(){
@@ -9288,21 +9263,6 @@ function carteCompte(name,data){
       ${tvBadge}
 
       <div onclick="event.stopPropagation();openChartModal('${name.replace(/'/g,"\\'")}')" style="cursor:pointer">${buildEquityChart(phaseData, total, currentPhase)}<div class="acc-chart-expand-hint">CLIQUE POUR AGRANDIR ↗</div></div>
-
-      <div class="acc-daily-block ${dailyReached?'reached':''} ${dailyNeg?'neg':''}">
-        <div class="acc-daily-row">
-          <div class="acc-daily-cell"><div class="acc-daily-lbl">Objectif jour</div><div class="acc-daily-val gold">$${dailyObjective.toLocaleString('en-US')}</div></div>
-          <div class="acc-daily-cell"><div class="acc-daily-lbl">${dailyHasData?('Jour '+(lastIdx+1)+' P&L'):'Pas de données'}</div><div class="acc-daily-val ${dailyHasData?(lastDayPL>=0?'green':'red'):''}">${dailyHasData?((lastDayPL>=0?'+':'')+'$'+lastDayPL.toLocaleString('en-US')):'—'}</div></div>
-          <div class="acc-daily-cell"><div class="acc-daily-lbl">${dailyReached?'Atteint':'Reste'}</div><div class="acc-daily-val ${dailyReached?'green':'cyan'}">${dailyReached?'✓':'$'+dailyRemaining.toLocaleString('en-US')}</div></div>
-        </div>
-        <div class="acc-daily-progress">
-          <div class="acc-daily-bar"><div class="acc-daily-fill" style="width:${dailyProgressPct.toFixed(1)}%"></div></div>
-          <div class="acc-daily-meta">
-            <span>${dailyProgressPct.toFixed(0)}% atteint</span>
-            <span>${dailyRemainingPct.toFixed(0)}% restant</span>
-          </div>
-        </div>
-      </div>
 
       ${isApexFunded ? `
       <div class="acc-target-block apex ${reachedClass}">
@@ -9341,7 +9301,6 @@ function carteCompte(name,data){
       ${poBloc}
 
       <div class="progress-section">
-        <div class="progress-label"><span>${phaseLabel}</span><span>${validated}/${phaseData.days.length}</span></div>
         <div class="progress-dots">${dotsHtml}</div>
         ${passBtn}
         ${blownBtn}
@@ -9370,7 +9329,7 @@ function closeSizePicker(){
 }
 let wizStep=0;
 let wizState={size:0,firm:'',name:'',cTarget:3000,dTarget:0,days:5,clip:3,dd:0,dll:0};
-const WIZ_TITLES=['Taille du compte','Prop firm & nom','Objectif total challenge','Objectif journalier',"Jours d'objectif",'Rules of engagement'];
+const WIZ_TITLES=['Taille du compte','Prop firm & nom','Objectif total challenge',"Jours d'objectif",'Rules of engagement'];
 
 function renderWiz(){
   document.querySelectorAll('.wiz-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step,10)===wizStep));
@@ -9382,15 +9341,10 @@ function renderWiz(){
   tvFirmeMenu('wiz-firm',wizState.firm);
   set('wiz-name',wizState.name);
   set('wiz-ctarget',wizState.cTarget);
-  set('wiz-dtarget',wizState.dTarget);
   set('wiz-clip',wizState.clip);
   set('wiz-dd',wizState.dd);
   set('wiz-dll',wizState.dll);
   document.getElementById('wiz-days-val').textContent=wizState.days;
-  const h=document.getElementById('wiz-dtarget-hint');
-  if(h)h.textContent=wizState.days>0
-    ? 'Cible de gain par séance — '+wizState.days+' jours à ce rythme couvrent $'+(wizState.dTarget*wizState.days).toLocaleString('en-US')+'.'
-    : 'Cible de gain par séance.';
 }
 // Suggested limits scale with the account size; the user adjusts them to match
 // the prop firm's real rules on the last step.
@@ -9419,8 +9373,7 @@ function wizReadStep(){
     wizState.name=val('wiz-name').trim();
   }
   if(wizStep===2)wizState.cTarget=parseFloat(val('wiz-ctarget'))||0;
-  if(wizStep===3)wizState.dTarget=parseFloat(val('wiz-dtarget'))||0;
-  if(wizStep===5){
+  if(wizStep===4){
     wizState.clip=parseInt(val('wiz-clip'),10)||1;
     wizState.dd=parseFloat(val('wiz-dd'))||0;
     wizState.dll=parseFloat(val('wiz-dll'))||0;
@@ -9434,7 +9387,6 @@ function wizNext(){
   wizReadStep();
   if(wizStep===0&&!wizState.size){alert('Sélectionne une taille de compte');return}
   if(wizStep===2&&wizState.cTarget<=0){alert("Renseigne l'objectif total du challenge");return}
-  if(wizStep===3&&wizState.dTarget<=0){alert("Renseigne l'objectif journalier");return}
   if(wizStep<WIZ_TITLES.length-1){wizStep++;renderWiz();return}
   createAccountFromWizard();
 }
