@@ -20102,15 +20102,9 @@ function before30Accueil(R){
     }).join('')+'</div>';
 
   // ── La courbe : le capital reel, jour apres jour, depuis le debut.
-  const parJour={};
-  B.moves.forEach(function(m){
-    const k=String(m.date||'').slice(0,10); if(!k)return;
-    if(!parJour[k])parJour[k]={net:0,n:0};
-    parJour[k].net+=Number(m.amount)||0; parJour[k].n++;
-  });
-  renderMoneyChart('b30-ac-chart',statsBuckets(parJour,'jour'),
+  renderMoneyChart('b30-ac-chart',b30BucketsJour(B.moves),
     B.moves.length+' mouvement'+(B.moves.length>1?'s':'')+' depuis le début',
-    {simple:true,unite:'Jour',fmt:eurC,couleurIn:'#2F81F7',
+    {unite:'Jour',fmt:eurC,couleurIn:'#2F81F7',
      labels:{flux:'Entrées et sorties par jour',up:'Entrées',down:'Sorties',cum:'Capital cumulé'},
      vide:'La courbe apparaîtra dès la première entrée'});
 
@@ -21491,6 +21485,29 @@ async function before30AddPayout(){
   renderBefore30();
 }
 
+/* Les mouvements d'argent, jour par jour : les entrees et les sorties d'une
+   meme journee restent deux barres. Les additionner n'en laissait que la
+   difference, et une sortie couverte par une entree le meme jour
+   disparaissait du graphique. Le cumul, lui, suit toujours le solde. */
+function b30BucketsJour(moves){
+  const parJour={};
+  (moves||[]).forEach(function(m){
+    // Une ligne encore sans date compte au jour meme : le cumul doit finir sur le solde.
+    const k=String(m.date||'').slice(0,10)||todayISO();
+    const v=Number(m.amount)||0;
+    if(!parJour[k])parJour[k]={pay:0,dep:0};
+    if(v>0)parJour[k].pay+=v; else if(v<0)parJour[k].dep+=-v;
+  });
+  const isos=Object.keys(parJour).sort();
+  // Les soixante dernieres journees, comme les autres courbes au jour.
+  return (isos.length>60?isos.slice(-60):isos).map(function(k){
+    const dt=new Date(k+'T00:00:00');
+    return {pay:parJour[k].pay,dep:parJour[k].dep,weekend:false,
+      label:dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),
+      full:dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+  });
+}
+
 /* ── Le detail d'une pocket : solde, courbe et registre, dans une boite a
    part — le meme geste qu'ouvrir une carte de compte de trading, mais
    tenue en bleu pour qu'on sache tout de suite qu'on n'est plus dans le
@@ -21526,16 +21543,10 @@ function before30RenderModal(){
       +'<div class="kpi-sub">'+(cible?Math.round(Math.max(0,Math.min(100,solde/cible*100)))+' % atteint':'Aucune cible fixée')+'</div></div>';
 
   // La courbe : le solde de la pocket, jour apres jour, comme une equity.
-  const parJour={};
-  B.moves.filter(function(m){return m.pocket===p.id}).forEach(function(m){
-    const k=String(m.date||'').slice(0,10)||'0000-00-00';
-    if(!parJour[k])parJour[k]={net:0,n:0};
-    parJour[k].net+=Number(m.amount)||0; parJour[k].n++;
-  });
-  const buckets=statsBuckets(parJour,'jour');
+  const buckets=b30BucketsJour(B.moves.filter(function(m){return m.pocket===p.id}));
   renderMoneyChart('b30-modal-chart',buckets,
     R.n[p.id]+' mouvement'+(R.n[p.id]>1?'s':'')+' saisi'+(R.n[p.id]>1?'s':''),
-    {simple:true,unite:'Jour',fmt:eurC,couleurIn:'#2F81F7',
+    {unite:'Jour',fmt:eurC,couleurIn:'#2F81F7',
      labels:{flux:'Mouvements par jour',up:'Entrées',down:'Sorties',cum:'Solde cumulé'},
      vide:'Le graphique apparaîtra dès la première entrée ou sortie'});
 
