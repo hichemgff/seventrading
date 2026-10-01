@@ -18433,6 +18433,12 @@ function socStats(d){
     fin:accs.filter(function(a){return a.phase==='funded'}).length,
     val:val,
     taux:(val+cra)?Math.round(val/(val+cra)*100):null,
+    // Le P&L de toute la carrière : les jours s'arrêtent à 400, lui non.
+    pnl:Math.round(accs.reduce(function(s,a){
+      return s+['challenge','funded'].reduce(function(t,ph){
+        return t+((a[ph]&&a[ph].days)||[]).reduce(function(u,x){return u+(Number(x.pl)||0)},0);
+      },0);
+    },0)*100)/100,
     jours:socJours(d)
   };
 }
@@ -18751,7 +18757,7 @@ function socFilHTML(){
   return h+soc.posts.map(socPostHTML).join('');
 }
 /* Le classement se lit sur une période — le jour, la semaine (lundi à
-   aujourd'hui), le mois — et ne dit que deux choses : l'argent encaissé en
+   aujourd'hui), le mois, ou depuis le début — et ne dit que deux choses : l'argent encaissé en
    payouts et le P&L des journées. Les deux viennent de `stats.jours`,
    publié par chaque membre avec son profil. */
 function socPeriode(){
@@ -18762,11 +18768,12 @@ function socPeriode(){
     const iso=lun.getFullYear()+'-'+String(lun.getMonth()+1).padStart(2,'0')+'-'+String(lun.getDate()).padStart(2,'0');
     return {de:iso,a:auj};
   }
+  if(soc.periode==='tout')return {de:'',a:auj,tout:true};
   return {de:auj.slice(0,8)+'01',a:auj};
 }
 function socClassementHTML(){
   if(soc.public===null)return '<div class="tv-mu" style="padding:14px 0">Chargement du classement…</div>';
-  soc.periode=soc.periode||'mois';
+  soc.periode=soc.periode||'tout';
   if(soc.tri!=='pay'&&soc.tri!=='pnl')soc.tri='pay';
   const P=socPeriode();
   const l=soc.public.filter(function(u){return u.visible&&u.stats}).map(function(u){
@@ -18775,11 +18782,16 @@ function socClassementHTML(){
       if(iso<P.de||iso>P.a)return;
       pay+=Number(u.stats.jours[iso].pay)||0; pnl+=Number(u.stats.jours[iso].pnl)||0;
     });
+    // Depuis le début : les totaux publiés, sinon la somme des jours.
+    if(P.tout){
+      if(isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
+      if(isFinite(Number(u.stats.pnl)))pnl=Number(u.stats.pnl);
+    }
     return {uid:u.uid,pseudo:u.pseudo,pay:pay,pnl:pnl};
   });
   l.sort(function(a,b){return b[soc.tri]-a[soc.tri]});
   const bt=function(k,v,lbl){return '<button type="button" class="'+(soc[k]===v?'on':'')+'" onclick="soc.'+k+'=\''+v+'\';renderCommu()">'+lbl+'</button>'};
-  const barre='<div class="soc-tri">'+bt('periode','jour','Aujourd’hui')+bt('periode','semaine','Cette semaine')+bt('periode','mois','Ce mois')
+  const barre='<div class="soc-tri">'+bt('periode','jour','Aujourd’hui')+bt('periode','semaine','Cette semaine')+bt('periode','mois','Ce mois')+bt('periode','tout','Depuis le début')
     +'<span class="soc-sp"></span>'+bt('tri','pay','Trier : payouts')+bt('tri','pnl','Trier : P&L')+'</div>';
   if(!l.length)return barre+'<div class="adm-vide">Personne n’est encore dans le classement. Coche « Apparaître dans le classement » pour ouvrir le bal.</div>';
   return barre+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
