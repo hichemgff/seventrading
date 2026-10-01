@@ -18399,7 +18399,7 @@ function renderAdmin(){
    L'image est à part pour que charger le fil ne télécharge pas cinquante
    images d'un coup : chacune se lit quand son post s'affiche. Pas de
    Firebase Storage : il exige le plan payant, Firestore suffit sous 1 Mo. */
-var soc={onglet:'fil',partage:null,jourCmp:'',posts:null,public:null,tri:'pay',erreur:'',img:null,envoi:false,signaux:null};
+var soc={onglet:'fil',partage:null,jourCmp:'',posts:null,public:null,erreur:'',img:null,envoi:false,signaux:null};
 function socProfil(){
   const d=getUserData()||{};
   return d.social||{pseudo:'',visible:false};
@@ -18433,12 +18433,6 @@ function socStats(d){
     fin:accs.filter(function(a){return a.phase==='funded'}).length,
     val:val,
     taux:(val+cra)?Math.round(val/(val+cra)*100):null,
-    // Le P&L de toute la carrière : les jours s'arrêtent à 400, lui non.
-    pnl:Math.round(accs.reduce(function(s,a){
-      return s+['challenge','funded'].reduce(function(t,ph){
-        return t+((a[ph]&&a[ph].days)||[]).reduce(function(u,x){return u+(Number(x.pl)||0)},0);
-      },0);
-    },0)*100)/100,
     jours:socJours(d)
   };
 }
@@ -18757,9 +18751,9 @@ function socFilHTML(){
   return h+soc.posts.map(socPostHTML).join('');
 }
 /* Le classement se lit sur une période — le jour, la semaine (lundi à
-   aujourd'hui), le mois, ou depuis le début — et ne dit que deux choses : l'argent encaissé en
-   payouts et le P&L des journées. Les deux viennent de `stats.jours`,
-   publié par chaque membre avec son profil. */
+   aujourd'hui), le mois, ou depuis le début — et ne dit qu'une chose :
+   l'argent encaissé en payouts. Il vient de `stats.jours` (et de
+   `stats.pay` pour le total), publiés par chaque membre avec son profil. */
 function socPeriode(){
   const auj=todayISO(), d=new Date(auj+'T00:00:00');
   if(soc.periode==='jour')return {de:auj,a:auj};
@@ -18774,35 +18768,30 @@ function socPeriode(){
 function socClassementHTML(){
   if(soc.public===null)return '<div class="tv-mu" style="padding:14px 0">Chargement du classement…</div>';
   soc.periode=soc.periode||'tout';
-  if(soc.tri!=='pay'&&soc.tri!=='pnl')soc.tri='pay';
   const P=socPeriode();
   const l=soc.public.filter(function(u){return u.visible&&u.stats}).map(function(u){
-    var pay=0,pnl=0;
+    var pay=0;
     Object.keys(u.stats.jours||{}).forEach(function(iso){
       if(iso<P.de||iso>P.a)return;
-      pay+=Number(u.stats.jours[iso].pay)||0; pnl+=Number(u.stats.jours[iso].pnl)||0;
+      pay+=Number(u.stats.jours[iso].pay)||0;
     });
-    // Depuis le début : les totaux publiés, sinon la somme des jours.
-    if(P.tout){
-      if(isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
-      if(isFinite(Number(u.stats.pnl)))pnl=Number(u.stats.pnl);
-    }
-    return {uid:u.uid,pseudo:u.pseudo,pay:pay,pnl:pnl};
+    // Depuis le début : le total publié, sinon la somme des jours.
+    if(P.tout&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
+    return {uid:u.uid,pseudo:u.pseudo,pay:pay};
   });
-  l.sort(function(a,b){return b[soc.tri]-a[soc.tri]});
+  l.sort(function(a,b){return b.pay-a.pay});
   const bt=function(k,v,lbl){return '<button type="button" class="'+(soc[k]===v?'on':'')+'" onclick="soc.'+k+'=\''+v+'\';renderCommu()">'+lbl+'</button>'};
   const barre='<div class="soc-tri">'+bt('periode','jour','Aujourd’hui')+bt('periode','semaine','Cette semaine')+bt('periode','mois','Ce mois')+bt('periode','tout','Depuis le début')
-    +'<span class="soc-sp"></span>'+bt('tri','pay','Trier : payouts')+bt('tri','pnl','Trier : P&L')+'</div>';
+    +'</div>';
   if(!l.length)return barre+'<div class="adm-vide">Personne n’est encore dans le classement. Coche « Apparaître dans le classement » pour ouvrir le bal.</div>';
   return barre+'<div class="ledger"><div class="ledger-scroll"><table class="tv-t"><thead><tr>'
-    +'<th class="g">#</th><th class="g">Trader</th><th>Payouts encaissés</th><th>P&amp;L</th></tr></thead><tbody>'
+    +'<th class="g">#</th><th class="g">Trader</th><th>Payouts encaissés</th></tr></thead><tbody>'
     +l.map(function(u,i){
       const rang=i+1;
       return '<tr'+(currentUser&&u.uid===currentUser.uid?' class="on"':'')+'>'
         +'<td class="g soc-rang">'+(rang===1?'🥇':rang===2?'🥈':rang===3?'🥉':rang)+'</td>'
         +'<td class="g">'+esc(u.pseudo)+'</td>'
-        +'<td class="pos">'+money(u.pay)+'</td>'
-        +'<td class="'+tvCls(u.pnl)+'">'+money(u.pnl)+'</td></tr>';
+        +'<td class="pos">'+money(u.pay)+'</td></tr>';
     }).join('')+'</tbody></table></div></div>';
 }
 function socSignauxHTML(){
