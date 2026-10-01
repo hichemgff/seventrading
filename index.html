@@ -22554,10 +22554,10 @@ function simCyclesHTML(data){
     }).join('')
     +'</div>'
     +'<span class="cyc-act">'
-      +'<button type="button" onclick="simCycleRenommer(\''+act+'\')">Renommer</button>'
       // Hors de la barre : avec beaucoup de cycles, il partait seul à la ligne.
       +'<button type="button" class="cyc-add" onclick="simCycleAjouter()" '
         +'title="Composer une nouvelle vague d\'achats">+ Cycle</button>'
+      +'<button type="button" onclick="simCycleRenommer(\''+act+'\')">Renommer</button>'
       +(L.length>1?'<button type="button" class="ko" onclick="simCycleSupprimer(\''+act+'\')">Supprimer</button>':'')
     +'</span></div>';
 }
