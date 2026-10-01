@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
@@ -23,7 +23,7 @@
   const app = initializeApp(firebaseConfig);
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
-  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment };
+  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -182,6 +182,31 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 .settings-quick-add{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
 .hud-settings-btn{background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase;margin-right:8px;transition:all .2s}
 .hud-settings-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+/* MON PROFIL */
+.pf-box{max-width:620px}
+.pf-sous{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+.pf-tete{display:flex;align-items:center;gap:20px}
+.pf-av{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block;box-shadow:0 0 0 1px var(--hud-border)}
+.pf-av-vide{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#1a1204;
+  background:conic-gradient(from 210deg,#F3DC8A,#D4AF37,#8A6614,#F3DC8A)}
+.pf-tete-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pf-tete-t b{font-size:18px;color:var(--text)}
+.pf-tete-t span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pf-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pf-champ{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+.pf-champ.pf-large{grid-column:1/-1}
+.pf-champ input{width:100%;background:rgba(255,136,0,0.04);border:1px solid var(--hud-border);color:var(--text);font-size:14px;padding:10px 12px;border-radius:2px;outline:none}
+.pf-champ input:focus{border-color:var(--cyan)}
+.pf-champ em{font-style:normal;font-size:11px;color:var(--muted)}
+.pf-pied{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:16px;flex-wrap:wrap}
+.pf-msg{flex:1 1 180px;font-size:12px;color:var(--muted);min-width:0}
+.pf-msg.ok{color:var(--green)}
+.pf-msg.ko{color:var(--red)}
+.pf-lien{background:transparent;border:0;color:var(--muted);padding:10px 4px}
+.pf-lien:hover{color:var(--cyan)}
+.hud-stat{cursor:pointer}
+@media(max-width:560px){.pf-grille{grid-template-columns:1fr}.pf-tete{flex-direction:column;align-items:flex-start}}
 
 /* BOOT INTRO OVERLAY */
 .boot-overlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease,visibility 1s ease}
@@ -3622,9 +3647,9 @@ input[type=month]:hover::-webkit-calendar-picker-indicator{opacity:1}
 
 @media(max-width:1100px){ .hud-status{gap:10px} .hud-online{display:none} }
 @media(max-width:860px){
-  .hud-stat{display:none}                    /* l'utilisateur est deja dans les reglages */
+  .hud-stat{display:none}                    /* le bouton Mon profil suffit */
   .hud-settings-btn{font-size:0;padding:7px 11px}
-  .hud-settings-btn::before{content:'⚙';font-size:13px}
+  .hud-settings-btn::before{content:'◉';font-size:13px}
 }
 @media(max-width:620px){
   .hud-bar{padding:0 14px!important;gap:8px}
@@ -6548,7 +6573,7 @@ html.v2 .boot-progress-bar{background:var(--v-gold)!important}
   html.v2 .hud-status .hud-act::before,html.v2 .hud-status .hud-settings-btn::before,html.v2 .hud-status button[onclick*="logout"]::before{content:''!important;width:16px;height:16px;
     background:var(--v-ink);-webkit-mask:var(--ic) center/16px no-repeat;mask:var(--ic) center/16px no-repeat}
   html.v2 .hud-status .hud-act{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")}
-  html.v2 .hud-status .hud-settings-btn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z'/%3E%3C/svg%3E")}
+  html.v2 .hud-status .hud-settings-btn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7'/%3E%3C/svg%3E")}
   html.v2 .hud-status button[onclick*="logout"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E")}
 }
 @media(max-width:620px){
@@ -7574,6 +7599,25 @@ html.v2 .pf2-tot.vide b{color:var(--v-mute)}
 html.v2 .pf2-sp span{white-space:nowrap}
 html.v2 .pf2-note{min-height:calc(3 * 1.5em)!important}
 
+/* ─── Mon profil ─── */
+html.v2 .pf-sous{font-family:var(--v-sans);font-size:13px;color:var(--v-mute);margin-top:4px}
+html.v2 .pf-tete-t b{font-family:var(--v-sans);font-size:19px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf-tete-t span{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
+html.v2 .pf-av{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 28px -12px rgba(0,0,0,.9)}
+html.v2 .pf-av-vide{font-family:var(--v-sans);color:#1a1204}
+html.v2 .pf-champ{font-family:var(--v-sans);font-size:13px;font-weight:500;color:var(--v-body)}
+html.v2 .pf-champ em{font-family:var(--v-sans);font-size:12px;color:var(--v-mute)}
+html.v2 .pf-msg{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
+html.v2 .pf-msg.ok{color:var(--v-green)}
+html.v2 .pf-msg.ko{color:var(--v-red)}
+html.v2 .settings-btn.pf-lien[class]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--v-mute)!important;padding-left:4px!important;padding-right:4px!important}
+html.v2 .settings-btn.pf-lien[class]:hover{color:var(--v-ink)!important;background:transparent!important}
+html.v2 .hud-stat{cursor:pointer}
+html.v2 .hud-stat.a-photo::before{background:var(--pf-photo) center/cover no-repeat!important}
+/* L'en-tête collant reste lisible quand le contenu défile dessous. */
+html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9)!important;
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -7709,8 +7753,8 @@ function jdDesign(v2){
     </div>
   </div>
   <div class="hud-status">
-    <div class="hud-stat"><div class="hud-stat-label">User</div><div class="hud-stat-val" id="hud-user">—</div></div>
-    <button class="hud-settings-btn" onclick="openSettings()">⚙ SETTINGS</button>
+    <div class="hud-stat" onclick="openSettings()" title="Mon profil"><div class="hud-stat-label">User</div><div class="hud-stat-val" id="hud-user">—</div></div>
+    <button class="hud-settings-btn" onclick="openSettings()">Mon profil</button>
     <button class="hud-act" onclick="ouvrirPalette()" title="Tout chercher (⌘K)">⌕ <kbd>⌘K</kbd></button>
     <button onclick="logout()" style="background:transparent;border:1px solid var(--hud-border);color:var(--muted);padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;cursor:pointer;border-radius:2px;text-transform:uppercase">LOGOUT</button>
     <div class="hud-online"><div class="hud-online-dot"></div>SYSTEM ONLINE</div>
@@ -7786,35 +7830,17 @@ function jdDesign(v2){
   <div class="nav-foot">JEDUSOR TRADING<br/>DISCIPLINE · STRATÉGIE<br/>EXÉCUTION · PERSÉVÉRANCE</div>
 </nav>
 
-<!-- SETTINGS OVERLAY -->
+<!-- MON PROFIL -->
 <div class="settings-overlay" id="settings-overlay">
-  <div class="settings-box">
+  <div class="settings-box pf-box" role="dialog" aria-modal="true" aria-labelledby="pf-titre">
     <div class="settings-header">
       <div>
-        <div class="settings-title">⚙ SETTINGS</div>
-        <div style="font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px">Configuration de ton espace Jedusor Trading</div>
+        <div class="settings-title" id="pf-titre">Mon profil</div>
+        <div class="pf-sous">Tes informations et la sécurité de ton compte</div>
       </div>
-      <button class="modal-close" onclick="closeSettings()">×</button>
+      <button class="modal-close" onclick="closeSettings()" aria-label="Fermer">×</button>
     </div>
-    <div class="settings-body">
-
-      <div class="settings-section">
-        <div class="settings-section-title">Ajout rapide de comptes</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Ajoute un compte Challenge ou un compte Funded en un clic. Il démarre sur une taille de 50 000 $ et l'objectif standard — sa prop firm, sa taille et son objectif se règlent ensuite sur sa fiche.</div>
-        <div class="settings-quick-add">
-          <button class="settings-btn settings-btn-primary" onclick="quickAddAccount('challenge')">+ AJOUTER CHALLENGE</button>
-          <button class="settings-btn settings-btn-primary" onclick="quickAddAccount('funded')">+ AJOUTER FUNDED</button>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">Zone dangereuse</div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Ces actions sont irréversibles. Utilise-les avec précaution.</div>
-        <button class="settings-btn settings-btn-danger" onclick="restartOnboarding()">♻ Relancer l'onboarding complet</button>
-        <div style="font-size:10px;color:var(--muted);margin-top:6px">Attention : relancer l'onboarding effacera tous tes comptes et données actuelles.</div>
-      </div>
-
-    </div>
+    <div class="settings-body" id="pf-corps"></div>
   </div>
 </div>
 
@@ -9281,7 +9307,7 @@ async function enterApp(user){
   socPublier().catch(function(e){console.error('socPublier:',e)});
   try{ renderVault(); }catch(e){ console.error('renderVault:',e) }
   try{ renderHome(); }catch(e){ console.error('renderHome:',e) }
-  setTxt('hud-user',user.email.split('@')[0]);
+  profilMajHud();
   if(!userDataCache.onboarded){
     startOnboarding();
   } else {
@@ -11412,46 +11438,203 @@ function adjustDaysCount(delta){
 }
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
-// ===== SETTINGS PANEL =====
+// ===== MON PROFIL =====
+/* Le profil : la photo, l'identité (pseudo, prénom, nom, téléphone),
+   l'adresse e-mail et le mot de passe. L'identité vit dans les données de
+   l'utilisateur (`profil`, et `social.pseudo` que la Communauté partage) ;
+   l'e-mail et le mot de passe appartiennent à Firebase, qui exige le mot de
+   passe actuel avant d'y toucher. */
+function profilDonnees(){
+  const d=getUserData()||{};
+  const P=d.profil||{};
+  return {pseudo:(d.social&&d.social.pseudo)||'',prenom:P.prenom||'',nom:P.nom||'',tel:P.tel||'',photo:P.photo||''};
+}
+function profilInitiales(P){
+  const t=((P.prenom||'')[0]||'')+((P.nom||'')[0]||'');
+  if(t)return t.toUpperCase();
+  const b=P.pseudo||(currentUser&&currentUser.email)||'?';
+  return b.slice(0,2).toUpperCase();
+}
+function profilMajHud(){
+  const P=profilDonnees();
+  const nom=P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||(currentUser&&currentUser.email?currentUser.email.split('@')[0]:'—');
+  setTxt('hud-user',nom);
+  const st=document.querySelector('.hud-stat');
+  if(st){
+    st.classList.toggle('a-photo',!!P.photo);
+    if(P.photo)st.style.setProperty('--pf-photo','url("'+P.photo+'")');
+    else st.style.removeProperty('--pf-photo');
+  }
+}
+function profilAvatarHTML(P,photo){
+  return photo
+    ?'<img class="pf-av" src="'+esc(photo)+'" alt="Photo de profil"/>'
+    :'<div class="pf-av pf-av-vide" aria-hidden="true">'+esc(profilInitiales(P))+'</div>';
+}
+function profilRendre(){
+  const corps=document.getElementById('pf-corps'); if(!corps)return;
+  const P=profilDonnees();
+  const photo=P.photo;
+  const mail=(currentUser&&currentUser.email)||'';
+  corps.innerHTML=''
+    +'<section class="settings-section pf-sec pf-tete" data-casse="non">'
+      +'<div class="pf-av-w" id="pf-av-w">'+profilAvatarHTML(P,photo)+'</div>'
+      +'<div class="pf-tete-t">'
+        +'<b>'+esc(P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||'Ton profil')+'</b>'
+        +'<span>'+esc(mail)+'</span>'
+        +'<div class="pf-row">'
+          +'<input type="file" id="pf-file" accept="image/*" hidden onchange="profilPhotoChoisie(this.files[0]);this.value=\'\'"/>'
+          +'<button type="button" class="settings-btn" onclick="document.getElementById(\'pf-file\').click()">'+(photo?'Changer la photo':'Ajouter une photo')+'</button>'
+          +(photo?'<button type="button" class="settings-btn pf-lien" onclick="profilPhotoRetirer()">Retirer</button>':'')
+        +'</div>'
+      +'</div>'
+    +'</section>'
+    +'<section class="settings-section pf-sec" data-casse="non">'
+      +'<div class="settings-section-title">Informations personnelles</div>'
+      +'<div class="pf-grille">'
+        +'<label class="pf-champ pf-large">Pseudo<input id="pf-pseudo" maxlength="20" autocomplete="nickname" value="'+esc(P.pseudo)+'" placeholder="ex. Jedusor"/><em>Le nom affiché dans la Communauté.</em></label>'
+        +'<label class="pf-champ">Prénom<input id="pf-prenom" maxlength="40" autocomplete="given-name" value="'+esc(P.prenom)+'"/></label>'
+        +'<label class="pf-champ">Nom<input id="pf-nom" maxlength="40" autocomplete="family-name" value="'+esc(P.nom)+'"/></label>'
+        +'<label class="pf-champ pf-large">Numéro de téléphone<input id="pf-tel" type="tel" maxlength="20" autocomplete="tel" value="'+esc(P.tel)+'" placeholder="06 12 34 56 78"/></label>'
+      +'</div>'
+      +'<div class="pf-pied"><span class="pf-msg" id="pf-msg-info" role="status"></span>'
+        +'<button type="button" class="settings-btn settings-btn-primary" onclick="profilEnregistrer()">Enregistrer</button></div>'
+    +'</section>'
+    +'<section class="settings-section pf-sec" data-casse="non">'
+      +'<div class="settings-section-title">Adresse e-mail</div>'
+      +'<div class="pf-grille">'
+        +'<label class="pf-champ pf-large">Adresse e-mail<input id="pf-mail" type="email" autocomplete="email" value="'+esc(mail)+'"/></label>'
+        +'<label class="pf-champ pf-large">Mot de passe actuel<input id="pf-mail-mdp" type="password" autocomplete="current-password" placeholder="Requis pour changer d\'adresse"/></label>'
+      +'</div>'
+      +'<div class="pf-pied"><span class="pf-msg" id="pf-msg-mail" role="status"></span>'
+        +'<button type="button" class="settings-btn" onclick="profilChangerMail()">Changer d\'adresse</button></div>'
+    +'</section>'
+    +'<section class="settings-section pf-sec" data-casse="non">'
+      +'<div class="settings-section-title">Mot de passe</div>'
+      +'<div class="pf-grille">'
+        +'<label class="pf-champ pf-large">Mot de passe actuel<input id="pf-mdp" type="password" autocomplete="current-password"/></label>'
+        +'<label class="pf-champ">Nouveau mot de passe<input id="pf-mdp1" type="password" autocomplete="new-password" placeholder="6 caractères minimum"/></label>'
+        +'<label class="pf-champ">Confirmation<input id="pf-mdp2" type="password" autocomplete="new-password"/></label>'
+      +'</div>'
+      +'<div class="pf-pied"><button type="button" class="settings-btn pf-lien" onclick="profilMdpOublie()">Mot de passe oublié ?</button>'
+        +'<span class="pf-msg" id="pf-msg-mdp" role="status"></span>'
+        +'<button type="button" class="settings-btn" onclick="profilChangerMdp()">Changer le mot de passe</button></div>'
+    +'</section>';
+}
+function profilMsg(id,txt,ok){
+  const e=document.getElementById(id); if(!e)return;
+  e.textContent=txt||''; e.classList.toggle('ok',!!ok); e.classList.toggle('ko',!ok&&!!txt);
+}
+function profilErreur(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'Mot de passe actuel incorrect.';
+  if(c==='auth/too-many-requests')return 'Trop de tentatives — réessaie dans quelques minutes.';
+  if(c==='auth/email-already-in-use')return 'Cette adresse est déjà utilisée par un autre compte.';
+  if(c==='auth/invalid-email')return 'Adresse e-mail invalide.';
+  if(c==='auth/weak-password')return 'Mot de passe trop faible : 6 caractères minimum.';
+  if(c==='auth/requires-recent-login')return 'Reconnecte-toi puis recommence.';
+  if(c==='auth/network-request-failed')return 'Pas de connexion réseau.';
+  if(c==='auth/operation-not-allowed')return 'Changement non autorisé par le serveur.';
+  return (e&&e.message)||'Erreur inconnue.';
+}
+/* La photo : recadrée au carré et réduite à 256 px en JPEG, pour rester
+   légère dans le document Firestore de l'utilisateur. */
+function profilPhotoChoisie(f){
+  if(!f)return;
+  if(!/^image\//.test(f.type)){alert('Choisis une image.');return}
+  const lu=new FileReader();
+  lu.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const T=256, c=document.createElement('canvas'); c.width=c.height=T;
+      const k=Math.min(img.width,img.height), sx=(img.width-k)/2, sy=(img.height-k)/2;
+      const g=c.getContext('2d'); g.imageSmoothingQuality='high';
+      g.drawImage(img,sx,sy,k,k,0,0,T,T);
+      profilPhotoEnregistrer(c.toDataURL('image/jpeg',0.86));
+    };
+    img.onerror=function(){alert('Image illisible.')};
+    img.src=lu.result;
+  };
+  lu.readAsDataURL(f);
+}
+async function profilPhotoEnregistrer(url){
+  const d=getUserData(); if(!d)return;
+  d.profil=Object.assign({},d.profil,{photo:url});
+  await saveUserData(d);
+  profilMajHud(); profilRendre();
+}
+function profilPhotoRetirer(){
+  if(!confirm('Retirer ta photo de profil ?'))return;
+  const d=getUserData(); if(!d)return;
+  d.profil=Object.assign({},d.profil); delete d.profil.photo;
+  saveUserData(d).then(function(){profilMajHud();profilRendre()});
+}
+async function profilEnregistrer(){
+  const v=function(id){return String(document.getElementById(id).value||'').trim()};
+  const pseudo=v('pf-pseudo'), prenom=v('pf-prenom').slice(0,40), nom=v('pf-nom').slice(0,40), tel=v('pf-tel');
+  if(pseudo&&!/^[\w .\-]{3,20}$/.test(pseudo)){profilMsg('pf-msg-info','Pseudo : 3 à 20 caractères (lettres, chiffres, espace, . _ -).');return}
+  if(tel&&!/^\+?[\d\s.\-()]{6,20}$/.test(tel)){profilMsg('pf-msg-info','Numéro de téléphone invalide.');return}
+  const d=getUserData(); if(!d)return;
+  d.profil=Object.assign({},d.profil,{prenom:prenom,nom:nom,tel:tel});
+  const ancien=(d.social&&d.social.pseudo)||'';
+  d.social=Object.assign({visible:false},d.social,{pseudo:pseudo});
+  await saveUserData(d);
+  if(pseudo!==ancien&&typeof socPublier==='function')socPublier().catch(function(e){console.error('socPublier:',e)});
+  profilMajHud();
+  profilMsg('pf-msg-info','Enregistré.',true);
+  const t=document.querySelector('#pf-corps .pf-tete-t b'); if(t)t.textContent=pseudo||[prenom,nom].filter(Boolean).join(' ')||'Ton profil';
+  const av=document.querySelector('#pf-av-w .pf-av-vide'); if(av)av.textContent=profilInitiales({pseudo:pseudo,prenom:prenom,nom:nom});
+}
+async function profilReauth(mdp){
+  const F=window.fbFns, u=window.fbAuth&&window.fbAuth.currentUser;
+  if(!u)throw {code:'auth/requires-recent-login'};
+  await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,mdp));
+  return u;
+}
+async function profilChangerMail(){
+  const mail=String(document.getElementById('pf-mail').value||'').trim();
+  const mdp=document.getElementById('pf-mail-mdp').value||'';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){profilMsg('pf-msg-mail','Adresse e-mail invalide.');return}
+  const u=window.fbAuth&&window.fbAuth.currentUser;
+  if(!u){profilMsg('pf-msg-mail','Reconnecte-toi puis recommence.');return}
+  if(mail.toLowerCase()===String(u.email||'').toLowerCase()){profilMsg('pf-msg-mail','C\'est déjà ton adresse.');return}
+  if(!mdp){profilMsg('pf-msg-mail','Entre ton mot de passe actuel.');return}
+  profilMsg('pf-msg-mail','Envoi…',true);
+  try{
+    await profilReauth(mdp);
+    await window.fbFns.verifyBeforeUpdateEmail(u,mail);
+    document.getElementById('pf-mail-mdp').value='';
+    profilMsg('pf-msg-mail','Lien de confirmation envoyé à '+mail+'. L\'adresse change dès que tu cliques dessus.',true);
+  }catch(e){profilMsg('pf-msg-mail',profilErreur(e))}
+}
+async function profilChangerMdp(){
+  const mdp=document.getElementById('pf-mdp').value||'';
+  const n1=document.getElementById('pf-mdp1').value||'', n2=document.getElementById('pf-mdp2').value||'';
+  if(!mdp){profilMsg('pf-msg-mdp','Entre ton mot de passe actuel.');return}
+  if(n1.length<6){profilMsg('pf-msg-mdp','Le nouveau mot de passe doit faire 6 caractères minimum.');return}
+  if(n1!==n2){profilMsg('pf-msg-mdp','Les deux nouveaux mots de passe ne correspondent pas.');return}
+  if(n1===mdp){profilMsg('pf-msg-mdp','Le nouveau mot de passe est identique à l\'actuel.');return}
+  profilMsg('pf-msg-mdp','Mise à jour…',true);
+  try{
+    const u=await profilReauth(mdp);
+    await window.fbFns.updatePassword(u,n1);
+    ['pf-mdp','pf-mdp1','pf-mdp2'].forEach(function(id){document.getElementById(id).value=''});
+    profilMsg('pf-msg-mdp','Mot de passe changé.',true);
+  }catch(e){profilMsg('pf-msg-mdp',profilErreur(e))}
+}
+async function profilMdpOublie(){
+  const u=window.fbAuth&&window.fbAuth.currentUser; if(!u||!u.email)return;
+  try{
+    await window.fbFns.sendPasswordResetEmail(window.fbAuth,u.email);
+    profilMsg('pf-msg-mdp','Lien de réinitialisation envoyé à '+u.email+'.',true);
+  }catch(e){profilMsg('pf-msg-mdp',profilErreur(e))}
+}
 function openSettings(){
+  profilRendre();
   document.getElementById('settings-overlay').classList.add('active');
 }
 function closeSettings(){
   document.getElementById('settings-overlay').classList.remove('active');
-}
-function quickAddAccount(phase){
-  const data=getUserData();
-  const suffix=phase==='challenge'?'-C':'-F';
-  const existingNums=Object.keys(data.accounts)
-    .filter(n=>n.endsWith(suffix))
-    .map(n=>{const m=n.match(/ACC-(\d+)/);return m?parseInt(m[1]):0})
-    .filter(n=>!isNaN(n)&&n>0)
-    .sort((a,b)=>a-b);
-  const next=existingNums.length?existingNums[existingNums.length-1]+1:1;
-  const name='ACC-'+String(next).padStart(2,'0')+suffix;
-  const cTarget=CIBLE_CHALLENGE_DEFAUT;
-  const size=TAILLE_DEFAUT;
-  const fTarget=getFundedDailyTarget(size);
-  data.accounts[name]={
-    phase:phase,state:'active',size:size,
-    propFirm:'—',
-    challenge:{target:cTarget,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fTarget,phaseTotal:objectifFundedDefaut(size),days:Array(5).fill(0).map(()=>emptyDay())}
-  };
-  if(phase==='funded')data.hasFunded=true;
-  if(phase==='challenge')data.hasChallenge=true;
-  saveUserData(data);
-  applyPhase(currentPhase);
-  alert('✓ Compte '+name+' créé en phase '+(phase==='challenge'?'Challenge':'Funded'));
-}
-function restartOnboarding(){
-  if(!confirm('⚠ ATTENTION\n\nRelancer l\'onboarding va EFFACER tous tes comptes et données actuelles.\n\nEs-tu absolument sûr ?'))return;
-  if(!confirm('Dernière confirmation — cette action est IRRÉVERSIBLE. Continuer ?'))return;
-  const data=defaultUserData();
-  userDataCache=data;
-  saveUserData(data);
-  closeSettings();
-  startOnboarding();
 }
 document.getElementById('settings-overlay').addEventListener('click',e=>{
   if(e.target.id==='settings-overlay')closeSettings();
@@ -29191,15 +29374,6 @@ function jdV2Maj(){
   document.querySelectorAll('.jd-design-b').forEach(function(b){b.classList.toggle('on',(b.dataset.d==='v2')===v2)});
 }
 (function(){
-  var corps=document.querySelector('#settings-overlay .settings-body');
-  if(corps&&!document.getElementById('jd-design')){
-    var s=document.createElement('div');s.className='settings-section';s.id='jd-design';
-    s.innerHTML='<div class="settings-section-title">Apparence</div>'+
-      '<div style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.5">Le nouveau design, sobre et net, ou l\'habit d\'origine en or gravé. Tes données ne changent pas.</div>'+
-      '<div class="jd-design-seg"><button class="jd-design-b" data-d="v2" onclick="jdDesign(true)">Nouveau design</button>'+
-      '<button class="jd-design-b" data-d="v1" onclick="jdDesign(false)">Design classique</button></div>';
-    corps.insertBefore(s,corps.firstChild);
-  }
   jdV2Maj();
 })();
 
@@ -29265,7 +29439,6 @@ function jdCasse(actif){
 
 /* ─── Quelques libelles de la barre haute, dits autrement ─── */
 var JD_V2_TEXTES=[
-  ['.hud-settings-btn','Réglages'],
   ['.hud-status button[onclick="logout()"]','Déconnexion']
 ];
 function jdV2Textes(v2){
