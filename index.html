@@ -5037,6 +5037,46 @@ select.target-config-input,select.wiz-in{appearance:none;-webkit-appearance:none
   background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
 select.target-config-input option,select.wiz-in option{background:#0b0a07;color:var(--text)}
 
+.mc-hero{display:flex;gap:24px;align-items:stretch;flex-wrap:wrap;padding:30px;margin:6px 0 10px;border:1px solid var(--hud-border);border-radius:14px;
+  background:radial-gradient(60% 120% at 100% 0%,rgba(212,175,55,.16),transparent 60%),rgba(10,10,12,.7)}
+.mc-hero-l{flex:1 1 380px;min-width:0}
+.mc-k{font-size:12px;color:var(--muted);text-transform:capitalize}
+.mc-hero h2{margin:8px 0 10px;font-size:30px;line-height:1.15;color:var(--text)}
+.mc-hero p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.55;max-width:560px}
+.mc-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:9999px;text-decoration:none;font-weight:600;font-size:14px;color:#1a1203;
+  background:linear-gradient(180deg,#F6DE8C,#D9B441 48%,#C49B26);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px -6px rgba(212,175,55,.55)}
+.mc-hor{flex:0 1 300px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}
+.mc-hor > div{padding:14px 16px;border-radius:12px;border:1px solid var(--hud-border);background:rgba(255,255,255,.03)}
+.mc-hor em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.mc-hor > div > b{font-family:var(--v-mono,'Share Tech Mono',monospace);font-size:24px;color:var(--text)}
+.mc-hor .mc-etat{grid-column:1/-1;display:flex;flex-direction:column;gap:3px}
+.mc-hor .mc-etat b{font-family:inherit;font-size:15px;font-weight:600;color:var(--text)}.mc-etat b.ok{color:var(--green)}
+.mc-etat span{font-size:12.5px;color:var(--muted)}
+.mc-card{padding:20px;border:1px solid var(--hud-border);border-radius:14px;background:rgba(10,10,12,.7);min-width:0}
+.mc-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mc-card-h b{display:block;font-size:15px;color:var(--text)}
+.mc-card-h em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:3px}
+.mc-card > p{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+.mc-btn{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:9999px;border:1px solid var(--hud-border);
+  color:var(--text);text-decoration:none;font-size:13px;font-weight:500;background:rgba(255,255,255,.05)}
+.mc-btn:hover{border-color:var(--gold);color:var(--gold-lit)}
+.mc-w{position:relative;border-radius:10px;overflow:hidden}
+.mc-w-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);pointer-events:none}
+.mc-note{font-size:12px;color:var(--muted);margin:12px 2px 0}
+.mc-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mc-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:1100px){.mc-grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.mc-grid2{grid-template-columns:minmax(0,1fr)}.mc-hero{padding:22px}.mc-hero h2{font-size:24px}.mc-hor{flex-basis:100%}}
+.mc-lien{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--hud-border);background:rgba(10,10,12,.7);
+  text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.mc-lien:hover{border-color:rgba(212,175,55,.5);transform:translateY(-1px)}
+.mc-ic{flex:0 0 44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 92%,#fff),color-mix(in srgb,var(--mc) 68%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.mc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mc-tx b{font-size:14.5px}.mc-tx em{font-style:normal;font-size:12.5px;color:var(--muted)}.mc-tx u{text-decoration:none;font-size:11.5px;color:var(--gold-lit);opacity:.8}
+.mc-go{font-size:18px;color:var(--muted)}
+.mc-fed .mc-lien{background:rgba(255,255,255,.03)}
+
 /* ─── Les cycles du simulateur ───
    Une vague d'achats, puis la suivante. Les onglets portent leur compte et
    leur addition : on choisit celui qu'on regarde sans avoir à l'ouvrir. */
@@ -7378,6 +7418,132 @@ html.v2 .v7-bulle .down{color:var(--v-red)}
 html.v2 .account-card .v7-firme{height:15px;width:20px;margin:-5px 6px -5px 0;vertical-align:middle}
 html:not(.v2) .ch-per{display:none!important}
 
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — PROPFIRMS ET MACROÉCONOMIE
+   La carte de chaque enseigne, teintee de sa couleur, et la page des
+   marches en plaques de verre.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── Propfirms : la grille des enseignes ─── */
+html.v2 #sim-cartes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important;gap:20px!important;align-items:start}
+html.v2 .pf2{position:relative;display:flex;flex-direction:column;gap:16px;padding:22px 20px 20px;border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),
+    var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),var(--lg-teinte,rgba(15,15,17,.66));
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .2s,box-shadow .3s}
+html.v2 .pf2::before{content:'';position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg,transparent,var(--fc),transparent);opacity:.85}
+html.v2 .pf2:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--fc) 35%,rgba(255,255,255,.1))}
+html.v2 .pf2.on{border-color:color-mix(in srgb,var(--fc) 55%,transparent);
+  box-shadow:var(--lg-arete),0 0 0 1px color-mix(in srgb,var(--fc) 30%,transparent),0 18px 40px -20px color-mix(in srgb,var(--fc) 60%,transparent)}
+html.v2.v2-calme .pf2:hover{transform:none}
+
+/* L'en-tete : le monogramme, le nom, le site. */
+html.v2 .pf2-h{display:flex;align-items:center;gap:14px}
+html.v2 .pf2-logo{flex:0 0 46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--v-sans);font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 90%,#fff),color-mix(in srgb,var(--fc) 65%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -8px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-t{flex:1;min-width:0}
+html.v2 .pf2-t b{display:block;font-family:var(--v-sans);font-size:18px;font-weight:600;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .pf2-t span{display:block;margin-top:3px;font-family:var(--v-sans);font-size:12.5px;color:var(--v-mute)}
+html.v2 .pf2-t em{font-style:normal;color:var(--v-green)}
+html.v2 .pf2-site{flex:0 0 auto;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:9999px;text-decoration:none;
+  font-family:var(--v-sans);font-size:12.5px;font-weight:500;color:var(--v-ink);border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(20,20,23,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.v2 .pf2-site:hover{border-color:color-mix(in srgb,var(--fc) 60%,transparent);color:#fff}
+
+/* Ce que tu as deja chez elle. */
+html.v2 .pf2-parc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;
+  background:rgba(0,0,0,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.04)}
+html.v2 .pf2-n{display:flex;align-items:baseline;gap:8px}
+html.v2 .pf2-n b{font-family:var(--v-sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--v-ink);line-height:1}
+html.v2 .pf2-n.zero b{color:var(--v-mute)}
+html.v2 .pf2-n span{font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+html.v2 .pf2-chips i{font-style:normal;font-family:var(--v-sans);font-size:11.5px;color:var(--v-mute);padding:3px 8px;border-radius:9999px;background:rgba(255,255,255,.05)}
+html.v2 .pf2-chips i.c{color:var(--v-gold-lit);background:rgba(212,175,55,.1)}
+html.v2 .pf2-chips i.f,html.v2 .pf2-chips i.p{color:var(--v-green);background:rgba(47,203,110,.1)}
+html.v2 .pf2-chips i.x{color:var(--v-red);background:rgba(242,85,90,.1)}
+
+/* Les gammes : un rail, la gamme choisie en lentille. */
+html.v2 .pf2-gam{display:flex;gap:3px;padding:3px;border-radius:9999px;border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.v2 .pf2-gam button{all:unset;cursor:pointer;flex:1;text-align:center;height:30px;line-height:30px;border-radius:9999px;
+  font-family:var(--v-sans);font-size:12.5px;font-weight:500;color:var(--v-body);white-space:nowrap;padding:0 10px}
+html.v2 .pf2-gam button:hover{color:var(--v-ink)}
+html.v2 .pf2-gam button.on{color:var(--v-ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 3px 10px -3px rgba(0,0,0,.75)}
+
+/* Toutes les tailles, chacune avec son prix. */
+html.v2 .pf2-tailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+html.v2 .pf2-tl{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px 10px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:background .15s,border-color .15s,transform .15s}
+html.v2 .pf2-tl:hover{background:rgba(255,255,255,.07);transform:translateY(-1px)}
+html.v2 .pf2-tl b{font-family:var(--v-sans);font-size:15px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-tl span{font-family:var(--v-mono);font-size:12px;color:var(--v-body)}
+html.v2 .pf2-tl small{font-size:10px;color:var(--v-mute);margin-left:1px}
+html.v2 .pf2-tl.on{border-color:color-mix(in srgb,var(--fc) 70%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 22%,transparent),color-mix(in srgb,var(--fc) 6%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -8px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-tl.on span{color:var(--v-ink)}
+html.v2 .pf2-tl i{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--v-mono);font-size:11px;font-weight:700;color:#fff;
+  background:var(--fc);box-shadow:0 0 0 2px #0c0c0e,0 4px 10px -2px color-mix(in srgb,var(--fc) 80%,transparent)}
+
+/* La taille choisie : le prix, la quantite, ce qu'elle engage. */
+html.v2 .pf2-det{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.2)}
+html.v2 .pf2-prix{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.v2 .pf2-pu b{font-family:var(--v-sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--v-ink);line-height:1}
+html.v2 .pf2-pu s{margin-left:8px;font-family:var(--v-mono);font-size:13px;color:var(--v-mute)}
+html.v2 .pf2-pu em{display:block;margin-top:5px;font-style:normal;font-family:var(--v-sans);font-size:12px;color:var(--v-mute)}
+html.v2 .pf2-step{display:flex;align-items:center;gap:4px;padding:4px;border-radius:9999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.v2 .pf2-step b{min-width:30px;text-align:center;font-family:var(--v-mono);font-size:17px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-step button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--v-sans);font-size:20px;font-weight:500;color:var(--v-ink);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html.v2 .pf2-step button:last-child{color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 92%,#fff),color-mix(in srgb,var(--fc) 70%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px -4px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-step button:hover{filter:brightness(1.15)}
+html.v2 .pf2-step button:disabled{opacity:.35;cursor:default;filter:none}
+html.v2 .pf2-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:1px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06)}
+html.v2 .pf2-sp{padding:10px 10px 9px;background:rgba(12,12,14,.85);text-align:center}
+html.v2 .pf2-sp span{display:block;font-family:var(--v-sans);font-size:11px;color:var(--v-mute)}
+html.v2 .pf2-sp b{display:block;margin-top:3px;font-family:var(--v-mono);font-size:13px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-opt{display:flex;flex-wrap:wrap;gap:10px}
+html.v2 .pf2-opt label{flex:1 1 130px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-opt input{width:64px!important;text-align:center}
+html.v2 .pf2-tot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+html.v2 .pf2-tot span{font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-tot b{font-family:var(--v-mono);font-size:17px;font-weight:600;color:var(--v-gold-lit)}
+html.v2 .pf2-vide{padding:16px;border-radius:14px;border:1px dashed rgba(255,255,255,.12);font-family:var(--v-sans);font-size:13px;color:var(--v-mute);text-align:center}
+html.v2 .pf2-note{margin:0;font-family:var(--v-sans);font-size:12px;line-height:1.5;color:var(--v-mute)}
+html.v2 .pf2-pan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;
+  background:color-mix(in srgb,var(--fc) 10%,transparent);box-shadow:inset 3px 0 0 var(--fc)}
+html.v2 .pf2-pan div{display:flex;flex-wrap:wrap;gap:4px 10px}
+html.v2 .pf2-pan span{font-family:var(--v-mono);font-size:12px;color:var(--v-ink)}
+html.v2 .pf2-pan span i{font-style:normal;color:var(--v-mute)}
+html.v2 .pf2-pan b{font-family:var(--v-mono);font-size:14px;color:var(--v-gold-lit)}
+
+/* ─── Macroeconomie : les plaques de verre ─── */
+html.v2 :is(.mc-card,.mc-lien,.mc-hero){border-color:rgba(255,255,255,.09);border-radius:20px;
+  background:var(--lg-voile),var(--lg-teinte,rgba(15,15,17,.66));box-shadow:var(--lg-arete),var(--lg-ombre)}
+html.v2 .mc-hero{background:var(--v-mesh),var(--lg-voile),var(--lg-teinte,rgba(15,15,17,.66));padding:34px}
+html.v2 .mc-hero h2{font-family:var(--v-sans);font-size:34px;font-weight:600;letter-spacing:-.03em;color:var(--v-ink)}
+html.v2 .mc-k{font-family:var(--v-sans);color:var(--v-gold-lit)}
+html.v2 .mc-hor > div{border-radius:14px;border-color:rgba(255,255,255,.08);background:rgba(0,0,0,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+html.v2 .mc-hor > div > b{font-family:var(--v-mono);color:var(--v-ink)}
+html.v2 .mc-lien{border-radius:16px}
+html.v2 .mc-lien:hover{border-color:var(--v-gold-line);box-shadow:var(--lg-arete),0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95)}
+html.v2.v2-calme .mc-lien:hover{transform:none}
+html.v2 .mc-tx b{font-family:var(--v-sans);color:var(--v-ink)}
+html.v2 .mc-btn{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55);border-color:rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.v2 .mc-w{border-radius:14px;background:rgba(0,0,0,.18)}
+html.v2 .mc-cta{font-family:var(--v-sans)}
+html.v2 .mc-hor .mc-etat b{font-family:var(--v-sans)!important}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -7552,7 +7718,12 @@ function jdDesign(v2){
     <span class="nav-item-icon">▨</span> Statistiques
   </div>
   <div class="nav-item" data-view="sim" onclick="switchView('sim')">
-    <span class="nav-item-icon">▦</span> Gestion Prop Firms
+    <span class="nav-item-icon">▦</span> Propfirms
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-group">▾ Marchés</div>
+  <div class="nav-item" data-view="macro" onclick="switchView('macro')">
+    <span class="nav-item-icon">◎</span> Macroéconomie
   </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
@@ -7927,6 +8098,11 @@ function jdDesign(v2){
 <!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
 <!-- ═══ VIEW · FICHE COMPTE ═══ -->
 <!-- ═══ VIEW · SIMULATEUR D'ACHAT ═══ -->
+<!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
+<div class="view" id="view-macro">
+  <div class="container" id="macro-host" data-casse="non"></div>
+</div>
+
 <div class="view" id="view-sim">
   <div class="container">
     <div class="section-title">Ton parc et ce qu'il coûterait de l'agrandir</div>
@@ -11412,7 +11588,7 @@ function mapxDonnees(){
     if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||f):'Terres sans bannière',comptes:[],payouts:[],depenses:[],offres:[]};
     return k;
   };
-  // Toutes les enseignes de Gestion Prop Firms sont sur la carte, meme
+  // Toutes les enseignes de Propfirms sont sur la carte, meme
   // celles ou aucun compte n'a encore ete ouvert : des terres vierges.
   var catalogue={};
   try{catalogue=ensureSimShape(data).catalogue||{}}catch(_){}
@@ -15197,7 +15373,7 @@ function m3PlanOuvrir(){
           const net=st.parCompte-o.prix;
           return '<button type="button" class="'+(net>=0?'up':'down')+'" onclick="m3PlanAjouter(\''+esc(I.il.cle)+'\','+o.taille+','+o.prix+')">'+mapxK(o.taille)+' · '+chFmt(o.prix)+'<u>'+(net>=0?'+':'')+chFmt(net)+'</u></button>';
         }).join('')+'</p></div>';
-    }).join(''):'<p class="mapx-tt-p">Ajoute des offres dans Gestion Prop Firms pour préparer tes achats ici.</p>')+'</div>'
+    }).join(''):'<p class="mapx-tt-p">Ajoute des offres dans Propfirms pour préparer tes achats ici.</p>')+'</div>'
     +'<p class="mapx-tt-p">Le rendement attendu vient de ton historique sur chaque firme : taux de validation, part des funded qui paient, payout moyen. Il reste une estimation.</p>'
     +(plan.length?'<div class="m3-carte-a"><button type="button" onclick="m3PlanVider()">Tout effacer</button></div>':'');
   carte.className='m3-carte on';
@@ -16978,6 +17154,7 @@ function switchView(view){
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
   else if(view==='sim')renderSim();
+  else if(view==='macro')renderMacro();
   else if(view==='before30'){
     // Un espace prive ne s'ouvre pas parce qu'on a devine son nom.
     if(!before30Autorise()){switchView('home');return}
@@ -18968,7 +19145,7 @@ function coachPiloteCompteHTML(nom,ph,cible){
     +'</div>'
     +'<div class="st-leg" style="margin:-4px 0 22px">Simulé 2000 fois sur tes '+jours.length+' journées '+(ph==='funded'?'de financé':'de challenge')+' passées, horizon 60 jours. '
     +'Stop conseillé : la plus grosse perte du jour qui ne fait pas chuter tes chances de plus de 10 points.'
-    +(DD.estime?' Perte max estimée à 4 % de la taille : renseigne-la dans le catalogue (Gestion Prop Firms) pour un calcul exact.':'')+'</div>';
+    +(DD.estime?' Perte max estimée à 4 % de la taille : renseigne-la dans le catalogue (Propfirms) pour un calcul exact.':'')+'</div>';
 }
 document.addEventListener('mousemove',function(e){
   const el=e.target.closest&&e.target.closest('.coach-hb');
@@ -22362,6 +22539,204 @@ function simRecapHTML(data){
     +'</table></div></div>';
 }
 
+/* ═══ MACROÉCONOMIE ═══
+   Le contexte avant d'ouvrir la séance : l'analyse du matin, le calendrier
+   des annonces, la Fed, les taux US, les indices et les options. Les sources
+   sont externes : on les relie, et on intègre ce que leurs éditeurs
+   proposent officiellement en module (TradingView). Forex Factory n'en
+   propose pas : son calendrier s'ouvre à côté, sur les semaines utiles. */
+const MACRO_TV='https://s3.tradingview.com/external-embedding/';
+function macroFF(){
+  // Du lundi de cette semaine au dimanche deux semaines plus tard.
+  const d=parisNow(); d.setHours(12,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const f=new Date(d); f.setDate(f.getDate()+20);
+  const m=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const k=function(x){return m[x.getMonth()]+x.getDate()+'.'+x.getFullYear()};
+  return 'https://www.forexfactory.com/calendar?range='+k(d)+'-'+k(f);
+}
+function macroLien(o){
+  return '<a class="mc-lien" href="'+o.url+'" target="_blank" rel="noopener noreferrer">'
+    +'<span class="mc-ic" style="--mc:'+(o.c||'#D4AF37')+'">'+o.ic+'</span>'
+    +'<span class="mc-tx"><b>'+o.t+'</b><em>'+o.d+'</em><u>'+o.src+'</u></span>'
+    +'<span class="mc-go">↗</span></a>';
+}
+function macroWidget(id,script,cfg,h){
+  return '<div class="mc-w" id="'+id+'" data-s="'+script+'" data-c="'+esc(JSON.stringify(cfg))+'" style="height:'+h+'px">'
+    +'<div class="mc-w-att">Chargement du module TradingView…</div></div>';
+}
+function macroCharger(){
+  document.querySelectorAll('#macro-host .mc-w:not([data-ok])').forEach(function(w){
+    w.dataset.ok='1';
+    const box=document.createElement('div');box.className='tradingview-widget-container';box.style.height='100%';
+    const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='100%';
+    const sc=document.createElement('script');sc.async=true;sc.src=MACRO_TV+w.dataset.s;sc.textContent=w.dataset.c;
+    box.appendChild(inner);box.appendChild(sc);
+    w.appendChild(box);
+    // Si le module ne vient pas (bloqueur, réseau), le lien reste juste à côté.
+    setTimeout(function(){const a=w.querySelector('.mc-w-att');if(a&&!w.querySelector('iframe'))a.textContent='Module indisponible — utilise le lien.';else if(a)a.remove()},9000);
+  });
+}
+function macroHorloge(){
+  const el=document.getElementById('mc-hor');if(!el)return;
+  const P=parisNow();
+  const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));
+  const hm=function(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  // L'ouverture américaine se lit à New York : 9 h 30, du lundi au vendredi.
+  const ouv=new Date(ny);ouv.setHours(9,30,0,0);
+  const clo=new Date(ny);clo.setHours(16,0,0,0);
+  const sem=ny.getDay()>=1&&ny.getDay()<=5;
+  var etat;
+  if(sem&&ny>=ouv&&ny<clo){const r=Math.round((clo-ny)/60000);etat='<b class="ok">Marché US ouvert</b><span>clôture dans '+Math.floor(r/60)+' h '+String(r%60).padStart(2,'0')+'</span>'}
+  else{
+    const n=new Date(ouv);if(!sem||ny>=ouv)n.setDate(n.getDate()+1);
+    while(n.getDay()===0||n.getDay()===6)n.setDate(n.getDate()+1);
+    const r=Math.round((n-ny)/60000);
+    etat='<b>Marché US fermé</b><span>ouverture dans '+(r>=1440?Math.floor(r/1440)+' j ':'')+Math.floor((r%1440)/60)+' h '+String(r%60).padStart(2,'0')+'</span>';
+  }
+  el.innerHTML='<div><em>Paris</em><b>'+hm(P)+'</b></div><div><em>New York</em><b>'+hm(ny)+'</b></div><div class="mc-etat">'+etat+'</div>';
+}
+setInterval(function(){if(currentView==='macro')macroHorloge()},20000);
+function renderMacro(){
+  const host=document.getElementById('macro-host');if(!host)return;
+  if(host.dataset.ok){macroHorloge();return}
+  host.dataset.ok='1';
+  const date=parisNow().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  host.innerHTML=
+    '<section class="mc-hero">'
+      +'<div class="mc-hero-l"><span class="mc-k">'+esc(date)+'</span>'
+        +'<h2>Le contexte avant la séance</h2>'
+        +'<p>L\'analyse macro du matin, les annonces qui font bouger le marché, la Fed, les taux et les indices — au même endroit.</p>'
+        +'<a class="mc-cta" href="https://www.weslance.com/c/macroeconomie-marches" target="_blank" rel="noopener noreferrer">Lire l\'analyse du matin — Weslance ↗</a></div>'
+      +'<div class="mc-hor" id="mc-hor"></div>'
+    +'</section>'
+
+    +'<div class="section-title">Calendrier économique</div>'
+    +'<div class="mc-card mc-cal">'
+      +'<div class="mc-card-h"><div><b>Les annonces de la semaine</b><em>Impact moyen et fort · heure de Paris</em></div>'
+        +'<a class="mc-btn" href="'+macroFF()+'" target="_blank" rel="noopener noreferrer">Forex Factory ↗</a></div>'
+      +macroWidget('mc-cal','embed-widget-events.js',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'fr',
+         importanceFilter:'0,1',countryFilter:'us,eu,gb,jp,cn,de,fr,ca,au,kr'},560)
+      +'<p class="mc-note">Forex Factory ne propose pas de module à intégrer : son calendrier s\'ouvre dans un nouvel onglet, sur cette semaine et les deux suivantes.</p>'
+    +'</div>'
+
+    +'<div class="section-title">La Fed et les taux américains</div>'
+    +'<div class="mc-grid3">'
+      +'<div class="mc-card mc-fed">'
+        +'<div class="mc-card-h"><div><b>FedWatch</b><em>Probabilités des prochaines décisions de taux</em></div></div>'
+        +'<p>Ce que le marché anticipe pour chaque réunion du FOMC, d\'après les futures sur les Fed Funds.</p>'
+        +macroLien({url:'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html',ic:'FED',c:'#3B82F6',t:'CME FedWatch Tool',d:'Estimation des taux de la Fed',src:'cmegroup.com'})
+      +'</div>'
+      +'<div class="mc-card">'
+        +'<div class="mc-card-h"><div><b>US 2 ans</b><em>Rendement du Treasury à 2 ans</em></div>'
+          +'<a class="mc-btn" href="https://fr.tradingview.com/chart/ScdddyUI/?symbol=TVC%3AUS02Y" target="_blank" rel="noopener noreferrer">Graphique ↗</a></div>'
+        +macroWidget('mc-us02','embed-widget-mini-symbol-overview.js',{symbol:'TVC:US02Y',width:'100%',height:'100%',locale:'fr',dateRange:'3M',colorTheme:'dark',isTransparent:true,autosize:true,largeChartUrl:''},220)
+      +'</div>'
+      +'<div class="mc-card">'
+        +'<div class="mc-card-h"><div><b>US 10 ans</b><em>Rendement du Treasury à 10 ans</em></div>'
+          +'<a class="mc-btn" href="https://fr.tradingview.com/chart/ScdddyUI/?symbol=TVC%3AUS10Y" target="_blank" rel="noopener noreferrer">Graphique ↗</a></div>'
+        +macroWidget('mc-us10','embed-widget-mini-symbol-overview.js',{symbol:'TVC:US10Y',width:'100%',height:'100%',locale:'fr',dateRange:'3M',colorTheme:'dark',isTransparent:true,autosize:true,largeChartUrl:''},220)
+      +'</div>'
+    +'</div>'
+
+    +'<div class="section-title">Les indices</div>'
+    +'<div class="mc-card mc-heat">'
+      +'<div class="mc-card-h"><div><b>Nasdaq 100</b><em>Carte de chaleur par secteur · taille selon la capitalisation</em></div>'
+        +'<a class="mc-btn" href="https://fr.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22NASDAQ100%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D" target="_blank" rel="noopener noreferrer">Plein écran ↗</a></div>'
+      +macroWidget('mc-ndx','embed-widget-stock-heatmap.js',{exchanges:[],dataSource:'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',
+         locale:'fr',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'},480)
+    +'</div>'
+    +'<div class="mc-grid2">'
+      +macroLien({url:'https://fr.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22KOSPI%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D',ic:'KR',c:'#EF4444',t:'KOSPI',d:'Carte de chaleur de la Bourse de Séoul',src:'tradingview.com'})
+      +macroLien({url:'https://fr.investing.com/indices/msci-ac-asia-pacific',ic:'AP',c:'#F97316',t:'MSCI AC Asia Pacific',d:'L\'indice de l\'Asie-Pacifique',src:'investing.com'})
+    +'</div>'
+
+    +'<div class="section-title">Les options du Nasdaq</div>'
+    +'<div class="mc-grid2">'
+      +macroLien({url:'https://www.tradingview.com/symbols/NASDAQ-NDX/options-chain/',ic:'NDX',c:'#8B5CF6',t:'Options NDX',d:'Chaîne d\'options du Nasdaq 100',src:'tradingview.com'})
+      +macroLien({url:'https://www.tradingview.com/symbols/NASDAQ-QQQ/options-chain/',ic:'QQQ',c:'#06B6D4',t:'Options QQQ',d:'Chaîne d\'options de l\'ETF Nasdaq 100',src:'tradingview.com'})
+    +'</div>';
+  macroHorloge();
+  macroCharger();
+}
+
+/* ═══ PROPFIRMS — la carte de chaque enseigne (nouveau design) ═══
+   Le même geste qu'avant — gamme, taille, quantité — mais toutes les tailles
+   montrent leur prix d'un coup d'oeil, la taille choisie détaille ce qu'elle
+   engage (objectif, perte max, reset, activation), et le site de l'enseigne
+   est à un clic. */
+const PF_SITES=[[/take ?profit/i,'https://takeprofittrader.com/'],[/lucid/i,'https://lucidtrading.com/#plans'],
+  [/funded ?next/i,'https://fundednext.com/'],[/tradeify/i,'https://tradeify.co/'],[/top ?step/i,'https://www.topstep.com/'],
+  [/trade ?day/i,'https://www.tradeday.com/'],[/apex/i,'https://apextraderfunding.com/']];
+function pfSite(nom){for(var i=0;i<PF_SITES.length;i++)if(PF_SITES[i][0].test(nom||''))return PF_SITES[i][1];return ''}
+function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
+  const coul=window.jdFirmeCouleur?jdFirmeCouleur(g.nom):'#D4AF37';
+  const sig=window.jdFirmeSigle?jdFirmeSigle(g.nom):String(g.nom).slice(0,2).toUpperCase();
+  const site=pfSite(g.nom), nomA=esc(g.nom);
+  const K=function(t){return '$'+Math.round(t/1000)+'K'};
+  const spec=function(l,v,cls){return '<div class="pf2-sp'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'};
+  const actifs=pc?pc.actifs:0;
+  const parc=pc&&pc.total
+    ?[pc.phases.challenge?['c',pc.phases.challenge+' challenge'+(pc.phases.challenge>1?'s':'')]:null,
+      pc.phases.funded?['f',pc.phases.funded+' financé'+(pc.phases.funded>1?'s':'')]:null,
+      pc.passes?['p',pc.passes+' validé'+(pc.passes>1?'s':'')]:null,
+      pc.crames?['x',pc.crames+' cramé'+(pc.crames>1?'s':'')]:null].filter(Boolean)
+    :[];
+  return '<article class="pf2'+(siennes.length?' on':'')+'" data-casse="non" style="--fc:'+coul+'">'
+    +'<div class="pf2-h">'
+      +'<span class="pf2-logo">'+esc(sig)+'</span>'
+      +'<div class="pf2-t"><b>'+nomA+'</b><span>'+(f.recurrent?'Abonnement mensuel':'Achat unique')
+        +(Number(f.remise)?' · <em>−'+f.remise+' %</em>':'')+(Number(f.tva)?' · TVA '+f.tva+' %':'')+'</span></div>'
+      +(site?'<a class="pf2-site" href="'+site+'" target="_blank" rel="noopener noreferrer" title="Ouvrir le site de '+nomA+'">Site ↗</a>':'')
+    +'</div>'
+    +'<div class="pf2-parc">'
+      +'<div class="pf2-n'+(actifs?'':' zero')+'"><b>'+actifs+'</b><span>compte'+(actifs>1?'s':'')+' en cours</span></div>'
+      +(parc.length?'<div class="pf2-chips">'+parc.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join('')+'</div>'
+        :'<div class="pf2-chips"><i>Aucun compte</i></div>')
+    +'</div>'
+    +(g.gammes.length>1
+      ?'<div class="pf2-gam">'+g.gammes.map(function(gg){
+          return '<button type="button" class="'+(gg.k===S.k?'on':'')+'" onclick="simPick(\''+nomA+'\',\''+gg.k+'\',null)">'+esc(gg.f.gamme||'Standard')+'</button>';
+        }).join('')+'</div>':'')
+    +(f.offres.length
+      ?'<div class="pf2-tailles">'+f.offres.map(function(of){
+          const li=C.P.lignes.find(function(y){return y.firm===S.k&&y.offre===of.id});
+          return '<button type="button" class="pf2-tl'+(of.id===S.o?' on':'')+(li&&li.n?' pris':'')+'" '
+            +'onclick="simPick(\''+nomA+'\',\''+S.k+'\',\''+of.id+'\')">'
+            +'<b>'+K(of.taille)+'</b><span>'+simFmt(Number(of.prix)||0)+(f.recurrent?'<small>/mois</small>':'')+'</span>'
+            +(li&&li.n?'<i>'+li.n+'</i>':'')+'</button>';
+        }).join('')+'</div>':'')
+    +(o
+      ?'<div class="pf2-det">'
+          +'<div class="pf2-prix">'
+            +'<div class="pf2-pu"><b>'+simFmt(pu)+'</b>'
+              +(Number(o.plein)>pu?'<s>'+simFmt(o.plein)+'</s>':'')
+              +'<em>'+(f.recurrent?'par mois · par compte':'par compte')+(pu!==Number(o.prix)?' · tarif de pack':'')+'</em></div>'
+            +'<div class="pf2-step"><button type="button" aria-label="Retirer un compte" onclick="simQte(\''+S.k+'\',\''+S.o+'\',-1)"'+(n?'':' disabled')+'>−</button>'
+              +'<b>'+n+'</b><button type="button" aria-label="Ajouter un compte" onclick="simQte(\''+S.k+'\',\''+S.o+'\',1)">+</button></div>'
+          +'</div>'
+          +'<div class="pf2-specs">'
+            +spec('Objectif',Number(o.objectif)?simFmt(o.objectif):'—')
+            +spec('Perte max',Number(o.perteMax)?simFmt(o.perteMax):'—')
+            +spec('Reset',Number(o.reset)?simFmt(o.reset):'—')
+            +(Number(o.activation)?spec('Activation',simFmt(o.activation)):'')
+          +'</div>'
+          +(n
+            ?'<div class="pf2-opt">'
+              +(Number(o.reset)>0?'<label><span>Resets par compte</span><input class="sim-in num" type="number" min="0" step="1" value="'+(ligne.resets||0)+'" onchange="simSetResets(\''+ligne.id+'\',this.value)"/></label>':'')
+              +(Number(o.activation)>0?'<label><span>Comptes activés</span><input class="sim-in num" type="number" min="0" max="'+n+'" step="1" value="'+(ligne.actives||0)+'" onchange="simSetActives(\''+ligne.id+'\',this.value)"/></label>':'')
+              +'</div>'
+              +'<div class="pf2-tot"><span>'+n+' × '+K(o.taille)+(x&&x.tva?' · TTC':'')+'</span><b>'+simFmt(x?x.total:0)+'</b></div>'
+            :'')
+        +'</div>'
+      :'<div class="pf2-vide">Aucune taille enregistrée — ajoute-la dans le catalogue</div>')
+    +(f.note?'<p class="pf2-note">'+esc(f.note)+'</p>':'')
+    +(siennes.length
+      ?'<div class="pf2-pan"><div>'+siennes.map(function(y){
+          return '<span>'+y.l.n+' × '+K(y.o.taille)+(y.f.gamme?' <i>'+esc(y.f.gamme)+'</i>':'')+'</span>';
+        }).join('')+'</div><b>'+simFmt(totalF)+'</b></div>':'')
+  +'</article>';
+}
+
 function renderSim(){
   const C=panierCalc(), H=panierHistoire(C);
   setHTML('sim-cycles',simCyclesHTML(C.data));
@@ -22408,6 +22783,8 @@ function renderSim(){
     });
     const totalF=siennes.reduce(function(a,y){return a+y.total},0);
     const pu=o?((n>=SIM_PACK&&Number(o.prix5)>0)?Number(o.prix5):Number(o.prix)):0;
+    // Nouveau design : la carte de l'enseigne, au format des cartes de compte.
+    if(document.documentElement.classList.contains('v2'))return pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc);
     return '<div class="pf'+(siennes.length?' on':'')+'">'
       +'<div class="pf-h"><b>'+esc(g.nom)+'</b>'
         +'<span class="pf-tag'+(f.recurrent?' rec':'')+'">'
@@ -28628,6 +29005,7 @@ var JD_V2_ICONES={
   empire:'<path d="M3 18l1.5-10 5 4.5L12 5l2.5 7.5 5-4.5L21 18z"/><path d="M3 21h18"/>',
   stats:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx=".6"/><rect x="10.5" y="6" width="3" height="12" rx=".6"/><rect x="16" y="13.5" width="3" height="4.5" rx=".6"/>',
   sim:'<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-6h5v6"/>',
+  macro:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   'compta-global':'<path d="M4 19.5V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19.5A2 2 0 006 21.5h13"/><path d="M9 8h6M9 12h4"/>',
   'compta-mensuel':'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>',
   payout:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5"/>',
@@ -29007,7 +29385,8 @@ function jdMenuReplier(off){
     ['o','Objectifs',function(){switchView('goals')}],
     ['e','Empire',function(){switchView('empire')}],
     ['s','Statistiques',function(){switchView('stats')}],
-    ['m','Gestion Prop Firms',function(){switchView('sim')}],
+    ['m','Propfirms',function(){switchView('sim')}],
+    ['x','Macroéconomie',function(){switchView('macro')}],
     ['a','Comptabilité Global',function(){switchView('compta-global')}],
     ['n','Comptabilité Mensuelle',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort',function(){switchView('payout')}],
@@ -29697,8 +30076,8 @@ function jdMenuReplier(off){
   }
 
   /* ══ 4. La pastille de chaque prop firm ══ */
-  var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#22C55E'],[/my ?funded|^mff/i,'#3B82F6'],[/topstep/i,'#A855F7'],
-    [/tradeify/i,'#06B6D4'],[/lucid/i,'#14B8A6'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444']];
+  var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#22C55E'],[/my ?funded|^mff/i,'#3B82F6'],[/top ?step/i,'#A855F7'],
+    [/tradeify/i,'#06B6D4'],[/lucid/i,'#14B8A6'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444'],[/trade ?day/i,'#84CC16']];
   var PAL=['#60A5FA','#34D399','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#2DD4BF','#A78BFA','#F87171'];
   function couleur(f){
     for(var i=0;i<FIRMES.length;i++)if(FIRMES[i][0].test(f))return FIRMES[i][1];
@@ -29716,6 +30095,8 @@ function jdMenuReplier(off){
     return '<i class="v7-firme" style="--fc:'+couleur(f)+'" title="'+esc(f)+'">'+esc(sigle(f))+'</i>';
   }
   window.jdFirme=pastille;
+  window.jdFirmeCouleur=function(f){return couleur(String(f||''))};
+  window.jdFirmeSigle=sigle;
 
   /* ══ 5. L'anneau des cartes, et leurs pastilles ══ */
   function anneau(p,etat){
@@ -29850,7 +30231,7 @@ function jdMenuReplier(off){
   window.switchView=function(){var r=sw.apply(this,arguments);try{tout()}catch(e){}return r};
   var maj=window.jdV2Maj;
   // Au changement de design, les graphiques se redessinent dans leur habit.
-  if(typeof maj==='function')window.jdV2Maj=function(){maj.apply(this,arguments);try{if(typeof renderHome==='function')renderHome();else tout()}catch(e){}};
+  if(typeof maj==='function')window.jdV2Maj=function(){maj.apply(this,arguments);try{if(typeof renderHome==='function')renderHome();else tout();if(currentView==='sim'&&typeof renderSim==='function')renderSim()}catch(e){}};
   setTimeout(tout,700);
 })();
 </script>
