@@ -5077,6 +5077,14 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .mc-go{font-size:18px;color:var(--muted)}
 .mc-fed .mc-lien{background:rgba(255,255,255,.03)}
 
+.soc-vue{margin-top:22px}
+.soc-vue-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 10px;font-size:14px;color:var(--text)}
+.soc-vue-h i{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.soc-vue-h b{font-weight:600}
+.soc-vue-h span{padding:2px 10px;border-radius:9999px;background:rgba(255,255,255,.06);border:1px solid var(--hud-border);font-size:12.5px;color:var(--text)}
+.soc-vue-h em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:auto}
+.soc-vue-h em u{text-decoration:none}
+
 /* ─── Les cycles du simulateur ───
    Une vague d'achats, puis la suivante. Les onglets portent leur compte et
    leur addition : on choisit celui qu'on regarde sans avoir à l'ouvrir. */
@@ -18439,10 +18447,12 @@ function socTradesPartages(d){
     ['challenge','funded'].forEach(function(ph){
       const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       const taux=tvTauxFn(pd,acc);
+      // Le compte voyage avec le trade : la séance s'affiche compte par compte.
+      const cpt=String(acc.displayName||k).replace(/\|/g,'/');
       pd.tv.trades.forEach(function(t){
         if(!t.date||t.date<lim)return;
         // Firestore refuse les tableaux imbriqués : un trade = une chaîne.
-        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,tvNet(t,taux),t.sec||0].join('|'));
+        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,tvNet(t,taux),t.sec||0,cpt].join('|'));
       });
     });
   });
@@ -18453,8 +18463,10 @@ async function socPublier(){
   const P=socProfil();
   const { doc, setDoc } = window.fbFns;
   try{
+    // L'admin seul peut retirer ses trades de la communauté (réglage « partage »).
+    const retire=adminAutorise()&&P.partage===false;
     await setDoc(doc(window.fbDb,'partage',currentUser.uid),{
-      pseudo:P.pseudo||'Anonyme', jours:socTradesPartages(getUserData()), maj:Date.now()
+      pseudo:P.pseudo||'Anonyme', jours:retire?{}:socTradesPartages(getUserData()), maj:Date.now()
     });
   }catch(e){console.error('partage:',e)}
   if(!P.pseudo)return;
@@ -18467,7 +18479,10 @@ async function socEnregistrerProfil(){
   const v=document.getElementById('soc-visible').checked;
   if(!/^[\w .\-]{3,20}$/.test(p)){alert('Pseudo : 3 à 20 caractères (lettres, chiffres, espace, . _ -).');return}
   const data=getUserData();
+  const ancien=data.social||{};
   data.social={pseudo:p,visible:v};
+  const cp=document.getElementById('soc-partage');
+  if(adminAutorise())data.social.partage=cp?cp.checked:(ancien.partage!==false);
   await saveUserData(data);
   try{await socPublier()}catch(e){alert('Profil public non publié : '+e.message)}
   soc.public=null;
@@ -18478,6 +18493,7 @@ function socProfilHTML(){
   return '<div class="soc-profil">'
     +'<label>Ton pseudo<input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Jedusor"/></label>'
     +'<label class="soc-ck"><input type="checkbox" id="soc-visible"'+(P.visible?' checked':'')+'/> Apparaître dans le classement</label>'
+    +(adminAutorise()?'<label class="soc-ck"><input type="checkbox" id="soc-partage"'+(P.partage===false?'':' checked')+'/> Partager mes trades dans la communauté</label>':'')
     +'<button type="button" onclick="socEnregistrerProfil()">Enregistrer</button>'
     +'<em>Ton email n’est jamais montré. Sont visibles : ton pseudo, tes posts, tes trades importés (heure, prix, résultat) et, si tu coches, tes statistiques résumées.</em>'
     +'</div>';
@@ -18865,15 +18881,21 @@ function socComparerHTML(){
   const communes=dates.filter(function(iso){return parJour[iso].length>=2});
   if(!soc.jourCmp||!parJour[soc.jourCmp])soc.jourCmp=communes[0]||dates[0];
   const iso=soc.jourCmp, us=parJour[iso];
-  const couleur={}, trades=[];
+  const couleur={}, trades=[], vues=[];
   us.forEach(function(u,i){
     couleur[u.uid]=SOC_COULEURS[i%SOC_COULEURS.length];
+    const parCompte={};
     (u.jours[iso]||[]).forEach(function(x){
-      const a=String(x).split('|').map(function(v,k){return (k>=2&&k!==4)?Number(v):v});
-      trades.push({t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],qui:u.pseudo,uid:u.uid});
+      const a=String(x).split('|').map(function(v,k){return (k>=2&&k!==4&&k!==8)?Number(v):v});
+      const t={t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],cpt:a[8]||'',qui:u.pseudo,uid:u.uid};
+      trades.push(t);
+      (parCompte[t.cpt]=parCompte[t.cpt]||[]).push(t);
     });
+    // Un graphique par compte : cinq comptes tradés, cinq séances.
+    Object.keys(parCompte).sort().forEach(function(c){vues.push({u:u,cpt:c,l:parCompte[c]})});
   });
   trades.sort(function(a,b){return String(a.t0).localeCompare(String(b.t0))});
+  vues.forEach(function(v){v.l.sort(function(a,b){return String(a.t0).localeCompare(String(b.t0))})});
   const sel='<select class="soc-jour" onchange="socReplayStop();soc.jourCmp=this.value;renderCommu()">'
     +dates.map(function(d){
       const n=parJour[d].length;
@@ -18888,7 +18910,15 @@ function socComparerHTML(){
   return '<div class="soc-cmp-hd">'+sel
       +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
     +'</div>'+leg
-    +rpBloc('soc-cmp-chart',rpBarre('soc-cmp-chart',trades)+'<div class="tv-chart">'+socCmpChart(trades,iso,couleur)+'</div>','Séance du '+tvJourTxt(iso))
+    +vues.map(function(v,i){
+      const id='soc-cmp-chart-'+i, net=v.l.reduce(function(s,t){return s+(Number(t.brut)||0)},0);
+      const nom=v.cpt||'tous ses comptes';
+      return '<div class="soc-vue">'
+        +'<div class="soc-vue-h"><i style="background:'+couleur[v.u.uid]+'"></i><b>'+esc(v.u.pseudo)+'</b><span>'+esc(nom)+'</span>'
+          +'<em>'+v.l.length+' trade'+(v.l.length>1?'s':'')+' · <u class="'+tvCls(net)+'">'+tvSigne(net)+'</u></em></div>'
+        +rpBloc(id,rpBarre(id,v.l)+'<div class="tv-chart">'+socCmpChart(v.l,iso,couleur,id,nom)+'</div>','Séance du '+tvJourTxt(iso)+' · '+v.u.pseudo+' · '+nom)
+        +'</div>';
+    }).join('')
     +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
     +socConsensusHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur);
 }
@@ -18971,12 +19001,13 @@ function rpStop(id){
   if(E.timer)clearInterval(E.timer);
   E.timer=null;E.t=null;rpMaj(id);
 }
-function socCmpChart(trades,iso,couleur){
-  return rpGraph('soc-cmp-chart',trades,0,{titre:'Séance du '+tvJourTxt(iso),col:function(t){return couleur[t.uid]}});
+function socCmpChart(trades,iso,couleur,id,nom){
+  return rpGraph(id||'soc-cmp-chart',trades,0,{titre:'Séance du '+tvJourTxt(iso)+(nom?' · '+nom:''),col:function(t){return couleur[t.uid]}});
 }
 function socReplayAller(t){rpAller('soc-cmp-chart',t)}
 function socReplayJouer(){rpJouer('soc-cmp-chart')}
-function socReplayStop(){rpStop('soc-cmp-chart')}
+// Changer de jour arrête chaque rejeu en cours, un par compte.
+function socReplayStop(){Object.keys(rpEtat).forEach(function(k){if(k.indexOf('soc-cmp-chart')===0)rpStop(k)})}
 /* ── Le rejeu cinématique : le même bloc replay, déplacé en plein écran. ── */
 function wowCineOuvrir(blockId){
   if(document.getElementById('wow-cine'))return;
