@@ -5104,6 +5104,11 @@ select.target-config-input option,select.wiz-in option{background:#0b0a07;color:
 .cyc-t.on{background:rgba(212,175,55,.12)}
 .cyc-t.on b{color:var(--gold-lit)}
 .cyc-t.on em{color:var(--gold)}
+/* La pastille qu'on déplace flotte au-dessus des autres. */
+.cyc-tabs .cyc-t{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html .cyc-tabs .cyc-t.cyc-glisse{position:relative;z-index:5;cursor:grabbing;scale:1.05;
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.85),0 0 0 1px rgba(233,199,95,.55)!important;transition:none!important}
+html.cyc-glisse-on,html.cyc-glisse-on *{cursor:grabbing!important}
 .cyc-add{background:transparent;border:1px dashed rgba(212,175,55,.3);color:var(--muted);
   font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:1.3px;
   text-transform:uppercase;padding:0 13px;border-radius:2px;cursor:pointer;transition:all .18s}
@@ -22540,21 +22545,127 @@ function simCyclesHTML(data){
     +L.map(function(c){
       const K=panierCalc(c);
       const on=c.id===act;
-      return '<button type="button" class="cyc-t'+(on?' on':'')+'" aria-pressed="'+on+'" '
+      return '<button type="button" class="cyc-t'+(on?' on':'')+'" aria-pressed="'+on+'" data-cid="'+c.id+'" '
         +'onclick="simCycleAller(\''+c.id+'\')" title="'+esc(c.nom)+' — '+K.comptes
-        +' compte'+(K.comptes>1?'s':'')+', '+simFmt(K.net)+'">'
+        +' compte'+(K.comptes>1?'s':'')+', '+simFmt(K.net)+' · glisser pour déplacer, Alt+← → au clavier">'
         +'<b>'+esc(c.nom)+'</b>'
         +'<em>'+(K.comptes?K.comptes+'c · '+simFmt(K.net):'vide')+'</em>'
       +'</button>';
     }).join('')
-    +'<button type="button" class="cyc-add" onclick="simCycleAjouter()" '
-      +'title="Composer une nouvelle vague d\'achats">+ Cycle</button>'
     +'</div>'
     +'<span class="cyc-act">'
       +'<button type="button" onclick="simCycleRenommer(\''+act+'\')">Renommer</button>'
+      // Hors de la barre : avec beaucoup de cycles, il partait seul à la ligne.
+      +'<button type="button" class="cyc-add" onclick="simCycleAjouter()" '
+        +'title="Composer une nouvelle vague d\'achats">+ Cycle</button>'
       +(L.length>1?'<button type="button" class="ko" onclick="simCycleSupprimer(\''+act+'\')">Supprimer</button>':'')
     +'</span></div>';
 }
+/* L'ordre des pastilles : on en saisit une et on la pose où on veut.
+   Pointeur (souris, doigt, stylet) : le glissement démarre après 6 px —
+   au doigt, après un appui de 250 ms pour laisser défiler la barre — et
+   le clic qui suit un glissement est avalé. Au clavier : Alt+← / Alt+→. */
+function simCycleOrdre(ids){
+  return simPersist(function(d){
+    const rang={}; ids.forEach(function(id,i){rang[id]=i});
+    d.cycles.liste.sort(function(a,b){
+      return (rang[a.id]!=null?rang[a.id]:1e9)-(rang[b.id]!=null?rang[b.id]:1e9);
+    });
+  });
+}
+(function(){
+  var g=null, avaler=false;
+  const pastilles=function(box){return Array.prototype.slice.call(box.querySelectorAll('.cyc-t'))};
+  function finir(annule){
+    if(!g)return;
+    const s=g; g=null;
+    clearTimeout(s.minuteur);
+    if(!s.on)return;
+    avaler=true; setTimeout(function(){avaler=false},0);
+    document.documentElement.classList.remove('cyc-glisse-on');
+    const el=s.el, tx=s.tx, ty=s.ty;
+    el.style.translate='';
+    el.classList.remove('cyc-glisse');
+    if(el.animate)el.animate([{translate:tx+'px '+ty+'px'},{translate:'0 0'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
+    const ids=pastilles(el.parentNode).map(function(b){return b.dataset.cid});
+    if(!annule&&ids.join()!==s.avant)setTimeout(function(){simCycleOrdre(ids)},190);
+    else if(annule)setTimeout(renderSim,0);
+  }
+  function demarrer(){
+    g.on=true;
+    g.el.classList.add('cyc-glisse');
+    document.documentElement.classList.add('cyc-glisse-on');
+    try{g.el.setPointerCapture(g.pid)}catch(e){}
+  }
+  document.addEventListener('pointerdown',function(e){
+    const el=e.target.closest&&e.target.closest('.cyc-tabs .cyc-t');
+    if(!el||e.button!==0||g)return;
+    const r=el.getBoundingClientRect();
+    g={el:el,pid:e.pointerId,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,tx:0,ty:0,on:false,
+       doigt:e.pointerType==='touch',pret:e.pointerType!=='touch',
+       avant:pastilles(el.parentNode).map(function(b){return b.dataset.cid}).join()};
+    if(g.doigt)g.minuteur=setTimeout(function(){if(g){g.pret=true;demarrer()}},250);
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!g||e.pointerId!==g.pid)return;
+    if(!g.on){
+      const loin=Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>6;
+      if(!loin)return;
+      if(!g.pret){finir(true);return}   // le doigt a bougé avant l'appui long : c'est un défilement
+      demarrer();
+    }
+    e.preventDefault();
+    const el=g.el, box=el.parentNode;
+    // Où poser : à côté de la pastille la plus proche du pointeur, avant
+    // elle si on est sur sa moitié gauche, après sinon. Lâcher un peu
+    // au-dessus ou au-dessous de la barre garde donc le bon voisin.
+    var proche=null, dmin=Infinity;
+    pastilles(box).forEach(function(b){
+      if(b===el)return;
+      const r=b.getBoundingClientRect();
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),(e.clientY-(r.top+r.height/2))*2);
+      if(d<dmin){dmin=d;proche={b:b,r:r}}
+    });
+    if(!proche)return;
+    const avant=e.clientX<proche.r.left+proche.r.width/2?proche.b:proche.b.nextElementSibling;
+    if(el.nextElementSibling!==avant&&avant!==el){
+      // FLIP : les voisines glissent vers leur nouvelle place.
+      const autres=pastilles(box).filter(function(b){return b!==el});
+      const r0=autres.map(function(b){return b.getBoundingClientRect()});
+      box.insertBefore(el,avant);
+      autres.forEach(function(b,i){
+        const r1=b.getBoundingClientRect(), dx=r0[i].left-r1.left, dy=r0[i].top-r1.top;
+        if((dx||dy)&&b.animate)b.animate([{translate:dx+'px '+dy+'px'},{translate:'0 0'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});
+      });
+    }
+    const r=el.getBoundingClientRect();
+    g.tx=e.clientX-g.ox-(r.left-g.tx);
+    g.ty=e.clientY-g.oy-(r.top-g.ty);
+    el.style.translate=g.tx+'px '+g.ty+'px';
+  },{passive:false});
+  document.addEventListener('pointerup',function(e){if(g&&e.pointerId===g.pid)finir(false)});
+  document.addEventListener('pointercancel',function(e){if(g&&e.pointerId===g.pid)finir(!g.on)});
+  // Au doigt, une fois l'appui long passé, la page ne défile plus.
+  document.addEventListener('touchmove',function(e){if(g&&g.on)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',function(e){if(g&&g.doigt)e.preventDefault()});
+  document.addEventListener('click',function(e){
+    if(avaler&&e.target.closest&&e.target.closest('.cyc-tabs')){e.stopPropagation();e.preventDefault();avaler=false}
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(!e.altKey||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+    const el=document.activeElement;
+    if(!el||!el.classList||!el.classList.contains('cyc-t'))return;
+    e.preventDefault();
+    const ids=pastilles(el.parentNode).map(function(b){return b.dataset.cid});
+    const i=ids.indexOf(el.dataset.cid), j=i+(e.key==='ArrowLeft'?-1:1);
+    if(j<0||j>=ids.length)return;
+    ids.splice(j,0,ids.splice(i,1)[0]);
+    const id=el.dataset.cid;
+    Promise.resolve(simCycleOrdre(ids)).then(function(){
+      const b=document.querySelector('.cyc-tabs .cyc-t[data-cid="'+id+'"]'); if(b)b.focus();
+    });
+  });
+})();
 /* Le récapitulatif : ce que chaque cycle coûte, et ce que coûte le plan
    entier. C'est la seule vue qui additionne les cycles — partout ailleurs
    ils restent séparés, sinon la notion n'aurait servi à rien. */
