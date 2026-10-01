@@ -17875,7 +17875,10 @@ const B30_DATE_DEFAUT='2027-02-24';
 /* Les payouts se comptent en dollars, la vie en euros. Le taux se regle a
    la main : le deviner supposerait un appel reseau a chaque rendu, et une
    valeur fausse silencieusement le jour ou il echoue. */
-const B30_TAUX_DEFAUT=1.15;
+const B30_TAUX_DEFAUT=1.13345;   // 1 € = 1,13345 $US
+// Le taux pose une fois sur les donnees deja enregistrees (elles portaient
+// l'ancien 1,15) ; on le change ensuite librement dans Before 30 ou l'outil.
+const B30_TAUX_MAJ='2026-10-01';
 /* Before 30 tient des finances personnelles : un loyer, des courses, ce qui
    est mis de cote. Ce n'est pas un espace de travail partageable, c'est un
    espace prive. Il n'appartient donc qu'a son proprietaire, et la regle se
@@ -20067,6 +20070,7 @@ function ensureBefore30Shape(data){
   });
   if(!Array.isArray(B.moves))B.moves=[];
   if(typeof B.taux!=='number'||B.taux<=0)B.taux=B30_TAUX_DEFAUT;
+  if(B.tauxMaj!==B30_TAUX_MAJ){B.taux=B30_TAUX_DEFAUT;B.tauxMaj=B30_TAUX_MAJ}
   if(!Array.isArray(B.goals))B.goals=[];
   B.goals.forEach(function(g){
     if(!g.portee)g.portee='mois';
@@ -20228,7 +20232,7 @@ function before30Pockets(R){
       +'<input class="cell-in" type="date" value="'+esc(B.date)+'" onchange="before30SetDate(this.value)"/></td></tr>'
     +'<tr><td>Taux de change</td>'
       +'<td><span style="display:inline-flex;align-items:center;gap:6px;width:130px">'
-        +'<input class="cell-in num" type="number" min="0.1" max="10" step="0.001" value="'+(B.taux||B30_TAUX_DEFAUT)+'" '
+        +'<input class="cell-in num" type="number" min="0.1" max="10" step="0.00001" value="'+(B.taux||B30_TAUX_DEFAUT)+'" '
         +'onchange="before30SetTaux(this.value)"/> USD / €</span></td>'
       +'<td style="font-family:\'Share Tech Mono\',monospace;font-size:10.5px;color:rgba(232,222,196,.35)">'
         +'pour convertir les payouts du trading</td></tr>'
@@ -22666,7 +22670,7 @@ function outilRendre(){
           +'placeholder="0" oninput="outilConv(\'eur\')"/></div></label>'
       +'</div>'
       +'<div class="cv-taux">1 € = <input id="outil-rate" class="sim-in num" type="number" '
-        +'min="0.1" max="10" step="0.001" value="'+t+'" onchange="outilSetTaux(this.value)"/> $'
+        +'min="0.1" max="10" step="0.00001" value="'+t+'" onchange="outilSetTaux(this.value)"/> $'
         +'<em>le même taux que Before 30 — le changer ici le change partout</em></div>'
       +'<div class="cv-rap" id="outil-rap"></div>';
     outilConv('usd');
