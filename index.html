@@ -7544,6 +7544,23 @@ html.v2 .mc-w{border-radius:14px;background:rgba(0,0,0,.18)}
 html.v2 .mc-cta{font-family:var(--v-sans)}
 html.v2 .mc-hor .mc-etat b{font-family:var(--v-sans)!important}
 
+/* ─── Toutes les cartes a la meme taille, chaque bloc a la meme hauteur ─── */
+html.v2 #sim-cartes{grid-auto-rows:1fr!important;align-items:stretch!important}
+html.v2 .pf2{height:100%;box-sizing:border-box}
+html.v2 .pf2-h{min-height:48px}
+html.v2 .pf2-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .pf2-parc{min-height:80px;box-sizing:border-box}
+html.v2 .pf2-chips{max-width:62%}
+html.v2 .pf2-gam.seule button{cursor:default}
+html.v2 .pf2-tailles{min-height:calc(2 * 62px + 8px);align-content:start}
+html.v2 .pf2-det{flex:1 1 auto}
+html.v2 .pf2-note{min-height:3em}
+html.v2 .pf2-tot{margin-top:auto}
+html.v2 .pf2-tot.vide span{color:var(--v-mute)}
+html.v2 .pf2-tot.vide b{color:var(--v-mute)}
+html.v2 .pf2-sp span{white-space:nowrap}
+html.v2 .pf2-note{min-height:calc(3 * 1.5em)!important}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -22693,10 +22710,11 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
       +(parc.length?'<div class="pf2-chips">'+parc.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join('')+'</div>'
         :'<div class="pf2-chips"><i>Aucun compte</i></div>')
     +'</div>'
-    +(g.gammes.length>1
-      ?'<div class="pf2-gam">'+g.gammes.map(function(gg){
-          return '<button type="button" class="'+(gg.k===S.k?'on':'')+'" onclick="simPick(\''+nomA+'\',\''+gg.k+'\',null)">'+esc(gg.f.gamme||'Standard')+'</button>';
-        }).join('')+'</div>':'')
+    // Le rail des gammes est toujours la, meme pour une seule : les cartes
+    // gardent ainsi le meme dessin, bloc pour bloc.
+    +'<div class="pf2-gam'+(g.gammes.length>1?'':' seule')+'">'+g.gammes.map(function(gg){
+        return '<button type="button" class="'+(gg.k===S.k?'on':'')+'" onclick="simPick(\''+nomA+'\',\''+gg.k+'\',null)">'+esc(gg.f.gamme||'Gamme unique')+'</button>';
+      }).join('')+'</div>'
     +(f.offres.length
       ?'<div class="pf2-tailles">'+f.offres.map(function(of){
           const li=C.P.lignes.find(function(y){return y.firm===S.k&&y.offre===of.id});
@@ -22725,8 +22743,10 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
               +(Number(o.reset)>0?'<label><span>Resets par compte</span><input class="sim-in num" type="number" min="0" step="1" value="'+(ligne.resets||0)+'" onchange="simSetResets(\''+ligne.id+'\',this.value)"/></label>':'')
               +(Number(o.activation)>0?'<label><span>Comptes activés</span><input class="sim-in num" type="number" min="0" max="'+n+'" step="1" value="'+(ligne.actives||0)+'" onchange="simSetActives(\''+ligne.id+'\',this.value)"/></label>':'')
               +'</div>'
-              +'<div class="pf2-tot"><span>'+n+' × '+K(o.taille)+(x&&x.tva?' · TTC':'')+'</span><b>'+simFmt(x?x.total:0)+'</b></div>'
             :'')
+          // Le total reste en bas du panneau, meme a zero : chaque carte garde le meme dessin.
+          +'<div class="pf2-tot'+(n?'':' vide')+'"><span>'+(n?n+' × '+K(o.taille)+(x&&x.tva?' · TTC':''):'Aucun compte de cette taille au panier')+'</span>'
+            +'<b>'+simFmt(n&&x?x.total:0)+'</b></div>'
         +'</div>'
       :'<div class="pf2-vide">Aucune taille enregistrée — ajoute-la dans le catalogue</div>')
     +(f.note?'<p class="pf2-note">'+esc(f.note)+'</p>':'')
