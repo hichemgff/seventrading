@@ -7282,71 +7282,23 @@ html.v2 .ch-tgl:hover,html.v2 .ch-tgl[aria-pressed="true"]{color:var(--v-gold-li
 html.v2 :focus-visible{outline:2px solid rgba(212,175,55,.6)!important;outline-offset:3px!important}
 html.v2 :is(button,[role=button],a):focus:not(:focus-visible){outline:none!important}
 
+/* Les onglets de la fenetre d'un graphique (Equity, P&L jour, Distribution) :
+   le meme rail que les autres selecteurs, l'onglet choisi en lentille. */
+html.v2 .chart-modal-tabs{border-radius:9999px!important;border:1px solid rgba(255,255,255,.08)!important;padding:4px!important;gap:4px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .chart-modal-tabs .chart-tab{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+html.v2 .chart-modal-tabs .chart-tab:hover{background:rgba(255,255,255,.05)!important}
+html.v2 .chart-modal-tabs .chart-tab.active{border-color:rgba(255,255,255,.1)!important;color:var(--v-ink)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.06),0 3px 10px -3px rgba(0,0,0,.75)!important}
+html.v2 :is(.chart-modal-header,.modal-header,.settings-header){border-top-left-radius:21px!important;border-top-right-radius:21px!important}
+
 /* ════════════════════════════════════════════════════════════════════
    JEDUSOR V2 — LA LECTURE
-   Accueil en grille, a faire du jour, liste des comptes, fiche en
-   onglets, pastilles de prop firm, anneaux, graphiques unifies.
+   Liste des comptes, pastilles de prop firm, anneaux, graphiques
+   unifies.
    ════════════════════════════════════════════════════════════════════ */
-
-/* ─── 1. L'accueil en grille ─── */
-.v7-bento{display:none}
-html.v2 .v7-bento-on .v7-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 20px;align-items:start;
-  grid-template-areas:
-    "hero hero hero hero hero hero hero hero todo todo todo todo"
-    "fil fil fil fil fil fil fil fil fil fil fil fil"
-    "kpi kpi kpi kpi kpi kpi money money money money money money"
-    "flux flux flux flux flux flux flux flux flux flux flux flux"
-    "cal cal cal cal cal cal cal obj obj obj obj obj"
-    "cal cal cal cal cal cal cal tres tres tres tres tres"
-    "accs accs accs accs accs accs accs accs accs accs accs accs"}
-html.v2 .v7-bento-on .home-grid{display:none!important}
-html.v2 .v7-t{min-width:0}
-html.v2 .v7-t:empty{display:none}
-html.v2 .v7-hero{grid-area:hero;align-self:stretch;display:flex}
-html.v2 .v7-hero .home-hero{flex:1;margin:0!important}
-html.v2 .v7-todo{grid-area:todo;align-self:stretch}
-html.v2 .v7-fil{grid-area:fil}
-html.v2 .v7-fil .hfil{margin:0!important}
-html.v2 .v7-kpi{grid-area:kpi}
-html.v2 .v7-money{grid-area:money}
-html.v2 .v7-flux{grid-area:flux}
-html.v2 .v7-tres{grid-area:tres}
-html.v2 .v7-obj{grid-area:obj}
-html.v2 .v7-cal{grid-area:cal}
-html.v2 .v7-accs{grid-area:accs}
-html.v2 .v7-t > .section-title:first-child{margin-top:0!important}
-html.v2 .v7-t > .section-title{margin-top:22px!important;margin-bottom:12px!important}
-html.v2 :is(.v7-kpi,.v7-money) .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}
-html.v2 .v7-tres .v2-tresor{height:340px;margin:0!important}
-html.v2 .v7-tres{margin-top:4px}
-html.v2 .v7-flux .chart-card{margin:0!important}
-html.v2 .v7-cal .home-cal{margin:0!important}
-html.v2 .v7-obj .hobj{margin-bottom:0!important}
-@media(max-width:1180px){
-  html.v2 .v7-bento-on .v7-bento{grid-template-columns:minmax(0,1fr);gap:18px;
-    grid-template-areas:"hero" "todo" "kpi" "money" "fil" "flux" "tres" "obj" "cal" "accs"}
-}
-
-/* La tuile « A faire aujourd'hui » : une plaque de verre, une ligne par action. */
-html.v2 .v7-todo{display:flex;flex-direction:column;padding:20px 18px 14px;border-radius:var(--v-r-xl);border:1px solid var(--lg-filet,rgba(255,255,255,.09));
-  background:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),var(--lg-teinte,rgba(15,15,17,.66));
-  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important}
-html.v2 .v7-todo-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 12px}
-html.v2 .v7-todo-h b{font-family:var(--v-sans);font-size:15px;font-weight:600;color:var(--v-ink)}
-html.v2 .v7-todo-h span{font-family:var(--v-sans);font-size:12px;color:var(--v-mute);text-transform:none}
-html.v2 .v7-todo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-html.v2 .v7-todo li button{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;border:0;background:transparent;cursor:pointer;
-  text-align:left;color:var(--v-body);font-family:var(--v-sans);font-size:13.5px;line-height:1.35;transition:background .15s,color .15s}
-html.v2 .v7-todo li button:hover{background:rgba(255,255,255,.05);color:var(--v-ink)}
-html.v2 .v7-todo li i{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;
-  font-family:var(--v-mono);font-size:11px;font-weight:600;color:var(--v-ink);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-html.v2 .v7-todo li i.ok{color:#04210f;background:radial-gradient(circle at 30% 25%,#c9f7dc,#2FCB6E 65%)}
-html.v2 .v7-todo li i.or{color:var(--v-gold-lit);background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
-html.v2 .v7-todo li span{flex:1;min-width:0}
-html.v2 .v7-todo li em{font-style:normal;color:var(--v-mute);font-size:16px}
-html.v2 .v7-todo-vide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 6px 16px}
-html.v2 .v7-todo-vide b{font-family:var(--v-sans);font-size:18px;font-weight:600;color:var(--v-ink)}
-html.v2 .v7-todo-vide span{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
 
 /* ─── 2. La liste des comptes ─── */
 html.v2 #view-dashboard.v7-liste-on #accounts-grid{display:none!important}
@@ -7383,33 +7335,6 @@ html.v2 .v7-st.active{color:var(--v-ink)}
 html.v2 .v7-st.passed{color:var(--v-green);background:rgba(47,203,110,.1);box-shadow:inset 0 0 0 1px rgba(47,203,110,.3)}
 html.v2 .v7-st.blown{color:var(--v-red);background:rgba(242,85,90,.1);box-shadow:inset 0 0 0 1px rgba(242,85,90,.3)}
 html.v2 .v7-st.payout{color:var(--v-gold-lit);background:rgba(212,175,55,.1);box-shadow:inset 0 0 0 1px rgba(212,175,55,.32)}
-
-/* ─── 3. La fiche en onglets ─── */
-.v7-onglets{display:none}
-html.v2 #account-page-host .v7-onglets{display:flex;gap:4px;padding:4px;margin:22px 0 6px;border-radius:9999px;width:max-content;max-width:100%;overflow-x:auto;
-  position:sticky;top:calc(var(--bar-h) + var(--v2-tick,0px) + 10px);z-index:20;
-  border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.62);
-  backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9)}
-html.v2 .v7-onglets button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:9999px;
-  font-family:var(--v-sans);font-size:13.5px;font-weight:500;color:var(--v-body);white-space:nowrap;transition:background .15s,color .15s}
-html.v2 .v7-onglets button:hover{color:var(--v-ink);background:rgba(255,255,255,.05)}
-html.v2 .v7-onglets button.on{color:var(--v-ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px -3px rgba(0,0,0,.75)}
-html.v2 .v7-onglets button i{font-style:normal;font-family:var(--v-mono);font-size:11px;color:var(--v-mute);padding:1px 7px;border-radius:9999px;background:rgba(255,255,255,.06)}
-html.v2 .v7-onglets button.on i{color:var(--v-gold-lit);background:rgba(212,175,55,.12)}
-html.v2 #account-page-host .modal-body[data-v7tab="apercu"] > [data-v7p]:not([data-v7p="apercu"]),
-html.v2 #account-page-host .modal-body[data-v7tab="jours"] > [data-v7p]:not([data-v7p="jours"]),
-html.v2 #account-page-host .modal-body[data-v7tab="regles"] > [data-v7p]:not([data-v7p="regles"]),
-html.v2 #account-page-host .modal-body[data-v7tab="carnet"] > [data-v7p]:not([data-v7p="carnet"]){display:none!important}
-html.v2 #account-page-host .modal-body > [data-v7p] {animation:v7-entre .32s cubic-bezier(.16,1,.3,1)}
-@keyframes v7-entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-html.v2.v2-calme #account-page-host .modal-body > [data-v7p]{animation:none}
-/* La mini-courbe du solde, a droite du haut de fiche. */
-html.v2 .v7-spark{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:180px;flex:0 1 240px}
-html.v2 .v7-spark svg{width:100%;height:64px;display:block;overflow:visible}
-html.v2 .v7-spark span{font-family:var(--v-sans);font-size:11.5px;color:var(--v-mute)}
-@media(max-width:700px){html.v2 .v7-spark{margin-left:0;flex-basis:100%;align-items:stretch}}
 
 /* ─── 4. La pastille de prop firm ─── */
 .v7-firme{display:none}
@@ -7452,7 +7377,6 @@ html.v2 .v7-bulle .down{color:var(--v-red)}
 /* Dans la carte, la pastille ne doit pas grandir la ligne : 320 x 599 tient. */
 html.v2 .account-card .v7-firme{height:15px;width:20px;margin:-5px 6px -5px 0;vertical-align:middle}
 html:not(.v2) .ch-per{display:none!important}
-@media(max-width:560px){html.v2 :is(.v7-kpi,.v7-money) .kpi-val{font-size:clamp(20px,6.4vw,26px)!important;white-space:nowrap}}
 
 </style>
 <script>
@@ -29740,9 +29664,8 @@ function jdMenuReplier(off){
 })();
 
 /* ═══ JEDUSOR V2 — LA LECTURE ═══
-   L'accueil en grille, une ligne « A faire aujourd'hui », la liste des
-   comptes, la fiche en onglets, la pastille de chaque prop firm, l'anneau
-   de progression des cartes et la ligne de survol des petites courbes.
+   La liste des comptes, la pastille de chaque prop firm, l'anneau de
+   progression des cartes et la ligne de survol des petites courbes.
    Tout vit dans le nouveau design ; l'ancien retrouve sa page intacte. */
 (function(){
   var R=document.documentElement;
@@ -29872,152 +29795,8 @@ function jdMenuReplier(off){
       :'';
   }
 
-  /* ══ 1. L'accueil en grille ══ */
-  var TUILES=['hero','todo','fil','kpi','money','flux','tres','obj','cal','accs'];
-  var poses=[];   // [noeud, repere] pour tout remettre en place
-  function poser(n,tuile){
-    if(!n||n.parentNode===tuile)return;
-    if(!n.__v7ph){var ph=document.createComment('v7');n.parentNode.insertBefore(ph,n);n.__v7ph=ph;poses.push(n)}
-    tuile.appendChild(n);
-  }
-  function titreAvant(el){var t=el&&el.previousElementSibling;return t&&t.classList.contains('section-title')?t:null}
-  function bento(){
-    var vh=document.getElementById('view-home'), C=vh&&vh.querySelector('.container');
-    if(!C)return;
-    var B=C.querySelector(':scope > .v7-bento');
-    if(!v2()){
-      if(B){
-        poses.forEach(function(n){var ph=n.__v7ph;if(ph&&ph.parentNode){ph.parentNode.insertBefore(n,ph);ph.remove()}delete n.__v7ph});
-        poses=[];B.remove();vh.classList.remove('v7-bento-on');
-      }
-      return;
-    }
-    if(!B){
-      B=document.createElement('div');B.className='v7-bento';
-      B.innerHTML=TUILES.map(function(t){return '<div class="v7-t v7-'+t+'"></div>'}).join('');
-      C.insertBefore(B,C.firstChild);vh.classList.add('v7-bento-on');
-    }
-    var T={};TUILES.forEach(function(t){T[t]=B.querySelector('.v7-'+t)});
-    var q=function(s){return document.getElementById(s)};
-    poser(vh.querySelector('.home-hero'),T.hero);
-    poser(vh.querySelector('.hfil'),T.fil);
-    var kg=q('h-pl');kg=kg&&kg.closest('.kpi-grid');
-    if(kg){var tk=titreAvant(kg);if(tk)poser(tk,T.kpi);poser(kg,T.kpi)}
-    var hs=q('h-net-month');hs=hs&&hs.closest('.kpi-grid');
-    if(hs){var tm=titreAvant(hs);if(tm)poser(tm,T.money);poser(hs,T.money)}
-    var sp=q('h-spark');sp=sp&&sp.closest('.chart-card');
-    if(sp){var tf=titreAvant(sp);if(tf)poser(tf,T.flux);poser(sp,T.flux)}
-    var tt=vh.querySelector('.v2-tresor-t'),tr=vh.querySelector('.v2-tresor');
-    if(tt)poser(tt,T.tres);if(tr)poser(tr,T.tres);
-    ['h-objw','h-obj','h-milestones'].forEach(function(id){var el=q(id);if(!el)return;var t=titreAvant(el);if(t)poser(t,T.obj);poser(el,T.obj)});
-    poser(vh.querySelector('.home-cal'),T.cal);
-    var ha=q('h-accs');if(ha){var ta=titreAvant(ha);if(ta)poser(ta,T.accs);poser(ha,T.accs)}
-    // Les titres deja ranges gardent leur ordre devant leur bloc.
-    afaire(T.todo);
-  }
-
-  /* La ligne « A faire aujourd'hui » : ce que les donnees demandent, rien d'autre. */
-  window.v7Ouvre=function(n,ph){try{applyPhase(ph);openAccountPage(n)}catch(e){}};
-  function afaire(host){
-    if(!host)return;
-    var d=D(), a=auj(), dow=new Date(a+'T12:00:00').getDay(), semaine=dow>=1&&dow<=5;
-    var L=[], accs=d.accounts||{};
-    var actifs=Object.keys(accs).filter(function(k){return (accs[k].state||'active')==='active'});
-    var sans={challenge:0,funded:0};
-    var proches=[], atteints=[];
-    actifs.forEach(function(k){
-      var ac=accs[k], ph=ac.phase||'challenge', s=suivi(ac,ph);
-      if(!s.saisiAuj)sans[ph]=(sans[ph]||0)+1;
-      if(s.pct>=100){if(!(ph==='funded'&&ac.payoutSorti))atteints.push({k:k,ac:ac,ph:ph,s:s})}
-      else if(s.pct>=70)proches.push({k:k,ac:ac,ph:ph,s:s});
-    });
-    atteints.slice(0,2).forEach(function(x){
-      L.push({ic:'✓',cls:'ok',t:esc(x.ac.displayName||x.k)+(x.ph==='funded'?' a atteint son objectif — payout à demander':' a atteint son objectif — à marquer PASSÉ'),
-        go:'v7Ouvre(\''+x.k+'\',\''+x.ph+'\')'});
-    });
-    proches.sort(function(a2,b2){return b2.s.pct-a2.s.pct}).slice(0,2).forEach(function(x){
-      L.push({ic:Math.round(x.s.pct)+'%',cls:'or',t:esc(x.ac.displayName||x.k)+' à '+Math.round(x.s.pct)+' % '+(x.ph==='funded'?'du payout':'de l\'objectif')
-        +' · reste '+argent(Math.max(0,x.s.cible-x.s.total)),go:'v7Ouvre(\''+x.k+'\',\''+x.ph+'\')'});
-    });
-    if(semaine){
-      var nb=sans.challenge+sans.funded;
-      if(nb)L.push({ic:'✎',cls:'',t:nb+' compte'+(nb>1?'s':'')+' actif'+(nb>1?'s':'')+' sans séance saisie aujourd\'hui',
-        go:'openPhase(\''+(sans.funded>sans.challenge?'funded':'challenge')+'\')'});
-      try{
-        var rk=d.risk&&d.risk.days&&d.risk.days[a];
-        var fait=rk&&(rk.verdict||(rk.checks&&Object.keys(rk.checks).some(function(c){return rk.checks[c]})));
-        if(!fait)L.push({ic:'✦',cls:'',t:'Rituel du matin pas encore posé',go:'ouvrirRituel()'});
-      }catch(e){}
-    }
-    var date=new Date(a+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    host.innerHTML='<div class="v7-todo-h"><b>À faire aujourd\'hui</b><span>'+esc(date)+'</span></div>'
-      +(L.length?'<ul>'+L.slice(0,5).map(function(x){
-          return '<li><button type="button" onclick="'+x.go+'"><i class="'+x.cls+'">'+x.ic+'</i><span>'+x.t+'</span><em>›</em></button></li>'}).join('')+'</ul>'
-        :'<div class="v7-todo-vide"><b>Rien d\'urgent.</b><span>'+(semaine?'Toutes les séances du jour sont saisies.':'Marchés fermés — profite du week-end.')+'</span></div>');
-  }
-
-  /* ══ 3. La fiche en onglets ══ */
-  var ONGLETS=[['apercu','Vue d\'ensemble'],['jours','Journées'],['regles','Règles'],['carnet','Carnet']];
-  var onglet=LS.get('v7Onglet','apercu');
-  window.v7Onglet=function(t){onglet=t;LS.set('v7Onglet',t);onglets()};
-  function onglets(){
-    var body=document.querySelector('#account-page-host .modal-body');
-    if(!body)return;
-    if(!body.dataset.v7p){
-      var zone='apercu';
-      Array.prototype.forEach.call(body.children,function(el){
-        if(el.id==='modal-hero'||el.id==='modal-kpi'||el.classList.contains('v7-onglets'))return;
-        if(el.classList.contains('section-title')){
-          var t=el.textContent;
-          zone=/Param/.test(t)?'regles':/Journ/.test(t)?'jours':/Progression/.test(t)?'apercu':zone;
-        }
-        if(el.id==='modal-remaining'||el.id==='acc-jauge'||el.id==='acc-pilote')zone='apercu';
-        if(el.classList.contains('acc-rules-section'))zone='regles';
-        if(el.id==='tv-sec')zone='carnet';
-        if(el.id==='tv-file-jour'||el.id==='modal-days'||el.classList.contains('modal-summary'))zone='jours';
-        el.dataset.v7p=zone;
-        // Ce qui suit un bloc isole revient a la zone de son titre.
-        if(el.id==='tv-sec')zone='carnet';
-      });
-      body.dataset.v7p='1';
-    }
-    var bar=body.querySelector('.v7-onglets');
-    if(!bar){
-      bar=document.createElement('div');bar.className='v7-onglets';bar.setAttribute('role','tablist');
-      var k=document.getElementById('modal-kpi');
-      if(k&&k.parentNode===body)body.insertBefore(bar,k.nextSibling);else body.insertBefore(bar,body.firstChild);
-    }
-    var n=(document.querySelectorAll('#modal-days > *')||[]).length, nj=document.getElementById('fc-days-n');
-    var compte={jours:nj?nj.textContent:n};
-    bar.innerHTML=ONGLETS.map(function(o){
-      return '<button type="button" role="tab" aria-selected="'+(onglet===o[0])+'" class="'+(onglet===o[0]?'on':'')+'" onclick="v7Onglet(\''+o[0]+'\')">'+o[1]
-        +(compte[o[0]]!=null&&compte[o[0]]!==''?'<i>'+esc(compte[o[0]])+'</i>':'')+'</button>';
-    }).join('');
-    body.dataset.v7tab=onglet;
-  }
-
-  /* La mini-courbe du solde, dans le haut de la fiche. */
-  function sparkFiche(pd){
-    if(!v2())return;
-    var h=document.querySelector('#modal-hero .fc-h-in');if(!h)return;
-    var o=h.querySelector('.v7-spark');if(o)o.remove();
-    var c=0,P=[[0,0]];
-    (pd&&pd.days||[]).forEach(function(j){if(faite(j)){c+=parseFloat(j.pl)||0;P.push([P.length,c])}});
-    if(P.length<3)return;
-    var W=220,H=64,mn=Math.min.apply(null,P.map(function(p){return p[1]})),mx=Math.max.apply(null,P.map(function(p){return p[1]})),sp=(mx-mn)||1;
-    var pts=P.map(function(p){return [4+p[0]/(P.length-1)*(W-8),H-6-(p[1]-mn)/sp*(H-12)]});
-    var path=typeof chLisse==='function'?chLisse(pts):'M'+pts.map(function(p){return p.join(',')}).join(' L');
-    var up=c>=0,col=up?'#2FCB6E':'#F2555A',z=H-6-(0-mn)/sp*(H-12);
-    h.insertAdjacentHTML('beforeend','<div class="v7-spark"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
-      +'<defs><linearGradient id="v7-sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".28"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'
-      +'<line x1="0" x2="'+W+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'" stroke="rgba(255,255,255,.1)" stroke-dasharray="3 4"/>'
-      +'<path d="'+path+' L'+pts[pts.length-1][0].toFixed(1)+','+H+' L'+pts[0][0].toFixed(1)+','+H+' Z" fill="url(#v7-sp)"/>'
-      +'<path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-      +'<circle cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3" fill="'+col+'"/></svg>'
-      +'<span>'+(P.length-1)+' séances</span></div>');
-  }
   (function(){var f=window.ficheHero;if(typeof f!=='function')return;
-    window.ficheHero=function(pd){var r=f.apply(this,arguments);try{sparkFiche(pd);var a=(D().accounts||{})[currentAccount]||{};
+    window.ficheHero=function(pd){var r=f.apply(this,arguments);try{var a=(D().accounts||{})[currentAccount]||{};
       var ch=document.querySelector('#modal-hero .fc-h-chips .fc-chip:nth-child(3)');
       if(v2()&&ch&&!ch.querySelector('.v7-firme'))ch.insertAdjacentHTML('afterbegin',pastille(a.propFirm))}catch(e){}return r}})();
 
@@ -30058,15 +29837,11 @@ function jdMenuReplier(off){
   }
 
   /* ── Le branchement ── */
-  function tout(){try{bento()}catch(e){console.warn('bento',e)}try{cartes()}catch(e){}try{liste()}catch(e){console.warn('liste',e)}try{accueilFirmes()}catch(e){}}
+  function tout(){try{cartes()}catch(e){}try{liste()}catch(e){console.warn('liste',e)}try{accueilFirmes()}catch(e){}}
   ['renderAccounts','renderHome'].forEach(function(n){
     var f=window[n];if(typeof f!=='function')return;
     window[n]=function(){var r=f.apply(this,arguments);try{tout()}catch(e){}return r};
   });
-  (function(){var f=window.openAccountPage;if(typeof f!=='function')return;
-    window.openAccountPage=function(){var r=f.apply(this,arguments);try{if(v2())onglets()}catch(e){console.warn('onglets',e)}return r}})();
-  (function(){var f=window.updateModalSummary;if(typeof f!=='function')return;
-    window.updateModalSummary=function(){var r=f.apply(this,arguments);try{if(v2()&&document.querySelector('#account-page-host .v7-onglets'))onglets()}catch(e){}return r}})();
   var sw=window.switchView;
   window.switchView=function(){var r=sw.apply(this,arguments);try{tout()}catch(e){}return r};
   var maj=window.jdV2Maj;
