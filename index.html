@@ -7282,6 +7282,178 @@ html.v2 .ch-tgl:hover,html.v2 .ch-tgl[aria-pressed="true"]{color:var(--v-gold-li
 html.v2 :focus-visible{outline:2px solid rgba(212,175,55,.6)!important;outline-offset:3px!important}
 html.v2 :is(button,[role=button],a):focus:not(:focus-visible){outline:none!important}
 
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LA LECTURE
+   Accueil en grille, a faire du jour, liste des comptes, fiche en
+   onglets, pastilles de prop firm, anneaux, graphiques unifies.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. L'accueil en grille ─── */
+.v7-bento{display:none}
+html.v2 .v7-bento-on .v7-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 20px;align-items:start;
+  grid-template-areas:
+    "hero hero hero hero hero hero hero hero todo todo todo todo"
+    "fil fil fil fil fil fil fil fil fil fil fil fil"
+    "kpi kpi kpi kpi kpi kpi money money money money money money"
+    "flux flux flux flux flux flux flux flux flux flux flux flux"
+    "cal cal cal cal cal cal cal obj obj obj obj obj"
+    "cal cal cal cal cal cal cal tres tres tres tres tres"
+    "accs accs accs accs accs accs accs accs accs accs accs accs"}
+html.v2 .v7-bento-on .home-grid{display:none!important}
+html.v2 .v7-t{min-width:0}
+html.v2 .v7-t:empty{display:none}
+html.v2 .v7-hero{grid-area:hero;align-self:stretch;display:flex}
+html.v2 .v7-hero .home-hero{flex:1;margin:0!important}
+html.v2 .v7-todo{grid-area:todo;align-self:stretch}
+html.v2 .v7-fil{grid-area:fil}
+html.v2 .v7-fil .hfil{margin:0!important}
+html.v2 .v7-kpi{grid-area:kpi}
+html.v2 .v7-money{grid-area:money}
+html.v2 .v7-flux{grid-area:flux}
+html.v2 .v7-tres{grid-area:tres}
+html.v2 .v7-obj{grid-area:obj}
+html.v2 .v7-cal{grid-area:cal}
+html.v2 .v7-accs{grid-area:accs}
+html.v2 .v7-t > .section-title:first-child{margin-top:0!important}
+html.v2 .v7-t > .section-title{margin-top:22px!important;margin-bottom:12px!important}
+html.v2 :is(.v7-kpi,.v7-money) .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}
+html.v2 .v7-tres .v2-tresor{height:340px;margin:0!important}
+html.v2 .v7-tres{margin-top:4px}
+html.v2 .v7-flux .chart-card{margin:0!important}
+html.v2 .v7-cal .home-cal{margin:0!important}
+html.v2 .v7-obj .hobj{margin-bottom:0!important}
+@media(max-width:1180px){
+  html.v2 .v7-bento-on .v7-bento{grid-template-columns:minmax(0,1fr);gap:18px;
+    grid-template-areas:"hero" "todo" "kpi" "money" "fil" "flux" "tres" "obj" "cal" "accs"}
+}
+
+/* La tuile « A faire aujourd'hui » : une plaque de verre, une ligne par action. */
+html.v2 .v7-todo{display:flex;flex-direction:column;padding:20px 18px 14px;border-radius:var(--v-r-xl);border:1px solid var(--lg-filet,rgba(255,255,255,.09));
+  background:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),var(--lg-teinte,rgba(15,15,17,.66));
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important}
+html.v2 .v7-todo-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 12px}
+html.v2 .v7-todo-h b{font-family:var(--v-sans);font-size:15px;font-weight:600;color:var(--v-ink)}
+html.v2 .v7-todo-h span{font-family:var(--v-sans);font-size:12px;color:var(--v-mute);text-transform:none}
+html.v2 .v7-todo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+html.v2 .v7-todo li button{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;border:0;background:transparent;cursor:pointer;
+  text-align:left;color:var(--v-body);font-family:var(--v-sans);font-size:13.5px;line-height:1.35;transition:background .15s,color .15s}
+html.v2 .v7-todo li button:hover{background:rgba(255,255,255,.05);color:var(--v-ink)}
+html.v2 .v7-todo li i{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;
+  font-family:var(--v-mono);font-size:11px;font-weight:600;color:var(--v-ink);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html.v2 .v7-todo li i.ok{color:#04210f;background:radial-gradient(circle at 30% 25%,#c9f7dc,#2FCB6E 65%)}
+html.v2 .v7-todo li i.or{color:var(--v-gold-lit);background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+html.v2 .v7-todo li span{flex:1;min-width:0}
+html.v2 .v7-todo li em{font-style:normal;color:var(--v-mute);font-size:16px}
+html.v2 .v7-todo-vide{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 6px 16px}
+html.v2 .v7-todo-vide b{font-family:var(--v-sans);font-size:18px;font-weight:600;color:var(--v-ink)}
+html.v2 .v7-todo-vide span{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
+
+/* ─── 2. La liste des comptes ─── */
+html.v2 #view-dashboard.v7-liste-on #accounts-grid{display:none!important}
+html:not(.v2) #v7-liste,html:not(.v2) .v7-vue{display:none!important}
+html.v2 .v7-tbl-w{overflow-x:auto;border-radius:var(--v-r-xl);border:1px solid var(--lg-filet,rgba(255,255,255,.09));
+  background:var(--lg-voile),var(--lg-teinte,rgba(15,15,17,.66));box-shadow:var(--lg-arete),var(--lg-ombre)}
+html.v2 .v7-tbl{width:100%;border-collapse:collapse;font-family:var(--v-sans);font-size:13.5px;color:var(--v-body);min-width:860px}
+html.v2 .v7-tbl th{position:sticky;top:0;text-align:left;padding:0;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(18,18,21,.6)}
+html.v2 .v7-tbl th button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:12px 14px;font-size:12px;font-weight:500;color:var(--v-mute);white-space:nowrap}
+html.v2 .v7-tbl th.r button{justify-content:flex-end;width:calc(100% - 28px)}
+html.v2 .v7-tbl th.on button,html.v2 .v7-tbl th button:hover{color:var(--v-ink)}
+html.v2 .v7-tbl th i{font-style:normal;font-size:9px;color:var(--v-gold)}
+html.v2 .v7-tbl td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.045);white-space:nowrap;vertical-align:middle}
+html.v2 .v7-tbl tbody tr{cursor:pointer;transition:background .12s}
+html.v2 .v7-tbl tbody tr:hover,html.v2 .v7-tbl tbody tr:focus-visible{background:rgba(255,255,255,.035)}
+html.v2 .v7-tbl tbody tr:last-child td{border-bottom:0}
+html.v2 .v7-tbl .r{text-align:right}
+html.v2 .v7-tbl .mono{font-family:var(--v-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--v-ink)}
+html.v2 .v7-tbl .up{color:var(--v-green)!important}
+html.v2 .v7-tbl .down{color:var(--v-red)!important}
+html.v2 .v7-tbl .nm b{display:block;font-weight:600;color:var(--v-ink)}
+html.v2 .v7-tbl .nm em{display:block;font-style:normal;font-family:var(--v-mono);font-size:11px;color:var(--v-mute);margin-top:2px}
+html.v2 .v7-tbl .v7-in{display:flex;align-items:center;gap:8px}
+html.v2 .v7-tbl .pg{min-width:170px}
+html.v2 .v7-tbl .pg .v7-in{gap:10px}
+html.v2 .v7-bar{flex:1;height:6px;border-radius:9999px;background:rgba(255,255,255,.07);overflow:hidden}
+html.v2 .v7-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8A6614,#E9C75F)}
+html.v2 .v7-bar i.ok{background:linear-gradient(90deg,#1c8a49,#2FCB6E)}
+html.v2 .v7-tbl .pg span{min-width:38px;text-align:right;font-size:12px}
+html.v2 .v7-tbl .go{color:var(--v-mute);font-size:18px;width:20px}
+html.v2 .v7-st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:9999px;font-size:12px;font-weight:500;
+  background:rgba(255,255,255,.06);color:var(--v-body);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html.v2 .v7-st.active{color:var(--v-ink)}
+html.v2 .v7-st.passed{color:var(--v-green);background:rgba(47,203,110,.1);box-shadow:inset 0 0 0 1px rgba(47,203,110,.3)}
+html.v2 .v7-st.blown{color:var(--v-red);background:rgba(242,85,90,.1);box-shadow:inset 0 0 0 1px rgba(242,85,90,.3)}
+html.v2 .v7-st.payout{color:var(--v-gold-lit);background:rgba(212,175,55,.1);box-shadow:inset 0 0 0 1px rgba(212,175,55,.32)}
+
+/* ─── 3. La fiche en onglets ─── */
+.v7-onglets{display:none}
+html.v2 #account-page-host .v7-onglets{display:flex;gap:4px;padding:4px;margin:22px 0 6px;border-radius:9999px;width:max-content;max-width:100%;overflow-x:auto;
+  position:sticky;top:calc(var(--bar-h) + var(--v2-tick,0px) + 10px);z-index:20;
+  border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.62);
+  backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9)}
+html.v2 .v7-onglets button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:9999px;
+  font-family:var(--v-sans);font-size:13.5px;font-weight:500;color:var(--v-body);white-space:nowrap;transition:background .15s,color .15s}
+html.v2 .v7-onglets button:hover{color:var(--v-ink);background:rgba(255,255,255,.05)}
+html.v2 .v7-onglets button.on{color:var(--v-ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px -3px rgba(0,0,0,.75)}
+html.v2 .v7-onglets button i{font-style:normal;font-family:var(--v-mono);font-size:11px;color:var(--v-mute);padding:1px 7px;border-radius:9999px;background:rgba(255,255,255,.06)}
+html.v2 .v7-onglets button.on i{color:var(--v-gold-lit);background:rgba(212,175,55,.12)}
+html.v2 #account-page-host .modal-body[data-v7tab="apercu"] > [data-v7p]:not([data-v7p="apercu"]),
+html.v2 #account-page-host .modal-body[data-v7tab="jours"] > [data-v7p]:not([data-v7p="jours"]),
+html.v2 #account-page-host .modal-body[data-v7tab="regles"] > [data-v7p]:not([data-v7p="regles"]),
+html.v2 #account-page-host .modal-body[data-v7tab="carnet"] > [data-v7p]:not([data-v7p="carnet"]){display:none!important}
+html.v2 #account-page-host .modal-body > [data-v7p] {animation:v7-entre .32s cubic-bezier(.16,1,.3,1)}
+@keyframes v7-entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.v2.v2-calme #account-page-host .modal-body > [data-v7p]{animation:none}
+/* La mini-courbe du solde, a droite du haut de fiche. */
+html.v2 .v7-spark{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:180px;flex:0 1 240px}
+html.v2 .v7-spark svg{width:100%;height:64px;display:block;overflow:visible}
+html.v2 .v7-spark span{font-family:var(--v-sans);font-size:11.5px;color:var(--v-mute)}
+@media(max-width:700px){html.v2 .v7-spark{margin-left:0;flex-basis:100%;align-items:stretch}}
+
+/* ─── 4. La pastille de prop firm ─── */
+.v7-firme{display:none}
+html.v2 .v7-firme{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:16px;margin-right:6px;border-radius:5px;
+  vertical-align:-3px;font-style:normal;font-family:var(--v-sans);font-size:9px;font-weight:700;letter-spacing:0;line-height:1;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 92%,#fff),color-mix(in srgb,var(--fc) 70%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+html.v2 .v7-firme.vide{background:rgba(255,255,255,.08);color:var(--v-mute);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);text-shadow:none}
+html.v2 .v7-tbl .v7-firme{width:24px;height:20px;font-size:10px;margin:0}
+html.v2 .fc-chip .v7-firme{margin:0 6px 0 -2px}
+html.v2 .v2-tk .v7-firme{width:18px;height:14px;font-size:8px;margin-right:5px;vertical-align:-2px}
+
+/* ─── 5. L'anneau des cartes : dans le vide a droite du solde ─── */
+html.v2 .account-card.v7-a-ring{position:relative}
+html.v2 .v7-ring-h{position:absolute;right:16px;top:58px;width:48px;height:48px;pointer-events:none;z-index:2}
+html.v2 .account-card.boss .v7-ring-h{top:86px}
+html.v2 .v7-ring{width:48px;height:48px;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+html.v2 .v7-ring text{font-family:var(--v-mono);font-size:11px;font-weight:600;fill:var(--v-ink)}
+html.v2 .account-card.v7-a-ring .acc-target-meta span:first-child{visibility:hidden}
+
+/* ─── 6. Les graphiques ─── */
+html.v2 .ch-per{display:inline-flex;gap:2px;padding:3px;margin-left:auto;border-radius:9999px;border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.v2 .ch-per button{all:unset;cursor:pointer;height:26px;padding:0 11px;border-radius:9999px;font-family:var(--v-sans);font-size:12px;font-weight:500;color:var(--v-body)}
+html.v2 .ch-per button:hover{color:var(--v-ink)}
+html.v2 .ch-per button.on{color:var(--v-ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 2px 8px -3px rgba(0,0,0,.7)}
+html.v2 .ch-per + .ch-tgl{margin-left:8px!important}
+html.v2 .chart-modal-canvas #cm-eq svg{height:auto!important}
+/* La ligne de survol des petites courbes de carte. */
+html.v2 .acc-chart{position:relative}
+html.v2 .v7-x line{stroke:rgba(246,227,161,.55);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+html.v2 .v7-x circle{fill:#F6E3A1;stroke:#0a0a0a;stroke-width:2;vector-effect:non-scaling-stroke}
+html.v2 .v7-bulle{position:absolute;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:10px;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(14,14,16,.82);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(0,0,0,.9)}
+html.v2 .v7-bulle b{font-family:var(--v-sans);font-size:10.5px;font-weight:500;color:var(--v-mute)}
+html.v2 .v7-bulle span{font-family:var(--v-mono);font-size:12.5px;font-weight:600}
+html.v2 .v7-bulle .up{color:var(--v-green)}
+html.v2 .v7-bulle .down{color:var(--v-red)}
+/* Dans la carte, la pastille ne doit pas grandir la ligne : 320 x 599 tient. */
+html.v2 .account-card .v7-firme{height:15px;width:20px;margin:-5px 6px -5px 0;vertical-align:middle}
+html:not(.v2) .ch-per{display:none!important}
+@media(max-width:560px){html.v2 :is(.v7-kpi,.v7-money) .kpi-val{font-size:clamp(20px,6.4vw,26px)!important;white-space:nowrap}}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -9357,7 +9529,20 @@ function renderChartModal(){
 
   // Canvas based on mode
   const canvas=document.getElementById('chart-modal-canvas');
-  if(chartModalState.mode==='equity'){
+  if(chartModalState.mode==='equity'&&document.documentElement.classList.contains('v2')){
+    // Nouveau design : le meme graphique que la fiche, avec survol et clavier.
+    canvas.innerHTML='<div id="cm-eq"></div>';
+    const faite=function(d){return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0};
+    var dernier=-1; days.forEach(function(d,i){if(faite(d))dernier=i});
+    renderMoneyChart('cm-eq',days.map(function(d,i){
+      const pl=parseFloat(d.pl)||0;
+      const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
+      return {label:'J'+(i+1),full:'Jour '+(i+1)+' · '+dt,pay:pl>0?pl:0,dep:pl<0?-pl:0};
+    }),days.length+' séance'+(days.length>1?'s':''),
+      {upto:dernier<0?0:dernier,unite:'Séance',cible:objectifGlobal(phaseData,currentPhase),simple:true,
+       labels:{flux:'P&L par séance',up:'P&L de la journée',down:'',cum:'Équity cumulée'},
+       vide:'La courbe apparaîtra dès la première séance saisie'});
+  } else if(chartModalState.mode==='equity'){
     canvas.innerHTML=buildEquityChartLarge(days);
   } else if(chartModalState.mode==='bars'){
     canvas.innerHTML=buildBarsChart(days);
@@ -9545,7 +9730,12 @@ function buildEquityChart(phaseData, totalFinal, phase){
   const xr=(xmax-xmin)||1, yr=(ymax-ymin)||1;
   const px=v=>P+((v-xmin)/xr)*(W-2*P);
   const py=v=>H-P-((v-ymin)/yr)*(H-2*P);
-  const path=points.map((p,i)=>(i===0?'M':'L')+px(p.x).toFixed(1)+','+py(p.y).toFixed(1)).join(' ');
+  // Nouveau design : la courbe est lissee, comme les autres graphiques.
+  const V2=document.documentElement.classList.contains('v2');
+  const path=V2?chLisse(points.map(p=>[px(p.x),py(p.y)]))
+    :points.map((p,i)=>(i===0?'M':'L')+px(p.x).toFixed(1)+','+py(p.y).toFixed(1)).join(' ');
+  // Les points, pour la ligne de survol : x:y:cumul:numero de seance.
+  const ptsData=points.slice(1).map(p=>px(p.x).toFixed(1)+':'+py(p.y).toFixed(1)+':'+Math.round(p.y)+':'+(p.x+1)).join(';');
   const area=path+' L'+px(xmax).toFixed(1)+','+py(ymin).toFixed(1)+' L'+px(xmin).toFixed(1)+','+py(ymin).toFixed(1)+' Z';
   const finalPos=cum>=0;
   const colorMain=finalPos?'#00ff88':'#ff3040';
@@ -9577,7 +9767,7 @@ function buildEquityChart(phaseData, totalFinal, phase){
       <span class="acc-chart-lbl">EQUITY · ${phase==='challenge'?'CHALLENGE':'FUNDED'}</span>
       <span class="acc-chart-cur ${finalPos?'pos':'neg'}">${fmt(cum)}</span>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" class="acc-chart-svg" preserveAspectRatio="none">
+    <svg viewBox="0 0 ${W} ${H}" class="acc-chart-svg" preserveAspectRatio="none" data-w="${W}" data-h="${H}" data-pts="${ptsData}">
       <defs>
         <linearGradient id="eqfill-${Math.random().toString(36).slice(2,8)}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${colorFill1}"/>
@@ -17232,10 +17422,57 @@ function placerEtiquettes(host,plafond){
     }
   });
 }
+/* Une courbe lissee qui ne depasse jamais ses points (interpolation
+   monotone) : la pente se lit sans inventer de creux ni de sommet. */
+function chLisse(P){
+  if(P.length<3)return 'M'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L');
+  const n=P.length, d=[], m=[];
+  for(var i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/((P[i+1][0]-P[i][0])||1));
+  m.push(d[0]);
+  for(i=1;i<n-1;i++)m.push(d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);
+  m.push(d[n-2]);
+  for(i=0;i<n-1;i++){
+    if(d[i]===0){m[i]=0;m[i+1]=0;continue}
+    const a=m[i]/d[i], b=m[i+1]/d[i], h=a*a+b*b;
+    if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}
+  }
+  var p='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
+  for(i=0;i<n-1;i++){
+    const dx=(P[i+1][0]-P[i][0])/3;
+    p+=' C'+(P[i][0]+dx).toFixed(1)+','+(P[i][1]+m[i]*dx).toFixed(1)+' '
+      +(P[i+1][0]-dx).toFixed(1)+','+(P[i+1][1]-m[i+1]*dx).toFixed(1)+' '
+      +P[i+1][0].toFixed(1)+','+P[i+1][1].toFixed(1);
+  }
+  return p;
+}
 function renderMoneyChart(hostId,buckets,footLabel,opts){
   const host=document.getElementById(hostId);
   if(!host)return;
-  const o=opts||{}, n=buckets.length;
+  const o=opts||{};
+  /* Nouveau design : une courbe d'historique au jour se lit sur 7 jours,
+     30 jours ou toute sa duree. Le cumul part de ce qui precede la fenetre,
+     pour finir sur le meme solde. */
+  const V2=document.documentElement.classList.contains('v2');
+  var base0=0, per=null, perChoix=null;
+  const auMois=o.unite==='Mois';
+  if(V2&&o.upto==null&&(o.unite==='Jour'||auMois)&&buckets.length>(auMois?6:8)){
+    (renderMoneyChart._args=renderMoneyChart._args||{})[hostId]=[buckets,footLabel,opts];
+    perChoix=auMois?[['6','6 m'],['12','12 m'],['tout','Tout']]:[['7','7 j'],['30','30 j'],['tout','Tout']];
+    per=(renderMoneyChart._per||{})[hostId]||'tout';
+    if(!perChoix.some(function(x){return x[0]===per}))per='tout';
+    const nb=per==='tout'?0:+per;
+    if(nb&&auMois){
+      buckets.forEach(function(b,i){if(i<buckets.length-nb)base0+=b.pay-b.dep});
+      buckets=buckets.slice(-nb);
+    }else if(nb){
+      const dep=isoDay((function(){const d=parisNow();d.setDate(d.getDate()-(nb-1));return d})());
+      var garde=buckets.map(function(b,i){return b.iso?b.iso>=dep:i>=buckets.length-nb});
+      if(!garde.some(Boolean))garde=buckets.map(function(b,i){return i>=buckets.length-1});
+      buckets.forEach(function(b,i){if(!garde[i])base0+=b.pay-b.dep});
+      buckets=buckets.filter(function(b,i){return garde[i]});
+    }
+  }
+  const n=buckets.length;
   /* Ce graphique compte des dollars la plupart du temps, mais pas toujours :
      la courbe des cramages, elle, compte des comptes. Le formateur se passe
      donc en option et retombe sur l'argent quand rien n'est demande. */
@@ -17254,7 +17491,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
   const partiel=upto<n-1;
 
   // Le cumul s'arrete la ou s'arrete le connu.
-  var c=0; const cum=[];
+  var c=base0; const cum=[];
   for(var i=0;i<=upto;i++){c+=buckets[i].pay-buckets[i].dep; cum.push(c)}
   const last=cum[cum.length-1];
 
@@ -17342,7 +17579,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
 
   const up=last>=0, lineCol=up?CIN:COUT;
   const pts=cum.map(function(v,i){return cx(i)+','+yl(v).toFixed(1)});
-  const path='M'+pts.join(' L');
+  const path=V2?chLisse(cum.map(function(v,i){return [cx(i),yl(v)]})):'M'+pts.join(' L');
   const base=yl(Math.max(lo,0));
   const area=cum.length>1?(path+' L'+cx(upto)+','+base+' L'+cx(0)+','+base+' Z'):'';
 
@@ -17363,7 +17600,9 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
      (o.simple?'':'<span><i style="background:'+CIN+'"></i>'+esc2(L.up)+'</span>'+
                   '<span><i style="background:'+COUT+'"></i>'+esc2(L.down)+'</span>')+
      '<span><i class="ln" style="background:'+lineCol+'"></i>'+esc2(L.cum)+'</span>'+
-   '</div><button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
+   '</div>'+(per?'<div class="ch-per" role="group" aria-label="Période">'+perChoix.map(function(x){
+      return '<button type="button" data-p="'+x[0]+'" class="'+(per===x[0]?'on':'')+'" aria-pressed="'+(per===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>':'')+
+   '<button type="button" class="ch-tgl" aria-pressed="false">▤ Tableau</button></div>'+
    '<div class="ch-wrap"><svg viewBox="0 0 '+W+' '+H+'" class="ch-svg'+(step<44?' dense':'')+'" tabindex="0" role="img" '+
      'aria-label="'+esc2(footLabel)+'. Net cumulé '+F(last)+'. Flèches gauche et droite pour parcourir les valeurs.">'+
     '<defs>'+
@@ -17449,6 +17688,13 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     else if(e.key==='Escape')cacher();
   });
   svg.addEventListener('blur',cacher);
+  host.querySelectorAll('.ch-per button').forEach(function(bt){
+    bt.addEventListener('click',function(){
+      (renderMoneyChart._per=renderMoneyChart._per||{})[hostId]=bt.dataset.p;
+      const A=renderMoneyChart._args[hostId];
+      renderMoneyChart(hostId,A[0],A[1],A[2]);
+    });
+  });
   const tgl=host.querySelector('.ch-tgl'), tbl=host.querySelector('.ch-tbl-wrap');
   tgl.addEventListener('click',function(){
     const on=tbl.classList.toggle('on');
@@ -21563,7 +21809,7 @@ function b30BucketsJour(moves){
   // Les soixante dernieres journees, comme les autres courbes au jour.
   return (isos.length>60?isos.slice(-60):isos).map(function(k){
     const dt=new Date(k+'T00:00:00');
-    return {pay:parJour[k].pay,dep:parJour[k].dep,weekend:false,
+    return {iso:k,pay:parJour[k].pay,dep:parJour[k].dep,weekend:false,
       label:dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),
       full:dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
   });
@@ -26412,6 +26658,7 @@ function statsBuckets(parJour,mode,o){
   if(!isos.length)return [];
   const sac=function(v){return {pay:v>0?v:0,dep:v<0?-v:0}};
   const jourLbl=function(dt,b){
+    b.iso=isoDay(dt);
     b.label=dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
     b.full=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
     b.weekend=false;
@@ -29125,7 +29372,7 @@ function jdMenuReplier(off){
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
       (pd.days||[]).forEach(function(j){t+=parseFloat(j.pl)||0});
       var pc=a.size?t/a.size*100:0;
-      items.push({k:k,n:a.displayName||k,ph:ph,t:t,pc:pc});
+      items.push({k:k,n:a.displayName||k,ph:ph,t:t,pc:pc,f:a.propFirm||''});
     });
     R.classList.toggle('v2-a-tick',items.length>0);
     if(!items.length)return;
@@ -29137,7 +29384,7 @@ function jdMenuReplier(off){
     tickSig=sig;
     var h='<span class="v2-tk net"><b>NET RÉEL</b>'+argent(net)+'</span>'+items.map(function(x){
       var cl=x.t>0?'up':x.t<0?'down':'';
-      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><b>'+esc(x.n)+'</b><span class="'+cl+'">'+(x.t>0?'▲':x.t<0?'▼':'•')+' '+signe(x.t)+'</span><span class="'+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
+      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'">'+(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b><span class="'+cl+'">'+(x.t>0?'▲':x.t<0?'▼':'•')+' '+signe(x.t)+'</span><span class="'+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
     var r=tick.firstChild;r.innerHTML=h+h;
     // La vitesse ne depend pas du nombre de comptes : 45 px par seconde.
@@ -29490,6 +29737,342 @@ function jdMenuReplier(off){
   function maj(){R.classList.toggle('v2-refr',chrome&&fin&&R.classList.contains('v2')&&!R.classList.contains('v2-calme'))}
   maj();
   new MutationObserver(maj).observe(R,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ═══ JEDUSOR V2 — LA LECTURE ═══
+   L'accueil en grille, une ligne « A faire aujourd'hui », la liste des
+   comptes, la fiche en onglets, la pastille de chaque prop firm, l'anneau
+   de progression des cartes et la ligne de survol des petites courbes.
+   Tout vit dans le nouveau design ; l'ancien retrouve sa page intacte. */
+(function(){
+  var R=document.documentElement;
+  function v2(){return R.classList.contains('v2')}
+  function D(){try{return getUserData()||{accounts:{}}}catch(e){return {accounts:{}}}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function argent(v){return (v<0?'−$':'$')+Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function signe(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function auj(){try{return todayISO()}catch(e){return new Date().toISOString().slice(0,10)}}
+  var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+  /* ── Ou en est un compte : le meme calcul que sa carte ── */
+  var APEX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
+  function faite(j){return (j.status||(j.validated?'validated':''))!==''||(parseFloat(j.pl)||0)!==0}
+  function suivi(acc,ph){
+    var pd=acc[ph]||{}, jours=pd.days||[], size=Number(acc.size)||0;
+    var total=jours.reduce(function(s,j){return s+(parseFloat(j.pl)||0)},0);
+    var apex=/apex/i.test(acc.propFirm||'')&&ph==='funded'&&(APEX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
+    var cible=apex?((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:(APEX[size]||{payout:2100}).payout)
+      :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
+    var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
+    var a=auj();
+    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total,
+      dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
+  }
+
+  /* ══ 4. La pastille de chaque prop firm ══ */
+  var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#22C55E'],[/my ?funded|^mff/i,'#3B82F6'],[/topstep/i,'#A855F7'],
+    [/tradeify/i,'#06B6D4'],[/lucid/i,'#14B8A6'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444']];
+  var PAL=['#60A5FA','#34D399','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#2DD4BF','#A78BFA','#F87171'];
+  function couleur(f){
+    for(var i=0;i<FIRMES.length;i++)if(FIRMES[i][0].test(f))return FIRMES[i][1];
+    var h=0;for(i=0;i<f.length;i++)h=(h*31+f.charCodeAt(i))>>>0;
+    return PAL[h%PAL.length];
+  }
+  function sigle(f){
+    var m=String(f||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);
+    if(!m.length)return '?';
+    return (m.length>1?m[0][0]+m[1][0]:m[0].slice(0,2)).toUpperCase();
+  }
+  function pastille(f){
+    f=String(f||'').trim();
+    if(!f||f==='—')return '<i class="v7-firme vide" title="Prop firm à renseigner">?</i>';
+    return '<i class="v7-firme" style="--fc:'+couleur(f)+'" title="'+esc(f)+'">'+esc(sigle(f))+'</i>';
+  }
+  window.jdFirme=pastille;
+
+  /* ══ 5. L'anneau des cartes, et leurs pastilles ══ */
+  function anneau(p,etat){
+    var r=19,c=2*Math.PI*r,ok=p>=100;
+    var col=etat==='blown'?'#6b6b6b':ok||etat==='passed'?'#2FCB6E':'url(#v7-or)';
+    return '<svg class="v7-ring" viewBox="0 0 48 48" aria-hidden="true">'
+      +'<defs><linearGradient id="v7-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6614"/><stop offset="1" stop-color="#F6E3A1"/></linearGradient></defs>'
+      +'<circle cx="24" cy="24" r="'+r+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>'
+      +'<circle cx="24" cy="24" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" transform="rotate(-90 24 24)" '
+        +'stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-Math.min(100,p)/100)).toFixed(1)+'"/>'
+      +'<text x="24" y="'+(ok?'28':'27.5')+'" text-anchor="middle">'+(ok?'✓':Math.round(p)+'%')+'</text></svg>';
+  }
+  function cartes(){
+    if(!v2())return;
+    var d=D();
+    document.querySelectorAll('.account-card[data-name]').forEach(function(c){
+      var a=(d.accounts||{})[c.dataset.name];if(!a)return;
+      var sub=c.querySelector('.acc-header > div > div:nth-child(2)');
+      if(sub&&!sub.querySelector('.v7-firme'))sub.insertAdjacentHTML('afterbegin',pastille(a.propFirm));
+      var fill=c.querySelector('.acc-target-fill');
+      var p=fill?parseFloat(fill.style.width)||0:0;
+      var etat=a.state==='blown'?'blown':a.state==='passed'?'passed':'';
+      var k=p.toFixed(1)+etat;
+      if(c.dataset.v7r!==k){
+        var o=c.querySelector(':scope > .v7-ring-h');if(o)o.remove();
+        c.insertAdjacentHTML('beforeend','<div class="v7-ring-h" title="'+Math.round(p)+' % de l\'objectif">'+anneau(p,etat)+'</div>');
+        c.dataset.v7r=k;c.classList.add('v7-a-ring');
+      }
+    });
+  }
+
+  /* ══ 2. La liste des comptes ══ */
+  var vue=LS.get('v7Vue','cartes'), tri={col:LS.get('v7TriC',''),dir:+LS.get('v7TriD','1')||1};
+  window.v7Vue=function(v){vue=v==='liste'?'liste':'cartes';LS.set('v7Vue',vue);liste()};
+  window.v7Tri=function(col){if(tri.col===col)tri.dir=-tri.dir;else{tri.col=col;tri.dir=col==='nom'||col==='firme'?1:-1}LS.set('v7TriC',tri.col);LS.set('v7TriD',tri.dir);liste()};
+  function liste(){
+    var vd=document.getElementById('view-dashboard'), bar=document.getElementById('acc-bar'), grid=document.getElementById('accounts-grid');
+    if(!vd||!bar||!grid)return;
+    var on=v2()&&vue==='liste';
+    vd.classList.toggle('v7-liste-on',on);
+    var seg=bar.querySelector('.v7-vue');
+    if(v2()){
+      if(!seg){bar.insertAdjacentHTML('beforeend','<div class="acc-seg v7-vue"><span>Vue</span>'
+        +'<button type="button" class="acc-seg-b" data-v="cartes" onclick="v7Vue(\'cartes\')">▦ Cartes</button>'
+        +'<button type="button" class="acc-seg-b" data-v="liste" onclick="v7Vue(\'liste\')">☰ Liste</button></div>');seg=bar.querySelector('.v7-vue')}
+      seg.querySelectorAll('button').forEach(function(b){var x=b.dataset.v===vue;b.classList.toggle('on',x);b.setAttribute('aria-pressed',x)});
+    }else if(seg)seg.remove();
+    var host=document.getElementById('v7-liste');
+    if(!on){if(host)host.innerHTML='';return}
+    if(!host){host=document.createElement('div');host.id='v7-liste';grid.parentNode.insertBefore(host,grid.nextSibling)}
+    var d=D(), ph=typeof currentPhase==='string'?currentPhase:'challenge';
+    var noms=[];grid.querySelectorAll('.account-card[data-name]').forEach(function(c){if(noms.indexOf(c.dataset.name)<0)noms.push(c.dataset.name)});
+    var L=noms.map(function(n){
+      var a=d.accounts[n]||{},s=suivi(a,a.phase||ph);
+      var st=a.state==='blown'?['blown','Cramé']:a.state==='passed'?['passed','Validé']:a.payoutSorti?['payout','Payout']:['active','En cours'];
+      return {n:n,a:a,s:s,st:st,nom:a.displayName||n,firme:a.propFirm||'—'};
+    });
+    var cle={nom:function(x){return x.nom.toLowerCase()},firme:function(x){return x.firme.toLowerCase()},taille:function(x){return x.s.size},
+      statut:function(x){return x.st[1]},solde:function(x){return x.s.solde},pl:function(x){return x.s.total},
+      prog:function(x){return x.s.pct},der:function(x){return x.s.dernier||''}};
+    if(tri.col&&cle[tri.col])L.sort(function(a,b){var u=cle[tri.col](a),v=cle[tri.col](b);return (u<v?-1:u>v?1:0)*tri.dir});
+    var th=function(c,t,cls){return '<th class="'+(cls||'')+(tri.col===c?' on':'')+'"><button type="button" onclick="v7Tri(\''+c+'\')">'+t
+      +'<i>'+(tri.col===c?(tri.dir>0?'▲':'▼'):'')+'</i></button></th>'};
+    var fmtD=function(iso){if(!iso)return '—';var t=new Date(iso+'T00:00:00');return t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+    host.innerHTML=L.length?'<div class="v7-tbl-w"><table class="v7-tbl"><thead><tr>'
+        +th('nom','Compte')+th('firme','Prop firm')+th('taille','Taille','r')+th('statut','Statut')+th('solde','Solde','r')+th('pl','P&L','r')
+        +th('prog','Progression')+th('der','Dernière séance','r')+'<th></th></tr></thead><tbody>'
+      +L.map(function(x){
+        var p=x.s.pct, ok=p>=100;
+        return '<tr tabindex="0" data-n="'+esc(x.n)+'" onclick="openAccountPage(this.dataset.n)" onkeydown="if(event.key===\'Enter\')openAccountPage(this.dataset.n)">'
+          +'<td class="nm"><b>'+esc(x.nom)+'</b>'+(x.a.displayName?'<em>'+esc(x.n)+'</em>':'')+'</td>'
+          +'<td class="fm"><div class="v7-in">'+pastille(x.firme)+'<span>'+esc(x.firme)+'</span></div></td>'
+          +'<td class="r mono">$'+Math.round(x.s.size/1000)+'K</td>'
+          +'<td><span class="v7-st '+x.st[0]+'">'+x.st[1]+'</span></td>'
+          +'<td class="r mono">'+argent(x.s.solde)+'</td>'
+          +'<td class="r mono '+(x.s.total>0?'up':x.s.total<0?'down':'')+'">'+signe(x.s.total)+'</td>'
+          +'<td class="pg"><div class="v7-in"><div class="v7-bar"><i style="width:'+p.toFixed(1)+'%" class="'+(ok?'ok':'')+'"></i></div><span class="mono">'+(ok?'✓':Math.round(p)+' %')+'</span></div></td>'
+          +'<td class="r mono">'+fmtD(x.s.dernier)+'</td>'
+          +'<td class="go">›</td></tr>';
+      }).join('')+'</tbody></table></div>'
+      :'';
+  }
+
+  /* ══ 1. L'accueil en grille ══ */
+  var TUILES=['hero','todo','fil','kpi','money','flux','tres','obj','cal','accs'];
+  var poses=[];   // [noeud, repere] pour tout remettre en place
+  function poser(n,tuile){
+    if(!n||n.parentNode===tuile)return;
+    if(!n.__v7ph){var ph=document.createComment('v7');n.parentNode.insertBefore(ph,n);n.__v7ph=ph;poses.push(n)}
+    tuile.appendChild(n);
+  }
+  function titreAvant(el){var t=el&&el.previousElementSibling;return t&&t.classList.contains('section-title')?t:null}
+  function bento(){
+    var vh=document.getElementById('view-home'), C=vh&&vh.querySelector('.container');
+    if(!C)return;
+    var B=C.querySelector(':scope > .v7-bento');
+    if(!v2()){
+      if(B){
+        poses.forEach(function(n){var ph=n.__v7ph;if(ph&&ph.parentNode){ph.parentNode.insertBefore(n,ph);ph.remove()}delete n.__v7ph});
+        poses=[];B.remove();vh.classList.remove('v7-bento-on');
+      }
+      return;
+    }
+    if(!B){
+      B=document.createElement('div');B.className='v7-bento';
+      B.innerHTML=TUILES.map(function(t){return '<div class="v7-t v7-'+t+'"></div>'}).join('');
+      C.insertBefore(B,C.firstChild);vh.classList.add('v7-bento-on');
+    }
+    var T={};TUILES.forEach(function(t){T[t]=B.querySelector('.v7-'+t)});
+    var q=function(s){return document.getElementById(s)};
+    poser(vh.querySelector('.home-hero'),T.hero);
+    poser(vh.querySelector('.hfil'),T.fil);
+    var kg=q('h-pl');kg=kg&&kg.closest('.kpi-grid');
+    if(kg){var tk=titreAvant(kg);if(tk)poser(tk,T.kpi);poser(kg,T.kpi)}
+    var hs=q('h-net-month');hs=hs&&hs.closest('.kpi-grid');
+    if(hs){var tm=titreAvant(hs);if(tm)poser(tm,T.money);poser(hs,T.money)}
+    var sp=q('h-spark');sp=sp&&sp.closest('.chart-card');
+    if(sp){var tf=titreAvant(sp);if(tf)poser(tf,T.flux);poser(sp,T.flux)}
+    var tt=vh.querySelector('.v2-tresor-t'),tr=vh.querySelector('.v2-tresor');
+    if(tt)poser(tt,T.tres);if(tr)poser(tr,T.tres);
+    ['h-objw','h-obj','h-milestones'].forEach(function(id){var el=q(id);if(!el)return;var t=titreAvant(el);if(t)poser(t,T.obj);poser(el,T.obj)});
+    poser(vh.querySelector('.home-cal'),T.cal);
+    var ha=q('h-accs');if(ha){var ta=titreAvant(ha);if(ta)poser(ta,T.accs);poser(ha,T.accs)}
+    // Les titres deja ranges gardent leur ordre devant leur bloc.
+    afaire(T.todo);
+  }
+
+  /* La ligne « A faire aujourd'hui » : ce que les donnees demandent, rien d'autre. */
+  window.v7Ouvre=function(n,ph){try{applyPhase(ph);openAccountPage(n)}catch(e){}};
+  function afaire(host){
+    if(!host)return;
+    var d=D(), a=auj(), dow=new Date(a+'T12:00:00').getDay(), semaine=dow>=1&&dow<=5;
+    var L=[], accs=d.accounts||{};
+    var actifs=Object.keys(accs).filter(function(k){return (accs[k].state||'active')==='active'});
+    var sans={challenge:0,funded:0};
+    var proches=[], atteints=[];
+    actifs.forEach(function(k){
+      var ac=accs[k], ph=ac.phase||'challenge', s=suivi(ac,ph);
+      if(!s.saisiAuj)sans[ph]=(sans[ph]||0)+1;
+      if(s.pct>=100){if(!(ph==='funded'&&ac.payoutSorti))atteints.push({k:k,ac:ac,ph:ph,s:s})}
+      else if(s.pct>=70)proches.push({k:k,ac:ac,ph:ph,s:s});
+    });
+    atteints.slice(0,2).forEach(function(x){
+      L.push({ic:'✓',cls:'ok',t:esc(x.ac.displayName||x.k)+(x.ph==='funded'?' a atteint son objectif — payout à demander':' a atteint son objectif — à marquer PASSÉ'),
+        go:'v7Ouvre(\''+x.k+'\',\''+x.ph+'\')'});
+    });
+    proches.sort(function(a2,b2){return b2.s.pct-a2.s.pct}).slice(0,2).forEach(function(x){
+      L.push({ic:Math.round(x.s.pct)+'%',cls:'or',t:esc(x.ac.displayName||x.k)+' à '+Math.round(x.s.pct)+' % '+(x.ph==='funded'?'du payout':'de l\'objectif')
+        +' · reste '+argent(Math.max(0,x.s.cible-x.s.total)),go:'v7Ouvre(\''+x.k+'\',\''+x.ph+'\')'});
+    });
+    if(semaine){
+      var nb=sans.challenge+sans.funded;
+      if(nb)L.push({ic:'✎',cls:'',t:nb+' compte'+(nb>1?'s':'')+' actif'+(nb>1?'s':'')+' sans séance saisie aujourd\'hui',
+        go:'openPhase(\''+(sans.funded>sans.challenge?'funded':'challenge')+'\')'});
+      try{
+        var rk=d.risk&&d.risk.days&&d.risk.days[a];
+        var fait=rk&&(rk.verdict||(rk.checks&&Object.keys(rk.checks).some(function(c){return rk.checks[c]})));
+        if(!fait)L.push({ic:'✦',cls:'',t:'Rituel du matin pas encore posé',go:'ouvrirRituel()'});
+      }catch(e){}
+    }
+    var date=new Date(a+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    host.innerHTML='<div class="v7-todo-h"><b>À faire aujourd\'hui</b><span>'+esc(date)+'</span></div>'
+      +(L.length?'<ul>'+L.slice(0,5).map(function(x){
+          return '<li><button type="button" onclick="'+x.go+'"><i class="'+x.cls+'">'+x.ic+'</i><span>'+x.t+'</span><em>›</em></button></li>'}).join('')+'</ul>'
+        :'<div class="v7-todo-vide"><b>Rien d\'urgent.</b><span>'+(semaine?'Toutes les séances du jour sont saisies.':'Marchés fermés — profite du week-end.')+'</span></div>');
+  }
+
+  /* ══ 3. La fiche en onglets ══ */
+  var ONGLETS=[['apercu','Vue d\'ensemble'],['jours','Journées'],['regles','Règles'],['carnet','Carnet']];
+  var onglet=LS.get('v7Onglet','apercu');
+  window.v7Onglet=function(t){onglet=t;LS.set('v7Onglet',t);onglets()};
+  function onglets(){
+    var body=document.querySelector('#account-page-host .modal-body');
+    if(!body)return;
+    if(!body.dataset.v7p){
+      var zone='apercu';
+      Array.prototype.forEach.call(body.children,function(el){
+        if(el.id==='modal-hero'||el.id==='modal-kpi'||el.classList.contains('v7-onglets'))return;
+        if(el.classList.contains('section-title')){
+          var t=el.textContent;
+          zone=/Param/.test(t)?'regles':/Journ/.test(t)?'jours':/Progression/.test(t)?'apercu':zone;
+        }
+        if(el.id==='modal-remaining'||el.id==='acc-jauge'||el.id==='acc-pilote')zone='apercu';
+        if(el.classList.contains('acc-rules-section'))zone='regles';
+        if(el.id==='tv-sec')zone='carnet';
+        if(el.id==='tv-file-jour'||el.id==='modal-days'||el.classList.contains('modal-summary'))zone='jours';
+        el.dataset.v7p=zone;
+        // Ce qui suit un bloc isole revient a la zone de son titre.
+        if(el.id==='tv-sec')zone='carnet';
+      });
+      body.dataset.v7p='1';
+    }
+    var bar=body.querySelector('.v7-onglets');
+    if(!bar){
+      bar=document.createElement('div');bar.className='v7-onglets';bar.setAttribute('role','tablist');
+      var k=document.getElementById('modal-kpi');
+      if(k&&k.parentNode===body)body.insertBefore(bar,k.nextSibling);else body.insertBefore(bar,body.firstChild);
+    }
+    var n=(document.querySelectorAll('#modal-days > *')||[]).length, nj=document.getElementById('fc-days-n');
+    var compte={jours:nj?nj.textContent:n};
+    bar.innerHTML=ONGLETS.map(function(o){
+      return '<button type="button" role="tab" aria-selected="'+(onglet===o[0])+'" class="'+(onglet===o[0]?'on':'')+'" onclick="v7Onglet(\''+o[0]+'\')">'+o[1]
+        +(compte[o[0]]!=null&&compte[o[0]]!==''?'<i>'+esc(compte[o[0]])+'</i>':'')+'</button>';
+    }).join('');
+    body.dataset.v7tab=onglet;
+  }
+
+  /* La mini-courbe du solde, dans le haut de la fiche. */
+  function sparkFiche(pd){
+    if(!v2())return;
+    var h=document.querySelector('#modal-hero .fc-h-in');if(!h)return;
+    var o=h.querySelector('.v7-spark');if(o)o.remove();
+    var c=0,P=[[0,0]];
+    (pd&&pd.days||[]).forEach(function(j){if(faite(j)){c+=parseFloat(j.pl)||0;P.push([P.length,c])}});
+    if(P.length<3)return;
+    var W=220,H=64,mn=Math.min.apply(null,P.map(function(p){return p[1]})),mx=Math.max.apply(null,P.map(function(p){return p[1]})),sp=(mx-mn)||1;
+    var pts=P.map(function(p){return [4+p[0]/(P.length-1)*(W-8),H-6-(p[1]-mn)/sp*(H-12)]});
+    var path=typeof chLisse==='function'?chLisse(pts):'M'+pts.map(function(p){return p.join(',')}).join(' L');
+    var up=c>=0,col=up?'#2FCB6E':'#F2555A',z=H-6-(0-mn)/sp*(H-12);
+    h.insertAdjacentHTML('beforeend','<div class="v7-spark"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
+      +'<defs><linearGradient id="v7-sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".28"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'
+      +'<line x1="0" x2="'+W+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'" stroke="rgba(255,255,255,.1)" stroke-dasharray="3 4"/>'
+      +'<path d="'+path+' L'+pts[pts.length-1][0].toFixed(1)+','+H+' L'+pts[0][0].toFixed(1)+','+H+' Z" fill="url(#v7-sp)"/>'
+      +'<path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+      +'<circle cx="'+pts[pts.length-1][0].toFixed(1)+'" cy="'+pts[pts.length-1][1].toFixed(1)+'" r="3" fill="'+col+'"/></svg>'
+      +'<span>'+(P.length-1)+' séances</span></div>');
+  }
+  (function(){var f=window.ficheHero;if(typeof f!=='function')return;
+    window.ficheHero=function(pd){var r=f.apply(this,arguments);try{sparkFiche(pd);var a=(D().accounts||{})[currentAccount]||{};
+      var ch=document.querySelector('#modal-hero .fc-h-chips .fc-chip:nth-child(3)');
+      if(v2()&&ch&&!ch.querySelector('.v7-firme'))ch.insertAdjacentHTML('afterbegin',pastille(a.propFirm))}catch(e){}return r}})();
+
+  /* ══ 6. La ligne de survol des petites courbes de carte ══ */
+  var bulle=null;
+  document.addEventListener('pointermove',function(e){
+    if(!v2())return;
+    var svg=e.target&&e.target.closest?e.target.closest('.acc-chart-svg[data-pts]'):null;
+    if(!svg){if(bulle&&bulle.parentNode){bulle.remove();var vx=document.querySelectorAll('.v7-x');vx.forEach(function(x){x.remove()})}return}
+    var P=svg.dataset.pts.split(';').filter(Boolean).map(function(s){var q=s.split(':');return {x:+q[0],y:+q[1],v:+q[2],j:+q[3]}});
+    if(!P.length)return;
+    var r=svg.getBoundingClientRect(),W=+svg.dataset.w||290,H=+svg.dataset.h||188;
+    var vx2=(e.clientX-r.left)/r.width*W, best=P[0];
+    P.forEach(function(p){if(Math.abs(p.x-vx2)<Math.abs(best.x-vx2))best=p});
+    var NS='http://www.w3.org/2000/svg',g=svg.querySelector('.v7-x');
+    if(!g){g=document.createElementNS(NS,'g');g.setAttribute('class','v7-x');g.innerHTML='<line y1="0" y2="'+H+'"/><circle r="3.5"/>';svg.appendChild(g)}
+    g.querySelector('line').setAttribute('x1',best.x);g.querySelector('line').setAttribute('x2',best.x);
+    var ci=g.querySelector('circle');ci.setAttribute('cx',best.x);ci.setAttribute('cy',best.y);
+    var box=svg.parentNode;
+    if(!bulle)bulle=document.createElement('div'),bulle.className='v7-bulle';
+    if(bulle.parentNode!==box)box.appendChild(bulle);
+    bulle.innerHTML='<b>Séance '+best.j+'</b><span class="'+(best.v>=0?'up':'down')+'">'+signe(best.v)+'</span>';
+    var px=best.x/W*r.width, br=box.getBoundingClientRect();
+    bulle.style.left=Math.max(4,Math.min(br.width-bulle.offsetWidth-4,(r.left-br.left)+px-bulle.offsetWidth/2))+'px';
+    bulle.style.top=Math.max(0,(r.top-br.top)+best.y/H*r.height-38)+'px';
+  },{passive:true});
+
+  /* ── Les pastilles ailleurs : les comptes en cours de l'accueil ── */
+  function accueilFirmes(){
+    if(!v2())return;
+    var d=D();
+    document.querySelectorAll('#h-accs .hacc').forEach(function(h){
+      var f=h.querySelector('.hacc-firm');if(!f||f.querySelector('.v7-firme'))return;
+      var m=(h.getAttribute('onclick')||'').match(/openAccountPage\('([^']+)'\)/);
+      var a=m&&(d.accounts||{})[m[1]];
+      f.insertAdjacentHTML('afterbegin',pastille(a?a.propFirm:''));
+    });
+  }
+
+  /* ── Le branchement ── */
+  function tout(){try{bento()}catch(e){console.warn('bento',e)}try{cartes()}catch(e){}try{liste()}catch(e){console.warn('liste',e)}try{accueilFirmes()}catch(e){}}
+  ['renderAccounts','renderHome'].forEach(function(n){
+    var f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){var r=f.apply(this,arguments);try{tout()}catch(e){}return r};
+  });
+  (function(){var f=window.openAccountPage;if(typeof f!=='function')return;
+    window.openAccountPage=function(){var r=f.apply(this,arguments);try{if(v2())onglets()}catch(e){console.warn('onglets',e)}return r}})();
+  (function(){var f=window.updateModalSummary;if(typeof f!=='function')return;
+    window.updateModalSummary=function(){var r=f.apply(this,arguments);try{if(v2()&&document.querySelector('#account-page-host .v7-onglets'))onglets()}catch(e){}return r}})();
+  var sw=window.switchView;
+  window.switchView=function(){var r=sw.apply(this,arguments);try{tout()}catch(e){}return r};
+  var maj=window.jdV2Maj;
+  // Au changement de design, les graphiques se redessinent dans leur habit.
+  if(typeof maj==='function')window.jdV2Maj=function(){maj.apply(this,arguments);try{if(typeof renderHome==='function')renderHome();else tout()}catch(e){}};
+  setTimeout(tout,700);
 })();
 </script>
 <!--/JD-V2-JS-->
