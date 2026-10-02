@@ -5878,6 +5878,279 @@ html.v2-calme .sf-post{opacity:1!important;transform:none!important}
 }
 html.v2-calme .sp-page *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.sp-page *{animation:none!important;transition:none!important}}
+/* ═══ LE PROFIL, MIS EN PAGE COMME STRAVA ═══ */
+.sv-page{--sf-ink:var(--v-ink,#f4f4f5);--sf-body:var(--v-body,#cfcfd4);--sf-mute:var(--v-mute,#8b8b93);
+  --sf-line:rgba(255,255,255,.085);--sf-line2:rgba(255,255,255,.14);--sf-green:var(--v-green,#2FCB6E);--sf-red:var(--v-red,#F2555A);
+  --sf-gold:#E9C75F;--sf-gold2:#F6E3A1;--sf-sans:var(--v-sans,'Inter',system-ui,sans-serif);--sf-mono:var(--v-mono,ui-monospace,monospace);
+  --sf-verre:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.012)),rgba(17,17,20,.74);
+  --sf-arete:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.035);
+  --sf-ressort:cubic-bezier(.34,1.56,.64,1);--sf-doux:cubic-bezier(.22,1,.36,1);
+  max-width:1240px;margin:0 auto;font-family:var(--sf-sans);color:var(--sf-body)}
+.sv-page .pos{color:var(--sf-green)}.sv-page .neg{color:var(--sf-red)}
+.sv-page svg{display:block}
+
+/* Le bandeau : une mosaïque */
+.sv-ban{position:relative;margin-bottom:76px}
+.sv-mosaique{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,150px);gap:3px;border-radius:22px;overflow:hidden}
+.sv-m{all:unset;position:relative;overflow:hidden;background:#0d0d10;cursor:pointer;animation:sv-fondu .7s var(--sf-doux) both;animation-delay:calc(var(--k) * 70ms)}
+.sv-m:nth-child(1){grid-column:1/3;grid-row:1/3}.sv-m:nth-child(2){grid-column:3/5;grid-row:1/3}.sv-m:nth-child(3){grid-column:5/7;grid-row:1/3}
+.sv-m:nth-child(4){grid-column:7/9;grid-row:1}.sv-m:nth-child(5){grid-column:7/8;grid-row:2}.sv-m:nth-child(6){grid-column:8/9;grid-row:2}
+.sv-m img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--sf-doux)}
+.sv-m:hover img{transform:scale(1.05)}
+.sv-m.vide{cursor:default;background:linear-gradient(135deg,hsl(var(--h1) 55% 16%),hsl(var(--h2) 45% 9%) 70%,#0a0a0c)}
+.sv-m.vide i{position:absolute;inset:-30%;background:radial-gradient(closest-side,hsl(var(--h1) 80% 50% / .35),transparent);
+  animation:sp-aurore 16s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -2.5s)}
+.sv-m.vide::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:26px 26px}
+.sv-m-s{display:flex;flex-direction:column;justify-content:flex-end;padding:14px;box-sizing:border-box}
+.sv-m-s.up{background:radial-gradient(120% 90% at 100% 0%,rgba(47,203,110,.22),transparent 60%),#0d0d10}
+.sv-m-s.dn{background:radial-gradient(120% 90% at 100% 0%,rgba(242,85,90,.22),transparent 60%),#0d0d10}
+.sv-m-s b{position:absolute;top:14px;left:14px;font-family:var(--sf-mono);font-size:22px;font-weight:700;z-index:2}
+.sv-m-s span{position:absolute;top:44px;left:14px;font-size:12px;color:var(--sf-mute);z-index:2}
+.sv-m-s .sf-cv{margin:0 -14px -14px}
+.sv-m-s .sf-cv svg{clip-path:none}.sv-m-s .sf-tete{opacity:1}
+@keyframes sv-fondu{from{opacity:0;transform:scale(1.04)}}
+
+/* L'avatar en blason */
+.sv-bouclier{display:inline-block;flex:0 0 auto;width:38px;height:42px;padding:2px;box-sizing:border-box;clip-path:url(#sv-bouclier);
+  background:linear-gradient(160deg,#F6E3A1,#D4AF37 45%,#8A6614)}
+.sv-bouclier>span{display:block;width:100%;height:100%;clip-path:url(#sv-bouclier);background:#111}
+.sv-bouclier .sf-av{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;cursor:inherit}
+.sv-bouclier .sf-av-i{font-size:13px}
+.sv-bouclier.xs{width:28px;height:31px;padding:1.5px}.sv-bouclier.xs .sf-av-i{font-size:10px}
+.sv-bouclier.sm{width:40px;height:44px}
+.sv-bouclier.xl{width:150px;height:166px;padding:6px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7))}
+.sv-bouclier.xl .sf-av-i{font-size:48px}
+.sv-ban-av{position:absolute;left:34px;bottom:-62px;z-index:3;transition:transform .4s var(--sf-ressort)}
+.sv-ban-av.story{cursor:pointer}
+.sv-ban-av.story:hover{transform:translateY(-4px) rotate(-2deg)}
+.sv-ban-av.story .sv-bouclier.xl{background:conic-gradient(from var(--sf-a,0deg),#F6E3A1,#D4AF37,#2FCB6E,#E9C75F,#F6E3A1);animation:sf-tourne 6s linear infinite}
+.sv-ok{position:absolute;top:6px;right:-4px;width:34px;height:34px}
+.sv-ok svg,.sv-li svg{width:100%;height:100%}
+.sv-ok svg path:first-child,.sv-li svg path:first-child{fill:#D4AF37;stroke:#0b0b0d;stroke-width:1.2}
+.sv-ok svg .c,.sv-li svg .c{fill:none;stroke:#1a1204;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* L'en-tête sous le bandeau */
+.sv-tete{display:grid;grid-template-columns:minmax(260px,1.15fr) auto auto minmax(240px,1fr);gap:20px 36px;align-items:center;padding:0 6px 26px}
+.sv-id h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:34px;font-weight:750;color:var(--sf-ink);letter-spacing:-.02em;line-height:1.1}
+.sv-li{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--sf-body);margin-bottom:6px}
+.sv-li svg{width:18px;height:18px;flex:0 0 18px}
+.sv-li>svg:not(:first-child){display:none}
+.sv-li em{font-style:normal;color:var(--sf-mute);font-size:13px}
+.sv-li svg[viewBox] path[d^="M12 21"]{fill:none;stroke:var(--sf-body);stroke-width:1.7}
+.sv-li svg circle{fill:none;stroke:var(--sf-body);stroke-width:1.7}
+.sv-act-b{display:flex;gap:8px;margin:14px 0 12px}
+.sv-suivre{all:unset;cursor:pointer;height:40px;padding:0 30px;border-radius:10px;font-size:15px;font-weight:650;color:#1a1204;
+  background:linear-gradient(180deg,#F6E3A1,#D4AF37 70%,#B8912A);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -12px rgba(212,175,55,.9);transition:transform .25s var(--sf-ressort)}
+.sv-suivre:hover{transform:translateY(-1px)}.sv-suivre:active{transform:scale(.97)}
+.sv-suivre.on{color:var(--sf-ink);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--sf-line2)}
+.sv-plus{all:unset;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--sf-line2);background:rgba(255,255,255,.03)}
+.sv-plus:hover{background:rgba(255,255,255,.08)}
+.sv-plus svg{width:18px;height:18px;fill:none;stroke:var(--sf-ink);stroke-width:1.8;stroke-linejoin:round}
+.sv-bio{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--sf-body);max-width:440px;white-space:pre-wrap}
+.sv-bio.vide{color:var(--sf-mute);font-style:italic}
+.sv-4s{display:flex;flex-direction:column;align-items:center;text-align:center}
+.sv-4s span{font-size:15px;color:var(--sf-body);font-weight:500}
+.sv-4s b{font-size:84px;font-weight:800;line-height:1;color:var(--sf-ink);letter-spacing:-.04em;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.sv-4s em{font-style:normal;font-size:14px;color:var(--sf-mute)}
+.sv-c4{display:grid;gap:10px}
+.sv-c4-j,.sv-c4-l{display:grid;grid-template-columns:repeat(7,34px);justify-items:center;align-items:center}
+.sv-c4-j span{font-size:14px;color:var(--sf-body);font-weight:500}
+.sv-c4-l{height:34px}
+.sv-c4-l span{display:grid;place-items:center;width:34px;height:34px;font-size:14px;font-weight:600;color:var(--sf-ink)}
+.sv-c4-l span.auj{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--sf-gold)}
+.sv-c4-l i{display:block;width:var(--t,14px);height:var(--t,14px);border-radius:50%;animation:sv-pop .5s var(--sf-ressort) both;animation-delay:calc(var(--n,0) * 18ms)}
+.sv-c4-l i.g{background:var(--sf-green);box-shadow:0 0 10px rgba(47,203,110,.45)}
+.sv-c4-l i.r{background:var(--sf-red);box-shadow:0 0 10px rgba(242,85,90,.4)}
+.sv-c4-l i.o{width:4px;height:4px;background:rgba(255,255,255,.22)}
+.sv-c4-l i.pay{box-shadow:0 0 0 2.5px #0b0b0d,0 0 0 4.5px #E9C75F}
+@keyframes sv-pop{from{transform:scale(0)}}
+.sv-bars{display:flex;flex-direction:column;gap:16px}
+.sv-bars.vide{font-size:13px;color:var(--sf-mute)}
+.sv-bar{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px}
+.sv-bar-n{font-size:12.5px;color:var(--sf-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-bar-t{height:22px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.sv-bar-t i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 75%,#000),var(--fc));transform-origin:left;
+  animation:sv-x .9s var(--sf-doux) both;animation-delay:calc(var(--k) * 90ms + .2s)}
+.sv-bar b{font-size:15px;font-weight:550;color:var(--sf-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+@keyframes sv-x{from{transform:scaleX(0)}}
+
+/* Les onglets */
+.sv-onglets{display:flex;gap:4px;border-bottom:1px solid var(--sf-line);margin:0 0 26px;overflow-x:auto;scrollbar-width:none}
+.sv-onglets button{all:unset;cursor:pointer;flex:0 0 auto;padding:16px 26px 14px;font-size:16px;font-weight:500;color:var(--sf-body);border:1px solid transparent;border-bottom:0;
+  border-radius:10px 10px 0 0;margin-bottom:-1px;transition:color .15s}
+.sv-onglets button:hover{color:var(--sf-ink)}
+.sv-onglets button.on{color:var(--sf-ink);border-color:var(--sf-line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(10,10,12,1));box-shadow:inset 0 2px 0 var(--sf-gold)}
+.sv-cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+.sv-main{min-width:0}
+.sv-t{display:flex;align-items:baseline;gap:12px;margin:0 0 18px;font-size:24px;font-weight:650;color:var(--sf-ink);letter-spacing:-.01em}
+.sv-t span{font-size:14px;font-weight:500;color:var(--sf-mute)}
+.sv-t a{font-size:14px;font-weight:550;color:var(--sf-gold);cursor:pointer}
+.sv-t a:hover{color:var(--sf-gold2)}
+.sv-vide{color:var(--sf-mute);font-size:14px;margin:0 0 30px}
+
+/* Trophées et exploits */
+.sv-tro{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:46px}
+.sv-tro>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;animation:sv-pop .6s var(--sf-ressort) both;animation-delay:calc(var(--k) * 80ms)}
+.sv-tro-i{position:relative;width:108px;height:108px;display:grid;place-items:center;margin-bottom:8px;
+  clip-path:polygon(50% 0,61% 9%,75% 6%,82% 18%,94% 25%,91% 39%,100% 50%,91% 61%,94% 75%,82% 82%,75% 94%,61% 91%,50% 100%,39% 91%,25% 94%,18% 82%,6% 75%,9% 61%,0 50%,9% 39%,6% 25%,18% 18%,25% 6%,39% 9%);
+  background:radial-gradient(circle at 35% 30%,#2a2a30,#121215 70%)}
+.sv-tro-i svg{width:42px;height:42px;fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:-12px}
+.sv-tro-i em{position:absolute;bottom:24px;font-style:normal;font-family:var(--sf-mono);font-size:13px;font-weight:800;color:rgba(255,255,255,.4)}
+.sv-tro .ok .sv-tro-i{background:radial-gradient(circle at 35% 25%,#F6E3A1 0%,#D4AF37 35%,#6b4f10 100%)}
+.sv-tro .ok .sv-tro-i svg{stroke:#1a1204}
+.sv-tro .ok .sv-tro-i em{color:#1a1204}
+.sv-tro b{font-size:15px;font-weight:550;color:var(--sf-gold2);line-height:1.3}
+.sv-tro>div:not(.ok) b{color:var(--sf-body)}
+.sv-tro small{font-size:13px;color:var(--sf-mute)}
+.sv-ex{list-style:none;margin:0 0 46px;padding:0;display:flex;flex-direction:column;gap:14px}
+.sv-ex li{display:flex;align-items:center;gap:14px;font-size:15.5px;color:var(--sf-body)}
+.sv-ex b{color:var(--sf-ink);font-weight:550}
+.sv-ex a{color:var(--sf-gold);cursor:pointer}
+.sv-ex em{font-style:italic;font-size:13px;color:var(--sf-mute);margin-left:4px}
+.sv-ex-i{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center}
+.sv-ex-i svg{width:18px;height:18px;fill:none;stroke:#1a1204;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sv-ex-i.r1{background:linear-gradient(180deg,#F6E3A1,#D4AF37)}.sv-ex-i.r2{background:linear-gradient(180deg,#f1f1f1,#9da3ab)}.sv-ex-i.r3{background:linear-gradient(180deg,#f0c194,#a8642d)}
+.sv-photos{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:46px}
+.sv-photos button{all:unset;cursor:pointer;aspect-ratio:1;overflow:hidden;border-radius:6px;background:#0d0d10}
+.sv-photos img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--sf-doux)}
+.sv-photos button:hover img{transform:scale(1.08)}
+
+/* L'histogramme */
+.sv-sem{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sv-sem .sv-t{margin-bottom:10px;font-size:21px}
+.sv-sem-k{display:flex;align-items:baseline;gap:6px;font-size:15px;color:var(--sf-body);margin-bottom:24px}
+.sv-sem-k b{font-size:22px;font-weight:650;color:var(--sf-ink);font-variant-numeric:tabular-nums}
+.sv-sem-k i{width:1px;height:20px;background:var(--sf-line2);margin:0 12px;align-self:center}
+.sv-plage{height:40px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:13.5px;color:var(--sf-body);box-shadow:inset 0 0 0 1px var(--sf-line2)}
+.sv-histo{margin-bottom:44px}
+.sv-h-g{display:grid;grid-template-columns:34px 1fr;gap:8px;height:180px}
+.sv-h-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:12px;color:var(--sf-mute);font-variant-numeric:tabular-nums;margin:-7px 0}
+.sv-h-b{position:relative;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--sf-line2)}
+.sv-h-grille{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.sv-h-grille i{height:1px;background:rgba(255,255,255,.05)}
+.sv-h-b>div{flex:1;height:100%;display:flex;align-items:flex-end;position:relative;z-index:1}
+.sv-h-b>div:hover i{filter:brightness(1.3)}
+.sv-h-b i{display:block;width:100%;border-radius:2px 2px 0 0;transform-origin:bottom;animation:sf-monte .8s var(--sf-doux) both;animation-delay:calc(var(--k) * 12ms)}
+.sv-h-b i.seances{background:linear-gradient(180deg,#F6E3A1,#B8912A)}
+.sv-h-b i.verts{background:linear-gradient(180deg,#5be29a,#1c8a49)}
+.sv-h-b i.payouts{background:linear-gradient(180deg,#F6E3A1,#D4AF37);box-shadow:0 0 12px -2px rgba(233,199,95,.6)}
+.sv-h-b i.der{background:linear-gradient(180deg,#fff,#E9C75F)}
+.sv-h-x{position:relative;height:22px;margin:6px 0 0 42px;font-size:12px;color:var(--sf-mute)}
+.sv-h-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sv-h-ctl{display:flex;justify-content:center;gap:24px;margin-top:10px;flex-wrap:wrap}
+.sv-seg{display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--sf-line2)}
+.sv-seg button{all:unset;cursor:pointer;height:32px;padding:0 13px;font-size:13.5px;color:var(--sf-body);border-left:1px solid var(--sf-line)}
+.sv-seg button:first-child{border-left:0}
+.sv-seg button.on{color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37);font-weight:600}
+
+/* Les activités */
+.sv-flux{display:flex;flex-direction:column;gap:18px}
+.sv-a{padding:22px 26px 16px;border-radius:14px;background:var(--sf-verre);border:1px solid var(--sf-line);box-shadow:var(--sf-arete),0 24px 60px -40px #000}
+.sv-a header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sv-a header>div{display:flex;flex-direction:column;gap:2px}
+.sv-a header b{font-size:15px;font-weight:550;color:var(--sf-ink)}
+.sv-a header span{font-size:13px;color:var(--sf-mute)}
+.sv-a-b{display:grid;grid-template-columns:28px 1fr;gap:14px}
+.sv-a-ic svg{width:24px;height:24px;fill:none;stroke:var(--sf-body);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:5px}
+.sv-a h4{margin:0 0 6px;font-size:24px;font-weight:600;color:var(--sf-ink);letter-spacing:-.01em;cursor:pointer}
+.sv-a h4:hover{color:var(--sf-gold2)}
+.sv-a p{margin:0 0 14px;font-size:15px;line-height:1.5;color:var(--sf-body);white-space:pre-wrap}
+.sv-a-k{display:flex;align-items:flex-end;gap:0;margin:6px 0 12px}
+.sv-a-k>div{display:flex;flex-direction:column;gap:3px;padding:0 22px;border-left:1px solid var(--sf-line)}
+.sv-a-k>div:first-child{padding-left:0;border-left:0}
+.sv-a-k span{font-size:13px;color:var(--sf-mute)}
+.sv-a-k b{font-size:24px;font-weight:500;color:var(--sf-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-a-k .sv-a-r{margin-left:auto;align-items:flex-end;border-left:0;padding-right:0}
+.sv-a-r b{display:inline-flex;align-items:center;gap:6px}
+.sv-a-r svg{width:22px;height:22px;fill:none;stroke:var(--sf-ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sv-a-seg{font-size:13px;color:var(--sf-mute);margin-bottom:16px}
+.sv-a-seg b{color:var(--sf-ink);font-weight:650}
+.sv-a-pr{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:4px 0 14px;border-radius:6px;background:rgba(255,255,255,.04);font-size:15.5px;font-weight:550;color:var(--sf-ink)}
+.sv-a-pr svg{width:34px;height:34px;flex:0 0 34px;fill:#E9C75F;stroke:#8A6614;stroke-width:1;filter:drop-shadow(0 0 8px rgba(233,199,95,.5))}
+.sv-a-m{display:grid;gap:6px;margin:0 -4px 12px;border-radius:6px;overflow:hidden}
+.sv-a-m.n2{grid-template-columns:1fr 1fr}
+.sv-a-cv{position:relative;padding:44px 0 0;background:radial-gradient(120% 90% at 100% 0%,rgba(47,203,110,.14),transparent 55%),#0b0b0e;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.sv-a-cv.dn{background:radial-gradient(120% 90% at 100% 0%,rgba(242,85,90,.14),transparent 55%),#0b0b0e}
+.sv-a-cv em{position:absolute;top:12px;left:12px;font-style:normal;font-size:13px;font-weight:550;color:#111;background:#fff;padding:4px 10px;border-radius:4px}
+.sv-a-img{background:#0b0b0e;min-height:300px;display:flex}
+.sv-a-img img{width:100%;height:100%;max-height:420px;object-fit:cover;cursor:zoom-in;display:block}
+.sv-a footer{display:flex;align-items:center;gap:8px}
+.sv-a footer>span{flex:1;font-size:14px;color:var(--sf-body)}
+.sv-k{all:unset;cursor:pointer;width:52px;height:42px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.06);transition:background .15s}
+.sv-k:hover{background:rgba(255,255,255,.11)}
+.sv-k svg{width:22px;height:22px;fill:none;stroke:var(--sf-ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sv-k.on{background:rgba(233,199,95,.16)}
+.sv-k.on svg{stroke:#E9C75F;fill:rgba(233,199,95,.25)}
+
+/* Abonnements, records */
+.sv-2l{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.sv-u{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--sf-line)}
+.sv-u b{flex:1;font-size:15px;font-weight:600;color:var(--sf-ink);cursor:pointer}
+.sv-u b:hover{color:var(--sf-gold2)}
+.sv-rec{width:100%;border-collapse:collapse;font-size:15px}
+.sv-rec td{padding:14px 10px;border-bottom:1px solid var(--sf-line);color:var(--sf-body)}
+.sv-rec td.v{text-align:right;font-family:var(--sf-mono);color:var(--sf-ink)}
+.sv-rec td.q{text-align:right;font-size:13px;color:var(--sf-mute);width:34%}
+.sv-rec tr:hover td{background:rgba(255,255,255,.025)}
+
+/* La colonne de droite */
+.sv-aside{display:flex;flex-direction:column;gap:0}
+.sv-bloc{padding:0 0 30px;margin-bottom:30px;border-bottom:1px solid var(--sf-line)}
+.sv-bloc:last-child{border-bottom:0}
+.sv-clubs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sv-clubs span{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 90%,#fff),color-mix(in srgb,var(--fc) 60%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -8px var(--fc);transition:transform .3s var(--sf-ressort)}
+.sv-clubs span:hover{transform:translateY(-3px) scale(1.04)}
+.sv-clubs i{font-style:normal;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.sv-social{display:flex;gap:34px}
+.sv-social>*{all:unset;display:flex;flex-direction:column;gap:2px}
+.sv-social button{cursor:pointer}
+.sv-social span{font-size:14px;color:var(--sf-mute)}
+.sv-social b{font-size:32px;font-weight:500;color:var(--sf-gold);font-variant-numeric:tabular-nums}
+.sv-social button:hover b{color:var(--sf-gold2)}
+.sv-cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+.sv-cmp th{padding:6px 8px 12px;text-align:left}
+.sv-cmp th:nth-child(3),.sv-cmp td:nth-child(3){background:rgba(255,255,255,.035)}
+.sv-cmp td{padding:10px 8px;border-bottom:1px solid var(--sf-line);color:var(--sf-body);font-variant-numeric:tabular-nums}
+.sv-cmp td:nth-child(2),.sv-cmp td:nth-child(3){color:var(--sf-ink);width:22%}
+.sv-cmp tr.h td{padding-top:18px;font-weight:650;color:var(--sf-ink);background:transparent!important}
+.sv-cmp select{background:transparent;border:0;color:var(--sf-ink);font:600 14.5px var(--sf-sans);cursor:pointer}
+.sv-chaussures>div{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--sf-line);font-size:15px}
+.sv-chaussures span{color:var(--sf-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-chaussures b{font-weight:500;color:var(--sf-body);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+@media(max-width:1200px){
+  .sv-tete{grid-template-columns:1fr auto;}
+  .sv-cols{grid-template-columns:1fr}
+  .sv-aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 30px;margin-top:34px}
+}
+@media(max-width:820px){
+  .sv-mosaique{grid-template-rows:repeat(2,90px);border-radius:16px}
+  .sv-m-s b{font-size:14px;top:9px;left:9px}
+  .sv-m-s span{display:none}
+  .sv-ban{margin-bottom:60px}
+  .sv-ban-av{left:50%;transform:translateX(-50%)}
+  .sv-ban-av.story:hover{transform:translateX(-50%) translateY(-4px)}
+  .sv-bouclier.xl{width:112px;height:124px;padding:5px}
+  .sv-tete{grid-template-columns:1fr;justify-items:center;text-align:center;padding-top:6px}
+  .sv-id h2{justify-content:center;font-size:28px}
+  .sv-li,.sv-act-b,.sp-tags{justify-content:center}
+  .sv-bio{margin-left:auto;margin-right:auto}
+  .sv-bars{width:100%}
+  .sv-4s b{font-size:68px}
+  .sv-tro{grid-template-columns:repeat(3,1fr)}
+  .sv-tro-i{width:84px;height:84px}
+  .sv-photos{grid-template-columns:repeat(4,1fr)}
+  .sv-2l{grid-template-columns:1fr}
+  .sv-a{padding:16px}
+  .sv-a-k{flex-wrap:wrap;row-gap:12px}
+  .sv-a-k>div{padding:0 14px}
+  .sv-a-k b{font-size:19px}
+  .sv-a-m.n2{grid-template-columns:1fr}
+  .sv-onglets button{padding:12px 16px;font-size:14.5px}
+}
+html.v2-calme .sv-page *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.sv-page *{animation:none!important;transition:none!important}}
 .pc-film-bar .pc-cine-go{background:linear-gradient(135deg,rgba(255,213,79,.18),rgba(255,213,79,.04));box-shadow:0 0 24px -8px var(--gold)}
 #cine{position:fixed;inset:0;z-index:21000;background:#000;opacity:0;transition:opacity .6s;cursor:default}
 #cine.on{opacity:1}
@@ -8998,7 +9271,7 @@ function jdDesign(v2){
   </div>
 </div>
 <div id="soc-lb" class="soc-lb" onclick="this.classList.remove('on')"><img alt=""/></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sf-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".6" stop-color="#E0B84A"/><stop offset="1" stop-color="#B8912A"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sf-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".6" stop-color="#E0B84A"/><stop offset="1" stop-color="#B8912A"/></linearGradient><clipPath id="sv-bouclier" clipPathUnits="objectBoundingBox"><path d="M.1 0H.9Q1 0 1 .1V.66Q1 .75 .92 .79L.56 .98Q.5 1.01 .44 .98L.08 .79Q0 .75 0 .66V.1Q0 0 .1 0Z"/></clipPath></defs></svg>
 
 <!-- ═══ VIEW · BEFORE 30 ═══ -->
 <div class="view" id="view-admin">
@@ -20325,73 +20598,6 @@ function spStats(jours){
     pays:pays,serie:sfSerie(jours),meilleure:best};
 }
 function spIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-/* Le calendrier d'activité : 26 semaines, un carré par jour. */
-function spCalendrierHTML(jours,moi){
-  const auj=new Date(todayISO()+'T00:00:00');
-  const fin=new Date(auj); fin.setDate(auj.getDate()+(6-((auj.getDay()+6)%7)));
-  const deb=new Date(fin); deb.setDate(fin.getDate()-26*7+1);
-  const abs=Object.keys(jours).map(function(i){return Math.abs(jours[i].pnl||0)}).filter(Boolean).sort(function(a,b){return a-b});
-  const q=function(v){if(!abs.length)return 1;const k=abs.findIndex(function(x){return x>=v});const r=(k<0?abs.length:k)/abs.length;return r<.35?1:r<.65?2:r<.88?3:4};
-  var cols='', mois='', dernierMois=-1;
-  for(var w=0;w<26;w++){
-    var col='';
-    for(var d=0;d<7;d++){
-      const x=new Date(deb); x.setDate(deb.getDate()+w*7+d);
-      const iso=spIso(x), j=jours[iso]||{}, fut=x>auj;
-      var cls='sp-j', t=x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-      if(fut)cls+=' fut';
-      else if(j.pnl>0){cls+=' v'+q(j.pnl);t+=' · jour vert'+(moi?' ('+tvSigne(j.pnl)+')':'')}
-      else if(j.pnl<0){cls+=' r'+q(-j.pnl);t+=' · jour rouge'+(moi?' ('+tvSigne(j.pnl)+')':'')}
-      if(j.pay>0){cls+=' pay';t+=' · payout'}
-      if(iso===todayISO())cls+=' auj';
-      col+='<i class="'+cls+'" title="'+esc(t)+'" style="--n:'+(w*7+d)+'"></i>';
-    }
-    cols+='<div>'+col+'</div>';
-    const prem=new Date(deb); prem.setDate(deb.getDate()+w*7);
-    if(prem.getMonth()!==dernierMois){
-      dernierMois=prem.getMonth();
-      mois+='<span style="grid-column:'+(w+1)+'">'+prem.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')+'</span>';
-    }else mois+='';
-  }
-  return '<div class="sp-cal"><div class="sp-cal-m">'+mois+'</div>'
-    +'<div class="sp-cal-g"><div class="sp-cal-d"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div>'+cols+'</div>'
-    +'<div class="sp-cal-leg"><span>Rouge</span><i class="sp-j r4"></i><i class="sp-j r2"></i><i class="sp-j"></i><i class="sp-j v2"></i><i class="sp-j v4"></i><span>Vert</span>'
-      +'<i class="sp-j pay" style="margin-left:10px"></i><span>Payout</span></div></div>';
-}
-/* Les 12 dernières semaines, façon Strava : une ligne et des points. */
-function spSemaines(jours){
-  const auj=new Date(todayISO()+'T00:00:00');
-  const lun=new Date(auj); lun.setDate(auj.getDate()-((auj.getDay()+6)%7));
-  const s=[];
-  for(var w=11;w>=0;w--){
-    const a=new Date(lun); a.setDate(lun.getDate()-w*7);
-    var n=0,v=0,net=0;
-    for(var d=0;d<7;d++){const x=new Date(a);x.setDate(a.getDate()+d);const j=jours[spIso(x)];if(j&&j.pnl){n++;net+=j.pnl;if(j.pnl>0)v++}}
-    s.push({n:n,v:v,net:net,d:a});
-  }
-  return s;
-}
-function spSemainesHTML(jours){
-  const s=spSemaines(jours), W=600, H=150, P=14;
-  const mx=Math.max.apply(null,s.map(function(x){return x.n}).concat([3]));
-  const X=function(i){return P+(W-2*P)*i/11}, Y=function(v){return H-P-(H-2*P)*v/mx};
-  const pts=s.map(function(x,i){return [X(i),Y(x.n)]});
-  const d=chLisse(pts), aire=d+' L'+X(11)+','+(H-P)+' L'+X(0)+','+(H-P)+' Z';
-  var grille='';
-  for(var g=0;g<=mx;g+=Math.max(1,Math.ceil(mx/3)))grille+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(g).toFixed(1)+'" y2="'+Y(g).toFixed(1)+'"/>';
-  const dots=s.map(function(x,i){
-    return '<i class="sp-pt'+(x.n?(x.net>=0?' g':' r'):'')+(i===11?' der':'')+'" style="left:'+(X(i)/W*100).toFixed(2)+'%;top:'+(Y(x.n)/H*100).toFixed(2)+'%;--x:'+(i/11).toFixed(3)+'" title="Semaine du '
-      +esc(x.d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))+' · '+x.n+' séance'+(x.n>1?'s':'')+(x.n?' · '+x.v+' verte'+(x.v>1?'s':''):'')+'"></i>';
-  }).join('');
-  const mois=s.map(function(x,i){
-    const prev=i?s[i-1].d.getMonth():-1;
-    return x.d.getMonth()!==prev?'<span style="left:'+(X(i)/W*100).toFixed(2)+'%">'+x.d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','').toUpperCase()+'</span>':'';
-  }).join('');
-  return '<div class="sp-12 sf-anim"><div class="sp-12-g"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-      +'<defs><linearGradient id="sp12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C75F" stop-opacity=".32"/><stop offset="1" stop-color="#E9C75F" stop-opacity="0"/></linearGradient></defs>'
-      +'<g class="sp-12-l">'+grille+'</g><path class="sp-12-a" d="'+aire+'" fill="url(#sp12)"/><path class="sp-12-t" d="'+d+'"/></svg>'+dots+'</div>'
-    +'<div class="sp-12-m">'+mois+'</div></div>';
-}
 /* La vitrine de trophées, verrouillés tant qu'ils ne sont pas gagnés. */
 function spTrophees(st,P){
   const respects=P.posts.reduce(function(s,p){return s+sfLikes(p).length},0);
@@ -20429,128 +20635,321 @@ function spTuilesHTML(posts){
   }).join('')+'</div>';
 }
 
-/* Les stats de la colonne de droite, sur trois périodes, comme Strava. */
-function spPeriode(jours,per){
-  const auj=todayISO(), l=Object.keys(jours||{});
-  var de;
-  if(per==='4s'){const d=new Date(auj+'T00:00:00');d.setDate(d.getDate()-27);de=spIso(d)}
-  else if(per==='an')de=auj.slice(0,4)+'-01-01';
-  else de='';
-  const sel=l.filter(function(i){return i>=de&&i<=auj});
-  const se=sel.filter(function(i){return jours[i].pnl}), v=se.filter(function(i){return jours[i].pnl>0}).length;
-  const pays=sel.filter(function(i){return jours[i].pay>0});
-  const sem=per==='4s'?4:per==='an'?Math.max(1,Math.ceil((new Date(auj)-new Date(de))/6048e5)):Math.max(1,Math.ceil(Math.max(1,se.length?((new Date(auj)-new Date(se.sort()[0]))/6048e5):1)));
-  return {seances:se.length,moy:Math.round(se.length/sem*10)/10,taux:se.length?Math.round(v/se.length*100):null,
-    pays:pays.length,payM:pays.reduce(function(s,i){return s+(Number(jours[i].pay)||0)},0)};
-}
-function spRecords(P,st){
-  const ss=P.posts.map(sfPayload).filter(Boolean);
-  const best=ss.length?ss.reduce(function(a,b){return b.net>a.net?b:a}):null;
-  const parMois={};
-  Object.keys(P.jours).forEach(function(i){if(P.jours[i].pnl)parMois[i.slice(0,7)]=(parMois[i.slice(0,7)]||0)+1});
-  const m=Object.keys(parMois).sort(function(a,b){return parMois[b]-parMois[a]})[0];
-  return [
-    ['Meilleure séance partagée',best?'<b class="'+tvCls(best.net)+'">'+tvSigne(best.net)+'</b>':'—',best?sfJourCourt(best.iso):''],
-    ['Plus longue série verte','<b>'+st.meilleure+' jour'+(st.meilleure>1?'s':'')+'</b>',''],
-    ['Mois le plus actif',m?'<b>'+parMois[m]+' séances</b>':'—',m?new Date(m+'-01T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'']
-  ];
-}
-
 /* ── La page ── */
 function sfProfil(uid){
   if(!uid)return;
   sfStoryFermer();
   sf.retour=soc.onglet==='profil'?sf.retour:soc.onglet;
-  sf.profil=uid; sf.ptab='seances';
+  sf.profil=uid; sf.svTab='apercu';
   soc.onglet='profil';
   renderCommu();
   window.scrollTo({top:0,behavior:'auto'});
 }
 function sfProfilRetour(){soc.onglet=sf.retour&&sf.retour!=='profil'?sf.retour:'fil';renderCommu()}
+/* ═══ LE PROFIL, MIS EN PAGE COMME STRAVA ═══
+   Une mosaïque de ses graphiques en bandeau, l'avatar en blason ; sous le
+   bandeau : l'identité, le chiffre des 4 dernières semaines et son
+   calendrier en pastilles, l'activité par compte. Puis les onglets
+   (Aperçu, Vitrine de trophées, Abonnements, Records, Posts) et, à droite,
+   les prop firms (les « clubs »), les stats sociales, la comparaison côte à
+   côte et les comptes (les « chaussures »). */
+const SV_IC={
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  verifie:'<svg viewBox="0 0 24 24"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>',
+  chevron:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  pouce:'<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3zm0 0l4-8c1.4 0 2.5 1.1 2.5 2.5V9h5.2c1.2 0 2.1 1.1 1.9 2.3l-1.3 7A2 2 0 0117.3 20H7"/></svg>'
+};
+function svIsoDec(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return spIso(d)}
+/* Les trades d'un profil, avec leur compte et leur jour. */
+function svTrades(uid,depuis){
+  const out=[];
+  if(spMoi(uid)){
+    Object.keys((getUserData()||{}).accounts||{}).forEach(function(k){
+      const acc=getUserData().accounts[k];
+      ['challenge','funded'].forEach(function(ph){
+        const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+        const taux=tvTauxFn(pd,acc), cpt=String(acc.displayName||k);
+        pd.tv.trades.forEach(function(t){if(t.date&&t.date>=depuis)out.push({iso:t.date,cpt:cpt,net:tvNet(t,taux)})});
+      });
+    });
+  }else{
+    const u=(soc.partage||[]).find(function(x){return x.uid===uid});
+    if(u)Object.keys(u.jours||{}).forEach(function(iso){
+      if(iso<depuis)return;
+      (u.jours[iso]||[]).forEach(function(x){const t=sfParse(x);out.push({iso:iso,cpt:t.cpt||'Compte',net:t.net})});
+    });
+  }
+  return out;
+}
+function svVerifie(uid){
+  if(spMoi(uid))return svTrades(uid,'2000-01-01').length>0;
+  const u=(soc.partage||[]).find(function(x){return x.uid===uid});
+  return !!(u&&Object.keys(u.jours||{}).some(function(i){return (u.jours[i]||[]).length}));
+}
+function svBouclier(uid,nom,cls){
+  return '<span class="sv-bouclier '+(cls||'')+'"><span>'+sfAvatar(uid,nom,'',false)+'</span></span>';
+}
+function svDateLongue(ms){
+  const d=new Date(Number(ms)), auj=new Date(todayISO()+'T00:00:00'), h=new Date(auj);h.setDate(auj.getDate()-1);
+  const iso=spIso(d);
+  if(iso===todayISO())return 'Aujourd’hui';
+  if(iso===spIso(h))return 'Hier';
+  return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+}
+
+/* ── Le bandeau : une mosaïque de ses graphiques et de ses séances ── */
+function svMosaiqueHTML(P,c){
+  const m=[];
+  P.posts.forEach(function(p){
+    if(m.length>=6)return;
+    if(p.img)m.push({img:p.id,p:p});
+    const s=sfPayload(p); if(s&&s.pts&&s.pts.length>1&&m.length<6)m.push({s:s,p:p});
+  });
+  var h='';
+  for(var i=0;i<6;i++){
+    const x=m[i];
+    if(!x)h+='<div class="sv-m vide" style="--h1:'+c[0]+';--h2:'+c[1]+';--k:'+i+'"><i></i></div>';
+    else if(x.img)h+='<button type="button" class="sv-m" style="--k:'+i+'" onclick="sfAller(\''+esc(x.p.id)+'\')"><img data-pid="'+esc(x.img)+'" alt=""/></button>';
+    else h+='<button type="button" class="sv-m sv-m-s '+(x.s.net>=0?'up':'dn')+'" style="--k:'+i+'" onclick="sfAller(\''+esc(x.p.id)+'\')">'
+      +'<b class="'+tvCls(x.s.net)+'">'+tvSigne(x.s.net)+'</b><span>'+esc(x.s.titre)+'</span>'+sfCourbe(x.s.pts,null,{h:120})+'</button>';
+  }
+  return '<div class="sv-mosaique">'+h+'</div>';
+}
+/* Les 4 dernières semaines : le grand chiffre et les pastilles */
+function svCal4HTML(jours){
+  const auj=new Date(todayISO()+'T00:00:00');
+  const lun=new Date(auj); lun.setDate(auj.getDate()-((auj.getDay()+6)%7)-21);
+  const abs=Object.keys(jours).map(function(i){return Math.abs(jours[i].pnl||0)}).filter(Boolean).sort(function(a,b){return a-b});
+  const taille=function(v){if(!abs.length)return 14;const k=abs.findIndex(function(x){return x>=v});const r=(k<0?abs.length:k)/abs.length;return r<.3?10:r<.6?14:r<.85?18:22};
+  var h='<div class="sv-c4"><div class="sv-c4-j">'+['L','M','M','J','V','S','D'].map(function(l){return '<span>'+l+'</span>'}).join('')+'</div>';
+  for(var w=0;w<4;w++){
+    h+='<div class="sv-c4-l">';
+    for(var d=0;d<7;d++){
+      const x=new Date(lun); x.setDate(lun.getDate()+w*7+d);
+      const iso=spIso(x), j=jours[iso]||{};
+      if(iso===todayISO())h+='<span class="auj" title="Aujourd’hui">'+(j.pnl?'<i class="'+(j.pnl>0?'g':'r')+'" style="--t:'+taille(Math.abs(j.pnl))+'px"></i>':x.getDate())+'</span>';
+      else if(x>auj)h+='<span></span>';
+      else h+='<span title="'+esc(x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(j.pnl?(j.pnl>0?' · jour vert':' · jour rouge'):'')+(j.pay>0?' · payout':'')+'">'
+        +(j.pnl?'<i class="'+(j.pnl>0?'g':'r')+(j.pay>0?' pay':'')+'" style="--t:'+taille(Math.abs(j.pnl))+'px;--n:'+(w*7+d)+'"></i>':'<i class="o"></i>')+'</span>';
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+/* L'activité par compte sur 4 semaines, comme les sports chez Strava */
+function svComptes4HTML(uid){
+  const l=svTrades(uid,svIsoDec(todayISO(),-27)), par={};
+  l.forEach(function(t){const c=t.cpt||'Compte';par[c]=par[c]||{n:0,j:{}};par[c].n++;par[c].j[t.iso]=1});
+  const cs=Object.keys(par).sort(function(a,b){return par[b].n-par[a].n}).slice(0,4);
+  if(!cs.length)return '<div class="sv-bars vide">Aucun trade importé sur les 4 dernières semaines.</div>';
+  const mx=Math.max.apply(null,cs.map(function(c){return par[c].n}));
+  return '<div class="sv-bars">'+cs.map(function(c,i){
+    const col=window.jdFirmeCouleur?window.jdFirmeCouleur(c):'#E9C75F';
+    return '<div class="sv-bar" style="--k:'+i+'"><span class="sv-bar-n" title="'+esc(c)+'">'+esc(c)+'</span>'
+      +'<span class="sv-bar-t"><i style="width:'+Math.max(8,Math.round(par[c].n/mx*100))+'%;--fc:'+esc(col)+'"></i></span>'
+      +'<b>'+par[c].n+' trade'+(par[c].n>1?'s':'')+'</b></div>';
+  }).join('')+'</div>';
+}
+
+/* ── L'histogramme sur 12 mois ── */
+function svHistoHTML(jours){
+  const mode=sf.svMode||'seances', gran=sf.svGran||'sem';
+  const auj=new Date(todayISO()+'T00:00:00'), seaux=[];
+  if(gran==='sem'){
+    const lun=new Date(auj); lun.setDate(auj.getDate()-((auj.getDay()+6)%7));
+    for(var w=51;w>=0;w--){const a=new Date(lun);a.setDate(lun.getDate()-w*7);const b=new Date(a);b.setDate(a.getDate()+6);seaux.push({de:spIso(a),a:spIso(b),d:a})}
+  }else{
+    for(var m=11;m>=0;m--){const a=new Date(auj.getFullYear(),auj.getMonth()-m,1),b=new Date(a.getFullYear(),a.getMonth()+1,0);seaux.push({de:spIso(a),a:spIso(b),d:a})}
+  }
+  seaux.forEach(function(s){
+    var v=0;
+    Object.keys(jours).forEach(function(i){
+      if(i<s.de||i>s.a)return;const j=jours[i];
+      if(mode==='seances'&&j.pnl)v++; else if(mode==='verts'&&j.pnl>0)v++; else if(mode==='payouts'&&j.pay>0)v++;
+    });
+    s.v=v;
+  });
+  const mx=Math.max.apply(null,seaux.map(function(s){return s.v}).concat([mode==='payouts'?2:4]));
+  const pas=Math.max(1,Math.ceil(mx/4)), haut=pas*4;
+  const lib={seances:'séance',verts:'jour vert',payouts:'payout'}[mode];
+  var axe=''; for(var k=4;k>=0;k--)axe+='<span>'+(k*pas)+'</span>';
+  var mois='', der=-1;
+  seaux.forEach(function(s,i){if(s.d.getMonth()!==der){der=s.d.getMonth();mois+='<span style="left:'+((i+.5)/seaux.length*100).toFixed(2)+'%">'+s.d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')+(s.d.getMonth()===0?' '+s.d.getFullYear():'')+'</span>'}});
+  const b=function(v,l,cle){return '<button type="button" class="'+((cle==='m'?mode:gran)===v?'on':'')+'" onclick="sf.'+(cle==='m'?'svMode':'svGran')+'=\''+v+'\';renderCommu()">'+l+'</button>'};
+  return '<div class="sv-histo">'
+    +'<div class="sv-h-g"><div class="sv-h-y">'+axe+'</div><div class="sv-h-b">'
+      +'<div class="sv-h-grille"><i></i><i></i><i></i><i></i><i></i></div>'
+      +seaux.map(function(s,i){
+        return '<div title="'+esc((gran==='sem'?'Semaine du ':'')+s.d.toLocaleDateString('fr-FR',gran==='sem'?{day:'numeric',month:'long'}:{month:'long',year:'numeric'}))+' · '+s.v+' '+lib+(s.v>1?'s':'')+'">'
+          +'<i class="'+mode+(i===seaux.length-1?' der':'')+'" style="height:'+(s.v/haut*100).toFixed(1)+'%;--k:'+i+'"></i></div>';
+      }).join('')
+    +'</div></div>'
+    +'<div class="sv-h-x">'+mois+'</div>'
+    +'<div class="sv-h-ctl"><div class="sv-seg">'+b('seances','Séances','m')+b('verts','Jours verts','m')+b('payouts','Payouts','m')+'</div>'
+      +'<div class="sv-seg">'+b('sem','Hebdo','g')+b('mois','Mensuel','g')+'</div></div>'
+  +'</div>';
+}
+
+/* ── Une activité, comme une carte Strava ── */
+function svActiviteHTML(p,P){
+  const s=sfPayload(p), txt=sfTexte(p), likes=sfLikes(p).length, aime=sfLikes(p).indexOf(sfMoi())>=0;
+  const source=s&&s.n?'Import Tradovate':'Saisie manuelle';
+  const k=function(l,v,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
+  var h='<article class="sv-a">'
+    +'<header>'+svBouclier(P.uid,P.nom,'xs')+'<div><b>'+esc(P.nom)+'</b><span>'+esc(svDateLongue(p.cree))+(s?' · '+source+(s.cpt&&s.cpt.length?' · '+esc(s.cpt[0]):''):'')+'</span></div></header>'
+    +'<div class="sv-a-b"><span class="sv-a-ic">'+(s?SF_IC.courbe:SF_IC.bulle)+'</span><div class="sv-a-c">'
+      +'<h4 onclick="sfAller(\''+esc(p.id)+'\')">'+esc(s?s.titre:(txt.split('\n')[0].slice(0,80)||'Post'))+'</h4>'
+      +(txt&&s?'<p>'+sfTexteHTML(txt)+'</p>':(txt&&!s&&txt.length>80?'<p>'+sfTexteHTML(txt)+'</p>':''))
+      +(s?'<div class="sv-a-k">'+k('Net',tvSigne(s.net),tvCls(s.net))+k('Trades',s.n||'—')+k('Réussite',s.win==null?'—':s.win+' %')+k('Durée',sfDuree(s.d1-s.d0))
+        +'<div class="sv-a-r"><span>Records</span><b>'+SF_IC.trophee+(s.prs?s.prs.length:0)+'</b></div></div>':'')
+      +(s&&s.n?'<div class="sv-a-seg">'+(s.best!=null?'Meilleur trade <b>'+tvSigne(s.best)+'</b>':'')+(s.d0?' · Ouverture '+sfHM(s.d0)+' · Clôture '+sfHM(s.d1):'')+'</div>':'')
+    +'</div></div>'
+    +((s&&s.prs&&s.prs.length)?'<div class="sv-a-pr">'+SF_IC.trophee+'<span>'+esc(P.nom)+' signe « '+esc(s.prs[0])+' » !</span></div>':'');
+  const media=[];
+  if(s&&s.pts&&s.pts.length>1)media.push('<div class="sv-a-cv '+(s.net>=0?'up':'dn')+' sf-anim"><em>Séance</em>'+sfCourbe(s.pts,s.mk,{h:260})+'</div>');
+  if(p.img)media.push('<div class="sv-a-img"><img data-pid="'+esc(p.id)+'" alt="Graphique" onclick="sfAgrandir(\''+esc(p.id)+'\')"/></div>');
+  if(media.length)h+='<div class="sv-a-m n'+media.length+'">'+media.join('')+'</div>';
+  return h+'<footer><span>'+likes+' respect'+(likes>1?'s':'')+(p.nCom?' · '+p.nCom+' commentaire'+(p.nCom>1?'s':''):'')+'</span>'
+      +'<button type="button" class="sv-k'+(aime?' on':'')+'" onclick="sfAimer(\''+esc(p.id)+'\').then(renderCommu)" aria-label="Respect">'+SV_IC.pouce+'</button>'
+      +'<button type="button" class="sv-k" onclick="sfAller(\''+esc(p.id)+'\')" aria-label="Commenter">'+SF_IC.bulle+'</button></footer>'
+    +'</article>';
+}
+/* Les exploits récents, comme les « Achievements » */
+function svExploits(P,st){
+  const l=[];
+  P.posts.forEach(function(p){const s=sfPayload(p);(s&&s.prs||[]).forEach(function(r){l.push({t:p.cree,txt:'<b>'+esc(r)+'</b> sur <a onclick="sfAller(\''+esc(p.id)+'\')">'+esc(s.titre)+'</a>'})})});
+  Object.keys(P.jours).forEach(function(i){if(P.jours[i].pay>0)l.push({t:new Date(i+'T12:00:00').getTime(),q:sfJourCourt(i),txt:'<b>Payout encaissé</b>'+(P.moi?' · '+tvUsd(P.jours[i].pay,0):'')})});
+  if(st.serie>=3)l.push({t:Date.now()-60e3,txt:'<b>Série verte de '+st.serie+' jours</b> en cours'});
+  return l.sort(function(a,b){return b.t-a.t}).slice(0,5);
+}
+
+/* ── La page ── */
 function spPageHTML(){
   sfIndexer(); sfConstruireStories();
   const uid=sf.profil||sfMoi(), P=spDonnees(uid), st=spStats(P.jours);
-  const abonnes=spAbonnes(uid), respects=P.posts.reduce(function(s,p){return s+sfLikes(p).length},0);
-  const suit=(socProfil().suivis||[]).indexOf(uid)>=0;
+  const abonnes=spAbonnes(uid), suit=(socProfil().suivis||[]).indexOf(uid)>=0, moi=sfMoi();
   const story=sf.stories.find(function(x){return x.uid===uid});
-  const c=SP_COUV[P.couv%SP_COUV.length], troph=spTrophees(st,P);
-  const nbOk=troph.filter(function(t){return t.ok}).length;
-  const seances=P.posts.filter(function(p){return sfPayload(p)});
-  const per=sf.pper||'4s', S4=spPeriode(P.jours,per), sem=spSemaines(P.jours), cette=sem[11];
-  const onglet=function(v,l,n){return '<button type="button" class="'+(sf.ptab===v?'on':'')+'" onclick="sf.ptab=\''+v+'\';renderCommu()">'+l+'<em>'+n+'</em></button>'};
-  const bp=function(v,l){return '<button type="button" class="'+(per===v?'on':'')+'" onclick="sf.pper=\''+v+'\';renderCommu()">'+l+'</button>'};
-  var corps;
-  if(sf.ptab==='posts')corps=spTuilesHTML(P.posts);
-  else if(sf.ptab==='trophees')corps=spTropheesHTML(troph);
-  else corps=seances.length?'<div class="sp-acts">'+seances.map(function(p){
-      return '<div class="sp-act" onclick="sfAller(\''+esc(p.id)+'\')">'
-        +'<div class="sp-act-h">'+sfAvatar(uid,P.nom,'sm',false)+'<div><b>'+esc(P.nom)+'</b><span>'+sfTemps(p.cree)+'</span></div>'
-          +'<em>'+SF_IC.coeur+sfLikes(p).length+' '+SF_IC.bulle+(p.nCom||0)+'</em></div>'
-        +(sfTexte(p)?'<p class="sp-act-t">'+esc(sfTexte(p).slice(0,180))+'</p>':'')
-        +sfActiviteHTML(sfPayload(p),{h:120})+'</div>';
-    }).join('')+'</div>':'<div class="sf-grille-vide">Aucune séance partagée pour l’instant.</div>';
-  const depuis=P.depuis?new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
-  return '<div class="sp-page" data-casse="non">'
-    +(uid!==sfMoi()||sf.retour==='fil'?'<button type="button" class="sp-retour" onclick="sfProfilRetour()">‹ Retour</button>':'')
-    +'<div class="sp-couv" style="--h1:'+c[0]+';--h2:'+c[1]+'"><i></i><i></i><i></i></div>'
-    +'<div class="sp-tete">'
-      +'<span class="sf-ring sp-ring'+(story?'':' vu')+'"'+(story?' onclick="sfStoryOuvrir('+sf.stories.indexOf(story)+')" role="button" title="Voir sa dernière séance"':'')+'>'+sfAvatar(uid,P.nom,'xl',false)+'</span>'
-      +'<div class="sp-id">'
-        +'<div class="sp-nom"><b>'+esc(P.nom)+'</b>'+(st.serie>=2?'<span class="sf-serie">'+SF_IC.flamme+st.serie+'</span>':'')+'</div>'
-        +'<div class="sp-lieu">'+(P.ville?esc(P.ville)+' · ':'')+(depuis?'Membre depuis '+esc(depuis):'Trader Jedusor')+'</div>'
-        +(P.bio?'<p class="sp-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="sp-bio vide">Ajoute une bio : ton style, tes marchés, ton objectif.</p>':''))
+  const c=SP_COUV[P.couv%SP_COUV.length], troph=spTrophees(st,P), nbOk=troph.filter(function(t){return t.ok}).length;
+  const quatre=Object.keys(P.jours).filter(function(i){return i>=svIsoDec(todayISO(),-27)&&i<=todayISO()&&P.jours[i].pnl}).length;
+  const tab=sf.svTab||'apercu', verifie=svVerifie(uid);
+  const ong=function(v,l){return '<button type="button" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+l+'</button>'};
+  var corps='';
+  if(tab==='trophees')corps='<h3 class="sv-t">Vitrine de trophées <span>'+nbOk+' sur '+troph.length+'</span></h3>'+spTropheesHTML(troph);
+  else if(tab==='posts')corps='<h3 class="sv-t">Posts</h3>'+spTuilesHTML(P.posts);
+  else if(tab==='abonnements'){
+    const ligne=function(u){const n=sf.noms[u]||'Trader', on=(socProfil().suivis||[]).indexOf(u)>=0;
+      return '<div class="sv-u">'+svBouclier(u,n,'sm')+'<b onclick="sfProfil(\''+esc(u)+'\')">'+esc(n)+'</b>'
+        +(u!==moi?'<button type="button" class="sf-suivre'+(on?' on':'')+'" onclick="sfSuivre(\''+esc(u)+'\')">'+(on?'Abonné':'Suivre')+'</button>':'')+'</div>'};
+    corps='<div class="sv-2l"><div><h3 class="sv-t">Abonnements <span>'+P.suivis.length+'</span></h3>'+(P.suivis.length?P.suivis.map(ligne).join(''):'<p class="sv-vide">Aucun abonnement.</p>')+'</div>'
+      +'<div><h3 class="sv-t">Abonnés <span>'+abonnes.length+'</span></h3>'+(abonnes.length?abonnes.map(ligne).join(''):'<p class="sv-vide">Personne pour l’instant.</p>')+'</div></div>';
+  }else if(tab==='records'){
+    const ss=P.posts.map(sfPayload).filter(Boolean);
+    const meilleure=ss.length?ss.reduce(function(a,b){return b.net>a.net?b:a}):null;
+    const precis=ss.filter(function(s){return s.n>=3}).sort(function(a,b){return b.win-a.win})[0];
+    const parSem={},parMois={};
+    Object.keys(P.jours).forEach(function(i){
+      if(P.jours[i].pnl){const d=new Date(i+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));parSem[spIso(d)]=(parSem[spIso(d)]||0)+1}
+      if(P.jours[i].pay>0)parMois[i.slice(0,7)]=(parMois[i.slice(0,7)]||0)+1;
+    });
+    const sem=Object.keys(parSem).sort(function(a,b){return parSem[b]-parSem[a]})[0], mo=Object.keys(parMois).sort(function(a,b){return parMois[b]-parMois[a]})[0];
+    const r=function(l,v,q){return '<tr><td>'+l+'</td><td class="v">'+v+'</td><td class="q">'+(q||'')+'</td></tr>'};
+    corps='<h3 class="sv-t">Records personnels</h3><table class="sv-rec"><tbody>'
+      +r('Meilleure séance partagée',meilleure?'<b class="'+tvCls(meilleure.net)+'">'+tvSigne(meilleure.net)+'</b>':'—',meilleure?esc(sfJourCourt(meilleure.iso)):'')
+      +r('Meilleure précision (3 trades et +)',precis?'<b>'+precis.win+' %</b>':'—',precis?esc(sfJourCourt(precis.iso))+' · '+precis.n+' trades':'')
+      +r('Plus longue série verte','<b>'+st.meilleure+' jour'+(st.meilleure>1?'s':'')+'</b>','')
+      +r('Semaine la plus active',sem?'<b>'+parSem[sem]+' séances</b>':'—',sem?'semaine du '+new Date(sem+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'')
+      +r('Mois aux payouts',mo?'<b>'+parMois[mo]+' payout'+(parMois[mo]>1?'s':'')+'</b>':'—',mo?new Date(mo+'-01T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'')
+      +r('Payouts encaissés','<b>'+st.pays+'</b>',tvUsd(P.pay,0))
+      +'</tbody></table>';
+  }else{
+    const ex=svExploits(P,st), imgs=P.posts.filter(function(p){return p.img}).slice(0,8);
+    const lun=new Date(todayISO()+'T00:00:00'); lun.setDate(lun.getDate()-((lun.getDay()+6)%7));
+    const dim=new Date(lun); dim.setDate(lun.getDate()+6);
+    var ns=0,nv=0; for(var d=0;d<7;d++){const j=P.jours[svIsoDec(spIso(lun),d)];if(j&&j.pnl){ns++;if(j.pnl>0)nv++}}
+    const nt=svTrades(uid,spIso(lun)).length;
+    const ordre=troph.slice().sort(function(a,b){return (b.ok-a.ok)||(b.v/b.max-a.v/a.max)}).slice(0,5);
+    const fmt=function(x){return x.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}).replace('.','')};
+    const an=new Date(todayISO()+'T00:00:00'); an.setFullYear(an.getFullYear()-1);
+    corps='<h3 class="sv-t">Trophées <a onclick="sf.svTab=\'trophees\';renderCommu()">Tout voir</a></h3>'
+      +'<div class="sv-tro">'+ordre.map(function(t,i){return '<div class="'+(t.ok?'ok':'')+'" style="--k:'+i+'"><span class="sv-tro-i">'+SF_IC.trophee+'<em>'+(t.ok?t.max:Math.min(t.v,t.max)+'/'+t.max)+'</em></span><b>'+esc(t.nom)+'</b><small>'+(t.ok?'Débloqué':esc(t.but))+'</small></div>'}).join('')+'</div>'
+      +'<h3 class="sv-t">Exploits</h3>'
+      +(ex.length?'<ul class="sv-ex">'+ex.map(function(e,i){return '<li><span class="sv-ex-i r'+(i%3+1)+'">'+SF_IC.trophee+'</span><span>'+e.txt+' <em>'+esc(e.q||sfTemps(e.t))+'</em></span></li>'}).join('')+'</ul>':'<p class="sv-vide">Pas encore d’exploit : ils arrivent avec les payouts, les séries et les records.</p>')
+      +(imgs.length?'<h3 class="sv-t">Graphiques</h3><div class="sv-photos">'+imgs.map(function(p){return '<button type="button" onclick="sfAller(\''+esc(p.id)+'\')"><img data-pid="'+esc(p.id)+'" alt=""/></button>'}).join('')+'</div>':'')
+      +'<div class="sv-sem"><div><h3 class="sv-t">Activités du '+esc(fmt(lun))+' au '+esc(fmt(dim))+'</h3>'
+        +'<div class="sv-sem-k"><b>'+ns+'</b> séance'+(ns>1?'s':'')+'<i></i><b>'+nt+'</b> trade'+(nt>1?'s':'')+'<i></i><b>'+nv+'</b> jour'+(nv>1?'s':'')+' vert'+(nv>1?'s':'')+'</div></div>'
+        +'<span class="sv-plage">'+esc(fmt(an))+' – '+esc(fmt(new Date(todayISO()+'T00:00:00')))+'</span></div>'
+      +svHistoHTML(P.jours)
+      +'<div class="sv-flux">'+(P.posts.length?P.posts.map(function(p){return svActiviteHTML(p,P)}).join(''):'<p class="sv-vide">Aucune activité partagée pour l’instant.</p>')+'</div>';
+  }
+  /* La colonne de droite */
+  var aside='';
+  if(P.firmes.length)aside+='<div class="sv-bloc"><h3 class="sv-t">Prop firms</h3><div class="sv-clubs">'+P.firmes.map(function(f){
+    const col=window.jdFirmeCouleur?window.jdFirmeCouleur(f):'#888', sig=window.jdFirmeSigle?window.jdFirmeSigle(f):f.slice(0,2).toUpperCase();
+    return '<span title="'+esc(f)+'" style="--fc:'+esc(col)+'"><i>'+esc(sig)+'</i></span>';
+  }).join('')+'</div></div>';
+  aside+='<div class="sv-bloc"><h3 class="sv-t">Stats sociales</h3><div class="sv-social">'
+    +'<button type="button" onclick="sf.svTab=\'abonnements\';renderCommu()"><span>Abonnements</span><b>'+P.suivis.length+'</b></button>'
+    +'<button type="button" onclick="sf.svTab=\'abonnements\';renderCommu()"><span>Abonnés</span><b>'+abonnes.length+'</b></button>'
+    +'<div><span>Respects</span><b>'+P.posts.reduce(function(s,p){return s+sfLikes(p).length},0)+'</b></div></div></div>';
+  if(!P.moi){
+    const M=spDonnees(moi), sM=spStats(M.jours);
+    const q=function(D){const de=svIsoDec(todayISO(),-27), l=Object.keys(D.jours).filter(function(i){return i>=de&&D.jours[i].pnl});
+      const v=l.filter(function(i){return D.jours[i].pnl>0}).length;
+      return {s:Math.round(l.length/4*10)/10,v:l.length?Math.round(v/l.length*100)+' %':'—',t:Math.round(svTrades(D.uid,de).length/4*10)/10}};
+    const a=q(P), b=q(M);
+    const ans=[];[P.jours,M.jours].forEach(function(J){Object.keys(J).forEach(function(i){const y=i.slice(0,4);if(ans.indexOf(y)<0)ans.push(y)})});
+    ans.sort().reverse();
+    const y=sf.svAn&&ans.indexOf(sf.svAn)>=0?sf.svAn:(ans[0]||todayISO().slice(0,4));
+    const parAn=function(J){var s=0,p=0;Object.keys(J).forEach(function(i){if(i.slice(0,4)!==y)return;if(J[i].pnl)s++;if(J[i].pay>0)p++});return {s:s,p:p}};
+    const ya=parAn(P.jours), yb=parAn(M.jours);
+    const l=function(t,x,z){return '<tr><td>'+t+'</td><td>'+x+'</td><td>'+z+'</td></tr>'};
+    aside+='<div class="sv-bloc"><h3 class="sv-t">Comparaison côte à côte</h3><table class="sv-cmp">'
+      +'<thead><tr><th></th><th>'+svBouclier(uid,P.nom,'xs')+'</th><th>'+svBouclier(moi,M.nom,'xs')+'</th></tr></thead><tbody>'
+      +'<tr class="h"><td colspan="3">4 dernières semaines</td></tr>'
+      +l('Séances / semaine',String(a.s).replace('.',','),String(b.s).replace('.',','))+l('Trades / semaine',String(a.t).replace('.',','),String(b.t).replace('.',','))+l('Jours verts',a.v,b.v)
+      +'<tr class="h"><td colspan="3">Records</td></tr>'
+      +l('Meilleure série verte',st.meilleure,sM.meilleure)+l('Payouts encaissés',st.pays,sM.pays)+l('Séances (400 j)',st.seances,sM.seances)
+      +'<tr class="h"><td colspan="3"><select onchange="sf.svAn=this.value;renderCommu()">'+(ans.length?ans:[y]).map(function(x){return '<option'+(x===y?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td></tr>'
+      +l('Séances',ya.s,yb.s)+l('Payouts',ya.p,yb.p)
+      +'</tbody></table></div>';
+  }
+  const cmp=svComptesListe(uid);
+  if(cmp.length)aside+='<div class="sv-bloc"><h3 class="sv-t">Comptes</h3><div class="sv-chaussures">'+cmp.map(function(x){return '<div><span>'+esc(x.c)+'</span><b>'+x.n+' trade'+(x.n>1?'s':'')+'</b></div>'}).join('')+'</div></div>';
+
+  return '<div class="sv-page" data-casse="non">'
+    +(uid!==moi||sf.retour==='fil'?'<button type="button" class="sp-retour" onclick="sfProfilRetour()">‹ Retour</button>':'')
+    +'<div class="sv-ban">'+svMosaiqueHTML(P,c)
+      +'<span class="sv-ban-av'+(story?' story':'')+'"'+(story?' onclick="sfStoryOuvrir('+sf.stories.indexOf(story)+')" role="button" title="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl')
+        +(verifie?'<span class="sv-ok" title="Trader vérifié">'+SV_IC.verifie+'</span>':'')+'</span></div>'
+    +'<div class="sv-tete">'
+      +'<div class="sv-id"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="sf-serie">'+SF_IC.flamme+st.serie+'</span>':'')+'</h2>'
+        +(verifie?'<div class="sv-li">'+SV_IC.verifie+'Trader vérifié <em>· trades importés</em></div>':'')
+        +(P.ville?'<div class="sv-li">'+SV_IC.pin+esc(P.ville)+'</div>':'')
+        +'<div class="sv-act-b">'+(P.moi?'<button type="button" class="sv-suivre" onclick="spEditer()">Modifier le profil</button>'
+            :'<button type="button" class="sv-suivre'+(suit?' on':'')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(suit?'Abonné':'Suivre')+'</button>')
+          +'<button type="button" class="sv-plus" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil">'+SF_IC.avion+'</button></div>'
+        +(P.bio?'<p class="sv-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="sv-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
         +(P.tags.length?'<div class="sp-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
       +'</div>'
-      +'<div class="sp-actions">'
-        +(P.moi?'<button type="button" class="sf-btn" onclick="spEditer()">Modifier le profil</button>'
-          :'<button type="button" class="sf-btn '+(suit?'':'dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(suit?'Abonné':'Suivre')+'</button>')
-        +'<button type="button" class="sf-btn" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil">'+SF_IC.avion+'</button>'
-      +'</div>'
+      +'<div class="sv-4s"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séances</em></div>'
+      +svCal4HTML(P.jours)
+      +svComptes4HTML(uid)
     +'</div>'
-    +'<div class="sp-cols">'
-      +'<div class="sp-main">'
-        +'<div class="sf-card sp-semaine">'
-          +'<div class="sp-sem-h"><div><span>Cette semaine</span><b>'+cette.n+' séance'+(cette.n>1?'s':'')+'</b><em>'+(cette.n?cette.v+' verte'+(cette.v>1?'s':'')+' · '+(cette.n-cette.v)+' rouge'+(cette.n-cette.v>1?'s':''):'Pas encore de séance')+'</em></div>'
-            +'<div class="sp-sem-r"><span>12 dernières semaines</span><b>'+sem.reduce(function(a,x){return a+x.n},0)+'</b><em>séances</em></div></div>'
-          +spSemainesHTML(P.jours)
-        +'</div>'
-        +'<div class="sf-card"><div class="sf-card-h"><b>Calendrier d’activité</b><span class="sp-mu">26 dernières semaines</span></div>'+spCalendrierHTML(P.jours,P.moi)+'</div>'
-        +'<div class="sp-onglets">'+onglet('seances','Activités récentes',seances.length)+onglet('posts','Posts',P.posts.length)+onglet('trophees','Trophées',nbOk+'/'+troph.length)+'</div>'
-        +'<div class="sp-corps">'+corps+'</div>'
-      +'</div>'
-      +'<aside class="sp-aside">'
-        +'<div class="sp-compteurs">'
-          +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'suivis\')"><span>Abonnements</span><b>'+P.suivis.length+'</b></button>'
-          +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'abonnes\')"><span>Abonnés</span><b>'+abonnes.length+'</b></button>'
-          +'<div><span>Respects</span><b>'+respects+'</b></div>'
-        +'</div>'
-        +'<div class="sf-card sp-stats">'
-          +'<div class="sp-per">'+bp('4s','4 dernières sem.')+bp('an','Cette année')+bp('tout','Depuis le début')+'</div>'
-          +'<div class="sp-st"><span>Séances</span><b>'+S4.seances+'</b></div>'
-          +'<div class="sp-st"><span>Moyenne / semaine</span><b>'+String(S4.moy).replace('.',',')+'</b></div>'
-          +'<div class="sp-st"><span>Jours verts</span><b>'+(S4.taux==null?'—':S4.taux+' %')+'</b></div>'
-          +'<div class="sp-st or"><span>Payouts</span><b>'+S4.pays+(S4.pays?' · '+tvUsd(S4.payM,0):'')+'</b></div>'
-          +'<div class="sp-st"><span>Série verte actuelle</span><b>'+st.serie+'</b></div>'
-        +'</div>'
-        +'<div class="sf-card"><div class="sf-card-h"><b>Records</b></div>'
-          +spRecords(P,st).map(function(r){return '<div class="sp-rec"><span>'+esc(r[0])+'</span>'+r[1]+(r[2]?'<em>'+esc(r[2])+'</em>':'')+'</div>'}).join('')+'</div>'
-        +'<div class="sf-card"><div class="sf-card-h"><b>Vitrine de trophées</b><button type="button" class="sf-lien" onclick="sf.ptab=\'trophees\';renderCommu()">Tout voir</button></div>'
-          +'<div class="sp-vitrine">'+troph.map(function(t){return '<span class="'+(t.ok?'ok':'')+'" title="'+esc(t.nom+' · '+t.but)+'">'+SF_IC.trophee+'</span>'}).join('')+'</div>'
-          +'<div class="sp-mu sp-vit-n">'+nbOk+' trophée'+(nbOk>1?'s':'')+' sur '+troph.length+'</div></div>'
-        +(P.firmes.length?'<div class="sf-card"><div class="sf-card-h"><b>Prop firms</b><span class="sp-mu">'+P.firmes.length+'</span></div>'
-          +'<div class="sp-clubs">'+P.firmes.map(function(f){
-            const col=window.jdFirmeCouleur?window.jdFirmeCouleur(f):'#888', sig=window.jdFirmeSigle?window.jdFirmeSigle(f):f.slice(0,2).toUpperCase();
-            return '<div title="'+esc(f)+'"><i style="--fc:'+esc(col)+'">'+esc(sig)+'</i><span>'+esc(f)+'</span></div>';
-          }).join('')+'</div></div>':'')
-      +'</aside>'
-    +'</div>'
+    +'<div class="sv-onglets">'+ong('apercu','Aperçu')+ong('trophees','Vitrine de trophées')+ong('abonnements','Abonnements')+ong('records','Records')+ong('posts','Posts')+'</div>'
+    +'<div class="sv-cols"><div class="sv-main">'+corps+'</div><aside class="sv-aside">'+aside+'</aside></div>'
   +'</div>';
+}
+function svComptesListe(uid){
+  const par={};
+  svTrades(uid,svIsoDec(todayISO(),-400)).forEach(function(t){const c=t.cpt||'Compte';par[c]=(par[c]||0)+1});
+  return Object.keys(par).sort(function(a,b){return par[b]-par[a]}).slice(0,12).map(function(c){return {c:c,n:par[c]}});
 }
 function spRendre(host){
   host.innerHTML=spPageHTML();
   socImages();
   sfAnimer(host);
 }
+
 async function spPartager(uid){
   const P=spDonnees(uid), st=spStats(P.jours);
   const t=P.nom+' sur Jedusor Trading · '+st.seances+' séances · '+st.pays+' payout'+(st.pays>1?'s':'')+(P.bio?'\n'+P.bio:'');
