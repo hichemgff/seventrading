@@ -5930,7 +5930,7 @@ html.v2-calme .sp-page *{animation:none!important;transition:none!important}
 .sv-ok svg .c,.sv-li svg .c{fill:none;stroke:#1a1204;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* L'en-tête sous le bandeau */
-.sv-tete{display:grid;grid-template-columns:minmax(260px,1.15fr) auto auto minmax(240px,1fr);gap:20px 36px;align-items:center;padding:0 6px 26px}
+.sv-tete{display:grid;grid-template-columns:minmax(260px,1fr) auto auto;gap:20px 56px;align-items:center;padding:0 6px 26px}
 .sv-id h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:34px;font-weight:750;color:var(--sf-ink);letter-spacing:-.02em;line-height:1.1}
 .sv-li{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--sf-body);margin-bottom:6px}
 .sv-li svg{width:18px;height:18px;flex:0 0 18px}
@@ -5964,16 +5964,6 @@ html.v2-calme .sp-page *{animation:none!important;transition:none!important}
 .sv-c4-l i.o{width:4px;height:4px;background:rgba(255,255,255,.22)}
 .sv-c4-l i.pay{box-shadow:0 0 0 2.5px #0b0b0d,0 0 0 4.5px #E9C75F}
 @keyframes sv-pop{from{transform:scale(0)}}
-.sv-bars{display:flex;flex-direction:column;gap:16px}
-.sv-bars.vide{font-size:13px;color:var(--sf-mute)}
-.sv-bar{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px}
-.sv-bar-n{font-size:12.5px;color:var(--sf-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-bar-t{height:22px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
-.sv-bar-t i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 75%,#000),var(--fc));transform-origin:left;
-  animation:sv-x .9s var(--sf-doux) both;animation-delay:calc(var(--k) * 90ms + .2s)}
-.sv-bar b{font-size:15px;font-weight:550;color:var(--sf-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-@keyframes sv-x{from{transform:scaleX(0)}}
-
 /* Les onglets */
 .sv-onglets{display:flex;gap:4px;border-bottom:1px solid var(--sf-line);margin:0 0 26px;overflow-x:auto;scrollbar-width:none}
 .sv-onglets button{all:unset;cursor:pointer;flex:0 0 auto;padding:16px 26px 14px;font-size:16px;font-weight:500;color:var(--sf-body);border:1px solid transparent;border-bottom:0;
@@ -6115,10 +6105,6 @@ html.v2-calme .sp-page *{animation:none!important;transition:none!important}
 .sv-cmp td:nth-child(2),.sv-cmp td:nth-child(3){color:var(--sf-ink);width:22%}
 .sv-cmp tr.h td{padding-top:18px;font-weight:650;color:var(--sf-ink);background:transparent!important}
 .sv-cmp select{background:transparent;border:0;color:var(--sf-ink);font:600 14.5px var(--sf-sans);cursor:pointer}
-.sv-chaussures>div{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--sf-line);font-size:15px}
-.sv-chaussures span{color:var(--sf-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-chaussures b{font-weight:500;color:var(--sf-body);white-space:nowrap;font-variant-numeric:tabular-nums}
-
 @media(max-width:1200px){
   .sv-tete{grid-template-columns:1fr auto;}
   .sv-cols{grid-template-columns:1fr}
@@ -6136,7 +6122,6 @@ html.v2-calme .sp-page *{animation:none!important;transition:none!important}
   .sv-id h2{justify-content:center;font-size:28px}
   .sv-li,.sv-act-b,.sp-tags{justify-content:center}
   .sv-bio{margin-left:auto;margin-right:auto}
-  .sv-bars{width:100%}
   .sv-4s b{font-size:68px}
   .sv-tro{grid-template-columns:repeat(3,1fr)}
   .sv-tro-i{width:84px;height:84px}
@@ -20736,21 +20721,6 @@ function svCal4HTML(jours){
   }
   return h+'</div>';
 }
-/* L'activité par compte sur 4 semaines, comme les sports chez Strava */
-function svComptes4HTML(uid){
-  const l=svTrades(uid,svIsoDec(todayISO(),-27)), par={};
-  l.forEach(function(t){const c=t.cpt||'Compte';par[c]=par[c]||{n:0,j:{}};par[c].n++;par[c].j[t.iso]=1});
-  const cs=Object.keys(par).sort(function(a,b){return par[b].n-par[a].n}).slice(0,4);
-  if(!cs.length)return '<div class="sv-bars vide">Aucun trade importé sur les 4 dernières semaines.</div>';
-  const mx=Math.max.apply(null,cs.map(function(c){return par[c].n}));
-  return '<div class="sv-bars">'+cs.map(function(c,i){
-    const col=window.jdFirmeCouleur?window.jdFirmeCouleur(c):'#E9C75F';
-    return '<div class="sv-bar" style="--k:'+i+'"><span class="sv-bar-n" title="'+esc(c)+'">'+esc(c)+'</span>'
-      +'<span class="sv-bar-t"><i style="width:'+Math.max(8,Math.round(par[c].n/mx*100))+'%;--fc:'+esc(col)+'"></i></span>'
-      +'<b>'+par[c].n+' trade'+(par[c].n>1?'s':'')+'</b></div>';
-  }).join('')+'</div>';
-}
-
 /* ── L'histogramme sur 12 mois ── */
 function svHistoHTML(jours){
   const mode=sf.svMode||'seances', gran=sf.svGran||'sem';
@@ -20913,8 +20883,6 @@ function spPageHTML(){
       +l('Séances',ya.s,yb.s)+l('Payouts',ya.p,yb.p)
       +'</tbody></table></div>';
   }
-  const cmp=svComptesListe(uid);
-  if(cmp.length)aside+='<div class="sv-bloc"><h3 class="sv-t">Comptes</h3><div class="sv-chaussures">'+cmp.map(function(x){return '<div><span>'+esc(x.c)+'</span><b>'+x.n+' trade'+(x.n>1?'s':'')+'</b></div>'}).join('')+'</div></div>';
 
   return '<div class="sv-page" data-casse="non">'
     +(uid!==moi||sf.retour==='fil'?'<button type="button" class="sp-retour" onclick="sfProfilRetour()">‹ Retour</button>':'')
@@ -20933,16 +20901,10 @@ function spPageHTML(){
       +'</div>'
       +'<div class="sv-4s"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séances</em></div>'
       +svCal4HTML(P.jours)
-      +svComptes4HTML(uid)
     +'</div>'
     +'<div class="sv-onglets">'+ong('apercu','Aperçu')+ong('trophees','Vitrine de trophées')+ong('abonnements','Abonnements')+ong('records','Records')+ong('posts','Posts')+'</div>'
     +'<div class="sv-cols"><div class="sv-main">'+corps+'</div><aside class="sv-aside">'+aside+'</aside></div>'
   +'</div>';
-}
-function svComptesListe(uid){
-  const par={};
-  svTrades(uid,svIsoDec(todayISO(),-400)).forEach(function(t){const c=t.cpt||'Compte';par[c]=(par[c]||0)+1});
-  return Object.keys(par).sort(function(a,b){return par[b]-par[a]}).slice(0,12).map(function(c){return {c:c,n:par[c]}});
 }
 function spRendre(host){
   host.innerHTML=spPageHTML();
