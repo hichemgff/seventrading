@@ -33,10 +33,9 @@ console.log(verif);
 console.log('logos :',await p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .pf2')].map(c=>c.querySelector('.pf2-t b').textContent+(c.querySelector('.pf2-logo.img img')?'🖼':'—')).join(' · ')));
 await p.evaluate(()=>document.getElementById('sim-cartes').scrollIntoView()); await p.waitForTimeout(300);
 await shot('1-cartes');
-await p.evaluate(()=>document.getElementById('sim-cat').scrollIntoView()); await p.waitForTimeout(300);
-await shot('2-catalogue');
-// Ajouter une formule du comparateur
-await p.click('#sim-cat button:has-text("Depuis le comparateur")'); await p.waitForTimeout(300);
+console.log('sections retirées (historique, catalogue) :',await p.evaluate(()=>!document.getElementById('sim-cat')&&!document.getElementById('sim-histoire')&&!/historique en dit|Le catalogue/.test(document.getElementById('view-sim').innerText)));
+// Ajouter une formule du comparateur (la fonction reste, sans bouton)
+await p.evaluate(()=>{cpfPfAjouter()}); await p.waitForTimeout(300);
 await shot('3-choisir');
 await p.click('.cpf-pf-m button[data-f="apex"][data-p="eod"]'); await p.waitForTimeout(500);
 console.log('ajout :',await p.evaluate(()=>{const c=getUserData().catalogue;const k=Object.keys(c).find(x=>c[x].cpf&&c[x].cpf.p==='eod');return k?k+' '+c[k].nom+' · '+c[k].gamme+' '+c[k].offres.length+' tailles':'non'}));
@@ -45,12 +44,11 @@ await p.evaluate(()=>{cpfPfRelier('EARN2TRADE')}); await p.waitForTimeout(300);
 await p.click('.cpf-pf-m button[data-f="mff"][data-p="rapid"]'); await p.waitForTimeout(400);
 console.log('reliée :',await p.evaluate(()=>{const g=getUserData().catalogue.EARN2TRADE;return JSON.stringify(g.cpf)+' '+g.offres.map(o=>o.prix).join(',')}));
 await p.evaluate(()=>{cpfPfDelier('EARN2TRADE')}); await p.waitForTimeout(200); await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(300);
-console.log('déliée :',await p.evaluate(()=>{const g=getUserData().catalogue.EARN2TRADE;return g.cpf+' · prix modifiables='+!!document.querySelector('#sim-cat .sim-f:not(.lie) input')}));
+console.log('déliée :',await p.evaluate(()=>{const g=getUserData().catalogue.EARN2TRADE;return String(g.cpf)}));
 // Le comparateur change un prix : la page Propfirms suit
 await p.evaluate(async()=>{const f=JSON.parse(JSON.stringify(CPF_DEPART.firmes.find(x=>x.id==='apex')));f.evals[0].tailles[0].promo=11.11;__db['firmes/apex']=f;await cpfCharger(true)});
 await p.waitForTimeout(300);
 console.log('prix suivi :',await p.evaluate(()=>getUserData().catalogue.APEXSTANDARD.offres.find(o=>o.taille===25000).prix+' (comparateur 11.11) · carte : '+[...document.querySelectorAll('#sim-cartes .pf2-tl')].map(b=>b.textContent).find(t=>/11[.,]11/.test(t))));
-await p.click('#sim-cat button:has-text("Gamme personnelle")'); await p.waitForTimeout(200); await shot('4-perso'); await p.keyboard.press('Escape');
 console.log('fenêtres natives :',natives);
 console.log('erreurs :',errs.length?errs.join('\n'):'aucune');
 await fin();

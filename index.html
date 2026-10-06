@@ -10514,10 +10514,9 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
   <div class="container">
     <div class="section-title">Ton parc et ce qu'il coûterait de l'agrandir</div>
     <div class="st-leg">Compose ton achat, l'addition se fait toute seule. Les prop firms ne
-      vendent pas de la même façon — abonnement chez Take Profit Trader et Trade Day, achat
-      unique ailleurs, reset et frais d'activation à part — et le catalogue porte ces
-      différences. <b>Tous les prix se modifient plus bas</b> : les tarifs bougent sans
-      prévenir, un prix figé serait faux dans un mois.</div>
+      vendent pas de la même façon — abonnement chez certaines, achat unique ailleurs, reset
+      et frais d'activation à part. <b>Les prix viennent du comparateur</b> et se mettent à
+      jour tout seuls.</div>
     <div id="sim-hero"></div>
 
     <div id="sim-cycles"></div>
@@ -10531,16 +10530,6 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
     <div id="sim-cartes" class="pf-grid"></div>
 
     <div id="sim-recap"></div>
-
-    <div class="section-title">Ce que ton historique en dit</div>
-    <div class="st-leg">Le seul chiffre qui compte vraiment : ce qu'un compte de plus chez
-      cette enseigne t'a rapporté en moyenne, d'après ce que tu y as déjà acheté.</div>
-    <div id="sim-histoire"></div>
-
-    <div class="section-title">Le catalogue</div>
-    <div class="st-leg">Tout est modifiable, et une gamme absente s'ajoute à la main —
-      une prop firm vend souvent plusieurs familles aux règles et aux prix différents.</div>
-    <div id="sim-cat"></div>
   </div>
 </div>
 
@@ -27286,83 +27275,11 @@ function panierCalc(cycle){
           ht:ht,tva:tva,net:net,
           comptes:lignes.reduce(function(a,x){return a+x.l.n},0)};
 }
-/* Ce que l'historique dit du panier. Les comptes deja achetes chez une
-   enseigne disent ce qu'un compte de plus rapporte en moyenne — pas une
-   promesse, une moyenne, et elle ne vaut que si l'echantillon tient. */
-const SIM_SEUIL=5;   // en deca, un taux de reussite ne veut rien dire
 const SIM_PACK=5;    // a partir de combien de comptes le tarif de pack s'applique
 /* Les prop firms affichent hors taxes : la TVA s'ajoute au paiement et fait
    pourtant bel et bien partie de ce qu'on sort. La cacher donnerait un total
    qu'on ne verrait jamais sur son relevé. */
 const SIM_TVA_DEFAUT=20;
-function panierHistoire(C){
-  const a=aggregate(C.data.accounting.expenses,C.data.accounting.payouts);
-  const idx=firmIndex();
-  // Les lignes de comptabilite portent le nom libre de l'enseigne : on les
-  // regroupe par racine, comme partout ailleurs dans l'app.
-  const parRacine={};
-  a.rows.forEach(function(r){
-    const k=firmRoot(firmKey(r.firm),idx.keys);
-    if(!k)return;
-    if(!parRacine[k])parRacine[k]={count:0,spent:0,validated:0,paidOut:0,payout:0};
-    ['count','spent','validated','paidOut','payout'].forEach(function(c){
-      parRacine[k][c]+=r[c]||0;
-    });
-  });
-  const lignes=Object.keys(C.parFirme).map(function(k){
-    const pf=C.parFirme[k];
-    // L'historique se lit sous l'enseigne, pas sous la gamme : les comptes
-    // Tradeify Growth et Select sont tous des « Tradeify » en comptabilite.
-    const racine=firmRoot(firmKey(pf.f.nom),idx.keys);
-    const h=parRacine[racine]||parRacine[firmRoot(firmKey(k),idx.keys)]||null;
-    if(!h||!h.count)return {firm:k,nom:firmeNom(pf.f),comptes:pf.comptes,total:pf.total,vide:true};
-    return {firm:k,nom:firmeNom(pf.f),comptes:pf.comptes,total:pf.total,vide:false,
-            achetes:h.count,valides:h.validated,payes:h.paidOut,
-            depense:h.spent,encaisse:h.payout,
-            tauxValide:h.count?h.validated/h.count*100:null,
-            tauxPaye:h.count?h.paidOut/h.count*100:null,
-            parCompte:h.count?h.payout/h.count:0,
-            retour:h.spent>0?h.payout/h.spent:null,
-            fiable:h.count>=SIM_SEUIL};
-  });
-  // L'esperance : pour chaque enseigne du panier, le retour moyen par
-  // compte achete, multiplie par le nombre de comptes envisages.
-  var attendu=0, assise=0;
-  lignes.forEach(function(x){
-    if(x.vide)return;
-    attendu+=x.parCompte*x.comptes;
-    assise+=x.achetes;
-  });
-  /* La reserve doit dire ce qui cloche vraiment. Annoncer « seulement 12
-     comptes » quand le seuil est de 5 serait faux et ferait douter du
-     reste : ce qui manque ici, ce sont les enseignes sans historique, dont
-     le cout est compte sans qu'aucun retour ne leur soit attribue. */
-  const sansHisto=lignes.filter(function(x){return x.vide});
-  const courtes=lignes.filter(function(x){return !x.vide&&!x.fiable});
-  const fiable=lignes.length>0&&!sansHisto.length&&!courtes.length;
-  const liste=function(l){
-    return l.map(function(x){return x.nom}).join(', ');
-  };
-  var reserve;
-  if(!lignes.length)reserve='<b>Panier vide.</b>';
-  else if(!assise)
-    reserve='<b>Aucun historique sur ces enseignes.</b> L’espérance ne peut pas se calculer '
-      +'tant que tu n’y as pas acheté de compte.';
-  else if(sansHisto.length)
-    reserve='<b>⚠ Aucun historique chez '+esc(liste(sansHisto))+'.</b> Leur coût est bien '
-      +'compté, mais aucun retour ne leur est attribué — l’espérance affichée est donc '
-      +'plus basse que la réalité si ces comptes-là produisent quelque chose.'
-      +(courtes.length?' Et '+esc(liste(courtes))+' tient sur moins de '+SIM_SEUIL+' comptes.':'');
-  else if(courtes.length)
-    reserve='<b>⚠ '+esc(liste(courtes))+' tient sur moins de '+SIM_SEUIL+' comptes.</b> '
-      +'En dessous de ce seuil, un taux de réussite est du hasard et non une tendance — '
-      +'lis ce chiffre, ne décide pas dessus.';
-  else
-    reserve='<b>Appuyé sur '+assise+' comptes déjà achetés.</b> Une moyenne, pas une promesse : '
-      +'elle dit ce qui s’est passé, pas ce qui va se passer.';
-  return {lignes:lignes,attendu:attendu,assise:assise,fiable:fiable,reserve:reserve,
-          sansHisto:sansHisto.length,courtes:courtes.length};
-}
 
 /* Une enseigne peut vendre plusieurs gammes : la carte les regroupe, et
    c'est au sein de la carte qu'on choisit laquelle. */
@@ -27828,11 +27745,12 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
     +'</div>'
     // Le rail des gammes est toujours la, meme pour une seule : les cartes
     // gardent ainsi le meme dessin, bloc pour bloc.
-    // Au-delà de trois formules, le rail devient une liste (même place, même hauteur).
-    +(g.gammes.length>3
+    // Au-delà de trois formules, ou si leurs noms ne tiennent pas sur le rail, il devient
+    // une liste (même place, même hauteur).
+    +(g.gammes.length>3||g.gammes.reduce(function(a,gg){return a+String(gg.f.gamme||'').length},0)>30
       ?'<div class="pf2-gam liste"><select aria-label="Type de compte" onchange="simPick(\''+nomA+'\',this.value,null)">'+g.gammes.map(function(gg){
           return '<option value="'+gg.k+'"'+(gg.k===S.k?' selected':'')+'>'+esc(gg.f.gamme||'Gamme unique')+'</option>';
-        }).join('')+'</select><em>'+g.gammes.length+' types de compte</em></div>'
+        }).join('')+'</select><em>'+g.gammes.length+' type'+(g.gammes.length>1?'s':'')+' de compte</em></div>'
       :'<div class="pf2-gam'+(g.gammes.length>1?'':' seule')+'">'+g.gammes.map(function(gg){
         return '<button type="button" class="'+(gg.k===S.k?'on':'')+'" onclick="simPick(\''+nomA+'\',\''+gg.k+'\',null)">'+esc(gg.f.gamme||'Gamme unique')+'</button>';
       }).join('')+'</div>')
@@ -27879,7 +27797,7 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
 }
 
 function renderSim(){
-  const C=panierCalc(), H=panierHistoire(C);
+  const C=panierCalc();
   setHTML('sim-cycles',simCyclesHTML(C.data));
   setHTML('sim-recap',simRecapHTML(C.data));
   const taux=Number(ensureBefore30Shape(C.data).before30.taux)||B30_TAUX_DEFAUT;
@@ -28019,96 +27937,6 @@ function renderSim(){
       +(C.lignes.length?'<button class="ledger-btn" style="margin-left:auto" '
         +'onclick="simVider()">Vider le panier</button>':'')
     +'</div>';
-
-  /* ── Ce que l'historique en dit. ── */
-  const host=document.getElementById('sim-histoire');
-  if(!C.lignes.length){
-    host.innerHTML='<div class="tbl-empty" style="border:1px solid var(--hud-border);border-radius:3px">'
-      +'Compose un panier — son espérance se lira ici</div>';
-  }else{
-    const net=H.attendu-C.net;
-    host.innerHTML=
-      '<div class="sim-esp'+(net>=0?' ok':'')+'">'
-      +'<div class="sim-esp-l"><span>Coût du panier</span><b>'+simFmt(C.net)+'</b>'
-        +(C.tva?'<em>TVA comprise</em>':'')+'</div>'
-      +'<div class="sim-esp-l"><span>Retour attendu</span><b>'+simFmt(H.attendu)+'</b>'
-        +'<em>d’après ton historique</em></div>'
-      +'<div class="sim-esp-l"><span>Espérance nette</span>'
-        +'<b class="'+(net>=0?'up':'down')+'">'+(net>=0?'+':'')+simFmt(net)+'</b>'
-        +'<em>'+(net>=0?'statistiquement rentable':'statistiquement perdant')+'</em></div>'
-      +'</div>'
-      +'<div class="sim-hyp'+(H.fiable?' ok':'')+'">'+H.reserve+'</div>'
-      +(H.lignes.some(function(x){return !x.vide})
-        ? '<div class="sim-h">'+H.lignes.filter(function(x){return !x.vide}).map(function(x){
-          return '<div class="sim-h-r">'
-            +'<span class="sim-h-n">'+esc(x.nom)+'</span>'
-            +'<span><em>achetés</em>'+x.achetes+'</span>'
-            +'<span><em>validés</em>'+x.valides+' · '+Math.round(x.tauxValide)+' %</span>'
-            +'<span><em>payés</em>'+x.payes+' · '+Math.round(x.tauxPaye)+' %</span>'
-            +'<span><em>par compte</em>'+simFmt(x.parCompte)+'</span>'
-            +'<span class="'+(x.retour>=1?'up':'down')+'"><em>par $ dépensé</em>'
-              +(x.retour==null?'—':x.retour.toFixed(2).replace('.',',')+' $')+'</span>'
-          +'</div>';
-        }).join('')+'</div>'
-        : '');
-  }
-
-  /* ── Le catalogue, entierement modifiable. Range par enseigne puis par
-     gamme, comme les cartes, pour qu'on s'y retrouve entre les deux. ── */
-  const clefs=groupes.reduce(function(a,g){
-    return a.concat(g.gammes.map(function(x){return x.k}));
-  },[]);
-  const cat=document.getElementById('sim-cat');
-  cat.classList.add('cpf-zone');
-  cat.innerHTML=clefs.map(function(k){return simCatGamme(k,C.cat[k])}).join('')
-    +'<div class="sim-act sim-cat-aj" data-casse="non">'
-      +'<button type="button" class="settings-btn settings-btn-primary" onclick="cpfPfAjouter()">+ Depuis le comparateur</button>'
-      +'<button type="button" class="settings-btn" onclick="cpfPfPerso()">+ Gamme personnelle</button></div>';
-}
-/* Une gamme du catalogue. Reliée au comparateur, ses prix s'y lisent et ne se
-   modifient plus ici ; seuls le reset et le tarif de pack, que le comparateur ne
-   connaît pas, restent à saisir. */
-function simCatGamme(k,f){
-  const r=(f.cpf&&typeof cpfPfPlan==='function')?cpfPfPlan(f.cpf):null;
-  const kj=esc(k);
-  const champ=function(o,c,pas){
-    return '<span><input class="sim-in num" type="number" step="'+pas+'" value="'+o[c]+'" '
-      +'onchange="simSetOffreVal(\''+kj+'\',\''+o.id+'\',\''+c+'\',this.value)"/></span>';
-  };
-  const fixe=function(v,argent){return '<span class="sim-fixe">'+(Number(v)?(argent?simFmt(v):'$'+Math.round(v/1000)+'K'):'—')+'</span>'};
-  const logo=typeof cpfPfLogoHTML==='function'?cpfPfLogoHTML(f.nom,[{f:f}],'sim-f-logo'):'';
-  return '<div class="sim-f'+(r?' lie':'')+'" data-casse="non">'
-    +'<div class="sim-f-h">'
-      +logo+'<b>'+esc(firmeNom(f))+'</b>'
-      +(r?'<span class="sim-f-lien" data-tip="Prix repris du comparateur, mis à jour tout seuls">Comparateur · '+esc(r.f.nom)+' '+esc(r.p.nom)+'</span>':'')
-      +cpfInter(f.recurrent,'simSetRecur(\''+kj+'\','+(!f.recurrent)+')','Prix mensuel')
-      +(r?'':'<label class="sim-f-o">remise <input class="sim-in num" type="number" min="0" max="90" '
-          +'step="1" value="'+f.remise+'" onchange="simSetRemise(\''+kj+'\',this.value)"/> %</label>'
-        +'<label class="sim-f-o">TVA <input class="sim-in num" type="number" min="0" max="30" '
-          +'step="0.1" value="'+f.tva+'" onchange="simSetTva(\''+kj+'\',this.value)"/> %</label>')
-      +'<span class="sim-f-act">'
-        +(r?'<button type="button" class="settings-btn" onclick="cpfPfDelier(\''+kj+'\')">Délier</button>'
-           :'<button type="button" class="settings-btn" onclick="cpfPfRelier(\''+kj+'\')">Relier au comparateur</button>')
-        +'<button type="button" class="row-del" onclick="simDelFirme(\''+kj+'\')" aria-label="Retirer cette gamme" data-tip="Retirer cette gamme">×</button>'
-      +'</span>'
-    +'</div>'
-    +((r?cpfPfNote(f):f.note)?'<div class="sim-f-n">'+esc(r?cpfPfNote(f):f.note)+'</div>':'')
-    +'<div class="sim-o sim-o-h"><span>Taille</span><span>Prix</span>'
-      +'<span data-tip="Prix unitaire à partir de '+SIM_PACK+' comptes">Pack de '+SIM_PACK+'</span>'
-      +'<span>Prix plein</span><span>Reset</span>'
-      +'<span data-tip="Payés à la validation">Activation</span><span>Objectif</span><span></span></div>'
-    +f.offres.map(function(o){
-      return '<div class="sim-o">'
-        +(r?fixe(o.taille)+fixe(o.prix,1):champ(o,'taille',1000)+champ(o,'prix',1))
-        +champ(o,'prix5',1)
-        +(r?fixe(o.plein,1):champ(o,'plein',1))
-        +champ(o,'reset',1)
-        +(r?fixe(o.activation,1)+fixe(o.objectif,1):champ(o,'activation',1)+champ(o,'objectif',100))
-        +'<span>'+(r?'':'<button type="button" class="row-del" onclick="simDelOffre(\''+kj+'\',\''+o.id+'\')" aria-label="Retirer cette taille">×</button>')+'</span>'
-      +'</div>';
-    }).join('')
-    +(r?'':'<div class="sim-act"><button type="button" class="ledger-btn" onclick="simAddOffre(\''+kj+'\')">+ Taille</button></div>')
-  +'</div>';
 }
 async function simPersist(f){
   const data=ensureSimShape(ensureAccountingShape(getUserData()));

@@ -28,7 +28,7 @@ ok(!r.doubles.length,'aucun doublon'+(r.doubles.length?' : '+r.doubles:''));
 ok(r.nbF>=r.firmes,'une carte par firme ('+r.nbF+' cartes, '+r.firmes+' firmes au comparateur) : '+r.noms.join(' · '));
 ok(r.lucid&&r.lucid[0]==='Pro (DLL)'&&r.lucid.length===9,'gammes dans l\'ordre du comparateur, sous leur nom : '+(r.lucid||[]).join(', '));
 ok(/Express OTP:false/.test(r.otp)&&/Express:true/.test(r.otp),'Phidias : mensuel, sauf OTP ('+r.otp+')');
-ok(r.listes>0&&r.rails>0,'rail pour ≤ 3 types, liste au-delà ('+r.rails+' rails, '+r.listes+' listes)');
+ok(r.listes>0&&r.rails>0,'rail pour ≤ 3 types courts, liste sinon ('+r.rails+' rails, '+r.listes+' listes)');
 // Choisir un type dans la liste
 const nom=await p.evaluate(()=>{const s=[...document.querySelectorAll('.pf2-gam.liste select')].find(x=>x.options.length===9);s.scrollIntoView({block:'center'});return s.closest('.pf2').querySelector('.pf2-t b').textContent});
 await p.waitForTimeout(300);

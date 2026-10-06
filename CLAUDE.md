@@ -32,7 +32,9 @@ sparkline de la fiche, assistant « Jours d'objectif » (et son étape
 d'onboarding), règle « Objectif atteint = STOP », **sons et vibrations**,
 barres de trades par compte et bloc « Comptes » du profil, Réglages (remplacés
 par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chances de
-passer, durée probable, stop du jour conseillé), compte à rebours de jours.
+passer, durée probable, stop du jour conseillé), compte à rebours de jours,
+sections « Ce que ton historique en dit » et « Le catalogue » de la page
+Propfirms (les prix viennent du comparateur).
 
 ### Préférences de contenu
 
@@ -289,8 +291,11 @@ chaque firme publiée a sa gamme reliée (`cpfPfCompleter`, appelé par
 `cpfPfSync`), rangée sous la carte de sa firme (une carte par firme, celles qui
 manquaient comprises), dans l'ordre du comparateur (`cpfPfRang`) et sous le nom
 de la formule. Une gamme retirée ou déliée ne revient pas
-(`data.catalogueRetires`, clés « firme/formule »). Au-delà de 3 types de compte,
-le rail des gammes devient une liste maison (`.pf2-gam.liste`). Facturation au
+(`data.catalogueRetires`, clés « firme/formule »). Au-delà de 3 types de compte
+(ou si leurs noms dépassent 30 caractères en tout), le rail des gammes devient
+une liste maison (`.pf2-gam.liste`). Plus d'éditeur de catalogue à l'écran :
+`cpfPfAjouter`, `cpfPfPerso`, `cpfPfRelier`, `cpfPfDelier` restent dans le code
+sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
 
