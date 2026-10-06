@@ -71,7 +71,16 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
 - **Payouts** : par séance (`d.payout`) ou sur le compte (`pd.retraits`,
   `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
-  `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+  `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`). Chaque payout
+  signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
+  `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
+  split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
+  firme, « 100 % puis 90/10 » selon le rang ; 100 % si inconnu), donc lingot du
+  trésor et stats. Lien par `cpta` (retrait) / `payoutCpta` + `payoutSplit`
+  (séance) ; retirer ou vider le payout efface la ligne ; la ligne d'achat du
+  compte passe en « payout ».
+- Les séances du carnet de trades (`tvSeancesHTML`) sont **repliées par défaut**
+  (`tvPlis` = séances dépliées).
 - **À l'essai** (`ESSAI_DD`, vrai sur toute adresse d'aperçu `*.vercel.app` hors
   production, en local, ou après `?essai=1` / `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
   trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
@@ -302,6 +311,7 @@ node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mo
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
+node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```

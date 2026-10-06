@@ -8868,6 +8868,9 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
   border-top:1px solid var(--v-line,rgba(255,255,255,.08));font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-ink,#ededed)}
 .po-l em{font-style:normal;font-size:12.5px;color:var(--v-mute,#737373)}
 .po-l b{font-family:var(--v-mono,monospace);font-weight:600;font-variant-numeric:tabular-nums}
+.po-l b{text-align:right}
+.po-l b small{display:block;font-family:var(--v-sans,sans-serif);font-size:11.5px;font-weight:500;color:var(--v-green,#2FCB6E);margin-top:2px}
+.po-net{margin-top:6px;font-size:12px;color:var(--v-green,#2FCB6E)}
 .po-x{width:26px;height:26px;border-radius:50%;border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:transparent;
   color:var(--v-mute,#737373);cursor:pointer;font-size:14px;line-height:1}
 .po-x:hover{color:var(--v-red,#F2555A);border-color:rgba(242,85,90,.4)}
@@ -11334,9 +11337,85 @@ function payoutsCompte(pd){return Array.isArray(pd&&pd.retraits)?pd.retraits:[]}
 /* Tous les payouts d'un compte, séances et compte, du plus récent au plus ancien. */
 function payoutsListe(pd){
   const l=[];
-  ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i})});
-  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i})});
+  ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i,split:Number(d.payoutSplit)||0,cpta:d.payoutCpta||''})});
+  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||''})});
   return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+}
+/* ── Un payout signalé sur un compte rejoint la comptabilité ──
+   Le montant retiré sort du solde du compte ; la part du trader, après le
+   profit split de la firme, devient un payout de la comptabilité : un lingot
+   du trésor, et un chiffre de toutes les stats, comme une saisie à la main.
+   Le lien tient par l'identifiant de la ligne (`cpta` sur le retrait,
+   `payoutCpta` sur la séance). */
+function splitTextes(a){
+  let f=null,forms=null;
+  try{
+    if(a.cpf&&a.cpf.f&&typeof cpfFirme==='function'){
+      f=cpfFirme(a.cpf.f);
+      if(f&&a.cpf.type==='fin'){const p=(f.finances||[]).find(function(x){return x.id===a.cpf.p});if(p)forms=[p]}
+    }
+    if(!f&&typeof cpfPfTrouver==='function')f=cpfPfTrouver(a.propFirm);
+  }catch(_){f=null}
+  if(!f)return [];
+  forms=forms||(f.finances||[]);
+  const tx=[],size=Number(a.size)||0;
+  forms.forEach(function(fm){(fm.tailles||[]).forEach(function(x){if(x.split&&(!size||Number(x.t)===size))tx.push(String(x.split))})});
+  if(!tx.length)forms.forEach(function(fm){(fm.tailles||[]).forEach(function(x){if(x.split)tx.push(String(x.split))})});
+  return tx;
+}
+/* La part du trader (en %) pour le payout de rang `rang` (0 = le premier). */
+function splitPct(t,rang){
+  t=String(t||'');
+  let m=/^\s*(\d+)\s*%\s*puis\s*(\d+)\s*\/\s*\d+/i.exec(t);
+  if(m)return rang>0?+m[2]:+m[1];
+  m=/(\d+)\s*(?:→|->)\s*\d+\s*%/.exec(t);
+  if(m)return +m[1];
+  m=/(\d+)\s*\/\s*\d+/.exec(t);
+  if(m)return +m[1];
+  m=/(\d+)\s*%/.exec(t);
+  return m?+m[1]:0;
+}
+function splitDefaut(a,rang){
+  const n=Number(a&&a.split);
+  if(n>0&&n<=100)return n;
+  const tx=splitTextes(a);
+  if(!tx.length)return 100;
+  const cpt={};tx.forEach(function(x){cpt[x]=(cpt[x]||0)+1});
+  const t=Object.keys(cpt).sort(function(x,y){return cpt[y]-cpt[x]})[0];
+  const v=splitPct(t,rang);
+  return v>0&&v<=100?v:100;
+}
+function splitSource(a){
+  const tx=splitTextes(a);
+  return tx.length?tx[0]:'';
+}
+function payoutNet(brut,split){return Math.round((Number(brut)||0)*(Number(split)||100))/100}
+/* Pose, met à jour ou efface la ligne de la comptabilité liée à `o`
+   (un retrait du compte, ou une séance). */
+function cptaPayoutSync(data,nom,o,cle,montant,date,split,lib){
+  const a=data.accounts[nom];
+  const P=ensureAccountingShape(data).accounting.payouts;
+  let row=o[cle]?P.find(function(r){return r.id===o[cle]}):null;
+  if(!(montant>0)||!a){
+    if(row)P.splice(P.indexOf(row),1);
+    delete o[cle];
+    return;
+  }
+  if(!row){
+    row={id:uid()};P.push(row);o[cle]=row.id;
+    // La ligne d'achat du compte (ou de son challenge) a désormais payé.
+    const noms=[nomCompte(a)];
+    const src=a.sourceChallengeName&&data.accounts[a.sourceChallengeName];
+    if(src)noms.push(nomCompte(src));
+    (data.accounting.expenses||[]).forEach(function(e){
+      if(noms.indexOf(String(e.account||''))>=0){e.validated=true;e.paidOut=true}
+    });
+  }
+  row.date=date||todayISO();
+  row.propfirm=a.propFirm||'';
+  row.account=nomCompte(a);
+  row.amount=payoutNet(montant,split);
+  row.comment=lib+' · '+argentDD(montant)+' retirés, split '+split+' %';
 }
 function isoSaisie(v){
   const s=String(v||'').trim();
@@ -11348,21 +11427,39 @@ function isoSaisie(v){
 async function signalerPayout(nom){
   const data=getUserData(), a=data.accounts[nom];
   if(!a)return;
+  const pd0=a[a.phase||'funded'];
+  const rang=payoutsListe(pd0).length, sp=splitDefaut(a,rang), st=splitSource(a);
+  const lire=function(v){return parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))};
+  const part=function(m,p){
+    return m>0&&p>0&&p<=100?'Tu touches '+argentDD(payoutNet(m,p))+' ('+p+' %) : ce montant rejoint la comptabilité comme payout.'
+      :'Le montant retiré sort du solde du compte ; ta part, après le profit split, rejoint la comptabilité.';
+  };
   const r=await cpfDialogue({titre:'Signaler un payout',sous:nomCompte(a),
-    texte:'Le montant retiré sort du solde du compte.',
-    champs:[{k:'montant',l:'Montant retiré ($)',ph:'ex. 1500'},{k:'date',l:'Date',v:fmtDay?new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR'):todayISO(),ph:'jj/mm/aaaa'}],
+    texte:part(0,sp),
+    champs:[{k:'montant',l:'Montant retiré du compte ($)',ph:'ex. 1500'},
+      {k:'split',l:'Profit split (ta part, %)',v:String(sp),ph:'ex. 90',aide:st?'Chez '+(a.propFirm||'la firme')+' : '+st:'Aucun profit split connu pour cette firme : ajuste-le.'},
+      {k:'date',l:'Date',v:new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR'),ph:'jj/mm/aaaa'}],
     ok:'Signaler',
+    surSaisie:function(el,ov){
+      const t=ov.querySelector('.cpf-dlg-t'),m=lire(ov.querySelector('[data-k="montant"]').value),p=lire(ov.querySelector('[data-k="split"]').value);
+      if(t)t.textContent=part(m,p);
+    },
     verifier:function(v){
-      const n=parseFloat(String(v.montant).replace(/\s/g,'').replace(',','.'));
+      const n=lire(v.montant), p=lire(v.split);
       if(!(n>0))return 'Indique le montant retiré.';
+      if(!(p>0&&p<=100))return 'Le profit split est un pourcentage entre 1 et 100.';
       if(!isoSaisie(v.date))return 'Date attendue : jj/mm/aaaa.';
       return '';
     }});
   if(!r)return;
   const pd=a[a.phase||'funded'];
   if(!Array.isArray(pd.retraits))pd.retraits=[];
-  const iso=isoSaisie(r.date), n=Math.round(parseFloat(String(r.montant).replace(/\s/g,'').replace(',','.'))*100)/100;
-  pd.retraits.push({date:iso,montant:n});
+  const iso=isoSaisie(r.date), n=Math.round(lire(r.montant)*100)/100, p=Math.round(lire(r.split)*100)/100;
+  const ret={date:iso,montant:n,split:p};
+  pd.retraits.push(ret);
+  // Un split différent de celui de la firme : il vaut pour les payouts suivants.
+  if(p!==splitDefaut(Object.assign({},a,{split:0}),rang))a.split=p;
+  cptaPayoutSync(data,nom,ret,'cpta',n,iso,p,'Payout signalé sur le compte');
   a.payoutSorti=true;
   if(!a.payoutAt||iso>a.payoutAt)a.payoutAt=iso;
   await saveUserData(data);
@@ -11374,8 +11471,9 @@ async function retirerPayout(i){
   if(!a)return;
   const pd=a[a.phase||'funded'], l=payoutsCompte(pd);
   if(!l[i])return;
-  const ok=await cpfDialogue({titre:'Retirer ce payout ?',texte:argentDD(l[i].montant)+' du '+fmtDay(l[i].date)+' reviendra dans le solde du compte.',ok:'Retirer',danger:true});
+  const ok=await cpfDialogue({titre:'Retirer ce payout ?',texte:argentDD(l[i].montant)+' du '+fmtDay(l[i].date)+' reviendra dans le solde du compte'+(l[i].cpta?', et son payout quittera la comptabilité.':'.'),ok:'Retirer',danger:true});
   if(!ok)return;
+  cptaPayoutSync(data,currentAccount,l[i],'cpta',0);
   l.splice(i,1);
   if(!payoutsListe(pd).length){delete a.payoutSorti;delete a.payoutAt}
   await saveUserData(data);
@@ -11563,12 +11661,12 @@ function retraitsPanneauHTML(nom){
       const l=payoutsListe(pd);
       return '<div class="po-liste">'+(l.length?l.map(function(r){
         return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>'+(r.seance!=null?'Séance '+(r.seance+1):'Sur le compte')+'</em>'
-          +'<b>'+argentDD(r.montant)+'</b>'
+          +'<b>'+argentDD(r.montant)+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':'')+'</b>'
           +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" onclick="retirerPayout('+r.compte+')">×</button>':'<i></i>')+'</div>';
       }).join(''):'')+'</div>';
     })()
     +'<div class="po-act"><button type="button" class="tv-b go" onclick="signalerPayout(currentAccount)">+ Signaler un payout</button>'
-    +'<span class="dd-hint">Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte.</span></div>'
+    +'<span class="dd-hint">Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></div>'
   +'</div>';
 }
 async function bufferChoisir(v){
@@ -11592,7 +11690,9 @@ function seanceChampsHTML(i,d){
   if(currentPhase==='funded'){
     h+='<div class="day-field"><div class="day-field-label">Payout retiré sur cette séance ($)</div>'
       +'<input type="number" min="0" step="0.01" value="'+(Number(d.payout)>0?d.payout:'')+'" placeholder="0" '
-      +'onchange="updateDay('+i+',\'payout\',this.value)"/></div>';
+      +'onchange="updateDay('+i+',\'payout\',this.value)"/>'
+      +(Number(d.payout)>0&&Number(d.payoutSplit)>0?'<div class="po-net">Ta part : '+argentDD(payoutNet(d.payout,d.payoutSplit))+' ('+d.payoutSplit+' %) · en comptabilité</div>':'')
+      +'</div>';
   }
   return h;
 }
@@ -13257,7 +13357,7 @@ function wcfHTML(){
   const opt=function(v,txt,on){return '<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(txt)+'</option>'};
   var h='<div class="wiz-label" style="margin-top:20px">Prop firm</div>'
     +'<select class="wiz-in" id="wiz-cf-f" data-jd-firme onchange="wcfChoisir(\'f\',this.value)">'
-      +opt('','Choisir dans le comparateur…',!cf.f)
+      +opt('','Choisir ma propfirm',!cf.f)
       +cpfFirmes().map(function(x){return opt(x.id,x.nom,cf.f===x.id)}).join('')
       +opt('_autre','Autre prop firm (saisie libre)',cf.f==='_autre')
     +'</select>';
@@ -14267,6 +14367,15 @@ function updateDay(idx,field,val,el){
       acc.payoutSorti=true;
       if(!acc.payoutAt||String(day.date).slice(0,10)>acc.payoutAt)acc.payoutAt=String(day.date).slice(0,10);
     }
+    if(field==='payout'){
+      const acc=data.accounts[currentAccount];
+      if(day.payout>0&&!(Number(day.payoutSplit)>0)){
+        const rang=payoutsListe(acc[currentPhase]).filter(function(x){return x.seance!==idx}).length;
+        day.payoutSplit=splitDefaut(acc,rang);
+      }
+      if(!(day.payout>0))delete day.payoutSplit;
+      cptaPayoutSync(data,currentAccount,day,'payoutCpta',day.payout||0,String(day.date||'').slice(0,10),day.payoutSplit,'Payout de la séance');
+    }
     saveUserData(data);
     updateModalSummary();
     renderAfterEdit(el,renderDays);
@@ -14279,6 +14388,8 @@ function updateDay(idx,field,val,el){
     day.date=todayISO();
   }
   if(field==='notes'||field==='score')lkRecopier(currentAccount,currentPhase,day,field,data);
+  if(field==='date'&&day.payoutCpta&&day.payout>0)
+    cptaPayoutSync(data,currentAccount,day,'payoutCpta',day.payout,String(day.date||'').slice(0,10),day.payoutSplit,'Payout de la séance');
   saveUserData(data);
   updateModalSummary();
   // Un rendu remet a jour l'etiquette : la date affichee, ou le lien de la
@@ -28526,7 +28637,7 @@ function tvBaremeDe(acc){
 }
 const TV_MAX=3000;            // trades conservés par phase, les plus récents
 var tvImp=null;               // l'import en cours d'examen
-var tvPlis={};                // séances repliées, par compte et par date
+var tvPlis={};                // séances dépliées (repliées par défaut), par compte et par date
 
 function ensureTvShape(pd){
   if(!pd.tv||typeof pd.tv!=='object')pd.tv={};
@@ -29234,7 +29345,7 @@ function tvSeancesHTML(C,taux){
   const S=tvSeances(C.tv.trades,taux);
   return S.map(function(s){
     const cle=currentAccount+'|'+currentPhase+'|'+s.date;
-    const plie=tvPlis[cle]?' plie':'';
+    const plie=tvPlis[cle]?'':' plie';
     return '<div class="tv-seance'+plie+'">'
       +'<button type="button" class="tv-s-h" onclick="tvPlier(\''+s.date+'\')">'
         +'<span class="tv-s-ch">▾</span>'
