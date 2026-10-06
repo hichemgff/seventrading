@@ -145,6 +145,35 @@ match /firmes/{id} { allow read: if connecte(); allow write: if admin(); }
 match /firmesHisto/{id} { allow read, write: if admin(); }
 ```
 
+## L'admin (menu Admin, réservé aux deux créateurs)
+
+Cinq onglets : **Pilotage** (KPI membres / trading déclaré / communauté,
+graphiques en barres SVG maison avec tableau, « À relancer », « Les plus
+engagés », exports CSV), **Membres** (`renderAdmin`, fiche complète), **Prop
+firms** (stats calculées sur les comptes des membres, `admStatsFirmes`, et
+publication anonyme dans `firmes/_stats` au-delà d'un seuil d'évaluations
+terminées → bloc « Chez les membres Minotor » des guides), **Communauté**
+(posts récents, signalements, suppression) et **Comparateur** (éditeur des
+firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journal).
+
+- Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
+  comparateur par `python3 outils/comparateur/injecte.py`.
+- Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
+  par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
+  `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
+- Règles Firestore (publiées avec le reste) :
+
+```
+match /presence/{uid} {
+  allow write: if connecte() && request.auth.uid == uid;
+  allow read: if admin();
+}
+match /evenements/{jour} {
+  allow read: if admin();
+  allow write: if connecte() && jour.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+}
+```
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -161,6 +190,7 @@ node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;

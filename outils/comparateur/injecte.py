@@ -14,8 +14,9 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 P = ICI.parent.parent / 'index.html'
 h = P.read_text(encoding='utf-8')
-css = (ICI / 'cpf.css').read_text(encoding='utf-8')
-js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js'))
+ADM = ICI.parent / 'admin'
+css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8')
+js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8')
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 

@@ -55,7 +55,7 @@ function cpfGuidesHTML(){
       return '<button type="button" class="cpf-gcard" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
         +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b data-tip="'+esc(f.nom)+'">'+esc(f.nom)+'</b>'
           +'<small data-tip="'+esc((f.paysNom||'')+(f.annee?' · '+f.annee:''))+'">'+cpfDrapeau(f.pays)+'<i>'+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</i></small></span></div>'
-        +'<div class="cpf-gcard-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span><span><i>Formules</i><b>'+nE+'</b></span><span><i>Trustpilot</i><b>'+(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—')+'</b></span></div>'
+        +'<div class="cpf-gcard-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span><span><i>Formules</i><b>'+nE+'</b></span><span><i>'+(cpfStatsMembres(f)?'Réussite membres':'Trustpilot')+'</i><b>'+(cpfStatsMembres(f)?cpfStatsMembres(f).reussite+' %':(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—'))+'</b></span></div>'
         +'<div class="cpf-gcard-f">'+(pr?'<em class="cpf-gcard-p">-'+esc(String(pr.remises[0]||'Promo').replace(/^-/,''))+'</em>':'')+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'<span>Le guide →</span></div>'
       +'</button>';
     }).join('')+'</div></div>';
@@ -141,10 +141,11 @@ function cpfGuideHTML(f){
     +'<h1>'+esc(f.nom)+'</h1>'
     +'<p class="cpf-g-by">Fiche Minotor'+(f.majLe?' · Mis à jour le '+esc(cpfDateFr(f.majLe)):'')+'</p>'
     +'<div class="cpf-g-meta"><span class="cpf-tag">'+cpfDrapeau(f.pays)+' '+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</span>'
+      +(cpfStatsMembres(f)?'<span class="cpf-tag cpf-tag-m" data-tip="Réussite des évaluations chez les membres Minotor">'+cpfStatsMembres(f).reussite+' % de réussite chez les membres</span>':'')
       +(t.note?'<a class="cpf-tp" href="'+esc(cpfUrl(t.url)||'#')+'" target="_blank" rel="noopener"><b>'+String(t.note).replace('.',',')+'</b>'+etoiles+'<span>'+(t.avis?cpfMille(t.avis)+' avis Trustpilot':'Trustpilot')+'</span></a>':'')+'</div>'
     +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):'Toutes les règles de '+esc(f.nom)+' décryptées en français : '+E.length+' formule'+(E.length>1?'s':'')+', drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'.')+'</p>'
     +'<div class="cpf-g-cta">'
-      +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener">Voir '+esc(f.nom)+' ↗</a>':'')
+      +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Voir '+esc(f.nom)+' ↗</a>':'')
       +'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Comparer les prix</button>'
       +(cpfUrl(f.faq)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(f.faq))+'" target="_blank" rel="noopener">FAQ officielle ↗</a>':'')
     +'</div></div>'
@@ -302,6 +303,17 @@ function cpfSecFinance(f){
     +(p.tailles.length>1?'<div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Drawdown</th><th>Cohérence</th><th>Profit split</th><th>Payout cap</th><th>Buffer</th></tr></thead><tbody>'+p.tailles.map(function(x){
       return '<tr><td><b>'+cpfK(x.t)+'</b></td><td>'+esc(x.ddType||'')+' '+cpfUSD(x.dd)+'</td><td>'+esc(x.coherence||'—')+'</td><td>'+esc(x.split||'—')+'</td><td>'+esc(x.cap||'—')+'</td><td>'+esc(x.buffer||'—')+'</td></tr>'}).join('')+'</tbody></table></div>':''));
 }
+/* Ce que vivent les membres Minotor sur cette firme (publié par l'admin, firmes/_stats). */
+function cpfStatsMembres(f){var S=cpf.stats&&cpf.stats.firmes;return S&&S[f.id]||null}
+function cpfMembresHTML(f){
+  var m=cpfStatsMembres(f); if(!m)return '';
+  return '<h3>Chez les membres Minotor</h3><div class="cpf-tiles4 cpf-membres">'
+    +'<div><span>Réussite des évaluations</span><b class="vert">'+m.reussite+' %</b><small>sur '+m.evals+' évaluation'+(m.evals>1?'s terminées':' terminée')+'</small></div>'
+    +'<div><span>Comptes suivis</span><b>'+m.comptes+'</b><small>par '+m.membres+' membre'+(m.membres>1?'s':'')+'</small></div>'
+    +'<div><span>Payout moyen</span><b>'+(m.payMoy!=null?cpfUSD(m.payMoy):'—')+'</b><small>'+(m.nPay?m.nPay+(m.nPay>1?' payouts déclarés':' payout déclaré'):'pas encore de payout')+'</small></div>'
+    +'<div><span>Temps pour passer</span><b>'+(m.jPasse!=null?m.jPasse+' j':'—')+'</b><small>en moyenne</small></div></div>'
+    +'<p class="cpf-note">Calculé sur les comptes que les membres suivent dans Minotor, sans aucune donnée personnelle'+(cpf.stats.le?', mis à jour le '+esc(cpfDateFr(cpf.stats.le)):'')+'.</p>';
+}
 function cpfSecVerdict(f){
   var g=f.guide||{}, A=cpfPourContreAuto(f);
   var pour=(g.pour&&g.pour.length)?g.pour:A.pour, contre=(g.contre&&g.contre.length)?g.contre:A.contre;
@@ -310,6 +322,7 @@ function cpfSecVerdict(f){
   return cpfSec('verdict',8,'Avis '+esc(f.nom)+' : notre <span class="cpf-or">verdict</span>',
     '<div class="cpf-pc"><div class="ok"><b>Points forts</b><ul>'+pour.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
     +'<div class="bad"><b>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
+    +cpfMembresHTML(f)
     +'<h3>À qui s’adresse '+esc(f.nom)+' ?</h3>'+qui
     +'<h3>Notre note & avis</h3>'+(notes.length?'<div class="cpf-notes">'+notes.map(function(p,i){
       return '<div>'+cpfAnneau(p.note,'lg')+'<span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+(p.note>=8?'haut':p.note>=6?'moyen':'bas')+'" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'

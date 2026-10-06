@@ -4,16 +4,19 @@
    dans firmesHisto pour pouvoir revenir en arrière. Tant que Firestore est
    vide, le premier enregistrement y publie d'abord toutes les données de
    départ : le comparateur lit soit Firestore en entier, soit rien. */
-var cpfAdm={onglet:'comptes',edit:null,id:'',sec:'infos',pE:0,pF:0,msg:'',msgT:'',sale:false,histo:null,occupe:false};
+var cpfAdm={onglet:'pilotage',edit:null,id:'',sec:'infos',pE:0,pF:0,msg:'',msgT:'',sale:false,histo:null,occupe:false};
 var CPF_REGLES_FS='match /firmes/{id} {\n  allow read: if request.auth != null;\n  allow write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}\nmatch /firmesHisto/{id} {\n  allow read, write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}';
 
 function cpfAdmOnglet(o){
   cpfAdm.onglet=o;
-  document.querySelectorAll('.cpf-adm-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.o===o)});
-  var a=document.getElementById('admin-host'), c=document.getElementById('cpf-adm');
+  document.querySelectorAll('.cpf-adm-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.o===o);b.setAttribute('aria-selected',b.dataset.o===o)});
+  var a=document.getElementById('admin-host'), c=document.getElementById('cpf-adm'), x=document.getElementById('adm-plus');
   if(a)a.style.display=o==='comptes'?'':'none';
   if(c)c.style.display=o==='firmes'?'':'none';
-  cpfAdmRender();
+  if(x)x.style.display=(o!=='comptes'&&o!=='firmes')?'':'none';
+  if(o==='comptes'&&typeof renderAdmin==='function')renderAdmin();
+  else if(o==='firmes')cpfAdmRender();
+  else if(typeof admRender==='function')admRender();
 }
 function cpfAdmCopie(x){return JSON.parse(JSON.stringify(x))}
 function cpfAdmMsg(t,type){cpfAdm.msg=t;cpfAdm.msgT=type||'ok';cpfAdmRender()}
@@ -136,6 +139,7 @@ function cpfAdmListe(){
     }).join('')+'</div>';
   return cpfSection('Prop firms du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':''),
       'Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées.')
+    +(typeof admSanteComparateur==='function'?admSanteComparateur():'')
     +cpfSection('Les firmes',lignes+'<p class="cpf-adm-n">Lecture pour tout compte connecté, écriture pour les deux admins. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles Firestore</button></p>');
 }
 

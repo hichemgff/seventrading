@@ -28,7 +28,9 @@ async function cpfCharger(force){
   try{
     var F=window.fbFns, s=await F.getDocs(F.collection(window.fbDb,'firmes'));
     var L=[], meta=null;
-    s.forEach(function(x){var v=x.data();if(x.id==='_meta')meta=v;else L.push(Object.assign({},v,{id:x.id}))});
+    var st=null;
+    s.forEach(function(x){var v=x.data();if(x.id==='_meta')meta=v;else if(x.id==='_stats')st=v;else if(x.id.charAt(0)!=='_')L.push(Object.assign({},v,{id:x.id}))});
+    cpf.stats=st;
     cpf.err='';
     if(L.length){
       cpf.d={releve:(meta&&meta.releve)||CPF_DEPART.releve,plateformes:(meta&&meta.plateformes)||CPF_DEPART.plateformes,firmes:L};
@@ -243,6 +245,9 @@ function cpfCode(code,remise){
 }
 function cpfCopier(code){
   var ok=function(){if(typeof sfToast==='function')sfToast('Code '+code+' copié')};
+  // Quelle firme ? La première dont une formule porte ce code.
+  var fc=(cpfDonnees().firmes||[]).find(function(f){return (f.evals||[]).some(function(p){return (p.tailles||[]).some(function(l){return l.code===code})})});
+  if(typeof cpfCompter==='function')cpfCompter('code',fc?fc.id:'_');
   try{navigator.clipboard.writeText(code).then(ok,ok)}catch(e){ok()}
 }
 function cpfPrixHTML(l){
@@ -260,6 +265,7 @@ function cpfPastille(t,cls){return '<span class="cpf-pill '+(cls||'')+'">'+esc(t
 function renderComparateur(){
   var host=document.getElementById('cpf-host'); if(!host)return;
   cpfCharger();
+  if(typeof cpfCompter==='function')cpfCompter('vue','comparateur');
   if(cpf.vue!=='liste')cpfPortail('');
   if(cpf.vue==='guide'&&cpfFirme(cpf.guide)){host.innerHTML=cpfGuideHTML(cpfFirme(cpf.guide));cpfGuideApres();return}
   if(cpf.vue==='guides'){host.innerHTML=cpfTeteHTML()+cpfGuidesHTML();return}
@@ -276,6 +282,7 @@ function cpfPortail(html){
 }
 function cpfAller(vue,id){
   cpf.vue=vue; if(id!=null)cpf.guide=id; cpf.menu='';
+  if(vue==='guide'&&typeof cpfCompter==='function')cpfCompter('guide',cpf.guide);
   if(vue!=='liste'){cpf.cmp=false;cpf.modal=false}
   renderComparateur(); window.scrollTo(0,0);
 }
@@ -427,7 +434,7 @@ function cpfLigneEval(o){
       +(cpfPromoActive(l)&&l.remise?cpfKV('Promo',l.remise+(l.fin?' · jusqu’au '+l.fin:'')+(l.code?'':' · sans code')):'')
     +'</div><div class="cpf-det-a">'
       +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button>'
-      +(cpfUrl(o.f.lien||o.f.site)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(o.f.lien||o.f.site))+'" target="_blank" rel="noopener">Site officiel ↗</a>':'')
+      +(cpfUrl(o.f.lien||o.f.site)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(o.f.lien||o.f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(o.f.id)+'\')">Site officiel ↗</a>':'')
     +'</div></div>';
   }
   return h;
@@ -516,7 +523,7 @@ function cpfSelBarHTML(){
     +'<button type="button" class="cpf-btn gold" onclick="cpfModal(true)"'+(S.length<2?' disabled':'')+'>Comparer →</button>'
     +'<button type="button" class="cpf-x" onclick="cpfModeComparer()" aria-label="Quitter la comparaison">×</button></div></div>';
 }
-function cpfModal(v){cpf.modal=v;renderComparateur()}
+function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
 function cpfModalHTML(){
   var S=cpfSelOffres(); if(S.length<2)return '';
   var mini=function(f){var v=S.map(f).filter(function(x){return x!=null});return v.length?Math.min.apply(null,v):null};
