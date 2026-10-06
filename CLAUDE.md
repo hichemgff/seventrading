@@ -57,6 +57,9 @@ par « Mon profil »).
   d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
   sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
   trace une seule équity (somme par date). Un compte n'est que dans un groupe.
+  L'assistant « + Ajouter compte » propose de lier les comptes créés
+  (`wizLienHTML` : nouveau groupe si N ≥ 2, ou un groupe existant de la phase ;
+  une duplication présélectionne le groupe du compte d'origine).
   Sur le tableau de bord, groupés par mois ou semaine, les comptes actifs sont
   dans « En cours » et les validés/cramés au mois de leur issue ; un groupe se
   range de même (« En cours » si un compte est actif, sinon sa dernière issue),
@@ -130,6 +133,7 @@ node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
+node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;

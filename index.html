@@ -9843,6 +9843,7 @@ function jdDesign(v2){
         <input class="wiz-in" type="text" id="wiz-name" autocomplete="off" placeholder="Ex: Apex 50K n°2"/>
         <div class="wiz-noms" id="wiz-noms"></div>
         <div class="wiz-hint" id="wiz-name-h">Laisse vide pour garder l'identifiant automatique.</div>
+        <div class="wiz-lk" id="wiz-lk"></div>
       </div>
 
       <div class="wiz-step" data-step="2">
@@ -11460,7 +11461,7 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -11481,6 +11482,27 @@ function wizNombre(delta){
   wizReadStep();
   wizState.n=Math.max(1,Math.min(WIZ_MAX,(wizState.n||1)+delta));
   renderWiz();
+}
+/* Lier les comptes dès leur création : les nouveaux comptes ensemble, ou
+   dans un groupe existant de la même phase. Un compte dupliqué depuis un
+   groupe y entre d'office — on peut toujours choisir de ne pas lier. */
+function wizLienHTML(){
+  const data=getUserData(), n=wizState.n||1, ph=wizFunded()?'funded':'challenge';
+  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph});
+  if(wizState.lien==='nouveau'&&n<2)wizState.lien='';
+  if(wizState.lien&&wizState.lien!=='nouveau'&&!groupes.some(function(l){return l.id===wizState.lien}))wizState.lien='';
+  if(n<2&&!groupes.length)return '';
+  const opt=function(v,t){return '<option value="'+esc(v)+'"'+(wizState.lien===v?' selected':'')+'>'+esc(t)+'</option>'};
+  return '<div class="wiz-label" style="margin-top:20px">🔗 Comptes linkés</div>'
+    +'<select class="wiz-in" id="wiz-lien" onchange="wizReadStep();renderWiz()">'
+      +opt('',n>1?'Ne pas lier ces comptes':'Ne pas lier ce compte')
+      +(n>1?opt('nouveau','Lier les '+n+' comptes ensemble — nouveau groupe'):'')
+      +groupes.map(function(l){return opt(l.id,'Ajouter '+(n>1?'les '+n+' comptes':'le compte')+' au groupe « '+l.nom+' » ('+l.comptes.length+')')}).join('')
+    +'</select>'
+    +(wizState.lien==='nouveau'?'<input class="wiz-in" type="text" id="wiz-lien-nom" maxlength="40" autocomplete="off" '
+      +'style="margin-top:8px" value="'+esc(wizState.lienNom||'')+'" placeholder="Nom du groupe — ex. '
+      +esc(((wizState.firm||'').replace('—','')+' '+(wizState.size?Math.round(wizState.size/1000)+'K':'')).trim()||'Apex 50K')+' × '+n+'"/>':'')
+    +'<div class="wiz-hint">Des comptes tradés ensemble : un seul CSV, une seule note et un seul graphique pour tous.</div>';
 }
 function wizNomsHTML(){
   const n=wizState.n||1, base=(wizState.name||'').trim();
@@ -11512,6 +11534,8 @@ function dupliquerCompte(name){
   pickedSize=size;
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.toggle('selected',Number(c.dataset.val)===size));
   if(!document.querySelector('#size-picker-choices .onb-choice.selected'))document.getElementById('wiz-size-custom').value=size;
+  const lsrc=lkDe(name,d);
+  if(lsrc)wizState.lien=lsrc.id;
   wizStep=1;
   renderWiz();
 }
@@ -11538,6 +11562,8 @@ function renderWiz(){
     :'Laisse vide pour garder l\'identifiant automatique.';
   const hn=document.getElementById('wiz-noms');
   if(hn&&!hn.contains(document.activeElement))hn.innerHTML=wizNomsHTML();
+  const hl=document.getElementById('wiz-lk');
+  if(hl&&!(document.activeElement&&document.activeElement.id==='wiz-lien-nom'&&hl.contains(document.activeElement)))hl.innerHTML=wizLienHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
   document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
   document.getElementById('wiz-type-hint').textContent=wizFunded()
@@ -11581,6 +11607,9 @@ function wizReadStep(){
     wizState.firm=Bf?Bf.nom:f;
     wizState.name=val('wiz-name').trim();
     document.querySelectorAll('#wiz-noms input').forEach(i=>{wizState.noms[+i.dataset.i]=i.value.trim()});
+    const ls=document.getElementById('wiz-lien'), ln=document.getElementById('wiz-lien-nom');
+    if(ls)wizState.lien=ls.value;
+    if(ln)wizState.lienNom=ln.value.trim();
   }
   if(wizStep===2){
     const v=parseFloat(val('wiz-ctarget'))||0;
@@ -11628,6 +11657,7 @@ function createAccountFromWizard(){
   // Le compte duplique transmet aussi ses reglages hors assistant.
   const src=wizState.src?data.accounts[wizState.src]:null;
   const nb=Math.max(1,Math.min(WIZ_MAX,wizState.n||1)), base=(wizState.name||'').trim();
+  const crees=[];
   for(let i=0;i<nb;i++){
     let id='ACC-'+String(next).padStart(2,'0')+suffix;
     while(data.accounts[id]){next++;id='ACC-'+String(next).padStart(2,'0')+suffix}
@@ -11662,7 +11692,17 @@ function createAccountFromWizard(){
       if(src.challenge&&src.challenge.dailyTarget!=null)acc.challenge.dailyTarget=src.challenge.dailyTarget;
     }
     data.accounts[id]=acc;
+    crees.push(id);
   }
+  // Les comptes linkés dès la création : un nouveau groupe, ou un existant.
+  if(wizState.lien==='nouveau'&&crees.length>=2){
+    lkListe(data).push({id:'lk'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),
+      nom:(wizState.lienNom||'').slice(0,40)||lkNomAuto(crees,data),comptes:crees});
+  }else if(wizState.lien&&wizState.lien!=='nouveau'){
+    const lg=lkParId(wizState.lien,data);
+    if(lg&&lkPhase(lg,data)===phase)lg.comptes=lg.comptes.concat(crees);
+  }
+  wizState.lien='';wizState.lienNom='';
   if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
