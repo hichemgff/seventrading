@@ -57,7 +57,11 @@ par « Mon profil »).
   d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
   sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
   trace une seule équity (somme par date). Un compte n'est que dans un groupe.
-  Sur le tableau de bord, un groupe replié est une **pile** de cartes ; un clic
+  Sur le tableau de bord, groupés par mois ou semaine, les comptes actifs sont
+  dans « En cours » et les validés/cramés au mois de leur issue ; un groupe se
+  range de même (« En cours » si un compte est actif, sinon sa dernière issue),
+  en tête de sa section, sans espace à part. Replié, c'est une **pile** de
+  cartes (cartouche : Déployer, Ouvrir le groupe) ; un clic
   les distribue (`lkDeployer` : onde, vol en 3D) et
   les ramasse (`lkReplier`, bouton « Regrouper » ou en-tête). État gardé dans `localStorage` `jd-lk-deplie` ;
   `html.v2-calme` ou « mouvement réduit » = bascule sans animation.

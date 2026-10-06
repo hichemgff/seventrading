@@ -8564,10 +8564,10 @@ html.v2 .hud-stat.a-photo::before{background:var(--pf-photo) center/cover no-rep
 html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9)!important;
   backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
 /* ══ MINOTOR V2 — LES COMPTES LINKÉS ════════════════════════════════════
-   Des comptes tradés ensemble : un bloc sur le tableau de bord, une page de
-   groupe (membres, chiffres, une seule équity, un seul CSV, un journal) et
-   la fenêtre qui les réunit. Classes neuves : rien ici ne surcharge une
-   règle existante, sinon l'en-tête du bloc, qui reprend celui des périodes. */
+   Des comptes tradés ensemble : une pile (ou une ligne déployée) rangée dans
+   la grille du tableau de bord, une page de groupe (membres, chiffres, une
+   seule équity, un seul CSV, un journal) et la fenêtre qui les réunit.
+   Classes neuves : rien ici ne surcharge une règle existante. */
 
 /* ── La barre du tableau de bord ── */
 .lk-new{margin-left:auto;font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;color:var(--v-ink,#ededed);
@@ -8575,15 +8575,20 @@ html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9
   padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .lk-new:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-gold-line,rgba(212,175,55,.38))}
 
-/* ── Le bloc d'un groupe ── */
-.acc-lk{position:relative}
-.lk-h{cursor:pointer}
+/* ── Un groupe déployé : une ligne entière de sa section ── */
+.lk-ligne{grid-column:1/-1;position:relative;overflow-x:clip;padding:0 16px 4px;margin:0 -16px}
+.acc-cards > .lk-ligne{max-width:none}
+.lk-ligne-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px 9px 14px;
+  border-radius:var(--v-r-lg,12px);border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a)}
+.lk-ligne-h b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-ligne-pl{margin-left:auto;font-family:var(--v-mono,monospace);font-size:13px;font-variant-numeric:tabular-nums}
+.lk-ligne-pl.pos{color:var(--v-green,#2FCB6E)}
+.lk-ligne-pl.neg{color:var(--v-red,#F2555A)}
 .lk-ic{font-size:14px;line-height:1;filter:saturate(.6)}
 .lk-go{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
   background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
   border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .lk-go:hover{background:rgba(212,175,55,.2)}
-.acc-lk .acc-grp-pl{margin-left:auto}
 .lk-reg{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);
   background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
   border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -8664,25 +8669,24 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-pastille{white-space:nowrap}
 
 /* ── La pile : un groupe replié ──
-   Les cartes l'une sur l'autre, la première au-dessus ; les suivantes
-   dépassent derrière, tournées autour du bas de la carte. Le bloc rogne
-   ce qui déborde sur les côtés, jamais en hauteur : une carte distribuée
-   peut s'élever au-dessus de l'en-tête. */
-.acc-lk{overflow-x:clip;padding:0 16px;margin-left:-16px;margin-right:-16px}
-.acc-lk .acc-grp-ch{display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.acc-lk.empile .acc-grp-ch{transform:rotate(-90deg)}
-.lk-pile{display:grid;position:relative;width:320px;margin-top:30px;cursor:pointer}
-.lk-pile-c{grid-area:1/1;align-self:start;transform-origin:50% 100%;
+   Elle tient la place d'une carte dans la grille. Les cartes l'une sur
+   l'autre, la première au-dessus ; les suivantes dépassent derrière, dans
+   la marge du haut, tournées autour du bas de la carte. Celles de derrière
+   prennent la hauteur de celle du dessus, pour ne jamais dépasser en bas. */
+.lk-pile{display:block;position:relative;width:320px;padding-top:26px;cursor:pointer}
+.lk-pile-c{transform-origin:50% 100%;
   transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.lk-pile-c[data-i="0"]{position:relative}
+.lk-pile-c:not([data-i="0"]){position:absolute;left:0;right:0;top:26px;bottom:0;overflow:hidden}
 /* Les cartes sont en verre : posées l'une sur l'autre, on lirait celle de
    dessous à travers. Chacune a donc un fond plein dans la pile. */
 .lk-pile-c{border-radius:12px;background:#0d0d0f;box-shadow:0 -10px 24px -14px rgba(0,0,0,.9)}
 .lk-pile-c:not([data-i="0"]) .account-card{filter:brightness(.6) saturate(.7)}
-.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.7)) rotate(calc(var(--r,0deg) * 1.45))}
+.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.6)) rotate(calc(var(--r,0deg) * 1.3))}
 .lk-pile:hover .lk-pile-c[data-i="0"]{transform:translateY(-5px)}
-.lk-pile-voile{position:absolute;inset:-34px -18px 0 -18px;z-index:50;border-radius:0 0 12px 12px;
+.lk-pile-voile{position:absolute;inset:0 -12px 0 -12px;z-index:50;border-radius:0 0 12px 12px;
   background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
-  background-size:calc(100% - 36px) 100%;background-position:18px 0}
+  background-size:calc(100% - 24px) 100%;background-position:12px 0}
 .lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 /* Le cartouche du groupe, posé sur le bas de la pile : son nom, son nombre
    de comptes, son P&L, et ses deux gestes — déployer, ouvrir la page. */
@@ -8711,17 +8715,14 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-pile-b button:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 
 /* ── La distribution : l'onde ── */
-html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
-html.v2 .acc-lk.lk-vol .account-card{background-color:#0f0f11!important}
+html.v2 .lk-vol .account-card{transition:none!important;background-color:#0f0f11!important}
 .lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
   border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
 
 @media (max-width:640px){
   .lk-new{margin-left:0}
-  .lk-h{flex-wrap:wrap}
-  .lk-go{order:9;margin-left:auto}
-  .lk-reg{order:8;margin-left:auto}
-  .lk-reg + .lk-go{margin-left:0}
+  .lk-ligne-h .lk-reg{order:8;margin-left:auto}
+  .lk-ligne-h .lk-go{order:9}
   .lk-m{flex-wrap:wrap;gap:4px 10px}
   .lk-card{padding:14px}
   .lk-ed-act{flex-wrap:wrap}
@@ -11217,17 +11218,19 @@ function renderAccounts(){
     return x.localeCompare(y);
   };
 
-  // Les comptes linkés se rangent dans le bloc de leur groupe, en tête ;
-  // les autres gardent leur rangement habituel.
-  const lies={};
-  const blocs=lkListe(data).map(function(l){
+  // Un groupe de comptes linkés se range comme un compte : dans « En cours »
+  // tant qu'un de ses comptes est actif, sinon au mois (ou à la semaine) de
+  // la dernière issue. Il passe en tête de sa section, en pile ou déployé.
+  // Un groupe dont un seul compte passe le filtre redevient une carte seule.
+  const lies={}, lkPar={};
+  lkListe(data).forEach(function(l){
     const m=l.comptes.filter(function(n){return filtered.indexOf(n)>=0}).sort(tri);
+    if(m.length<2)return;
     m.forEach(function(n){lies[n]=1});
-    return m.length?lkBlocHTML(l,m,data):'';
-  }).join('');
-  const libres=filtered.filter(function(n){return !lies[n]});
-  filtered.length=0;
-  Array.prototype.push.apply(filtered,libres);
+    const k=accGroupe==='aucun'?'':lkCleSection(m,data);
+    (lkPar[k]=lkPar[k]||[]).push(lkBlocHTML(l,m,data));
+  });
+  const lkHTML=function(k){return (lkPar[k]||[]).join('')};
 
   if(accGroupe==='aucun'){
     const ordre=data[currentPhase==='challenge'?'orderChallenge':'orderFunded'];
@@ -11235,8 +11238,8 @@ function renderAccounts(){
       const idx=function(n){const i=ordre.indexOf(n);return i<0?9999:i};
       filtered.sort(function(x,y){return idx(x)-idx(y)});
     }else filtered.sort(tri);
-    grid.innerHTML=blocs+(filtered.length?'<div class="acc-cards">'
-      +filtered.map(function(n){return carteCompte(n,data)}).join('')+'</div>':'');
+    grid.innerHTML='<div class="acc-cards">'+lkHTML('')
+      +filtered.filter(function(n){return !lies[n]}).map(function(n){return carteCompte(n,data)}).join('')+'</div>';
     return;
   }
 
@@ -11249,7 +11252,7 @@ function renderAccounts(){
     const k=(st==='passed'||st==='blown')?accCle(accDateRef(a)):'encours';
     (grp[k]=grp[k]||[]).push(n);
   });
-  grid.innerHTML=blocs+Object.keys(grp).sort(function(x,y){
+  grid.innerHTML=Object.keys(grp).sort(function(x,y){
     if(x==='encours'||y==='encours')return x==='encours'?-1:(y==='encours'?1:0);
     return y.localeCompare(x);
   }).map(function(k){
@@ -11273,7 +11276,8 @@ function renderAccounts(){
         +'<span class="acc-grp-e">'+puces+'</span>'
         +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
       +'</button>'
-      +'<div class="acc-cards">'+l.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+      +'<div class="acc-cards">'+lkHTML(k)
+        +l.filter(function(n){return !lies[n]}).map(function(n){return carteCompte(n,data)}).join('')+'</div>'
       +'</section>';
   }).join('');
 }
@@ -27803,24 +27807,29 @@ function lkCalme(){
 // La place de chaque carte dans la pile : un peu plus haut, un peu tournée,
 // d'un côté puis de l'autre, autour du bas de la carte.
 function lkPilePos(i){
-  const P=[[0,0],[-13,-1.8],[-24,1.8],[-32,0]];
+  const P=[[0,0],[-11,-1.2],[-19,1.2],[-25,0]];
   return P[Math.min(i,P.length-1)];
 }
+/* La section d'un groupe : « En cours » tant qu'un compte est actif, sinon
+   celle de l'issue la plus récente. */
+function lkCleSection(noms,data){
+  var iso='';
+  for(var i=0;i<noms.length;i++){
+    const a=data.accounts[noms[i]], st=a.state||'active';
+    if(st!=='passed'&&st!=='blown')return 'encours';
+    const d=accDateRef(a);
+    if(d>iso)iso=d;
+  }
+  return accCle(iso);
+}
+/* Un groupe dans la grille : replié, une pile qui tient la place d'une
+   carte ; déployé, une ligne entière, son bandeau et ses cartes. */
 function lkBlocHTML(l,noms,data){
-  const ph=currentPhase, ouvert=noms.length<2||!!lkDeplie[l.id];
-  var pl=0; const e={active:0,passed:0,blown:0};
-  noms.forEach(function(n){
-    const a=data.accounts[n];
-    pl+=lkTotal(a,ph);
-    const st=a.state||'active';
-    e[(st==='passed'||st==='blown')?st:'active']++;
-  });
-  const puces=['active','passed','blown'].filter(function(s){return e[s]})
-    .map(function(s){return '<em class="'+s+'">'+e[s]+' '+ACC_ETATS[s]+'</em>'}).join('');
+  const ph=currentPhase, ouvert=!!lkDeplie[l.id];
+  var pl=0;
+  noms.forEach(function(n){pl+=lkTotal(data.accounts[n],ph)});
   const id=esc(l.id);
-  const corps=ouvert
-    ?'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
-    :'<div class="acc-cards"><div class="lk-pile" style="--n:'+noms.length+'">'
+  if(!ouvert)return '<div class="lk-pile" data-lien="'+id+'" style="--n:'+noms.length+'">'
       +noms.map(function(n,i){
         const P=lkPilePos(i);
         return '<div class="lk-pile-c" data-i="'+i+'" data-n="'+esc(n)+'" style="--y:'+P[0]+'px;--r:'+P[1]+'deg;z-index:'+(40-i)+'">'
@@ -27836,25 +27845,28 @@ function lkBlocHTML(l,noms,data){
           +'<button type="button" class="lk-pile-dep" onclick="lkDeployer(\''+id+'\')">Déployer</button>'
           +'<button type="button" class="lk-pile-ouv" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
         +'</div></div>'
-    +'</div></div>';
-  return '<section class="acc-grp acc-lk'+(ouvert?'':' empile')+'" data-lien="'+id+'">'
-    +'<div class="acc-grp-h lk-h" role="button" tabindex="0" aria-expanded="'+ouvert+'" '
-      +'onclick="lkBasculer(\''+id+'\')" onkeydown="if(event.key===\'Enter\')lkBasculer(\''+id+'\')">'
-      +'<span class="acc-grp-ch">▾</span>'
+    +'</div>';
+  return '<div class="lk-ligne" data-lien="'+id+'">'
+    +'<div class="lk-ligne-h">'
       +'<span class="lk-ic" aria-hidden="true">🔗</span>'
-      +'<span class="acc-grp-t">'+esc(l.nom||'Comptes linkés')+'</span>'
+      +'<b>'+esc(l.nom||'Comptes linkés')+'</b>'
       +'<span class="acc-grp-n">'+noms.length+'</span>'
-      +'<span class="acc-grp-e">'+puces+'</span>'
-      +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
-      +(ouvert&&noms.length>1?'<button type="button" class="lk-reg" onclick="event.stopPropagation();lkReplier(\''+id+'\')" '
-        +'title="Remettre les cartes en pile">⤒ Regrouper</button>':'')
-      +(ouvert?'<button type="button" class="lk-go" onclick="event.stopPropagation();lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>':'')
+      +'<span class="lk-ligne-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
+      +'<button type="button" class="lk-reg" onclick="lkReplier(\''+id+'\')" title="Remettre les cartes en pile">⤒ Regrouper</button>'
+      +'<button type="button" class="lk-go" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
     +'</div>'
-    +corps
-    +'</section>';
+    +'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+    +'</div>';
 }
 function lkSection(id){
-  return Array.prototype.find.call(document.querySelectorAll('.acc-lk'),function(s){return s.dataset.lien===id})||null;
+  return Array.prototype.find.call(document.querySelectorAll('.lk-pile,.lk-ligne'),function(s){return s.dataset.lien===id})||null;
+}
+// Le haut de la carte du dessus, dans la pile : la pile garde une marge
+// au-dessus d'elle pour les cartes qui dépassent derrière.
+function lkPileBase(pile){
+  const r=pile.getBoundingClientRect();
+  const pt=parseFloat(getComputedStyle(pile).paddingTop)||0;
+  return {left:r.left,top:r.top+pt,width:r.width,height:r.height-pt};
 }
 function lkBasculer(id){
   if(lkAnim)return;
@@ -27865,10 +27877,10 @@ function lkBasculer(id){
    comme on distribue un jeu. Une onde part de la pile au premier instant. */
 function lkDeployer(id){
   if(lkAnim)return;
-  const sec=lkSection(id), pile=sec&&sec.querySelector('.lk-pile');
+  const pile=lkSection(id);
   lkDeplie[id]=true; lkMemo();
-  if(!pile||lkCalme()){renderAccounts();return}
-  const base=pile.getBoundingClientRect();
+  if(!pile||!pile.classList.contains('lk-pile')||lkCalme()){renderAccounts();return}
+  const base=lkPileBase(pile);
   const avant={};
   pile.querySelectorAll('.lk-pile-c').forEach(function(w){
     const i=+w.dataset.i, P=lkPilePos(i);
@@ -27877,7 +27889,7 @@ function lkDeployer(id){
   lkAnim=true;
   renderAccounts();
   const sec2=lkSection(id);
-  if(!sec2){lkAnim=false;return}
+  if(!sec2||!sec2.classList.contains('lk-ligne')){lkAnim=false;return}
   sec2.classList.add('lk-vol');
   const sr=sec2.getBoundingClientRect();
   // L'onde, au cœur de la pile.
@@ -27924,17 +27936,17 @@ function lkDeployer(id){
 function lkReplier(id){
   if(lkAnim)return;
   const sec=lkSection(id);
-  const cartes=sec?Array.prototype.slice.call(sec.querySelectorAll('.acc-cards .account-card')):[];
+  const cartes=(sec&&sec.classList.contains('lk-ligne'))?Array.prototype.slice.call(sec.querySelectorAll('.acc-cards .account-card')):[];
   lkDeplie[id]=false; lkMemo();
   if(cartes.length<2||lkCalme()){renderAccounts();return}
   const avant={};
   cartes.forEach(function(c){const r=c.getBoundingClientRect();avant[c.dataset.name]={x:r.left,y:r.top}});
   lkAnim=true;
   renderAccounts();
-  const sec2=lkSection(id), pile=sec2&&sec2.querySelector('.lk-pile');
-  if(!pile){lkAnim=false;return}
-  sec2.classList.add('lk-vol');
-  const base=pile.getBoundingClientRect();
+  const pile=lkSection(id);
+  if(!pile||!pile.classList.contains('lk-pile')){lkAnim=false;return}
+  pile.classList.add('lk-vol');
+  const base=lkPileBase(pile);
   const ws=Array.prototype.slice.call(pile.querySelectorAll('.lk-pile-c'));
   var dernier=0;
   ws.forEach(function(w){
@@ -27952,7 +27964,7 @@ function lkReplier(id){
   const tag=pile.querySelector('.lk-pile-tag');
   if(tag)tag.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
     {duration:400,delay:dernier-150,fill:'backwards',easing:'ease-out'});
-  setTimeout(function(){sec2.classList.remove('lk-vol');lkAnim=false},dernier+30);
+  setTimeout(function(){pile.classList.remove('lk-vol');lkAnim=false},dernier+30);
 }
 
 /* ── Créer, modifier, délier ── */

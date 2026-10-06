@@ -32,29 +32,31 @@ ok((await p.getAttribute('#lk-ed-nom','placeholder'))==='Apex 50K × 3','nom pro
 await p.screenshot({path:S+'shots/lk_modal_'+W+'.png'});
 await p.click('#lk-ed-ok');
 await p.waitForTimeout(400);
-const bloc=await p.evaluate(()=>{const s=document.querySelector('.acc-lk');return s&&{t:s.querySelector('.acc-grp-t').textContent,
+const bloc=await p.evaluate(()=>{const s=document.querySelector('.lk-pile');return s&&{t:s.querySelector('.lk-pile-t b').textContent,
+  section:s.closest('.acc-grp').querySelector('.acc-grp-t').textContent,
   cartes:[...s.querySelectorAll('.account-card')].map(c=>c.dataset.name),
   tailles:[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>e.offsetWidth+'x'+e.offsetHeight),
-  hors:[...document.querySelectorAll('.account-card')].filter(c=>!c.closest('.acc-lk')).map(c=>c.dataset.name),
+  hors:[...document.querySelectorAll('.account-card')].filter(c=>!c.closest('.lk-pile,.lk-ligne')).map(c=>c.dataset.name),
   liens:getUserData().liens}});
-ok(bloc&&bloc.cartes.length===3&&bloc.hors.length===3,'bloc du groupe : '+JSON.stringify(bloc&&{c:bloc.cartes,h:bloc.hors}));
+ok(bloc&&bloc.cartes.length===3&&bloc.hors.length===3&&bloc.section==='En cours','bloc du groupe : '+JSON.stringify(bloc&&{c:bloc.cartes,h:bloc.hors,s:bloc.section}));
+ok(await p.locator('.acc-lk').count()===0,'pas d\'espace à part pour les groupes');
 // Les comptes en cours à part, en tête ; validés et cramés au mois de leur issue
-const rangs=await p.evaluate(()=>[...document.querySelectorAll('.acc-grp:not(.acc-lk)')].map(g=>g.querySelector('.acc-grp-t').textContent+':'+[...g.querySelectorAll('.account-card')].map(c=>c.dataset.name).join('+')));
-ok(rangs.join(' | ')==='En cours:TOP-1-C | Septembre 2026:PAS-1-C | Août 2026:BUL-1-C','rangement : '+rangs.join(' | '));
+const rangs=await p.evaluate(()=>[...document.querySelectorAll('.acc-grp')].map(g=>g.querySelector('.acc-grp-t').textContent+'('+g.querySelector('.acc-grp-n').textContent+'):'+[...g.querySelectorAll('.account-card')].map(c=>c.dataset.name).join('+')));
+ok(rangs.join(' | ')==='En cours(4):APE-1-C+APE-2-C+APE-3-C+TOP-1-C | Septembre 2026(1):PAS-1-C | Août 2026(1):BUL-1-C','rangement : '+rangs.join(' | '));
 await p.evaluate(()=>accVue('groupe','semaine'));
-const sem=await p.evaluate(()=>[...document.querySelectorAll('.acc-grp:not(.acc-lk) .acc-grp-t')].map(t=>t.textContent));
+const sem=await p.evaluate(()=>[...document.querySelectorAll('.acc-grp .acc-grp-t')].map(t=>t.textContent));
 ok(sem[0]==='En cours'&&sem.length===3,'par semaine : '+sem.join(' | '));
 await p.evaluate(()=>accVue('groupe','mois'));
-ok(await p.locator('.acc-lk.empile .lk-go').count()===0&&await p.locator('.lk-pile .lk-pile-ouv').count()===1,'« Ouvrir le groupe » sur la pile, pas dans l\'en-tête');
+ok(await p.locator('.acc-grp .lk-go').count()===0&&await p.locator('.lk-pile .lk-pile-ouv').count()===1,'« Ouvrir le groupe » sur la pile, pas dans l\'en-tête');
 await p.click('.lk-pile-ouv');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>currentView==='lien'),'« Ouvrir le groupe » de la pile ouvre la page du groupe');
 await p.click('#view-lien .acc-back');await p.waitForTimeout(400);
-ok(await p.evaluate(()=>currentView==='dashboard'&&!!document.querySelector('.acc-lk.empile')),'retour au tableau de bord, groupe toujours en pile');
+ok(await p.evaluate(()=>currentView==='dashboard'&&!!document.querySelector('.lk-pile')),'retour au tableau de bord, groupe toujours en pile');
 await p.screenshot({path:S+'shots/lk_dash_'+W+'.png',fullPage:false});
 
 // 1 bis. Replié, le groupe est une pile ; un clic distribue les cartes, un autre les ramasse
-ok(await p.locator('.acc-lk.empile .lk-pile .lk-pile-c').count()===3,'pile de 3 cartes au départ');
-await p.evaluate(()=>{const s=document.querySelector('.acc-lk');s.scrollIntoView({block:'start'});window.scrollBy(0,-90)});
+ok(await p.locator('.lk-pile .lk-pile-c').count()===3,'pile de 3 cartes au départ');
+await p.evaluate(()=>{const s=document.querySelector('.lk-pile').closest('.acc-grp');s.scrollIntoView({block:'start'});window.scrollBy(0,-90)});
 await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/lk_pile_'+W+'.png'});
 await p.hover('.lk-pile-voile');await p.waitForTimeout(600);
@@ -65,18 +67,18 @@ for(const t of [120,380,650,950,1350,1900,2500]){await p.waitForTimeout(t-(globa
 globalThis.__t=0;
 await p.waitForTimeout(600);
 const ouv=await p.evaluate(()=>({anim:lkAnim,pile:!!document.querySelector('.lk-pile'),fil:!!document.querySelector('.lk-fil'),
-  reg:!!document.querySelector('.lk-reg'),pos:[...document.querySelectorAll('.acc-lk .account-card')].map(c=>{const r=c.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}),
+  reg:!!document.querySelector('.lk-reg'),pos:[...document.querySelectorAll('.lk-ligne .account-card')].map(c=>{const r=c.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}),
   memo:localStorage.getItem('jd-lk-deplie')}));
 ok(!ouv.anim&&!ouv.pile&&!ouv.fil&&ouv.reg&&new Set(ouv.pos).size===ouv.pos.length,'cartes distribuées : '+JSON.stringify(ouv));
-ok(await p.locator('.acc-lk .lk-reg').count()===1,'bouton Regrouper une fois déployé');
-await p.click('.acc-lk .lk-reg');
+ok(await p.locator('.lk-ligne .lk-reg').count()===1,'bouton Regrouper une fois déployé');
+await p.click('.lk-ligne .lk-reg');
 for(const t of [150,400,700]){await p.waitForTimeout(t-(globalThis.__t||0));globalThis.__t=t;
   await p.screenshot({path:S+'shots/lk_ramasse_'+W+'_'+t+'.png'})}
 globalThis.__t=0;
 await p.waitForTimeout(900);
-ok(await p.evaluate(()=>!lkAnim&&!!document.querySelector('.acc-lk.empile .lk-pile')&&!document.querySelector('.lk-reg')),'cartes ramassées en pile, sans bouton Regrouper');
-await p.click('.acc-lk .lk-h');await p.waitForTimeout(4200);
-ok(await p.evaluate(()=>!document.querySelector('.lk-pile')),'redéployé par l\'en-tête');
+ok(await p.evaluate(()=>!lkAnim&&!!document.querySelector('.lk-pile')&&!document.querySelector('.lk-reg')),'cartes ramassées en pile, sans bouton Regrouper');
+await p.click('.lk-pile-voile',{position:{x:160,y:200}});await p.waitForTimeout(2600);
+ok(await p.evaluate(()=>!document.querySelector('.lk-pile')&&!!document.querySelector('.lk-ligne')),'redéployé d\'un clic sur la pile');
 // Mouvement réduit : bascule immédiate, sans animation
 const calme=await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');const id=getUserData().liens[0].id;
   lkBasculer(id);const a=!!document.querySelector('.lk-pile')&&!lkAnim;lkBasculer(id);const b=!document.querySelector('.lk-pile')&&!lkAnim;
@@ -84,7 +86,7 @@ const calme=await p.evaluate(()=>{document.documentElement.classList.add('v2-cal
 ok(calme,'mouvement réduit : bascule sans animation');
 
 // 2. La page du groupe
-await p.click('.acc-lk .lk-go');
+await p.click('.lk-ligne .lk-go');
 await p.waitForTimeout(500);
 ok(await p.evaluate(()=>currentView==='lien'),'page du groupe ouverte');
 ok((await p.textContent('#lk-titre')).includes('Apex 50K × 3'),'titre : '+await p.textContent('#lk-titre'));
@@ -110,7 +112,7 @@ ok(apres.slice(0,3).every(a=>/09-15=/.test(a)&&/09-16=/.test(a)),'journées remp
 ok(await p.evaluate(()=>currentView==='lien'),'reste sur la page du groupe');
 // Les cartes du groupe, une fois remplies, gardent leur taille.
 const tailles=await p.evaluate(()=>{switchView('dashboard');renderAccounts();
-  const t=[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>(e.closest('.acc-lk')?'lk:':'')+e.offsetWidth+'x'+e.offsetHeight);
+  const t=[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>(e.closest('.lk-pile,.lk-ligne')?'lk:':'')+e.offsetWidth+'x'+e.offsetHeight);
   lkOuvrir(getUserData().liens[0].id);return t});
 const taillesLiees=tailles.filter(t=>t.startsWith('lk:')).map(t=>t.slice(3));
 

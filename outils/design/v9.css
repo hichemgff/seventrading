@@ -1,8 +1,8 @@
 /* ══ MINOTOR V2 — LES COMPTES LINKÉS ════════════════════════════════════
-   Des comptes tradés ensemble : un bloc sur le tableau de bord, une page de
-   groupe (membres, chiffres, une seule équity, un seul CSV, un journal) et
-   la fenêtre qui les réunit. Classes neuves : rien ici ne surcharge une
-   règle existante, sinon l'en-tête du bloc, qui reprend celui des périodes. */
+   Des comptes tradés ensemble : une pile (ou une ligne déployée) rangée dans
+   la grille du tableau de bord, une page de groupe (membres, chiffres, une
+   seule équity, un seul CSV, un journal) et la fenêtre qui les réunit.
+   Classes neuves : rien ici ne surcharge une règle existante. */
 
 /* ── La barre du tableau de bord ── */
 .lk-new{margin-left:auto;font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;color:var(--v-ink,#ededed);
@@ -10,15 +10,20 @@
   padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .lk-new:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-gold-line,rgba(212,175,55,.38))}
 
-/* ── Le bloc d'un groupe ── */
-.acc-lk{position:relative}
-.lk-h{cursor:pointer}
+/* ── Un groupe déployé : une ligne entière de sa section ── */
+.lk-ligne{grid-column:1/-1;position:relative;overflow-x:clip;padding:0 16px 4px;margin:0 -16px}
+.acc-cards > .lk-ligne{max-width:none}
+.lk-ligne-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px 9px 14px;
+  border-radius:var(--v-r-lg,12px);border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a)}
+.lk-ligne-h b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-ligne-pl{margin-left:auto;font-family:var(--v-mono,monospace);font-size:13px;font-variant-numeric:tabular-nums}
+.lk-ligne-pl.pos{color:var(--v-green,#2FCB6E)}
+.lk-ligne-pl.neg{color:var(--v-red,#F2555A)}
 .lk-ic{font-size:14px;line-height:1;filter:saturate(.6)}
 .lk-go{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
   background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
   border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .lk-go:hover{background:rgba(212,175,55,.2)}
-.acc-lk .acc-grp-pl{margin-left:auto}
 .lk-reg{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);
   background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
   border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -99,25 +104,24 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-pastille{white-space:nowrap}
 
 /* ── La pile : un groupe replié ──
-   Les cartes l'une sur l'autre, la première au-dessus ; les suivantes
-   dépassent derrière, tournées autour du bas de la carte. Le bloc rogne
-   ce qui déborde sur les côtés, jamais en hauteur : une carte distribuée
-   peut s'élever au-dessus de l'en-tête. */
-.acc-lk{overflow-x:clip;padding:0 16px;margin-left:-16px;margin-right:-16px}
-.acc-lk .acc-grp-ch{display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.acc-lk.empile .acc-grp-ch{transform:rotate(-90deg)}
-.lk-pile{display:grid;position:relative;width:320px;margin-top:30px;cursor:pointer}
-.lk-pile-c{grid-area:1/1;align-self:start;transform-origin:50% 100%;
+   Elle tient la place d'une carte dans la grille. Les cartes l'une sur
+   l'autre, la première au-dessus ; les suivantes dépassent derrière, dans
+   la marge du haut, tournées autour du bas de la carte. Celles de derrière
+   prennent la hauteur de celle du dessus, pour ne jamais dépasser en bas. */
+.lk-pile{display:block;position:relative;width:320px;padding-top:26px;cursor:pointer}
+.lk-pile-c{transform-origin:50% 100%;
   transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.lk-pile-c[data-i="0"]{position:relative}
+.lk-pile-c:not([data-i="0"]){position:absolute;left:0;right:0;top:26px;bottom:0;overflow:hidden}
 /* Les cartes sont en verre : posées l'une sur l'autre, on lirait celle de
    dessous à travers. Chacune a donc un fond plein dans la pile. */
 .lk-pile-c{border-radius:12px;background:#0d0d0f;box-shadow:0 -10px 24px -14px rgba(0,0,0,.9)}
 .lk-pile-c:not([data-i="0"]) .account-card{filter:brightness(.6) saturate(.7)}
-.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.7)) rotate(calc(var(--r,0deg) * 1.45))}
+.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.6)) rotate(calc(var(--r,0deg) * 1.3))}
 .lk-pile:hover .lk-pile-c[data-i="0"]{transform:translateY(-5px)}
-.lk-pile-voile{position:absolute;inset:-34px -18px 0 -18px;z-index:50;border-radius:0 0 12px 12px;
+.lk-pile-voile{position:absolute;inset:0 -12px 0 -12px;z-index:50;border-radius:0 0 12px 12px;
   background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
-  background-size:calc(100% - 36px) 100%;background-position:18px 0}
+  background-size:calc(100% - 24px) 100%;background-position:12px 0}
 .lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 /* Le cartouche du groupe, posé sur le bas de la pile : son nom, son nombre
    de comptes, son P&L, et ses deux gestes — déployer, ouvrir la page. */
@@ -146,17 +150,14 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-pile-b button:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 
 /* ── La distribution : l'onde ── */
-html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
-html.v2 .acc-lk.lk-vol .account-card{background-color:#0f0f11!important}
+html.v2 .lk-vol .account-card{transition:none!important;background-color:#0f0f11!important}
 .lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
   border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
 
 @media (max-width:640px){
   .lk-new{margin-left:0}
-  .lk-h{flex-wrap:wrap}
-  .lk-go{order:9;margin-left:auto}
-  .lk-reg{order:8;margin-left:auto}
-  .lk-reg + .lk-go{margin-left:0}
+  .lk-ligne-h .lk-reg{order:8;margin-left:auto}
+  .lk-ligne-h .lk-go{order:9}
   .lk-m{flex-wrap:wrap;gap:4px 10px}
   .lk-card{padding:14px}
   .lk-ed-act{flex-wrap:wrap}
