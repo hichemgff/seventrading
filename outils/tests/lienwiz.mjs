@@ -19,7 +19,7 @@ const creer=async(n,choix,nom,taille)=>{
   await p.selectOption('#wiz-firm',{label:'Apex'}).catch(()=>{});
   for(let i=1;i<n;i++)await p.click('.wiz-nb .wiz-pm:last-child');
   if(choix!=null){
-    await p.selectOption('#wiz-lien',choix);
+    await p.click(`#wiz-lien .lk-wiz-o[data-v="${choix}"]`);
     if(nom)await p.fill('#wiz-lien-nom',nom);
   }
   await p.screenshot({path:S+'shots/lkwiz_'+n+'_'+W+'.png'});
@@ -31,7 +31,7 @@ await p.evaluate(()=>addAccount());
 await p.click('#size-picker-choices .onb-choice[data-val="50000"]');await p.click('#size-picker-confirm');
 ok(await p.locator('#wiz-lien').count()===0,'un compte, aucun groupe : pas de choix');
 await p.click('.wiz-nb .wiz-pm:last-child');
-ok(await p.locator('#wiz-lien option').count()===2,'deux comptes : choix « ne pas lier » / « lier ensemble »');
+ok(await p.locator('#wiz-lien .lk-wiz-o').count()===2,'deux comptes : choix « ne pas lier » / « lier ensemble »');
 await p.evaluate(()=>closeSizePicker());
 // 2. Trois comptes liés ensemble
 await creer(3,'nouveau','Apex trio');
@@ -48,13 +48,13 @@ ok(await p.evaluate(()=>getUserData().liens.length===1&&Object.keys(getUserData(
 // 5. Dupliquer un compte d'un groupe : le groupe est proposé d'office
 await p.evaluate(()=>dupliquerCompte(getUserData().liens[0].comptes[0]));
 await p.waitForTimeout(200);
-ok(await p.evaluate(id=>document.getElementById('wiz-lien').value===id,id),'duplication : le groupe d\'origine est présélectionné');
+ok(await p.evaluate(id=>{const b=document.querySelector('#wiz-lien .lk-wiz-o.on');return !!b&&b.dataset.v===id},id),'duplication : le groupe d\'origine est présélectionné');
 for(let s=0;s<3;s++)await p.click('#size-picker-confirm');
 await p.waitForTimeout(300);
 ok(await p.evaluate(()=>getUserData().liens[0].comptes.length===5),'copie ajoutée au groupe');
 // 6. Les groupes de l'autre phase ne sont pas proposés
 await p.evaluate(()=>{addAccount();wizState.type='funded';wizState.n=2;wizStep=1;wizApplySize(50000);renderWiz()});
-const opts=await p.evaluate(()=>[...document.querySelectorAll('#wiz-lien option')].map(o=>o.value));
+const opts=await p.evaluate(()=>[...document.querySelectorAll('#wiz-lien .lk-wiz-o')].map(o=>o.dataset.v));
 ok(opts.join()===',nouveau','funded : pas de groupe challenge proposé ('+opts.join('|')+')');
 await p.evaluate(()=>closeSizePicker());
 console.log(errs.length?errs:'NO ERRORS');
