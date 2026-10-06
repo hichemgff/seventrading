@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Construit outils/comparateur/firmes.json, les données de départ du comparateur.
+
+Sources (téléchargées à la main dans un dossier, passé en argument) :
+  eval.csv, funded.csv      les deux CSV publics de mapropfirm.fr
+  sans_promo.json           les prix sans promo (table SANS_PROMO de leur index.min.js)
+  guides.json               les faits relevés dans leurs guides (guides_extract.py)
+  logos/                    les logos PNG (dépôt Tradegrape)
+
+On ne reprend que des faits : prix, règles, plateformes, commissions, pays.
+Ni leurs textes, ni leurs notes, ni leur code d'affiliation « ANT » (le prix
+affiché est alors le prix public, sans code), ni leurs liens d'affiliation.
+
+  python3 outils/comparateur/convertir.py DOSSIER_SOURCES
+"""
+import base64, csv, io, json, re, sys
+from pathlib import Path
+from PIL import Image
+
+SRC = Path(sys.argv[1])
+ICI = Path(__file__).resolve().parent
+RELEVE = '2026-10-06'
+
+FIRMES = {
+  # nom CSV : (id, guide, site officiel, logo, codes officiels [préfixe, code, code25k])
+  'Alpha Futures': ('alpha', 'alpha', 'https://alpha-futures.com/', 'Alpha Futures', [('Alpha Futures', 'ALPHA40', '')]),
+  'Apex Trader Funding': ('apex', 'apex', 'https://apextraderfunding.com/', 'Apex Trading', [('Apex', 'SAVENOW', '')]),
+  'Bulenox': ('bulenox', 'bulenox', 'https://bulenox.com/', 'Bulenox', []),
+  'Funded Futures Network': ('ffn', 'ffn', 'https://www.fundedfuturesnetwork.com/', 'Funded Future Network', []),
+  'Funded Next': ('fundednext', 'fn', 'https://fundednext.com/futures', 'FundedNext',
+                  [('Funded Next Flex', 'FNFLEX', ''), ('Funded Next Rapid', 'RAPID', '')]),
+  'Lucid Trading': ('lucid', 'lucid', 'https://lucidtrading.com/', 'Lucid Trading', []),
+  'My Funded Futures': ('mff', 'mff', 'https://myfundedfutures.com/', 'MyFundedFutures',
+                        [('My Funded Futures Rapid EOD', '', ''), ('My Funded Futures Rapid', 'RAPID', 'RAPID25K')]),
+  'Phidias': ('phidias', 'phidias', 'https://phidiaspropfirm.com/', 'Phidias Propfirm', [('Phidias', 'Q4PUSH', '')]),
+  'Take Profit Trader': ('tpt', 'tpt', 'https://takeprofittrader.com/', 'TakeProfitTrader', [('Take Profit Trader', 'NOFEE40', '')]),
+  'Topstep': ('topstep', 'topstep', 'https://www.topstep.com/', 'TopStep', []),
+  'TradeDay': ('tradeday', 'tradeday', 'https://www.tradeday.com/', 'Tradeday', []),
+  'Tradeify': ('tradeify', 'tradeify', 'https://tradeify.co/', 'Tradeify', []),
+}
+PLATEFORMES = {
+  'Rithmic': ('rithmic', 'Rithmic', True, 'Rithmic'),
+  'Tradovate/NT': ('tradovate', 'Tradovate / NinjaTrader', True, 'Tradovate'),
+  'DxFeed': ('dxfeed', 'dxFeed', True, None),
+  'Wealthcharts': ('wealthcharts', 'WealthCharts', True, 'WealthCharts'),
+  'ProjectX': ('projectx', 'ProjectX', True, None),
+}
+PAYS = {'us': 'États-Unis', 'gb': 'Royaume-Uni', 'gi': 'Gibraltar', 'ae': 'Émirats arabes unis'}
+# Les 3 libellés de mapropfirm ramenés à 4 états.
+ETATS = {'allowed': 'ok', 'partial': 'surveille', 'warning': 'condition', 'forbidden': 'interdit'}
+# L'inactivité varie trop d'une firme à l'autre pour un seul nombre : une phrase courte.
+INACTIVITE = {
+  'Alpha Futures': '10 jours de trading sans activité : compte considéré comme abandonné',
+  'Apex Trader Funding': 'Financé : 2 jours à +50 $ minimum sur chaque période de 30 jours, compte dormant après 15 jours',
+  'Bulenox': 'Financé : au moins un trade tous les 5 jours de bourse, sinon suspension',
+  'Funded Futures Network': 'Au moins 3 jours de trading qualifiants par période glissante de 29 jours',
+  'Funded Next': 'Éval : 7 jours sans trade, compte désactivé · Financé : 30 jours',
+  'Lucid Trading': '30 jours sans activité : compte supprimé',
+  'My Funded Futures': 'Financé : 7 jours calendaires sans activité, compte perdu',
+  'Phidias': "Aucune règle d'inactivité",
+  'Topstep': '30 jours sans trade sur un compte financé : compte fermé',
+  'Take Profit Trader': 'Au moins un trade par semaine, en éval comme en PRO',
+  'TradeDay': '30 jours sans activité : compte fermé',
+  'Tradeify': 'Financé : au moins un trade par semaine',
+}
+SCALP = {
+  'Lucid Trading': 'Max 50 % des profits sur des trades de moins de 5 s',
+  'Funded Futures Network': 'Max 30 % des trades de moins de 5 s',
+  'Take Profit Trader': 'Tout type autorisé', 'Topstep': 'Tout type autorisé', 'Bulenox': 'Tout type autorisé',
+  'Phidias': 'Tout type autorisé', 'My Funded Futures': 'Tout type autorisé',
+  'TradeDay': 'Autorisé, cadre flou', 'Tradeify': 'Max 50 % des trades ou profits de moins de 10 s',
+  'Alpha Futures': 'Pas de trades de moins de 10 ticks et de 2 min', 'Funded Next': 'Max 40 % des profits de moins de 10 s',
+  'Apex Trader Funding': 'Tout type autorisé',
+}
+
+
+def argent(s):
+  """« $1,250 » → 1250 ; « - » ou vide → None."""
+  s = (s or '').strip()
+  if not s or s in ('-', '—'): return None
+  m = re.search(r'-?[\d,]+(?:\.\d+)?', s.replace(' ', ''))
+  return float(m.group(0).replace(',', '')) if m else None
+
+
+def entier(x):
+  return int(x) if x is not None and float(x).is_integer() else x
+
+
+def taille(s):
+  return int(float(s.lower().replace('k', '')) * 1000)
+
+
+def logo(nom, px=72):
+  f = SRC / 'logos' / f'{nom} Logo.png'
+  if not nom or not f.exists(): return ''
+  im = Image.open(f).convert('RGBA')
+  im = im.crop(im.getbbox())
+  c = max(im.size); pad = int(c * .06)
+  fond = Image.new('RGBA', (c + 2 * pad, c + 2 * pad), (0, 0, 0, 0))
+  fond.paste(im, ((c - im.size[0]) // 2 + pad, (c - im.size[1]) // 2 + pad), im)
+  fond = fond.resize((px, px), Image.LANCZOS)
+  b = io.BytesIO(); fond.save(b, 'PNG', optimize=True)
+  return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
+def code_officiel(codes, nom, t):
+  for pre, code, c25 in codes:
+    if nom.startswith(pre): return c25 if (t == 25000 and c25) else code
+  return ''
+
+
+def court(nom, firme):
+  """« TradeDay QuickPay EOD » → « QuickPay EOD » (le nom de la firme est déjà affiché à côté)."""
+  for pre in sorted({firme, firme.split()[0], 'Funded Next', 'My Funded Futures', 'FFN', 'MFF', 'TPT', 'Alpha'}, key=len, reverse=True):
+    if nom.startswith(pre + ' '): return nom[len(pre) + 1:]
+  return nom
+
+
+def plat_ids(s):
+  return [PLATEFORMES[p.strip()][0] for p in s.split(',') if p.strip() in PLATEFORMES]
+
+
+ev = list(csv.DictReader(open(SRC / 'eval.csv', encoding='utf-8')))
+fu = list(csv.DictReader(open(SRC / 'funded.csv', encoding='utf-8')))
+sans = json.load(open(SRC / 'sans_promo.json'))
+guides = json.load(open(SRC / 'guides.json'))
+
+firmes = []
+for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
+  G = guides.get(g, {})
+  lignes = [r for r in ev if r['propfirm'] == nomF]
+  r0 = lignes[0]
+  evals = {}
+  for r in lignes:
+    t = taille(r['accountsize'])
+    prixCsv = argent(r['price'])
+    d = argent(r['discount_percent']) if r['discount_percent'] not in ('-', '') else None
+    base = argent(sans.get(f"{r['name']}|{r['accountsize']}"))
+    promo = code = remise = fin = None
+    if r['code'] == 'ANT' or not d:
+      # Prix public : on ne garde pas une remise qui passe par leur code.
+      prix = base or (round(prixCsv / (1 - d / 100), 2) if (d and prixCsv) else prixCsv)
+    else:
+      prix = base or (round(prixCsv / (1 - d / 100), 2) if prixCsv else None)
+      promo = prixCsv
+      code = code_officiel(codes, r['name'], t)
+      remise = r['discount_percent'].strip()
+      fin = '' if r['promo_end_date'] in ('-', 'pas connue') else r['promo_end_date']
+    dd = r['drawdown'].split(' - ')
+    ddType = dd[0].strip().upper()
+    cons = r['days'].strip()
+    m = re.match(r'(\d+)%(?:\s*-\s*(\d+))?', cons)
+    ligne = {
+      't': t, 'prix': entier(prix), 'promo': entier(promo), 'code': code or '', 'remise': remise or '', 'fin': fin or '',
+      'activation': None if r['activation'].strip() == '-' else entier(float(r['activation'])),
+      'ddType': ddType, 'dd': entier(argent(dd[1]) if len(dd) > 1 else None),
+      'objectif': entier(argent(r['target'])),
+      'constance': (int(m.group(1)) if m else None), 'jours': (int(m.group(2)) if m and m.group(2) else None),
+      'dll': entier(argent(r['dll'])), 'sizing': r['sizing'].strip(),
+      'licence': re.sub(r'^Licence fournie\s*:\s*', '', r['free'].strip()),
+      'plateformes': plat_ids(r['platform']), 'comptesMax': int(r['maxaccounts'] or 0) or None,
+      'bonds': r['bonds'].strip().lower() == 'yes',
+    }
+    p = evals.setdefault(r['name'], {'id': re.sub(r'[^a-z0-9]+', '-', court(r['name'], nomF).lower()).strip('-'),
+                                       'nom': court(r['name'], nomF),
+                                       'type': 'direct' if r['accounttype'].strip().lower() == 'direct' else 'eval',
+                                       'note': None, 'avis': '', 'tailles': []})
+    if any(x['t'] == t for x in p['tailles']):
+      ligne['variante'] = 'bis'
+    p['tailles'].append(ligne)
+
+  fin_ = {}
+  for r in (x for x in fu if x['propfirm'] == nomF):
+    dd = r['drawdown_funded'].split(' - ')
+    p = fin_.setdefault(r['account_type'], {'id': re.sub(r'[^a-z0-9]+', '-', court(r['account_type'], nomF).lower()).strip('-'),
+                                             'nom': court(r['account_type'], nomF), 'tailles': []})
+    p['tailles'].append({
+      't': taille(r['account_size']), 'coherence': r['coherence_funded'], 'buffer': r['buffer'],
+      'dll': r['dll_funded'], 'sizing': r['sizing_funded_different'], 'frequence': r['days_between_payouts'],
+      'ddType': {'TRAILING': 'TRAIL'}.get(dd[0].strip().upper(), dd[0].strip().upper()),
+      'dd': entier(argent(dd[1]) if len(dd) > 1 else None),
+      'split': r['profit_split'], 'modele': r['payout_model'], 'cap': r['payout_cap'],
+      'news': r['news_funded_restricted'],
+    })
+
+  # Commissions : la première grille de la section (Apex en a une par plateforme).
+  comm, vus = [], set()
+  CLASSES = re.compile(r'Indices|Énergie|Métaux|Obligations|Devises|Agricoles|Crypto|EUREX|NKD|Taux|Contrats|Z[FNB] |UB ', re.I)
+  for lab, val, sub in G.get('cards', []):
+    if CLASSES.search(lab) and val.startswith('$'):
+      if lab in vus: break
+      vus.add(lab); comm.append({'c': lab, 'p': argent(val), 's': sub})
+  styles = []
+  for lab, etat, txt in G.get('styles', []):
+    styles.append({'l': lab, 's': ETATS.get(etat, 'surveille'), 't': txt})
+  def num(rx, s):
+    m = re.search(rx, s or ''); return int(m.group(1)) if m else None
+  hor = re.search(r'flat avant (\d{1,2}h\d{2})', G.get('horaires', ''))
+  multi = re.search(r'Comptes (?:financés )?simultanés (.*?) Chez', G.get('multi', ''))
+  support = []
+  for lab, u in G.get('support', []):
+    if re.search(r'via=|ref=|/ref/|a_aid=|/aff/', u): u = site
+    lab = re.split(r' (?=Sur le|Serveur|Base de|Centre|Questions|Seul canal|bulenox\.com)', lab)[0]
+    if not any(s['u'] == u and s['l'] == lab for s in support): support.append({'l': lab, 'u': u})
+  meta = G.get('meta', ['us', ''])
+  tp = G.get('tp') or {}
+  firmes.append({
+    'id': fid, 'nom': nomF, 'publie': True, 'ordre': ordre, 'logo': logo(lg),
+    'pays': meta[0].upper(), 'paysNom': PAYS.get(meta[0], meta[1].split('·')[0].strip()),
+    'annee': int(r0['year']) if r0['year'].isdigit() else None,
+    'site': site, 'lien': '', 'faq': r0['faq'].strip(), 'support': support,
+    'trust': {'note': tp.get('note'), 'avis': tp.get('avis'), 'url': tp.get('url', '')},
+    'scalping': SCALP.get(nomF, ''), 'styles': styles,
+    'comptesMax': (multi.group(1).strip() if multi else '') or next((v for l, v, _ in G.get('cards', []) if l == 'Comptes max'), ''),
+    'inactivite': INACTIVITE.get(nomF, ''),
+    'flat': hor.group(1) if hor else '',
+    'commissions': comm, 'paysInterdits': G.get('pays', []),
+    'guide': {'intro': '', 'pour': [], 'contre': [], 'pourQui': '', 'majs': [], 'faq': []},
+    'majLe': RELEVE, 'source': 'Données relevées le 6 octobre 2026 (source : mapropfirm.fr).',
+    'evals': list(evals.values()), 'finances': list(fin_.values()),
+  })
+
+plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for _, (pid, nom, flux, lg) in PLATEFORMES.items()}
+out = {'version': 1, 'releve': RELEVE, 'plateformes': plat, 'firmes': firmes}
+(ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
+n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])
+print(f'{len(firmes)} firmes · {n_e} comptes en éval · {n_f} en financé · {(ICI / "firmes.json").stat().st_size // 1024} Ko')

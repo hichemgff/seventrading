@@ -99,6 +99,44 @@ match /prive/{uid} {
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
 
+## Le comparateur de prop firms (menu Trading → Comparateur)
+
+- Vue `comparateur` : onglets **Éval / Financé**, filtres en menus avec compteurs,
+  presets, tri, lignes dépliables, mode **Comparer** (4 comptes A-D, fenêtre
+  côte à côte), et **Guides** : une page par firme façon mapropfirm.fr (10
+  sections, sommaire suivi), construite depuis les données ; les textes
+  (présentation, points forts/faibles, à qui, FAQ, mises à jour) s'écrivent
+  dans l'admin, sinon un texte factuel est généré.
+- Admin → onglet **« Prop firms du comparateur »** : liste, fiche éditable
+  (infos, promo & liens, règles & styles, textes du guide, grilles des
+  formules d'évaluation et financées, historique), import/export JSON.
+- Données : `firmes/{id}` (une fiche par firme : `evals[]` et `finances[]`,
+  chacune avec `tailles[]`), `firmes/_meta` (plateformes), `firmesHisto/{auto}`
+  (copie à chaque enregistrement). Tant que Firestore est vide ou refuse la
+  lecture, le comparateur affiche les données de départ intégrées (`CPF_DEPART`).
+  Le premier enregistrement admin publie d'abord toutes les données de départ.
+- Prix : `prix` = prix public, `promo` = prix avec un **code officiel** de la
+  firme (`code`, `remise`, `fin` jj/mm ; une promo échue disparaît seule). Jamais
+  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation.
+  Les notes /10 sont celles de l'admin (vides au départ).
+- **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
+  `cpf-admin.js`, `firmes.json`). Après modification :
+  `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`
+  dans `index.html` ; ne pas éditer ces blocs à la main). `convertir.py`
+  régénère `firmes.json` depuis un relevé de mapropfirm.fr (CSV publics +
+  `releve_guides.py` pour les faits des guides).
+- Règles Firestore attendues :
+
+```
+match /firmes/{id} {
+  allow read: if request.auth != null;
+  allow write: if request.auth != null && request.auth.token.email == 'hichemgff@gmail.com';
+}
+match /firmesHisto/{id} {
+  allow read, write: if request.auth != null && request.auth.token.email == 'hichemgff@gmail.com';
+}
+```
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -114,6 +152,7 @@ node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
+node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;
