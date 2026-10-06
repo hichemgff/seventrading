@@ -24,6 +24,11 @@ await p.evaluate(()=>{
     const jours={};for(let d=0;d<30;d++)if((d+i)%(1+i%4)===0&&d>=(i===3?20:0))jours[j(d)]=true;
     db['presence/'+uid]={email:ps.toLowerCase()+'@exemple.fr',creeLe:j(2+i*6),vuLe:Object.keys(jours)[0]||j(40),jours};
   });
+  // Trois vieux documents sans e-mail ni pseudo ni visite, dont un avec un compte de trading
+  db['users/x1']={onboarded:false,accounts:{}};db['users/x2']={onboarded:true,accounts:{'Apex 9':{propFirm:'Apex',phase:'challenge',state:'active'}}};db['users/x3']={};
+  db['public/x1']={visible:false};db['partage/x2']={jours:{}};
+  // Un sans e-mail avec pseudo, un sans e-mail mais vu aujourd'hui : on les garde
+  db['users/y1']={accounts:{},social:{pseudo:'Garde'}};db['users/y2']={accounts:{}};db['presence/y2']={creeLe:j(1),vuLe:j(0),jours:{[j(0)]:true}};
   for(let k=0;k<6;k++)db['posts/p'+k]={uid:'u'+k,pseudo:pseudos[k],texte:['Belle séance ce matin sur NQ','Payout reçu de chez Apex !','Je reprends après une semaine off','Discipline avant tout','Mon plan pour la semaine','Spam spam spam'][k],cree:Date.now()-k*36e5*20,votes:{u1:1,u2:1},nCom:k};
   db['reports/r1']={pid:'p5',uid:'u2',raison:'Contenu publicitaire',cree:Date.now()-36e5};
   for(let d=0;d<20;d++)db['evenements/'+j(d)]={vue:{comparateur:3+d%5},guide:{apex:d%4,topstep:d%3,lucid:1},code:{apex:d%2,tradeify:1},site:{topstep:d%3},cmp:{n:d%2}};
@@ -61,6 +66,12 @@ const b=p.locator('#adm-plus svg.adm-ch g >> nth=-1'); if(await b.count()){await
 await p.evaluate(()=>cpfAdmOnglet('comptes')); await p.waitForTimeout(400);
 console.log('membres :',await p.evaluate(()=>document.querySelectorAll('#admin-host .adm2-ligne, #admin-host [onclick^="adminOuvrir"]').length+' lignes · débord='+(document.documentElement.scrollWidth>innerWidth)));
 await shot('2-membres');
+console.log('sans e-mail :',await p.evaluate(()=>adminSansEmail().map(u=>u.uid).join(',')));
+await p.click('#admin-host .adm2-orph button'); await p.waitForTimeout(300); await shot('2b-sans-email');
+await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(200);
+console.log('sans le mot :',await p.evaluate(()=>document.querySelector('.cpf-dlg .cpf-dlg-err').textContent));
+await p.fill('.cpf-dlg input[data-k=mot]','supprimer'); await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(500);
+console.log('après suppression :',await p.evaluate(()=>({restants:Object.keys(__db).filter(k=>/\/(x\d|y\d)$/.test(k)).join(','),carte:!!document.querySelector('#admin-host .adm2-orph'),membres:adminListe.length})));
 await p.evaluate(()=>cpfAdmOnglet('pf')); await p.waitForTimeout(400);
 console.log('prop firms :',await p.evaluate(()=>admStatsFirmes().map(s=>s.nom+' '+s.comptes+'c '+(s.reussite==null?'—':s.reussite+'%')).join(' | ')));
 await shot('3-propfirms');

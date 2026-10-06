@@ -14,7 +14,7 @@ function cpfAdmOnglet(o){
   if(a)a.style.display=o==='comptes'?'':'none';
   if(c)c.style.display=o==='firmes'?'':'none';
   if(x)x.style.display=(o!=='comptes'&&o!=='firmes')?'':'none';
-  if(o==='comptes'&&typeof renderAdmin==='function')renderAdmin();
+  if(o==='comptes'&&typeof renderAdmin==='function'){renderAdmin();if(typeof admCharger==='function'&&!adm.charge)admCharger()}
   else if(o==='firmes')cpfAdmRender();
   else if(typeof admRender==='function')admRender();
 }

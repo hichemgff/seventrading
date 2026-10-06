@@ -20485,6 +20485,46 @@ function adminFiltrer(L){
     payouts:function(u){return -adminResumeCompte(u.data).payouts}}[adminTri];
   return r.sort(function(a,b){const x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
 }
+/* Les comptes sans e-mail : un document users/{uid} sans __email, sans pseudo
+   et sans visite enregistrée. Depuis que chaque connexion inscrit l'e-mail
+   (__email) et la visite (presence), ce sont des documents restés d'anciens
+   comptes qui ne se sont plus connectés, ou dont la connexion a été supprimée. */
+function adminSansEmail(){
+  const P=(typeof adm!=='undefined'&&adm.d)?adm.d.presence:null;
+  if(!P)return [];
+  return (adminListe||[]).filter(function(u){return adminIdentite(u).anonyme&&!P[u.uid]&&!(currentUser&&u.uid===currentUser.uid)});
+}
+function adminSansEmailHTML(){
+  const L=adminSansEmail(); if(!L.length)return '';
+  const avec=L.filter(function(u){return adminResumeCompte(u.data).n}).length;
+  return '<section class="settings-section pf-sec adm2-orph" data-casse="non"><div class="settings-section-title">'+L.length+' compte'+(L.length>1?'s':'')+' sans e-mail</div>'
+    +'<p class="cpf-adm-n">Ni e-mail, ni pseudo, ni connexion enregistrée : d’anciens documents de comptes qui ne se sont plus connectés depuis que l’e-mail est enregistré à chaque connexion, ou dont l’identifiant a été supprimé.'
+    +(avec?' <b>'+avec+' d’entre eux contiennent des comptes de trading.</b>':' Aucun ne contient de compte de trading.')+'</p>'
+    +'<div class="pf-pied"><button type="button" class="settings-btn cpf-danger" onclick="adminSupprimerSansEmail()">Supprimer '+(L.length>1?'ces '+L.length+' comptes':'ce compte')+'</button></div></section>';
+}
+async function adminSupprimerSansEmail(){
+  const L=adminSansEmail(); if(!L.length)return;
+  const detail=L.map(function(u){const R=adminResumeCompte(u.data);return u.uid.slice(0,8)+'… ('+(R.n?R.n+' compte'+(R.n>1?'s':'')+' de trading':'vide')+')'}).join(', ');
+  const ok=await cpfDialogue({titre:'Supprimer '+L.length+' compte'+(L.length>1?'s':'')+' sans e-mail ?',
+    texte:'Leurs données Minotor (document du membre, profil public et séances partagées) seront effacées définitivement : '+detail+'. Cette action est irréversible.',
+    champs:[{k:'mot',l:'Pour confirmer, écris SUPPRIMER',ph:'SUPPRIMER'}],
+    verifier:function(v){return v.mot.toUpperCase()==='SUPPRIMER'?'':'Écris SUPPRIMER pour confirmer.'},
+    ok:'Supprimer définitivement',danger:true});
+  if(!ok)return;
+  const F=window.fbFns, db=window.fbDb; let n=0; const echecs=[];
+  for(const u of L){
+    try{
+      await F.deleteDoc(F.doc(db,'users',u.uid));
+      for(const c of ['public','partage']){try{await F.deleteDoc(F.doc(db,c,u.uid))}catch(_){}}
+      n++; adminListe=adminListe.filter(function(x){return x.uid!==u.uid});
+      if(adminOuvert===u.uid)adminOuvert=null;
+    }catch(e){echecs.push((e&&e.code)||(e&&e.message)||'erreur')}
+  }
+  renderAdmin();
+  if(echecs.length)cpfDialogue({titre:echecs.length+' suppression'+(echecs.length>1?'s':'')+' refusée'+(echecs.length>1?'s':''),
+    texte:n+' compte'+(n>1?'s':'')+' supprimé'+(n>1?'s':'')+'. Firestore a refusé les autres ('+echecs[0]+').',ok:'Fermer',seul:true});
+  else if(typeof sfToast==='function')sfToast(n+' compte'+(n>1?'s':'')+' supprimé'+(n>1?'s':''));
+}
 var adminQT=0;
 function adminChercher(v){adminQ=v;clearTimeout(adminQT);adminQT=setTimeout(function(){
   const a=document.activeElement,pos=a&&a.selectionStart;renderAdmin();
@@ -20532,6 +20572,7 @@ function renderAdmin(){
         const n=adminFiltre===f[0];return '<button type="button" class="cpf-chip'+(n?' on':'')+'" onclick="adminFiltre=\''+f[0]+'\';renderAdmin()">'+f[1]+'</button>'}).join('')
         +'<button type="button" class="settings-btn adm2-csv" onclick="admCsvMembres()">Exporter (CSV)</button></div>'
     +'</section>'
+    +adminSansEmailHTML()
     +(detail?adminFicheHTML(detail):'')
     +'<section class="settings-section pf-sec adm2-liste" data-casse="non"><div class="settings-section-title">Membres <span class="adm2-nb">'+vus.length+(vus.length!==L.length?' / '+L.length:'')+'</span></div>'
       +'<div class="adm2-th"><span></span><span>Membre</span><span>Comptes</span><span>Actifs · passés · cramés</span><span>Payouts</span><span>Net réel</span><span>Espaces</span><span></span></div>'
@@ -33700,7 +33741,7 @@ function cpfAdmOnglet(o){
   if(a)a.style.display=o==='comptes'?'':'none';
   if(c)c.style.display=o==='firmes'?'':'none';
   if(x)x.style.display=(o!=='comptes'&&o!=='firmes')?'':'none';
-  if(o==='comptes'&&typeof renderAdmin==='function')renderAdmin();
+  if(o==='comptes'&&typeof renderAdmin==='function'){renderAdmin();if(typeof admCharger==='function'&&!adm.charge)admCharger()}
   else if(o==='firmes')cpfAdmRender();
   else if(typeof admRender==='function')admRender();
 }
