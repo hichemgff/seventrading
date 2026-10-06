@@ -18,16 +18,16 @@ await shot('2-liste'); await p.evaluate(()=>{v7Vue('cartes');openPhase('funded')
 // L'assistant de création : le menu des prop firms
 await p.evaluate(()=>{addAccount()}); await p.waitForTimeout(400);
 await p.evaluate(()=>{wizState.size=50000;wizStep=1;renderWiz()}); await p.waitForTimeout(400);
-console.log('menu assistant :',await p.evaluate(()=>{const b=document.querySelector('#wiz-firm+button.jd-cf');return b?'bouton '+b.textContent.trim()+' · select caché '+(getComputedStyle(document.getElementById('wiz-firm')).display==='none'):'absent'}));
-await p.click('#wiz-firm + button.jd-cf'); await p.waitForTimeout(300);
-console.log('liste :',await p.evaluate(()=>[...document.querySelectorAll('#jd-cf-pop button')].map(b=>(b.querySelector('img')?'🖼':'·')+b.textContent).join(' ')));
+console.log('menu assistant :',await p.evaluate(()=>document.getElementById('wiz-firm').classList.contains('jd-sel')?'liste maison':'natif'));
+await p.click('#wiz-firm'); await p.waitForTimeout(300);
+console.log('liste :',await p.evaluate(()=>[...document.querySelectorAll('.jd-cf-pop button')].map(b=>(b.querySelector('img')?'🖼':'·')+b.textContent.replace('✓','')).join(' ')));
 await shot('3-menu-assistant');
-await p.click('#jd-cf-pop button:has-text("Tradeify")'); await p.waitForTimeout(300);
-console.log('choisi :',await p.evaluate(()=>document.getElementById('wiz-firm').value+' · bouton '+document.querySelector('#wiz-firm+button.jd-cf').textContent.trim()));
+await p.click('.jd-cf-pop button:has-text("Tradeify")'); await p.waitForTimeout(300);
+console.log('choisi :',await p.evaluate(()=>{const s=document.getElementById('wiz-firm');return s.value+' · logo '+s.classList.contains('jd-sel-logo')}));
 await p.keyboard.press('Escape'); await p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active').forEach(m=>m.classList.remove('active'))});
 // La fiche d'un compte : le réglage de prop firm
 await p.evaluate(()=>{openModal(Object.keys(getUserData().accounts)[0])}); await p.waitForTimeout(600);
-console.log('réglage fiche :',await p.evaluate(()=>{const b=document.querySelector('#modal-propfirm+button.jd-cf');return b?b.textContent.trim():'absent'}));
+console.log('réglage fiche :',await p.evaluate(()=>{const s=document.getElementById('modal-propfirm');return s.value+' · logo '+s.classList.contains('jd-sel-logo')}));
 await p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active').forEach(m=>m.classList.remove('active'));if(typeof closeModal==='function')try{closeModal()}catch(e){}});
 for(const v of ['compta-global','stats','objectifs']){
   await p.evaluate(v=>{try{switchView(v)}catch(e){}},v); await p.waitForTimeout(700);

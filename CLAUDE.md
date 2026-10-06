@@ -138,7 +138,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v9.css`, `v2-body.js` … `v7.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v10.css`, `v2-body.js` … `v7.js`, `v10.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -240,9 +240,19 @@ match /evenements/{jour} {
 trouvent le logo du comparateur pour un nom saisi n'importe comment ; dans
 `index.html`, passer par `fNom()` / `fLogo()` (texte seul si le module n'est pas
 chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
-cartes, vue liste, fiche) affiche le logo. Les `<select>` de prop firm marqués
-`data-jd-firme` deviennent une liste maison avec logos (`jdChoixFirme`, le
-select reste caché et garde valeur et événements).
+cartes, vue liste, fiche) affiche le logo.
+
+### Aucun menu déroulant natif (`outils/design/v10.js` et `v10.css`)
+
+**Tous** les `<select>` du site (même dessinés plus tard par `innerHTML`) gardent
+leur place, leur valeur et leurs événements, mais prennent l'habit de la maison
+(`select.jd-sel`) et ouvrent la liste maison `.jd-cf-pop` : le `mousedown` natif
+est bloqué, au doigt (`pointer:coarse`) le select ne prend pas le geste et le
+document retrouve celui qui est sous le doigt, au clavier flèches = option
+voisine, Espace/Entrée = la liste, Échap = ferme. Un select `data-jd-firme`
+montre le logo de la firme (fermé et dans la liste). Les champs `<input list>`
+perdent leur `datalist` native au profit de la même liste (logos pour
+`propfirm-list`). Écrire un `<select>` normal suffit ; `data-natif` l'exclut.
 
 ### Propfirms ← comparateur
 
@@ -279,6 +289,7 @@ node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
+node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 
