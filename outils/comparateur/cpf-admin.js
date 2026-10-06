@@ -123,7 +123,7 @@ function cpfAdmEcartsReleve(){
   var C=['prix','promo','code','codeCache','remise','fin'], R=[];
   (cpf.d&&cpf.d.firmes||[]).forEach(function(f){
     var d=CPF_DEPART.firmes.find(function(x){return x.id===f.id}); if(!d)return;
-    var codesD={};(d.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(l.code)codesD[l.code]=1})});
+    var codesD={};(d.codesReleve||[]).forEach(function(c){codesD[c]=1});(d.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(l.code)codesD[l.code]=1})});
     var n=0, copie=cpfAdmCopie(f);
     (copie.evals||[]).forEach(function(p){
       var pd=(d.evals||[]).find(function(x){return x.id===p.id}); if(!pd)return;

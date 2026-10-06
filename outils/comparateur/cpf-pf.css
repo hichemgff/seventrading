@@ -39,3 +39,31 @@ html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;
   #sim-cat .sim-f-lien{white-space:normal;height:auto;padding:4px 10px;max-width:100%}
   .cpf-dlg .cpf-pf-ps{grid-template-columns:1fr 1fr}
 }
+
+/* ═══ Logos des firmes partout, et le menu de choix maison ═══ */
+.jd-flogo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:6px;overflow:hidden;
+  background:#0d0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);vertical-align:-5px}
+.jd-flogo img{width:100%;height:100%;object-fit:contain;padding:2px;display:block}
+.jd-flogo.vide{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.jd-flogo.sm{width:16px;height:16px;border-radius:4px;vertical-align:-3px}
+.jd-flogo.sm img{padding:1px}
+.jd-fnom{display:inline-flex;align-items:center;gap:7px;min-width:0}
+select.jd-cf-cache{display:none!important}
+button.jd-cf{display:inline-flex!important;align-items:center;gap:9px;cursor:pointer;text-align:left;font:inherit;line-height:1.2;min-height:36px}
+button.jd-cf .jd-cf-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.jd-cf svg{width:14px;height:14px;flex:0 0 auto;opacity:.6}
+button.jd-cf:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:2px}
+.jd-cf-pop{position:fixed;z-index:10050;max-height:320px;overflow:auto;padding:6px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(14,14,16,.96);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -12px rgba(0,0,0,.85)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.jd-cf-pop button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;
+  font-family:var(--v-sans,'Geist',sans-serif);font-size:13.5px;color:var(--v-ink,#ededed)}
+.jd-cf-pop button:hover,.jd-cf-pop button:focus-visible{background:rgba(255,255,255,.07)}
+.jd-cf-pop button.on{background:rgba(212,175,55,.14);color:var(--v-gold-lit,#E9C75F)}
+.jd-flogo.ml{margin-right:6px}
+.jd-fin{display:flex;align-items:center;gap:6px}
+.jd-fin .cell-in{flex:1;min-width:0}
+.goal-split-row .jd-fnom,.st-c-h .jd-fnom{gap:6px}
+.sv-clubs span.logo{background:#0d0d0f!important;overflow:hidden}
+.sv-clubs span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
+.sv-clubs span.logo .jd-flogo img{padding:18%}

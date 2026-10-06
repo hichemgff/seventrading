@@ -143,3 +143,89 @@ async function cpfPfPerso(){
     d.catalogue[k]={nom:r.nom,gamme:r.gamme,recurrent:false,remise:0,tva:0,note:'',offres:[offreVide()],cpf:false};
   });
 }
+
+/* ═══ LES LOGOS DES FIRMES PARTOUT ═══
+   jdFirmeLogo(nom) : le logo du comparateur pour un nom saisi n'importe comment
+   (« Top Step », « TAKEPROFITTRADER »…), ou '' si la firme est inconnue. */
+var cpfPfLogos={};
+function jdFirmeLogo(nom){
+  var k=cpfPfNorm(nom); if(!k)return '';
+  if(k in cpfPfLogos)return cpfPfLogos[k];
+  var f=null;try{f=cpfPfTrouver(nom)}catch(e){}
+  return cpfPfLogos[k]=(f&&f.logo)||'';
+}
+// Les logos changent quand l'admin publie : on oublie le cache à chaque chargement.
+(function(){var o=window.cpfCharger;if(typeof o!=='function')return;window.cpfCharger=async function(){var r=await o.apply(this,arguments);cpfPfLogos={};return r}})();
+function jdLogoHTML(nom,cls){
+  var L=jdFirmeLogo(nom);
+  return L?'<span class="jd-flogo'+(cls?' '+cls:'')+'"><img src="'+esc(L)+'" alt="" loading="lazy"></span>':'';
+}
+
+/* ─── Les menus de choix de prop firm : une liste maison, logo devant chaque firme ───
+   Le <select> reste dans la page (valeur, événements, code existant inchangés) mais
+   caché ; un bouton le remplace à l'écran. Marqués data-jd-firme, ils sont pris en
+   charge à leur apparition, même dessinés plus tard par innerHTML. */
+function jdChoixFirme(sel){
+  if(!sel||sel.tagName!=='SELECT')return;
+  var b=sel._jdcf;
+  if(!b){
+    b=document.createElement('button'); b.type='button'; b.className='jd-cf '+(sel.className||'');
+    b.setAttribute('aria-haspopup','listbox');
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();jdChoixOuvrir(sel)};
+    sel.insertAdjacentElement('afterend',b); sel._jdcf=b; sel.classList.add('jd-cf-cache');
+    // Une valeur posée par le code (el.value = …) met aussi le bouton à jour.
+    ['value','selectedIndex'].forEach(function(p){
+      var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,p);
+      try{Object.defineProperty(sel,p,{configurable:true,get:function(){return d.get.call(this)},set:function(v){d.set.call(this,v);jdChoixMaj(sel)}})}catch(e){}
+    });
+    new MutationObserver(function(){jdChoixMaj(sel)}).observe(sel,{childList:true,subtree:true,attributes:true});
+    sel.addEventListener('change',function(){jdChoixMaj(sel)});
+  }
+  jdChoixMaj(sel);
+}
+function jdChoixMaj(sel){
+  var b=sel._jdcf; if(!b)return;
+  var o=sel.options[sel.selectedIndex], t=o?o.text:'';
+  b.innerHTML=(jdLogoHTML(t)||'<span class="jd-flogo vide"></span>')+'<span class="jd-cf-t">'+esc(t||'—')+'</span>'
+    +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.disabled=sel.disabled;
+}
+function jdChoixFermer(){var m=document.getElementById('jd-cf-pop');if(m)m.remove();document.removeEventListener('keydown',jdChoixClavier,true)}
+function jdChoixClavier(e){
+  var m=document.getElementById('jd-cf-pop'); if(!m)return;
+  var L=[].slice.call(m.querySelectorAll('button')), i=L.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();var s=m._sel;jdChoixFermer();if(s&&s._jdcf)s._jdcf.focus()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length];if(n)n.focus()}
+}
+function jdChoixOuvrir(sel){
+  jdChoixFermer();
+  var b=sel._jdcf, r=b.getBoundingClientRect();
+  var m=document.createElement('div'); m.id='jd-cf-pop'; m.className='jd-cf-pop'; m.setAttribute('role','listbox'); m.setAttribute('data-casse','non'); m._sel=sel;
+  m.innerHTML=[].map.call(sel.options,function(o,i){
+    return '<button type="button" role="option" data-i="'+i+'" aria-selected="'+(i===sel.selectedIndex)+'"'+(i===sel.selectedIndex?' class="on"':'')+'>'
+      +(jdLogoHTML(o.text)||'<span class="jd-flogo vide"></span>')+'<span>'+esc(o.text||'—')+'</span></button>';
+  }).join('');
+  document.body.appendChild(m);
+  var h=Math.min(m.scrollHeight,320), bas=innerHeight-r.bottom-8;
+  m.style.minWidth=Math.max(200,r.width)+'px';
+  m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';
+  m.style.top=(bas>=h||bas>r.top?r.bottom+6:r.top-h-6)+'px';
+  m.addEventListener('click',function(e){
+    var x=e.target.closest('button[data-i]'); if(!x)return;
+    var i=+x.dataset.i; jdChoixFermer();
+    if(i!==sel.selectedIndex){sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+    b.focus();
+  });
+  document.addEventListener('keydown',jdChoixClavier,true);
+  var on=m.querySelector('.on')||m.querySelector('button'); if(on){on.focus({preventScroll:true});on.scrollIntoView({block:'nearest'})}
+}
+document.addEventListener('mousedown',function(e){var m=document.getElementById('jd-cf-pop');if(m&&!m.contains(e.target)&&!(m._sel&&m._sel._jdcf&&m._sel._jdcf.contains(e.target)))jdChoixFermer()},true);
+window.addEventListener('scroll',function(e){var m=document.getElementById('jd-cf-pop');if(m&&!m.contains(e.target))jdChoixFermer()},true);
+window.addEventListener('resize',jdChoixFermer);
+(function(){
+  function tous(r){(r.querySelectorAll?r:document).querySelectorAll('select[data-jd-firme]').forEach(jdChoixFirme)}
+  function go(){tous(document);new MutationObserver(function(M){M.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.matches&&n.matches('select[data-jd-firme]'))jdChoixFirme(n);else if(n.querySelector&&n.querySelector('select[data-jd-firme]'))tous(n)})})}).observe(document.body,{childList:true,subtree:true})}
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+/* Le nom d'une firme précédé de son logo (texte seul si la firme est inconnue). */
+function jdNomFirme(nom,cls){var L=jdLogoHTML(nom,cls||'sm');return L?'<span class="jd-fnom">'+L+'<span>'+esc(nom)+'</span></span>':esc(nom)}

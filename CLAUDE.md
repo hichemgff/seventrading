@@ -206,6 +206,16 @@ match /evenements/{jour} {
 }
 ```
 
+### Les logos des prop firms partout
+
+`jdFirmeLogo(nom)` / `jdLogoHTML(nom,cls)` / `jdNomFirme(nom)` (dans `cpf-pf.js`)
+trouvent le logo du comparateur pour un nom saisi n'importe comment ; dans
+`index.html`, passer par `fNom()` / `fLogo()` (texte seul si le module n'est pas
+chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
+cartes, vue liste, fiche) affiche le logo. Les `<select>` de prop firm marqués
+`data-jd-firme` deviennent une liste maison avec logos (`jdChoixFirme`, le
+select reste caché et garde valeur et événements).
+
 ### Propfirms ← comparateur
 
 La page Propfirms (vue `sim`, catalogue `data.catalogue` propre à chaque membre)
@@ -237,6 +247,7 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
+node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 

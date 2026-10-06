@@ -20,23 +20,27 @@ from PIL import Image
 SRC = Path(sys.argv[1])
 ICI = Path(__file__).resolve().parent
 RELEVE = '2026-10-06'
+# Les codes des relevés précédents : à l'application d'un nouveau relevé dans
+# l'admin, ils sont remplacés (un code absent de cette liste est un code saisi
+# dans l'admin, et sa promo est gardée).
+ANCIENS_CODES = {'mff': ['RAPID', 'RAPID25K']}
 
 FIRMES = {
   # nom CSV : (id, guide, site officiel, logo, codes officiels [préfixe, code, code25k])
   'Alpha Futures': ('alpha', 'alpha', 'https://alpha-futures.com/', 'Alpha Futures', [('Alpha Futures', 'ALPHA40', '')]),
   'Apex Trader Funding': ('apex', 'apex', 'https://apextraderfunding.com/', 'Apex Trading', [('Apex', 'SAVENOW', '')]),
-  'Bulenox': ('bulenox', 'bulenox', 'https://bulenox.com/', 'Bulenox', []),
-  'Funded Futures Network': ('ffn', 'ffn', 'https://www.fundedfuturesnetwork.com/', 'Funded Future Network', []),
+  'Bulenox': ('bulenox', 'bulenox', 'https://bulenox.com/', 'Bulenox', [('Bulenox', 'BULENOX', '')]),
+  'Funded Futures Network': ('ffn', 'ffn', 'https://www.fundedfuturesnetwork.com/', 'Funded Future Network', [('Funded Futures Network', 'KSWART', ''), ('FFN', 'KSWART', '')]),
   'Funded Next': ('fundednext', 'fn', 'https://fundednext.com/futures', 'FundedNext',
                   [('Funded Next Flex', 'FNFLEX', ''), ('Funded Next Rapid', 'RAPID', '')]),
   'Lucid Trading': ('lucid', 'lucid', 'https://lucidtrading.com/', 'Lucid Trading', [('Lucid', 'VAULT', '')]),
   'My Funded Futures': ('mff', 'mff', 'https://myfundedfutures.com/', 'MyFundedFutures',
-                        [('My Funded Futures Rapid EOD', '', ''), ('My Funded Futures Rapid', 'RAPID', 'RAPID25K')]),
+                        [('My Funded Futures', 'CLUB', '')]),
   'Phidias': ('phidias', 'phidias', 'https://phidiaspropfirm.com/', 'Phidias Propfirm', [('Phidias', 'Q4PUSH', '')]),
   'Take Profit Trader': ('tpt', 'tpt', 'https://takeprofittrader.com/', 'TakeProfitTrader', [('Take Profit Trader', 'NOFEE40', '')]),
   'Topstep': ('topstep', 'topstep', 'https://www.topstep.com/', 'TopStep', []),
   'TradeDay': ('tradeday', 'tradeday', 'https://www.tradeday.com/', 'Tradeday', [('TradeDay', 'FLASH', '')]),
-  'Tradeify': ('tradeify', 'tradeify', 'https://tradeify.co/', 'Tradeify', []),
+  'Tradeify': ('tradeify', 'tradeify', 'https://tradeify.co/', 'Tradeify', [('Tradeify', 'GEMS', '')]),
 }
 PLATEFORMES = {
   'Rithmic': ('rithmic', 'Rithmic', True, 'Rithmic'),
@@ -231,6 +235,7 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
     'flat': hor.group(1) if hor else '',
     'commissions': comm, 'paysInterdits': G.get('pays', []),
     'guide': {'intro': '', 'pour': [], 'contre': [], 'pourQui': '', 'majs': [], 'faq': []},
+    'codesReleve': sorted({l['code'] for p in evals.values() for l in p['tailles'] if l['code']} | set(ANCIENS_CODES.get(fid, []))),
     'majLe': RELEVE, 'source': 'Données relevées le 6 octobre 2026 (source : mapropfirm.fr).',
     'evals': list(evals.values()), 'finances': list(fin_.values()),
   })
@@ -239,7 +244,7 @@ plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for 
 # Nom de pays → code ISO, pour les drapeaux des pays exclus.
 drapeaux = {}
 for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
-out = {'version': 1, 'releve': RELEVE, 'releveV': 2, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
+out = {'version': 1, 'releve': RELEVE, 'releveV': 6, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
 (ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
 n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])
