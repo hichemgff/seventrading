@@ -59,6 +59,19 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
+  (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
+  `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
+- **Drawdown** (`ddEtat`) : `acc.drawdown` (base) et `acc.ddType` (`eod` par
+  défaut ou `trailing`). EOD : seuil = plus haut solde de clôture − base,
+  recalculé à minuit (Paris), plafonné au solde de départ ; le P&L du jour
+  s'ajoute au restant. Trailing : `d.ddReste` saisi après chaque séance.
+  Affiché sur les cartes challenge (ligne du bas du bloc d'objectif) et dans
+  la fiche (`ddPanneauHTML`).
+- **Payouts par séance** : `d.payout` (financés, live) sort du solde
+  (`payoutsTotal`) ; `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+  La validation d'un challenge passe par la fenêtre `val-overlay`
+  (Financé ou Live, buffer ou non) puis `validerChallenge`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
   `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
   (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
@@ -219,6 +232,7 @@ node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
+node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```

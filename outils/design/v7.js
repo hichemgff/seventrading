@@ -24,7 +24,7 @@
       :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
-    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total,
+    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
       dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
   }
 

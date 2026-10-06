@@ -8802,6 +8802,60 @@ html.v2 .account-card .acc-chart-empty{box-sizing:border-box!important;height:21
 .lk-wiz-o.on i{border-color:#D4AF37}
 .lk-wiz-o.on i::after{content:'';width:8px;height:8px;border-radius:50%;background:#E9C75F}
 
+/* ══ DRAWDOWN, RETRAITS, LIVE ══════════════════════════════════════════════
+   La ligne du bas du bloc d'objectif d'une carte porte le drawdown (challenge)
+   ou le buffer (financé, live) ; la fiche a son panneau, au style du site. */
+html.v2 .acc-target-meta.acc-dd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+html.v2 .acc-target-meta.acc-dd span{font-family:var(--v-sans)!important;font-size:11.5px!important;color:var(--v-mute)!important;white-space:nowrap}
+html.v2 .account-card .acc-target-meta.acc-dd span:first-child{visibility:visible!important;color:var(--v-body)!important}
+html.v2 .acc-target-meta.acc-dd b{font-family:var(--v-mono)!important;font-weight:600;color:var(--v-ink)}
+html.v2 .acc-target-meta.acc-dd.mi b{color:var(--v-gold-lit)}
+html.v2 .acc-target-meta.acc-dd.ko b{color:var(--v-red)}
+html.v2 .acc-target-meta.acc-dd.up b{color:var(--v-green)}
+html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.4)!important;background:rgba(127,178,255,.1)!important}
+.dm.po{color:var(--v-green,#2FCB6E);font-style:normal}
+.lk-wiz-o span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lk-wiz-o em{font-style:normal;font-size:12px;color:var(--v-mute,#737373)}
+.wiz-ddt{margin-top:10px}
+
+.dd-pan{border-radius:var(--v-r-xl,16px);padding:18px 20px;margin-bottom:22px;
+  background-color:var(--lg-teinte,rgba(18,18,20,.6));background-image:var(--lg-voile,none);
+  border:1px solid var(--lg-filet,var(--v-line,rgba(255,255,255,.08)));box-shadow:var(--lg-arete,none),var(--lg-ombre,none)}
+.dd-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dd-h > b{font-family:var(--v-sans,inherit);font-size:15px;font-weight:600;color:var(--v-ink,#ededed);margin-right:auto}
+.dd-segs{display:inline-flex;padding:3px;border-radius:9999px;background:var(--v-surface,#0a0a0a);border:1px solid var(--v-line-2,rgba(255,255,255,.14))}
+.dd-seg{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-mute,#737373);background:transparent;border:0;
+  border-radius:9999px;padding:5px 12px;cursor:pointer}
+.dd-seg.on{color:var(--v-ink,#ededed);background:var(--v-surface-3,#1a1a1a);box-shadow:0 0 0 1px var(--v-line-2,rgba(255,255,255,.14))}
+.dd-base{display:inline-flex;align-items:center;gap:8px;font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373)}
+#modal-dd-x,.dd-base input,.dd-saisie input{height:32px;width:110px;padding:0 10px;border-radius:var(--v-r-md,8px);
+  border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:var(--v-surface,#0a0a0a);color:var(--v-ink,#ededed);
+  font-family:var(--v-mono,monospace);font-size:13px}
+.dd-saisie input{width:100%;max-width:280px;height:38px;margin-top:6px}
+.dd-base input:focus,.dd-saisie input:focus{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+.dd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dd-c{padding:14px 16px;border-radius:var(--v-r-lg,12px);background:rgba(255,255,255,.025);border:1px solid var(--v-line,rgba(255,255,255,.08));min-width:0}
+.dd-l{font-family:var(--v-sans,inherit);font-size:13px;color:var(--v-mute,#737373);margin-bottom:6px}
+.dd-v{font-family:var(--v-sans,inherit);font-size:22px;font-weight:600;color:var(--v-ink,#ededed);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dd-s{font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);margin-top:4px}
+.dd-c.fort{background:rgba(255,255,255,.04)}
+.dd-c.fort.mi .dd-v{color:var(--v-gold-lit,#E9C75F)}
+.dd-c.fort.ko .dd-v{color:var(--v-red,#F2555A)}
+.dd-c.fort.up .dd-v{color:var(--v-green,#2FCB6E)}
+.dd-barre{height:6px;border-radius:9999px;background:rgba(255,255,255,.06);margin:14px 0 2px;overflow:hidden}
+.dd-barre i{display:block;height:100%;border-radius:inherit;background:var(--v-ink,#ededed);transition:width .4s cubic-bezier(.22,1,.36,1)}
+.dd-barre.mi i{background:var(--v-gold,#D4AF37)}
+.dd-barre.ko i{background:var(--v-red,#F2555A)}
+.dd-barre.up i{background:var(--v-green,#2FCB6E)}
+.dd-hint{font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373);line-height:1.5;margin-top:10px;max-width:780px}
+.dd-saisie{margin-top:14px}
+.dd-saisie .pf-champ span{font-family:var(--v-sans,inherit);font-size:13px;color:var(--v-body,#a1a1a1)}
+.dd-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1)}
+@media (max-width:640px){
+  .dd-g{grid-template-columns:1fr 1fr}
+  .dd-g .dd-c.fort{grid-column:1/-1}
+}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -9890,6 +9944,9 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
   <div class="nav-item" data-view="dashboard" data-phase="funded" onclick="openPhase('funded')">
     <span class="nav-item-icon">◆</span> Financés
   </div>
+  <div class="nav-item" data-view="dashboard" data-phase="live" onclick="openPhase('live')">
+    <span class="nav-item-icon">◆</span> Live
+  </div>
   <div class="nav-sep"></div>
   <div class="nav-item" data-view="risk" onclick="switchView('risk')">
     <span class="nav-item-icon">◈</span> Risk Management <span class="nav-badge" id="nav-risk">—</span>
@@ -10111,6 +10168,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
     <div class="phase-toggle">
       <button class="phase-btn" id="btn-c">Challenges</button>
       <button class="phase-btn active" id="btn-f">Financés</button>
+      <button class="phase-btn" id="btn-l">Live</button>
     </div>
     <button class="phase-rit" onclick="ouvrirRituel()" title="Poser l'équation du risque et la reporter sur les comptes">
       <span>✦</span> RITUEL DU MATIN
@@ -10800,6 +10858,25 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="val-overlay" onclick="if(event.target===this)valFermer()">
+  <div class="modal lk-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Challenge validé</div>
+        <div class="modal-sub" id="val-sous">—</div>
+      </div>
+      <button class="modal-close" onclick="valFermer()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="val-corps"></div>
+      <div class="lk-ed-act">
+        <span></span>
+        <button class="tv-b" type="button" onclick="valFermer()">Annuler</button>
+        <button class="tv-b go" type="button" id="val-ok" onclick="valConfirmer()">Valider le challenge</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="lk-overlay" onclick="if(event.target===this)lkEditFermer()">
   <div class="modal lk-modal">
     <div class="modal-header">
@@ -10840,6 +10917,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
         <div class="acc-seg wiz-type" id="wiz-type">
           <button type="button" class="acc-seg-b" data-t="challenge" onclick="wizType('challenge')">Challenge</button>
           <button type="button" class="acc-seg-b" data-t="funded" onclick="wizType('funded')">Funded</button>
+          <button type="button" class="acc-seg-b" data-t="live" onclick="wizType('live')">Live</button>
         </div>
         <div class="wiz-hint" id="wiz-type-hint"></div>
         <div class="wiz-label" style="margin-top:20px">Taille du compte</div>
@@ -10882,6 +10960,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
           <div><div class="wiz-rule-name">Drawdown</div><div class="wiz-rule-sub">Perte totale tolérée</div></div>
           <input class="wiz-in small" type="number" id="wiz-dd"/>
         </div>
+        <div class="lk-wiz wiz-ddt" id="wiz-ddt" role="radiogroup" aria-label="Type de drawdown"></div>
         <div class="wiz-rule">
           <div><div class="wiz-rule-name">Daily Loss Limit</div><div class="wiz-rule-sub">Stop trading si atteint</div></div>
           <input class="wiz-in small" type="number" id="wiz-dll"/>
@@ -10986,6 +11065,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
           <div class="mr-cell highlight"><div class="mr-lbl">Reste à faire</div><div class="mr-val" id="mr-left">$0</div></div>
         </div>
       </div>
+      <div id="acc-dd"></div>
       <!-- ACCOUNT-SPECIFIC RULES OF ENGAGEMENT -->
       <div class="acc-rules-section">
         <div class="acc-rules-header">
@@ -11047,6 +11127,264 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
    ouvre parfois sur l'Asie et on finit sur les US. */
 const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
+/* ─── Live, drawdown, payouts et buffer ───────────────────────────────────
+   Live : un compte funded marqué live, montré dans sa propre section. Les
+   données restent celles de la phase funded ; seule la vue les sépare. */
+var vueLive=false;
+function estLive(a){return !!(a&&a.live)}
+function phaseVue(){return currentPhase==='funded'&&vueLive?'live':currentPhase}
+function dansVue(a){
+  if(!a||(a.phase||'challenge')!==currentPhase)return false;
+  return currentPhase!=='funded'||estLive(a)===vueLive;
+}
+function argentDD(v){return (v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
+/* Les payouts retirés, séance par séance : ils sortent de la balance. */
+function payoutsTotal(pd){
+  return ((pd&&pd.days)||[]).reduce(function(s,d){return s+(Number(d.payout)>0?Number(d.payout):0)},0);
+}
+/* Le drawdown de base : le montant saisi, sinon la règle « DRAWDOWN ». */
+function ddBase(acc){
+  const n=Number(acc&&acc.drawdown);
+  if(n>0)return n;
+  const r=((acc&&acc.rules)||[]).find(function(x){return String(x&&x.label||'').trim().toUpperCase()==='DRAWDOWN'});
+  const v=r?parseFloat(String(r.value||'').replace(/[^\d.]/g,'')):0;
+  return v>0?v:0;
+}
+function ddType(acc){return acc&&acc.ddType==='trailing'?'trailing':'eod'}
+/* L'état du drawdown d'un compte, à l'instant.
+   EOD : le seuil de liquidation suit le plus haut solde de clôture moins le
+   drawdown de base, recalculé à minuit (heure de Paris), sans jamais
+   dépasser le solde de départ. Pendant la séance, le seuil ne bouge pas :
+   le profit du jour s'ajoute au drawdown restant, la perte s'en retire. Au
+   lendemain d'une journée record, on retrouve exactement le drawdown de base.
+   Trailing : il suit le plus haut intraday, que seule la plateforme connaît ;
+   il se saisit après chaque séance, et c'est la dernière saisie qui fait foi. */
+function ddEtat(acc,ph){
+  const base=ddBase(acc);
+  if(!(base>0))return null;
+  const pd=(acc&&acc[ph||'challenge'])||{days:[]};
+  const size=Number(acc.size)||0, auj=todayISO();
+  const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  const balNow=size+total-payoutsTotal(pd);
+  if(ddType(acc)==='trailing'){
+    var der=null, derI=-1, recente=null;
+    (pd.days||[]).forEach(function(d,i){
+      const iso=String(d.date||'').slice(0,10);
+      if(typeof d.ddReste==='number'&&isFinite(d.ddReste)){
+        if(!der||iso>=String(der.date||'').slice(0,10)){der=d;derI=i}
+      }
+      if(iso&&(!recente||iso>=String(recente.date||'').slice(0,10)))recente=d;
+    });
+    const room=der?der.ddReste:base;
+    return {type:'trailing',base:base,room:room,seuil:balNow-room,solde:balNow,
+      saisie:der?String(der.date||'').slice(0,10):'',
+      aSaisir:!!(recente&&recente!==der&&String(recente.date||'').slice(0,10)>(der?String(der.date||'').slice(0,10):'')),
+      jour:recente};
+  }
+  const parDate={}; var avant=0, jourPL=0;
+  (pd.days||[]).forEach(function(d){
+    const iso=String(d.date||'').slice(0,10);
+    const v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    if(iso>=auj){jourPL+=v;return}
+    parDate[iso]=(parDate[iso]||0)+v;
+  });
+  var bal=size+avant, seuil=Math.min(size,size-base+Math.max(0,avant));
+  seuil=Math.max(size-base,seuil);
+  Object.keys(parDate).sort().forEach(function(iso){
+    bal+=parDate[iso];
+    seuil=Math.max(seuil,Math.min(size,bal-base));
+  });
+  const solde=bal+jourPL;
+  return {type:'eod',base:base,room:solde-seuil,seuil:seuil,solde:solde,jourPL:jourPL,verrou:seuil>=size&&size>0};
+}
+function ddNiveau(E){
+  const r=E.room/E.base;
+  return r<=0?'ko':r<.25?'ko':r<.5?'mi':r>1?'up':'';
+}
+/* Une ligne pour la carte : elle remplace la ligne des pourcentages, la
+   carte garde sa taille. */
+function ddLigneCarte(acc){
+  const E=ddEtat(acc,'challenge');
+  if(!E)return '';
+  return '<div class="acc-target-meta acc-dd '+ddNiveau(E)+'">'
+    +'<span>Drawdown '+(E.type==='eod'?'EOD':'trailing')+(E.type==='trailing'&&E.aSaisir?' · à saisir':'')+'</span>'
+    +'<span><b>'+argentDD(E.room)+'</b> / '+argentDD(E.base)+'</span></div>';
+}
+/* Le buffer d'un compte financé, sur sa carte : même place, même taille. */
+function bufferLigneCarte(acc,pd,total){
+  const b=Number(acc.buffer)||0;
+  const solde=(Number(acc.size)||0)+total-payoutsTotal(pd);
+  if(!(b>0)){
+    const po=payoutsTotal(pd);
+    return po>0?'<div class="acc-target-meta acc-dd"><span>Payouts retirés</span><span><b>'+argentDD(po)+'</b></span></div>':'';
+  }
+  const libre=solde-(Number(acc.size)||0)-b;
+  return '<div class="acc-target-meta acc-dd '+(libre>0?'up':'')+'">'
+    +'<span>Buffer '+argentDD(b)+(libre>=0?' ✓':'')+'</span>'
+    +'<span>'+(libre>0?'Retirable <b>'+argentDD(libre)+'</b>':'Encore <b>'+argentDD(-libre)+'</b>')+'</span></div>';
+}
+/* ── La fiche : le panneau du drawdown (challenge) ── */
+function ddPanneauHTML(nom){
+  const acc=getUserData().accounts[nom];
+  if(!acc)return '';
+  const E=ddEtat(acc,'challenge'), t=ddType(acc), base=ddBase(acc);
+  const seg=function(v,txt){return '<button type="button" class="dd-seg'+(t===v?' on':'')+'" aria-pressed="'+(t===v)+'" onclick="ddChoisirType(\''+v+'\')">'+txt+'</button>'};
+  const cell=function(lbl,val,cls,sub){return '<div class="dd-c '+(cls||'')+'"><div class="dd-l">'+lbl+'</div><div class="dd-v">'+val+'</div>'+(sub?'<div class="dd-s">'+sub+'</div>':'')+'</div>'};
+  var corps;
+  if(!E){
+    corps='<div class="dd-vide">Indique le drawdown de base de ce compte pour suivre ce qu\'il te reste avant la liquidation.</div>';
+  }else{
+    const pct=Math.max(0,Math.min(100,E.room/E.base*100));
+    corps='<div class="dd-g">'
+        +cell('Drawdown restant',argentDD(E.room),'fort '+ddNiveau(E),Math.round(E.room/E.base*100)+' % du drawdown de base')
+        +cell('Seuil de liquidation',argentDD(E.seuil),'',E.type==='eod'?(E.verrou?'Verrouillé au solde de départ':'Solde sous lequel le compte tombe'):'Solde actuel moins le drawdown restant')
+        +cell('Solde',argentDD(E.solde),'',E.type==='eod'&&E.jourPL?('Aujourd\'hui : '+(E.jourPL>0?'+':'')+argentDD(E.jourPL)):'')
+      +'</div>'
+      +'<div class="dd-barre '+ddNiveau(E)+'"><i style="width:'+pct.toFixed(1)+'%"></i></div>';
+    if(E.type==='eod'){
+      corps+='<div class="dd-hint">Drawdown de fin de journée : le profit de la séance s\'ajoute à ce qu\'il te reste, la perte s\'en retire. '
+        +'À minuit (heure de Paris), le seuil remonte au plus haut solde de clôture moins '+argentDD(E.base)
+        +' : après une journée record, tu repars avec '+argentDD(E.base)+'.</div>';
+    }else{
+      const j=E.jour, i=j?getUserData().accounts[nom].challenge.days.indexOf(j):-1;
+      corps+='<div class="dd-saisie">'
+        +'<label class="pf-champ"><span>Drawdown restant après la dernière séance'+(j&&j.date?' ('+esc(fmtDay(String(j.date).slice(0,10)))+')':'')+'</span>'
+        +'<input type="number" step="0.01" inputmode="decimal" '+(i<0?'disabled ':'')+'value="'+(j&&typeof j.ddReste==='number'?j.ddReste:'')+'" '
+        +'placeholder="'+(i<0?'Aucune séance':'Montant affiché par ta plateforme')+'" onchange="ddSaisir('+i+',this.value)"/></label>'
+        +'<div class="dd-hint">Drawdown trailing : il suit ton plus haut en cours de séance, que seule la plateforme connaît. '
+        +'Reporte-le après chaque fin de séance'+(E.saisie?' — dernière saisie le '+esc(fmtDay(E.saisie)):'')+'.</div></div>';
+    }
+  }
+  return '<div class="dd-pan">'
+    +'<div class="dd-h"><b>Drawdown</b>'
+      +'<div class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod','EOD')+seg('trailing','Trailing')+'</div>'
+      +'<label class="dd-base"><span>Base</span><input type="number" min="0" step="50" value="'+(base||'')+'" placeholder="2000" onchange="ddChoisirBase(this.value)"/></label>'
+    +'</div>'+corps+'</div>';
+}
+async function ddChoisirType(t){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a)return;
+  a.ddType=t==='trailing'?'trailing':'eod';
+  await saveUserData(data);
+  renderDays();renderAccounts();
+}
+async function ddChoisirBase(v){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a)return;
+  const n=Math.max(0,parseFloat(String(v).replace(',','.'))||0);
+  a.drawdown=n;
+  const r=ensureAccountRules(a).find(function(x){return String(x&&x.label||'').trim().toUpperCase()==='DRAWDOWN'});
+  if(r)r.value='$'+Math.round(n).toLocaleString('en-US');
+  await saveUserData(data);
+  renderAccountRules();updateModalSummary();renderAccounts();
+}
+async function ddSaisir(i,v){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  const d=a&&a[currentPhase]&&a[currentPhase].days[i];
+  if(!d)return;
+  const n=parseFloat(String(v).replace(',','.'));
+  if(isFinite(n))d.ddReste=Math.round(n*100)/100;else delete d.ddReste;
+  await saveUserData(data);
+  renderDays();renderAccounts();
+}
+/* ── La fiche : les retraits d'un compte financé ou live ── */
+function retraitsPanneauHTML(nom){
+  const acc=getUserData().accounts[nom];
+  if(!acc)return '';
+  const pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
+  const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  const po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
+  const libre=solde-size-b;
+  const n=(pd.days||[]).filter(function(d){return Number(d.payout)>0}).length;
+  const cell=function(lbl,val,cls,sub){return '<div class="dd-c '+(cls||'')+'"><div class="dd-l">'+lbl+'</div><div class="dd-v">'+val+'</div>'+(sub?'<div class="dd-s">'+sub+'</div>':'')+'</div>'};
+  return '<div class="dd-pan">'
+    +'<div class="dd-h"><b>Retraits</b>'
+      +'<label class="dd-base"><span>Buffer</span><input type="number" min="0" step="50" value="'+(b||'')+'" placeholder="Aucun" onchange="bufferChoisir(this.value)"/></label>'
+    +'</div>'
+    +'<div class="dd-g">'
+      +cell('Solde',argentDD(solde),'',po?('après '+argentDD(po)+' retirés'):'aucun payout retiré')
+      +cell('Payouts retirés',argentDD(po),'',n?(n+' payout'+(n>1?'s':'')):'Signale-les sur la séance')
+      +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),b>0?('buffer de '+argentDD(b)+' à garder'):'pas de buffer')
+    +'</div>'
+    +'<div class="dd-hint">Un payout se signale sur la séance où il a été demandé : son montant sort du solde du compte.</div>'
+  +'</div>';
+}
+async function bufferChoisir(v){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a)return;
+  const n=Math.max(0,parseFloat(String(v).replace(',','.'))||0);
+  if(n>0)a.buffer=n;else delete a.buffer;
+  await saveUserData(data);
+  updateModalSummary();renderAccounts();
+}
+/* ── Sur la carte d'une séance : drawdown trailing et payout ── */
+function seanceChampsHTML(i,d){
+  const acc=currentAccount&&getUserData().accounts[currentAccount];
+  if(!acc)return '';
+  var h='';
+  if(currentPhase==='challenge'&&ddType(acc)==='trailing'&&ddBase(acc)>0){
+    h+='<div class="day-field"><div class="day-field-label">Drawdown restant après la séance ($)</div>'
+      +'<input type="number" step="0.01" value="'+(typeof d.ddReste==='number'?d.ddReste:'')+'" placeholder="Affiché par ta plateforme" '
+      +'onchange="updateDay('+i+',\'ddReste\',this.value)"/></div>';
+  }
+  if(currentPhase==='funded'){
+    h+='<div class="day-field"><div class="day-field-label">Payout retiré sur cette séance ($)</div>'
+      +'<input type="number" min="0" step="0.01" value="'+(Number(d.payout)>0?d.payout:'')+'" placeholder="0" '
+      +'onchange="updateDay('+i+',\'payout\',this.value)"/></div>';
+  }
+  return h;
+}
+/* ── La validation d'un challenge : financé ou live, buffer ou non ── */
+var valEtat=null;
+function markChallengePassed(nom){
+  const a=getUserData().accounts[nom];
+  if(!a||a.state==='passed')return;
+  valEtat={nom:nom,type:'funded',buffer:false,montant:''};
+  valRendre();
+  document.getElementById('val-overlay').classList.add('active');
+}
+function valRendre(){
+  if(!valEtat)return;
+  setTxt('val-sous',nomDe(valEtat.nom)+' passe en compte réel');
+  const opt=function(g,v,txt,sub){
+    const on=valEtat[g]===v;
+    return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="valChoisir(\''+g+'\','+JSON.stringify(v).replace(/"/g,'&quot;')+')">'
+      +'<i aria-hidden="true"></i><span>'+txt+(sub?'<em>'+sub+'</em>':'')+'</span></button>';
+  };
+  const champ=document.getElementById('val-montant');
+  const garde=champ?champ.value:valEtat.montant;
+  document.getElementById('val-corps').innerHTML=
+    '<div class="wiz-label">Le compte devient</div>'
+    +'<div class="lk-wiz" role="radiogroup">'
+      +opt('type','funded','Financé','rangé dans « Financés »')
+      +opt('type','live','Live','rangé dans « Live »')
+    +'</div>'
+    +'<div class="wiz-label" style="margin-top:18px">Un buffer avant de pouvoir retirer ?</div>'
+    +'<div class="lk-wiz" role="radiogroup">'
+      +opt('buffer',false,'Non','les gains sont retirables dès qu\'ils sont là')
+      +opt('buffer',true,'Oui','une marge à constituer avant tout retrait')
+    +'</div>'
+    +(valEtat.buffer?'<label class="pf-champ" style="margin-top:10px"><span>Montant du buffer ($)</span>'
+      +'<input type="number" id="val-montant" min="0" step="50" value="'+esc(garde||'')+'" placeholder="ex. 1600"/></label>':'');
+}
+function valChoisir(g,v){
+  const c=document.getElementById('val-montant');
+  if(c)valEtat.montant=c.value;
+  valEtat[g]=v;
+  valRendre();
+}
+function valFermer(){document.getElementById('val-overlay').classList.remove('active');valEtat=null}
+function valConfirmer(){
+  if(!valEtat)return;
+  const c=document.getElementById('val-montant');
+  const montant=c?Math.max(0,parseFloat(String(c.value).replace(',','.'))||0):0;
+  if(valEtat.buffer&&!(montant>0)){if(c)c.focus();return}
+  const o={nom:valEtat.nom,live:valEtat.type==='live',buffer:valEtat.buffer?montant:0};
+  valFermer();
+  validerChallenge(o);
+}
+
 /* Le nom d'un compte. L'identifiant interne (ACC-88-F) ne s'affiche jamais :
    un compte sans nom prend celui de sa prop firm et de sa taille. */
 function nomBase(a){
@@ -11746,16 +12084,22 @@ window.addEventListener('firebase-ready',()=>{
 
 // ===== PHASE / RULES / METRICS =====
 function applyPhase(phase){
+  // « Live » n'est pas une phase de données : ce sont des comptes funded
+  // marqués live, montrés dans leur propre section.
+  vueLive=phase==='live';
+  if(phase==='live')phase='funded';
   currentPhase=phase;
   document.querySelectorAll('.phase-btn').forEach(x=>x.classList.remove('active'));
-  document.getElementById(phase==='challenge'?'btn-c':'btn-f').classList.add('active');
+  document.getElementById(phase==='challenge'?'btn-c':(vueLive?'btn-l':'btn-f')).classList.add('active');
+  document.querySelectorAll('.nav-item[data-phase]').forEach(function(n){
+    if(typeof currentView!=='undefined'&&currentView==='dashboard')n.classList.toggle('active',n.dataset.phase===phaseVue());
+  });
   const data=getUserData();
   // Count only accounts active in this phase
   const filteredAccounts=Object.keys(data.accounts).filter(n=>{
     const a=data.accounts[n];
     const s=a.state||'active';
-    const p=a.phase||'challenge';
-    return s==='active'&&p===phase;
+    return s==='active'&&dansVue(a);
   });
   const accCount=filteredAccounts.length;
   // Compute actual target average and total from real account data
@@ -11801,19 +12145,16 @@ function applyPhase(phase){
   const addBtn=document.querySelector('.section-title button[onclick="addAccount()"]');
   if(addBtn)addBtn.style.display='inline-block';
   // Gray out the Funded phase toggle if user has no funded accounts yet
-  const hasFundedAccounts=Object.values(data.accounts||{}).some(a=>(a.phase||'funded')==='funded'&&(a.state||'active')==='active');
-  const btnF=document.getElementById('btn-f');
-  if(btnF){
-    if(!hasFundedAccounts){
-      btnF.style.opacity='0.35';
-      btnF.style.cursor='not-allowed';
-      btnF.title='Pas encore de compte funded : crée-le directement avec « + Ajouter compte », ou valide un challenge comme PASSÉ';
-    } else {
-      btnF.style.opacity='';
-      btnF.style.cursor='';
-      btnF.title='';
-    }
-  }
+  [['btn-f',false,'Pas encore de compte financé : crée-le avec « + Ajouter compte », ou valide un challenge'],
+   ['btn-l',true,'Pas encore de compte live : crée-le avec « + Ajouter compte », ou valide un challenge en Live']].forEach(function(x){
+    const b=document.getElementById(x[0]);
+    if(!b)return;
+    const il=Object.values(data.accounts||{}).some(a=>(a.phase||'challenge')==='funded'&&estLive(a)===x[1]);
+    b.style.opacity=il?'':'0.35';
+    b.style.cursor=il?'':'not-allowed';
+    b.removeAttribute('title');
+    if(il)b.removeAttribute('data-tip');else b.setAttribute('data-tip',x[2]);
+  });
   renderRules();
 }
 
@@ -12216,8 +12557,7 @@ function renderAccounts(){
   // Un etat inconnu ou absent (compte ancien, jamais retouche depuis) ne
   // doit pas faire disparaitre le compte : il tombe simplement en « actif ».
   const tous=Object.keys(data.accounts||{}).filter(function(n){
-    const a=data.accounts[n];
-    return (a.phase||'challenge')===currentPhase;
+    return dansVue(data.accounts[n]);
   });
   // Le payout traverse les etats : un compte en cours, valide ou meme crame
   // peut en avoir sorti un. Il se filtre donc a part, sans s'y confondre.
@@ -12258,7 +12598,7 @@ function renderAccounts(){
         :'AUCUN COMPTE DANS CE FILTRE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Choisis « Tous » pour revoir l\'ensemble des comptes</span>')
       :(currentPhase==='challenge'
         ?'AUCUN COMPTE EN PHASE CHALLENGE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Clique sur "+ AJOUTER COMPTE" pour en créer un</span>'
-        :'AUCUN COMPTE EN PHASE FUNDED<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Les comptes funded seront créés automatiquement<br/>quand tu valideras un challenge comme PASSÉ</span>');
+        :(vueLive?'AUCUN COMPTE LIVE<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Valide un challenge en choisissant « Live », ou crée-le avec « + Ajouter compte »</span>':'AUCUN COMPTE EN PHASE FUNDED<br/><span style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:none;font-family:\'Rajdhani\',sans-serif;margin-top:10px;display:inline-block">Les comptes funded seront créés automatiquement<br/>quand tu valideras un challenge comme PASSÉ</span>'));
     grid.innerHTML='<div class="acc-cards"><div class="acc-vide">'+msg+'</div></div>';
     return;
   }
@@ -12372,7 +12712,7 @@ function carteCompte(name,data){
     const isBlown=state==='blown';
     const total=phaseData.days.reduce((s,d)=>s+(parseFloat(d.pl)||0),0);
     const validated=phaseData.days.filter(d=>d.validated).length;
-    const newBal=size+total;
+    const newBal=size+total-payoutsTotal(phaseData);
     const sign=total>=0?'+':'';
     const plClass=total>=0?'positive':'negative';
     const dotClassFor=(d)=>{
@@ -12385,7 +12725,10 @@ function carteCompte(name,data){
     const dotsHtml=phaseData.days.map(d=>`<div class="dot ${dotClassFor(d)}" title="${d.status||(d.validated?'validated':'—')}"></div>`).join('');
     const statusBadge=isBlown?'<div class="acc-status blown">✗ CRAMÉ</div>'
       :isPassed?'<div class="acc-status passed">✓ PASSÉ</div>'
-      :'<div class="acc-status active">ACTIVE</div>';
+      :'<div class="acc-status active'+(estLive(acc)&&currentPhase==='funded'?' live':'')+'">'+(estLive(acc)&&currentPhase==='funded'?'LIVE':'ACTIVE')+'</div>';
+    // La ligne du bas du bloc d'objectif : le drawdown d'un challenge, le
+    // buffer d'un financé — à la place des pourcentages, déjà dans l'anneau.
+    const ligneBas=currentPhase==='challenge'?ddLigneCarte(acc):bufferLigneCarte(acc,phaseData,total);
     // Pass button only shows on active challenge cards
     const passBtn=(currentPhase==='challenge'&&!isPassed&&!isBlown)
       ?`<button class="pass-btn" onclick="event.stopPropagation();markChallengePassed('${name}')">✓ CHALLENGE PASSÉ</button>`
@@ -12491,10 +12834,10 @@ function carteCompte(name,data){
         </div>
         <div class="acc-target-progress">
           <div class="acc-target-bar"><div class="acc-target-fill" style="width:${progressPct.toFixed(1)}%"></div></div>
-          <div class="acc-target-meta">
+          ${ligneBas||`<div class="acc-target-meta">
             <span>${progressPct.toFixed(1)}% atteint</span>
             <span>${remainingPct.toFixed(1)}% restant</span>
-          </div>
+          </div>`}
         </div>
       </div>`}
 
@@ -12514,7 +12857,7 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:currentPhase==='funded'?(vueLive?'live':'funded'):'challenge',ddType:'eod',size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -12541,7 +12884,7 @@ function wizNombre(delta){
    groupe y entre d'office — on peut toujours choisir de ne pas lier. */
 function wizLienHTML(){
   const data=getUserData(), n=wizState.n||1, ph=wizFunded()?'funded':'challenge';
-  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph});
+  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph&&(ph!=='funded'||estLive(data.accounts[l.comptes[0]])===(wizState.type==='live'))});
   if(wizState.lien==='nouveau'&&n<2)wizState.lien='';
   if(wizState.lien&&wizState.lien!=='nouveau'&&!groupes.some(function(l){return l.id===wizState.lien}))wizState.lien='';
   if(n<2&&!groupes.length)return '';
@@ -12592,6 +12935,8 @@ function dupliquerCompte(name){
   wizState.days=Math.max(1,Number((a.challenge||{}).daysCount)||5);
   if(a.clipSize!=null)wizState.clip=Number(a.clipSize)||wizState.clip;
   if(a.drawdown!=null)wizState.dd=Number(a.drawdown)||wizState.dd;
+  wizState.ddType=ddType(a);
+  if(ph==='funded'&&estLive(a))wizState.type='live';
   if(a.dailyLoss!=null)wizState.dll=Number(a.dailyLoss)||wizState.dll;
   pickedSize=size;
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.toggle('selected',Number(c.dataset.val)===size));
@@ -12604,10 +12949,15 @@ function dupliquerCompte(name){
 const WIZ_TITLES=['Type & taille','Prop firm & nom','Objectif total challenge','Rules of engagement'];
 // Un compte funded se cree aussi directement : l'objectif devient celui du payout,
 // calcule sur l'ensemble du compte.
-function wizFunded(){return wizState.type==='funded'}
+function wizFunded(){return wizState.type==='funded'||wizState.type==='live'}
+function wizDdType(t){
+  wizReadStep();
+  wizState.ddType=t==='trailing'?'trailing':'eod';
+  renderWiz();
+}
 function wizType(t){
   wizReadStep();
-  wizState.type=t==='funded'?'funded':'challenge';
+  wizState.type=t==='funded'||t==='live'?t:'challenge';
   renderWiz();
 }
 
@@ -12628,7 +12978,9 @@ function renderWiz(){
   if(hl&&!(document.activeElement&&document.activeElement.id==='wiz-lien-nom'&&hl.contains(document.activeElement)))hl.innerHTML=wizLienHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
   document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
-  document.getElementById('wiz-type-hint').textContent=wizFunded()
+  document.getElementById('wiz-type-hint').textContent=wizState.type==='live'
+    ?'Un compte live : il démarre en phase financée et se range dans « Live ».'
+    :wizFunded()
     ?'Un compte déjà financé : il démarre directement en phase funded.'
     :'Une évaluation à passer ; validée, elle crée son compte funded.';
   document.getElementById('wiz-ctarget-l').textContent=wizFunded()?'Objectif de payout':'Objectif total challenge';
@@ -12644,6 +12996,14 @@ function renderWiz(){
   set('wiz-ctarget',wizFunded()?(wizState.fTarget||objectifFundedDefaut(wizState.size||TAILLE_DEFAUT)):wizState.cTarget);
   set('wiz-clip',wizState.clip);
   set('wiz-dd',wizState.dd);
+  const ddt=document.getElementById('wiz-ddt');
+  if(ddt){
+    const o=function(v,t,s){const on=(wizState.ddType||'eod')===v;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="wizDdType(\''+v+'\')">'
+        +'<i aria-hidden="true"></i><span>'+t+'<em>'+s+'</em></span></button>'};
+    ddt.innerHTML=o('eod','Drawdown EOD','calculé à la clôture, remis à jour à minuit')
+      +o('trailing','Drawdown trailing','suit le plus haut en séance : à reporter après chaque séance');
+  }
   set('wiz-dll',wizState.dll);
 }
 // Suggested limits scale with the account size; the user adjusts them to match
@@ -12726,6 +13086,7 @@ function createAccountFromWizard(){
     const nom=i===0?base:((wizState.noms[i]||'').trim()||(base?base+' #'+(i+1):''));
     const acc={
       phase:phase,state:'active',size:wizState.size,
+      ddType:wizState.ddType==='trailing'?'trailing':'eod',
       createdAt:new Date().toISOString(),
       propFirm:wizState.firm||'—',
       displayName:nom,
@@ -12752,6 +13113,8 @@ function createAccountFromWizard(){
       if(src.funded&&src.funded.target!=null)acc.funded.target=src.funded.target;
       if(src.challenge&&src.challenge.dailyTarget!=null)acc.challenge.dailyTarget=src.challenge.dailyTarget;
     }
+    // Firestore refuse un champ undefined : « live » n'existe que s'il est vrai.
+    if(wizState.type==='live')acc.live=true;
     data.accounts[id]=acc;
     crees.push(id);
   }
@@ -12769,8 +13132,8 @@ function createAccountFromWizard(){
   saveUserData(data);
   closeSizePicker();
   wizState.src='';
-  // Le compte cree s'affiche dans sa phase.
-  applyPhase(phase);
+  // Le compte cree s'affiche dans sa phase (et dans « Live » s'il l'est).
+  applyPhase(wizState.type==='live'?'live':phase);
   if(currentView==='account')switchView('dashboard');
 }
 function removeAccount(name){
@@ -12781,8 +13144,10 @@ function removeAccount(name){
   applyPhase(currentPhase);
 }
 
-function markChallengePassed(challengeName){
-  if(!confirm('Marquer '+nomDe(challengeName)+' comme PASSÉ ?\n\nCela créera automatiquement le compte funded correspondant.'))return;
+/* La validation, une fois les choix faits dans sa fenêtre (valConfirmer) :
+   le challenge passe, et son compte financé — ou live — naît. */
+function validerChallenge(o){
+  const challengeName=o.nom;
   const data=getUserData();
   const challengeAcc=data.accounts[challengeName];
   if(!challengeAcc||challengeAcc.state==='passed')return;
@@ -12812,16 +13177,24 @@ function markChallengePassed(challengeName){
     propFirm:challengeAcc.propFirm||'—',
     displayName:nomCompte(challengeAcc),
     sourceChallengeName:challengeName,
+    live:!!o.live,
+    drawdown:Number(challengeAcc.drawdown)||0,
+    ddType:challengeAcc.ddType||'eod',
+    clipSize:Number(challengeAcc.clipSize)||3,
     challenge:{target:challengeAcc.challenge.target,days:[]},
     funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
   };
+  if(o.buffer>0){
+    data.accounts[fundedName].buffer=o.buffer;
+    if(String(challengeAcc.propFirm||'').toLowerCase().indexOf('apex')>=0)data.accounts[fundedName].apexBuffer=o.buffer;
+  }
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;
   saveUserData(data);
   applyPhase(currentPhase);
   // Small celebration notification
   setTimeout(function(){
-    wowDebloquer('passe-'+challengeName,'Challenge passé',nomDe(challengeName)+' — le compte financé t’attend');
+    wowDebloquer('passe-'+challengeName,'Challenge passé',nomDe(challengeName)+' — le compte '+(o.live?'live':'financé')+' t’attend');
   },150);
 }
 
@@ -13049,6 +13422,7 @@ function jourResume(d,i,objectif){
   if(mn)marques.push('<i class="dm hr" title="'+esc(plagesTotalTxt(d))+' au clavier">◷</i>');
   if(d.shot)marques.push('<i class="dm shot" title="Capture du graphique">▣</i>');
   if(d.notes)marques.push('<i class="dm note" title="Notes de session">✎</i>');
+  if(Number(d.payout)>0)marques.push('<i class="dm po" data-tip="Payout retiré : '+argentDD(Number(d.payout))+'">$</i>');
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))marques.push('<i class="dm eq" title="Équation du risque">◆</i>');
   const et=st==='validated'?'<em class="ok">Positif</em>'
     :st==='failed'?'<em class="ko">Négatif</em>'
@@ -13101,7 +13475,8 @@ function renderDays(){
         </div>
       </div>
       <div class="day-card-grid">
-        <div class="day-field"><div class="day-field-label">P&L du jour ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
+        <div class="day-field"><div class="day-field-label">P&L de la séance ($)</div><input type="number" value="${d.pl||''}" placeholder="0" onchange="updateDay(${i},'pl',this.value)"/></div>
+        ${seanceChampsHTML(i,d)}
         <div class="day-field day-field-full">${tvJourCarnet(i,d)}</div>
         <div class="day-field day-field-full"><div class="day-field-label">Plages horaires
           <span class="plg-tot" id="plg-tot-${i}">${plagesTotalTxt(d)}</span></div>
@@ -13399,6 +13774,22 @@ function updateDay(idx,field,val,el){
   const data=getUserData();
   const day=data.accounts[currentAccount][currentPhase].days[idx];
   const numFields=['pl','score'];
+  if(field==='ddReste'||field==='payout'){
+    // Un montant facultatif : vide, il disparaît de la séance.
+    const n=parseFloat(String(val).replace(',','.'));
+    if(isFinite(n)&&(field==='ddReste'||n>0))day[field]=Math.round(n*100)/100;else delete day[field];
+    if(field==='payout'&&day.payout>0){
+      const acc=data.accounts[currentAccount];
+      if(!day.date)day.date=todayISO();
+      acc.payoutSorti=true;
+      if(!acc.payoutAt||String(day.date).slice(0,10)>acc.payoutAt)acc.payoutAt=String(day.date).slice(0,10);
+    }
+    saveUserData(data);
+    updateModalSummary();
+    renderAfterEdit(el,renderDays);
+    renderAccounts();
+    return;
+  }
   day[field]=numFields.includes(field)?(parseFloat(val)||0):val;
   // Auto-set today's date if user enters P&L without a date
   if(field==='pl' && (parseFloat(val)||0)!==0 && !day.date){
@@ -13447,6 +13838,7 @@ function updateModalSummary(){
   document.getElementById('modal-total').textContent='$'+total.toLocaleString('en-US');
   document.getElementById('modal-progress-text').textContent='$'+total.toLocaleString('en-US')+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
   updateModalRemaining(data, total, totalTarget);
+  try{setHTML('acc-dd',currentPhase==='challenge'?ddPanneauHTML(currentAccount):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
   ficheHero(data, total, totalTarget, pct);
   try{setHTML('acc-jauge',jaugeHTML(currentAccount,currentPhase,totalTarget,total));jaugeAnimer()}catch(e){console.error('jauge:',e)}
 }
@@ -13458,7 +13850,7 @@ function ficheHero(pd,total,cible,pct){
   const host=document.getElementById('modal-hero');
   if(!host)return;
   const acc=getUserData().accounts[currentAccount]||{};
-  const taille=acc.size||0, solde=taille+total;
+  const taille=acc.size||0, solde=taille+total-payoutsTotal(pd);
   const jours=pd.days||[];
   const faite=function(d){return (d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0};
   const faits=jours.filter(faite).length;
@@ -13492,7 +13884,7 @@ function ficheHero(pd,total,cible,pct){
           +'<em> · '+(taille?((total/taille*100).toFixed(2)+' %'):'—')+' · objectif '+money(cible)+'</em></div>'
         +'<div class="fc-h-chips">'
           +'<span class="fc-chip '+etat[0]+'">'+etat[1]+'</span>'
-          +'<span class="fc-chip">'+(currentPhase==='funded'?'Financé':'Challenge')+'</span>'
+          +'<span class="fc-chip">'+(currentPhase==='funded'?(estLive(acc)?'Live':'Financé'):'Challenge')+'</span>'
           +'<span class="fc-chip">'+esc(acc.propFirm||'Prop firm à renseigner')+'</span>'
           +(taille?'<span class="fc-chip">$'+Math.round(taille/1000)+'K</span>':'')
           +(acc.payoutSorti?'<span class="fc-chip payout">✓ Payout sorti</span>':'')
@@ -13601,7 +13993,12 @@ function updateAccountRule(idx, field, val){
   const rules=ensureAccountRules(data.accounts[currentAccount]);
   if(!rules[idx])return;
   rules[idx][field]=(val||'').trim();
+  if(field==='value'&&String(rules[idx].label||'').trim().toUpperCase()==='DRAWDOWN'){
+    const n=parseFloat(String(val||'').replace(/[^\d.]/g,''));
+    if(n>0)data.accounts[currentAccount].drawdown=n;
+  }
   saveUserData(data);
+  if(field==='value'){try{updateModalSummary();renderAccounts()}catch(_){}}
 }
 function removeAccountRule(idx){
   if(!currentAccount)return;
@@ -13670,7 +14067,7 @@ document.getElementById('modal-displayname').addEventListener('input',e=>{
     title.textContent=nomCompte(data.accounts[currentAccount])+' — '+phaseLabel;
   }
   const pt=document.getElementById('acc-page-title');
-  if(pt)pt.textContent=nomCompte(data.accounts[currentAccount])+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
+  if(pt)pt.textContent=nomCompte(data.accounts[currentAccount])+' — '+(currentPhase==='challenge'?'Challenge':(estLive(data.accounts[currentAccount])?'Live':'Financé'));
   renderAccounts();
 });
 document.getElementById('modal-propfirm').addEventListener('change',e=>{
@@ -13931,6 +14328,7 @@ document.getElementById('settings-overlay').addEventListener('click',e=>{
 // Phase toggle
 document.getElementById('btn-c').addEventListener('click',()=>applyPhase('challenge'));
 document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded'));
+document.getElementById('btn-l').addEventListener('click',()=>applyPhase('live'));
 </script>
 <script>
 
@@ -19640,7 +20038,7 @@ function switchView(view){
   // The two Trading entries share the dashboard view, so the active one is
   // decided by the phase rather than by the view alone.
   document.querySelectorAll('.nav-item,.nav-b30').forEach(n=>{
-    const match=n.dataset.view===view&&(!n.dataset.phase||n.dataset.phase===currentPhase);
+    const match=n.dataset.view===view&&(!n.dataset.phase||n.dataset.phase===phaseVue());
     n.classList.toggle('active',match);
   });
   closeSidebar();
@@ -28815,8 +29213,10 @@ function openAccountPage(name){
   const box=document.querySelector('#modal > .modal');
   if(box)document.getElementById('account-page-host').appendChild(box);
   const acc=getUserData().accounts[name]||{};
+  // Le retour ramène à la bonne section : Financés ou Live.
+  if(currentPhase==='funded')vueLive=estLive(acc);
   document.getElementById('acc-page-title').textContent=
-    (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
+    nomCompte(acc)+' — '+(currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
   // Le sous-titre etait fige sur un exemple ; il suit maintenant le compte ouvert.
   const sub=document.getElementById('modal-sub');
   if(sub)sub.textContent='Tracking séance par séance · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
@@ -29141,15 +29541,17 @@ function lkEditer(id){
   if(!data)return;
   const l=id?lkParId(id,data):null;
   lkEdit={id:l?l.id:null,phase:l?lkPhase(l,data):currentPhase};
+  lkEdit.live=lkEdit.phase==='funded'&&(l?estLive(data.accounts[l.comptes[0]]):vueLive);
   setTxt('lk-ed-titre',l?'Modifier le groupe':'Lier des comptes');
-  setTxt('lk-ed-sous',(lkEdit.phase==='challenge'?'Challenges':'Comptes financés')
+  setTxt('lk-ed-sous',(lkEdit.phase==='challenge'?'Challenges':(lkEdit.live?'Comptes live':'Comptes financés'))
     +' tradés ensemble : un seul CSV, une seule note, un seul graphique');
   const nom=document.getElementById('lk-ed-nom');
   if(nom)nom.value=l?(l.nom||''):'';
   const del=document.getElementById('lk-ed-del');
   if(del)del.style.display=l?'':'none';
   const ordre={active:0,passed:1,blown:2};
-  const noms=Object.keys(data.accounts||{}).filter(function(n){return lkPhaseDe(n,data)===lkEdit.phase})
+  const noms=Object.keys(data.accounts||{}).filter(function(n){
+      return lkPhaseDe(n,data)===lkEdit.phase&&(lkEdit.phase!=='funded'||estLive(data.accounts[n])===lkEdit.live)})
     .sort(function(x,y){
       const a=data.accounts[x], b=data.accounts[y];
       const d=(ordre[a.state||'active']||0)-(ordre[b.state||'active']||0);
@@ -35630,6 +36032,7 @@ var JD_V2_ICONES={
   home:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   challenge:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   funded:'<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/>',
+  live:'<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
   risk:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   goals:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -35651,7 +36054,7 @@ function jdV2Maj(){
   document.querySelectorAll('.sidebar .nav-item').forEach(function(n){
     var ic=n.querySelector('.nav-item-icon');if(!ic)return;
     if(ic.dataset.v1==null)ic.dataset.v1=ic.innerHTML;
-    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.view;
+    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.phase==='live'?'live':n.dataset.view;
     ic.innerHTML=v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
   });
   document.querySelectorAll('.sidebar .nav-group').forEach(function(g){
@@ -35876,7 +36279,7 @@ function jdMenuReplier(off){
     if(!ind)return;
     var a=side.querySelector('.nav-item.active');
     // Sur la fiche d'un compte, le repere reste sur sa phase : on sait d'ou l'on vient.
-    if(!a&&typeof currentView!=='undefined'&&currentView==='account'&&typeof currentPhase!=='undefined')a=side.querySelector('.nav-item[data-phase="'+currentPhase+'"]');
+    if(!a&&typeof currentView!=='undefined'&&currentView==='account'&&typeof currentPhase!=='undefined')a=side.querySelector('.nav-item[data-phase="'+(typeof phaseVue==='function'?phaseVue():currentPhase)+'"]');
     if(!a||!v2()||!a.offsetParent){ind.style.opacity=0;side.classList.remove('v2-ind');return}
     side.classList.add('v2-ind');
     // La premiere pose se fait sans glisser : le repere apparait a sa place.
@@ -36694,7 +37097,7 @@ function jdMenuReplier(off){
       :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
-    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total,
+    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
       dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
   }
 
