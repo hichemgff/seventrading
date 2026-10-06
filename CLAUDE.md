@@ -51,6 +51,11 @@ par « Mon profil »).
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Pas de notion de jour** pour challenges et financés : un compte n'a que les
+  séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
+  case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
+  sont effacées au chargement (`jourVide`, dans `ensureAccountingShape`).
+  Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
 - **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
   comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
   son carnet ; un CSV importé (depuis la page du groupe `view-lien` ou la fiche
@@ -134,6 +139,7 @@ node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
+node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;

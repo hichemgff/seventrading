@@ -165,3 +165,58 @@ html.v2 .lk-vol .account-card{transition:none!important;background-color:#0f0f11
   html.v2 .lk-bar .lk-mod{margin-left:auto}
   html.v2 #lk-host .lk-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 }
+
+/* ══ LA FICHE COMPTE : « Reste à faire » et les règles du compte ══════════
+   Les deux blocs gardaient l'habit d'origine (cyan, liserés dorés, carrés
+   teintés). Ils prennent celui du site : un panneau de verre comme les
+   cartes de chiffres, des cases sobres, la couleur réservée au sens. */
+html.v2 #modal-remaining,html.v2 .acc-rules-section.acc-rules-section{
+  background-color:var(--lg-teinte,rgba(18,18,20,.6))!important;background-image:var(--lg-voile,none)!important;
+  border:1px solid var(--lg-filet,var(--v-line))!important;box-shadow:var(--lg-arete,none),var(--lg-ombre,none)!important;
+  border-radius:var(--v-r-xl,16px)!important;padding:18px 20px!important;margin-bottom:22px!important;overflow:hidden}
+html.v2 #modal-remaining::before,html.v2 .acc-rules-section.acc-rules-section::before{display:none!important}
+html.v2 #modal-remaining .modal-remaining-header{display:flex;align-items:baseline;gap:12px;margin:0 0 14px!important;flex-wrap:wrap}
+html.v2 #modal-remaining .mr-tag{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;background:none!important;border:0!important;padding:0!important}
+html.v2 #modal-remaining .mr-hint{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important}
+html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+html.v2 #modal-remaining .mr-cell{text-align:left!important;padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 #modal-remaining .mr-lbl{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 #modal-remaining .mr-val{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 #modal-remaining .mr-cell.highlight{background:var(--v-gold-soft)!important;border-color:var(--v-gold-line)!important}
+html.v2 #modal-remaining .mr-cell.highlight .mr-val{color:var(--v-gold-lit)!important}
+html.v2 #modal-remaining .mr-cell.reached{background:var(--v-green-soft)!important;border-color:rgba(47,203,110,.35)!important}
+html.v2 #modal-remaining .mr-cell.reached .mr-val{color:var(--v-green)!important}
+
+html.v2 .acc-rules-section .acc-rules-header{margin-bottom:14px!important}
+html.v2 .acc-rules-section .acc-rules-title{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-sub{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-top:3px}
+html.v2 .acc-rules-section .acc-rules-add{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-ink)!important;background:var(--v-surface-2)!important;border:1px solid var(--v-line-2)!important;
+  border-radius:9999px!important;padding:7px 14px!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-add:hover{background:var(--v-surface-3)!important;border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px!important}
+html.v2 .acc-rules-section .acc-rule{padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rule:hover{border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rule-label{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 .acc-rules-section .acc-rule-value{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 .acc-rules-section .acc-rule-desc{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important}
+html.v2 .acc-rules-section .acc-rule.clip .acc-rule-label{color:var(--v-gold-lit)!important}
+html.v2 .acc-rules-section .acc-rule.danger .acc-rule-label{color:var(--v-red)!important}
+html.v2 .acc-rules-section .acc-rule.danger{border-color:rgba(242,85,90,.22)!important}
+/* La fiche sans séance. */
+.fc-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:18px 4px;line-height:1.5}
+@media (max-width:640px){
+  html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 #modal-remaining .mr-cell.highlight{grid-column:1/-1}
+}
+/* Une carte sans séance garde la taille des autres (320 × 599) : la place
+   du graphique et la rangée des séances restent réservées. */
+html.v2 .account-card .acc-chart-empty{box-sizing:border-box!important;height:214px!important;display:flex!important;align-items:center;justify-content:center}
+.account-card .progress-dots{min-height:8px}

@@ -2432,7 +2432,7 @@ body.mapx-verrou{overflow:hidden}
 .modal-remaining-header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .mr-tag{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--cyan);font-weight:700;padding:3px 10px;background:rgba(0,212,255,0.1);border:1px solid var(--cyan);text-transform:uppercase}
 .mr-hint{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px}
-.modal-remaining-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.modal-remaining-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .mr-cell{padding:10px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--hud-border2);text-align:center;min-width:0;overflow:hidden}
 .mr-cell.highlight{background:rgba(0,212,255,0.07);border-color:var(--cyan)}
 .mr-cell.highlight.gold{background:var(--gold-dim);border-color:var(--gold);box-shadow:inset 0 0 12px rgba(201,162,39,0.08)}
@@ -8731,6 +8731,61 @@ html.v2 .lk-vol .account-card{transition:none!important;background-color:#0f0f11
   html.v2 #lk-host .lk-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 }
 
+/* ══ LA FICHE COMPTE : « Reste à faire » et les règles du compte ══════════
+   Les deux blocs gardaient l'habit d'origine (cyan, liserés dorés, carrés
+   teintés). Ils prennent celui du site : un panneau de verre comme les
+   cartes de chiffres, des cases sobres, la couleur réservée au sens. */
+html.v2 #modal-remaining,html.v2 .acc-rules-section.acc-rules-section{
+  background-color:var(--lg-teinte,rgba(18,18,20,.6))!important;background-image:var(--lg-voile,none)!important;
+  border:1px solid var(--lg-filet,var(--v-line))!important;box-shadow:var(--lg-arete,none),var(--lg-ombre,none)!important;
+  border-radius:var(--v-r-xl,16px)!important;padding:18px 20px!important;margin-bottom:22px!important;overflow:hidden}
+html.v2 #modal-remaining::before,html.v2 .acc-rules-section.acc-rules-section::before{display:none!important}
+html.v2 #modal-remaining .modal-remaining-header{display:flex;align-items:baseline;gap:12px;margin:0 0 14px!important;flex-wrap:wrap}
+html.v2 #modal-remaining .mr-tag{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;background:none!important;border:0!important;padding:0!important}
+html.v2 #modal-remaining .mr-hint{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important}
+html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+html.v2 #modal-remaining .mr-cell{text-align:left!important;padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 #modal-remaining .mr-lbl{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 #modal-remaining .mr-val{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 #modal-remaining .mr-cell.highlight{background:var(--v-gold-soft)!important;border-color:var(--v-gold-line)!important}
+html.v2 #modal-remaining .mr-cell.highlight .mr-val{color:var(--v-gold-lit)!important}
+html.v2 #modal-remaining .mr-cell.reached{background:var(--v-green-soft)!important;border-color:rgba(47,203,110,.35)!important}
+html.v2 #modal-remaining .mr-cell.reached .mr-val{color:var(--v-green)!important}
+
+html.v2 .acc-rules-section .acc-rules-header{margin-bottom:14px!important}
+html.v2 .acc-rules-section .acc-rules-title{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-sub{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-top:3px}
+html.v2 .acc-rules-section .acc-rules-add{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-ink)!important;background:var(--v-surface-2)!important;border:1px solid var(--v-line-2)!important;
+  border-radius:9999px!important;padding:7px 14px!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-add:hover{background:var(--v-surface-3)!important;border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px!important}
+html.v2 .acc-rules-section .acc-rule{padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rule:hover{border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rule-label{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 .acc-rules-section .acc-rule-value{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 .acc-rules-section .acc-rule-desc{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important}
+html.v2 .acc-rules-section .acc-rule.clip .acc-rule-label{color:var(--v-gold-lit)!important}
+html.v2 .acc-rules-section .acc-rule.danger .acc-rule-label{color:var(--v-red)!important}
+html.v2 .acc-rules-section .acc-rule.danger{border-color:rgba(242,85,90,.22)!important}
+/* La fiche sans séance. */
+.fc-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:18px 4px;line-height:1.5}
+@media (max-width:640px){
+  html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 #modal-remaining .mr-cell.highlight{grid-column:1/-1}
+}
+/* Une carte sans séance garde la taille des autres (320 × 599) : la place
+   du graphique et la rangée des séances restent réservées. */
+html.v2 .account-card .acc-chart-empty{box-sizing:border-box!important;height:214px!important;display:flex!important;align-items:center;justify-content:center}
+.account-card .progress-dots{min-height:8px}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -9907,7 +9962,7 @@ function jdDesign(v2){
     <div class="modal-header">
       <div>
         <div class="modal-title" id="modal-title">ACC-01 — CHALLENGE DETAIL</div>
-        <div class="modal-sub" id="modal-sub">Tracking jour par jour</div>
+        <div class="modal-sub" id="modal-sub">Tracking séance par séance</div>
       </div>
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
@@ -9964,7 +10019,6 @@ function jdDesign(v2){
           <div class="mr-cell"><div class="mr-lbl">Total visé</div><div class="mr-val" id="mr-total">$0</div></div>
           <div class="mr-cell"><div class="mr-lbl">Déjà réalisé</div><div class="mr-val" id="mr-done">$0</div></div>
           <div class="mr-cell highlight"><div class="mr-lbl">Reste à faire</div><div class="mr-val" id="mr-left">$0</div></div>
-          <div class="mr-cell"><div class="mr-lbl">Jours restants</div><div class="mr-val" id="mr-days-left">0</div></div>
         </div>
       </div>
       <!-- ACCOUNT-SPECIFIC RULES OF ENGAGEMENT -->
@@ -9994,10 +10048,10 @@ function jdDesign(v2){
         <div class="tv-body" id="tv-body"></div>
       </div>
 
-      <div class="section-title">Journées
+      <div class="section-title">Séances
         <span class="sec-count" id="fc-days-n">0</span>
         <button type="button" class="fc-fold" id="fc-fold" onclick="jourTout()">Tout déplier</button>
-        <button type="button" class="fc-fold fc-add-day" onclick="adjustDaysCount(1)" title="Ajouter une journée à la suite">+ Journée</button>
+        <button type="button" class="fc-fold fc-add-day" onclick="adjustDaysCount(1)" title="Ajouter une séance à la suite">+ Séance</button>
       </div>
       <input type="file" id="tv-file-jour" accept=".csv,text/csv" style="display:none"/>
       <div id="modal-days"></div>
@@ -10030,6 +10084,14 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
 const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0,plages:[]}}
+/* Une séance qui n'a jamais rien porté : ni date, ni P&L, ni état, ni note,
+   ni rien d'autre. */
+function jourVide(d){
+  if(!d)return true;
+  return !String(d.date||'').trim()&&!(parseFloat(d.pl)||0)&&!d.status&&!d.validated&&!d.notes&&!d.score
+    &&!(Array.isArray(d.plages)&&d.plages.length)&&!(Array.isArray(d.sessions)&&d.sessions.length)
+    &&!d.video&&!d.shot&&!(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}));
+}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
 /* Valeurs de depart d'un compte cree en un clic. Elles etaient tirees d'un
@@ -10308,7 +10370,6 @@ async function finishOnboarding(){
     n++;
     const nom='ACC-'+String(n).padStart(2,'0')+suffixe;
     const jours=Math.max(1,Math.min(60,Math.round(Number(c.jours)||5)));
-    const mkJours=function(k){return Array(k).fill(0).map(function(){return emptyDay()})};
     const cibleC=c.phase==='challenge'?(Number(c.cible)||onbCible(c.taille,'challenge')):onbCible(c.taille,'challenge');
     const cibleF=c.phase==='funded'?(Number(c.cible)||onbCible(c.taille,'funded')):onbCible(c.taille,'funded');
     const acc={
@@ -10316,8 +10377,8 @@ async function finishOnboarding(){
       propFirm:(c.firm||'').trim(),
       displayName:(c.nom||'').trim()||((c.firm||'Compte').trim()+' '+Math.round((Number(c.taille)||0)/1000)+'K'),
       createdAt:c.ouvert||todayISO(),
-      challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:mkJours(c.phase==='challenge'?jours:5)},
-      funded:{target:getFundedDailyTarget(Number(c.taille)||TAILLE_DEFAUT),phaseTotal:cibleF,days:mkJours(5)}
+      challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:[]},
+      funded:{target:getFundedDailyTarget(Number(c.taille)||TAILLE_DEFAUT),phaseTotal:cibleF,days:[]}
     };
     // Ce qui a deja ete fait sur le compte devient sa premiere journee.
     const fait=Number(c.fait)||0;
@@ -10853,7 +10914,7 @@ function renderChartModal(){
     renderMoneyChart('cm-eq',days.map(function(d,i){
       const pl=parseFloat(d.pl)||0;
       const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
-      return {label:'J'+(i+1),full:'Jour '+(i+1)+' · '+dt,pay:pl>0?pl:0,dep:pl<0?-pl:0};
+      return {label:'S'+(i+1),full:'Séance '+(i+1)+' · '+dt,pay:pl>0?pl:0,dep:pl<0?-pl:0};
     }),days.length+' séance'+(days.length>1?'s':''),
       {upto:dernier<0?0:dernier,unite:'Séance',cible:objectifGlobal(phaseData,currentPhase),simple:true,
        labels:{flux:'P&L par séance',up:'P&L de la journée',down:'',cum:'Équity cumulée'},
@@ -10878,7 +10939,7 @@ function renderChartModal(){
     const stLabel={validated:'POSITIF',failed:'NÉGATIF',zero:'BREAKEVEN'}[st]||(has?'—':'À VENIR');
     return `<div class="cm-tl-day ${cls}">
       <div class="cm-tl-head">
-        <span class="cm-tl-num">JOUR ${i+1}</span>
+        <span class="cm-tl-num">SÉANCE ${i+1}</span>
         <span class="cm-tl-date">${fmtDateShort(d.date)}</span>
       </div>
       <div class="cm-tl-pl ${plCls}">${has?fmtMoney(pl):'—'}</div>
@@ -10923,7 +10984,7 @@ function buildEquityChartLarge(days){
   const sessionPoints=points.slice(1);
   const xLabels=sessionPoints.map((p,i)=>{
     if(sessionPoints.length>10 && i%Math.ceil(sessionPoints.length/10)!==0 && i!==sessionPoints.length-1)return '';
-    const lbl=p.date?fmtDateShort(p.date):('J'+(p.x+1));
+    const lbl=p.date?fmtDateShort(p.date):('S'+(p.x+1));
     return `<text class="cm-axis-label" x="${px(p.x)}" y="${H-P+18}" text-anchor="middle">${lbl}</text>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
@@ -10975,7 +11036,7 @@ function buildBarsChart(days){
   }).join('');
   const xLabels=days.map((d,i)=>{
     if(days.length>15 && i%Math.ceil(days.length/12)!==0 && i!==days.length-1)return '';
-    const lbl=d.date?fmtDateShort(d.date):('J'+(i+1));
+    const lbl=d.date?fmtDateShort(d.date):('S'+(i+1));
     const x=P+(i+0.5)*((W-2*P)/days.length);
     return `<text class="cm-axis-label" x="${x}" y="${H-P+18}" text-anchor="middle">${lbl}</text>`;
   }).join('');
@@ -11026,7 +11087,7 @@ document.addEventListener('keydown', e=>{
 // ─── Equity Chart SVG (sparkline cumulé par carte) ───
 function buildEquityChart(phaseData, totalFinal, phase){
   const days=(phaseData&&phaseData.days)||[];
-  if(days.length<2)return '<div class="acc-chart-empty">Saisis ≥ 2 jours pour voir la courbe</div>';
+  if(days.length<2)return '<div class="acc-chart-empty">La courbe apparaît dès la deuxième séance</div>';
   // Cumulative P&L per day (only for days with data, but X axis = day index)
   const points=[]; let cum=0;
   for(let i=0;i<days.length;i++){
@@ -11036,7 +11097,7 @@ function buildEquityChart(phaseData, totalFinal, phase){
     const has=(pl!==0)||status;
     if(has){cum+=pl;points.push({x:i,y:cum});}
   }
-  if(points.length<2)return '<div class="acc-chart-empty">Saisis ≥ 2 jours pour voir la courbe</div>';
+  if(points.length<2)return '<div class="acc-chart-empty">La courbe apparaît dès la deuxième séance</div>';
   // Add starting point (0,0) for visual anchor
   points.unshift({x:Math.max(0,points[0].x-0.5),y:0});
   const W=290, H=188, P=10;
@@ -11677,9 +11738,9 @@ function createAccountFromWizard(){
         {label:'DAILY LOSS LIMIT',value:money(wizState.dll),desc:'stop trading si atteint',kind:'danger'}
       ],
       challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
-                 days:Array(wizState.days).fill(0).map(()=>emptyDay())},
+                 days:[]},
       funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:phase==='funded'&&wizState.fTarget>0?wizState.fTarget:objectifFundedDefaut(wizState.size),
-              days:Array(5).fill(0).map(()=>emptyDay())}
+              days:[]}
     };
     if(src){
       // Les regles ajoutees a la main suivent ; les trois de base prennent les valeurs saisies.
@@ -11749,8 +11810,8 @@ function markChallengePassed(challengeName){
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||'—',
     sourceChallengeName:challengeName,
-    challenge:{target:challengeAcc.challenge.target,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:Array(5).fill(0).map(()=>emptyDay())}
+    challenge:{target:challengeAcc.challenge.target,days:[]},
+    funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
   };
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;
@@ -11779,7 +11840,7 @@ function undoChallengePassed(challengeName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
     const fundedMsg='Le compte funded '+linkedFundedName+' a été créé automatiquement lors de cette validation.\n\n'+
-      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' jour(s) de données tradées.\n\n':'')+
+      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer le compte funded\n• Annuler → Conserver le compte funded';
     if(confirm(fundedMsg)){
       delete data.accounts[linkedFundedName];
@@ -11799,14 +11860,14 @@ function deletePassedChallenge(challengeName){
     const f=data.accounts[n];
     return f.phase==='funded'&&f.sourceChallengeName===challengeName&&(f.state||'active')==='active';
   });
-  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+challengeName+' pour de bon ? Toutes ses données historiques (P&L, notes, jours validés) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
+  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+challengeName+' pour de bon ? Toutes ses données historiques (P&L, notes, séances) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
   if(!confirm('Dernière confirmation — supprimer définitivement '+challengeName+' ?'))return;
   // If a linked funded account exists, ask about it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
     const fundedMsg='Le compte funded '+linkedFundedName+' existe toujours.\n\n'+
-      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' jour(s) de données tradées.\n\n':'')+
+      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer aussi le funded\n• Annuler → Conserver le funded';
     if(confirm(fundedMsg)){
       delete data.accounts[linkedFundedName];
@@ -11997,7 +12058,7 @@ function jourResume(d,i,objectif){
   const part=objectif>0&&pl>0?Math.min(100,pl/objectif*100):0;
   return '<div class="dc-sum" style="--dp:'+part.toFixed(1)+'%" onclick="jourBascule('+i+')">'
     +'<span class="dc-ch">▾</span>'
-    +'<span class="dc-n">J'+(i+1)+'</span>'
+    +'<span class="dc-n">S'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
     +et
     +(plagesDe(d).length?'<span class="dc-sess">'+esc(plagesDe(d).map(plageTxt).join(' · '))+'</span>':'')
@@ -12026,7 +12087,7 @@ function renderDays(){
           <div class="day-date-row">
             <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
             <button type="button" class="day-csv" onclick="event.stopPropagation();tvJourImport(${i})"
-              title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV du jour</button>
+              title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV de la séance</button>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -12056,6 +12117,8 @@ function renderDays(){
       </div>
     </div>`;
   }).join('');
+  if(!data.days.length)container.innerHTML='<div class="fc-vide">Aucune séance pour l\'instant. Importe un CSV Tradovate dans le carnet ci-dessus, '
+    +'ou ajoute une séance à la main avec « + Séance ».</div>';
   majFold();
   updateModalSummary();
   shotVignettes();
@@ -12445,16 +12508,15 @@ function ficheHero(pd,total,cible,pct){
       +'<div class="kpi-sub">'+sub+'</div></div>';
   };
   const reste=Math.max(0,cible-total);
-  const restants=Math.max(0,jours.length-faits);
   k.innerHTML=
-    carte('Séances saisies',faits+' / '+jours.length,'',
+    carte('Séances',String(faits),'',
       val+' positive'+(val>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':''))
     +carte('Moyenne par séance',pls.length?money(moy):'—',moy>0?'green':moy<0?'red':'',
       pls.length?'sur '+pls.length+' séance'+(pls.length>1?'s':''):'Aucune séance saisie')
     +carte('Meilleure / Pire',pls.length?money(best):'—','green',
       pls.length?'pire : '+money(pire):'—')
     +carte(atteint?'Objectif':'Reste à faire',atteint?'✓ Atteint':money(reste),atteint?'green':'',
-      restants+' séance'+(restants>1?'s':'')+' disponible'+(restants>1?'s':'')
+      atteint?'objectif '+money(cible):('sur un objectif de '+money(cible))
       +(serie>1?' · série de '+serie:''));
 
   ficheChart(pd,jours,cible);
@@ -12472,7 +12534,7 @@ function ficheChart(pd,jours,cible){
   const buckets=jours.map(function(d,i){
     const pl=parseFloat(d.pl)||0;
     const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
-    return {label:'J'+(i+1), full:'Jour '+(i+1)+' · '+dt,
+    return {label:'S'+(i+1), full:'Séance '+(i+1)+' · '+dt,
             pay:pl>0?pl:0, dep:pl<0?-pl:0};
   });
   renderMoneyChart('fc-chart',buckets,
@@ -12483,12 +12545,6 @@ function ficheChart(pd,jours,cible){
 }
 
 function updateModalRemaining(phaseData, totalDone, totalTarget){
-  const days=phaseData.days;
-  const usedDays=days.filter(d=>{
-    const st=d.status||(d.validated?'validated':'');
-    return st!=='' || (parseFloat(d.pl)||0)!==0;
-  }).length;
-  const daysLeft=Math.max(0, days.length - usedDays);
   const left=Math.max(0, totalTarget - totalDone);
   const reached=left<=0;
   // Update DOM
@@ -12496,7 +12552,6 @@ function updateModalRemaining(phaseData, totalDone, totalTarget){
   if($('mr-total'))$('mr-total').textContent='$'+totalTarget.toLocaleString('en-US');
   if($('mr-done')){$('mr-done').textContent=(totalDone>=0?'+':'')+'$'+totalDone.toLocaleString('en-US');$('mr-done').style.color=totalDone>=0?'#9effd0':'#ff9ba4';}
   if($('mr-left')){$('mr-left').textContent=reached?'✓ ATTEINT':'$'+left.toLocaleString('en-US');}
-  if($('mr-days-left'))$('mr-days-left').textContent=daysLeft;
   // Highlight reached
   document.querySelectorAll('.mr-cell.highlight').forEach(c=>c.classList.toggle('reached', reached));
 }
@@ -12640,7 +12695,7 @@ function adjustDaysCount(delta){
   const currentDays=acc[currentPhase].days;
   const currentCount=currentDays.length;
   if(currentPhase==='funded'&&!(acc.funded.phaseTotal>0))acc.funded.phaseTotal=objectifGlobal(acc.funded,'funded');
-  const newCount=Math.max(1,Math.min(60,currentCount+delta));
+  const newCount=Math.max(0,Math.min(400,currentCount+delta));
   if(newCount===currentCount)return;
   if(newCount>currentCount){
     for(let i=currentCount;i<newCount;i++)currentDays.push(emptyDay());
@@ -12649,7 +12704,7 @@ function adjustDaysCount(delta){
     const daysToRemove=currentDays.slice(newCount);
     const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||(d.plages&&d.plages.length)||d.video||d.score||d.shot);
     if(hasData){
-      alert('⚠ Impossible de retirer le jour '+currentCount+'\n\nIl contient déjà des données saisies. Vide-le d\'abord depuis la fiche détaillée.');
+      alert('⚠ Impossible de retirer la séance '+currentCount+'\n\nElle contient déjà des données saisies. Vide-la d\'abord depuis la fiche détaillée.');
       return;
     }
     acc[currentPhase].days=currentDays.slice(0,newCount);
@@ -18643,6 +18698,13 @@ function ensureAccountingShape(data){
       else if(String(a[f]).length>10)a[f]=String(a[f]).slice(0,10);
     });
     if(a.createdAt&&String(a.createdAt).length>10)a.createdAt=String(a.createdAt).slice(0,10);
+    // Plus de journées prévues d'avance : un compte n'a que les séances qu'il
+    // a vraiment tradées. Les cases restées entièrement vides s'effacent.
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a[ph];
+      if(!pd||!Array.isArray(pd.days))return;
+      pd.days=pd.days.filter(function(d){return !jourVide(d)});
+    });
   });
   if(!data.accounting)data.accounting={expenses:[],payouts:[]};
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
@@ -22013,7 +22075,7 @@ function coachPiloteCompteHTML(nom,ph,cible){
   const jours=[];
   Object.values(d.accounts).forEach(function(x){((x[ph]&&x[ph].days)||[]).forEach(function(j){if(j.date&&Number(j.pl))jours.push(Number(j.pl))})});
   const titre='<div class="section-title">Pilote '+(ph==='funded'?'du financé':'du challenge')+'</div>';
-  if(jours.length<5)return titre+'<div class="adm-vide" style="margin-bottom:20px">Il faut au moins 5 journées '+(ph==='funded'?'de financé':'de challenge')+' remplies, tous comptes confondus, pour simuler tes chances (tu en as '+jours.length+').</div>';
+  if(jours.length<5)return titre+'<div class="adm-vide" style="margin-bottom:20px">Il faut au moins 5 séances '+(ph==='funded'?'de financé':'de challenge')+' remplies, tous comptes confondus, pour simuler tes chances (tu en as '+jours.length+').</div>';
   var cum=0,peak=0;
   (pd.days||[]).slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}).forEach(function(x){cum+=Number(x.pl)||0;if(cum>peak)peak=cum});
   cible=Number(cible)||0;
@@ -22707,7 +22769,7 @@ function mvCalc(d){
 }
 function mvHTML(d){
   const M=mvCalc(d);
-  if(!M)return '<div class="adm-vide">Il faut au moins 5 journées remplies pour ouvrir le multivers.</div>';
+  if(!M)return '<div class="adm-vide">Il faut au moins 5 séances remplies pour ouvrir le multivers.</div>';
   mvCache=M;
   const verdict=M.pos>=.8?'Ton edge est solide : tu finis gagnant dans '+Math.round(M.pos*100)+' % des univers.'
     :(M.pos>=.55?'Ton edge existe, mais il est fragile : '+Math.round(M.pos*100)+' % des univers finissent gagnants.'
@@ -22803,7 +22865,7 @@ function autopsieOuvrir(k){
   const A=autopsieCalc(k); if(!A)return;
   const a=A.a, nom=a.displayName||k;
   var corps;
-  if(A.vide)corps='<p class="au-l">Aucune journée remplie sur ce compte : pas de trace à examiner.</p>';
+  if(A.vide)corps='<p class="au-l">Aucune séance remplie sur ce compte : pas de trace à examiner.</p>';
   else{
     const vs=A.pts.map(function(p){return p.v}).concat([0]), mx=Math.max.apply(null,vs), mn=Math.min.apply(null,vs);
     const X=function(i){return A.pts.length>1?i/(A.pts.length-1)*600:300}, Y=function(v){return 110-(v-mn)/Math.max(1,mx-mn)*100};
@@ -27166,16 +27228,16 @@ function tvRendre(){
   act.innerHTML=
     '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
     +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
-    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des journées depuis les trades">↻ Réappliquer aux journées</button>'
+    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des séances depuis les trades">↻ Réappliquer aux séances</button>'
       +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
   if(!T.length){
     host.innerHTML='<div class="tv-vide" id="tv-zone">'
       +'<div class="tv-vide-t">Dépose ici ton export Tradovate</div>'
       +'<div class="tv-vide-s">Sur Tradovate : <b>Performance</b> → choisis la journée → <b>Télécharger le CSV</b>. '
       +'L\'export se fait <b>une journée à la fois</b> : tu peux en sélectionner plusieurs d\'un coup pour '
-      +'rattraper une semaine, ou déposer celui d\'un jour directement sur sa journée, plus bas. '
+      +'rattraper une semaine, ou déposer celui d\'une séance directement sur sa carte, plus bas. '
       +'Le P&amp;L du fichier est <b>brut</b> : les frais seront reconstitués au contrat, '
-      +'pour que le net inscrit dans tes journées soit celui que la prop firm verra.</div></div>';
+      +'pour que le net inscrit dans tes séances soit celui que la prop firm verra.</div></div>';
     tvBrancherDepot();
     return;
   }
@@ -27430,8 +27492,8 @@ async function tvFichier(files,jour,cible){
   // sinon on ne saurait pas laquelle des deux y inscrire.
   if(jour!=null&&dates.length>1){
     alert('⚠ Ce fichier couvre '+dates.length+' séances ('+dates.join(', ')+').\n\n'
-      +'Une journée n\'en porte qu\'une. Passe par « Importer un CSV Tradovate » '
-      +'en haut du carnet : chaque séance ira dans sa propre journée.');
+      +'Une séance n\'en porte qu\'un. Passe par « Importer un CSV Tradovate » '
+      +'en haut du carnet : chaque séance ira à sa place.');
     return;
   }
   tvImp={nom:noms.length===1?noms[0]:(noms.length+' fichiers'),
@@ -27500,7 +27562,7 @@ function tvImportRendre(garderChamp){
   setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · '
     +(uniq.length===1?('séance du '+tvJourTxt(uniq[0])):(uniq.length+' séances, du '
       +tvJourTxt(dates[0])+' au '+tvJourTxt(dates[dates.length-1])))
-    +(tvImp.jour!=null?' · destination : journée '+(tvImp.jour+1):'')
+    +(tvImp.jour!=null?' · destination : séance '+(tvImp.jour+1):'')
     +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':'')
     +(freres.length?' · 🔗 importé aussi dans '+freres.map(function(n){return lkNom(n,C.data)}).join(', '):''));
 
@@ -27558,11 +27620,11 @@ function tvImportRendre(garderChamp){
     const cible=tvCibleImport(C,s.date,pris);
     if(cible.i>=0)pris.push(cible.i);
     const avant=C.pd.days[cible.i];
-    const mot=cible.detourne?('Journée '+(cible.i+1)+' — porte déjà cette date')
-      :cible.mode==='posee'?('Journée '+(cible.i+1)+' — datée du relevé')
-      :cible.mode==='existante'?('Journée '+(cible.i+1)+' — remplacée')
-      :cible.mode==='vierge'?('Journée '+(cible.i+1)+' — encore vide')
-      :'Nouvelle journée ajoutée';
+    const mot=cible.detourne?('Séance '+(cible.i+1)+' — porte déjà cette date')
+      :cible.mode==='posee'?('Séance '+(cible.i+1)+' — datée du relevé')
+      :cible.mode==='existante'?('Séance '+(cible.i+1)+' — remplacée')
+      :cible.mode==='vierge'?('Séance '+(cible.i+1)+' — encore vide')
+      :'Nouvelle séance ajoutée';
     const ancien=avant?(parseFloat(avant.pl)||0):0;
     const f=tvImp.fraisSeance[s.date]||0;
     const auto=tvFraisAuto(s.trades,B,repli);
@@ -27581,7 +27643,7 @@ function tvImportRendre(garderChamp){
   }).reverse();
   document.getElementById('tv-imp-av').innerHTML=
     '<thead><tr><th>Séance</th><th>Trades</th><th>Brut</th><th>Frais de la séance</th><th>Net</th>'
-    +'<th style="text-align:right">Journée visée'+(freres.length?' · '+esc(lkNom(C.nom,C.data)):'')+'</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
+    +'<th style="text-align:right">Séance visée'+(freres.length?' · '+esc(lkNom(C.nom,C.data)):'')+'</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
   const ok=document.getElementById('tv-imp-ok');
   if(ok){
     ok.disabled=!tvImp.neuf.length;
@@ -27667,7 +27729,7 @@ async function tvReappliquer(){
   if(!C||!C.tv.trades.length)return;
   const t=await tvAppliquer();
   tvRendre();
-  alert('✓ '+t+' journée'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' '
+  alert('✓ '+t+' séance'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' '
     +(C.bareme.reconnue?('au barème '+C.bareme.nom):'au taux saisi')
     +', corrections comprises.');
 }
@@ -27675,7 +27737,7 @@ async function tvVider(){
   const C=tvCtx();
   if(!C||!C.tv.trades.length)return;
   if(!confirm('Vider le carnet de trades de ce compte ?\n\n'+C.tv.trades.length
-    +' trades seront effacés. Le P&L déjà inscrit dans les journées, lui, reste en place.'))return;
+    +' trades seront effacés. Le P&L déjà inscrit dans les séances, lui, reste en place.'))return;
   C.tv.trades=[];
   await saveUserData(C.data);
   tvRendre();
@@ -27691,7 +27753,7 @@ function openAccountPage(name){
     (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
   // Le sous-titre etait fige sur un exemple ; il suit maintenant le compte ouvert.
   const sub=document.getElementById('modal-sub');
-  if(sub)sub.textContent='Tracking jour par jour · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
+  if(sub)sub.textContent='Tracking séance par séance · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
     +(acc.size?' · $'+Math.round(acc.size/1000)+'K':'');
   renderAccountLife(acc,name);
   lkPastille(name);
