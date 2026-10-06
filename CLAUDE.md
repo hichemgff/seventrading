@@ -242,6 +242,18 @@ trouvent le logo du comparateur pour un nom saisi n'importe comment ; dans
 chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
 cartes, vue liste, fiche) affiche le logo.
 
+### Création d'un compte depuis le comparateur (`wcf*`)
+
+L'étape 1 de « + Ajouter compte » propose la prop firm (`#wiz-cf-f`, logos), la
+formule (évaluation pour un challenge, financée pour Funded/Live, `#wiz-cf-p`)
+et la taille (`.wcf-t`) issues de `cpfFirmes()` ; `wcfChoisir` remplit tout
+(objectif, drawdown et son type EOD/trailing/statique, perte max du jour,
+contrats, buffer, constance/cohérence/partage/payout en règles, prix) et un
+récapitulatif `.wcf-recap` l'affiche. Le compte garde `acc.cpf={f,p,t,type,formule}` ;
+à la validation, `wcfFinPour` trouve la formule financée qui va avec. À la
+dernière étape, un interrupteur ajoute l'achat (prix avec code) aux dépenses de
+la comptabilité. « Autre prop firm » (`_autre`) = saisie manuelle d'autrefois.
+
 ### Aucun menu déroulant natif (`outils/design/v10.js` et `v10.css`)
 
 **Tous** les `<select>` du site (même dessinés plus tard par `innerHTML`) gardent
@@ -290,6 +302,7 @@ node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mo
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
+node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 

@@ -335,3 +335,18 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
 .sg-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sg-pied em{font-style:normal;flex:1 1 260px}
 .sg-fus .sg-tf{font-family:var(--v-sans,inherit)}
+
+/* ══ CRÉER UN COMPTE DEPUIS LE COMPARATEUR ══════════════════════════════════ */
+.wcf-tailles{display:flex;flex-wrap:wrap;gap:8px}
+.wcf-tailles .onb-choice{flex:0 0 auto;min-width:84px}
+.wcf-recap{margin-top:16px;padding:14px 16px;border-radius:var(--v-r-lg,12px);background:var(--v-gold-soft,rgba(212,175,55,.12));
+  border:1px solid var(--v-gold-line,rgba(212,175,55,.38));font-family:var(--v-sans,inherit)}
+.wcf-recap-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wcf-recap-h b{font-size:14px;font-weight:600;color:var(--v-ink,#ededed)}
+.wcf-recap-h img{width:22px;height:22px;border-radius:6px}
+.wcf-recap > div:not(.wcf-recap-h):not(.wcf-recap-n){display:flex;justify-content:space-between;gap:12px;padding:5px 0;
+  border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.wcf-recap span{color:var(--v-mute,#737373)}
+.wcf-recap b{color:var(--v-ink,#ededed);font-weight:500;text-align:right}
+.wcf-recap-n{margin-top:8px;font-size:12px;color:var(--v-body,#a1a1a1)}
+.wcf-achat{margin-top:14px}

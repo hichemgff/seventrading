@@ -8906,6 +8906,21 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
 .sg-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sg-pied em{font-style:normal;flex:1 1 260px}
 .sg-fus .sg-tf{font-family:var(--v-sans,inherit)}
+
+/* ══ CRÉER UN COMPTE DEPUIS LE COMPARATEUR ══════════════════════════════════ */
+.wcf-tailles{display:flex;flex-wrap:wrap;gap:8px}
+.wcf-tailles .onb-choice{flex:0 0 auto;min-width:84px}
+.wcf-recap{margin-top:16px;padding:14px 16px;border-radius:var(--v-r-lg,12px);background:var(--v-gold-soft,rgba(212,175,55,.12));
+  border:1px solid var(--v-gold-line,rgba(212,175,55,.38));font-family:var(--v-sans,inherit)}
+.wcf-recap-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wcf-recap-h b{font-size:14px;font-weight:600;color:var(--v-ink,#ededed)}
+.wcf-recap-h img{width:22px;height:22px;border-radius:6px}
+.wcf-recap > div:not(.wcf-recap-h):not(.wcf-recap-n){display:flex;justify-content:space-between;gap:12px;padding:5px 0;
+  border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.wcf-recap span{color:var(--v-mute,#737373)}
+.wcf-recap b{color:var(--v-ink,#ededed);font-weight:500;text-align:right}
+.wcf-recap-n{margin-top:8px;font-size:12px;color:var(--v-body,#a1a1a1)}
+.wcf-achat{margin-top:14px}
 /* ═══ LES LISTES DE CHOIX MAISON (outils/design/v10.js) ═══
    Le <select> fermé à l'habit de la maison — verre sombre, chevron, logo d'une
    prop firm — et la liste qui s'ouvre à sa place. Pas de « html.v2 » : aucun
@@ -11069,18 +11084,22 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
           <button type="button" class="acc-seg-b" data-t="live" onclick="wizType('live')">Live</button>
         </div>
         <div class="wiz-hint" id="wiz-type-hint"></div>
+        <div class="wiz-cf" id="wiz-cf"></div>
+        <div id="wiz-manuel">
         <div class="wiz-label" style="margin-top:20px">Taille du compte</div>
         <!-- Les choix sont poses par ONB_TAILLES a l'ouverture : une seule
              liste pour l'onboarding, la creation d'un compte et les objectifs. -->
         <div class="wiz-sizes" id="size-picker-choices"></div>
         <div class="wiz-hint">Autre taille</div>
         <input class="wiz-in" type="number" id="wiz-size-custom" placeholder="Ex: 200000" oninput="wizCustomSize(this.value)"/>
+        </div>
       </div>
 
       <div class="wiz-step" data-step="1">
-        <div class="wiz-label">Prop firm</div>
+        <div id="wiz-firm-bloc"><div class="wiz-label">Prop firm</div>
         <select class="wiz-in" id="wiz-firm" data-jd-firme></select>
-        <div class="wiz-label" style="margin-top:20px">Nombre de comptes</div>
+        <div class="wiz-label" style="margin-top:20px">Nombre de comptes</div></div>
+        <div class="wiz-label" id="wiz-nb-l" style="display:none">Nombre de comptes</div>
         <div class="wiz-stepper wiz-nb">
           <button type="button" class="wiz-pm" onclick="wizNombre(-1)">−</button>
           <div class="wiz-days"><span id="wiz-n-val">1</span><small id="wiz-n-u">compte</small></div>
@@ -11110,11 +11129,16 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
           <input class="wiz-in small" type="number" id="wiz-dd"/>
         </div>
         <div class="lk-wiz wiz-ddt" id="wiz-ddt" role="radiogroup" aria-label="Type de drawdown"></div>
+        <div class="wiz-rule" id="wiz-buf-r" style="display:none">
+          <div><div class="wiz-rule-name">Buffer</div><div class="wiz-rule-sub">Marge à constituer avant de retirer</div></div>
+          <input class="wiz-in small" type="number" id="wiz-buf" min="0"/>
+        </div>
         <div class="wiz-rule">
           <div><div class="wiz-rule-name">Daily Loss Limit</div><div class="wiz-rule-sub">Stop trading si atteint</div></div>
           <input class="wiz-in small" type="number" id="wiz-dll"/>
         </div>
-        <div class="wiz-hint">Valeurs suggérées d'après la taille du compte — ajuste-les selon ta prop firm.</div>
+        <div class="wiz-hint" id="wiz-regles-h">Valeurs suggérées d'après la taille du compte — ajuste-les selon ta prop firm.</div>
+        <div id="wiz-achat"></div>
       </div>
 
       <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px">
@@ -11365,7 +11389,7 @@ function ddBase(acc){
   const v=r?parseFloat(String(r.value||'').replace(/[^\d.]/g,'')):0;
   return v>0?v:0;
 }
-function ddType(acc){return acc&&acc.ddType==='trailing'?'trailing':'eod'}
+function ddType(acc){return acc&&(acc.ddType==='trailing'||acc.ddType==='statique')?acc.ddType:'eod'}
 /* L'état du drawdown d'un compte, à l'instant.
    EOD : le seuil de liquidation suit le plus haut solde de clôture moins le
    drawdown de base, recalculé à minuit (heure de Paris), sans jamais
@@ -11381,6 +11405,10 @@ function ddEtat(acc,ph){
   const size=Number(acc.size)||0, auj=todayISO();
   const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   const balNow=size+total-payoutsTotal(pd);
+  // Statique : le seuil ne bouge jamais, solde de départ moins la base.
+  if(ddType(acc)==='statique'){
+    return {type:'statique',base:base,room:balNow-(size-base),seuil:size-base,solde:balNow,jourPL:0,verrou:false};
+  }
   if(ddType(acc)==='trailing'){
     var der=null, derI=-1, recente=null;
     (pd.days||[]).forEach(function(d,i){
@@ -11430,7 +11458,7 @@ function ddLigneCarte(acc){
   const E=ddEtat(acc,'challenge');
   if(!E)return '';
   return '<div class="acc-target-meta acc-dd '+ddNiveau(E)+'">'
-    +'<span>Drawdown '+(E.type==='eod'?'EOD':'trailing')+(E.type==='trailing'&&E.aSaisir?' · à saisir':'')+'</span>'
+    +'<span>Drawdown '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.type])+(E.type==='trailing'&&E.aSaisir?' · à saisir':'')+'</span>'
     +'<span><b>'+argentDD(E.room)+'</b> / '+argentDD(E.base)+'</span></div>';
 }
 /* Le buffer d'un compte financé, sur sa carte : même place, même taille. */
@@ -11464,7 +11492,9 @@ function ddPanneauHTML(nom){
         +cell('Solde',argentDD(E.solde),'',E.type==='eod'&&E.jourPL?('Aujourd\'hui : '+(E.jourPL>0?'+':'')+argentDD(E.jourPL)):'')
       +'</div>'
       +'<div class="dd-barre '+ddNiveau(E)+'"><i style="width:'+pct.toFixed(1)+'%"></i></div>';
-    if(E.type==='eod'){
+    if(E.type==='statique'){
+      corps+='<div class="dd-hint">Drawdown statique : le seuil reste au solde de départ moins '+argentDD(E.base)+', quoi qu\'il arrive.</div>';
+    }else if(E.type==='eod'){
       corps+='<div class="dd-hint">Drawdown de fin de journée : le profit de la séance s\'ajoute à ce qu\'il te reste, la perte s\'en retire. '
         +'À minuit (heure de Paris), le seuil remonte au plus haut solde de clôture moins '+argentDD(E.base)
         +' : après une journée record, tu repars avec '+argentDD(E.base)+'.</div>';
@@ -11480,14 +11510,14 @@ function ddPanneauHTML(nom){
   }
   return '<div class="dd-pan">'
     +'<div class="dd-h"><b>Drawdown</b>'
-      +'<div class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod','EOD')+seg('trailing','Trailing')+'</div>'
+      +'<div class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod','EOD')+seg('trailing','Trailing')+seg('statique','Statique')+'</div>'
       +'<label class="dd-base"><span>Base</span><input type="number" min="0" step="50" value="'+(base||'')+'" placeholder="2000" onchange="ddChoisirBase(this.value)"/></label>'
     +'</div>'+corps+'</div>';
 }
 async function ddChoisirType(t){
   const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
   if(!a)return;
-  a.ddType=t==='trailing'?'trailing':'eod';
+  a.ddType=t==='trailing'||t==='statique'?t:'eod';
   await saveUserData(data);
   renderDays();renderAccounts();
 }
@@ -11577,6 +11607,12 @@ function markChallengePassed(nom){
     return;
   }
   valEtat={nom:nom,type:'funded',buffer:false,montant:''};
+  try{
+    const f=a.cpf&&a.cpf.f?cpfFirme(a.cpf.f):null, fin=f?wcfFinPour(f,a.cpf.p):null;
+    const tf=fin?(fin.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)}):null;
+    const b=tf?wcfBuffer(tf.buffer,Number(a.size)):0;
+    if(b>0){valEtat.buffer=true;valEtat.montant=String(b)}
+  }catch(_){}
   valRendre();
   document.getElementById('val-overlay').classList.add('active');
 }
@@ -13097,7 +13133,8 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={type:currentPhase==='funded'?(vueLive?'live':'funded'):'challenge',ddType:'eod',size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  if(typeof cpfCharger==='function')cpfCharger().then(function(){if(wizStep===0)renderWiz()}).catch(function(){});
+  wizState={type:currentPhase==='funded'?(vueLive?'live':'funded'):'challenge',ddType:'eod',cf:{},cpfRef:null,buffer:0,prix:null,achat:false,regles:[],size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -13144,6 +13181,149 @@ function wizLienHTML(){
       +esc(((wizState.firm||'').replace('—','')+' '+(wizState.size?Math.round(wizState.size/1000)+'K':'')).trim()||'Apex 50K')+' × '+n+'"/>':'')
     +'<div class="wiz-hint">Des comptes tradés ensemble : un seul CSV, une seule note et un seul graphique pour tous.</div>';
 }
+/* ─── Créer un compte depuis le comparateur ──────────────────────────────
+   La prop firm, la formule et la taille se choisissent dans les données du
+   comparateur (celles de l'admin, ou les données de départ) : objectif,
+   drawdown et son type, perte journalière, contrats, buffer, règles et
+   prix d'achat se remplissent tout seuls. « Autre prop firm » garde la
+   saisie à la main. */
+function wcfDispo(){return typeof cpfFirmes==='function'&&typeof cpfFirme==='function'}
+function wcfType(){return wizState.type==='challenge'?'eval':'fin'}
+function wcfFirme(){return wcfDispo()&&wizState.cf&&wizState.cf.f&&wizState.cf.f!=='_autre'?cpfFirme(wizState.cf.f):null}
+function wcfFormules(f){return f?((wcfType()==='eval'?f.evals:f.finances)||[]).filter(function(p){return (p.tailles||[]).length}):[]}
+function wcfFormule(){const f=wcfFirme();return f?(wcfFormules(f).find(function(p){return p.id===wizState.cf.p})||null):null}
+function wcfTaille(){const p=wcfFormule();return p?((p.tailles||[]).find(function(t){return Number(t.t)===Number(wizState.cf.t)})||null):null}
+/* EOD → eod ; TRAIL / INTRADAY → trailing ; STATIC → statique. */
+function wcfDdType(v){v=String(v||'').toUpperCase();return v==='EOD'?'eod':v==='STATIC'?'statique':v?'trailing':'eod'}
+function wcfMontant(txt){const m=String(txt||'').match(/\$\s?([\d,]+(?:\.\d+)?)/);return m?Number(m[1].replace(/,/g,'')):0}
+/* « Buffer +$100 ($52,600 min) » sur 50K → 2 600 ; « Buffer initial ($2,100) »
+   → 2 100 ; « Safety net $26,100 » sur 25K → 1 100 ; « Aucun » → 0. */
+function wcfBuffer(txt,size){
+  const s=String(txt||'');
+  if(!s||/aucun|non\b/i.test(s))return 0;
+  const n=(s.match(/\$\s?[\d,]+/g)||[]).map(function(x){return Number(x.replace(/[^\d]/g,''))});
+  if(!n.length)return 0;
+  const grand=n.find(function(v){return v>size*.5});
+  if(grand)return grand>size?grand-size:grand;
+  return n[n.length-1];
+}
+function wcfClip(s){const m=/(\d+)\s*mini/i.exec(String(s||''));return m?Number(m[1]):0}
+/* La formule financée qui suit une évaluation : même identifiant, sinon la
+   plus proche (préfixe commun, mots communs, même type EOD / trailing). */
+function wcfFinPour(f,evalId){
+  const fins=(f&&f.finances)||[];
+  if(!fins.length)return null;
+  const ex=fins.find(function(p){return p.id===evalId});
+  if(ex)return ex;
+  const mots=String(evalId||'').split('-');
+  var best=fins[0], score=-1;
+  fins.forEach(function(p){
+    const m2=String(p.id).split('-');
+    var s=0;
+    if(p.id.indexOf(evalId)===0||evalId.indexOf(p.id)===0)s+=3;
+    mots.forEach(function(w){if(w.length>2&&m2.indexOf(w)>=0)s+=1});
+    if(m2[m2.length-1]===mots[mots.length-1]&&/^(eod|trailing)$/.test(mots[mots.length-1]))s+=2;
+    if(s>score){score=s;best=p}
+  });
+  return best;
+}
+/* Ce qu'une taille du comparateur donne au compte, pour la phase choisie. */
+function wcfReglages(f,p,t,type){
+  const size=Number(t.t)||0, R={size:size,firm:f.nom,ddType:wcfDdType(t.ddType),dd:Number(t.dd)||0,regles:[]};
+  if(type==='eval'){
+    R.objectif=Number(t.objectif)||0;
+    R.dll=Number(t.dll)||0;
+    R.clip=wcfClip(t.sizing);
+    R.prix=typeof cpfPrix==='function'?cpfPrix(t):(t.prix!=null?Number(t.prix):null);
+    R.code=(typeof cpfPromoActive==='function'&&cpfPromoActive(t)&&!t.codeCache)?String(t.code||''):'';
+    if(Number(t.constance)>0&&Number(t.constance)<100)R.regles.push({label:'CONSTANCE',value:t.constance+' %',desc:'part max d\'une séance dans le profit'});
+  }else{
+    R.dll=/^oui/i.test(String(t.dll||''))?wcfMontant(t.dll):0;
+    R.buffer=wcfBuffer(t.buffer,size);
+    const ev=((f.evals||[]).find(function(e){return e.id===p.id})||{}).tailles;
+    const te=(ev||[]).find(function(x){return Number(x.t)===size});
+    R.clip=wcfClip(t.sizing)||(te?wcfClip(te.sizing):0);
+    if(t.coherence&&!/^non|aucun/i.test(t.coherence))R.regles.push({label:'COHÉRENCE',value:String(t.coherence),desc:'règle de constance du financé'});
+    if(t.split)R.regles.push({label:'PARTAGE',value:String(t.split),desc:'part trader / part firme'});
+    if(t.frequence)R.regles.push({label:'PAYOUT',value:String(t.cap||'—'),desc:String(t.frequence)});
+  }
+  return R;
+}
+/* Le bloc de l'étape 1 de l'assistant. Des <select> ordinaires : la couche
+   v10 leur donne la liste maison (et les logos pour la prop firm). */
+function wcfHTML(){
+  if(!wcfDispo())return '';
+  const cf=wizState.cf||{}, f=wcfFirme(), p=wcfFormule(), t=wcfTaille();
+  const opt=function(v,txt,on){return '<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(txt)+'</option>'};
+  var h='<div class="wiz-label" style="margin-top:20px">Prop firm</div>'
+    +'<select class="wiz-in" id="wiz-cf-f" data-jd-firme onchange="wcfChoisir(\'f\',this.value)">'
+      +opt('','Choisir dans le comparateur…',!cf.f)
+      +cpfFirmes().map(function(x){return opt(x.id,x.nom,cf.f===x.id)}).join('')
+      +opt('_autre','Autre prop firm (saisie libre)',cf.f==='_autre')
+    +'</select>';
+  if(f){
+    const L=wcfFormules(f);
+    h+='<div class="wiz-label" style="margin-top:14px">'+(wcfType()==='eval'?'Formule d\'évaluation':'Formule financée')+'</div>'
+      +(L.length?'<select class="wiz-in" id="wiz-cf-p" onchange="wcfChoisir(\'p\',this.value)">'
+        +opt('','Choisir la formule…',!p)+L.map(function(x){return opt(x.id,x.nom,cf.p===x.id)}).join('')+'</select>'
+        :'<div class="wiz-hint">Aucune formule '+(wcfType()==='eval'?'d\'évaluation':'financée')+' pour cette firme dans le comparateur.</div>');
+  }
+  if(p){
+    h+='<div class="wiz-label" style="margin-top:14px">Taille du compte</div><div class="wcf-tailles">'
+      +(p.tailles||[]).map(function(x){
+        const on=Number(cf.t)===Number(x.t);
+        return '<button type="button" class="onb-choice wcf-t'+(on?' selected':'')+'" onclick="wcfChoisir(\'t\','+Number(x.t)+')">'
+          +'<div class="onb-choice-val">'+esc(tailleLabel(Number(x.t)))+'</div></button>';
+      }).join('')+'</div>';
+  }
+  if(t){
+    const R=wcfReglages(f,p,t,wcfType());
+    const lig=function(l,v){return '<div><span>'+l+'</span><b>'+v+'</b></div>'};
+    const ddTxt={eod:'EOD',trailing:'trailing',statique:'statique'}[R.ddType];
+    h+='<div class="wcf-recap"><div class="wcf-recap-h">'+(typeof fLogo==='function'?fLogo(f.nom):'')
+        +'<b>'+esc(f.nom)+' · '+esc(p.nom)+' · '+esc(tailleLabel(R.size))+'</b></div>'
+      +(R.objectif?lig('Objectif','$'+R.objectif.toLocaleString('en-US')):'')
+      +(R.dd?lig('Drawdown','$'+R.dd.toLocaleString('en-US')+' · '+ddTxt):'')
+      +lig('Perte max par jour',R.dll?'$'+R.dll.toLocaleString('en-US'):'aucune')
+      +(R.clip?lig('Contrats max',R.clip+' minis'):'')
+      +(R.buffer!=null?lig('Buffer avant retrait',R.buffer?'$'+R.buffer.toLocaleString('en-US'):'aucun'):'')
+      +R.regles.map(function(r){return lig(r.label.charAt(0)+r.label.slice(1).toLowerCase(),esc(r.value)+(r.label==='PAYOUT'?' · '+esc(r.desc):''))}).join('')
+      +(R.prix!=null?lig('Prix',(typeof cpfUSD==='function'?cpfUSD(R.prix):'$'+R.prix)+(R.code?' avec le code '+esc(R.code):'')):'')
+      +'<div class="wcf-recap-n">Tout est prérempli : tu pourras encore ajuster chaque valeur aux étapes suivantes.</div>'
+    +'</div>';
+  }
+  return h;
+}
+function wcfChoisir(k,v){
+  const cf=wizState.cf=wizState.cf||{};
+  if(k==='f'){cf.f=v||'';cf.p='';cf.t=0}
+  if(k==='p'){cf.p=v||'';cf.t=0;
+    // Une seule taille : elle est choisie d'office.
+    const p=wcfFormule(); if(p&&(p.tailles||[]).length===1)cf.t=Number(p.tailles[0].t);
+  }
+  if(k==='t')cf.t=Number(v)||0;
+  wizState.cpfRef=null;
+  const f=wcfFirme(), p=wcfFormule(), t=wcfTaille();
+  if(f&&p&&t){
+    const R=wcfReglages(f,p,t,wcfType());
+    wizApplySize(R.size); pickedSize=R.size;
+    wizState.firm=f.nom;
+    if(wcfType()==='eval'&&R.objectif)wizState.cTarget=R.objectif;
+    if(R.dd)wizState.dd=R.dd;
+    wizState.dll=R.dll||0;
+    wizState.ddType=R.ddType;
+    if(R.clip)wizState.clip=R.clip;
+    wizState.buffer=R.buffer||0;
+    wizState.prix=R.prix;
+    wizState.achat=R.prix!=null&&R.prix>0;
+    wizState.regles=R.regles;
+    wizState.cpfRef={f:f.id,p:p.id,t:R.size,type:wcfType(),formule:p.nom};
+    document.querySelectorAll('#size-picker-choices .onb-choice').forEach(function(c){c.classList.toggle('selected',Number(c.dataset.val)===R.size)});
+  }
+  renderWiz();
+}
+function wcfAchat(){wizState.achat=!wizState.achat;renderWiz()}
+
 function wizLienChoisir(v){
   wizReadStep();
   wizState.lien=v||'';
@@ -13177,6 +13357,8 @@ function dupliquerCompte(name){
   if(a.drawdown!=null)wizState.dd=Number(a.drawdown)||wizState.dd;
   wizState.ddType=ddType(a);
   if(ph==='funded'&&estLive(a))wizState.type='live';
+  if(a.buffer>0)wizState.buffer=Number(a.buffer);
+  if(a.cpf&&a.cpf.f){wizState.cf={f:a.cpf.f,p:a.cpf.p,t:a.cpf.t};wcfChoisir('t',a.cpf.t);wizState.name=(a.displayName||name)+' copie'}
   if(a.dailyLoss!=null)wizState.dll=Number(a.dailyLoss)||wizState.dll;
   pickedSize=size;
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.toggle('selected',Number(c.dataset.val)===size));
@@ -13192,12 +13374,14 @@ const WIZ_TITLES=['Type & taille','Prop firm & nom','Objectif total challenge','
 function wizFunded(){return wizState.type==='funded'||wizState.type==='live'}
 function wizDdType(t){
   wizReadStep();
-  wizState.ddType=t==='trailing'?'trailing':'eod';
+  wizState.ddType=t==='trailing'||t==='statique'?t:'eod';
   renderWiz();
 }
 function wizType(t){
   wizReadStep();
+  const avant=wcfType();
   wizState.type=t==='funded'||t==='live'?t:'challenge';
+  if(wcfType()!==avant&&wizState.cf){wizState.cf.p='';wizState.cf.t=0;wizState.cpfRef=null}
   renderWiz();
 }
 
@@ -13214,6 +13398,23 @@ function renderWiz(){
     :'Laisse vide pour garder l\'identifiant automatique.';
   const hn=document.getElementById('wiz-noms');
   if(hn&&!hn.contains(document.activeElement))hn.innerHTML=wizNomsHTML();
+  const hcf=document.getElementById('wiz-cf');
+  if(hcf&&!(document.querySelector('.jd-cf-pop')))hcf.innerHTML=wcfHTML();
+  const man=document.getElementById('wiz-manuel');
+  if(man)man.style.display=(wcfDispo()&&wizState.cf&&wizState.cf.f&&wizState.cf.f!=='_autre')?'none':'';
+  const fb=document.getElementById('wiz-firm-bloc'), nbl=document.getElementById('wiz-nb-l');
+  if(fb)fb.style.display=wizState.cpfRef?'none':'';
+  if(nbl)nbl.style.display=wizState.cpfRef?'':'none';
+  const br=document.getElementById('wiz-buf-r');
+  if(br)br.style.display=wizFunded()?'':'none';
+  const bi=document.getElementById('wiz-buf');
+  if(bi&&document.activeElement!==bi)bi.value=wizState.buffer||'';
+  const rh=document.getElementById('wiz-regles-h');
+  if(rh)rh.textContent=wizState.cpfRef?'Valeurs reprises du comparateur ('+wizState.cpfRef.formule+') — ajuste-les si besoin.':'Valeurs suggérées d\'après la taille du compte — ajuste-les selon ta prop firm.';
+  const ha=document.getElementById('wiz-achat');
+  if(ha)ha.innerHTML=(wizState.cpfRef&&wizState.prix>0&&typeof cpfInter==='function')
+    ?'<div class="cpf-zone wcf-achat">'+cpfInter(!!wizState.achat,'wcfAchat()','Ajouter l\'achat ('+(typeof cpfUSD==='function'?cpfUSD(wizState.prix):'$'+wizState.prix)
+      +(nb>1?' × '+nb:'')+') à la comptabilité')+'</div>':'';
   const hl=document.getElementById('wiz-lk');
   if(hl&&!(document.activeElement&&document.activeElement.id==='wiz-lien-nom'&&hl.contains(document.activeElement)))hl.innerHTML=wizLienHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
@@ -13243,7 +13444,8 @@ function renderWiz(){
       return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="wizDdType(\''+v+'\')">'
         +'<i aria-hidden="true"></i><span>'+t+'<em>'+s+'</em></span></button>'};
     ddt.innerHTML=o('eod','Drawdown EOD','calculé à la clôture, remis à jour à minuit')
-      +o('trailing','Drawdown trailing','suit le plus haut en séance : à reporter après chaque séance');
+      +o('trailing','Drawdown trailing','suit le plus haut en séance : à reporter après chaque séance')
+      +o('statique','Drawdown statique','fixe : solde de départ moins le drawdown');
   }
   set('wiz-dll',wizState.dll);
 }
@@ -13266,8 +13468,10 @@ function wizCustomSize(v){
 function wizReadStep(){
   const val=id=>{const e=document.getElementById(id);return e?e.value:''};
   if(wizStep===1){
-    const f=val('wiz-firm').trim(), Bf=tvFirme(f);
-    wizState.firm=Bf?Bf.nom:f;
+    if(!wizState.cpfRef){
+      const f=val('wiz-firm').trim(), Bf=tvFirme(f);
+      wizState.firm=Bf?Bf.nom:f;
+    }
     wizState.name=val('wiz-name').trim();
     document.querySelectorAll('#wiz-noms input').forEach(i=>{wizState.noms[+i.dataset.i]=i.value.trim()});
     const ln=document.getElementById('wiz-lien-nom');
@@ -13278,6 +13482,7 @@ function wizReadStep(){
     if(wizFunded())wizState.fTarget=v; else wizState.cTarget=v;
   }
   if(wizStep===3){
+    if(document.getElementById('wiz-buf'))wizState.buffer=Math.max(0,parseFloat(val('wiz-buf'))||0);
     wizState.clip=parseInt(val('wiz-clip'),10)||1;
     wizState.dd=parseFloat(val('wiz-dd'))||0;
     wizState.dll=parseFloat(val('wiz-dll'))||0;
@@ -13289,9 +13494,10 @@ function wizBack(){
 }
 function wizNext(){
   wizReadStep();
-  if(wizStep===0&&!wizState.size){alert('Sélectionne une taille de compte');return}
-  if(wizStep===2&&!wizFunded()&&wizState.cTarget<=0){alert("Renseigne l'objectif total du challenge");return}
-  if(wizStep===2&&wizFunded()&&wizState.fTarget<=0){alert("Renseigne l'objectif de payout");return}
+  const dire=function(t){if(typeof cpfDialogue==='function')cpfDialogue({titre:t,ok:'Compris',seul:true});return};
+  if(wizStep===0&&!wizState.size){return dire(wcfFirme()?'Choisis la formule et la taille du compte':'Sélectionne une taille de compte')}
+  if(wizStep===2&&!wizFunded()&&wizState.cTarget<=0){return dire("Renseigne l'objectif total du challenge")}
+  if(wizStep===2&&wizFunded()&&wizState.fTarget<=0){return dire("Renseigne l'objectif de payout")}
   if(wizStep<WIZ_TITLES.length-1){wizStep++;renderWiz();return}
   createAccountFromWizard();
 }
@@ -13327,7 +13533,7 @@ function createAccountFromWizard(){
     const nom=i===0?base:((wizState.noms[i]||'').trim()||(base?base+' #'+(i+1):''));
     const acc={
       phase:phase,state:'active',size:wizState.size,
-      ddType:wizState.ddType==='trailing'?'trailing':'eod',
+      ddType:['trailing','statique'].indexOf(wizState.ddType)>=0?wizState.ddType:'eod',
       createdAt:new Date().toISOString(),
       propFirm:wizState.firm||'—',
       displayName:nom,
@@ -13356,6 +13562,14 @@ function createAccountFromWizard(){
     }
     // Firestore refuse un champ undefined : « live » n'existe que s'il est vrai.
     if(wizState.type==='live')acc.live=true;
+    // Créé depuis le comparateur : la formule, son buffer et ses règles.
+    if(wizState.cpfRef){
+      acc.cpf=Object.assign({},wizState.cpfRef);
+      if(phase==='funded'&&wizState.buffer>0)acc.buffer=wizState.buffer;
+      acc.rules[1].desc='perte totale tolérée · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[acc.ddType]||'EOD');
+      if(!(wizState.dll>0))acc.rules[2]={label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'};
+      (wizState.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})});
+    }else if(phase==='funded'&&wizState.buffer>0)acc.buffer=wizState.buffer;
     data.accounts[id]=acc;
     crees.push(id);
   }
@@ -13369,6 +13583,15 @@ function createAccountFromWizard(){
   }
   wizState.lien='';wizState.lienNom='';
   assurerNoms(data);
+  // L'achat du compte rejoint la comptabilité, au prix du comparateur.
+  if(wizState.cpfRef&&wizState.achat&&wizState.prix>0){
+    if(!data.accounting)data.accounting={expenses:[],payouts:[],months:[]};
+    if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
+    crees.forEach(function(id){
+      data.accounting.expenses.push({id:uid(),date:todayISO(),propfirm:wizState.firm,account:nomCompte(data.accounts[id]),
+        price:Math.round(wizState.prix*100)/100,validated:false,paidOut:false,comment:'Achat · '+(wizState.cpfRef.formule||'')});
+    });
+  }
   if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
@@ -13425,6 +13648,24 @@ function validerChallenge(o){
     challenge:{target:challengeAcc.challenge.target,days:[]},
     funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
   };
+  // Créé depuis le comparateur : la formule financée correspondante donne
+  // drawdown, perte journalière et buffer (sauf buffer saisi à la validation).
+  const cfF=challengeAcc.cpf&&challengeAcc.cpf.f&&typeof cpfFirme==='function'?cpfFirme(challengeAcc.cpf.f):null;
+  const fin=cfF?wcfFinPour(cfF,challengeAcc.cpf.p):null;
+  const tf=fin?(fin.tailles||[]).find(function(x){return Number(x.t)===Number(challengeAcc.size)}):null;
+  if(tf){
+    const R=wcfReglages(cfF,fin,tf,'fin'), A=data.accounts[fundedName];
+    A.cpf={f:cfF.id,p:fin.id,t:Number(tf.t),type:'fin',formule:fin.nom};
+    if(R.dd)A.drawdown=R.dd;
+    A.ddType=R.ddType;
+    A.dailyLoss=R.dll||0;
+    if(R.clip)A.clipSize=R.clip;
+    if(!(o.buffer>0)&&R.buffer>0)o.buffer=R.buffer;
+    A.rules=[{label:'CLIP SIZE',value:String(A.clipSize||3),desc:'contrats max par trade',kind:'clip'},
+      {label:'DRAWDOWN',value:'$'+Math.round(A.drawdown||0).toLocaleString('en-US'),desc:'perte totale tolérée · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[A.ddType]),kind:'danger'},
+      {label:'DAILY LOSS LIMIT',value:R.dll?'$'+R.dll.toLocaleString('en-US'):'Aucune',desc:R.dll?'stop trading si atteint':'pas de perte max par jour',kind:'danger'}]
+      .concat(R.regles.map(function(r){return {label:r.label,value:r.value,desc:r.desc||'',kind:''}}));
+  }
   if(o.buffer>0){
     data.accounts[fundedName].buffer=o.buffer;
     if(String(challengeAcc.propFirm||'').toLowerCase().indexOf('apex')>=0)data.accounts[fundedName].apexBuffer=o.buffer;
