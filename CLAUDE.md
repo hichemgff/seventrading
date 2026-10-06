@@ -37,6 +37,11 @@ par « Mon profil »).
 - **Aucun montant de P&L** dans le Classement ni sur les profils (couleurs et
   nombres de jours seulement). Seules les séances qu'un trader publie lui-même
   montrent un net.
+- **Rien de natif du navigateur** dans les écrans : pas de `prompt`/`confirm`/`alert`
+  (utiliser les fenêtres `modal-overlay` de l'app, cf. `cpfDialogue`), pas de `<select>`
+  ni de case à cocher visibles (listes de choix et interrupteurs maison), pas de bulles
+  `title` (bulles `data-tip`). Les écrans d'admin reprennent les composants de « Mon
+  profil » (`settings-section`, `pf-champ`, `settings-btn`).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
 - Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
