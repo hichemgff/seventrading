@@ -39,12 +39,17 @@ ok(fen[0]&&fen[1],'fenêtre de bougies autour de la séance');
 ok(await p.evaluate(()=>sgDecalage(Date.parse('2026-07-01T12:00:00Z'))===7200&&sgDecalage(Date.parse('2026-01-15T12:00:00Z'))===3600),'heure de Paris : été +2 h, hiver +1 h');
 ok(await p.evaluate(()=>sgRacine('MNQZ6')==='MNQ'&&sgRacine('M2KZ6')==='M2K'&&sgRacine('6EZ6')==='6E'&&sgRacine('ESH27')==='ES'),'racines des contrats');
 await p.evaluate(()=>{const e=document.querySelector('.sg');e.scrollIntoView({block:'center'})});await p.waitForTimeout(400);
-// Survol d'une bougie qui porte un trade
-const pos=await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const de=sgUtc(__iso,'15:31:02');const t=Math.floor((de+sgDecalage(de*1000))/60)*60;
-  const x=g.chart.timeScale().timeToCoordinate(t);const r=g.hote.getBoundingClientRect();return {x:r.left+x,y:r.top+150}});
-await p.mouse.move(pos.x,pos.y);await p.waitForTimeout(300);
+// Survol de la ligne d'un trade : son compte rendu, à lui seul
+const mil=await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const r=g.hote.getBoundingClientRect();const ts=g.chart.timeScale();const tz=sgFuseau();
+  const e=sgUtc(__iso,'15:31:02',tz),x=e+248,off=sgDecalage(e*1000);
+  const X=t=>{const d=t+off,b=Math.floor(d/60)*60;return ts.timeToCoordinate(b)+((d-b)/60-.5)*ts.options().barSpacing};
+  return {x:r.left+(X(e)+X(x))/2,y:r.top+(g.serie.priceToCoordinate(21000.25)+g.serie.priceToCoordinate(21010.25))/2,vide:{x:r.left+30,y:r.top+30}}});
+await p.mouse.move(mil.x,mil.y);await p.waitForTimeout(300);
 const tip=await p.evaluate(()=>{const t=document.querySelector('.sg-tip');return t.classList.contains('on')?t.innerText:''});
-ok(/Long 2/.test(tip),'infobulle du trade : '+tip.replace(/\n/g,' '));
+ok(/Long 2/.test(tip)&&/Entrée 15:31:02/.test(tip)&&!/Short/.test(tip),'infobulle du trade survolé : '+tip.replace(/\n/g,' · '));
+await p.screenshot({path:S+'shots/graphe_survol_'+W+'.png'});
+await p.mouse.move(mil.vide.x,mil.vide.y);await p.waitForTimeout(300);
+ok(await p.evaluate(()=>!document.querySelector('.sg-tip').classList.contains('on')),'hors d\'une ligne : pas d\'infobulle');
 await p.screenshot({path:S+'shots/graphe_'+W+'.png'});
 // Au pixel : le milieu de la ligne du trade « d » (short gagnant) est vert, celui du « c » (perdant) rouge
 await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const tz=sgFuseau();const e=sgUtc(__iso,'15:58:10',tz);const off=sgDecalage(e*1000);

@@ -8873,6 +8873,39 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
 .po-x:hover{color:var(--v-red,#F2555A);border-color:rgba(242,85,90,.4)}
 .po-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
 .po-act .dd-hint{margin-top:0}
+
+/* ══ LE GRAPHIQUE DE LA SÉANCE ══════════════════════════════════════════════
+   Les bougies du marché et les trades du relevé, dans le carnet d'une séance. */
+.sg{margin:14px 0 16px;border-radius:var(--v-r-lg,12px);border:1px solid var(--v-line,rgba(255,255,255,.08));
+  background:rgba(8,8,10,.55);overflow:hidden}
+.sg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--v-line,rgba(255,255,255,.08))}
+.sg-h > b{font-family:var(--v-sans,inherit);font-size:13.5px;font-weight:600;color:var(--v-ink,#ededed)}
+.sg-sym{font-family:var(--v-mono,monospace);font-size:12px;color:var(--v-gold-lit,#E9C75F);padding:2px 8px;border-radius:6px;
+  background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38))}
+.sg-tfs{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--v-surface,#0a0a0a);border:1px solid var(--v-line-2,rgba(255,255,255,.14))}
+.sg-tf{font-family:var(--v-mono,monospace);font-size:12px;color:var(--v-mute,#737373);background:transparent;border:0;border-radius:6px;
+  padding:3px 9px;cursor:pointer}
+.sg-tf:hover{color:var(--v-ink,#ededed)}
+.sg-tf.on{color:#1a1405;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.sg-etat{margin-left:auto;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
+.sg-etat.ko{color:var(--v-red,#F2555A)}
+.sg-etat.info{color:var(--v-gold-lit,#E9C75F)}
+.sg-zone{position:relative;height:clamp(520px,68vh,760px)}
+.sg-c{position:absolute;inset:0}
+.sg-tip{position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;max-width:300px;
+  padding:8px 10px;border-radius:8px;background:rgba(14,14,16,.94);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.8);font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-ink,#ededed)}
+.sg-tip.on{opacity:1}
+.sg-tip div+div{margin-top:5px;padding-top:5px;border-top:1px solid var(--v-line,rgba(255,255,255,.08))}
+.sg-tip span{font-family:var(--v-mono,monospace)}
+.sg-tip .up{color:var(--v-green,#2FCB6E)}
+.sg-tip .down{color:var(--v-red,#F2555A)}
+.sg-tip em{display:block;font-style:normal;color:var(--v-mute,#737373);font-size:11.5px;margin-top:2px}
+.sg-pied{padding:8px 12px;font-family:var(--v-sans,inherit);font-size:11.5px;color:var(--v-mute,#737373);border-top:1px solid var(--v-line,rgba(255,255,255,.08))}
+@media (max-width:640px){.sg-zone{height:440px}.sg-etat{margin-left:0;flex-basis:100%}}
+.sg-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sg-pied em{font-style:normal;flex:1 1 260px}
+.sg-fus .sg-tf{font-family:var(--v-sans,inherit)}
 /* ═══ LES LISTES DE CHOIX MAISON (outils/design/v10.js) ═══
    Le <select> fermé à l'habit de la maison — verre sombre, chevron, logo d'une
    prop firm — et la liste qui s'ouvre à sa place. Pas de « html.v2 » : aucun
@@ -8914,39 +8947,6 @@ html.v2-calme .jd-cf-pop{animation:none}
 .jd-cf-pop button.on{background:rgba(212,175,55,.14);color:var(--v-gold-lit,#E9C75F)}
 .jd-cf-pop button[disabled]{opacity:.4;cursor:default}
 @media (pointer:coarse){.jd-cf-pop{max-height:min(60vh,420px)}.jd-cf-pop button{min-height:44px;font-size:15px}}
-
-/* ══ LE GRAPHIQUE DE LA SÉANCE ══════════════════════════════════════════════
-   Les bougies du marché et les trades du relevé, dans le carnet d'une séance. */
-.sg{margin:14px 0 16px;border-radius:var(--v-r-lg,12px);border:1px solid var(--v-line,rgba(255,255,255,.08));
-  background:rgba(8,8,10,.55);overflow:hidden}
-.sg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--v-line,rgba(255,255,255,.08))}
-.sg-h > b{font-family:var(--v-sans,inherit);font-size:13.5px;font-weight:600;color:var(--v-ink,#ededed)}
-.sg-sym{font-family:var(--v-mono,monospace);font-size:12px;color:var(--v-gold-lit,#E9C75F);padding:2px 8px;border-radius:6px;
-  background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38))}
-.sg-tfs{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--v-surface,#0a0a0a);border:1px solid var(--v-line-2,rgba(255,255,255,.14))}
-.sg-tf{font-family:var(--v-mono,monospace);font-size:12px;color:var(--v-mute,#737373);background:transparent;border:0;border-radius:6px;
-  padding:3px 9px;cursor:pointer}
-.sg-tf:hover{color:var(--v-ink,#ededed)}
-.sg-tf.on{color:#1a1405;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
-.sg-etat{margin-left:auto;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
-.sg-etat.ko{color:var(--v-red,#F2555A)}
-.sg-etat.info{color:var(--v-gold-lit,#E9C75F)}
-.sg-zone{position:relative;height:clamp(520px,68vh,760px)}
-.sg-c{position:absolute;inset:0}
-.sg-tip{position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;max-width:300px;
-  padding:8px 10px;border-radius:8px;background:rgba(14,14,16,.94);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
-  box-shadow:0 10px 24px -10px rgba(0,0,0,.8);font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-ink,#ededed)}
-.sg-tip.on{opacity:1}
-.sg-tip div+div{margin-top:5px;padding-top:5px;border-top:1px solid var(--v-line,rgba(255,255,255,.08))}
-.sg-tip span{font-family:var(--v-mono,monospace)}
-.sg-tip .up{color:var(--v-green,#2FCB6E)}
-.sg-tip .down{color:var(--v-red,#F2555A)}
-.sg-tip em{display:block;font-style:normal;color:var(--v-mute,#737373);font-size:11.5px;margin-top:2px}
-.sg-pied{padding:8px 12px;font-family:var(--v-sans,inherit);font-size:11.5px;color:var(--v-mute,#737373);border-top:1px solid var(--v-line,rgba(255,255,255,.08))}
-@media (max-width:640px){.sg-zone{height:440px}.sg-etat{margin-left:0;flex-basis:100%}}
-.sg-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sg-pied em{font-style:normal;flex:1 1 260px}
-.sg-fus .sg-tf{font-family:var(--v-sans,inherit)}
 
 </style>
 <script>
@@ -29078,7 +29078,7 @@ function sgUtc(iso,hms,tz){
    verte si le trade gagne, rouge s'il perd. Une exécution tombe au bon
    endroit dans sa bougie, au prorata des secondes écoulées. */
 function sgTradesPrimitive(T,barres,pas,off){
-  var ch=null, se=null;
+  var ch=null, se=null, maj=null, actif=-1;
   const xDe=function(t){
     const d=t+off;
     var lo=0, hi=barres.length-1, k=-1;
@@ -29102,11 +29102,12 @@ function sgTradesPrimitive(T,barres,pas,off){
     if(!ch||!se)return;
     target.useMediaCoordinateSpace(function(o){
       const c=o.context;
-      T.forEach(function(x){
+      T.forEach(function(x,k){
         const xe=xDe(x.e), xx=xDe(x.x), ye=se.priceToCoordinate(x.t.ent), yx=se.priceToCoordinate(x.t.sor);
         if(xe==null||xx==null||ye==null||yx==null)return;
         c.save();
-        c.lineWidth=2;c.strokeStyle=x.net>=0?'#2FCB6E':'#F2555A';c.lineCap='round';
+        if(actif>=0&&k!==actif)c.globalAlpha=.35;
+        c.lineWidth=k===actif?3.5:2;c.strokeStyle=x.net>=0?'#2FCB6E':'#F2555A';c.lineCap='round';
         c.beginPath();c.moveTo(xe,ye);c.lineTo(xx,yx);c.stroke();
         const achatE=x.t.sens==='L';
         tri(c,xe,ye,achatE,achatE?'#4C8DFF':'#F2555A');
@@ -29115,9 +29116,26 @@ function sgTradesPrimitive(T,barres,pas,off){
       });
     });
   }};
+  /* Le trade sous la souris : la ligne (ou un triangle) la plus proche, à
+     moins de 9 px. */
+  const proche=function(px,py){
+    if(!ch||!se)return -1;
+    var best=-1, bd=9;
+    T.forEach(function(x,k){
+      const xe=xDe(x.e), xx=xDe(x.x), ye=se.priceToCoordinate(x.t.ent), yx=se.priceToCoordinate(x.t.sor);
+      if(xe==null||xx==null||ye==null||yx==null)return;
+      const dx=xx-xe, dy=yx-ye, L=dx*dx+dy*dy;
+      const u=L?Math.max(0,Math.min(1,((px-xe)*dx+(py-ye)*dy)/L)):0;
+      const d=Math.hypot(px-(xe+u*dx),py-(ye+u*dy));
+      if(d<bd){bd=d;best=k}
+    });
+    return best;
+  };
   return {
-    attached:function(p){ch=p.chart;se=p.series},
-    detached:function(){ch=null;se=null},
+    proche:proche,
+    surligner:function(k){if(k!==actif){actif=k;if(maj)maj()}},
+    attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},
+    detached:function(){ch=null;se=null;maj=null},
     paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
   };
 }
@@ -29216,24 +29234,22 @@ async function sgMonter(el,force){
   const s=chart.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderUpColor:'#2FCB6E',borderDownColor:'#F2555A',
     wickUpColor:'rgba(47,203,110,.8)',wickDownColor:'rgba(242,85,90,.8)',priceFormat:{type:'price',precision:2,minMove:.25}});
   s.setData(D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}}));
+  const prim=sgTradesPrimitive(T,D.bougies.map(function(b){return b[0]+off}),pas,off);
+  s.attachPrimitive(prim);
   const cale=function(t){return Math.floor((t+off)/pas)*pas};
-  const parBarre={};
-  T.forEach(function(x,k){
-    const be=cale(x.e), bx=cale(x.x);
-    (parBarre[be]=parBarre[be]||[]).push(k);
-    if(bx!==be)(parBarre[bx]=parBarre[bx]||[]).push(k);
-  });
-  s.attachPrimitive(sgTradesPrimitive(T,D.bougies.map(function(b){return b[0]+off}),pas,off));
   chart.timeScale().setVisibleRange({from:cale(de)-pas*Math.max(8,Math.round((a-de)/pas*.4)),to:cale(a)+pas*Math.max(8,Math.round((a-de)/pas*.4))});
-  // L'infobulle : les trades de la bougie survolée.
+  // L'infobulle : le compte rendu du trade dont la ligne est sous la souris.
   chart.subscribeCrosshairMove(function(p){
-    const ks=p&&p.time!=null?parBarre[p.time]:null;
-    if(!ks||!p.point){tip.classList.remove('on');return}
-    tip.innerHTML=ks.map(function(k){
-      const x=T[k], t=x.t;
-      return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+'</b> '+tvPrix(t.ent)+' → '+tvPrix(t.sor)
-        +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span><em>'+t.t0.slice(0,5)+' · '+tvDuree(t.sec)+'</em></div>';
-    }).join('');
+    const k=p&&p.point?prim.proche(p.point.x,p.point.y):-1;
+    prim.surligner(k);
+    hote.style.cursor=k>=0?'pointer':'';
+    if(k<0){tip.classList.remove('on');return}
+    const x=T[k], t=x.t, pts=tvPoints(t);
+    tip.innerHTML='<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(t.sym||'')+'</b>'
+      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>Entrée '+t.t0.slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
+      +'<em>Sortie '+(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
+      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+' · brut '+tvSigne(t.brut)+' · frais −'+tvUsd(tvFrais(t,C.taux))+'</em></div>';
     tip.classList.add('on');
     const w=hote.clientWidth;
     tip.style.left=Math.min(Math.max(8,p.point.x+14),w-tip.offsetWidth-8)+'px';
