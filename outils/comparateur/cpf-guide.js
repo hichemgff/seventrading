@@ -324,7 +324,7 @@ function cpfSecSavoir(f){
     +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><ul class="cpf-ul">'+g.majs.map(function(m){return '<li><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b> '+esc(m.t)+'</li>'}).join('')+'</ul>':'')
     +'<h3>Quels pays sont exclus ?</h3>'+(P.length?'<p>'+esc(f.nom)+' n’accepte pas les traders de '+P.length+' pays et régions. Tape le tien pour vérifier :</p>'
       +'<label class="cpf-search cpf-pays-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="search" placeholder="Chercher un pays…" oninput="cpfPaysFiltre(this.value)"><i id="cpf-pays-n">'+P.length+' pays</i></label>'
-      +'<ul class="cpf-pays" id="cpf-pays">'+P.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
+      +'<ul class="cpf-pays" id="cpf-pays">'+P.map(function(x){return '<li>'+(cpfDrapeau(cpfCodePays(x))||'<i class="cpf-flag vide"></i>')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'
       :'<p class="cpf-mu">Liste non renseignée : vérifie sur le site officiel.</p>'));
 }
 function cpfPaysFiltre(q){

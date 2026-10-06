@@ -230,7 +230,10 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
   })
 
 plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for _, (pid, nom, flux, lg) in PLATEFORMES.items()}
-out = {'version': 1, 'releve': RELEVE, 'plateformes': plat, 'firmes': firmes}
+# Nom de pays → code ISO, pour les drapeaux des pays exclus.
+drapeaux = {}
+for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
+out = {'version': 1, 'releve': RELEVE, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
 (ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
 n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])

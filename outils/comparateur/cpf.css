@@ -16,7 +16,8 @@
 .cpf-zone svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cpf-zone .cpf-mu{color:var(--c-mute)}
 .cpf-zone .cpf-or{color:var(--c-gold-l)}
-.cpf-zone .cpf-flag{font-size:12px;line-height:1;vertical-align:-1px}
+.cpf-zone .cpf-flag{display:inline-block;width:16px;height:12px;border-radius:2px;object-fit:cover;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;flex:0 0 auto}
+.cpf-zone .cpf-flag.vide{background:rgba(255,255,255,.08)}
 
 /* ─── Boutons, pastilles ─── */
 .cpf-zone .cpf-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--c-l2);
@@ -397,7 +398,8 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-pays-s{margin:4px 0 12px}
 .cpf-zone .cpf-pays-s i{font-style:normal;font-size:11px;color:var(--c-mute);white-space:nowrap}
 .cpf-zone .cpf-pays{list-style:none;margin:0;padding:0;columns:4 150px;column-gap:18px;font-size:13px;color:var(--c-body)}
-.cpf-zone .cpf-pays li{padding:3px 0;break-inside:avoid}
+.cpf-zone .cpf-pays li{padding:4px 0;break-inside:avoid;display:flex;align-items:center;gap:8px}
+.cpf-zone .cpf-pays li[style*=none]{display:none!important}
 .cpf-zone .cpf-faq details{border-bottom:1px solid var(--c-l1)}
 .cpf-zone .cpf-faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;font-weight:600;font-size:14.5px}
 .cpf-zone .cpf-faq summary::-webkit-details-marker{display:none}

@@ -3,6 +3,8 @@
 import {ouvrir,S} from './base.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900), M=W<700?'m':'d';
 const {p,errs,fin}=await ouvrir(8371,W,H,false);
+// Les drapeaux viennent de jsDelivr, que base.mjs bloque : on les laisse passer.
+await p.route(/flag-icons/,r=>r.continue());
 // Un clic au centre de l'écran : la barre du haut et l'en-tête collant ne gênent pas.
 const clic=async(sel)=>{const l=p.locator(sel).first();await l.evaluate(e=>e.scrollIntoView({block:'center'}));await l.click({position:{x:24,y:20}})};
 const shot=async(n,full)=>p.screenshot({path:S+'shots/cpf-'+M+'-'+n+'.png',fullPage:!!full});
@@ -72,6 +74,12 @@ await p.evaluate(()=>cpfAller('guides')); await p.waitForTimeout(300);
 await shot('9-guides');
 // Tous les guides se construisent sans erreur
 console.log('guides :',await p.evaluate(()=>cpfFirmes().map(f=>{try{cpfGuideHTML(f);return f.id+'✓'}catch(e){return f.id+'✗ '+e.message}}).join(' ')));
+// Chaque pays exclu a son drapeau
+console.log('drapeaux :',await p.evaluate(()=>{const sans=[];cpfFirmes().forEach(f=>(f.paysInterdits||[]).forEach(n=>{if(!cpfCodePays(n))sans.push(n)}));return 'sans code : '+(sans.length?sans.join(', '):'aucun')}));
+await p.evaluate(()=>{cpfAller('guide','tradeday')});await p.waitForTimeout(400);
+await p.evaluate(()=>{const e=document.getElementById('cpf-s-savoir');window.scrollTo(0,e.getBoundingClientRect().top+scrollY+330)});await p.waitForTimeout(1500);
+console.log('drapeaux affichés :',await p.evaluate(()=>[...document.querySelectorAll('#cpf-pays img.cpf-flag')].filter(i=>i.complete&&i.naturalWidth>0).length+' / '+document.querySelectorAll('#cpf-pays li').length));
+await shot('13-pays');
 // Admin
 await p.evaluate(()=>{switchView('admin');cpfAdmOnglet('firmes')}); await p.waitForTimeout(400);
 await shot('10-admin');

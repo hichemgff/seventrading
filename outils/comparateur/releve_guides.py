@@ -21,7 +21,10 @@ for g in 'alpha apex bulenox ffn fn lucid mff phidias topstep tpt tradeday trade
     r['cards']=[[txt(a),txt(b),txt(c)] for a,b,c in cards]
     rec=sect(t,'styles-recap')
     r['styles']=[[txt(a),b,txt(c)] for a,b,c in re.findall(r'class="style-cell-text">(.*?)</span>\s*<span class="style-cell-status (\w+)">(.*?)</span>',rec,re.S)]
-    r['pays']=[txt(x) for x in re.findall(r'<li class="rc-item"><span class="fi fi-\w+"></span><span>(.*?)</span></li>',t)]
+    # Deux mises en page : <span>Pays</span> ou le nom nu, regroupé par continent.
+    pc=[(c,txt(n)) for c,n in re.findall(r'<li class="rc-item"><span class="fi fi-([\w-]+)"></span>(.*?)</li>',t)]
+    r['pays']=[n for c,n in pc]
+    r['paysCodes']={n:c for c,n in pc}
     sup=sect(t,'bon-support')
     r['support']=[[txt(b),a] for a,b in re.findall(r'<a[^>]*href="(http[^"]+)"[^>]*>(.*?)</a>',sup,re.S)]
     r['inactivite']=txt(sect(t,'bon-inactivite'))[:400]

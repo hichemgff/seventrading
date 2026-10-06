@@ -53,9 +53,26 @@ function cpfUSD(v,dec){
   return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 }
 function cpfK(t){return t>=1000?(t/1000)+'K':String(t)}
-function cpfDrapeau(cc){
-  cc=String(cc||'').toUpperCase(); if(!/^[A-Z]{2}$/.test(cc))return '';
-  return '<span class="cpf-flag" aria-hidden="true">'+String.fromCodePoint(127397+cc.charCodeAt(0),127397+cc.charCodeAt(1))+'</span>';
+/* Les drapeaux : des SVG (flag-icons sur jsDelivr), les émojis drapeaux
+   s'affichant en simples lettres sous Windows. */
+var CPF_FLAGS='https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/';
+function cpfDrapeau(cc,titre){
+  cc=String(cc||'').toLowerCase(); if(!/^[a-z]{2}$/.test(cc))return '';
+  return '<img class="cpf-flag" src="'+CPF_FLAGS+cc+'.svg" alt="" width="16" height="12" loading="lazy"'+(titre?' title="'+esc(titre)+'"':'')+' onerror="this.remove()">';
+}
+/* Le code d'un pays écrit en toutes lettres : la table du relevé, puis les noms
+   français du navigateur (Intl) pour un pays ajouté à la main dans l'admin. */
+var cpfPaysIndex=null;
+function cpfNormPays(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
+function cpfCodePays(nom){
+  if(!cpfPaysIndex){
+    cpfPaysIndex={};
+    try{var D=new Intl.DisplayNames(['fr'],{type:'region'}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j],n;try{n=D.of(c)}catch(e){continue}if(n&&n!==c)cpfPaysIndex[cpfNormPays(n)]=c.toLowerCase()}}catch(e){}
+    var T=cpfDonnees().drapeaux||CPF_DEPART.drapeaux||{};
+    Object.keys(T).forEach(function(k){cpfPaysIndex[cpfNormPays(k)]=T[k]});
+  }
+  return cpfPaysIndex[cpfNormPays(nom)]||'';
 }
 function cpfDateFr(iso){
   var d=new Date(String(iso||'').slice(0,10)+'T12:00:00Z'); if(isNaN(d))return '';
