@@ -18,6 +18,10 @@
 .cpf-zone .cpf-or{color:var(--c-gold-l)}
 .cpf-zone .cpf-flag{display:inline-block;width:16px;height:12px;border-radius:2px;object-fit:cover;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.12)!important;flex:0 0 auto}
 .cpf-zone .cpf-flag.vide{background:rgba(255,255,255,.08)}
+/* Un drapeau dans du texte respire ; dans une ligne flex, c'est l'écart (gap) qui le fait. */
+.cpf-zone .cpf-flag{margin:0 6px 0 5px}
+.cpf-zone :is(.cpf-gcard-h small,.cpf-pays li,.cpf-tag,.cpf-c-firm small) .cpf-flag{margin:0}
+.cpf-zone .cpf-c-firm small{display:flex;align-items:center;gap:7px}
 
 /* ─── Boutons, pastilles ─── */
 .cpf-zone .cpf-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--c-l2);
@@ -235,15 +239,17 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-gcard:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
 .cpf-zone .cpf-gcard-h{display:flex;align-items:center;gap:12px}
 .cpf-zone .cpf-gcard-h>span:not(.cpf-logo):not(.cpf-ring){display:flex;flex-direction:column;flex:1;min-width:0}
-.cpf-zone .cpf-gcard-h b{font-size:16px;font-weight:600}
-.cpf-zone .cpf-gcard-h small{color:var(--c-mute);font-size:12px}
-.cpf-zone .cpf-gcard-p{font-style:normal;background:var(--c-gold);color:#0a0a0a;font-weight:700;font-size:12px;border-radius:999px;padding:3px 8px}
+.cpf-zone .cpf-gcard-h b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpf-gcard-h small{color:var(--c-mute);font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0;margin-top:2px}
+.cpf-zone .cpf-gcard-h small i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpf-gcard-p{margin-right:3px;font-style:normal;background:var(--c-gold);color:#0a0a0a;font-weight:700;font-size:12px;border-radius:999px;padding:3px 8px}
 .cpf-zone .cpf-gcard-s{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cpf-zone .cpf-gcard-s span{display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:var(--c-s2)}
 .cpf-zone .cpf-gcard-s i{font-style:normal;font-size:11px;color:var(--c-mute)}
 .cpf-zone .cpf-gcard-s b{font-family:var(--c-mono);font-size:15px}
-.cpf-zone .cpf-gcard-f{display:flex;align-items:center;gap:5px}
-.cpf-zone .cpf-gcard-f span{margin-left:auto;color:var(--c-gold-l);font-size:13px;font-weight:500}
+.cpf-zone .cpf-gcard-f{display:flex;align-items:center;gap:5px;margin-top:auto}
+.cpf-zone .cpf-gcard-f span{margin-left:auto;color:var(--c-gold-l);font-size:13px;font-weight:500;white-space:nowrap;padding-left:6px}
+.cpf-zone .cpf-gcard-f{flex-wrap:nowrap;min-width:0}.cpf-zone .cpf-gcard-f>:is(i,em){flex:0 0 auto}
 
 /* ─── Guide ─── */
 .cpf-zone .cpf-back{all:unset;cursor:pointer;color:var(--c-body);font-size:13px;display:inline-flex;align-items:center;gap:6px}
@@ -643,3 +649,5 @@ html.cpf-bloque body{overflow:hidden}
 @media (prefers-reduced-transparency:reduce){
   .cpf-zone :is(.cpf-pop,.cpf-selbar,.cpf-modal-in,.cpf-th){backdrop-filter:none;-webkit-backdrop-filter:none;background:#121214!important}
 }
+.cpf-zone .cpf-c-firm small>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpf-gcard-f{height:24px}

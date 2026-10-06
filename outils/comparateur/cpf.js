@@ -391,7 +391,7 @@ function cpfEnteteHTML(on){
 function cpfCelFirme(o){
   return '<div class="cpf-c-firm" data-l="">'+cpfLogo(o.f)
     +'<span><button type="button" class="cpf-nom" onclick="event.stopPropagation();cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')" title="Voir le guide '+esc(o.f.nom)+'">'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</button>'
-    +'<small>'+esc(o.f.nom)+' '+cpfDrapeau(o.f.pays)+(o.f.annee?' '+o.f.annee:'')+'</small></span></div>';
+    +'<small><span>'+esc(o.f.nom)+'</span>'+cpfDrapeau(o.f.pays)+(o.f.annee?'<span>'+o.f.annee+'</span>':'')+'</small></span></div>';
 }
 function cpfCelTaille(t){return '<div class="cpf-c-t" data-l="Taille"><i class="cpf-dot '+cpfTailleCls(t)+'"></i>'+cpfK(t)+'</div>'}
 function cpfTete(o){

@@ -53,10 +53,10 @@ function cpfGuidesHTML(){
     +'<div class="cpf-gl-g">'+F.map(function(f){
       var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length;
       return '<button type="button" class="cpf-gcard" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
-        +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b>'+esc(f.nom)+'</b><small>'+cpfDrapeau(f.pays)+' '+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</small></span>'
-          +(pr?'<em class="cpf-gcard-p">'+esc(pr.remises[0]||'Promo')+'</em>':'')+'</div>'
+        +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b title="'+esc(f.nom)+'">'+esc(f.nom)+'</b>'
+          +'<small title="'+esc((f.paysNom||'')+(f.annee?' · '+f.annee:''))+'">'+cpfDrapeau(f.pays)+'<i>'+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</i></small></span></div>'
         +'<div class="cpf-gcard-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span><span><i>Formules</i><b>'+nE+'</b></span><span><i>Trustpilot</i><b>'+(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—')+'</b></span></div>'
-        +'<div class="cpf-gcard-f">'+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'<span>Lire le guide →</span></div>'
+        +'<div class="cpf-gcard-f">'+(pr?'<em class="cpf-gcard-p">-'+esc(String(pr.remises[0]||'Promo').replace(/^-/,''))+'</em>':'')+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'<span>Le guide →</span></div>'
       +'</button>';
     }).join('')+'</div></div>';
 }
