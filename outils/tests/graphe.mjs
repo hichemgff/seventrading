@@ -1,0 +1,56 @@
+// Le graphique de la séance : bougies (simulées ici) et trades du CSV.
+import {ouvrir,S} from './base.mjs';
+const W=+process.argv[2]||1440, H=+process.argv[3]||900;
+const {p,errs,fin}=await ouvrir(8376,W,H,false);
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+const appels=[];
+// Des bougies plausibles autour des trades, à l'unité demandée.
+await p.route('**/api/bougies**',r=>{
+  const u=new URL(r.request().url()); appels.push(u.search);
+  const tf=u.searchParams.get('tf'), pas={'1m':60,'5m':300,'15m':900,'1h':3600}[tf]||300;
+  const de=Math.floor(+u.searchParams.get('de')/pas)*pas, a=+u.searchParams.get('a');
+  const b=[];let px=21000;
+  for(let t=de;t<=a;t+=pas){const o=px;px+=Math.sin(t/1800)*6+((t/pas)%7-3)*1.5;const c=px;b.push([t,o,Math.max(o,c)+4,Math.min(o,c)-4,c])}
+  r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sym:u.searchParams.get('sym'),tf:tf==='1m'?'1m':tf,demande:tf,bougies:b})});
+});
+await p.evaluate(()=>{
+  window.saveUserData=async d=>{userDataCache=d};
+  const hier=parisNow();hier.setDate(hier.getDate()-1);const iso=isoDay(hier);window.__iso=iso;
+  const tr=(id,t0,sec,sens,qty,ent,sor,brut)=>({id,sym:'MNQZ6',qty,sens,ent,sor,brut,date:iso,t0,t1:t0,sec});
+  const trades=[tr('a','15:31:02',248,'L',2,21000.25,21010.25,40),tr('b','15:42:00',480,'S',2,21030,21020,40),
+    tr('c','15:58:10',300,'L',1,21015,21005,-20),tr('d','16:20:00',900,'S',3,21040,21010,180)];
+  const acc={propFirm:'Apex',size:50000,phase:'challenge',state:'active',displayName:'Apex séance',
+    challenge:{target:3000,days:[Object.assign(emptyDay(),{date:iso,pl:230,status:'validated',validated:true})],tv:{frais:1.3,trades,fraisJour:{}}},funded:{target:250,days:[]}};
+  userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts:{'ACC-01-C':acc}}));
+  document.getElementById('login-overlay').style.display='none';document.getElementById('boot-overlay').style.display='none';
+  openPhase('challenge');openAccountPage('ACC-01-C');
+  jourPlis[jourCle+':0']=true;
+  tvJourPlis['ACC-01-C|challenge|j0']=true;renderDays();
+});
+await p.waitForTimeout(1500);
+const st=await p.evaluate(()=>{const el=document.querySelector('.sg');return el&&{etat:el.querySelector('.sg-etat').textContent,canvas:el.querySelectorAll('canvas').length,
+  sym:el.querySelector('.sg-sym').textContent,tf:(el.querySelector('.sg-tf.on')||{}).textContent,w:el.querySelector('.sg-c').clientWidth}});
+ok(st&&st.canvas>0&&st.sym==='MNQ'&&st.tf==='1m'&&st.etat==='','graphique dessiné : '+JSON.stringify(st));
+ok(appels.length===1&&/sym=MNQ&tf=1m/.test(appels[0]),'appel des bougies : '+appels.join(' | '));
+// L'appel couvre la séance (première entrée − marge → dernière sortie + marge), en UTC
+const fen=await p.evaluate(q=>{const u=new URLSearchParams(q);const e=sgUtc(__iso,'15:31:02'), x=sgUtc(__iso,'16:20:00')+900;return [+u.get('de')<=e-5400,+u.get('a')>=Math.min(Math.floor(Date.now()/1000),x+5400)-1]},appels[0]);
+ok(fen[0]&&fen[1],'fenêtre de bougies autour de la séance');
+ok(await p.evaluate(()=>sgDecalage(Date.parse('2026-07-01T12:00:00Z'))===7200&&sgDecalage(Date.parse('2026-01-15T12:00:00Z'))===3600),'heure de Paris : été +2 h, hiver +1 h');
+ok(await p.evaluate(()=>sgRacine('MNQZ6')==='MNQ'&&sgRacine('M2KZ6')==='M2K'&&sgRacine('6EZ6')==='6E'&&sgRacine('ESH27')==='ES'),'racines des contrats');
+await p.evaluate(()=>{const e=document.querySelector('.sg');e.scrollIntoView({block:'center'})});await p.waitForTimeout(400);
+// Survol d'une bougie qui porte un trade
+const pos=await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const de=sgUtc(__iso,'15:31:02');const t=Math.floor((de+sgDecalage(de*1000))/60)*60;
+  const x=g.chart.timeScale().timeToCoordinate(t);const r=g.hote.getBoundingClientRect();return {x:r.left+x,y:r.top+150}});
+await p.mouse.move(pos.x,pos.y);await p.waitForTimeout(300);
+const tip=await p.evaluate(()=>{const t=document.querySelector('.sg-tip');return t.classList.contains('on')?t.innerText:''});
+ok(/Long 2/.test(tip),'infobulle du trade : '+tip.replace(/\n/g,' '));
+await p.screenshot({path:S+'shots/graphe_'+W+'.png'});
+// Changer d'unité
+await p.click('.sg-tf:has-text("5m")');await p.waitForTimeout(800);
+ok(appels.length===2&&/tf=5m/.test(appels[1])&&await p.evaluate(()=>document.querySelector('.sg-tf.on').textContent==='5m'),'unité 5 min');
+await p.screenshot({path:S+'shots/graphe5_'+W+'.png'});
+// Re-rendu : le graphique se reconstruit sans fuite
+await p.evaluate(()=>renderDays());await p.waitForTimeout(800);
+ok(await p.evaluate(()=>Object.keys(sgGraphes).length===1&&document.querySelectorAll('.sg canvas').length>0),'re-rendu propre');
+console.log(errs.length?errs:'NO ERRORS');
+await fin();

@@ -11,7 +11,8 @@ export async function ouvrir(port,W,H,gl){
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
   await p.route(/(cdnjs|jsdelivr|unpkg)/,r=>{const u=r.request().url();const m=u.match(/examples\/js\/(.+\.js)$/);
-    const f=m?S+'node_modules/three/examples/js/'+m[1]:(/three(\.min)?\.js$/.test(u)?S+'node_modules/three/build/three.min.js':null);
+    const f=/lightweight-charts/.test(u)?S+'node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js'
+      :m?S+'node_modules/three/examples/js/'+m[1]:(/three(\.min)?\.js$/.test(u)?S+'node_modules/three/build/three.min.js':null);
     if(!f||!fs.existsSync(f))return r.abort();r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(f,'utf8')})});
   await p.route(/fonts\.(gstatic|googleapis)\.com/,r=>{const u=r.request().url();const f=S+'fcache/'+crypto.createHash('md5').update(u).digest('hex');
     try{if(!fs.existsSync(f))execFileSync('curl',['-sS','-f','-A','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36','-o',f,u]);

@@ -76,6 +76,12 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   ou avec `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
   trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
   En production : validation par simple confirmation (cpfDialogue).
+- **Graphique de la séance** (`sg*`, à l'essai lui aussi) : dans le carnet d'une
+  séance, les bougies du contrat continu (fonction Vercel `api/bougies.js`,
+  source Yahoo ; 1 min sur 30 jours, 5 min sur 60, 1 h au-delà, repli
+  automatique) et les trades du CSV (flèche à l'entrée, point à la sortie,
+  pointillé). Bibliothèque Lightweight Charts 4.2.3 (unpkg), heures de Paris :
+  les heures du relevé Tradovate sont supposées à l'heure de Paris.
   La validation d'un challenge passe par la fenêtre `val-overlay`
   (Financé ou Live, buffer ou non) puis `validerChallenge`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
@@ -266,6 +272,7 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
+node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats

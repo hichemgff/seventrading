@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Tests navigateur de Minotor Trading (Playwright + Chromium).",
   "devDependencies": {
+    "lightweight-charts": "^4.2.3",
     "playwright": "1.63.0",
     "three": "0.128.0"
   }
