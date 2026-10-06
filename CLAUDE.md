@@ -57,6 +57,10 @@ par « Mon profil »).
   d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
   sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
   trace une seule équity (somme par date). Un compte n'est que dans un groupe.
+  Sur le tableau de bord, un groupe replié est une **pile** de cartes ; un clic
+  les distribue (`lkDeployer` : onde, vol en 3D, fil d'or avec étincelle) et
+  les ramasse (`lkReplier`). État gardé dans `localStorage` `jd-lk-deplie` ;
+  `html.v2-calme` ou « mouvement réduit » = bascule sans animation.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
     : `pay`, `pnl`), bio, ville, tags, couverture, firmes, `suivis` ; pour un

@@ -8660,6 +8660,54 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:14px 0}
 .lk-pastille{white-space:nowrap}
 
+/* ── La pile : un groupe replié ──
+   Les cartes l'une sur l'autre, la première au-dessus ; les suivantes
+   dépassent derrière, tournées autour du bas de la carte. Le bloc rogne
+   ce qui déborde sur les côtés, jamais en hauteur : une carte distribuée
+   peut s'élever au-dessus de l'en-tête. */
+.acc-lk{overflow-x:clip;padding:0 16px;margin-left:-16px;margin-right:-16px}
+.acc-lk .acc-grp-ch{display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.acc-lk.empile .acc-grp-ch{transform:rotate(-90deg)}
+.lk-pile{display:grid;position:relative;width:320px;margin-top:30px;cursor:pointer}
+.lk-pile-c{grid-area:1/1;align-self:start;transform-origin:50% 100%;
+  transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+/* Les cartes sont en verre : posées l'une sur l'autre, on lirait celle de
+   dessous à travers. Chacune a donc un fond plein dans la pile. */
+.lk-pile-c{border-radius:12px;background:#0d0d0f;box-shadow:0 -10px 24px -14px rgba(0,0,0,.9)}
+.lk-pile-c:not([data-i="0"]) .account-card{filter:brightness(.6) saturate(.7)}
+.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.7)) rotate(calc(var(--r,0deg) * 1.45))}
+.lk-pile:hover .lk-pile-c[data-i="0"]{transform:translateY(-5px)}
+.lk-pile-voile{position:absolute;inset:-34px -18px 0 -18px;z-index:50;border-radius:0 0 12px 12px;
+  background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
+  background-size:calc(100% - 36px) 100%;background-position:18px 0}
+.lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+.lk-pile-tag{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:51;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;border-radius:9999px;white-space:nowrap;
+  background:rgba(14,14,16,.8);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid var(--v-gold-line,rgba(212,175,55,.38));box-shadow:0 14px 34px -12px rgba(0,0,0,.85)}
+.lk-pile-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37 60%,#8A6614);color:#1a1405;
+  font-family:var(--v-mono,monospace);font-weight:700;font-size:14px;box-shadow:0 0 18px -4px rgba(212,175,55,.8)}
+.lk-pile-t{display:flex;flex-direction:column;line-height:1.2}
+.lk-pile-t b{font-family:var(--v-sans,inherit);font-size:13px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-pile-t i{font-style:normal;font-family:var(--v-mono,monospace);font-size:12px;font-variant-numeric:tabular-nums}
+.lk-pile-t i.pos{color:var(--v-green,#2FCB6E)}
+.lk-pile-t i.neg{color:var(--v-red,#F2555A)}
+.lk-pile-tag em{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
+  padding:6px 12px;border-radius:9999px;background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
+  transition:background .2s}
+.lk-pile:hover .lk-pile-tag em{background:rgba(212,175,55,.24)}
+
+/* ── La distribution : l'onde, le fil d'or, l'étincelle ── */
+html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
+html.v2 .acc-lk.lk-vol .account-card{background-color:#0f0f11!important}
+.lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
+  border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
+.lk-fil{position:absolute;left:0;top:0;pointer-events:none;z-index:80;overflow:visible}
+.lk-fil-l{fill:none;stroke:url(#lk-fil-g);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(212,175,55,.75))}
+.lk-fil-n{fill:#F3DC8A;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px rgba(233,199,95,.95))}
+.lk-fil-e{fill:#fff;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px #F3DC8A) drop-shadow(0 0 14px rgba(212,175,55,.95))}
+
 @media (max-width:640px){
   .lk-new{margin-left:0}
   .lk-h{flex-wrap:wrap}
@@ -27722,9 +27770,26 @@ function lkTotal(a,phase){
 function lkJs(s){return esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
 function lkTaille(a){const s=Number(a&&a.size)||0;return s?('$'+Math.round(s/1000)+'K'):''}
 
-/* ── Sur le tableau de bord : le bloc d'un groupe ── */
+/* ── Sur le tableau de bord : le bloc d'un groupe ──
+   Replié, un groupe se montre en pile : ses cartes l'une sur l'autre, la
+   première au-dessus, les suivantes qui dépassent derrière. Un clic les
+   distribue à leur place, une à une ; un second clic les ramasse. */
+var lkDeplie={}, lkAnim=false;
+try{lkDeplie=JSON.parse(localStorage.getItem('jd-lk-deplie')||'{}')||{}}catch(_){lkDeplie={}}
+function lkMemo(){try{localStorage.setItem('jd-lk-deplie',JSON.stringify(lkDeplie))}catch(_){}}
+function lkCalme(){
+  return document.documentElement.classList.contains('v2-calme')
+    ||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ||typeof Element.prototype.animate!=='function';
+}
+// La place de chaque carte dans la pile : un peu plus haut, un peu tournée,
+// d'un côté puis de l'autre, autour du bas de la carte.
+function lkPilePos(i){
+  const P=[[0,0],[-13,-1.8],[-24,1.8],[-32,0]];
+  return P[Math.min(i,P.length-1)];
+}
 function lkBlocHTML(l,noms,data){
-  const k='lk:'+l.id, ph=currentPhase;
+  const ph=currentPhase, ouvert=noms.length<2||!!lkDeplie[l.id];
   var pl=0; const e={active:0,passed:0,blown:0};
   noms.forEach(function(n){
     const a=data.accounts[n];
@@ -27734,19 +27799,212 @@ function lkBlocHTML(l,noms,data){
   });
   const puces=['active','passed','blown'].filter(function(s){return e[s]})
     .map(function(s){return '<em class="'+s+'">'+e[s]+' '+ACC_ETATS[s]+'</em>'}).join('');
-  return '<section class="acc-grp acc-lk'+(accPlie[k]?' plie':'')+'" data-lien="'+esc(l.id)+'">'
-    +'<div class="acc-grp-h lk-h" role="button" tabindex="0" aria-expanded="'+(accPlie[k]?'false':'true')+'" '
-      +'onclick="accPlier(\''+k+'\')" onkeydown="if(event.key===\'Enter\')accPlier(\''+k+'\')">'
+  const id=esc(l.id);
+  const corps=ouvert
+    ?'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+    :'<div class="acc-cards"><div class="lk-pile" style="--n:'+noms.length+'">'
+      +noms.map(function(n,i){
+        const P=lkPilePos(i);
+        return '<div class="lk-pile-c" data-i="'+i+'" data-n="'+esc(n)+'" style="--y:'+P[0]+'px;--r:'+P[1]+'deg;z-index:'+(40-i)+'">'
+          +carteCompte(n,data)+'</div>';
+      }).join('')
+      +'<div class="lk-pile-voile" role="button" tabindex="0" aria-label="Déployer les '+noms.length+' comptes de « '+esc(l.nom)+' »" '
+        +'onclick="lkDeployer(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lkDeployer(\''+id+'\')}"></div>'
+      +'<div class="lk-pile-tag" aria-hidden="true"><span class="lk-pile-n">'+noms.length+'</span>'
+        +'<span class="lk-pile-t"><b>comptes linkés</b><i class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</i></span>'
+        +'<em>Déployer</em></div>'
+    +'</div></div>';
+  return '<section class="acc-grp acc-lk'+(ouvert?'':' empile')+'" data-lien="'+id+'">'
+    +'<div class="acc-grp-h lk-h" role="button" tabindex="0" aria-expanded="'+ouvert+'" '
+      +'onclick="lkBasculer(\''+id+'\')" onkeydown="if(event.key===\'Enter\')lkBasculer(\''+id+'\')">'
       +'<span class="acc-grp-ch">▾</span>'
       +'<span class="lk-ic" aria-hidden="true">🔗</span>'
       +'<span class="acc-grp-t">'+esc(l.nom||'Comptes linkés')+'</span>'
       +'<span class="acc-grp-n">'+noms.length+'</span>'
       +'<span class="acc-grp-e">'+puces+'</span>'
       +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
-      +'<button type="button" class="lk-go" onclick="event.stopPropagation();lkOuvrir(\''+esc(l.id)+'\')">Ouvrir le groupe →</button>'
+      +'<button type="button" class="lk-go" onclick="event.stopPropagation();lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
     +'</div>'
-    +'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+    +corps
     +'</section>';
+}
+function lkSection(id){
+  return Array.prototype.find.call(document.querySelectorAll('.acc-lk'),function(s){return s.dataset.lien===id})||null;
+}
+function lkBasculer(id){
+  if(lkAnim)return;
+  if(lkDeplie[id])lkReplier(id);else lkDeployer(id);
+}
+/* La distribution. Chaque carte part de sa place dans la pile, s'élève en
+   tournant, puis se pose à sa place dans la grille — la première d'abord,
+   comme on distribue un jeu. Une onde part de la pile au premier instant ;
+   à l'arrivée, un fil d'or relie les cartes posées, une étincelle le
+   parcourt et chaque carte s'allume quand elle la reçoit. Puis tout
+   s'efface : il ne reste que les cartes. */
+function lkDeployer(id){
+  if(lkAnim)return;
+  const sec=lkSection(id), pile=sec&&sec.querySelector('.lk-pile');
+  lkDeplie[id]=true; lkMemo();
+  if(!pile||lkCalme()){renderAccounts();return}
+  const base=pile.getBoundingClientRect();
+  const avant={};
+  pile.querySelectorAll('.lk-pile-c').forEach(function(w){
+    const i=+w.dataset.i, P=lkPilePos(i);
+    avant[w.dataset.n]={x:base.left,y:base.top,ty:P[0],r:P[1],i:i};
+  });
+  lkAnim=true;
+  renderAccounts();
+  const sec2=lkSection(id);
+  if(!sec2){lkAnim=false;return}
+  sec2.classList.add('lk-vol');
+  const sr=sec2.getBoundingClientRect();
+  // L'onde, au cœur de la pile.
+  const onde=document.createElement('div');
+  onde.className='lk-onde';
+  onde.style.left=(base.left-sr.left+base.width/2)+'px';
+  onde.style.top=(base.top-sr.top+base.height/2)+'px';
+  sec2.appendChild(onde);
+  onde.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.9},{transform:'translate(-50%,-50%) scale(2.6)',opacity:0}],
+    {duration:900,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=function(){onde.remove()};
+  const cartes=Array.prototype.slice.call(sec2.querySelectorAll('.acc-cards .account-card'));
+  // Sur un petit écran, le vol garde la même courbe mais tourne moins fort :
+  // la carte ne doit pas sortir de l'écran.
+  const amp=Math.max(.45,Math.min(1,window.innerWidth/1000));
+  var dernier=0;
+  cartes.forEach(function(c,k){
+    const a=avant[c.dataset.name];
+    if(!a)return;
+    const b=c.getBoundingClientRect();
+    const dx=a.x-b.left, dy=a.y-b.top, sens=(k%2?1:-1);
+    const delai=90+k*130, duree=1000;
+    dernier=Math.max(dernier,delai+duree);
+    c.style.zIndex=String(20-a.i);
+    c.style.transformOrigin='50% 100%';
+    c.animate([
+      {transform:'translate('+dx+'px,'+(dy+a.ty)+'px) rotate('+a.r+'deg)',
+       boxShadow:'0 10px 30px -10px rgba(0,0,0,.6)',offset:0,easing:'cubic-bezier(.3,0,.2,1)'},
+      {transform:'perspective(1200px) translate('+(dx*.55)+'px,'+(dy*.55+a.ty-46*amp)+'px) rotate('+(a.r*.3+sens*4*amp)+'deg) rotateY('+(sens*-16*amp)+'deg) scale('+(1+.08*amp)+')',
+       boxShadow:'0 60px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(233,199,95,.55),0 0 60px -10px rgba(212,175,55,.35)',offset:.45,easing:'cubic-bezier(.2,.8,.2,1)'},
+      {transform:'perspective(1200px) translate(0,5px) rotate('+(sens*-.7)+'deg) rotateY(0deg) scale(.985)',
+       boxShadow:'0 6px 16px -6px rgba(0,0,0,.7),0 0 0 1px rgba(233,199,95,.35)',offset:.84,easing:'cubic-bezier(.3,1.4,.5,1)'},
+      {transform:'perspective(1200px) translate(0,0) rotate(0deg) rotateY(0deg) scale(1)',
+       boxShadow:'0 2px 8px -2px rgba(0,0,0,.5)',offset:1}
+    ],{duration:duree,delay:delai,fill:'backwards'});
+  });
+  setTimeout(function(){
+    cartes.forEach(function(c){c.style.zIndex='';c.style.transformOrigin=''});
+    lkFil(sec2,cartes,function(){sec2.classList.remove('lk-vol');lkAnim=false});
+  },dernier+20);
+}
+/* Le fil d'or : une arche d'une carte à la suivante, sur une même rangée. */
+function lkFil(sec,cartes,fini){
+  if(!sec.isConnected||cartes.length<2){fini();return}
+  const sr=sec.getBoundingClientRect();
+  const P=cartes.map(function(c){const r=c.getBoundingClientRect();return [r.left-sr.left+r.width/2,r.top-sr.top]});
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('class','lk-fil');
+  svg.setAttribute('width',sr.width);svg.setAttribute('height',sr.height);
+  svg.innerHTML='<defs><linearGradient id="lk-fil-g" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/>'
+    +'<stop offset=".5" stop-color="#F3DC8A"/><stop offset="1" stop-color="#8A6614"/></linearGradient></defs>';
+  var d='M'+P[0][0]+','+P[0][1];
+  for(var k=1;k<P.length;k++){
+    const a=P[k-1], b=P[k];
+    if(Math.abs(a[1]-b[1])<8)d+=' Q'+((a[0]+b[0])/2)+','+(Math.min(a[1],b[1])-38)+' '+b[0]+','+b[1];
+    // Une seule colonne (petit écran) : le fil longe le bord gauche des cartes.
+    else if(Math.abs(a[0]-b[0])<8){
+      const x=a[0]-cartes[k-1].getBoundingClientRect().width/2-8, r=12;
+      d+=' L'+(x+r)+','+a[1]+' Q'+x+','+a[1]+' '+x+','+(a[1]+r)
+        +' L'+x+','+(b[1]-r)+' Q'+x+','+b[1]+' '+(x+r)+','+b[1]+' L'+b[0]+','+b[1];
+    }
+    else d+=' M'+b[0]+','+b[1];
+  }
+  const path=document.createElementNS(NS,'path');
+  path.setAttribute('d',d);path.setAttribute('class','lk-fil-l');
+  svg.appendChild(path);
+  const noeuds=P.map(function(p){
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r','5');c.setAttribute('class','lk-fil-n');
+    svg.appendChild(c);return c;
+  });
+  const etin=document.createElementNS(NS,'circle');
+  etin.setAttribute('r','4');etin.setAttribute('class','lk-fil-e');
+  svg.appendChild(etin);
+  sec.appendChild(svg);
+  const L=path.getTotalLength(), duree=Math.min(1600,380+P.length*260);
+  path.style.strokeDasharray=L;
+  path.style.strokeDashoffset=L;
+  // La position de chaque carte le long du fil, pour l'allumer au passage.
+  const parts=P.map(function(p){
+    var best=0,bd=1e9;
+    for(var s=0;s<=60;s++){
+      const q=path.getPointAtLength(L*s/60), dd=Math.hypot(q.x-p[0],q.y-p[1]);
+      if(dd<bd){bd=dd;best=s/60}
+    }
+    return best;
+  });
+  const ease=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+  // Chaque nœud s'allume, et sa carte avec lui, quand l'étincelle l'atteint.
+  const allume=noeuds.map(function(){return false});
+  noeuds.forEach(function(n){n.style.opacity='0'});
+  const t0=performance.now();
+  (function court(now){
+    const u=Math.min(1,(now-t0)/duree), v=ease(u);
+    const q=path.getPointAtLength(L*v);
+    etin.setAttribute('cx',q.x);etin.setAttribute('cy',q.y);
+    path.style.strokeDashoffset=L*(1-v);
+    noeuds.forEach(function(n,k){
+      if(allume[k]||v+0.002<parts[k])return;
+      allume[k]=true;
+      n.style.opacity='';
+      n.animate([{transform:'scale(0)'},{transform:'scale(1.8)',offset:.45},{transform:'scale(1)'}],
+        {duration:520,easing:'cubic-bezier(.3,1.5,.5,1)'});
+      cartes[k].animate([{boxShadow:'0 0 0 0 rgba(212,175,55,0)'},
+        {boxShadow:'0 0 0 1.5px rgba(243,220,138,.95),0 0 44px -4px rgba(212,175,55,.55)',offset:.3},
+        {boxShadow:'0 0 0 0 rgba(212,175,55,0)'}],{duration:1100,easing:'ease-out'});
+    });
+    if(u<1)requestAnimationFrame(court);
+    else etin.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2.4)'}],{duration:500,fill:'forwards'});
+  })(t0);
+  setTimeout(function(){
+    svg.animate([{opacity:1},{opacity:0}],{duration:700,easing:'ease-in',fill:'forwards'}).onfinish=function(){svg.remove()};
+    fini();
+  },duree+900);
+}
+/* Le ramassage : les cartes reviennent sur la pile, la dernière d'abord,
+   et la première se pose dessus. */
+function lkReplier(id){
+  if(lkAnim)return;
+  const sec=lkSection(id);
+  const cartes=sec?Array.prototype.slice.call(sec.querySelectorAll('.acc-cards .account-card')):[];
+  lkDeplie[id]=false; lkMemo();
+  if(cartes.length<2||lkCalme()){renderAccounts();return}
+  const avant={};
+  cartes.forEach(function(c){const r=c.getBoundingClientRect();avant[c.dataset.name]={x:r.left,y:r.top}});
+  lkAnim=true;
+  renderAccounts();
+  const sec2=lkSection(id), pile=sec2&&sec2.querySelector('.lk-pile');
+  if(!pile){lkAnim=false;return}
+  sec2.classList.add('lk-vol');
+  const base=pile.getBoundingClientRect();
+  const ws=Array.prototype.slice.call(pile.querySelectorAll('.lk-pile-c'));
+  var dernier=0;
+  ws.forEach(function(w){
+    const a=avant[w.dataset.n];
+    if(!a)return;
+    const i=+w.dataset.i, P=lkPilePos(i), dx=a.x-base.left, dy=a.y-base.top;
+    const delai=(ws.length-1-i)*110, duree=760;
+    dernier=Math.max(dernier,delai+duree);
+    w.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg)',offset:0},
+      {transform:'translate('+(dx*.45)+'px,'+(dy*.45-56)+'px) rotate('+(P[1]*2)+'deg) scale(1.05)',offset:.5},
+      {transform:'translate(0,'+P[0]+'px) rotate('+P[1]+'deg)',offset:1}
+    ],{duration:duree,delay:delai,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+  });
+  const tag=pile.querySelector('.lk-pile-tag');
+  if(tag)tag.animate([{opacity:0,transform:'translate(-50%,10px)'},{opacity:1,transform:'translate(-50%,0)'}],
+    {duration:400,delay:dernier-150,fill:'backwards',easing:'ease-out'});
+  setTimeout(function(){sec2.classList.remove('lk-vol');lkAnim=false},dernier+30);
 }
 
 /* ── Créer, modifier, délier ── */
@@ -32656,7 +32914,7 @@ function jdMenuReplier(off){
     sous=el;
     var r=el.getBoundingClientRect(),x=(px-r.left)/r.width,y=(py-r.top)/r.height;
     el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-    if(el.matches(TILT)&&!el.querySelector(':focus')){
+    if(el.matches(TILT)&&!el.querySelector(':focus')&&!el.closest('.lk-vol')){
       var a=el.classList.contains('account-card')?2.6:1.6;
       el.style.setProperty('--ry',((x-.5)*a*2).toFixed(2)+'deg');
       el.style.setProperty('--rx',((.5-y)*a*1.4).toFixed(2)+'deg');

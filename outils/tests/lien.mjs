@@ -38,6 +38,36 @@ const bloc=await p.evaluate(()=>{const s=document.querySelector('.acc-lk');retur
 ok(bloc&&bloc.cartes.length===3&&bloc.hors.join()==='TOP-1-C','bloc du groupe : '+JSON.stringify(bloc&&{c:bloc.cartes,h:bloc.hors}));
 await p.screenshot({path:S+'shots/lk_dash_'+W+'.png',fullPage:false});
 
+// 1 bis. Replié, le groupe est une pile ; un clic distribue les cartes, un autre les ramasse
+ok(await p.locator('.acc-lk.empile .lk-pile .lk-pile-c').count()===3,'pile de 3 cartes au départ');
+await p.evaluate(()=>{const s=document.querySelector('.acc-lk');s.scrollIntoView({block:'start'});window.scrollBy(0,-90)});
+await p.waitForTimeout(300);
+await p.screenshot({path:S+'shots/lk_pile_'+W+'.png'});
+await p.hover('.lk-pile-voile');await p.waitForTimeout(600);
+await p.screenshot({path:S+'shots/lk_pile_survol_'+W+'.png'});
+await p.click('.lk-pile-voile');
+for(const t of [120,380,650,950,1350,1900,2500]){await p.waitForTimeout(t-(globalThis.__t||0));globalThis.__t=t;
+  await p.screenshot({path:S+'shots/lk_anim_'+W+'_'+String(t).padStart(4,'0')+'.png'})}
+globalThis.__t=0;
+await p.waitForTimeout(2200);
+const ouv=await p.evaluate(()=>({anim:lkAnim,pile:!!document.querySelector('.lk-pile'),fil:!!document.querySelector('.lk-fil'),
+  pos:[...document.querySelectorAll('.acc-lk .account-card')].map(c=>{const r=c.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}),
+  memo:localStorage.getItem('jd-lk-deplie')}));
+ok(!ouv.anim&&!ouv.pile&&!ouv.fil&&new Set(ouv.pos).size===ouv.pos.length,'cartes distribuées : '+JSON.stringify(ouv));
+await p.click('.acc-lk .lk-h');
+for(const t of [150,400,700]){await p.waitForTimeout(t-(globalThis.__t||0));globalThis.__t=t;
+  await p.screenshot({path:S+'shots/lk_ramasse_'+W+'_'+t+'.png'})}
+globalThis.__t=0;
+await p.waitForTimeout(900);
+ok(await p.evaluate(()=>!lkAnim&&!!document.querySelector('.acc-lk.empile .lk-pile')),'cartes ramassées en pile');
+await p.click('.acc-lk .lk-h');await p.waitForTimeout(4200);
+ok(await p.evaluate(()=>!document.querySelector('.lk-pile')),'redéployé par l\'en-tête');
+// Mouvement réduit : bascule immédiate, sans animation
+const calme=await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');const id=getUserData().liens[0].id;
+  lkBasculer(id);const a=!!document.querySelector('.lk-pile')&&!lkAnim;lkBasculer(id);const b=!document.querySelector('.lk-pile')&&!lkAnim;
+  document.documentElement.classList.remove('v2-calme');return a&&b});
+ok(calme,'mouvement réduit : bascule sans animation');
+
 // 2. La page du groupe
 await p.click('.acc-lk .lk-go');
 await p.waitForTimeout(500);

@@ -95,6 +95,54 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:14px 0}
 .lk-pastille{white-space:nowrap}
 
+/* ── La pile : un groupe replié ──
+   Les cartes l'une sur l'autre, la première au-dessus ; les suivantes
+   dépassent derrière, tournées autour du bas de la carte. Le bloc rogne
+   ce qui déborde sur les côtés, jamais en hauteur : une carte distribuée
+   peut s'élever au-dessus de l'en-tête. */
+.acc-lk{overflow-x:clip;padding:0 16px;margin-left:-16px;margin-right:-16px}
+.acc-lk .acc-grp-ch{display:inline-block;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.acc-lk.empile .acc-grp-ch{transform:rotate(-90deg)}
+.lk-pile{display:grid;position:relative;width:320px;margin-top:30px;cursor:pointer}
+.lk-pile-c{grid-area:1/1;align-self:start;transform-origin:50% 100%;
+  transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+/* Les cartes sont en verre : posées l'une sur l'autre, on lirait celle de
+   dessous à travers. Chacune a donc un fond plein dans la pile. */
+.lk-pile-c{border-radius:12px;background:#0d0d0f;box-shadow:0 -10px 24px -14px rgba(0,0,0,.9)}
+.lk-pile-c:not([data-i="0"]) .account-card{filter:brightness(.6) saturate(.7)}
+.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.7)) rotate(calc(var(--r,0deg) * 1.45))}
+.lk-pile:hover .lk-pile-c[data-i="0"]{transform:translateY(-5px)}
+.lk-pile-voile{position:absolute;inset:-34px -18px 0 -18px;z-index:50;border-radius:0 0 12px 12px;
+  background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
+  background-size:calc(100% - 36px) 100%;background-position:18px 0}
+.lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+.lk-pile-tag{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:51;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;border-radius:9999px;white-space:nowrap;
+  background:rgba(14,14,16,.8);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid var(--v-gold-line,rgba(212,175,55,.38));box-shadow:0 14px 34px -12px rgba(0,0,0,.85)}
+.lk-pile-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37 60%,#8A6614);color:#1a1405;
+  font-family:var(--v-mono,monospace);font-weight:700;font-size:14px;box-shadow:0 0 18px -4px rgba(212,175,55,.8)}
+.lk-pile-t{display:flex;flex-direction:column;line-height:1.2}
+.lk-pile-t b{font-family:var(--v-sans,inherit);font-size:13px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-pile-t i{font-style:normal;font-family:var(--v-mono,monospace);font-size:12px;font-variant-numeric:tabular-nums}
+.lk-pile-t i.pos{color:var(--v-green,#2FCB6E)}
+.lk-pile-t i.neg{color:var(--v-red,#F2555A)}
+.lk-pile-tag em{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
+  padding:6px 12px;border-radius:9999px;background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
+  transition:background .2s}
+.lk-pile:hover .lk-pile-tag em{background:rgba(212,175,55,.24)}
+
+/* ── La distribution : l'onde, le fil d'or, l'étincelle ── */
+html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
+html.v2 .acc-lk.lk-vol .account-card{background-color:#0f0f11!important}
+.lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
+  border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
+.lk-fil{position:absolute;left:0;top:0;pointer-events:none;z-index:80;overflow:visible}
+.lk-fil-l{fill:none;stroke:url(#lk-fil-g);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(212,175,55,.75))}
+.lk-fil-n{fill:#F3DC8A;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px rgba(233,199,95,.95))}
+.lk-fil-e{fill:#fff;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px #F3DC8A) drop-shadow(0 0 14px rgba(212,175,55,.95))}
+
 @media (max-width:640px){
   .lk-new{margin-left:0}
   .lk-h{flex-wrap:wrap}
