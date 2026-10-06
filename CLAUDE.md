@@ -153,7 +153,12 @@ match /prive/{uid} {
   Le premier enregistrement admin publie d'abord toutes les données de départ.
 - Prix : `prix` = prix public, `promo` = prix avec un **code officiel** de la
   firme (`code`, `remise`, `fin` jj/mm ; une promo échue disparaît seule). Jamais
-  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation.
+  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation : quand
+  leur remise passe par ANT, on garde le **prix remisé** sans le code
+  (`codeCache:true`, affiché « Code à venir ») — choix de l'utilisateur, pour avoir
+  exactement les prix de mapropfirm. Un nouveau relevé (`releveV` de `firmes.json`
+  plus grand que `firmes/_meta.releveV`) se propose dans Admin → Comparateur
+  (« Mettre à jour les prix ») et garde les promos à code saisi dans l'admin.
   Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
   `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,

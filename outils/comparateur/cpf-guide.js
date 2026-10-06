@@ -34,7 +34,7 @@ function cpfPromoFirme(f){
   var codes=cpfUniq(L.map(function(x){return x.l.code})), rem=cpfUniq(L.map(function(x){return x.l.remise}));
   var plans=cpfUniq(L.map(function(x){return x.p.nom}));
   var fin=cpfUniq(L.map(function(x){return x.l.fin})).sort()[0]||'';
-  return {code:codes[0]||'',codes:codes,remises:rem,plans:plans,fin:fin,tout:plans.length===cpfE(f).length};
+  return {code:codes[0]||'',cache:L.some(function(x){return !x.l.code&&x.l.codeCache}),codes:codes,remises:rem,plans:plans,fin:fin,tout:plans.length===cpfE(f).length};
 }
 function cpfStats(f){
   var L=cpfLignesE(f).filter(function(x){return x.prix!=null});
@@ -126,7 +126,7 @@ function cpfFaqAuto(f){
   if(f.comptesMax)Q.push(['Combien de comptes peut-on avoir chez '+f.nom+' ?',f.comptesMax+'.']);
   var sc=(f.styles||[]).find(function(x){return /^scalping/i.test(x.l)});
   if(sc)Q.push(['Le scalping est-il autorisé chez '+f.nom+' ?',(CPF_ETATS[sc.s]||[sc.t])[0]+(f.scalping?' : '+f.scalping:'')+'.']);
-  Q.push(['Y a-t-il un code promo '+f.nom+' ?',pr?(pr.code?'Oui : le code '+pr.code:'Oui, une remise sans code')+(pr.remises.length?' ('+pr.remises.join(', ')+')':'')+' sur '+cpfListe(pr.plans)+(pr.fin?', jusqu’au '+pr.fin:'')+'.':'Pas de code officiel en ce moment.']);
+  Q.push(['Y a-t-il un code promo '+f.nom+' ?',pr?(pr.code?'Oui : le code '+pr.code:pr.cache?'Oui, une remise est en cours ; son code arrive bientôt sur Minotor':'Oui, une remise sans code')+(pr.remises.length?' ('+pr.remises.join(', ')+')':'')+' sur '+cpfListe(pr.plans)+(pr.fin?', jusqu’au '+pr.fin:'')+'.':'Pas de code officiel en ce moment.']);
   return Q;
 }
 
@@ -151,7 +151,7 @@ function cpfGuideHTML(f){
     +'</div></div>'
     +'<div class="cpf-g-card">'
       +'<div class="cpf-g-card-h">'+cpfLogo(f,'lg')+'<div>'+(pr
-        ?'<span class="cpf-lbl">Code promo</span>'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">Remise sans code</b>')
+        ?'<span class="cpf-lbl">Code promo</span>'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">'+(pr.cache?'Code à venir':'Remise sans code')+'</b>')
           +'<p><b>'+esc(pr.remises.join(' / '))+'</b> de réduction sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.fin?' · jusqu’au '+esc(pr.fin):'')+'</p>'
         :'<span class="cpf-lbl">Code promo</span><p class="cpf-mu">Pas de code officiel en ce moment.</p>')+'</div></div>'
       +'<div class="cpf-g-tiles">'
@@ -331,7 +331,7 @@ function cpfSecVerdict(f){
 function cpfSecSavoir(f){
   var g=f.guide||{}, pr=cpfPromoFirme(f), P=f.paysInterdits||[];
   return cpfSec('savoir',9,'Ce qu’il faut <span class="cpf-or">savoir</span> avant de s’inscrire chez '+esc(f.nom),
-    '<h3>Promotions</h3>'+(pr?'<div class="cpf-alert info"><b>Promo en cours</b><p>'+esc(pr.remises.join(' / '))+' sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.code?' avec le code '+esc(pr.codes.join(', ')):' (sans code)')+(pr.fin?', jusqu’au '+esc(pr.fin):'')+'.</p></div>':'<p class="cpf-mu">Pas de promo officielle en ce moment.</p>')
+    '<h3>Promotions</h3>'+(pr?'<div class="cpf-alert info"><b>Promo en cours</b><p>'+esc(pr.remises.join(' / '))+' sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.code?' avec le code '+esc(pr.codes.join(', ')):pr.cache?' (code à venir)':' (sans code)')+(pr.fin?', jusqu’au '+esc(pr.fin):'')+'.</p></div>':'<p class="cpf-mu">Pas de promo officielle en ce moment.</p>')
     +((f.support||[]).length?'<h3>Support</h3><div class="cpf-sup">'+f.support.map(function(s){return '<a href="'+esc(cpfUrl(s.u)||'#')+'" target="_blank" rel="noopener"><b>'+esc(s.l)+'</b><span>↗</span></a>'}).join('')+'</div>':'')
     +(f.inactivite?'<h3>Que se passe-t-il en cas d’inactivité ?</h3><p>'+esc(f.inactivite)+'.</p>':'')
     +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><ul class="cpf-ul">'+g.majs.map(function(m){return '<li><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b> '+esc(m.t)+'</li>'}).join('')+'</ul>':'')

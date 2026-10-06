@@ -9,7 +9,7 @@ Sources (téléchargées à la main dans un dossier, passé en argument) :
 
 On ne reprend que des faits : prix, règles, plateformes, commissions, pays.
 Ni leurs textes, ni leurs notes, ni leur code d'affiliation « ANT » (le prix
-affiché est alors le prix public, sans code), ni leurs liens d'affiliation.
+remisé est gardé, le code non : codeCache), ni leurs liens d'affiliation.
 
   python3 outils/comparateur/convertir.py DOSSIER_SOURCES
 """
@@ -29,13 +29,13 @@ FIRMES = {
   'Funded Futures Network': ('ffn', 'ffn', 'https://www.fundedfuturesnetwork.com/', 'Funded Future Network', []),
   'Funded Next': ('fundednext', 'fn', 'https://fundednext.com/futures', 'FundedNext',
                   [('Funded Next Flex', 'FNFLEX', ''), ('Funded Next Rapid', 'RAPID', '')]),
-  'Lucid Trading': ('lucid', 'lucid', 'https://lucidtrading.com/', 'Lucid Trading', []),
+  'Lucid Trading': ('lucid', 'lucid', 'https://lucidtrading.com/', 'Lucid Trading', [('Lucid', 'VAULT', '')]),
   'My Funded Futures': ('mff', 'mff', 'https://myfundedfutures.com/', 'MyFundedFutures',
                         [('My Funded Futures Rapid EOD', '', ''), ('My Funded Futures Rapid', 'RAPID', 'RAPID25K')]),
   'Phidias': ('phidias', 'phidias', 'https://phidiaspropfirm.com/', 'Phidias Propfirm', [('Phidias', 'Q4PUSH', '')]),
   'Take Profit Trader': ('tpt', 'tpt', 'https://takeprofittrader.com/', 'TakeProfitTrader', [('Take Profit Trader', 'NOFEE40', '')]),
   'Topstep': ('topstep', 'topstep', 'https://www.topstep.com/', 'TopStep', []),
-  'TradeDay': ('tradeday', 'tradeday', 'https://www.tradeday.com/', 'Tradeday', []),
+  'TradeDay': ('tradeday', 'tradeday', 'https://www.tradeday.com/', 'Tradeday', [('TradeDay', 'FLASH', '')]),
   'Tradeify': ('tradeify', 'tradeify', 'https://tradeify.co/', 'Tradeify', []),
 }
 PLATEFORMES = {
@@ -137,21 +137,27 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
     d = argent(r['discount_percent']) if r['discount_percent'] not in ('-', '') else None
     base = argent(sans.get(f"{r['name']}|{r['accountsize']}"))
     promo = code = remise = fin = None
-    if r['code'] == 'ANT' or not d:
-      # Prix public : on ne garde pas une remise qui passe par leur code.
-      prix = base or (round(prixCsv / (1 - d / 100), 2) if (d and prixCsv) else prixCsv)
+    cache = False
+    if not d:
+      prix = base or prixCsv
     else:
       prix = base or (round(prixCsv / (1 - d / 100), 2) if prixCsv else None)
       promo = prixCsv
-      code = code_officiel(codes, r['name'], t)
       remise = r['discount_percent'].strip()
       fin = '' if r['promo_end_date'] in ('-', 'pas connue') else r['promo_end_date']
+      code = code_officiel(codes, r['name'], t)
+      if r['code'] == 'ANT' and not code:
+        # Le prix remisé de mapropfirm passe par leur code d'affiliation : on
+        # garde le prix, jamais le code (« code à venir » à l'écran) tant
+        # qu'on n'a pas de code officiel pour cette firme.
+        cache = True
     dd = r['drawdown'].split(' - ')
     ddType = dd[0].strip().upper()
     cons = r['days'].strip()
     m = re.match(r'(\d+)%(?:\s*-\s*(\d+))?', cons)
     ligne = {
       't': t, 'prix': entier(prix), 'promo': entier(promo), 'code': code or '', 'remise': remise or '', 'fin': fin or '',
+      'codeCache': cache,
       'activation': None if r['activation'].strip() == '-' else entier(float(r['activation'])),
       'ddType': ddType, 'dd': entier(argent(dd[1]) if len(dd) > 1 else None),
       'objectif': entier(argent(r['target'])),
@@ -233,7 +239,7 @@ plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for 
 # Nom de pays → code ISO, pour les drapeaux des pays exclus.
 drapeaux = {}
 for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
-out = {'version': 1, 'releve': RELEVE, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
+out = {'version': 1, 'releve': RELEVE, 'releveV': 2, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
 (ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
 n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])

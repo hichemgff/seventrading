@@ -44,8 +44,8 @@ function cpfPfSite(nom,gammes){var f=cpfPfFirmeDe(nom,gammes);return f?cpfUrl(f.
 /* Ce que dit une gamme reliée, à la place de la note saisie. */
 function cpfPfNote(g){
   var r=cpfPfPlan(g.cpf); if(!r)return g.note||'';
-  var t=(r.p.tailles||[]).find(function(x){return cpfPromoActive(x)&&x.code});
-  return 'Prix du comparateur : formule '+r.p.nom+' chez '+r.f.nom+(t?', code '+t.code+(t.remise?' ('+t.remise+')':'')+' déjà déduit':', prix public')+'.';
+  var T=(r.p.tailles||[]).filter(cpfPromoActive), t=T.find(function(x){return x.code})||T[0];
+  return 'Prix du comparateur : formule '+r.p.nom+' chez '+r.f.nom+(t?(t.code?', code '+t.code:', remise')+(t.remise?' ('+t.remise+')':'')+' déjà déduite'+(t.code?'':' (code à venir)'):', prix public')+'.';
 }
 
 /* Recopie les prix du comparateur dans les gammes reliées. Ne touche qu'à la mémoire :

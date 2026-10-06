@@ -118,6 +118,22 @@ await p.fill('.cpf-dlg input[data-k=nom]','Ma Firme Test'); await p.waitForTimeo
 await shot('14-nouvelle');
 await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(300);
 console.log('nouvelle firme :',await p.evaluate(()=>cpfAdm.edit&&cpfAdm.edit.id+' / '+cpfAdm.edit.nom));
+// Un Firestore resté sur l'ancien relevé : Lucid au prix public, une promo maison chez Tradeify
+await p.evaluate(async()=>{
+  cpfAdm.edit=null;
+  const L=__db['firmes/lucid'];L.evals.forEach(p=>p.tailles.forEach(l=>{l.promo=null;l.remise='';l.codeCache=false}));
+  const T=__db['firmes/tradeify'];T.evals[0].tailles[0].code='MINOTOR10';T.evals[0].tailles[0].promo=50;T.evals[0].tailles[0].codeCache=false;
+  __db['firmes/_meta']={plateformes:CPF_DEPART.plateformes,releve:'2026-10-01'};
+  await cpfCharger(true);cpfAdmOnglet('firmes')});
+await p.waitForTimeout(400);
+console.log('relevé :',await p.evaluate(()=>{const e=document.querySelector('#cpf-adm .cpf-adm-alert.warn');return e?e.textContent.slice(0,160):'pas de bandeau'}));
+await shot('15-releve');
+await p.click('#cpf-adm button:has-text("Mettre à jour les prix")'); await p.waitForTimeout(300);
+await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(800);
+console.log('après relevé :',await p.evaluate(()=>{const l=__db['firmes/lucid'].evals.find(p=>p.id==='flex-no-dll').tailles[0],t=__db['firmes/tradeify'].evals[0].tailles[0];
+  return 'Lucid Flex 25K '+l.prix+' → '+l.promo+' ('+l.remise+', code caché '+l.codeCache+') · Tradeify code maison '+t.code+' '+t.promo+' · releveV '+__db['firmes/_meta'].releveV+' · bandeau '+!!document.querySelector('#cpf-adm .cpf-adm-alert.warn')}));
+await p.evaluate(()=>{switchView('comparateur');cpfAller('guide','lucid')}); await p.waitForTimeout(400);
+console.log('guide Lucid :',await p.evaluate(()=>document.querySelector('#cpf-host .cpf-g-card-h').textContent.replace(/\s+/g,' ').slice(0,120)));
 console.log('fenêtres natives :',natives);
 console.log(errs.length?errs.join('\n'):'NO ERRORS');
 await fin();
