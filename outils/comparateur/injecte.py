@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Réécrit le comparateur dans index.html, entre <!--CPF--> … <!--/CPF--> (CSS)
+et <!--CPF-JS--> … <!--/CPF-JS--> (données de départ + JS).
+
+  python3 outils/comparateur/injecte.py
+
+Sources : cpf.css, cpf.js, cpf-guide.js, cpf-admin.js et firmes.json (données
+de départ, régénérées par convertir.py). Ne pas éditer ces blocs dans
+index.html : ils seraient écrasés.
+"""
+import json, re
+from pathlib import Path
+
+ICI = Path(__file__).resolve().parent
+P = ICI.parent.parent / 'index.html'
+h = P.read_text(encoding='utf-8')
+ADM = ICI.parent / 'admin'
+css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8')
+js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8')
+depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
+donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
+B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
+     + js + '</script>\n<!--/CPF-JS-->\n')
+if '<!--CPF-->' in h:
+  h = re.sub(r'<!--CPF-->\n.*?<!--/CPF-->\n', lambda m: A, h, count=1, flags=re.S)
+  h = re.sub(r'<!--CPF-JS-->\n.*?<!--/CPF-JS-->\n', lambda m: B, h, count=1, flags=re.S)
+else:
+  i = h.index('<!--/JD-V2-->\n') + len('<!--/JD-V2-->\n')
+  h = h[:i] + A + h[i:]
+  j = h.index('<!--JD-V2-JS-->\n')
+  h = h[:j] + B + h[j:]
+P.write_text(h, encoding='utf-8')
+print('ok', len(h), 'octets')

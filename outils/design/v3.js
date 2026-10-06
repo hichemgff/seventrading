@@ -174,7 +174,7 @@
   },{passive:true});
 
   /* ── Projecteur et inclinaison des cartes ── */
-  var SPOT='.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path,.home-hero';
+  var SPOT='.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path,.home-hero,.cpf-gcard';
   var TILT='.account-card,.hacc,.hobj-c,.kpi';
   var sous=null,px=0,py=0,rafP=0,cand=null;
   function lache(){if(sous){sous.classList.remove('v2-tilt');sous.style.removeProperty('--rx');sous.style.removeProperty('--ry')}sous=null}

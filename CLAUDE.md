@@ -39,9 +39,16 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
 - **Aucun montant de P&L** dans le Classement ni sur les profils (couleurs et
   nombres de jours seulement). Seules les séances qu'un trader publie lui-même
   montrent un net.
+- **Rien de natif du navigateur** dans les écrans : pas de `prompt`/`confirm`/`alert`
+  (utiliser les fenêtres `modal-overlay` de l'app, cf. `cpfDialogue`), pas de `<select>`
+  ni de case à cocher visibles (listes de choix et interrupteurs maison), pas de bulles
+  `title` (bulles `data-tip`). Les écrans d'admin reprennent les composants de « Mon
+  profil » (`settings-section`, `pf-champ`, `settings-btn`).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
-- Admin : `hichemgff@gmail.com` (`ADMIN_EMAILS`). Son compte est en **profil privé**.
+- Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
+  (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
+  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul.
 
 ## Architecture
 
@@ -123,6 +130,74 @@ match /prive/{uid} {
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
 
+## Le comparateur de prop firms (menu Trading → Comparateur)
+
+- Vue `comparateur` : onglets **Éval / Financé**, filtres en menus avec compteurs,
+  presets, tri, lignes dépliables, mode **Comparer** (4 comptes A-D, fenêtre
+  côte à côte), et **Guides** : une page par firme façon mapropfirm.fr (10
+  sections, sommaire suivi), construite depuis les données ; les textes
+  (présentation, points forts/faibles, à qui, FAQ, mises à jour) s'écrivent
+  dans l'admin, sinon un texte factuel est généré.
+- Cartes en **verre liquide** comme le reste de la maison (variables `--lg-*` de
+  `outils/design/v6.css`) ; projecteur d'or au survol des cartes de guides (`SPOT` de `v3.js`).
+- Admin → onglet **« Prop firms du comparateur »** : liste, fiche éditable
+  (infos, promo & liens, règles & styles, textes du guide, grilles des
+  formules d'évaluation et financées, historique), import/export JSON.
+- Données : `firmes/{id}` (une fiche par firme : `evals[]` et `finances[]`,
+  chacune avec `tailles[]`), `firmes/_meta` (plateformes), `firmesHisto/{auto}`
+  (copie à chaque enregistrement). Tant que Firestore est vide ou refuse la
+  lecture, le comparateur affiche les données de départ intégrées (`CPF_DEPART`).
+  Le premier enregistrement admin publie d'abord toutes les données de départ.
+- Prix : `prix` = prix public, `promo` = prix avec un **code officiel** de la
+  firme (`code`, `remise`, `fin` jj/mm ; une promo échue disparaît seule). Jamais
+  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation.
+  Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
+  `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
+- **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
+  `cpf-admin.js`, `firmes.json`). Après modification :
+  `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`
+  dans `index.html` ; ne pas éditer ces blocs à la main). `convertir.py`
+  régénère `firmes.json` depuis un relevé de mapropfirm.fr (CSV publics +
+  `releve_guides.py` pour les faits des guides).
+- Règles Firestore (publiées le 6 octobre 2026 avec celles de `prive/`, dans le
+  fichier de règles complet qui utilise les fonctions `connecte()` et `admin()`) :
+
+```
+function admin() { return connecte() && request.auth.token.email in
+  ['hichemgff@gmail.com', 'eyniss.bouzned@gmail.com']; }
+match /firmes/{id} { allow read: if connecte(); allow write: if admin(); }
+match /firmesHisto/{id} { allow read, write: if admin(); }
+```
+
+## L'admin (menu Admin, réservé aux deux créateurs)
+
+Cinq onglets : **Pilotage** (KPI membres / trading déclaré / communauté,
+graphiques en barres SVG maison avec tableau, « À relancer », « Les plus
+engagés », exports CSV), **Membres** (`renderAdmin`, fiche complète), **Prop
+firms** (stats calculées sur les comptes des membres, `admStatsFirmes`, et
+publication anonyme dans `firmes/_stats` au-delà d'un seuil d'évaluations
+terminées → bloc « Chez les membres Minotor » des guides), **Communauté**
+(posts récents, signalements, suppression) et **Comparateur** (éditeur des
+firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journal).
+
+- Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
+  comparateur par `python3 outils/comparateur/injecte.py`.
+- Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
+  par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
+  `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
+- Règles Firestore (publiées avec le reste) :
+
+```
+match /presence/{uid} {
+  allow write: if connecte() && request.auth.uid == uid;
+  allow read: if admin();
+}
+match /evenements/{jour} {
+  allow read: if admin();
+  allow write: if connecte() && jour.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+}
+```
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -141,6 +216,8 @@ node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
+node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;
