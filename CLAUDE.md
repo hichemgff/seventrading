@@ -128,7 +128,8 @@ match /prive/{uid} {
   dans `index.html` ; ne pas éditer ces blocs à la main). `convertir.py`
   régénère `firmes.json` depuis un relevé de mapropfirm.fr (CSV publics +
   `releve_guides.py` pour les faits des guides).
-- Règles Firestore attendues :
+- Règles Firestore (publiées le 6 octobre 2026 avec celles de `prive/`, dans le
+  fichier de règles complet qui utilise les fonctions `connecte()` et `admin()`) :
 
 ```
 match /firmes/{id} {
