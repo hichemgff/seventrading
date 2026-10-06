@@ -76,12 +76,15 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   production, en local, ou après `?essai=1` / `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
   trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
   En production : validation par simple confirmation (cpfDialogue).
-- **Graphique de la séance** (`sg*`, à l'essai lui aussi) : dans le carnet d'une
+- **Graphique de la séance** (`sg*`, en production) : dans le carnet d'une
   séance, les bougies du contrat continu (fonction Vercel `api/bougies.js`,
   source Yahoo ; 1 min sur 30 jours, 5 min sur 60, 1 h au-delà, repli
   automatique) et les trades du CSV (flèche à l'entrée, point à la sortie,
   pointillé). Bibliothèque Lightweight Charts 4.2.3 (unpkg), heures de Paris :
-  les heures du relevé Tradovate sont supposées à l'heure de Paris.
+  réglage « Heure du relevé Tradovate » (`data.tvFuseau`, Paris par défaut).
+  Les trades sont dessinés au prix et à la seconde exacts (`sgTradesPrimitive` :
+  triangle bleu achat / rouge vente, ligne verte gagnant / rouge perdant).
+  L'ancien « Entrées et sorties de la séance » (`rpBloc` du carnet) est retiré.
   La validation d'un challenge passe par la fenêtre `val-overlay`
   (Financé ou Live, buffer ou non) puis `validerChallenge`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /

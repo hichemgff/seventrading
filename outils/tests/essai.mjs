@@ -50,5 +50,6 @@ ok(await p.evaluate(()=>getComputedStyle(document.getElementById('wiz-ddt')).dis
 await p.click('#size-picker-confirm');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>phaseVue()==='live'&&document.querySelectorAll('.account-card').length===1&&!!document.querySelector('.nav-item.active[data-phase="live"]')),'compte Live créé, section Live');
 ok(natives===0,'aucune fenêtre native ('+natives+')');
+ok(await p.evaluate(()=>{ESSAI_DD=false;return sgBlocHTML(0,todayISO(),[{sym:'MNQZ6'}]).indexOf('sg-zone')>0}),'graphique de la séance actif en production');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

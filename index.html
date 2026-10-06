@@ -29099,7 +29099,6 @@ function sgTfDefaut(iso){
 /* La place du graphique dans le carnet d'une séance. Il se dessine après
    le rendu (sgMonterTout), une fois la boîte à sa taille. */
 function sgBlocHTML(i,iso,l){
-  if(!ESSAI_DD)return '';   // à l'essai : aperçu de la branche seulement
   const cle=currentAccount+'|'+currentPhase+'|'+iso;
   const tf=sgChoix[cle]||sgTfDefaut(iso);
   const syms=l.map(function(t){return sgRacine(t.sym)}).filter(function(x,k,a){return x&&a.indexOf(x)===k});
@@ -29252,10 +29251,8 @@ function tvJourCarnet(i,d){
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
         +sgBlocHTML(i,iso,l)
-        // L'ancien « Entrées et sorties de la séance » (et sa relecture)
-        // s'efface là où le graphique en bougies le remplace.
-        +(ESSAI_DD?'':(function(){const rid='rpj-'+i+'-'+iso.replace(/-/g,'');
-          return rpBloc(rid,rpBarre(rid,l)+'<div class="tv-chart">'+rpGraph(rid,l,taux,{})+'</div>','Séance du '+tvJourTxt(iso));})())
+        // L'ancien « Entrées et sorties de la séance » et sa relecture ont
+        // laissé la place au graphique en bougies.
         +tvTable(l,taux)
       +'</div>'
     : '';
