@@ -18,7 +18,8 @@ Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
   projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
   renvoyé avec `sha256sum index.html`.
 - Les cartes de compte du tableau de bord doivent rester à **320 × 599 px**
-  (test `outils/tests/geoo.mjs`).
+  (test `outils/tests/geoo.mjs`). Exception déjà présente : une carte dont le
+  carnet de trades est rempli (ligne « CARNET ») mesure 320 × 661.
 - Pas de PR sauf demande explicite.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
 
@@ -50,6 +51,12 @@ par « Mon profil »).
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
+  comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
+  son carnet ; un CSV importé (depuis la page du groupe `view-lien` ou la fiche
+  d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
+  sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
+  trace une seule équity (somme par date). Un compte n'est que dans un groupe.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
     : `pay`, `pnl`), bio, ville, tags, couverture, firmes, `suivis` ; pour un
@@ -76,7 +83,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v8.css`, `v2-body.js` … `v7.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v9.css`, `v2-body.js` … `v7.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -114,6 +121,7 @@ node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
+node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;

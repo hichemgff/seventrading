@@ -127,7 +127,7 @@
   /* ── Le fil d'Ariane de la barre haute ── */
   var brand=document.querySelector('.hud-brand'),crumb=null;
   if(brand){crumb=document.createElement('div');crumb.className='v2-crumb';crumb.innerHTML='<i></i><b></b>';brand.parentNode.insertBefore(crumb,brand.nextSibling)}
-  var NOMS={account:'Fiche compte',riskday:'Journée',before30:'Before 30',admin:'Admin'};
+  var NOMS={account:'Fiche compte',lien:'Comptes linkés',riskday:'Journée',before30:'Before 30',admin:'Admin'};
   function nomVue(){
     var a=side&&side.querySelector('.nav-item.active');
     if(a&&typeof currentView!=='undefined'&&currentView==='account')a=null;

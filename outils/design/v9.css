@@ -1,0 +1,108 @@
+/* ══ MINOTOR V2 — LES COMPTES LINKÉS ════════════════════════════════════
+   Des comptes tradés ensemble : un bloc sur le tableau de bord, une page de
+   groupe (membres, chiffres, une seule équity, un seul CSV, un journal) et
+   la fenêtre qui les réunit. Classes neuves : rien ici ne surcharge une
+   règle existante, sinon l'en-tête du bloc, qui reprend celui des périodes. */
+
+/* ── La barre du tableau de bord ── */
+.lk-new{margin-left:auto;font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;color:var(--v-ink,#ededed);
+  background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));border-radius:9999px;
+  padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lk-new:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-gold-line,rgba(212,175,55,.38))}
+
+/* ── Le bloc d'un groupe ── */
+.acc-lk{position:relative}
+html.v2 .acc-lk .lk-h{border-bottom:1px solid var(--v-gold-line)!important;padding:10px 4px!important}
+.lk-h{cursor:pointer}
+.lk-ic{font-size:14px;line-height:1;filter:saturate(.6)}
+.lk-go{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
+  background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
+  border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.lk-go:hover{background:rgba(212,175,55,.2)}
+.acc-lk .acc-grp-pl{margin-left:auto}
+
+/* ── La fenêtre : lier, modifier, délier ── */
+.lk-modal{max-width:560px}
+.lk-ed-l{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.lk-ed-l span,.lk-ed-t{font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
+.lk-ed-t{margin-bottom:8px}
+.lk-ed-l input{height:38px;padding:0 12px;border-radius:var(--v-r-md,8px);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
+  background:var(--v-surface,#0a0a0a);color:var(--v-ink,#ededed);font-family:var(--v-sans,inherit);font-size:14px}
+.lk-ed-l input:focus{outline:none;box-shadow:var(--v-ring,0 0 0 1px #D4AF37)}
+.lk-ed-liste{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto;padding-right:2px}
+.lk-ed-c{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--v-r-md,8px);
+  border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a);cursor:pointer}
+.lk-ed-c:hover{border-color:var(--v-line-2,rgba(255,255,255,.14))}
+.lk-ed-c:has(input:checked){border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-ed-c.pris{opacity:.5;cursor:not-allowed}
+.lk-ed-c input{width:16px;height:16px;accent-color:#D4AF37;flex:none}
+.lk-ed-n{display:flex;flex-direction:column;min-width:0;flex:1}
+.lk-ed-n b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-ed-n i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
+.lk-ed-c em{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);white-space:nowrap}
+.lk-ed-pl{font-family:var(--v-mono,monospace);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lk-ed-act{display:flex;align-items:center;gap:8px;margin-top:18px}
+.lk-ed-act span{flex:1}
+
+/* ── La page du groupe ── */
+html.v2 .lk-bar .acc-page-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-membres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.lk-m{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--v-r-lg,12px);cursor:pointer;
+  border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:var(--v-surface-2,#111);color:var(--v-ink,#ededed);
+  font-family:var(--v-sans,inherit);text-align:left;transition:border-color .15s,background .15s}
+.lk-m:hover{border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-surface-3,#1a1a1a)}
+.lk-m b{font-size:13.5px;font-weight:600}
+.lk-m i{font-style:normal;font-size:12px;color:var(--v-mute,#737373)}
+.lk-m span{font-family:var(--v-mono,monospace);font-size:12.5px;font-variant-numeric:tabular-nums}
+.lk-m em{font-style:normal;font-size:11.5px}
+.lk-m em.passed{color:var(--v-green,#2FCB6E)}
+.lk-m em.blown{color:var(--v-red,#F2555A)}
+.lk-m.blown{opacity:.7}
+.lk-m .pos,.lk-j .pos,.lk-ed-pl.pos{color:var(--v-green,#2FCB6E)}
+.lk-m .neg,.lk-j .neg,.lk-ed-pl.neg{color:var(--v-red,#F2555A)}
+.lk-kpi{margin-bottom:18px}
+.lk-card{border:1px solid var(--v-line,rgba(255,255,255,.08));border-radius:var(--v-r-lg,12px);
+  background:var(--v-surface,#0a0a0a);padding:18px 20px;margin-bottom:18px}
+html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!important}
+.lk-card-h{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
+.lk-card-h b{font-family:var(--v-sans,inherit);font-size:15px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-card-h span{font-family:var(--v-sans,inherit);font-size:13px;color:var(--v-body,#a1a1a1);line-height:1.5;max-width:760px}
+.lk-csv{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-style:dashed;transition:border-color .15s,background .15s}
+.lk-csv .lk-card-h{flex:1 1 100%;margin-bottom:2px}
+.lk-csv.sur{border-color:var(--v-gold,#D4AF37);background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-drop{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373)}
+.lk-j{border-top:1px solid var(--v-line,rgba(255,255,255,.08));padding:14px 0}
+.lk-j:first-of-type{border-top:0;padding-top:4px}
+.lk-j-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.lk-j-h time{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);text-transform:capitalize}
+.lk-j-par{display:flex;flex-wrap:wrap;gap:6px 12px;flex:1;min-width:0}
+.lk-j-par i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);white-space:nowrap}
+.lk-j-par span{font-family:var(--v-mono,monospace);font-variant-numeric:tabular-nums}
+.lk-j-h > b{font-family:var(--v-mono,monospace);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+.lk-j-sc{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.lk-j-sc button{width:28px;height:26px;border-radius:var(--v-r-sm,6px);border:1px solid var(--v-line,rgba(255,255,255,.08));
+  background:var(--v-surface-2,#111);color:var(--v-mute,#737373);font-family:var(--v-mono,monospace);font-size:12px;cursor:pointer}
+.lk-j-sc button:hover{border-color:var(--v-line-3,rgba(255,255,255,.22));color:var(--v-ink,#ededed)}
+.lk-j-sc button.lo{background:var(--v-red-soft,rgba(242,85,90,.12));border-color:rgba(242,85,90,.4);color:var(--v-red,#F2555A)}
+.lk-j-sc button.mi{background:var(--v-gold-soft,rgba(212,175,55,.12));border-color:var(--v-gold-line,rgba(212,175,55,.38));color:var(--v-gold-lit,#E9C75F)}
+.lk-j-sc button.hi{background:var(--v-green-soft,rgba(47,203,110,.12));border-color:rgba(47,203,110,.4);color:var(--v-green,#2FCB6E)}
+#lk-host .lk-j textarea{width:100%;min-height:76px;resize:vertical;box-sizing:border-box;padding:10px 12px;
+  border-radius:var(--v-r-md,8px);border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:var(--v-surface,#0a0a0a);
+  color:var(--v-ink,#ededed);font-family:var(--v-sans,inherit);font-size:14px;line-height:1.5}
+#lk-host .lk-j textarea:focus{outline:none;box-shadow:var(--v-ring,0 0 0 1px #D4AF37)}
+.lk-hint{font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373);margin-top:8px;line-height:1.5}
+.lk-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:14px 0}
+.lk-pastille{white-space:nowrap}
+
+@media (max-width:640px){
+  .lk-new{margin-left:0}
+  .lk-h{flex-wrap:wrap}
+  .lk-go{order:9;margin-left:auto}
+  .lk-m{flex-wrap:wrap;gap:4px 10px}
+  .lk-card{padding:14px}
+  .lk-ed-act{flex-wrap:wrap}
+  html.v2 .lk-bar .acc-page-title{flex:1 1 100%!important;order:3;white-space:normal!important}
+  html.v2 .lk-bar .lk-mod{margin-left:auto}
+  html.v2 #lk-host .lk-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
