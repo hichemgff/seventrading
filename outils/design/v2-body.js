@@ -6,6 +6,7 @@ var JD_V2_ICONES={
   home:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   challenge:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   funded:'<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/>',
+  live:'<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
   risk:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   goals:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -27,7 +28,7 @@ function jdV2Maj(){
   document.querySelectorAll('.sidebar .nav-item').forEach(function(n){
     var ic=n.querySelector('.nav-item-icon');if(!ic)return;
     if(ic.dataset.v1==null)ic.dataset.v1=ic.innerHTML;
-    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.view;
+    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.phase==='live'?'live':n.dataset.view;
     ic.innerHTML=v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
   });
   document.querySelectorAll('.sidebar .nav-group').forEach(function(g){

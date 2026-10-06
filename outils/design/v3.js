@@ -105,7 +105,7 @@
     if(!ind)return;
     var a=side.querySelector('.nav-item.active');
     // Sur la fiche d'un compte, le repere reste sur sa phase : on sait d'ou l'on vient.
-    if(!a&&typeof currentView!=='undefined'&&currentView==='account'&&typeof currentPhase!=='undefined')a=side.querySelector('.nav-item[data-phase="'+currentPhase+'"]');
+    if(!a&&typeof currentView!=='undefined'&&currentView==='account'&&typeof currentPhase!=='undefined')a=side.querySelector('.nav-item[data-phase="'+(typeof phaseVue==='function'?phaseVue():currentPhase)+'"]');
     if(!a||!v2()||!a.offsetParent){ind.style.opacity=0;side.classList.remove('v2-ind');return}
     side.classList.add('v2-ind');
     // La premiere pose se fait sans glisser : le repere apparait a sa place.
