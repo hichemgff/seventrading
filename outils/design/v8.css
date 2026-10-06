@@ -1,0 +1,162 @@
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — PROPFIRMS ET MACROÉCONOMIE
+   La carte de chaque enseigne, teintee de sa couleur, et la page des
+   marches en plaques de verre.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── Propfirms : la grille des enseignes ─── */
+html.v2 #sim-cartes{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important;gap:20px!important;align-items:start}
+html.v2 .pf2{position:relative;display:flex;flex-direction:column;gap:16px;padding:22px 20px 20px;border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--fc) 16%,transparent),transparent 60%),
+    var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),var(--lg-teinte,rgba(15,15,17,.66));
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .2s,box-shadow .3s}
+html.v2 .pf2::before{content:'';position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg,transparent,var(--fc),transparent);opacity:.85}
+html.v2 .pf2:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--fc) 35%,rgba(255,255,255,.1))}
+html.v2 .pf2.on{border-color:color-mix(in srgb,var(--fc) 55%,transparent);
+  box-shadow:var(--lg-arete),0 0 0 1px color-mix(in srgb,var(--fc) 30%,transparent),0 18px 40px -20px color-mix(in srgb,var(--fc) 60%,transparent)}
+html.v2.v2-calme .pf2:hover{transform:none}
+
+/* L'en-tete : le monogramme, le nom, le site. */
+html.v2 .pf2-h{display:flex;align-items:center;gap:14px}
+html.v2 .pf2-logo{flex:0 0 46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--v-sans);font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 90%,#fff),color-mix(in srgb,var(--fc) 65%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -8px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-t{flex:1;min-width:0}
+html.v2 .pf2-t b{display:block;font-family:var(--v-sans);font-size:18px;font-weight:600;color:var(--v-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .pf2-t span{display:block;margin-top:3px;font-family:var(--v-sans);font-size:12.5px;color:var(--v-mute)}
+html.v2 .pf2-t em{font-style:normal;color:var(--v-green)}
+html.v2 .pf2-site{flex:0 0 auto;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:9999px;text-decoration:none;
+  font-family:var(--v-sans);font-size:12.5px;font-weight:500;color:var(--v-ink);border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(20,20,23,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.v2 .pf2-site:hover{border-color:color-mix(in srgb,var(--fc) 60%,transparent);color:#fff}
+
+/* Ce que tu as deja chez elle. */
+html.v2 .pf2-parc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;
+  background:rgba(0,0,0,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.04)}
+html.v2 .pf2-n{display:flex;align-items:baseline;gap:8px}
+html.v2 .pf2-n b{font-family:var(--v-sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--v-ink);line-height:1}
+html.v2 .pf2-n.zero b{color:var(--v-mute)}
+html.v2 .pf2-n span{font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+html.v2 .pf2-chips i{font-style:normal;font-family:var(--v-sans);font-size:11.5px;color:var(--v-mute);padding:3px 8px;border-radius:9999px;background:rgba(255,255,255,.05)}
+html.v2 .pf2-chips i.c{color:var(--v-gold-lit);background:rgba(212,175,55,.1)}
+html.v2 .pf2-chips i.f,html.v2 .pf2-chips i.p{color:var(--v-green);background:rgba(47,203,110,.1)}
+html.v2 .pf2-chips i.x{color:var(--v-red);background:rgba(242,85,90,.1)}
+
+/* Les gammes : un rail, la gamme choisie en lentille. */
+html.v2 .pf2-gam{display:flex;gap:3px;padding:3px;border-radius:9999px;border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.v2 .pf2-gam button{all:unset;cursor:pointer;flex:1;text-align:center;height:30px;line-height:30px;border-radius:9999px;
+  font-family:var(--v-sans);font-size:12.5px;font-weight:500;color:var(--v-body);white-space:nowrap;padding:0 10px}
+html.v2 .pf2-gam button:hover{color:var(--v-ink)}
+html.v2 .pf2-gam button.on{color:var(--v-ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 3px 10px -3px rgba(0,0,0,.75)}
+
+/* Toutes les tailles, chacune avec son prix. */
+html.v2 .pf2-tailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+html.v2 .pf2-tl{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px 10px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:background .15s,border-color .15s,transform .15s}
+html.v2 .pf2-tl:hover{background:rgba(255,255,255,.07);transform:translateY(-1px)}
+html.v2 .pf2-tl b{font-family:var(--v-sans);font-size:15px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-tl span{font-family:var(--v-mono);font-size:12px;color:var(--v-body)}
+html.v2 .pf2-tl small{font-size:10px;color:var(--v-mute);margin-left:1px}
+html.v2 .pf2-tl.on{border-color:color-mix(in srgb,var(--fc) 70%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 22%,transparent),color-mix(in srgb,var(--fc) 6%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -8px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-tl.on span{color:var(--v-ink)}
+html.v2 .pf2-tl i{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--v-mono);font-size:11px;font-weight:700;color:#fff;
+  background:var(--fc);box-shadow:0 0 0 2px #0c0c0e,0 4px 10px -2px color-mix(in srgb,var(--fc) 80%,transparent)}
+
+/* La taille choisie : le prix, la quantite, ce qu'elle engage. */
+html.v2 .pf2-det{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.2)}
+html.v2 .pf2-prix{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.v2 .pf2-pu b{font-family:var(--v-sans);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--v-ink);line-height:1}
+html.v2 .pf2-pu s{margin-left:8px;font-family:var(--v-mono);font-size:13px;color:var(--v-mute)}
+html.v2 .pf2-pu em{display:block;margin-top:5px;font-style:normal;font-family:var(--v-sans);font-size:12px;color:var(--v-mute)}
+html.v2 .pf2-step{display:flex;align-items:center;gap:4px;padding:4px;border-radius:9999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.v2 .pf2-step b{min-width:30px;text-align:center;font-family:var(--v-mono);font-size:17px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-step button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--v-sans);font-size:20px;font-weight:500;color:var(--v-ink);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html.v2 .pf2-step button:last-child{color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 92%,#fff),color-mix(in srgb,var(--fc) 70%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px -4px color-mix(in srgb,var(--fc) 80%,transparent)}
+html.v2 .pf2-step button:hover{filter:brightness(1.15)}
+html.v2 .pf2-step button:disabled{opacity:.35;cursor:default;filter:none}
+html.v2 .pf2-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:1px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06)}
+html.v2 .pf2-sp{padding:10px 10px 9px;background:rgba(12,12,14,.85);text-align:center}
+html.v2 .pf2-sp span{display:block;font-family:var(--v-sans);font-size:11px;color:var(--v-mute)}
+html.v2 .pf2-sp b{display:block;margin-top:3px;font-family:var(--v-mono);font-size:13px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf2-opt{display:flex;flex-wrap:wrap;gap:10px}
+html.v2 .pf2-opt label{flex:1 1 130px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-opt input{width:64px!important;text-align:center}
+html.v2 .pf2-tot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+html.v2 .pf2-tot span{font-family:var(--v-sans);font-size:12.5px;color:var(--v-body)}
+html.v2 .pf2-tot b{font-family:var(--v-mono);font-size:17px;font-weight:600;color:var(--v-gold-lit)}
+html.v2 .pf2-vide{padding:16px;border-radius:14px;border:1px dashed rgba(255,255,255,.12);font-family:var(--v-sans);font-size:13px;color:var(--v-mute);text-align:center}
+html.v2 .pf2-note{margin:0;font-family:var(--v-sans);font-size:12px;line-height:1.5;color:var(--v-mute)}
+html.v2 .pf2-pan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;
+  background:color-mix(in srgb,var(--fc) 10%,transparent);box-shadow:inset 3px 0 0 var(--fc)}
+html.v2 .pf2-pan div{display:flex;flex-wrap:wrap;gap:4px 10px}
+html.v2 .pf2-pan span{font-family:var(--v-mono);font-size:12px;color:var(--v-ink)}
+html.v2 .pf2-pan span i{font-style:normal;color:var(--v-mute)}
+html.v2 .pf2-pan b{font-family:var(--v-mono);font-size:14px;color:var(--v-gold-lit)}
+
+/* ─── Macroeconomie : les plaques de verre ─── */
+html.v2 :is(.mc-card,.mc-lien,.mc-hero){border-color:rgba(255,255,255,.09);border-radius:20px;
+  background:var(--lg-voile),var(--lg-teinte,rgba(15,15,17,.66));box-shadow:var(--lg-arete),var(--lg-ombre)}
+html.v2 .mc-hero{background:var(--v-mesh),var(--lg-voile),var(--lg-teinte,rgba(15,15,17,.66));padding:34px}
+html.v2 .mc-hero h2{font-family:var(--v-sans);font-size:34px;font-weight:600;letter-spacing:-.03em;color:var(--v-ink)}
+html.v2 .mc-k{font-family:var(--v-sans);color:var(--v-gold-lit)}
+html.v2 .mc-hor > div{border-radius:14px;border-color:rgba(255,255,255,.08);background:rgba(0,0,0,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+html.v2 .mc-hor > div > b{font-family:var(--v-mono);color:var(--v-ink)}
+html.v2 .mc-lien{border-radius:16px}
+html.v2 .mc-lien:hover{border-color:var(--v-gold-line);box-shadow:var(--lg-arete),0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95)}
+html.v2.v2-calme .mc-lien:hover{transform:none}
+html.v2 .mc-tx b{font-family:var(--v-sans);color:var(--v-ink)}
+html.v2 .mc-btn{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55);border-color:rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html.v2 .mc-w{border-radius:14px;background:rgba(0,0,0,.18)}
+html.v2 .mc-cta{font-family:var(--v-sans)}
+html.v2 .mc-hor .mc-etat b{font-family:var(--v-sans)!important}
+
+/* ─── Toutes les cartes a la meme taille, chaque bloc a la meme hauteur ─── */
+html.v2 #sim-cartes{grid-auto-rows:1fr!important;align-items:stretch!important}
+html.v2 .pf2{height:100%;box-sizing:border-box}
+html.v2 .pf2-h{min-height:48px}
+html.v2 .pf2-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .pf2-parc{min-height:80px;box-sizing:border-box}
+html.v2 .pf2-chips{max-width:62%}
+html.v2 .pf2-gam.seule button{cursor:default}
+html.v2 .pf2-tailles{min-height:calc(2 * 62px + 8px);align-content:start}
+html.v2 .pf2-det{flex:1 1 auto}
+html.v2 .pf2-note{min-height:3em}
+html.v2 .pf2-tot{margin-top:auto}
+html.v2 .pf2-tot.vide span{color:var(--v-mute)}
+html.v2 .pf2-tot.vide b{color:var(--v-mute)}
+html.v2 .pf2-sp span{white-space:nowrap}
+html.v2 .pf2-note{min-height:calc(3 * 1.5em)!important}
+
+/* ─── Mon profil ─── */
+html.v2 .pf-sous{font-family:var(--v-sans);font-size:13px;color:var(--v-mute);margin-top:4px}
+html.v2 .pf-tete-t b{font-family:var(--v-sans);font-size:19px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf-tete-t span{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
+html.v2 .pf-av{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 28px -12px rgba(0,0,0,.9)}
+html.v2 .pf-av-vide{font-family:var(--v-sans);color:#1a1204}
+html.v2 .pf-champ{font-family:var(--v-sans);font-size:13px;font-weight:500;color:var(--v-body)}
+html.v2 .pf-champ em{font-family:var(--v-sans);font-size:12px;color:var(--v-mute)}
+html.v2 .pf-msg{font-family:var(--v-sans);font-size:13px;color:var(--v-mute)}
+html.v2 .pf-msg.ok{color:var(--v-green)}
+html.v2 .pf-msg.ko{color:var(--v-red)}
+html.v2 .settings-btn.pf-lien[class]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--v-mute)!important;padding-left:4px!important;padding-right:4px!important}
+html.v2 .settings-btn.pf-lien[class]:hover{color:var(--v-ink)!important;background:transparent!important}
+html.v2 .hud-stat{cursor:pointer}
+html.v2 .hud-stat.a-photo::before{background:var(--pf-photo) center/cover no-repeat!important}
+/* L'en-tête collant reste lisible quand le contenu défile dessous. */
+html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9)!important;
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}

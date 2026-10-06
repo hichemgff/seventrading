@@ -1,0 +1,9 @@
+/* Les tailles ecrites en ligne dans le code, remontees de meme. */
+html.v2 [style*="font-size:7px"],html.v2 [style*="font-size: 7px"]{font-size:10.5px!important}
+html.v2 [style*="font-size:7.5px"],html.v2 [style*="font-size: 7.5px"]{font-size:10.5px!important}
+html.v2 [style*="font-size:8px"],html.v2 [style*="font-size: 8px"]{font-size:10.5px!important}
+html.v2 [style*="font-size:8.5px"],html.v2 [style*="font-size: 8.5px"]{font-size:11px!important}
+html.v2 [style*="font-size:9px"],html.v2 [style*="font-size: 9px"]{font-size:11px!important}
+html.v2 [style*="font-size:9.5px"],html.v2 [style*="font-size: 9.5px"]{font-size:11px!important}
+html.v2 [style*="font-size:10px"],html.v2 [style*="font-size: 10px"]{font-size:11.5px!important}
+html.v2 [style*="font-size:10.5px"],html.v2 [style*="font-size: 10.5px"]{font-size:11.5px!important}

@@ -1,0 +1,41 @@
+import {ouvrir,empireGros,S} from './base.mjs';
+import {communaute} from './sfmock.mjs';
+const {p,errs,fin}=await ouvrir(8762,1440,900,false);
+await empireGros(p);await communaute(p);
+const L=(...a)=>console.log(...a);
+const recharger=async()=>{await p.evaluate(()=>{soc.posts=null;soc.public=null;soc.partage=null;renderCommu()});await p.waitForTimeout(1800)};
+// SniperNQ est privé, personne n'est accepté ; ses trades complets sont dans prive/u3
+await p.evaluate(()=>{
+  const pu=__db['public/u3'], pa=__db['partage/u3'];
+  __db['prive/u3']={pseudo:'SniperNQ',stats:pu.stats,jours:pa.jours,bio:'Scalper NQ, compte privé',ville:'Lyon',maj:Date.now()};
+  __db['public/u3']={pseudo:'SniperNQ',visible:false,prive:true,suivis:['u2'],autorises:[],stats:{pay:0,jours:{}},maj:Date.now()};
+  __db['partage/u3']={pseudo:'Privé',jours:{},maj:Date.now()};
+  switchView('commu');
+});
+await recharger();
+L('1. fil :',await p.evaluate(()=>[...document.querySelectorAll('.sf-post .sf-who b')].map(b=>b.innerText).join(', ')),'| stories :',await p.evaluate(()=>[...document.querySelectorAll('.sf-story b')].map(b=>b.innerText).join(', ')));
+await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(900);
+L('   verrou :',await p.evaluate(()=>document.querySelector('.sv-prive').innerText.replace(/\n+/g,' | ')));
+await p.click('.sv-prive .sv-suivre');await p.waitForTimeout(700);
+L('2. demande :',await p.evaluate(()=>document.querySelector('.sv-prive .sv-suivre').innerText+' · '+document.querySelector('.sv-prive p').innerText+' · mes suivis publiés='+JSON.stringify(__db['public/moi'].suivis)));
+await p.screenshot({path:S+'shots/abo_demande.png'});
+// SniperNQ accepte
+await p.evaluate(()=>{__db['public/u3'].autorises=['moi']});
+await recharger();
+await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(1200);
+L('3. accepté :',await p.evaluate(()=>JSON.stringify({verrou:!!document.querySelector('.sv-prive'),bouton:document.querySelector('.sv-suivre').innerText,bio:(document.querySelector('.sv-bio')||{}).innerText,quatre:document.querySelector('.sv-4s b').innerText,activites:document.querySelectorAll('.sv-a').length})));
+await p.evaluate(()=>socOnglet('fil'));await p.waitForTimeout(800);
+L('   fil :',await p.evaluate(()=>[...document.querySelectorAll('.sf-post .sf-who b')].map(b=>b.innerText).join(', ')),'| stories :',await p.evaluate(()=>[...document.querySelectorAll('.sf-story b')].map(b=>b.innerText).join(', ')));
+// Je suis privé et Eyniss me demande
+await p.evaluate(()=>{getUserData().social.prive=true;__db['public/u2'].suivis=['u3','moi'];__db['public/u5'].suivis=['moi']});
+await p.evaluate(async()=>{await socPublier()});
+await recharger();
+L('4. demandes :',await p.evaluate(()=>JSON.stringify({rail:[...document.querySelectorAll('.sf-dem .sf-ligne b')].map(b=>b.innerText),pastille:document.querySelector('.soc-tabs [data-t=profil]').dataset.n})));
+await p.screenshot({path:S+'shots/abo_rail.png'});
+await p.evaluate(()=>sfRepondre('u2',true));await p.waitForTimeout(600);
+await p.evaluate(()=>sfRepondre('u5',false));await p.waitForTimeout(600);
+L('   après :',await p.evaluate(()=>JSON.stringify({autorises:__db['public/moi'].autorises,prive:Object.keys(__db['prive/moi']||{}),demandes:sfDemandes(),abonnes:spAbonnes('moi')})));
+await p.evaluate(()=>{sfProfil(sfMoi());sf.svTab='abonnements';renderCommu()});await p.waitForTimeout(700);
+await p.screenshot({path:S+'shots/abo_moi.png'});
+L('   mes abonnés :',await p.evaluate(()=>document.querySelector('.sv-main').innerText.replace(/\s+/g,' ').slice(0,160)));
+console.log(errs.join('\n')||'NO ERRORS');await fin();

@@ -1,0 +1,10 @@
+{
+  "name": "jedusor-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests navigateur de Jedusor Trading (Playwright + Chromium).",
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.128.0"
+  }
+}

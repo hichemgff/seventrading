@@ -1,0 +1,85 @@
+// Un Firestore en mémoire, juste ce que la Communauté utilise, et une communauté fictive.
+export async function communaute(p,opts={}){
+  await p.evaluate((opts)=>{
+    const db={};
+    const cle=a=>a.filter(x=>typeof x==='string').join('/');
+    const parts=a=>a.filter(x=>typeof x==='string');
+    let nid=1;
+    const F=window.fbFns=Object.assign({},window.fbFns||{},{
+      collection:(_,...a)=>({path:cle(a)}),
+      doc:(_,...a)=>({path:cle(a),id:parts(a).slice(-1)[0]}),
+      query:(c,...o)=>({path:c.path,o}),
+      orderBy:(f,d)=>({t:'o',f,d}),limit:n=>({t:'l',n}),
+      increment:n=>({__inc:n}),
+      async getDocs(q){
+        const pre=q.path+'/', l=[];
+        Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push({id:k.slice(pre.length),d:db[k]})});
+        (q.o||[]).forEach(o=>{if(o.t==='o')l.sort((a,b)=>(o.d==='desc'?-1:1)*((a.d[o.f]||0)-(b.d[o.f]||0)))});
+        const lim=(q.o||[]).find(o=>o.t==='l'); const r=lim?l.slice(0,lim.n):l;
+        return {forEach:f=>r.forEach(x=>f({id:x.id,data:()=>JSON.parse(JSON.stringify(x.d))}))};
+      },
+      async getDoc(d){const v=db[d.path];return {exists:()=>!!v,data:()=>v}},
+      async addDoc(c,v){
+        if(opts.strict&&c.path==='posts'&&Object.keys(v).some(k=>!['uid','pseudo','texte','img','cree','votes','nCom'].includes(k))){const e=new Error('denied');e.code='permission-denied';throw e}
+        const id='x'+(nid++);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}},
+      async setDoc(d,v){
+        if(opts.strict&&d.path.startsWith('public/')&&'av' in v){const e=new Error('denied');e.code='permission-denied';throw e}
+        db[d.path]=JSON.parse(JSON.stringify(v))},
+      async deleteDoc(d){delete db[d.path]},
+      async updateDoc(d,m){const o=db[d.path];if(!o)throw new Error('absent');
+        Object.keys(m).forEach(k=>{const v=m[k];const ch=k.split('.');let t=o;for(let i=0;i<ch.length-1;i++){t[ch[i]]=t[ch[i]]||{};t=t[ch[i]]}
+          const f=ch[ch.length-1];t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))})}
+    });
+    window.__db=db;
+    currentUser={uid:'moi',email:'tom@jedusor.fr'};
+    window.fbAuth={currentUser:null};
+    const auj=todayISO(), h=new Date(auj+'T00:00:00');h.setDate(h.getDate()-1);
+    const hier=h.toISOString().slice(0,10);
+    // Mes trades d'aujourd'hui, pour « Ta séance ».
+    const d=getUserData();
+    d.social={pseudo:'TomJedusor',visible:true,suivis:['u2']};
+    d.profil={prenom:'Tom',nom:'Jedusor'};
+    const k=Object.keys(d.accounts).find(n=>d.accounts[n].phase==='funded');
+    const acc=d.accounts[k]; acc.displayName='Apex 50K #3';
+    let px=21400, mes=[];
+    [[9,32,1,'L',120],[9,48,1,'S',-60],[10,5,2,'L',210],[10,31,1,'L',95],[11,2,1,'S',-40],[11,40,2,'L',180]].forEach(([H,M,q,s,b],i)=>{
+      const t0=String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')+':00', t1=String(H).padStart(2,'0')+':'+String(M+9).padStart(2,'0')+':00';
+      mes.push({date:auj,t0,t1,ent:px,sor:px+(s==='L'?b:-b)/20/q,sens:s,qty:q,brut:b,sec:0}); px+=7;
+    });
+    acc.funded.tv={trades:mes};
+    acc.funded.days.push({pl:505,date:auj,validated:true,notes:'',status:'',sessions:[],score:4});
+    // La communauté
+    const gens=[['u2','Eyniss'],['u3','SniperNQ'],['u4','LeaScalp'],['u5','Marco.ES'],['u6','QuantKid'],['u7','Yasmine_F']];
+    const tr=(n,base,seed)=>{let s=seed,l=[];const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+      for(let i=0;i<n;i++){const H=9+Math.floor(i*5/n),M=(i*13)%50+3;const net=Math.round((r()-.38)*260);
+        l.push([String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')+':00',String(H).padStart(2,'0')+':'+String(M+6).padStart(2,'0')+':00',base,base+net/20,r()<.6?'L':'S',1+Math.floor(r()*2),net,0,i%3?'Apex 100K':'Topstep 50K'].join('|'))}
+      return l};
+    gens.forEach(([u,nom],i)=>{
+      db['partage/'+u]={pseudo:nom,jours:{[i%2?hier:auj]:tr(5+i*2,19800+i*300,11+i*7)},maj:Date.now()};
+      const jours={};for(let j=0;j<20;j++){const dd=new Date(auj+'T00:00:00');dd.setDate(dd.getDate()-j);jours[dd.toISOString().slice(0,10)]={pay:j%9===0?800+i*350:0,pnl:(j<i+1?1:-1)*(100+j*13)}}
+      db['public/'+u]={pseudo:nom,visible:true,stats:{pay:3000+i*1700,jours},maj:Date.now()};
+    });
+    const S=(net,n,win,pts,titre,cpt)=>({iso:auj,titre,net,n,win,best:Math.max(...pts.slice(1).map((v,i)=>v-pts[i])),d0:34200,d1:34200+n*900,pts,mk:pts.slice(1).map((v,i)=>v>=pts[i]?1:-1),cpt,tr:[['09:35','L',120],['09:52','S',-45]],prs:net>600?['Meilleure séance du mois','Série verte · 4 jours']:[]});
+    const now=Date.now();
+    const posts=[
+      {uid:'u3',pseudo:'SniperNQ',texte:'Ouverture NY propre sur le #NQ, trois entrées au retest du VWAP. Patience payée. #scalp',img:false,cree:now-25*60e3,votes:{u2:{l:true},u4:{l:true},u5:{l:true}},nCom:2,
+        type:'seance',s:S(842.5,7,86,[0,120,95,260,410,380,620,842.5],'Séance du mercredi matin',['Apex 100K'])},
+      {uid:'u4',pseudo:'LeaScalp',texte:'Journée rouge, j’ai forcé après le CPI. Leçon retenue : pas de trade dans les 5 premières minutes.',img:false,cree:now-3*3600e3,votes:{u3:{l:true}},nCom:0,
+        type:'seance',s:S(-310,5,40,[0,-80,-20,-150,-260,-310],'Séance du mercredi matin',['Topstep 50K'])},
+      {uid:'u2',pseudo:'Eyniss',texte:'Mon setup du jour sur l’ES 5 min, qu’en pensez-vous ? #ES #setup',img:true,cree:now-6*3600e3,votes:{},nCom:1},
+      {uid:'u5',pseudo:'Marco.ES',texte:'Payout de 2 400 $ reçu chez Apex 🎉 Trois mois de discipline. Merci à la commu pour les retours sur mes journaux.',img:false,cree:now-26*3600e3,votes:{u2:{l:true},u3:{l:true},u4:{l:true},u6:{l:true},u7:{l:true}},nCom:0}
+    ];
+    posts.forEach((x,i)=>{db['posts/p'+i]=x});
+    db['posts/p0/comments/c1']={uid:'u2',pseudo:'Eyniss',texte:'Propre ! Tu prends tes entrées sur le 1 min ?',cree:now-20*60e3};
+    db['posts/p0/comments/c2']={uid:'u3',pseudo:'SniperNQ',texte:'Oui, confirmation 1 min après le retest #VWAP',cree:now-15*60e3};
+    db['posts/p2/comments/c1']={uid:'u4',pseudo:'LeaScalp',texte:'Joli niveau',cree:now-5*3600e3};
+    // Une image de graphique dessinée à la volée
+    const c=document.createElement('canvas');c.width=1200;c.height=700;const g=c.getContext('2d');
+    g.fillStyle='#0b0e14';g.fillRect(0,0,1200,700);g.strokeStyle='rgba(255,255,255,.05)';
+    for(let x=0;x<1200;x+=60){g.beginPath();g.moveTo(x,0);g.lineTo(x,700);g.stroke()}
+    let y=420;for(let x=30;x<1180;x+=22){const o=y,cl=y+(Math.sin(x/70)*30+(Math.random()-.5)*40);const up=cl<o;g.fillStyle=up?'#26a69a':'#ef5350';g.strokeStyle=g.fillStyle;
+      g.beginPath();g.moveTo(x+6,Math.min(o,cl)-15);g.lineTo(x+6,Math.max(o,cl)+15);g.stroke();g.fillRect(x,Math.min(o,cl),12,Math.max(3,Math.abs(cl-o)));y=cl}
+    g.strokeStyle='#f6c343';g.setLineDash([8,6]);g.beginPath();g.moveTo(0,380);g.lineTo(1200,380);g.stroke();
+    db['postImg/p2']={uid:'u2',data:c.toDataURL('image/jpeg',.8)};
+  },opts);
+}

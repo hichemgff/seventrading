@@ -1,0 +1,251 @@
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LE VERRE LIQUIDE
+   La matiere de macOS posee sur la maison Vercel : memes noirs, memes
+   filets, meme or. Les surfaces deviennent un verre sombre qui laisse
+   passer l'aurore, avec un reflet sur l'arete haute ; la barre, le menu,
+   les modales et l'ile floutent ce qui passe dessous ; les commandes
+   prennent la forme de capsules. Sur Chrome, les bords du verre
+   courbent la lumiere.
+   ════════════════════════════════════════════════════════════════════ */
+html.v2{
+  /* Le verre : un voile clair qui s'efface vers le bas, sur une teinte sombre. */
+  --lg-voile:linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028));
+  --lg-teinte:rgba(15,15,17,.66);
+  --lg-teinte-forte:rgba(14,14,16,.58);
+  /* Les aretes : la lumiere tombe d'en haut a gauche. */
+  --lg-arete:inset 0 1px 0 0 rgba(255,255,255,.15),inset 1px 0 0 0 rgba(255,255,255,.045),inset -1px 0 0 0 rgba(255,255,255,.025),inset 0 -1px 0 0 rgba(255,255,255,.035);
+  --lg-ombre:0 12px 32px -14px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.45);
+  --lg-flou:blur(22px) saturate(185%);
+  --lg-filet:rgba(255,255,255,.09);
+}
+
+/* L'aurore porte un peu plus de couleur : c'est elle que le verre laisse voir. */
+html.v2 .v2-aurore{--a1:rgba(212,175,55,.2);--a2:rgba(168,111,27,.18);--a3:rgba(243,220,138,.1)}
+html.v2 .v2-aurore.vert{--a1:rgba(47,203,110,.18);--a2:rgba(212,175,55,.14);--a3:rgba(47,203,110,.09)}
+html.v2 .v2-aurore.rouge{--a1:rgba(242,85,90,.18);--a2:rgba(120,20,24,.24);--a3:rgba(242,85,90,.08)}
+
+/* ─── Les surfaces : cartes, panneaux, tuiles ─── */
+html.v2 :is(.kpi,.hacc,.goal,.chart-card,.ledger,.metric-card,.cal-wrap,.rd-card,.rm-hero,.acc-page-bar,.cal-sum,.mr-wrap,
+  .st-c,.fc-kpi,.coach-c,.settings-section,.account-card,.hobj-c,.hfil,.mapx-b,.target-config,.orec,.onb2-path,.v2-tresor){
+  background-color:var(--lg-teinte)!important;background-image:var(--lg-voile)!important;
+  border-color:var(--lg-filet)!important;box-shadow:var(--lg-arete),var(--lg-ombre)!important}
+html.v2 .home-hero{background:var(--v-mesh),var(--lg-voile),var(--lg-teinte)!important;border-color:var(--lg-filet)!important;box-shadow:var(--lg-arete),var(--lg-ombre)!important}
+/* Au survol, le projecteur d'or passe sous le verre, les aretes restent. */
+html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path):hover{
+  background-image:radial-gradient(520px circle at var(--mx) var(--my),rgba(212,175,55,.085),rgba(212,175,55,.02) 30%,transparent 55%),var(--lg-voile)!important;
+  box-shadow:var(--lg-arete),0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(212,175,55,.35)!important}
+html.v2 .account-card.passed:hover{box-shadow:var(--lg-arete),0 0 0 1px rgba(47,203,110,.25),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(47,203,110,.35)!important}
+html.v2 .account-card.blown:hover{box-shadow:var(--lg-arete),0 0 0 1px rgba(242,85,90,.22),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(242,85,90,.3)!important}
+html.v2 .account-card.boss{box-shadow:var(--lg-arete),var(--lg-ombre)!important}
+
+/* ─── La barre haute et le bandeau : du verre qui floute ce qui defile dessous ─── */
+html.v2 .hud-bar{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),rgba(7,7,9,.52)!important;
+  backdrop-filter:var(--lg-flou)!important;-webkit-backdrop-filter:var(--lg-flou)!important;
+  border-bottom-color:rgba(255,255,255,.07)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.025),0 8px 24px -16px rgba(0,0,0,.9)!important}
+html.v2.v2-a-tick .v2-tick{background:rgba(7,7,9,.46);backdrop-filter:var(--lg-flou);-webkit-backdrop-filter:var(--lg-flou);border-bottom-color:rgba(255,255,255,.06)}
+
+/* ─── Le menu : un panneau de verre qui flotte a cote de la page ─── */
+html.v2 .sidebar{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015) 40%,rgba(255,255,255,.02)),rgba(12,12,14,.56)!important;
+  backdrop-filter:blur(28px) saturate(190%)!important;-webkit-backdrop-filter:blur(28px) saturate(190%)!important;
+  border-right:1px solid var(--lg-filet)!important}
+@media(min-width:1200px){
+  html.v2 .sidebar{top:calc(var(--bar-h) + var(--v2-tick) + 12px)!important;left:12px!important;bottom:12px!important;height:auto!important;
+    width:calc(var(--v-side) - 12px)!important;border:1px solid var(--lg-filet)!important;border-radius:20px!important;
+    box-shadow:var(--lg-arete),0 24px 48px -24px rgba(0,0,0,.9),0 2px 8px -2px rgba(0,0,0,.5)!important}
+  html.v2.v2-side-off .sidebar{transform:translateX(calc(-100% - 24px))!important}
+}
+@media(max-width:1199px){
+  html.v2 .sidebar{box-shadow:var(--lg-arete),24px 0 48px -24px rgba(0,0,0,.9)!important}
+}
+/* L'entree active : une lentille de verre qui glisse. */
+html.v2 .v2-nav-ind{border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04)),linear-gradient(90deg,rgba(212,175,55,.12),transparent 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 0 1px rgba(255,255,255,.07),0 4px 14px -6px rgba(0,0,0,.8)!important}
+html.v2 .nav-item{border-radius:12px!important}
+html.v2 .nav-item:hover{background:rgba(255,255,255,.055)!important}
+
+/* ─── Les commandes : des capsules de verre ─── */
+html.v2 :is(.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.tv-b,.doc-act,.sec-go,.days-step-btn,
+  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.au-btn,.mapx-leg-b,.phase-rit,.jdr-back,
+  .cf-annuler,.onb2-back,.onb2-add,.plg-add,.adm-card-open,.soc-mini,.day-csv,.jd-vid,.jd-shot,.nav-burger,.wiz-pm){
+  border-radius:9999px!important;border-color:rgba(255,255,255,.1)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 :is(.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.tv-b,.doc-act,.sec-go,.days-step-btn,
+  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.au-btn,.mapx-leg-b,.phase-rit,.jdr-back,
+  .cf-annuler,.onb2-back,.onb2-add,.plg-add,.adm-card-open,.soc-mini,.day-csv,.jd-vid,.jd-shot,.nav-burger,.wiz-pm):hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)),rgba(28,28,32,.6)!important;border-color:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 4px 14px -4px rgba(0,0,0,.7)!important}
+/* Les commandes ecrites avec une balise : memes capsules, regles a part pour
+   ne pas prendre le pas sur l'action principale. */
+html.v2 .hud-status button,html.v2 .hobj-vide button,html.v2 .ech-bar button,html.v2 .ech-ed button,
+html.v2 :is(.modal-close,.chart-modal-close,.lightbox-close,.m3-carte-x,.tvj-x,.rw-x,.jdr-x,.plg-x,.cine-x,.wow-cine-x,.mapx-tt-x){
+  border-radius:9999px!important;border-color:rgba(255,255,255,.1)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 .hud-status button:hover,html.v2 .hobj-vide button:hover,html.v2 .ech-bar button:hover,html.v2 .ech-ed button:hover,
+html.v2 :is(.modal-close,.chart-modal-close,.lightbox-close,.m3-carte-x,.tvj-x,.rw-x,.jdr-x,.plg-x,.cine-x,.wow-cine-x,.mapx-tt-x):hover{
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)),rgba(28,28,32,.6)!important;border-color:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.25),0 4px 14px -4px rgba(0,0,0,.7)!important}
+/* Les tailles a choisir : des pastilles de verre. */
+html.v2 .onb-choice{border-radius:14px!important;border-color:rgba(255,255,255,.1)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(18,18,21,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 .onb-choice.selected{border-color:var(--v-gold-line)!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.18),rgba(212,175,55,.06)),rgba(18,18,21,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.3),0 0 0 1px rgba(212,175,55,.25),0 6px 18px -8px rgba(212,175,55,.45)!important}
+/* Les periodes de l'accueil : le meme rail que les autres selecteurs. */
+html.v2 .hfil-b{border-radius:9999px!important;border-color:rgba(255,255,255,.08)!important;padding:3px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .hfil .hfil-p{border-radius:9999px!important}
+html.v2 .hfil .hfil-p:hover{background:rgba(255,255,255,.05)!important}
+html.v2 .hfil .hfil-p.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px -3px rgba(0,0,0,.75)!important}
+html.v2 .hud-act kbd{border-radius:6px!important;background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.1)!important}
+html.v2 .v2-relief-b.on{background:linear-gradient(180deg,rgba(246,227,161,.22),rgba(212,175,55,.08)),rgba(20,20,23,.55)!important;border-color:var(--v-gold-line)!important}
+/* L'action principale : une goutte d'or. */
+html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go){
+  border-radius:9999px!important;border-color:rgba(255,236,170,.55)!important;
+  background:linear-gradient(180deg,#F6DE8C,#D9B441 48%,#C49B26)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(120,80,10,.35),0 6px 18px -6px rgba(212,175,55,.55),0 2px 4px -1px rgba(0,0,0,.5)!important}
+html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go):hover{
+  background:linear-gradient(180deg,#FAE7A6,#E2BF52 48%,#CDA530)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(120,80,10,.3),0 8px 24px -6px rgba(212,175,55,.7),0 2px 4px -1px rgba(0,0,0,.5)!important}
+html.v2 :is(.settings-btn-danger,.blown-btn){border-radius:9999px!important;background:linear-gradient(180deg,rgba(242,85,90,.12),rgba(242,85,90,.03)),rgba(20,20,23,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,180,182,.16),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 .payout-btn,html.v2 .pass-btn{border-radius:9999px!important}
+
+/* Les selecteurs : un rail de verre, la pastille choisie est une lentille. */
+html.v2 :is(.acc-seg,.login-tabs,.phase-toggle,.per-bar,.chart-tabs,.b30-tabs,.outil-tabs,.jd-design-seg){
+  border-radius:9999px!important;border-color:rgba(255,255,255,.08)!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .per-bar{border-radius:18px!important}
+html.v2 :is(.acc-seg-b,.login-tab,.phase-btn,.b30-tab,.outil-tab){border-radius:9999px!important}
+html.v2 :is(.acc-seg-b,.login-tab,.phase-btn,.b30-tab,.outil-tab):hover{background:rgba(255,255,255,.05)!important}
+html.v2 :is(.acc-seg-b.on,.login-tab.active,.phase-btn.active,.b30-tab.on,.b30-tab.active,.outil-tab.on,.outil-tab.active){
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px -3px rgba(0,0,0,.75)!important}
+
+/* Les champs : creuses dans le verre. */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.cell-in),select,textarea){
+  border-radius:10px!important;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015)),rgba(12,12,14,.7)!important;
+  border-color:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+
+/* ─── Les modales : une grande plaque de verre ─── */
+html.v2 :is(.modal-overlay,.settings-overlay){background:rgba(0,0,0,.42)!important;backdrop-filter:blur(8px) saturate(120%)!important;-webkit-backdrop-filter:blur(8px) saturate(120%)!important}
+html.v2 :is(.modal,.settings-box,.chart-modal){border-radius:22px!important;border-color:rgba(255,255,255,.12)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 30%,rgba(255,255,255,.025)),rgba(16,16,19,.7)!important;
+  backdrop-filter:blur(34px) saturate(190%)!important;-webkit-backdrop-filter:blur(34px) saturate(190%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 80px -24px rgba(0,0,0,.9),0 8px 24px -8px rgba(0,0,0,.6)!important}
+
+/* ─── L'ecran d'acces : la carte de connexion est une plaque de verre ─── */
+html.v2 .login-box{border-radius:26px!important;border-color:rgba(255,255,255,.12)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 30%,rgba(255,255,255,.03)),rgba(12,12,14,.5)!important;
+  backdrop-filter:blur(30px) saturate(190%)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 90px -30px rgba(0,0,0,.95)!important}
+
+/* ─── L'ile : une goutte de verre ─── */
+html.v2 .v2-ile{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(14,14,16,.55);
+  backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px -10px rgba(0,0,0,.9)!important}
+
+/* ─── Chrome : les bords du verre courbent la lumiere ─── */
+html.v2.v2-refr .hud-bar{backdrop-filter:blur(14px) saturate(185%) url(#jd-verre)!important;-webkit-backdrop-filter:blur(14px) saturate(185%) url(#jd-verre)!important}
+html.v2.v2-refr .v2-ile{backdrop-filter:blur(10px) saturate(190%) url(#jd-verre-f);-webkit-backdrop-filter:blur(10px) saturate(190%) url(#jd-verre-f)}
+@media(min-width:1200px){
+  html.v2.v2-refr .sidebar{backdrop-filter:blur(22px) saturate(190%) url(#jd-verre-f)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) url(#jd-verre-f)!important}
+}
+
+/* ─── Quand la transparence gene : un verre plein ─── */
+@media(prefers-reduced-transparency:reduce){
+  html.v2 :is(.hud-bar,.sidebar,.v2-tick,.modal,.settings-box,.chart-modal,.v2-ile,.login-box){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html.v2{--lg-teinte:#0f0f11}
+  html.v2 .hud-bar{background:#0a0a0c!important}
+  html.v2 .sidebar{background:#0c0c0e!important}
+  html.v2 :is(.modal,.settings-box,.chart-modal){background:#121214!important}
+}
+
+/* ─── « + Ajouter compte » : une capsule de verre teintee d'or ─── */
+html.v2 .section-title button[onclick="addAccount()"]{height:32px!important;padding:0 16px!important;border-radius:9999px!important;
+  font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;color:var(--v-gold-lit)!important;
+  border:1px solid var(--v-gold-line)!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.2),rgba(212,175,55,.06)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.28),0 2px 10px -3px rgba(0,0,0,.6)!important;transition:background .15s,box-shadow .15s!important}
+html.v2 .section-title button[onclick="addAccount()"]:hover{color:#FFF1C4!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.3),rgba(212,175,55,.1)),rgba(24,24,27,.6)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.4),0 6px 18px -6px rgba(212,175,55,.45)!important}
+/* Le type de compte, a la creation : le rail de verre sur toute la largeur. */
+html.v2 .wiz-type{display:flex!important;width:100%}
+html.v2 .wiz-type .acc-seg-b{flex:1;height:34px;display:inline-flex!important;align-items:center;justify-content:center}
+
+/* Les champs de nombre et de date gardent leurs fleches et leur icone d'or,
+   posees par-dessus le verre du champ. */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
+  background-position:right 9px center,0 0!important;background-size:12px 30px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:28px!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23D4AF37' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
+  background-position:right 10px center,0 0!important;background-size:14px 14px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:30px!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23F3DC8A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+/* Les menus deroulants dessines par l'app gardent leur chevron d'or. */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) :is(select.target-config-input,select.wiz-in)[class][class]{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1 L5 5 L9 1' fill='none' stroke='%23D4AF37' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;
+  background-repeat:no-repeat,no-repeat!important;background-position:right 14px center,0 0!important;background-size:10px 6px,100% 100%!important;
+  background-color:rgba(12,12,14,.7)!important;padding-right:34px!important}
+
+/* ─── Le menu : plus large, sans barre de defilement visible ─── */
+html.v2 .sidebar{scrollbar-width:none!important;overflow-x:hidden!important}
+html.v2 .sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html.v2 .nav-item{white-space:nowrap}
+html.v2 .nav-item > :not(.nav-item-icon):not(.nav-badge){overflow:hidden;text-overflow:ellipsis}
+/* L'entree Before 30 : une plaque de verre bleutee, le titre et sa ligne
+   a gauche, le solde a droite, sans rien qui deborde. */
+html.v2 .nav-b30{margin:10px 0 4px!important;padding:11px 12px 11px 14px!important;gap:10px!important;border-radius:14px!important;
+  font-family:var(--v-sans)!important;font-size:14px!important;font-weight:600!important;color:#9CC3FF!important;line-height:1.25!important;
+  border:1px solid rgba(47,129,247,.35)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),linear-gradient(135deg,rgba(47,129,247,.2),rgba(47,129,247,.05) 65%),rgba(14,16,22,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(170,200,255,.18),0 6px 18px -10px rgba(0,0,0,.8)!important}
+html.v2 .nav-b30::before{display:none!important}
+html.v2 .nav-b30:hover{transform:none!important;border-color:rgba(127,178,255,.6)!important}
+html.v2 .nav-b30 > span:nth-child(2){flex:1 1 auto;min-width:0}
+html.v2 .nav-b30-ico{font-size:11px!important}
+html.v2 .nav-b30-sub{font-family:var(--v-sans)!important;font-size:11.5px!important;font-weight:400!important;color:rgba(156,195,255,.62)!important;
+  margin-top:3px!important;line-height:1.35!important}
+html.v2 .nav-b30-v{font-family:var(--v-mono)!important;font-size:12px!important;padding:3px 8px!important;border-radius:9999px!important;flex-shrink:0!important}
+
+/* ─── Plus de cadre carre autour des capsules ───
+   Les groupes de boutons gardaient leur cadre d'origine (fond noir, coins
+   de 2 ou 3 px) alors que les boutons sont devenus des capsules : un
+   rectangle sombre restait derriere. Ils prennent le rail de verre des
+   autres selecteurs. */
+html.v2 :is(.cyc-tabs,.st-mois-bar){border-radius:28px!important;border:1px solid rgba(255,255,255,.08)!important;padding:4px!important;gap:4px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .st-mois-bar{padding:4px 6px!important}
+html.v2 .acc-rules-section{border-radius:14px!important;border-color:rgba(212,175,55,.2)!important;
+  background:linear-gradient(180deg,rgba(212,175,55,.06),rgba(212,175,55,.015)),rgba(15,15,17,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,170,.1)!important}
+/* Les bandeaux en tete d'une carte suivent ses coins arrondis. */
+html.v2 :is(.ledger-head,.tv-hd){border-top-left-radius:11px!important;border-top-right-radius:11px!important}
+/* Le bouton « Tableau » des graphiques : la meme capsule que les autres. */
+html.v2 .ch-tgl{border-radius:9999px!important;border:1px solid rgba(255,255,255,.1)!important;padding:5px 12px!important;color:var(--v-body)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),rgba(20,20,23,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -3px rgba(0,0,0,.6)!important}
+html.v2 .ch-tgl:hover,html.v2 .ch-tgl[aria-pressed="true"]{color:var(--v-gold-lit)!important;border-color:var(--v-gold-line)!important;
+  background:linear-gradient(180deg,rgba(246,227,161,.16),rgba(212,175,55,.05)),rgba(20,20,23,.55)!important}
+/* L'anneau du clavier suit la forme du bouton, plus discret. */
+html.v2 :focus-visible{outline:2px solid rgba(212,175,55,.6)!important;outline-offset:3px!important}
+html.v2 :is(button,[role=button],a):focus:not(:focus-visible){outline:none!important}
+
+/* Les onglets de la fenetre d'un graphique (Equity, P&L jour, Distribution) :
+   le meme rail que les autres selecteurs, l'onglet choisi en lentille. */
+html.v2 .chart-modal-tabs{border-radius:9999px!important;border:1px solid rgba(255,255,255,.08)!important;padding:4px!important;gap:4px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .chart-modal-tabs .chart-tab{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+html.v2 .chart-modal-tabs .chart-tab:hover{background:rgba(255,255,255,.05)!important}
+html.v2 .chart-modal-tabs .chart-tab.active{border-color:rgba(255,255,255,.1)!important;color:var(--v-ink)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.06),0 3px 10px -3px rgba(0,0,0,.75)!important}
+html.v2 :is(.chart-modal-header,.modal-header,.settings-header){border-top-left-radius:21px!important;border-top-right-radius:21px!important}

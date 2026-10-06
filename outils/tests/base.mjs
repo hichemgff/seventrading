@@ -1,0 +1,63 @@
+import {chromium} from 'playwright';
+import http from 'http'; import fs from 'fs'; import {execFileSync} from 'child_process'; import crypto from 'crypto';
+import {fileURLToPath} from 'url'; import path from 'path';
+export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
+const INDEX=path.resolve(S,'../../index.html');
+fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
+export async function ouvrir(port,W,H,gl){
+  const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
+  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+  const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
+  const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
+  p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
+  await p.route(/(cdnjs|jsdelivr|unpkg)/,r=>{const u=r.request().url();const m=u.match(/examples\/js\/(.+\.js)$/);
+    const f=m?S+'node_modules/three/examples/js/'+m[1]:(/three(\.min)?\.js$/.test(u)?S+'node_modules/three/build/three.min.js':null);
+    if(!f||!fs.existsSync(f))return r.abort();r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(f,'utf8')})});
+  await p.route(/fonts\.(gstatic|googleapis)\.com/,r=>{const u=r.request().url();const f=S+'fcache/'+crypto.createHash('md5').update(u).digest('hex');
+    try{if(!fs.existsSync(f))execFileSync('curl',['-sS','-f','-A','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36','-o',f,u]);
+      const css=/googleapis/.test(u);r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:css?'text/css':'font/woff2',body:fs.readFileSync(f)})}catch(e){r.abort()}});
+  await p.goto('http://localhost:'+port+'/'); await p.waitForTimeout(900);
+  return {b,p,errs,fin:async()=>{await b.close();srv.close()}};
+}
+// Un empire de 95 comptes sur 6 firmes, deterministe.
+export async function empireGros(p){
+  await p.evaluate(()=>{
+    let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+    const firms=[['Apex',26],['Topstep',14],['Bulenox',10],['MyFundedFutures',8],['Take Profit Trader',6],['Tradeify',4]];
+    const accounts={}, expenses=[], payouts=[];
+    const day=(n)=>new Date(Date.parse('2025-11-01T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+    const v=(d,pl)=>({pl:pl,notes:'Journée '+d,validated:true,status:'',date:d,sessions:[],score:3});
+    const R=['Overtrading après une perte','revenge trade sur le NQ','annonce CPI','pas de stop','trop gros en taille','FOMO','','fatigué'];
+    let id=0, k=0;
+    firms.forEach(([f,n])=>{
+      for(let i=0;i<n;i++){
+        const t0=Math.floor(rnd()*300), size=[25000,50000,100000,150000][Math.floor(rnd()*4)];
+        const nm=f.slice(0,3).toUpperCase()+'-'+(i+1)+'-C';
+        const r=rnd(); const st=r<.35?'blown':r<.7?'passed':'active';
+        const jours=[];for(let j=0;j<6;j++)jours.push(v(day(t0+j*3),Math.round((rnd()-.42)*900)));
+        const a={propFirm:f,size,phase:'challenge',state:st,createdAt:day(t0)+'T09:00:00Z',challenge:{target:3000,days:jours},funded:{target:250,days:[]}};
+        if(st==='blown'){a.blownAt=day(t0+5+Math.floor(rnd()*20));a.blownReason=R[k++%R.length]}
+        if(st==='passed')a.passedAt=day(t0+5+Math.floor(rnd()*20));
+        accounts[nm]=a;
+        expenses.push({id:'e'+(id++),date:day(t0),propfirm:f,account:rnd()<.6?nm:'',price:[99,149,199][Math.floor(rnd()*3)],validated:false,paidOut:false,comment:''});
+        if(st==='passed'){
+          const fn=nm.slice(0,-2)+'-F', tf=Math.round((Date.parse(a.passedAt)-Date.parse('2025-11-01'))/864e5);
+          const r2=rnd();
+          const fj=[];for(let j=0;j<5;j++)fj.push(v(day(tf+j*4),Math.round((rnd()-.3)*700)));
+          const fa={propFirm:f,size,phase:'funded',state:r2<.4?'blown':'active',sourceChallengeName:nm,createdAt:a.passedAt+'T10:00:00Z',
+            challenge:{target:3000,days:[]},funded:{target:250,days:fj}};
+          const np=r2<.2?1:r2<.4?0:Math.floor(rnd()*4);
+          for(let q=0;q<np;q++)payouts.push({id:'p'+(id++),date:day(tf+10+q*14),propfirm:f,account:fn,amount:500+Math.round(rnd()*2500),comment:''});
+          if(fa.state==='blown'){fa.blownAt=day(tf+10+np*14+3);fa.blownReason=R[k++%R.length]}
+          accounts[fn]=fa;
+        }
+      }
+    });
+    userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,rules:{challenge:[],funded:[]},accounting:{months:[],expenses,payouts},accounts}));
+    window.saveUserData=async function(d){userDataCache=d};
+    document.getElementById('login-overlay').style.display='none';
+    document.getElementById('boot-overlay').style.display='none';
+    switchView('empire');
+  });
+  await p.waitForTimeout(1500);
+}

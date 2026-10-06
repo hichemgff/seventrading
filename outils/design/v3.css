@@ -1,0 +1,178 @@
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LE MOUVEMENT
+   Des courbes qui decelerent fort, rien qui dure plus d'une demi-seconde
+   sous la main, et tout qui se coupe en mode « Animations reduites » ou
+   quand le systeme demande moins de mouvement (classe html.v2-calme).
+   ════════════════════════════════════════════════════════════════════ */
+html.v2{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.34,1.35,.64,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+html.v2 .jd-wipe{display:none!important}
+
+/* ─── Entree d'une vue : la page monte, les cartes suivent en cascade ─── */
+@keyframes v2-vue{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes v2-monte{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}to{opacity:1;transform:none}}
+html.v2 .view.v2-entre > .container{animation:v2-vue .42s var(--ease-out) both}
+html.v2 .v2-st{animation:v2-monte .62s var(--ease-out) both!important;animation-delay:calc(var(--i,0) * 38ms)!important}
+
+/* ─── La barre de progression d'or, en haut de l'ecran ─── */
+#v2-prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:500;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  background:linear-gradient(90deg,#8A6614,#D4AF37 45%,#F6E3A1);box-shadow:0 0 12px rgba(212,175,55,.7),0 0 2px rgba(246,227,161,.9)}
+html:not(.v2) #v2-prog{display:none}
+#v2-prog.go{animation:v2-prog .7s var(--ease-out) forwards}
+@keyframes v2-prog{0%{opacity:1;transform:scaleX(0)}60%{opacity:1;transform:scaleX(.85)}100%{opacity:0;transform:scaleX(1)}}
+
+/* ─── Barre laterale : un indicateur qui glisse d'une entree a l'autre ─── */
+html.v2 .sidebar{position:fixed}
+html.v2 .v2-nav-ind{position:absolute;left:10px;right:10px;top:0;height:36px;border-radius:var(--v-r-sm);pointer-events:none;z-index:0;opacity:0;
+  background:linear-gradient(90deg,rgba(212,175,55,.10),rgba(255,255,255,.045) 60%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important;
+  transition:transform .42s var(--ease-spring),height .3s var(--ease-out),opacity .2s}
+html.v2 .v2-nav-ind::before{content:'';position:absolute;left:-10px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--v-gold);
+  box-shadow:0 0 10px rgba(212,175,55,.75),0 0 2px #F6E3A1!important}
+html.v2 .sidebar.v2-ind .nav-item.active{background:transparent!important}
+html.v2 .sidebar.v2-ind .nav-item.active::before{display:none!important}
+html.v2 .sidebar .nav-item,html.v2 .sidebar .nav-group,html.v2 .sidebar .nav-sep{position:relative;z-index:1}
+html.v2 .nav-item-icon svg{transition:transform .35s var(--ease-spring)}
+html.v2 .nav-item:hover .nav-item-icon svg{transform:scale(1.12)}
+html.v2 .nav-item.active .nav-item-icon svg{filter:drop-shadow(0 0 6px rgba(212,175,55,.55))}
+
+/* ─── Barre haute : le fil d'Ariane, et un verre plus dense au defilement ─── */
+html.v2 .v2-crumb{display:flex;align-items:center;gap:10px;margin-left:18px;margin-right:auto;min-width:0;font-size:13.5px;color:var(--v-body);white-space:nowrap}
+html.v2 .v2-crumb i{width:1px;height:18px;background:var(--v-line-2);transform:skewX(-18deg)}
+html.v2 .v2-crumb b{font-weight:500;color:var(--v-ink);overflow:hidden;text-overflow:ellipsis;display:inline-block}
+html.v2 .v2-crumb b.v2-change{animation:v2-crumb .45s var(--ease-out)}
+@keyframes v2-crumb{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+html:not(.v2) .v2-crumb{display:none}
+@media(max-width:860px){html.v2 .v2-crumb{display:none}}
+html.v2 .hud-bar{transition:background .25s,border-color .25s,box-shadow .25s!important}
+html.v2.v2-defile .hud-bar{background:rgba(5,5,5,.9)!important;border-bottom-color:var(--v-line-2)!important;box-shadow:0 12px 32px -18px rgba(0,0,0,.9)!important}
+
+/* ─── L'indicateur d'enregistrement ─── */
+html.v2 .v2-save{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:9999px;font-size:12px;color:var(--v-body);
+  border:1px solid transparent;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s var(--ease-out),border-color .25s;white-space:nowrap}
+html.v2 .v2-save i{width:7px;height:7px;border-radius:50%;background:var(--v-mute)}
+html.v2 .v2-save.on{opacity:1;transform:none;border-color:var(--v-line)}
+html.v2 .v2-save.save i{background:var(--v-gold);animation:v2-pulse 1s var(--ease-io) infinite}
+html.v2 .v2-save.ok i{background:var(--v-green);box-shadow:0 0 8px rgba(47,203,110,.7)!important}
+html.v2 .v2-save.err i{background:var(--v-red)}
+@keyframes v2-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+html:not(.v2) .v2-save{display:none}
+@media(max-width:860px){html.v2 .v2-save span{display:none}html.v2 .v2-save{padding:0 8px}}
+
+/* ─── Les cartes : un projecteur d'or suit le curseur, le filet s'allume ─── */
+html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.settings-section,.target-config,.orec,.onb2-path,.onb-choice){--mx:50%;--my:-200%}
+html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path):hover{
+  background-image:radial-gradient(520px circle at var(--mx) var(--my),rgba(212,175,55,.075),rgba(212,175,55,.02) 30%,transparent 55%)!important;
+  box-shadow:0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(212,175,55,.35)!important}
+html.v2 .account-card.passed:hover{box-shadow:0 0 0 1px rgba(47,203,110,.25),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(47,203,110,.35)!important}
+html.v2 .account-card.blown:hover{box-shadow:0 0 0 1px rgba(242,85,90,.22),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(242,85,90,.3)!important}
+/* La carte d'un compte s'incline vers le curseur, a peine. */
+html.v2 :is(.account-card,.hacc,.hobj-c,.kpi){transition:transform .6s var(--ease-out),border-color .15s,box-shadow .25s!important;transform-style:preserve-3d}
+html.v2 :is(.account-card,.hacc,.hobj-c,.kpi).v2-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(0,-3px,0)!important;
+  transition:transform .14s linear,border-color .15s,box-shadow .25s!important}
+/* Un reflet balaie la surface a l'entree du curseur. */
+html.v2 .account-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 48%,transparent 60%);background-size:250% 100%;background-position:120% 0}
+html.v2 .account-card.v2-tilt::after{opacity:1;animation:v2-reflet 1.1s var(--ease-out) forwards}
+@keyframes v2-reflet{to{background-position:-40% 0}}
+
+/* ─── La courbe d'un compte se dessine, son aire monte ─── */
+html.v2 .v2-trace{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:v2-trace 1.25s var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 38ms + 120ms)}
+@keyframes v2-trace{to{stroke-dashoffset:0}}
+html.v2 .v2-aire{animation:v2-aire 1.2s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms + 300ms);transform-origin:50% 100%}
+@keyframes v2-aire{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+html.v2 .v2-point{animation:v2-point .5s var(--ease-spring) both;animation-delay:calc(var(--i,0) * 38ms + 1s);transform-box:fill-box;transform-origin:center}
+@keyframes v2-point{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+/* Les barres de progression se remplissent. */
+html.v2 .v2-remplit{animation:v2-remplit 1.1s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms + 200ms);transform-origin:0 50%}
+@keyframes v2-remplit{from{transform:scaleX(0)}to{transform:none}}
+/* Les pastilles des jours s'allument une a une. */
+html.v2 .v2-dots .dot{animation:v2-dot .45s var(--ease-spring) both;animation-delay:calc(var(--i,0) * 38ms + 350ms + var(--d,0) * 60ms)}
+@keyframes v2-dot{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}
+
+/* ─── Boutons : l'or accroche la lumiere, tout s'enfonce sous le doigt ─── */
+html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go){position:relative;overflow:hidden}
+html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go)::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;background-position:130% 0;opacity:0}
+html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go):hover::after{opacity:1;animation:v2-reflet .9s var(--ease-out) forwards}
+html.v2 :is(.hud-status button,.nav-burger,.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.sec-go,.phase-btn,.phase-rit,
+  .login-btn,.login-tab,.settings-btn-primary,.onb2-next,.onb2-back,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.account-card button,.nav-item,.onb-choice,.hfil-p,.acc-seg-b,
+  .jd-design-b,.ech-bar button,.m3-entree,.v2-nav-aide):active{transform:scale(.97)!important;transition:transform .08s!important}
+html.v2 :is(.hud-status button,.nav-burger){transition:background .15s,border-color .15s,transform .15s var(--ease-spring)!important}
+
+/* ─── L'accueil : un maillage vivant, un projecteur, un titre qui se pose ─── */
+html.v2 .home-hero{background:var(--v-surface)!important;isolation:isolate}
+html.v2 .home-hero::before{display:block!important;content:''!important;position:absolute!important;inset:-25%!important;height:auto!important;padding:0!important;
+  border-radius:0!important;z-index:-1!important;pointer-events:none;background:var(--v-mesh)!important;-webkit-mask:none!important;mask:none!important;
+  animation:v2-maille 24s var(--ease-io) infinite alternate!important;opacity:1}
+@keyframes v2-maille{0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}50%{transform:translate3d(-7%,5%,0) scale(1.1) rotate(4deg)}100%{transform:translate3d(5%,-4%,0) scale(1.04) rotate(-3deg)}}
+html.v2 .home-hero::after{z-index:-1!important}
+html.v2 .home-hero:hover{background-image:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(246,227,161,.08),transparent 50%)!important}
+html.v2 .view.v2-entre .home-hello{animation:v2-titre .9s var(--ease-out) both}
+html.v2 .view.v2-entre .home-date{animation:v2-titre .9s var(--ease-out) .08s both}
+html.v2 .view.v2-entre .home-net{animation:v2-titre 1s var(--ease-out) .16s both}
+@keyframes v2-titre{from{opacity:0;transform:translate3d(0,14px,0);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+html.v2 .home-hello{background:linear-gradient(100deg,var(--v-ink) 40%,#F6E3A1 50%,var(--v-ink) 60%)!important;background-size:300% 100%!important;
+  background-position:100% 0!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+html.v2 .view.v2-entre .home-hello{animation:v2-titre .9s var(--ease-out) both,v2-eclat 2.2s var(--ease-io) .5s both}
+@keyframes v2-eclat{from{background-position:100% 0}to{background-position:0% 0}}
+
+/* ─── Fenetres : elles s'ouvrent en se posant ─── */
+@keyframes v2-pose{from{opacity:0;transform:translate3d(0,10px,0) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes v2-voile{from{opacity:0}to{opacity:1}}
+html.v2 :is(.modal-overlay,.settings-overlay).active{animation:v2-voile .22s ease-out}
+html.v2 .modal-overlay.active .modal,html.v2 .settings-overlay.active .settings-box{animation:v2-pose .38s var(--ease-out) both}
+html.v2 .jdk.on{animation:v2-voile .2s ease-out!important;background:rgba(0,0,0,.55)!important;backdrop-filter:blur(4px)!important}
+html.v2 .jdk.on .jdk-box{animation:v2-pose .34s var(--ease-out) both}
+html.v2 .jdk-it{transition:background .12s,transform .2s var(--ease-out)!important}
+html.v2 .jdk-it.sel{transform:translateX(3px)}
+
+/* ─── L'aide des raccourcis ─── */
+.v2-aide{position:fixed;inset:0;z-index:450;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:16px}
+html.v2 .v2-aide.on{display:flex;animation:v2-voile .2s ease-out}
+.v2-aide-box{width:min(620px,100%);max-height:86vh;overflow:auto;background:var(--v-surface);border:1px solid var(--v-line-2);border-radius:var(--v-r-lg);
+  box-shadow:var(--v-sh-5);animation:v2-pose .36s var(--ease-out) both}
+.v2-aide-h{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--v-line)}
+.v2-aide-h b{font-size:17px;font-weight:600;color:var(--v-ink)}
+.v2-aide-h button{width:30px;height:30px;border-radius:var(--v-r-sm);border:1px solid var(--v-line-2);background:transparent;color:var(--v-body);cursor:pointer}
+.v2-aide-g{padding:14px 20px 6px}
+.v2-aide-g h5{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--v-mute)}
+.v2-aide-r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px;color:var(--v-ink)}
+.v2-aide-r:last-child{border-bottom:0}
+.v2-aide-r span{display:flex;gap:5px;align-items:center;color:var(--v-mute);font-size:12px}
+.v2-aide kbd{font-family:var(--v-mono);font-size:11.5px;min-width:22px;height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--v-ink);background:var(--v-surface-3);border:1px solid var(--v-line-2);border-bottom-width:2px;border-radius:5px}
+.v2-aide-f{padding:12px 20px 16px;font-size:12px;color:var(--v-mute)}
+html.v2 .v2-g{position:fixed;left:50%;bottom:24px;z-index:460;transform:translate(-50%,10px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:9999px;background:rgba(17,17,17,.92);border:1px solid var(--v-line-2);font-size:12.5px;color:var(--v-body);
+  box-shadow:var(--v-sh-4)!important;transition:opacity .18s,transform .25s var(--ease-out)}
+html.v2 .v2-g.on{opacity:1;transform:translate(-50%,0)}
+html.v2 .v2-g kbd{font-family:var(--v-mono);font-size:11.5px;color:var(--v-ink);background:var(--v-surface-3);border:1px solid var(--v-line-2);border-radius:5px;padding:1px 6px}
+html:not(.v2) .v2-g{display:none}
+html.v2 .v2-nav-aide{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:0 10px;height:34px;border-radius:var(--v-r-sm);cursor:pointer;color:var(--v-mute);font-size:13px;position:relative;z-index:1}
+html.v2 .v2-nav-aide:hover{background:var(--v-surface-3);color:var(--v-ink)}
+html.v2 .v2-nav-aide kbd{margin-left:auto;font-family:var(--v-mono);font-size:11px;color:var(--v-body);background:var(--v-surface-3);border:1px solid var(--v-line);border-radius:4px;padding:0 6px}
+html:not(.v2) .v2-nav-aide{display:none}
+
+/* ─── Calme : rien ne bouge qui n'ait a bouger ─── */
+html.v2.v2-calme .home-hero::before,html.v2.v2-calme .v2-save.save i{animation:none!important}
+html.v2.v2-calme .view.v2-entre > .container,html.v2.v2-calme .v2-st,html.v2.v2-calme .v2-trace,html.v2.v2-calme .v2-aire,html.v2.v2-calme .v2-point,
+html.v2.v2-calme .v2-remplit,html.v2.v2-calme .v2-dots .dot,html.v2.v2-calme .home-hello,html.v2.v2-calme .home-date,html.v2.v2-calme .home-net{animation:none!important;stroke-dashoffset:0!important}
+html.v2.v2-calme #v2-prog{display:none}
+html.v2.v2-calme .v2-nav-ind{transition:none}
+/* L'invitation a agrandir la courbe se pose au centre de la courbe, au survol de la courbe seule. */
+html.v2 .account-card > div[style*="cursor:pointer"]{position:relative}
+html.v2 .acc-chart-expand-hint{top:calc(50% + 6px)!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%) scale(.96);
+  color:var(--v-ink)!important;background:rgba(10,10,10,.82)!important;border:1px solid var(--v-line-2)!important;padding:4px 10px!important;
+  border-radius:9999px!important;backdrop-filter:blur(6px);transition:opacity .2s,transform .3s var(--ease-out)!important;pointer-events:none}
+html.v2 .account-card:hover .acc-chart-expand-hint{opacity:0!important}
+html.v2 .account-card > div[style*="cursor:pointer"]:hover .acc-chart-expand-hint{opacity:1!important;transform:translate(-50%,-50%) scale(1)}
+
+/* ─── Calendrier : des cases un peu plus hautes, trois jalons y tiennent ─── */
+html.v2 .cal-d{height:134px!important;padding:9px 10px!important;gap:6px!important}
+@media(max-width:720px){html.v2 .cal-d{height:92px!important;padding:5px!important;gap:3px!important}}
+html.v2 .cal-ev{padding:2px 7px!important;border-radius:5px!important;line-height:16px!important}
+html.v2 .cal-plus{font-family:var(--v-mono)!important;font-size:11px!important;color:var(--v-body)!important;
+  background:var(--v-surface-3);border:1px solid var(--v-line);border-radius:9999px;padding:0 7px;line-height:16px}
+
+/* Le bouton « + Journee » se range contre « Tout deplier ». */
+.section-title .fc-add-day{margin-left:8px!important}

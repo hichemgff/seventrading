@@ -1,0 +1,41 @@
+
+/* ════════════════════════════════════════════════════════════════════
+   JEDUSOR V2 — LES GRANDS EFFETS
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ─── La grille lumineuse : des points qui s'allument autour du curseur ─── */
+.v2-grille{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s}
+html.v2:not(.v2-calme) .v2-grille.on{opacity:1}
+html:not(.v2) .v2-grille{display:none}
+.v2-grille{background-image:radial-gradient(circle at 1px 1px,rgba(246,227,161,.22) 1px,transparent 1.6px);background-size:22px 22px;
+  -webkit-mask:radial-gradient(240px circle at var(--cx,-999px) var(--cy,-999px),#000 0%,rgba(0,0,0,.35) 45%,transparent 72%);
+          mask:radial-gradient(240px circle at var(--cx,-999px) var(--cy,-999px),#000 0%,rgba(0,0,0,.35) 45%,transparent 72%)}
+
+/* ─── La poussiere d'or de l'accueil ─── */
+html.v2 .v2-poussiere{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s}
+html.v2 .v2-poussiere.on{opacity:1}
+html.v2.v2-calme .v2-poussiere{display:none}
+
+/* ─── Le grand solde roule chiffre a chiffre ─── */
+html.v2 .v2-od{display:inline-block;height:1.05em;line-height:1.05em;overflow:hidden;vertical-align:top;
+  -webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+html.v2 .v2-od-r{display:inline-block;transform:translate3d(0,0,0);transition:transform 1.6s cubic-bezier(.12,.9,.18,1);transition-delay:calc(var(--k) * 70ms);will-change:transform}
+html.v2 .v2-od-go .v2-od-r{transform:translate3d(0,calc(var(--n) * -1.05em),0)}
+html.v2 .v2-od-c{display:inline-block;animation:v2-titre .8s var(--ease-out) both;animation-delay:calc(var(--k) * 70ms)}
+
+/* ─── Le mode boss : un filet de lumiere tourne autour de la carte ─── */
+@property --v2-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+html.v2 .account-card.boss{border:1px solid transparent!important;
+  background:linear-gradient(var(--v-surface),var(--v-surface)) padding-box,
+    conic-gradient(from var(--v2-ang),rgba(242,85,90,.15),rgba(212,175,55,.9) 12%,rgba(242,85,90,.15) 26%,rgba(242,85,90,.15) 50%,rgba(246,227,161,.8) 62%,rgba(242,85,90,.15) 76%) border-box!important;
+  animation:v2-tour 4s linear infinite}
+html.v2 .account-card.boss-3{animation-duration:2.2s}
+@keyframes v2-tour{to{--v2-ang:360deg}}
+html.v2.v2-calme .account-card.boss{animation:none}
+
+/* ─── La barre haute mesure la lecture de la page ─── */
+html.v2 .v2-lu{position:absolute;left:0;right:0;bottom:-1px;height:1px;transform-origin:0 50%;transform:scaleX(0);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.9) 30%,#F6E3A1);opacity:.9}
+html:not(.v2) .v2-lu{display:none}
+
+html.v2 [data-v2-odo]{white-space:nowrap!important;font-variant-numeric:tabular-nums}
