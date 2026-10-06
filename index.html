@@ -8684,22 +8684,31 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
   background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
   background-size:calc(100% - 36px) 100%;background-position:18px 0}
 .lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
-.lk-pile-tag{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:51;pointer-events:none;
-  display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;border-radius:9999px;white-space:nowrap;
-  background:rgba(14,14,16,.8);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+/* Le cartouche du groupe, posé sur le bas de la pile : son nom, son nombre
+   de comptes, son P&L, et ses deux gestes — déployer, ouvrir la page. */
+.lk-pile-tag{position:absolute;left:12px;right:12px;bottom:12px;z-index:51;
+  display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;
+  background:rgba(14,14,16,.84);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
   border:1px solid var(--v-gold-line,rgba(212,175,55,.38));box-shadow:0 14px 34px -12px rgba(0,0,0,.85)}
+.lk-pile-l{display:flex;align-items:center;gap:10px;min-width:0}
 .lk-pile-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
   background:linear-gradient(180deg,#F3DC8A,#D4AF37 60%,#8A6614);color:#1a1405;
   font-family:var(--v-mono,monospace);font-weight:700;font-size:14px;box-shadow:0 0 18px -4px rgba(212,175,55,.8)}
-.lk-pile-t{display:flex;flex-direction:column;line-height:1.2}
-.lk-pile-t b{font-family:var(--v-sans,inherit);font-size:13px;font-weight:600;color:var(--v-ink,#ededed)}
-.lk-pile-t i{font-style:normal;font-family:var(--v-mono,monospace);font-size:12px;font-variant-numeric:tabular-nums}
-.lk-pile-t i.pos{color:var(--v-green,#2FCB6E)}
-.lk-pile-t i.neg{color:var(--v-red,#F2555A)}
-.lk-pile-tag em{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
-  padding:6px 12px;border-radius:9999px;background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
-  transition:background .2s}
-.lk-pile:hover .lk-pile-tag em{background:rgba(212,175,55,.24)}
+.lk-pile-t{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.lk-pile-t b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-pile-t i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373)}
+.lk-pile-t i span:last-child{font-family:var(--v-mono,monospace);font-variant-numeric:tabular-nums}
+.lk-pile-t .pos{color:var(--v-green,#2FCB6E)}
+.lk-pile-t .neg{color:var(--v-red,#F2555A)}
+.lk-pile-b{display:flex;gap:8px}
+.lk-pile-b button{flex:1;height:34px;border-radius:9999px;cursor:pointer;white-space:nowrap;
+  font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;transition:background .15s,border-color .15s}
+.lk-pile-dep{color:var(--v-ink,#ededed);background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14))}
+.lk-pile-dep:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-line-3,rgba(255,255,255,.22))}
+.lk-pile-ouv{color:var(--v-gold-lit,#E9C75F);background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38))}
+.lk-pile-ouv:hover{background:rgba(212,175,55,.24)}
+.lk-pile-b button:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 
 /* ── La distribution : l'onde ── */
 html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
@@ -11133,6 +11142,7 @@ function accCle(iso){
   return accGroupe==='semaine'?mondayOf(new Date(iso+'T00:00:00')):iso.slice(0,7);
 }
 function accLibelle(k){
+  if(k==='encours')return 'En cours';
   if(k==='0000-00')return 'Sans date';
   if(accGroupe!=='semaine')return monthLabel(k);
   const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+WEEK_DAYS-1);
@@ -11232,10 +11242,17 @@ function renderAccounts(){
 
   const grp={};
   filtered.forEach(function(n){
-    const k=accCle(accDateRef(data.accounts[n]));
+    // Un compte en cours n'a pas encore de mois : il se range dans « En cours »,
+    // en tête. Validé ou cramé — challenge comme funded —, il rejoint le mois
+    // (ou la semaine) où son sort s'est joué.
+    const a=data.accounts[n], st=a.state||'active';
+    const k=(st==='passed'||st==='blown')?accCle(accDateRef(a)):'encours';
     (grp[k]=grp[k]||[]).push(n);
   });
-  grid.innerHTML=blocs+Object.keys(grp).sort().reverse().map(function(k){
+  grid.innerHTML=blocs+Object.keys(grp).sort(function(x,y){
+    if(x==='encours'||y==='encours')return x==='encours'?-1:(y==='encours'?1:0);
+    return y.localeCompare(x);
+  }).map(function(k){
     const l=grp[k].sort(tri);
     var pl=0; const e={active:0,passed:0,blown:0};
     l.forEach(function(n){
@@ -27811,9 +27828,14 @@ function lkBlocHTML(l,noms,data){
       }).join('')
       +'<div class="lk-pile-voile" role="button" tabindex="0" aria-label="Déployer les '+noms.length+' comptes de « '+esc(l.nom)+' »" '
         +'onclick="lkDeployer(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lkDeployer(\''+id+'\')}"></div>'
-      +'<div class="lk-pile-tag" aria-hidden="true"><span class="lk-pile-n">'+noms.length+'</span>'
-        +'<span class="lk-pile-t"><b>comptes linkés</b><i class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</i></span>'
-        +'<em>Déployer</em></div>'
+      +'<div class="lk-pile-tag">'
+        +'<div class="lk-pile-l"><span class="lk-pile-n">'+noms.length+'</span>'
+          +'<span class="lk-pile-t"><b>'+esc(l.nom||'Comptes linkés')+'</b><i><span>'+noms.length+' comptes linkés</span> · '
+          +'<span class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span></i></span></div>'
+        +'<div class="lk-pile-b">'
+          +'<button type="button" class="lk-pile-dep" onclick="lkDeployer(\''+id+'\')">Déployer</button>'
+          +'<button type="button" class="lk-pile-ouv" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
+        +'</div></div>'
     +'</div></div>';
   return '<section class="acc-grp acc-lk'+(ouvert?'':' empile')+'" data-lien="'+id+'">'
     +'<div class="acc-grp-h lk-h" role="button" tabindex="0" aria-expanded="'+ouvert+'" '
@@ -27826,7 +27848,7 @@ function lkBlocHTML(l,noms,data){
       +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
       +(ouvert&&noms.length>1?'<button type="button" class="lk-reg" onclick="event.stopPropagation();lkReplier(\''+id+'\')" '
         +'title="Remettre les cartes en pile">⤒ Regrouper</button>':'')
-      +'<button type="button" class="lk-go" onclick="event.stopPropagation();lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
+      +(ouvert?'<button type="button" class="lk-go" onclick="event.stopPropagation();lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>':'')
     +'</div>'
     +corps
     +'</section>';
@@ -27928,7 +27950,7 @@ function lkReplier(id){
     ],{duration:duree,delay:delai,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
   });
   const tag=pile.querySelector('.lk-pile-tag');
-  if(tag)tag.animate([{opacity:0,transform:'translate(-50%,10px)'},{opacity:1,transform:'translate(-50%,0)'}],
+  if(tag)tag.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
     {duration:400,delay:dernier-150,fill:'backwards',easing:'ease-out'});
   setTimeout(function(){sec2.classList.remove('lk-vol');lkAnim=false},dernier+30);
 }
