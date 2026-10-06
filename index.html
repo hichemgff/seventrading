@@ -9290,6 +9290,76 @@ html.cpf-bloque body{overflow:hidden}
   .cpf-zone .cpf-adm-secs button{flex:0 0 auto}
   .cpf-zone .cpf-adm-tete .cpf-adm-edh>.cpf-adm-acts{margin:0}
 }
+
+/* ═══ ADMIN → TOUS LES COMPTES (renderAdmin) : mêmes cartes, tuiles KPI et lignes en verre ═══ */
+#admin-host .settings-section{margin-bottom:14px}
+#admin-host .adm2-kpi{margin:14px 0 0}
+#admin-host .adm2-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+#admin-host .adm2-bar .cpf-search{flex:1;min-width:220px;height:40px}
+#admin-host .adm2-bar .cpf-search input{width:100%!important}
+#admin-host .adm2-bar .cpf-sort{margin-left:0}
+#admin-host .adm2-nb{font-weight:500;color:var(--c-mute);font-size:13px;margin-left:6px;font-family:var(--c-mono)}
+#admin-host .adm2-th,#admin-host .adm2-row{display:grid;grid-template-columns:40px minmax(220px,1.8fr) 80px 170px 80px 120px minmax(90px,1fr) 18px;gap:12px;align-items:center}
+#admin-host .adm2-th{padding:0 14px 8px;color:var(--c-mute);font-size:12px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:6px}
+#admin-host .adm2-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(220px,1.8fr) 80px 170px 80px 120px minmax(90px,1fr) 18px;gap:12px;align-items:center;
+  width:100%;padding:10px 14px;margin:0 0 6px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;transition:border-color .15s,background .15s,transform .15s}
+#admin-host .adm2-row:hover{border-color:rgba(212,175,55,.32);background:linear-gradient(180deg,rgba(212,175,55,.07),rgba(255,255,255,.012))}
+#admin-host .adm2-row:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#admin-host .adm2-row.on{border-color:var(--c-gold);background:linear-gradient(180deg,rgba(212,175,55,.13),rgba(212,175,55,.03))}
+#admin-host .adm2-row.vide{opacity:.62}
+#admin-host .adm2-row.vide:hover,#admin-host .adm2-row.vide.on{opacity:1}
+#admin-host .adm2-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px -2px rgba(0,0,0,.6)!important}
+#admin-host .adm2-av img{width:100%;height:100%;object-fit:cover}
+#admin-host .adm2-av b{color:#1a1206;font-size:13px;font-weight:800}
+#admin-host .adm2-av.lg{width:64px;height:64px}#admin-host .adm2-av.lg b{font-size:20px}
+#admin-host .adm2-id{display:flex;flex-direction:column;min-width:0}
+#admin-host .adm2-id b{font-size:14px;font-weight:600;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-host .adm2-id small{font-size:11.5px;color:var(--c-mute);font-family:var(--c-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-host .adm2-c b{font-family:var(--c-mono);font-size:14px;color:var(--c-ink)}
+#admin-host .adm2-etats{display:flex;gap:5px}
+#admin-host .adm2-etats i{font-style:normal;min-width:30px;height:24px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--c-mono)}
+#admin-host .adm2-etats .a{background:var(--c-blue-s);color:var(--c-blue)}
+#admin-host .adm2-etats .p{background:var(--c-green-s);color:var(--c-green)}
+#admin-host .adm2-etats .x{background:var(--c-red-s);color:var(--c-red)}
+#admin-host .adm2-net{font:600 14px var(--c-mono);color:var(--c-body);text-align:right}
+#admin-host .adm2-net.plus{color:var(--c-green)}#admin-host .adm2-net.moins{color:var(--c-red)}
+#admin-host .adm2-th>span:nth-child(6){text-align:right}
+#admin-host .adm2-esp{display:flex;gap:5px;flex-wrap:wrap}
+#admin-host .adm2-esp i{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--c-gold-s);color:var(--c-gold-l);border:1px solid rgba(212,175,55,.3)}
+#admin-host .adm2-chev{width:14px;height:14px;color:var(--c-mute)}
+#admin-host .adm2-row.on .adm2-chev{transform:rotate(90deg);color:var(--c-gold-l)}
+#admin-host .adm2-fh{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+#admin-host .adm2-fh h3{margin:0;font-size:20px;font-weight:700;color:var(--c-ink)}
+#admin-host .adm2-fh small{color:var(--c-mute);font-family:var(--c-mono);font-size:12px}
+#admin-host .adm2-fa{margin-left:auto}
+#admin-host .adm2-fiche{border-color:rgba(212,175,55,.35)!important}
+#admin-host .adm2-gt td.adm2-moins{color:var(--c-red)}
+#admin-host .adm2-gt td{white-space:nowrap}
+#admin-host .adm2-brut{margin-top:20px}
+#admin-host .adm2-brut pre{margin:12px 0 0;max-height:420px;overflow:auto;padding:14px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);color:#cfd6cf;font:12px/1.5 var(--c-mono)}
+#admin-host .cpf-adm-alert{margin:10px 0 0}
+@media (max-width:1100px){
+  #admin-host .adm2-th{display:none}
+  #admin-host .adm2-row{grid-template-columns:40px 1fr auto;grid-template-areas:"av id net" "av etats etats";row-gap:6px}
+  #admin-host .adm2-row>.adm2-av{grid-area:av}#admin-host .adm2-row>.adm2-id{grid-area:id}#admin-host .adm2-row>.adm2-net{grid-area:net}
+  #admin-host .adm2-row>.adm2-etats{grid-area:etats}
+  #admin-host .adm2-row>.adm2-c,#admin-host .adm2-row>.adm2-esp,#admin-host .adm2-row>.adm2-chev{display:none}
+}
+#admin-host .adm-card-wrap{display:flex;flex-direction:column;gap:8px}
+#admin-host .adm-card-open,#admin-host .adm-card-del{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;height:38px;padding:0 14px;border-radius:999px;
+  font:600 13px var(--c-sans);transition:background .15s,border-color .15s}
+#admin-host .adm-card-open{color:var(--c-ink);border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(20,20,23,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+#admin-host .adm-card-open:hover{border-color:rgba(212,175,55,.5)}
+#admin-host .adm-card-del{color:var(--c-red);border:1px solid rgba(242,85,90,.35);background:linear-gradient(180deg,rgba(242,85,90,.08),rgba(242,85,90,.02))}
+#admin-host .adm-card-del:hover{background:rgba(242,85,90,.16)}
+#admin-host :is(.adm-card-open,.adm-card-del):focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#admin-host .cpf-search input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:24px!important;min-height:0!important;margin:0!important;
+  color:var(--c-ink)!important;font:13px var(--c-sans)!important;outline:none!important;border-radius:0!important}
+@media (max-width:620px){#admin-host .adm2-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #admin-host .adm2-kpi .kpi-val{font-size:24px!important}#admin-host .adm2-bar .cpf-sort{overflow-x:auto;max-width:100%}}
 </style>
 <!--/CPF-->
 </head>
@@ -19988,7 +20058,7 @@ function appliquerAccesAdmin(){
   if(sep)sep.style.display=ok?'':'none';
   if(!ok&&currentView==='admin')switchView('home');
 }
-var adminListe=null, adminOuvert=null, adminErreur='';
+var adminListe=null, adminOuvert=null, adminErreur='', adminPublic={}, adminQ='', adminTri='nom', adminBrut=false;
 /* La liste de tous les documents `users`. Un `getDocs` sur la collection
    entiere : c'est exactement l'operation qu'une regle mal posee refuse, et
    c'est voulu — mieux vaut un ecran qui echoue clairement qu'un serveur qui
@@ -20000,6 +20070,8 @@ async function adminCharger(){
   try{
     const { collection, getDocs } = window.fbFns;
     const snap=await getDocs(collection(window.fbDb,'users'));
+    // Les profils publics donnent un pseudo et une photo aux comptes sans e-mail enregistré.
+    try{const sp=await getDocs(collection(window.fbDb,'public'));adminPublic={};sp.forEach(function(x){adminPublic[x.id]=x.data()||{}})}catch(_){adminPublic={}}
     const l=[];
     snap.forEach(function(doc){l.push({uid:doc.id,data:doc.data()})});
     l.sort(function(a,b){
@@ -20013,7 +20085,8 @@ async function adminCharger(){
   }
   renderAdmin();
 }
-function adminOuvrir(uid){adminOuvert=uid;renderAdmin()}
+function adminOuvrir(uid){adminOuvert=adminOuvert===uid?null:uid;adminBrut=false;renderAdmin();
+  if(adminOuvert){const f=document.getElementById('adm2-fiche');if(f)window.scrollTo({top:f.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})}}
 /* ═══ VUE LECTURE SEULE — explorer un compte comme s'il était le tien ═══
    Une carte ne dit pas tout : les journées, le carnet de trades importé,
    les notes, les plages horaires ne vivent que dans la fiche complète du
@@ -20100,17 +20173,26 @@ function adminResumeCompte(d){
           net:totPay-totDep,before30:!!(d.before30&&Array.isArray(d.before30.moves)&&d.before30.moves.length),
           cycles:(d.cycles&&Array.isArray(d.cycles.liste))?d.cycles.liste.length:0};
 }
+/* Le nom d'un compte : son e-mail, sinon son pseudo de la Communauté. */
+function adminIdentite(u){
+  const P=adminPublic[u.uid]||{}, mail=u.data.__email||'', ps=(u.data.social&&u.data.social.pseudo)||(P.prive?'':P.pseudo)||'';
+  return {nom:mail||ps||'Compte sans e-mail', sous:mail&&ps?ps+' · '+u.uid:u.uid, av:P.av||'', initiales:String(mail||ps||'?').replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'?', anonyme:!mail&&!ps};
+}
+function adminAvatar(I,grand){
+  return '<span class="adm2-av'+(grand?' lg':'')+'">'+(I.av?'<img src="'+esc(I.av)+'" alt="">':'<b>'+esc(I.initiales)+'</b>')+'</span>';
+}
 function adminLigneCompte(u){
-  const R=adminResumeCompte(u.data);
-  const nom=u.data.__email||u.uid;
-  return '<tr class="'+(adminOuvert===u.uid?'on':'')+'" onclick="adminOuvrir(\''+u.uid+'\')">'
-    +'<td class="g">'+esc(nom)+'<u>'+esc(u.uid)+'</u></td>'
-    +'<td>'+R.n+'</td>'
-    +'<td>'+R.actifs+' / '+R.passes+' / '+R.crames+'</td>'
-    +'<td>'+R.payouts+'</td>'
-    +'<td class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</td>'
-    +'<td class="g tv-mu">'+(R.before30?'Before 30 · ':'')+(R.cycles>1?R.cycles+' cycles':'')+'</td>'
-    +'</tr>';
+  const R=adminResumeCompte(u.data), I=adminIdentite(u);
+  return '<button type="button" class="adm2-row'+(adminOuvert===u.uid?' on':'')+(R.n?'':' vide')+'" onclick="adminOuvrir(\''+esc(u.uid)+'\')">'
+    +adminAvatar(I)
+    +'<span class="adm2-id"><b>'+esc(I.nom)+'</b><small>'+esc(I.sous)+'</small></span>'
+    +'<span class="adm2-c" data-l="Comptes"><b>'+R.n+'</b></span>'
+    +'<span class="adm2-etats" data-l="Actifs · passés · cramés"><i class="a" data-tip="Actifs">'+R.actifs+'</i><i class="p" data-tip="Passés">'+R.passes+'</i><i class="x" data-tip="Cramés">'+R.crames+'</i></span>'
+    +'<span class="adm2-c" data-l="Payouts"><b>'+R.payouts+'</b></span>'
+    +'<span class="adm2-net '+(R.net>0?'plus':R.net<0?'moins':'')+'" data-l="Net réel">'+money(R.net)+'</span>'
+    +'<span class="adm2-esp">'+(R.before30?'<i>Before 30</i>':'')+(R.cycles>1?'<i>'+R.cycles+' cycles</i>':'')+'</span>'
+    +'<svg class="adm2-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>'
+    +'</button>';
 }
 /* Une carte de compte, telle qu'elle apparaît sur le tableau de bord —
    même composant, même graphique d'équité. Elle est ensuite désarmée :
@@ -20149,10 +20231,10 @@ function adminCarteHTML(uid,name,data,phase){
   return '<div class="adm-card-wrap">'+html
     +'<button type="button" class="adm-card-open" '
       +'onclick="adminOuvrirCompte(\''+esc(uid)+'\',\''+esc(name)+'\')">'
-      +'↗ Détails complets — journées, carnet de trades, notes</button>'
+      +'Ouvrir la fiche complète</button>'
     +'<button type="button" class="adm-card-del" '
       +'onclick="adminSupprimerCompte(\''+esc(uid)+'\',\''+esc(name)+'\')">'
-      +'🗑 Supprimer ce compte</button></div>';
+      +'Supprimer ce compte</button></div>';
 }
 /* Suppression reelle, celle-la — contrairement a la vue lecture seule, un
    clic ici ecrit pour de vrai dans le document Firestore de l'utilisateur
@@ -20164,7 +20246,7 @@ async function adminSupprimerCompte(uid,name){
   const u=(adminListe||[]).find(function(x){return x.uid===uid});
   if(!u||!u.data.accounts||!u.data.accounts[name])return;
   const qui=u.data.__email||u.uid;
-  if(!confirm('Supprimer definitivement le compte "'+name+'" de '+qui+' ?\nCette action est irreversible.'))return;
+  if(!await cpfDialogue({titre:'Supprimer le compte « '+name+' » ?',texte:'Il sera retiré définitivement des données de '+qui+'. Cette action est irréversible.',ok:'Supprimer définitivement',danger:true}))return;
   try{
     const { doc, setDoc } = window.fbFns;
     const copie=JSON.parse(JSON.stringify(u.data));
@@ -20173,7 +20255,7 @@ async function adminSupprimerCompte(uid,name){
     u.data=copie;
     renderAdmin();
   }catch(e){
-    alert('Suppression impossible : '+((e&&e.message)||'erreur inconnue'));
+    cpfDialogue({titre:'Suppression impossible',texte:(e&&e.message)||'Erreur inconnue.',ok:'Fermer',seul:true});
   }
 }
 /* Les cartes d'un utilisateur, groupées comme sur son propre tableau de
@@ -20203,66 +20285,93 @@ function adminDepensesHTML(d){
   const deps=(d.accounting&&d.accounting.expenses)||[];
   if(!deps.length)return '<div class="tv-mu" style="padding:6px 0">Aucune dépense enregistrée</div>';
   const tri=deps.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
-  return '<table class="tv-t"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Commentaire</th><th>Montant</th></tr></thead><tbody>'
+  return '<div class="cpf-gt adm2-gt"><table><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Commentaire</th><th>Montant</th></tr></thead><tbody>'
     +tri.map(function(r){
       return '<tr><td>'+esc(r.date||'—')+'</td>'
         +'<td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td>'
         +'<td class="tv-mu">'+esc(r.comment||'—')+'</td>'
-        +'<td class="neg">'+money(Number(r.price)||0)+'</td></tr>';
+        +'<td class="adm2-moins">'+money(Number(r.price)||0)+'</td></tr>';
     }).join('')
-    +'</tbody></table>';
+    +'</tbody></table></div>';
 }
 function adminFicheHTML(u){
-  const d=u.data, R=adminResumeCompte(d);
-  return '<div class="adm-fiche">'
-    +'<div class="adm-fiche-hd">'
-      +'<div><b>'+esc(d.__email||u.uid)+'</b><span class="tv-mu">'+esc(u.uid)+'</span></div>'
-      +'<button type="button" onclick="adminFermer()">✗ Fermer</button>'
-    +'</div>'
-    +'<div class="tv-grid">'
-      +'<div class="tv-g"><b>Comptes</b><s>'+R.n+'</s></div>'
-      +'<div class="tv-g"><b>Actifs / passés / cramés</b><s>'+R.actifs+' / '+R.passes+' / '+R.crames+'</s></div>'
-      +'<div class="tv-g"><b>Payouts encaissés</b><s class="pos">'+money(R.totPay)+'</s><u>'+R.payouts+' versement'+(R.payouts>1?'s':'')+'</u></div>'
-      +'<div class="tv-g"><b>Dépenses</b><s class="neg">'+money(R.totDep)+'</s><u>'+R.depenses+' ligne'+(R.depenses>1?'s':'')+'</u></div>'
-      +'<div class="tv-g"><b>Net réel</b><s class="'+(R.net>=0?'pos':'neg')+'">'+money(R.net)+'</s></div>'
-      +'<div class="tv-g"><b>Before 30</b><s>'+(R.before30?'Oui':'Non')+'</s></div>'
+  const d=u.data, R=adminResumeCompte(d), I=adminIdentite(u);
+  const kpi=function(l,v,sub,cls){return '<div class="kpi"><div class="kpi-lbl">'+l+'</div><div class="kpi-val '+(cls||'')+'">'+v+'</div>'+(sub?'<div class="kpi-sub">'+sub+'</div>':'')+'</div>'};
+  return '<section class="settings-section pf-sec adm2-fiche" id="adm2-fiche" data-casse="non">'
+    +'<div class="adm2-fh">'+adminAvatar(I,true)
+      +'<div><h3>'+esc(I.nom)+'</h3><small>'+esc(I.sous)+'</small></div>'
+      +'<div class="adm2-fa"><button type="button" class="settings-btn" onclick="adminFermer()">Fermer</button></div></div>'
+    +'<div class="kpi-grid adm2-kpi">'
+      +kpi('Comptes',R.n,R.actifs+' actifs · '+R.passes+' passés · '+R.crames+' cramés')
+      +kpi('Payouts encaissés',money(R.totPay),R.payouts+' versement'+(R.payouts>1?'s':''),'green')
+      +kpi('Dépenses',money(R.totDep),R.depenses+' ligne'+(R.depenses>1?'s':''),'red')
+      +kpi('Net réel',money(R.net),R.net>=0?'Payouts moins dépenses':'Dépenses au-dessus des payouts',R.net>=0?'green':'red')
+      +kpi('Before 30',R.before30?'Oui':'Non',R.cycles>1?R.cycles+' cycles':'')
     +'</div>'
     +adminCartesHTML(d,u.uid)
-    +'<div class="section-title" style="margin-top:26px">Historique Dépenses</div>'
+    +'<div class="section-title" style="margin-top:26px">Historique des dépenses</div>'
     +adminDepensesHTML(d)
-    +'<details class="adm-brut"><summary>Données brutes (JSON) — pour le support</summary>'
-    +'<pre>'+esc(JSON.stringify(d,null,2))+'</pre></details>'
-    +'</div>';
+    +'<div class="adm2-brut"><button type="button" class="settings-btn" onclick="adminBrut=!adminBrut;renderAdmin()">'+(adminBrut?'Masquer':'Afficher')+' les données brutes (JSON)</button>'
+    +(adminBrut?'<pre>'+esc(JSON.stringify(d,null,2))+'</pre>':'')+'</div>'
+    +'</section>';
 }
+function adminFiltrer(L){
+  const q=adminQ.trim().toLowerCase();
+  const r=L.filter(function(u){if(!q)return true;const I=adminIdentite(u);return (I.nom+' '+I.sous).toLowerCase().indexOf(q)>=0});
+  const cle={nom:function(u){return adminIdentite(u).anonyme?'~'+u.uid:adminIdentite(u).nom.toLowerCase()},
+    comptes:function(u){return -adminResumeCompte(u.data).n},net:function(u){return adminResumeCompte(u.data).net},
+    payouts:function(u){return -adminResumeCompte(u.data).payouts}}[adminTri];
+  return r.sort(function(a,b){const x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
+}
+var adminQT=0;
+function adminChercher(v){adminQ=v;clearTimeout(adminQT);adminQT=setTimeout(function(){
+  const a=document.activeElement,pos=a&&a.selectionStart;renderAdmin();
+  const i=document.getElementById('adm2-q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}
+},160)}
 function renderAdmin(){
   const host=document.getElementById('admin-host');
   if(!host)return;
   if(!adminAutorise()){host.innerHTML='';return}
+  host.classList.add('cpf-zone');
   if(adminErreur){
-    host.innerHTML='<div class="adm-err">'
-      +(adminErreur==='permission-denied'
-        ? '<b>Accès refusé par Firestore.</b> La règle de sécurité qui autorise cet email à '
-          +'lire tous les documents n’est pas encore posée dans la console Firebase — c’est '
-          +'elle, et elle seule, qui protège vraiment les données des autres utilisateurs.'
-        : '<b>Erreur :</b> '+esc(adminErreur))
-      +'<button type="button" onclick="adminCharger()">Réessayer</button></div>';
+    host.innerHTML='<section class="settings-section pf-sec" data-casse="non"><div class="settings-section-title">Tous les comptes</div>'
+      +'<div class="cpf-adm-alert bad">'+(adminErreur==='permission-denied'
+        ? '<b>Accès refusé par Firestore.</b> La règle qui autorise les admins à lire tous les documents n’est pas encore posée dans la console Firebase : c’est elle, et elle seule, qui protège vraiment les données des autres membres.'
+        : '<b>Erreur :</b> '+esc(adminErreur))+'</div>'
+      +'<div class="pf-pied"><button type="button" class="settings-btn settings-btn-primary" onclick="adminCharger()">Réessayer</button></div></section>';
     return;
   }
   if(!adminListe){
-    host.innerHTML='<div class="adm-vide">'
-      +'<button type="button" class="ledger-btn" onclick="adminCharger()">Charger tous les comptes</button>'
-      +'<span class="tv-mu">Rien n’est chargé tant que tu ne le demandes pas.</span></div>';
+    host.innerHTML='<section class="settings-section pf-sec adm2-vide" data-casse="non"><div class="settings-section-title">Tous les comptes</div>'
+      +'<p class="cpf-adm-n">Rien n’est chargé tant que tu ne le demandes pas : les données des membres ne quittent Firestore qu’à ta demande.</p>'
+      +'<div class="pf-pied"><button type="button" class="settings-btn settings-btn-primary" onclick="adminCharger()">Charger tous les comptes</button></div></section>';
     return;
   }
-  const detail=adminOuvert?adminListe.find(function(u){return u.uid===adminOuvert}):null;
-  host.innerHTML='<div class="st-leg">'+adminListe.length+' compte'+(adminListe.length>1?'s':'')
-      +' inscrit'+(adminListe.length>1?'s':'')+' · lecture seule, rien ici n’écrit jamais dans un autre compte.'
-      +' <button type="button" class="cyc-go" onclick="adminCharger()" style="margin-left:8px">↻ Recharger</button></div>'
-    +'<div class="ledger"><div class="ledger-scroll"><table class="tv-t">'
-    +'<thead><tr><th class="g">Compte</th><th>Comptes</th><th>Actifs/passés/cramés</th>'
-      +'<th>Payouts</th><th>Net réel</th><th class="g">Autres espaces</th></tr></thead>'
-    +'<tbody>'+adminListe.map(adminLigneCompte).join('')+'</tbody></table></div></div>'
-    +(detail?adminFicheHTML(detail):'');
+  const L=adminListe, T=L.map(function(u){return adminResumeCompte(u.data)});
+  const somme=function(k){return T.reduce(function(s,r){return s+r[k]},0)};
+  const actifsU=T.filter(function(r){return r.n>0}).length, net=somme('net');
+  const kpi=function(l,v,sub,cls){return '<div class="kpi"><div class="kpi-lbl">'+l+'</div><div class="kpi-val '+(cls||'')+'">'+v+'</div><div class="kpi-sub">'+sub+'</div></div>'};
+  const detail=adminOuvert?L.find(function(u){return u.uid===adminOuvert}):null;
+  const vus=adminFiltrer(L.slice());
+  const tris=[['nom','Nom'],['comptes','Comptes'],['payouts','Payouts'],['net','Net']];
+  host.innerHTML='<section class="settings-section pf-sec" data-casse="non"><div class="settings-section-title">Tous les comptes</div>'
+      +'<p class="cpf-adm-n">Lecture seule : rien ici n’écrit dans le compte d’un membre, sauf la suppression d’un compte de trading, toujours confirmée.</p>'
+      +'<div class="kpi-grid adm2-kpi">'
+        +kpi('Inscrits',L.length,actifsU+' avec des comptes de trading')
+        +kpi('Comptes de trading',somme('n'),somme('actifs')+' actifs · '+somme('passes')+' passés · '+somme('crames')+' cramés')
+        +kpi('Payouts',somme('payouts'),money(somme('totPay'))+' encaissés','green')
+        +kpi('Net cumulé',money(net),'Payouts moins dépenses, tous membres',net>=0?'green':'red')
+      +'</div>'
+      +'<div class="adm2-bar"><label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>'
+        +'<input type="text" id="adm2-q" placeholder="Chercher un membre…" value="'+esc(adminQ)+'" oninput="adminChercher(this.value)" autocomplete="off" spellcheck="false" aria-label="Chercher un membre"></label>'
+        +'<div class="cpf-sort"><span>Trier par</span>'+tris.map(function(t){return '<button type="button" class="'+(adminTri===t[0]?'on':'')+'" onclick="adminTri=\''+t[0]+'\';renderAdmin()">'+t[1]+'</button>'}).join('')+'</div>'
+        +'<button type="button" class="settings-btn" onclick="adminCharger()">↻ Recharger</button></div>'
+    +'</section>'
+    +(detail?adminFicheHTML(detail):'')
+    +'<section class="settings-section pf-sec adm2-liste" data-casse="non"><div class="settings-section-title">Membres <span class="adm2-nb">'+vus.length+(vus.length!==L.length?' / '+L.length:'')+'</span></div>'
+      +'<div class="adm2-th"><span></span><span>Membre</span><span>Comptes</span><span>Actifs · passés · cramés</span><span>Payouts</span><span>Net réel</span><span>Espaces</span><span></span></div>'
+      +(vus.length?vus.map(adminLigneCompte).join(''):'<p class="cpf-adm-n">Aucun membre ne correspond à « '+esc(adminQ)+' ».</p>')
+    +'</section>';
 }
 
 /* ═══ COMMUNAUTÉ — profils publics, classement, fil de graphiques ═══

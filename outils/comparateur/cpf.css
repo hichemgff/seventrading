@@ -706,3 +706,73 @@ html.cpf-bloque body{overflow:hidden}
   .cpf-zone .cpf-adm-secs button{flex:0 0 auto}
   .cpf-zone .cpf-adm-tete .cpf-adm-edh>.cpf-adm-acts{margin:0}
 }
+
+/* ═══ ADMIN → TOUS LES COMPTES (renderAdmin) : mêmes cartes, tuiles KPI et lignes en verre ═══ */
+#admin-host .settings-section{margin-bottom:14px}
+#admin-host .adm2-kpi{margin:14px 0 0}
+#admin-host .adm2-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+#admin-host .adm2-bar .cpf-search{flex:1;min-width:220px;height:40px}
+#admin-host .adm2-bar .cpf-search input{width:100%!important}
+#admin-host .adm2-bar .cpf-sort{margin-left:0}
+#admin-host .adm2-nb{font-weight:500;color:var(--c-mute);font-size:13px;margin-left:6px;font-family:var(--c-mono)}
+#admin-host .adm2-th,#admin-host .adm2-row{display:grid;grid-template-columns:40px minmax(220px,1.8fr) 80px 170px 80px 120px minmax(90px,1fr) 18px;gap:12px;align-items:center}
+#admin-host .adm2-th{padding:0 14px 8px;color:var(--c-mute);font-size:12px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:6px}
+#admin-host .adm2-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(220px,1.8fr) 80px 170px 80px 120px minmax(90px,1fr) 18px;gap:12px;align-items:center;
+  width:100%;padding:10px 14px;margin:0 0 6px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;transition:border-color .15s,background .15s,transform .15s}
+#admin-host .adm2-row:hover{border-color:rgba(212,175,55,.32);background:linear-gradient(180deg,rgba(212,175,55,.07),rgba(255,255,255,.012))}
+#admin-host .adm2-row:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#admin-host .adm2-row.on{border-color:var(--c-gold);background:linear-gradient(180deg,rgba(212,175,55,.13),rgba(212,175,55,.03))}
+#admin-host .adm2-row.vide{opacity:.62}
+#admin-host .adm2-row.vide:hover,#admin-host .adm2-row.vide.on{opacity:1}
+#admin-host .adm2-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px -2px rgba(0,0,0,.6)!important}
+#admin-host .adm2-av img{width:100%;height:100%;object-fit:cover}
+#admin-host .adm2-av b{color:#1a1206;font-size:13px;font-weight:800}
+#admin-host .adm2-av.lg{width:64px;height:64px}#admin-host .adm2-av.lg b{font-size:20px}
+#admin-host .adm2-id{display:flex;flex-direction:column;min-width:0}
+#admin-host .adm2-id b{font-size:14px;font-weight:600;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-host .adm2-id small{font-size:11.5px;color:var(--c-mute);font-family:var(--c-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#admin-host .adm2-c b{font-family:var(--c-mono);font-size:14px;color:var(--c-ink)}
+#admin-host .adm2-etats{display:flex;gap:5px}
+#admin-host .adm2-etats i{font-style:normal;min-width:30px;height:24px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:600 12px var(--c-mono)}
+#admin-host .adm2-etats .a{background:var(--c-blue-s);color:var(--c-blue)}
+#admin-host .adm2-etats .p{background:var(--c-green-s);color:var(--c-green)}
+#admin-host .adm2-etats .x{background:var(--c-red-s);color:var(--c-red)}
+#admin-host .adm2-net{font:600 14px var(--c-mono);color:var(--c-body);text-align:right}
+#admin-host .adm2-net.plus{color:var(--c-green)}#admin-host .adm2-net.moins{color:var(--c-red)}
+#admin-host .adm2-th>span:nth-child(6){text-align:right}
+#admin-host .adm2-esp{display:flex;gap:5px;flex-wrap:wrap}
+#admin-host .adm2-esp i{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--c-gold-s);color:var(--c-gold-l);border:1px solid rgba(212,175,55,.3)}
+#admin-host .adm2-chev{width:14px;height:14px;color:var(--c-mute)}
+#admin-host .adm2-row.on .adm2-chev{transform:rotate(90deg);color:var(--c-gold-l)}
+#admin-host .adm2-fh{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+#admin-host .adm2-fh h3{margin:0;font-size:20px;font-weight:700;color:var(--c-ink)}
+#admin-host .adm2-fh small{color:var(--c-mute);font-family:var(--c-mono);font-size:12px}
+#admin-host .adm2-fa{margin-left:auto}
+#admin-host .adm2-fiche{border-color:rgba(212,175,55,.35)!important}
+#admin-host .adm2-gt td.adm2-moins{color:var(--c-red)}
+#admin-host .adm2-gt td{white-space:nowrap}
+#admin-host .adm2-brut{margin-top:20px}
+#admin-host .adm2-brut pre{margin:12px 0 0;max-height:420px;overflow:auto;padding:14px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);color:#cfd6cf;font:12px/1.5 var(--c-mono)}
+#admin-host .cpf-adm-alert{margin:10px 0 0}
+@media (max-width:1100px){
+  #admin-host .adm2-th{display:none}
+  #admin-host .adm2-row{grid-template-columns:40px 1fr auto;grid-template-areas:"av id net" "av etats etats";row-gap:6px}
+  #admin-host .adm2-row>.adm2-av{grid-area:av}#admin-host .adm2-row>.adm2-id{grid-area:id}#admin-host .adm2-row>.adm2-net{grid-area:net}
+  #admin-host .adm2-row>.adm2-etats{grid-area:etats}
+  #admin-host .adm2-row>.adm2-c,#admin-host .adm2-row>.adm2-esp,#admin-host .adm2-row>.adm2-chev{display:none}
+}
+#admin-host .adm-card-wrap{display:flex;flex-direction:column;gap:8px}
+#admin-host .adm-card-open,#admin-host .adm-card-del{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;height:38px;padding:0 14px;border-radius:999px;
+  font:600 13px var(--c-sans);transition:background .15s,border-color .15s}
+#admin-host .adm-card-open{color:var(--c-ink);border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(20,20,23,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+#admin-host .adm-card-open:hover{border-color:rgba(212,175,55,.5)}
+#admin-host .adm-card-del{color:var(--c-red);border:1px solid rgba(242,85,90,.35);background:linear-gradient(180deg,rgba(242,85,90,.08),rgba(242,85,90,.02))}
+#admin-host .adm-card-del:hover{background:rgba(242,85,90,.16)}
+#admin-host :is(.adm-card-open,.adm-card-del):focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
+#admin-host .cpf-search input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:24px!important;min-height:0!important;margin:0!important;
+  color:var(--c-ink)!important;font:13px var(--c-sans)!important;outline:none!important;border-radius:0!important}
+@media (max-width:620px){#admin-host .adm2-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #admin-host .adm2-kpi .kpi-val{font-size:24px!important}#admin-host .adm2-bar .cpf-sort{overflow-x:auto;max-width:100%}}
