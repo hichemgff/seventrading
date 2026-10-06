@@ -13,8 +13,10 @@ var CPF_PF_LIENS={TAKEPROFITTRADER:['tpt','profit-trader'],LUCID:['lucid','flex-
   TOPSTEPSTANDARD:['topstep','standard'],TOPSTEPSANSACTIV:['topstep','topstep'],
   TRADEDAYQUICK:['tradeday','quickpay-intraday'],TRADEDAYFAST:['tradeday','fastpass-eod'],
   APEXSTANDARD:['apex','intraday'],APEXSANSACTIV:['apex','intraday-sans-activation']};
-// Les enseignes qui vendent leurs évaluations au mois.
-var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1};
+// Les enseignes qui vendent leurs évaluations au mois (Phidias : sauf les formules « OTP »,
+// paiement unique). Le membre corrige d'un geste (« Prix mensuel ») dans le catalogue.
+var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1,mff:1,ffn:1,alpha:1,phidias:1};
+function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):!!CPF_PF_MENSUEL[f]}
 
 function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
 var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify'};
@@ -48,6 +50,41 @@ function cpfPfNote(g){
   return 'Prix du comparateur : formule '+r.p.nom+' chez '+r.f.nom+(t?(t.code?', code '+t.code:', remise')+(t.remise?' ('+t.remise+')':'')+' déjà déduite'+(t.code?'':' (code à venir)'):', prix public')+'.';
 }
 
+/* Toutes les formules d'évaluation du comparateur ont leur gamme au catalogue.
+   Celles qui manquent s'y ajoutent, rangées sous la carte de leur firme (la
+   firme absente prend une carte à son nom), sauf celles que le membre a
+   retirées ou déliées : leur clé « firme/formule » est dans data.catalogueRetires. */
+function cpfPfCompleter(data){
+  var cat=data.catalogue, ret=Array.isArray(data.catalogueRetires)?data.catalogueRetires:[];
+  var pris={}, nomDe={};
+  Object.keys(cat).forEach(function(k){
+    var g=cat[k], c=g.cpf;
+    if(c&&c.f){pris[c.f+'/'+c.p]=1;if(!nomDe[c.f])nomDe[c.f]=g.nom;return}
+    // Une gamme d'origine déliée garde sa place : on ne la double pas.
+    var d=CPF_PF_LIENS[k]; if(d)pris[d[0]+'/'+d[1]]=1;
+  });
+  Object.keys(cat).forEach(function(k){
+    var g=cat[k]; if(g.cpf&&g.cpf.f)return;
+    var f=cpfPfTrouver(g.nom); if(f&&!nomDe[f.id])nomDe[f.id]=g.nom;
+  });
+  cpfFirmes().forEach(function(f){
+    (f.evals||[]).forEach(function(p){
+      var cle=f.id+'/'+p.id;
+      if(pris[cle]||ret.indexOf(cle)>=0)return;
+      if(!(p.tailles||[]).some(function(t){return t.t&&cpfPrix(t)!=null}))return;
+      var k=('CPF'+f.id+p.id).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
+      if(!nomDe[f.id])nomDe[f.id]=f.nom;
+      cat[k]={nom:nomDe[f.id],gamme:p.nom,recurrent:cpfPfMensuel(f.id,p.id),remise:0,tva:0,note:'',offres:[],cpf:{f:f.id,p:p.id}};
+      pris[cle]=1;
+    });
+  });
+}
+/* Le rang d'une gamme sur la carte de sa firme : l'ordre des formules du comparateur. */
+function cpfPfRang(g){
+  var r=cpfPfPlan(g&&g.cpf); if(!r)return 999;
+  var i=(r.f.evals||[]).indexOf(r.p); return i<0?998:i;
+}
+
 /* Recopie les prix du comparateur dans les gammes reliées. Ne touche qu'à la mémoire :
    la prochaine sauvegarde du membre emportera les prix du jour. */
 function cpfPfSync(data){
@@ -57,7 +94,12 @@ function cpfPfSync(data){
   Object.keys(data.catalogue).forEach(function(k){
     var g=data.catalogue[k];
     if(g.cpf===undefined){var d=CPF_PF_LIENS[k];g.cpf=d?{f:d[0],p:d[1]}:false}
+  });
+  cpfPfCompleter(data);
+  Object.keys(data.catalogue).forEach(function(k){
+    var g=data.catalogue[k];
     var r=cpfPfPlan(g.cpf); if(!r)return;
+    g.gamme=r.p.nom;   // le nom de la formule au comparateur : le même partout
     var anc=g.offres||[], vus={};
     var nouv=(r.p.tailles||[]).filter(function(t){return t.t&&cpfPrix(t)!=null}).map(function(t){
       var o=anc.find(function(x){return x.taille===Number(t.t)&&!vus[x.id]})||{id:uid(),prix5:0,reset:0};
@@ -111,7 +153,8 @@ async function cpfPfAjouter(){
     var nom=r.f.nom;
     Object.keys(cat).some(function(x){var c=cat[x].cpf;if((c&&c.f===l.f)||(!c&&(cpfPfTrouver(cat[x].nom)||{}).id===l.f)){nom=cat[x].nom;return true}});
     k=('CPF'+l.f+l.p).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
-    cat[k]={nom:nom,gamme:r.p.nom,recurrent:!!CPF_PF_MENSUEL[l.f],remise:0,tva:0,note:'',offres:[],cpf:{f:l.f,p:l.p}};
+    if(Array.isArray(d.catalogueRetires))d.catalogueRetires=d.catalogueRetires.filter(function(x){return x!==l.f+'/'+l.p});
+    cat[k]={nom:nom,gamme:r.p.nom,recurrent:cpfPfMensuel(l.f,l.p),remise:0,tva:0,note:'',offres:[],cpf:{f:l.f,p:l.p}};
     cpfPfSync(d);
     simSel[nom]={k:k,o:null};
   });
@@ -124,13 +167,32 @@ async function cpfPfRelier(k){
   var f=cpfPfTrouver(g.nom), F=f?[f]:cpfFirmes();
   var l=await cpfPfChoisir('Relier '+firmeNom(g)+' au comparateur','Les prix, l’activation et l’objectif viendront de la formule choisie ; tes resets et tarifs de pack sont gardés.',F);
   if(!l)return;
-  simPersist(function(d){d.catalogue[k].cpf={f:l.f,p:l.p};cpfPfSync(d)});
+  simPersist(function(d){
+    // La même formule, ajoutée d'office et jamais mise au panier, s'efface : pas de doublon.
+    Object.keys(d.catalogue).forEach(function(x){
+      var c=d.catalogue[x].cpf;
+      if(x===k||!c||c.f!==l.f||c.p!==l.p)return;
+      var auPanier=d.cycles.liste.some(function(cy){return cy.lignes.some(function(li){return li.firm===x})});
+      if(!auPanier)delete d.catalogue[x];
+    });
+    if(Array.isArray(d.catalogueRetires))d.catalogueRetires=d.catalogueRetires.filter(function(x){return x!==l.f+'/'+l.p});
+    d.catalogue[k].cpf={f:l.f,p:l.p};cpfPfSync(d);
+  });
 }
 /* Délier : les prix du jour restent, et redeviennent modifiables. */
 async function cpfPfDelier(k){
   var g=(getUserData().catalogue||{})[k]; if(!g)return;
   if(!await cpfDialogue({titre:'Ne plus suivre le comparateur ?',texte:'Les prix actuels de '+firmeNom(g)+' restent, mais ne se mettront plus à jour : tu les modifieras toi-même.',ok:'Délier'}))return;
-  simPersist(function(d){d.catalogue[k].cpf=false;if(!d.catalogue[k].note)d.catalogue[k].note=''});
+  simPersist(function(d){
+    var c=d.catalogue[k].cpf;
+    if(c&&c.f)cpfPfRetirer(d,c.f+'/'+c.p);
+    d.catalogue[k].cpf=false;if(!d.catalogue[k].note)d.catalogue[k].note='';
+  });
+}
+/* Une formule que le membre ne veut plus voir : elle ne reviendra pas d'elle-même. */
+function cpfPfRetirer(d,cle){
+  if(!Array.isArray(d.catalogueRetires))d.catalogueRetires=[];
+  if(d.catalogueRetires.indexOf(cle)<0)d.catalogueRetires.push(cle);
 }
 /* + Gamme personnelle : une firme absente du comparateur, prix saisis à la main. */
 async function cpfPfPerso(){

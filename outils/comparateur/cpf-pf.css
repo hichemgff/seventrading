@@ -55,3 +55,11 @@ html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;
 .sv-clubs span.logo{background:#0d0d0f!important;overflow:hidden}
 .sv-clubs span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
 .sv-clubs span.logo .jd-flogo img{padding:18%}
+/* Plus de trois types de compte : le rail des gammes devient une liste maison, à la même place. */
+html.v2 .pf2-gam.liste{position:relative;display:flex;align-items:center}
+html.v2 .pf2-gam.liste select.jd-sel:is(#jd-sel,.jd-sel),html.v2 .pf2-gam.liste select{flex:1;min-width:0;height:30px;min-height:30px;border-radius:9999px!important;border:0!important;
+  background-color:transparent!important;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23ededed' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 3px 10px -3px rgba(0,0,0,.75)!important;
+  font-size:12.5px!important;font-weight:500;color:var(--v-ink)!important;padding-left:14px!important;padding-right:118px!important;text-align:left}
+html.v2 .pf2-gam.liste em{position:absolute;right:36px;top:50%;transform:translateY(-50%);pointer-events:none;font-style:normal;
+  font-family:var(--v-sans);font-size:11px;color:var(--v-mute)}

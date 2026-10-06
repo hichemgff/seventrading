@@ -284,6 +284,14 @@ public, activation, objectif, perte max) via `cpfPfSync`, appelé par
 `ensureSimShape`. Le reset et le tarif de pack restent saisis par le membre.
 `cpf:false` = gamme déliée (prix à la main). Les gammes d'origine se relient
 seules (`CPF_PF_LIENS`). Logos des cartes = logos du comparateur.
+**Tout le comparateur y est** : chaque formule d'évaluation (prix connus) de
+chaque firme publiée a sa gamme reliée (`cpfPfCompleter`, appelé par
+`cpfPfSync`), rangée sous la carte de sa firme (une carte par firme, celles qui
+manquaient comprises), dans l'ordre du comparateur (`cpfPfRang`) et sous le nom
+de la formule. Une gamme retirée ou déliée ne revient pas
+(`data.catalogueRetires`, clés « firme/formule »). Au-delà de 3 types de compte,
+le rail des gammes devient une liste maison (`.pf2-gam.liste`). Facturation au
+mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
 
 ## Tests
@@ -308,6 +316,7 @@ node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buf
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
