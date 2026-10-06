@@ -8603,12 +8603,17 @@ html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9
   background:var(--v-surface,#0a0a0a);color:var(--v-ink,#ededed);font-family:var(--v-sans,inherit);font-size:14px}
 .lk-ed-l input:focus{outline:none;box-shadow:var(--v-ring,0 0 0 1px #D4AF37)}
 .lk-ed-liste{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto;padding-right:2px}
-.lk-ed-c{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--v-r-md,8px);
-  border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a);cursor:pointer}
+.lk-ed-c{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--v-r-md,8px);width:100%;text-align:left;
+  font:inherit;color:inherit;border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a);cursor:pointer}
+.lk-ed-c:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
 .lk-ed-c:hover{border-color:var(--v-line-2,rgba(255,255,255,.14))}
-.lk-ed-c:has(input:checked){border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-ed-c.on{border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-gold-soft,rgba(212,175,55,.12))}
 .lk-ed-c.pris{opacity:.5;cursor:not-allowed}
-.lk-ed-c input{width:16px;height:16px;accent-color:#D4AF37;flex:none}
+.lk-ed-box{width:18px;height:18px;flex:none;border-radius:5px;border:1.5px solid var(--v-line-3,rgba(255,255,255,.22));
+  background:transparent;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.lk-ed-c.on .lk-ed-box{background:linear-gradient(180deg,#F3DC8A,#D4AF37);border-color:#D4AF37}
+.lk-ed-c.on .lk-ed-box::after{content:'';width:9px;height:5px;border-left:2px solid #1a1405;border-bottom:2px solid #1a1405;
+  transform:translateY(-1px) rotate(-45deg)}
 .lk-ed-n{display:flex;flex-direction:column;min-width:0;flex:1}
 .lk-ed-n b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8785,6 +8790,17 @@ html.v2 .acc-rules-section .acc-rule.danger{border-color:rgba(242,85,90,.22)!imp
    du graphique et la rangée des séances restent réservées. */
 html.v2 .account-card .acc-chart-empty{box-sizing:border-box!important;height:214px!important;display:flex!important;align-items:center;justify-content:center}
 .account-card .progress-dots{min-height:8px}
+/* L'assistant : le choix du groupe, une liste maison. */
+.lk-wiz{display:flex;flex-direction:column;gap:6px}
+.lk-wiz-o{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:var(--v-r-md,8px);text-align:left;cursor:pointer;
+  font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-ink,#ededed);
+  background:var(--v-surface,#0a0a0a);border:1px solid var(--v-line-2,rgba(255,255,255,.14));transition:background .15s,border-color .15s}
+.lk-wiz-o:hover{border-color:var(--v-line-3,rgba(255,255,255,.22))}
+.lk-wiz-o:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+.lk-wiz-o i{width:16px;height:16px;flex:none;border-radius:50%;border:1.5px solid var(--v-line-3,rgba(255,255,255,.22));display:grid;place-items:center}
+.lk-wiz-o.on{border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-wiz-o.on i{border-color:#D4AF37}
+.lk-wiz-o.on i::after{content:'';width:8px;height:8px;border-radius:50%;background:#E9C75F}
 
 </style>
 <script>
@@ -12273,7 +12289,7 @@ function renderAccounts(){
         +b('filtre','tous','Tous',tous.length)+b('filtre','active','En cours',cpt.active)
         +b('filtre','passed','Validés',cpt.passed)+b('filtre','blown','Cramés',cpt.blown)
         +b('filtre','payout','Payout',cpt.payout)+'</div>'
-      +'<button type="button" class="lk-new" onclick="lkEditer()" title="Réunir des comptes tradés ensemble : un seul CSV, une seule note, un seul graphique">🔗 Lier des comptes</button>';
+      +'<button type="button" class="lk-new" onclick="lkEditer()" data-tip="Réunir des comptes tradés ensemble : un seul CSV, une seule note, un seul graphique">🔗 Lier des comptes</button>';
   }
 
   if(!filtered.length){
@@ -12570,17 +12586,26 @@ function wizLienHTML(){
   if(wizState.lien==='nouveau'&&n<2)wizState.lien='';
   if(wizState.lien&&wizState.lien!=='nouveau'&&!groupes.some(function(l){return l.id===wizState.lien}))wizState.lien='';
   if(n<2&&!groupes.length)return '';
-  const opt=function(v,t){return '<option value="'+esc(v)+'"'+(wizState.lien===v?' selected':'')+'>'+esc(t)+'</option>'};
+  const opt=function(v,t){
+    const on=wizState.lien===v;
+    return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" data-v="'+esc(v)+'" '
+      +'onclick="wizLienChoisir(this.dataset.v)"><i aria-hidden="true"></i><span>'+esc(t)+'</span></button>';
+  };
   return '<div class="wiz-label" style="margin-top:20px">🔗 Comptes linkés</div>'
-    +'<select class="wiz-in" id="wiz-lien" onchange="wizReadStep();renderWiz()">'
+    +'<div class="lk-wiz" id="wiz-lien" role="radiogroup" aria-label="Comptes linkés">'
       +opt('',n>1?'Ne pas lier ces comptes':'Ne pas lier ce compte')
       +(n>1?opt('nouveau','Lier les '+n+' comptes ensemble — nouveau groupe'):'')
       +groupes.map(function(l){return opt(l.id,'Ajouter '+(n>1?'les '+n+' comptes':'le compte')+' au groupe « '+l.nom+' » ('+l.comptes.length+')')}).join('')
-    +'</select>'
+    +'</div>'
     +(wizState.lien==='nouveau'?'<input class="wiz-in" type="text" id="wiz-lien-nom" maxlength="40" autocomplete="off" '
       +'style="margin-top:8px" value="'+esc(wizState.lienNom||'')+'" placeholder="Nom du groupe — ex. '
       +esc(((wizState.firm||'').replace('—','')+' '+(wizState.size?Math.round(wizState.size/1000)+'K':'')).trim()||'Apex 50K')+' × '+n+'"/>':'')
     +'<div class="wiz-hint">Des comptes tradés ensemble : un seul CSV, une seule note et un seul graphique pour tous.</div>';
+}
+function wizLienChoisir(v){
+  wizReadStep();
+  wizState.lien=v||'';
+  renderWiz();
 }
 function wizNomsHTML(){
   const n=wizState.n||1, base=(wizState.name||'').trim();
@@ -12685,8 +12710,7 @@ function wizReadStep(){
     wizState.firm=Bf?Bf.nom:f;
     wizState.name=val('wiz-name').trim();
     document.querySelectorAll('#wiz-noms input').forEach(i=>{wizState.noms[+i.dataset.i]=i.value.trim()});
-    const ls=document.getElementById('wiz-lien'), ln=document.getElementById('wiz-lien-nom');
-    if(ls)wizState.lien=ls.value;
+    const ln=document.getElementById('wiz-lien-nom');
     if(ln)wizState.lienNom=ln.value.trim();
   }
   if(wizStep===2){
@@ -29049,7 +29073,7 @@ function lkBlocHTML(l,noms,data){
       +'<b>'+esc(l.nom||'Comptes linkés')+'</b>'
       +'<span class="acc-grp-n">'+noms.length+'</span>'
       +'<span class="lk-ligne-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
-      +'<button type="button" class="lk-reg" onclick="lkReplier(\''+id+'\')" title="Remettre les cartes en pile">⤒ Regrouper</button>'
+      +'<button type="button" class="lk-reg" onclick="lkReplier(\''+id+'\')" data-tip="Remettre les cartes en pile">⤒ Regrouper</button>'
       +'<button type="button" class="lk-go" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
     +'</div>'
     +'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
@@ -29191,19 +29215,27 @@ function lkEditer(id){
     const coche=l&&l.comptes.indexOf(n)>=0;
     const st=a.state||'active';
     const pl=lkTotal(a,lkEdit.phase);
-    return '<label class="lk-ed-c'+(pris?' pris':'')+'">'
-      +'<input type="checkbox" value="'+esc(n)+'"'+(coche?' checked':'')+(pris?' disabled':'')+' onchange="lkEditMaj()"/>'
+    return '<button type="button" role="checkbox" aria-checked="'+!!coche+'" class="lk-ed-c'+(pris?' pris':'')+(coche?' on':'')+'" '
+      +'data-n="'+esc(n)+'"'+(pris?' aria-disabled="true"':'')+' onclick="lkEditBasculer(this)">'
+      +'<i class="lk-ed-box" aria-hidden="true"></i>'
       +'<span class="lk-ed-n"><b>'+esc(lkNom(n,data))+'</b>'
         +'<i>'+esc([a.propFirm&&a.propFirm!=='—'?a.propFirm:'',lkTaille(a),st==='active'?'':ACC_ETATS[st].replace(/s$/,'')].filter(Boolean).join(' · '))+'</i></span>'
       +(pris?'<em>déjà dans « '+esc(autre.nom)+' »</em>':'<span class="lk-ed-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>')
-      +'</label>';
+      +'</button>';
   }).join(''):'<div class="lk-vide">Aucun compte dans cette phase.</div>';
   lkEditMaj();
   document.getElementById('lk-overlay').classList.add('active');
   if(nom&&!l)setTimeout(function(){try{nom.focus()}catch(_){}},60);
 }
 function lkCoches(){
-  return Array.prototype.map.call(document.querySelectorAll('#lk-ed-liste input:checked'),function(i){return i.value});
+  return Array.prototype.map.call(document.querySelectorAll('#lk-ed-liste .lk-ed-c.on'),function(b){return b.dataset.n});
+}
+function lkEditBasculer(b){
+  if(b.classList.contains('pris'))return;
+  const on=!b.classList.contains('on');
+  b.classList.toggle('on',on);
+  b.setAttribute('aria-checked',String(on));
+  lkEditMaj();
 }
 /* Le nom proposé quand on n'en donne pas : la prop firm et la taille si
    elles sont communes, et le nombre de comptes. */
@@ -29254,8 +29286,11 @@ async function lkSupprimer(){
   if(!lkEdit||!lkEdit.id)return;
   const data=getUserData(), l=lkParId(lkEdit.id,data);
   if(!l)return;
-  if(!confirm('Délier « '+l.nom+' » ?\n\nLes '+l.comptes.length+' comptes restent intacts — journées, trades, notes et P&L. '
-    +'Seul le groupe disparaît : les prochains CSV et les prochaines notes se feront compte par compte.'))return;
+  const ok=await cpfDialogue({titre:'Délier « '+l.nom+' » ?',
+    texte:'Les '+l.comptes.length+' comptes restent intacts — séances, trades, notes et P&L. '
+      +'Seul le groupe disparaît : les prochains CSV et les prochaines notes se feront compte par compte.',
+    ok:'Délier',danger:true});
+  if(!ok)return;
   data.liens=lkListe(data).filter(function(o){return o.id!==l.id});
   await saveUserData(data);
   lkEditFermer();
@@ -29320,7 +29355,7 @@ function lkRendre(){
     const a=data.accounts[n], pl=lkTotal(a,ph), st=a.state||'active';
     tot+=pl;
     if(st!=='blown')cible+=objectifGlobal(a[ph],ph)||0;
-    return '<button type="button" class="lk-m '+st+'" onclick="lkFiche(\''+lkJs(n)+'\')" title="Ouvrir la fiche de ce compte">'
+    return '<button type="button" class="lk-m '+st+'" onclick="lkFiche(\''+lkJs(n)+'\')" data-tip="Ouvrir la fiche de ce compte">'
       +'<b>'+esc(lkNom(n,data))+'</b>'
       +'<i>'+esc([a.propFirm&&a.propFirm!=='—'?a.propFirm:'',lkTaille(a)].filter(Boolean).join(' · '))+'</i>'
       +'<span class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
@@ -29388,7 +29423,7 @@ function lkSeanceHTML(noms,data,s){
     +'<div class="lk-j-h">'
       +'<time>'+esc(d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</time>'
       +'<span class="lk-j-par">'+noms.filter(function(n){return n in s.par}).map(function(n){
-        return '<i title="'+esc(lkNom(n,data))+'">'+esc(lkNom(n,data))+' <span class="'+cls(s.par[n])+'">'+chFmt(s.par[n])+'</span></i>';
+        return '<i>'+esc(lkNom(n,data))+' <span class="'+cls(s.par[n])+'">'+chFmt(s.par[n])+'</span></i>';
       }).join('')+'</span>'
       +'<b class="'+cls(s.net)+'">'+chFmt(s.net)+'</b>'
     +'</div>'
@@ -29452,7 +29487,7 @@ function lkPastille(nom){
   if(!el)return;
   const l=lkDe(nom);
   el.innerHTML=l?'<button type="button" class="acc-back lk-pastille" onclick="lkOuvrir(\''+esc(l.id)+'\')" '
-    +'title="Ce compte est tradé avec '+(l.comptes.length-1)+' autre'+(l.comptes.length>2?'s':'')+'">🔗 '+esc(l.nom)+'</button>':'';
+    +'data-tip="Ce compte est tradé avec '+(l.comptes.length-1)+' autre'+(l.comptes.length>2?'s':'')+'">🔗 '+esc(l.nom)+'</button>':'';
 }
 
 /* ─── Équation du risque — 12 paramètres ─── */
