@@ -121,6 +121,9 @@ html .cpf-zone .cpf-pmax input{all:unset;-moz-appearance:textfield;width:64px;he
 .cpf-zone .cpf-table{border:1px solid var(--c-l1);border-top:0;border-radius:0 0 16px 16px;background:var(--c-s1)}
 .cpf-zone .cpf-table>:last-child{border-bottom:0;border-radius:0 0 15px 15px}
 .cpf-zone .cpf-tr{display:grid;align-items:center;gap:10px;padding:0 16px}
+/* Une cellule ne déborde jamais sur sa voisine. */
+.cpf-zone .cpf-tr>*{min-width:0}
+.cpf-zone .cpf-tr .cpf-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cpf-zone .cpf-eval .cpf-tr{grid-template-columns:26px minmax(190px,1.6fr) 62px 96px 92px 78px 72px minmax(112px,1fr) 70px 42px}
 .cpf-zone .cpf-fin .cpf-tr{grid-template-columns:26px minmax(180px,1.5fr) 62px 104px minmax(118px,1fr) 104px minmax(110px,1fr) minmax(130px,1.1fr) 112px}
 .cpf-zone .cpf-th{height:42px;color:var(--c-mute);font-size:12px;font-weight:500;border-bottom:1px solid var(--c-l2);position:sticky;top:var(--bar-h,64px);background:var(--c-s1);z-index:3}

@@ -104,6 +104,22 @@ function cpfTotal(l){var p=cpfPrix(l);return p==null?null:p+(Number(l.activation
 function cpfConstanceCat(l){var c=l.constance;return c==null||c>=100?'aucune':c<=25?'stricte':'souple'}
 function cpfNoteCat(n){return n==null||n===''?'':n>=8?'haute':n>=4?'moyenne':'basse'}
 function cpfCohCat(t){t=String(t||'');if(/^aucune/i.test(t.trim())||!t.trim())return 'aucune';var m=t.match(/(\d+)\s*%/);return m&&+m[1]<=25?'stricte':'souple'}
+/* La cohérence tient dans une pastille : « 20% puis 25% puis 30% (par payout) » → « 20% → 30% ». */
+function cpfCohCourt(t){
+  t=String(t||'').trim(); if(cpfCohCat(t)==='aucune')return '✓ Aucune';
+  var n=t.match(/\d+(?:[.,]\d+)?\s*%/g)||[];
+  if(n.length>1)return n[0].replace(/\s/g,'')+' → '+n[n.length-1].replace(/\s/g,'');
+  return t.length>12&&n.length?n[0].replace(/\s/g,''):t;
+}
+/* « 100% puis 90/10 » → « 100% → 90/10 », « 80/20 au-dessus de $4k… (à tranches) » → « 80/20 · tranches ». */
+function cpfSplitPastille(t){
+  t=String(t||'').trim(); var r=/\d+\s*\/\s*\d+|\d+\s*%/g, m=t.match(r)||[];
+  var nb=t.match(/\d+/g)||[];
+  if(/progressif/i.test(t)&&nb.length>1)return nb[0]+' → '+nb[nb.length-1]+'%';
+  if(/puis/i.test(t)&&m.length>1)return m[0].replace(/\s/g,'')+' → '+m[1].replace(/\s/g,'');
+  if(/tranche/i.test(t)&&m.length)return m[0].replace(/\s/g,'')+' · tranches';
+  return m.length&&t.length>12?m[0].replace(/\s/g,''):t;
+}
 function cpfSplitCat(t){t=String(t||'').trim();return /^90\/10/.test(t)?'90':/^80\/20/.test(t)?'80':'prog'}
 function cpfSplitNum(t){var m=String(t||'').match(/(\d+)\s*\/\s*\d+/);if(m)return +m[1];m=String(t||'').match(/(\d+)\s*%/);return m?+m[1]:0}
 function cpfDllCat(t){return /^aucune/i.test(String(t||'').trim())||!String(t||'').trim()?'sans':'avec'}
@@ -422,9 +438,9 @@ function cpfLigneFin(o){
   var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'){cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
     +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
     +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Cohérence">'+cpfPastille(coh==='aucune'?'✓ Aucune':l.coherence,coh==='aucune'?'ok':coh==='stricte'?'bad':'warn')+'</div>'
+    +'<div data-l="Cohérence">'+cpfPastille(cpfCohCourt(l.coherence),coh==='aucune'?'ok':coh==='stricte'?'bad':'warn').replace('<span ','<span title="'+esc(l.coherence||'')+'" ')+'</div>'
     +'<div data-l="Drawdown financé">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Profit split">'+cpfPastille(l.split.length>14?l.split.slice(0,14).replace(/\s+\S*$/,'')+'…':l.split,sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span title="'+esc(l.split)+'" ')+'</div>'
+    +'<div data-l="Profit split">'+cpfPastille(cpfSplitPastille(l.split),sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span title="'+esc(l.split)+'" ')+'</div>'
     +'<div data-l="Payout cap" class="cpf-txt">'+esc(l.cap||'—')+'</div>'
     +'<div data-l="Fréquence" class="cpf-txt"><svg class="cpf-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/></svg>'+esc(l.frequence||'—')+'</div>'
     +'<div data-l="News">'+cpfPastille((nw==='ok'?'✓ ':'⦸ ')+(nw==='ok'?'Autorisées':'Restreintes'),nw==='ok'?'ok':'bad').replace('<span ','<span title="'+esc(l.news)+'" ')+'</div>'
