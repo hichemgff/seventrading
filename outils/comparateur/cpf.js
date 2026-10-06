@@ -25,6 +25,7 @@ async function cpfCharger(force){
   if(cpf.charge&&!force)return;
   cpf.charge=true;
   if(!window.fbFns||!window.fbDb)return;
+  var avant=cpf.d;
   try{
     var F=window.fbFns, s=await F.getDocs(F.collection(window.fbDb,'firmes'));
     var L=[], meta=null;
@@ -40,6 +41,8 @@ async function cpfCharger(force){
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();
+    // La page Propfirms ne se redessine que si les prix ont changé (un glisser en cours y survit).
+    if(currentView==='sim'&&typeof renderSim==='function'&&cpf.d!==avant)renderSim();
   }
 }
 

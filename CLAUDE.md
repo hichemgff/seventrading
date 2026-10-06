@@ -174,6 +174,17 @@ match /evenements/{jour} {
 }
 ```
 
+### Propfirms ← comparateur
+
+La page Propfirms (vue `sim`, catalogue `data.catalogue` propre à chaque membre)
+reprend les prix du comparateur : une gamme reliée (`cpf:{f,p}`) recopie à
+chaque affichage les tailles de la formule (prix avec code officiel, prix
+public, activation, objectif, perte max) via `cpfPfSync`, appelé par
+`ensureSimShape`. Le reset et le tarif de pack restent saisis par le membre.
+`cpf:false` = gamme déliée (prix à la main). Les gammes d'origine se relient
+seules (`CPF_PF_LIENS`). Logos des cartes = logos du comparateur.
+Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -190,6 +201,7 @@ node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 

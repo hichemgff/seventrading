@@ -9361,6 +9361,47 @@ html.cpf-bloque body{overflow:hidden}
 @media (max-width:620px){#admin-host .adm2-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   #admin-host .adm2-kpi .kpi-val{font-size:24px!important}#admin-host .adm2-bar .cpf-sort{overflow-x:auto;max-width:100%}}
 
+/* ═══ PROPFIRMS ← COMPARATEUR : logos des firmes, gammes reliées, choix d'une formule ═══ */
+html.v2 .pf2-logo.img{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0d0d0f;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--fc) 35%,rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px -10px color-mix(in srgb,var(--fc) 70%,transparent)!important}
+html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;display:block}
+
+#sim-cat .sim-f-h{gap:12px 16px}
+#sim-cat .sim-f-logo.img{flex:0 0 28px;width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;
+  background:#0d0d0f;border:1px solid rgba(255,255,255,.12)}
+#sim-cat .sim-f-logo.img img{width:100%;height:100%;object-fit:contain;padding:3px}
+#sim-cat .sim-f-h>b{margin-right:2px}
+#sim-cat .sim-f-lien{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:500;
+  color:var(--c-gold-l,#E9C75F);border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.08);white-space:nowrap}
+#sim-cat .sim-f-act{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+#sim-cat .sim-f-act .settings-btn{height:30px;padding:0 12px;font-size:12.5px}
+#sim-cat .sim-f.lie{border-color:rgba(212,175,55,.22)}
+#sim-cat .sim-fixe{font-family:var(--c-mono,monospace);font-size:13px;color:var(--c-ink,#ededed);padding:0 2px}
+#sim-cat .sim-cat-aj{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#sim-cat .cpf-sw span{font-size:12.5px}
+
+/* La fenêtre « Choisir une formule » */
+.cpf-dlg .cpf-pf-m{width:min(720px,calc(100vw - 32px))}
+.cpf-dlg .cpf-pf-liste{display:flex;flex-direction:column;gap:14px;max-height:min(62vh,560px);overflow:auto;padding-right:4px}
+.cpf-dlg .cpf-pf-gh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cpf-dlg .cpf-pf-gh b{font-size:14px;color:var(--c-ink,#ededed)}
+.cpf-dlg .cpf-logo{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:#111;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.cpf-dlg .cpf-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.cpf-dlg .cpf-logo b{font-size:11px;color:var(--c-gold-l,#E9C75F)}
+.cpf-dlg .cpf-pf-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.cpf-dlg .cpf-pf-ps button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);transition:border-color .15s,background .15s}
+.cpf-dlg .cpf-pf-ps button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
+.cpf-dlg .cpf-pf-ps button:focus-visible{outline:2px solid var(--c-gold,#D4AF37);outline-offset:2px}
+.cpf-dlg .cpf-pf-ps b{font-size:13.5px;font-weight:600;color:var(--c-ink,#ededed)}
+.cpf-dlg .cpf-pf-ps small{font-size:12px;color:var(--c-mute,#8f8f8f)}
+@media (max-width:620px){
+  #sim-cat .sim-f-act{margin-left:0;width:100%}
+  #sim-cat .sim-f-lien{white-space:normal;height:auto;padding:4px 10px;max-width:100%}
+  .cpf-dlg .cpf-pf-ps{grid-template-columns:1fr 1fr}
+}
+
 /* ═══ ADMIN : PILOTAGE, PROP FIRMS, COMMUNAUTÉ — la grammaire de « Mon profil » et des tuiles KPI ═══ */
 .cpf-adm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .cpf-adm-tabs::-webkit-scrollbar{display:none}
@@ -19276,7 +19317,7 @@ function switchView(view){
   else if(view==='compta-global')renderGlobal();
   else if(view==='compta-mensuel')renderMonthly();
   else if(view==='payout')renderVault();
-  else if(view==='sim')renderSim();
+  else if(view==='sim'){renderSim();if(typeof cpfCharger==='function')cpfCharger()}
   else if(view==='comparateur')renderComparateur();
   else if(view==='macro')renderMacro();
   else if(view==='before30'){
@@ -25881,6 +25922,8 @@ function ensureSimShape(data){
   });
   if(!data.cycles.liste.some(function(c){return c.id===data.cycles.actif}))
     data.cycles.actif=data.cycles.liste[0].id;
+  // Les gammes reliées au comparateur prennent ses prix du jour (outils/comparateur/cpf-pf.js).
+  if(typeof cpfPfSync==='function')cpfPfSync(data);
   return data;
 }
 /* Le cycle qu'on regarde. Tout le simulateur travaille sur celui-là, et sur
@@ -26441,7 +26484,9 @@ function pfSite(nom){for(var i=0;i<PF_SITES.length;i++)if(PF_SITES[i][0].test(no
 function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
   const coul=window.jdFirmeCouleur?jdFirmeCouleur(g.nom):'#D4AF37';
   const sig=window.jdFirmeSigle?jdFirmeSigle(g.nom):String(g.nom).slice(0,2).toUpperCase();
-  const site=pfSite(g.nom), nomA=esc(g.nom);
+  const site=(typeof cpfPfSite==='function'&&cpfPfSite(g.nom,g.gammes))||pfSite(g.nom), nomA=esc(g.nom);
+  const logo=typeof cpfPfLogoHTML==='function'?cpfPfLogoHTML(g.nom,g.gammes):'';
+  const lie=!!(f.cpf&&typeof cpfPfPlan==='function'&&cpfPfPlan(f.cpf)), note=lie?cpfPfNote(f):f.note;
   const K=function(t){return '$'+Math.round(t/1000)+'K'};
   const spec=function(l,v,cls){return '<div class="pf2-sp'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'};
   const actifs=pc?pc.actifs:0;
@@ -26453,10 +26498,10 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
     :[];
   return '<article class="pf2'+(siennes.length?' on':'')+'" data-casse="non" style="--fc:'+coul+'">'
     +'<div class="pf2-h">'
-      +'<span class="pf2-logo">'+esc(sig)+'</span>'
+      +(logo||'<span class="pf2-logo">'+esc(sig)+'</span>')
       +'<div class="pf2-t"><b>'+nomA+'</b><span>'+(f.recurrent?'Abonnement mensuel':'Achat unique')
         +(Number(f.remise)?' · <em>−'+f.remise+' %</em>':'')+(Number(f.tva)?' · TVA '+f.tva+' %':'')+'</span></div>'
-      +(site?'<a class="pf2-site" href="'+site+'" target="_blank" rel="noopener noreferrer" title="Ouvrir le site de '+nomA+'">Site ↗</a>':'')
+      +(site?'<a class="pf2-site" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer" data-tip="Ouvrir le site de '+nomA+'">Site ↗</a>':'')
     +'</div>'
     +'<div class="pf2-parc">'
       +'<div class="pf2-n'+(actifs?'':' zero')+'"><b>'+actifs+'</b><span>compte'+(actifs>1?'s':'')+' en cours</span></div>'
@@ -26502,7 +26547,7 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
             +'<b>'+simFmt(n&&x?x.total:0)+'</b></div>'
         +'</div>'
       :'<div class="pf2-vide">Aucune taille enregistrée — ajoute-la dans le catalogue</div>')
-    +(f.note?'<p class="pf2-note">'+esc(f.note)+'</p>':'')
+    +(note?'<p class="pf2-note">'+esc(note)+'</p>':'')
     +(siennes.length
       ?'<div class="pf2-pan"><div>'+siennes.map(function(y){
           return '<span>'+y.l.n+' × '+K(y.o.taille)+(y.f.gamme?' <i>'+esc(y.f.gamme)+'</i>':'')+'</span>';
@@ -26690,39 +26735,57 @@ function renderSim(){
   const clefs=groupes.reduce(function(a,g){
     return a.concat(g.gammes.map(function(x){return x.k}));
   },[]);
-  document.getElementById('sim-cat').innerHTML=clefs.map(function(k){
-    const f=C.cat[k];
-    return '<div class="sim-f">'
-      +'<div class="sim-f-h">'
-        +'<b>'+esc(firmeNom(f))+'</b>'
-        +'<label class="sim-f-o"><input type="checkbox"'+(f.recurrent?' checked':'')+' '
-          +'onchange="simSetRecur(\''+k+'\',this.checked)"/> prix mensuel</label>'
-        +'<label class="sim-f-o">remise <input class="sim-in num" type="number" min="0" max="90" '
-          +'step="1" value="'+f.remise+'" onchange="simSetRemise(\''+k+'\',this.value)"/> %</label>'
+  const cat=document.getElementById('sim-cat');
+  cat.classList.add('cpf-zone');
+  cat.innerHTML=clefs.map(function(k){return simCatGamme(k,C.cat[k])}).join('')
+    +'<div class="sim-act sim-cat-aj" data-casse="non">'
+      +'<button type="button" class="settings-btn settings-btn-primary" onclick="cpfPfAjouter()">+ Depuis le comparateur</button>'
+      +'<button type="button" class="settings-btn" onclick="cpfPfPerso()">+ Gamme personnelle</button></div>';
+}
+/* Une gamme du catalogue. Reliée au comparateur, ses prix s'y lisent et ne se
+   modifient plus ici ; seuls le reset et le tarif de pack, que le comparateur ne
+   connaît pas, restent à saisir. */
+function simCatGamme(k,f){
+  const r=(f.cpf&&typeof cpfPfPlan==='function')?cpfPfPlan(f.cpf):null;
+  const kj=esc(k);
+  const champ=function(o,c,pas){
+    return '<span><input class="sim-in num" type="number" step="'+pas+'" value="'+o[c]+'" '
+      +'onchange="simSetOffreVal(\''+kj+'\',\''+o.id+'\',\''+c+'\',this.value)"/></span>';
+  };
+  const fixe=function(v,argent){return '<span class="sim-fixe">'+(Number(v)?(argent?simFmt(v):'$'+Math.round(v/1000)+'K'):'—')+'</span>'};
+  const logo=typeof cpfPfLogoHTML==='function'?cpfPfLogoHTML(f.nom,[{f:f}],'sim-f-logo'):'';
+  return '<div class="sim-f'+(r?' lie':'')+'" data-casse="non">'
+    +'<div class="sim-f-h">'
+      +logo+'<b>'+esc(firmeNom(f))+'</b>'
+      +(r?'<span class="sim-f-lien" data-tip="Prix repris du comparateur, mis à jour tout seuls">Comparateur · '+esc(r.f.nom)+' '+esc(r.p.nom)+'</span>':'')
+      +cpfInter(f.recurrent,'simSetRecur(\''+kj+'\','+(!f.recurrent)+')','Prix mensuel')
+      +(r?'':'<label class="sim-f-o">remise <input class="sim-in num" type="number" min="0" max="90" '
+          +'step="1" value="'+f.remise+'" onchange="simSetRemise(\''+kj+'\',this.value)"/> %</label>'
         +'<label class="sim-f-o">TVA <input class="sim-in num" type="number" min="0" max="30" '
-          +'step="0.1" value="'+f.tva+'" onchange="simSetTva(\''+k+'\',this.value)"/> %</label>'
-        +'<button class="row-del" onclick="simDelFirme(\''+k+'\')" title="Retirer cette gamme">×</button>'
-      +'</div>'
-      +(f.note?'<div class="sim-f-n">'+esc(f.note)+'</div>':'')
-      +'<div class="sim-o sim-o-h"><span>Taille</span><span>Prix</span>'
-        +'<span title="Prix unitaire à partir de '+SIM_PACK+' comptes">Pack de '+SIM_PACK+'</span>'
-        +'<span>Prix plein</span><span>Reset</span>'
-        +'<span title="Payés à la validation">Activation</span><span>Objectif</span><span></span></div>'
-      +f.offres.map(function(o){
-        const ch=function(c,pas){
-          return '<span><input class="sim-in num" type="number" step="'+pas+'" value="'+o[c]+'" '
-            +'onchange="simSetOffreVal(\''+k+'\',\''+o.id+'\',\''+c+'\',this.value)"/></span>';
-        };
-        return '<div class="sim-o">'+ch('taille',1000)+ch('prix',1)+ch('prix5',1)+ch('plein',1)
-          +ch('reset',1)+ch('activation',1)+ch('objectif',100)
-          +'<span><button class="row-del" onclick="simDelOffre(\''+k+'\',\''+o.id+'\')">×</button></span>'
-        +'</div>';
-      }).join('')
-      +'<div class="sim-act"><button class="ledger-btn" onclick="simAddOffre(\''+k+'\')">+ Taille</button></div>'
-    +'</div>';
-  }).join('')
-  +'<div class="sim-act" style="margin-top:14px">'
-    +'<button class="ledger-btn" onclick="simAddFirme()">+ Prop firm / gamme</button></div>';
+          +'step="0.1" value="'+f.tva+'" onchange="simSetTva(\''+kj+'\',this.value)"/> %</label>')
+      +'<span class="sim-f-act">'
+        +(r?'<button type="button" class="settings-btn" onclick="cpfPfDelier(\''+kj+'\')">Délier</button>'
+           :'<button type="button" class="settings-btn" onclick="cpfPfRelier(\''+kj+'\')">Relier au comparateur</button>')
+        +'<button type="button" class="row-del" onclick="simDelFirme(\''+kj+'\')" aria-label="Retirer cette gamme" data-tip="Retirer cette gamme">×</button>'
+      +'</span>'
+    +'</div>'
+    +((r?cpfPfNote(f):f.note)?'<div class="sim-f-n">'+esc(r?cpfPfNote(f):f.note)+'</div>':'')
+    +'<div class="sim-o sim-o-h"><span>Taille</span><span>Prix</span>'
+      +'<span data-tip="Prix unitaire à partir de '+SIM_PACK+' comptes">Pack de '+SIM_PACK+'</span>'
+      +'<span>Prix plein</span><span>Reset</span>'
+      +'<span data-tip="Payés à la validation">Activation</span><span>Objectif</span><span></span></div>'
+    +f.offres.map(function(o){
+      return '<div class="sim-o">'
+        +(r?fixe(o.taille)+fixe(o.prix,1):champ(o,'taille',1000)+champ(o,'prix',1))
+        +champ(o,'prix5',1)
+        +(r?fixe(o.plein,1):champ(o,'plein',1))
+        +champ(o,'reset',1)
+        +(r?fixe(o.activation,1)+fixe(o.objectif,1):champ(o,'activation',1)+champ(o,'objectif',100))
+        +'<span>'+(r?'':'<button type="button" class="row-del" onclick="simDelOffre(\''+kj+'\',\''+o.id+'\')" aria-label="Retirer cette taille">×</button>')+'</span>'
+      +'</div>';
+    }).join('')
+    +(r?'':'<div class="sim-act"><button type="button" class="ledger-btn" onclick="simAddOffre(\''+kj+'\')">+ Taille</button></div>')
+  +'</div>';
 }
 async function simPersist(f){
   const data=ensureSimShape(ensureAccountingShape(getUserData()));
@@ -26756,17 +26819,7 @@ function simDelOffre(k,id){simPersist(function(d){
   d.catalogue[k].offres=d.catalogue[k].offres.filter(function(x){return x.id!==id});
   d.cycles.liste.forEach(function(c){c.lignes=c.lignes.filter(function(l){return l.offre!==id})});
 })}
-function simAddFirme(){
-  const nom=prompt('Nom de la prop firm (ajoute la gamme après un « · » si besoin) :');
-  if(!nom)return;
-  simPersist(function(d){
-    const parts=String(nom).split('·');
-    const n=parts[0].trim(), g=(parts[1]||'').trim();
-    var k=firmKey(n+g)||('F'+uid());
-    while(d.catalogue[k])k+='X';
-    d.catalogue[k]={nom:n,gamme:g,recurrent:false,remise:0,note:'',offres:[offreVide()]};
-  });
-}
+function simAddFirme(){if(typeof cpfPfPerso==='function')cpfPfPerso()}
 function simDelFirme(k){simPersist(function(d){
   delete d.catalogue[k];
   d.cycles.liste.forEach(function(c){c.lignes=c.lignes.filter(function(l){return l.firm!==k})});
@@ -32792,6 +32845,7 @@ async function cpfCharger(force){
   if(cpf.charge&&!force)return;
   cpf.charge=true;
   if(!window.fbFns||!window.fbDb)return;
+  var avant=cpf.d;
   try{
     var F=window.fbFns, s=await F.getDocs(F.collection(window.fbDb,'firmes'));
     var L=[], meta=null;
@@ -32807,6 +32861,8 @@ async function cpfCharger(force){
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();
+    // La page Propfirms ne se redessine que si les prix ont changé (un glisser en cours y survit).
+    if(currentView==='sim'&&typeof renderSim==='function'&&cpf.d!==avant)renderSim();
   }
 }
 
@@ -34232,6 +34288,151 @@ function cpfAdmImport(file){
     }catch(e){cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
   };
   r.readAsText(file);
+}
+
+/* ═══ PROPFIRMS ← COMPARATEUR ═══
+   Le catalogue de la page Propfirms (data.catalogue, propre à chaque membre)
+   reprend les prix du comparateur : une gamme reliée (f.cpf = {f:firme, p:formule})
+   recopie à chaque affichage les tailles de la formule — prix avec code officiel,
+   prix public, activation, objectif, perte max. Ce que le comparateur ne connaît
+   pas (reset, tarif de pack) reste saisi par le membre et se garde taille par taille.
+   f.cpf === undefined : jamais réglé → les gammes d'origine se relient seules ;
+   f.cpf === false : le membre l'a déliée, ses prix sont les siens. */
+var CPF_PF_LIENS={TAKEPROFITTRADER:['tpt','profit-trader'],LUCID:['lucid','flex-no-dll'],
+  FUNDEDNEXTFLEX:['fundednext','flex'],FUNDEDNEXTLEGACY:['fundednext','legacy'],FUNDEDNEXTRAPID:['fundednext','rapid-pro'],
+  TRADEIFYGROWTH:['tradeify','growth'],TRADEIFYSELECT:['tradeify','select'],
+  TOPSTEPSTANDARD:['topstep','standard'],TOPSTEPSANSACTIV:['topstep','topstep'],
+  TRADEDAYQUICK:['tradeday','quickpay-intraday'],TRADEDAYFAST:['tradeday','fastpass-eod'],
+  APEXSTANDARD:['apex','intraday'],APEXSANSACTIV:['apex','intraday-sans-activation']};
+// Les enseignes qui vendent leurs évaluations au mois.
+var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1};
+
+function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
+var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify'};
+/* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
+function cpfPfTrouver(nom){
+  var n=cpfPfNorm(nom); if(!n)return null;
+  var F=cpfDonnees().firmes||[];
+  for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(n===fn||n===F[i].id||fn.indexOf(n)===0||n.indexOf(fn)===0)return F[i]}
+  for(var k in CPF_PF_ALIAS)if(n.indexOf(k)===0){var id=CPF_PF_ALIAS[k];for(var j=0;j<F.length;j++)if(F[j].id===id)return F[j]}
+  return null;
+}
+function cpfPfPlan(l){
+  if(!l||!l.f)return null;
+  var f=(cpfDonnees().firmes||[]).find(function(x){return x.id===l.f}); if(!f)return null;
+  var p=(f.evals||[]).find(function(x){return x.id===l.p}); return p?{f:f,p:p}:null;
+}
+/* La firme d'une carte de la page Propfirms : celle d'une gamme reliée, sinon d'après le nom. */
+function cpfPfFirmeDe(nom,gammes){
+  for(var i=0;i<(gammes||[]).length;i++){var r=cpfPfPlan(gammes[i].f.cpf);if(r)return r.f}
+  return cpfPfTrouver(nom);
+}
+function cpfPfLogoHTML(nom,gammes,cls){
+  var f=cpfPfFirmeDe(nom,gammes);
+  return f&&f.logo?'<span class="'+(cls||'pf2-logo')+' img"><img src="'+esc(f.logo)+'" alt="" loading="lazy"></span>':'';
+}
+function cpfPfSite(nom,gammes){var f=cpfPfFirmeDe(nom,gammes);return f?cpfUrl(f.lien)||cpfUrl(f.site):''}
+/* Ce que dit une gamme reliée, à la place de la note saisie. */
+function cpfPfNote(g){
+  var r=cpfPfPlan(g.cpf); if(!r)return g.note||'';
+  var t=(r.p.tailles||[]).find(function(x){return cpfPromoActive(x)&&x.code});
+  return 'Prix du comparateur : formule '+r.p.nom+' chez '+r.f.nom+(t?', code '+t.code+(t.remise?' ('+t.remise+')':'')+' déjà déduit':', prix public')+'.';
+}
+
+/* Recopie les prix du comparateur dans les gammes reliées. Ne touche qu'à la mémoire :
+   la prochaine sauvegarde du membre emportera les prix du jour. */
+function cpfPfSync(data){
+  if(typeof CPF_DEPART==='undefined'||!data||!data.catalogue)return data;
+  var pris={};
+  ((data.cycles&&data.cycles.liste)||[]).forEach(function(c){(c.lignes||[]).forEach(function(l){pris[l.offre]=1})});
+  Object.keys(data.catalogue).forEach(function(k){
+    var g=data.catalogue[k];
+    if(g.cpf===undefined){var d=CPF_PF_LIENS[k];g.cpf=d?{f:d[0],p:d[1]}:false}
+    var r=cpfPfPlan(g.cpf); if(!r)return;
+    var anc=g.offres||[], vus={};
+    var nouv=(r.p.tailles||[]).filter(function(t){return t.t&&cpfPrix(t)!=null}).map(function(t){
+      var o=anc.find(function(x){return x.taille===Number(t.t)&&!vus[x.id]})||{id:uid(),prix5:0,reset:0};
+      vus[o.id]=1;
+      var promo=cpfPromoActive(t);
+      o.taille=Number(t.t); o.prix=cpfPrix(t); o.plein=promo&&t.prix!=null?Number(t.prix):0;
+      o.activation=Number(t.activation)||0; o.objectif=Number(t.objectif)||0; o.perteMax=Number(t.dd)||0;
+      ['prix5','reset'].forEach(function(c){if(typeof o[c]!=='number')o[c]=0});
+      return o;
+    });
+    // Une taille retirée du comparateur reste tant qu'elle est dans un panier.
+    anc.forEach(function(o){if(!vus[o.id]&&pris[o.id])nouv.push(o)});
+    g.offres=nouv; g.remise=0; g.tva=0;   // prix finaux : code déjà déduit, taxes comprises
+  });
+  return data;
+}
+
+/* ─── Choisir une formule du comparateur ─── */
+function cpfPfChoisir(titre,sous,firmes){
+  return new Promise(function(resoudre){
+    var ov=document.createElement('div'); ov.className='modal-overlay cpf-dlg active'; ov.setAttribute('data-casse','non');
+    ov.innerHTML='<div class="modal cpf-dlg-m cpf-pf-m" role="dialog" aria-modal="true" aria-label="'+esc(titre)+'">'
+      +'<div class="modal-header"><div><div class="modal-title">'+esc(titre)+'</div>'+(sous?'<div class="modal-sub">'+esc(sous)+'</div>':'')+'</div>'
+      +'<button type="button" class="modal-close" data-x aria-label="Fermer">×</button></div>'
+      +'<div class="modal-body"><div class="cpf-pf-liste">'+firmes.map(function(f){
+        return '<div class="cpf-pf-g"><div class="cpf-pf-gh">'+cpfLogo(f,'sm')+'<b>'+esc(f.nom)+'</b></div><div class="cpf-pf-ps">'
+          +(f.evals||[]).map(function(p){
+            var ps=(p.tailles||[]).map(cpfPrix).filter(function(v){return v!=null});
+            return '<button type="button" data-f="'+esc(f.id)+'" data-p="'+esc(p.id)+'"><b>'+esc(p.nom)+'</b><small>'
+              +(p.tailles||[]).length+' taille'+((p.tailles||[]).length>1?'s':'')+(ps.length?' · dès '+cpfUSD(Math.min.apply(null,ps),2):'')+'</small></button>';
+          }).join('')+'</div></div>';
+      }).join('')+'</div></div></div>';
+    document.body.appendChild(ov);
+    function fin(v){ov.remove();document.removeEventListener('keydown',kd,true);resoudre(v)}
+    function kd(e){if(e.key==='Escape'){e.stopPropagation();fin(null)}}
+    document.addEventListener('keydown',kd,true);
+    ov.addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(b)fin({f:b.dataset.f,p:b.dataset.p});else if(e.target===ov||e.target.closest('[data-x]'))fin(null)});
+    setTimeout(function(){var b=ov.querySelector('button[data-f]');if(b)b.focus()},30);
+  });
+}
+/* + Depuis le comparateur : une nouvelle gamme reliée, rangée sous la carte de sa firme. */
+async function cpfPfAjouter(){
+  var l=await cpfPfChoisir('Ajouter une formule du comparateur','Ses prix suivront le comparateur ; le reset et le tarif de pack restent à toi.',cpfFirmes());
+  if(!l)return;
+  var r=cpfPfPlan(l); if(!r)return;
+  var deja=false;
+  await simPersist(function(d){
+    var cat=d.catalogue, k=Object.keys(cat).find(function(x){var c=cat[x].cpf;return c&&c.f===l.f&&c.p===l.p});
+    if(k){deja=true;var n0=cat[k].nom;simSel[n0]={k:k,o:null};return}
+    // Le nom d'une carte existante de cette firme, pour que la gamme la rejoigne.
+    var nom=r.f.nom;
+    Object.keys(cat).some(function(x){var c=cat[x].cpf;if((c&&c.f===l.f)||(!c&&(cpfPfTrouver(cat[x].nom)||{}).id===l.f)){nom=cat[x].nom;return true}});
+    k=('CPF'+l.f+l.p).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
+    cat[k]={nom:nom,gamme:r.p.nom,recurrent:!!CPF_PF_MENSUEL[l.f],remise:0,tva:0,note:'',offres:[],cpf:{f:l.f,p:l.p}};
+    cpfPfSync(d);
+    simSel[nom]={k:k,o:null};
+  });
+  if(typeof sfToast==='function')sfToast(deja?r.p.nom+' est déjà dans ton catalogue':r.p.nom+' ajoutée au catalogue');
+  var c=document.getElementById('sim-cartes');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* Relier une gamme saisie à la main : ses prix deviennent ceux de la formule choisie. */
+async function cpfPfRelier(k){
+  var g=(getUserData().catalogue||{})[k]; if(!g)return;
+  var f=cpfPfTrouver(g.nom), F=f?[f]:cpfFirmes();
+  var l=await cpfPfChoisir('Relier '+firmeNom(g)+' au comparateur','Les prix, l’activation et l’objectif viendront de la formule choisie ; tes resets et tarifs de pack sont gardés.',F);
+  if(!l)return;
+  simPersist(function(d){d.catalogue[k].cpf={f:l.f,p:l.p};cpfPfSync(d)});
+}
+/* Délier : les prix du jour restent, et redeviennent modifiables. */
+async function cpfPfDelier(k){
+  var g=(getUserData().catalogue||{})[k]; if(!g)return;
+  if(!await cpfDialogue({titre:'Ne plus suivre le comparateur ?',texte:'Les prix actuels de '+firmeNom(g)+' restent, mais ne se mettront plus à jour : tu les modifieras toi-même.',ok:'Délier'}))return;
+  simPersist(function(d){d.catalogue[k].cpf=false;if(!d.catalogue[k].note)d.catalogue[k].note=''});
+}
+/* + Gamme personnelle : une firme absente du comparateur, prix saisis à la main. */
+async function cpfPfPerso(){
+  var r=await cpfDialogue({titre:'Ajouter une gamme personnelle',sous:'Pour une prop firm ou une formule absente du comparateur.',
+    champs:[{k:'nom',l:'Prop firm',ph:'Ex. Earn2Trade'},{k:'gamme',l:'Gamme (facultatif)',ph:'Ex. Gauntlet Mini'}],
+    verifier:function(v){return v.nom?'':'Donne au moins le nom de la prop firm.'},ok:'Ajouter'});
+  if(!r)return;
+  simPersist(function(d){
+    var k=firmKey(r.nom+r.gamme)||('F'+uid()); while(d.catalogue[k])k+='X';
+    d.catalogue[k]={nom:r.nom,gamme:r.gamme,recurrent:false,remise:0,tva:0,note:'',offres:[offreVide()],cpf:false};
+  });
 }
 /* ═══ ADMIN : PILOTAGE ═══════════════════════════════════════════════
    Cinq onglets : Pilotage, Membres (renderAdmin, dans index.html), Prop firms
