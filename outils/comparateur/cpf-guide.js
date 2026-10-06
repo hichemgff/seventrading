@@ -312,7 +312,7 @@ function cpfSecVerdict(f){
     +'<div class="bad"><b>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
     +'<h3>À qui s’adresse '+esc(f.nom)+' ?</h3>'+qui
     +'<h3>Notre note & avis</h3>'+(notes.length?'<div class="cpf-notes">'+notes.map(function(p,i){
-      return '<div>'+cpfAnneau(p.note,'lg')+'<span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
+      return '<div>'+cpfAnneau(p.note,'lg')+'<span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+(p.note>=8?'haut':p.note>=6?'moyen':'bas')+'" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
       :'<p class="cpf-mu">Les notes Minotor de ces formules arrivent bientôt.</p>'));
 }
 function cpfSecSavoir(f){

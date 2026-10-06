@@ -230,7 +230,7 @@ function cpfAdmGuide(){
 }
 var CPF_COLS_E=[['t','Taille','n',80],['prix','Prix public $','n',90],['promo','Prix promo $','n',90],['code','Code','t',90],['remise','Remise','t',70],['fin','Fin (jj/mm)','t',80],
   ['activation','Activation $','n',84],['ddType','Type DD','sel',90,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC'],['INTRADAY','INTRADAY']]],['dd','Drawdown $','n',90],['objectif','Objectif $','n',90],
-  ['constance','Constance %','n',84],['jours','Jours min','n',70],['dll','DLL $','n',80],['sizing','Sizing','t',150],['licence','Licence fournie','t',200],['plateformes','Plateformes','plat',230],['comptesMax','Comptes max','n',74],['bonds','Bonds','b',60]];
+  ['constance','Constance %','n',84],['jours','Jours min','n',70],['dll','DLL $','n',80],['sizing','Sizing','t',150],['licence','Licence fournie','t',200],['plateformes','Plateformes','plat',230],['comptesMax','Comptes max','n',74],['bonds','Bonds','b',60],['note','Note /10 (si ≠ formule)','n',96]];
 var CPF_COLS_F=[['t','Taille','n',80],['coherence','Cohérence','t',150],['buffer','Buffer','t',190],['dll','DLL financé','t',160],['sizing','Sizing différent','t',170],['frequence','Fréquence','t',200],
   ['ddType','Type DD','sel',90,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC']]],['dd','Drawdown $','n',90],['split','Profit split','t',170],['modele','Modèle','sel',150,Object.keys(CPF_MODELES).map(function(k){return [k,CPF_MODELES[k]]})],['cap','Payout cap','t',170],['news','News','t',170]];
 function cpfAdmPlans(cle,idx,cols,extra){

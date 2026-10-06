@@ -390,6 +390,7 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-notes b em{font-style:normal;font-size:11px;background:var(--c-gold);color:#0a0a0a;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .cpf-zone .cpf-notes p{margin:0!important;font-size:13px}
 .cpf-zone .cpf-notes i{height:3px;border-radius:3px;background:var(--c-green);margin-top:4px}
+.cpf-zone .cpf-notes i.moyen{background:var(--c-amber)}.cpf-zone .cpf-notes i.bas{background:var(--c-red)}
 .cpf-zone .cpf-sup{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .cpf-zone .cpf-sup a{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--c-bg);border:1px solid var(--c-l1);text-decoration:none;font-size:13.5px}
 .cpf-zone .cpf-sup a:hover{border-color:var(--c-l3)}
@@ -560,3 +561,80 @@ html.cpf-bloque body{overflow:hidden}
 #cpf-adm .cpf-f input,#cpf-adm .cpf-f select,#cpf-adm .cpf-f textarea,#cpf-adm .cpf-adm-lor input,#cpf-adm .cpf-adm-lor select,#cpf-adm .cpf-adm-lor textarea{
   width:100%!important;min-height:36px!important;padding:8px 10px!important;border-radius:9px!important;border:1px solid var(--c-l2)!important;background:var(--c-bg)!important;color:var(--c-ink)!important;font:13px/1.4 var(--c-sans)!important;margin:0!important;box-shadow:none!important}
 #cpf-adm .cpf-f input:focus,#cpf-adm .cpf-f textarea:focus,#cpf-adm .cpf-f select:focus,#cpf-adm .cpf-adm-lor input:focus,#cpf-adm .cpf-adm-lor textarea:focus{border-color:var(--c-gold)!important;outline:none!important}
+
+/* ═══ LE VERRE LIQUIDE — la même matière que les cartes du reste de la maison
+   (variables --lg-* de outils/design/v6.css) : teinte sombre, voile clair qui
+   s'efface vers le bas, arête lumineuse en haut, ombre portée douce. ═══ */
+.cpf-zone{
+  --g-teinte:var(--lg-teinte,rgba(15,15,17,.66));
+  --g-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028)));
+  --g-arete:var(--lg-arete,inset 0 1px 0 0 rgba(255,255,255,.15),inset 1px 0 0 0 rgba(255,255,255,.045),inset -1px 0 0 0 rgba(255,255,255,.025),inset 0 -1px 0 0 rgba(255,255,255,.035));
+  --g-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.45));
+  --g-filet:var(--lg-filet,rgba(255,255,255,.09));
+  /* Les tuiles posées sur une plaque : un verre plus fin. */
+  --g-tuile:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.018));
+  --g-tuile-arete:inset 0 1px 0 0 rgba(255,255,255,.1),inset 0 -1px 0 0 rgba(255,255,255,.02);
+  /* Les plaques flottantes (menus, barre de sélection, fenêtre) : du verre qui floute. */
+  --g-flotte:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 30%,rgba(255,255,255,.025)),rgba(16,16,19,.72);
+  --g-flotte-ombre:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 80px -24px rgba(0,0,0,.9),0 8px 24px -8px rgba(0,0,0,.6);
+}
+/* Les plaques */
+.cpf-zone :is(.cpf-panneau,.cpf-gcard,.cpf-g-card,.cpf-g-content,.cpf-adm-body,.cpf-adm-t,.cpf-adm-alert){
+  background-color:var(--g-teinte)!important;background-image:var(--g-voile)!important;
+  border:1px solid var(--g-filet)!important;box-shadow:var(--g-arete),var(--g-ombre)!important}
+.cpf-zone .cpf-panneau{border-radius:20px;position:relative}
+.cpf-zone .cpf-panneau :is(.cpf-bar,.cpf-filters,.cpf-table){background:transparent!important;border:0!important;border-radius:0!important}
+.cpf-zone .cpf-panneau .cpf-filters{border-top:1px solid var(--g-filet)!important;border-bottom:1px solid var(--g-filet)!important}
+.cpf-zone .cpf-panneau .cpf-bar{border-radius:20px 20px 0 0!important}
+.cpf-zone .cpf-panneau .cpf-table>:last-child{border-radius:0 0 19px 19px}
+.cpf-zone .cpf-th{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),rgba(14,14,16,.82)!important;
+  backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border-bottom-color:var(--g-filet)!important}
+.cpf-zone .cpf-row{border-bottom-color:rgba(255,255,255,.06)}
+.cpf-zone .cpf-row:hover{background:rgba(255,255,255,.035)}
+.cpf-zone .cpf-row.ouv,.cpf-zone .cpf-det{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))!important}
+.cpf-zone .cpf-row.sel{background:linear-gradient(90deg,rgba(212,175,55,.14),rgba(212,175,55,.05))!important}
+.cpf-zone .cpf-gcard,.cpf-zone .cpf-g-card,.cpf-zone .cpf-g-content{border-radius:22px}
+.cpf-zone .cpf-adm-body,.cpf-zone .cpf-adm-t{border-radius:18px}
+.cpf-zone .cpf-adm-tr.th{background:rgba(255,255,255,.03)}
+.cpf-zone .cpf-adm-alert.ok{background-image:linear-gradient(180deg,rgba(47,203,110,.1),rgba(47,203,110,.03))!important}
+.cpf-zone .cpf-adm-alert.warn{background-image:linear-gradient(180deg,rgba(240,180,76,.12),rgba(240,180,76,.04))!important}
+.cpf-zone .cpf-adm-alert.bad{background-image:linear-gradient(180deg,rgba(242,85,90,.12),rgba(242,85,90,.04))!important}
+/* Au survol, le projecteur d'or passe sous le verre (coordonnées posées par v3.js). */
+.cpf-zone .cpf-gcard:hover{border-color:rgba(212,175,55,.3)!important;
+  background-image:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(212,175,55,.1),rgba(212,175,55,.02) 32%,transparent 58%),var(--g-voile)!important;
+  box-shadow:var(--g-arete),0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(212,175,55,.35)!important}
+.cpf-zone .cpf-g-card{background-image:radial-gradient(120% 70% at 85% 0%,rgba(212,175,55,.16),transparent 60%),var(--g-voile)!important}
+/* Les tuiles */
+.cpf-zone :is(.cpf-tiles4>div,.cpf-ftiles>div,.cpf-ranges,.cpf-ddc,.cpf-rc,.cpf-style,.cpf-recap>div,.cpf-pgrid>div,.cpf-comm>div,
+  .cpf-steps>div,.cpf-pc>div,.cpf-notes>div,.cpf-sup a,.cpf-gcard-s span,.cpf-gt,.cpf-chipline,.cpf-slot,.cpf-adm-gw){
+  background:var(--g-tuile),rgba(255,255,255,.012)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:var(--g-tuile-arete)!important}
+.cpf-zone .cpf-gt th{background:rgba(255,255,255,.035)!important}
+.cpf-zone .cpf-g-tiles>div{border-color:rgba(255,255,255,.07)}
+.cpf-zone .cpf-logo,.cpf-zone .cpf-plat{background:linear-gradient(180deg,#18181b,#0c0c0e);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+/* Les capsules : commandes et champs */
+.cpf-zone :is(.cpf-seg,.cpf-tabs,.cpf-sort,.cpf-search,.cpf-ptabs,.cpf-adm-secs){
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(10,10,12,.55)!important;border-color:rgba(255,255,255,.1)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+.cpf-zone .cpf-adm-secs{border-radius:999px}.cpf-zone .cpf-adm-secs button{border-radius:999px}
+.cpf-zone :is(.cpf-fm-b,.cpf-chip,.cpf-pmax,.cpf-adm-plans button){border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),rgba(10,10,12,.5);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
+.cpf-zone :is(.cpf-fm-b.on,.cpf-chip.on,.cpf-pmax.on,.cpf-adm-plans button.on){background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.08));border-color:rgba(212,175,55,.55);box-shadow:inset 0 1px 0 rgba(255,236,170,.18)!important}
+.cpf-zone :is(.cpf-seg button.on,.cpf-tabs button.on,.cpf-sort button.on,.cpf-ptabs button.on,.cpf-adm-secs button.on){box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px -2px rgba(0,0,0,.5)!important}
+.cpf-zone .cpf-sort button.on,.cpf-zone .cpf-ptabs button.on,.cpf-zone .cpf-adm-secs button.on{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))}
+.cpf-zone .cpf-btn.dark{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(20,20,23,.7);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+.cpf-zone .cpf-btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border-color:rgba(255,255,255,.12)}
+.cpf-zone .cpf-btn.gold,.cpf-zone .cpf-tabs button.on{background:linear-gradient(180deg,#E9C75F,#C9A230);box-shadow:inset 0 1px 0 rgba(255,246,213,.6),0 6px 18px -8px rgba(212,175,55,.6)!important}
+/* Les plaques flottantes */
+.cpf-zone :is(.cpf-pop,.cpf-selbar,.cpf-modal-in){background:var(--g-flotte)!important;border:1px solid rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);box-shadow:var(--g-flotte-ombre)!important}
+.cpf-zone .cpf-pop{border-radius:16px}
+.cpf-zone .cpf-selbar{border-radius:22px}
+.cpf-zone .cpf-modal-in{border-radius:24px}
+.cpf-zone .cpf-modal{background:rgba(0,0,0,.42);backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%)}
+.cpf-zone .cpf-cmp thead th{background:rgba(18,18,21,.92)}
+.cpf-zone .cpf-opt:hover{background:rgba(255,255,255,.07)}
+.cpf-adm-tabs{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(10,10,12,.55);border-color:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+.cpf-apercu-b{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),rgba(7,7,9,.6);backdrop-filter:blur(22px) saturate(185%);-webkit-backdrop-filter:blur(22px) saturate(185%)}
+@media (prefers-reduced-transparency:reduce){
+  .cpf-zone :is(.cpf-pop,.cpf-selbar,.cpf-modal-in,.cpf-th){backdrop-filter:none;-webkit-backdrop-filter:none;background:#121214!important}
+}

@@ -160,6 +160,7 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
       'licence': re.sub(r'^Licence fournie\s*:\s*', '', r['free'].strip()),
       'plateformes': plat_ids(r['platform']), 'comptesMax': int(r['maxaccounts'] or 0) or None,
       'bonds': r['bonds'].strip().lower() == 'yes',
+      'note': float(r['rating']) if r['rating'].strip() else None,
     }
     p = evals.setdefault(r['name'], {'id': re.sub(r'[^a-z0-9]+', '-', court(r['name'], nomF).lower()).strip('-'),
                                        'nom': court(r['name'], nomF),
@@ -169,6 +170,14 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
       ligne['variante'] = 'bis'
     p['tailles'].append(ligne)
 
+  # Notes de mapropfirm, point de départ à revoir dans l'admin : la plus
+  # fréquente devient celle de la formule, une taille ne garde la sienne que si
+  # elle diffère.
+  for p in evals.values():
+    ns = [x['note'] for x in p['tailles'] if x['note'] is not None]
+    p['note'] = entier(max(set(ns), key=ns.count)) if ns else None
+    for x in p['tailles']:
+      x['note'] = entier(x['note']) if x['note'] is not None and x['note'] != p['note'] else None
   fin_ = {}
   for r in (x for x in fu if x['propfirm'] == nomF):
     dd = r['drawdown_funded'].split(' - ')

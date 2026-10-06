@@ -79,6 +79,8 @@ function cpfPromoActive(l){
   var f=cpfFinDate(l.fin); return !f||f>=cpfAujourdhui();
 }
 function cpfPrix(l){return cpfPromoActive(l)?Number(l.promo):(l.prix==null?null:Number(l.prix))}
+/* La note d'un compte : celle de sa taille si l'admin l'a précisée, sinon celle de la formule. */
+function cpfNote(o){var n=o.l&&o.l.note;return n!=null&&n!==''?+n:(o.p.note==null||o.p.note===''?null:+o.p.note)}
 function cpfTotal(l){var p=cpfPrix(l);return p==null?null:p+(Number(l.activation)||0)}
 
 /* ─── Catégories servant aux filtres ─── */
@@ -130,14 +132,14 @@ function cpfDefs(onglet){
     {k:'plats',l:'Plateforme',multi:true,o:plats,v:function(o){return o.l.plateformes||[]}},
     {k:'cons',l:'Constance',o:[['aucune','Aucune'],['souple','Souple'],['stricte','Stricte (≤ 25 %)']],v:function(o){return cpfConstanceCat(o.l)}},
     {k:'dll',l:'Daily Loss Limit',o:[['sans','Sans'],['avec','Avec']],v:function(o){return o.l.dll?'avec':'sans'}},
-    {k:'note',l:'Note',o:[['haute','Haute (8-10)'],['moyenne','Moyenne (4-7)'],['basse','Basse (1-3)']],v:function(o){return cpfNoteCat(o.p.note)}},
+    {k:'note',l:'Note',o:[['haute','Haute (8-10)'],['moyenne','Moyenne (4-7)'],['basse','Basse (1-3)']],v:function(o){return cpfNoteCat(cpfNote(o))}},
     {k:'opt',l:'Options',multi:true,tous:true,o:[['bonds','Bonds autorisés'],['code','Code promo en cours']],
       v:function(o){var r=[];if(o.l.bonds)r.push('bonds');if(cpfPromoActive(o.l))r.push('code');return r}}
   ];
 }
 var CPF_PRESETS=[
   {k:'budget',l:'Budget (100 $)',t:function(o){return o.total!=null&&o.total<=100},tri:{k:'prix',s:1}},
-  {k:'notes',l:'Meilleures notes',t:function(o){return Number(o.p.note)>=8},tri:{k:'note',s:-1}},
+  {k:'notes',l:'Meilleures notes',t:function(o){return cpfNote(o)>=8},tri:{k:'note',s:-1}},
   {k:'sanscons',l:'Sans constance',t:function(o){return cpfConstanceCat(o.l)==='aucune'},tri:{k:'prix',s:1}},
   {k:'debutant',l:'Débutant',t:function(o){return o.l.ddType==='EOD'&&cpfConstanceCat(o.l)==='aucune'&&!(Number(o.l.activation)>0)&&!o.l.dll},tri:{k:'prix',s:1}}
 ];
@@ -165,7 +167,7 @@ function cpfFiltrer(L,onglet,sauf){
 function cpfTrier(L,onglet){
   var t=cpf.tri[onglet], s=t.s;
   var cle={
-    prix:function(o){return o.total==null?1e9:o.total}, note:function(o){return o.p.note==null?-1:+o.p.note},
+    prix:function(o){return o.total==null?1e9:o.total}, note:function(o){var n=cpfNote(o);return n==null?-1:n},
     taille:function(o){return o.l.t}, firme:function(o){return o.f.nom.toLowerCase()+' '+o.p.nom.toLowerCase()},
     activation:function(o){return Number(o.l.activation)||0},
     coh:function(o){var c=cpfCohCat(o.l.coherence);return c==='aucune'?0:c==='souple'?1:2},
@@ -275,7 +277,7 @@ function cpfListeHTML(){
     :[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Propfirm'],['activation','Activation']];
   var t=cpf.tri[on], nbF=cpfNbFiltres();
   var h='<div class="cpf" data-casse="non">'
-    +'<div class="cpf-bar">'
+    +'<div class="cpf-panneau"><div class="cpf-bar">'
       +'<div class="cpf-tabs" role="tablist" aria-label="Phase">'
         +'<button type="button" role="tab" class="'+(on==='eval'?'on':'')+'" aria-selected="'+(on==='eval')+'" onclick="cpfOnglet(\'eval\')">Éval</button>'
         +'<button type="button" role="tab" class="'+(on==='fin'?'on':'')+'" aria-selected="'+(on==='fin')+'" onclick="cpfOnglet(\'fin\')">Financé</button>'
@@ -293,7 +295,7 @@ function cpfListeHTML(){
       +cpfEnteteHTML(on)
       +(L.length?L.map(function(o){return on==='fin'?cpfLigneFin(o):cpfLigneEval(o)}).join('')
         :'<div class="cpf-vide">Aucun compte ne correspond à ces filtres.<button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
-    +'</div>'
+    +'</div></div>'
     +(L.length?'<p class="cpf-pied">'+L.length+' compte'+(L.length>1?'s':'')+' · prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
     +(cpf.cmp?cpfSelBarHTML():'')
   +'</div>';
@@ -375,7 +377,7 @@ function cpfLigneEval(o){
     +'<div data-l="Plateforme">'+cpfPlatLogos(l.plateformes)+'</div>'
     +'<div data-l="Drawdown">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
     +'<div data-l="Objectif" class="cpf-num">'+(l.objectif!=null?cpfUSD(l.objectif):'<span class="cpf-mu">—</span>')+'</div>'
-    +'<div data-l="Note">'+cpfAnneau(o.p.note)+'</div>'
+    +'<div data-l="Note">'+cpfAnneau(cpfNote(o))+'</div>'
   +'</div>';
   if(ouv){
     var c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
@@ -503,7 +505,7 @@ function cpfModalHTML(){
     ['Max comptes',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
     ['Scalping',function(o){return o.f.scalping||'—'}],
     ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}],
-    ['Note',function(o){return o.p.note!=null?o.p.note+'/10':'—'},function(o){return o.p.note==null?null:+o.p.note},'max']
+    ['Note',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']
   ];
   var rows=L.map(function(r){
     var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});

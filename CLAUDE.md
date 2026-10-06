@@ -107,6 +107,8 @@ match /prive/{uid} {
   sections, sommaire suivi), construite depuis les données ; les textes
   (présentation, points forts/faibles, à qui, FAQ, mises à jour) s'écrivent
   dans l'admin, sinon un texte factuel est généré.
+- Cartes en **verre liquide** comme le reste de la maison (variables `--lg-*` de
+  `outils/design/v6.css`) ; projecteur d'or au survol des cartes de guides (`SPOT` de `v3.js`).
 - Admin → onglet **« Prop firms du comparateur »** : liste, fiche éditable
   (infos, promo & liens, règles & styles, textes du guide, grilles des
   formules d'évaluation et financées, historique), import/export JSON.
@@ -118,7 +120,8 @@ match /prive/{uid} {
 - Prix : `prix` = prix public, `promo` = prix avec un **code officiel** de la
   firme (`code`, `remise`, `fin` jj/mm ; une promo échue disparaît seule). Jamais
   le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation.
-  Les notes /10 sont celles de l'admin (vides au départ).
+  Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
+  `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
   `cpf-admin.js`, `firmes.json`). Après modification :
   `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`
