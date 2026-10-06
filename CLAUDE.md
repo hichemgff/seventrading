@@ -68,8 +68,14 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   s'ajoute au restant. Trailing : `d.ddReste` saisi après chaque séance.
   Affiché sur les cartes challenge (ligne du bas du bloc d'objectif) et dans
   la fiche (`ddPanneauHTML`).
-- **Payouts par séance** : `d.payout` (financés, live) sort du solde
-  (`payoutsTotal`) ; `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+- **Payouts** : par séance (`d.payout`) ou sur le compte (`pd.retraits`,
+  `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
+  ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
+  `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+- **À l'essai** (`ESSAI_DD`, vrai seulement sur l'aperçu `-git-claude-`, en local
+  ou avec `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
+  trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
+  En production : validation par simple confirmation (cpfDialogue).
   La validation d'un challenge passe par la fenêtre `val-overlay`
   (Financé ou Live, buffer ou non) puis `validerChallenge`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
@@ -259,6 +265,7 @@ node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 8
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
+node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats

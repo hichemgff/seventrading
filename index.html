@@ -8861,6 +8861,18 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
   .dd-g{grid-template-columns:1fr 1fr}
   .dd-g .dd-c.fort{grid-column:1/-1}
 }
+/* La liste des payouts d'un compte, dans le panneau Retraits. */
+.po-liste{display:flex;flex-direction:column;margin-top:14px}
+.po-liste:empty{display:none}
+.po-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto 28px;align-items:center;gap:12px;padding:9px 2px;
+  border-top:1px solid var(--v-line,rgba(255,255,255,.08));font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-ink,#ededed)}
+.po-l em{font-style:normal;font-size:12.5px;color:var(--v-mute,#737373)}
+.po-l b{font-family:var(--v-mono,monospace);font-weight:600;font-variant-numeric:tabular-nums}
+.po-x{width:26px;height:26px;border-radius:50%;border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:transparent;
+  color:var(--v-mute,#737373);cursor:pointer;font-size:14px;line-height:1}
+.po-x:hover{color:var(--v-red,#F2555A);border-color:rgba(242,85,90,.4)}
+.po-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.po-act .dd-hint{margin-top:0}
 
 </style>
 <script>
@@ -11206,6 +11218,15 @@ function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});ret
    Live : un compte funded marqué live, montré dans sa propre section. Les
    données restent celles de la phase funded ; seule la vue les sépare. */
 var vueLive=false;
+/* Les fonctions encore à l'essai — drawdown des challenges, type EOD /
+   trailing à la création, fenêtre de validation Financé / Live — ne vivent
+   que sur l'aperçu de la branche (et en local, pour les tests). La
+   production garde l'ancienne validation, dans une fenêtre de l'app. */
+var ESSAI_DD=(function(){
+  try{if(localStorage.getItem('jdEssai')==='1')return true}catch(_){}
+  const h=String(location.hostname||'');
+  return h==='localhost'||h==='127.0.0.1'||h.indexOf('-git-claude-')>=0;
+})();
 function estLive(a){return !!(a&&a.live)}
 function phaseVue(){return currentPhase==='funded'&&vueLive?'live':currentPhase}
 function dansVue(a){
@@ -11215,7 +11236,60 @@ function dansVue(a){
 function argentDD(v){return (v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
 /* Les payouts retirés, séance par séance : ils sortent de la balance. */
 function payoutsTotal(pd){
-  return ((pd&&pd.days)||[]).reduce(function(s,d){return s+(Number(d.payout)>0?Number(d.payout):0)},0);
+  return ((pd&&pd.days)||[]).reduce(function(s,d){return s+(Number(d.payout)>0?Number(d.payout):0)},0)
+    +payoutsCompte(pd).reduce(function(s,r){return s+(Number(r.montant)>0?Number(r.montant):0)},0);
+}
+/* Les payouts signalés sur le compte lui-même, hors séance. */
+function payoutsCompte(pd){return Array.isArray(pd&&pd.retraits)?pd.retraits:[]}
+/* Tous les payouts d'un compte, séances et compte, du plus récent au plus ancien. */
+function payoutsListe(pd){
+  const l=[];
+  ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i})});
+  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i})});
+  return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+}
+function isoSaisie(v){
+  const s=String(v||'').trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  const m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s);
+  return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):'';
+}
+/* Signaler un payout sur le compte, sans passer par une séance. */
+async function signalerPayout(nom){
+  const data=getUserData(), a=data.accounts[nom];
+  if(!a)return;
+  const r=await cpfDialogue({titre:'Signaler un payout',sous:nomCompte(a),
+    texte:'Le montant retiré sort du solde du compte.',
+    champs:[{k:'montant',l:'Montant retiré ($)',ph:'ex. 1500'},{k:'date',l:'Date',v:fmtDay?new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR'):todayISO(),ph:'jj/mm/aaaa'}],
+    ok:'Signaler',
+    verifier:function(v){
+      const n=parseFloat(String(v.montant).replace(/\s/g,'').replace(',','.'));
+      if(!(n>0))return 'Indique le montant retiré.';
+      if(!isoSaisie(v.date))return 'Date attendue : jj/mm/aaaa.';
+      return '';
+    }});
+  if(!r)return;
+  const pd=a[a.phase||'funded'];
+  if(!Array.isArray(pd.retraits))pd.retraits=[];
+  const iso=isoSaisie(r.date), n=Math.round(parseFloat(String(r.montant).replace(/\s/g,'').replace(',','.'))*100)/100;
+  pd.retraits.push({date:iso,montant:n});
+  a.payoutSorti=true;
+  if(!a.payoutAt||iso>a.payoutAt)a.payoutAt=iso;
+  await saveUserData(data);
+  renderAccounts();
+  if(currentAccount===nom){try{updateModalSummary()}catch(_){}}
+}
+async function retirerPayout(i){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a)return;
+  const pd=a[a.phase||'funded'], l=payoutsCompte(pd);
+  if(!l[i])return;
+  const ok=await cpfDialogue({titre:'Retirer ce payout ?',texte:argentDD(l[i].montant)+' du '+fmtDay(l[i].date)+' reviendra dans le solde du compte.',ok:'Retirer',danger:true});
+  if(!ok)return;
+  l.splice(i,1);
+  if(!payoutsListe(pd).length){delete a.payoutSorti;delete a.payoutAt}
+  await saveUserData(data);
+  updateModalSummary();renderAccounts();
 }
 /* Le drawdown de base : le montant saisi, sinon la règle « DRAWDOWN ». */
 function ddBase(acc){
@@ -11264,6 +11338,12 @@ function ddEtat(acc,ph){
     if(iso>=auj){jourPL+=v;return}
     parDate[iso]=(parDate[iso]||0)+v;
   });
+  payoutsCompte(pd).forEach(function(r){
+    const iso=String(r.date||'').slice(0,10), v=-(Number(r.montant)||0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    if(iso>=auj){jourPL+=v;return}
+    parDate[iso]=(parDate[iso]||0)+v;
+  });
   var bal=size+avant, seuil=Math.min(size,size-base+Math.max(0,avant));
   seuil=Math.max(size-base,seuil);
   Object.keys(parDate).sort().forEach(function(iso){
@@ -11280,6 +11360,7 @@ function ddNiveau(E){
 /* Une ligne pour la carte : elle remplace la ligne des pourcentages, la
    carte garde sa taille. */
 function ddLigneCarte(acc){
+  if(!ESSAI_DD)return '';
   const E=ddEtat(acc,'challenge');
   if(!E)return '';
   return '<div class="acc-target-meta acc-dd '+ddNiveau(E)+'">'
@@ -11371,7 +11452,7 @@ function retraitsPanneauHTML(nom){
   const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   const po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
   const libre=solde-size-b;
-  const n=(pd.days||[]).filter(function(d){return Number(d.payout)>0}).length;
+  const n=payoutsListe(pd).length;
   const cell=function(lbl,val,cls,sub){return '<div class="dd-c '+(cls||'')+'"><div class="dd-l">'+lbl+'</div><div class="dd-v">'+val+'</div>'+(sub?'<div class="dd-s">'+sub+'</div>':'')+'</div>'};
   return '<div class="dd-pan">'
     +'<div class="dd-h"><b>Retraits</b>'
@@ -11382,7 +11463,16 @@ function retraitsPanneauHTML(nom){
       +cell('Payouts retirés',argentDD(po),'',n?(n+' payout'+(n>1?'s':'')):'Signale-les sur la séance')
       +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),b>0?('buffer de '+argentDD(b)+' à garder'):'pas de buffer')
     +'</div>'
-    +'<div class="dd-hint">Un payout se signale sur la séance où il a été demandé : son montant sort du solde du compte.</div>'
+    +(function(){
+      const l=payoutsListe(pd);
+      return '<div class="po-liste">'+(l.length?l.map(function(r){
+        return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>'+(r.seance!=null?'Séance '+(r.seance+1):'Sur le compte')+'</em>'
+          +'<b>'+argentDD(r.montant)+'</b>'
+          +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" onclick="retirerPayout('+r.compte+')">×</button>':'<i></i>')+'</div>';
+      }).join(''):'')+'</div>';
+    })()
+    +'<div class="po-act"><button type="button" class="tv-b go" onclick="signalerPayout(currentAccount)">+ Signaler un payout</button>'
+    +'<span class="dd-hint">Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte.</span></div>'
   +'</div>';
 }
 async function bufferChoisir(v){
@@ -11398,7 +11488,7 @@ function seanceChampsHTML(i,d){
   const acc=currentAccount&&getUserData().accounts[currentAccount];
   if(!acc)return '';
   var h='';
-  if(currentPhase==='challenge'&&ddType(acc)==='trailing'&&ddBase(acc)>0){
+  if(ESSAI_DD&&currentPhase==='challenge'&&ddType(acc)==='trailing'&&ddBase(acc)>0){
     h+='<div class="day-field"><div class="day-field-label">Drawdown restant après la séance ($)</div>'
       +'<input type="number" step="0.01" value="'+(typeof d.ddReste==='number'?d.ddReste:'')+'" placeholder="Affiché par ta plateforme" '
       +'onchange="updateDay('+i+',\'ddReste\',this.value)"/></div>';
@@ -11415,6 +11505,11 @@ var valEtat=null;
 function markChallengePassed(nom){
   const a=getUserData().accounts[nom];
   if(!a||a.state==='passed')return;
+  if(!ESSAI_DD){
+    cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',ok:'Valider le challenge'})
+      .then(function(ok){if(ok)validerChallenge({nom:nom,live:false,buffer:0})});
+    return;
+  }
   valEtat={nom:nom,type:'funded',buffer:false,montant:''};
   valRendre();
   document.getElementById('val-overlay').classList.add('active');
@@ -12813,7 +12908,11 @@ function carteCompte(name,data){
     // Tout compte peut avoir produit un payout — challenge comme finance, et
     // meme un compte depuis crame, dont le retrait reste un fait acquis.
     const poSorti=!!acc.payoutSorti;
-    const payoutBtn=`<button class="payout-btn${poSorti?' on':''}" title="${poSorti?'Retirer la marque':'Marquer que ce compte a sorti un payout'}" onclick="event.stopPropagation();basculerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`;
+    // Financé ou live : le bouton signale un payout et son montant (il sort
+    // du solde). Challenge : la simple marque d'avant.
+    const payoutBtn=currentPhase==='funded'
+      ?`<button class="payout-btn${poSorti?' on':''}" data-tip="Signaler un payout : son montant sort du solde" onclick="event.stopPropagation();signalerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`
+      :`<button class="payout-btn${poSorti?' on':''}"  data-tip="${poSorti?'Retirer la marque':'Marquer que ce compte a sorti un payout'}" onclick="event.stopPropagation();basculerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`;
     const poBloc=poSorti?`<div class="acc-payout"><div class="acc-payout-hd">✓ Payout sorti</div></div>`:'';
     // Un compte crame se remet en course ou se supprime, depuis sa carte.
     const blownActions=isBlown?`<div class="acc-blown-act">
@@ -13072,7 +13171,8 @@ function renderWiz(){
   set('wiz-clip',wizState.clip);
   set('wiz-dd',wizState.dd);
   const ddt=document.getElementById('wiz-ddt');
-  if(ddt){
+  if(ddt)ddt.style.display=ESSAI_DD?'':'none';
+  if(ddt&&ESSAI_DD){
     const o=function(v,t,s){const on=(wizState.ddType||'eod')===v;
       return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="wizDdType(\''+v+'\')">'
         +'<i aria-hidden="true"></i><span>'+t+'<em>'+s+'</em></span></button>'};
@@ -13913,7 +14013,7 @@ function updateModalSummary(){
   document.getElementById('modal-total').textContent='$'+total.toLocaleString('en-US');
   document.getElementById('modal-progress-text').textContent='$'+total.toLocaleString('en-US')+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
   updateModalRemaining(data, total, totalTarget);
-  try{setHTML('acc-dd',currentPhase==='challenge'?ddPanneauHTML(currentAccount):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
+  try{setHTML('acc-dd',currentPhase==='challenge'?(ESSAI_DD?ddPanneauHTML(currentAccount):''):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
   ficheHero(data, total, totalTarget, pct);
   try{setHTML('acc-jauge',jaugeHTML(currentAccount,currentPhase,totalTarget,total));jaugeAnimer()}catch(e){console.error('jauge:',e)}
 }

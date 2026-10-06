@@ -290,3 +290,15 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
   .dd-g{grid-template-columns:1fr 1fr}
   .dd-g .dd-c.fort{grid-column:1/-1}
 }
+/* La liste des payouts d'un compte, dans le panneau Retraits. */
+.po-liste{display:flex;flex-direction:column;margin-top:14px}
+.po-liste:empty{display:none}
+.po-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto 28px;align-items:center;gap:12px;padding:9px 2px;
+  border-top:1px solid var(--v-line,rgba(255,255,255,.08));font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-ink,#ededed)}
+.po-l em{font-style:normal;font-size:12.5px;color:var(--v-mute,#737373)}
+.po-l b{font-family:var(--v-mono,monospace);font-weight:600;font-variant-numeric:tabular-nums}
+.po-x{width:26px;height:26px;border-radius:50%;border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:transparent;
+  color:var(--v-mute,#737373);cursor:pointer;font-size:14px;line-height:1}
+.po-x:hover{color:var(--v-red,#F2555A);border-color:rgba(242,85,90,.4)}
+.po-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.po-act .dd-hint{margin-top:0}
