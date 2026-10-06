@@ -10946,7 +10946,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
       <div class="target-config">
         <div>
           <div class="target-config-label">Nom affiché</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-displayname-sub">Renomme le compte (l'identifiant ACC-XX reste interne)</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-displayname-sub">Le nom du compte, partout dans l'application</div>
         </div>
         <input class="target-config-input" id="modal-displayname" type="text" autocomplete="off" style="width:240px;text-align:left" placeholder="Ex: Apex 25K Numéro 1"/>
       </div>
@@ -11031,6 +11031,33 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
    ouvre parfois sur l'Asie et on finit sur les US. */
 const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
+/* Le nom d'un compte. L'identifiant interne (ACC-88-F) ne s'affiche jamais :
+   un compte sans nom prend celui de sa prop firm et de sa taille. */
+function nomBase(a){
+  const f=a&&a.propFirm&&a.propFirm!=='—'?String(a.propFirm).trim():'';
+  const t=a&&Number(a.size)?Math.round(Number(a.size)/1000)+'K':'';
+  return [f||'Compte',t].filter(Boolean).join(' ');
+}
+function nomCompte(a){return String((a&&a.displayName)||'').trim()||nomBase(a)}
+function nomDe(id){const d=getUserData();return nomCompte(d&&d.accounts&&d.accounts[id])}
+/* Donne un nom à chaque compte qui n'en a pas : la base, numérotée quand un
+   autre compte de la même phase la porte déjà (« Apex 50K #2 »). */
+function assurerNoms(data){
+  const accs=(data&&data.accounts)||{};
+  Object.keys(accs).forEach(function(id){
+    const a=accs[id];
+    if(!a||String(a.displayName||'').trim())return;
+    const ph=a.phase||'challenge', base=nomBase(a);
+    const pris={};
+    Object.keys(accs).forEach(function(o){
+      const b=accs[o];
+      if(o!==id&&b&&(b.phase||'challenge')===ph)pris[String(b.displayName||'').trim()]=1;
+    });
+    var nom=base, k=2;
+    while(pris[nom])nom=base+' #'+(k++);
+    a.displayName=nom;
+  });
+}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0,plages:[]}}
 /* Une séance qui n'a jamais rien porté : ni date, ni P&L, ni état, ni note,
    ni rien d'autre. */
@@ -12414,7 +12441,7 @@ function carteCompte(name,data){
     return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       ${bossHTML}
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
-      <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
+      <div class="acc-header"><div><div class="acc-name">${esc(nomCompte(acc))}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
       <div class="acc-pl ${plClass}">${sign}$${total.toLocaleString('en-US')} / ${sign}${(total/(size/100)).toFixed(2)}%</div>
       ${tvBadge}
@@ -12713,6 +12740,7 @@ function createAccountFromWizard(){
     if(lg&&lkPhase(lg,data)===phase)lg.comptes=lg.comptes.concat(crees);
   }
   wizState.lien='';wizState.lienNom='';
+  assurerNoms(data);
   if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
@@ -12722,7 +12750,7 @@ function createAccountFromWizard(){
   if(currentView==='account')switchView('dashboard');
 }
 function removeAccount(name){
-  if(!confirm('Supprimer '+name+' ? Toutes ses données seront perdues.'))return;
+  if(!confirm('Supprimer '+nomDe(name)+' ? Toutes ses données seront perdues.'))return;
   const data=getUserData();
   delete data.accounts[name];
   saveUserData(data);
@@ -12730,7 +12758,7 @@ function removeAccount(name){
 }
 
 function markChallengePassed(challengeName){
-  if(!confirm('Marquer '+challengeName+' comme PASSÉ ?\n\nCela créera automatiquement le compte funded correspondant.'))return;
+  if(!confirm('Marquer '+nomDe(challengeName)+' comme PASSÉ ?\n\nCela créera automatiquement le compte funded correspondant.'))return;
   const data=getUserData();
   const challengeAcc=data.accounts[challengeName];
   if(!challengeAcc||challengeAcc.state==='passed')return;
@@ -12758,6 +12786,7 @@ function markChallengePassed(challengeName){
     createdAt:new Date().toISOString(),
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||'—',
+    displayName:nomCompte(challengeAcc),
     sourceChallengeName:challengeName,
     challenge:{target:challengeAcc.challenge.target,days:[]},
     funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
@@ -12768,7 +12797,7 @@ function markChallengePassed(challengeName){
   applyPhase(currentPhase);
   // Small celebration notification
   setTimeout(function(){
-    wowDebloquer('passe-'+challengeName,'Challenge passé',challengeName+' — le funded '+fundedName+' t’attend');
+    wowDebloquer('passe-'+challengeName,'Challenge passé',nomDe(challengeName)+' — le compte financé t’attend');
   },150);
 }
 
@@ -12782,13 +12811,13 @@ function undoChallengePassed(challengeName){
     const f=data.accounts[n];
     return f.phase==='funded'&&f.sourceChallengeName===challengeName&&(f.state||'active')==='active';
   });
-  let msg='Annuler la validation de '+challengeName+' ?\n\nLe compte redeviendra actif et tu pourras continuer à le trader.';
+  let msg='Annuler la validation de '+nomDe(challengeName)+' ?\n\nLe compte redeviendra actif et tu pourras continuer à le trader.';
   if(!confirm(msg))return;
   // If a linked funded account exists, ask what to do with it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
-    const fundedMsg='Le compte funded '+linkedFundedName+' a été créé automatiquement lors de cette validation.\n\n'+
+    const fundedMsg='Le compte financé '+nomDe(linkedFundedName)+' a été créé automatiquement lors de cette validation.\n\n'+
       (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer le compte funded\n• Annuler → Conserver le compte funded';
     if(confirm(fundedMsg)){
@@ -12809,13 +12838,13 @@ function deletePassedChallenge(challengeName){
     const f=data.accounts[n];
     return f.phase==='funded'&&f.sourceChallengeName===challengeName&&(f.state||'active')==='active';
   });
-  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+challengeName+' pour de bon ? Toutes ses données historiques (P&L, notes, séances) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
-  if(!confirm('Dernière confirmation — supprimer définitivement '+challengeName+' ?'))return;
+  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+nomDe(challengeName)+' pour de bon ? Toutes ses données historiques (P&L, notes, séances) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
+  if(!confirm('Dernière confirmation — supprimer définitivement '+nomDe(challengeName)+' ?'))return;
   // If a linked funded account exists, ask about it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
-    const fundedMsg='Le compte funded '+linkedFundedName+' existe toujours.\n\n'+
+    const fundedMsg='Le compte financé '+nomDe(linkedFundedName)+' existe toujours.\n\n'+
       (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer aussi le funded\n• Annuler → Conserver le funded';
     if(confirm(fundedMsg)){
@@ -12828,7 +12857,7 @@ function deletePassedChallenge(challengeName){
 }
 
 function markAccountBlown(name){
-  if(!confirm('⚠ Marquer '+name+' comme CRAMÉ ?\n\nLe compte sera déplacé dans la section Archived Accounts. Tu pourras le restaurer plus tard ou le supprimer définitivement.'))return;
+  if(!confirm('⚠ Marquer '+nomDe(name)+' comme CRAMÉ ?\n\nLe compte sera déplacé dans la section Archived Accounts. Tu pourras le restaurer plus tard ou le supprimer définitivement.'))return;
   const data=getUserData();
   const acc=data.accounts[name];
   if(!acc)return;
@@ -12841,7 +12870,7 @@ function markAccountBlown(name){
 }
 
 function restoreAccount(name){
-  if(!confirm('Restaurer '+name+' ?\n\nLe compte redeviendra actif dans sa phase d\'origine avec toutes ses données préservées.'))return;
+  if(!confirm('Restaurer '+nomDe(name)+' ?\n\nLe compte redeviendra actif dans sa phase d\'origine avec toutes ses données préservées.'))return;
   const data=getUserData();
   if(!data.accounts[name])return;
   data.accounts[name].state='active';
@@ -12851,7 +12880,7 @@ function restoreAccount(name){
 }
 
 function deleteAccountPermanently(name){
-  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+name+' pour de bon ? Cette action est IRRÉVERSIBLE et toutes les données du compte seront perdues.'))return;
+  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+nomDe(name)+' pour de bon ? Cette action est IRRÉVERSIBLE et toutes les données du compte seront perdues.'))return;
   if(!confirm('Dernière confirmation — continuer la suppression définitive ?'))return;
   const data=getUserData();
   delete data.accounts[name];
@@ -12920,7 +12949,7 @@ function openModal(accName){
   const displayNameInput=document.getElementById('modal-displayname');
   if(displayNameInput){
     displayNameInput.value=acc.displayName||'';
-    displayNameInput.placeholder='Ex: '+accName+' (laisser vide = identifiant)';
+    displayNameInput.placeholder='Ex. '+nomBase(acc)+' n°2';
   }
   // Days config block (visible for both phases)
   // Le nombre de journees se lit dans la liste des journees ; on garde le
@@ -13607,14 +13636,17 @@ document.getElementById('modal-displayname').addEventListener('input',e=>{
   if(!currentAccount)return;
   const data=getUserData();
   const v=(e.target.value||'').trim();
-  data.accounts[currentAccount].displayName=v;
+  // Un champ vidé redonne le nom de base : jamais l'identifiant interne.
+  data.accounts[currentAccount].displayName=v||nomBase(data.accounts[currentAccount]);
   saveUserData(data);
   // Update modal title live
   const title=document.getElementById('modal-title');
   if(title){
     const phaseLabel=currentPhase==='challenge'?'CHALLENGE DETAIL':'FUNDED PAYOUT DETAIL';
-    title.textContent=(v||currentAccount)+' — '+phaseLabel;
+    title.textContent=nomCompte(data.accounts[currentAccount])+' — '+phaseLabel;
   }
+  const pt=document.getElementById('acc-page-title');
+  if(pt)pt.textContent=nomCompte(data.accounts[currentAccount])+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
   renderAccounts();
 });
 document.getElementById('modal-propfirm').addEventListener('change',e=>{
@@ -19655,6 +19687,7 @@ function ensureAccountingShape(data){
       pd.days=pd.days.filter(function(d){return !jourVide(d)});
     });
   });
+  assurerNoms(data);
   if(!data.accounting)data.accounting={expenses:[],payouts:[]};
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
   if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
@@ -28876,7 +28909,7 @@ function lkFreres(nom,data,phase){
   });
 }
 function lkPhase(l,data){return l&&l.comptes.length?lkPhaseDe(l.comptes[0],data):currentPhase}
-function lkNom(nom,data){const a=(data||getUserData()).accounts[nom];return (a&&a.displayName)||nom}
+function lkNom(nom,data){return nomCompte((data||getUserData()).accounts[nom])}
 function lkJour(pd,iso){
   if(!pd||!iso)return null;
   for(var i=0;i<(pd.days||[]).length;i++)
@@ -36192,7 +36225,7 @@ function jdMenuReplier(off){
     };
     w._v5=true;w._v2=true;window.saveUserData=w;
   })();
-  function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||n}
+  function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||(a&&typeof nomBase==='function'?nomBase(a):n)}
   function guette(nom,test,dire){
     var f=window[nom];if(typeof f!=='function')return;
     window[nom]=function(n){
@@ -36234,7 +36267,7 @@ function jdMenuReplier(off){
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
       (pd.days||[]).forEach(function(j){t+=parseFloat(j.pl)||0});
       var pc=a.size?t/a.size*100:0;
-      items.push({k:k,n:a.displayName||k,ph:ph,t:t,pc:pc,f:a.propFirm||''});
+      items.push({k:k,n:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||k)),ph:ph,t:t,pc:pc,f:a.propFirm||''});
     });
     R.classList.toggle('v2-a-tick',items.length>0);
     if(!items.length)return;
@@ -36707,7 +36740,7 @@ function jdMenuReplier(off){
     var L=noms.map(function(n){
       var a=d.accounts[n]||{},s=suivi(a,a.phase||ph);
       var st=a.state==='blown'?['blown','Cramé']:a.state==='passed'?['passed','Validé']:a.payoutSorti?['payout','Payout']:['active','En cours'];
-      return {n:n,a:a,s:s,st:st,nom:a.displayName||n,firme:a.propFirm||'—'};
+      return {n:n,a:a,s:s,st:st,nom:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||n)),firme:a.propFirm||'—'};
     });
     var cle={nom:function(x){return x.nom.toLowerCase()},firme:function(x){return x.firme.toLowerCase()},taille:function(x){return x.s.size},
       statut:function(x){return x.st[1]},solde:function(x){return x.s.solde},pl:function(x){return x.s.total},
@@ -36722,7 +36755,7 @@ function jdMenuReplier(off){
       +L.map(function(x){
         var p=x.s.pct, ok=p>=100;
         return '<tr tabindex="0" data-n="'+esc(x.n)+'" onclick="openAccountPage(this.dataset.n)" onkeydown="if(event.key===\'Enter\')openAccountPage(this.dataset.n)">'
-          +'<td class="nm"><b>'+esc(x.nom)+'</b>'+(x.a.displayName?'<em>'+esc(x.n)+'</em>':'')+'</td>'
+          +'<td class="nm"><b>'+esc(x.nom)+'</b></td>'
           +'<td class="fm"><div class="v7-in">'+pastille(x.firme)+'<span>'+esc(x.firme)+'</span></div></td>'
           +'<td class="r mono">$'+Math.round(x.s.size/1000)+'K</td>'
           +'<td><span class="v7-st '+x.st[0]+'">'+x.st[1]+'</span></td>'

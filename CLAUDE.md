@@ -59,6 +59,9 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
+  `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
+  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
 - **Pas de notion de jour** pour challenges et financés : un compte n'a que les
   séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
   case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois

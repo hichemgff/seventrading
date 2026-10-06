@@ -105,7 +105,7 @@
     var L=noms.map(function(n){
       var a=d.accounts[n]||{},s=suivi(a,a.phase||ph);
       var st=a.state==='blown'?['blown','Cramé']:a.state==='passed'?['passed','Validé']:a.payoutSorti?['payout','Payout']:['active','En cours'];
-      return {n:n,a:a,s:s,st:st,nom:a.displayName||n,firme:a.propFirm||'—'};
+      return {n:n,a:a,s:s,st:st,nom:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||n)),firme:a.propFirm||'—'};
     });
     var cle={nom:function(x){return x.nom.toLowerCase()},firme:function(x){return x.firme.toLowerCase()},taille:function(x){return x.s.size},
       statut:function(x){return x.st[1]},solde:function(x){return x.s.solde},pl:function(x){return x.s.total},
@@ -120,7 +120,7 @@
       +L.map(function(x){
         var p=x.s.pct, ok=p>=100;
         return '<tr tabindex="0" data-n="'+esc(x.n)+'" onclick="openAccountPage(this.dataset.n)" onkeydown="if(event.key===\'Enter\')openAccountPage(this.dataset.n)">'
-          +'<td class="nm"><b>'+esc(x.nom)+'</b>'+(x.a.displayName?'<em>'+esc(x.n)+'</em>':'')+'</td>'
+          +'<td class="nm"><b>'+esc(x.nom)+'</b></td>'
           +'<td class="fm"><div class="v7-in">'+pastille(x.firme)+'<span>'+esc(x.firme)+'</span></div></td>'
           +'<td class="r mono">$'+Math.round(x.s.size/1000)+'K</td>'
           +'<td><span class="v7-st '+x.st[0]+'">'+x.st[1]+'</span></td>'

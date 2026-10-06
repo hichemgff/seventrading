@@ -47,5 +47,13 @@ await p.waitForTimeout(500);
 ok(await p.evaluate(()=>!!document.querySelector('#modal-days .fc-vide')),'fiche sans séance : message');
 await p.click('.fc-add-day');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>document.querySelectorAll('#modal-days .day-card').length===1),'« + Séance » ajoute une séance');
+// Aucun identifiant interne (ACC-01-C) affiché : le compte sans nom en reçoit un
+await p.evaluate(()=>{closeAccountPage();switchView('dashboard');renderAccounts()});
+await p.waitForTimeout(400);
+const ids=await p.evaluate(()=>({txt:(document.getElementById('accounts-grid').innerText.match(/ACC-\d+-[CF]/g)||[]),
+  noms:Object.values(getUserData().accounts).map(a=>a.displayName)}));
+ok(!ids.txt.length&&ids.noms.every(Boolean),'aucun identifiant ACC affiché, noms : '+ids.noms.join(' | ')+' '+ids.txt.join(','));
+await p.evaluate(()=>accVue('vue','liste'));await p.waitForTimeout(300);
+ok(!/ACC-\d+-[CF]/.test(await p.evaluate(()=>document.body.innerText)),'vue Liste et bandeau sans identifiant');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();
