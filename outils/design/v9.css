@@ -12,7 +12,6 @@
 
 /* ── Le bloc d'un groupe ── */
 .acc-lk{position:relative}
-html.v2 .acc-lk .lk-h{border-bottom:1px solid var(--v-gold-line)!important;padding:10px 4px!important}
 .lk-h{cursor:pointer}
 .lk-ic{font-size:14px;line-height:1;filter:saturate(.6)}
 .lk-go{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
@@ -20,6 +19,10 @@ html.v2 .acc-lk .lk-h{border-bottom:1px solid var(--v-gold-line)!important;paddi
   border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .lk-go:hover{background:rgba(212,175,55,.2)}
 .acc-lk .acc-grp-pl{margin-left:auto}
+.lk-reg{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);
+  background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
+  border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lk-reg:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-line-3,rgba(255,255,255,.22))}
 
 /* ── La fenêtre : lier, modifier, délier ── */
 .lk-modal{max-width:560px}
@@ -133,20 +136,18 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
   transition:background .2s}
 .lk-pile:hover .lk-pile-tag em{background:rgba(212,175,55,.24)}
 
-/* ── La distribution : l'onde, le fil d'or, l'étincelle ── */
+/* ── La distribution : l'onde ── */
 html.v2 .acc-lk.lk-vol .account-card{transition:none!important}
 html.v2 .acc-lk.lk-vol .account-card{background-color:#0f0f11!important}
 .lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
   border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
-.lk-fil{position:absolute;left:0;top:0;pointer-events:none;z-index:80;overflow:visible}
-.lk-fil-l{fill:none;stroke:url(#lk-fil-g);stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(212,175,55,.75))}
-.lk-fil-n{fill:#F3DC8A;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px rgba(233,199,95,.95))}
-.lk-fil-e{fill:#fff;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px #F3DC8A) drop-shadow(0 0 14px rgba(212,175,55,.95))}
 
 @media (max-width:640px){
   .lk-new{margin-left:0}
   .lk-h{flex-wrap:wrap}
   .lk-go{order:9;margin-left:auto}
+  .lk-reg{order:8;margin-left:auto}
+  .lk-reg + .lk-go{margin-left:0}
   .lk-m{flex-wrap:wrap;gap:4px 10px}
   .lk-card{padding:14px}
   .lk-ed-act{flex-wrap:wrap}

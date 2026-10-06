@@ -58,8 +58,8 @@ par « Mon profil »).
   sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
   trace une seule équity (somme par date). Un compte n'est que dans un groupe.
   Sur le tableau de bord, un groupe replié est une **pile** de cartes ; un clic
-  les distribue (`lkDeployer` : onde, vol en 3D, fil d'or avec étincelle) et
-  les ramasse (`lkReplier`). État gardé dans `localStorage` `jd-lk-deplie` ;
+  les distribue (`lkDeployer` : onde, vol en 3D) et
+  les ramasse (`lkReplier`, bouton « Regrouper » ou en-tête). État gardé dans `localStorage` `jd-lk-deplie` ;
   `html.v2-calme` ou « mouvement réduit » = bascule sans animation.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`

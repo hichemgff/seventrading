@@ -49,17 +49,18 @@ await p.click('.lk-pile-voile');
 for(const t of [120,380,650,950,1350,1900,2500]){await p.waitForTimeout(t-(globalThis.__t||0));globalThis.__t=t;
   await p.screenshot({path:S+'shots/lk_anim_'+W+'_'+String(t).padStart(4,'0')+'.png'})}
 globalThis.__t=0;
-await p.waitForTimeout(2200);
+await p.waitForTimeout(600);
 const ouv=await p.evaluate(()=>({anim:lkAnim,pile:!!document.querySelector('.lk-pile'),fil:!!document.querySelector('.lk-fil'),
-  pos:[...document.querySelectorAll('.acc-lk .account-card')].map(c=>{const r=c.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}),
+  reg:!!document.querySelector('.lk-reg'),pos:[...document.querySelectorAll('.acc-lk .account-card')].map(c=>{const r=c.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)}),
   memo:localStorage.getItem('jd-lk-deplie')}));
-ok(!ouv.anim&&!ouv.pile&&!ouv.fil&&new Set(ouv.pos).size===ouv.pos.length,'cartes distribuées : '+JSON.stringify(ouv));
-await p.click('.acc-lk .lk-h');
+ok(!ouv.anim&&!ouv.pile&&!ouv.fil&&ouv.reg&&new Set(ouv.pos).size===ouv.pos.length,'cartes distribuées : '+JSON.stringify(ouv));
+ok(await p.locator('.acc-lk .lk-reg').count()===1,'bouton Regrouper une fois déployé');
+await p.click('.acc-lk .lk-reg');
 for(const t of [150,400,700]){await p.waitForTimeout(t-(globalThis.__t||0));globalThis.__t=t;
   await p.screenshot({path:S+'shots/lk_ramasse_'+W+'_'+t+'.png'})}
 globalThis.__t=0;
 await p.waitForTimeout(900);
-ok(await p.evaluate(()=>!lkAnim&&!!document.querySelector('.acc-lk.empile .lk-pile')),'cartes ramassées en pile');
+ok(await p.evaluate(()=>!lkAnim&&!!document.querySelector('.acc-lk.empile .lk-pile')&&!document.querySelector('.lk-reg')),'cartes ramassées en pile, sans bouton Regrouper');
 await p.click('.acc-lk .lk-h');await p.waitForTimeout(4200);
 ok(await p.evaluate(()=>!document.querySelector('.lk-pile')),'redéployé par l\'en-tête');
 // Mouvement réduit : bascule immédiate, sans animation
