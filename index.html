@@ -11253,9 +11253,13 @@ var vueLive=false;
    que sur l'aperçu de la branche (et en local, pour les tests). La
    production garde l'ancienne validation, dans une fenêtre de l'app. */
 var ESSAI_DD=(function(){
+  try{if(/[?&]essai=1\b/.test(location.search))localStorage.setItem('jdEssai','1')}catch(_){}
   try{if(localStorage.getItem('jdEssai')==='1')return true}catch(_){}
   const h=String(location.hostname||'');
-  return h==='localhost'||h==='127.0.0.1'||h.indexOf('-git-claude-')>=0;
+  if(h==='localhost'||h==='127.0.0.1')return true;
+  // Toute adresse d'aperçu Vercel, sauf celles de la production.
+  const prod=['seventrading.vercel.app','seventrading-hichemgffs-projects.vercel.app','seventrading-git-main-hichemgffs-projects.vercel.app'];
+  return /\.vercel\.app$/.test(h)&&prod.indexOf(h)<0;
 })();
 function estLive(a){return !!(a&&a.live)}
 function phaseVue(){return currentPhase==='funded'&&vueLive?'live':currentPhase}
@@ -29184,12 +29188,12 @@ function tvJourCarnet(i,d){
   const corps=ouvert
     ? '<div class="tvj-b">'
         +barreFrais
-        +sgBlocHTML(i,iso,l)
         +sigChecklist(l)
         +tvBandeau(R,taux,R.n+' trades · de '+l[0].t0.slice(0,5)+' à '+l[l.length-1].t1.slice(0,5))
         +tvCadrans(R)
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
+        +sgBlocHTML(i,iso,l)
         +(function(){const rid='rpj-'+i+'-'+iso.replace(/-/g,'');
           return rpBloc(rid,rpBarre(rid,l)+'<div class="tv-chart">'+rpGraph(rid,l,taux,{})+'</div>','Séance du '+tvJourTxt(iso));})()
         +tvTable(l,taux)

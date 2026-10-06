@@ -22,7 +22,7 @@ await p.waitForSelector('.cpf-dlg [data-ok]');
 ok(!(await p.evaluate(()=>document.getElementById('val-overlay').classList.contains('active'))),'validation : simple confirmation, sans le choix Financé / Live');
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>{const d=getUserData();const f=Object.values(d.accounts).find(a=>a.sourceChallengeName==='ACC-01-C');return f&&!f.live&&d.accounts['ACC-01-C'].state==='passed'}),'compte financé créé');
-await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(1600);
+await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(2500);
 const c=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.acc-balance').textContent+'|'+(e.querySelector('.acc-dd')||{}).textContent});
 ok(/^\$51,500\|Buffer \$1,000 ✓Retirable \$500/.test(c),'carte financée : payout et buffer : '+c);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(400);

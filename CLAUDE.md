@@ -72,8 +72,8 @@ passer, durée probable, stop du jour conseillé), compte à rebours de jours.
   `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
-- **À l'essai** (`ESSAI_DD`, vrai seulement sur l'aperçu `-git-claude-`, en local
-  ou avec `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
+- **À l'essai** (`ESSAI_DD`, vrai sur toute adresse d'aperçu `*.vercel.app` hors
+  production, en local, ou après `?essai=1` / `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
   trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
   En production : validation par simple confirmation (cpfDialogue).
 - **Graphique de la séance** (`sg*`, à l'essai lui aussi) : dans le carnet d'une
