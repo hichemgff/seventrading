@@ -110,9 +110,59 @@ function cpfAdmEtat(){
   var n=(cpfDonnees().firmes||[]).length;
   if(cpf.err==='permission-denied')return '<div class="cpf-adm-alert bad"><b>Firestore refuse la lecture de la collection « firmes ».</b><p>Le comparateur tourne sur les données de départ intégrées à la page. Pour pouvoir enregistrer, ajoute ces règles dans la console Firebase (Firestore → Règles) :</p><pre>'+esc(CPF_REGLES_FS)+'</pre>'+cpfBtn('Copier les règles','cpfCopierTexte(CPF_REGLES_FS)')+'</div>';
   if(cpf.err)return '<div class="cpf-adm-alert bad"><b>Erreur de lecture :</b> '+esc(cpf.err)+'</div>';
+  if(cpf.src==='firestore'&&cpfAdmReleveNeuf())return cpfAdmReleveHTML();
   if(cpf.src==='firestore')return '<div class="cpf-adm-alert ok"><b>Données en ligne</b> · '+n+' firme'+(n>1?'s':'')+' dans Firestore. Chaque enregistrement est visible tout de suite dans le comparateur, sans redéploiement.</div>';
   return '<div class="cpf-adm-alert warn"><b>Firestore est encore vide.</b> Le comparateur affiche les '+n+' firmes de départ intégrées à la page (relevé du '+esc(cpfDateFr(cpfDonnees().releve))+'). Publie-les pour pouvoir les modifier ; le premier enregistrement le fait aussi automatiquement.'
     +'<div>'+cpfBtn('Publier les données de départ','cpfAdmPublierDepart()','ok',cpfAdm.occupe?' disabled':'')+'</div></div>';
+}
+/* ─── Un nouveau relevé de mapropfirm intégré à la page, plus récent que Firestore ───
+   On n'y prend que les prix et les promos des tailles qui existent des deux côtés ;
+   une promo portant un code saisi dans l'admin (absent du relevé) est gardée. */
+function cpfAdmReleveNeuf(){return (Number(CPF_DEPART.releveV)||1)>(Number(cpf.meta&&cpf.meta.releveV)||1)}
+function cpfAdmEcartsReleve(){
+  var C=['prix','promo','code','codeCache','remise','fin'], R=[];
+  (cpf.d&&cpf.d.firmes||[]).forEach(function(f){
+    var d=CPF_DEPART.firmes.find(function(x){return x.id===f.id}); if(!d)return;
+    var codesD={};(d.codesReleve||[]).forEach(function(c){codesD[c]=1});(d.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(l.code)codesD[l.code]=1})});
+    var n=0, copie=cpfAdmCopie(f);
+    (copie.evals||[]).forEach(function(p){
+      var pd=(d.evals||[]).find(function(x){return x.id===p.id}); if(!pd)return;
+      var vu={};
+      (p.tailles||[]).forEach(function(l){
+        var i=vu[l.t]=(vu[l.t]||0), ld=(pd.tailles||[]).filter(function(x){return x.t===l.t})[i]; vu[l.t]++;
+        if(!ld)return;
+        var siens=l.code&&!codesD[l.code]&&l.code!=='ANT';   // un code de l'admin : sa promo reste
+        (siens?['prix']:C).forEach(function(k){
+          var v=k==='codeCache'?!!ld[k]:ld[k]==null?(k==='promo'?null:''):ld[k], o=k==='codeCache'?!!l[k]:l[k]==null?'':l[k];
+          if(o!==(v==null?'':v)){l[k]=v;n++}});
+      });
+    });
+    if(n)R.push({id:f.id,nom:f.nom,n:n,fiche:copie});
+  });
+  return R;
+}
+function cpfAdmReleveHTML(){
+  var E=cpfAdmEcartsReleve(), n=E.reduce(function(s,x){return s+x.n},0);
+  return '<div class="cpf-adm-alert warn"><b>Nouveau relevé de mapropfirm.fr ('+esc(cpfDateFr(CPF_DEPART.releve))+').</b> '
+    +(E.length?n+' prix ou promo'+(n>1?'s':'')+' diffèrent chez '+E.map(function(x){return x.nom}).join(', ')+'. La mise à jour ne touche qu’aux prix et aux promos ; les promos avec un code que tu as saisi restent.'
+      :'Tes fiches ont déjà ces prix.')
+    +'<div>'+cpfBtn(E.length?'Mettre à jour les prix':'Marquer comme à jour','cpfAdmAppliquerReleve()','ok',cpfAdm.occupe?' disabled':'')+'</div></div>';
+}
+async function cpfAdmAppliquerReleve(){
+  var E=cpfAdmEcartsReleve();
+  if(E.length&&!await cpfDialogue({titre:'Mettre à jour les prix ?',texte:E.map(function(x){return x.nom+' ('+x.n+')'}).join(', ')+'. Chaque fiche est copiée dans l’historique avant d’être modifiée.',ok:'Mettre à jour'}))return;
+  cpfAdm.occupe=true;cpfAdmRender();
+  try{
+    var F=window.fbFns;
+    for(var i=0;i<E.length;i++){
+      var fiche=cpfAdmPropre(E[i].fiche); fiche.majLe=cpfAujourdhui();
+      await cpfAdmEcrire(E[i].id,fiche);
+      try{await F.addDoc(F.collection(window.fbDb,'firmesHisto'),{id:E[i].id,date:Date.now(),par:(currentUser&&currentUser.email)||'',fiche:JSON.stringify(fiche),releve:CPF_DEPART.releve})}catch(e){}
+    }
+    await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),Object.assign({},cpf.meta||{},{releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV||1,plateformes:(cpf.meta&&cpf.meta.plateformes)||CPF_DEPART.plateformes}));
+    cpfAdm.occupe=false; await cpfCharger(true);
+    cpfAdmMsg(E.length?E.length+' fiche'+(E.length>1?'s':'')+' mise'+(E.length>1?'s':'')+' à jour : les prix sont ceux de mapropfirm.fr.':'Relevé marqué comme appliqué.');
+  }catch(e){cpfAdm.occupe=false;cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
 }
 async function cpfAdmPublierDepart(){
   cpfAdm.occupe=true;cpfAdmRender();
@@ -133,7 +183,7 @@ function cpfAdmListe(){
         +'<span class="cpf-adm-f">'+cpfLogo(f,'sm')+'<b>'+esc(f.nom)+'</b><small>'+esc(f.id)+'</small></span>'
         +'<span>'+cpfInter(pub,'cpfAdmPublier(\''+cpfJs(f.id)+'\','+!pub+')','',cpf.src!=='firestore'?' disabled data-tip="Publie d’abord les données de départ"':' aria-label="Publiée"')+'</span>'
         +'<span>'+(f.evals||[]).length+' formules · '+nE+'</span><span>'+(f.finances||[]).length+' formules · '+nF+'</span>'
-        +'<span>'+(pr?'<b class="cpf-code mini">'+esc(pr.code||'sans code')+'</b> '+esc(pr.remises[0]||''):'<span class="cpf-mu">—</span>')+'</span>'
+        +'<span>'+(pr?'<b class="cpf-code mini">'+esc(pr.code||(pr.cache?'code à venir':'sans code'))+'</b> '+esc(pr.remises[0]||''):'<span class="cpf-mu">—</span>')+'</span>'
         +'<span class="'+(age>60?'cpf-old':'')+'">'+(f.majLe?esc(cpfDateCourte(f.majLe)):'—')+(age>60?' · à revérifier':'')+'</span>'
         +'<span>'+cpfBtn('Modifier','cpfAdmOuvrir(\''+cpfJs(f.id)+'\')')+'</span></div>';
     }).join('')+'</div>';
@@ -291,12 +341,12 @@ function cpfAdmPromoAppliquer(){
   var code=document.getElementById('cpf-pr-code').value.trim(), pct=parseFloat(String(document.getElementById('cpf-pr-pct').value).replace(',','.')), fin=document.getElementById('cpf-pr-fin').value.trim();
   if(!(pct>0&&pct<100)){cpfAdmMsg('Indique une remise entre 1 et 99 %.','bad');return}
   var n=0;cpfAdmPromoSel().forEach(function(i){(cpfAdm.edit.evals[i].tailles||[]).forEach(function(l){
-    if(l.prix==null)return; l.promo=Math.round(l.prix*(1-pct/100)*100)/100; l.code=code; l.remise=(pct%1?pct:Math.round(pct))+'%'; l.fin=fin; n++;
+    if(l.prix==null)return; l.promo=Math.round(l.prix*(1-pct/100)*100)/100; l.code=code; l.codeCache=false; l.remise=(pct%1?pct:Math.round(pct))+'%'; l.fin=fin; n++;
   })});
   cpfAdmSale(); cpfAdmMsg('Promo appliquée à '+n+' compte'+(n>1?'s':'')+'. Pense à enregistrer.'); window.scrollTo(0,0);
 }
 function cpfAdmPromoRetirer(){
-  cpfAdmPromoSel().forEach(function(i){(cpfAdm.edit.evals[i].tailles||[]).forEach(function(l){l.promo=null;l.code='';l.remise='';l.fin=''})});
+  cpfAdmPromoSel().forEach(function(i){(cpfAdm.edit.evals[i].tailles||[]).forEach(function(l){l.promo=null;l.code='';l.codeCache=false;l.remise='';l.fin=''})});
   cpfAdmSale(); cpfAdmMsg('Promo retirée. Pense à enregistrer.'); window.scrollTo(0,0);
 }
 function cpfAdmListeObj(cle,cols,vide){
@@ -415,7 +465,7 @@ async function cpfAdmPublierTout(sauf){
   // Copie toutes les données de départ dans Firestore, puis la liste des plateformes.
   var D=CPF_DEPART;
   for(var i=0;i<D.firmes.length;i++){var f=D.firmes[i];if(sauf&&f.id===sauf)continue;await cpfAdmEcrire(f.id,cpfAdmPropre(f))}
-  var F=window.fbFns; await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),{plateformes:D.plateformes,releve:D.releve});
+  var F=window.fbFns; await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),{plateformes:D.plateformes,releve:D.releve,releveV:D.releveV||1});
 }
 async function cpfAdmEnregistrer(){
   var f=cpfAdm.edit; if(!f||cpfAdm.occupe)return;

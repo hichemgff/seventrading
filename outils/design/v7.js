@@ -44,8 +44,11 @@
   }
   function pastille(f){
     f=String(f||'').trim();
-    if(!f||f==='—')return '<i class="v7-firme vide" title="Prop firm à renseigner">?</i>';
-    return '<i class="v7-firme" style="--fc:'+couleur(f)+'" title="'+esc(f)+'">'+esc(sigle(f))+'</i>';
+    if(!f||f==='—')return '<i class="v7-firme vide" data-tip="Prop firm à renseigner">?</i>';
+    // Le logo du comparateur quand la firme y figure, sinon le sigle coloré.
+    var L=typeof jdFirmeLogo==='function'?jdFirmeLogo(f):'';
+    if(L)return '<i class="v7-firme logo" style="--fc:'+couleur(f)+'" data-tip="'+esc(f)+'"><img src="'+esc(L)+'" alt=""></i>';
+    return '<i class="v7-firme" style="--fc:'+couleur(f)+'" data-tip="'+esc(f)+'">'+esc(sigle(f))+'</i>';
   }
   window.jdFirme=pastille;
   window.jdFirmeCouleur=function(f){return couleur(String(f||''))};

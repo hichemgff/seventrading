@@ -166,7 +166,12 @@ match /prive/{uid} {
   Le premier enregistrement admin publie d'abord toutes les données de départ.
 - Prix : `prix` = prix public, `promo` = prix avec un **code officiel** de la
   firme (`code`, `remise`, `fin` jj/mm ; une promo échue disparaît seule). Jamais
-  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation.
+  le code d'affiliation « ANT » de mapropfirm ni leurs liens d'affiliation : quand
+  leur remise passe par ANT, on garde le **prix remisé** sans le code
+  (`codeCache:true`, affiché « Code à venir ») — choix de l'utilisateur, pour avoir
+  exactement les prix de mapropfirm. Un nouveau relevé (`releveV` de `firmes.json`
+  plus grand que `firmes/_meta.releveV`) se propose dans Admin → Comparateur
+  (« Mettre à jour les prix ») et garde les promos à code saisi dans l'admin.
   Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
   `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
@@ -214,6 +219,27 @@ match /evenements/{jour} {
 }
 ```
 
+### Les logos des prop firms partout
+
+`jdFirmeLogo(nom)` / `jdLogoHTML(nom,cls)` / `jdNomFirme(nom)` (dans `cpf-pf.js`)
+trouvent le logo du comparateur pour un nom saisi n'importe comment ; dans
+`index.html`, passer par `fNom()` / `fLogo()` (texte seul si le module n'est pas
+chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
+cartes, vue liste, fiche) affiche le logo. Les `<select>` de prop firm marqués
+`data-jd-firme` deviennent une liste maison avec logos (`jdChoixFirme`, le
+select reste caché et garde valeur et événements).
+
+### Propfirms ← comparateur
+
+La page Propfirms (vue `sim`, catalogue `data.catalogue` propre à chaque membre)
+reprend les prix du comparateur : une gamme reliée (`cpf:{f,p}`) recopie à
+chaque affichage les tailles de la formule (prix avec code officiel, prix
+public, activation, objectif, perte max) via `cpfPfSync`, appelé par
+`ensureSimShape`. Le reset et le tarif de pack restent saisis par le membre.
+`cpf:false` = gamme déliée (prix à la main). Les gammes d'origine se relient
+seules (`CPF_PF_LIENS`). Logos des cartes = logos du comparateur.
+Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -234,6 +260,8 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
+node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 

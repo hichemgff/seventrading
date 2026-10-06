@@ -25,12 +25,13 @@ async function cpfCharger(force){
   if(cpf.charge&&!force)return;
   cpf.charge=true;
   if(!window.fbFns||!window.fbDb)return;
+  var avant=cpf.d;
   try{
     var F=window.fbFns, s=await F.getDocs(F.collection(window.fbDb,'firmes'));
     var L=[], meta=null;
     var st=null;
     s.forEach(function(x){var v=x.data();if(x.id==='_meta')meta=v;else if(x.id==='_stats')st=v;else if(x.id.charAt(0)!=='_')L.push(Object.assign({},v,{id:x.id}))});
-    cpf.stats=st;
+    cpf.stats=st; cpf.meta=meta;
     cpf.err='';
     if(L.length){
       cpf.d={releve:(meta&&meta.releve)||CPF_DEPART.releve,plateformes:(meta&&meta.plateformes)||CPF_DEPART.plateformes,firmes:L};
@@ -40,6 +41,8 @@ async function cpfCharger(force){
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();
+    // La page Propfirms ne se redessine que si les prix ont changé (un glisser en cours y survit).
+    if(currentView==='sim'&&typeof renderSim==='function'&&cpf.d!==avant)renderSim();
   }
 }
 
@@ -238,8 +241,10 @@ function cpfAnneau(n,cls){
   return '<span class="cpf-ring '+c+' '+(cls||'')+'" data-tip="Note '+n+'/10"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/>'
     +'<circle cx="18" cy="18" r="15" class="fi" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+o.toFixed(2)+'"/></svg><b>'+(n%1?n.toFixed(1):n)+'</b></span>';
 }
-function cpfCode(code,remise){
-  if(!code)return '<span class="cpf-mu">—</span>';
+/* Une remise relevée sans code public (codeCache) : le code arrive plus tard. */
+function cpfSansCode(l){return l&&l.codeCache?'Code à venir':'Sans code'}
+function cpfCode(code,remise,l){
+  if(!code)return cpfPromoActive(l)?'<span class="cpf-mu cpf-avenir">'+cpfSansCode(l)+'</span>':'<span class="cpf-mu">—</span>';
   return '<button type="button" class="cpf-code" onclick="event.stopPropagation();cpfCopier(\''+cpfJs(code)+'\')" data-tip="Copier le code'+(remise?' · '+esc(remise):'')+'">'
     +esc(code)+'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V4a1 1 0 0 1 1-1h6"/></svg></button>';
 }
@@ -412,7 +417,7 @@ function cpfLigneEval(o){
     +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
     +cpfCelFirme(o)+cpfCelTaille(l.t)
     +'<div data-l="Prix">'+cpfPrixHTML(l)+'</div>'
-    +'<div data-l="Code promo">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise)+'</div>'
+    +'<div data-l="Code promo">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+'</div>'
     +'<div data-l="Activation">'+cpfActHTML(l.activation)+'</div>'
     +'<div data-l="Plateforme">'+cpfPlatLogos(l.plateformes)+'</div>'
     +'<div data-l="Drawdown">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
@@ -431,7 +436,7 @@ function cpfLigneEval(o){
       +cpfKV('Licence fournie',l.licence||'—')
       +cpfKV('Bonds',l.bonds?'Autorisés':'Non')
       +cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
-      +(cpfPromoActive(l)&&l.remise?cpfKV('Promo',l.remise+(l.fin?' · jusqu’au '+l.fin:'')+(l.code?'':' · sans code')):'')
+      +(cpfPromoActive(l)&&l.remise?cpfKV('Promo',l.remise+(l.fin?' · jusqu’au '+l.fin:'')+(l.code?'':' · '+cpfSansCode(l).toLowerCase())):'')
     +'</div><div class="cpf-det-a">'
       +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button>'
       +(cpfUrl(o.f.lien||o.f.site)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(o.f.lien||o.f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(o.f.id)+'\')">Site officiel ↗</a>':'')
@@ -532,7 +537,7 @@ function cpfModalHTML(){
     ['Prix tout compris',function(o){return cpfUSD(o.total,2)},function(o){return o.total},'min'],
     ['Prix de l’évaluation',function(o){return cpfUSD(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
     ['Prix sans promo',function(o){return cpfUSD(o.l.prix)}],
-    ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||'Sans code')+(o.l.remise?' · '+o.l.remise:''):'—'}],
+    ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
     ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min'],
     ['Drawdown',function(o){return (o.l.ddType||'')+' · '+cpfUSD(o.l.dd)},function(o){return o.l.dd},'max'],
     ['Objectif',function(o){return cpfUSD(o.l.objectif)},function(o){return o.l.objectif},'min'],

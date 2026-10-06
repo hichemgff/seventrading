@@ -1,0 +1,69 @@
+
+/* ═══ PROPFIRMS ← COMPARATEUR : logos des firmes, gammes reliées, choix d'une formule ═══ */
+html.v2 .pf2-logo.img{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0d0d0f;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--fc) 35%,rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px -10px color-mix(in srgb,var(--fc) 70%,transparent)!important}
+html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;display:block}
+
+#sim-cat .sim-f-h{gap:12px 16px}
+#sim-cat .sim-f-logo.img{flex:0 0 28px;width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;
+  background:#0d0d0f;border:1px solid rgba(255,255,255,.12)}
+#sim-cat .sim-f-logo.img img{width:100%;height:100%;object-fit:contain;padding:3px}
+#sim-cat .sim-f-h>b{margin-right:2px}
+#sim-cat .sim-f-lien{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:500;
+  color:var(--c-gold-l,#E9C75F);border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.08);white-space:nowrap}
+#sim-cat .sim-f-act{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+#sim-cat .sim-f-act .settings-btn{height:30px;padding:0 12px;font-size:12.5px}
+#sim-cat .sim-f.lie{border-color:rgba(212,175,55,.22)}
+#sim-cat .sim-fixe{font-family:var(--c-mono,monospace);font-size:13px;color:var(--c-ink,#ededed);padding:0 2px}
+#sim-cat .sim-cat-aj{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#sim-cat .cpf-sw span{font-size:12.5px}
+
+/* La fenêtre « Choisir une formule » */
+.cpf-dlg .cpf-pf-m{width:min(720px,calc(100vw - 32px))}
+.cpf-dlg .cpf-pf-liste{display:flex;flex-direction:column;gap:14px;max-height:min(62vh,560px);overflow:auto;padding-right:4px}
+.cpf-dlg .cpf-pf-gh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cpf-dlg .cpf-pf-gh b{font-size:14px;color:var(--c-ink,#ededed)}
+.cpf-dlg .cpf-logo{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:#111;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.cpf-dlg .cpf-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.cpf-dlg .cpf-logo b{font-size:11px;color:var(--c-gold-l,#E9C75F)}
+.cpf-dlg .cpf-pf-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.cpf-dlg .cpf-pf-ps button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);transition:border-color .15s,background .15s}
+.cpf-dlg .cpf-pf-ps button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.07)}
+.cpf-dlg .cpf-pf-ps button:focus-visible{outline:2px solid var(--c-gold,#D4AF37);outline-offset:2px}
+.cpf-dlg .cpf-pf-ps b{font-size:13.5px;font-weight:600;color:var(--c-ink,#ededed)}
+.cpf-dlg .cpf-pf-ps small{font-size:12px;color:var(--c-mute,#8f8f8f)}
+@media (max-width:620px){
+  #sim-cat .sim-f-act{margin-left:0;width:100%}
+  #sim-cat .sim-f-lien{white-space:normal;height:auto;padding:4px 10px;max-width:100%}
+  .cpf-dlg .cpf-pf-ps{grid-template-columns:1fr 1fr}
+}
+
+/* ═══ Logos des firmes partout, et le menu de choix maison ═══ */
+.jd-flogo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:6px;overflow:hidden;
+  background:#0d0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);vertical-align:-5px}
+.jd-flogo img{width:100%;height:100%;object-fit:contain;padding:2px;display:block}
+.jd-flogo.vide{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.jd-flogo.sm{width:16px;height:16px;border-radius:4px;vertical-align:-3px}
+.jd-flogo.sm img{padding:1px}
+.jd-fnom{display:inline-flex;align-items:center;gap:7px;min-width:0}
+select.jd-cf-cache{display:none!important}
+button.jd-cf{display:inline-flex!important;align-items:center;gap:9px;cursor:pointer;text-align:left;font:inherit;line-height:1.2;min-height:36px}
+button.jd-cf .jd-cf-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.jd-cf svg{width:14px;height:14px;flex:0 0 auto;opacity:.6}
+button.jd-cf:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:2px}
+.jd-cf-pop{position:fixed;z-index:10050;max-height:320px;overflow:auto;padding:6px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(14,14,16,.96);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -12px rgba(0,0,0,.85)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.jd-cf-pop button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;
+  font-family:var(--v-sans,'Geist',sans-serif);font-size:13.5px;color:var(--v-ink,#ededed)}
+.jd-cf-pop button:hover,.jd-cf-pop button:focus-visible{background:rgba(255,255,255,.07)}
+.jd-cf-pop button.on{background:rgba(212,175,55,.14);color:var(--v-gold-lit,#E9C75F)}
+.jd-flogo.ml{margin-right:6px}
+.jd-fin{display:flex;align-items:center;gap:6px}
+.jd-fin .cell-in{flex:1;min-width:0}
+.goal-split-row .jd-fnom,.st-c-h .jd-fnom{gap:6px}
+.sv-clubs span.logo{background:#0d0d0f!important;overflow:hidden}
+.sv-clubs span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
+.sv-clubs span.logo .jd-flogo img{padding:18%}
