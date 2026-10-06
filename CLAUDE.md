@@ -31,7 +31,8 @@ de payout et son son, accueil en bento et « À faire aujourd'hui », onglets et
 sparkline de la fiche, assistant « Jours d'objectif » (et son étape
 d'onboarding), règle « Objectif atteint = STOP », **sons et vibrations**,
 barres de trades par compte et bloc « Comptes » du profil, Réglages (remplacés
-par « Mon profil »).
+par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chances de
+passer, durée probable, stop du jour conseillé), compte à rebours de jours.
 
 ### Préférences de contenu
 

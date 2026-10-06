@@ -10034,7 +10034,6 @@ function jdDesign(v2){
       </div>
 
       <div id="acc-jauge"></div>
-      <div id="acc-pilote"></div>
 
       <!-- LE CARNET DE TRADES — import du CSV Tradovate -->
       <div class="tv-sec" id="tv-sec">
@@ -12447,7 +12446,6 @@ function updateModalSummary(){
   updateModalRemaining(data, total, totalTarget);
   ficheHero(data, total, totalTarget, pct);
   try{setHTML('acc-jauge',jaugeHTML(currentAccount,currentPhase,totalTarget,total));jaugeAnimer()}catch(e){console.error('jauge:',e)}
-  try{setHTML('acc-pilote',coachPiloteCompteHTML(currentAccount,currentPhase,totalTarget))}catch(e){console.error('pilote:',e)}
 }
 /* Le sommet de la fiche. Un anneau pour la progression — on lit une part
    d'un coup d'oeil la ou une barre demande de comparer deux longueurs —,
@@ -22064,39 +22062,6 @@ function coachSimuler(cum,peak,cible,dd,jours,n){
   }
   dur.sort(function(a,b){return a-b});
   return {p:ok/n,med:dur.length?dur[Math.floor(dur.length/2)]:null};
-}
-/* Le pilote d'un compte. Challenge : objectif = la cible du challenge.
-   Financé : objectif = le total de la phase (le payout visé). Les journées
-   tirées au sort sont celles de la même phase, tous comptes confondus. */
-function coachPiloteCompteHTML(nom,ph,cible){
-  const d=getUserData()||{}, a=(d.accounts||{})[nom];
-  if(!a||(a.state||'active')!=='active')return '';
-  const pd=a[ph]||{};
-  const jours=[];
-  Object.values(d.accounts).forEach(function(x){((x[ph]&&x[ph].days)||[]).forEach(function(j){if(j.date&&Number(j.pl))jours.push(Number(j.pl))})});
-  const titre='<div class="section-title">Pilote '+(ph==='funded'?'du financé':'du challenge')+'</div>';
-  if(jours.length<5)return titre+'<div class="adm-vide" style="margin-bottom:20px">Il faut au moins 5 séances '+(ph==='funded'?'de financé':'de challenge')+' remplies, tous comptes confondus, pour simuler tes chances (tu en as '+jours.length+').</div>';
-  var cum=0,peak=0;
-  (pd.days||[]).slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}).forEach(function(x){cum+=Number(x.pl)||0;if(cum>peak)peak=cum});
-  cible=Number(cible)||0;
-  const DD=coachPerteMax(d,a), marge=DD.v-(peak-cum);
-  const S=coachSimuler(cum,peak,cible,DD.v,jours,2000);
-  var stop=0;
-  for(var L=50;L<marge;L+=50){
-    const S2=coachSimuler(cum-L,peak,cible,DD.v,jours,600);
-    if(S2.p<S.p-0.10)break; stop=L;
-  }
-  const quoi=ph==='funded'?'d’atteindre l’objectif de payout':'de passer le challenge';
-  return titre+'<div class="coach-pil1">'
-    +'<div class="coach-pc coach-pc-p1"><div class="coach-pc-p '+(S.p>=0.6?'pos':(S.p>=0.35?'':'neg'))+'">'+Math.round(S.p*100)+' %<em>de chances '+quoi+'</em></div></div>'
-    +'<div class="coach-pc"><div class="coach-pc-l"><span>Objectif restant</span><b>'+tvUsd(Math.max(0,cible-cum),0)+'</b></div>'
-      +'<div class="coach-pc-l"><span>Marge avant la perte max</span><b class="'+(marge<DD.v*0.3?'neg':'')+'">'+tvUsd(marge,0)+(DD.estime?' <u>estimée</u>':'')+'</b></div>'
-      +'<div class="coach-pc-l"><span>Durée probable</span><b>'+(S.med?S.med+' jour'+(S.med>1?'s':''):'—')+'</b></div>'
-      +'<div class="coach-pc-l"><span>Stop du jour conseillé</span><b class="neg">'+(stop?'−'+tvUsd(stop,0):'aucune perte')+'</b></div></div>'
-    +'</div>'
-    +'<div class="st-leg" style="margin:-4px 0 22px">Simulé 2000 fois sur tes '+jours.length+' journées '+(ph==='funded'?'de financé':'de challenge')+' passées, horizon 60 jours. '
-    +'Stop conseillé : la plus grosse perte du jour qui ne fait pas chuter tes chances de plus de 10 points.'
-    +(DD.estime?' Perte max estimée à 4 % de la taille : renseigne-la dans le catalogue (Propfirms) pour un calcul exact.':'')+'</div>';
 }
 document.addEventListener('mousemove',function(e){
   const el=e.target.closest&&e.target.closest('.coach-hb');

@@ -31,7 +31,7 @@ await p.screenshot({path:S+'shots/seances_dash_'+W+'.png'});
 await p.evaluate(()=>openAccountPage('ACC-01-C'));
 await p.waitForTimeout(800);
 const fiche=await p.evaluate(()=>({mr:[...document.querySelectorAll('#modal-remaining .mr-lbl')].map(e=>e.textContent),
-  jours:document.body.innerText.match(/Jours restants|séances? disponibles?|Journées|CSV du jour/g),
+  jours:document.body.innerText.match(/Jours restants|séances? disponibles?|Journées|CSV du jour|Pilote du/g),
   kpi:[...document.querySelectorAll('#modal-kpi .kpi-lbl')].map(e=>e.textContent+'='+e.nextElementSibling.textContent),
   n:[...document.querySelectorAll('#modal-days .dc-n')].map(e=>e.textContent)}));
 ok(fiche.mr.join()==='Total visé,Déjà réalisé,Reste à faire','reste à faire sans jours : '+fiche.mr.join(' | '));
