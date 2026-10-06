@@ -1,4 +1,4 @@
-/* ═══ JEDUSOR V2 — ce que la feuille ne peut pas faire seule ═══
+/* ═══ MINOTOR V2 — ce que la feuille ne peut pas faire seule ═══
    Des icones au trait dans la barre laterale, les titres de groupe sans
    leur fleche, et le choix du design dans les reglages. Chaque changement
    garde l'original a cote de lui : revenir a l'ancien design le rend tel quel. */

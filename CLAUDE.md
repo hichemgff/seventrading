@@ -1,4 +1,4 @@
-# Jedusor Trading — notes pour Claude
+# Minotor Trading — notes pour Claude
 
 Application web de suivi pour traders de **prop firms** (futures) : challenges,
 comptes financés, payouts, dépenses, risk management, budget « Before 30 »,

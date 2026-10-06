@@ -1,5 +1,5 @@
 
-/* ═══ JEDUSOR V2 — LA LECTURE ═══
+/* ═══ MINOTOR V2 — LA LECTURE ═══
    La liste des comptes, la pastille de chaque prop firm, l'anneau de
    progression des cartes et la ligne de survol des petites courbes.
    Tout vit dans le nouveau design ; l'ancien retrouve sa page intacte. */

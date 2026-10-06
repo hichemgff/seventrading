@@ -1,5 +1,5 @@
 
-/* ═══ JEDUSOR V2 — LES GRANDS EFFETS ═══
+/* ═══ MINOTOR V2 — LES GRANDS EFFETS ═══
    Poussiere d'or, grille lumineuse, solde qui roule, filet du mode boss,
    mesure de lecture. Chaque boucle d'animation
    s'arrete des qu'elle n'est plus visible, et rien ne tourne en mode calme. */

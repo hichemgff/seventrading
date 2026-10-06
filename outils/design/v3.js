@@ -1,5 +1,5 @@
 
-/* ═══ JEDUSOR V2 — LE MOUVEMENT ET L'ERGONOMIE ═══
+/* ═══ MINOTOR V2 — LE MOUVEMENT ET L'ERGONOMIE ═══
    Tout vit sous « html.v2 » : l'ancien design n'en voit rien. Les
    animations se coupent en « Animations reduites » (Reglages > Apparence)
    ou quand le systeme demande moins de mouvement. Aucune ne touche aux

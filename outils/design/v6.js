@@ -1,5 +1,5 @@
 
-/* ═══ JEDUSOR V2 — LE VERRE LIQUIDE ═══
+/* ═══ MINOTOR V2 — LE VERRE LIQUIDE ═══
    Deux filtres de refraction : les bords du verre deplacent ce qui passe
    dessous, le centre reste net. Chrome sait les poser sous un element ;
    ailleurs, le verre garde son simple flou. */

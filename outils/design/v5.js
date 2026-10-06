@@ -1,5 +1,5 @@
 
-/* ═══ JEDUSOR V2 — LE GRAND NIVEAU ═══
+/* ═══ MINOTOR V2 — LE GRAND NIVEAU ═══
    Huit pieces, toutes branchees sur les vraies donnees. Chacune s'efface
    dans l'ancien design, et ce qui bouge s'arrete en « Animations reduites ». */
 (function(){
@@ -196,7 +196,7 @@
       g.fillStyle='rgba(255,246,213,.55)';g.fillText(txt,256+1.5,y+1.5);
       g.fillStyle='rgba(74,50,8,.92)';g.fillText(txt,256,y);
     }
-    grave('JEDUSOR · 999.9',46,30,'600');
+    grave('MINOTOR · 999.9',46,30,'600');
     grave('$'+Math.round(v).toLocaleString('en-US'),126,92,'700');
     grave(date,206,30,'500');
     var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
