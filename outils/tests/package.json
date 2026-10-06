@@ -6,6 +6,7 @@
   "devDependencies": {
     "lightweight-charts": "^4.2.3",
     "playwright": "1.63.0",
+    "pngjs": "^7.0.0",
     "three": "0.128.0"
   }
 }

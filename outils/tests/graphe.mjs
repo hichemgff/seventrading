@@ -10,7 +10,7 @@ await p.route('**/api/bougies**',r=>{
   const tf=u.searchParams.get('tf'), pas={'1m':60,'5m':300,'15m':900,'1h':3600}[tf]||300;
   const de=Math.floor(+u.searchParams.get('de')/pas)*pas, a=+u.searchParams.get('a');
   const b=[];let px=21000;
-  for(let t=de;t<=a;t+=pas){const o=px;px+=Math.sin(t/1800)*6+((t/pas)%7-3)*1.5;const c=px;b.push([t,o,Math.max(o,c)+4,Math.min(o,c)-4,c])}
+  for(let t=de;t<=a;t+=pas){const o=21000+Math.sin(t/1800)*20;const c=21000+Math.sin((t+pas)/1800)*20;b.push([t,o,Math.max(o,c,21045),Math.min(o,c,20995),c])}
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sym:u.searchParams.get('sym'),tf:tf==='1m'?'1m':tf,demande:tf,bougies:b})});
 });
 await p.evaluate(()=>{
@@ -45,6 +45,25 @@ await p.mouse.move(pos.x,pos.y);await p.waitForTimeout(300);
 const tip=await p.evaluate(()=>{const t=document.querySelector('.sg-tip');return t.classList.contains('on')?t.innerText:''});
 ok(/Long 2/.test(tip),'infobulle du trade : '+tip.replace(/\n/g,' '));
 await p.screenshot({path:S+'shots/graphe_'+W+'.png'});
+// Au pixel : le milieu de la ligne du trade « d » (short gagnant) est vert, celui du « c » (perdant) rouge
+await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const tz=sgFuseau();const e=sgUtc(__iso,'15:58:10',tz);const off=sgDecalage(e*1000);
+  g.chart.timeScale().setVisibleRange({from:e+off-20*60,to:e+off+35*60})});
+await p.waitForTimeout(300);
+const pts=await p.evaluate(()=>{const g=Object.values(sgGraphes)[0];const r=g.hote.getBoundingClientRect();
+  const s=g.chart.timeScale();const se=g.serie;const tz=sgFuseau();
+  const off=sgDecalage(sgUtc(__iso,'15:31:02',tz)*1000);
+  const pt=(hms,sec,pe,ps)=>{const e=sgUtc(__iso,hms,tz),x=e+sec;
+    const X=t=>{const d=t+off,b=Math.floor(d/60)*60;return s.timeToCoordinate(b)+((d-b)/60-.5)*s.options().barSpacing};
+    return {x:r.left+(X(e)+X(x))/2,y:r.top+(se.priceToCoordinate(pe)+se.priceToCoordinate(ps))/2}};
+  return {d:pt('16:20:00',900,21040,21010),c:pt('15:58:10',300,21015,21005)}});
+const buf=await p.screenshot({clip:{x:0,y:0,width:W,height:H}});
+{ const fs=await import('fs'); fs.writeFileSync(S+'shots/graphe_zoom_'+W+'.png',buf); }
+const {PNG}=await import('pngjs').catch(()=>({PNG:null}));
+if(PNG){const img=PNG.sync.read(buf);const px=(o)=>{let best=null;for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const i=((Math.round(o.y)+dy)*img.width+Math.round(o.x)+dx)*4;const c=[img.data[i],img.data[i+1],img.data[i+2]];if(!best||Math.max(...c)>Math.max(...best))best=c}return best};
+  const vd=px(pts.d), vc=px(pts.c);
+  ok(vd[1]>150&&vd[0]<120,'ligne du trade gagnant verte, au bon endroit : rgb('+vd+')');
+  ok(vc[0]>180&&vc[1]<120,'ligne du trade perdant rouge, au bon endroit : rgb('+vc+')');
+}else console.log('pngjs absent : contrôle des pixels sauté');
 // Changer d'unité
 await p.click('.sg-tf:has-text("5m")');await p.waitForTimeout(800);
 ok(appels.length===2&&/tf=5m/.test(appels[1])&&await p.evaluate(()=>document.querySelector('.sg-tf.on').textContent==='5m'),'unité 5 min');

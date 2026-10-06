@@ -8903,6 +8903,9 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
 .sg-tip em{display:block;font-style:normal;color:var(--v-mute,#737373);font-size:11.5px;margin-top:2px}
 .sg-pied{padding:8px 12px;font-family:var(--v-sans,inherit);font-size:11.5px;color:var(--v-mute,#737373);border-top:1px solid var(--v-line,rgba(255,255,255,.08))}
 @media (max-width:640px){.sg-zone{height:300px}.sg-etat{margin-left:0;flex-basis:100%}}
+.sg-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sg-pied em{font-style:normal;flex:1 1 260px}
+.sg-fus .sg-tf{font-family:var(--v-sans,inherit)}
 
 </style>
 <script>
@@ -29018,12 +29021,76 @@ function sgDecalage(ms,tz){
   const p={};f.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value});
   return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-ms)/1000);
 }
-/* Une heure du relevé (jour + hh:mm:ss, heure de Paris) en secondes UTC. */
-function sgUtc(iso,hms){
+/* Le fuseau des heures du relevé Tradovate : celui du compte Tradovate.
+   Paris par défaut ; le graphique, lui, se lit toujours en heure de Paris. */
+const SG_FUSEAUX=[['Europe/Paris','Paris'],['America/New_York','New York'],['America/Chicago','Chicago'],['UTC','UTC']];
+function sgFuseau(){const d=getUserData();const f=d&&d.tvFuseau;return SG_FUSEAUX.some(function(x){return x[0]===f})?f:'Europe/Paris'}
+async function sgChoisirFuseau(tz){
+  const d=getUserData();if(!d)return;
+  d.tvFuseau=tz;await saveUserData(d);
+  document.querySelectorAll('.sg[data-sg]').forEach(function(el){sgFuseauxMaj(el);sgMonter(el,true)});
+}
+function sgFuseauxHTML(){
+  const f=sgFuseau();
+  return SG_FUSEAUX.map(function(x){return '<button type="button" class="sg-tf'+(x[0]===f?' on':'')+'" data-tz="'+x[0]+'" '
+    +'onclick="event.stopPropagation();sgChoisirFuseau(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+}
+function sgFuseauxMaj(el){const z=el.querySelector('.sg-fus');if(z)z.innerHTML=sgFuseauxHTML()}
+/* Une heure du relevé (jour + hh:mm:ss, dans le fuseau du relevé) en secondes UTC. */
+function sgUtc(iso,hms,tz){
   const d=String(iso).split('-').map(Number), h=String(hms||'0:0:0').split(':').map(Number);
   const g=Date.UTC(d[0],d[1]-1,d[2],h[0]||0,h[1]||0,h[2]||0);
-  var off=sgDecalage(g);off=sgDecalage(g-off*1000);
+  var off=sgDecalage(g,tz);off=sgDecalage(g-off*1000,tz);
   return Math.round(g/1000)-off;
+}
+/* Les trades dessinés sur le graphique, comme sur Tradovate : un triangle au
+   prix et à la seconde de chaque exécution (bleu vers le haut : achat ;
+   rouge vers le bas : vente), et une ligne pleine de l'entrée à la sortie,
+   verte si le trade gagne, rouge s'il perd. Une exécution tombe au bon
+   endroit dans sa bougie, au prorata des secondes écoulées. */
+function sgTradesPrimitive(T,barres,pas,off){
+  var ch=null, se=null;
+  const xDe=function(t){
+    const d=t+off;
+    var lo=0, hi=barres.length-1, k=-1;
+    while(lo<=hi){const m=(lo+hi)>>1;if(barres[m]<=d){k=m;lo=m+1}else hi=m-1}
+    if(k<0)return null;
+    const frac=Math.max(0,Math.min(1,(d-barres[k])/pas));
+    // La bibliothèque ne convertit que des index entiers : le centre de la
+    // bougie, puis la fraction de bougie écoulée.
+    const ts=ch.timeScale(), x0=ts.logicalToCoordinate(k);
+    if(x0==null)return null;
+    return x0+(frac-.5)*ts.options().barSpacing;
+  };
+  const tri=function(c,x,y,haut,coul){
+    const s=6;c.beginPath();
+    if(haut){c.moveTo(x,y);c.lineTo(x-s,y+s*1.6);c.lineTo(x+s,y+s*1.6)}
+    else{c.moveTo(x,y);c.lineTo(x-s,y-s*1.6);c.lineTo(x+s,y-s*1.6)}
+    c.closePath();c.fillStyle=coul;c.fill();
+    c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.55)';c.stroke();
+  };
+  const rendu={draw:function(target){
+    if(!ch||!se)return;
+    target.useMediaCoordinateSpace(function(o){
+      const c=o.context;
+      T.forEach(function(x){
+        const xe=xDe(x.e), xx=xDe(x.x), ye=se.priceToCoordinate(x.t.ent), yx=se.priceToCoordinate(x.t.sor);
+        if(xe==null||xx==null||ye==null||yx==null)return;
+        c.save();
+        c.lineWidth=2;c.strokeStyle=x.net>=0?'#2FCB6E':'#F2555A';c.lineCap='round';
+        c.beginPath();c.moveTo(xe,ye);c.lineTo(xx,yx);c.stroke();
+        const achatE=x.t.sens==='L';
+        tri(c,xe,ye,achatE,achatE?'#4C8DFF':'#F2555A');
+        tri(c,xx,yx,!achatE,!achatE?'#4C8DFF':'#F2555A');
+        c.restore();
+      });
+    });
+  }};
+  return {
+    attached:function(p){ch=p.chart;se=p.series},
+    detached:function(){ch=null;se=null},
+    paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
+  };
 }
 function sgTfDefaut(iso){
   const age=(Date.now()-Date.parse(iso+'T12:00:00Z'))/864e5;
@@ -29046,8 +29113,8 @@ function sgBlocHTML(i,iso,l){
       +'<span class="sg-etat"></span>'
     +'</div>'
     +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
-    +'<div class="sg-pied">Heures de Paris · bougies du contrat continu ('+esc(syms.join(', ')||'—')+') : après un roulement de contrat, '
-      +'les prix peuvent différer de quelques points de ceux du relevé. ▲ ▼ entrée · ● sortie · pointillé : le trade.</div>'
+    +'<div class="sg-pied"><span>Heure du relevé Tradovate</span><span class="sg-tfs sg-fus" role="group" aria-label="Fuseau du relevé">'+sgFuseauxHTML()+'</span>'
+      +'<em>Axe en heure de Paris · ▲ achat ▼ vente · ligne verte : trade gagnant, rouge : perdant · contrat continu '+esc(syms.join(', ')||'—')+'</em></div>'
   +'</div>';
 }
 function sgUnite(cle,tf){
@@ -29078,8 +29145,9 @@ async function sgMonter(el,force){
   const tf=sgChoix[cle]||sgTfDefaut(iso);
   const racine=sgRacine(l[0].sym);
   // Les instants de chaque trade, en secondes UTC.
+  const tz=sgFuseau();
   const T=l.map(function(t){
-    const e=sgUtc(t.date,t.t0);
+    const e=sgUtc(t.date,t.t0,tz);
     return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:tvNet(t,C.taux)};
   });
   const de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
@@ -29122,22 +29190,12 @@ async function sgMonter(el,force){
   s.setData(D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}}));
   const cale=function(t){return Math.floor((t+off)/pas)*pas};
   const parBarre={};
-  const marques=[];
   T.forEach(function(x,k){
-    const t=x.t, achat=t.sens==='L';
     const be=cale(x.e), bx=cale(x.x);
     (parBarre[be]=parBarre[be]||[]).push(k);
     if(bx!==be)(parBarre[bx]=parBarre[bx]||[]).push(k);
-    marques.push({time:be,position:achat?'belowBar':'aboveBar',shape:achat?'arrowUp':'arrowDown',color:'#E9C75F',size:1});
-    marques.push({time:bx,position:achat?'aboveBar':'belowBar',shape:'circle',color:x.net>=0?'#2FCB6E':'#F2555A',size:.8});
-    if(bx>be&&l.length<=80){
-      const ln=chart.addLineSeries({color:x.net>=0?'rgba(47,203,110,.75)':'rgba(242,85,90,.75)',lineWidth:1,lineStyle:2,
-        lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
-      ln.setData([{time:be,value:t.ent},{time:bx,value:t.sor}]);
-    }
   });
-  marques.sort(function(p,q){return p.time-q.time});
-  s.setMarkers(marques);
+  s.attachPrimitive(sgTradesPrimitive(T,D.bougies.map(function(b){return b[0]+off}),pas,off));
   chart.timeScale().setVisibleRange({from:cale(de)-pas*Math.max(8,Math.round((a-de)/pas*.4)),to:cale(a)+pas*Math.max(8,Math.round((a-de)/pas*.4))});
   // L'infobulle : les trades de la bougie survolée.
   chart.subscribeCrosshairMove(function(p){
@@ -29153,7 +29211,7 @@ async function sgMonter(el,force){
     tip.style.left=Math.min(Math.max(8,p.point.x+14),w-tip.offsetWidth-8)+'px';
     tip.style.top=Math.max(8,p.point.y-tip.offsetHeight-12)+'px';
   });
-  sgGraphes[cle]={chart:chart,hote:hote};
+  sgGraphes[cle]={chart:chart,hote:hote,serie:s};
 }
 
 function tvJourCarnet(i,d){
