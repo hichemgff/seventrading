@@ -127,7 +127,7 @@
   /* ── Le fil d'Ariane de la barre haute ── */
   var brand=document.querySelector('.hud-brand'),crumb=null;
   if(brand){crumb=document.createElement('div');crumb.className='v2-crumb';crumb.innerHTML='<i></i><b></b>';brand.parentNode.insertBefore(crumb,brand.nextSibling)}
-  var NOMS={account:'Fiche compte',riskday:'Journée',before30:'Before 30',admin:'Admin'};
+  var NOMS={account:'Fiche compte',lien:'Comptes linkés',riskday:'Journée',before30:'Before 30',admin:'Admin'};
   function nomVue(){
     var a=side&&side.querySelector('.nav-item.active');
     if(a&&typeof currentView!=='undefined'&&currentView==='account')a=null;
@@ -185,7 +185,7 @@
     sous=el;
     var r=el.getBoundingClientRect(),x=(px-r.left)/r.width,y=(py-r.top)/r.height;
     el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-    if(el.matches(TILT)&&!el.querySelector(':focus')){
+    if(el.matches(TILT)&&!el.querySelector(':focus')&&!el.closest('.lk-vol')){
       var a=el.classList.contains('account-card')?2.6:1.6;
       el.style.setProperty('--ry',((x-.5)*a*2).toFixed(2)+'deg');
       el.style.setProperty('--rx',((.5-y)*a*1.4).toFixed(2)+'deg');

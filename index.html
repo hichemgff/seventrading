@@ -2432,7 +2432,7 @@ body.mapx-verrou{overflow:hidden}
 .modal-remaining-header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .mr-tag{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--cyan);font-weight:700;padding:3px 10px;background:rgba(0,212,255,0.1);border:1px solid var(--cyan);text-transform:uppercase}
 .mr-hint{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px}
-.modal-remaining-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.modal-remaining-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .mr-cell{padding:10px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--hud-border2);text-align:center;min-width:0;overflow:hidden}
 .mr-cell.highlight{background:rgba(0,212,255,0.07);border-color:var(--cyan)}
 .mr-cell.highlight.gold{background:var(--gold-dim);border-color:var(--gold);box-shadow:inset 0 0 12px rgba(201,162,39,0.08)}
@@ -8563,6 +8563,228 @@ html.v2 .hud-stat.a-photo::before{background:var(--pf-photo) center/cover no-rep
 /* L'en-tête collant reste lisible quand le contenu défile dessous. */
 html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9)!important;
   backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+/* ══ MINOTOR V2 — LES COMPTES LINKÉS ════════════════════════════════════
+   Des comptes tradés ensemble : une pile (ou une ligne déployée) rangée dans
+   la grille du tableau de bord, une page de groupe (membres, chiffres, une
+   seule équity, un seul CSV, un journal) et la fenêtre qui les réunit.
+   Classes neuves : rien ici ne surcharge une règle existante. */
+
+/* ── La barre du tableau de bord ── */
+.lk-new{margin-left:auto;font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;color:var(--v-ink,#ededed);
+  background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));border-radius:9999px;
+  padding:7px 14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lk-new:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-gold-line,rgba(212,175,55,.38))}
+
+/* ── Un groupe déployé : une ligne entière de sa section ── */
+.lk-ligne{grid-column:1/-1;position:relative;overflow-x:clip;padding:0 16px 4px;margin:0 -16px}
+.acc-cards > .lk-ligne{max-width:none}
+.lk-ligne-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px 9px 14px;
+  border-radius:var(--v-r-lg,12px);border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a)}
+.lk-ligne-h b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-ligne-pl{margin-left:auto;font-family:var(--v-mono,monospace);font-size:13px;font-variant-numeric:tabular-nums}
+.lk-ligne-pl.pos{color:var(--v-green,#2FCB6E)}
+.lk-ligne-pl.neg{color:var(--v-red,#F2555A)}
+.lk-ic{font-size:14px;line-height:1;filter:saturate(.6)}
+.lk-go{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-gold-lit,#E9C75F);
+  background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38));
+  border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.lk-go:hover{background:rgba(212,175,55,.2)}
+.lk-reg{font-family:var(--v-sans,inherit);font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);
+  background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
+  border-radius:9999px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lk-reg:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-line-3,rgba(255,255,255,.22))}
+
+/* ── La fenêtre : lier, modifier, délier ── */
+.lk-modal{max-width:560px}
+.lk-ed-l{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.lk-ed-l span,.lk-ed-t{font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
+.lk-ed-t{margin-bottom:8px}
+.lk-ed-l input{height:38px;padding:0 12px;border-radius:var(--v-r-md,8px);border:1px solid var(--v-line-2,rgba(255,255,255,.14));
+  background:var(--v-surface,#0a0a0a);color:var(--v-ink,#ededed);font-family:var(--v-sans,inherit);font-size:14px}
+.lk-ed-l input:focus{outline:none;box-shadow:var(--v-ring,0 0 0 1px #D4AF37)}
+.lk-ed-liste{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto;padding-right:2px}
+.lk-ed-c{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--v-r-md,8px);
+  border:1px solid var(--v-line,rgba(255,255,255,.08));background:var(--v-surface,#0a0a0a);cursor:pointer}
+.lk-ed-c:hover{border-color:var(--v-line-2,rgba(255,255,255,.14))}
+.lk-ed-c:has(input:checked){border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-ed-c.pris{opacity:.5;cursor:not-allowed}
+.lk-ed-c input{width:16px;height:16px;accent-color:#D4AF37;flex:none}
+.lk-ed-n{display:flex;flex-direction:column;min-width:0;flex:1}
+.lk-ed-n b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-ed-n i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373)}
+.lk-ed-c em{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);white-space:nowrap}
+.lk-ed-pl{font-family:var(--v-mono,monospace);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lk-ed-act{display:flex;align-items:center;gap:8px;margin-top:18px}
+.lk-ed-act span{flex:1}
+
+/* ── La page du groupe ── */
+html.v2 .lk-bar .acc-page-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-membres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.lk-m{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--v-r-lg,12px);cursor:pointer;
+  border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:var(--v-surface-2,#111);color:var(--v-ink,#ededed);
+  font-family:var(--v-sans,inherit);text-align:left;transition:border-color .15s,background .15s}
+.lk-m:hover{border-color:var(--v-gold-line,rgba(212,175,55,.38));background:var(--v-surface-3,#1a1a1a)}
+.lk-m b{font-size:13.5px;font-weight:600}
+.lk-m i{font-style:normal;font-size:12px;color:var(--v-mute,#737373)}
+.lk-m span{font-family:var(--v-mono,monospace);font-size:12.5px;font-variant-numeric:tabular-nums}
+.lk-m em{font-style:normal;font-size:11.5px}
+.lk-m em.passed{color:var(--v-green,#2FCB6E)}
+.lk-m em.blown{color:var(--v-red,#F2555A)}
+.lk-m.blown{opacity:.7}
+.lk-m .pos,.lk-j .pos,.lk-ed-pl.pos{color:var(--v-green,#2FCB6E)}
+.lk-m .neg,.lk-j .neg,.lk-ed-pl.neg{color:var(--v-red,#F2555A)}
+.lk-kpi{margin-bottom:18px}
+.lk-card{border:1px solid var(--v-line,rgba(255,255,255,.08));border-radius:var(--v-r-lg,12px);
+  background:var(--v-surface,#0a0a0a);padding:18px 20px;margin-bottom:18px}
+html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!important}
+.lk-card-h{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
+.lk-card-h b{font-family:var(--v-sans,inherit);font-size:15px;font-weight:600;color:var(--v-ink,#ededed)}
+.lk-card-h span{font-family:var(--v-sans,inherit);font-size:13px;color:var(--v-body,#a1a1a1);line-height:1.5;max-width:760px}
+.lk-csv{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-style:dashed;transition:border-color .15s,background .15s}
+.lk-csv .lk-card-h{flex:1 1 100%;margin-bottom:2px}
+.lk-csv.sur{border-color:var(--v-gold,#D4AF37);background:var(--v-gold-soft,rgba(212,175,55,.12))}
+.lk-drop{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373)}
+.lk-j{border-top:1px solid var(--v-line,rgba(255,255,255,.08));padding:14px 0}
+.lk-j:first-of-type{border-top:0;padding-top:4px}
+.lk-j-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.lk-j-h time{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);text-transform:capitalize}
+.lk-j-par{display:flex;flex-wrap:wrap;gap:6px 12px;flex:1;min-width:0}
+.lk-j-par i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);white-space:nowrap}
+.lk-j-par span{font-family:var(--v-mono,monospace);font-variant-numeric:tabular-nums}
+.lk-j-h > b{font-family:var(--v-mono,monospace);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+.lk-j-sc{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.lk-j-sc button{width:28px;height:26px;border-radius:var(--v-r-sm,6px);border:1px solid var(--v-line,rgba(255,255,255,.08));
+  background:var(--v-surface-2,#111);color:var(--v-mute,#737373);font-family:var(--v-mono,monospace);font-size:12px;cursor:pointer}
+.lk-j-sc button:hover{border-color:var(--v-line-3,rgba(255,255,255,.22));color:var(--v-ink,#ededed)}
+.lk-j-sc button.lo{background:var(--v-red-soft,rgba(242,85,90,.12));border-color:rgba(242,85,90,.4);color:var(--v-red,#F2555A)}
+.lk-j-sc button.mi{background:var(--v-gold-soft,rgba(212,175,55,.12));border-color:var(--v-gold-line,rgba(212,175,55,.38));color:var(--v-gold-lit,#E9C75F)}
+.lk-j-sc button.hi{background:var(--v-green-soft,rgba(47,203,110,.12));border-color:rgba(47,203,110,.4);color:var(--v-green,#2FCB6E)}
+#lk-host .lk-j textarea{width:100%;min-height:76px;resize:vertical;box-sizing:border-box;padding:10px 12px;
+  border-radius:var(--v-r-md,8px);border:1px solid var(--v-line-2,rgba(255,255,255,.14));background:var(--v-surface,#0a0a0a);
+  color:var(--v-ink,#ededed);font-family:var(--v-sans,inherit);font-size:14px;line-height:1.5}
+#lk-host .lk-j textarea:focus{outline:none;box-shadow:var(--v-ring,0 0 0 1px #D4AF37)}
+.lk-hint{font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373);margin-top:8px;line-height:1.5}
+.lk-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:14px 0}
+.lk-pastille{white-space:nowrap}
+
+/* ── La pile : un groupe replié ──
+   Elle tient la place d'une carte dans la grille. Les cartes l'une sur
+   l'autre, la première au-dessus ; les suivantes dépassent derrière, dans
+   la marge du haut, tournées autour du bas de la carte. Celles de derrière
+   prennent la hauteur de celle du dessus, pour ne jamais dépasser en bas. */
+.lk-pile{display:block;position:relative;width:320px;padding-top:26px;cursor:pointer}
+.lk-pile-c{transform-origin:50% 100%;
+  transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.lk-pile-c[data-i="0"]{position:relative}
+.lk-pile-c:not([data-i="0"]){position:absolute;left:0;right:0;top:26px;bottom:0;overflow:hidden}
+/* Les cartes sont en verre : posées l'une sur l'autre, on lirait celle de
+   dessous à travers. Chacune a donc un fond plein dans la pile. */
+.lk-pile-c{border-radius:12px;background:#0d0d0f;box-shadow:0 -10px 24px -14px rgba(0,0,0,.9)}
+.lk-pile-c:not([data-i="0"]) .account-card{filter:brightness(.6) saturate(.7)}
+.lk-pile:hover .lk-pile-c{transform:translateY(calc(var(--y,0px) * 1.6)) rotate(calc(var(--r,0deg) * 1.3))}
+.lk-pile:hover .lk-pile-c[data-i="0"]{transform:translateY(-5px)}
+.lk-pile-voile{position:absolute;inset:0 -12px 0 -12px;z-index:50;border-radius:0 0 12px 12px;
+  background:linear-gradient(to top,rgba(9,9,11,.96) 0,rgba(9,9,11,.82) 64px,rgba(9,9,11,0) 150px) no-repeat;
+  background-size:calc(100% - 24px) 100%;background-position:12px 0}
+.lk-pile-voile:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+/* Le cartouche du groupe, posé sur le bas de la pile : son nom, son nombre
+   de comptes, son P&L, et ses deux gestes — déployer, ouvrir la page. */
+.lk-pile-tag{position:absolute;left:12px;right:12px;bottom:12px;z-index:51;
+  display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;
+  background:rgba(14,14,16,.84);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid var(--v-gold-line,rgba(212,175,55,.38));box-shadow:0 14px 34px -12px rgba(0,0,0,.85)}
+.lk-pile-l{display:flex;align-items:center;gap:10px;min-width:0}
+.lk-pile-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37 60%,#8A6614);color:#1a1405;
+  font-family:var(--v-mono,monospace);font-weight:700;font-size:14px;box-shadow:0 0 18px -4px rgba(212,175,55,.8)}
+.lk-pile-t{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.lk-pile-t b{font-family:var(--v-sans,inherit);font-size:14px;font-weight:600;color:var(--v-ink,#ededed);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-pile-t i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373)}
+.lk-pile-t i span:last-child{font-family:var(--v-mono,monospace);font-variant-numeric:tabular-nums}
+.lk-pile-t .pos{color:var(--v-green,#2FCB6E)}
+.lk-pile-t .neg{color:var(--v-red,#F2555A)}
+.lk-pile-b{display:flex;gap:8px}
+.lk-pile-b button{flex:1;height:34px;border-radius:9999px;cursor:pointer;white-space:nowrap;
+  font-family:var(--v-sans,inherit);font-size:13px;font-weight:500;transition:background .15s,border-color .15s}
+.lk-pile-dep{color:var(--v-ink,#ededed);background:var(--v-surface-2,#111);border:1px solid var(--v-line-2,rgba(255,255,255,.14))}
+.lk-pile-dep:hover{background:var(--v-surface-3,#1a1a1a);border-color:var(--v-line-3,rgba(255,255,255,.22))}
+.lk-pile-ouv{color:var(--v-gold-lit,#E9C75F);background:var(--v-gold-soft,rgba(212,175,55,.12));border:1px solid var(--v-gold-line,rgba(212,175,55,.38))}
+.lk-pile-ouv:hover{background:rgba(212,175,55,.24)}
+.lk-pile-b button:focus-visible{outline:none;box-shadow:var(--v-ring,0 0 0 2px #D4AF37)}
+
+/* ── La distribution : l'onde ── */
+html.v2 .lk-vol .account-card{transition:none!important;background-color:#0f0f11!important}
+.lk-onde{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:70;
+  border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 50px rgba(212,175,55,.35),inset 0 0 50px rgba(212,175,55,.18)}
+
+@media (max-width:640px){
+  .lk-new{margin-left:0}
+  .lk-ligne-h .lk-reg{order:8;margin-left:auto}
+  .lk-ligne-h .lk-go{order:9}
+  .lk-m{flex-wrap:wrap;gap:4px 10px}
+  .lk-card{padding:14px}
+  .lk-ed-act{flex-wrap:wrap}
+  html.v2 .lk-bar .acc-page-title{flex:1 1 100%!important;order:3;white-space:normal!important}
+  html.v2 .lk-bar .lk-mod{margin-left:auto}
+  html.v2 #lk-host .lk-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+
+/* ══ LA FICHE COMPTE : « Reste à faire » et les règles du compte ══════════
+   Les deux blocs gardaient l'habit d'origine (cyan, liserés dorés, carrés
+   teintés). Ils prennent celui du site : un panneau de verre comme les
+   cartes de chiffres, des cases sobres, la couleur réservée au sens. */
+html.v2 #modal-remaining,html.v2 .acc-rules-section.acc-rules-section{
+  background-color:var(--lg-teinte,rgba(18,18,20,.6))!important;background-image:var(--lg-voile,none)!important;
+  border:1px solid var(--lg-filet,var(--v-line))!important;box-shadow:var(--lg-arete,none),var(--lg-ombre,none)!important;
+  border-radius:var(--v-r-xl,16px)!important;padding:18px 20px!important;margin-bottom:22px!important;overflow:hidden}
+html.v2 #modal-remaining::before,html.v2 .acc-rules-section.acc-rules-section::before{display:none!important}
+html.v2 #modal-remaining .modal-remaining-header{display:flex;align-items:baseline;gap:12px;margin:0 0 14px!important;flex-wrap:wrap}
+html.v2 #modal-remaining .mr-tag{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;background:none!important;border:0!important;padding:0!important}
+html.v2 #modal-remaining .mr-hint{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important}
+html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+html.v2 #modal-remaining .mr-cell{text-align:left!important;padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 #modal-remaining .mr-lbl{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 #modal-remaining .mr-val{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 #modal-remaining .mr-cell.highlight{background:var(--v-gold-soft)!important;border-color:var(--v-gold-line)!important}
+html.v2 #modal-remaining .mr-cell.highlight .mr-val{color:var(--v-gold-lit)!important}
+html.v2 #modal-remaining .mr-cell.reached{background:var(--v-green-soft)!important;border-color:rgba(47,203,110,.35)!important}
+html.v2 #modal-remaining .mr-cell.reached .mr-val{color:var(--v-green)!important}
+
+html.v2 .acc-rules-section .acc-rules-header{margin-bottom:14px!important}
+html.v2 .acc-rules-section .acc-rules-title{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-sub{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-mute)!important;margin-top:3px}
+html.v2 .acc-rules-section .acc-rules-add{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-ink)!important;background:var(--v-surface-2)!important;border:1px solid var(--v-line-2)!important;
+  border-radius:9999px!important;padding:7px 14px!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rules-add:hover{background:var(--v-surface-3)!important;border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rules-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px!important}
+html.v2 .acc-rules-section .acc-rule{padding:14px 16px!important;border-radius:var(--v-r-lg,12px)!important;
+  background:rgba(255,255,255,.025)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+html.v2 .acc-rules-section .acc-rule:hover{border-color:var(--v-line-3)!important}
+html.v2 .acc-rules-section .acc-rule-label{font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
+  color:var(--v-mute)!important;margin-bottom:6px!important}
+html.v2 .acc-rules-section .acc-rule-value{font-family:var(--v-sans)!important;font-size:22px!important;font-weight:600!important;
+  color:var(--v-ink)!important;text-shadow:none!important;letter-spacing:-.02em!important}
+html.v2 .acc-rules-section .acc-rule-desc{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important}
+html.v2 .acc-rules-section .acc-rule.clip .acc-rule-label{color:var(--v-gold-lit)!important}
+html.v2 .acc-rules-section .acc-rule.danger .acc-rule-label{color:var(--v-red)!important}
+html.v2 .acc-rules-section .acc-rule.danger{border-color:rgba(242,85,90,.22)!important}
+/* La fiche sans séance. */
+.fc-vide{font-family:var(--v-sans,inherit);font-size:13.5px;color:var(--v-body,#a1a1a1);padding:18px 4px;line-height:1.5}
+@media (max-width:640px){
+  html.v2 #modal-remaining .modal-remaining-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 #modal-remaining .mr-cell.highlight{grid-column:1/-1}
+}
+/* Une carte sans séance garde la taille des autres (320 × 599) : la place
+   du graphique et la rangée des séances restent réservées. */
+html.v2 .account-card .acc-chart-empty{box-sizing:border-box!important;height:214px!important;display:flex!important;align-items:center;justify-content:center}
+.account-card .progress-dots{min-height:8px}
 
 </style>
 <script>
@@ -9912,8 +10134,8 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 
   <div class="phase-row">
     <div class="phase-toggle">
-      <button class="phase-btn" id="btn-c">PHASE 01 — CHALLENGE</button>
-      <button class="phase-btn active" id="btn-f">PHASE 02 — FUNDED PAYOUT</button>
+      <button class="phase-btn" id="btn-c">Challenges</button>
+      <button class="phase-btn active" id="btn-f">Financés</button>
     </div>
     <button class="phase-rit" onclick="ouvrirRituel()" title="Poser l'équation du risque et la reporter sur les comptes">
       <span>✦</span> RITUEL DU MATIN
@@ -10120,9 +10342,22 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
       <button class="acc-back" onclick="closeAccountPage()">← Retour</button>
       <div class="acc-page-title" id="acc-page-title">—</div>
       <div class="acc-life" id="acc-life"></div>
+      <span id="acc-lk"></span>
       <button class="acc-back acc-dup" type="button" onclick="currentAccount&&dupliquerCompte(currentAccount)" title="Créer un ou plusieurs comptes identiques">⧉ Dupliquer</button>
     </div>
     <div id="account-page-host"></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW · COMPTES LINKÉS — la page d'un groupe ═══ -->
+<div class="view" id="view-lien">
+  <div class="container">
+    <div class="acc-page-bar lk-bar">
+      <button class="acc-back" onclick="lkFermer()">← Retour</button>
+      <div class="acc-page-title" id="lk-titre">—</div>
+      <button class="acc-back lk-mod" type="button" onclick="lkCourant&&lkEditer(lkCourant)">Modifier le groupe</button>
+    </div>
+    <div id="lk-host"></div>
   </div>
 </div>
 
@@ -10590,6 +10825,29 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="lk-overlay" onclick="if(event.target===this)lkEditFermer()">
+  <div class="modal lk-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="lk-ed-titre">Lier des comptes</div>
+        <div class="modal-sub" id="lk-ed-sous">—</div>
+      </div>
+      <button class="modal-close" onclick="lkEditFermer()">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="lk-ed-l"><span>Nom du groupe</span>
+        <input type="text" id="lk-ed-nom" maxlength="40" autocomplete="off" placeholder="ex. Apex 50K × 5"/></label>
+      <div class="lk-ed-t">Les comptes tradés ensemble</div>
+      <div class="lk-ed-liste" id="lk-ed-liste"></div>
+      <div class="lk-ed-act">
+        <button class="tv-b ko" id="lk-ed-del" type="button" onclick="lkSupprimer()">Délier</button>
+        <span></span>
+        <button class="tv-b" type="button" onclick="lkEditFermer()">Annuler</button>
+        <button class="tv-b go" id="lk-ed-ok" type="button" onclick="lkEnregistrer()">Lier</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="size-picker-overlay" style="z-index:2500">
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
@@ -10630,6 +10888,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
         <input class="wiz-in" type="text" id="wiz-name" autocomplete="off" placeholder="Ex: Apex 50K n°2"/>
         <div class="wiz-noms" id="wiz-noms"></div>
         <div class="wiz-hint" id="wiz-name-h">Laisse vide pour garder l'identifiant automatique.</div>
+        <div class="wiz-lk" id="wiz-lk"></div>
       </div>
 
       <div class="wiz-step" data-step="2">
@@ -10693,7 +10952,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
     <div class="modal-header">
       <div>
         <div class="modal-title" id="modal-title">ACC-01 — CHALLENGE DETAIL</div>
-        <div class="modal-sub" id="modal-sub">Tracking jour par jour</div>
+        <div class="modal-sub" id="modal-sub">Tracking séance par séance</div>
       </div>
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
@@ -10728,7 +10987,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
       <div class="target-config">
         <div>
           <div class="target-config-label">Nom affiché</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-displayname-sub">Renomme le compte (l'identifiant ACC-XX reste interne)</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px" id="modal-displayname-sub">Le nom du compte, partout dans l'application</div>
         </div>
         <input class="target-config-input" id="modal-displayname" type="text" autocomplete="off" style="width:240px;text-align:left" placeholder="Ex: Apex 25K Numéro 1"/>
       </div>
@@ -10750,7 +11009,6 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
           <div class="mr-cell"><div class="mr-lbl">Total visé</div><div class="mr-val" id="mr-total">$0</div></div>
           <div class="mr-cell"><div class="mr-lbl">Déjà réalisé</div><div class="mr-val" id="mr-done">$0</div></div>
           <div class="mr-cell highlight"><div class="mr-lbl">Reste à faire</div><div class="mr-val" id="mr-left">$0</div></div>
-          <div class="mr-cell"><div class="mr-lbl">Jours restants</div><div class="mr-val" id="mr-days-left">0</div></div>
         </div>
       </div>
       <!-- ACCOUNT-SPECIFIC RULES OF ENGAGEMENT -->
@@ -10766,7 +11024,6 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
       </div>
 
       <div id="acc-jauge"></div>
-      <div id="acc-pilote"></div>
 
       <!-- LE CARNET DE TRADES — import du CSV Tradovate -->
       <div class="tv-sec" id="tv-sec">
@@ -10780,10 +11037,10 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
         <div class="tv-body" id="tv-body"></div>
       </div>
 
-      <div class="section-title">Journées
+      <div class="section-title">Séances
         <span class="sec-count" id="fc-days-n">0</span>
         <button type="button" class="fc-fold" id="fc-fold" onclick="jourTout()">Tout déplier</button>
-        <button type="button" class="fc-fold fc-add-day" onclick="adjustDaysCount(1)" title="Ajouter une journée à la suite">+ Journée</button>
+        <button type="button" class="fc-fold fc-add-day" onclick="adjustDaysCount(1)" title="Ajouter une séance à la suite">+ Séance</button>
       </div>
       <input type="file" id="tv-file-jour" accept=".csv,text/csv" style="display:none"/>
       <div id="modal-days"></div>
@@ -10815,7 +11072,42 @@ function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
    ouvre parfois sur l'Asie et on finit sur les US. */
 const SESSIONS=[{id:'asia',nom:'Asian'},{id:'eu',nom:'UE'},{id:'us',nom:'US'}];
 function sessionNom(id){const x=SESSIONS.find(function(s){return s.id===id});return x?'Session '+x.nom:id}
+/* Le nom d'un compte. L'identifiant interne (ACC-88-F) ne s'affiche jamais :
+   un compte sans nom prend celui de sa prop firm et de sa taille. */
+function nomBase(a){
+  const f=a&&a.propFirm&&a.propFirm!=='—'?String(a.propFirm).trim():'';
+  const t=a&&Number(a.size)?Math.round(Number(a.size)/1000)+'K':'';
+  return [f||'Compte',t].filter(Boolean).join(' ');
+}
+function nomCompte(a){return String((a&&a.displayName)||'').trim()||nomBase(a)}
+function nomDe(id){const d=getUserData();return nomCompte(d&&d.accounts&&d.accounts[id])}
+/* Donne un nom à chaque compte qui n'en a pas : la base, numérotée quand un
+   autre compte de la même phase la porte déjà (« Apex 50K #2 »). */
+function assurerNoms(data){
+  const accs=(data&&data.accounts)||{};
+  Object.keys(accs).forEach(function(id){
+    const a=accs[id];
+    if(!a||String(a.displayName||'').trim())return;
+    const ph=a.phase||'challenge', base=nomBase(a);
+    const pris={};
+    Object.keys(accs).forEach(function(o){
+      const b=accs[o];
+      if(o!==id&&b&&(b.phase||'challenge')===ph)pris[String(b.displayName||'').trim()]=1;
+    });
+    var nom=base, k=2;
+    while(pris[nom])nom=base+' #'+(k++);
+    a.displayName=nom;
+  });
+}
 function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0,plages:[]}}
+/* Une séance qui n'a jamais rien porté : ni date, ni P&L, ni état, ni note,
+   ni rien d'autre. */
+function jourVide(d){
+  if(!d)return true;
+  return !String(d.date||'').trim()&&!(parseFloat(d.pl)||0)&&!d.status&&!d.validated&&!d.notes&&!d.score
+    &&!(Array.isArray(d.plages)&&d.plages.length)&&!(Array.isArray(d.sessions)&&d.sessions.length)
+    &&!d.video&&!d.shot&&!(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}));
+}
 // Min profit target $/day in Funded phase, by account size
 const FUNDED_DAILY_MIN = { 25000: 100, 50000: 250 };
 /* Valeurs de depart d'un compte cree en un clic. Elles etaient tirees d'un
@@ -11094,7 +11386,6 @@ async function finishOnboarding(){
     n++;
     const nom='ACC-'+String(n).padStart(2,'0')+suffixe;
     const jours=Math.max(1,Math.min(60,Math.round(Number(c.jours)||5)));
-    const mkJours=function(k){return Array(k).fill(0).map(function(){return emptyDay()})};
     const cibleC=c.phase==='challenge'?(Number(c.cible)||onbCible(c.taille,'challenge')):onbCible(c.taille,'challenge');
     const cibleF=c.phase==='funded'?(Number(c.cible)||onbCible(c.taille,'funded')):onbCible(c.taille,'funded');
     const acc={
@@ -11102,8 +11393,8 @@ async function finishOnboarding(){
       propFirm:(c.firm||'').trim(),
       displayName:(c.nom||'').trim()||((c.firm||'Compte').trim()+' '+Math.round((Number(c.taille)||0)/1000)+'K'),
       createdAt:c.ouvert||todayISO(),
-      challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:mkJours(c.phase==='challenge'?jours:5)},
-      funded:{target:getFundedDailyTarget(Number(c.taille)||TAILLE_DEFAUT),phaseTotal:cibleF,days:mkJours(5)}
+      challenge:{target:cibleC,dailyTarget:0,daysCount:jours,days:[]},
+      funded:{target:getFundedDailyTarget(Number(c.taille)||TAILLE_DEFAUT),phaseTotal:cibleF,days:[]}
     };
     // Ce qui a deja ete fait sur le compte devient sa premiere journee.
     const fait=Number(c.fait)||0;
@@ -11640,7 +11931,7 @@ function renderChartModal(){
     renderMoneyChart('cm-eq',days.map(function(d,i){
       const pl=parseFloat(d.pl)||0;
       const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
-      return {label:'J'+(i+1),full:'Jour '+(i+1)+' · '+dt,pay:pl>0?pl:0,dep:pl<0?-pl:0};
+      return {label:'S'+(i+1),full:'Séance '+(i+1)+' · '+dt,pay:pl>0?pl:0,dep:pl<0?-pl:0};
     }),days.length+' séance'+(days.length>1?'s':''),
       {upto:dernier<0?0:dernier,unite:'Séance',cible:objectifGlobal(phaseData,currentPhase),simple:true,
        labels:{flux:'P&L par séance',up:'P&L de la journée',down:'',cum:'Équity cumulée'},
@@ -11665,7 +11956,7 @@ function renderChartModal(){
     const stLabel={validated:'POSITIF',failed:'NÉGATIF',zero:'BREAKEVEN'}[st]||(has?'—':'À VENIR');
     return `<div class="cm-tl-day ${cls}">
       <div class="cm-tl-head">
-        <span class="cm-tl-num">JOUR ${i+1}</span>
+        <span class="cm-tl-num">SÉANCE ${i+1}</span>
         <span class="cm-tl-date">${fmtDateShort(d.date)}</span>
       </div>
       <div class="cm-tl-pl ${plCls}">${has?fmtMoney(pl):'—'}</div>
@@ -11710,7 +12001,7 @@ function buildEquityChartLarge(days){
   const sessionPoints=points.slice(1);
   const xLabels=sessionPoints.map((p,i)=>{
     if(sessionPoints.length>10 && i%Math.ceil(sessionPoints.length/10)!==0 && i!==sessionPoints.length-1)return '';
-    const lbl=p.date?fmtDateShort(p.date):('J'+(p.x+1));
+    const lbl=p.date?fmtDateShort(p.date):('S'+(p.x+1));
     return `<text class="cm-axis-label" x="${px(p.x)}" y="${H-P+18}" text-anchor="middle">${lbl}</text>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
@@ -11762,7 +12053,7 @@ function buildBarsChart(days){
   }).join('');
   const xLabels=days.map((d,i)=>{
     if(days.length>15 && i%Math.ceil(days.length/12)!==0 && i!==days.length-1)return '';
-    const lbl=d.date?fmtDateShort(d.date):('J'+(i+1));
+    const lbl=d.date?fmtDateShort(d.date):('S'+(i+1));
     const x=P+(i+0.5)*((W-2*P)/days.length);
     return `<text class="cm-axis-label" x="${x}" y="${H-P+18}" text-anchor="middle">${lbl}</text>`;
   }).join('');
@@ -11813,7 +12104,7 @@ document.addEventListener('keydown', e=>{
 // ─── Equity Chart SVG (sparkline cumulé par carte) ───
 function buildEquityChart(phaseData, totalFinal, phase){
   const days=(phaseData&&phaseData.days)||[];
-  if(days.length<2)return '<div class="acc-chart-empty">Saisis ≥ 2 jours pour voir la courbe</div>';
+  if(days.length<2)return '<div class="acc-chart-empty">La courbe apparaît dès la deuxième séance</div>';
   // Cumulative P&L per day (only for days with data, but X axis = day index)
   const points=[]; let cum=0;
   for(let i=0;i<days.length;i++){
@@ -11823,7 +12114,7 @@ function buildEquityChart(phaseData, totalFinal, phase){
     const has=(pl!==0)||status;
     if(has){cum+=pl;points.push({x:i,y:cum});}
   }
-  if(points.length<2)return '<div class="acc-chart-empty">Saisis ≥ 2 jours pour voir la courbe</div>';
+  if(points.length<2)return '<div class="acc-chart-empty">La courbe apparaît dès la deuxième séance</div>';
   // Add starting point (0,0) for visual anchor
   points.unshift({x:Math.max(0,points[0].x-0.5),y:0});
   const W=290, H=188, P=10;
@@ -11931,6 +12222,7 @@ function accCle(iso){
   return accGroupe==='semaine'?mondayOf(new Date(iso+'T00:00:00')):iso.slice(0,7);
 }
 function accLibelle(k){
+  if(k==='encours')return 'En cours';
   if(k==='0000-00')return 'Sans date';
   if(accGroupe!=='semaine')return monthLabel(k);
   const d=new Date(k+'T00:00:00'), e=new Date(d); e.setDate(e.getDate()+WEEK_DAYS-1);
@@ -11980,7 +12272,8 @@ function renderAccounts(){
       +'<div class="acc-seg"><span>Afficher</span>'
         +b('filtre','tous','Tous',tous.length)+b('filtre','active','En cours',cpt.active)
         +b('filtre','passed','Validés',cpt.passed)+b('filtre','blown','Cramés',cpt.blown)
-        +b('filtre','payout','Payout',cpt.payout)+'</div>';
+        +b('filtre','payout','Payout',cpt.payout)+'</div>'
+      +'<button type="button" class="lk-new" onclick="lkEditer()" title="Réunir des comptes tradés ensemble : un seul CSV, une seule note, un seul graphique">🔗 Lier des comptes</button>';
   }
 
   if(!filtered.length){
@@ -12004,23 +12297,44 @@ function renderAccounts(){
     return x.localeCompare(y);
   };
 
+  // Un groupe de comptes linkés se range comme un compte : dans « En cours »
+  // tant qu'un de ses comptes est actif, sinon au mois (ou à la semaine) de
+  // la dernière issue. Il passe en tête de sa section, en pile ou déployé.
+  // Un groupe dont un seul compte passe le filtre redevient une carte seule.
+  const lies={}, lkPar={};
+  lkListe(data).forEach(function(l){
+    const m=l.comptes.filter(function(n){return filtered.indexOf(n)>=0}).sort(tri);
+    if(m.length<2)return;
+    m.forEach(function(n){lies[n]=1});
+    const k=accGroupe==='aucun'?'':lkCleSection(m,data);
+    (lkPar[k]=lkPar[k]||[]).push(lkBlocHTML(l,m,data));
+  });
+  const lkHTML=function(k){return (lkPar[k]||[]).join('')};
+
   if(accGroupe==='aucun'){
     const ordre=data[currentPhase==='challenge'?'orderChallenge':'orderFunded'];
     if(Array.isArray(ordre)&&ordre.length){
       const idx=function(n){const i=ordre.indexOf(n);return i<0?9999:i};
       filtered.sort(function(x,y){return idx(x)-idx(y)});
     }else filtered.sort(tri);
-    grid.innerHTML='<div class="acc-cards">'
-      +filtered.map(function(n){return carteCompte(n,data)}).join('')+'</div>';
+    grid.innerHTML='<div class="acc-cards">'+lkHTML('')
+      +filtered.filter(function(n){return !lies[n]}).map(function(n){return carteCompte(n,data)}).join('')+'</div>';
     return;
   }
 
   const grp={};
   filtered.forEach(function(n){
-    const k=accCle(accDateRef(data.accounts[n]));
+    // Un compte en cours n'a pas encore de mois : il se range dans « En cours »,
+    // en tête. Validé ou cramé — challenge comme funded —, il rejoint le mois
+    // (ou la semaine) où son sort s'est joué.
+    const a=data.accounts[n], st=a.state||'active';
+    const k=(st==='passed'||st==='blown')?accCle(accDateRef(a)):'encours';
     (grp[k]=grp[k]||[]).push(n);
   });
-  grid.innerHTML=Object.keys(grp).sort().reverse().map(function(k){
+  grid.innerHTML=Object.keys(grp).sort(function(x,y){
+    if(x==='encours'||y==='encours')return x==='encours'?-1:(y==='encours'?1:0);
+    return y.localeCompare(x);
+  }).map(function(k){
     const l=grp[k].sort(tri);
     var pl=0; const e={active:0,passed:0,blown:0};
     l.forEach(function(n){
@@ -12041,7 +12355,8 @@ function renderAccounts(){
         +'<span class="acc-grp-e">'+puces+'</span>'
         +'<span class="acc-grp-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
       +'</button>'
-      +'<div class="acc-cards">'+l.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+      +'<div class="acc-cards">'+lkHTML(k)
+        +l.filter(function(n){return !lies[n]}).map(function(n){return carteCompte(n,data)}).join('')+'</div>'
       +'</section>';
   }).join('');
 }
@@ -12167,7 +12482,7 @@ function carteCompte(name,data){
     return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       ${bossHTML}
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
-      <div class="acc-header"><div><div class="acc-name">${acc.displayName||name}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.displayName?(name+' · '):''}${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
+      <div class="acc-header"><div><div class="acc-name">${esc(nomCompte(acc))}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
       <div class="acc-pl ${plClass}">${sign}$${total.toLocaleString('en-US')} / ${sign}${(total/(size/100)).toFixed(2)}%</div>
       ${tvBadge}
@@ -12224,7 +12539,7 @@ function carteCompte(name,data){
 let pickedSize=0;
 function addAccount(){
   wizStep=0;
-  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:currentPhase==='funded'?'funded':'challenge',size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -12245,6 +12560,27 @@ function wizNombre(delta){
   wizReadStep();
   wizState.n=Math.max(1,Math.min(WIZ_MAX,(wizState.n||1)+delta));
   renderWiz();
+}
+/* Lier les comptes dès leur création : les nouveaux comptes ensemble, ou
+   dans un groupe existant de la même phase. Un compte dupliqué depuis un
+   groupe y entre d'office — on peut toujours choisir de ne pas lier. */
+function wizLienHTML(){
+  const data=getUserData(), n=wizState.n||1, ph=wizFunded()?'funded':'challenge';
+  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph});
+  if(wizState.lien==='nouveau'&&n<2)wizState.lien='';
+  if(wizState.lien&&wizState.lien!=='nouveau'&&!groupes.some(function(l){return l.id===wizState.lien}))wizState.lien='';
+  if(n<2&&!groupes.length)return '';
+  const opt=function(v,t){return '<option value="'+esc(v)+'"'+(wizState.lien===v?' selected':'')+'>'+esc(t)+'</option>'};
+  return '<div class="wiz-label" style="margin-top:20px">🔗 Comptes linkés</div>'
+    +'<select class="wiz-in" id="wiz-lien" onchange="wizReadStep();renderWiz()">'
+      +opt('',n>1?'Ne pas lier ces comptes':'Ne pas lier ce compte')
+      +(n>1?opt('nouveau','Lier les '+n+' comptes ensemble — nouveau groupe'):'')
+      +groupes.map(function(l){return opt(l.id,'Ajouter '+(n>1?'les '+n+' comptes':'le compte')+' au groupe « '+l.nom+' » ('+l.comptes.length+')')}).join('')
+    +'</select>'
+    +(wizState.lien==='nouveau'?'<input class="wiz-in" type="text" id="wiz-lien-nom" maxlength="40" autocomplete="off" '
+      +'style="margin-top:8px" value="'+esc(wizState.lienNom||'')+'" placeholder="Nom du groupe — ex. '
+      +esc(((wizState.firm||'').replace('—','')+' '+(wizState.size?Math.round(wizState.size/1000)+'K':'')).trim()||'Apex 50K')+' × '+n+'"/>':'')
+    +'<div class="wiz-hint">Des comptes tradés ensemble : un seul CSV, une seule note et un seul graphique pour tous.</div>';
 }
 function wizNomsHTML(){
   const n=wizState.n||1, base=(wizState.name||'').trim();
@@ -12276,6 +12612,8 @@ function dupliquerCompte(name){
   pickedSize=size;
   document.querySelectorAll('#size-picker-choices .onb-choice').forEach(c=>c.classList.toggle('selected',Number(c.dataset.val)===size));
   if(!document.querySelector('#size-picker-choices .onb-choice.selected'))document.getElementById('wiz-size-custom').value=size;
+  const lsrc=lkDe(name,d);
+  if(lsrc)wizState.lien=lsrc.id;
   wizStep=1;
   renderWiz();
 }
@@ -12302,6 +12640,8 @@ function renderWiz(){
     :'Laisse vide pour garder l\'identifiant automatique.';
   const hn=document.getElementById('wiz-noms');
   if(hn&&!hn.contains(document.activeElement))hn.innerHTML=wizNomsHTML();
+  const hl=document.getElementById('wiz-lk');
+  if(hl&&!(document.activeElement&&document.activeElement.id==='wiz-lien-nom'&&hl.contains(document.activeElement)))hl.innerHTML=wizLienHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
   document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
   document.getElementById('wiz-type-hint').textContent=wizFunded()
@@ -12345,6 +12685,9 @@ function wizReadStep(){
     wizState.firm=Bf?Bf.nom:f;
     wizState.name=val('wiz-name').trim();
     document.querySelectorAll('#wiz-noms input').forEach(i=>{wizState.noms[+i.dataset.i]=i.value.trim()});
+    const ls=document.getElementById('wiz-lien'), ln=document.getElementById('wiz-lien-nom');
+    if(ls)wizState.lien=ls.value;
+    if(ln)wizState.lienNom=ln.value.trim();
   }
   if(wizStep===2){
     const v=parseFloat(val('wiz-ctarget'))||0;
@@ -12392,6 +12735,7 @@ function createAccountFromWizard(){
   // Le compte duplique transmet aussi ses reglages hors assistant.
   const src=wizState.src?data.accounts[wizState.src]:null;
   const nb=Math.max(1,Math.min(WIZ_MAX,wizState.n||1)), base=(wizState.name||'').trim();
+  const crees=[];
   for(let i=0;i<nb;i++){
     let id='ACC-'+String(next).padStart(2,'0')+suffix;
     while(data.accounts[id]){next++;id='ACC-'+String(next).padStart(2,'0')+suffix}
@@ -12411,9 +12755,9 @@ function createAccountFromWizard(){
         {label:'DAILY LOSS LIMIT',value:money(wizState.dll),desc:'stop trading si atteint',kind:'danger'}
       ],
       challenge:{target:wizState.cTarget,dailyTarget:wizState.dTarget,daysCount:wizState.days,
-                 days:Array(wizState.days).fill(0).map(()=>emptyDay())},
+                 days:[]},
       funded:{target:getFundedDailyTarget(wizState.size),phaseTotal:phase==='funded'&&wizState.fTarget>0?wizState.fTarget:objectifFundedDefaut(wizState.size),
-              days:Array(5).fill(0).map(()=>emptyDay())}
+              days:[]}
     };
     if(src){
       // Les regles ajoutees a la main suivent ; les trois de base prennent les valeurs saisies.
@@ -12426,7 +12770,18 @@ function createAccountFromWizard(){
       if(src.challenge&&src.challenge.dailyTarget!=null)acc.challenge.dailyTarget=src.challenge.dailyTarget;
     }
     data.accounts[id]=acc;
+    crees.push(id);
   }
+  // Les comptes linkés dès la création : un nouveau groupe, ou un existant.
+  if(wizState.lien==='nouveau'&&crees.length>=2){
+    lkListe(data).push({id:'lk'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),
+      nom:(wizState.lienNom||'').slice(0,40)||lkNomAuto(crees,data),comptes:crees});
+  }else if(wizState.lien&&wizState.lien!=='nouveau'){
+    const lg=lkParId(wizState.lien,data);
+    if(lg&&lkPhase(lg,data)===phase)lg.comptes=lg.comptes.concat(crees);
+  }
+  wizState.lien='';wizState.lienNom='';
+  assurerNoms(data);
   if(phase==='funded')data.hasFunded=true;
   saveUserData(data);
   closeSizePicker();
@@ -12436,7 +12791,7 @@ function createAccountFromWizard(){
   if(currentView==='account')switchView('dashboard');
 }
 function removeAccount(name){
-  if(!confirm('Supprimer '+name+' ? Toutes ses données seront perdues.'))return;
+  if(!confirm('Supprimer '+nomDe(name)+' ? Toutes ses données seront perdues.'))return;
   const data=getUserData();
   delete data.accounts[name];
   saveUserData(data);
@@ -12444,7 +12799,7 @@ function removeAccount(name){
 }
 
 function markChallengePassed(challengeName){
-  if(!confirm('Marquer '+challengeName+' comme PASSÉ ?\n\nCela créera automatiquement le compte funded correspondant.'))return;
+  if(!confirm('Marquer '+nomDe(challengeName)+' comme PASSÉ ?\n\nCela créera automatiquement le compte funded correspondant.'))return;
   const data=getUserData();
   const challengeAcc=data.accounts[challengeName];
   if(!challengeAcc||challengeAcc.state==='passed')return;
@@ -12472,9 +12827,10 @@ function markChallengePassed(challengeName){
     createdAt:new Date().toISOString(),
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||'—',
+    displayName:nomCompte(challengeAcc),
     sourceChallengeName:challengeName,
-    challenge:{target:challengeAcc.challenge.target,days:Array(5).fill(0).map(()=>emptyDay())},
-    funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:Array(5).fill(0).map(()=>emptyDay())}
+    challenge:{target:challengeAcc.challenge.target,days:[]},
+    funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
   };
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;
@@ -12482,7 +12838,7 @@ function markChallengePassed(challengeName){
   applyPhase(currentPhase);
   // Small celebration notification
   setTimeout(function(){
-    wowDebloquer('passe-'+challengeName,'Challenge passé',challengeName+' — le funded '+fundedName+' t’attend');
+    wowDebloquer('passe-'+challengeName,'Challenge passé',nomDe(challengeName)+' — le compte financé t’attend');
   },150);
 }
 
@@ -12496,14 +12852,14 @@ function undoChallengePassed(challengeName){
     const f=data.accounts[n];
     return f.phase==='funded'&&f.sourceChallengeName===challengeName&&(f.state||'active')==='active';
   });
-  let msg='Annuler la validation de '+challengeName+' ?\n\nLe compte redeviendra actif et tu pourras continuer à le trader.';
+  let msg='Annuler la validation de '+nomDe(challengeName)+' ?\n\nLe compte redeviendra actif et tu pourras continuer à le trader.';
   if(!confirm(msg))return;
   // If a linked funded account exists, ask what to do with it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
-    const fundedMsg='Le compte funded '+linkedFundedName+' a été créé automatiquement lors de cette validation.\n\n'+
-      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' jour(s) de données tradées.\n\n':'')+
+    const fundedMsg='Le compte financé '+nomDe(linkedFundedName)+' a été créé automatiquement lors de cette validation.\n\n'+
+      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer le compte funded\n• Annuler → Conserver le compte funded';
     if(confirm(fundedMsg)){
       delete data.accounts[linkedFundedName];
@@ -12523,14 +12879,14 @@ function deletePassedChallenge(challengeName){
     const f=data.accounts[n];
     return f.phase==='funded'&&f.sourceChallengeName===challengeName&&(f.state||'active')==='active';
   });
-  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+challengeName+' pour de bon ? Toutes ses données historiques (P&L, notes, jours validés) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
-  if(!confirm('Dernière confirmation — supprimer définitivement '+challengeName+' ?'))return;
+  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+nomDe(challengeName)+' pour de bon ? Toutes ses données historiques (P&L, notes, séances) seront perdues.\n\nCette action est IRRÉVERSIBLE.'))return;
+  if(!confirm('Dernière confirmation — supprimer définitivement '+nomDe(challengeName)+' ?'))return;
   // If a linked funded account exists, ask about it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
     const tradedDays=f.funded.days.filter(d=>(parseFloat(d.pl)||0)!==0||d.validated).length;
-    const fundedMsg='Le compte funded '+linkedFundedName+' existe toujours.\n\n'+
-      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' jour(s) de données tradées.\n\n':'')+
+    const fundedMsg='Le compte financé '+nomDe(linkedFundedName)+' existe toujours.\n\n'+
+      (tradedDays>0?'⚠ Ce compte a déjà '+tradedDays+' séance(s) de données tradées.\n\n':'')+
       'Veux-tu aussi le supprimer ?\n\n• OK → Supprimer aussi le funded\n• Annuler → Conserver le funded';
     if(confirm(fundedMsg)){
       delete data.accounts[linkedFundedName];
@@ -12542,7 +12898,7 @@ function deletePassedChallenge(challengeName){
 }
 
 function markAccountBlown(name){
-  if(!confirm('⚠ Marquer '+name+' comme CRAMÉ ?\n\nLe compte sera déplacé dans la section Archived Accounts. Tu pourras le restaurer plus tard ou le supprimer définitivement.'))return;
+  if(!confirm('⚠ Marquer '+nomDe(name)+' comme CRAMÉ ?\n\nLe compte sera déplacé dans la section Archived Accounts. Tu pourras le restaurer plus tard ou le supprimer définitivement.'))return;
   const data=getUserData();
   const acc=data.accounts[name];
   if(!acc)return;
@@ -12555,7 +12911,7 @@ function markAccountBlown(name){
 }
 
 function restoreAccount(name){
-  if(!confirm('Restaurer '+name+' ?\n\nLe compte redeviendra actif dans sa phase d\'origine avec toutes ses données préservées.'))return;
+  if(!confirm('Restaurer '+nomDe(name)+' ?\n\nLe compte redeviendra actif dans sa phase d\'origine avec toutes ses données préservées.'))return;
   const data=getUserData();
   if(!data.accounts[name])return;
   data.accounts[name].state='active';
@@ -12565,7 +12921,7 @@ function restoreAccount(name){
 }
 
 function deleteAccountPermanently(name){
-  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+name+' pour de bon ? Cette action est IRRÉVERSIBLE et toutes les données du compte seront perdues.'))return;
+  if(!confirm('⚠ SUPPRESSION DÉFINITIVE\n\nSupprimer '+nomDe(name)+' pour de bon ? Cette action est IRRÉVERSIBLE et toutes les données du compte seront perdues.'))return;
   if(!confirm('Dernière confirmation — continuer la suppression définitive ?'))return;
   const data=getUserData();
   delete data.accounts[name];
@@ -12634,7 +12990,7 @@ function openModal(accName){
   const displayNameInput=document.getElementById('modal-displayname');
   if(displayNameInput){
     displayNameInput.value=acc.displayName||'';
-    displayNameInput.placeholder='Ex: '+accName+' (laisser vide = identifiant)';
+    displayNameInput.placeholder='Ex. '+nomBase(acc)+' n°2';
   }
   // Days config block (visible for both phases)
   // Le nombre de journees se lit dans la liste des journees ; on garde le
@@ -12721,7 +13077,7 @@ function jourResume(d,i,objectif){
   const part=objectif>0&&pl>0?Math.min(100,pl/objectif*100):0;
   return '<div class="dc-sum" style="--dp:'+part.toFixed(1)+'%" onclick="jourBascule('+i+')">'
     +'<span class="dc-ch">▾</span>'
-    +'<span class="dc-n">J'+(i+1)+'</span>'
+    +'<span class="dc-n">S'+(i+1)+'</span>'
     +'<time class="dc-d'+(d.date?'':' vide')+'">'+esc(dt)+'</time>'
     +et
     +(plagesDe(d).length?'<span class="dc-sess">'+esc(plagesDe(d).map(plageTxt).join(' · '))+'</span>':'')
@@ -12750,7 +13106,7 @@ function renderDays(){
           <div class="day-date-row">
             <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
             <button type="button" class="day-csv" onclick="event.stopPropagation();tvJourImport(${i})"
-              title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV du jour</button>
+              title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV de la séance</button>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -12780,6 +13136,8 @@ function renderDays(){
       </div>
     </div>`;
   }).join('');
+  if(!data.days.length)container.innerHTML='<div class="fc-vide">Aucune séance pour l\'instant. Importe un CSV Tradovate dans le carnet ci-dessus, '
+    +'ou ajoute une séance à la main avec « + Séance ».</div>';
   majFold();
   updateModalSummary();
   shotVignettes();
@@ -13063,6 +13421,7 @@ function updateDay(idx,field,val,el){
   if(field==='pl' && (parseFloat(val)||0)!==0 && !day.date){
     day.date=todayISO();
   }
+  if(field==='notes'||field==='score')lkRecopier(currentAccount,currentPhase,day,field,data);
   saveUserData(data);
   updateModalSummary();
   // Un rendu remet a jour l'etiquette : la date affichee, ou le lien de la
@@ -13073,6 +13432,7 @@ function setScore(idx,n){
   const data=getUserData();
   const cur=data.accounts[currentAccount][currentPhase].days[idx].score;
   data.accounts[currentAccount][currentPhase].days[idx].score=(cur===n)?0:n;
+  lkRecopier(currentAccount,currentPhase,data.accounts[currentAccount][currentPhase].days[idx],'score',data);
   saveUserData(data);
   renderDays();
 }
@@ -13106,7 +13466,6 @@ function updateModalSummary(){
   updateModalRemaining(data, total, totalTarget);
   ficheHero(data, total, totalTarget, pct);
   try{setHTML('acc-jauge',jaugeHTML(currentAccount,currentPhase,totalTarget,total));jaugeAnimer()}catch(e){console.error('jauge:',e)}
-  try{setHTML('acc-pilote',coachPiloteCompteHTML(currentAccount,currentPhase,totalTarget))}catch(e){console.error('pilote:',e)}
 }
 /* Le sommet de la fiche. Un anneau pour la progression — on lit une part
    d'un coup d'oeil la ou une barre demande de comparer deux longueurs —,
@@ -13167,16 +13526,15 @@ function ficheHero(pd,total,cible,pct){
       +'<div class="kpi-sub">'+sub+'</div></div>';
   };
   const reste=Math.max(0,cible-total);
-  const restants=Math.max(0,jours.length-faits);
   k.innerHTML=
-    carte('Séances saisies',faits+' / '+jours.length,'',
+    carte('Séances',String(faits),'',
       val+' positive'+(val>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':''))
     +carte('Moyenne par séance',pls.length?money(moy):'—',moy>0?'green':moy<0?'red':'',
       pls.length?'sur '+pls.length+' séance'+(pls.length>1?'s':''):'Aucune séance saisie')
     +carte('Meilleure / Pire',pls.length?money(best):'—','green',
       pls.length?'pire : '+money(pire):'—')
     +carte(atteint?'Objectif':'Reste à faire',atteint?'✓ Atteint':money(reste),atteint?'green':'',
-      restants+' séance'+(restants>1?'s':'')+' disponible'+(restants>1?'s':'')
+      atteint?'objectif '+money(cible):('sur un objectif de '+money(cible))
       +(serie>1?' · série de '+serie:''));
 
   ficheChart(pd,jours,cible);
@@ -13194,7 +13552,7 @@ function ficheChart(pd,jours,cible){
   const buckets=jours.map(function(d,i){
     const pl=parseFloat(d.pl)||0;
     const dt=d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'non datée';
-    return {label:'J'+(i+1), full:'Jour '+(i+1)+' · '+dt,
+    return {label:'S'+(i+1), full:'Séance '+(i+1)+' · '+dt,
             pay:pl>0?pl:0, dep:pl<0?-pl:0};
   });
   renderMoneyChart('fc-chart',buckets,
@@ -13205,12 +13563,6 @@ function ficheChart(pd,jours,cible){
 }
 
 function updateModalRemaining(phaseData, totalDone, totalTarget){
-  const days=phaseData.days;
-  const usedDays=days.filter(d=>{
-    const st=d.status||(d.validated?'validated':'');
-    return st!=='' || (parseFloat(d.pl)||0)!==0;
-  }).length;
-  const daysLeft=Math.max(0, days.length - usedDays);
   const left=Math.max(0, totalTarget - totalDone);
   const reached=left<=0;
   // Update DOM
@@ -13218,7 +13570,6 @@ function updateModalRemaining(phaseData, totalDone, totalTarget){
   if($('mr-total'))$('mr-total').textContent='$'+totalTarget.toLocaleString('en-US');
   if($('mr-done')){$('mr-done').textContent=(totalDone>=0?'+':'')+'$'+totalDone.toLocaleString('en-US');$('mr-done').style.color=totalDone>=0?'#9effd0':'#ff9ba4';}
   if($('mr-left')){$('mr-left').textContent=reached?'✓ ATTEINT':'$'+left.toLocaleString('en-US');}
-  if($('mr-days-left'))$('mr-days-left').textContent=daysLeft;
   // Highlight reached
   document.querySelectorAll('.mr-cell.highlight').forEach(c=>c.classList.toggle('reached', reached));
 }
@@ -13326,14 +13677,17 @@ document.getElementById('modal-displayname').addEventListener('input',e=>{
   if(!currentAccount)return;
   const data=getUserData();
   const v=(e.target.value||'').trim();
-  data.accounts[currentAccount].displayName=v;
+  // Un champ vidé redonne le nom de base : jamais l'identifiant interne.
+  data.accounts[currentAccount].displayName=v||nomBase(data.accounts[currentAccount]);
   saveUserData(data);
   // Update modal title live
   const title=document.getElementById('modal-title');
   if(title){
     const phaseLabel=currentPhase==='challenge'?'CHALLENGE DETAIL':'FUNDED PAYOUT DETAIL';
-    title.textContent=(v||currentAccount)+' — '+phaseLabel;
+    title.textContent=nomCompte(data.accounts[currentAccount])+' — '+phaseLabel;
   }
+  const pt=document.getElementById('acc-page-title');
+  if(pt)pt.textContent=nomCompte(data.accounts[currentAccount])+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
   renderAccounts();
 });
 document.getElementById('modal-propfirm').addEventListener('change',e=>{
@@ -13362,7 +13716,7 @@ function adjustDaysCount(delta){
   const currentDays=acc[currentPhase].days;
   const currentCount=currentDays.length;
   if(currentPhase==='funded'&&!(acc.funded.phaseTotal>0))acc.funded.phaseTotal=objectifGlobal(acc.funded,'funded');
-  const newCount=Math.max(1,Math.min(60,currentCount+delta));
+  const newCount=Math.max(0,Math.min(400,currentCount+delta));
   if(newCount===currentCount)return;
   if(newCount>currentCount){
     for(let i=currentCount;i<newCount;i++)currentDays.push(emptyDay());
@@ -13371,7 +13725,7 @@ function adjustDaysCount(delta){
     const daysToRemove=currentDays.slice(newCount);
     const hasData=daysToRemove.some(d=>(parseFloat(d.pl)||0)!==0||d.validated||d.status||d.notes||(d.sessions&&d.sessions.length)||(d.plages&&d.plages.length)||d.video||d.score||d.shot);
     if(hasData){
-      alert('⚠ Impossible de retirer le jour '+currentCount+'\n\nIl contient déjà des données saisies. Vide-le d\'abord depuis la fiche détaillée.');
+      alert('⚠ Impossible de retirer la séance '+currentCount+'\n\nElle contient déjà des données saisies. Vide-la d\'abord depuis la fiche détaillée.');
       return;
     }
     acc[currentPhase].days=currentDays.slice(0,newCount);
@@ -19366,7 +19720,15 @@ function ensureAccountingShape(data){
       else if(String(a[f]).length>10)a[f]=String(a[f]).slice(0,10);
     });
     if(a.createdAt&&String(a.createdAt).length>10)a.createdAt=String(a.createdAt).slice(0,10);
+    // Plus de journées prévues d'avance : un compte n'a que les séances qu'il
+    // a vraiment tradées. Les cases restées entièrement vides s'effacent.
+    ['challenge','funded'].forEach(function(ph){
+      const pd=a[ph];
+      if(!pd||!Array.isArray(pd.days))return;
+      pd.days=pd.days.filter(function(d){return !jourVide(d)});
+    });
   });
+  assurerNoms(data);
   if(!data.accounting)data.accounting={expenses:[],payouts:[]};
   if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
   if(!Array.isArray(data.accounting.payouts))data.accounting.payouts=[];
@@ -22819,39 +23181,6 @@ function coachSimuler(cum,peak,cible,dd,jours,n){
   dur.sort(function(a,b){return a-b});
   return {p:ok/n,med:dur.length?dur[Math.floor(dur.length/2)]:null};
 }
-/* Le pilote d'un compte. Challenge : objectif = la cible du challenge.
-   Financé : objectif = le total de la phase (le payout visé). Les journées
-   tirées au sort sont celles de la même phase, tous comptes confondus. */
-function coachPiloteCompteHTML(nom,ph,cible){
-  const d=getUserData()||{}, a=(d.accounts||{})[nom];
-  if(!a||(a.state||'active')!=='active')return '';
-  const pd=a[ph]||{};
-  const jours=[];
-  Object.values(d.accounts).forEach(function(x){((x[ph]&&x[ph].days)||[]).forEach(function(j){if(j.date&&Number(j.pl))jours.push(Number(j.pl))})});
-  const titre='<div class="section-title">Pilote '+(ph==='funded'?'du financé':'du challenge')+'</div>';
-  if(jours.length<5)return titre+'<div class="adm-vide" style="margin-bottom:20px">Il faut au moins 5 journées '+(ph==='funded'?'de financé':'de challenge')+' remplies, tous comptes confondus, pour simuler tes chances (tu en as '+jours.length+').</div>';
-  var cum=0,peak=0;
-  (pd.days||[]).slice().sort(function(x,y){return String(x.date).localeCompare(String(y.date))}).forEach(function(x){cum+=Number(x.pl)||0;if(cum>peak)peak=cum});
-  cible=Number(cible)||0;
-  const DD=coachPerteMax(d,a), marge=DD.v-(peak-cum);
-  const S=coachSimuler(cum,peak,cible,DD.v,jours,2000);
-  var stop=0;
-  for(var L=50;L<marge;L+=50){
-    const S2=coachSimuler(cum-L,peak,cible,DD.v,jours,600);
-    if(S2.p<S.p-0.10)break; stop=L;
-  }
-  const quoi=ph==='funded'?'d’atteindre l’objectif de payout':'de passer le challenge';
-  return titre+'<div class="coach-pil1">'
-    +'<div class="coach-pc coach-pc-p1"><div class="coach-pc-p '+(S.p>=0.6?'pos':(S.p>=0.35?'':'neg'))+'">'+Math.round(S.p*100)+' %<em>de chances '+quoi+'</em></div></div>'
-    +'<div class="coach-pc"><div class="coach-pc-l"><span>Objectif restant</span><b>'+tvUsd(Math.max(0,cible-cum),0)+'</b></div>'
-      +'<div class="coach-pc-l"><span>Marge avant la perte max</span><b class="'+(marge<DD.v*0.3?'neg':'')+'">'+tvUsd(marge,0)+(DD.estime?' <u>estimée</u>':'')+'</b></div>'
-      +'<div class="coach-pc-l"><span>Durée probable</span><b>'+(S.med?S.med+' jour'+(S.med>1?'s':''):'—')+'</b></div>'
-      +'<div class="coach-pc-l"><span>Stop du jour conseillé</span><b class="neg">'+(stop?'−'+tvUsd(stop,0):'aucune perte')+'</b></div></div>'
-    +'</div>'
-    +'<div class="st-leg" style="margin:-4px 0 22px">Simulé 2000 fois sur tes '+jours.length+' journées '+(ph==='funded'?'de financé':'de challenge')+' passées, horizon 60 jours. '
-    +'Stop conseillé : la plus grosse perte du jour qui ne fait pas chuter tes chances de plus de 10 points.'
-    +(DD.estime?' Perte max estimée à 4 % de la taille : renseigne-la dans le catalogue (Propfirms) pour un calcul exact.':'')+'</div>';
-}
 document.addEventListener('mousemove',function(e){
   const el=e.target.closest&&e.target.closest('.coach-hb');
   var tip=document.getElementById('coach-tip');
@@ -23523,7 +23852,7 @@ function mvCalc(d){
 }
 function mvHTML(d){
   const M=mvCalc(d);
-  if(!M)return '<div class="adm-vide">Il faut au moins 5 journées remplies pour ouvrir le multivers.</div>';
+  if(!M)return '<div class="adm-vide">Il faut au moins 5 séances remplies pour ouvrir le multivers.</div>';
   mvCache=M;
   const verdict=M.pos>=.8?'Ton edge est solide : tu finis gagnant dans '+Math.round(M.pos*100)+' % des univers.'
     :(M.pos>=.55?'Ton edge existe, mais il est fragile : '+Math.round(M.pos*100)+' % des univers finissent gagnants.'
@@ -23619,7 +23948,7 @@ function autopsieOuvrir(k){
   const A=autopsieCalc(k); if(!A)return;
   const a=A.a, nom=a.displayName||k;
   var corps;
-  if(A.vide)corps='<p class="au-l">Aucune journée remplie sur ce compte : pas de trace à examiner.</p>';
+  if(A.vide)corps='<p class="au-l">Aucune séance remplie sur ce compte : pas de trace à examiner.</p>';
   else{
     const vs=A.pts.map(function(p){return p.v}).concat([0]), mx=Math.max.apply(null,vs), mn=Math.min.apply(null,vs);
     const X=function(i){return A.pts.length>1?i/(A.pts.length-1)*600:300}, Y=function(v){return 110-(v-mn)/Math.max(1,mx-mn)*100};
@@ -27347,15 +27676,21 @@ function ensureTvShape(pd){
 /* Le contexte de travail : le compte ouvert, sa phase, son carnet. Tout
    passe par là, si bien qu'aucune fonction plus bas n'a besoin de savoir
    où vivent les données. */
-function tvCtx(){
+function tvCtx(){return currentAccount?tvCtxDe(currentAccount,currentPhase):null}
+/* Le même contexte pour un compte nommé : un groupe de comptes linkés
+   importe dans chacun de ses comptes, ouvert ou non. */
+function tvCtxDe(nom,phase){
   const d=getUserData();
-  if(!d||!d.accounts||!currentAccount)return null;
-  const acc=d.accounts[currentAccount];
-  if(!acc||!acc[currentPhase])return null;
-  const pd=acc[currentPhase];
-  return {data:d,acc:acc,pd:pd,tv:ensureTvShape(pd),
+  if(!d||!d.accounts||!nom)return null;
+  const acc=d.accounts[nom];
+  if(!acc||!acc[phase])return null;
+  const pd=acc[phase];
+  return {data:d,acc:acc,pd:pd,nom:nom,phase:phase,tv:ensureTvShape(pd),
           bareme:tvBaremeDe(acc),taux:tvTauxFn(pd,acc)};
 }
+/* Le carnet visé par l'import en cours : celui du compte ouvert, ou le
+   premier compte d'un groupe quand l'import part de la page du groupe. */
+function tvImpCtx(){return (tvImp&&tvImp.compte)?tvCtxDe(tvImp.compte,tvImp.phase):tvCtx()}
 
 /* ── Lecture du fichier ── */
 function tvP2(n){return String(n).length<2?'0'+n:String(n)}
@@ -27643,8 +27978,8 @@ function tvClipDominant(l){
 /* Réécrit le P&L des journées à partir des trades conservés. C'est aussi ce
    qui rattrape un changement de taux de frais : on ne recalcule jamais une
    journée à la main. */
-async function tvAppliquer(muet){
-  const C=tvCtx();
+async function tvAppliquer(muet,Cx){
+  const C=Cx||tvCtx();
   if(!C)return 0;
   // Les séances se rangent du plus ancien au plus récent : les journées d'un
   // compte se lisent dans l'ordre du calendrier, et la première séance doit
@@ -27988,16 +28323,16 @@ function tvRendre(){
   act.innerHTML=
     '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
     +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
-    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des journées depuis les trades">↻ Réappliquer aux journées</button>'
+    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des séances depuis les trades">↻ Réappliquer aux séances</button>'
       +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
   if(!T.length){
     host.innerHTML='<div class="tv-vide" id="tv-zone">'
       +'<div class="tv-vide-t">Dépose ici ton export Tradovate</div>'
       +'<div class="tv-vide-s">Sur Tradovate : <b>Performance</b> → choisis la journée → <b>Télécharger le CSV</b>. '
       +'L\'export se fait <b>une journée à la fois</b> : tu peux en sélectionner plusieurs d\'un coup pour '
-      +'rattraper une semaine, ou déposer celui d\'un jour directement sur sa journée, plus bas. '
+      +'rattraper une semaine, ou déposer celui d\'une séance directement sur sa carte, plus bas. '
       +'Le P&amp;L du fichier est <b>brut</b> : les frais seront reconstitués au contrat, '
-      +'pour que le net inscrit dans tes journées soit celui que la prop firm verra.</div></div>';
+      +'pour que le net inscrit dans tes séances soit celui que la prop firm verra.</div></div>';
     tvBrancherDepot();
     return;
   }
@@ -28206,14 +28541,14 @@ function tvTexte(f){
     fr.readAsText(f);
   });
 }
-async function tvFichier(files,jour){
+async function tvFichier(files,jour,cible){
   const l=Array.prototype.slice.call(files||[]);
   const el=document.getElementById('tv-file');
   if(el)el.value='';
   const ej=document.getElementById('tv-file-jour');
   if(ej)ej.value='';
   if(!l.length)return;
-  const C=tvCtx();
+  var C=cible?tvCtxDe(cible.compte,cible.phase):tvCtx();
   if(!C){alert('Ouvre d\'abord la fiche d\'un compte.');return}
   const tous=[], vus={}, rejets=[], noms=[], soucis=[];
   for(var i=0;i<l.length;i++){
@@ -28231,6 +28566,20 @@ async function tvFichier(files,jour){
   }
   if(soucis.length)alert('⚠ '+soucis.join('\n'));
   if(!tous.length)return;
+  // Depuis un groupe, l'aperçu se fait sur le compte à qui il manque le plus
+  // de ces trades : un relevé déjà importé dans l'un des comptes avant qu'on
+  // les linke doit encore pouvoir remplir les autres.
+  if(cible&&cible.lien){
+    var manque=-1;
+    (cible.comptes||[cible.compte]).forEach(function(nom){
+      const F=tvCtxDe(nom,cible.phase);
+      if(!F)return;
+      const vu={};
+      F.tv.trades.forEach(function(t){vu[t.id]=1});
+      const m=tous.filter(function(t){return !vu[t.id]}).length;
+      if(m>manque){manque=m;C=F;cible.compte=nom}
+    });
+  }
   const deja={};
   C.tv.trades.forEach(function(t){deja[t.id]=1});
   const dates=Object.keys(tous.reduce(function(o,t){o[t.date]=1;return o},{})).sort();
@@ -28238,8 +28587,8 @@ async function tvFichier(files,jour){
   // sinon on ne saurait pas laquelle des deux y inscrire.
   if(jour!=null&&dates.length>1){
     alert('⚠ Ce fichier couvre '+dates.length+' séances ('+dates.join(', ')+').\n\n'
-      +'Une journée n\'en porte qu\'une. Passe par « Importer un CSV Tradovate » '
-      +'en haut du carnet : chaque séance ira dans sa propre journée.');
+      +'Une séance n\'en porte qu\'un. Passe par « Importer un CSV Tradovate » '
+      +'en haut du carnet : chaque séance ira à sa place.');
     return;
   }
   tvImp={nom:noms.length===1?noms[0]:(noms.length+' fichiers'),
@@ -28249,6 +28598,9 @@ async function tvFichier(files,jour){
          double:tous.filter(function(t){return !!deja[t.id]}),
          rejets:rejets,
          jour:(jour==null?null:jour),
+         // Un import lancé depuis la page d'un groupe de comptes linkés.
+         compte:cible?cible.compte:null, phase:cible?cible.phase:null,
+         lien:cible?cible.lien:null,
          // Les frais de chaque séance se remplissent au premier rendu,
          // depuis le barème de la prop firm du compte.
          fraisSeance:{}};
@@ -28295,16 +28647,19 @@ function tvImportTaux(S){
 }
 function tvImportRendre(garderChamp){
   if(!tvImp)return;
-  const C=tvCtx();
+  const C=tvImpCtx();
   if(!C)return;
+  // Les comptes linkés à celui-ci reçoivent le même relevé.
+  const freres=lkFreres(C.nom,C.data,C.phase);
   const dates=tvImp.tous.map(function(t){return t.date}).sort();
   const uniq=Object.keys(dates.reduce(function(o,d){o[d]=1;return o},{})).sort();
   setTxt('tv-imp-titre',tvImp.nom);
   setTxt('tv-imp-sous',tvImp.tous.length+' trades lus · '
     +(uniq.length===1?('séance du '+tvJourTxt(uniq[0])):(uniq.length+' séances, du '
       +tvJourTxt(dates[0])+' au '+tvJourTxt(dates[dates.length-1])))
-    +(tvImp.jour!=null?' · destination : journée '+(tvImp.jour+1):'')
-    +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':''));
+    +(tvImp.jour!=null?' · destination : séance '+(tvImp.jour+1):'')
+    +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':'')
+    +(freres.length?' · 🔗 importé aussi dans '+freres.map(function(n){return lkNom(n,C.data)}).join(', '):''));
 
   // L'aperçu porte sur les séances touchées, trades déjà présents compris :
   // les frais d'une journée valent pour la journée entière, pas pour le
@@ -28331,6 +28686,8 @@ function tvImportRendre(garderChamp){
     : 'La prop firm de ce compte (<b>'+esc(B.nom||'non renseignée')+'</b>) n’est pas au barème : '
       +'les frais sont estimés à '+tvUsd(repli)+' par contrat. '
       +'Corrige le montant ci-dessous, ou choisis la prop firm sur la fiche du compte.';
+  if(note&&freres.length)note.innerHTML+=' <br/>🔗 Les comptes linkés reçoivent les mêmes trades ; '
+    +'chacun suit le barème de sa propre prop firm. Le tableau ci-dessous montre <b>'+esc(lkNom(C.nom,C.data))+'</b>.';
 
   const leg=document.getElementById('tv-imp-leg');
   if(leg)leg.innerHTML='Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
@@ -28358,11 +28715,11 @@ function tvImportRendre(garderChamp){
     const cible=tvCibleImport(C,s.date,pris);
     if(cible.i>=0)pris.push(cible.i);
     const avant=C.pd.days[cible.i];
-    const mot=cible.detourne?('Journée '+(cible.i+1)+' — porte déjà cette date')
-      :cible.mode==='posee'?('Journée '+(cible.i+1)+' — datée du relevé')
-      :cible.mode==='existante'?('Journée '+(cible.i+1)+' — remplacée')
-      :cible.mode==='vierge'?('Journée '+(cible.i+1)+' — encore vide')
-      :'Nouvelle journée ajoutée';
+    const mot=cible.detourne?('Séance '+(cible.i+1)+' — porte déjà cette date')
+      :cible.mode==='posee'?('Séance '+(cible.i+1)+' — datée du relevé')
+      :cible.mode==='existante'?('Séance '+(cible.i+1)+' — remplacée')
+      :cible.mode==='vierge'?('Séance '+(cible.i+1)+' — encore vide')
+      :'Nouvelle séance ajoutée';
     const ancien=avant?(parseFloat(avant.pl)||0):0;
     const f=tvImp.fraisSeance[s.date]||0;
     const auto=tvFraisAuto(s.trades,B,repli);
@@ -28381,11 +28738,12 @@ function tvImportRendre(garderChamp){
   }).reverse();
   document.getElementById('tv-imp-av').innerHTML=
     '<thead><tr><th>Séance</th><th>Trades</th><th>Brut</th><th>Frais de la séance</th><th>Net</th>'
-    +'<th style="text-align:right">Journée visée</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
+    +'<th style="text-align:right">Séance visée'+(freres.length?' · '+esc(lkNom(C.nom,C.data)):'')+'</th></tr></thead><tbody>'+lignes.join('')+'</tbody>';
   const ok=document.getElementById('tv-imp-ok');
   if(ok){
     ok.disabled=!tvImp.neuf.length;
-    ok.textContent=tvImp.neuf.length?('Importer '+tvImp.neuf.length+' trades'):'Rien de nouveau à importer';
+    ok.textContent=tvImp.neuf.length?('Importer '+tvImp.neuf.length+' trades'
+      +(freres.length?' dans les '+(freres.length+1)+' comptes':'')):'Rien de nouveau à importer';
     ok.style.opacity=tvImp.neuf.length?'1':'0.45';
   }
 }
@@ -28395,8 +28753,9 @@ function tvImportClose(){
 }
 async function tvImportValider(){
   if(!tvImp||!tvImp.neuf.length)return;
-  const C=tvCtx();
+  const C=tvImpCtx();
   if(!C)return;
+  const lien=tvImp.lien;
   /* On n'enregistre que ce qui s'écarte du barème. Une séance laissée au
      tarif de sa prop firm n'a rien à stocker : si le barème change demain,
      elle suivra toute seule, alors qu'un montant figé mentirait. */
@@ -28426,10 +28785,35 @@ async function tvImportValider(){
   // et les séances anciennes ont déjà laissé leur P&L dans les journées.
   if(C.tv.trades.length>TV_MAX)C.tv.trades=C.tv.trades.slice(-TV_MAX);
   const n=tvImp.neuf.length;
+  // Les comptes linkés reçoivent le même relevé, chacun dans son carnet :
+  // ce qui lui manque encore, au barème de sa prop firm. Une correction de
+  // frais faite dans l'aperçu vaut pour ceux de la même prop firm.
+  const freres=lkFreres(C.nom,C.data,C.phase);
+  const autres=[];
+  freres.forEach(function(nom){
+    const F=tvCtxDe(nom,C.phase);
+    if(!F)return;
+    const vu={};
+    F.tv.trades.forEach(function(t){vu[t.id]=1});
+    const neuf=tvImp.tous.filter(function(t){return !vu[t.id]}).map(function(t){return Object.assign({},t)});
+    if(F.bareme.nom===C.bareme.nom){
+      Object.keys(tvImp.fraisSeance).forEach(function(iso){
+        if(typeof C.tv.fraisJour[iso]==='number')F.tv.fraisJour[iso]=C.tv.fraisJour[iso];
+        else delete F.tv.fraisJour[iso];
+      });
+    }
+    if(!neuf.length)return;
+    F.tv.trades=tvTrier(F.tv.trades.concat(neuf));
+    if(F.tv.trades.length>TV_MAX)F.tv.trades=F.tv.trades.slice(-TV_MAX);
+    autres.push(F);
+  });
   await saveUserData(C.data);
-  await tvAppliquer();
+  await tvAppliquer(!!lien,C);
+  for(var a=0;a<autres.length;a++)await tvAppliquer(true,autres[a]);
+  if(autres.length&&!lien){try{renderAccounts()}catch(_){}}
   tvImportClose();
   tvRendre();
+  if(lien)lkRendre();
   return n;
 }
 /* Réécrire les journées depuis les trades. Utile après avoir corrigé les
@@ -28440,7 +28824,7 @@ async function tvReappliquer(){
   if(!C||!C.tv.trades.length)return;
   const t=await tvAppliquer();
   tvRendre();
-  alert('✓ '+t+' journée'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' '
+  alert('✓ '+t+' séance'+(t>1?'s':'')+' réécrite'+(t>1?'s':'')+' '
     +(C.bareme.reconnue?('au barème '+C.bareme.nom):'au taux saisi')
     +', corrections comprises.');
 }
@@ -28448,7 +28832,7 @@ async function tvVider(){
   const C=tvCtx();
   if(!C||!C.tv.trades.length)return;
   if(!confirm('Vider le carnet de trades de ce compte ?\n\n'+C.tv.trades.length
-    +' trades seront effacés. Le P&L déjà inscrit dans les journées, lui, reste en place.'))return;
+    +' trades seront effacés. Le P&L déjà inscrit dans les séances, lui, reste en place.'))return;
   C.tv.trades=[];
   await saveUserData(C.data);
   tvRendre();
@@ -28464,9 +28848,10 @@ function openAccountPage(name){
     (acc.displayName||name)+' — '+(currentPhase==='challenge'?'Challenge':'Financé');
   // Le sous-titre etait fige sur un exemple ; il suit maintenant le compte ouvert.
   const sub=document.getElementById('modal-sub');
-  if(sub)sub.textContent='Tracking jour par jour · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
+  if(sub)sub.textContent='Tracking séance par séance · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
     +(acc.size?' · $'+Math.round(acc.size/1000)+'K':'');
   renderAccountLife(acc,name);
+  lkPastille(name);
   switchView('account');
   // Le graphique a ete construit pendant que la fiche etait encore masquee :
   // ses etiquettes n'ont pas pu etre mesurees. On le redessine une fois la
@@ -28530,7 +28915,544 @@ function closeAccountPage(){
   if(box)document.getElementById('modal').appendChild(box);   // on la remet
   currentAccount=null;
   renderAccounts();
+  // Ouverte depuis la page d'un groupe, la fiche y ramène.
+  if(lkRetour&&lkParId(lkRetour)){const id=lkRetour;lkRetour=null;lkOuvrir(id);return}
+  lkRetour=null;
   switchView('dashboard');
+}
+
+/* ─── Les comptes linkés ─────────────────────────────────────────────────
+   Des comptes tradés ensemble — un copieur de trades, la même séance passée
+   sur plusieurs évaluations à la fois. Chacun garde ses journées, son carnet
+   et son P&L : le reste de l'application continue de les lire un par un, et
+   un compte qui crame ou qui valide le fait seul. Le lien ajoute une façon
+   de les tenir d'une seule main : un CSV importé une fois va dans chacun,
+   une note écrite une fois se recopie dans la journée de même date de
+   chacun, et la page du groupe trace un seul graphique pour l'ensemble.
+
+   data.liens = [{id, nom, comptes:[identifiants]}] — un compte n'appartient
+   qu'à un seul groupe. */
+var lkCourant=null;     // le groupe affiché sur sa page
+var lkRetour=null;      // le groupe d'où l'on a ouvert une fiche compte
+var lkEdit=null;        // le groupe en cours d'édition ({id|null, phase})
+function lkListe(data){
+  data=data||getUserData();
+  if(!data)return [];
+  if(!Array.isArray(data.liens))data.liens=[];
+  // Un compte supprimé quitte son groupe sans qu'on ait à y penser.
+  data.liens.forEach(function(l){
+    l.comptes=(Array.isArray(l.comptes)?l.comptes:[]).filter(function(n,i,t){
+      return data.accounts&&data.accounts[n]&&t.indexOf(n)===i;
+    });
+  });
+  data.liens=data.liens.filter(function(l){return l&&l.id&&l.comptes.length});
+  return data.liens;
+}
+function lkParId(id,data){return lkListe(data).find(function(l){return l.id===id})||null}
+function lkDe(nom,data){return lkListe(data).find(function(l){return l.comptes.indexOf(nom)>=0})||null}
+function lkPhaseDe(nom,data){const a=(data||getUserData()).accounts[nom];return (a&&a.phase)||'challenge'}
+/* Les autres comptes du groupe de « nom », dans la même phase. */
+function lkFreres(nom,data,phase){
+  data=data||getUserData();
+  const l=nom?lkDe(nom,data):null;
+  if(!l)return [];
+  return l.comptes.filter(function(n){
+    const a=data.accounts[n];
+    return n!==nom&&a&&a[phase||currentPhase];
+  });
+}
+function lkPhase(l,data){return l&&l.comptes.length?lkPhaseDe(l.comptes[0],data):currentPhase}
+function lkNom(nom,data){return nomCompte((data||getUserData()).accounts[nom])}
+function lkJour(pd,iso){
+  if(!pd||!iso)return null;
+  for(var i=0;i<(pd.days||[]).length;i++)
+    if(String(pd.days[i].date||'').slice(0,10)===iso)return pd.days[i];
+  return null;
+}
+/* Une note ou une note sur 10 posée sur une journée datée se recopie dans
+   la journée de même date des comptes linkés. Une journée qui n'existe pas
+   chez l'un d'eux n'est pas créée pour autant : il n'a pas tradé ce jour-là. */
+function lkRecopier(nom,phase,day,champ,data){
+  const iso=String((day&&day.date)||'').slice(0,10);
+  if(!iso)return;
+  data=data||getUserData();
+  lkFreres(nom,data,phase).forEach(function(n){
+    const d=lkJour(data.accounts[n][phase],iso);
+    if(d)d[champ]=day[champ];
+  });
+}
+function lkTotal(a,phase){
+  return ((a&&a[phase]&&a[phase].days)||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+}
+/* Une chaîne posée dans un gestionnaire onclick='…' : l'apostrophe d'un
+   nom de compte ne doit pas refermer la chaîne JavaScript. */
+function lkJs(s){return esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
+function lkTaille(a){const s=Number(a&&a.size)||0;return s?('$'+Math.round(s/1000)+'K'):''}
+
+/* ── Sur le tableau de bord : le bloc d'un groupe ──
+   Replié, un groupe se montre en pile : ses cartes l'une sur l'autre, la
+   première au-dessus, les suivantes qui dépassent derrière. Un clic les
+   distribue à leur place, une à une ; un second clic les ramasse. */
+var lkDeplie={}, lkAnim=false;
+try{lkDeplie=JSON.parse(localStorage.getItem('jd-lk-deplie')||'{}')||{}}catch(_){lkDeplie={}}
+function lkMemo(){try{localStorage.setItem('jd-lk-deplie',JSON.stringify(lkDeplie))}catch(_){}}
+function lkCalme(){
+  return document.documentElement.classList.contains('v2-calme')
+    ||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ||typeof Element.prototype.animate!=='function';
+}
+// La place de chaque carte dans la pile : un peu plus haut, un peu tournée,
+// d'un côté puis de l'autre, autour du bas de la carte.
+function lkPilePos(i){
+  const P=[[0,0],[-11,-1.2],[-19,1.2],[-25,0]];
+  return P[Math.min(i,P.length-1)];
+}
+/* La section d'un groupe : « En cours » tant qu'un compte est actif, sinon
+   celle de l'issue la plus récente. */
+function lkCleSection(noms,data){
+  var iso='';
+  for(var i=0;i<noms.length;i++){
+    const a=data.accounts[noms[i]], st=a.state||'active';
+    if(st!=='passed'&&st!=='blown')return 'encours';
+    const d=accDateRef(a);
+    if(d>iso)iso=d;
+  }
+  return accCle(iso);
+}
+/* Un groupe dans la grille : replié, une pile qui tient la place d'une
+   carte ; déployé, une ligne entière, son bandeau et ses cartes. */
+function lkBlocHTML(l,noms,data){
+  const ph=currentPhase, ouvert=!!lkDeplie[l.id];
+  var pl=0;
+  noms.forEach(function(n){pl+=lkTotal(data.accounts[n],ph)});
+  const id=esc(l.id);
+  if(!ouvert)return '<div class="lk-pile" data-lien="'+id+'" style="--n:'+noms.length+'">'
+      +noms.map(function(n,i){
+        const P=lkPilePos(i);
+        return '<div class="lk-pile-c" data-i="'+i+'" data-n="'+esc(n)+'" style="--y:'+P[0]+'px;--r:'+P[1]+'deg;z-index:'+(40-i)+'">'
+          +carteCompte(n,data)+'</div>';
+      }).join('')
+      +'<div class="lk-pile-voile" role="button" tabindex="0" aria-label="Déployer les '+noms.length+' comptes de « '+esc(l.nom)+' »" '
+        +'onclick="lkDeployer(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lkDeployer(\''+id+'\')}"></div>'
+      +'<div class="lk-pile-tag">'
+        +'<div class="lk-pile-l"><span class="lk-pile-n">'+noms.length+'</span>'
+          +'<span class="lk-pile-t"><b>'+esc(l.nom||'Comptes linkés')+'</b><i><span>'+noms.length+' comptes linkés</span> · '
+          +'<span class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span></i></span></div>'
+        +'<div class="lk-pile-b">'
+          +'<button type="button" class="lk-pile-dep" onclick="lkDeployer(\''+id+'\')">Déployer</button>'
+          +'<button type="button" class="lk-pile-ouv" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
+        +'</div></div>'
+    +'</div>';
+  return '<div class="lk-ligne" data-lien="'+id+'">'
+    +'<div class="lk-ligne-h">'
+      +'<span class="lk-ic" aria-hidden="true">🔗</span>'
+      +'<b>'+esc(l.nom||'Comptes linkés')+'</b>'
+      +'<span class="acc-grp-n">'+noms.length+'</span>'
+      +'<span class="lk-ligne-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
+      +'<button type="button" class="lk-reg" onclick="lkReplier(\''+id+'\')" title="Remettre les cartes en pile">⤒ Regrouper</button>'
+      +'<button type="button" class="lk-go" onclick="lkOuvrir(\''+id+'\')">Ouvrir le groupe →</button>'
+    +'</div>'
+    +'<div class="acc-cards">'+noms.map(function(n){return carteCompte(n,data)}).join('')+'</div>'
+    +'</div>';
+}
+function lkSection(id){
+  return Array.prototype.find.call(document.querySelectorAll('.lk-pile,.lk-ligne'),function(s){return s.dataset.lien===id})||null;
+}
+// Le haut de la carte du dessus, dans la pile : la pile garde une marge
+// au-dessus d'elle pour les cartes qui dépassent derrière.
+function lkPileBase(pile){
+  const r=pile.getBoundingClientRect();
+  const pt=parseFloat(getComputedStyle(pile).paddingTop)||0;
+  return {left:r.left,top:r.top+pt,width:r.width,height:r.height-pt};
+}
+function lkBasculer(id){
+  if(lkAnim)return;
+  if(lkDeplie[id])lkReplier(id);else lkDeployer(id);
+}
+/* La distribution. Chaque carte part de sa place dans la pile, s'élève en
+   tournant, puis se pose à sa place dans la grille — la première d'abord,
+   comme on distribue un jeu. Une onde part de la pile au premier instant. */
+function lkDeployer(id){
+  if(lkAnim)return;
+  const pile=lkSection(id);
+  lkDeplie[id]=true; lkMemo();
+  if(!pile||!pile.classList.contains('lk-pile')||lkCalme()){renderAccounts();return}
+  const base=lkPileBase(pile);
+  const avant={};
+  pile.querySelectorAll('.lk-pile-c').forEach(function(w){
+    const i=+w.dataset.i, P=lkPilePos(i);
+    avant[w.dataset.n]={x:base.left,y:base.top,ty:P[0],r:P[1],i:i};
+  });
+  lkAnim=true;
+  renderAccounts();
+  const sec2=lkSection(id);
+  if(!sec2||!sec2.classList.contains('lk-ligne')){lkAnim=false;return}
+  sec2.classList.add('lk-vol');
+  const sr=sec2.getBoundingClientRect();
+  // L'onde, au cœur de la pile.
+  const onde=document.createElement('div');
+  onde.className='lk-onde';
+  onde.style.left=(base.left-sr.left+base.width/2)+'px';
+  onde.style.top=(base.top-sr.top+base.height/2)+'px';
+  sec2.appendChild(onde);
+  onde.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.9},{transform:'translate(-50%,-50%) scale(2.6)',opacity:0}],
+    {duration:900,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=function(){onde.remove()};
+  const cartes=Array.prototype.slice.call(sec2.querySelectorAll('.acc-cards .account-card'));
+  // Sur un petit écran, le vol garde la même courbe mais tourne moins fort :
+  // la carte ne doit pas sortir de l'écran.
+  const amp=Math.max(.45,Math.min(1,window.innerWidth/1000));
+  var dernier=0;
+  cartes.forEach(function(c,k){
+    const a=avant[c.dataset.name];
+    if(!a)return;
+    const b=c.getBoundingClientRect();
+    const dx=a.x-b.left, dy=a.y-b.top, sens=(k%2?1:-1);
+    const delai=90+k*130, duree=1000;
+    dernier=Math.max(dernier,delai+duree);
+    c.style.zIndex=String(20-a.i);
+    c.style.transformOrigin='50% 100%';
+    c.animate([
+      {transform:'translate('+dx+'px,'+(dy+a.ty)+'px) rotate('+a.r+'deg)',
+       boxShadow:'0 10px 30px -10px rgba(0,0,0,.6)',offset:0,easing:'cubic-bezier(.3,0,.2,1)'},
+      {transform:'perspective(1200px) translate('+(dx*.55)+'px,'+(dy*.55+a.ty-46*amp)+'px) rotate('+(a.r*.3+sens*4*amp)+'deg) rotateY('+(sens*-16*amp)+'deg) scale('+(1+.08*amp)+')',
+       boxShadow:'0 60px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(233,199,95,.55),0 0 60px -10px rgba(212,175,55,.35)',offset:.45,easing:'cubic-bezier(.2,.8,.2,1)'},
+      {transform:'perspective(1200px) translate(0,5px) rotate('+(sens*-.7)+'deg) rotateY(0deg) scale(.985)',
+       boxShadow:'0 6px 16px -6px rgba(0,0,0,.7),0 0 0 1px rgba(233,199,95,.35)',offset:.84,easing:'cubic-bezier(.3,1.4,.5,1)'},
+      {transform:'perspective(1200px) translate(0,0) rotate(0deg) rotateY(0deg) scale(1)',
+       boxShadow:'0 2px 8px -2px rgba(0,0,0,.5)',offset:1}
+    ],{duration:duree,delay:delai,fill:'backwards'});
+  });
+  setTimeout(function(){
+    cartes.forEach(function(c){c.style.zIndex='';c.style.transformOrigin=''});
+    sec2.classList.remove('lk-vol');
+    lkAnim=false;
+  },dernier+20);
+}
+/* Le ramassage : les cartes reviennent sur la pile, la dernière d'abord,
+   et la première se pose dessus. */
+function lkReplier(id){
+  if(lkAnim)return;
+  const sec=lkSection(id);
+  const cartes=(sec&&sec.classList.contains('lk-ligne'))?Array.prototype.slice.call(sec.querySelectorAll('.acc-cards .account-card')):[];
+  lkDeplie[id]=false; lkMemo();
+  if(cartes.length<2||lkCalme()){renderAccounts();return}
+  const avant={};
+  cartes.forEach(function(c){const r=c.getBoundingClientRect();avant[c.dataset.name]={x:r.left,y:r.top}});
+  lkAnim=true;
+  renderAccounts();
+  const pile=lkSection(id);
+  if(!pile||!pile.classList.contains('lk-pile')){lkAnim=false;return}
+  pile.classList.add('lk-vol');
+  const base=lkPileBase(pile);
+  const ws=Array.prototype.slice.call(pile.querySelectorAll('.lk-pile-c'));
+  var dernier=0;
+  ws.forEach(function(w){
+    const a=avant[w.dataset.n];
+    if(!a)return;
+    const i=+w.dataset.i, P=lkPilePos(i), dx=a.x-base.left, dy=a.y-base.top;
+    const delai=(ws.length-1-i)*110, duree=760;
+    dernier=Math.max(dernier,delai+duree);
+    w.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) rotate(0deg)',offset:0},
+      {transform:'translate('+(dx*.45)+'px,'+(dy*.45-56)+'px) rotate('+(P[1]*2)+'deg) scale(1.05)',offset:.5},
+      {transform:'translate(0,'+P[0]+'px) rotate('+P[1]+'deg)',offset:1}
+    ],{duration:duree,delay:delai,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+  });
+  const tag=pile.querySelector('.lk-pile-tag');
+  if(tag)tag.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:400,delay:dernier-150,fill:'backwards',easing:'ease-out'});
+  setTimeout(function(){pile.classList.remove('lk-vol');lkAnim=false},dernier+30);
+}
+
+/* ── Créer, modifier, délier ── */
+function lkEditer(id){
+  const data=getUserData();
+  if(!data)return;
+  const l=id?lkParId(id,data):null;
+  lkEdit={id:l?l.id:null,phase:l?lkPhase(l,data):currentPhase};
+  setTxt('lk-ed-titre',l?'Modifier le groupe':'Lier des comptes');
+  setTxt('lk-ed-sous',(lkEdit.phase==='challenge'?'Challenges':'Comptes financés')
+    +' tradés ensemble : un seul CSV, une seule note, un seul graphique');
+  const nom=document.getElementById('lk-ed-nom');
+  if(nom)nom.value=l?(l.nom||''):'';
+  const del=document.getElementById('lk-ed-del');
+  if(del)del.style.display=l?'':'none';
+  const ordre={active:0,passed:1,blown:2};
+  const noms=Object.keys(data.accounts||{}).filter(function(n){return lkPhaseDe(n,data)===lkEdit.phase})
+    .sort(function(x,y){
+      const a=data.accounts[x], b=data.accounts[y];
+      const d=(ordre[a.state||'active']||0)-(ordre[b.state||'active']||0);
+      return d||lkNom(x,data).localeCompare(lkNom(y,data),'fr',{numeric:true});
+    });
+  const box=document.getElementById('lk-ed-liste');
+  if(box)box.innerHTML=noms.length?noms.map(function(n){
+    const a=data.accounts[n], autre=lkDe(n,data);
+    const pris=autre&&(!l||autre.id!==l.id);
+    const coche=l&&l.comptes.indexOf(n)>=0;
+    const st=a.state||'active';
+    const pl=lkTotal(a,lkEdit.phase);
+    return '<label class="lk-ed-c'+(pris?' pris':'')+'">'
+      +'<input type="checkbox" value="'+esc(n)+'"'+(coche?' checked':'')+(pris?' disabled':'')+' onchange="lkEditMaj()"/>'
+      +'<span class="lk-ed-n"><b>'+esc(lkNom(n,data))+'</b>'
+        +'<i>'+esc([a.propFirm&&a.propFirm!=='—'?a.propFirm:'',lkTaille(a),st==='active'?'':ACC_ETATS[st].replace(/s$/,'')].filter(Boolean).join(' · '))+'</i></span>'
+      +(pris?'<em>déjà dans « '+esc(autre.nom)+' »</em>':'<span class="lk-ed-pl '+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>')
+      +'</label>';
+  }).join(''):'<div class="lk-vide">Aucun compte dans cette phase.</div>';
+  lkEditMaj();
+  document.getElementById('lk-overlay').classList.add('active');
+  if(nom&&!l)setTimeout(function(){try{nom.focus()}catch(_){}},60);
+}
+function lkCoches(){
+  return Array.prototype.map.call(document.querySelectorAll('#lk-ed-liste input:checked'),function(i){return i.value});
+}
+/* Le nom proposé quand on n'en donne pas : la prop firm et la taille si
+   elles sont communes, et le nombre de comptes. */
+function lkNomAuto(noms,data){
+  const f={}, s={};
+  noms.forEach(function(n){const a=data.accounts[n];f[a.propFirm||'']=1;s[lkTaille(a).replace('$','')]=1});
+  const F=Object.keys(f), S=Object.keys(s);
+  const t=[F.length===1&&F[0]&&F[0]!=='—'?F[0]:'', S.length===1?S[0]:''].filter(Boolean).join(' ');
+  return (t||'Comptes linkés')+' × '+noms.length;
+}
+function lkEditMaj(){
+  const n=lkCoches().length, ok=document.getElementById('lk-ed-ok');
+  if(!ok)return;
+  ok.disabled=n<2;
+  ok.style.opacity=n<2?'.45':'1';
+  ok.textContent=n<2?'Choisis au moins 2 comptes':((lkEdit&&lkEdit.id?'Enregistrer · ':'Lier ')+n+' comptes');
+  const nom=document.getElementById('lk-ed-nom');
+  if(nom)nom.placeholder=n>=2?lkNomAuto(lkCoches(),getUserData()):'ex. Apex 50K × 5';
+}
+function lkEditFermer(){
+  document.getElementById('lk-overlay').classList.remove('active');
+  lkEdit=null;
+}
+async function lkEnregistrer(){
+  if(!lkEdit)return;
+  const data=getUserData();
+  const noms=lkCoches().filter(function(n){return data.accounts[n]});
+  if(noms.length<2)return;
+  const nomEl=document.getElementById('lk-ed-nom');
+  const nom=String(nomEl&&nomEl.value||'').trim().slice(0,40)||lkNomAuto(noms,data);
+  const liste=lkListe(data);
+  var l=lkEdit.id?lkParId(lkEdit.id,data):null;
+  if(!l){
+    l={id:'lk'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),nom:nom,comptes:[]};
+    liste.push(l);
+  }
+  // Un compte ne vit que dans un groupe : on le retire de tout autre.
+  liste.forEach(function(o){if(o!==l)o.comptes=o.comptes.filter(function(n){return noms.indexOf(n)<0})});
+  l.nom=nom;
+  l.comptes=noms;
+  lkListe(data);
+  await saveUserData(data);
+  lkEditFermer();
+  renderAccounts();
+  if(currentView==='lien')lkRendre();
+}
+async function lkSupprimer(){
+  if(!lkEdit||!lkEdit.id)return;
+  const data=getUserData(), l=lkParId(lkEdit.id,data);
+  if(!l)return;
+  if(!confirm('Délier « '+l.nom+' » ?\n\nLes '+l.comptes.length+' comptes restent intacts — journées, trades, notes et P&L. '
+    +'Seul le groupe disparaît : les prochains CSV et les prochaines notes se feront compte par compte.'))return;
+  data.liens=lkListe(data).filter(function(o){return o.id!==l.id});
+  await saveUserData(data);
+  lkEditFermer();
+  if(currentView==='lien'){lkCourant=null;switchView('dashboard')}
+  renderAccounts();
+}
+
+/* ── La page du groupe ── */
+function lkOuvrir(id){
+  const data=getUserData(), l=lkParId(id,data);
+  if(!l)return;
+  lkCourant=id;
+  const ph=lkPhase(l,data);
+  if(ph!==currentPhase)applyPhase(ph);
+  switchView('lien');
+  lkRendre();
+}
+function lkFermer(){
+  lkCourant=null;
+  renderAccounts();
+  switchView('dashboard');
+}
+function lkFiche(nom){
+  lkRetour=lkCourant;
+  openAccountPage(nom);
+}
+/* Les séances du groupe : une par date, tous comptes réunis. Une journée
+   sans date ne peut pas se ranger avec celles des autres comptes. */
+function lkSeances(l,data,ph){
+  const S={};
+  var sansDate=0;
+  l.comptes.forEach(function(n){
+    const a=data.accounts[n], pd=a&&a[ph];
+    if(!pd)return;
+    (pd.days||[]).forEach(function(d){
+      const pl=parseFloat(d.pl)||0, st=d.status||(d.validated?'validated':'');
+      const iso=String(d.date||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){if(pl||st||d.notes)sansDate++;return}
+      if(!pl&&!st&&!d.notes&&!d.score)return;
+      const s=S[iso]=S[iso]||{date:iso,net:0,par:{},notes:[],scores:[]};
+      s.net+=pl;
+      s.par[n]=(s.par[n]||0)+pl;
+      s.notes.push(String(d.notes||''));
+      s.scores.push(Number(d.score)||0);
+    });
+  });
+  const l2=Object.keys(S).sort().map(function(k){return S[k]});
+  l2.sansDate=sansDate;
+  return l2;
+}
+function lkRendre(){
+  const host=document.getElementById('lk-host');
+  if(!host)return;
+  const data=getUserData(), l=lkCourant?lkParId(lkCourant,data):null;
+  if(!l){host.innerHTML='<div class="lk-vide">Ce groupe n\'existe plus.</div>';return}
+  const ph=lkPhase(l,data);
+  const noms=l.comptes.filter(function(n){return data.accounts[n][ph]});
+  setTxt('lk-titre','🔗 '+(l.nom||'Comptes linkés')+' — '+(ph==='challenge'?'Challenge':'Financé'));
+  const S=lkSeances(l,data,ph);
+  var tot=0, cible=0;
+  const membres=noms.map(function(n){
+    const a=data.accounts[n], pl=lkTotal(a,ph), st=a.state||'active';
+    tot+=pl;
+    if(st!=='blown')cible+=objectifGlobal(a[ph],ph)||0;
+    return '<button type="button" class="lk-m '+st+'" onclick="lkFiche(\''+lkJs(n)+'\')" title="Ouvrir la fiche de ce compte">'
+      +'<b>'+esc(lkNom(n,data))+'</b>'
+      +'<i>'+esc([a.propFirm&&a.propFirm!=='—'?a.propFirm:'',lkTaille(a)].filter(Boolean).join(' · '))+'</i>'
+      +'<span class="'+(pl>=0?'pos':'neg')+'">'+chFmt(pl)+'</span>'
+      +(st!=='active'?'<em class="'+st+'">'+(st==='passed'?'✓ Passé':'✗ Cramé')+'</em>':'')
+      +'</button>';
+  }).join('');
+  const pos=S.filter(function(s){return s.net>0}).length;
+  const trades=noms.reduce(function(m,n){
+    const t=((data.accounts[n][ph]||{}).tv||{}).trades;
+    return Math.max(m,Array.isArray(t)?t.length:0);
+  },0);
+  const kpi=function(lbl,val,sub,cls){
+    return '<div class="kpi"><div class="kpi-lbl">'+lbl+'</div><div class="kpi-val '+(cls||'')+'">'+val+'</div>'
+      +'<div class="kpi-sub">'+sub+'</div></div>';
+  };
+  host.innerHTML=
+    '<div class="lk-membres">'+membres+'</div>'
+    +'<div class="kpi-grid fc-kpi lk-kpi">'
+      +kpi('P&amp;L du groupe',chFmt(tot),cible>0?('objectif '+chFmt(cible)+' · '+Math.max(0,Math.round(tot/cible*100))+' %'):(noms.length+' comptes réunis'),tot>0?'green':tot<0?'red':'')
+      +kpi('Par compte',chFmt(noms.length?tot/noms.length:0),'en moyenne',tot>0?'green':tot<0?'red':'')
+      +kpi('Séances',S.length,pos+' positive'+(pos>1?'s':''),'')
+      +kpi('Trades',trades,trades?'par compte, depuis les CSV':'aucun CSV importé','')
+    +'</div>'
+    +'<div class="chart-card lk-card"><div class="lk-card-h"><b>Équity du groupe</b>'
+      +'<span>La somme des '+noms.length+' comptes, séance par séance</span></div>'
+      +'<div id="lk-courbe"></div></div>'
+    +'<div class="lk-card lk-csv" id="lk-csv">'
+      +'<div class="lk-card-h"><b>Un seul CSV pour les '+noms.length+' comptes</b>'
+        +'<span>L\'export Tradovate d\'une séance est importé dans chaque compte du groupe. '
+        +'Les trades déjà présents ne sont pas comptés deux fois, et chaque compte garde le barème de frais de sa prop firm.</span></div>'
+      +'<input type="file" id="lk-file" accept=".csv,text/csv" multiple style="display:none" onchange="lkFichier(this.files)"/>'
+      +'<button type="button" class="tv-b go" onclick="document.getElementById(\'lk-file\').click()">⤓ Importer des CSV Tradovate</button>'
+      +'<em class="lk-drop">ou dépose les fichiers ici</em>'
+    +'</div>'
+    +'<div class="lk-card"><div class="lk-card-h"><b>Journal du groupe</b>'
+      +'<span>Une note par séance, recopiée dans la journée de même date de chaque compte.</span></div>'
+      +(S.length?S.slice().reverse().map(lkSeanceHTML.bind(null,noms,data)).join('')
+        :'<div class="lk-vide">Aucune séance datée pour l\'instant. Importe un CSV : chaque séance du relevé s\'ajoutera ici.</div>')
+      +(S.sansDate?'<div class="lk-hint">'+S.sansDate+' journée'+(S.sansDate>1?'s':'')+' sans date ne '
+        +(S.sansDate>1?'peuvent':'peut')+' pas être réunie'+(S.sansDate>1?'s':'')+' avec celles des autres comptes : '
+        +'date-les depuis la fiche du compte.</div>':'')
+    +'</div>';
+  // Le graphique : la séance de chaque date, tous comptes additionnés.
+  const dt=function(iso){return new Date(iso+'T00:00:00')};
+  renderMoneyChart('lk-courbe',S.map(function(s){
+    const v=Math.round(s.net*100)/100;
+    return {label:dt(s.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),
+            full:dt(s.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),
+            iso:s.date,pay:v>0?v:0,dep:v<0?-v:0};
+  }),S.length+' séance'+(S.length>1?'s':''),
+    {unite:'Jour',simple:true,
+     labels:{flux:'P&L par séance',up:'P&L du groupe',down:'',cum:'Équity cumulée'},
+     vide:'La courbe apparaîtra dès la première séance importée'});
+  lkBrancherDepot();
+}
+function lkSeanceHTML(noms,data,s){
+  const d=new Date(s.date+'T00:00:00');
+  const remplies=s.notes.filter(Boolean);
+  const note=remplies.length?remplies.reduce(function(a,b){return b.length>a.length?b:a}):'';
+  const differentes=remplies.filter(function(x,i,t){return t.indexOf(x)===i}).length>1
+    ||(remplies.length&&remplies.length<s.notes.length);
+  const sc=s.scores.filter(Boolean)[0]||0;
+  const cls=function(v){return v>0?'pos':v<0?'neg':''};
+  return '<div class="lk-j">'
+    +'<div class="lk-j-h">'
+      +'<time>'+esc(d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</time>'
+      +'<span class="lk-j-par">'+noms.filter(function(n){return n in s.par}).map(function(n){
+        return '<i title="'+esc(lkNom(n,data))+'">'+esc(lkNom(n,data))+' <span class="'+cls(s.par[n])+'">'+chFmt(s.par[n])+'</span></i>';
+      }).join('')+'</span>'
+      +'<b class="'+cls(s.net)+'">'+chFmt(s.net)+'</b>'
+    +'</div>'
+    +'<div class="lk-j-sc" role="group" aria-label="Note de la séance sur 10">'
+      +[1,2,3,4,5,6,7,8,9,10].map(function(n){
+        const on=sc>=n?(sc<=3?' lo':sc<=6?' mi':' hi'):'';
+        return '<button type="button" class="'+on+'" onclick="lkScore(\''+s.date+'\','+n+')">'+n+'</button>';
+      }).join('')
+    +'</div>'
+    +'<textarea placeholder="Setups pris, observations, leçons… — une note pour tous les comptes" '
+      +'onchange="lkNote(\''+s.date+'\',this.value)">'+esc(note)+'</textarea>'
+    +(differentes?'<div class="lk-hint">Les comptes avaient des notes différentes pour cette séance : '
+      +'la plus longue est affichée, et l\'enregistrer la recopie dans tous.</div>':'')
+  +'</div>';
+}
+/* Écrit un champ dans la journée de même date de chaque compte du groupe. */
+async function lkEcrire(iso,champ,v){
+  const data=getUserData(), l=lkCourant?lkParId(lkCourant,data):null;
+  if(!l)return;
+  const ph=lkPhase(l,data);
+  l.comptes.forEach(function(n){
+    const d=lkJour(data.accounts[n][ph],iso);
+    if(d)d[champ]=v;
+  });
+  await saveUserData(data);
+}
+async function lkNote(iso,v){await lkEcrire(iso,'notes',String(v||''))}
+async function lkScore(iso,n){
+  const data=getUserData(), l=lkCourant?lkParId(lkCourant,data):null;
+  if(!l)return;
+  const S=lkSeances(l,data,lkPhase(l,data)).find(function(s){return s.date===iso});
+  const cur=S?(S.scores.filter(Boolean)[0]||0):0;
+  await lkEcrire(iso,'score',cur===n?0:n);
+  lkRendre();
+}
+function lkFichier(files){
+  const el=document.getElementById('lk-file');
+  const data=getUserData(), l=lkCourant?lkParId(lkCourant,data):null;
+  if(!l){if(el)el.value='';return}
+  const ph=lkPhase(l,data);
+  const noms=l.comptes.filter(function(n){return data.accounts[n][ph]});
+  const f=Array.prototype.slice.call(files||[]);
+  if(el)el.value='';
+  if(!f.length||!noms.length)return;
+  tvFichier(f,null,{lien:l.id,compte:noms[0],comptes:noms,phase:ph});
+}
+function lkBrancherDepot(){
+  const z=document.getElementById('lk-csv');
+  if(!z||z.dataset.depot)return;
+  z.dataset.depot='1';
+  z.addEventListener('dragover',function(e){e.preventDefault();z.classList.add('sur')});
+  z.addEventListener('dragleave',function(){z.classList.remove('sur')});
+  z.addEventListener('drop',function(e){
+    e.preventDefault();z.classList.remove('sur');
+    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)lkFichier(e.dataTransfer.files);
+  });
+}
+/* Sur la fiche d'un compte : le groupe auquel il appartient, à un clic. */
+function lkPastille(nom){
+  const el=document.getElementById('acc-lk');
+  if(!el)return;
+  const l=lkDe(nom);
+  el.innerHTML=l?'<button type="button" class="acc-back lk-pastille" onclick="lkOuvrir(\''+esc(l.id)+'\')" '
+    +'title="Ce compte est tradé avec '+(l.comptes.length-1)+' autre'+(l.comptes.length>2?'s':'')+'">🔗 '+esc(l.nom)+'</button>':'';
 }
 
 /* ─── Équation du risque — 12 paramètres ─── */
@@ -35142,7 +36064,7 @@ function jdMenuReplier(off){
   /* ── Le fil d'Ariane de la barre haute ── */
   var brand=document.querySelector('.hud-brand'),crumb=null;
   if(brand){crumb=document.createElement('div');crumb.className='v2-crumb';crumb.innerHTML='<i></i><b></b>';brand.parentNode.insertBefore(crumb,brand.nextSibling)}
-  var NOMS={account:'Fiche compte',riskday:'Journée',before30:'Before 30',admin:'Admin'};
+  var NOMS={account:'Fiche compte',lien:'Comptes linkés',riskday:'Journée',before30:'Before 30',admin:'Admin'};
   function nomVue(){
     var a=side&&side.querySelector('.nav-item.active');
     if(a&&typeof currentView!=='undefined'&&currentView==='account')a=null;
@@ -35200,7 +36122,7 @@ function jdMenuReplier(off){
     sous=el;
     var r=el.getBoundingClientRect(),x=(px-r.left)/r.width,y=(py-r.top)/r.height;
     el.style.setProperty('--mx',(x*100).toFixed(1)+'%');el.style.setProperty('--my',(y*100).toFixed(1)+'%');
-    if(el.matches(TILT)&&!el.querySelector(':focus')){
+    if(el.matches(TILT)&&!el.querySelector(':focus')&&!el.closest('.lk-vol')){
       var a=el.classList.contains('account-card')?2.6:1.6;
       el.style.setProperty('--ry',((x-.5)*a*2).toFixed(2)+'deg');
       el.style.setProperty('--rx',((.5-y)*a*1.4).toFixed(2)+'deg');
@@ -35504,7 +36426,7 @@ function jdMenuReplier(off){
     };
     w._v5=true;w._v2=true;window.saveUserData=w;
   })();
-  function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||n}
+  function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||(a&&typeof nomBase==='function'?nomBase(a):n)}
   function guette(nom,test,dire){
     var f=window[nom];if(typeof f!=='function')return;
     window[nom]=function(n){
@@ -35546,7 +36468,7 @@ function jdMenuReplier(off){
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
       (pd.days||[]).forEach(function(j){t+=parseFloat(j.pl)||0});
       var pc=a.size?t/a.size*100:0;
-      items.push({k:k,n:a.displayName||k,ph:ph,t:t,pc:pc,f:a.propFirm||''});
+      items.push({k:k,n:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||k)),ph:ph,t:t,pc:pc,f:a.propFirm||''});
     });
     R.classList.toggle('v2-a-tick',items.length>0);
     if(!items.length)return;
@@ -36019,7 +36941,7 @@ function jdMenuReplier(off){
     var L=noms.map(function(n){
       var a=d.accounts[n]||{},s=suivi(a,a.phase||ph);
       var st=a.state==='blown'?['blown','Cramé']:a.state==='passed'?['passed','Validé']:a.payoutSorti?['payout','Payout']:['active','En cours'];
-      return {n:n,a:a,s:s,st:st,nom:a.displayName||n,firme:a.propFirm||'—'};
+      return {n:n,a:a,s:s,st:st,nom:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||n)),firme:a.propFirm||'—'};
     });
     var cle={nom:function(x){return x.nom.toLowerCase()},firme:function(x){return x.firme.toLowerCase()},taille:function(x){return x.s.size},
       statut:function(x){return x.st[1]},solde:function(x){return x.s.solde},pl:function(x){return x.s.total},
@@ -36034,7 +36956,7 @@ function jdMenuReplier(off){
       +L.map(function(x){
         var p=x.s.pct, ok=p>=100;
         return '<tr tabindex="0" data-n="'+esc(x.n)+'" onclick="openAccountPage(this.dataset.n)" onkeydown="if(event.key===\'Enter\')openAccountPage(this.dataset.n)">'
-          +'<td class="nm"><b>'+esc(x.nom)+'</b>'+(x.a.displayName?'<em>'+esc(x.n)+'</em>':'')+'</td>'
+          +'<td class="nm"><b>'+esc(x.nom)+'</b></td>'
           +'<td class="fm"><div class="v7-in">'+pastille(x.firme)+'<span>'+esc(x.firme)+'</span></div></td>'
           +'<td class="r mono">$'+Math.round(x.s.size/1000)+'K</td>'
           +'<td><span class="v7-st '+x.st[0]+'">'+x.st[1]+'</span></td>'

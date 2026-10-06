@@ -18,7 +18,8 @@ Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
   projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
   renvoyé avec `sha256sum index.html`.
 - Les cartes de compte du tableau de bord doivent rester à **320 × 599 px**
-  (test `outils/tests/geoo.mjs`).
+  (test `outils/tests/geoo.mjs`). Exception déjà présente : une carte dont le
+  carnet de trades est rempli (ligne « CARNET ») mesure 320 × 661.
 - Pas de PR sauf demande explicite.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
 
@@ -30,7 +31,8 @@ de payout et son son, accueil en bento et « À faire aujourd'hui », onglets et
 sparkline de la fiche, assistant « Jours d'objectif » (et son étape
 d'onboarding), règle « Objectif atteint = STOP », **sons et vibrations**,
 barres de trades par compte et bloc « Comptes » du profil, Réglages (remplacés
-par « Mon profil »).
+par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chances de
+passer, durée probable, stop du jour conseillé), compte à rebours de jours.
 
 ### Préférences de contenu
 
@@ -57,6 +59,31 @@ par « Mon profil »).
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
+  `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
+  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
+- **Pas de notion de jour** pour challenges et financés : un compte n'a que les
+  séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
+  case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
+  sont effacées au chargement (`jourVide`, dans `ensureAccountingShape`).
+  Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
+- **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
+  comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
+  son carnet ; un CSV importé (depuis la page du groupe `view-lien` ou la fiche
+  d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
+  sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
+  trace une seule équity (somme par date). Un compte n'est que dans un groupe.
+  L'assistant « + Ajouter compte » propose de lier les comptes créés
+  (`wizLienHTML` : nouveau groupe si N ≥ 2, ou un groupe existant de la phase ;
+  une duplication présélectionne le groupe du compte d'origine).
+  Sur le tableau de bord, groupés par mois ou semaine, les comptes actifs sont
+  dans « En cours » et les validés/cramés au mois de leur issue ; un groupe se
+  range de même (« En cours » si un compte est actif, sinon sa dernière issue),
+  en tête de sa section, sans espace à part. Replié, c'est une **pile** de
+  cartes (cartouche : Déployer, Ouvrir le groupe) ; un clic
+  les distribue (`lkDeployer` : onde, vol en 3D) et
+  les ramasse (`lkReplier`, bouton « Regrouper » ou en-tête). État gardé dans `localStorage` `jd-lk-deplie` ;
+  `html.v2-calme` ou « mouvement réduit » = bascule sans animation.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
     : `pay`, `pnl`), bio, ville, tags, couverture, firmes, `suivis` ; pour un
@@ -83,7 +110,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v8.css`, `v2-body.js` … `v7.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v9.css`, `v2-body.js` … `v7.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -200,6 +227,9 @@ node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
+node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
+node lienwiz.mjs         # lier des comptes dès leur création (assistant)
+node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
