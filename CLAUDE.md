@@ -39,7 +39,9 @@ par « Mon profil »).
   montrent un net.
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
-- Admin : `hichemgff@gmail.com` (`ADMIN_EMAILS`). Son compte est en **profil privé**.
+- Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
+  (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
+  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul.
 
 ## Architecture
 
@@ -132,13 +134,10 @@ match /prive/{uid} {
   fichier de règles complet qui utilise les fonctions `connecte()` et `admin()`) :
 
 ```
-match /firmes/{id} {
-  allow read: if request.auth != null;
-  allow write: if request.auth != null && request.auth.token.email == 'hichemgff@gmail.com';
-}
-match /firmesHisto/{id} {
-  allow read, write: if request.auth != null && request.auth.token.email == 'hichemgff@gmail.com';
-}
+function admin() { return connecte() && request.auth.token.email in
+  ['hichemgff@gmail.com', 'eyniss.bouzned@gmail.com']; }
+match /firmes/{id} { allow read: if connecte(); allow write: if admin(); }
+match /firmesHisto/{id} { allow read, write: if admin(); }
 ```
 
 ## Tests

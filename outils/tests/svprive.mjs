@@ -24,8 +24,10 @@ L('fil sans SniperNQ :',await p.evaluate(()=>[...document.querySelectorAll('.sf-
 await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(1200);
 L('profil privé vu :',await p.evaluate(()=>document.querySelector('.sv-prive').innerText.replace(/\n+/g,' | ')+' · stats visibles='+!!document.querySelector('.sv-4s')));
 await p.screenshot({path:S+'shots/prive_autre.png'});
-// 3. Le compte admin passe en privé tout seul
-await p.evaluate(async()=>{window.adminAutorise=()=>true;delete getUserData().social.prive;__db['public/moi']={pseudo:'TomJedusor',visible:true,stats:{pay:5000,jours:{'2026-09-01':{pay:5000,pnl:300}}},bio:'x'};await socPublier()});
+// 3. Le compte de Hichem passe en privé tout seul ; celui de l'autre admin, non
+await p.evaluate(async()=>{currentUser.email='eyniss.bouzned@gmail.com';delete getUserData().social.prive;await socPublier()});
+L('autre admin reste public :',await p.evaluate(()=>getUserData().social.prive===undefined&&adminAutorise()));
+await p.evaluate(async()=>{currentUser.email='hichemgff@gmail.com';delete getUserData().social.prive;__db['public/moi']={pseudo:'TomJedusor',visible:true,stats:{pay:5000,jours:{'2026-09-01':{pay:5000,pnl:300}}},bio:'x'};await socPublier()});
 await p.waitForTimeout(500);
 L('admin :',await p.evaluate(()=>JSON.stringify({prive:getUserData().social.prive,pub:__db['public/moi'],jours:Object.keys(__db['partage/moi'].jours).length})));
 console.log(errs.join('\n')||'NO ERRORS');await fin();

@@ -5,7 +5,7 @@
    vide, le premier enregistrement y publie d'abord toutes les données de
    départ : le comparateur lit soit Firestore en entier, soit rien. */
 var cpfAdm={onglet:'comptes',edit:null,id:'',sec:'infos',pE:0,pF:0,msg:'',msgT:'',sale:false,histo:null,occupe:false};
-var CPF_REGLES_FS='match /firmes/{id} {\n  allow read: if request.auth != null;\n  allow write: if request.auth != null\n    && request.auth.token.email == \'hichemgff@gmail.com\';\n}\nmatch /firmesHisto/{id} {\n  allow read, write: if request.auth != null\n    && request.auth.token.email == \'hichemgff@gmail.com\';\n}';
+var CPF_REGLES_FS='match /firmes/{id} {\n  allow read: if request.auth != null;\n  allow write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}\nmatch /firmesHisto/{id} {\n  allow read, write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}';
 
 function cpfAdmOnglet(o){
   cpfAdm.onglet=o;

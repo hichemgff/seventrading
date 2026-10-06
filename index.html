@@ -19920,7 +19920,8 @@ const B30_TAUX_MAJ='2026-10-01';
    `users/{uid}` que pour son proprietaire ou pour cet email precis. Sans
    cette regle, l'ecran ci-dessous se contente d'echouer poliment — chaque
    requete est refusee par Firestore avant meme d'arriver ici. */
-const ADMIN_EMAILS=['hichemgff@gmail.com'];
+// Les deux créateurs de Minotor : accès complet à l'admin.
+const ADMIN_EMAILS=['hichemgff@gmail.com','eyniss.bouzned@gmail.com'];
 function adminAutorise(){
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
   return !!e&&ADMIN_EMAILS.indexOf(e)>=0;
@@ -20300,9 +20301,9 @@ function socPartageDe(d){
 }
 async function socPublier(){
   if(!currentUser||adminVueActive())return;
-  // Le compte admin passe en privé la première fois (réglable ensuite).
+  // Le compte de Hichem passe en privé la première fois (réglable ensuite).
   const d0=getUserData();
-  if(d0&&adminAutorise()&&(!d0.social||d0.social.prive===undefined)){
+  if(d0&&String((currentUser&&currentUser.email)||'').toLowerCase()==='hichemgff@gmail.com'&&(!d0.social||d0.social.prive===undefined)){
     d0.social=Object.assign({pseudo:'',visible:false},d0.social,{prive:true});
     saveUserData(d0);
   }
@@ -33323,7 +33324,7 @@ window.addEventListener('scroll',function(){if(cpf.vue==='guide')requestAnimatio
    vide, le premier enregistrement y publie d'abord toutes les données de
    départ : le comparateur lit soit Firestore en entier, soit rien. */
 var cpfAdm={onglet:'comptes',edit:null,id:'',sec:'infos',pE:0,pF:0,msg:'',msgT:'',sale:false,histo:null,occupe:false};
-var CPF_REGLES_FS='match /firmes/{id} {\n  allow read: if request.auth != null;\n  allow write: if request.auth != null\n    && request.auth.token.email == \'hichemgff@gmail.com\';\n}\nmatch /firmesHisto/{id} {\n  allow read, write: if request.auth != null\n    && request.auth.token.email == \'hichemgff@gmail.com\';\n}';
+var CPF_REGLES_FS='match /firmes/{id} {\n  allow read: if request.auth != null;\n  allow write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}\nmatch /firmesHisto/{id} {\n  allow read, write: if request.auth != null\n    && request.auth.token.email in [\'hichemgff@gmail.com\', \'eyniss.bouzned@gmail.com\'];\n}';
 
 function cpfAdmOnglet(o){
   cpfAdm.onglet=o;
