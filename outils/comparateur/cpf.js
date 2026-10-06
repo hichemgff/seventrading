@@ -58,7 +58,7 @@ function cpfK(t){return t>=1000?(t/1000)+'K':String(t)}
 var CPF_FLAGS='https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/';
 function cpfDrapeau(cc,titre){
   cc=String(cc||'').toLowerCase(); if(!/^[a-z]{2}$/.test(cc))return '';
-  return '<img class="cpf-flag" src="'+CPF_FLAGS+cc+'.svg" alt="" width="16" height="12" loading="lazy"'+(titre?' title="'+esc(titre)+'"':'')+' onerror="this.remove()">';
+  return '<img class="cpf-flag" src="'+CPF_FLAGS+cc+'.svg" alt="" width="16" height="12" loading="lazy"'+(titre?' data-tip="'+esc(titre)+'"':'')+' onerror="this.remove()">';
 }
 /* Le code d'un pays écrit en toutes lettres : la table du relevé, puis les noms
    français du navigateur (Intl) pour un pays ajouté à la main dans l'admin. */
@@ -222,7 +222,7 @@ function cpfLogo(f,cls){
 function cpfPlatLogos(ids){
   return '<span class="cpf-plats">'+(ids||[]).map(function(id){
     var p=cpfPlateforme(id);
-    return '<span class="cpf-plat" title="'+esc(p.nom)+'">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="'+esc(p.nom)+'">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span>';
+    return '<span class="cpf-plat" data-tip="'+esc(p.nom)+'">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="'+esc(p.nom)+'">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span>';
   }).join('')+'</span>';
 }
 function cpfDDHTML(type,dd){
@@ -230,15 +230,15 @@ function cpfDDHTML(type,dd){
   return '<span class="cpf-dd"><i class="cpf-ddt dd-'+esc(t.toLowerCase())+'">'+esc(t==='TRAIL'?'TRAIL':t)+'</i>'+(dd!=null?'<b>'+cpfUSD(dd)+'</b>':'')+'</span>';
 }
 function cpfAnneau(n,cls){
-  if(n==null||n===''){return '<span class="cpf-ring vide '+(cls||'')+'" title="Pas encore noté">—</span>'}
+  if(n==null||n===''){return '<span class="cpf-ring vide '+(cls||'')+'" data-tip="Pas encore noté">—</span>'}
   n=Math.max(0,Math.min(10,+n));
   var c=n>=8?'haut':n>=6?'moyen':'bas', C=2*Math.PI*15, o=C*(1-n/10);
-  return '<span class="cpf-ring '+c+' '+(cls||'')+'" title="Note '+n+'/10"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/>'
+  return '<span class="cpf-ring '+c+' '+(cls||'')+'" data-tip="Note '+n+'/10"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/>'
     +'<circle cx="18" cy="18" r="15" class="fi" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+o.toFixed(2)+'"/></svg><b>'+(n%1?n.toFixed(1):n)+'</b></span>';
 }
 function cpfCode(code,remise){
   if(!code)return '<span class="cpf-mu">—</span>';
-  return '<button type="button" class="cpf-code" onclick="event.stopPropagation();cpfCopier(\''+cpfJs(code)+'\')" title="Copier le code'+(remise?' · '+esc(remise):'')+'">'
+  return '<button type="button" class="cpf-code" onclick="event.stopPropagation();cpfCopier(\''+cpfJs(code)+'\')" data-tip="Copier le code'+(remise?' · '+esc(remise):'')+'">'
     +esc(code)+'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V4a1 1 0 0 1 1-1h6"/></svg></button>';
 }
 function cpfCopier(code){
@@ -318,7 +318,7 @@ function cpfListeHTML(){
       +'<div class="cpf-count"><b>'+L.length+'</b><span>/ '+base.length+' comptes</span></div>'
       +(on==='eval'?'<button type="button" class="cpf-btn '+(cpf.cmp?'gold':'dark')+'" onclick="cpfModeComparer()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3"/></svg>'+(cpf.cmp?'Quitter la comparaison':'Comparer')+'</button>':'')
       +'<button type="button" class="cpf-btn ghost" onclick="cpfReset()"'+(nbF?'':' disabled')+'>Réinitialiser</button>'
-      +'<label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="search" placeholder="Chercher une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
+      +'<label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
       +'<div class="cpf-sort"><span>Trier par</span>'+tris.map(function(x){
         return '<button type="button" class="'+(t.k===x[0]?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+x[1]+(t.k===x[0]?'<i>'+(t.s>0?'▲':'▼')+'</i>':'')+'</button>';
       }).join('')+'</div>'
@@ -372,7 +372,7 @@ function cpfFiltresHTML(on,base){
     h+='</div>';
   });
   if(on==='eval'){
-    h+='<label class="cpf-pmax'+(parseFloat(cpf.prixMax)>0?' on':'')+'"><span>Prix max</span><input type="number" min="0" step="10" inputmode="numeric" placeholder="$" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label>';
+    h+='<label class="cpf-pmax'+(parseFloat(cpf.prixMax)>0?' on':'')+'"><span>Prix max</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="$" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label>';
   }
   h+='</div></div>';
   return h;
@@ -390,7 +390,7 @@ function cpfEnteteHTML(on){
 }
 function cpfCelFirme(o){
   return '<div class="cpf-c-firm" data-l="">'+cpfLogo(o.f)
-    +'<span><button type="button" class="cpf-nom" onclick="event.stopPropagation();cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')" title="Voir le guide '+esc(o.f.nom)+'">'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</button>'
+    +'<span><button type="button" class="cpf-nom" onclick="event.stopPropagation();cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')" data-tip="Voir le guide '+esc(o.f.nom)+'">'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</button>'
     +'<small><span>'+esc(o.f.nom)+'</span>'+cpfDrapeau(o.f.pays)+(o.f.annee?'<span>'+o.f.annee+'</span>':'')+'</small></span></div>';
 }
 function cpfCelTaille(t){return '<div class="cpf-c-t" data-l="Taille"><i class="cpf-dot '+cpfTailleCls(t)+'"></i>'+cpfK(t)+'</div>'}
@@ -438,12 +438,12 @@ function cpfLigneFin(o){
   var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'){cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
     +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
     +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Cohérence">'+cpfPastille(cpfCohCourt(l.coherence),coh==='aucune'?'ok':coh==='stricte'?'bad':'warn').replace('<span ','<span title="'+esc(l.coherence||'')+'" ')+'</div>'
+    +'<div data-l="Cohérence">'+cpfPastille(cpfCohCourt(l.coherence),coh==='aucune'?'ok':coh==='stricte'?'bad':'warn').replace('<span ','<span data-tip="'+esc(l.coherence||'')+'" ')+'</div>'
     +'<div data-l="Drawdown financé">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Profit split">'+cpfPastille(cpfSplitPastille(l.split),sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span title="'+esc(l.split)+'" ')+'</div>'
+    +'<div data-l="Profit split">'+cpfPastille(cpfSplitPastille(l.split),sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span data-tip="'+esc(l.split)+'" ')+'</div>'
     +'<div data-l="Payout cap" class="cpf-txt">'+esc(l.cap||'—')+'</div>'
     +'<div data-l="Fréquence" class="cpf-txt"><svg class="cpf-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/></svg>'+esc(l.frequence||'—')+'</div>'
-    +'<div data-l="News">'+cpfPastille((nw==='ok'?'✓ ':'⦸ ')+(nw==='ok'?'Autorisées':'Restreintes'),nw==='ok'?'ok':'bad').replace('<span ','<span title="'+esc(l.news)+'" ')+'</div>'
+    +'<div data-l="News">'+cpfPastille((nw==='ok'?'✓ ':'⦸ ')+(nw==='ok'?'Autorisées':'Restreintes'),nw==='ok'?'ok':'bad').replace('<span ','<span data-tip="'+esc(l.news)+'" ')+'</div>'
   +'</div>';
   if(ouv){
     h+='<div class="cpf-det" role="row"><div class="cpf-det-g">'
@@ -552,7 +552,7 @@ function cpfModalHTML(){
   return '<div class="cpf-modal" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" onclick="if(event.target===this)cpfModal(false)">'
     +'<div class="cpf-modal-in">'
     +'<div class="cpf-modal-h"><h3>Comparaison</h3>'
-      +'<label class="cpf-tgl"><input type="checkbox" '+(cpf.diff?'checked':'')+' onchange="cpf.diff=this.checked;renderComparateur()"><span></span>Seulement les différences</label>'
+      +'<button type="button" role="switch" aria-checked="'+cpf.diff+'" class="cpf-sw'+(cpf.diff?' on':'')+'" onclick="cpf.diff=!cpf.diff;renderComparateur()"><i aria-hidden="true"></i><span>Seulement les différences</span></button>'
       +'<button type="button" class="cpf-x" onclick="cpfModal(false)" aria-label="Fermer">×</button></div>'
     +'<div class="cpf-modal-s"><table class="cpf-cmp"><thead><tr><th></th>'+S.map(function(o,i){
       return '<th><div class="cpf-cmp-h"><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'+cpfLogo(o.f,'sm')+'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</span></div></th>';
@@ -560,3 +560,21 @@ function cpfModalHTML(){
     +'<p class="cpf-modal-n">En vert : le meilleur de la ligne. Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
     +'</div></div>';
 }
+
+/* ─── Les bulles d'aide : dessinées ici, pas celles du navigateur (title) ─── */
+(function(){
+  var b=null,cible=null;
+  function cache(){cible=null;if(b)b.classList.remove('on')}
+  document.addEventListener('mouseover',function(e){
+    var t=e.target.closest&&e.target.closest('[data-tip]');
+    if(!t){cache();return}
+    if(t===cible)return; cible=t;
+    if(!b){b=document.createElement('div');b.className='cpf-tip';b.setAttribute('role','tooltip');document.body.appendChild(b)}
+    b.textContent=t.getAttribute('data-tip');b.classList.add('on');
+    var r=t.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
+    var x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)),y=r.top-h-8;if(y<8)y=r.bottom+8;
+    b.style.left=x+'px';b.style.top=y+'px';
+  });
+  document.addEventListener('scroll',cache,true);
+  document.addEventListener('mousedown',cache);
+})();

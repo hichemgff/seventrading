@@ -87,18 +87,37 @@ await p.evaluate(()=>cpfAdmOuvrir('tradeday')); await p.waitForTimeout(300);
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Évaluations")'); await p.waitForTimeout(300);
 await shot('11-admin-grille');
 // Modifier un prix, noter la formule, enregistrer (publie aussi les données de départ)
-p.on('dialog',d=>d.accept());
+// Aucune fenêtre du navigateur ne doit s'ouvrir : toutes sont dessinées par l'application.
+let natives=0; p.on('dialog',d=>{natives++;d.dismiss()});
+// Liste de choix maison : Type DD de la première taille → STATIC, puis retour à TRAIL
+await p.click('#cpf-adm .cpf-adm-gr tbody tr:nth-child(1) .cpf-choix'); await p.waitForTimeout(200);
+await shot('11b-admin-choix');
+await p.click('#cpf-choix-pop button:has-text("STATIC")'); await p.waitForTimeout(200);
+console.log('choix :',await p.evaluate(()=>cpfAdm.edit.evals[0].tailles[0].ddType));
+await p.click('#cpf-adm .cpf-adm-gr tbody tr:nth-child(1) .cpf-choix'); await p.click('#cpf-choix-pop button:has-text("TRAIL")'); await p.waitForTimeout(200);
 await p.fill('#cpf-adm .cpf-adm-gr tbody tr:nth-child(1) td:nth-child(2) input','99');
-await p.fill('#cpf-adm .cpf-f:has-text("Note Minotor") input','9');
-await p.click('#cpf-adm button:has-text("Enregistrer")'); await p.waitForTimeout(800);
+await p.fill('#cpf-adm .pf-champ:has-text("Note Minotor") input','9');
+await p.click('#cpf-adm button:has-text("Enregistrer")'); await p.waitForTimeout(400);
+await shot('11c-admin-fenetre');
+await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(800);
 console.log('enregistré :',await p.evaluate(()=>({msg:cpfAdm.msg,src:cpf.src,docs:Object.keys(__db).filter(k=>k.startsWith('firmes/')).length,histo:Object.keys(__db).filter(k=>k.startsWith('firmesHisto/')).length,
   prix:__db['firmes/tradeday'].evals[0].tailles[0].prix,note:__db['firmes/tradeday'].evals[0].note})));
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Textes du guide")'); await p.waitForTimeout(300);
 await shot('12-admin-textes');
+await p.click('#cpf-adm .cpf-adm-secs button:has-text("Infos")'); await p.waitForTimeout(300);
+await shot('12b-admin-infos',true);
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Historique")'); await p.waitForTimeout(500);
 console.log('historique :',await p.evaluate(()=>document.querySelectorAll('#cpf-adm .cpf-adm-tr.h').length+' version(s)'));
 // Le comparateur lit maintenant Firestore
 await p.evaluate(()=>{cpfAdm.edit=null;switchView('comparateur');cpfAller('liste')}); await p.waitForTimeout(400);
 console.log('comparateur après enregistrement :',await p.evaluate(()=>{const o=cpfOffres('eval').find(o=>o.f.id==='tradeday');return cpf.src+' · '+o.p.nom+' '+o.l.t+' = '+o.l.prix+' · note '+o.p.note}));
+// Nouvelle firme : fenêtre maison avec nom → identifiant
+await p.evaluate(()=>{cpfAdm.edit=null;switchView('admin');cpfAdmOnglet('firmes')}); await p.waitForTimeout(300);
+await p.click('#cpf-adm button:has-text("+ Nouvelle firme")'); await p.waitForTimeout(300);
+await p.fill('.cpf-dlg input[data-k=nom]','Ma Firme Test'); await p.waitForTimeout(100);
+await shot('14-nouvelle');
+await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(300);
+console.log('nouvelle firme :',await p.evaluate(()=>cpfAdm.edit&&cpfAdm.edit.id+' / '+cpfAdm.edit.nom));
+console.log('fenêtres natives :',natives);
 console.log(errs.length?errs.join('\n'):'NO ERRORS');
 await fin();

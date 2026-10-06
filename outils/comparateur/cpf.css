@@ -455,14 +455,6 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--c-body);min-width:0}
 .cpf-zone .cpf-f.large{grid-column:1/-1}
 .cpf-zone .cpf-f>span em{font-style:normal;color:var(--c-mute);margin-left:6px;font-size:11.5px}
-html.v2 .cpf-zone .cpf-f input,html.v2 .cpf-zone .cpf-f select,html.v2 .cpf-zone .cpf-f textarea,
-html.v2 .cpf-zone .cpf-adm-lor input,html.v2 .cpf-zone .cpf-adm-lor select,html.v2 .cpf-zone .cpf-adm-lor textarea,
-.cpf-zone .cpf-f input,.cpf-zone .cpf-f select,.cpf-zone .cpf-f textarea,.cpf-zone .cpf-adm-lor input,.cpf-zone .cpf-adm-lor select,.cpf-zone .cpf-adm-lor textarea{
-  width:100%!important;min-height:36px!important;height:auto!important;padding:8px 10px!important;border-radius:9px!important;border:1px solid var(--c-l2)!important;
-  background:var(--c-bg)!important;color:var(--c-ink)!important;font:13px/1.4 var(--c-sans)!important;margin:0!important;box-sizing:border-box!important}
-.cpf-zone .cpf-f textarea,.cpf-zone .cpf-adm-lor textarea{resize:vertical}
-.cpf-zone .cpf-f input[readonly]{opacity:.6}
-.cpf-zone .cpf-f input:focus,.cpf-zone .cpf-f textarea:focus,.cpf-zone .cpf-f select:focus{border-color:var(--c-gold)!important;outline:none!important}
 .cpf-zone .cpf-adm-logo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cpf-zone .cpf-adm-lo{display:flex;flex-direction:column;gap:6px}
 .cpf-zone .cpf-adm-lor{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:start}
@@ -569,9 +561,6 @@ html.cpf-bloque body{overflow:hidden}
 #cpf-adm .cpf-adm-gr input.n{font-family:var(--c-mono)!important;text-align:right!important}
 #cpf-adm .cpf-adm-gr input:not([type=checkbox]):hover,#cpf-adm .cpf-adm-gr select:hover{border-color:var(--c-l2)!important}
 #cpf-adm .cpf-adm-gr input:not([type=checkbox]):focus,#cpf-adm .cpf-adm-gr select:focus{border-color:var(--c-gold)!important;background:var(--c-bg)!important;outline:none!important}
-#cpf-adm .cpf-f input,#cpf-adm .cpf-f select,#cpf-adm .cpf-f textarea,#cpf-adm .cpf-adm-lor input,#cpf-adm .cpf-adm-lor select,#cpf-adm .cpf-adm-lor textarea{
-  width:100%!important;min-height:36px!important;padding:8px 10px!important;border-radius:9px!important;border:1px solid var(--c-l2)!important;background:var(--c-bg)!important;color:var(--c-ink)!important;font:13px/1.4 var(--c-sans)!important;margin:0!important;box-shadow:none!important}
-#cpf-adm .cpf-f input:focus,#cpf-adm .cpf-f textarea:focus,#cpf-adm .cpf-f select:focus,#cpf-adm .cpf-adm-lor input:focus,#cpf-adm .cpf-adm-lor textarea:focus{border-color:var(--c-gold)!important;outline:none!important}
 
 /* ═══ LE VERRE LIQUIDE — la même matière que les cartes du reste de la maison
    (variables --lg-* de outils/design/v6.css) : teinte sombre, voile clair qui
@@ -590,7 +579,7 @@ html.cpf-bloque body{overflow:hidden}
   --g-flotte-ombre:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 80px -24px rgba(0,0,0,.9),0 8px 24px -8px rgba(0,0,0,.6);
 }
 /* Les plaques */
-.cpf-zone :is(.cpf-panneau,.cpf-gcard,.cpf-g-card,.cpf-g-content,.cpf-adm-body,.cpf-adm-t,.cpf-adm-alert){
+.cpf-zone :is(.cpf-panneau,.cpf-gcard,.cpf-g-card,.cpf-g-content,.cpf-adm-alert){
   background-color:var(--g-teinte)!important;background-image:var(--g-voile)!important;
   border:1px solid var(--g-filet)!important;box-shadow:var(--g-arete),var(--g-ombre)!important}
 .cpf-zone .cpf-panneau{border-radius:20px;position:relative}
@@ -651,3 +640,69 @@ html.cpf-bloque body{overflow:hidden}
 }
 .cpf-zone .cpf-c-firm small>span:first-child{overflow:hidden;text-overflow:ellipsis}
 .cpf-zone .cpf-gcard-f{height:24px}
+
+/* ═══ ADMIN dans la grammaire de « Mon profil », sans aucun contrôle natif ═══ */
+.cpf-zone .cpf-adm-sec,.cpf-zone .cpf-adm-tete{margin-bottom:14px}
+.cpf-zone .cpf-adm .pf-grille{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.cpf-zone .cpf-adm .pf-grille.cpf-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cpf-zone .cpf-adm .pf-champ textarea{width:100%;resize:vertical}
+.cpf-zone .cpf-adm .cpf-adm-t{background:rgba(255,255,255,.02)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;border-radius:12px;margin-top:4px}
+.cpf-zone .cpf-adm .cpf-adm-alert{margin:14px 0 0}
+.cpf-zone .cpf-adm .cpf-adm-acts{margin:4px 0 0}
+.cpf-zone .cpf-adm-tete .cpf-adm-edh{margin:0}
+.cpf-zone .cpf-adm-tete .cpf-adm-secs{margin:16px 0 0}
+.cpf-zone .cpf-pied-g{justify-content:flex-start}
+.cpf-zone .cpf-adm-lor{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:start}
+.cpf-zone .cpf-adm-lo{gap:8px}
+.cpf-zone .settings-btn.cpf-danger{color:var(--c-red)!important;border-color:rgba(242,85,90,.4)!important;background:linear-gradient(180deg,rgba(242,85,90,.1),rgba(242,85,90,.03))!important}
+.cpf-zone .settings-btn.cpf-danger:hover{background:rgba(242,85,90,.18)!important}
+.cpf-zone .cpf-fichier{display:inline-flex;align-items:center;cursor:pointer}
+.cpf-zone .settings-btn:disabled{opacity:.45;cursor:default}
+/* L'interrupteur */
+.cpf-zone .cpf-sw,.cpf-dlg .cpf-sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--c-body,#a1a1a1);user-select:none}
+.cpf-zone .cpf-sw>i{position:relative;flex:0 0 auto;width:36px;height:21px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(10,10,12,.6);
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)!important;transition:background .18s,border-color .18s}
+.cpf-zone .cpf-sw>i::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:linear-gradient(180deg,#d8d8da,#9b9b9f);
+  box-shadow:0 1px 3px rgba(0,0,0,.5)!important;transition:transform .2s cubic-bezier(.34,1.35,.64,1),background .18s}
+.cpf-zone .cpf-sw.on>i{background:linear-gradient(180deg,#E9C75F,#C9A230);border-color:#D4AF37}
+.cpf-zone .cpf-sw.on>i::after{transform:translateX(15px);background:linear-gradient(180deg,#fff,#f1ead6)}
+.cpf-zone .cpf-sw:focus-visible>i{outline:2px solid var(--c-gold);outline-offset:2px}
+.cpf-zone .cpf-sw[disabled]{opacity:.4;cursor:default}
+.cpf-zone .cpf-sw span{color:var(--c-ink)}
+/* La liste de choix (remplace <select>) */
+.cpf-zone .cpf-choix{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:0 12px;
+  border-radius:10px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),rgba(8,8,10,.6);color:var(--c-ink);font-size:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;transition:border-color .15s}
+.cpf-zone .cpf-choix:hover{border-color:rgba(255,255,255,.22)}
+.cpf-zone .cpf-choix:focus-visible{border-color:var(--c-gold);outline:none}
+.cpf-zone .cpf-choix svg{width:14px;height:14px;color:var(--c-mute);flex:0 0 auto}
+.cpf-zone .cpf-choix span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpf-choix.mini{min-height:30px;padding:0 8px;border-radius:7px;border-color:transparent;background:transparent;font-size:12.5px;box-shadow:none!important}
+.cpf-zone .cpf-choix.mini:hover{border-color:rgba(255,255,255,.14)}
+#cpf-choix-pop .cpf-pop{z-index:3000;max-height:300px}
+/* Les fenêtres (modal-overlay de l'application) */
+.cpf-dlg{z-index:3200!important}
+.cpf-dlg .cpf-dlg-m{max-width:460px!important}
+.cpf-dlg .modal-body{padding-top:6px}
+.cpf-dlg .cpf-dlg-t{margin:0 0 6px;color:var(--v-body,#a1a1a1);font-size:14px;line-height:1.55}
+.cpf-dlg .cpf-dlg-err{margin:10px 0 0;min-height:1em;color:#F2555A;font-size:13px}
+.cpf-dlg .settings-btn.cpf-danger{color:#F2555A!important;border-color:rgba(242,85,90,.45)!important;background:linear-gradient(180deg,rgba(242,85,90,.14),rgba(242,85,90,.04))!important}
+.cpf-dlg .settings-btn.cpf-danger:hover{background:rgba(242,85,90,.22)!important}
+.cpf-dlg .pf-grille{grid-template-columns:1fr}
+/* Les bulles d'aide */
+.cpf-tip{position:fixed;z-index:4000;max-width:280px;padding:7px 10px;border-radius:10px;font:500 12px/1.4 var(--v-sans,sans-serif);color:#ededed;pointer-events:none;opacity:0;transform:translateY(3px);
+  transition:opacity .12s,transform .12s;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(16,16,19,.88);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 28px -10px rgba(0,0,0,.85)!important}
+.cpf-tip.on{opacity:1;transform:none}
+/* Les champs texte du comparateur : pas de croix ni de flèches du navigateur */
+.cpf-zone input::-webkit-search-cancel-button,.cpf-zone input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+@media (max-width:620px){.cpf-zone .cpf-adm .pf-grille.cpf-g3{grid-template-columns:1fr}.cpf-zone .cpf-adm-lor{grid-auto-flow:row}}
+.cpf-zone .cpf-adm-tete .cpf-adm-edh>.cpf-adm-acts{margin:0 0 0 auto}
+.cpf-zone .cpf-adm-gr td:first-child{background:rgba(22,22,25,.97)!important}
+.cpf-zone .cpf-adm-gr th:first-child,.cpf-zone .cpf-adm-gr th{background:rgba(26,26,29,.97)!important}
+@media (max-width:620px){
+  .cpf-zone .cpf-adm-secs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .cpf-zone .cpf-adm-secs::-webkit-scrollbar{display:none}
+  .cpf-zone .cpf-adm-secs button{flex:0 0 auto}
+  .cpf-zone .cpf-adm-tete .cpf-adm-edh>.cpf-adm-acts{margin:0}
+}

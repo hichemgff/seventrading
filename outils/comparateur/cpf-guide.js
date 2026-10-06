@@ -53,8 +53,8 @@ function cpfGuidesHTML(){
     +'<div class="cpf-gl-g">'+F.map(function(f){
       var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length;
       return '<button type="button" class="cpf-gcard" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
-        +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b title="'+esc(f.nom)+'">'+esc(f.nom)+'</b>'
-          +'<small title="'+esc((f.paysNom||'')+(f.annee?' · '+f.annee:''))+'">'+cpfDrapeau(f.pays)+'<i>'+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</i></small></span></div>'
+        +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b data-tip="'+esc(f.nom)+'">'+esc(f.nom)+'</b>'
+          +'<small data-tip="'+esc((f.paysNom||'')+(f.annee?' · '+f.annee:''))+'">'+cpfDrapeau(f.pays)+'<i>'+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</i></small></span></div>'
         +'<div class="cpf-gcard-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span><span><i>Formules</i><b>'+nE+'</b></span><span><i>Trustpilot</i><b>'+(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—')+'</b></span></div>'
         +'<div class="cpf-gcard-f">'+(pr?'<em class="cpf-gcard-p">-'+esc(String(pr.remises[0]||'Promo').replace(/^-/,''))+'</em>':'')+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'<span>Le guide →</span></div>'
       +'</button>';
@@ -323,7 +323,7 @@ function cpfSecSavoir(f){
     +(f.inactivite?'<h3>Que se passe-t-il en cas d’inactivité ?</h3><p>'+esc(f.inactivite)+'.</p>':'')
     +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><ul class="cpf-ul">'+g.majs.map(function(m){return '<li><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b> '+esc(m.t)+'</li>'}).join('')+'</ul>':'')
     +'<h3>Quels pays sont exclus ?</h3>'+(P.length?'<p>'+esc(f.nom)+' n’accepte pas les traders de '+P.length+' pays et régions. Tape le tien pour vérifier :</p>'
-      +'<label class="cpf-search cpf-pays-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="search" placeholder="Chercher un pays…" oninput="cpfPaysFiltre(this.value)"><i id="cpf-pays-n">'+P.length+' pays</i></label>'
+      +'<label class="cpf-search cpf-pays-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher un pays…" oninput="cpfPaysFiltre(this.value)"><i id="cpf-pays-n">'+P.length+' pays</i></label>'
       +'<ul class="cpf-pays" id="cpf-pays">'+P.map(function(x){return '<li>'+(cpfDrapeau(cpfCodePays(x))||'<i class="cpf-flag vide"></i>')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'
       :'<p class="cpf-mu">Liste non renseignée : vérifie sur le site officiel.</p>'));
 }

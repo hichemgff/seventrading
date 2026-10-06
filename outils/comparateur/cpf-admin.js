@@ -22,44 +22,127 @@ function cpfAdmRender(){
   if(!host||cpfAdm.onglet!=='firmes')return;
   if(typeof adminAutorise==='function'&&!adminAutorise()){host.innerHTML='';return}
   cpfCharger();
+  var y=window.scrollY;
   host.innerHTML='<div class="cpf-adm" data-casse="non">'+(cpfAdm.edit?cpfAdmEditeur():cpfAdmListe())+'</div>';
+  if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
 }
+
+/* ─── Les pièces : la même grammaire que « Mon profil » ───
+   Cartes settings-section, titres settings-section-title, champs pf-champ,
+   boutons settings-btn. Aucun contrôle natif : interrupteurs, listes de choix
+   et fenêtres sont dessinés ici. */
+function cpfSection(titre,corps,sous,cls){
+  return '<section class="settings-section pf-sec cpf-adm-sec '+(cls||'')+'" data-casse="non"><div class="settings-section-title">'+titre+'</div>'
+    +(sous?'<p class="cpf-adm-n">'+sous+'</p>':'')+corps+'</section>';
+}
+function cpfBtn(txt,js,genre,attr){
+  var c=genre==='ok'?'settings-btn settings-btn-primary':genre==='danger'?'settings-btn cpf-danger':'settings-btn';
+  return '<button type="button" class="'+c+'" onclick="'+js+'"'+(attr||'')+'>'+txt+'</button>';
+}
+function cpfInter(on,js,txt,attr){
+  return '<button type="button" role="switch" aria-checked="'+!!on+'" class="cpf-sw'+(on?' on':'')+'" onclick="'+js+'"'+(attr||'')+'><i aria-hidden="true"></i>'+(txt?'<span>'+esc(txt)+'</span>':'')+'</button>';
+}
+function cpfChoixHTML(p,opts,v,cls){
+  var o=opts.find(function(x){return String(x[0])===String(v)})||opts[0]||['',''];
+  return '<button type="button" class="cpf-choix '+(cls||'')+'" data-p="'+esc(p)+'" data-o="'+esc(JSON.stringify(opts))+'" onclick="cpfChoix(this)" aria-haspopup="listbox">'
+    +'<span>'+esc(o[1])+'</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
+}
+/* La liste d'un cpf-choix : un menu en verre posé sous le bouton. */
+function cpfChoixFermer(){var m=document.getElementById('cpf-choix-pop');if(m)m.remove()}
+function cpfChoix(btn){
+  if(document.getElementById('cpf-choix-pop')){cpfChoixFermer();return}
+  var opts=JSON.parse(btn.getAttribute('data-o')), p=btn.getAttribute('data-p'), v=cpfAdmGet(cpfAdm.edit,p);
+  var m=document.createElement('div'); m.id='cpf-choix-pop'; m.className='cpf-zone'; m.setAttribute('data-casse','non');
+  m.innerHTML='<div class="cpf-pop cpf-choix-l" role="listbox">'+opts.map(function(o,i){
+    return '<button type="button" role="option" aria-selected="'+(String(o[0])===String(v))+'" class="cpf-opt'+(String(o[0])===String(v)?' on':'')+'" data-i="'+i+'"><span class="cpf-radio" aria-hidden="true"></span><span class="cpf-opt-l">'+esc(o[1])+'</span></button>';
+  }).join('')+'</div>';
+  m.dataset.y=window.scrollY; document.body.appendChild(m);
+  var l=m.firstChild, r=btn.getBoundingClientRect();
+  l.style.position='fixed'; l.style.minWidth=Math.max(r.width,170)+'px';
+  var h=l.offsetHeight, top=r.bottom+6; if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);
+  l.style.top=top+'px'; l.style.left=Math.min(r.left,innerWidth-l.offsetWidth-8)+'px';
+  l.addEventListener('click',function(e){
+    var b=e.target.closest('[data-i]'); if(!b)return;
+    cpfAdmSetP(cpfAdm.edit,p,opts[+b.dataset.i][0]); cpfAdmSale(); cpfChoixFermer(); cpfAdmRender();
+  });
+  var bon=l.querySelector('.on')||l.querySelector('button'); if(bon)bon.focus();
+}
+document.addEventListener('mousedown',function(e){if(!(e.target.closest&&e.target.closest('#cpf-choix-pop,.cpf-choix')))cpfChoixFermer()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cpfChoixFermer()});
+window.addEventListener('scroll',function(){var m=document.getElementById('cpf-choix-pop');if(m&&Math.abs(window.scrollY-(+m.dataset.y||0))>40)cpfChoixFermer()},{passive:true});
+
+/* Une fenêtre de l'application (modal-overlay / modal), jamais celle du navigateur.
+   Renvoie une promesse : true / les valeurs des champs, ou null si on annule. */
+function cpfDialogue(o){
+  return new Promise(function(resoudre){
+    var ov=document.createElement('div'); ov.className='modal-overlay cpf-dlg active'; ov.setAttribute('data-casse','non');
+    var champs=(o.champs||[]).map(function(c){
+      return '<label class="pf-champ pf-large">'+esc(c.l)+'<input data-k="'+esc(c.k)+'" value="'+esc(c.v||'')+'" placeholder="'+esc(c.ph||'')+'" autocomplete="off" spellcheck="false">'+(c.aide?'<em>'+esc(c.aide)+'</em>':'')+'</label>';
+    }).join('');
+    ov.innerHTML='<div class="modal cpf-dlg-m" role="dialog" aria-modal="true" aria-label="'+esc(o.titre)+'">'
+      +'<div class="modal-header"><div><div class="modal-title">'+esc(o.titre)+'</div>'+(o.sous?'<div class="modal-sub">'+esc(o.sous)+'</div>':'')+'</div>'
+      +'<button type="button" class="modal-close" data-x aria-label="Fermer">×</button></div>'
+      +'<div class="modal-body">'+(o.texte?'<p class="cpf-dlg-t">'+esc(o.texte)+'</p>':'')+(champs?'<div class="pf-grille">'+champs+'</div>':'')
+      +'<p class="cpf-dlg-err" role="alert"></p><div class="pf-pied">'
+      +(o.seul?'':'<button type="button" class="settings-btn" data-x>'+esc(o.annuler||'Annuler')+'</button>')
+      +'<button type="button" class="settings-btn '+(o.danger?'cpf-danger':'settings-btn-primary')+'" data-ok>'+esc(o.ok||'Valider')+'</button></div></div></div>';
+    document.body.appendChild(ov);
+    var err=ov.querySelector('.cpf-dlg-err');
+    function fin(v){ov.remove();document.removeEventListener('keydown',kd,true);resoudre(v)}
+    function valider(){
+      if(!o.champs){fin(true);return}
+      var r={};ov.querySelectorAll('input[data-k]').forEach(function(i){r[i.dataset.k]=i.value.trim()});
+      var e=o.verifier?o.verifier(r):''; if(e){err.textContent=e;return}
+      fin(r);
+    }
+    function kd(e){if(e.key==='Escape'){e.stopPropagation();fin(null)}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();valider()}}
+    document.addEventListener('keydown',kd,true);
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-x]'))fin(null);else if(e.target.closest('[data-ok]'))valider()});
+    if(o.surSaisie)ov.addEventListener('input',function(e){o.surSaisie(e.target,ov)});
+    var f=ov.querySelector('input')||ov.querySelector('[data-ok]'); setTimeout(function(){f.focus()},30);
+  });
+}
+
 function cpfAdmEtat(){
   var n=(cpfDonnees().firmes||[]).length;
-  if(cpf.err==='permission-denied')return '<div class="cpf-adm-alert bad"><b>Firestore refuse la lecture de la collection « firmes ».</b><p>Le comparateur tourne sur les données de départ intégrées à la page. Pour pouvoir enregistrer, ajoute ces règles dans la console Firebase (Firestore → Règles) :</p><pre>'+esc(CPF_REGLES_FS)+'</pre><button type="button" class="cpf-btn ghost" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles</button></div>';
+  if(cpf.err==='permission-denied')return '<div class="cpf-adm-alert bad"><b>Firestore refuse la lecture de la collection « firmes ».</b><p>Le comparateur tourne sur les données de départ intégrées à la page. Pour pouvoir enregistrer, ajoute ces règles dans la console Firebase (Firestore → Règles) :</p><pre>'+esc(CPF_REGLES_FS)+'</pre>'+cpfBtn('Copier les règles','cpfCopierTexte(CPF_REGLES_FS)')+'</div>';
   if(cpf.err)return '<div class="cpf-adm-alert bad"><b>Erreur de lecture :</b> '+esc(cpf.err)+'</div>';
   if(cpf.src==='firestore')return '<div class="cpf-adm-alert ok"><b>Données en ligne</b> · '+n+' firme'+(n>1?'s':'')+' dans Firestore. Chaque enregistrement est visible tout de suite dans le comparateur, sans redéploiement.</div>';
   return '<div class="cpf-adm-alert warn"><b>Firestore est encore vide.</b> Le comparateur affiche les '+n+' firmes de départ intégrées à la page (relevé du '+esc(cpfDateFr(cpfDonnees().releve))+'). Publie-les pour pouvoir les modifier ; le premier enregistrement le fait aussi automatiquement.'
-    +'<div><button type="button" class="cpf-btn gold" onclick="cpfAdmPublierTout()"'+(cpfAdm.occupe?' disabled':'')+'>Publier les données de départ</button></div></div>';
+    +'<div>'+cpfBtn('Publier les données de départ','cpfAdmPublierDepart()','ok',cpfAdm.occupe?' disabled':'')+'</div></div>';
+}
+async function cpfAdmPublierDepart(){
+  cpfAdm.occupe=true;cpfAdmRender();
+  try{await cpfAdmPublierTout();cpfAdm.occupe=false;await cpfCharger(true);cpfAdmMsg('Les '+CPF_DEPART.firmes.length+' firmes de départ sont dans Firestore.')}
+  catch(e){cpfAdm.occupe=false;cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
 }
 function cpfCopierTexte(t){try{navigator.clipboard.writeText(t);if(typeof sfToast==='function')sfToast('Copié')}catch(e){}}
 function cpfAdmListe(){
   var F=cpfFirmes(true), auj=cpfAujourdhui();
-  return '<div class="cpf-adm-h"><div><h3>Prop firms du comparateur</h3><p>Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées.</p></div>'
-    +'<div class="cpf-adm-acts"><button type="button" class="cpf-btn gold" onclick="cpfAdmNouvelle()">+ Nouvelle firme</button>'
-    +'<button type="button" class="cpf-btn ghost" onclick="cpfAdmExport()">Exporter (JSON)</button>'
-    +'<label class="cpf-btn ghost">Importer (JSON)<input type="file" accept="application/json,.json" hidden onchange="cpfAdmImport(this.files[0]);this.value=\'\'"></label>'
-    +'<button type="button" class="cpf-btn ghost" onclick="cpfCharger(true)">↻ Recharger</button></div></div>'
-    +cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':'')
-    +'<div class="cpf-adm-t"><div class="cpf-adm-tr th"><span>Firme</span><span>Publiée</span><span>Éval</span><span>Financé</span><span>Promo</span><span>Mise à jour</span><span></span></div>'
+  var acts='<div class="cpf-adm-acts">'+cpfBtn('+ Nouvelle firme','cpfAdmNouvelle()','ok')+cpfBtn('Exporter (JSON)','cpfAdmExport()')
+    +'<label class="settings-btn cpf-fichier" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.querySelector(\'input\').click()}">Importer (JSON)<input type="file" accept="application/json,.json" hidden onchange="cpfAdmImport(this.files[0]);this.value=\'\'"></label>'
+    +cpfBtn('↻ Recharger','cpfCharger(true)')+'</div>';
+  var lignes='<div class="cpf-adm-t"><div class="cpf-adm-tr th"><span>Firme</span><span>Publiée</span><span>Éval</span><span>Financé</span><span>Promo</span><span>Mise à jour</span><span></span></div>'
     +F.map(function(f){
       var nE=(f.evals||[]).reduce(function(n,p){return n+(p.tailles||[]).length},0), nF=(f.finances||[]).reduce(function(n,p){return n+(p.tailles||[]).length},0);
-      var pr=cpfPromoFirme(f), age=f.majLe?Math.round((Date.parse(auj)-Date.parse(f.majLe))/864e5):999;
+      var pr=cpfPromoFirme(f), age=f.majLe?Math.round((Date.parse(auj)-Date.parse(f.majLe))/864e5):999, pub=f.publie!==false;
       return '<div class="cpf-adm-tr">'
         +'<span class="cpf-adm-f">'+cpfLogo(f,'sm')+'<b>'+esc(f.nom)+'</b><small>'+esc(f.id)+'</small></span>'
-        +'<span><label class="cpf-tgl"><input type="checkbox" '+(f.publie!==false?'checked':'')+' onchange="cpfAdmPublier(\''+cpfJs(f.id)+'\',this.checked)"'+(cpf.src!=='firestore'?' disabled title="Publie d’abord les données de départ"':'')+'><span></span></label></span>'
+        +'<span>'+cpfInter(pub,'cpfAdmPublier(\''+cpfJs(f.id)+'\','+!pub+')','',cpf.src!=='firestore'?' disabled data-tip="Publie d’abord les données de départ"':' aria-label="Publiée"')+'</span>'
         +'<span>'+(f.evals||[]).length+' formules · '+nE+'</span><span>'+(f.finances||[]).length+' formules · '+nF+'</span>'
         +'<span>'+(pr?'<b class="cpf-code mini">'+esc(pr.code||'sans code')+'</b> '+esc(pr.remises[0]||''):'<span class="cpf-mu">—</span>')+'</span>'
         +'<span class="'+(age>60?'cpf-old':'')+'">'+(f.majLe?esc(cpfDateCourte(f.majLe)):'—')+(age>60?' · à revérifier':'')+'</span>'
-        +'<span><button type="button" class="cpf-btn dark" onclick="cpfAdmOuvrir(\''+cpfJs(f.id)+'\')">Modifier</button></span></div>';
-    }).join('')+'</div>'
-    +'<p class="cpf-adm-n">Règles Firestore attendues : lecture pour tout compte connecté, écriture pour l’admin seul. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles</button></p>';
+        +'<span>'+cpfBtn('Modifier','cpfAdmOuvrir(\''+cpfJs(f.id)+'\')')+'</span></div>';
+    }).join('')+'</div>';
+  return cpfSection('Prop firms du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':''),
+      'Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées.')
+    +cpfSection('Les firmes',lignes+'<p class="cpf-adm-n">Lecture pour tout compte connecté, écriture pour les deux admins. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles Firestore</button></p>');
 }
 
 /* ─── Éditeur ─── */
 function cpfAdmOuvrir(id){
   var f=cpfFirme(id); if(!f)return;
-  cpfAdm.edit=cpfAdmCopie(f); cpfAdm.id=id; cpfAdm.sec='infos'; cpfAdm.pE=0; cpfAdm.pF=0; cpfAdm.sale=false; cpfAdm.msg=''; cpfAdm.histo=null;
+  cpfAdm.edit=cpfAdmCopie(f); cpfAdm.id=id; cpfAdm.sec='infos'; cpfAdm.pE=0; cpfAdm.pF=0; cpfAdm.sale=false; cpfAdm.msg=''; cpfAdm.histo=null; cpfAdm.prSel=null;
   cpfAdmNorm(cpfAdm.edit); cpfAdmRender(); window.scrollTo(0,0);
 }
 function cpfAdmNorm(f){
@@ -67,28 +150,35 @@ function cpfAdmNorm(f){
   ['evals','finances','styles','commissions','paysInterdits','support'].forEach(function(k){if(!Array.isArray(f[k]))f[k]=[]});
   f.trust=Object.assign({note:null,avis:null,url:''},f.trust||{});
 }
-function cpfAdmNouvelle(){
-  var id=prompt('Identifiant court de la firme (lettres et chiffres, ex. « tradeday ») :');
-  id=String(id||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-  if(!id)return;
-  if(cpfFirme(id)){alert('Cette firme existe déjà.');return}
-  var f={id:id,nom:id.charAt(0).toUpperCase()+id.slice(1),publie:false,ordre:(cpfDonnees().firmes||[]).length,logo:'',pays:'US',paysNom:'États-Unis',annee:null,
+async function cpfAdmNouvelle(){
+  var r=await cpfDialogue({titre:'Nouvelle prop firm',sous:'Elle reste masquée du comparateur tant que tu ne la publies pas.',ok:'Créer la fiche',
+    champs:[{k:'nom',l:'Nom de la firme',ph:'ex. TradeDay'},{k:'id',l:'Identifiant',ph:'tradeday',aide:'Lettres, chiffres et tirets. Rempli tout seul à partir du nom.'}],
+    surSaisie:function(i,ov){if(i.dataset.k==='nom'){var c=ov.querySelector('input[data-k=id]');if(!c.dataset.touche)c.value=cpfAdmSlug(i.value).replace(/^formule$/,'')}else if(i.dataset.k==='id')i.dataset.touche='1'},
+    verifier:function(v){
+      if(!v.nom)return 'Indique le nom de la firme.';
+      var id=cpfAdmSlug(v.id||v.nom);
+      if(!v.id&&!v.nom)return 'Indique un identifiant.';
+      if(cpfFirme(id))return 'Une firme porte déjà l’identifiant « '+id+' ».';
+      return '';
+    }});
+  if(!r)return;
+  var id=cpfAdmSlug(r.id||r.nom);
+  var f={id:id,nom:r.nom,publie:false,ordre:(cpfDonnees().firmes||[]).length,logo:'',pays:'US',paysNom:'États-Unis',annee:null,
     site:'',lien:'',faq:'',support:[],trust:{note:null,avis:null,url:''},scalping:'',styles:[],comptesMax:'',inactivite:'',flat:'',commissions:[],paysInterdits:[],
     guide:{},majLe:cpfAujourdhui(),source:'Saisi dans l’admin Minotor.',
     evals:[{id:'standard',nom:'Standard',type:'eval',note:null,avis:'',tailles:[cpfAdmLigneE(50000)]}],
     finances:[{id:'standard',nom:'Standard',tailles:[cpfAdmLigneF(50000)]}]};
-  cpfAdmNorm(f); cpfAdm.edit=f; cpfAdm.id=''; cpfAdm.sec='infos'; cpfAdm.sale=true; cpfAdm.msg=''; cpfAdmRender();
+  cpfAdmNorm(f); cpfAdm.edit=f; cpfAdm.id=''; cpfAdm.sec='infos'; cpfAdm.sale=true; cpfAdm.msg=''; cpfAdm.prSel=null; cpfAdmRender(); window.scrollTo(0,0);
 }
 function cpfAdmLigneE(t){return {t:t,prix:null,promo:null,code:'',remise:'',fin:'',activation:0,ddType:'EOD',dd:null,objectif:null,constance:null,jours:null,dll:null,sizing:'',licence:'',plateformes:[],comptesMax:null,bonds:false}}
 function cpfAdmLigneF(t){return {t:t,coherence:'Aucune',buffer:'Aucun',dll:'Aucune',sizing:'Non',frequence:'',ddType:'EOD',dd:null,split:'90/10',modele:'fixed_cap',cap:'',news:'Autorisées'}}
-function cpfAdmFermer(){
-  if(cpfAdm.sale&&!confirm('Quitter sans enregistrer les modifications ?'))return;
-  cpfAdm.edit=null;cpfAdm.sale=false;cpfAdmRender();
+async function cpfAdmFermer(){
+  if(cpfAdm.sale&&!await cpfDialogue({titre:'Quitter sans enregistrer ?',texte:'Les modifications de cette fiche seront perdues.',ok:'Quitter',annuler:'Rester',danger:true}))return;
+  cpfAdm.edit=null;cpfAdm.sale=false;cpfAdm.msg='';cpfAdmRender();
 }
 function cpfAdmGet(o,p){return p.split('.').reduce(function(x,k){return x==null?x:x[k]},o)}
 function cpfAdmSetP(o,p,v){var k=p.split('.'),last=k.pop(),x=k.reduce(function(a,b){return a[b]},o);x[last]=v}
 function cpfAdmVal(el,type){
-  if(type==='b')return el.checked;
   var v=el.value;
   if(type==='n'){v=String(v).replace(',','.').trim();return v===''?null:(isNaN(+v)?null:+v)}
   if(type==='l')return String(v).split('\n').map(function(x){return x.trim()}).filter(Boolean);
@@ -98,59 +188,64 @@ function cpfAdmSet(p,el,type,redessine){
   cpfAdmSetP(cpfAdm.edit,p,cpfAdmVal(el,type));
   cpfAdmSale(); if(redessine)cpfAdmRender();
 }
+function cpfAdmBascule(p){cpfAdmSetP(cpfAdm.edit,p,!cpfAdmGet(cpfAdm.edit,p));cpfAdmSale();cpfAdmRender()}
 function cpfAdmSale(){
   cpfAdm.sale=true;
   var b=document.getElementById('cpf-adm-etat'); if(b){b.textContent='Modifications non enregistrées';b.className='cpf-adm-sale on'}
 }
 function cpfAdmChamp(lab,p,type,opts){
-  opts=opts||{}; var v=cpfAdmGet(cpfAdm.edit,p);
-  var on='oninput="cpfAdmSet(\''+p+'\',this,\''+(type||'t')+'\')"';
-  var inp;
-  if(type==='b')inp='<label class="cpf-tgl"><input type="checkbox" '+(v?'checked':'')+' onchange="cpfAdmSet(\''+p+'\',this,\'b\')"><span></span>'+esc(opts.txt||'')+'</label>';
-  else if(type==='area'||type==='l')inp='<textarea rows="'+(opts.rows||4)+'" '+on.replace("'area'","'t'")+' placeholder="'+esc(opts.ph||'')+'">'+esc(type==='l'?(v||[]).join('\n'):(v||''))+'</textarea>';
-  else if(opts.sel)inp='<select onchange="cpfAdmSet(\''+p+'\',this,\''+(type||'t')+'\')">'+opts.sel.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(v)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>';
-  else inp='<input type="'+(type==='n'?'text':'text')+'" '+(type==='n'?'inputmode="decimal" ':'')+'value="'+esc(v==null?'':v)+'" '+on+' placeholder="'+esc(opts.ph||'')+'"'+(opts.ro?' readonly':'')+'>';
-  return '<label class="cpf-f'+(opts.large?' large':'')+'"><span>'+esc(lab)+(opts.aide?'<em>'+esc(opts.aide)+'</em>':'')+'</span>'+inp+'</label>';
+  opts=opts||{}; var v=cpfAdmGet(cpfAdm.edit,p), large=opts.large?' pf-large':'';
+  var aide=opts.aide?'<em>'+esc(opts.aide)+'</em>':'';
+  if(type==='b')return '<div class="pf-champ'+large+'">'+esc(lab)+cpfInter(v,'cpfAdmBascule(\''+p+'\')',opts.txt||'')+aide+'</div>';
+  if(opts.sel)return '<div class="pf-champ'+large+'">'+esc(lab)+cpfChoixHTML(p,opts.sel,v)+aide+'</div>';
+  var on='oninput="cpfAdmSet(\''+p+'\',this,\''+(type==='area'?'t':(type||'t'))+'\')"';
+  var inp=(type==='area'||type==='l')
+    ?'<textarea rows="'+(opts.rows||4)+'" '+on+' placeholder="'+esc(opts.ph||'')+'" spellcheck="false">'+esc(type==='l'?(v||[]).join('\n'):(v||''))+'</textarea>'
+    :'<input value="'+esc(v==null?'':v)+'" '+(type==='n'?'inputmode="decimal" ':'')+on+' placeholder="'+esc(opts.ph||'')+'" autocomplete="off" spellcheck="false"'+(opts.ro?' readonly':'')+'>';
+  return '<label class="pf-champ'+large+'">'+esc(lab)+inp+aide+'</label>';
 }
 function cpfAdmEditeur(){
   var f=cpfAdm.edit;
   var secs=[['infos','Infos'],['promo','Promo & liens'],['regles','Règles & styles'],['guide','Textes du guide'],['evals','Évaluations'],['fin','Financé'],['histo','Historique']];
-  var corps={infos:cpfAdmInfos,promo:cpfAdmPromo,regles:cpfAdmRegles,guide:cpfAdmGuide,evals:cpfAdmEvals,fin:cpfAdmFin,histo:cpfAdmHisto}[cpfAdm.sec]();
+  var corps={infos:cpfAdmInfos,promo:cpfAdmPromo,regles:cpfAdmRegles,guide:cpfAdmGuide,evals:cpfAdmEvals,fin:cpfAdmFin,histo:function(){return cpfSection('Historique des versions',cpfAdmHisto())}}[cpfAdm.sec]();
   return '<div class="cpf-adm-ed">'
-    +'<div class="cpf-adm-edh"><button type="button" class="cpf-back" onclick="cpfAdmFermer()">← Firmes</button>'
+    +'<section class="settings-section pf-sec cpf-adm-tete" data-casse="non"><div class="cpf-adm-edh"><button type="button" class="cpf-back" onclick="cpfAdmFermer()">← Firmes</button>'
       +cpfLogo(f,'md')+'<div><h3>'+esc(f.nom||'Nouvelle firme')+'</h3><span id="cpf-adm-etat" class="cpf-adm-sale'+(cpfAdm.sale?' on':'')+'">'+(cpfAdm.sale?'Modifications non enregistrées':'À jour'+(f.majLe?' · '+esc(cpfDateFr(f.majLe)):''))+'</span></div>'
-      +'<div class="cpf-adm-acts">'
-        +'<button type="button" class="cpf-btn ghost" onclick="cpfAdmApercu()">Aperçu du guide</button>'
-        +(cpfAdm.id?'<button type="button" class="cpf-btn ghost danger" onclick="cpfAdmSupprimer()">Supprimer</button>':'')
-        +'<button type="button" class="cpf-btn gold" onclick="cpfAdmEnregistrer()"'+(cpfAdm.occupe?' disabled':'')+'>'+(cpfAdm.occupe?'Enregistrement…':'Enregistrer')+'</button>'
+      +'<div class="cpf-adm-acts">'+cpfBtn('Aperçu du guide','cpfAdmApercu()')
+        +(cpfAdm.id?cpfBtn('Supprimer','cpfAdmSupprimer()','danger'):'')
+        +cpfBtn(cpfAdm.occupe?'Enregistrement…':'Enregistrer','cpfAdmEnregistrer()','ok',cpfAdm.occupe?' disabled':'')
       +'</div></div>'
-    +(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':'')
-    +'<div class="cpf-adm-secs">'+secs.map(function(s){return '<button type="button" class="'+(cpfAdm.sec===s[0]?'on':'')+'" onclick="cpfAdm.sec=\''+s[0]+'\';cpfAdm.msg=\'\';cpfAdmRender()">'+s[1]+'</button>'}).join('')+'</div>'
-    +'<div class="cpf-adm-body">'+corps+'</div></div>';
+      +(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':'')
+      +'<div class="cpf-adm-secs" role="tablist">'+secs.map(function(s){return '<button type="button" role="tab" aria-selected="'+(cpfAdm.sec===s[0])+'" class="'+(cpfAdm.sec===s[0]?'on':'')+'" onclick="cpfAdm.sec=\''+s[0]+'\';cpfAdm.msg=\'\';cpfAdmRender()">'+s[1]+'</button>'}).join('')+'</div>'
+    +'</section>'+corps+'</div>';
 }
 function cpfAdmInfos(){
   var f=cpfAdm.edit;
-  return '<div class="cpf-adm-grid">'
-    +cpfAdmChamp('Nom affiché','nom')
-    +cpfAdmChamp('Identifiant','id','t',{ro:!!cpfAdm.id,aide:cpfAdm.id?'fixe une fois créé':'lettres et chiffres'})
-    +cpfAdmChamp('Publiée dans le comparateur','publie','b',{txt:'Visible par les membres'})
-    +cpfAdmChamp('Ordre d’affichage','ordre','n')
-    +'<div class="cpf-f"><span>Logo<em>carré, fond transparent de préférence</em></span><div class="cpf-adm-logo">'+cpfLogo(f,'lg')
-      +'<label class="cpf-btn ghost">Choisir une image<input type="file" accept="image/*" hidden onchange="cpfAdmLogo(this.files[0])"></label>'
-      +(f.logo?'<button type="button" class="cpf-btn ghost" onclick="cpfAdm.edit.logo=\'\';cpfAdmSale();cpfAdmRender()">Retirer</button>':'')+'</div></div>'
-    +cpfAdmChamp('Pays (code)','pays','t',{ph:'US',aide:'2 lettres, pour le drapeau'})
-    +cpfAdmChamp('Pays (nom)','paysNom','t',{ph:'États-Unis'})
-    +cpfAdmChamp('Année de création','annee','n')
-    +cpfAdmChamp('Note Trustpilot','trust.note','n',{ph:'4.6'})
-    +cpfAdmChamp('Nombre d’avis Trustpilot','trust.avis','n')
-    +cpfAdmChamp('Lien Trustpilot','trust.url','t',{large:true})
-    +cpfAdmChamp('Comptes max','comptesMax','t',{ph:'5 simultanés',large:true})
-    +cpfAdmChamp('Heure de clôture (Paris)','flat','t',{ph:'22h50'})
-    +cpfAdmChamp('Inactivité','inactivite','t',{large:true,ph:'30 jours sans activité : compte fermé'})
-    +cpfAdmChamp('Scalping (précision)','scalping','t',{large:true,ph:'Max 50 % des profits sur des trades de moins de 5 s'})
-    +cpfAdmChamp('Source des données','source','t',{large:true})
-    +cpfAdmChamp('Date de mise à jour','majLe','t',{ph:'AAAA-MM-JJ',aide:'mise à jour automatiquement à l’enregistrement'})
-  +'</div>';
+  return cpfSection('Identité','<div class="pf-grille">'
+      +cpfAdmChamp('Nom affiché','nom')
+      +cpfAdmChamp('Identifiant','id','t',{ro:!!cpfAdm.id,aide:cpfAdm.id?'Fixe une fois la fiche créée.':'Lettres, chiffres et tirets.'})
+      +cpfAdmChamp('Publiée dans le comparateur','publie','b',{txt:'Visible par les membres'})
+      +cpfAdmChamp('Ordre d’affichage','ordre','n')
+      +'<div class="pf-champ pf-large">Logo<div class="cpf-adm-logo">'+cpfLogo(f,'lg')
+        +'<label class="settings-btn cpf-fichier" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.querySelector(\'input\').click()}">Choisir une image<input type="file" accept="image/*" hidden onchange="cpfAdmLogo(this.files[0])"></label>'
+        +(f.logo?cpfBtn('Retirer','cpfAdm.edit.logo=\'\';cpfAdmSale();cpfAdmRender()'):'')+'</div><em>Carré, fond transparent de préférence.</em></div>'
+    +'</div>')
+  +cpfSection('Pays et réputation','<div class="pf-grille">'
+      +cpfAdmChamp('Pays (code)','pays','t',{ph:'US',aide:'2 lettres, pour le drapeau.'})
+      +cpfAdmChamp('Pays (nom)','paysNom','t',{ph:'États-Unis'})
+      +cpfAdmChamp('Année de création','annee','n')
+      +cpfAdmChamp('Note Trustpilot','trust.note','n',{ph:'4.6'})
+      +cpfAdmChamp('Nombre d’avis Trustpilot','trust.avis','n')
+      +cpfAdmChamp('Lien Trustpilot','trust.url','t',{large:true})
+    +'</div>')
+  +cpfSection('Règles générales','<div class="pf-grille">'
+      +cpfAdmChamp('Comptes max','comptesMax','t',{ph:'5 simultanés',large:true})
+      +cpfAdmChamp('Heure de clôture (Paris)','flat','t',{ph:'22h50'})
+      +cpfAdmChamp('Date de mise à jour','majLe','t',{ph:'AAAA-MM-JJ',aide:'Mise à jour toute seule à l’enregistrement.'})
+      +cpfAdmChamp('Inactivité','inactivite','t',{large:true,ph:'30 jours sans activité : compte fermé'})
+      +cpfAdmChamp('Scalping (précision)','scalping','t',{large:true,ph:'Max 50 % des profits sur des trades de moins de 5 s'})
+      +cpfAdmChamp('Source des données','source','t',{large:true})
+    +'</div>');
 }
 function cpfAdmLogo(file){
   if(!file)return;
@@ -168,105 +263,111 @@ function cpfAdmLogo(file){
   r.readAsDataURL(file);
 }
 function cpfAdmPromo(){
-  var f=cpfAdm.edit, E=f.evals||[];
-  return '<div class="cpf-adm-grid">'
-    +cpfAdmChamp('Site officiel','site','t',{large:true,ph:'https://…'})
-    +cpfAdmChamp('Lien d’affiliation','lien','t',{large:true,aide:'remplace le site sur les boutons quand il est rempli'})
-    +cpfAdmChamp('FAQ officielle','faq','t',{large:true})
-  +'</div>'
-  +'<h4>Support</h4>'+cpfAdmListeObj('support',[['l','Libellé'],['u','Lien']],{l:'',u:''})
-  +'<h4>Appliquer une promo officielle</h4><p class="cpf-adm-n">Calcule le prix remisé de chaque taille à partir du prix public. Tu peux ensuite ajuster ligne par ligne dans « Évaluations ».</p>'
-  +'<div class="cpf-adm-promo"><label class="cpf-f"><span>Code</span><input id="cpf-pr-code" placeholder="SAVENOW (vide = sans code)"></label>'
-    +'<label class="cpf-f"><span>Remise %</span><input id="cpf-pr-pct" inputmode="decimal" placeholder="40"></label>'
-    +'<label class="cpf-f"><span>Fin</span><input id="cpf-pr-fin" placeholder="31/10"></label>'
-    +'<div class="cpf-f large"><span>Formules concernées</span><div class="cpf-adm-chk">'+E.map(function(p,i){return '<label><input type="checkbox" class="cpf-pr-p" value="'+i+'" checked>'+esc(p.nom)+'</label>'}).join('')+'</div></div>'
-    +'<div class="cpf-adm-acts"><button type="button" class="cpf-btn gold" onclick="cpfAdmPromoAppliquer()">Appliquer</button><button type="button" class="cpf-btn ghost" onclick="cpfAdmPromoRetirer()">Retirer la promo des formules cochées</button></div></div>';
+  var f=cpfAdm.edit, E=f.evals||[], sel=cpfAdmPromoSel();
+  return cpfSection('Liens','<div class="pf-grille">'
+      +cpfAdmChamp('Site officiel','site','t',{large:true,ph:'https://…'})
+      +cpfAdmChamp('Lien d’affiliation','lien','t',{large:true,aide:'Remplace le site sur les boutons quand il est rempli.'})
+      +cpfAdmChamp('FAQ officielle','faq','t',{large:true})
+    +'</div>')
+  +cpfSection('Support',cpfAdmListeObj('support',[['l','Libellé'],['u','Lien']],{l:'',u:''}))
+  +cpfSection('Appliquer une promo officielle','<div class="pf-grille cpf-g3">'
+      +'<label class="pf-champ">Code<input id="cpf-pr-code" placeholder="SAVENOW" autocomplete="off" spellcheck="false"><em>Vide = remise sans code.</em></label>'
+      +'<label class="pf-champ">Remise %<input id="cpf-pr-pct" inputmode="decimal" placeholder="40" autocomplete="off"></label>'
+      +'<label class="pf-champ">Fin<input id="cpf-pr-fin" placeholder="31/10" autocomplete="off"><em>jj/mm, vide = sans date.</em></label>'
+      +'<div class="pf-champ pf-large">Formules concernées<div class="cpf-adm-chk">'+E.map(function(p,i){var on=sel.indexOf(i)>=0;
+        return '<button type="button" role="checkbox" aria-checked="'+on+'" class="cpf-chip'+(on?' on':'')+'" onclick="cpfAdmPromoBascule('+i+')">'+(on?'✓ ':'')+esc(p.nom)+'</button>'}).join('')+'</div></div>'
+    +'</div><div class="pf-pied">'+cpfBtn('Retirer la promo des formules choisies','cpfAdmPromoRetirer()')+cpfBtn('Appliquer','cpfAdmPromoAppliquer()','ok')+'</div>',
+    'Calcule le prix remisé de chaque taille à partir du prix public. Tu peux ensuite ajuster ligne par ligne dans « Évaluations ».');
 }
-function cpfAdmPromoSel(){return [].slice.call(document.querySelectorAll('.cpf-pr-p:checked')).map(function(x){return +x.value})}
+function cpfAdmPromoSel(){var E=(cpfAdm.edit&&cpfAdm.edit.evals)||[];if(!cpfAdm.prSel)cpfAdm.prSel=E.map(function(_,i){return i});return cpfAdm.prSel.filter(function(i){return i<E.length})}
+function cpfAdmPromoBascule(i){var s=cpfAdmPromoSel(),k=s.indexOf(i);if(k>=0)s.splice(k,1);else s.push(i);cpfAdm.prSel=s;
+  var v={code:document.getElementById('cpf-pr-code').value,pct:document.getElementById('cpf-pr-pct').value,fin:document.getElementById('cpf-pr-fin').value};
+  cpfAdmRender();document.getElementById('cpf-pr-code').value=v.code;document.getElementById('cpf-pr-pct').value=v.pct;document.getElementById('cpf-pr-fin').value=v.fin}
 function cpfAdmPromoAppliquer(){
   var code=document.getElementById('cpf-pr-code').value.trim(), pct=parseFloat(String(document.getElementById('cpf-pr-pct').value).replace(',','.')), fin=document.getElementById('cpf-pr-fin').value.trim();
-  if(!(pct>0&&pct<100)){alert('Indique une remise entre 1 et 99 %.');return}
+  if(!(pct>0&&pct<100)){cpfAdmMsg('Indique une remise entre 1 et 99 %.','bad');return}
   var n=0;cpfAdmPromoSel().forEach(function(i){(cpfAdm.edit.evals[i].tailles||[]).forEach(function(l){
     if(l.prix==null)return; l.promo=Math.round(l.prix*(1-pct/100)*100)/100; l.code=code; l.remise=(pct%1?pct:Math.round(pct))+'%'; l.fin=fin; n++;
   })});
-  cpfAdmSale(); cpfAdmMsg('Promo appliquée à '+n+' compte'+(n>1?'s':'')+'. Pense à enregistrer.');
+  cpfAdmSale(); cpfAdmMsg('Promo appliquée à '+n+' compte'+(n>1?'s':'')+'. Pense à enregistrer.'); window.scrollTo(0,0);
 }
 function cpfAdmPromoRetirer(){
   cpfAdmPromoSel().forEach(function(i){(cpfAdm.edit.evals[i].tailles||[]).forEach(function(l){l.promo=null;l.code='';l.remise='';l.fin=''})});
-  cpfAdmSale(); cpfAdmMsg('Promo retirée. Pense à enregistrer.');
+  cpfAdmSale(); cpfAdmMsg('Promo retirée. Pense à enregistrer.'); window.scrollTo(0,0);
 }
 function cpfAdmListeObj(cle,cols,vide){
   var L=cpfAdmGet(cpfAdm.edit,cle)||[];
   return '<div class="cpf-adm-lo">'+L.map(function(x,i){
     return '<div class="cpf-adm-lor">'+cols.map(function(c){
       var p=cle+'.'+i+'.'+c[0], v=x[c[0]];
-      if(c[2]==='sel')return '<select aria-label="'+esc(c[1])+'" onchange="cpfAdmSet(\''+p+'\',this,\'t\')">'+c[3].map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>';
-      if(c[2]==='area')return '<textarea rows="2" placeholder="'+esc(c[1])+'" oninput="cpfAdmSet(\''+p+'\',this,\'t\')">'+esc(v||'')+'</textarea>';
-      return '<input aria-label="'+esc(c[1])+'" placeholder="'+esc(c[1])+'" value="'+esc(v==null?'':v)+'" '+(c[2]==='n'?'inputmode="decimal" ':'')+'oninput="cpfAdmSet(\''+p+'\',this,\''+(c[2]==='n'?'n':'t')+'\')">';
+      if(c[2]==='sel')return cpfChoixHTML(p,c[3],v);
+      if(c[2]==='area')return '<textarea rows="2" placeholder="'+esc(c[1])+'" oninput="cpfAdmSet(\''+p+'\',this,\'t\')" spellcheck="false">'+esc(v||'')+'</textarea>';
+      return '<input aria-label="'+esc(c[1])+'" placeholder="'+esc(c[1])+'" value="'+esc(v==null?'':v)+'" '+(c[2]==='n'?'inputmode="decimal" ':'')+'oninput="cpfAdmSet(\''+p+'\',this,\''+(c[2]==='n'?'n':'t')+'\')" autocomplete="off" spellcheck="false">';
     }).join('')
-    +'<span class="cpf-adm-mv"><button type="button" onclick="cpfAdmBouge(\''+cle+'\','+i+',-1)" aria-label="Monter">↑</button><button type="button" onclick="cpfAdmBouge(\''+cle+'\','+i+',1)" aria-label="Descendre">↓</button><button type="button" onclick="cpfAdmRetire(\''+cle+'\','+i+')" aria-label="Supprimer">×</button></span></div>';
-  }).join('')+'<button type="button" class="cpf-btn ghost" onclick="cpfAdmAjoute(\''+cle+'\','+esc(JSON.stringify(vide)).replace(/"/g,'&quot;')+')">+ Ajouter</button></div>';
+    +'<span class="cpf-adm-mv"><button type="button" onclick="cpfAdmBouge(\''+cle+'\','+i+',-1)" aria-label="Monter" data-tip="Monter">↑</button><button type="button" onclick="cpfAdmBouge(\''+cle+'\','+i+',1)" aria-label="Descendre" data-tip="Descendre">↓</button><button type="button" onclick="cpfAdmRetire(\''+cle+'\','+i+')" aria-label="Supprimer" data-tip="Supprimer">×</button></span></div>';
+  }).join('')+'<div>'+cpfBtn('+ Ajouter','cpfAdmAjoute(\''+cle+'\','+esc(JSON.stringify(vide))+')')+'</div></div>';
 }
 function cpfAdmAjoute(cle,vide){var L=cpfAdmGet(cpfAdm.edit,cle);L.push(cpfAdmCopie(vide));cpfAdmSale();cpfAdmRender()}
 function cpfAdmRetire(cle,i){cpfAdmGet(cpfAdm.edit,cle).splice(i,1);cpfAdmSale();cpfAdmRender()}
 function cpfAdmBouge(cle,i,d){var L=cpfAdmGet(cpfAdm.edit,cle),j=i+d;if(j<0||j>=L.length)return;var t=L[i];L[i]=L[j];L[j]=t;cpfAdmSale();cpfAdmRender()}
 function cpfAdmRegles(){
-  return '<h4>Styles de trading</h4><p class="cpf-adm-n">Le libellé, l’état, le badge affiché et une précision facultative (affichée dans le guide).</p>'
-    +cpfAdmListeObj('styles',[['l','Style (ex. Scalping)'],['s','État','sel',[['ok','OK'],['surveille','Surveillé'],['condition','Conditionné'],['interdit','Interdit']]],['t','Badge (ex. Autorisé)'],['d','Précision','area']],{l:'',s:'ok',t:'',d:''})
-    +'<h4>Commissions (aller-retour par contrat)</h4>'
-    +cpfAdmListeObj('commissions',[['c','Classe (ex. Indices)'],['p','Prix $','n'],['s','Contrats (ex. ES, NQ…)']],{c:'',p:null,s:''})
-    +'<h4>Pays exclus</h4><div class="cpf-adm-grid">'+cpfAdmChamp('Un pays par ligne','paysInterdits','l',{rows:8,large:true})+'</div>';
+  return cpfSection('Styles de trading',cpfAdmListeObj('styles',[['l','Style (ex. Scalping)'],['s','État','sel',[['ok','OK'],['surveille','Surveillé'],['condition','Conditionné'],['interdit','Interdit']]],['t','Badge (ex. Autorisé)'],['d','Précision','area']],{l:'',s:'ok',t:'',d:''}),
+      'Le libellé, l’état, le badge affiché et une précision facultative (affichée dans le guide).')
+    +cpfSection('Commissions',cpfAdmListeObj('commissions',[['c','Classe (ex. Indices)'],['p','Prix $','n'],['s','Contrats (ex. ES, NQ…)']],{c:'',p:null,s:''}),'Aller-retour par contrat, frais d’exchange inclus.')
+    +cpfSection('Pays exclus','<div class="pf-grille">'+cpfAdmChamp('Un pays par ligne','paysInterdits','l',{rows:8,large:true,aide:'Le drapeau est retrouvé tout seul à partir du nom.'})+'</div>');
 }
 function cpfAdmGuide(){
   var f=cpfAdm.edit, A=cpfPourContreAuto(f), txt=function(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent};
-  return '<p class="cpf-adm-n">Laisse un champ vide pour garder le texte écrit automatiquement à partir des données (affiché en gris dans le champ).</p><div class="cpf-adm-grid">'
-    +cpfAdmChamp('Accroche (sous le nom)','guide.accroche','t',{large:true,ph:'Toutes les règles de '+f.nom+' décryptées en français…'})
-    +cpfAdmChamp('Présentation','guide.intro','area',{large:true,rows:6,ph:txt(cpfIntroAuto(f).replace('</p><p>','\n\n'))})
-    +cpfAdmChamp('Points forts (un par ligne)','guide.pour','l',{large:true,rows:6,ph:A.pour.join('\n')})
-    +cpfAdmChamp('Points faibles (un par ligne)','guide.contre','l',{large:true,rows:6,ph:A.contre.join('\n')})
-    +cpfAdmChamp('À qui s’adresse la firme','guide.pourQui','area',{large:true,rows:4,ph:cpfPourQuiAuto(f).join('\n')})
-  +'</div><h4>Mises à jour récentes</h4>'+cpfAdmListeObj('guide.majs',[['d','Date AAAA-MM-JJ'],['t','Ce qui a changé','area']],{d:cpfAujourdhui(),t:''})
-  +'<h4>Questions fréquentes (en plus des questions automatiques)</h4>'+cpfAdmListeObj('guide.faq',[['q','Question'],['r','Réponse','area']],{q:'',r:''});
+  return cpfSection('Textes du guide','<div class="pf-grille">'
+      +cpfAdmChamp('Accroche (sous le nom)','guide.accroche','t',{large:true,ph:'Toutes les règles de '+f.nom+' décryptées en français…'})
+      +cpfAdmChamp('Présentation','guide.intro','area',{large:true,rows:6,ph:txt(cpfIntroAuto(f).replace('</p><p>','\n\n'))})
+      +cpfAdmChamp('Points forts (un par ligne)','guide.pour','l',{large:true,rows:6,ph:A.pour.join('\n')})
+      +cpfAdmChamp('Points faibles (un par ligne)','guide.contre','l',{large:true,rows:6,ph:A.contre.join('\n')})
+      +cpfAdmChamp('À qui s’adresse la firme','guide.pourQui','area',{large:true,rows:4,ph:cpfPourQuiAuto(f).join('\n')})
+    +'</div>','Laisse un champ vide pour garder le texte écrit à partir des données (affiché en gris dans le champ).')
+  +cpfSection('Mises à jour récentes',cpfAdmListeObj('guide.majs',[['d','Date AAAA-MM-JJ'],['t','Ce qui a changé','area']],{d:cpfAujourdhui(),t:''}))
+  +cpfSection('Questions fréquentes',cpfAdmListeObj('guide.faq',[['q','Question'],['r','Réponse','area']],{q:'',r:''}),'En plus des questions écrites à partir des données.');
 }
 var CPF_COLS_E=[['t','Taille','n',80],['prix','Prix public $','n',90],['promo','Prix promo $','n',90],['code','Code','t',90],['remise','Remise','t',70],['fin','Fin (jj/mm)','t',80],
-  ['activation','Activation $','n',84],['ddType','Type DD','sel',90,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC'],['INTRADAY','INTRADAY']]],['dd','Drawdown $','n',90],['objectif','Objectif $','n',90],
-  ['constance','Constance %','n',84],['jours','Jours min','n',70],['dll','DLL $','n',80],['sizing','Sizing','t',150],['licence','Licence fournie','t',200],['plateformes','Plateformes','plat',230],['comptesMax','Comptes max','n',74],['bonds','Bonds','b',60],['note','Note /10 (si ≠ formule)','n',96]];
+  ['activation','Activation $','n',84],['ddType','Type DD','sel',104,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC'],['INTRADAY','INTRADAY']]],['dd','Drawdown $','n',90],['objectif','Objectif $','n',90],
+  ['constance','Constance %','n',84],['jours','Jours min','n',70],['dll','DLL $','n',80],['sizing','Sizing','t',150],['licence','Licence fournie','t',200],['plateformes','Plateformes','plat',230],['comptesMax','Comptes max','n',74],['bonds','Bonds','b',64],['note','Note /10 (si ≠ formule)','n',96]];
 var CPF_COLS_F=[['t','Taille','n',80],['coherence','Cohérence','t',150],['buffer','Buffer','t',190],['dll','DLL financé','t',160],['sizing','Sizing différent','t',170],['frequence','Fréquence','t',200],
-  ['ddType','Type DD','sel',90,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC']]],['dd','Drawdown $','n',90],['split','Profit split','t',170],['modele','Modèle','sel',150,Object.keys(CPF_MODELES).map(function(k){return [k,CPF_MODELES[k]]})],['cap','Payout cap','t',170],['news','News','t',170]];
+  ['ddType','Type DD','sel',104,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC']]],['dd','Drawdown $','n',90],['split','Profit split','t',170],['modele','Modèle','sel',170,Object.keys(CPF_MODELES).map(function(k){return [k,CPF_MODELES[k]]})],['cap','Payout cap','t',170],['news','News','t',170]];
 function cpfAdmPlans(cle,idx,cols,extra){
   var f=cpfAdm.edit, P=f[cle]||[], i=Math.min(idx,Math.max(0,P.length-1)), p=P[i];
   var ik=cle==='evals'?'pE':'pF';
-  var h='<div class="cpf-adm-plans">'+P.map(function(x,k){return '<button type="button" class="'+(k===i?'on':'')+'" onclick="cpfAdm.'+ik+'='+k+';cpfAdmRender()">'+esc(x.nom||'Sans nom')+'<i>'+(x.tailles||[]).length+'</i></button>'}).join('')
+  var onglets='<div class="cpf-adm-plans">'+P.map(function(x,k){return '<button type="button" class="'+(k===i?'on':'')+'" onclick="cpfAdm.'+ik+'='+k+';cpfAdmRender()">'+esc(x.nom||'Sans nom')+'<i>'+(x.tailles||[]).length+'</i></button>'}).join('')
     +'<button type="button" class="plus" onclick="cpfAdmPlanAjout(\''+cle+'\')">+ Formule</button></div>';
-  if(!p)return h+'<p class="cpf-adm-n">Aucune formule.</p>';
+  var titre=cle==='evals'?'Formules d’évaluation':'Formules financées';
+  if(!p)return cpfSection(titre,onglets+'<p class="cpf-adm-n">Aucune formule.</p>');
   var base=cle+'.'+i;
-  h+='<div class="cpf-adm-grid">'+cpfAdmChamp('Nom de la formule',base+'.nom')+extra(base)
-    +'<div class="cpf-adm-acts"><button type="button" class="cpf-btn ghost" onclick="cpfAdmPlanDup(\''+cle+'\','+i+')">Dupliquer la formule</button>'
-    +'<button type="button" class="cpf-btn ghost" onclick="cpfAdmPlanBouge(\''+cle+'\','+i+',-1)">← Déplacer</button><button type="button" class="cpf-btn ghost" onclick="cpfAdmPlanBouge(\''+cle+'\','+i+',1)">Déplacer →</button>'
-    +'<button type="button" class="cpf-btn ghost danger" onclick="cpfAdmPlanSuppr(\''+cle+'\','+i+')">Supprimer la formule</button></div></div>';
+  var reglages=onglets+'<div class="pf-grille">'+cpfAdmChamp('Nom de la formule',base+'.nom')+extra(base)+'</div>'
+    +'<div class="pf-pied cpf-pied-g">'+cpfBtn('Dupliquer la formule','cpfAdmPlanDup(\''+cle+'\','+i+')')
+    +cpfBtn('← Déplacer','cpfAdmPlanBouge(\''+cle+'\','+i+',-1)')+cpfBtn('Déplacer →','cpfAdmPlanBouge(\''+cle+'\','+i+',1)')
+    +cpfBtn('Supprimer la formule','cpfAdmPlanSuppr(\''+cle+'\','+i+')','danger')+'</div>';
   var plats=Object.keys(cpfDonnees().plateformes||{});
-  h+='<div class="cpf-adm-gw"><table class="cpf-adm-gr"><thead><tr>'+cols.map(function(c){
-    return '<th style="min-width:'+c[3]+'px">'+esc(c[1])+(c[0]!=='t'?'<button type="button" title="Recopier la première ligne dans toute la colonne" onclick="cpfAdmRemplir(\''+base+'\',\''+c[0]+'\')">⇣</button>':'')+'</th>';
+  var grille='<div class="cpf-adm-gw"><table class="cpf-adm-gr"><thead><tr>'+cols.map(function(c){
+    return '<th style="min-width:'+c[3]+'px">'+esc(c[1])+(c[0]!=='t'?'<button type="button" data-tip="Recopier la première ligne dans toute la colonne" aria-label="Recopier la première ligne dans toute la colonne" onclick="cpfAdmRemplir(\''+base+'\',\''+c[0]+'\')">⇣</button>':'')+'</th>';
   }).join('')+'<th></th></tr></thead><tbody>'
   +(p.tailles||[]).map(function(l,r){
     var lp=base+'.tailles.'+r;
     return '<tr>'+cols.map(function(c){
       var v=l[c[0]], pp=lp+'.'+c[0];
-      if(c[2]==='sel')return '<td><select onchange="cpfAdmSet(\''+pp+'\',this,\'t\')">'+c[4].map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></td>';
-      if(c[2]==='b')return '<td class="c"><input type="checkbox" '+(v?'checked':'')+' onchange="cpfAdmSet(\''+pp+'\',this,\'b\')"></td>';
+      if(c[2]==='sel')return '<td>'+cpfChoixHTML(pp,c[4],v,'mini')+'</td>';
+      if(c[2]==='b')return '<td class="c">'+cpfInter(v,'cpfAdmBascule(\''+pp+'\')','',' aria-label="'+esc(c[1])+'"')+'</td>';
       if(c[2]==='plat')return '<td><div class="cpf-adm-pl">'+plats.map(function(id){var on=(v||[]).indexOf(id)>=0;
-        return '<button type="button" class="'+(on?'on':'')+'" onclick="cpfAdmPlat(\''+lp+'\',\''+cpfJs(id)+'\')">'+esc(cpfPlateforme(id).nom.split(' ')[0])+'</button>'}).join('')+'</div></td>';
-      return '<td><input value="'+esc(v==null?'':v)+'" '+(c[2]==='n'?'inputmode="decimal" class="n" ':'')+'oninput="cpfAdmSet(\''+pp+'\',this,\''+(c[2]==='n'?'n':'t')+'\')"></td>';
-    }).join('')+'<td class="cpf-adm-mv"><button type="button" title="Dupliquer la ligne" onclick="cpfAdmLigneDup(\''+base+'\','+r+')">⧉</button><button type="button" title="Supprimer la ligne" onclick="cpfAdmLigneSuppr(\''+base+'\','+r+')">×</button></td></tr>';
+        return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="cpfAdmPlat(\''+lp+'\',\''+cpfJs(id)+'\')">'+esc(cpfPlateforme(id).nom.split(' ')[0])+'</button>'}).join('')+'</div></td>';
+      return '<td><input value="'+esc(v==null?'':v)+'" '+(c[2]==='n'?'inputmode="decimal" class="n" ':'')+'oninput="cpfAdmSet(\''+pp+'\',this,\''+(c[2]==='n'?'n':'t')+'\')" autocomplete="off" spellcheck="false"></td>';
+    }).join('')+'<td class="cpf-adm-mv"><button type="button" data-tip="Dupliquer la ligne" aria-label="Dupliquer la ligne" onclick="cpfAdmLigneDup(\''+base+'\','+r+')">⧉</button><button type="button" data-tip="Supprimer la ligne" aria-label="Supprimer la ligne" onclick="cpfAdmLigneSuppr(\''+base+'\','+r+')">×</button></td></tr>';
   }).join('')+'</tbody></table></div>'
-  +'<div class="cpf-adm-acts"><button type="button" class="cpf-btn ghost" onclick="cpfAdmLigneAjout(\''+base+'\',\''+cle+'\')">+ Taille</button>'
+  +'<div class="pf-pied cpf-pied-g">'+cpfBtn('+ Taille','cpfAdmLigneAjout(\''+base+'\',\''+cle+'\')')
   +'<span class="cpf-adm-n">⇣ en tête de colonne : recopie la valeur de la première ligne dans toutes les tailles.</span></div>';
-  return h;
+  return cpfSection(titre,reglages)+cpfSection('Tailles de « '+esc(p.nom||'')+' »',grille);
 }
 function cpfAdmEvals(){
   return cpfAdmPlans('evals',cpfAdm.pE,CPF_COLS_E,function(b){
     return cpfAdmChamp('Type',b+'.type','t',{sel:[['eval','Évaluation'],['direct','Direct (sans évaluation)']]})
-      +cpfAdmChamp('Note Minotor /10',b+'.note','n',{aide:'vide = pas encore notée'})
+      +cpfAdmChamp('Note Minotor /10',b+'.note','n',{aide:'Vide = pas encore notée.'})
       +cpfAdmChamp('Avis (affiché dans le guide)',b+'.avis','area',{large:true,rows:3});
   });
 }
@@ -275,11 +376,14 @@ function cpfAdmSlug(s){return String(s||'').toLowerCase().normalize('NFD').repla
 function cpfAdmPlanAjout(cle){
   var P=cpfAdm.edit[cle], n='Nouvelle formule';
   P.push(cle==='evals'?{id:cpfAdmSlug(n)+'-'+P.length,nom:n,type:'eval',note:null,avis:'',tailles:[cpfAdmLigneE(50000)]}:{id:cpfAdmSlug(n)+'-'+P.length,nom:n,tailles:[cpfAdmLigneF(50000)]});
-  cpfAdm[cle==='evals'?'pE':'pF']=P.length-1; cpfAdmSale(); cpfAdmRender();
+  cpfAdm[cle==='evals'?'pE':'pF']=P.length-1; cpfAdm.prSel=null; cpfAdmSale(); cpfAdmRender();
 }
-function cpfAdmPlanDup(cle,i){var P=cpfAdm.edit[cle],c=cpfAdmCopie(P[i]);c.nom+=' (copie)';c.id=cpfAdmSlug(c.nom)+'-'+P.length;P.splice(i+1,0,c);cpfAdm[cle==='evals'?'pE':'pF']=i+1;cpfAdmSale();cpfAdmRender()}
-function cpfAdmPlanSuppr(cle,i){if(!confirm('Supprimer la formule « '+cpfAdm.edit[cle][i].nom+' » et toutes ses tailles ?'))return;cpfAdm.edit[cle].splice(i,1);cpfAdm[cle==='evals'?'pE':'pF']=0;cpfAdmSale();cpfAdmRender()}
-function cpfAdmPlanBouge(cle,i,d){var P=cpfAdm.edit[cle],j=i+d;if(j<0||j>=P.length)return;var t=P[i];P[i]=P[j];P[j]=t;cpfAdm[cle==='evals'?'pE':'pF']=j;cpfAdmSale();cpfAdmRender()}
+function cpfAdmPlanDup(cle,i){var P=cpfAdm.edit[cle],c=cpfAdmCopie(P[i]);c.nom+=' (copie)';c.id=cpfAdmSlug(c.nom)+'-'+P.length;P.splice(i+1,0,c);cpfAdm[cle==='evals'?'pE':'pF']=i+1;cpfAdm.prSel=null;cpfAdmSale();cpfAdmRender()}
+async function cpfAdmPlanSuppr(cle,i){
+  if(!await cpfDialogue({titre:'Supprimer la formule ?',texte:'« '+cpfAdm.edit[cle][i].nom+' » et toutes ses tailles seront retirées de la fiche (rien n’est écrit tant que tu n’enregistres pas).',ok:'Supprimer',danger:true}))return;
+  cpfAdm.edit[cle].splice(i,1);cpfAdm[cle==='evals'?'pE':'pF']=0;cpfAdm.prSel=null;cpfAdmSale();cpfAdmRender();
+}
+function cpfAdmPlanBouge(cle,i,d){var P=cpfAdm.edit[cle],j=i+d;if(j<0||j>=P.length)return;var t=P[i];P[i]=P[j];P[j]=t;cpfAdm[cle==='evals'?'pE':'pF']=j;cpfAdm.prSel=null;cpfAdmSale();cpfAdmRender()}
 function cpfAdmLigneAjout(base,cle){var p=cpfAdmGet(cpfAdm.edit,base),T=p.tailles,last=T[T.length-1];
   var l=last?cpfAdmCopie(last):(cle==='evals'?cpfAdmLigneE(50000):cpfAdmLigneF(50000)); if(last)l.t=Math.min(300000,(last.t||0)+50000); T.push(l);cpfAdmSale();cpfAdmRender()}
 function cpfAdmLigneDup(base,r){var T=cpfAdmGet(cpfAdm.edit,base).tailles;T.splice(r+1,0,cpfAdmCopie(T[r]));cpfAdmSale();cpfAdmRender()}
@@ -319,7 +423,7 @@ async function cpfAdmEnregistrer(){
   cpfAdm.occupe=true; cpfAdmRender();
   try{
     if(cpf.src!=='firestore'){
-      if(!confirm('Firestore est vide : les '+CPF_DEPART.firmes.length+' firmes de départ vont y être publiées avec ta modification. Continuer ?')){cpfAdm.occupe=false;cpfAdmRender();return}
+      if(!await cpfDialogue({titre:'Publier les données de départ ?',texte:'Firestore est vide : les '+CPF_DEPART.firmes.length+' firmes de départ vont y être publiées avec ta modification.',ok:'Publier et enregistrer'})){cpfAdm.occupe=false;cpfAdmRender();return}
       await cpfAdmPublierTout(id);
     }
     var fiche=cpfAdmPropre(f);
@@ -340,7 +444,8 @@ async function cpfAdmPublier(id,on){
   catch(e){cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
 }
 async function cpfAdmSupprimer(){
-  var f=cpfAdm.edit; if(!cpfAdm.id||!confirm('Supprimer définitivement '+f.nom+' du comparateur ? (Une copie reste dans l’historique.)'))return;
+  var f=cpfAdm.edit; if(!cpfAdm.id)return;
+  if(!await cpfDialogue({titre:'Supprimer '+f.nom+' ?',texte:'La firme disparaît du comparateur et des guides pour tous les membres. Une copie reste dans l’historique.',ok:'Supprimer définitivement',danger:true}))return;
   try{
     if(cpf.src!=='firestore')await cpfAdmPublierTout(cpfAdm.id);
     var F=window.fbFns;
@@ -357,7 +462,7 @@ function cpfAdmHisto(){
   if(!L.length)return '<p class="cpf-adm-n">Aucune version enregistrée pour l’instant.</p>';
   return '<div class="cpf-adm-t">'+L.map(function(v,i){
     return '<div class="cpf-adm-tr h"><span><b>'+esc(new Date(v.date).toLocaleString('fr-FR',{timeZone:'Europe/Paris',dateStyle:'medium',timeStyle:'short'}))+'</b>'+(v.supprime?' · suppression':'')+'</span><span>'+esc(v.par||'')+'</span>'
-      +'<span><button type="button" class="cpf-btn ghost" onclick="cpfAdmRestaurer('+i+')">Reprendre cette version</button></span></div>';
+      +'<span>'+cpfBtn('Reprendre cette version','cpfAdmRestaurer('+i+')')+'</span></div>';
   }).join('')+'</div><p class="cpf-adm-n">« Reprendre » charge la version dans l’éditeur ; rien n’est écrit tant que tu n’enregistres pas.</p>';
 }
 async function cpfAdmHistoCharger(){
@@ -387,7 +492,7 @@ function cpfAdmImport(file){
     var L=Array.isArray(D)?D:D.firmes?D.firmes:(D.id&&D.evals?[D]:[]);
     L=L.filter(function(f){return f&&f.id&&f.id!=='_meta'});
     if(!L.length){cpfAdmMsg('Aucune firme trouvée dans ce fichier.','bad');return}
-    if(!confirm('Importer '+L.length+' firme'+(L.length>1?'s':'')+' ('+L.map(function(f){return f.nom||f.id}).join(', ')+') ? Les fiches du même identifiant seront remplacées.'))return;
+    if(!await cpfDialogue({titre:'Importer '+L.length+' firme'+(L.length>1?'s':'')+' ?',texte:L.map(function(f){return f.nom||f.id}).join(', ')+'. Les fiches du même identifiant seront remplacées.',ok:'Importer'}))return;
     try{
       if(cpf.src!=='firestore')await cpfAdmPublierTout();
       for(var i=0;i<L.length;i++)await cpfAdmEcrire(String(L[i].id).toLowerCase().replace(/[^a-z0-9-]/g,''),cpfAdmPropre(L[i]));
