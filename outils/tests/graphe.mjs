@@ -32,6 +32,7 @@ const st=await p.evaluate(()=>{const el=document.querySelector('.sg');return el&
   sym:el.querySelector('.sg-sym').textContent,tf:(el.querySelector('.sg-tf.on')||{}).textContent,w:el.querySelector('.sg-c').clientWidth}});
 ok(st&&st.canvas>0&&st.sym==='MNQ'&&st.tf==='1m'&&st.etat==='','graphique dessiné : '+JSON.stringify(st));
 ok(appels.length===1&&/sym=MNQ&tf=1m/.test(appels[0]),'appel des bougies : '+appels.join(' | '));
+ok(await p.evaluate(()=>!document.querySelector('#modal-days .rp-block')&&document.querySelector('.sg-zone').clientHeight>=(innerWidth<640?420:520)),'ancien graphique retiré, graphique agrandi : '+await p.evaluate(()=>document.querySelector('.sg-zone').clientHeight)+' px');
 // L'appel couvre la séance (première entrée − marge → dernière sortie + marge), en UTC
 const fen=await p.evaluate(q=>{const u=new URLSearchParams(q);const e=sgUtc(__iso,'15:31:02'), x=sgUtc(__iso,'16:20:00')+900;return [+u.get('de')<=e-5400,+u.get('a')>=Math.min(Math.floor(Date.now()/1000),x+5400)-1]},appels[0]);
 ok(fen[0]&&fen[1],'fenêtre de bougies autour de la séance');
@@ -66,7 +67,7 @@ if(PNG){const img=PNG.sync.read(buf);const px=(o)=>{let best=null;for(let dx=-2;
 }else console.log('pngjs absent : contrôle des pixels sauté');
 // Changer d'unité
 await p.click('.sg-tf:has-text("5m")');await p.waitForTimeout(800);
-ok(appels.length===2&&/tf=5m/.test(appels[1])&&await p.evaluate(()=>document.querySelector('.sg-tf.on').textContent==='5m'),'unité 5 min');
+ok(appels.length===2&&/tf=5m/.test(appels[1])&&await p.evaluate(()=>document.querySelector('.sg-h .sg-tf.on').textContent==='5m'&&document.querySelector('.sg-fus .sg-tf.on').textContent==='Paris'),'unité 5 min, fuseau Paris toujours choisi');
 await p.screenshot({path:S+'shots/graphe5_'+W+'.png'});
 // Re-rendu : le graphique se reconstruit sans fuite
 await p.evaluate(()=>renderDays());await p.waitForTimeout(800);
