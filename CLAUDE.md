@@ -149,7 +149,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v11.css`, `v2-body.js` … `v7.js`, `v10.js`, `v11.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v12.css`, `v2-body.js` … `v7.js`, `v10.js`, `v11.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -286,6 +286,19 @@ la grille des mois ou l'horloge maison (`.jd-cal`, lundi en premier, « Aujourd'
 « Effacer » si non requis, `min`/`max` respectés) : souris, doigt, clavier (Espace,
 Alt+↓, F4 ; flèches, PageUp/PageDown, Entrée, Échap). La liste de choix (`.jd-cf-pop`)
 partage la même matière. `data-natif` exclut un champ.
+
+### Les vestiges de l'ancien design (`outils/design/v12.css`)
+
+L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
+barre de couleur à gauche) passe au verre liquide : `html.v2{--chamfer:none}`,
+coins arrondis et matière `--lg-*` sur les cartes des Statistiques, du mur des
+comptes cramés, de Before 30, du total Propfirms, du carnet de trades, de la fiche
+compte ; la couleur de chaque carte reste en lueur dans le coin (`--teinte-v12`) ;
+les pointillés deviennent des encarts de verre. Polices : avec le nouveau design,
+seul Cinzel (le logo) est chargé depuis Google (`#jd-polices`, `data-v1`/`data-v2`
+basculés par `jdDesign`) ; Share Tech Mono, Orbitron, Rajdhani et Montserrat
+pointent vers Geist (`v2-head.html`), chiffres alignés (`tabular-nums`).
+Une nouvelle carte : la mettre dans la liste de `v12.css` (ou utiliser `--lg-*`).
 
 ### Propfirms ← comparateur
 

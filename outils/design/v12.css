@@ -1,0 +1,89 @@
+/* ═══ LES VESTIGES DE L'ANCIEN DESIGN, PASSÉS AU VERRE LIQUIDE ═══
+   L'ancien thème « HUD » taillait ses cartes en biseau (clip-path:var(--chamfer)),
+   les posait à plat sur du noir avec des angles vifs, des pointillés et une barre
+   de couleur sur le côté. Ici, tout cela prend la matière du reste de la maison
+   (variables --lg-* de v6.css) : coins arrondis, voile clair, arête lumineuse,
+   ombre douce. :is(#jd-v12, …) donne le poids d'un identifiant pour passer
+   devant les règles d'origine. */
+html.v2{--chamfer:none}
+
+/* ── Les cartes ── */
+html.v2 :is(#jd-v12,.tv-sec,.st-j,.st-note-g,.st-note-j,.st-pos-g,.st-pos-b,.fc-surf,.mur-c,.cr-liste,.sim-tot,.adm-err,.import-bar,.b30-top,.b30-split,.b30-flux),
+html.v2 .cfg-grid .target-config:is(#jd-v12,.target-config),
+html.v2 #modal-days .day-card:is(#jd-v12,.day-card){
+  clip-path:none!important;border-radius:16px!important;
+  border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;
+  background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;
+  background-image:radial-gradient(120% 90% at 0% 0%,var(--teinte-v12,transparent),transparent 62%),var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)))!important;
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.15)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important;
+  -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
+/* La couleur qui faisait le sens de chaque carte reste, en lueur dans le coin. */
+html.v2 .st-note-g,html.v2 .cfg-grid .target-config{--teinte-v12:rgba(212,175,55,.13)}
+html.v2 :is(.st-pos-g,.mur-c,.adm-err),html.v2 .st-jal .st-note-g{--teinte-v12:rgba(242,85,90,.14)}
+html.v2 .sim-tot{--teinte-v12:rgba(212,175,55,.16)}
+html.v2 :is(.b30-top,.b30-split,.b30-flux){--teinte-v12:rgba(47,129,247,.16)}
+html.v2 .mur-c:is(#jd-v12,.mur-c){border-color:rgba(242,85,90,.24)!important}
+html.v2 .adm-err:is(#jd-v12,.adm-err){border-color:rgba(242,85,90,.3)!important}
+html.v2 :is(.b30-top,.b30-split,.b30-flux):is(#jd-v12,div){border-color:rgba(47,129,247,.24)!important}
+html.v2 .sim-tot:is(#jd-v12,.sim-tot){border-color:rgba(212,175,55,.26)!important}
+html.v2 .st-j:hover{box-shadow:var(--lg-arete),0 0 0 1px rgba(212,175,55,.2),0 18px 40px -22px rgba(0,0,0,.95)!important}
+
+/* La barre de couleur du bord gauche devient un filet en haut, comme les cartes de la maison. */
+html.v2 .st-j::before{left:18px!important;right:18px!important;top:0!important;bottom:auto!important;width:auto!important;height:2px!important;
+  border-radius:0 0 2px 2px;opacity:.9}
+html.v2 :is(.sim-tot,.b30-top)::before{left:24px!important;right:24px!important}
+
+/* ── Les lignes de liste ── */
+html.v2 .st-m:is(#jd-v12,.st-m),html.v2 .st-ng-r:is(#jd-v12,.st-ng-r){clip-path:none!important;border-radius:12px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),rgba(12,12,14,.4)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+html.v2 .st-ng-r.top:is(#jd-v12,.st-ng-r){background:linear-gradient(90deg,rgba(47,203,110,.12),rgba(12,12,14,.4) 60%)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.35)!important}
+html.v2 .cr-liste .cr-r:nth-child(odd){background:rgba(255,255,255,.018)}
+html.v2 .acc-rules-add:is(#jd-v12,.acc-rules-add){clip-path:none!important;border-radius:999px!important}
+html.v2 .m3-entree{clip-path:none!important}
+
+/* ── Les pointillés : des encarts de verre, doux ── */
+html.v2 div.tbl-empty:is(#jd-v12,.tbl-empty),html.v2 .adm-vide:is(#jd-v12,.adm-vide){
+  border:1px solid rgba(255,255,255,.07)!important;border-radius:16px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+  color:var(--v-mute,#8a8a8a)!important}
+html.v2 .drop:is(#jd-v12,.drop){border:1.5px dashed rgba(255,255,255,.16)!important;border-radius:18px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),rgba(12,12,14,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+html.v2 .drop:is(#jd-v12,.drop):is(:hover,.over){border-color:rgba(212,175,55,.55)!important;background:rgba(212,175,55,.06)!important}
+
+/* ── Le calendrier : le jour courant en pastille arrondie ── */
+html.v2 .cal-d.today{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(212,175,55,.55)!important;background:rgba(212,175,55,.08)!important}
+
+/* ── Petites pastilles de résultat (comptabilité) à la place des émojis ── */
+.jd-pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.jd-pt.ok{background:#2FCB6E;box-shadow:0 0 0 3px rgba(47,203,110,.15)}
+.jd-pt.ko{background:#F2555A;box-shadow:0 0 0 3px rgba(242,85,90,.15)}
+
+/* ── L'ancienne police « machine à écrire » (Share Tech Mono) pointe désormais sur
+   Geist, comme le reste du texte (v2-head.html) ; les chiffres gardent leur
+   alignement de colonne. ── */
+html.v2 body{font-variant-numeric:tabular-nums}
+
+/* ── Les derniers encadrés à angles vifs ── */
+html.v2 .st-vide:is(#jd-v12,.st-vide){border-radius:16px!important;border:1px solid rgba(255,255,255,.07)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important}
+html.v2 .st-vide button{border-radius:999px!important}
+html.v2 .mv:is(#jd-v12,.mv){border-radius:16px!important;border-color:var(--lg-filet,rgba(255,255,255,.09))!important}
+html.v2 .mapx-scene:not(.plein){border-radius:20px;box-shadow:var(--lg-arete),var(--lg-ombre)}
+html.v2 .b30-cd-u{border-radius:12px!important;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
+html.v2 .hm-c{border-radius:7px}
+
+/* ── Le carnet de trades, les séances, les états vides du tableau de bord ── */
+html.v2 :is(.tv-c,.tv-chart,.tv-seance):is(#jd-v12,div){border-radius:14px!important;border-color:var(--lg-filet,rgba(255,255,255,.09))!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),rgba(12,12,14,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+html.v2 :is(.tv-vide,.acc-vide,.acc-chart-empty,.jdr-none,.onb2-vide):is(#jd-v12,div){border:1.5px dashed rgba(255,255,255,.14)!important;border-radius:18px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important}
+html.v2 :is(.plg-add,.cyc-add,.onb2-add):is(#jd-v12,button,div,a){border-radius:999px!important;border:1px dashed rgba(255,255,255,.2)!important}
+html.v2 .tv-duo-b{border-radius:999px!important}
+
+/* ── La fiche d'un compte : le total, les badges des séances ── */
+html.v2 .modal-summary:is(#jd-v12,.modal-summary){border-radius:16px!important;border:1px solid rgba(212,175,55,.3)!important;
+  background:radial-gradient(120% 90% at 0% 0%,rgba(212,175,55,.14),transparent 62%),var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))),var(--lg-teinte,rgba(15,15,17,.66))!important;
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.15)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important}
+html.v2 #modal-days :is(.dc-n,.dc-sc,.dc-marks>*):is(#jd-v12,span,em,b,i,button){border-radius:8px!important}
+html.v2 #modal-days .day-card::before{border-radius:999px}

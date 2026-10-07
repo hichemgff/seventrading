@@ -28,7 +28,7 @@ import os
 S=os.path.dirname(os.path.abspath(__file__))+'/'
 P=os.path.normpath(S+'../../index.html')
 h=open(P,encoding='utf-8').read()
-css=couches(open(S+'v2.css',encoding='utf-8').read())+open(S+'v2-gen.css',encoding='utf-8').read()+open(S+'v2-inline.css',encoding='utf-8').read()+open(S+'v2.css',encoding='utf-8').read()+open(S+'v3.css',encoding='utf-8').read()+open(S+'v4.css',encoding='utf-8').read()+open(S+'v5.css',encoding='utf-8').read()+open(S+'v6.css',encoding='utf-8').read()+open(S+'v7.css',encoding='utf-8').read()+open(S+'v8.css',encoding='utf-8').read()+open(S+'v9.css',encoding='utf-8').read()+open(S+'v10.css',encoding='utf-8').read()+open(S+'v11.css',encoding='utf-8').read()
+css=couches(open(S+'v2.css',encoding='utf-8').read())+open(S+'v2-gen.css',encoding='utf-8').read()+open(S+'v2-inline.css',encoding='utf-8').read()+open(S+'v2.css',encoding='utf-8').read()+open(S+'v3.css',encoding='utf-8').read()+open(S+'v4.css',encoding='utf-8').read()+open(S+'v5.css',encoding='utf-8').read()+open(S+'v6.css',encoding='utf-8').read()+open(S+'v7.css',encoding='utf-8').read()+open(S+'v8.css',encoding='utf-8').read()+open(S+'v9.css',encoding='utf-8').read()+open(S+'v10.css',encoding='utf-8').read()+open(S+'v11.css',encoding='utf-8').read()+open(S+'v12.css',encoding='utf-8').read()
 head=open(S+'v2-head.html',encoding='utf-8').read().replace('/*V2CSS*/',css)
 js=open(S+'v2-body.js',encoding='utf-8').read()+open(S+'v3.js',encoding='utf-8').read()+open(S+'v4.js',encoding='utf-8').read()+open(S+'v5.js',encoding='utf-8').read()+open(S+'v6.js',encoding='utf-8').read()+open(S+'v7.js',encoding='utf-8').read()+open(S+'v10.js',encoding='utf-8').read()+open(S+'v11.js',encoding='utf-8').read()
 A='<!--JD-V2-->\n'+head+'<!--/JD-V2-->\n'
