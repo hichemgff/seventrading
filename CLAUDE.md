@@ -149,7 +149,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v10.css`, `v2-body.js` … `v7.js`, `v10.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v11.css`, `v2-body.js` … `v7.js`, `v10.js`, `v11.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -277,6 +277,16 @@ montre le logo de la firme (fermé et dans la liste). Les champs `<input list>`
 perdent leur `datalist` native au profit de la même liste (logos pour
 `propfirm-list`). Écrire un `<select>` normal suffit ; `data-natif` l'exclut.
 
+### Verre liquide : cases à cocher, calendrier, horloge (`outils/design/v11.js` et `v11.css`)
+
+Toutes les cases à cocher ont l'habit verre liquide (or quand cochées) en CSS
+seul ; une case cachée pour un interrupteur maison reste cachée. Tous les champs
+`type=date|month|time` gardent leur saisie au clavier mais ouvrent le calendrier,
+la grille des mois ou l'horloge maison (`.jd-cal`, lundi en premier, « Aujourd'hui »,
+« Effacer » si non requis, `min`/`max` respectés) : souris, doigt, clavier (Espace,
+Alt+↓, F4 ; flèches, PageUp/PageDown, Entrée, Échap). La liste de choix (`.jd-cf-pop`)
+partage la même matière. `data-natif` exclut un champ.
+
 ### Propfirms ← comparateur
 
 La page Propfirms (vue `sim`, catalogue `data.catalogue` propre à chaque membre)
@@ -325,6 +335,7 @@ node pftout.mjs           # Propfirms : toutes les formules et firmes du compara
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
+node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)

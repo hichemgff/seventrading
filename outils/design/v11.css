@@ -1,0 +1,86 @@
+/* ═══ VERRE LIQUIDE : CASES À COCHER, CALENDRIER, HORLOGE (outils/design/v11.js) ═══
+   La matière des contrôles façon Apple : verre sombre translucide, reflet en
+   haut, ombre douce, et l'or quand c'est coché ou choisi. :is(#jd-…, …) donne
+   le poids d'un identifiant pour passer devant les règles d'origine. */
+:root{
+  --jd-verre:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 46%,rgba(255,255,255,.06));
+  --jd-verre-arete:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 1px rgba(0,0,0,.32);
+  --jd-or:radial-gradient(120% 85% at 30% 10%,rgba(255,255,255,.62),rgba(255,255,255,0) 48%),linear-gradient(180deg,#F6E3A1,#D9B544 52%,#A9851E);
+}
+
+/* ── La case à cocher ── */
+input[type=checkbox]:is(#jd-ck,[type=checkbox]){
+  -webkit-appearance:none!important;appearance:none!important;flex:0 0 auto;margin:0 2px;vertical-align:middle;cursor:pointer;position:relative;
+  width:20px!important;height:20px!important;border-radius:7px!important;
+  border:1px solid rgba(255,255,255,.2)!important;background:var(--jd-verre),rgba(22,22,26,.5)!important;accent-color:auto;
+  box-shadow:var(--jd-verre-arete),0 1px 2px rgba(0,0,0,.45),0 6px 14px -8px rgba(0,0,0,.7)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  transition:background .22s cubic-bezier(.16,1,.3,1),border-color .2s,box-shadow .22s,transform .15s}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):hover{border-color:rgba(255,255,255,.34)!important;
+  box-shadow:var(--jd-verre-arete),0 0 0 4px rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.7)!important}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):active{transform:scale(.9)}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):checked{background:var(--jd-or)!important;border-color:rgba(255,236,176,.75)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 3px rgba(110,74,0,.4),0 0 0 1px rgba(212,175,55,.22),0 6px 16px -6px rgba(212,175,55,.75)!important}
+input[type=checkbox]:is(#jd-ck,[type=checkbox])::after{content:none}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):checked::after{content:'';position:absolute;inset:0;left:0;top:0;width:auto;height:auto;border:0;transform:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l2.9 2.8 5.9-6.4' fill='none' stroke='%231a1206' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px 13px no-repeat;
+  animation:jdCoche .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes jdCoche{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):focus-visible{outline:none!important;
+  box-shadow:var(--jd-verre-arete),0 0 0 3px rgba(212,175,55,.35)!important}
+input[type=checkbox]:is(#jd-ck,[type=checkbox]):disabled{opacity:.45;cursor:default}
+html.v2-calme input[type=checkbox]::after{animation:none!important}
+
+/* ── Les champs de date, de mois et d'heure : l'icône du navigateur cède la place à la nôtre ── */
+input.jd-dt::-webkit-calendar-picker-indicator{display:none!important;-webkit-appearance:none}
+input.jd-dt:is(#jd-dt,.jd-dt){cursor:pointer;padding-right:34px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C9A84A' stroke-width='1.4' stroke-linecap='round'%3E%3Crect x='2.5' y='3.5' width='11' height='10' rx='2.2'/%3E%3Cpath d='M2.5 6.6h11M5.5 2v3M10.5 2v3'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:15px 15px!important}
+input.jd-dt-time:is(#jd-dt,.jd-dt){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23C9A84A' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5.8'/%3E%3Cpath d='M8 4.8V8l2.2 1.5'/%3E%3C/svg%3E")!important}
+@media (pointer:coarse){input.jd-dt{pointer-events:none}}
+
+/* ── La fenêtre de verre (calendrier, horloge) et la liste de choix ── */
+.jd-cal,.jd-cf-pop{position:fixed;z-index:10060;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 40%,rgba(255,255,255,.05)),rgba(18,18,22,.72)!important;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.06),0 24px 60px -18px rgba(0,0,0,.85),0 8px 18px -10px rgba(0,0,0,.6)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  font-family:var(--v-sans,'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif);color:var(--v-ink,#ededed);
+  animation:jdCfIn .16s cubic-bezier(.16,1,.3,1)}
+.jd-cal{padding:12px;width:288px}
+.jd-cal button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.jd-cal button:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:1px}
+.jd-cal button[disabled]{opacity:.28;cursor:default}
+.jd-cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.jd-cal-h b{font-size:14.5px;font-weight:600;letter-spacing:-.01em;text-transform:capitalize}
+.jd-cal-n{width:30px;height:30px;border-radius:10px;font-size:18px;line-height:30px;color:var(--v-body,#a1a1a1);
+  background:var(--jd-verre);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+.jd-cal-n:hover{color:#fff;background:rgba(255,255,255,.12)}
+.jd-cal-j,.jd-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.jd-cal-j span{font-size:11px;font-weight:600;color:var(--v-mute,#737373);text-align:center;padding:4px 0}
+.jd-cal-g button{height:34px;border-radius:10px;font-size:13.5px;font-variant-numeric:tabular-nums;transition:background .12s}
+.jd-cal-g button:hover{background:rgba(255,255,255,.09)}
+.jd-cal-g button.hors{color:var(--v-mute,#737373)}
+.jd-cal-g button.auj{box-shadow:inset 0 0 0 1px rgba(212,175,55,.6);color:var(--v-gold-lit,#E9C75F)}
+.jd-cal button.on{background:var(--jd-or)!important;color:#1a1206!important;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 3px rgba(110,74,0,.35),0 6px 14px -6px rgba(212,175,55,.7)}
+.jd-cal-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.jd-cal-ms button{height:40px;border-radius:12px;font-size:13.5px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.jd-cal-ms button:hover{background:rgba(255,255,255,.09)}
+.jd-cal-ms button.auj{box-shadow:inset 0 0 0 1px rgba(212,175,55,.6);color:var(--v-gold-lit,#E9C75F)}
+.jd-cal-p{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);grid-column:1/-1}
+.jd-cal-p button{height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);
+  background:var(--jd-verre);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1)}
+.jd-cal-p button:hover{background:rgba(255,255,255,.13)}
+.jd-cal-p button[data-a=vide]{color:var(--v-body,#a1a1a1)}
+.jd-cal-time{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:220px}
+.jd-hr-t{font-size:11px;font-weight:600;color:var(--v-mute,#737373);text-align:center;margin-bottom:6px}
+.jd-hr-l{height:216px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px;border-radius:12px;background:rgba(0,0,0,.18);
+  scrollbar-width:none;overscroll-behavior:contain}
+.jd-hr-l::-webkit-scrollbar{display:none}
+.jd-hr-l button{flex:0 0 32px;border-radius:9px;font-size:14px;font-variant-numeric:tabular-nums}
+.jd-hr-l button:hover{background:rgba(255,255,255,.09)}
+@media (pointer:coarse){.jd-cal-g button{height:40px}.jd-cal{width:min(320px,calc(100vw - 16px))}.jd-hr-l button{flex-basis:40px}}
+@media (prefers-reduced-motion:reduce){.jd-cal{animation:none}}
+html.v2-calme .jd-cal{animation:none}
