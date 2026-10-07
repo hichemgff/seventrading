@@ -19,7 +19,7 @@ Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
   renvoyé avec `sha256sum index.html`.
 - Les cartes de compte du tableau de bord doivent rester à **320 × 599 px**
   (test `outils/tests/geoo.mjs`). Exception déjà présente : une carte dont le
-  carnet de trades est rempli (ligne « CARNET ») mesure 320 × 661.
+  carnet de trades est rempli (pastilles du carnet) mesure 320 × 661.
 - Pas de PR sauf demande explicite.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
 
@@ -383,9 +383,11 @@ du dernier prix. Bulles (`.tv-tip`, `.sg-tip`) en verre flouté. Sélecteurs
 `:is(#tv-sec,.tvj-b)` : les `.tv-g` des Statistiques et les tableaux de l'admin
 ne bougent pas. Sur mobile, la fiche (`#account-page-host .modal-body`) et le
 carnet d'une séance rendent de la largeur au graphique.
-Sur les **cartes de compte** (même fichier, mêmes hauteurs 599 / 661) : la ligne
-du carnet (`.acc-tv` : « Carnet » + net, puis trades · % gagnés · L · S) est un
-encart de verre doré ; la petite courbe (`buildEquityChart`) part de 0 $ un pas
+Sur les **cartes de compte** (même fichier, mêmes hauteurs 599 / 661) : le carnet
+(`.acc-tv`) n'est plus qu'une rangée de trois pastilles de verre, sans mention
+« Carnet » ni net (choix de l'utilisateur) : nombre de trades (icône dorée), % gagnés
+(anneau, pastille verte ≥ 50 %, rouge sinon), longs / shorts (barre fendue verte /
+rouge) ; détail dans les bulles `data-tip` ; la petite courbe (`buildEquityChart`) part de 0 $ un pas
 avant la première séance, aire en dégradé jusqu'à la ligne de base, verte
 au-dessus et rouge en dessous (clipPath), sans étiquettes ni points
 intermédiaires, point final seul ; la plaque de la courbe et celle de l'objectif
