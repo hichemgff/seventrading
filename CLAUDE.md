@@ -325,7 +325,10 @@ DOM) et reprend un élément dont le code a réécrit la classe. Les pastilles d
 classe est réécrite à chaque rendu (`rd-tag`, `per-now-tag`, `dc-n`, `dc-sum em`,
 `day-st-btn`) ont aussi leur règle explicite dans `v12.css`. Les champs des
 registres (`.tbl .cell-in`) ont la matière des autres champs (34 px, coins 10 px).
-**Champs nombre sans flèches** (choix de l'utilisateur). Les **chevrons de repli**
+**Champs nombre sans flèches** (choix de l'utilisateur). Les montants en dollars des registres et du coffre
+sont enveloppés dans `span.jd-usd` (le « $ » dans le champ). Les pilules du filet ont
+un rayon figé en px (`--jd-arr-r`) ; les bulles (`.ch-tip`, `.tv-tip`) sont hors filet.
+Dans les registres, les logos des firmes font 28 px. Les **chevrons de repli**
 (`acc-grp-ch`, `dc-ch`, `tv-s-ch`, `tvj-ch`, `drisk-chev`, `hud-moi-ch`) sont des
 pastilles de verre rondes au chevron fin, qui pivotent avec un rebond et
 s'éclairent d'or au survol.

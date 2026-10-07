@@ -9154,7 +9154,9 @@ html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.s
 html.v2 .import-bar:empty{display:none!important}
 /* Les petits éléments (pastilles, onglets, petits boutons) : pilule s'ils sont plats, coins doux sinon. */
 html.v2 .jd-arr.jd-arr-s{border-radius:8px!important}
-html.v2 .jd-arr.jd-arr-pil{border-radius:999px!important}
+html.v2 .jd-arr.jd-arr-pil{border-radius:var(--jd-arr-r,999px)!important}
+/* La bulle des graphiques : une plaque de verre aux coins doux, jamais une pilule. */
+html.v2 .ch-tip{border-radius:14px!important}
 html.v2 .jd-arr-nc{clip-path:none!important}
 /* Les barres gains / pertes des Statistiques : une pilule et son remplissage. */
 html.v2 .st-bar,html.v2 .st-bar i{border-radius:999px!important}
@@ -9203,6 +9205,13 @@ html.v2 .hud-moi-ch{width:20px!important;height:20px!important;padding:5px;box-s
   background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(18,18,22,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.13);transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .2s!important}
 html.v2 button.hud-stat:hover .hud-moi-ch{stroke:#F3DC8A!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45),0 0 12px -2px rgba(212,175,55,.45)}
+
+/* Les montants en dollars (registres, coffre) : le « $ » est posé dans le champ, à gauche. */
+html.v2 .jd-usd{position:relative;display:block}
+html.v2 .doc .jd-usd{display:inline-block}
+html.v2 .jd-usd::before{content:'$';position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
+  font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
+html.v2 :is(#jd-v12,.jd-usd)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-left:24px!important}
 
 </style>
 <script>
@@ -10082,6 +10091,10 @@ html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;
 .jd-flogo.ml{margin-right:6px}
 .jd-fin{display:flex;align-items:center;gap:6px}
 .jd-fin .cell-in{flex:1;min-width:0}
+/* Dans les registres (dépenses, payouts), le logo se tient à la hauteur du champ. */
+.tbl .jd-fin{gap:9px}
+.tbl .jd-fin .jd-flogo,.tbl .jd-fin .jd-flogo.sm{width:28px;height:28px;border-radius:8px;vertical-align:middle}
+.tbl .jd-fin .jd-flogo img{padding:3px}
 .goal-split-row .jd-fnom,.st-c-h .jd-fnom{gap:6px}
 .sv-clubs span.logo{background:#0d0d0f!important;overflow:hidden}
 .sv-clubs span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
@@ -21217,7 +21230,7 @@ function expensesTableHTML(list,total,emptyMsg){
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value,this)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value,this)"/></td>
+      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.price)||0}" onchange="editRow('exp','${r.id}','price',this.value,this)"/></span></td>
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked,this)"/></td>
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked,this)"/></td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value,this)"/></td>
@@ -21232,7 +21245,7 @@ function payoutsTableHTML(list,total,emptyMsg){
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
-      <td><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)"/></td>
+      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)"/></span></td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
     </tr>`).join('')}</tbody>
@@ -21852,7 +21865,7 @@ async function renderVault(){
       <div class="doc-name" title="${esc(d.name)}">${esc(d.name)}</div>
       <div class="doc-meta">
         <input class="cell-in" style="font-size:11px;padding:2px 4px" value="${esc(d.propfirm)}" placeholder="Prop firm" onchange="editDoc('${d.id}','propfirm',this.value,this)"/>
-        <input class="cell-in num doc-amt" style="width:88px;padding:2px 4px" type="number" step="0.01" value="${Number(d.amount)||0}" onchange="editDoc('${d.id}','amount',this.value,this)"/>
+        <span class="jd-usd"><input class="cell-in num doc-amt" style="width:88px;padding:2px 4px" type="number" step="0.01" value="${Number(d.amount)||0}" onchange="editDoc('${d.id}','amount',this.value,this)"/></span>
       </div>
       <div class="doc-meta" style="margin-top:5px">
         <input class="cell-in" style="font-size:11px;padding:2px 4px" type="date" value="${esc(d.date)}" onchange="editDoc('${d.id}','date',this.value,this)"/>
@@ -39164,7 +39177,7 @@ function jdMenuReplier(off){
 (function(){
   var R=document.documentElement;
   var EXCLUS=/^(TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|OPTION|HTML|BODY|NAV|HEADER|MAIN|ASIDE)$/;
-  var HORS='svg,.mapx-scene,.cpf-th,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,[data-carre],.v2-tick,.lk-pile';
+  var HORS='.ch-tip,.tv-tip,[role=tooltip],svg,.mapx-scene,.cpf-th,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,[data-carre],.v2-tick,.lk-pile';
   function transparent(c){return !c||c==='transparent'||/rgba\([^)]*,\s*0\)$/.test(c)}
   function rayon(s){return Math.max(parseFloat(s.borderTopLeftRadius)||0,parseFloat(s.borderTopRightRadius)||0,parseFloat(s.borderBottomLeftRadius)||0,parseFloat(s.borderBottomRightRadius)||0)}
   function traiter(e){
@@ -39186,7 +39199,10 @@ function jdMenuReplier(off){
     var pa=e.parentElement, ps=pa&&getComputedStyle(pa), pr=pa&&pa.getBoundingClientRect(), prad=ps?rayon(ps):0;
     // Un parent arrondi qui découpe ses enfants (overflow) règle déjà les coins.
     if(prad>=6&&ps.overflow!=='visible'){e._jdArr=2;return}
-    if(petit){e.classList.add('jd-arr',r.height<=30&&r.width>=r.height*1.6?'jd-arr-pil':'jd-arr-s');return}
+    // Pilule : le rayon est figé en pixels (moitié de la hauteur vue), pour qu'un élément
+    // qui grandit ensuite (une bulle remplie après coup) ne devienne pas un ovale.
+    if(petit){var pil=r.height<=30&&r.width>=r.height*1.6;if(pil)e.style.setProperty('--jd-arr-r',Math.round(r.height/2)+'px');
+      e.classList.add('jd-arr',pil?'jd-arr-pil':'jd-arr-s');return}
     if(prad>=6&&Math.abs(pr.left-r.left)<2&&Math.abs(pr.right-r.right)<2){
       var haut=Math.abs(pr.top-r.top)<2, bas=Math.abs(pr.bottom-r.bottom)<2;
       if(!haut&&!bas){e._jdArr=2;return}          // une bande au milieu : droite

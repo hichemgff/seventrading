@@ -11,7 +11,7 @@
 (function(){
   var R=document.documentElement;
   var EXCLUS=/^(TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|OPTION|HTML|BODY|NAV|HEADER|MAIN|ASIDE)$/;
-  var HORS='svg,.mapx-scene,.cpf-th,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,[data-carre],.v2-tick,.lk-pile';
+  var HORS='.ch-tip,.tv-tip,[role=tooltip],svg,.mapx-scene,.cpf-th,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,[data-carre],.v2-tick,.lk-pile';
   function transparent(c){return !c||c==='transparent'||/rgba\([^)]*,\s*0\)$/.test(c)}
   function rayon(s){return Math.max(parseFloat(s.borderTopLeftRadius)||0,parseFloat(s.borderTopRightRadius)||0,parseFloat(s.borderBottomLeftRadius)||0,parseFloat(s.borderBottomRightRadius)||0)}
   function traiter(e){
@@ -33,7 +33,10 @@
     var pa=e.parentElement, ps=pa&&getComputedStyle(pa), pr=pa&&pa.getBoundingClientRect(), prad=ps?rayon(ps):0;
     // Un parent arrondi qui découpe ses enfants (overflow) règle déjà les coins.
     if(prad>=6&&ps.overflow!=='visible'){e._jdArr=2;return}
-    if(petit){e.classList.add('jd-arr',r.height<=30&&r.width>=r.height*1.6?'jd-arr-pil':'jd-arr-s');return}
+    // Pilule : le rayon est figé en pixels (moitié de la hauteur vue), pour qu'un élément
+    // qui grandit ensuite (une bulle remplie après coup) ne devienne pas un ovale.
+    if(petit){var pil=r.height<=30&&r.width>=r.height*1.6;if(pil)e.style.setProperty('--jd-arr-r',Math.round(r.height/2)+'px');
+      e.classList.add('jd-arr',pil?'jd-arr-pil':'jd-arr-s');return}
     if(prad>=6&&Math.abs(pr.left-r.left)<2&&Math.abs(pr.right-r.right)<2){
       var haut=Math.abs(pr.top-r.top)<2, bas=Math.abs(pr.bottom-r.bottom)<2;
       if(!haut&&!bas){e._jdArr=2;return}          // une bande au milieu : droite
