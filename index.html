@@ -12,7 +12,7 @@
 <link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
@@ -25,7 +25,7 @@
   const app = initializeApp(firebaseConfig);
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
-  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment };
+  window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -10349,6 +10349,251 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
 #hud-notif-pop .ntf-act button,#hud-notif-pop .ntf-h button{border-radius:999px!important}
 #hud-moi-pop button{border-radius:11px!important}
 .hud-moi-pop,.hud-notif-pop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%,rgba(255,255,255,.035)),#101013!important}
+
+/* ═══ L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR (outils/auth/auth.js) ═══
+   Fond commun : des nappes d'or qui dérivent sous une grille fine.
+   Logo en verre liquide : l'alpha du logo (--au-logo, posé au chargement) sert de
+   masque à un verre qui réfracte une lumière d'or tournante, avec un liseré de
+   lumière sur l'arête et un reflet qui passe. */
+:root{--au-or:#D4AF37;--au-or-l:#F3DC8A;--au-ink:#ededed;--au-body:#a6a6ab;--au-mute:#7f7f86;
+  --au-ease:cubic-bezier(.16,1,.3,1);--au-spring:cubic-bezier(.34,1.56,.64,1);--au-sans:var(--v-sans,'Geist',system-ui,sans-serif)}
+
+/* ── Le fond ── */
+.au-fond{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse 80% 70% at 50% 40%,#0b0a08,#050506 70%)}
+.au-blob{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform}
+.au-blob.a{width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,rgba(212,175,55,.42),rgba(212,175,55,0) 68%);animation:auDerive1 22s ease-in-out infinite alternate}
+.au-blob.b{width:700px;height:700px;right:-240px;bottom:-280px;background:radial-gradient(circle,rgba(168,112,26,.42),rgba(168,112,26,0) 68%);animation:auDerive2 27s ease-in-out infinite alternate}
+.au-blob.c{width:420px;height:420px;left:50%;top:45%;background:radial-gradient(circle,rgba(255,236,170,.14),rgba(255,236,170,0) 70%);animation:auDerive3 17s ease-in-out infinite alternate}
+.au-grille{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:56px 56px;-webkit-mask:radial-gradient(ellipse 65% 55% at 50% 45%,#000 10%,transparent 75%);mask:radial-gradient(ellipse 65% 55% at 50% 45%,#000 10%,transparent 75%);
+  animation:auGrille 16s linear infinite}
+@keyframes auDerive1{to{transform:translate(200px,140px) scale(1.15)}}
+@keyframes auDerive2{to{transform:translate(-180px,-120px) scale(1.12)}}
+@keyframes auDerive3{from{transform:translate(-50%,-50%) scale(.85)}to{transform:translate(-20%,-75%) scale(1.25)}}
+@keyframes auGrille{to{background-position:56px 56px}}
+@keyframes auTourne{to{transform:rotate(360deg)}}
+@keyframes auFondu{from{opacity:0}}
+@keyframes auMonte{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+
+/* ── Le logo en verre liquide ── */
+.au-logo-w{position:relative;width:92px;height:92px;flex:0 0 auto;isolation:isolate}
+.au-logo-w.grand{width:132px;height:132px}
+/* La lumière que le verre réfracte : un anneau d'or qui tourne, flouté. */
+.au-logo-w::before{content:'';position:absolute;inset:8%;border-radius:50%;z-index:-2;opacity:.75;filter:blur(10px);
+  background:conic-gradient(from 0deg,rgba(243,220,138,0),rgba(243,220,138,.85),rgba(212,175,55,.1) 35%,rgba(255,248,222,.75) 60%,rgba(176,120,26,.2) 80%,rgba(243,220,138,0));
+  animation:auTourne 5.5s linear infinite}
+.au-logo-w>span{position:absolute;inset:0;-webkit-mask:var(--au-logo) center/contain no-repeat;mask:var(--au-logo) center/contain no-repeat}
+.au-ombre{-webkit-mask:none!important;mask:none!important;background:var(--au-logo) center/contain no-repeat;filter:brightness(0) blur(9px);opacity:.55;transform:translateY(9px) scale(.96);z-index:-1}
+.au-logo{background:linear-gradient(160deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.16) 30%,rgba(255,255,255,.05) 52%,rgba(255,236,180,.32) 78%,rgba(255,255,255,.6) 100%),
+  radial-gradient(circle at 30% 20%,rgba(255,244,210,.6),transparent 55%),rgba(212,175,55,.16);
+  -webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.3);backdrop-filter:blur(5px) saturate(190%) brightness(1.3)}
+/* L'arête : la forme moins elle-même décalée d'un pixel — un liseré clair en haut à gauche. */
+.au-logo-w>.au-arete{background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.35) 45%,rgba(255,240,200,.7));
+  -webkit-mask:var(--au-logo) center/contain no-repeat,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat;-webkit-mask-composite:xor;
+  mask:var(--au-logo) center/contain no-repeat exclude,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat}
+.au-logo-reflet{background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%) 0 0/300% 100% no-repeat;mix-blend-mode:screen;
+  animation:auReflet 3.4s var(--au-ease) infinite}
+@keyframes auReflet{0%{background-position:95% 0}55%,100%{background-position:5% 0}}
+@keyframes auFlotte{50%{transform:translateY(-5px)}}
+
+/* ═══ LE PRÉCHARGEUR ═══ */
+#boot-overlay.au-boot{background:#050506!important;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9999;
+  transition:opacity .6s var(--au-ease) .12s,visibility .6s .12s}
+#boot-overlay.au-boot.active{display:flex}
+#boot-overlay.au-boot.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#boot-overlay.au-sort{opacity:0}
+.au-boot-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--au-sans)}
+#boot-overlay.au-sort .au-boot-c{animation:auSort .6s var(--au-ease) forwards}
+@keyframes auSort{to{opacity:0;transform:scale(1.06);filter:blur(10px)}}
+.au-orbite{position:relative;width:208px;height:208px;display:grid;place-items:center;margin-bottom:26px;animation:auEntre 1.1s var(--au-spring) both}
+@keyframes auEntre{from{opacity:0;transform:scale(.7);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+.au-orbite .au-logo-w{animation:auFlotte 4.2s ease-in-out 1.1s infinite}
+.au-anneau{position:absolute;inset:0;width:100%;height:100%;animation:auTourne 2s linear infinite}
+.au-anneau circle{fill:none;stroke-width:1.6}
+.au-anneau-f{stroke:rgba(255,255,255,.07)}
+.au-anneau-p{stroke:url(#au-or);stroke-linecap:round;stroke-dasharray:30 561;animation:auArc 2s ease-in-out infinite}
+@keyframes auArc{0%{stroke-dasharray:24 567;stroke-dashoffset:0}50%{stroke-dasharray:240 351;stroke-dashoffset:-60}100%{stroke-dasharray:24 567;stroke-dashoffset:-591}}
+/* Le nom : chaque lettre sort du flou, l'une après l'autre. */
+.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Cinzel',serif;font-weight:700;font-size:36px;line-height:1;letter-spacing:.12em}
+.au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFF6D5,#F3DC8A 35%,#D4AF37 70%,#9C7618);-webkit-background-clip:text;background-clip:text;
+  animation:auLettre .9s var(--au-ease) both;animation-delay:calc(.45s + var(--i) * .065s)}
+@keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
+.au-sous{margin-top:10px;padding-left:.62em;font-family:var(--au-sans);font-size:11px;font-weight:500;letter-spacing:.62em;color:var(--au-body);animation:auSous 1.2s var(--au-ease) .95s both}
+@keyframes auSous{from{opacity:0;letter-spacing:1.5em}}
+.au-etat{margin-top:34px;min-height:18px;font-size:13px;color:var(--au-mute);animation:auFondu .8s 1.2s both}
+.au-etat.au-msg{animation:auMsg .45s var(--au-ease)}
+@keyframes auMsg{from{opacity:0;transform:translateY(6px)}}
+
+/* ═══ L'ÉCRAN D'ACCÈS ═══ */
+#login-overlay.au-acces{background:#050506!important;padding:0!important;overflow-y:auto;overflow-x:hidden;align-items:stretch;justify-content:center;font-family:var(--au-sans)}
+.au-cadre{position:relative;z-index:1;width:min(1140px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,440px);gap:72px;align-items:center;padding:48px 40px}
+
+/* La marque, à gauche */
+.au-marque{display:flex;flex-direction:column;gap:26px;min-width:0}
+.au-marque>*{animation:auMonte .95s var(--au-ease) both}
+.au-marque>:nth-child(2){animation-delay:.12s}.au-marque>:nth-child(3){animation-delay:.22s}.au-marque>:nth-child(4){animation-delay:.34s}.au-marque>:nth-child(5){animation-delay:.46s}
+.au-marque-h{display:flex;align-items:center;gap:22px}
+.au-marque-h .au-mot{justify-content:flex-start;font-size:40px}
+.au-marque-h .au-sous{padding-left:0;margin-top:8px;text-align:left}
+.au-marque-h .au-logo-w{animation:auFlotte 4.6s ease-in-out infinite}
+.au-accroche{margin:0;max-width:540px;font-size:clamp(28px,2.7vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.025em;color:var(--au-ink);text-wrap:balance}
+.au-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:520px}
+.au-points li{display:flex;gap:14px;align-items:flex-start}
+.au-points li>i{flex:0 0 26px;height:26px;border-radius:50%;margin-top:1px;position:relative;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(180deg,rgba(212,175,55,.28),rgba(212,175,55,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45)}
+.au-points li>i::after{content:'';position:absolute;left:9px;top:6.5px;width:5px;height:9px;border:solid #F3DC8A;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.au-points b{display:block;font-size:15px;font-weight:600;color:var(--au-ink);margin-bottom:2px}
+.au-points span{font-size:14px;line-height:1.45;color:var(--au-body)}
+/* La scène : une courbe d'équité qui se trace, deux pastilles qui flottent. */
+.au-scene{position:relative;height:178px;max-width:540px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.5);border:1px solid rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.au-courbe{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
+.au-c-ligne{fill:none;stroke:url(#au-c-l);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;animation:auTrace 2.6s var(--au-ease) .7s forwards}
+.au-c-aire{fill:url(#au-c-a);opacity:0}
+@keyframes auTrace{to{stroke-dashoffset:0}}
+.au-c-aire{animation:auAire 1.4s ease 1.8s forwards}
+@keyframes auAire{to{opacity:1}}
+.au-c-point{position:absolute;right:-5px;top:39px;width:10px;height:10px;border-radius:50%;background:#FFF3C4;opacity:0;
+  box-shadow:0 0 0 4px rgba(243,220,138,.18),0 0 18px rgba(243,220,138,.9);animation:auAire .4s ease 3.1s forwards,auPouls 2s ease-in-out 3.5s infinite}
+@keyframes auPouls{50%{box-shadow:0 0 0 9px rgba(243,220,138,0),0 0 22px rgba(243,220,138,.9)}}
+.au-puce{position:absolute;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:14px;font-size:12px;color:var(--au-body);white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04)),rgba(18,18,22,.6);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 30px -12px rgba(0,0,0,.85);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.au-puce b{display:block;font-size:12.5px;font-weight:600;color:var(--au-ink)}
+.au-puce>i{width:24px;height:24px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.au-puce>i.ok::after{content:'✓';color:#7BE0AE}
+.au-puce>i.or::after{content:'$';color:#F3DC8A}
+.au-puce>i.ok{background:linear-gradient(180deg,rgba(63,191,127,.35),rgba(63,191,127,.12));box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
+.au-puce>i.or{background:linear-gradient(180deg,rgba(212,175,55,.4),rgba(212,175,55,.12));box-shadow:inset 0 0 0 1px rgba(212,175,55,.55)}
+.au-puce.p1{left:18px;top:16px;animation:auPuce .8s var(--au-spring) 1.5s both,auFlotte 5s ease-in-out 2.3s infinite}
+.au-puce.p2{right:18px;bottom:18px;animation:auPuce .8s var(--au-spring) 2.4s both,auFlotte 5.6s ease-in-out 3.2s infinite}
+@keyframes auPuce{from{opacity:0;transform:translateY(12px) scale(.9)}}
+#login-overlay .creed{margin:0!important;padding:0!important;border:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-start;
+  font-family:var(--au-sans)!important;font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;color:var(--au-mute)!important}
+#login-overlay .creed i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.2)!important}
+#login-overlay .creed b{color:var(--au-or-l)!important;font-weight:500!important}
+
+/* La carte, à droite */
+.au-carte{position:relative;padding:30px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 38%,rgba(255,255,255,.03)),rgba(14,14,17,.66);
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 50px 100px -40px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.35);
+  -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);animation:auCarte 1s var(--au-ease) .1s both}
+.au-carte::before{content:'';position:absolute;left:28px;right:28px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(243,220,138,.7),transparent)}
+@keyframes auCarte{from{opacity:0;transform:translateY(26px) scale(.98);filter:blur(8px)}}
+#login-overlay .au-seg{position:relative;display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:4px!important;margin:0 0 28px!important;border-radius:999px!important;
+  background:rgba(0,0,0,.38)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.55)!important}
+.au-seg-i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;pointer-events:none;
+  background:radial-gradient(120% 100% at 30% 0%,rgba(255,255,255,.18),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -6px rgba(0,0,0,.9);transition:transform .55s var(--au-spring)}
+#login-overlay[data-tab=signup] .au-seg-i{transform:translateX(100%)}
+#login-overlay .au-seg .login-tab{position:relative;z-index:1;height:38px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:999px!important;box-shadow:none!important;
+  font-family:var(--au-sans)!important;font-size:14px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:var(--au-mute)!important;cursor:pointer;transition:color .25s}
+#login-overlay .au-seg .login-tab:hover{color:var(--au-body)!important;background:transparent!important}
+#login-overlay .au-seg .login-tab.active{color:var(--au-ink)!important}
+.au-form.au-entre{animation:auForm .5s var(--au-ease)}
+@keyframes auForm{from{opacity:0;transform:translateY(10px)}}
+#login-overlay .au-titre{margin:0 0 6px;font-family:var(--au-sans);font-size:27px;font-weight:600;letter-spacing:-.025em;line-height:1.15;color:var(--au-ink);text-transform:none}
+#login-overlay .au-texte{margin:0 0 24px;font-size:14.5px;color:var(--au-body)}
+/* « Continuer avec Google » : le bouton sombre des consignes Google, en verre. */
+.au-google{all:unset;box-sizing:border-box;position:relative;width:100%;height:50px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px -14px rgba(0,0,0,.9);font-family:var(--au-sans);font-size:15px;font-weight:500;color:var(--au-ink);
+  transition:background .2s,border-color .2s,transform .25s var(--au-spring)}
+.au-google:hover{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.24);transform:translateY(-1px)}
+.au-google:active{transform:scale(.985)}
+.au-google:focus-visible,.au-go:focus-visible,.au-lien:focus-visible,.au-oeil:focus-visible{outline:2px solid var(--au-or);outline-offset:3px}
+.au-g{display:block;width:20px;height:20px;flex:0 0 auto;margin:0!important}
+.au-google>span{line-height:1}
+.au-ou{display:flex;align-items:center;gap:14px;margin:22px 0;font-size:12.5px;color:var(--au-mute)}
+.au-ou::before,.au-ou::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+.au-champ{margin-bottom:16px}
+.au-champ label{display:block;margin-bottom:8px;font-size:13px;font-weight:500;color:var(--au-body)}
+.au-champ-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.au-champ-h label{margin-bottom:8px}
+.au-in{position:relative;display:flex;align-items:center}
+.au-ic{position:absolute;left:15px;width:18px;height:18px;fill:none;stroke:var(--au-mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:1;transition:stroke .2s}
+.au-in:focus-within .au-ic{stroke:var(--au-or-l)}
+#login-overlay .au-in input{width:100%;height:50px!important;min-height:50px;margin:0!important;padding:0 46px!important;border-radius:14px!important;
+  background:rgba(0,0,0,.36)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.55)!important;
+  color:var(--au-ink)!important;font-family:var(--au-sans)!important;font-size:15px!important;letter-spacing:0!important;outline:none!important;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+#login-overlay .au-in input::placeholder{color:#5f5f66!important;opacity:1}
+#login-overlay .au-in input:hover{border-color:rgba(255,255,255,.18)!important}
+#login-overlay .au-in input:focus{border-color:rgba(212,175,55,.65)!important;background:rgba(0,0,0,.5)!important;
+  box-shadow:0 0 0 4px rgba(212,175,55,.13),inset 0 1px 2px rgba(0,0,0,.55)!important}
+#login-overlay .au-in input:-webkit-autofill{-webkit-text-fill-color:var(--au-ink)!important;-webkit-box-shadow:0 0 0 100px #0d0d10 inset!important;caret-color:var(--au-ink)}
+.au-oeil{all:unset;position:absolute;right:8px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:var(--au-mute);z-index:1;transition:color .2s,background .2s}
+.au-oeil:hover{color:var(--au-ink);background:rgba(255,255,255,.06)}
+.au-oeil svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.au-oeil .x{stroke-dasharray:23;stroke-dashoffset:23;transition:stroke-dashoffset .3s var(--au-ease)}
+.au-oeil.on .x{stroke-dashoffset:0}
+.au-oeil.on{color:var(--au-or-l)}
+.au-force{display:flex;align-items:center;gap:6px;margin-top:10px}
+.au-force i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.08);transition:background .35s}
+.au-force span{min-width:70px;text-align:right;font-size:12px;color:var(--au-mute)}
+.au-force[data-n="1"] i:nth-child(-n+1){background:#F2555A}
+.au-force[data-n="2"] i:nth-child(-n+2){background:#F5A524}
+.au-force[data-n="3"] i:nth-child(-n+3){background:#D4AF37}
+.au-force[data-n="4"] i:nth-child(-n+4){background:#3FBF7F}
+/* Le bouton d'or, et sa roue quand il travaille. */
+#login-overlay .au-go{position:relative;width:100%;height:52px!important;margin:10px 0 0!important;padding:0!important;border-radius:14px!important;border:0!important;cursor:pointer;overflow:hidden;
+  background:linear-gradient(180deg,#F7E6A8,#D4AF37 55%,#B38D24)!important;color:#1a1206!important;font-family:var(--au-sans)!important;font-size:15.5px!important;font-weight:600!important;
+  letter-spacing:0!important;text-transform:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 14px 34px -12px rgba(212,175,55,.7)!important;
+  transition:transform .25s var(--au-spring),box-shadow .25s,filter .2s}
+#login-overlay .au-go::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) 0 0/250% 100% no-repeat;
+  background-position:120% 0;transition:background-position .8s var(--au-ease)}
+#login-overlay .au-go:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 18px 40px -12px rgba(212,175,55,.8)!important}
+#login-overlay .au-go:hover::after{background-position:-20% 0}
+#login-overlay .au-go:active{transform:scale(.985)}
+.au-go>span,.au-google>span{transition:opacity .2s}
+.au-roue{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(26,18,6,.22);border-top-color:#1a1206;opacity:0;animation:auTourne .7s linear infinite;transition:opacity .2s}
+.au-tourne>span{opacity:0}
+.au-tourne .au-roue{opacity:1}
+.au-google.au-tourne::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:auTourne .7s linear infinite}
+.au-google.au-tourne>.au-g{opacity:0}
+#login-overlay button:disabled{cursor:default}
+#login-overlay .login-error{margin-top:12px!important;min-height:0!important;font-size:13px!important;line-height:1.45;letter-spacing:0!important;text-align:left!important;color:#F2797D!important}
+#login-overlay .login-error:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(242,85,90,.08);border:1px solid rgba(242,85,90,.25);animation:auSecoue .45s var(--au-ease)}
+#login-overlay .login-error.ok{color:#5FD3A0!important}
+#login-overlay .login-error.ok:not(:empty){background:rgba(63,191,127,.08);border-color:rgba(63,191,127,.28);animation:auForm .4s var(--au-ease)}
+@keyframes auSecoue{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.au-bas{margin:22px 0 0;text-align:center;font-size:13.5px;color:var(--au-mute)}
+.au-lien,#login-overlay .login-oubli.au-lien{all:unset;cursor:pointer;color:var(--au-or-l);font-family:var(--au-sans);font-weight:500;border-radius:4px}
+#login-overlay .login-oubli.au-lien{display:inline!important;width:auto!important;margin:0!important;padding:0!important;font-size:12.5px!important;color:var(--au-body)!important;text-decoration:none!important}
+.au-lien:hover,#login-overlay .login-oubli.au-lien:hover{color:#FFF0BE!important;text-decoration:underline!important;text-underline-offset:3px}
+
+/* Tablette et téléphone : une seule colonne, la marque en tête. */
+@media (max-width:980px){
+  .au-cadre{grid-template-columns:1fr;max-width:480px;gap:30px;padding:36px 20px 40px}
+  .au-marque{align-items:center;text-align:center;gap:16px}
+  .au-marque-h{flex-direction:column;gap:14px}
+  .au-marque-h .au-mot{justify-content:center;font-size:32px}
+  .au-marque-h .au-sous{text-align:center;padding-left:.62em}
+  .au-accroche{font-size:18px;font-weight:500;color:var(--au-body);letter-spacing:-.01em}
+  .au-points,.au-scene,#login-overlay .creed{display:none!important}
+  .au-logo-w{width:76px;height:76px}
+}
+@media (max-width:420px){
+  .au-carte{padding:22px 18px;border-radius:24px}
+  #login-overlay .au-titre{font-size:24px}
+  .au-orbite{width:176px;height:176px}
+  .au-logo-w.grand{width:112px;height:112px}
+  .au-mot{font-size:30px}
+}
+/* Mouvement réduit : des fondus, rien qui bouge. */
+html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-anneau,.au-anneau-p,.au-puce,.au-c-point),
+html.v2-calme .au-orbite .au-logo-w,html.v2-calme .au-marque-h .au-logo-w{animation:none!important}
+html.v2-calme :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
+html.v2-calme .au-c-ligne{animation:none!important;stroke-dashoffset:0}
+html.v2-calme .au-c-aire,html.v2-calme .au-c-point{animation:none!important;opacity:1}
+@media (prefers-reduced-motion:reduce){
+  :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-puce,.au-c-point){animation:none!important}
+  :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
+  .au-c-ligne{animation:none!important;stroke-dashoffset:0}
+  .au-c-aire,.au-c-point{animation:none!important;opacity:1}
+}
 </style>
 <!--/CPF-->
 </head>
@@ -10394,49 +10639,89 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
   <option value="Tradeify"></option>
 </datalist>
 
-<!-- BOOT INTRO OVERLAY -->
-<div class="boot-overlay" id="boot-overlay">
-  <div class="candles" id="candles-boot"></div>
-  <span class="seal boot-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
-  <div class="boot-text-area">
-    <div class="boot-title">MINOTOR</div>
-    <div class="brand-rule boot-rule"><i></i><span>TRADING</span><i></i></div>
-    <div class="boot-version">COMMAND CENTER</div>
-    <div class="boot-log" id="boot-log"></div>
-    <div class="boot-progress"><div class="boot-progress-bar"></div></div>
+<!-- PRÉCHARGEUR — motion design et logo en verre liquide (outils/auth/auth.css et auth.js).
+     Affiché dès l'ouverture de la page ; il s'efface quand on sait s'il faut
+     montrer l'écran d'accès ou l'espace du trader (bootTerminer). -->
+<div class="boot-overlay au-boot active" id="boot-overlay" data-casse="non">
+  <div class="au-fond" aria-hidden="true"><i class="au-blob a"></i><i class="au-blob b"></i><i class="au-blob c"></i><div class="au-grille"></div></div>
+  <div class="au-boot-c">
+    <div class="au-orbite">
+      <svg class="au-anneau" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="au-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A6614" stop-opacity="0"/></linearGradient></defs>
+        <circle class="au-anneau-f" cx="100" cy="100" r="94"/><circle class="au-anneau-p" cx="100" cy="100" r="94"/></svg>
+      <div class="au-logo-w grand" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div>
+    </div>
+    <div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div>
+    <div class="au-sous">TRADING</div>
+    <div class="au-etat" id="au-etat" role="status">Connexion sécurisée…</div>
   </div>
 </div>
-<div class="scanline"></div>
 
-<!-- LOGIN OVERLAY -->
-<div class="login-overlay" id="login-overlay">
-  <div class="candles" id="candles-login"></div>
-  <div class="login-box">
-    <div class="login-brand">
-      <span class="seal login-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
-      <div class="login-title">MINOTOR</div>
-      <div class="brand-rule"><i></i><span>TRADING</span><i></i></div>
-      <div class="login-subtitle">ACCÈS COMMAND CENTER</div>
-    </div>
-    <div class="login-tabs">
-      <button class="login-tab active" id="tab-login" onclick="switchAuthTab('login')">CONNEXION</button>
-      <button class="login-tab" id="tab-signup" onclick="switchAuthTab('signup')">CRÉER UN COMPTE</button>
-    </div>
-    <div id="auth-form-login">
-      <div class="login-field"><label>Email</label><input type="email" id="login-email" placeholder="votre@email.com"/></div>
-      <div class="login-field"><label>Mot de passe</label><input type="password" id="login-password" placeholder="••••••••"/></div>
-      <button class="login-btn" onclick="doLogin()">SE CONNECTER</button>
-      <button class="login-oubli" onclick="doReset()">Mot de passe oublié ?</button>
-      <div class="login-error" id="login-error"></div>
-    </div>
-    <div id="auth-form-signup" style="display:none">
-      <div class="login-field"><label>Email</label><input type="email" id="signup-email" placeholder="votre@email.com"/></div>
-      <div class="login-field"><label>Mot de passe</label><input type="password" id="signup-password" placeholder="••••••••"/></div>
-      <div class="login-field"><label>Confirmer le mot de passe</label><input type="password" id="signup-password2" placeholder="••••••••"/></div>
-      <button class="login-btn" onclick="doSignup()">CRÉER MON ESPACE</button>
-      <div class="login-error" id="signup-error"></div>
-    </div>
-    <div class="creed">Discipline<i></i>Stratégie<i></i>Exécution<i></i><b>Persévérance</b></div>
+<script>/* Le logo en verre liquide : l'alpha du logo (#jd-seal) sert de masque, dès le premier affichage. */
+(function(){var i=document.querySelector('#jd-seal image');if(i)document.documentElement.style.setProperty('--au-logo','url("'+i.getAttribute('href')+'")')})();</script>
+<!-- ÉCRAN D'ACCÈS — connexion, inscription, Google -->
+<div class="login-overlay au-acces" id="login-overlay" data-casse="non" data-tab="login">
+  <div class="au-fond" aria-hidden="true"><i class="au-blob a"></i><i class="au-blob b"></i><i class="au-blob c"></i><div class="au-grille"></div></div>
+  <div class="au-cadre">
+    <section class="au-marque">
+      <div class="au-marque-h"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div><div class="au-sous">TRADING</div></div></div>
+      <p class="au-accroche">Le poste de pilotage des traders de prop firms.</p>
+      <ul class="au-points">
+        <li><i></i><span><b>Challenges, financés, Live</b>Chaque compte suivi séance après séance, drawdown compris.</span></li>
+        <li><i></i><span><b>Payouts et comptabilité</b>Ce que tu dépenses, ce que tu encaisses, ce qui reste.</span></li>
+        <li><i></i><span><b>Comparateur et communauté</b>Les prix des prop firms et les séances des autres traders.</span></li>
+      </ul>
+      <div class="au-scene" aria-hidden="true">
+        <svg class="au-courbe" viewBox="0 0 400 150" preserveAspectRatio="none"><defs>
+          <linearGradient id="au-c-l" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/><stop offset=".6" stop-color="#D4AF37"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>
+          <linearGradient id="au-c-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4AF37" stop-opacity=".28"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient></defs>
+          <path class="au-c-aire" d="M0,128 C26,126 38,110 58,113 S92,100 108,104 S138,80 158,87 S192,70 208,74 S238,52 258,58 S296,40 318,43 S360,22 400,16 L400,150 L0,150 Z"/>
+          <path class="au-c-ligne" pathLength="1" d="M0,128 C26,126 38,110 58,113 S92,100 108,104 S138,80 158,87 S192,70 208,74 S238,52 258,58 S296,40 318,43 S360,22 400,16"/>
+        </svg>
+        <i class="au-c-point"></i>
+        <div class="au-puce p1"><i class="ok"></i><span><b>Challenge validé</b>Apex 50K · séance 9</span></div>
+        <div class="au-puce p2"><i class="or"></i><span><b>Payout reçu</b>Ajouté à la comptabilité</span></div>
+      </div>
+      <div class="creed">Discipline<i></i>Stratégie<i></i>Exécution<i></i><b>Persévérance</b></div>
+    </section>
+
+    <section class="au-carte">
+      <div class="login-tabs au-seg" role="tablist">
+        <i class="au-seg-i" aria-hidden="true"></i>
+        <button type="button" class="login-tab active" id="tab-login" role="tab" onclick="switchAuthTab('login')">Connexion</button>
+        <button type="button" class="login-tab" id="tab-signup" role="tab" onclick="switchAuthTab('signup')">Créer un compte</button>
+      </div>
+
+      <div id="auth-form-login" class="au-form">
+        <h1 class="au-titre">Content de te revoir</h1>
+        <p class="au-texte">Connecte-toi pour retrouver tes comptes.</p>
+        <button type="button" class="au-google" onclick="doGoogle(this)"><svg class="au-g" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg><span>Continuer avec Google</span></button>
+        <div class="au-ou"><span>ou avec ton e-mail</span></div>
+        <div class="au-champ"><label for="login-email">E-mail</label>
+          <div class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><input type="email" id="login-email" autocomplete="email" placeholder="toi@exemple.com" data-au-go="doLogin"/></div></div>
+        <div class="au-champ"><div class="au-champ-h"><label for="login-password">Mot de passe</label><button type="button" class="login-oubli au-lien" onclick="doReset()">Mot de passe oublié ?</button></div>
+          <div class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" data-au-go="doLogin"/><button type="button" class="au-oeil" onclick="auOeil(this)" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="o" cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button></div></div>
+        <button type="button" class="login-btn au-go" onclick="doLogin()"><span>Se connecter</span><i class="au-roue" aria-hidden="true"></i></button>
+        <div class="login-error" id="login-error" role="status"></div>
+        <p class="au-bas">Pas encore de compte ? <button type="button" class="au-lien" onclick="switchAuthTab('signup')">Créer un compte</button></p>
+      </div>
+
+      <div id="auth-form-signup" class="au-form" style="display:none">
+        <h1 class="au-titre">Crée ton espace</h1>
+        <p class="au-texte">Gratuit, en moins d'une minute.</p>
+        <button type="button" class="au-google" onclick="doGoogle(this)"><svg class="au-g" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg><span>S'inscrire avec Google</span></button>
+        <div class="au-ou"><span>ou avec ton e-mail</span></div>
+        <div class="au-champ"><label for="signup-email">E-mail</label>
+          <div class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><input type="email" id="signup-email" autocomplete="email" placeholder="toi@exemple.com" data-au-go="doSignup"/></div></div>
+        <div class="au-champ"><label for="signup-password">Mot de passe</label>
+          <div class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input type="password" id="signup-password" autocomplete="new-password" placeholder="6 caractères minimum" data-au-go="doSignup" oninput="auForce(this.value)"/><button type="button" class="au-oeil" onclick="auOeil(this)" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="o" cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button></div>
+          <div class="au-force" id="au-force" data-n="0"><i></i><i></i><i></i><i></i><span></span></div></div>
+        <div class="au-champ"><label for="signup-password2">Confirmer le mot de passe</label>
+          <div class="au-in"><svg class="au-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input type="password" id="signup-password2" autocomplete="new-password" placeholder="••••••••" data-au-go="doSignup"/><button type="button" class="au-oeil" onclick="auOeil(this)" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="o" cx="12" cy="12" r="3"/><path class="x" d="M4 4l16 16"/></svg></button></div></div>
+        <button type="button" class="login-btn au-go" onclick="doSignup()"><span>Créer mon espace</span><i class="au-roue" aria-hidden="true"></i></button>
+        <div class="login-error" id="signup-error" role="status"></div>
+        <p class="au-bas">Déjà un compte ? <button type="button" class="au-lien" onclick="switchAuthTab('login')">Se connecter</button></p>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -12596,6 +12881,12 @@ async function enterApp(user){
     runBootSequence();
   }
   userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
+  // Inscrit avec Google : le prénom et le nom du compte Google remplissent un profil encore vide.
+  if(user.displayName&&!(userDataCache.profil&&(userDataCache.profil.prenom||userDataCache.profil.nom))){
+    const mots=String(user.displayName).trim().split(/\s+/);
+    userDataCache.profil=Object.assign({},userDataCache.profil||{},{prenom:mots[0]||'',nom:mots.slice(1).join(' ')});
+    try{saveUserData(userDataCache)}catch(e){}
+  }
   // Un rendu qui echoue ne doit jamais retenir l'utilisateur sur l'ecran
   // de connexion : on masque d'abord, on dessine ensuite.
   document.getElementById('login-overlay').style.display='none';
@@ -12615,6 +12906,7 @@ async function enterApp(user){
     const hasChallengeAccounts=Object.values(userDataCache.accounts||{}).some(a=>(a.phase||'funded')==='challenge'&&(a.state||'active')==='active');
     applyPhase(hasChallengeAccounts?'challenge':'funded');
   }
+  if(typeof bootTerminer==='function')bootTerminer();
 }
 
 function getUserData(){return userDataCache}
@@ -12637,8 +12929,22 @@ async function saveUserData(data){
 function switchAuthTab(tab){
   document.getElementById('tab-login').classList.toggle('active',tab==='login');
   document.getElementById('tab-signup').classList.toggle('active',tab==='signup');
+  document.getElementById('tab-login').setAttribute('aria-selected',tab==='login');
+  document.getElementById('tab-signup').setAttribute('aria-selected',tab==='signup');
   document.getElementById('auth-form-login').style.display=tab==='login'?'block':'none';
   document.getElementById('auth-form-signup').style.display=tab==='signup'?'block':'none';
+  // L'écran d'accès glisse sa pastille d'onglet et rejoue l'entrée du formulaire.
+  const lo=document.getElementById('login-overlay');
+  if(lo){lo.dataset.tab=tab;const fm=document.getElementById(tab==='login'?'auth-form-login':'auth-form-signup');
+    if(fm){fm.classList.remove('au-entre');void fm.offsetWidth;fm.classList.add('au-entre')}}
+  document.getElementById('login-error').textContent='';document.getElementById('signup-error').textContent='';
+}
+/* Un bouton qui travaille : sa roue tourne et l'écran ne reprend pas un second clic. */
+function authOccupe(on,btn){
+  const lo=document.getElementById('login-overlay');
+  if(lo)lo.classList.toggle('au-occupe',!!on);
+  document.querySelectorAll('#login-overlay .au-go,#login-overlay .au-google').forEach(function(b){b.classList.remove('au-tourne');b.disabled=!!on});
+  if(on&&btn)btn.classList.add('au-tourne');
 }
 
 async function doLogin(){
@@ -12646,13 +12952,16 @@ async function doLogin(){
   const p=document.getElementById('login-password').value;
   const errEl=document.getElementById('login-error');
   errEl.className='login-error';
-  errEl.textContent='Connexion...';
+  errEl.textContent='';
+  if(!e||!p){errEl.textContent=!e?'Entre ton adresse e-mail':'Entre ton mot de passe';return}
+  authOccupe(true,document.querySelector('#auth-form-login .au-go'));
   try{
     await window.fbFns.signInWithEmailAndPassword(window.fbAuth,e,p);
     errEl.textContent='';
   }catch(err){
     errEl.textContent=translateFbError(err.code);
   }
+  authOccupe(false);
 }
 /* Un mot de passe oublie ne doit pas couter son espace a quelqu'un. Firebase
    envoie le lien de reinitialisation lui-meme : l'app n'a jamais le mot de
@@ -12685,16 +12994,19 @@ async function doSignup(){
   const p=document.getElementById('signup-password').value;
   const p2=document.getElementById('signup-password2').value;
   const errEl=document.getElementById('signup-error');
-  if(!e||!p){errEl.textContent='Tous les champs requis';return}
+  errEl.className='login-error';
+  if(!e||!p){errEl.textContent='Tous les champs sont requis';return}
   if(p!==p2){errEl.textContent='Les mots de passe ne correspondent pas';return}
   if(p.length<6){errEl.textContent='Mot de passe : 6 caractères minimum';return}
-  errEl.textContent='Création...';
+  errEl.textContent='';
+  authOccupe(true,document.querySelector('#auth-form-signup .au-go'));
   try{
     await window.fbFns.createUserWithEmailAndPassword(window.fbAuth,e,p);
     errEl.textContent='';
   }catch(err){
     errEl.textContent=translateFbError(err.code);
   }
+  authOccupe(false);
 }
 
 function translateFbError(code){
@@ -12707,7 +13019,12 @@ function translateFbError(code){
     'auth/weak-password':'Mot de passe trop faible (6 car. min)',
     'auth/network-request-failed':'Erreur réseau',
     'auth/missing-email':'Entre ton email au-dessus',
-    'auth/too-many-requests':'Trop de tentatives — réessaie dans quelques minutes'
+    'auth/too-many-requests':'Trop de tentatives — réessaie dans quelques minutes',
+    'auth/operation-not-allowed':'La connexion Google n\'est pas encore activée',
+    'auth/unauthorized-domain':'Ce site n\'est pas encore autorisé pour la connexion Google',
+    'auth/account-exists-with-different-credential':'Un compte existe déjà avec cette adresse : connecte-toi avec ton mot de passe',
+    'auth/popup-blocked':'La fenêtre Google a été bloquée par le navigateur',
+    'auth/user-disabled':'Ce compte est désactivé'
   };
   return map[code]||'Erreur : '+code;
 }
@@ -12718,107 +13035,11 @@ async function logout(){
 }
 
 
-// ═════ BOOT INTRO SEQUENCE ═════
-const AudioFX={
-  ctx:null,
-  init(){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}},
-  beep(freq=800,dur=0.08,delay=0){
-    if(!this.ctx)return;
-    setTimeout(()=>{
-      const osc=this.ctx.createOscillator(),g=this.ctx.createGain();
-      osc.connect(g);g.connect(this.ctx.destination);
-      osc.type='sine';osc.frequency.value=freq;
-      g.gain.setValueAtTime(0.08,this.ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+dur);
-      osc.start(this.ctx.currentTime);osc.stop(this.ctx.currentTime+dur);
-    },delay);
-  },
-  bootHum(){
-    if(!this.ctx)return;
-    const t=this.ctx.currentTime;
-    // Layer 1: deep power-up bass sweep
-    const o1=this.ctx.createOscillator(),g1=this.ctx.createGain();
-    o1.connect(g1);g1.connect(this.ctx.destination);
-    o1.type='sine';o1.frequency.setValueAtTime(50,t);
-    o1.frequency.exponentialRampToValueAtTime(300,t+2.5);
-    g1.gain.setValueAtTime(0.12,t);g1.gain.linearRampToValueAtTime(0.15,t+0.5);
-    g1.gain.exponentialRampToValueAtTime(0.001,t+3);
-    o1.start(t);o1.stop(t+3);
-    // Layer 2: mid electronic hum
-    const o2=this.ctx.createOscillator(),g2=this.ctx.createGain();
-    o2.connect(g2);g2.connect(this.ctx.destination);
-    o2.type='square';o2.frequency.setValueAtTime(120,t+0.3);
-    o2.frequency.exponentialRampToValueAtTime(800,t+2);
-    g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(0.03,t+0.3);
-    g2.gain.linearRampToValueAtTime(0.05,t+1);
-    g2.gain.exponentialRampToValueAtTime(0.001,t+2.5);
-    o2.start(t+0.3);o2.stop(t+2.5);
-    // Layer 3: high sparkle
-    const o3=this.ctx.createOscillator(),g3=this.ctx.createGain();
-    o3.connect(g3);g3.connect(this.ctx.destination);
-    o3.type='sine';o3.frequency.setValueAtTime(1200,t+1.5);
-    o3.frequency.exponentialRampToValueAtTime(2400,t+2.5);
-    g3.gain.setValueAtTime(0,t);g3.gain.linearRampToValueAtTime(0.06,t+1.5);
-    g3.gain.exponentialRampToValueAtTime(0.001,t+3);
-    o3.start(t+1.5);o3.stop(t+3);
-    // Layer 4: final two-note chime E5 + G5
-    setTimeout(()=>{
-      if(!this.ctx)return;
-      const t2=this.ctx.currentTime;
-      const c1=this.ctx.createOscillator(),cg1=this.ctx.createGain();
-      c1.connect(cg1);cg1.connect(this.ctx.destination);
-      c1.type='sine';c1.frequency.value=659.25;
-      cg1.gain.setValueAtTime(0.1,t2);
-      cg1.gain.exponentialRampToValueAtTime(0.001,t2+0.6);
-      c1.start(t2);c1.stop(t2+0.6);
-      const c2=this.ctx.createOscillator(),cg2=this.ctx.createGain();
-      c2.connect(cg2);cg2.connect(this.ctx.destination);
-      c2.type='sine';c2.frequency.value=783.99;
-      cg2.gain.setValueAtTime(0.1,t2+0.15);
-      cg2.gain.exponentialRampToValueAtTime(0.001,t2+0.8);
-      c2.start(t2+0.15);c2.stop(t2+0.8);
-    },2800);
-  }
-};
+// ═════ PRÉCHARGEUR ═════
+// runBootSequence, bootTerminer : outils/auth/auth.js (motion design, logo en verre liquide, sans son).
 
-function runBootSequence(){
-  const overlay=document.getElementById('boot-overlay');
-  if(overlay){overlay.classList.add('active');overlay.classList.remove('hidden')}
-  try{AudioFX.init();AudioFX.bootHum()}catch(e){}
-  const bootLog=document.getElementById('boot-log');
-  if(bootLog)bootLog.innerHTML='';
-  const bootLines=[
-    {text:'Initializing MINOTOR TRADING core systems...',delay:400},
-    {text:'Loading trading engine ████████████████ 100%',delay:900},
-    {text:'Connecting to Firebase Authentication...',delay:1400},
-    {text:'Firestore cloud sync established.',delay:1900},
-    {text:'Mounting modules: Challenge, Funded, Archives, Rules...',delay:2400},
-    {text:'Loading Financial Juice market intelligence...',delay:2900},
-    {text:'Economic calendar synced. News feed online. Voice squawk active.',delay:3400},
-    {text:'User workspace loaded. Risk parameters verified.',delay:3900},
-    {text:'██ SYSTEM READY. WELCOME, TRADER. ██',delay:4400}
-  ];
-  bootLines.forEach(({text,delay})=>{
-    setTimeout(()=>{
-      if(!bootLog)return;
-      const line=document.createElement('div');
-      line.className='boot-log-line';
-      line.textContent=text;
-      bootLog.appendChild(line);
-      try{AudioFX.beep(500+Math.random()*500,0.04)}catch(e){}
-    },delay);
-  });
-  setTimeout(()=>{
-    const overlay=document.getElementById('boot-overlay');
-    if(overlay)overlay.classList.add('hidden');
-  },6000);
-}
-
-// Unlock audio on first user interaction (browsers require gesture)
+// Le préchargeur est affiché dès l'ouverture ; enterApp le relance s'il était parti.
 let bootStarted=false;
-// Boot sequence is now triggered manually from enterApp() after successful login
-// (not on DOMContentLoaded) to ensure audio plays in sync with visual thanks to
-// the click gesture from the LOGIN button.
 
 // Wait for Firebase SDK to load, then wire auth listener
 window.addEventListener('firebase-ready',()=>{
@@ -12826,6 +13047,7 @@ window.addEventListener('firebase-ready',()=>{
     if(user){
       await enterApp(user);
     } else {
+      if(typeof bootTerminer==='function')bootTerminer();
       document.getElementById('login-overlay').style.display='flex';
     }
   });
@@ -37577,6 +37799,104 @@ function notifAller(type,id){
     }
   },1000);
 })();
+
+/* ═══ MINOTOR — L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR ═══
+   Le préchargeur (#boot-overlay) est affiché dès l'ouverture de la page :
+   bootTerminer() l'efface quand on sait quoi montrer — l'écran d'accès (personne
+   n'est connecté) ou l'espace du trader (enterApp a fini de le dessiner). Il reste
+   au moins 1,4 s, le temps que son entrée se joue, et jamais plus de 12 s.
+   Aucun son. Connexion Google : doGoogle (fenêtre Google, ou redirection si le
+   navigateur la bloque). */
+var auBoot={t0:Date.now(),fin:false,tm:0,t1:0,t2:0};
+var AU_MSGS=['Connexion sécurisée…','Chargement de ton espace…','Synchronisation de tes comptes…','Mise à jour des prix des prop firms…','Presque prêt…'];
+function auMessages(){
+  var e=document.getElementById('au-etat');if(!e)return;
+  var i=0;e.textContent=AU_MSGS[0];clearInterval(auBoot.tm);
+  auBoot.tm=setInterval(function(){
+    if(i>=AU_MSGS.length-1)return;
+    i++;e.classList.remove('au-msg');void e.offsetWidth;e.textContent=AU_MSGS[i];e.classList.add('au-msg');
+  },1150);
+}
+function runBootSequence(){
+  var o=document.getElementById('boot-overlay');if(!o)return;
+  // Une fin encore en attente (écran d'accès montré juste avant) ne doit pas l'effacer.
+  clearTimeout(auBoot.t1);clearTimeout(auBoot.t2);
+  auBoot.fin=false;
+  // Reparti (connexion depuis l'écran d'accès) : on rejoue son entrée depuis le début.
+  if(o.classList.contains('hidden')||!o.classList.contains('active')){
+    o.classList.remove('active','hidden','au-sort');void o.offsetWidth;o.classList.add('active');auBoot.t0=Date.now();
+  }
+  auMessages();
+}
+function bootTerminer(){
+  var o=document.getElementById('boot-overlay');if(!o||auBoot.fin)return;
+  auBoot.fin=true;
+  var reste=Math.max(0,1400-(Date.now()-auBoot.t0));
+  auBoot.t1=setTimeout(function(){
+    clearInterval(auBoot.tm);
+    o.classList.add('au-sort');
+    auBoot.t2=setTimeout(function(){o.classList.add('hidden');o.classList.remove('active','au-sort')},720);
+  },reste);
+}
+auMessages();
+// Filet : Firebase injoignable, le préchargeur ne retient personne.
+setTimeout(function(){
+  if(auBoot.fin)return;
+  var u=null;try{u=currentUser}catch(e){}
+  bootTerminer();
+  if(!u){var lo=document.getElementById('login-overlay');if(lo)lo.style.display='flex'}
+},12000);
+
+/* ── Connexion avec Google ── */
+async function doGoogle(btn){
+  var f=window.fbFns||{}, form=btn&&btn.closest('.au-form');
+  var err=document.getElementById(form&&form.id==='auth-form-signup'?'signup-error':'login-error');
+  if(err){err.className='login-error';err.textContent=''}
+  if(!f.GoogleAuthProvider||!f.signInWithPopup){if(err)err.textContent='La connexion Google est indisponible pour le moment';return}
+  var pr=new f.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  authOccupe(true,btn);
+  try{await f.signInWithPopup(window.fbAuth,pr)}
+  catch(e){
+    var c=e&&e.code;
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){
+      try{await f.signInWithRedirect(window.fbAuth,pr);return}catch(e2){c=e2&&e2.code}
+    }
+    if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'&&err)err.textContent=translateFbError(c);
+  }
+  authOccupe(false);
+}
+// De retour d'une redirection Google : seule une erreur reste à dire.
+window.addEventListener('firebase-ready',function(){
+  var f=window.fbFns||{};if(!f.getRedirectResult)return;
+  f.getRedirectResult(window.fbAuth).catch(function(e){
+    var err=document.getElementById('login-error');if(err&&e&&e.code)err.textContent=translateFbError(e.code);
+  });
+});
+
+/* ── Les petits gestes de l'écran d'accès ── */
+function auOeil(b){
+  var i=b.parentNode.querySelector('input');if(!i)return;
+  var vu=i.type==='password';i.type=vu?'text':'password';
+  b.classList.toggle('on',vu);b.setAttribute('aria-label',vu?'Masquer le mot de passe':'Afficher le mot de passe');
+  try{i.focus({preventScroll:true});var n=i.value.length;i.setSelectionRange(n,n)}catch(e){}
+}
+function auForce(v){
+  var n=0;v=String(v||'');
+  if(v.length>=6)n++;
+  if(v.length>=10)n++;
+  if(/[a-z]/.test(v)&&/[A-Z]/.test(v)||/\d/.test(v)&&/[a-zA-Z]/.test(v))n++;
+  if(/[^a-zA-Z0-9]/.test(v)&&v.length>=8)n++;
+  if(!v)n=0;else if(v.length<6)n=1;
+  n=Math.min(4,n);
+  var f=document.getElementById('au-force');if(!f)return;
+  f.dataset.n=n;f.querySelector('span').textContent=['','Trop court','Moyen','Bon','Excellent'][n]||'';
+}
+// Entrée valide le formulaire du champ.
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  var t=e.target, fn=t&&t.getAttribute&&t.getAttribute('data-au-go');
+  if(fn&&typeof window[fn]==='function'&&!document.getElementById('login-overlay').classList.contains('au-occupe')){e.preventDefault();window[fn]()}
+});
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

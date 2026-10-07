@@ -301,6 +301,28 @@ posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `r
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
 `window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
 
+### L'écran d'accès et le préchargeur (`outils/auth/`)
+
+`auth.css` et `auth.js`, injectés par `python3 outils/comparateur/injecte.py`.
+**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : motion design sur
+fond de nappes d'or et grille, logo en **verre liquide** (l'alpha du logo `#jd-seal`
+sert de masque, `--au-logo` posé par un petit script juste après le préchargeur ;
+couches `au-ombre`, `au-logo` réfractant un anneau d'or tournant, `au-arete`,
+`au-logo-reflet`), anneau de chargement, lettres de MINOTOR qui sortent du flou,
+messages qui défilent (`au-etat`). `runBootSequence` le (re)lance, `bootTerminer`
+l'efface (au moins 1,4 s ; appelé par `enterApp` une fois l'espace dessiné, ou quand
+personne n'est connecté ; filet à 12 s). Aucun son (l'ancien AudioFX est retiré).
+**Écran d'accès** (`#login-overlay.au-acces`, `data-tab`) : à gauche la marque
+(accroche, trois points, courbe d'équité qui se trace, pastilles flottantes), à
+droite la carte de verre (onglets à pastille glissante, « Continuer avec Google »,
+champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à roue
+`authOccupe`). Une seule colonne sous 980 px. Les identifiants d'avant restent
+(`login-email`, `doLogin`, `doSignup`, `doReset`, `switchAuthTab`…).
+**Google** : `doGoogle` (`GoogleAuthProvider`, fenêtre puis redirection si bloquée,
+`getRedirectResult` pour les erreurs) ; un profil vide prend le prénom et le nom du
+compte Google (`enterApp`). À activer dans la console Firebase (Authentication →
+Sign-in method → Google) avec les domaines autorisés.
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -390,6 +412,7 @@ node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, ongle
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
+node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 
