@@ -97,7 +97,7 @@ async function notifRafraichir(){
   }
   if(neuf.length)N.liste=neuf.concat(N.liste).slice(0,40);
   // On n'écrit que si quelque chose a changé : pas une écriture toutes les cinq minutes pour rien.
-  if(JSON.stringify(N)!==avant){try{await saveUserData(d)}catch(e){}}
+  if(JSON.stringify(N)!==avant)notifSauver(d);
   notifBadge();
   if(notif.ouvert)notifRendre();
 }
@@ -130,6 +130,8 @@ function notifRendre(){
   pop.innerHTML='<div class="ntf-h"><b>Notifications</b>'+(N.liste.length?'<button type="button" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
     +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+BARRE_IC.cloche+'<span>Rien de neuf pour l’instant.<small>Les respects, commentaires et abonnements s’afficheront ici.</small></span></p>')+'</div>';
 }
+// Retenir ce qui a été vu est une écriture de suivi : sans la pastille « Enregistré ».
+function notifSauver(d){window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}}
 function notifOuvrir(){
   var pop=document.getElementById('hud-notif-pop'), b=document.getElementById('hud-notif'); if(!pop)return;
   if(!pop.hidden){notifFermer();return}
@@ -138,7 +140,7 @@ function notifOuvrir(){
   var N=notifEtat(d); notif.vuAvant=N.vu; notif.ouvert=true;
   notifRendre(); pop.hidden=false; if(b)b.setAttribute('aria-expanded','true');
   // Ouvrir, c'est avoir vu : le badge s'éteint, les nouvelles restent surlignées jusqu'à fermeture.
-  N.vu=Date.now(); try{saveUserData(d)}catch(e){} notifBadge();
+  N.vu=Date.now(); notifSauver(d); notifBadge();
   notifRafraichir();
 }
 function notifFermer(){var pop=document.getElementById('hud-notif-pop'),b=document.getElementById('hud-notif');if(pop)pop.hidden=true;if(b)b.setAttribute('aria-expanded','false');notif.ouvert=false;notif.vuAvant=null}

@@ -42,6 +42,7 @@
   (function(){
     var o=window.saveUserData;if(typeof o!=='function'||o._v5)return;
     var w=function(){
+      if(window.jdSauverMuet)return o.apply(this,arguments);
       var r;
       if(interagi)ileDire('','tourne','Enregistrement…','',0);
       try{r=o.apply(this,arguments)}catch(e){if(interagi)ileDire('!','ko','Échec de l\'enregistrement','',4200);throw e}

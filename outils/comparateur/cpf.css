@@ -657,6 +657,30 @@ html.cpf-bloque body{overflow:hidden}
 .cpf-zone .cpf-pied-g{justify-content:flex-start}
 .cpf-zone .cpf-adm-lor{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:start}
 .cpf-zone .cpf-adm-lo{gap:8px}
+/* Les listes de l'éditeur (styles, commissions, support…) : les mêmes champs que les fiches,
+   tous à 40 px et alignés avec leurs boutons ↑ ↓ ×. */
+#cpf-adm .cpf-adm-lor{display:flex;align-items:flex-start;gap:8px}
+#cpf-adm .cpf-adm-lor>*{flex:1 1 0;min-width:0}
+#cpf-adm .cpf-adm-lor>input[inputmode=decimal]{flex:0 0 110px}
+#cpf-adm .cpf-adm-lor>textarea{flex-grow:1.8}
+#cpf-adm .cpf-adm-lor>.cpf-adm-mv{flex:0 0 auto;width:auto}
+@media (max-width:620px){
+  #cpf-adm .cpf-adm-lor{flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+  #cpf-adm .cpf-adm-lor>*,#cpf-adm .cpf-adm-lor>input[inputmode=decimal]{flex:1 1 100%}
+  #cpf-adm .cpf-adm-lor>.cpf-adm-mv{flex:0 0 auto;margin-left:auto}
+}
+#cpf-adm .cpf-adm-lor>input,#cpf-adm .cpf-adm-lor>textarea{box-sizing:border-box;width:100%;min-width:0;height:40px;margin:0;padding:10px 12px;
+  border-radius:10px!important;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.016)),rgba(12,12,14,.7);
+  color:var(--c-ink,#ededed);font-family:inherit;font-size:14px;line-height:18px;text-overflow:ellipsis;outline:none;transition:border-color .15s}
+#cpf-adm .cpf-adm-lor>textarea{min-height:40px;max-height:180px;height:auto;field-sizing:content;resize:none;overflow:auto;text-overflow:clip}
+#cpf-adm .cpf-adm-lor>:is(input,textarea):hover{border-color:rgba(255,255,255,.18)}
+#cpf-adm .cpf-adm-lor>:is(input,textarea):focus{border-color:var(--c-gold,#D4AF37)}
+#cpf-adm .cpf-adm-lor>:is(input,textarea)::placeholder{color:var(--c-mute,#8f8f8f);opacity:.8}
+#cpf-adm .cpf-adm-lor>.cpf-choix{height:40px;min-height:40px}
+#cpf-adm .cpf-adm-lor>.cpf-adm-mv{height:40px;align-items:center;gap:4px}
+#cpf-adm .cpf-adm-mv button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border-radius:9px!important;
+  border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));color:var(--c-body,#c8c8c8);font-size:14px;line-height:1;cursor:pointer}
+#cpf-adm .cpf-adm-mv button:hover{color:var(--c-ink,#ededed);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
 .cpf-zone .settings-btn.cpf-danger{color:var(--c-red)!important;border-color:rgba(242,85,90,.4)!important;background:linear-gradient(180deg,rgba(242,85,90,.1),rgba(242,85,90,.03))!important}
 .cpf-zone .settings-btn.cpf-danger:hover{background:rgba(242,85,90,.18)!important}
 .cpf-zone .cpf-fichier{display:inline-flex;align-items:center;cursor:pointer}

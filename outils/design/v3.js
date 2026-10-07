@@ -217,6 +217,8 @@
     var o=window.saveUserData;
     if(typeof o!=='function'||o._v2)return;
     var w=function(){
+      // jdSauverMuet : une écriture de suivi (notifications vues…) ne s'annonce pas.
+      if(window.jdSauverMuet)return o.apply(this,arguments);
       etat('save');var r;
       try{r=o.apply(this,arguments)}catch(e){etat('err');throw e}
       Promise.resolve(r).then(function(){etat('ok')},function(){etat('err')});

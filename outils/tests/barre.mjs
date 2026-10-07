@@ -5,7 +5,10 @@ const W=+(process.argv[2]||1440), H=+(process.argv[3]||900), M=W<700?'m':'d';
 const {p,errs,fin}=await ouvrir(8392,W,H,false);
 const shot=async(n)=>p.screenshot({path:S+'shots/barre-'+M+'-'+n+'.png'});
 let natives=0; p.on('dialog',d=>{natives++;d.dismiss()});
+// La vraie sauvegarde (avec la pastille « Enregistré »), que empireGros remplace.
+await p.evaluate(()=>{window.__sv=window.saveUserData});
 await empireGros(p);
+await p.evaluate(()=>{window.saveUserData=window.__sv});
 await p.evaluate(()=>{
   const db={}; window.__db=db; const cle=a=>a.filter(x=>typeof x==='string').join('/');
   const moi='moi';
@@ -40,6 +43,7 @@ await p.evaluate(()=>notifRafraichir()); await p.waitForTimeout(300);
 console.log('après :',await p.evaluate(()=>notifNonLues()+' non lue(s) · badge « '+document.getElementById('hud-notif-n').textContent+' » visible='+!document.getElementById('hud-notif-n').hidden));
 await p.click('#hud-notif'); await p.waitForTimeout(900);
 console.log('liste :',await p.evaluate(()=>[...document.querySelectorAll('#hud-notif-pop .ntf-txt')].map(e=>e.textContent).join(' | ')));
+console.log('« Enregistré » à l\'ouverture :',await p.evaluate(()=>{const i=document.querySelector('.v2-ile.on'),v=document.querySelector('.v2-save.on');return !!(i&&/Enregistr/.test(i.textContent))||!!(v&&/Enregistr/.test(v.textContent))}));
 console.log('badge après ouverture :',await p.evaluate(()=>document.getElementById('hud-notif-n').hidden?'éteint':document.getElementById('hud-notif-n').textContent));
 await shot('2-notifications');
 await p.click('#hud-notif-pop .ntf-act .ok'); await p.waitForTimeout(400);
