@@ -183,3 +183,42 @@ document.addEventListener('keydown',function(e){
   var t=e.target, fn=t&&t.getAttribute&&t.getAttribute('data-au-go');
   if(fn&&typeof window[fn]==='function'&&!document.getElementById('login-overlay').classList.contains('au-occupe')){e.preventDefault();window[fn]()}
 });
+
+/* ── La vitrine de l'écran d'accès ── */
+// Les logos des prop firms du comparateur défilent (deux fois la liste : la boucle ne se voit pas).
+function auVitrine(){
+  var h=document.getElementById('au-firmes');
+  if(h&&!h.childElementCount){
+    var L=[];try{L=(typeof cpfFirmes==='function'?cpfFirmes():[]).filter(function(f){return f.logo})}catch(e){}
+    var x=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    var un=L.map(function(f){return '<span><img src="'+x(f.logo)+'" alt=""><b>'+x(f.nom)+'</b></span>'}).join('');
+    h.innerHTML=un+un;
+  }
+  document.querySelectorAll('#au-vitrine [data-firme]').forEach(function(i){
+    if(i.childElementCount)return;var u='';try{u=jdFirmeLogo(i.getAttribute('data-firme'))}catch(e){}
+    if(u)i.innerHTML='<img src="'+u+'" alt="">';
+  });
+}
+// Les chiffres de la carte défilent jusqu'à leur valeur.
+function auCompter(){
+  var N=document.querySelectorAll('#au-vitrine [data-au-compte]'),t0=performance.now(),D=1700,R=900;
+  N.forEach(function(n){n.textContent='0'});
+  (function pas(now){
+    var k=Math.max(0,Math.min(1,(now-t0-R)/D)),e=1-Math.pow(1-k,3);
+    N.forEach(function(n){var v=Math.round(+n.getAttribute('data-au-compte')*e);n.textContent=n.hasAttribute('data-sep')?v.toLocaleString('en-US'):String(v)});
+    if(k<1)requestAnimationFrame(pas);
+  })(t0);
+}
+(function(){
+  var lo=document.getElementById('login-overlay');if(!lo)return;
+  var vu=false;
+  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter()}vu=m}
+  new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
+  verifie();
+  // La carte s'incline vers la souris.
+  lo.addEventListener('pointermove',function(e){
+    var sc=lo.querySelector('.au-v-scene');if(!sc||auCalme())return;
+    var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+    sc.style.setProperty('--vy',(-12+x*16).toFixed(2)+'deg');sc.style.setProperty('--vx',(8-y*10).toFixed(2)+'deg');
+  },{passive:true});
+})();

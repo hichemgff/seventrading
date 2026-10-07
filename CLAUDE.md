@@ -326,7 +326,10 @@ opacité et glissement seulement) ; `fn` est appelé à cet instant (l'écran d'
 apparaît alors). Filet à 12 s. Aucun son. Mouvement réduit : un fondu.
 `base.mjs` attend que le préchargeur ait fini avant de rendre la page aux tests.
 **Écran d'accès** (`#login-overlay.au-acces`, `data-tab`) : à gauche la marque
-(accroche, trois points, courbe d'équité qui se trace, pastilles flottantes), à
+(accroche avec « prop firms » en or ; vitrine `#au-vitrine` : carte de compte en verre
+inclinée en 3D qui suit la souris `--vx/--vy`, anneau vers l'objectif, chiffres qui
+défilent `auCompter`, jauge de drawdown, courbe ; trois pastilles à des profondeurs
+différentes ; logos des firmes du comparateur qui défilent `auVitrine`), à
 droite la carte de verre (onglets à pastille glissante, « Continuer avec Google »,
 champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à roue
 `authOccupe`). Une seule colonne sous 980 px. Les identifiants d'avant restent

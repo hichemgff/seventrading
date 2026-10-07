@@ -10814,44 +10814,76 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 .au-marque-h .au-mot{justify-content:flex-start;font-size:40px}
 .au-marque-h .au-sous{padding-left:0;margin-top:8px;text-align:left}
 .au-marque-h .au-logo-w{animation:auFlotte 4.6s ease-in-out infinite}
-.au-accroche{margin:0;max-width:540px;font-size:clamp(28px,2.7vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.025em;color:var(--au-ink);text-wrap:balance}
-.au-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:520px}
-.au-points li{display:flex;gap:14px;align-items:flex-start}
-.au-points li>i{flex:0 0 26px;height:26px;border-radius:50%;margin-top:1px;position:relative;
-  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(180deg,rgba(212,175,55,.28),rgba(212,175,55,.08));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45)}
-.au-points li>i::after{content:'';position:absolute;left:9px;top:6.5px;width:5px;height:9px;border:solid #F3DC8A;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
-.au-points b{display:block;font-size:15px;font-weight:600;color:var(--au-ink);margin-bottom:2px}
-.au-points span{font-size:14px;line-height:1.45;color:var(--au-body)}
-/* La scène : une courbe d'équité qui se trace, deux pastilles qui flottent. */
-.au-scene{position:relative;height:178px;max-width:540px;border-radius:22px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.5);border:1px solid rgba(255,255,255,.08);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.au-courbe{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px}
-.au-c-ligne{fill:none;stroke:url(#au-c-l);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;animation:auTrace 2.6s var(--au-ease) .7s forwards}
-.au-c-aire{fill:url(#au-c-a);opacity:0}
+.au-accroche{margin:0;max-width:560px;font-size:clamp(32px,3.1vw,46px);line-height:1.06;font-weight:600;letter-spacing:-.035em;color:var(--au-ink);text-wrap:balance}
+.au-accroche em{font-style:normal;color:transparent;background:linear-gradient(100deg,#B8901E 0%,#F3DC8A 35%,#FFF6D5 45%,#E9C75F 58%,#B8901E 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;animation:auBalaye 5s ease-in-out 1.2s infinite}
+.au-sous-accroche{margin:-10px 0 0;max-width:470px;font-size:16px;line-height:1.55;color:var(--au-body)}
+/* La vitrine : une carte de compte en verre, inclinée en 3D (elle suit la souris :
+   --vx, --vy posés par auth.js), et trois pastilles qui flottent à des profondeurs différentes. */
+.au-vitrine{position:relative;height:330px;max-width:560px;perspective:1200px;margin-top:14px}
+.au-v-scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--vx,8deg)) rotateY(var(--vy,-12deg));
+  transition:transform .9s var(--au-ease);animation:auVScene 1.6s var(--au-ease) .35s both}
+@keyframes auVScene{from{transform:rotateX(26deg) rotateY(-38deg) translateZ(-140px)}}
+.au-v-carte{position:absolute;left:46px;top:44px;width:392px;padding:18px 20px 14px;border-radius:24px;transform:translateZ(0);
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 38%,rgba(255,255,255,.04)),rgba(16,16,20,.82);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 80px -30px rgba(0,0,0,.95),0 0 60px -20px rgba(212,175,55,.25)}
+.au-v-carte::before{content:'';position:absolute;left:24px;right:24px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(243,220,138,.75),transparent)}
+.au-v-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.au-v-firme{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--au-ink)}
+.au-v-firme b{font-weight:600}
+.au-v-logo{width:30px;height:30px;border-radius:9px;overflow:hidden;background:#0d0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center}
+.au-v-logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+.au-v-badge{height:24px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;color:#F3DC8A;
+  background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.06));box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
+.au-v-corps{display:grid;grid-template-columns:108px 1fr;gap:20px;align-items:center}
+.au-v-anneau{position:relative;width:108px;height:108px}
+.au-v-anneau svg{width:100%;height:100%;transform:rotate(-90deg)}
+.au-v-anneau circle{fill:none;stroke-width:9}
+.au-v-anneau .f{stroke:rgba(255,255,255,.07)}
+.au-v-anneau .p{stroke:url(#au-v-g);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px rgba(243,220,138,.45));animation:auVAnneau 1.9s var(--au-ease) .9s forwards}
+@keyframes auVAnneau{to{stroke-dashoffset:28}}
+.au-v-anneau>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.au-v-anneau b{font-size:27px;font-weight:600;letter-spacing:-.03em;color:var(--au-ink);font-variant-numeric:tabular-nums;line-height:1}
+.au-v-anneau b i{font-style:normal}
+.au-v-anneau b sup{font-size:13px;font-weight:500;color:var(--au-body);margin-left:1px;vertical-align:10px}
+.au-v-anneau small{margin-top:4px;font-size:11px;line-height:1.2;color:var(--au-mute)}
+.au-v-stats{display:flex;flex-direction:column;gap:10px}
+.au-v-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--au-mute)}
+.au-v-stats b{font-size:15px;font-weight:600;color:var(--au-ink);font-variant-numeric:tabular-nums}
+.au-v-stats b.or{color:#F3DC8A}
+.au-v-stats b i{font-style:normal}
+.au-v-dd{flex-wrap:wrap}
+.au-v-dd em{flex:0 0 100%;height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
+.au-v-dd em i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#2E9E67,#5FD3A0);box-shadow:0 0 10px rgba(95,211,160,.5);animation:auVBarre 1.7s var(--au-ease) 1.1s forwards}
+@keyframes auVBarre{to{width:61%}}
+.au-v-courbe{display:block;width:100%;height:64px;margin-top:14px;overflow:visible}
+.au-v-courbe .ligne{fill:none;stroke:url(#au-v-l);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:auTrace 2.2s var(--au-ease) 1s forwards}
+.au-v-courbe .aire{fill:url(#au-v-a);opacity:0;animation:auAire 1.2s ease 2s forwards}
+.au-v-courbe .pt{fill:#FFF3C4;opacity:0;filter:drop-shadow(0 0 6px rgba(243,220,138,.95));animation:auAire .4s ease 3s forwards}
 @keyframes auTrace{to{stroke-dashoffset:0}}
-.au-c-aire{animation:auAire 1.4s ease 1.8s forwards}
 @keyframes auAire{to{opacity:1}}
-.au-c-point{position:absolute;right:-5px;top:39px;width:10px;height:10px;border-radius:50%;background:#FFF3C4;opacity:0;
-  box-shadow:0 0 0 4px rgba(243,220,138,.18),0 0 18px rgba(243,220,138,.9);animation:auAire .4s ease 3.1s forwards,auPouls 2s ease-in-out 3.5s infinite}
-@keyframes auPouls{50%{box-shadow:0 0 0 9px rgba(243,220,138,0),0 0 22px rgba(243,220,138,.9)}}
-.au-puce{position:absolute;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:14px;font-size:12px;color:var(--au-body);white-space:nowrap;
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04)),rgba(18,18,22,.6);border:1px solid rgba(255,255,255,.12);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 30px -12px rgba(0,0,0,.85);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-.au-puce b{display:block;font-size:12.5px;font-weight:600;color:var(--au-ink)}
-.au-puce>i{width:24px;height:24px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
-.au-puce>i.ok::after{content:'✓';color:#7BE0AE}
-.au-puce>i.or::after{content:'$';color:#F3DC8A}
-.au-puce>i.ok{background:linear-gradient(180deg,rgba(63,191,127,.35),rgba(63,191,127,.12));box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
-.au-puce>i.or{background:linear-gradient(180deg,rgba(212,175,55,.4),rgba(212,175,55,.12));box-shadow:inset 0 0 0 1px rgba(212,175,55,.55)}
-.au-puce.p1{left:18px;top:16px;animation:auPuce .8s var(--au-spring) 1.5s both,auFlotte 5s ease-in-out 2.3s infinite}
-.au-puce.p2{right:18px;bottom:18px;animation:auPuce .8s var(--au-spring) 2.4s both,auFlotte 5.6s ease-in-out 3.2s infinite}
-@keyframes auPuce{from{opacity:0;transform:translateY(12px) scale(.9)}}
-#login-overlay .creed{margin:0!important;padding:0!important;border:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-start;
-  font-family:var(--au-sans)!important;font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;color:var(--au-mute)!important}
-#login-overlay .creed i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.2)!important}
-#login-overlay .creed b{color:var(--au-or-l)!important;font-weight:500!important}
+/* Les pastilles flottantes, devant la carte (translateZ) : la parallaxe trahit la profondeur. */
+.au-v-flot{position:absolute;display:flex;align-items:center;gap:11px;padding:10px 15px 10px 10px;border-radius:16px;white-space:nowrap;font-size:12px;color:var(--au-body);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05)),rgba(22,22,27,.78);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 22px 40px -16px rgba(0,0,0,.95);animation:auPuce .9s var(--au-spring) both,auFlotte 5s ease-in-out infinite}
+.au-v-flot b{display:block;font-size:13px;font-weight:600;color:var(--au-ink)}
+.au-v-flot>i{width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700}
+.au-v-flot>i.or{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.38),rgba(212,175,55,.1));box-shadow:inset 0 0 0 1px rgba(212,175,55,.55)}
+.au-v-flot>i.ok{color:#7BE0AE;background:linear-gradient(180deg,rgba(63,191,127,.34),rgba(63,191,127,.1));box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
+.au-v-flot>i.note{color:#9CC8FF;background:linear-gradient(180deg,rgba(90,150,255,.32),rgba(90,150,255,.08));box-shadow:inset 0 0 0 1px rgba(120,170,255,.45)}
+.au-v-flot.f1{right:0;top:12px;transform:translateZ(80px);animation-delay:1.3s,2.2s}
+.au-v-flot.f2{left:0;bottom:26px;transform:translateZ(60px);animation-delay:1.7s,2.6s;animation-duration:.9s,5.6s}
+.au-v-flot.f3{right:28px;bottom:-8px;transform:translateZ(110px);animation-delay:2.1s,3s;animation-duration:.9s,6.2s}
+@keyframes auPuce{from{opacity:0;translate:0 14px;scale:.9}}
+@keyframes auFlotte{50%{translate:0 -6px}}
+/* Les prop firms : leurs logos défilent sans fin. */
+.au-firmes{display:flex;flex-direction:column;gap:12px;max-width:560px}
+.au-firmes>span{font-size:12.5px;color:var(--au-mute)}
+.au-firmes-r{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.au-firmes-p{display:flex;gap:26px;width:max-content;animation:auDefile 38s linear infinite}
+.au-firmes-p>span{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--au-body);white-space:nowrap;opacity:.8}
+.au-firmes-p img{width:26px;height:26px;border-radius:8px;object-fit:contain;padding:3px;background:#0d0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+@keyframes auDefile{to{transform:translateX(-50%)}}
 
 /* La carte, à droite */
 .au-carte{position:relative;padding:30px;border-radius:28px;
@@ -10950,7 +10982,7 @@ html.v2-calme #boot-overlay .au-braises{display:none}
   .au-marque-h .au-mot{justify-content:center;font-size:32px}
   .au-marque-h .au-sous{text-align:center;padding-left:.62em}
   .au-accroche{font-size:18px;font-weight:500;color:var(--au-body);letter-spacing:-.01em}
-  .au-points,.au-scene,#login-overlay .creed{display:none!important}
+  .au-vitrine,.au-firmes,.au-sous-accroche{display:none!important}
   .au-logo-w{width:76px;height:76px}
 }
 @media (max-width:420px){
@@ -10962,16 +10994,20 @@ html.v2-calme #boot-overlay .au-braises{display:none}
   .au-mot{font-size:30px}
 }
 /* Mouvement réduit : des fondus, rien qui bouge. */
-html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-anneau,.au-anneau-p,.au-puce,.au-c-point),
+html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-anneau,.au-anneau-p,.au-v-flot,.au-firmes-p,.au-v-scene),
 html.v2-calme .au-orbite .au-logo-w,html.v2-calme .au-marque-h .au-logo-w{animation:none!important}
 html.v2-calme :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
-html.v2-calme .au-c-ligne{animation:none!important;stroke-dashoffset:0}
-html.v2-calme .au-c-aire,html.v2-calme .au-c-point{animation:none!important;opacity:1}
+html.v2-calme .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
+html.v2-calme .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
+html.v2-calme .au-v-dd em i{animation:none!important;width:61%}
+html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 @media (prefers-reduced-motion:reduce){
-  :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-puce,.au-c-point){animation:none!important}
+  :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene){animation:none!important}
   :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
-  .au-c-ligne{animation:none!important;stroke-dashoffset:0}
-  .au-c-aire,.au-c-point{animation:none!important;opacity:1}
+  .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
+  .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
+  .au-v-dd em i{animation:none!important;width:61%}
+  .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
 </style>
 <!--/CPF-->
@@ -11055,24 +11091,35 @@ html.v2-calme .au-c-aire,html.v2-calme .au-c-point{animation:none!important;opac
   <div class="au-cadre">
     <section class="au-marque">
       <div class="au-marque-h"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div><div class="au-sous">TRADING</div></div></div>
-      <p class="au-accroche">Le poste de pilotage des traders de prop firms.</p>
-      <ul class="au-points">
-        <li><i></i><span><b>Challenges, financés, Live</b>Chaque compte suivi séance après séance, drawdown compris.</span></li>
-        <li><i></i><span><b>Payouts et comptabilité</b>Ce que tu dépenses, ce que tu encaisses, ce qui reste.</span></li>
-        <li><i></i><span><b>Comparateur et communauté</b>Les prix des prop firms et les séances des autres traders.</span></li>
-      </ul>
-      <div class="au-scene" aria-hidden="true">
-        <svg class="au-courbe" viewBox="0 0 400 150" preserveAspectRatio="none"><defs>
-          <linearGradient id="au-c-l" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/><stop offset=".6" stop-color="#D4AF37"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>
-          <linearGradient id="au-c-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4AF37" stop-opacity=".28"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient></defs>
-          <path class="au-c-aire" d="M0,128 C26,126 38,110 58,113 S92,100 108,104 S138,80 158,87 S192,70 208,74 S238,52 258,58 S296,40 318,43 S360,22 400,16 L400,150 L0,150 Z"/>
-          <path class="au-c-ligne" pathLength="1" d="M0,128 C26,126 38,110 58,113 S92,100 108,104 S138,80 158,87 S192,70 208,74 S238,52 258,58 S296,40 318,43 S360,22 400,16"/>
-        </svg>
-        <i class="au-c-point"></i>
-        <div class="au-puce p1"><i class="ok"></i><span><b>Challenge validé</b>Apex 50K · séance 9</span></div>
-        <div class="au-puce p2"><i class="or"></i><span><b>Payout reçu</b>Ajouté à la comptabilité</span></div>
+      <h2 class="au-accroche">Le poste de pilotage des traders de <em>prop firms</em>.</h2>
+      <p class="au-sous-accroche">Challenges, comptes financés, payouts et dépenses : tout ton parcours, séance après séance.</p>
+      <div class="au-vitrine" id="au-vitrine" aria-hidden="true">
+        <div class="au-v-scene">
+          <div class="au-v-carte">
+            <div class="au-v-h"><span class="au-v-firme"><i class="au-v-logo" data-firme="Apex Trader Funding"></i><b>Apex 50K</b></span><span class="au-v-badge">Challenge</span></div>
+            <div class="au-v-corps">
+              <div class="au-v-anneau"><svg viewBox="0 0 120 120"><defs><linearGradient id="au-v-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".55" stop-color="#D4AF37"/><stop offset="1" stop-color="#A9851E"/></linearGradient></defs>
+                <circle class="f" cx="60" cy="60" r="50"/><circle class="p" cx="60" cy="60" r="50" pathLength="100"/></svg>
+                <span><b><i data-au-compte="72">0</i><sup>%</sup></b><small>de l'objectif</small></span></div>
+              <div class="au-v-stats">
+                <div><span>Objectif</span><b>$<i data-au-compte="3000" data-sep="1">0</i></b></div>
+                <div><span>Atteint</span><b class="or">$<i data-au-compte="2160" data-sep="1">0</i></b></div>
+                <div class="au-v-dd"><span>Drawdown restant</span><b>$<i data-au-compte="1840" data-sep="1">0</i></b><em><i></i></em></div>
+              </div>
+            </div>
+            <svg class="au-v-courbe" viewBox="0 0 300 70"><defs>
+              <linearGradient id="au-v-l" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/><stop offset=".7" stop-color="#D4AF37"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>
+              <linearGradient id="au-v-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4AF37" stop-opacity=".3"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient></defs>
+              <path class="aire" d="M0,60 C18,58 26,48 40,50 S64,40 76,43 S98,30 112,34 S138,24 150,27 S176,16 190,20 S220,10 236,13 S270,5 300,3 L300,70 L0,70 Z"/>
+              <path class="ligne" pathLength="100" d="M0,60 C18,58 26,48 40,50 S64,40 76,43 S98,30 112,34 S138,24 150,27 S176,16 190,20 S220,10 236,13 S270,5 300,3"/>
+              <circle class="pt" cx="300" cy="3" r="3.5"/></svg>
+          </div>
+          <div class="au-v-flot f1"><i class="or">$</i><span><b>Payout reçu</b>Ajouté à la comptabilité</span></div>
+          <div class="au-v-flot f2"><i class="ok">✓</i><span><b>Challenge validé</b>Topstep 100K · séance 11</span></div>
+          <div class="au-v-flot f3"><i class="note">8</i><span><b>Discipline</b>Séance notée 8/10</span></div>
+        </div>
       </div>
-      <div class="creed">Discipline<i></i>Stratégie<i></i>Exécution<i></i><b>Persévérance</b></div>
+      <div class="au-firmes"><span>Toutes les prop firms du comparateur</span><div class="au-firmes-r"><div class="au-firmes-p" id="au-firmes"></div></div></div>
     </section>
 
     <section class="au-carte">
@@ -38391,6 +38438,45 @@ document.addEventListener('keydown',function(e){
   var t=e.target, fn=t&&t.getAttribute&&t.getAttribute('data-au-go');
   if(fn&&typeof window[fn]==='function'&&!document.getElementById('login-overlay').classList.contains('au-occupe')){e.preventDefault();window[fn]()}
 });
+
+/* ── La vitrine de l'écran d'accès ── */
+// Les logos des prop firms du comparateur défilent (deux fois la liste : la boucle ne se voit pas).
+function auVitrine(){
+  var h=document.getElementById('au-firmes');
+  if(h&&!h.childElementCount){
+    var L=[];try{L=(typeof cpfFirmes==='function'?cpfFirmes():[]).filter(function(f){return f.logo})}catch(e){}
+    var x=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    var un=L.map(function(f){return '<span><img src="'+x(f.logo)+'" alt=""><b>'+x(f.nom)+'</b></span>'}).join('');
+    h.innerHTML=un+un;
+  }
+  document.querySelectorAll('#au-vitrine [data-firme]').forEach(function(i){
+    if(i.childElementCount)return;var u='';try{u=jdFirmeLogo(i.getAttribute('data-firme'))}catch(e){}
+    if(u)i.innerHTML='<img src="'+u+'" alt="">';
+  });
+}
+// Les chiffres de la carte défilent jusqu'à leur valeur.
+function auCompter(){
+  var N=document.querySelectorAll('#au-vitrine [data-au-compte]'),t0=performance.now(),D=1700,R=900;
+  N.forEach(function(n){n.textContent='0'});
+  (function pas(now){
+    var k=Math.max(0,Math.min(1,(now-t0-R)/D)),e=1-Math.pow(1-k,3);
+    N.forEach(function(n){var v=Math.round(+n.getAttribute('data-au-compte')*e);n.textContent=n.hasAttribute('data-sep')?v.toLocaleString('en-US'):String(v)});
+    if(k<1)requestAnimationFrame(pas);
+  })(t0);
+}
+(function(){
+  var lo=document.getElementById('login-overlay');if(!lo)return;
+  var vu=false;
+  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter()}vu=m}
+  new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
+  verifie();
+  // La carte s'incline vers la souris.
+  lo.addEventListener('pointermove',function(e){
+    var sc=lo.querySelector('.au-v-scene');if(!sc||auCalme())return;
+    var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+    sc.style.setProperty('--vy',(-12+x*16).toFixed(2)+'deg');sc.style.setProperty('--vx',(8-y*10).toFixed(2)+'deg');
+  },{passive:true});
+})();
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->
