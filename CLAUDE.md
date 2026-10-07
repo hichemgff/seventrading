@@ -304,14 +304,22 @@ Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
 `auth.css` et `auth.js`, injectés par `python3 outils/comparateur/injecte.py`.
-**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : motion design sur
-fond de nappes d'or et grille, logo en **verre liquide** (l'alpha du logo `#jd-seal`
-sert de masque, `--au-logo` posé par un petit script juste après le préchargeur ;
-couches `au-ombre`, `au-logo` réfractant un anneau d'or tournant, `au-arete`,
-`au-logo-reflet`), anneau de chargement, lettres de MINOTOR qui sortent du flou,
-messages qui défilent (`au-etat`). `runBootSequence` le (re)lance, `bootTerminer`
-l'efface (au moins 1,4 s ; appelé par `enterApp` une fois l'espace dessiné, ou quand
-personne n'est connecté ; filet à 12 s). Aucun son (l'ancien AudioFX est retiré).
+**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : une intro en motion
+design pilotée par une seule boucle `auBoucle` (requestAnimationFrame) — braises d'or
+sur canvas (`#au-braises` : convergence en spirale, éclats, braises qui montent),
+taureau en **verre liquide** qui surgit en 3D (`.au-scene3d`) déformé par un filtre
+SVG (`#au-liquide`, `feDisplacementMap`) qui se fige, or en fusion qui monte dans le
+verre avec le chargement (`--au-p`, `.au-liquide`), ondes de choc, trait de lumière,
+rayons qui tournent, lettres de MINOTOR qui montent de leur fente puis balayées d'or,
+compteur 000→100 et ligne en bas ; au repos le logo tourne doucement (et suit la
+souris), le reflet suit sa rotation. L'alpha du logo `#jd-seal` sert de masque
+(`--au-logo`, posé par un petit script juste après le préchargeur).
+`runBootSequence` le (re)lance ; `bootTerminer(fn)` déclenche la sortie quand l'intro
+a joué (2,4 s au moins) et que le chargement a filé à 100 % : éclair, onde, éclat,
+le logo plonge, et le site arrive en fondu (`body.au-arrivee` : barre, menu, vue ;
+opacité et glissement seulement) ; `fn` est appelé à cet instant (l'écran d'accès
+apparaît alors). Filet à 12 s. Aucun son. Mouvement réduit : un fondu.
+`base.mjs` attend que le préchargeur ait fini avant de rendre la page aux tests.
 **Écran d'accès** (`#login-overlay.au-acces`, `data-tab`) : à gauche la marque
 (accroche, trois points, courbe d'équité qui se trace, pastilles flottantes), à
 droite la carte de verre (onglets à pastille glissante, « Continuer avec Google »,
