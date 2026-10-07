@@ -149,7 +149,7 @@ match /prive/{uid} {
 - Le design actuel (style Vercel + verre façon macOS) est injecté dans
   `index.html` entre `<!--JD-V2-->…<!--/JD-V2-->` (CSS) et
   `<!--JD-V2-JS-->…<!--/JD-V2-JS-->` (JS).
-- **Sources** : `outils/design/` (`v2.css` … `v12.css`, `v2-body.js` … `v7.js`, `v10.js`, `v11.js`,
+- **Sources** : `outils/design/` (`v2.css` … `v13.css`, `v2-body.js` … `v7.js`, `v10.js`, `v11.js`,
   `v2-head.html`). Pour modifier le design : éditer ces fichiers puis lancer
   `python3 outils/design/injecte.py`, qui réécrit les deux blocs. Ne pas éditer
   ces blocs directement dans `index.html` (ils seraient écrasés).
@@ -367,6 +367,23 @@ est transparente, et un message vide (`tbl-empty`, `adm-vide`, `st-vide`) posé
 dans une carte n'a pas son propre cadre. Le filet ne touche pas aux enfants d'un
 parent arrondi qui les découpe (`overflow`). `coins.mjs` vérifie les deux.
 
+### Le carnet de trades et le graphique de la séance (`outils/design/v13.css`)
+
+Le carnet (`#tv-sec` sur la fiche, `.tvj-b` dans une séance) en verre liquide :
+tuiles de verre arrondies et espacées (bandeau du net, la première en vedette
+dorée ; trois cadrans ; les 12 mesures sur une seule plaque à filets fins ;
+P&L cumulé ; séances), libellés en casse de phrase, chiffres Geist alignés.
+Anneaux façon iOS (`tvDonut(segs, [valeur, légende])` : arcs arrondis séparés,
+chiffre au centre), barres du P&L en dégradé (identifiants uniques `tvCourbeN`).
+Le graphique de la séance (`.sg`) est une carte de verre ; unités et fuseaux en
+rail à lentille ; légende en pastilles ; Lightweight Charts sans logo
+(`attributionLogo:false`, attribution TradingView en lien dans le pied), police
+Geist, grille horizontale seule, axes sans filet, réticule d'or, pas de ligne
+du dernier prix. Bulles (`.tv-tip`, `.sg-tip`) en verre flouté. Sélecteurs
+`:is(#tv-sec,.tvj-b)` : les `.tv-g` des Statistiques et les tableaux de l'admin
+ne bougent pas. Sur mobile, la fiche (`#account-page-host .modal-body`) et le
+carnet d'une séance rendent de la largeur au graphique.
+
 ### Propfirms ← comparateur
 
 La page Propfirms (vue `sim`, catalogue `data.catalogue` propre à chaque membre)
@@ -417,6 +434,7 @@ node logos.mjs           # logos des firmes : cartes, barre défilante, menus, c
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
+node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

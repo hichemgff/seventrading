@@ -9212,6 +9212,208 @@ html.v2 .doc .jd-usd{display:inline-block}
 html.v2 .jd-usd::before{content:'$';position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
   font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
 html.v2 :is(#jd-v12,.jd-usd)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-left:24px!important}
+/* ═══ LE CARNET DE TRADES ET LE GRAPHIQUE DE LA SÉANCE, AU VERRE LIQUIDE ═══
+   Le carnet (#tv-sec sur la fiche, .tvj-b dans une séance) gardait l'ossature
+   du thème HUD : tuiles noires collées par des filets d'un pixel, libellés en
+   capitales, chiffres en machine à écrire. Ici, la matière du reste de la
+   maison : tuiles de verre arrondies et espacées, libellés en casse de
+   phrase, chiffres Geist alignés, couleurs d'état de la gamme v2. Le
+   graphique de la séance devient une carte de verre, ses commandes des rails
+   à lentille (comme Challenges / Financés / Live).
+   :is(#tv-sec,.tvj-b) pèse un identifiant : il passe devant v2-gen et v12
+   sans toucher aux .tv-g des Statistiques ni aux tableaux de l'admin. */
+
+/* ── L'en-tête du carnet ── */
+html.v2 #tv-sec .tv-hd{background:transparent!important;border-bottom:1px solid rgba(255,255,255,.06)!important;padding:18px 20px 16px!important;gap:14px!important}
+html.v2 #tv-sec .tv-hd h4{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;color:var(--v-ink)!important}
+html.v2 #tv-sec .tv-hd p{font-family:var(--v-sans)!important;font-size:13px!important;line-height:1.5!important;color:var(--v-body)!important;margin-top:4px!important;max-width:560px}
+html.v2 #tv-sec .tv-body{padding:18px 20px 20px!important}
+
+/* ── La matière des tuiles : un verre plus clair posé dans la carte ── */
+html.v2 :is(#tv-sec,.tvj-b) :is(.tv-net>div,.tv-c,.tv-chart,.tv-grid),
+html.v2 :is(#tv-sec,.tvj-b) .tv-seance:is(#jd-v13,div){
+  border:1px solid rgba(255,255,255,.075)!important;border-radius:16px!important;
+  background-color:rgba(255,255,255,.022)!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 46%,rgba(255,255,255,.02))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.02),0 10px 24px -18px rgba(0,0,0,.9)!important;
+  clip-path:none!important}
+
+/* ── Le bandeau du net : quatre tuiles, la première en vedette ── */
+html.v2 :is(#tv-sec,.tvj-b) .tv-net{gap:12px!important;background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:visible!important;margin-bottom:12px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net>div{padding:16px 18px!important;min-width:0}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net>div.gros{border-color:rgba(212,175,55,.24)!important;
+  background-image:radial-gradient(130% 120% at 0% 0%,rgba(212,175,55,.15),transparent 58%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 46%)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net b{font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net s{font-family:var(--v-sans)!important;font-size:23px!important;font-weight:600!important;line-height:1.15!important;
+  margin-top:8px!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net .gros s{font-size:32px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-net i{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important;margin-top:6px!important}
+
+/* ── Les trois cadrans ── */
+html.v2 :is(#tv-sec,.tvj-b) .tv-cad{gap:12px!important;margin-bottom:12px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c{padding:16px 18px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-t{font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:500!important;color:var(--v-body)!important;margin-bottom:12px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-f{gap:18px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-don{width:88px!important;height:88px!important;flex:0 0 88px!important;overflow:visible}
+html.v2 .tv-don-v{font-family:var(--v-sans);font-size:8.6px;font-weight:600;fill:var(--v-ink,#ededed);font-variant-numeric:tabular-nums}
+html.v2 .tv-don-l{font-family:var(--v-sans);font-size:4.4px;font-weight:500;fill:var(--v-mute,#737373)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r{align-items:center!important;gap:10px!important;padding:5px 0!important;font-family:var(--v-sans)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r span:is(#jd-v13,span){font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-body)!important;
+  display:inline-flex;align-items:center;gap:8px}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r span::before{content:'';flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--v-mute)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r span.pos::before{background:var(--v-green);box-shadow:0 0 8px rgba(47,203,110,.5)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r span.neg::before{background:var(--v-red);box-shadow:0 0 8px rgba(242,85,90,.5)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r span.or::before{background:var(--v-gold);box-shadow:0 0 8px rgba(212,175,55,.5)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r em{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) .tv-c-r b{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;min-width:64px;font-variant-numeric:tabular-nums}
+/* Gain moyen contre perte moyenne : deux jauges en pilule. */
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo{gap:12px!important;margin-top:4px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-r{gap:10px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-k{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-body)!important;width:46px!important;flex:0 0 46px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-b{height:8px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-b i{border-radius:999px}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-b i.g{background:linear-gradient(90deg,rgba(47,203,110,.45),#3EE07F)!important;box-shadow:0 0 10px rgba(47,203,110,.35)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-b i.p{background:linear-gradient(90deg,rgba(242,85,90,.45),#FF6B70)!important;box-shadow:0 0 10px rgba(242,85,90,.35)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo-v{font-family:var(--v-sans)!important;font-size:13.5px!important;font-weight:600;width:70px!important;flex:0 0 70px!important;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo .tv-c-l{font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-body)!important;line-height:1.9!important;
+  margin-top:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-duo .tv-c-l em{font-family:var(--v-sans)!important;font-weight:600;color:var(--v-ink);font-variant-numeric:tabular-nums}
+
+/* ── Les douze mesures : une seule plaque de verre, des cellules à filets fins ── */
+html.v2 :is(#tv-sec,.tvj-b) .tv-grid{gap:0!important;overflow:hidden!important;margin-bottom:12px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-g:is(#jd-v13,div){background:transparent!important;border:0!important;border-radius:0!important;padding:14px 16px!important;
+  box-shadow:1px 0 0 rgba(255,255,255,.06),0 1px 0 rgba(255,255,255,.06)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-g b{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-g s{font-family:var(--v-sans)!important;font-size:18px!important;font-weight:600!important;margin-top:6px!important;
+  color:var(--v-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ── Le P&L cumulé ── */
+html.v2 :is(#tv-sec,.tvj-b) .tv-chart{padding:16px 18px 12px!important;margin-bottom:12px!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-chart-h{margin-bottom:12px!important;align-items:center!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-chart-h b{font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-chart-h span{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) .tv-plot-y span{font-family:var(--v-sans)!important;font-size:11px!important;color:var(--v-mute)!important;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) .tv-bar{transition:opacity .15s,filter .15s}
+html.v2 :is(#tv-sec,.tvj-b) .tv-bar:hover{opacity:1;filter:brightness(1.35) drop-shadow(0 0 4px rgba(255,255,255,.25))}
+
+/* ── Les séances du carnet ── */
+html.v2 :is(#tv-sec,.tvj-b) .tv-seance:is(#jd-v13,div){margin-bottom:10px!important;overflow:hidden!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-h{padding:13px 16px!important;gap:12px!important;transition:background .15s}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-h:hover{background:rgba(255,255,255,.03)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-d{font-family:var(--v-sans)!important;font-size:14px!important;font-weight:600!important;color:var(--v-ink)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-d::first-letter{text-transform:uppercase}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-n{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-p{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) .tv-s-b{border-top:1px solid rgba(255,255,255,.06)}
+
+/* ── Le tableau des trades ── */
+html.v2 :is(#tv-sec,.tvj-b) table.tv-t{font-family:var(--v-sans)!important;font-size:13px!important;font-variant-numeric:tabular-nums}
+html.v2 :is(#tv-sec,.tvj-b) table.tv-t th{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:500!important;color:var(--v-mute)!important;
+  background:rgba(255,255,255,.015)!important;border-top:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;padding:10px 14px!important}
+html.v2 :is(#tv-sec,.tvj-b) table.tv-t td{padding:10px 14px!important;border-bottom:1px solid rgba(255,255,255,.045)!important;color:var(--v-ink)}
+html.v2 :is(#tv-sec,.tvj-b) table.tv-t tr:hover td{background:rgba(255,255,255,.028)!important}
+html.v2 :is(#tv-sec,.tvj-b) table.tv-t td.tv-mu,html.v2 :is(#tv-sec,.tvj-b) table.tv-t .tv-mu{color:var(--v-mute)!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-sens:is(#jd-v13,span){font-family:var(--v-sans)!important;font-size:11.5px!important;font-weight:600!important;
+  padding:3px 10px!important;border-radius:999px!important;border:0!important}
+html.v2 :is(#tv-sec,.tvj-b) .tv-sens.L{color:var(--v-green)!important;background:rgba(47,203,110,.13)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.22)}
+html.v2 :is(#tv-sec,.tvj-b) .tv-sens.S{color:var(--v-red)!important;background:rgba(242,85,90,.13)!important;box-shadow:inset 0 0 0 1px rgba(242,85,90,.22)}
+
+/* ── La bulle des barres du P&L : du verre qui floute ── */
+html.v2 .tv-tip:is(#jd-v13,div){border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;padding:11px 13px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,16,18,.72)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 36px -14px rgba(0,0,0,.9)!important;font-family:var(--v-sans)!important}
+html.v2 .tv-tip u{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:600;color:var(--v-ink)!important}
+html.v2 .tv-tip i{font-family:var(--v-sans)!important;font-size:12px!important;color:var(--v-body)!important}
+html.v2 .tv-tip b{font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+
+/* ── Le carnet d'une séance (dans sa carte) ── */
+html.v2 .tvj-b{padding:16px!important;border-top-color:rgba(255,255,255,.06)!important}
+html.v2 .tvj-f{font-family:var(--v-sans)!important}
+html.v2 .tvj-f label{font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 .tvj-f span{font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-mute)!important}
+
+/* ═══ Le graphique de la séance ═══ */
+html.v2 .sg:is(#jd-v13,div){margin:12px 0 14px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.075)!important;overflow:hidden;
+  background-color:rgba(255,255,255,.018)!important;
+  background-image:radial-gradient(90% 60% at 50% 0%,rgba(212,175,55,.05),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 30%,rgba(255,255,255,.015))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.02),0 14px 32px -20px rgba(0,0,0,.95)!important}
+html.v2 .sg-h{padding:14px 16px!important;gap:12px!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html.v2 .sg-h>b{font-family:var(--v-sans)!important;font-size:14.5px!important;font-weight:600!important;color:var(--v-ink)!important}
+html.v2 .sg-sym:is(#jd-v13,span){font-family:var(--v-sans)!important;font-size:12px!important;font-weight:600!important;color:var(--v-gold-lit)!important;
+  padding:4px 11px!important;border-radius:999px!important;background:rgba(212,175,55,.1)!important;border:0!important;
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.08)!important}
+/* Les unités de temps et les fuseaux : le rail de verre à lentille de la maison. */
+html.v2 .sg-tfs:is(#jd-v13,span){display:inline-flex;align-items:center;gap:2px!important;padding:3px!important;border-radius:999px!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.02)),rgba(14,14,16,.6)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+html.v2 .sg-tf:is(#jd-v13,button){font-family:var(--v-sans)!important;font-size:12.5px!important;font-weight:500!important;color:var(--v-body)!important;
+  height:26px;padding:0 12px!important;border-radius:999px!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  transition:background .15s,color .15s,box-shadow .15s}
+html.v2 .sg-tf:is(#jd-v13,button):hover{color:var(--v-ink)!important;background:rgba(255,255,255,.05)!important}
+html.v2 .sg-tf.on:is(#jd-v13,button){color:var(--v-ink)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 10px -3px rgba(0,0,0,.75)!important}
+html.v2 .sg-etat{font-family:var(--v-sans)!important;font-size:12.5px!important}
+html.v2 .sg-zone{background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.04))}
+/* La bulle du trade survolé. */
+html.v2 .sg-tip:is(#jd-v13,div){border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;padding:11px 13px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,16,18,.74)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 36px -14px rgba(0,0,0,.9)!important;
+  font-family:var(--v-sans)!important;font-size:13px!important;color:var(--v-ink)!important}
+html.v2 .sg-tip b{font-weight:600}
+html.v2 .sg-tip span{font-family:var(--v-sans)!important;font-weight:600;font-variant-numeric:tabular-nums}
+html.v2 .sg-tip em{font-size:12px!important;color:var(--v-body)!important;font-variant-numeric:tabular-nums}
+/* Le pied : le fuseau du relevé, la légende en pastilles, l'attribution. */
+html.v2 .sg-pied{padding:12px 16px!important;gap:10px 14px!important;border-top:1px solid rgba(255,255,255,.06)!important;
+  font-family:var(--v-sans)!important;font-size:12.5px!important;color:var(--v-body)!important}
+html.v2 .sg-legs{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+html.v2 .sg-leg{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-size:12px;color:var(--v-body)}
+html.v2 .sg-leg i{display:block;width:0;height:0}
+html.v2 .sg-leg i.a{border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #4C8DFF}
+html.v2 .sg-leg i.v{border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #F2555A}
+html.v2 .sg-leg i.g,html.v2 .sg-leg i.p{width:16px;height:3px;border-radius:2px;background:#2FCB6E}
+html.v2 .sg-leg i.p{background:#F2555A}
+html.v2 .sg-pied em{font-style:normal;font-size:12px;color:var(--v-mute);flex:1 1 260px;text-align:right}
+html.v2 .sg-pied em a{color:var(--v-body);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
+html.v2 .sg-pied em a:hover{color:var(--v-gold-lit);border-bottom-color:rgba(233,199,95,.5)}
+
+/* ── Petits écrans ── */
+html.v2 :is(#tv-sec,.tvj-b) :is(.tv-net,.tv-cad,.tv-grid)>*{min-width:0}
+html.v2 .sg-tf:is(#jd-v13,button){white-space:nowrap;flex:0 0 auto}
+html.v2 .sg-tfs:is(#jd-v13,span){max-width:100%}
+@media (max-width:1100px){
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net>.gros{grid-column:1/-1}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-cad{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (max-width:620px){
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net>div:last-child{grid-column:1/-1}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-cad{grid-template-columns:minmax(0,1fr)!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-c-f{gap:14px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-don{width:76px!important;height:76px!important;flex:0 0 76px!important}
+  html.v2 .sg-pied>span:first-child{flex:1 1 100%}
+  /* Le graphique vit trois boîtes plus bas (fiche → séance → carnet) : on lui rend la largeur. */
+  html.v2 #account-page-host .modal-body{padding-left:16px!important;padding-right:16px!important}
+  html.v2 .tvj-b{padding:12px 8px!important}
+  html.v2 .sg-tf:is(#jd-v13,button){padding:0 9px!important;font-size:12px!important}
+  html.v2 #tv-sec .tv-hd{padding:16px!important}
+  html.v2 #tv-sec .tv-body{padding:14px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net{gap:10px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net>div{padding:14px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net s{font-size:19px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-net .gros s{font-size:28px!important}
+  html.v2 :is(#tv-sec,.tvj-b) .tv-s-h{flex-wrap:wrap;row-gap:4px!important}
+  html.v2 .sg-pied em{text-align:left}
+}
 
 </style>
 <script>
@@ -29585,26 +29787,34 @@ function tvCls(v){return v>0?'pos':(v<0?'neg':'tv-mu')}
 /* L'anneau ne porte plus rien : ni chiffre, ni mot. Il montre une part, les
    lignes en face la disent. Un libellé au centre d'un cercle de 74 pixels
    n'était de toute façon lisible qu'en le cherchant. */
-function tvDonut(segs){
+/* Un anneau façon iOS : des arcs aux bouts arrondis, séparés d'un fin jour,
+   et au centre le chiffre qui compte (centre = [valeur, légende]). */
+function tvDonut(segs,centre){
   const tot=segs.reduce(function(s,x){return s+x.v},0)||1;
+  const vus=segs.filter(function(x){return x.v>0}).length;
+  // Le jour entre deux arcs doit couvrir les deux bouts arrondis (l'épaisseur du trait).
+  const jour=vus>1?5:0;
   var off=25, arcs='';
   segs.forEach(function(x){
     const p=x.v/tot*100;
     if(p<=0)return;
-    arcs+='<circle cx="20" cy="20" r="15.9155" fill="none" stroke="'+x.col+'" stroke-width="4.6" '
-      +'stroke-dasharray="'+p.toFixed(2)+' '+(100-p).toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'"/>';
+    const l=Math.max(.01,p-jour);
+    arcs+='<circle cx="20" cy="20" r="15.9155" fill="none" stroke="'+x.col+'" stroke-width="3.6" stroke-linecap="'+(vus>1?'round':'butt')+'" '
+      +'stroke-dasharray="'+l.toFixed(2)+' '+(100-l).toFixed(2)+'" stroke-dashoffset="'+(off-jour/2).toFixed(2)+'"/>';
     off-=p;
   });
   return '<svg class="tv-don" viewBox="0 0 40 40" aria-hidden="true">'
-    +'<circle cx="20" cy="20" r="15.9155" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4.6"/>'
+    +'<circle cx="20" cy="20" r="15.9155" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="3.6"/>'
     +arcs
-
+    +(centre?'<text class="tv-don-v" x="20" y="20.6" text-anchor="middle">'+esc(centre[0])+'</text>'
+      +'<text class="tv-don-l" x="20" y="26.4" text-anchor="middle">'+esc(centre[1])+'</text>':'')
     +'</svg>';
 }
 /* Le graphique de Tradovate, refait aux couleurs de la maison : une barre
    par trade, partant de zéro. Les étiquettes de l'axe restent du HTML —
    l'SVG est étiré en largeur pour occuper toute la place, ce qui déformerait
    n'importe quel texte placé dedans. */
+var tvCourbeN=0;
 function tvCourbe(trades,taux,titre,val){
   if(!trades.length)return '';
   var cum=0;
@@ -29619,14 +29829,18 @@ function tvCourbe(trades,taux,titre,val){
   const H=150, W=1000;
   const y=function(v){return H-((v-min)/etendue)*H};
   const pas=W/vals.length, larg=Math.max(1,Math.min(26,pas*0.62)), z=y(0);
+  // Un dégradé par graphique (identifiants uniques : un SVG replié ne doit pas
+  // priver les autres de leurs couleurs).
+  const gid='tvg'+(++tvCourbeN);
+  const defs='<defs><linearGradient id="'+gid+'u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3EE07F"/><stop offset="1" stop-color="#2FCB6E" stop-opacity=".38"/></linearGradient>'
+    +'<linearGradient id="'+gid+'d" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF6B70"/><stop offset="1" stop-color="#F2555A" stop-opacity=".38"/></linearGradient></defs>';
   var barres='';
   pts.forEach(function(p){
     const yy=y(p.cum), h=Math.max(1,Math.abs(yy-z));
     // La barre porte de quoi renseigner l'infobulle : on n'a pas besoin de
     // retrouver le trade, il est deja la.
     barres+='<rect class="tv-bar" x="'+(p.i*pas+(pas-larg)/2).toFixed(2)+'" y="'+Math.min(yy,z).toFixed(2)
-      +'" width="'+larg.toFixed(2)+'" height="'+h.toFixed(2)+'" fill="'+(p.cum>=0?'#22C55E':'#E5484D')
-      +'" opacity="'+(p.cum>=0?0.82:0.78)+'"'
+      +'" width="'+larg.toFixed(2)+'" height="'+h.toFixed(2)+'" fill="url(#'+gid+(p.cum>=0?'u':'d')+')"'
       +' data-n="'+(p.i+1)+'" data-h="'+esc(p.t.t0.slice(0,8))+' → '+esc(p.t.t1.slice(0,8))+'"'
       +' data-s="'+(p.t.sens==='L'?'LONG':'SHORT')+'" data-q="'+p.t.qty+'"'
       +' data-net="'+p.net.toFixed(2)+'" data-cum="'+p.cum.toFixed(2)+'"'
@@ -29637,15 +29851,15 @@ function tvCourbe(trades,taux,titre,val){
   for(var k=0;k<=4;k++){
     const v=min+etendue*k/4, yy=y(v);
     grilles+='<line x1="0" x2="'+W+'" y1="'+yy.toFixed(2)+'" y2="'+yy.toFixed(2)
-      +'" stroke="rgba(212,175,55,'+(Math.abs(v)<1e-9?'0.35':'0.09')+')" stroke-width="1"/>';
+      +'" stroke="rgba(255,255,255,'+(Math.abs(v)<1e-9?'0.2':'0.05')+')" stroke-width="1" vector-effect="non-scaling-stroke"/>';
     etiq+='<span style="top:'+(yy/H*100).toFixed(2)+'%">'+tvUsd(v,0)+'</span>';
   }
   if(min<0&&max>0)grilles+='<line x1="0" x2="'+W+'" y1="'+z.toFixed(2)+'" y2="'+z.toFixed(2)
-    +'" stroke="rgba(212,175,55,0.45)" stroke-width="1"/>';
+    +'" stroke="rgba(255,255,255,0.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
   return '<div class="tv-chart-h"><b>'+esc(titre)+'</b><span class="'+tvCls(vals[vals.length-1])+'">'
       +esc(val||'')+'</span></div>'
     +'<div class="tv-plot"><div class="tv-plot-y">'+etiq+'</div>'
-    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+grilles+barres+'</svg></div>';
+    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+defs+grilles+barres+'</svg></div>';
 }
 /* Le prix contre le temps : à quelle heure et à quel niveau chaque trade
    est entré et sorti, relié par une ligne verte ou rouge selon son résultat.
@@ -29808,14 +30022,14 @@ function tvCadrans(R){
   const ech=Math.max(R.moyG,Math.abs(R.moyP))||1;
   return '<div class="tv-cad">'
     +'<div class="tv-c"><div class="tv-c-t">Réussite</div><div class="tv-c-f">'
-      +tvDonut([{v:R.g,col:'#22C55E'},{v:R.be,col:'#D4AF37'},{v:R.p,col:'#E5484D'}])
+      +tvDonut([{v:R.g,col:'#2FCB6E'},{v:R.be,col:'#D4AF37'},{v:R.p,col:'#F2555A'}],[Math.round(R.tauxG)+' %','gagnés'])
       +'<div class="tv-c-l">'
         +tvLigne('Gagnés',R.g,tvPct(R.tauxG),'pos')
         +tvLigne('Breakeven',R.be,tvPct(R.tauxBE),'or')
         +tvLigne('Perdus',R.p,tvPct(R.tauxP),'neg')
       +'</div></div></div>'
     +'<div class="tv-c"><div class="tv-c-t">Sens des positions</div><div class="tv-c-f">'
-      +tvDonut([{v:R.longs,col:'#22C55E'},{v:R.shorts,col:'#E5484D'}])
+      +tvDonut([{v:R.longs,col:'#2FCB6E'},{v:R.shorts,col:'#F2555A'}],R.longs>=R.shorts?[Math.round(R.pcLong)+' %','long']:[Math.round(R.pcShort)+' %','short'])
       +'<div class="tv-c-l">'
         +tvLigne('Long',R.longs,tvPct(R.pcLong),'pos')
         +tvLigne('Short',R.shorts,tvPct(R.pcShort),'neg')
@@ -29862,7 +30076,7 @@ function tvRendre(){
   act.innerHTML=
     '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
     +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
-    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" title="Réécrire le P&amp;L des séances depuis les trades">↻ Réappliquer aux séances</button>'
+    +(T.length?'<button class="tv-b" onclick="tvReappliquer()" data-tip="Réécrire le P&amp;L des séances depuis les trades">↻ Réappliquer aux séances</button>'
       +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
   if(!T.length){
     host.innerHTML='<div class="tv-vide" id="tv-zone">'
@@ -30075,7 +30289,9 @@ function sgBlocHTML(i,iso,l){
     +'</div>'
     +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
     +'<div class="sg-pied"><span>Heure du relevé Tradovate</span><span class="sg-tfs sg-fus" role="group" aria-label="Fuseau du relevé">'+sgFuseauxHTML()+'</span>'
-      +'<em>Axe en heure de Paris · ▲ achat ▼ vente · ligne verte : trade gagnant, rouge : perdant · contrat continu '+esc(syms.join(', ')||'—')+'</em></div>'
+      +'<span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
+        +'<span class="sg-leg"><i class="g"></i>Gagnant</span><span class="sg-leg"><i class="p"></i>Perdant</span></span>'
+      +'<em>Heure de Paris · contrat continu '+esc(syms.join(', ')||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></em></div>'
   +'</div>';
 }
 function sgUnite(cle,tf){
@@ -30140,14 +30356,20 @@ async function sgMonter(el,force){
   const LC=window.LightweightCharts;
   // L'axe se lit en heure de Paris : on décale les instants du fuseau.
   const off=sgDecalage(de*1000), pas=(SG_TF.find(function(x){return x[0]===D.tf})||[0,{'2m':120,'30m':1800}[D.tf]||300])[1];
+  // Aux couleurs de la maison : fond de verre (transparent), Geist, grille à peine
+  // tracée, axes sans filet, réticule d'or. L'attribution TradingView est dans le pied.
   const chart=LC.createChart(hote,{autoSize:true,
-    layout:{background:{type:'solid',color:'transparent'},textColor:'#a1a1a1',fontFamily:"'Geist Mono',ui-monospace,monospace",fontSize:11},
-    grid:{vertLines:{color:'rgba(255,255,255,.04)'},horzLines:{color:'rgba(255,255,255,.04)'}},
-    rightPriceScale:{borderColor:'rgba(255,255,255,.1)'},
-    timeScale:{borderColor:'rgba(255,255,255,.1)',timeVisible:true,secondsVisible:false,rightOffset:4},
-    crosshair:{mode:0},localization:{locale:'fr-FR'}});
-  const s=chart.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderUpColor:'#2FCB6E',borderDownColor:'#F2555A',
-    wickUpColor:'rgba(47,203,110,.8)',wickDownColor:'rgba(242,85,90,.8)',priceFormat:{type:'price',precision:2,minMove:.25}});
+    layout:{background:{type:'solid',color:'transparent'},textColor:'#8f8f8f',fontFamily:"'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif",fontSize:11.5,attributionLogo:false},
+    grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.045)'}},
+    rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.08}},
+    timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:4,barSpacing:9},
+    crosshair:{mode:0,
+      vertLine:{color:'rgba(233,199,95,.45)',width:1,style:3,labelBackgroundColor:'#2a2418'},
+      horzLine:{color:'rgba(233,199,95,.45)',width:1,style:3,labelBackgroundColor:'#2a2418'}},
+    localization:{locale:'fr-FR'}});
+  const s=chart.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderVisible:false,
+    wickUpColor:'rgba(47,203,110,.75)',wickDownColor:'rgba(242,85,90,.75)',priceLineVisible:false,lastValueVisible:false,
+    priceFormat:{type:'price',precision:2,minMove:.25}});
   s.setData(D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}}));
   const prim=sgTradesPrimitive(T,D.bougies.map(function(b){return b[0]+off}),pas,off);
   s.attachPrimitive(prim);
