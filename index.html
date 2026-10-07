@@ -9216,6 +9216,10 @@ html.v2 :is(#jd-v12,.jd-usd)>input.cell-in:not([type=checkbox]):not([type=radio]
 html.v2 .pay-frais{white-space:nowrap;font-variant-numeric:tabular-nums}
 html.v2 .pay-frais small{margin-left:5px;font-size:11px;color:var(--v-mute,#8a8a8a)!important}
 html.v2 .pay-frais.vide{color:var(--v-mute,#8a8a8a)}
+/* Un demandé calculé par le comparateur : un petit « auto » doré, modifiable. */
+html.v2 .jd-usd.auto::after{content:'auto';position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;
+  font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#E9C75F;opacity:.75}
+html.v2 :is(#jd-v12,.jd-usd.auto)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-right:40px!important}
 /* ═══ LE CARNET DE TRADES ET LE GRAPHIQUE DE LA SÉANCE, AU VERRE LIQUIDE ═══
    Le carnet (#tv-sec sur la fiche, .tvj-b dans une séance) gardait l'ossature
    du thème HUD : tuiles noires collées par des filets d'un pixel, libellés en
@@ -12518,7 +12522,7 @@ function cptaPayoutSync(data,nom,o,cle,montant,date,split,lib){
   row.date=date||todayISO();
   row.propfirm=a.propFirm||'';
   row.account=nomCompte(a);
-  row.brut=Math.round(montant*100)/100;
+  row.brut=Math.round(montant*100)/100;delete row.brutAuto;
   if(!row.recuSaisi)row.amount=payoutNet(montant,split);
   row.comment=lib+(row.recuSaisi?'':' · split '+split+' %');
 }
@@ -12557,6 +12561,21 @@ function cptaDelier(L){
   if(!payoutsListe(L.pd).length){delete L.a.payoutSorti;delete L.a.payoutAt}
 }
 function cptaBrut(net,split){return Math.round((Number(net)||0)*10000/(Number(split)||100))/100}
+/* Le demandé d'une ligne, d'après le profit split du comparateur (formule du
+   compte, sinon la firme ; « 100 % puis 90/10 » selon le rang du payout). */
+function cptaBrutEstime(data,row){
+  const net=Number(row.amount)||0;if(!(net>0))return 0;
+  const C=cptaCompteDe(data,row.account),a=C?C.a:{propFirm:row.propfirm||''};
+  const cle=String(row.account||'').trim().toLowerCase(),d=String(row.date||'');
+  const rang=cle?(data.accounting.payouts||[]).filter(function(r){return r!==row&&String(r.account||'').trim().toLowerCase()===cle&&String(r.date||'')<d}).length:0;
+  return cptaBrut(net,splitDefaut(a,rang));
+}
+// Un demandé calculé (`brutAuto`) suit le reçu ; un demandé saisi n'est jamais touché.
+function cptaBrutAuto(data,row){
+  if(Number(row.brut)>0&&!row.brutAuto)return;
+  const e=cptaBrutEstime(data,row);
+  if(e>0){row.brut=e;row.brutAuto=true}else{delete row.brut;delete row.brutAuto}
+}
 // geste : la ligne vient d'être modifiée par le trader (sinon : rattrapage au chargement).
 function cptaLigneVersCompte(data,row,geste){
   const C=cptaCompteDe(data,row.account),L=cptaLienDe(data,row.id),net=Number(row.amount)||0,brut=Number(row.brut)||0;
@@ -12588,6 +12607,7 @@ function cptaLigneVersCompte(data,row,geste){
 function cptaVersComptes(data){
   const P=ensureAccountingShape(data).accounting.payouts||[],av=JSON.stringify([data.accounts||{},P]);
   P.forEach(function(r){cptaLigneVersCompte(data,r,false)});
+  P.forEach(function(r){if(!(Number(r.brut)>0))cptaBrutAuto(data,r)});
   return JSON.stringify([data.accounts||{},P])!==av;
 }
 function isoSaisie(v){
@@ -21922,7 +21942,9 @@ function editRow(kind,id,field,value,el){
             :(field==='validated'||field==='paidOut')?!!value:value;
   // Le reçu saisi à la main (frais déduits) n'est plus recalculé depuis le compte.
   if(kind==='pay'&&field==='amount')row.recuSaisi=true;
-  if(kind==='pay'&&field==='brut'&&!(row.brut>0))delete row.brut;
+  // Le demandé : saisi, il est gardé ; effacé, l'estimation du comparateur revient.
+  if(kind==='pay'&&field==='brut'){if(row.brut>0)delete row.brutAuto;else{delete row.brut;delete row.brutAuto}}
+  if(kind==='pay'&&field!=='comment')cptaBrutAuto(getUserData(),row);
   // Un payout du registre qui nomme un compte financé sort de son solde (le demandé).
   if(kind==='pay'&&(field==='amount'||field==='brut'||field==='account'||field==='date'))cptaLigneVersCompte(getUserData(),row,true);
   persist();
@@ -21979,7 +22001,7 @@ function expensesTableHTML(list,total,emptyMsg){
    le reçu ; le compte financé perd le demandé. Les frais = demandé − reçu. */
 function payoutsTableHTML(list,total,emptyMsg){
   const data=getUserData()||{};
-  const estime=function(r){const C=cptaCompteDe(data,r.account),n=Number(r.amount)||0;return C&&n>0?cptaBrut(n,splitDefaut(C.a,0)):0};
+  const estime=function(r){return data.accounting?cptaBrutEstime(data,r):0};
   // Le total demandé : ce qui sort des comptes (saisi, sinon estimé : « ≈ »).
   let approx=false;
   const demande=list.reduce(function(s,r){const b=Number(r.brut)||0;if(b>0)return s+b;const e=estime(r);approx=true;return s+(e||Number(r.amount)||0)},0);
@@ -21994,7 +22016,7 @@ function payoutsTableHTML(list,total,emptyMsg){
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
-      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.brut)>0?Number(r.brut):''}" placeholder="${e?'≈ '+e:'—'}" onchange="editRow('pay','${r.id}','brut',this.value,this)" aria-label="Montant demandé"/></span></td>
+      <td><span class="jd-usd${r.brutAuto?' auto':''}"${r.brutAuto?' data-tip="Calculé avec le profit split du comparateur — modifie-le si le montant réel diffère"':''}><input class="cell-in num" type="number" step="0.01" value="${Number(r.brut)>0?Number(r.brut):''}" placeholder="${e?'≈ '+e:'—'}" onchange="editRow('pay','${r.id}','brut',this.value,this)" aria-label="Montant demandé"/></span></td>
       <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)" aria-label="Montant reçu"/></span></td>
       <td class="num">${frais(r)}</td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>

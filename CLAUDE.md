@@ -89,8 +89,10 @@ Propfirms (les prix viennent du comparateur).
   retrait `manuel` lié par `cpta`. Le registre a deux montants : **Demandé**
   (`row.brut`, ce qui sort du compte, frais non déduits) et **Reçu** (`row.amount`,
   ce qui arrive vraiment : la comptabilité ne compte que lui) ; colonne **Frais** =
-  demandé − reçu. Sans demandé saisi, le compte perd reçu ÷ split (estimation
-  « ≈ » en grisé). Un reçu saisi à la main (`recuSaisi`) n'est plus recalculé depuis
+  demandé − reçu. Sans demandé saisi, il est **rempli d'après le profit split du
+  comparateur** (`cptaBrutEstime`, `brutAuto`, petit « auto » doré et bulle) : il suit
+  le reçu, le compte et la date ; un demandé tapé par le trader n'est plus jamais
+  touché, l'effacer fait revenir l'estimation. Un reçu saisi à la main (`recuSaisi`) n'est plus recalculé depuis
   le compte. Modifier/vider/supprimer la ligne ou changer de compte met le compte à
   jour (`cptaDelier`). Au chargement, `cptaVersComptes` rattrape les lignes
   d'autrefois (relie un payout du compte équivalent plutôt que de doubler, ne défait
