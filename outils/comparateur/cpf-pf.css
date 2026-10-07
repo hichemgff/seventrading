@@ -51,10 +51,10 @@ html.v2 .pf2-logo.img img{width:100%;height:100%;object-fit:contain;padding:7px;
 .jd-flogo.ml{margin-right:6px}
 .jd-fin{display:flex;align-items:center;gap:6px}
 .jd-fin .cell-in{flex:1;min-width:0}
-/* Dans les registres (dépenses, payouts), le logo se tient à la hauteur du champ. */
-.tbl .jd-fin{gap:9px}
-.tbl .jd-fin .jd-flogo,.tbl .jd-fin .jd-flogo.sm{width:28px;height:28px;border-radius:8px;vertical-align:middle}
-.tbl .jd-fin .jd-flogo img{padding:3px}
+/* Dans les tableaux (registres, synthèse par prop firm…), le logo se voit : 28 px. */
+.tbl .jd-fin,.tbl .jd-fnom{gap:10px}
+.tbl .jd-flogo,.tbl .jd-flogo.sm{width:28px;height:28px;border-radius:8px;vertical-align:middle}
+.tbl .jd-flogo img{padding:3px}
 .goal-split-row .jd-fnom,.st-c-h .jd-fnom{gap:6px}
 .sv-clubs span.logo{background:#0d0d0f!important;overflow:hidden}
 .sv-clubs span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
