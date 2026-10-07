@@ -106,3 +106,57 @@ html.v2 .kpi-grid.fc-kpi:is(#jd-v12,.fc-kpi){background:none!important;backgroun
   border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
 html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.settings-section,.st-c,.cal-wrap,.mr-wrap,.fc-surf,.tv-sec,.cr-liste,.st-j,.st-note-j,.mur-c,.sim-tot)
   :is(div.tbl-empty,.adm-vide,.st-vide):is(#jd-v12,div){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+
+/* Un cadre sans contenu ne s'affiche pas (barre d'import Notion des autres membres). */
+html.v2 .import-bar:empty{display:none!important}
+/* Les petits éléments (pastilles, onglets, petits boutons) : pilule s'ils sont plats, coins doux sinon. */
+html.v2 .jd-arr.jd-arr-s{border-radius:8px!important}
+html.v2 .jd-arr.jd-arr-pil{border-radius:999px!important}
+html.v2 .jd-arr-nc{clip-path:none!important}
+/* Les barres gains / pertes des Statistiques : une pilule et son remplissage. */
+html.v2 .st-bar,html.v2 .st-bar i{border-radius:999px!important}
+html.v2 .st-bar.jd-arr{border-radius:999px!important}
+/* Les champs des registres (dépenses, payouts…) : la même matière que les autres champs,
+   creusée dans le verre, coins de 10 px — plus des cases plates de l'ancien tableur. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]){height:34px!important;min-height:34px;border-radius:10px!important;
+  border:1px solid rgba(255,255,255,.1)!important;background-color:rgba(12,12,14,.7)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.5)!important;padding-left:12px!important;padding-right:12px!important;transition:border-color .15s}
+/* Date et nombre gardent leurs images (calendrier doré, flèches) ; les autres ont le dégradé creusé. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=number]){background-image:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+/* Au téléphone, le registre défile de côté : chaque champ garde une largeur lisible. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]){min-width:120px}
+html.v2 :is(#jd-v12,.tbl) input.cell-in[type=date]{min-width:150px}
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):hover{border-color:rgba(255,255,255,.18)!important}
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):focus{border-color:var(--v-gold,#D4AF37)!important;outline:none}
+/* Les pastilles de l'ancien thème, en biseau ou à angles vifs, dont la classe est réécrite
+   par le code (le filet de v12.js ne les reverrait pas) : arrondies une fois pour toutes. */
+html.v2 .dc-n{clip-path:none!important;border-radius:8px!important}
+html.v2 .dc-sum em{clip-path:none!important;border-radius:999px!important}
+html.v2 :is(.rd-tag,.per-now-tag){clip-path:none!important;border-radius:999px!important}
+html.v2 .day-status-group{border-radius:12px!important}
+html.v2 :is(.day-st-btn,.day-status-btn){border-radius:8px!important}
+
+/* ═══ Les chevrons de repli : une pastille de verre liquide et un chevron fin qui pivote
+   avec un petit rebond ; au survol de la ligne, la pastille s'éclaire d'or. ═══ */
+html.v2 :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){position:relative;display:inline-flex!important;flex:0 0 22px;width:22px;height:22px;
+  border-radius:50%!important;font-size:0!important;line-height:0;color:transparent!important;vertical-align:middle;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.13),0 4px 12px -4px rgba(0,0,0,.7)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),scale .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s!important}
+html.v2 :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev)::before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-5px 0 0 -3.5px;
+  border-right:1.6px solid rgba(237,237,237,.85);border-bottom:1.6px solid rgba(237,237,237,.85);border-radius:0 0 1.5px 0;transform:rotate(45deg);transition:border-color .2s}
+html.v2 :hover>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){scale:1.08;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.24),transparent 55%),linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.05)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45),0 0 14px -2px rgba(212,175,55,.45),0 4px 12px -4px rgba(0,0,0,.7)!important}
+html.v2 :hover>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev)::before{border-color:#F3DC8A}
+html.v2 :active>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){scale:.9}
+/* Le chevron montre en bas quand c'est ouvert, à droite quand c'est replié. */
+html.v2 .drisk-chev{transform:rotate(-90deg)}
+html.v2 .drisk.open .drisk-chev{transform:rotate(0)}
+html.v2-calme :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){transition:none!important}
+/* Celui du menu du compte, dans la barre du haut : la même pastille, en plus petit. */
+html.v2 .hud-moi-ch{width:20px!important;height:20px!important;padding:5px;box-sizing:border-box;border-radius:50%;stroke:rgba(237,237,237,.85)!important;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.13);transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .2s!important}
+html.v2 button.hud-stat:hover .hud-moi-ch{stroke:#F3DC8A!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45),0 0 12px -2px rgba(212,175,55,.45)}

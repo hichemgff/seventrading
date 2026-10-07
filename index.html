@@ -4122,21 +4122,10 @@ body.amb-haut{--amb:212,175,55;--amb2:220,190,90}
    toute la largeur du champ. Le survol redit les quatre proprietes pour
    la meme raison : n'en redire qu'une laisse les trois autres a la regle
    adverse. ─── */
-input[type=number][type=number][type=number]{
-  -moz-appearance:textfield;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
-  background-repeat:no-repeat!important;background-position:right 7px center!important;
-  background-size:12px 30px!important;
-  padding-right:26px!important;
-}
+/* Les champs nombre : sans fleches (choix de l'utilisateur). */
+input[type=number][type=number][type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;display:none}
-input[type=number][type=number][type=number]:hover{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
-  background-repeat:no-repeat!important;background-position:right 7px center!important;
-  background-size:12px 30px!important;
-  padding-right:26px!important;
-}
 /* Le champ date : l'icone du navigateur disparait, la notre prend sa place. */
 input[type=date]::-webkit-calendar-picker-indicator{opacity:0;display:none}
 input[type=date][type=date][type=date]{
@@ -8250,11 +8239,10 @@ html.v2 .section-title button[onclick="addAccount()"]:hover{color:#FFF1C4!import
 html.v2 .wiz-type{display:flex!important;width:100%}
 html.v2 .wiz-type .acc-seg-b{flex:1;height:34px;display:inline-flex!important;align-items:center;justify-content:center}
 
-/* Les champs de nombre et de date gardent leurs fleches et leur icone d'or,
-   posees par-dessus le verre du champ. */
-html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23D4AF37' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
-  background-position:right 9px center,0 0!important;background-size:12px 30px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:28px!important}
-html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='30' viewBox='0 0 12 30'%3E%3Cpath d='M2 11 L6 6.5 L10 11' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 19 L6 23.5 L10 19' fill='none' stroke='%23F3DC8A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+/* Les champs de date gardent leur icone d'or, posee par-dessus le verre du champ ;
+   les champs de nombre n'ont plus de fleches (choix de l'utilisateur). */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=number][type=number][type=number][type=number][type=number][type=number]{background-image:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat!important;
+  background-position:0 0!important;background-size:100% 100%!important;background-color:rgba(12,12,14,.7)!important;-moz-appearance:textfield;appearance:textfield}
 html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23D4AF37' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important;background-repeat:no-repeat,no-repeat!important;
   background-position:right 10px center,0 0!important;background-size:14px 14px,100% 100%!important;background-color:rgba(12,12,14,.7)!important;padding-right:30px!important}
 html.v2 :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay) input[type=date][type=date][type=date][type=date][type=date][type=date]:hover{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Crect x='1' y='2.5' width='12' height='10.5' rx='1' fill='none' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M1 5.6 H13' stroke='%23F3DC8A' stroke-width='1.2'/%3E%3Cpath d='M4.2 1 V3.6 M9.8 1 V3.6' stroke='%23F3DC8A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
@@ -9161,6 +9149,60 @@ html.v2 .kpi-grid.fc-kpi:is(#jd-v12,.fc-kpi){background:none!important;backgroun
   border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
 html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.settings-section,.st-c,.cal-wrap,.mr-wrap,.fc-surf,.tv-sec,.cr-liste,.st-j,.st-note-j,.mur-c,.sim-tot)
   :is(div.tbl-empty,.adm-vide,.st-vide):is(#jd-v12,div){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+
+/* Un cadre sans contenu ne s'affiche pas (barre d'import Notion des autres membres). */
+html.v2 .import-bar:empty{display:none!important}
+/* Les petits éléments (pastilles, onglets, petits boutons) : pilule s'ils sont plats, coins doux sinon. */
+html.v2 .jd-arr.jd-arr-s{border-radius:8px!important}
+html.v2 .jd-arr.jd-arr-pil{border-radius:999px!important}
+html.v2 .jd-arr-nc{clip-path:none!important}
+/* Les barres gains / pertes des Statistiques : une pilule et son remplissage. */
+html.v2 .st-bar,html.v2 .st-bar i{border-radius:999px!important}
+html.v2 .st-bar.jd-arr{border-radius:999px!important}
+/* Les champs des registres (dépenses, payouts…) : la même matière que les autres champs,
+   creusée dans le verre, coins de 10 px — plus des cases plates de l'ancien tableur. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]){height:34px!important;min-height:34px;border-radius:10px!important;
+  border:1px solid rgba(255,255,255,.1)!important;background-color:rgba(12,12,14,.7)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.5)!important;padding-left:12px!important;padding-right:12px!important;transition:border-color .15s}
+/* Date et nombre gardent leurs images (calendrier doré, flèches) ; les autres ont le dégradé creusé. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=number]){background-image:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.015))!important}
+/* Au téléphone, le registre défile de côté : chaque champ garde une largeur lisible. */
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]){min-width:120px}
+html.v2 :is(#jd-v12,.tbl) input.cell-in[type=date]{min-width:150px}
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):hover{border-color:rgba(255,255,255,.18)!important}
+html.v2 :is(#jd-v12,.tbl) input.cell-in:not([type=checkbox]):not([type=radio]):focus{border-color:var(--v-gold,#D4AF37)!important;outline:none}
+/* Les pastilles de l'ancien thème, en biseau ou à angles vifs, dont la classe est réécrite
+   par le code (le filet de v12.js ne les reverrait pas) : arrondies une fois pour toutes. */
+html.v2 .dc-n{clip-path:none!important;border-radius:8px!important}
+html.v2 .dc-sum em{clip-path:none!important;border-radius:999px!important}
+html.v2 :is(.rd-tag,.per-now-tag){clip-path:none!important;border-radius:999px!important}
+html.v2 .day-status-group{border-radius:12px!important}
+html.v2 :is(.day-st-btn,.day-status-btn){border-radius:8px!important}
+
+/* ═══ Les chevrons de repli : une pastille de verre liquide et un chevron fin qui pivote
+   avec un petit rebond ; au survol de la ligne, la pastille s'éclaire d'or. ═══ */
+html.v2 :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){position:relative;display:inline-flex!important;flex:0 0 22px;width:22px;height:22px;
+  border-radius:50%!important;font-size:0!important;line-height:0;color:transparent!important;vertical-align:middle;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.13),0 4px 12px -4px rgba(0,0,0,.7)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),scale .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s!important}
+html.v2 :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev)::before{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-5px 0 0 -3.5px;
+  border-right:1.6px solid rgba(237,237,237,.85);border-bottom:1.6px solid rgba(237,237,237,.85);border-radius:0 0 1.5px 0;transform:rotate(45deg);transition:border-color .2s}
+html.v2 :hover>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){scale:1.08;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.24),transparent 55%),linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.05)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45),0 0 14px -2px rgba(212,175,55,.45),0 4px 12px -4px rgba(0,0,0,.7)!important}
+html.v2 :hover>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev)::before{border-color:#F3DC8A}
+html.v2 :active>:is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){scale:.9}
+/* Le chevron montre en bas quand c'est ouvert, à droite quand c'est replié. */
+html.v2 .drisk-chev{transform:rotate(-90deg)}
+html.v2 .drisk.open .drisk-chev{transform:rotate(0)}
+html.v2-calme :is(.acc-grp-ch,.dc-ch,.tv-s-ch,.tvj-ch,.drisk-chev){transition:none!important}
+/* Celui du menu du compte, dans la barre du haut : la même pastille, en plus petit. */
+html.v2 .hud-moi-ch{width:20px!important;height:20px!important;padding:5px;box-sizing:border-box;border-radius:50%;stroke:rgba(237,237,237,.85)!important;
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(18,18,22,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.13);transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .2s!important}
+html.v2 button.hud-stat:hover .hud-moi-ch{stroke:#F3DC8A!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(212,175,55,.45),0 0 12px -2px rgba(212,175,55,.45)}
 
 </style>
 <script>
@@ -39113,7 +39155,9 @@ function jdMenuReplier(off){
    Les vieux composants dessinés par le code (et ceux qui n'apparaissent qu'avec
    certaines données) peuvent encore arriver avec des angles vifs. Après chaque
    rendu, on repère les « cartes » à coins carrés — un fond ou un cadre, assez
-   grandes pour être des blocs — et on les arrondit (classe jd-arr). Un bloc
+   grandes pour être des blocs — et on les arrondit (classe jd-arr). Les petits
+   éléments (pastilles, onglets, petits boutons) deviennent des pilules ou
+   prennent des coins de 8 px. Un bloc
    collé au bord d'une carte déjà arrondie n'arrondit que les coins qu'il
    partage avec elle. Tableaux, champs, graphiques et la carte 3D sont laissés
    tels quels ; data-carre exclut un élément. Nouveau design seulement. */
@@ -39124,10 +39168,16 @@ function jdMenuReplier(off){
   function transparent(c){return !c||c==='transparent'||/rgba\([^)]*,\s*0\)$/.test(c)}
   function rayon(s){return Math.max(parseFloat(s.borderTopLeftRadius)||0,parseFloat(s.borderTopRightRadius)||0,parseFloat(s.borderBottomLeftRadius)||0,parseFloat(s.borderBottomRightRadius)||0)}
   function traiter(e){
-    if(e._jdArr||EXCLUS.test(e.tagName)||e.closest(HORS))return;
-    var r=e.getBoundingClientRect(); if(r.width<70||r.height<26||r.width>=innerWidth-4)return;
+    // Déjà vu — sauf si le code a réécrit sa classe (className = …) et effacé l'arrondi.
+    if(e._jdArr===2||e._jdArr&&e.classList.contains('jd-arr')||EXCLUS.test(e.tagName)||e.closest(HORS))return;
+    var r=e.getBoundingClientRect(); if(r.width>=innerWidth-4)return;
+    // Les petits (pastilles, onglets, petits boutons) : de 14 à 40 px de haut.
+    var petit=r.width<70||r.height<26; if(petit&&(r.width<14||r.height<14||r.height>40))return;
     var s=getComputedStyle(e); if(s.display==='none'||s.display==='contents'||s.visibility==='hidden')return;
-    if(rayon(s)>=6||s.clipPath&&s.clipPath!=='none')return;
+    // Le biseau de l'ancien thème (clip-path en polygone « calc(100% - 4px) ») est un angle vif comme un autre.
+    var biseau=/^polygon\(.*calc\(100% - \d/.test(s.clipPath||'');
+    if(rayon(s)>=(petit?4:6)&&!biseau||s.clipPath&&s.clipPath!=='none'&&!biseau)return;
+    if(biseau)e.classList.add('jd-arr-nc');
     var bords=['Top','Right','Bottom','Left'].filter(function(k){return parseFloat(s['border'+k+'Width'])>0&&!transparent(s['border'+k+'Color'])}).length;
     var fond=!transparent(s.backgroundColor)||(s.backgroundImage!=='none'&&s.backgroundClip!=='text'&&s.webkitBackgroundClip!=='text');
     if(!(fond||bords>=3||/inset/.test(s.boxShadow)))return;
@@ -39135,10 +39185,11 @@ function jdMenuReplier(off){
     // Collé aux bords d'un parent arrondi : seulement les coins communs.
     var pa=e.parentElement, ps=pa&&getComputedStyle(pa), pr=pa&&pa.getBoundingClientRect(), prad=ps?rayon(ps):0;
     // Un parent arrondi qui découpe ses enfants (overflow) règle déjà les coins.
-    if(prad>=6&&ps.overflow!=='visible')return;
+    if(prad>=6&&ps.overflow!=='visible'){e._jdArr=2;return}
+    if(petit){e.classList.add('jd-arr',r.height<=30&&r.width>=r.height*1.6?'jd-arr-pil':'jd-arr-s');return}
     if(prad>=6&&Math.abs(pr.left-r.left)<2&&Math.abs(pr.right-r.right)<2){
       var haut=Math.abs(pr.top-r.top)<2, bas=Math.abs(pr.bottom-r.bottom)<2;
-      if(!haut&&!bas)return;                      // une bande au milieu : droite
+      if(!haut&&!bas){e._jdArr=2;return}          // une bande au milieu : droite
       e.style.setProperty('--jd-arr-h',haut?prad+'px':'0px');e.style.setProperty('--jd-arr-b',bas?prad+'px':'0px');
       e.classList.add('jd-arr','jd-arr-bord');return;
     }
@@ -39158,6 +39209,9 @@ function jdMenuReplier(off){
     // Un écran caché puis montré n'ajoute rien au DOM : on repasse après chaque changement de vue.
     var sv=window.switchView;if(typeof sv==='function')window.switchView=function(){var x=sv.apply(this,arguments);planifier(vue());return x};
     addEventListener('resize',function(){planifier(vue())});
+    // Ce qui s'ouvre au clic (une séance dépliée, un onglet) n'ajoute souvent rien au DOM :
+    // on repasse sur la fenêtre ou la vue où l'on a cliqué.
+    document.addEventListener('click',function(ev){var t=ev.target;planifier((t&&t.closest&&t.closest('.modal-overlay,.settings-overlay,.view'))||vue())});
   }
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
   window.jdArrondir=function(n){planifier(n||document.body)};

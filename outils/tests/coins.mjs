@@ -33,7 +33,7 @@ for(const [nom,js] of etats){
     const out={};
     const nomE=e=>(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).filter(c=>!/^(on|active|open|show)$/.test(c)).slice(0,2).join('.'):''));
     document.querySelectorAll('body *').forEach(e=>{
-      if(/^(TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|PATH|G|RECT|LINE|TEXT|CIRCLE|OPTION|LABEL|I|B|EM|SPAN|STRONG|SMALL|U)$/i.test(e.tagName))return;
+      if(/^(NAV|TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|PATH|G|RECT|LINE|TEXT|CIRCLE|OPTION|LABEL|I|B|EM|SPAN|STRONG|SMALL|U)$/i.test(e.tagName))return;
       if(e.closest('svg,.mapx-scene,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip'))return;
       const r=e.getBoundingClientRect(); if(r.width<70||r.height<26)return;
       if(r.width>=innerWidth-4)return;
@@ -50,10 +50,26 @@ for(const [nom,js] of etats){
       const pa=e.parentElement;if(pa){const ps=getComputedStyle(pa),pr=pa.getBoundingClientRect();if(parseFloat(ps.borderTopLeftRadius)>=6&&ps.overflow!=='visible')return}
       const k=nomE(e);(out[k]=out[k]||{n:0,w:Math.round(r.width),h:Math.round(r.height),rad:rad,bg:bg,b:bws.length}).n++;
     });
+    // Les petits (pastilles, onglets, petits boutons) : coins < 4 px.
+    document.querySelectorAll('body *').forEach(e=>{
+      if(/^(TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|PATH|G|RECT|LINE|TEXT|CIRCLE|OPTION)$/i.test(e.tagName))return;
+      if(e.closest('svg,.mapx-scene,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,.cpf-th,[data-carre],.v2-tick,.lk-pile'))return;
+      const r=e.getBoundingClientRect(); if(!(r.width<70||r.height<26)||r.width<14||r.height<14||r.height>40)return;
+      const s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return;
+      let el=e,vis=true;while(el&&el!==document.body){const c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden'){vis=false;break}el=el.parentElement}
+      if(!vis)return;
+      const rad=Math.max(parseFloat(s.borderTopLeftRadius)||0,parseFloat(s.borderBottomRightRadius)||0);
+      if(rad>=4)return;
+      const bws=['Top','Right','Bottom','Left'].filter(k=>parseFloat(s['border'+k+'Width'])>0&&!/rgba\(.*, 0\)$/.test(s['border'+k+'Color']));
+      const bg=(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&!/, 0\)$/.test(s.backgroundColor))||(s.backgroundImage!=='none'&&s.backgroundClip!=='text'&&s.webkitBackgroundClip!=='text');
+      if(!(bg||bws.length>=3||/inset/.test(s.boxShadow)))return;
+      const pa=e.parentElement;if(pa){const ps=getComputedStyle(pa);if(parseFloat(ps.borderTopLeftRadius)>=6&&ps.overflow!=='visible')return}
+      const k='petit '+nomE(e);(out[k]=out[k]||{n:0,w:Math.round(r.width),h:Math.round(r.height),rad:rad,bg:bg,b:bws.length}).n++;
+    });
     return out;
   });
   for(const k in r){if(!total[k]){total[k]=Object.assign({etat:nom},r[k]);
-    try{const l=p.locator(k.replace(/^([a-z0-9]+)/,'$1').replace(/#([^.]+)/,'#$1')).first();
+    try{const l=p.locator(k.replace(/^petit /,'').replace(/^([a-z0-9]+)/,'$1').replace(/#([^.]+)/,'#$1')).first();
       if(await l.count()&&await l.isVisible()){await l.scrollIntoViewIfNeeded({timeout:1500});const bb=await l.boundingBox();
         if(bb)await p.screenshot({path:D+(W<700?'m_':'')+k.replace(/[^a-z0-9-]/gi,'_').slice(0,60)+'.png',clip:{x:Math.max(0,bb.x-8),y:Math.max(0,bb.y-8),width:Math.min(W-Math.max(0,bb.x-8),bb.width+16,700),height:Math.min(260,bb.height+16)},timeout:3000})}}catch(e){}
   } else total[k].n+=r[k].n}
@@ -71,7 +87,7 @@ for(const v of vues){
     const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
-      if(!e.getClientRects().length||!carte(e)||e.closest('.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m')||e.tagName==='SPAN')return;
+      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m')||e.tagName==='SPAN')return;
       const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
       const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);
       if(kids.length&&a>0.5*r.width*r.height)out.push(e.tagName.toLowerCase()+'.'+[...e.classList].slice(0,3).join('.')+' ⟵ '+[...kids[0].classList].slice(0,2).join('.'));

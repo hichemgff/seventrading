@@ -317,7 +317,18 @@ Filet de sécurité `v12.js` : après chaque rendu (et à chaque changement de v
 sur la vue affichée), tout bloc à fond ou cadre, d'au moins 70 × 26 px, aux
 coins < 6 px reçoit `jd-arr` (16 px, 10 px pour les petits ; collé au bord d'une
 carte arrondie : seulement les coins communs). Tableaux, champs, graphiques, carte
-3D exclus ; `data-carre` exclut un élément.
+3D exclus ; `data-carre` exclut un élément. Les petits éléments (14 à 40 px de haut : pastilles,
+onglets, petits boutons) deviennent des pilules (`jd-arr-pil`) ou prennent 8 px
+(`jd-arr-s`) ; le biseau de l'ancien thème (`clip-path` en polygone) est retiré
+(`jd-arr-nc`). Le filet repasse après chaque clic (ce qui s'ouvre sans toucher au
+DOM) et reprend un élément dont le code a réécrit la classe. Les pastilles dont la
+classe est réécrite à chaque rendu (`rd-tag`, `per-now-tag`, `dc-n`, `dc-sum em`,
+`day-st-btn`) ont aussi leur règle explicite dans `v12.css`. Les champs des
+registres (`.tbl .cell-in`) ont la matière des autres champs (34 px, coins 10 px).
+**Champs nombre sans flèches** (choix de l'utilisateur). Les **chevrons de repli**
+(`acc-grp-ch`, `dc-ch`, `tv-s-ch`, `tvj-ch`, `drisk-chev`, `hud-moi-ch`) sont des
+pastilles de verre rondes au chevron fin, qui pivotent avec un rebond et
+s'éclairent d'or au survol.
 **Pas de carte derrière les cartes** : une grille de tuiles (`kpi-grid fc-kpi`)
 est transparente, et un message vide (`tbl-empty`, `adm-vide`, `st-vide`) posé
 dans une carte n'a pas son propre cadre. Le filet ne touche pas aux enfants d'un
