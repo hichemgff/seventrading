@@ -375,6 +375,13 @@ du dernier prix. Bulles (`.tv-tip`, `.sg-tip`) en verre flouté. Sélecteurs
 `:is(#tv-sec,.tvj-b)` : les `.tv-g` des Statistiques et les tableaux de l'admin
 ne bougent pas. Sur mobile, la fiche (`#account-page-host .modal-body`) et le
 carnet d'une séance rendent de la largeur au graphique.
+Sur les **cartes de compte** (même fichier, mêmes hauteurs 599 / 661) : la ligne
+du carnet (`.acc-tv` : « Carnet » + net, puis trades · % gagnés · L · S) est un
+encart de verre doré ; la petite courbe (`buildEquityChart`) part de 0 $ un pas
+avant la première séance, aire en dégradé jusqu'à la ligne de base, verte
+au-dessus et rouge en dessous (clipPath), sans étiquettes ni points
+intermédiaires, point final seul ; la plaque de la courbe et celle de l'objectif
+sont du verre creusé. Au survol d'une séance, l'invite « agrandir » s'efface.
 
 ### Propfirms ← comparateur
 
@@ -427,6 +434,7 @@ node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestion
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
+node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

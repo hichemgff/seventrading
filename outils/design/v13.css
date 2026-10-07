@@ -200,3 +200,39 @@ html.v2 .sg-tfs:is(#jd-v13,span){max-width:100%}
   html.v2 :is(#tv-sec,.tvj-b) .tv-s-h{flex-wrap:wrap;row-gap:4px!important}
   html.v2 .sg-pied em{text-align:left}
 }
+
+/* ═══ Les cartes de compte : la ligne du carnet et la petite courbe ═══
+   Mêmes hauteurs qu'avant (carte 320 × 599, 320 × 661 avec le carnet) :
+   seule la matière change. */
+html.v2 .account-card .acc-tv:is(#jd-v13,div){display:flex!important;flex-direction:column;justify-content:center;align-items:stretch!important;gap:3px;box-sizing:border-box;text-align:left!important;
+  height:52px;margin:8px 0 2px!important;padding:0 12px!important;border-radius:14px!important;
+  border:1px solid rgba(212,175,55,.2)!important;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.11),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;font-family:var(--v-sans)!important;color:var(--v-body)!important}
+html.v2 .account-card .acc-tv-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:18px}
+html.v2 .account-card .acc-tv-p:is(#jd-v13,span){display:inline-flex;align-items:center;gap:6px;font-family:var(--v-sans)!important;font-size:12.5px!important;
+  font-weight:600!important;color:var(--v-gold-lit)!important}
+html.v2 .account-card .acc-tv-p svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .account-card .acc-tv-h b{margin:0!important;font-family:var(--v-sans)!important;font-size:13.5px!important;font-weight:600!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 .account-card .acc-tv-h b em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--v-mute);margin-left:5px}
+html.v2 .account-card .acc-tv-s{width:100%;display:flex;align-items:center;gap:0;line-height:16px;font-size:12px;color:var(--v-body);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-tv-s span+span::before{content:'·';margin:0 7px;color:var(--v-mute)}
+
+/* La courbe : une plaque de verre creusée, comme le bloc de l'objectif. */
+html.v2 .account-card :is(.acc-chart,.acc-target-block,.acc-daily-block):is(#jd-v13,div){border-radius:14px!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%,rgba(255,255,255,.015)),rgba(8,8,10,.35)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.02)!important}
+html.v2 .account-card .acc-target-block.reached:is(#jd-v13,div){border-color:rgba(47,203,110,.3)!important;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(47,203,110,.1),transparent 65%),rgba(8,8,10,.35)!important}
+html.v2 .account-card .acc-target-block.apex:is(#jd-v13,div){border-color:rgba(212,175,55,.3)!important;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(212,175,55,.1),transparent 65%),rgba(8,8,10,.35)!important}
+html.v2 .account-card .acc-chart:is(#jd-v13,div){padding:8px 10px 6px!important}
+html.v2 .account-card .acc-chart-lbl{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 .account-card .acc-chart-cur{font-family:var(--v-sans)!important;font-size:13.5px!important;font-weight:600!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-chart-meta{font-family:var(--v-sans)!important;font-size:11px!important;color:var(--v-mute)!important;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-chart-meta span{color:var(--v-mute)!important}
+html.v2 .acc-eq-zero{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+html.v2 .acc-eq-l{vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+/* Au survol d'une séance, la bulle parle : l'invite « agrandir » se tait. */
+html.v2 .account-card div:has(> .acc-chart .v7-bulle) > .acc-chart-expand-hint:is(#jd-v13,div){opacity:0!important}

@@ -9415,6 +9415,42 @@ html.v2 .sg-tfs:is(#jd-v13,span){max-width:100%}
   html.v2 .sg-pied em{text-align:left}
 }
 
+/* ═══ Les cartes de compte : la ligne du carnet et la petite courbe ═══
+   Mêmes hauteurs qu'avant (carte 320 × 599, 320 × 661 avec le carnet) :
+   seule la matière change. */
+html.v2 .account-card .acc-tv:is(#jd-v13,div){display:flex!important;flex-direction:column;justify-content:center;align-items:stretch!important;gap:3px;box-sizing:border-box;text-align:left!important;
+  height:52px;margin:8px 0 2px!important;padding:0 12px!important;border-radius:14px!important;
+  border:1px solid rgba(212,175,55,.2)!important;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.11),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;font-family:var(--v-sans)!important;color:var(--v-body)!important}
+html.v2 .account-card .acc-tv-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:18px}
+html.v2 .account-card .acc-tv-p:is(#jd-v13,span){display:inline-flex;align-items:center;gap:6px;font-family:var(--v-sans)!important;font-size:12.5px!important;
+  font-weight:600!important;color:var(--v-gold-lit)!important}
+html.v2 .account-card .acc-tv-p svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .account-card .acc-tv-h b{margin:0!important;font-family:var(--v-sans)!important;font-size:13.5px!important;font-weight:600!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 .account-card .acc-tv-h b em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--v-mute);margin-left:5px}
+html.v2 .account-card .acc-tv-s{width:100%;display:flex;align-items:center;gap:0;line-height:16px;font-size:12px;color:var(--v-body);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-tv-s span+span::before{content:'·';margin:0 7px;color:var(--v-mute)}
+
+/* La courbe : une plaque de verre creusée, comme le bloc de l'objectif. */
+html.v2 .account-card :is(.acc-chart,.acc-target-block,.acc-daily-block):is(#jd-v13,div){border-radius:14px!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 55%,rgba(255,255,255,.015)),rgba(8,8,10,.35)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(255,255,255,.02)!important}
+html.v2 .account-card .acc-target-block.reached:is(#jd-v13,div){border-color:rgba(47,203,110,.3)!important;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(47,203,110,.1),transparent 65%),rgba(8,8,10,.35)!important}
+html.v2 .account-card .acc-target-block.apex:is(#jd-v13,div){border-color:rgba(212,175,55,.3)!important;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(212,175,55,.1),transparent 65%),rgba(8,8,10,.35)!important}
+html.v2 .account-card .acc-chart:is(#jd-v13,div){padding:8px 10px 6px!important}
+html.v2 .account-card .acc-chart-lbl{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:500!important;color:var(--v-body)!important}
+html.v2 .account-card .acc-chart-cur{font-family:var(--v-sans)!important;font-size:13.5px!important;font-weight:600!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-chart-meta{font-family:var(--v-sans)!important;font-size:11px!important;color:var(--v-mute)!important;font-variant-numeric:tabular-nums}
+html.v2 .account-card .acc-chart-meta span{color:var(--v-mute)!important}
+html.v2 .acc-eq-zero{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+html.v2 .acc-eq-l{vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+/* Au survol d'une séance, la bulle parle : l'invite « agrandir » se tait. */
+html.v2 .account-card div:has(> .acc-chart .v7-bulle) > .acc-chart-expand-hint:is(#jd-v13,div){opacity:0!important}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -13604,73 +13640,61 @@ function buildEquityChart(phaseData, totalFinal, phase){
     if(has){cum+=pl;points.push({x:i,y:cum});}
   }
   if(points.length<2)return '<div class="acc-chart-empty">La courbe apparaît dès la deuxième séance</div>';
-  // Add starting point (0,0) for visual anchor
-  points.unshift({x:Math.max(0,points[0].x-0.5),y:0});
-  const W=290, H=188, P=10;
-  const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
-  const xmin=Math.min(...xs), xmax=Math.max(...xs);
+  // Une séance par pas, et le départ (0 $) un pas avant la première : la courbe
+  // part de la ligne de base au lieu d'y tomber à la verticale.
+  const seq=points.map(function(p,k){return {x:k+1,y:p.y,j:p.x+1}});
+  seq.unshift({x:0,y:0,j:0});
+  const W=290, H=188, PX=8, PT=16, PB=8;
+  const xmax=seq.length-1;
+  const ys=seq.map(p=>p.y);
   const ymin=Math.min(0,...ys), ymax=Math.max(0,...ys);
-  const xr=(xmax-xmin)||1, yr=(ymax-ymin)||1;
-  const px=v=>P+((v-xmin)/xr)*(W-2*P);
-  const py=v=>H-P-((v-ymin)/yr)*(H-2*P);
-  // Nouveau design : la courbe est lissee, comme les autres graphiques.
+  const yr=(ymax-ymin)||1;
+  const px=v=>PX+(v/xmax)*(W-2*PX);
+  const py=v=>H-PB-((v-ymin)/yr)*(H-PT-PB);
   const V2=document.documentElement.classList.contains('v2');
-  const path=V2?chLisse(points.map(p=>[px(p.x),py(p.y)]))
-    :points.map((p,i)=>(i===0?'M':'L')+px(p.x).toFixed(1)+','+py(p.y).toFixed(1)).join(' ');
+  const xy=seq.map(p=>[px(p.x),py(p.y)]);
+  const path=V2?chLisse(xy):xy.map((q,i)=>(i===0?'M':'L')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
   // Les points, pour la ligne de survol : x:y:cumul:numero de seance.
-  const ptsData=points.slice(1).map(p=>px(p.x).toFixed(1)+':'+py(p.y).toFixed(1)+':'+Math.round(p.y)+':'+(p.x+1)).join(';');
-  const area=path+' L'+px(xmax).toFixed(1)+','+py(ymin).toFixed(1)+' L'+px(xmin).toFixed(1)+','+py(ymin).toFixed(1)+' Z';
-  const finalPos=cum>=0;
-  const colorMain=finalPos?'#00ff88':'#ff3040';
-  const colorFill1=finalPos?'rgba(0,255,136,0.25)':'rgba(255,48,64,0.25)';
-  const colorFill2=finalPos?'rgba(0,255,136,0)':'rgba(255,48,64,0)';
+  const ptsData=seq.slice(1).map(p=>px(p.x).toFixed(1)+':'+py(p.y).toFixed(1)+':'+Math.round(p.y)+':'+p.j).join(';');
   const yZero=py(0);
-  const last=points[points.length-1];
-  const peak=points.reduce((a,b)=>b.y>a.y?b:a,points[0]);
-  const trough=points.reduce((a,b)=>b.y<a.y?b:a,points[0]);
-  const showPeak=ymax>0;
-  const showTrough=ymin<0;
-  const fmt=v=>(v>=0?'+':'')+'$'+Math.round(v).toLocaleString('en-US');
-  // Point labels — show $ amount above each data point (skip 1st if it's the anchor 0)
-  const dataPoints=points.slice(1); // skip starting anchor
-  const skip=Math.max(1,Math.ceil(dataPoints.length/10));
-  const pointDots=dataPoints.map((p,i)=>{
-    const c=p.y>=0?'#9effd0':'#ff9ba4';
-    return `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="1.8" fill="${c}" opacity="0.85"/>`;
-  }).join('');
-  const pointLabels=dataPoints.map((p,i)=>{
-    if(i!==dataPoints.length-1 && i%skip!==0)return '';
-    const v=p.y;
-    const lbl=(v>=0?'+':'')+'$'+Math.round(v);
-    const yOff=v>=0?-5:11;
-    return `<text x="${px(p.x).toFixed(1)}" y="${(py(p.y)+yOff).toFixed(1)}" text-anchor="middle" fill="${colorMain}" font-family="'Share Tech Mono',monospace" font-size="7.5" opacity="0.95">${lbl}</text>`;
-  }).join('');
+  // L'aire va jusqu'à la ligne de base (le solde de départ) : verte au-dessus, rouge en dessous.
+  const area=path+' L'+px(xmax).toFixed(1)+','+yZero.toFixed(1)+' L'+px(0).toFixed(1)+','+yZero.toFixed(1)+' Z';
+  const finalPos=cum>=0;
+  const G='#2FCB6E', R='#F2555A', colorMain=finalPos?G:R;
+  const last=seq[seq.length-1];
+  const peak=seq.reduce((a,b)=>b.y>a.y?b:a,seq[0]);
+  const trough=seq.reduce((a,b)=>b.y<a.y?b:a,seq[0]);
+  const fmt=v=>(v>=0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+  const id='eq'+Math.random().toString(36).slice(2,8);
+  const haut=ymax>0, bas=ymin<0;
   return `<div class="acc-chart">
     <div class="acc-chart-head">
-      <span class="acc-chart-lbl">EQUITY · ${phase==='challenge'?'CHALLENGE':'FUNDED'}</span>
+      <span class="acc-chart-lbl">Equity · ${phase==='challenge'?'challenge':'funded'}</span>
       <span class="acc-chart-cur ${finalPos?'pos':'neg'}">${fmt(cum)}</span>
     </div>
     <svg viewBox="0 0 ${W} ${H}" class="acc-chart-svg" preserveAspectRatio="none" data-w="${W}" data-h="${H}" data-pts="${ptsData}">
       <defs>
-        <linearGradient id="eqfill-${Math.random().toString(36).slice(2,8)}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${colorFill1}"/>
-          <stop offset="100%" stop-color="${colorFill2}"/>
+        <linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${PT}" x2="0" y2="${yZero.toFixed(1)}">
+          <stop offset="0" stop-color="${G}" stop-opacity=".34"/><stop offset="1" stop-color="${G}" stop-opacity=".02"/>
         </linearGradient>
+        <linearGradient id="${id}r" gradientUnits="userSpaceOnUse" x1="0" y1="${(H-PB)}" x2="0" y2="${yZero.toFixed(1)}">
+          <stop offset="0" stop-color="${R}" stop-opacity=".32"/><stop offset="1" stop-color="${R}" stop-opacity=".02"/>
+        </linearGradient>
+        <clipPath id="${id}h"><rect x="0" y="0" width="${W}" height="${yZero.toFixed(1)}"/></clipPath>
+        <clipPath id="${id}b"><rect x="0" y="${yZero.toFixed(1)}" width="${W}" height="${(H-yZero).toFixed(1)}"/></clipPath>
       </defs>
-      <line x1="${P}" y1="${yZero}" x2="${W-P}" y2="${yZero}" stroke="rgba(255,255,255,0.1)" stroke-dasharray="2 3"/>
-      <path d="${area}" fill="${colorFill1}" opacity="0.4"/>
-      <path d="${path}" fill="none" stroke="${colorMain}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" filter="drop-shadow(0 0 4px ${colorMain})"/>
-      ${pointDots}
-      ${showPeak?`<circle cx="${px(peak.x)}" cy="${py(peak.y)}" r="2.5" fill="#00ff88"/>`:''}
-      ${showTrough?`<circle cx="${px(trough.x)}" cy="${py(trough.y)}" r="2.5" fill="#ff3040"/>`:''}
-      <circle cx="${px(last.x)}" cy="${py(last.y)}" r="3.5" fill="${colorMain}"/>
-      <circle cx="${px(last.x)}" cy="${py(last.y)}" r="6" fill="${colorMain}" opacity="0.25"/>
-      ${pointLabels}
+      ${haut?`<path d="${area}" fill="url(#${id}g)" clip-path="url(#${id}h)"/>`:''}
+      ${bas?`<path d="${area}" fill="url(#${id}r)" clip-path="url(#${id}b)"/>`:''}
+      <line class="acc-eq-zero" x1="${PX}" y1="${yZero.toFixed(1)}" x2="${W-PX}" y2="${yZero.toFixed(1)}"/>
+      ${haut?`<path class="acc-eq-l" d="${path}" fill="none" stroke="${G}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id}h)"/>`:''}
+      ${bas?`<path class="acc-eq-l" d="${path}" fill="none" stroke="${R}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id}b)"/>`:''}
+      <circle cx="${px(last.x).toFixed(1)}" cy="${py(last.y).toFixed(1)}" r="7" fill="${colorMain}" opacity=".18"/>
+      <circle cx="${px(last.x).toFixed(1)}" cy="${py(last.y).toFixed(1)}" r="3.2" fill="${colorMain}" stroke="#0b0b0d" stroke-width="1.5"/>
     </svg>
     <div class="acc-chart-meta">
       <span>Min ${fmt(trough.y)}</span>
       <span>Max ${fmt(peak.y)}</span>
-      <span>${points.length-1} sessions</span>
+      <span>${seq.length-1} séance${seq.length>2?'s':''}</span>
     </div>
   </div>`;
 }
@@ -13965,10 +13989,11 @@ function carteCompte(name,data){
         const l=(phaseData.tv&&Array.isArray(phaseData.tv.trades))?phaseData.tv.trades:[];
         if(!l.length)return '';
         const R=tvStats(l,tvTauxFn(phaseData,acc));
-        return '<div class="acc-tv"><span class="acc-tv-p">CARNET</span>'
-          +'<span>'+R.n+' trades</span><span>'+Math.round(R.tauxG)+' % gagnés</span>'
-          +'<span>'+R.longs+'L / '+R.shorts+'S</span>'
-          +'<b class="'+(R.net>=0?'pos':'neg')+'">'+tvSigne(R.net)+' net</b></div>';
+        return '<div class="acc-tv" data-casse="non">'
+          +'<div class="acc-tv-h"><span class="acc-tv-p"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h7l2 2v9h-9z"/><path d="M6 6.5h4M6 9h4M6 11.5h2.5"/></svg>Carnet</span>'
+            +'<b class="'+(R.net>=0?'pos':'neg')+'">'+tvSigne(R.net)+'<em>net</em></b></div>'
+          +'<div class="acc-tv-s"><span>'+R.n+' trades</span><span>'+Math.round(R.tauxG)+' % gagnés</span>'
+          +'<span>'+R.longs+' L · '+R.shorts+' S</span></div></div>';
       }catch(_){return ''}
     })();
     const bossActif=!isPassed&&!isBlown&&progressPct>=50;
