@@ -13090,6 +13090,8 @@ function emptyDay(){return{pl:0,notes:'',validated:false,status:'',date:'',sessi
    ni rien d'autre. */
 function jourVide(d){
   if(!d)return true;
+  // Une séance ajoutée à la main (« + Séance ») attend son CSV ou sa saisie : on la garde.
+  if(d.ajoutee)return false;
   return !String(d.date||'').trim()&&!(parseFloat(d.pl)||0)&&!d.status&&!d.validated&&!d.notes&&!d.score
     &&!(Array.isArray(d.plages)&&d.plages.length)&&!(Array.isArray(d.sessions)&&d.sessions.length)
     &&!d.video&&!d.shot&&!(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}));
@@ -15934,7 +15936,7 @@ function adjustDaysCount(delta){
   const newCount=Math.max(0,Math.min(400,currentCount+delta));
   if(newCount===currentCount)return;
   if(newCount>currentCount){
-    for(let i=currentCount;i<newCount;i++)currentDays.push(emptyDay());
+    for(let i=currentCount;i<newCount;i++)currentDays.push(Object.assign(emptyDay(),{ajoutee:true}));
   } else {
     // Reduction: protect existing data
     const daysToRemove=currentDays.slice(newCount);
@@ -30042,6 +30044,8 @@ function tvTauxDeChacun(t){return t.taux}
    date du relevé : on ne crée pas deux journées pour le même jour, c'est
    l'existante qui se remplit, et l'aperçu le dit avant d'écrire. */
 function tvCibleImport(C,iso,pris){
+  // La séance visée n'existe plus (effacée entre-temps) : on la cherche comme un import du carnet.
+  if(tvImp&&tvImp.jour!=null&&!C.pd.days[tvImp.jour])tvImp.jour=null;
   if(tvImp&&tvImp.jour!=null){
     const j=tvImp.jour;
     for(var k=0;k<C.pd.days.length;k++)

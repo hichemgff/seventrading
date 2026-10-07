@@ -125,7 +125,9 @@ Propfirms (les prix viennent du comparateur).
 - **Pas de notion de jour** pour challenges et financés : un compte n'a que les
   séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
   case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
-  sont effacées au chargement (`jourVide`, dans `ensureAccountingShape`).
+  sont effacées au chargement (`jourVide`, dans `ensureAccountingShape`) — mais pas
+  une séance ajoutée à la main (« + Séance » : `ajoutee:true`), qui attend son CSV
+  (bouton « CSV de la séance ») ou sa saisie. Test : `csvjour.mjs`.
   Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
 - **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
   comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
@@ -487,6 +489,7 @@ node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
+node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
