@@ -9220,6 +9220,8 @@ html.v2 .pay-frais.vide{color:var(--v-mute,#8a8a8a)}
 html.v2 .jd-usd.auto::after{content:'auto';position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;
   font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#E9C75F;opacity:.75}
 html.v2 :is(#jd-v12,.jd-usd.auto)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-right:40px!important}
+/* Fenêtre de validation d'un challenge : l'explication des frais d'activation. */
+html.v2 #val-overlay .val-aide{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:var(--v-mute,#8a8a8a);text-transform:none;letter-spacing:0}
 /* ═══ LE CARNET DE TRADES ET LE GRAPHIQUE DE LA SÉANCE, AU VERRE LIQUIDE ═══
    Le carnet (#tv-sec sur la fiche, .tvj-b dans une séance) gardait l'ossature
    du thème HUD : tuiles noires collées par des filets d'un pixel, libellés en
@@ -12891,15 +12893,34 @@ function seanceChampsHTML(i,d){
 }
 /* ── La validation d'un challenge : financé ou live, buffer ou non ── */
 var valEtat=null;
+/* Les frais d'activation du financé, d'après le comparateur (formule et taille du
+   challenge) : un nombre (0 = rien à payer), ou null si on ne sait pas. */
+function activationDe(a){
+  try{
+    if(!(a&&a.cpf&&a.cpf.f&&a.cpf.type!=='fin'&&typeof cpfFirme==='function'))return null;
+    const f=cpfFirme(a.cpf.f),p=f&&(f.evals||[]).find(function(x){return x.id===a.cpf.p});
+    const t=p&&(p.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)});
+    return t?(Number(t.activation)>0?Number(t.activation):0):null;
+  }catch(_){return null}
+}
+function activationAide(a,v){
+  return v>0?'Chez '+(a.propFirm||'ta prop firm')+', cette formule demande '+argentDD(v)+' pour activer le financé : le montant part dans tes dépenses. Corrige-le si tu as payé autre chose.'
+    :v===0?'Cette formule ne demande rien pour activer le financé. Si tu as payé quelque chose, indique-le.'
+    :'Si ta prop firm t\'a fait payer l\'activation du financé, indique le montant : il part dans tes dépenses. Sinon, laisse vide.';
+}
+function lireMontant(v){return Math.max(0,parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))||0)}
 function markChallengePassed(nom){
   const a=getUserData().accounts[nom];
   if(!a||a.state==='passed')return;
+  const act=activationDe(a);
   if(!ESSAI_DD){
-    cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',ok:'Valider le challenge'})
-      .then(function(ok){if(ok)validerChallenge({nom:nom,live:false,buffer:0})});
+    cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',
+      champs:[{k:'activation',l:'Frais d\'activation du financé ($)',v:act>0?String(act):'',ph:'0 si rien à payer',aide:activationAide(a,act)}],
+      ok:'Valider le challenge'})
+      .then(function(r){if(r)validerChallenge({nom:nom,live:false,buffer:0,activation:lireMontant(r&&r.activation)})});
     return;
   }
-  valEtat={nom:nom,type:'funded',buffer:false,montant:''};
+  valEtat={nom:nom,type:'funded',buffer:false,montant:'',activation:act>0?String(act):'',actAide:activationAide(a,act)};
   try{
     const f=a.cpf&&a.cpf.f?cpfFirme(a.cpf.f):null, fin=f?wcfFinPour(f,a.cpf.p):null;
     const tf=fin?(fin.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)}):null;
@@ -12917,8 +12938,9 @@ function valRendre(){
     return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="valChoisir(\''+g+'\','+JSON.stringify(v).replace(/"/g,'&quot;')+')">'
       +'<i aria-hidden="true"></i><span>'+txt+(sub?'<em>'+sub+'</em>':'')+'</span></button>';
   };
-  const champ=document.getElementById('val-montant');
-  const garde=champ?champ.value:valEtat.montant;
+  // Les valeurs mémorisées (valChoisir, oninput) : la fenêtre d'une validation
+  // précédente reste dans la page, ses champs ne disent rien de celle-ci.
+  const garde=valEtat.montant, gardeAct=valEtat.activation;
   document.getElementById('val-corps').innerHTML=
     '<div class="wiz-label">Le compte devient</div>'
     +'<div class="lk-wiz" role="radiogroup">'
@@ -12931,7 +12953,10 @@ function valRendre(){
       +opt('buffer',true,'Oui','une marge à constituer avant tout retrait')
     +'</div>'
     +(valEtat.buffer?'<label class="pf-champ" style="margin-top:10px"><span>Montant du buffer ($)</span>'
-      +'<input type="number" id="val-montant" min="0" step="50" value="'+esc(garde||'')+'" placeholder="ex. 1600"/></label>':'');
+      +'<input type="number" id="val-montant" min="0" step="50" value="'+esc(garde||'')+'" placeholder="ex. 1600" oninput="valEtat.montant=this.value"/></label>':'')
+    +'<label class="pf-champ" style="margin-top:18px"><span>Frais d\'activation du financé ($)</span>'
+      +'<input type="number" id="val-activ" min="0" step="0.01" value="'+esc(gardeAct||'')+'" placeholder="0 si rien à payer" oninput="valEtat.activation=this.value"/>'
+      +'<small class="val-aide">'+esc(valEtat.actAide||'')+'</small></label>';
 }
 function valChoisir(g,v){
   const c=document.getElementById('val-montant');
@@ -12945,7 +12970,8 @@ function valConfirmer(){
   const c=document.getElementById('val-montant');
   const montant=c?Math.max(0,parseFloat(String(c.value).replace(',','.'))||0):0;
   if(valEtat.buffer&&!(montant>0)){if(c)c.focus();return}
-  const o={nom:valEtat.nom,live:valEtat.type==='live',buffer:valEtat.buffer?montant:0};
+  const ca=document.getElementById('val-activ');
+  const o={nom:valEtat.nom,live:valEtat.type==='live',buffer:valEtat.buffer?montant:0,activation:lireMontant(ca?ca.value:valEtat.activation)};
   valFermer();
   validerChallenge(o);
 }
@@ -14897,6 +14923,11 @@ function validerChallenge(o){
   if(o.buffer>0){
     data.accounts[fundedName].buffer=o.buffer;
     if(String(challengeAcc.propFirm||'').toLowerCase().indexOf('apex')>=0)data.accounts[fundedName].apexBuffer=o.buffer;
+  }
+  // Les frais d'activation du financé, s'il y en a, rejoignent les dépenses.
+  if(o.activation>0){
+    ensureAccountingShape(data).accounting.expenses.push({id:uid(),date:todayISO(),propfirm:challengeAcc.propFirm||'',
+      account:nomCompte(data.accounts[fundedName]),price:Math.round(o.activation*100)/100,validated:true,paidOut:false,comment:'Activation du compte financé'});
   }
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;

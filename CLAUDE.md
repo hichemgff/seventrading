@@ -114,6 +114,11 @@ Propfirms (les prix viennent du comparateur).
   L'ancien « Entrées et sorties de la séance » (`rpBloc` du carnet) est retiré.
   La validation d'un challenge passe par la fenêtre `val-overlay`
   (Financé ou Live, buffer ou non) puis `validerChallenge`.
+  **Frais d'activation du financé** : les deux chemins (confirmation en production,
+  `val-overlay` à l'essai) ont un champ prérempli d'après le comparateur
+  (`activationDe` : formule et taille du challenge ; vide si la formule ne demande
+  rien ou si on ne sait pas), modifiable ; un montant > 0 devient une dépense
+  « Activation du compte financé » (`validerChallenge`, `o.activation`). Test : `activ.mjs`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
   `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
   (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
@@ -471,6 +476,7 @@ node carnet.mjs           # carnet de trades et graphique de séance : captures,
 node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
+node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)

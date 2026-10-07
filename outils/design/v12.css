@@ -177,3 +177,5 @@ html.v2 .pay-frais.vide{color:var(--v-mute,#8a8a8a)}
 html.v2 .jd-usd.auto::after{content:'auto';position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;
   font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#E9C75F;opacity:.75}
 html.v2 :is(#jd-v12,.jd-usd.auto)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-right:40px!important}
+/* Fenêtre de validation d'un challenge : l'explication des frais d'activation. */
+html.v2 #val-overlay .val-aide{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:var(--v-mute,#8a8a8a);text-transform:none;letter-spacing:0}
