@@ -4,9 +4,10 @@ const {p,errs,fin}=await ouvrir(8783+W%7,W,H,false);
 await empireGros(p);
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};currentUser=currentUser||{uid:'moi',email:'tom@jedusor.fr'};
   window.fbAuth=window.fbAuth||{};});
-const btn=await p.evaluate(()=>{const b=document.querySelector('.hud-settings-btn');return b.innerText+' / visible='+(b.offsetWidth>0)});
+await p.click('#hud-moi-b');await p.waitForTimeout(300);
+const btn=await p.evaluate(()=>{const b=[...document.querySelectorAll('#hud-moi-pop button')].find(x=>/Mon profil/.test(x.textContent));return b.innerText+' / visible='+(b.offsetWidth>0)});
 console.log(W,'bouton :',btn);
-await p.evaluate(()=>document.querySelector('.hud-settings-btn').click());
+await p.click('#hud-moi-pop button:has-text("Mon profil")');
 await p.waitForTimeout(1200);
 console.log('sections :',await p.evaluate(()=>[...document.querySelectorAll('#pf-corps .settings-section-title')].map(e=>e.innerText).join(' | ')),
   '| anciens :',await p.evaluate(()=>!!document.getElementById('jd-design')||document.body.innerHTML.includes('quickAddAccount(')));

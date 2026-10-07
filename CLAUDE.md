@@ -287,6 +287,18 @@ la grille des mois ou l'horloge maison (`.jd-cal`, lundi en premier, « Aujourd'
 Alt+↓, F4 ; flèches, PageUp/PageDown, Entrée, Échap). La liste de choix (`.jd-cf-pop`)
 partage la même matière. `data-natif` exclut un champ.
 
+### La barre du haut : menu du compte et notifications (`outils/barre/`)
+
+La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
+`#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).
+La cloche (`#hud-notif`, pastille d'or = non lues) ouvre `#hud-notif-pop` : demandes
+d'abonnement (Accepter/Refuser), nouveaux abonnés, respects et commentaires sur mes
+posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `reports/`
+(`notifRafraichir`, après la connexion puis toutes les 5 min) ; l'état vit dans
+`users/{uid}.notifs` (le premier relevé ne notifie rien). Sources `barre.js` et
+`barre.css`, injectées par `python3 outils/comparateur/injecte.py`. Ne pas mettre
+« logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -361,6 +373,7 @@ node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre l
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
+node barre.mjs           # menu du compte et notifications (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 ```
 

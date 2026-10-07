@@ -1,0 +1,93 @@
+
+/* ═══ LA BARRE DU HAUT : MENU DU COMPTE ET NOTIFICATIONS (outils/barre/barre.js) ═══ */
+.hud-status{overflow:visible!important}
+.hud-notif-w,.hud-moi{position:relative;flex:0 0 auto}
+/* Le déclencheur du compte : la photo, le pseudo, un chevron. */
+button.hud-stat{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 5px;border-radius:999px;cursor:pointer;
+  border:1px solid transparent;transition:background .15s,border-color .15s}
+button.hud-stat:hover,button.hud-stat[aria-expanded=true]{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+button.hud-stat:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:2px}
+html.v2 .hud-stat{margin-right:0!important}
+.hud-moi-ch{width:12px;height:12px;fill:none;stroke:var(--v-mute,#8a8a8a);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+button.hud-stat[aria-expanded=true] .hud-moi-ch{transform:rotate(180deg)}
+/* La cloche */
+.hud-notif{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;transition:background .15s,border-color .15s}
+.hud-notif:hover,.hud-notif[aria-expanded=true]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.hud-notif:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:2px}
+.hud-notif svg{width:17px;height:17px;fill:none;stroke:var(--v-ink,#ededed);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hud-notif-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;box-sizing:border-box;
+  font:700 10.5px/18px var(--v-sans,'Geist',sans-serif);text-align:center;color:#1a1206;
+  background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.6),transparent 50%),linear-gradient(180deg,#F6E3A1,#D4AF37 55%,#A9851E);
+  box-shadow:0 0 0 2px #0b0b0d,0 4px 10px -3px rgba(212,175,55,.7)!important}
+.hud-notif-n[hidden]{display:none}
+
+/* Les deux fenêtres : le verre de la maison */
+.hud-moi-pop,.hud-notif-pop{position:absolute;top:calc(100% + 10px);right:0;z-index:9500;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 40%,rgba(255,255,255,.05)),rgba(18,18,22,.8);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px -18px rgba(0,0,0,.85),0 8px 18px -10px rgba(0,0,0,.6)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  font-family:var(--v-sans,'Geist',sans-serif);color:var(--v-ink,#ededed);animation:jdBarreIn .16s cubic-bezier(.16,1,.3,1);transform-origin:top right}
+.hud-moi-pop[hidden],.hud-notif-pop[hidden]{display:none}
+@keyframes jdBarreIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
+/* Le pont invisible entre le déclencheur et le menu : le survol ne se perd pas en chemin. */
+.hud-moi-pop::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}
+
+.hud-moi-pop{width:260px;padding:8px}
+.hud-moi-t{display:flex;align-items:center;gap:11px;padding:8px 8px 12px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.hud-moi-t>span:last-child{display:flex;flex-direction:column;min-width:0}
+.hud-moi-t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-moi-t small{font-size:12px;color:var(--v-mute,#8a8a8a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-moi-av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;
+  background:conic-gradient(from 210deg,#F3DC8A,#D4AF37,#8A6614,#F3DC8A);box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.hud-moi-av img{width:100%;height:100%;object-fit:cover}
+.hud-moi-av b{font-size:14px;font-weight:800;color:#1a1206}
+.hud-moi-pop button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 10px;border-radius:11px;cursor:pointer;font-size:14px;color:var(--v-ink,#ededed)}
+.hud-moi-pop button:hover,.hud-moi-pop button:focus-visible{background:rgba(255,255,255,.08)}
+.hud-moi-pop button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.hud-moi-pop button.sortie{color:#F2797D}
+.hud-moi-pop button.sortie:hover{background:rgba(242,85,90,.12)}
+
+.hud-notif-pop{width:380px;max-width:calc(100vw - 24px)}
+.ntf-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ntf-h b{font-size:15px;font-weight:600}
+.ntf-h button{all:unset;cursor:pointer;font-size:12.5px;color:var(--v-mute,#8a8a8a)}
+.ntf-h button:hover{color:var(--v-ink,#ededed)}
+.ntf-l{max-height:min(70vh,460px);overflow:auto;padding:6px;overscroll-behavior:contain}
+.ntf-i{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px;border-radius:12px;cursor:pointer;position:relative}
+.ntf-i:hover,.ntf-i:focus-visible{background:rgba(255,255,255,.06)}
+.ntf-i.neuf{background:rgba(212,175,55,.07)}
+.ntf-i.neuf::after{content:'';position:absolute;right:12px;top:16px;width:8px;height:8px;border-radius:50%;background:#E9C75F;box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.ntf-i.dem{cursor:default}
+.ntf-i>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:16px}
+.ntf-txt{font-size:13.5px;line-height:1.4;color:var(--v-body,#c8c8c8)}
+.ntf-txt b{color:var(--v-ink,#ededed);font-weight:600}
+.ntf-i small{font-size:11.5px;color:var(--v-mute,#8a8a8a)}
+.ntf-av{flex:0 0 36px;width:36px;height:36px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.ntf-av img{width:100%;height:100%;object-fit:cover}
+.ntf-av svg{width:17px;height:17px;fill:none;stroke:#E9C75F;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ntf-act{display:flex;gap:8px;margin-top:6px}
+.ntf-act button{all:unset;cursor:pointer;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.ntf-act button.ok{color:#1a1206;font-weight:600;background:linear-gradient(180deg,#F6E3A1,#D4AF37 55%,#A9851E)}
+.ntf-vide{display:flex;gap:12px;align-items:flex-start;margin:0;padding:22px 14px;color:var(--v-body,#c8c8c8);font-size:13.5px}
+.ntf-vide svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:var(--v-mute,#8a8a8a);stroke-width:1.6}
+.ntf-vide small{display:block;margin-top:3px;font-size:12px;color:var(--v-mute,#8a8a8a)}
+.sf-post.ntf-vise{box-shadow:0 0 0 2px rgba(212,175,55,.7),0 0 40px -10px rgba(212,175,55,.6)!important;transition:box-shadow .3s}
+
+/* Téléphone : la photo seule ouvre le menu ; les fenêtres prennent la largeur. */
+@media (max-width:760px){
+  html.v2 .hud-stat{display:flex!important}
+  button.hud-stat{padding:0 4px;gap:4px}
+  button.hud-stat .hud-stat-val{display:none!important}
+  .hud-notif-pop{position:fixed;top:58px;right:8px;left:8px;width:auto;max-width:none}
+  .hud-moi-pop{position:fixed;top:58px;right:8px}
+}
+/* L'ancien thème force des angles de 1 px sur tous les boutons de la barre (.hud-status button) :
+   on rend aux nôtres leurs arrondis, et un verre plus opaque (le flou ne traverse pas la barre). */
+#hud-notif,#hud-moi-b{border-radius:999px!important;letter-spacing:normal!important}
+#hud-notif-pop button,#hud-moi-pop button{letter-spacing:normal!important;text-transform:none!important}
+#hud-notif-pop .ntf-i{border-radius:12px!important}
+#hud-notif-pop .ntf-act button,#hud-notif-pop .ntf-h button{border-radius:999px!important}
+#hud-moi-pop button{border-radius:11px!important}
+.hud-moi-pop,.hud-notif-pop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%,rgba(255,255,255,.035)),#101013!important}
