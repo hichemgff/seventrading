@@ -1,0 +1,65 @@
+// Plus de cartes à coins carrés : parcourt les vues, fenêtres et onglets, liste les blocs
+// à fond ou cadre aux coins < 6 px (hors titres en dégradé de texte).
+//   node coins.mjs [largeur hauteur]   (captures dans shots/coins/)
+import fs from 'fs';
+import {ouvrir,empireGros,S} from './base.mjs';
+const D=S+'shots/coins/'; fs.mkdirSync(D,{recursive:true});
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
+const {p,fin}=await ouvrir(8386+(W<700?1:0),W,H,false);
+await empireGros(p);
+await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'hichemgff@gmail.com'};try{appliquerAccesAdmin()}catch(e){}});
+const ferme=()=>p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active,.settings-overlay.active,[id$=overlay].on,[id$=overlay].active').forEach(m=>{if(!/login|boot/.test(m.id))m.classList.remove('active','on')});try{closeModal()}catch(e){}});
+const etats=[];
+const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','before30','comparateur','admin'];
+vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
+etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
+etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);
+etats.push(['page compte financé',"openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].phase==='funded'))"]);
+etats.push(['fiche modale',"openModal(Object.keys(getUserData().accounts)[0])"]);
+[0,1,2,3].forEach(i=>etats.push(['assistant '+i,`addAccount();wizState.size=50000;wizState.firm='Apex';wizStep=${i};renderWiz()`]));
+etats.push(['mon profil',"openSettings()"]);
+['fil','classement','comparer'].forEach(t=>etats.push(['commu '+t,`switchView('commu');socOnglet('${t}')`]));
+etats.push(['profil commu',"switchView('commu');sfProfil(sfMoi())"]);
+['accueil','pockets','cap','objectifs','calendrier'].forEach(t=>etats.push(['b30 '+t,`switchView('before30');before30Tab('${t}')`]));
+etats.push(['guides',"switchView('comparateur');cpfAller('guides')"],['guide apex',"switchView('comparateur');cpfAller('guide','apex')"]);
+['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
+const total={};
+for(const [nom,js] of etats){
+  await ferme();
+  try{await p.evaluate(js)}catch(e){console.log('!',nom,e.message.slice(0,80));continue}
+  await p.waitForTimeout(700);
+  await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,25))}scrollTo(0,0)});
+  const r=await p.evaluate(()=>{
+    const out={};
+    const nomE=e=>(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).filter(c=>!/^(on|active|open|show)$/.test(c)).slice(0,2).join('.'):''));
+    document.querySelectorAll('body *').forEach(e=>{
+      if(/^(TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|PATH|G|RECT|LINE|TEXT|CIRCLE|OPTION|LABEL|I|B|EM|SPAN|STRONG|SMALL|U)$/i.test(e.tagName))return;
+      if(e.closest('svg,.mapx-scene,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip'))return;
+      const r=e.getBoundingClientRect(); if(r.width<70||r.height<26)return;
+      if(r.width>=innerWidth-4)return;
+      const s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return;
+      let el=e,vis=true;while(el&&el!==document.body){const c=getComputedStyle(el);if(c.display==='none'||c.visibility==='hidden'){vis=false;break}el=el.parentElement}
+      if(!vis)return;
+      const rad=Math.max(parseFloat(s.borderTopLeftRadius)||0,parseFloat(s.borderBottomRightRadius)||0);
+      if(rad>=6)return;
+      const bws=['Top','Right','Bottom','Left'].filter(k=>parseFloat(s['border'+k+'Width'])>0&&!/rgba\(.*, 0\)$/.test(s['border'+k+'Color']));
+      const bg=(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&!/, 0\)$/.test(s.backgroundColor))||s.backgroundImage!=='none';
+      const ins=/inset/.test(s.boxShadow);
+      if(!(bg||bws.length>=3||ins))return;
+      // un enfant qui remplit un parent arrondi qui le découpe n'a pas de coin visible
+      const pa=e.parentElement;if(pa){const ps=getComputedStyle(pa),pr=pa.getBoundingClientRect();if(parseFloat(ps.borderTopLeftRadius)>=6&&ps.overflow!=='visible'&&Math.abs(pr.left-r.left)<3&&Math.abs(pr.right-r.right)<3)return}
+      const k=nomE(e);(out[k]=out[k]||{n:0,w:Math.round(r.width),h:Math.round(r.height),rad:rad,bg:bg,b:bws.length}).n++;
+    });
+    return out;
+  });
+  for(const k in r){if(!total[k]){total[k]=Object.assign({etat:nom},r[k]);
+    try{const l=p.locator(k.replace(/^([a-z0-9]+)/,'$1').replace(/#([^.]+)/,'#$1')).first();
+      if(await l.count()&&await l.isVisible()){await l.scrollIntoViewIfNeeded({timeout:1500});const bb=await l.boundingBox();
+        if(bb)await p.screenshot({path:D+(W<700?'m_':'')+k.replace(/[^a-z0-9-]/gi,'_').slice(0,60)+'.png',clip:{x:Math.max(0,bb.x-8),y:Math.max(0,bb.y-8),width:Math.min(W-Math.max(0,bb.x-8),bb.width+16,700),height:Math.min(260,bb.height+16)},timeout:3000})}}catch(e){}
+  } else total[k].n+=r[k].n}
+}
+const L=Object.entries(total).filter(([k])=>!/b30-name|home-hello|cpf-th/.test(k)).sort((a,b)=>b[1].n-a[1].n);
+
+L.forEach(([k,v])=>console.log(String(v.n).padStart(4),k.slice(0,70).padEnd(70),v.w+'x'+v.h,'r'+v.rad,v.bg?'fond':'',v.b?'bord'+v.b:'','·',v.etat));
+console.log(L.length?L.length+' bloc(s) à coins carrés':'aucune carte à coins carrés');
+await fin();

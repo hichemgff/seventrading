@@ -299,6 +299,11 @@ seul Cinzel (le logo) est chargé depuis Google (`#jd-polices`, `data-v1`/`data-
 basculés par `jdDesign`) ; Share Tech Mono, Orbitron, Rajdhani et Montserrat
 pointent vers Geist (`v2-head.html`), chiffres alignés (`tabular-nums`).
 Une nouvelle carte : la mettre dans la liste de `v12.css` (ou utiliser `--lg-*`).
+Filet de sécurité `v12.js` : après chaque rendu (et à chaque changement de vue,
+sur la vue affichée), tout bloc à fond ou cadre, d'au moins 70 × 26 px, aux
+coins < 6 px reçoit `jd-arr` (16 px, 10 px pour les petits ; collé au bord d'une
+carte arrondie : seulement les coins communs). Tableaux, champs, graphiques, carte
+3D exclus ; `data-carre` exclut un élément.
 
 ### Propfirms ← comparateur
 
@@ -349,6 +354,7 @@ node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
+node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)

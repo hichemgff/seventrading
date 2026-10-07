@@ -87,3 +87,15 @@ html.v2 .modal-summary:is(#jd-v12,.modal-summary){border-radius:16px!important;b
   box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.15)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important}
 html.v2 #modal-days :is(.dc-n,.dc-sc,.dc-marks>*):is(#jd-v12,span,em,b,i,button){border-radius:8px!important}
 html.v2 #modal-days .day-card::before{border-radius:999px}
+
+/* ── Le filet de sécurité (v12.js) : les blocs encore carrés ── */
+html.v2 .jd-arr.jd-arr-g{border-radius:16px!important}
+html.v2 .jd-arr.jd-arr-p{border-radius:10px!important}
+html.v2 .jd-arr.jd-arr-bord{border-radius:var(--jd-arr-h) var(--jd-arr-h) var(--jd-arr-b) var(--jd-arr-b)!important}
+
+/* ── Les derniers repérés à la main ── */
+html.v2 .acc-boss:is(#jd-v12,.acc-boss){border-radius:10px!important}
+html.v2 :is(.b30-card,.b30-auto,.b30-pont-t,.b30-hyp):is(#jd-v12,div){border-radius:16px!important}
+html.v2 .soc-profil:is(#jd-v12,.soc-profil){border-radius:16px!important}
+html.v2 .pf2-sp:is(#jd-v12,.pf2-sp){border-radius:12px!important}
+html.v2 button.go:is(#jd-v12,.go){border-radius:999px!important}
