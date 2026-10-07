@@ -18,6 +18,8 @@ export async function ouvrir(port,W,H,gl){
     try{if(!fs.existsSync(f))execFileSync('curl',['-sS','-f','-A','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36','-o',f,u]);
       const css=/googleapis/.test(u);r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:css?'text/css':'font/woff2',body:fs.readFileSync(f)})}catch(e){r.abort()}});
   await p.goto('http://localhost:'+port+'/'); await p.waitForTimeout(900);
+  // Comme un visiteur : on attend que le préchargeur ait joué et cédé la place (écran d'accès ou app).
+  await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
   return {b,p,errs,fin:async()=>{await b.close();srv.close()}};
 }
 // Un empire de 95 comptes sur 6 firmes, deterministe.
