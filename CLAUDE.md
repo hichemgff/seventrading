@@ -84,6 +84,17 @@ Propfirms (les prix viennent du comparateur).
   trésor et stats. Lien par `cpta` (retrait) / `payoutCpta` + `payoutSplit`
   (séance) ; retirer ou vider le payout efface la ligne ; la ligne d'achat du
   compte passe en « payout ».
+  **Dans l'autre sens** (`cptaLigneVersCompte`) : une ligne du registre des payouts
+  qui nomme un compte financé/Live (`cptaCompteDe`) en sort aussi — elle devient un
+  retrait `manuel` lié par `cpta`. Le registre a deux montants : **Demandé**
+  (`row.brut`, ce qui sort du compte, frais non déduits) et **Reçu** (`row.amount`,
+  ce qui arrive vraiment : la comptabilité ne compte que lui) ; colonne **Frais** =
+  demandé − reçu. Sans demandé saisi, le compte perd reçu ÷ split (estimation
+  « ≈ » en grisé). Un reçu saisi à la main (`recuSaisi`) n'est plus recalculé depuis
+  le compte. Modifier/vider/supprimer la ligne ou changer de compte met le compte à
+  jour (`cptaDelier`). Au chargement, `cptaVersComptes` rattrape les lignes
+  d'autrefois (relie un payout du compte équivalent plutôt que de doubler, ne défait
+  jamais un lien). Test : `payreg.mjs`.
 - Les séances du carnet de trades (`tvSeancesHTML`) sont **repliées par défaut**
   (`tvPlis` = séances dépliées).
 - **À l'essai** (`ESSAI_DD`, vrai sur toute adresse d'aperçu `*.vercel.app` hors
@@ -457,6 +468,7 @@ node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, ongle
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
+node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)

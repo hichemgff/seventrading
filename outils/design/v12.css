@@ -169,3 +169,7 @@ html.v2 .doc .jd-usd{display:inline-block}
 html.v2 .jd-usd::before{content:'$';position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
   font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
 html.v2 :is(#jd-v12,.jd-usd)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-left:24px!important}
+/* Registre des payouts : la colonne des frais (demandé − reçu). */
+html.v2 .pay-frais{white-space:nowrap;font-variant-numeric:tabular-nums}
+html.v2 .pay-frais small{margin-left:5px;font-size:11px;color:var(--v-mute,#8a8a8a)!important}
+html.v2 .pay-frais.vide{color:var(--v-mute,#8a8a8a)}

@@ -9212,6 +9212,10 @@ html.v2 .doc .jd-usd{display:inline-block}
 html.v2 .jd-usd::before{content:'$';position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
   font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
 html.v2 :is(#jd-v12,.jd-usd)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]){padding-left:24px!important}
+/* Registre des payouts : la colonne des frais (demandé − reçu). */
+html.v2 .pay-frais{white-space:nowrap;font-variant-numeric:tabular-nums}
+html.v2 .pay-frais small{margin-left:5px;font-size:11px;color:var(--v-mute,#8a8a8a)!important}
+html.v2 .pay-frais.vide{color:var(--v-mute,#8a8a8a)}
 /* ═══ LE CARNET DE TRADES ET LE GRAPHIQUE DE LA SÉANCE, AU VERRE LIQUIDE ═══
    Le carnet (#tv-sec sur la fiche, .tvj-b dans une séance) gardait l'ossature
    du thème HUD : tuiles noires collées par des filets d'un pixel, libellés en
@@ -12514,8 +12518,77 @@ function cptaPayoutSync(data,nom,o,cle,montant,date,split,lib){
   row.date=date||todayISO();
   row.propfirm=a.propFirm||'';
   row.account=nomCompte(a);
-  row.amount=payoutNet(montant,split);
-  row.comment=lib+' · '+argentDD(montant)+' retirés, split '+split+' %';
+  row.brut=Math.round(montant*100)/100;
+  if(!row.recuSaisi)row.amount=payoutNet(montant,split);
+  row.comment=lib+(row.recuSaisi?'':' · split '+split+' %');
+}
+/* ── Et dans l'autre sens : un payout saisi dans le registre de la comptabilité ──
+   Une ligne qui nomme un compte financé (ou Live) sort aussi de son solde : elle
+   devient un retrait de ce compte (`manuel`, lié par `cpta`). La ligne porte la
+   part du trader ; le compte perd le montant brut (part ÷ profit split), comme
+   pour un payout signalé sur le compte. Modifier la ligne met le compte à jour ;
+   la vider, la retirer ou changer de compte rend le montant au compte.
+   Au chargement, les lignes d'autrefois sont rattrapées : un payout du compte
+   déjà là (même montant, trois jours près, sans ligne) est relié, pas doublé ;
+   et on n'y défait jamais un lien (un compte renommé garde ses payouts). */
+function cptaCompteDe(data,nomSaisi){
+  const k=String(nomSaisi||'').trim().toLowerCase();if(!k)return null;
+  const A=data.accounts||{};let tr=null;
+  Object.keys(A).forEach(function(n){
+    if(tr)return;const a=A[n];if((a.phase||'challenge')!=='funded')return;
+    const src=a.sourceChallengeName&&A[a.sourceChallengeName];
+    if(String(nomCompte(a)).toLowerCase()===k||n.toLowerCase()===k||(src&&String(nomCompte(src)).toLowerCase()===k))tr={nom:n,a:a};
+  });
+  return tr;
+}
+function cptaLienDe(data,id){
+  if(!id)return null;const A=data.accounts||{};
+  for(const n in A){
+    const a=A[n],pd=a.funded;if(!pd)continue;
+    const r=payoutsCompte(pd).find(function(x){return x.cpta===id});if(r)return {nom:n,a:a,pd:pd,type:'r',o:r};
+    const d=(pd.days||[]).find(function(x){return x.payoutCpta===id});if(d)return {nom:n,a:a,pd:pd,type:'s',o:d};
+  }
+  return null;
+}
+function cptaDelier(L){
+  if(!L)return;
+  if(L.type==='r'){const l=L.pd.retraits;l.splice(l.indexOf(L.o),1)}
+  else{L.o.payout=0;delete L.o.payoutCpta;delete L.o.payoutSplit}
+  if(!payoutsListe(L.pd).length){delete L.a.payoutSorti;delete L.a.payoutAt}
+}
+function cptaBrut(net,split){return Math.round((Number(net)||0)*10000/(Number(split)||100))/100}
+// geste : la ligne vient d'être modifiée par le trader (sinon : rattrapage au chargement).
+function cptaLigneVersCompte(data,row,geste){
+  const C=cptaCompteDe(data,row.account),L=cptaLienDe(data,row.id),net=Number(row.amount)||0,brut=Number(row.brut)||0;
+  const date=String(row.date||'').slice(0,10)||todayISO();
+  if(L){
+    // Rattrapage : une ligne venue du compte montre ce qui en est sorti.
+    if(!geste){if(!(brut>0)&&!(L.type==='r'&&L.o.manuel)){row.brut=Number(L.type==='r'?L.o.montant:L.o.payout)||0;if(!(row.brut>0))delete row.brut}return false}
+    if(!C||C.a!==L.a||!(net>0||brut>0)){cptaDelier(L);return cptaLigneVersCompte(data,row,geste)}
+    const sp=Number(L.type==='r'?L.o.split:L.o.payoutSplit)||splitDefaut(L.a,0);
+    const m=brut>0?brut:cptaBrut(net,sp);
+    if(L.type==='r'){L.o.montant=m;L.o.date=date}else L.o.payout=m;
+    return true;
+  }
+  if(!C||!(net>0||brut>0))return false;
+  const pd=C.a.funded||(C.a.funded={days:[]});
+  const proche=function(d){return !!d&&Math.abs((Date.parse(d)-Date.parse(date))/864e5)<=3};
+  const pareil=function(m,sp){return (brut>0&&Math.abs(m-brut)<1)||Math.abs(m-net)<1||Math.abs(payoutNet(m,sp)-net)<1};
+  const libre=function(id){return !id||!(data.accounting.payouts||[]).some(function(r){return r.id===id})};
+  const d=(pd.days||[]).find(function(x){return Number(x.payout)>0&&libre(x.payoutCpta)&&proche(String(x.date||'').slice(0,10))&&pareil(Number(x.payout),Number(x.payoutSplit)||100)});
+  if(d){d.payoutCpta=row.id;return true}
+  const r=payoutsCompte(pd).find(function(x){return Number(x.montant)>0&&libre(x.cpta)&&proche(x.date)&&pareil(Number(x.montant),Number(x.split)||100)});
+  if(r){r.cpta=row.id;return true}
+  const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date}).length,sp=splitDefaut(C.a,rang);
+  if(!Array.isArray(pd.retraits))pd.retraits=[];
+  pd.retraits.push({date:date,montant:brut>0?brut:cptaBrut(net,sp),split:sp,cpta:row.id,manuel:true});
+  C.a.payoutSorti=true;if(!C.a.payoutAt||date>C.a.payoutAt)C.a.payoutAt=date;
+  return true;
+}
+function cptaVersComptes(data){
+  const P=ensureAccountingShape(data).accounting.payouts||[],av=JSON.stringify([data.accounts||{},P]);
+  P.forEach(function(r){cptaLigneVersCompte(data,r,false)});
+  return JSON.stringify([data.accounts||{},P])!==av;
 }
 function isoSaisie(v){
   const s=String(v||'').trim();
@@ -13319,6 +13392,8 @@ async function enterApp(user){
     runBootSequence();
   }
   userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
+  // Les payouts saisis dans le registre sortent du solde de leur compte.
+  try{if(cptaVersComptes(userDataCache))saveUserData(userDataCache)}catch(e){console.error('cptaVersComptes:',e)}
   // Inscrit avec Google : le prénom et le nom du compte Google remplissent un profil encore vide.
   if(user.displayName&&!(userDataCache.profil&&(userDataCache.profil.prenom||userDataCache.profil.nom))){
     const mots=String(user.displayName).trim().split(/\s+/);
@@ -21843,8 +21918,13 @@ function editRow(kind,id,field,value,el){
   const list=kind==='exp'?acctData().expenses:acctData().payouts;
   const row=list.find(r=>r.id===id);
   if(!row)return;
-  row[field]=(field==='price'||field==='amount')?(parseFloat(value)||0)
+  row[field]=(field==='price'||field==='amount'||field==='brut')?(parseFloat(value)||0)
             :(field==='validated'||field==='paidOut')?!!value:value;
+  // Le reçu saisi à la main (frais déduits) n'est plus recalculé depuis le compte.
+  if(kind==='pay'&&field==='amount')row.recuSaisi=true;
+  if(kind==='pay'&&field==='brut'&&!(row.brut>0))delete row.brut;
+  // Un payout du registre qui nomme un compte financé sort de son solde (le demandé).
+  if(kind==='pay'&&(field==='amount'||field==='brut'||field==='account'||field==='date'))cptaLigneVersCompte(getUserData(),row,true);
   persist();
   renderAfterEdit(el,function(){
     if(currentView==='compta-global')renderGlobal(); else renderMonthly();
@@ -21853,7 +21933,7 @@ function editRow(kind,id,field,value,el){
 function delRow(kind,id){
   const a=acctData();
   if(kind==='exp')a.expenses=a.expenses.filter(r=>r.id!==id);
-  else a.payouts=a.payouts.filter(r=>r.id!==id);
+  else{cptaDelier(cptaLienDe(getUserData(),id));a.payouts=a.payouts.filter(r=>r.id!==id)}
   persist();
   if(currentView==='compta-global')renderGlobal(); else renderMonthly();
 }
@@ -21890,22 +21970,37 @@ function expensesTableHTML(list,total,emptyMsg){
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.validated?'checked':''} onchange="editRow('exp','${r.id}','validated',this.checked,this)"/></td>
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked,this)"/></td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value,this)"/></td>
-      <td><button class="row-del" onclick="delRow('exp','${r.id}')" title="Supprimer">×</button></td>
+      <td><button class="row-del" onclick="delRow('exp','${r.id}')" data-tip="Supprimer" aria-label="Supprimer">×</button></td>
     </tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${money(total)}</td><td colspan="4"></td></tr></tfoot>`);
 }
+/* Un payout a deux montants : le demandé (ce qui sort du compte) et le reçu (ce
+   qui arrive vraiment : après le profit split et les frais). La comptabilité compte
+   le reçu ; le compte financé perd le demandé. Les frais = demandé − reçu. */
 function payoutsTableHTML(list,total,emptyMsg){
-  return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Montant</th><th>Commentaire</th><th></th></tr></thead>`+
-    (list.length===0?emptyTable(6,emptyMsg):
-    `<tbody>${list.map(r=>`<tr>
+  const data=getUserData()||{};
+  const estime=function(r){const C=cptaCompteDe(data,r.account),n=Number(r.amount)||0;return C&&n>0?cptaBrut(n,splitDefaut(C.a,0)):0};
+  // Le total demandé : ce qui sort des comptes (saisi, sinon estimé : « ≈ »).
+  let approx=false;
+  const demande=list.reduce(function(s,r){const b=Number(r.brut)||0;if(b>0)return s+b;const e=estime(r);approx=true;return s+(e||Number(r.amount)||0)},0);
+  const frais=function(r){
+    const b=Number(r.brut)||0,n=Number(r.amount)||0;
+    if(!(b>0)||!(n>=0))return '<span class="pay-frais vide">—</span>';
+    const f=b-n;return '<span class="pay-frais'+(f>0?' neg':'')+'">'+(f>0?'−':'')+money(Math.abs(f))+(b>0?' <small>'+Math.round(f/b*100)+' %</small>':'')+'</span>';
+  };
+  return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Demandé</th><th style="text-align:right">Reçu</th><th style="text-align:right">Frais</th><th>Commentaire</th><th></th></tr></thead>`+
+    (list.length===0?emptyTable(8,emptyMsg):
+    `<tbody>${list.map(r=>{const e=estime(r);return `<tr>
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
-      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)"/></span></td>
+      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.brut)>0?Number(r.brut):''}" placeholder="${e?'≈ '+e:'—'}" onchange="editRow('pay','${r.id}','brut',this.value,this)" aria-label="Montant demandé"/></span></td>
+      <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)" aria-label="Montant reçu"/></span></td>
+      <td class="num">${frais(r)}</td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>
-      <td><button class="row-del" onclick="delRow('pay','${r.id}')" title="Supprimer">×</button></td>
-    </tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num pos">${money(total)}</td><td colspan="2"></td></tr></tfoot>`);
+      <td><button class="row-del" onclick="delRow('pay','${r.id}')" data-tip="Supprimer" aria-label="Supprimer">×</button></td>
+    </tr>`}).join('')}</tbody>
+    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${demande>0?(approx?'≈ ':'')+money(demande):''}</td><td class="num pos">${money(total)}</td><td class="num">${demande>0?'−'+money(Math.max(0,demande-list.reduce(function(s,r){return s+(Number(r.brut)>0?Number(r.amount)||0:0)},0))):''}</td><td colspan="2"></td></tr></tfoot>`);
 }
 
 function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tbl-empty">${msg}</td></tr></tbody>`}
