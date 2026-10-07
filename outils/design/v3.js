@@ -231,36 +231,68 @@
 
   /* ── Raccourcis clavier : G puis une lettre, ? pour l'aide ── */
   var ALLER=[
-    ['h','Tableau de bord',function(){switchView('home')}],
-    ['c','Challenges',function(){openPhase('challenge')}],
-    ['f','Financés',function(){openPhase('funded')}],
-    ['r','Risk Management',function(){switchView('risk')}],
-    ['k','Calendrier',function(){switchView('calendar')}],
-    ['o','Objectifs',function(){switchView('goals')}],
-    ['e','Empire',function(){switchView('empire')}],
-    ['s','Statistiques',function(){switchView('stats')}],
-    ['m','Propfirms',function(){switchView('sim')}],
-    ['x','Macroéconomie',function(){switchView('macro')}],
-    ['a','Comptabilité Global',function(){switchView('compta-global')}],
-    ['n','Comptabilité Mensuelle',function(){switchView('compta-mensuel')}],
-    ['v','Coffre-fort',function(){switchView('payout')}],
-    ['u','Communauté',function(){switchView('commu')}]
+    ['h','Tableau de bord','accueil',function(){switchView('home')}],
+    ['c','Challenges','cible',function(){openPhase('challenge')}],
+    ['f','Financés','carte',function(){openPhase('funded')}],
+    ['r','Risk Management','bouclier',function(){switchView('risk')}],
+    ['k','Calendrier','calendrier',function(){switchView('calendar')}],
+    ['o','Objectifs','drapeau',function(){switchView('goals')}],
+    ['e','Empire','couronne',function(){switchView('empire')}],
+    ['s','Statistiques','stats',function(){switchView('stats')}],
+    ['m','Propfirms','firme',function(){switchView('sim')}],
+    ['x','Macroéconomie','globe',function(){switchView('macro')}],
+    ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
+    ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],
+    ['v','Coffre-fort','coffre',function(){switchView('payout')}],
+    ['u','Communauté','commu',function(){switchView('commu')}]
   ];
-  var boite=document.createElement('div');boite.className='v2-aide';
+  // Les mêmes icônes au trait que la palette (⌘K).
+  var ICA={
+    accueil:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
+    carte:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 15h2.5"/>',
+    bouclier:'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+    calendrier:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    mois:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+    drapeau:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    compta:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    coffre:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7.5M12 16.5v-1.3M8.8 12H7.5M16.5 12h-1.3"/>',
+    stats:'<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13.5" width="3" height="4.5" rx="1"/>',
+    firme:'<path d="M4 20h16M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/>',
+    commu:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.4.2 4 1.9 4.5 4.5"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',
+    couronne:'<path d="M4 18h16l-1.5-10-4.5 4-2-6-2 6-4.5-4z"/><path d="M5 21h14"/>',
+    loupe:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
+    aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
+    fermer:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>'
+  };
+  function ica(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
+  var boite=document.createElement('div');boite.className='v2-aide';boite.setAttribute('data-casse','non');
   var mac=/Mac|iPhone|iPad/.test(navigator.platform||'');
   var mod=mac?'⌘':'Ctrl';
+  function ligne(ic,txt,touches){return '<div class="v2-aide-r"><i class="v2-aide-ic">'+ica(ic)+'</i><b>'+txt+'</b><span>'+touches+'</span></div>'}
   boite.innerHTML='<div class="v2-aide-box" role="dialog" aria-label="Raccourcis clavier">'
-    +'<div class="v2-aide-h"><b>Raccourcis clavier</b><button type="button" aria-label="Fermer">✕</button></div>'
-    +'<div class="v2-aide-g"><h5>Actions</h5>'
-    +'<div class="v2-aide-r">Tout chercher, aller partout<span><kbd>'+mod+'</kbd><kbd>K</kbd></span></div>'
-    +'<div class="v2-aide-r">Masquer ou afficher le menu<span><kbd>'+mod+'</kbd><kbd>B</kbd></span></div>'
-    +'<div class="v2-aide-r">Cette aide<span><kbd>?</kbd></span></div>'
-    +'<div class="v2-aide-r">Fermer une fenêtre<span><kbd>Échap</kbd></span></div></div>'
-    +'<div class="v2-aide-g"><h5>Aller à — G puis la lettre</h5>'
-    +ALLER.map(function(a){return '<div class="v2-aide-r">'+a[1]+'<span><kbd>G</kbd>puis<kbd>'+a[0].toUpperCase()+'</kbd></span></div>'}).join('')
-    +'</div><div class="v2-aide-f">Les raccourcis ne se déclenchent pas pendant la saisie dans un champ.</div></div>';
+    +'<div class="v2-aide-h"><i class="v2-aide-ic or">'+ica('clavier')+'</i><div><b>Raccourcis clavier</b><small>Va partout sans quitter le clavier.</small></div>'
+      +'<button type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>'
+    +'<div class="v2-aide-g"><h5>Actions</h5><div class="v2-aide-l">'
+    +ligne('loupe','Tout chercher, aller partout','<kbd>'+mod+'</kbd><kbd>K</kbd>')
+    +ligne('menu','Masquer ou afficher le menu','<kbd>'+mod+'</kbd><kbd>B</kbd>')
+    +ligne('aide','Cette aide','<kbd>?</kbd>')
+    +ligne('fermer','Fermer une fenêtre','<kbd>Échap</kbd>')
+    +'</div></div>'
+    +'<div class="v2-aide-g"><h5>Aller à <em>appuie sur <kbd>G</kbd> puis la lettre</em></h5><div class="v2-aide-grille">'
+    +ALLER.map(function(a){return '<button type="button" class="v2-aide-t" data-k="'+a[0]+'"><i class="v2-aide-ic">'+ica(a[2])+'</i><b>'+a[1]+'</b><kbd>'+a[0].toUpperCase()+'</kbd></button>'}).join('')
+    +'</div></div><div class="v2-aide-f">Les raccourcis ne se déclenchent pas pendant la saisie dans un champ.</div></div>';
   document.body.appendChild(boite);
-  boite.addEventListener('click',function(e){if(e.target===boite||e.target.closest('.v2-aide-h button'))aide(false)});
+  boite.addEventListener('click',function(e){
+    if(e.target===boite||e.target.closest('.v2-aide-h button')){aide(false);return}
+    // Une destination se clique aussi.
+    var t=e.target.closest('.v2-aide-t');if(!t)return;
+    var a=ALLER.filter(function(x){return x[0]===t.dataset.k})[0];
+    aide(false);if(a)(window.jdTransition||function(f){f()})(a[3]);
+  });
   function aide(on){boite.classList.toggle('on',!!on)}
   var puce=document.createElement('div');puce.className='v2-g';puce.innerHTML='<kbd>G</kbd><span>Aller à… H, C, F, R, K, O, E, S, M, A, N, V, U</span>';
   document.body.appendChild(puce);
@@ -281,7 +313,7 @@
     if(arme&&Date.now()-arme<1500){
       var a=ALLER.filter(function(x){return x[0]===k})[0];
       desarme();
-      if(a){e.preventDefault();(window.jdTransition||function(f){f()})(a[2])}
+      if(a){e.preventDefault();(window.jdTransition||function(f){f()})(a[3])}
       return;
     }
     if(k==='g'&&!e.shiftKey){arme=Date.now();puce.classList.add('on');setTimeout(function(){if(arme&&Date.now()-arme>=1450)desarme()},1500)}

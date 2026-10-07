@@ -286,6 +286,16 @@ récapitulatif `.wcf-recap` l'affiche. Le compte garde `acc.cpf={f,p,t,type,form
 dernière étape, un interrupteur ajoute l'achat (prix avec code) aux dépenses de
 la comptabilité. « Autre prop firm » (`_autre`) = saisie manuelle d'autrefois.
 
+### La palette (⌘K) et l'aide des raccourcis (?)
+
+La palette de commandes (`ouvrirPalette`, `.jdk`, dans `index.html`) et l'aide des
+raccourcis (`.v2-aide`, `outils/design/v3.js` et `v3.css`) sont des plaques de verre
+avec des **icônes au trait** (jeu `ICO` / `ICA` : accueil, cible, carte, live,
+bouclier, calendrier, drapeau, compta, coffre, stats, firme, comparer, commu, globe,
+couronne, soleil, plus, profil…), touches en pastilles de verre, ligne choisie avec
+icône dorée et « ↵ ». Un compte montre le logo de sa firme. Les destinations de
+l'aide (G puis la lettre) se cliquent aussi. Styles de la palette dans `v12.css`.
+
 ### Aucun menu déroulant natif (`outils/design/v10.js` et `v10.css`)
 
 **Tous** les `<select>` du site (même dessinés plus tard par `innerHTML`) gardent
