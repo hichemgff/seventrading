@@ -304,6 +304,10 @@ sur la vue affichée), tout bloc à fond ou cadre, d'au moins 70 × 26 px, aux
 coins < 6 px reçoit `jd-arr` (16 px, 10 px pour les petits ; collé au bord d'une
 carte arrondie : seulement les coins communs). Tableaux, champs, graphiques, carte
 3D exclus ; `data-carre` exclut un élément.
+**Pas de carte derrière les cartes** : une grille de tuiles (`kpi-grid fc-kpi`)
+est transparente, et un message vide (`tbl-empty`, `adm-vide`, `st-vide`) posé
+dans une carte n'a pas son propre cadre. Le filet ne touche pas aux enfants d'un
+parent arrondi qui les découpe (`overflow`). `coins.mjs` vérifie les deux.
 
 ### Propfirms ← comparateur
 

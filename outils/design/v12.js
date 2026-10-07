@@ -23,9 +23,10 @@
     e._jdArr=1;
     // Collé aux bords d'un parent arrondi : seulement les coins communs.
     var pa=e.parentElement, ps=pa&&getComputedStyle(pa), pr=pa&&pa.getBoundingClientRect(), prad=ps?rayon(ps):0;
+    // Un parent arrondi qui découpe ses enfants (overflow) règle déjà les coins.
+    if(prad>=6&&ps.overflow!=='visible')return;
     if(prad>=6&&Math.abs(pr.left-r.left)<2&&Math.abs(pr.right-r.right)<2){
       var haut=Math.abs(pr.top-r.top)<2, bas=Math.abs(pr.bottom-r.bottom)<2;
-      if(ps.overflow!=='visible')return;          // le parent découpe déjà
       if(!haut&&!bas)return;                      // une bande au milieu : droite
       e.style.setProperty('--jd-arr-h',haut?prad+'px':'0px');e.style.setProperty('--jd-arr-b',bas?prad+'px':'0px');
       e.classList.add('jd-arr','jd-arr-bord');return;

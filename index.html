@@ -9152,8 +9152,15 @@ html.v2 .jd-arr.jd-arr-bord{border-radius:var(--jd-arr-h) var(--jd-arr-h) var(--
 html.v2 .acc-boss:is(#jd-v12,.acc-boss){border-radius:10px!important}
 html.v2 :is(.b30-card,.b30-auto,.b30-pont-t,.b30-hyp):is(#jd-v12,div){border-radius:16px!important}
 html.v2 .soc-profil:is(#jd-v12,.soc-profil){border-radius:16px!important}
-html.v2 .pf2-sp:is(#jd-v12,.pf2-sp){border-radius:12px!important}
 html.v2 button.go:is(#jd-v12,.go){border-radius:999px!important}
+
+/* ── Pas de carte derrière les cartes ──
+   Une grille de tuiles (kpi-grid fc-kpi) n'est qu'un rangement : seules les tuiles
+   sont des cartes. Un message vide posé dans une carte n'a pas son propre cadre. */
+html.v2 .kpi-grid.fc-kpi:is(#jd-v12,.fc-kpi){background:none!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
+html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.settings-section,.st-c,.cal-wrap,.mr-wrap,.fc-surf,.tv-sec,.cr-liste,.st-j,.st-note-j,.mur-c,.sim-tot)
+  :is(div.tbl-empty,.adm-vide,.st-vide):is(#jd-v12,div){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 
 </style>
 <script>
@@ -38808,9 +38815,10 @@ function jdMenuReplier(off){
     e._jdArr=1;
     // Collé aux bords d'un parent arrondi : seulement les coins communs.
     var pa=e.parentElement, ps=pa&&getComputedStyle(pa), pr=pa&&pa.getBoundingClientRect(), prad=ps?rayon(ps):0;
+    // Un parent arrondi qui découpe ses enfants (overflow) règle déjà les coins.
+    if(prad>=6&&ps.overflow!=='visible')return;
     if(prad>=6&&Math.abs(pr.left-r.left)<2&&Math.abs(pr.right-r.right)<2){
       var haut=Math.abs(pr.top-r.top)<2, bas=Math.abs(pr.bottom-r.bottom)<2;
-      if(ps.overflow!=='visible')return;          // le parent découpe déjà
       if(!haut&&!bas)return;                      // une bande au milieu : droite
       e.style.setProperty('--jd-arr-h',haut?prad+'px':'0px');e.style.setProperty('--jd-arr-b',bas?prad+'px':'0px');
       e.classList.add('jd-arr','jd-arr-bord');return;

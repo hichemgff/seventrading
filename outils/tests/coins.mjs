@@ -47,7 +47,7 @@ for(const [nom,js] of etats){
       const ins=/inset/.test(s.boxShadow);
       if(!(bg||bws.length>=3||ins))return;
       // un enfant qui remplit un parent arrondi qui le découpe n'a pas de coin visible
-      const pa=e.parentElement;if(pa){const ps=getComputedStyle(pa),pr=pa.getBoundingClientRect();if(parseFloat(ps.borderTopLeftRadius)>=6&&ps.overflow!=='visible'&&Math.abs(pr.left-r.left)<3&&Math.abs(pr.right-r.right)<3)return}
+      const pa=e.parentElement;if(pa){const ps=getComputedStyle(pa),pr=pa.getBoundingClientRect();if(parseFloat(ps.borderTopLeftRadius)>=6&&ps.overflow!=='visible')return}
       const k=nomE(e);(out[k]=out[k]||{n:0,w:Math.round(r.width),h:Math.round(r.height),rad:rad,bg:bg,b:bws.length}).n++;
     });
     return out;
@@ -62,4 +62,20 @@ const L=Object.entries(total).filter(([k])=>!/b30-name|home-hello|cpf-th/.test(k
 
 L.forEach(([k,v])=>console.log(String(v.n).padStart(4),k.slice(0,70).padEnd(70),v.w+'x'+v.h,'r'+v.rad,v.bg?'fond':'',v.b?'bord'+v.b:'','·',v.etat));
 console.log(L.length?L.length+' bloc(s) à coins carrés':'aucune carte à coins carrés');
+// Pas de carte derrière les cartes : un conteneur habillé (fond, cadre) dont les enfants
+// cartes arrondies remplissent l'essentiel — sauf barres et sélecteurs à onglets.
+const nids=new Set();
+for(const v of vues){
+  await ferme(); await p.evaluate(v=>{try{switchView(v)}catch(e){}},v); await p.waitForTimeout(700);
+  (await p.evaluate(()=>{
+    const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
+    const out=[];
+    document.querySelectorAll('.view.active *').forEach(e=>{
+      if(!e.getClientRects().length||!carte(e)||e.closest('.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m')||e.tagName==='SPAN')return;
+      const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
+      const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);
+      if(kids.length&&a>0.5*r.width*r.height)out.push(e.tagName.toLowerCase()+'.'+[...e.classList].slice(0,3).join('.')+' ⟵ '+[...kids[0].classList].slice(0,2).join('.'));
+    });return out})).forEach(x=>nids.add(x));
+}
+console.log(nids.size?'CARTES DANS DES CARTES :\n  '+[...nids].join('\n  '):'aucune carte derrière les cartes');
 await fin();
