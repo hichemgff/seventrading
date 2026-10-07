@@ -315,7 +315,8 @@ reflet, halo loin derrière, ombre au sol `.au-l3-sol`) qui surgit en 3D
 par un filtre SVG (`#au-liquide`, `feDisplacementMap`, sur les tranches visibles) qui
 se fige ; l'or monte aux deux tiers avec le chargement (`--au-p`) et remplit tout à la sortie, ondes de choc, trait de lumière,
 rayons qui tournent, lettres de MINOTOR qui montent de leur fente puis balayées d'or,
-compteur 000→100 et ligne en bas ; au repos le logo tourne doucement (et suit la
+message et fine ligne de chargement en bas (pas de compteur en pourcentage, choix de
+l'utilisateur) ; au repos le logo tourne doucement (et suit la
 souris), le reflet suit sa rotation. L'alpha du logo `#jd-seal` sert de masque
 (`--au-logo`, posé par un petit script juste après le préchargeur).
 `runBootSequence` le (re)lance ; `bootTerminer(fn)` déclenche la sortie quand l'intro

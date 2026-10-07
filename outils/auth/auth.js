@@ -3,8 +3,8 @@
    Le préchargeur (#boot-overlay) est affiché dès l'ouverture de la page. Une seule
    boucle (requestAnimationFrame) le fait vivre : braises d'or sur un canvas,
    déformation liquide du logo à son arrivée (filtre SVG #au-liquide), rotation 3D
-   au repos (--rx, --ry, --ty, reflet --au-balaye), chargement --au-p (compteur,
-   ligne, or en fusion dans le logo). bootTerminer(fn) le fait sortir quand on sait
+   au repos (--rx, --ry, --ty, reflet --au-balaye), chargement --au-p (ligne,
+   or en fusion dans le logo). bootTerminer(fn) le fait sortir quand on sait
    quoi montrer : l'intro se joue en entier (2,4 s au moins), le chargement file à
    100 %, puis éclair, onde, éclat, le logo plonge et le site arrive en fondu (fn
    est appelé à cet instant : c'est là que l'écran d'accès apparaît). Aucun son. */
@@ -65,7 +65,6 @@ function auBoucle(now){
   auBoot.p+=(cible-auBoot.p)*Math.min(1,(auBoot.fin?.12:.05)*dt);
   if(auBoot.fin&&cible-auBoot.p<.004)auBoot.p=1;
   o.style.setProperty('--au-p',auBoot.p.toFixed(4));
-  var cp=document.getElementById('au-compte');if(cp){var v=String(Math.round(auBoot.p*100));cp.textContent=('00'+v).slice(-3)}
   if(!calme){
     // La forge : le verre arrive liquide et se fige.
     var dm=document.getElementById('au-liquide-d');
