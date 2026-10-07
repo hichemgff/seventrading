@@ -75,9 +75,10 @@ function auBoucle(now){
     if(t>1.82){
       o.classList.add('au-vivant');
       var u=t-1.82, mont=Math.min(1,u/1.2), e=mont*mont*(3-2*mont);
-      var ry=(Math.sin(u*.85)*17+auBoot.px*14)*e, rx=(Math.sin(u*1.25+.6)*7-auBoot.py*10)*e, ty=Math.sin(u*1.6)*5*e;
+      // Assez d'angle pour que l'épaisseur du verre se voie.
+      var ry=(Math.sin(u*.8)*30+auBoot.px*18)*e, rx=(Math.sin(u*1.2+.6)*10-auBoot.py*12)*e, ty=Math.sin(u*1.6)*5*e;
       var sc=o.querySelector('.au-scene3d');if(sc){sc.style.setProperty('--ry',ry.toFixed(2)+'deg');sc.style.setProperty('--rx',rx.toFixed(2)+'deg');sc.style.setProperty('--ty',ty.toFixed(2)+'px')}
-      o.style.setProperty('--au-balaye',(50-ry*2.6).toFixed(1)+'%');
+      o.style.setProperty('--au-balaye',(50-ry*1.8).toFixed(1)+'%');o.style.setProperty('--au-ryn',ry.toFixed(2));o.style.setProperty('--au-tyn',ty.toFixed(2));
     }
     // Les braises
     if(auToile()){

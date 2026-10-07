@@ -83,26 +83,57 @@
 .au-anneau-f{stroke:rgba(255,255,255,.07)}
 .au-anneau-p{stroke:url(#au-or);stroke-linecap:round;stroke-dasharray:30 561;animation:auArc 2s ease-in-out infinite}
 @keyframes auArc{0%{stroke-dasharray:24 567;stroke-dashoffset:0}50%{stroke-dasharray:240 351;stroke-dashoffset:-60}100%{stroke-dasharray:24 567;stroke-dashoffset:-591}}
-/* Le logo en scène : surgissement en 3D, puis piloté par auth.js (--rx, --ry, --ty). */
+/* Le logo en scène : un vrai objet de verre en 3D. Le taureau est empilé en tranches
+   le long de l'axe Z (24 px d'épaisseur) : un dos doré translucide, 16 parois creuses (seule leur
+   arête est éclairée, comme la tranche d'une plaque de verre), l'or en fusion au cœur
+   (il monte aux deux tiers avec le chargement, le haut reste en verre clair),
+   une face givrée, un liseré, un reflet. Quand il tourne, on voit l'épaisseur, la
+   tranche et l'or à l'intérieur. Surgissement en 3D, puis piloté par auth.js
+   (--rx, --ry, --ty ; --au-ryn oriente la lumière de la face). */
 .au-scene3d{position:relative;transform-style:preserve-3d;transform:translateY(var(--ty,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-  animation:auSurgit 1.5s cubic-bezier(.2,1.1,.3,1) .3s both}
-@keyframes auSurgit{0%{opacity:0;transform:translateZ(-340px) rotateY(-110deg) rotateX(26deg) scale(.55);filter:blur(18px)}
-  55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+  animation:auSurgit 1.6s cubic-bezier(.2,1.1,.3,1) .3s both}
+@keyframes auSurgit{0%{opacity:0;transform:translateZ(-420px) rotateY(-150deg) rotateX(30deg) scale(.5)}
+  30%{opacity:1}100%{opacity:1;transform:none}}
 #boot-overlay.au-vivant .au-scene3d{animation:none}
-#boot-overlay.au-forge .au-logo-w{filter:url(#au-liquide)}
-#boot-overlay .au-logo-w::before{animation:auTourne 4.5s linear infinite}
-#boot-overlay.au-vivant .au-logo-reflet{animation:none;background-position:var(--au-balaye,50%) 0}
-/* L'or en fusion : il monte avec le chargement (--au-p), sa surface ondule. */
-.au-liquide{overflow:hidden}
-.au-liquide>i{position:absolute;left:-30%;right:-30%;top:0;height:112%;transform:translateY(calc((1 - var(--au-p,0)) * 100%));transition:transform .7s var(--au-ease);
-  background:linear-gradient(180deg,#FFF1BE 0%,#EBCB66 10%,#CFA535 45%,#8A6614 100%);opacity:.9}
-.au-liquide>i::before,.au-liquide>i::after{content:'';position:absolute;left:0;right:0;top:-9px;height:12px;
+.au-l3{position:relative;width:150px;height:150px;transform-style:preserve-3d}
+.au-l3>i{position:absolute;inset:0;transform:translateZ(var(--z,0px));-webkit-mask:var(--au-logo) center/contain no-repeat;mask:var(--au-logo) center/contain no-repeat}
+/* La lumière, loin derrière : le verre la laisse passer. */
+.au-l3>.au-l3-halo{--z:-46px;inset:-22%;border-radius:50%;-webkit-mask:none;mask:none;opacity:.7;filter:blur(18px);
+  background:conic-gradient(from 0deg,rgba(243,220,138,0),rgba(243,220,138,.85),rgba(212,175,55,.12) 35%,rgba(255,248,222,.7) 60%,rgba(176,120,26,.2) 80%,rgba(243,220,138,0));
+  animation:auTourneR 5s linear infinite}
+.au-l3>.au-l3-dos{--z:-12px;background:linear-gradient(160deg,rgba(255,244,214,.2),rgba(212,175,55,.12) 50%,rgba(120,86,18,.26));filter:blur(.6px)}
+/* Les parois : la forme moins elle-même réduite = une arête ; empilées, elles font la tranche. */
+.au-l3>.au-l3-paroi{background:linear-gradient(160deg,rgba(255,253,245,calc(.2 + var(--k) * .26)),rgba(250,232,180,calc(.08 + var(--k) * .1)) 55%,rgba(255,255,255,calc(.16 + var(--k) * .22)));
+  -webkit-mask:var(--au-logo) center/contain no-repeat,var(--au-logo) center/91% no-repeat;-webkit-mask-composite:xor;
+  mask:var(--au-logo) center/contain no-repeat exclude,var(--au-logo) center/91% no-repeat}
+/* L'or en fusion, au cœur du verre : il monte avec le chargement (--au-p), sa surface ondule. */
+.au-l3>.au-l3-or{--z:0px;overflow:hidden}
+.au-l3-or>b{position:absolute;left:-30%;right:-30%;top:0;height:112%;transform:translateY(calc((1 - var(--au-p,0) * .64) * 100%));transition:transform .7s var(--au-ease);
+  background:linear-gradient(180deg,#FFF1BE 0%,#EBCB66 10%,#CFA535 45%,#8A6614 100%);opacity:.92}
+.au-l3-or>b::before,.au-l3-or>b::after{content:'';position:absolute;left:0;right:0;top:-9px;height:12px;
   background:radial-gradient(13px 8px at 50% 100%,#FFF1BE 97%,transparent 100%) 0 0/26px 12px repeat-x;animation:auVague 1.5s linear infinite}
-.au-liquide>i::after{top:-6px;opacity:.55;background-size:34px 12px;animation:auVague2 2.3s linear infinite}
+.au-l3-or>b::after{top:-6px;opacity:.55;background-size:34px 12px;animation:auVague2 2.3s linear infinite}
 @keyframes auVague{to{background-position:26px 0}}
 @keyframes auVague2{to{background-position:-34px 0}}
-#boot-overlay.au-sort .au-logo-w{animation:auEclair .55s ease}
-@keyframes auEclair{35%{filter:brightness(2.3) drop-shadow(0 0 34px rgba(255,236,170,.95))}}
+/* La face avant : un verre givré dont la lumière suit la rotation. */
+.au-l3>.au-l3-face{--z:12px;background:linear-gradient(calc(158deg - var(--au-ryn,0) * 2.2deg),rgba(255,255,255,.62) 0%,rgba(255,255,255,.14) 30%,rgba(255,255,255,.03) 52%,rgba(255,236,190,.2) 78%,rgba(255,255,255,.45) 100%)}
+.au-l3>.au-l3-arete{--z:12.5px;background:linear-gradient(150deg,#fff,rgba(255,255,255,.4) 45%,rgba(255,240,200,.8));
+  -webkit-mask:var(--au-logo) center/contain no-repeat,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat;-webkit-mask-composite:xor;
+  mask:var(--au-logo) center/contain no-repeat exclude,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat}
+.au-l3>.au-l3-reflet{--z:13px;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 0 0/300% 100% no-repeat;mix-blend-mode:screen;
+  animation:auReflet 3.4s var(--au-ease) infinite}
+#boot-overlay.au-vivant .au-l3-reflet{animation:none;background-position:var(--au-balaye,50%) 0}
+.au-l3>.au-l3-eclat{--z:14px;background:#fff;opacity:0}
+#boot-overlay.au-sort .au-l3-eclat{animation:auEclat3 .6s ease}
+/* À la sortie, l'or remplit tout le verre. */
+#boot-overlay.au-sort .au-l3-or>b{transform:translateY(0);transition-duration:.45s}
+@keyframes auEclat3{35%{opacity:.92}}
+/* La forge : le verre arrive liquide et se fige (filtre SVG sur les tranches visibles). */
+#boot-overlay.au-forge .au-l3>:is(.au-l3-face,.au-l3-or,.au-l3-arete){filter:url(#au-liquide)}
+/* L'ombre portée, au sol, qui respire avec le flottement. */
+.au-l3-sol{position:absolute;left:50%;bottom:6px;width:120px;height:20px;margin-left:-60px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));filter:blur(4px);transform:scaleX(calc(1 - var(--au-tyn,0) * .03));
+  animation:auFondu 1s ease 1.2s both}
 /* Les rayons : une gloire de lumière qui tourne lentement derrière le logo. */
 .au-rayons{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;
   background:repeating-conic-gradient(from 0deg,rgba(243,220,138,.13) 0deg 3deg,transparent 3deg 15deg);
@@ -328,6 +359,7 @@ html.v2-calme #boot-overlay .au-braises{display:none}
   #login-overlay .au-titre{font-size:24px}
   .au-orbite{width:176px;height:176px}
   .au-logo-w.grand{width:112px;height:112px}
+  .au-l3{width:118px;height:118px}
   .au-mot{font-size:30px}
 }
 /* Mouvement réduit : des fondus, rien qui bouge. */

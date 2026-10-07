@@ -307,9 +307,13 @@ Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` 
 **Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : une intro en motion
 design pilotée par une seule boucle `auBoucle` (requestAnimationFrame) — braises d'or
 sur canvas (`#au-braises` : convergence en spirale, éclats, braises qui montent),
-taureau en **verre liquide** qui surgit en 3D (`.au-scene3d`) déformé par un filtre
-SVG (`#au-liquide`, `feDisplacementMap`) qui se fige, or en fusion qui monte dans le
-verre avec le chargement (`--au-p`, `.au-liquide`), ondes de choc, trait de lumière,
+taureau en **verre 3D** (`.au-l3` : le logo empilé en tranches le long de Z sur
+24 px — dos translucide, 16 parois creuses dont seule l'arête est éclairée, or en
+fusion au cœur, face givrée dont la lumière suit la rotation `--au-ryn`, liseré,
+reflet, halo loin derrière, ombre au sol `.au-l3-sol`) qui surgit en 3D
+(`.au-scene3d`, sans filtre ni opacité < 1 au repos : ils aplatiraient la 3D), déformé
+par un filtre SVG (`#au-liquide`, `feDisplacementMap`, sur les tranches visibles) qui
+se fige ; l'or monte aux deux tiers avec le chargement (`--au-p`) et remplit tout à la sortie, ondes de choc, trait de lumière,
 rayons qui tournent, lettres de MINOTOR qui montent de leur fente puis balayées d'or,
 compteur 000→100 et ligne en bas ; au repos le logo tourne doucement (et suit la
 souris), le reflet suit sa rotation. L'alpha du logo `#jd-seal` sert de masque
