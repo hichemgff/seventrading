@@ -298,6 +298,8 @@ posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `r
 `users/{uid}.notifs` (le premier relevé ne notifie rien). Sources `barre.js` et
 `barre.css`, injectées par `python3 outils/comparateur/injecte.py`. Ne pas mettre
 « logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
+Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
+`window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
