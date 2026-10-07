@@ -67,6 +67,9 @@ Propfirms (les prix viennent du comparateur).
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
+  Migration ponctuelle `migrTptLive` (dans `enterApp`) : les comptes financés
+  Take Profit Trader de hichemgff@gmail.com passent en Live une fois
+  (`data.migrations.tptLive`).
 - **Drawdown** (`ddEtat`) : `acc.drawdown` (base) et `acc.ddType` (`eod` par
   défaut ou `trailing`). EOD : seuil = plus haut solde de clôture − base,
   recalculé à minuit (Paris), plafonné au solde de départ ; le P&L du jour

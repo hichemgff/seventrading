@@ -13513,6 +13513,25 @@ async function loadUserDataFromCloud(uid,email){
   }
 }
 
+/* Une seule fois (marqué dans data.migrations) : les comptes financés Take Profit
+   Trader du compte de Hichem rejoignent la section Live (acc.live). Les
+   challenges ne bougent pas : une évaluation n'est pas un compte live. */
+function migrTptLive(d,email){
+  if(!d||String(email||'').toLowerCase()!=='hichemgff@gmail.com')return false;
+  if(!d.migrations||typeof d.migrations!=='object')d.migrations={};
+  if(d.migrations.tptLive)return false;
+  var n=0;
+  Object.values(d.accounts||{}).forEach(function(a){
+    if(!a||(a.phase||'challenge')!=='funded'||a.live)return;
+    const f=String(a.propFirm||'');
+    var tpt=/take\s*profit|^tpt\b/i.test(f);
+    if(!tpt&&typeof cpfPfTrouver==='function'){try{tpt=((cpfPfTrouver(f)||{}).id==='tpt')}catch(_){}}
+    if(tpt){a.live=true;n++}
+  });
+  d.migrations.tptLive=new Date().toISOString().slice(0,10)+' · '+n+' compte'+(n>1?'s':'');
+  console.log('Take Profit Trader → Live :',n);
+  return true;
+}
 async function enterApp(user){
   currentUser=user;
   // Start boot intro immediately (audio unlocked by the LOGIN click gesture)
@@ -13524,6 +13543,8 @@ async function enterApp(user){
   userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
   // Les payouts saisis dans le registre sortent du solde de leur compte.
   try{if(cptaVersComptes(userDataCache))saveUserData(userDataCache)}catch(e){console.error('cptaVersComptes:',e)}
+  // Ponctuel, à la demande : les comptes financés Take Profit Trader de Hichem passent en Live.
+  try{if(migrTptLive(userDataCache,user.email))saveUserData(userDataCache)}catch(e){console.error('migrTptLive:',e)}
   // Inscrit avec Google : le prénom et le nom du compte Google remplissent un profil encore vide.
   if(user.displayName&&!(userDataCache.profil&&(userDataCache.profil.prenom||userDataCache.profil.nom))){
     const mots=String(user.displayName).trim().split(/\s+/);
