@@ -13,6 +13,9 @@ Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 - Quand l'utilisateur dit « montre-moi avant », « en démo », « ne déploie pas » :
   pousser **seulement la branche** et donner le lien de preview Vercel de la
   branche. Sinon, il préfère qu'on déploie directement.
+- **Pousser `main` avant la branche** : Vercel ne construit qu'une fois par commit ;
+  si la branche part la première, la poussée sur `main` du même commit ne donne
+  qu'un aperçu et la production ne change pas (un aperçu ne peut pas être promu).
 - **Vérifier chaque déploiement octet pour octet** : récupérer la page de
   production (outil Vercel `web_fetch_vercel_url`, équipe `team_IEYGI51dAmZCmW56KDYqRwM2`,
   projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
