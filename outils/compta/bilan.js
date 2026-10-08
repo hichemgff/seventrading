@@ -196,7 +196,7 @@ function cpbDocHTML(){
       +'</tbody></table><p class="cpb-note">Les fichiers sont conservés sur l\'appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>':'<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>')+'</section>';
   }
   if(String(CPB.note||'').trim())h+='<section class="cpb-s"><h3>Note</h3><p class="cpb-texte">'+esc(CPB.note).replace(/\n/g,'<br>')+'</p></section>';
-  h+='<footer class="cpb-pied"><span>Document établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>seventrading.vercel.app</span></footer></article>';
+  h+='<footer class="cpb-pied"><span>Document établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>minotortrading.com</span></footer></article>';
   return h;
 }
 

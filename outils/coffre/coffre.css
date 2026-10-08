@@ -24,9 +24,6 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 /* ─── Le trésor ─── */
 .vt-tresor{background:radial-gradient(70% 90% at 0% 0%,rgba(212,175,55,.1),transparent 60%),var(--a2-plaque)}
 .vt-tr-c{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:28px;align-items:center}
-.vt-coffre{max-width:400px}
-.vt-coffre .a2-ai-b{stroke:url(#vt-cf-or)}
-.vt-coffre .a2-cf-c b{font-size:30px}
 .vt-tr-d{display:flex;flex-direction:column;gap:18px;min-width:0}
 .vt-ks{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .vt-k{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);min-width:0}
@@ -40,28 +37,6 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 .vt-k.rec{background:radial-gradient(120% 120% at 0 0,rgba(243,220,138,.16),transparent 60%),rgba(255,255,255,.03);border-color:rgba(212,175,55,.3)}
 .vt-k.rec dd,.vt-k.roi dd{background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vt-k.preuve dd{color:#F3DC8A}
-/* La courbe du trésor */
-.vt-cb{border-radius:16px;padding:14px 16px 10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06)}
-.vt-cb-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.vt-cb-h b{font-size:13.5px;font-weight:600}
-.vt-cb-h span{font-size:12px;color:var(--a2-mu2)}
-.vt-cb-z{position:relative;height:150px;margin:0 6px 22px 0}
-.vt-cb-z svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.vt-cb-l{fill:none;stroke:#E7C25A;stroke-width:2;filter:drop-shadow(0 0 6px rgba(231,194,90,.45))}
-.vt-cb-pt{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#F3DC8A;box-shadow:0 0 0 3px rgba(20,18,14,.95),0 0 10px rgba(243,220,138,.6);
-  cursor:default;transition:transform .15s}
-.vt-cb-pt:hover{transform:scale(1.5)}
-.vt-cb-pt.rec{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:radial-gradient(circle at 35% 30%,#FFF6D4,#D4AF37)}
-.vt-cb-x{position:absolute;left:0;right:0;bottom:-20px;height:14px;font-size:11px;color:var(--a2-mu2)}
-.vt-cb-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.vt-cb-x span:first-child{transform:none}
-.vt-cb-x span:last-child{transform:translateX(-100%)}
-.vt-cb-y{position:absolute;inset:0;pointer-events:none}
-.vt-cb-y span{position:absolute;right:0;font-size:10.5px;color:rgba(237,237,237,.3);transform:translateY(-120%)}
-.vt-cb-y span:first-child{top:4%}
-.vt-cb-y span:last-child{top:52%}
-.vt-cb-y::before,.vt-cb-y::after{content:'';position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.06)}
-.vt-cb-y::before{top:4%}.vt-cb-y::after{top:52%}
 /* La vitrine */
 .vt-vit{margin-top:22px;padding-top:18px;border-top:1px solid var(--a2-ln)}
 .vt-vit-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -233,7 +208,6 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 
 /* L'arrivée */
 #vt-host.vt-entree .vt-cp,#vt-host.vt-entree .vt-ce{animation:vtMonte .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
-#vt-host.vt-entree .vt-cb-l{stroke-dasharray:400;stroke-dashoffset:400;animation:vtTrace 1.4s .2s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes vtMonte{from{opacity:0;transform:translateY(10px)}}
 @keyframes vtTrace{to{stroke-dashoffset:0}}
 html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transition:none!important}
@@ -241,7 +215,7 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 
 @media (max-width:980px){
   .vt-tr-c{grid-template-columns:1fr}
-  .vt-coffre{max-width:340px}
+  .vt-cf{max-width:340px}
 }
 @media (max-width:640px){
   .vt-s{padding:18px 14px 18px;border-radius:18px}
@@ -264,3 +238,166 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   #vt-host .vt-in.vt-date{text-align:left;width:100%}
   .vt-vue{padding:10px}
 }
+
+/* ─── La vitrine en section : onglets Payouts / Challenges validés ─── */
+.vt-vits .vt-h{align-items:center}
+.vt-vit-tabs{display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.vt-vit-tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  color:rgba(255,255,255,.7);border:1px solid transparent;transition:background .2s,color .2s}
+.vt-vit-tabs button i{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.55)}
+.vt-vit-tabs button:hover:not(:disabled):not(.on){background:rgba(255,255,255,.06)}
+.vt-vit-tabs button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+.vt-vit-tabs button.on i{background:rgba(212,175,55,.2);color:#F3DC8A}
+.vt-vit-tabs button:disabled{opacity:.4;cursor:default}
+.vt-vit-tabs button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+.vt-ce[role=button]{cursor:pointer}
+.vt-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
+.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(45,212,191,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(45,212,191,.32)}
+.vt-ce.chal::before{border-color:rgba(45,212,191,.14)}
+.vt-ce.chal header i.ok{color:#04201c;background:linear-gradient(180deg,#5EEAD4,#14B8A6)}
+.vt-sceau.ok{pointer-events:none;color:#04201c;background:radial-gradient(circle at 35% 30%,#CCFBF1,#2DD4BF 60%,#0F766E);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(45,212,191,.6)}
+
+/* ─── La fenêtre du certificat ─── */
+.vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s;color:#EDEDED;font-variant-numeric:tabular-nums}
+.vc-ov.on{opacity:1;pointer-events:auto}
+.vc{display:grid;grid-template-columns:minmax(0,1fr) 340px;width:min(1080px,100%);max-height:100%;border-radius:24px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(16,16,19,.95);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px -30px rgba(0,0,0,.95);transform:translateY(10px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.vc-ov.on .vc{transform:none}
+.vc-img{display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(70% 60% at 50% 40%,rgba(212,175,55,.1),transparent 70%),#0a0a0c;min-height:0}
+.vc-cadre{position:relative;aspect-ratio:4/5;height:min(76vh,720px);max-width:100%;border-radius:14px;overflow:hidden;background:#0a0908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(243,220,138,.15)}
+.vc-cadre.story{aspect-ratio:9/16}
+.vc-cadre img{width:100%;height:100%;display:block;object-fit:contain}
+.vc-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(243,220,138,.7);animation:vcPulse 1.2s ease-in-out infinite}
+@keyframes vcPulse{50%{opacity:.4}}
+.vc-r{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
+.vc-r header{display:flex;align-items:flex-start;gap:10px}
+.vc-r header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vc-r header em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(243,220,138,.75)}
+.vc-r header b{font-size:17px;font-weight:650;color:#fff}
+.vc-r header span{font-size:12.5px;color:rgba(237,237,237,.55)}
+.vc-x{all:unset;cursor:pointer;width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.vc-x svg{width:15px;height:15px}
+.vc-x:hover{border-color:rgba(212,175,55,.5);color:#F3DC8A}
+.vc-x:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.vc-champ{display:flex;flex-direction:column;gap:7px}
+.vc-champ>span{font-size:12px;color:rgba(237,237,237,.55)}
+.vc-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+.vc-seg button{all:unset;cursor:pointer;flex:1;text-align:center;height:32px;line-height:32px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent}
+.vc-seg button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+.vc-seg button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+#vc-ov .vc-in{all:unset;box-sizing:border-box;width:100%;height:38px;padding:0 12px;border-radius:11px;font:inherit;font-size:13.5px;color:#fff;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1)}
+#vc-ov .vc-in:focus{border-color:rgba(212,175,55,.5)}
+.vc-act{display:flex;flex-direction:column;gap:8px}
+.vc-act .vt-b{justify-content:center;height:40px;font-size:13px}
+.vc-note{margin:auto 0 0;font-size:11.5px;line-height:1.5;color:rgba(237,237,237,.42)}
+@media (max-width:820px){
+  .vc-ov{padding:0;align-items:stretch}
+  .vc{grid-template-columns:1fr;border-radius:0;overflow:auto}
+  .vc-img{padding:14px}
+  .vc-cadre{height:auto;width:100%;max-height:none}
+  .vc-cadre.story{width:72%}
+  .vc-r{border-left:0;border-top:1px solid rgba(255,255,255,.08);overflow:visible}
+  .vc-x{position:fixed;top:12px;right:12px;z-index:2;background:rgba(10,10,12,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+}
+@media (prefers-reduced-motion:reduce){.vc-ov,.vc{transition:none}.vc-att{animation:none}}
+
+/* ─── Le cadran : une porte de coffre vivante ─── */
+.vt-cf{position:relative;width:100%;max-width:400px;aspect-ratio:1;margin:0 auto}
+.vt-cf::before{content:'';position:absolute;inset:14%;border-radius:50%;z-index:-1;filter:blur(34px);
+  background:radial-gradient(circle,rgba(231,194,90,.32),rgba(231,194,90,0) 70%);animation:vtRespire 5s ease-in-out infinite}
+.vt-cf-svg{display:block;width:100%;height:100%;overflow:visible}
+.vt-cf-bague{fill:none;stroke:rgba(243,220,138,.16);stroke-width:1}
+.vt-cf-bague.in{stroke:rgba(243,220,138,.1)}
+.vt-sg{cursor:default}
+.vt-sg-z{fill:none;stroke:transparent;stroke-width:46}
+.vt-sg-f{fill:none;stroke:rgba(255,255,255,.055);stroke-width:20}
+.vt-sg-v{fill:none;stroke:url(#vt-cf-or);stroke-width:20;opacity:var(--o);stroke-dasharray:1 1;stroke-dashoffset:0;transition:filter .2s,stroke-width .2s}
+.vt-sg.top .vt-sg-v{filter:drop-shadow(0 0 8px rgba(243,220,138,.8))}
+.vt-sg:hover .vt-sg-v{stroke-width:24;filter:drop-shadow(0 0 10px rgba(255,236,170,.95)) brightness(1.1)}
+.vt-sg:hover .vt-sg-f{stroke:rgba(255,255,255,.1)}
+.vt-sg-l{fill:rgba(237,237,237,.42);font-size:10.5px;font-family:Geist,Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.vt-sg.plein .vt-sg-l{fill:rgba(243,220,138,.75)}
+.vt-sg.auj .vt-sg-l{fill:#F3DC8A;font-weight:700}
+.vt-sg:hover .vt-sg-l{fill:#fff}
+.vt-cf-auj{fill:#F3DC8A;filter:drop-shadow(0 0 4px rgba(243,220,138,.9));animation:vtClignote 2.4s ease-in-out infinite}
+/* Le reflet fait le tour des segments ; la bague de crans tourne doucement. */
+.vt-cf-tour{transform-origin:180px 180px;animation:vtTourne 7s linear infinite;pointer-events:none;mix-blend-mode:screen}
+.vt-cf-reflet{fill:none;stroke:url(#vt-cf-reflet);stroke-width:20;opacity:.55}
+.vt-cf-crans{transform-origin:180px 180px;animation:vtTourne 90s linear infinite}
+.vt-cf-crans line{stroke:rgba(243,220,138,.22);stroke-width:1;stroke-linecap:round}
+.vt-cf-crans line.g{stroke:rgba(243,220,138,.6);stroke-width:1.6}
+.vt-cf-ob-f{fill:none;stroke:rgba(255,255,255,.07);stroke-width:3}
+.vt-cf-ob-v{fill:none;stroke:#F3DC8A;stroke-width:3;stroke-linecap:round;stroke-dasharray:var(--p) 100;filter:drop-shadow(0 0 4px rgba(243,220,138,.7))}
+.vt-cf-coeur{fill:none;stroke:rgba(243,220,138,.12);stroke-width:1}
+.vt-cf-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none}
+.vt-cf-c em{font-style:normal;font-size:11px;letter-spacing:.08em;color:rgba(243,220,138,.7)}
+.vt-cf-c b{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  background:linear-gradient(100deg,#B38A22 0%,#F3DC8A 30%,#FFF8DE 45%,#F3DC8A 60%,#B38A22 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:vtBrilleTexte 4.5s ease-in-out infinite}
+.vt-cf-c>span{font-size:11.5px;color:var(--a2-mu)}
+.vt-cf-c .a2-cf-but{pointer-events:auto}
+@keyframes vtTourne{to{transform:rotate(360deg)}}
+@keyframes vtRespire{50%{opacity:.55;transform:scale(.94)}}
+@keyframes vtClignote{50%{opacity:.35}}
+@keyframes vtBrilleTexte{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+/* À l'arrivée : les segments se dessinent tour à tour, le cœur s'ouvre. */
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-sg-v{stroke-dashoffset:1;animation:vtTrace .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i) * 70ms + 150ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-sg-f{animation:vtApparait .5s both;animation-delay:calc(var(--i) * 40ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-ob-v{animation:vtObjectif 1.6s .4s cubic-bezier(.16,1,.3,1) both}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-c{animation:vtOuvre .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtApparait{from{opacity:0}}
+@keyframes vtObjectif{from{stroke-dasharray:0 100}}
+@keyframes vtOuvre{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+
+/* ─── La courbe du trésor ─── */
+.vt-cb{position:relative;border-radius:16px;padding:14px 16px 10px;background:radial-gradient(80% 120% at 100% 0%,rgba(212,175,55,.08),transparent 60%),rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.vt-cb-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vt-cb-h b{font-size:13.5px;font-weight:600}
+.vt-cb-h span{font-size:12px;color:var(--a2-mu2)}
+.vt-cb-h em{margin-left:auto;font-style:normal;font-size:15px;font-weight:700;color:#F3DC8A}
+.vt-cb-z{position:relative;height:170px;margin:0 0 22px}
+.vt-cb-z svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vt-cb-g i{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.07)}
+.vt-cb-g span{position:absolute;right:0;top:-16px;font-size:10.5px;color:rgba(237,237,237,.32)}
+.vt-cb-l{fill:none;stroke:url(#vt-cb-s);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:0}
+.vt-cb-lueur{fill:none;stroke:#E7C25A;stroke-width:9;opacity:.18;filter:blur(4px)}
+.vt-cb-brille{animation:vtBalaye 6s ease-in-out infinite}
+@keyframes vtBalaye{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+.vt-cb-b{position:absolute;bottom:0;width:10px;height:var(--h);margin-left:-5px;border-radius:5px 5px 2px 2px;cursor:default;transform-origin:bottom;
+  background:linear-gradient(180deg,rgba(243,220,138,.85),rgba(212,175,55,.15));box-shadow:0 0 12px -2px rgba(231,194,90,.5);transition:filter .15s,transform .15s}
+.vt-cb-b.rec{background:linear-gradient(180deg,#FFF6D4,rgba(212,175,55,.25));box-shadow:0 0 16px rgba(243,220,138,.7)}
+.vt-cb-b:hover{filter:brightness(1.25);transform:scaleX(1.3)}
+.vt-cb-pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#FFF6D4,#E7C25A);box-shadow:0 0 0 3px rgba(20,18,14,.95),0 0 14px rgba(243,220,138,.8)}
+.vt-cb-pt::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(243,220,138,.7);animation:vtOnde 2.2s ease-out infinite}
+@keyframes vtOnde{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
+.vt-cb-x{position:absolute;left:0;right:0;bottom:-20px;height:14px;font-size:11px;color:var(--a2-mu2)}
+.vt-cb-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#vt-host.vt-entree .vt-cb-l{stroke-dashoffset:1;animation:vtTrace 1.6s .25s cubic-bezier(.65,0,.35,1) forwards}
+#vt-host.vt-entree .vt-cb-aire,#vt-host.vt-entree .vt-cb-lueur{animation:vtApparait 1s .9s both}
+#vt-host.vt-entree .vt-cb-b{animation:vtPousse .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d)}
+#vt-host.vt-entree .vt-cb-pt{animation:vtApparait .4s 1.7s both}
+@keyframes vtTrace{to{stroke-dashoffset:0}}
+@keyframes vtPousse{from{transform:scaleY(0)}}
+
+/* Le cadran sur le tableau de bord : même taille que l'ancien. */
+#acc2 .vt-cf{max-width:340px}
+#acc2 .vt-cf-c b{font-size:27px}
+
+/* Le certificat vivant : il entre en se retournant, flotte, suit la souris, un reflet le traverse. */
+.vc-img{perspective:1400px}
+.vc-cadre{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.16,1,.3,1);animation:vcFlotte 6s ease-in-out infinite}
+.vc-cadre.suit{animation:none;transition:transform .12s linear}
+.vc-cadre.arrive{animation:vcEntre 1s cubic-bezier(.16,1,.3,1) both,vcFlotte 6s 1s ease-in-out infinite}
+.vc-lum{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .3s;
+  background:radial-gradient(40% 35% at var(--lx,50%) var(--ly,30%),rgba(255,246,214,.28),transparent 70%)}
+.vc-cadre.suit .vc-lum{opacity:1}
+.vc-eclat{position:absolute;top:-20%;bottom:-20%;left:-60%;width:35%;pointer-events:none;mix-blend-mode:screen;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,246,214,.38),transparent);animation:vcEclat 4.8s 1.2s ease-in-out infinite}
+@keyframes vcFlotte{0%,100%{transform:translateY(0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}50%{transform:translateY(-8px) rotateX(1.5deg) rotateY(-2deg)}}
+@keyframes vcEntre{from{opacity:0;transform:rotateY(-70deg) scale(.86)}}
+@keyframes vcEclat{0%{left:-60%}45%,100%{left:130%}}
+html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
+@media (prefers-reduced-motion:reduce){.vc-cadre,.vc-eclat{animation:none!important}}

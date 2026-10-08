@@ -42,17 +42,17 @@ ok(q.t&&q.t===q.encore&&q.autres.every(x=>x!==q.t)&&new Set(q.autres).size===3,'
 ok(q.dans&&!q.chevauche,'la phrase tient dans le bandeau sans toucher au bénéfice net');
 // Le trésor : le coffre (12 mois en aiguilles), la vitrine (un certificat par payout)
 const t=await p.evaluate(()=>{const d=getUserData();
-  const ai=document.querySelectorAll('.a2-ai').length, barres=document.querySelectorAll('.a2-ai-b').length;
+  const ai=document.querySelectorAll('#acc2 .vt-sg').length, barres=document.querySelectorAll('#acc2 .vt-sg-v').length;
   const ps=d.accounting.payouts.filter(x=>+x.amount>0);
   const ce=document.querySelectorAll('.a2-ce:not(.plus)').length;
-  const tot=document.querySelector('.a2-cf-c b').textContent;
+  const tot=a2M(Number(document.querySelector('#acc2 .vt-cf-c b').getAttribute('data-v')));
   const pay=ps.reduce((s,x)=>s+(+x.amount||0),0);
   const rec=document.querySelectorAll('.a2-ce.rec').length;
   const pf=document.querySelectorAll('.a2-pf:not(.plus)').length;
   const lg=[...document.querySelectorAll('#acc2 .jd-flogo')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.abs(r.width-r.height)>1}).length;
   const sansLogo=[...document.querySelectorAll('.a2-ce:not(.plus) header')].filter(h=>!h.querySelector('.jd-flogo')).length;
   return {ai,barres,ce,n:ps.length,tot,pay:'$'+Math.round(pay).toLocaleString('en-US'),rec,pf,lg,sansLogo}});
-ok(t.ai===12&&t.barres>0,'coffre : 12 mois, '+t.barres+' aiguilles d’or');
+ok(t.ai===12&&t.barres>0,'coffre : 12 mois, '+t.barres+' segments d’or');
 ok(t.tot===t.pay,'total au centre du coffre '+t.tot);
 ok(t.ce===Math.min(40,t.n)&&t.rec===1,'vitrine : '+t.ce+' certificats, un « Record »');
 ok(t.pf>0&&t.lg===0&&t.sansLogo===0,'logos à leur taille partout ('+t.pf+' firmes)');
@@ -70,7 +70,7 @@ ok(await p.evaluate(a=>document.querySelector('.a2-vit-r').scrollLeft>a,avant),'
 // Objectif de payout
 await p.click('.a2-cf-but');await p.waitForSelector('.jda-ov .jda-in');
 await p.fill('.jda-in','60000');await p.keyboard.press('Enter');await p.waitForTimeout(600);
-const ob=await p.evaluate(()=>({hm:getUserData().homeMilestones.payout,but:document.querySelector('.a2-cf-but').textContent,ring:!!document.querySelector('.a2-ob-v')}));
+const ob=await p.evaluate(()=>({hm:getUserData().homeMilestones.payout,but:document.querySelector('.a2-cf-but').textContent,ring:!!document.querySelector('#acc2 .vt-cf-ob-v')}));
 ok(ob.hm===60000&&ob.ring&&/75 %/.test(ob.but),'objectif de payout : anneau autour du coffre, '+ob.but);
 // Plus d'entonnoir : ses deux taux sont en tête des comptes
 const tx=await p.evaluate(()=>({ent:!!document.querySelector('.a2-ent'),taux:[...document.querySelectorAll('.a2-taux')].map(e=>e.textContent)}));

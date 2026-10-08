@@ -56,7 +56,7 @@ function acc2Rendre(data){
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
   a2Brancher(h);
-  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},1600)}
+  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h)}
 }
 
 /* ─── Les chiffres ─── */
@@ -162,6 +162,9 @@ function a2TresorHTML(D){
         :'<button type="button" class="a2-cf-but vide" onclick="a2Objectif()">'+a2Ico('cible')+'Fixer un objectif</button>')
     +'</div></div>';
 
+  // Le cadran vivant du coffre-fort (coffre.js), s'il est chargé.
+  if(typeof vtCadranHTML==='function')cadran=vtCadranHTML(D,a2Tip);
+
   // ── Les chiffres ──
   var gros=pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=pays[pays.length-1];
   var ilya=Math.round((new Date(auj+'T12:00:00')-new Date(der.date+'T12:00:00'))/864e5);
@@ -179,6 +182,7 @@ function a2TresorHTML(D){
   var certifs=liste.map(function(p,i){
     var n=pays.length-i, rec=gros&&p===gros;
     return '<article class="a2-ce'+(rec?' rec':'')+'" style="--d:'+(i*45)+'ms"'
+      +(typeof vcOuvrir==='function'&&p.id?' role="button" tabindex="0" onclick="vcOuvrir(\'pay\',\''+a2E(p.id)+'\')" onkeydown="if(event.key===\'Enter\')this.click()"':'')
       +a2Tip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2E(p.c||'Payout')+' · '+a2Firme(p.f)+'</div><em>'+a2Jour(p.date)+' · '+(rang[p.id||p.date+p.v]===1?'le plus gros':rang[p.id||p.date+p.v]+'ᵉ plus gros')+' sur '+pays.length+'</em>')+'>'
       +'<header>'+a2Logo(p.f)+'<span class="a2-ce-f">'+a2Firme(p.f)+'</span>'+(rec?'<i>Record</i>':'<em>N° '+n+'</em>')+'</header>'
       +'<b>'+a2M(p.v)+'</b>'

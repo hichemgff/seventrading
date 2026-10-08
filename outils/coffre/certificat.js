@@ -1,0 +1,281 @@
+/* ─── Les certificats : payout et challenge validé ───
+   Inspirés des certificats que les prop firms envoient, au dessin de Minotor :
+   le certificat est DESSINÉ en image (canvas 1080 × 1350, le format d'un post),
+   l'aperçu est donc exactement ce qu'on télécharge ou partage. Version story
+   (1080 × 1920) : le même certificat posé sur un fond. Trois sorties :
+   Télécharger (PNG), Partager (feuille de partage du téléphone, avec le
+   fichier), Publier dans la communauté (le compositeur du Fil, image jointe).
+   vcOuvrir('pay', id du payout) · vcOuvrir('chal', clé du compte validé). */
+
+var VC={type:'pay',id:'',format:'post',nom:null,url:'',blob:null};
+var VC_W=1080, VC_H=1350;
+
+function vcNomTrader(){
+  var P=typeof profilDonnees==='function'?profilDonnees():{};
+  return P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||'Trader';
+}
+function vcSerie(s){var h=2166136261;s=String(s||'');for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().slice(0,5).padStart(5,'0')}
+function vcMontant(v){v=Number(v)||0;var c=Math.round(v*100)%100!==0;return '$'+v.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:2})}
+function vcJour(iso){return typeof vtJourLong==='function'?vtJourLong(iso):String(iso||'')}
+function vcTxt(f){return typeof a2FirmeTxt==='function'?a2FirmeTxt(f):String(f||'')}
+
+/* Ce que dit chaque certificat. */
+function vcDonnees(type,id){
+  var data=getUserData()||{};
+  if(type==='pay'){
+    var D=a2Donnees(data), p=D.pays.find(function(x){return x.id===id});
+    if(!p)return null;
+    var row=((data.accounting||{}).payouts||[]).find(function(r){return r.id===id})||{};
+    var brut=Number(row.brut)||0;
+    var memes=D.pays.filter(function(x){return vcTxt(x.f)===vcTxt(p.f)});
+    var rang=memes.indexOf(p)+1, cumul=memes.slice(0,rang).reduce(function(s,x){return s+x.v},0);
+    return {type:'pay',id:id,titre:'PAYOUT',sous:'CERTIFICAT',label:'Montant du payout',montant:p.v,firme:p.f,compte:p.c||'—',date:p.date,
+      lignes:[['Prop firm',vcTxt(p.f)||'—'],['Compte',p.c||'—'],['Date',vcJour(p.date)],
+        ['Payout',rang===1?'1ᵉʳ chez '+vcTxt(p.f):rang+'ᵉ chez '+vcTxt(p.f)],
+        brut>p.v?['Profit split',Math.round(p.v/brut*100)+' %']:['Au total',(D.pays.indexOf(p)+1)+(D.pays.indexOf(p)?'ᵉ':'ᵉʳ')+' payout'],
+        ['Cumul chez elle',vcMontant(cumul)]],
+      serie:'MT-'+String(p.date).slice(0,4)+'-P'+vcSerie(id),
+      partage:'Nouveau payout chez '+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
+  }
+  var A=data.accounts||{}, a=A[id];
+  if(!a)return null;
+  var pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
+  var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+  var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,'challenge'):Number(pd.target)||0;
+  var nom=typeof nomCompte==='function'?nomCompte(a):id, date=String(a.passedAt||'').slice(0,10);
+  return {type:'chal',id:id,titre:'CHALLENGE',sous:'VALIDÉ',label:'Gain du challenge',montant:pl,firme:a.propFirm||'',compte:nom,date:date,
+    lignes:[['Prop firm',vcTxt(a.propFirm)||'—'],['Compte',nom],['Validé le',date?vcJour(date):'—'],
+      ['Taille',a.size?vcMontant(a.size):'—'],['Objectif',cible?vcMontant(cible):'—'],['Séances',nSe?String(nSe):'—']],
+    serie:'MT-'+(date||'0000').slice(0,4)+'-C'+vcSerie(id),
+    partage:'Challenge '+nom+' validé'+(nSe?' en '+nSe+' séance'+(nSe>1?'s':''):'')+' ! #challenge'};
+}
+/* Les challenges validés, du plus récent. */
+function vcChallenges(data){
+  var A=(data||getUserData()||{}).accounts||{};
+  return Object.keys(A).filter(function(k){return A[k]&&A[k].state==='passed'}).map(function(k){
+    var a=A[k], pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
+    return {id:k,a:a,nom:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',date:String(a.passedAt||'').slice(0,10),
+      pl:days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0),taille:Number(a.size)||0,
+      nSe:days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length};
+  }).sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0});
+}
+
+/* ─── Le dessin ─── */
+function vcImage(src){return new Promise(function(ok){if(!src)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
+var VC_POL=null;
+function vcPolices(){return VC_POL||(VC_POL=vcPolicesCharger())}
+async function vcPolicesCharger(){
+  if(!document.fonts||!document.fonts.load)return;
+  var l=['400 60px Michroma','700 60px Geist','600 20px Geist','italic 500 40px "Cormorant Garamond"'];
+  try{await Promise.race([Promise.all(l.map(function(f){return document.fonts.load(f)})),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
+}
+function vcRR(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+function vcOr(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#FFF3C4');g.addColorStop(.42,'#E7C25A');g.addColorStop(.75,'#C9A23C');g.addColorStop(1,'#8F6A17');return g}
+/* Un texte espacé lettre à lettre (letterSpacing n'existe pas partout). */
+function vcEspace(x,t,px,y,esp,align){
+  t=String(t);var w=0,ws=[];for(var i=0;i<t.length;i++){var m=x.measureText(t[i]).width;ws.push(m);w+=m+(i<t.length-1?esp:0)}
+  var d=align==='right'?px-w:align==='center'?px-w/2:px;
+  var sa=x.textAlign;x.textAlign='left';
+  for(var j=0;j<t.length;j++){x.fillText(t[j],d,y);d+=ws[j]+esp}
+  x.textAlign=sa;return w;
+}
+function vcAjuste(x,police,taille,texte,max,min){var t=taille;do{x.font=police.replace('§',t);if(x.measureText(texte).width<=max)break;t-=2}while(t>(min||10));return t}
+
+async function vcDessiner(C){
+  await vcPolices();
+  var seal=document.querySelector('#jd-seal image');
+  var bull=await vcImage(seal?seal.getAttribute('href'):'');
+  var logo=await vcImage(typeof jdFirmeLogo==='function'?jdFirmeLogo(C.firme):'');
+  var cv=document.createElement('canvas');cv.width=VC_W;cv.height=VC_H;
+  var x=cv.getContext('2d'), W=VC_W, H=VC_H, M=92;
+  x.textBaseline='alphabetic';
+  // Le fond : noir chaud, lueurs d'or, rayons
+  x.fillStyle='#0a0908';x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,'rgba(231,194,90,.26)');g.addColorStop(.45,'rgba(231,194,90,.07)');g.addColorStop(1,'rgba(231,194,90,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,'rgba(212,175,55,.12)');g.addColorStop(1,'rgba(212,175,55,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.globalAlpha=.05;x.strokeStyle='#F3DC8A';x.lineWidth=2;
+  for(var r=0;r<9;r++){x.beginPath();x.moveTo(W*.86,H*.14);var a=Math.PI*(.62+r*.07);x.lineTo(W*.86+Math.cos(a)*2200,H*.14+Math.sin(a)*2200);x.stroke()}
+  x.restore();
+  // Le cadre : un filet d'or, un filet fin, des équerres aux coins
+  x.lineWidth=2.5;x.strokeStyle=vcOr(x,0,0,W,H);vcRR(x,34,34,W-68,H-68,30);x.stroke();
+  x.lineWidth=1;x.strokeStyle='rgba(243,220,138,.28)';vcRR(x,50,50,W-100,H-100,22);x.stroke();
+  x.strokeStyle='rgba(243,220,138,.85)';x.lineWidth=3;
+  [[60,60,1,1],[W-60,60,-1,1],[60,H-60,1,-1],[W-60,H-60,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*26);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*26,c[1]);x.stroke()});
+
+  // L'en-tête : la marque à gauche, la firme à droite
+  if(bull)x.drawImage(bull,M,92,78,78);
+  x.font='400 31px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,M+96,100,M+380,150);vcEspace(x,'MINOTOR',M+98,132,5);
+  x.font='600 14px Geist, system-ui, sans-serif';x.fillStyle='rgba(243,220,138,.8)';vcEspace(x,'TRADING',M+100,160,9.5);
+  var T=96, lx=W-M-T;
+  x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.4)';x.stroke();x.clip();
+  if(logo){var s=T*.68;x.drawImage(logo,lx+(T-s)/2,86+(T-s)/2,s,s)}
+  else{x.font='700 40px Geist, sans-serif';x.fillStyle='#F3DC8A';x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
+  x.restore();
+  x.font='600 15px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.textAlign='right';vcEspace(x,(vcTxt(C.firme)||'').toUpperCase().slice(0,26),W-M,212,2.5,'right');x.textAlign='left';
+
+  // Le titre : un mot en grand, un mot d'or entre crochets
+  var t1=vcAjuste(x,'400 §px Michroma, Cinzel, sans-serif',140,C.titre,W-2*M,60);
+  x.font='400 '+t1+'px Michroma, Cinzel, sans-serif';x.fillStyle='#FFFFFF';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;x.fillText(C.titre,M-4,410);x.shadowBlur=0;
+  x.font='400 62px Michroma, Cinzel, sans-serif';
+  var w2=x.measureText(C.sous).width, bx=M, by=440, bw=w2+56, bh=96;
+  x.fillStyle=vcOr(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
+  x.strokeStyle='rgba(243,220,138,.9)';x.lineWidth=3;
+  [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*22);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*22,c[1]);x.stroke()});
+
+  // La médaille, à droite : anneau d'or, crans, le taureau au cœur, deux rubans
+  var mx=W-M-140, my=752, mr=136;
+  x.save();
+  x.fillStyle='rgba(143,106,23,.9)';
+  [[-1],[1]].forEach(function(s){s=s[0];x.beginPath();x.moveTo(mx+s*40,my+mr-30);x.lineTo(mx+s*84,my+mr+62);x.lineTo(mx+s*58,my+mr+50);x.lineTo(mx+s*42,my+mr+76);x.lineTo(mx+s*4,my+mr-10);x.closePath();
+    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,'#C9A23C');rg.addColorStop(1,'#6E5212');x.fillStyle=rg;x.fill()});
+  x.shadowColor='rgba(231,194,90,.55)';x.shadowBlur=60;
+  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=vcOr(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
+  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,'#2b2414');ig.addColorStop(.7,'#14110c');ig.addColorStop(1,'#0b0a08');x.fillStyle=ig;x.fill();
+  x.strokeStyle='rgba(243,220,138,.5)';x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
+  for(var k=0;k<60;k++){var an=k/60*Math.PI*2, l=k%5===0?12:6;x.beginPath();x.moveTo(mx+Math.cos(an)*(mr-30),my+Math.sin(an)*(mr-30));x.lineTo(mx+Math.cos(an)*(mr-30-l),my+Math.sin(an)*(mr-30-l));
+    x.strokeStyle=k%5===0?'rgba(243,220,138,.7)':'rgba(243,220,138,.3)';x.lineWidth=k%5===0?2:1;x.stroke()}
+  if(bull){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
+  x.restore();
+
+  // Décerné à, puis le montant
+  var colW=W-2*M-310;
+  x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,'DÉCERNÉ À',M,650,4);
+  var nom=String(C.nomAffiche||vcNomTrader());
+  var tn=vcAjuste(x,'700 §px Geist, sans-serif',64,nom,colW,30);
+  x.font='700 '+tn+'px Geist, sans-serif';x.fillStyle='#FFFFFF';x.fillText(nom,M,722);
+  x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,C.label.toUpperCase(),M,812,4);
+  var mt=vcMontant(C.montant);
+  var tm=vcAjuste(x,'800 §px Geist, sans-serif',112,mt,colW,48);
+  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=vcOr(x,M,830,M,930);x.shadowColor='rgba(231,194,90,.35)';x.shadowBlur=30;x.fillText(mt,M-4,922);x.shadowBlur=0;
+
+  // Les informations, sur deux rangées de trois
+  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,985,W-2*M,1);
+  var cw=(W-2*M)/3;
+  C.lignes.forEach(function(li,i){
+    var cx=M+(i%3)*cw, cy=i<3?1030:1122;
+    x.font='600 13.5px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,li[0].toUpperCase(),cx,cy,3);
+    var tv=vcAjuste(x,'600 §px Geist, sans-serif',29,li[1],cw-24,16);
+    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?'#F3DC8A':'#FFFFFF';x.fillText(li[1],cx,cy+40);
+  });
+
+  // La signature et le numéro
+  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,1192,W-2*M,1);
+  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'VÉRIFIÉ PAR',M,1226,3);
+  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=vcOr(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
+  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'N° DE CERTIFICAT',W-M,1226,3,'right');
+  x.font='500 22px "Geist Mono", Geist, monospace';x.fillStyle='rgba(255,255,255,.88)';x.textAlign='right';x.fillText(C.serie,W-M,1262);x.textAlign='left';
+  return cv;
+}
+/* La story : le certificat posé sur un fond, la marque en haut, une invitation en bas. */
+async function vcStory(cert){
+  var W=1080,H=1920, cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+  x.fillStyle='#070605';x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W);g.addColorStop(0,'rgba(231,194,90,.22)');g.addColorStop(1,'rgba(231,194,90,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  var s=.9, w=VC_W*s, h=VC_H*s, X=(W-w)/2, Y=(H-h)/2+20;
+  x.save();x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=80;x.shadowOffsetY=30;vcRR(x,X,Y,w,h,28);x.fillStyle='#000';x.fill();x.restore();
+  x.save();vcRR(x,X,Y,w,h,28);x.clip();x.drawImage(cert,X,Y,w,h);x.restore();
+  x.textAlign='center';
+  x.font='400 34px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'MINOTOR TRADING',W/2,232,6,'center');
+  x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
+  x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
+  return cv;
+}
+/* Un dessin par tour : si un autre est demandé entre-temps (nom, format), le
+   plus ancien est jeté au lieu d'écraser le plus récent. */
+async function vcRendre(){
+  var tour=VC.tour=(VC.tour||0)+1, format=VC.format;
+  var C=vcDonnees(VC.type,VC.id);if(!C)return null;
+  C.nomAffiche=VC.nom;
+  var cv=await vcDessiner(C);
+  if(format==='story')cv=await vcStory(cv);
+  var blob=await new Promise(function(ok){cv.toBlob(ok,'image/png')});
+  if(tour!==VC.tour)return null;
+  if(VC.url)URL.revokeObjectURL(VC.url);
+  VC.blob=blob;VC.url=URL.createObjectURL(blob);VC.C=C;VC.rendu=format;
+  return C;
+}
+function vcFichier(){
+  var C=VC.C||{}, base=(C.type==='chal'?'challenge-valide':'certificat-payout')+'-'+String(vcTxt(C.firme)||'minotor').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+(C.date||'');
+  return new File([VC.blob],base.replace(/-+$/,'')+(VC.format==='story'?'-story':'')+'.png',{type:'image/png'});
+}
+
+/* ─── La fenêtre ─── */
+async function vcOuvrir(type,id){
+  VC.type=type;VC.id=id;VC.nom=VC.nom||null;
+  var ov=document.getElementById('vc-ov');
+  if(!ov){ov=document.createElement('div');ov.id='vc-ov';ov.className='vc-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('data-casse','non');document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){if(e.target===ov)vcFermer()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on')){e.stopPropagation();vcFermer()}},true)}
+  var D=vcDonnees(type,id);if(!D)return;
+  var peutPartager=!!(navigator.canShare&&navigator.share);
+  ov.innerHTML='<div class="vc">'
+    +'<div class="vc-img"><div class="vc-cadre'+(VC.format==='story'?' story':'')+'"><span class="vc-att">Le certificat se dessine…</span></div></div>'
+    +'<aside class="vc-r">'
+      +'<header><div><em>'+(type==='chal'?'Challenge validé':'Certificat de payout')+'</em><b>'+a2E(vcTxt(D.firme)||'Minotor')+' · '+vcMontant(D.montant)+'</b><span>'+a2E(D.compte)+(D.date?' · '+a2E(vcJour(D.date)):'')+'</span></div>'
+        +'<button type="button" class="vc-x" aria-label="Fermer" onclick="vcFermer()">'+vtIco('fermer')+'</button></header>'
+      +'<div class="vc-champ"><span>Format</span><div class="vc-seg" role="tablist">'
+        +'<button type="button" role="tab" class="'+(VC.format==='post'?'on':'')+'" onclick="vcFormat(\'post\')">Publication 4:5</button>'
+        +'<button type="button" role="tab" class="'+(VC.format==='story'?'on':'')+'" onclick="vcFormat(\'story\')">Story 9:16</button></div></div>'
+      +'<label class="vc-champ"><span>Nom sur le certificat</span><input type="text" class="vc-in" maxlength="40" value="'+a2E(VC.nom||vcNomTrader())+'" onchange="vcNom(this.value)"/></label>'
+      +'<div class="vc-act">'
+        +'<button type="button" class="vt-b or" onclick="vcTelecharger()">'+vtIco('telecharger')+'Télécharger l’image</button>'
+        +(peutPartager?'<button type="button" class="vt-b" onclick="vcPartager()">'+vcIcoPartage()+'Partager sur les réseaux</button>':'')
+        +'<button type="button" class="vt-b" onclick="vcCommunaute()">'+vcIcoCommu()+'Publier dans la communauté</button>'
+      +'</div>'
+      +'<p class="vc-note">'+(peutPartager?'':'Pour Instagram, TikTok ou X : télécharge l’image puis publie-la depuis l’application. ')+'L’image est créée sur ton appareil ; rien n’est envoyé tant que tu ne publies pas.</p>'
+    +'</aside></div>';
+  requestAnimationFrame(function(){ov.classList.add('on')});
+  // Le certificat suit la souris (ou le doigt) en 3D.
+  var zone=ov.querySelector('.vc-img');
+  zone.addEventListener('pointermove',function(e){
+    var c=zone.querySelector('.vc-cadre');if(!c)return;
+    var r=c.getBoundingClientRect(), px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
+    c.style.setProperty('--ry',(px*14).toFixed(2)+'deg');c.style.setProperty('--rx',(-py*12).toFixed(2)+'deg');
+    c.style.setProperty('--lx',((px+.5)*100).toFixed(1)+'%');c.style.setProperty('--ly',((py+.5)*100).toFixed(1)+'%');
+    c.classList.add('suit');
+  });
+  zone.addEventListener('pointerleave',function(){var c=zone.querySelector('.vc-cadre');if(c){c.classList.remove('suit');c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+  await vcMaj();
+}
+async function vcMaj(){
+  var ov=document.getElementById('vc-ov');if(!ov)return;
+  if(!await vcRendre())return;
+  var c=ov.querySelector('.vc-cadre');if(!c)return;
+  c.classList.toggle('story',VC.rendu==='story');
+  var neuf=!c.querySelector('img');
+  c.innerHTML='<img src="'+VC.url+'" alt="Certificat"/><span class="vc-lum" aria-hidden="true"></span><span class="vc-eclat" aria-hidden="true"></span>';
+  if(neuf){c.classList.remove('arrive');void c.offsetWidth;c.classList.add('arrive')}
+}
+function vcFormat(f){VC.format=f;var ov=document.getElementById('vc-ov');if(ov)ov.querySelectorAll('.vc-seg button').forEach(function(b,i){b.classList.toggle('on',(i===0)===(f==='post'))});vcMaj()}
+function vcNom(v){VC.nom=String(v||'').trim().slice(0,40)||null;vcMaj()}
+function vcFermer(){var ov=document.getElementById('vc-ov');if(!ov)return;ov.classList.remove('on');setTimeout(function(){if(!ov.classList.contains('on'))ov.innerHTML=''},250)}
+function vcTelecharger(){
+  if(!VC.blob)return;
+  var f=vcFichier(), a=document.createElement('a');a.href=VC.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+}
+async function vcPartager(){
+  if(!VC.blob)return;
+  var f=vcFichier(), C=VC.C||{};
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:C.type==='chal'?'Challenge validé':'Certificat de payout',text:C.partage||''});
+    else vcTelecharger();
+  }catch(e){if(e&&e.name!=='AbortError')vcTelecharger()}
+}
+async function vcCommunaute(){
+  if(!VC.blob)return;
+  var C=VC.C||{};
+  try{soc.img=await socCompresser(vcFichier())}catch(e){jdAlerte({titre:'Image refusée',texte:e.message,type:'err'});return}
+  vcFermer();
+  var vu=document.querySelector('.vt-vue');if(vu)vu.remove();
+  soc.onglet='fil';
+  switchView('commu');
+  setTimeout(function(){
+    if(typeof sfComposer==='function')sfComposer(false);
+    var t=document.getElementById('sf-ta');if(t&&!t.value){t.value=C.partage||'';if(typeof sfGrandir==='function')sfGrandir(t)}
+  },60);
+}
+function vcIcoPartage(){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/></svg>'}
+function vcIcoCommu(){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6.2 4.4 1.8 5 4.6"/></svg>'}

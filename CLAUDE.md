@@ -4,6 +4,7 @@ Application web de suivi pour traders de **prop firms** (futures) : challenges,
 comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
 macroéconomie, et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
+**Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
 
 ## Règles de travail avec l'utilisateur
 
@@ -613,6 +614,25 @@ preuve se relie au payout par `d.payout`, sinon toute seule : même firme, même
 2 % près), la plus proche en date. Visionneuse maison `vtOuvrir` (Télécharger, Échap). Un fichier lâché
 n'importe où sur la vue entre au coffre. Le trésor du tableau de bord a un bouton « Ouvrir le
 coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `coffre.mjs` (et 390 844).
+**Le cadran** (`vtCadranHTML(D, tipFn)`, partagé avec le trésor du tableau de bord) : une porte de coffre
+vivante — 12 segments d'or (un par mois, plus clairs quand le mois a rapporté, vides discrets, repère du
+mois en cours), une bague de crans qui tourne (90 s), un reflet qui fait le tour (7 s), l'objectif en
+anneau, le total qui monte de 0 (`vtCompter`) et brille ; les segments se dessinent à l'arrivée
+(`vt-entree` / `a2-entree`, rejouée si on revient après 4 s, `VT_DER`). **La courbe** : le cumul en
+courbe monotone (Fritsch-Carlson), dégradé d'or, lueur, reflet qui balaye, une barre d'or par payout
+(hauteur = montant), dernier point qui pulse ; tracé à l'arrivée. **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
+(`VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`).
+**Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
+`vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
+certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDessiner`, 1080 × 1350 ;
+story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. Contenu : marque, logo de la firme,
+« PAYOUT » + « CERTIFICAT » (ou « CHALLENGE » + « VALIDÉ ») entre équerres d'or, « Décerné à » (pseudo,
+sinon prénom nom, modifiable dans la fenêtre), montant, médaille au taureau, six informations
+(`vcDonnees`), « Vérifié par Minotor Trading » et un n° `MT-AAAA-P…`/`C…`. Fenêtre `#vc-ov` : format,
+nom, **Télécharger** (PNG nommé), **Partager** (`navigator.share` avec le fichier, si le téléphone le
+permet), **Publier dans la communauté** (`soc.img` compressé par `socCompresser`, texte prérempli dans
+le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fois. Dans la fenêtre, le certificat entre en se retournant, flotte, suit la souris en 3D (`--rx/--ry`) et un reflet le traverse (`.vc-eclat`). La story porte « minotortrading.com ». Test : `certificat.mjs`
+(et 390 844).
 
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
@@ -774,6 +794,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
+node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
