@@ -43800,16 +43800,7 @@ function a2TresorHTML(D){
   }).join('');
   var plus=pays.length>MAXV?'<button type="button" class="a2-ce plus" onclick="switchView(\'compta-global\')">+ '+(pays.length-MAXV)+'<span>dans la comptabilité</span></button>':'';
 
-  // ── Par prop firm ──
-  var pf={};pays.forEach(function(p){var k=a2FirmeTxt(p.f);var o=pf[k]||(pf[k]={f:p.f,s:0,n:0});o.s+=p.v;o.n++});
-  var fl=Object.keys(pf).map(function(k){return pf[k]}).sort(function(a,b){return b.s-a.s});
-  var firmes='<div class="a2-pfs" data-carre>'
-    +'<div class="a2-pf-barre" role="img" aria-label="Part de chaque prop firm">'+fl.map(function(o,i){
-      return '<i style="flex:'+o.s.toFixed(2)+';--o:'+Math.max(.28,1-i*.14).toFixed(2)+'"'+a2Tip('<div class="a2-tt-h">'+a2Logo(o.f)+'<b>'+a2Firme(o.f)+'</b></div><div>'+a2Plur(o.n,'payout')+' · '+a2M(o.s)+'</div><em>'+Math.round(o.s/tot*100)+' % du trésor</em>')+'></i>'}).join('')+'</div>'
-    +'<div class="a2-pf-l">'+fl.slice(0,6).map(function(o){
-      var i=fl.indexOf(o);
-      return '<span class="a2-pf"'+a2Tip('<div class="a2-tt-h">'+a2Logo(o.f)+'<b>'+a2Firme(o.f)+'</b></div><div>'+a2Plur(o.n,'payout')+' · '+a2M(o.s)+'</div>')+'><i class="a2-pf-sw" style="--o:'+Math.max(.28,1-i*.14).toFixed(2)+'"></i>'+a2Logo(o.f)+'<span>'+a2Firme(o.f)+'</span><b>'+Math.round(o.s/tot*100)+' %</b></span>'}).join('')
-      +(fl.length>6?'<span class="a2-pf plus">+ '+(fl.length-6)+'</span>':'')+'</div></div>';
+  // La part de chaque prop firm a été retirée (choix de l'utilisateur) : elle vit dans les compartiments du coffre-fort.
 
   return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div>'
@@ -43819,7 +43810,6 @@ function a2TresorHTML(D){
         +'<div class="a2-vit"><div class="a2-vit-h"><b>La vitrine</b><span>'+a2Plur(pays.length,'certificat')+'</span>'
           +'<span class="a2-vit-nav"><button type="button" aria-label="Précédents" onclick="a2Vitrine(-1)">'+a2Ico('fleche')+'</button><button type="button" aria-label="Suivants" onclick="a2Vitrine(1)">'+a2Ico('fleche')+'</button></span></div>'
           +'<div class="a2-vit-r" data-carre>'+certifs+plus+'</div></div>'
-        +firmes
       +'</div>'
     +'</div></section>';
 }

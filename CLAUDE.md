@@ -543,7 +543,7 @@ son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` 
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
-la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **Tes comptes en cours** (une
+(la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
 carte par compte, `a2CarteHTML` : logo, nom, phase ; jauge en demi-cercle vers `objectifGlobal` — or
 challenge, turquoise financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
 (barre, rouge sous 25 %) ou « Reste à faire », payouts ×N du financé, séances ; filtre Tous / Challenges /
