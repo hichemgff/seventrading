@@ -5,6 +5,8 @@ comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
 macroéconomie, et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
+En-tête : titre « Minotor Trading — Le cockpit des traders de prop firms », meta description, canonical, Open
+Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par Vercel).
 
 ## Règles de travail avec l'utilisateur
 
