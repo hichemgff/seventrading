@@ -28,7 +28,7 @@ const nav=await p.evaluate(()=>document.querySelector('.nav-item[data-view="risk
 ok(/^Discipline/.test(nav),'menu : '+nav);
 const c0=await p.evaluate(()=>({h1:document.querySelector('#dsc h1').innerText,cartes:[...document.querySelectorAll('#dsc .dsc-carte .dsc-c-t b')].map(b=>b.innerText),
   its:document.querySelectorAll('#dsc .dsc-it').length,pct:document.querySelector('.dsc-an-c b').innerText}));
-ok(/tenu parole/.test(c0.h1)&&c0.cartes[0]==='Pour tous les comptes'&&c0.cartes.includes('TPT PRO+ 11')&&!c0.cartes.includes('Apex cramé'),'page : '+JSON.stringify(c0));
+ok(/Aujourd’hui, as-tu tenu parole/.test(c0.h1)&&c0.cartes[0]==='Pour tous les comptes'&&c0.cartes.includes('TPT PRO+ 11')&&!c0.cartes.includes('Apex cramé'),'page : '+JSON.stringify(c0));
 await p.screenshot({path:S+'shots/disc_'+W+'.png',fullPage:true});
 // Cocher une règle
 await p.locator('#dsc .dsc-it').first().click();await p.waitForTimeout(300);

@@ -130,7 +130,7 @@ function dscRendre(){
   var v=d.verdict||(done?dscVerdictAuto(pct):'');
   var demain=k===dscDecale(auj,1);
   var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
-    :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Ce soir, as-tu tenu parole ?')
+    :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
     :'Le bilan du '+dscDate(k,{weekday:'long',day:'numeric',month:'long'});
   var sous=tot?dscPlur(tot,'engagement')+(nC?' · '+dscPlur(nC,'compte')+' avec ses propres règles':'')+(futur?' · à cocher le soir venu':'')
     :'Aucune règle pour ce jour.';

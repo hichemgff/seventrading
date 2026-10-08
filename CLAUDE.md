@@ -561,7 +561,7 @@ Test : `accueil.mjs` (et 390 844).
 
 Le menu « Risk Management » s'appelle **Discipline** (vue `risk`, `#nav-risk`, palette, aide, calendrier :
 couche « Discipline »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
-en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Ce soir, as-tu tenu parole ? », « Le bilan
+en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Aujourd'hui, as-tu tenu parole ? », « Le bilan
 du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (vert si
 parfait), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
 parfaits sur 30 jours) ; puis une carte **« Pour tous les comptes »** et **une carte par compte** (logo, phase,
