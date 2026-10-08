@@ -41,7 +41,7 @@ await p.fill('#cp-j-g .cp-q input','');await p.waitForTimeout(300);
 // Onglet payouts + afficher plus
 await p.evaluate(()=>cpOnglet('g','pay'));
 const pp=await p.evaluate(()=>({n:document.querySelectorAll('#tbl-payouts tbody tr[data-id]').length,t:getUserData().accounting.payouts.length,frais:document.querySelectorAll('#tbl-payouts th').length}));
-ok(pp.n===Math.min(25,pp.t)&&pp.frais===7,'onglet payouts : '+pp.n+' / '+pp.t);
+ok(pp.n===Math.min(25,pp.t)&&pp.frais===8,'onglet payouts (colonne Profit split comprise) : '+pp.n+' / '+pp.t);
 await p.evaluate(()=>cpPlus('g',0));
 ok(await p.evaluate(()=>document.querySelectorAll('#tbl-payouts tbody tr[data-id]').length)===pp.t,'tout afficher');
 // Ajout d'une dépense : en tête, focus
