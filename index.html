@@ -12666,6 +12666,8 @@ html.v2-calme .home-quote *{animation:none!important}
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums;position:relative}
 html.v2 #view-payout .vt-v1{display:none!important}
+/* L'ancien titre, caché, est le premier enfant : le nouveau prend sa place en haut, comme ailleurs. */
+html.v2 #view-payout .section-title.vt-v2{margin-top:4px!important}
 html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 .vt-s{position:relative;border-radius:22px;padding:22px 24px 24px;background:var(--a2-plaque);border:1px solid rgba(255,255,255,.09);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -40px rgba(0,0,0,.9);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
@@ -43753,7 +43755,12 @@ function vtTresorHTML(D){
     return '<i class="vt-cb-pt'+(q.p===gros?' rec':'')+'" style="left:'+(q.x*100).toFixed(2)+'%;top:'+Y(q.y).toFixed(2)+'%;--d:'+(i*30)+'ms"'
       +vtTip('<div class="a2-tt-h">'+a2Logo(q.p.f)+'<b>'+a2M(q.p.v)+'</b></div><div>'+a2Firme(q.p.f)+(q.p.c?' · '+a2E(q.p.c):'')+'</div><em>'+vtJourLong(q.p.date)+' · trésor à '+a2M(q.y)+'</em>')+'></i>';
   }).join('');
-  var axe=[0,.5,1].map(function(f){var d=new Date(t0+(t1-t0)*f);return '<span style="left:'+(f*100)+'%">'+A2_MOIS[d.getMonth()]+' '+d.getFullYear()+'</span>'}).join('');
+  // Sur une courte période, l'axe donne les jours ; sinon les mois (jamais deux fois la même étiquette).
+  var court=(t1-t0)/864e5<75, vus={};
+  var axe=[0,.5,1].map(function(f){var d=new Date(t0+(t1-t0)*f);
+    var t=court?d.getDate()+' '+A2_MOIS[d.getMonth()]:A2_MOIS[d.getMonth()]+' '+d.getFullYear();
+    if(vus[t])return '';vus[t]=1;
+    return '<span style="left:'+(f*100)+'%">'+t+'</span>'}).join('');
   var courbe='<div class="vt-cb"><div class="vt-cb-h"><b>La courbe du trésor</b><span>du premier payout, le '+vtJourLong(pays[0].date)+', à aujourd’hui</span></div>'
     +'<div class="vt-cb-z" data-carre><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
       +'<defs><linearGradient id="vt-cb-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C25A" stop-opacity=".38"/><stop offset="1" stop-color="#E7C25A" stop-opacity="0"/></linearGradient></defs>'
