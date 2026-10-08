@@ -14,7 +14,7 @@ html.v2{
   --v-r-xs:4px; --v-r-sm:6px; --v-r-md:8px; --v-r-lg:12px; --v-r-xl:16px;
   --v-sans:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --v-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --v-brand:'Cinzel',Georgia,serif;
+  --v-brand:'Michroma','Cinzel',system-ui,sans-serif;
   --v-side:272px;
   --v-sh-2:0 0 0 1px var(--v-line),0 1px 1px rgba(0,0,0,.2),0 2px 2px rgba(0,0,0,.25);
   --v-sh-4:0 0 0 1px var(--v-line-2),0 2px 2px rgba(0,0,0,.3),0 8px 16px -4px rgba(0,0,0,.45);
@@ -72,12 +72,20 @@ html.v2 .hud-bar::after,html.v2 .hud-bar::before{display:none!important}
 html.v2 .hud-brand{gap:0!important;cursor:default}
 html.v2 .hud-seal{width:30px!important;height:30px!important;margin-right:10px!important;animation:none!important}
 html.v2 .hud-seal svg{animation:none!important;transform:none!important}
-html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:17px!important;font-weight:700!important;
-  letter-spacing:.16em!important;line-height:1!important;animation:none!important;
+html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:15px!important;font-weight:400!important;
+  letter-spacing:.2em!important;margin-right:-.2em!important;line-height:1!important;animation:none!important;
   background:linear-gradient(180deg,#F6E3A1,#D4AF37 60%,#B38A22)!important;-webkit-background-clip:text!important;background-clip:text!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important}
-html.v2 .hud-subtitle{font-family:var(--v-mono)!important;font-size:10px!important;letter-spacing:.32em!important;
-  color:var(--v-mute)!important;margin-top:4px!important;text-transform:uppercase!important}
+/* Le nom : MINOTOR en Michroma doré, TRADING réparti sur la même largeur, un filet d'or depuis le logo. */
+html.v2 .hud-brand>div{display:inline-flex!important;flex-direction:column;width:max-content;padding-left:12px;position:relative}
+html.v2 .hud-brand>div::before{content:'';position:absolute;left:0;top:1px;bottom:1px;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.75) 30%,rgba(212,175,55,.75) 70%,transparent)}
+html.v2 .hud-subtitle{display:flex!important;align-items:center;gap:6px;font-family:Geist,Inter,system-ui,sans-serif!important;font-size:8.5px!important;font-weight:600!important;
+  letter-spacing:.34em!important;color:rgba(243,220,138,.8)!important;margin-top:6px!important;text-transform:uppercase!important;overflow:visible!important;line-height:1!important}
+html.v2 .hud-subtitle i{font-style:normal}
+html.v2 .hud-subtitle i:last-child{margin-right:-.34em}
+html.v2 .hud-subtitle::before,html.v2 .hud-subtitle::after{content:'';flex:1;height:1px;min-width:6px}
+html.v2 .hud-subtitle::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.6))}
+html.v2 .hud-subtitle::after{background:linear-gradient(90deg,rgba(212,175,55,.6),transparent)}
 html.v2 .hud-status{gap:8px!important}
 html.v2 .hud-online{display:none!important}
 html.v2 .hud-stat{display:flex;align-items:center;gap:8px;margin-right:6px}

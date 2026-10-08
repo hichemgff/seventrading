@@ -46,7 +46,7 @@
 @keyframes auFlotte{50%{transform:translateY(-5px)}}
 
 /* Le nom, commun aux deux écrans : chaque lettre sort du flou. */
-.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Cinzel',serif;font-weight:700;font-size:36px;line-height:1;letter-spacing:.12em}
+.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Michroma','Cinzel',system-ui,sans-serif;font-weight:400;font-size:36px;line-height:1;letter-spacing:.12em}
 .au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFF6D5,#F3DC8A 35%,#D4AF37 70%,#9C7618);-webkit-background-clip:text;background-clip:text;
   animation:auLettre .9s var(--au-ease) both;animation-delay:calc(.45s + var(--i) * .065s)}
 @keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
@@ -404,3 +404,16 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   .au-v-dd em i{animation:none!important;width:61%}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
+
+/* Le nom en Michroma : TRADING réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
+.au-marque-h>div:last-child{display:inline-flex;flex-direction:column;width:max-content}
+.au-marque-h .au-sous,.au-sous-b{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
+.au-marque-h .au-sous i{font-style:normal}
+.au-marque-h .au-sous i:last-child,.au-sous-b span:last-child{margin-right:-.42em}
+.au-marque-h .au-sous::before,.au-marque-h .au-sous::after,.au-sous-b::before,.au-sous-b::after{content:'';flex:1;height:1px;min-width:10px}
+.au-marque-h .au-sous::before,.au-sous-b::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
+.au-marque-h .au-sous::after,.au-sous-b::after{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
+.au-marque-h .au-mot{letter-spacing:.14em;margin-right:-.14em}
+.au-mot-b{letter-spacing:.14em}
+#boot-overlay .au-nom-b{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:100%;margin:0 auto}
+#boot-overlay .au-nom-b .au-mot-b{margin-right:-.14em}
