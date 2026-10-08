@@ -147,3 +147,175 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
   .cpf-zone .adm-journal>div{grid-template-columns:1fr;gap:2px}
   #admin-host .adm2-filtres{flex-wrap:nowrap;overflow-x:auto}
 }
+
+/* ═══ LE CENTRE DE PILOTAGE (nouveau design de l'admin) ═══ */
+#view-admin{--ad-or:#D4AF37;--ad-or-l:#F3DC8A;--ad-in:#2DD4BF;--ad-out:#FF8A8D;--ad-mu:rgba(237,237,237,.55);--ad-mu2:rgba(237,237,237,.4);
+  --ad-verre:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);--ad-filet:rgba(255,255,255,.08)}
+/* L'en-tête */
+#view-admin .adm-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+#view-admin .adm-tete .section-title{margin-bottom:4px!important}
+#view-admin .adm-tete-s{margin:0;font-size:13px;color:var(--ad-mu)}
+#view-admin .adm-etat{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ad-mu)}
+#view-admin .adm-pt{width:8px;height:8px;border-radius:50%;background:#8a8a8a}
+#view-admin .adm-pt.ok{background:var(--ad-in);box-shadow:0 0 0 3px rgba(45,212,191,.15),0 0 10px rgba(45,212,191,.6);animation:admPouls 2.4s ease-in-out infinite}
+@keyframes admPouls{50%{box-shadow:0 0 0 6px rgba(45,212,191,.05),0 0 14px rgba(45,212,191,.8)}}
+#view-admin .adm-rafr,#view-admin .adm-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  color:rgba(255,255,255,.85);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
+#view-admin .adm-rafr svg,#view-admin .adm-b svg{width:14px;height:14px}
+#view-admin .adm-rafr:hover,#view-admin .adm-b:hover{border-color:rgba(212,175,55,.45);color:var(--ad-or-l)}
+#view-admin .adm-rafr:focus-visible,#view-admin .adm-b:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+/* La navigation : onglets à icônes et pastilles */
+#view-admin .adm-nav{display:flex!important;width:max-content;max-width:100%;gap:2px;padding:4px!important;margin:0 0 18px!important;border-radius:16px!important}
+#view-admin .adm-nav button{display:inline-flex!important;align-items:center;gap:8px;height:38px!important;padding:0 16px!important;border-radius:12px!important;font-size:13.5px!important;font-weight:500!important;
+  color:rgba(237,237,237,.72)!important;background:transparent!important;border:1px solid transparent!important;transition:background .2s,color .2s}
+#view-admin .adm-nav button svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
+#view-admin .adm-nav button:hover:not(.on){background:rgba(255,255,255,.05)!important;color:#fff!important}
+#view-admin .adm-nav button.on{color:var(--ad-or-l)!important;font-weight:600!important;background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.07))!important;border-color:rgba(212,175,55,.32)!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.14)!important}
+#view-admin .adm-nav button.on svg{opacity:1}
+#view-admin .adm-nb{font-style:normal;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;
+  color:#1a1206;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+#view-admin .adm-nb.r{color:#fff;background:linear-gradient(180deg,#FF6B70,#E5484D);box-shadow:0 0 10px rgba(229,72,77,.5)}
+/* Les contrôles de période et les exports */
+#adm-plus .adm-ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#adm-plus .adm-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+#adm-plus .adm-seg button{all:unset;cursor:pointer;height:30px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent}
+#adm-plus .adm-seg button.on{color:var(--ad-or-l);background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+#adm-plus .adm-seg button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+#adm-plus .adm-ctrl-s{font-size:12.5px;color:var(--ad-mu2)}
+#adm-plus .adm-exp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+/* Les quatre tuiles */
+#adm-plus .adm-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+#adm-plus .adm-t{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:16px 16px 14px;border-radius:18px;background:var(--ad-verre);border:1px solid var(--ad-filet);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#adm-plus .adm-t.or{background:radial-gradient(100% 120% at 0 0,rgba(212,175,55,.16),transparent 60%),var(--ad-verre);border-color:rgba(212,175,55,.28)}
+#adm-plus .adm-t-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--ad-mu)}
+#adm-plus .adm-t-i{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--ad-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.22)}
+#adm-plus .adm-t-i svg{width:14px;height:14px}
+#adm-plus .adm-ec{margin-left:auto;white-space:nowrap;flex:0 0 auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ad-mu);background:rgba(255,255,255,.05)}
+#adm-plus .adm-ec.up{color:var(--ad-in);background:rgba(45,212,191,.1)}
+#adm-plus .adm-ec.dn{color:var(--ad-out);background:rgba(229,72,77,.1)}
+#adm-plus .adm-t>b{margin-top:6px;font-size:28px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+#adm-plus .adm-t.or>b{background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
+#adm-plus .adm-t>small{font-size:12px;color:var(--ad-mu2)}
+#adm-plus .adm-mini{display:flex;align-items:flex-end;gap:3px;height:30px;margin-top:10px}
+#adm-plus .adm-mini i{flex:1;border-radius:3px 3px 1px 1px;background:rgba(212,175,55,.32)}
+#adm-plus .adm-mini i.der{background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+/* Les boîtes */
+#adm-plus .adm-box{border-radius:20px;padding:16px 18px;background:var(--ad-verre);border:1px solid var(--ad-filet);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);min-width:0}
+#adm-plus .adm-box-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#adm-plus .adm-box-h h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:#fff}
+#adm-plus .adm-box-h h3 svg{width:16px;height:16px;color:var(--ad-or-l)}
+#adm-plus .adm-box-h>span{margin-left:auto;font-size:12px;color:var(--ad-mu2)}
+#adm-plus .adm-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:0 0 14px}
+#adm-plus .adm-2col-b{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
+#adm-plus .adm-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px}
+/* À traiter */
+#adm-plus .adm-todo-l{display:flex;flex-direction:column;gap:8px}
+#adm-plus .adm-td{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-left:3px solid rgba(255,255,255,.2)}
+#adm-plus .adm-td.r{border-left-color:#E5484D;background:linear-gradient(90deg,rgba(229,72,77,.08),rgba(255,255,255,.02))}
+#adm-plus .adm-td.o{border-left-color:#D4AF37;background:linear-gradient(90deg,rgba(212,175,55,.08),rgba(255,255,255,.02))}
+#adm-plus .adm-td.b{border-left-color:rgba(255,255,255,.25)}
+#adm-plus .adm-td-i{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ad-mu);background:rgba(255,255,255,.05)}
+#adm-plus .adm-td.r .adm-td-i{color:var(--ad-out);background:rgba(229,72,77,.12)}
+#adm-plus .adm-td.o .adm-td-i{color:var(--ad-or-l);background:rgba(212,175,55,.12)}
+#adm-plus .adm-td-i svg{width:16px;height:16px}
+#adm-plus .adm-td>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#adm-plus .adm-td b{font-size:13.5px;font-weight:600;color:#fff}
+#adm-plus .adm-td b em{font-style:normal;color:var(--ad-or-l)}
+#adm-plus .adm-td.r b em{color:var(--ad-out)}
+#adm-plus .adm-td small{font-size:12px;color:var(--ad-mu2)}
+#adm-plus .adm-todo-ok{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22)}
+#adm-plus .adm-todo-ok>span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#04201c;background:linear-gradient(180deg,#5EEAD4,#14B8A6)}
+#adm-plus .adm-todo-ok>span svg{width:18px;height:18px}
+#adm-plus .adm-todo-ok b{display:block;font-size:14px;color:#fff}
+#adm-plus .adm-todo-ok small{font-size:12.5px;color:var(--ad-mu)}
+/* L'activation */
+#adm-plus .adm-act{display:flex;flex-direction:column;gap:10px}
+#adm-plus .adm-act-r{display:grid;grid-template-columns:160px minmax(0,1fr) 48px 42px 42px;align-items:center;gap:10px;font-size:12.5px;color:var(--ad-mu)}
+#adm-plus .adm-act-r i{height:10px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+#adm-plus .adm-act-r em{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B38A22,#F3DC8A)}
+#adm-plus .adm-act-r b{text-align:right;font-size:13.5px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#adm-plus .adm-act-r small{text-align:right;font-variant-numeric:tabular-nums}
+#adm-plus .adm-act-p{color:var(--ad-mu2)}
+/* Le fil */
+#adm-plus .adm-fil-l{display:flex;flex-direction:column;gap:2px;max-height:620px;overflow:auto;scrollbar-width:thin}
+#adm-plus .adm-ev{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;transition:background .15s}
+#adm-plus .adm-ev:hover{background:rgba(255,255,255,.04)}
+#adm-plus .adm-ev:focus-visible{outline:2px solid rgba(243,220,138,.6)}
+#adm-plus .adm-ev-i{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ad-mu);background:rgba(255,255,255,.05)}
+#adm-plus .adm-ev-i.ok{color:var(--ad-in);background:rgba(45,212,191,.1)}
+#adm-plus .adm-ev-i.ko{color:var(--ad-out);background:rgba(229,72,77,.1)}
+#adm-plus .adm-ev-i.or{color:var(--ad-or-l);background:rgba(212,175,55,.12)}
+#adm-plus .adm-ev-i svg{width:13px;height:13px}
+#adm-plus .adm-ev .adm2-av{width:28px;height:28px;flex:0 0 28px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614)}
+#adm-plus .adm-ev .adm2-av img{width:100%;height:100%;object-fit:cover}
+#adm-plus .adm-ev .adm2-av b{color:#1a1206;font-size:10px;font-weight:800}
+#adm-plus .adm-ev-t{flex:1;min-width:0;font-size:12.5px;color:var(--ad-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adm-plus .adm-ev-t b{color:#fff;font-weight:600}
+#adm-plus .adm-ev small{flex:0 0 auto;font-size:11.5px;color:var(--ad-mu2)}
+/* Les classements */
+#adm-plus .adm-rang{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#adm-plus .adm-rang li{display:flex;align-items:center;gap:8px}
+#adm-plus .adm-rang li>em{font-style:normal;width:20px;flex:0 0 20px;text-align:center;font-size:12px;font-weight:700;color:var(--ad-mu2)}
+#adm-plus .adm-rang li:first-child>em{color:var(--ad-or-l)}
+#adm-plus .adm-rang .adm-ml{flex:1;min-width:0}
+/* Les graphiques, au style du site */
+#adm-plus .adm-2col-b .adm-graphs{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#adm-plus .adm-2col-b .adm-graphs>.adm-gc:first-child{grid-column:1/-1}
+#adm-plus .adm-2col-b .adm-graphs>.adm-gc:last-child:nth-child(odd):not(:first-child){grid-column:auto}
+#adm-plus .adm-2col-b .adm-fil{position:sticky;top:110px}
+#adm-plus .adm-2col-b .adm-fil-l{max-height:min(860px,calc(100vh - 220px))}
+#adm-plus .adm-gc{border-radius:18px!important;background:var(--ad-verre)!important;border-color:var(--ad-filet)!important}
+#adm-plus .adm-gc-h b{font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums}
+#adm-plus .adm-ch .ax{font-family:var(--v-sans,Geist,sans-serif)!important}
+#adm-plus .adm-ch .b{fill:#D4AF37!important;opacity:.5}
+#adm-plus .adm-ch .b.fort,#adm-plus .adm-ch g:hover .b{fill:#F3DC8A!important;opacity:1}
+/* Les anciennes sections des autres onglets prennent la même matière */
+#adm-plus .adm-sec,#admin-host .settings-section,#cpf-adm .settings-section{border-radius:20px!important;background:var(--ad-verre)!important;border-color:var(--ad-filet)!important}
+#adm-plus .kpi,#admin-host .kpi{border-radius:16px!important;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;border:1px solid var(--ad-filet)!important}
+#adm-plus .kpi-val,#admin-host .kpi-val{font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* Les membres : dernière visite et présence */
+#admin-host .adm2-th,#admin-host .adm2-row{grid-template-columns:40px minmax(170px,1.5fr) 88px minmax(110px,140px) 54px 124px 56px 100px minmax(30px,.4fr) 14px!important;gap:10px!important}
+#admin-host .adm2-vu b{font-size:12.5px;font-weight:600;color:var(--ad-mu)}
+#admin-host .adm2-vu.frais b{color:var(--ad-in)}
+#admin-host .adm2-vu.vieux b{color:var(--ad-out)}
+#admin-host .adm2-pr{display:flex;align-items:center;gap:8px;min-width:0}
+#admin-host .adm2-pr-c{display:grid;grid-template-columns:repeat(30,1fr);gap:1.5px;flex:1;min-width:0;height:14px}
+#admin-host .adm2-pr-c i{border-radius:2px;background:rgba(255,255,255,.07)}
+#admin-host .adm2-pr-c i.on{background:linear-gradient(180deg,#F3DC8A,#C9A23C)}
+#admin-host .adm2-pr small{font-size:11.5px;color:var(--ad-mu2);flex:0 0 auto}
+#admin-host .adm2-filtres .cpf-chip em{font-style:normal;margin-left:4px;font-size:11px;opacity:.65}
+@media (max-width:1180px){
+  #adm-plus .adm-ts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #adm-plus .adm-2col,#adm-plus .adm-2col-b{grid-template-columns:1fr}
+  #adm-plus .adm-3col{grid-template-columns:1fr}
+}
+@media (max-width:1100px){
+  #admin-host .adm2-th>span:nth-child(4),#admin-host .adm2-row>.adm2-pr{display:none}
+  #admin-host .adm2-th,#admin-host .adm2-row{grid-template-columns:40px minmax(170px,1.5fr) 88px 54px 124px 56px 100px minmax(30px,.4fr) 14px!important}
+}
+@media (max-width:640px){
+  #view-admin .adm-nav button span{display:none}
+  #view-admin .adm-nav button{padding:0 12px!important}
+  #adm-plus .adm-ts{grid-template-columns:1fr 1fr;gap:8px}
+  #adm-plus .adm-t{padding:12px}
+  #adm-plus .adm-t>b{font-size:22px}
+  #adm-plus .adm-exp{margin-left:0}
+  #adm-plus .adm-act-r{grid-template-columns:110px minmax(0,1fr) 36px 36px;font-size:11.5px}
+  #adm-plus .adm-act-r .adm-act-p{display:none}
+  #adm-plus .adm-2col-b .adm-graphs{grid-template-columns:1fr}
+}
+html.v2-calme #view-admin .adm-pt.ok{animation:none}
+
+/* Les tuiles des autres onglets prennent le dessin des tuiles de la vue d'ensemble. */
+#view-admin .kpi-grid{gap:12px!important}
+#view-admin .kpi{padding:16px!important;border-radius:18px!important;background:var(--ad-verre)!important;border:1px solid var(--ad-filet)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+#view-admin .kpi-lbl{font-family:var(--v-sans,Geist,sans-serif)!important;font-size:12.5px!important;color:var(--ad-mu)!important;letter-spacing:0!important;text-transform:none!important}
+#view-admin .kpi-val{font-size:26px!important;font-weight:700!important;margin-top:6px!important}
+#view-admin .kpi-val:not(.green):not(.red):not(.gold){color:#fff!important}
+#view-admin .kpi-sub{font-size:12px!important;color:var(--ad-mu2)!important}
+/* Plus de chiffres en police mono dans l'admin */
+#view-admin :is(.adm-pf,.adm2-row,.adm-pf-det,.adm-gc-h,.adm-clics,.adm-journal) :is(b,small,span){font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums}
+#view-admin .adm-journal small{font-family:var(--v-sans,Geist,sans-serif)!important}
+/* La liste des membres : des lignes de verre plus nettes */
+#admin-host .adm2-row{border-radius:14px!important;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important}
+#admin-host .adm2-nb{font-size:13px;color:var(--ad-mu2);font-weight:500;margin-left:6px}

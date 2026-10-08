@@ -292,6 +292,20 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
 
 - Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
   comparateur par `python3 outils/comparateur/injecte.py`.
+- **Centre de pilotage** (nouveau design) : en-tête « Centre de pilotage » avec l'état des données
+  (`#adm-etat`, `admEtatMaj` : point vert, heure de lecture, Actualiser) et onglets à icônes `.adm-nav`
+  avec pastilles (`admNbMaj` : total à traiter, signalements en rouge, membres à relancer, promos / fiches).
+  **Vue d'ensemble** (`admPilotage`) : période 7 / 30 / 90 jours (`adm.per`) comparée à la précédente
+  (`admEcart`), exports CSV ; quatre tuiles à mini-barres (nouveaux membres, actifs, payouts déclarés,
+  posts) ; **À traiter** (`admATraiter` : signalements, promos qui finissent sous 7 j, nouveaux inscrits
+  sans compte, membres qui ne reviennent plus, fiches à revérifier, comptes sans e-mail, règles Firestore
+  manquantes — chacun avec son bouton d'action) ; **Activation des membres** (inscrits → onboarding →
+  un compte → une séance → un challenge validé → un payout, % et part de l'étape d'avant) ; graphiques ;
+  **Ce qui se passe** (fil des derniers événements : inscriptions, comptes ouverts, validés, cramés,
+  payouts, posts ; clic = fiche du membre) ; meilleurs payouts, plus présents, firmes les plus suivies.
+  **Membres** : dernière visite (verte si récente, rouge au-delà de 14 j) et présence sur 30 jours
+  (`adminPresenceHTML`), tri par dernière visite par défaut, compteurs sur les filtres. Les autres
+  onglets reprennent la même matière (tuiles, sections, chiffres en Geist). Test : `admin.mjs`.
 - Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
   par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
   `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
