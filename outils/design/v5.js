@@ -91,9 +91,12 @@
     Object.keys(d.accounts||{}).forEach(function(k){
       var a=d.accounts[k];if(!a||a.state!=='active')return;
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
-      (pd.days||[]).forEach(function(j){t+=parseFloat(j.pl)||0});
+      // Les séances dans l'ordre, pour la petite courbe de la pastille.
+      var js=(pd.days||[]).filter(function(j){return j&&(String(j.date||'').trim()||parseFloat(j.pl))}).slice()
+        .sort(function(x,y){return String(x.date||'')<String(y.date||'')?-1:1});
+      var cum=[0];js.forEach(function(j){t+=parseFloat(j.pl)||0;cum.push(t)});
       var pc=a.size?t/a.size*100:0;
-      items.push({k:k,n:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||k)),ph:ph,t:t,pc:pc,f:a.propFirm||''});
+      items.push({k:k,n:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||k)),ph:ph,live:!!a.live,t:t,pc:pc,f:a.propFirm||'',cum:cum.slice(-15)});
     });
     R.classList.toggle('v2-a-tick',items.length>0);
     if(!items.length)return;
@@ -103,9 +106,19 @@
     var flash={};
     items.forEach(function(x){if(tickVal[x.k]!=null&&Math.round(tickVal[x.k])!==Math.round(x.t))flash[x.k]=x.t>tickVal[x.k]?'flash-up':'flash-down';tickVal[x.k]=x.t});
     tickSig=sig;
-    var h='<span class="v2-tk net"><b>NET RÉEL</b>'+argent(net)+'</span>'+items.map(function(x){
-      var cl=x.t>0?'up':x.t<0?'down':'';
-      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'">'+(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b><span class="'+cl+'">'+(x.t>0?'▲':x.t<0?'▼':'•')+' '+signe(x.t)+'</span><span class="'+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
+    // Une petite courbe : le cumul des dernières séances (vert au-dessus de zéro, rouge en dessous).
+    var courbe=function(c,cl){
+      if(c.length<2)return '';
+      var mn=Math.min.apply(null,c),mx=Math.max.apply(null,c),e=mx-mn||1,W=38,Hh=14;
+      var pts=c.map(function(v,i){return (i/(c.length-1)*W).toFixed(1)+','+(Hh-1-(v-mn)/e*(Hh-2)).toFixed(1)}).join(' ');
+      return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
+    };
+    var ncl=net>0?'up':net<0?'down':'';
+    var h='<span class="v2-tk net"><span class="v2-tk-ic" aria-hidden="true"></span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
+      var cl=x.t>0?'up':x.t<0?'down':'', ph=x.ph==='funded'?(x.live?'li':'fi'):'ch';
+      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><i class="v2-tk-ph '+ph+'" aria-hidden="true"></i>'
+        +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
+        +'<span class="v2-tk-v '+cl+'">'+signe(x.t)+'</span><span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
     var r=tick.firstChild;r.innerHTML=h+h;
     // La vitesse ne depend pas du nombre de comptes : 45 px par seconde.

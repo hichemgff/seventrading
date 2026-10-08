@@ -58,24 +58,43 @@ html.v2 .container{position:relative;z-index:1}
 
 /* ─── 6. Le bandeau des marches ─── */
 html.v2{--v2-tick:0px}
-html.v2.v2-a-tick{--v2-tick:30px}
+html.v2.v2-a-tick{--v2-tick:36px}
 .v2-tick{display:none}
-html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-index:99;height:30px;overflow:hidden;
+html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-index:99;height:36px;overflow:hidden;
   background:rgba(7,7,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--v-line);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent)}
-html.v2 .v2-tick-r{display:inline-flex;height:30px;align-items:center;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
+  -webkit-mask:linear-gradient(90deg,transparent,#000 80px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 80px,#000 calc(100% - 80px),transparent)}
+html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
 html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
-@keyframes v2-defile{to{transform:translate3d(-50%,0,0)}}
-html.v2 .v2-tk{display:inline-flex;align-items:center;gap:7px;padding:0 18px;font-family:var(--v-mono);font-size:12px;color:var(--v-body);border-right:1px solid var(--v-line);cursor:pointer;height:30px;transition:background .3s}
-html.v2 .v2-tk:hover{background:rgba(255,255,255,.04)}
-html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px}
-html.v2 .v2-tk .up{color:var(--v-green)}
-html.v2 .v2-tk .down{color:var(--v-red)}
+@keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
+/* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
+html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
+  font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  transition:background .2s,border-color .2s}
+html.v2 .v2-tk:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px;letter-spacing:-.005em}
+html.v2 .v2-tk .v7-firme{margin-left:-2px}
+html.v2 .v2-tk-ph{width:6px;height:6px;border-radius:50%;flex:0 0 6px;background:#D4AF37;box-shadow:0 0 6px rgba(212,175,55,.7)}
+html.v2 .v2-tk-ph.fi{background:#2DD4BF;box-shadow:0 0 6px rgba(45,212,191,.7)}
+html.v2 .v2-tk-ph.li{background:#A78BFA;box-shadow:0 0 6px rgba(167,139,250,.7)}
+html.v2 .v2-tk-sp{width:38px;height:14px;flex:0 0 38px;overflow:visible}
+html.v2 .v2-tk-sp polyline{fill:none;stroke:rgba(237,237,237,.45);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .v2-tk-sp.up polyline{stroke:var(--v-green,#2fcb6e)}
+html.v2 .v2-tk-sp.down polyline{stroke:var(--v-red,#f2555a)}
+html.v2 .v2-tk-v{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-weight:600;color:var(--v-body);background:rgba(255,255,255,.06)}
+html.v2 .v2-tk-v.up{color:var(--v-green,#2fcb6e);background:rgba(47,203,110,.12)}
+html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a);background:rgba(242,85,90,.12)}
+html.v2 .v2-tk-p{font-size:11.5px;color:var(--v-mute)}
+html.v2 .v2-tk-p.up{color:rgba(47,203,110,.8)}
+html.v2 .v2-tk-p.down{color:rgba(242,85,90,.8)}
+/* Le net réel : la pastille d'or en tête */
+html.v2 .v2-tk.net{padding-left:5px;cursor:default;background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));border-color:rgba(212,175,55,.35)}
 html.v2 .v2-tk.net b{color:#F6E3A1}
+html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#D4AF37 60%,#9C7419);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 0 8px rgba(212,175,55,.5)}
 html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
-@keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{background:transparent}}
-@keyframes v2-fld{0%{background:rgba(242,85,90,.35)}100%{background:transparent}}
+@keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{}}
+@keyframes v2-fld{0%{background:rgba(242,85,90,.35)}100%{}}
 html.v2.v2-calme .v2-tick-r{animation-duration:calc(var(--dur,60s) * 3)}
 html.v2 .sidebar{top:calc(var(--bar-h) + var(--v2-tick))!important}
 html.v2 .sidebar-scrim{inset:calc(var(--bar-h) + var(--v2-tick)) 0 0 0!important}

@@ -91,3 +91,25 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
 #hud-notif-pop .ntf-act button,#hud-notif-pop .ntf-h button{border-radius:999px!important}
 #hud-moi-pop button{border-radius:11px!important}
 .hud-moi-pop,.hud-notif-pop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%,rgba(255,255,255,.035)),#101013!important}
+
+/* ─── La barre, version ronde : la recherche devient un bouton rond comme la cloche et la photo,
+   tous les trois à 36 px ; le pseudo est plus lisible. (Choix de l'utilisateur.) ─── */
+html.v2 .hud-status{gap:10px!important}
+html.v2 .hud-status .hud-act{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+  min-width:0!important;width:36px!important;height:36px!important;padding:0!important;gap:0!important;font-size:0!important;justify-content:center!important;border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  transition:background .15s,border-color .15s!important}
+html.v2 .hud-status .hud-act:hover{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.18)!important}
+html.v2 .hud-status .hud-act kbd{display:none!important}
+html.v2 .hud-status .hud-act::before{content:''!important;order:0;width:17px;height:17px;font-size:0!important;background:var(--v-ink,#ededed);
+  -webkit-mask:var(--ic) center/17px no-repeat;mask:var(--ic) center/17px no-repeat}
+html.v2 .hud-notif{width:36px;height:36px}
+html.v2 button.hud-stat{height:40px;padding:0 10px 0 4px;gap:10px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.08)}
+html.v2 .hud-stat::before{width:30px!important;height:30px!important}
+html.v2 .hud-stat-val{font-size:14.5px!important;font-weight:600!important;color:var(--v-ink,#ededed)!important;letter-spacing:-.005em}
+@media(max-width:860px){
+  html.v2 .hud-status{gap:6px!important}
+  html.v2 .hud-status .hud-act,html.v2 .hud-notif{width:34px!important;height:34px!important}
+  html.v2 button.hud-stat{height:34px;padding:0 4px 0 2px;gap:2px;background:none;border-color:transparent}
+  html.v2 .hud-stat::before{width:28px!important;height:28px!important}
+}
