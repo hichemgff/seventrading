@@ -274,7 +274,7 @@ match /evenements/{jour} {
 ### Les logos des prop firms partout
 
 `jdFirmeLogo(nom)` / `jdLogoHTML(nom,cls)` / `jdNomFirme(nom)` (dans `cpf-pf.js`)
-trouvent le logo du comparateur pour un nom saisi n'importe comment ; dans
+trouvent le logo du comparateur pour un nom saisi n'importe comment (un `.jd-flogo` ne s'étire jamais : `flex-grow/shrink:0 !important`) ; dans
 `index.html`, passer par `fNom()` / `fLogo()` (texte seul si le module n'est pas
 chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
 cartes, vue liste, fiche) affiche le logo.
@@ -565,6 +565,7 @@ node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mo
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
+node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; et 390 844)
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
