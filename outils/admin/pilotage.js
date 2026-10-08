@@ -321,9 +321,11 @@ function admPilotage(){
     ['Un challenge validé',R.filter(function(r){return r.passes>0}).length],
     ['Un payout déclaré',R.filter(function(r){return r.payouts>0}).length]
   ];
-  var activ='<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('coupe')+'Activation des membres</h3><span>jusqu’où ils vont</span></div><div class="adm-act">'
+  var activ='<section class="adm-box adm-pipe-b"><div class="adm-box-h"><h3>'+admIco('coupe')+'Pipeline des membres</h3><span>jusqu’où ils vont</span></div><div class="adm-pipe">'
     +et.map(function(e,i){var pc=admPct(e[1],M.length)||0,pr=i?admPct(e[1],et[i-1][1]):null;
-      return '<div class="adm-act-r"><span>'+e[0]+'</span><i><em style="width:'+pc+'%"></em></i><b>'+admNum(e[1])+'</b><small>'+pc+' %</small>'+(i&&pr!=null?'<small class="adm-act-p" data-tip="Part de l’étape d’avant">'+pr+' %</small>':'<small class="adm-act-p"></small>')+'</div>'}).join('')
+      return '<div class="adm-pipe-r'+(pc?'':' zero')+'" style="--p:'+pc+'"><span class="adm-pipe-n"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/><circle cx="18" cy="18" r="15" class="v" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 18 18)"/></svg><em>'+(i+1)+'</em></span>'
+        +'<span class="adm-pipe-t"><b>'+e[0]+'</b><small>'+(!i?'le point de départ':pr!=null?pr+' % de l’étape d’avant':'—')+'</small></span>'
+        +'<span class="adm-pipe-v"><b>'+admNum(e[1])+'</b><small>'+pc+' %</small></span></div>'}).join('')
   +'</div></section>';
   // Le fil de ce qui se passe
   var ev=[];
@@ -367,11 +369,76 @@ function admPilotage(){
     +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('feu')+'Les plus présents</h3><span>30 jours</span></div>'+rang(topAct,function(x){return admMembreLien(x.u,x.n+' jour'+(x.n>1?'s':'')+' de visite')})+'</section>'
     +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('compte')+'Firmes les plus suivies</h3></div>'+rang(topF,function(s){return '<button type="button" class="adm-ml" onclick="adm.pfOuv=\''+cpfJs(s.id)+'\';cpfAdmOnglet(\'pf\')">'+(s.f?cpfLogo(s.f,'sm'):'<span class="cpf-logo sm"><b>'+esc(s.nom.slice(0,2).toUpperCase())+'</b></span>')+'<span><b>'+esc(s.nom)+'</b><small>'+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+'</small></span></button>'})+'</section>'
   +'</div>';
-  return admBarreHaut()+admAvert()+tete+tuiles
-    +'<div class="adm-2col adm-2col-a">'+traiter+activ+'</div>'
-    +'<div class="adm-2col adm-2col-b"><div>'+graphs+'</div>'+fil+'</div>'
+  // Le bandeau vivant
+  var P0=typeof profilDonnees==='function'?profilDonnees():{}, h=+new Date().toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Europe/Paris'});
+  var net=R.reduce(function(x,r){return x+r.net},0);
+  var sN=admSeries(n,function(a,b){return compte(insc,a,b)}), sA=admSeries(n,function(a,b){return actifsEntre(a,b)}), sP=admSeries(n,function(a,b){return somme(pays,a,b)});
+  var cumN=0, sNet=pM.map(function(x,i){cumN+=x.v-pD[i].v;return cumN});
+  var gros=function(l,v,data,ec,sub,spark,cls){return '<div class="adm-hm'+(cls?' '+cls:'')+'"><span class="adm-hm-l">'+l+'</span><b class="adm-compte" data-v="'+v+'" data-f="'+(data||'')+'">'+(data==='$'?money(v).replace(/\.00$/,''):admNum(v))+'</b><div class="adm-hm-s">'+ec+'<small>'+sub+'</small></div>'+admSpark(spark,cls)+'</div>'};
+  var defile=ev.slice(0,12).map(function(e){var I=adminIdentite(e.u);return '<span class="'+(e.c||'')+'"><i></i><b>'+esc(I.nom.split('@')[0])+'</b> '+esc(e.t)+' <em>'+admRelatif(e.d)+'</em></span>'}).join('');
+  var hero='<section class="adm-hero" data-carre>'
+    +'<div class="adm-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
+    +'<div class="adm-hero-h"><span class="adm-live"><i></i>En direct</span><div><h2>'+(h<18&&h>=5?'Bonjour':'Bonsoir')+(P0.prenom||P0.pseudo?', '+esc(P0.prenom||P0.pseudo):'')+'</h2><p><span id="adm-horloge">'+admHorloge()+'</span> · '+admNum(M.length)+' membres suivis</p></div>'
+      +'<div class="adm-hero-d">'+tete+'</div></div>'
+    +'<div class="adm-hms">'
+      +gros('Membres',M.length,'',admEcart(iN,iA),'+'+admNum(iN)+' sur '+n+' j',sN)
+      +gros('Actifs',aN,'',admEcart(aN,aA),(M.length?admPct(aN,M.length):0)+' % des membres',sA,'in')
+      +gros('Payouts déclarés',Math.round(pN),'$',admEcart(pN,pA),admPl(compte(pays,d0,auj),'payout'),sP,'or')
+      +gros('Net des membres',Math.round(net),'$','<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(net>=0?'▲ gagnants':'▼ perdants')+'</span>','payouts − dépenses',sNet,net>=0?'in':'out')
+    +'</div>'
+    +(defile?'<div class="adm-defile" aria-hidden="true"><div>'+defile+defile+'</div></div>':'')
+  +'</section>';
+  var neon='<section class="adm-box adm-neon"><div class="adm-box-h"><h3>'+admIco('feu')+'Activité</h3><span>membres actifs chaque jour · 30 jours</span><b class="adm-neon-v">'+admNum(pJ[pJ.length-1].v)+'<small> aujourd’hui</small></b></div>'+admAire(pJ,{unite:'membres'})+'</section>';
+  var petits='<div class="adm-graphs adm-petits">'
+    +admCarteGraph('Inscriptions par semaine',admNum(pS.reduce(function(x,p){return x+p.v},0)),'12 semaines',admBarres(pS,{W:340,H:170,titre:'Inscriptions par semaine',unite:'inscrits'}),admTableau(pS))
+    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pM,{W:340,H:170,titre:'Payouts déclarés par mois',argent:true}),admTableau(pM,true))
+    +admCarteGraph('Comptes ouverts par mois',admNum(pC[pC.length-1].v),'ce mois-ci',admBarres(pC,{W:340,H:170,titre:'Comptes ouverts par mois',unite:'comptes'}),admTableau(pC))
+    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pD,{W:340,H:170,titre:'Achats de comptes par mois',argent:true}),admTableau(pD,true))
+  +'</div>';
+  setTimeout(function(){admCompter();admHorlogeLancer()},0);
+  return admBarreHaut()+admAvert()+hero
+    +'<div class="adm-sc adm-sc-1">'+traiter+activ+'</div>'
+    +'<div class="adm-sc adm-sc-2">'+neon+fil+'</div>'
+    +petits
     +tops;
 }
+/* Une petite courbe néon (bandeau). */
+var ADM_UID=0;
+function admSpark(v,cls){
+  if(!v||v.length<2)return '';
+  var mx=Math.max.apply(null,v.concat([0])),mn=Math.min.apply(null,v.concat([0])),e=mx-mn||1,W=200,H=44,id='admsp'+(++ADM_UID);
+  var pts=v.map(function(x,i){return [(i/(v.length-1)*W).toFixed(1),(H-3-(x-mn)/e*(H-8)).toFixed(1)]});
+  var l='M'+pts.map(function(p){return p.join(' ')}).join(' L');
+  return '<svg class="adm-sp '+(cls||'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
+    +'<path d="'+l+' L'+W+' '+H+' L0 '+H+' Z" fill="url(#'+id+')"/><path d="'+l+'" class="ln" vector-effect="non-scaling-stroke"/></svg>';
+}
+/* Le graphique en aire néon de l'activité, avec une bulle par jour. */
+function admAire(pts,opt){
+  opt=opt||{};
+  var W=760,H=220,pg=30,pb=24,ph=14,n=pts.length,mx=admRond(Math.max.apply(null,pts.map(function(p){return p.v}).concat([1]))),id='admai'+(++ADM_UID);
+  var X=function(i){return pg+i*(W-pg-8)/(n-1)}, Y=function(v){return H-pb-(v/mx)*(H-pb-ph)};
+  var l='M'+pts.map(function(p,i){return X(i).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' L');
+  var grille=[0,.5,1].map(function(t){var y=Y(mx*t);return '<line x1="'+pg+'" x2="'+W+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="g"/><text x="'+(pg-6)+'" y="'+(y+4).toFixed(1)+'" class="ax" text-anchor="end">'+Math.round(mx*t)+'</text>'}).join('');
+  var zones=pts.map(function(p,i){var x=X(i),w=(W-pg-8)/(n-1);return '<g data-tip="'+esc(p.lab+' : '+admNum(p.v)+(opt.unite?' '+opt.unite:''))+'"><rect x="'+(x-w/2).toFixed(1)+'" y="'+ph+'" width="'+w.toFixed(1)+'" height="'+(H-pb-ph)+'" class="hit"/><circle cx="'+x.toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5" class="pt"/>'+(p.court?'<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" class="ax" text-anchor="middle">'+esc(p.court)+'</text>':'')+'</g>'}).join('');
+  var der=pts[n-1];
+  return '<svg class="adm-aire" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activité"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C25A" stop-opacity=".45"/><stop offset="1" stop-color="#E7C25A" stop-opacity="0"/></linearGradient></defs>'
+    +grille+'<path d="'+l+' L'+X(n-1).toFixed(1)+' '+(H-pb)+' L'+pg+' '+(H-pb)+' Z" fill="url(#'+id+')" class="ar"/>'
+    +'<path d="'+l+'" class="lu"/><path d="'+l+'" class="ln" pathLength="1"/>'+zones
+    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="dern"/><circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="onde"/></svg>';
+}
+/* Les chiffres du bandeau montent de zéro ; l'horloge tourne. */
+function admCompter(){
+  if(document.documentElement.classList.contains('v2-calme'))return;
+  document.querySelectorAll('#adm-plus .adm-compte').forEach(function(el){
+    var v=Number(el.getAttribute('data-v'))||0,f=el.getAttribute('data-f'),t0=performance.now();if(!v)return;
+    var fmt=function(x){return f==='$'?(x<0?'-':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US'):admNum(Math.round(x))};
+    var pas=function(t){var k=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-k,4);el.textContent=fmt(v*e);if(k<1&&el.isConnected)requestAnimationFrame(pas)};
+    requestAnimationFrame(pas);
+  });
+}
+function admHorloge(){return new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Paris'})}
+var ADM_H=0;
+function admHorlogeLancer(){clearInterval(ADM_H);ADM_H=setInterval(function(){var e=document.getElementById('adm-horloge');if(!e||!e.offsetParent){clearInterval(ADM_H);return}e.textContent=admHorloge()},1000)}
 
 /* ─── 2. PROP FIRMS : ce que vivent les membres ─── */
 function admPropFirms(){
