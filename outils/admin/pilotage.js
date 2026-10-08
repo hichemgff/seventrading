@@ -457,6 +457,30 @@ function admHero(o){
     +(def?'<div class="adm-defile" aria-hidden="true"><div>'+def+def+'</div></div>':'')
   +'</section>';
 }
+
+/* Le dossier d'un membre (fiche de l'onglet Membres) : le même bandeau que les onglets. */
+function admDossier(u,R,I){
+  var d=u.data||{}, A=d.accounts||{}, acc=d.accounting||{}, P=admPres(u.uid)||{};
+  var pays=(acc.payouts||[]).map(function(x){return {d:admJ(x.date),v:Number(x.amount)||0,f:x.propfirm||''}});
+  var deps=(acc.expenses||[]).map(function(x){return {d:admJ(x.date),v:Number(x.price)||0}});
+  var cpts=[],ev=[];
+  Object.keys(A).forEach(function(k){var a=A[k],nm=typeof nomCompte==='function'?nomCompte(a):k;
+    if(a.createdAt){cpts.push({d:admJ(a.createdAt)});ev.push({d:admJ(a.createdAt),t:'a ouvert <b>'+esc(nm)+'</b>'})}
+    if(a.passedAt)ev.push({d:admJ(a.passedAt),t:'a validé <b>'+esc(nm)+'</b>',c:'ok'});
+    if(a.blownAt)ev.push({d:admJ(a.blownAt),t:'a cramé <b>'+esc(nm)+'</b>',c:'ko'})});
+  pays.forEach(function(x){ev.push({d:x.d,t:'payout de <b>'+money(x.v).replace(/\.00$/,'')+'</b>'+(x.f?' ('+esc(x.f)+')':''),c:'or'})});
+  ev=ev.filter(function(e){return e.d}).sort(function(a,b){return a.d<b.d?1:-1}).slice(0,10).map(function(e){return {t:e.t+' <em>'+admRelatif(e.d)+'</em>',c:e.c}});
+  var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
+  var j30=0;if(P.jours)j30=admNbJours(u.uid,30);
+  var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)+'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('ok')+'Fermer le dossier</button></div>';
+  return admHero({cle:'dos-'+u.uid,live:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
+    chiffres:[
+      {l:'Comptes',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
+      {l:'Payouts encaissés',v:Math.round(R.totPay),f:'$',ec:'<span class="adm-ec up">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,cls:'or'},
+      {l:'Dépenses',v:Math.round(R.totDep),f:'$',ec:'<span class="adm-ec dn">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,cls:'out'},
+      {l:'Net réel',v:Math.round(R.net),f:'$',ec:'<span class="adm-ec '+(R.net>=0?'up':'dn')+'">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),cls:R.net>=0?'in':'out'}
+    ],defile:ev});
+}
 /* Petites séries communes */
 function admParMois(L,val){var m=admListeMois(12),o={};L.forEach(function(x){var k=admMois(x.d);o[k]=(o[k]||0)+(val?val(x):1)});return m.map(function(k){return o[k]||0})}
 function admCumul(v){var c=0;return v.map(function(x){c+=x;return c})}
@@ -611,19 +635,23 @@ function admCommunaute(){
   var parSem={};posts.forEach(function(p){var s=admSemaine(new Date(p.cree).toISOString());parSem[s]=(parSem[s]||0)+1});
   var sem=admListeSemaines(12), pS=sem.map(function(s,i){return {lab:'Semaine du '+admDateCourte(s),court:i%3===0?admDateCourte(s).replace(/ \d+$/,''):'',v:parSem[s]||0,fort:i===sem.length-1}});
   var postHTML=function(p,signal){
-    var d=new Date(p.cree||0);
-    return '<div class="adm-post'+(signal?' sig':'')+'"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'})+' · '+Object.keys(p.votes||{}).length+' respects · '+(p.nCom||0)+' commentaires'+(p.img?' · image':'')+'</small></div>'
-      +(signal?'<div class="adm-sig">Signalé : « '+esc(signal.raison||'sans raison')+' »</div>':'')
-      +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
-      +'<div class="pf-pied cpf-pied-g">'+(signal?'<button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">Ignorer le signalement</button>':'')
-      +'<button type="button" class="settings-btn cpf-danger" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')">Supprimer le post</button></div></div>';
+    var d=new Date(p.cree||0), u=M.find(function(x){return x.uid===p.uid}), I=u?adminIdentite(u):{initiales:String(p.pseudo||'?').slice(0,2).toUpperCase(),av:''};
+    var nR=Object.keys(p.votes||{}).length, nC=p.nCom||0;
+    return '<article class="adm-post'+(signal?' sig':'')+'">'
+      +'<div class="adm-post-g">'+adminAvatar(I)+'</div>'
+      +'<div class="adm-post-c"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+admRelatif(d.toISOString())+' · '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+'</small></div>'
+        +(signal?'<div class="adm-sig">'+admIco('sig')+'Signalé : « '+esc(signal.raison||'sans raison')+' »</div>':'')
+        +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
+        +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' respect'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
+      +'<div class="adm-post-a">'+(signal?'<button type="button" class="adm-b" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">'+admIco('ok')+'Ignorer</button>':'')
+        +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('vide')+'Supprimer</button></div></article>';
   };
   var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig">Signalement d’un post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
   return admBarreHaut()+admAvert()+admHeroCommu()
   +'<div class="adm-graphs un adm-seul">'+admCarteGraph('Posts par semaine',admNum(pS[pS.length-1].v),'cette semaine · 12 dernières semaines',admBarres(pS,{W:1100,H:200,titre:'Posts par semaine',unite:'posts'}),admTableau(pS))+'</div>'
   +(rep.length?admSec('Signalements à traiter','<div class="adm-posts">'+sigs+'</div>'):'')
-  +admSec('Auteurs les plus actifs',top.length?'<div class="adm-ll">'+top.map(function(a){var u=M.find(function(x){return x.uid===a.uid});
-      return u?admMembreLien(u,admPl(a.n,'post')+' · '+admPl(a.resp,'respect')+' · '+admPl(a.com,'commentaire')):'<div class="adm-ml"><span><b>'+esc(a.pseudo||a.uid)+'</b><small>'+admPl(a.n,'post')+'</small></span></div>'}).join('')+'</div>':'<p class="cpf-adm-n">Pas encore de post.</p>')
+  +admSec('Auteurs les plus actifs',top.length?'<ol class="adm-rang">'+top.map(function(a,i){var u=M.find(function(x){return x.uid===a.uid});
+      return '<li><em>'+(i+1)+'</em>'+(u?admMembreLien(u,admPl(a.n,'post')+' · '+admPl(a.resp,'respect')+' · '+admPl(a.com,'commentaire')):'<div class="adm-ml"><span><b>'+esc(a.pseudo||a.uid)+'</b><small>'+admPl(a.n,'post')+'</small></span></div>')+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Pas encore de post.</p>')
   +admSec('Posts récents','<div class="adm-posts">'+(posts.slice(0,30).map(function(p){return postHTML(p,null)}).join('')||'<p class="cpf-adm-n">Pas encore de post.</p>')+'</div>','Les 30 derniers ; un post supprimé disparaît du fil pour tout le monde.');
 }
 async function admSupprimerPost(pid){
