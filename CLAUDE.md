@@ -82,9 +82,10 @@ Propfirms (les prix viennent du comparateur).
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
   **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil) : sur
-  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** (buffer saisi,
-  sinon l'objectif du financé ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
-  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer) → **payout disponible**
+  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** **seulement si
+  un buffer est saisi** sur le compte (`acc.buffer` ; sinon aucune étape ni mention « Buffer », choix de
+  l'utilisateur ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
+  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé) → **payout disponible**
   (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
   de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,

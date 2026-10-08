@@ -14086,9 +14086,10 @@ function ddLigneCarte(acc){
    payout, puis « payout disponible » ; après chaque retrait le solde redescend
    et le cycle repart vers le payout suivant. Tout se lit sur le gain encore
    dans le compte (solde − solde de départ), payouts déjà retirés déduits.
-   Buffer : saisi (acc.buffer), sinon l'objectif du financé ; Apex : son
-   buffer et son palier de payout. Payout visé : saisi (acc.payoutVise),
-   sinon le dernier payout retiré, sinon le buffer. */
+   Buffer : seulement s'il est saisi sur le compte (acc.buffer ; choix de
+   l'utilisateur), sinon pas d'étape buffer ; Apex : son buffer et son palier
+   de payout. Payout visé : saisi (acc.payoutVise), sinon le dernier payout
+   retiré, sinon le buffer, sinon l'objectif du financé. */
 function fundedCycle(acc,pd,total){
   pd=pd||{days:[]};
   const size=Number(acc.size)||0;
@@ -14103,8 +14104,8 @@ function fundedCycle(acc,pd,total){
     B=(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0)?acc.apexBuffer:def.buffer;
     P=((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:def.payout)-B;
   }else{
-    B=Number(acc.buffer)>0?Number(acc.buffer):(objectifGlobal(pd,'funded')||0);
-    P=Number(acc.payoutVise)>0?Number(acc.payoutVise):(l.length?l[0].montant:0)||B||1000;
+    B=Number(acc.buffer)>0?Number(acc.buffer):0;
+    P=Number(acc.payoutVise)>0?Number(acc.payoutVise):(l.length?l[0].montant:0)||B||objectifGlobal(pd,'funded')||1000;
   }
   if(!(P>0))P=1000;
   const n=l.length+1, libre=gain-B;
@@ -14121,7 +14122,7 @@ function fundedCycle(acc,pd,total){
 /* La ligne du bas du bloc d'objectif d'un financé : l'étape du cycle. */
 function cycleLigneCarte(C){
   if(C.etape==='buffer')return '<div class="acc-target-meta acc-dd"><span>Étape 1 · buffer</span><span>'+(C.po>0?'Retirés <b>'+argentDD(C.po)+'</b>':'Puis payout <b>'+argentDD(C.P)+'</b>')+'</span></div>';
-  if(C.etape==='payout')return '<div class="acc-target-meta acc-dd"><span>Buffer ✓ · payout n°'+C.n+'</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
+  if(C.etape==='payout')return '<div class="acc-target-meta acc-dd"><span>'+(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n+'</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
   return '<div class="acc-target-meta acc-dd up"><span>✓ Payout n°'+C.n+' dispo</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
 }
 function bufferLigneCarte(acc,pd,total){
