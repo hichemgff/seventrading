@@ -9559,6 +9559,12 @@ html.v2 .acc-eq-l{vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 5px 
 /* Au survol d'une séance, la bulle parle : l'invite « agrandir » se tait. */
 html.v2 .account-card div:has(> .acc-chart .v7-bulle) > .acc-chart-expand-hint:is(#jd-v13,div){opacity:0!important}
 
+/* ═══ Communauté → Comparer : le graphique en bougies de chaque séance ═══ */
+html.v2 .sg.sg-com .sg-zone{height:clamp(380px,56vh,600px)}
+html.v2 .soc-vue .sg.sg-com{margin-top:10px!important}
+.sc-repli[hidden],.sg .sg-zone[hidden]{display:none!important}
+@media (max-width:640px){html.v2 .sg.sg-com .sg-zone{height:400px}}
+
 </style>
 <script>
 /* Le choix du design : nouveau par defaut, l'ancien reste a un clic dans
@@ -24171,10 +24177,13 @@ function socTradesPartages(d,o){
       const taux=tvTauxFn(pd,acc);
       // Le compte voyage avec le trade : la séance s'affiche compte par compte.
       const cpt=String(acc.displayName||k).replace(/\|/g,'/');
+      // Le contrat et le fuseau du relevé, pour que les autres voient les vraies bougies.
+      const tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
       pd.tv.trades.forEach(function(t){
         if(!t.date||t.date<lim)return;
         // Firestore refuse les tableaux imbriqués : un trade = une chaîne.
-        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,prix?t.ent:'',prix?t.sor:'',t.sens,t.qty,net?tvNet(t,taux):'',t.sec||0,cpt].join('|'));
+        (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,prix?t.ent:'',prix?t.sor:'',t.sens,t.qty,net?tvNet(t,taux):'',t.sec||0,cpt,
+          (typeof sgRacine==='function'?sgRacine(t.sym):'').replace(/\|/g,''),tzc].join('|'));
       });
     });
   });
@@ -25944,6 +25953,7 @@ function renderCommu(){
     setHTML('soc-signal','');
     if(soc.partage===null&&!soc.erreur)socChargerPartage();
     host.innerHTML=socComparerHTML();
+    setTimeout(scMonterTout,0);
   }else{
     setHTML('soc-signal','');
     if(soc.public===null&&!soc.erreur)socChargerPublic();
@@ -26032,8 +26042,9 @@ function socComparerHTML(){
     couleur[u.uid]=SOC_COULEURS[i%SOC_COULEURS.length];
     const parCompte={};
     (u.jours[iso]||[]).forEach(function(x){
-      const a=String(x).split('|').map(function(v,k){return (k>=2&&k!==4&&k!==8)?Number(v):v});
-      const t={t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],cpt:a[8]||'',qui:u.pseudo,uid:u.uid};
+      const a=String(x).split('|').map(function(v,k){return (k>=2&&k<=7&&k!==4)?Number(v):v});
+      const t={t0:a[0],t1:a[1],ent:a[2],sor:a[3],sens:a[4],qty:a[5],brut:a[6],sec:a[7],cpt:a[8]||'',qui:u.pseudo,uid:u.uid,
+        sym:a[9]||'',tz:SC_TZ[a[10]]||'Europe/Paris'};
       trades.push(t);
       (parCompte[t.cpt]=parCompte[t.cpt]||[]).push(t);
     });
@@ -26051,7 +26062,7 @@ function socComparerHTML(){
     const l=u.jours[iso]||[], net=l.reduce(function(s,a){return s+(Number(String(a).split('|')[6])||0)},0);
     return '<span><i style="background:'+couleur[u.uid]+'"></i>'+esc(u.pseudo)
       +' · '+l.length+' trade'+(l.length>1?'s':'')+' · <em class="'+tvCls(net)+'">'+tvSigne(net)+'</em></span>';
-  }).join('')+'<span class="tv-mu">● entrée · ○ sortie</span></div>';
+  }).join('')+'</div>';
   tvBrancherTip();
   return '<div class="soc-cmp-hd">'+sel
       +(communes.length?'':'<em class="tv-mu">Aucun jour commun à deux traders pour l’instant — voici les séances seules.</em>')
@@ -26062,7 +26073,8 @@ function socComparerHTML(){
       return '<div class="soc-vue">'
         +'<div class="soc-vue-h"><i style="background:'+couleur[v.u.uid]+'"></i><b>'+esc(v.u.pseudo)+'</b><span>'+esc(nom)+'</span>'
           +'<em>'+v.l.length+' trade'+(v.l.length>1?'s':'')+' · <u class="'+tvCls(net)+'">'+tvSigne(net)+'</u></em></div>'
-        +rpBloc(id,rpBarre(id,v.l)+'<div class="tv-chart">'+socCmpChart(v.l,iso,couleur,id,nom)+'</div>','Séance du '+tvJourTxt(iso)+' · '+v.u.pseudo+' · '+nom)
+        // Les vraies bougies du contrat ; l'ancien tracé entrées / sorties ne revient qu'en secours.
+        +rpBloc(id,rpBarre(id,v.l)+scBlocHTML(id,v.l,iso)+'<div class="tv-chart sc-repli" hidden>'+socCmpChart(v.l,iso,couleur,id,nom)+'</div>','Séance du '+tvJourTxt(iso)+' · '+v.u.pseudo+' · '+nom)
         +'</div>';
     }).join('')
     +socMemeBougieHTML(tvFusionner(trades.map(function(t){return Object.assign({date:iso},t)})),couleur)
@@ -26116,6 +26128,7 @@ function rpMaj(id){
   const E=rpEtat[id]; if(!E)return;
   const el=document.getElementById(id);
   if(el)el.innerHTML=tvNiveaux(E.l,E.taux,Object.assign({},E.o,{jusqua:E.t}));
+  if(typeof scMaj==='function')scMaj(id);
   const h=document.getElementById('rp-h-'+id), t=document.getElementById('rp-t-'+id),
         g=document.getElementById('rp-go-'+id), x=document.getElementById('rp-x-'+id);
   if(h)h.textContent=E.t!=null?rpHM(E.t):'séance entière';
@@ -31513,7 +31526,10 @@ function sgUtc(iso,hms,tz){
    verte si le trade gagne, rouge s'il perd. Une exécution tombe au bon
    endroit dans sa bougie, au prorata des secondes écoulées. */
 function sgTradesPrimitive(T,barres,pas,off){
-  var ch=null, se=null, maj=null, actif=-1;
+  var ch=null, se=null, maj=null, actif=-1, jusqua=null;
+  // En rejeu : un trade pas encore entré est caché, un trade encore ouvert n'a que son entrée.
+  const vu=function(x){return jusqua==null||x.e<=jusqua};
+  const clos=function(x){return jusqua==null||x.x<=jusqua};
   const xDe=function(t){
     const d=t+off;
     var lo=0, hi=barres.length-1, k=-1;
@@ -31538,15 +31554,18 @@ function sgTradesPrimitive(T,barres,pas,off){
     target.useMediaCoordinateSpace(function(o){
       const c=o.context;
       T.forEach(function(x,k){
+        if(!vu(x))return;
         const xe=xDe(x.e), xx=xDe(x.x), ye=se.priceToCoordinate(x.t.ent), yx=se.priceToCoordinate(x.t.sor);
-        if(xe==null||xx==null||ye==null||yx==null)return;
+        if(xe==null||ye==null)return;
+        const achatE=x.t.sens==='L';
         c.save();
         if(actif>=0&&k!==actif)c.globalAlpha=.35;
-        c.lineWidth=k===actif?3.5:2;c.strokeStyle=x.net>=0?'#2FCB6E':'#F2555A';c.lineCap='round';
-        c.beginPath();c.moveTo(xe,ye);c.lineTo(xx,yx);c.stroke();
-        const achatE=x.t.sens==='L';
+        if(clos(x)&&xx!=null&&yx!=null){
+          c.lineWidth=k===actif?3.5:2;c.strokeStyle=x.net>=0?'#2FCB6E':'#F2555A';c.lineCap='round';
+          c.beginPath();c.moveTo(xe,ye);c.lineTo(xx,yx);c.stroke();
+          tri(c,xx,yx,!achatE,!achatE?'#4C8DFF':'#F2555A');
+        }
         tri(c,xe,ye,achatE,achatE?'#4C8DFF':'#F2555A');
-        tri(c,xx,yx,!achatE,!achatE?'#4C8DFF':'#F2555A');
         c.restore();
       });
     });
@@ -31557,6 +31576,7 @@ function sgTradesPrimitive(T,barres,pas,off){
     if(!ch||!se)return -1;
     var best=-1, bd=9;
     T.forEach(function(x,k){
+      if(!vu(x)||!clos(x))return;
       const xe=xDe(x.e), xx=xDe(x.x), ye=se.priceToCoordinate(x.t.ent), yx=se.priceToCoordinate(x.t.sor);
       if(xe==null||xx==null||ye==null||yx==null)return;
       const dx=xx-xe, dy=yx-ye, L=dx*dx+dy*dy;
@@ -31569,6 +31589,7 @@ function sgTradesPrimitive(T,barres,pas,off){
   return {
     proche:proche,
     surligner:function(k){if(k!==actif){actif=k;if(maj)maj()}},
+    rejeu:function(t){if(t!==jusqua){jusqua=t;if(maj)maj()}},
     attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},
     detached:function(){ch=null;se=null;maj=null},
     paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
@@ -31619,25 +31640,12 @@ function sgMonterTout(){
   });
 }
 function sgEtat(el,txt,cls){const e=el.querySelector('.sg-etat');if(e){e.textContent=txt||'';e.className='sg-etat'+(cls?' '+cls:'')}}
-async function sgMonter(el,force){
-  const cle=el.dataset.sg, iso=el.dataset.iso, i=+el.dataset.i;
-  const C=tvCtx();
-  if(!C)return;
-  const l=tvTrier(C.tv.trades.filter(function(t){return t.date===iso}));
-  if(!l.length)return;
-  const tf=sgChoix[cle]||sgTfDefaut(iso);
-  const racine=sgRacine(l[0].sym);
-  // Les instants de chaque trade, en secondes UTC.
-  const tz=sgFuseau();
-  const T=l.map(function(t){
-    const e=sgUtc(t.date,t.t0,tz);
-    return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:tvNet(t,C.taux)};
-  });
-  const de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+/* Les bougies d'un contrat autour de [de, a] (secondes UTC), avec la marge de
+   l'unité ; gardées en mémoire par requête. */
+async function sgCharger(racine,tf,de,a){
   const marge=SG_MARGE[tf]||6*3600;
   const fin=Math.min(Math.floor(Date.now()/1000),a+marge);
   const q='sym='+encodeURIComponent(racine)+'&tf='+tf+'&de='+(de-marge)+'&a='+(fin>de?fin:a+marge);
-  sgEtat(el,'Chargement…');
   var D;
   try{
     await sgLib();
@@ -31649,15 +31657,16 @@ async function sgMonter(el,force){
       if(!D.erreur)sgDonnees[q]=D;
     }
   }catch(e){D={erreur:e.message==='bibliothèque'?'Bibliothèque du graphique injoignable':'Bougies injoignables'}}
-  if(!el.isConnected)return;
-  if(D.erreur||!Array.isArray(D.bougies)||!D.bougies.length){
-    sgEtat(el,D.erreur==='Aucune bougie pour cette période'?'Pas de bougies pour cette séance':(D.erreur||'Pas de bougies'),'ko');
-    return;
-  }
-  sgEtat(el,D.tf!==tf?('Affiché en '+D.tf+' : le '+tf+' n\'existe plus pour cette date'):'',D.tf!==tf?'info':'');
-  const hote=el.querySelector('.sg-c'), tip=el.querySelector('.sg-tip');
-  const ancien=sgGraphes[cle];
-  if(ancien){try{ancien.chart.remove()}catch(_){}}
+  return D;
+}
+function sgErreur(D){
+  if(!D)return 'Pas de bougies';
+  if(D.erreur)return D.erreur==='Aucune bougie pour cette période'?'Pas de bougies pour cette séance':D.erreur;
+  return (!Array.isArray(D.bougies)||!D.bougies.length)?'Pas de bougies':'';
+}
+/* Le graphique : bougies aux couleurs de la maison, trades posés au prix et à
+   la seconde, bulle du trade survolé (bulle(x) → HTML). T = [{t, e, x, net}]. */
+function sgCreer(hote,tip,D,T,de,a,bulle){
   hote.innerHTML='';
   const LC=window.LightweightCharts;
   // L'axe se lit en heure de Paris : on décale les instants du fuseau.
@@ -31676,8 +31685,9 @@ async function sgMonter(el,force){
   const s=chart.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderVisible:false,
     wickUpColor:'rgba(47,203,110,.75)',wickDownColor:'rgba(242,85,90,.75)',priceLineVisible:false,lastValueVisible:false,
     priceFormat:{type:'price',precision:2,minMove:.25}});
-  s.setData(D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}}));
-  const prim=sgTradesPrimitive(T,D.bougies.map(function(b){return b[0]+off}),pas,off);
+  const barres=D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}});
+  s.setData(barres);
+  const prim=sgTradesPrimitive(T,barres.map(function(b){return b.time}),pas,off);
   s.attachPrimitive(prim);
   const cale=function(t){return Math.floor((t+off)/pas)*pas};
   chart.timeScale().setVisibleRange({from:cale(de)-pas*Math.max(8,Math.round((a-de)/pas*.4)),to:cale(a)+pas*Math.max(8,Math.round((a-de)/pas*.4))});
@@ -31687,18 +31697,152 @@ async function sgMonter(el,force){
     prim.surligner(k);
     hote.style.cursor=k>=0?'pointer':'';
     if(k<0){tip.classList.remove('on');return}
-    const x=T[k], t=x.t, pts=tvPoints(t);
-    tip.innerHTML='<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(t.sym||'')+'</b>'
-      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
-      +'<em>Entrée '+t.t0.slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
-      +'<em>Sortie '+(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
-      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+' · brut '+tvSigne(t.brut)+' · frais −'+tvUsd(tvFrais(t,C.taux))+'</em></div>';
+    tip.innerHTML=bulle(T[k]);
     tip.classList.add('on');
     const w=hote.clientWidth;
     tip.style.left=Math.min(Math.max(8,p.point.x+14),w-tip.offsetWidth-8)+'px';
     tip.style.top=Math.max(8,p.point.y-tip.offsetHeight-12)+'px';
   });
-  sgGraphes[cle]={chart:chart,hote:hote,serie:s};
+  return {chart:chart,hote:hote,serie:s,prim:prim,off:off,pas:pas,barres:barres};
+}
+async function sgMonter(el,force){
+  const cle=el.dataset.sg, iso=el.dataset.iso, i=+el.dataset.i;
+  const C=tvCtx();
+  if(!C)return;
+  const l=tvTrier(C.tv.trades.filter(function(t){return t.date===iso}));
+  if(!l.length)return;
+  const tf=sgChoix[cle]||sgTfDefaut(iso);
+  const racine=sgRacine(l[0].sym);
+  // Les instants de chaque trade, en secondes UTC.
+  const tz=sgFuseau();
+  const T=l.map(function(t){
+    const e=sgUtc(t.date,t.t0,tz);
+    return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:tvNet(t,C.taux)};
+  });
+  const de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+  sgEtat(el,'Chargement…');
+  const D=await sgCharger(racine,tf,de,a);
+  if(!el.isConnected)return;
+  const err=sgErreur(D);
+  if(err){sgEtat(el,err,'ko');return}
+  sgEtat(el,D.tf!==tf?('Affiché en '+D.tf+' : le '+tf+' n\'existe plus pour cette date'):'',D.tf!==tf?'info':'');
+  const ancien=sgGraphes[cle];
+  if(ancien){try{ancien.chart.remove()}catch(_){}}
+  const G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
+    const t=x.t, pts=tvPoints(t);
+    return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(t.sym||'')+'</b>'
+      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>Entrée '+t.t0.slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
+      +'<em>Sortie '+(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
+      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+' · brut '+tvSigne(t.brut)+' · frais −'+tvUsd(tvFrais(t,C.taux))+'</em></div>';
+  });
+  sgGraphes[cle]={chart:G.chart,hote:G.hote,serie:G.serie};
+}
+
+/* ─── Communauté : le vrai graphique de chaque séance partagée ─────────────
+   Les trades partagés portent le contrat (champ 10) et le fuseau du relevé du
+   trader (champ 11). Un ancien partage sans contrat le devine au niveau des
+   prix (Nasdaq, S&P) ; sinon, ou sans bougies, l'ancien tracé revient. Le
+   rejeu (rpEtat) montre les bougies et les trades jusqu'à l'instant choisi. */
+const SC_TZ={P:'Europe/Paris',NY:'America/New_York',C:'America/Chicago',U:'UTC'};
+var scChoix={}, scGraphes={};
+function scRacine(l){
+  const s=(l||[]).map(function(t){return t.sym}).find(Boolean);
+  if(s)return s;
+  const p=(l||[]).map(function(t){return Number(t.ent)}).filter(function(v){return v>0}).sort(function(x,y){return x-y});
+  const m=p.length?p[Math.floor(p.length/2)]:0;
+  return m>15000&&m<38000?'MNQ':(m>5200&&m<9000?'MES':'');
+}
+function scBlocHTML(id,l,iso){
+  const tf=scChoix[id]||sgTfDefaut(iso), sym=scRacine(l);
+  return '<div class="sg sg-com" data-sgc="'+esc(id)+'" data-iso="'+esc(iso)+'" data-casse="non">'
+    +'<div class="sg-h"><b>Graphique de la séance</b>'
+      +'<span class="sg-sym">'+esc(sym||'—')+'</span>'
+      +'<span class="sg-tfs" role="group" aria-label="Unité de temps">'+SG_TF.map(function(x){
+        return '<button type="button" class="sg-tf'+(x[0]===tf?' on':'')+'" aria-pressed="'+(x[0]===tf)+'" '
+          +'onclick="event.stopPropagation();scUnite(\''+esc(id)+'\',\''+x[0]+'\')">'+x[2]+'</button>';
+      }).join('')+'</span>'
+      +'<span class="sg-etat"></span>'
+    +'</div>'
+    +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
+    +'<div class="sg-pied"><span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
+        +'<span class="sg-leg"><i class="g"></i>Gagnant</span><span class="sg-leg"><i class="p"></i>Perdant</span></span>'
+      +'<em>Heure de Paris · contrat continu '+esc(sym||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></em></div>'
+  +'</div>';
+}
+function scUnite(id,tf){
+  scChoix[id]=tf;
+  const el=document.querySelector('.sg[data-sgc="'+id+'"]');
+  if(!el)return;
+  el.querySelectorAll('.sg-h .sg-tf').forEach(function(b){const on=b.textContent===tf;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  scMonter(el);
+}
+/* Sans contrat ni bougies : l'ancien tracé entrées / sorties, et la raison. */
+function scRepli(el,msg){
+  const blk=el.closest('.rp-block'), r=blk&&blk.querySelector('.sc-repli');
+  sgEtat(el,msg,'ko');
+  if(r){r.hidden=false;el.querySelector('.sg-zone').hidden=true}
+}
+function scMonterTout(){
+  Object.keys(scGraphes).forEach(function(k){
+    const g=scGraphes[k];
+    if(g&&g.hote&&!g.hote.isConnected){try{g.chart.remove()}catch(_){}delete scGraphes[k]}
+  });
+  document.querySelectorAll('.sg[data-sgc]').forEach(function(el){
+    const g=scGraphes[el.dataset.sgc];
+    if(!g||g.hote!==el.querySelector('.sg-c'))scMonter(el);
+  });
+}
+async function scMonter(el){
+  const id=el.dataset.sgc, iso=el.dataset.iso, E=rpEtat[id];
+  if(!E||!E.l||!E.l.length)return;
+  const racine=scRacine(E.l);
+  if(!racine){scRepli(el,'Contrat inconnu : tracé simplifié');return}
+  const tf=scChoix[id]||sgTfDefaut(iso);
+  const T=E.l.map(function(t){
+    const e=sgUtc(iso,t.t0,t.tz||'Europe/Paris');
+    return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:Number(t.brut)||0};
+  });
+  const de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+  sgEtat(el,'Chargement…');
+  const D=await sgCharger(racine,tf,de,a);
+  if(!el.isConnected)return;
+  const err=sgErreur(D);
+  if(err){scRepli(el,err+' : tracé simplifié');return}
+  sgEtat(el,D.tf!==tf?('Affiché en '+D.tf+' : le '+tf+' n\'existe plus pour cette date'):'',D.tf!==tf?'info':'');
+  const ancien=scGraphes[id];
+  if(ancien){try{ancien.chart.remove()}catch(_){}}
+  const G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
+    const t=x.t, pts=tvPoints(t);
+    return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b>'
+      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>'+esc(t.qui||'')+(t.cpt?' · '+esc(t.cpt):'')+'</em>'
+      +'<em>Entrée '+String(t.t0).slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
+      +'<em>Sortie '+String(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
+      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+'</em></div>';
+  });
+  G.T=T;G.tz=(E.l[0]&&E.l[0].tz)||'Europe/Paris';G.iso=iso;G.n=G.barres.length;
+  scGraphes[id]=G;
+  scMaj(id);
+}
+/* Le rejeu sur les bougies : seules celles déjà ouvertes à l'instant montré, et
+   les trades déjà entrés (un trade encore ouvert n'a que son entrée). */
+function scMaj(id){
+  const G=scGraphes[id], E=rpEtat[id];
+  if(!G||!E||!G.hote.isConnected)return;
+  var lim=null;
+  if(E.t!=null){
+    const hms=[Math.floor(E.t/3600),Math.floor(E.t%3600/60),E.t%60].map(function(v){return String(v).padStart(2,'0')}).join(':');
+    lim=sgUtc(G.iso,hms,G.tz);
+  }
+  const n=lim==null?G.barres.length:G.barres.filter(function(b){return b.time-G.off<=lim}).length;
+  if(n!==G.n){
+    // Le cadrage ne bouge pas : sinon la bibliothèque se recale sur la dernière bougie montrée.
+    const ts=G.chart.timeScale(), lr=ts.getVisibleLogicalRange();
+    G.serie.setData(G.barres.slice(0,Math.max(1,n)));G.n=n;
+    if(lr)ts.setVisibleLogicalRange(lr);
+  }
+  G.prim.rejeu(lim);
 }
 
 function tvJourCarnet(i,d){
