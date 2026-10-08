@@ -84,8 +84,8 @@ Propfirms (les prix viennent du comparateur).
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
   `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
-  firme, « 100 % puis 90/10 » selon le rang ; 100 % si inconnu), donc lingot du
-  trésor et stats. Lien par `cpta` (retrait) / `payoutCpta` + `payoutSplit`
+  firme, « 100 % puis 90/10 » selon le rang ; 100 % si inconnu), donc trésor de
+  l'accueil et stats. Lien par `cpta` (retrait) / `payoutCpta` + `payoutSplit`
   (séance) ; retirer ou vider le payout efface la ligne ; la ligne d'achat du
   compte passe en « payout ».
   **Dans l'autre sens** (`cptaLigneVersCompte`) : une ligne du registre des payouts
@@ -485,6 +485,29 @@ détail des dépenses et des payouts, justificatifs du coffre-fort, note. « Enr
 page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bilan.mjs`
 (PDF dans `shots/bilan.pdf`).
 
+### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
+
+Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /
+« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf la **phrase du jour** demandée ensuite
+(`#home-quote`, `a2Phrase` : 80 phrases de discipline écrites pour l'app, `A2_PHRASES`, une par jour
+de Paris, ordre mélangé `(jour × 37) mod 80`, toutes vues en 80 jours) ; `renderHome` le remplit (toujours sur
+tout l'historique, plus de choix de période) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
+`#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
+aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
+`jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
+certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
+la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **De l'achat au payout**
+(entonnoir des comptes suivis : challenges → validés → financés → ont payé, taux entre étapes,
+cramés ; lu par `cpIndexComptes` ; en 2 × 2 sur mobile) ; **Tes comptes en cours** (couloirs
+Challenges · Financés · Live — Live seulement s'il y en a —, 6 lignes chacun triées par progression
+vers `objectifGlobal`, DD restant `ddEtat`, « Payé ×N » ; clic = fiche) ; **Tes séances** (30
+dernières tous comptes confondus : barres turquoise / rouge, % gagnantes, série, meilleure, pire,
+les 5 dernières ; à droite le mois `#kal-home`) ; **Tes objectifs** seulement s'il y en a (cette
+semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
+lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
+jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
+Test : `accueil.mjs` (et 390 844).
+
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
 La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
@@ -635,6 +658,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, entonnoir, comptes, séances (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)

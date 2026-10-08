@@ -12145,6 +12145,272 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 @media (max-width:520px){.jda{padding:26px 20px 20px;border-radius:22px}.jda-ov.alerte .jda-ok{width:100%}}
 .jda-c{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
 .jda-e{font-size:12px;font-weight:500;color:rgba(237,237,237,.62);padding-left:2px}
+/* L'accueil sous le bandeau (accueil.js) : le trésor, l'entonnoir, les comptes, les séances. */
+#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#14B8A6;--a2-in-l:#2DD4BF;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
+  --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
+  --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
+  display:flex;flex-direction:column;gap:22px;margin-top:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums}
+#acc2 *{box-sizing:border-box}
+#acc2 svg{flex:0 0 auto}
+.a2-s{position:relative;border-radius:22px;padding:22px 24px 24px;background:var(--a2-plaque);border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -40px rgba(0,0,0,.9);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.a2-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.a2-h h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;color:#fff;display:flex;align-items:center;gap:8px}
+.a2-h p{margin:4px 0 0;font-size:13px;color:var(--a2-mu);line-height:1.45}
+.a2-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:600;
+  color:var(--a2-or-l);background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
+.a2-btn,.a2-lien,.a2-cl-plus,.a2-cl-vide button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--a2-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:background .15s,border-color .15s}
+.a2-btn:hover,.a2-cl-plus:hover,.a2-cl-vide button:hover{background:rgba(255,255,255,.09);border-color:rgba(212,175,55,.4)}
+.a2-btn svg,.a2-lien svg,.a2-cl-plus svg,.a2-cl-vide button svg{width:15px;height:15px}
+.a2-btn:focus-visible,.a2-lien:focus-visible,.a2-cpt:focus-visible,.a2-rail button:focus-visible,.a2-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+.a2-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.a2-rail button{all:unset;cursor:pointer;height:28px;padding:0 13px;border-radius:999px;font-size:12.5px;color:var(--a2-mu);display:inline-flex;align-items:center;transition:color .15s,background .15s}
+.a2-rail button.on{color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37);font-weight:600}
+.a2-lg.jd-flogo,.a2-lg{width:22px!important;height:22px!important;border-radius:6px}
+.a2-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:200px;padding:20px;color:var(--a2-mu);font-size:13px}
+.a2-vide svg{width:30px;height:30px;color:var(--a2-or);margin-bottom:4px}
+.a2-vide b{color:var(--a2-tx);font-size:14.5px;font-weight:600}
+
+/* ── 1. Le trésor : le coffre, les chiffres, la vitrine ── */
+.a2-tresor{overflow:hidden}
+.a2-tresor::before{content:'';position:absolute;left:-8%;top:-30%;width:60%;height:120%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(212,175,55,.15),transparent 72%)}
+.a2-tr-c{position:relative;display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px;align-items:center}
+.a2-coffre{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto}
+.a2-cf-svg{display:block;width:100%;height:100%;overflow:visible}
+.a2-cf-piste{fill:none;stroke:rgba(255,255,255,.028)}
+.a2-cf-bez{fill:none;stroke:rgba(212,175,55,.2);stroke-width:1}
+.a2-cf-crans line{stroke:rgba(243,220,138,.22);stroke-width:1;stroke-linecap:round}
+.a2-cf-crans line.g{stroke:rgba(243,220,138,.55);stroke-width:1.4}
+.a2-cf-crans{transform-origin:170px 170px}
+.a2-ob-f{fill:none;stroke:rgba(255,255,255,.07);stroke-width:3}
+.a2-ob-v{fill:none;stroke:#F3DC8A;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(243,220,138,.7))}
+.a2-ai{cursor:default}
+.a2-ai-z{fill:transparent}
+.a2-ai-b{stroke:url(#a2-cf-or);stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(212,175,55,.45));transition:filter .15s,stroke-width .15s}
+.a2-ai.top .a2-ai-b{filter:drop-shadow(0 0 10px rgba(243,220,138,.85))}
+.a2-ai:hover .a2-ai-b{stroke-width:12;filter:drop-shadow(0 0 12px rgba(255,236,170,.95)) brightness(1.12)}
+.a2-ai-v{fill:rgba(243,220,138,.3)}
+.a2-ai-l{fill:rgba(237,237,237,.45);font-size:10.5px;font-family:Geist,Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.a2-ai.auj .a2-ai-l{fill:#F3DC8A;font-weight:600}
+.a2-ai:hover .a2-ai-l{fill:#fff}
+.a2-cf-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;pointer-events:none}
+.a2-cf-c em{font-style:normal;font-size:11px;letter-spacing:.06em;color:rgba(243,220,138,.7)}
+.a2-cf-c b{font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  background:linear-gradient(180deg,#FFF1C2,#E7C25A 55%,#C89A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.a2-cf-c>span{font-size:11.5px;color:var(--a2-mu)}
+.a2-cf-but{all:unset;pointer-events:auto;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11px;font-weight:600;color:var(--a2-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);white-space:nowrap}
+.a2-cf-but svg{width:12px;height:12px}
+.a2-cf-but:hover{background:rgba(212,175,55,.18)}
+.a2-cf-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+.a2-tr-d{min-width:0;display:flex;flex-direction:column;gap:16px}
+.a2-tr-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.a2-tr-k>div{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
+.a2-tr-k>div.roi{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.02));border-color:rgba(212,175,55,.26)}
+.a2-tr-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-tr-k dd{margin:3px 0 0;font-size:17px;font-weight:600;color:#fff;white-space:nowrap}
+.a2-tr-k .roi dd{color:var(--a2-or-l)}
+.a2-tr-k span{display:block;margin-top:2px;font-size:11px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-vit{min-width:0}
+.a2-vit-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.a2-vit-h b{font-size:13.5px;font-weight:600}
+.a2-vit-h>span:not(.a2-vit-nav){font-size:12px;color:var(--a2-mu2)}
+.a2-vit-nav{margin-left:auto;display:flex;gap:6px}
+.a2-vit-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);color:var(--a2-tx);transition:background .15s,border-color .15s}
+.a2-vit-nav button:first-child svg{transform:rotate(180deg)}
+.a2-vit-nav button svg{width:14px;height:14px}
+.a2-vit-nav button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1)}
+.a2-vit-r{display:grid;grid-auto-flow:column;grid-auto-columns:212px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;
+  padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(212,175,55,.35) transparent;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.a2-vit-r::-webkit-scrollbar{height:6px}.a2-vit-r::-webkit-scrollbar-thumb{background:rgba(212,175,55,.35);border-radius:999px}
+.a2-ce{all:unset;box-sizing:border-box;position:relative;scroll-snap-align:start;height:132px;padding:13px 15px 12px;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:default;
+  background:radial-gradient(120% 90% at 0 0,rgba(243,220,138,.14),transparent 55%),linear-gradient(160deg,#1a1710,#0f0e0c 70%);
+  border:1px solid rgba(212,175,55,.3);box-shadow:inset 0 1px 0 rgba(255,240,190,.12),0 14px 30px -20px rgba(0,0,0,.9);transition:transform .2s,border-color .2s,box-shadow .2s}
+.a2-ce::before{content:'';position:absolute;inset:5px;border-radius:12px;border:1px solid rgba(212,175,55,.13);pointer-events:none}
+.a2-ce::after{content:'';position:absolute;top:-50%;bottom:-50%;width:40%;left:-60%;transform:rotate(18deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,240,190,.13),transparent);transition:left .7s ease}
+.a2-ce:hover{transform:translateY(-3px);border-color:rgba(243,220,138,.6);box-shadow:inset 0 1px 0 rgba(255,240,190,.2),0 18px 34px -18px rgba(212,175,55,.45)}
+.a2-ce:hover::after{left:120%}
+.a2-ce header{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--a2-mu);min-width:0}
+.a2-ce header .a2-lg{width:18px!important;height:18px!important;border-radius:5px}
+.a2-ce header>.a2-ce-f{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-ce header em{font-style:normal;font-size:10.5px;color:rgba(243,220,138,.55);letter-spacing:.04em}
+.a2-ce header i{font-style:normal;font-size:10.5px;font-weight:700;color:#1d1505;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.a2-ce>b{margin-top:auto;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;
+  background:linear-gradient(180deg,#FFF3C8,#E7C25A 60%,#B8891F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.a2-ce footer{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font-size:11.5px}
+.a2-ce footer span{min-width:0;color:var(--a2-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-ce footer time{color:var(--a2-mu2);white-space:nowrap}
+.a2-ce.rec{background:radial-gradient(120% 100% at 0 0,rgba(243,220,138,.3),transparent 60%),linear-gradient(160deg,#2a2210,#13110c 70%);border-color:rgba(243,220,138,.65);
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.25),0 0 0 1px rgba(212,175,55,.15),0 16px 34px -18px rgba(212,175,55,.55)}
+.a2-ce.plus{cursor:pointer;align-items:center;justify-content:center;gap:4px;font-size:20px;font-weight:700;color:var(--a2-or-l);background:rgba(255,255,255,.03)}
+.a2-ce.plus span{font-size:11.5px;font-weight:400;color:var(--a2-mu)}
+.a2-pfs{display:flex;flex-direction:column;gap:10px}
+.a2-pf-barre{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden}
+.a2-pf-barre i{display:block;min-width:3px;background:rgba(212,175,55,var(--o));transition:filter .15s}
+.a2-pf-barre i:hover{filter:brightness(1.35)}
+.a2-pf-l{display:flex;flex-wrap:wrap;gap:6px 14px}
+.a2-pf{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--a2-tx);cursor:default}
+.a2-pf .a2-lg{width:18px!important;height:18px!important;border-radius:5px}
+.a2-pf b{font-weight:600;color:var(--a2-mu)}
+.a2-pf.plus{color:var(--a2-mu2)}
+.a2-pf-sw{width:9px;height:9px;border-radius:3px;background:rgba(212,175,55,var(--o));flex:0 0 auto}
+
+/* ── 2. De l'achat au payout ── */
+.a2-ent-c{position:relative}
+.a2-ent-svg{position:absolute;left:0;top:0;width:100%;height:120px;display:block}
+.a2-ent-es{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.a2-ent-e{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-right:10px}
+.a2-ent-e>b,.a2-ent-e>.a2-ent-l{width:62%;text-align:center}
+.a2-ent-e>b{display:flex;align-items:flex-end;justify-content:center;height:74px;font-size:32px;font-weight:700;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.a2-ent-e>.a2-ent-l{display:block;height:46px;font-size:12.5px;color:rgba(255,255,255,.82);font-weight:500;padding-top:2px}
+.a2-ent-e>em{display:block;font-style:normal;font-size:12.5px;color:var(--a2-mu);margin-top:12px;width:62%;text-align:center}
+.a2-ent-e.pay>b{color:#fff;text-shadow:0 0 18px rgba(243,220,138,.85),0 2px 10px rgba(0,0,0,.6)}
+.a2-ent-r{display:flex;align-items:center;justify-content:center;gap:5px;width:62%;margin-top:6px;font-style:normal;font-size:12px;color:var(--a2-out-l)}
+.a2-ent-r svg{width:14px;height:14px}
+.a2-ent-t{position:absolute;top:47px;left:-19%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px 0 6px;border-radius:999px;
+  font-size:12px;font-weight:600;color:var(--a2-or-l);background:rgba(12,10,6,.86);border:1px solid rgba(212,175,55,.35);white-space:nowrap;cursor:default;z-index:1}
+.a2-ent-t svg{width:13px;height:13px}
+
+/* ── 3. Tes comptes ── */
+.a2-cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.a2-cls.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.a2-cl{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid var(--a2-ln);min-width:0}
+.a2-cl-h{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid var(--a2-ln);margin-bottom:4px}
+.a2-cl-h b{font-size:14px;font-weight:600}
+.a2-cl-n{font-size:12px;color:var(--a2-mu);background:rgba(255,255,255,.06);border-radius:999px;padding:1px 8px}
+.a2-cl-tot{margin-left:auto;font-size:13px;font-weight:600}
+.a2-cl-tot.pos{color:var(--a2-in-l)}.a2-cl-tot.neg{color:var(--a2-out-l)}
+.a2-cl.challenge .a2-cl-h b::before,.a2-cl.funded .a2-cl-h b::before,.a2-cl.live .a2-cl-h b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.a2-cl.challenge .a2-cl-h b::before{background:var(--a2-or)}
+.a2-cl.funded .a2-cl-h b::before{background:var(--a2-in)}
+.a2-cl.live .a2-cl-h b::before{background:#A78BFA}
+.a2-cl-l{display:flex;flex-direction:column;gap:2px}
+.a2-cpt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) 54px 72px;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;transition:background .15s}
+.a2-cpt:hover{background:rgba(255,255,255,.05)}
+.a2-cpt-n{min-width:0;display:flex;flex-direction:column;gap:1px}
+.a2-cpt-n b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-cpt-n em{font-style:normal;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-cpt.alerte .a2-cpt-n em{color:var(--a2-out-l)}
+.a2-cpt-b{height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.a2-cpt-b i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B8891F,#F3DC8A)}
+.a2-cpt.fait .a2-cpt-b i{background:linear-gradient(90deg,var(--a2-in),var(--a2-in-l))}
+.a2-cpt-v{text-align:right;font-size:13px;font-weight:600;color:var(--a2-in-l);white-space:nowrap}
+.a2-cpt.neg .a2-cpt-v{color:var(--a2-out-l)}
+.a2-cl-plus{align-self:center;margin-top:4px;height:30px;font-size:12.5px;color:var(--a2-mu)}
+.a2-cl-vide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px;font-size:12.5px;color:var(--a2-mu2);text-align:center}
+.a2-cl-vide button{height:30px;font-size:12.5px}
+
+/* ── 4. Tes séances ── */
+.a2-se-c{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.a2-se-g{display:flex;flex-direction:column;gap:16px;min-width:0}
+.a2-se-k{display:flex;align-items:center;gap:18px}
+.a2-se-ring{position:relative;width:84px;height:84px;flex:0 0 auto}
+.a2-se-ring svg{width:84px;height:84px}
+.a2-se-ring circle{fill:none;stroke-width:7}
+.a2-se-ring .f{stroke:rgba(229,72,77,.32)}
+.a2-se-ring .v{stroke:var(--a2-in);stroke-linecap:round}
+.a2-se-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.a2-se-ring b{font-size:17px;font-weight:700}
+.a2-se-ring em{font-style:normal;font-size:10px;color:var(--a2-mu)}
+.a2-se-k dl{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.a2-se-k dl>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
+.a2-se-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-se-k dd{margin:3px 0 0;font-size:15px;font-weight:600;white-space:nowrap}
+.a2-se-k dl span{display:block;font-size:11px;color:var(--a2-mu2);margin-top:2px;white-space:nowrap}
+.a2-se-k dd.pos,.a2-tt b.pos{color:var(--a2-in-l)}
+.a2-se-k dd.neg,.a2-tt b.neg{color:var(--a2-out-l)}
+.a2-se-gr{padding:12px 12px 8px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--a2-ln)}
+.a2-se-svg{display:block;width:100%;height:170px}
+.a2-se-svg rect{cursor:pointer;transition:opacity .15s,filter .15s}
+.a2-se-svg rect.p{fill:var(--a2-in)}
+.a2-se-svg rect.n{fill:var(--a2-out)}
+.a2-se-svg:hover rect{opacity:.55}
+.a2-se-svg rect:hover{opacity:1;filter:brightness(1.25)}
+.a2-se-0{stroke:rgba(255,255,255,.18);stroke-width:1;vector-effect:non-scaling-stroke}
+.a2-se-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--a2-mu2);padding:6px 2px 0}
+.a2-se-cal{min-width:0}
+.a2-se-l h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--a2-mu)}
+.a2-se-r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--a2-ln);font-size:13px}
+.a2-se-d{color:var(--a2-tx)}
+.a2-se-m{color:var(--a2-mu2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-se-v{font-weight:600;text-align:right}
+.a2-se-v.pos{color:var(--a2-in-l)}.a2-se-v.neg{color:var(--a2-out-l)}
+
+/* ── 5. Objectifs ── */
+.a2-ob-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.a2-ob-c h3{margin:0 0 10px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--a2-tx)}
+
+/* ── La bulle ── */
+.a2-tt{position:fixed;left:0;top:0;z-index:4000;pointer-events:none;opacity:0;max-width:280px;padding:10px 12px;border-radius:12px;
+  font-family:Geist,Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.45;color:rgba(237,237,237,.78);font-variant-numeric:tabular-nums;
+  background:rgba(18,18,22,.86);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .12s}
+.a2-tt.on{opacity:1}
+.a2-tt-h{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.a2-tt-h b{font-size:14px;font-weight:600;color:#fff}
+.a2-tt-h .a2-lg{width:18px!important;height:18px!important;border-radius:5px}
+.a2-tt em{display:block;font-style:normal;font-size:11.5px;color:rgba(237,237,237,.5);margin-top:2px}
+
+/* ── L'arrivée ── */
+.a2-entree .a2-ai-b{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-trace .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0ms)}
+.a2-entree .a2-cf-crans{animation:a2-tourne 1.6s cubic-bezier(.2,.8,.2,1) both}
+.a2-entree .a2-ob-v{animation:a2-fondu 1s ease .6s both}
+.a2-entree .a2-ce{animation:a2-glisse .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
+.a2-entree .a2-se-svg rect{animation:a2-barre .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:50% 100%}
+.a2-entree .a2-se-svg rect.n{transform-origin:50% 0}
+.a2-entree .a2-ent-svg path{animation:a2-fondu .9s ease both}
+@keyframes a2-trace{to{stroke-dashoffset:0}}
+@keyframes a2-tourne{from{transform:rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes a2-glisse{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes a2-barre{from{transform:scaleY(0)}to{transform:none}}
+@keyframes a2-fondu{from{opacity:0}to{opacity:1}}
+html.v2-calme #acc2 *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 *{animation:none!important}}
+
+/* ── Plus étroit ── */
+@media (max-width:1180px){
+  .a2-tr-c{grid-template-columns:1fr;gap:20px}
+  .a2-se-c{grid-template-columns:1fr}
+}
+@media (max-width:980px){.a2-cls,.a2-cls.n2{grid-template-columns:1fr}}
+@media (max-width:640px){
+  #acc2{gap:16px;margin-top:16px}
+  .a2-s{padding:18px 14px 18px;border-radius:20px}
+  .a2-h{flex-wrap:wrap;margin-bottom:14px}
+  .a2-tr-k{grid-template-columns:1fr 1fr}
+  .a2-vit-r{grid-auto-columns:78%}
+  .a2-cf-c b{font-size:22px}
+  .a2-ent-svg{display:none}
+  .a2-ent-es{grid-template-columns:1fr 1fr;gap:8px}
+  .a2-ent-e{padding:12px 12px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln)}
+  .a2-ent-e.pay{background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(212,175,55,.03));border-color:rgba(212,175,55,.3)}
+  .a2-ent-e>b,.a2-ent-e>.a2-ent-l,.a2-ent-e>em,.a2-ent-r{width:auto;height:auto;text-align:left;justify-content:flex-start}
+  .a2-ent-e>b{font-size:26px;text-shadow:none}
+  .a2-ent-e>.a2-ent-l{padding-top:0}
+  .a2-ent-e>em{margin-top:6px;font-size:11.5px}
+  .a2-ent-r{font-size:11.5px}
+  .a2-ent-t{position:absolute;top:12px;right:10px;left:auto;transform:none;height:22px;font-size:11px}
+  .a2-se-k{flex-direction:column;align-items:stretch}
+  .a2-se-ring{align-self:center}
+  .a2-se-k dl{grid-template-columns:1fr 1fr}
+  .a2-cpt{grid-template-columns:22px minmax(0,1fr) 40px 66px;gap:8px}
+}
+
+/* La phrase du jour, dans le bandeau « Bonjour » */
+.home-hero>div:first-child{flex:1 1 360px;min-width:0}
+.home-quote{position:relative;max-width:540px;margin-top:20px;padding-left:16px;border-left:2px solid rgba(212,175,55,.55)}
+.home-quote:empty{display:none}
+.home-quote .hq-l{display:block;font-family:Geist,Inter,system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(243,220,138,.75);margin-bottom:4px}
+.home-quote p{margin:0;font-family:Geist,Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:400;color:rgba(237,237,237,.88);text-wrap:pretty}
+.home-quote.hq-in{animation:hq-in .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hq-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.v2-calme .home-quote{animation:none!important}
+@media (prefers-reduced-motion:reduce){.home-quote{animation:none!important}}
+@media (max-width:640px){.home-quote{margin-top:14px;padding-left:12px}.home-quote p{font-size:14.5px}}
 </style>
 <!--/CPF-->
 </head>
@@ -12457,6 +12723,7 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
       <div>
         <div class="home-hello" id="home-hello">Bonjour</div>
         <div class="home-date" id="home-date">—</div>
+        <div class="home-quote" id="home-quote" data-casse="non"></div>
       </div>
       <div class="home-net">
         <div class="home-net-lbl" id="h-net-global-lbl">Bénéfice net global</div>
@@ -12466,98 +12733,9 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
       </div>
     </div>
 
-    <!-- Trois caps, poses une fois et suivis pour toujours : ils ne
-         regardent aucune periode, contrairement au reste de l'accueil. -->
-    <div class="section-title">Grands Objectifs</div>
-    <div class="hobj hg-grid" id="h-milestones"></div>
-
-    <!-- La période que lit tout l'accueil : les jalons, l'argent réel, le flux. -->
-    <div class="hfil">
-      <span class="hfil-t">Période</span>
-      <div class="hfil-b" id="hfil-b"></div>
-      <span class="hfil-d">
-        <input type="date" id="hfil-de" onchange="homeFiltrePerso()" title="Depuis"/>
-        <em>→</em>
-        <input type="date" id="hfil-a" onchange="homeFiltrePerso()" title="Jusqu'à"/>
-      </span>
-      <span class="hfil-r" id="hfil-lbl">—</span>
-    </div>
-
-    <div class="section-title">Suivi du Jour</div>
-    <div class="kpi-grid">
-      <div class="kpi" id="k-day" style="cursor:pointer" onclick="openPhase(currentPhase)">
-        <div class="kpi-lbl">P&amp;L de la Séance</div>
-        <div class="kpi-val" id="h-pl">—</div>
-        <div class="kpi-sub" id="h-pl-sub">—</div>
-      </div>
-      <div class="kpi" style="cursor:pointer" onclick="openPhase('challenge')">
-        <div class="kpi-lbl">Comptes Actifs</div>
-        <div class="kpi-val" id="h-acc">—</div>
-        <div class="kpi-sub" id="h-acc-sub">—</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Challenges Validés</div>
-        <div class="kpi-val green" id="h-pass">—</div>
-        <div class="kpi-sub" id="h-pass-sub">—</div>
-      </div>
-      <div class="kpi" style="cursor:pointer" onclick="openPhase('challenge')">
-        <div class="kpi-lbl">Comptes Cramés</div>
-        <div class="kpi-val" id="h-blown">—</div>
-        <div class="kpi-sub" id="h-blown-sub">—</div>
-      </div>
-    </div>
-
-    <!-- Le calendrier à gauche, ce qu'on vise et ce qu'on a à droite. -->
-    <div class="home-grid">
-      <section class="home-cal">
-        <div class="section-title">Calendrier</div>
-        <div class="kal kal-acc" id="kal-home" data-casse="non"></div>
-      </section>
-
-      <aside class="home-side">
-        <div class="section-title">Objectifs de la Semaine
-          <span class="sec-count" id="h-objw-count">0</span>
-          <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
-        </div>
-        <div class="hobj" id="h-objw"></div>
-
-        <div class="section-title">Objectifs du Mois
-          <span class="sec-count" id="h-obj-count">0</span>
-          <button class="sec-go" onclick="switchView('goals')">Tout voir ▸</button>
-        </div>
-        <div class="hobj" id="h-obj"></div>
-
-        <div class="section-title">Argent Réel — Dépenses &amp; Payouts</div>
-        <div class="kpi-grid hside-kpi">
-          <div class="kpi">
-            <div class="kpi-lbl" id="h-net-month-lbl">Net de la Période</div>
-            <div class="kpi-val" id="h-net-month">—</div>
-            <div class="kpi-sub" id="h-net-month-sub">—</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Payouts Encaissés</div>
-            <div class="kpi-val green" id="h-pay">—</div>
-            <div class="kpi-sub" id="h-pay-sub">—</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Dépenses</div>
-            <div class="kpi-val red" id="h-dep">—</div>
-            <div class="kpi-sub" id="h-dep-sub">—</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-lbl">Seuil de Rentabilité</div>
-            <div class="kpi-val" id="h-be">—</div>
-            <div class="kpi-sub" id="h-be-sub">—</div>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <div class="section-title">Flux — Payouts, Dépenses &amp; Net Cumulé</div>
-    <div class="chart-card"><div id="h-spark"></div></div>
-
-    <div class="section-title">Comptes en Cours <span class="sec-count" id="h-acc-count">0</span></div>
-    <div class="home-accs" id="h-accs"></div>
+    <!-- Sous le bandeau : le trésor, l'entonnoir, les comptes, les séances
+         (outils/accueil/accueil.js, dessinés par acc2Rendre). -->
+    <div id="acc2" data-casse="non"></div>
   </div>
 </div>
 
@@ -33154,71 +33332,19 @@ function homeFiltreRendre(R){
 
 function renderHome(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  const today=todayISO();
-  const accs=data.accounts||{};
-  const active=Object.entries(accs).filter(function(e){return (e[1].state||'active')==='active'});
+  // Plus de choix de période sur l'accueil : le bandeau lit tout l'historique.
+  homeFiltre={mode:'tout',de:'',a:''};
   const R=homeRange();
-  homeFiltreRendre(R);
 
   // Le pseudo de la Communauté ; à défaut le prénom, puis le début de l'adresse.
   const moi=typeof profilDonnees==='function'?profilDonnees():{};
   const appel=moi.pseudo||moi.prenom||(currentUser&&currentUser.email?currentUser.email.split('@')[0]:'');
   document.getElementById('home-hello').textContent='Bonjour'+(appel?', '+appel:'');
   document.getElementById('home-date').textContent=parisNow().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  try{if(typeof a2Phrase==='function')a2Phrase()}catch(_){}
 
-  const paint=function(id,v){
-    const e=document.getElementById(id); if(!e)return;
-    e.textContent=money(v);
-    e.classList.remove('green','red');
-    if(v>0)e.classList.add('green'); else if(v<0)e.classList.add('red');
-  };
-
-  // ─── Suivi du jour ───
-  // Ce que la seance a rapporte, tous comptes confondus. Le week-end, la
-  // seance lue reste celle de vendredi : c'est la derniere qui ait existe.
-  const seance=stampTradingDay();
-  var plJour=0, nbJour=0;
-  active.forEach(function(e){
-    const a=e[1], pd=a[a.phase||'challenge']||{};
-    (pd.days||[]).forEach(function(d){
-      if(String(d.date||'').slice(0,10)!==seance)return;
-      plJour+=parseFloat(d.pl)||0; nbJour++;
-    });
-  });
-  const pj=document.getElementById('h-pl');
-  pj.textContent=nbJour?money(plJour):'—';
-  pj.className='kpi-val '+(nbJour?(plJour>0?'green':plJour<0?'red':''):'');
-  document.getElementById('h-pl-sub').textContent=nbJour
-    ? nbJour+' compte'+(nbJour>1?'s':'')+' · '+(seance===today?"aujourd'hui":poDate(seance))
-    : 'Aucune séance saisie le '+poDate(seance);
-
-  const nbC=active.filter(function(e){return (e[1].phase||'challenge')==='challenge'}).length;
-  const nbF=active.filter(function(e){return (e[1].phase||'')==='funded'}).length;
-  document.getElementById('h-acc').textContent=active.length;
-  document.getElementById('h-acc-sub').textContent=nbC+' challenge'+(nbC>1?'s':'')+' · '+nbF+' financé'+(nbF>1?'s':'');
-
-  const passedM=Object.values(accs).filter(function(a){
-    return a.passedAt&&milestoneOK(a.passedAt)&&homeDansRange(a.passedAt,R)}).length;
-  document.getElementById('h-pass').textContent=passedM;
-  setTxt('h-pass-sub',R.label);
-
-  // Le pendant des challenges valides : ce que la periode a coute en comptes.
-  const blownM=Object.values(accs).filter(function(a){
-    return a.blownAt&&milestoneOK(a.blownAt)&&homeDansRange(a.blownAt,R)}).length;
-  const bl=document.getElementById('h-blown');
-  bl.textContent=blownM;
-  bl.className='kpi-val '+(blownM?'red':'');
-  document.getElementById('h-blown-sub').textContent=(passedM+blownM)
-    ? R.label+' · '+Math.round(passedM/(passedM+blownM)*100)+' % de réussite'
-    : R.label;
-
-  // ─── Argent réel ───
+  // ─── Le bandeau : le bénéfice net ───
   const expT=data.accounting.expenses, payT=data.accounting.payouts;
-  // Les trois grands objectifs ne se filtrent jamais par periode : un cap
-  // se vise sur toute la carriere, pas sur la semaine affichee a l'ecran.
-  const tot0=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
-  const payPAll=tot0(payT,'amount');
-  renderHomeMilestones(payPAll,active.length);
   const exp=expT.filter(function(x){return homeDansRange(x.date,R)});
   const pay=payT.filter(function(x){return homeDansRange(x.date,R)});
   const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
@@ -33227,25 +33353,12 @@ function renderHome(){
   const ng=document.getElementById('h-net-global');
   ng.textContent=money(netP);
   ng.className='home-net-val '+(netP>=0?'green':'red');
-  setTxt('h-net-global-lbl',homeFiltre.mode==='tout'?'Bénéfice net global':'Bénéfice net · '+R.label);
+  setTxt('h-net-global-lbl','Bénéfice net global');
   document.getElementById('h-net-global-sub').textContent=money(payP)+' encaissés − '+money(depP)+' dépensés';
   try{setHTML('h-ech',echHTML(data,payP))}catch(e){console.error('echelle:',e)}
 
-  paint('h-net-month',netP);
-  setTxt('h-net-month-lbl',homeFiltre.mode==='tout'?'Net Global':'Net de la Période');
-  document.getElementById('h-net-month-sub').textContent=money(payP)+' − '+money(depP);
-  document.getElementById('h-pay').textContent=money(payP);
-  document.getElementById('h-pay-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'')+' · '+R.label;
-  document.getElementById('h-dep').textContent=money(depP);
-  document.getElementById('h-dep-sub').textContent=exp.length+' compte'+(exp.length>1?'s':'')+' acheté'+(exp.length>1?'s':'')+' · '+R.label;
-  document.getElementById('h-be').textContent=netP>=0?'Atteint':money(-netP);
-  document.getElementById('h-be-sub').textContent=netP>=0?'Tu es en bénéfice':'Reste à encaisser';
-
-  renderHomeGoals();
-  renderHomeCal();
-  // La courbe d'accueil suit l'argent reel, pas le P&L des comptes.
-  renderChart(exp,pay,'h-spark');
-  renderHomeAccounts(active);
+  // ─── Le reste de l'accueil ───
+  try{if(typeof acc2Rendre==='function')acc2Rendre(data)}catch(e){console.error('accueil:',e)}
 }
 /* Le recap des objectifs du mois en cours. Il ne recalcule rien : il lit le
    meme moteur que la page Objectifs, donc les deux ne peuvent pas diverger.
@@ -42133,6 +42246,498 @@ function jdaSuivant(){
 }
 window.jdAlerte=jdAlerte;window.jdConfirmer=jdConfirmer;window.jdDemander=jdDemander;
 window.alert=function(m){jdAlerte(m)};
+/* ─── L'accueil, sous le bandeau « Bonjour » (qui, lui, ne bouge pas) ───
+   Un seul hôte, #acc2, dessiné par acc2Rendre (appelé par renderHome) :
+     1. Le trésor : le coffre (cadran : total au centre, les 12 derniers mois
+        en aiguilles d'or, l'objectif de payout en anneau), les chiffres, la
+        vitrine (un certificat par payout, à faire défiler), la part des firmes.
+     2. De l'achat au payout : l'entonnoir des comptes suivis (challenges,
+        validés, financés, payés), avec ce qui a cramé en route.
+     3. Tes comptes : trois couloirs, Challenges · Financés · Live, chaque
+        compte sur sa ligne avec sa progression vers l'objectif.
+     4. Tes séances : les 30 dernières, tous comptes confondus, et le
+        calendrier du mois (kalAccueil).
+     5. Les objectifs de la semaine et du mois, seulement s'il y en a.
+   */
+
+var A2_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var A2_MOIS_L=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function a2E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* $45,089 ; des centimes seulement sous 1 000 $ quand il y en a. */
+function a2M(v,signe){
+  v=Number(v)||0;var a=Math.abs(v), c=a<1000&&Math.round(a*100)%100!==0;
+  var s='$'+a.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});
+  return (v<0?'−':signe&&v>0?'+':'')+s;
+}
+function a2K(v){v=Math.abs(Number(v)||0);return v>=10000?'$'+Math.round(v/1000)+'k':v>=1000?'$'+(Math.round(v/100)/10)+'k':'$'+Math.round(v)}
+function a2Plur(n,m,p){return n+' '+(n>1?(p||m+'s'):m)}
+function a2Jour(iso){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?'':d.getDate()+' '+A2_MOIS[d.getMonth()]+' '+d.getFullYear()}
+function a2Logo(f){return typeof fLogo==='function'&&f?fLogo(f,'a2-lg'):''}
+function a2Firme(f){return a2E(a2FirmeTxt(f))}
+function a2FirmeTxt(f){
+  if(!f)return '—';
+  if(typeof jdNomFirme!=='function')return String(f);
+  var d=document.createElement('div');d.innerHTML=String(jdNomFirme(f));return (d.textContent||String(f)).trim();
+}
+function a2Auj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
+var A2_ICO={
+  or:'<path d="M4 15.5l2.6-6h10.8l2.6 6z"/><path d="M8.2 9.5l1.5-3.5h4.6l1.5 3.5"/><path d="M3 15.5h18v3H3z"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  fleche:'<path d="M9 6l6 6-6 6"/>',
+  crayon:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  flamme:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+};
+function a2Ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+A2_ICO[n]+'</svg>'}
+
+/* Les infos que lisent les bulles : une par élément survolable. */
+var A2_TIPS=[];
+function a2Tip(html){A2_TIPS.push(html);return ' data-a2="'+(A2_TIPS.length-1)+'"'}
+
+function acc2Rendre(data){
+  var h=document.getElementById('acc2');
+  if(!h)return;
+  data=data||getUserData()||{};
+  A2_TIPS=[];
+  var D=a2Donnees(data);
+  h.innerHTML=a2TresorHTML(D)+a2EntonnoirHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2ObjectifsHTML(data);
+  // Le calendrier du mois, celui du calendrier lui-même en petit.
+  try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
+  try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
+  a2Brancher(h);
+  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},1600)}
+}
+
+/* ─── Les chiffres ─── */
+function a2Donnees(data){
+  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
+  var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0}).map(function(p){
+    return {id:p.id,date:String(p.date||'').slice(0,10),v:Number(p.amount)||0,f:p.propfirm||'',c:p.account||''}
+  }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  var nomLisible=function(c){var k=String(c||'').trim();if(!k)return '';
+    if(A[k])return typeof nomCompte==='function'?nomCompte(A[k]):k;
+    var kl=k.toLowerCase(), t=Object.keys(A).find(function(n){return n.toLowerCase()===kl});
+    return t&&typeof nomCompte==='function'?nomCompte(A[t]):k};
+  pays.forEach(function(p){p.c=nomLisible(p.c)});
+  var nbPay={};
+  pays.forEach(function(p){var k=String(p.c||'').toLowerCase();if(k)nbPay[k]=(nbPay[k]||0)+1});
+  var deps=(acc.expenses||[]).reduce(function(s,e){return s+(Number(e.price)||0)},0);
+  var I=typeof cpIndexComptes==='function'?cpIndexComptes(data):{};
+  var comptes=Object.keys(A).map(function(n){
+    var a=A[n]||{}, ph=a.phase||'challenge', pd=a[ph]||{}, days=Array.isArray(pd.days)?pd.days:[];
+    var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+    var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
+    var dd=null;try{dd=typeof ddEtat==='function'?ddEtat(a,ph):null}catch(_){}
+    var nPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).length:0;
+    var o=I[n.toLowerCase()]||{};
+    var nm=typeof nomCompte==='function'?nomCompte(a):(a.displayName||n);
+    if(ph==='funded'&&!nPay)nPay=o.nPay||nbPay[String(nm).toLowerCase()]||nbPay[n.toLowerCase()]||0;
+    return {cle:n,a:a,nom:typeof nomCompte==='function'?nomCompte(a):(a.displayName||n),ph:ph,live:ph==='funded'&&!!a.live,
+      etat:a.state||'active',pl:pl,cible:cible,pct:cible>0?pl/cible*100:0,dd:dd,nPay:nPay,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+  });
+  // Les séances, tous comptes confondus, par date.
+  var parJour={};
+  comptes.forEach(function(c){
+    var pd=c.a[c.ph]||{}, tr={};
+    ((pd.tv&&pd.tv.trades)||[]).forEach(function(t){tr[t.date]=(tr[t.date]||0)+1});
+    (pd.days||[]).forEach(function(d){
+      var iso=String(d.date||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso>auj)return;
+      var v=parseFloat(d.pl)||0;
+      if(!v&&!tr[iso])return;
+      var j=parJour[iso]||(parJour[iso]={iso:iso,v:0,n:0,t:0});
+      j.v+=v;j.n++;j.t+=tr[iso]||0;tr[iso]=0;
+    });
+  });
+  var seances=Object.keys(parJour).sort().map(function(k){return parJour[k]});
+  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,
+    HM:data.homeMilestones||{}};
+}
+
+/* ─── 1. Le trésor ─── */
+function a2TresorHTML(D){
+  var pays=D.pays, auj=D.auj, tot=pays.reduce(function(s,p){return s+p.v},0);
+  if(!pays.length)return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
+    +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre et la vitrine de tes payouts.</p></div></header>'
+    +'<div class="a2-vide">'+a2Ico('or')+'<b>Le coffre attend son premier payout</b><span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou dans la comptabilité.</span></div></section>';
+  // Les 12 derniers mois, du plus ancien au mois en cours.
+  var fin=auj.slice(0,7);
+  var moins=function(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1-n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
+  var mois=[];for(var i=11;i>=0;i--)mois.push(moins(fin,i));
+  var parMois={};mois.forEach(function(k){parMois[k]={s:0,n:0}});
+  pays.forEach(function(p){var o=parMois[p.date.slice(0,7)];if(o){o.s+=p.v;o.n++}});
+  var an=mois.reduce(function(s,k){return s+parMois[k].s},0);
+  var maxM=Math.max.apply(null,mois.map(function(k){return parMois[k].s}).concat([1]));
+  var topK=mois.reduce(function(b,k){return !b||parMois[k].s>parMois[b].s?k:b},null);
+
+  // ── Le cadran du coffre ──
+  var C=170, R0=86, L=42, deg=Math.PI/180;
+  var pt=function(r,a){return [(C+r*Math.sin(a*deg)).toFixed(1),(C-r*Math.cos(a*deg)).toFixed(1)]};
+  var crans='';
+  for(var t=0;t<120;t++){var a=t*3, lg=t%10===0?7:3, p1=pt(R0-4,a), p2=pt(R0-4-lg,a);
+    crans+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" class="'+(t%10===0?'g':'')+'"/>'}
+  var aiguilles=mois.map(function(k,i){
+    var a=i*30+15, o=parMois[k], y=+k.slice(0,4), mm=+k.slice(5,7)-1;
+    var len=o.s>0?Math.max(7,o.s/maxM*L):0, p1=pt(R0+8,a), p2=pt(R0+8+len,a), pl=pt(R0+L+26,a);
+    var cls=(k===fin?' auj':'')+(k===topK&&o.s>0?' top':'');
+    var tip=a2Tip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===topK&&o.s>0?'<em>Ton meilleur mois</em>':''));
+    return '<g class="a2-ai'+cls+'"'+tip+'>'
+      +'<path d="M'+pt(R0+4,a-14).join(' ')+' A'+(R0+4)+' '+(R0+4)+' 0 0 1 '+pt(R0+4,a+14).join(' ')+' L'+pt(R0+L+38,a+14).join(' ')+' A'+(R0+L+38)+' '+(R0+L+38)+' 0 0 0 '+pt(R0+L+38,a-14).join(' ')+' Z" class="a2-ai-z"/>'
+      +(len?'<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" class="a2-ai-b" pathLength="1" style="--d:'+(i*60)+'ms"/>'
+        :'<circle cx="'+pt(R0+11,a)[0]+'" cy="'+pt(R0+11,a)[1]+'" r="2" class="a2-ai-v"/>')
+      +'<text x="'+pl[0]+'" y="'+pl[1]+'" class="a2-ai-l">'+A2_MOIS[mm].replace('.','').slice(0,4)+'</text></g>';
+  }).join('');
+  var but=Number(D.HM.payout)||0, pct=but>0?Math.min(1,tot/but):0, Rb=R0-16;
+  var objectif=but>0
+    ?'<circle cx="'+C+'" cy="'+C+'" r="'+Rb+'" class="a2-ob-f"/><circle cx="'+C+'" cy="'+C+'" r="'+Rb+'" class="a2-ob-v" pathLength="100" stroke-dasharray="'+(pct*100).toFixed(2)+' 100" transform="rotate(-90 '+C+' '+C+')"/>'
+    :'';
+  var cadran='<div class="a2-coffre" data-carre>'
+    +'<svg viewBox="0 0 340 340" class="a2-cf-svg" aria-label="Payouts des 12 derniers mois">'
+      +'<defs><radialGradient id="a2-cf-g" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#2a2414"/><stop offset=".65" stop-color="#141210"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>'
+      +'<linearGradient id="a2-cf-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E7C25A"/><stop offset="1" stop-color="#9C7419"/></linearGradient>'
+      +'<linearGradient id="a2-cf-bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DC8A" stop-opacity=".9"/><stop offset=".5" stop-color="#8a6a1c" stop-opacity=".5"/><stop offset="1" stop-color="#F3DC8A" stop-opacity=".55"/></linearGradient></defs>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(R0+8+L/2)+'" class="a2-cf-piste" style="stroke-width:'+(L+10)+'px"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+R0+'" fill="url(#a2-cf-g)" stroke="url(#a2-cf-bord)" stroke-width="2"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(R0+L+14)+'" class="a2-cf-bez"/>'+'<g class="a2-cf-crans">'+crans+'</g>'+objectif+aiguilles
+    +'</svg>'
+    +'<div class="a2-cf-c"><em>Le coffre</em><b>'+a2M(tot)+'</b><span>'+a2Plur(pays.length,'payout')+'</span>'
+      +(but>0?'<button type="button" class="a2-cf-but" onclick="a2Objectif()" data-tip="Changer l’objectif de payout">'+Math.round(pct*100)+' % de '+a2K(but)+'</button>'
+        :'<button type="button" class="a2-cf-but vide" onclick="a2Objectif()">'+a2Ico('cible')+'Fixer un objectif</button>')
+    +'</div></div>';
+
+  // ── Les chiffres ──
+  var gros=pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=pays[pays.length-1];
+  var ilya=Math.round((new Date(auj+'T12:00:00')-new Date(der.date+'T12:00:00'))/864e5);
+  var roi=D.deps>0?tot/D.deps:0;
+  var chiffres='<dl class="a2-tr-k">'
+    +'<div><dt>12 derniers mois</dt><dd>'+a2M(an)+'</dd></div>'
+    +'<div><dt>Moyenne</dt><dd>'+a2M(tot/pays.length)+'</dd></div>'
+    +'<div><dt>Le dernier</dt><dd>'+a2M(der.v)+'</dd><span>'+(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours')+'</span></div>'
+    +(roi>0?'<div class="roi"><dt>Pour 1 $ investi</dt><dd>'+(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $</dd><span>payouts ÷ dépenses</span></div>':'')
+    +'</dl>';
+
+  // ── La vitrine : un certificat par payout, du plus récent au plus ancien ──
+  var rang={};pays.slice().sort(function(a,b){return b.v-a.v}).forEach(function(p,i){rang[p.id||p.date+p.v]=i+1});
+  var MAXV=40, liste=pays.slice().reverse().slice(0,MAXV);
+  var certifs=liste.map(function(p,i){
+    var n=pays.length-i, rec=gros&&p===gros;
+    return '<article class="a2-ce'+(rec?' rec':'')+'" style="--d:'+(i*45)+'ms"'
+      +a2Tip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2E(p.c||'Payout')+' · '+a2Firme(p.f)+'</div><em>'+a2Jour(p.date)+' · '+(rang[p.id||p.date+p.v]===1?'le plus gros':rang[p.id||p.date+p.v]+'ᵉ plus gros')+' sur '+pays.length+'</em>')+'>'
+      +'<header>'+a2Logo(p.f)+'<span class="a2-ce-f">'+a2Firme(p.f)+'</span>'+(rec?'<i>Record</i>':'<em>N° '+n+'</em>')+'</header>'
+      +'<b>'+a2M(p.v)+'</b>'
+      +'<footer><span>'+a2E(p.c||'—')+'</span><time>'+a2Jour(p.date)+'</time></footer></article>';
+  }).join('');
+  var plus=pays.length>MAXV?'<button type="button" class="a2-ce plus" onclick="switchView(\'compta-global\')">+ '+(pays.length-MAXV)+'<span>dans la comptabilité</span></button>':'';
+
+  // ── Par prop firm ──
+  var pf={};pays.forEach(function(p){var k=a2FirmeTxt(p.f);var o=pf[k]||(pf[k]={f:p.f,s:0,n:0});o.s+=p.v;o.n++});
+  var fl=Object.keys(pf).map(function(k){return pf[k]}).sort(function(a,b){return b.s-a.s});
+  var firmes='<div class="a2-pfs" data-carre>'
+    +'<div class="a2-pf-barre" role="img" aria-label="Part de chaque prop firm">'+fl.map(function(o,i){
+      return '<i style="flex:'+o.s.toFixed(2)+';--o:'+Math.max(.28,1-i*.14).toFixed(2)+'"'+a2Tip('<div class="a2-tt-h">'+a2Logo(o.f)+'<b>'+a2Firme(o.f)+'</b></div><div>'+a2Plur(o.n,'payout')+' · '+a2M(o.s)+'</div><em>'+Math.round(o.s/tot*100)+' % du trésor</em>')+'></i>'}).join('')+'</div>'
+    +'<div class="a2-pf-l">'+fl.slice(0,6).map(function(o){
+      var i=fl.indexOf(o);
+      return '<span class="a2-pf"'+a2Tip('<div class="a2-tt-h">'+a2Logo(o.f)+'<b>'+a2Firme(o.f)+'</b></div><div>'+a2Plur(o.n,'payout')+' · '+a2M(o.s)+'</div>')+'><i class="a2-pf-sw" style="--o:'+Math.max(.28,1-i*.14).toFixed(2)+'"></i>'+a2Logo(o.f)+'<span>'+a2Firme(o.f)+'</span><b>'+Math.round(o.s/tot*100)+' %</b></span>'}).join('')
+      +(fl.length>6?'<span class="a2-pf plus">+ '+(fl.length-6)+'</span>':'')+'</div></div>';
+
+  return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
+    +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div></header>'
+    +'<div class="a2-tr-c">'+cadran
+      +'<div class="a2-tr-d">'+chiffres
+        +'<div class="a2-vit"><div class="a2-vit-h"><b>La vitrine</b><span>'+a2Plur(pays.length,'certificat')+'</span>'
+          +'<span class="a2-vit-nav"><button type="button" aria-label="Précédents" onclick="a2Vitrine(-1)">'+a2Ico('fleche')+'</button><button type="button" aria-label="Suivants" onclick="a2Vitrine(1)">'+a2Ico('fleche')+'</button></span></div>'
+          +'<div class="a2-vit-r" data-carre>'+certifs+plus+'</div></div>'
+        +firmes
+      +'</div>'
+    +'</div></section>';
+}
+function a2Vitrine(s){var r=document.querySelector('#acc2 .a2-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
+async function a2Objectif(){
+  var d=getUserData()||{}, HM=d.homeMilestones||{};
+  var v=await jdDemander({titre:'Objectif de payout',texte:'Le total encaissé que tu vises, tous comptes confondus. L’anneau du trésor suit ta progression.',
+    etiquette:'Montant en dollars',valeur:HM.payout?String(HM.payout):'',ph:'50000',type:'number',ok:'Enregistrer'});
+  if(v===null)return;
+  var n=Math.max(0,parseFloat(String(v).replace(/[^\d.,]/g,'').replace(',','.'))||0);
+  if(typeof setHomeMilestone==='function')setHomeMilestone('payout',n);
+}
+
+/* ─── 2. De l'achat au payout ─── */
+function a2EntonnoirHTML(D){
+  var ch=D.comptes.filter(function(c){return c.ph==='challenge'});
+  var fi=D.comptes.filter(function(c){return c.ph==='funded'});
+  if(!ch.length&&!fi.length)return '';
+  var val=ch.filter(function(c){return c.ix.val||c.etat==='passed'}).length;
+  var cram=ch.filter(function(c){return c.ix.cram||(c.etat==='blown'&&!c.ix.val)}).length;
+  var cours=ch.length-val-cram;
+  var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
+  var fcram=fi.filter(function(c){return c.etat==='blown'}).length;
+  var tVal=val+cram>0?Math.round(val/(val+cram)*100):null;
+  var tPay=fi.length?Math.round(paye/fi.length*100):null;
+  var E=[
+    {k:'ch',n:ch.length,l:'Challenges',s:a2Plur(cours,'en cours','en cours')},
+    {k:'val',n:val,l:'Validés',s:tVal==null?'aucun terminé':tVal+' % des terminés',r:cram?a2Plur(cram,'cramé'):''},
+    {k:'fi',n:fi.length,l:'Financés',s:fi.filter(function(c){return c.live}).length?'dont '+fi.filter(function(c){return c.live}).length+' en live':'aucun en live',r:fcram?a2Plur(fcram,'cramé'):''},
+    {k:'pay',n:paye,l:'Ont payé',s:tPay==null?'—':tPay+' % des financés'}
+  ];
+  var base=Math.max.apply(null,E.map(function(e){return e.n}).concat([1]));
+  // La bande : quatre hauteurs reliées par des courbes, en or de plus en plus vif.
+  var W=1000,H=120,col=W/4,hs=E.map(function(e){return Math.max(.12,e.n/base)*H*.92});
+  var haut='M0 '+((H-hs[0])/2).toFixed(1), bas='';
+  E.forEach(function(e,i){
+    var x0=i*col, x1=x0+col*.62, y=(H-hs[i])/2;
+    haut+=' L'+x1.toFixed(1)+' '+y.toFixed(1);
+    if(i<3){var y2=(H-hs[i+1])/2, xn=(i+1)*col;haut+=' C'+(x1+col*.2).toFixed(1)+' '+y.toFixed(1)+' '+(xn-col*.2).toFixed(1)+' '+y2.toFixed(1)+' '+xn.toFixed(1)+' '+y2.toFixed(1)}
+    else haut+=' L'+W+' '+y.toFixed(1);
+  });
+  for(var i=3;i>=0;i--){
+    var x0=i*col, x1=x0+col*.62, y=(H+hs[i])/2;
+    if(i===3)bas+=' L'+W+' '+y.toFixed(1)+' L'+x0.toFixed(1)+' '+y.toFixed(1);
+    else{var yn=(H+hs[i+1])/2, xn=(i+1)*col;bas+=' C'+(xn-col*.2).toFixed(1)+' '+yn.toFixed(1)+' '+(x1+col*.2).toFixed(1)+' '+y.toFixed(1)+' '+x1.toFixed(1)+' '+y.toFixed(1)+' L'+x0.toFixed(1)+' '+y.toFixed(1)}
+  }
+  var bande='<svg class="a2-ent-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+    +'<defs><linearGradient id="a2-ent-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#D4AF37" stop-opacity=".16"/><stop offset=".7" stop-color="#D4AF37" stop-opacity=".42"/><stop offset="1" stop-color="#F3DC8A" stop-opacity=".75"/></linearGradient>'
+    +'<linearGradient id="a2-ent-l" x1="0" x2="1"><stop offset="0" stop-color="#F3DC8A" stop-opacity=".25"/><stop offset="1" stop-color="#F3DC8A" stop-opacity=".9"/></linearGradient></defs>'
+    +'<path d="'+haut+bas+' Z" fill="url(#a2-ent-g)"/><path d="'+haut+'" fill="none" stroke="url(#a2-ent-l)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+  var etapes=E.map(function(e,i){
+    var taux=i>0&&E[i-1].n>0?'<span class="a2-ent-t"'+a2Tip('<div class="a2-tt-h"><b>'+E[i-1].l+' → '+e.l+'</b></div><div>'+e.n+' sur '+E[i-1].n+'</div>')+'>'+a2Ico('fleche')+Math.round(e.n/E[i-1].n*100)+' %</span>':'';
+    return '<div class="a2-ent-e '+e.k+'">'+taux+'<b>'+e.n+'</b><span class="a2-ent-l">'+e.l+'</span><em>'+e.s+'</em>'+(e.r?'<i class="a2-ent-r">'+a2Ico('flamme')+e.r+'</i>':'')+'</div>';
+  }).join('');
+  return '<section class="a2-s a2-ent" aria-labelledby="a2-ent-t">'
+    +'<header class="a2-h"><div><h2 id="a2-ent-t">De l’achat au payout</h2><p>Ce que deviennent tes comptes suivis, du challenge au premier payout.</p></div></header>'
+    +'<div class="a2-ent-c" data-carre>'+bande+'<div class="a2-ent-es">'+etapes+'</div></div></section>';
+}
+
+/* ─── 3. Tes comptes ─── */
+function a2ComptesHTML(D){
+  var act=D.comptes.filter(function(c){return c.etat==='active'});
+  var L=[{k:'challenge',t:'Challenges',l:act.filter(function(c){return c.ph==='challenge'})},
+         {k:'funded',t:'Financés',l:act.filter(function(c){return c.ph==='funded'&&!c.live})},
+         {k:'live',t:'Live',l:act.filter(function(c){return c.live})}];
+  if(!L[2].l.length)L.pop();
+  var MAX=6;
+  var couloirs=L.map(function(C){
+    var l=C.l.slice().sort(function(a,b){return b.pct-a.pct||b.pl-a.pl});
+    var tot=l.reduce(function(s,c){return s+c.pl},0);
+    var lignes=l.slice(0,MAX).map(function(c){
+      var p=Math.max(0,Math.min(100,c.pct)), fait=c.cible>0&&c.pl>=c.cible;
+      var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
+      var sous=c.ph==='challenge'
+        ?(c.cible>0?Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+(dd!=null?' · DD '+a2K(dd):'')
+        :(c.nPay?'Payé ×'+c.nPay:'Pas encore payé')+(c.cible>0?' · '+Math.round(c.pct)+' %':'');
+      return '<button type="button" class="a2-cpt'+(fait?' fait':'')+(c.pl<0?' neg':'')+(ddp!=null&&ddp<25?' alerte':'')+'" onclick="openPhase(\''+C.k+'\');openAccountPage(\''+String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')"'
+        +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
+          +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+(c.nPay?'<div>'+a2Plur(c.nPay,'payout')+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
+        +a2Logo(c.f)+'<span class="a2-cpt-n"><b>'+a2E(c.nom)+'</b><em>'+sous+'</em></span>'
+        +'<span class="a2-cpt-b"><i style="width:'+p.toFixed(1)+'%"></i></span>'
+        +'<span class="a2-cpt-v">'+a2M(c.pl,true)+'</span></button>';
+    }).join('');
+    var plus=l.length>MAX?'<button type="button" class="a2-cl-plus" onclick="openPhase(\''+C.k+'\')">Voir les '+l.length+' '+C.t.toLowerCase()+a2Ico('fleche')+'</button>':'';
+    return '<div class="a2-cl '+C.k+'">'
+      +'<div class="a2-cl-h"><b>'+C.t+'</b><span class="a2-cl-n">'+l.length+'</span>'
+        +(l.length?'<span class="a2-cl-tot '+(tot<0?'neg':'pos')+'" data-tip="P&amp;L cumulé des comptes en cours">'+a2M(tot,true)+'</span>':'')+'</div>'
+      +(l.length?'<div class="a2-cl-l">'+lignes+'</div>'+plus
+        :'<div class="a2-cl-vide">Aucun compte '+(C.k==='live'?'live':C.k==='funded'?'financé':'en challenge')+' en cours'
+          +'<button type="button" onclick="openPhase(\''+C.k+'\')">'+a2Ico('plus')+'Ouvrir</button></div>')
+      +'</div>';
+  }).join('');
+  return '<section class="a2-s a2-comptes" aria-labelledby="a2-cp-t">'
+    +'<header class="a2-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2><p>Rangés par progression vers leur objectif. Un clic ouvre la fiche.</p></div>'
+      +'<button type="button" class="a2-btn" onclick="openPhase(\'challenge\');setTimeout(function(){addAccount()},60)">'+a2Ico('plus')+'Ajouter un compte</button></header>'
+    +'<div class="a2-cls n'+L.length+'">'+couloirs+'</div></section>';
+}
+
+/* ─── 4. Tes séances ─── */
+function a2SeancesHTML(D){
+  var S=D.seances.slice(-30);
+  var g=S.filter(function(s){return s.v>0}).length, n=S.length;
+  var serie=0,signe=0;
+  for(var i=S.length-1;i>=0;i--){var sg=S[i].v>0?1:S[i].v<0?-1:0;if(!sg)break;if(!signe)signe=sg;if(sg!==signe)break;serie++}
+  var best=S.reduce(function(b,s){return !b||s.v>b.v?s:b},null), pire=S.reduce(function(b,s){return !b||s.v<b.v?s:b},null);
+  var tot=S.reduce(function(a,s){return a+s.v},0);
+  var graphe='';
+  if(n){
+    var W=600,H=170;
+    // La ligne zéro se place selon la part des gains et des pertes : tout vert, elle est en bas.
+    var mp=Math.max(0,Math.max.apply(null,S.map(function(s){return s.v}))), mn=Math.max(0,-Math.min.apply(null,S.map(function(s){return s.v})));
+    var tt=(mp+mn)||1, y0=10+(H-20)*mp/tt, ech=(H-20)/tt;
+    var pas=W/30, bw=Math.max(4,pas-4), x0=W-n*pas;
+    var barres=S.map(function(s,i){
+      var hh=Math.max(1.5,Math.abs(s.v)*ech), x=x0+i*pas+(pas-bw)/2, y=s.v>=0?y0-hh:y0;
+      return '<rect class="'+(s.v>=0?'p':'n')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
+        +a2Tip('<div class="a2-tt-h"><b class="'+(s.v>=0?'pos':'neg')+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
+        +' style="--d:'+(i*22)+'ms"/>';
+    }).join('');
+    graphe='<svg class="a2-se-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="P&amp;L des '+n+' dernières séances">'
+      +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="a2-se-0"/>'+barres+'</svg>'
+      +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span>'+a2Jour(S[n-1].iso)+'</span></div>';
+  }
+  var R=30,C=2*Math.PI*R, tg=n?g/n:0;
+  var stats=n?'<div class="a2-se-k">'
+      +'<div class="a2-se-ring" data-tip="Séances gagnantes sur les '+n+' dernières"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg>'
+        +'<span><b>'+Math.round(tg*100)+' %</b><em>gagnantes</em></span></div>'
+      +'<dl>'
+        +'<div><dt>Net</dt><dd class="'+(tot<0?'neg':'pos')+'">'+a2M(tot,true)+'</dd><span>sur '+a2Plur(n,'séance')+'</span></div>'
+        +'<div><dt>Série en cours</dt><dd class="'+(signe<0?'neg':'pos')+'">'+(serie?a2Plur(serie,signe>0?'verte':'rouge'):'—')+'</dd></div>'
+        +'<div><dt>Meilleure</dt><dd class="pos">'+a2M(best.v,true)+'</dd><span>'+a2Jour(best.iso)+'</span></div>'
+        +'<div><dt>Pire</dt><dd class="'+(pire.v<0?'neg':'pos')+'">'+a2M(pire.v,true)+'</dd><span>'+a2Jour(pire.iso)+'</span></div>'
+      +'</dl></div>':'';
+  var derniers=n?'<div class="a2-se-l"><h3>Les dernières</h3>'+S.slice(-5).reverse().map(function(s){
+      return '<div class="a2-se-r"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span>'
+        +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div>':'';
+  return '<section class="a2-s a2-seances" aria-labelledby="a2-se-t">'
+    +'<header class="a2-h"><div><h2 id="a2-se-t">Tes séances</h2><p>Les 30 dernières, tous comptes confondus, et le mois en cours.</p></div>'
+      +'<button type="button" class="a2-btn" onclick="switchView(\'calendar\')">Calendrier'+a2Ico('fleche')+'</button></header>'
+    +'<div class="a2-se-c">'
+      +'<div class="a2-se-g">'+(n?stats+'<div class="a2-se-gr" data-carre>'+graphe+'</div>'+derniers
+        :'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div>')+'</div>'
+      +'<div class="a2-se-cal"><div class="kal kal-acc" id="kal-home" data-casse="non"></div></div>'
+    +'</div></section>';
+}
+
+/* ─── 5. Les objectifs, s'il y en a ─── */
+function a2ObjectifsHTML(data){
+  if(typeof periodKey!=='function')return '';
+  var n=function(p){var k=periodKey(p);return (data.goals||[]).filter(function(g){return g.period===p&&(g.periodKey||k)===k}).length};
+  var w=n('week'), m=n('month');
+  if(!w&&!m)return '';
+  return '<section class="a2-s a2-obj" aria-labelledby="a2-ob-t">'
+    +'<header class="a2-h"><div><h2 id="a2-ob-t">Tes objectifs</h2><p>Ceux de la semaine et du mois en cours.</p></div>'
+      +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
+    +'<div class="a2-ob-c">'
+      +(w?'<div><h3>Cette semaine <span class="a2-n" id="h-objw-count">'+w+'</span></h3><div class="hobj" id="h-objw"></div></div>':'')
+      +(m?'<div><h3>Ce mois-ci <span class="a2-n" id="h-obj-count">'+m+'</span></h3><div class="hobj" id="h-obj"></div></div>':'')
+    +'</div></section>';
+}
+
+/* ─── Les bulles ─── */
+function a2Brancher(h){
+  if(h._a2b)return;h._a2b=1;
+  var tip=document.createElement('div');tip.className='a2-tt';tip.setAttribute('role','tooltip');tip.setAttribute('data-casse','non');document.body.appendChild(tip);
+  var cur=null;
+  function place(e){
+    var r=tip.getBoundingClientRect(), x=e.clientX+14, y=e.clientY-r.height-12;
+    if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;
+    if(y<8)y=e.clientY+18;
+    tip.style.transform='translate('+Math.max(8,x)+'px,'+y+'px)';
+  }
+  h.addEventListener('mousemove',function(e){
+    var el=e.target.closest&&e.target.closest('[data-a2]');
+    if(!el||!h.contains(el)){if(cur){cur=null;tip.classList.remove('on')}return}
+    if(el!==cur){cur=el;tip.innerHTML=A2_TIPS[+el.getAttribute('data-a2')]||'';tip.classList.add('on')}
+    place(e);
+  });
+  h.addEventListener('mouseleave',function(){cur=null;tip.classList.remove('on')});
+  // Au doigt, pas de survol : un toucher montre la bulle au-dessus de l'élément, un autre la retire.
+  var minuteur=0;
+  h.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse')return;
+    var el=e.target.closest&&e.target.closest('[data-a2]');
+    if(!el||!h.contains(el)||el.closest('button')){cur=null;tip.classList.remove('on');return}
+    cur=el;tip.innerHTML=A2_TIPS[+el.getAttribute('data-a2')]||'';tip.classList.add('on');
+    var r=el.getBoundingClientRect();place({clientX:Math.min(innerWidth-20,r.left+r.width/2),clientY:r.top});
+    clearTimeout(minuteur);minuteur=setTimeout(function(){if(cur===el){cur=null;tip.classList.remove('on')}},3200);
+  });
+  document.addEventListener('scroll',function(){if(cur){cur=null;tip.classList.remove('on')}},true);
+}
+
+/* ─── La phrase du jour, dans le bandeau « Bonjour » ───
+   Une par jour (heure de Paris), la même toute la journée, dans un ordre
+   mélangé pour que deux jours de suite ne parlent pas de la même chose. */
+var A2_PHRASES=[
+  'Le marché paie la patience, pas l’agitation.',
+  'Un bon trade, c’est un trade qui respecte ton plan, pas celui qui gagne.',
+  'Protège ton capital d’abord : les gains suivent ceux qui restent dans la partie.',
+  'Tu n’as pas besoin de trader tous les jours. Tu as besoin de bien trader les bons jours.',
+  'Le stop n’est pas une défaite, c’est le prix de ta place à la table.',
+  'Un challenge se passe avec de la régularité, pas avec un coup d’éclat.',
+  'Aujourd’hui, vise l’exécution parfaite. Le P&L n’est que la conséquence.',
+  'Une perte acceptée vaut mieux qu’un compte cramé.',
+  'Ce que tu fais quand tu perds définit le trader que tu deviens.',
+  'Moins de trades, plus de conviction.',
+  'Le drawdown ne pardonne pas l’ego. Laisse-le à la porte.',
+  'Chaque payout commence par une journée ennuyeuse et disciplinée.',
+  'Attends ton setup. Le marché sera encore là demain.',
+  'La revanche coûte toujours plus cher que la perte qui l’a déclenchée.',
+  'Tu ne contrôles pas le marché. Tu contrôles ta taille, ton stop et ton heure de sortie.',
+  'Un plan écrit vaut mieux que mille intuitions.',
+  'La constance bat le talent quand le talent manque de constance.',
+  'Finis la journée en sachant pourquoi tu as pris chaque trade.',
+  'Le meilleur trade du jour est parfois celui que tu n’as pas pris.',
+  'La discipline, c’est faire ce que tu as prévu, surtout quand tu n’en as pas envie.',
+  'Ton objectif du jour atteint ? La meilleure décision est souvent de fermer la plateforme.',
+  'Les prop firms récompensent ceux qui survivent. Survis d’abord.',
+  'Un compte se construit séance après séance, pas en une seule.',
+  'Respire avant de cliquer.',
+  'L’argent se gagne sur le long terme ; il se perd sur un coup de tête.',
+  'Si tu n’es pas sûr, tu n’es pas dedans.',
+  'Ta routine du matin vaut plus qu’un indicateur de plus.',
+  'Tes règles sont là pour les jours où ta tête ne l’est pas.',
+  'Un mauvais jour reste un mauvais jour. Ne le transforme pas en mauvaise semaine.',
+  'Note tes trades : ta mémoire est optimiste, ton journal est honnête.',
+  'Le marché ne te doit rien. Tu ne lui dois que ta discipline.',
+  'Petite taille, grande lucidité.',
+  'Gagner lentement, c’est encore gagner.',
+  'Le trader qui dure est celui qui sait s’arrêter.',
+  'Les news bougent le prix ; ton plan, lui, ne bouge pas.',
+  'Chaque séance est une donnée de plus. Rien de plus, rien de moins.',
+  'Ne confonds pas activité et progrès.',
+  'Un payout, c’est la preuve que ta discipline a tenu assez longtemps.',
+  'Coupe vite ce qui ne marche pas, laisse respirer ce qui marche.',
+  'Le calme est un avantage que peu de traders possèdent.',
+  'Aujourd’hui, un seul objectif : respecter ta perte maximale.',
+  'Ce n’est pas le setup qui fait le trader, c’est la façon de le gérer.',
+  'Les grands comptes naissent de petites habitudes répétées.',
+  'Ton edge ne vaut rien sans la discipline pour l’appliquer.',
+  'L’impatience est l’impôt le plus cher du trading.',
+  'Accepte l’incertitude : c’est elle qui paie.',
+  'Si le plan est bon, la perte est normale. Si le plan est mauvais, le gain est un piège.',
+  'Ne cherche pas à te refaire. Cherche à bien faire.',
+  'Un challenge raté t’apprend plus qu’un challenge passé par chance.',
+  'La régularité est ennuyeuse. Les payouts, eux, ne le sont pas.',
+  'Trade ce que tu vois, pas ce que tu espères.',
+  'La meilleure gestion du risque, c’est de savoir combien tu peux perdre avant d’entrer.',
+  'Fais en sorte que ton pire jour reste un jour ordinaire.',
+  'Le marché récompense la préparation.',
+  'Un trader discipliné n’a pas besoin d’avoir raison souvent.',
+  'Tes émotions ne sont pas des signaux.',
+  'Aujourd’hui, protège tes gains comme tu protèges ton capital.',
+  'Le compte qui paie est celui qu’on ne brusque pas.',
+  'Le process d’abord, le profit ensuite.',
+  'Sois le même trader après un gain qu’après une perte.',
+  'Une seule règle enfreinte peut effacer une semaine de travail.',
+  'Ralentis. Les meilleures entrées ne courent pas.',
+  'Ta prochaine séance n’a pas besoin d’être exceptionnelle, juste propre.',
+  'Le trading est un marathon déguisé en sprint.',
+  'Les jours sans trade font aussi partie de la stratégie.',
+  'Chaque stop respecté renforce le trader que tu construis.',
+  'Ne laisse pas un trade gagnant devenir perdant par excès d’envie.',
+  'Ton futur payout se joue sur ta discipline d’aujourd’hui.',
+  'Le marché te teste tous les jours. Réponds avec ton plan.',
+  'Sois patient avec le marché, et exigeant avec toi-même.',
+  'Ferme la plateforme sur une décision, pas sur une émotion.',
+  'Un bon mois est fait de bonnes séances, pas d’une seule grosse.',
+  'La confiance vient des règles tenues, pas des gains passés.',
+  'Quand tu doutes, réduis ta taille.',
+  'Tu n’as pas raté le mouvement : tu as évité un trade sans plan.',
+  'La liberté financière se construit un trade discipliné à la fois.',
+  'Le meilleur indicateur reste ta gestion du risque.',
+  'Gagne comme un professionnel : sans bruit, avec méthode.',
+  'Trade moins, observe plus.',
+  'Le trader que tu seras dans un an te remerciera pour la discipline d’aujourd’hui.'
+];
+function a2PhraseDuJour(iso){
+  iso=iso||(typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10));
+  var j=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5), N=A2_PHRASES.length;
+  return A2_PHRASES[((j*37)%N+N)%N];
+}
+function a2Phrase(){
+  var e=document.getElementById('home-quote');if(!e)return;
+  var t=a2PhraseDuJour();
+  if(e.dataset.t===t)return;
+  e.dataset.t=t;
+  e.innerHTML='<span class="hq-l">Phrase du jour</span><p>'+a2E(t)+'</p>';
+  e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
+}
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->
