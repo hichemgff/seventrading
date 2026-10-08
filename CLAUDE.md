@@ -87,7 +87,10 @@ Propfirms (les prix viennent du comparateur).
   saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer) → **payout disponible**
   (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
-  de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Test : `cycle.mjs`. Chaque payout
+  de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,
+  `outils/design/v4.css`) : pilule de braise et d'or de 28 px (la carte boss reste à 635 px), couronne
+  sur une médaille d'or (`.ab-i`), « Mode boss » et trois crans de niveau (50 / 75 / 90 %, `niv-N`), le
+  reste en or à droite, un reflet qui passe et le fil de la dernière ligne droite (`--bp`). Test : `cycle.mjs`. Chaque payout
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
   `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la

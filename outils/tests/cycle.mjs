@@ -30,7 +30,7 @@ ok(/Buffer ✓/.test(r.meta)&&/Retirable \$267/.test(r.meta),'ligne du bas : '+r
 await p.screenshot({path:S+'shots/cycle_payout.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
 // Dans la dernière ligne droite : mode boss en dollars
 await poser(3300,[987]);await p.waitForTimeout(700);r=await lire();
-ok(/Payout dans \$174/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
+ok(/Payout dans\s*\$174/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
 // Payout disponible : l'anneau se valide, pas de mode boss
 await poser(3700,[987]);await p.waitForTimeout(700);r=await lire();
 ok(r.ring==='✓'&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : ✓, « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
@@ -39,7 +39,7 @@ await poser(3700,[987,1200]);await p.waitForTimeout(700);r=await lire();
 ok(/Payout n°3/.test(r.cells[1])&&r.ring!=='✓','après le retrait : cap sur le payout n°3 ('+r.ring+')');
 // Avant le buffer
 await poser(1300,[]);await p.waitForTimeout(700);r=await lire();
-ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans \$200/.test(r.boss),'avant le buffer : « '+r.cells[1]+' », boss « '+r.boss+' »');
+ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans\s*\$200/.test(r.boss),'avant le buffer : « '+r.cells[1]+' », boss « '+r.boss+' »');
 // Payout visé saisi
 await poser(2754,[987],{payoutVise:2000});await p.waitForTimeout(700);r=await lire();
 ok(/28,500/.test(r.cells[1])&&r.ring==='13%','payout visé de $2,000 : objectif $28,500, anneau '+r.ring);

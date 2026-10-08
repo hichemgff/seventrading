@@ -94,7 +94,7 @@ html.v2 .jd-arr.jd-arr-p{border-radius:10px!important}
 html.v2 .jd-arr.jd-arr-bord{border-radius:var(--jd-arr-h) var(--jd-arr-h) var(--jd-arr-b) var(--jd-arr-b)!important}
 
 /* ── Les derniers repérés à la main ── */
-html.v2 .acc-boss:is(#jd-v12,.acc-boss){border-radius:10px!important}
+html.v2 .acc-boss:is(#jd-v12,.acc-boss){border-radius:999px!important}
 html.v2 :is(.b30-card,.b30-auto,.b30-pont-t,.b30-hyp):is(#jd-v12,div){border-radius:16px!important}
 html.v2 .soc-profil:is(#jd-v12,.soc-profil){border-radius:16px!important}
 html.v2 button.go:is(#jd-v12,.go){border-radius:999px!important}
