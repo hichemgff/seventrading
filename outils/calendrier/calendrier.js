@@ -1,0 +1,310 @@
+/* ══════════════════════════════════════════════════════════════════
+   CALENDRIER — refait autour du trading
+   Chaque jour porte d'abord son P&L de trading (toutes les séances des
+   comptes, filtrables : tous, challenges, financés, Live ou un compte), en
+   carte de chaleur verte / rouge, puis ce que la journée a laissé ailleurs :
+   payouts et dépenses, comptes validés ou cramés, verdict du Risk
+   Management, annonces macro (CPI, NFP, FOMC…), note du jour. Une colonne
+   « Semaine » totalise chaque ligne. Vue Année : douze mois en mosaïque.
+   Un clic sur un jour ouvre son panneau (séances par compte, argent, jalons,
+   Risk, note et étiquettes, ajouts rapides).
+   Injecté par outils/comparateur/injecte.py ; renderCalendar (index.html) appelle kalRendre.
+   ══════════════════════════════════════════════════════════════════ */
+var KAL={vue:'mois',portee:'tout',sel:null,couches:{argent:true,jalons:true,risk:true,macro:true,notes:true}};
+(function(){try{var s=JSON.parse(localStorage.getItem('jd-kal')||'{}');if(s.vue==='annee')KAL.vue='annee';if(s.portee)KAL.portee=String(s.portee);if(s.couches)Object.keys(KAL.couches).forEach(function(k){if(k in s.couches)KAL.couches[k]=!!s.couches[k]})}catch(_){}})();
+function kalSauver(){try{localStorage.setItem('jd-kal',JSON.stringify({vue:KAL.vue,portee:KAL.portee,couches:KAL.couches}))}catch(_){}}
+var KAL_TAGS=[['repos','Repos'],['news','Jour de news'],['revue','Revue'],['off','Absent']];
+var KAL_ICO={
+  g:'<path d="M15 6l-6 6 6 6"/>',d:'<path d="M9 6l6 6-6 6"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  usd:'<path d="M12 3.5v17M16.5 7.5c-.6-1.4-2.3-2.3-4.5-2.3-2.6 0-4.3 1.3-4.3 3.2 0 4.4 9 2.4 9 6.9 0 2-1.9 3.4-4.7 3.4-2.3 0-4.1-1-4.8-2.6"/>',
+  note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8.5 9h7M8.5 12.5h4"/>',
+  bouclier:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',flamme:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>',
+  trophee:'<path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 002.8 3.6M17 6h2.5a2.5 2.5 0 01-2.8 3.6M10 14.5h4l.5 3.5h-5zM8 21h8"/>'
+};
+function kalIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(KAL_ICO[k]||'')+'</svg>'}
+function kalM(v,court){
+  var n=Number(v)||0,a=Math.abs(n),s=n<0?'−':n>0?'+':'';
+  if(court&&a>=1000)return s+'$'+(a/1000).toLocaleString('en-US',{maximumFractionDigits:a>=10000?0:1})+'k';
+  return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2});
+}
+
+/* La portée : quelles séances comptent. */
+function kalDansPortee(cle,a,ph){
+  var p=KAL.portee;
+  if(p==='tout')return true;
+  if(p==='challenge')return ph==='challenge';
+  if(p==='funded')return ph==='funded'&&!a.live;
+  if(p==='live')return ph==='funded'&&!!a.live;
+  if(p.indexOf('c:')===0)return p.slice(2)===cle;
+  return true;
+}
+/* Tout ce que porte chaque jour d'une période. */
+function kalJours(de,a){
+  var data=ensureRiskShape(ensureAccountingShape(getUserData()||{})), A=data.accounts||{}, J={};
+  var jr=function(iso){return J[iso]||(J[iso]={iso:iso,pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[],po:[]})};
+  var dans=function(iso){return iso&&iso>=de&&iso<=a};
+  var nomDe=function(cle){return A[cle]?(typeof nomCompte==='function'?nomCompte(A[cle]):cle):cle};
+  var compteSeul=KAL.portee.indexOf('c:')===0?KAL.portee.slice(2):'';
+  Object.keys(A).forEach(function(cle){
+    var ac=A[cle];if(!ac)return;
+    ['challenge','funded'].forEach(function(ph){
+      var pd=ac[ph];if(!pd||!Array.isArray(pd.days)||!kalDansPortee(cle,ac,ph))return;
+      var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];
+      pd.days.forEach(function(j,i){
+        var iso=String(j.date||'').slice(0,10);if(!dans(iso))return;
+        var pl=parseFloat(j.pl)||0, t=tr.filter(function(x){return x.date===iso});
+        var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,pd.tv.frais):(Number(x.net)||0);return v>0}).length;
+        if(!pl&&!t.length&&!j.status&&!j.notes)return;
+        var o=jr(iso);o.pl+=pl;o.n++;o.trades+=t.length;o.gagnants+=g;
+        o.comptes.push({cle:cle,nom:nomDe(cle),firme:ac.propFirm||'',ph:ph,live:!!ac.live,pl:pl,trades:t.length,gagnants:g,seance:i+1,note:j.notes||'',note10:j.score||0,statut:j.status||''});
+      });
+    });
+    // Jalons du compte
+    if(compteSeul&&compteSeul!==cle)return;
+    var p=String(ac.passedAt||'').slice(0,10), c=String(ac.blownAt||'').slice(0,10), o2=String(ac.payoutAt||'').slice(0,10);
+    var ok=typeof milestoneOK==='function'?milestoneOK:function(){return true};
+    if(dans(p)&&ok(ac.passedAt)&&(KAL.portee==='tout'||KAL.portee==='challenge'||compteSeul))jr(p).val.push({cle:cle,nom:nomDe(cle)});
+    if(dans(c)&&ok(ac.blownAt))jr(c).cra.push({cle:cle,nom:nomDe(cle)});
+  });
+  // L'argent du registre (tous comptes, ou celui choisi)
+  var nomSeul=compteSeul?String(nomDe(compteSeul)).toLowerCase():'';
+  var garde=function(r){return KAL.portee==='tout'||(nomSeul&&String(r.account||'').trim().toLowerCase()===nomSeul)};
+  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v})});
+  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v,c:r.comment||''})});
+  return {J:J,data:data};
+}
+function kalRisk(data,iso){
+  var rec=data.risk&&data.risk.days&&data.risk.days[iso];if(!rec)return '';
+  if(rec.verdict)return rec.verdict;
+  try{var sc=riskScore(iso);return sc.total&&sc.done===sc.total?'ok':'none'}catch(_){return 'none'}
+}
+function kalNote(data,iso){return (data.calNotes&&data.calNotes[iso])||null}
+function kalMacro(iso){try{return typeof macroDe==='function'?(macroDe(iso)||[]):[]}catch(_){return []}}
+
+/* ─── La page ─── */
+function kalRendre(){
+  var host=document.getElementById('kal');
+  if(!host){
+    var v=document.getElementById('view-calendar');if(!v)return;
+    v.innerHTML='<div class="container"><div class="kal" id="kal" data-casse="non"></div></div>';
+    host=document.getElementById('kal');
+  }
+  var k=calKey(), data=getUserData()||{};
+  var tete='<header class="kal-tete"><div><div class="kal-sur">Trading</div><h1>Calendrier</h1>'
+    +'<p>'+(KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' jour par jour':'Ton P&L de trading jour par jour, et tout ce que la journée a laissé')+'</p></div>'
+    +'<div class="kal-nav">'
+      +'<button type="button" class="kal-rond" onclick="kalDecaler(-1)" aria-label="Précédent" data-tip="'+(KAL.vue==='annee'?'Année précédente':'Mois précédent')+'">'+kalIco('g')+'</button>'
+      +'<b class="kal-per">'+esc(KAL.vue==='annee'?k.slice(0,4):monthLabel(k))+'</b>'
+      +'<button type="button" class="kal-rond" onclick="kalDecaler(1)" aria-label="Suivant" data-tip="'+(KAL.vue==='annee'?'Année suivante':'Mois suivant')+'">'+kalIco('d')+'</button>'
+      +'<button type="button" class="kal-auj'+(k===todayISO().slice(0,7)?' on':'')+'" onclick="resetCal()">Aujourd\'hui</button>'
+      +'<div class="kal-seg" role="group" aria-label="Vue"><button type="button" class="'+(KAL.vue==='mois'?'on':'')+'" onclick="kalVue(\'mois\')">Mois</button><button type="button" class="'+(KAL.vue==='annee'?'on':'')+'" onclick="kalVue(\'annee\')">Année</button></div>'
+    +'</div></header>';
+  // Portée et couches
+  var A=data.accounts||{};
+  var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})})
+    .sort(function(x,y){return String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
+  var portees=[['tout','Tous les comptes'],['challenge','Challenges'],['funded','Financés'],['live','Live']];
+  var choixCompte='<select class="kal-compte" onchange="kalPortee(this.value||\'tout\')" aria-label="Un compte"><option value="">Un compte…</option>'
+    +cles.map(function(c){return '<option value="c:'+esc(c)+'"'+(KAL.portee==='c:'+c?' selected':'')+'>'+esc(nomCompte(A[c]))+'</option>'}).join('')+'</select>';
+  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Risk','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
+  var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
+      return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
+    +'<div class="kal-couches" role="group" aria-label="Ce que montrent les cases">'+couches.map(function(c){
+      return '<button type="button" class="'+(KAL.couches[c[0]]?'on':'')+'" aria-pressed="'+!!KAL.couches[c[0]]+'" onclick="kalCouche(\''+c[0]+'\')">'+kalIco(c[2])+c[1]+'</button>'}).join('')+'</div></div>';
+  host.innerHTML=tete+barre+(KAL.vue==='annee'?kalAnneeHTML(k.slice(0,4)):kalMoisHTML(k));
+  if(KAL.sel)kalPanneau(KAL.sel,true);
+}
+
+function kalMoisHTML(k){
+  var y=+k.slice(0,4), m=+k.slice(5,7);
+  var first=new Date(y,m-1,1), last=new Date(y,m,0);
+  var start=new Date(first);start.setDate(start.getDate()-((first.getDay()+6)%7));
+  var fin=new Date(last);fin.setDate(fin.getDate()+(6-((last.getDay()+6)%7)));
+  var R=kalJours(isoDay(start),isoDay(fin)), J=R.J, data=R.data;
+  var dansMois=function(iso){return iso.slice(0,7)===k};
+  // Statistiques du mois
+  var jm=Object.keys(J).filter(dansMois).map(function(i){return J[i]});
+  var trad=jm.filter(function(o){return o.n>0}).sort(function(a,b){return a.iso.localeCompare(b.iso)});
+  var pl=trad.reduce(function(s,o){return s+o.pl},0), verts=trad.filter(function(o){return o.pl>0}).length, rouges=trad.filter(function(o){return o.pl<0}).length;
+  var best=trad.reduce(function(b,o){return !b||o.pl>b.pl?o:b},null), pire=trad.reduce(function(b,o){return !b||o.pl<b.pl?o:b},null);
+  var serie=0,bestSerie=0,cur=0;trad.forEach(function(o){if(o.pl>0){cur++;bestSerie=Math.max(bestSerie,cur)}else cur=0});serie=cur;
+  var pay=jm.reduce(function(s,o){return s+o.pay},0), dep=jm.reduce(function(s,o){return s+o.dep},0);
+  var nVal=jm.reduce(function(s,o){return s+o.val.length},0), nCra=jm.reduce(function(s,o){return s+o.cra.length},0);
+  var trades=trad.reduce(function(s,o){return s+o.trades},0), gagn=trad.reduce(function(s,o){return s+o.gagnants},0);
+  var pv=trad.length?Math.round(verts/trad.length*100):0;
+  var anneau='<svg class="kal-anneau" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'+(pv?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+pv+' '+(100-pv)+'" stroke-dashoffset="25"/>':'')+'</svg>';
+  var kpis='<section class="kal-kpis">'
+    +'<div class="kal-k vedette '+(pl>=0?'pos':'neg')+'"><span>P&L de trading</span><b>'+kalM(pl)+'</b><em>'+(trad.length?cpPlur(trad.length,'jour tradé','jours tradés')+' · moy. '+kalM(pl/trad.length):'Aucune séance ce mois-ci')+'</em></div>'
+    +'<div class="kal-k"><span>Jours gagnants</span><div class="kal-k-a">'+anneau+'<b>'+(trad.length?pv+' %':'—')+'</b></div><em><i class="v">'+verts+' verts</i> · <i class="r">'+rouges+' rouges</i>'+(trades?' · '+cpPlur(trades,'trade')+(trades?' · '+Math.round(gagn/trades*100)+' % gagnants':''):'')+'</em></div>'
+    +'<div class="kal-k"><span>Meilleur · pire jour</span><b class="duo"><i class="v" onclick="'+(best?'kalPanneau(\''+best.iso+'\')':'')+'">'+(best?kalM(best.pl):'—')+'</i><i class="r" onclick="'+(pire?'kalPanneau(\''+pire.iso+'\')':'')+'">'+(pire?kalM(pire.pl):'—')+'</i></b><em>'+(best?'le '+new Date(best.iso+'T00:00:00').getDate()+' · ':'')+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</em></div>'
+    +'<div class="kal-k"><span>Série verte</span><b>'+kalIco('flamme')+serie+'</b><em>record du mois : '+bestSerie+' jour'+(bestSerie>1?'s':'')+'</em></div>'
+    +(KAL.couches.argent?'<div class="kal-k"><span>Argent réel</span><b class="'+(pay-dep>=0?'v':'r')+'">'+kalM(pay-dep)+'</b><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
+    +(KAL.couches.jalons?'<div class="kal-k"><span>Jalons</span><b class="jal"><i class="v">'+kalIco('ok')+nVal+'</i><i class="r">'+kalIco('x')+nCra+'</i></b><em>validés · cramés</em></div>':'')
+    +'</section>';
+  // La grille
+  var mx=Math.max(1,...Object.keys(J).map(function(i){return Math.abs(J[i].pl)}));
+  var auj=todayISO(), h='<div class="kal-tete-g"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span><span class="sem">Semaine</span></div>';
+  var c=new Date(start), ligne=0;
+  while(c<=fin){
+    var cases='', sp=0, sn=0, sv=0, wk=isoDay(c);
+    for(var i=0;i<7;i++){
+      var iso=isoDay(c), o=J[iso]||null, hors=!dansMois(iso);
+      var it=o&&o.n?Math.min(1,Math.abs(o.pl)/mx):0;
+      if(o&&o.n&&!hors){sp+=o.pl;sn++;if(o.pl>0)sv++}
+      var risk=KAL.couches.risk?kalRisk(data,iso):'', note=KAL.couches.notes?kalNote(data,iso):null, mac=KAL.couches.macro?kalMacro(iso):[];
+      var ic='';
+      if(o&&KAL.couches.argent&&o.pay)ic+='<i class="kal-pay" data-tip="Payout '+esc(kalM(o.pay))+'">'+kalIco('usd')+kalM(o.pay,true).replace('+','')+'</i>';
+      if(o&&KAL.couches.argent&&o.dep)ic+='<i class="kal-dep" data-tip="Dépenses '+esc(kalM(-o.dep))+'">−'+kalM(o.dep,true).replace('+','')+'</i>';
+      if(o&&KAL.couches.jalons&&o.val.length)ic+='<i class="kal-val" data-tip="'+esc(o.val.map(function(x){return x.nom}).join(', '))+' validé'+(o.val.length>1?'s':'')+'">'+kalIco('ok')+(o.val.length>1?o.val.length:'')+'</i>';
+      if(o&&KAL.couches.jalons&&o.cra.length)ic+='<i class="kal-cra" data-tip="'+esc(o.cra.map(function(x){return x.nom}).join(', '))+' cramé'+(o.cra.length>1?'s':'')+'">'+kalIco('x')+(o.cra.length>1?o.cra.length:'')+'</i>';
+      if(note&&(note.txt||note.tag))ic+='<i class="kal-not" data-tip="'+esc((note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]+(note.txt?' — ':''):'')+String(note.txt||'').slice(0,80))+'">'+kalIco('note')+'</i>';
+      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>=0?' pos':' neg'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+'" style="--i:'+it.toFixed(3)+'" onclick="kalPanneau(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
+        +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'
+          +(risk?'<i class="kal-risk '+risk+'" data-tip="Risk Management : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
+          +(mac.length?'<span class="kal-mac">'+mac.map(function(x){return '<em>'+esc(x)+'</em>'}).join('')+'</span>':'')+'</span>'
+        +(o&&o.n?'<b class="kal-j-pl">'+kalM(o.pl,true)+'</b><span class="kal-j-s">'+(o.trades?cpPlur(o.trades,'trade')+(o.trades?' · '+Math.round(o.gagnants/o.trades*100)+' %':''):cpPlur(o.n,'séance'))+'</span>':'')
+        +(ic?'<span class="kal-j-ic">'+ic+'</span>':'')
+        +'</button>';
+      c.setDate(c.getDate()+1);
+    }
+    h+='<div class="kal-ligne" style="--l:'+(ligne++)+'">'+cases
+      +'<button type="button" class="kal-sem'+(sn?(sp>=0?' pos':' neg'):'')+'" onclick="jumpWeek(\''+wk+'\')" data-tip="Voir les objectifs de cette semaine"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?kalM(sp,true):'—')+'</b><em>'+(sn?sn+' j · '+sv+' vert'+(sv>1?'s':''):'')+'</em></button></div>';
+  }
+  return kpis+'<section class="kal-grille">'+h+'</section>'
+    +'<p class="kal-leg"><span><i class="pos"></i>Jour gagnant</span><span><i class="neg"></i>Jour perdant</span><span>Plus la case est vive, plus le jour pèse dans le mois.</span><span>'+kalIco('flamme')+'Annonces : CPI, PPI, NFP, FOMC</span></p>';
+}
+
+function kalAnneeHTML(an){
+  var R=kalJours(an+'-01-01',an+'-12-31'), J=R.J;
+  var mx=Math.max(1,...Object.keys(J).map(function(i){return Math.abs(J[i].pl)}));
+  var tot=0,nj=0,nv=0,parMois=[];
+  var mois=[];for(var m=1;m<=12;m++){
+    var k=an+'-'+String(m).padStart(2,'0'), y=+an;
+    var first=new Date(y,m-1,1), nb=new Date(y,m,0).getDate(), dec=(first.getDay()+6)%7;
+    var cases='', mp=0, mn=0;
+    for(var b=0;b<dec;b++)cases+='<i class="v"></i>';
+    for(var d=1;d<=nb;d++){
+      var iso=k+'-'+String(d).padStart(2,'0'), o=J[iso];
+      var it=o&&o.n?Math.min(1,Math.abs(o.pl)/mx):0;
+      if(o&&o.n){mp+=o.pl;mn++;if(o.pl>0)nv++}
+      cases+='<i class="'+(o&&o.n?(o.pl>=0?'pos':'neg'):'')+(iso===todayISO()?' auj':'')+'" style="--i:'+it.toFixed(3)+'"'+(o&&o.n?' data-tip="'+esc(d+' '+monthLabel(k).split(' ')[0].toLowerCase()+' : '+kalM(o.pl))+'"':'')+'></i>';
+    }
+    tot+=mp;nj+=mn;if(mn)parMois.push({k:k,pl:mp,n:mn});
+    mois.push('<button type="button" class="kal-mo" onclick="kalAllerMois(\''+k+'\')"><span class="kal-mo-h"><b>'+esc(monthLabel(k).split(' ')[0])+'</b><em class="'+(mn?(mp>=0?'v':'r'):'')+'">'+(mn?kalM(mp,true):'—')+'</em></span>'
+      +'<span class="kal-mo-j"><u>L</u><u>M</u><u>M</u><u>J</u><u>V</u><u>S</u><u>D</u></span><span class="kal-mo-g">'+cases+'</span>'
+      +'<span class="kal-mo-p">'+(mn?cpPlur(mn,'jour tradé','jours tradés'):'Aucune séance')+'</span></button>');
+  }
+  var bm=parMois.reduce(function(b,o){return !b||o.pl>b.pl?o:b},null), pm=parMois.reduce(function(b,o){return !b||o.pl<b.pl?o:b},null);
+  var mv=parMois.filter(function(o){return o.pl>0}).length;
+  var nomM=function(o){return o?monthLabel(o.k).split(' ')[0]:''};
+  return '<section class="kal-kpis an"><div class="kal-k vedette '+(tot>=0?'pos':'neg')+'"><span>P&L de trading '+an+'</span><b>'+kalM(tot)+'</b><em>'+cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':'')+'</em></div>'
+    +'<div class="kal-k"><span>Meilleur mois</span><b class="v">'+(bm?kalM(bm.pl):'—')+'</b><em>'+esc(nomM(bm))+'</em></div>'
+    +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
+    +'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div></section>'
+    +'<section class="kal-annee">'+mois.join('')+'</section>';
+}
+
+/* ─── Les gestes ─── */
+function kalDecaler(d){
+  if(KAL.vue==='annee'){var y=+calKey().slice(0,4)+d;calMonth=y+calKey().slice(4);kalRendre();return}
+  shiftCal(d);
+}
+function kalVue(v){KAL.vue=v;kalSauver();kalRendre()}
+function kalAllerMois(k){calMonth=k;KAL.vue='mois';kalSauver();kalRendre();if(typeof renderHomeCal==='function')renderHomeCal()}
+function kalPortee(p){KAL.portee=p;kalSauver();kalRendre()}
+function kalCouche(k){KAL.couches[k]=!KAL.couches[k];kalSauver();kalRendre()}
+
+/* ─── Le panneau du jour ─── */
+function kalPanneau(iso,garder){
+  KAL.sel=iso;
+  var p=document.getElementById('kal-p');
+  if(!p){p=document.createElement('aside');p.id='kal-p';p.className='kal-p';p.setAttribute('data-casse','non');p.setAttribute('role','dialog');p.setAttribute('aria-label','La journée');document.body.appendChild(p)}
+  var R=kalJours(iso,iso), o=R.J[iso]||{pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[]}, data=R.data;
+  var dt=new Date(iso+'T00:00:00'), note=kalNote(data,iso)||{}, risk=kalRisk(data,iso), mac=kalMacro(iso);
+  var sec=function(t,c){return c?'<section class="kal-p-s"><h4>'+t+'</h4>'+c+'</section>':''};
+  var se=o.comptes.sort(function(a,b){return b.pl-a.pl}).map(function(s){
+    return '<button type="button" class="kal-p-c" onclick="kalOuvrirCompte(\''+esc(s.cle)+'\')" data-tip="Ouvrir la fiche du compte">'+(fLogo(s.firme)||'<span class="jd-flogo vide"></span>')
+      +'<span class="t"><b>'+esc(s.nom)+'</b><small>'+(s.ph==='challenge'?'Challenge':s.live?'Live':'Financé')+' · séance '+s.seance+(s.trades?' · '+cpPlur(s.trades,'trade')+' · '+Math.round(s.gagnants/s.trades*100)+' %':'')+(s.note10?' · note '+s.note10+'/10':'')+'</small>'
+      +(s.note?'<i>'+esc(String(s.note).slice(0,140))+'</i>':'')+'</span><em class="'+(s.pl>=0?'v':'r')+'">'+kalM(s.pl)+'</em></button>';
+  }).join('');
+  var arg=o.payL.map(function(x){return '<div class="kal-p-l v">'+(fLogo(x.f,'sm')||'')+'<span>Payout · '+esc(x.q)+'</span><b>'+kalM(x.v)+'</b></div>'}).join('')
+    +o.depL.map(function(x){return '<div class="kal-p-l r">'+(fLogo(x.f,'sm')||'')+'<span>'+esc(x.c||'Dépense')+' · '+esc(x.q)+'</span><b>'+kalM(-x.v)+'</b></div>'}).join('');
+  var jal=o.val.map(function(x){return '<button type="button" class="kal-p-jal v" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')">'+kalIco('ok')+esc(x.nom)+'<small>challenge validé</small></button>'}).join('')
+    +o.cra.map(function(x){return '<button type="button" class="kal-p-jal r" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')">'+kalIco('x')+esc(x.nom)+'<small>compte cramé</small></button>'}).join('');
+  var rk='<div class="kal-p-risk">'+(risk?'<i class="kal-risk '+risk+'"></i><b>'+(risk==='ok'?'Journée respectée':risk==='ko'?'Non respectée':risk==='mid'?'Partielle':'Journée ouverte')+'</b>':'<span>Aucune journée de Risk Management</span>')
+    +'<button type="button" class="kal-mini" onclick="kalVersRisk(\''+iso+'\')">'+(risk?'Ouvrir':'Créer la journée')+'</button></div>';
+  var tags='<div class="kal-p-tags">'+KAL_TAGS.map(function(t){return '<button type="button" class="'+(note.tag===t[0]?'on ':'')+'t-'+t[0]+'" onclick="kalTag(\''+iso+'\',\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>';
+  p.innerHTML='<header class="kal-p-h"><div><span class="kal-sur">'+(iso===todayISO()?'Aujourd\'hui':dt.toLocaleDateString('fr-FR',{weekday:'long'}))+'</span>'
+      +'<h3>'+esc(dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+'</h3>'
+      +(mac.length?'<div class="kal-mac grand">'+mac.map(function(x){var T=(typeof MACRO_TYPES!=='undefined'?MACRO_TYPES:[]).find(function(m){return m.id===x});return '<em data-tip="'+esc(T?T.sub:'')+'">'+esc(x)+'</em>'}).join('')+'</div>':'')+'</div>'
+    +'<div class="kal-p-nav"><button type="button" class="kal-rond" onclick="kalPanneauDecaler(-1)" aria-label="Jour précédent" data-tip="Jour précédent (←)">'+kalIco('g')+'</button><button type="button" class="kal-rond" onclick="kalPanneauDecaler(1)" aria-label="Jour suivant" data-tip="Jour suivant (→)">'+kalIco('d')+'</button>'
+      +'<button type="button" class="kal-rond" onclick="kalFermer()" aria-label="Fermer" data-tip="Fermer (Échap)">'+kalIco('x')+'</button></div></header>'
+    +'<div class="kal-p-corps">'
+    +'<div class="kal-p-net '+(o.n?(o.pl>=0?'pos':'neg'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
+    +sec('Séances <i>'+o.comptes.length+'</i>',se)
+    +sec('Argent',arg)
+    +sec('Jalons',jal)
+    +'<section class="kal-p-s"><h4>Risk Management</h4>'+rk+'</section>'
+    +'<section class="kal-p-s"><h4>Note du jour</h4>'+tags+'<textarea class="kal-p-note" rows="4" placeholder="Ce que tu retiens de la journée, ton état d\'esprit, les news…" oninput="kalNoteSaisie(\''+iso+'\',this.value)">'+esc(note.txt||'')+'</textarea></section>'
+    +'<section class="kal-p-s"><h4>Ajouter à ce jour</h4><div class="kal-p-aj">'
+      +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'dep\')">'+kalIco('plus')+'Dépense</button>'
+      +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'pay\')">'+kalIco('plus')+'Payout</button></div></section>'
+    +'</div>';
+  p.classList.add('on');
+  document.querySelectorAll('#kal .kal-j.sel').forEach(function(b){b.classList.remove('sel')});
+  var b=document.querySelector('#kal .kal-j[onclick="kalPanneau(\''+iso+'\')"]');if(b)b.classList.add('sel');
+  if(!garder)setTimeout(function(){var x=p.querySelector('.kal-p-nav .kal-rond:last-child');if(x&&matchMedia('(pointer:fine)').matches)try{x.focus({preventScroll:true})}catch(_){}},30);
+}
+function kalFermer(){KAL.sel=null;var p=document.getElementById('kal-p');if(p)p.classList.remove('on');document.querySelectorAll('#kal .kal-j.sel').forEach(function(b){b.classList.remove('sel')})}
+function kalPanneauDecaler(d){
+  if(!KAL.sel)return;
+  var t=new Date(KAL.sel+'T00:00:00');t.setDate(t.getDate()+d);var iso=isoDay(t);
+  if(iso.slice(0,7)!==calKey()&&KAL.vue==='mois'){calMonth=iso.slice(0,7);KAL.sel=iso;kalRendre();if(typeof renderHomeCal==='function')renderHomeCal()}
+  kalPanneau(iso,true);
+}
+function kalOuvrirCompte(cle){if(typeof openAccountPage==='function')openAccountPage(cle)}
+function kalVersRisk(iso){
+  if(typeof jourVersRisk!=='function')return;
+  jourOuvert=iso;kalFermer();jourVersRisk();
+}
+function kalAjout(iso,mode){
+  if(typeof cpaOuvrir!=='function')return;
+  if(!CPA.f)CPA.f=cpaFormVide();
+  if(!CPA.p)CPA.p={firme:'',compte:'',date:iso,brut:'',recu:'',note:''};
+  CPA.f.date=iso;CPA.p.date=iso;
+  cpaOuvrir('rapide','g',mode);
+}
+function kalNotes(){var d=getUserData();if(!d.calNotes||typeof d.calNotes!=='object')d.calNotes={};return d}
+var kalNoteT=0;
+function kalNoteSaisie(iso,v){
+  var d=kalNotes(), n=d.calNotes[iso]||{};
+  n.txt=v;
+  if(!n.txt&&!n.tag)delete d.calNotes[iso];else d.calNotes[iso]=n;
+  clearTimeout(kalNoteT);
+  kalNoteT=setTimeout(function(){saveUserData(d);kalMajCase(iso)},500);
+}
+function kalTag(iso,t){
+  var d=kalNotes(), n=d.calNotes[iso]||{};
+  n.tag=n.tag===t?'':t;
+  if(!n.txt&&!n.tag)delete d.calNotes[iso];else d.calNotes[iso]=n;
+  saveUserData(d);kalRendre();
+}
+/* Une note tapée met à jour sa case sans redessiner le panneau (le curseur reste). */
+function kalMajCase(iso){
+  var p=document.getElementById('kal-p'), t=p&&p.querySelector('textarea'), pos=t&&t.selectionStart;
+  var foc=t&&document.activeElement===t;
+  kalRendre();
+  if(foc){var t2=document.querySelector('#kal-p textarea');if(t2){t2.focus({preventScroll:true});try{t2.setSelectionRange(pos,pos)}catch(_){}}}
+}
+document.addEventListener('keydown',function(e){
+  if(typeof currentView==='undefined'||currentView!=='calendar')return;
+  var t=e.target, saisie=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+  if(e.key==='Escape'&&KAL.sel&&!document.querySelector('.cpa-ov.on,.jd-cal,.jd-cf-pop.on')){e.preventDefault();kalFermer();return}
+  if(saisie||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.cpa-ov.on,.modal-overlay.active'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();var d=e.key==='ArrowLeft'?-1:1;
+    if(KAL.sel)kalPanneauDecaler(d);else kalDecaler(d);
+  }
+});

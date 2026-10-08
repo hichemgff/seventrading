@@ -1,0 +1,225 @@
+/* ══════════════════════════════════════════════════════════════════
+   CALENDRIER (outils/calendrier/calendrier.js)
+   Verre de la maison, carte de chaleur turquoise / rouge (le couple des
+   graphiques, lisible en daltonisme), or pour aujourd'hui et la sélection.
+   ══════════════════════════════════════════════════════════════════ */
+.kal,.kal-p{--k-in:20,184,166;--k-out:229,72,77;--k-or:#D4AF37;--k-or-l:#F3DC8A;--k-mute:rgba(237,237,237,.56);--k-mute2:rgba(237,237,237,.38);
+  --k-verre:var(--lg-teinte,rgba(15,15,17,.66));--k-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  --k-filet:var(--lg-filet,rgba(255,255,255,.09));--k-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12));--k-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  color:#EDEDED;font-variant-numeric:tabular-nums}
+.kal *,.kal-p *{box-sizing:border-box}
+.kal svg,.kal-p svg{flex:0 0 auto}
+.kal-sur{font-size:12px;font-weight:500;color:var(--k-or);margin-bottom:6px;text-transform:capitalize}
+
+/* En-tête */
+.kal-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 16px}
+.kal-tete h1{margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:#fff}
+.kal-tete p{margin:6px 0 0;font-size:13px;color:var(--k-mute)}
+.kal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kal-per{min-width:150px;text-align:center;font-size:16px;font-weight:600;color:#fff}
+.kal-rond{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;color:#eee;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s}
+.kal-rond svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kal-rond:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.kal-auj{height:38px;padding:0 15px;border-radius:999px;cursor:pointer;font:500 13px/1 inherit;font-family:inherit;color:var(--k-mute);background:transparent;border:1px solid rgba(255,255,255,.1)}
+.kal-auj:hover{color:#fff}
+.kal-auj.on{color:var(--k-or-l);border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.08)}
+.kal-seg,.kal-portee,.kal-couches{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.kal-seg button,.kal-portee button,.kal-couches button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;
+  color:var(--k-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.kal-seg button:hover,.kal-portee button:hover,.kal-couches button:hover{color:#fff}
+.kal-seg button.on,.kal-portee button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
+.kal-couches button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kal-couches button.on{color:var(--k-or-l);background:rgba(212,175,55,.1)}
+.kal-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.kal-portee{align-items:center}
+.kal-portee select.kal-compte,.kal-portee .jd-sel{height:30px!important;min-width:150px;border-radius:999px!important;font-size:12.5px!important;padding:0 30px 0 12px!important;
+  background-color:transparent!important;border:1px solid transparent!important;color:var(--k-mute)!important}
+
+/* Chiffres du mois */
+.kal-kpis{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.kal-kpis.an{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
+.kal-k{display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:20px;min-width:0;
+  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre)}
+.kal-k>span{font-size:12px;font-weight:500;color:var(--k-mute)}
+.kal-k>b{display:flex;align-items:center;gap:6px;font-size:24px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.kal-k>b svg{width:20px;height:20px;fill:none;stroke:var(--k-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kal-k>em{font-style:normal;font-size:11.5px;color:var(--k-mute);line-height:1.4}
+.kal-k i.v,.kal-k b.v,.kal-k em i.v{color:#5eead4;font-style:normal}
+.kal-k i.r,.kal-k b.r,.kal-k em i.r{color:#ff9b9e;font-style:normal}
+.kal-k b.duo{gap:12px;font-size:19px}
+.kal-k b.duo i{cursor:pointer}
+.kal-k b.jal{gap:14px;font-size:21px}
+.kal-k b.jal i{display:inline-flex;align-items:center;gap:4px}
+.kal-k b.jal svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4}
+.kal-k.vedette{position:relative;overflow:hidden}
+.kal-k.vedette>b{font-size:32px}
+.kal-k.vedette.pos>b{background:linear-gradient(180deg,#fff 10%,#99f6e4 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kal-k.vedette.neg>b{background:linear-gradient(180deg,#fff 10%,#ffb3b5 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kal-k.vedette::before{content:'';position:absolute;inset:-50% -30% auto auto;width:80%;height:160%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--k-in),.16),transparent 70%)}
+.kal-k.vedette.neg::before{background:radial-gradient(closest-side,rgba(var(--k-out),.16),transparent 70%)}
+.kal-k-a{display:flex;align-items:center;gap:10px}
+.kal-k-a b{font-size:22px;font-weight:600;color:#fff}
+.kal-anneau{width:40px;height:40px}
+.kal-anneau circle{fill:none;stroke-width:4}
+.kal-anneau .f{stroke:rgba(var(--k-out),.35)}
+.kal-anneau .v{stroke:rgb(var(--k-in));stroke-linecap:round}
+
+/* La grille du mois */
+.kal-grille{border-radius:24px;overflow:hidden;padding:8px;background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre)}
+.kal-tete-g,.kal-ligne{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 112px;gap:6px}
+.kal-tete-g{padding:6px 2px 8px}
+.kal-tete-g span{font-size:11.5px;font-weight:500;color:var(--k-mute2);text-align:center}
+.kal-ligne{margin:0 0 6px;animation:kal-monte .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--l)*40ms)}
+.kal-ligne:last-child{margin:0}
+@keyframes kal-monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kal-j{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:3px;min-height:104px;padding:9px 10px 8px;border-radius:14px;cursor:pointer;min-width:0;
+  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
+.kal-j:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16);box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+.kal-j:focus-visible{outline:2px solid var(--k-or);outline-offset:2px}
+.kal-j.pos{background:linear-gradient(160deg,rgba(var(--k-in),calc(.07 + var(--i)*.34)),rgba(var(--k-in),calc(.03 + var(--i)*.14)));border-color:rgba(var(--k-in),calc(.16 + var(--i)*.4))}
+.kal-j.neg{background:linear-gradient(160deg,rgba(var(--k-out),calc(.07 + var(--i)*.34)),rgba(var(--k-out),calc(.03 + var(--i)*.14)));border-color:rgba(var(--k-out),calc(.16 + var(--i)*.4))}
+.kal-j.hors{opacity:.32}
+.kal-j.auj{box-shadow:inset 0 0 0 1.5px var(--k-or),0 0 24px -10px rgba(212,175,55,.8)}
+.kal-j.sel{box-shadow:inset 0 0 0 2px var(--k-or-l),0 0 30px -8px rgba(212,175,55,.9);transform:translateY(-2px)}
+.kal-j.t-repos::after,.kal-j.t-off::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px)}
+.kal-j.t-news{border-style:dashed}
+.kal-j-h{display:flex;align-items:center;gap:5px;min-width:0}
+.kal-j-n{font-size:12.5px;font-weight:600;color:#ddd}
+.kal-j.auj .kal-j-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
+.kal-mac{display:inline-flex;gap:3px;margin-left:auto;min-width:0;overflow:hidden}
+.kal-mac em{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:2px 5px;border-radius:5px;color:#F3DC8A;background:rgba(212,175,55,.14);box-shadow:inset 0 0 0 1px rgba(212,175,55,.3)}
+.kal-mac.grand em{font-size:11px;padding:3px 8px;border-radius:999px}
+.kal-risk{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:rgba(255,255,255,.3)}
+.kal-risk.ok{background:#2fcb6e;box-shadow:0 0 8px rgba(47,203,110,.7)}
+.kal-risk.mid{background:#E9C75F;box-shadow:0 0 8px rgba(233,199,95,.6)}
+.kal-risk.ko{background:#F2555A;box-shadow:0 0 8px rgba(242,85,90,.7)}
+.kal-j-pl{margin-top:auto;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.kal-j.pos .kal-j-pl{color:#b9fbef}
+.kal-j.neg .kal-j-pl{color:#ffc4c6}
+.kal-j-s{font-size:10.5px;color:rgba(237,237,237,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kal-j-ic{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.kal-j-ic i{display:inline-flex;align-items:center;gap:2px;height:17px;padding:0 5px;border-radius:999px;font-style:normal;font-size:10px;font-weight:600}
+.kal-j-ic i svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kal-pay{color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
+.kal-dep{color:#ffb3b5;background:rgba(229,72,77,.16)}
+.kal-val{color:#99f6e4;background:rgba(20,184,166,.18)}
+.kal-cra{color:#ffb3b5;background:rgba(229,72,77,.18)}
+.kal-not{color:#ddd;background:rgba(255,255,255,.1)}
+.kal-j:not(.pos):not(.neg) .kal-j-ic{margin-top:auto}
+.kal-sem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:9px 12px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:border-color .2s,transform .2s}
+.kal-sem:hover{border-color:rgba(212,175,55,.45);transform:translateY(-2px)}
+.kal-sem span{font-size:11px;color:var(--k-mute2)}
+.kal-sem b{font-size:16px;font-weight:650;letter-spacing:-.02em;color:#ddd}
+.kal-sem.pos b{color:#5eead4}.kal-sem.neg b{color:#ff9b9e}
+.kal-sem em{font-style:normal;font-size:10.5px;color:var(--k-mute)}
+.kal-leg{display:flex;flex-wrap:wrap;gap:16px;margin:12px 4px 30px;font-size:11.5px;color:var(--k-mute2)}
+.kal-leg span{display:inline-flex;align-items:center;gap:6px}
+.kal-leg i{width:12px;height:12px;border-radius:4px}
+.kal-leg i.pos{background:rgba(var(--k-in),.5)}.kal-leg i.neg{background:rgba(var(--k-out),.5)}
+.kal-leg svg{width:13px;height:13px;fill:none;stroke:var(--k-or);stroke-width:1.8}
+
+/* L'année */
+.kal-annee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 30px}
+.kal-mo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;min-width:0;
+  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre);transition:transform .25s,border-color .25s}
+.kal-mo:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.4)}
+.kal-mo-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kal-mo-h b{font-size:14px;color:#fff;font-weight:600}
+.kal-mo-h em{font-style:normal;font-size:13px;font-weight:600;color:var(--k-mute2)}
+.kal-mo-h em.v{color:#5eead4}.kal-mo-h em.r{color:#ff9b9e}
+.kal-mo-j,.kal-mo-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.kal-mo-j u{text-decoration:none;font-size:9px;text-align:center;color:var(--k-mute2)}
+.kal-mo-g i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05)}
+.kal-mo-g i.v{background:transparent}
+.kal-mo-g i.pos{background:rgba(var(--k-in),calc(.25 + var(--i)*.7))}
+.kal-mo-g i.neg{background:rgba(var(--k-out),calc(.25 + var(--i)*.7))}
+.kal-mo-g i.auj{box-shadow:0 0 0 1.5px var(--k-or)}
+.kal-mo-p{font-size:11px;color:var(--k-mute2)}
+
+/* Le panneau du jour */
+.kal-p{position:fixed;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 12px);right:12px;bottom:12px;z-index:1500;width:min(420px,calc(100vw - 24px));display:flex;flex-direction:column;
+  border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 30%),rgba(15,15,18,.94);
+  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 70px -20px rgba(0,0,0,.95);transform:translateX(calc(100% + 24px));opacity:0;
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+.kal-p.on{transform:none;opacity:1;pointer-events:auto}
+.kal-p-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.kal-p-h h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:#fff}
+.kal-p-h .kal-mac{margin:8px 0 0}
+.kal-p-nav{display:flex;gap:6px}
+.kal-p-nav .kal-rond{width:34px;height:34px}
+.kal-p-corps{flex:1 1 auto;overflow:auto;padding:14px 18px 20px}
+.kal-p-net{display:grid;gap:3px;padding:14px 16px;border-radius:16px;margin:0 0 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.kal-p-net span{font-size:12px;color:var(--k-mute)}
+.kal-p-net b{font-size:30px;font-weight:600;letter-spacing:-.03em;color:#fff}
+.kal-p-net.pos{background:rgba(var(--k-in),.1);border-color:rgba(var(--k-in),.3)}.kal-p-net.pos b{color:#99f6e4}
+.kal-p-net.neg{background:rgba(var(--k-out),.1);border-color:rgba(var(--k-out),.3)}.kal-p-net.neg b{color:#ffb3b5}
+.kal-p-net em{font-style:normal;font-size:12px;color:var(--k-mute)}
+.kal-p-s{margin:0 0 16px}
+.kal-p-s h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--k-mute);text-transform:none}
+.kal-p-s h4 i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08)}
+.kal-p-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 12px;margin:0 0 6px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
+.kal-p-c:hover{border-color:rgba(212,175,55,.4)}
+.kal-p-c .jd-flogo{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06)}
+.kal-p-c .t{flex:1;display:grid;gap:2px;min-width:0}
+.kal-p-c .t b{font-size:13px;color:#fff;font-weight:600}
+.kal-p-c .t small{font-size:11px;color:var(--k-mute)}
+.kal-p-c .t i{font-style:normal;font-size:11.5px;color:rgba(237,237,237,.72);line-height:1.4;margin-top:3px}
+.kal-p-c em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
+.kal-p-c em.v,.kal-p-l.v b{color:#5eead4}.kal-p-c em.r,.kal-p-l.r b{color:#ff9b9e}
+.kal-p-l{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12.5px}
+.kal-p-l:nth-child(odd){background:rgba(255,255,255,.03)}
+.kal-p-l span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
+.kal-p-jal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:0 0 6px;border-radius:12px;font-size:13px;font-weight:600}
+.kal-p-jal svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kal-p-jal small{margin-left:auto;font-size:11px;font-weight:400;opacity:.75}
+.kal-p-jal.v{color:#99f6e4;background:rgba(var(--k-in),.12)}.kal-p-jal.r{color:#ffb3b5;background:rgba(var(--k-out),.12)}
+.kal-p-risk{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);font-size:13px}
+.kal-p-risk span{color:var(--k-mute);font-size:12.5px}
+.kal-p-risk .kal-mini{margin-left:auto}
+.kal-mini{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;cursor:pointer;font:500 12.5px/1 inherit;font-family:inherit;color:#eee;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s}
+.kal-mini svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.kal-mini:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.45);color:var(--k-or-l)}
+.kal-p-aj{display:flex;gap:8px;flex-wrap:wrap}
+.kal-p-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.kal-p-tags button{height:28px;padding:0 11px;border-radius:999px;cursor:pointer;font:500 12px/1 inherit;font-family:inherit;color:var(--k-mute);background:transparent;border:1px solid rgba(255,255,255,.12)}
+.kal-p-tags button:hover{color:#fff}
+.kal-p-tags button.on{color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37);border-color:rgba(243,220,138,.7)}
+.kal-p textarea.kal-p-note{width:100%;min-height:96px;padding:11px 13px!important;border-radius:14px!important;resize:vertical;font:400 13px/1.5 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
+.kal-p textarea.kal-p-note:focus{border-color:rgba(212,175,55,.5)!important}
+
+@media (max-width:1280px){.kal-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kal-k.vedette{grid-row:span 1}}
+@media (max-width:1100px){.kal-annee{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .kal-tete h1{font-size:25px}
+  .kal-nav{width:100%}.kal-per{flex:1;min-width:0}
+  .kal-barre{flex-direction:column;align-items:stretch}
+  .kal-portee,.kal-couches{overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .kal-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kal-k.vedette{grid-column:1/-1}
+  .kal-k{padding:12px;border-radius:16px}.kal-k>b{font-size:19px}.kal-k.vedette>b{font-size:26px}
+  .kal-grille{padding:5px;border-radius:18px}
+  .kal-tete-g,.kal-ligne{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .kal-tete-g .sem{display:none}
+  .kal-sem{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;padding:5px 10px;border-radius:10px}
+  .kal-sem b{font-size:13px}.kal-sem em{margin-left:auto}
+  .kal-j{min-height:62px;padding:5px 4px 4px;border-radius:9px;gap:1px;align-items:center;text-align:center}
+  .kal-j-h{justify-content:center}.kal-mac,.kal-j-s{display:none}
+  .kal-j-n{font-size:11px}
+  .kal-j-pl{font-size:11px;margin-top:auto}
+  .kal-j-ic{justify-content:center;gap:2px}.kal-j-ic i{height:6px;width:6px;padding:0;font-size:0;border-radius:50%}.kal-j-ic i svg{display:none}
+  .kal-annee{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kal-p{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:24px 24px 0 0;transform:translateY(100%)}
+}
+html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:none!important}
+.kal-per{white-space:nowrap}
+.kal-mini{white-space:nowrap}
+@media (max-width:760px){
+  .kal-per{flex:1 1 auto;min-width:118px;font-size:15px}
+  .kal-seg{flex:1 1 100%;justify-content:center}.kal-seg button{flex:1;justify-content:center}
+}

@@ -439,6 +439,23 @@ détail des dépenses et des payouts, justificatifs du coffre-fort, note. « Enr
 page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bilan.mjs`
 (PDF dans `shots/bilan.pdf`).
 
+### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
+
+La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
+`renderCalendar` ; `calRendre('hcal')` d'autrefois reste pour l'accueil). Centré sur le
+**P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes) en carte de
+chaleur turquoise / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
+(carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point du Risk
+Management ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC). Colonne **Semaine** (total, jours,
+verts ; clic = objectifs de la semaine). Chiffres du mois : P&L, jours gagnants (anneau), meilleur et
+pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, Financés, Live ou un compte ;
+**couches** (Argent, Jalons, Risk, Annonces, Notes) ; vue **Année** (12 mosaïques, meilleur / pire
+mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (séances par compte → fiche, argent,
+jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans
+`data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou
+jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). L'ancien bouton
+« Relief 3D » n'existe plus avec cette page. Test : `kal.mjs` (et 390 844).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -561,6 +578,7 @@ node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tab
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
+node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
