@@ -579,14 +579,18 @@ par jour de la semaine) ; **`data.risk.regles`** = une seule liste `{id, label, 
 jours (vide = tous)}`, reprise une fois des listes par jour de la semaine d'autrefois (`dscRegles`, ids
 gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un jour où il a été coché).
 **« Configurer »** (`dscCfgOuvrir(mode, sel, onglet)`) : la fenêtre de verre du centre d'ajout (classes
-`cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte** (pastilles des comptes actifs par phase,
-groupe linké d'un clic), onglets **Règles pour tous** / **Choix du compte** (par compte ; libellé, précision, jours L…D en or), **Horaires & contrats**
-(par défaut ou exception d'un jour ; plusieurs comptes reçoivent les mêmes réglages), **Bibliothèque**
+`cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte**. Onglets (choix de l'utilisateur) : **Règles**
+(la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D en or),
+les mêmes des deux côtés ; par compte, d'abord **Choix du compte** (pastilles des comptes actifs par phase, groupe
+linké d'un clic, « Continuer vers les règles » ; les autres onglets rappellent les comptes choisis `.dsc-pour`,
+« Changer ») et à la fin **Horaires & contrats** (par défaut ou exception d'un jour ; plusieurs comptes reçoivent
+les mêmes réglages). La bibliothèque **Règles**
 (`DSC_BIBLIO`, choix de l'utilisateur) : **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading »),
 **Horaires** (`DSC_SESSIONS`, heure de Paris : Session Européenne 09:00 → 15:30, Session US 15:30 → 22:00, Session
 Asian 00:00 → 09:00, avec la part des trades prise dans chacune — heures d'entrée des carnets ramenées à Paris),
-**Clip size** (`dscTrading` : clip habituel et plus gros clip des carnets, tailles déjà réglées, complétés de 1, 2, 3
-contrats) et **Routine** (seulement « Équation du risque remplie » et « Journal de trading rempli ») ; risque et
+**Clip size** : un réglage **− / +** (`dscClipHTML`, « Ajouter » / « Mettre à jour » / « Réglé » ; pour tous
+les comptes, une seule règle « N contrats au maximum », mise à jour sans doublon) avec dessous la répartition des
+trades par taille (un clic règle la valeur), le clip habituel, le plus gros pris et ce qui est déjà réglé (`dscTrading`) et **Routine** (seulement « Équation du risque remplie » et « Journal de trading rempli ») ; risque et
 exécution retirés. Par compte, un clic règle la fiche des comptes choisis ;
 pour tous les comptes, il devient une règle) ; à droite **la checklist du soir** pour le jour choisi ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).

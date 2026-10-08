@@ -287,7 +287,9 @@ function dscCopie(o){return JSON.parse(JSON.stringify(o))}
 function dscId(){return 'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
 function dscCfgOuvrir(mode,sel,ong){
   var R=riskData();
-  DSC.cfg={mode:mode==='compte'?'compte':'tous',ong:ong||'regles',sel:Array.isArray(sel)?sel.slice():[],jourPrev:dowDe(dscIso()),jourFiche:'',
+  var m=mode==='compte'?'compte':'tous', l=Array.isArray(sel)?sel.slice():[];
+  // « Règles » (la bibliothèque) s'ouvre par défaut ; par compte sans compte choisi : « Choix du compte ».
+  DSC.cfg={mode:m,ong:ong||(m==='compte'&&!l.length?'choix':'biblio'),sel:l,jourPrev:dowDe(dscIso()),jourFiche:'',
     B:{regles:dscCopie(dscRegles()),comptes:dscCopie(R.comptes||{})},sale:false};
   var ov=document.getElementById('dsc-cfg');
   if(!ov){
@@ -327,9 +329,11 @@ function dscCfgRegles(){
 }
 function dscCfgRendre(){
   var ov=document.getElementById('dsc-cfg'), C=DSC.cfg; if(!ov||!C)return;
-  var tabs=[['regles',C.mode==='tous'?'Règles pour tous':'Choix du compte','bouclier'],['biblio','Bibliothèque','livre']];
-  if(C.mode==='compte')tabs.splice(1,0,['fiche','Horaires & contrats','horloge']);
-  if(C.mode==='tous'&&C.ong==='fiche')C.ong='regles';
+  // Les onglets : « Règles » (la bibliothèque, par défaut) et « Mes règles » (les siennes) des deux côtés ;
+  // par compte, « Choix du compte » d'abord et « Horaires & contrats » ensuite.
+  var tabs=C.mode==='tous'?[['biblio','Règles','livre'],['regles','Mes règles','plume']]
+    :[['choix','Choix du compte','pile'],['biblio','Règles','livre'],['regles','Mes règles','plume'],['fiche','Horaires & contrats','horloge']];
+  if(!tabs.some(function(t){return t[0]===C.ong}))C.ong='biblio';
   var nR=dscCfgRegles().length;
   ov.innerHTML='<div class="cpa dsc-c" role="dialog" aria-modal="true" aria-label="Configurer mes règles de discipline">'
     +'<header class="cpa-h"><div><div class="cpa-sur">Discipline</div>'
@@ -341,18 +345,37 @@ function dscCfgRendre(){
     +'<button type="button" class="cpa-x" onclick="dscCfgFermer()" aria-label="Fermer">×</button></header>'
     +'<nav class="cpa-tabs" role="tablist">'+tabs.map(function(t){
       return '<button type="button" role="tab" aria-selected="'+(C.ong===t[0])+'" class="'+(C.ong===t[0]?'on':'')+'" onclick="dscCfgOnglet(\''+t[0]+'\')">'
-        +dscIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='regles'&&nR?'<em>'+nR+'</em>':'')+'</button>'}).join('')+'</nav>'
+        +dscIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='regles'&&nR?'<em>'+nR+'</em>':t[0]==='choix'&&C.sel.length?'<em>'+C.sel.length+'</em>':'')+'</button>'}).join('')+'</nav>'
     +'<div class="cpa-corps"><section class="cpa-g" data-slot="g"></section><aside class="cpa-lot dsc-ap" data-slot="ap"></aside></div></div>';
   dscCfgGauche(); dscCfgApercu();
 }
-function dscCfgMode(m){var C=DSC.cfg;C.mode=m;if(m==='tous'&&C.ong==='fiche')C.ong='regles';dscCfgRendre()}
+function dscCfgMode(m){
+  var C=DSC.cfg;C.mode=m;
+  if(m==='compte'&&!C.sel.length)C.ong='choix';
+  else if(m==='tous'&&(C.ong==='choix'||C.ong==='fiche'))C.ong='biblio';
+  dscCfgRendre();
+}
 function dscCfgOnglet(o){DSC.cfg.ong=o;dscCfgRendre()}
 function dscCfgGauche(){
   var h=document.querySelector('#dsc-cfg [data-slot=g]'), C=DSC.cfg; if(!h)return;
-  var haut=C.mode==='compte'?dscCfgComptesHTML():'';
-  var sansSel=C.mode==='compte'&&!C.sel.length;
-  var corps=sansSel?'<p class="dsc-c-aide">Choisis un ou plusieurs comptes ci-dessus : leurs règles, leurs fenêtres horaires et leur taille maximale s’affichent ici.</p>'
-    :C.ong==='biblio'?dscCfgBiblioHTML():C.ong==='fiche'?dscCfgFicheHTML():dscCfgReglesHTML();
+  if(C.mode==='compte'&&C.ong==='choix'){
+    h.innerHTML=dscCfgComptesHTML()
+      +(C.sel.length?'<div class="dsc-suite"><span>'+C.sel.length+(C.sel.length>1?' comptes choisis':' compte choisi')+' : choisis maintenant leurs règles.</span>'
+        +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgOnglet(\'biblio\')">Continuer vers les règles →</button></div>'
+        :'<p class="dsc-c-aide">Choisis un ou plusieurs comptes — ou un groupe linké d’un clic — puis leurs règles, leurs horaires et leur clip size dans les onglets suivants.</p>');
+    return;
+  }
+  var haut='', corps;
+  if(C.mode==='compte'){
+    if(!C.sel.length){
+      h.innerHTML='<div class="dsc-c-vide">'+dscIco('pile')+'<b>Choisis d’abord un compte</b><span>Les règles, les horaires et le clip size se règlent compte par compte, ou pour un groupe.</span>'
+        +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgOnglet(\'choix\')">Choix du compte</button></div>';
+      return;
+    }
+    haut='<div class="dsc-pour"><span>Pour</span>'+C.sel.map(function(n){return '<b>'+esc(dscNom(n))+'</b>'}).join('')
+      +'<button type="button" class="dsc-pour-x" onclick="dscCfgOnglet(\'choix\')">Changer</button></div>';
+  }
+  corps=C.ong==='biblio'?dscCfgBiblioHTML():C.ong==='fiche'?dscCfgFicheHTML():dscCfgReglesHTML();
   h.innerHTML=haut+corps;
 }
 function dscCfgComptesHTML(){
@@ -464,12 +487,12 @@ function dscCfgBiblioHTML(){
       var corps;
       if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],L.indexOf(p[0].toLowerCase())>=0,'dscCfgBiblio('+ci+','+pi+')')}).join('');
       else{
-        var T=C.tr;
-        corps=T.l.map(function(x,i){return x.type===cat[3]?carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag):''}).join('');
+        if(cat[3]==='c')corps=dscClipHTML();
+        else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('');
       }
       var src=cat[3]==='h'?'heure de Paris':cat[3]==='c'?C.tr.src:'';
       return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
-        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')+'</div><div class="dsc-bg">'+corps+'</div></div>';
+        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')+'</div>'+(cat[3]==='c'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
     }).join('');
 }
 function dscCfgBiblio(ci,pi){
@@ -479,10 +502,12 @@ function dscCfgBiblio(ci,pi){
 /* ── Horaires et clip size ──
    Horaires : les trois sessions, en heure de Paris, avec la part de tes
    trades que tu y prends (heures d'entrée des carnets ramenées à Paris).
-   Clip size : ton clip habituel et le plus gros que tu as pris (carnets),
-   ce qui est déjà réglé sur tes comptes, complétés de 1, 2, 3 contrats.
-   Par compte, un clic règle la fiche des comptes choisis (Horaires &
-   contrats) ; pour tous les comptes, il devient une règle. */
+   Clip size : un réglage − / + (dscClipHTML), avec dessous la répartition
+   de tes trades par taille, ton clip habituel, le plus gros pris, et ce
+   qui est déjà réglé sur tes comptes.
+   Par compte, appliquer règle la fiche des comptes choisis (Horaires &
+   contrats) ; pour tous les comptes, une règle « N contrats au maximum »
+   (mise à jour si elle existe déjà). */
 var DSC_SESSIONS=[
   ['Session Européenne','09:00','15:30','Francfort et Londres, jusqu’à l’ouverture de Wall Street.'],
   ['Session US','15:30','22:00','De l’ouverture à la clôture de Wall Street.'],
@@ -521,7 +546,7 @@ function dscTrading(){
     return {type:'h',de:S[1],a:S[2],titre:S[0],tag:S[1]+' → '+S[2],deja:deja,lab:lab,
       desc:S[3]+(n?' Tu y prends '+Math.round(dans/n*100)+' % de tes trades.':'')};
   });
-  // Les tailles : celles de tes trades, celles déjà réglées, puis 1, 2, 3 contrats.
+  // Les tailles : la répartition de tes trades, et ce qui est déjà réglé sur tes comptes.
   var regC={};
   cible.forEach(function(k){
     var F=C.B.comptes[k]; if(!F)return;
@@ -531,28 +556,61 @@ function dscTrading(){
   });
   var tot=Object.keys(qtes).reduce(function(s,q){return s+qtes[q]},0);
   var cl=Object.keys(qtes).map(Number).sort(function(a,b){return qtes[b]-qtes[a]||a-b});
-  var clips=[];
-  if(cl.length){
-    clips.push({q:cl[0],desc:'Ton clip habituel : '+Math.round(qtes[cl[0]]/tot*100)+' % de tes trades.',tag:'Tes trades'});
-    var mx=Math.max.apply(null,cl);
-    if(mx!==cl[0])clips.push({q:mx,desc:'Le plus gros clip que tu as pris : '+dscPlur(qtes[mx],'trade')+' à '+mx+' contrats.',tag:'Tes trades'});
-  }
-  Object.keys(regC).map(Number).forEach(function(q){
-    if(clips.some(function(c){return c.q===q}))return;
-    clips.push({q:q,desc:'Déjà réglé sur '+dscPlur(regC[q],'compte')+'.',tag:'Tes comptes'});
-  });
-  [1,2,3].forEach(function(q){
-    if(clips.length>=3||clips.some(function(c){return c.q===q}))return;
-    clips.push({q:q,desc:q===1?'Un seul contrat par trade.':q+' contrats par trade, au plus.',tag:''});
-  });
-  l=l.concat(clips.sort(function(a,b){return a.q-b.q}).map(function(c){
-    var lab=c.q+' contrat'+(c.q>1?'s':'')+' au maximum';
-    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return (Number((C.B.comptes[k]||{}).clip)||0)===c.q})
-      :L.indexOf(lab.toLowerCase())>=0;
-    return {type:'c',q:c.q,titre:lab,desc:c.desc,tag:c.tag,deja:deja,lab:lab};
-  }));
   var src=n?dscPlur(n,'trade')+' lus'+(C.mode==='compte'?' sur '+(C.sel.length>1?'ces comptes':'ce compte'):' dans tes carnets'):'pas encore de trades lus';
-  return {l:l,src:src};
+  return {l:l,src:src,clip:{qtes:qtes,tot:tot,cl:cl,mx:cl.length?Math.max.apply(null,cl):0,regC:regC}};
+}
+// La taille déjà appliquée : celle des comptes choisis (si elle est commune), ou la règle générale.
+var DSC_CLIP_RE=/^(\d+) contrats? au maximum$/i;
+function dscClipActuel(){
+  var C=DSC.cfg;
+  if(C.mode==='compte'){
+    var v=C.sel.map(function(k){return Number((C.B.comptes[k]||{}).clip)||0});
+    return v.length&&v.every(function(x){return x===v[0]})?v[0]:0;
+  }
+  var r=C.B.regles.find(function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())});
+  return r?Number(DSC_CLIP_RE.exec(String(r.label).trim())[1]):0;
+}
+function dscClipHTML(){
+  var C=DSC.cfg, S=C.tr.clip, act=dscClipActuel(), cle=C.mode+'|'+C.sel.join(',');
+  if(C.clipK!==cle||!(C.clipV>0)){C.clipK=cle;C.clipV=act||S.cl[0]||1}
+  var v=C.clipV, pl=function(q){return q+' contrat'+(q>1?'s':'')};
+  var btn=act&&act===v?'<button type="button" class="cp-btn sm dsc-clip-ok" disabled>'+dscIco('ok')+'Réglé</button>'
+    :'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgClipAppliquer()">'+dscIco(act?'ok':'plus')+(act?'Mettre à jour':'Ajouter')+'</button>';
+  var rep=S.tot?'<div class="dsc-clip-rep">'+Object.keys(S.qtes).map(Number).sort(function(a,b){return a-b}).map(function(q){
+      var p=Math.round(S.qtes[q]/S.tot*100);
+      return '<button type="button" class="dsc-cr'+(q===v?' on':'')+'" onclick="dscCfgClipVal('+q+')" data-tip="Régler sur '+pl(q)+'"><span>'+pl(q)+'</span><i><b style="width:'+Math.max(2,p)+'%"></b></i><em>'+p+' %</em></button>';
+    }).join('')+'</div>':'';
+  var dit=[];
+  if(S.tot){
+    dit.push('Ton clip habituel : <b>'+pl(S.cl[0])+'</b>, '+Math.round(S.qtes[S.cl[0]]/S.tot*100)+' % de tes trades.');
+    if(S.mx!==S.cl[0])dit.push('Le plus gros que tu as pris : <b>'+pl(S.mx)+'</b> ('+dscPlur(S.qtes[S.mx],'trade')+').');
+  }else dit.push('Pas encore de trades lus dans tes carnets : choisis ta taille.');
+  var rc=Object.keys(S.regC).map(Number).sort(function(a,b){return a-b});
+  if(rc.length)dit.push('Déjà réglé sur tes comptes : '+rc.map(function(q){return pl(q)+' ('+dscPlur(S.regC[q],'compte')+')'}).join(', ')+'.');
+  return '<div class="dsc-clip" id="dsc-clip">'
+    +'<div class="dsc-clip-r"><div class="cpa-qte"><button type="button" onclick="dscCfgClipPas(-1)" aria-label="Baisser le clip size">'+dscIco('moins')+'</button>'
+      +'<input type="number" min="1" max="99" inputmode="numeric" value="'+v+'" onchange="dscCfgClipVal(this.value)" aria-label="Clip size"/>'
+      +'<button type="button" onclick="dscCfgClipPas(1)" aria-label="Augmenter le clip size">'+dscIco('plus')+'</button></div>'
+      +'<div class="dsc-clip-t"><b>'+pl(v)+' au maximum</b><span>par trade, '+(C.mode==='compte'?'sur '+(C.sel.length>1?'ces '+C.sel.length+' comptes':'ce compte'):'sur tous tes comptes')+'</span></div>'+btn+'</div>'
+    +rep+'<p class="dsc-clip-s">'+dit.join(' ')+'</p></div>';
+}
+function dscClipMaj(){var e=document.getElementById('dsc-clip');if(e)e.outerHTML=dscClipHTML()}
+function dscCfgClipPas(p){var C=DSC.cfg;C.clipV=Math.max(1,Math.min(99,(C.clipV||1)+p));dscClipMaj()}
+function dscCfgClipVal(v){var C=DSC.cfg,n=parseInt(v,10);if(n>0)C.clipV=Math.min(99,n);dscClipMaj()}
+function dscCfgClipAppliquer(){
+  var C=DSC.cfg, v=C.clipV; if(!(v>0))return;
+  var lab=v+' contrat'+(v>1?'s':'')+' au maximum';
+  if(C.mode==='compte'){
+    if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
+    C.sel.forEach(function(k){dscFiche(k).clip=v});
+    dscCfgSale();dscCfgRendre();dscToast('Clip size réglé : '+lab);
+    return;
+  }
+  // Pour tous les comptes : une seule règle de taille, mise à jour si elle existe.
+  var r=C.B.regles.find(function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())});
+  if(r){r.label=lab;dscCfgSale()}
+  else if(!dscCfgNouvelle(lab,'Taille maximale par trade, sur tous mes comptes.'))return;
+  dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
 }
 function dscCfgTrading(i){
   var C=DSC.cfg, x=C.tr&&C.tr.l[i]; if(!x)return;
@@ -560,15 +618,13 @@ function dscCfgTrading(i){
     if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
     C.sel.forEach(function(k){
       var F=dscFiche(k);
-      if(x.type==='h'){if(!F.horaires.some(function(h){return h.de===x.de&&h.a===x.a}))F.horaires.push({de:x.de,a:x.a})}
-      else F.clip=x.q;
+      if(!F.horaires.some(function(h){return h.de===x.de&&h.a===x.a}))F.horaires.push({de:x.de,a:x.a});
     });
     dscCfgSale();dscCfgRendre();
-    dscToast(x.type==='h'?'Fenêtre ajoutée aux comptes':'Clip size réglé');
+    dscToast('Session ajoutée aux comptes');
     return;
   }
-  var desc=x.type==='h'?'Hors de cette session ('+x.de+' → '+x.a+', heure de Paris), je ne prends aucun trade.':'Taille maximale par trade, sur tous mes comptes.';
-  if(dscCfgNouvelle(x.lab,desc)){dscCfgRendre();dscToast('Règle ajoutée')}
+  if(dscCfgNouvelle(x.lab,'Hors de cette session ('+x.de+' → '+x.a+', heure de Paris), je ne prends aucun trade.')){dscCfgRendre();dscToast('Règle ajoutée')}
 }
 /* Horaires & contrats : la fiche des comptes choisis, par défaut ou pour un
    jour de la semaine (une exception). Plusieurs comptes choisis reçoivent
