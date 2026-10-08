@@ -11487,6 +11487,9 @@ html.cpa-bloque,html.cpa-bloque body{overflow:hidden!important}
 .cpa-tabs button.on{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .cpa-tabs button.on svg{color:var(--cp-or)}
 .cpa-tabs em{font-style:normal;font-size:11px;min-width:20px;height:19px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#1a1204;background:var(--cp-or)}
+/* L'en-tête et les onglets gardent leur hauteur : le rail d'onglets défile en largeur
+   (donc sans hauteur minimale) et s'écrasait quand la liste du dessous était longue. */
+.cpa-h,.cpa-tabs{flex:0 0 auto}
 .cpa-corps{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
 .cpa-g{overflow:auto;padding:20px 26px 24px;min-width:0}
 .cpa-lot{display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.18)}
