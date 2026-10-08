@@ -148,8 +148,10 @@ Propfirms (les prix viennent du comparateur).
   Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
 - **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
   comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
-  son carnet ; un CSV importé (depuis la page du groupe `view-lien` ou la fiche
-  d'un membre) va dans chacun (`tvImportValider`, `tvCtxDe`), la note et la note
+  son carnet ; un CSV importé **depuis la page du groupe** `view-lien` (`tvImp.lien`)
+  va dans chacun (`tvImportValider`, `tvCtxDe`) ; importé depuis la fiche d'un
+  membre (ou une de ses séances), il ne touche **que ce compte** (choix de
+  l'utilisateur ; l'aperçu le dit). Test : `lienfiche.mjs`. la note et la note
   sur 10 d'une journée datée se recopient (`lkRecopier`), la page du groupe
   trace une seule équity (somme par date). Un compte n'est que dans un groupe.
   L'assistant « + Ajouter compte » propose de lier les comptes créés
@@ -656,6 +658,7 @@ node sfreg.mjs           # réglages Comparer / story, recherche
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
+node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts

@@ -32470,8 +32470,10 @@ function tvImportRendre(garderChamp){
   if(!tvImp)return;
   const C=tvImpCtx();
   if(!C)return;
-  // Les comptes linkés à celui-ci reçoivent le même relevé.
-  const freres=lkFreres(C.nom,C.data,C.phase);
+  // Importé depuis la page du groupe, le relevé va dans chacun de ses comptes ;
+  // depuis la fiche d'un compte (ou une de ses séances), dans celui-là seul.
+  const freres=tvImp.lien?lkFreres(C.nom,C.data,C.phase):[];
+  const enGroupe=!tvImp.lien&&lkFreres(C.nom,C.data,C.phase).length>0;
   const dates=tvImp.tous.map(function(t){return t.date}).sort();
   const uniq=Object.keys(dates.reduce(function(o,d){o[d]=1;return o},{})).sort();
   setTxt('tv-imp-titre',tvImp.nom);
@@ -32480,7 +32482,8 @@ function tvImportRendre(garderChamp){
       +tvJourTxt(dates[0])+' au '+tvJourTxt(dates[dates.length-1])))
     +(tvImp.jour!=null?' · destination : séance '+(tvImp.jour+1):'')
     +(tvImp.fichiers&&tvImp.fichiers.length>1?' · '+tvImp.fichiers.length+' fichiers':'')
-    +(freres.length?' · 🔗 importé aussi dans '+freres.map(function(n){return lkNom(n,C.data)}).join(', '):''));
+    +(freres.length?' · 🔗 importé aussi dans '+freres.map(function(n){return lkNom(n,C.data)}).join(', ')
+      :(enGroupe?' · seulement dans '+lkNom(C.nom,C.data)+' (pour tout le groupe : importe depuis sa page)':'')));
 
   // L'aperçu porte sur les séances touchées, trades déjà présents compris :
   // les frais d'une journée valent pour la journée entière, pas pour le
@@ -32607,10 +32610,11 @@ async function tvImportValider(){
   // et les séances anciennes ont déjà laissé leur P&L dans les journées.
   if(C.tv.trades.length>TV_MAX)C.tv.trades=C.tv.trades.slice(-TV_MAX);
   const n=tvImp.neuf.length;
-  // Les comptes linkés reçoivent le même relevé, chacun dans son carnet :
-  // ce qui lui manque encore, au barème de sa prop firm. Une correction de
-  // frais faite dans l'aperçu vaut pour ceux de la même prop firm.
-  const freres=lkFreres(C.nom,C.data,C.phase);
+  // Depuis la page du groupe, les comptes linkés reçoivent le même relevé,
+  // chacun dans son carnet : ce qui lui manque encore, au barème de sa prop
+  // firm. Une correction de frais faite dans l'aperçu vaut pour ceux de la
+  // même prop firm. Depuis la fiche d'un compte, lui seul est touché.
+  const freres=lien?lkFreres(C.nom,C.data,C.phase):[];
   const autres=[];
   freres.forEach(function(nom){
     const F=tvCtxDe(nom,C.phase);
