@@ -269,51 +269,6 @@ function kalAccueil(){
 }
 function kalDepuisAccueil(iso){switchView('calendar');setTimeout(function(){kalPanneau(iso)},60)}
 
-/* ─── Le calendrier de l'argent réel (Before 30), au même dessin ─── */
-function kalB30(R){
-  var host=document.getElementById('b30-kal');if(!host)return;
-  var B=R.B, k=typeof b30CalKey==='function'?b30CalKey():todayISO().slice(0,7), y=+k.slice(0,4), m=+k.slice(5,7);
-  var eur=typeof eurC==='function'?eurC:function(v){return Math.round(v)+' €'};
-  var par={};
-  (B.moves||[]).forEach(function(mv){var d=String(mv.date||'').slice(0,10);if(d)(par[d]=par[d]||[]).push(mv)});
-  var first=new Date(y,m-1,1), last=new Date(y,m,0);
-  var start=new Date(first);start.setDate(start.getDate()-((first.getDay()+6)%7));
-  var fin=new Date(last);fin.setDate(fin.getDate()+(6-((last.getDay()+6)%7)));
-  var J={}, mx=1;
-  Object.keys(par).forEach(function(d){var e=0,s=0,auto=false;par[d].forEach(function(mv){var v=Number(mv.amount)||0;if(v>0)e+=v;else s+=-v;if(mv.auto)auto=true});J[d]={e:e,s:s,net:e-s,n:par[d].length,auto:auto,l:par[d]};mx=Math.max(mx,Math.abs(e-s))});
-  var mE=0,mS=0,mJ=0,mA=0,best=null,pire=null;
-  Object.keys(J).forEach(function(d){if(d.slice(0,7)!==k)return;var o=J[d];mE+=o.e;mS+=o.s;mJ++;if(o.auto)mA++;if(!best||o.net>best.net)best={d:d,net:o.net};if(!pire||o.net<pire.net)pire={d:d,net:o.net}});
-  var net=mE-mS, auj=todayISO();
-  var h='<div class="kal-tete-g"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span><span class="sem">Semaine</span></div>';
-  var c=new Date(start), ligne=0;
-  while(c<=fin){
-    var cases='', sn=0, sp=0, wk=isoDay(c);
-    for(var i=0;i<7;i++){
-      var iso=isoDay(c), o=J[iso], hors=iso.slice(0,7)!==k, it=o?Math.min(1,Math.abs(o.net)/mx):0;
-      if(o&&!hors){sn++;sp+=o.net}
-      var poches=o?[...new Set(o.l.map(function(mv){return typeof b30Pocket==='function'?b30Pocket(mv.pocket).l:mv.pocket}))]:[];
-      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o?(o.net>=0?' pos':' neg'):'')+'" style="--i:'+it.toFixed(3)+'" onclick="before30JourOpen(\''+iso+'\')" aria-label="'+esc(iso)+'">'
-        +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'+(o&&o.auto?'<span class="kal-mac"><em data-tip="Payout réparti dans les pockets">Payout</em></span>':'')+'</span>'
-        +(o?'<b class="kal-j-pl">'+(o.net>0?'+':'')+esc(eur(o.net))+'</b><span class="kal-j-s">'+cpPlur(o.n,'mouvement')+'</span>'
-          +'<span class="kal-j-ic">'+poches.slice(0,2).map(function(p){return '<i class="kal-not">'+esc(p)+'</i>'}).join('')+(poches.length>2?'<i class="kal-not">+'+(poches.length-2)+'</i>':'')+'</span>':'')
-        +'</button>';
-      c.setDate(c.getDate()+1);
-    }
-    h+='<div class="kal-ligne" style="--l:'+(ligne++)+'">'+cases+'<div class="kal-sem'+(sn?(sp>=0?' pos':' neg'):'')+'"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?(sp>0?'+':'')+esc(eur(sp)):'—')+'</b><em>'+(sn?cpPlur(sn,'jour'):'')+'</em></div></div>';
-  }
-  host.innerHTML='<header class="kal-acc-h"><div class="kal-nav">'
-      +'<button type="button" class="kal-rond" onclick="before30ShiftCal(-1)" aria-label="Mois précédent" data-tip="Mois précédent">'+kalIco('g')+'</button>'
-      +'<b class="kal-per">'+esc(monthLabel(k))+'</b>'
-      +'<button type="button" class="kal-rond" onclick="before30ShiftCal(1)" aria-label="Mois suivant" data-tip="Mois suivant">'+kalIco('d')+'</button>'
-      +'<button type="button" class="kal-auj'+(k===todayISO().slice(0,7)?' on':'')+'" onclick="before30ResetCal()">Ce mois</button></div></header>'
-    +'<section class="kal-kpis b30">'
-      +'<div class="kal-k vedette '+(net>=0?'pos':'neg')+'"><span>Net du mois</span><b>'+(net>0?'+':'')+esc(eur(net))+'</b><em>'+cpPlur(mJ,'jour avec mouvement','jours avec mouvement')+'</em></div>'
-      +'<div class="kal-k"><span>Entrées</span><b class="v">'+esc(eur(mE))+'</b><em>'+cpPlur(mA,'jour de payout','jours de payout')+'</em></div>'
-      +'<div class="kal-k"><span>Sorties</span><b class="r">'+esc(eur(mS))+'</b><em>dépenses des pockets</em></div>'
-      +'<div class="kal-k"><span>Meilleure · pire journée</span><b class="duo"><i class="v">'+(best&&best.net>0?'+'+esc(eur(best.net)):'—')+'</i><i class="r">'+(pire&&pire.net<0?esc(eur(pire.net)):'—')+'</i></b><em>'+(best?'le '+new Date(best.d+'T00:00:00').getDate():'')+(pire?' · le '+new Date(pire.d+'T00:00:00').getDate():'')+'</em></div>'
-    +'</section><section class="kal-grille">'+h+'</section>';
-}
-
 function kalRelief(){KAL.relief=!KAL.relief;kalSauver();kalRendre()}
 
 /* ─── Les gestes ─── */

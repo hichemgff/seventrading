@@ -76,13 +76,6 @@ ok(ac.j>=28&&!ac.old,'accueil : nouveau calendrier ('+ac.j+' cases)');
 await p.evaluate(()=>document.querySelector('#kal-home .kal-j.pos').click());await p.waitForTimeout(600);
 ok(await p.evaluate(()=>currentView==='calendar'&&document.getElementById('kal-p').classList.contains('on')),'clic sur un jour de l\'accueil : le panneau du jour s\'ouvre');
 await p.evaluate(()=>kalFermer());
-// Before 30 : l'argent réel au même dessin
-await p.evaluate(()=>{currentUser={uid:'moi',email:'hichemgff@gmail.com'};const d=getUserData();ensureBefore30Shape(d);const k=todayISO().slice(0,7),P=B30_POCKETS.map(x=>x.id);
-  [[2,1200,0],[9,-45,1],[15,-300,2]].forEach(([j,v,i])=>d.before30.moves.push({id:'t'+j,pocket:P[i],date:k+'-'+String(j).padStart(2,'0'),label:'t',amount:v}));switchView('before30');before30Tab('calendrier')});
-await p.waitForTimeout(800);
-const b3=await p.evaluate(()=>({j:document.querySelectorAll('#b30-kal .kal-j').length,c:document.querySelectorAll('#b30-kal .kal-j.pos,#b30-kal .kal-j.neg').length,old:!!document.getElementById('b30-cal-grid')}));
-ok(b3.j>=28&&b3.c===3&&!b3.old,'Before 30 : nouveau calendrier, '+b3.c+' jours avec mouvement');
-await p.screenshot({path:S+'shots/kal_b30_'+W+'.png',fullPage:true});
 const larg=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 ok(larg,'rien ne déborde en largeur');
 console.log('fenêtres natives :',natives,'erreurs :',errs.length?errs.slice(0,3):'aucune');

@@ -12042,7 +12042,7 @@ html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:no
 .kal-scene.relief .kal-j:hover .kal-tour .h{filter:brightness(1.25)}
 html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 
-/* ─── Le calendrier de l'accueil et celui de Before 30 ─── */
+/* ─── Le calendrier de l'accueil ─── */
 .kal-acc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .kal-acc-h .kal-per{min-width:120px;font-size:15px}
 .kal-acc-h .kal-mini svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -12057,20 +12057,48 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-grille.mini .kal-j-s,.kal-grille.mini .kal-mac{display:none}
 .kal-grille.mini .kal-sem{padding:7px 9px;border-radius:12px}
 .kal-grille.mini .kal-sem b{font-size:13px}
-.kal-kpis.b30{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
-.kal-b30 .kal-j-pl{font-size:15px}
-.kal-b30 .kal-sem{cursor:default}
-.kal-b30 .kal-sem:hover{transform:none;border-color:rgba(255,255,255,.07)}
 @media (max-width:760px){
   .kal-mk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kal-grille.mini .kal-tete-g,.kal-grille.mini .kal-ligne{grid-template-columns:repeat(7,minmax(0,1fr))}
   .kal-grille.mini .kal-j{min-height:56px;padding:5px 3px}
   .kal-grille.mini .kal-j-pl{font-size:10.5px}
-  .kal-kpis.b30{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kal-b30 .kal-j-pl{font-size:10.5px}
-  .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
+      .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
 }
 .kal-j-ic i{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Les messages de l'app (alerte.js) : une plaque de verre au-dessus de tout. */
+.jda-ov{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,4,6,.55);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);
+  animation:jda-fond .2s ease-out;--jda:#F3DC8A;--jda-f:rgba(212,175,55,.14);--jda-b:rgba(212,175,55,.38)}
+.jda-ov.ok{--jda:#2DD4BF;--jda-f:rgba(20,184,166,.14);--jda-b:rgba(20,184,166,.4)}
+.jda-ov.err{--jda:#FF8A8D;--jda-f:rgba(229,72,77,.14);--jda-b:rgba(229,72,77,.42)}
+.jda-ov.sort{animation:jda-fond .16s ease-in reverse forwards}
+.jda-ov.sort .jda{animation:jda-sort .16s ease-in forwards}
+@keyframes jda-fond{from{opacity:0}to{opacity:1}}
+@keyframes jda-monte{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jda-sort{to{opacity:0;transform:translateY(6px) scale(.98)}}
+.jda{position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 28px 24px;border-radius:24px;
+  background:radial-gradient(120% 70% at 50% -10%,var(--jda-f),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 35%),#0f0f12;
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.95);
+  color:#EDEDED;font-family:Geist,Inter,system-ui,sans-serif;animation:jda-monte .3s cubic-bezier(.2,.8,.2,1)}
+.jda-i{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-bottom:4px;
+  color:var(--jda);background:var(--jda-f);border:1px solid var(--jda-b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 28px -6px var(--jda-b)}
+.jda-t{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#fff}
+.jda-x{font-size:13.5px;line-height:1.6;color:rgba(237,237,237,.7);width:100%}
+.jda-x p{margin:0 0 8px}
+.jda-x p:last-child{margin-bottom:0}
+.jda-l{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.jda-l li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.jda-l li b{font-weight:600;color:#EDEDED;font-size:13px;word-break:break-all}
+.jda-l li em{font-style:normal;font-size:12.5px;color:rgba(237,237,237,.6)}
+.jda-ok{all:unset;box-sizing:border-box;cursor:pointer;margin-top:10px;min-width:150px;height:42px;padding:0 22px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#17130a;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -10px rgba(212,175,55,.7);transition:transform .15s,filter .15s}
+.jda-ok:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.jda-ok:focus-visible{outline:2px solid rgba(243,220,138,.45);outline-offset:3px}
+html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
+@media (prefers-reduced-motion:reduce){.jda-ov,.jda{animation:none!important}}
+@media (max-width:520px){.jda{padding:26px 20px 20px;border-radius:22px}.jda-ok{width:100%}}
 </style>
 <!--/CPF-->
 </head>
@@ -12904,7 +12932,25 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
     <!-- ── CALENDRIER ── -->
     <div class="b30-pane" id="b30-pane-calendrier">
       <div class="section-title">Calendrier de l'argent réel</div>
-      <div class="kal kal-b30" id="b30-kal" data-casse="non"></div>
+      <div class="per-bar">
+        <button class="per-nav" onclick="before30ShiftCal(-1)" title="Mois précédent">‹</button>
+        <div class="per-lbl"><b id="b30-cal-lbl">—</b><span id="b30-cal-tag"></span></div>
+        <button class="per-nav" onclick="before30ShiftCal(1)" title="Mois suivant">›</button>
+        <button class="per-now" onclick="before30ResetCal()">Ce mois</button>
+        <div class="cal-legend">
+          <span><i class="cal-k pay" style="background:#2F81F7"></i>Entrée</span>
+          <span><i class="cal-k dep"></i>Sortie</span>
+          <span><i class="cal-k" style="background:#D4AF37"></i>Payout réparti</span>
+        </div>
+      </div>
+      <div class="cal-wrap">
+        <div class="cal-head">
+          <div class="cal-wk">Sem.</div>
+          <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+        </div>
+        <div id="b30-cal-grid"></div>
+      </div>
+      <div class="cal-sum" id="b30-cal-sum"></div>
     </div>
 
   </div>
@@ -16375,13 +16421,16 @@ async function shotPoser(i,f){
 }
 function shotFichier(i,files){
   const l=Array.prototype.slice.call(files||[]);
-  if(l.length)shotPoser(i,l[0]);
+  if(!l.length)return;
+  // Un relevé Tradovate posé sur la zone de capture : c'est le carnet de
+  // cette séance qu'on voulait remplir, pas une image.
+  if(l.some(tvEstCsv)){tvFichier(l.filter(tvEstCsv),i,null,true);return}
+  shotPoser(i,l[0]);
 }
 function shotDrop(i,e){
   e.preventDefault();
   e.currentTarget.classList.remove('sur');
-  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
-  if(f)shotPoser(i,f);
+  if(e.dataTransfer&&e.dataTransfer.files)shotFichier(i,e.dataTransfer.files);
 }
 function shotColler(i,e){
   const it=(e.clipboardData&&e.clipboardData.items)||[];
@@ -28177,8 +28226,6 @@ function before30ShiftCal(d){
 }
 function before30ResetCal(){b30Cal=null;renderBefore30()}
 function before30Calendrier(R){
-  // Le calendrier refait (outils/calendrier) dessine ce mois au même dessin que celui du trading.
-  if(typeof kalB30==='function'&&document.getElementById('b30-kal'))return kalB30(R);
   const B=R.B, k=b30CalKey(), y=+k.slice(0,4), m=+k.slice(5,7);
   setTxt('b30-cal-lbl',monthLabel(k));
   const isNow=k===todayISO().slice(0,7);
@@ -31646,6 +31693,26 @@ function tvPlier(date){
   tvPlis[cle]=!tvPlis[cle];
   tvRendre();
 }
+/* Un relevé CSV (Tradovate l'exporte en text/csv, certains systèmes en
+   text/plain ou sans type : c'est l'extension qui fait foi). */
+function tvEstCsv(f){return !!f&&(/\.csv$/i.test(f.name||'')||/csv/i.test(f.type||''))}
+/* Un CSV lâché n'importe où sur la fiche d'un compte (hors des zones qui
+   ont leur propre dépôt) va au carnet ; ailleurs, un fichier lâché ne doit
+   jamais ouvrir le navigateur sur lui à la place de l'app. */
+document.addEventListener('dragover',function(e){
+  const t=e.dataTransfer&&e.dataTransfer.types;
+  if(e.defaultPrevented||!t||Array.prototype.indexOf.call(t,'Files')<0)return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect=(currentView==='account'&&currentAccount)?'copy':'none';
+});
+document.addEventListener('drop',function(e){
+  const t=e.dataTransfer&&e.dataTransfer.types;
+  if(e.defaultPrevented||!t||Array.prototype.indexOf.call(t,'Files')<0)return;
+  e.preventDefault();
+  if(currentView!=='account'||!currentAccount)return;
+  const l=Array.prototype.slice.call(e.dataTransfer.files||[]).filter(tvEstCsv);
+  if(l.length)tvFichier(l);
+});
 /* Déposer le fichier sur la zone plutôt que de passer par le sélecteur :
    un export qui vient d'être téléchargé est déjà sous la souris. */
 function tvBrancherDepot(){
@@ -31679,7 +31746,7 @@ function tvTexte(f){
     fr.readAsText(f);
   });
 }
-async function tvFichier(files,jour,cible){
+async function tvFichier(files,jour,cible,souple){
   const l=Array.prototype.slice.call(files||[]);
   const el=document.getElementById('tv-file');
   if(el)el.value='';
@@ -31687,14 +31754,14 @@ async function tvFichier(files,jour,cible){
   if(ej)ej.value='';
   if(!l.length)return;
   var C=cible?tvCtxDe(cible.compte,cible.phase):tvCtx();
-  if(!C){alert('Ouvre d\'abord la fiche d\'un compte.');return}
+  if(!C){jdAlerte({type:'info',titre:'Ouvre d’abord la fiche d’un compte',texte:'Le relevé va dans le carnet du compte ouvert.'});return}
   const tous=[], vus={}, rejets=[], noms=[], soucis=[];
   for(var i=0;i<l.length;i++){
     var txt;
-    try{txt=await tvTexte(l[i])}catch(_){soucis.push(l[i].name+' — lecture impossible');continue}
+    try{txt=await tvTexte(l[i])}catch(_){soucis.push({nom:l[i].name,raison:'Le fichier n’a pas pu être lu.'});continue}
     const L=tvLire(txt);
-    if(L.err){soucis.push(l[i].name+' — '+L.err);continue}
-    if(!L.trades.length){soucis.push(l[i].name+' — aucun trade lisible');continue}
+    if(L.err){soucis.push({nom:l[i].name,raison:L.err});continue}
+    if(!L.trades.length){soucis.push({nom:l[i].name,raison:'Aucun trade lisible dedans.'});continue}
     noms.push(l[i].name);
     (L.rejets||[]).forEach(function(r){rejets.push(l[i].name+':'+r)});
     L.trades.forEach(function(t){
@@ -31702,7 +31769,12 @@ async function tvFichier(files,jour,cible){
       vus[t.id]=1; tous.push(t);
     });
   }
-  if(soucis.length)alert('⚠ '+soucis.join('\n'));
+  // Les fichiers lisibles passent quand même : le message ne parle que des
+  // autres, et dit que le reste suit.
+  if(soucis.length)jdAlerte({type:'err',
+    titre:tous.length?(soucis.length>1?soucis.length+' fichiers mis de côté':'Un fichier mis de côté'):(soucis.length>1?'Ces fichiers n’ont pas pu être importés':'Ce fichier n’a pas pu être importé'),
+    liste:soucis,
+    apres:tous.length?'Les autres sont lus : l’aperçu de l’import s’ouvre.':'Prends l’export « Performance » de Tradovate (Account Reports → Performance → Download).'});
   if(!tous.length)return;
   // Depuis un groupe, l'aperçu se fait sur le compte à qui il manque le plus
   // de ces trades : un relevé déjà importé dans l'un des comptes avant qu'on
@@ -31723,18 +31795,22 @@ async function tvFichier(files,jour,cible){
   const dates=Object.keys(tous.reduce(function(o,t){o[t.date]=1;return o},{})).sort();
   // Un import posé sur une journée précise n'accepte qu'une seule séance :
   // sinon on ne saurait pas laquelle des deux y inscrire.
-  if(jour!=null&&dates.length>1){
-    alert('⚠ Ce fichier couvre '+dates.length+' séances ('+dates.join(', ')+').\n\n'
-      +'Une séance n\'en porte qu\'un. Passe par « Importer un CSV Tradovate » '
-      +'en haut du carnet : chaque séance ira à sa place.');
-    return;
+  // Plutôt que de refuser, on l'importe comme depuis le haut du carnet :
+  // chaque séance ira à sa date, et l'aperçu le dit.
+  var plusieurs=0;
+  if(jour!=null&&dates.length>1){plusieurs=dates.length;jour=null}
+  // Déposé sur une séance déjà datée d'un autre jour (sans passer par son
+  // bouton) : on ne lui change pas sa date, le relevé va à la sienne.
+  if(souple&&jour!=null){
+    const dj=C.pd.days[jour], d0=dj?String(dj.date||'').slice(0,10):'';
+    if(!dj||(d0&&d0!==dates[0]))jour=null;
   }
   tvImp={nom:noms.length===1?noms[0]:(noms.length+' fichiers'),
          fichiers:noms,
          tous:tous,
          neuf:tvTrier(tous.filter(function(t){return !deja[t.id]})),
          double:tous.filter(function(t){return !!deja[t.id]}),
-         rejets:rejets,
+         rejets:rejets, plusieurs:plusieurs,
          jour:(jour==null?null:jour),
          // Un import lancé depuis la page d'un groupe de comptes linkés.
          compte:cible?cible.compte:null, phase:cible?cible.phase:null,
@@ -31831,6 +31907,7 @@ function tvImportRendre(garderChamp){
   if(leg)leg.innerHTML='Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
     +'c\'est un long ; vendu avant acheté, un short. Les dates sont lues au format américain MM/JJ/AAAA, '
     +'celui qu\'exporte Tradovate.'
+    +(tvImp.plusieurs?' <b>Ce fichier couvre '+tvImp.plusieurs+' séances</b> : chacune ira à sa date.':'')
     +(tvImp.rejets.length?' <b>'+tvImp.rejets.length+' ligne'+(tvImp.rejets.length>1?'s':'')
       +'</b> n\'ont pas pu être lues (lignes '+tvImp.rejets.slice(0,6).join(', ')
       +(tvImp.rejets.length>6?'…':'')+') et seront ignorées.':'');
@@ -41461,51 +41538,6 @@ function kalAccueil(){
 }
 function kalDepuisAccueil(iso){switchView('calendar');setTimeout(function(){kalPanneau(iso)},60)}
 
-/* ─── Le calendrier de l'argent réel (Before 30), au même dessin ─── */
-function kalB30(R){
-  var host=document.getElementById('b30-kal');if(!host)return;
-  var B=R.B, k=typeof b30CalKey==='function'?b30CalKey():todayISO().slice(0,7), y=+k.slice(0,4), m=+k.slice(5,7);
-  var eur=typeof eurC==='function'?eurC:function(v){return Math.round(v)+' €'};
-  var par={};
-  (B.moves||[]).forEach(function(mv){var d=String(mv.date||'').slice(0,10);if(d)(par[d]=par[d]||[]).push(mv)});
-  var first=new Date(y,m-1,1), last=new Date(y,m,0);
-  var start=new Date(first);start.setDate(start.getDate()-((first.getDay()+6)%7));
-  var fin=new Date(last);fin.setDate(fin.getDate()+(6-((last.getDay()+6)%7)));
-  var J={}, mx=1;
-  Object.keys(par).forEach(function(d){var e=0,s=0,auto=false;par[d].forEach(function(mv){var v=Number(mv.amount)||0;if(v>0)e+=v;else s+=-v;if(mv.auto)auto=true});J[d]={e:e,s:s,net:e-s,n:par[d].length,auto:auto,l:par[d]};mx=Math.max(mx,Math.abs(e-s))});
-  var mE=0,mS=0,mJ=0,mA=0,best=null,pire=null;
-  Object.keys(J).forEach(function(d){if(d.slice(0,7)!==k)return;var o=J[d];mE+=o.e;mS+=o.s;mJ++;if(o.auto)mA++;if(!best||o.net>best.net)best={d:d,net:o.net};if(!pire||o.net<pire.net)pire={d:d,net:o.net}});
-  var net=mE-mS, auj=todayISO();
-  var h='<div class="kal-tete-g"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span><span class="sem">Semaine</span></div>';
-  var c=new Date(start), ligne=0;
-  while(c<=fin){
-    var cases='', sn=0, sp=0, wk=isoDay(c);
-    for(var i=0;i<7;i++){
-      var iso=isoDay(c), o=J[iso], hors=iso.slice(0,7)!==k, it=o?Math.min(1,Math.abs(o.net)/mx):0;
-      if(o&&!hors){sn++;sp+=o.net}
-      var poches=o?[...new Set(o.l.map(function(mv){return typeof b30Pocket==='function'?b30Pocket(mv.pocket).l:mv.pocket}))]:[];
-      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o?(o.net>=0?' pos':' neg'):'')+'" style="--i:'+it.toFixed(3)+'" onclick="before30JourOpen(\''+iso+'\')" aria-label="'+esc(iso)+'">'
-        +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'+(o&&o.auto?'<span class="kal-mac"><em data-tip="Payout réparti dans les pockets">Payout</em></span>':'')+'</span>'
-        +(o?'<b class="kal-j-pl">'+(o.net>0?'+':'')+esc(eur(o.net))+'</b><span class="kal-j-s">'+cpPlur(o.n,'mouvement')+'</span>'
-          +'<span class="kal-j-ic">'+poches.slice(0,2).map(function(p){return '<i class="kal-not">'+esc(p)+'</i>'}).join('')+(poches.length>2?'<i class="kal-not">+'+(poches.length-2)+'</i>':'')+'</span>':'')
-        +'</button>';
-      c.setDate(c.getDate()+1);
-    }
-    h+='<div class="kal-ligne" style="--l:'+(ligne++)+'">'+cases+'<div class="kal-sem'+(sn?(sp>=0?' pos':' neg'):'')+'"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?(sp>0?'+':'')+esc(eur(sp)):'—')+'</b><em>'+(sn?cpPlur(sn,'jour'):'')+'</em></div></div>';
-  }
-  host.innerHTML='<header class="kal-acc-h"><div class="kal-nav">'
-      +'<button type="button" class="kal-rond" onclick="before30ShiftCal(-1)" aria-label="Mois précédent" data-tip="Mois précédent">'+kalIco('g')+'</button>'
-      +'<b class="kal-per">'+esc(monthLabel(k))+'</b>'
-      +'<button type="button" class="kal-rond" onclick="before30ShiftCal(1)" aria-label="Mois suivant" data-tip="Mois suivant">'+kalIco('d')+'</button>'
-      +'<button type="button" class="kal-auj'+(k===todayISO().slice(0,7)?' on':'')+'" onclick="before30ResetCal()">Ce mois</button></div></header>'
-    +'<section class="kal-kpis b30">'
-      +'<div class="kal-k vedette '+(net>=0?'pos':'neg')+'"><span>Net du mois</span><b>'+(net>0?'+':'')+esc(eur(net))+'</b><em>'+cpPlur(mJ,'jour avec mouvement','jours avec mouvement')+'</em></div>'
-      +'<div class="kal-k"><span>Entrées</span><b class="v">'+esc(eur(mE))+'</b><em>'+cpPlur(mA,'jour de payout','jours de payout')+'</em></div>'
-      +'<div class="kal-k"><span>Sorties</span><b class="r">'+esc(eur(mS))+'</b><em>dépenses des pockets</em></div>'
-      +'<div class="kal-k"><span>Meilleure · pire journée</span><b class="duo"><i class="v">'+(best&&best.net>0?'+'+esc(eur(best.net)):'—')+'</i><i class="r">'+(pire&&pire.net<0?esc(eur(pire.net)):'—')+'</i></b><em>'+(best?'le '+new Date(best.d+'T00:00:00').getDate():'')+(pire?' · le '+new Date(pire.d+'T00:00:00').getDate():'')+'</em></div>'
-    +'</section><section class="kal-grille">'+h+'</section>';
-}
-
 function kalRelief(){KAL.relief=!KAL.relief;kalSauver();kalRendre()}
 
 /* ─── Les gestes ─── */
@@ -41610,6 +41642,77 @@ document.addEventListener('keydown',function(e){
     if(KAL.sel)kalPanneauDecaler(d);else kalDecaler(d);
   }
 });
+/* ─── Les messages de l'app, dans une fenêtre de la maison ───
+   Plus aucune boîte grise du navigateur : window.alert passe par jdAlerte,
+   une plaque de verre (icône, titre, texte, « Compris »). Les messages
+   arrivent dans une file : s'il en vient deux, le second attend le premier.
+   Le ton se lit dans le message : « ✓ » = c'est fait, « ⚠ » ou un mot
+   d'échec = un souci, le reste = une information. Un premier paragraphe
+   court devient le titre. jdAlerte({titre,texte,type,liste,ok}) pour le
+   dire soi-même ; la promesse se résout à la fermeture. */
+var JDA={file:[],el:null,kd:null};
+var JDA_ICO={
+  ok:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  err:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+  info:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>'
+};
+function jdaEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* Un message brut (celui d'un alert) → titre, texte, ton. */
+function jdaLire(m){
+  var s=String(m==null?'':m).replace(/\r/g,'').trim(), type='info';
+  if(/^✓/.test(s)){type='ok';s=s.replace(/^✓\s*/,'')}
+  else if(/^⚠/.test(s)){type='err';s=s.replace(/^⚠️?\s*/,'')}
+  else if(/impossible|illisible|n[’']a pas pu|erreur|échou|refus|introuvable|dépasse|seules? |manquant/i.test(s))type='err';
+  var par=s.split(/\n\s*\n/), titre='';
+  if(par.length>1&&par[0].length<=80&&par[0].indexOf('\n')<0){titre=par.shift()}
+  if(!titre)titre=type==='ok'?'C’est fait':type==='err'?'Un souci':'Pour info';
+  return {titre:titre,texte:par.join('\n\n'),type:type};
+}
+function jdaTexteHTML(t){
+  return String(t||'').split(/\n\s*\n/).filter(function(p){return p.trim()}).map(function(p){
+    return '<p>'+jdaEsc(p.trim()).replace(/\n/g,'<br/>')+'</p>'}).join('');
+}
+function jdAlerte(o){
+  if(typeof o!=='object'||o===null)o=jdaLire(o);
+  return new Promise(function(res){
+    JDA.file.push({o:o,res:res});
+    if(!JDA.el)jdaSuivant();
+  });
+}
+function jdaSuivant(){
+  var x=JDA.file.shift();
+  if(!x){JDA.el=null;return}
+  var o=x.o, t=o.type==='ok'?'ok':o.type==='err'?'err':'info';
+  var ov=document.createElement('div');
+  ov.className='jda-ov '+t;ov.setAttribute('data-casse','non');
+  ov.innerHTML='<div class="jda" role="alertdialog" aria-modal="true" aria-labelledby="jda-t" aria-describedby="jda-x">'
+    +'<span class="jda-i" aria-hidden="true">'+JDA_ICO[t]+'</span>'
+    +'<b class="jda-t" id="jda-t">'+jdaEsc(o.titre||'')+'</b>'
+    +'<div class="jda-x" id="jda-x">'+jdaTexteHTML(o.texte)
+      +(o.liste&&o.liste.length?'<ul class="jda-l">'+o.liste.map(function(l){
+        return typeof l==='object'?'<li><b>'+jdaEsc(l.nom)+'</b><em>'+jdaEsc(l.raison||'')+'</em></li>':'<li>'+jdaEsc(l)+'</li>'}).join('')+'</ul>':'')
+      +(o.apres?jdaTexteHTML(o.apres):'')
+    +'</div>'
+    +'<button type="button" class="jda-ok">'+jdaEsc(o.ok||'Compris')+'</button></div>';
+  document.body.appendChild(ov);
+  JDA.el=ov;
+  var prec=document.activeElement;
+  function fin(){
+    document.removeEventListener('keydown',kd,true);
+    ov.classList.add('sort');
+    setTimeout(function(){ov.remove();try{prec&&prec.focus&&prec.focus({preventScroll:true})}catch(_){}x.res();jdaSuivant()},160);
+  }
+  function kd(e){
+    if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}
+    else if(e.key==='Tab'){e.preventDefault();ov.querySelector('.jda-ok').focus()}
+  }
+  document.addEventListener('keydown',kd,true);
+  ov.addEventListener('mousedown',function(e){if(e.target===ov)fin()});
+  ov.querySelector('.jda-ok').addEventListener('click',fin);
+  setTimeout(function(){var b=ov.querySelector('.jda-ok');if(b)b.focus({preventScroll:true})},30);
+}
+window.jdAlerte=jdAlerte;
+window.alert=function(m){jdAlerte(m)};
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

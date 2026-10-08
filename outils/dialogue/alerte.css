@@ -1,0 +1,34 @@
+/* Les messages de l'app (alerte.js) : une plaque de verre au-dessus de tout. */
+.jda-ov{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,4,6,.55);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);
+  animation:jda-fond .2s ease-out;--jda:#F3DC8A;--jda-f:rgba(212,175,55,.14);--jda-b:rgba(212,175,55,.38)}
+.jda-ov.ok{--jda:#2DD4BF;--jda-f:rgba(20,184,166,.14);--jda-b:rgba(20,184,166,.4)}
+.jda-ov.err{--jda:#FF8A8D;--jda-f:rgba(229,72,77,.14);--jda-b:rgba(229,72,77,.42)}
+.jda-ov.sort{animation:jda-fond .16s ease-in reverse forwards}
+.jda-ov.sort .jda{animation:jda-sort .16s ease-in forwards}
+@keyframes jda-fond{from{opacity:0}to{opacity:1}}
+@keyframes jda-monte{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jda-sort{to{opacity:0;transform:translateY(6px) scale(.98)}}
+.jda{position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 28px 24px;border-radius:24px;
+  background:radial-gradient(120% 70% at 50% -10%,var(--jda-f),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 35%),#0f0f12;
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.95);
+  color:#EDEDED;font-family:Geist,Inter,system-ui,sans-serif;animation:jda-monte .3s cubic-bezier(.2,.8,.2,1)}
+.jda-i{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-bottom:4px;
+  color:var(--jda);background:var(--jda-f);border:1px solid var(--jda-b);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 28px -6px var(--jda-b)}
+.jda-t{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#fff}
+.jda-x{font-size:13.5px;line-height:1.6;color:rgba(237,237,237,.7);width:100%}
+.jda-x p{margin:0 0 8px}
+.jda-x p:last-child{margin-bottom:0}
+.jda-l{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.jda-l li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.jda-l li b{font-weight:600;color:#EDEDED;font-size:13px;word-break:break-all}
+.jda-l li em{font-style:normal;font-size:12.5px;color:rgba(237,237,237,.6)}
+.jda-ok{all:unset;box-sizing:border-box;cursor:pointer;margin-top:10px;min-width:150px;height:42px;padding:0 22px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#17130a;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -10px rgba(212,175,55,.7);transition:transform .15s,filter .15s}
+.jda-ok:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.jda-ok:focus-visible{outline:2px solid rgba(243,220,138,.45);outline-offset:3px}
+html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
+@media (prefers-reduced-motion:reduce){.jda-ov,.jda{animation:none!important}}
+@media (max-width:520px){.jda{padding:26px 20px 20px;border-radius:22px}.jda-ok{width:100%}}

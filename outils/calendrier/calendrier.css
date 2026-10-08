@@ -282,7 +282,7 @@ html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:no
 .kal-scene.relief .kal-j:hover .kal-tour .h{filter:brightness(1.25)}
 html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 
-/* ─── Le calendrier de l'accueil et celui de Before 30 ─── */
+/* ─── Le calendrier de l'accueil ─── */
 .kal-acc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .kal-acc-h .kal-per{min-width:120px;font-size:15px}
 .kal-acc-h .kal-mini svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -297,17 +297,11 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-grille.mini .kal-j-s,.kal-grille.mini .kal-mac{display:none}
 .kal-grille.mini .kal-sem{padding:7px 9px;border-radius:12px}
 .kal-grille.mini .kal-sem b{font-size:13px}
-.kal-kpis.b30{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
-.kal-b30 .kal-j-pl{font-size:15px}
-.kal-b30 .kal-sem{cursor:default}
-.kal-b30 .kal-sem:hover{transform:none;border-color:rgba(255,255,255,.07)}
 @media (max-width:760px){
   .kal-mk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kal-grille.mini .kal-tete-g,.kal-grille.mini .kal-ligne{grid-template-columns:repeat(7,minmax(0,1fr))}
   .kal-grille.mini .kal-j{min-height:56px;padding:5px 3px}
   .kal-grille.mini .kal-j-pl{font-size:10.5px}
-  .kal-kpis.b30{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kal-b30 .kal-j-pl{font-size:10.5px}
-  .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
+      .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
 }
 .kal-j-ic i{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

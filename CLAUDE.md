@@ -53,7 +53,8 @@ Propfirms (les prix viennent du comparateur).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
 - Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
   (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
-  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul.
+  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul — **ne pas
+  modifier Before 30** (son espace à lui ; l'utilisateur de ces sessions est son associé).
 
 ## Architecture
 
@@ -323,6 +324,23 @@ la grille des mois ou l'horloge maison (`.jd-cal`, lundi en premier, « Aujourd'
 Alt+↓, F4 ; flèches, PageUp/PageDown, Entrée, Échap). La liste de choix (`.jd-cf-pop`)
 partage la même matière. `data-natif` exclut un champ.
 
+### Les messages de l'app (`outils/dialogue/alerte.js` et `alerte.css`)
+
+Plus aucune boîte du navigateur pour un message : `window.alert` passe par
+`jdAlerte(msg | {titre, texte, type:'ok'|'err'|'info', liste, apres, ok})`, une plaque
+de verre (icône ronde turquoise / rouge / dorée, titre, texte, bouton d'or « Compris »,
+Entrée/Échap ferment), en file d'attente (une à la fois), au-dessus de tout (z-index 5000).
+Ton lu dans un message brut : « ✓ » = c'est fait, « ⚠ » ou un mot d'échec = un souci ;
+un premier paragraphe court devient le titre. Pour un nouveau message, appeler `jdAlerte`
+avec un vrai titre. Injecté par `python3 outils/comparateur/injecte.py`. Test : `csvdepot.mjs`.
+**CSV Tradovate déposé** : sur la zone de capture d'une séance, il va au carnet de cette
+séance (`shotFichier` → `tvFichier(l,i,null,true)` : une séance datée d'un autre jour garde
+sa date, le relevé va à la sienne) ; ailleurs sur la fiche, au carnet (`tvEstCsv`, dépôt
+sur `document`) ; hors de la fiche, un fichier lâché n'ouvre jamais le navigateur dessus.
+Un fichier de plusieurs séances posé sur une séance n'est plus refusé : chacune va à sa
+date (`tvImp.plusieurs`, dit dans l'aperçu). Un fichier illisible parmi d'autres : fenêtre
+maison qui le nomme, les autres passent.
+
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
 
 La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
@@ -456,9 +474,8 @@ jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de
 jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné
 (`.kal-scene.relief`), chaque jour tradé monte en tour `.kal-tour` (hauteur selon |P&L|). Le même
 dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : petits chiffres,
-grille compacte, un clic ouvre le jour dans le calendrier) et à **Before 30** (`#b30-kal`, `kalB30`
-appelé par `before30Calendrier` : net en € par jour, pockets, payouts répartis, clic =
-`before30JourOpen`). Test : `kal.mjs` (et 390 844).
+grille compacte, un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
+l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
@@ -585,6 +602,7 @@ node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
+node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
