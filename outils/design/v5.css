@@ -67,7 +67,7 @@ html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;pa
 html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
 @keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
 /* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
-html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
+html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
   font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
   transition:background .2s,border-color .2s}
@@ -87,10 +87,15 @@ html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a);background:rgba(242,85,90,.12)}
 html.v2 .v2-tk-p{font-size:11.5px;color:var(--v-mute)}
 html.v2 .v2-tk-p.up{color:rgba(47,203,110,.8)}
 html.v2 .v2-tk-p.down{color:rgba(242,85,90,.8)}
-/* Le net réel : la pastille d'or en tête */
-html.v2 .v2-tk.net{padding-left:5px;cursor:default;background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));border-color:rgba(212,175,55,.35)}
-html.v2 .v2-tk.net b{color:#F6E3A1}
-html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#D4AF37 60%,#9C7419);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 0 8px rgba(212,175,55,.5)}
+/* Le net réel, en tête : vert s'il est positif, rouge s'il est négatif (pas d'or : c'est un résultat). */
+html.v2 .v2-tk.net{padding-left:6px;cursor:default}
+html.v2 .v2-tk.net.up{background:linear-gradient(180deg,rgba(47,203,110,.16),rgba(47,203,110,.05));border-color:rgba(47,203,110,.35)}
+html.v2 .v2-tk.net.down{background:linear-gradient(180deg,rgba(242,85,90,.16),rgba(242,85,90,.05));border-color:rgba(242,85,90,.35)}
+html.v2 .v2-tk.net.up b{color:var(--v-green,#2fcb6e)}
+html.v2 .v2-tk.net.down b{color:var(--v-red,#f2555a)}
+html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0b0b0d;background:rgba(237,237,237,.7)}
+html.v2 .v2-tk.net.up .v2-tk-ic{background:var(--v-green,#2fcb6e);box-shadow:0 0 8px rgba(47,203,110,.5)}
+html.v2 .v2-tk.net.down .v2-tk-ic{background:var(--v-red,#f2555a);box-shadow:0 0 8px rgba(242,85,90,.5)}
 html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
 @keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{}}

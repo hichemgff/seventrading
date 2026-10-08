@@ -8056,7 +8056,7 @@ html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;pa
 html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
 @keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
 /* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
-html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
+html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
   font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
   transition:background .2s,border-color .2s}
@@ -8076,10 +8076,15 @@ html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a);background:rgba(242,85,90,.12)}
 html.v2 .v2-tk-p{font-size:11.5px;color:var(--v-mute)}
 html.v2 .v2-tk-p.up{color:rgba(47,203,110,.8)}
 html.v2 .v2-tk-p.down{color:rgba(242,85,90,.8)}
-/* Le net réel : la pastille d'or en tête */
-html.v2 .v2-tk.net{padding-left:5px;cursor:default;background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05));border-color:rgba(212,175,55,.35)}
-html.v2 .v2-tk.net b{color:#F6E3A1}
-html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#D4AF37 60%,#9C7419);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 0 8px rgba(212,175,55,.5)}
+/* Le net réel, en tête : vert s'il est positif, rouge s'il est négatif (pas d'or : c'est un résultat). */
+html.v2 .v2-tk.net{padding-left:6px;cursor:default}
+html.v2 .v2-tk.net.up{background:linear-gradient(180deg,rgba(47,203,110,.16),rgba(47,203,110,.05));border-color:rgba(47,203,110,.35)}
+html.v2 .v2-tk.net.down{background:linear-gradient(180deg,rgba(242,85,90,.16),rgba(242,85,90,.05));border-color:rgba(242,85,90,.35)}
+html.v2 .v2-tk.net.up b{color:var(--v-green,#2fcb6e)}
+html.v2 .v2-tk.net.down b{color:var(--v-red,#f2555a)}
+html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0b0b0d;background:rgba(237,237,237,.7)}
+html.v2 .v2-tk.net.up .v2-tk-ic{background:var(--v-green,#2fcb6e);box-shadow:0 0 8px rgba(47,203,110,.5)}
+html.v2 .v2-tk.net.down .v2-tk-ic{background:var(--v-red,#f2555a);box-shadow:0 0 8px rgba(242,85,90,.5)}
 html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
 @keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{}}
@@ -8485,7 +8490,8 @@ html.v2 .v7-firme.logo{width:18px;height:18px;padding:0;overflow:hidden;backgrou
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 3px rgba(0,0,0,.45)}
 html.v2 .v7-firme.logo img{width:100%;height:100%;object-fit:contain;padding:1.5px;display:block}
 html.v2 .v7-tbl .v7-firme.logo{width:22px;height:22px}
-html.v2 .v2-tk .v7-firme.logo{width:16px;height:16px;vertical-align:-3px}
+html.v2 .v2-tk .v7-firme.logo{width:22px;height:22px;border-radius:7px;margin-right:0;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+html.v2 .v2-tk .v7-firme.logo img{padding:2px}
 html.v2 .account-card .v7-firme.logo{width:17px;height:17px}
 html.v2 .v7-firme.vide{background:rgba(255,255,255,.08);color:var(--v-mute);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);text-shadow:none}
 html.v2 .v7-tbl .v7-firme{width:24px;height:20px;font-size:10px;margin:0}
@@ -10951,6 +10957,81 @@ html.v2 .hud-stat-val{font-size:14.5px!important;font-weight:600!important;color
   html.v2 .hud-status .hud-act,html.v2 .hud-notif{width:34px!important;height:34px!important}
   html.v2 button.hud-stat{height:34px;padding:0 4px 0 2px;gap:2px;background:none;border-color:transparent}
   html.v2 .hud-stat::before{width:28px!important;height:28px!important}
+}
+
+/* ─── Mon profil (profilRendre) : bandeau, chiffres, sommaire à gauche, sections en verre ─── */
+html.v2 .pf-box{max-width:940px!important;width:min(940px,calc(100vw - 32px))!important;max-height:min(88vh,860px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
+html.v2 .pf-box .settings-body{overflow:auto;flex:1;min-height:0;padding:0 22px 22px!important;scroll-behavior:smooth}
+html.v2 .pf-hero{position:relative;display:flex;align-items:center;gap:22px;margin:16px 0 0;padding:24px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(80% 140% at 0% 0%,rgba(212,175,55,.22),transparent 60%),radial-gradient(60% 120% at 100% 100%,rgba(212,175,55,.08),transparent 60%),
+    linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),#121214;border:1px solid rgba(212,175,55,.22);box-shadow:inset 0 1px 0 rgba(255,240,200,.1)}
+html.v2 .pf-hero::after{content:'';position:absolute;right:-40px;top:-60px;width:260px;height:260px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(243,220,138,.1),transparent 65%)}
+html.v2 .pf-av-w{position:relative;flex:0 0 auto}
+html.v2 .pf-hero .pf-av{width:96px!important;height:96px!important;box-shadow:0 0 0 3px #121214,0 0 0 4.5px rgba(243,220,138,.55),0 16px 34px -14px rgba(0,0,0,.95)!important}
+html.v2 .pf-av-btn{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#1d1505;background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 0 0 3px #121214,0 6px 14px -6px rgba(212,175,55,.8);transition:transform .2s}
+html.v2 .pf-av-btn svg{width:16px;height:16px}
+html.v2 .pf-av-btn:hover{transform:scale(1.08)}
+html.v2 .pf-av-btn:focus-visible{outline:2px solid #F3DC8A;outline-offset:3px}
+html.v2 .pf-hero .pf-tete-t{gap:4px}
+html.v2 .pf-hero .pf-tete-t b{font-size:24px!important;letter-spacing:-.015em}
+html.v2 .pf-hero .pf-tete-t>span{font-size:13.5px}
+html.v2 .pf-bds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+html.v2 .pf-bd{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:rgba(237,237,237,.75);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+html.v2 .pf-bd.or{color:#F3DC8A;background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.35)}
+html.v2 .pf-hero .pf-row{margin-top:10px}
+/* Les chiffres */
+html.v2 .pf-chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+html.v2 .pf-ch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:border-color .2s,background .2s}
+html.v2 .pf-ch:hover{border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.06)}
+html.v2 .pf-ch:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+html.v2 .pf-ch b{font-size:20px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html.v2 .pf-ch b small{font-size:13px;color:rgba(237,237,237,.45);font-weight:600}
+html.v2 .pf-ch span{font-size:12px;color:var(--v-mute)}
+/* Le sommaire et les sections */
+html.v2 .pf-lay{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;align-items:start}
+html.v2 .pf-nav{position:sticky;top:8px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+html.v2 .pf-nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:500;color:var(--v-body);
+  border:1px solid transparent;transition:background .2s,color .2s}
+html.v2 .pf-nav button svg{width:16px;height:16px;flex:0 0 16px;color:var(--v-mute)}
+html.v2 .pf-nav button:hover{background:rgba(255,255,255,.05);color:#fff}
+html.v2 .pf-nav button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.06));border-color:rgba(212,175,55,.3)}
+html.v2 .pf-nav button.on svg{color:#F3DC8A}
+html.v2 .pf-nav button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+html.v2 .pf-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+html.v2 .pf-col .pf-sec{margin:0!important}
+html.v2 .pf-note{margin:-2px 0 12px;font-size:12.5px;color:var(--v-mute);line-height:1.5}
+html.v2 .pf-pied .pf-lien{display:inline-flex;align-items:center;gap:7px;margin-right:auto}
+html.v2 .pf-pied .pf-lien svg{width:15px;height:15px}
+/* Préférences et données */
+html.v2 .pf-pref{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}
+html.v2 .pf-pref:first-of-type{border-top:0;padding-top:4px}
+html.v2 .pf-pref>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+html.v2 .pf-pref b{font-size:13.5px;font-weight:600;color:var(--v-ink)}
+html.v2 .pf-pref span{font-size:12.5px;color:var(--v-mute);line-height:1.45}
+html.v2 .pf-pref .settings-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
+html.v2 .pf-pref .settings-btn svg{width:15px;height:15px}
+html.v2 .pf-sortir[class]:hover{color:#FF8A8D!important;border-color:rgba(229,72,77,.45)!important}
+html.v2 .pf-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+html.v2 .pf-seg button{all:unset;cursor:pointer;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent;white-space:nowrap}
+html.v2 .pf-seg button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+html.v2 .pf-seg button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+html.v2 .pf-sw{all:unset;cursor:pointer;flex:0 0 auto;position:relative;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);transition:background .2s,border-color .2s}
+html.v2 .pf-sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#e5e5e5;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+html.v2 .pf-sw.on{background:linear-gradient(180deg,#F3DC8A,#C9A23C);border-color:rgba(255,236,170,.6)}
+html.v2 .pf-sw.on i{transform:translateX(18px);background:#fff}
+html.v2 .pf-sw:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+@media(max-width:760px){
+  html.v2 .pf-box .settings-body{padding:0 14px 16px!important}
+  html.v2 .pf-hero{flex-direction:column;align-items:flex-start;padding:18px;gap:14px}
+  html.v2 .pf-chs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 .pf-lay{grid-template-columns:1fr}
+  html.v2 .pf-nav{position:sticky;top:0;z-index:3;flex-direction:row;overflow-x:auto;scrollbar-width:none;background:rgba(18,18,21,.92);backdrop-filter:blur(12px)}
+  html.v2 .pf-nav button{flex:0 0 auto;height:34px;padding:0 10px}
+  html.v2 .pf-pref{flex-direction:column;align-items:flex-start}
 }
 
 /* ═══ L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR (outils/auth/auth.js) ═══
@@ -18269,37 +18350,101 @@ function profilAvatarHTML(P,photo){
     ?'<img class="pf-av" src="'+esc(photo)+'" alt="Photo de profil"/>'
     :'<div class="pf-av pf-av-vide" aria-hidden="true">'+esc(profilInitiales(P))+'</div>';
 }
+/* Les chiffres du bandeau : ce que le membre a construit dans Minotor. */
+function profilChiffres(){
+  const d=getUserData()||{}, A=d.accounts||{};
+  let actifs=0,total=0,seances=0,valides=0;
+  Object.keys(A).forEach(function(k){const a=A[k];if(!a)return;total++;
+    if(a.state==='active')actifs++;if(a.state==='passed')valides++;
+    ['challenge','funded'].forEach(function(ph){((a[ph]||{}).days||[]).forEach(function(j){if(j&&(String(j.date||'').trim()||parseFloat(j.pl)))seances++})});
+  });
+  const pay=((d.accounting||{}).payouts||[]).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  return {actifs:actifs,total:total,seances:seances,valides:valides,pay:pay};
+}
+function profilMoisAnnee(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}
+function profilQuand(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+const PF_IC={
+  id:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>',
+  sec:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+  pref:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  sortir:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+  dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  commu:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6.2 4.4 1.8 5 4.6"/>'
+};
+function pfIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+PF_IC[n]+'</svg>'}
+function profilAller(id){
+  const e=document.getElementById(id),box=document.querySelector('.pf-box .settings-body');if(!e||!box)return;
+  // Le bouton cliqué reste allumé, même si la dernière section ne peut pas monter jusqu'en haut.
+  box._pfFige=Date.now();
+  document.querySelectorAll('.pf-nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('onclick').indexOf("'"+id+"'")>=0)});
+  box.scrollTo({top:e.offsetTop-12,behavior:'smooth'});
+}
 function profilRendre(){
   const corps=document.getElementById('pf-corps'); if(!corps)return;
   const P=profilDonnees();
   const photo=P.photo;
   const mail=(currentUser&&currentUser.email)||'';
+  const md=(window.fbAuth&&window.fbAuth.currentUser&&window.fbAuth.currentUser.metadata)||(currentUser&&currentUser.metadata)||{};
+  const prov=((window.fbAuth&&window.fbAuth.currentUser&&window.fbAuth.currentUser.providerData)||[]).map(function(x){return x.providerId});
+  const google=prov.indexOf('google.com')>=0, motDePasse=!prov.length||prov.indexOf('password')>=0;
+  const soc=(getUserData()||{}).social||{};
+  const C=profilChiffres();
+  const nom=P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||'Ton profil';
+  const badges=[
+    md.creationTime?'<span class="pf-bd">Membre depuis '+esc(profilMoisAnnee(md.creationTime))+'</span>':'',
+    '<span class="pf-bd">'+(google?'Connexion Google':'Connexion par e-mail')+'</span>',
+    '<span class="pf-bd'+(soc.prive?' or':'')+'">'+(soc.prive?'Profil privé':'Profil public')+'</span>',
+    (typeof adminAutorise==='function'&&adminAutorise())?'<span class="pf-bd or">Admin</span>':''
+  ].join('');
+  const ch=function(v,l,go){return '<button type="button" class="pf-ch" onclick="closeSettings();'+go+'"><b>'+v+'</b><span>'+l+'</span></button>'};
+  const fus=typeof SG_FUSEAUX!=='undefined'?SG_FUSEAUX:[['Europe/Paris','Paris']], fz=typeof sgFuseau==='function'?sgFuseau():'Europe/Paris';
+  const anim=!document.documentElement.classList.contains('v2-calme');
   corps.innerHTML=''
-    +'<section class="settings-section pf-sec pf-tete" data-casse="non">'
-      +'<div class="pf-av-w" id="pf-av-w">'+profilAvatarHTML(P,photo)+'</div>'
+    // Le bandeau : la photo, le nom, les badges, les chiffres
+    +'<section class="pf-hero" data-casse="non">'
+      +'<div class="pf-av-w" id="pf-av-w">'+profilAvatarHTML(P,photo)
+        +'<input type="file" id="pf-file" accept="image/*" hidden onchange="profilPhotoChoisie(this.files[0]);this.value=\'\'"/>'
+        +'<button type="button" class="pf-av-btn" onclick="document.getElementById(\'pf-file\').click()" aria-label="'+(photo?'Changer la photo':'Ajouter une photo')+'" data-tip="'+(photo?'Changer la photo':'Ajouter une photo')+'">'+pfIco('photo')+'</button></div>'
       +'<div class="pf-tete-t">'
-        +'<b>'+esc(P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||'Ton profil')+'</b>'
-        +'<span>'+esc(mail)+'</span>'
+        +'<b>'+esc(nom)+'</b><span>'+esc(mail)+'</span>'
+        +'<div class="pf-bds">'+badges+'</div>'
         +'<div class="pf-row">'
-          +'<input type="file" id="pf-file" accept="image/*" hidden onchange="profilPhotoChoisie(this.files[0]);this.value=\'\'"/>'
           +'<button type="button" class="settings-btn" onclick="document.getElementById(\'pf-file\').click()">'+(photo?'Changer la photo':'Ajouter une photo')+'</button>'
           +(photo?'<button type="button" class="settings-btn pf-lien" onclick="profilPhotoRetirer()">Retirer</button>':'')
         +'</div>'
       +'</div>'
     +'</section>'
-    +'<section class="settings-section pf-sec" data-casse="non">'
+    +'<div class="pf-chs" data-casse="non">'
+      +ch(C.actifs+'<small> / '+C.total+'</small>','comptes actifs',"switchView('home')")
+      +ch(money(C.pay).replace(/\.00$/,''),'payouts encaissés',"switchView('payout')")
+      +ch(C.seances,'séances tradées',"switchView('calendar')")
+      +ch(C.valides,'challenges validés',"switchView('payout')")
+    +'</div>'
+    +'<div class="pf-lay">'
+      +'<nav class="pf-nav" aria-label="Sections du profil">'
+        +'<button type="button" onclick="profilAller(\'pf-s-id\')">'+pfIco('id')+'Identité</button>'
+        +'<button type="button" onclick="profilAller(\'pf-s-sec\')">'+pfIco('sec')+'Sécurité</button>'
+        +'<button type="button" onclick="profilAller(\'pf-s-pref\')">'+pfIco('pref')+'Préférences</button>'
+        +'<button type="button" onclick="profilAller(\'pf-s-data\')">'+pfIco('data')+'Mes données</button>'
+      +'</nav>'
+      +'<div class="pf-col">'
+    +'<section class="settings-section pf-sec" id="pf-s-id" data-casse="non">'
       +'<div class="settings-section-title">Informations personnelles</div>'
       +'<div class="pf-grille">'
-        +'<label class="pf-champ pf-large">Pseudo<input id="pf-pseudo" maxlength="20" autocomplete="nickname" value="'+esc(P.pseudo)+'" placeholder="ex. Minotor"/><em>Le nom affiché dans la Communauté.</em></label>'
+        +'<label class="pf-champ pf-large">Pseudo<input id="pf-pseudo" maxlength="20" autocomplete="nickname" value="'+esc(P.pseudo)+'" placeholder="ex. Minotor"/><em>Le nom affiché dans la Communauté et sur tes certificats.</em></label>'
         +'<label class="pf-champ">Prénom<input id="pf-prenom" maxlength="40" autocomplete="given-name" value="'+esc(P.prenom)+'"/></label>'
         +'<label class="pf-champ">Nom<input id="pf-nom" maxlength="40" autocomplete="family-name" value="'+esc(P.nom)+'"/></label>'
         +'<label class="pf-champ pf-large">Numéro de téléphone<input id="pf-tel" type="tel" maxlength="20" autocomplete="tel" value="'+esc(P.tel)+'" placeholder="06 12 34 56 78"/></label>'
       +'</div>'
-      +'<div class="pf-pied"><span class="pf-msg" id="pf-msg-info" role="status"></span>'
+      +'<div class="pf-pied">'+(typeof sfProfil==='function'?'<button type="button" class="settings-btn pf-lien" onclick="closeSettings();switchView(\'commu\');setTimeout(function(){sfProfil(sfMoi())},80)">'+pfIco('commu')+'Voir ma page Communauté</button>':'')
+        +'<span class="pf-msg" id="pf-msg-info" role="status"></span>'
         +'<button type="button" class="settings-btn settings-btn-primary" onclick="profilEnregistrer()">Enregistrer</button></div>'
     +'</section>'
-    +'<section class="settings-section pf-sec" data-casse="non">'
+    +'<section class="settings-section pf-sec" id="pf-s-sec" data-casse="non">'
       +'<div class="settings-section-title">Adresse e-mail</div>'
+      +(md.lastSignInTime?'<p class="pf-note">Dernière connexion : '+esc(profilQuand(md.lastSignInTime))+'</p>':'')
       +'<div class="pf-grille">'
         +'<label class="pf-champ pf-large">Adresse e-mail<input id="pf-mail" type="email" autocomplete="email" value="'+esc(mail)+'"/></label>'
         +'<label class="pf-champ pf-large">Mot de passe actuel<input id="pf-mail-mdp" type="password" autocomplete="current-password" placeholder="Requis pour changer d\'adresse"/></label>'
@@ -18309,6 +18454,7 @@ function profilRendre(){
     +'</section>'
     +'<section class="settings-section pf-sec" data-casse="non">'
       +'<div class="settings-section-title">Mot de passe</div>'
+      +(google&&!motDePasse?'<p class="pf-note">Tu te connectes avec Google : ton mot de passe se gère dans ton compte Google. Tu peux aussi en créer un ici avec « Mot de passe oublié ? ».</p>':'')
       +'<div class="pf-grille">'
         +'<label class="pf-champ pf-large">Mot de passe actuel<input id="pf-mdp" type="password" autocomplete="current-password"/></label>'
         +'<label class="pf-champ">Nouveau mot de passe<input id="pf-mdp1" type="password" autocomplete="new-password" placeholder="6 caractères minimum"/></label>'
@@ -18317,7 +18463,50 @@ function profilRendre(){
       +'<div class="pf-pied"><button type="button" class="settings-btn pf-lien" onclick="profilMdpOublie()">Mot de passe oublié ?</button>'
         +'<span class="pf-msg" id="pf-msg-mdp" role="status"></span>'
         +'<button type="button" class="settings-btn" onclick="profilChangerMdp()">Changer le mot de passe</button></div>'
-    +'</section>';
+    +'</section>'
+    +'<section class="settings-section pf-sec" id="pf-s-pref" data-casse="non">'
+      +'<div class="settings-section-title">Préférences</div>'
+      +'<div class="pf-pref"><div><b>Heure du relevé Tradovate</b><span>Le fuseau de ton compte Tradovate, pour placer tes trades au bon moment sur les graphiques.</span></div>'
+        +'<div class="pf-seg" role="radiogroup">'+fus.map(function(x){return '<button type="button" role="radio" aria-checked="'+(x[0]===fz)+'" class="'+(x[0]===fz?'on':'')+'" onclick="profilFuseau(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div></div>'
+      +'<div class="pf-pref"><div><b>Animations</b><span>Cadrans, défilements et transitions. Éteins-les pour un affichage immobile.</span></div>'
+        +'<button type="button" class="pf-sw'+(anim?' on':'')+'" role="switch" aria-checked="'+anim+'" aria-label="Animations" onclick="profilAnim(this)"><i></i></button></div>'
+    +'</section>'
+    +'<section class="settings-section pf-sec" id="pf-s-data" data-casse="non">'
+      +'<div class="settings-section-title">Mes données</div>'
+      +'<div class="pf-pref"><div><b>Une copie de tout ce que tu as saisi</b><span>Comptes, séances, comptabilité, notes : un fichier JSON à garder de côté.</span></div>'
+        +'<button type="button" class="settings-btn" onclick="profilExporter()">'+pfIco('dl')+'Télécharger</button></div>'
+      +'<div class="pf-pref"><div><b>Se déconnecter</b><span>Tes données restent enregistrées sur ton compte.</span></div>'
+        +'<button type="button" class="settings-btn pf-sortir" onclick="closeSettings();logout()">'+pfIco('sortir')+'Déconnexion</button></div>'
+    +'</section>'
+      +'</div>'
+    +'</div>';
+  profilSommaire();
+}
+async function profilFuseau(tz){
+  if(typeof sgChoisirFuseau==='function')await sgChoisirFuseau(tz);
+  document.querySelectorAll('#pf-s-pref .pf-seg button').forEach(function(b){const on=b.getAttribute('onclick').indexOf("'"+tz+"'")>=0;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+}
+function profilAnim(b){
+  const on=!b.classList.contains('on');
+  if(typeof window.jdAnimations==='function')window.jdAnimations(on);
+  b.classList.toggle('on',on);b.setAttribute('aria-checked',on);
+}
+function profilExporter(){
+  const d=getUserData()||{};
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='minotor-mes-donnees-'+todayISO()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+/* Le sommaire suit la section lue. */
+function profilSommaire(){
+  const box=document.querySelector('.pf-box .settings-body'); if(!box||box._pfs)return; box._pfs=1;
+  box.addEventListener('scroll',function(){
+    if(Date.now()-(box._pfFige||0)<900)return;
+    const ids=['pf-s-id','pf-s-sec','pf-s-pref','pf-s-data'], bs=document.querySelectorAll('.pf-nav button');
+    let k=0;ids.forEach(function(id,i){const e=document.getElementById(id);if(e&&e.offsetTop-box.scrollTop<140)k=i});
+    if(box.scrollTop+box.clientHeight>=box.scrollHeight-4)k=ids.length-1;
+    bs.forEach(function(b,i){b.classList.toggle('on',i===k)});
+  },{passive:true});
 }
 function profilMsg(id,txt,ok){
   const e=document.getElementById(id); if(!e)return;
@@ -18434,6 +18623,8 @@ async function profilMdpOublie(){
 function openSettings(){
   profilRendre();
   document.getElementById('settings-overlay').classList.add('active');
+  const box=document.querySelector('.pf-box .settings-body');if(box)box.scrollTop=0;
+  const b=document.querySelector('.pf-nav button');if(b)b.classList.add('on');
 }
 function closeSettings(){
   document.getElementById('settings-overlay').classList.remove('active');
@@ -46449,7 +46640,7 @@ function jdMenuReplier(off){
       return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
     };
     var ncl=net>0?'up':net<0?'down':'';
-    var h='<span class="v2-tk net"><span class="v2-tk-ic" aria-hidden="true"></span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
+    var h='<span class="v2-tk net '+ncl+'"><span class="v2-tk-ic" aria-hidden="true">'+(net>0?'▲':net<0?'▼':'•')+'</span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
       var cl=x.t>0?'up':x.t<0?'down':'', ph=x.ph==='funded'?(x.live?'li':'fi'):'ch';
       return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><i class="v2-tk-ph '+ph+'" aria-hidden="true"></i>'
         +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)

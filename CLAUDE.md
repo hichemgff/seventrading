@@ -395,7 +395,14 @@ de champ « Rechercher… » ni ⌘K visible, bulle `data-tip`) ; le pseudo est 
 l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px) : une
 pastille de verre par compte actif — point de phase (or challenge, turquoise financé, violet live), logo,
 nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), P&L en capsule verte / rouge, % — et la
-pastille d'or « Net réel » en tête.
+pastille « Net réel » en tête, **verte ou rouge selon le signe (pas d'or, choix de l'utilisateur)** ; logos 22 px.
+**Mon profil** (`profilRendre`, styles en fin de `barre.css`) : fenêtre de 940 px — bandeau (photo 96 px avec
+bouton appareil photo, nom, e-mail, badges : membre depuis, Google / e-mail, profil public / privé, Admin),
+quatre chiffres cliquables (`profilChiffres` : comptes actifs, payouts, séances, challenges validés), sommaire
+à gauche (`profilAller`, suit la lecture) et sections : Identité (+ « Voir ma page Communauté »), Adresse
+e-mail (dernière connexion), Mot de passe, **Préférences** (fuseau du relevé Tradovate `profilFuseau` →
+`sgChoisirFuseau`, animations `profilAnim` → `jdAnimations`), **Mes données** (copie JSON `profilExporter`,
+Déconnexion). Mêmes identifiants qu'avant (`pf-pseudo`, `pf-mdp`… ; test `profil.mjs`).
 
 La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
 `#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).

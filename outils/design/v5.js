@@ -114,7 +114,7 @@
       return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
     };
     var ncl=net>0?'up':net<0?'down':'';
-    var h='<span class="v2-tk net"><span class="v2-tk-ic" aria-hidden="true"></span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
+    var h='<span class="v2-tk net '+ncl+'"><span class="v2-tk-ic" aria-hidden="true">'+(net>0?'▲':net<0?'▼':'•')+'</span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
       var cl=x.t>0?'up':x.t<0?'down':'', ph=x.ph==='funded'?(x.live?'li':'fi'):'ch';
       return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><i class="v2-tk-ph '+ph+'" aria-hidden="true"></i>'
         +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
