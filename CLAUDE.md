@@ -428,6 +428,17 @@ en une ligne « ×N » repliée (`cpLotEntete`, `cpLotBasculer`), avec un prix c
 Factures. Test : `cpaj.mjs` (factures factices dans `outils/tests/factices/`, CDN
 servis par curl ; et 390 844).
 
+**Le bilan pour le comptable** (`outils/compta/bilan.js` et `bilan.css`, bouton « Bilan » de
+l'en-tête, `cpbOuvrir`) : réglages à gauche (période : années, 12 mois, tout, ou de tel mois à
+tel mois ; nom ; taux 1 € = … $, par défaut `B30_TAUX_DEFAUT` ; sections en interrupteurs ;
+note), aperçu A4 à droite. Le document (`cpbDocHTML`) : bandeau noir et or (logo `#jd-seal`,
+MINOTOR en Cinzel), papier clair, synthèse en $ et en €, demandé / part des firmes, mois par
+mois (barres + tableau), par prop firm, dépenses par nature (`cpbNature` d'après le libellé),
+détail des dépenses et des payouts, justificatifs du coffre-fort, note. « Enregistrer en PDF »
+= impression du navigateur sur `#cpb-print` seul (`html.cpb-imprime`, `@page` A4, numéros de
+page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bilan.mjs`
+(PDF dans `shots/bilan.pdf`).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -549,6 +560,7 @@ node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
+node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
