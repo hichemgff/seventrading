@@ -188,3 +188,19 @@ html.v2 .pf-sw:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offs
   html.v2 .pf-nav button{flex:0 0 auto;height:34px;padding:0 10px}
   html.v2 .pf-pref{flex-direction:column;align-items:flex-start}
 }
+
+/* ─── L'avatar par défaut (sans photo) : la teinte du membre (--h, jdAvStyle), dégradé profond,
+   reflet, initiales blanches. Partout : barre, menu, Mon profil, Communauté, admin. ─── */
+.jd-av{position:relative;overflow:hidden;color:#fff!important;font-weight:650!important;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:radial-gradient(90% 90% at 22% 18%,hsl(var(--h,40) 78% 64% / .95),transparent 62%),
+    radial-gradient(110% 110% at 88% 92%,hsl(calc(var(--h,40) + 55) 72% 44% / .95),transparent 66%),
+    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -6px hsl(var(--h,40) 60% 25% / .8)!important}
+.jd-av::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.26),transparent 42%)}
+.jd-av b{color:#fff!important;font-weight:650!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* La pastille de la barre, sans photo : les initiales à la teinte du membre */
+html.v2 .hud-stat:not(.a-photo)::before{content:attr(data-ini)!important;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:650;color:#fff;letter-spacing:.02em;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:radial-gradient(90% 90% at 22% 18%,hsl(var(--h,40) 78% 64% / .95),transparent 62%),radial-gradient(110% 110% at 88% 92%,hsl(calc(var(--h,40) + 55) 72% 44% / .95),transparent 66%),
+    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.08)!important}

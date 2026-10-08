@@ -306,6 +306,16 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
   **Membres** : dernière visite (verte si récente, rouge au-delà de 14 j) et présence sur 30 jours
   (`adminPresenceHTML`), tri par dernière visite par défaut, compteurs sur les filtres. Les autres
   onglets reprennent la même matière (tuiles, sections, chiffres en Geist). Test : `admin.mjs`.
+- **Salle de contrôle** (style de l'admin, choix de l'utilisateur) : chaque onglet ouvre sur un **bandeau
+  en direct** (`admHero` : fond noir et or animé — grille en perspective, faisceau, lueur —, « En direct »,
+  quatre chiffres géants qui montent `admCompter`, écart, courbe néon `admSpark` ou jauge, défilé
+  d'événements) : vue d'ensemble, `admHeroMembres`, `admHeroFirmes`, `admHeroCommu`, `admHeroComparateur`,
+  et le **dossier d'un membre** (`admDossier`). Panneaux de cockpit partout (fond noir, liseré et équerres
+  d'or qui suivent l'arrondi, titres en petites capitales dorées), lignes à trait d'or au survol,
+  pipeline des membres, courbe d'activité néon (`admAire`), posts en cartes (halo rouge si signalé).
+  Dossier : challenges et financés **repliés par défaut** (`adminPlis`, résumé actifs / passés / cramés),
+  dépenses limitées aux 8 dernières (`adminDepTout`). L'effet d'apparition au défilement (`jd-rv`) est
+  coupé dans l'admin ; une carte de compte incomplète se dessine sur une copie normalisée.
 - Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
   par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
   `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
@@ -429,6 +439,12 @@ posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `r
 « logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
 `window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
+
+### L'avatar par défaut
+
+Sans photo, un membre a un avatar à **sa teinte** (`jdAvTeinte(uid)` / `jdAvStyle`, la même partout) :
+dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre du haut (`data-ini` sur
+`.hud-stat`), menu du compte, Mon profil, Communauté (`sfAvatar`), admin (`adminAvatar`). Plus de disque doré.
 
 ### Le logo et le nom
 

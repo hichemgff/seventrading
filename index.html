@@ -11286,6 +11286,24 @@ html.v2-calme #view-admin .adm-post.sig{animation:none}
 #view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st+.settings-section-title.adm-st2{margin-top:4px!important}
 #view-admin .adm-st2+.cpf-adm-n{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);color:#5EEAD4!important}
 #view-admin .adm-st2+.cpf-adm-n::before{content:'✓';font-weight:800}
+/* Le dossier : challenges et financés repliables, dépenses limitées */
+#view-admin button.adm2-pli{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 16px;border-radius:14px;
+  font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.85);background:linear-gradient(90deg,rgba(212,175,55,.06),rgba(255,255,255,.01));border:1px solid rgba(212,175,55,.16);transition:border-color .2s,background .2s}
+#view-admin button.adm2-pli::after{display:none}
+#view-admin button.adm2-pli:hover{border-color:rgba(212,175,55,.4);background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(255,255,255,.01))}
+#view-admin button.adm2-pli:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+#view-admin .adm2-res{margin-left:auto;display:flex;gap:6px;font-style:normal;letter-spacing:0;text-transform:none}
+#view-admin .adm2-res i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+#view-admin .adm2-res i.a{color:#93C5FD;background:rgba(59,130,246,.12)}
+#view-admin .adm2-res i.p{color:#5EEAD4;background:rgba(45,212,191,.12)}
+#view-admin .adm2-res i.x{color:#FF8A8D;background:rgba(229,72,77,.12)}
+#view-admin button.adm2-pli svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+#view-admin button.adm2-pli.ouv svg{transform:rotate(180deg)}
+#view-admin button.adm2-pli.ouv{border-radius:14px 14px 4px 4px}
+#view-admin button.adm2-pli+.acc-cards,#view-admin button.adm2-pli+.tv-mu{margin-top:14px}
+#view-admin .adm2-plus{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#view-admin .adm2-plus small{font-size:12px;color:var(--ad-mu2)}
+@media (max-width:640px){#view-admin .adm2-res i{font-size:10.5px;padding:2px 7px}#view-admin button.adm2-pli{flex-wrap:wrap}}
 
 /* ═══ LA BARRE DU HAUT : MENU DU COMPTE ET NOTIFICATIONS (outils/barre/barre.js) ═══ */
 .hud-status{overflow:visible!important}
@@ -11476,6 +11494,22 @@ html.v2 .pf-sw:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offs
   html.v2 .pf-nav button{flex:0 0 auto;height:34px;padding:0 10px}
   html.v2 .pf-pref{flex-direction:column;align-items:flex-start}
 }
+
+/* ─── L'avatar par défaut (sans photo) : la teinte du membre (--h, jdAvStyle), dégradé profond,
+   reflet, initiales blanches. Partout : barre, menu, Mon profil, Communauté, admin. ─── */
+.jd-av{position:relative;overflow:hidden;color:#fff!important;font-weight:650!important;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:radial-gradient(90% 90% at 22% 18%,hsl(var(--h,40) 78% 64% / .95),transparent 62%),
+    radial-gradient(110% 110% at 88% 92%,hsl(calc(var(--h,40) + 55) 72% 44% / .95),transparent 66%),
+    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -6px hsl(var(--h,40) 60% 25% / .8)!important}
+.jd-av::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.26),transparent 42%)}
+.jd-av b{color:#fff!important;font-weight:650!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* La pastille de la barre, sans photo : les initiales à la teinte du membre */
+html.v2 .hud-stat:not(.a-photo)::before{content:attr(data-ini)!important;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:650;color:#fff;letter-spacing:.02em;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:radial-gradient(90% 90% at 22% 18%,hsl(var(--h,40) 78% 64% / .95),transparent 62%),radial-gradient(110% 110% at 88% 92%,hsl(calc(var(--h,40) + 55) 72% 44% / .95),transparent 66%),
+    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.08)!important}
 
 /* ═══ L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR (outils/auth/auth.js) ═══
    Fond commun : des nappes d'or qui dérivent sous une grille fine.
@@ -18824,6 +18858,10 @@ function profilDonnees(){
   const P=d.profil||{};
   return {pseudo:(d.social&&d.social.pseudo)||'',prenom:P.prenom||'',nom:P.nom||'',tel:P.tel||'',photo:P.photo||''};
 }
+/* L'avatar par défaut, sans photo : une teinte propre à chaque membre (tirée de son identifiant,
+   la même partout dans l'app), en dégradé profond, avec ses initiales. Styles .jd-av (barre.css). */
+function jdAvTeinte(seed){var h=2166136261;seed=String(seed||'');for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h%360}
+function jdAvStyle(seed){return ' style="--h:'+jdAvTeinte(seed)+'"'}
 function profilInitiales(P){
   const t=((P.prenom||'')[0]||'')+((P.nom||'')[0]||'');
   if(t)return t.toUpperCase();
@@ -18840,6 +18878,8 @@ function profilMajHud(){
   const st=document.querySelector('.hud-stat');
   if(st){
     st.classList.toggle('a-photo',!!P.photo);
+    st.dataset.ini=profilInitiales(P);
+    st.style.setProperty('--h',jdAvTeinte(currentUser&&currentUser.uid));
     if(P.photo)st.style.setProperty('--pf-photo','url("'+P.photo+'")');
     else st.style.removeProperty('--pf-photo');
   }
@@ -18847,7 +18887,7 @@ function profilMajHud(){
 function profilAvatarHTML(P,photo){
   return photo
     ?'<img class="pf-av" src="'+esc(photo)+'" alt="Photo de profil"/>'
-    :'<div class="pf-av pf-av-vide" aria-hidden="true">'+esc(profilInitiales(P))+'</div>';
+    :'<div class="pf-av pf-av-vide jd-av" aria-hidden="true"'+jdAvStyle(currentUser&&currentUser.uid)+'>'+esc(profilInitiales(P))+'</div>';
 }
 /* Les chiffres du bandeau : ce que le membre a construit dans Minotor. */
 function profilChiffres(){
@@ -25803,7 +25843,7 @@ async function adminCharger(){
   }
   renderAdmin();
 }
-function adminOuvrir(uid){adminOuvert=adminOuvert===uid?null:uid;adminBrut=false;renderAdmin();
+function adminOuvrir(uid){adminOuvert=adminOuvert===uid?null:uid;adminBrut=false;adminDepTout=false;renderAdmin();
   if(adminOuvert){const f=document.getElementById('adm2-fiche');if(f)window.scrollTo({top:f.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})}}
 /* ═══ VUE LECTURE SEULE — explorer un compte comme s'il était le tien ═══
    Une carte ne dit pas tout : les journées, le carnet de trades importé,
@@ -25872,7 +25912,7 @@ function adminQuitterVue(){
   switchView('admin');
   renderAdmin();
 }
-function adminFermer(){adminOuvert=null;renderAdmin()}
+function adminFermer(){adminOuvert=null;adminDepTout=false;renderAdmin()}
 /* Un resume par compte : ce qu'un support veut voir d'un coup d'oeil, sans
    reconstruire mentalement la structure des donnees. Aucune ecriture n'est
    jamais tentee depuis cet ecran — il n'appelle que des fonctions de
@@ -25899,7 +25939,7 @@ function adminIdentite(u){
   return {nom:mail||ps||'Compte sans e-mail', sous:vu?(mail&&ps?ps+' · ':'')+vu:(mail&&ps?ps+' · '+u.uid:u.uid), uidTip:u.uid, av:P.av||'', initiales:String(mail||ps||'?').replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'?', anonyme:!mail&&!ps};
 }
 function adminAvatar(I,grand){
-  return '<span class="adm2-av'+(grand?' lg':'')+'">'+(I.av?'<img src="'+esc(I.av)+'" alt="">':'<b>'+esc(I.initiales)+'</b>')+'</span>';
+  return '<span class="adm2-av'+(grand?' lg':'')+(I.av?'':' jd-av')+'"'+(I.av?'':jdAvStyle(I.uidTip))+'>'+(I.av?'<img src="'+esc(I.av)+'" alt="">':'<b>'+esc(I.initiales)+'</b>')+'</span>';
 }
 function adminLigneCompte(u){
   const R=adminResumeCompte(u.data), I=adminIdentite(u);
@@ -26009,17 +26049,28 @@ function adminCartesHTML(d,uid){
     });
     return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(uid,n,d,phase)}).join('')+'</div>';
   };
-  const nb=function(ph){return Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===ph}).length};
-  return '<h4 class="adm2-st">Challenges <span>'+nb('challenge')+'</span></h4>'+groupe('challenge','Challenge')
-    +'<h4 class="adm2-st">Financés <span>'+nb('funded')+'</span></h4>'+groupe('funded','Financé');
+  // Repliés par défaut : un résumé, et les cartes au clic.
+  const bloc=function(ph,titre){
+    const noms=Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===ph});
+    const k=uid+'|'+ph, ouv=!!adminPlis[k];
+    const c=function(st){return noms.filter(function(n){return (accs[n].state||'active')===st}).length};
+    return '<button type="button" class="adm2-st adm2-pli'+(ouv?' ouv':'')+'" aria-expanded="'+ouv+'" onclick="adminPlier(\''+esc(k)+'\')">'+titre+' <span>'+noms.length+'</span>'
+      +'<em class="adm2-res"><i class="a">'+c('active')+' actif'+(c('active')>1?'s':'')+'</i><i class="p">'+c('passed')+' passé'+(c('passed')>1?'s':'')+'</i><i class="x">'+c('blown')+' cramé'+(c('blown')>1?'s':'')+'</i></em>'
+      +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>'
+      +(ouv?groupe(ph,titre.slice(0,-1)):'');
+  };
+  return bloc('challenge','Challenges')+bloc('funded','Financés');
 }
 /* L'historique complet des depenses de l'utilisateur, trie du plus recent
    au plus ancien — pas un total, la liste ligne par ligne telle qu'elle
    existe dans sa propre comptabilite. */
+var adminPlis={}, adminDepTout=false;
+function adminPlier(k){adminPlis[k]=!adminPlis[k];renderAdmin()}
 function adminDepensesHTML(d){
   const deps=(d.accounting&&d.accounting.expenses)||[];
   if(!deps.length)return '<div class="tv-mu" style="padding:6px 0">Aucune dépense enregistrée</div>';
-  const tri=deps.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  const MAX=8, tous=deps.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  const tri=adminDepTout?tous:tous.slice(0,MAX), reste=tous.length-tri.length;
   return '<div class="cpf-gt adm2-gt"><table><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Commentaire</th><th>Montant</th></tr></thead><tbody>'
     +tri.map(function(r){
       return '<tr><td>'+esc(r.date||'—')+'</td>'
@@ -26027,7 +26078,10 @@ function adminDepensesHTML(d){
         +'<td class="tv-mu">'+esc(r.comment||'—')+'</td>'
         +'<td class="adm2-moins">'+money(Number(r.price)||0)+'</td></tr>';
     }).join('')
-    +'</tbody></table></div>';
+    +'</tbody></table></div>'
+    +(tous.length>MAX?'<div class="adm2-plus"><button type="button" class="adm-b" onclick="adminDepTout=!adminDepTout;renderAdmin()">'
+      +(adminDepTout?'Afficher seulement les '+MAX+' dernières':'Afficher les '+reste+' autres dépenses')+'</button><small>'+tous.length+' dépenses · '
+      +money(tous.reduce(function(t,r){return t+(Number(r.price)||0)},0))+' au total</small></div>':'');
 }
 function adminFicheHTML(u){
   const d=u.data, R=adminResumeCompte(d), I=adminIdentite(u);
@@ -26624,7 +26678,7 @@ function sfAvatar(uid,nom,cls,clic){
   const on=clic===false?'':' onclick="sfProfil(\''+esc(uid)+'\')" role="button" tabindex="0"';
   return url
     ?'<img class="'+c+'" src="'+esc(url)+'" alt=""'+on+'/>'
-    :'<span class="'+c+' sf-av-i" style="--h:'+sfHue(uid)+'"'+on+'>'+esc(sfIni(nom))+'</span>';
+    :'<span class="'+c+' sf-av-i jd-av" style="--h:'+sfHue(uid)+'"'+on+'>'+esc(sfIni(nom))+'</span>';
 }
 /* L'avatar public : la photo réduite à 96 px, gardée à côté de la grande. */
 function sfMini(){
@@ -42003,7 +42057,8 @@ function moiRemplir(){
   var P=typeof profilDonnees==='function'?profilDonnees():{}, mail=(currentUser&&currentUser.email)||'';
   var nom=P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||mail.split('@')[0]||'Moi';
   var av=P.photo?'<img src="'+esc(P.photo)+'" alt="">':'<b>'+esc(typeof profilInitiales==='function'?profilInitiales(P):nom.slice(0,2).toUpperCase())+'</b>';
-  pop.innerHTML='<div class="hud-moi-t"><span class="hud-moi-av">'+av+'</span><span><b>'+esc(nom)+'</b>'+(mail?'<small>'+esc(mail)+'</small>':'')+'</span></div>'
+  var tv=!P.photo&&typeof jdAvStyle==='function'?jdAvStyle(currentUser&&currentUser.uid):'';
+  pop.innerHTML='<div class="hud-moi-t"><span class="hud-moi-av'+(tv?' jd-av':'')+'"'+tv+'>'+av+'</span><span><b>'+esc(nom)+'</b>'+(mail?'<small>'+esc(mail)+'</small>':'')+'</span></div>'
     +'<button type="button" role="menuitem" onclick="moiFermer();openSettings()">'+BARRE_IC.moi+'<span>Mon profil</span></button>'
     +'<button type="button" role="menuitem" class="sortie" onclick="moiSortir()">'+BARRE_IC.sortie+'<span>Déconnexion</span></button>';
 }
