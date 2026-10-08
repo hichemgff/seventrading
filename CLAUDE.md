@@ -577,14 +577,15 @@ jours (vide = tous)}`, reprise une fois des listes par jour de la semaine d'autr
 gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un jour où il a été coché).
 **« Configurer »** (`dscCfgOuvrir(mode, sel, onglet)`) : la fenêtre de verre du centre d'ajout (classes
 `cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte** (pastilles des comptes actifs par phase,
-groupe linké d'un clic), onglets **Règles** (libellé, précision, jours L…D en or), **Horaires & contrats**
+groupe linké d'un clic), onglets **Règles pour tous** / **Choix du compte** (par compte ; libellé, précision, jours L…D en or), **Horaires & contrats**
 (par défaut ou exception d'un jour ; plusieurs comptes reçoivent les mêmes réglages), **Bibliothèque**
-(`DSC_BIBLIO` : **Mental**, **Trading** et **Routine** seulement — risque et exécution retirés, choix de
-l'utilisateur ; Trading = **les horaires et les clip sizes utilisés** (`dscTrading`) : fenêtres lues dans les
-heures d'entrée des carnets ramenées à l'heure de Paris (`dscFenetresDe` : séances séparées par 1 h 30,
-5 à 95 %, au quart d'heure), clip habituel et plus gros clip pris, plus ce qui est déjà réglé sur les
-comptes ; valeurs classiques s'il n'y a rien. Par compte : un clic règle la fiche des comptes choisis ;
-pour tous les comptes : il devient une règle) ; à droite **la checklist du soir** pour le jour choisi ;
+(`DSC_BIBLIO`, choix de l'utilisateur) : **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading »),
+**Horaires** (`DSC_SESSIONS`, heure de Paris : Session Européenne 09:00 → 15:30, Session US 15:30 → 22:00, Session
+Asian 00:00 → 09:00, avec la part des trades prise dans chacune — heures d'entrée des carnets ramenées à Paris),
+**Clip size** (`dscTrading` : clip habituel et plus gros clip des carnets, tailles déjà réglées, complétés de 1, 2, 3
+contrats) et **Routine** (seulement « Équation du risque remplie » et « Journal de trading rempli ») ; risque et
+exécution retirés. Par compte, un clic règle la fiche des comptes choisis ;
+pour tous les comptes, il devient une règle) ; à droite **la checklist du soir** pour le jour choisi ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
