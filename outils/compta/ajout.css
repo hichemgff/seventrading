@@ -258,3 +258,20 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 .cpa-split-p b{color:#99f6e4;font-size:15px}
 .cpa-aide-mini{font-size:11.5px;color:var(--cp-mute2)}
 .cpa-recap>div em.in{color:#99f6e4}
+/* Payouts : plusieurs comptes, groupes linkés, montant par compte ou global, profit split saisi. */
+.cpa-ligne.cpa-ligne4{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr);align-items:end}
+.cpa-ligne4 .cpa-champ>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpa-pct{position:relative;display:block}
+.cpa-pct::after{content:'%';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:13px;font-weight:500;color:var(--cp-mute)}
+.cpa-ov .cpa-champ .cpa-pct input{padding-right:30px!important}
+.cpa-ov .cpa-champ .cpa-pct input:not(:placeholder-shown){color:var(--cp-or-l,#E9C75F)!important;border-color:rgba(212,175,55,.4)!important}
+.cpa-lab-i{font-style:normal;font-weight:400;color:var(--cp-mute2);margin-left:6px}
+.cpa-grps{margin:0 0 10px}
+.cpa-chip.cpa-grp{background:rgba(212,175,55,.06);border-color:rgba(212,175,55,.28);color:#f3e2a6}
+.cpa-chip.cpa-grp small{color:var(--cp-mute)}
+.cpa-chip.cpa-grp.on{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.7);color:#fff}
+.cpa-grp-i{font-style:normal;font-size:12px}
+.cpa-coche{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;margin-left:-4px;border-radius:50%;font-size:10px;font-weight:700;
+  color:#1a1405;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.cpa-seg.cpa-rep{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap}
+@media (max-width:720px){.cpa-ligne.cpa-ligne4{grid-template-columns:minmax(0,1fr)!important}}

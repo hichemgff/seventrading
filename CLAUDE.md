@@ -96,7 +96,10 @@ Propfirms (les prix viennent du comparateur).
   demandé − reçu. Sans demandé saisi, il est **rempli d'après le profit split du
   comparateur** (`cptaBrutEstime`, `brutAuto`, petit « auto » doré et bulle) : il suit
   le reçu, le compte et la date ; un demandé tapé par le trader n'est plus jamais
-  touché, l'effacer fait revenir l'estimation. Un reçu saisi à la main (`recuSaisi`) n'est plus recalculé depuis
+  touché, l'effacer fait revenir l'estimation. Colonne **Profit split** : tapé
+  (`row.split`, en or), il remplace celui du comparateur et recalcule le demandé
+  depuis le reçu ; sinon il est lu dans demandé / reçu (en gris) ; un demandé tapé
+  efface `row.split`. Un reçu saisi à la main (`recuSaisi`) n'est plus recalculé depuis
   le compte. Modifier/vider/supprimer la ligne ou changer de compte met le compte à
   jour (`cptaDelier`). Au chargement, `cptaVersComptes` rattrape les lignes
   d'autrefois (relie un payout du compte équivalent plutôt que de doubler, ne défait
@@ -433,7 +436,12 @@ fenêtre). **Payouts** : saisie rapide (logos, comptes financés/Live de la firm
 pastilles — `cpaComptesFinances` —, date, **demandé** ou **reçu** : l'autre se calcule avec
 `splitDefaut` ; la ligne garde le demandé saisi et sort du compte par
 `cptaLigneVersCompte`), reçus & certificats, tableau collé ; pas d'onglet « Depuis mes
-comptes ». **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
+comptes ». **Plusieurs comptes** : les pastilles se cochent (`CPA.p.comptes`, noms),
+un groupe linké se coche d'un clic (`cpaGroupes`, `cpaPGroupe` → « Montant global du
+groupe » par défaut) ; « Même montant pour chaque compte » ou « Montant global »
+réparti à parts égales (`CPA.p.rep`, `cpaPParts`) ; une ligne de lot par compte.
+**Profit split** saisissable (`CPA.p.split`, sinon `cpaSplit` du comparateur, compte
+par compte) : avec un reçu seul, il suit la ligne (`row.split`). Test : `paygrp.mjs`. **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
 sur le compte que la ligne nomme (`cpIssue` : En cours, Validé, Cramé, **Payé ×N** avec le
 nombre et le total des payouts du financé ; lien vers la fiche), ou choisie à la main pour un
 ancien compte non suivi (`cpStatutMenu`, champ `statut`, validated/paidOut gardés d'accord),
@@ -626,6 +634,7 @@ node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, ongle
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
+node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)

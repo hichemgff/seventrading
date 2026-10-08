@@ -268,3 +268,9 @@ html.v2-calme .cp-stp svg,html.v2-calme .cp-stm{animation:none!important}
 .cp-stm button.lien svg{color:#D4AF37}
 .cp-stm button.lien small{margin-left:auto;font-size:11px;color:rgba(237,237,237,.45)}
 .cp-stm{max-height:min(460px,calc(100vh - 20px));overflow:auto}
+/* Registre des payouts : le profit split de la ligne (saisi en or, sinon lu en gris). */
+html.v2 .jd-pct{position:relative;display:block}
+html.v2 .jd-pct::after{content:'%';position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;
+  font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
+html.v2 :is(#jd-cp,.jd-pct)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]):not(.jd-x){padding-right:30px!important;padding-left:10px!important;text-align:right}
+html.v2 .jd-pct.man>input.cell-in{color:#E9C75F!important;border-color:rgba(212,175,55,.38)!important}
