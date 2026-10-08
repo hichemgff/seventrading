@@ -198,7 +198,8 @@ function a2TresorHTML(D){
       +(fl.length>6?'<span class="a2-pf plus">+ '+(fl.length-6)+'</span>':'')+'</div></div>';
 
   return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
-    +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div></header>'
+    +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div>'
+      +'<div class="a2-h-d"><button type="button" class="a2-btn" onclick="switchView(\'payout\')">Ouvrir le coffre-fort'+a2Ico('fleche')+'</button></div></header>'
     +'<div class="a2-tr-c">'+cadran
       +'<div class="a2-tr-d">'+chiffres
         +'<div class="a2-vit"><div class="a2-vit-h"><b>La vitrine</b><span>'+a2Plur(pays.length,'certificat')+'</span>'

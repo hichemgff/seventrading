@@ -582,6 +582,26 @@ groupe linké d'un clic), onglets **Règles** (libellé, précision, jours L…D
 (`DSC_BIBLIO` : risque, exécution, mental, routine) ; à droite **la checklist du soir** pour le jour choisi ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
+### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
+
+La vue `payout` (« Coffre-fort ») n'a plus qu'un hôte `#vt-host` dessiné par `vtRendre` (appelé par
+`renderVault` avec le nouveau design ; l'ancien rendu reste en `.vt-v1` pour l'ancien thème). Données
+de `vtDonnees` (= `a2Donnees` du tableau de bord, plus les preuves et les firmes). Trois sections :
+**Le trésor** (le cadran du tableau de bord en plus grand, dégradés `vt-cf-*` à part ; tuiles : 12 mois,
+ce mois-ci et l'écart, moyenne, record, le dernier, rythme entre deux payouts, pour 1 $ investi,
+justifiés x / y, part des firmes ; **la courbe du trésor** cumulée, un point par payout ; **la vitrine**
+avec un **sceau d'or** quand le payout a sa preuve — clic = visionneuse —, sinon un trombone
+`vtPreuve` qui range le fichier relié, `d.payout`) ; **Les compartiments** (un coffre par prop firm,
+couleur `jdFirmeCouleur` : n°, part du trésor, total, 12 mois en barres, record, moyenne, dépensé chez
+elle, net, ×ROI, part retenue (demandé − reçu) ou comptes payés, comptes en pastilles, anneau des
+justifiés) ; **Les justificatifs** (rangés par mois, tuile de dépôt en tête, cartes avec aperçu — PDF
+rendus par pdf.js 3.11.174 de cdnjs, cache `VT_TH` —, étiquette Justificatif / Preuve / Facture, firme,
+montant, date modifiables via `editDoc`, actions en icônes : ouvrir, `docToPayout`, `delDoc`). Une
+preuve se relie au payout par `d.payout`, sinon toute seule : même firme, même montant (reçu ou demandé,
+2 % près), la plus proche en date. Visionneuse maison `vtOuvrir` (Télécharger, Échap). Un fichier lâché
+n'importe où sur la vue entre au coffre. Le trésor du tableau de bord a un bouton « Ouvrir le
+coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `coffre.mjs` (et 390 844).
+
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
 La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
@@ -740,6 +760,8 @@ node cpapay.mjs           # centre d'ajout en mode payout : compte financé, dem
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
+
+node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
