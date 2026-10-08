@@ -650,6 +650,14 @@ une liste maison (`.pf2-gam.liste`). Plus d'éditeur de catalogue à l'écran :
 sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
+**La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
+en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en onglets
+(`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
+du panier (logo, firme, formule · taille, quantité − / +, total et détail, ×) ou un panier vide
+avec « Voir les prop firms », à droite l'addition (total en or, en €, Comptes / Remise / Resets /
+Activations / HT / TVA, durée des abonnements − / +, « Vider le panier »), et « Tout le plan » en
+pied quand il y a plusieurs cycles. Sur mobile l'addition passe au-dessus. L'ancien rendu
+(`sim-tot`, `#sim-panier`) ne sert plus qu'à l'ancien thème (`.sim-v1`).
 
 ## Tests
 
