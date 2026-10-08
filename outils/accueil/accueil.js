@@ -3,9 +3,9 @@
      1. Le trésor : le coffre (cadran : total au centre, les 12 derniers mois
         en aiguilles d'or, l'objectif de payout en anneau), les chiffres, la
         vitrine (un certificat par payout, à faire défiler), la part des firmes.
-     2. Tes comptes : trois couloirs, Challenges · Financés · Live, chaque
-        compte sur sa ligne avec sa progression vers l'objectif ; en tête,
-        le taux de validation et la part des financés payés.
+     2. Tes comptes : une carte par compte (jauge vers l'objectif, P&L,
+        drawdown restant ou payouts), filtre par phase ; en tête, le taux de
+        validation et la part des financés payés.
      3. Tes séances : les 30 dernières, tous comptes confondus.
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
      5. Les objectifs de la semaine et du mois, seulement s'il y en a.
@@ -83,8 +83,11 @@ function a2Donnees(data){
     var o=I[n.toLowerCase()]||{};
     var nm=typeof nomCompte==='function'?nomCompte(a):(a.displayName||n);
     if(ph==='funded'&&!nPay)nPay=o.nPay||nbPay[String(nm).toLowerCase()]||nbPay[n.toLowerCase()]||0;
-    return {cle:n,a:a,nom:typeof nomCompte==='function'?nomCompte(a):(a.displayName||n),ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cible>0?pl/cible*100:0,dd:dd,nPay:nPay,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+    var mPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).reduce(function(t,x){return t+(Number(x.montant)||0)},0):0;
+    if(ph==='funded'&&!mPay)mPay=o.mPay||0;
+    var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
+      etat:a.state||'active',pl:pl,cible:cible,pct:cible>0?pl/cible*100:0,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -212,49 +215,60 @@ async function a2Objectif(){
   if(typeof setHomeMilestone==='function')setHomeMilestone('payout',n);
 }
 
-/* ─── 3. Tes comptes ─── */
+/* ─── 3. Tes comptes ───
+   Une carte par compte en cours : jauge en arc vers l'objectif (or pour un
+   challenge, turquoise pour un financé, violet pour un live), P&L, puis le
+   drawdown restant ou les payouts. Un filtre par phase au lieu de colonnes ;
+   une carte « Ajouter un compte » complète la grille quand elle est courte. */
+var A2_PH={challenge:['Challenge','ch'],funded:['Financé','fi'],live:['Live','li']};
+var A2F='tous';
+try{A2F=localStorage.getItem('jd-acc2-f')||'tous'}catch(_){}
+function a2Filtre(f){A2F=f;try{localStorage.setItem('jd-acc2-f',f)}catch(_){}acc2Rendre()}
+function a2CarteHTML(c,i){
+  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cible>0&&c.pl>=c.cible;
+  var p=Math.max(0,Math.min(100,c.pct));
+  var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
+  var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  // La jauge : un demi-cercle, la progression vers l'objectif.
+  var jauge='<svg class="a2-ja" viewBox="0 0 140 78" aria-hidden="true">'
+    +'<path d="M12 70 A58 58 0 0 1 128 70" class="f" pathLength="100"/>'
+    +(p>0?'<path d="M12 70 A58 58 0 0 1 128 70" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/>':'')
+    +'</svg>';
+  var bas=[];
+  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown restant</em><b>'+a2M(dd)+'</b><i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i></span>');
+  if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
+  else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste à faire</em><b class="'+(fait?'or':'')+'">'+(fait?'Objectif atteint':a2M(c.cible-c.pl))+'</b></span>');
+  bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
+  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*50)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
+    +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
+      +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
+    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
+    +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
+}
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});
-  var L=[{k:'challenge',t:'Challenges',l:act.filter(function(c){return c.ph==='challenge'})},
-         {k:'funded',t:'Financés',l:act.filter(function(c){return c.ph==='funded'&&!c.live})},
-         {k:'live',t:'Live',l:act.filter(function(c){return c.live})}];
-  if(!L[2].l.length)L.pop();
-  var MAX=6;
-  var couloirs=L.map(function(C){
-    var l=C.l.slice().sort(function(a,b){return b.pct-a.pct||b.pl-a.pl});
-    var tot=l.reduce(function(s,c){return s+c.pl},0);
-    var lignes=l.slice(0,MAX).map(function(c){
-      var p=Math.max(0,Math.min(100,c.pct)), fait=c.cible>0&&c.pl>=c.cible;
-      var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
-      var sous=c.ph==='challenge'
-        ?(c.cible>0?Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+(dd!=null?' · DD '+a2K(dd):'')
-        :(c.nPay?'Payé ×'+c.nPay:'Pas encore payé')+(c.cible>0?' · '+Math.round(c.pct)+' %':'');
-      return '<button type="button" class="a2-cpt'+(fait?' fait':'')+(c.pl<0?' neg':'')+(ddp!=null&&ddp<25?' alerte':'')+'" onclick="openPhase(\''+C.k+'\');openAccountPage(\''+String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')"'
-        +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
-          +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+(c.nPay?'<div>'+a2Plur(c.nPay,'payout')+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
-        +a2Logo(c.f)+'<span class="a2-cpt-n"><b>'+a2E(c.nom)+'</b><em>'+sous+'</em></span>'
-        +'<span class="a2-cpt-b"><i style="width:'+p.toFixed(1)+'%"></i></span>'
-        +'<span class="a2-cpt-v">'+a2M(c.pl,true)+'</span></button>';
-    }).join('');
-    var plus=l.length>MAX?'<button type="button" class="a2-cl-plus" onclick="openPhase(\''+C.k+'\')">Voir les '+l.length+' '+C.t.toLowerCase()+a2Ico('fleche')+'</button>':'';
-    return '<div class="a2-cl '+C.k+'">'
-      +'<div class="a2-cl-h"><b>'+C.t+'</b><span class="a2-cl-n">'+l.length+'</span>'
-        +(l.length?'<span class="a2-cl-tot '+(tot<0?'neg':'pos')+'" data-tip="P&amp;L cumulé des comptes en cours">'+a2M(tot,true)+'</span>':'')+'</div>'
-      +(l.length?'<div class="a2-cl-l">'+lignes+'</div>'+plus
-        :'<div class="a2-cl-vide">Aucun compte '+(C.k==='live'?'live':C.k==='funded'?'financé':'en challenge')+' en cours'
-          +'<button type="button" onclick="openPhase(\''+C.k+'\')">'+a2Ico('plus')+'Ouvrir</button></div>')
-      +'</div>';
-  }).join('');
+  var nb={challenge:0,funded:0,live:0};act.forEach(function(c){nb[c.live?'live':c.ph]++});
+  if(A2F!=='tous'&&!nb[A2F])A2F='tous';
+  var l=act.filter(function(c){return A2F==='tous'||(c.live?'live':c.ph)===A2F})
+    .sort(function(a,b){var o={challenge:0,funded:1,live:2};return (A2F==='tous'?o[a.live?'live':a.ph]-o[b.live?'live':b.ph]:0)||b.pct-a.pct||b.pl-a.pl});
+  var MAX=7, cartes=l.slice(0,MAX).map(a2CarteHTML).join('');
+  if(l.length>MAX)cartes+='<button type="button" class="a2-ca plus" onclick="openPhase(\''+(A2F==='tous'?'challenge':A2F)+'\')"><b>+ '+(l.length-MAX)+'</b><span>Voir tous les comptes'+a2Ico('fleche')+'</span></button>';
+  else if(l.length<4)cartes+='<button type="button" class="a2-ca ajout" onclick="openPhase(\''+(A2F==='tous'?'challenge':A2F)+'\');setTimeout(function(){addAccount()},60)"><span class="a2-ca-plus">'+a2Ico('plus')+'</span><b>Ajouter un compte</b><span>Challenge, financé ou live, depuis le comparateur</span></button>';
+  var rail='<div class="a2-rail" role="tablist" aria-label="Phase">'
+    +[['tous','Tous',act.length],['challenge','Challenges',nb.challenge],['funded','Financés',nb.funded],['live','Live',nb.live]].filter(function(x){return x[0]==='tous'||x[2]}).map(function(x){
+      return '<button type="button" role="tab" aria-selected="'+(A2F===x[0])+'" class="'+(A2F===x[0]?'on':'')+'" onclick="a2Filtre(\''+x[0]+'\')">'+x[1]+'<i>'+x[2]+'</i></button>'}).join('')+'</div>';
   // Deux taux qui disent comment tes comptes finissent (sur les comptes suivis).
   var ch=D.comptes.filter(function(c){return c.ph==='challenge'}), fi=D.comptes.filter(function(c){return c.ph==='funded'});
   var val=ch.filter(function(c){return c.ix.val||c.etat==='passed'}).length, cram=ch.filter(function(c){return c.ix.cram||(c.etat==='blown'&&!c.ix.val)}).length;
   var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
-  var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>de challenges validés</span>':'')
-    +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>de financés payés</span>':'');
+  var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>validés</span>':'')
+    +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>financés payés</span>':'');
   return '<section class="a2-s a2-comptes" aria-labelledby="a2-cp-t">'
-    +'<header class="a2-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2><p>Rangés par progression vers leur objectif. Un clic ouvre la fiche.</p></div>'
-      +'<div class="a2-h-d">'+taux+'<button type="button" class="a2-btn" onclick="openPhase(\'challenge\');setTimeout(function(){addAccount()},60)">'+a2Ico('plus')+'Ajouter un compte</button></div></header>'
-    +'<div class="a2-cls n'+L.length+'">'+couloirs+'</div></section>';
+    +'<header class="a2-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2><p>Chaque jauge montre le chemin vers l’objectif. Un clic ouvre la fiche.</p></div>'
+      +'<div class="a2-h-d">'+taux+'</div></header>'
+    +(act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'')
+    +'<div class="a2-cas" data-carre>'+cartes+'</div></section>';
 }
 
 /* ─── 4. Tes séances ─── */

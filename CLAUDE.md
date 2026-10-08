@@ -498,9 +498,12 @@ tout l'historique, plus de choix de période) puis appelle `acc2Rendre(data)`, q
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
-la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **Tes comptes en cours** (couloirs
-Challenges · Financés · Live — Live seulement s'il y en a —, 6 lignes chacun triées par progression
-vers `objectifGlobal`, DD restant `ddEtat`, « Payé ×N » ; clic = fiche ; en tête deux pastilles :
+la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **Tes comptes en cours** (une
+carte par compte, `a2CarteHTML` : logo, nom, phase ; jauge en demi-cercle vers `objectifGlobal` — or
+challenge, turquoise financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
+(barre, rouge sous 25 %) ou « Reste à faire », payouts ×N du financé, séances ; filtre Tous / Challenges /
+Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis
+« + N, voir tous » ; moins de 4 cartes → carte « Ajouter un compte » ; clic = fiche ; en tête deux pastilles :
 % de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien
 entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (30
 dernières tous comptes confondus : anneau % gagnantes, net, série, meilleure, pire ; barres turquoise /

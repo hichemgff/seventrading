@@ -59,17 +59,28 @@ ok(ob.hm===60000&&ob.ring&&/75 %/.test(ob.but),'objectif de payout : anneau auto
 // Plus d'entonnoir : ses deux taux sont en tête des comptes
 const tx=await p.evaluate(()=>({ent:!!document.querySelector('.a2-ent'),taux:[...document.querySelectorAll('.a2-taux')].map(e=>e.textContent)}));
 ok(!tx.ent&&tx.taux.length===2&&tx.taux.every(t=>/\d+ %/.test(t)),'taux en tête des comptes : '+tx.taux.join(' · '));
-// Les comptes
+// Les comptes : une carte par compte, jauge vers l'objectif, filtre par phase
 const c=await p.evaluate(()=>{const A=Object.values(getUserData().accounts).filter(a=>(a.state||'active')==='active');
-  return {n:+document.querySelector('#a2-cp-t .a2-n').textContent,att:A.length,lignes:document.querySelectorAll('.a2-cpt').length,
-    ids:[...document.querySelectorAll('#acc2')].map(x=>x.textContent).join(' ').match(/\b[A-Z]{2,4}-\d{1,3}-[CF]\b/g)}});
-ok(c.n===c.att&&c.lignes>0,'comptes en cours : '+c.n+' ('+c.lignes+' lignes montrées)');
+  return {n:+document.querySelector('#a2-cp-t .a2-n').textContent,att:A.length,cartes:document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').length,
+    jauges:document.querySelectorAll('.a2-ca .a2-ja').length,plus:!!document.querySelector('.a2-ca.plus'),
+    ids:document.getElementById('acc2').textContent.match(/\b[A-Z]{2,4}-\d{1,3}-[CF]\b/g)}});
+ok(c.n===c.att&&c.cartes===7&&c.jauges===7&&c.plus,'comptes en cours : '+c.n+' (7 cartes à jauge + « voir tous »)');
 ok(!c.ids,'aucun identifiant interne affiché '+(c.ids||[]).slice(0,3).join(' '));
+await p.click('.a2-cp-f button:has-text("Financés")');await p.waitForTimeout(300);
+const fi=await p.evaluate(()=>[...document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)')].every(e=>e.classList.contains('fi')));
+ok(fi,'filtre Financés : seulement des financés (turquoise)');
+await p.click('.a2-cp-f button:has-text("Tous")');await p.waitForTimeout(300);
 // Un clic ouvre la fiche
-const nom=await p.evaluate(()=>document.querySelector('.a2-cpt .a2-cpt-n b').textContent);
-await p.click('.a2-cpt');await p.waitForTimeout(700);
+const nom=await p.evaluate(()=>document.querySelector('.a2-ca .a2-ca-n b').textContent);
+await p.click('.a2-ca:not(.plus):not(.ajout)');await p.waitForTimeout(700);
 ok(await p.evaluate(n=>currentView==='account'&&document.getElementById('acc-page-title').textContent.indexOf(n)===0,nom),'un clic ouvre la fiche de '+nom);
 await p.evaluate(()=>{closeAccountPage();switchView('home')});await p.waitForTimeout(800);
+// Un seul compte : sa carte et « Ajouter un compte »
+const un=await p.evaluate(()=>{const d=getUserData();window.__sv1=JSON.stringify(d);const A=d.accounts;const k=Object.keys(A).find(k=>A[k].phase==='funded'&&(A[k].state||'active')==='active');
+  Object.keys(A).forEach(n=>{if(n!==k&&(A[n].state||'active')==='active')A[n].state='passed'});renderHome();
+  const r={cartes:document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').length,ajout:!!document.querySelector('.a2-ca.ajout'),filtre:!!document.querySelector('.a2-cp-f')};
+  userDataCache=JSON.parse(window.__sv1);renderHome();return r});
+ok(un.cartes===1&&un.ajout&&!un.filtre,'un seul compte : sa carte et « Ajouter un compte », pas de filtre');
 // Les séances
 const s=await p.evaluate(()=>{const k=document.getElementById('kal-home'),sec=k&&k.closest('.a2-s');
   return {barres:document.querySelectorAll('.a2-se-svg rect').length,kal:document.querySelectorAll('#kal-home .kal-j').length,der:document.querySelectorAll('.a2-se-r').length,

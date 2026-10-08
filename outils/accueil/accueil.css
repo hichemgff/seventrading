@@ -16,7 +16,7 @@
   height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--a2-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:background .15s,border-color .15s}
 .a2-btn:hover,.a2-cl-plus:hover,.a2-cl-vide button:hover{background:rgba(255,255,255,.09);border-color:rgba(212,175,55,.4)}
 .a2-btn svg,.a2-lien svg,.a2-cl-plus svg,.a2-cl-vide button svg{width:15px;height:15px}
-.a2-btn:focus-visible,.a2-lien:focus-visible,.a2-cpt:focus-visible,.a2-rail button:focus-visible,.a2-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+.a2-btn:focus-visible,.a2-lien:focus-visible,.a2-rail button:focus-visible,.a2-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
 .a2-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .a2-rail button{all:unset;cursor:pointer;height:28px;padding:0 13px;border-radius:999px;font-size:12.5px;color:var(--a2-mu);display:inline-flex;align-items:center;transition:color .15s,background .15s}
 .a2-rail button.on{color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37);font-weight:600}
@@ -112,34 +112,58 @@
 .a2-pf.plus{color:var(--a2-mu2)}
 .a2-pf-sw{width:9px;height:9px;border-radius:3px;background:rgba(212,175,55,var(--o));flex:0 0 auto}
 
-/* ── 3. Tes comptes ── */
-.a2-cls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.a2-cls.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.a2-cl{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid var(--a2-ln);min-width:0}
-.a2-cl-h{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid var(--a2-ln);margin-bottom:4px}
-.a2-cl-h b{font-size:14px;font-weight:600}
-.a2-cl-n{font-size:12px;color:var(--a2-mu);background:rgba(255,255,255,.06);border-radius:999px;padding:1px 8px}
-.a2-cl-tot{margin-left:auto;font-size:13px;font-weight:600}
-.a2-cl-tot.pos{color:var(--a2-in-l)}.a2-cl-tot.neg{color:var(--a2-out-l)}
-.a2-cl.challenge .a2-cl-h b::before,.a2-cl.funded .a2-cl-h b::before,.a2-cl.live .a2-cl-h b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.a2-cl.challenge .a2-cl-h b::before{background:var(--a2-or)}
-.a2-cl.funded .a2-cl-h b::before{background:var(--a2-in)}
-.a2-cl.live .a2-cl-h b::before{background:#A78BFA}
-.a2-cl-l{display:flex;flex-direction:column;gap:2px}
-.a2-cpt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) 54px 72px;align-items:center;gap:10px;padding:8px 8px;border-radius:12px;transition:background .15s}
-.a2-cpt:hover{background:rgba(255,255,255,.05)}
-.a2-cpt-n{min-width:0;display:flex;flex-direction:column;gap:1px}
-.a2-cpt-n b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-cpt-n em{font-style:normal;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-cpt.alerte .a2-cpt-n em{color:var(--a2-out-l)}
-.a2-cpt-b{height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
-.a2-cpt-b i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B8891F,#F3DC8A)}
-.a2-cpt.fait .a2-cpt-b i{background:linear-gradient(90deg,var(--a2-in),var(--a2-in-l))}
-.a2-cpt-v{text-align:right;font-size:13px;font-weight:600;color:var(--a2-in-l);white-space:nowrap}
-.a2-cpt.neg .a2-cpt-v{color:var(--a2-out-l)}
-.a2-cl-plus{align-self:center;margin-top:4px;height:30px;font-size:12.5px;color:var(--a2-mu)}
-.a2-cl-vide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px;font-size:12.5px;color:var(--a2-mu2);text-align:center}
-.a2-cl-vide button{height:30px;font-size:12.5px}
+/* ── 3. Tes comptes : une carte par compte ── */
+.a2-cp-f{margin:-4px 0 16px}
+.a2-rail button i{font-style:normal;font-size:11px;margin-left:6px;opacity:.65}
+.a2-cas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.a2-ca{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 16px 14px;border-radius:20px;overflow:hidden;
+  --c:#D4AF37;--c2:#F3DC8A;--cf:rgba(212,175,55,.14);
+  background:radial-gradient(90% 70% at 50% 100%,var(--cf),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
+.a2-ca.fi{--c:#14B8A6;--c2:#5EEAD4;--cf:rgba(20,184,166,.14)}
+.a2-ca.li{--c:#8B5CF6;--c2:#C4B5FD;--cf:rgba(139,92,246,.16)}
+.a2-ca:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px -22px color-mix(in srgb,var(--c) 70%,transparent)}
+.a2-ca:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.a2-ca-h{display:flex;align-items:center;gap:10px;min-width:0}
+.a2-ca-h .a2-lg{width:30px!important;height:30px!important;border-radius:9px}
+.a2-ca-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.a2-ca-n b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-ca-n em{font-style:normal;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-ca-ph{font-style:normal;flex:0 0 auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--c2);
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.a2-ca-g{position:relative;display:block;margin:6px auto 0;width:min(210px,100%)}
+.a2-ja{display:block;width:100%;height:auto;overflow:visible}
+.a2-ja path{fill:none;stroke-width:9;stroke-linecap:round}
+.a2-ja .f{stroke:rgba(255,255,255,.07)}
+.a2-ja .v{stroke:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+.a2-ca.fait .a2-ja .v{stroke:var(--c2)}
+.a2-ca-c{position:absolute;left:0;right:0;bottom:2px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.a2-ca-c b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.1}
+.a2-ca.neg .a2-ca-c b{color:var(--a2-out-l)}
+.a2-ca-c em{font-style:normal;font-size:11.5px;color:var(--a2-mu)}
+.a2-ca-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--a2-ln)}
+.a2-ca-k{display:flex;flex-direction:column;gap:3px;min-width:0}
+.a2-ca-k em{font-style:normal;font-size:11px;color:var(--a2-mu2);white-space:nowrap}
+.a2-ca-k b{font-size:14px;font-weight:600;color:var(--a2-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-ca-k b.or{color:var(--a2-or-l)}
+.a2-ca-k.alerte b{color:var(--a2-out-l)}
+.a2-ca-dd{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
+.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14B8A6,#5EEAD4)}
+.a2-ca-k.alerte .a2-ca-dd i{background:linear-gradient(90deg,#E5484D,#FF8A8D)}
+.a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
+.a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(212,175,55,.45)}
+.a2-ca.ajout b{font-size:14px;font-weight:600;color:var(--a2-tx)}
+.a2-ca.ajout>span:last-child{font-size:12px;color:var(--a2-mu2);max-width:200px;line-height:1.4}
+.a2-ca-plus{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#17130a;
+  background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 10px 24px -10px rgba(212,175,55,.7)}
+.a2-ca-plus svg{width:20px;height:20px}
+.a2-ca.plus b{font-size:26px;font-weight:700;color:var(--a2-or-l)}
+.a2-ca.plus span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--a2-mu)}
+.a2-ca.plus span svg{width:14px;height:14px}
+.a2-entree .a2-ca{animation:a2-glisse-h .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+.a2-entree .a2-ja .v{animation:a2-arc 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 150ms)}
+@keyframes a2-glisse-h{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes a2-arc{from{stroke-dasharray:0 100}}
 
 /* ── 4. Tes séances ── */
 .a2-se-c{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
@@ -210,8 +234,8 @@ html.v2-calme #acc2 *{animation:none!important}
   .a2-tr-c{grid-template-columns:1fr;gap:20px}
   .a2-se-c{grid-template-columns:1fr}
 }
-@media (max-width:980px){.a2-cls,.a2-cls.n2{grid-template-columns:1fr}}
 @media (max-width:640px){
+  .a2-ca.ajout,.a2-ca.plus{min-height:130px}
   #acc2{gap:16px;margin-top:16px}
   .a2-s{padding:18px 14px 18px;border-radius:20px}
   .a2-h{flex-wrap:wrap;margin-bottom:14px}
@@ -221,7 +245,6 @@ html.v2-calme #acc2 *{animation:none!important}
   .a2-se-k{flex-direction:column;align-items:stretch}
   .a2-se-ring{align-self:center}
   .a2-se-k dl{grid-template-columns:1fr 1fr}
-  .a2-cpt{grid-template-columns:22px minmax(0,1fr) 40px 66px;gap:8px}
 }
 
 /* La phrase du jour, dans le bandeau « Bonjour » : une citation, pas une carte de plus. */
