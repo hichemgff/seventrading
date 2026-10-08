@@ -25,11 +25,11 @@ const g1=await p.evaluate(()=>({c:cpaPComptes().slice(),rep:CPA.p.rep,seg:docume
 ok(g1.c.length===3&&g1.rep==='global'&&g1.seg===2,'groupe choisi : 3 comptes, montant global par défaut');
 await p.fill('#cpa input[aria-label="Montant reçu"]','900');await p.waitForTimeout(100);
 const go1=await p.textContent('#cpa [data-slot=go]');
-ok(/Ajouter 3 payouts/.test(go1),'bouton : '+go1);
+ok(/payout groupé/.test(go1),'bouton : '+go1);
 await p.waitForTimeout(300);await p.screenshot({path:S+'shots/paygrp_'+W+'.png'});
 await p.click('#cpa [data-slot=go]');await p.waitForTimeout(150);
-const l1=await p.evaluate(()=>CPA.lot.map(g=>g.compte+':'+g.pu));
-ok(l1.length===3&&l1.every(x=>/:300$/.test(x)),'montant global réparti : '+l1.join(' | '));
+const l1=await p.evaluate(()=>CPA.lot.map(g=>({c:g.compte,pu:g.pu,n:(g.comptes||[]).length,gr:g.groupe,lib:g.libelle})));
+ok(l1.length===1&&l1[0].pu===900&&l1[0].n===3&&l1[0].c==='PRO+ × 3'&&l1[0].gr==='g','un seul payout groupé au lot : '+JSON.stringify(l1));
 // 2. Même montant pour chaque compte
 await p.click('#cpa .cpa-grp');await p.waitForTimeout(100);   // désélectionne
 await p.evaluate(()=>{cpaPCompte('P11-F');cpaPCompte('P14-F')});await p.waitForTimeout(100);
@@ -37,8 +37,8 @@ ok(await p.evaluate(()=>CPA.p.rep==='global'||CPA.p.rep==='chaque'),'deux compte
 await p.click('#cpa .cpa-rep button:first-child');await p.waitForTimeout(100);
 await p.fill('#cpa input[aria-label="Montant reçu"]','400');
 await p.click('#cpa [data-slot=go]');await p.waitForTimeout(150);
-const l2=await p.evaluate(()=>CPA.lot.slice(0,2).map(g=>g.compte+':'+g.pu));
-ok(l2.length===2&&l2.every(x=>/:400$/.test(x))&&l2.some(x=>/14/.test(x)),'même montant pour chaque compte : '+l2.join(' | '));
+const l2=await p.evaluate(()=>CPA.lot.map(g=>({c:g.compte,pu:g.pu,cs:g.comptes})));
+ok(l2.length===2&&l2[0].pu===800&&l2[0].c==='2 comptes'&&l2[0].cs.join()==='TPT PRO+ 11,TPT PRO+ 14','même montant pour chaque compte : un payout groupé de 2 × 400 : '+JSON.stringify(l2[0]));
 // 3. Profit split saisi : demandé 1000 à 90 % → reçu 900
 await p.evaluate(()=>{cpaPSans();cpaPCompte('P12-F')});await p.waitForTimeout(100);
 await p.fill('#cpa input[aria-label="Profit split"]','90');
@@ -54,18 +54,22 @@ const l3=await p.evaluate(()=>CPA.lot.slice(0,2).map(g=>({pu:g.pu,brut:g.brut,sp
 ok(l3[1].pu===900&&l3[1].brut===1000&&l3[0].pu===800&&l3[0].split===80&&!l3[0].brut,'lot : '+JSON.stringify(l3));
 // Enregistrer
 await p.click('#cpa .cpa-go');await p.waitForTimeout(700);
-const r=await p.evaluate(()=>{const d=getUserData();return d.accounting.payouts.map(x=>({a:x.account,n:x.amount,b:x.brut,sp:x.split||0,auto:!!x.brutAuto,lien:!!cptaLienDe(d,x.id)}))});
-ok(r.length===7&&r.every(x=>x.lien),'7 payouts enregistrés, chacun sorti de son compte');
-const r80=r.find(x=>x.n===800);
+const r=await p.evaluate(()=>{const d=getUserData();return d.accounting.payouts.map(x=>({a:x.account,n:x.amount,b:x.brut,sp:x.split||0,auto:!!x.brutAuto,liens:cptaLiensDe(d,x.id).length}))});
+ok(r.length===4&&r.every(x=>x.liens>=1),'4 payouts enregistrés (dont 2 groupés), chacun sorti de ses comptes : '+r.map(x=>x.a+':'+x.liens).join(' | '));
+const rg=r.find(x=>x.n===900);
+ok(rg&&rg.liens===3&&rg.b===1125&&rg.auto,'le payout groupé de 900 $ sort des 3 comptes (demandé 1125 estimé) : '+JSON.stringify(rg));
+const parts=await p.evaluate(()=>['P11-F','P12-F','P13-F','P14-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
+ok(parts.join()==='875,2375,375,500','parts par compte (300 → 375 et 400 → 500 à 80 %) : '+parts.join(' / '));
+const r80=r.find(x=>x.n===800&&x.a==='TPT PRO+ 12');
 ok(r80&&r80.sp===80&&r80.b===1000&&r80.auto,'split 80 % gardé sur la ligne, demandé 1000 calculé : '+JSON.stringify(r80));
 const solde=await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded));
-const att=await p.evaluate(()=>getUserData().accounting.payouts.filter(x=>x.account==='TPT PRO+ 12').reduce((s,x)=>s+x.brut,0));
-ok(solde===att&&solde===1000+1000+375,'le compte TPT PRO+ 12 voit sortir ses demandés (1000 + 1000 + 375 estimé à 80 %) : '+solde);
+ok(solde===1000+1000+375,'le compte TPT PRO+ 12 voit sortir ses demandés (1000 + 1000 + sa part 375 du groupe) : '+solde);
+ok(await p.evaluate(()=>!cptaVersComptes(getUserData())),'au chargement, rien ne bouge (liens du groupe reconnus)');
 // 4. Le registre : colonne Profit split
 await p.evaluate(()=>{cpOnglet('g','pay');renderGlobal()});await p.waitForTimeout(500);
 const th=await p.evaluate(()=>[...document.querySelectorAll('#tbl-payouts th')].map(t=>t.textContent).join('|'));
 ok(/Profit split/.test(th),'colonne Profit split : '+th);
-const id=await p.evaluate(()=>getUserData().accounting.payouts.find(x=>x.amount===900).id);
+const id=await p.evaluate(()=>getUserData().accounting.payouts.find(x=>x.amount===900&&x.account==='TPT PRO+ 12').id);
 const inp=`#tbl-payouts tr[data-id="${id}"] input[aria-label="Profit split"]`;
 ok(await p.getAttribute(inp,'placeholder')==='90','split lu (demandé 1000 / reçu 900) : '+await p.getAttribute(inp,'placeholder'));
 await p.fill(inp,'75');await p.locator(inp).dispatchEvent('change');await p.waitForTimeout(400);
@@ -78,6 +82,31 @@ const inp2=`#tbl-payouts tr[data-id="${id}"] input[aria-label="Profit split"]`;
 await p.fill(inp2,'');await p.locator(inp2).dispatchEvent('change');await p.waitForTimeout(400);
 const r5=await p.evaluate(id=>{const d=getUserData();const x=d.accounting.payouts.find(r=>r.id===id);return {b:x.brut,sp:x.split,est:cptaBrutEstime(d,x)}},id);
 ok(r5.sp===undefined&&r5.b===r5.est,'split effacé : le comparateur revient ('+JSON.stringify(r5)+')');
+// 5. Le payout groupé dans le registre et sur les fiches
+const gid=await p.evaluate(()=>getUserData().accounting.payouts.find(x=>x.amount===900&&x.comptes).id);
+await p.evaluate(()=>renderGlobal());await p.waitForTimeout(300);
+const pas=await p.evaluate(gid=>{const e=document.querySelector(`#tbl-payouts tr[data-id="${gid}"] .pay-grp`);return e?e.textContent+'|'+e.getAttribute('data-tip'):''},gid);
+ok(/🔗 3/.test(pas)&&/TPT PRO\+ 13/.test(pas),'pastille du groupe au registre : '+pas);
+const inpA=`#tbl-payouts tr[data-id="${gid}"] input[aria-label="Montant reçu"]`;
+const aRecu=await p.locator(inpA).count();
+if(aRecu){await p.fill(inpA,'1200');await p.locator(inpA).dispatchEvent('change')}
+else await p.evaluate(gid=>editRow('pay',gid,'amount','1200'),gid);
+await p.waitForTimeout(300);
+const p5=await p.evaluate(()=>['P11-F','P12-F','P13-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
+ok(p5.join()==='1000,2625,500','reçu 1200 → 400 par compte, demandés recalculés : '+p5.join(' / '));
+// Retirer la part d'un compte depuis la fiche : refusé, fenêtre maison
+await p.evaluate(()=>{currentAccount='P13-F'});
+await p.evaluate(()=>{const l=payoutsCompte(getUserData().accounts['P13-F'].funded);retirerPayout(l.findIndex(x=>x.groupe))});
+await p.waitForTimeout(300);
+const dlg=await p.evaluate(()=>{const o=[...document.querySelectorAll('.modal-overlay')].find(x=>/Payout groupé/.test(x.textContent)&&getComputedStyle(x).display!=='none');return o?o.textContent.slice(0,120):''});
+ok(/Payout groupé/.test(dlg),'retirer une part : fenêtre « Payout groupé »');
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.modal-overlay button')].find(b=>/Compris/.test(b.textContent)&&b.offsetParent);if(b)b.click()});await p.waitForTimeout(200);
+ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P13-F'].funded))===500,'la part reste en place');
+// Supprimer la ligne groupée : les 3 parts partent
+await p.evaluate(gid=>delRow('pay',gid),gid);await p.waitForTimeout(200);
+const p6=await p.evaluate(()=>['P11-F','P12-F','P13-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
+ok(p6.join()==='500,2125,0','ligne supprimée : les parts quittent les 3 comptes : '+p6.join(' / '));
 ok(natives===0,'aucune fenêtre native');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

@@ -461,7 +461,16 @@ un groupe linké se coche d'un clic (`cpaGroupes`, `cpaPGroupe` → « Montant g
 groupe » par défaut) ; « Même montant pour chaque compte » ou « Montant global »
 réparti à parts égales (`CPA.p.rep`, `cpaPParts`) ; une ligne de lot par compte.
 **Profit split** saisissable (`CPA.p.split`, sinon `cpaSplit` du comparateur, compte
-par compte) : avec un reçu seul, il suit la ligne (`row.split`). Test : `paygrp.mjs`. **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
+par compte) : avec un reçu seul, il suit la ligne (`row.split`).
+**Payout groupé** (choix de l'utilisateur) : plusieurs comptes cochés = **un seul** payout au lot
+et **une seule ligne** en comptabilité (« Payout groupé · nom du groupe », sinon « N comptes » ;
+`row.comptes` = noms, `row.groupe` = id du groupe linké). Chaque compte en reçoit sa part
+(`cptaGroupeVersComptes` : reçu partagé à parts égales `cptaPart`, demandé de chacun selon son
+profit split, ou le demandé saisi partagé ; retraits `groupe:true`, liés par `cpta`, tous
+recréés à chaque modification ; `cptaLiensDe` = tous les liens d'une ligne). Le registre montre
+une pastille « 🔗 N » (bulle : les comptes) ; changer le compte de la ligne la rend simple ;
+la supprimer retire toutes les parts ; sur la fiche, une part s'affiche « Payout groupé » et ne
+se retire pas seule (fenêtre qui renvoie au registre). Test : `paygrp.mjs`. **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
 sur le compte que la ligne nomme (`cpIssue` : En cours, Validé, Cramé, **Payé ×N** avec le
 nombre et le total des payouts du financé ; lien vers la fiche), ou choisie à la main pour un
 ancien compte non suivi (`cpStatutMenu`, champ `statut`, validated/paidOut gardés d'accord),

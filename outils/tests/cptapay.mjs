@@ -29,7 +29,7 @@ const sp=await p.evaluate(()=>({t:splitTextes(getUserData().accounts['ACC-01-F']
   a:splitPct('100% puis 90/10',0),b:splitPct('100% puis 90/10',1),c:splitPct('80/20 au-dessus de $4k de solde / 50/50 sous $4k (à tranches)',0),d:splitPct('progressif 75→100%',0),e:splitPct('100% (aucun split en Sim Funded)',0),f:splitPct('95/5',0)}));
 ok(sp.t.length>0&&sp.d0>0&&sp.inc===100&&sp.a===100&&sp.b===90&&sp.c===80&&sp.d===75&&sp.e===100&&sp.f===95,'profit split : '+JSON.stringify(sp));
 // Signaler un payout sur le compte
-await p.evaluate(()=>{signalerPayout('ACC-01-F')});await p.waitForSelector('.cpf-dlg [data-k="montant"]');
+await p.evaluate(()=>{signalerPayout('ACC-01-F')});await p.waitForSelector('.cpf-dlg [data-k="montant"]');await p.waitForTimeout(400);
 const vSplit=await p.inputValue('.cpf-dlg [data-k="split"]');
 ok(Number(vSplit)===sp.d0,'split prérempli ('+vSplit+' %)');
 await p.fill('.cpf-dlg [data-k="split"]','90');
