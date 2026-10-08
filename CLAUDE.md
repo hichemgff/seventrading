@@ -453,8 +453,12 @@ pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, F
 mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (séances par compte → fiche, argent,
 jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans
 `data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou
-jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). L'ancien bouton
-« Relief 3D » n'existe plus avec cette page. Test : `kal.mjs` (et 390 844).
+jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné
+(`.kal-scene.relief`), chaque jour tradé monte en tour `.kal-tour` (hauteur selon |P&L|). Le même
+dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : petits chiffres,
+grille compacte, un clic ouvre le jour dans le calendrier) et à **Before 30** (`#b30-kal`, `kalB30`
+appelé par `before30Calendrier` : net en € par jour, pockets, payouts répartis, clic =
+`before30JourOpen`). Test : `kal.mjs` (et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
