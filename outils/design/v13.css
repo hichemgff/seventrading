@@ -252,3 +252,9 @@ html.v2 .acc-eq-zero{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharra
 html.v2 .acc-eq-l{vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
 /* Au survol d'une séance, la bulle parle : l'invite « agrandir » se tait. */
 html.v2 .account-card div:has(> .acc-chart .v7-bulle) > .acc-chart-expand-hint:is(#jd-v13,div){opacity:0!important}
+
+/* ═══ Communauté → Comparer : le graphique en bougies de chaque séance ═══ */
+html.v2 .sg.sg-com .sg-zone{height:clamp(380px,56vh,600px)}
+html.v2 .soc-vue .sg.sg-com{margin-top:10px!important}
+.sc-repli[hidden],.sg .sg-zone[hidden]{display:none!important}
+@media (max-width:640px){html.v2 .sg.sg-com .sg-zone{height:400px}}

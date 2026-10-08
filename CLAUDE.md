@@ -157,7 +157,9 @@ Propfirms (les prix viennent du comparateur).
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
     : `pay`, `pnl`), bio, ville, tags, couverture, firmes, `suivis` ; pour un
     profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
-  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte`)
+  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau`,
+    contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ;
+    les deux derniers champs manquent dans les anciens partages)
     + réglages `cmp` (apparaître dans Comparer) et `story` (`res`/`masque`/`non`).
   - `prive/{uid}` — profil complet d'un compte privé, lisible par ses abonnés acceptés.
   - `posts/{pid}`, `posts/{pid}/comments/{cid}`, `postImg/{pid}`, `reports/{rid}`.
@@ -193,6 +195,12 @@ match /prive/{uid} {
 ## La Communauté (dans `index.html`, hors couche v2)
 
 - `soc*` : socle (publication `socPublier`, classement, Comparer les séances, replay `rp*`).
+  **Comparer** montre les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) avec les
+  mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ;
+  le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi
+  (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat
+  deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies,
+  l'ancien tracé entrées/sorties revient (`.sc-repli`). Test : `sccmp.mjs`.
 - `sf*` : **Le Fil** — stories, compositeur avec séance jointe, posts façon
   Strava, respects (double-tap), commentaires, abonnements, recherche de traders
   (`sfChercher`), profils privés (`sfPrive`, `sfDemandes`, `sfRepondre`).
@@ -626,6 +634,7 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
+node sccmp.mjs           # Communauté → Comparer : vraies bougies, rejeu, plein écran, contrat deviné (et 390 844)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
