@@ -15,8 +15,10 @@ await p.evaluate(async png=>{
   window.__pa=pa.id;
   await handleVaultFiles([new File([b],'certificat-apex.png',{type:'image/png'})]);
   const v=getUserData().vault;v[v.length-1].propfirm='Apex';v[v.length-1].amount=Number(pa.amount);v[v.length-1].date=pa.date;
-  switchView('payout');
+  switchView('home');
 },png);
+await p.waitForTimeout(600);
+await p.evaluate(()=>switchView('payout'));
 await p.waitForTimeout(1000);
 const r=await p.evaluate(()=>{const h=document.getElementById('vt-host');const D=vtDonnees(getUserData());return {
   tresor:!!h.querySelector('.vt-tresor .vt-cf'),tot:h.querySelector('.vt-cf-c b').getAttribute('data-v'),
@@ -24,14 +26,16 @@ const r=await p.evaluate(()=>{const h=document.getElementById('vt-host');const D
   ce:h.querySelectorAll('.vt-vit-r .vt-ce').length,just:h.querySelectorAll('.vt-ce.just').length,
   lie:!!D.pays.find(x=>x.id===window.__pa&&x.doc),docs:h.querySelectorAll('.vt-doc').length,lien:h.querySelectorAll('.vt-lien').length,
   ancien:getComputedStyle(document.getElementById('vault-grid')).display,
-  courbe:h.querySelectorAll('.vt-ch-t').length,pays:D.pays.length}});
+  pays:D.pays.length}});
+const grad=await p.evaluate(()=>{const v=document.querySelector('#vt-host .vt-sg-v');if(!v)return false;const id=(v.getAttribute('stroke')||'').replace(/^url\(#|\)$/g,'');const g=document.getElementById(id);return !!g&&!!g.closest('#vt-host')});
+ok(grad,'les segments du cadran prennent le dégradé de leur propre cadran (même si le tableau de bord en a un)');
 ok(r.tresor,'le trésor et son cadran sont là ('+r.tot+')');
 ok(r.cps===r.firmes&&r.cps>0,'un compartiment par prop firm ('+r.cps+')');
 ok(r.ce>0,'la vitrine montre les certificats ('+r.ce+')');
-const ch=await p.evaluate(()=>{const h=document.getElementById('vt-host');const pl=h.querySelector('.vt-ch-plein'),ts=[...h.querySelectorAll('.vt-ch-t')];
-  const w=ts.reduce((s,t)=>s+t.offsetWidth,0);return {plein:pl.offsetWidth,w,fin:!!h.querySelector('.vt-ch-d.fin'),ok:h.querySelectorAll('.vt-ch-d.ok').length,next:h.querySelector('.vt-ch-next b').innerText}});
-ok(Math.abs(ch.plein-ch.w)<3&&ch.fin&&ch.ok>0,'les tronçons remplissent le rail jusqu’au total, paliers franchis allumés ('+ch.ok+'), prochain : '+ch.next);
-ok(r.courbe===r.pays,'le chemin du trésor a un tronçon par payout ('+r.courbe+')');
+const mo=await p.evaluate(()=>{const h=document.getElementById('vt-host');const D=vtDonnees(getUserData());const f=todayISO().slice(0,7);
+  const ks=new Set(D.pays.map(x=>x.date.slice(0,7)));let n=0;for(let i=0;i<12;i++){const d=new Date(f+'-15');d.setMonth(d.getMonth()-i);if(ks.has(d.toISOString().slice(0,7)))n++}
+  return {col:h.querySelectorAll('.vt-mb').length,pleins:h.querySelectorAll('.vt-mb:not(.vide)').length,n}});
+ok(mo.col===12&&mo.pleins===mo.n,'mois par mois : 12 colonnes, '+mo.pleins+' mois payés');
 ok(r.lie&&r.just===1&&r.lien===1,'le certificat se relie tout seul au payout de même montant');
 ok(r.docs===1,'le justificatif a sa carte');
 ok(r.ancien==='none','l’ancienne grille est cachée');

@@ -84,7 +84,6 @@ function vtRendre(data,docs){
   if(!h)return;
   data=data||getUserData()||{};
   VT_TIPS=[];
-  VT_LARG=Math.max(240,(h.clientWidth||900)-90);
   var D=vtDonnees(data);
   h.innerHTML=vtTresorHTML(D)+vtVitrineHTML(D,data)+vtFirmesHTML(D)+vtDocsHTML(D,docs||[]);
   vtBrancher(h);
@@ -130,22 +129,22 @@ function vtTresorHTML(D){
   var tuile=function(cls,dt,dd,sub,tip){return '<div class="vt-k'+(cls?' '+cls:'')+'"'+(tip?vtTip(tip):'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+'</div>'};
   var chiffres='<dl class="vt-ks">'
     +tuile('','12 derniers mois',a2M(an),a2Plur(mois.reduce(function(s,k){return s+parMois[k].n},0),'payout'))
-    +tuile('','Ce mois-ci',a2M(ceMois),avant||ceMois?(ceMois>=avant?'<i class="up">▲ '+a2M(ceMois-avant)+'</i>':'<i class="dn">▼ '+a2M(avant-ceMois)+'</i>')+' sur le mois dernier':'rien encore ce mois')
+    +tuile('','Ce mois-ci',a2M(ceMois),avant||ceMois?(ceMois>=avant?'<i class="up">▲ '+a2M(ceMois-avant)+'</i>':'<i class="dn">▼ '+a2M(avant-ceMois)+'</i>')+' vs mois dernier':'rien encore ce mois')
     +tuile('','Moyenne',a2M(tot/pays.length),'par payout')
     +tuile('rec','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
     +tuile('','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +(rythme?tuile('','Rythme','tous les '+rythme+' j','en moyenne entre deux payouts'):'')
-    +(roi>0?tuile('roi','Pour 1 $ investi',(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $','payouts ÷ dépenses'):'')
+    +tuile('','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout')
+    +tuile('roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
+      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'')
     +tuile('preuve','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
       'Un payout est justifié quand un document du coffre lui est relié, ou qu’un certificat de la même prop firm porte le même montant.')
-    +(frais>0?tuile('','Part des firmes',a2M(frais),'demandé − reçu','Ce que les prop firms ont gardé sur les payouts demandés (profit split et frais).'):'')
     +'</dl>';
 
-  // ── Le chemin du trésor : un rail d'or de $0 au prochain palier, un tronçon par payout ──
-  var courbe=vtCheminHTML(pays,tot,an);
+  // ── Mois par mois ──
+  var courbe=vtMoisHTML(pays,auj);
 
   return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+'</div></div>'+courbe+'</section>';
+    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+courbe+'</div></div></section>';
 }
 /* Le cadran du coffre, partagé avec le tableau de bord (tipFn = vtTip ou a2Tip). */
 function vtCadranHTML(D,tipFn){
@@ -159,6 +158,8 @@ function vtCadranHTML(D,tipFn){
   // Douze segments d'or (un par mois, plus clairs quand le mois a rapporté), une bague de
   // crans qui tourne lentement, un reflet qui fait le tour, l'objectif en anneau, le total au cœur.
   var C=180, deg=Math.PI/180, RS=140, LS=20, RT=116, RB=103;
+  // Des identifiants propres à ce cadran : le tableau de bord en dessine un autre, caché, plus haut dans la page.
+  var U='vtc'+(window.VT_UID=(window.VT_UID||0)+1), ref=function(n){return 'url(#'+U+n+')'};
   var pt=function(r,a){return [(C+r*Math.sin(a*deg)).toFixed(2),(C-r*Math.cos(a*deg)).toFixed(2)]};
   var arc=function(r,a0,a1){var p0=pt(r,a0),p1=pt(r,a1);return 'M'+p0[0]+' '+p0[1]+' A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+p1[0]+' '+p1[1]};
   var segs=mois.map(function(k,i){
@@ -168,7 +169,7 @@ function vtCadranHTML(D,tipFn){
     var tip=tipFn('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===topK&&o.s>0?'<em>Ton meilleur mois</em>':''));
     return '<g class="vt-sg'+cls+'"'+tip+' style="--i:'+i+';--o:'+(o.s>0?(.42+.58*ratio).toFixed(2):0)+'">'
       +'<path d="'+arc(RS,a0,a1)+'" class="vt-sg-f"/>'
-      +(o.s>0?'<path d="'+arc(RS,a0,a1)+'" class="vt-sg-v" pathLength="1"/>':'')
+      +(o.s>0?'<path d="'+arc(RS,a0,a1)+'" class="vt-sg-v" stroke="'+ref('or')+'" pathLength="1"/>':'')
       +'<path d="'+arc(RS,a0-2,a1+2)+'" class="vt-sg-z"/>'
       +'<text x="'+lab[0]+'" y="'+lab[1]+'" class="vt-sg-l">'+A2_MOIS[mm].replace('.','').slice(0,4)+'</text></g>';
   }).join('');
@@ -180,18 +181,18 @@ function vtCadranHTML(D,tipFn){
   var cadran='<div class="vt-cf" data-carre>'
     +'<svg viewBox="0 0 360 360" class="vt-cf-svg" aria-label="Payouts des 12 derniers mois">'
       +'<defs>'
-        +'<radialGradient id="vt-cf-fond" cx="50%" cy="36%" r="62%"><stop offset="0" stop-color="#2e2615"/><stop offset=".6" stop-color="#15120c"/><stop offset="1" stop-color="#0a0907"/></radialGradient>'
-        +'<linearGradient id="vt-cf-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E7C25A"/><stop offset="1" stop-color="#9C7419"/></linearGradient>'
-        +'<linearGradient id="vt-cf-bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".5" stop-color="#7d5f18"/><stop offset="1" stop-color="#E7C25A"/></linearGradient>'
-        +'<linearGradient id="vt-cf-reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        +'<filter id="vt-cf-lueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>'
+        +'<radialGradient id="'+U+'fond" cx="50%" cy="36%" r="62%"><stop offset="0" stop-color="#2e2615"/><stop offset=".6" stop-color="#15120c"/><stop offset="1" stop-color="#0a0907"/></radialGradient>'
+        +'<linearGradient id="'+U+'or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E7C25A"/><stop offset="1" stop-color="#9C7419"/></linearGradient>'
+        +'<linearGradient id="'+U+'bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".5" stop-color="#7d5f18"/><stop offset="1" stop-color="#E7C25A"/></linearGradient>'
+        +'<linearGradient id="'+U+'reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        +'<filter id="'+U+'lueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>'
       +'</defs>'
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RS+LS/2+6)+'" class="vt-cf-bague"/>'
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RS-LS/2-6)+'" class="vt-cf-bague in"/>'
       +'<g class="vt-sgs">'+segs+'</g>'
-      +'<g class="vt-cf-tour"><path d="'+arc(RS,-24,24)+'" class="vt-cf-reflet"/></g>'
+      +'<g class="vt-cf-tour"><path d="'+arc(RS,-24,24)+'" class="vt-cf-reflet" stroke="'+ref('reflet')+'"/></g>'
       +'<polygon points="'+marque[0]+','+marque[1]+' '+pt(RS+LS/2+12,iAuj*30+11).join(',')+' '+pt(RS+LS/2+12,iAuj*30+19).join(',')+'" class="vt-cf-auj"/>'
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RT+4)+'" fill="url(#vt-cf-fond)" stroke="url(#vt-cf-bord)" stroke-width="2.2"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RT+4)+'" fill="'+ref('fond')+'" stroke="'+ref('bord')+'" stroke-width="2.2"/>'
       +'<g class="vt-cf-crans">'+crans+'</g>'
       +(but>0?'<circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-f"/><circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-v" pathLength="100" style="--p:'+(pct*100).toFixed(2)+'" transform="rotate(-90 '+C+' '+C+')"/>':'')
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB-10)+'" class="vt-cf-coeur"/>'
@@ -203,50 +204,25 @@ function vtCadranHTML(D,tipFn){
 
   return cadran;
 }
-/* ─── Le chemin du trésor ───
-   Les paliers ($1k, $2,5k, $5k, $10k, $25k, $50k, $100k…) jusqu'au premier qui n'est pas encore
-   atteint : c'est la fin du rail. Chaque payout y pose son tronçon (largeur = montant), teinté de
-   la couleur de sa firme ; un palier franchi s'allume, avec la date du payout qui l'a passé. */
-var VT_LARG=900;
-var VT_PALIERS=[1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000];
-function vtCheminHTML(pays,tot,an){
-  var fin=VT_PALIERS.find(function(v){return v>tot})||Math.ceil(tot*1.5/1e6)*1e6;
-  var pc=function(v){return Math.min(100,v/fin*100)};
-  // La date à laquelle chaque palier a été franchi.
-  var cumul=0, franchi={};
-  pays.forEach(function(p){var av=cumul;cumul+=p.v;VT_PALIERS.forEach(function(v){if(av<v&&cumul>=v&&!franchi[v])franchi[v]=p})});
-  // Les drapeaux : tous les paliers jusqu'à la fin, sans deux étiquettes trop serrées (le plus grand reste).
-  var vus=VT_PALIERS.filter(function(v){return v<=fin}).reverse(), gardes=[];
-  var ecart=Math.max(9,64/(VT_LARG||900)*100);
-  vus.forEach(function(v){var x=pc(v);if(!gardes.length||gardes[gardes.length-1].x-x>=ecart)gardes.push({v:v,x:x})});
-  var drapeaux=gardes.map(function(g,i){
-    var ok=tot>=g.v, p=franchi[g.v], prochain=g.v===fin;
-    return '<span class="vt-ch-d'+(ok?' ok':'')+(prochain?' fin':g.x<6?' deb':'')+'" style="left:'+g.x.toFixed(2)+'%;--x:'+g.x.toFixed(1)+'"'
-      +vtTip('<div class="a2-tt-h"><b>Palier '+a2K(g.v)+'</b></div><div>'+(ok?'Franchi le '+vtJourLong(p.date)+(p.f?' grâce à '+a2Firme(p.f):''):'Encore '+a2M(g.v-tot))+'</div>')+'>'
-      +'<b>'+a2K(g.v)+'</b><i>'+(ok?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>':'')+'</i></span>';
+/* ─── Mois par mois : les 12 derniers mois en fines barres d'or, au style du rail de la comptabilité ─── */
+function vtMoisHTML(pays,auj){
+  var fin=auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
+  var pm={};mois.forEach(function(k){pm[k]={s:0,n:0}});
+  pays.forEach(function(p){var o=pm[p.date.slice(0,7)];if(o){o.s+=p.v;o.n++}});
+  var mx=Math.max.apply(null,mois.map(function(k){return pm[k].s}).concat([1]));
+  var top=mois.reduce(function(b,k){return !b||pm[k].s>pm[b].s?k:b},null);
+  var an=mois.reduce(function(s,k){return s+pm[k].s},0), actifs=mois.filter(function(k){return pm[k].s>0}).length;
+  var col=mois.map(function(k,i){
+    var o=pm[k], mm=+k.slice(5,7)-1, y=k.slice(0,4), h=o.s>0?Math.max(6,o.s/mx*100):0;
+    return '<button type="button" class="vt-mb'+(k===fin?' auj':'')+(k===top&&o.s>0?' top':'')+(o.s>0?'':' vide')+'" style="--i:'+i+'" onclick="selectMonth(\''+k+'\');switchView(\'compta-mensuel\')"'
+      +vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===top&&o.s>0?'<em>Ton meilleur mois</em>':'')+'<em>Clique pour ouvrir le mois dans la comptabilité</em>')+'>'
+      +'<span class="vt-mb-v">'+(o.s>0?a2K(o.s):'')+'</span>'
+      +'<span class="vt-mb-g"><i style="height:'+h.toFixed(1)+'%"></i></span>'
+      +'<span class="vt-mb-l">'+A2_MOIS[mm].replace('.','')+'</span>'
+      +'<span class="vt-mb-y">'+(mm===0||i===0?y:'')+'</span></button>';
   }).join('');
-  var tron=pays.map(function(p,i){
-    var w=p.v/tot*100, wf=p.v/fin*100, coul=window.jdFirmeCouleur?jdFirmeCouleur(a2FirmeTxt(p.f)):'#D4AF37';
-    var logo=wf*(VT_LARG||900)/100>=34&&typeof fLogo==='function'?fLogo(p.f,'vt-ch-lg'):'';
-    return '<i class="vt-ch-t'+(i%2?' b':'')+'" style="width:'+w.toFixed(3)+'%;--fc:'+coul+';--i:'+i+';--n:'+pays.length+'"'
-      +vtTip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2Firme(p.f)+(p.c?' · '+a2E(p.c):'')+'</div><em>'+vtJourLong(p.date)+'</em>')+'>'+logo+'</i>';
-  }).join('');
-  var reste=fin-tot, rythme=an>0?an/12:0, mois=rythme>0?Math.max(1,Math.round(reste/rythme)):0;
-  var derniers=gardes.filter(function(g){return tot>=g.v}).slice(0,3);
-  return '<div class="vt-ch">'
-    +'<div class="vt-ch-h"><div><b>Le chemin du trésor</b><span>Chaque payout fait avancer le coffre vers le prochain palier.</span></div>'
-      +'<div class="vt-ch-tot"><b class="vt-compte" data-v="'+tot.toFixed(2)+'">'+a2M(tot)+'</b><span>sur '+a2K(fin)+'</span></div></div>'
-    +'<div class="vt-ch-z" data-carre>'
-      +'<div class="vt-ch-ds">'+drapeaux+'</div>'
-      +'<div class="vt-ch-rail"><div class="vt-ch-plein" style="width:'+pc(tot).toFixed(3)+'%">'+tron+'<span class="vt-ch-brille" aria-hidden="true"></span></div>'
-        +'<span class="vt-ch-tete" style="left:'+pc(tot).toFixed(3)+'%" aria-hidden="true"></span></div>'
-      +'<div class="vt-ch-ax"><span>$0</span><span>'+a2K(fin)+'</span></div>'
-    +'</div>'
-    +'<div class="vt-ch-pied">'
-      +'<div class="vt-ch-next"><span class="vt-ch-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><div><em>Prochain palier</em><b>'+a2K(fin)+' · encore '+a2M(reste)+'</b>'
-        +(mois?'<span>≈ '+(mois===1?'1 mois':mois+' mois')+' à ton rythme des 12 derniers mois</span>':'')+'</div></div>'
-      +(derniers.length?'<div class="vt-ch-faits">'+derniers.map(function(g){var p=franchi[g.v];return '<span><b>'+a2K(g.v)+'</b>'+(p?a2Jour(p.date):'')+'</span>'}).join('')+'</div>':'')
-    +'</div></div>';
+  return '<div class="vt-mois"><div class="vt-mois-h"><b>Mois par mois</b><span>'+actifs+' mois payé'+(actifs>1?'s':'')+' sur 12</span><em>'+a2M(an)+'</em></div>'
+    +'<div class="vt-mois-r">'+col+'</div></div>';
 }
 /* ─── La vitrine des certificats : payouts et challenges validés ─── */
 var VT_VIT='pay';
