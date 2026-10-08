@@ -1,0 +1,80 @@
+// L'accueil : bandeau « Bonjour » intact, puis le trésor (plaques d'or par mois),
+// l'entonnoir de l'achat au payout, les comptes en couloirs, les séances.
+//   node accueil.mjs [1440 900]
+import {ouvrir,empireGros,S} from './base.mjs';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
+const {p,errs,fin}=await ouvrir(8425,W,H,false);
+const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+await empireGros(p);
+await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d}});
+await p.evaluate(()=>switchView('home'));await p.waitForTimeout(1800);
+// Le bandeau ne change pas
+const h=await p.evaluate(()=>{const d=getUserData(),pay=d.accounting.payouts.reduce((s,x)=>s+(+x.amount||0),0),dep=d.accounting.expenses.reduce((s,x)=>s+(+x.price||0),0);
+  return {net:document.getElementById('h-net-global-sub').textContent,att:money(pay)+' encaissés − '+money(dep)+' dépensés',lbl:document.getElementById('h-net-global-lbl').textContent,
+    ech:!!document.querySelector('#h-ech .ech-bar'),hello:document.getElementById('home-hello').textContent,
+    ancien:['h-milestones','hfil-b','h-spark','h-accs','k-day'].filter(id=>document.getElementById(id)).length}});
+ok(h.net===h.att&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · Voir autrement / Repères');
+ok(h.ancien===0,'les anciens blocs ont disparu');
+// Le trésor : le coffre (12 mois en aiguilles), la vitrine (un certificat par payout)
+const t=await p.evaluate(()=>{const d=getUserData();
+  const ai=document.querySelectorAll('.a2-ai').length, barres=document.querySelectorAll('.a2-ai-b').length;
+  const ps=d.accounting.payouts.filter(x=>+x.amount>0);
+  const ce=document.querySelectorAll('.a2-ce:not(.plus)').length;
+  const tot=document.querySelector('.a2-cf-c b').textContent;
+  const pay=ps.reduce((s,x)=>s+(+x.amount||0),0);
+  const rec=document.querySelectorAll('.a2-ce.rec').length;
+  const pf=document.querySelectorAll('.a2-pf:not(.plus)').length;
+  const lg=[...document.querySelectorAll('#acc2 .jd-flogo')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.abs(r.width-r.height)>1}).length;
+  const sansLogo=[...document.querySelectorAll('.a2-ce:not(.plus) header')].filter(h=>!h.querySelector('.jd-flogo')).length;
+  return {ai,barres,ce,n:ps.length,tot,pay:'$'+Math.round(pay).toLocaleString('en-US'),rec,pf,lg,sansLogo}});
+ok(t.ai===12&&t.barres>0,'coffre : 12 mois, '+t.barres+' aiguilles d’or');
+ok(t.tot===t.pay,'total au centre du coffre '+t.tot);
+ok(t.ce===Math.min(40,t.n)&&t.rec===1,'vitrine : '+t.ce+' certificats, un « Record »');
+ok(t.pf>0&&t.lg===0&&t.sansLogo===0,'logos à leur taille partout ('+t.pf+' firmes)');
+// La bulle d'un certificat et d'un mois
+const ce=await p.$('.a2-ce.rec');await ce.scrollIntoViewIfNeeded();await p.waitForTimeout(200);const b=await ce.boundingBox();
+await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(250);
+const tip=await p.evaluate(()=>{const e=document.querySelector('.a2-tt.on');return e?e.textContent:''});
+ok(/\$/.test(tip)&&/le plus gros/.test(tip),'bulle du record : '+tip.slice(0,70));
+await p.mouse.move(5,5);
+await p.screenshot({path:S+'shots/accueil_'+W+'.png'});
+// La vitrine défile
+const avant=await p.evaluate(()=>document.querySelector('.a2-vit-r').scrollLeft);
+await p.click('.a2-vit-nav button[aria-label="Suivants"]');await p.waitForTimeout(700);
+ok(await p.evaluate(a=>document.querySelector('.a2-vit-r').scrollLeft>a,avant),'la vitrine défile');
+// Objectif de payout
+await p.click('.a2-cf-but');await p.waitForSelector('.jda-ov .jda-in');
+await p.fill('.jda-in','60000');await p.keyboard.press('Enter');await p.waitForTimeout(600);
+const ob=await p.evaluate(()=>({hm:getUserData().homeMilestones.payout,but:document.querySelector('.a2-cf-but').textContent,ring:!!document.querySelector('.a2-ob-v')}));
+ok(ob.hm===60000&&ob.ring&&/75 %/.test(ob.but),'objectif de payout : anneau autour du coffre, '+ob.but);
+// L'entonnoir
+const e=await p.evaluate(()=>{const A=Object.values(getUserData().accounts);
+  return {aff:[...document.querySelectorAll('.a2-ent-e>b')].map(x=>+x.textContent),ch:A.filter(a=>(a.phase||'challenge')==='challenge').length,fi:A.filter(a=>a.phase==='funded').length}});
+ok(e.aff[0]===e.ch&&e.aff[2]===e.fi&&e.aff[1]<=e.aff[0]&&e.aff[3]<=e.aff[2],'entonnoir : '+e.aff.join(' → '));
+// Les comptes
+const c=await p.evaluate(()=>{const A=Object.values(getUserData().accounts).filter(a=>(a.state||'active')==='active');
+  return {n:+document.querySelector('#a2-cp-t .a2-n').textContent,att:A.length,lignes:document.querySelectorAll('.a2-cpt').length,
+    ids:[...document.querySelectorAll('#acc2')].map(x=>x.textContent).join(' ').match(/\b[A-Z]{2,4}-\d{1,3}-[CF]\b/g)}});
+ok(c.n===c.att&&c.lignes>0,'comptes en cours : '+c.n+' ('+c.lignes+' lignes montrées)');
+ok(!c.ids,'aucun identifiant interne affiché '+(c.ids||[]).slice(0,3).join(' '));
+// Un clic ouvre la fiche
+const nom=await p.evaluate(()=>document.querySelector('.a2-cpt .a2-cpt-n b').textContent);
+await p.click('.a2-cpt');await p.waitForTimeout(700);
+ok(await p.evaluate(n=>currentView==='account'&&document.getElementById('acc-page-title').textContent.indexOf(n)===0,nom),'un clic ouvre la fiche de '+nom);
+await p.evaluate(()=>{closeAccountPage();switchView('home')});await p.waitForTimeout(800);
+// Les séances
+const s=await p.evaluate(()=>({barres:document.querySelectorAll('.a2-se-svg rect').length,kal:document.querySelectorAll('#kal-home .kal-j').length,der:document.querySelectorAll('.a2-se-r').length}));
+ok(s.barres>0&&s.barres<=30&&s.der>0,'séances : '+s.barres+' barres, '+s.der+' dernières');
+ok(s.kal>=28,'calendrier du mois sur l’accueil ('+s.kal+' jours)');
+// Rien ne déborde
+const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
+ok(!ov.r.length&&!ov.sw,'rien ne déborde '+ov.r.join(' '));
+// Sans aucun compte ni payout
+await p.evaluate(()=>{const d=getUserData();window.__sv=JSON.stringify(d);d.accounts={};d.accounting.payouts=[];d.accounting.expenses=[];renderHome()});
+const v=await p.evaluate(()=>({tr:!!document.querySelector('.a2-tresor .a2-vide'),ent:!document.querySelector('.a2-ent'),se:!!document.querySelector('.a2-seances .a2-vide')}));
+ok(v.tr&&v.ent&&v.se,'compte neuf : trésor et séances vides expliqués, pas d’entonnoir');
+await p.evaluate(()=>{userDataCache=JSON.parse(window.__sv);renderHome()});
+ok(!natives.length,'aucune fenêtre native');
+ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));
+await fin();
