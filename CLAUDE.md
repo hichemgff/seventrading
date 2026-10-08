@@ -214,6 +214,11 @@ match /prive/{uid} {
   (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat
   deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies,
   l'ancien tracé entrées/sorties revient (`.sc-repli`). Test : `sccmp.mjs`.
+- **Profil privé et bandeau** : un profil privé sort du classement et de « Comparer » (réglage
+  « Profil privé » de `spEditer`). Le bandeau du Classement / Comparer (`socProfilHTML`) le dit
+  (`.soc-prive-b`, cases en retrait) avec « Passer en public » (`socPasserPublic`, `jdConfirmer`).
+  Les séances partagées (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus
+  anciens partent (Firestore refuse un document de plus de 1 Mo). Test : `socprive.mjs` (et 390 844).
 - `sf*` : **Le Fil** — stories, compositeur avec séance jointe, posts façon
   Strava, respects (double-tap), commentaires, abonnements, recherche de traders
   (`sfChercher`), profils privés (`sfPrive`, `sfDemandes`, `sfRepondre`).
@@ -665,6 +670,7 @@ node svtest.mjs 1440 900 # la page profil
 node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
+node socprive.mjs        # profil privé : bandeau du classement / Comparer, « Passer en public », taille du partage
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
