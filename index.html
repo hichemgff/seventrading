@@ -12981,7 +12981,15 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-clip-s{margin:0;font-size:12.5px;line-height:1.55;color:var(--cp-mute)}
 .dsc-clip-s b{color:#fff;font-weight:600}
 /* L'aperçu : la checklist du soir */
-.dsc-ap .dsc-ap-j{margin:0 20px 10px;align-self:flex-start}
+/* Les jours choisis : plusieurs à la fois, avec Tous / Semaine / Week-end */
+.dsc-apj{margin:0 20px 12px;display:grid;gap:8px}
+.dsc-apj-p{display:flex;gap:6px;flex-wrap:wrap}
+.dsc-apj-p button{height:26px;padding:0 11px;border-radius:999px;cursor:pointer;font:500 11.5px/1 inherit;font-family:inherit;color:var(--cp-mute);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+.dsc-apj-p button:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.dsc-apj-p button.on{color:var(--cp-or-l);background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.45)}
+.dsc-apj-t{font-size:11.5px;color:var(--cp-mute2)}
+.dsc-ap-jx{text-decoration:none;font-size:10.5px;font-weight:600;color:var(--cp-or-l);margin-left:4px;letter-spacing:.08em}
 .dsc-ap-l{gap:10px!important}
 .dsc-ap-g{list-style:none;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:grid;gap:8px}
 .dsc-ap-gh{display:flex;align-items:center;gap:9px}
@@ -12999,7 +13007,7 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
   box-shadow:0 10px 30px -10px rgba(212,175,55,.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 #dsc-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){
-  .dsc-ap .dsc-ap-j{margin:0 16px 10px}
+  .dsc-apj{margin:0 16px 12px}
   .dsc-bg{grid-template-columns:minmax(0,1fr)}
   .dsc-r{grid-template-columns:minmax(0,1fr) auto}
   .dsc-r-i{display:none}
@@ -44240,7 +44248,7 @@ function dscRendre(){
     +'</div>'
     +'<div class="dsc-anneau'+(parfait?' parfait':'')+(futur?' futur':'')+'">'+dscAnneau(pct,64,11,'dsc-an')
       +'<div class="dsc-an-c"><b>'+(tot?pct:'—')+(tot?'<i>%</i>':'')+'</b><span>'+(tot?done+' / '+tot+' tenus':'à configurer')+'</span>'
-      +(v&&!futur?'<em class="dsc-v '+v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[v])+'</em>':'')+'</div></div>'
+      +(v&&tot&&!futur?'<em class="dsc-v '+v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[v])+'</em>':'')+'</div></div>'
     +'<div class="dsc-kpis">'
       +tuile('flamme','Série',dscPlur(serie,'jour'),serie?'parfaits d’affilée':'coche tout ce soir pour l’allumer',serie>=3?'chaud':'')
       +tuile('cible','Moyenne',st.moy==null?'—':st.moy+' %',st.n?'sur '+dscPlur(st.n,'bilan')+' (30 jours)':'pas encore de bilan')
@@ -44255,7 +44263,7 @@ function dscRendre(){
     corps='<section class="dsc-vide"><span class="dsc-vide-i">'+dscIco(aucune?'bouclier':'lune')+'</span>'
       +(aucune?'<b>Pose tes règles</b><span>Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu.</span>'
         +'<div class="dsc-vide-a"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
-        +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir de la bibliothèque</button></div>'
+        +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button></div>'
         :'<b>Rien à cocher ce '+esc(dscDate(k,{weekday:'long'}))+'</b><span>Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</span>'
         +'<div class="dsc-vide-a"><button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button></div>')
     +'</section>';
@@ -44404,7 +44412,7 @@ function dscCfgOuvrir(mode,sel,ong){
   var R=riskData();
   var m=mode==='compte'?'compte':'tous', l=Array.isArray(sel)?sel.slice():[];
   // « Règles » (la bibliothèque) s'ouvre par défaut ; par compte sans compte choisi : « Choix du compte ».
-  DSC.cfg={mode:m,ong:ong||(m==='compte'&&!l.length?'choix':'biblio'),sel:l,jourPrev:dowDe(dscIso()),
+  DSC.cfg={mode:m,ong:ong||(m==='compte'&&!l.length?'choix':'biblio'),sel:l,jours:[1,2,3,4,5,6,0],
     B:{regles:dscCopie(dscRegles()),comptes:dscCopie(R.comptes||{})},sale:false};
   var ov=document.getElementById('dsc-cfg');
   if(!ov){
@@ -44434,6 +44442,37 @@ function dscCfgFermer(force){
   DSC.cfg=null;
 }
 function dscCfgSale(){if(DSC.cfg)DSC.cfg.sale=true}
+/* ── Les jours choisis (à droite, au-dessus de « Ta checklist du soir ») ──
+   Plusieurs à la fois : l'aperçu les réunit, et tout ce qu'on ajoute (règles,
+   sessions, tes horaires, clip size) vaut pour eux. Tous par défaut. */
+var DSC_SEMAINE=[1,2,3,4,5,6,0];
+function dscJours(){var C=DSC.cfg;return Array.isArray(C.jours)&&C.jours.length?C.jours:DSC_SEMAINE}
+function dscToutJours(){return dscJours().length>=7}
+function dscJoursRegle(){return dscToutJours()?[]:dscJours().slice()}   // [] = tous les jours
+function dscCouvre(r){var J=Array.isArray(r.jours)?r.jours:[];return !J.length||dscJours().every(function(d){return J.indexOf(d)>=0})}
+function dscMemesJours(a,b){a=a&&a.length?a:DSC_SEMAINE;b=b&&b.length?b:DSC_SEMAINE;return a.length===b.length&&a.every(function(d){return b.indexOf(d)>=0})}
+function dscJoursTxt(J){
+  J=J&&J.length?J:DSC_SEMAINE;
+  if(J.length>=7)return 'tous les jours';
+  if(J.length===5&&[1,2,3,4,5].every(function(d){return J.indexOf(d)>=0}))return 'du lundi au vendredi';
+  if(J.length===2&&J.indexOf(6)>=0&&J.indexOf(0)>=0)return 'le week-end';
+  return DSC_J.filter(function(x){return J.indexOf(x[0])>=0}).map(function(x){return x[2].toLowerCase()}).join(', ');
+}
+// La même règle (même libellé) déjà là pour ces jours, dans ce qui est affiché.
+function dscDeja(label){var l=String(label).trim().toLowerCase();return dscCfgRegles().some(function(r){return String(r.label).trim().toLowerCase()===l&&dscCouvre(r)})}
+// Les fiches d'un compte à modifier pour les jours choisis : tous → la fiche par défaut et ses
+// exceptions ; certains jours → l'exception de chacun (créée depuis la fiche par défaut).
+function dscFichesJours(k){
+  var F=dscFiche(k);
+  if(dscToutJours())return [F].concat(Object.keys(F.parJour).map(function(j){return F.parJour[j]}));
+  return dscJours().map(function(d){
+    if(!F.parJour[d])F.parJour[d]={horaires:dscCopie(F.horaires),clip:Number(F.clip)||0};
+    var E=F.parJour[d]; if(!Array.isArray(E.horaires))E.horaires=[];
+    return E;
+  });
+}
+// Les mêmes, en lecture seule : la fiche effective de chaque jour choisi.
+function dscFichesLues(k){var F=DSC.cfg.B.comptes[k]||{horaires:[],clip:0,parJour:{}};return dscJours().map(function(d){return ficheJourEff(F,d)})}
 // Les règles visibles : celles de tous les comptes, ou celles des comptes choisis.
 function dscCfgRegles(){
   var C=DSC.cfg;
@@ -44579,7 +44618,15 @@ function dscCfgRetirerCompte(id,n){
 function dscCfgNouvelle(label,desc){
   var C=DSC.cfg;
   if(C.mode==='compte'&&!C.sel.length){dscToast('Choisis d’abord un compte');return false}
-  C.B.regles.push({id:dscId(),label:label,desc:desc||'',accounts:C.mode==='compte'?C.sel.slice():[],jours:[]});
+  var acc=C.mode==='compte'?C.sel.slice():[], J=dscJoursRegle(), l=String(label).trim().toLowerCase();
+  // La même règle, pour les mêmes comptes, déjà là : elle gagne les jours choisis.
+  var r=C.B.regles.find(function(x){var a=x.accounts||[];
+    return String(x.label).trim().toLowerCase()===l&&a.length===acc.length&&a.every(function(n){return acc.indexOf(n)>=0})});
+  if(r){
+    var a=Array.isArray(r.jours)?r.jours.slice():[];
+    if(!a.length||!J.length)r.jours=[];
+    else{J.forEach(function(d){if(a.indexOf(d)<0)a.push(d)});r.jours=a.length>=7?[]:a}
+  }else C.B.regles.push({id:dscId(),label:label,desc:desc||'',accounts:acc,jours:J});
   dscCfgSale();
   return true;
 }
@@ -44591,16 +44638,16 @@ function dscCfgAjouter(){
   var n=document.getElementById('dsc-new');if(n)n.focus();
 }
 function dscCfgBiblioHTML(){
-  var C=DSC.cfg, L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
+  var C=DSC.cfg;
   var carte=function(titre,desc,deja,clic,tag){
     return '<button type="button" class="dsc-b'+(deja?' deja':'')+'" onclick="'+clic+'"'+(deja?' disabled':'')+'>'
       +(tag?'<i class="dsc-b-tag">'+tag+'</i>':'')+'<b>'+esc(titre)+'</b><span>'+esc(desc)+'</span><em>'+(deja?dscIco('ok')+'Ajoutée':dscIco('plus')+'Ajouter')+'</em></button>';
   };
   C.tr=dscTrading();
-  return '<p class="dsc-c-intro">Des règles qui ont fait leurs preuves : un clic les ajoute '+(C.mode==='tous'?'à <b>tous tes comptes</b>':'à <b>'+(C.sel.length>1?'ces '+C.sel.length+' comptes':esc(dscNom(C.sel[0])))+'</b>')+'. Tu pourras les réécrire à ta façon.</p>'
+  return '<p class="dsc-c-intro">Des règles qui ont fait leurs preuves : un clic les ajoute '+(C.mode==='tous'?'à <b>tous tes comptes</b>':'à <b>'+(C.sel.length>1?'ces '+C.sel.length+' comptes':esc(dscNom(C.sel[0])))+'</b>')+', <b>'+esc(dscJoursTxt(dscJours()))+'</b>. Tu pourras les réécrire à ta façon.</p>'
     +DSC_BIBLIO.map(function(cat,ci){
       var corps;
-      if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],L.indexOf(p[0].toLowerCase())>=0,'dscCfgBiblio('+ci+','+pi+')')}).join('');
+      if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],dscDeja(p[0]),'dscCfgBiblio('+ci+','+pi+')')}).join('');
       else{
         if(cat[3]==='c')corps=dscClipHTML();
         else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('')+dscHorairesPersoHTML();
@@ -44651,13 +44698,12 @@ function dscTrading(){
       });
     });
   });
-  var L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
   var l=DSC_SESSIONS.map(function(S){
     var de=dscMn(S[1]), a=dscMn(S[2]);
     var dans=mins.filter(function(m){return m>=de&&m<a}).length;
     var lab='Trader uniquement en '+S[0].replace('Session','session')+' ('+S[1]+' → '+S[2]+')';
-    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return ficheHoraires(C.B.comptes[k]||{}).some(function(h){return h.de===S[1]&&h.a===S[2]})})
-      :L.indexOf(lab.toLowerCase())>=0;
+    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return dscFichesLues(k).every(function(F){return ficheHoraires(F).some(function(h){return h.de===S[1]&&h.a===S[2]})})})
+      :dscDeja(lab);
     return {type:'h',de:S[1],a:S[2],titre:S[0],tag:S[1]+' → '+S[2],deja:deja,lab:lab,
       desc:S[3]+(n?' Tu y prends '+Math.round(dans/n*100)+' % de tes trades.':'')};
   });
@@ -44679,14 +44725,15 @@ var DSC_CLIP_RE=/^(\d+) contrats? au maximum$/i;
 function dscClipActuel(){
   var C=DSC.cfg;
   if(C.mode==='compte'){
-    var v=C.sel.map(function(k){return Number((C.B.comptes[k]||{}).clip)||0});
+    var v=[];C.sel.forEach(function(k){dscFichesLues(k).forEach(function(F){v.push(Number(F.clip)||0)})});
     return v.length&&v.every(function(x){return x===v[0]})?v[0]:0;
   }
-  var r=C.B.regles.find(function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())});
+  var J=dscJoursRegle();
+  var r=C.B.regles.find(function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())&&dscMemesJours(x.jours,J)});
   return r?Number(DSC_CLIP_RE.exec(String(r.label).trim())[1]):0;
 }
 function dscClipHTML(){
-  var C=DSC.cfg, S=C.tr.clip, act=dscClipActuel(), cle=C.mode+'|'+C.sel.join(',');
+  var C=DSC.cfg, S=C.tr.clip, act=dscClipActuel(), cle=C.mode+'|'+C.sel.join(',')+'|'+dscJours().join('');
   if(C.clipK!==cle||!(C.clipV>0)){C.clipK=cle;C.clipV=act||S.cl[0]||1}
   var v=C.clipV, pl=function(q){return q+' contrat'+(q>1?'s':'')};
   var btn=act&&act===v?'<button type="button" class="cp-btn sm dsc-clip-ok" disabled>'+dscIco('ok')+'Réglé</button>'
@@ -44706,7 +44753,7 @@ function dscClipHTML(){
     +'<div class="dsc-clip-r"><div class="cpa-qte"><button type="button" onclick="dscCfgClipPas(-1)" aria-label="Baisser le clip size">'+dscIco('moins')+'</button>'
       +'<input type="number" min="1" max="99" inputmode="numeric" value="'+v+'" onchange="dscCfgClipVal(this.value)" aria-label="Clip size"/>'
       +'<button type="button" onclick="dscCfgClipPas(1)" aria-label="Augmenter le clip size">'+dscIco('plus')+'</button></div>'
-      +'<div class="dsc-clip-t"><b>'+pl(v)+' au maximum</b><span>par trade, '+(C.mode==='compte'?'sur '+(C.sel.length>1?'ces '+C.sel.length+' comptes':'ce compte'):'sur tous tes comptes')+'</span></div>'+btn+'</div>'
+      +'<div class="dsc-clip-t"><b>'+pl(v)+' au maximum</b><span>par trade, '+(C.mode==='compte'?'sur '+(C.sel.length>1?'ces '+C.sel.length+' comptes':'ce compte'):'sur tous tes comptes')+', '+esc(dscJoursTxt(dscJours()))+'</span></div>'+btn+'</div>'
     +rep+'<p class="dsc-clip-s">'+dit.join(' ')+'</p></div>';
 }
 function dscClipMaj(){var e=document.getElementById('dsc-clip');if(e)e.outerHTML=dscClipHTML()}
@@ -44717,12 +44764,20 @@ function dscCfgClipAppliquer(){
   var lab=v+' contrat'+(v>1?'s':'')+' au maximum';
   if(C.mode==='compte'){
     if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
-    C.sel.forEach(function(k){dscFiche(k).clip=v});
+    C.sel.forEach(function(k){dscFichesJours(k).forEach(function(F){F.clip=v})});
     dscCfgSale();dscCfgRendre();dscToast('Clip size réglé : '+lab);
     return;
   }
-  // Pour tous les comptes : une seule règle de taille, mise à jour si elle existe.
-  var r=C.B.regles.find(function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())});
+  // Pour tous les comptes : une seule règle de taille par jour. Celle des mêmes jours est mise à
+  // jour (son identifiant reste) ; les autres perdent les jours choisis.
+  var J=dscJoursRegle(), sel=dscJours(), estClip=function(x){return !(x.accounts||[]).length&&DSC_CLIP_RE.test(String(x.label).trim())};
+  var r=C.B.regles.find(function(x){return estClip(x)&&dscMemesJours(x.jours,J)});
+  C.B.regles=C.B.regles.filter(function(x){
+    if(x===r||!estClip(x))return true;
+    var a=(x.jours&&x.jours.length?x.jours:DSC_SEMAINE).filter(function(d){return sel.indexOf(d)<0});
+    if(!a.length)return false;
+    x.jours=a.length>=7?[]:a;return true;
+  });
   if(r){r.label=lab;dscCfgSale()}
   else if(!dscCfgNouvelle(lab,'Taille maximale par trade, sur tous mes comptes.'))return;
   dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
@@ -44734,12 +44789,15 @@ function dscCfgClipAppliquer(){
 var DSC_HM_RE=/^Trader uniquement de (\d{2}:\d{2}) à (\d{2}:\d{2})$/;
 function dscHorairesPerso(){
   var C=DSC.cfg, ses=function(de,a){return DSC_SESSIONS.some(function(S){return S[1]===de&&S[2]===a})};
-  if(C.mode==='tous')return C.B.regles.filter(function(r){return !(r.accounts||[]).length&&DSC_HM_RE.test(String(r.label).trim())})
-    .map(function(r){var m=DSC_HM_RE.exec(String(r.label).trim());return {de:m[1],a:m[2],id:r.id}});
+  var J=dscJours();
+  if(C.mode==='tous')return C.B.regles.filter(function(r){
+      var rj=r.jours&&r.jours.length?r.jours:DSC_SEMAINE;
+      return !(r.accounts||[]).length&&DSC_HM_RE.test(String(r.label).trim())&&rj.some(function(d){return J.indexOf(d)>=0});
+    }).map(function(r){var m=DSC_HM_RE.exec(String(r.label).trim());return {de:m[1],a:m[2],id:r.id,j:r.jours&&r.jours.length&&!dscCouvre(r)?dscJoursTxt(r.jours):''}});
   var vu={}, out=[];
-  C.sel.forEach(function(k){ficheHoraires(C.B.comptes[k]||{}).forEach(function(h){
+  C.sel.forEach(function(k){dscFichesLues(k).forEach(function(F){ficheHoraires(F).forEach(function(h){
     var cle=h.de+'|'+h.a; if(vu[cle]||ses(h.de,h.a))return; vu[cle]=1; out.push({de:h.de,a:h.a});
-  })});
+  })})});
   return out.sort(function(x,y){return x.de.localeCompare(y.de)});
 }
 function dscHorairesPersoHTML(){
@@ -44750,7 +44808,7 @@ function dscHorairesPersoHTML(){
       +'<input type="time" value="'+esc(H.a)+'" onchange="DSC.cfg.hm.a=this.value" aria-label="Fin"/>'
       +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgHorairePerso()">'+dscIco('plus')+'Ajouter</button></div>'
     +(L.length?'<div class="dsc-hman-c">'+L.map(function(h){
-      return '<span class="dsc-r-cp">'+h.de+' → '+h.a+'<button type="button" data-de="'+h.de+'" data-a="'+h.a+'" onclick="dscCfgHorairePersoSuppr(this.dataset.de,this.dataset.a)" aria-label="Retirer ces horaires">×</button></span>'}).join('')+'</div>':'')
+      return '<span class="dsc-r-cp">'+h.de+' → '+h.a+(h.j?' <small>'+esc(h.j)+'</small>':'')+'<button type="button" data-de="'+h.de+'" data-a="'+h.a+'" onclick="dscCfgHorairePersoSuppr(this.dataset.de,this.dataset.a)" aria-label="Retirer ces horaires">×</button></span>'}).join('')+'</div>':'')
   +'</div>';
 }
 function dscCfgHorairePerso(){
@@ -44758,11 +44816,11 @@ function dscCfgHorairePerso(){
   if(!hhmmOK(de)||!hhmmOK(a)||de===a){dscToast('Indique une heure de début et une heure de fin');return}
   if(C.mode==='compte'){
     if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
-    C.sel.forEach(function(k){var F=dscFiche(k);if(!F.horaires.some(function(h){return h.de===de&&h.a===a}))F.horaires.push({de:de,a:a})});
+    C.sel.forEach(function(k){dscFichesJours(k).forEach(function(F){if(!F.horaires.some(function(h){return h.de===de&&h.a===a}))F.horaires.push({de:de,a:a})})});
     dscCfgSale();
   }else{
     var lab='Trader uniquement de '+de+' à '+a;
-    if(dscCfgRegles().some(function(r){return String(r.label).trim()===lab})){dscToast('Ces horaires y sont déjà');return}
+    if(dscDeja(lab)){dscToast('Ces horaires y sont déjà');return}
     if(!dscCfgNouvelle(lab,'Hors de cette fenêtre (heure de Paris), je ne prends aucun trade.'))return;
   }
   C.hm={de:'',a:''};
@@ -44770,18 +44828,26 @@ function dscCfgHorairePerso(){
 }
 function dscCfgHorairePersoSuppr(de,a){
   var C=DSC.cfg;
-  if(C.mode==='compte')C.sel.forEach(function(k){var F=dscFiche(k);F.horaires=F.horaires.filter(function(h){return !(h.de===de&&h.a===a)})});
-  else{var lab='Trader uniquement de '+de+' à '+a;C.B.regles=C.B.regles.filter(function(r){return (r.accounts||[]).length||String(r.label).trim()!==lab})}
+  // Retirés pour les jours choisis seulement.
+  if(C.mode==='compte')C.sel.forEach(function(k){dscFichesJours(k).forEach(function(F){F.horaires=F.horaires.filter(function(h){return !(h.de===de&&h.a===a)})})});
+  else{
+    var lab='Trader uniquement de '+de+' à '+a, sel=dscJours();
+    C.B.regles=C.B.regles.filter(function(r){
+      if((r.accounts||[]).length||String(r.label).trim()!==lab)return true;
+      var j=(r.jours&&r.jours.length?r.jours:DSC_SEMAINE).filter(function(d){return sel.indexOf(d)<0});
+      if(!j.length)return false;
+      r.jours=j.length>=7?[]:j;return true;
+    });
+  }
   dscCfgSale();dscCfgRendre();
 }
 function dscCfgTrading(i){
   var C=DSC.cfg, x=C.tr&&C.tr.l[i]; if(!x)return;
   if(C.mode==='compte'){
     if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
-    C.sel.forEach(function(k){
-      var F=dscFiche(k);
+    C.sel.forEach(function(k){dscFichesJours(k).forEach(function(F){
       if(!F.horaires.some(function(h){return h.de===x.de&&h.a===x.a}))F.horaires.push({de:x.de,a:x.a});
-    });
+    })});
     dscCfgSale();dscCfgRendre();
     dscToast('Session ajoutée aux comptes');
     return;
@@ -44798,30 +44864,49 @@ function dscFiche(n){
   if(!C.parJour||typeof C.parJour!=='object')C.parJour={};
   return C;
 }
-// À droite : la checklist du soir, telle qu'elle sera le jour choisi.
+// À droite : la checklist du soir des jours choisis (plusieurs à la fois). Une règle qui ne
+// vaut pas pour tous ces jours porte les siens en petit.
 function dscCfgApercu(){
   var h=document.querySelector('#dsc-cfg [data-slot=ap]'), C=DSC.cfg; if(!h)return;
-  var A=(getUserData()||{}).accounts||{};
+  var A=(getUserData()||{}).accounts||{}, J=dscJours();
   var garde=function(n){return !!A[n]&&(A[n].state||'active')==='active'};
-  var it=dscItemsDe(C.B.regles,C.B.comptes,C.jourPrev,garde);
-  var gen=it.filter(function(x){return !x.compte}), parC={}, ordre=[];
-  it.forEach(function(x){if(x.compte){if(!parC[x.compte]){parC[x.compte]=[];ordre.push(x.compte)}parC[x.compte].push(x)}});
+  var par={}, cles=[];
+  J.forEach(function(d){dscItemsDe(C.B.regles,C.B.comptes,d,garde).forEach(function(x){
+    var o=par[x.key]; if(!o){o=par[x.key]={x:x,j:[]};cles.push(x.key)} o.j.push(d);
+  })});
+  var it=cles.map(function(k){return par[k]});
+  var gen=it.filter(function(o){return !o.x.compte}), parC={}, ordre=[];
+  it.forEach(function(o){var n=o.x.compte;if(n){if(!parC[n]){parC[n]=[];ordre.push(n)}parC[n].push(o)}});
   var actifs=dscComptesActifs(); ordre.sort(function(x,y){return actifs.indexOf(x)-actifs.indexOf(y)});
-  var jn=(DSC_J.find(function(x){return x[0]===C.jourPrev})||[])[2]||'';
+  var lettres=function(j){return DSC_J.filter(function(x){return j.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(' ')};
   var groupe=function(titre,logo,l){
     return '<li class="dsc-ap-g"><div class="dsc-ap-gh">'+logo+'<b>'+titre+'</b><em>'+l.length+'</em></div>'
-      +l.map(function(x){return '<div class="dsc-ap-i"><i></i><span>'+esc(x.label)+(x.group==='Horaires'?' <small>'+esc(x.desc)+'</small>':'')+'</span></div>'}).join('')+'</li>';
+      +l.map(function(o){var x=o.x;return '<div class="dsc-ap-i"><i></i><span>'+esc(x.label)+(x.group==='Horaires'?' <small>'+esc(x.desc)+'</small>':'')
+        +(o.j.length<J.length?' <u class="dsc-ap-jx">'+lettres(o.j)+'</u>':'')+'</span></div>'}).join('')+'</li>';
   };
-  h.innerHTML='<header class="cpa-lot-h"><div><h3>Ta checklist du soir</h3><span>'+(it.length?dscPlur(it.length,'case')+' à cocher le '+jn.toLowerCase():'Rien à cocher le '+jn.toLowerCase())+'</span></div></header>'
-    +'<div class="dsc-ap-j cpa-seg mini" role="group" aria-label="Jour de la semaine">'+DSC_J.map(function(x){
-      return '<button type="button" class="'+(x[0]===C.jourPrev?'on':'')+'" data-tip="'+x[2]+'" onclick="dscCfgPrev('+x[0]+')">'+x[1]+'</button>'}).join('')+'</div>'
+  var un=J.length===1, jn=un?((DSC_J.find(function(x){return x[0]===J[0]})||[])[2]||'').toLowerCase():'';
+  var sous=un?(it.length?dscPlur(it.length,'case')+' à cocher le '+jn:'Rien à cocher le '+jn)
+    :(it.length?dscPlur(it.length,'règle')+' · '+dscJoursTxt(J):'Rien à cocher '+dscJoursTxt(J));
+  var tous=J.length>=7, sem=J.length===5&&[1,2,3,4,5].every(function(d){return J.indexOf(d)>=0}), we=J.length===2&&J.indexOf(6)>=0&&J.indexOf(0)>=0;
+  h.innerHTML='<header class="cpa-lot-h"><div><h3>Ta checklist du soir</h3><span>'+esc(sous)+'</span></div></header>'
+    +'<div class="dsc-apj"><div class="dsc-r-j dsc-apj-j" role="group" aria-label="Jours de la semaine">'+DSC_J.map(function(x){var on=J.indexOf(x[0])>=0;
+        return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-tip="'+x[2]+'" onclick="dscCfgJourSel('+x[0]+')">'+x[1]+'</button>'}).join('')+'</div>'
+      +'<div class="dsc-apj-p">'+[['tous','Tous',tous],['semaine','Semaine',sem],['we','Week-end',we]].map(function(p){
+        return '<button type="button" class="'+(p[2]?'on':'')+'" onclick="dscCfgJoursPreset(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+'</div>'
+      +'<span class="dsc-apj-t">Ce que tu ajoutes vaut pour ces jours.</span></div>'
     +(it.length?'<ul class="cpa-li dsc-ap-l">'
       +(gen.length?groupe('Pour tous les comptes','<span class="dsc-ap-lg gen">'+dscIco('pile')+'</span>',gen):'')
       +ordre.map(function(n){return groupe(esc(dscNom(n)),'<span class="dsc-ap-lg">'+(fLogo((A[n]||{}).propFirm||'','sm')||'')+'</span>',parC[n])}).join('')+'</ul>'
-      :'<div class="cpa-lot-vide">'+dscIco('lune')+'<b>Rien à cocher ce jour-là</b><span>Ajoute une règle à gauche : elle apparaît ici, dans la checklist du soir.</span></div>')
+      :'<div class="cpa-lot-vide">'+dscIco('lune')+'<b>Rien à cocher '+(un?'ce jour-là':'ces jours-là')+'</b><span>Ajoute une règle à gauche : elle apparaît ici, dans la checklist du soir.</span></div>')
     +'<footer class="cpa-lot-p"><button type="button" class="cp-btn cp-or cpa-go" onclick="dscCfgEnregistrer()">'+dscIco('ok')+'Enregistrer mes règles</button></footer>';
 }
-function dscCfgPrev(dow){DSC.cfg.jourPrev=dow;dscCfgApercu()}
+function dscCfgJourSel(d){
+  var C=DSC.cfg, J=dscJours().slice(), i=J.indexOf(d);
+  if(i>=0){if(J.length===1){dscToast('Au moins un jour');return}J.splice(i,1)}else J.push(d);
+  C.jours=DSC_SEMAINE.filter(function(x){return J.indexOf(x)>=0});
+  dscCfgRendre();
+}
+function dscCfgJoursPreset(p){DSC.cfg.jours=p==='semaine'?[1,2,3,4,5]:p==='we'?[6,0]:DSC_SEMAINE.slice();dscCfgRendre()}
 async function dscCfgEnregistrer(){
   var C=DSC.cfg; if(!C)return;
   var R=riskData();

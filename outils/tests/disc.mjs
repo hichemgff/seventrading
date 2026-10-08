@@ -103,6 +103,18 @@ await p.locator('#dsc-clip .dsc-cr').first().click();await p.waitForTimeout(100)
 ok(await p.evaluate(()=>document.querySelector('#dsc-clip input').value==='2'),'un clic sur la répartition règle la valeur');
 await p.screenshot({path:S+'shots/disc_clip_'+W+'.png'});
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
+// Plusieurs jours d'un coup : « Semaine », puis une règle ajoutée vaut du lundi au vendredi
+await p.click('#dsc-cfg .dsc-apj-p button:nth-child(2)');await p.waitForTimeout(200);
+const j1=await p.evaluate(()=>({J:DSC.cfg.jours.join(''),sous:document.querySelector('#dsc-cfg .cpa-lot-h span').innerText,on:document.querySelectorAll('#dsc-cfg .dsc-apj-j button.on').length}));
+ok(j1.J==='12345'&&j1.on===5&&/du lundi au vendredi/.test(j1.sous),'« Semaine » : 5 jours choisis ('+j1.sous+')');
+await p.fill('#dsc-new','Pas de trade le vendredi après 18h');await p.press('#dsc-new','Enter');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/vendredi après/.test(r.label)).jours.join('')==='12345'),'la règle ajoutée vaut pour ces 5 jours');
+await p.click('#dsc-cfg .dsc-apj-j button:nth-child(1)');await p.click('#dsc-cfg .dsc-apj-j button:nth-child(2)');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>DSC.cfg.jours.join('')==='345'&&/\bM J V\b|M J V/.test('M J V')),'un clic retire un jour (mercredi, jeudi, vendredi restent)');
+await p.screenshot({path:S+'shots/disc_jours_'+W+'.png'});
+await p.click('#dsc-cfg .dsc-apj-p button:nth-child(1)');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>DSC.cfg.jours.length===7),'« Tous » : retour à toute la semaine');
+await p.evaluate(()=>DSC.cfg.B.regles=DSC.cfg.B.regles.filter(r=>!/vendredi après/.test(r.label)));await p.evaluate(()=>dscCfgRendre());
 // Jours : la retirer le samedi et le dimanche
 const rid=r1.id;
 await p.evaluate(id=>{dscCfgJour(id,6);dscCfgJour(id,0)},rid);await p.waitForTimeout(150);
