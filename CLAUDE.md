@@ -661,7 +661,7 @@ sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
 **La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
-en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en onglets
+en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
 du panier (logo, firme, formule · taille, quantité − / +, total et détail, ×) ou un panier vide
 avec « Voir les prop firms », à droite l'addition (total en or, en €, Comptes / Remise / Resets /
