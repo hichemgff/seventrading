@@ -43,6 +43,10 @@ ok(r.apercu&&r.jour==null&&/couvre 2 séances/.test(r.leg),'deux séances posée
 // un fichier qui n'est pas un export Performance, avec un bon : le bon passe, la fenêtre maison explique
 r=await deposer('#tv-sec',[['Orders.csv','a,b\n1,2','text/csv'],['Performance.csv',unJour,'text/csv']]);
 ok(r.apercu&&r.jda.length===1&&/Un fichier mis de côté/.test(r.jda[0])&&/Orders\.csv/.test(r.jda[0]),'fichier illisible : fenêtre maison « '+(r.jda[0]||'').slice(0,60)+'… », le bon fichier passe');
+await p.keyboard.press('Enter');await p.waitForTimeout(300);
+r=await deposer('#tv-sec',[['Performance (29).csv','undefined','text/csv']]);
+ok(!r.apercu&&r.jda.length===1&&/^Ce fichier est vide/.test(r.jda[0])&&/cramé/.test(r.jda[0]),'export vide de Tradovate : « '+(r.jda[0]||'').slice(0,60)+'… »');
+await p.screenshot({path:S+'shots/csvdepot_vide_'+W+'.png'});
 await p.screenshot({path:S+'shots/csvdepot_'+W+'.png'});
 const st=await p.evaluate(()=>{const m=document.querySelector('.jda');const b=m.getBoundingClientRect();return {w:Math.round(b.width),bg:getComputedStyle(m).backgroundColor,focus:document.activeElement.className}});
 ok(st.focus==='jda-ok','le bouton « Compris » a le focus ('+st.w+' px)');

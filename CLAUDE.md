@@ -344,7 +344,9 @@ maison qui le nomme, les autres passent.
 BOM et UTF-16 tolérés, en-tête cherché sur 50 lignes, noms de colonnes ramenés à une clé
 (`tvCle`, alias `TV_COLS` : « pnl », « P&L », « P/L », « Buy Price », « bought_timestamp »…),
 nombres à l'américaine ou à la française (`tvNum`), heures sur 12 (AM/PM) et dates ISO
-(`tvHorodate`). Un fichier refusé montre sa première ligne lue dans le message. Test : `tvformes.mjs`.
+(`tvHorodate`). Un fichier refusé montre sa première ligne lue dans le message. Un export vide
+(Tradovate n'écrit que « undefined » quand le compte a été cramé : il ne laisse plus télécharger
+la journée) → fenêtre « Ce fichier est vide », qui le dit (séance à saisir à la main). Test : `tvformes.mjs`.
 
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
 

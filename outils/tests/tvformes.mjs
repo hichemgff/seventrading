@@ -16,5 +16,7 @@ const ref='2026-10-07 15:31:02 15:35:10 L 2 21000.25 21010.25 40 / 2026-10-07 15
 for(const [k,v] of Object.entries(res))ok(v===ref,k+(v===ref?'':' → '+v));
 const e=await p.evaluate(()=>tvLire('Date;Montant\n01/01/2026;12').err);
 ok(/Première ligne lue : « Date;Montant »/.test(e),'fichier étranger : le message montre la première ligne lue');
+const v=await p.evaluate(()=>[tvLire('undefined').err,tvLire('').err]);
+ok(/vide : Tradovate n’y a écrit que « undefined »/.test(v[0])&&/^Le fichier est vide\./.test(v[1]),'export raté de Tradovate (« undefined ») : dit tel quel');
 ok(!errs.length,'aucune erreur '+errs.slice(0,2).join(' ; '));
 await fin();

@@ -30695,6 +30695,11 @@ function tvColonnes(ligne){
    les 50 premières lignes. */
 function tvLire(texte){
   const brut=String(texte||'').replace(/^\uFEFF/,'').replace(/\u0000/g,'');
+  // Tradovate rate parfois son export : le fichier ne contient que « undefined »
+  // (rapport téléchargé avant que les trades soient chargés, ou période vide).
+  if(/^\s*(undefined|null)?\s*$/i.test(brut))
+    return {err:'Le fichier est vide'+(brut.trim()?' : Tradovate n’y a écrit que « '+brut.trim()+' »':'')
+      +'. Si le compte a été cramé, Tradovate efface souvent son historique : le rapport sort vide et la séance se saisit à la main. Sinon, rouvre le rapport Performance, attends que les trades s’affichent, puis télécharge-le de nouveau.',trades:[],vide:true};
   var lignes=null, h=-1, col=null, sep=',';
   [',',';','\t','|'].some(function(sp){
     const L=b30CsvParse(brut,sp);
@@ -31819,7 +31824,7 @@ async function tvFichier(files,jour,cible,souple){
     var txt;
     try{txt=await tvTexte(l[i])}catch(_){soucis.push({nom:l[i].name,raison:'Le fichier n’a pas pu être lu.'});continue}
     const L=tvLire(txt);
-    if(L.err){soucis.push({nom:l[i].name,raison:L.err});continue}
+    if(L.err){soucis.push({nom:l[i].name,raison:L.err,vide:!!L.vide});continue}
     if(!L.trades.length){soucis.push({nom:l[i].name,raison:'Aucun trade lisible dedans.'});continue}
     noms.push(l[i].name);
     (L.rejets||[]).forEach(function(r){rejets.push(l[i].name+':'+r)});
@@ -31831,9 +31836,11 @@ async function tvFichier(files,jour,cible,souple){
   // Les fichiers lisibles passent quand même : le message ne parle que des
   // autres, et dit que le reste suit.
   if(soucis.length)jdAlerte({type:'err',
-    titre:tous.length?(soucis.length>1?soucis.length+' fichiers mis de côté':'Un fichier mis de côté'):(soucis.length>1?'Ces fichiers n’ont pas pu être importés':'Ce fichier n’a pas pu être importé'),
+    titre:tous.length?(soucis.length>1?soucis.length+' fichiers mis de côté':'Un fichier mis de côté')
+      :soucis.every(function(x){return x.vide})?(soucis.length>1?'Ces fichiers sont vides':'Ce fichier est vide')
+      :(soucis.length>1?'Ces fichiers n’ont pas pu être importés':'Ce fichier n’a pas pu être importé'),
     liste:soucis,
-    apres:tous.length?'Les autres sont lus : l’aperçu de l’import s’ouvre.':'Prends l’export « Performance » de Tradovate (Account Reports → Performance → Download).'});
+    apres:tous.length?'Les autres sont lus : l’aperçu de l’import s’ouvre.':soucis.every(function(x){return x.vide})?'':'Prends l’export « Performance » de Tradovate (Account Reports → Performance → Download).'});
   if(!tous.length)return;
   // Depuis un groupe, l'aperçu se fait sur le compte à qui il manque le plus
   // de ces trades : un relevé déjà importé dans l'un des comptes avant qu'on
