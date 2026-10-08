@@ -57,7 +57,8 @@ function cpLignes(kind){
       garde=function(r){return String(r.date||'').slice(0,4)===per};
     }else garde=function(){return true};
   }
-  var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')};
+  // Les lignes d'un même lot restent côte à côte.
+  var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')||cpGroupeCle(x).localeCompare(cpGroupeCle(y))};
   return {exp:a.expenses.filter(garde).sort(tri), pay:a.payouts.filter(garde).sort(tri)};
 }
 
@@ -215,7 +216,8 @@ function cptaVue(kind){
   var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
     +'<div class="cp-tete-a">'+choix
-    +'<button type="button" class="cp-btn" onclick="cpAjouter(\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\')">'+cpIco('plus')+'Dépense</button>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpAjouter(\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
 
   // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
@@ -303,7 +305,9 @@ function cptaVue(kind){
     +(kind==='g'?'<div class="import-bar" id="import-bar"></div>':'')
     +'<div data-slot="corps"></div></section>';
 
-  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue():'')+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
+  var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
+  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
+  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
@@ -312,8 +316,67 @@ function cptaVue(kind){
   if(anime)cpCompter(host);
 }
 
-function cpBienvenue(){
-  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Chaque compte acheté depuis « + Ajouter compte » et chaque payout signalé arrivent tout seuls. Tu peux aussi saisir une ligne à la main.</span></div>';
+function cpBienvenue(sans){
+  var b=function(o,ico,t,d){return '<button type="button" class="cp-bv-c" onclick="cpaOuvrir(\''+o+'\',\'g\')"><span class="cp-tu-i">'+cpIco(ico)+'</span><b>'+t+'</b><span>'+d+'</span></button>'};
+  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Tu arrives en cours d\'année ? Pas besoin de tout saisir ligne par ligne.</span>'
+    +'<div class="cp-bv">'
+    +(sans?b('comptes','plus','Depuis mes comptes',cpPlur(sans,'compte')+' déjà créé'+(sans>1?'s':'')+', au prix du comparateur'):'')
+    +b('factures','csv','Mes factures','Dépose tes PDF, photos ou mails : ils sont lus pour toi')
+    +b('coller','in','Mon tableau','Colle tes lignes d\'Excel, Sheets ou Notion')
+    +b('rapide','plus','Saisie rapide','5 × Apex 50K le même jour ? Une seule saisie')
+    +'</div></div>';
+}
+
+/* Les lignes qui se regroupent dans le journal : un lot, ou des achats
+   identiques (même jour, même firme, même prix, même note). */
+function cpGroupeCle(r){
+  if(r.lot)return 'L'+r.lot;
+  if(r.price==null)return '';
+  return 'A'+(r.date||'')+'|'+cpCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
+}
+var CP_LOTS={}, CP_LOTS_OUV={};
+function cpLotEntete(rows,lk,cols,montant){
+  CP_LOTS[lk]=rows.map(function(r){return r.id});
+  var r=rows[0], tot=rows.reduce(function(s,x){return s+montant(x)},0), ouv=cpLotEntete.ouvert(lk);
+  var pu=Number(r.price)||0, meme=rows.every(function(x){return (Number(x.price)||0)===pu});
+  var titre=String(r.comment||'').trim()||(r.propfirm||'Dépense');
+  var d=r.date?new Date(r.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
+  var comptes=rows.filter(function(x){return x.account}).length;
+  return '<tr class="cp-lot-h'+(ouv?' ouvert':'')+'" data-lot="'+lk+'"><td colspan="'+cols+'"><div class="cp-lot">'
+    +'<button type="button" class="cp-lot-ch" onclick="cpLotBasculer(\''+lk+'\')" aria-expanded="'+ouv+'" aria-label="Déplier le lot">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+    +'<span class="cp-lot-d">'+esc(d)+'</span>'
+    +(fLogo(r.propfirm)||'<span class="jd-flogo vide"></span>')
+    +'<span class="cp-lot-t"><b>'+esc(titre)+'</b><small>'+esc(r.propfirm||'')+(comptes?' · '+comptes+' compte'+(comptes>1?'s':'')+' nommé'+(comptes>1?'s':''):'')+'</small></span>'
+    +'<span class="cp-lot-n">×'+rows.length+'</span>'
+    +'<label class="cp-lot-pu" data-tip="Prix de chaque achat du lot"><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="'+(meme?pu:'')+'" placeholder="'+(meme?'':'variable')+'" onchange="cpLotPrix(\''+lk+'\',this.value)" aria-label="Prix unitaire du lot"/></span></label>'
+    +'<b class="cp-lot-tot">'+money(tot)+'</b>'
+    +'<button type="button" class="row-del" onclick="cpLotSupprimer(\''+lk+'\')" data-tip="Supprimer le lot" aria-label="Supprimer le lot">×</button>'
+    +'</div></td></tr>';
+}
+cpLotEntete.cle=function(k){var h=5381;for(var i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;return 'k'+h.toString(36)};
+cpLotEntete.ouvert=function(lk){return !!CP_LOTS_OUV[lk]};
+function cpLotBasculer(lk){
+  CP_LOTS_OUV[lk]=!CP_LOTS_OUV[lk];
+  document.querySelectorAll('tr[data-lotk="'+lk+'"]').forEach(function(tr){tr.classList.toggle('cp-cache',!CP_LOTS_OUV[lk])});
+  document.querySelectorAll('tr.cp-lot-h[data-lot="'+lk+'"]').forEach(function(tr){
+    tr.classList.toggle('ouvert',!!CP_LOTS_OUV[lk]);
+    var b=tr.querySelector('.cp-lot-ch');if(b)b.setAttribute('aria-expanded',String(!!CP_LOTS_OUV[lk]));
+  });
+}
+function cpLotPrix(lk,v){
+  var ids=CP_LOTS[lk]||[], p=Math.round((parseFloat(String(v).replace(',','.'))||0)*100)/100;
+  acctData().expenses.forEach(function(e){if(ids.indexOf(e.id)>=0)e.price=p});
+  persist(); afterRowChange();
+}
+function cpLotSupprimer(lk){
+  var ids=CP_LOTS[lk]||[];
+  cpfDialogue({titre:'Supprimer ce lot ?',texte:'Les '+ids.length+' dépenses du lot seront effacées de ta comptabilité.',ok:'Supprimer',danger:true})
+    .then(function(r){
+      if(!r)return;
+      var a=acctData();a.expenses=a.expenses.filter(function(e){return ids.indexOf(e.id)<0});
+      persist(); afterRowChange();
+    });
 }
 
 function cpRailMois(){
@@ -363,18 +426,19 @@ function cpJournal(kind){
     puce.innerHTML='<button type="button" class="cp-puce" onclick="cpFirme(\''+kind+'\',\'\')" data-tip="Retirer le filtre">'+fLogo(nom,'sm')+esc(nom)+'<span aria-hidden="true">×</span></button>';
   }else puce.innerHTML='';
   var aj=host.querySelector('[data-slot=ajout]');
-  aj.innerHTML=cpIco('plus')+(st.ong==='pay'?'Payout':'Dépense');
+  aj.innerHTML=cpIco('plus')+'Ligne';
+  aj.setAttribute('data-tip',st.ong==='pay'?'Un payout vide, à remplir ici':'Une dépense vide, à remplir ici');
   aj.setAttribute('onclick',"cpAjouter('"+kind+"','"+st.ong+"')");
 
   var liste=st.ong==='pay'?pay:exp;
   var total=liste.reduce(function(s,r){return s+(Number(st.ong==='pay'?r.amount:r.price)||0)},0);
   var filtreOn=!!(q||st.firme);
   var vide=filtreOn?'Aucune ligne ne correspond':(st.ong==='pay'?'Aucun payout sur cette période — clique sur « + Payout »':'Aucune dépense sur cette période — clique sur « + Dépense »');
-  var o={mois:kind==='g',limite:st.n};
+  var o={mois:kind==='g',limite:st.n,grouper:st.ong!=='pay'};
   var id=kind==='m'?(st.ong==='pay'?'tbl-m-payouts':'tbl-m-expenses'):(st.ong==='pay'?'tbl-payouts':'tbl-expenses');
   var tbl=st.ong==='pay'?payoutsTableHTML(liste,total,vide,o):expensesTableHTML(liste,total,vide,o);
-  var reste=liste.length-st.n;
-  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+liste.length+'</span>'
+  var reste=(o.unites||liste.length)-st.n;
+  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+(o.unites||liste.length)+'</span>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',0)">Tout afficher</button></div>':'';
   host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+pied;

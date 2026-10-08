@@ -396,6 +396,25 @@ n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets ga
 dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
 posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
 Test : `compta.mjs` (et 390 844).
+**Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet)`) :
+boutons « Importer » et « + Dépense » de l'en-tête (« + Ligne » du journal = ligne vide
+d'autrefois). Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
+(crayon), puis « Enregistrer » ; un doublon probable (même jour, montant, firme, ou n°
+de facture) arrive décoché. Quatre onglets : **Saisie rapide** (logos du comparateur,
+formule, taille avec prix à code, type, quantité ×N, « Chaque mois » jusqu'à un mois),
+**Factures & reçus** (PDF par pdf.js 3.11.174 de cdnjs, photos et PDF scannés par
+Tesseract.js 5.1.1 de jsdelivr, chargés à la demande ; `.txt`/`.eml` ; texte d'un mail
+collé — `cpaAnalyser` trouve firme, total, date, taille, quantité, type, n° ; en € →
+converti au taux par défaut ; tout reste dans le navigateur ; les factures vont au
+coffre-fort avec `doc:'facture'`, hors « Montant justifié »), **Coller un tableau**
+(Excel, Sheets, Notion, CSV ; colonnes reconnues par l'en-tête ou le contenu) et
+**Depuis mes comptes** (`cpaComptesSansAchat` : comptes sans ligne d'achat, au prix du
+comparateur ; aussi proposé par un bandeau doré sur la page). Un achat ×N donne N lignes
+reliées par `lot` ; le journal montre un lot (ou des achats identiques : `cpGroupeCle`)
+en une ligne « ×N » repliée (`cpLotEntete`, `cpLotBasculer`), avec un prix commun
+(`cpLotPrix`) et la suppression du lot. Glisser des fichiers sur la page ouvre l'onglet
+Factures. Test : `cpaj.mjs` (factures factices dans `outils/tests/factices/`, CDN
+servis par curl ; et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
@@ -515,6 +534,7 @@ node cptapay.mjs          # payouts → comptabilité (profit split), séances d
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
+node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

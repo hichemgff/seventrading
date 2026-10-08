@@ -11328,6 +11328,247 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
   .cp-mo{flex:0 0 52px}
 }
 html.v2-calme .cp *,html.v2-calme .cp *::before{animation:none!important;transition:none!important}
+/* ══════════════════════════════════════════════════════════════════
+   COMPTABILITÉ — le centre d'ajout (outils/compta/ajout.js) et les lots
+   du journal. Même matière que la page (compta.css).
+   ══════════════════════════════════════════════════════════════════ */
+html.cpa-bloque,html.cpa-bloque body{overflow:hidden!important}
+.cpa-ov{position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(4,4,6,.62);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  --cp-in:#14B8A6;--cp-in-2:#0D9488;--cp-out:#E5484D;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;--cp-mute:rgba(237,237,237,.56);--cp-mute2:rgba(237,237,237,.38);
+  color:#EDEDED;font-variant-numeric:tabular-nums}
+.cpa-ov.on{display:flex;animation:cpa-fond .25s ease-out}
+.cpa-ov *{box-sizing:border-box}
+.cpa-ov svg{flex:0 0 auto}
+@keyframes cpa-fond{from{opacity:0}to{opacity:1}}
+.cpa-ov.glisse .cpa{box-shadow:0 0 0 2px rgba(212,175,55,.65),0 40px 80px -30px rgba(0,0,0,.9)}
+.cpa{width:min(1160px,100%);max-height:min(860px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 30%),#0f0f12;border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.95);animation:cpa-monte .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpa-monte{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.cpa-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 26px 14px}
+.cpa-sur{font-size:12px;font-weight:500;color:var(--cp-or);margin-bottom:4px}
+.cpa-h h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;color:#fff}
+.cpa-h p{margin:6px 0 0;font-size:13px;color:var(--cp-mute);max-width:640px}
+.cpa-x{width:38px;height:38px;border-radius:50%;flex:0 0 auto;cursor:pointer;font-size:20px;line-height:1;color:#fff;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:background .2s,transform .2s}
+.cpa-x:hover{background:rgba(255,255,255,.12);transform:rotate(90deg)}
+.cpa-tabs{display:flex;gap:4px;padding:0 22px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.07)}
+.cpa-tabs::-webkit-scrollbar{display:none}
+.cpa-tabs button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font:500 13px/1 inherit;font-family:inherit;color:var(--cp-mute);background:transparent;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+.cpa-tabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cpa-tabs button:hover{color:#fff;background:rgba(255,255,255,.04)}
+.cpa-tabs button.on{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.cpa-tabs button.on svg{color:var(--cp-or)}
+.cpa-tabs em{font-style:normal;font-size:11px;min-width:20px;height:19px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#1a1204;background:var(--cp-or)}
+.cpa-corps{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
+.cpa-g{overflow:auto;padding:20px 26px 24px;min-width:0}
+.cpa-lot{display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.18)}
+
+/* Champs */
+.cpa-bloc{margin:0 0 16px}
+.cpa-lab,.cpa-champ>span{display:block;font-size:12px;font-weight:500;color:var(--cp-mute);margin:0 0 8px}
+.cpa-champ>span i{font-style:normal;color:var(--cp-mute2);font-weight:400}
+.cpa-champ{display:block;min-width:0}
+.cpa-ov .cpa-champ input,.cpa-ov .cpa-champ textarea,.cpa-ov .cpa-qte input{width:100%;height:42px;padding:0 14px!important;border-radius:12px!important;
+  font:400 14px/1.3 inherit;font-family:inherit;color:#fff!important;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0;transition:border-color .2s,box-shadow .2s}
+.cpa-ov .cpa-champ textarea{height:auto;padding:12px 14px!important;resize:vertical;font-size:13px;line-height:1.5}
+.cpa-ov .cpa-champ input:focus,.cpa-ov .cpa-champ textarea:focus,.cpa-ov .cpa-qte input:focus{border-color:rgba(212,175,55,.55)!important;box-shadow:0 0 0 3px rgba(212,175,55,.13)!important}
+.cpa-ov .cpa-champ .jd-usd input{padding-left:28px!important}
+.cpa-ligne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.cpa-ligne:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.cpa-autre{margin-top:10px}
+.cpa-autre>span{display:inline;margin-right:8px}
+.cpa-firmes{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.cpa-fi{height:52px;border-radius:14px;cursor:pointer;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.cpa-fi .jd-flogo{width:32px;height:32px;border-radius:9px;background:transparent}
+.cpa-fi .jd-flogo img{padding:2px}
+.cpa-fi b{font-size:12px;color:#fff}
+.cpa-fi:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.07)}
+.cpa-fi.on{border-color:rgba(212,175,55,.7);background:rgba(212,175,55,.1);box-shadow:0 0 0 1px rgba(212,175,55,.35),0 0 22px -8px rgba(212,175,55,.7)}
+.cpa-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cpa-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;
+  font:500 13px/1 inherit;font-family:inherit;color:#ddd;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+.cpa-chip small{font-size:12px;color:var(--cp-mute);font-weight:500}
+.cpa-chip:hover{color:#fff;border-color:rgba(255,255,255,.18)}
+.cpa-chip.on{color:#fff;background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.6)}
+.cpa-chip.on small{color:var(--cp-or-l)}
+.cpa-qte{display:flex;align-items:center;gap:6px}
+.cpa-qte button{width:42px;height:42px;flex:0 0 auto;border-radius:12px;cursor:pointer;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.cpa-qte button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cpa-qte button:hover{background:rgba(255,255,255,.12)}
+.cpa-ov .cpa-qte input{text-align:center;padding:0 4px!important;font-weight:600}
+.cpa-auto{font-style:normal!important;font-size:10.5px;color:var(--cp-or-l)!important;background:rgba(212,175,55,.12);padding:2px 7px;border-radius:999px;margin-left:4px}
+.cpa-rep{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 0 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.cpa-rep>div{flex:1 1 220px;display:grid;gap:2px}
+.cpa-rep b{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff}
+.cpa-rep b svg{width:15px;height:15px;fill:none;stroke:var(--cp-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cpa-rep span{font-size:12px;color:var(--cp-mute)}
+.cpa-rep .cpa-champ{flex:0 0 170px}
+.cpa-rep .cpa-champ>span{margin-bottom:6px}
+.cpa-rep.on{border-color:rgba(212,175,55,.3);background:rgba(212,175,55,.05)}
+.cpa-int{width:44px;height:26px;flex:0 0 auto;border-radius:999px;cursor:pointer;position:relative;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);transition:background .25s}
+.cpa-int i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.cpa-int[aria-checked=true]{background:linear-gradient(180deg,#F0D27A,#C99A2E);border-color:rgba(243,220,138,.6)}
+.cpa-int[aria-checked=true] i{transform:translateX(18px)}
+.cpa-recap{position:sticky;bottom:-24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px -26px -24px;padding:14px 26px 18px;
+  background:linear-gradient(180deg,rgba(15,15,18,0),rgba(15,15,18,.92) 30%);border-top:1px solid rgba(255,255,255,.06)}
+.cpa-recap>div{flex:1 1 220px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;min-width:0}
+.cpa-recap>div b{font-size:14px;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-recap>div span{grid-row:2;font-size:12px;color:var(--cp-mute)}
+.cpa-recap>div em{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#ffb3b5}
+.cpa-ov .cp-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 17px;border-radius:999px;cursor:pointer;font:500 13px/1 inherit;font-family:inherit;color:#EDEDED;white-space:nowrap;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s,box-shadow .2s}
+.cpa-ov .cp-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cpa-ov .cp-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.cpa-ov .cp-btn.sm{height:34px;padding:0 13px;font-size:12.5px}
+.cpa-ov .cp-btn.cp-or{color:#1a1204!important;border-color:rgba(243,220,138,.6);background:linear-gradient(180deg,#F6E3A1,#E0B84A 55%,#C99A2E);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -8px rgba(212,175,55,.6)}
+.cpa-ov .cp-btn[disabled]{opacity:.45;cursor:default;transform:none}
+
+/* Factures */
+.cpa-drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 20px;border-radius:22px;cursor:pointer;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.08),transparent 60%),rgba(255,255,255,.025);border:1.5px dashed rgba(212,175,55,.38);transition:border-color .2s,background .2s,transform .2s}
+.cpa-drop:hover,.cpa-drop.sur,.cpa-ov.glisse .cpa-drop{border-color:rgba(212,175,55,.8);background:radial-gradient(120% 90% at 50% 0%,rgba(212,175,55,.16),transparent 60%),rgba(255,255,255,.04);transform:translateY(-1px)}
+.cpa-drop-i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--cp-or);background:rgba(212,175,55,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.cpa-drop-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cpa-drop b{font-size:16px;color:#fff;font-weight:600}
+.cpa-drop>span{font-size:12.5px;color:var(--cp-mute)}
+.cpa-drop em{font-style:normal;margin-top:6px}
+.cpa-ou{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--cp-mute2);font-size:12px}
+.cpa-ou::before,.cpa-ou::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.cpa-act{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.cpa-act label.cp-btn{cursor:pointer}
+.cpa-aide{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--cp-mute2)}
+.cpa-lus{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.cpa-lus li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);font-size:12px}
+.cpa-lus li svg{grid-row:1/3;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cpa-lus li.ok svg{color:#5eead4}.cpa-lus li.ko svg{color:var(--cp-or)}
+.cpa-lus b{color:#fff;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-lus span{color:var(--cp-mute)}
+.cpa-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;margin:0 0 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.cpa-seg button{height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--cp-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer}
+.cpa-seg button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.cpa-seg.mini{margin:0 0 10px}.cpa-seg.mini button{height:28px;font-size:12px}
+
+/* Depuis mes comptes */
+.cpa-intro{margin:0 0 12px;font-size:13px;color:var(--cp-mute);line-height:1.5}
+.cpa-intro b{color:#fff}
+.cpa-cpt .cpa-act{justify-content:flex-start;margin:0 0 14px}
+.cpa-cl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cpa-cl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.cpa-cl li .jd-flogo{width:30px;height:30px;border-radius:9px}
+.cpa-cl li div{display:grid;gap:2px;min-width:0}
+.cpa-cl li b{font-size:13px;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-cl li div span{font-size:11.5px;color:var(--cp-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-cl li em{font-style:normal;font-size:13px;font-weight:600;color:#ffb3b5}
+.cpa-cl li.dans{opacity:.55}
+.cpa-rond{width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#1a1204;border:0;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
+.cpa-rond svg,.cpa-ok svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cpa-ok{width:32px;height:32px;display:grid;place-items:center;color:#5eead4}
+
+/* Le lot */
+.cpa-lot-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 12px}
+.cpa-lot-h h3{margin:0;font-size:16px;font-weight:600;color:#fff}
+.cpa-lot-h span{font-size:12px;color:var(--cp-mute)}
+.cpa-lien{background:none;border:0;color:var(--cp-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;padding:6px 8px;border-radius:8px}
+.cpa-lien:hover{color:#ff9b9e;background:rgba(229,72,77,.08)}
+.cpa-li{list-style:none;margin:0;padding:0 12px 12px;display:grid;gap:6px;overflow:auto;flex:1 1 auto;min-height:0;align-content:start}
+.cpa-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:4px 12px;padding:10px 10px 10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.cpa-it.neuf{animation:cpa-it .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpa-it{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cpa-it.off{opacity:.5}
+.cpa-it.manque{border-color:rgba(212,175,55,.35)}
+.cpa-it.edit{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.05)}
+.cpa-it-l .jd-flogo{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05)}
+.cpa-it-t{display:grid;gap:3px;min-width:0}
+.cpa-it-t b{font-size:13px;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-it-t>span{font-size:11.5px;color:var(--cp-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa-it-m{display:flex;align-items:center;gap:8px}
+.cpa-it-m i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--cp-or-l);background:rgba(212,175,55,.12);padding:3px 8px;border-radius:999px}
+.cpa-it-m b{font-size:14px;font-weight:600}
+.cpa-it-m b.out{color:#ffb3b5}.cpa-it-m b.in{color:#99f6e4}
+.cpa-it-a{display:flex;gap:2px}
+.cpa-it-a button{width:28px;height:28px;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--cp-mute);background:transparent;border:0;font-size:17px;line-height:1}
+.cpa-it-a button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cpa-it-a button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.cpa-dbl{justify-self:start;margin-top:2px;font:500 11px/1 inherit;font-family:inherit;padding:4px 9px;border-radius:999px;cursor:pointer;color:var(--cp-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3)}
+.cpa-manque{font-style:normal;font-size:11px;color:var(--cp-or-l)}
+.cpa-ed{grid-column:1/-1;padding:10px 2px 2px}
+.cpa-ed-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cpa-ed .cpa-champ>span{margin-bottom:5px;font-size:11px}
+.cpa-ov .cpa-ed .cpa-champ input{height:36px;font-size:13px;border-radius:10px!important}
+.cpa-it.lecture{grid-template-columns:auto minmax(0,1fr)}
+.cpa-roue{display:block;width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(212,175,55,.2);border-top-color:var(--cp-or);animation:cpa-roue .8s linear infinite}
+@keyframes cpa-roue{to{transform:rotate(360deg)}}
+.cpa-lot-vide{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 24px;color:var(--cp-mute);font-size:12.5px;line-height:1.5}
+.cpa-lot-vide svg{width:34px;height:34px;fill:none;stroke:rgba(212,175,55,.6);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cpa-lot-vide b{color:#fff;font-size:14px}
+.cpa-lot-p{padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.cpa-go{width:100%;justify-content:center;height:46px!important;font-size:14px!important}
+
+#cpa-toast{position:fixed;left:50%;bottom:28px;z-index:2600;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:11px 18px;border-radius:999px;font:500 13px/1.2 Geist,Inter,system-ui,sans-serif;color:#fff;
+  background:rgba(20,20,24,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,.35);
+  box-shadow:0 14px 34px -14px rgba(0,0,0,.9);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+#cpa-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ─── La page : avis, bienvenue, lots du journal ─── */
+.cp-avis{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:18px;
+  font-size:13px;color:rgba(237,237,237,.75);background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.03));border:1px solid rgba(212,175,55,.3);transition:border-color .2s,transform .2s}
+.cp-avis:hover{border-color:rgba(212,175,55,.6);transform:translateY(-1px)}
+.cp-avis b{color:var(--cp-or-l)}
+.cp-avis>span:nth-child(2){flex:1}
+.cp-avis em{font-style:normal;font-weight:600;color:var(--cp-or-l)}
+.cp-avis-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
+.cp-avis-i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.cp-bv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.cp-bv-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s}
+.cp-bv-c:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45)}
+.cp-bv-c .cp-tu-i{color:var(--cp-or);background:rgba(212,175,55,.12)}
+.cp-bv-c b{font-size:13.5px!important;color:#fff!important}
+.cp-bv-c>span:last-child{font-size:12px;color:var(--cp-mute)}
+.cp-tbl tr.cp-cache{display:none}
+.cp-tbl tr.cp-lot-h td{padding:8px 14px!important;background:rgba(212,175,55,.035)}
+.cp-tbl tr.cp-lot-h.ouvert td{background:rgba(212,175,55,.07)}
+.cp-tbl tr.cp-lot-l td:first-child{box-shadow:inset 3px 0 0 rgba(212,175,55,.45)}
+.cp-lot{display:flex;align-items:center;gap:12px;min-width:760px}
+.cp-lot .jd-flogo{width:28px;height:28px;border-radius:8px}
+.cp-lot-ch{width:30px;height:30px;flex:0 0 auto;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s}
+.cp-lot-ch svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.cp-lot-ch:hover{background:rgba(212,175,55,.16);color:var(--cp-or-l)}
+.cp-lot-h.ouvert .cp-lot-ch svg{transform:rotate(90deg)}
+.cp-lot-d{width:64px;flex:0 0 auto;font-size:12.5px;color:var(--cp-mute)}
+.cp-lot-t{flex:1 1 auto;display:grid;gap:2px;min-width:0}
+.cp-lot-t b{font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-lot-t small{font-size:11.5px;color:var(--cp-mute2)}
+.cp-lot-n{font-size:12px;font-weight:600;color:var(--cp-or-l);background:rgba(212,175,55,.13);padding:4px 10px;border-radius:999px}
+.cp-lot-pu{width:130px;flex:0 0 auto}
+.cp-lot-tot{width:96px;text-align:right;font-weight:600;color:#ffb3b5}
+
+@media (max-width:900px){
+  .cpa-ov{padding:0;align-items:stretch}
+  .cpa{max-height:none;height:100%;border-radius:0;border:0}
+  .cpa-corps{display:flex;flex-direction:column;overflow:auto}
+  .cpa-g{overflow:visible;padding:16px 16px 20px}
+  .cpa-lot{border-left:0;border-top:1px solid rgba(255,255,255,.07);min-height:auto}
+  .cpa-li{overflow:visible}
+  .cpa-lot-p{position:sticky;bottom:0;background:#0f0f12}
+  .cpa-h{padding:16px 16px 10px}.cpa-h h2{font-size:21px}.cpa-h p{font-size:12.5px}
+  .cpa-tabs{padding:0 12px 12px}
+  .cpa-ligne{grid-template-columns:minmax(0,1fr)!important}
+  .cpa-recap{position:static;margin:6px 0 0;padding:14px 0 0;background:none}
+  .cpa-recap .cp-btn{width:100%;justify-content:center}
+  .cpa-ed-g{grid-template-columns:minmax(0,1fr)}
+  .cpa-firmes{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+  .cpa-fi{height:46px}
+}
+html.v2-calme .cpa-ov *,html.v2-calme .cpa-ov{animation:none!important;transition:none!important}
+html.cpa-bloque #cpa-toast{bottom:92px}
 </style>
 <!--/CPF-->
 </head>
@@ -22258,17 +22499,31 @@ const pct=(n,d)=>d>0?Math.round(n/d*100):0;
    n'en montre que les premières, le pied compte toujours toute la liste. */
 function registreLignes(list,o,ligne,cols,montant){
   o=o||{};
-  const vus=o.limite?list.slice(0,o.limite):list;
+  /* Les achats d'un même lot (ou identiques : même jour, même firme, même
+     prix, même note) se montrent en une ligne « ×N » qu'on déplie. */
+  const cle=o.grouper&&typeof cpGroupeCle==='function'?cpGroupeCle:null;
+  const unites=[];
+  list.forEach(function(r){
+    const k=cle?cle(r):'';
+    const der=unites[unites.length-1];
+    if(k&&der&&der.k===k)der.rows.push(r);else unites.push({k:k,rows:[r]});
+  });
+  const vus=o.limite?unites.slice(0,o.limite):unites;
   var mois=null,out='';
-  vus.forEach(function(r){
-    const k=monthKey(r.date);
+  vus.forEach(function(u){
+    const r=u.rows[0], k=monthKey(r.date);
     if(o.mois&&k!==mois){
       mois=k;
       const du=list.filter(function(x){return monthKey(x.date)===k});
       out+='<tr class="cp-ml"><td colspan="'+cols+'"><b>'+(k?monthLabel(k):'Sans date')+'</b><span>'+du.length+' ligne'+(du.length>1?'s':'')+' · '+money(du.reduce(function(s,x){return s+montant(x)},0))+'</span></td></tr>';
     }
-    out+=ligne(r);
+    if(u.rows.length<2||typeof cpLotEntete!=='function'){u.rows.forEach(function(x){out+=ligne(x)});return}
+    const lk=cpLotEntete.cle(u.k,u.rows);
+    out+=cpLotEntete(u.rows,lk,cols,montant);
+    const ouvert=cpLotEntete.ouvert(lk);
+    u.rows.forEach(function(x){out+=ligne(x).replace('<tr data-id=','<tr class="cp-lot-l'+(ouvert?'':' cp-cache')+'" data-lotk="'+lk+'" data-id=')});
   });
+  o.unites=unites.length;
   return out;
 }
 function expensesTableHTML(list,total,emptyMsg,o){
@@ -22321,6 +22576,7 @@ function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tb
 /* La page est dessinée par outils/compta/compta.js (cptaVue) : bilan,
    rentabilité, prop firms, journal. Les registres restent ceux d'ici. */
 function renderGlobal(){
+  initMonths();
   majListeComptes();
   if(typeof cptaVue==='function')cptaVue('g');
   renderImportBar();
@@ -22809,12 +23065,12 @@ async function handleVaultFiles(files){
 async function renderVault(){
   const data=ensureAccountingShape(getUserData()||{});
   const docs=[...data.vault].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const total=docs.reduce((s,d)=>s+(Number(d.amount)||0),0);
+  const total=docs.filter(d=>d.doc!=='facture').reduce((s,d)=>s+(Number(d.amount)||0),0);
   const bytes=docs.reduce((s,d)=>s+(d.size||0),0);
   document.getElementById('v-count').textContent=docs.length;
   document.getElementById('v-amount').textContent=money(total);
   document.getElementById('v-size').textContent=bytes>1048576?(bytes/1048576).toFixed(1)+' Mo':Math.round(bytes/1024)+' Ko';
-  const last=docs.find(d=>Number(d.amount)>0);
+  const last=docs.find(d=>d.doc!=='facture'&&Number(d.amount)>0);
   document.getElementById('v-last').textContent=last?money(last.amount):'—';
   document.getElementById('v-last-sub').textContent=last?`${esc(last.propfirm)||'—'} · ${esc(last.date)}`:'Aucun document';
   const nv=document.getElementById('nav-vault');
@@ -38886,7 +39142,8 @@ function cpLignes(kind){
       garde=function(r){return String(r.date||'').slice(0,4)===per};
     }else garde=function(){return true};
   }
-  var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')};
+  // Les lignes d'un même lot restent côte à côte.
+  var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')||cpGroupeCle(x).localeCompare(cpGroupeCle(y))};
   return {exp:a.expenses.filter(garde).sort(tri), pay:a.payouts.filter(garde).sort(tri)};
 }
 
@@ -39044,7 +39301,8 @@ function cptaVue(kind){
   var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
     +'<div class="cp-tete-a">'+choix
-    +'<button type="button" class="cp-btn" onclick="cpAjouter(\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\')">'+cpIco('plus')+'Dépense</button>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpAjouter(\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
 
   // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
@@ -39132,7 +39390,9 @@ function cptaVue(kind){
     +(kind==='g'?'<div class="import-bar" id="import-bar"></div>':'')
     +'<div data-slot="corps"></div></section>';
 
-  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue():'')+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
+  var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
+  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
+  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
@@ -39141,8 +39401,67 @@ function cptaVue(kind){
   if(anime)cpCompter(host);
 }
 
-function cpBienvenue(){
-  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Chaque compte acheté depuis « + Ajouter compte » et chaque payout signalé arrivent tout seuls. Tu peux aussi saisir une ligne à la main.</span></div>';
+function cpBienvenue(sans){
+  var b=function(o,ico,t,d){return '<button type="button" class="cp-bv-c" onclick="cpaOuvrir(\''+o+'\',\'g\')"><span class="cp-tu-i">'+cpIco(ico)+'</span><b>'+t+'</b><span>'+d+'</span></button>'};
+  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Tu arrives en cours d\'année ? Pas besoin de tout saisir ligne par ligne.</span>'
+    +'<div class="cp-bv">'
+    +(sans?b('comptes','plus','Depuis mes comptes',cpPlur(sans,'compte')+' déjà créé'+(sans>1?'s':'')+', au prix du comparateur'):'')
+    +b('factures','csv','Mes factures','Dépose tes PDF, photos ou mails : ils sont lus pour toi')
+    +b('coller','in','Mon tableau','Colle tes lignes d\'Excel, Sheets ou Notion')
+    +b('rapide','plus','Saisie rapide','5 × Apex 50K le même jour ? Une seule saisie')
+    +'</div></div>';
+}
+
+/* Les lignes qui se regroupent dans le journal : un lot, ou des achats
+   identiques (même jour, même firme, même prix, même note). */
+function cpGroupeCle(r){
+  if(r.lot)return 'L'+r.lot;
+  if(r.price==null)return '';
+  return 'A'+(r.date||'')+'|'+cpCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
+}
+var CP_LOTS={}, CP_LOTS_OUV={};
+function cpLotEntete(rows,lk,cols,montant){
+  CP_LOTS[lk]=rows.map(function(r){return r.id});
+  var r=rows[0], tot=rows.reduce(function(s,x){return s+montant(x)},0), ouv=cpLotEntete.ouvert(lk);
+  var pu=Number(r.price)||0, meme=rows.every(function(x){return (Number(x.price)||0)===pu});
+  var titre=String(r.comment||'').trim()||(r.propfirm||'Dépense');
+  var d=r.date?new Date(r.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
+  var comptes=rows.filter(function(x){return x.account}).length;
+  return '<tr class="cp-lot-h'+(ouv?' ouvert':'')+'" data-lot="'+lk+'"><td colspan="'+cols+'"><div class="cp-lot">'
+    +'<button type="button" class="cp-lot-ch" onclick="cpLotBasculer(\''+lk+'\')" aria-expanded="'+ouv+'" aria-label="Déplier le lot">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+    +'<span class="cp-lot-d">'+esc(d)+'</span>'
+    +(fLogo(r.propfirm)||'<span class="jd-flogo vide"></span>')
+    +'<span class="cp-lot-t"><b>'+esc(titre)+'</b><small>'+esc(r.propfirm||'')+(comptes?' · '+comptes+' compte'+(comptes>1?'s':'')+' nommé'+(comptes>1?'s':''):'')+'</small></span>'
+    +'<span class="cp-lot-n">×'+rows.length+'</span>'
+    +'<label class="cp-lot-pu" data-tip="Prix de chaque achat du lot"><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="'+(meme?pu:'')+'" placeholder="'+(meme?'':'variable')+'" onchange="cpLotPrix(\''+lk+'\',this.value)" aria-label="Prix unitaire du lot"/></span></label>'
+    +'<b class="cp-lot-tot">'+money(tot)+'</b>'
+    +'<button type="button" class="row-del" onclick="cpLotSupprimer(\''+lk+'\')" data-tip="Supprimer le lot" aria-label="Supprimer le lot">×</button>'
+    +'</div></td></tr>';
+}
+cpLotEntete.cle=function(k){var h=5381;for(var i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;return 'k'+h.toString(36)};
+cpLotEntete.ouvert=function(lk){return !!CP_LOTS_OUV[lk]};
+function cpLotBasculer(lk){
+  CP_LOTS_OUV[lk]=!CP_LOTS_OUV[lk];
+  document.querySelectorAll('tr[data-lotk="'+lk+'"]').forEach(function(tr){tr.classList.toggle('cp-cache',!CP_LOTS_OUV[lk])});
+  document.querySelectorAll('tr.cp-lot-h[data-lot="'+lk+'"]').forEach(function(tr){
+    tr.classList.toggle('ouvert',!!CP_LOTS_OUV[lk]);
+    var b=tr.querySelector('.cp-lot-ch');if(b)b.setAttribute('aria-expanded',String(!!CP_LOTS_OUV[lk]));
+  });
+}
+function cpLotPrix(lk,v){
+  var ids=CP_LOTS[lk]||[], p=Math.round((parseFloat(String(v).replace(',','.'))||0)*100)/100;
+  acctData().expenses.forEach(function(e){if(ids.indexOf(e.id)>=0)e.price=p});
+  persist(); afterRowChange();
+}
+function cpLotSupprimer(lk){
+  var ids=CP_LOTS[lk]||[];
+  cpfDialogue({titre:'Supprimer ce lot ?',texte:'Les '+ids.length+' dépenses du lot seront effacées de ta comptabilité.',ok:'Supprimer',danger:true})
+    .then(function(r){
+      if(!r)return;
+      var a=acctData();a.expenses=a.expenses.filter(function(e){return ids.indexOf(e.id)<0});
+      persist(); afterRowChange();
+    });
 }
 
 function cpRailMois(){
@@ -39192,18 +39511,19 @@ function cpJournal(kind){
     puce.innerHTML='<button type="button" class="cp-puce" onclick="cpFirme(\''+kind+'\',\'\')" data-tip="Retirer le filtre">'+fLogo(nom,'sm')+esc(nom)+'<span aria-hidden="true">×</span></button>';
   }else puce.innerHTML='';
   var aj=host.querySelector('[data-slot=ajout]');
-  aj.innerHTML=cpIco('plus')+(st.ong==='pay'?'Payout':'Dépense');
+  aj.innerHTML=cpIco('plus')+'Ligne';
+  aj.setAttribute('data-tip',st.ong==='pay'?'Un payout vide, à remplir ici':'Une dépense vide, à remplir ici');
   aj.setAttribute('onclick',"cpAjouter('"+kind+"','"+st.ong+"')");
 
   var liste=st.ong==='pay'?pay:exp;
   var total=liste.reduce(function(s,r){return s+(Number(st.ong==='pay'?r.amount:r.price)||0)},0);
   var filtreOn=!!(q||st.firme);
   var vide=filtreOn?'Aucune ligne ne correspond':(st.ong==='pay'?'Aucun payout sur cette période — clique sur « + Payout »':'Aucune dépense sur cette période — clique sur « + Dépense »');
-  var o={mois:kind==='g',limite:st.n};
+  var o={mois:kind==='g',limite:st.n,grouper:st.ong!=='pay'};
   var id=kind==='m'?(st.ong==='pay'?'tbl-m-payouts':'tbl-m-expenses'):(st.ong==='pay'?'tbl-payouts':'tbl-expenses');
   var tbl=st.ong==='pay'?payoutsTableHTML(liste,total,vide,o):expensesTableHTML(liste,total,vide,o);
-  var reste=liste.length-st.n;
-  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+liste.length+'</span>'
+  var reste=(o.unites||liste.length)-st.n;
+  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+(o.unites||liste.length)+'</span>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',0)">Tout afficher</button></div>':'';
   host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+pied;
@@ -39293,6 +39613,706 @@ function cpCompter(host){
     if(k<1)requestAnimationFrame(pas);
   })(t0);
 }
+/* ══════════════════════════════════════════════════════════════════
+   COMPTABILITÉ — LE CENTRE D'AJOUT
+   Pour qui arrive en cours d'année avec des dizaines d'achats à saisir :
+   tout passe par un LOT qu'on relit avant de l'enregistrer.
+   - Saisie rapide : firme (logos), formule et taille du comparateur (prix
+     avec code), type, quantité (×N), répétition chaque mois.
+   - Factures & reçus : PDF (pdf.js), photos et captures (Tesseract), ou le
+     texte d'un mail collé ; la lecture se fait dans le navigateur.
+   - Coller un tableau : lignes copiées d'Excel, Sheets, Notion, ou un CSV.
+   - Depuis mes comptes : les comptes créés qui n'ont pas de ligne d'achat.
+   Les achats d'un même lot gardent un identifiant `lot` : le journal les
+   montre en une ligne « ×N » qu'on déplie.
+   Injecté par outils/comparateur/injecte.py.
+   ══════════════════════════════════════════════════════════════════ */
+var CPA_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+var CPA_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+var CPA_OCR='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+var CPA={ong:'rapide',lot:[],lus:[],f:null,coller:{kind:'dep'},kind:'g',ocr:null,ouvert:false};
+var CPA_TYPES=[['achat','Achat d\'éval'],['reset','Reset'],['activation','Activation'],['abonnement','Abonnement'],['autre','Autre']];
+var CPA_TYPE_LIB={achat:'Achat',reset:'Reset',activation:'Activation du compte financé',abonnement:'Abonnement',autre:''};
+
+function cpaFormVide(){
+  return {firme:'',plan:'',taille:0,qte:1,date:todayISO(),pu:'',type:'achat',mois:false,jusqua:todayISO().slice(0,7),compte:'',note:''};
+}
+
+/* ─── Les prop firms du comparateur ─── */
+var CPA_ALIAS={APEX:'Apex Trader Funding',APEXTRADERFUNDING:'Apex Trader Funding',MFF:'My Funded Futures',MFFU:'My Funded Futures',
+  MYFUNDEDFUTURES:'My Funded Futures',TPT:'Take Profit Trader',TAKEPROFITTRADER:'Take Profit Trader',TOPSTEP:'Topstep',TOPSTEPX:'Topstep',
+  LUCID:'Lucid Trading',LUCIDTRADING:'Lucid Trading',FUNDEDNEXT:'Funded Next',FNF:'Funded Futures Network',FUNDEDFUTURESNETWORK:'Funded Futures Network',
+  TRADEDAY:'TradeDay',ALPHA:'Alpha Futures',ALPHAFUTURES:'Alpha Futures',TRADEIFY:'Tradeify',BULENOX:'Bulenox',PHIDIAS:'Phidias'};
+function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
+function cpaFirmeDe(nom){
+  var k=cpCle(nom);if(!k||k==='_')return null;
+  var L=cpaFirmes();
+  var al=CPA_ALIAS[k];if(al)k=cpCle(al);
+  return L.find(function(f){return cpCle(f.nom)===k})
+    ||L.find(function(f){var c=cpCle(f.nom);return c.length>3&&(c.indexOf(k)===0||k.indexOf(c)===0)})||null;
+}
+function cpaPlans(F){return F?(F.evals||[]):[]}
+function cpaTailleDe(F,planId,t){
+  var p=cpaPlans(F).find(function(x){return x.id===planId});
+  return p&&(p.tailles||[]).find(function(x){return Number(x.t)===Number(t)})||null;
+}
+function cpaPrixTaille(T,type){
+  if(!T)return null;
+  if(type==='activation')return Number(T.activation)>0?Number(T.activation):null;
+  var v=typeof cpfPrix==='function'?cpfPrix(T):Number(T.prix);
+  return v==null||isNaN(v)?null:Math.round(v*100)/100;
+}
+function cpaK(t){t=Number(t)||0;return t>=1000?(t/1000)+'K':String(t)}
+
+/* ─── La fenêtre ─── */
+function cpaOuvrir(ong,kind){
+  CPA.kind=kind||(typeof currentView!=='undefined'&&currentView==='compta-mensuel'?'m':'g');
+  if(!CPA.f){
+    CPA.f=cpaFormVide();
+    if(CPA.kind==='m'&&typeof currentMonth!=='undefined'&&currentMonth!==todayISO().slice(0,7))CPA.f.date=currentMonth+'-01';
+  }
+  CPA.ong=ong||CPA.ong||'rapide';
+  var ov=document.getElementById('cpa');
+  if(!ov){
+    ov=document.createElement('div');ov.id='cpa';ov.className='cpa-ov';ov.setAttribute('data-casse','non');
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)cpaFermer()});
+    ov.addEventListener('dragover',function(e){if(cpaFichiersDans(e)){e.preventDefault();ov.classList.add('glisse')}});
+    ov.addEventListener('dragleave',function(e){if(e.target===ov||!ov.contains(e.relatedTarget))ov.classList.remove('glisse')});
+    ov.addEventListener('drop',function(e){
+      if(!cpaFichiersDans(e))return;
+      e.preventDefault();ov.classList.remove('glisse');
+      CPA.ong='factures';cpaRendre();cpaFichiers(e.dataTransfer.files);
+    });
+    document.body.appendChild(ov);
+  }
+  CPA.ouvert=true;
+  ov.classList.add('on');
+  document.documentElement.classList.add('cpa-bloque');
+  cpaRendre();
+  setTimeout(function(){var c=ov.querySelector('.cpa-g input:not([type=hidden])');if(c&&CPA.ong!=='factures')try{c.focus({preventScroll:true})}catch(_){}},60);
+}
+function cpaFichiersDans(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,'Files')>=0}
+function cpaFermer(force){
+  if(!force&&CPA.lot.length){
+    cpfDialogue({titre:'Fermer sans enregistrer ?',texte:'Ton lot contient '+cpPlur(CPA.lot.length,'ligne')+'. Elles restent de côté : tu les retrouveras en rouvrant cette fenêtre.',ok:'Fermer',annuler:'Rester'})
+      .then(function(r){if(r)cpaFermer(true)});
+    return;
+  }
+  var ov=document.getElementById('cpa');
+  if(ov)ov.classList.remove('on');
+  document.documentElement.classList.remove('cpa-bloque');
+  CPA.ouvert=false;
+  if(CPA.ocr&&!CPA.lot.some(function(x){return x.lecture})){try{CPA.ocr.terminate()}catch(_){}CPA.ocr=null}
+}
+document.addEventListener('keydown',function(e){
+  if(!CPA.ouvert)return;
+  if(e.key==='Escape'&&!document.querySelector('.cpf-dlg.active,.jd-cf-pop.on,.jd-cal.on')){e.preventDefault();cpaFermer()}
+});
+
+function cpaRendre(){
+  var ov=document.getElementById('cpa');if(!ov)return;
+  var sans=cpaComptesSansAchat().length;
+  var tabs=[['rapide','Saisie rapide','eclair'],['factures','Factures & reçus','doc'],['coller','Coller un tableau','grille'],['comptes','Depuis mes comptes','carte']];
+  ov.innerHTML='<div class="cpa" role="dialog" aria-modal="true" aria-label="Ajouter à la comptabilité">'
+    +'<header class="cpa-h"><div><div class="cpa-sur">Comptabilité</div><h2>Ajouter des dépenses</h2>'
+    +'<p>Un achat groupé, une pile de factures ou ton tableau Excel : tout arrive dans le lot, tu relis, tu enregistres.</p></div>'
+    +'<button type="button" class="cpa-x" onclick="cpaFermer()" aria-label="Fermer">×</button></header>'
+    +'<nav class="cpa-tabs" role="tablist">'+tabs.map(function(t){
+      return '<button type="button" role="tab" aria-selected="'+(CPA.ong===t[0])+'" class="'+(CPA.ong===t[0]?'on':'')+'" onclick="cpaOnglet(\''+t[0]+'\')">'
+        +cpaIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='comptes'&&sans?'<em>'+sans+'</em>':'')+'</button>'}).join('')+'</nav>'
+    +'<div class="cpa-corps"><section class="cpa-g" data-slot="g"></section><aside class="cpa-lot" data-slot="lot"></aside></div></div>';
+  cpaGauche(); cpaLot();
+}
+function cpaOnglet(o){CPA.ong=o;cpaRendre()}
+var CPA_ICO={
+  eclair:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',
+  doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  grille:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
+  carte:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  up:'<path d="M12 16V5M7.5 9.5L12 5l4.5 4.5"/><path d="M5 19h14"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', moins:'<path d="M5 12h14"/>',
+  crayon:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  rep:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1a4.5 4.5 0 014.5-4.5H20M7 21.5l-3-3 3-3"/><path d="M20 13v1a4.5 4.5 0 01-4.5 4.5H4"/>'
+};
+function cpaIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(CPA_ICO[k]||'')+'</svg>'}
+
+/* ─── Saisie rapide ─── */
+function cpaGauche(){
+  var h=document.querySelector('#cpa [data-slot=g]');if(!h)return;
+  if(CPA.ong==='factures')h.innerHTML=cpaFacturesHTML();
+  else if(CPA.ong==='coller')h.innerHTML=cpaCollerHTML();
+  else if(CPA.ong==='comptes')h.innerHTML=cpaComptesHTML();
+  else h.innerHTML=cpaRapideHTML();
+}
+function cpaRapideHTML(){
+  var f=CPA.f, F=cpaFirmeDe(f.firme), L=cpaFirmes();
+  var logos='<div class="cpa-firmes">'+L.map(function(x){
+    var on=F&&F.id===x.id;
+    return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaChoisirFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
+  }).join('')+'</div>';
+  var plans=cpaPlans(F), plan=plans.find(function(p){return p.id===f.plan})||null;
+  var tailles=plan?(plan.tailles||[]):[];
+  var T=plan&&tailles.find(function(t){return Number(t.t)===Number(f.taille)});
+  var qte=Math.max(1,parseInt(f.qte,10)||1), pu=parseFloat(String(f.pu).replace(',','.'))||0;
+  var nbMois=f.mois?cpaMoisEntre(f.date,f.jusqua).length:1;
+  var total=pu*qte*nbMois;
+  var lib=cpaLibelle(f,F,plan);
+  return '<div class="cpa-form" onkeydown="if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\'){event.preventDefault();cpaAjouterRapide()}">'
+    +'<div class="cpa-bloc"><div class="cpa-lab">Prop firm</div>'+logos
+    +'<label class="cpa-champ cpa-autre"><span>ou une autre</span><input list="propfirm-list" autocomplete="off" value="'+esc(F?F.nom:f.firme)+'" placeholder="Nom de la prop firm" onchange="cpaChamp(\'firme\',this.value,1)"/></label></div>'
+    +(F?'<div class="cpa-bloc"><div class="cpa-lab">Formule</div><div class="cpa-chips">'+plans.map(function(p){
+        return '<button type="button" class="cpa-chip'+(f.plan===p.id?' on':'')+'" onclick="cpaChoisirPlan(\''+esc(p.id)+'\')">'+esc(p.nom)+'</button>'}).join('')+'</div></div>':'')
+    +(plan?'<div class="cpa-bloc"><div class="cpa-lab">Taille</div><div class="cpa-chips">'+tailles.map(function(t){
+        var px=cpaPrixTaille(t,f.type);
+        return '<button type="button" class="cpa-chip taille'+(Number(f.taille)===Number(t.t)?' on':'')+'" onclick="cpaChoisirTaille('+Number(t.t)+')"><b>'+cpaK(t.t)+'</b>'+(px!=null?'<small>'+cpM(px)+'</small>':'')+'</button>'}).join('')+'</div></div>':'')
+    +'<div class="cpa-bloc"><div class="cpa-lab">Type</div><div class="cpa-chips">'+CPA_TYPES.map(function(t){
+        return '<button type="button" class="cpa-chip'+(f.type===t[0]?' on':'')+'" onclick="cpaChamp(\'type\',\''+t[0]+'\',1)">'+t[1]+'</button>'}).join('')+'</div></div>'
+    +'<div class="cpa-ligne">'
+      +'<label class="cpa-champ"><span>Date d\'achat</span><input type="date" value="'+esc(f.date)+'" onchange="cpaChamp(\'date\',this.value,1)"/></label>'
+      +'<div class="cpa-champ"><span>Quantité</span><div class="cpa-qte"><button type="button" onclick="cpaQte(-1)" aria-label="Un de moins">'+cpaIco('moins')+'</button>'
+        +'<input type="number" min="1" max="99" inputmode="numeric" value="'+qte+'" oninput="cpaChamp(\'qte\',this.value)" aria-label="Quantité"/>'
+        +'<button type="button" onclick="cpaQte(1)" aria-label="Un de plus">'+cpaIco('plus')+'</button></div></div>'
+      +'<label class="cpa-champ"><span>Prix unitaire'+(T&&cpaPrixTaille(T,f.type)!=null&&Number(f.pu)===cpaPrixTaille(T,f.type)?' <i class="cpa-auto" data-tip="Prix du comparateur, avec le code officiel quand il y en a un">comparateur</i>':'')+'</span>'
+        +'<span class="jd-usd"><input type="number" step="0.01" inputmode="decimal" value="'+esc(f.pu)+'" placeholder="0" oninput="cpaChamp(\'pu\',this.value)"/></span></label>'
+    +'</div>'
+    +'<div class="cpa-rep'+(f.mois?' on':'')+'"><button type="button" class="cpa-int" role="switch" aria-checked="'+f.mois+'" onclick="cpaChamp(\'mois\','+(!f.mois)+',1)"><i></i></button>'
+      +'<div><b>'+cpaIco('rep')+'Chaque mois</b><span>Pour un abonnement ou un achat qui revient : une ligne par mois.</span></div>'
+      +(f.mois?'<label class="cpa-champ"><span>Jusqu\'à</span><input type="month" value="'+esc(f.jusqua)+'" onchange="cpaChamp(\'jusqua\',this.value,1)"/></label>':'')+'</div>'
+    +'<div class="cpa-ligne">'
+      +'<label class="cpa-champ"><span>Compte <i>facultatif</i></span><input list="account-list" autocomplete="off" value="'+esc(f.compte)+'" placeholder="—" onchange="cpaChamp(\'compte\',this.value)"/></label>'
+      +'<label class="cpa-champ"><span>Note <i>facultatif</i></span><input value="'+esc(f.note)+'" placeholder="Code promo, n° de commande…" onchange="cpaChamp(\'note\',this.value)"/></label>'
+    +'</div>'
+    +'<div class="cpa-recap"><div data-slot="recap">'+cpaRecapHTML(lib,qte,pu,nbMois,total)+'</div>'
+      +'<button type="button" class="cp-btn cp-or" onclick="cpaAjouterRapide()">'+cpaIco('plus')+'Ajouter au lot</button></div>'
+    +'</div>';
+}
+function cpaRecapHTML(lib,qte,pu,nbMois,total){
+  return '<b>'+(qte>1?qte+' × ':'')+esc(lib||'Dépense')+'</b><span>'+(pu?cpM(pu)+(qte>1?' l\'unité':''):'Prix à saisir')
+    +(nbMois>1?' · '+nbMois+' mois':'')+'</span><em>'+cpM(total)+'</em>';
+}
+function cpaLibelle(f,F,plan){
+  var nom=F?F.nom:String(f.firme||'').trim();
+  var t=f.taille?' '+cpaK(f.taille):'';
+  var p=plan&&cpCle(plan.nom)!==cpCle(nom)&&cpCle(nom).indexOf(cpCle(plan.nom))<0?' '+plan.nom:'';
+  var ty=f.type==='achat'?'':(CPA_TYPE_LIB[f.type]?' · '+CPA_TYPE_LIB[f.type]:'');
+  return (nom+t+p+ty).trim();
+}
+function cpaChamp(k,v,redessiner){
+  var f=CPA.f;
+  if(k==='mois')v=v===true||v==='true';
+  f[k]=v;
+  if(k==='firme'){var F=cpaFirmeDe(v);f.plan='';f.taille=0;if(F){f.firme=F.nom;var P=cpaPlans(F);if(P.length===1)f.plan=P[0].id}}
+  if(k==='type')cpaPrixAuto();
+  if(redessiner)cpaGauche();
+  else{
+    var r=document.querySelector('#cpa [data-slot=recap]');
+    if(r){
+      var F2=cpaFirmeDe(f.firme), plan=cpaPlans(F2).find(function(p){return p.id===f.plan});
+      var qte=Math.max(1,parseInt(f.qte,10)||1), pu=parseFloat(String(f.pu).replace(',','.'))||0, nb=f.mois?cpaMoisEntre(f.date,f.jusqua).length:1;
+      r.innerHTML=cpaRecapHTML(cpaLibelle(f,F2,plan),qte,pu,nb,pu*qte*nb);
+    }
+  }
+}
+function cpaChoisirFirme(id){
+  var F=(typeof cpfFirme==='function'&&cpfFirme(id))||cpaFirmes().find(function(x){return x.id===id});
+  if(!F)return;
+  var f=CPA.f; f.firme=F.nom; f.taille=0;
+  var P=cpaPlans(F); f.plan=P.length?P[0].id:'';
+  cpaGauche();
+}
+function cpaChoisirPlan(id){CPA.f.plan=id;var F=cpaFirmeDe(CPA.f.firme);if(!cpaTailleDe(F,id,CPA.f.taille))CPA.f.taille=0;cpaPrixAuto();cpaGauche()}
+function cpaChoisirTaille(t){CPA.f.taille=t;cpaPrixAuto();cpaGauche()}
+function cpaPrixAuto(){
+  var f=CPA.f, T=cpaTailleDe(cpaFirmeDe(f.firme),f.plan,f.taille);
+  var v=cpaPrixTaille(T,f.type);
+  if(v!=null)f.pu=String(v);
+  else if(f.type==='activation'&&T)f.pu='';
+}
+function cpaQte(d){CPA.f.qte=Math.max(1,Math.min(99,(parseInt(CPA.f.qte,10)||1)+d));cpaGauche()}
+function cpaMoisEntre(date,jusqua){
+  var k=String(date||'').slice(0,7), fin=String(jusqua||'').slice(0,7), out=[];
+  if(!/^\d{4}-\d{2}$/.test(k))return [date];
+  if(!/^\d{4}-\d{2}$/.test(fin)||fin<k)fin=k;
+  var j=String(date).slice(8,10)||'01';
+  while(k<=fin&&out.length<60){
+    var y=+k.slice(0,4), m=+k.slice(5,7), nb=new Date(y,m,0).getDate();
+    out.push(k+'-'+String(Math.min(+j,nb)).padStart(2,'0'));
+    k=nextMonthKey(k);
+  }
+  return out;
+}
+function cpaAjouterRapide(){
+  var f=CPA.f, F=cpaFirmeDe(f.firme), plan=cpaPlans(F).find(function(p){return p.id===f.plan});
+  var pu=parseFloat(String(f.pu).replace(',','.'))||0;
+  if(!String(f.firme||'').trim()&&!pu){cpaToast('Choisis une prop firm ou saisis un prix');return}
+  var qte=Math.max(1,parseInt(f.qte,10)||1);
+  var dates=f.mois?cpaMoisEntre(f.date,f.jusqua):[f.date||todayISO()];
+  var lib=cpaLibelle(f,F,plan);
+  cpaPousser({kind:'dep',date:dates[0],dates:dates.length>1?dates:null,firme:F?F.nom:String(f.firme||'').trim(),libelle:lib,qte:qte,pu:pu,
+    type:f.type,compte:String(f.compte||'').trim(),note:String(f.note||'').trim(),source:'Saisie rapide'});
+  // On garde la firme, la formule et la date : l'achat suivant est souvent le même.
+  f.qte=1; f.compte=''; f.note=''; f.mois=false;
+  cpaGauche();
+  cpaToast(cpPlur(qte*dates.length,'ligne ajoutée','lignes ajoutées')+' au lot');
+}
+
+/* ─── Le lot ─── */
+function cpaPousser(g){
+  g.id=uid(); g.t=Date.now(); g.qte=Math.max(1,parseInt(g.qte,10)||1); g.pu=Math.round((Number(g.pu)||0)*100)/100;
+  g.doublon=cpaDoublon(g); g.garde=!g.doublon;
+  CPA.lot.unshift(g); cpaLot();
+  return g;
+}
+function cpaDoublon(g){
+  var a=acctData(), k=cpCle(g.firme);
+  if(g.ref){
+    var ref=String(g.ref).toLowerCase();
+    if(a.expenses.concat(a.payouts).some(function(r){return String(r.comment||'').toLowerCase().indexOf(ref)>=0}))return 'Facture déjà enregistrée';
+  }
+  var date=g.date;
+  if(g.kind==='pay'){
+    if(a.payouts.some(function(r){return r.date===date&&Math.abs((Number(r.amount)||0)-g.pu*g.qte)<0.01}))return 'Même payout déjà enregistré';
+  }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||cpCle(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
+  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&cpCle(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'}))return 'Déjà dans le lot';
+  return '';
+}
+function cpaTotalLot(){
+  var n=0,t=0;
+  CPA.lot.forEach(function(g){if(!g.garde||g.lecture)return;var m=g.dates?g.dates.length:1;n+=g.kind==='pay'?m:g.qte*m;t+=(g.kind==='pay'?g.pu*g.qte:g.pu*g.qte)*m*(g.kind==='pay'?1:1)});
+  return {n:n,t:t};
+}
+function cpaLot(){
+  var h=document.querySelector('#cpa [data-slot=lot]');if(!h)return;
+  var T=cpaTotalLot(), nDep=CPA.lot.filter(function(g){return g.garde&&!g.lecture&&g.kind!=='pay'}).length, nPay=CPA.lot.filter(function(g){return g.garde&&!g.lecture&&g.kind==='pay'}).length;
+  var corps=CPA.lot.length?'<ul class="cpa-li">'+CPA.lot.map(cpaLigneHTML).join('')+'</ul>'
+    :'<div class="cpa-lot-vide">'+cpaIco('doc')+'<b>Ton lot est vide</b><span>Ajoute un achat, dépose des factures ou colle un tableau : les lignes arrivent ici pour que tu les relises.</span></div>';
+  var quoi=nPay&&nDep?'lignes':nPay?'payouts':'dépenses';
+  h.innerHTML='<header class="cpa-lot-h"><div><h3>Le lot</h3><span>'+(T.n?cpPlur(T.n,'ligne')+' · '+cpM(T.t):'Rien à enregistrer pour l\'instant')+'</span></div>'
+    +(CPA.lot.length?'<button type="button" class="cpa-lien" onclick="cpaVider()">Vider</button>':'')+'</header>'
+    +corps
+    +'<footer class="cpa-lot-p"><button type="button" class="cp-btn cp-or cpa-go" '+(T.n?'':'disabled')+' onclick="cpaEnregistrer()">'+cpaIco('ok')
+    +(T.n?'Enregistrer '+T.n+' '+(T.n>1?quoi:quoi.replace(/s$/,''))+' · '+cpM(T.t):'Enregistrer')+'</button></footer>';
+}
+function cpaLigneHTML(g){
+  if(g.lecture)return '<li class="cpa-it lecture"><span class="cpa-it-l"><span class="cpa-roue"></span></span><div class="cpa-it-t"><b>'+esc(g.source||'Lecture')+'</b><span>'+esc(g.lecture)+'</span></div></li>';
+  var m=g.dates?g.dates.length:1, tot=g.pu*g.qte*m;
+  var date=g.date?new Date(g.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Sans date';
+  var meta=[date];
+  if(g.dates)meta.push('chaque mois · '+m+' mois');
+  if(g.compte)meta.push(g.compte);
+  if(g.source)meta.push(g.source);
+  var edit=CPA.edit===g.id;
+  return '<li class="cpa-it'+(Date.now()-(g.t||0)<600?' neuf':'')+(g.garde?'':' off')+(g.kind==='pay'?' pay':'')+(edit?' edit':'')+(g.manque?' manque':'')+'">'
+    +'<span class="cpa-it-l">'+(fLogo(g.firme)||'<span class="jd-flogo vide"></span>')+'</span>'
+    +'<div class="cpa-it-t"><b>'+esc(g.libelle||g.firme||'Dépense à compléter')+'</b><span>'+meta.map(esc).join(' · ')+'</span>'
+      +(g.doublon?'<button type="button" class="cpa-dbl'+(g.garde?' garde':'')+'" onclick="cpaGarder(\''+g.id+'\')" data-tip="'+(g.garde?'Retirer du lot':'L\'ajouter quand même')+'">'+esc(g.doublon)+(g.garde?' · gardée':' · ignorée')+'</button>':'')
+      +(g.manque?'<em class="cpa-manque">'+esc(g.manque)+'</em>':'')
+    +'</div>'
+    +'<div class="cpa-it-m">'+(g.qte>1?'<i>×'+g.qte+'</i>':'')+'<b class="'+(g.kind==='pay'?'in':'out')+'">'+(g.kind==='pay'?'+':'')+cpM(tot)+'</b></div>'
+    +'<div class="cpa-it-a"><button type="button" onclick="cpaEditer(\''+g.id+'\')" aria-label="Modifier" data-tip="Modifier">'+cpaIco('crayon')+'</button>'
+      +'<button type="button" onclick="cpaRetirer(\''+g.id+'\')" aria-label="Retirer" data-tip="Retirer">×</button></div>'
+    +(edit?cpaEditHTML(g):'')
+    +'</li>';
+}
+function cpaEditHTML(g){
+  var c=function(k,l,v,t){return '<label class="cpa-champ"><span>'+l+'</span>'+(t==='usd'?'<span class="jd-usd">':'')
+    +'<input '+(t&&t!=='usd'?'type="'+t+'"':t==='usd'?'type="number" step="0.01"':'')+(k==='firme'?' list="propfirm-list" autocomplete="off"':k==='compte'?' list="account-list" autocomplete="off"':'')
+    +' value="'+esc(v)+'" onchange="cpaModifier(\''+g.id+'\',\''+k+'\',this.value)"/>'+(t==='usd'?'</span>':'')+'</label>'};
+  return '<div class="cpa-ed">'
+    +'<div class="cpa-seg mini"><button type="button" class="'+(g.kind!=='pay'?'on':'')+'" onclick="cpaModifier(\''+g.id+'\',\'kind\',\'dep\')">Dépense</button><button type="button" class="'+(g.kind==='pay'?'on':'')+'" onclick="cpaModifier(\''+g.id+'\',\'kind\',\'pay\')">Payout</button></div>'
+    +'<div class="cpa-ed-g">'+c('date','Date',g.date,'date')+c('firme','Prop firm',g.firme)+c('libelle','Libellé',g.libelle)+c('compte','Compte',g.compte)
+    +(g.kind==='pay'?'':c('qte','Quantité',g.qte,'number'))+c('pu',g.kind==='pay'?'Reçu':'Prix unitaire',g.pu,'usd')+'</div></div>';
+}
+function cpaGroupe(id){return CPA.lot.find(function(x){return x.id===id})}
+function cpaEditer(id){CPA.edit=CPA.edit===id?null:id;cpaLot()}
+function cpaRetirer(id){CPA.lot=CPA.lot.filter(function(x){return x.id!==id});cpaLot()}
+function cpaGarder(id){var g=cpaGroupe(id);if(g){g.garde=!g.garde;cpaLot()}}
+function cpaModifier(id,k,v){
+  var g=cpaGroupe(id);if(!g)return;
+  if(k==='qte')v=Math.max(1,parseInt(v,10)||1);
+  if(k==='pu')v=Math.round((parseFloat(String(v).replace(',','.'))||0)*100)/100;
+  if(k==='firme'){var F=cpaFirmeDe(v);if(F)v=F.nom}
+  g[k]=v;
+  if(k==='kind'&&v==='pay')g.qte=1;
+  if(k==='date'&&g.dates)g.dates=null;
+  if(g.manque&&g.pu>0&&g.firme&&g.date)g.manque='';
+  g.doublon=cpaDoublon(Object.assign({},g,{source:''}));
+  cpaLot();
+}
+function cpaVider(){
+  cpfDialogue({titre:'Vider le lot ?',texte:'Les '+cpPlur(CPA.lot.length,'ligne')+' du lot seront retirées. Rien n\'a encore été enregistré.',ok:'Vider',danger:true})
+    .then(function(r){if(r){CPA.lot=[];CPA.edit=null;cpaLot()}});
+}
+
+/* Le lot devient des lignes de la comptabilité. Un achat ×N donne N lignes
+   (une par compte) reliées par `lot` ; chaque mois d'une répétition aussi. */
+async function cpaEnregistrer(){
+  var data=ensureAccountingShape(getUserData()), A=data.accounting;
+  var nDep=0,nPay=0,tot=0,docs=[];
+  var garde=CPA.lot.filter(function(g){return g.garde&&!g.lecture});
+  garde.slice().reverse().forEach(function(g){
+    var dates=g.dates||[g.date||todayISO()];
+    var lot=(g.qte>1||dates.length>1)?uid():'';
+    var com=[g.libelle,g.note,g.ref?'Facture '+g.ref:''].filter(Boolean).join(' · ');
+    dates.forEach(function(d){
+      if(g.kind==='pay'){
+        var row={id:uid(),date:d,propfirm:g.firme||'',account:g.compte||'',amount:g.pu*g.qte,comment:com,recuSaisi:true};
+        A.payouts.push(row); nPay++; tot+=row.amount;
+        try{if(typeof cptaBrutAuto==='function')cptaBrutAuto(data,row);if(typeof cptaLigneVersCompte==='function')cptaLigneVersCompte(data,row,true)}catch(_){}
+      }else{
+        for(var i=0;i<g.qte;i++){
+          var e={id:uid(),date:d,propfirm:g.firme||'',account:(i===0||g.qte===1)?(g.compte||''):'',price:g.pu,validated:false,paidOut:false,comment:com};
+          if(lot)e.lot=lot;
+          A.expenses.push(e); nDep++; tot+=g.pu;
+        }
+      }
+    });
+    if(g.fichier)docs.push(g);
+  });
+  // Les factures lues rejoignent le coffre-fort (sur cet appareil).
+  for(var j=0;j<docs.length;j++){
+    var g=docs[j], id=uid();
+    try{
+      await vaultPut(id,g.fichier);
+      data.vault.push({id:id,name:g.fichier.name,type:g.fichier.type,size:g.fichier.size,added:todayISO(),date:g.date||todayISO(),
+        propfirm:g.firme||'',account:g.compte||'',amount:g.kind==='pay'?g.pu*g.qte:0,doc:g.kind==='pay'?'':'facture'});
+    }catch(_){}
+  }
+  await saveUserData(data);
+  CPA.lot=[]; CPA.edit=null;
+  cpaFermer(true);
+  if(typeof currentView!=='undefined'&&currentView==='compta-mensuel')renderMonthly();else if(typeof currentView!=='undefined'&&currentView==='compta-global')renderGlobal();
+  cpaToast((nDep?cpPlur(nDep,'dépense ajoutée','dépenses ajoutées'):'')+(nDep&&nPay?' · ':'')+(nPay?cpPlur(nPay,'payout ajouté','payouts ajoutés'):'')+' · '+cpM(tot));
+}
+
+/* ─── Factures & reçus ─── */
+function cpaFacturesHTML(){
+  return '<div class="cpa-fact">'
+    +'<label class="cpa-drop" ondragover="event.preventDefault();this.classList.add(\'sur\')" ondragleave="this.classList.remove(\'sur\')">'
+      +'<input type="file" multiple accept="application/pdf,image/*,.txt,.eml" onchange="cpaFichiers(this.files);this.value=\'\'" hidden/>'
+      +'<span class="cpa-drop-i">'+cpaIco('up')+'</span><b>Dépose tes factures ici</b>'
+      +'<span>PDF, photos, captures d\'écran ou mails enregistrés · plusieurs d\'un coup</span><em class="cp-btn sm">Choisir des fichiers</em></label>'
+    +'<div class="cpa-ou"><span>ou</span></div>'
+    +'<label class="cpa-champ"><span>Colle le texte d\'un mail de confirmation ou d\'une facture</span>'
+      +'<textarea id="cpa-mail" rows="5" placeholder="Receipt from Topstep… Amount paid $49.00… Date paid Oct 3, 2026"></textarea></label>'
+    +'<div class="cpa-act"><button type="button" class="cp-btn" onclick="cpaLireMail()">'+cpaIco('doc')+'Lire le texte</button></div>'
+    +(CPA.lus.length?'<ul class="cpa-lus">'+CPA.lus.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span></li>'}).join('')+'</ul>':'')
+    +'<p class="cpa-aide">La lecture se fait dans ton navigateur : tes factures ne quittent pas ton appareil. Vérifie chaque ligne du lot avant d\'enregistrer — les factures lues sont aussi rangées dans le coffre-fort.</p>'
+    +'</div>';
+}
+function cpaLu(nom,etat,txt){CPA.lus.unshift({nom:nom,etat:etat,txt:txt});if(CPA.ong==='factures')cpaGauche()}
+function cpaLireMail(){
+  var t=document.getElementById('cpa-mail');
+  var v=t?t.value:'';
+  if(!v.trim()){cpaToast('Colle d\'abord le texte du mail');return}
+  var r=cpaAnalyser(v);
+  cpaPousserLecture(r,'Mail collé',null);
+  if(t)t.value='';
+}
+async function cpaFichiers(files){
+  var L=Array.prototype.slice.call(files||[]);
+  if(!L.length)return;
+  for(var i=0;i<L.length;i++){
+    var f=L[i];
+    var g=cpaPousser({kind:'dep',lecture:'Lecture en cours…',source:f.name,qte:1,pu:0});
+    try{
+      var texte=await cpaTexteDe(f,function(m){g.lecture=m;cpaLot()});
+      var r=cpaAnalyser(texte||'');
+      CPA.lot=CPA.lot.filter(function(x){return x.id!==g.id});
+      cpaPousserLecture(r,f.name,f);
+    }catch(e){
+      CPA.lot=CPA.lot.filter(function(x){return x.id!==g.id});
+      cpaPousserLecture({},f.name,f,'Lecture impossible ('+(e&&e.message||'fichier')+')');
+    }
+  }
+}
+function cpaPousserLecture(r,nom,fichier,err){
+  var manque=[];
+  if(!r.montant)manque.push('montant');
+  if(!r.date)manque.push('date');
+  if(!r.firme)manque.push('prop firm');
+  var g=cpaPousser({kind:r.kind||'dep',date:r.date||todayISO(),firme:r.firme||'',libelle:r.libelle||'',qte:r.qte||1,
+    pu:r.montant?(r.montant/(r.qte||1)):0,type:r.type||'achat',compte:'',note:r.devise==='EUR'?'payé '+r.brutDevise:'',ref:r.ref||'',source:nom,fichier:fichier||null,
+    manque:err||(manque.length?'À compléter : '+manque.join(', '):'')});
+  if(manque.length===3&&!err)g.garde=false;
+  cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'));
+}
+function cpaScript(url){
+  return new Promise(function(ok,ko){
+    var s=document.createElement('script');s.src=url;s.async=true;s.crossOrigin='anonymous';
+    s.onload=ok;s.onerror=function(){ko(new Error('bibliothèque indisponible'))};document.head.appendChild(s);
+  });
+}
+async function cpaTexteDe(f,etape){
+  var type=f.type||'', nom=String(f.name||'').toLowerCase();
+  if(/^text\//.test(type)||/\.(txt|eml)$/.test(nom))return await f.text();
+  if(type==='application/pdf'||/\.pdf$/.test(nom)){
+    etape('Lecture du PDF…');
+    if(!window.pdfjsLib){await cpaScript(CPA_PDF);window.pdfjsLib.GlobalWorkerOptions.workerSrc=CPA_PDF_W}
+    var doc=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise, out='';
+    for(var p=1;p<=Math.min(doc.numPages,4);p++){
+      var page=await doc.getPage(p), c=await page.getTextContent(), y0=null;
+      c.items.forEach(function(it){
+        var y=Math.round(it.transform[5]);
+        if(y0!==null&&Math.abs(y-y0)>2)out+='\n';else if(out&&!/\s$/.test(out))out+=' ';
+        out+=it.str; y0=y;
+      });
+      out+='\n';
+    }
+    if(out.replace(/\s/g,'').length>30)return out;
+    // Un PDF scanné n'a pas de texte : on lit l'image de la première page.
+    etape('PDF scanné : lecture de l\'image…');
+    var pg=await doc.getPage(1), vp=pg.getViewport({scale:2}), cv=document.createElement('canvas');
+    cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    return await cpaOcr(cv,etape);
+  }
+  if(/^image\//.test(type)||/\.(png|jpe?g|webp|gif|bmp)$/.test(nom))return await cpaOcr(f,etape);
+  throw new Error('format non lu');
+}
+async function cpaOcr(img,etape){
+  etape('Lecture de l\'image (la première fois prend quelques secondes)…');
+  if(!window.Tesseract)await cpaScript(CPA_OCR);
+  if(!CPA.ocr)CPA.ocr=await window.Tesseract.createWorker('eng');
+  var r=await CPA.ocr.recognize(img);
+  return (r&&r.data&&r.data.text)||'';
+}
+
+/* Ce que dit une facture : firme, montant total, date, taille, quantité, type, numéro. */
+var CPA_MOIS={jan:1,janv:1,january:1,janvier:1,feb:2,fev:2,fevr:2,february:2,fevrier:2,mar:3,march:3,mars:3,apr:4,avr:4,april:4,avril:4,may:5,mai:5,
+  jun:6,june:6,juin:6,jul:7,juil:7,july:7,juillet:7,aug:8,aou:8,august:8,aout:8,sep:9,sept:9,september:9,septembre:9,oct:10,october:10,octobre:10,
+  nov:11,november:11,novembre:11,dec:12,december:12,decembre:12};
+function cpaSansAccent(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function cpaNombre(s){
+  s=String(s).replace(/[\s  ']/g,'');
+  var v=s.lastIndexOf(','), p=s.lastIndexOf('.');
+  if(v>=0&&p>=0){if(v>p)s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}
+  else if(v>=0)s=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(p>=0&&/\.\d{3}$/.test(s)&&s.split('.').length>1&&!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');
+  var n=parseFloat(s);return isNaN(n)?0:n;
+}
+function cpaDates(t){
+  var out=[], T=cpaSansAccent(t).toLowerCase(), m, re;
+  var anglais=/\b(receipt|invoice|amount|paid|total|order|date)\b/.test(T)&&!/\b(facture|montant|paye|commande)\b/.test(T);
+  var pousse=function(y,mo,d,i){
+    y=+y;if(y<100)y+=2000;mo=+mo;d=+d;
+    if(y<2018||y>2100||mo<1||mo>12||d<1||d>31)return;
+    var iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    if(iso>todayISO().replace(/^(\d{4})/,function(a){return String(+a+1)}))return;
+    out.push({iso:iso,i:i});
+  };
+  re=/\b(20\d{2})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/g;while((m=re.exec(T)))pousse(m[1],m[2],m[3],m.index);
+  re=/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2}|\d{2})\b/g;
+  while((m=re.exec(T))){
+    var a=+m[1],b=+m[2];
+    if(a>12)pousse(m[3],b,a,m.index);else if(b>12)pousse(m[3],a,b,m.index);
+    else if(anglais)pousse(m[3],a,b,m.index);else pousse(m[3],b,a,m.index);
+  }
+  re=/\b([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[1]])pousse(m[3],CPA_MOIS[m[1]],m[2],m.index);
+  re=/\b(\d{1,2})(?:er)?\s+([a-z]{3,9})\.?,?\s+(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[2]])pousse(m[3],CPA_MOIS[m[2]],m[1],m.index);
+  return out;
+}
+function cpaMontants(t){
+  var out=[], m;
+  var re=/(US\s?\$|\$\s?US|USD|EUR|€|\$)\s?(-?\d{1,3}(?:[\s,.  ]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)|(-?\d{1,3}(?:[\s,.  ]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s?(US\s?\$|\$\s?US|USD|EUR|€|\$)/gi;
+  while((m=re.exec(t))){
+    var dev=(m[1]||m[4]||'').toUpperCase(), v=cpaNombre(m[2]||m[3]);
+    if(!(v>0))continue;
+    out.push({v:v,dev:/EUR|€/.test(dev)?'EUR':'USD',i:m.index});
+  }
+  return out;
+}
+function cpaAnalyser(texte){
+  var t=String(texte||''), T=cpaSansAccent(t).toLowerCase(), r={};
+  // La prop firm : son nom, un alias ou son site.
+  var best=null,score=0;
+  var cands=cpaFirmes().map(function(f){return {nom:f.nom,mots:[f.nom].concat(f.site?[String(f.site).replace(/^https?:\/\/(www\.)?/,'').split('/')[0]]:[])}});
+  Object.keys(CPA_ALIAS).forEach(function(a){var c=cands.find(function(x){return x.nom===CPA_ALIAS[a]});if(c&&a.length>3)c.mots.push(a)});
+  var Tc=T.replace(/[^a-z0-9]/g,'');
+  cands.forEach(function(c){
+    var s=0;
+    c.mots.forEach(function(w){
+      var k=cpaSansAccent(w).toLowerCase().replace(/[^a-z0-9]/g,'');
+      if(k.length<4)return;
+      var n=Tc.split(k).length-1; s+=n*k.length;
+    });
+    if(s>score){score=s;best=c.nom}
+  });
+  if(best)r.firme=best;
+  // Le montant : celui d'une ligne « total / payé », sinon le plus grand.
+  var M=cpaMontants(t);
+  if(M.length){
+    var lignes=t.split(/\n/), pos=0, cle=[];
+    lignes.forEach(function(l){
+      var L=cpaSansAccent(l).toLowerCase();
+      if(/(amount paid|total paid|grand total|total due|total charged|montant (paye|total|regle|debite)|total ttc|total\b|paid\b|paye\b|charged)/.test(L)&&!/sub-?total|sous-?total/.test(L))cle.push([pos,pos+l.length]);
+      pos+=l.length+1;
+    });
+    var dans=M.filter(function(x){return cle.some(function(c){return x.i>=c[0]&&x.i<=c[1]})});
+    var choix=dans.length?dans.reduce(function(a,b){return b.v>=a.v?b:a}):M.reduce(function(a,b){return b.v>a.v?b:a});
+    // Ce qui n'est pas une dépense n'est pas un montant probable : la taille du compte ($50,000) n'en est pas un.
+    if(!dans.length){var pet=M.filter(function(x){return x.v<5000});if(pet.length)choix=pet.reduce(function(a,b){return b.v>a.v?b:a})}
+    r.devise=choix.dev;
+    r.brutDevise=(choix.dev==='EUR'?cpNb(choix.v,2)+' €':cpM(choix.v));
+    r.montant=Math.round((choix.dev==='EUR'?choix.v*(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345):choix.v)*100)/100;
+  }
+  // La date : celle qui suit « date / paid / payé », sinon la première.
+  var D=cpaDates(t);
+  if(D.length){
+    var k=T.search(/(date paid|paid on|payment date|date of issue|invoice date|order date|date de (paiement|facture|commande)|paye le|date)/);
+    var d=k>=0?(D.filter(function(x){return x.i>=k}).sort(function(a,b){return a.i-b.i})[0]||D[0]):D[0];
+    r.date=d.iso;
+  }
+  // Taille, quantité, type, numéro.
+  var tm=T.match(/\b(25|50|75|100|150|200|250|300)\s?k\b/)||T.match(/\$\s?(25|50|75|100|150|200|250|300)[,.\s]?000\b/);
+  if(tm)r.taille=+tm[1]*1000;
+  var q=T.match(/\b(?:qty|quantity|quantite|qte)\s*[:x]?\s*(\d{1,2})\b/)||T.match(/\b(\d{1,2})\s*[x×]\s+(?:[a-z0-9$])/);
+  if(q&&+q[1]>1&&+q[1]<50)r.qte=+q[1];
+  if(/\b(payout|withdrawal|retrait|profit split|payment sent|transfer sent)\b/.test(T)&&!/\b(evaluation|challenge|combine|subscription|reset)\b/.test(T))r.kind='pay';
+  r.type=/\breset\b|reinitialisation/.test(T)?'reset':/\bactivation\b/.test(T)?'activation':/subscription|abonnement|monthly|mensuel|renewal|renouvellement|recurring/.test(T)?'abonnement':'achat';
+  var ref=t.match(/(?:invoice|receipt|order|facture|re[cç]u|commande)\s*(?:number|no\.?|n[°o]\.?|#)\s*:?\s*#?\s*([A-Z0-9][A-Z0-9-]{3,})/i);
+  if(ref)r.ref=ref[1];
+  // Le libellé : firme, taille, formule nommée dans la facture.
+  var F=r.firme&&cpaFirmeDe(r.firme), plan=null;
+  if(F)plan=cpaPlans(F).find(function(p){var n=cpaSansAccent(p.nom).toLowerCase();return n.length>2&&cpCle(p.nom)!==cpCle(F.nom)&&T.indexOf(n)>=0})||null;
+  r.libelle=[r.firme,r.taille?cpaK(r.taille):'',plan?plan.nom:'',r.kind==='pay'?'Payout':(r.type!=='achat'?CPA_TYPE_LIB[r.type]:'')].filter(Boolean).join(' ');
+  return r;
+}
+
+/* ─── Coller un tableau ─── */
+function cpaCollerHTML(){
+  var k=CPA.coller.kind;
+  return '<div class="cpa-coller">'
+    +'<div class="cpa-seg"><button type="button" class="'+(k==='dep'?'on':'')+'" onclick="CPA.coller.kind=\'dep\';cpaGauche()">Ce sont des dépenses</button><button type="button" class="'+(k==='pay'?'on':'')+'" onclick="CPA.coller.kind=\'pay\';cpaGauche()">Ce sont des payouts</button></div>'
+    +'<label class="cpa-champ"><span>Colle les lignes copiées d\'Excel, Google Sheets, Notion… (une ligne = '+(k==='pay'?'un payout':'un achat')+')</span>'
+    +'<textarea id="cpa-tab" rows="10" spellcheck="false" placeholder="Date\tProp firm\tCompte\tPrix\n03/01/2026\tApex\t50K #1\t$35\n03/01/2026\tTopstep\t\t49"></textarea></label>'
+    +'<div class="cpa-act"><label class="cp-btn sm"><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden onchange="cpaCsvFichier(this.files[0]);this.value=\'\'"/>'+cpaIco('up')+'Ouvrir un CSV</label>'
+    +'<button type="button" class="cp-btn cp-or" onclick="cpaLireTableau()">'+cpaIco('grille')+'Lire le tableau</button></div>'
+    +'<p class="cpa-aide">Les colonnes sont reconnues toutes seules : date, prop firm, compte, prix ou montant, quantité, note. L\'export CSV du journal se relit tel quel.</p>'
+    +'</div>';
+}
+function cpaCsvFichier(f){if(!f)return;f.text().then(function(t){var a=document.getElementById('cpa-tab');if(a)a.value=t;cpaLireTableau()})}
+function cpaLireTableau(){
+  var a=document.getElementById('cpa-tab'), txt=a?a.value:'';
+  var R=cpaTableau(txt,CPA.coller.kind);
+  if(!R.lignes.length){cpaToast('Aucune ligne reconnue');return}
+  R.lignes.slice().reverse().forEach(function(g){cpaPousser(g)});
+  if(a)a.value='';
+  cpaToast(cpPlur(R.lignes.length,'ligne lue','lignes lues')+(R.ignorees?' · '+cpPlur(R.ignorees,'ignorée','ignorées'):''));
+}
+function cpaCellules(l,sep){
+  if(sep!==',')return l.split(sep);
+  var out=[],c='',q=false;
+  for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===','&&!q){out.push(c);c=''}else c+=ch}
+  out.push(c);return out;
+}
+function cpaTableau(txt,kind){
+  var L=String(txt||'').replace(/^﻿/,'').split(/\r?\n/).filter(function(l){return l.trim()});
+  if(!L.length)return {lignes:[],ignorees:0};
+  var sep=L[0].indexOf('\t')>=0?'\t':(L[0].split(';').length>L[0].split(',').length?';':',');
+  var rows=L.map(function(l){return cpaCellules(l,sep).map(function(c){return c.trim().replace(/^"|"$/g,'')})});
+  var H=rows[0].map(function(h){return cpaSansAccent(h).toLowerCase()});
+  var col={}, entete=false;
+  var regles=[['date',/^date|jour/],['firme',/prop|firm|firme|societe|broker/],['compte',/compte|account|nom/],
+    ['brut',/demande|brut|requested|gross/],['prix',/prix|price|montant|amount|cout|cost|total|recu|net|paid|\$/],['qte',/qte|quantite|qty|quantity|nombre/],['note',/note|comment|description|libelle|detail/],['type',/^type|categorie/]];
+  H.forEach(function(h,i){regles.forEach(function(r){if(col[r[0]]==null&&r[1].test(h)){col[r[0]]=i;entete=true}})});
+  if(!entete){
+    // Sans en-tête : on devine chaque colonne à son contenu.
+    var ex=rows[0];
+    ex.forEach(function(c,i){
+      if(col.date==null&&cpaDates(c).length)col.date=i;
+      else if(col.prix==null&&/\d/.test(c)&&(cpaMontants(c).length||/^-?\d+([.,]\d{1,2})?$/.test(c.replace(/\s/g,''))))col.prix=i;
+      else if(col.firme==null&&cpaFirmeDe(c))col.firme=i;
+      else if(col.compte==null&&c)col.compte=i;
+      else if(col.note==null&&c)col.note=i;
+    });
+  }
+  var corps=entete?rows.slice(1):rows, out=[], ign=0;
+  corps.forEach(function(r){
+    var v=function(k){return col[k]!=null?String(r[col[k]]||'').trim():''};
+    var d=cpaDates(v('date')), m=v('prix');
+    var px=cpaMontants(m).length?cpaMontants(m)[0]:{v:cpaNombre(m),dev:'USD'};
+    var montant=px.dev==='EUR'?px.v*(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345):px.v;
+    if(!(montant>0)&&!d.length){ign++;return}
+    var F=cpaFirmeDe(v('firme')), q=parseInt(v('qte'),10);
+    var ty=cpaSansAccent(v('type')).toLowerCase();
+    out.push({kind:kind==='pay'||/payout|retrait/.test(ty)?'pay':'dep',date:d.length?d[0].iso:'',firme:F?F.nom:v('firme'),libelle:v('note')||((F?F.nom:v('firme'))+(v('compte')?' · '+v('compte'):'')),
+      qte:q>1&&q<100?q:1,pu:Math.round(montant/(q>1&&q<100?q:1)*100)/100,type:/reset/.test(ty)?'reset':/activ/.test(ty)?'activation':'achat',
+      compte:v('compte'),note:'',source:'Tableau collé',manque:!d.length?'À compléter : date':(!(montant>0)?'À compléter : montant':'')});
+  });
+  return {lignes:out,ignorees:ign};
+}
+
+/* ─── Depuis mes comptes ─── */
+function cpaComptesSansAchat(){
+  var data=getUserData()||{}, A=data.accounts||{}, E=(data.accounting&&data.accounting.expenses)||[];
+  var noms={};E.forEach(function(e){if(e.account)noms[String(e.account).trim().toLowerCase()]=1});
+  var out=[];
+  Object.keys(A).forEach(function(n){
+    var a=A[n];if(!a)return;
+    if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return;
+    var nom=typeof nomCompte==='function'?nomCompte(a):n;
+    if(noms[String(nom).toLowerCase()]||noms[n.toLowerCase()])return;
+    var F=null,T=null,plan=null;
+    try{
+      if(a.cpf&&a.cpf.f&&typeof cpfFirme==='function'){
+        F=cpfFirme(a.cpf.f);
+        var P=F&&(a.cpf.type==='fin'?(F.finances||[]):(F.evals||[]));
+        plan=P&&P.find(function(x){return x.id===a.cpf.p});
+        T=plan&&(plan.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)});
+      }
+      if(!T){F=cpaFirmeDe(a.propFirm);plan=F&&cpaPlans(F).find(function(p){return (p.tailles||[]).some(function(x){return Number(x.t)===Number(a.size)})});T=plan&&(plan.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)})}
+    }catch(_){}
+    out.push({cle:n,nom:nom,firme:F?F.nom:(a.propFirm||''),date:String(a.createdAt||'').slice(0,10)||todayISO(),
+      pu:cpaPrixTaille(T,'achat'),plan:plan?plan.nom:'',size:a.size,phase:a.phase||'challenge',state:a.state||''});
+  });
+  return out.sort(function(x,y){return (y.date||'').localeCompare(x.date||'')});
+}
+function cpaComptesHTML(){
+  var L=cpaComptesSansAchat(), dans={};
+  CPA.lot.forEach(function(g){if(g.compteCle)dans[g.compteCle]=1});
+  if(!L.length)return '<div class="cpa-lot-vide">'+cpaIco('ok')+'<b>Tous tes comptes ont leur ligne d\'achat</b><span>Chaque compte créé dans Challenges, Financés ou Live a déjà sa dépense dans la comptabilité.</span></div>';
+  var reste=L.filter(function(c){return !dans[c.cle]});
+  return '<div class="cpa-cpt"><p class="cpa-intro"><b>'+cpPlur(L.length,'compte')+' sans ligne d\'achat.</b> Le prix vient du comparateur (avec le code officiel) : corrige-le dans le lot si tu as payé autre chose.</p>'
+    +(reste.length?'<div class="cpa-act"><button type="button" class="cp-btn cp-or" onclick="cpaComptesTous()">'+cpaIco('plus')+'Tout ajouter au lot · '+reste.length+'</button></div>':'')
+    +'<ul class="cpa-cl">'+L.map(function(c){
+      var d=new Date(c.date+'T00:00:00');
+      return '<li class="'+(dans[c.cle]?'dans':'')+'">'+(fLogo(c.firme)||'<span class="jd-flogo vide"></span>')
+        +'<div><b>'+esc(c.nom)+'</b><span>'+esc([c.firme,c.plan,isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}),c.phase==='funded'?'financé':'',c.state==='blown'?'cramé':c.state==='passed'?'validé':''].filter(Boolean).join(' · '))+'</span></div>'
+        +'<em>'+(c.pu!=null?cpM(c.pu):'prix ?')+'</em>'
+        +(dans[c.cle]?'<span class="cpa-ok">'+cpaIco('ok')+'</span>':'<button type="button" class="cpa-rond" onclick="cpaCompteAjouter(\''+esc(c.cle)+'\')" aria-label="Ajouter au lot" data-tip="Ajouter au lot">'+cpaIco('plus')+'</button>')
+        +'</li>';
+    }).join('')+'</ul></div>';
+}
+function cpaCompteLot(c){
+  return {kind:'dep',date:c.date,firme:c.firme,libelle:[c.firme,c.size?cpaK(c.size):'',c.plan].filter(Boolean).join(' ')+(c.phase==='funded'?' · financé':''),
+    qte:1,pu:c.pu||0,type:'achat',compte:c.nom,compteCle:c.cle,note:'',source:'Depuis mes comptes',manque:c.pu==null?'À compléter : prix':''};
+}
+function cpaCompteAjouter(cle){var c=cpaComptesSansAchat().find(function(x){return x.cle===cle});if(c){cpaPousser(cpaCompteLot(c));cpaGauche()}}
+function cpaComptesTous(){
+  var dans={};CPA.lot.forEach(function(g){if(g.compteCle)dans[g.compteCle]=1});
+  var L=cpaComptesSansAchat().filter(function(c){return !dans[c.cle]});
+  L.slice().reverse().forEach(function(c){cpaPousser(cpaCompteLot(c))});
+  cpaGauche();
+  cpaToast(cpPlur(L.length,'compte ajouté','comptes ajoutés')+' au lot');
+}
+
+/* ─── Une petite annonce en bas de l'écran ─── */
+function cpaToast(txt){
+  var t=document.getElementById('cpa-toast');
+  if(!t){t=document.createElement('div');t.id='cpa-toast';t.setAttribute('role','status');t.setAttribute('data-casse','non');document.body.appendChild(t)}
+  t.textContent=txt;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');
+  clearTimeout(cpaToast.t);cpaToast.t=setTimeout(function(){t.classList.remove('on')},2600);
+}
+
+/* Glisser des factures sur la page de la comptabilité ouvre le centre d'ajout. */
+document.addEventListener('dragover',function(e){
+  if(CPA.ouvert||!cpaFichiersDans(e))return;
+  if(typeof currentView==='undefined'||(currentView!=='compta-global'&&currentView!=='compta-mensuel'))return;
+  e.preventDefault();
+  cpaOuvrir('factures');
+});
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

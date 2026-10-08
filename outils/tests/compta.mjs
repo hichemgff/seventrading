@@ -46,9 +46,9 @@ await p.evaluate(()=>cpPlus('g',0));
 ok(await p.evaluate(()=>document.querySelectorAll('#tbl-payouts tbody tr[data-id]').length)===pp.t,'tout afficher');
 // Ajout d'une dépense : en tête, focus
 const n0=await p.evaluate(()=>getUserData().accounting.expenses.length);
-await p.click('#cp-g .cp-tete .cp-btn:not(.cp-or)');await p.waitForTimeout(500);
+await p.evaluate(()=>cpOnglet('g','dep'));await p.click('#cp-j-g [data-slot=ajout]');await p.waitForTimeout(500);
 const aj=await p.evaluate(()=>{const tr=document.querySelector('#tbl-expenses tbody tr[data-id]');return {n:getUserData().accounting.expenses.length,ong:CP.g.ong,neuf:tr&&tr.classList.contains('cp-neuf'),focus:document.activeElement&&tr&&tr.contains(document.activeElement)}});
-ok(aj.n===n0+1&&aj.ong==='dep'&&aj.neuf&&aj.focus,'+ Dépense : ligne en tête, prête à saisir');
+ok(aj.n===n0+1&&aj.ong==='dep'&&aj.neuf&&aj.focus,'+ Ligne : ligne en tête, prête à saisir');
 // Période
 await p.evaluate(()=>cpPeriode('2025'));
 const per=await p.evaluate(()=>[...document.querySelectorAll('#tbl-expenses tbody tr[data-id] input[type=date]')].every(i=>i.value.startsWith('2025')));
