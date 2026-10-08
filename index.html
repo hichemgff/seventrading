@@ -11448,6 +11448,11 @@ html.v2 .jd-pct::after{content:'%';position:absolute;right:12px;top:50%;transfor
   font-family:var(--v-sans,'Geist',sans-serif);font-size:13px;font-weight:500;color:var(--v-mute,#8a8a8a)}
 html.v2 :is(#jd-cp,.jd-pct)>input.cell-in:not([type=checkbox]):not([type=radio]):not([type=text]):not(.jd-x){padding-right:30px!important;padding-left:10px!important;text-align:right}
 html.v2 .jd-pct.man>input.cell-in{color:#E9C75F!important;border-color:rgba(212,175,55,.38)!important}
+/* Registre des payouts : un payout groupé (plusieurs comptes) porte une pastille 🔗 N. */
+html.v2 .pay-acc{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+html.v2 .pay-acc>input.cell-in{flex:1 1 auto;min-width:0}
+html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:999px;font-style:normal;
+  font-size:11.5px;font-weight:600;color:#E9C75F;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.32);white-space:nowrap;cursor:default}
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — le centre d'ajout (outils/compta/ajout.js) et les lots
    du journal. Même matière que la page (compta.css).
@@ -11482,6 +11487,9 @@ html.cpa-bloque,html.cpa-bloque body{overflow:hidden!important}
 .cpa-tabs button.on{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .cpa-tabs button.on svg{color:var(--cp-or)}
 .cpa-tabs em{font-style:normal;font-size:11px;min-width:20px;height:19px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#1a1204;background:var(--cp-or)}
+/* L'en-tête et les onglets gardent leur hauteur : le rail d'onglets défile en largeur
+   (donc sans hauteur minimale) et s'écrasait quand la liste du dessous était longue. */
+.cpa-h,.cpa-tabs{flex:0 0 auto}
 .cpa-corps{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
 .cpa-g{overflow:auto;padding:20px 26px 24px;min-width:0}
 .cpa-lot{display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.18)}
@@ -13705,7 +13713,7 @@ function payoutsCompte(pd){return Array.isArray(pd&&pd.retraits)?pd.retraits:[]}
 function payoutsListe(pd){
   const l=[];
   ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i,split:Number(d.payoutSplit)||0,cpta:d.payoutCpta||''})});
-  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||''})});
+  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||'',groupe:!!r.groupe})});
   return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
 }
 /* ── Un payout signalé sur un compte rejoint la comptabilité ──
@@ -13813,6 +13821,46 @@ function cptaLienDe(data,id){
   }
   return null;
 }
+/* Toutes les sorties liées à une ligne : plusieurs pour un payout groupé. */
+function cptaLiensDe(data,id){
+  const out=[];if(!id)return out;const A=data.accounts||{};
+  for(const n in A){
+    const a=A[n],pd=a.funded;if(!pd)continue;
+    payoutsCompte(pd).forEach(function(r){if(r.cpta===id)out.push({nom:n,a:a,pd:pd,type:'r',o:r})});
+    (pd.days||[]).forEach(function(d){if(d.payoutCpta===id)out.push({nom:n,a:a,pd:pd,type:'s',o:d})});
+  }
+  return out;
+}
+/* Un payout groupé (row.comptes) : une seule ligne en comptabilité, et dans chaque
+   compte sa part — le reçu partagé à parts égales, le demandé de chacun selon son
+   profit split (ou le demandé saisi, partagé). Recréées à chaque modification. */
+function cptaGroupe(row){return Array.isArray(row&&row.comptes)&&row.comptes.length>1}
+function cptaPart(v,i,n){const base=Math.floor(v*100/n)/100;return i===0?Math.round((v-base*(n-1))*100)/100:base}
+function cptaGroupeParts(data,row){
+  const M=row.comptes.map(function(n){return cptaCompteDe(data,n)}).filter(Boolean), n=M.length;
+  const net=Number(row.amount)||0,brut=Number(row.brut)||0,date=String(row.date||'').slice(0,10)||todayISO();
+  return M.map(function(C,i){
+    const pd=C.a.funded||{days:[]};
+    const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date&&!(x.cpta===row.id)}).length;
+    const sp=Number(row.split)>0?Number(row.split):splitDefaut(C.a,rang);
+    const m=brut>0&&!row.brutAuto?cptaPart(brut,i,n):cptaBrut(cptaPart(net,i,n),sp);
+    return {C:C,sp:sp,m:m,date:date};
+  });
+}
+function cptaGroupeVersComptes(data,row,geste){
+  const Ls=cptaLiensDe(data,row.id);
+  if(!geste&&Ls.length)return false;
+  Ls.forEach(cptaDelier);
+  if(!(Number(row.amount)>0||Number(row.brut)>0))return Ls.length>0;
+  const P=cptaGroupeParts(data,row);
+  P.forEach(function(x){
+    const pd=x.C.a.funded||(x.C.a.funded={days:[]});
+    if(!Array.isArray(pd.retraits))pd.retraits=[];
+    pd.retraits.push({date:x.date,montant:x.m,split:x.sp,cpta:row.id,manuel:true,groupe:true});
+    x.C.a.payoutSorti=true;if(!x.C.a.payoutAt||x.date>x.C.a.payoutAt)x.C.a.payoutAt=x.date;
+  });
+  return P.length>0||Ls.length>0;
+}
 function cptaDelier(L){
   if(!L)return;
   if(L.type==='r'){const l=L.pd.retraits;l.splice(l.indexOf(L.o),1)}
@@ -13824,6 +13872,10 @@ function cptaBrut(net,split){return Math.round((Number(net)||0)*10000/(Number(sp
    compte, sinon la firme ; « 100 % puis 90/10 » selon le rang du payout). */
 function cptaBrutEstime(data,row){
   const net=Number(row.amount)||0;if(!(net>0))return 0;
+  if(cptaGroupe(row)){
+    const P=cptaGroupeParts(data,Object.assign({},row,{brutAuto:true}));
+    if(P.length)return Math.round(P.reduce(function(s,x){return s+x.m},0)*100)/100;
+  }
   const C=cptaCompteDe(data,row.account),a=C?C.a:{propFirm:row.propfirm||''};
   const cle=String(row.account||'').trim().toLowerCase(),d=String(row.date||'');
   const rang=cle?(data.accounting.payouts||[]).filter(function(r){return r!==row&&String(r.account||'').trim().toLowerCase()===cle&&String(r.date||'')<d}).length:0;
@@ -13838,6 +13890,7 @@ function cptaBrutAuto(data,row){
 }
 // geste : la ligne vient d'être modifiée par le trader (sinon : rattrapage au chargement).
 function cptaLigneVersCompte(data,row,geste){
+  if(cptaGroupe(row))return cptaGroupeVersComptes(data,row,geste);
   const C=cptaCompteDe(data,row.account),L=cptaLienDe(data,row.id),net=Number(row.amount)||0,brut=Number(row.brut)||0;
   const date=String(row.date||'').slice(0,10)||todayISO();
   if(L){
@@ -13924,6 +13977,10 @@ async function retirerPayout(i){
   if(!a)return;
   const pd=a[a.phase||'funded'], l=payoutsCompte(pd);
   if(!l[i])return;
+  if(l[i].groupe){
+    await cpfDialogue({titre:'Payout groupé',texte:'Ce retrait est la part de '+nomCompte(a)+' dans un payout de plusieurs comptes. Modifie-le ou supprime-le dans le registre des payouts de la comptabilité : tous les comptes suivront.',ok:'Compris',seul:true});
+    return;
+  }
   const ok=await cpfDialogue({titre:'Retirer ce payout ?',texte:argentDD(l[i].montant)+' du '+fmtDay(l[i].date)+' reviendra dans le solde du compte'+(l[i].cpta?', et son payout quittera la comptabilité.':'.'),ok:'Retirer',danger:true});
   if(!ok)return;
   cptaPayoutSync(data,currentAccount,l[i],'cpta',0);
@@ -14156,7 +14213,7 @@ function retraitsPanneauHTML(nom){
     +(function(){
       const l=payoutsListe(pd);
       return '<div class="po-liste">'+(l.length?l.map(function(r){
-        return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>'+(r.seance!=null?'Séance '+(r.seance+1):'Sur le compte')+'</em>'
+        return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>'+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte')+'</em>'
           +'<b>'+argentDD(r.montant)+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':'')+'</b>'
           +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" onclick="retirerPayout('+r.compte+')">×</button>':'<i></i>')+'</div>';
       }).join(''):'')+'</div>';
@@ -23344,6 +23401,7 @@ function editRow(kind,id,field,value,el){
             :(field==='validated'||field==='paidOut')?!!value:value;
   // Le reçu saisi à la main (frais déduits) n'est plus recalculé depuis le compte.
   if(kind==='pay'&&field==='amount')row.recuSaisi=true;
+  if(kind==='pay'&&field==='account'&&cptaGroupe(row)){cptaLiensDe(getUserData(),row.id).forEach(cptaDelier);delete row.comptes;delete row.groupe}
   // Le demandé : saisi, il est gardé ; effacé, l'estimation du comparateur revient.
   if(kind==='pay'&&field==='brut'){if(row.brut>0){delete row.brutAuto;delete row.split}else{delete row.brut;delete row.brutAuto}}
   if(kind==='pay'&&field!=='comment')cptaBrutAuto(getUserData(),row);
@@ -23357,7 +23415,7 @@ function editRow(kind,id,field,value,el){
 function delRow(kind,id){
   const a=acctData();
   if(kind==='exp')a.expenses=a.expenses.filter(r=>r.id!==id);
-  else{cptaDelier(cptaLienDe(getUserData(),id));a.payouts=a.payouts.filter(r=>r.id!==id)}
+  else{cptaLiensDe(getUserData(),id).forEach(cptaDelier);a.payouts=a.payouts.filter(r=>r.id!==id)}
   persist();
   if(currentView==='compta-global')renderGlobal(); else renderMonthly();
 }
@@ -23455,7 +23513,7 @@ function payoutsTableHTML(list,total,emptyMsg,o){
     `<tbody>${registreLignes(list,o,r=>{const e=estime(r);return `<tr data-id="${r.id}">
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></span></td>
-      <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
+      <td><span class="pay-acc"><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/>${cptaGroupe(r)?'<i class="pay-grp" data-tip="Payout groupé : '+esc(r.comptes.join(' · '))+'">🔗 '+r.comptes.length+'</i>':''}</span></td>
       <td><span class="jd-usd${r.brutAuto?' auto':''}"${r.brutAuto?(Number(r.split)>0?' data-tip="Calculé avec ton profit split ('+Number(r.split)+' %)"':' data-tip="Calculé avec le profit split du comparateur — modifie-le si le montant réel diffère"'):''}><input class="cell-in num" type="number" step="0.01" value="${Number(r.brut)>0?Number(r.brut):''}" placeholder="${e?'≈ '+e:'—'}" onchange="editRow('pay','${r.id}','brut',this.value,this)" aria-label="Montant demandé"/></span></td>
       <td><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="${Number(r.amount)||0}" onchange="editRow('pay','${r.id}','amount',this.value,this)" aria-label="Montant reçu"/></span></td>
       <td class="num">${split(r)}</td>
@@ -41047,7 +41105,14 @@ function cpaPayHTML(){
 /* Les indications dans les champs vides : ce que l'autre montant donne. */
 function cpaPhB(M){var g=CPA.p.rep==='global'&&M.n>1;return M.recu>0?'≈ '+(g?M.brutE:M.brutU):'0'}
 function cpaPhR(M){var g=CPA.p.rep==='global'&&M.n>1;return M.brut>0?'≈ '+(g?M.recuE:M.recuU):'0'}
-function cpaPGoTxt(M){return M.n>1?'Ajouter '+M.n+' payouts au lot':'Ajouter au lot'}
+function cpaPGoTxt(M){return M.n>1?'Ajouter le payout groupé':'Ajouter au lot'}
+/* Le nom d'un payout de plusieurs comptes : celui du groupe linké s'ils en forment un. */
+function cpaPGroupeDe(firme,noms){
+  var low=noms.map(function(n){return String(n).toLowerCase()});
+  var G=cpaGroupes(cpaComptesFinances(firme)).find(function(g){
+    return g.noms.length===low.length&&g.noms.every(function(n){return low.indexOf(n.toLowerCase())>=0})});
+  return G||null;
+}
 function cpaSplitHTML(M,S){
   var frais=M.brutE>0&&M.recuE>0?cpaCent(M.brutE-M.recuE):0;
   var sps=M.parts.map(function(x){return x.sp}).filter(function(v,i,a){return a.indexOf(v)===i});
@@ -41061,8 +41126,8 @@ function cpaSplitHTML(M,S){
 function cpaPRecapHTML(M){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaPComptes();
   var titre=[F?F.nom:p.firme,L.length>1?L.length+' comptes':L[0]].filter(Boolean).join(' · ');
-  return '<b>Payout'+(L.length>1?'s':'')+' '+esc(titre||'')+'</b><span>'+(M.brutE>0?'demandé '+cpM(M.brutE)+' → reçu '+cpM(M.recuE)
-      +(M.n>1?' · '+cpM(M.parts[0].recuE)+(p.rep==='global'?' chacun environ':' chacun'):''):'Montant à saisir')+'</span><em class="in">+'+cpM(M.recuE)+'</em>';
+  return '<b>Payout'+(L.length>1?' groupé':'')+' '+esc(titre||'')+'</b><span>'+(M.brutE>0?'demandé '+cpM(M.brutE)+' → reçu '+cpM(M.recuE)
+      +(M.n>1?' · une seule ligne, '+cpM(M.parts[0].recuE)+(p.rep==='global'?' environ':'')+' par compte':''):'Montant à saisir')+'</span><em class="in">+'+cpM(M.recuE)+'</em>';
 }
 function cpaPChamp(k,v,redessiner){
   var p=CPA.p; p[k]=v;
@@ -41107,7 +41172,20 @@ function cpaPAjouter(){
   var p=CPA.p, M=cpaPMontants(), F=cpaFirmeDe(p.firme), S=cpaSplit(p);
   if(!(M.recuE>0)){cpaToast('Saisis le montant demandé ou reçu');return}
   var firme=F?F.nom:String(p.firme||'').trim(), note=String(p.note||'').trim();
-  var grp=M.n>1?'payout de '+M.n+' comptes'+(p.rep==='global'?' (montant global '+cpM(M.recuE)+')':''):'';
+  // Plusieurs comptes : un seul payout groupé (une ligne en comptabilité) ; chaque compte
+  // en reçoit sa part à l'enregistrement (cptaLigneVersCompte).
+  if(M.n>1){
+    var noms=M.parts.map(function(x){return String(x.nom||'').trim()}).filter(Boolean);
+    var G=cpaPGroupeDe(firme,noms), nomG=G?G.nom:noms.length+' comptes';
+    var brutT=cpaCent(M.parts.reduce(function(a,x){return a+(x.brut>0?x.brut:0)},0));
+    cpaPousser({kind:'pay',date:p.date||todayISO(),firme:firme,libelle:'Payout groupé · '+nomG,
+      qte:1,pu:M.recuE,brut:brutT,split:S.force&&!(brutT>0)?S.v:0,compte:nomG,comptes:noms,groupe:G?G.id:'',note:note,source:'Saisie rapide'});
+    p.brut='';p.recu='';p.note='';
+    cpaGauche();
+    cpaToast('Payout groupé ajouté au lot · '+noms.length+' comptes');
+    return;
+  }
+  var grp='';
   M.parts.forEach(function(x){
     // Le demandé n'est gardé que s'il a été saisi ; un profit split choisi à la main suit la ligne
     // (le registre recalcule alors le demandé depuis le reçu).
@@ -41273,7 +41351,7 @@ function cpaLigneHTML(g){
   var date=g.date?new Date(g.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Sans date';
   var meta=[date];
   if(g.dates)meta.push('chaque mois · '+m+' mois');
-  if(g.compte)meta.push(g.compte);
+  if(g.compte)meta.push(g.compte+(g.comptes&&g.comptes.length>1&&g.compte.indexOf(' comptes')<0?' ('+g.comptes.length+' comptes)':''));
   if(g.kind==='pay'&&g.brut>0)meta.push('demandé '+cpM(g.brut));
   if(g.kind==='pay'&&!(g.brut>0)&&g.split>0)meta.push('split '+g.split+' %');
   if(g.source)meta.push(g.source);
@@ -41309,6 +41387,8 @@ function cpaModifier(id,k,v){
   if(k==='pu'||k==='brut')v=Math.round((parseFloat(String(v).replace(',','.'))||0)*100)/100;
   if(k==='firme'){var F=cpaFirmeDe(v);if(F)v=F.nom}
   g[k]=v;
+  // Un autre compte saisi : le payout groupé redevient celui d'un seul compte.
+  if(k==='compte'&&g.comptes){delete g.comptes;delete g.groupe}
   if(k==='kind'&&v==='pay')g.qte=1;
   if(k==='date'&&g.dates)g.dates=null;
   if(g.manque&&g.pu>0&&g.firme&&g.date)g.manque='';
@@ -41335,6 +41415,7 @@ async function cpaEnregistrer(){
         var row={id:uid(),date:d,propfirm:g.firme||'',account:g.compte||'',amount:g.pu*g.qte,comment:com,recuSaisi:true};
         if(Number(g.brut)>0)row.brut=Number(g.brut);
         else if(Number(g.split)>0)row.split=Number(g.split);
+        if(Array.isArray(g.comptes)&&g.comptes.length>1){row.comptes=g.comptes.slice();if(g.groupe)row.groupe=g.groupe}
         A.payouts.push(row); nPay++; tot+=row.amount;
         try{if(typeof cptaBrutAuto==='function')cptaBrutAuto(data,row);if(typeof cptaLigneVersCompte==='function')cptaLigneVersCompte(data,row,true)}catch(_){}
       }else{
