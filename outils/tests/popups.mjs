@@ -1,0 +1,62 @@
+// Toutes les fenêtres de l'app sont celles de la maison : alerte, confirmation,
+// question avec champ. Aucune boîte du navigateur, et chaque action attend la réponse.
+//   node popups.mjs [1440 900]
+import {ouvrir,empireGros,S} from './base.mjs';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
+const {p,errs,fin}=await ouvrir(8421,W,H,false);
+const natives=[];p.on('dialog',d=>{natives.push(d.type()+': '+d.message().slice(0,50));d.dismiss()});
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+await empireGros(p);
+await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d}});
+const ouverte=()=>p.evaluate(()=>{const o=document.querySelector('.jda-ov');return o?{cls:o.className,t:o.querySelector('.jda-t').textContent,ok:o.querySelector('.jda-ok').textContent,non:!!o.querySelector('.jda-non'),champ:!!o.querySelector('.jda-in'),focus:document.activeElement.className}:null});
+const attendre=async()=>{await p.waitForSelector('.jda-ov:not(.sort)');await p.waitForTimeout(80)};
+const ferme=async()=>{await p.waitForFunction(()=>!document.querySelector('.jda-ov'));};
+// Le code source n'appelle plus confirm ni prompt (hors Before 30 et import Notion, à Hichem)
+const src=await p.evaluate(async()=>{const t=await (await fetch(location.href)).text();
+  return (t.match(/(^|[^.\w])(confirm|prompt)\(/gm)||[]).length});
+ok(src<=2,'confirm()/prompt() restants dans la page : '+src+' (Before 30 et Notion seulement)');
+
+const nom=await p.evaluate(()=>{const A=getUserData().accounts;return Object.keys(A).find(k=>A[k].phase==='challenge'&&(A[k].state||'active')==='active')});
+// Cramer : annuler ne change rien
+await p.evaluate(n=>{markAccountBlown(n)},nom);await attendre();
+let o=await ouverte();
+ok(o&&/err/.test(o.cls)&&o.champ&&o.non&&/Marquer cramé/.test(o.ok),'cramer : une seule fenêtre maison, rouge, avec la raison ('+(o&&o.t)+')');
+await p.waitForTimeout(400);await p.screenshot({path:S+'shots/popups_cramer_'+W+'.png'});
+await p.keyboard.press('Escape');await ferme();
+ok(await p.evaluate(n=>getUserData().accounts[n].state!=='blown',nom),'Échap : le compte n’est pas cramé');
+// Cramer pour de bon, avec la raison
+await p.evaluate(n=>{markAccountBlown(n)},nom);await attendre();
+await p.fill('.jda-in','Revenge trading après le CPI');await p.click('.jda-ok');await ferme();await p.waitForTimeout(200);
+const b=await p.evaluate(n=>{const a=getUserData().accounts[n];return [a.state,a.blownReason]},nom);
+ok(b[0]==='blown'&&b[1]==='Revenge trading après le CPI','confirmé : cramé, raison gardée pour le mur des cicatrices');
+// Restaurer : fenêtre dorée, bouton « Restaurer »
+await p.evaluate(n=>{restoreAccount(n)},nom);await attendre();
+o=await ouverte();
+ok(o&&/\bq\b/.test(o.cls)&&o.ok==='Restaurer'&&o.focus==='jda-ok','restaurer : question dorée, le bouton d’action a le focus');
+await p.keyboard.press('Enter');await ferme();await p.waitForTimeout(150);
+ok(await p.evaluate(n=>getUserData().accounts[n].state==='active',nom),'Entrée : le compte est restauré');
+// Suppression définitive : le focus est sur Annuler (Entrée n'efface rien par mégarde)
+await p.evaluate(n=>{deleteAccountPermanently(n)},nom);await attendre();
+o=await ouverte();
+ok(o&&o.focus==='jda-non'&&/définitivement/.test(o.ok),'suppression définitive : le focus est sur « Annuler »');
+await p.waitForTimeout(400);await p.screenshot({path:S+'shots/popups_suppr_'+W+'.png'});
+await p.keyboard.press('Enter');await ferme();
+ok(await p.evaluate(n=>!!getUserData().accounts[n],nom),'Entrée sur Annuler : rien n’est supprimé');
+// Renommer un cycle de Propfirms : champ prérempli, requis
+await p.evaluate(()=>switchView('sim'));await p.waitForTimeout(500);
+const cyc=await p.evaluate(()=>{const d=ensureSimShape(getUserData());return d.cycles.liste[0]});
+await p.evaluate(id=>{simCycleRenommer(id)},cyc.id);await attendre();
+ok(await p.evaluate(v=>document.querySelector('.jda-in').value===v,cyc.nom),'renommer : le nom actuel est dans le champ');
+await p.fill('.jda-in','');await p.click('.jda-ok');await p.waitForTimeout(150);
+ok(await p.evaluate(()=>!!document.querySelector('.jda-in.vide')),'à vide : le champ se signale, la fenêtre reste');
+await p.fill('.jda-in','Cycle d’octobre');await p.keyboard.press('Enter');await ferme();await p.waitForTimeout(300);
+ok(await p.evaluate(id=>ensureSimShape(getUserData()).cycles.liste.find(c=>c.id===id).nom==='Cycle d’octobre',cyc.id),'renommé');
+// File : deux messages à la suite, un à la fois
+await p.evaluate(()=>{jdConfirmer('Supprimer ce truc ?');alert('Après')});await attendre();
+ok((await p.evaluate(()=>document.querySelectorAll('.jda-ov').length))===1,'une fenêtre à la fois');
+await p.click('.jda-non');await p.waitForTimeout(400);
+o=await ouverte();ok(o&&o.t==='Pour info','la suivante arrive ensuite');
+await p.click('.jda-ok');await ferme();
+ok(!natives.length,'aucune fenêtre native ('+natives.join(' ; ')+')');
+ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));
+await fin();

@@ -332,7 +332,12 @@ de verre (icône ronde turquoise / rouge / dorée, titre, texte, bouton d'or « 
 Entrée/Échap ferment), en file d'attente (une à la fois), au-dessus de tout (z-index 5000).
 Ton lu dans un message brut : « ✓ » = c'est fait, « ⚠ » ou un mot d'échec = un souci ;
 un premier paragraphe court devient le titre. Pour un nouveau message, appeler `jdAlerte`
-avec un vrai titre. Injecté par `python3 outils/comparateur/injecte.py`. Test : `csvdepot.mjs`.
+avec un vrai titre. **Confirmations et questions** : `confirm`/`prompt` (bloquants) ne
+s'utilisent plus — `await jdConfirmer({titre, texte, ok, annuler, danger})` → true/false (bouton
+rouge et focus sur « Annuler » si `danger`), `await jdDemander({titre, texte, etiquette, valeur, ph,
+long, max, requis, ok, danger})` → texte ou null ; la fonction appelante devient `async`. Cramer un
+compte = une seule fenêtre (confirmation + raison du mur des cicatrices). Seuls restent natifs ceux
+de Before 30 et de l'import Notion (espace de Hichem, non modifié). Test : `popups.mjs` (et 390 844). Injecté par `python3 outils/comparateur/injecte.py`. Test : `csvdepot.mjs`.
 **CSV Tradovate déposé** : sur la zone de capture d'une séance, il va au carnet de cette
 séance (`shotFichier` → `tvFichier(l,i,null,true)` : une séance datée d'un autre jour garde
 sa date, le relevé va à la sienne) ; ailleurs sur la fiche, au carnet (`tvEstCsv`, dépôt
@@ -611,6 +616,7 @@ node kal.mjs              # calendrier : P&L par jour, semaines, portée, couche
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
+node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
