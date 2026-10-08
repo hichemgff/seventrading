@@ -54,7 +54,7 @@ ok(r.ligne[0]===1000&&r.ligne[1]===900,'payout du compte → ligne demandé 1000
 ok(r.recuGarde===871&&r.compteGarde===1000,'reçu saisi gardé, le compte garde le demandé');
 ok(r.chg===true&&r.ratt>0&&r.chg2===false,'rattrapage au chargement, une seule fois');
 ok(r.vieux[1]&&r.vieux[0]>0,'ancienne ligne : demandé rempli au chargement');
-await p.evaluate(()=>switchView('compta-global'));await p.waitForTimeout(800);
+await p.evaluate(()=>{switchView('compta-global');cpOnglet('g','pay')});await p.waitForTimeout(800);
 await p.evaluate(()=>document.getElementById('tbl-payouts').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
 await p.locator('#tbl-payouts').screenshot({path:S+'shots/payreg.png'});
 console.log('en-têtes :',await p.evaluate(()=>[...document.querySelectorAll('#tbl-payouts th')].map(t=>t.textContent).join(' | ')));

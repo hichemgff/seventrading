@@ -11101,6 +11101,233 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   .au-v-dd em i{animation:none!important;width:61%}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
+/* ══════════════════════════════════════════════════════════════════
+   COMPTABILITÉ — la page refaite (outils/compta/compta.js)
+   Verre liquide de la maison (--lg-*), or pour l'accent, le couple
+   turquoise / rouge des graphiques (lisible en daltonisme) pour l'argent
+   qui entre et qui sort.
+   ══════════════════════════════════════════════════════════════════ */
+.cp{--cp-in:#14B8A6;--cp-in-2:#0D9488;--cp-out:#E5484D;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;
+  --cp-verre:var(--lg-teinte,rgba(15,15,17,.66));--cp-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  --cp-filet:var(--lg-filet,rgba(255,255,255,.09));--cp-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12));
+  --cp-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  --cp-txt:#EDEDED;--cp-mute:rgba(237,237,237,.56);--cp-mute2:rgba(237,237,237,.38);
+  font-variant-numeric:tabular-nums;color:var(--cp-txt)}
+.cp *{box-sizing:border-box}
+.cp svg{flex:0 0 auto}
+
+/* ─── En-tête ─── */
+.cp-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 22px}
+.cp-sur{font-size:12px;font-weight:500;color:var(--cp-or);letter-spacing:.02em;margin-bottom:6px}
+.cp-titre{margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:#fff}
+.cp-sous{margin:6px 0 0;font-size:13px;color:var(--cp-mute)}
+.cp-tete-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cp-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;cursor:pointer;
+  font:500 13px/1 inherit;font-family:inherit;color:var(--cp-txt);white-space:nowrap;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.cp-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);transform:translateY(-1px)}
+.cp-btn:active{transform:translateY(0) scale(.98)}
+.cp .cp-btn.cp-or{color:#1a1204!important;border-color:rgba(243,220,138,.6);
+  background:linear-gradient(180deg,#F6E3A1,#E0B84A 55%,#C99A2E);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -8px rgba(212,175,55,.6)}
+.cp-btn.cp-or:hover{background:linear-gradient(180deg,#FBEBB5,#E8C35A 55%,#D1A436);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -10px rgba(212,175,55,.75)}
+.cp-btn.sm{height:34px;padding:0 13px;font-size:12.5px}
+.cp-btn:focus-visible,.cp-rail button:focus-visible,.cp-f:focus-visible,.cp-mo:focus-visible,.cp-seg button:focus-visible{outline:2px solid var(--cp-or);outline-offset:2px}
+
+.cp-rail{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.cp-rail button{height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--cp-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;transition:color .2s,background .2s}
+.cp-rail button:hover{color:#fff}
+.cp-rail button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
+.cp-nav{display:inline-flex;align-items:center;gap:6px}
+.cp-rond{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;color:var(--cp-txt);
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s}
+.cp-rond svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cp-rond:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.cp-auj{height:38px;padding:0 15px;border-radius:999px;cursor:pointer;font:500 13px/1 inherit;font-family:inherit;color:var(--cp-mute);
+  background:transparent;border:1px solid rgba(255,255,255,.1)}
+.cp-auj:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.cp-auj.on{color:var(--cp-or-l);border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.08)}
+
+/* ─── Le rail des mois ─── */
+.cp-mois{margin:0 0 22px;padding:12px 10px 8px;border-radius:20px;background-color:var(--cp-verre);background-image:var(--cp-voile);
+  border:1px solid var(--cp-filet);box-shadow:var(--cp-arete),var(--cp-ombre)}
+.cp-mois-r{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;padding:2px}
+.cp-mois-r::-webkit-scrollbar{display:none}
+.cp-mo{flex:1 0 54px;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 4px 6px;border-radius:14px;cursor:pointer;
+  background:transparent;border:1px solid transparent;color:var(--cp-mute);font-family:inherit;transition:background .2s,border-color .2s,color .2s}
+.cp-mo:hover{background:rgba(255,255,255,.045);color:#fff}
+.cp-mo-g{width:14px;height:34px;display:flex;align-items:flex-end;justify-content:center}
+.cp-mo-g.bas{height:22px;align-items:flex-start;border-top:1px solid rgba(255,255,255,.12)}
+.cp-mo-g i{display:block;width:100%;min-height:0;border-radius:4px 4px 1px 1px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.cp-mo-g.bas i{border-radius:1px 1px 4px 4px}
+.cp-mo-g i.in{background:linear-gradient(180deg,var(--cp-in),var(--cp-in-2))}
+.cp-mo-g i.out{background:linear-gradient(180deg,#c43c41,var(--cp-out))}
+.cp-mo-l{margin-top:6px;font-size:12px;font-weight:500;text-transform:capitalize}
+.cp-mo-y{font-size:10px;color:var(--cp-mute2);line-height:1.3}
+.cp-mo.auj .cp-mo-l::after{content:'';display:block;width:4px;height:4px;margin:3px auto 0;border-radius:50%;background:var(--cp-or)}
+.cp-mo.on{color:#fff;background:rgba(212,175,55,.09);border-color:rgba(212,175,55,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 22px -10px rgba(212,175,55,.6)}
+.cp-mo.on .cp-mo-l{color:var(--cp-or-l)}
+
+/* ─── Le bilan et les tuiles ─── */
+.cp-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin:0 0 18px}
+.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-bienvenue,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
+  border:1px solid var(--cp-filet);box-shadow:var(--cp-arete),var(--cp-ombre)}
+.cp-bilan{position:relative;overflow:hidden;border-radius:24px;padding:24px 26px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cp-bilan::before{content:'';position:absolute;inset:-40% -20% auto auto;width:70%;height:120%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(20,184,166,.16),transparent 70%);filter:blur(10px)}
+.cp-bilan.neg::before{background:radial-gradient(closest-side,rgba(229,72,77,.16),transparent 70%)}
+.cp-bilan>*{position:relative}
+.cp-lab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:500;color:var(--cp-mute)}
+.cp-cmp{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.cp-cmp small{font-weight:500;opacity:.75;font-size:11px}
+.cp-cmp.ok{color:#5eead4;background:rgba(20,184,166,.12);box-shadow:inset 0 0 0 1px rgba(20,184,166,.25)}
+.cp-cmp.ko{color:#ff9b9e;background:rgba(229,72,77,.12);box-shadow:inset 0 0 0 1px rgba(229,72,77,.25)}
+.cp-net{font-size:54px;line-height:1;font-weight:600;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.cp-bilan.pos .cp-net{background:linear-gradient(180deg,#fff 10%,#99f6e4 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cp-bilan.neg .cp-net{background:linear-gradient(180deg,#fff 10%,#ffb3b5 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cp-roi{font-size:13.5px;color:var(--cp-mute)}
+.cp-roi b{color:var(--cp-or-l);font-weight:600}
+.cp-bal{display:grid;gap:8px;margin-top:6px}
+.cp-bal-l{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px;font-size:12.5px}
+.cp-bal-l>span{color:var(--cp-mute)}
+.cp-bal-l>b{font-weight:600;min-width:74px;text-align:right;color:#99f6e4}
+.cp-bal-l+.cp-bal-l>b{color:#ffb3b5}
+.cp-bal-t{height:10px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden}
+.cp-bal-t i{display:block;height:100%;border-radius:999px;animation:cp-pousse .9s cubic-bezier(.2,.8,.2,1) both}
+.cp-bal-t i.in,.cp-f-b i.in{background:linear-gradient(90deg,var(--cp-in-2),var(--cp-in));box-shadow:0 0 12px -2px rgba(20,184,166,.55)}
+.cp-bal-t i.out,.cp-f-b i.out{background:linear-gradient(90deg,#b8353a,var(--cp-out));box-shadow:0 0 12px -2px rgba(229,72,77,.45)}
+@keyframes cp-pousse{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.cp-etat{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:500;
+  color:var(--cp-mute);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);margin-top:4px}
+.cp-etat::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.cp-etat.ok{color:#5eead4;background:rgba(20,184,166,.1);box-shadow:inset 0 0 0 1px rgba(20,184,166,.24)}
+.cp-etat.ko{color:#ffb0b3;background:rgba(229,72,77,.1);box-shadow:inset 0 0 0 1px rgba(229,72,77,.24)}
+.cp-courbe-w{margin-top:auto;padding-top:8px}
+.cp-courbe-w>span{display:block;font-size:11px;color:var(--cp-mute2);margin-bottom:2px}
+.cp-courbe{display:block;width:100%;height:auto;max-height:78px}
+.cp-courbe-l{fill:none;stroke:var(--cp-or);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(212,175,55,.45))}
+.cp-courbe-z{stroke:rgba(255,255,255,.12);stroke-width:1;stroke-dasharray:3 4}
+
+.cp-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.cp-tu{position:relative;overflow:hidden;border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform .25s,box-shadow .25s}
+.cp-tu:hover{transform:translateY(-2px)}
+.cp-tu-h{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500;color:var(--cp-mute)}
+.cp-tu-i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.cp-tu-i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-tu.in .cp-tu-i{color:var(--cp-in);background:rgba(20,184,166,.12)}
+.cp-tu.out .cp-tu-i{color:var(--cp-out);background:rgba(229,72,77,.12)}
+.cp-tu.reu .cp-tu-i,.cp-tu.part .cp-tu-i{color:var(--cp-or);background:rgba(212,175,55,.12)}
+.cp-tu-v{font-size:28px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#fff;margin-top:6px;white-space:nowrap}
+.cp-tu.in .cp-tu-v{color:#99f6e4}
+.cp-tu.out .cp-tu-v{color:#ffb3b5}
+.cp-tu-s{font-size:12px;color:var(--cp-mute);line-height:1.4}
+.cp-reu{display:flex;align-items:center;gap:14px;margin-top:6px}
+.cp-reu-a{position:relative;width:64px;height:64px;flex:0 0 auto}
+.cp-reu-a b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:600;color:#fff}
+.cp-anneau{width:100%;height:100%;transform:rotate(0deg)}
+.cp-anneau circle{fill:none;stroke-width:3.6}
+.cp-anneau .f{stroke:rgba(255,255,255,.08)}
+.cp-anneau .v{stroke:var(--cp-or);stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(212,175,55,.5))}
+.cp-reu-t{display:grid;gap:5px;font-size:12px;color:var(--cp-mute);min-width:0}
+.cp-reu-t b{color:#fff;font-weight:600}
+.cp-split{height:6px;border-radius:999px;margin-top:auto;background:linear-gradient(90deg,rgba(212,175,55,.75),rgba(212,175,55,.45));overflow:hidden}
+.cp-split i{display:block;height:100%;background:linear-gradient(90deg,var(--cp-in-2),var(--cp-in));border-radius:999px 0 0 999px}
+
+/* ─── Sections ─── */
+.cp-graphe{border-radius:24px!important;margin-bottom:18px!important}
+.cp-st{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.cp-st h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.cp-st>span{font-size:12.5px;color:var(--cp-mute2)}
+.cp-sec{margin:28px 0 22px}
+.cp-firmes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cp-f{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:9px;padding:16px 16px 14px;border-radius:20px;min-width:0;
+  background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete),var(--cp-ombre);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.cp-f:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16)}
+.cp-f.on{border-color:rgba(212,175,55,.55);box-shadow:var(--cp-arete),0 0 0 1px rgba(212,175,55,.3),0 0 34px -12px rgba(212,175,55,.6)}
+.cp-f-h{display:flex;align-items:center;gap:10px;min-width:0}
+.cp-f-h .jd-flogo{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.06)}
+.cp-f-h .jd-flogo img{padding:4px}
+.cp-f-h b{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-f-n{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.cp-f.pos .cp-f-n{color:#5eead4}
+.cp-f.neg .cp-f-n{color:#ff9b9e}
+.cp-f-b{display:block;height:7px;border-radius:999px;background:rgba(255,255,255,.05);overflow:hidden}
+.cp-f-b i{display:block;height:100%;border-radius:999px;animation:cp-pousse .9s cubic-bezier(.2,.8,.2,1) both}
+.cp-f-m{display:flex;justify-content:space-between;gap:8px;font-size:11.5px}
+.cp-f-m .in{color:#5eead4}.cp-f-m .out{color:#ff9b9e}
+.cp-f-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.cp-f-p span{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;color:var(--cp-mute);background:rgba(255,255,255,.05)}
+.cp-f-p span.cp-x{color:var(--cp-or-l);background:rgba(212,175,55,.1);font-weight:600}
+.cp-vide{border-radius:20px;padding:26px;text-align:center;font-size:13px;color:var(--cp-mute)}
+.cp-bienvenue{border-radius:20px;padding:18px 22px;margin:0 0 18px;display:grid;gap:4px;font-size:13px;color:var(--cp-mute);border-color:rgba(212,175,55,.3)}
+.cp-bienvenue b{color:var(--cp-or-l);font-size:15px}
+
+/* ─── Le journal ─── */
+.cp-journal{border-radius:24px;padding:20px 0 6px;margin:0 0 30px;overflow:hidden}
+.cp-j-tete{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cp-j-tete .cp-st{margin:0}
+.cp-j-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cp-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.cp-seg button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 14px;border-radius:999px;border:0;background:transparent;
+  color:var(--cp-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;transition:color .2s,background .2s}
+.cp-seg button em{font-style:normal;font-size:11px;min-width:20px;height:18px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.07)}
+.cp-seg button:hover{color:#fff}
+.cp-seg button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
+.cp-seg button.dep.on em{background:rgba(229,72,77,.2);color:#ffb3b5}
+.cp-seg button.pay.on em{background:rgba(20,184,166,.2);color:#99f6e4}
+.cp-q{position:relative;display:inline-flex;align-items:center}
+.cp-q svg{position:absolute;left:12px;width:15px;height:15px;fill:none;stroke:var(--cp-mute2);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0 34px!important;border-radius:999px!important;font:400 12.5px/1 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.25)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)!important;outline:0}
+.cp .cp-q input:focus{border-color:rgba(212,175,55,.5)!important;box-shadow:0 0 0 3px rgba(212,175,55,.12)!important}
+.cp .cp-q input::-webkit-search-cancel-button{display:none}
+.cp-puce{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 10px;border-radius:999px;cursor:pointer;font:500 12.5px/1 inherit;font-family:inherit;
+  color:var(--cp-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.4)}
+.cp-puce span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(212,175,55,.18);font-size:14px;line-height:1}
+.cp-puce:hover span{background:rgba(212,175,55,.32)}
+.cp-journal .import-bar{margin:12px 20px 0}
+.cp-journal .ledger-scroll{padding:0 6px}
+.cp-tbl{width:100%}
+.cp-tbl tr.cp-ml td{padding:16px 14px 8px!important;border-bottom:0!important;background:transparent!important}
+.cp-tbl tr.cp-ml b{font-size:13px;font-weight:600;color:#fff;margin-right:10px}
+.cp-tbl tr.cp-ml span{font-size:11.5px;color:var(--cp-mute2)}
+.cp-tbl tbody tr:not(.cp-ml){transition:background .2s}
+.cp-tbl tbody tr:not(.cp-ml):hover{background:rgba(255,255,255,.025)}
+.cp-tbl tr.cp-neuf{animation:cp-neuf 1.6s ease-out}
+@keyframes cp-neuf{0%{background:rgba(212,175,55,.16)}100%{background:transparent}}
+.cp-j-pied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 20px 12px;font-size:12px;color:var(--cp-mute2)}
+
+/* ─── Mobile ─── */
+@media (max-width:1100px){
+  .cp-hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .cp-titre{font-size:25px}
+  .cp-tete{align-items:flex-start}
+  .cp-tete-a{width:100%}
+  .cp-tete-a .cp-rail{width:100%;overflow-x:auto;scrollbar-width:none}
+  .cp-tete-a .cp-rail button{flex:1 0 auto}
+  .cp-tete-a>.cp-btn{flex:1 1 0;justify-content:center}
+  .cp-nav{width:100%}.cp-nav .cp-auj{flex:1}
+  .cp-bilan{padding:20px 18px 16px;border-radius:20px}
+  .cp-net{font-size:42px}
+  .cp-tuiles{gap:10px}
+  .cp-tu{padding:14px 14px 12px;border-radius:18px}
+  .cp-tu-v{font-size:21px}
+  .cp-reu{flex-direction:column;align-items:flex-start;gap:8px}
+  .cp-reu-a{width:54px;height:54px}
+  .cp-firmes{grid-template-columns:minmax(0,1fr)}
+  .cp-j-tete{padding:0 14px 14px}
+  .cp-j-outils{width:100%}
+  .cp-q{flex:1 1 100%}
+  .cp .cp-q input,html.v2 .cp .cp-q input{width:100%}
+  .cp-seg{flex:1 1 auto}.cp-seg button{flex:1;justify-content:center}
+  .cp-mo{flex:0 0 52px}
+}
+html.v2-calme .cp *,html.v2-calme .cp *::before{animation:none!important;transition:none!important}
 </style>
 <!--/CPF-->
 </head>
@@ -11347,10 +11574,10 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Comptabilité</div>
   <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
-    <span class="nav-item-icon">▤</span> Comptabilité Global
+    <span class="nav-item-icon">▤</span> Vue globale
   </div>
   <div class="nav-item" data-view="compta-mensuel" onclick="switchView('compta-mensuel')">
-    <span class="nav-item-icon">▦</span> Mensuel <span class="nav-badge" id="nav-month">—</span>
+    <span class="nav-item-icon">▦</span> Mois par mois <span class="nav-badge" id="nav-month">—</span>
   </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Payout</div>
@@ -11793,106 +12020,12 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 </div>
 
 <div class="view" id="view-compta-global">
-  <div class="container">
-    <div class="section-title">Comptabilité Global — Toutes Périodes</div>
-    <div class="metrics-grid">
-      <div class="metric-card"><div class="metric-label">Payout Encaissé</div><div class="metric-value green" id="g-payout">$0</div><div class="metric-sub" id="g-payout-sub">0 versements</div></div>
-      <div class="metric-card"><div class="metric-label">Dépenses Totales</div><div class="metric-value" style="color:var(--red)" id="g-dep">$0</div><div class="metric-sub" id="g-dep-sub">0 comptes achetés</div></div>
-      <div class="metric-card"><div class="metric-label">Balance Nette</div><div class="metric-value gold" id="g-net">$0</div><div class="metric-sub" id="g-net-sub">Payout − dépenses</div></div>
-      <div class="metric-card"><div class="metric-label">Seuil de Rentabilité</div><div class="metric-value" id="g-be">—</div><div class="metric-sub" id="g-be-sub">Reste à encaisser</div></div>
-    </div>
-
-    <div class="chart-card"><div id="g-chart"></div></div>
-
-    <div class="section-title">Registres — Saisie</div>
-    <div class="import-bar" id="import-bar"></div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name red">Historique Dépenses</span>
-        <span class="ledger-count" id="dep-count">0</span>
-        <button class="ledger-btn" onclick="addExpense()">+ Ligne</button>
-      </div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-expenses"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name green">Historique Payout</span>
-        <span class="ledger-count" id="pay-count">0</span>
-        <button class="ledger-btn" onclick="addPayout()">+ Ligne</button>
-      </div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-payouts"></table></div>
-    </div>
-
-    <div class="section-title">Synthèse par Prop Firm</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name red">Dépenses Global</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-dep-global"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name green">Payout Global</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-pay-global"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name gold">Total</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-total-global"></table></div>
-    </div>
-  </div>
+  <div class="container"><div class="cp" id="cp-g"></div></div>
 </div>
 
 <!-- ═══ VIEW · MENSUEL ═══ -->
 <div class="view" id="view-compta-mensuel">
-  <div class="container">
-    <div class="section-title">Comptabilité Mensuelle</div>
-    <div class="month-bar" id="month-bar"></div>
-    <div class="metrics-grid">
-      <div class="metric-card"><div class="metric-label">Payout du Mois</div><div class="metric-value green" id="m-payout">$0</div><div class="metric-sub" id="m-payout-sub">0 versements</div></div>
-      <div class="metric-card"><div class="metric-label">Dépenses du Mois</div><div class="metric-value" style="color:var(--red)" id="m-dep">$0</div><div class="metric-sub" id="m-dep-sub">0 comptes</div></div>
-      <div class="metric-card"><div class="metric-label">Total du Mois</div><div class="metric-value gold" id="m-net">$0</div><div class="metric-sub">Payout − dépenses</div></div>
-      <div class="metric-card"><div class="metric-label">Réussite Éval</div><div class="metric-value" id="m-rate">—</div><div class="metric-sub" id="m-rate-sub">Comptes validés</div></div>
-    </div>
-    <div class="section-title">Flux du Mois</div>
-    <div class="chart-card"><div id="m-chart"></div></div>
-
-    <div class="section-title">Registres du Mois — Saisie</div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name red">Dépenses</span>
-        <span class="ledger-count" id="m-dep-count">0</span>
-        <button class="ledger-btn" onclick="addExpense()">+ Ligne</button>
-      </div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-expenses"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head">
-        <span class="ledger-name green">Payouts</span>
-        <span class="ledger-count" id="m-pay-count">0</span>
-        <button class="ledger-btn" onclick="addPayout()">+ Ligne</button>
-      </div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-payouts"></table></div>
-    </div>
-
-    <div class="section-title">Synthèse du Mois</div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name red">Dépenses par Prop Firm</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-dep"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">% Réussite Éval</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-eval"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name">% Réussite Payout</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-rate"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name green">Payout par Prop Firm</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-pay-firm"></table></div>
-    </div>
-    <div class="ledger">
-      <div class="ledger-head"><span class="ledger-name gold">Total</span></div>
-      <div class="ledger-scroll"><table class="tbl" id="tbl-m-total"></table></div>
-    </div>
-  </div>
+  <div class="container"><div class="cp" id="cp-m"></div></div>
 </div>
 
 <!-- ═══ VIEW · COFFRE-FORT PAYOUT ═══ -->
@@ -21910,8 +22043,8 @@ function switchView(view){
   else if(view==='goals')renderGoals();
   else if(view==='stats')renderStats();
   else if(view==='calendar')renderCalendar();
-  else if(view==='compta-global')renderGlobal();
-  else if(view==='compta-mensuel')renderMonthly();
+  else if(view==='compta-global'){window.cpEntree=1;renderGlobal()}
+  else if(view==='compta-mensuel'){window.cpEntree=1;renderMonthly()}
   else if(view==='payout')renderVault();
   else if(view==='sim'){renderSim();if(typeof cpfCharger==='function')cpfCharger()}
   else if(view==='comparateur')renderComparateur();
@@ -22120,10 +22253,28 @@ const pct=(n,d)=>d>0?Math.round(n/d*100):0;
 
 /* Les deux registres sont identiques dans la vue globale et la vue
    mensuelle : une seule fabrique, pour que tout reste modifiable partout. */
-function expensesTableHTML(list,total,emptyMsg){
+/* Les lignes d'un registre : du plus récent au plus ancien dans le journal, une
+   ligne de mois (nom, nombre, somme) à chaque changement de mois ; o.limite
+   n'en montre que les premières, le pied compte toujours toute la liste. */
+function registreLignes(list,o,ligne,cols,montant){
+  o=o||{};
+  const vus=o.limite?list.slice(0,o.limite):list;
+  var mois=null,out='';
+  vus.forEach(function(r){
+    const k=monthKey(r.date);
+    if(o.mois&&k!==mois){
+      mois=k;
+      const du=list.filter(function(x){return monthKey(x.date)===k});
+      out+='<tr class="cp-ml"><td colspan="'+cols+'"><b>'+(k?monthLabel(k):'Sans date')+'</b><span>'+du.length+' ligne'+(du.length>1?'s':'')+' · '+money(du.reduce(function(s,x){return s+montant(x)},0))+'</span></td></tr>';
+    }
+    out+=ligne(r);
+  });
+  return out;
+}
+function expensesTableHTML(list,total,emptyMsg,o){
   return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Prix</th><th>Validé</th><th>Payout</th><th>Commentaire</th><th></th></tr></thead>`+
     (list.length===0?emptyTable(8,emptyMsg):
-    `<tbody>${list.map(r=>`<tr>
+    `<tbody>${registreLignes(list,o,r=>`<tr data-id="${r.id}">
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('exp','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('exp','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('exp','${r.id}','account',this.value,this)"/></td>
@@ -22132,13 +22283,13 @@ function expensesTableHTML(list,total,emptyMsg){
       <td style="text-align:center"><input class="chk" type="checkbox" ${r.paidOut?'checked':''} onchange="editRow('exp','${r.id}','paidOut',this.checked,this)"/></td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('exp','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('exp','${r.id}')" data-tip="Supprimer" aria-label="Supprimer">×</button></td>
-    </tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${money(total)}</td><td colspan="4"></td></tr></tfoot>`);
+    </tr>`,8,r=>Number(r.price)||0)}</tbody>
+    <tfoot><tr><td colspan="3">Total · ${list.length} ligne${list.length>1?'s':''}</td><td class="num">${money(total)}</td><td colspan="4"></td></tr></tfoot>`);
 }
 /* Un payout a deux montants : le demandé (ce qui sort du compte) et le reçu (ce
    qui arrive vraiment : après le profit split et les frais). La comptabilité compte
    le reçu ; le compte financé perd le demandé. Les frais = demandé − reçu. */
-function payoutsTableHTML(list,total,emptyMsg){
+function payoutsTableHTML(list,total,emptyMsg,o){
   const data=getUserData()||{};
   const estime=function(r){return data.accounting?cptaBrutEstime(data,r):0};
   // Le total demandé : ce qui sort des comptes (saisi, sinon estimé : « ≈ »).
@@ -22151,7 +22302,7 @@ function payoutsTableHTML(list,total,emptyMsg){
   };
   return `<thead><tr><th>Date</th><th>Prop Firm</th><th>Compte</th><th style="text-align:right">Demandé</th><th style="text-align:right">Reçu</th><th style="text-align:right">Frais</th><th>Commentaire</th><th></th></tr></thead>`+
     (list.length===0?emptyTable(8,emptyMsg):
-    `<tbody>${list.map(r=>{const e=estime(r);return `<tr>
+    `<tbody>${registreLignes(list,o,r=>{const e=estime(r);return `<tr data-id="${r.id}">
       <td><input class="cell-in" type="date" value="${esc(r.date)}" onchange="editRow('pay','${r.id}','date',this.value,this)"/></td>
       <td><span class="jd-fin">${fLogo(r.propfirm,'sm')}<input class="cell-in" list="propfirm-list" value="${esc(r.propfirm)}" placeholder="—" onchange="editRow('pay','${r.id}','propfirm',this.value,this)"/></span></td>
       <td><input class="cell-in" list="account-list" autocomplete="off" value="${esc(r.account)}" placeholder="—" onchange="editRow('pay','${r.id}','account',this.value,this)"/></td>
@@ -22160,82 +22311,19 @@ function payoutsTableHTML(list,total,emptyMsg){
       <td class="num">${frais(r)}</td>
       <td><input class="cell-in" value="${esc(r.comment)}" placeholder="—" onchange="editRow('pay','${r.id}','comment',this.value,this)"/></td>
       <td><button class="row-del" onclick="delRow('pay','${r.id}')" data-tip="Supprimer" aria-label="Supprimer">×</button></td>
-    </tr>`}).join('')}</tbody>
-    <tfoot><tr><td colspan="3">DÉCOMPTE ${list.length}</td><td class="num">${demande>0?(approx?'≈ ':'')+money(demande):''}</td><td class="num pos">${money(total)}</td><td class="num">${demande>0?'−'+money(Math.max(0,demande-list.reduce(function(s,r){return s+(Number(r.brut)>0?Number(r.amount)||0:0)},0))):''}</td><td colspan="2"></td></tr></tfoot>`);
+    </tr>`},8,r=>Number(r.amount)||0)}</tbody>
+    <tfoot><tr><td colspan="3">Total · ${list.length} ligne${list.length>1?'s':''}</td><td class="num">${demande>0?(approx?'≈ ':'')+money(demande):''}</td><td class="num pos">${money(total)}</td><td class="num">${demande>0?'−'+money(Math.max(0,demande-list.reduce(function(s,r){return s+(Number(r.brut)>0?Number(r.amount)||0:0)},0))):''}</td><td colspan="2"></td></tr></tfoot>`);
 }
 
 function emptyTable(cols,msg){return `<tbody><tr><td colspan="${cols}" class="tbl-empty">${msg}</td></tr></tbody>`}
 
 // ─── Global view ───
+/* La page est dessinée par outils/compta/compta.js (cptaVue) : bilan,
+   rentabilité, prop firms, journal. Les registres restent ceux d'ici. */
 function renderGlobal(){
   majListeComptes();
-  const a=acctData();
-  const exp=[...a.expenses].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
-  const pay=[...a.payouts].sort((x,y)=>(x.date||'').localeCompare(y.date||''));
-  const g=aggregate(exp,pay);
-  const net=g.payout-g.spent;
-
-  document.getElementById('g-payout').textContent=money(g.payout);
-  document.getElementById('g-payout-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'');
-  document.getElementById('g-dep').textContent=money(g.spent);
-  document.getElementById('g-dep-sub').textContent=g.count+' compte'+(g.count>1?'s':'')+' acheté'+(g.count>1?'s':'');
-  const netEl=document.getElementById('g-net');
-  netEl.textContent=money(net);
-  netEl.style.color=net>=0?'var(--green)':'var(--red)';
-  document.getElementById('g-be').textContent=net>=0?'ATTEINT':money(-net);
-  document.getElementById('g-be-sub').textContent=net>=0?'Tu es en bénéfice':'Reste à encaisser pour rentabiliser';
-
-  // Registres — memes tableaux que la vue mensuelle
-  document.getElementById('dep-count').textContent=exp.length;
-  document.getElementById('tbl-expenses').innerHTML=
-    expensesTableHTML(exp,g.spent,'Aucune dépense — clique sur « + Ligne »');
-  document.getElementById('pay-count').textContent=pay.length;
-  document.getElementById('tbl-payouts').innerHTML=
-    payoutsTableHTML(pay,g.payout,'Aucun payout — clique sur « + Ligne »');
-
-  renderFirmTables(g,'g');
-  renderChart(exp,pay);
+  if(typeof cptaVue==='function')cptaVue('g');
   renderImportBar();
-}
-
-function renderFirmTables(g,prefix){
-  // Les taux de reussite n'existent que mois par mois : au global ils
-  // melangeraient des mois ou les cases n'ont jamais ete cochees.
-  const ids=prefix==='g'
-    ?{dep:'tbl-dep-global',pay:'tbl-pay-global',tot:'tbl-total-global'}
-    :{dep:'tbl-m-dep',pay:'tbl-m-pay-firm',tot:'tbl-m-total',ev:'tbl-m-eval',rt:'tbl-m-rate'};
-  const R=g.rows;
-
-  document.getElementById(ids.dep).innerHTML=
-    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Nombre de comptes</th><th style="text-align:right">Montant</th></tr></thead>`+
-    (R.length===0?emptyTable(3,'Aucune donnée'):
-    `<tbody>${R.filter(r=>r.count>0).map(r=>`<tr><td>${fNom(r.firm)}</td><td class="num">${r.count}</td><td class="num">${money(r.spent)}</td></tr>`).join('')}</tbody>
-     <tfoot><tr><td>SOMME</td><td class="num">${g.count}</td><td class="num">${money(g.spent)}</td></tr></tfoot>`);
-
-  document.getElementById(ids.pay).innerHTML=
-    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Montant</th></tr></thead>`+
-    (R.length===0?emptyTable(2,'Aucune donnée'):
-    `<tbody>${R.map(r=>`<tr><td>${fNom(r.firm)}</td><td class="num ${r.payout>0?'pos':''}">${money(r.payout)}</td></tr>`).join('')}</tbody>
-     <tfoot><tr><td>SOMME</td><td class="num pos">${money(g.payout)}</td></tr></tfoot>`);
-
-  const net=g.payout-g.spent;
-  document.getElementById(ids.tot).innerHTML=
-    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Total</th></tr></thead>`+
-    (R.length===0?emptyTable(2,'Aucune donnée'):
-    `<tbody>${R.map(r=>{const t=r.payout-r.spent;return `<tr><td><i class="jd-pt ${t>=0?'ok':'ko'}"></i>${fNom(r.firm)}</td><td class="num ${t>=0?'pos':'neg'}">${money(t)}</td></tr>`}).join('')}</tbody>
-     <tfoot><tr><td>SOMME</td><td class="num ${net>=0?'pos':'neg'}">${money(net)}</td></tr></tfoot>`);
-
-  if(ids.ev)document.getElementById(ids.ev).innerHTML=
-    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Comptes</th><th style="text-align:right">Comptes validés</th><th style="text-align:right">% de réussite</th></tr></thead>`+
-    (R.filter(r=>r.count>0).length===0?emptyTable(4,'Aucune donnée'):
-    `<tbody>${R.filter(r=>r.count>0).map(r=>{const p=pct(r.validated,r.count);return `<tr><td>${fNom(r.firm)}</td><td class="num">${r.count}</td><td class="num">${r.validated}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
-     <tfoot><tr><td>SOMME</td><td class="num">${g.count}</td><td class="num">${g.validated}</td><td class="num">${pct(g.validated,g.count)} %</td></tr></tfoot>`);
-
-  if(ids.rt)document.getElementById(ids.rt).innerHTML=
-    `<thead><tr><th>Prop Firm</th><th style="text-align:right">Funded</th><th style="text-align:right">Payout</th><th style="text-align:right">% de réussite</th></tr></thead>`+
-    (R.filter(r=>r.validated>0).length===0?emptyTable(4,'Aucun compte validé'):
-    `<tbody>${R.filter(r=>r.validated>0).map(r=>{const p=pct(r.paidOut,r.validated);return `<tr><td>${fNom(r.firm)}</td><td class="num">${r.validated}</td><td class="num">${r.paidOut}</td><td class="num">${p} %<div class="rate-bar"><div class="rate-fill" style="width:${p}%"></div></div></td></tr>`}).join('')}</tbody>
-     <tfoot><tr><td>SOMME</td><td class="num">${g.validated}</td><td class="num">${g.paidOut}</td><td class="num">${pct(g.paidOut,g.validated)} %</td></tr></tfoot>`);
 }
 
 /* ─── Graphique argent reel ─────────────────────────────────────────
@@ -22646,7 +22734,7 @@ async function addMonth(){
   renderMonthly();
 }
 async function removeMonth(k){
-  if(monthHasRows(k)){alert('Ce mois contient des lignes — supprime-les avant de le retirer.');return}
+  if(monthHasRows(k))return;
   const data=ensureAccountingShape(getUserData());
   data.accounting.months=data.accounting.months.filter(m=>m!==k);
   await saveUserData(data);
@@ -22654,53 +22742,19 @@ async function removeMonth(k){
   renderMonthly();
 }
 function initMonths(){
-  const a=acctData();
-  const set=new Set([...a.expenses,...a.payouts].map(r=>monthKey(r.date)).filter(Boolean));
-  (a.months||[]).forEach(m=>set.add(m));
-  set.add(todayISO().slice(0,7));
-  const months=[...set].sort().reverse();
-  if(!months.includes(currentMonth))currentMonth=months[0];
-  document.getElementById('month-bar').innerHTML=months.map(k=>
-    `<button class="month-btn ${k===currentMonth?'active':''}" onclick="selectMonth('${k}')">${monthLabel(k)}</button>`).join('')
-    +`<button class="month-btn add" onclick="addMonth()" title="Créer le mois suivant">+ Ajouter un mois</button>`
-    +(monthHasRows(currentMonth)?'':`<button class="month-btn del" onclick="removeMonth('${currentMonth}')" title="Retirer ce mois vide">× Retirer ${monthLabel(currentMonth)}</button>`);
+  if(!/^\d{4}-\d{2}$/.test(String(currentMonth)))currentMonth=todayISO().slice(0,7);
   const nm=document.getElementById('nav-month');
   // L'abreviation francaise du mois (« oct. », « févr. »), pas un mot coupe a quatre lettres.
   if(nm){
-    const dm=/^\d{4}-\d{2}/.test(String(currentMonth))?new Date(String(currentMonth).slice(0,7)+'-01T00:00:00'):null;
-    nm.textContent=dm&&!isNaN(dm)?dm.toLocaleDateString('fr-FR',{month:'short'}):monthLabel(currentMonth).split(' ')[0].slice(0,4);
+    const dm=new Date(currentMonth+'-01T00:00:00');
+    nm.textContent=!isNaN(dm)?dm.toLocaleDateString('fr-FR',{month:'short'}):'—';
   }
 }
 function selectMonth(k){currentMonth=k;initMonths();renderMonthly()}
 function renderMonthly(){
   initMonths();
   majListeComptes();
-  const a=acctData();
-  const exp=a.expenses.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
-  const pay=a.payouts.filter(r=>monthKey(r.date)===currentMonth).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
-  const g=aggregate(exp,pay);
-  const net=g.payout-g.spent;
-
-  document.getElementById('m-payout').textContent=money(g.payout);
-  document.getElementById('m-payout-sub').textContent=pay.length+' versement'+(pay.length>1?'s':'');
-  document.getElementById('m-dep').textContent=money(g.spent);
-  document.getElementById('m-dep-sub').textContent=g.count+' compte'+(g.count>1?'s':'');
-  const mn=document.getElementById('m-net');
-  mn.textContent=money(net);
-  mn.style.color=net>=0?'var(--green)':'var(--red)';
-  document.getElementById('m-rate').textContent=g.count?pct(g.validated,g.count)+' %':'—';
-  document.getElementById('m-rate-sub').textContent=g.validated+' / '+g.count+' comptes validés';
-
-  const lbl=monthLabel(currentMonth);
-  document.getElementById('m-dep-count').textContent=exp.length;
-  document.getElementById('tbl-m-expenses').innerHTML=
-    expensesTableHTML(exp,g.spent,'Aucune dépense sur '+lbl+' — clique sur « + Ligne »');
-  document.getElementById('m-pay-count').textContent=pay.length;
-  document.getElementById('tbl-m-payouts').innerHTML=
-    payoutsTableHTML(pay,g.payout,'Aucun payout sur '+lbl+' — clique sur « + Ligne »');
-
-  renderMonthChart(exp,pay);
-  renderFirmTables(g,'m');
+  if(typeof cptaVue==='function')cptaVue('m');
 }
 
 // ─── Payout vault (files in IndexedDB, metadata synced with the account) ───
@@ -38773,6 +38827,472 @@ function auCompter(){
     sc.style.setProperty('--vy',(-12+x*16).toFixed(2)+'deg');sc.style.setProperty('--vx',(8-y*10).toFixed(2)+'deg');
   },{passive:true});
 })();
+/* ══════════════════════════════════════════════════════════════════
+   COMPTABILITÉ — la page refaite (vue globale et mois par mois)
+   Une seule mise en page pour les deux vues : en tête le bilan net et la
+   rentabilité, quatre tuiles (payouts, dépenses, réussite, part des firmes),
+   le graphique des flux, une carte par prop firm (un clic filtre le
+   journal), puis le journal : dépenses ou payouts, du plus récent au plus
+   ancien, rangés par mois, recherche, export CSV. Les lignes restent celles
+   des registres d'index.html (expensesTableHTML, payoutsTableHTML, editRow).
+   Injecté par outils/comparateur/injecte.py.
+   ══════════════════════════════════════════════════════════════════ */
+var CP={
+  g:{per:'tout',ong:'dep',firme:'',q:'',n:25},
+  m:{ong:'dep',firme:'',q:'',n:25}
+};
+(function(){
+  try{
+    var s=JSON.parse(localStorage.getItem('jd-cpta')||'{}');
+    if(s.gper)CP.g.per=String(s.gper);
+    if(s.gong==='pay')CP.g.ong='pay';
+    if(s.mong==='pay')CP.m.ong='pay';
+  }catch(_){}
+})();
+function cpSauver(){
+  try{localStorage.setItem('jd-cpta',JSON.stringify({gper:CP.g.per,gong:CP.g.ong,mong:CP.m.ong}))}catch(_){}
+}
+
+/* Les montants de la page : sans centimes au-delà de 100 $. */
+function cpM(v,signe){
+  var n=Number(v)||0, a=Math.abs(n);
+  var t='$'+a.toLocaleString('en-US',a>=100?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (n<0?'−':(signe&&n>0?'+':''))+t;
+}
+function cpNb(v,d){return (Number(v)||0).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+/* Une dépense d'activation de financé n'est pas un compte acheté. */
+function cpAchat(e){return !/^activation/i.test(String(e.comment||'').trim())}
+function cpCle(nom){var k=typeof firmKey==='function'?firmKey(nom):String(nom||'').toUpperCase();return k||'_'}
+function cpPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function cpMoisCourt(k){
+  var d=new Date(k+'-01T00:00:00');
+  return isNaN(d)?k:d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','');
+}
+
+/* Les lignes de la période affichée. */
+function cpLignes(kind){
+  var a=acctData();
+  var garde;
+  if(kind==='m'){
+    garde=function(r){return monthKey(r.date)===currentMonth};
+  }else{
+    var per=CP.g.per;
+    if(per==='12'){
+      var t=todayISO().slice(0,7), y=+t.slice(0,4), m=+t.slice(5,7)-11;
+      if(m<1){m+=12;y--}
+      var dep=y+'-'+String(m).padStart(2,'0');
+      garde=function(r){var k=monthKey(r.date);return k>=dep&&k<=t};
+    }else if(/^\d{4}$/.test(per)){
+      garde=function(r){return String(r.date||'').slice(0,4)===per};
+    }else garde=function(){return true};
+  }
+  var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')};
+  return {exp:a.expenses.filter(garde).sort(tri), pay:a.payouts.filter(garde).sort(tri)};
+}
+
+/* Ce qu'est devenu le compte d'une ligne d'achat : on le lit sur le compte
+   lui-même quand la ligne le nomme (validé, cramé, en cours, payé), sinon sur
+   les cases « Validé » et « Payout » de la ligne. */
+function cpIndexComptes(data){
+  var A=data.accounts||{}, I={}, enfant={}, payes={};
+  // Un financé nommé par une ligne du registre des payouts a payé.
+  ((data.accounting&&data.accounting.payouts)||[]).forEach(function(r){if(Number(r.amount)>0&&r.account)payes[String(r.account).trim().toLowerCase()]=1});
+  var aPaye=function(n,f){
+    if(!f)return false;
+    if(typeof payoutsTotal==='function'&&payoutsTotal(f.funded)>0)return true;
+    return !!(payes[n.toLowerCase()]||(typeof nomCompte==='function'&&payes[String(nomCompte(f)).toLowerCase()]));
+  };
+  Object.keys(A).forEach(function(n){var a=A[n];if(a&&a.sourceChallengeName)enfant[a.sourceChallengeName]=n});
+  Object.keys(A).forEach(function(n){
+    var a=A[n];if(!a)return;
+    var f=a.phase==='funded'?a:(enfant[n]&&A[enfant[n]]);
+    var o={
+      val:a.state==='passed'||a.phase==='funded'||!!enfant[n],
+      cram:(a.phase||'challenge')!=='funded'&&a.state==='blown'&&!enfant[n],
+      paye:aPaye(a.phase==='funded'?n:(enfant[n]||''),f)
+    };
+    o.cours=!o.val&&!o.cram;
+    I[n.toLowerCase()]=o;
+    var nm=typeof nomCompte==='function'?String(nomCompte(a)).toLowerCase():'';
+    if(nm&&!I[nm])I[nm]=o;
+  });
+  return I;
+}
+function cpIssue(I,e){
+  var o=I[String(e.account||'').trim().toLowerCase()];
+  if(!o)return {val:!!e.validated,paye:!!e.paidOut,cours:false,cram:false};
+  return {val:o.val||!!e.validated,paye:o.paye||!!e.paidOut,cours:o.cours&&!e.validated,cram:o.cram&&!e.validated};
+}
+/* Les chiffres d'une période. */
+function cpStats(exp,pay){
+  var data=getUserData()||{}, I=cpIndexComptes(data);
+  var S={spent:0,payout:0,achats:0,val:0,paid:0,cours:0,cram:0,nPay:pay.length,demande:0,approx:false,firmes:{}};
+  var F=function(nom){
+    var k=cpCle(nom);
+    return S.firmes[k]||(S.firmes[k]={cle:k,nom:String(nom||'').trim(),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
+  };
+  exp.forEach(function(e){
+    var f=F(e.propfirm), v=Number(e.price)||0;
+    S.spent+=v; f.spent+=v;
+    if(cpAchat(e)){
+      var x=cpIssue(I,e);
+      S.achats++;f.achats++;
+      if(x.val){S.val++;f.val++}
+      if(x.paye){S.paid++;f.paid++}
+      if(x.cours){S.cours++;f.cours=(f.cours||0)+1}
+      if(x.cram)S.cram++;
+    }
+  });
+  pay.forEach(function(p){
+    var f=F(p.propfirm), v=Number(p.amount)||0;
+    S.payout+=v; f.payout+=v; f.nPay++;
+    var b=Number(p.brut)||0;
+    if(!(b>0)){b=(data.accounting&&typeof cptaBrutEstime==='function'?cptaBrutEstime(data,p):0)||v;S.approx=true}
+    S.demande+=b;
+  });
+  S.net=S.payout-S.spent;
+  S.frais=Math.max(0,S.demande-S.payout);
+  S.liste=Object.keys(S.firmes).map(function(k){return S.firmes[k]})
+    .sort(function(a,b){return (b.payout-b.spent)-(a.payout-a.spent)||b.spent-a.spent});
+  return S;
+}
+
+/* Le net cumulé, mois par mois (vue globale) ou jour par jour (un mois). */
+function cpCumul(kind,exp,pay){
+  var pts=[];
+  if(kind==='m'){
+    var y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7), nb=new Date(y,m,0).getDate();
+    var auj=todayISO(), fin=currentMonth===auj.slice(0,7)?+auj.slice(8,10):(currentMonth>auj.slice(0,7)?0:nb);
+    var c=0;
+    for(var d=1;d<=fin;d++){
+      var k=currentMonth+'-'+String(d).padStart(2,'0');
+      pay.forEach(function(r){if(r.date===k)c+=Number(r.amount)||0});
+      exp.forEach(function(r){if(r.date===k)c-=Number(r.price)||0});
+      pts.push(c);
+    }
+    return pts;
+  }
+  var cles=[...new Set(exp.concat(pay).map(function(r){return monthKey(r.date)}).filter(Boolean))].sort();
+  if(!cles.length)return pts;
+  var k2=cles[0], c2=0;
+  while(k2<=cles[cles.length-1]){
+    pay.forEach(function(r){if(monthKey(r.date)===k2)c2+=Number(r.amount)||0});
+    exp.forEach(function(r){if(monthKey(r.date)===k2)c2-=Number(r.price)||0});
+    pts.push(c2); k2=nextMonthKey(k2);
+  }
+  return pts;
+}
+function cpCourbe(pts){
+  if(pts.length<2)return '';
+  var W=320,H=64,lo=Math.min(0,...pts),hi=Math.max(0,...pts),sp=(hi-lo)||1;
+  var x=function(i){return 2+(W-4)*i/(pts.length-1)}, y=function(v){return 4+(H-8)*(1-(v-lo)/sp)};
+  var P=pts.map(function(v,i){return [x(i),y(v)]});
+  var d=typeof chLisse==='function'?chLisse(P):'M'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L');
+  var z=y(0), fin=pts[pts.length-1], col=fin>=0?'var(--cp-in)':'var(--cp-out)';
+  return '<svg class="cp-courbe" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+    +'<defs><linearGradient id="cp-cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4AF37" stop-opacity=".32"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient></defs>'
+    +'<line x1="2" x2="'+(W-2)+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'" class="cp-courbe-z"/>'
+    +'<path d="'+d+' L'+x(pts.length-1).toFixed(1)+','+z.toFixed(1)+' L2,'+z.toFixed(1)+' Z" fill="url(#cp-cg)"/>'
+    +'<path d="'+d+'" class="cp-courbe-l"/>'
+    +'<circle cx="'+x(pts.length-1).toFixed(1)+'" cy="'+y(fin).toFixed(1)+'" r="3.5" style="fill:'+col+'"/>'
+    +'</svg>';
+}
+function cpAnneau(p){
+  var v=Math.max(0,Math.min(100,p||0));
+  return '<svg class="cp-anneau" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'
+    +(v>0?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+v.toFixed(2)+' '+(100-v).toFixed(2)+'" stroke-dashoffset="25"/>':'')
+    +'</svg>';
+}
+var CP_ICO={
+  in:'<path d="M12 4v12M6.5 10.5L12 16l5.5-5.5"/><path d="M5 20h14"/>',
+  out:'<path d="M12 16V4M6.5 9.5L12 4l5.5 5.5"/><path d="M5 20h14"/>',
+  cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
+  part:'<path d="M12 3v9l7.8 4.5"/><circle cx="12" cy="12" r="9"/>',
+  q:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  csv:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  g:'<path d="M15 6l-6 6 6 6"/>', d:'<path d="M9 6l6 6-6 6"/>'
+};
+function cpIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(CP_ICO[k]||'')+'</svg>'}
+
+/* ─── La page ─── */
+function cptaVue(kind){
+  var host=document.getElementById(kind==='m'?'cp-m':'cp-g');
+  if(!host)return;
+  var st=CP[kind], L=cpLignes(kind), S=cpStats(L.exp,L.pay);
+  var a=acctData(), vide=!a.expenses.length&&!a.payouts.length;
+  var anime=!!window.cpEntree; window.cpEntree=0;
+
+  // ── En-tête : titre, période, ajouts.
+  var titre, sous, choix='';
+  if(kind==='m'){
+    titre=monthLabel(currentMonth);
+    sous=cpPlur(L.exp.length,'dépense')+' · '+cpPlur(L.pay.length,'payout');
+    choix='<div class="cp-nav" role="group" aria-label="Mois">'
+      +'<button type="button" class="cp-rond" onclick="cpMois(-1)" aria-label="Mois précédent" data-tip="Mois précédent">'+cpIco('g')+'</button>'
+      +'<button type="button" class="cp-auj'+(currentMonth===todayISO().slice(0,7)?' on':'')+'" onclick="selectMonth(todayISO().slice(0,7))">Ce mois-ci</button>'
+      +'<button type="button" class="cp-rond" onclick="cpMois(1)" aria-label="Mois suivant" data-tip="Mois suivant">'+cpIco('d')+'</button></div>';
+  }else{
+    var ans=[...new Set(a.expenses.concat(a.payouts).map(function(r){return String(r.date||'').slice(0,4)}).filter(function(x){return /^\d{4}$/.test(x)}))].sort().reverse();
+    if(st.per!=='tout'&&st.per!=='12'&&ans.indexOf(st.per)<0)st.per='tout';
+    var opts=[['tout','Tout'],['12','12 mois']].concat(ans.map(function(y){return [y,y]}));
+    titre='Vue globale';
+    sous=st.per==='tout'?'Toutes périodes':st.per==='12'?'Les 12 derniers mois':'Année '+st.per;
+    choix='<div class="cp-rail" role="group" aria-label="Période">'+opts.map(function(o){
+      return '<button type="button" class="'+(st.per===o[0]?'on':'')+'" aria-pressed="'+(st.per===o[0])+'" onclick="cpPeriode(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>';
+  }
+  var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
+    +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
+    +'<div class="cp-tete-a">'+choix
+    +'<button type="button" class="cp-btn" onclick="cpAjouter(\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
+    +'<button type="button" class="cp-btn cp-or" onclick="cpAjouter(\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
+
+  // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
+  var rail='';
+  if(kind==='m')rail=cpRailMois();
+
+  // ── Le bilan.
+  var pos=S.net>=0, roi=S.spent>0?S.payout/S.spent:0;
+  var maxB=Math.max(S.payout,S.spent,1);
+  var etat;
+  if(!S.spent&&!S.payout)etat='<span class="cp-etat">Rien sur cette période</span>';
+  else if(pos)etat='<span class="cp-etat ok">'+(S.spent?'Rentable · seuil dépassé de '+cpM(S.net):'Rentable')+'</span>';
+  else etat='<span class="cp-etat ko">Encore '+cpM(-S.net)+' pour rentrer dans tes frais · '+Math.round(S.payout/S.spent*100)+' %</span>';
+  var compare='';
+  if(kind==='m'){
+    var prev=(function(){var y=+currentMonth.slice(0,4),m=+currentMonth.slice(5,7)-1;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')})();
+    var aa=acctData(), np=aa.payouts.filter(function(r){return monthKey(r.date)===prev}).reduce(function(s,r){return s+(Number(r.amount)||0)},0)
+      -aa.expenses.filter(function(r){return monthKey(r.date)===prev}).reduce(function(s,r){return s+(Number(r.price)||0)},0);
+    var dlt=S.net-np;
+    if(np||S.net)compare='<span class="cp-cmp '+(dlt>=0?'ok':'ko')+'">'+(dlt>=0?'▲ ':'▼ ')+cpM(Math.abs(dlt))+' <small>vs '+esc(monthLabel(prev).split(' ')[0].toLowerCase())+'</small></span>';
+  }
+  var courbe=cpCourbe(cpCumul(kind,L.exp,L.pay));
+  var bilan='<div class="cp-bilan '+(pos?'pos':'neg')+'">'
+    +'<div class="cp-lab">Bilan net '+compare+'</div>'
+    +'<div class="cp-net" data-cpv="'+S.net+'" data-signe="1">'+cpM(S.net,true)+'</div>'
+    +'<div class="cp-roi">'+(S.spent>0?'Pour 1 $ investi, <b>'+cpNb(roi,2)+' $</b> encaissés':'Payouts reçus moins dépenses')+'</div>'
+    +'<div class="cp-bal">'
+      +'<div class="cp-bal-l"><span>Encaissé</span><div class="cp-bal-t"><i class="in" style="width:'+(S.payout/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.payout)+'</b></div>'
+      +'<div class="cp-bal-l"><span>Dépensé</span><div class="cp-bal-t"><i class="out" style="width:'+(S.spent/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.spent)+'</b></div>'
+    +'</div>'+etat
+    +(courbe?'<div class="cp-courbe-w"><span>Net cumulé</span>'+courbe+'</div>':'')
+    +'</div>';
+
+  // ── Les tuiles.
+  var fini=S.achats-S.cours, pv=fini>0?Math.round(S.val/fini*100):0, pp=S.val?Math.round(S.paid/S.val*100):0;
+  var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
+  var tuile=function(cls,ico,lab,val,num,sub,extra){
+    return '<div class="cp-tu '+cls+'"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
+      +'<div class="cp-tu-v"'+(num!=null?' data-cpv="'+num+'"':'')+'>'+val+'</div><div class="cp-tu-s">'+sub+'</div>'+(extra||'')+'</div>';
+  };
+  var tuiles='<div class="cp-tuiles">'
+    +tuile('in','in','Payouts reçus',cpM(S.payout),S.payout,S.nPay?cpPlur(S.nPay,'versement')+' · moy. '+cpM(S.payout/S.nPay):'Aucun versement')
+    +tuile('out','out','Dépenses',cpM(S.spent),S.spent,S.achats?cpPlur(S.achats,'compte acheté','comptes achetés')+' · moy. '+cpM(S.spent/Math.max(1,L.exp.length)):(L.exp.length?cpPlur(L.exp.length,'ligne'):'Aucune dépense'))
+    +'<div class="cp-tu reu"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('cible')+'</span>Réussite</div>'
+      +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours)"><div class="cp-reu-a">'+cpAnneau(pv)+'<b>'+(fini>0?pv+' %':'—')+'</b></div>'
+      +'<div class="cp-reu-t"><span><b>'+S.val+'</b> / '+fini+' éval validées</span>'
+      +(S.cours?'<span><b>'+S.cours+'</b> en cours</span>':'')
+      +'<span><b>'+S.paid+'</b> / '+S.val+' financés payés'+(S.val?' · '+pp+' %':'')+'</span></div></div></div>'
+    +'<div class="cp-tu part"'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
+      +'<div class="cp-tu-v">'+(S.approx&&S.frais?'≈ ':'')+cpM(S.frais)+'</div>'
+      +'<div class="cp-tu-s">'+(S.nPay?(pf?pf+' % du demandé · ':'')+'demandé '+cpM(S.demande)+', reçu '+cpM(S.payout):'Profit split et frais de retrait')+'</div>'
+      +(S.demande>0?'<div class="cp-split"><i style="width:'+(100-pf)+'%"></i></div>':'')+'</div>'
+    +'</div>';
+
+  // ── Le graphique.
+  var gid=kind==='m'?'m-chart':'g-chart';
+  var graphe='<section class="chart-card cp-graphe"><div class="cp-st"><h2>'+(kind==='m'?'Jour par jour':'Mois par mois')+'</h2></div><div id="'+gid+'"></div></section>';
+
+  // ── Les prop firms.
+  var maxF=Math.max(1,...S.liste.map(function(f){return Math.max(f.payout,f.spent)}));
+  var firmes=S.liste.length?'<div class="cp-firmes">'+S.liste.map(function(f){
+    var n=f.payout-f.spent, on=st.firme===f.cle, nom=f.nom||'Sans prop firm';
+    return '<button type="button" class="cp-f '+(n>=0?'pos':'neg')+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
+      +'<span class="cp-f-h">'+(fLogo(nom)||'<span class="jd-flogo vide"></span>')+'<b>'+esc(nom)+'</b><span class="cp-f-n">'+cpM(n,true)+'</span></span>'
+      +'<span class="cp-f-b"><i class="in" style="width:'+(f.payout/maxF*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-f-b"><i class="out" style="width:'+(f.spent/maxF*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-f-m"><span class="in">'+cpM(f.payout)+' reçus</span><span class="out">'+cpM(f.spent)+' dépensés</span></span>'
+      +'<span class="cp-f-p">'
+        +(f.achats?'<span>'+cpPlur(f.achats,'compte')+'</span>'+(f.achats-(f.cours||0)>0?'<span>'+Math.round(f.val/(f.achats-(f.cours||0))*100)+' % validés</span>':''):'')
+        +(f.nPay?'<span>'+cpPlur(f.nPay,'payout')+'</span>':'')
+        +(f.spent>0&&f.payout>0?'<span class="cp-x">×'+cpNb(f.payout/f.spent,1)+'</span>':'')
+      +'</span></button>';
+  }).join('')+'</div>'
+    :'<div class="cp-vide">Tes prop firms apparaîtront ici dès la première dépense ou le premier payout.</div>';
+  var secF='<section class="cp-sec"><div class="cp-st"><h2>Par prop firm</h2><span>'+(st.firme?'Le journal ne montre que cette firme · un clic pour tout revoir':'Un clic sur une firme filtre le journal')+'</span></div>'+firmes+'</section>';
+
+  // ── Le journal.
+  var journal='<section class="cp-journal" id="cp-j-'+kind+'">'
+    +'<div class="cp-j-tete"><div class="cp-st"><h2>Journal</h2></div>'
+    +'<div class="cp-j-outils"><div class="cp-seg" role="tablist" data-slot="seg"></div>'
+    +'<label class="cp-q">'+cpIco('q')+'<input type="search" value="'+esc(st.q)+'" placeholder="Rechercher une firme, un compte, une note…" aria-label="Rechercher dans le journal" oninput="cpChercher(\''+kind+'\',this.value)"/></label>'
+    +'<span data-slot="puce"></span>'
+    +'<button type="button" class="cp-btn sm" onclick="cpCsv(\''+kind+'\')" data-tip="Télécharger ce journal (CSV)">'+cpIco('csv')+'CSV</button>'
+    +'<button type="button" class="cp-btn sm cp-or" data-slot="ajout"></button></div></div>'
+    +(kind==='g'?'<div class="import-bar" id="import-bar"></div>':'')
+    +'<div data-slot="corps"></div></section>';
+
+  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue():'')+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
+
+  if(kind==='m')renderMonthChart(L.exp,L.pay);
+  else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
+  cpJournal(kind);
+  if(kind==='m'){var r=host.querySelector('.cp-mo.on');if(r&&r.parentNode)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+r.offsetWidth/2}
+  if(anime)cpCompter(host);
+}
+
+function cpBienvenue(){
+  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Chaque compte acheté depuis « + Ajouter compte » et chaque payout signalé arrivent tout seuls. Tu peux aussi saisir une ligne à la main.</span></div>';
+}
+
+function cpRailMois(){
+  var a=acctData(), auj=todayISO().slice(0,7);
+  var set=new Set(a.expenses.concat(a.payouts).map(function(r){return monthKey(r.date)}).filter(function(k){return /^\d{4}-\d{2}$/.test(k)}));
+  set.add(auj); set.add(currentMonth);
+  var cles=[...set].sort();
+  // Des mois contigus, du premier au dernier : un trou se voit.
+  var tous=[], k=cles[0];
+  while(k<=cles[cles.length-1]&&tous.length<240){tous.push(k);k=nextMonthKey(k)}
+  var v=tous.map(function(m){
+    var p=a.payouts.filter(function(r){return monthKey(r.date)===m}).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+    var d=a.expenses.filter(function(r){return monthKey(r.date)===m}).reduce(function(s,r){return s+(Number(r.price)||0)},0);
+    return {m:m,p:p,d:d};
+  });
+  var mx=Math.max(1,...v.map(function(x){return Math.max(x.p,x.d)}));
+  return '<nav class="cp-mois" aria-label="Choisir un mois"><div class="cp-mois-r">'+v.map(function(x,i){
+    var n=x.p-x.d, an=x.m.slice(5)==='01'||i===0;
+    return '<button type="button" class="cp-mo'+(x.m===currentMonth?' on':'')+(x.m===auj?' auj':'')+'" onclick="selectMonth(\''+x.m+'\')" '
+      +'data-tip="'+esc(monthLabel(x.m))+' · '+(x.p||x.d?esc(cpM(n,true)):'vide')+'" aria-label="'+esc(monthLabel(x.m))+'">'
+      +'<span class="cp-mo-g"><i class="in" style="height:'+(x.p/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-g bas"><i class="out" style="height:'+(x.d/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-l">'+esc(cpMoisCourt(x.m))+'</span>'
+      +'<span class="cp-mo-y">'+(an?x.m.slice(0,4):'&nbsp;')+'</span></button>';
+  }).join('')+'</div></nav>';
+}
+
+/* Le journal seul : la recherche le redessine sans toucher au reste. */
+function cpJournal(kind){
+  var host=document.getElementById('cp-j-'+kind);
+  if(!host)return;
+  var st=CP[kind], L=cpLignes(kind);
+  var q=String(st.q||'').trim().toLowerCase();
+  var filtre=function(r){
+    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
+    if(!q)return true;
+    return [r.propfirm,r.account,r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+  };
+  var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre);
+  var seg=host.querySelector('[data-slot=seg]');
+  seg.innerHTML=[['dep','Dépenses',exp.length],['pay','Payouts',pay.length]].map(function(o){
+    return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\''+kind+'\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
+  }).join('');
+  var puce=host.querySelector('[data-slot=puce]');
+  if(st.firme){
+    var nom=(L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'Sans prop firm';
+    puce.innerHTML='<button type="button" class="cp-puce" onclick="cpFirme(\''+kind+'\',\'\')" data-tip="Retirer le filtre">'+fLogo(nom,'sm')+esc(nom)+'<span aria-hidden="true">×</span></button>';
+  }else puce.innerHTML='';
+  var aj=host.querySelector('[data-slot=ajout]');
+  aj.innerHTML=cpIco('plus')+(st.ong==='pay'?'Payout':'Dépense');
+  aj.setAttribute('onclick',"cpAjouter('"+kind+"','"+st.ong+"')");
+
+  var liste=st.ong==='pay'?pay:exp;
+  var total=liste.reduce(function(s,r){return s+(Number(st.ong==='pay'?r.amount:r.price)||0)},0);
+  var filtreOn=!!(q||st.firme);
+  var vide=filtreOn?'Aucune ligne ne correspond':(st.ong==='pay'?'Aucun payout sur cette période — clique sur « + Payout »':'Aucune dépense sur cette période — clique sur « + Dépense »');
+  var o={mois:kind==='g',limite:st.n};
+  var id=kind==='m'?(st.ong==='pay'?'tbl-m-payouts':'tbl-m-expenses'):(st.ong==='pay'?'tbl-payouts':'tbl-expenses');
+  var tbl=st.ong==='pay'?payoutsTableHTML(liste,total,vide,o):expensesTableHTML(liste,total,vide,o);
+  var reste=liste.length-st.n;
+  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+liste.length+'</span>'
+      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
+      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',0)">Tout afficher</button></div>':'';
+  host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+pied;
+}
+
+/* ─── Les gestes ─── */
+function cpRendre(kind){if(kind==='m')renderMonthly();else renderGlobal()}
+function cpPeriode(p){CP.g.per=p;CP.g.n=25;cpSauver();renderGlobal()}
+function cpMois(d){
+  var y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7)+d;
+  if(m<1){m=12;y--}if(m>12){m=1;y++}
+  selectMonth(y+'-'+String(m).padStart(2,'0'));
+}
+function cpOnglet(kind,o){CP[kind].ong=o;CP[kind].n=25;cpSauver();cpJournal(kind)}
+function cpFirme(kind,cle){
+  var st=CP[kind];
+  st.firme=st.firme===cle?'':cle; st.n=25;
+  cpRendre(kind);
+  if(st.firme){var j=document.getElementById('cp-j-'+kind);if(j)j.scrollIntoView({behavior:document.documentElement.classList.contains('v2-calme')?'auto':'smooth',block:'start'})}
+}
+var cpQT=0;
+function cpChercher(kind,v){
+  CP[kind].q=v; CP[kind].n=25;
+  clearTimeout(cpQT); cpQT=setTimeout(function(){cpJournal(kind)},120);
+}
+function cpPlus(kind,n){CP[kind].n=n?CP[kind].n+n:1e6;cpJournal(kind)}
+function cpAjouter(kind,type){
+  var st=CP[kind];
+  st.ong=type; st.q=''; cpSauver();
+  var nom='';
+  if(st.firme){
+    var L=cpLignes(kind);
+    nom=(L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'';
+  }
+  var row=type==='pay'
+    ?{id:uid(),date:newRowDate(),propfirm:nom,account:'',amount:0,comment:''}
+    :{id:uid(),date:newRowDate(),propfirm:nom,account:'',price:0,validated:false,paidOut:false,comment:''};
+  // Une ligne datée hors de la période choisie disparaîtrait aussitôt : on revient à « Tout ».
+  if(kind==='g'&&CP.g.per!=='tout'&&CP.g.per!=='12'&&String(row.date).slice(0,4)!==CP.g.per)CP.g.per='tout';
+  (type==='pay'?acctData().payouts:acctData().expenses).push(row);
+  persist(); cpRendre(kind);
+  var tr=document.querySelector('#cp-j-'+kind+' tr[data-id="'+row.id+'"]');
+  if(tr){
+    tr.classList.add('cp-neuf');
+    tr.scrollIntoView({behavior:'auto',block:'center'});
+    var champ=tr.querySelector('td:nth-child(2) input')||tr.querySelector('input');
+    if(champ)try{champ.focus({preventScroll:true})}catch(_){}
+  }
+}
+
+/* Le journal affiché, en CSV (séparateur « ; », lisible par Excel en français). */
+function cpCsv(kind){
+  var st=CP[kind], L=cpLignes(kind), q=String(st.q||'').trim().toLowerCase();
+  var f=function(r){
+    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
+    return !q||[r.propfirm,r.account,r.comment,r.date].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0});
+  };
+  var c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')};
+  var lignes;
+  if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Commentaire']].concat(L.pay.filter(f).map(function(r){
+    var b=Number(r.brut)||0;return [r.date,r.propfirm,r.account,b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',r.comment]}));
+  else lignes=[['Date','Prop firm','Compte','Prix ($)','Validé','Payout','Commentaire']].concat(L.exp.filter(f).map(function(r){
+    return [r.date,r.propfirm,r.account,n(r.price),r.validated?'oui':'non',r.paidOut?'oui':'non',r.comment]}));
+  var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
+  var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
+  var lien=document.createElement('a');
+  lien.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  lien.download='minotor-'+(st.ong==='pay'?'payouts':'depenses')+'-'+per+'.csv';
+  document.body.appendChild(lien); lien.click();
+  setTimeout(function(){URL.revokeObjectURL(lien.href);lien.remove()},500);
+}
+
+/* Les chiffres montent à leur valeur en arrivant sur la page. */
+function cpCompter(host){
+  var R=document.documentElement;
+  if(R.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  var els=Array.prototype.slice.call(host.querySelectorAll('[data-cpv]'));
+  var t0=performance.now(), D=900;
+  els.forEach(function(el){el._cpFin=el.textContent});
+  (function pas(t){
+    var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    els.forEach(function(el){
+      if(!el.isConnected)return;
+      el.textContent=k<1?cpM((+el.dataset.cpv)*e,!!el.dataset.signe):el._cpFin;
+    });
+    if(k<1)requestAnimationFrame(pas);
+  })(t0);
+}
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

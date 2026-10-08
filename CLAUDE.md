@@ -375,6 +375,28 @@ champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à
 compte Google (`enterApp`). À activer dans la console Firebase (Authentication →
 Sign-in method → Google) avec les domaines autorisés.
 
+### La comptabilité (`outils/compta/compta.js` et `compta.css`)
+
+Les vues `compta-global` (« Vue globale ») et `compta-mensuel` (« Mois par mois »)
+n'ont plus qu'un hôte (`#cp-g`, `#cp-m`) dessiné par `cptaVue(kind)` (appelé par
+`renderGlobal` / `renderMonthly`) : en-tête (période Tout / 12 mois / années, ou
+‹ mois › et « Ce mois-ci », boutons + Dépense / + Payout), rail des mois (une
+colonne par mois, payouts en haut, dépenses en bas, clic = mois), **bilan net**
+(net, « pour 1 $ investi », barres encaissé / dépensé, état de rentabilité, petite
+courbe du net cumulé, écart avec le mois d'avant), quatre tuiles (payouts reçus,
+dépenses, **réussite** lue sur les comptes eux-mêmes quand la ligne d'achat les
+nomme — validé, cramé, en cours, financé payé — sinon sur les cases, part des
+firmes = demandé − reçu), le graphique `renderMoneyChart`, une carte par prop
+firm (net, barres, ×ROI ; un clic filtre le journal), puis le **journal** :
+onglets Dépenses / Payouts, recherche, filtre de firme, CSV (`cpCsv`, « ; »), du
+plus récent au plus ancien, rangé par mois (`registreLignes`), 25 lignes puis
+« Afficher plus ». Les lignes restent celles d'`expensesTableHTML` /
+`payoutsTableHTML` (`data-id` sur chaque `tr`). Une dépense « Activation… »
+n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets gardés
+dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
+posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
+Test : `compta.mjs` (et 390 844).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -492,6 +514,7 @@ node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
+node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
