@@ -56,7 +56,7 @@ function acc2Rendre(data){
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
   a2Brancher(h);
-  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},1600)}
+  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h)}
 }
 
 /* ─── Les chiffres ─── */
@@ -161,6 +161,9 @@ function a2TresorHTML(D){
       +(but>0?'<button type="button" class="a2-cf-but" onclick="a2Objectif()" data-tip="Changer l’objectif de payout">'+Math.round(pct*100)+' % de '+a2K(but)+'</button>'
         :'<button type="button" class="a2-cf-but vide" onclick="a2Objectif()">'+a2Ico('cible')+'Fixer un objectif</button>')
     +'</div></div>';
+
+  // Le cadran vivant du coffre-fort (coffre.js), s'il est chargé.
+  if(typeof vtCadranHTML==='function')cadran=vtCadranHTML(D,a2Tip);
 
   // ── Les chiffres ──
   var gros=pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=pays[pays.length-1];

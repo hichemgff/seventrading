@@ -180,7 +180,7 @@ async function vcStory(cert){
   x.textAlign='center';
   x.font='400 34px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'MINOTOR TRADING',W/2,232,6,'center');
   x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
-  x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('seventrading.vercel.app',W/2,H-160);
+  x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
   return cv;
 }
 /* Un dessin par tour : si un autre est demandé entre-temps (nom, format), le
@@ -228,6 +228,16 @@ async function vcOuvrir(type,id){
       +'<p class="vc-note">'+(peutPartager?'':'Pour Instagram, TikTok ou X : télécharge l’image puis publie-la depuis l’application. ')+'L’image est créée sur ton appareil ; rien n’est envoyé tant que tu ne publies pas.</p>'
     +'</aside></div>';
   requestAnimationFrame(function(){ov.classList.add('on')});
+  // Le certificat suit la souris (ou le doigt) en 3D.
+  var zone=ov.querySelector('.vc-img');
+  zone.addEventListener('pointermove',function(e){
+    var c=zone.querySelector('.vc-cadre');if(!c)return;
+    var r=c.getBoundingClientRect(), px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
+    c.style.setProperty('--ry',(px*14).toFixed(2)+'deg');c.style.setProperty('--rx',(-py*12).toFixed(2)+'deg');
+    c.style.setProperty('--lx',((px+.5)*100).toFixed(1)+'%');c.style.setProperty('--ly',((py+.5)*100).toFixed(1)+'%');
+    c.classList.add('suit');
+  });
+  zone.addEventListener('pointerleave',function(){var c=zone.querySelector('.vc-cadre');if(c){c.classList.remove('suit');c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
   await vcMaj();
 }
 async function vcMaj(){
@@ -235,7 +245,9 @@ async function vcMaj(){
   if(!await vcRendre())return;
   var c=ov.querySelector('.vc-cadre');if(!c)return;
   c.classList.toggle('story',VC.rendu==='story');
-  c.innerHTML='<img src="'+VC.url+'" alt="Certificat"/>';
+  var neuf=!c.querySelector('img');
+  c.innerHTML='<img src="'+VC.url+'" alt="Certificat"/><span class="vc-lum" aria-hidden="true"></span><span class="vc-eclat" aria-hidden="true"></span>';
+  if(neuf){c.classList.remove('arrive');void c.offsetWidth;c.classList.add('arrive')}
 }
 function vcFormat(f){VC.format=f;var ov=document.getElementById('vc-ov');if(ov)ov.querySelectorAll('.vc-seg button').forEach(function(b,i){b.classList.toggle('on',(i===0)===(f==='post'))});vcMaj()}
 function vcNom(v){VC.nom=String(v||'').trim().slice(0,40)||null;vcMaj()}

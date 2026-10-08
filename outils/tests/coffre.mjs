@@ -19,16 +19,16 @@ await p.evaluate(async png=>{
 },png);
 await p.waitForTimeout(1000);
 const r=await p.evaluate(()=>{const h=document.getElementById('vt-host');const D=vtDonnees(getUserData());return {
-  tresor:!!h.querySelector('.vt-tresor .a2-coffre'),tot:h.querySelector('.vt-coffre .a2-cf-c b').innerText,
+  tresor:!!h.querySelector('.vt-tresor .vt-cf'),tot:h.querySelector('.vt-cf-c b').getAttribute('data-v'),
   cps:h.querySelectorAll('.vt-cp').length,firmes:D.firmes.length,
   ce:h.querySelectorAll('.vt-vit-r .vt-ce').length,just:h.querySelectorAll('.vt-ce.just').length,
   lie:!!D.pays.find(x=>x.id===window.__pa&&x.doc),docs:h.querySelectorAll('.vt-doc').length,lien:h.querySelectorAll('.vt-lien').length,
   ancien:getComputedStyle(document.getElementById('vault-grid')).display,
-  courbe:h.querySelectorAll('.vt-cb-pt').length,pays:D.pays.length}});
+  courbe:h.querySelectorAll('.vt-cb-b').length,pays:D.pays.length}});
 ok(r.tresor,'le trésor et son cadran sont là ('+r.tot+')');
 ok(r.cps===r.firmes&&r.cps>0,'un compartiment par prop firm ('+r.cps+')');
 ok(r.ce>0,'la vitrine montre les certificats ('+r.ce+')');
-ok(r.courbe===r.pays,'la courbe a un point par payout ('+r.courbe+')');
+ok(r.courbe===r.pays,'la courbe a une barre d’or par payout ('+r.courbe+')');
 ok(r.lie&&r.just===1&&r.lien===1,'le certificat se relie tout seul au payout de même montant');
 ok(r.docs===1,'le justificatif a sa carte');
 ok(r.ancien==='none','l’ancienne grille est cachée');
