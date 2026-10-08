@@ -396,9 +396,15 @@ n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets ga
 dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
 posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
 Test : `compta.mjs` (et 390 844).
-**Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet)`) :
-boutons « Importer » et « + Dépense » de l'en-tête (« + Ligne » du journal = ligne vide
-d'autrefois). Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
+**Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet, kind, mode)`) :
+boutons « Importer », « + Dépense » et « + Payout » de l'en-tête (« + Ligne » du journal = ligne vide
+d'autrefois). Deux modes (`CPA.mode`, bascule Dépenses / Payouts dans l'en-tête de la
+fenêtre). **Payouts** : saisie rapide (logos, comptes financés/Live de la firme en
+pastilles — `cpaComptesFinances` —, date, **demandé** ou **reçu** : l'autre se calcule avec
+`splitDefaut` ; la ligne garde le demandé saisi et sort du compte par
+`cptaLigneVersCompte`), reçus & certificats, tableau collé ; pas d'onglet « Depuis mes
+comptes ». Le journal n'a plus de colonne Commentaire (le commentaire reste dans les
+données et la recherche ; il titre un lot). Test : `cpapay.mjs`. Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
 (crayon), puis « Enregistrer » ; un doublon probable (même jour, montant, firme, ou n°
 de facture) arrive décoché. Quatre onglets : **Saisie rapide** (logos du comparateur,
 formule, taille avec prix à code, type, quantité ×N, « Chaque mois » jusqu'à un mois),
@@ -535,6 +541,7 @@ node payreg.mjs           # registre des payouts : demandé / reçu / frais, lia
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
+node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

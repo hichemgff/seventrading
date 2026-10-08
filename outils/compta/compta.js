@@ -216,9 +216,9 @@ function cptaVue(kind){
   var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
     +'<div class="cp-tete-a">'+choix
-    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
-    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\')">'+cpIco('plus')+'Dépense</button>'
-    +'<button type="button" class="cp-btn cp-or" onclick="cpAjouter(\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\',CP[\''+kind+'\'].ong===\'pay\'?\'pay\':\'dep\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
+    +'<button type="button" class="cp-btn cp-or" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
 
   // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
   var rail='';
@@ -306,7 +306,7 @@ function cptaVue(kind){
     +'<div data-slot="corps"></div></section>';
 
   var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
-  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
+  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\',\'dep\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
   host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
@@ -317,7 +317,7 @@ function cptaVue(kind){
 }
 
 function cpBienvenue(sans){
-  var b=function(o,ico,t,d){return '<button type="button" class="cp-bv-c" onclick="cpaOuvrir(\''+o+'\',\'g\')"><span class="cp-tu-i">'+cpIco(ico)+'</span><b>'+t+'</b><span>'+d+'</span></button>'};
+  var b=function(o,ico,t,d){return '<button type="button" class="cp-bv-c" onclick="cpaOuvrir(\''+o+'\',\'g\',\'dep\')"><span class="cp-tu-i">'+cpIco(ico)+'</span><b>'+t+'</b><span>'+d+'</span></button>'};
   return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Tu arrives en cours d\'année ? Pas besoin de tout saisir ligne par ligne.</span>'
     +'<div class="cp-bv">'
     +(sans?b('comptes','plus','Depuis mes comptes',cpPlur(sans,'compte')+' déjà créé'+(sans>1?'s':'')+', au prix du comparateur'):'')
