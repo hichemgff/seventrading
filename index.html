@@ -30618,52 +30618,111 @@ function tvP2(n){return String(n).length<2?'0'+n:String(n)}
    plateforme. Une date ambiguë (03/04) serait donc lue « 4 mars », jamais
    « 3 avril » : c'est bien ce que dit le fichier. */
 function tvHorodate(v){
-  const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(v||''));
-  if(!m)return null;
-  const iso=m[3]+'-'+tvP2(m[1])+'-'+tvP2(m[2]);
-  const hms=tvP2(m[4])+':'+m[5]+':'+tvP2(m[6]||'0');
+  const t=String(v||'').trim();
+  var m=/(\d{1,2})\/(\d{1,2})\/(\d{4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[.,]\d+)?\s*([AP]\.?M\.?)?/i.exec(t), iso, h;
+  if(m){
+    // Format américain MM/JJ ; un premier nombre au-delà de 12 ne peut être qu'un jour.
+    const jm=+m[1]>12;
+    iso=m[3]+'-'+tvP2(jm?m[2]:m[1])+'-'+tvP2(jm?m[1]:m[2]);h=[m[4],m[5],m[6],m[7]];
+  }
+  else{
+    // « 2026-10-07 15:31:02 » ou « 2026-10-07T15:31:02Z » : un relevé repassé par Excel ou une autre plateforme.
+    m=/(\d{4})-(\d{1,2})-(\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:[.,]\d+)?\s*([AP]\.?M\.?)?/i.exec(t);
+    if(!m)return null;
+    iso=m[1]+'-'+tvP2(m[2])+'-'+tvP2(m[3]);h=[m[4],m[5],m[6],m[7]];
+  }
+  var hh=parseInt(h[0],10);
+  // Le tableau de Tradovate, copié tel quel, écrit l'heure sur 12 : « 03:31:02 PM ».
+  if(h[3]){const pm=/^p/i.test(h[3]);if(pm&&hh<12)hh+=12;if(!pm&&hh===12)hh=0}
+  const hms=tvP2(String(hh))+':'+h[1]+':'+tvP2(h[2]||'0');
   const ms=Date.parse(iso+'T'+hms);
   return isFinite(ms)?{iso:iso,hms:hms,ms:ms}:null;
 }
-/* « $27.00 », « $(69.00) », « $1,234.00 » : le dollar, la virgule des
-   milliers et la parenthèse comptable qui tient lieu de signe moins. */
-function tvMontant(v){
+/* Un nombre écrit à l'américaine (« 21,010.25 ») ou à la française
+   (« 21 010,25 », relevé repassé par Excel) : le dernier des deux
+   séparateurs est la décimale. Une virgule seule est décimale quand le
+   fichier n'est pas séparé par des virgules (virDec), ou quand elle est
+   suivie d'un ou deux chiffres seulement. */
+function tvNum(v,virDec){
+  var s=String(v==null?'':v).replace(/[^\d.,\-]/g,'');
+  if(!/\d/.test(s))return null;
+  const dp=s.lastIndexOf('.'), vp=s.lastIndexOf(',');
+  if(dp>=0&&vp>=0)s=vp>dp?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(vp>=0)s=(virDec||/,\d{1,2}$/.test(s))?s.replace(/,(?=.*,)/g,'').replace(',','.'):s.replace(/,/g,'');
+  const n=parseFloat(s);
+  return isFinite(n)?n:null;
+}
+/* « $27.00 », « $(69.00) », « -$69.00 », « $1,234.00 », « 27,00 $ » : le
+   dollar, les milliers et la parenthèse comptable qui tient lieu de signe moins. */
+function tvMontant(v,virDec){
   const s=String(v==null?'':v).trim();
   if(!s)return null;
   const neg=s.indexOf('(')>=0||/-/.test(s);
-  const n=parseFloat(s.replace(/[^\d.]/g,''));
-  return isFinite(n)?(neg?-n:n):null;
+  const n=tvNum(s.replace(/-/g,''),virDec);
+  return n===null?null:(neg?-Math.abs(n):n);
 }
-function tvNombre(v){
-  const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));
-  return isFinite(n)?n:null;
+function tvNombre(v,virDec){return tvNum(v,virDec)}
+/* Les noms de colonnes, quelle que soit leur écriture : « pnl », « P&L »,
+   « Buy Price », « bought_timestamp »… ramenés à une clé. */
+const TV_COLS={
+  qty:['qty','quantity','qte','quantite','contracts','size','filledqty'],
+  pnl:['pnl','pl','pandl','profitloss','profit','netpnl','grosspnl','realizedpnl','realisedpnl'],
+  buyprice:['buyprice','avgbuyprice','boughtprice','buyfillprice','prixachat'],
+  sellprice:['sellprice','avgsellprice','soldprice','sellfillprice','prixvente'],
+  boughttimestamp:['boughttimestamp','boughttime','buytimestamp','buytime','boughtat','boughtdate','dateachat'],
+  soldtimestamp:['soldtimestamp','soldtime','selltimestamp','selltime','soldat','solddate','datevente'],
+  symbol:['symbol','contract','instrument','product','symbole'],
+  buyfillid:['buyfillid','buyid'], sellfillid:['sellfillid','sellid']
+};
+function tvCle(c){
+  return String(c==null?'':c).replace(/^\uFEFF/,'').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+}
+function tvColonnes(ligne){
+  const b=ligne.map(tvCle), c={};
+  Object.keys(TV_COLS).forEach(function(k){
+    var i=-1;
+    TV_COLS[k].some(function(a){i=b.indexOf(a);return i>=0});
+    c[k]=i;
+  });
+  return c;
 }
 /* Le sens ne se lit pas dans une colonne : il se déduit de l'ordre des deux
    horodatages. Acheté d'abord, vendu ensuite → long. Vendu d'abord → short.
-   L'entrée est le prix du premier des deux, la sortie celui du second. */
+   L'entrée est le prix du premier des deux, la sortie celui du second.
+   Le séparateur se devine (virgule de Tradovate, point-virgule ou
+   tabulation d'un fichier repassé par Excel), l'en-tête se cherche dans
+   les 50 premières lignes. */
 function tvLire(texte){
-  const lignes=b30CsvParse(String(texte||''),',');
-  var h=-1;
-  for(var i=0;i<lignes.length&&i<20;i++){
-    const b=lignes[i].map(function(c){return String(c).trim().toLowerCase()});
-    if(b.indexOf('pnl')>=0&&b.indexOf('qty')>=0){h=i;break}
+  const brut=String(texte||'').replace(/^\uFEFF/,'').replace(/\u0000/g,'');
+  var lignes=null, h=-1, col=null, sep=',';
+  [',',';','\t','|'].some(function(sp){
+    const L=b30CsvParse(brut,sp);
+    for(var i=0;i<L.length&&i<50;i++){
+      const c=tvColonnes(L[i]);
+      if(c.qty>=0&&c.pnl>=0){lignes=L;h=i;col=c;sep=sp;return true}
+    }
+    return false;
+  });
+  if(h<0){
+    const prem=(brut.split(/\r?\n/).find(function(l){return l.trim()})||'').slice(0,140);
+    return {err:'Ce fichier ne ressemble pas à un export « Performance » de Tradovate : les colonnes du P&L et de la quantité sont introuvables.'
+      +(prem?' Première ligne lue : « '+prem+(prem.length>=140?'…':'')+' ».':''),trades:[]};
   }
-  if(h<0)return {err:'Ce fichier ne ressemble pas à un export « Performance » de Tradovate : les colonnes « pnl » et « qty » sont introuvables.',trades:[]};
-  const bas=lignes[h].map(function(c){return String(c).trim().toLowerCase()});
-  const col=function(n){return bas.indexOf(n)};
-  const cQ=col('qty'), cP=col('pnl'), cA=col('buyprice'), cV=col('sellprice'),
-        cTA=col('boughttimestamp'), cTV=col('soldtimestamp'),
-        cS=col('symbol'), cFA=col('buyfillid'), cFV=col('sellfillid');
+  const virDec=sep!==',';
+  const cQ=col.qty, cP=col.pnl, cA=col.buyprice, cV=col.sellprice,
+        cTA=col.boughttimestamp, cTV=col.soldtimestamp,
+        cS=col.symbol, cFA=col.buyfillid, cFV=col.sellfillid;
   if(cTA<0||cTV<0||cA<0||cV<0)
-    return {err:'Colonnes manquantes : il faut buyPrice, sellPrice, boughtTimestamp et soldTimestamp.',trades:[]};
+    return {err:'Colonnes manquantes : il faut le prix d’achat, le prix de vente et les deux horodatages (buyPrice, sellPrice, boughtTimestamp, soldTimestamp).',trades:[]};
   const out=[], rejets=[];
   for(var r=h+1;r<lignes.length;r++){
     const L=lignes[r];
     if(!L||!L.some(function(c){return String(c).trim()!==''}))continue;
     const ta=tvHorodate(L[cTA]), tv=tvHorodate(L[cTV]);
-    const brut=cP>=0?tvMontant(L[cP]):null;
-    const qty=Math.abs(tvNombre(L[cQ])||0);
-    const pa=tvNombre(L[cA]), pv=tvNombre(L[cV]);
+    const brut=tvMontant(L[cP],virDec);
+    const qty=Math.abs(tvNombre(L[cQ],virDec)||0);
+    const pa=tvNombre(L[cA],virDec), pv=tvNombre(L[cV],virDec);
     if(!ta||!tv||brut===null||!qty||pa===null||pv===null){rejets.push(r+1);continue}
     const long=ta.ms<=tv.ms;
     const ouvre=long?ta:tv, ferme=long?tv:ta;

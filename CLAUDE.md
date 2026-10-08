@@ -340,6 +340,11 @@ sur `document`) ; hors de la fiche, un fichier lâché n'ouvre jamais le navigat
 Un fichier de plusieurs séances posé sur une séance n'est plus refusé : chacune va à sa
 date (`tvImp.plusieurs`, dit dans l'aperçu). Un fichier illisible parmi d'autres : fenêtre
 maison qui le nomme, les autres passent.
+**Lecture du relevé** (`tvLire`) : séparateur deviné (virgule, point-virgule, tabulation, `|`),
+BOM et UTF-16 tolérés, en-tête cherché sur 50 lignes, noms de colonnes ramenés à une clé
+(`tvCle`, alias `TV_COLS` : « pnl », « P&L », « P/L », « Buy Price », « bought_timestamp »…),
+nombres à l'américaine ou à la française (`tvNum`), heures sur 12 (AM/PM) et dates ISO
+(`tvHorodate`). Un fichier refusé montre sa première ligne lue dans le message. Test : `tvformes.mjs`.
 
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
 
@@ -603,6 +608,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
+node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
