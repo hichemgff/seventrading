@@ -234,7 +234,7 @@
     ['h','Tableau de bord','accueil',function(){switchView('home')}],
     ['c','Challenges','cible',function(){openPhase('challenge')}],
     ['f','Financés','carte',function(){openPhase('funded')}],
-    ['r','Risk Management','bouclier',function(){switchView('risk')}],
+    ['r','Discipline','bouclier',function(){switchView('risk')}],
     ['k','Calendrier','calendrier',function(){switchView('calendar')}],
     ['o','Objectifs','drapeau',function(){switchView('goals')}],
     ['e','Empire','couronne',function(){switchView('empire')}],

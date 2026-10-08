@@ -12664,6 +12664,321 @@ html.v2-calme .home-quote *{animation:none!important}
 /* Un certificat de la vitrine ouvre le certificat à partager (certificat.js). */
 .a2-ce[role=button]{cursor:pointer}
 .a2-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
+/* ══════════════════════════════════════════════════════════════════
+   DISCIPLINE — la page du bilan du soir (#dsc) et la fenêtre Configurer
+   (#dsc-cfg, même matière que le centre d'ajout de la comptabilité).
+   ══════════════════════════════════════════════════════════════════ */
+#dsc{--d-or:#D4AF37;--d-or-l:#F3DC8A;--d-or-s:rgba(212,175,55,.12);--d-vert:#2FCB6E;--d-rouge:#F2555A;--d-ink:#EDEDED;
+  --d-mute:rgba(237,237,237,.56);--d-mute2:rgba(237,237,237,.36);--d-filet:rgba(255,255,255,.08);
+  --d-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 38%)),var(--lg-teinte,rgba(15,15,17,.66));
+  display:grid;gap:18px;padding:28px 0 60px;color:var(--d-ink);font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums}
+#dsc *{box-sizing:border-box}
+#dsc button{font-family:inherit;letter-spacing:0;text-transform:none}
+#dsc svg{flex:0 0 auto}
+.dsc-carte,.dsc-hero,.dsc-soir,.dsc-bloc,.dsc-vide{background:var(--d-verre);border:1px solid var(--d-filet);border-radius:24px;
+  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
+
+/* Le haut : le jour, l'anneau, la série */
+.dsc-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(220px,260px);gap:28px;align-items:center;padding:28px 30px}
+.dsc-hero::before{content:'';position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(212,175,55,.16),transparent 70%)}
+.dsc-hero.parfait::before{background:radial-gradient(closest-side,rgba(47,203,110,.16),transparent 70%)}
+.dsc-hero>*{position:relative}
+.dsc-sur{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--d-or);text-transform:none}
+.dsc-sur svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsc-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.dsc-nav time{font-size:13.5px;font-weight:500;color:var(--d-mute);text-transform:capitalize;min-width:0}
+#dsc .dsc-nb{width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--d-ink);
+  background:rgba(255,255,255,.05);border:1px solid var(--d-filet);transition:background .2s,border-color .2s}
+#dsc .dsc-nb:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+#dsc .dsc-auj{height:28px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;color:var(--d-or-l);background:var(--d-or-s);border:1px solid rgba(212,175,55,.35)}
+.dsc-hero h1{margin:4px 0 8px;font-size:clamp(24px,2.6vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.025em;color:#fff;text-transform:none}
+.dsc-hero p{margin:0;font-size:14px;color:var(--d-mute)}
+.dsc-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#dsc .dsc-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:13.5px;font-weight:500;color:var(--d-ink);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s,box-shadow .2s}
+#dsc .dsc-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsc-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+#dsc .dsc-btn.dore{color:#1a1204;border-color:rgba(243,220,138,.6);background:linear-gradient(180deg,#F6E3A1,#E0B84A 55%,#C99A2E);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -10px rgba(212,175,55,.75)}
+#dsc .dsc-btn.dore:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 28px -10px rgba(212,175,55,.9)}
+
+.dsc-anneau{position:relative;width:172px;height:172px;display:grid;place-items:center}
+.dsc-an{width:172px;height:172px}
+.dsc-an .fond{stroke:rgba(255,255,255,.07)}
+#dsc svg.zero .arc{stroke-opacity:0}
+.dsc-an .arc{stroke:#E0B84A;filter:drop-shadow(0 0 10px rgba(212,175,55,.45));transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
+.dsc-anneau.parfait .arc{stroke:var(--d-vert);filter:drop-shadow(0 0 12px rgba(47,203,110,.55))}
+.dsc-anneau.futur .arc{stroke:rgba(255,255,255,.18);filter:none}
+.dsc-an-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.dsc-an-c b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff}
+.dsc-an-c b i{font-style:normal;font-size:20px;color:var(--d-mute);margin-left:2px}
+.dsc-an-c span{font-size:12px;color:var(--d-mute)}
+.dsc-v{margin-top:6px;font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.dsc-v.ok{color:#86efac;background:rgba(47,203,110,.14)}
+.dsc-v.partial{color:var(--d-or-l);background:var(--d-or-s)}
+.dsc-v.ko{color:#ffb3b5;background:rgba(242,85,90,.14)}
+
+.dsc-kpis{display:grid;gap:10px}
+.dsc-k{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
+.dsc-k-i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--d-or);background:var(--d-or-s);flex:0 0 auto}
+.dsc-k-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-k.chaud .dsc-k-i{color:#ffb86b;background:rgba(255,140,50,.14);box-shadow:0 0 18px -4px rgba(255,140,50,.55)}
+.dsc-k div{display:grid;min-width:0}
+.dsc-k em{font-style:normal;font-size:11.5px;color:var(--d-mute)}
+.dsc-k b{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.dsc-k small{font-size:11.5px;color:var(--d-mute2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Les cartes : tous les comptes, puis un compte par carte */
+.dsc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.dsc-carte{padding:18px;display:flex;flex-direction:column;gap:14px;transition:border-color .3s,box-shadow .3s}
+.dsc-carte.plein{border-color:rgba(47,203,110,.35);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),0 0 0 1px rgba(47,203,110,.12),0 16px 40px -20px rgba(47,203,110,.45)}
+.dsc-carte header{display:flex;align-items:center;gap:12px}
+.dsc-c-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.dsc-c-logo .jd-flogo{width:30px;height:30px;border-radius:8px;background:transparent}
+.dsc-c-logo i{font-style:normal;font-size:13px;font-weight:600;color:#fff}
+.dsc-c-logo.gen{color:var(--d-or);background:var(--d-or-s);border-color:rgba(212,175,55,.3)}
+.dsc-c-logo.gen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-c-t{flex:1 1 auto;min-width:0;display:grid;gap:3px}
+.dsc-c-t b{font-size:15px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-c-t small{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--d-mute);overflow:hidden;white-space:nowrap}
+.dsc-ph{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;color:var(--d-or-l);background:var(--d-or-s)}
+.dsc-ph.funded{color:#5eead4;background:rgba(20,184,166,.14)}
+.dsc-ph.live{color:#c4b5fd;background:rgba(139,92,246,.16)}
+.dsc-mini{position:relative;width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center}
+.dsc-mi{position:absolute;inset:0;width:46px;height:46px}
+.dsc-mi .fond{stroke:rgba(255,255,255,.08)}
+.dsc-mi .arc{stroke:#E0B84A;transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1)}
+.dsc-carte.plein .dsc-mi .arc{stroke:var(--d-vert)}
+.dsc-mini em{position:relative;font-style:normal;font-size:11px;font-weight:600;color:#fff}
+.dsc-its{display:grid;gap:8px}
+#dsc .dsc-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;
+  color:var(--d-ink);background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);transition:background .2s,border-color .2s,transform .15s}
+#dsc .dsc-it:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)}
+#dsc .dsc-it:active{transform:scale(.99)}
+#dsc .dsc-it:focus-visible{outline:2px solid rgba(212,175,55,.6);outline-offset:2px}
+#dsc .dsc-it.on{background:linear-gradient(90deg,rgba(212,175,55,.11),rgba(212,175,55,.035));border-color:rgba(212,175,55,.32)}
+#dsc .dsc-it[disabled]{cursor:default;opacity:.62}
+.dsc-ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:transparent;
+  background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
+.dsc-ck svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .35s .05s ease-out}
+.dsc-it.on .dsc-ck{color:#1a1204;border-color:rgba(243,220,138,.8);background:radial-gradient(circle at 35% 30%,#FBEFC0,#E0B84A 55%,#B8892A);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 14px -2px rgba(212,175,55,.7);animation:dsc-pop .45s cubic-bezier(.3,1.6,.5,1)}
+.dsc-it.on .dsc-ck svg{stroke-dashoffset:0}
+@keyframes dsc-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.dsc-it-t{display:grid;gap:3px;min-width:0}
+.dsc-it-t b{font-size:14px;font-weight:500;color:#fff;line-height:1.3}
+.dsc-it-t small{font-size:12px;line-height:1.4;color:var(--d-mute)}
+.dsc-tag{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--d-mute);padding:4px 9px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.dsc-tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dsc-carte footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dsc .dsc-lien{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;
+  color:var(--d-mute);background:transparent;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+#dsc .dsc-lien svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#dsc .dsc-lien:hover{color:var(--d-or-l);background:var(--d-or-s);border-color:rgba(212,175,55,.3)}
+
+/* Le mot du soir */
+.dsc-soir{padding:20px 22px;display:grid;gap:14px;position:relative}
+.dsc-soir-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dsc-soir-h b{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#fff}
+.dsc-soir-h b svg{width:17px;height:17px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-soir-h span{font-size:12.5px;color:var(--d-mute)}
+.dsc-verd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsc .dsc-verd button{height:36px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;color:var(--d-mute);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+#dsc .dsc-verd button:hover{color:#fff;border-color:rgba(255,255,255,.18)}
+#dsc .dsc-verd button.ok.on{color:#86efac;background:rgba(47,203,110,.14);border-color:rgba(47,203,110,.45)}
+#dsc .dsc-verd button.partial.on{color:var(--d-or-l);background:var(--d-or-s);border-color:rgba(212,175,55,.5)}
+#dsc .dsc-verd button.ko.on{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
+.dsc-auto{font-style:normal;font-size:10.5px;font-weight:600;color:var(--d-or-l);background:var(--d-or-s);padding:3px 8px;border-radius:999px}
+#dsc #dsc-note{width:100%;min-height:92px;resize:vertical;padding:13px 15px;border-radius:16px;font:400 14px/1.55 inherit;font-family:inherit;color:#fff;
+  background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);outline:0;transition:border-color .2s,box-shadow .2s}
+#dsc #dsc-note:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
+.dsc-saved{position:absolute;right:22px;top:20px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#86efac;opacity:0;transition:opacity .3s}
+.dsc-saved svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dsc-saved.on{opacity:1}
+
+/* Le bas : cinq semaines, règle par règle */
+.dsc-bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.dsc-bloc{padding:20px 22px}
+.dsc-bloc header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dsc-bloc header b{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#fff}
+.dsc-bloc header b svg{width:16px;height:16px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-bloc header>span{font-size:12px;color:var(--d-mute)}
+.dsc-leg{display:inline-flex;align-items:center;gap:5px}
+.dsc-leg i{width:11px;height:11px;border-radius:4px;display:inline-block}
+.dsc-leg i.p0,#dsc .dsc-j.p0{background:rgba(242,85,90,.38)}
+.dsc-leg i.p40,#dsc .dsc-j.p40{background:rgba(212,175,55,.3)}
+.dsc-leg i.p70,#dsc .dsc-j.p70{background:rgba(212,175,55,.62)}
+.dsc-leg i.p100,#dsc .dsc-j.p100{background:linear-gradient(135deg,#F6E3A1,#D4AF37)}
+.dsc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dsc-cal>em{font-style:normal;text-align:center;font-size:11px;font-weight:500;color:var(--d-mute2);padding-bottom:2px}
+#dsc .dsc-j{aspect-ratio:1/1;border-radius:11px;cursor:pointer;display:grid;place-items:center;position:relative;border:1px solid transparent;
+  background:rgba(255,255,255,.035);transition:transform .15s,box-shadow .2s;padding:0}
+#dsc .dsc-j span{font-size:11.5px;font-weight:500;color:rgba(255,255,255,.55)}
+#dsc .dsc-j.p100 span,#dsc .dsc-j.p70 span{color:#1a1204;font-weight:600}
+#dsc .dsc-j.p100{box-shadow:0 0 14px -4px rgba(212,175,55,.8)}
+#dsc .dsc-j:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.2)}
+#dsc .dsc-j.vide{background:rgba(255,255,255,.025);border-style:dashed;border-color:rgba(255,255,255,.07)}
+#dsc .dsc-j.futur{opacity:.32;cursor:default;pointer-events:none}
+#dsc .dsc-j.sel{outline:2px solid var(--d-or-l);outline-offset:2px}
+#dsc .dsc-j.auj::after{content:'';position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+.dsc-rr{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dsc-rr li{display:grid;grid-template-columns:minmax(0,1fr) 54px;grid-template-rows:auto auto;gap:6px 12px;align-items:center}
+.dsc-rr li>span{font-size:13px;color:var(--d-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-rr li>i{grid-row:2;height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.dsc-rr li>i b{display:block;height:100%;width:var(--w);border-radius:999px;background:linear-gradient(90deg,#C99A2E,#F3DC8A)}
+.dsc-rr li.haut>i b{background:linear-gradient(90deg,#1f9d55,#2FCB6E)}
+.dsc-rr li.bas>i b{background:linear-gradient(90deg,#b8323a,#F2555A)}
+.dsc-rr li>em{grid-row:1;grid-column:2;text-align:right;font-style:normal;font-size:13px;font-weight:600;color:#fff}
+.dsc-rr li>small{grid-row:2;grid-column:2;text-align:right;font-size:11px;color:var(--d-mute2)}
+.dsc-rien{margin:0;font-size:13px;line-height:1.55;color:var(--d-mute)}
+
+/* Rien à cocher */
+.dsc-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:44px 24px}
+.dsc-vide-i{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:var(--d-or);background:var(--d-or-s);box-shadow:0 0 30px -8px rgba(212,175,55,.6)}
+.dsc-vide-i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dsc-vide b{font-size:19px;font-weight:600;color:#fff}
+.dsc-vide>span{max-width:520px;font-size:13.5px;line-height:1.55;color:var(--d-mute)}
+.dsc-vide-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* L'arrivée */
+#dsc.entree>section{animation:dsc-monte .55s cubic-bezier(.2,.8,.2,1) both}
+#dsc.entree>section:nth-child(2){animation-delay:.06s}
+#dsc.entree>section:nth-child(3){animation-delay:.12s}
+#dsc.entree>section:nth-child(4){animation-delay:.18s}
+#dsc.entree .dsc-carte{animation:dsc-monte .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.05s)}
+#dsc.entree .dsc-an .arc{animation:dsc-arc 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dsc-monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dsc-arc{from{stroke-dasharray:0 999}}
+
+@media (max-width:1100px){
+  .dsc-hero{grid-template-columns:minmax(0,1fr) auto}
+  .dsc-kpis{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  #dsc{padding-top:16px;gap:14px}
+  .dsc-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:18px;text-align:center}
+  .dsc-nav,.dsc-act{justify-content:center}
+  .dsc-anneau{margin:0 auto;width:150px;height:150px}.dsc-an{width:150px;height:150px}
+  .dsc-an-c b{font-size:38px}
+  .dsc-kpis{grid-template-columns:minmax(0,1fr);text-align:left}
+  .dsc-grille{grid-template-columns:minmax(0,1fr)}
+  .dsc-bas{grid-template-columns:minmax(0,1fr)}
+  #dsc .dsc-it{grid-template-columns:auto minmax(0,1fr)}
+  #dsc .dsc-it .dsc-tag{grid-column:2;justify-self:start}
+  .dsc-soir,.dsc-bloc{padding:18px 16px}
+  .dsc-saved{top:auto;bottom:10px;right:16px}
+}
+html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none!important}
+
+/* ══ La fenêtre « Configurer » : la matière du centre d'ajout, en or ══ */
+.dsc-ov .cpa.dsc-c .cpa-mode button.on{color:var(--cp-or-l)!important;background:rgba(212,175,55,.16)!important}
+.dsc-ov .cpa-tabs em{background:var(--cp-or)}
+.dsc-ov svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-ov .cpa-lab{display:flex;align-items:center;gap:7px}
+.dsc-ov .cpa-lab svg{width:14px;height:14px;color:var(--cp-or)}
+.dsc-ov .cpa-lab-i{font-style:normal;color:var(--cp-mute2);font-weight:400}
+.dsc-cc{padding:0 0 16px;margin:0 0 16px!important;border-bottom:1px solid rgba(255,255,255,.07)}
+.dsc-grps{margin:0 0 10px}
+.dsc-cph{display:grid;gap:7px;margin:0 0 10px}
+.dsc-cph>span{font-size:11.5px;color:var(--cp-mute2)}
+.dsc-ov .cpa-chip .jd-flogo{width:20px;height:20px;border-radius:6px}
+.dsc-ov .cpa-coche{font-style:normal;color:var(--cp-or-l);font-size:12px}
+.dsc-ov .cpa-grp-i{font-style:normal}
+.dsc-nb-r{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;font-size:10.5px!important;color:#1a1204!important;background:var(--cp-or)}
+.dsc-c-aide{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--cp-mute2)}
+.dsc-c-intro{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--cp-mute)}
+.dsc-c-intro b{color:#fff;font-weight:600}
+.dsc-c-vide{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 16px;margin:0 0 12px;border-radius:18px;border:1.5px dashed rgba(212,175,55,.3);background:rgba(212,175,55,.03)}
+.dsc-c-vide svg{width:26px;height:26px;color:var(--cp-or)}
+.dsc-c-vide b{font-size:14px;color:#fff}
+.dsc-c-vide span{font-size:12.5px;color:var(--cp-mute)}
+.dsc-rl{display:grid;gap:8px;margin:0 0 12px}
+.dsc-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 12px 12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
+.dsc-r:focus-within{border-color:rgba(212,175,55,.4)}
+.dsc-r-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--cp-or);background:rgba(212,175,55,.12);margin-top:2px}
+.dsc-r-i svg{width:16px;height:16px}
+.dsc-r-c{display:grid;gap:4px;min-width:0}
+.dsc-ov .dsc-r input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding:2px 0!important;height:auto!important;font-family:inherit;color:#fff!important}
+.dsc-ov .dsc-r .dsc-r-lab{font-size:14px!important;font-weight:600}
+.dsc-ov .dsc-r .dsc-r-desc{font-size:12.5px!important;color:var(--cp-mute)!important}
+.dsc-ov .dsc-r input:focus{box-shadow:0 1px 0 rgba(212,175,55,.6)!important}
+.dsc-r-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.dsc-r-j{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dsc-r-j button{width:26px;height:26px;border-radius:50%;cursor:pointer;font:600 11px/1 inherit;font-family:inherit;color:var(--cp-mute);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+.dsc-r-j button:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.dsc-r-j button.on{color:#1a1204;border-color:rgba(243,220,138,.7);background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.dsc-r-jt{font-size:11.5px;color:var(--cp-mute2);margin-left:4px}
+.dsc-r-cps{display:inline-flex;gap:5px;flex-wrap:wrap}
+.dsc-r-cp{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 10px;border-radius:999px;font-size:11.5px;color:#ddd;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.dsc-r-cp button{width:18px;height:18px;border-radius:50%;border:0;cursor:pointer;color:var(--cp-mute);background:transparent;font-size:13px;line-height:1}
+.dsc-r-cp button:hover{color:#fff;background:rgba(255,255,255,.1)}
+.dsc-ov .dsc-r-x{width:30px;height:30px;border-radius:50%;cursor:pointer;flex:0 0 auto;font-size:17px;line-height:1;color:var(--cp-mute);background:transparent;border:1px solid transparent;transition:all .2s}
+.dsc-ov .dsc-r-x:hover{color:#ffb3b5;background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.3)}
+.dsc-add{display:flex;gap:8px;align-items:center}
+.dsc-ov .dsc-add input{flex:1 1 auto;min-width:0;height:42px;padding:0 14px!important;border-radius:12px!important;font:400 14px/1.3 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0}
+.dsc-ov .dsc-add input:focus{border-color:rgba(212,175,55,.55)!important;box-shadow:0 0 0 3px rgba(212,175,55,.13)!important}
+.dsc-ov .dsc-add .cp-btn{height:42px}
+.dsc-bc{margin:0 0 16px}
+.dsc-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.dsc-b{display:grid;gap:4px;text-align:left;padding:13px 14px;border-radius:16px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s,background .2s}
+.dsc-b:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
+.dsc-b b{font-size:13.5px;font-weight:600}
+.dsc-b{position:relative}
+.dsc-b-tag{position:absolute;top:11px;right:12px;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--cp-or-l);background:rgba(212,175,55,.12)}
+.dsc-b:has(.dsc-b-tag) b{padding-right:86px}
+.dsc-b span{font-size:12px;line-height:1.4;color:var(--cp-mute)}
+.dsc-b em{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cp-or-l)}
+.dsc-b em svg{width:13px;height:13px;stroke-width:2.2}
+.dsc-b.deja{cursor:default;opacity:.6;transform:none}
+.dsc-b.deja em{color:#86efac}
+.dsc-ov .dsc-fj{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;width:max-content}
+.dsc-ov .dsc-fj::-webkit-scrollbar{display:none}
+.dsc-ov .dsc-fj button{flex:0 0 auto}
+.dsc-fj button.exc{position:relative}
+.dsc-fj button.exc::after{content:'';position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--cp-or)}
+.dsc-fb{padding:14px 16px;margin:0 0 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:12px}
+.dsc-fb-h{display:grid;gap:2px}
+.dsc-fb-h b{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#fff}
+.dsc-fb-h b svg{width:15px;height:15px;color:var(--cp-or)}
+.dsc-fb-h span{font-size:12px;color:var(--cp-mute)}
+.dsc-fb .cpa-qte{max-width:200px}
+.dsc-fh{display:grid;gap:8px}
+.dsc-fh-l{display:flex;align-items:center;gap:8px}
+.dsc-fh-l>span{color:var(--cp-mute)}
+.dsc-ov .dsc-fh-l input{width:120px;height:40px;padding:0 12px!important;border-radius:12px!important;font:500 14px/1 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
+.dsc-exc-x{margin:0 0 4px}
+/* L'aperçu : la checklist du soir */
+.dsc-ap .dsc-ap-j{margin:0 20px 10px;align-self:flex-start}
+.dsc-ap-l{gap:10px!important}
+.dsc-ap-g{list-style:none;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:grid;gap:8px}
+.dsc-ap-gh{display:flex;align-items:center;gap:9px}
+.dsc-ap-gh b{flex:1 1 auto;font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-ap-gh em{font-style:normal;font-size:11px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#1a1204;background:var(--cp-or)}
+.dsc-ap-lg{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.05);flex:0 0 auto;overflow:hidden}
+.dsc-ap-lg .jd-flogo{width:22px;height:22px}
+.dsc-ap-lg.gen{color:var(--cp-or);background:rgba(212,175,55,.12)}
+.dsc-ap-lg.gen svg{width:15px;height:15px}
+.dsc-ap-i{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.4;color:#ddd}
+.dsc-ap-i i{width:15px;height:15px;margin-top:1px;border-radius:50%;flex:0 0 auto;border:1.5px solid rgba(212,175,55,.55)}
+.dsc-ap-i small{color:var(--cp-mute2)}
+#dsc-toast{position:fixed;left:50%;bottom:28px;z-index:2600;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:999px;font:500 13px/1 var(--v-sans,'Geist',sans-serif);color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#E0B84A);
+  box-shadow:0 10px 30px -10px rgba(212,175,55,.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+#dsc-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){
+  .dsc-ap .dsc-ap-j{margin:0 16px 10px}
+  .dsc-ov .dsc-fj button{padding:0 10px}
+  .dsc-bg{grid-template-columns:minmax(0,1fr)}
+  .dsc-r{grid-template-columns:minmax(0,1fr) auto}
+  .dsc-r-i{display:none}
+}
 /* Le coffre-fort (coffre.js) : le trésor, les compartiments par prop firm, les justificatifs. */
 #vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#14B8A6;--a2-in-l:#2DD4BF;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
@@ -13214,7 +13529,7 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   </div>
   <div class="nav-sep"></div>
   <div class="nav-item" data-view="risk" onclick="switchView('risk')">
-    <span class="nav-item-icon">◈</span> Risk Management <span class="nav-badge" id="nav-risk">—</span>
+    <span class="nav-item-icon">◈</span> Discipline <span class="nav-badge" id="nav-risk">—</span>
   </div>
   <div class="nav-item" data-view="calendar" onclick="switchView('calendar')">
     <span class="nav-item-icon">▦</span> Calendrier
@@ -13351,21 +13666,9 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 </div>
 </div><!-- /view-dashboard -->
 
-<!-- ═══ VIEW · RISK MANAGEMENT ═══ -->
+<!-- ═══ VIEW · DISCIPLINE (ex-Risk Management) ═══ -->
 <div class="view" id="view-risk">
-  <div class="container">
-    <div class="section-title" style="margin-top:34px">Journées
-      <span class="sec-count" id="rm-days-count">0</span>
-      <span class="rm-add">
-        <input type="date" id="rm-new-date" class="rm-date-in"/>
-        <button class="ledger-btn" onclick="addRiskDay()">+ Journée</button>
-      </span>
-    </div>
-    <div class="rm-days" id="rm-days"></div>
-
-    <div class="section-title" style="margin-top:34px">30 Derniers Jours <span class="sec-count" id="rm-streak">—</span></div>
-    <div class="ledger"><div style="padding:18px"><div class="rm-hist" id="rm-hist"></div></div></div>
-  </div>
+  <div class="container"><div class="dsc" id="dsc" data-casse="non"></div></div>
 </div>
 
 <!-- ═══ VIEW · JOURNÉE DE RISK MANAGEMENT ═══ -->
@@ -15060,7 +15363,7 @@ function onbRendu(){
 
   if(et.id==='regles'){
     suiv.textContent='Continuer →';
-    hint.textContent='Tu pourras en ajouter d\'autres depuis Risk Management.';
+    hint.textContent='Tu pourras en ajouter d\'autres depuis Discipline.';
     body.innerHTML='<div class="onb2-eyebrow">Étape 03</div>'
       +'<div class="onb2-h">Ta discipline</div>'
       +'<div class="onb2-p">Les engagements que tu veux tenir chaque jour. Ils deviendront ta checklist quotidienne.</div>'
@@ -34705,15 +35008,47 @@ function regleComptes(r){
   const A=((getUserData()||{}).accounts||{});
   return (Array.isArray(r&&r.accounts)?r.accounts:[]).filter(function(n){return !!A[n]});
 }
-// Ce que la journee doit valider, deduit de SON parametrage — celui du
-// jour de la semaine ou elle tombe, s'il porte une exception.
-function riskItems(k){
-  const kk=k||todayISO();
-  const out=[], R=riskData();
-  const dow=dowDe(kk);
-  // Ce que chaque compte parametre demande : ses heures, puis sa taille.
-  comptesParametres().forEach(function(n){
-    const F=ficheJourEff(R.comptes[n],dow), h=ficheHoraires(F), cl=Number(F.clip)||0;
+/* ── Discipline : les règles ──
+   Une seule liste (R.regles) : chaque règle dit à quels comptes elle
+   s'applique (accounts, vide = tous) et quels jours de la semaine (jours,
+   vide = tous). Reprise une fois des listes par jour de la semaine
+   d'autrefois (rulesJour, sinon le modèle R.rules) : une règle présente les
+   sept jours vaut pour tous ; ses identifiants sont gardés, pour que les
+   cases déjà cochées continuent de correspondre. */
+function dscRegles(){
+  const R=riskData();
+  if(Array.isArray(R.regles))return R.regles;
+  const par={}, ordre=[];
+  [1,2,3,4,5,6,0].forEach(function(dow){
+    var l=R.rulesJour&&R.rulesJour[dow];
+    if(!Array.isArray(l)){
+      const prev=Object.keys(R.days).filter(function(k){return Array.isArray(R.days[k].rules)&&dowDe(k)===dow}).sort().pop();
+      l=(prev&&R.days[prev].rules)||R.rules||[];
+    }
+    l.forEach(function(r){
+      if(!r||!r.id||!String(r.label||'').trim())return;
+      // Une même règle réécrite autrement certains jours devient une règle à part.
+      var cle=r.id+'\u0001'+r.label+'\u0001'+(r.desc||'')+'\u0001'+(Array.isArray(r.accounts)?r.accounts.join(','):'');
+      if(!par[cle]){
+        const pris=ordre.some(function(c){return par[c].id===r.id});
+        par[cle]={id:pris?r.id+'-'+(ordre.length+1):r.id,label:String(r.label),desc:String(r.desc||''),
+          accounts:Array.isArray(r.accounts)?r.accounts.slice():[],jours:[]};
+        ordre.push(cle);
+      }
+      if(par[cle].jours.indexOf(dow)<0)par[cle].jours.push(dow);
+    });
+  });
+  R.regles=ordre.map(function(c){const r=par[c];if(r.jours.length>=7)r.jours=[];return r});
+  return R.regles;
+}
+/* Ce qu'un jour de la semaine demande, compte par compte : les fenêtres
+   horaires et la taille de chaque compte paramétré, puis les règles du jour
+   (générales, ou propres à un compte). garde(n) dit si un compte compte. */
+function dscItemsDe(regles,comptes,dow,garde){
+  const out=[];
+  Object.keys(comptes||{}).forEach(function(n){
+    if(!garde(n))return;
+    const F=ficheJourEff(comptes[n],dow), h=ficheHoraires(F), cl=Number(F.clip)||0;
     if(h.length)
       out.push({key:'hor:'+n,group:'Horaires',label:'Tradé dans la fenêtre',
         desc:ficheTxt(F),compte:n,compteNom:compteNom(n)});
@@ -34721,18 +35056,32 @@ function riskItems(k){
       out.push({key:'clip:'+n,group:'Clip size',label:cl+' contrat'+(cl>1?'s':'')+' au maximum',
         desc:'Taille maximale par trade sur ce compte.',compte:n,compteNom:compteNom(n)});
   });
-  reglesJour(dow).forEach(function(r){
-    const cps=regleComptes(r);
+  (regles||[]).forEach(function(r){
+    if(Array.isArray(r.jours)&&r.jours.length&&r.jours.indexOf(dow)<0)return;
+    const cps=(Array.isArray(r.accounts)?r.accounts:[]);
     if(!cps.length){
-      out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc});
+      out.push({key:'rule:'+r.id,group:'Règles',label:r.label,desc:r.desc,regle:r.id});
       return;
     }
     cps.forEach(function(n){
+      if(!garde(n))return;
       out.push({key:'rule:'+r.id+'@'+n,group:'Règles',label:r.label,desc:r.desc,
         compte:n,compteNom:compteNom(n),regle:r.id});
     });
   });
   return out;
+}
+// Ce que la journee doit valider. Un compte qui n'est plus actif (validé,
+// cramé) sort de la liste, sauf d'une journée où il a déjà été coché.
+function riskItems(k){
+  const kk=k||todayISO(), R=riskData(), A=(getUserData()||{}).accounts||{}, day=R.days[kk];
+  const coches=Object.keys((day&&day.checks)||{});
+  const garde=function(n){
+    const a=A[n]; if(!a)return false;
+    if((a.state||'active')==='active')return true;
+    return coches.some(function(c){return c===('hor:'+n)||c===('clip:'+n)||c.slice(-(n.length+1))==='@'+n});
+  };
+  return dscItemsDe(dscRegles(),R.comptes,dowDe(kk),garde);
 }
 function riskScore(k){
   const R=riskData();
@@ -34743,10 +35092,7 @@ function riskScore(k){
 var currentRiskDay=null;
 
 function renderRisk(){
-  renderRiskDays();
-  renderRiskHistory();
-  const inp=document.getElementById('rm-new-date');
-  if(inp&&!inp.value)inp.value=todayISO();
+  if(typeof dscRendre==='function')dscRendre();
   const sc=riskScore(todayISO());
   const nb=document.getElementById('nav-risk');
   if(nb)nb.textContent=sc.total?sc.done+'/'+sc.total:'—';
@@ -34821,6 +35167,7 @@ async function delRiskDay(k){
   renderRisk();
 }
 function openRiskDay(k){
+  if(typeof dscOuvrirJour==='function'){dscOuvrirJour(k);return}
   currentRiskDay=k;
   // Le parametrage vise d'emblee le jour de la semaine ouvert : regler un
   // lundi doit regler les lundis, pas la semaine entiere a son insu. Le
@@ -37655,7 +38002,7 @@ function jourOuvrir(iso){
   // Risk Management : l'etat de la journee, et la porte pour y aller.
   const sc=J.rec?riskScore(iso):null;
   const v=J.rec?(J.rec.verdict||(sc.total&&sc.done===sc.total?'ok':'')):'';
-  h+='<div class="jd-sec"><div class="jd-sec-t">Risk Management</div>'
+  h+='<div class="jd-sec"><div class="jd-sec-t">Discipline</div>'
     +(J.rec
       ? '<div class="jd-rm"><span class="jd-k '+(v||'none')+'"></span>'
         +'<b>'+(v==='ok'?'Journée respectée':v==='ko'?'Non respectée':v==='mid'?'Partielle':'Journée ouverte')+'</b>'
@@ -37899,7 +38246,7 @@ function jumpWeek(iso){
     const out=[];
     const add=function(grp,ic,lab,det,go){out.push({grp:grp,ic:ic,lab:lab,det:det||'',go:go})};
     [['Tableau de bord','accueil','home'],['Challenges','cible','_c'],['Comptes financés','carte','_f'],['Live','live','_l'],
-     ['Risk Management','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
+     ['Discipline','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
      ['Statistiques','stats','stats'],['Empire','couronne','empire'],['Propfirms','firme','sim'],['Comparateur','comparer','comparateur'],
      ['Communauté','commu','commu'],['Macroéconomie','globe','macro'],
      ['Comptabilité globale','compta','compta-global'],['Comptabilité mensuelle','mois','compta-mensuel'],
@@ -37950,7 +38297,7 @@ function jumpWeek(iso){
     add('Faire','plus','Ajouter un compte','',function(){switchView('dashboard');addAccount()});
     add('Faire','plus','Ajouter un objectif de la semaine','',function(){switchView('goals');addGoal('week')});
     add('Faire','plus','Ajouter un objectif du mois','',function(){switchView('goals');addGoal('month')});
-    add('Faire','bouclier',"Ouvrir la journée d'aujourd'hui",'Risk Management',function(){
+    add('Faire','bouclier',"Faire le bilan du soir",'Discipline',function(){
       const R=riskData();
       if(!R.days[todayISO()]){R.days[todayISO()]={checks:{},conclusion:'',verdict:''};riskSave()}
       openRiskDay(todayISO());
@@ -42766,7 +43113,7 @@ function kalRendre(){
   var choixCompte='<button type="button" class="kal-cpt-b'+(seul?' on':'')+'" onclick="kalCompteMenu(event)" aria-haspopup="listbox">'
     +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
     +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Risk','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
+  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Discipline','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
   var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
       return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
     +'<div class="kal-couches" role="group" aria-label="Ce que montrent les cases">'+couches.map(function(c){
@@ -42827,7 +43174,7 @@ function kalMoisHTML(k,opt){
       if(note&&(note.txt||note.tag))ic+='<i class="kal-not" data-tip="'+esc((note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]+(note.txt?' — ':''):'')+String(note.txt||'').slice(0,80))+'">'+kalIco('note')+'</i>';
       cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>=0?' pos':' neg'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+'" style="--i:'+it.toFixed(3)+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
         +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'
-          +(risk?'<i class="kal-risk '+risk+'" data-tip="Risk Management : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
+          +(risk?'<i class="kal-risk '+risk+'" data-tip="Discipline : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
           +(mac.length?'<span class="kal-mac">'+mac.map(function(x){return '<em>'+esc(x)+'</em>'}).join('')+'</span>':'')+'</span>'
         +(o&&o.n?'<b class="kal-j-pl">'+kalM(o.pl,true)+'</b><span class="kal-j-s">'+(o.trades?cpPlur(o.trades,'trade')+(o.trades?' · '+Math.round(o.gagnants/o.trades*100)+' %':''):cpPlur(o.n,'séance'))+'</span>':'')
         +(ic?'<span class="kal-j-ic">'+ic+'</span>':'')
@@ -42964,7 +43311,7 @@ function kalPanneau(iso,garder){
     +sec('Séances <i>'+o.comptes.length+'</i>',se)
     +sec('Argent',arg)
     +sec('Jalons',jal)
-    +'<section class="kal-p-s"><h4>Risk Management</h4>'+rk+'</section>'
+    +'<section class="kal-p-s"><h4>Discipline</h4>'+rk+'</section>'
     +'<section class="kal-p-s"><h4>Note du jour</h4>'+tags+'<textarea class="kal-p-note" rows="4" placeholder="Ce que tu retiens de la journée, ton état d\'esprit, les news…" oninput="kalNoteSaisie(\''+iso+'\',this.value)">'+esc(note.txt||'')+'</textarea></section>'
     +'<section class="kal-p-s"><h4>Ajouter à ce jour</h4><div class="kal-p-aj">'
       +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'dep\')">'+kalIco('plus')+'Dépense</button>'
@@ -43642,6 +43989,702 @@ function a2Phrase(){
     +'<blockquote class="hq-t"><p>'+a2E(t)+'</p></blockquote>'
     +'<div class="hq-a"><i aria-hidden="true"></i>'+(au?'<cite>'+a2E(au)+'</cite>':'<span>Phrase du jour</span>')+'</div>';
   e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
+}
+/* ══════════════════════════════════════════════════════════════════
+   DISCIPLINE — le bilan du soir (l'ancien Risk Management)
+   La page (#dsc, vue « risk ») : le jour choisi (‹ ›, Aujourd'hui), son
+   anneau, la série de jours parfaits, puis une carte « Pour tous les
+   comptes » et une carte par compte où l'on coche, le soir, ce qui a été
+   tenu ; le mot du soir et le verdict ; les cinq dernières semaines et la
+   règle par règle.
+   « Configurer » (dscCfgOuvrir) : la fenêtre de verre du centre d'ajout —
+   règles pour tous les comptes ou par compte (jours de la semaine), fenêtres
+   horaires et contrats maximum d'un compte, bibliothèque de règles, et à
+   droite la checklist du soir telle qu'elle sera. Les données restent
+   celles de data.risk (regles, comptes, days) : l'historique ne bouge pas.
+   ══════════════════════════════════════════════════════════════════ */
+var DSC={date:null,cfg:null,vu:null,tNote:null};
+var DSC_J=[[1,'L','Lundi'],[2,'M','Mardi'],[3,'M','Mercredi'],[4,'J','Jeudi'],[5,'V','Vendredi'],[6,'S','Samedi'],[0,'D','Dimanche']];
+var DSC_ICO={
+  reglage:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  flamme:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.2 1-3.7 2.3-4.8.2 1.6 1 2.6 2 3 .1-3.2-.3-5.6.7-8.2z"/>',
+  bouclier:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pile:'<path d="M4 8l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/>',
+  livre:'<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5v-15z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H20v3H6.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', moins:'<path d="M5 12h14"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  plume:'<path d="M20 4c-6 0-11 4.5-12 11l-3 5"/><path d="M8 15c4 0 8-2 10-7"/>',
+  lien:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  lune:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+};
+function dscIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(DSC_ICO[k]||'')+'</svg>'}
+function dscIso(){return DSC.date||todayISO()}
+function dscNom(n){return typeof nomDe==='function'?nomDe(n):compteNom(n)}
+function dscDate(iso,o){return new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})}
+function dscDecale(iso,n){var d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return isoDay(d)}
+function dscPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+
+/* ── Les chiffres ── */
+// Le score d'une journée tenue (null si elle n'a pas de bilan).
+function dscScoreDe(iso){
+  var R=riskData(), d=R.days[iso]; if(!d)return null;
+  var it=riskItems(iso), ch=d.checks||{};
+  var done=it.filter(function(x){return ch[x.key]}).length;
+  return {done:done,total:it.length,pct:it.length?Math.round(done/it.length*100):0,d:d,it:it};
+}
+// Un bilan compte dès qu'une case est cochée, un verdict posé ou un mot écrit.
+function dscTenu(s){return !!s&&s.total>0&&(s.done>0||!!s.d.verdict||!!String(s.d.conclusion||'').trim())}
+function dscVerdictAuto(pct){return pct>=100?'ok':pct>=60?'partial':'ko'}
+// Un jour parfait : toutes les cases cochées, ou jugé « Respecté » par le trader lui-même.
+function dscParfait(s){return dscTenu(s)&&(s.done===s.total||s.d.verdict==='ok')}
+// Les jours parfaits d'affilée : un jour sans bilan (pas de trading) ne casse pas la série.
+function dscSerie(){
+  var R=riskData(), auj=todayISO();
+  var ks=Object.keys(R.days).filter(function(k){return k<=auj}).sort().reverse(), n=0;
+  for(var i=0;i<ks.length;i++){
+    var s=dscScoreDe(ks[i]);
+    if(!dscTenu(s))continue;
+    if(dscParfait(s))n++;
+    else if(ks[i]===auj)continue;   // ce soir n'est peut-être pas fini
+    else break;
+  }
+  return n;
+}
+function dscStats(){
+  var R=riskData(), auj=todayISO(), lim=dscDecale(auj,-29);
+  var n=0,somme=0,parfaits=0,regles={};
+  Object.keys(R.days).filter(function(k){return k>=lim&&k<=auj}).forEach(function(k){
+    var s=dscScoreDe(k); if(!dscTenu(s))return;
+    n++; somme+=s.pct; if(dscParfait(s))parfaits++;
+    s.it.forEach(function(x){
+      var c=x.regle?'r:'+String(x.label).trim().toLowerCase():x.key.split(':')[0];
+      var lab=x.regle?x.label:(x.group==='Horaires'?'Fenêtres horaires':'Contrats maximum');
+      var o=regles[c]=regles[c]||{label:lab,ok:0,n:0};
+      o.n++; if(s.d.checks&&s.d.checks[x.key])o.ok++;
+    });
+  });
+  var l=Object.keys(regles).map(function(c){var o=regles[c];o.pct=Math.round(o.ok/o.n*100);return o});
+  l.sort(function(a,b){return a.pct-b.pct||b.n-a.n});
+  return {n:n,moy:n?Math.round(somme/n):null,parfaits:parfaits,regles:l};
+}
+function dscMajNav(){
+  var sc=riskScore(todayISO()), nb=document.getElementById('nav-risk');
+  if(nb)nb.textContent=sc.total?sc.done+'/'+sc.total:'—';
+}
+
+/* ── Les comptes ── */
+function dscPhaseDe(a){return (a.phase||'challenge')==='funded'?(typeof estLive==='function'&&estLive(a)?'live':'funded'):'challenge'}
+var DSC_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
+function dscComptesActifs(){
+  var A=(getUserData()||{}).accounts||{}, rang={challenge:0,funded:1,live:2};
+  return Object.keys(A).filter(function(n){return (A[n].state||'active')==='active'}).sort(function(x,y){
+    return (rang[dscPhaseDe(A[x])]-rang[dscPhaseDe(A[y])])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
+  });
+}
+
+/* ── La page ── */
+function dscOuvrirJour(k){
+  DSC.date=k||todayISO();
+  if(typeof currentView!=='undefined'&&currentView==='risk')dscRendre();
+  else switchView('risk');
+}
+function dscDecaler(n){DSC.date=dscDecale(dscIso(),n);dscRendre()}
+function dscAnneau(pct,r,ep,cls){
+  var C=2*Math.PI*r, v=Math.max(0,Math.min(100,pct))/100*C, t=r*2+ep*2;
+  return '<svg class="'+(cls||'')+(v<.5?' zero':'')+'" viewBox="0 0 '+t+' '+t+'" aria-hidden="true">'
+    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" class="fond"/>'
+    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" stroke-linecap="round" class="arc"'
+    +' stroke-dasharray="'+v.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+t/2+' '+t/2+')"/></svg>';
+}
+function dscRendre(){
+  var h=document.getElementById('dsc'); if(!h)return;
+  var k=dscIso(), auj=todayISO(), R=riskData(), it=riskItems(k);
+  var d=R.days[k]||{checks:{},conclusion:'',verdict:''}, ch=d.checks||{};
+  var done=it.filter(function(x){return ch[x.key]}).length, tot=it.length, pct=tot?Math.round(done/tot*100):0;
+  var futur=k>auj, parfait=tot>0&&done===tot;
+  var A=(getUserData()||{}).accounts||{};
+  // Les cartes : « Pour tous les comptes », puis un compte par carte.
+  var cartes=[], parC={};
+  var gen=it.filter(function(x){return !x.compte});
+  if(gen.length)cartes.push({cle:'*',items:gen});
+  it.forEach(function(x){if(x.compte){(parC[x.compte]=parC[x.compte]||[]).push(x)}});
+  var rang={challenge:0,funded:1,live:2};
+  Object.keys(parC).sort(function(x,y){
+    var a=A[x]||{},b=A[y]||{};
+    return (rang[dscPhaseDe(a)]-rang[dscPhaseDe(b)])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
+  }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
+  var nC=Object.keys(parC).length;
+  var st=dscStats(), serie=dscSerie();
+  var v=d.verdict||(done?dscVerdictAuto(pct):'');
+  var demain=k===dscDecale(auj,1);
+  var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
+    :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
+    :'Le bilan du '+dscDate(k,{weekday:'long',day:'numeric',month:'long'});
+  var sous=tot?dscPlur(tot,'engagement')+(nC?' · '+dscPlur(nC,'compte')+' avec ses propres règles':'')+(futur?' · à cocher le soir venu':'')
+    :'Aucune règle pour ce jour.';
+  var anim=DSC.vu!==k||!h.firstChild; DSC.vu=k;
+  var tuile=function(ic,lbl,val,sub,cls){return '<div class="dsc-k '+(cls||'')+'"><span class="dsc-k-i">'+dscIco(ic)+'</span><div><em>'+lbl+'</em><b>'+val+'</b><small>'+sub+'</small></div></div>'};
+  var hero='<section class="dsc-hero'+(parfait?' parfait':'')+'">'
+    +'<div class="dsc-hero-t">'
+      +'<div class="dsc-sur">'+dscIco('bouclier')+'Discipline</div>'
+      +'<div class="dsc-nav"><button type="button" class="dsc-nb" onclick="dscDecaler(-1)" aria-label="Jour précédent">‹</button>'
+        +'<time datetime="'+k+'">'+esc(dscDate(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</time>'
+        +'<button type="button" class="dsc-nb" onclick="dscDecaler(1)" aria-label="Jour suivant">›</button>'
+        +(k!==auj?'<button type="button" class="dsc-auj" onclick="dscOuvrirJour(todayISO())">Aujourd’hui</button>':'')+'</div>'
+      +'<h1>'+esc(titre)+'</h1><p>'+esc(sous)+'</p>'
+      +'<div class="dsc-act"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button>'
+        +(tot&&!futur&&!parfait?'<button type="button" class="dsc-btn" onclick="dscTout()">'+dscIco('ok')+'Tout est respecté</button>':'')+'</div>'
+    +'</div>'
+    +'<div class="dsc-anneau'+(parfait?' parfait':'')+(futur?' futur':'')+'">'+dscAnneau(pct,64,11,'dsc-an')
+      +'<div class="dsc-an-c"><b>'+(tot?pct:'—')+(tot?'<i>%</i>':'')+'</b><span>'+(tot?done+' / '+tot+' tenus':'à configurer')+'</span>'
+      +(v&&!futur?'<em class="dsc-v '+v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[v])+'</em>':'')+'</div></div>'
+    +'<div class="dsc-kpis">'
+      +tuile('flamme','Série',dscPlur(serie,'jour'),serie?'parfaits d’affilée':'coche tout ce soir pour l’allumer',serie>=3?'chaud':'')
+      +tuile('cible','Moyenne',st.moy==null?'—':st.moy+' %',st.n?'sur '+dscPlur(st.n,'bilan')+' (30 jours)':'pas encore de bilan')
+      +tuile('etoile','Jours parfaits',String(st.parfaits),'sur les 30 derniers jours')
+    +'</div>'
+  +'</section>';
+  var corps;
+  if(tot){
+    corps='<section class="dsc-grille">'+cartes.map(function(c,i){return dscCarteHTML(c,ch,futur,i)}).join('')+'</section>';
+  }else{
+    var aucune=!dscRegles().length&&!Object.keys(R.comptes||{}).some(function(n){return ficheHoraires(R.comptes[n]).length||Number(R.comptes[n].clip)>0});
+    corps='<section class="dsc-vide"><span class="dsc-vide-i">'+dscIco(aucune?'bouclier':'lune')+'</span>'
+      +(aucune?'<b>Pose tes règles</b><span>Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu.</span>'
+        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
+        +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir de la bibliothèque</button></div>'
+        :'<b>Rien à cocher ce '+esc(dscDate(k,{weekday:'long'}))+'</b><span>Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</span>'
+        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button></div>')
+    +'</section>';
+  }
+  var soir=tot&&!futur?'<section class="dsc-soir">'
+    +'<div class="dsc-soir-h"><b>'+dscIco('plume')+'Le mot du soir</b><span>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</span></div>'
+    +'<div class="dsc-verd" role="group" aria-label="Verdict de la journée">'+[['ok','Respecté'],['partial','Partiel'],['ko','Non respecté']].map(function(o){
+        return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" aria-pressed="'+(v===o[0])+'" onclick="dscVerdict(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')
+      +(v&&(!d.verdict||d.vAuto)?'<i class="dsc-auto" data-tip="Le verdict suit tes cases ; clique pour le choisir toi-même">auto</i>':'')+'</div>'
+    +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)">'+esc(d.conclusion||'')+'</textarea>'
+    +'<span class="dsc-saved" id="dsc-saved">'+dscIco('ok')+'Enregistré</span>'
+  +'</section>':'';
+  h.innerHTML=hero+corps+soir+dscBasHTML(k,st);
+  h.classList.toggle('entree',anim);
+  dscMajNav();
+}
+function dscCarteHTML(c,ch,futur,i){
+  var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{});
+  var ok=c.items.filter(function(x){return ch[x.key]}).length, n=c.items.length, plein=ok===n;
+  var tete=gen
+    ?'<span class="dsc-c-logo gen">'+dscIco('pile')+'</span><div class="dsc-c-t"><b>Pour tous les comptes</b><small>Tes règles de trader</small></div>'
+    :'<span class="dsc-c-logo">'+(fLogo(a.propFirm||'')||'<i>'+esc(dscNom(c.cle).slice(0,2))+'</i>')+'</span>'
+      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+dscPhaseDe(a)+'">'+DSC_PH[dscPhaseDe(a)]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
+  return '<article class="dsc-carte'+(plein?' plein':'')+'" style="--i:'+i+'">'
+    +'<header>'+tete+'<span class="dsc-mini" data-tip="'+ok+' sur '+n+' tenus">'+dscAnneau(n?ok/n*100:0,15,4,'dsc-mi')+'<em>'+ok+'/'+n+'</em></span></header>'
+    +'<div class="dsc-its">'+c.items.map(function(x){
+      var on=!!ch[x.key], tag=x.group==='Horaires'?x.desc:'', desc=x.group==='Horaires'?'':x.desc;
+      return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)"'+(futur?' disabled':'')+'>'
+        +'<span class="dsc-ck">'+dscIco('ok')+'</span>'
+        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span>'
+        +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')
+        +(x.group==='Clip size'?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')
+      +'</button>';
+    }).join('')+'</div>'
+    +'<footer>'+(n>1&&!futur?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
+      +'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscCfgOuvrir(this.dataset.c===\'*\'?\'tous\':\'compte\',this.dataset.c===\'*\'?null:[this.dataset.c])">'+dscIco('reglage')+'Régler</button></footer>'
+  +'</article>';
+}
+// Les cinq dernières semaines (lundi en premier) et la règle par règle.
+function dscBasHTML(k,st){
+  var auj=todayISO(), d0=new Date(auj+'T00:00:00');
+  var lundi=dscDecale(auj,-((d0.getDay()+6)%7)-28), cases='';
+  for(var i=0;i<35;i++){
+    var iso=dscDecale(lundi,i), s=iso<=auj?dscScoreDe(iso):null, cls='dsc-j', tip=dscDate(iso,{weekday:'long',day:'numeric',month:'long'});
+    if(iso>auj)cls+=' futur';
+    else if(!dscTenu(s))cls+=' vide';
+    else{cls+=dscParfait(s)?' p100':s.pct>=70?' p70':s.pct>=40?' p40':' p0';tip+=' · '+s.pct+' % ('+s.done+'/'+s.total+')'+(s.d.verdict==='ok'?' · respecté':'')}
+    if(iso===k)cls+=' sel';
+    if(iso===auj)cls+=' auj';
+    cases+='<button type="button" class="'+cls+'" data-tip="'+esc(tip)+'" onclick="dscOuvrirJour(\''+iso+'\')"'+(iso>auj?' tabindex="-1"':'')+'><span>'+Number(iso.slice(8))+'</span></button>';
+  }
+  var regles=st.regles.slice(0,6);
+  return '<section class="dsc-bas">'
+    +'<div class="dsc-bloc"><header><b>'+dscIco('calendrier')+'Tes cinq dernières semaines</b>'
+      +'<span class="dsc-leg"><i class="p0"></i>moins de 40 %<i class="p40"></i><i class="p70"></i><i class="p100"></i>parfait</span></header>'
+      +'<div class="dsc-cal">'+DSC_J.map(function(j){return '<em>'+j[1]+'</em>'}).join('')+cases+'</div></div>'
+    +'<div class="dsc-bloc"><header><b>'+dscIco('cible')+'Règle par règle</b><span>30 derniers jours · de la plus difficile à la mieux tenue</span></header>'
+      +(regles.length?'<ul class="dsc-rr">'+regles.map(function(o){
+        var c=o.pct>=90?'haut':o.pct>=60?'mi':'bas';
+        return '<li class="'+c+'"><span>'+esc(o.label)+'</span><i style="--w:'+o.pct+'%"><b></b></i><em>'+o.pct+' %</em><small>'+o.ok+'/'+o.n+'</small></li>';
+      }).join('')+'</ul>':'<p class="dsc-rien">Tes premiers bilans du soir dessineront ici les règles que tu tiens… et celles qui te coûtent.</p>')
+    +'</div>'
+  +'</section>';
+}
+
+/* ── Cocher ── */
+function dscMajVerdict(d){
+  if(d.verdict&&!d.vAuto)return;
+  var k=dscIso(), it=riskItems(k), done=it.filter(function(x){return d.checks[x.key]}).length;
+  if(done&&it.length){d.verdict=dscVerdictAuto(Math.round(done/it.length*100));d.vAuto=true}
+  else{d.verdict='';delete d.vAuto}
+}
+function dscCocher(key){
+  var k=dscIso(); if(k>todayISO())return;
+  var d=riskDay(k); d.checks=d.checks||{};
+  if(d.checks[key])delete d.checks[key]; else d.checks[key]=true;
+  dscMajVerdict(d);
+  dscRendre(); riskSave();
+}
+function dscPoser(items,val){
+  var k=dscIso(); if(k>todayISO())return;
+  var d=riskDay(k); d.checks=d.checks||{};
+  items.forEach(function(x){if(val)d.checks[x.key]=true;else delete d.checks[x.key]});
+  dscMajVerdict(d);
+  dscRendre(); riskSave();
+}
+function dscTout(){dscPoser(riskItems(dscIso()),true)}
+function dscToutCarte(cle){
+  var k=dscIso(), d=riskData().days[k], ch=(d&&d.checks)||{};
+  var l=riskItems(k).filter(function(x){return cle==='*'?!x.compte:x.compte===cle});
+  dscPoser(l,!l.every(function(x){return ch[x.key]}));
+}
+function dscVerdict(v){
+  var d=riskDay(dscIso());
+  if(d.verdict===v&&!d.vAuto){d.verdict='';delete d.vAuto;dscMajVerdict(d)}   // le même clic rend la main aux cases
+  else{d.verdict=v;delete d.vAuto}
+  dscRendre(); riskSave();
+}
+function dscNote(v){
+  var d=riskDay(dscIso()); d.conclusion=v;
+  clearTimeout(DSC.tNote);
+  DSC.tNote=setTimeout(function(){riskSave().then(function(){
+    var s=document.getElementById('dsc-saved');if(s){s.classList.add('on');setTimeout(function(){s.classList.remove('on')},1400)}
+  })},500);
+}
+
+/* ══════════ Configurer ══════════ */
+// La bibliothèque : Mental, Trading (lu dans tes trades, voir dscTrading) et Routine.
+var DSC_BIBLIO=[
+  ['Mental','flamme',[
+    ['Pas de revenge trading','Après une perte, je fais une pause avant de reprendre.'],
+    ['Pause après deux pertes d’affilée','Je me lève, je respire, je relis mon plan.'],
+    ['Aucun trade sous le coup de l’émotion','Frustré, euphorique ou fatigué : je ne trade pas.']]],
+  ['Trading','horloge',null],
+  ['Routine','calendrier',[
+    ['Plan de la séance écrit avant l’ouverture','Niveaux, scénarios, annonces du jour.'],
+    ['Journal rempli après la séance','Captures, notes et note sur 10.'],
+    ['Écrans coupés à l’heure prévue','Une fois la fenêtre fermée, je ne reviens pas.']]]
+];
+function dscCopie(o){return JSON.parse(JSON.stringify(o))}
+function dscId(){return 'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
+function dscCfgOuvrir(mode,sel,ong){
+  var R=riskData();
+  DSC.cfg={mode:mode==='compte'?'compte':'tous',ong:ong||'regles',sel:Array.isArray(sel)?sel.slice():[],jourPrev:dowDe(dscIso()),jourFiche:'',
+    B:{regles:dscCopie(dscRegles()),comptes:dscCopie(R.comptes||{})},sale:false};
+  var ov=document.getElementById('dsc-cfg');
+  if(!ov){
+    ov=document.createElement('div');ov.id='dsc-cfg';ov.className='cpa-ov dsc-ov';ov.setAttribute('data-casse','non');
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)dscCfgFermer()});
+    document.body.appendChild(ov);
+  }
+  ov.classList.add('on');
+  document.documentElement.classList.add('cpa-bloque');
+  dscCfgRendre();
+}
+document.addEventListener('keydown',function(e){
+  if(!DSC.cfg||e.key!=='Escape')return;
+  if(document.querySelector('.cpf-dlg.active,.jd-cf-pop.on,.jd-cal.on,.jda-ov'))return;
+  e.preventDefault();dscCfgFermer();
+});
+function dscCfgFermer(force){
+  if(!DSC.cfg)return;
+  if(!force&&DSC.cfg.sale){
+    jdConfirmer({titre:'Fermer sans enregistrer ?',texte:'Tes changements de règles seront perdus.',ok:'Fermer',annuler:'Rester',danger:true})
+      .then(function(r){if(r)dscCfgFermer(true)});
+    return;
+  }
+  var ov=document.getElementById('dsc-cfg');
+  if(ov)ov.classList.remove('on');
+  if(!(typeof CPA!=='undefined'&&CPA.ouvert))document.documentElement.classList.remove('cpa-bloque');
+  DSC.cfg=null;
+}
+function dscCfgSale(){if(DSC.cfg)DSC.cfg.sale=true}
+// Les règles visibles : celles de tous les comptes, ou celles des comptes choisis.
+function dscCfgRegles(){
+  var C=DSC.cfg;
+  return C.B.regles.filter(function(r){
+    var a=Array.isArray(r.accounts)?r.accounts:[];
+    return C.mode==='tous'?!a.length:a.some(function(n){return C.sel.indexOf(n)>=0});
+  });
+}
+function dscCfgRendre(){
+  var ov=document.getElementById('dsc-cfg'), C=DSC.cfg; if(!ov||!C)return;
+  var tabs=[['regles',C.mode==='tous'?'Règles pour tous':'Règles des comptes','bouclier'],['biblio','Bibliothèque','livre']];
+  if(C.mode==='compte')tabs.splice(1,0,['fiche','Horaires & contrats','horloge']);
+  if(C.mode==='tous'&&C.ong==='fiche')C.ong='regles';
+  var nR=dscCfgRegles().length;
+  ov.innerHTML='<div class="cpa dsc-c" role="dialog" aria-modal="true" aria-label="Configurer mes règles de discipline">'
+    +'<header class="cpa-h"><div><div class="cpa-sur">Discipline</div>'
+    +'<div class="cpa-titre"><h2>Configurer mes règles</h2>'
+    +'<div class="cpa-mode" role="group" aria-label="Pour quels comptes ?"><button type="button" class="'+(C.mode==='tous'?'on':'')+'" aria-pressed="'+(C.mode==='tous')+'" onclick="dscCfgMode(\'tous\')">Tous les comptes</button>'
+      +'<button type="button" class="'+(C.mode==='compte'?'on':'')+'" aria-pressed="'+(C.mode==='compte')+'" onclick="dscCfgMode(\'compte\')">Par compte</button></div></div>'
+    +'<p>'+(C.mode==='tous'?'Ce que tu t’engages à respecter sur tous tes comptes, chaque jour ou certains jours seulement. Le soir, tu reviens cocher ce que tu as tenu.'
+      :'Les règles d’un compte, ou d’un groupe de comptes tradés ensemble : ses fenêtres horaires, sa taille maximale, ses règles à lui.')+'</p></div>'
+    +'<button type="button" class="cpa-x" onclick="dscCfgFermer()" aria-label="Fermer">×</button></header>'
+    +'<nav class="cpa-tabs" role="tablist">'+tabs.map(function(t){
+      return '<button type="button" role="tab" aria-selected="'+(C.ong===t[0])+'" class="'+(C.ong===t[0]?'on':'')+'" onclick="dscCfgOnglet(\''+t[0]+'\')">'
+        +dscIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='regles'&&nR?'<em>'+nR+'</em>':'')+'</button>'}).join('')+'</nav>'
+    +'<div class="cpa-corps"><section class="cpa-g" data-slot="g"></section><aside class="cpa-lot dsc-ap" data-slot="ap"></aside></div></div>';
+  dscCfgGauche(); dscCfgApercu();
+}
+function dscCfgMode(m){var C=DSC.cfg;C.mode=m;if(m==='tous'&&C.ong==='fiche')C.ong='regles';dscCfgRendre()}
+function dscCfgOnglet(o){DSC.cfg.ong=o;dscCfgRendre()}
+function dscCfgGauche(){
+  var h=document.querySelector('#dsc-cfg [data-slot=g]'), C=DSC.cfg; if(!h)return;
+  var haut=C.mode==='compte'?dscCfgComptesHTML():'';
+  var sansSel=C.mode==='compte'&&!C.sel.length;
+  var corps=sansSel?'<p class="dsc-c-aide">Choisis un ou plusieurs comptes ci-dessus : leurs règles, leurs fenêtres horaires et leur taille maximale s’affichent ici.</p>'
+    :C.ong==='biblio'?dscCfgBiblioHTML():C.ong==='fiche'?dscCfgFicheHTML():dscCfgReglesHTML();
+  h.innerHTML=haut+corps;
+}
+function dscCfgComptesHTML(){
+  var C=DSC.cfg, d=getUserData()||{}, A=d.accounts||{}, actifs=dscComptesActifs();
+  var pris=function(n){return C.sel.indexOf(n)>=0};
+  var nb=function(n){return C.B.regles.filter(function(r){return (r.accounts||[]).indexOf(n)>=0}).length
+    +(ficheHoraires(C.B.comptes[n]||{}).length?1:0)+((Number((C.B.comptes[n]||{}).clip)||0)>0?1:0)};
+  var G=(Array.isArray(d.liens)?d.liens:[]).map(function(l){
+    return {id:l.id,nom:l.nom||'Groupe',m:(l.comptes||[]).filter(function(n){return actifs.indexOf(n)>=0})}}).filter(function(g){return g.m.length>=2});
+  var groupes=G.length?'<div class="cpa-chips dsc-grps">'+G.map(function(g){
+    var tous=g.m.every(pris);
+    return '<button type="button" class="cpa-chip cpa-grp'+(tous?' on':'')+'" aria-pressed="'+tous+'" data-g="'+esc(g.id)+'" onclick="dscCfgGroupe(this.dataset.g)">'
+      +'<i class="cpa-grp-i" aria-hidden="true">🔗</i>'+esc(g.nom)+'<small>'+g.m.length+' comptes</small></button>'}).join('')+'</div>':'';
+  var parPh={};
+  actifs.forEach(function(n){(parPh[dscPhaseDe(A[n])]=parPh[dscPhaseDe(A[n])]||[]).push(n)});
+  var listes=['challenge','funded','live'].filter(function(p){return parPh[p]}).map(function(p){
+    return '<div class="dsc-cph"><span>'+({challenge:'Challenges',funded:'Financés',live:'Live'}[p])+'</span><div class="cpa-chips">'+parPh[p].map(function(n){
+      var on=pris(n), c=nb(n);
+      return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="dscCfgCompte(this.dataset.n)">'
+        +(on?'<i class="cpa-coche" aria-hidden="true">✓</i>':'')+fLogo(A[n].propFirm||'','sm')+esc(dscNom(n))+(c?'<small class="dsc-nb-r">'+c+'</small>':'')+'</button>'}).join('')+'</div></div>';
+  }).join('');
+  return '<div class="cpa-bloc dsc-cc"><div class="cpa-lab">Comptes <i class="cpa-lab-i">'+(C.sel.length?dscPlur(C.sel.length,'choisi'):'un ou plusieurs')+'</i></div>'
+    +(actifs.length?groupes+listes:'<p class="dsc-c-aide" style="margin:0">Aucun compte actif : ajoute un compte depuis le tableau de bord.</p>')+'</div>';
+}
+function dscCfgCompte(n){
+  var C=DSC.cfg, i=C.sel.indexOf(n);
+  if(i>=0)C.sel.splice(i,1);else C.sel.push(n);
+  dscCfgRendre();
+}
+function dscCfgGroupe(id){
+  var C=DSC.cfg, d=getUserData()||{}, actifs=dscComptesActifs();
+  var l=(d.liens||[]).find(function(x){return x.id===id}); if(!l)return;
+  var m=(l.comptes||[]).filter(function(n){return actifs.indexOf(n)>=0});
+  if(m.every(function(n){return C.sel.indexOf(n)>=0}))C.sel=C.sel.filter(function(n){return m.indexOf(n)<0});
+  else m.forEach(function(n){if(C.sel.indexOf(n)<0)C.sel.push(n)});
+  dscCfgRendre();
+}
+function dscJoursHTML(r){
+  var J=Array.isArray(r.jours)?r.jours:[], tous=!J.length;
+  return '<div class="dsc-r-j" role="group" aria-label="Jours de la semaine">'
+    +DSC_J.map(function(j){var on=tous||J.indexOf(j[0])>=0;
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-tip="'+j[2]+'" data-r="'+esc(r.id)+'" onclick="dscCfgJour(this.dataset.r,'+j[0]+')">'+j[1]+'</button>'}).join('')
+    +'<span class="dsc-r-jt">'+(tous?'Tous les jours':J.length===5&&[1,2,3,4,5].every(function(x){return J.indexOf(x)>=0})?'En semaine':dscPlur(J.length,'jour'))+'</span></div>';
+}
+function dscCfgReglesHTML(){
+  var C=DSC.cfg, L=dscCfgRegles();
+  var liste=L.length?'<div class="dsc-rl">'+L.map(function(r){
+    var cps=(r.accounts||[]);
+    return '<div class="dsc-r">'
+      +'<span class="dsc-r-i">'+dscIco('bouclier')+'</span>'
+      +'<div class="dsc-r-c">'
+        +'<input class="dsc-r-lab" value="'+esc(r.label)+'" placeholder="La règle" data-r="'+esc(r.id)+'" onchange="dscCfgRegle(this.dataset.r,\'label\',this.value)" aria-label="Règle"/>'
+        +'<input class="dsc-r-desc" value="'+esc(r.desc||'')+'" placeholder="Une précision (facultatif)" data-r="'+esc(r.id)+'" onchange="dscCfgRegle(this.dataset.r,\'desc\',this.value)" aria-label="Précision"/>'
+        +'<div class="dsc-r-pied">'+dscJoursHTML(r)
+          +(C.mode==='compte'?'<div class="dsc-r-cps">'+cps.map(function(n){
+            return '<span class="dsc-r-cp">'+esc(dscNom(n))+'<button type="button" data-r="'+esc(r.id)+'" data-n="'+esc(n)+'" onclick="dscCfgRetirerCompte(this.dataset.r,this.dataset.n)" aria-label="Retirer ce compte de la règle">×</button></span>'}).join('')+'</div>':'')
+        +'</div>'
+      +'</div>'
+      +'<button type="button" class="dsc-r-x" data-r="'+esc(r.id)+'" onclick="dscCfgSuppr(this.dataset.r)" data-tip="Supprimer la règle" aria-label="Supprimer la règle">×</button>'
+    +'</div>';
+  }).join('')+'</div>'
+    :'<div class="dsc-c-vide">'+dscIco('bouclier')+'<b>Aucune règle '+(C.mode==='tous'?'pour tous les comptes':'propre à ces comptes')+'</b><span>Écris-en une ci-dessous, ou pioche dans la bibliothèque.</span></div>';
+  return '<div class="cpa-lab">'+(C.mode==='tous'?'Tes règles, sur tous tes comptes':'Les règles '+(C.sel.length>1?'de ces '+C.sel.length+' comptes':'de ce compte'))+'</div>'
+    +liste
+    +'<div class="dsc-add"><input id="dsc-new" maxlength="120" placeholder="Nouvelle règle, ex. « Pas plus de 3 trades par séance »" onkeydown="if(event.key===\'Enter\'){event.preventDefault();dscCfgAjouter()}" aria-label="Nouvelle règle"/>'
+      +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgAjouter()">'+dscIco('plus')+'Ajouter</button></div>'
+    +'<p class="dsc-c-aide">Les jours en or sont ceux où la règle s’applique. Une règle retirée ne touche pas aux bilans déjà faits.</p>';
+}
+function dscCfgTrouve(id){return DSC.cfg.B.regles.find(function(r){return r.id===id})}
+function dscCfgRegle(id,k,v){var r=dscCfgTrouve(id);if(!r)return;r[k]=String(v||'').trim().slice(0,k==='label'?120:200);if(k==='label'&&!r.label)r.label='Règle sans nom';dscCfgSale();dscCfgApercu()}
+function dscCfgJour(id,dow){
+  var r=dscCfgTrouve(id); if(!r)return;
+  var J=Array.isArray(r.jours)&&r.jours.length?r.jours.slice():[1,2,3,4,5,6,0];
+  var i=J.indexOf(dow);
+  if(i>=0){if(J.length===1){dscToast('Au moins un jour');return}J.splice(i,1)}else J.push(dow);
+  r.jours=J.length>=7?[]:J;
+  dscCfgSale(); dscCfgRendre();
+}
+function dscCfgSuppr(id){DSC.cfg.B.regles=DSC.cfg.B.regles.filter(function(r){return r.id!==id});dscCfgSale();dscCfgRendre()}
+function dscCfgRetirerCompte(id,n){
+  var r=dscCfgTrouve(id); if(!r)return;
+  r.accounts=(r.accounts||[]).filter(function(x){return x!==n});
+  // Une règle de compte qui n'a plus de compte disparaît (elle ne devient pas générale à ton insu).
+  if(!r.accounts.length)dscCfgSuppr(id);else{dscCfgSale();dscCfgRendre()}
+}
+function dscCfgNouvelle(label,desc){
+  var C=DSC.cfg;
+  if(C.mode==='compte'&&!C.sel.length){dscToast('Choisis d’abord un compte');return false}
+  C.B.regles.push({id:dscId(),label:label,desc:desc||'',accounts:C.mode==='compte'?C.sel.slice():[],jours:[]});
+  dscCfgSale();
+  return true;
+}
+function dscCfgAjouter(){
+  var i=document.getElementById('dsc-new'), v=String(i&&i.value||'').trim();
+  if(!v){if(i)i.focus();return}
+  if(!dscCfgNouvelle(v.slice(0,120),''))return;
+  dscCfgRendre();
+  var n=document.getElementById('dsc-new');if(n)n.focus();
+}
+function dscCfgBiblioHTML(){
+  var C=DSC.cfg, L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
+  var carte=function(titre,desc,deja,clic,tag){
+    return '<button type="button" class="dsc-b'+(deja?' deja':'')+'" onclick="'+clic+'"'+(deja?' disabled':'')+'>'
+      +(tag?'<i class="dsc-b-tag">'+tag+'</i>':'')+'<b>'+esc(titre)+'</b><span>'+esc(desc)+'</span><em>'+(deja?dscIco('ok')+'Ajoutée':dscIco('plus')+'Ajouter')+'</em></button>';
+  };
+  return '<p class="dsc-c-intro">Des règles qui ont fait leurs preuves : un clic les ajoute '+(C.mode==='tous'?'à <b>tous tes comptes</b>':'à <b>'+(C.sel.length>1?'ces '+C.sel.length+' comptes':esc(dscNom(C.sel[0])))+'</b>')+'. Tu pourras les réécrire à ta façon.</p>'
+    +DSC_BIBLIO.map(function(cat,ci){
+      var corps;
+      if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],L.indexOf(p[0].toLowerCase())>=0,'dscCfgBiblio('+ci+','+pi+')')}).join('');
+      else{
+        var T=C.tr=dscTrading();
+        corps=T.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('');
+      }
+      return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
+        +(cat[2]?'':'<i class="cpa-lab-i">'+esc(C.tr.src)+'</i>')+'</div><div class="dsc-bg">'+corps+'</div></div>';
+    }).join('');
+}
+function dscCfgBiblio(ci,pi){
+  var p=DSC_BIBLIO[ci]&&DSC_BIBLIO[ci][2]&&DSC_BIBLIO[ci][2][pi]; if(!p)return;
+  if(dscCfgNouvelle(p[0],p[1])){dscCfgRendre();dscToast('Règle ajoutée')}
+}
+/* ── Trading : tes horaires et tes tailles, tels que tu les trades ──
+   Lus dans les carnets (heure d'entrée de chaque trade ramenée à l'heure de
+   Paris, quantité), plus les fenêtres et tailles déjà réglées sur tes
+   comptes ; des valeurs classiques s'il n'y a encore rien. Par compte, un
+   clic règle la fiche des comptes choisis (Horaires & contrats) ; pour tous
+   les comptes, il devient une règle. */
+function dscHm(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function dscMinParis(iso,hms,tz,cache){
+  var h=/^(\d{1,2}):(\d{2})/.exec(String(hms||'')); if(!h||!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return null;
+  var m=+h[1]*60+(+h[2]);
+  if(tz==='Europe/Paris'||typeof sgDecalage!=='function')return m;
+  var c=cache[iso];
+  if(c==null){var midi=Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10),12);c=cache[iso]=Math.round((sgDecalage(midi,'Europe/Paris')-sgDecalage(midi,tz))/60)}
+  return ((m+c)%1440+1440)%1440;
+}
+// Les séances que tu trades vraiment : les heures d'entrée regroupées (un trou de plus d'1 h 30
+// sépare deux séances), de 5 % à 95 % de chaque groupe, arrondies au quart d'heure.
+function dscFenetresDe(mins){
+  if(mins.length<5)return [];
+  var s=mins.slice().sort(function(a,b){return a-b}), G=[], g=[s[0]];
+  for(var i=1;i<s.length;i++){if(s[i]-s[i-1]>90){G.push(g);g=[]}g.push(s[i])}
+  G.push(g);
+  return G.filter(function(x){return x.length>=Math.max(3,s.length*.1)}).map(function(x){
+    var lo=x[Math.floor((x.length-1)*.05)], hi=x[Math.ceil((x.length-1)*.95)];
+    var de=Math.floor(lo/15)*15, a=Math.ceil((hi+1)/15)*15; if(a-de<30)a=de+30;
+    return {de:dscHm(de),a:dscHm(Math.min(a,1439)),n:x.length,part:Math.round(x.length/s.length*100)};
+  });
+}
+function dscTrading(){
+  var C=DSC.cfg, d=getUserData()||{}, A=d.accounts||{};
+  var cible=C.mode==='compte'?C.sel.slice():Object.keys(A);
+  var tz=typeof sgFuseau==='function'?sgFuseau():'Europe/Paris', cache={}, mins=[], qtes={}, n=0;
+  cible.forEach(function(k){
+    ['challenge','funded'].forEach(function(ph){
+      var t=(((A[k]||{})[ph]||{}).tv||{}).trades; if(!Array.isArray(t))return;
+      t.forEach(function(x){
+        var m=dscMinParis(x.date,x.t0,tz,cache); if(m==null)return;
+        mins.push(m); n++;
+        var q=Math.round(Number(x.qty)||0); if(q>0)qtes[q]=(qtes[q]||0)+1;
+      });
+    });
+  });
+  // Ce qui est déjà réglé sur les comptes (par défaut et par jour).
+  var regF={}, regC={};
+  cible.forEach(function(k){
+    var F=C.B.comptes[k]; if(!F)return;
+    [F].concat(Object.keys(F.parJour||{}).map(function(j){return F.parJour[j]})).forEach(function(x){
+      ficheHoraires(x).forEach(function(h){regF[h.de+'|'+h.a]=(regF[h.de+'|'+h.a]||0)+1});
+      var c=Number(x.clip)||0; if(c>0)regC[c]=(regC[c]||0)+1;
+    });
+  });
+  var fen=dscFenetresDe(mins).map(function(f){return {de:f.de,a:f.a,desc:'Là où tu prends '+f.part+' % de tes trades ('+f.n+' lus dans tes carnets).',tag:'Tes trades'}});
+  Object.keys(regF).forEach(function(k){
+    var p=k.split('|'); if(fen.some(function(f){return f.de===p[0]&&f.a===p[1]}))return;
+    fen.push({de:p[0],a:p[1],desc:'Déjà réglée sur '+dscPlur(regF[k],'compte')+'.',tag:'Tes comptes'});
+  });
+  var tot=Object.keys(qtes).reduce(function(s,q){return s+qtes[q]},0);
+  var cl=Object.keys(qtes).map(Number).sort(function(a,b){return qtes[b]-qtes[a]||a-b});
+  var clips=[];
+  if(cl.length){
+    clips.push({q:cl[0],desc:'Ton clip habituel : '+Math.round(qtes[cl[0]]/tot*100)+' % de tes trades.',tag:'Tes trades'});
+    var mx=Math.max.apply(null,cl);
+    if(mx!==cl[0])clips.push({q:mx,desc:'Le plus gros clip que tu as pris : '+dscPlur(qtes[mx],'trade')+' à '+mx+' contrats.',tag:'Tes trades'});
+  }
+  Object.keys(regC).map(Number).forEach(function(q){
+    if(clips.some(function(c){return c.q===q}))return;
+    clips.push({q:q,desc:'Déjà réglé sur '+dscPlur(regC[q],'compte')+'.',tag:'Tes comptes'});
+  });
+  var src=n?dscPlur(n,'trade')+' lus'+(C.mode==='compte'?' sur '+(C.sel.length>1?'ces comptes':'ce compte'):' dans tes carnets'):'';
+  if(!fen.length)fen=[{de:'15:30',a:'17:30',desc:'L’ouverture de Wall Street, à l’heure de Paris.',tag:'Suggestion'},{de:'09:00',a:'11:30',desc:'La matinée européenne.',tag:'Suggestion'}];
+  if(!clips.length)clips=[{q:1,desc:'Un seul contrat par trade.',tag:'Suggestion'},{q:2,desc:'Deux contrats par trade, au plus.',tag:'Suggestion'}];
+  if(!src)src='pas encore de trades : des valeurs classiques';
+  var L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
+  var l=fen.map(function(f){
+    var lab='Trader uniquement de '+f.de+' à '+f.a;
+    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return ficheHoraires(C.B.comptes[k]||{}).some(function(h){return h.de===f.de&&h.a===f.a})})
+      :L.indexOf(lab.toLowerCase())>=0;
+    return {type:'h',de:f.de,a:f.a,titre:'Horaires · '+f.de+' → '+f.a,desc:f.desc,tag:f.tag,deja:deja,lab:lab};
+  }).concat(clips.sort(function(a,b){return a.q-b.q}).map(function(c){
+    var lab=c.q+' contrat'+(c.q>1?'s':'')+' au maximum';
+    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return (Number((C.B.comptes[k]||{}).clip)||0)===c.q})
+      :L.indexOf(lab.toLowerCase())>=0;
+    return {type:'c',q:c.q,titre:'Clip size · '+c.q+' contrat'+(c.q>1?'s':''),desc:c.desc,tag:c.tag,deja:deja,lab:lab};
+  }));
+  return {l:l,src:src};
+}
+function dscCfgTrading(i){
+  var C=DSC.cfg, x=C.tr&&C.tr.l[i]; if(!x)return;
+  if(C.mode==='compte'){
+    if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
+    C.sel.forEach(function(k){
+      var F=dscFiche(k);
+      if(x.type==='h'){if(!F.horaires.some(function(h){return h.de===x.de&&h.a===x.a}))F.horaires.push({de:x.de,a:x.a})}
+      else F.clip=x.q;
+    });
+    dscCfgSale();dscCfgRendre();
+    dscToast(x.type==='h'?'Fenêtre ajoutée aux comptes':'Clip size réglé');
+    return;
+  }
+  var desc=x.type==='h'?'Hors de cette fenêtre (heure de Paris), je ne prends aucun trade.':'Taille maximale par trade, sur tous mes comptes.';
+  if(dscCfgNouvelle(x.lab,desc)){dscCfgRendre();dscToast('Règle ajoutée')}
+}
+/* Horaires & contrats : la fiche des comptes choisis, par défaut ou pour un
+   jour de la semaine (une exception). Plusieurs comptes choisis reçoivent
+   les mêmes réglages. */
+function dscFiche(n){
+  var B=DSC.cfg.B.comptes;
+  var C=B[n]||(B[n]={horaires:[],clip:0,parJour:{}});
+  if(!Array.isArray(C.horaires))C.horaires=[];
+  if(!C.parJour||typeof C.parJour!=='object')C.parJour={};
+  return C;
+}
+function dscFicheLue(){
+  var C=DSC.cfg, F=C.B.comptes[C.sel[0]]||{horaires:[],clip:0,parJour:{}}, j=C.jourFiche;
+  if(j==='')return {F:F,exc:false};
+  var E=F.parJour&&F.parJour[j];
+  return E?{F:E,exc:true}:{F:F,exc:false,herite:true};
+}
+function dscCfgFicheHTML(){
+  var C=DSC.cfg, L=dscFicheLue(), F=L.F, h=Array.isArray(F.horaires)?F.horaires:[], cl=Number(F.clip)||0, j=C.jourFiche;
+  var jn=j===''?'':(DSC_J.find(function(x){return String(x[0])===String(j)})||[])[2];
+  var exc=C.sel.filter(function(n){var P=(C.B.comptes[n]||{}).parJour||{};return Object.keys(P).length}).length;
+  return '<div class="cpa-seg dsc-fj" role="group" aria-label="Réglage">'
+      +'<button type="button" class="'+(j===''?'on':'')+'" onclick="dscCfgFicheJour(\'\')">Par défaut</button>'
+      +DSC_J.map(function(x){var a=C.sel.some(function(n){return ((C.B.comptes[n]||{}).parJour||{})[x[0]]});
+        return '<button type="button" class="'+(String(j)===String(x[0])?'on':'')+(a?' exc':'')+'" data-tip="'+x[2]+(a?' · exception':'')+'" onclick="dscCfgFicheJour(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'
+    +(j!==''?'<p class="dsc-c-aide" style="margin:-6px 0 14px">'+(L.exc?'Le '+jn.toLowerCase()+' a son propre réglage.':'Le '+jn.toLowerCase()+' suit le réglage par défaut : le modifier crée une exception pour ce jour.')+'</p>':'')
+    +'<div class="dsc-fb"><div class="dsc-fb-h"><b>'+dscIco('pile')+'Taille maximale</b><span>Contrats par trade, au plus</span></div>'
+      +'<div class="cpa-qte"><button type="button" onclick="dscCfgClip(-1)" aria-label="Moins">'+dscIco('moins')+'</button>'
+      +'<input type="number" min="0" max="999" inputmode="numeric" value="'+(cl||'')+'" placeholder="—" onchange="dscCfgClip(0,this.value)" aria-label="Contrats maximum"/>'
+      +'<button type="button" onclick="dscCfgClip(1)" aria-label="Plus">'+dscIco('plus')+'</button></div></div>'
+    +'<div class="dsc-fb"><div class="dsc-fb-h"><b>'+dscIco('horloge')+'Fenêtres de trading</b><span>Heure de Paris · en dehors, on ne trade pas</span></div>'
+      +(h.length?'<div class="dsc-fh">'+h.map(function(x,i){
+        return '<div class="dsc-fh-l"><input type="time" value="'+esc(x.de||'')+'" onchange="dscCfgHeure('+i+',\'de\',this.value)" aria-label="Début"/><span>→</span>'
+          +'<input type="time" value="'+esc(x.a||'')+'" onchange="dscCfgHeure('+i+',\'a\',this.value)" aria-label="Fin"/>'
+          +'<button type="button" class="dsc-r-x" onclick="dscCfgHeureSuppr('+i+')" aria-label="Retirer cette fenêtre">×</button></div>'}).join('')+'</div>'
+        :'<p class="dsc-c-aide" style="margin:0 0 10px">Aucune fenêtre : pas de case « horaires » le soir.</p>')
+      +'<button type="button" class="cp-btn sm" onclick="dscCfgHeureAjout()">'+dscIco('plus')+'Ajouter une fenêtre</button></div>'
+    +(C.sel.length>1?'<p class="dsc-c-aide">Les '+C.sel.length+' comptes choisis reçoivent les mêmes réglages.</p>':'')
+    +(L.exc?'<button type="button" class="cp-btn sm dsc-exc-x" onclick="dscCfgFicheSansExc()">Retirer l’exception du '+esc(jn.toLowerCase())+'</button>':'')
+    +(exc&&j===''?'<p class="dsc-c-aide">Certains jours ont leur propre réglage (les jours marqués d’un point).</p>':'');
+}
+function dscCfgFicheJour(j){DSC.cfg.jourFiche=j;dscCfgGauche()}
+// Applique une modification à la fiche du jour choisi, pour chaque compte choisi.
+function dscCfgFicheMaj(fn){
+  var C=DSC.cfg, j=C.jourFiche, L=dscFicheLue();
+  var modele=dscCopie({horaires:Array.isArray(L.F.horaires)?L.F.horaires:[],clip:Number(L.F.clip)||0});
+  fn(modele);
+  modele.horaires=modele.horaires.filter(function(x){return x&&(x.de||x.a)});
+  C.sel.forEach(function(n){
+    var F=dscFiche(n);
+    if(j===''){F.horaires=dscCopie(modele.horaires);F.clip=modele.clip}
+    else F.parJour[j]=dscCopie(modele);
+  });
+  dscCfgSale(); dscCfgGauche(); dscCfgApercu();
+}
+function dscCfgClip(pas,val){
+  dscCfgFicheMaj(function(M){
+    var v=pas?(Number(M.clip)||0)+pas:parseInt(val,10)||0;
+    M.clip=Math.max(0,Math.min(999,v));
+  });
+}
+function dscCfgHeure(i,k,v){
+  if(v&&!hhmmOK(v))return;
+  dscCfgFicheMaj(function(M){if(M.horaires[i])M.horaires[i][k]=v});
+}
+function dscCfgHeureAjout(){
+  dscCfgFicheMaj(function(M){
+    var der=M.horaires[M.horaires.length-1];
+    M.horaires.push(der?{de:der.a||'15:30',a:''}:{de:'15:30',a:'17:30'});
+  });
+}
+function dscCfgHeureSuppr(i){dscCfgFicheMaj(function(M){M.horaires.splice(i,1)})}
+function dscCfgFicheSansExc(){
+  var C=DSC.cfg, j=C.jourFiche; if(j==='')return;
+  C.sel.forEach(function(n){var F=dscFiche(n);delete F.parJour[j]});
+  dscCfgSale(); dscCfgGauche(); dscCfgApercu();
+}
+// À droite : la checklist du soir, telle qu'elle sera le jour choisi.
+function dscCfgApercu(){
+  var h=document.querySelector('#dsc-cfg [data-slot=ap]'), C=DSC.cfg; if(!h)return;
+  var A=(getUserData()||{}).accounts||{};
+  var garde=function(n){return !!A[n]&&(A[n].state||'active')==='active'};
+  var it=dscItemsDe(C.B.regles,C.B.comptes,C.jourPrev,garde);
+  var gen=it.filter(function(x){return !x.compte}), parC={}, ordre=[];
+  it.forEach(function(x){if(x.compte){if(!parC[x.compte]){parC[x.compte]=[];ordre.push(x.compte)}parC[x.compte].push(x)}});
+  var actifs=dscComptesActifs(); ordre.sort(function(x,y){return actifs.indexOf(x)-actifs.indexOf(y)});
+  var jn=(DSC_J.find(function(x){return x[0]===C.jourPrev})||[])[2]||'';
+  var groupe=function(titre,logo,l){
+    return '<li class="dsc-ap-g"><div class="dsc-ap-gh">'+logo+'<b>'+titre+'</b><em>'+l.length+'</em></div>'
+      +l.map(function(x){return '<div class="dsc-ap-i"><i></i><span>'+esc(x.label)+(x.group==='Horaires'?' <small>'+esc(x.desc)+'</small>':'')+'</span></div>'}).join('')+'</li>';
+  };
+  h.innerHTML='<header class="cpa-lot-h"><div><h3>Ta checklist du soir</h3><span>'+(it.length?dscPlur(it.length,'case')+' à cocher le '+jn.toLowerCase():'Rien à cocher le '+jn.toLowerCase())+'</span></div></header>'
+    +'<div class="dsc-ap-j cpa-seg mini" role="group" aria-label="Jour de la semaine">'+DSC_J.map(function(x){
+      return '<button type="button" class="'+(x[0]===C.jourPrev?'on':'')+'" data-tip="'+x[2]+'" onclick="dscCfgPrev('+x[0]+')">'+x[1]+'</button>'}).join('')+'</div>'
+    +(it.length?'<ul class="cpa-li dsc-ap-l">'
+      +(gen.length?groupe('Pour tous les comptes','<span class="dsc-ap-lg gen">'+dscIco('pile')+'</span>',gen):'')
+      +ordre.map(function(n){return groupe(esc(dscNom(n)),'<span class="dsc-ap-lg">'+(fLogo((A[n]||{}).propFirm||'','sm')||'')+'</span>',parC[n])}).join('')+'</ul>'
+      :'<div class="cpa-lot-vide">'+dscIco('lune')+'<b>Rien à cocher ce jour-là</b><span>Ajoute une règle à gauche : elle apparaît ici, dans la checklist du soir.</span></div>')
+    +'<footer class="cpa-lot-p"><button type="button" class="cp-btn cp-or cpa-go" onclick="dscCfgEnregistrer()">'+dscIco('ok')+'Enregistrer mes règles</button></footer>';
+}
+function dscCfgPrev(dow){DSC.cfg.jourPrev=dow;dscCfgApercu()}
+async function dscCfgEnregistrer(){
+  var C=DSC.cfg; if(!C)return;
+  var R=riskData();
+  R.regles=C.B.regles.filter(function(r){return String(r.label||'').trim()});
+  R.comptes=C.B.comptes;
+  await riskSave();
+  dscCfgFermer(true);
+  if(typeof currentView!=='undefined'&&currentView==='risk')dscRendre();
+  dscMajNav();
+  dscToast('Règles enregistrées');
+}
+function dscToast(t){
+  var e=document.getElementById('dsc-toast');
+  if(!e){e=document.createElement('div');e.id='dsc-toast';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+  clearTimeout(DSC.tToast);DSC.tToast=setTimeout(function(){e.classList.remove('on')},1800);
 }
 /* ─── Le coffre-fort (vue « payout », nouveau design) ───
    Un seul hôte, #vt-host, dessiné par vtRendre (appelé par renderVault) :
@@ -44722,7 +45765,7 @@ function jdMenuReplier(off){
     ['h','Tableau de bord','accueil',function(){switchView('home')}],
     ['c','Challenges','cible',function(){openPhase('challenge')}],
     ['f','Financés','carte',function(){openPhase('funded')}],
-    ['r','Risk Management','bouclier',function(){switchView('risk')}],
+    ['r','Discipline','bouclier',function(){switchView('risk')}],
     ['k','Calendrier','calendrier',function(){switchView('calendar')}],
     ['o','Objectifs','drapeau',function(){switchView('goals')}],
     ['e','Empire','couronne',function(){switchView('empire')}],
