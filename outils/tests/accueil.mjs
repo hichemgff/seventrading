@@ -17,12 +17,12 @@ const h=await p.evaluate(()=>{const d=getUserData(),pay=d.accounting.payouts.red
 ok(h.net===h.att&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · Voir autrement / Repères');
 ok(h.ancien===0,'les anciens blocs ont disparu');
 // La phrase du jour : dans le bandeau, la même toute la journée, une autre demain
-const q=await p.evaluate(()=>{const e=document.getElementById('home-quote');const t=e.querySelector('p').textContent;
-  const autres=[];for(let i=1;i<=3;i++){const d=new Date(Date.parse(todayISO()+'T12:00:00Z')+i*864e5).toISOString().slice(0,10);autres.push(a2PhraseDuJour(d))}
+const q=await p.evaluate(()=>{const e=document.getElementById('home-quote');const t=e.querySelector('.hq-t p').textContent;
+  const autres=[];for(let i=1;i<=3;i++){const d=new Date(Date.parse(todayISO()+'T12:00:00Z')+i*864e5).toISOString().slice(0,10);autres.push(a2PhraseDuJour(d)[0])}
   renderHome();
   const r=e.getBoundingClientRect(),hero=document.querySelector('.home-hero').getBoundingClientRect(),net=document.querySelector('.home-net').getBoundingClientRect();
-  return {t,encore:e.querySelector('p').textContent,autres,dans:r.bottom<=hero.bottom&&r.left>=hero.left,chevauche:!(r.right<=net.left||r.top>=net.bottom||r.bottom<=net.top||r.left>=net.right)}});
-ok(q.t&&q.t===q.encore&&q.autres.every(x=>x!==q.t)&&new Set(q.autres).size===3,'phrase du jour : « '+q.t+' » (une autre demain)');
+  return {t,encore:e.querySelector('.hq-t p').textContent,auteur:e.querySelector('.hq-a').textContent,autres,dans:r.bottom<=hero.bottom&&r.left>=hero.left,chevauche:!(r.right<=net.left||r.top>=net.bottom||r.bottom<=net.top||r.left>=net.right)}});
+ok(q.t&&q.t===q.encore&&q.autres.every(x=>x!==q.t)&&new Set(q.autres).size===3,'phrase du jour : « '+q.t+' » — '+q.auteur+' (une autre demain)');
 ok(q.dans&&!q.chevauche,'la phrase tient dans le bandeau sans toucher au bénéfice net');
 // Le trésor : le coffre (12 mois en aiguilles), la vitrine (un certificat par payout)
 const t=await p.evaluate(()=>{const d=getUserData();

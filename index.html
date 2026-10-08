@@ -10,6 +10,7 @@
 <!-- Les polices de l'ancien design ne se chargent qu'avec lui (jdDesign) : le nouveau
      redirige leurs noms vers Geist, et la vraie police passerait devant. -->
 <link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link id="jd-police-citation" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -12394,17 +12395,32 @@ html.v2-calme #acc2 *{animation:none!important}
   .a2-cpt{grid-template-columns:22px minmax(0,1fr) 40px 66px;gap:8px}
 }
 
-/* La phrase du jour, dans le bandeau « Bonjour » */
-.home-hero>div:first-child{flex:1 1 360px;min-width:0}
-.home-quote{position:relative;max-width:540px;margin-top:20px;padding-left:16px;border-left:2px solid rgba(212,175,55,.55)}
+/* La phrase du jour, dans le bandeau « Bonjour » : une citation, pas une carte de plus. */
+.home-hero>div:first-child{flex:1 1 380px;min-width:0}
+.home-quote{position:relative;max-width:580px;margin-top:26px;padding:4px 0 0 46px}
 .home-quote:empty{display:none}
-.home-quote .hq-l{display:block;font-family:Geist,Inter,system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(243,220,138,.75);margin-bottom:4px}
-.home-quote p{margin:0;font-family:Geist,Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:400;color:rgba(237,237,237,.88);text-wrap:pretty}
-.home-quote.hq-in{animation:hq-in .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hq-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-html.v2-calme .home-quote{animation:none!important}
-@media (prefers-reduced-motion:reduce){.home-quote{animation:none!important}}
-@media (max-width:640px){.home-quote{margin-top:14px;padding-left:12px}.home-quote p{font-size:14.5px}}
+.home-quote .hq-g{position:absolute;left:-4px;top:-14px;font-family:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;font-size:84px;line-height:1;font-weight:600;
+  background:linear-gradient(180deg,#FFF1C2 10%,#D4AF37 55%,#8a6514);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 14px rgba(212,175,55,.35));user-select:none}
+.home-quote .hq-t{margin:0}
+.home-quote .hq-t p{margin:0;font-family:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:23px;line-height:1.32;
+  letter-spacing:.005em;color:#F4E9CF;text-wrap:balance;text-shadow:0 1px 18px rgba(0,0,0,.45)}
+.home-quote .hq-a{display:flex;align-items:center;gap:10px;margin-top:12px}
+.home-quote .hq-a i{display:block;width:28px;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0),rgba(212,175,55,.85))}
+.home-quote .hq-a cite,.home-quote .hq-a span{font-family:Geist,Inter,system-ui,sans-serif;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.03em;color:rgba(243,220,138,.85)}
+.home-quote.hq-in .hq-g{animation:hq-g .9s cubic-bezier(.2,.8,.2,1) both}
+.home-quote.hq-in .hq-t p{animation:hq-t 1.1s cubic-bezier(.2,.8,.2,1) .12s both}
+.home-quote.hq-in .hq-a{animation:hq-a .9s cubic-bezier(.2,.8,.2,1) .45s both}
+@keyframes hq-g{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes hq-t{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+@keyframes hq-a{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+html.v2-calme .home-quote *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.home-quote *{animation:none!important}}
+@media (max-width:640px){
+  .home-quote{margin-top:20px;padding-left:34px}
+  .home-quote .hq-g{font-size:64px;top:-10px;left:-4px}
+  .home-quote .hq-t p{font-size:19px}
+}
 </style>
 <!--/CPF-->
 </head>
@@ -42497,101 +42513,115 @@ function a2Brancher(h){
 }
 
 /* ─── La phrase du jour, dans le bandeau « Bonjour » ───
-   Une par jour (heure de Paris), la même toute la journée, dans un ordre
-   mélangé pour que deux jours de suite ne parlent pas de la même chose. */
+   De la motivation pour la vie en général, pas seulement pour le trading :
+   des citations (auteur vérifiable, sinon elles n'y sont pas) et des phrases
+   sans auteur. Une par jour de Paris, la même toute la journée, dans un ordre
+   mélangé ; toutes passent avant qu'une revienne. */
 var A2_PHRASES=[
-  'Le marché paie la patience, pas l’agitation.',
-  'Un bon trade, c’est un trade qui respecte ton plan, pas celui qui gagne.',
-  'Protège ton capital d’abord : les gains suivent ceux qui restent dans la partie.',
-  'Tu n’as pas besoin de trader tous les jours. Tu as besoin de bien trader les bons jours.',
-  'Le stop n’est pas une défaite, c’est le prix de ta place à la table.',
-  'Un challenge se passe avec de la régularité, pas avec un coup d’éclat.',
-  'Aujourd’hui, vise l’exécution parfaite. Le P&L n’est que la conséquence.',
-  'Une perte acceptée vaut mieux qu’un compte cramé.',
-  'Ce que tu fais quand tu perds définit le trader que tu deviens.',
-  'Moins de trades, plus de conviction.',
-  'Le drawdown ne pardonne pas l’ego. Laisse-le à la porte.',
-  'Chaque payout commence par une journée ennuyeuse et disciplinée.',
-  'Attends ton setup. Le marché sera encore là demain.',
-  'La revanche coûte toujours plus cher que la perte qui l’a déclenchée.',
-  'Tu ne contrôles pas le marché. Tu contrôles ta taille, ton stop et ton heure de sortie.',
-  'Un plan écrit vaut mieux que mille intuitions.',
-  'La constance bat le talent quand le talent manque de constance.',
-  'Finis la journée en sachant pourquoi tu as pris chaque trade.',
-  'Le meilleur trade du jour est parfois celui que tu n’as pas pris.',
-  'La discipline, c’est faire ce que tu as prévu, surtout quand tu n’en as pas envie.',
-  'Ton objectif du jour atteint ? La meilleure décision est souvent de fermer la plateforme.',
-  'Les prop firms récompensent ceux qui survivent. Survis d’abord.',
-  'Un compte se construit séance après séance, pas en une seule.',
-  'Respire avant de cliquer.',
-  'L’argent se gagne sur le long terme ; il se perd sur un coup de tête.',
-  'Si tu n’es pas sûr, tu n’es pas dedans.',
-  'Ta routine du matin vaut plus qu’un indicateur de plus.',
-  'Tes règles sont là pour les jours où ta tête ne l’est pas.',
-  'Un mauvais jour reste un mauvais jour. Ne le transforme pas en mauvaise semaine.',
-  'Note tes trades : ta mémoire est optimiste, ton journal est honnête.',
-  'Le marché ne te doit rien. Tu ne lui dois que ta discipline.',
-  'Petite taille, grande lucidité.',
-  'Gagner lentement, c’est encore gagner.',
-  'Le trader qui dure est celui qui sait s’arrêter.',
-  'Les news bougent le prix ; ton plan, lui, ne bouge pas.',
-  'Chaque séance est une donnée de plus. Rien de plus, rien de moins.',
-  'Ne confonds pas activité et progrès.',
-  'Un payout, c’est la preuve que ta discipline a tenu assez longtemps.',
-  'Coupe vite ce qui ne marche pas, laisse respirer ce qui marche.',
-  'Le calme est un avantage que peu de traders possèdent.',
-  'Aujourd’hui, un seul objectif : respecter ta perte maximale.',
-  'Ce n’est pas le setup qui fait le trader, c’est la façon de le gérer.',
-  'Les grands comptes naissent de petites habitudes répétées.',
-  'Ton edge ne vaut rien sans la discipline pour l’appliquer.',
-  'L’impatience est l’impôt le plus cher du trading.',
-  'Accepte l’incertitude : c’est elle qui paie.',
-  'Si le plan est bon, la perte est normale. Si le plan est mauvais, le gain est un piège.',
-  'Ne cherche pas à te refaire. Cherche à bien faire.',
-  'Un challenge raté t’apprend plus qu’un challenge passé par chance.',
-  'La régularité est ennuyeuse. Les payouts, eux, ne le sont pas.',
-  'Trade ce que tu vois, pas ce que tu espères.',
-  'La meilleure gestion du risque, c’est de savoir combien tu peux perdre avant d’entrer.',
-  'Fais en sorte que ton pire jour reste un jour ordinaire.',
-  'Le marché récompense la préparation.',
-  'Un trader discipliné n’a pas besoin d’avoir raison souvent.',
-  'Tes émotions ne sont pas des signaux.',
-  'Aujourd’hui, protège tes gains comme tu protèges ton capital.',
-  'Le compte qui paie est celui qu’on ne brusque pas.',
-  'Le process d’abord, le profit ensuite.',
-  'Sois le même trader après un gain qu’après une perte.',
-  'Une seule règle enfreinte peut effacer une semaine de travail.',
-  'Ralentis. Les meilleures entrées ne courent pas.',
-  'Ta prochaine séance n’a pas besoin d’être exceptionnelle, juste propre.',
-  'Le trading est un marathon déguisé en sprint.',
-  'Les jours sans trade font aussi partie de la stratégie.',
-  'Chaque stop respecté renforce le trader que tu construis.',
-  'Ne laisse pas un trade gagnant devenir perdant par excès d’envie.',
-  'Ton futur payout se joue sur ta discipline d’aujourd’hui.',
-  'Le marché te teste tous les jours. Réponds avec ton plan.',
-  'Sois patient avec le marché, et exigeant avec toi-même.',
-  'Ferme la plateforme sur une décision, pas sur une émotion.',
-  'Un bon mois est fait de bonnes séances, pas d’une seule grosse.',
-  'La confiance vient des règles tenues, pas des gains passés.',
-  'Quand tu doutes, réduis ta taille.',
-  'Tu n’as pas raté le mouvement : tu as évité un trade sans plan.',
-  'La liberté financière se construit un trade discipliné à la fois.',
-  'Le meilleur indicateur reste ta gestion du risque.',
-  'Gagne comme un professionnel : sans bruit, avec méthode.',
-  'Trade moins, observe plus.',
-  'Le trader que tu seras dans un an te remerciera pour la discipline d’aujourd’hui.'
+  ['La seule façon de faire du bon travail, c’est d’aimer ce que vous faites.','Steve Jobs'],
+  ['Votre temps est limité, ne le gâchez pas à vivre la vie de quelqu’un d’autre.','Steve Jobs'],
+  ['Restez affamés, restez fous.','Steve Jobs'],
+  ['Ce n’est pas parce que les choses sont difficiles que nous n’osons pas, c’est parce que nous n’osons pas qu’elles sont difficiles.','Sénèque'],
+  ['Il n’y a pas de vent favorable pour celui qui ne sait pas où il va.','Sénèque'],
+  ['La vie, c’est comme une bicyclette : il faut avancer pour ne pas perdre l’équilibre.','Albert Einstein'],
+  ['Le génie, c’est un pour cent d’inspiration et quatre-vingt-dix-neuf pour cent de transpiration.','Thomas Edison'],
+  ['Tu rates cent pour cent des tirs que tu ne tentes pas.','Wayne Gretzky'],
+  ['J’ai échoué encore et encore dans ma vie. Et c’est pour ça que je réussis.','Michael Jordan'],
+  ['Le meilleur moment pour planter un arbre, c’était il y a vingt ans. Le deuxième meilleur moment, c’est maintenant.','Proverbe chinois'],
+  ['Un voyage de mille lieues commence toujours par un premier pas.','Lao Tseu'],
+  ['La discipline est le pont entre les objectifs et leur accomplissement.','Jim Rohn'],
+  ['Ce qui ne me tue pas me rend plus fort.','Friedrich Nietzsche'],
+  ['Deviens qui tu es.','Friedrich Nietzsche'],
+  ['Le travail bat le talent quand le talent ne travaille pas.','Tim Notke'],
+  ['Agis comme s’il était impossible d’échouer.','Dorothea Brande'],
+  ['Vise la lune : même si tu la manques, tu atterriras parmi les étoiles.','Les Brown'],
+  ['Ce n’est pas la montagne que nous conquérons, mais nous-mêmes.','Edmund Hillary'],
+  ['La chance ne sourit qu’aux esprits préparés.','Louis Pasteur'],
+  ['Le pessimiste se plaint du vent, l’optimiste espère qu’il va changer, le réaliste ajuste ses voiles.','William Arthur Ward'],
+  ['Rêve comme si tu allais vivre éternellement, vis comme si tu allais mourir aujourd’hui.','James Dean'],
+  ['Le seul endroit où le succès vient avant le travail, c’est le dictionnaire.','Vidal Sassoon'],
+  ['Il n’est pas nécessaire d’espérer pour entreprendre, ni de réussir pour persévérer.','Guillaume d’Orange'],
+  ['Exige beaucoup de toi-même et attends peu des autres.','Confucius'],
+  ['Le bonheur n’est pas quelque chose de tout fait. Il vient de tes propres actions.','Dalaï-Lama'],
+  ['Fais ce que tu peux, avec ce que tu as, là où tu es.','Theodore Roosevelt'],
+  ['Le plus grand risque, c’est de ne prendre aucun risque.','Mark Zuckerberg'],
+  ['La persévérance rend l’impossible possible, le possible probable et le probable certain.','Robert Half'],
+  ['Le talent gagne des matchs, mais l’esprit d’équipe et l’intelligence gagnent des championnats.','Michael Jordan'],
+  ['L’avenir appartient à ceux qui se lèvent tôt.','Proverbe'],
+  ['Petit à petit, l’oiseau fait son nid.','Proverbe'],
+  ['La victoire appartient au plus persévérant.','Napoléon Bonaparte'],
+  ['On ne voit bien qu’avec le cœur. L’essentiel est invisible pour les yeux.','Antoine de Saint-Exupéry'],
+  ['Le succès, c’est la somme de petits efforts répétés jour après jour.','Robert Collier'],
+  ['Ne compte pas les jours, fais que les jours comptent.','Mohamed Ali'],
+  ['Je déteste chaque minute d’entraînement, mais je me dis : ne lâche pas, souffre maintenant et vis le reste de ta vie en champion.','Mohamed Ali'],
+  ['Celui qui n’a jamais commis d’erreur n’a jamais tenté quelque chose de nouveau.',''],
+  ['La créativité, c’est l’intelligence qui s’amuse.',''],
+  ['Quoi que tu rêves d’entreprendre, commence-le. L’audace a du génie, de la puissance et de la magie.',''],
+  ['Ils ne savaient pas que c’était impossible, alors ils l’ont fait.',''],
+  ['Tu es plus courageux que tu ne le crois, plus fort que tu n’en as l’air et plus intelligent que tu ne le penses.',''],
+  ['Aujourd’hui est une page blanche. Écris-la bien.',''],
+  ['Ce que tu fais chaque jour compte plus que ce que tu fais de temps en temps.',''],
+  ['Commence là où tu es. Utilise ce que tu as. Fais ce que tu peux.',''],
+  ['Les grandes choses ne naissent jamais dans la zone de confort.',''],
+  ['La motivation te fait démarrer, l’habitude te fait continuer.',''],
+  ['Un jour ou jour un. C’est toi qui décides.',''],
+  ['Sois fier de chaque pas, même petit : il t’emmène quelque part.',''],
+  ['Ton futur toi te remerciera pour ce que tu fais aujourd’hui.',''],
+  ['Tomber fait partie du chemin. Rester à terre, non.',''],
+  ['La constance transforme l’ordinaire en extraordinaire.',''],
+  ['Ne cherche pas le moment parfait. Prends le moment et rends-le parfait.',''],
+  ['Le doute tue plus de rêves que l’échec.',''],
+  ['Fais-le avec passion, ou pas du tout.',''],
+  ['La seule personne à dépasser, c’est celle que tu étais hier.',''],
+  ['Ce qui est difficile aujourd’hui sera ta force demain.',''],
+  ['Rien ne change si tu ne changes rien.',''],
+  ['Les rêves ne marchent que si toi tu marches.',''],
+  ['Prends soin de ton énergie : c’est elle qui construit tout le reste.',''],
+  ['Le calme est une force, pas une faiblesse.',''],
+  ['Un pas en avant, même petit, reste un pas en avant.',''],
+  ['Travaille en silence, laisse les résultats faire du bruit.',''],
+  ['Ta patience d’aujourd’hui est ta liberté de demain.',''],
+  ['La réussite n’est pas une ligne droite. Garde le cap.',''],
+  ['Crois en toi assez fort pour que les autres finissent par y croire aussi.',''],
+  ['Les excuses ne construisent rien. Les efforts, si.',''],
+  ['Chaque matin, tu as deux choix : continuer à rêver ou te lever pour réaliser tes rêves.',''],
+  ['Sois exigeant avec toi-même, et bienveillant aussi.',''],
+  ['Le chemin compte autant que la destination.',''],
+  ['Mieux vaut fait que parfait.',''],
+  ['Il n’y a pas d’ascenseur vers le succès. Il faut prendre les escaliers.',''],
+  ['L’échec est une leçon, pas une identité.',''],
+  ['Ce que tu répètes, tu le deviens.',''],
+  ['Garde la tête haute et les objectifs encore plus haut.',''],
+  ['Une bonne journée commence par une décision : celle de bien la vivre.',''],
+  ['Ton rythme n’a pas à ressembler à celui des autres.',''],
+  ['Les petites victoires sont toujours des victoires.',''],
+  ['Ose. Le pire qui puisse arriver, c’est d’apprendre quelque chose.',''],
+  ['Fais aujourd’hui ce que les autres ne veulent pas faire, et tu vivras demain ce que les autres ne peuvent pas vivre.',''],
+  ['Reste concentré sur ce que tu peux contrôler.',''],
+  ['La gratitude transforme ce que tu as en suffisance.',''],
+  ['Le courage, ce n’est pas l’absence de peur, c’est d’avancer malgré elle.',''],
+  ['Chaque effort compte, même ceux que personne ne voit.',''],
+  ['Si tu veux quelque chose que tu n’as jamais eu, fais quelque chose que tu n’as jamais fait.',''],
+  ['Ne lâche rien : les plus belles choses arrivent souvent juste après l’envie d’abandonner.',''],
+  ['Construis la vie dont tu n’auras pas besoin de t’évader.',''],
+  ['Ton attitude décide de ton altitude.',''],
+  ['Le meilleur investissement, c’est celui que tu fais en toi.','']
 ];
 function a2PhraseDuJour(iso){
   iso=iso||(typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10));
-  var j=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5), N=A2_PHRASES.length;
-  return A2_PHRASES[((j*37)%N+N)%N];
+  var j=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5), N=A2_PHRASES.length, k=37;
+  while(a2Pgcd(k,N)!==1)k++;
+  return A2_PHRASES[((j*k)%N+N)%N];
 }
+function a2Pgcd(a,b){while(b){var t=b;b=a%b;a=t}return a}
 function a2Phrase(){
   var e=document.getElementById('home-quote');if(!e)return;
-  var t=a2PhraseDuJour();
+  var P=a2PhraseDuJour(), t=P[0], au=P[1];
   if(e.dataset.t===t)return;
   e.dataset.t=t;
-  e.innerHTML='<span class="hq-l">Phrase du jour</span><p>'+a2E(t)+'</p>';
+  e.innerHTML='<span class="hq-g" aria-hidden="true">“</span>'
+    +'<blockquote class="hq-t"><p>'+a2E(t)+'</p></blockquote>'
+    +'<div class="hq-a"><i aria-hidden="true"></i>'+(au?'<cite>'+a2E(au)+'</cite>':'<span>Phrase du jour</span>')+'</div>';
   e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
 }
 </script>

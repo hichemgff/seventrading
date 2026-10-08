@@ -253,14 +253,29 @@ html.v2-calme #acc2 *{animation:none!important}
   .a2-cpt{grid-template-columns:22px minmax(0,1fr) 40px 66px;gap:8px}
 }
 
-/* La phrase du jour, dans le bandeau « Bonjour » */
-.home-hero>div:first-child{flex:1 1 360px;min-width:0}
-.home-quote{position:relative;max-width:540px;margin-top:20px;padding-left:16px;border-left:2px solid rgba(212,175,55,.55)}
+/* La phrase du jour, dans le bandeau « Bonjour » : une citation, pas une carte de plus. */
+.home-hero>div:first-child{flex:1 1 380px;min-width:0}
+.home-quote{position:relative;max-width:580px;margin-top:26px;padding:4px 0 0 46px}
 .home-quote:empty{display:none}
-.home-quote .hq-l{display:block;font-family:Geist,Inter,system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(243,220,138,.75);margin-bottom:4px}
-.home-quote p{margin:0;font-family:Geist,Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:400;color:rgba(237,237,237,.88);text-wrap:pretty}
-.home-quote.hq-in{animation:hq-in .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hq-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-html.v2-calme .home-quote{animation:none!important}
-@media (prefers-reduced-motion:reduce){.home-quote{animation:none!important}}
-@media (max-width:640px){.home-quote{margin-top:14px;padding-left:12px}.home-quote p{font-size:14.5px}}
+.home-quote .hq-g{position:absolute;left:-4px;top:-14px;font-family:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;font-size:84px;line-height:1;font-weight:600;
+  background:linear-gradient(180deg,#FFF1C2 10%,#D4AF37 55%,#8a6514);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 14px rgba(212,175,55,.35));user-select:none}
+.home-quote .hq-t{margin:0}
+.home-quote .hq-t p{margin:0;font-family:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:23px;line-height:1.32;
+  letter-spacing:.005em;color:#F4E9CF;text-wrap:balance;text-shadow:0 1px 18px rgba(0,0,0,.45)}
+.home-quote .hq-a{display:flex;align-items:center;gap:10px;margin-top:12px}
+.home-quote .hq-a i{display:block;width:28px;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0),rgba(212,175,55,.85))}
+.home-quote .hq-a cite,.home-quote .hq-a span{font-family:Geist,Inter,system-ui,sans-serif;font-style:normal;font-size:12px;font-weight:600;letter-spacing:.03em;color:rgba(243,220,138,.85)}
+.home-quote.hq-in .hq-g{animation:hq-g .9s cubic-bezier(.2,.8,.2,1) both}
+.home-quote.hq-in .hq-t p{animation:hq-t 1.1s cubic-bezier(.2,.8,.2,1) .12s both}
+.home-quote.hq-in .hq-a{animation:hq-a .9s cubic-bezier(.2,.8,.2,1) .45s both}
+@keyframes hq-g{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes hq-t{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+@keyframes hq-a{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+html.v2-calme .home-quote *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.home-quote *{animation:none!important}}
+@media (max-width:640px){
+  .home-quote{margin-top:20px;padding-left:34px}
+  .home-quote .hq-g{font-size:64px;top:-10px;left:-4px}
+  .home-quote .hq-t p{font-size:19px}
+}
