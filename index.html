@@ -8665,6 +8665,128 @@ html.v2 .hud-stat.a-photo::before{background:var(--pf-photo) center/cover no-rep
 /* L'en-tête collant reste lisible quand le contenu défile dessous. */
 html.v2 .pf-box .settings-header{z-index:6!important;background:rgba(20,20,23,.9)!important;
   backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+
+/* ─── La caisse de la page Propfirms (simCaisseHTML) : un seul panneau de verre.
+   En tête les cycles en onglets ; à gauche le panier, à droite l'addition. ─── */
+html.v2 #view-sim .sim-v1{display:none!important}
+html.v2 .spn{position:relative;margin:4px 0 34px;border-radius:22px;overflow:hidden;
+  border:1px solid rgba(212,175,55,.2);
+  background:radial-gradient(90% 120% at 100% 0%,rgba(212,175,55,.09),transparent 55%),
+    var(--lg-voile),var(--lg-teinte);
+  box-shadow:var(--lg-arete),var(--lg-ombre);-webkit-backdrop-filter:var(--lg-flou);backdrop-filter:var(--lg-flou)}
+html.v2 .spn::before{content:'';position:absolute;left:28px;right:28px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(243,220,138,.7),transparent)}
+/* L'en-tête : les cycles */
+html.v2 .spn-h{padding:14px 18px;border-bottom:1px solid var(--lg-filet)}
+html.v2 .spn .cyc-bar{margin:0!important;gap:12px!important;flex-wrap:nowrap!important;min-width:0}
+html.v2 .spn .cyc-lbl{font-size:11px!important;font-weight:600;color:rgba(255,255,255,.45)!important;letter-spacing:.02em!important;text-transform:none!important;flex:0 0 auto}
+html.v2 .spn .cyc-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;min-width:0;overflow-x:auto;scrollbar-width:none;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)!important}
+html.v2 .spn .cyc-tabs::-webkit-scrollbar{display:none}
+html.v2 .spn .cyc-t{flex:0 0 auto;padding:7px 14px!important;border-radius:10px!important;border:1px solid transparent!important;
+  background:transparent!important;gap:1px!important;transition:background .2s,border-color .2s}
+html.v2 .spn .cyc-t:hover{background:rgba(255,255,255,.05)!important}
+html.v2 .spn .cyc-t b{font-size:12.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:rgba(255,255,255,.75)!important}
+html.v2 .spn .cyc-t em{font-family:Geist,system-ui,sans-serif!important;font-size:11px!important;color:rgba(255,255,255,.4)!important;font-variant-numeric:tabular-nums}
+html.v2 .spn .cyc-t.on{background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.08))!important;border-color:rgba(212,175,55,.35)!important;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 4px 14px -6px rgba(212,175,55,.45)!important}
+html.v2 .spn .cyc-t.on b{color:#F3DC8A!important}
+html.v2 .spn .cyc-t.on em{color:rgba(243,220,138,.7)!important}
+html.v2 .spn .cyc-act{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
+html.v2 .spn .cyc-add:is(#jd-v12,button){height:34px;padding:0 14px!important;border-radius:999px!important;border:1px solid rgba(212,175,55,.35)!important;
+  background:rgba(212,175,55,.08)!important;color:#F3DC8A!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html.v2 .spn .cyc-add:hover{background:rgba(212,175,55,.16)!important}
+html.v2 .spn .cyc-ic:is(#jd-v12,button){width:34px;height:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:999px!important;
+  border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.04)!important;color:rgba(255,255,255,.65)!important}
+html.v2 .spn .cyc-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .spn .cyc-ic:hover{color:#F3DC8A!important;border-color:rgba(212,175,55,.35)!important}
+html.v2 .spn .cyc-ic.ko:hover{color:#F87171!important;border-color:rgba(248,113,113,.4)!important}
+/* Le corps : panier à gauche, addition à droite */
+html.v2 .spn-b{display:grid;grid-template-columns:minmax(0,1fr) 320px}
+html.v2 .spn-l{padding:18px 18px 18px 20px;min-width:0}
+html.v2 .spn-lt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
+html.v2 .spn-lt b{font-size:13px;font-weight:600;color:rgba(255,255,255,.88)}
+html.v2 .spn-lt span{font-size:12px;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums}
+html.v2 .spn-lis{display:flex;flex-direction:column;gap:6px}
+html.v2 .spn-li{display:grid;grid-template-columns:40px minmax(0,1fr) auto minmax(110px,auto) 30px;align-items:center;gap:14px;
+  padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);transition:background .2s,border-color .2s}
+html.v2 .spn-li:hover{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09)}
+html.v2 .spn-lg{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0d0d0f;border:1px solid rgba(255,255,255,.08)}
+html.v2 .spn-lg .jd-flogo{width:40px!important;height:40px!important;border-radius:0!important;background:none!important;border:0!important}
+html.v2 .spn-lg .jd-flogo img{padding:7px}
+html.v2 .spn-lg>i{font-style:normal;font-weight:700;color:#F3DC8A}
+html.v2 .spn-ln{min-width:0;display:flex;flex-direction:column;gap:2px}
+html.v2 .spn-ln b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .spn-ln span{font-size:12px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .spn-q{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+html.v2 .spn-q button{width:26px;height:26px;border-radius:999px!important;border:0!important;background:transparent!important;color:rgba(255,255,255,.7)!important;
+  font-size:15px;line-height:1;padding:0!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html.v2 .spn-q button:hover:not(:disabled){background:rgba(212,175,55,.16)!important;color:#F3DC8A!important}
+html.v2 .spn-q button:disabled{opacity:.3;cursor:default}
+html.v2 .spn-q b{min-width:22px;text-align:center;font-size:13px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;padding:0 2px}
+html.v2 .spn-lp{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
+html.v2 .spn-lp b{font-size:15px;font-weight:600;color:#F3DC8A;font-variant-numeric:tabular-nums}
+html.v2 .spn-lp span{font-size:11px;color:rgba(255,255,255,.42);text-align:right;font-variant-numeric:tabular-nums}
+html.v2 .spn-x{width:30px;height:30px;border-radius:999px!important;border:0!important;background:transparent!important;color:rgba(255,255,255,.35)!important;
+  display:inline-flex;align-items:center;justify-content:center;padding:0!important;cursor:pointer}
+html.v2 .spn-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.v2 .spn-x:hover{background:rgba(248,113,113,.12)!important;color:#F87171!important}
+/* Panier vide */
+html.v2 .spn-vide{min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  border-radius:16px;border:1px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.015);padding:22px}
+html.v2 .spn-vi{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+  background:radial-gradient(circle at 30% 20%,rgba(243,220,138,.25),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.3);color:#F3DC8A;
+  box-shadow:0 8px 24px -10px rgba(212,175,55,.5)}
+html.v2 .spn-vi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .spn-vide b{font-size:15px;font-weight:600;color:#fff}
+html.v2 .spn-vide p{margin:0;font-size:13px;color:rgba(255,255,255,.5);max-width:340px;line-height:1.5}
+html.v2 .spn-go{margin-top:8px;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px!important;border-radius:999px!important;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.05)!important;color:rgba(255,255,255,.85)!important;font-size:12.5px;font-weight:600}
+html.v2 .spn-go svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .spn-go:hover{border-color:rgba(212,175,55,.4)!important;color:#F3DC8A!important}
+/* L'addition */
+html.v2 .spn-r{display:flex;flex-direction:column;padding:22px 22px 20px;border-left:1px solid var(--lg-filet);
+  background:linear-gradient(180deg,rgba(212,175,55,.06),rgba(0,0,0,.12))}
+html.v2 .spn-k{font-size:12px;font-weight:600;color:rgba(243,220,138,.75)}
+html.v2 .spn-v{display:block;margin-top:6px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.v2 .spn-v.zero{background:none;color:rgba(255,255,255,.28);-webkit-text-fill-color:rgba(255,255,255,.28)}
+html.v2 .spn-s{margin-top:6px;font-size:12.5px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+html.v2 .spn-d{margin-top:18px;padding-top:12px;border-top:1px solid var(--lg-filet);display:flex;flex-direction:column;gap:8px}
+html.v2 .spn-dr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+html.v2 .spn-dr span{color:rgba(255,255,255,.5)}
+html.v2 .spn-dr b{font-weight:600;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
+html.v2 .spn-dr.ok b{color:#2DD4BF}
+html.v2 .spn-mois{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:rgba(255,255,255,.55)}
+html.v2 .spn-mois .spn-q b{min-width:52px;font-size:12.5px}
+html.v2 .spn-vider{margin-top:auto;align-self:stretch;height:36px;border-radius:999px!important;cursor:pointer;margin-top:18px;
+  border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.03)!important;color:rgba(255,255,255,.6)!important;font-size:12.5px;font-weight:600}
+html.v2 .spn-vider:hover{border-color:rgba(248,113,113,.4)!important;color:#F87171!important;background:rgba(248,113,113,.06)!important}
+/* Le plan entier, quand il y a plusieurs cycles */
+html.v2 .spn-f{display:flex;align-items:baseline;gap:12px;padding:12px 22px;border-top:1px solid var(--lg-filet);background:rgba(0,0,0,.18);font-size:12.5px}
+html.v2 .spn-f span{font-weight:600;color:rgba(255,255,255,.8)}
+html.v2 .spn-f em{font-style:normal;color:rgba(255,255,255,.42)}
+html.v2 .spn-f b{margin-left:auto;font-size:15px;font-weight:600;color:#F3DC8A;font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+  html.v2 .spn-b{grid-template-columns:1fr}
+  html.v2 .spn-r{order:-1;border-left:0;border-bottom:1px solid var(--lg-filet);padding:18px}
+  html.v2 .spn-v{font-size:34px}
+  html.v2 .spn-l{padding:14px}
+  html.v2 .spn-h{padding:12px 14px}
+  html.v2 .spn .cyc-bar{flex-wrap:wrap!important}
+  html.v2 .spn .cyc-lbl{display:none}
+  html.v2 .spn .cyc-tabs{flex:1 1 100%;order:2}
+  html.v2 .spn .cyc-act{margin-left:0;flex:1 1 100%;order:1}
+  html.v2 .spn .cyc-add{margin-right:auto}
+  html.v2 .spn-li{grid-template-columns:36px minmax(0,1fr) auto 26px;row-gap:8px;column-gap:10px}
+  html.v2 .spn-lg{width:36px;height:36px}
+  html.v2 .spn-lg .jd-flogo{width:36px!important;height:36px!important}
+  html.v2 .spn-q{grid-column:2;grid-row:2;justify-self:start}
+  html.v2 .spn-lp{grid-column:3;grid-row:1/3}
+  html.v2 .spn-x{grid-column:4;grid-row:1}
+}
+@media (prefers-reduced-motion:reduce){html.v2 .spn *{transition:none!important}}
 /* ══ MINOTOR V2 — LES COMPTES LINKÉS ════════════════════════════════════
    Des comptes tradés ensemble : une pile (ou une ligne déployée) rangée dans
    la grille du tableau de bord, une page de groupe (membres, chiffres, une
@@ -13018,17 +13140,16 @@ html.v2-calme .home-quote *{animation:none!important}
 
 <div class="view" id="view-sim">
   <div class="container">
-    <div class="section-title">Ton parc et ce qu'il coûterait de l'agrandir</div>
-    <div class="st-leg">Compose ton achat, l'addition se fait toute seule. Les prop firms ne
-      vendent pas de la même façon — abonnement chez certaines, achat unique ailleurs, reset
-      et frais d'activation à part. <b>Les prix viennent du comparateur</b> et se mettent à
-      jour tout seuls.</div>
+    <div class="section-title">Ton panier</div>
+    <div class="st-leg">Choisis une taille sur une carte et monte la quantité : l'addition se fait
+      toute seule, abonnements, resets et activations compris. <b>Les prix viennent du
+      comparateur</b> et se mettent à jour tout seuls.</div>
     <div id="sim-hero"></div>
 
-    <div id="sim-cycles"></div>
+    <div id="sim-cycles" class="sim-v1"></div>
 
-    <div class="section-title">Ton panier</div>
-    <div class="ledger" id="sim-panier"></div>
+    <div class="section-title sim-v1">Le détail</div>
+    <div class="ledger sim-v1" id="sim-panier"></div>
 
     <div class="section-title">Les prop firms</div>
     <div class="st-leg">Chaque carte dit d'abord ce que tu détiens déjà chez cette enseigne —
@@ -30057,19 +30178,20 @@ function simCyclesHTML(data){
       const K=panierCalc(c);
       const on=c.id===act;
       return '<button type="button" class="cyc-t'+(on?' on':'')+'" aria-pressed="'+on+'" data-cid="'+c.id+'" '
-        +'onclick="simCycleAller(\''+c.id+'\')" title="'+esc(c.nom)+' — '+K.comptes
-        +' compte'+(K.comptes>1?'s':'')+', '+simFmt(K.net)+' · glisser pour déplacer, Alt+← → au clavier">'
+        +'onclick="simCycleAller(\''+c.id+'\')" data-tip="Glisser pour déplacer · Alt+← → au clavier">'
         +'<b>'+esc(c.nom)+'</b>'
-        +'<em>'+(K.comptes?K.comptes+'c · '+simFmt(K.net):'vide')+'</em>'
+        +'<em>'+(K.comptes?K.comptes+' compte'+(K.comptes>1?'s':'')+' · '+simFmt(K.net):'vide')+'</em>'
       +'</button>';
     }).join('')
     +'</div>'
     +'<span class="cyc-act">'
       // Hors de la barre : avec beaucoup de cycles, il partait seul à la ligne.
       +'<button type="button" class="cyc-add" onclick="simCycleAjouter()" '
-        +'title="Composer une nouvelle vague d\'achats">+ Cycle</button>'
-      +'<button type="button" onclick="simCycleRenommer(\''+act+'\')">Renommer</button>'
-      +(L.length>1?'<button type="button" class="ko" onclick="simCycleSupprimer(\''+act+'\')">Supprimer</button>':'')
+        +'data-tip="Composer une nouvelle vague d\'achats">+ Cycle</button>'
+      +'<button type="button" class="cyc-ic" aria-label="Renommer" data-tip="Renommer ce cycle" onclick="simCycleRenommer(\''+act+'\')">'
+        +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'
+      +(L.length>1?'<button type="button" class="cyc-ic ko" aria-label="Supprimer" data-tip="Supprimer ce cycle" onclick="simCycleSupprimer(\''+act+'\')">'
+        +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>':'')
     +'</span></div>';
 }
 /* L'ordre des pastilles : on en saisit une et on la pose où on veut.
@@ -30421,14 +30543,16 @@ function pfCarteV2(g,C,S,f,o,ligne,n,x,siennes,totalF,pu,pc){
 
 function renderSim(){
   const C=panierCalc();
-  setHTML('sim-cycles',simCyclesHTML(C.data));
+  const v2=document.documentElement.classList.contains('v2');
+  setHTML('sim-cycles',v2?'':simCyclesHTML(C.data));
   setHTML('sim-recap',simRecapHTML(C.data));
   const taux=Number(ensureBefore30Shape(C.data).before30.taux)||B30_TAUX_DEFAUT;
   const enEuros=function(v){return v/taux};
 
   /* ── Le total, en haut : c'est la reponse a la question posee. ── */
   const recur=C.lignes.some(function(x){return x.f.recurrent});
-  document.getElementById('sim-hero').innerHTML=
+  if(v2)setHTML('sim-hero',simCaisseHTML(C,recur,enEuros));
+  else document.getElementById('sim-hero').innerHTML=
     '<div class="sim-tot">'
     +'<div class="sim-tot-l">'
       +'<div class="sim-tot-lbl">'+esc(C.P.nom||'Ce panier')+' te coûte'+(C.tva?' — TTC':'')+'</div>'
@@ -30537,6 +30661,7 @@ function renderSim(){
   }).join('');
 
   /* ── Le panier, en une ligne par selection : un rappel, pas un tableur. ── */
+  if(v2){setHTML('sim-panier','');return}
   document.getElementById('sim-panier').innerHTML=
     (C.lignes.length
       ? C.lignes.map(function(x){
@@ -30560,6 +30685,71 @@ function renderSim(){
       +(C.lignes.length?'<button class="ledger-btn" style="margin-left:auto" '
         +'onclick="simVider()">Vider le panier</button>':'')
     +'</div>';
+}
+/* La caisse (nouveau design) : un seul panneau. En tête, les cycles ; à gauche,
+   ce qu'il y a dans le panier, ligne par ligne, avec le logo de la firme et sa
+   quantité réglable ; à droite, ce que ça coûte et le détail de l'addition. */
+const SIM_IC_PANIER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
+function simCaisseHTML(C,recur,enEuros){
+  const K=function(t){return '$'+Math.round((Number(t)||0)/1000)+'K'};
+  const q=function(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")};
+  const lignes=C.lignes.map(function(x){
+    const det=[simFmt(x.pu)+(x.f.recurrent?'/mois':'')+(x.pack?' · pack':'')];
+    if(x.f.recurrent&&x.mois>1)det.push(x.mois+' mois');
+    if(x.remise)det.push('−'+simFmt(x.remise));
+    if(x.resets)det.push(simFmt(x.resets)+' de resets');
+    if(x.activ)det.push(simFmt(x.activ)+' d’activation');
+    if(x.tva)det.push('TVA '+simFmt(x.tva));
+    const k=q(x.l.firm), o=q(x.l.offre);
+    return '<div class="spn-li">'
+      +'<span class="spn-lg">'+(fLogo(x.f.nom,'spn-logo')||'<i>'+esc(String(x.f.nom||'?').charAt(0))+'</i>')+'</span>'
+      +'<div class="spn-ln"><b>'+esc(x.f.nom)+'</b><span>'+(x.f.gamme?esc(x.f.gamme)+' · ':'')+K(x.o.taille)+'</span></div>'
+      +'<div class="spn-q"><button type="button" aria-label="Un compte de moins" onclick="simQte(\''+k+'\',\''+o+'\',-1)">−</button>'
+        +'<b>'+x.l.n+'</b><button type="button" aria-label="Un compte de plus" onclick="simQte(\''+k+'\',\''+o+'\',1)">+</button></div>'
+      +'<div class="spn-lp"><b>'+simFmt(x.total)+'</b><span>'+det.join(' · ')+'</span></div>'
+      +'<button type="button" class="spn-x" aria-label="Retirer du panier" data-tip="Retirer du panier" onclick="simQte(\''+k+'\',\''+o+'\',-99)">'
+        +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+    +'</div>';
+  }).join('');
+  const vide=!C.lignes.length;
+  const gauche=vide
+    ?'<div class="spn-vide"><span class="spn-vi">'+SIM_IC_PANIER+'</span>'
+      +'<b>Ton panier est vide</b>'
+      +'<p>Choisis une prop firm plus bas, une taille, puis monte la quantité avec +.</p>'
+      +'<button type="button" class="spn-go" onclick="var e=document.getElementById(\'sim-cartes\');e&&e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">Voir les prop firms '
+        +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>'
+    :'<div class="spn-lt"><b>Dans le panier</b><span>'+C.lignes.length+' ligne'+(C.lignes.length>1?'s':'')
+      +' · '+C.comptes+' compte'+(C.comptes>1?'s':'')+'</span></div>'
+      +'<div class="spn-lis">'+lignes+'</div>';
+  const d=function(l,v,cls){return '<div class="spn-dr'+(cls?' '+cls:'')+'"><span>'+l+'</span><b>'+v+'</b></div>'};
+  const droite='<span class="spn-k">'+esc(C.P.nom||'Ce panier')+' te coûte'+(C.tva?' · TTC':'')+'</span>'
+    +'<b class="spn-v'+(vide?' zero':'')+'">'+simFmt(C.net)+'</b>'
+    +'<span class="spn-s">'+(vide?'Rien à payer pour l’instant'
+      :'soit '+eurC(enEuros(C.net))+(recur?' sur '+C.P.mois+' mois':''))+'</span>'
+    +(vide?'':'<div class="spn-d">'
+      +d('Comptes',simFmt(C.brut))
+      +(C.remise?d('Remise','−'+simFmt(C.remise),'ok'):'')
+      +(C.resets?d('Resets',simFmt(C.resets)):'')
+      +(C.activ?d('Activations',simFmt(C.activ)):'')
+      +(C.tva?d('Total HT',simFmt(C.ht))+d('TVA',simFmt(C.tva)):'')
+      +'</div>')
+    +(recur?'<div class="spn-mois"><span>Abonnements sur</span>'
+      +'<div class="spn-q"><button type="button" aria-label="Un mois de moins" onclick="simSetMois('+(C.P.mois-1)+')"'+(C.P.mois>1?'':' disabled')+'>−</button>'
+      +'<b>'+C.P.mois+' mois</b><button type="button" aria-label="Un mois de plus" onclick="simSetMois('+(C.P.mois+1)+')"'+(C.P.mois<24?'':' disabled')+'>+</button></div></div>':'')
+    +(vide?'':'<button type="button" class="spn-vider" onclick="simVider()">Vider le panier</button>');
+  // Tout le plan, quand il y a plusieurs cycles.
+  const L=C.data.cycles.liste;
+  var pied='';
+  if(L.length>1){
+    var tot=0, cpt=0;
+    L.forEach(function(c){const k=panierCalc(c);tot+=k.net;cpt+=k.comptes});
+    pied='<div class="spn-f"><span>Tout le plan</span><em>'+L.length+' cycles · '+cpt+' compte'+(cpt>1?'s':'')+'</em><b>'+simFmt(tot)+'</b></div>';
+  }
+  return '<section class="spn'+(vide?' vide':'')+'" data-casse="non">'
+    +'<div class="spn-h">'+simCyclesHTML(C.data)+'</div>'
+    +'<div class="spn-b"><div class="spn-l">'+gauche+'</div><aside class="spn-r">'+droite+'</aside></div>'
+    +pied
+  +'</section>';
 }
 async function simPersist(f){
   const data=ensureSimShape(ensureAccountingShape(getUserData()));
