@@ -65,6 +65,8 @@ Propfirms (les prix viennent du comparateur).
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+- **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
+  « Trading », choix de l'utilisateur).
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
