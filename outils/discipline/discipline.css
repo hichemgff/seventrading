@@ -224,6 +224,15 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-ov .cpa-coche{font-style:normal;color:var(--cp-or-l);font-size:12px}
 .dsc-ov .cpa-grp-i{font-style:normal}
 .dsc-nb-r{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;font-size:10.5px!important;color:#1a1204!important;background:var(--cp-or)}
+/* Par compte : les comptes choisis rappelés en tête des onglets, et la suite après le choix */
+.dsc-pour{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border-radius:14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.22)}
+.dsc-pour>span{font-size:12px;color:var(--cp-mute);margin-right:2px}
+.dsc-pour b{font-size:12.5px;font-weight:500;color:#fff;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.dsc-ov .dsc-pour-x{margin-left:auto;height:28px;padding:0 12px;border-radius:999px;cursor:pointer;font:500 12px/1 inherit;font-family:inherit;color:var(--cp-or-l);background:transparent;border:1px solid rgba(212,175,55,.35)}
+.dsc-ov .dsc-pour-x:hover{background:rgba(212,175,55,.12)}
+.dsc-suite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.25)}
+.dsc-suite span{font-size:13px;color:#fff}
+.dsc-c-vide .cp-btn{margin-top:8px}
 .dsc-c-aide{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--cp-mute2)}
 .dsc-c-intro{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--cp-mute)}
 .dsc-c-intro b{color:#fff;font-weight:600}
@@ -276,6 +285,25 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-ov .dsc-fj button{flex:0 0 auto}
 .dsc-fj button.exc{position:relative}
 .dsc-fj button.exc::after{content:'';position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--cp-or)}
+/* Clip size : le réglage − / +, la répartition de tes trades par taille */
+.dsc-clip{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:14px}
+.dsc-clip-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dsc-clip-r .cpa-qte{flex:0 0 auto;width:178px}
+.dsc-clip-t{flex:1 1 160px;display:grid;gap:2px;min-width:0}
+.dsc-clip-t b{font-size:15px;font-weight:600;color:#fff}
+.dsc-clip-t span{font-size:12px;color:var(--cp-mute)}
+.dsc-ov .dsc-clip-ok{color:#86efac!important;border-color:rgba(47,203,110,.35)!important;background:rgba(47,203,110,.1)!important;opacity:1!important}
+.dsc-clip-rep{display:grid;gap:6px}
+.dsc-cr{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;font-family:inherit;
+  background:transparent;border:1px solid transparent;transition:background .2s,border-color .2s}
+.dsc-cr:hover{background:rgba(255,255,255,.04)}
+.dsc-cr.on{background:rgba(212,175,55,.08);border-color:rgba(212,175,55,.35)}
+.dsc-cr span{font-size:12.5px;color:#ddd;text-align:left}
+.dsc-cr i{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.dsc-cr i b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C99A2E,#F3DC8A)}
+.dsc-cr em{font-style:normal;font-size:12.5px;font-weight:600;color:#fff;text-align:right}
+.dsc-clip-s{margin:0;font-size:12.5px;line-height:1.55;color:var(--cp-mute)}
+.dsc-clip-s b{color:#fff;font-weight:600}
 .dsc-fb{padding:14px 16px;margin:0 0 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:12px}
 .dsc-fb-h{display:grid;gap:2px}
 .dsc-fb-h b{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#fff}
