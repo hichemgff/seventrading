@@ -585,12 +585,14 @@ gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un j
 (la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D en or),
 les mêmes des deux côtés ; par compte, d'abord **Choix du compte** (pastilles des comptes actifs par phase, groupe
 linké d'un clic, « Continuer vers les règles » ; les autres onglets rappellent les comptes choisis `.dsc-pour`,
-« Changer ») et à la fin **Horaires & contrats** (par défaut ou exception d'un jour ; plusieurs comptes reçoivent
-les mêmes réglages). La bibliothèque **Règles**
+« Changer »). Plus d'onglet « Horaires & contrats » (choix de l'utilisateur) : les fenêtres et la taille d'un compte
+se règlent dans **Règles** (sessions, tes propres horaires, clip size) ; plusieurs comptes reçoivent les mêmes
+réglages ; les exceptions par jour d'autrefois (`parJour`) restent appliquées. La bibliothèque **Règles**
 (`DSC_BIBLIO`, choix de l'utilisateur), dans cet ordre : **Routine** (seulement « Équation du risque remplie » et
 « Journal de trading rempli »), **Horaires** (`DSC_SESSIONS`, heure de Paris : Session Européenne 09:00 → 15:30,
 Session US 15:30 → 22:00, Session Asian 00:00 → 09:00, avec la part des trades prise dans chacune — heures d'entrée
-des carnets ramenées à Paris), **Clip size** (un réglage **− / +**, `dscClipHTML`, « Ajouter » / « Mettre à jour » /
+des carnets ramenées à Paris — et **« Tes propres horaires »**, saisis à la main : `dscHorairesPersoHTML`, de / à,
+« Ajouter », ceux déjà posés en pastilles avec une croix), **Clip size** (un réglage **− / +**, `dscClipHTML`, « Ajouter » / « Mettre à jour » /
 « Réglé » ; pour tous les comptes, une seule règle « N contrats au maximum », mise à jour sans doublon ; dessous la
 répartition des trades par taille — un clic règle la valeur —, le clip habituel, le plus gros pris et ce qui est déjà
 réglé, `dscTrading`), puis **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading ») ; risque et
