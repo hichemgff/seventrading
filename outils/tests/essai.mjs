@@ -24,7 +24,7 @@ await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>{const d=getUserData();const f=Object.values(d.accounts).find(a=>a.sourceChallengeName==='ACC-01-C');return f&&!f.live&&d.accounts['ACC-01-C'].state==='passed'}),'compte financé créé');
 await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(2500);
 const c=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.acc-balance').textContent+'|'+(e.querySelector('.acc-dd')||{}).textContent});
-ok(/^\$51,500\|Buffer \$1,000 ✓Retirable \$500/.test(c),'carte financée : payout et buffer : '+c);
+ok(/^\$51,500\|(✓ Payout n°\d dispo|Buffer ✓ · payout n°\d)Retirable \$500/.test(c),'carte financée : cycle buffer → payout : '+c);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>/Retraits/.test(document.getElementById('acc-dd').textContent)&&!!document.querySelector('#modal-days input[onchange*="payout"]')),'fiche financée : panneau Retraits et champ payout');
 // Un payout signalé sur le compte directement
@@ -35,7 +35,7 @@ await p.fill('.cpf-dlg input[data-k="montant"]','200');
 await p.screenshot({path:S+'shots/essai_payout_dlg.png'});
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(1600);
 const c2=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.acc-balance').textContent+'|'+(e.querySelector('.acc-dd')||{}).textContent+'|'+payoutsTotal(getUserData().accounts['ACC-02-F'].funded)});
-ok(/^\$51,300\|Buffer \$1,000 ✓Retirable \$300\|500$/.test(c2),'payout du compte : solde et retirable : '+c2);
+ok(/^\$51,300\|(✓ Payout n°\d dispo|Buffer ✓ · payout n°\d)Retirable \$300\|500$/.test(c2),'payout du compte : solde et retirable : '+c2);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(500);
 const lst=await p.evaluate(()=>[...document.querySelectorAll('#acc-dd .po-l')].map(l=>l.innerText.replace(/\s+/g,' ')));
 ok(lst.length===2&&lst.some(t=>/Sur le compte/.test(t))&&lst.some(t=>/Séance 1/.test(t)),'liste des payouts : '+lst.join(' / '));

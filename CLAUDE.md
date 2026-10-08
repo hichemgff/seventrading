@@ -80,7 +80,14 @@ Propfirms (les prix viennent du comparateur).
 - **Payouts** : par séance (`d.payout`) ou sur le compte (`pd.retraits`,
   `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
-  `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`). Chaque payout
+  `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+  **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil) : sur
+  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** (buffer saisi,
+  sinon l'objectif du financé ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
+  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer) → **payout disponible**
+  (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
+  montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
+  de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Test : `cycle.mjs`. Chaque payout
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
   `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
@@ -654,6 +661,7 @@ node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
+node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots

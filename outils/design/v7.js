@@ -22,9 +22,12 @@
     var apex=/apex/i.test(acc.propFirm||'')&&ph==='funded'&&(APEX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
     var cible=apex?((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:(APEX[size]||{payout:2100}).payout)
       :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
+    var pct=cible>0?Math.max(0,Math.min(100,total/cible*100)):0;
+    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle).
+    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=apex?C.pctTout:C.pct}
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
-    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
+    return {total:total,cible:cible,pct:pct,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
       dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
   }
 

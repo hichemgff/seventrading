@@ -86,8 +86,11 @@ function a2Donnees(data){
     var mPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).reduce(function(t,x){return t+(Number(x.montant)||0)},0):0;
     if(ph==='funded'&&!mPay)mPay=o.mPay||0;
     var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
+    var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
+    if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cible>0?pl/cible*100:0,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -225,7 +228,7 @@ var A2F='tous';
 try{A2F=localStorage.getItem('jd-acc2-f')||'tous'}catch(_){}
 function a2Filtre(f){A2F=f;try{localStorage.setItem('jd-acc2-f',f)}catch(_){}acc2Rendre()}
 function a2CarteHTML(c,i){
-  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cible>0&&c.pl>=c.cible;
+  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible;
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -243,7 +246,7 @@ function a2CarteHTML(c,i){
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' disponible':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
     +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
 }
 function a2ComptesHTML(D){

@@ -81,7 +81,7 @@ await p.evaluate(()=>{const d=getUserData();d.accounts['ACC-09-F']={propFirm:'Tr
   challenge:{target:3000,days:[]},funded:{target:250,phaseTotal:2600,days:[Object.assign(emptyDay(),{date:todayISO(),pl:1800,status:'validated',validated:true,payout:300})]}};openPhase('funded')});
 await p.waitForTimeout(1800);
 const tf=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"]');return {bal:c.querySelector('.acc-balance').textContent,ligne:(c.querySelector('.acc-dd')||{}).textContent}});
-ok(tf.bal==='$51,500'&&/Buffer \$1,000 ✓/.test(tf.ligne)&&/Retirable \$500/.test(tf.ligne),'carte financée : buffer et retirable : '+JSON.stringify(tf));
+ok(tf.bal==='$51,500'&&/Payout n°\d|Buffer ✓/.test(tf.ligne)&&/Retirable \$500/.test(tf.ligne),'carte financée : cycle buffer → payout et retirable : '+JSON.stringify(tf));
 await p.screenshot({path:S+'shots/dd_finance_'+W+'.png'});
 // Assistant : type Live, drawdown trailing
 const avant=await p.evaluate(()=>Object.keys(getUserData().accounts));

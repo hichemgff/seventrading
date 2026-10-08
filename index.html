@@ -13937,6 +13937,48 @@ function ddLigneCarte(acc){
     +'<span><b>'+argentDD(E.room)+'</b> / '+argentDD(E.base)+'</span></div>';
 }
 /* Le buffer d'un compte financé, sur sa carte : même place, même taille. */
+/* Le cycle d'un compte financé ou live : d'abord le buffer, puis le prochain
+   payout, puis « payout disponible » ; après chaque retrait le solde redescend
+   et le cycle repart vers le payout suivant. Tout se lit sur le gain encore
+   dans le compte (solde − solde de départ), payouts déjà retirés déduits.
+   Buffer : saisi (acc.buffer), sinon l'objectif du financé ; Apex : son
+   buffer et son palier de payout. Payout visé : saisi (acc.payoutVise),
+   sinon le dernier payout retiré, sinon le buffer. */
+function fundedCycle(acc,pd,total){
+  pd=pd||{days:[]};
+  const size=Number(acc.size)||0;
+  if(total==null)total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  const po=payoutsTotal(pd), solde=size+total-po, gain=solde-size;
+  const l=payoutsListe(pd);
+  const APX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
+  const apex=/apex/i.test(acc.propFirm||'')&&(APX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
+  var B,P;
+  if(apex){
+    const def=APX[size]||{buffer:1100,payout:2100};
+    B=(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0)?acc.apexBuffer:def.buffer;
+    P=((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:def.payout)-B;
+  }else{
+    B=Number(acc.buffer)>0?Number(acc.buffer):(objectifGlobal(pd,'funded')||0);
+    P=Number(acc.payoutVise)>0?Number(acc.payoutVise):(l.length?l[0].montant:0)||B||1000;
+  }
+  if(!(P>0))P=1000;
+  const n=l.length+1, libre=gain-B;
+  var r;
+  if(B>0&&gain<B)r={etape:'buffer',cible:size+B,reste:B-gain,pct:Math.max(0,gain)/B*100};
+  else if(libre<P)r={etape:'payout',cible:size+B+P,reste:P-libre,pct:Math.max(0,libre)/P*100};
+  else r={etape:'dispo',cible:size+B+P,reste:0,pct:100};
+  r.B=B;r.P=P;r.n=n;r.libre=Math.max(0,libre);r.gain=gain;r.solde=solde;r.po=po;r.apex=!!apex;
+  r.pct=Math.max(0,Math.min(100,r.pct));
+  // Sur toute la course buffer + payout (la barre Apex et son repère)
+  r.pctTout=B+P>0?Math.max(0,Math.min(100,gain/(B+P)*100)):0;
+  return r;
+}
+/* La ligne du bas du bloc d'objectif d'un financé : l'étape du cycle. */
+function cycleLigneCarte(C){
+  if(C.etape==='buffer')return '<div class="acc-target-meta acc-dd"><span>Étape 1 · buffer</span><span>'+(C.po>0?'Retirés <b>'+argentDD(C.po)+'</b>':'Puis payout <b>'+argentDD(C.P)+'</b>')+'</span></div>';
+  if(C.etape==='payout')return '<div class="acc-target-meta acc-dd"><span>Buffer ✓ · payout n°'+C.n+'</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
+  return '<div class="acc-target-meta acc-dd up"><span>✓ Payout n°'+C.n+' dispo</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
+}
 function bufferLigneCarte(acc,pd,total){
   const b=Number(acc.buffer)||0;
   const solde=(Number(acc.size)||0)+total-payoutsTotal(pd);
@@ -14028,6 +14070,7 @@ function retraitsPanneauHTML(nom){
   return '<div class="dd-pan">'
     +'<div class="dd-h"><b>Retraits</b>'
       +'<label class="dd-base"><span>Buffer</span><input type="number" min="0" step="50" value="'+(b||'')+'" placeholder="Aucun" onchange="bufferChoisir(this.value)"/></label>'
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><input type="number" min="0" step="50" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+(function(){const C=fundedCycle(acc,pd,total);return Math.round(C.P)})()+'" onchange="payoutViseChoisir(this.value)"/></label>'
     +'</div>'
     +'<div class="dd-g">'
       +cell('Solde',argentDD(solde),'',po?('après '+argentDD(po)+' retirés'):'aucun payout retiré')
@@ -14045,6 +14088,14 @@ function retraitsPanneauHTML(nom){
     +'<div class="po-act"><button type="button" class="tv-b go" onclick="signalerPayout(currentAccount)">+ Signaler un payout</button>'
     +'<span class="dd-hint">Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></div>'
   +'</div>';
+}
+async function payoutViseChoisir(v){
+  const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a)return;
+  const n=Math.max(0,parseFloat(String(v).replace(',','.'))||0);
+  if(n>0)a.payoutVise=n;else delete a.payoutVise;
+  await saveUserData(data);
+  updateModalSummary();renderAccounts();
 }
 async function bufferChoisir(v){
   const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
@@ -15452,7 +15503,8 @@ function carteCompte(name,data){
       :'<div class="acc-status active'+(estLive(acc)&&currentPhase==='funded'?' live':'')+'">'+(estLive(acc)&&currentPhase==='funded'?'LIVE':'ACTIVE')+'</div>';
     // La ligne du bas du bloc d'objectif : le drawdown d'un challenge, le
     // buffer d'un financé — à la place des pourcentages, déjà dans l'anneau.
-    const ligneBas=currentPhase==='challenge'?ddLigneCarte(acc):bufferLigneCarte(acc,phaseData,total);
+    const cyc=currentPhase==='funded'?fundedCycle(acc,phaseData,total):null;
+    const ligneBas=currentPhase==='challenge'?ddLigneCarte(acc):cycleLigneCarte(cyc);
     // Pass button only shows on active challenge cards
     const passBtn=(currentPhase==='challenge'&&!isPassed&&!isBlown)
       ?`<button class="pass-btn" onclick="event.stopPropagation();markChallengePassed('${name}')">✓ CHALLENGE PASSÉ</button>`
@@ -15492,15 +15544,25 @@ function carteCompte(name,data){
       const def = APEX_TARGETS[size] || { buffer: 1100, payout: 2100 };
       bufferAmt = (typeof acc.apexBuffer==='number'&&acc.apexBuffer>0) ? acc.apexBuffer : def.buffer;
       payoutAmt = (typeof acc.apexPayout==='number'&&acc.apexPayout>0) ? acc.apexPayout : def.payout;
+      // Le gain encore dans le compte (payouts retirés déduits) : après un
+      // retrait, la course vers le buffer puis le payout repart d'elle-même.
       phaseTarget = payoutAmt;
       targetBal = size + payoutAmt;
-      remaining = Math.max(0, payoutAmt - total);
-      progressPct = Math.max(0, Math.min(100, (total/payoutAmt)*100));
+      remaining = Math.max(0, payoutAmt - cyc.gain);
+      progressPct = cyc.pctTout;
       remainingPct = Math.max(0, 100 - progressPct);
       bufferPct = (bufferAmt/payoutAmt)*100; // marker position
-      bufferReached = total >= bufferAmt;
-      payoutReached = total >= payoutAmt;
+      bufferReached = cyc.gain >= bufferAmt;
+      payoutReached = cyc.gain >= payoutAmt;
       reachedClass = payoutReached ? 'reached' : (bufferReached ? 'buffer-reached' : '');
+    } else if (cyc) {
+      // Financé ou live : l'étape du cycle en cours (buffer, payout n°N).
+      phaseTarget = cyc.cible - size;
+      targetBal = cyc.cible;
+      remaining = cyc.reste;
+      progressPct = cyc.pct;
+      remainingPct = Math.max(0, 100 - progressPct);
+      reachedClass = cyc.etape==='dispo' ? 'reached' : '';
     } else {
       phaseTarget = objectifGlobal(phaseData, currentPhase);
       targetBal = size + phaseTarget;
@@ -15529,9 +15591,13 @@ function carteCompte(name,data){
           +'</div>';
       }catch(_){return ''}
     })();
-    const bossActif=!isPassed&&!isBlown&&progressPct>=50;
+    // Le mode boss : la dernière ligne droite (de 50 % à l'objectif, pas au-delà),
+    // et ce qu'il reste en dollars. Sur un financé, l'objectif est l'étape du cycle.
+    const bossActif=!isPassed&&!isBlown&&progressPct>=50&&progressPct<100;
     const bossNiv=bossActif?(progressPct>=90?3:(progressPct>=75?2:1)):0;
-    const bossHTML=bossActif?'<div class="acc-boss"><span>⚔ Mode boss</span><b>'+Math.round(100-progressPct)+' % restants</b></div>':'';
+    const bossBut=cyc&&!isApexFunded?(cyc.etape==='buffer'?'Buffer':'Payout'):(isApexFunded?(bufferReached?'Payout':'Buffer'):'Objectif');
+    const bossReste=isApexFunded?(bufferReached?payoutAmt-cyc.gain:bufferAmt-cyc.gain):remaining;
+    const bossHTML=bossActif?'<div class="acc-boss"><span>⚔ Mode boss</span><b>'+bossBut+' dans $'+Math.max(0,Math.round(bossReste)).toLocaleString('en-US')+'</b></div>':'';
     return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
       ${bossHTML}
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
@@ -15556,7 +15622,7 @@ function carteCompte(name,data){
             <div class="acc-target-marker" style="left:${bufferPct.toFixed(1)}%" title="Buffer $${bufferAmt}"></div>
           </div>
           <div class="acc-target-meta">
-            <span>${payoutReached?'✓ Payout dispo : $1,000':(bufferReached?'✓ Buffer atteint · '+(payoutPct=Math.max(0,((total-bufferAmt)/(payoutAmt-bufferAmt))*100)).toFixed(0)+'% vers payout':'Buffer dans $'+Math.max(0,bufferAmt-total).toLocaleString('en-US'))}</span>
+            <span>${payoutReached?'✓ Payout dispo : $'+Math.round(cyc.gain-bufferAmt).toLocaleString('en-US'):(bufferReached?'✓ Buffer atteint · '+(payoutPct=Math.max(0,((cyc.gain-bufferAmt)/(payoutAmt-bufferAmt))*100)).toFixed(0)+'% vers payout':'Buffer dans $'+Math.round(Math.max(0,bufferAmt-cyc.gain)).toLocaleString('en-US'))}</span>
             <span>${remainingPct.toFixed(1)}% restant</span>
           </div>
         </div>
@@ -15564,8 +15630,8 @@ function carteCompte(name,data){
       <div class="acc-target-block ${reachedClass}">
         <div class="acc-target-row">
           <div class="acc-target-cell"><div class="acc-target-lbl">Actuel</div><div class="acc-target-val">$${newBal.toLocaleString('en-US')}</div></div>
-          <div class="acc-target-cell"><div class="acc-target-lbl">Objectif</div><div class="acc-target-val gold">$${targetBal.toLocaleString('en-US')}</div></div>
-          <div class="acc-target-cell"><div class="acc-target-lbl">Restant</div><div class="acc-target-val ${progressPct>=100?'green':''}">${progressPct>=100?'✓ ATTEINT':'$'+remaining.toLocaleString('en-US')}</div></div>
+          <div class="acc-target-cell"><div class="acc-target-lbl">${cyc?(cyc.etape==='buffer'?'Buffer':'Payout n°'+cyc.n):'Objectif'}</div><div class="acc-target-val gold">$${Math.round(targetBal).toLocaleString('en-US')}</div></div>
+          <div class="acc-target-cell"><div class="acc-target-lbl">Restant</div><div class="acc-target-val ${progressPct>=100?'green':''}">${progressPct>=100?(cyc?'✓ DISPO':'✓ ATTEINT'):'$'+Math.round(remaining).toLocaleString('en-US')}</div></div>
         </div>
         <div class="acc-target-progress">
           <div class="acc-target-bar"><div class="acc-target-fill" style="width:${progressPct.toFixed(1)}%"></div></div>
@@ -42344,8 +42410,11 @@ function a2Donnees(data){
     var mPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).reduce(function(t,x){return t+(Number(x.montant)||0)},0):0;
     if(ph==='funded'&&!mPay)mPay=o.mPay||0;
     var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
+    var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
+    if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cible>0?pl/cible*100:0,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -42483,7 +42552,7 @@ var A2F='tous';
 try{A2F=localStorage.getItem('jd-acc2-f')||'tous'}catch(_){}
 function a2Filtre(f){A2F=f;try{localStorage.setItem('jd-acc2-f',f)}catch(_){}acc2Rendre()}
 function a2CarteHTML(c,i){
-  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cible>0&&c.pl>=c.cible;
+  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible;
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -42501,7 +42570,7 @@ function a2CarteHTML(c,i){
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' disponible':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
     +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
 }
 function a2ComptesHTML(D){
@@ -43847,9 +43916,12 @@ function jdMenuReplier(off){
     var apex=/apex/i.test(acc.propFirm||'')&&ph==='funded'&&(APEX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
     var cible=apex?((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:(APEX[size]||{payout:2100}).payout)
       :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
+    var pct=cible>0?Math.max(0,Math.min(100,total/cible*100)):0;
+    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle).
+    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=apex?C.pctTout:C.pct}
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
-    return {total:total,cible:cible,pct:cible>0?Math.max(0,Math.min(100,total/cible*100)):0,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
+    return {total:total,cible:cible,pct:pct,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
       dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
   }
 
