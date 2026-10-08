@@ -12463,6 +12463,16 @@ html.v2-calme .home-quote *{animation:none!important}
   .home-quote .hq-g{font-size:64px;top:-10px;left:-4px}
   .home-quote .hq-t p{font-size:19px}
 }
+
+/* Le bénéfice net du bandeau : ce mois, cette année, depuis le début */
+.hn-per{display:flex;justify-content:flex-end;margin-bottom:12px}
+.hn-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hn-rail button{all:unset;cursor:pointer;height:26px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;white-space:nowrap;
+  font-family:Geist,Inter,system-ui,sans-serif;font-size:12px;font-weight:500;color:rgba(237,237,237,.62);transition:color .15s,background .15s}
+.hn-rail button:hover{color:#fff}
+.hn-rail button.on{color:#17130a;font-weight:600;background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 4px 12px -6px rgba(212,175,55,.8)}
+.hn-rail button:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+@media (max-width:640px){.hn-per{justify-content:flex-start}.hn-rail button{padding:0 10px;font-size:11.5px}}
 </style>
 <!--/CPF-->
 </head>
@@ -12778,6 +12788,7 @@ html.v2-calme .home-quote *{animation:none!important}
         <div class="home-quote" id="home-quote" data-casse="non"></div>
       </div>
       <div class="home-net">
+        <div class="hn-per" id="h-net-per" data-casse="non"></div>
         <div class="home-net-lbl" id="h-net-global-lbl">Bénéfice net global</div>
         <div class="home-net-val" id="h-net-global">—</div>
         <div class="home-net-sub" id="h-net-global-sub">Payouts encaissés − dépenses</div>
@@ -33457,33 +33468,46 @@ function homeFiltreRendre(R){
 
 function renderHome(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
-  // Plus de choix de période sur l'accueil : le bandeau lit tout l'historique.
-  homeFiltre={mode:'tout',de:'',a:''};
-  const R=homeRange();
-
   // Le pseudo de la Communauté ; à défaut le prénom, puis le début de l'adresse.
   const moi=typeof profilDonnees==='function'?profilDonnees():{};
   const appel=moi.pseudo||moi.prenom||(currentUser&&currentUser.email?currentUser.email.split('@')[0]:'');
   document.getElementById('home-hello').textContent='Bonjour'+(appel?', '+appel:'');
   document.getElementById('home-date').textContent=parisNow().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   try{if(typeof a2Phrase==='function')a2Phrase()}catch(_){}
+  homeNetRendre(data);
 
-  // ─── Le bandeau : le bénéfice net ───
+  // ─── Le reste de l'accueil ───
+  try{if(typeof acc2Rendre==='function')acc2Rendre(data)}catch(e){console.error('accueil:',e)}
+}
+/* Le bénéfice net du bandeau : ce mois-ci, cette année ou depuis le début
+   (homeFiltre.mode : mois / annee / tout, gardé dans « jd-home-filtre »).
+   Seul le bandeau change, le reste de l'accueil ne se redessine pas. */
+const HOME_NET_PER=[['mois','Ce mois'],['annee','Cette année'],['tout','Depuis le début']];
+function homeNetRendre(data){
+  data=data||ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  if(!HOME_NET_PER.some(function(x){return x[0]===homeFiltre.mode}))homeFiltre={mode:'tout',de:'',a:''};
+  const R=homeRange(), t=todayISO();
   const expT=data.accounting.expenses, payT=data.accounting.payouts;
   const exp=expT.filter(function(x){return homeDansRange(x.date,R)});
   const pay=payT.filter(function(x){return homeDansRange(x.date,R)});
   const tot=function(l,f){return l.reduce(function(a,x){return a+(Number(x[f])||0)},0)};
   const payP=tot(pay,'amount'), depP=tot(exp,'price'), netP=payP-depP;
-
+  setHTML('h-net-per','<div class="hn-rail" role="tablist" aria-label="Période du bénéfice net">'+HOME_NET_PER.map(function(x){
+    const on=homeFiltre.mode===x[0];
+    return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="homeNetPer(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('')+'</div>');
   const ng=document.getElementById('h-net-global');
   ng.textContent=money(netP);
   ng.className='home-net-val '+(netP>=0?'green':'red');
-  setTxt('h-net-global-lbl','Bénéfice net global');
+  const mois=new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  setTxt('h-net-global-lbl',homeFiltre.mode==='mois'?'Bénéfice net · '+mois:homeFiltre.mode==='annee'?'Bénéfice net · '+t.slice(0,4):'Bénéfice net global');
   document.getElementById('h-net-global-sub').textContent=money(payP)+' encaissés − '+money(depP)+' dépensés';
   try{setHTML('h-ech',echHTML(data,payP))}catch(e){console.error('echelle:',e)}
-
-  // ─── Le reste de l'accueil ───
-  try{if(typeof acc2Rendre==='function')acc2Rendre(data)}catch(e){console.error('accueil:',e)}
+}
+function homeNetPer(m){
+  homeFiltre={mode:m,de:'',a:''};
+  homeFiltreGarder();
+  homeNetRendre();
 }
 /* Le recap des objectifs du mois en cours. Il ne recalcule rien : il lit le
    meme moteur que la page Objectifs, donc les deux ne peuvent pas diverger.

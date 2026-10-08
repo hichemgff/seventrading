@@ -16,6 +16,22 @@ const h=await p.evaluate(()=>{const d=getUserData(),pay=d.accounting.payouts.red
     ancien:['h-milestones','hfil-b','h-spark','h-accs','k-day'].filter(id=>document.getElementById(id)).length}});
 ok(h.net===h.att&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · Voir autrement / Repères');
 ok(h.ancien===0,'les anciens blocs ont disparu');
+// Le bénéfice net : ce mois, cette année, depuis le début
+const per=async(lib)=>{await p.click('.hn-rail button:has-text("'+lib+'")');await p.waitForTimeout(250);
+  return p.evaluate(()=>{const d=getUserData(),t=todayISO();const m=document.querySelector('.hn-rail .on').textContent;
+    const de=m==='Ce mois'?t.slice(0,7)+'-01':m==='Cette année'?t.slice(0,4)+'-01-01':'';
+    const f=x=>String(x.date).slice(0,10)>=de&&String(x.date).slice(0,10)<=t;
+    const pay=d.accounting.payouts.filter(f).reduce((s,x)=>s+(+x.amount||0),0),dep=d.accounting.expenses.filter(f).reduce((s,x)=>s+(+x.price||0),0);
+    return {on:m,lbl:document.getElementById('h-net-global-lbl').textContent,sub:document.getElementById('h-net-global-sub').textContent,att:money(pay)+' encaissés − '+money(dep)+' dépensés',
+      acc:!!document.querySelector('#acc2 .a2-tresor')}})};
+let pm=await per('Ce mois');
+ok(pm.on==='Ce mois'&&/Bénéfice net · .*2026/.test(pm.lbl)&&pm.sub===pm.att,'ce mois : '+pm.lbl+' — '+pm.sub);
+await p.screenshot({path:S+'shots/hero_per_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.home-hero').getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})});
+pm=await per('Cette année');
+ok(pm.lbl==='Bénéfice net · 2026'&&pm.sub===pm.att,'cette année : '+pm.sub);
+ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-home-filtre')).mode==='annee'),'le choix est gardé');
+pm=await per('Depuis le début');
+ok(pm.lbl==='Bénéfice net global'&&pm.sub===pm.att&&pm.acc,'depuis le début : '+pm.sub);
 // La phrase du jour : dans le bandeau, la même toute la journée, une autre demain
 const q=await p.evaluate(()=>{const e=document.getElementById('home-quote');const t=e.querySelector('.hq-t p').textContent;
   const autres=[];for(let i=1;i<=3;i++){const d=new Date(Date.parse(todayISO()+'T12:00:00Z')+i*864e5).toISOString().slice(0,10);autres.push(a2PhraseDuJour(d)[0])}

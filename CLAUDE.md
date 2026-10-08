@@ -502,8 +502,9 @@ Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « 
 (`#home-quote`, `a2Phrase` : motivation pour la vie en général, pas seulement le trading — `A2_PHRASES`
 = [texte, auteur] : citations à l'auteur vérifiable (sinon sans auteur) et phrases sans auteur ; une par jour
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
-italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit (toujours sur
-tout l'historique, plus de choix de période) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
+italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
+son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
+= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
 `#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
