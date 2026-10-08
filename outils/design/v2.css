@@ -69,8 +69,20 @@ html.v2 .hud-bar{height:var(--bar-h)!important;padding:0 16px 0 20px!important;
   background:rgba(5,5,5,.78)!important;backdrop-filter:saturate(180%) blur(14px)!important;-webkit-backdrop-filter:saturate(180%) blur(14px)!important;
   border-bottom:1px solid var(--v-line)!important;border-image:none!important}
 html.v2 .hud-bar::after,html.v2 .hud-bar::before{display:none!important}
-html.v2 .hud-brand{gap:0!important;cursor:default}
-html.v2 .hud-seal{width:44px!important;height:44px!important;margin-right:12px!important;animation:none!important}
+html.v2 .hud-brand{gap:0!important;cursor:default;align-self:stretch;align-items:center}
+html.v2 .hud-seal{width:44px!important;height:44px!important;margin-right:12px!important;animation:hudFlotte 4.6s ease-in-out infinite!important;isolation:isolate}
+/* Le logo vit comme sur l'écran d'accès : halo d'or qui tourne, reflet qui passe, léger flottement. */
+.hud-seal>.hud-halo,.hud-seal>.hud-reflet{display:none}
+html.v2 .hud-seal>.hud-halo{display:block;position:absolute;inset:6%;border-radius:50%;z-index:-1;opacity:.6;filter:blur(7px);pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(243,220,138,0),rgba(243,220,138,.85),rgba(212,175,55,.1) 35%,rgba(255,248,222,.75) 60%,rgba(176,120,26,.2) 80%,rgba(243,220,138,0));
+  animation:auTourne 5.5s linear infinite}
+html.v2 .hud-seal>.hud-reflet{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask:var(--au-logo) center/contain no-repeat;mask:var(--au-logo) center/contain no-repeat;
+  background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%) 0 0/300% 100% no-repeat;
+  animation:auReflet 3.4s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes hudFlotte{50%{translate:0 -2px}}
+html.v2-calme .hud-seal,html.v2-calme .hud-seal>.hud-halo,html.v2-calme .hud-seal>.hud-reflet{animation:none!important}
+@media (prefers-reduced-motion:reduce){html.v2 .hud-seal,html.v2 .hud-seal>.hud-halo,html.v2 .hud-seal>.hud-reflet{animation:none!important}}
 html.v2 .hud-seal svg{animation:none!important;transform:none!important}
 html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:15px!important;font-weight:400!important;
   letter-spacing:.2em!important;margin-right:-.2em!important;line-height:1!important;animation:none!important;

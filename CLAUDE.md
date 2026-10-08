@@ -398,7 +398,7 @@ d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par 
 PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** en Michroma (`--v-brand` de
 `v2.css`, `.au-mot` d'`auth.css`, chargée avec Cinzel dans `#jd-polices`) : MINOTOR en grand,
 TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or
-(`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). Logo de la barre : 44 px (36 px sur mobile). Sur mobile la barre ne garde que MINOTOR.
+(`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). Logo de la barre : 44 px (36 px sur mobile), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
