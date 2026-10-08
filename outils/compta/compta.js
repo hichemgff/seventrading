@@ -84,21 +84,113 @@ function cpIndexComptes(data){
       paye:aPaye(a.phase==='funded'?n:(enfant[n]||''),f)
     };
     o.cours=!o.val&&!o.cram;
+    o.cle=n; o.nom=typeof nomCompte==='function'?nomCompte(a):n;
+    // Un compte peut verser plusieurs payouts : on les compte, avec leur total.
+    o.nPay=0; o.mPay=0;
+    if(f&&typeof payoutsListe==='function'){payoutsListe(f.funded).forEach(function(x){o.nPay++;o.mPay+=Number(x.montant)||0})}
+    if(!o.nPay&&f){var nf=String(typeof nomCompte==='function'?nomCompte(f):'').toLowerCase();
+      ((data.accounting&&data.accounting.payouts)||[]).forEach(function(r){if(Number(r.amount)>0&&String(r.account||'').trim().toLowerCase()===nf){o.nPay++;o.mPay+=Number(r.brut)||Number(r.amount)||0}})}
     I[n.toLowerCase()]=o;
     var nm=typeof nomCompte==='function'?String(nomCompte(a)).toLowerCase():'';
     if(nm&&!I[nm])I[nm]=o;
   });
   return I;
 }
+/* Le statut d'une ligne d'achat : lu sur le compte qu'elle nomme (« lié »), sinon
+   choisi à la main (`statut` : cours, valide, crame, paye ; les anciennes cases
+   validated / paidOut en tiennent lieu). Sans rien : « à préciser ». */
+function cpEtatManuel(e){
+  if(e.statut==='cours'||e.statut==='valide'||e.statut==='crame'||e.statut==='paye')return e.statut;
+  return e.paidOut?'paye':e.validated?'valide':'';
+}
 function cpIssue(I,e){
-  var o=I[String(e.account||'').trim().toLowerCase()];
-  if(!o)return {val:!!e.validated,paye:!!e.paidOut,cours:false,cram:false};
-  return {val:o.val||!!e.validated,paye:o.paye||!!e.paidOut,cours:o.cours&&!e.validated,cram:o.cram&&!e.validated};
+  var o=I[String(e.account||'').trim().toLowerCase()], etat, lie=!!o;
+  if(o)etat=o.paye?'paye':o.val?'valide':o.cram?'crame':'cours';
+  else etat=cpEtatManuel(e);
+  var nPay=0,mPay=0;
+  if(o){nPay=o.nPay;mPay=o.mPay}
+  else if(etat==='paye'&&e.account){var k=String(e.account).trim().toLowerCase();
+    ((acctData().payouts)||[]).forEach(function(r){if(Number(r.amount)>0&&String(r.account||'').trim().toLowerCase()===k){nPay++;mPay+=Number(r.amount)||0}})}
+  return {etat:etat,lie:lie,cle:o?o.cle:'',nom:o?o.nom:'',nPay:nPay,mPay:mPay,val:etat==='valide'||etat==='paye',paye:etat==='paye',cours:etat==='cours',cram:etat==='crame',sans:!etat};
+}
+var CP_ETATS={cours:['En cours','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],valide:['Validé','<path d="M5 12.5l4.5 4.5L19 7.5"/>'],
+  crame:['Cramé','<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>'],
+  paye:['Payé','<path d="M12 3.5v17M16.5 7.5c-.6-1.4-2.3-2.3-4.5-2.3-2.6 0-4.3 1.3-4.3 3.2 0 4.4 9 2.4 9 6.9 0 2-1.9 3.4-4.7 3.4-2.3 0-4.1-1-4.8-2.6"/>']};
+/* La pastille de la colonne Statut du journal. */
+function cpStatutHTML(r){
+  if(!cpAchat(r))return '<span class="cp-stp act" data-tip="Frais d\'activation : pas un compte acheté">Activation</span>';
+  var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), x=cpIssue(I,r);
+  var E=CP_ETATS[x.etat], ico=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
+  if(E&&x.etat==='paye'&&x.nPay>0)E=[E[0]+(x.nPay>1?' ×'+x.nPay:''),E[1]];
+  var tot=x.etat==='paye'&&x.nPay>0?' · '+cpPlur(x.nPay,'payout')+' pour '+cpM(x.mPay):'';
+  if(x.lie)return '<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpStatutCompte(\''+esc(x.cle)+'\')" data-tip="Lu sur le compte '+esc(x.nom)+tot+' — ouvrir sa fiche">'
+    +ico(E[1])+'<span>'+E[0]+'</span><svg class="cp-stp-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>';
+  if(!x.etat)return '<button type="button" class="cp-stp vide" onclick="cpStatutMenu(event,\''+r.id+'\')" data-tip="Choisis l\'issue du compte, ou nomme-le dans « Compte » pour qu\'elle se lise seule">À préciser</button>';
+  return '<button type="button" class="cp-stp '+x.etat+'" onclick="cpStatutMenu(event,\''+r.id+'\')" data-tip="Choisi à la main'+tot+' — relie-le à un compte suivi pour qu\'il se mette à jour seul">'+ico(E[1])+'<span>'+E[0]+'</span></button>';
+}
+function cpStatutCompte(cle){if(typeof openAccountPage==='function')openAccountPage(cle)}
+function cpStatutMenu(ev,id){
+  ev.stopPropagation();
+  var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id===id;vieux.remove();if(meme)return}
+  var r=acctData().expenses.find(function(e){return e.id===id});if(!r)return;
+  var cur=cpEtatManuel(r), m=document.createElement('div');
+  m.id='cp-stm';m.className='cp-stm';m.dataset.id=id;m.setAttribute('role','menu');m.setAttribute('data-casse','non');
+  m.innerHTML='<div class="cp-stm-t">Issue de ce compte</div>'+['cours','valide','crame','paye'].map(function(k){
+    return '<button type="button" role="menuitem" class="'+k+(cur===k?' on':'')+'" onclick="cpStatutChoisir(\''+id+'\',\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true">'+CP_ETATS[k][1]+'</svg>'+CP_ETATS[k][0]+'</button>'}).join('')
+    +(cur?'<button type="button" role="menuitem" class="eff" onclick="cpStatutChoisir(\''+id+'\',\'\')">Effacer</button>':'')
+    +cpRelierHTML(r);
+  document.body.appendChild(m);
+  var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  var x=Math.min(innerWidth-w-10,Math.max(10,b.left+b.width/2-w/2)), y=b.bottom+8;
+  if(y+h>innerHeight-10)y=Math.max(10,b.top-h-8);
+  m.style.left=x+'px';m.style.top=y+'px';
+  setTimeout(function(){
+    var fermer=function(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',ech,true)}};
+    var ech=function(e){if(e.key==='Escape'){m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',ech,true)}};
+    document.addEventListener('mousedown',fermer,true);document.addEventListener('keydown',ech,true);
+  },0);
+}
+/* Les comptes suivis de la même firme qui n'ont pas encore leur ligne d'achat :
+   relier la ligne à l'un d'eux fait suivre le statut tout seul. */
+function cpRelierHTML(r){
+  var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
+  (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1});
+  var L=Object.keys(A).filter(function(n){
+    var a=A[n];if(!a)return false;
+    if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;
+    var nm=typeof nomCompte==='function'?nomCompte(a):n;
+    if(pris[String(nm).toLowerCase()]||pris[n.toLowerCase()])return false;
+    var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
+    return !k||k==='_'||cpCle(F?F.nom:a.propFirm)===k||cpCle(a.propFirm)===k;
+  }).slice(0,6);
+  if(!L.length)return '<p>Ancien compte non suivi dans l\'app : choisis son issue ici. Les comptes créés dans Challenges se mettent à jour tout seuls.</p>';
+  return '<div class="cp-stm-t sep">Relier à un compte suivi</div>'+L.map(function(n){
+    var a=A[n], nm=typeof nomCompte==='function'?nomCompte(a):n;
+    return '<button type="button" role="menuitem" class="lien" onclick="cpRelier(\''+r.id+'\',\''+esc(n)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>'
+      +esc(nm)+'<small>'+esc(a.state==='blown'?'cramé':a.state==='passed'||a.phase==='funded'?'validé':'en cours')+'</small></button>';
+  }).join('');
+}
+function cpRelier(id,cle){
+  var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
+  var m=document.getElementById('cp-stm');if(m)m.remove();
+  if(!r||!a)return;
+  r.account=typeof nomCompte==='function'?nomCompte(a):cle;
+  delete r.statut;
+  persist(); afterRowChange();
+}
+function cpStatutChoisir(id,k){
+  var r=acctData().expenses.find(function(e){return e.id===id});
+  var m=document.getElementById('cp-stm');if(m)m.remove();
+  if(!r)return;
+  if(k)r.statut=k;else delete r.statut;
+  // Les anciennes cases restent d'accord (carte de l'Empire, export).
+  r.validated=k==='valide'||k==='paye'; r.paidOut=k==='paye';
+  persist(); afterRowChange();
 }
 /* Les chiffres d'une période. */
 function cpStats(exp,pay){
   var data=getUserData()||{}, I=cpIndexComptes(data);
-  var S={spent:0,payout:0,achats:0,val:0,paid:0,cours:0,cram:0,nPay:pay.length,demande:0,approx:false,firmes:{}};
+  var S={spent:0,payout:0,achats:0,val:0,paid:0,cours:0,cram:0,sans:0,nPay:pay.length,demande:0,approx:false,firmes:{}};
   var F=function(nom){
     var k=cpCle(nom);
     return S.firmes[k]||(S.firmes[k]={cle:k,nom:String(nom||'').trim(),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
@@ -112,6 +204,7 @@ function cpStats(exp,pay){
       if(x.val){S.val++;f.val++}
       if(x.paye){S.paid++;f.paid++}
       if(x.cours){S.cours++;f.cours=(f.cours||0)+1}
+      if(x.sans){S.sans++;f.cours=(f.cours||0)+1}
       if(x.cram)S.cram++;
     }
   });
@@ -252,7 +345,7 @@ function cptaVue(kind){
     +'</div>';
 
   // ── Les tuiles.
-  var fini=S.achats-S.cours, pv=fini>0?Math.round(S.val/fini*100):0, pp=S.val?Math.round(S.paid/S.val*100):0;
+  var fini=S.achats-S.cours-S.sans, pv=fini>0?Math.round(S.val/fini*100):0, pp=S.val?Math.round(S.paid/S.val*100):0;
   var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
   var tuile=function(cls,ico,lab,val,num,sub,extra){
     return '<div class="cp-tu '+cls+'"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
@@ -262,9 +355,10 @@ function cptaVue(kind){
     +tuile('in','in','Payouts reçus',cpM(S.payout),S.payout,S.nPay?cpPlur(S.nPay,'versement')+' · moy. '+cpM(S.payout/S.nPay):'Aucun versement')
     +tuile('out','out','Dépenses',cpM(S.spent),S.spent,S.achats?cpPlur(S.achats,'compte acheté','comptes achetés')+' · moy. '+cpM(S.spent/Math.max(1,L.exp.length)):(L.exp.length?cpPlur(L.exp.length,'ligne'):'Aucune dépense'))
     +'<div class="cp-tu reu"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('cible')+'</span>Réussite</div>'
-      +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours)"><div class="cp-reu-a">'+cpAnneau(pv)+'<b>'+(fini>0?pv+' %':'—')+'</b></div>'
+      +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours et statuts à préciser)"><div class="cp-reu-a">'+cpAnneau(pv)+'<b>'+(fini>0?pv+' %':'—')+'</b></div>'
       +'<div class="cp-reu-t"><span><b>'+S.val+'</b> / '+fini+' éval validées</span>'
       +(S.cours?'<span><b>'+S.cours+'</b> en cours</span>':'')
+      +(S.sans?'<span><b>'+S.sans+'</b> à préciser</span>':'')
       +'<span><b>'+S.paid+'</b> / '+S.val+' financés payés'+(S.val?' · '+pp+' %':'')+'</span></div></div></div>'
     +'<div class="cp-tu part"'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
       +'<div class="cp-tu-v">'+(S.approx&&S.frais?'≈ ':'')+cpM(S.frais)+'</div>'
@@ -342,12 +436,17 @@ function cpLotEntete(rows,lk,cols,montant){
   var titre=String(r.comment||'').trim()||(r.propfirm||'Dépense');
   var d=r.date?new Date(r.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
   var comptes=rows.filter(function(x){return x.account}).length;
+  var I=window.CP_IDX||cpIndexComptes(getUserData()||{}), nb={};
+  rows.forEach(function(x){if(!cpAchat(x))return;var e=cpIssue(I,x).etat||'vide';nb[e]=(nb[e]||0)+1});
+  var points=['paye','valide','cours','crame','vide'].filter(function(k){return nb[k]}).map(function(k){
+    return '<i class="cp-lot-pt '+k+'" data-tip="'+nb[k]+' '+(k==='vide'?'à préciser':CP_ETATS[k][0].toLowerCase())+'">'+nb[k]+'</i>'}).join('');
   return '<tr class="cp-lot-h'+(ouv?' ouvert':'')+'" data-lot="'+lk+'"><td colspan="'+cols+'"><div class="cp-lot">'
     +'<button type="button" class="cp-lot-ch" onclick="cpLotBasculer(\''+lk+'\')" aria-expanded="'+ouv+'" aria-label="Déplier le lot">'
       +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
     +'<span class="cp-lot-d">'+esc(d)+'</span>'
     +(fLogo(r.propfirm)||'<span class="jd-flogo vide"></span>')
     +'<span class="cp-lot-t"><b>'+esc(titre)+'</b><small>'+esc(r.propfirm||'')+(comptes?' · '+comptes+' compte'+(comptes>1?'s':'')+' nommé'+(comptes>1?'s':''):'')+'</small></span>'
+    +(points?'<span class="cp-lot-pts">'+points+'</span>':'')
     +'<span class="cp-lot-n">×'+rows.length+'</span>'
     +'<label class="cp-lot-pu" data-tip="Prix de chaque achat du lot"><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="'+(meme?pu:'')+'" placeholder="'+(meme?'':'variable')+'" onchange="cpLotPrix(\''+lk+'\',this.value)" aria-label="Prix unitaire du lot"/></span></label>'
     +'<b class="cp-lot-tot">'+money(tot)+'</b>'
@@ -408,6 +507,7 @@ function cpRailMois(){
 function cpJournal(kind){
   var host=document.getElementById('cp-j-'+kind);
   if(!host)return;
+  window.CP_IDX=cpIndexComptes(getUserData()||{});
   var st=CP[kind], L=cpLignes(kind);
   var q=String(st.q||'').trim().toLowerCase();
   var filtre=function(r){
@@ -501,8 +601,10 @@ function cpCsv(kind){
   var lignes;
   if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Commentaire']].concat(L.pay.filter(f).map(function(r){
     var b=Number(r.brut)||0;return [r.date,r.propfirm,r.account,b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',r.comment]}));
-  else lignes=[['Date','Prop firm','Compte','Prix ($)','Validé','Payout','Commentaire']].concat(L.exp.filter(f).map(function(r){
-    return [r.date,r.propfirm,r.account,n(r.price),r.validated?'oui':'non',r.paidOut?'oui':'non',r.comment]}));
+  else var I=cpIndexComptes(getUserData()||{});
+    lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
+    var x=cpAchat(r)?cpIssue(I,r):{etat:'act'};
+    return [r.date,r.propfirm,r.account,n(r.price),x.etat==='act'?'Activation':x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
   var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
   var lien=document.createElement('a');

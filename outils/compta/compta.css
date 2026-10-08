@@ -225,3 +225,46 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
   .cp-mo{flex:0 0 52px}
 }
 html.v2-calme .cp *,html.v2-calme .cp *::before{animation:none!important;transition:none!important}
+
+/* ─── Le statut d'une ligne d'achat ─── */
+.cp-st-td{white-space:nowrap}
+.cp-stp{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;
+  font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;color:#ddd;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  transition:transform .2s,box-shadow .2s,background .2s}
+.cp-stp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-stp:hover{transform:translateY(-1px)}
+.cp-stp.cours{color:var(--cp-or-l);background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.32)}
+.cp-stp.valide{color:#99f6e4;background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.35)}
+.cp-stp.paye{color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37);border-color:rgba(243,220,138,.7);box-shadow:0 4px 14px -6px rgba(212,175,55,.7)}
+.cp-stp.crame{color:#ffb3b5;background:rgba(229,72,77,.1);border-color:rgba(229,72,77,.32)}
+.cp-stp.vide{color:var(--cp-mute);background:transparent;border:1px dashed rgba(255,255,255,.22)}
+.cp-stp.vide:hover{color:#fff;border-color:rgba(212,175,55,.55)}
+.cp-stp.act{cursor:default;color:var(--cp-mute);background:rgba(255,255,255,.03)}
+.cp-stp.act:hover{transform:none}
+.cp-stp .cp-stp-l{width:12px;height:12px;opacity:.7;margin-left:1px}
+.cp-stp.cours svg:first-child{animation:cp-tic 2.4s linear infinite;transform-origin:50% 50%}
+@keyframes cp-tic{0%,80%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.cp-stm{position:fixed;z-index:2500;width:230px;padding:8px;border-radius:16px;font-family:Geist,Inter,system-ui,sans-serif;
+  background:rgba(18,18,22,.94);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 44px -16px rgba(0,0,0,.95);animation:cp-stm .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes cp-stm{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.cp-stm-t{font-size:11px;color:rgba(237,237,237,.45);padding:4px 8px 6px}
+.cp-stm button{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 10px;border-radius:10px;border:0;cursor:pointer;
+  background:transparent;color:#eee;font:500 13px/1 inherit;font-family:inherit;text-align:left}
+.cp-stm button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-stm button:hover{background:rgba(255,255,255,.07)}
+.cp-stm button.on{background:rgba(212,175,55,.12);color:#F3DC8A}
+.cp-stm button.cours svg{color:#F3DC8A}.cp-stm button.valide svg{color:#5eead4}.cp-stm button.crame svg{color:#ff9b9e}.cp-stm button.paye svg{color:#D4AF37}
+.cp-stm button.eff{color:rgba(237,237,237,.55);font-weight:400}
+.cp-stm p{margin:6px 8px 4px;font-size:11px;line-height:1.45;color:rgba(237,237,237,.42)}
+.cp-lot-pts{display:inline-flex;gap:4px}
+.cp-lot-pt{font-style:normal;font-size:11px;font-weight:600;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center}
+.cp-lot-pt.paye{color:#1a1204;background:#D4AF37}.cp-lot-pt.valide{color:#99f6e4;background:rgba(20,184,166,.18)}
+.cp-lot-pt.cours{color:#F3DC8A;background:rgba(212,175,55,.14)}.cp-lot-pt.crame{color:#ffb3b5;background:rgba(229,72,77,.16)}
+.cp-lot-pt.vide{color:rgba(237,237,237,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html.v2-calme .cp-stp svg,html.v2-calme .cp-stm{animation:none!important}
+.cp-stm-t.sep{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.cp-stm button.lien{font-weight:400}
+.cp-stm button.lien svg{color:#D4AF37}
+.cp-stm button.lien small{margin-left:auto;font-size:11px;color:rgba(237,237,237,.45)}
+.cp-stm{max-height:min(460px,calc(100vh - 20px));overflow:auto}

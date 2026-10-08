@@ -6,7 +6,8 @@ const shot=async(n)=>p.screenshot({path:S+'shots/verre-'+n+'.png'});
 let natives=0; p.on('dialog',d=>{natives++;d.dismiss()});
 await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'t@e.fr'};switchView('compta-global')}); await p.waitForTimeout(800);
-// Les cases à cocher
+// Les cases à cocher (le journal n'en a plus : on en pose une dans la première ligne pour vérifier l'habit)
+await p.evaluate(()=>{const t=document.querySelector('#view-compta-global .cp-tbl tbody tr[data-id] td:last-child');const c=document.createElement('input');c.type='checkbox';t.prepend(c)});
 console.log('cases :',await p.evaluate(()=>{const c=document.querySelector('#view-compta-global input[type=checkbox]');const s=getComputedStyle(c);
   return {n:document.querySelectorAll('input[type=checkbox]').length,app:s.appearance,rayon:s.borderRadius,taille:s.width+'×'+s.height,ombre:s.boxShadow.slice(0,40)}}));
 const ck=p.locator('#view-compta-global input[type=checkbox]').first();

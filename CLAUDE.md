@@ -403,7 +403,13 @@ fenêtre). **Payouts** : saisie rapide (logos, comptes financés/Live de la firm
 pastilles — `cpaComptesFinances` —, date, **demandé** ou **reçu** : l'autre se calcule avec
 `splitDefaut` ; la ligne garde le demandé saisi et sort du compte par
 `cptaLigneVersCompte`), reçus & certificats, tableau collé ; pas d'onglet « Depuis mes
-comptes ». Le journal n'a plus de colonne Commentaire (le commentaire reste dans les
+comptes ». **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
+sur le compte que la ligne nomme (`cpIssue` : En cours, Validé, Cramé, **Payé ×N** avec le
+nombre et le total des payouts du financé ; lien vers la fiche), ou choisie à la main pour un
+ancien compte non suivi (`cpStatutMenu`, champ `statut`, validated/paidOut gardés d'accord),
+« À préciser » sinon (hors du taux de réussite) ; le menu propose aussi de **relier** la ligne
+à un compte suivi de la même firme sans ligne d'achat (`cpRelier`). Test : `cpstatut.mjs`.
+Le journal n'a plus de colonne Commentaire (le commentaire reste dans les
 données et la recherche ; il titre un lot). Test : `cpapay.mjs`. Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
 (crayon), puis « Enregistrer » ; un doublon probable (même jour, montant, firme, ou n°
 de facture) arrive décoché. Quatre onglets : **Saisie rapide** (logos du comparateur,
@@ -542,6 +548,7 @@ node activ.mjs            # frais d'activation du financé à la validation d'un
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
+node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

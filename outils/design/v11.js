@@ -112,6 +112,8 @@
   /* ── Les gestes ── */
   function pourChamp(t){return t&&t.classList&&t.classList.contains('jd-dt')?t:null}
   document.addEventListener('mousedown',function(e){
+    // Un panneau retiré par quelqu'un d'autre (Échap d'une fenêtre…) ne compte plus comme ouvert.
+    if(pop&&!pop.el.isConnected)pop=null;
     if(pop&&!pop.el.contains(e.target)&&e.target!==pop.inp)fermer();
     var i=pourChamp(e.target);
     if(i&&e.button===0){
@@ -131,6 +133,8 @@
   },true);
   document.addEventListener('keydown',function(e){
     var t=e.target;
+    if(pop&&!pop.el.isConnected)pop=null;
+    if(pop&&e.key==='Escape'&&t===pop.inp){e.preventDefault();e.stopPropagation();fermer(true);return}
     if(pop&&pop.el.contains(t)){
       var p=pop;
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fermer(true);return}
