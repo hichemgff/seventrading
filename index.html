@@ -8760,6 +8760,15 @@ html.v2 .chart-card.lk-card{padding:18px 20px!important;margin-bottom:18px!impor
 .lk-j-par i{font-style:normal;font-family:var(--v-sans,inherit);font-size:12px;color:var(--v-mute,#737373);white-space:nowrap}
 .lk-j-par span{font-family:var(--v-mono,monospace);font-variant-numeric:tabular-nums}
 .lk-j-h > b{font-family:var(--v-mono,monospace);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+/* Effacer le relevé d'une séance dans tout le groupe : discret jusqu'au survol. */
+#lk-host .lk-j-x{align-self:center;flex:0 0 auto;height:26px;padding:0 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-family:var(--v-sans,inherit);font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;
+  color:rgba(242,85,90,.78);background:transparent;border:1px solid rgba(242,85,90,.28);opacity:.7;transition:opacity .18s,background .18s,border-color .18s,color .18s}
+#lk-host .lk-j-x:hover,#lk-host .lk-j-x:focus-visible{opacity:1;color:var(--v-red,#F2555A);border-color:rgba(242,85,90,.6);background:rgba(242,85,90,.1)}
+#lk-host .lk-vider{margin-left:auto}
+@media (max-width:640px){#lk-host .lk-vider{margin-left:0}
+  /* Date, net et effacement sur la première ligne ; les comptes dessous, sur toute la largeur. */
+  #lk-host .lk-j-par{order:5;flex:1 1 100%}}
 .lk-j-sc{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
 .lk-j-sc button{width:28px;height:26px;border-radius:var(--v-r-sm,6px);border:1px solid var(--v-line,rgba(255,255,255,.08));
   background:var(--v-surface-2,#111);color:var(--v-mute,#737373);font-family:var(--v-mono,monospace);font-size:12px;cursor:pointer}
@@ -33305,6 +33314,7 @@ function lkRendre(){
       +'<input type="file" id="lk-file" accept=".csv,text/csv" multiple style="display:none" onchange="lkFichier(this.files)"/>'
       +'<button type="button" class="tv-b go" onclick="document.getElementById(\'lk-file\').click()">⤓ Importer des CSV Tradovate</button>'
       +'<em class="lk-drop">ou dépose les fichiers ici</em>'
+      +(trades?'<button type="button" class="tv-b ko lk-vider" onclick="lkVider()">Vider les carnets du groupe</button>':'')
     +'</div>'
     +'<div class="lk-card"><div class="lk-card-h"><b>Journal du groupe</b>'
       +'<span>Une note par séance, recopiée dans la journée de même date de chaque compte.</span></div>'
@@ -33342,6 +33352,7 @@ function lkSeanceHTML(noms,data,s){
         return '<i>'+esc(lkNom(n,data))+' <span class="'+cls(s.par[n])+'">'+chFmt(s.par[n])+'</span></i>';
       }).join('')+'</span>'
       +'<b class="'+cls(s.net)+'">'+chFmt(s.net)+'</b>'
+      +(lkTradesDu(noms,data,s.date)?'<button type="button" class="lk-j-x" data-tip="Effacer le relevé de cette séance dans les '+noms.length+' comptes, pour en importer un autre" onclick="lkJourVider(\''+s.date+'\')">✗ Effacer le CSV</button>':'')
     +'</div>'
     +'<div class="lk-j-sc" role="group" aria-label="Note de la séance sur 10">'
       +[1,2,3,4,5,6,7,8,9,10].map(function(n){
@@ -33354,6 +33365,66 @@ function lkSeanceHTML(noms,data,s){
     +(differentes?'<div class="lk-hint">Les comptes avaient des notes différentes pour cette séance : '
       +'la plus longue est affichée, et l\'enregistrer la recopie dans tous.</div>':'')
   +'</div>';
+}
+/* ── Effacer les CSV du groupe ──
+   Une séance : son relevé quitte chaque compte du groupe (comme « Effacer le CSV »
+   d'une fiche, compte par compte) ; le P&L de cette journée revient à zéro, la
+   note, la note sur 10 et la capture restent. Tout le groupe : les carnets se
+   vident, le P&L déjà inscrit reste (comme « Vider le carnet » d'une fiche). */
+function lkTradesDu(noms,data,iso){
+  const ph=lkCourant?lkPhase(lkParId(lkCourant,data),data):currentPhase;
+  return noms.reduce(function(s,n){
+    const t=(((data.accounts[n]||{})[ph]||{}).tv||{}).trades;
+    return s+(Array.isArray(t)?t.filter(function(x){return x.date===iso}).length:0);
+  },0);
+}
+function lkMembres(data){
+  const l=lkCourant?lkParId(lkCourant,data):null;
+  if(!l)return null;
+  const ph=lkPhase(l,data);
+  return {l:l,ph:ph,noms:l.comptes.filter(function(n){return data.accounts[n]&&data.accounts[n][ph]})};
+}
+async function lkJourVider(iso){
+  const data=getUserData(), M=lkMembres(data);
+  if(!M)return 0;
+  const n=lkTradesDu(M.noms,data,iso);
+  if(!n)return 0;
+  const avec=M.noms.filter(function(k){return lkTradesDu([k],data,iso)>0});
+  if(!await jdConfirmer({titre:'Effacer le CSV du '+tvJourTxt(iso)+' dans tout le groupe ?',
+    texte:n+' trades effacés dans '+avec.length+' compte'+(avec.length>1?'s':'')+' ('+avec.map(function(k){return lkNom(k,data)}).join(', ')+'). '
+      +'Le P&L de cette séance revient à zéro dans chacun ; la note, la note sur 10 et les captures restent.\n\n'
+      +'Tu pourras réimporter un autre relevé juste après.',ok:'Effacer le CSV',danger:true}))return 0;
+  M.noms.forEach(function(k){
+    const pd=data.accounts[k][M.ph], tv=pd&&pd.tv;
+    if(!tv||!Array.isArray(tv.trades))return;
+    const avant=tv.trades.length;
+    tv.trades=tv.trades.filter(function(t){return t.date!==iso});
+    if(tv.trades.length===avant)return;
+    (pd.days||[]).forEach(function(d){
+      if(String(d.date||'').slice(0,10)!==iso)return;
+      d.pl=0;d.status='';d.validated=false;
+    });
+  });
+  await saveUserData(data);
+  lkRendre();
+  try{renderAccounts()}catch(_){}
+  return n;
+}
+async function lkVider(){
+  const data=getUserData(), M=lkMembres(data);
+  if(!M)return 0;
+  var n=0;const avec=[];
+  M.noms.forEach(function(k){const t=((data.accounts[k][M.ph]||{}).tv||{}).trades;if(Array.isArray(t)&&t.length){n+=t.length;avec.push(k)}});
+  if(!n)return 0;
+  if(!await jdConfirmer({titre:'Vider les carnets des '+avec.length+' comptes du groupe ?',
+    texte:n+' trades effacés ('+avec.map(function(k){return lkNom(k,data)}).join(', ')+'). '
+      +'Le P&L déjà inscrit dans les séances, lui, reste en place. Pour effacer le relevé d\'une seule séance, utilise « Effacer le CSV » dans le journal du groupe.',
+    ok:'Vider les carnets',danger:true}))return 0;
+  avec.forEach(function(k){data.accounts[k][M.ph].tv.trades=[]});
+  await saveUserData(data);
+  lkRendre();
+  try{renderAccounts()}catch(_){}
+  return n;
 }
 /* Écrit un champ dans la journée de même date de chaque compte du groupe. */
 async function lkEcrire(iso,champ,v){
