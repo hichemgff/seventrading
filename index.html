@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#070605"/>
 <!-- Les polices de l'ancien design ne se chargent qu'avec lui (jdDesign) : le nouveau
      redirige leurs noms vers Geist, et la vraie police passerait devant. -->
-<link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&display=swap" rel="stylesheet"/>
 <link id="jd-police-citation" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -6591,8 +6591,8 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
 <style id="jd-v2">
 @layer v2fort,v2zero;
 @layer v2fort{
-html.v2 .hud-title{letter-spacing:.16em!important}
-html.v2 .hud-subtitle{letter-spacing:.32em!important;text-transform:uppercase!important}
+html.v2 .hud-title{letter-spacing:.2em!important}
+html.v2 .hud-subtitle{letter-spacing:.34em!important;text-transform:uppercase!important}
 html.v2 .hud-status>button{letter-spacing:normal!important}
 html.v2 .section-title{letter-spacing:-.02em!important}
 html.v2 .kpi-val,html.v2 .metric-value{letter-spacing:-.035em!important}
@@ -7080,7 +7080,7 @@ html.v2{
   --v-r-xs:4px; --v-r-sm:6px; --v-r-md:8px; --v-r-lg:12px; --v-r-xl:16px;
   --v-sans:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --v-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --v-brand:'Cinzel',Georgia,serif;
+  --v-brand:'Michroma','Cinzel',system-ui,sans-serif;
   --v-side:272px;
   --v-sh-2:0 0 0 1px var(--v-line),0 1px 1px rgba(0,0,0,.2),0 2px 2px rgba(0,0,0,.25);
   --v-sh-4:0 0 0 1px var(--v-line-2),0 2px 2px rgba(0,0,0,.3),0 8px 16px -4px rgba(0,0,0,.45);
@@ -7138,12 +7138,20 @@ html.v2 .hud-bar::after,html.v2 .hud-bar::before{display:none!important}
 html.v2 .hud-brand{gap:0!important;cursor:default}
 html.v2 .hud-seal{width:30px!important;height:30px!important;margin-right:10px!important;animation:none!important}
 html.v2 .hud-seal svg{animation:none!important;transform:none!important}
-html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:17px!important;font-weight:700!important;
-  letter-spacing:.16em!important;line-height:1!important;animation:none!important;
+html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:15px!important;font-weight:400!important;
+  letter-spacing:.2em!important;margin-right:-.2em!important;line-height:1!important;animation:none!important;
   background:linear-gradient(180deg,#F6E3A1,#D4AF37 60%,#B38A22)!important;-webkit-background-clip:text!important;background-clip:text!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important}
-html.v2 .hud-subtitle{font-family:var(--v-mono)!important;font-size:10px!important;letter-spacing:.32em!important;
-  color:var(--v-mute)!important;margin-top:4px!important;text-transform:uppercase!important}
+/* Le nom : MINOTOR en Michroma doré, TRADING réparti sur la même largeur, un filet d'or depuis le logo. */
+html.v2 .hud-brand>div{display:inline-flex!important;flex-direction:column;width:max-content;padding-left:12px;position:relative}
+html.v2 .hud-brand>div::before{content:'';position:absolute;left:0;top:1px;bottom:1px;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.75) 30%,rgba(212,175,55,.75) 70%,transparent)}
+html.v2 .hud-subtitle{display:flex!important;align-items:center;gap:6px;font-family:Geist,Inter,system-ui,sans-serif!important;font-size:8.5px!important;font-weight:600!important;
+  letter-spacing:.34em!important;color:rgba(243,220,138,.8)!important;margin-top:6px!important;text-transform:uppercase!important;overflow:visible!important;line-height:1!important}
+html.v2 .hud-subtitle i{font-style:normal}
+html.v2 .hud-subtitle i:last-child{margin-right:-.34em}
+html.v2 .hud-subtitle::before,html.v2 .hud-subtitle::after{content:'';flex:1;height:1px;min-width:6px}
+html.v2 .hud-subtitle::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.6))}
+html.v2 .hud-subtitle::after{background:linear-gradient(90deg,rgba(212,175,55,.6),transparent)}
 html.v2 .hud-status{gap:8px!important}
 html.v2 .hud-online{display:none!important}
 html.v2 .hud-stat{display:flex;align-items:center;gap:8px;margin-right:6px}
@@ -10793,7 +10801,7 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
 @keyframes auFlotte{50%{transform:translateY(-5px)}}
 
 /* Le nom, commun aux deux écrans : chaque lettre sort du flou. */
-.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Cinzel',serif;font-weight:700;font-size:36px;line-height:1;letter-spacing:.12em}
+.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Michroma','Cinzel',system-ui,sans-serif;font-weight:400;font-size:36px;line-height:1;letter-spacing:.12em}
 .au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFF6D5,#F3DC8A 35%,#D4AF37 70%,#9C7618);-webkit-background-clip:text;background-clip:text;
   animation:auLettre .9s var(--au-ease) both;animation-delay:calc(.45s + var(--i) * .065s)}
 @keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
@@ -11151,6 +11159,19 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   .au-v-dd em i{animation:none!important;width:61%}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
+
+/* Le nom en Michroma : TRADING réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
+.au-marque-h>div:last-child{display:inline-flex;flex-direction:column;width:max-content}
+.au-marque-h .au-sous,.au-sous-b{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
+.au-marque-h .au-sous i{font-style:normal}
+.au-marque-h .au-sous i:last-child,.au-sous-b span:last-child{margin-right:-.42em}
+.au-marque-h .au-sous::before,.au-marque-h .au-sous::after,.au-sous-b::before,.au-sous-b::after{content:'';flex:1;height:1px;min-width:10px}
+.au-marque-h .au-sous::before,.au-sous-b::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
+.au-marque-h .au-sous::after,.au-sous-b::after{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
+.au-marque-h .au-mot{letter-spacing:.14em;margin-right:-.14em}
+.au-mot-b{letter-spacing:.14em}
+#boot-overlay .au-nom-b{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:100%;margin:0 auto}
+#boot-overlay .au-nom-b .au-mot-b{margin-right:-.14em}
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — la page refaite (outils/compta/compta.js)
    Verre liquide de la maison (--lg-*), or pour l'accent, le couple
@@ -12539,8 +12560,10 @@ html.v2-calme .home-quote *{animation:none!important}
       <div class="au-scene3d"><div class="au-l3" aria-hidden="true"><i class="au-l3-halo"></i><i class="au-l3-dos"></i><i class="au-l3-paroi" style="--z:-11.0px;--k:0.00"></i><i class="au-l3-paroi" style="--z:-9.5px;--k:0.07"></i><i class="au-l3-paroi" style="--z:-8.1px;--k:0.13"></i><i class="au-l3-paroi" style="--z:-6.6px;--k:0.20"></i><i class="au-l3-paroi" style="--z:-5.1px;--k:0.27"></i><i class="au-l3-paroi" style="--z:-3.7px;--k:0.33"></i><i class="au-l3-paroi" style="--z:-2.2px;--k:0.40"></i><i class="au-l3-paroi" style="--z:-0.7px;--k:0.47"></i><i class="au-l3-paroi" style="--z:0.7px;--k:0.53"></i><i class="au-l3-paroi" style="--z:2.2px;--k:0.60"></i><i class="au-l3-paroi" style="--z:3.7px;--k:0.67"></i><i class="au-l3-paroi" style="--z:5.1px;--k:0.73"></i><i class="au-l3-paroi" style="--z:6.6px;--k:0.80"></i><i class="au-l3-paroi" style="--z:8.1px;--k:0.87"></i><i class="au-l3-paroi" style="--z:9.5px;--k:0.93"></i><i class="au-l3-paroi" style="--z:11.0px;--k:1.00"></i><i class="au-l3-or"><b></b></i><i class="au-l3-face"></i><i class="au-l3-arete"></i><i class="au-l3-reflet"></i><i class="au-l3-eclat"></i></div></div>
     </div>
     <i class="au-trait" aria-hidden="true"></i>
+    <div class="au-nom-b">
     <div class="au-mot au-mot-b" aria-label="Minotor"><b><span style="--i:0">M</span></b><b><span style="--i:1">I</span></b><b><span style="--i:2">N</span></b><b><span style="--i:3">O</span></b><b><span style="--i:4">T</span></b><b><span style="--i:5">O</span></b><b><span style="--i:6">R</span></b></div>
     <div class="au-sous au-sous-b" aria-hidden="true"><span style="--i:0">T</span><span style="--i:1">R</span><span style="--i:2">A</span><span style="--i:3">D</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">G</span></div>
+    </div>
   </div>
   <div class="au-bas-b" aria-hidden="true">
     <div class="au-etat" id="au-etat" role="status">Connexion sécurisée…</div>
@@ -12554,7 +12577,7 @@ html.v2-calme .home-quote *{animation:none!important}
   <div class="au-fond" aria-hidden="true"><i class="au-blob a"></i><i class="au-blob b"></i><i class="au-blob c"></i><div class="au-grille"></div></div>
   <div class="au-cadre">
     <section class="au-marque">
-      <div class="au-marque-h"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div><div class="au-sous">TRADING</div></div></div>
+      <div class="au-marque-h"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div><div class="au-sous" aria-label="Trading"><i>T</i><i>R</i><i>A</i><i>D</i><i>I</i><i>N</i><i>G</i></div></div></div>
       <h2 class="au-accroche">Le poste de pilotage des traders de <em>prop firms</em>.</h2>
       <p class="au-sous-accroche">Challenges, comptes financés, payouts et dépenses : tout ton parcours, séance après séance.</p>
       <div class="au-vitrine" id="au-vitrine" aria-hidden="true">
@@ -12653,7 +12676,7 @@ html.v2-calme .home-quote *{animation:none!important}
     <span class="seal seal-lit hud-seal lit spin"><svg><use href="#jd-seal"/></svg></span>
     <div>
       <div class="hud-title">MINOTOR</div>
-      <div class="hud-subtitle">TRADING</div>
+      <div class="hud-subtitle" aria-label="Trading"><i>T</i><i>R</i><i>A</i><i>D</i><i>I</i><i>N</i><i>G</i></div>
     </div>
   </div>
   <div class="hud-status">

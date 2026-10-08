@@ -388,6 +388,16 @@ posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `r
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
 `window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
 
+### Le logo et le nom
+
+Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
+d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
+**sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** en Michroma (`--v-brand` de
+`v2.css`, `.au-mot` d'`auth.css`, chargée avec Cinzel dans `#jd-polices`) : MINOTOR en grand,
+TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or
+(`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). Sur mobile la barre ne garde que MINOTOR.
+
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
 `auth.css` et `auth.js`, injectés par `python3 outils/comparateur/injecte.py`.
