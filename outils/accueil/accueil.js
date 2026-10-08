@@ -391,3 +391,102 @@ function a2Brancher(h){
   });
   document.addEventListener('scroll',function(){if(cur){cur=null;tip.classList.remove('on')}},true);
 }
+
+/* ─── La phrase du jour, dans le bandeau « Bonjour » ───
+   Une par jour (heure de Paris), la même toute la journée, dans un ordre
+   mélangé pour que deux jours de suite ne parlent pas de la même chose. */
+var A2_PHRASES=[
+  'Le marché paie la patience, pas l’agitation.',
+  'Un bon trade, c’est un trade qui respecte ton plan, pas celui qui gagne.',
+  'Protège ton capital d’abord : les gains suivent ceux qui restent dans la partie.',
+  'Tu n’as pas besoin de trader tous les jours. Tu as besoin de bien trader les bons jours.',
+  'Le stop n’est pas une défaite, c’est le prix de ta place à la table.',
+  'Un challenge se passe avec de la régularité, pas avec un coup d’éclat.',
+  'Aujourd’hui, vise l’exécution parfaite. Le P&L n’est que la conséquence.',
+  'Une perte acceptée vaut mieux qu’un compte cramé.',
+  'Ce que tu fais quand tu perds définit le trader que tu deviens.',
+  'Moins de trades, plus de conviction.',
+  'Le drawdown ne pardonne pas l’ego. Laisse-le à la porte.',
+  'Chaque payout commence par une journée ennuyeuse et disciplinée.',
+  'Attends ton setup. Le marché sera encore là demain.',
+  'La revanche coûte toujours plus cher que la perte qui l’a déclenchée.',
+  'Tu ne contrôles pas le marché. Tu contrôles ta taille, ton stop et ton heure de sortie.',
+  'Un plan écrit vaut mieux que mille intuitions.',
+  'La constance bat le talent quand le talent manque de constance.',
+  'Finis la journée en sachant pourquoi tu as pris chaque trade.',
+  'Le meilleur trade du jour est parfois celui que tu n’as pas pris.',
+  'La discipline, c’est faire ce que tu as prévu, surtout quand tu n’en as pas envie.',
+  'Ton objectif du jour atteint ? La meilleure décision est souvent de fermer la plateforme.',
+  'Les prop firms récompensent ceux qui survivent. Survis d’abord.',
+  'Un compte se construit séance après séance, pas en une seule.',
+  'Respire avant de cliquer.',
+  'L’argent se gagne sur le long terme ; il se perd sur un coup de tête.',
+  'Si tu n’es pas sûr, tu n’es pas dedans.',
+  'Ta routine du matin vaut plus qu’un indicateur de plus.',
+  'Tes règles sont là pour les jours où ta tête ne l’est pas.',
+  'Un mauvais jour reste un mauvais jour. Ne le transforme pas en mauvaise semaine.',
+  'Note tes trades : ta mémoire est optimiste, ton journal est honnête.',
+  'Le marché ne te doit rien. Tu ne lui dois que ta discipline.',
+  'Petite taille, grande lucidité.',
+  'Gagner lentement, c’est encore gagner.',
+  'Le trader qui dure est celui qui sait s’arrêter.',
+  'Les news bougent le prix ; ton plan, lui, ne bouge pas.',
+  'Chaque séance est une donnée de plus. Rien de plus, rien de moins.',
+  'Ne confonds pas activité et progrès.',
+  'Un payout, c’est la preuve que ta discipline a tenu assez longtemps.',
+  'Coupe vite ce qui ne marche pas, laisse respirer ce qui marche.',
+  'Le calme est un avantage que peu de traders possèdent.',
+  'Aujourd’hui, un seul objectif : respecter ta perte maximale.',
+  'Ce n’est pas le setup qui fait le trader, c’est la façon de le gérer.',
+  'Les grands comptes naissent de petites habitudes répétées.',
+  'Ton edge ne vaut rien sans la discipline pour l’appliquer.',
+  'L’impatience est l’impôt le plus cher du trading.',
+  'Accepte l’incertitude : c’est elle qui paie.',
+  'Si le plan est bon, la perte est normale. Si le plan est mauvais, le gain est un piège.',
+  'Ne cherche pas à te refaire. Cherche à bien faire.',
+  'Un challenge raté t’apprend plus qu’un challenge passé par chance.',
+  'La régularité est ennuyeuse. Les payouts, eux, ne le sont pas.',
+  'Trade ce que tu vois, pas ce que tu espères.',
+  'La meilleure gestion du risque, c’est de savoir combien tu peux perdre avant d’entrer.',
+  'Fais en sorte que ton pire jour reste un jour ordinaire.',
+  'Le marché récompense la préparation.',
+  'Un trader discipliné n’a pas besoin d’avoir raison souvent.',
+  'Tes émotions ne sont pas des signaux.',
+  'Aujourd’hui, protège tes gains comme tu protèges ton capital.',
+  'Le compte qui paie est celui qu’on ne brusque pas.',
+  'Le process d’abord, le profit ensuite.',
+  'Sois le même trader après un gain qu’après une perte.',
+  'Une seule règle enfreinte peut effacer une semaine de travail.',
+  'Ralentis. Les meilleures entrées ne courent pas.',
+  'Ta prochaine séance n’a pas besoin d’être exceptionnelle, juste propre.',
+  'Le trading est un marathon déguisé en sprint.',
+  'Les jours sans trade font aussi partie de la stratégie.',
+  'Chaque stop respecté renforce le trader que tu construis.',
+  'Ne laisse pas un trade gagnant devenir perdant par excès d’envie.',
+  'Ton futur payout se joue sur ta discipline d’aujourd’hui.',
+  'Le marché te teste tous les jours. Réponds avec ton plan.',
+  'Sois patient avec le marché, et exigeant avec toi-même.',
+  'Ferme la plateforme sur une décision, pas sur une émotion.',
+  'Un bon mois est fait de bonnes séances, pas d’une seule grosse.',
+  'La confiance vient des règles tenues, pas des gains passés.',
+  'Quand tu doutes, réduis ta taille.',
+  'Tu n’as pas raté le mouvement : tu as évité un trade sans plan.',
+  'La liberté financière se construit un trade discipliné à la fois.',
+  'Le meilleur indicateur reste ta gestion du risque.',
+  'Gagne comme un professionnel : sans bruit, avec méthode.',
+  'Trade moins, observe plus.',
+  'Le trader que tu seras dans un an te remerciera pour la discipline d’aujourd’hui.'
+];
+function a2PhraseDuJour(iso){
+  iso=iso||(typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10));
+  var j=Math.floor(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))/864e5), N=A2_PHRASES.length;
+  return A2_PHRASES[((j*37)%N+N)%N];
+}
+function a2Phrase(){
+  var e=document.getElementById('home-quote');if(!e)return;
+  var t=a2PhraseDuJour();
+  if(e.dataset.t===t)return;
+  e.dataset.t=t;
+  e.innerHTML='<span class="hq-l">Phrase du jour</span><p>'+a2E(t)+'</p>';
+  e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
+}

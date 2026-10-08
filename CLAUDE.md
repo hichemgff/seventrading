@@ -480,7 +480,9 @@ page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bi
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
 Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /
-« Repères ») **ne se touche pas** (choix de l'utilisateur) ; `renderHome` le remplit (toujours sur
+« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf la **phrase du jour** demandée ensuite
+(`#home-quote`, `a2Phrase` : 80 phrases de discipline écrites pour l'app, `A2_PHRASES`, une par jour
+de Paris, ordre mélangé `(jour × 37) mod 80`, toutes vues en 80 jours) ; `renderHome` le remplit (toujours sur
 tout l'historique, plus de choix de période) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
 `#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →

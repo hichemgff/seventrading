@@ -252,3 +252,15 @@ html.v2-calme #acc2 *{animation:none!important}
   .a2-se-k dl{grid-template-columns:1fr 1fr}
   .a2-cpt{grid-template-columns:22px minmax(0,1fr) 40px 66px;gap:8px}
 }
+
+/* La phrase du jour, dans le bandeau « Bonjour » */
+.home-hero>div:first-child{flex:1 1 360px;min-width:0}
+.home-quote{position:relative;max-width:540px;margin-top:20px;padding-left:16px;border-left:2px solid rgba(212,175,55,.55)}
+.home-quote:empty{display:none}
+.home-quote .hq-l{display:block;font-family:Geist,Inter,system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.04em;color:rgba(243,220,138,.75);margin-bottom:4px}
+.home-quote p{margin:0;font-family:Geist,Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;font-weight:400;color:rgba(237,237,237,.88);text-wrap:pretty}
+.home-quote.hq-in{animation:hq-in .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hq-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.v2-calme .home-quote{animation:none!important}
+@media (prefers-reduced-motion:reduce){.home-quote{animation:none!important}}
+@media (max-width:640px){.home-quote{margin-top:14px;padding-left:12px}.home-quote p{font-size:14.5px}}
