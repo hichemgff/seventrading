@@ -579,7 +579,12 @@ gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un j
 `cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte** (pastilles des comptes actifs par phase,
 groupe linké d'un clic), onglets **Règles** (libellé, précision, jours L…D en or), **Horaires & contrats**
 (par défaut ou exception d'un jour ; plusieurs comptes reçoivent les mêmes réglages), **Bibliothèque**
-(`DSC_BIBLIO` : risque, exécution, mental, routine) ; à droite **la checklist du soir** pour le jour choisi ;
+(`DSC_BIBLIO` : **Mental**, **Trading** et **Routine** seulement — risque et exécution retirés, choix de
+l'utilisateur ; Trading = **les horaires et les clip sizes utilisés** (`dscTrading`) : fenêtres lues dans les
+heures d'entrée des carnets ramenées à l'heure de Paris (`dscFenetresDe` : séances séparées par 1 h 30,
+5 à 95 %, au quart d'heure), clip habituel et plus gros clip pris, plus ce qui est déjà réglé sur les
+comptes ; valeurs classiques s'il n'y a rien. Par compte : un clic règle la fiche des comptes choisis ;
+pour tous les comptes : il devient une règle) ; à droite **la checklist du soir** pour le jour choisi ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)

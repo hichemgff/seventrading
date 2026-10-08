@@ -11,9 +11,12 @@ await p.evaluate(()=>{
   window.saveUserData=async d=>{userDataCache=d};
   const auj=todayISO(), hier=(()=>{const d=new Date(auj+'T00:00:00');d.setDate(d.getDate()-1);return isoDay(d)})();
   const mk=(firm,disp,ph,x)=>Object.assign({propFirm:firm,size:50000,phase:ph,state:'active',displayName:disp,createdAt:'2026-09-01',challenge:{target:3000,days:[]},funded:{target:250,days:[]}},x||{});
+  // Des trades dans les carnets : entrées de 15:31 à 16:40, surtout à 2 contrats, quelques-uns à 3.
+  const tr=(n)=>Array.from({length:n},(_,i)=>{const m=931+Math.round(i*69/(n-1));return {id:'t'+i,sym:'MNQZ6',qty:i%5===0?3:2,sens:'L',ent:21000,sor:21004,brut:16,
+    date:hier,t0:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+':10',t1:'16:59:00',sec:60}});
   const regles=[{id:'r1',label:'Pas de revenge trading',desc:'Pause après une perte.'},{id:'r2',label:'Stop posé à chaque trade',desc:''}];
   userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},
-    accounts:{'A':mk('Apex','Apex 50K','challenge'),'B':mk('TradeDay','Tradeday 07','challenge'),'C':mk('Take Profit Trader','TPT PRO+ 11','funded',{live:true}),'X':mk('Apex','Apex cramé','challenge',{state:'blown'})},
+    accounts:{'A':mk('Apex','Apex 50K','challenge',{challenge:{target:3000,days:[],tv:{trades:tr(20)}}}),'B':mk('TradeDay','Tradeday 07','challenge'),'C':mk('Take Profit Trader','TPT PRO+ 11','funded',{live:true}),'X':mk('Apex','Apex cramé','challenge',{state:'blown'})},
     liens:[{id:'g1',nom:'Tradeday × 2',comptes:['A','B']}],
     risk:{rules:regles,rulesJour:{1:regles.concat([{id:'r9',label:'Lundi : une seule séance',desc:''}])},
       comptes:{C:{horaires:[{de:'15:30',a:'17:00'}],clip:2,parJour:{}}},
@@ -60,6 +63,16 @@ const r1=await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/3 trades/.test(r.label))
 ok(r1&&!r1.accounts.length,'règle ajoutée pour tous les comptes');
 const ap1=await p.evaluate(()=>document.querySelector('#dsc-cfg .cpa-lot-h span').innerText);
 ok(parseInt(ap1)===parseInt(ap0)+1,'aperçu : '+ap0+' → '+ap1);
+// Bibliothèque : Mental, Trading, Routine — Trading lu dans les trades
+await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
+const bib=await p.evaluate(()=>({cats:[...document.querySelectorAll('#dsc-cfg .dsc-bc>.cpa-lab')].map(e=>e.childNodes[1].textContent.trim()),
+  tr:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(2) .dsc-b b')].map(b=>b.innerText)}));
+ok(bib.cats.join(',')==='Mental,Trading,Routine','catégories : '+bib.cats.join(', '));
+ok(bib.tr.includes('Horaires · 15:30 → 16:45')&&bib.tr.includes('Clip size · 2 contrats')&&bib.tr.includes('Clip size · 3 contrats'),'Trading tiré des trades : '+bib.tr.join(' | '));
+await p.screenshot({path:S+'shots/disc_biblio_tous_'+W+'.png'});
+await p.evaluate(()=>{const i=DSC.cfg.tr.l.findIndex(x=>x.type==='c'&&x.q===2);dscCfgTrading(i)});await p.waitForTimeout(200);
+ok(await p.evaluate(()=>DSC.cfg.B.regles.some(r=>r.label==='2 contrats au maximum'&&!r.accounts.length)),'pour tous les comptes, le clip devient une règle');
+await p.click('#dsc-cfg .cpa-tabs button:nth-child(1)');await p.waitForTimeout(200);
 // Jours : la retirer le samedi et le dimanche
 const rid=r1.id;
 await p.evaluate(id=>{dscCfgJour(id,6);dscCfgJour(id,0)},rid);await p.waitForTimeout(150);
@@ -71,8 +84,8 @@ ok(await p.evaluate(()=>DSC.cfg.sel.sort().join(','))==='A,B','groupe linké cho
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(3)');await p.waitForTimeout(200);
 await p.screenshot({path:S+'shots/disc_biblio_'+W+'.png'});
 await p.locator('#dsc-cfg .dsc-b').first().click();await p.waitForTimeout(200);
-const r2=await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/Stop posé/.test(r.label)&&r.accounts.length));
-ok(r2&&r2.accounts.sort().join(',')==='A,B','règle de la bibliothèque pour les 2 comptes du groupe');
+const r2=await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/revenge/.test(r.label)&&r.accounts.length));
+ok(r2&&r2.accounts.sort().join(',')==='A,B','règle Mental de la bibliothèque pour les 2 comptes du groupe');
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
 await p.click('#dsc-cfg .cpa-qte button:last-child');await p.click('#dsc-cfg .cpa-qte button:last-child');
 await p.click('#dsc-cfg .dsc-fb .cp-btn');await p.waitForTimeout(200);
@@ -82,12 +95,20 @@ ok(f==='2|15:30-17:30 2|15:30-17:30','2 contrats et une fenêtre pour les 2 comp
 // Exception du lundi
 await p.evaluate(()=>{dscCfgFicheJour('1');dscCfgClip(1)});await p.waitForTimeout(150);
 ok(await p.evaluate(()=>DSC.cfg.B.comptes.A.parJour[1].clip===3&&DSC.cfg.B.comptes.A.clip===2),'exception du lundi : 3 contrats, 2 les autres jours');
+// Trading par compte : la fenêtre et le clip vont dans la fiche des comptes choisis
+await p.evaluate(()=>dscCfgOnglet('biblio'));await p.waitForTimeout(200);
+await p.evaluate(()=>{const l=DSC.cfg.tr.l;dscCfgTrading(l.findIndex(x=>x.type==='h'&&x.de==='15:30'&&x.a==='16:45'))});await p.waitForTimeout(150);
+await p.evaluate(()=>{const l=DSC.cfg.tr.l;dscCfgTrading(l.findIndex(x=>x.type==='c'&&x.q===3))});await p.waitForTimeout(150);
+const f2=await p.evaluate(()=>['A','B'].map(n=>{const F=DSC.cfg.B.comptes[n];return F.clip+'|'+F.horaires.map(h=>h.de+'-'+h.a).join(',')}).join(' '));
+ok(f2==='3|15:30-17:30,15:30-16:45 3|15:30-17:30,15:30-16:45','par compte : fenêtre et clip dans la fiche : '+f2);
+ok(await p.evaluate(()=>DSC.cfg.tr.l.filter(x=>x.deja).length>=2),'cartes « Ajoutée » une fois réglées');
+await p.screenshot({path:S+'shots/disc_biblio_'+W+'.png'});
 // Enregistrer
 await p.click('#dsc-cfg .cpa-go');await p.waitForTimeout(500);
 const c5=await p.evaluate(()=>({on:!!document.querySelector('#dsc-cfg.on'),regles:riskData().regles.length,
   cartes:[...document.querySelectorAll('#dsc .dsc-carte .dsc-c-t b')].map(b=>b.innerText),
   itA:riskItems(todayISO()).filter(x=>x.compte==='A').map(x=>x.label).join(' | ')}));
-ok(!c5.on&&c5.cartes.includes('Apex 50K')&&/contrats au maximum/.test(c5.itA)&&/Stop posé/.test(c5.itA)&&/fenêtre/.test(c5.itA),'enregistré, la page suit : '+JSON.stringify(c5));
+ok(!c5.on&&c5.cartes.includes('Apex 50K')&&/3 contrats au maximum/.test(c5.itA)&&/revenge/.test(c5.itA)&&/fenêtre/.test(c5.itA),'enregistré, la page suit : '+JSON.stringify(c5));
 // Fermer sans enregistrer : fenêtre maison
 await p.click('#dsc .dsc-act .dsc-btn.dore');await p.waitForSelector('#dsc-cfg.on');
 await p.fill('#dsc-new','Brouillon');await p.press('#dsc-new','Enter');await p.waitForTimeout(150);

@@ -272,21 +272,13 @@ function dscNote(v){
 }
 
 /* ══════════ Configurer ══════════ */
+// La bibliothèque : Mental, Trading (lu dans tes trades, voir dscTrading) et Routine.
 var DSC_BIBLIO=[
-  ['Risque','bouclier',[
-    ['Stop posé à chaque trade','Avant l’entrée, jamais après.'],
-    ['Perte max du jour respectée','Je coupe la séance dès que la limite est atteinte.'],
-    ['Risque par trade respecté','Jamais plus que le risque prévu sur une position.'],
-    ['Pas de moyenne à la baisse','Je n’ajoute jamais à une position perdante.']]],
-  ['Exécution','cible',[
-    ['Uniquement mes setups','Pas de trade hors plan, pas d’improvisation.'],
-    ['Pas de trade pendant les annonces','Je sors du marché avant CPI, NFP et FOMC.'],
-    ['Sortie par paliers','Je ne sors jamais toute la position d’un coup.'],
-    ['Trois trades au maximum','Au-delà, la séance est finie.']]],
   ['Mental','flamme',[
     ['Pas de revenge trading','Après une perte, je fais une pause avant de reprendre.'],
     ['Pause après deux pertes d’affilée','Je me lève, je respire, je relis mon plan.'],
     ['Aucun trade sous le coup de l’émotion','Frustré, euphorique ou fatigué : je ne trade pas.']]],
+  ['Trading','horloge',null],
   ['Routine','calendrier',[
     ['Plan de la séance écrit avant l’ouverture','Niveaux, scénarios, annonces du jour.'],
     ['Journal rempli après la séance','Captures, notes et note sur 10.'],
@@ -463,17 +455,127 @@ function dscCfgAjouter(){
 }
 function dscCfgBiblioHTML(){
   var C=DSC.cfg, L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
+  var carte=function(titre,desc,deja,clic,tag){
+    return '<button type="button" class="dsc-b'+(deja?' deja':'')+'" onclick="'+clic+'"'+(deja?' disabled':'')+'>'
+      +(tag?'<i class="dsc-b-tag">'+tag+'</i>':'')+'<b>'+esc(titre)+'</b><span>'+esc(desc)+'</span><em>'+(deja?dscIco('ok')+'Ajoutée':dscIco('plus')+'Ajouter')+'</em></button>';
+  };
   return '<p class="dsc-c-intro">Des règles qui ont fait leurs preuves : un clic les ajoute '+(C.mode==='tous'?'à <b>tous tes comptes</b>':'à <b>'+(C.sel.length>1?'ces '+C.sel.length+' comptes':esc(dscNom(C.sel[0])))+'</b>')+'. Tu pourras les réécrire à ta façon.</p>'
     +DSC_BIBLIO.map(function(cat,ci){
-      return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]+'</div><div class="dsc-bg">'+cat[2].map(function(p,pi){
-        var deja=L.indexOf(p[0].toLowerCase())>=0;
-        return '<button type="button" class="dsc-b'+(deja?' deja':'')+'" onclick="dscCfgBiblio('+ci+','+pi+')"'+(deja?' disabled':'')+'>'
-          +'<b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span><em>'+(deja?dscIco('ok')+'Ajoutée':dscIco('plus')+'Ajouter')+'</em></button>'}).join('')+'</div></div>';
+      var corps;
+      if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],L.indexOf(p[0].toLowerCase())>=0,'dscCfgBiblio('+ci+','+pi+')')}).join('');
+      else{
+        var T=C.tr=dscTrading();
+        corps=T.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('');
+      }
+      return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
+        +(cat[2]?'':'<i class="cpa-lab-i">'+esc(C.tr.src)+'</i>')+'</div><div class="dsc-bg">'+corps+'</div></div>';
     }).join('');
 }
 function dscCfgBiblio(ci,pi){
-  var p=DSC_BIBLIO[ci]&&DSC_BIBLIO[ci][2][pi]; if(!p)return;
+  var p=DSC_BIBLIO[ci]&&DSC_BIBLIO[ci][2]&&DSC_BIBLIO[ci][2][pi]; if(!p)return;
   if(dscCfgNouvelle(p[0],p[1])){dscCfgRendre();dscToast('Règle ajoutée')}
+}
+/* ── Trading : tes horaires et tes tailles, tels que tu les trades ──
+   Lus dans les carnets (heure d'entrée de chaque trade ramenée à l'heure de
+   Paris, quantité), plus les fenêtres et tailles déjà réglées sur tes
+   comptes ; des valeurs classiques s'il n'y a encore rien. Par compte, un
+   clic règle la fiche des comptes choisis (Horaires & contrats) ; pour tous
+   les comptes, il devient une règle. */
+function dscHm(m){m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function dscMinParis(iso,hms,tz,cache){
+  var h=/^(\d{1,2}):(\d{2})/.exec(String(hms||'')); if(!h||!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return null;
+  var m=+h[1]*60+(+h[2]);
+  if(tz==='Europe/Paris'||typeof sgDecalage!=='function')return m;
+  var c=cache[iso];
+  if(c==null){var midi=Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10),12);c=cache[iso]=Math.round((sgDecalage(midi,'Europe/Paris')-sgDecalage(midi,tz))/60)}
+  return ((m+c)%1440+1440)%1440;
+}
+// Les séances que tu trades vraiment : les heures d'entrée regroupées (un trou de plus d'1 h 30
+// sépare deux séances), de 5 % à 95 % de chaque groupe, arrondies au quart d'heure.
+function dscFenetresDe(mins){
+  if(mins.length<5)return [];
+  var s=mins.slice().sort(function(a,b){return a-b}), G=[], g=[s[0]];
+  for(var i=1;i<s.length;i++){if(s[i]-s[i-1]>90){G.push(g);g=[]}g.push(s[i])}
+  G.push(g);
+  return G.filter(function(x){return x.length>=Math.max(3,s.length*.1)}).map(function(x){
+    var lo=x[Math.floor((x.length-1)*.05)], hi=x[Math.ceil((x.length-1)*.95)];
+    var de=Math.floor(lo/15)*15, a=Math.ceil((hi+1)/15)*15; if(a-de<30)a=de+30;
+    return {de:dscHm(de),a:dscHm(Math.min(a,1439)),n:x.length,part:Math.round(x.length/s.length*100)};
+  });
+}
+function dscTrading(){
+  var C=DSC.cfg, d=getUserData()||{}, A=d.accounts||{};
+  var cible=C.mode==='compte'?C.sel.slice():Object.keys(A);
+  var tz=typeof sgFuseau==='function'?sgFuseau():'Europe/Paris', cache={}, mins=[], qtes={}, n=0;
+  cible.forEach(function(k){
+    ['challenge','funded'].forEach(function(ph){
+      var t=(((A[k]||{})[ph]||{}).tv||{}).trades; if(!Array.isArray(t))return;
+      t.forEach(function(x){
+        var m=dscMinParis(x.date,x.t0,tz,cache); if(m==null)return;
+        mins.push(m); n++;
+        var q=Math.round(Number(x.qty)||0); if(q>0)qtes[q]=(qtes[q]||0)+1;
+      });
+    });
+  });
+  // Ce qui est déjà réglé sur les comptes (par défaut et par jour).
+  var regF={}, regC={};
+  cible.forEach(function(k){
+    var F=C.B.comptes[k]; if(!F)return;
+    [F].concat(Object.keys(F.parJour||{}).map(function(j){return F.parJour[j]})).forEach(function(x){
+      ficheHoraires(x).forEach(function(h){regF[h.de+'|'+h.a]=(regF[h.de+'|'+h.a]||0)+1});
+      var c=Number(x.clip)||0; if(c>0)regC[c]=(regC[c]||0)+1;
+    });
+  });
+  var fen=dscFenetresDe(mins).map(function(f){return {de:f.de,a:f.a,desc:'Là où tu prends '+f.part+' % de tes trades ('+f.n+' lus dans tes carnets).',tag:'Tes trades'}});
+  Object.keys(regF).forEach(function(k){
+    var p=k.split('|'); if(fen.some(function(f){return f.de===p[0]&&f.a===p[1]}))return;
+    fen.push({de:p[0],a:p[1],desc:'Déjà réglée sur '+dscPlur(regF[k],'compte')+'.',tag:'Tes comptes'});
+  });
+  var tot=Object.keys(qtes).reduce(function(s,q){return s+qtes[q]},0);
+  var cl=Object.keys(qtes).map(Number).sort(function(a,b){return qtes[b]-qtes[a]||a-b});
+  var clips=[];
+  if(cl.length){
+    clips.push({q:cl[0],desc:'Ton clip habituel : '+Math.round(qtes[cl[0]]/tot*100)+' % de tes trades.',tag:'Tes trades'});
+    var mx=Math.max.apply(null,cl);
+    if(mx!==cl[0])clips.push({q:mx,desc:'Le plus gros clip que tu as pris : '+dscPlur(qtes[mx],'trade')+' à '+mx+' contrats.',tag:'Tes trades'});
+  }
+  Object.keys(regC).map(Number).forEach(function(q){
+    if(clips.some(function(c){return c.q===q}))return;
+    clips.push({q:q,desc:'Déjà réglé sur '+dscPlur(regC[q],'compte')+'.',tag:'Tes comptes'});
+  });
+  var src=n?dscPlur(n,'trade')+' lus'+(C.mode==='compte'?' sur '+(C.sel.length>1?'ces comptes':'ce compte'):' dans tes carnets'):'';
+  if(!fen.length)fen=[{de:'15:30',a:'17:30',desc:'L’ouverture de Wall Street, à l’heure de Paris.',tag:'Suggestion'},{de:'09:00',a:'11:30',desc:'La matinée européenne.',tag:'Suggestion'}];
+  if(!clips.length)clips=[{q:1,desc:'Un seul contrat par trade.',tag:'Suggestion'},{q:2,desc:'Deux contrats par trade, au plus.',tag:'Suggestion'}];
+  if(!src)src='pas encore de trades : des valeurs classiques';
+  var L=dscCfgRegles().map(function(r){return String(r.label).toLowerCase()});
+  var l=fen.map(function(f){
+    var lab='Trader uniquement de '+f.de+' à '+f.a;
+    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return ficheHoraires(C.B.comptes[k]||{}).some(function(h){return h.de===f.de&&h.a===f.a})})
+      :L.indexOf(lab.toLowerCase())>=0;
+    return {type:'h',de:f.de,a:f.a,titre:'Horaires · '+f.de+' → '+f.a,desc:f.desc,tag:f.tag,deja:deja,lab:lab};
+  }).concat(clips.sort(function(a,b){return a.q-b.q}).map(function(c){
+    var lab=c.q+' contrat'+(c.q>1?'s':'')+' au maximum';
+    var deja=C.mode==='compte'?C.sel.length>0&&C.sel.every(function(k){return (Number((C.B.comptes[k]||{}).clip)||0)===c.q})
+      :L.indexOf(lab.toLowerCase())>=0;
+    return {type:'c',q:c.q,titre:'Clip size · '+c.q+' contrat'+(c.q>1?'s':''),desc:c.desc,tag:c.tag,deja:deja,lab:lab};
+  }));
+  return {l:l,src:src};
+}
+function dscCfgTrading(i){
+  var C=DSC.cfg, x=C.tr&&C.tr.l[i]; if(!x)return;
+  if(C.mode==='compte'){
+    if(!C.sel.length){dscToast('Choisis d’abord un compte');return}
+    C.sel.forEach(function(k){
+      var F=dscFiche(k);
+      if(x.type==='h'){if(!F.horaires.some(function(h){return h.de===x.de&&h.a===x.a}))F.horaires.push({de:x.de,a:x.a})}
+      else F.clip=x.q;
+    });
+    dscCfgSale();dscCfgRendre();
+    dscToast(x.type==='h'?'Fenêtre ajoutée aux comptes':'Clip size réglé');
+    return;
+  }
+  var desc=x.type==='h'?'Hors de cette fenêtre (heure de Paris), je ne prends aucun trade.':'Taille maximale par trade, sur tous mes comptes.';
+  if(dscCfgNouvelle(x.lab,desc)){dscCfgRendre();dscToast('Règle ajoutée')}
 }
 /* Horaires & contrats : la fiche des comptes choisis, par défaut ou pour un
    jour de la semaine (une exception). Plusieurs comptes choisis reçoivent

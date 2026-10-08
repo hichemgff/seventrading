@@ -263,6 +263,9 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-b{display:grid;gap:4px;text-align:left;padding:13px 14px;border-radius:16px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s,background .2s}
 .dsc-b:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
 .dsc-b b{font-size:13.5px;font-weight:600}
+.dsc-b{position:relative}
+.dsc-b-tag{position:absolute;top:11px;right:12px;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--cp-or-l);background:rgba(212,175,55,.12)}
+.dsc-b:has(.dsc-b-tag) b{padding-right:86px}
 .dsc-b span{font-size:12px;line-height:1.4;color:var(--cp-mute)}
 .dsc-b em{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cp-or-l)}
 .dsc-b em svg{width:13px;height:13px;stroke-width:2.2}
