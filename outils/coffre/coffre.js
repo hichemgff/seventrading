@@ -84,6 +84,7 @@ function vtRendre(data,docs){
   if(!h)return;
   data=data||getUserData()||{};
   VT_TIPS=[];
+  VT_LARG=Math.max(240,(h.clientWidth||900)-90);
   var D=vtDonnees(data);
   h.innerHTML=vtTresorHTML(D)+vtVitrineHTML(D,data)+vtFirmesHTML(D)+vtDocsHTML(D,docs||[]);
   vtBrancher(h);
@@ -140,57 +141,11 @@ function vtTresorHTML(D){
     +(frais>0?tuile('','Part des firmes',a2M(frais),'demandé − reçu','Ce que les prop firms ont gardé sur les payouts demandés (profit split et frais).'):'')
     +'</dl>';
 
-  // ── La courbe du trésor : le cumul en courbe douce, chaque payout en barre d'or ──
-  var t0=new Date(pays[0].date+'T12:00:00').getTime(), t1=new Date(auj+'T12:00:00').getTime();
-  if(t1<=t0)t1=t0+864e5;
-  var pad=(t1-t0)*.06, T0=t0-pad, T1=t1+pad*.4;
-  var X=function(t){return (t-T0)/(T1-T0)*1000};
-  var Yc=function(v){return 188-(v/tot)*150};
-  var cumul=0, pts=[{x:0,y:Yc(0)}];
-  var info=pays.map(function(p){cumul+=p.v;var x=X(new Date(p.date+'T12:00:00').getTime());pts.push({x:x,y:Yc(cumul)});return {p:p,x:x,c:cumul}});
-  pts.push({x:1000,y:Yc(cumul)});
-  // Courbe monotone (Fritsch-Carlson) : douce, sans jamais redescendre.
-  var lisse=function(P){
-    var n=P.length;if(n<2)return '';
-    var dx=[],dy=[],m=[],t=[];
-    for(var i=0;i<n-1;i++){dx[i]=Math.max(.01,P[i+1].x-P[i].x);dy[i]=P[i+1].y-P[i].y;m[i]=dy[i]/dx[i]}
-    t[0]=m[0];t[n-1]=m[n-2];
-    for(i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
-    for(i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue}var a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){var k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
-    var d='M'+P[0].x.toFixed(1)+' '+P[0].y.toFixed(1);
-    for(i=0;i<n-1;i++){var h3=dx[i]/3;d+=' C'+(P[i].x+h3).toFixed(1)+' '+(P[i].y+t[i]*h3).toFixed(1)+' '+(P[i+1].x-h3).toFixed(1)+' '+(P[i+1].y-t[i+1]*h3).toFixed(1)+' '+P[i+1].x.toFixed(1)+' '+P[i+1].y.toFixed(1)}
-    return d;
-  };
-  var ligne=lisse(pts), aire=ligne+' L1000 200 L0 200 Z';
-  var maxP=Math.max.apply(null,pays.map(function(p){return p.v}));
-  var barres=info.map(function(q,i){
-    var h=Math.max(8,q.p.v/maxP*42);
-    return '<i class="vt-cb-b'+(q.p===gros?' rec':'')+'" style="left:'+(q.x/10).toFixed(2)+'%;--h:'+h.toFixed(1)+'%;--d:'+(300+i*40)+'ms"'
-      +vtTip('<div class="a2-tt-h">'+a2Logo(q.p.f)+'<b>'+a2M(q.p.v)+'</b></div><div>'+a2Firme(q.p.f)+(q.p.c?' · '+a2E(q.p.c):'')+'</div><em>'+vtJourLong(q.p.date)+' · trésor à '+a2M(q.c)+'</em>')+'></i>';
-  }).join('');
-  var dern=info[info.length-1];
-  var point='<i class="vt-cb-pt" style="left:'+(dern.x/10).toFixed(2)+'%;top:'+(Yc(dern.c)/2).toFixed(2)+'%"></i>';
-  var court=(T1-T0)/864e5<75, vus={};
-  var axe=[t0,(t0+t1)/2,t1].map(function(tt,i){var d=new Date(tt);
-    var lab=court?d.getDate()+' '+A2_MOIS[d.getMonth()]:A2_MOIS[d.getMonth()]+' '+d.getFullYear();
-    if(vus[lab])return '';vus[lab]=1;
-    return '<span style="left:'+(X(tt)/10).toFixed(2)+'%">'+lab+'</span>'}).join('');
-  var courbe='<div class="vt-cb"><div class="vt-cb-h"><b>La courbe du trésor</b><span>du premier payout, le '+vtJourLong(pays[0].date)+', à aujourd’hui</span><em>'+a2M(tot)+'</em></div>'
-    +'<div class="vt-cb-z" data-carre>'
-      +'<div class="vt-cb-g"><i style="top:'+(Yc(tot)/2).toFixed(2)+'%"><span>'+a2K(tot)+'</span></i><i style="top:'+(Yc(tot/2)/2).toFixed(2)+'%"><span>'+a2K(tot/2)+'</span></i></div>'
-      +'<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">'
-        +'<defs><linearGradient id="vt-cb-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C25A" stop-opacity=".42"/><stop offset=".7" stop-color="#E7C25A" stop-opacity=".06"/><stop offset="1" stop-color="#E7C25A" stop-opacity="0"/></linearGradient>'
-        +'<linearGradient id="vt-cb-s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8F6A17"/><stop offset=".55" stop-color="#E7C25A"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>'
-        +'<linearGradient id="vt-cb-brille" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
-        +'<path d="'+aire+'" fill="url(#vt-cb-a)" class="vt-cb-aire"/>'
-        +'<path d="'+aire+'" fill="url(#vt-cb-brille)" class="vt-cb-brille"/>'
-        +'<path d="'+ligne+'" class="vt-cb-lueur" vector-effect="non-scaling-stroke"/>'
-        +'<path d="'+ligne+'" class="vt-cb-l" vector-effect="non-scaling-stroke" pathLength="1"/></svg>'
-      +barres+point
-      +'<div class="vt-cb-x">'+axe+'</div></div></div>';
+  // ── Le chemin du trésor : un rail d'or de $0 au prochain palier, un tronçon par payout ──
+  var courbe=vtCheminHTML(pays,tot,an);
 
   return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+courbe+'</div></div></section>';
+    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+'</div></div>'+courbe+'</section>';
 }
 /* Le cadran du coffre, partagé avec le tableau de bord (tipFn = vtTip ou a2Tip). */
 function vtCadranHTML(D,tipFn){
@@ -247,6 +202,51 @@ function vtCadranHTML(D,tipFn){
     +'</div></div>';
 
   return cadran;
+}
+/* ─── Le chemin du trésor ───
+   Les paliers ($1k, $2,5k, $5k, $10k, $25k, $50k, $100k…) jusqu'au premier qui n'est pas encore
+   atteint : c'est la fin du rail. Chaque payout y pose son tronçon (largeur = montant), teinté de
+   la couleur de sa firme ; un palier franchi s'allume, avec la date du payout qui l'a passé. */
+var VT_LARG=900;
+var VT_PALIERS=[1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000];
+function vtCheminHTML(pays,tot,an){
+  var fin=VT_PALIERS.find(function(v){return v>tot})||Math.ceil(tot*1.5/1e6)*1e6;
+  var pc=function(v){return Math.min(100,v/fin*100)};
+  // La date à laquelle chaque palier a été franchi.
+  var cumul=0, franchi={};
+  pays.forEach(function(p){var av=cumul;cumul+=p.v;VT_PALIERS.forEach(function(v){if(av<v&&cumul>=v&&!franchi[v])franchi[v]=p})});
+  // Les drapeaux : tous les paliers jusqu'à la fin, sans deux étiquettes trop serrées (le plus grand reste).
+  var vus=VT_PALIERS.filter(function(v){return v<=fin}).reverse(), gardes=[];
+  var ecart=Math.max(9,64/(VT_LARG||900)*100);
+  vus.forEach(function(v){var x=pc(v);if(!gardes.length||gardes[gardes.length-1].x-x>=ecart)gardes.push({v:v,x:x})});
+  var drapeaux=gardes.map(function(g,i){
+    var ok=tot>=g.v, p=franchi[g.v], prochain=g.v===fin;
+    return '<span class="vt-ch-d'+(ok?' ok':'')+(prochain?' fin':g.x<6?' deb':'')+'" style="left:'+g.x.toFixed(2)+'%;--x:'+g.x.toFixed(1)+'"'
+      +vtTip('<div class="a2-tt-h"><b>Palier '+a2K(g.v)+'</b></div><div>'+(ok?'Franchi le '+vtJourLong(p.date)+(p.f?' grâce à '+a2Firme(p.f):''):'Encore '+a2M(g.v-tot))+'</div>')+'>'
+      +'<b>'+a2K(g.v)+'</b><i>'+(ok?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>':'')+'</i></span>';
+  }).join('');
+  var tron=pays.map(function(p,i){
+    var w=p.v/tot*100, wf=p.v/fin*100, coul=window.jdFirmeCouleur?jdFirmeCouleur(a2FirmeTxt(p.f)):'#D4AF37';
+    var logo=wf*(VT_LARG||900)/100>=34&&typeof fLogo==='function'?fLogo(p.f,'vt-ch-lg'):'';
+    return '<i class="vt-ch-t'+(i%2?' b':'')+'" style="width:'+w.toFixed(3)+'%;--fc:'+coul+';--i:'+i+';--n:'+pays.length+'"'
+      +vtTip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2Firme(p.f)+(p.c?' · '+a2E(p.c):'')+'</div><em>'+vtJourLong(p.date)+'</em>')+'>'+logo+'</i>';
+  }).join('');
+  var reste=fin-tot, rythme=an>0?an/12:0, mois=rythme>0?Math.max(1,Math.round(reste/rythme)):0;
+  var derniers=gardes.filter(function(g){return tot>=g.v}).slice(0,3);
+  return '<div class="vt-ch">'
+    +'<div class="vt-ch-h"><div><b>Le chemin du trésor</b><span>Chaque payout fait avancer le coffre vers le prochain palier.</span></div>'
+      +'<div class="vt-ch-tot"><b class="vt-compte" data-v="'+tot.toFixed(2)+'">'+a2M(tot)+'</b><span>sur '+a2K(fin)+'</span></div></div>'
+    +'<div class="vt-ch-z" data-carre>'
+      +'<div class="vt-ch-ds">'+drapeaux+'</div>'
+      +'<div class="vt-ch-rail"><div class="vt-ch-plein" style="width:'+pc(tot).toFixed(3)+'%">'+tron+'<span class="vt-ch-brille" aria-hidden="true"></span></div>'
+        +'<span class="vt-ch-tete" style="left:'+pc(tot).toFixed(3)+'%" aria-hidden="true"></span></div>'
+      +'<div class="vt-ch-ax"><span>$0</span><span>'+a2K(fin)+'</span></div>'
+    +'</div>'
+    +'<div class="vt-ch-pied">'
+      +'<div class="vt-ch-next"><span class="vt-ch-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><div><em>Prochain palier</em><b>'+a2K(fin)+' · encore '+a2M(reste)+'</b>'
+        +(mois?'<span>≈ '+(mois===1?'1 mois':mois+' mois')+' à ton rythme des 12 derniers mois</span>':'')+'</div></div>'
+      +(derniers.length?'<div class="vt-ch-faits">'+derniers.map(function(g){var p=franchi[g.v];return '<span><b>'+a2K(g.v)+'</b>'+(p?a2Jour(p.date):'')+'</span>'}).join('')+'</div>':'')
+    +'</div></div>';
 }
 /* ─── La vitrine des certificats : payouts et challenges validés ─── */
 var VT_VIT='pay';

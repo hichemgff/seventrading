@@ -24,11 +24,14 @@ const r=await p.evaluate(()=>{const h=document.getElementById('vt-host');const D
   ce:h.querySelectorAll('.vt-vit-r .vt-ce').length,just:h.querySelectorAll('.vt-ce.just').length,
   lie:!!D.pays.find(x=>x.id===window.__pa&&x.doc),docs:h.querySelectorAll('.vt-doc').length,lien:h.querySelectorAll('.vt-lien').length,
   ancien:getComputedStyle(document.getElementById('vault-grid')).display,
-  courbe:h.querySelectorAll('.vt-cb-b').length,pays:D.pays.length}});
+  courbe:h.querySelectorAll('.vt-ch-t').length,pays:D.pays.length}});
 ok(r.tresor,'le trésor et son cadran sont là ('+r.tot+')');
 ok(r.cps===r.firmes&&r.cps>0,'un compartiment par prop firm ('+r.cps+')');
 ok(r.ce>0,'la vitrine montre les certificats ('+r.ce+')');
-ok(r.courbe===r.pays,'la courbe a une barre d’or par payout ('+r.courbe+')');
+const ch=await p.evaluate(()=>{const h=document.getElementById('vt-host');const pl=h.querySelector('.vt-ch-plein'),ts=[...h.querySelectorAll('.vt-ch-t')];
+  const w=ts.reduce((s,t)=>s+t.offsetWidth,0);return {plein:pl.offsetWidth,w,fin:!!h.querySelector('.vt-ch-d.fin'),ok:h.querySelectorAll('.vt-ch-d.ok').length,next:h.querySelector('.vt-ch-next b').innerText}});
+ok(Math.abs(ch.plein-ch.w)<3&&ch.fin&&ch.ok>0,'les tronçons remplissent le rail jusqu’au total, paliers franchis allumés ('+ch.ok+'), prochain : '+ch.next);
+ok(r.courbe===r.pays,'le chemin du trésor a un tronçon par payout ('+r.courbe+')');
 ok(r.lie&&r.just===1&&r.lien===1,'le certificat se relie tout seul au payout de même montant');
 ok(r.docs===1,'le justificatif a sa carte');
 ok(r.ancien==='none','l’ancienne grille est cachée');

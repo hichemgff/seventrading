@@ -351,6 +351,148 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 @keyframes vtObjectif{from{stroke-dasharray:0 100}}
 @keyframes vtOuvre{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
 
+@keyframes vtTrace{to{stroke-dashoffset:0}}
+html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#vt-host *,#vt-host{animation:none!important;transition:none!important}}
+
+@media (max-width:980px){
+  .vt-tr-c{grid-template-columns:1fr}
+  .vt-cf{max-width:340px}
+}
+@media (max-width:640px){
+  .vt-s{padding:18px 14px 18px;border-radius:18px}
+  .vt-h{flex-wrap:wrap}
+  .vt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vt-k dd{font-size:17px}
+  .vt-vit-r{grid-auto-columns:78%}
+  .vt-cp-g{grid-template-columns:1fr}
+  .vt-cp-k{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vt-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vt-depot{min-height:0;grid-column:1/-1;flex-direction:row;text-align:left;justify-content:flex-start;padding:16px}
+  .vt-depot-i{margin:0;flex:0 0 auto}
+  .vt-depot>span:not(.vt-depot-i),.vt-depot em{display:none}
+  .vt-depot-i{width:40px;height:40px;border-radius:12px}
+  .vt-dvide{grid-column:1/-1}
+  .vt-th{height:120px}
+  .vt-acts{opacity:1;transform:none;top:auto;bottom:8px;right:8px;gap:4px}
+  .vt-acts button{width:28px;height:28px}
+  .vt-dm{flex-direction:column;align-items:stretch;gap:2px}
+  #vt-host .vt-in.vt-date{text-align:left;width:100%}
+  .vt-vue{padding:10px}
+}
+
+/* ─── La vitrine en section : onglets Payouts / Challenges validés ─── */
+.vt-vits .vt-h{align-items:center}
+.vt-vit-tabs{display:inline-flex;gap:2px;padding:3px;margin-bottom:14px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.vt-vit-tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  color:rgba(255,255,255,.7);border:1px solid transparent;transition:background .2s,color .2s}
+.vt-vit-tabs button i{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.55)}
+.vt-vit-tabs button:hover:not(:disabled):not(.on){background:rgba(255,255,255,.06)}
+.vt-vit-tabs button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+.vt-vit-tabs button.on i{background:rgba(212,175,55,.2);color:#F3DC8A}
+.vt-vit-tabs button:disabled{opacity:.4;cursor:default}
+.vt-vit-tabs button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+.vt-ce[role=button]{cursor:pointer}
+.vt-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
+.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(45,212,191,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(45,212,191,.32)}
+.vt-ce.chal::before{border-color:rgba(45,212,191,.14)}
+.vt-ce.chal header i.ok{color:#04201c;background:linear-gradient(180deg,#5EEAD4,#14B8A6)}
+.vt-sceau.ok{pointer-events:none;color:#04201c;background:radial-gradient(circle at 35% 30%,#CCFBF1,#2DD4BF 60%,#0F766E);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(45,212,191,.6)}
+
+/* ─── La fenêtre du certificat ─── */
+.vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s;color:#EDEDED;font-variant-numeric:tabular-nums}
+.vc-ov.on{opacity:1;pointer-events:auto}
+.vc{display:grid;grid-template-columns:minmax(0,1fr) 340px;width:min(1080px,100%);max-height:100%;border-radius:24px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(16,16,19,.95);border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px -30px rgba(0,0,0,.95);transform:translateY(10px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.vc-ov.on .vc{transform:none}
+.vc-img{display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(70% 60% at 50% 40%,rgba(212,175,55,.1),transparent 70%),#0a0a0c;min-height:0}
+.vc-cadre{position:relative;aspect-ratio:4/5;height:min(76vh,720px);max-width:100%;border-radius:14px;overflow:hidden;background:#0a0908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(243,220,138,.15)}
+.vc-cadre.story{aspect-ratio:9/16}
+.vc-cadre img{width:100%;height:100%;display:block;object-fit:contain}
+.vc-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(243,220,138,.7);animation:vcPulse 1.2s ease-in-out infinite}
+@keyframes vcPulse{50%{opacity:.4}}
+.vc-r{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
+.vc-r header{display:flex;align-items:flex-start;gap:10px}
+.vc-r header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vc-r header em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(243,220,138,.75)}
+.vc-r header b{font-size:17px;font-weight:650;color:#fff}
+.vc-r header span{font-size:12.5px;color:rgba(237,237,237,.55)}
+.vc-x{all:unset;cursor:pointer;width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.vc-x svg{width:15px;height:15px}
+.vc-x:hover{border-color:rgba(212,175,55,.5);color:#F3DC8A}
+.vc-x:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.vc-champ{display:flex;flex-direction:column;gap:7px}
+.vc-champ>span{font-size:12px;color:rgba(237,237,237,.55)}
+.vc-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+.vc-seg button{all:unset;cursor:pointer;flex:1;text-align:center;height:32px;line-height:32px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent}
+.vc-seg button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
+.vc-seg button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+#vc-ov .vc-in{all:unset;box-sizing:border-box;width:100%;height:38px;padding:0 12px;border-radius:11px;font:inherit;font-size:13.5px;color:#fff;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1)}
+#vc-ov .vc-in:focus{border-color:rgba(212,175,55,.5)}
+.vc-act{display:flex;flex-direction:column;gap:8px}
+.vc-act .vt-b{justify-content:center;height:40px;font-size:13px}
+.vc-note{margin:auto 0 0;font-size:11.5px;line-height:1.5;color:rgba(237,237,237,.42)}
+@media (max-width:820px){
+  .vc-ov{padding:0;align-items:stretch}
+  .vc{grid-template-columns:1fr;border-radius:0;overflow:auto}
+  .vc-img{padding:14px}
+  .vc-cadre{height:auto;width:100%;max-height:none}
+  .vc-cadre.story{width:72%}
+  .vc-r{border-left:0;border-top:1px solid rgba(255,255,255,.08);overflow:visible}
+  .vc-x{position:fixed;top:12px;right:12px;z-index:2;background:rgba(10,10,12,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+}
+@media (prefers-reduced-motion:reduce){.vc-ov,.vc{transition:none}.vc-att{animation:none}}
+
+/* ─── Le cadran : une porte de coffre vivante ─── */
+.vt-cf{position:relative;width:100%;max-width:400px;aspect-ratio:1;margin:0 auto}
+.vt-cf::before{content:'';position:absolute;inset:14%;border-radius:50%;z-index:-1;filter:blur(34px);
+  background:radial-gradient(circle,rgba(231,194,90,.32),rgba(231,194,90,0) 70%);animation:vtRespire 5s ease-in-out infinite}
+.vt-cf-svg{display:block;width:100%;height:100%;overflow:visible}
+.vt-cf-bague{fill:none;stroke:rgba(243,220,138,.16);stroke-width:1}
+.vt-cf-bague.in{stroke:rgba(243,220,138,.1)}
+.vt-sg{cursor:default}
+.vt-sg-z{fill:none;stroke:transparent;stroke-width:46}
+.vt-sg-f{fill:none;stroke:rgba(255,255,255,.055);stroke-width:20}
+.vt-sg-v{fill:none;stroke:url(#vt-cf-or);stroke-width:20;opacity:var(--o);stroke-dasharray:1 1;stroke-dashoffset:0;transition:filter .2s,stroke-width .2s}
+.vt-sg.top .vt-sg-v{filter:drop-shadow(0 0 8px rgba(243,220,138,.8))}
+.vt-sg:hover .vt-sg-v{stroke-width:24;filter:drop-shadow(0 0 10px rgba(255,236,170,.95)) brightness(1.1)}
+.vt-sg:hover .vt-sg-f{stroke:rgba(255,255,255,.1)}
+.vt-sg-l{fill:rgba(237,237,237,.42);font-size:10.5px;font-family:Geist,Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.vt-sg.plein .vt-sg-l{fill:rgba(243,220,138,.75)}
+.vt-sg.auj .vt-sg-l{fill:#F3DC8A;font-weight:700}
+.vt-sg:hover .vt-sg-l{fill:#fff}
+.vt-cf-auj{fill:#F3DC8A;filter:drop-shadow(0 0 4px rgba(243,220,138,.9));animation:vtClignote 2.4s ease-in-out infinite}
+/* Le reflet fait le tour des segments ; la bague de crans tourne doucement. */
+.vt-cf-tour{transform-origin:180px 180px;animation:vtTourne 7s linear infinite;pointer-events:none;mix-blend-mode:screen}
+.vt-cf-reflet{fill:none;stroke:url(#vt-cf-reflet);stroke-width:20;opacity:.55}
+.vt-cf-crans{transform-origin:180px 180px;animation:vtTourne 90s linear infinite}
+.vt-cf-crans line{stroke:rgba(243,220,138,.22);stroke-width:1;stroke-linecap:round}
+.vt-cf-crans line.g{stroke:rgba(243,220,138,.6);stroke-width:1.6}
+.vt-cf-ob-f{fill:none;stroke:rgba(255,255,255,.07);stroke-width:3}
+.vt-cf-ob-v{fill:none;stroke:#F3DC8A;stroke-width:3;stroke-linecap:round;stroke-dasharray:var(--p) 100;filter:drop-shadow(0 0 4px rgba(243,220,138,.7))}
+.vt-cf-coeur{fill:none;stroke:rgba(243,220,138,.12);stroke-width:1}
+.vt-cf-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none}
+.vt-cf-c em{font-style:normal;font-size:11px;letter-spacing:.08em;color:rgba(243,220,138,.7)}
+.vt-cf-c b{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  background:linear-gradient(100deg,#B38A22 0%,#F3DC8A 30%,#FFF8DE 45%,#F3DC8A 60%,#B38A22 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:vtBrilleTexte 4.5s ease-in-out infinite}
+.vt-cf-c>span{font-size:11.5px;color:var(--a2-mu)}
+.vt-cf-c .a2-cf-but{pointer-events:auto}
+@keyframes vtTourne{to{transform:rotate(360deg)}}
+@keyframes vtRespire{50%{opacity:.55;transform:scale(.94)}}
+@keyframes vtClignote{50%{opacity:.35}}
+@keyframes vtBrilleTexte{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+/* À l'arrivée : les segments se dessinent tour à tour, le cœur s'ouvre. */
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-sg-v{stroke-dashoffset:1;animation:vtTrace .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i) * 70ms + 150ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-sg-f{animation:vtApparait .5s both;animation-delay:calc(var(--i) * 40ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-ob-v{animation:vtObjectif 1.6s .4s cubic-bezier(.16,1,.3,1) both}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-c{animation:vtOuvre .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtApparait{from{opacity:0}}
+@keyframes vtObjectif{from{stroke-dasharray:0 100}}
+@keyframes vtOuvre{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+
 /* ─── La courbe du trésor ─── */
 .vt-cb{position:relative;border-radius:16px;padding:14px 16px 10px;background:radial-gradient(80% 120% at 100% 0%,rgba(212,175,55,.08),transparent 60%),rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);overflow:hidden}
 .vt-cb-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -401,3 +543,80 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 @keyframes vcEclat{0%{left:-60%}45%,100%{left:130%}}
 html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 @media (prefers-reduced-motion:reduce){.vc-cadre,.vc-eclat{animation:none!important}}
+
+/* ─── Le chemin du trésor ─── */
+.vt-ch{margin-top:22px;padding:18px 20px 16px;border-radius:18px;position:relative;overflow:hidden;
+  background:radial-gradient(60% 140% at 0% 0%,rgba(212,175,55,.1),transparent 60%),rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06)}
+.vt-ch-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vt-ch-h>div:first-child{display:flex;flex-direction:column;gap:3px}
+.vt-ch-h b{font-size:14.5px;font-weight:600;color:#fff}
+.vt-ch-h span{font-size:12.5px;color:var(--a2-mu2)}
+.vt-ch-tot{display:flex;align-items:baseline;gap:8px}
+.vt-ch-tot b{font-size:26px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vt-ch-tot span{font-size:12.5px;color:var(--a2-mu2)}
+.vt-ch-z{position:relative;margin:18px 6px 0;padding-top:54px}
+/* Les drapeaux des paliers */
+.vt-ch-ds{position:absolute;left:0;right:0;top:0;height:54px}
+.vt-ch-d{position:absolute;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:default}
+.vt-ch-d::after{content:'';width:1px;height:16px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.05))}
+.vt-ch-d b{font-size:12px;font-weight:650;color:rgba(237,237,237,.45);white-space:nowrap}
+.vt-ch-d i{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.18)}
+.vt-ch-d i svg{width:12px;height:12px;fill:none;stroke:#1d1505;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vt-ch-d.ok b{color:#F3DC8A}
+.vt-ch-d.ok i{background:radial-gradient(circle at 35% 30%,#FFF3C4,#D4AF37 65%,#9C7419);border-color:rgba(255,236,170,.7);box-shadow:0 0 12px rgba(243,220,138,.6)}
+.vt-ch-d.ok::after{background:linear-gradient(180deg,rgba(243,220,138,.8),rgba(243,220,138,.1))}
+.vt-ch-d.fin b{color:#fff}
+.vt-ch-d.fin i{border-color:rgba(243,220,138,.7);border-style:dashed;animation:vtAppel 2.2s ease-in-out infinite}
+.vt-ch-d.fin{transform:translateX(-100%);align-items:flex-end}
+.vt-ch-d.fin::after{margin-right:9px}
+.vt-ch-d.deb{transform:none;align-items:flex-start}
+.vt-ch-d.deb::after{margin-left:9px}
+@keyframes vtAppel{50%{box-shadow:0 0 0 6px rgba(243,220,138,.12),0 0 16px rgba(243,220,138,.35)}}
+/* Le rail */
+.vt-ch-rail{position:relative;height:30px;border-radius:999px;background:rgba(0,0,0,.45);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06)}
+.vt-ch-plein{position:absolute;left:0;top:0;bottom:0;display:flex;border-radius:999px;overflow:hidden;box-shadow:0 0 18px -2px rgba(231,194,90,.45)}
+.vt-ch-t{position:relative;flex:0 0 auto;height:100%;box-sizing:border-box;border-right:2px solid rgba(10,9,7,.85);display:flex;align-items:center;justify-content:center;cursor:default;transform-origin:left;
+  background:linear-gradient(180deg,#F6E3A1,#E0B84A 55%,#A88220);transition:filter .15s}
+.vt-ch-t.b{background:linear-gradient(180deg,#EED48A,#CFA43C 55%,#957218)}
+.vt-ch-t::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--fc);opacity:.9}
+.vt-ch-t:last-child{border-right:0}
+.vt-ch-t:hover{filter:brightness(1.22)}
+.vt-ch-t::before{content:'';position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);pointer-events:none}
+.vt-ch-lg.jd-flogo{width:20px!important;height:20px!important;border-radius:6px!important;background:rgba(10,9,7,.75)!important;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.vt-ch-lg img{padding:2px!important}
+.vt-ch-brille{position:absolute;top:0;bottom:0;left:-30%;width:28%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent,rgba(255,250,230,.55),transparent);animation:vtCourt 3.8s ease-in-out infinite}
+@keyframes vtCourt{0%{left:-30%}55%,100%{left:105%}}
+.vt-ch-tete{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#FFF8DE,#E7C25A);box-shadow:0 0 0 4px rgba(10,9,7,.9),0 0 18px 4px rgba(243,220,138,.7);animation:vtBat 1.8s ease-in-out infinite}
+.vt-ch-tete::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(243,220,138,.6);animation:vtOnde 2.2s ease-out infinite}
+@keyframes vtBat{50%{box-shadow:0 0 0 4px rgba(10,9,7,.9),0 0 26px 8px rgba(243,220,138,.85)}}
+@keyframes vtOnde{from{transform:scale(.5);opacity:1}to{transform:scale(2.2);opacity:0}}
+.vt-ch-ax{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--a2-mu2)}
+.vt-ch-pied{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
+.vt-ch-next{display:flex;align-items:center;gap:12px;min-width:0}
+.vt-ch-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;
+  background:radial-gradient(circle at 30% 20%,rgba(243,220,138,.25),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.3)}
+.vt-ch-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vt-ch-next>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vt-ch-next em{font-style:normal;font-size:11.5px;color:var(--a2-mu2)}
+.vt-ch-next b{font-size:14.5px;font-weight:650;color:#fff}
+.vt-ch-next span{font-size:12px;color:rgba(243,220,138,.7)}
+.vt-ch-faits{display:flex;gap:8px;flex-wrap:wrap}
+.vt-ch-faits span{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;font-size:12px;color:var(--a2-mu);
+  background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22)}
+.vt-ch-faits b{color:#F3DC8A;font-weight:700}
+/* À l'arrivée : les tronçons se posent un à un, la tête arrive, les paliers s'allument au passage. */
+#vt-host.vt-entree .vt-ch-t{animation:vtPose .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(200ms + var(--i) * (1200ms / var(--n)))}
+#vt-host.vt-entree .vt-ch-tete{animation:vtApparait .4s 1.45s both,vtBat 1.8s 1.85s ease-in-out infinite}
+#vt-host.vt-entree .vt-ch-d.ok i{animation:vtAllume .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(200ms + var(--x) * 13ms)}
+#vt-host.vt-entree .vt-ch-brille{animation-delay:1.8s}
+@keyframes vtPose{from{transform:scaleX(0);opacity:0}}
+@keyframes vtAllume{from{transform:scale(.2);opacity:0}}
+@media (max-width:640px){
+  .vt-ch{padding:14px 12px}
+  .vt-ch-z{margin:14px 2px 0}
+  .vt-ch-d b{font-size:11px}
+  .vt-ch-rail{height:24px}
+  .vt-ch-lg.jd-flogo{width:16px!important;height:16px!important}
+}
