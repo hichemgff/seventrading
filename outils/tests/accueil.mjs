@@ -12,9 +12,9 @@ await p.evaluate(()=>switchView('home'));await p.waitForTimeout(1800);
 // Le bandeau ne change pas
 const h=await p.evaluate(()=>{const d=getUserData(),pay=d.accounting.payouts.reduce((s,x)=>s+(+x.amount||0),0),dep=d.accounting.expenses.reduce((s,x)=>s+(+x.price||0),0);
   return {net:document.getElementById('h-net-global-sub').textContent,att:money(pay)+' encaissés − '+money(dep)+' dépensés',lbl:document.getElementById('h-net-global-lbl').textContent,
-    ech:!!document.querySelector('#h-ech .ech-bar'),hello:document.getElementById('home-hello').textContent,
+    ech:!!document.querySelector('#h-net-global-sub .hn-eq')&&!!document.querySelector('#h-ech .ech2'),hello:document.getElementById('home-hello').textContent,
     ancien:['h-milestones','hfil-b','h-spark','h-accs','k-day'].filter(id=>document.getElementById(id)).length}});
-ok(h.net===h.att&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · Voir autrement / Repères');
+ok(h.net===h.att&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · opération du net et repères');
 ok(h.ancien===0,'les anciens blocs ont disparu');
 // Le bénéfice net : ce mois, cette année, depuis le début
 const per=async(lib)=>{await p.click('.hn-rail button:has-text("'+lib+'")');await p.waitForTimeout(250);

@@ -583,7 +583,7 @@ Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « 
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
 italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
 son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
-= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
+= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil turquoise / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Soit ≈ 35 mois de loyer · 28 billets… », calculée sur le **net** de la période (en €, taux Before 30 ou défaut), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ça fait ≈ N » en direct, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
 `#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
