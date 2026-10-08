@@ -677,7 +677,10 @@ function admSanteComparateur(){
   if(!adm.d){if(!adm.charge)admCharger();return ''}
   var F=cpfFirmes(true), auj=cpfAujourdhui(), C=admClics(30);
   var vieilles=F.filter(function(f){return !f.majLe||admJoursDepuis(f.majLe)>30});
-  var promos=[];F.forEach(function(f){(f.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(cpfPromoActive(l)&&l.fin){var d=cpfFinDate(l.fin),n=Math.round((Date.parse(d)-Date.parse(auj))/864e5);if(n<=14&&!promos.some(function(x){return x.f===f&&x.d===d}))promos.push({f:f,d:d,n:n,code:l.code})}})})});
+  var promos=[];F.forEach(function(f){(f.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(cpfPromoActive(l)&&l.fin){var d=cpfFinDate(l.fin),n=Math.round((Date.parse(d)-Date.parse(auj))/864e5);if(n>14)return;
+    var x=promos.find(function(y){return y.f===f&&y.code===l.code});
+    if(!x)promos.push({f:f,d:d,n:n,code:l.code,nb:1,fins:[d]});
+    else{if(x.fins.indexOf(d)<0){x.fins.push(d);x.nb++}if(n<x.n){x.n=n;x.d=d}}}})})});
   promos.sort(function(a,b){return a.n-b.n});
   var clics=F.map(function(f){return {f:f,g:C.guide[f.id]||0,c:C.code[f.id]||0,s:C.site[f.id]||0}}).sort(function(a,b){return (b.g+b.c+b.s)-(a.g+a.c+a.s)});
   var maxc=Math.max.apply(null,clics.map(function(x){return x.g+x.c+x.s}).concat([1]));
@@ -688,10 +691,11 @@ function admSanteComparateur(){
       '<div class="settings-section-title adm-st2">Fiches à revérifier (plus de 30 jours)</div>'
       +(vieilles.length?'<div class="adm-ll">'+vieilles.map(function(f){return '<button type="button" class="adm-ml" onclick="cpfAdmOuvrir(\''+cpfJs(f.id)+'\')">'+cpfLogo(f,'sm')+'<span><b>'+esc(f.nom)+'</b><small>Mise à jour '+(f.majLe?admRelatif(f.majLe):'inconnue')+'</small></span></button>'}).join('')+'</div>':'<p class="cpf-adm-n">Toutes les fiches ont moins de 30 jours.</p>')
       +'<div class="settings-section-title adm-st2">Promos qui se terminent (14 jours)</div>'
-      +(promos.length?'<div class="adm-ll">'+promos.map(function(x){return '<button type="button" class="adm-ml" onclick="cpfAdmOuvrir(\''+cpfJs(x.f.id)+'\')">'+cpfLogo(x.f,'sm')+'<span><b>'+esc(x.f.nom)+(x.code?' · '+esc(x.code):'')+'</b><small>'+(x.n<0?'terminée':x.n===0?'dernier jour':'encore '+x.n+' j')+' · fin le '+esc(cpfDateCourte(x.d))+'</small></span></button>'}).join('')+'</div>':'<p class="cpf-adm-n">Aucune promo ne se termine dans les 14 jours.</p>'))
+      +(promos.length?'<div class="adm-ll">'+promos.map(function(x){return '<button type="button" class="adm-ml" onclick="cpfAdmOuvrir(\''+cpfJs(x.f.id)+'\')">'+cpfLogo(x.f,'sm')+'<span><b>'+esc(x.f.nom)+(x.code?' · '+esc(x.code):'')+'</b><small>'+(x.n<0?'terminée':x.n===0?'dernier jour':'encore '+x.n+' j')+' · fin le '+esc(cpfDateCourte(x.d))+(x.nb>1?' · '+x.nb+' dates selon la formule':'')+'</small></span></button>'}).join('')+'</div>':'<p class="cpf-adm-n">Aucune promo ne se termine dans les 14 jours.</p>'))
     +admSec('Intérêt des membres (30 jours)',
-      '<div class="adm-clics">'+clics.map(function(x){var t=x.g+x.c+x.s;return '<div>'+cpfLogo(x.f,'xs')+'<span>'+esc(x.f.nom)+'</span><i data-tip="'+esc(x.g+' guides · '+x.c+' codes · '+x.s+' clics site')+'"><em style="width:'+(t/maxc*100).toFixed(0)+'%"></em></i><b>'+t+'</b></div>'}).join('')+'</div>'
-      +'<p class="cpf-adm-n">'+admNum(C.vue)+' visites du comparateur · '+admNum(admSomme(C.guide))+' guides ouverts · '+admNum(admSomme(C.code))+' codes copiés · '+admNum(admSomme(C.site))+' clics vers les sites · '+admNum(C.cmp)+' comparaisons.</p>')
+      (!clics.some(function(x){return x.g+x.c+x.s>0})?'<div class="adm-vide"><span>'+admIco('feu')+'</span><b>Pas encore de clic sur 30 jours</b><small>Guides ouverts, codes copiés et visites des sites s’afficheront ici, firme par firme.</small></div>':
+      '<div class="adm-clics">'+clics.filter(function(x){return x.g+x.c+x.s>0}).map(function(x){var t=x.g+x.c+x.s;return '<div>'+cpfLogo(x.f,'xs')+'<span>'+esc(x.f.nom)+'</span><i data-tip="'+esc(x.g+' guides · '+x.c+' codes · '+x.s+' clics site')+'"><em style="width:'+(t/maxc*100).toFixed(0)+'%"></em></i><b>'+t+'</b></div>'}).join('')+'</div>')
+      +(!clics.some(function(x){return x.g+x.c+x.s>0})?'':'<p class="cpf-adm-n">'+admNum(C.vue)+' visites du comparateur · '+admNum(admSomme(C.guide))+' guides ouverts · '+admNum(admSomme(C.code))+' codes copiés · '+admNum(admSomme(C.site))+' clics vers les sites · '+admNum(C.cmp)+' comparaisons.</p>'))
   +'</div>'
   +(H.length?admSec('Journal des modifications','<div class="adm-journal">'+H.map(function(h){return '<div><b>'+esc(nomF(h.id))+'</b><span>'+(h.supprime?'supprimée':'enregistrée')+' par '+esc(h.par||'?')+'</span><small>'+new Date(h.date).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'})+'</small></div>'}).join('')+'</div>','Les 12 derniers enregistrements, toutes firmes confondues.'):'');
 }

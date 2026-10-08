@@ -570,3 +570,23 @@ html.v2-calme #view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-
   #view-admin .adm2-dos-a .adm2-av.lg{display:none}
 }
 html.v2-calme #view-admin .adm-post.sig{animation:none}
+/* Retouches : équerres qui suivent l'arrondi, sous-titres sans trait, espaces, panneaux de même hauteur */
+#view-admin :is(#admin-host,#cpf-adm) .settings-section::before,#view-admin #adm-plus .adm-sec::before,#view-admin :is(.adm-box,.adm-gc)::before{width:24px!important;height:24px!important;border-top-left-radius:20px!important}
+#view-admin :is(#admin-host,#cpf-adm) .settings-section::after,#view-admin #adm-plus .adm-sec::after,#view-admin :is(.adm-box,.adm-gc)::after{width:24px!important;height:24px!important;border-bottom-right-radius:20px!important}
+#view-admin :is(.adm-box,.adm-gc){border-radius:20px!important}
+#view-admin .settings-section-title.adm-st2{border:0!important;padding:0!important;margin:16px 0 8px!important;font-size:10.5px!important;color:rgba(243,220,138,.6)!important;letter-spacing:.14em!important}
+#view-admin .settings-section-title.adm-st+.settings-section-title.adm-st2,#view-admin .settings-section-title+.adm-st2{margin-top:2px!important}
+#view-admin .adm-2col{align-items:stretch!important}
+#view-admin .adm-2col>.adm-sec{margin-bottom:14px!important;height:auto}
+#view-admin #cpf-adm .cpf-adm-acts{margin-bottom:14px!important;display:flex;flex-wrap:wrap;gap:8px}
+#view-admin #cpf-adm .cpf-adm-alert{margin-top:0!important}
+#view-admin .adm-ll{gap:8px}
+#view-admin .adm-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px;border-radius:16px;border:1px dashed rgba(212,175,55,.22);background:rgba(255,255,255,.015)}
+#view-admin .adm-vide>span{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);margin-bottom:4px}
+#view-admin .adm-vide>span svg{width:18px;height:18px}
+#view-admin .adm-vide b{font-size:13.5px;color:#fff}
+#view-admin .adm-vide small{font-size:12px;color:var(--ad-mu2);max-width:320px;line-height:1.5}
+#view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st2{border:0!important;padding:0!important;margin:18px 0 8px!important;font-size:10.5px!important;color:rgba(243,220,138,.55)!important}
+#view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st+.settings-section-title.adm-st2{margin-top:4px!important}
+#view-admin .adm-st2+.cpf-adm-n{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);color:#5EEAD4!important}
+#view-admin .adm-st2+.cpf-adm-n::before{content:'✓';font-weight:800}
