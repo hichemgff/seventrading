@@ -597,7 +597,10 @@ des carnets ramenées à Paris — et **« Tes propres horaires »**, saisis à 
 répartition des trades par taille — un clic règle la valeur —, le clip habituel, le plus gros pris et ce qui est déjà
 réglé, `dscTrading`), puis **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading ») ; risque et
 exécution retirés. Par compte, un clic règle la fiche des comptes choisis ; pour tous les comptes, il devient une
-règle) ; à droite **la checklist du soir** pour le jour choisi ;
+règle) ; à droite **la checklist du soir** des **jours choisis — plusieurs à la fois** (`DSC.cfg.jours`, pastilles L…D et
+Tous / Semaine / Week-end ; tous par défaut) : l'aperçu les réunit (une règle qui ne vaut pas pour tous porte ses
+jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle` ; une même règle déjà là gagne ces
+jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)

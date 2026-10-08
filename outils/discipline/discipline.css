@@ -315,7 +315,15 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-clip-s{margin:0;font-size:12.5px;line-height:1.55;color:var(--cp-mute)}
 .dsc-clip-s b{color:#fff;font-weight:600}
 /* L'aperçu : la checklist du soir */
-.dsc-ap .dsc-ap-j{margin:0 20px 10px;align-self:flex-start}
+/* Les jours choisis : plusieurs à la fois, avec Tous / Semaine / Week-end */
+.dsc-apj{margin:0 20px 12px;display:grid;gap:8px}
+.dsc-apj-p{display:flex;gap:6px;flex-wrap:wrap}
+.dsc-apj-p button{height:26px;padding:0 11px;border-radius:999px;cursor:pointer;font:500 11.5px/1 inherit;font-family:inherit;color:var(--cp-mute);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
+.dsc-apj-p button:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.dsc-apj-p button.on{color:var(--cp-or-l);background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.45)}
+.dsc-apj-t{font-size:11.5px;color:var(--cp-mute2)}
+.dsc-ap-jx{text-decoration:none;font-size:10.5px;font-weight:600;color:var(--cp-or-l);margin-left:4px;letter-spacing:.08em}
 .dsc-ap-l{gap:10px!important}
 .dsc-ap-g{list-style:none;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:grid;gap:8px}
 .dsc-ap-gh{display:flex;align-items:center;gap:9px}
@@ -333,7 +341,7 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
   box-shadow:0 10px 30px -10px rgba(212,175,55,.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 #dsc-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){
-  .dsc-ap .dsc-ap-j{margin:0 16px 10px}
+  .dsc-apj{margin:0 16px 12px}
   .dsc-bg{grid-template-columns:minmax(0,1fr)}
   .dsc-r{grid-template-columns:minmax(0,1fr) auto}
   .dsc-r-i{display:none}
