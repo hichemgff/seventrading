@@ -666,6 +666,18 @@ dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal
 largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
 l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
 
+### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
+
+Choix de l'utilisateur : **plus aucun bouton d'or plein** (dégradé vif, texte sombre) sur tout Minotor Trading. Tous
+les boutons dorés sont du **verre teinté d'or, discret** : fond translucide (`--ov-fond` sur `--ov-teinte`), liseré
+doré fin, texte or pâle `#F1DB94`, reflet en haut, léger halo au survol ; les onglets, jours et pastilles choisis
+prennent la même matière, plus légère. Fichier injecté **en dernier** par `python3 outils/comparateur/injecte.py`
+(après tous les modules) ; chaque sélecteur reprend celui d'origine précédé de `html.v2`. Un nouveau bouton doré :
+l'ajouter à la liste de ce fichier (ou lui donner directement cette matière). Before 30 n'est pas touché (espace de
+Hichem). Les repères de données (cases du calendrier « parfait », cases cochées, compteurs) restent en or. Test :
+`orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
+et 390 844).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -790,6 +802,7 @@ node logos.mjs           # logos des firmes : cartes, barre défilante, menus, c
 node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; et 390 844)
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
+node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)

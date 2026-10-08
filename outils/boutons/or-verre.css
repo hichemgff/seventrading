@@ -1,0 +1,52 @@
+/* ══════════════════════════════════════════════════════════════════
+   LES BOUTONS D'OR, EN VERRE LIQUIDE (choix de l'utilisateur)
+   Tous les boutons qui étaient d'or plein (dégradé vif, texte sombre)
+   deviennent du verre teinté d'or, discret : fond translucide, liseré
+   doré fin, texte or pâle, reflet en haut, léger halo au survol. Les
+   onglets et pastilles choisis prennent la même matière, plus légère.
+   Injecté en dernier (outils/comparateur/injecte.py) : chaque sélecteur
+   reprend celui d'origine précédé de html.v2, pour passer devant lui.
+   Before 30 (l'espace de Hichem) n'est pas touché. Test : orverre.mjs.
+   ══════════════════════════════════════════════════════════════════ */
+html.v2{
+  --ov-fond:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11));
+  --ov-fond-h:linear-gradient(180deg,rgba(243,220,138,.25),rgba(212,175,55,.11) 55%,rgba(212,175,55,.16));
+  --ov-teinte:rgba(24,20,12,.5);
+  --ov-bord:rgba(212,175,55,.42);--ov-bord-h:rgba(233,199,95,.65);
+  --ov-txt:#F1DB94;--ov-txt-h:#FBEBB8;
+  --ov-arete:inset 0 1px 0 rgba(255,236,180,.22),inset 0 -1px 0 rgba(0,0,0,.28);
+  --ov-ombre:0 6px 18px -12px rgba(212,175,55,.5);--ov-ombre-h:0 10px 26px -12px rgba(212,175,55,.62);
+}
+/* Les boutons d'action */
+html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt-b.or,
+  #login-overlay .au-go,.jda-ok:not(.rouge),.ntf-act button.ok,.cpf-zone .cpf-btn.gold,.sf-btn.dore,.soc-profil .soc-prive-go,
+  .mc-cta,.m3-photo button.or,.m3-carte-a button.or,.mapx-tt-go.mapx-tt-3d,.mapx-ctrl button.mapx-b3d,.mapx-cer-b,.cpa-rond,
+  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go){
+  background:var(--ov-fond),var(--ov-teinte)!important;
+  border:1px solid var(--ov-bord)!important;
+  color:var(--ov-txt)!important;
+  box-shadow:var(--ov-arete),var(--ov-ombre)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  text-shadow:none!important;filter:none!important;animation:none!important;
+}
+html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt-b.or,
+  #login-overlay .au-go,.jda-ok:not(.rouge),.ntf-act button.ok,.cpf-zone .cpf-btn.gold,.sf-btn.dore,.soc-profil .soc-prive-go,
+  .mc-cta,.m3-photo button.or,.m3-carte-a button.or,.mapx-tt-go.mapx-tt-3d,.mapx-ctrl button.mapx-b3d,.mapx-cer-b,.cpa-rond,
+  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go,.cine-fin-b button):hover:not([disabled]){
+  background:var(--ov-fond-h),var(--ov-teinte)!important;
+  border-color:var(--ov-bord-h)!important;
+  color:var(--ov-txt-h)!important;
+  box-shadow:var(--ov-arete),var(--ov-ombre-h)!important;
+  filter:none!important;
+}
+/* Les reflets qui balayaient l'or plein : trop vifs sur du verre */
+html.v2 :is(.sf-btn.dore,#login-overlay .au-go)::after{display:none!important}
+/* Les onglets, jours et pastilles choisis : la même matière, plus légère */
+html.v2 :is(.a2-rail button.on,.hn-rail button.on,.kal-p-tags button.on,.sg-tf.on,.dsc-r-j button.on,.sf-new-jours button.on,
+  .sp-e-tags button.on,.sv-seg button.on,.sp-e-seg button.on,.cpf-zone .cpf-tabs button.on,.cpf-zone .cpf-pick.on,.cp-stp.paye,.vt-ty.ok){
+  background:linear-gradient(180deg,rgba(243,220,138,.2),rgba(212,175,55,.09))!important;
+  border-color:rgba(212,175,55,.45)!important;
+  color:var(--ov-txt)!important;
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.42),inset 0 1px 0 rgba(255,236,180,.2)!important;
+  text-shadow:none!important;
+}
