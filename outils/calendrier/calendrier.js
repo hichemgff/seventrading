@@ -113,7 +113,7 @@ function kalRendre(){
   var choixCompte='<button type="button" class="kal-cpt-b'+(seul?' on':'')+'" onclick="kalCompteMenu(event)" aria-haspopup="listbox">'
     +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
     +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Risk','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
+  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Discipline','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
   var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
       return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
     +'<div class="kal-couches" role="group" aria-label="Ce que montrent les cases">'+couches.map(function(c){
@@ -174,7 +174,7 @@ function kalMoisHTML(k,opt){
       if(note&&(note.txt||note.tag))ic+='<i class="kal-not" data-tip="'+esc((note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]+(note.txt?' — ':''):'')+String(note.txt||'').slice(0,80))+'">'+kalIco('note')+'</i>';
       cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>=0?' pos':' neg'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+'" style="--i:'+it.toFixed(3)+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
         +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'
-          +(risk?'<i class="kal-risk '+risk+'" data-tip="Risk Management : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
+          +(risk?'<i class="kal-risk '+risk+'" data-tip="Discipline : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
           +(mac.length?'<span class="kal-mac">'+mac.map(function(x){return '<em>'+esc(x)+'</em>'}).join('')+'</span>':'')+'</span>'
         +(o&&o.n?'<b class="kal-j-pl">'+kalM(o.pl,true)+'</b><span class="kal-j-s">'+(o.trades?cpPlur(o.trades,'trade')+(o.trades?' · '+Math.round(o.gagnants/o.trades*100)+' %':''):cpPlur(o.n,'séance'))+'</span>':'')
         +(ic?'<span class="kal-j-ic">'+ic+'</span>':'')
@@ -311,7 +311,7 @@ function kalPanneau(iso,garder){
     +sec('Séances <i>'+o.comptes.length+'</i>',se)
     +sec('Argent',arg)
     +sec('Jalons',jal)
-    +'<section class="kal-p-s"><h4>Risk Management</h4>'+rk+'</section>'
+    +'<section class="kal-p-s"><h4>Discipline</h4>'+rk+'</section>'
     +'<section class="kal-p-s"><h4>Note du jour</h4>'+tags+'<textarea class="kal-p-note" rows="4" placeholder="Ce que tu retiens de la journée, ton état d\'esprit, les news…" oninput="kalNoteSaisie(\''+iso+'\',this.value)">'+esc(note.txt||'')+'</textarea></section>'
     +'<section class="kal-p-s"><h4>Ajouter à ce jour</h4><div class="kal-p-aj">'
       +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'dep\')">'+kalIco('plus')+'Dépense</button>'

@@ -557,19 +557,44 @@ lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), pl
 jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
 Test : `accueil.mjs` (et 390 844).
 
+### La Discipline, ex-Risk Management (`outils/discipline/discipline.js` et `discipline.css`)
+
+Le menu « Risk Management » s'appelle **Discipline** (vue `risk`, `#nav-risk`, palette, aide, calendrier :
+couche « Discipline »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
+en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Ce soir, as-tu tenu parole ? », « Le bilan
+du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (vert si
+parfait), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
+parfaits sur 30 jours) ; puis une carte **« Pour tous les comptes »** et **une carte par compte** (logo, phase,
+mini-anneau, « Tout cocher », « Régler ») où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot du soir**
+(verdict Respecté / Partiel / Non respecté : automatique d'après les cases — `vAuto` — tant qu'on ne le
+choisit pas ; conclusion) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
+de la plus difficile). Un jour parfait = toutes les cases, ou jugé « Respecté ». `openRiskDay(k)` ouvre la
+Discipline à cette date (`dscOuvrirJour`) ; l'ancienne vue `riskday` n'est plus utilisée.
+**Données** (inchangées pour l'historique) : `data.risk.days[iso] = {checks, conclusion, verdict, vAuto}` ;
+`data.risk.comptes[n] = {horaires, clip, parJour}` (fenêtres horaires et contrats max d'un compte, exception
+par jour de la semaine) ; **`data.risk.regles`** = une seule liste `{id, label, desc, accounts (vide = tous),
+jours (vide = tous)}`, reprise une fois des listes par jour de la semaine d'autrefois (`dscRegles`, ids
+gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un jour où il a été coché).
+**« Configurer »** (`dscCfgOuvrir(mode, sel, onglet)`) : la fenêtre de verre du centre d'ajout (classes
+`cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte** (pastilles des comptes actifs par phase,
+groupe linké d'un clic), onglets **Règles** (libellé, précision, jours L…D en or), **Horaires & contrats**
+(par défaut ou exception d'un jour ; plusieurs comptes reçoivent les mêmes réglages), **Bibliothèque**
+(`DSC_BIBLIO` : risque, exécution, mental, routine) ; à droite **la checklist du soir** pour le jour choisi ;
+« Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
+
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
 La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
 `renderCalendar` ; `calRendre('hcal')` d'autrefois reste pour l'accueil). Centré sur le
 **P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes) en carte de
 chaleur turquoise / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
-(carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point du Risk
-Management ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total, jours,
+(carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point de la
+Discipline ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total, jours,
 verts ; clic = objectifs de la semaine). Chiffres du mois : P&L, jours gagnants (anneau), meilleur et
 pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, Financés, Live ou un compte (bouton du rail → liste maison `kalCompteMenu`, recherche, logos, par phase) ;
-**couches** (Argent, Jalons, Risk, Annonces, Notes) ; vue **Année** (12 mosaïques, meilleur / pire
+**couches** (Argent, Jalons, Discipline, Annonces, Notes) ; vue **Année** (12 mosaïques, meilleur / pire
 mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (séances par compte → fiche, argent,
-jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans
+jalons, Discipline → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans
 `data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou
 jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné
 (`.kal-scene.relief`), chaque jour tradé monte en tour `.kal-tour` (hauteur selon |P&L|). Le même
@@ -714,6 +739,7 @@ node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tab
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
+node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
