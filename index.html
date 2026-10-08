@@ -11792,8 +11792,37 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 .kal-couches button.on{color:var(--k-or-l);background:rgba(212,175,55,.1)}
 .kal-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}
 .kal-portee{align-items:center}
-.kal-portee select.kal-compte,.kal-portee .jd-sel{height:30px!important;min-width:150px;border-radius:999px!important;font-size:12.5px!important;padding:0 30px 0 12px!important;
-  background-color:transparent!important;border:1px solid transparent!important;color:var(--k-mute)!important}
+.kal-cpt-b{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:220px;padding:0 10px 0 13px;border-radius:999px;border:0;background:transparent;
+  color:var(--k-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.kal-cpt-b span:not(.jd-flogo){overflow:hidden;text-overflow:ellipsis}
+.kal-cpt-b .jd-flogo{flex:0 0 16px}
+.kal-cpt-b svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.kal-cpt-b:hover{color:#fff}
+.kal-cpt-b.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
+.kal-cpt-b .jd-flogo{width:16px;height:16px;border-radius:4px}
+.kal-cpt{position:fixed;z-index:2500;width:290px;max-height:min(420px,calc(100vh - 120px));display:flex;flex-direction:column;padding:8px;border-radius:18px;color:#eee;
+  font-family:Geist,Inter,system-ui,sans-serif;background:rgba(18,18,22,.95);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 48px -16px rgba(0,0,0,.95);animation:kal-pop .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes kal-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.kal-cpt-q{position:relative;display:block;margin:0 0 6px}
+.kal-cpt-q svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;fill:none;stroke:rgba(237,237,237,.4);stroke-width:1.9;stroke-linecap:round}
+.kal-cpt-q input{width:100%;height:36px;padding:0 12px 0 32px!important;border-radius:11px!important;font:400 13px/1 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.3)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
+.kal-cpt-q input:focus{border-color:rgba(212,175,55,.5)!important}
+.kal-cpt-q input::-webkit-search-cancel-button{display:none}
+.kal-cpt-l{overflow:auto;min-height:0}
+.kal-cpt-g{font-size:11px;color:rgba(237,237,237,.42);padding:8px 8px 4px}
+.kal-cpt button{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 9px;border-radius:10px;border:0;background:transparent;color:#eee;
+  font:500 13px/1 inherit;font-family:inherit;cursor:pointer;text-align:left}
+.kal-cpt button:hover{background:rgba(255,255,255,.07)}
+.kal-cpt button.on{background:rgba(212,175,55,.12);color:#F3DC8A}
+.kal-cpt button.crame{opacity:.6}
+.kal-cpt button .jd-flogo{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.06)}
+.kal-cpt button span:not(.jd-flogo){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kal-cpt button .jd-flogo{flex:0 0 22px}
+.kal-cpt button small{font-size:10.5px;color:rgba(237,237,237,.42)}
+.kal-cpt .kal-cpt-tous{height:34px;color:#F3DC8A;font-size:12.5px;justify-content:center;background:rgba(212,175,55,.08);margin:0 0 4px}
+.kal-cpt-v{margin:10px;font-size:12px;color:rgba(237,237,237,.45);text-align:center}
 
 /* Chiffres du mois */
 .kal-kpis{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
@@ -11931,7 +11960,9 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 .kal-p-c em.v,.kal-p-l.v b{color:#5eead4}.kal-p-c em.r,.kal-p-l.r b{color:#ff9b9e}
 .kal-p-l{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12.5px}
 .kal-p-l:nth-child(odd){background:rgba(255,255,255,.03)}
-.kal-p-l span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
+.kal-p-l span:not(.jd-flogo){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
+.kal-p-l .jd-flogo{flex:0 0 20px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.06)}
+.kal-p-c .jd-flogo{flex:0 0 28px}
 .kal-p-jal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:0 0 6px;border-radius:12px;font-size:13px;font-weight:600}
 .kal-p-jal svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .kal-p-jal small{margin-left:auto;font-size:11px;font-weight:400;opacity:.75}
@@ -34228,7 +34259,7 @@ function semaineDuMois(iso){
    n'est pas comptee du tout — la prendre pour un jour calme ferait mentir
    la comparaison a mesure que le temps passe. Pour prolonger, ajouter les
    dates ici et repousser MACRO_FIN. */
-const MACRO_DEBUT='2026-04-01', MACRO_FIN='2026-09-16';
+const MACRO_DEBUT='2026-04-01', MACRO_FIN='2026-12-31';
 const MACRO_TYPES=[
   {id:'CPI', l:'CPI',  sub:'inflation consommateur'},
   {id:'PPI', l:'PPI',  sub:'prix a la production'},
@@ -34242,7 +34273,12 @@ const MACRO_CAL={
   '2026-06-17':['FOMC'], '2026-07-02':['NFP'],  '2026-07-08':['FOMC'], '2026-07-14':['CPI'],
   '2026-07-15':['PPI'],  '2026-07-29':['FOMC'], '2026-08-07':['NFP'],  '2026-08-12':['CPI'],
   '2026-08-13':['PPI'],  '2026-08-19':['FOMC'], '2026-09-04':['NFP'],  '2026-09-10':['PPI'],
-  '2026-09-11':['CPI'],  '2026-09-16':['FOMC']
+  '2026-09-11':['CPI'],  '2026-09-16':['FOMC'],
+  // Octobre à décembre 2026 : calendriers du BLS et de la Fed (minutes trois semaines après la décision).
+  '2026-10-02':['NFP'],  '2026-10-07':['FOMC'], '2026-10-14':['CPI'],  '2026-10-15':['PPI'],
+  '2026-10-28':['FOMC'], '2026-11-06':['NFP'],  '2026-11-10':['CPI'],  '2026-11-13':['PPI'],
+  '2026-11-18':['FOMC'], '2026-12-04':['NFP'],  '2026-12-09':['FOMC'], '2026-12-10':['CPI'],
+  '2026-12-15':['PPI'],  '2026-12-30':['FOMC']
 };
 // Ce que porte une date : la liste des annonces, [] pour un jour calme, et
 // null quand la date sort du calendrier tenu — auquel cas on ne conclut rien.
@@ -41198,9 +41234,11 @@ function kalJours(de,a){
   });
   // L'argent du registre (tous comptes, ou celui choisi)
   var nomSeul=compteSeul?String(nomDe(compteSeul)).toLowerCase():'';
+  // Jamais d'identifiant interne : une ligne qui nomme un compte par sa clé prend son nom lisible.
+  var qui=function(r){var c=String(r.account||'').trim();return c?(A[c]?nomDe(c):c):(r.propfirm||'—')};
   var garde=function(r){return KAL.portee==='tout'||(nomSeul&&String(r.account||'').trim().toLowerCase()===nomSeul)};
-  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v})});
-  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v,c:r.comment||''})});
+  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:qui(r),f:r.propfirm||'',v:v})});
+  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:qui(r),f:r.propfirm||'',v:v,c:r.comment||''})});
   return {J:J,data:data};
 }
 function kalRisk(data,iso){
@@ -41234,8 +41272,10 @@ function kalRendre(){
   var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})})
     .sort(function(x,y){return String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
   var portees=[['tout','Tous les comptes'],['challenge','Challenges'],['funded','Financés'],['live','Live']];
-  var choixCompte='<select class="kal-compte" onchange="kalPortee(this.value||\'tout\')" aria-label="Un compte"><option value="">Un compte…</option>'
-    +cles.map(function(c){return '<option value="c:'+esc(c)+'"'+(KAL.portee==='c:'+c?' selected':'')+'>'+esc(nomCompte(A[c]))+'</option>'}).join('')+'</select>';
+  var seul=KAL.portee.indexOf('c:')===0?A[KAL.portee.slice(2)]:null;
+  var choixCompte='<button type="button" class="kal-cpt-b'+(seul?' on':'')+'" onclick="kalCompteMenu(event)" aria-haspopup="listbox">'
+    +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
   var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Risk','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
   var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
       return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
@@ -41332,6 +41372,41 @@ function kalAnneeHTML(an){
     +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
     +'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div></section>'
     +'<section class="kal-annee">'+mois.join('')+'</section>';
+}
+
+/* La liste des comptes : recherche, logos, rangés par phase. */
+function kalCompteMenu(ev){
+  ev.stopPropagation();
+  var vieux=document.getElementById('kal-cpt');if(vieux){vieux.remove();return}
+  var A=(getUserData()||{}).accounts||{};
+  var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})});
+  var grp=[['challenge','Challenges'],['funded','Financés'],['live','Live']];
+  var phase=function(a){return (a.phase||'challenge')==='funded'?(a.live?'live':'funded'):'challenge'};
+  var m=document.createElement('div');m.id='kal-cpt';m.className='kal-cpt';m.setAttribute('role','listbox');m.setAttribute('data-casse','non');
+  var liste=function(q){
+    q=String(q||'').trim().toLowerCase();
+    return grp.map(function(g){
+      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')).toLowerCase().indexOf(q)>=0)})
+        .sort(function(x,y){return (A[x].state==='blown')-(A[y].state==='blown')||String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
+      if(!L.length)return '';
+      return '<div class="kal-cpt-g">'+g[1]+'</div>'+L.map(function(c){var a=A[c];
+        return '<button type="button" role="option" class="'+(KAL.portee==='c:'+c?'on':'')+(a.state==='blown'?' crame':'')+'" onclick="kalPortee(\'c:'+esc(c)+'\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">'
+          +(fLogo(a.propFirm)||'<span class="jd-flogo vide"></span>')+'<span>'+esc(nomCompte(a))+'</span>'
+          +'<small>'+(a.state==='blown'?'cramé':a.state==='passed'?'validé':'en cours')+'</small></button>'}).join('');
+    }).join('')||'<p class="kal-cpt-v">Aucun compte</p>';
+  };
+  m.innerHTML='<label class="kal-cpt-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Chercher un compte…" aria-label="Chercher un compte"/></label>'
+    +(KAL.portee.indexOf('c:')===0?'<button type="button" class="kal-cpt-tous" onclick="kalPortee(\'tout\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">Revenir à tous les comptes</button>':'')
+    +'<div class="kal-cpt-l">'+liste('')+'</div>';
+  document.body.appendChild(m);
+  var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth;
+  m.style.left=Math.max(10,Math.min(innerWidth-w-10,b.left))+'px';
+  m.style.top=(b.bottom+8)+'px';
+  var inp=m.querySelector('input');
+  inp.addEventListener('input',function(){m.querySelector('.kal-cpt-l').innerHTML=liste(inp.value)});
+  if(matchMedia('(pointer:fine)').matches)setTimeout(function(){try{inp.focus({preventScroll:true})}catch(_){}},20);
+  var fermer=function(e){if(e.type==='keydown'&&e.key!=='Escape')return;if(e.type==='mousedown'&&m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',fermer,true)};
+  setTimeout(function(){document.addEventListener('mousedown',fermer,true);document.addEventListener('keydown',fermer,true)},0);
 }
 
 /* ─── Les gestes ─── */

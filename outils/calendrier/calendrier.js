@@ -70,9 +70,11 @@ function kalJours(de,a){
   });
   // L'argent du registre (tous comptes, ou celui choisi)
   var nomSeul=compteSeul?String(nomDe(compteSeul)).toLowerCase():'';
+  // Jamais d'identifiant interne : une ligne qui nomme un compte par sa clé prend son nom lisible.
+  var qui=function(r){var c=String(r.account||'').trim();return c?(A[c]?nomDe(c):c):(r.propfirm||'—')};
   var garde=function(r){return KAL.portee==='tout'||(nomSeul&&String(r.account||'').trim().toLowerCase()===nomSeul)};
-  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v})});
-  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:r.account||r.propfirm||'—',f:r.propfirm||'',v:v,c:r.comment||''})});
+  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:qui(r),f:r.propfirm||'',v:v})});
+  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:qui(r),f:r.propfirm||'',v:v,c:r.comment||''})});
   return {J:J,data:data};
 }
 function kalRisk(data,iso){
@@ -106,8 +108,10 @@ function kalRendre(){
   var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})})
     .sort(function(x,y){return String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
   var portees=[['tout','Tous les comptes'],['challenge','Challenges'],['funded','Financés'],['live','Live']];
-  var choixCompte='<select class="kal-compte" onchange="kalPortee(this.value||\'tout\')" aria-label="Un compte"><option value="">Un compte…</option>'
-    +cles.map(function(c){return '<option value="c:'+esc(c)+'"'+(KAL.portee==='c:'+c?' selected':'')+'>'+esc(nomCompte(A[c]))+'</option>'}).join('')+'</select>';
+  var seul=KAL.portee.indexOf('c:')===0?A[KAL.portee.slice(2)]:null;
+  var choixCompte='<button type="button" class="kal-cpt-b'+(seul?' on':'')+'" onclick="kalCompteMenu(event)" aria-haspopup="listbox">'
+    +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
   var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Risk','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
   var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
       return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
@@ -204,6 +208,41 @@ function kalAnneeHTML(an){
     +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
     +'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div></section>'
     +'<section class="kal-annee">'+mois.join('')+'</section>';
+}
+
+/* La liste des comptes : recherche, logos, rangés par phase. */
+function kalCompteMenu(ev){
+  ev.stopPropagation();
+  var vieux=document.getElementById('kal-cpt');if(vieux){vieux.remove();return}
+  var A=(getUserData()||{}).accounts||{};
+  var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})});
+  var grp=[['challenge','Challenges'],['funded','Financés'],['live','Live']];
+  var phase=function(a){return (a.phase||'challenge')==='funded'?(a.live?'live':'funded'):'challenge'};
+  var m=document.createElement('div');m.id='kal-cpt';m.className='kal-cpt';m.setAttribute('role','listbox');m.setAttribute('data-casse','non');
+  var liste=function(q){
+    q=String(q||'').trim().toLowerCase();
+    return grp.map(function(g){
+      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')).toLowerCase().indexOf(q)>=0)})
+        .sort(function(x,y){return (A[x].state==='blown')-(A[y].state==='blown')||String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
+      if(!L.length)return '';
+      return '<div class="kal-cpt-g">'+g[1]+'</div>'+L.map(function(c){var a=A[c];
+        return '<button type="button" role="option" class="'+(KAL.portee==='c:'+c?'on':'')+(a.state==='blown'?' crame':'')+'" onclick="kalPortee(\'c:'+esc(c)+'\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">'
+          +(fLogo(a.propFirm)||'<span class="jd-flogo vide"></span>')+'<span>'+esc(nomCompte(a))+'</span>'
+          +'<small>'+(a.state==='blown'?'cramé':a.state==='passed'?'validé':'en cours')+'</small></button>'}).join('');
+    }).join('')||'<p class="kal-cpt-v">Aucun compte</p>';
+  };
+  m.innerHTML='<label class="kal-cpt-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Chercher un compte…" aria-label="Chercher un compte"/></label>'
+    +(KAL.portee.indexOf('c:')===0?'<button type="button" class="kal-cpt-tous" onclick="kalPortee(\'tout\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">Revenir à tous les comptes</button>':'')
+    +'<div class="kal-cpt-l">'+liste('')+'</div>';
+  document.body.appendChild(m);
+  var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth;
+  m.style.left=Math.max(10,Math.min(innerWidth-w-10,b.left))+'px';
+  m.style.top=(b.bottom+8)+'px';
+  var inp=m.querySelector('input');
+  inp.addEventListener('input',function(){m.querySelector('.kal-cpt-l').innerHTML=liste(inp.value)});
+  if(matchMedia('(pointer:fine)').matches)setTimeout(function(){try{inp.focus({preventScroll:true})}catch(_){}},20);
+  var fermer=function(e){if(e.type==='keydown'&&e.key!=='Escape')return;if(e.type==='mousedown'&&m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',fermer,true)};
+  setTimeout(function(){document.addEventListener('mousedown',fermer,true);document.addEventListener('keydown',fermer,true)},0);
 }
 
 /* ─── Les gestes ─── */

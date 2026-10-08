@@ -446,9 +446,9 @@ La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé
 **P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes) en carte de
 chaleur turquoise / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
 (carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point du Risk
-Management ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC). Colonne **Semaine** (total, jours,
+Management ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total, jours,
 verts ; clic = objectifs de la semaine). Chiffres du mois : P&L, jours gagnants (anneau), meilleur et
-pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, Financés, Live ou un compte ;
+pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, Financés, Live ou un compte (bouton du rail → liste maison `kalCompteMenu`, recherche, logos, par phase) ;
 **couches** (Argent, Jalons, Risk, Annonces, Notes) ; vue **Année** (12 mosaïques, meilleur / pire
 mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (séances par compte → fiche, argent,
 jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans

@@ -20,6 +20,15 @@ await p.screenshot({path:S+'shots/kal_mois_'+W+'.png',fullPage:true});
 // Portée : challenges seulement
 const ch=await p.evaluate(()=>{kalPortee('challenge');const t=document.querySelector('#kal .kal-k.vedette b').textContent;kalPortee('tout');return t});
 ok(ch!==a.txt,'portée Challenges : '+ch);
+// Un compte : la liste maison (pas de menu natif), recherche, choix
+await p.click('#kal .kal-cpt-b');await p.waitForSelector('#kal-cpt');
+const lc=await p.evaluate(()=>({n:document.querySelectorAll('#kal-cpt .kal-cpt-l button').length,sel:document.querySelectorAll('#kal select').length,lw:document.querySelector('#kal-cpt .jd-flogo')?.getBoundingClientRect().width}));
+await p.click('#kal-cpt .kal-cpt-l button');await p.waitForTimeout(400);
+const un=await p.evaluate(()=>({p:KAL.portee,b:document.querySelector('#kal .kal-cpt-b').classList.contains('on')}));
+ok(lc.n>0&&lc.sel===0&&lc.lw<=24&&un.p.startsWith('c:')&&un.b,'un compte : liste maison ('+lc.n+'), choisi '+un.p);
+await p.evaluate(()=>kalPortee('tout'));
+// Annonces macro jusqu'à fin 2026
+ok(await p.evaluate(()=>macroDe('2026-12-10').includes('CPI')&&macroDe('2026-11-06').includes('NFP')&&macroDe('2026-12-09').includes('FOMC')),'annonces macro jusqu\'à décembre 2026');
 // Couches : retirer l'argent
 await p.evaluate(()=>kalCouche('argent'));
 ok(await p.evaluate(()=>!document.querySelector('#kal .kal-pay,#kal .kal-dep')),'couche Argent masquée');
@@ -27,7 +36,8 @@ await p.evaluate(()=>kalCouche('argent'));
 // Panneau du jour
 const iso=await p.evaluate(()=>{const b=document.querySelector('#kal .kal-j.pos:not(.hors)');b.click();return b.getAttribute('onclick').match(/'(.+)'/)[1]});
 await p.waitForTimeout(500);
-const pa=await p.evaluate(()=>({on:document.getElementById('kal-p').classList.contains('on'),n:document.querySelectorAll('#kal-p .kal-p-c').length,sel:!!document.querySelector('#kal .kal-j.sel')}));
+const pa=await p.evaluate(()=>({logos:[...document.querySelectorAll('#kal-p .jd-flogo')].every(l=>l.getBoundingClientRect().width<=30),ids:/\bACC-\d/.test(document.getElementById('kal-p').textContent),on:document.getElementById('kal-p').classList.contains('on'),n:document.querySelectorAll('#kal-p .kal-p-c').length,sel:!!document.querySelector('#kal .kal-j.sel')}));
+ok(pa.logos&&!pa.ids,'panneau : logos à leur taille, aucun identifiant interne');
 ok(pa.on&&pa.n>0&&pa.sel,'panneau du jour ouvert ('+iso+') : '+pa.n+' séances');
 await p.screenshot({path:S+'shots/kal_jour_'+W+'.png'});
 // Note et étiquette
