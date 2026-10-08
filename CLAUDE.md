@@ -82,9 +82,10 @@ Propfirms (les prix viennent du comparateur).
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
   **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil) : sur
-  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** (buffer saisi,
-  sinon l'objectif du financé ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
-  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer) → **payout disponible**
+  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** **seulement si
+  un buffer est saisi** sur le compte (`acc.buffer` ; sinon aucune étape ni mention « Buffer », choix de
+  l'utilisateur ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
+  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé) → **payout disponible**
   (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
   de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,
@@ -213,6 +214,11 @@ match /prive/{uid} {
   (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat
   deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies,
   l'ancien tracé entrées/sorties revient (`.sc-repli`). Test : `sccmp.mjs`.
+- **Profil privé et bandeau** : un profil privé sort du classement et de « Comparer » (réglage
+  « Profil privé » de `spEditer`). Le bandeau du Classement / Comparer (`socProfilHTML`) le dit
+  (`.soc-prive-b`, cases en retrait) avec « Passer en public » (`socPasserPublic`, `jdConfirmer`).
+  Les séances partagées (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus
+  anciens partent (Firestore refuse un document de plus de 1 Mo). Test : `socprive.mjs` (et 390 844).
 - `sf*` : **Le Fil** — stories, compositeur avec séance jointe, posts façon
   Strava, respects (double-tap), commentaires, abonnements, recherche de traders
   (`sfChercher`), profils privés (`sfPrive`, `sfDemandes`, `sfRepondre`).
@@ -672,6 +678,7 @@ node svtest.mjs 1440 900 # la page profil
 node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
+node socprive.mjs        # profil privé : bandeau du classement / Comparer, « Passer en public », taille du partage
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
