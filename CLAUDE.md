@@ -576,6 +576,19 @@ preuve se relie au payout par `d.payout`, sinon toute seule : même firme, même
 2 % près), la plus proche en date. Visionneuse maison `vtOuvrir` (Télécharger, Échap). Un fichier lâché
 n'importe où sur la vue entre au coffre. Le trésor du tableau de bord a un bouton « Ouvrir le
 coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `coffre.mjs` (et 390 844).
+**La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
+(`VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`).
+**Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
+`vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
+certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDessiner`, 1080 × 1350 ;
+story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. Contenu : marque, logo de la firme,
+« PAYOUT » + « CERTIFICAT » (ou « CHALLENGE » + « VALIDÉ ») entre équerres d'or, « Décerné à » (pseudo,
+sinon prénom nom, modifiable dans la fenêtre), montant, médaille au taureau, six informations
+(`vcDonnees`), « Vérifié par Minotor Trading » et un n° `MT-AAAA-P…`/`C…`. Fenêtre `#vc-ov` : format,
+nom, **Télécharger** (PNG nommé), **Partager** (`navigator.share` avec le fichier, si le téléphone le
+permet), **Publier dans la communauté** (`soc.img` compressé par `socCompresser`, texte prérempli dans
+le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fois. Test : `certificat.mjs`
+(et 390 844).
 
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
@@ -735,6 +748,7 @@ node cpapay.mjs           # centre d'ajout en mode payout : compte financé, dem
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
+node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)

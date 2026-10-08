@@ -85,7 +85,7 @@ function vtRendre(data,docs){
   data=data||getUserData()||{};
   VT_TIPS=[];
   var D=vtDonnees(data);
-  h.innerHTML=vtTresorHTML(D)+vtFirmesHTML(D)+vtDocsHTML(D,docs||[]);
+  h.innerHTML=vtTresorHTML(D)+vtVitrineHTML(D,data)+vtFirmesHTML(D)+vtDocsHTML(D,docs||[]);
   vtBrancher(h);
   vtVignettes(docs||[]);
   if(!h._vu){h._vu=1;h.classList.add('vt-entree');setTimeout(function(){h.classList.remove('vt-entree')},1600)}
@@ -191,27 +191,47 @@ function vtTresorHTML(D){
       +'<path d="'+aire+'" fill="url(#vt-cb-a)"/><path d="'+chemin+'" class="vt-cb-l" vector-effect="non-scaling-stroke"/></svg>'
       +marques+'<div class="vt-cb-x">'+axe+'</div><div class="vt-cb-y"><span>'+a2K(tot)+'</span><span>'+a2K(tot/2)+'</span></div></div></div>';
 
-  // ── La vitrine : un certificat par payout, avec son sceau de preuve ──
-  var MAXV=40, liste=pays.slice().reverse().slice(0,MAXV);
-  var certifs=liste.map(function(p,i){
-    var n=pays.length-i, rec=p===gros, doc=p.doc;
-    return '<article class="a2-ce vt-ce'+(rec?' rec':'')+(doc?' just':'')+'" style="--d:'+(i*45)+'ms"'
-      +vtTip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2E(p.c||'Payout')+' · '+a2Firme(p.f)+'</div><em>'+vtJourLong(p.date)+' · '+(doc?'preuve : '+a2E(doc.name):'pas encore de preuve')+'</em>')+'>'
-      +'<header>'+a2Logo(p.f)+'<span class="a2-ce-f">'+a2Firme(p.f)+'</span>'+(rec?'<i>Record</i>':'<em>N° '+n+'</em>')+'</header>'
-      +'<b>'+a2M(p.v)+'</b>'
-      +'<footer><span>'+a2E(p.c||'—')+'</span><time>'+a2Jour(p.date)+'</time></footer>'
-      +(doc?'<button type="button" class="vt-sceau" onclick="vtOuvrir(\''+a2E(doc.id)+'\')" aria-label="Voir la preuve" data-tip="Voir la preuve">'+vtIco('sceau')+'</button>'
-        :'<button type="button" class="vt-sceau vide" onclick="vtPreuve(\''+a2E(p.id)+'\')" aria-label="Ajouter la preuve" data-tip="Ajouter la preuve de ce payout">'+vtIco('trombone')+'</button>')
-      +'</article>';
-  }).join('');
-  var plus=pays.length>MAXV?'<button type="button" class="a2-ce plus" onclick="switchView(\'compta-global\')">+ '+(pays.length-MAXV)+'<span>dans la comptabilité</span></button>':'';
-  var vitrine='<div class="vt-vit"><div class="vt-vit-h"><b>La vitrine</b><span>'+a2Plur(pays.length,'certificat')+' · le sceau d’or = preuve rangée</span>'
-    +'<span class="vt-vit-nav"><button type="button" aria-label="Précédents" onclick="vtVitrine(-1)">'+a2Ico('fleche')+'</button><button type="button" aria-label="Suivants" onclick="vtVitrine(1)">'+a2Ico('fleche')+'</button></span></div>'
-    +'<div class="vt-vit-r" data-carre>'+certifs+plus+'</div></div>';
-
   return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+courbe+'</div></div>'
-    +vitrine+'</section>';
+    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+courbe+'</div></div></section>';
+}
+/* ─── La vitrine des certificats : payouts et challenges validés ─── */
+var VT_VIT='pay';
+try{VT_VIT=localStorage.getItem('jd-vt-vit')==='chal'?'chal':'pay'}catch(_){}
+function vtVitOnglet(o){VT_VIT=o;try{localStorage.setItem('jd-vt-vit',o)}catch(_){}renderVault()}
+function vtVitrineHTML(D,data){
+  var pays=D.pays, ch=typeof vcChallenges==='function'?vcChallenges(data):[];
+  if(!pays.length&&!ch.length)return '';
+  var ong=VT_VIT==='chal'&&ch.length||!pays.length?'chal':'pay';
+  var gros=pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null);
+  var MAXV=40, cartes='';
+  if(ong==='pay'){
+    cartes=pays.slice().reverse().slice(0,MAXV).map(function(p,i){
+      var n=pays.length-i, rec=p===gros, doc=p.doc;
+      return '<article class="a2-ce vt-ce'+(rec?' rec':'')+(doc?' just':'')+'" style="--d:'+(i*45)+'ms" role="button" tabindex="0" onclick="vcOuvrir(\'pay\',\''+a2E(p.id)+'\')" onkeydown="if(event.key===\'Enter\')this.click()"'
+        +vtTip('<div class="a2-tt-h">'+a2Logo(p.f)+'<b>'+a2M(p.v)+'</b></div><div>'+a2E(p.c||'Payout')+' · '+a2Firme(p.f)+'</div><em>'+vtJourLong(p.date)+' · '+(doc?'preuve : '+a2E(doc.name):'pas encore de preuve')+'</em><em>Clique pour le certificat à partager</em>')+'>'
+        +'<header>'+a2Logo(p.f)+'<span class="a2-ce-f">'+a2Firme(p.f)+'</span>'+(rec?'<i>Record</i>':'<em>N° '+n+'</em>')+'</header>'
+        +'<b>'+a2M(p.v)+'</b>'
+        +'<footer><span>'+a2E(p.c||'—')+'</span><time>'+a2Jour(p.date)+'</time></footer>'
+        +(doc?'<button type="button" class="vt-sceau" onclick="event.stopPropagation();vtOuvrir(\''+a2E(doc.id)+'\')" aria-label="Voir la preuve" data-tip="Voir la preuve">'+vtIco('sceau')+'</button>'
+          :'<button type="button" class="vt-sceau vide" onclick="event.stopPropagation();vtPreuve(\''+a2E(p.id)+'\')" aria-label="Ajouter la preuve" data-tip="Ajouter la preuve de ce payout">'+vtIco('trombone')+'</button>')
+        +'</article>';
+    }).join('')+(pays.length>MAXV?'<button type="button" class="a2-ce plus" onclick="switchView(\'compta-global\')">+ '+(pays.length-MAXV)+'<span>dans la comptabilité</span></button>':'');
+  }else{
+    cartes=ch.slice(0,MAXV).map(function(c,i){
+      return '<article class="a2-ce vt-ce chal" style="--d:'+(i*45)+'ms" role="button" tabindex="0" onclick="vcOuvrir(\'chal\',\''+a2E(c.id)+'\')" onkeydown="if(event.key===\'Enter\')this.click()"'
+        +vtTip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>Validé'+(c.date?' le '+vtJourLong(c.date):'')+(c.nSe?' · '+a2Plur(c.nSe,'séance'):'')+'</div><em>Clique pour le certificat à partager</em>')+'>'
+        +'<header>'+a2Logo(c.f)+'<span class="a2-ce-f">'+a2Firme(c.f)+'</span><i class="ok">Validé</i></header>'
+        +'<b>'+(c.pl?a2M(c.pl):a2E(c.taille?a2K(c.taille):'✓'))+'</b>'
+        +'<footer><span>'+a2E(c.nom)+'</span><time>'+(c.date?a2Jour(c.date):'')+'</time></footer>'
+        +'<span class="vt-sceau ok" aria-hidden="true">'+vtIco('sceau')+'</span>'
+        +'</article>';
+    }).join('');
+  }
+  var tab=function(k,l,n){return '<button type="button" role="tab" aria-selected="'+(ong===k)+'" class="'+(ong===k?'on':'')+'"'+(n?'':' disabled')+' onclick="vtVitOnglet(\''+k+'\')">'+l+'<i>'+n+'</i></button>'};
+  return '<section class="vt-s vt-vits"><header class="vt-h"><div><h2>La vitrine</h2><p>Un certificat pour chaque payout et chaque challenge validé : clique pour le télécharger ou le partager.</p></div>'
+    +'<div class="vt-vit-nav"><button type="button" aria-label="Précédents" onclick="vtVitrine(-1)">'+a2Ico('fleche')+'</button><button type="button" aria-label="Suivants" onclick="vtVitrine(1)">'+a2Ico('fleche')+'</button></div></header>'
+    +'<div class="vt-vit-tabs" role="tablist">'+tab('pay','Payouts',pays.length)+tab('chal','Challenges validés',ch.length)+'</div>'
+    +'<div class="vt-vit-r" data-carre>'+cartes+'</div></section>';
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
