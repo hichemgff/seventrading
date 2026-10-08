@@ -40,7 +40,15 @@
 #dsc .dsc-btn.dore:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 28px -10px rgba(212,175,55,.9)}
 
 .dsc-anneau{position:relative;width:172px;height:172px;display:grid;place-items:center}
-.dsc-an{width:172px;height:172px}
+.dsc-anneau::before{content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(212,175,55,.2),rgba(212,175,55,.06) 62%,transparent 100%)}
+.dsc-anneau.parfait::before{background:radial-gradient(closest-side,rgba(47,203,110,.24),rgba(47,203,110,.07) 62%,transparent 100%)}
+.dsc-anneau.futur::before{display:none}
+.dsc-anneau>*{position:relative}
+.dsc-anneau>.dsc-an-c{position:absolute}
+.dsc-an{width:172px;height:172px;overflow:visible}
+/* Le halo déborde de l'anneau au lieu d'être coupé en carré par le cadre du dessin. */
+.dsc-mi{overflow:visible}
 .dsc-an .fond{stroke:rgba(255,255,255,.07)}
 #dsc svg.zero .arc{stroke-opacity:0}
 .dsc-an .arc{stroke:#E0B84A;filter:drop-shadow(0 0 10px rgba(212,175,55,.45));transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
@@ -69,7 +77,12 @@
 .dsc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
 .dsc-carte{padding:18px;display:flex;flex-direction:column;gap:14px;transition:border-color .3s,box-shadow .3s}
 .dsc-carte.plein{border-color:rgba(47,203,110,.35);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),0 0 0 1px rgba(47,203,110,.12),0 16px 40px -20px rgba(47,203,110,.45)}
-.dsc-carte header{display:flex;align-items:center;gap:12px}
+.dsc-carte{position:relative}
+.dsc-carte header{display:flex;align-items:center;gap:12px;padding-right:22px}
+/* La croix : effacer les règles de la carte. Discrète, rouge au survol. */
+#dsc .dsc-c-x{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;
+  font-size:15px;line-height:1;color:var(--d-mute2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:color .2s,background .2s,border-color .2s}
+#dsc .dsc-c-x:hover,#dsc .dsc-c-x:focus-visible{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
 .dsc-c-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);overflow:hidden}
 .dsc-c-logo .jd-flogo{width:30px;height:30px;border-radius:8px;background:transparent}
 .dsc-c-logo i{font-style:normal;font-size:13px;font-weight:600;color:#fff}
@@ -107,6 +120,7 @@
 .dsc-it-t small{font-size:12px;line-height:1.4;color:var(--d-mute)}
 .dsc-tag{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--d-mute);padding:4px 9px;border-radius:999px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.dsc-it-t .dsc-tag{justify-self:start;margin-top:3px;white-space:normal}
 .dsc-tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dsc-carte footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #dsc .dsc-lien{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;
@@ -120,14 +134,6 @@
 .dsc-soir-h b{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#fff}
 .dsc-soir-h b svg{width:17px;height:17px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dsc-soir-h span{font-size:12.5px;color:var(--d-mute)}
-.dsc-verd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#dsc .dsc-verd button{height:36px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;color:var(--d-mute);
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
-#dsc .dsc-verd button:hover{color:#fff;border-color:rgba(255,255,255,.18)}
-#dsc .dsc-verd button.ok.on{color:#86efac;background:rgba(47,203,110,.14);border-color:rgba(47,203,110,.45)}
-#dsc .dsc-verd button.partial.on{color:var(--d-or-l);background:var(--d-or-s);border-color:rgba(212,175,55,.5)}
-#dsc .dsc-verd button.ko.on{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
-.dsc-auto{font-style:normal;font-size:10.5px;font-weight:600;color:var(--d-or-l);background:var(--d-or-s);padding:3px 8px;border-radius:999px}
 #dsc #dsc-note{width:100%;min-height:92px;resize:vertical;padding:13px 15px;border-radius:16px;font:400 14px/1.55 inherit;font-family:inherit;color:#fff;
   background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);outline:0;transition:border-color .2s,box-shadow .2s}
 #dsc #dsc-note:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
@@ -268,7 +274,7 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-ov .dsc-add input:focus{border-color:rgba(212,175,55,.55)!important;box-shadow:0 0 0 3px rgba(212,175,55,.13)!important}
 .dsc-ov .dsc-add .cp-btn{height:42px}
 .dsc-bc{margin:0 0 16px}
-.dsc-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.dsc-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;align-items:start}
 .dsc-b{display:grid;gap:4px;text-align:left;padding:13px 14px;border-radius:16px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s,background .2s}
 .dsc-b:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
 .dsc-b b{font-size:13.5px;font-weight:600}
@@ -279,12 +285,16 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-b em{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cp-or-l)}
 .dsc-b em svg{width:13px;height:13px;stroke-width:2.2}
 .dsc-b.deja{cursor:default;opacity:.6;transform:none}
+/* Tes propres horaires : une carte de saisie, pas un bouton */
+.dsc-b.dsc-hman{cursor:default;gap:6px;border-style:dashed;border-color:rgba(212,175,55,.3)}
+.dsc-b.dsc-hman:hover{transform:none}
+.dsc-hman-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dsc-hman-l em{font-style:normal;color:var(--cp-mute)}
+.dsc-ov .dsc-hman-l input{width:104px;height:36px;padding:0 10px!important;border-radius:10px!important;font:500 13px/1 inherit;font-family:inherit;color:#fff!important;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
+.dsc-ov .dsc-hman-l .cp-btn{height:36px;margin-left:auto}
+.dsc-hman-c{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .dsc-b.deja em{color:#86efac}
-.dsc-ov .dsc-fj{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;width:max-content}
-.dsc-ov .dsc-fj::-webkit-scrollbar{display:none}
-.dsc-ov .dsc-fj button{flex:0 0 auto}
-.dsc-fj button.exc{position:relative}
-.dsc-fj button.exc::after{content:'';position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--cp-or)}
 /* Clip size : le réglage − / +, la répartition de tes trades par taille */
 .dsc-clip{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:14px}
 .dsc-clip-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -304,18 +314,6 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-cr em{font-style:normal;font-size:12.5px;font-weight:600;color:#fff;text-align:right}
 .dsc-clip-s{margin:0;font-size:12.5px;line-height:1.55;color:var(--cp-mute)}
 .dsc-clip-s b{color:#fff;font-weight:600}
-.dsc-fb{padding:14px 16px;margin:0 0 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:12px}
-.dsc-fb-h{display:grid;gap:2px}
-.dsc-fb-h b{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#fff}
-.dsc-fb-h b svg{width:15px;height:15px;color:var(--cp-or)}
-.dsc-fb-h span{font-size:12px;color:var(--cp-mute)}
-.dsc-fb .cpa-qte{max-width:200px}
-.dsc-fh{display:grid;gap:8px}
-.dsc-fh-l{display:flex;align-items:center;gap:8px}
-.dsc-fh-l>span{color:var(--cp-mute)}
-.dsc-ov .dsc-fh-l input{width:120px;height:40px;padding:0 12px!important;border-radius:12px!important;font:500 14px/1 inherit;font-family:inherit;color:#fff!important;
-  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
-.dsc-exc-x{margin:0 0 4px}
 /* L'aperçu : la checklist du soir */
 .dsc-ap .dsc-ap-j{margin:0 20px 10px;align-self:flex-start}
 .dsc-ap-l{gap:10px!important}
@@ -336,7 +334,6 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 #dsc-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){
   .dsc-ap .dsc-ap-j{margin:0 16px 10px}
-  .dsc-ov .dsc-fj button{padding:0 10px}
   .dsc-bg{grid-template-columns:minmax(0,1fr)}
   .dsc-r{grid-template-columns:minmax(0,1fr) auto}
   .dsc-r-i{display:none}

@@ -568,9 +568,11 @@ en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Aujourd'
 du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (vert si
 parfait), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
 parfaits sur 30 jours) ; puis une carte **« Pour tous les comptes »** et **une carte par compte** (logo, phase,
-mini-anneau, « Tout cocher », « Régler ») où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot du soir**
-(verdict Respecté / Partiel / Non respecté : automatique d'après les cases — `vAuto` — tant qu'on ne le
-choisit pas ; conclusion) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
+mini-anneau, « Tout cocher », « Régler », petite croix en haut à droite `dscEffacerCarte` qui efface les règles
+de la carte après confirmation — un compte : ses règles propres, ses horaires et sa taille ; « Pour tous » : les
+règles générales) où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot du soir**
+(la conclusion ; plus de boutons de verdict, choix de l'utilisateur : le verdict Respecté / Partiel / Non
+respecté suit toujours les cases — `vAuto` — et s'affiche en pastille sous l'anneau) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
 de la plus difficile). Un jour parfait = toutes les cases, ou jugé « Respecté ». `openRiskDay(k)` ouvre la
 Discipline à cette date (`dscOuvrirJour`) ; l'ancienne vue `riskday` n'est plus utilisée.
 **Données** (inchangées pour l'historique) : `data.risk.days[iso] = {checks, conclusion, verdict, vAuto}` ;
@@ -583,16 +585,19 @@ gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un j
 (la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D en or),
 les mêmes des deux côtés ; par compte, d'abord **Choix du compte** (pastilles des comptes actifs par phase, groupe
 linké d'un clic, « Continuer vers les règles » ; les autres onglets rappellent les comptes choisis `.dsc-pour`,
-« Changer ») et à la fin **Horaires & contrats** (par défaut ou exception d'un jour ; plusieurs comptes reçoivent
-les mêmes réglages). La bibliothèque **Règles**
-(`DSC_BIBLIO`, choix de l'utilisateur) : **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading »),
-**Horaires** (`DSC_SESSIONS`, heure de Paris : Session Européenne 09:00 → 15:30, Session US 15:30 → 22:00, Session
-Asian 00:00 → 09:00, avec la part des trades prise dans chacune — heures d'entrée des carnets ramenées à Paris),
-**Clip size** : un réglage **− / +** (`dscClipHTML`, « Ajouter » / « Mettre à jour » / « Réglé » ; pour tous
-les comptes, une seule règle « N contrats au maximum », mise à jour sans doublon) avec dessous la répartition des
-trades par taille (un clic règle la valeur), le clip habituel, le plus gros pris et ce qui est déjà réglé (`dscTrading`) et **Routine** (seulement « Équation du risque remplie » et « Journal de trading rempli ») ; risque et
-exécution retirés. Par compte, un clic règle la fiche des comptes choisis ;
-pour tous les comptes, il devient une règle) ; à droite **la checklist du soir** pour le jour choisi ;
+« Changer »). Plus d'onglet « Horaires & contrats » (choix de l'utilisateur) : les fenêtres et la taille d'un compte
+se règlent dans **Règles** (sessions, tes propres horaires, clip size) ; plusieurs comptes reçoivent les mêmes
+réglages ; les exceptions par jour d'autrefois (`parJour`) restent appliquées. La bibliothèque **Règles**
+(`DSC_BIBLIO`, choix de l'utilisateur), dans cet ordre : **Routine** (seulement « Équation du risque remplie » et
+« Journal de trading rempli »), **Horaires** (`DSC_SESSIONS`, heure de Paris : Session Européenne 09:00 → 15:30,
+Session US 15:30 → 22:00, Session Asian 00:00 → 09:00, avec la part des trades prise dans chacune — heures d'entrée
+des carnets ramenées à Paris — et **« Tes propres horaires »**, saisis à la main : `dscHorairesPersoHTML`, de / à,
+« Ajouter », ceux déjà posés en pastilles avec une croix), **Clip size** (un réglage **− / +**, `dscClipHTML`, « Ajouter » / « Mettre à jour » /
+« Réglé » ; pour tous les comptes, une seule règle « N contrats au maximum », mise à jour sans doublon ; dessous la
+répartition des trades par taille — un clic règle la valeur —, le clip habituel, le plus gros pris et ce qui est déjà
+réglé, `dscTrading`), puis **Mental** (seulement « Pas de revenge trading » et « Pas d'overtrading ») ; risque et
+exécution retirés. Par compte, un clic règle la fiche des comptes choisis ; pour tous les comptes, il devient une
+règle) ; à droite **la checklist du soir** pour le jour choisi ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
