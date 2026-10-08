@@ -12706,7 +12706,15 @@ html.v2-calme .home-quote *{animation:none!important}
 #dsc .dsc-btn.dore:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 28px -10px rgba(212,175,55,.9)}
 
 .dsc-anneau{position:relative;width:172px;height:172px;display:grid;place-items:center}
-.dsc-an{width:172px;height:172px}
+.dsc-anneau::before{content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(212,175,55,.2),rgba(212,175,55,.06) 62%,transparent 100%)}
+.dsc-anneau.parfait::before{background:radial-gradient(closest-side,rgba(47,203,110,.24),rgba(47,203,110,.07) 62%,transparent 100%)}
+.dsc-anneau.futur::before{display:none}
+.dsc-anneau>*{position:relative}
+.dsc-anneau>.dsc-an-c{position:absolute}
+.dsc-an{width:172px;height:172px;overflow:visible}
+/* Le halo déborde de l'anneau au lieu d'être coupé en carré par le cadre du dessin. */
+.dsc-mi{overflow:visible}
 .dsc-an .fond{stroke:rgba(255,255,255,.07)}
 #dsc svg.zero .arc{stroke-opacity:0}
 .dsc-an .arc{stroke:#E0B84A;filter:drop-shadow(0 0 10px rgba(212,175,55,.45));transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
@@ -12735,7 +12743,12 @@ html.v2-calme .home-quote *{animation:none!important}
 .dsc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
 .dsc-carte{padding:18px;display:flex;flex-direction:column;gap:14px;transition:border-color .3s,box-shadow .3s}
 .dsc-carte.plein{border-color:rgba(47,203,110,.35);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),0 0 0 1px rgba(47,203,110,.12),0 16px 40px -20px rgba(47,203,110,.45)}
-.dsc-carte header{display:flex;align-items:center;gap:12px}
+.dsc-carte{position:relative}
+.dsc-carte header{display:flex;align-items:center;gap:12px;padding-right:22px}
+/* La croix : effacer les règles de la carte. Discrète, rouge au survol. */
+#dsc .dsc-c-x{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;
+  font-size:15px;line-height:1;color:var(--d-mute2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:color .2s,background .2s,border-color .2s}
+#dsc .dsc-c-x:hover,#dsc .dsc-c-x:focus-visible{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
 .dsc-c-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);overflow:hidden}
 .dsc-c-logo .jd-flogo{width:30px;height:30px;border-radius:8px;background:transparent}
 .dsc-c-logo i{font-style:normal;font-size:13px;font-weight:600;color:#fff}
@@ -12773,6 +12786,7 @@ html.v2-calme .home-quote *{animation:none!important}
 .dsc-it-t small{font-size:12px;line-height:1.4;color:var(--d-mute)}
 .dsc-tag{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--d-mute);padding:4px 9px;border-radius:999px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.dsc-it-t .dsc-tag{justify-self:start;margin-top:3px;white-space:normal}
 .dsc-tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dsc-carte footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #dsc .dsc-lien{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;
@@ -12786,14 +12800,6 @@ html.v2-calme .home-quote *{animation:none!important}
 .dsc-soir-h b{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#fff}
 .dsc-soir-h b svg{width:17px;height:17px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dsc-soir-h span{font-size:12.5px;color:var(--d-mute)}
-.dsc-verd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#dsc .dsc-verd button{height:36px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;color:var(--d-mute);
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
-#dsc .dsc-verd button:hover{color:#fff;border-color:rgba(255,255,255,.18)}
-#dsc .dsc-verd button.ok.on{color:#86efac;background:rgba(47,203,110,.14);border-color:rgba(47,203,110,.45)}
-#dsc .dsc-verd button.partial.on{color:var(--d-or-l);background:var(--d-or-s);border-color:rgba(212,175,55,.5)}
-#dsc .dsc-verd button.ko.on{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
-.dsc-auto{font-style:normal;font-size:10.5px;font-weight:600;color:var(--d-or-l);background:var(--d-or-s);padding:3px 8px;border-radius:999px}
 #dsc #dsc-note{width:100%;min-height:92px;resize:vertical;padding:13px 15px;border-radius:16px;font:400 14px/1.55 inherit;font-family:inherit;color:#fff;
   background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);outline:0;transition:border-color .2s,box-shadow .2s}
 #dsc #dsc-note:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
@@ -44231,7 +44237,9 @@ function dscRendre(){
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
   var nC=Object.keys(parC).length;
   var st=dscStats(), serie=dscSerie();
-  var v=d.verdict||(done?dscVerdictAuto(pct):'');
+  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
+  var v=done?dscVerdictAuto(pct):(d.verdict||'');
+  if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
   var demain=k===dscDecale(auj,1);
   var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
     :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
@@ -44275,9 +44283,6 @@ function dscRendre(){
   }
   var soir=tot&&!futur?'<section class="dsc-soir">'
     +'<div class="dsc-soir-h"><b>'+dscIco('plume')+'Le mot du soir</b><span>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</span></div>'
-    +'<div class="dsc-verd" role="group" aria-label="Verdict de la journée">'+[['ok','Respecté'],['partial','Partiel'],['ko','Non respecté']].map(function(o){
-        return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" aria-pressed="'+(v===o[0])+'" onclick="dscVerdict(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')
-      +(v&&(!d.verdict||d.vAuto)?'<i class="dsc-auto" data-tip="Le verdict suit tes cases ; clique pour le choisir toi-même">auto</i>':'')+'</div>'
     +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)">'+esc(d.conclusion||'')+'</textarea>'
     +'<span class="dsc-saved" id="dsc-saved">'+dscIco('ok')+'Enregistré</span>'
   +'</section>':'';
@@ -44293,13 +44298,14 @@ function dscCarteHTML(c,ch,futur,i){
     :'<span class="dsc-c-logo">'+(fLogo(a.propFirm||'')||'<i>'+esc(dscNom(c.cle).slice(0,2))+'</i>')+'</span>'
       +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+dscPhaseDe(a)+'">'+DSC_PH[dscPhaseDe(a)]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
   return '<article class="dsc-carte'+(plein?' plein':'')+'" style="--i:'+i+'">'
+    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">×</button>'
     +'<header>'+tete+'<span class="dsc-mini" data-tip="'+ok+' sur '+n+' tenus">'+dscAnneau(n?ok/n*100:0,15,4,'dsc-mi')+'<em>'+ok+'/'+n+'</em></span></header>'
     +'<div class="dsc-its">'+c.items.map(function(x){
       var on=!!ch[x.key], tag=x.group==='Horaires'?x.desc:'', desc=x.group==='Horaires'?'':x.desc;
       return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)"'+(futur?' disabled':'')+'>'
         +'<span class="dsc-ck">'+dscIco('ok')+'</span>'
-        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span>'
-        +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')
+        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
+          +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')+'</span>'
         +(x.group==='Clip size'?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')
       +'</button>';
     }).join('')+'</div>'
@@ -44334,9 +44340,40 @@ function dscBasHTML(k,st){
   +'</section>';
 }
 
+/* ── Effacer les règles d'une carte (la croix en haut à droite) ──
+   « Pour tous les comptes » : les règles générales. Un compte : ses règles à
+   lui (une règle partagée avec d'autres comptes reste pour eux), ses
+   fenêtres horaires et sa taille maximale. Les bilans déjà faits gardent
+   leurs cases. */
+async function dscEffacerCarte(cle){
+  var R=riskData(), gen=cle==='*', L=dscRegles();
+  var n=gen?L.filter(function(r){return !(r.accounts||[]).length}).length
+    :L.filter(function(r){return (r.accounts||[]).indexOf(cle)>=0}).length;
+  var F=gen?null:(R.comptes||{})[cle], fiche=!!F&&(ficheHoraires(F).length>0||Number(F.clip)>0||Object.keys(F.parJour||{}).length>0);
+  if(!n&&!fiche)return;
+  var ok=await jdConfirmer({titre:gen?'Effacer tes règles pour tous les comptes ?':'Effacer les règles de '+dscNom(cle)+' ?',
+    texte:gen?dscPlur(n,'règle')+' quitte'+(n>1?'nt':'')+' ta checklist du soir. Les règles propres à chaque compte restent.'
+      :[n?dscPlur(n,'règle')+' propre'+(n>1?'s':'')+' à ce compte':'',fiche?'ses horaires et sa taille maximale':''].filter(Boolean).join(' et ')
+        +' quittent ta checklist du soir. Les règles pour tous les comptes restent.',
+    ok:'Effacer',danger:true});
+  if(!ok)return;
+  if(gen)R.regles=L.filter(function(r){return (r.accounts||[]).length});
+  else{
+    R.regles=L.map(function(r){
+      if((r.accounts||[]).indexOf(cle)<0)return r;
+      var a=r.accounts.filter(function(x){return x!==cle});
+      return a.length?Object.assign({},r,{accounts:a}):null;
+    }).filter(Boolean);
+    if(R.comptes)delete R.comptes[cle];
+  }
+  await riskSave();
+  dscRendre();
+  dscToast('Règles effacées');
+}
+
 /* ── Cocher ── */
+// Le verdict suit les cases (plus de choix à la main, choix de l'utilisateur).
 function dscMajVerdict(d){
-  if(d.verdict&&!d.vAuto)return;
   var k=dscIso(), it=riskItems(k), done=it.filter(function(x){return d.checks[x.key]}).length;
   if(done&&it.length){d.verdict=dscVerdictAuto(Math.round(done/it.length*100));d.vAuto=true}
   else{d.verdict='';delete d.vAuto}
@@ -44361,12 +44398,6 @@ function dscToutCarte(cle){
   var l=riskItems(k).filter(function(x){return cle==='*'?!x.compte:x.compte===cle});
   dscPoser(l,!l.every(function(x){return ch[x.key]}));
 }
-function dscVerdict(v){
-  var d=riskDay(dscIso());
-  if(d.verdict===v&&!d.vAuto){d.verdict='';delete d.vAuto;dscMajVerdict(d)}   // le même clic rend la main aux cases
-  else{d.verdict=v;delete d.vAuto}
-  dscRendre(); riskSave();
-}
 function dscNote(v){
   var d=riskDay(dscIso()); d.conclusion=v;
   clearTimeout(DSC.tNote);
@@ -44376,16 +44407,17 @@ function dscNote(v){
 }
 
 /* ══════════ Configurer ══════════ */
-// La bibliothèque : Mental, Horaires (les trois sessions), Clip size (tes tailles, voir dscTrading) et Routine.
+// La bibliothèque, dans l'ordre voulu par l'utilisateur : Routine, Horaires (les trois sessions),
+// Clip size (tes tailles, voir dscTrading), puis Mental.
 var DSC_BIBLIO=[
-  ['Mental','flamme',[
-    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
-    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]],
-  ['Horaires','horloge',null,'h'],
-  ['Clip size','pile',null,'c'],
   ['Routine','calendrier',[
     ['Équation du risque remplie','Les douze paramètres posés avant d’entrer en séance.'],
-    ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]]
+    ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]],
+  ['Horaires','horloge',null,'h'],
+  ['Clip size','pile',null,'c'],
+  ['Mental','flamme',[
+    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
+    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]]
 ];
 function dscCopie(o){return JSON.parse(JSON.stringify(o))}
 function dscId(){return 'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}

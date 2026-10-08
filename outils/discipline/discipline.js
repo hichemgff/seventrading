@@ -127,7 +127,9 @@ function dscRendre(){
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
   var nC=Object.keys(parC).length;
   var st=dscStats(), serie=dscSerie();
-  var v=d.verdict||(done?dscVerdictAuto(pct):'');
+  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
+  var v=done?dscVerdictAuto(pct):(d.verdict||'');
+  if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
   var demain=k===dscDecale(auj,1);
   var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
     :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
@@ -171,9 +173,6 @@ function dscRendre(){
   }
   var soir=tot&&!futur?'<section class="dsc-soir">'
     +'<div class="dsc-soir-h"><b>'+dscIco('plume')+'Le mot du soir</b><span>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</span></div>'
-    +'<div class="dsc-verd" role="group" aria-label="Verdict de la journée">'+[['ok','Respecté'],['partial','Partiel'],['ko','Non respecté']].map(function(o){
-        return '<button type="button" class="'+o[0]+(v===o[0]?' on':'')+'" aria-pressed="'+(v===o[0])+'" onclick="dscVerdict(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')
-      +(v&&(!d.verdict||d.vAuto)?'<i class="dsc-auto" data-tip="Le verdict suit tes cases ; clique pour le choisir toi-même">auto</i>':'')+'</div>'
     +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)">'+esc(d.conclusion||'')+'</textarea>'
     +'<span class="dsc-saved" id="dsc-saved">'+dscIco('ok')+'Enregistré</span>'
   +'</section>':'';
@@ -189,13 +188,14 @@ function dscCarteHTML(c,ch,futur,i){
     :'<span class="dsc-c-logo">'+(fLogo(a.propFirm||'')||'<i>'+esc(dscNom(c.cle).slice(0,2))+'</i>')+'</span>'
       +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+dscPhaseDe(a)+'">'+DSC_PH[dscPhaseDe(a)]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
   return '<article class="dsc-carte'+(plein?' plein':'')+'" style="--i:'+i+'">'
+    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">×</button>'
     +'<header>'+tete+'<span class="dsc-mini" data-tip="'+ok+' sur '+n+' tenus">'+dscAnneau(n?ok/n*100:0,15,4,'dsc-mi')+'<em>'+ok+'/'+n+'</em></span></header>'
     +'<div class="dsc-its">'+c.items.map(function(x){
       var on=!!ch[x.key], tag=x.group==='Horaires'?x.desc:'', desc=x.group==='Horaires'?'':x.desc;
       return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)"'+(futur?' disabled':'')+'>'
         +'<span class="dsc-ck">'+dscIco('ok')+'</span>'
-        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</span>'
-        +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')
+        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
+          +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')+'</span>'
         +(x.group==='Clip size'?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')
       +'</button>';
     }).join('')+'</div>'
@@ -230,9 +230,40 @@ function dscBasHTML(k,st){
   +'</section>';
 }
 
+/* ── Effacer les règles d'une carte (la croix en haut à droite) ──
+   « Pour tous les comptes » : les règles générales. Un compte : ses règles à
+   lui (une règle partagée avec d'autres comptes reste pour eux), ses
+   fenêtres horaires et sa taille maximale. Les bilans déjà faits gardent
+   leurs cases. */
+async function dscEffacerCarte(cle){
+  var R=riskData(), gen=cle==='*', L=dscRegles();
+  var n=gen?L.filter(function(r){return !(r.accounts||[]).length}).length
+    :L.filter(function(r){return (r.accounts||[]).indexOf(cle)>=0}).length;
+  var F=gen?null:(R.comptes||{})[cle], fiche=!!F&&(ficheHoraires(F).length>0||Number(F.clip)>0||Object.keys(F.parJour||{}).length>0);
+  if(!n&&!fiche)return;
+  var ok=await jdConfirmer({titre:gen?'Effacer tes règles pour tous les comptes ?':'Effacer les règles de '+dscNom(cle)+' ?',
+    texte:gen?dscPlur(n,'règle')+' quitte'+(n>1?'nt':'')+' ta checklist du soir. Les règles propres à chaque compte restent.'
+      :[n?dscPlur(n,'règle')+' propre'+(n>1?'s':'')+' à ce compte':'',fiche?'ses horaires et sa taille maximale':''].filter(Boolean).join(' et ')
+        +' quittent ta checklist du soir. Les règles pour tous les comptes restent.',
+    ok:'Effacer',danger:true});
+  if(!ok)return;
+  if(gen)R.regles=L.filter(function(r){return (r.accounts||[]).length});
+  else{
+    R.regles=L.map(function(r){
+      if((r.accounts||[]).indexOf(cle)<0)return r;
+      var a=r.accounts.filter(function(x){return x!==cle});
+      return a.length?Object.assign({},r,{accounts:a}):null;
+    }).filter(Boolean);
+    if(R.comptes)delete R.comptes[cle];
+  }
+  await riskSave();
+  dscRendre();
+  dscToast('Règles effacées');
+}
+
 /* ── Cocher ── */
+// Le verdict suit les cases (plus de choix à la main, choix de l'utilisateur).
 function dscMajVerdict(d){
-  if(d.verdict&&!d.vAuto)return;
   var k=dscIso(), it=riskItems(k), done=it.filter(function(x){return d.checks[x.key]}).length;
   if(done&&it.length){d.verdict=dscVerdictAuto(Math.round(done/it.length*100));d.vAuto=true}
   else{d.verdict='';delete d.vAuto}
@@ -257,12 +288,6 @@ function dscToutCarte(cle){
   var l=riskItems(k).filter(function(x){return cle==='*'?!x.compte:x.compte===cle});
   dscPoser(l,!l.every(function(x){return ch[x.key]}));
 }
-function dscVerdict(v){
-  var d=riskDay(dscIso());
-  if(d.verdict===v&&!d.vAuto){d.verdict='';delete d.vAuto;dscMajVerdict(d)}   // le même clic rend la main aux cases
-  else{d.verdict=v;delete d.vAuto}
-  dscRendre(); riskSave();
-}
 function dscNote(v){
   var d=riskDay(dscIso()); d.conclusion=v;
   clearTimeout(DSC.tNote);
@@ -272,16 +297,17 @@ function dscNote(v){
 }
 
 /* ══════════ Configurer ══════════ */
-// La bibliothèque : Mental, Horaires (les trois sessions), Clip size (tes tailles, voir dscTrading) et Routine.
+// La bibliothèque, dans l'ordre voulu par l'utilisateur : Routine, Horaires (les trois sessions),
+// Clip size (tes tailles, voir dscTrading), puis Mental.
 var DSC_BIBLIO=[
-  ['Mental','flamme',[
-    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
-    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]],
-  ['Horaires','horloge',null,'h'],
-  ['Clip size','pile',null,'c'],
   ['Routine','calendrier',[
     ['Équation du risque remplie','Les douze paramètres posés avant d’entrer en séance.'],
-    ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]]
+    ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]],
+  ['Horaires','horloge',null,'h'],
+  ['Clip size','pile',null,'c'],
+  ['Mental','flamme',[
+    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
+    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]]
 ];
 function dscCopie(o){return JSON.parse(JSON.stringify(o))}
 function dscId(){return 'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
