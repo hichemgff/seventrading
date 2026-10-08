@@ -498,13 +498,15 @@ tout l'historique, plus de choix de période) puis appelle `acc2Rendre(data)`, q
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
-la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **De l'achat au payout**
-(entonnoir des comptes suivis : challenges → validés → financés → ont payé, taux entre étapes,
-cramés ; lu par `cpIndexComptes` ; en 2 × 2 sur mobile) ; **Tes comptes en cours** (couloirs
+la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **Tes comptes en cours** (couloirs
 Challenges · Financés · Live — Live seulement s'il y en a —, 6 lignes chacun triées par progression
-vers `objectifGlobal`, DD restant `ddEtat`, « Payé ×N » ; clic = fiche) ; **Tes séances** (30
-dernières tous comptes confondus : barres turquoise / rouge, % gagnantes, série, meilleure, pire,
-les 5 dernières ; à droite le mois `#kal-home`) ; **Tes objectifs** seulement s'il y en a (cette
+vers `objectifGlobal`, DD restant `ddEtat`, « Payé ×N » ; clic = fiche ; en tête deux pastilles :
+% de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien
+entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (30
+dernières tous comptes confondus : anneau % gagnantes, net, série, meilleure, pire ; barres turquoise /
+rouge et les 5 dernières côte à côte) ; **le mois en grand** (`#kal-home`, toute la largeur :
+`kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
+sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (cette
 semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
 lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
 jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
@@ -526,8 +528,8 @@ jalons, Risk → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de
 `data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou
 jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné
 (`.kal-scene.relief`), chaque jour tradé monte en tour `.kal-tour` (hauteur selon |P&L|). Le même
-dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : petits chiffres,
-grille compacte, un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
+dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : en grand, toute la
+largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
 l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
@@ -660,7 +662,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
-node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, entonnoir, comptes, séances (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)

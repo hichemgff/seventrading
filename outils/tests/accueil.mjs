@@ -56,10 +56,9 @@ await p.click('.a2-cf-but');await p.waitForSelector('.jda-ov .jda-in');
 await p.fill('.jda-in','60000');await p.keyboard.press('Enter');await p.waitForTimeout(600);
 const ob=await p.evaluate(()=>({hm:getUserData().homeMilestones.payout,but:document.querySelector('.a2-cf-but').textContent,ring:!!document.querySelector('.a2-ob-v')}));
 ok(ob.hm===60000&&ob.ring&&/75 %/.test(ob.but),'objectif de payout : anneau autour du coffre, '+ob.but);
-// L'entonnoir
-const e=await p.evaluate(()=>{const A=Object.values(getUserData().accounts);
-  return {aff:[...document.querySelectorAll('.a2-ent-e>b')].map(x=>+x.textContent),ch:A.filter(a=>(a.phase||'challenge')==='challenge').length,fi:A.filter(a=>a.phase==='funded').length}});
-ok(e.aff[0]===e.ch&&e.aff[2]===e.fi&&e.aff[1]<=e.aff[0]&&e.aff[3]<=e.aff[2],'entonnoir : '+e.aff.join(' → '));
+// Plus d'entonnoir : ses deux taux sont en tête des comptes
+const tx=await p.evaluate(()=>({ent:!!document.querySelector('.a2-ent'),taux:[...document.querySelectorAll('.a2-taux')].map(e=>e.textContent)}));
+ok(!tx.ent&&tx.taux.length===2&&tx.taux.every(t=>/\d+ %/.test(t)),'taux en tête des comptes : '+tx.taux.join(' · '));
 // Les comptes
 const c=await p.evaluate(()=>{const A=Object.values(getUserData().accounts).filter(a=>(a.state||'active')==='active');
   return {n:+document.querySelector('#a2-cp-t .a2-n').textContent,att:A.length,lignes:document.querySelectorAll('.a2-cpt').length,
@@ -72,16 +71,22 @@ await p.click('.a2-cpt');await p.waitForTimeout(700);
 ok(await p.evaluate(n=>currentView==='account'&&document.getElementById('acc-page-title').textContent.indexOf(n)===0,nom),'un clic ouvre la fiche de '+nom);
 await p.evaluate(()=>{closeAccountPage();switchView('home')});await p.waitForTimeout(800);
 // Les séances
-const s=await p.evaluate(()=>({barres:document.querySelectorAll('.a2-se-svg rect').length,kal:document.querySelectorAll('#kal-home .kal-j').length,der:document.querySelectorAll('.a2-se-r').length}));
+const s=await p.evaluate(()=>{const k=document.getElementById('kal-home'),sec=k&&k.closest('.a2-s');
+  return {barres:document.querySelectorAll('.a2-se-svg rect').length,kal:document.querySelectorAll('#kal-home .kal-j').length,der:document.querySelectorAll('.a2-se-r').length,
+    seul:!!sec&&sec.querySelectorAll('.a2-s,.a2-se-gr').length===0&&k.getBoundingClientRect().width>=sec.getBoundingClientRect().width-60,kpis:!!k.querySelector('.kal-kpis'),sem:k.querySelectorAll('.kal-sem').length}});
 ok(s.barres>0&&s.barres<=30&&s.der>0,'séances : '+s.barres+' barres, '+s.der+' dernières');
-ok(s.kal>=28,'calendrier du mois sur l’accueil ('+s.kal+' jours)');
+ok(s.kal>=28&&s.seul&&s.kpis&&s.sem>=4,'calendrier du mois en grand, sur toute la largeur ('+s.kal+' jours, chiffres du mois, semaines)');
+// Un clic sur un jour ouvre ce jour dans le calendrier
+await p.evaluate(()=>{const j=document.querySelector('#kal-home .kal-j:not(.hors)');j.scrollIntoView();j.click()});await p.waitForTimeout(500);
+ok(await p.evaluate(()=>currentView==='calendar'&&!!document.querySelector('#kal-p.on, #kal-p')),'un jour cliqué s’ouvre dans le calendrier');
+await p.evaluate(()=>{if(typeof kalFermer==='function')kalFermer();switchView('home')});await p.waitForTimeout(800);
 // Rien ne déborde
 const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
 ok(!ov.r.length&&!ov.sw,'rien ne déborde '+ov.r.join(' '));
 // Sans aucun compte ni payout
 await p.evaluate(()=>{const d=getUserData();window.__sv=JSON.stringify(d);d.accounts={};d.accounting.payouts=[];d.accounting.expenses=[];renderHome()});
-const v=await p.evaluate(()=>({tr:!!document.querySelector('.a2-tresor .a2-vide'),ent:!document.querySelector('.a2-ent'),se:!!document.querySelector('.a2-seances .a2-vide')}));
-ok(v.tr&&v.ent&&v.se,'compte neuf : trésor et séances vides expliqués, pas d’entonnoir');
+const v=await p.evaluate(()=>({tr:!!document.querySelector('.a2-tresor .a2-vide'),ent:!document.querySelector('.a2-taux'),se:!!document.querySelector('.a2-seances .a2-vide')}));
+ok(v.tr&&v.ent&&v.se,'compte neuf : trésor et séances vides expliqués, pas de taux');
 await p.evaluate(()=>{userDataCache=JSON.parse(window.__sv);renderHome()});
 ok(!natives.length,'aucune fenêtre native');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));

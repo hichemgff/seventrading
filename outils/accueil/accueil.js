@@ -3,12 +3,11 @@
      1. Le trésor : le coffre (cadran : total au centre, les 12 derniers mois
         en aiguilles d'or, l'objectif de payout en anneau), les chiffres, la
         vitrine (un certificat par payout, à faire défiler), la part des firmes.
-     2. De l'achat au payout : l'entonnoir des comptes suivis (challenges,
-        validés, financés, payés), avec ce qui a cramé en route.
-     3. Tes comptes : trois couloirs, Challenges · Financés · Live, chaque
-        compte sur sa ligne avec sa progression vers l'objectif.
-     4. Tes séances : les 30 dernières, tous comptes confondus, et le
-        calendrier du mois (kalAccueil).
+     2. Tes comptes : trois couloirs, Challenges · Financés · Live, chaque
+        compte sur sa ligne avec sa progression vers l'objectif ; en tête,
+        le taux de validation et la part des financés payés.
+     3. Tes séances : les 30 dernières, tous comptes confondus.
+     4. Le mois en grand : le calendrier lui-même (kalAccueil).
      5. Les objectifs de la semaine et du mois, seulement s'il y en a.
    */
 
@@ -52,7 +51,7 @@ function acc2Rendre(data){
   data=data||getUserData()||{};
   A2_TIPS=[];
   var D=a2Donnees(data);
-  h.innerHTML=a2TresorHTML(D)+a2EntonnoirHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2ObjectifsHTML(data);
+  h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
@@ -213,52 +212,6 @@ async function a2Objectif(){
   if(typeof setHomeMilestone==='function')setHomeMilestone('payout',n);
 }
 
-/* ─── 2. De l'achat au payout ─── */
-function a2EntonnoirHTML(D){
-  var ch=D.comptes.filter(function(c){return c.ph==='challenge'});
-  var fi=D.comptes.filter(function(c){return c.ph==='funded'});
-  if(!ch.length&&!fi.length)return '';
-  var val=ch.filter(function(c){return c.ix.val||c.etat==='passed'}).length;
-  var cram=ch.filter(function(c){return c.ix.cram||(c.etat==='blown'&&!c.ix.val)}).length;
-  var cours=ch.length-val-cram;
-  var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
-  var fcram=fi.filter(function(c){return c.etat==='blown'}).length;
-  var tVal=val+cram>0?Math.round(val/(val+cram)*100):null;
-  var tPay=fi.length?Math.round(paye/fi.length*100):null;
-  var E=[
-    {k:'ch',n:ch.length,l:'Challenges',s:a2Plur(cours,'en cours','en cours')},
-    {k:'val',n:val,l:'Validés',s:tVal==null?'aucun terminé':tVal+' % des terminés',r:cram?a2Plur(cram,'cramé'):''},
-    {k:'fi',n:fi.length,l:'Financés',s:fi.filter(function(c){return c.live}).length?'dont '+fi.filter(function(c){return c.live}).length+' en live':'aucun en live',r:fcram?a2Plur(fcram,'cramé'):''},
-    {k:'pay',n:paye,l:'Ont payé',s:tPay==null?'—':tPay+' % des financés'}
-  ];
-  var base=Math.max.apply(null,E.map(function(e){return e.n}).concat([1]));
-  // La bande : quatre hauteurs reliées par des courbes, en or de plus en plus vif.
-  var W=1000,H=120,col=W/4,hs=E.map(function(e){return Math.max(.12,e.n/base)*H*.92});
-  var haut='M0 '+((H-hs[0])/2).toFixed(1), bas='';
-  E.forEach(function(e,i){
-    var x0=i*col, x1=x0+col*.62, y=(H-hs[i])/2;
-    haut+=' L'+x1.toFixed(1)+' '+y.toFixed(1);
-    if(i<3){var y2=(H-hs[i+1])/2, xn=(i+1)*col;haut+=' C'+(x1+col*.2).toFixed(1)+' '+y.toFixed(1)+' '+(xn-col*.2).toFixed(1)+' '+y2.toFixed(1)+' '+xn.toFixed(1)+' '+y2.toFixed(1)}
-    else haut+=' L'+W+' '+y.toFixed(1);
-  });
-  for(var i=3;i>=0;i--){
-    var x0=i*col, x1=x0+col*.62, y=(H+hs[i])/2;
-    if(i===3)bas+=' L'+W+' '+y.toFixed(1)+' L'+x0.toFixed(1)+' '+y.toFixed(1);
-    else{var yn=(H+hs[i+1])/2, xn=(i+1)*col;bas+=' C'+(xn-col*.2).toFixed(1)+' '+yn.toFixed(1)+' '+(x1+col*.2).toFixed(1)+' '+y.toFixed(1)+' '+x1.toFixed(1)+' '+y.toFixed(1)+' L'+x0.toFixed(1)+' '+y.toFixed(1)}
-  }
-  var bande='<svg class="a2-ent-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<defs><linearGradient id="a2-ent-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#D4AF37" stop-opacity=".16"/><stop offset=".7" stop-color="#D4AF37" stop-opacity=".42"/><stop offset="1" stop-color="#F3DC8A" stop-opacity=".75"/></linearGradient>'
-    +'<linearGradient id="a2-ent-l" x1="0" x2="1"><stop offset="0" stop-color="#F3DC8A" stop-opacity=".25"/><stop offset="1" stop-color="#F3DC8A" stop-opacity=".9"/></linearGradient></defs>'
-    +'<path d="'+haut+bas+' Z" fill="url(#a2-ent-g)"/><path d="'+haut+'" fill="none" stroke="url(#a2-ent-l)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
-  var etapes=E.map(function(e,i){
-    var taux=i>0&&E[i-1].n>0?'<span class="a2-ent-t"'+a2Tip('<div class="a2-tt-h"><b>'+E[i-1].l+' → '+e.l+'</b></div><div>'+e.n+' sur '+E[i-1].n+'</div>')+'>'+a2Ico('fleche')+Math.round(e.n/E[i-1].n*100)+' %</span>':'';
-    return '<div class="a2-ent-e '+e.k+'">'+taux+'<b>'+e.n+'</b><span class="a2-ent-l">'+e.l+'</span><em>'+e.s+'</em>'+(e.r?'<i class="a2-ent-r">'+a2Ico('flamme')+e.r+'</i>':'')+'</div>';
-  }).join('');
-  return '<section class="a2-s a2-ent" aria-labelledby="a2-ent-t">'
-    +'<header class="a2-h"><div><h2 id="a2-ent-t">De l’achat au payout</h2><p>Ce que deviennent tes comptes suivis, du challenge au premier payout.</p></div></header>'
-    +'<div class="a2-ent-c" data-carre>'+bande+'<div class="a2-ent-es">'+etapes+'</div></div></section>';
-}
-
 /* ─── 3. Tes comptes ─── */
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});
@@ -292,9 +245,15 @@ function a2ComptesHTML(D){
           +'<button type="button" onclick="openPhase(\''+C.k+'\')">'+a2Ico('plus')+'Ouvrir</button></div>')
       +'</div>';
   }).join('');
+  // Deux taux qui disent comment tes comptes finissent (sur les comptes suivis).
+  var ch=D.comptes.filter(function(c){return c.ph==='challenge'}), fi=D.comptes.filter(function(c){return c.ph==='funded'});
+  var val=ch.filter(function(c){return c.ix.val||c.etat==='passed'}).length, cram=ch.filter(function(c){return c.ix.cram||(c.etat==='blown'&&!c.ix.val)}).length;
+  var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
+  var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>de challenges validés</span>':'')
+    +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>de financés payés</span>':'');
   return '<section class="a2-s a2-comptes" aria-labelledby="a2-cp-t">'
     +'<header class="a2-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2><p>Rangés par progression vers leur objectif. Un clic ouvre la fiche.</p></div>'
-      +'<button type="button" class="a2-btn" onclick="openPhase(\'challenge\');setTimeout(function(){addAccount()},60)">'+a2Ico('plus')+'Ajouter un compte</button></header>'
+      +'<div class="a2-h-d">'+taux+'<button type="button" class="a2-btn" onclick="openPhase(\'challenge\');setTimeout(function(){addAccount()},60)">'+a2Ico('plus')+'Ajouter un compte</button></div></header>'
     +'<div class="a2-cls n'+L.length+'">'+couloirs+'</div></section>';
 }
 
@@ -337,16 +296,18 @@ function a2SeancesHTML(D){
       return '<div class="a2-se-r"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span>'
         +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div>':'';
   return '<section class="a2-s a2-seances" aria-labelledby="a2-se-t">'
-    +'<header class="a2-h"><div><h2 id="a2-se-t">Tes séances</h2><p>Les 30 dernières, tous comptes confondus, et le mois en cours.</p></div>'
-      +'<button type="button" class="a2-btn" onclick="switchView(\'calendar\')">Calendrier'+a2Ico('fleche')+'</button></header>'
-    +'<div class="a2-se-c">'
-      +'<div class="a2-se-g">'+(n?stats+'<div class="a2-se-gr" data-carre>'+graphe+'</div>'+derniers
-        :'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div>')+'</div>'
-      +'<div class="a2-se-cal"><div class="kal kal-acc" id="kal-home" data-casse="non"></div></div>'
-    +'</div></section>';
+    +'<header class="a2-h"><div><h2 id="a2-se-t">Tes séances</h2><p>Les 30 dernières, tous comptes confondus.</p></div></header>'
+    +(n?stats+'<div class="a2-se-c"><div class="a2-se-gr" data-carre>'+graphe+'</div>'+derniers+'</div>'
+      :'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div>')
+    +'</section>';
 }
 
-/* ─── 5. Les objectifs, s'il y en a ─── */
+/* ─── 5. Le mois, en grand : le calendrier lui-même (kalAccueil) ─── */
+function a2MoisHTML(){
+  return '<section class="a2-s a2-mois-s" aria-label="Le calendrier du mois"><div class="kal kal-acc" id="kal-home" data-casse="non"></div></section>';
+}
+
+/* ─── 6. Les objectifs, s'il y en a ─── */
 function a2ObjectifsHTML(data){
   if(typeof periodKey!=='function')return '';
   var n=function(p){var k=periodKey(p);return (data.goals||[]).filter(function(g){return g.period===p&&(g.periodKey||k)===k}).length};
