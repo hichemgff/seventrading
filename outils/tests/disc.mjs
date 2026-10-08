@@ -63,12 +63,17 @@ const r1=await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/3 trades/.test(r.label))
 ok(r1&&!r1.accounts.length,'règle ajoutée pour tous les comptes');
 const ap1=await p.evaluate(()=>document.querySelector('#dsc-cfg .cpa-lot-h span').innerText);
 ok(parseInt(ap1)===parseInt(ap0)+1,'aperçu : '+ap0+' → '+ap1);
-// Bibliothèque : Mental, Trading, Routine — Trading lu dans les trades
+// Bibliothèque : Mental (2 règles), Horaires (3 sessions), Clip size (lu dans les trades), Routine
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
 const bib=await p.evaluate(()=>({cats:[...document.querySelectorAll('#dsc-cfg .dsc-bc>.cpa-lab')].map(e=>e.childNodes[1].textContent.trim()),
-  tr:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(2) .dsc-b b')].map(b=>b.innerText)}));
-ok(bib.cats.join(',')==='Mental,Trading,Routine','catégories : '+bib.cats.join(', '));
-ok(bib.tr.includes('Horaires · 15:30 → 16:45')&&bib.tr.includes('Clip size · 2 contrats')&&bib.tr.includes('Clip size · 3 contrats'),'Trading tiré des trades : '+bib.tr.join(' | '));
+  mental:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(1) .dsc-b b')].map(b=>b.innerText),
+  hor:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(2) .dsc-b')].map(b=>b.querySelector('b').innerText+' '+b.querySelector('.dsc-b-tag').innerText+' '+b.querySelector('span').innerText),
+  clip:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(3) .dsc-b b')].map(b=>b.innerText)}));
+ok(bib.cats.join(',')==='Mental,Horaires,Clip size,Routine','catégories : '+bib.cats.join(', '));
+ok(bib.mental.join(',')==='Pas de revenge trading,Pas d’overtrading','Mental : '+bib.mental.join(', '));
+ok(bib.hor.length===3&&/^Session Européenne 09:00 → 15:30/.test(bib.hor[0])&&/^Session US 15:30 → 22:00.*100 % de tes trades/.test(bib.hor[1])&&/^Session Asian 00:00 → 09:00/.test(bib.hor[2]),'Horaires : '+bib.hor.map(x=>x.slice(0,60)).join(' | '));
+ok(await p.evaluate(()=>[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(4) .dsc-b b')].map(b=>b.innerText).join(','))==='Équation du risque remplie,Journal de trading rempli','Routine : équation du risque et journal de trading');
+ok(bib.clip.includes('2 contrats au maximum')&&bib.clip.includes('3 contrats au maximum'),'Clip size tiré des trades : '+bib.clip.join(' | '));
 await p.screenshot({path:S+'shots/disc_biblio_tous_'+W+'.png'});
 await p.evaluate(()=>{const i=DSC.cfg.tr.l.findIndex(x=>x.type==='c'&&x.q===2);dscCfgTrading(i)});await p.waitForTimeout(200);
 ok(await p.evaluate(()=>DSC.cfg.B.regles.some(r=>r.label==='2 contrats au maximum'&&!r.accounts.length)),'pour tous les comptes, le clip devient une règle');
@@ -97,10 +102,10 @@ await p.evaluate(()=>{dscCfgFicheJour('1');dscCfgClip(1)});await p.waitForTimeou
 ok(await p.evaluate(()=>DSC.cfg.B.comptes.A.parJour[1].clip===3&&DSC.cfg.B.comptes.A.clip===2),'exception du lundi : 3 contrats, 2 les autres jours');
 // Trading par compte : la fenêtre et le clip vont dans la fiche des comptes choisis
 await p.evaluate(()=>dscCfgOnglet('biblio'));await p.waitForTimeout(200);
-await p.evaluate(()=>{const l=DSC.cfg.tr.l;dscCfgTrading(l.findIndex(x=>x.type==='h'&&x.de==='15:30'&&x.a==='16:45'))});await p.waitForTimeout(150);
+await p.evaluate(()=>{const l=DSC.cfg.tr.l;dscCfgTrading(l.findIndex(x=>x.type==='h'&&x.titre==='Session US'))});await p.waitForTimeout(150);
 await p.evaluate(()=>{const l=DSC.cfg.tr.l;dscCfgTrading(l.findIndex(x=>x.type==='c'&&x.q===3))});await p.waitForTimeout(150);
 const f2=await p.evaluate(()=>['A','B'].map(n=>{const F=DSC.cfg.B.comptes[n];return F.clip+'|'+F.horaires.map(h=>h.de+'-'+h.a).join(',')}).join(' '));
-ok(f2==='3|15:30-17:30,15:30-16:45 3|15:30-17:30,15:30-16:45','par compte : fenêtre et clip dans la fiche : '+f2);
+ok(f2==='3|15:30-17:30,15:30-22:00 3|15:30-17:30,15:30-22:00','par compte : fenêtre et clip dans la fiche : '+f2);
 ok(await p.evaluate(()=>DSC.cfg.tr.l.filter(x=>x.deja).length>=2),'cartes « Ajoutée » une fois réglées');
 await p.screenshot({path:S+'shots/disc_biblio_'+W+'.png'});
 // Enregistrer
