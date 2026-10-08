@@ -614,9 +614,13 @@ coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `co
 vivante — 12 segments d'or (un par mois, plus clairs quand le mois a rapporté, vides discrets, repère du
 mois en cours), une bague de crans qui tourne (90 s), un reflet qui fait le tour (7 s), l'objectif en
 anneau, le total qui monte de 0 (`vtCompter`) et brille ; les segments se dessinent à l'arrivée
-(`vt-entree` / `a2-entree`, rejouée si on revient après 4 s, `VT_DER`). **La courbe** : le cumul en
-courbe monotone (Fritsch-Carlson), dégradé d'or, lueur, reflet qui balaye, une barre d'or par payout
-(hauteur = montant), dernier point qui pulse ; tracé à l'arrivée. **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
+(`vt-entree` / `a2-entree`, rejouée si on revient après 4 s, `VT_DER`). **Le chemin du trésor** (`vtCheminHTML`, la courbe a été retirée : l'utilisateur ne l'aimait pas) : un rail
+d'or de $0 au prochain palier (`VT_PALIERS` : $1k, $2,5k, $5k, $10k, $25k, $50k, $100k…), un tronçon
+par payout (largeur = montant, or alterné, liseré à la couleur de la firme, logo s'il a la place), des
+drapeaux de paliers qui s'allument avec la date du payout qui les a franchis (écart minimal selon la
+largeur, `VT_LARG`), la tête du rail qui pulse, un reflet qui court ; en pied « Prochain palier · encore
+$X · ≈ N mois à ton rythme » et les derniers paliers franchis. À l'arrivée, les tronçons se posent un à
+un et les drapeaux s'allument. **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
 (`VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`).
 **Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
 `vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
