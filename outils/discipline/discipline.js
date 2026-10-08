@@ -275,8 +275,8 @@ function dscNote(v){
 // La bibliothèque : Mental, Horaires (les trois sessions), Clip size (tes tailles, voir dscTrading) et Routine.
 var DSC_BIBLIO=[
   ['Mental','flamme',[
-    ['Pas de revenge trading','Après une perte, je fais une pause avant de reprendre.'],
-    ['Pas d’overtrading','Mes setups joués, j’arrête : pas de trade pour combler l’ennui ou me refaire.']]],
+    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
+    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]],
   ['Horaires','horloge',null,'h'],
   ['Clip size','pile',null,'c'],
   ['Routine','calendrier',[

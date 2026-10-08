@@ -34947,9 +34947,17 @@ function regleComptes(r){
    d'autrefois (rulesJour, sinon le modèle R.rules) : une règle présente les
    sept jours vaut pour tous ; ses identifiants sont gardés, pour que les
    cases déjà cochées continuent de correspondre. */
+// Les textes de la bibliothèque réécrits depuis : une règle ajoutée telle quelle les suit.
+const DSC_TEXTES_REVUS={
+  'Après une perte, je fais une pause avant de reprendre.':'Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.',
+  'Mes setups joués, j’arrête : pas de trade pour combler l’ennui ou me refaire.':'Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.'
+};
 function dscRegles(){
   const R=riskData();
-  if(Array.isArray(R.regles))return R.regles;
+  if(Array.isArray(R.regles)){
+    R.regles.forEach(function(r){if(r&&DSC_TEXTES_REVUS[r.desc])r.desc=DSC_TEXTES_REVUS[r.desc]});
+    return R.regles;
+  }
   const par={}, ordre=[];
   [1,2,3,4,5,6,0].forEach(function(dow){
     var l=R.rulesJour&&R.rulesJour[dow];
@@ -44198,8 +44206,8 @@ function dscNote(v){
 // La bibliothèque : Mental, Horaires (les trois sessions), Clip size (tes tailles, voir dscTrading) et Routine.
 var DSC_BIBLIO=[
   ['Mental','flamme',[
-    ['Pas de revenge trading','Après une perte, je fais une pause avant de reprendre.'],
-    ['Pas d’overtrading','Mes setups joués, j’arrête : pas de trade pour combler l’ennui ou me refaire.']]],
+    ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
+    ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]],
   ['Horaires','horloge',null,'h'],
   ['Clip size','pile',null,'c'],
   ['Routine','calendrier',[
