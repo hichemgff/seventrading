@@ -390,6 +390,12 @@ nombres à l'américaine ou à la française (`tvNum`), heures sur 12 (AM/PM) et
 la journée) → fenêtre « Ce fichier est vide », qui le dit (séance à saisir à la main). Test : `tvformes.mjs`.
 
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
+Recherche, cloche et photo sont **trois boutons ronds de 36 px** (34 sur mobile ; la recherche n'a plus
+de champ « Rechercher… » ni ⌘K visible, bulle `data-tip`) ; le pseudo est en 14,5 px, photo 30 px (choix de
+l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px) : une
+pastille de verre par compte actif — point de phase (or challenge, turquoise financé, violet live), logo,
+nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), P&L en capsule verte / rouge, % — et la
+pastille d'or « Net réel » en tête.
 
 La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
 `#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).
@@ -543,7 +549,7 @@ son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` 
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
-la part de chaque prop firm (barre en ors dégressifs + pastilles) ; **Tes comptes en cours** (une
+(la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
 carte par compte, `a2CarteHTML` : logo, nom, phase ; jauge en demi-cercle vers `objectifGlobal` — or
 challenge, turquoise financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
 (barre, rouge sous 25 %) ou « Reste à faire », payouts ×N du financé, séances ; filtre Tous / Challenges /

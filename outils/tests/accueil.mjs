@@ -55,7 +55,7 @@ const t=await p.evaluate(()=>{const d=getUserData();
 ok(t.ai===12&&t.barres>0,'coffre : 12 mois, '+t.barres+' segments d’or');
 ok(t.tot===t.pay,'total au centre du coffre '+t.tot);
 ok(t.ce===Math.min(40,t.n)&&t.rec===1,'vitrine : '+t.ce+' certificats, un « Record »');
-ok(t.pf>0&&t.lg===0&&t.sansLogo===0,'logos à leur taille partout ('+t.pf+' firmes)');
+ok(t.pf===0&&t.lg===0&&t.sansLogo===0,'logos à leur taille partout, plus de barre des prop firms dans le trésor');
 // La bulle d'un certificat et d'un mois
 const ce=await p.$('.a2-ce.rec');await ce.scrollIntoViewIfNeeded();await p.waitForTimeout(200);const b=await ce.boundingBox();
 await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(250);
