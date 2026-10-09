@@ -65,11 +65,12 @@ html.v2.v2-a-tick .v2-tick{display:flex;align-items:stretch;position:sticky;top:
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 60%),rgba(6,6,8,.62);border-bottom:0}
 html.v2.v2-a-tick .v2-tick::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,rgba(212,175,55,.5),rgba(212,175,55,.22) 30%,rgba(255,255,255,.06) 70%,rgba(255,255,255,.03))}
-/* Le net réel : une cote comme les autres, le taureau de Minotor pour logo */
+/* Le net réel : une cote comme les autres, le taureau de Minotor pour logo, cerclé de vert ou de rouge selon le signe (or s'il est nul), nom en blanc */
 html.v2 .v2-tk-seau{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 35%,rgba(212,175,55,.22),#0d0d0f 72%);box-shadow:0 0 0 1.5px #D4AF37,0 0 10px -2px #D4AF37!important}
 html.v2 .v2-tk-seau svg{width:16px;height:16px}
-html.v2 .v2-tk.net b{color:#F3DC8A}
+html.v2 .v2-tk.net.up .v2-tk-seau{background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.2),#0d0d0f 72%);box-shadow:0 0 0 1.5px var(--v-green,#2fcb6e),0 0 10px -2px var(--v-green,#2fcb6e)!important}
+html.v2 .v2-tk.net.down .v2-tk-seau{background:radial-gradient(circle at 50% 35%,rgba(242,85,90,.2),#0d0d0f 72%);box-shadow:0 0 0 1.5px var(--v-red,#f2555a),0 0 10px -2px var(--v-red,#f2555a)!important}
 /* La fenêtre qui défile : fondu à ses deux bords */
 html.v2 .v2-tick-f{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
   -webkit-mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 80px),transparent)}

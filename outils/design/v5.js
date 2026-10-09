@@ -116,9 +116,9 @@
       var pts=c.map(function(v,i){return (i/(c.length-1)*W).toFixed(1)+','+(Hh-1-(v-mn)/e*(Hh-2)).toFixed(1)}).join(' ');
       return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
     };
-    // Le net réel : une cote du ruban comme les comptes, le taureau de Minotor cerclé d'or pour logo ; un clic ouvre la comptabilité.
+    // Le net réel : une cote du ruban comme les comptes, le taureau de Minotor pour logo, cerclé de vert ou de rouge selon le signe ; un clic ouvre la comptabilité.
     var ncl=net>0?'up':net<0?'down':'', tri=function(v){return v>0?'▲':v<0?'▼':'•'};
-    var hn='<span class="v2-tk net" data-vue="compta-global" role="button" tabindex="-1"><i class="v2-tk-seau" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></i>'
+    var hn='<span class="v2-tk net '+ncl+'" data-vue="compta-global" role="button" tabindex="-1"><i class="v2-tk-seau" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></i>'
       +'<b>Net réel</b>'+courbe(ncum.slice(-15),ncl)
       +'<span class="v2-tk-v '+ncl+'"><i aria-hidden="true">'+tri(net)+'</i>'+argent(Math.abs(net))+'</span></span>';
     var h=items.map(function(x){
