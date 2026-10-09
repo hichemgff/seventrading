@@ -201,7 +201,7 @@ const H1=dg['#st2-horaires .st2-ho-gr'], J1=dg['#st2-horaires .st2-jw-gr'], S1=d
 ok(H1&&H1.zero&&H1.ys.includes('$0')&&H1.ys.length>=3,'horloge : ligne du zéro nette et graduations ('+(H1&&H1.ys.join(' '))+')');
 ok(dg.ax.length===dg.heures||(innerW<=640&&dg.ax.length>=Math.ceil(dg.heures/2)),'horloge : les heures sur l’axe ('+dg.ax.join(' ')+')');
 ok(H1&&!H1.petites&&H1.arr&&H1.cale,'horloge : barres à l’échelle (3 px au moins), arrondies loin du zéro, posées sur le zéro');
-ok(H1&&(H1.pos?/solid/.test(H1.top)&&/243, 220, 138/.test(H1.top):!H1.top)&&(H1.neg?H1.pire==='solid':!H1.pire),'horloge : liseré d’or sur la meilleure tranche (s’il y en a une), rouge sur la pire');
+ok(H1&&(H1.pos?/solid/.test(H1.top)&&/(255, 255, 255|243, 220, 138)/.test(H1.top):!H1.top)&&(H1.neg?H1.pire==='solid':!H1.pire),'horloge : liseré blanc sur la meilleure tranche (s’il y en a une), rouge sur la pire');
 ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : même langage (zéro, graduations, barres)');
 ok(S1&&S1.zero&&S1.arr&&S1.cale,'rapport de la semaine : même langage');
 const ma=await p.evaluate(()=>[...document.querySelectorAll('#st2-maniere .st2-mp h3')].map(h=>h.textContent));

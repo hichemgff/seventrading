@@ -26,9 +26,9 @@ for(const [nom,js] of etats){
     const vue=document.querySelector('.view.active')||document.body, cpt={t:0,i:0,b:0,f:0}, sel={};
     const nom1=e=>{const c=[...(e.classList||[])].filter(x=>!/^jd-|^v2-/.test(x))[0];return e.tagName.toLowerCase()+(c?'.'+c:'')};
     const nomDe=e=>{let n=nom1(e);if(!/\./.test(n)&&e.parentElement){let a=e.parentElement;while(a&&!(a.classList&&[...a.classList].some(x=>!/^jd-|^v2-/.test(x))))a=a.parentElement;if(a)n=nom1(a)+' '+n}return n};
-    const vis=e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight*3};
+    const vis=e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>0&&q.top<99999};
     vue.querySelectorAll('*').forEach(e=>{
-      if(!vis(e)||e.closest('button,.cpf-btn,.hud,.v2-tick,.sidebar'))return;
+      if(!vis(e)||e.closest('.hud,.v2-tick,.sidebar,.mapx-scene,.mapx-mini,.mapx-rose'))return;
       const s=getComputedStyle(e); if(+s.opacity<.1)return;
       const txt=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
       let k='';

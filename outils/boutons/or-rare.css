@@ -161,3 +161,115 @@ html.v2 .target-config{border-color:var(--nr-filet)!important}
 
 /* ═══ Macroéconomie ═══ */
 html.v2 .mc-tx u{color:var(--nr-txt)!important;text-decoration-color:rgba(255,255,255,.3)!important}
+
+/* ══ Deuxième passe (« plein de choses encore en or qui n'ont pas à l'être : mets du vert, du rouge ou du
+   blanc ») : l'or des données disparaît. Les variables d'or de chaque module deviennent l'argent (un
+   blanc doux) ; ce qui réussit passe au vert, ce qui coûte au rouge, le reste au blanc. Restent en or :
+   la marque, l'action principale (or-verre.css), le cadran du coffre, le record, la médaille n°1, le mode
+   boss, le code promo. ══ */
+html.v2 :is(#acc2,#vt-host,#st2){--a2-or:#D6D6DB;--a2-or-l:#F2F2F4}
+html.v2 :is(.kal,.kal-p){--k-or:#D6D6DB;--k-or-l:#F2F2F4}
+html.v2 :is(.cp,.cpa-ov){--cp-or:#D6D6DB;--cp-or-l:#F2F2F4}
+html.v2 #dsc{--d-or:#D6D6DB;--d-or-l:#F2F2F4;--d-or-s:rgba(255,255,255,.08)}
+html.v2 :is(#obj,.obj-ov .obj-carte){--o-or:#D6D6DB;--o-or-l:#F2F2F4;--o-or-s:rgba(255,255,255,.08)}
+html.v2 #mt{--mt-or:#D6D6DB;--mt-or-l:#F2F2F4}
+html.v2 .cpf-zone{--c-gold:#D6D6DB;--c-gold-l:#F2F2F4;--c-gold-s:rgba(255,255,255,.08);--c-amber:#D6D6DB}
+
+/* Statistiques : la pastille « Sommet » de la courbe en blanc, les barres de progression en blanc. */
+html.v2 #st2 .st2-co-som{color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.8)!important}
+html.v2 #st2 .st2-prog i{background:linear-gradient(90deg,rgba(255,255,255,.4),#F2F2F4)!important}
+html.v2 #st2 .st2-tv-i{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important}
+/* Discipline : les jours tenus en vert, de plus en plus franc. */
+html.v2 :is(.dsc-leg i.p40,#dsc .dsc-j.p40){background:rgba(47,203,110,.25)!important}
+html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70){background:rgba(47,203,110,.5)!important}
+html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100){background:linear-gradient(135deg,#6EE7A0,#22B35E)!important}
+html.v2 #dsc .dsc-j.p100{box-shadow:0 0 14px -4px rgba(47,203,110,.7)!important}
+/* Comparateur : « moyen » n'est plus doré (blanc), « facile » vert, « dur » rouge. */
+html.v2 .cpf-zone .cpx-lec-j.moyen u{background:linear-gradient(90deg,rgba(255,255,255,.45),#F2F2F4)!important}
+html.v2 .cpf-zone .cpx-une-l{color:var(--nr-mu)!important}
+html.v2 .cpf-zone .cpx-int-c>.cpx-ic{color:#D9D9DE!important;stroke:#D9D9DE}
+/* Guide : multiplicateurs, horloge, barres de contrats et de frais, FAQ, frise en blanc. */
+html.v2 .cpf-zone .cpx-gp .cpf-ddr>span em{color:var(--nr-txt)!important}
+html.v2 .cpf-zone .cpx-hor .c{fill:rgba(255,255,255,.05)!important;stroke:rgba(255,255,255,.3)!important}
+html.v2 .cpf-zone .cpx-hor :is(.g,.h,.p){stroke:#E6E6EA!important;fill:#E6E6EA}
+html.v2 .cpf-zone .cpx-hor .g{fill:none}
+html.v2 .cpf-zone :is(.cpx-ctr-b u,.cpx-gp .cpf-comm i,.cpx-fr-l u){background:linear-gradient(90deg,rgba(255,255,255,.35),#F2F2F4)!important;box-shadow:none!important}
+html.v2 .cpf-zone .cpx-gp .cpf-comm b{color:var(--nr-txt)!important}
+html.v2 .cpf-zone .cpx-gp .cpf-faq summary i{color:var(--nr-txt)!important;background:rgba(255,255,255,.08)!important}
+html.v2 .cpf-zone .cpx-gp .cpf-faq details[open]{background:rgba(255,255,255,.035)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}
+html.v2 .cpf-zone .cpx-fr-n{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)!important}
+html.v2 .cpf-zone .cpx-fr-n em{color:#0d0d0f!important;background:#F2F2F4!important}
+html.v2 .cpf-zone .cpx-ddv .solde{stroke:#F2F2F4!important;filter:none!important}
+html.v2 .cpf-zone .cpx-ddv .pt{fill:#F2F2F4!important;filter:none!important}
+html.v2 .cpf-zone .cpx-ddt-l .s::before{background:#F2F2F4!important}
+html.v2 .cpf-zone .cpx-ddv stop{stop-color:#FFFFFF!important}
+html.v2 .cpf-zone .cpx-gp .cpf-notes b em{color:#0d0d0f!important;background:#F2F2F4!important}
+html.v2 .cpf-zone .cpx-gp .cpf-notes .moyen .cpx-nt .fi{stroke:#D6D6DB!important}
+html.v2 .cpf-zone .cpx-gp .cpf-notes i.moyen{background:#D6D6DB!important}
+/* Le coffre : un payout justifié porte un sceau vert (plus d'or sur chaque certificat). */
+html.v2 .vt-sceau{color:#4BE08A!important;--sc:#4BE08A}
+html.v2 .vt-sceau svg *{stroke:#4BE08A!important}
+/* Fiche d'un compte, Cycles, Empire : chiffres en blanc. */
+html.v2 :is(.kpi-val,.mr-val,.summary-label,.acc-rule-label,.tv-vide-t):not(.green):not(.red):not(.pos):not(.neg){color:var(--nr-txt)!important;text-shadow:none!important}
+html.v2 .summary-label{color:var(--nr-mu)!important}
+html.v2 .target-config{background:rgba(255,255,255,.025)!important}
+html.v2 :is(.mapx-b b,.mapx-b-n b){color:var(--nr-txt)!important}
+html.v2 .st-leg,html.v2 .st-leg b{color:var(--nr-mu)!important}
+html.v2 .acc-target-fill:not(.green):not(.buffer){background:linear-gradient(90deg,rgba(255,255,255,.45),#F2F2F4)!important;box-shadow:none!important}
+html.v2 .acc-target-marker{background:#F2F2F4!important;box-shadow:none!important}
+html.v2 .acc-target-block{border-color:rgba(255,255,255,.08)!important}
+html.v2 .acc-seg-b i{color:var(--nr-mu)!important}
+/* Accueil : les cartes « Tes comptes en cours » d'un challenge en blanc (la phase se lit au libellé). */
+html.v2 .a2-ca:not(.fi):not(.li){--c:#D6D6DB;--c2:#F2F2F4;--cf:rgba(255,255,255,.05)}
+/* Calendrier (et le mois de l'accueil) : les annonces en pastille grise, aujourd'hui en disque blanc. */
+html.v2 .kal-mac em{color:#E4E4E8!important;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}
+html.v2 .kal-j.auj .kal-j-n{color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important}
+html.v2 .kal-couches button.on{color:var(--nr-txt)!important;background:rgba(255,255,255,.08)!important}
+/* Comptabilité : statut « En cours » blanc, « Payé » vert ; part des firmes en gris ; graphique sans filets dorés. */
+html.v2 .cp-stp.paye{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
+html.v2 .cp-stp.vide:hover{border-color:rgba(255,255,255,.4)!important}
+html.v2 .cp-split{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.2))!important}
+html.v2 .cp-avis-i{color:#0d0d0f!important;background:#F2F2F4!important;box-shadow:none!important}
+html.v2 .ch-svg line[stroke^="rgba(212"]{stroke:rgba(255,255,255,.1)!important}
+html.v2 .ch-svg :is(.ch-panel,.ch-note){fill:rgba(237,237,240,.6)!important}
+html.v2 .ch-legend span{color:var(--nr-mu)!important}
+html.v2 .tbl td.num.or,html.v2 .tbl td .or{color:var(--nr-txt)!important}
+/* Objectifs et Discipline : l'anneau « en cours » en blanc (vert réussi, rouge manqué restent). */
+html.v2 .obj-anneau:not(.reussi):not(.rate) .obj-an .arc{stroke:#E8E8EC!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))!important}
+html.v2 .dsc-anneau:not(.parfait):not(.futur) .dsc-an .arc{stroke:#E8E8EC!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))!important}
+html.v2 #dsc .dsc-mi .arc{stroke:#E8E8EC}
+html.v2 #obj i.partiel{background:rgba(255,255,255,.35)!important}
+/* Cycles : le cycle choisi et l'ajout en blanc. */
+html.v2 .cyc-t.on b,html.v2 .cyc-t.on em{color:var(--nr-txt)!important}
+html.v2 .cyc-add{border-color:rgba(255,255,255,.18)!important}
+html.v2 .st-leg i.c,html.v2 i.c{color:inherit}
+/* Fiche d'un compte : cadre de l'objectif et cellule mise en avant sans or. */
+html.v2 .target-config{border-color:rgba(255,255,255,.1)!important;box-shadow:none!important}
+html.v2 .mr-cell.highlight .mr-val{color:var(--nr-txt)!important;text-shadow:none!important}
+/* Statistiques : l'or écrit en dur dans les graphiques passe au blanc. */
+html.v2 #st2{--st2-long:#F2F2F4}
+html.v2 #st2 .st2-ls-b i.l{background:linear-gradient(90deg,rgba(255,255,255,.45),#F2F2F4)!important}
+html.v2 #st2 .st2-cf-crans{stroke:#FFFFFF!important;opacity:.16!important}
+html.v2 #st2 .st2-cf-seuil{filter:drop-shadow(0 0 4px rgba(255,255,255,.5))!important}
+html.v2 #st2 .st2-trt.top .v{filter:drop-shadow(0 0 6px rgba(255,255,255,.6))!important}
+html.v2 #st2 .st2-vis .l{background:rgba(255,255,255,.45)!important}
+html.v2 #st2 .st2-vis .p{background:#FFFFFF!important;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 0 10px rgba(255,255,255,.5)!important}
+html.v2 #st2 .st2-ja .cr{filter:drop-shadow(0 0 3px rgba(255,255,255,.5))!important}
+html.v2 #st2 .st2-ja-g path.z{stroke:rgba(255,255,255,.35)!important}
+html.v2 #st2 .st2-dl:not(.st2-up):not(.st2-dn){color:var(--nr-mu)!important}
+html.v2 #st2 .st2-dg-c>i.top{outline-color:#FFFFFF!important;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))!important}
+html.v2 #st2 .st2-ho-stop{border-left-color:rgba(255,255,255,.55)!important}
+html.v2 #st2 .st2-an-c.a em::before{box-shadow:0 0 6px rgba(255,255,255,.5)!important}
+html.v2 #st2 .st2-rd-p{stroke:#F2F2F4!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.25))!important}
+html.v2 #st2 .st2-rd-s circle{fill:#F2F2F4!important}
+html.v2 #st2 .st2-rd-s circle.hl{fill:rgba(255,255,255,.14)!important}
+html.v2 #st2 .st2-rx-b i{background:linear-gradient(90deg,rgba(255,255,255,.4),#F2F2F4)!important}
+html.v2 #st2 :is(.st2-dv-p,.st2-cas-b,.st2-pf-bar) i.d,html.v2 #st2 i.d,html.v2 #st2 .st2-vis~* i.p{background:#F2F2F4}
+html.v2 .st2-pop .st2-an>b{color:var(--nr-mu)!important}
+html.v2 #st2 .st2-s.st2-flash{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 30px 60px -40px rgba(0,0,0,.9)!important}
+/* Priorités : ces deux-là étaient repris par des règles plus fortes. */
+html.v2 body .view .cp-stp.paye{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
+html.v2 .spn .cyc-t.on:is(#jd-v12,.cyc-t):is(.on){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.16)!important}
+html.v2 .spn .cyc-t.on:is(.cyc-t) :is(b,em){color:var(--nr-txt)!important}
+html.v2 .pf2-chips i.c{color:var(--nr-txt)!important;background:rgba(255,255,255,.07)!important}
+html.v2 .account-card .acc-target-block.apex:is(#jd-v13,div):not(.buffer-reached){background:rgba(255,255,255,.025)!important;border-color:rgba(255,255,255,.08)!important}

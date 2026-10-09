@@ -806,7 +806,14 @@ Minotor, la carte de l'Empire, les jauges de la phase challenge). Tout le reste 
 gris, **onglets et périodes choisis en verre clair** (plus de pastille dorée), icônes dans des tuiles à filet
 blanc, cadres en filet blanc, compteurs en pastille neutre ; dans `#acc2`, `#vt-host`, `#st2`, l'accent
 `--a2-or-l` devient un ivoire discret (`#E6E1D3`). Fichier injecté **en tout dernier** (après `or-verre.css`).
-Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue ; « detail » pour les sélecteurs).
+**Deuxième passe** (« plein de choses encore en or : mets du vert, du rouge ou du blanc ») : l'or des **données**
+disparaît aussi — les variables d'or de chaque module (`--a2-or`, `--k-or`, `--cp-or`, `--d-or`, `--o-or`, `--mt-or`,
+`--c-gold` du comparateur) deviennent l'argent `#D6D6DB` / `#F2F2F4`. **Vert** = ce qui réussit (jours tenus de la Discipline,
+« Payé », sceau d'un payout justifié), **rouge** = ce qui coûte, **blanc** = le neutre (jauges et cartes de challenge,
+anneaux « en cours », « Sommet » de la courbe, radar, long, annonces du calendrier, aujourd'hui en disque blanc,
+« moyen » des jauges et des notes, frise / horloge / barres du guide, meilleure tranche de l'horloge des stats
+cerclée de blanc). L'admin (salle de contrôle noir et or), l'écran d'accès, le bilan et Before 30 ne sont pas touchés.
+Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue, page entière ; « detail » pour les sélecteurs).
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
