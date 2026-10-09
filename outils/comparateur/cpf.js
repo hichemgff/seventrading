@@ -289,6 +289,7 @@ function cpfPortail(html){
   var g=el.querySelector('[data-garde]'), y=g?g.scrollTop:0, cle=g?g.getAttribute('data-garde'):'';
   el.innerHTML=html;
   var n=el.querySelector('[data-garde]'); if(n&&n.getAttribute('data-garde')===cle)n.scrollTop=y;
+  if(n&&n.onscroll)n.onscroll();
   document.documentElement.classList.toggle('cpf-bloque',!!html);
 }
 function cpfAller(vue,id){
@@ -449,11 +450,12 @@ function cpxActifsHTML(on,L){
 }
 
 /* ─── Une offre en carte ─── */
-/* Le rang d'une offre dans le classement du tri choisi : or, argent et bronze sur le podium. */
+/* Le rang d'une offre dans le classement du tri choisi : une médaille ronde, frappée d'or,
+   d'argent ou de bronze sur le podium, de verre sombre ensuite. */
 function cpxRangHTML(r,on){
   if(!r)return '';
   var t=cpf.tri[on], tl=((CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1]).toLowerCase();
-  return '<span class="cpx-rang'+(r<=3?' p'+r:'')+'" data-tip="'+r+(r===1?'er':'e')+' au classement par '+esc(tl)+'">'+r+'</span>';
+  return '<span class="cpx-rang'+(r<=3?' p'+r:'')+(r>99?' long':'')+'" data-tip="'+r+(r===1?'er':'e')+' au classement par '+esc(tl)+'"><b>'+r+'</b></span>';
 }
 function cpxCarte(o,on,rang){
   var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
@@ -482,27 +484,39 @@ function cpxCarte(o,on,rang){
     +'<button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>Comparé':cpxIc('plus')+'Comparer')+'</button></div></div>';
   return h;
 }
-/* ─── Une offre en ligne (vue liste) ─── */
+/* ─── Une offre en ligne (vue liste) : une bande de verre, comme une carte couchée ─── */
 function cpxLigneTete(on){
-  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
-    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
+  var c=on==='fin'?['','Formule','Taille','Profit split','Drawdown','Cohérence','News','']
+    :['','Formule','Taille','Prix','Objectif','Drawdown','Activation','Objectif / DD','Note',''];
+  return '<div class="cpx-l cpx-l-h" aria-hidden="true">'+c.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>';
 }
 function cpxLigne(o,on,rang){
   var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id);
-  var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span><span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
-  var dd='<span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
-  var ouvre=' tabindex="0" role="listitem" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
-  if(on==='fin'){var coh=cpfCohCat(l.coherence),nw=cpfNewsCat(l.news);
-    return '<div class="cpx-l"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span><span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b></span>'+dd
-      +'<span class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</span><span class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</span><span class="cpx-l-go">'+cpxIc('fleche')+'</span></div>'}
-  var r=cpxRatio(l), rem=cpxRemise(l);
-  return '<div class="cpx-l'+(idx>=0?' sel':'')+'"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span>'
-    +'<span class="cpx-l-p"><b>'+(o.total!=null?cpfUSD(cpfPrix(l),2):'—')+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</span>'
-    +'<span>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</span>'+dd
-    +'<span>'+(r?cpxNb(r)+'×':'—')+'</span><span>'+cpfAnneau(cpfNote(o))+'</span>'
-    +'<span><button type="button" class="cpx-cmp mini'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" aria-label="Comparer" onclick="event.stopPropagation();cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>':cpxIc('plus'))+'</button></span></div>';
+  var cls='cpx-l'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium p'+rang:'');
+  var ouvre=' tabindex="0" role="listitem" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
+  var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span>'
+    +'<span class="cpx-l-f">'+cpfLogo(f,'md')+'<span><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b>'
+      +'<small>'+esc(f.nom)+cpfDrapeau(f.pays)+'<i class="cpx-l-mt">'+cpfK(l.t)+'</i></small></span></span>'
+    +'<span class="cpx-l-t"><i class="cpx-t">'+cpfK(l.t)+'</i></span>';
+  var dd='<span class="cpx-l-k"><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
+  if(on==='fin'){
+    var coh=cpfCohCat(l.coherence), nw=cpfNewsCat(l.news);
+    return '<div class="'+cls+'"'+ouvre+'>'+nom
+      +'<span class="cpx-l-p"><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b></span>'+dd
+      +'<span class="cpx-l-k"><b class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</b></span>'
+      +'<span class="cpx-l-k"><b class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</b></span>'
+      +'<span class="cpx-l-go">'+cpxIc('fleche')+'</span></div>';
+  }
+  var px=cpfPrix(l), rem=cpxRemise(l), act=Number(l.activation)>0, r=cpxRatio(l);
+  var niv=r==null?'':r<=1.25?'facile':r<=1.6?'moyen':'dur', w=r==null?0:Math.max(8,Math.min(100,(r-.5)/2.5*100));
+  return '<div class="'+cls+'"'+ouvre+'>'+nom
+    +'<span class="cpx-l-p"><b>'+(px!=null?cpfUSD(px,2):'—')+'</b><small>'+(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')+'</small></span>'
+    +'<span class="cpx-l-k"><b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></span>'+dd
+    +'<span class="cpx-l-k"><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></span>'
+    +'<span class="cpx-l-lec">'+(r!=null?'<b>'+cpxNb(r)+'×</b><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i>':'<b class="mu">—</b>')+'</span>'
+    +'<span class="cpx-l-n">'+cpfAnneau(cpfNote(o))+'</span>'
+    +'<span class="cpx-l-a"><button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" aria-label="Comparer" onclick="event.stopPropagation();cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i><span>Comparé</span>':cpxIc('plus')+'<span>Comparer</span>')+'</button></span></div>';
 }
-
 /* ─── La fiche d'une offre (panneau latéral) ─── */
 function cpxFiche(id){cpf.fiche=id;cpf.aff=false;cpf.triPop=false;renderComparateur()}
 function cpxFermer(){cpf.fiche='';cpf.aff=false;renderComparateur()}
@@ -629,78 +643,111 @@ function cpfSelBarHTML(){
     +'<button type="button" class="cpf-x" onclick="cpf.sel=[];cpf.modal=false;renderComparateur()" aria-label="Vider la comparaison">×</button></div></div>';
 }
 function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
-/* La fenêtre de comparaison : une colonne par compte (A-D), les critères rangés par thème,
-   le meilleur de chaque ligne marqué, et le classement des comptes entre eux d'après le
-   nombre de critères où chacun est le meilleur (à égalité, le moins cher passe devant). */
+/* La fenêtre de comparaison, « face à face » : notre choix en tête (le compte meilleur sur le
+   plus de critères ; à égalité, le moins cher), une carte par compte avec sa médaille, puis les
+   critères rangés par thème dans des plaques de verre. Un chiffre a sa barre (le meilleur en
+   or) ; une ligne identique pour tous tient en une seule valeur. */
+var CPX_CW_IC={
+  prix:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
+  regles:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  lecture:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/>',
+  compte:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+};
 function cpfModalHTML(){
   var S=cpfSelOffres(); if(S.length<2)return '';
   var usd=function(v,d){return v==null?'—':cpfUSD(v,d)};
+  // [libellé, valeur affichée, valeur comparée, sens, ce que dit la victoire]
   var G=[
-    ['Le prix',[
-      ['Prix tout compris',function(o){return usd(o.total,2)},function(o){return o.total},'min'],
-      ['Prix de l’évaluation',function(o){return usd(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
+    ['prix','Le prix',[
+      ['Prix tout compris',function(o){return usd(o.total,2)},function(o){return o.total},'min','le moins cher tout compris'],
+      ['Prix de l’évaluation',function(o){return usd(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min','l’évaluation la moins chère'],
       ['Prix public',function(o){return usd(o.l.prix)}],
       ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
-      ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min']]],
-    ['Les règles',[
-      ['Objectif',function(o){return usd(o.l.objectif)},function(o){return o.l.objectif},'min'],
-      ['Drawdown',function(o){return (o.l.ddType||'')+' · '+usd(o.l.dd)},function(o){return o.l.dd},'max'],
+      ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min','l’activation la moins chère']]],
+    ['regles','Les règles',[
+      ['Objectif',function(o){return usd(o.l.objectif)},function(o){return o.l.objectif},'min','l’objectif le plus bas'],
+      ['Drawdown',function(o){return usd(o.l.dd)+(o.l.ddType?' · '+o.l.ddType:'')},function(o){return o.l.dd},'max','le drawdown le plus large'],
       ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
       ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
-      ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min'],
+      ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min','le moins de jours minimum'],
       ['Sizing',function(o){return o.l.sizing||'—'}]]],
-    ['La lecture Minotor',[
-      ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min'],
-      ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min'],
-      ['Note Minotor',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']]],
-    ['Le compte',[
+    ['lecture','La lecture Minotor',[
+      ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min','l’objectif le plus facile'],
+      ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min','le drawdown le moins cher'],
+      ['Note Minotor',function(o){var n=cpfNote(o);return n!=null?String(n).replace('.',',')+'/10':'—'},function(o){return cpfNote(o)},'max','la meilleure note']]],
+    ['compte','Le compte',[
       ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
       ['Licence fournie',function(o){return o.l.licence||'—'}],
       ['Comptes max',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
       ['Scalping',function(o){return o.f.scalping||'—'}],
       ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}]]]
   ];
-  // Le meilleur de chaque ligne, et le nombre de lignes gagnées par compte
-  var gagne=S.map(function(){return 0});
+  // Le meilleur de chaque ligne, et les lignes gagnées par chaque compte
+  var gagne=S.map(function(){return 0}), raisons=S.map(function(){return []}), nCrit=0;
   var best=function(r){
     if(!r[2])return null;
     var v=S.map(r[2]).filter(function(x){return x!=null}); if(v.length<2)return null;
     var b=r[3]==='min'?Math.min.apply(null,v):Math.max.apply(null,v);
     return S.map(r[2]).every(function(x){return x===b})?null:b;
   };
-  G.forEach(function(g){g[1].forEach(function(r){var b=best(r);if(b!=null)S.forEach(function(o,i){if(r[2](o)===b)gagne[i]++})})});
+  G.forEach(function(g){g[2].forEach(function(r){var b=best(r);if(b==null)return;nCrit++;
+    S.forEach(function(o,i){if(r[2](o)===b){gagne[i]++;raisons[i].push(r[4])}})})});
   var ordre=S.map(function(o,i){return i}).sort(function(a,b){return gagne[b]-gagne[a]||(S[a].total||1e9)-(S[b].total||1e9)});
   var place=S.map(function(o,i){return ordre.indexOf(i)+1});
-  var cols=' style="--n:'+S.length+'"';
-  var tete='<div class="cpx-cw-r cpx-cw-t"'+cols+'><div class="cpx-cw-l"><b>'+S.length+' comptes</b><span>Le meilleur de chaque ligne est en or.</span></div>'+S.map(function(o,i){
+  var top=ordre[0], net=gagne[top]>gagne[ordre[1]];
+  var lettre=function(i){return '<b class="cpx-cw-lt">'+'ABCD'[i]+'</b>'};
+  var medaille=function(p){return '<span class="cpx-rang'+(p<=3?' p'+p:'')+'" data-tip="'+p+(p===1?'er':'e')+' de la comparaison"><b>'+p+'</b></span>'};
+  var segs=function(n){var h='';for(var k=0;k<nCrit;k++)h+='<u class="'+(k<n?'on':'')+'"></u>';return h};
+  // Notre choix
+  var w=S[top], R=raisons[top].slice(0,3);
+  var verdict='<div class="cpx-cw-ver'+(net?'':' egal')+'">'+medaille(1)
+    +'<div class="cpx-cw-ver-t"><span class="cpx-eye">'+(net?'Notre choix':'Au coude à coude')+'</span>'
+      +'<b>'+esc(w.p.nom)+' '+cpfK(w.l.t)+' <small>chez '+esc(w.f.nom)+'</small></b>'
+      +'<p>'+(net?'Meilleur sur <em>'+gagne[top]+'</em> critère'+(gagne[top]>1?'s':'')+' sur '+nCrit+(R.length?' : '+esc(R.join(', '))+'.':'.')
+        :'Autant de critères gagnés que '+(S.length>2?'son suivant':'l’autre')+' ('+gagne[top]+' sur '+nCrit+') : le moins cher passe devant.')+'</p></div>'
+    +'<span class="cpx-cw-ver-s"><b>'+gagne[top]+'</b><small>/ '+nCrit+'</small></span></div>';
+  // Les cartes
+  var cartes='<div class="cpx-cw-tete">'+S.map(function(o,i){
     var p=place[i], px=cpfPrix(o.l), rem=cpxRemise(o.l);
-    return '<div class="cpx-cw-o'+(p===1?' premier':'')+'"><div class="cpx-cw-o-h"><span class="cpx-rang'+(p<=3?' p'+p:'')+'">'+(p===1?'1<sup>er</sup>':p+'<sup>e</sup>')+'</span><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'
-      +'<button type="button" class="cpf-x" onclick="cpxRetirerCmp(\''+cpfJs(o.id)+'\')" aria-label="Retirer de la comparaison">×</button></div>'
-      +'<div class="cpx-cw-o-n">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(o.f.nom)+' · '+cpfK(o.l.t)+'</small></span></div>'
-      +'<div class="cpx-cw-o-p"><b>'+usd(px,2)+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</div>'
-      +'<div class="cpx-cw-o-g">Meilleur sur <b>'+gagne[i]+'</b> critère'+(gagne[i]>1?'s':'')+'</div>'
-      +'<button type="button" class="cpx-lien" onclick="cpf.modal=false;cpxFiche(\''+cpfJs(o.id)+'\')">La fiche '+cpxIc('fleche')+'</button></div>';
+    return '<div class="cpx-cw-o'+(p===1?' premier':'')+'" style="--fc:'+esc(cpfCouleur(o.f))+'">'
+      +'<div class="cpx-cw-o-h">'+medaille(p)+lettre(i)+(p===1&&net?'<span class="cpx-cw-choix">Notre choix</span>':'')
+        +'<button type="button" class="cpf-x" onclick="cpxRetirerCmp(\''+cpfJs(o.id)+'\')" aria-label="Retirer de la comparaison">×</button></div>'
+      +'<div class="cpx-cw-o-n">'+cpfLogo(o.f,'md')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(o.f.nom)+cpfDrapeau(o.f.pays)+'</small></span></div>'
+      +'<div class="cpx-cw-o-p"><i class="cpx-t">'+cpfK(o.l.t)+'</i><span><b>'+usd(px,2)+'</b><small>'
+        +(cpfPromoActive(o.l)&&o.l.prix!=null?'<s>'+cpfUSD(o.l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':(cpfPromoActive(o.l)?'':'prix public'))+'</small></span></div>'
+      +'<div class="cpx-cw-sc"><span>Meilleur sur <b>'+gagne[i]+'</b> / '+nCrit+'</span><i aria-hidden="true">'+segs(gagne[i])+'</i></div>'
+      +'<button type="button" class="cpx-lien" onclick="cpf.modal=false;cpxFiche(\''+cpfJs(o.id)+'\')">Voir la fiche '+cpxIc('fleche')+'</button></div>';
   }).join('')+'</div>';
+  // Le rappel des comptes, collé en haut une fois les cartes passées
+  var rappel='<div class="cpx-cw-pin" aria-hidden="true"><div class="cpx-cw-pin-r">'+S.map(function(o,i){
+    return '<span class="'+(place[i]===1?'premier':'')+'">'+lettre(i)+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span>';
+  }).join('')+'</div></div>';
+  // Les critères
   var corps=G.map(function(g){
-    var lignes=g[1].map(function(r){
+    var lignes=g[2].map(function(r){
       var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});
       if(cpf.diff&&same)return '';
-      var b=best(r);
-      return '<div class="cpx-cw-r'+(same?' same':'')+'"'+cols+'><div class="cpx-cw-l">'+esc(r[0])+'</div>'+S.map(function(o,i){
-        var ok=b!=null&&r[2](o)===b;
-        return '<div class="cpx-cw-v'+(ok?' best':'')+'">'+(ok?cpxIc('ok'):'')+'<span>'+esc(vals[i])+'</span></div>';
+      var k='<div class="cpx-cw-k"><span>'+esc(r[0])+'</span>'+(r[3]&&!same?'<i>'+(r[3]==='min'?'le plus bas l’emporte':'le plus haut l’emporte')+'</i>':'')+'</div>';
+      if(same)return '<div class="cpx-cw-r same">'+k+'<div class="cpx-cw-eg"><span>'+esc(vals[0])+'</span><i>pareil pour les '+S.length+'</i></div></div>';
+      var b=best(r), nums=r[2]?S.map(r[2]):null, max=nums?Math.max.apply(null,nums.filter(function(x){return x!=null}).concat([0])):0;
+      return '<div class="cpx-cw-r'+(nums?' num':'')+'">'+k+S.map(function(o,i){
+        var ok=b!=null&&nums[i]===b, bar='';
+        if(nums&&nums[i]!=null&&max>0)bar='<i class="cpx-cw-bar" aria-hidden="true"><u style="width:'+Math.max(3,nums[i]/max*100).toFixed(1)+'%"></u></i>';
+        return '<div class="cpx-cw-v'+(ok?' best':'')+'"><span class="cpx-cw-vt">'+(ok?cpxIc('ok'):'')+'<span>'+esc(vals[i])+'</span></span>'+bar+'</div>';
       }).join('')+'</div>';
     }).join('');
-    return lignes?'<div class="cpx-cw-g"><h4>'+esc(g[0])+'</h4>'+lignes+'</div>':'';
+    return lignes?'<section class="cpx-cw-g"><header><i class="cpx-cw-gi" aria-hidden="true"><svg viewBox="0 0 24 24">'+CPX_CW_IC[g[0]]+'</svg></i><h4>'+esc(g[1])+'</h4></header>'+lignes+'</section>':'';
   }).join('');
-  return '<div class="cpx-ov cpx-cwov" onclick="if(event.target===this)cpfModal(false)"><div class="cpx-cw" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" data-carre>'
-    +'<div class="cpx-cw-h"><span><small>Comparateur Minotor</small><b>La comparaison</b></span>'
+  return '<div class="cpx-ov cpx-cwov" onclick="if(event.target===this)cpfModal(false)"><div class="cpx-cw" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" data-carre style="--n:'+S.length+'">'
+    +'<div class="cpx-cw-h"><span><small>Comparateur Minotor</small><b>Face à face</b></span>'
       +'<button type="button" role="switch" aria-checked="'+cpf.diff+'" class="cpf-sw'+(cpf.diff?' on':'')+'" onclick="cpf.diff=!cpf.diff;renderComparateur()"><i aria-hidden="true"></i><span>Seulement les différences</span></button>'
       +'<button type="button" class="cpf-x" onclick="cpfModal(false)" aria-label="Fermer">×</button></div>'
-    +'<div class="cpx-cw-b" data-garde="comparaison">'+tete+corps+'</div>'
-    +'<p class="cpx-cw-n">Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
+    +'<div class="cpx-cw-b" data-garde="comparaison" onscroll="cpxCwPin(this)"><div class="cpx-cw-in">'+verdict+cartes+rappel+corps
+      +'<p class="cpx-cw-n">Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p></div></div>'
   +'</div></div>';
 }
+/* Le rappel des comptes paraît quand les cartes sont passées sous le haut de la fenêtre. */
+function cpxCwPin(b){var t=b.querySelector('.cpx-cw-tete');if(t)b.classList.toggle('pin',b.scrollTop>t.offsetTop+t.offsetHeight-24)}
 function cpxRetirerCmp(id){var i=cpf.sel.indexOf(id);if(i>=0)cpf.sel.splice(i,1);cpf.modal=cpf.sel.length>=2;renderComparateur()}
 
 /* ─── Les bulles d'aide : dessinées ici, pas celles du navigateur (title) ─── */
