@@ -768,6 +768,24 @@ jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-
 dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : en grand, toute la
 largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
 l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
+**Refait façon salle de contrôle** (choix de l'utilisateur : « un design plus poussé », « il manque d'animation ») :
+en haut **un seul pupitre** `.kal-salle` (le bandeau `.kal-k.vedette` + cinq instruments sans cadre, séparés par des
+filets, `data-carre`) — fond noir, sol en perspective qui défile (`.kal-s-fond .sol`), halo qui suit la souris
+(`--mx/--my`), faisceau, **nom du mois géant** en contour (`.kal-s-mot`), point « en direct », P&L du mois en grand
+(vert ou rouge, `--t`) qui compte (`.kal-nb[data-v]`, `data-c` = format court) ; à droite **la courbe du cumul**
+(`kalCourbeHTML` : viseur `.kal-v-x` et bulle `.kal-v-tip` au survol, clic = le jour) et **le code-barres des jours**
+(`kalCodeHTML`, une barre par jour autour de zéro). Instruments : anneau des jours gagnants, meilleur / pire jour en
+barres, série verte (flamme qui vacille, pastilles des 10 dernières séances), argent réel (barre reçu / dépensé),
+jalons. **Les liens** (`kalLier`) : survoler la courbe, une barre ou une case allume le même jour partout (`.lie`,
+`data-iso`) ; la case s'incline vers la souris (`--rx/--ry`) avec un projecteur (`--spot`). Cases : grand numéro fin,
+P&L, anneau de réussite des trades (`.kal-j-r`), lueur qui monte du bas (`.kal-j-niv`, reflet sur les jours forts
+`.fort`), aujourd'hui = liseré blanc qui tourne (`--kal-a`). Semaines : sept petites barres (`.kal-sem-b`).
+**Animations** (`kalAnimer`, seulement à l'arrivée `window.kalEntree`, au changement de mois `window.kalDir` ou de
+vue — pas quand on change de portée ou de couche) : mot du mois qui se resserre, sol qui se pose, courbe qui se trace,
+barres qui poussent, cases qui s'allument en diagonale (`--r`, `--c`), faisceau qui balaie la grille, page qui se
+retourne dans le sens du mois choisi (`kal-glisse-d/g`), mois de l'année en cascade. Rien en mouvement réduit.
+Plus d'or dans le calendrier : aujourd'hui et la sélection en blanc, annonces en rouge, payouts en vert. Le même
+pupitre s'affiche sur l'accueil (`#kal-home`).
 
 ### Le responsive (`outils/responsive/responsive.css`)
 
