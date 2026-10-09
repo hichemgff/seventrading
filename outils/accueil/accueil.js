@@ -32,6 +32,10 @@ function a2FirmeTxt(f){
 }
 function a2Auj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
 var A2_ICO={
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  moy:'<path d="M4 18h16"/><path d="M7 14l3-3 3 2 4-5"/>',
+  eclair:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  roi:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
   or:'<path d="M4 15.5l2.6-6h10.8l2.6 6z"/><path d="M8.2 9.5l1.5-3.5h4.6l1.5 3.5"/><path d="M3 15.5h18v3H3z"/>',
   cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
   fleche:'<path d="M9 6l6 6-6 6"/>',
@@ -169,11 +173,19 @@ function a2TresorHTML(D){
   var gros=pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=pays[pays.length-1];
   var ilya=Math.round((new Date(auj+'T12:00:00')-new Date(der.date+'T12:00:00'))/864e5);
   var roi=D.deps>0?tot/D.deps:0;
+  // Quatre tuiles vivantes : une icône, une couleur, un petit graphique chacune (choix de l'utilisateur : « trop plat »).
+  var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.toISOString().slice(0,7);
+    mois12.push(pays.filter(function(p){return String(p.date).slice(0,7)===km}).reduce(function(x,p){return x+p.v},0))}
+  var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
+  var tuile=function(cls,ic,lib,val,vis,sous){return '<div class="a2-tk '+cls+'"><i class="a2-tk-i">'+a2Ico(ic)+'</i><dt>'+lib+'</dt><dd>'+val+'</dd>'+vis+(sous?'<span>'+sous+'</span>':'')+'</div>'};
+  var cpt=function(v){return '<b class="vt-compte" data-v="'+v+'">'+a2M(v)+'</b>'};
   var chiffres='<dl class="a2-tr-k">'
-    +'<div><dt>12 derniers mois</dt><dd>'+a2M(an)+'</dd></div>'
-    +'<div><dt>Moyenne</dt><dd>'+a2M(tot/pays.length)+'</dd></div>'
-    +'<div><dt>Le dernier</dt><dd>'+a2M(der.v)+'</dd><span>'+(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours')+'</span></div>'
-    +(roi>0?'<div class="roi"><dt>Pour 1 $ investi</dt><dd>'+(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $</dd><span>payouts ÷ dépenses</span></div>':'')
+    +tuile('vert','cal','12 derniers mois',cpt(an),'<i class="a2-tk-b">'+mois12.map(function(v,k){return '<u style="--h:'+(v?Math.max(8,v/mxM*100):0).toFixed(0)+'%;--k:'+k+'"'+(v?'':' class="z"')+'></u>'}).join('')+'</i>','')
+    +tuile('bleu','moy','Moyenne',cpt(moy),'<i class="a2-tk-j"><u style="--w:'+pctG(moy)+'%"></u></i>','record '+a2M(gros?gros.v:0))
+    +tuile('vert','eclair','Le dernier',cpt(der.v),'<i class="a2-tk-j"><u style="--w:'+pctG(der.v)+'%"></u></i>',(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +(roi>0?tuile('roi '+(roi>=1?'vert':'rouge'),'roi','Pour 1 $ investi','<b>'+(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $</b>',
+        '<i class="a2-tk-j seuil"><u style="--w:'+Math.min(100,roi/Math.max(2,roi)*100).toFixed(1)+'%"></u><em style="--s:'+(1/Math.max(2,roi)*100).toFixed(1)+'%"></em></i>',
+        roi>=1?'rentabilisé':'pas encore rentabilisé'):'')
     +'</dl>';
 
   // ── La vitrine : un certificat par payout, du plus récent au plus ancien ──
