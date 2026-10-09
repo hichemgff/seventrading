@@ -19,6 +19,10 @@ css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_
 js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js', 'cpf-pf.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.js').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.js').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.js').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.js').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.js').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'certificat.js').read_text(encoding='utf-8')
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+# Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres.
+TR = ICI.parent / 'trading'
+css = css + (TR / 'trading.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'

@@ -577,7 +577,7 @@ page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bi
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
 Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /
-« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf la **phrase du jour** demandée ensuite
+« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf le **bouton « Mode Trading »** (`#mt-lance`, sous la phrase, à l'essai) et la **phrase du jour** demandée ensuite
 (`#home-quote`, `a2Phrase` : motivation pour la vie en général, pas seulement le trading — `A2_PHRASES`
 = [texte, auteur] : citations à l'auteur vérifiable (sinon sans auteur) et phrases sans auteur ; une par jour
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
@@ -647,6 +647,40 @@ Tous / Semaine / Week-end ; tous par défaut) : l'aperçu les réunit (une règl
 jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle` ; une même règle déjà là gagne ces
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
+
+### Le Mode Trading (`outils/trading/trading.js` et `trading.css`) — à l'essai
+
+L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
+bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance`, caché sauf avec `ESSAI_DD` : aperçus,
+`?essai=1`) ouvre `mtOuvrir` : `#mt`, une salle plein écran au-dessus de l'app (z-index 2200, sous les
+fenêtres `cpa-ov` et `jda-ov`), page derrière figée (`html.mt-actif`). Barre du haut : heures de Paris et de
+New York, état du marché (`mtMarche` : avant l'ouverture US, séance, pause des futures, fermé, férié lu dans
+l'agenda), formats **Mur** (trois colonnes) / **Colonne** (une colonne de 560 px), **Personnaliser**
+(flèches ← → ↑ ↓ et masquer sur chaque bloc, bandeau des marchés en interrupteur, Rétablir ; une disposition
+par format), plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
+(Échap). L'écran ne se met pas en veille (Wake Lock). **Alertes visuelles seulement** (pas de son) : cadre ambre
+à 5 min d'une annonce à fort impact (`html.mt-alerte-5`), rouge à 1 min (`mt-alerte-1`), compte à rebours dans
+le titre de l'onglet. Bandeau des marchés (NQ, ES, YM, RTY, VIX, dollar, 10 ans, or, pétrole, BTC, différés).
+Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** ; **le chrono des news** (`mtProchaine` : calme, proche,
+imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose française `mtGlose` ; **le chiffre qui
+tombe** lu dans le fil, `mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus / en dessous / conforme ;
+**la règle news de chaque firme** pour les comptes en séance : `mtNewsDe` lit le `news` du comparateur, « sois
+flat de 14:28 à 14:32 (±2 min) ») ; **tes comptes en séance** (choisis par le trader, `pref.comptes`, tous les
+actifs par défaut : heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changements d'heure,
+drawdown restant `ddEtat`, perte max du jour, taille max, news, règle de scalping) ; **ta discipline** (les
+règles du jour de la Discipline, `riskItems`, cochées ici → `mtCocher` → bilan du soir ; frise des sessions et
+des horaires du trader avec « maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots,
+`pref.mots` surlignés en or, donnée US en or, nouveau titre qui s'allume) ; **les niveaux du jour** NQ / ES
+(veille, nuit, ouverture, 30 premières minutes, en échelle autour du prix, retard affiché) ; **le mouvement
+attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
+Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
+`NASDAQ100`). Réglages dans `localStorage` `jd-mt`.
+**Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
+officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget), `api/agenda.js`
+(calendrier de la semaine de Forex Factory, CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 / 14 h de New York),
+`api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
+futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
+(lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
 
@@ -870,6 +904,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
 node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
