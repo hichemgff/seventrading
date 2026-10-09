@@ -60,27 +60,19 @@ html.v2 .container{position:relative;z-index:1}
 html.v2{--v2-tick:0px}
 html.v2.v2-a-tick{--v2-tick:36px}
 .v2-tick{display:none}
-/* La bande : un ruban de verre sombre, filet d'or au pied ; le net réel fixe à gauche, les comptes défilent à droite. */
+/* La bande : un ruban de verre sombre, filet d'or au pied ; le net réel puis les comptes y défilent comme des cotes. */
 html.v2.v2-a-tick .v2-tick{display:flex;align-items:stretch;position:sticky;top:var(--bar-h);z-index:99;height:36px;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 60%),rgba(6,6,8,.62);border-bottom:0}
 html.v2.v2-a-tick .v2-tick::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,rgba(212,175,55,.5),rgba(212,175,55,.22) 30%,rgba(255,255,255,.06) 70%,rgba(255,255,255,.03))}
-/* Le net réel */
-html.v2 .v2-tick-net{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:0 22px 0 16px;
-  font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums;
-  background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.04) 70%,rgba(212,175,55,0)),#08080a}
-html.v2 .v2-tick-net::after{content:'';position:absolute;right:0;top:7px;bottom:7px;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.55),transparent)}
-html.v2 .v2-tk-live{position:relative;width:6px;height:6px;border-radius:50%;background:#2fcb6e;box-shadow:0 0 8px rgba(47,203,110,.8)}
-html.v2 .v2-tk-live::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(47,203,110,.6);animation:v2-tk-pouls 2.4s ease-out infinite}
-@keyframes v2-tk-pouls{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
-html.v2 .v2-tk-nl{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.78)}
-html.v2 .v2-tk-nv{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--v-ink)}
-html.v2 .v2-tk-nv i,html.v2 .v2-tk-v i{font-style:normal;font-size:8.5px;line-height:1}
-html.v2 .v2-tk-nv.up{color:var(--v-green,#2fcb6e);text-shadow:0 0 14px rgba(47,203,110,.35)}
-html.v2 .v2-tk-nv.down{color:var(--v-red,#f2555a);text-shadow:0 0 14px rgba(242,85,90,.35)}
+/* Le net réel : une cote comme les autres, le taureau de Minotor pour logo */
+html.v2 .v2-tk-seau{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 35%,rgba(212,175,55,.22),#0d0d0f 72%);box-shadow:0 0 0 1.5px #D4AF37,0 0 10px -2px #D4AF37!important}
+html.v2 .v2-tk-seau svg{width:16px;height:16px}
+html.v2 .v2-tk.net b{color:#F3DC8A}
 /* La fenêtre qui défile : fondu à ses deux bords */
 html.v2 .v2-tick-f{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 80px),transparent)}
+  -webkit-mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 80px),transparent)}
 html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
 html.v2 .v2-tick-f:hover .v2-tick-r{animation-play-state:paused}
 @keyframes v2-defile{to{transform:translate3d(-50%,0,0)}}
@@ -113,11 +105,7 @@ html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
 @keyframes v2-flu{0%{background:rgba(47,203,110,.22)}100%{}}
 @keyframes v2-fld{0%{background:rgba(242,85,90,.22)}100%{}}
-html.v2.v2-calme .v2-tk-live::after{animation:none}
-@media (prefers-reduced-motion:reduce){html.v2 .v2-tk-live::after{animation:none}}
 @media (max-width:640px){
-  html.v2 .v2-tick-net{padding:0 14px 0 12px;gap:7px}
-  html.v2 .v2-tk-nl{letter-spacing:.1em}
   html.v2 .v2-tk{padding:0 14px 0 12px}
 }
 html.v2.v2-calme .v2-tick-r{animation-duration:calc(var(--dur,60s) * 3)}

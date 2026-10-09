@@ -80,14 +80,17 @@
   }
 
   /* ══ 6. Le bandeau des marches ══ */
-  var tick=document.createElement('div');tick.className='v2-tick';tick.innerHTML='<div class="v2-tick-net" data-casse="non"></div><div class="v2-tick-f"><div class="v2-tick-r" data-casse="non"></div></div>';
+  var tick=document.createElement('div');tick.className='v2-tick';tick.innerHTML='<div class="v2-tick-f"><div class="v2-tick-r" data-casse="non"></div></div>';
   var barre=document.querySelector('.hud-bar');
   if(barre&&barre.parentNode)barre.parentNode.insertBefore(tick,barre.nextSibling);
   var tickSig='',tickVal={};
   function bandeau(){
-    var d=D(),items=[],net=0;
-    (d.accounting.payouts||[]).forEach(function(r){net+=Number(r.amount)||0});
-    (d.accounting.expenses||[]).forEach(function(r){net-=Number(r.price)||0});
+    var d=D(),items=[],net=0,mv=[];
+    (d.accounting.payouts||[]).forEach(function(r){var v=Number(r.amount)||0;net+=v;mv.push([String(r.date||''),v])});
+    (d.accounting.expenses||[]).forEach(function(r){var v=Number(r.price)||0;net-=v;mv.push([String(r.date||''),-v])});
+    // La petite courbe du net réel : son cumul, payout après dépense, dans l'ordre des dates.
+    mv.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0});
+    var ncum=[0];mv.forEach(function(m){ncum.push(ncum[ncum.length-1]+m[1])});
     Object.keys(d.accounts||{}).forEach(function(k){
       var a=d.accounts[k];if(!a||a.state!=='active')return;
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
@@ -113,10 +116,11 @@
       var pts=c.map(function(v,i){return (i/(c.length-1)*W).toFixed(1)+','+(Hh-1-(v-mn)/e*(Hh-2)).toFixed(1)}).join(' ');
       return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
     };
-    // Le net réel : un bloc fixe à gauche, avec son point « en direct » ; les comptes défilent à sa droite.
+    // Le net réel : une cote du ruban comme les comptes, le taureau de Minotor cerclé d'or pour logo ; un clic ouvre la comptabilité.
     var ncl=net>0?'up':net<0?'down':'', tri=function(v){return v>0?'▲':v<0?'▼':'•'};
-    tick.querySelector('.v2-tick-net').innerHTML='<span class="v2-tk-live" aria-hidden="true"></span><span class="v2-tk-nl">NET RÉEL</span>'
-      +'<span class="v2-tk-nv '+ncl+'"><i aria-hidden="true">'+tri(net)+'</i>'+argent(Math.abs(net))+'</span>';
+    var hn='<span class="v2-tk net" data-vue="compta-global" role="button" tabindex="-1"><i class="v2-tk-seau" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></i>'
+      +'<b>Net réel</b>'+courbe(ncum.slice(-15),ncl)
+      +'<span class="v2-tk-v '+ncl+'"><i aria-hidden="true">'+tri(net)+'</i>'+argent(Math.abs(net))+'</span></span>';
     var h=items.map(function(x){
       var cl=x.t>0?'up':x.t<0?'down':'', ph=x.ph==='funded'?(x.live?'li':'fi'):'ch';
       return '<span class="v2-tk ph-'+ph+' '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'" role="button" tabindex="-1">'
@@ -124,7 +128,7 @@
         +'<span class="v2-tk-v '+cl+'"><i aria-hidden="true">'+tri(x.t)+'</i>'+signe(x.t).replace(/^[+−-]/,'')+'</span>'
         +'<span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
-    tickH=h;
+    tickH=hn+h;
     requestAnimationFrame(tickRegler);
   }
   /* Peu de comptes (la bande tient dans l'écran) : elle entre par le bord droit, traverse et
@@ -146,6 +150,7 @@
   var tickRsz=0;
   window.addEventListener('resize',function(){clearTimeout(tickRsz);tickRsz=setTimeout(tickRegler,200)});
   tick.addEventListener('click',function(e){
+    var n=e.target.closest('.v2-tk[data-vue]');if(n){try{switchView(n.dataset.vue)}catch(_){}return}
     var t=e.target.closest('.v2-tk[data-k]');if(!t)return;
     try{applyPhase(t.dataset.ph);openAccountPage(t.dataset.k)}catch(_){}
   });
