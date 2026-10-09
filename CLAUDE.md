@@ -577,7 +577,7 @@ page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bi
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
 Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /
-« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf le **bouton « Mode Trading »** (`#mt-lance`, sous la phrase, à l'essai) et la **phrase du jour** demandée ensuite
+« Repères ») **ne se touche pas** (choix de l'utilisateur), sauf le **bouton « Mode Trading »** (`#mt-lance`, sous la phrase, sans sous-titre) et la **phrase du jour** demandée ensuite
 (`#home-quote`, `a2Phrase` : motivation pour la vie en général, pas seulement le trading — `A2_PHRASES`
 = [texte, auteur] : citations à l'auteur vérifiable (sinon sans auteur) et phrases sans auteur ; une par jour
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
@@ -648,11 +648,11 @@ jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle`
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
-### Le Mode Trading (`outils/trading/trading.js` et `trading.css`) — à l'essai
+### Le Mode Trading (`outils/trading/trading.js` et `trading.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
-bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance`, caché sauf avec `ESSAI_DD` : aperçus,
-`?essai=1`) ouvre `mtOuvrir` : `#mt`, une salle plein écran au-dessus de l'app (z-index 2200, sous les
+bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance`, pour tous, sans sous-titre — choix de
+l'utilisateur) ouvre `mtOuvrir` : `#mt`, une salle plein écran au-dessus de l'app (z-index 2200, sous les
 fenêtres `cpa-ov` et `jda-ov`), page derrière figée (`html.mt-actif`). Barre du haut : heures de Paris et de
 New York, état du marché (`mtMarche` : avant l'ouverture US, séance, pause des futures, fermé, férié lu dans
 l'agenda), formats **Mur** (trois colonnes) / **Colonne** (une colonne de 560 px), **Personnaliser**

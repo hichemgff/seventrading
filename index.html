@@ -14187,11 +14187,10 @@ html.v2 :is(.a2-rail button.on,.hn-rail button.on,.kal-p-tags button.on,.sg-tf.o
 html.mt-actif,html.mt-actif body{overflow:hidden!important}
 
 /* ── Le bouton du bandeau « Bonjour » ── */
-#mt-lance{all:unset;box-sizing:border-box;cursor:pointer;margin-top:24px;display:inline-flex;align-items:center;gap:12px;height:50px;padding:0 20px 0 7px;border-radius:999px;
+#mt-lance{all:unset;box-sizing:border-box;cursor:pointer;margin-top:24px;display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 18px 0 6px;border-radius:999px;
   background:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11)),rgba(24,20,12,.5);
   border:1px solid rgba(212,175,55,.42);color:#F1DB94;box-shadow:inset 0 1px 0 rgba(255,236,180,.22),inset 0 -1px 0 rgba(0,0,0,.28),0 6px 18px -12px rgba(212,175,55,.5);
   -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:border-color .2s,box-shadow .2s,transform .2s;position:relative;z-index:2}
-#mt-lance[hidden]{display:none!important}
 #mt-lance:hover{border-color:rgba(233,199,95,.65);color:#FBEBB8;box-shadow:inset 0 1px 0 rgba(255,236,180,.28),0 10px 30px -12px rgba(212,175,55,.65);transform:translateY(-1px)}
 #mt-lance:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:3px}
 #mt-lance .mt-l-i{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,6,.75);border:1px solid rgba(212,175,55,.35)}
@@ -14199,7 +14198,6 @@ html.mt-actif,html.mt-actif body{overflow:hidden!important}
 #mt-lance .mt-l-i::after{content:'';position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:#2FCB6E;box-shadow:0 0 0 2px rgba(5,5,6,.9),0 0 10px #2FCB6E;animation:mtPouls 2s ease-in-out infinite}
 #mt-lance .mt-l-t{display:flex;flex-direction:column;line-height:1.15}
 #mt-lance .mt-l-t b{font-size:15px;font-weight:600;letter-spacing:-.005em}
-#mt-lance .mt-l-t small{font-size:11.5px;color:rgba(241,219,148,.62);font-weight:400}
 #mt-lance .mt-l-f{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-left:2px;opacity:.7}
 @keyframes mtPouls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
 
@@ -14952,7 +14950,7 @@ html.v2-calme .mt-tk-l[aria-hidden]{display:none}
         <div class="home-hello" id="home-hello">Bonjour</div>
         <div class="home-date" id="home-date">—</div>
         <div class="home-quote" id="home-quote" data-casse="non"></div>
-        <button type="button" id="mt-lance" hidden onclick="mtOuvrir()" data-casse="non"><span class="mt-l-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg></span><span class="mt-l-t"><b>Mode Trading</b><small>L’écran de ta séance, en direct</small></span><svg class="mt-l-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" id="mt-lance" onclick="mtOuvrir()" data-casse="non"><span class="mt-l-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg></span><span class="mt-l-t"><b>Mode Trading</b></span><svg class="mt-l-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="home-net">
         <div class="hn-per" id="h-net-per" data-casse="non"></div>
@@ -47425,7 +47423,6 @@ function vcIcoCommu(){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="
    Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
    ne se met pas en veille (Wake Lock). Réglages dans localStorage « jd-mt ».
-   À l'essai : le bouton n'apparaît qu'avec ESSAI_DD (aperçus, ?essai=1).
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},err:false,t:0},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
@@ -48284,14 +48281,6 @@ function mtB_briefing(el,x){
     +lig('bouclier','Ta discipline',it.length?'<p>'+it.length+' engagement'+(it.length>1?'s':'')+' aujourd’hui · '+it.filter(function(i){return ch[i.key]}).length+' déjà coché'+(it.filter(function(i){return ch[i.key]}).length>1?'s':'')+'</p>':'<p>Aucune règle pour aujourd’hui.</p>')
   +'</div>';
 }
-
-/* ── Le bouton du bandeau « Bonjour » (à l'essai : aperçus seulement) ── */
-(function(){
-  try{
-    var b=document.getElementById('mt-lance');
-    if(b&&typeof ESSAI_DD!=='undefined'&&ESSAI_DD)b.hidden=false;
-  }catch(_){}
-})();
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

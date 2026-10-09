@@ -12,7 +12,6 @@
    Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
    ne se met pas en veille (Wake Lock). Réglages dans localStorage « jd-mt ».
-   À l'essai : le bouton n'apparaît qu'avec ESSAI_DD (aperçus, ?essai=1).
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},err:false,t:0},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
@@ -871,11 +870,3 @@ function mtB_briefing(el,x){
     +lig('bouclier','Ta discipline',it.length?'<p>'+it.length+' engagement'+(it.length>1?'s':'')+' aujourd’hui · '+it.filter(function(i){return ch[i.key]}).length+' déjà coché'+(it.filter(function(i){return ch[i.key]}).length>1?'s':'')+'</p>':'<p>Aucune règle pour aujourd’hui.</p>')
   +'</div>';
 }
-
-/* ── Le bouton du bandeau « Bonjour » (à l'essai : aperçus seulement) ── */
-(function(){
-  try{
-    var b=document.getElementById('mt-lance');
-    if(b&&typeof ESSAI_DD!=='undefined'&&ESSAI_DD)b.hidden=false;
-  }catch(_){}
-})();

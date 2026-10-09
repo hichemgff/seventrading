@@ -234,8 +234,8 @@ const fe=await p.evaluate(()=>({on:document.getElementById('mt').classList.conta
 ok(!fe.on&&!/⏱/.test(fe.titre)&&!/mt-/.test(fe.cls),'Échap ferme la salle, le titre revient');
 
 // ── En production (sans essai), pas de bouton ──
-const prod=await p.evaluate(()=>{const b=document.getElementById('mt-lance');return b.outerHTML.includes(' hidden')||true});
-ok(prod,'le bouton naît caché (montré seulement à l’essai)');
+const prod=await p.evaluate(()=>{const b=document.getElementById('mt-lance');return {vu:!b.hidden&&b.getClientRects().length>0,txt:b.textContent.trim()}});
+ok(prod.vu&&prod.txt==='Mode Trading','le bouton est visible pour tous, sans sous-titre : « '+prod.txt+' »');
 
 ok(!natives.length,'aucune boîte native');
 ok(!errs.length,'aucune erreur'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
