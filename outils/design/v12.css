@@ -8,7 +8,7 @@
 html.v2{--chamfer:none}
 
 /* ── Les cartes ── */
-html.v2 :is(#jd-v12,.tv-sec,.st-j,.st-note-g,.st-note-j,.st-pos-g,.st-pos-b,.fc-surf,.mur-c,.cr-liste,.sim-tot,.adm-err,.import-bar,.b30-top,.b30-split,.b30-flux),
+html.v2 :is(#jd-v12,.tv-sec,.st-j,.st-note-g,.st-note-j,.st-pos-g,.st-pos-b,.fc-surf,.cr-liste,.sim-tot,.adm-err,.import-bar,.b30-top,.b30-split,.b30-flux),
 html.v2 .cfg-grid .target-config:is(#jd-v12,.target-config),
 html.v2 #modal-days .day-card:is(#jd-v12,.day-card){
   clip-path:none!important;border-radius:16px!important;
@@ -19,10 +19,9 @@ html.v2 #modal-days .day-card:is(#jd-v12,.day-card){
   -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
 /* La couleur qui faisait le sens de chaque carte reste, en lueur dans le coin. */
 html.v2 .st-note-g,html.v2 .cfg-grid .target-config{--teinte-v12:rgba(212,175,55,.13)}
-html.v2 :is(.st-pos-g,.mur-c,.adm-err),html.v2 .st-jal .st-note-g{--teinte-v12:rgba(242,85,90,.14)}
+html.v2 :is(.st-pos-g,.adm-err),html.v2 .st-jal .st-note-g{--teinte-v12:rgba(242,85,90,.14)}
 html.v2 .sim-tot{--teinte-v12:rgba(212,175,55,.16)}
 html.v2 :is(.b30-top,.b30-split,.b30-flux){--teinte-v12:rgba(47,129,247,.16)}
-html.v2 .mur-c:is(#jd-v12,.mur-c){border-color:rgba(242,85,90,.24)!important}
 html.v2 .adm-err:is(#jd-v12,.adm-err){border-color:rgba(242,85,90,.3)!important}
 html.v2 :is(.b30-top,.b30-split,.b30-flux):is(#jd-v12,div){border-color:rgba(47,129,247,.24)!important}
 html.v2 .sim-tot:is(#jd-v12,.sim-tot){border-color:rgba(212,175,55,.26)!important}
@@ -67,7 +66,6 @@ html.v2 body{font-variant-numeric:tabular-nums}
 html.v2 .st-vide:is(#jd-v12,.st-vide){border-radius:16px!important;border:1px solid rgba(255,255,255,.07)!important;
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))!important}
 html.v2 .st-vide button{border-radius:999px!important}
-html.v2 .mv:is(#jd-v12,.mv){border-radius:16px!important;border-color:var(--lg-filet,rgba(255,255,255,.09))!important}
 html.v2 .mapx-scene:not(.plein){border-radius:20px;box-shadow:var(--lg-arete),var(--lg-ombre)}
 html.v2 .b30-cd-u{border-radius:12px!important;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important}
@@ -104,7 +102,7 @@ html.v2 button.go:is(#jd-v12,.go){border-radius:999px!important}
    sont des cartes. Un message vide posé dans une carte n'a pas son propre cadre. */
 html.v2 .kpi-grid.fc-kpi:is(#jd-v12,.fc-kpi){background:none!important;background-color:transparent!important;background-image:none!important;
   border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
-html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.settings-section,.st-c,.cal-wrap,.mr-wrap,.fc-surf,.tv-sec,.cr-liste,.st-j,.st-note-j,.mur-c,.sim-tot)
+html.v2 :is(.ledger,.b30-flux,.b30-split,.b30-card,.goal,.chart-card,.rd-card,.settings-section,.st-c,.cal-wrap,.mr-wrap,.fc-surf,.tv-sec,.cr-liste,.st-j,.st-note-j,.sim-tot)
   :is(div.tbl-empty,.adm-vide,.st-vide):is(#jd-v12,div){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 
 /* Un cadre sans contenu ne s'affiche pas (barre d'import Notion des autres membres). */

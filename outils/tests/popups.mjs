@@ -28,7 +28,7 @@ ok(await p.evaluate(n=>getUserData().accounts[n].state!=='blown',nom),'Échap : 
 await p.evaluate(n=>{markAccountBlown(n)},nom);await attendre();
 await p.fill('.jda-in','Revenge trading après le CPI');await p.click('.jda-ok');await ferme();await p.waitForTimeout(200);
 const b=await p.evaluate(n=>{const a=getUserData().accounts[n];return [a.state,a.blownReason]},nom);
-ok(b[0]==='blown'&&b[1]==='Revenge trading après le CPI','confirmé : cramé, raison gardée pour le mur des cicatrices');
+ok(b[0]==='blown'&&b[1]==='Revenge trading après le CPI','confirmé : cramé, raison gardée sur le compte');
 // Restaurer : fenêtre dorée, bouton « Restaurer »
 await p.evaluate(n=>{restoreAccount(n)},nom);await attendre();
 o=await ouverte();

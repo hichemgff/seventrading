@@ -88,7 +88,8 @@ for(const v of vues){
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
       if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m')||e.tagName==='SPAN')return;
-      const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
+      // Un puits creusé des statistiques (.st2-puits) n'est pas une carte : c'est le fond d'un graphique.
+      const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&!c.matches('.st2-puits')&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
       const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);
       if(kids.length&&a>0.5*r.width*r.height)out.push(e.tagName.toLowerCase()+'.'+[...e.classList].slice(0,3).join('.')+' ⟵ '+[...kids[0].classList].slice(0,2).join('.'));
     });return out})).forEach(x=>nids.add(x));
