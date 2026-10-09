@@ -40,3 +40,7 @@
   html.v2 .cpf-zone .cpf-adm-tr:not(.h){grid-template-columns:minmax(150px,1.6fr) minmax(56px,.5fr) repeat(3,minmax(80px,1fr)) minmax(96px,1fr) auto}
   html.v2 .cpf-zone .cpf-adm-tr>span{min-width:0}
 }
+/* Accueil, écrans moyens (1200 à 1440 px) : le bloc « Bonjour » (580 px fixes) poussait le bénéfice net
+   sous lui et laissait la moitié droite du bandeau vide. Il se rétrécit ; le net reste à droite. */
+html.v2 .home-hero>div:has(.home-hello){flex:1 1 360px;min-width:0}
+html.v2 .home-hero>.home-net{flex:0 0 auto}

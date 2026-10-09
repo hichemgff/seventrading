@@ -777,7 +777,8 @@ Communauté, le comparateur — liste, fiche, Affiner, comparaison —, les guid
 fenêtres Configurer, le Mode Trading et l'admin ; signale le défilement horizontal de la page et tout bloc qui
 sort de l'écran sans conteneur qui défile ; captures dans `shots/resp/<largeur>/`). Retenu : cartes du tableau
 de bord centrées sous 820 px (toujours 320 px), dates de la fiche sur deux colonnes sous 520 px, bénéfice net
-de l'accueil aligné à gauche sous 900 px, barre de sélection du comparateur sans décalage du menu sous 1200 px
+de l'accueil aligné à gauche sous 900 px (et, de 1024 à 1440 px, le bloc « Bonjour » se rétrécit pour que le net reste à droite
+au lieu de passer dessous), barre de sélection du comparateur sans décalage du menu sous 1200 px
 et sur deux lignes en tablette, colonnes de l'admin « Prop firms du comparateur » qui se partagent la place ;
 la photo du compte reste dans la barre jusqu'à 860 px (`barre.css`) ; la **vue liste du comparateur suit la
 largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran.
