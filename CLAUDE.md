@@ -70,7 +70,8 @@ des cicatrices (et l'autopsie) de Statistiques.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
-  « Trading », choix de l'utilisateur).
+  « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
+  l'aide (anciennement « Propfirms », choix de l'utilisateur).
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
@@ -652,13 +653,11 @@ jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions
 ### Le Mode Trading (`outils/trading/trading.js` et `trading.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
-bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance`, pour tous, sans sous-titre — choix de
+bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance` : petite plaque aux coins de 16 px et au liseré de la grande carte, voile de verre teinté d'or, fil d'or au pied, reflet au survol ; pour tous, sans sous-titre — choix de
 l'utilisateur) ouvre `mtOuvrir` : `#mt`, une salle plein écran au-dessus de l'app (z-index 2200, sous les
 fenêtres `cpa-ov` et `jda-ov`), page derrière figée (`html.mt-actif`). Barre du haut : heures de Paris et de
 New York, état du marché (`mtMarche` : avant l'ouverture US, séance, pause des futures, fermé, férié lu dans
-l'agenda), formats **Mur** (trois colonnes) / **Colonne** (une colonne de 560 px), **Personnaliser**
-(flèches ← → ↑ ↓ et masquer sur chaque bloc, bandeau des marchés en interrupteur, Rétablir ; une disposition
-par format), plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
+l'agenda), formats **Mur** (grille de 12 colonnes) / **Colonne** (une colonne de 560 px). **Les blocs se posent librement** (choix de l'utilisateur) : on les attrape par leur titre (ou la poignée qui apparaît en haut au survol) et on les pose où l'on veut — une ombre d'or montre la place, les voisins se poussent et tout se tasse vers le haut (`mtTasser`) ; le coin et les bords les redimensionnent (`.mt-rz`, rangées de 8 px, `MT_U`) ; double-clic sur le coin = la hauteur suit de nouveau le contenu (`auto`, remesurée par `mtSuivre` et un `ResizeObserver`) ; au clavier, la poignée : flèches = déplacer, Maj + flèches = taille ; Échap pendant un geste annule. Disposition par format `{blocs:[{b,x,y,w,h,auto}], caches}` (`mtDispoPropre` reprend l'ancienne en colonnes), positions écrites par `mtDisposer`. Sous 860 px, les blocs s'empilent. **Personnaliser** : masquer (les masqués attendent en pastilles), Verrouiller la disposition, bandeau des marchés, Rétablir ; sur mobile, monter / descendre. Test : `mtrade.mjs`. Plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
 (Échap). L'écran ne se met pas en veille (Wake Lock). **Alertes visuelles seulement** (pas de son) : cadre ambre
 à 5 min d'une annonce à fort impact (`html.mt-alerte-5`), rouge à 1 min (`mt-alerte-1`), compte à rebours dans
 le titre de l'onglet. Bandeau des marchés (NQ, ES, YM, RTY, VIX, dollar, 10 ans, or, pétrole, BTC, différés).

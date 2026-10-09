@@ -7,19 +7,39 @@
    ══════════════════════════════════════════════════════════════════ */
 html.mt-actif,html.mt-actif body{overflow:hidden!important}
 
-/* ── Le bouton du bandeau « Bonjour » ── */
-#mt-lance{all:unset;box-sizing:border-box;cursor:pointer;margin-top:24px;display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 18px 0 6px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11)),rgba(24,20,12,.5);
-  border:1px solid rgba(212,175,55,.42);color:#F1DB94;box-shadow:inset 0 1px 0 rgba(255,236,180,.22),inset 0 -1px 0 rgba(0,0,0,.28),0 6px 18px -12px rgba(212,175,55,.5);
-  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:border-color .2s,box-shadow .2s,transform .2s;position:relative;z-index:2}
-#mt-lance:hover{border-color:rgba(233,199,95,.65);color:#FBEBB8;box-shadow:inset 0 1px 0 rgba(255,236,180,.28),0 10px 30px -12px rgba(212,175,55,.65);transform:translateY(-1px)}
+/* ── Le bouton du bandeau « Bonjour » : une petite plaque de la même matière que la grande carte
+   (coins de 16 px, liseré fin éclairé par le haut, voile de verre), teintée d'or ; un fil d'or au pied,
+   un reflet qui passe au survol, la flèche dans sa pastille qui avance. ── */
+#mt-lance{all:unset;box-sizing:border-box;cursor:pointer;margin-top:24px;position:relative;z-index:2;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;gap:13px;height:54px;padding:0 9px 0 8px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028)),
+    radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.16),transparent 60%),rgba(15,15,17,.72);
+  border:1px solid rgba(255,255,255,.09);color:#F1DB94;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.15),inset 1px 0 0 0 rgba(255,255,255,.045),inset -1px 0 0 0 rgba(255,255,255,.025),inset 0 -1px 0 0 rgba(255,255,255,.035),
+    0 12px 32px -14px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  transition:border-color .25s,box-shadow .25s,transform .25s}
+#mt-lance::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,240,200,.13),transparent);transform:skewX(-18deg);transition:left .7s cubic-bezier(.2,.8,.2,1)}
+#mt-lance::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1.5px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(243,220,138,.75) 30%,rgba(212,175,55,.55) 70%,transparent);opacity:.7;transition:opacity .25s}
+#mt-lance:hover{border-color:rgba(212,175,55,.32);transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 0 rgba(255,236,180,.22),inset 1px 0 0 0 rgba(255,255,255,.05),inset 0 -1px 0 0 rgba(255,255,255,.04),0 16px 36px -16px rgba(0,0,0,.85),0 0 32px -14px rgba(212,175,55,.45)}
+#mt-lance:hover::before{left:115%}
+#mt-lance:hover::after{opacity:1}
+#mt-lance:active{transform:translateY(0)}
 #mt-lance:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:3px}
-#mt-lance .mt-l-i{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,6,.75);border:1px solid rgba(212,175,55,.35)}
-#mt-lance .mt-l-i svg{width:18px;height:18px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mt-lance .mt-l-i::after{content:'';position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:#2FCB6E;box-shadow:0 0 0 2px rgba(5,5,6,.9),0 0 10px #2FCB6E;animation:mtPouls 2s ease-in-out infinite}
+#mt-lance .mt-l-i{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(243,220,138,.16),rgba(212,175,55,.05)),rgba(8,8,9,.8);border:1px solid rgba(212,175,55,.32);
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.18)}
+#mt-lance .mt-l-i svg{width:19px;height:19px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2FCB6E;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px #2FCB6E;animation:mtPouls 2s ease-in-out infinite}
 #mt-lance .mt-l-t{display:flex;flex-direction:column;line-height:1.15}
-#mt-lance .mt-l-t b{font-size:15px;font-weight:600;letter-spacing:-.005em}
-#mt-lance .mt-l-f{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-left:2px;opacity:.7}
+#mt-lance .mt-l-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F5E3A6}
+#mt-lance .mt-l-f{box-sizing:border-box;width:30px;height:30px;padding:8px;margin-left:6px;border-radius:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);opacity:.85;transition:transform .25s,background .25s,border-color .25s}
+#mt-lance:hover .mt-l-f{transform:translateX(3px);background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.35);opacity:1}
+html.v2-calme #mt-lance::before{display:none}
 @keyframes mtPouls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
 
 /* ── La salle ── */
@@ -149,14 +169,52 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-eb:disabled{opacity:.3;cursor:default}
 #mt.edition .mt-b{outline:1px dashed rgba(212,175,55,.4);outline-offset:3px}
 #mt.edition .mt-b-x{display:none}
-#mt.edition .mt-b.cache{opacity:.42}
-#mt.edition .mt-b.cache .mt-b-c{max-height:90px;overflow:hidden;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 
-/* ── La grille ── */
-.mt-grille{position:relative;z-index:1;display:grid;gap:16px;padding:16px 20px 32px;align-items:start}
-#mt.mur .mt-grille{grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1fr)}
-#mt.colonne .mt-grille{grid-template-columns:minmax(0,1fr);max-width:560px;margin:0 auto}
-.mt-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* ── La grille : des blocs posés librement (positions et tailles écrites par mtDisposer) ── */
+.mt-grille{position:relative;z-index:1;padding:16px 20px 40px}
+#mt.colonne .mt-grille{max-width:560px;margin:0 auto;padding-left:0;padding-right:0}
+.mt-plan{position:relative;min-height:120px}
+.mt-plan>.mt-b{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;
+  transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s}
+.mt-plan>.mt-b>.mt-b-c{min-height:0}
+.mt-plan>.mt-b.fixe>.mt-b-c{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;margin-right:-6px;padding-right:6px}
+.mt-b-fil.fixe>.mt-b-c,.mt-b-carte.fixe>.mt-b-c{display:flex;flex-direction:column}
+.mt-b-fil.fixe .mt-fil{flex:1 1 auto;min-height:60px;max-height:none!important}
+.mt-b-carte.fixe .mt-carte{flex:1 1 auto;height:auto!important;min-height:140px}
+.mt-plan.pile{display:flex;flex-direction:column;gap:12px}
+.mt-plan.pile>.mt-b{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+.mt-plan.pile>.mt-b>.mt-b-c{overflow:visible}
+/* Attraper : le titre et la poignée ; poser : l'ombre d'or montre la place ; le coin et les bords redimensionnent. */
+.mt-plan:not(.pile) .mt-b-h{cursor:grab;touch-action:none}
+#mt.verrou .mt-plan .mt-b-h{cursor:auto;touch-action:auto}
+.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:3;top:3px;left:50%;width:56px;height:14px;margin-left:-28px;border-radius:999px;cursor:grab;touch-action:none;
+  display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.mt-poignee::before{content:'';width:30px;height:4px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .2s,width .2s}
+.mt-b:hover>.mt-poignee,.mt-poignee:focus-visible,#mt.edition .mt-poignee{opacity:1}
+.mt-poignee:hover::before,.mt-poignee:focus-visible::before{background:rgba(243,220,138,.75);width:38px}
+.mt-poignee:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
+.mt-rz{position:absolute;z-index:3;touch-action:none}
+.mt-rz.e{top:26px;bottom:26px;right:0;width:9px;cursor:ew-resize}
+.mt-rz.s{left:26px;right:26px;bottom:0;height:9px;cursor:ns-resize}
+.mt-rz.e::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:rgba(243,220,138,.7);opacity:0;transition:opacity .15s}
+.mt-rz.e::after{top:50%;right:2px;width:2px;height:36px;margin-top:-18px}
+.mt-rz.s::after{left:50%;bottom:2px;height:2px;width:36px;margin-left:-18px}
+.mt-rz.e:hover::after,.mt-rz.s:hover::after{opacity:1}
+.mt-rz.se{right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;border-bottom-right-radius:20px}
+.mt-rz.se i{position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-right:2px solid rgba(255,255,255,.28);border-bottom:2px solid rgba(255,255,255,.28);border-bottom-right-radius:5px;opacity:0;transition:opacity .2s,border-color .2s}
+.mt-b:hover>.mt-rz.se i,#mt.edition .mt-rz.se i{opacity:1}
+.mt-rz.se:hover i{border-color:rgba(243,220,138,.85)}
+#mt.colonne .mt-rz.e,#mt.colonne .mt-rz.se{display:none}
+#mt.verrou .mt-rz,#mt.verrou .mt-poignee,.mt-plan.pile .mt-rz,.mt-plan.pile .mt-poignee{display:none}
+.mt-ombre{position:absolute;display:none;border-radius:20px;pointer-events:none;border:1.5px dashed rgba(212,175,55,.6);
+  background:linear-gradient(180deg,rgba(243,220,138,.09),rgba(212,175,55,.03));box-shadow:inset 0 0 40px -10px rgba(212,175,55,.25);
+  transition:left .16s ease-out,top .16s ease-out,width .16s ease-out,height .16s ease-out}
+#mt.glisse .mt-ombre{display:block}
+#mt.glisse,#mt.glisse *{-webkit-user-select:none;user-select:none}
+#mt.glisse iframe{pointer-events:none}
+.mt-plan>.mt-b.prise{z-index:20;transition:box-shadow .2s,border-color .2s;cursor:grabbing;border-color:rgba(212,175,55,.5);
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.14),0 0 0 1px rgba(212,175,55,.25),0 40px 80px -30px rgba(0,0,0,.95),0 0 60px -20px rgba(212,175,55,.35)}
+#mt.glisse .mt-b-h{cursor:grabbing}
 .mt-b{position:relative;border-radius:20px;padding:15px 17px 17px;background:var(--mt-plaque);border:1px solid rgba(255,255,255,.085);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px rgba(0,0,0,.95);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);min-width:0}
 #mt.entree .mt-b{animation:mtBloc .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms + 80ms)}
@@ -412,8 +470,6 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
   .mt-act .mt-bt:not(.rond){width:36px;padding:0}
 }
 @media (max-width:1180px){
-  #mt.mur .mt-grille{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #mt.mur .mt-col[data-c="2"]{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .mt-rail button svg{display:none}
 }
 @media (max-width:860px){
@@ -425,9 +481,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
   .mt-barre{position:relative}
   #mt{scroll-padding-top:12px}
   .mt-tick{top:0;position:relative}
-  #mt.mur .mt-grille,#mt.colonne .mt-grille{grid-template-columns:minmax(0,1fr);padding:12px 12px 28px;gap:12px}
-  #mt.mur .mt-col[data-c="2"]{display:flex}
-  .mt-col{gap:12px}
+  #mt.mur .mt-grille,#mt.colonne .mt-grille{padding:12px 12px 28px}
   .mt-b{padding:14px 14px 15px;border-radius:18px}
   .mt-edit{margin:12px 12px 0}
 }

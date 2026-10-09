@@ -76,7 +76,9 @@
 .kal-k>em{font-style:normal;font-size:11.5px;color:var(--k-mute);line-height:1.4}
 .kal-k i.v,.kal-k b.v,.kal-k em i.v{color:#5eead4;font-style:normal}
 .kal-k i.r,.kal-k b.r,.kal-k em i.r{color:#ff9b9e;font-style:normal}
-.kal-k b.duo{gap:12px;font-size:19px}
+.kal-k{container-type:inline-size}
+.kal-k b.duo{gap:2px 12px;flex-wrap:wrap;font-size:clamp(15px,7.2cqi,19px)}
+.kal-k b.duo i{white-space:nowrap}
 .kal-k b.duo i{cursor:pointer}
 .kal-k b.jal{gap:14px;font-size:21px}
 .kal-k b.jal i{display:inline-flex;align-items:center;gap:4px}

@@ -239,7 +239,7 @@
     ['o','Objectifs','drapeau',function(){switchView('goals')}],
     ['e','Empire','couronne',function(){switchView('empire')}],
     ['s','Statistiques','stats',function(){switchView('stats')}],
-    ['m','Propfirms','firme',function(){switchView('sim')}],
+    ['m','Cycles','firme',function(){switchView('sim')}],
     ['x','Macroéconomie','globe',function(){switchView('macro')}],
     ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
     ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],

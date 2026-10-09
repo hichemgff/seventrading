@@ -184,28 +184,102 @@ ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvemen
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));
 ok(/3 annonces à fort impact/.test(nv.bf)&&/±429 pts/.test(nv.bf)&&nv.bfl===6,'le briefing : '+nv.bf);
 
+// ── Attraper, poser, redimensionner ──
+// Les places visées (les blocs y glissent en 0,3 s) : left, top, largeur et hauteur écrites par mtDisposer.
+const plan=()=>p.evaluate(()=>{const o={};document.querySelectorAll('#mt-plan>.mt-b').forEach(b=>{const s=b.style;
+  o[b.dataset.b]={x:Math.round(parseFloat(s.left)),y:Math.round(parseFloat(s.top)),w:Math.round(parseFloat(s.width)),h:Math.round(s.height==='auto'?b.offsetHeight:parseFloat(s.height))}});return o});
+// Amener un bloc à l'écran et donner la position de son titre.
+const titre=b=>p.evaluate(b=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-'+b);m.scrollTop=Math.max(0,parseFloat(e.style.top)-260);
+  const r=e.querySelector('h3').getBoundingClientRect();return {x:r.left+20,y:r.top+8}},b);
+const prefMur=()=>p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('jd-mt')||'{}');const o={};((P.mur||{}).blocs||[]).forEach(b=>o[b.b]=b);return o});
+const chevauche=L=>{const k=Object.keys(L);for(const a of k)for(const b of k)if(a<b){const A=L[a],B=L[b];if(A.x<B.x+B.w-1&&B.x<A.x+A.w-1&&A.y<B.y+B.h-1&&B.y<A.y+A.h-1)return a+'/'+b}return ''};
+// Migration : une ancienne disposition en colonnes devient une grille.
+const mig=await p.evaluate(()=>{const d=mtDispoPropre({cols:[['fil'],['chrono','comptes'],['briefing']],caches:['carte']},'mur');return {n:d.blocs.length,fil:d.blocs.find(b=>b.b==='fil'),br:d.blocs.find(b=>b.b==='briefing'),c:d.caches}});
+ok(mig.n===9&&mig.fil.x===0&&mig.fil.w===4&&mig.br.x===8&&mig.c[0]==='carte','ancienne disposition en colonnes reprise dans la grille');
+if(!mobile){
+  const L0=await plan();
+  ok(!chevauche(L0)&&L0.chrono.x<L0.briefing.x&&L0.briefing.x<L0.fil.x,'départ : trois colonnes, aucun bloc ne se chevauche'+(chevauche(L0)?' ('+chevauche(L0)+' '+JSON.stringify(L0)+')':''));
+  // Glisser le fil (à droite) tout en haut à gauche, par son titre
+  const t=await titre('fil');
+  await p.mouse.move(t.x,t.y);await p.mouse.down();
+  const yH=await p.evaluate(()=>document.getElementById('mt-plan').getBoundingClientRect().top+10);
+  for(let i=1;i<=12;i++)await p.mouse.move(t.x-(t.x-90)*i/12,t.y-(t.y-yH)*i/12);
+  const pendant=await p.evaluate(()=>({glisse:document.getElementById('mt').classList.contains('glisse'),ombre:getComputedStyle(document.getElementById('mt-ombre')).display,prise:document.querySelector('.mt-b-fil').classList.contains('prise')}));
+  await p.screenshot({path:S+'shots/mt_glisse_'+W+'.png'});
+  await p.mouse.up();await p.waitForTimeout(450);
+  const L1=await plan(),P1=await prefMur();
+  ok(pendant.glisse&&pendant.ombre==='block'&&pendant.prise,'pendant le geste : le bloc suit la souris, une ombre d’or montre sa place');
+  ok(P1.fil.x===0&&P1.fil.y===0&&L1.fil.x===L0.chrono.x&&L1.chrono.y>L1.fil.y&&!chevauche(L1),'le fil posé en haut à gauche, le chrono descend dessous (gardé)'+(chevauche(L1)?' '+chevauche(L1):''));
+  ok(await p.evaluate(()=>!document.getElementById('mt').classList.contains('glisse')),'lâché : plus d’ombre');
+  // Le clic qui suit un glisser ne déclenche rien, le suivant oui
+  await p.click('.mt-b-fil .mt-b-x button:has-text("Important")');await p.waitForTimeout(80);
+  ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).filtre==='important'),'les boutons du titre marchent toujours (filtre du fil)');
+  await p.click('.mt-b-fil .mt-b-x button:has-text("Tout")');await p.waitForTimeout(80);
+  // Redimensionner le briefing par son coin : plus large, moins haut
+  const c=await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-briefing');m.scrollTop=Math.max(0,parseFloat(e.style.top)+e.offsetHeight-500);const r=e.querySelector('.mt-rz.se').getBoundingClientRect();return {x:r.left+11,y:r.top+11}});
+  const avant=(await plan()).briefing;
+  await p.mouse.move(c.x,c.y);await p.mouse.down();for(let i=1;i<=8;i++)await p.mouse.move(c.x+260*i/8,c.y-200*i/8);await p.mouse.up();await p.waitForTimeout(450);
+  const L2=await plan(),P2=await prefMur();
+  ok(P2.briefing.w>=6&&!P2.briefing.auto&&L2.briefing.w>avant.w+200&&L2.briefing.h<avant.h-150&&!chevauche(L2),'le coin redimensionne : '+avant.w+'×'+avant.h+' → '+L2.briefing.w+'×'+L2.briefing.h+' ('+P2.briefing.w+' colonnes)');
+  ok(await p.evaluate(()=>{const c=document.querySelector('.mt-b-briefing>.mt-b-c');return getComputedStyle(c).overflowY==='auto'}),'un bloc plus petit que son contenu défile à l’intérieur');
+  await p.screenshot({path:S+'shots/mt_taille_'+W+'.png'});
+  // Double-clic sur le coin : la hauteur suit de nouveau le contenu
+  await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-briefing');m.scrollTop=Math.max(0,parseFloat(e.style.top)+e.offsetHeight-500)});await p.dblclick('.mt-b-briefing .mt-rz.se');await p.waitForTimeout(400);
+  ok((await prefMur()).briefing.auto===true&&await p.evaluate(()=>{const e=document.querySelector('.mt-b-briefing');return e.style.height==='auto'&&!e.classList.contains('fixe')}),'double-clic sur le coin : la hauteur suit de nouveau le contenu');
+  // Au clavier : la poignée
+  const k0=(await prefMur()).mouvement;
+  await p.focus('.mt-b-mouvement .mt-poignee');await p.keyboard.press('ArrowUp');await p.keyboard.press('Shift+ArrowRight');await p.waitForTimeout(400);
+  const k1=await prefMur();
+  ok(k1.mouvement.y<k0.y&&k1.mouvement.w===k0.w+1&&!chevauche(await plan()),'au clavier : ↑ monte le bloc, Maj + → l’élargit');
+  // Échap pendant un geste : tout revient
+  const L3=await plan(),t2=await titre('niveaux');
+  await p.mouse.move(t2.x,t2.y);await p.mouse.down();for(let i=1;i<=6;i++)await p.mouse.move(t2.x+500*i/6,t2.y+40*i/6);
+  await p.keyboard.press('Escape');await p.mouse.up();await p.waitForTimeout(450);
+  const L4=await plan();
+  ok(L4.niveaux.x===L3.niveaux.x&&L4.niveaux.y===L3.niveaux.y&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap pendant un geste : le bloc revient, la salle reste ouverte');
+  // Fermer et rouvrir : la disposition est gardée
+  await p.evaluate(()=>{mtFermer();MT.pref=null});await p.clock.runFor(400);await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(400);await p.clock.runFor(1500);
+  const L5=await plan();
+  ok(Math.abs(L5.fil.x-L4.fil.x)<2&&Math.abs(L5.fil.y-L4.fil.y)<2&&Math.abs(L5.mouvement.w-L4.mouvement.w)<2,'rouverte, la salle garde la disposition');
+}
 // ── Personnaliser ──
 await p.click('.mt-act .mt-bt:has(svg) >> nth=0');await p.waitForTimeout(150);
-const e0=await p.evaluate(()=>({ed:document.getElementById('mt').classList.contains('edition'),ebs:document.querySelectorAll('.mt-ebs').length,panneau:!document.getElementById('mt-edit').hidden}));
-ok(e0.ed&&e0.ebs===9&&e0.panneau,'Personnaliser : flèches sur chaque bloc');
+const e0=await p.evaluate(()=>({ed:document.getElementById('mt').classList.contains('edition'),ebs:document.querySelectorAll('.mt-ebs').length,panneau:!document.getElementById('mt-edit').hidden,
+  fl:document.querySelectorAll('.mt-eb[aria-label="Monter"]').length}));
+ok(e0.ed&&e0.ebs===9&&e0.panneau&&(mobile?e0.fl===9:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
 await p.click('.mt-b-briefing .mt-eb[aria-label="Masquer ce bloc"]');await p.waitForTimeout(100);
-await p.click('.mt-b-fil .mt-eb[aria-label="Vers la colonne de gauche"]');await p.waitForTimeout(100);
-const e1=await p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('jd-mt'));return {caches:P.mur.caches,c1:P.mur.cols[1],cache:document.querySelector('.mt-b-briefing').classList.contains('cache')}});
-ok(e1.caches.includes('briefing')&&e1.c1[0]==='fil'&&e1.cache,'masquer et déplacer : gardé ('+e1.c1.join(', ')+')');
+if(mobile){
+  const o0=await p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(b=>b.dataset.b));
+  await p.click('.mt-b-'+o0[1]+' .mt-eb[aria-label="Monter"]');await p.waitForTimeout(150);
+  const o1=await p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(b=>b.dataset.b));
+  ok(o1[0]===o0[1]&&o1[1]===o0[0],'sur mobile, « Monter » passe le bloc devant : '+o1.slice(0,3).join(', '));
+}else{
+  await p.click('#mt-edit .mt-sw:has-text("Verrouiller")');await p.waitForTimeout(80);
+  const Lv=await plan(),t3=await titre('fil');
+  await p.mouse.move(t3.x,t3.y);await p.mouse.down();for(let i=1;i<=6;i++)await p.mouse.move(t3.x+500*i/6,t3.y+300*i/6);await p.mouse.up();await p.waitForTimeout(350);
+  const Lv2=await plan();
+  ok(Lv2.fil.x===Lv.fil.x&&Lv2.fil.y===Lv.fil.y&&await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).verrou===true),'disposition verrouillée : plus rien ne bouge');
+  await p.click('#mt-edit .mt-sw:has-text("Verrouiller")');await p.waitForTimeout(80);
+}
+const e1=await p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('jd-mt'));return {caches:P.mur.caches,br:!!document.querySelector('.mt-b-briefing'),chip:!!document.querySelector('#mt-edit .mt-chip')}});
+ok(e1.caches.includes('briefing')&&!e1.br&&e1.chip,'masquer : le bloc quitte la grille et attend dans « Masqués » (gardé)');
 await p.screenshot({path:S+'shots/mt_edition_'+W+'.png'});
 await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(100);
 const e2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-b').length,br:!!document.querySelector('.mt-b-briefing')}));
-ok(e2.n===8&&!e2.br,'Terminé : le bloc masqué disparaît');
-await p.click('.mt-act .mt-bt:has(svg) >> nth=0');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(100);
-ok(await p.evaluate(()=>document.querySelectorAll('.mt-b').length===9),'Rétablir : la disposition d’origine revient');
+ok(e2.n===8&&!e2.br,'Terminé : le bloc masqué reste caché');
+await p.click('.mt-act .mt-bt:has(svg) >> nth=0');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(400);
+const L6=await plan(),P6=await prefMur();
+ok(Object.keys(L6).length===9&&P6.fil.x===8&&P6.chrono.x===0&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
 
 // ── Colonne ──
 if(!mobile){
-  await p.click('.mt-rail button:has-text("Colonne")');await p.waitForTimeout(200);
-  const co=await p.evaluate(()=>{const g=document.getElementById('mt-grille').getBoundingClientRect();return {w:Math.round(g.width),n:document.querySelectorAll('.mt-b').length,cols:document.querySelectorAll('.mt-col').length,f:JSON.parse(localStorage.getItem('jd-mt')).format}});
-  ok(co.cols===1&&co.w<=560&&co.n===7&&co.f==='colonne','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs');
+  await p.click('.mt-rail button:has-text("Colonne")');await p.waitForTimeout(400);
+  const co=await p.evaluate(()=>{const g=document.getElementById('mt-plan').getBoundingClientRect(),B=[...document.querySelectorAll('#mt-plan>.mt-b')].map(b=>b.getBoundingClientRect());
+    return {w:Math.round(g.width),n:B.length,memes:B.every(r=>Math.abs(r.left-B[0].left)<1&&Math.abs(r.width-B[0].width)<1),f:JSON.parse(localStorage.getItem('jd-mt')).format,
+      e:getComputedStyle(document.querySelector('.mt-rz.e')).display}});
+  ok(co.memes&&co.w<=560&&co.n===7&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
   await p.screenshot({path:S+'shots/mt_colonne_'+W+'.png'});
-  await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(150);
+  await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(250);
 }
 
 // ── Rien ne déborde, aucun texte coupé n'importe comment ──

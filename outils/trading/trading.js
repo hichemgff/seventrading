@@ -15,7 +15,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},err:false,t:0},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:''};
+  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 var MT_BLOCS={
   briefing:{t:'Le briefing',s:'Ta séance en un coup d’œil',i:'soleil'},
@@ -28,9 +28,13 @@ var MT_BLOCS={
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',i:'lourds'},
   carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',i:'grille'}
 };
+/* Une disposition = des blocs posés sur une grille (12 colonnes en Mur, 1 en Colonne ; rangées de 8 px) :
+   {b, x, y, w, h, auto}. « auto » : la hauteur suit le contenu, jusqu'au premier redimensionnement. */
+var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{cols:[['chrono','niveaux','mouvement'],['briefing','comptes','carte','lourds'],['fil','discipline']],caches:[]},
-  colonne:{cols:[['chrono','comptes','discipline','mouvement','niveaux','fil','briefing','lourds','carte']],caches:['lourds','carte']}
+  mur:{blocs:[['chrono',0,0],['niveaux',0,1],['mouvement',0,2],['briefing',4,0],['comptes',4,1],['carte',4,2],['lourds',4,3],['fil',8,0],['discipline',8,1]]
+    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:4,h:30,auto:true}}),caches:[]},
+  colonne:{blocs:['chrono','comptes','discipline','mouvement','niveaux','fil','briefing','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -67,19 +71,30 @@ function mtPref(){
   var p={};
   try{p=JSON.parse(localStorage.getItem(MT_CLE)||'{}')||{}}catch(_){p={}}
   p.format=p.format==='colonne'?'colonne':'mur';
-  ['mur','colonne'].forEach(function(f){p[f]=mtDispoPropre(p[f],MT_DEF[f])});
+  ['mur','colonne'].forEach(function(f){p[f]=mtDispoPropre(p[f],f)});
+  p.verrou=p.verrou===true;
   if(p.bandeau!==false)p.bandeau=true;
   if(!Array.isArray(p.mots))p.mots=[];
   if(['tout','important','mots'].indexOf(p.filtre)<0)p.filtre='tout';
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   MT.pref=p;return p;
 }
-// Une disposition sûre : chaque bloc une seule fois ; un bloc inconnu part, un bloc nouveau arrive en bas.
-function mtDispoPropre(d,def){
-  var o={cols:[],caches:[]}, vus={};
-  var src=d&&Array.isArray(d.cols)&&d.cols.length===def.cols.length?d.cols:def.cols;
-  src.forEach(function(c){o.cols.push((Array.isArray(c)?c:[]).filter(function(b){if(!MT_BLOCS[b]||vus[b])return false;vus[b]=1;return true}))});
-  Object.keys(MT_BLOCS).forEach(function(b){if(!vus[b])o.cols[o.cols.length-1].push(b)});
+// Une disposition sûre : chaque bloc une seule fois, dans la grille ; un bloc inconnu part, un bloc nouveau
+// arrive en bas. L'ancienne disposition en colonnes ({cols}) devient des blocs posés côte à côte.
+function mtDispoPropre(d,f){
+  var def=MT_DEF[f],n=f==='colonne'?1:12,o={blocs:[],caches:[]},vus={},src;
+  if(d&&Array.isArray(d.blocs))src=d.blocs;
+  else if(d&&Array.isArray(d.cols)&&d.cols.length){
+    var w=Math.max(1,Math.floor(n/d.cols.length));src=[];
+    d.cols.forEach(function(c,ci){(Array.isArray(c)?c:[]).forEach(function(b,j){src.push({b:b,x:Math.min(n-w,ci*w),y:j,w:w,auto:true})})});
+  }else src=def.blocs;
+  src.forEach(function(x){
+    if(!x||!MT_BLOCS[x.b]||vus[x.b])return;vus[x.b]=1;
+    var w=Math.max(Math.min(MT_MINW,n),Math.min(n,Math.round(+x.w)||n));
+    o.blocs.push({b:x.b,x:Math.max(0,Math.min(n-w,Math.round(+x.x)||0)),y:Math.max(0,+x.y||0),w:w,h:Math.max(MT_MINH,Math.round(+x.h)||30),auto:x.auto!==false});
+  });
+  Object.keys(MT_BLOCS).forEach(function(b){if(vus[b])return;var dd=def.blocs.filter(function(x){return x.b===b})[0];
+    o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:30,auto:true})});
   o.caches=(d&&Array.isArray(d.caches)?d.caches:def.caches).filter(function(b){return !!MT_BLOCS[b]});
   return o;
 }
@@ -170,6 +185,7 @@ function mtOuvrir(){
   document.addEventListener('keydown',mtClavier,true);
   document.addEventListener('visibilitychange',mtVisible);
   document.addEventListener('fullscreenchange',mtBarre);
+  window.addEventListener('resize',mtRedim);
   setTimeout(function(){var b=el.querySelector('.mt-quitter');if(b)try{b.focus({preventScroll:true})}catch(_){}},60);
 }
 function mtFermer(){
@@ -180,6 +196,8 @@ function mtFermer(){
   document.removeEventListener('keydown',mtClavier,true);
   document.removeEventListener('visibilitychange',mtVisible);
   document.removeEventListener('fullscreenchange',mtBarre);
+  window.removeEventListener('resize',mtRedim);
+  mtLacher(null,true);if(MT.ro){MT.ro.disconnect();MT.ro=null}
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
   if(MT.titre)document.title=MT.titre;
   document.documentElement.classList.remove('mt-actif','mt-alerte-5','mt-alerte-1');
@@ -190,6 +208,7 @@ function mtFermer(){
 function mtClavier(e){
   if(!MT.ouvert)return;
   if(e.key!=='Escape')return;
+  if(MT.glisse||MT.prise){mtLacher(null,true);e.preventDefault();e.stopPropagation();return}
   // Une fenêtre de l'app au-dessus (confirmation, réglages) se ferme d'abord elle-même.
   if([].some.call(document.querySelectorAll('.jda-ov,.cpa-ov.on,.jd-cf-pop'),function(o){return o.getClientRects().length>0}))return;
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
@@ -284,21 +303,184 @@ function mtBandeau(){
     +'<span class="mt-tk-dif" data-tip="Cours des futures et des indices avec quelques minutes de retard">Différé</span>';
 }
 
-/* ══════════ La grille et ses blocs ══════════ */
+/* ══════════ La grille et ses blocs ══════════
+   Mur : 12 colonnes ; Colonne : une seule. Chaque bloc s'attrape par son titre (ou sa poignée) et se pose
+   où l'on veut ; ses voisins se poussent et tout se tasse vers le haut. Le coin et les bords le
+   redimensionnent ; un double-clic sur le coin rend la hauteur au contenu. Sous 860 px, les blocs
+   s'empilent dans le même ordre. */
 function mtDispo(){var P=mtPref();return P[P.format]}
+function mtNCols(){return mtPref().format==='colonne'?1:12}
+function mtEtroit(){return window.innerWidth<=860}
+function mtBlocDe(b){return mtDispo().blocs.filter(function(o){return o.b===b})[0]||null}
+function mtVisibles(){var D=mtDispo();return D.blocs.filter(function(o){return D.caches.indexOf(o.b)<0&&document.getElementById('mt-b-'+o.b)})}
 function mtGrille(){
   var g=document.getElementById('mt-grille');if(!g)return;
-  var D=mtDispo(),i=0;
-  g.innerHTML=D.cols.map(function(c,ci){
-    return '<div class="mt-col" data-c="'+ci+'">'+c.filter(function(b){return MT.edition||D.caches.indexOf(b)<0}).map(function(b){
-      var B=MT_BLOCS[b],cache=D.caches.indexOf(b)>=0;
-      return '<section class="mt-b mt-b-'+b+(cache?' cache':'')+'" data-b="'+b+'" style="--i:'+(i++)+'">'
-        +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
-          +'<span class="mt-b-x" id="mt-x-'+b+'"></span>'+mtEditBoutons(b,ci,D)+'</header>'
-        +'<div class="mt-b-c" id="mt-c-'+b+'"></div></section>';
-    }).join('')+'</div>';
-  }).join('');
+  var D=mtDispo(),et=mtEtroit(),i=0,P=mtPref();
+  MT.etroit=et;
+  var m=document.getElementById('mt');if(m)m.classList.toggle('verrou',!!P.verrou);
+  var vis=D.blocs.filter(function(o){return D.caches.indexOf(o.b)<0}).sort(function(a,b){return a.y-b.y||a.x-b.x});
+  g.innerHTML='<div class="mt-plan'+(et?' pile':'')+'" id="mt-plan">'+vis.map(function(o,k){
+    var b=o.b,B=MT_BLOCS[b];
+    return '<section class="mt-b mt-b-'+b+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" style="--i:'+(i++)+'" aria-label="'+esc(B.t)+'">'
+      +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches, Maj + flèches pour la taille" data-tip="Attrape pour déplacer"></button>'
+      +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
+        +'<span class="mt-b-x" id="mt-x-'+b+'"></span>'+mtEditBoutons(b,k,vis.length,et)+'</header>'
+      +'<div class="mt-b-c" id="mt-c-'+b+'"></div>'
+      +'<span class="mt-rz e" data-rz="e" aria-hidden="true"></span><span class="mt-rz s" data-rz="s" aria-hidden="true"></span>'
+      +'<span class="mt-rz se" data-rz="se" aria-hidden="true"><i></i></span>'
+      +'</section>';
+  }).join('')+'<div class="mt-ombre" id="mt-ombre" aria-hidden="true"></div></div>';
+  var plan=document.getElementById('mt-plan');
+  plan.addEventListener('pointerdown',mtPrise);
+  plan.addEventListener('keydown',mtTouche);
+  plan.addEventListener('dblclick',mtAjuster);
   Object.keys(MT_BLOCS).forEach(mtRendreBloc);
+  mtDisposer(true);
+  mtObserver();
+}
+// Tasser : chaque bloc, dans l'ordre, se pose juste sous les blocs déjà posés qui partagent ses colonnes.
+// Pendant un glisser, l'ordre se lit au milieu des autres blocs : le bloc tenu passe devant un voisin dès
+// que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin.
+function mtTasser(L,tenu,dir){
+  var cle=function(o){return !tenu?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
+  var S=L.slice().sort(function(a,b){var d=cle(a)-cle(b);if(d)return d;if(a===tenu)return -1;if(b===tenu)return 1;return a.x-b.x});
+  var poses=[];
+  S.forEach(function(o){var y=0;poses.forEach(function(p){if(p.x<o.x+o.w&&o.x<p.x+p.w)y=Math.max(y,p.y+p.h)});o.y=y;poses.push(o)});
+}
+function mtDisposer(mesurer){
+  var plan=document.getElementById('mt-plan');if(!plan||!MT.ouvert)return;
+  var n=mtNCols(),G=MT_G,U=MT_U,gl=MT.glisse,vis=mtVisibles();
+  if(MT.etroit){
+    plan.style.height='';
+    vis.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).forEach(function(o,i){var el=document.getElementById('mt-b-'+o.b);
+      el.style.left=el.style.top=el.style.width=el.style.height='';el.style.order=i;el.classList.toggle('fixe',!o.auto)});
+    return;
+  }
+  var W=plan.clientWidth,cw=(W-(n-1)*G)/n;MT.cw=cw;
+  vis.forEach(function(o){
+    o.w=Math.max(Math.min(MT_MINW,n),Math.min(n,Math.round(o.w)||n));o.x=Math.max(0,Math.min(n-o.w,Math.round(o.x)||0));
+    var el=document.getElementById('mt-b-'+o.b);el.classList.toggle('fixe',!o.auto);el.style.order='';
+    if(gl&&gl.o===o)return;
+    el.style.left=(o.x*(cw+G))+'px';el.style.width=(o.w*cw+(o.w-1)*G)+'px';
+    el.style.height=o.auto?'auto':(o.h*U-G)+'px';
+  });
+  if(mesurer)vis.forEach(function(o){if(!o.auto||(gl&&gl.o===o))return;var el=document.getElementById('mt-b-'+o.b);o.h=Math.max(MT_MINH,Math.ceil((el.offsetHeight+G)/U))});
+  mtTasser(vis,gl&&gl.mode==='bouge'?gl.o:null,gl?gl.dir:0);
+  var bas=0;
+  vis.forEach(function(o){bas=Math.max(bas,o.y+o.h);if(gl&&gl.o===o)return;document.getElementById('mt-b-'+o.b).style.top=(o.y*U)+'px'});
+  if(gl){
+    bas=Math.max(bas,(gl.top+gl.el.offsetHeight+G)/U);
+    var om=document.getElementById('mt-ombre'),o=gl.o;
+    om.style.left=(o.x*(cw+G))+'px';om.style.top=(o.y*U)+'px';om.style.width=(o.w*cw+(o.w-1)*G)+'px';om.style.height=(o.h*U-G)+'px';
+  }
+  plan.style.height=Math.max(0,Math.ceil(bas)*U-G)+'px';
+}
+// Un bloc dont la hauteur suit son contenu se remesure quand ce contenu change (nouveau titre du fil…).
+function mtObserver(){
+  if(MT.ro){MT.ro.disconnect();MT.ro=null}
+  if(typeof ResizeObserver!=='function'||MT.etroit)return;
+  MT.ro=new ResizeObserver(function(){
+    if(MT.glisse||!MT.ouvert)return;
+    var ch=mtVisibles().some(function(o){if(!o.auto)return false;var el=document.getElementById('mt-b-'+o.b);return Math.max(MT_MINH,Math.ceil((el.offsetHeight+MT_G)/MT_U))!==o.h});
+    if(ch)mtDisposer(true);
+  });
+  mtVisibles().forEach(function(o){MT.ro.observe(document.getElementById('mt-b-'+o.b))});
+}
+function mtRedim(){if(!MT.ouvert)return;if(mtEtroit()!==MT.etroit){MT.cartePosee='';mtGrille()}else mtDisposer(true)}
+
+/* ── Attraper, poser, redimensionner (souris, stylet, doigt sur grand écran) ── */
+function mtPrise(e){
+  if(e.button!==0||MT.etroit||MT.prise||mtPref().verrou)return;
+  var el=e.target.closest('.mt-b');if(!el)return;
+  var rz=e.target.closest('.mt-rz'),poi=e.target.closest('.mt-poignee'),tete=e.target.closest('.mt-b-h');
+  if(!rz&&!poi&&!tete)return;
+  if(!rz&&!poi&&e.target.closest('button,a,input,textarea,select,label,[role="switch"],[role="tab"],.mt-b-x'))return;
+  var o=mtBlocDe(el.dataset.b);if(!o)return;
+  var r=el.getBoundingClientRect();
+  MT.prise={o:o,el:el,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w0:r.width,h0:r.height,rz:rz?rz.dataset.rz:'',parti:false,dernier:e};
+  if(rz||poi)e.preventDefault();
+  document.addEventListener('pointermove',mtBouge,true);
+  document.addEventListener('pointerup',mtLacher,true);
+  document.addEventListener('pointercancel',mtLacher,true);
+}
+function mtDemarrer(){
+  var pr=MT.prise,o=pr.o,el=pr.el,plan=document.getElementById('mt-plan'),pl=plan.getBoundingClientRect(),r=el.getBoundingClientRect();
+  pr.parti=true;
+  MT.glisse={o:o,el:el,mode:pr.rz?'taille':'bouge',dir:0,y0:o.y,left:r.left-pl.left,top:r.top-pl.top,
+    depart:mtVisibles().map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}})};
+  if(pr.rz&&o.auto){o.auto=false;o.h=Math.max(MT_MINH,Math.round((r.height+MT_G)/MT_U))}
+  el.classList.add('prise');
+  if(pr.rz)el.classList.add('fixe');
+  var m=document.getElementById('mt');m.classList.add('glisse');
+  try{var s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges()}catch(_){}
+  mtDisposer(false);
+}
+function mtBouge(e){
+  var pr=MT.prise;if(!pr)return;pr.dernier=e;
+  if(!pr.parti){if(Math.abs(e.clientX-pr.x0)+Math.abs(e.clientY-pr.y0)<(pr.rz?3:6))return;mtDemarrer()}
+  e.preventDefault();
+  var gl=MT.glisse,o=gl.o,el=gl.el,plan=document.getElementById('mt-plan');if(!plan)return;
+  var pl=plan.getBoundingClientRect(),n=mtNCols(),cw=MT.cw,G=MT_G,U=MT_U;
+  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas.
+  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y}});
+  if(gl.mode==='bouge'){
+    var left=Math.max(-cw/2,Math.min(pl.width-el.offsetWidth+cw/2,e.clientX-pl.left-pr.ox)),top=Math.max(-24,e.clientY-pl.top-pr.oy);
+    gl.left=left;gl.top=top;el.style.left=left+'px';el.style.top=top+'px';
+    o.x=Math.max(0,Math.min(n-o.w,Math.round(left/(cw+G))));o.y=Math.max(0,top/U);gl.dir=o.y>gl.y0?1:-1;
+  }else{
+    var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0;
+    var minW=Math.min(MT_MINW,n)*cw+(Math.min(MT_MINW,n)-1)*G,maxW=pl.width-o.x*(cw+G);
+    var wp=pr.rz!=='s'&&n>1?Math.max(minW,Math.min(maxW,pr.w0+dx)):pr.w0,hp=pr.rz!=='e'?Math.max(MT_MINH*U-G,pr.h0+dy):pr.h0;
+    el.style.width=wp+'px';el.style.height=hp+'px';
+    o.w=Math.max(Math.min(MT_MINW,n),Math.min(n-o.x,Math.round((wp+G)/(cw+G))));o.h=Math.max(MT_MINH,Math.round((hp+G)/U));
+    o.y=d.y;gl.top=d.y*U;
+  }
+  mtDisposer(false);
+  // Près du haut ou du bas de l'écran, la salle défile.
+  var sc=document.getElementById('mt');
+  if(e.clientY>window.innerHeight-56)sc.scrollTop+=18;else if(e.clientY<140&&sc.scrollTop>0)sc.scrollTop-=18;
+}
+function mtLacher(e,annuler){
+  var pr=MT.prise;if(!pr)return;
+  document.removeEventListener('pointermove',mtBouge,true);
+  document.removeEventListener('pointerup',mtLacher,true);
+  document.removeEventListener('pointercancel',mtLacher,true);
+  MT.prise=null;
+  var gl=MT.glisse;if(!gl)return;
+  if(annuler||(e&&e.type==='pointercancel'))gl.depart.forEach(function(d){d.o.x=d.x;d.o.y=d.y;d.o.w=d.w;d.o.h=d.h;d.o.auto=d.auto});
+  MT.glisse=null;
+  gl.el.classList.remove('prise');
+  var m=document.getElementById('mt');if(m)m.classList.remove('glisse');
+  // Le clic qui suit le lâcher ne doit rien déclencher (un bouton de l'en-tête, un lien du fil…).
+  var fin=function(){document.removeEventListener('click',stop,true);document.removeEventListener('pointerdown',fin,true)},
+    stop=function(ev){ev.stopPropagation();ev.preventDefault();fin()};
+  document.addEventListener('click',stop,true);document.addEventListener('pointerdown',fin,true);
+  mtDisposer(true);
+  if(!annuler)mtGarder();
+  if(MT.edition)mtEditRendre();
+}
+// Double-clic sur le coin : la hauteur suit de nouveau le contenu.
+function mtAjuster(e){
+  var rz=e.target.closest('.mt-rz');if(!rz||MT.etroit||mtPref().verrou)return;
+  var el=rz.closest('.mt-b'),o=el&&mtBlocDe(el.dataset.b);if(!o)return;
+  e.preventDefault();o.auto=true;mtDisposer(true);mtGarder();
+}
+// Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner.
+function mtTouche(e){
+  var poi=e.target.closest&&e.target.closest('.mt-poignee');if(!poi||MT.etroit||mtPref().verrou)return;
+  var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k)<0)return;
+  var el=poi.closest('.mt-b'),o=mtBlocDe(el.dataset.b),n=mtNCols(),vis=mtVisibles();if(!o)return;
+  e.preventDefault();
+  var croise=function(p){return p!==o&&p.x<o.x+o.w&&o.x<p.x+p.w};
+  if(e.shiftKey){
+    if(k==='ArrowLeft')o.w=Math.max(Math.min(MT_MINW,n),o.w-1);
+    else if(k==='ArrowRight')o.w=Math.min(n-o.x,o.w+1);
+    else{if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
+  }else if(k==='ArrowLeft')o.x=Math.max(0,o.x-1);
+  else if(k==='ArrowRight')o.x=Math.min(n-o.w,o.x+1);
+  else if(k==='ArrowUp'){var h=vis.filter(function(p){return croise(p)&&p.y<o.y}).sort(function(a,b){return b.y-a.y})[0];if(h)o.y=h.y-.5}
+  else{var b=vis.filter(function(p){return croise(p)&&p.y>o.y}).sort(function(a,c){return a.y-c.y})[0];if(b)o.y=b.y+.5}
+  mtDisposer(true);mtGarder();
 }
 function mtRendreBloc(b){
   if(!MT.ouvert)return;
@@ -307,29 +489,34 @@ function mtRendreBloc(b){
     var f=window['mtB_'+b];
     if(typeof f==='function')f(el,document.getElementById('mt-x-'+b));
   }catch(e){console.error('mode trading, bloc '+b+' :',e);el.innerHTML='<p class="mt-vide">Ce bloc n’a pas pu s’afficher.</p>'}
+  mtSuivre(b);
+}
+// Un bloc à hauteur libre qui vient de changer de taille repousse aussitôt ses voisins (sans attendre l'image suivante).
+function mtSuivre(b){
+  var o=mtBlocDe(b);if(!o||!o.auto||MT.etroit||MT.glisse)return;
+  var el=document.getElementById('mt-b-'+b);if(!el||el.style.height!=='auto')return;
+  if(Math.max(MT_MINH,Math.ceil((el.offsetHeight+MT_G)/MT_U))!==o.h)mtDisposer(true);
 }
 function mtVide(txt,sous){return '<div class="mt-vide"><b>'+txt+'</b>'+(sous?'<span>'+sous+'</span>':'')+'</div>'}
 function mtAttente(err,txt){return mtVide(err?'Source indisponible pour le moment':'Chargement…',err?txt||'Nouvel essai dans quelques instants.':'')}
 
-/* ── Personnaliser : déplacer, masquer, rétablir ── */
-function mtEditBoutons(b,ci,D){
+/* ── Personnaliser : masquer, verrouiller, rétablir (et, sur un petit écran, monter / descendre) ── */
+function mtEditBoutons(b,k,n,et){
   if(!MT.edition)return '';
-  var c=D.cols[ci],k=c.indexOf(b),n=D.cols.length,cache=D.caches.indexOf(b)>=0;
   var bt=function(ic,act,lbl,off){return '<button type="button" class="mt-eb" onclick="mtBouger(\''+b+'\',\''+act+'\')"'+(off?' disabled':'')+' aria-label="'+lbl+'" data-tip="'+lbl+'">'+mtIco(ic)+'</button>'};
-  return '<span class="mt-ebs">'
-    +(n>1?bt('gauche','g','Vers la colonne de gauche',ci===0)+bt('droite','d','Vers la colonne de droite',ci===n-1):'')
-    +bt('haut','h','Monter',k===0)+bt('bas','b','Descendre',k===c.length-1)
-    +bt(cache?'oeil':'oeilx','m',cache?'Afficher ce bloc':'Masquer ce bloc')
-  +'</span>';
+  return '<span class="mt-ebs">'+(et?bt('haut','h','Monter',k===0)+bt('bas','b','Descendre',k===n-1):'')+bt('oeilx','m','Masquer ce bloc')+'</span>';
 }
 function mtBouger(b,act){
-  var D=mtDispo(),ci=D.cols.findIndex(function(c){return c.indexOf(b)>=0});if(ci<0)return;
-  var c=D.cols[ci],k=c.indexOf(b);
-  if(act==='h'&&k>0){c.splice(k,1);c.splice(k-1,0,b)}
-  else if(act==='b'&&k<c.length-1){c.splice(k,1);c.splice(k+1,0,b)}
-  else if((act==='g'&&ci>0)||(act==='d'&&ci<D.cols.length-1)){c.splice(k,1);var d=D.cols[ci+(act==='g'?-1:1)];d.splice(Math.min(k,d.length),0,b)}
-  else if(act==='m'){var j=D.caches.indexOf(b);if(j>=0)D.caches.splice(j,1);else D.caches.push(b)}
-  mtGarder();if(b==='carte'||act==='m')MT.cartePosee='';mtGrille();mtEditRendre();
+  var D=mtDispo(),o=mtBlocDe(b);if(!o)return;
+  if(act==='m'){var j=D.caches.indexOf(b);if(j>=0){D.caches.splice(j,1);o.y=Math.max(0,o.y-.5)}else D.caches.push(b)}
+  else{
+    var n=mtNCols(),S=D.blocs.filter(function(x){return D.caches.indexOf(x.b)<0}).sort(function(a,c){return a.y-c.y||a.x-c.x}),i=S.indexOf(o),v=S[act==='h'?i-1:i+1];
+    if(!v)return;
+    // Sur un petit écran, deux voisins échangent leur place.
+    var tx=o.x,ty=o.y;o.x=Math.max(0,Math.min(n-o.w,v.x));o.y=v.y;v.x=Math.max(0,Math.min(n-v.w,tx));v.y=ty;
+  }
+  var tous=D.blocs.filter(function(x){return D.caches.indexOf(x.b)<0});mtTasser(tous);
+  mtGarder();MT.cartePosee='';mtGrille();mtEditRendre();
 }
 function mtEdition(on){
   MT.edition=on==null?!MT.edition:!!on;
@@ -339,18 +526,21 @@ function mtEdition(on){
 function mtEditRendre(){
   var e=document.getElementById('mt-edit');if(!e)return;
   e.hidden=!MT.edition;if(!MT.edition){e.innerHTML='';return}
-  var P=mtPref(),D=mtDispo();
+  var P=mtPref(),D=mtDispo(),et=mtEtroit();
   e.innerHTML='<div class="mt-edit-t"><b>'+mtIco('reglage')+'Ton écran'+(P.format==='mur'?' en mur':' en colonne')+'</b>'
-      +'<span>Déplace les blocs avec les flèches, masque ceux qui ne te servent pas. Chaque format garde sa disposition.</span></div>'
+      +'<span>'+(et?'Monte, descends ou masque les blocs. Sur un écran plus large, attrape-les par leur titre et tire leurs coins.'
+        :'Attrape un bloc par son titre pour le poser où tu veux, tire son coin ou ses bords pour le redimensionner. Double-clic sur le coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
+      +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')
       +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.map(function(b){return '<button type="button" class="mt-chip" onclick="mtBouger(\''+b+'\',\'m\')">'+mtIco('plus')+esc(MT_BLOCS[b].t)+'</button>'}).join('')+'</span>':'')
       +'<button type="button" class="mt-bt" onclick="mtRetablir()">Rétablir</button>'
       +'<button type="button" class="mt-bt or" onclick="mtEdition(false)">'+mtIco('ok')+'Terminé</button>'
     +'</div>';
 }
+function mtVerrou(){var P=mtPref();P.verrou=!P.verrou;mtGarder();var m=document.getElementById('mt');if(m)m.classList.toggle('verrou',P.verrou);mtEditRendre()}
 function mtBandeauBascule(){var P=mtPref();P.bandeau=!P.bandeau;mtGarder();var t=document.getElementById('mt-tick');if(t)t.hidden=!P.bandeau;mtEditRendre()}
-function mtRetablir(){var P=mtPref();P[P.format]=mtDispoPropre(null,MT_DEF[P.format]);mtGarder();MT.cartePosee='';mtGrille();mtEditRendre()}
+function mtRetablir(){var P=mtPref();P[P.format]=mtDispoPropre(null,P.format);mtGarder();MT.cartePosee='';mtGrille();mtEditRendre()}
 
 /* ══════════ Chaque seconde ══════════ */
 function mtSeconde(){
