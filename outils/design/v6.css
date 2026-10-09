@@ -43,7 +43,7 @@ html.v2 .account-card.boss{box-shadow:var(--lg-arete),var(--lg-ombre)!important}
 html.v2 .hud-bar{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01)),rgba(7,7,9,.52)!important;
   backdrop-filter:var(--lg-flou)!important;-webkit-backdrop-filter:var(--lg-flou)!important;
   border-bottom-color:rgba(255,255,255,.07)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.025),0 8px 24px -16px rgba(0,0,0,.9)!important}
-html.v2.v2-a-tick .v2-tick{background:rgba(7,7,9,.46);backdrop-filter:var(--lg-flou);-webkit-backdrop-filter:var(--lg-flou);border-bottom-color:rgba(255,255,255,.06)}
+html.v2.v2-a-tick .v2-tick{backdrop-filter:var(--lg-flou);-webkit-backdrop-filter:var(--lg-flou)}
 
 /* ─── Le menu : un panneau de verre qui flotte a cote de la page ─── */
 html.v2 .sidebar{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015) 40%,rgba(255,255,255,.02)),rgba(12,12,14,.56)!important;

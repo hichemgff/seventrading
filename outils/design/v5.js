@@ -80,7 +80,7 @@
   }
 
   /* ══ 6. Le bandeau des marches ══ */
-  var tick=document.createElement('div');tick.className='v2-tick';tick.innerHTML='<div class="v2-tick-r"></div>';
+  var tick=document.createElement('div');tick.className='v2-tick';tick.innerHTML='<div class="v2-tick-net" data-casse="non"></div><div class="v2-tick-f"><div class="v2-tick-r" data-casse="non"></div></div>';
   var barre=document.querySelector('.hud-bar');
   if(barre&&barre.parentNode)barre.parentNode.insertBefore(tick,barre.nextSibling);
   var tickSig='',tickVal={};
@@ -113,12 +113,16 @@
       var pts=c.map(function(v,i){return (i/(c.length-1)*W).toFixed(1)+','+(Hh-1-(v-mn)/e*(Hh-2)).toFixed(1)}).join(' ');
       return '<svg class="v2-tk-sp '+cl+'" viewBox="0 0 '+W+' '+Hh+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
     };
-    var ncl=net>0?'up':net<0?'down':'';
-    var h='<span class="v2-tk net '+ncl+'"><span class="v2-tk-ic" aria-hidden="true">'+(net>0?'▲':net<0?'▼':'•')+'</span><b>Net réel</b><span class="v2-tk-v '+ncl+'">'+argent(net)+'</span></span>'+items.map(function(x){
+    // Le net réel : un bloc fixe à gauche, avec son point « en direct » ; les comptes défilent à sa droite.
+    var ncl=net>0?'up':net<0?'down':'', tri=function(v){return v>0?'▲':v<0?'▼':'•'};
+    tick.querySelector('.v2-tick-net').innerHTML='<span class="v2-tk-live" aria-hidden="true"></span><span class="v2-tk-nl">NET RÉEL</span>'
+      +'<span class="v2-tk-nv '+ncl+'"><i aria-hidden="true">'+tri(net)+'</i>'+argent(Math.abs(net))+'</span>';
+    var h=items.map(function(x){
       var cl=x.t>0?'up':x.t<0?'down':'', ph=x.ph==='funded'?(x.live?'li':'fi'):'ch';
-      return '<span class="v2-tk '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'"><i class="v2-tk-ph '+ph+'" aria-hidden="true"></i>'
-        +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
-        +'<span class="v2-tk-v '+cl+'">'+signe(x.t)+'</span><span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
+      return '<span class="v2-tk ph-'+ph+' '+(flash[x.k]||'')+'" data-k="'+esc(x.k)+'" data-ph="'+x.ph+'" role="button" tabindex="-1">'
+        +'<i class="v2-tk-ph '+ph+'" aria-hidden="true"></i>'+(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
+        +'<span class="v2-tk-v '+cl+'"><i aria-hidden="true">'+tri(x.t)+'</i>'+signe(x.t).replace(/^[+−-]/,'')+'</span>'
+        +'<span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
     tickH=h;
     requestAnimationFrame(tickRegler);
@@ -128,9 +132,9 @@
      La vitesse ne dépend pas du nombre de comptes : 45 px par seconde. */
   var tickH='';
   function tickRegler(){
-    var r=tick.firstChild;if(!tickH||!r)return;
+    var r=tick.querySelector('.v2-tick-r'),f=tick.querySelector('.v2-tick-f');if(!tickH||!r)return;
     r.innerHTML=tickH;
-    var setW=r.scrollWidth,tw=tick.clientWidth;
+    var setW=r.scrollWidth,tw=f.clientWidth;
     if(tw&&setW+40<tw){
       r.classList.add('entre');r.style.setProperty('--tw',tw+'px');
       r.style.setProperty('--dur',Math.max(12,(tw+setW)/45)+'s');

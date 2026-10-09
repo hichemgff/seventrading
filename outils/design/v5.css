@@ -60,49 +60,66 @@ html.v2 .container{position:relative;z-index:1}
 html.v2{--v2-tick:0px}
 html.v2.v2-a-tick{--v2-tick:36px}
 .v2-tick{display:none}
-html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-index:99;height:36px;overflow:hidden;
-  background:rgba(7,7,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--v-line);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 80px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 80px,#000 calc(100% - 80px),transparent)}
-html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
-html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
-@keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
+/* La bande : un ruban de verre sombre, filet d'or au pied ; le net réel fixe à gauche, les comptes défilent à droite. */
+html.v2.v2-a-tick .v2-tick{display:flex;align-items:stretch;position:sticky;top:var(--bar-h);z-index:99;height:36px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 60%),rgba(6,6,8,.62);border-bottom:0}
+html.v2.v2-a-tick .v2-tick::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(212,175,55,.5),rgba(212,175,55,.22) 30%,rgba(255,255,255,.06) 70%,rgba(255,255,255,.03))}
+/* Le net réel */
+html.v2 .v2-tick-net{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:0 22px 0 16px;
+  font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.04) 70%,rgba(212,175,55,0)),#08080a}
+html.v2 .v2-tick-net::after{content:'';position:absolute;right:0;top:7px;bottom:7px;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.55),transparent)}
+html.v2 .v2-tk-live{position:relative;width:6px;height:6px;border-radius:50%;background:#2fcb6e;box-shadow:0 0 8px rgba(47,203,110,.8)}
+html.v2 .v2-tk-live::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(47,203,110,.6);animation:v2-tk-pouls 2.4s ease-out infinite}
+@keyframes v2-tk-pouls{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
+html.v2 .v2-tk-nl{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.78)}
+html.v2 .v2-tk-nv{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--v-ink)}
+html.v2 .v2-tk-nv i,html.v2 .v2-tk-v i{font-style:normal;font-size:8.5px;line-height:1}
+html.v2 .v2-tk-nv.up{color:var(--v-green,#2fcb6e);text-shadow:0 0 14px rgba(47,203,110,.35)}
+html.v2 .v2-tk-nv.down{color:var(--v-red,#f2555a);text-shadow:0 0 14px rgba(242,85,90,.35)}
+/* La fenêtre qui défile : fondu à ses deux bords */
+html.v2 .v2-tick-f{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 80px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 80px),transparent)}
+html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
+html.v2 .v2-tick-f:hover .v2-tick-r{animation-play-state:paused}
+@keyframes v2-defile{to{transform:translate3d(-50%,0,0)}}
 /* Peu de comptes : la bande part du bord droit et le traverse jusqu'à sortir à gauche */
 html.v2 .v2-tick-r.entre{animation-name:v2-tk-entre}
 @keyframes v2-tk-entre{from{transform:translate3d(var(--tw,100vw),0,0)}to{transform:translate3d(-100%,0,0)}}
-/* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
-html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
-  font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
-  transition:background .2s,border-color .2s}
-html.v2 .v2-tk:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
-html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px;letter-spacing:-.005em}
-html.v2 .v2-tk .v7-firme{margin-left:-2px}
-html.v2 .v2-tk-ph{width:6px;height:6px;border-radius:50%;flex:0 0 6px;background:#D4AF37;box-shadow:0 0 6px rgba(212,175,55,.7)}
-html.v2 .v2-tk-ph.fi{background:#2DD4BF;box-shadow:0 0 6px rgba(45,212,191,.7)}
-html.v2 .v2-tk-ph.li{background:#A78BFA;box-shadow:0 0 6px rgba(167,139,250,.7)}
-html.v2 .v2-tk-sp{width:38px;height:14px;flex:0 0 38px;overflow:visible}
-html.v2 .v2-tk-sp polyline{fill:none;stroke:rgba(237,237,237,.45);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* Un compte : sans cadre, comme une cote — logo cerclé de la couleur de sa phase, nom, courbe, P&L, % ; un losange d'or le sépare du suivant */
+html.v2 .v2-tk{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 18px 0 16px;cursor:pointer;outline:0;
+  font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);transition:background .25s}
+html.v2 .v2-tk::after{content:'';position:absolute;right:-2px;top:50%;width:4px;height:4px;margin-top:-2px;transform:rotate(45deg);background:rgba(212,175,55,.45)}
+html.v2 .v2-tk:hover{background:radial-gradient(60% 90% at 50% 100%,rgba(212,175,55,.12),transparent 70%)}
+html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px;letter-spacing:.01em;transition:color .2s}
+html.v2 .v2-tk:hover b{color:#F3DC8A}
+html.v2 .v2-tk{--ph:#D4AF37}
+html.v2 .v2-tk.ph-fi{--ph:#2DD4BF}
+html.v2 .v2-tk.ph-li{--ph:#A78BFA}
+html.v2 .v2-tk-ph{width:5px;height:5px;border-radius:50%;flex:0 0 5px;background:var(--ph);box-shadow:0 0 6px var(--ph)}
+html.v2 .v2-tk:has(.v7-firme.logo) .v2-tk-ph{display:none}
+html.v2 .v2-tk-sp{width:32px;height:12px;flex:0 0 32px;overflow:visible;opacity:.9}
+html.v2 .v2-tk-sp polyline{fill:none;stroke:rgba(237,237,237,.45);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 html.v2 .v2-tk-sp.up polyline{stroke:var(--v-green,#2fcb6e)}
 html.v2 .v2-tk-sp.down polyline{stroke:var(--v-red,#f2555a)}
-html.v2 .v2-tk-v{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-weight:600;color:var(--v-body);background:rgba(255,255,255,.06)}
-html.v2 .v2-tk-v.up{color:var(--v-green,#2fcb6e);background:rgba(47,203,110,.12)}
-html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a);background:rgba(242,85,90,.12)}
-html.v2 .v2-tk-p{font-size:11.5px;color:var(--v-mute)}
-html.v2 .v2-tk-p.up{color:rgba(47,203,110,.8)}
-html.v2 .v2-tk-p.down{color:rgba(242,85,90,.8)}
-/* Le net réel, en tête : vert s'il est positif, rouge s'il est négatif (pas d'or : c'est un résultat). */
-html.v2 .v2-tk.net{padding-left:6px;cursor:default}
-html.v2 .v2-tk.net.up{background:linear-gradient(180deg,rgba(47,203,110,.16),rgba(47,203,110,.05));border-color:rgba(47,203,110,.35)}
-html.v2 .v2-tk.net.down{background:linear-gradient(180deg,rgba(242,85,90,.16),rgba(242,85,90,.05));border-color:rgba(242,85,90,.35)}
-html.v2 .v2-tk.net.up b{color:var(--v-green,#2fcb6e)}
-html.v2 .v2-tk.net.down b{color:var(--v-red,#f2555a)}
-html.v2 .v2-tk-ic{width:18px;height:18px;flex:0 0 18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0b0b0d;background:rgba(237,237,237,.7)}
-html.v2 .v2-tk.net.up .v2-tk-ic{background:var(--v-green,#2fcb6e);box-shadow:0 0 8px rgba(47,203,110,.5)}
-html.v2 .v2-tk.net.down .v2-tk-ic{background:var(--v-red,#f2555a);box-shadow:0 0 8px rgba(242,85,90,.5)}
+html.v2 .v2-tk-v{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:650;color:var(--v-body)}
+html.v2 .v2-tk-v.up{color:var(--v-green,#2fcb6e)}
+html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a)}
+html.v2 .v2-tk-p{font-size:11px;color:var(--v-mute);margin-left:-2px}
+html.v2 .v2-tk-p.up{color:rgba(47,203,110,.62)}
+html.v2 .v2-tk-p.down{color:rgba(242,85,90,.62)}
 html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
-@keyframes v2-flu{0%{background:rgba(47,203,110,.35)}100%{}}
-@keyframes v2-fld{0%{background:rgba(242,85,90,.35)}100%{}}
+@keyframes v2-flu{0%{background:rgba(47,203,110,.22)}100%{}}
+@keyframes v2-fld{0%{background:rgba(242,85,90,.22)}100%{}}
+html.v2.v2-calme .v2-tk-live::after{animation:none}
+@media (prefers-reduced-motion:reduce){html.v2 .v2-tk-live::after{animation:none}}
+@media (max-width:640px){
+  html.v2 .v2-tick-net{padding:0 14px 0 12px;gap:7px}
+  html.v2 .v2-tk-nl{letter-spacing:.1em}
+  html.v2 .v2-tk{padding:0 14px 0 12px}
+}
 html.v2.v2-calme .v2-tick-r{animation-duration:calc(var(--dur,60s) * 3)}
 html.v2 .sidebar{top:calc(var(--bar-h) + var(--v2-tick))!important}
 html.v2 .sidebar-scrim{inset:calc(var(--bar-h) + var(--v2-tick)) 0 0 0!important}
