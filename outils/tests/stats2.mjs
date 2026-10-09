@@ -189,11 +189,42 @@ ok(cp.r.length===3&&/Challenge/.test(cp.r[0])&&/Financé/.test(cp.r[1])&&/Live/.
 ok(cp.pf>=3,'une ligne par prop firm ('+cp.pf+')');
 await cap('comptes','#st2-comptes');
 
+// 20. La lisibilité, période par période : le français, le cœur du cadran, aucun texte coupé.
+const lisible=await p.evaluate(async()=>{
+  const out=[];
+  const pers=['30j','mois','3m','an','tout'];
+  const mk=statsMoisDispos().filter(k=>k<todayISO().slice(0,7)).sort().pop();if(mk)pers.push(mk);
+  for(const per of pers){
+    st2Per(per);await new Promise(r=>setTimeout(r,60));
+    const h=document.getElementById('st2');
+    // Le français : jamais « à les », « sur depuis le début »… ni dans la page ni dans les bulles.
+    const txt=h.innerText+' '+ST2_TIPS.join(' ').replace(/<[^>]+>/g,' ');
+    const faute=(txt.match(/(?:\bà les |sur depuis|dans depuis|de depuis|\b1 (?:trade|journée) font|[0-9] -[0-9]|-\$)/g)||[]);
+    // Le cœur du cadran reste dans le disque libre (sous l'arc de réussite et son cran d'or).
+    const cf=h.querySelector('#st2-verdict .st2-cf-svg');let pire=0;
+    if(cf){const R=cf.getBoundingClientRect(),k=R.width/360,cx=R.left+R.width/2,cy=R.top+R.height/2;
+      h.querySelectorAll('#st2-verdict .st2-cf-c>*').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;
+        [[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].forEach(([x,y])=>{const dx=(x-cx)/k,dy=(y-cy)/k,d=Math.hypot(dx,dy),a=Math.abs(Math.atan2(dx,-dy)*180/Math.PI);
+          if(a<=152&&d>89)pire=Math.max(pire,d-89)})})}
+    // Rien de coupé par des points de suspension ou une coupe à deux lignes.
+    const coupes=[...h.querySelectorAll('*')].filter(e=>{if(e.closest('.st2-nav,.a2-rail,[data-st2-rail],svg'))return false;const c=getComputedStyle(e);if(!e.clientWidth)return false;
+      return (c.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)||(c.webkitLineClamp!=='none'&&c.webkitLineClamp&&e.scrollHeight>e.clientHeight+2)}).map(e=>e.textContent.trim().slice(0,40));
+    out.push({per,faute,pire:Math.round(pire*10)/10,coupes});
+  }
+  st2Per('30j');return out;
+});
+await p.waitForTimeout(1500);
+lisible.forEach(o=>{
+  ok(!o.faute.length,'français ('+o.per+')'+(o.faute.length?' : '+o.faute.slice(0,4).join(' | '):''));
+  ok(o.pire===0,'cœur du cadran dans le disque libre ('+o.per+')'+(o.pire?' : dépasse de '+o.pire+' unités':''));
+  ok(!o.coupes.length,'aucun texte coupé ('+o.per+')'+(o.coupes.length?' : '+o.coupes.slice(0,6).join(' | '):''));
+});
+
 console.log('constats :',await p.evaluate(()=>window._st2D.cts.tous.map(c=>c.id+':'+c.type+':'+(c.regle||'-')+':'+Math.round(c.impact||0)).join(' | ')));
 // 13. Le coach et « Ajouter à ma Discipline »
 ok(await p.evaluate(()=>!!document.querySelector('#st2-coach .st2-ct.fuite:not(.vide)')),'le coach montre une fuite chiffrée');
 await cap('coach','#st2-coach');
-const lab=await p.evaluate(()=>{const b=document.querySelector('#st2-coach .st2-ct .st2-or');if(!b)return null;const i=+b.getAttribute('onclick').match(/\((\d+)\)/)[1];b.click();return window._st2D.cts.tous[i].regle});
+const lab=await p.evaluate(()=>{const b=document.querySelector('#st2-coach .st2-ct .st2-or');if(!b)return null;const i=+b.getAttribute("onclick").match(/\((\d+)/)[1];b.click();return window._st2D.cts.tous[i].regle});
 if(lab){
   await p.waitForTimeout(400);
   ok(await p.evaluate(()=>[...document.querySelectorAll('.modal-overlay,.jdc-ov,[class*="jdc"],[class*="jda"]')].some(e=>e.offsetParent!==null)||[...document.querySelectorAll('button')].some(b=>b.offsetParent&&b.textContent.trim()==='Ajouter')),'« Ajouter à ma Discipline » ouvre la fenêtre maison');
@@ -226,14 +257,23 @@ const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e
 ok(!deb.length,'rien ne déborde à '+W+' px'+(deb.length?' : '+deb.join(' ; '):''));
 
 // 18. Les performances
-const ms=await p.evaluate(()=>{const l=[];for(let i=0;i<3;i++){window.stEntree=0;const t0=performance.now();renderStats();l.push(performance.now()-t0)}return Math.min(...l)});
+const ms=await p.evaluate(()=>{const l=[];for(let i=0;i<3;i++){window.stEntree=0;void document.getElementById('st2').offsetHeight;const t0=performance.now();renderStats();l.push(performance.now()-t0)}return Math.min(...l)});
 console.log('rendu de la page :',ms.toFixed(1),'ms');
 ok(ms<150,'rendu en moins de 150 ms ('+ms.toFixed(0)+' ms)');
 await p.screenshot({path:S+'shots/stats2_page_'+W+'.png',fullPage:true});
+// Un gros carnet : 3 000 trades environ sur 40 comptes (mémoire froide puis chaude).
+const gros=await p.evaluate(()=>{const d=getUserData(),A=d.accounts,src=A['ST-A-C'],cles=[];
+  for(let i=0;i<12;i++){const k='ST-G'+i;const a=JSON.parse(JSON.stringify(src));a.challenge.tv.trades.forEach(t=>t.id='G'+i+'-'+t.id);A[k]=a;cles.push(k)}
+  const n=Object.values(A).reduce((s,a)=>s+['challenge','funded'].reduce((x,ph)=>x+((a[ph]&&a[ph].tv&&a[ph].tv.trades)||[]).length,0),0);
+  window._st2T=null;void document.getElementById('st2').offsetHeight;let t0=performance.now();window.stEntree=0;renderStats();const froid=performance.now()-t0;
+  const l=[];for(let i=0;i<3;i++){void document.getElementById('st2').offsetHeight;t0=performance.now();window.stEntree=0;renderStats();l.push(performance.now()-t0)}
+  cles.forEach(k=>delete A[k]);window._st2T=null;renderStats();return {n,froid,chaud:Math.min(...l)}});
+console.log('gros carnet :',gros.n,'trades · rendu à froid',gros.froid.toFixed(0),'ms · à chaud',gros.chaud.toFixed(0),'ms');
+ok(gros.chaud<200,'gros carnet ('+gros.n+' trades) : rendu en '+gros.chaud.toFixed(0)+' ms');
 
 // 15. Les états vides
 await p.evaluate(()=>{localStorage.setItem('jd-st2',JSON.stringify({per:'2020-01'}));ST2.per='2020-01';renderStats()});await p.waitForTimeout(300);
-ok(await p.evaluate(()=>{const v=document.querySelector('#st2-verdict');return /Rien sur/.test(v.textContent)&&v.querySelectorAll('.a2-vide button').length===2&&!document.querySelector('#st2-edge,#st2-coach,#st2-courbe,#st2-horaires')&&!!document.querySelector('#st2-semaine')&&!!document.querySelector('#st2-comptes')}),'période vide : « Rien sur… », deux boutons ; restent la semaine et les comptes');
+ok(await p.evaluate(()=>{const v=document.querySelector('#st2-verdict');return /Rien (sur|en|dans) /.test(v.textContent)&&v.querySelectorAll('.a2-vide button').length===2&&!document.querySelector('#st2-edge,#st2-coach,#st2-courbe,#st2-horaires')&&!!document.querySelector('#st2-semaine')&&!!document.querySelector('#st2-comptes')}),'période vide : « Rien sur… », deux boutons ; restent la semaine et les comptes');
 await cap('vide_periode');
 await p.evaluate(()=>{ST2.per='30j';st2Garder()});
 const sauve=await p.evaluate(()=>JSON.stringify(getUserData()));
