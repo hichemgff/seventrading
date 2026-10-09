@@ -1,5 +1,5 @@
 /* L'accueil sous le bandeau (accueil.js) : le trésor, l'entonnoir, les comptes, les séances. */
-#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#14B8A6;--a2-in-l:#2DD4BF;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
+#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#2FCB6E;--a2-in-l:#4BE08A;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;margin-top:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums}
@@ -120,7 +120,7 @@
   --c:#D4AF37;--c2:#F3DC8A;--cf:rgba(212,175,55,.14);
   background:radial-gradient(90% 70% at 50% 100%,var(--cf),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
   border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.a2-ca.fi{--c:#14B8A6;--c2:#5EEAD4;--cf:rgba(20,184,166,.14)}
+.a2-ca.fi{--c:#2FCB6E;--c2:#7DEBA8;--cf:rgba(47,203,110,.14)}
 .a2-ca.li{--c:#8B5CF6;--c2:#C4B5FD;--cf:rgba(139,92,246,.16)}
 .a2-ca:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px -22px color-mix(in srgb,var(--c) 70%,transparent)}
 .a2-ca:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
@@ -148,7 +148,7 @@
 .a2-ca-k b.or{color:var(--a2-or-l)}
 .a2-ca-k.alerte b{color:var(--a2-out-l)}
 .a2-ca-dd{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
-.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14B8A6,#5EEAD4)}
+.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2FCB6E,#7DEBA8)}
 .a2-ca-k.alerte .a2-ca-dd i{background:linear-gradient(90deg,#E5484D,#FF8A8D)}
 .a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
 .a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(212,175,55,.45)}
@@ -298,7 +298,7 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .hn-eq-c{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 16px 12px}
 .hn-eq-c span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:rgba(237,237,237,.52);white-space:nowrap}
 .hn-eq-c span svg{width:16px;height:16px;padding:3px;box-sizing:border-box;border-radius:50%;flex:0 0 16px}
-.hn-eq-c.in span svg{color:#2DD4BF;background:rgba(45,212,191,.14)}
+.hn-eq-c.in span svg{color:#4BE08A;background:rgba(75,224,138,.14)}
 .hn-eq-c.out span svg{color:#FF8A8D;background:rgba(229,72,77,.14)}
 .hn-eq-c b{font-size:16px;font-weight:650;color:#fff;letter-spacing:-.01em;line-height:1.1}
 .hn-eq-c.roi{border-left:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(212,175,55,.1),rgba(212,175,55,.02))}
@@ -308,7 +308,7 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 /* Le fil du bas : la part des payouts (turquoise) et des dépenses (rouge) */
 .hn-eq-fil{position:absolute;left:0;right:0;bottom:0;height:2px;display:flex;gap:2px;opacity:.85}
 .hn-eq-fil em{display:block;height:100%}
-.hn-eq-fil em.in{background:linear-gradient(90deg,rgba(45,212,191,.15),#2DD4BF)}
+.hn-eq-fil em.in{background:linear-gradient(90deg,rgba(75,224,138,.15),#4BE08A)}
 .hn-eq-fil em.out{background:linear-gradient(90deg,#FF6B70,rgba(229,72,77,.2))}
 /* « Ton net te paie » : un médaillon par repère (×N ou part payée en %) */
 .ech2{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-top:12px;font-family:var(--v-sans,Geist,sans-serif);font-size:12.5px;color:rgba(237,237,237,.6)}

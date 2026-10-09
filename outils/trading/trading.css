@@ -292,7 +292,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-choix-t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mt-mu);margin-bottom:9px}
 .mt-choix-l{display:flex;flex-wrap:wrap;gap:6px}
 .mt-ph{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mt-or)}
-.mt-ph.funded{background:#2DD4BF}.mt-ph.live{background:#A78BFA}
+.mt-ph.funded{background:#4BE08A}.mt-ph.live{background:#A78BFA}
 .mt-cpts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .mt-cpt{border-radius:15px;padding:12px 13px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
 .mt-cpt>header{display:flex;align-items:center;gap:10px;margin-bottom:10px}

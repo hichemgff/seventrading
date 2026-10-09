@@ -33,8 +33,8 @@
 
   /* ══ 4. La pastille de chaque prop firm ══ */
   var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#22C55E'],[/my ?funded|^mff/i,'#3B82F6'],[/top ?step/i,'#A855F7'],
-    [/tradeify/i,'#06B6D4'],[/lucid/i,'#14B8A6'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444'],[/trade ?day/i,'#84CC16']];
-  var PAL=['#60A5FA','#34D399','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#2DD4BF','#A78BFA','#F87171'];
+    [/tradeify/i,'#06B6D4'],[/lucid/i,'#2FCB6E'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444'],[/trade ?day/i,'#84CC16']];
+  var PAL=['#60A5FA','#34D399','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#4BE08A','#A78BFA','#F87171'];
   function couleur(f){
     for(var i=0;i<FIRMES.length;i++)if(FIRMES[i][0].test(f))return FIRMES[i][1];
     var h=0;for(i=0;i<f.length;i++)h=(h*31+f.charCodeAt(i))>>>0;

@@ -149,7 +149,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 }
 
 /* ═══ LE CENTRE DE PILOTAGE (nouveau design de l'admin) ═══ */
-#view-admin{--ad-or:#D4AF37;--ad-or-l:#F3DC8A;--ad-in:#2DD4BF;--ad-out:#FF8A8D;--ad-mu:rgba(237,237,237,.55);--ad-mu2:rgba(237,237,237,.4);
+#view-admin{--ad-or:#D4AF37;--ad-or-l:#F3DC8A;--ad-in:#4BE08A;--ad-out:#FF8A8D;--ad-mu:rgba(237,237,237,.55);--ad-mu2:rgba(237,237,237,.4);
   --ad-verre:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);--ad-filet:rgba(255,255,255,.08)}
 /* L'en-tête */
 #view-admin .adm-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
@@ -157,8 +157,8 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 #view-admin .adm-tete-s{margin:0;font-size:13px;color:var(--ad-mu)}
 #view-admin .adm-etat{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ad-mu)}
 #view-admin .adm-pt{width:8px;height:8px;border-radius:50%;background:#8a8a8a}
-#view-admin .adm-pt.ok{background:var(--ad-in);box-shadow:0 0 0 3px rgba(45,212,191,.15),0 0 10px rgba(45,212,191,.6);animation:admPouls 2.4s ease-in-out infinite}
-@keyframes admPouls{50%{box-shadow:0 0 0 6px rgba(45,212,191,.05),0 0 14px rgba(45,212,191,.8)}}
+#view-admin .adm-pt.ok{background:var(--ad-in);box-shadow:0 0 0 3px rgba(75,224,138,.15),0 0 10px rgba(75,224,138,.6);animation:admPouls 2.4s ease-in-out infinite}
+@keyframes admPouls{50%{box-shadow:0 0 0 6px rgba(75,224,138,.05),0 0 14px rgba(75,224,138,.8)}}
 #view-admin .adm-rafr,#view-admin .adm-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
   color:rgba(255,255,255,.85);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
 #view-admin .adm-rafr svg,#view-admin .adm-b svg{width:14px;height:14px}
@@ -191,7 +191,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 #view-admin .adm-t-i{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--ad-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.22)}
 #view-admin .adm-t-i svg{width:14px;height:14px}
 #view-admin .adm-ec{margin-left:auto;white-space:nowrap;flex:0 0 auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ad-mu);background:rgba(255,255,255,.05)}
-#view-admin .adm-ec.up{color:var(--ad-in);background:rgba(45,212,191,.1)}
+#view-admin .adm-ec.up{color:var(--ad-in);background:rgba(75,224,138,.1)}
 #view-admin .adm-ec.dn{color:var(--ad-out);background:rgba(229,72,77,.1)}
 #view-admin .adm-t>b{margin-top:6px;font-size:28px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
 #view-admin .adm-t.or>b{background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -223,8 +223,8 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 #view-admin .adm-td b em{font-style:normal;color:var(--ad-or-l)}
 #view-admin .adm-td.r b em{color:var(--ad-out)}
 #view-admin .adm-td small{font-size:12px;color:var(--ad-mu2)}
-#view-admin .adm-todo-ok{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22)}
-#view-admin .adm-todo-ok>span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#04201c;background:linear-gradient(180deg,#5EEAD4,#14B8A6)}
+#view-admin .adm-todo-ok{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(75,224,138,.06);border:1px solid rgba(75,224,138,.22)}
+#view-admin .adm-todo-ok>span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#04201c;background:linear-gradient(180deg,#7DEBA8,#2FCB6E)}
 #view-admin .adm-todo-ok>span svg{width:18px;height:18px}
 #view-admin .adm-todo-ok b{display:block;font-size:14px;color:#fff}
 #view-admin .adm-todo-ok small{font-size:12.5px;color:var(--ad-mu)}
@@ -242,7 +242,7 @@ html.v2-calme .adm-load i{animation:none;opacity:.6}
 #view-admin .adm-ev:hover{background:rgba(255,255,255,.04)}
 #view-admin .adm-ev:focus-visible{outline:2px solid rgba(243,220,138,.6)}
 #view-admin .adm-ev-i{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ad-mu);background:rgba(255,255,255,.05)}
-#view-admin .adm-ev-i.ok{color:var(--ad-in);background:rgba(45,212,191,.1)}
+#view-admin .adm-ev-i.ok{color:var(--ad-in);background:rgba(75,224,138,.1)}
 #view-admin .adm-ev-i.ko{color:var(--ad-out);background:rgba(229,72,77,.1)}
 #view-admin .adm-ev-i.or{color:var(--ad-or-l);background:rgba(212,175,55,.12)}
 #view-admin .adm-ev-i svg{width:13px;height:13px}
@@ -323,7 +323,7 @@ html.v2-calme #view-admin .adm-pt.ok{animation:none}
 /* ═══ LA SALLE DE CONTRÔLE ═══ */
 /* Le bandeau vivant */
 #view-admin .adm-hero{position:relative;overflow:hidden;margin:0 0 16px;padding:22px 24px 0;border-radius:24px;isolation:isolate;
-  background:radial-gradient(60% 120% at 0% 0%,rgba(212,175,55,.28),transparent 60%),radial-gradient(50% 100% at 100% 100%,rgba(45,212,191,.08),transparent 60%),linear-gradient(180deg,#100e09,#07070a);
+  background:radial-gradient(60% 120% at 0% 0%,rgba(212,175,55,.28),transparent 60%),radial-gradient(50% 100% at 100% 100%,rgba(75,224,138,.08),transparent 60%),linear-gradient(180deg,#100e09,#07070a);
   border:1px solid rgba(212,175,55,.32);box-shadow:inset 0 1px 0 rgba(255,240,200,.14),0 30px 70px -30px rgba(0,0,0,.95),0 0 60px -30px rgba(212,175,55,.45)}
 #view-admin .adm-hero-fond{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #view-admin .adm-hero-fond i:nth-child(1){position:absolute;inset:-50%;background-image:linear-gradient(rgba(243,220,138,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(243,220,138,.06) 1px,transparent 1px);
@@ -336,8 +336,8 @@ html.v2-calme #view-admin .adm-pt.ok{animation:none}
 @keyframes admFlotte{50%{transform:translate(-80px,40px)}}
 #view-admin .adm-hero-h{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 #view-admin .adm-live{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
-  color:#5EEAD4;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35)}
-#view-admin .adm-live i{width:8px;height:8px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 10px #2DD4BF;animation:admLive 1.4s ease-in-out infinite}
+  color:#7DEBA8;background:rgba(75,224,138,.1);border:1px solid rgba(75,224,138,.35)}
+#view-admin .adm-live i{width:8px;height:8px;border-radius:50%;background:#4BE08A;box-shadow:0 0 10px #4BE08A;animation:admLive 1.4s ease-in-out infinite}
 @keyframes admLive{50%{opacity:.25}}
 #view-admin .adm-hero-h h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff}
 #view-admin .adm-hero-h p{margin:3px 0 0;font-size:12.5px;color:var(--ad-mu);text-transform:capitalize}
@@ -355,7 +355,7 @@ html.v2-calme #view-admin .adm-pt.ok{animation:none}
 #view-admin .adm-hm-s .adm-ec{margin-left:0}
 #view-admin .adm-hm-s small{font-size:12px;color:var(--ad-mu2)}
 #view-admin .adm-sp{display:block;width:calc(100% + 48px);height:52px;margin:10px -24px 0;color:#E7C25A}
-#view-admin .adm-sp.in{color:#2DD4BF}
+#view-admin .adm-sp.in{color:#4BE08A}
 #view-admin .adm-sp.out{color:#FF6B70}
 #view-admin .adm-sp .ln{fill:none;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 0 6px currentColor)}
 #view-admin .adm-defile{position:relative;margin:0 -24px;height:38px;overflow:hidden;border-top:1px solid rgba(243,220,138,.14);background:rgba(0,0,0,.35);
@@ -367,7 +367,7 @@ html.v2-calme #view-admin .adm-pt.ok{animation:none}
 #view-admin .adm-defile span em{font-style:normal;color:var(--ad-mu2);font-size:11.5px}
 #view-admin .adm-defile span i{width:6px;height:6px;border-radius:50%;background:rgba(237,237,237,.45)}
 #view-admin .adm-defile span.or i{background:#E7C25A;box-shadow:0 0 6px #E7C25A}
-#view-admin .adm-defile span.ok i{background:#2DD4BF;box-shadow:0 0 6px #2DD4BF}
+#view-admin .adm-defile span.ok i{background:#4BE08A;box-shadow:0 0 6px #4BE08A}
 #view-admin .adm-defile span.ko i{background:#FF6B70;box-shadow:0 0 6px #FF6B70}
 @keyframes admDefile{to{transform:translateX(-50%)}}
 /* Les panneaux du cockpit : noirs, filet d'or, équerres aux coins, titres en petites capitales */
@@ -428,7 +428,7 @@ html.v2-calme #view-admin .adm-pt.ok{animation:none}
 #view-admin .adm-fil .adm-ev:nth-child(1){animation-delay:.05s}#view-admin .adm-fil .adm-ev:nth-child(2){animation-delay:.1s}#view-admin .adm-fil .adm-ev:nth-child(3){animation-delay:.15s}
 #view-admin .adm-fil .adm-ev:nth-child(4){animation-delay:.2s}#view-admin .adm-fil .adm-ev:nth-child(5){animation-delay:.25s}#view-admin .adm-fil .adm-ev:nth-child(n+6){animation-delay:.3s}
 @keyframes admArrive{from{opacity:0;transform:translateX(14px)}}
-#view-admin .adm-fil .adm-box-h h3::after{content:'';width:7px;height:7px;margin-left:4px;border-radius:50%;background:#2DD4BF;box-shadow:0 0 8px #2DD4BF;animation:admLive 1.4s ease-in-out infinite}
+#view-admin .adm-fil .adm-box-h h3::after{content:'';width:7px;height:7px;margin-left:4px;border-radius:50%;background:#4BE08A;box-shadow:0 0 8px #4BE08A;animation:admLive 1.4s ease-in-out infinite}
 /* Les autres onglets prennent aussi les panneaux du cockpit */
 #view-admin :is(#admin-host,#cpf-adm) .settings-section,#view-admin .adm-sec{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 30%),#09090b!important;border:1px solid rgba(212,175,55,.16)!important}
 #view-admin :is(#admin-host,#cpf-adm) .settings-section-title,#view-admin .adm-sec .settings-section-title{font-size:11.5px!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:rgba(243,220,138,.85)!important}
@@ -467,7 +467,7 @@ html.v2-calme #view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-
 #view-admin .adm-jg{display:flex;flex-direction:column;gap:6px;margin:16px 0 18px}
 #view-admin .adm-jg>i{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 #view-admin .adm-jg>i>em{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B38A22,#F3DC8A);box-shadow:0 0 10px rgba(231,194,90,.5)}
-#view-admin .adm-jg.in>i>em{background:linear-gradient(90deg,#0F766E,#5EEAD4);box-shadow:0 0 10px rgba(45,212,191,.5)}
+#view-admin .adm-jg.in>i>em{background:linear-gradient(90deg,#167A45,#7DEBA8);box-shadow:0 0 10px rgba(75,224,138,.5)}
 #view-admin .adm-jg.out>i>em{background:linear-gradient(90deg,#9B1C1F,#FF8A8D);box-shadow:0 0 10px rgba(229,72,77,.5)}
 #view-admin .adm-jg small{font-size:11.5px;color:var(--ad-mu2)}
 #view-admin .adm-seul .adm-gc{margin:0}
@@ -498,7 +498,7 @@ html.v2-calme #view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-
 /* Les pastilles actifs / passés / cramés en néon */
 #view-admin .adm2-etats i{font-family:var(--v-sans,Geist,sans-serif)!important;font-style:normal;font-weight:700}
 #view-admin .adm2-etats i.a{color:#93C5FD!important;background:rgba(59,130,246,.12)!important;box-shadow:0 0 8px rgba(59,130,246,.25)}
-#view-admin .adm2-etats i.p{color:#5EEAD4!important;background:rgba(45,212,191,.12)!important;box-shadow:0 0 8px rgba(45,212,191,.25)}
+#view-admin .adm2-etats i.p{color:#7DEBA8!important;background:rgba(75,224,138,.12)!important;box-shadow:0 0 8px rgba(75,224,138,.25)}
 #view-admin .adm2-etats i.x{color:#FF8A8D!important;background:rgba(229,72,77,.12)!important;box-shadow:0 0 8px rgba(229,72,77,.25)}
 #view-admin .adm2-net{font-family:var(--v-sans,Geist,sans-serif)!important;font-weight:700!important}
 /* Les champs et les filtres */
@@ -528,7 +528,7 @@ html.v2-calme #view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-
 #view-admin .adm2-brut{margin-top:14px}
 /* Prop firms : la ligne, sa barre de réussite néon, son détail en tuiles */
 #view-admin .adm-pf-r i{background:rgba(255,255,255,.06)!important;height:6px!important;border-radius:999px}
-#view-admin .adm-pf-r i em{background:linear-gradient(90deg,#0F766E,#5EEAD4)!important;box-shadow:0 0 10px rgba(45,212,191,.6)}
+#view-admin .adm-pf-r i em{background:linear-gradient(90deg,#167A45,#7DEBA8)!important;box-shadow:0 0 10px rgba(75,224,138,.6)}
 #view-admin .adm-pf-det{padding:4px 0 10px!important}
 #view-admin .adm-pf-det .kpi{background:linear-gradient(180deg,rgba(212,175,55,.06),rgba(0,0,0,0)),#0b0b0d!important;border:1px solid rgba(212,175,55,.18)!important}
 #view-admin .adm-pf-det .kpi-lbl{font-size:10.5px!important;font-weight:800!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:rgba(243,220,138,.6)!important}
@@ -588,7 +588,7 @@ html.v2-calme #view-admin .adm-post.sig{animation:none}
 #view-admin .adm-vide small{font-size:12px;color:var(--ad-mu2);max-width:320px;line-height:1.5}
 #view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st2{border:0!important;padding:0!important;margin:18px 0 8px!important;font-size:10.5px!important;color:rgba(243,220,138,.55)!important}
 #view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st+.settings-section-title.adm-st2{margin-top:4px!important}
-#view-admin .adm-st2+.cpf-adm-n{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);color:#5EEAD4!important}
+#view-admin .adm-st2+.cpf-adm-n{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:6px 12px;border-radius:999px;background:rgba(75,224,138,.08);border:1px solid rgba(75,224,138,.25);color:#7DEBA8!important}
 #view-admin .adm-st2+.cpf-adm-n::before{content:'✓';font-weight:800}
 /* Le dossier : challenges et financés repliables, dépenses limitées */
 #view-admin button.adm2-pli{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 16px;border-radius:14px;
@@ -599,7 +599,7 @@ html.v2-calme #view-admin .adm-post.sig{animation:none}
 #view-admin .adm2-res{margin-left:auto;display:flex;gap:6px;font-style:normal;letter-spacing:0;text-transform:none}
 #view-admin .adm2-res i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
 #view-admin .adm2-res i.a{color:#93C5FD;background:rgba(59,130,246,.12)}
-#view-admin .adm2-res i.p{color:#5EEAD4;background:rgba(45,212,191,.12)}
+#view-admin .adm2-res i.p{color:#7DEBA8;background:rgba(75,224,138,.12)}
 #view-admin .adm2-res i.x{color:#FF8A8D;background:rgba(229,72,77,.12)}
 #view-admin button.adm2-pli svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 #view-admin button.adm2-pli.ouv svg{transform:rotate(180deg)}

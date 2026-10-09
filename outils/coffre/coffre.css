@@ -1,5 +1,5 @@
 /* Le coffre-fort (coffre.js) : le trésor, les compartiments par prop firm, les justificatifs. */
-#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#14B8A6;--a2-in-l:#2DD4BF;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
+#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#2FCB6E;--a2-in-l:#4BE08A;--a2-out:#E5484D;--a2-out-l:#FF8A8D;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums;position:relative}
@@ -254,10 +254,10 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vt-vit-tabs button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
 .vt-ce[role=button]{cursor:pointer}
 .vt-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
-.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(45,212,191,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(45,212,191,.32)}
-.vt-ce.chal::before{border-color:rgba(45,212,191,.14)}
-.vt-ce.chal header i.ok{color:#04201c;background:linear-gradient(180deg,#5EEAD4,#14B8A6)}
-.vt-sceau.ok{pointer-events:none;color:#04201c;background:radial-gradient(circle at 35% 30%,#CCFBF1,#2DD4BF 60%,#0F766E);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(45,212,191,.6)}
+.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(75,224,138,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(75,224,138,.32)}
+.vt-ce.chal::before{border-color:rgba(75,224,138,.14)}
+.vt-ce.chal header i.ok{color:#04201c;background:linear-gradient(180deg,#7DEBA8,#2FCB6E)}
+.vt-sceau.ok{pointer-events:none;color:#04201c;background:radial-gradient(circle at 35% 30%,#D9FBE7,#4BE08A 60%,#167A45);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(75,224,138,.6)}
 
 /* ─── La fenêtre du certificat ─── */
 .vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);

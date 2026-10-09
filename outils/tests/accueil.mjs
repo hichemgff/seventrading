@@ -84,7 +84,7 @@ ok(c.n===c.att&&c.cartes===7&&c.jauges===7&&c.plus,'comptes en cours : '+c.n+' (
 ok(!c.ids,'aucun identifiant interne affiché '+(c.ids||[]).slice(0,3).join(' '));
 await p.click('.a2-cp-f button:has-text("Financés")');await p.waitForTimeout(300);
 const fi=await p.evaluate(()=>[...document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)')].every(e=>e.classList.contains('fi')));
-ok(fi,'filtre Financés : seulement des financés (turquoise)');
+ok(fi,'filtre Financés : seulement des financés (vert)');
 await p.click('.a2-cp-f button:has-text("Tous")');await p.waitForTimeout(300);
 // Un clic ouvre la fiche
 const nom=await p.evaluate(()=>document.querySelector('.a2-ca .a2-ca-n b').textContent);

@@ -254,7 +254,7 @@ html.v2 .spn-d{margin-top:18px;padding-top:12px;border-top:1px solid var(--lg-fi
 html.v2 .spn-dr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
 html.v2 .spn-dr span{color:rgba(255,255,255,.5)}
 html.v2 .spn-dr b{font-weight:600;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
-html.v2 .spn-dr.ok b{color:#2DD4BF}
+html.v2 .spn-dr.ok b{color:#4BE08A}
 html.v2 .spn-mois{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:rgba(255,255,255,.55)}
 html.v2 .spn-mois .spn-q b{min-width:52px;font-size:12.5px}
 html.v2 .spn-vider{margin-top:auto;align-self:stretch;height:36px;border-radius:999px!important;cursor:pointer;margin-top:18px;

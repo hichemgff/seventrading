@@ -2,7 +2,7 @@
 .jda-ov{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;
   background:rgba(4,4,6,.55);backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);
   animation:jda-fond .2s ease-out;--jda:#F3DC8A;--jda-f:rgba(212,175,55,.14);--jda-b:rgba(212,175,55,.38)}
-.jda-ov.ok{--jda:#2DD4BF;--jda-f:rgba(20,184,166,.14);--jda-b:rgba(20,184,166,.4)}
+.jda-ov.ok{--jda:#4BE08A;--jda-f:rgba(47,203,110,.14);--jda-b:rgba(47,203,110,.4)}
 .jda-ov.err{--jda:#FF8A8D;--jda-f:rgba(229,72,77,.14);--jda-b:rgba(229,72,77,.42)}
 .jda-ov.sort{animation:jda-fond .16s ease-in reverse forwards}
 .jda-ov.sort .jda{animation:jda-sort .16s ease-in forwards}

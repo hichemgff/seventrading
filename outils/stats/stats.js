@@ -1270,7 +1270,7 @@ function st2CumulHTML(D,pts){
   var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" data-carre>'
     +'<defs><clipPath id="'+U+'h"><rect x="0" y="0" width="'+W+'" height="'+Math.max(0,y0).toFixed(1)+'"/></clipPath>'
     +'<clipPath id="'+U+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+Math.max(0,H-y0).toFixed(1)+'"/></clipPath>'
-    +'<linearGradient id="'+U+'gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14B8A6" stop-opacity=".26"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient>'
+    +'<linearGradient id="'+U+'gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FCB6E" stop-opacity=".26"/><stop offset="1" stop-color="#2FCB6E" stop-opacity="0"/></linearGradient>'
     +'<linearGradient id="'+U+'gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5484D" stop-opacity="0"/><stop offset="1" stop-color="#E5484D" stop-opacity=".26"/></linearGradient></defs>'
     +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="st2-co-0" vector-effect="non-scaling-stroke"/>'
     +'<g class="st2-co-aire"><path d="'+aire+'" fill="url(#'+U+'gh)" clip-path="url(#'+U+'h)"/><path d="'+aire+'" fill="url(#'+U+'gb)" clip-path="url(#'+U+'b)"/></g>'
@@ -1425,7 +1425,7 @@ function st2EdgeHTML(D){
   var mode=ST2.edge||(D.T.length?'trade':'journee');if(mode==='trade'&&!D.T.length)mode='journee';
   var tr=mode==='trade', E=tr?D.ET:D.EJ, E0=tr?D.ET0:D.EJ0, B=D.B, u=tr?'trade':'journée';
   if(!E||!E.n)return '';
-  var IN='#14B8A6', OUT='#E5484D', OR='#D4AF37';
+  var IN='#2FCB6E', OUT='#E5484D', OR='#D4AF37';
   var court=tr?E.n<20:E.n<5;
   var rail=D.T.length?'<div class="a2-rail st2-edm" role="tablist" aria-label="Unité de l’edge" data-carre data-st2-rail>'+[['trade','Par trade'],['journee','Par journée']].map(function(x){
     var on=mode===x[0];return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' onclick="st2EdgeMode(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>':'';

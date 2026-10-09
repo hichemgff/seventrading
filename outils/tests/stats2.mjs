@@ -279,7 +279,7 @@ if(lab){
   ok(await p.evaluate(l=>dscRegles().some(r=>r.label===l),lab),'Discipline relit la règle (dscRegles)');
 }else ok(false,'aucun bouton « Ajouter à ma Discipline »');
 
-// 21. La flèche suit le sens de l'écart : ▲ turquoise = mieux et plus haut, ▼ rouge = moins et plus bas (pire descente comprise).
+// 21. La flèche suit le sens de l'écart : ▲ vert = mieux et plus haut, ▼ rouge = moins et plus bas (pire descente comprise).
 ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i.st2-dn')].every(i=>/^▼/.test(i.textContent))),'verdict : ▲ va avec le turquoise, ▼ avec le rouge');
 
 // 22. La mémoire des trades : des frais corrigés (même longueur) ou un compte renommé se voient tout de suite.

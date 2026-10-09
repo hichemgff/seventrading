@@ -388,7 +388,7 @@ partage la même matière. `data-natif` exclut un champ.
 
 Plus aucune boîte du navigateur pour un message : `window.alert` passe par
 `jdAlerte(msg | {titre, texte, type:'ok'|'err'|'info', liste, apres, ok})`, une plaque
-de verre (icône ronde turquoise / rouge / dorée, titre, texte, bouton d'or « Compris »,
+de verre (icône ronde vert / rouge / dorée, titre, texte, bouton d'or « Compris »,
 Entrée/Échap ferment), en file d'attente (une à la fois), au-dessus de tout (z-index 5000).
 Ton lu dans un message brut : « ✓ » = c'est fait, « ⚠ » ou un mot d'échec = un souci ;
 un premier paragraphe court devient le titre. Pour un nouveau message, appeler `jdAlerte`
@@ -416,7 +416,7 @@ la journée) → fenêtre « Ce fichier est vide », qui le dit (séance à sais
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
 Recherche, cloche et photo sont **trois boutons ronds de 36 px** (34 sur mobile ; la recherche n'a plus
 de champ « Rechercher… » ni ⌘K visible, bulle `data-tip`) ; le pseudo est en 14,5 px, photo 30 px (choix de
-l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px), refaite en **ruban de cotes** (choix de l'utilisateur : plus de pastilles encadrées) : le prolongement de la barre du haut : **aucune démarcation** (choix de l'utilisateur — ni filet entre la barre et la bande, ni filet sous la bande ; même matière que la barre, au repos comme une fois la page défilée `v2-defile`, l'ombre douce passe sous la bande ; règles en fin de bloc « barre haute » de `v6.css`), fenêtre `.v2-tick-f` (fondu aux bords) où tout défile. **Le net réel** est la première cote, dessinée comme les comptes (plus de bloc fixe à gauche, choix de l'utilisateur) : le taureau `#jd-seal` pour logo (`.v2-tk-seau`), **cerclé de vert ou de rouge selon le signe** (or s'il est nul), « Net réel » en blanc comme les autres noms, petite courbe du net cumulé (payouts − dépenses dans l'ordre des dates), ▲/▼ et montant **vert ou rouge selon le signe** ; un clic ouvre la comptabilité (`data-vue`). Puis les comptes actifs, **sans cadre** : logo rond de 22 px cerclé de la couleur de sa phase (`--ph` : or challenge, turquoise financé, violet live ; sans logo, un point), nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), ▲/▼ et P&L vert / rouge, % ; un petit losange d'or sépare deux comptes ; au survol, nom en or et lueur. **Peu de comptes** (la bande tient dans l'écran) : elle part du bord droit, traverse jusqu'à sortir à gauche et revient par la droite (`tickRegler`, classe `entre`, `--tw` = largeur de la bande, recalculée au redimensionnement) ; sinon deux copies en boucle sans couture. 45 px/s, pause au survol.
+l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px), refaite en **ruban de cotes** (choix de l'utilisateur : plus de pastilles encadrées) : le prolongement de la barre du haut : **aucune démarcation** (choix de l'utilisateur — ni filet entre la barre et la bande, ni filet sous la bande ; même matière que la barre, au repos comme une fois la page défilée `v2-defile`, l'ombre douce passe sous la bande ; règles en fin de bloc « barre haute » de `v6.css`), fenêtre `.v2-tick-f` (fondu aux bords) où tout défile. **Le net réel** est la première cote, dessinée comme les comptes (plus de bloc fixe à gauche, choix de l'utilisateur) : le taureau `#jd-seal` pour logo (`.v2-tk-seau`), **cerclé de vert ou de rouge selon le signe** (or s'il est nul), « Net réel » en blanc comme les autres noms, petite courbe du net cumulé (payouts − dépenses dans l'ordre des dates), ▲/▼ et montant **vert ou rouge selon le signe** ; un clic ouvre la comptabilité (`data-vue`). Puis les comptes actifs, **sans cadre** : logo rond de 22 px cerclé de la couleur de sa phase (`--ph` : or challenge, vert financé, violet live ; sans logo, un point), nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), ▲/▼ et P&L vert / rouge, % ; un petit losange d'or sépare deux comptes ; au survol, nom en or et lueur. **Peu de comptes** (la bande tient dans l'écran) : elle part du bord droit, traverse jusqu'à sortir à gauche et revient par la droite (`tickRegler`, classe `entre`, `--tw` = largeur de la bande, recalculée au redimensionnement) ; sinon deux copies en boucle sans couture. 45 px/s, pause au survol.
 **Mon profil** (`profilRendre`, styles en fin de `barre.css`) : fenêtre de 940 px — bandeau (photo 96 px avec
 bouton appareil photo, nom, e-mail, badges : membre depuis, Google / e-mail, profil public / privé, Admin),
 quatre chiffres cliquables (`profilChiffres` : comptes actifs, payouts, séances, challenges validés), sommaire
@@ -575,20 +575,20 @@ Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « 
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
 italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
 son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
-= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil turquoise / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : anneau d'or de 52 px qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), il brille et sa bague de crans tourne (rien en mouvement réduit), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
+= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil vert / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : anneau d'or de 52 px qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), il brille et sa bague de crans tourne (rien en mouvement réduit), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
 `#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre **tuiles vivantes** (`.a2-tk`, choix de l'utilisateur : « trop plat ») — icône teintée qui respire, couleur par sens (vert = ce qui rentre, bleu = la moyenne, vert / rouge selon la rentabilité), montants qui comptent à l'arrivée (`vt-compte`), et un petit graphique : 12 derniers mois en barres, moyenne et dernier en jauge sur le record, « pour 1 $ investi » en jauge avec le seuil de rentabilité —, **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
 (la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
 carte par compte, `a2CarteHTML` : logo, nom, phase ; jauge en demi-cercle vers `objectifGlobal` — or
-challenge, turquoise financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
+challenge, vert financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
 (barre, rouge sous 25 %) ou « Reste à faire », payouts ×N du financé, séances ; filtre Tous / Challenges /
 Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis
 « + N, voir tous » ; moins de 4 cartes → carte « Ajouter un compte » ; clic = fiche ; en tête deux pastilles :
 % de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien
 entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (30
-dernières tous comptes confondus : anneau % gagnantes, net, série, meilleure, pire ; barres turquoise /
+dernières tous comptes confondus : anneau % gagnantes, net, série, meilleure, pire ; barres vert /
 rouge et les 5 dernières côte à côte) ; **le mois en grand** (`#kal-home`, toute la largeur :
 `kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
 sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (cette
@@ -686,7 +686,7 @@ déjà passée), quatre tuiles (atteints, en bonne voie, en retard / manqués, *
 `objSerie` — une période sans objectif ne la casse pas), « Configurer », « + Objectif », « Reprendre la semaine
 d'avant » (`objReprendre`, `objAReprendre` : même mesure, portée et sens). **Une carte par objectif**
 (`objCarteHTML`, état `objEtat` : atteint · en avance / dans le rythme · en retard sur le rythme · manqué · plafond
-tenu / dépassé · à venir ; turquoise gagné, rouge perdu, or en cours) : logo de la firme (`fLogo`) ou icône de la
+tenu / dépassé · à venir ; vert gagné, rouge perdu, or en cours) : logo de la firme (`fLogo`) ou icône de la
 mesure, portée en pastilles, anneau, valeur / cible, **courbe du cumul jour par jour** avec la ligne du rythme et la
 cible (`objCourbeHTML`), reste et « par séance » (montants et saisie libre seulement, `objParSeance`), « au rythme
 actuel », détail par prop firm ; saisie manuelle : une pastille par séance → `jdDemander` (`objSaisir` →
@@ -754,7 +754,7 @@ le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fo
 La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
 `renderCalendar` ; `calRendre('hcal')` d'autrefois reste pour l'accueil). Centré sur le
 **P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes) en carte de
-chaleur turquoise / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
+chaleur vert / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
 (carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point de la
 Discipline ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total, jours,
 verts ; clic = objectifs de la semaine). Chiffres du mois : P&L, jours gagnants (anneau), meilleur et
@@ -795,6 +795,14 @@ Hichem). Les repères de données (cases du calendrier « parfait », cases coch
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
 
+### Un seul vert (choix de l'utilisateur)
+
+Le turquoise d'autrefois (`#14B8A6`, `#2DD4BF`, `#5EEAD4`, `#0D9488`, « tire sur le cyan ») est remplacé **partout** par le
+même vert que les gains : `#2FCB6E` (base, `--v-green`), `#4BE08A` (clair), `#7DEBA8` (pâle), `#1C9E5A` (foncé),
+`#B5F7CF` / `#D9FBE7` (très pâles), dans tous les modules (`outils/*`), la couche v2 et les parties d'origine
+d'`index.html` (objectifs d'autrefois, jalons, cycles, graphique « Mois par mois » `CH_IN`). La phase **Financé** prend
+ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduire de turquoise.
+
 ### L'or rare (`outils/boutons/or-rare.css`)
 
 Choix de l'utilisateur : « de l'or un peu trop partout, ça fait pas classe — rare, léger, équilibré ». L'or ne reste
@@ -816,7 +824,7 @@ cerclée de blanc). L'admin (salle de contrôle noir et or), l'écran d'accès, 
 **Troisième passe, page par page avec l'utilisateur** : **plus aucun or plein nulle part** (« c'est horrible ») — les
 ronds « + » (Ajouter un compte, photo de profil, centre d'ajout), compteurs et étiquettes en verre clair ou disque blanc ;
 **un gain en vert** (la vitrine : chaque certificat a un **liseré vert et le montant vert** ; **le record est une carte d'or brillante** — fond d'or, liseré d'or clair, reflet qui passe en boucle `a2Brille`, étiquette « Record » en or, montant en blanc —, payout du calendrier, « Payé », meilleur mois du coffre, médaillons des
-repères de l'accueil) ; **un compte en gain en vert** — même turquoise que le financé, challenge compris — et **en perte
+repères de l'accueil) ; **un compte en gain en vert** — même vert que le financé, challenge compris — et **en perte
 en rouge** (cartes « Tes comptes en cours », `.a2-ca.neg`) ; **les annonces CPI / PPI / NFP / FOMC en rouge** (c'est
 important) ; ce qui est activé (cases cochées, interrupteurs, coches de la Discipline) en vert ; bouton Mode Trading :
 texte et flèche blancs, seul le pictogramme reste doré. Test : `orplein.mjs` (tout fond d'or opaque visible).
