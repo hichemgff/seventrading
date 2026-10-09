@@ -5,6 +5,8 @@ comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
 macroéconomie, et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
+En-tête : titre « Minotor Trading — Le cockpit des traders de prop firms », meta description, canonical, Open
+Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par Vercel).
 
 ## Règles de travail avec l'utilisateur
 
@@ -293,6 +295,30 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
 
 - Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
   comparateur par `python3 outils/comparateur/injecte.py`.
+- **Centre de pilotage** (nouveau design) : en-tête « Centre de pilotage » avec l'état des données
+  (`#adm-etat`, `admEtatMaj` : point vert, heure de lecture, Actualiser) et onglets à icônes `.adm-nav`
+  avec pastilles (`admNbMaj` : total à traiter, signalements en rouge, membres à relancer, promos / fiches).
+  **Vue d'ensemble** (`admPilotage`) : période 7 / 30 / 90 jours (`adm.per`) comparée à la précédente
+  (`admEcart`), exports CSV ; quatre tuiles à mini-barres (nouveaux membres, actifs, payouts déclarés,
+  posts) ; **À traiter** (`admATraiter` : signalements, promos qui finissent sous 7 j, nouveaux inscrits
+  sans compte, membres qui ne reviennent plus, fiches à revérifier, comptes sans e-mail, règles Firestore
+  manquantes — chacun avec son bouton d'action) ; **Activation des membres** (inscrits → onboarding →
+  un compte → une séance → un challenge validé → un payout, % et part de l'étape d'avant) ; graphiques ;
+  **Ce qui se passe** (fil des derniers événements : inscriptions, comptes ouverts, validés, cramés,
+  payouts, posts ; clic = fiche du membre) ; meilleurs payouts, plus présents, firmes les plus suivies.
+  **Membres** : dernière visite (verte si récente, rouge au-delà de 14 j) et présence sur 30 jours
+  (`adminPresenceHTML`), tri par dernière visite par défaut, compteurs sur les filtres. Les autres
+  onglets reprennent la même matière (tuiles, sections, chiffres en Geist). Test : `admin.mjs`.
+- **Salle de contrôle** (style de l'admin, choix de l'utilisateur) : chaque onglet ouvre sur un **bandeau
+  en direct** (`admHero` : fond noir et or animé — grille en perspective, faisceau, lueur —, « En direct »,
+  quatre chiffres géants qui montent `admCompter`, écart, courbe néon `admSpark` ou jauge, défilé
+  d'événements) : vue d'ensemble, `admHeroMembres`, `admHeroFirmes`, `admHeroCommu`, `admHeroComparateur`,
+  et le **dossier d'un membre** (`admDossier`). Panneaux de cockpit partout (fond noir, liseré et équerres
+  d'or qui suivent l'arrondi, titres en petites capitales dorées), lignes à trait d'or au survol,
+  pipeline des membres, courbe d'activité néon (`admAire`), posts en cartes (halo rouge si signalé).
+  Dossier : challenges et financés **repliés par défaut** (`adminPlis`, résumé actifs / passés / cramés),
+  dépenses limitées aux 8 dernières (`adminDepTout`). L'effet d'apparition au défilement (`jd-rv`) est
+  coupé dans l'admin ; une carte de compte incomplète se dessine sur une copie normalisée.
 - Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
   par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
   `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
@@ -416,6 +442,12 @@ posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `r
 « logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
 `window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
+
+### L'avatar par défaut
+
+Sans photo, un membre a un avatar à **sa teinte** (`jdAvTeinte(uid)` / `jdAvStyle`, la même partout) :
+dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre du haut (`data-ini` sur
+`.hud-stat`), menu du compte, Mon profil, Communauté (`sfAvatar`), admin (`adminAvatar`). Plus de disque doré.
 
 ### Le logo et le nom
 
@@ -552,7 +584,7 @@ Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « 
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
 italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
 son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
-= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine) puis appelle `acc2Rendre(data)`, qui dessine l'hôte
+= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil turquoise / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : anneau d'or de 52 px qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), il brille et sa bague de crans tourne (rien en mouvement réduit), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
 `#acc2` : **Le trésor** — le coffre (cadran SVG : total au centre, les 12 derniers mois en
 aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
 `jdDemander`), quatre chiffres (12 mois, moyenne, dernier, pour 1 $ investi), **la vitrine** (un

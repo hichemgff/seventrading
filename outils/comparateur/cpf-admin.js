@@ -187,7 +187,7 @@ function cpfAdmListe(){
         +'<span class="'+(age>60?'cpf-old':'')+'">'+(f.majLe?esc(cpfDateCourte(f.majLe)):'—')+(age>60?' · à revérifier':'')+'</span>'
         +'<span>'+cpfBtn('Modifier','cpfAdmOuvrir(\''+cpfJs(f.id)+'\')')+'</span></div>';
     }).join('')+'</div>';
-  return cpfSection('Prop firms du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':''),
+  return (typeof admHeroComparateur==='function'?admHeroComparateur():'')+cpfSection('Prop firms du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':''),
       'Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées.')
     +(typeof admSanteComparateur==='function'?admSanteComparateur():'')
     +cpfSection('Les firmes',lignes+'<p class="cpf-adm-n">Lecture pour tout compte connecté, écriture pour les deux admins. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles Firestore</button></p>');

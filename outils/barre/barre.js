@@ -25,7 +25,8 @@ function moiRemplir(){
   var P=typeof profilDonnees==='function'?profilDonnees():{}, mail=(currentUser&&currentUser.email)||'';
   var nom=P.pseudo||[P.prenom,P.nom].filter(Boolean).join(' ')||mail.split('@')[0]||'Moi';
   var av=P.photo?'<img src="'+esc(P.photo)+'" alt="">':'<b>'+esc(typeof profilInitiales==='function'?profilInitiales(P):nom.slice(0,2).toUpperCase())+'</b>';
-  pop.innerHTML='<div class="hud-moi-t"><span class="hud-moi-av">'+av+'</span><span><b>'+esc(nom)+'</b>'+(mail?'<small>'+esc(mail)+'</small>':'')+'</span></div>'
+  var tv=!P.photo&&typeof jdAvStyle==='function'?jdAvStyle(currentUser&&currentUser.uid):'';
+  pop.innerHTML='<div class="hud-moi-t"><span class="hud-moi-av'+(tv?' jd-av':'')+'"'+tv+'>'+av+'</span><span><b>'+esc(nom)+'</b>'+(mail?'<small>'+esc(mail)+'</small>':'')+'</span></div>'
     +'<button type="button" role="menuitem" onclick="moiFermer();openSettings()">'+BARRE_IC.moi+'<span>Mon profil</span></button>'
     +'<button type="button" role="menuitem" class="sortie" onclick="moiSortir()">'+BARRE_IC.sortie+'<span>Déconnexion</span></button>';
 }

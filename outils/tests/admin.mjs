@@ -3,7 +3,7 @@
 import {ouvrir,S} from './base.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900), M=W<700?'m':'d';
 const {p,errs,fin}=await ouvrir(8372,W,H,false);
-const shot=async(n,full)=>p.screenshot({path:S+'shots/adm-'+M+'-'+n+'.png',fullPage:!!full});
+const shot=async(n,full)=>{if(!full&&/^(2-|3-|4-|5-)/.test(n)){await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(150)}return p.screenshot({path:S+'shots/adm-'+M+'-'+n+'.png',fullPage:!!full})};
 let natives=0; p.on('dialog',d=>{natives++;d.dismiss()});
 await p.evaluate(()=>{
   const db={}; window.__db=db;
@@ -66,6 +66,7 @@ const b=p.locator('#adm-plus svg.adm-ch g >> nth=-1'); if(await b.count()){await
 await p.evaluate(()=>cpfAdmOnglet('comptes')); await p.waitForTimeout(400);
 console.log('membres :',await p.evaluate(()=>document.querySelectorAll('#admin-host .adm2-ligne, #admin-host [onclick^="adminOuvrir"]').length+' lignes · débord='+(document.documentElement.scrollWidth>innerWidth)));
 await shot('2-membres');
+await p.evaluate(()=>{const e=document.querySelector('#admin-host .adm2-liste');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-90)});await p.waitForTimeout(200);await p.screenshot({path:S+'shots/adm-'+M+'-2c-liste.png'});
 console.log('sans e-mail :',await p.evaluate(()=>adminSansEmail().map(u=>u.uid).join(',')));
 await p.click('#admin-host .adm2-orph button'); await p.waitForTimeout(300); await shot('2b-sans-email');
 await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(200);
