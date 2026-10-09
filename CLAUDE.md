@@ -682,6 +682,40 @@ officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur w
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
 
+### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
+
+La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre`
+(appelé par `renderGoals`, qui garde la migration des objectifs d'autrefois et la pastille `#nav-goals` —
+semaine et mois **en cours**). Même matière que la Discipline. **Données inchangées** : `data.goals =
+[{id, period:'week'|'month', periodKey, label, source, firm, size, dir, target, current, log}]`, mesures par
+`goalValue` / `goalSeries` / `goalPace` / `goalSplit` / `goalHint` d'`index.html` (`GOAL_SOURCES`) ; un objectif
+vaut pour **une seule période**. En haut : bascule **Semaine / Mois** (`OBJ.per`, `objMode`), ‹ › (`objDecaler`),
+calendrier maison (`#gl-week-pick` / `#gl-month-pick` sous l'icône), « Cette semaine » / « Ce mois », titre selon
+l'état, **anneau** de la période (`objBilan` : moyenne des avancements — un plafond tenu compte la part de la période
+déjà passée), quatre tuiles (atteints, en bonne voie, en retard / manqués, **série** de périodes gagnées d'affilée
+`objSerie` — une période sans objectif ne la casse pas), « Configurer », « + Objectif », « Reprendre la semaine
+d'avant » (`objReprendre`, `objAReprendre` : même mesure, portée et sens). **Une carte par objectif**
+(`objCarteHTML`, état `objEtat` : atteint · en avance / dans le rythme · en retard sur le rythme · manqué · plafond
+tenu / dépassé · à venir ; turquoise gagné, rouge perdu, or en cours) : logo de la firme (`fLogo`) ou icône de la
+mesure, portée en pastilles, anneau, valeur / cible, **courbe du cumul jour par jour** avec la ligne du rythme et la
+cible (`objCourbeHTML`), reste et « par séance » (montants et saisie libre seulement, `objParSeance`), « au rythme
+actuel », détail par prop firm ; saisie manuelle : une pastille par séance → `jdDemander` (`objSaisir` →
+`setGoalDay`). Clic sur la carte ou « Régler » = ses réglages ; × → `jdConfirmer` (`objSupprimer`). Dessous : la
+**mosaïque** des 16 semaines / 12 mois (gagnée, partielle, manquée, sans objectif ; clic = la période,
+`objAller`) et la **mesure par mesure** (périodes closes, un objectif libre sous son nom). Période vide : **trois
+objectifs suggérés** d'après les données du membre (`objSuggestions`, cibles `objPropose` tirées de la moyenne des
+6 périodes closes), « Ajouter les trois », la bibliothèque, « Reprendre » ; période passée vide : retour à la
+période en cours. **« Configurer »** (`objCfgOuvrir({per, ong, id})`, `#obj-cfg`, classes `cpa-*` du centre
+d'ajout) : bascule Semaine / Mois et ‹ › de la période, onglets **Bibliothèque** (`OBJ_BIBLIO` : Argent, Comptes,
+Discipline, Libre ; valeur actuelle et cible proposée ; « Déjà là · régler »), **Mes objectifs** (liste,
+Reprendre), **Réglages** (nom, mesure en pastilles, sens, prop firm en logos + « Une autre prop firm… », taille,
+cible − / + `objCfgPas` et « Proposé »), à droite l'**aperçu** de la carte avec la valeur de la période et la
+liste de la période ; tout se fait sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » écrit `data.goals` ;
+Échap ou × avec des changements → `jdConfirmer`. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
+(colonne Semaine du calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil
+(`hobjBloc`) est inchangé. Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py`
+(CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
+
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
 
 La vue `payout` (« Coffre-fort ») n'a plus qu'un hôte `#vt-host` dessiné par `vtRendre` (appelé par
@@ -929,6 +963,7 @@ node cpapay.mjs           # centre d'ajout en mode payout : compte financé, dem
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
+node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach, états vides (et 390 844)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)

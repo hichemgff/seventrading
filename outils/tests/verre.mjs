@@ -32,7 +32,7 @@ const f1=await p.evaluate(()=>document.activeElement.dataset.v);
 await p.keyboard.press('Enter'); await p.waitForTimeout(300);
 console.log('clavier :',f0,'→',f1,'· enregistrée',await p.evaluate(v=>getUserData().accounting.expenses.some(r=>r.date===v),f1));
 // Le mois (objectifs)
-await p.evaluate(()=>{switchView('goals')}); await p.waitForTimeout(500);
+await p.evaluate(()=>{switchView('goals');if(typeof objMode==='function')objMode('month')}); await p.waitForTimeout(500);
 const m=p.locator('#gl-month-pick');
 if(await m.count()&&await m.isVisible()){await m.click(); await p.waitForTimeout(250);
   console.log('mois :',await p.evaluate(()=>[...document.querySelectorAll('.jd-cal-ms button')].map(b=>b.textContent).join(' ')));

@@ -20,15 +20,15 @@ for(const v of vues){
   if(r.natifs.length||r.listesNatives)rate.push(v+' : '+JSON.stringify(r));
   console.log(v.padEnd(15),r.selects+' menus',r.natifs.length?'· NATIFS '+r.natifs.length:'', r.listesNatives?'· listes natives '+r.listesNatives:'');
 }
-// Objectifs : un objectif par prop firm, pour voir ses menus
-await p.evaluate(async()=>{switchView('goals');await addGoal('month');const g=getUserData().goals.slice(-1)[0];await editGoal(g.id,'source','passed')}); await p.waitForTimeout(600);
+// Objectifs : un objectif par prop firm (fenêtre Configurer), pour voir son menu « Une autre prop firm… »
+await p.evaluate(()=>{switchView('goals');addGoal('month');objCfgBiblio(1,0)}); await p.waitForTimeout(600);
 console.log('objectifs après ajout :',JSON.stringify(await bilan()));
 await shot('0-objectifs');
 // Un menu dessiné plus tard, n'importe où : pris en charge à son arrivée
 console.log('menu ajouté plus tard :',await p.evaluate(async()=>{const d=document.createElement('div');d.innerHTML='<label>Test<select id="t-tard"><option>Un</option><option>Deux</option></select></label><input id="t-liste" list="propfirm-list">';
   document.querySelector('.view.active').prepend(d);await new Promise(r=>setTimeout(r,50));const s=document.getElementById('t-tard'),i=document.getElementById('t-liste');const ok=s.classList.contains('jd-sel')&&!i.hasAttribute('list');d.remove();return ok}));
 // La souris : le mousedown natif est bloqué, notre liste s'ouvre, le choix déclenche « change »
-const s=p.locator('.view.active select.jd-sel').first();
+const s=p.locator('#obj-cfg select.jd-sel').first();
 if(await s.count()){
   await s.scrollIntoViewIfNeeded();
   const avant=await s.evaluate(e=>{window.__chg=0;e.addEventListener('change',()=>window.__chg++);return e.value});
@@ -37,20 +37,19 @@ if(await s.count()){
   console.log('mousedown natif bloqué :',prevenu,'· liste ouverte :',await p.locator('.jd-cf-pop').count());
   await shot('1-liste');
   await p.locator('.jd-cf-pop button:not(.on):not([disabled])').last().click(); await p.waitForTimeout(300);
-  console.log('choix :',avant,'→',await p.evaluate(()=>document.querySelector('.view.active select.jd-sel').value),'· change ×',await p.evaluate(()=>__chg),'· liste fermée :',!(await p.locator('.jd-cf-pop').count()));
+  console.log('choix :',avant,'→',await p.evaluate(()=>document.querySelector('#obj-cfg select.jd-sel').value),'· change ×',await p.evaluate(()=>__chg),'· liste fermée :',!(await p.locator('.jd-cf-pop').count()));
 }
 // Le clavier : flèche = option suivante, espace = la liste, Échap = ferme
-await p.evaluate(()=>{switchView('goals')}); await p.waitForTimeout(400);
-await p.locator('.view.active select.jd-sel').first().focus();
+await p.locator('#obj-cfg select.jd-sel').first().focus();
 const v0=await p.evaluate(()=>document.activeElement.value);
 await p.keyboard.press('ArrowUp'); await p.waitForTimeout(100);
-console.log('flèche haut :',v0,'→',await p.evaluate(()=>getUserData().goals.slice(-1)[0].source),'· liste :',await p.locator('.jd-cf-pop').count());
-await p.locator('.view.active select.jd-sel').first().focus(); await p.keyboard.press(' '); await p.waitForTimeout(150);
+console.log('flèche haut :',v0,'→',await p.evaluate(()=>OBJ.cfg.B.find(g=>g.id===OBJ.cfg.sel).firm),'· liste :',await p.locator('.jd-cf-pop').count());
+await p.locator('#obj-cfg select.jd-sel').first().focus(); await p.keyboard.press(' '); await p.waitForTimeout(150);
 console.log('espace → liste :',await p.locator('.jd-cf-pop').count(),'· focus dans la liste :',await p.evaluate(()=>!!document.activeElement.closest('.jd-cf-pop')));
 await p.keyboard.press('Escape'); await p.waitForTimeout(100);
 console.log('Échap → fermée :',!(await p.locator('.jd-cf-pop').count()),'· focus rendu :',await p.evaluate(()=>document.activeElement.tagName));
 // L'assistant de création : la liste des prop firms avec logos
-await p.evaluate(()=>{addAccount();wizState.size=50000;wizStep=1;renderWiz()}); await p.waitForTimeout(400);
+await p.evaluate(()=>{objCfgFermer(true);addAccount();wizState.size=50000;wizStep=1;renderWiz()}); await p.waitForTimeout(400);
 await p.locator('#wiz-firm').click(); await p.waitForTimeout(250);
 console.log('assistant :',await p.evaluate(()=>[...document.querySelectorAll('.jd-cf-pop button')].map(b=>(b.querySelector('img')?'🖼':'·')+b.textContent.replace('✓','')).join(' ')));
 await shot('2-assistant');
