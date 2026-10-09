@@ -18,7 +18,8 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
   branche. Sinon, il préfère qu'on déploie directement.
 - **Pousser `main` avant la branche** : Vercel ne construit qu'une fois par commit ;
   si la branche part la première, la poussée sur `main` du même commit ne donne
-  qu'un aperçu et la production ne change pas (un aperçu ne peut pas être promu).
+  qu'un aperçu et la production ne change pas (un aperçu ne peut pas être promu). Si la branche est partie
+  la première par erreur, déployer avec un nouveau commit (poussé d'abord sur `main`).
 - **Vérifier chaque déploiement octet pour octet** : récupérer la page de
   production (outil Vercel `web_fetch_vercel_url`, équipe `team_IEYGI51dAmZCmW56KDYqRwM2`,
   projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
