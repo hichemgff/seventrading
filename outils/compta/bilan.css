@@ -42,8 +42,9 @@
 .cpb-tete{display:flex;align-items:center;gap:14px;padding:26px 34px;background:radial-gradient(90% 140% at 100% 0%,rgba(212,175,55,.28),transparent 60%),#0d0c0a;color:#fff}
 .cpb-logo{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.35))}
 .cpb-marque{display:grid;line-height:1}
-.cpb-marque b{font-family:Cinzel,serif;font-size:20px;letter-spacing:.2em;font-weight:700;background:linear-gradient(180deg,#FFF6D5,#E0B84A 55%,#A87F1B);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cpb-marque span{font-size:8px;letter-spacing:.5em;color:#cfc3a0;margin-top:5px}
+html .cpb-marque b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:20px;letter-spacing:.22em!important;margin-right:-.22em;font-weight:600;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 55%,#CFC9BC);-webkit-background-clip:text;background-clip:text;color:transparent}
+html .cpb-marque span{display:flex;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:8.5px;font-weight:600;color:#E0B84A;margin-top:6px}
+.cpb-marque span i{font-style:normal}
 .cpb-tete-d{margin-left:auto;text-align:right;display:grid;gap:3px}
 .cpb-tete-d span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c58a}
 .cpb-tete-d b{font-size:20px;font-weight:600;letter-spacing:-.01em}

@@ -137,7 +137,7 @@ function cpbDocHTML(){
   var logo='<svg class="cpb-logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg>';
   var kpi=function(cls,lab,usd,sous){return '<div class="cpb-k '+cls+'"><span>'+lab+'</span><b>'+cpbUsd(usd)+'</b><em>≈ '+cpbEur(usd)+'</em>'+(sous?'<small>'+sous+'</small>':'')+'</div>'};
   var h='<article class="cpb-doc">'
-    +'<header class="cpb-tete">'+logo+'<div class="cpb-marque"><b>MINOTOR</b><span>TRADING</span></div>'
+    +'<header class="cpb-tete">'+logo+'<div class="cpb-marque"><b>MINOTOR</b><span>'+'TRADING'.split('').map(function(c){return '<i>'+c+'</i>'}).join('')+'</span></div>'
       +'<div class="cpb-tete-d"><span>Bilan de trading · prop firms</span><b>'+esc(B.lib)+'</b><em>Du '+cpbDateLongue(B.de)+' au '+cpbDateLongue(B.a)+'</em></div></header>'
     +'<div class="cpb-id"><div><span>Établi pour</span><b>'+esc(CPB.nom||'—')+'</b>'+(mail?'<em>'+esc(mail)+'</em>':'')+'</div>'
       +'<div><span>Établi le</span><b>'+cpbDateLongue(todayISO())+'</b><em>Montants en dollars US · équivalent en euros au taux de 1 € = '+String(CPB.taux).replace('.',',')+' $</em></div></div>'
