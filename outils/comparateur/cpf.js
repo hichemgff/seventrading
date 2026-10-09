@@ -10,8 +10,8 @@
    outils/comparateur/injecte.py depuis firmes.json).
    Lecture : tout compte connecté. Écriture : l'admin seul (règles Firestore). */
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
-  tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},ouv:'',cmp:false,sel:[],modal:false,diff:false,
-  guide:'',gPlan:{},gFin:{},menu:'',q:''};
+  tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},sel:[],modal:false,diff:false,
+  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom'};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
 function cpfFirmes(tout){
@@ -210,7 +210,8 @@ function cpfTrier(L,onglet){
     activation:function(o){return Number(o.l.activation)||0},
     coh:function(o){var c=cpfCohCat(o.l.coherence);return c==='aucune'?0:c==='souple'?1:2},
     dd:function(o){return o.l.dd||0}, split:function(o){return cpfSplitNum(o.l.split)},
-    news:function(o){return cpfNewsCat(o.l.news)==='ok'?0:1}
+    news:function(o){return cpfNewsCat(o.l.news)==='ok'?0:1},
+    ratio:function(o){var r=cpxRatio(o.l);return r==null?1e9:r}
   }[t.k]||function(o){return 0};
   return L.slice().sort(function(a,b){
     var x=cle(a),y=cle(b);
@@ -266,29 +267,34 @@ function cpfActHTML(a){
 }
 function cpfPastille(t,cls){return '<span class="cpf-pill '+(cls||'')+'">'+esc(t)+'</span>'}
 
-/* ─── La vue ─── */
+/* ─── La vue ───
+   Le comparateur Minotor : un bandeau (« À la une »), des raccourcis par intention,
+   une barre collante (phase, taille, recherche, tri, Affiner, cartes / liste),
+   les filtres actifs en pastilles, puis les offres en cartes (ou en liste compacte).
+   Le détail d'une offre et les filtres complets s'ouvrent dans un panneau latéral. */
 function renderComparateur(){
   var host=document.getElementById('cpf-host'); if(!host)return;
   cpfCharger();
   if(typeof cpfCompter==='function')cpfCompter('vue','comparateur');
-  if(cpf.vue!=='liste')cpfPortail('');
-  if(cpf.vue==='guide'&&cpfFirme(cpf.guide)){host.innerHTML=cpfGuideHTML(cpfFirme(cpf.guide));cpfGuideApres();return}
-  if(cpf.vue==='guides'){host.innerHTML=cpfTeteHTML()+cpfGuidesHTML();return}
+  if(cpf.vue==='guide'&&cpfFirme(cpf.guide)){cpfPortail('');host.innerHTML=cpfGuideHTML(cpfFirme(cpf.guide));cpfGuideApres();return}
+  if(cpf.vue==='guides'){cpfPortail('');host.innerHTML=cpfTeteHTML()+cpfGuidesHTML();return}
   host.innerHTML=cpfTeteHTML()+cpfListeHTML();
-  cpfPortail(cpf.modal&&cpf.vue==='liste'?cpfModalHTML():'');
+  cpfPortail(cpf.modal?cpfModalHTML():cpf.fiche?cpfFicheHTML():cpf.aff?cpfAffinerHTML():'');
 }
-/* La fenêtre de comparaison vit au niveau du body : dans la vue, elle passerait
-   sous la barre latérale et la barre du haut. */
+/* Les fenêtres vivent au niveau du body : dans la vue, elles passeraient sous la barre
+   latérale et la barre du haut. Le défilement d'un panneau survit à un nouveau rendu. */
 function cpfPortail(html){
   var el=document.getElementById('cpf-portail');
   if(!el){if(!html)return;el=document.createElement('div');el.id='cpf-portail';el.className='cpf-zone';el.setAttribute('data-casse','non');document.body.appendChild(el)}
+  var g=el.querySelector('[data-garde]'), y=g?g.scrollTop:0, cle=g?g.getAttribute('data-garde'):'';
   el.innerHTML=html;
+  var n=el.querySelector('[data-garde]'); if(n&&n.getAttribute('data-garde')===cle)n.scrollTop=y;
   document.documentElement.classList.toggle('cpf-bloque',!!html);
 }
 function cpfAller(vue,id){
-  cpf.vue=vue; if(id!=null)cpf.guide=id; cpf.menu='';
+  cpf.vue=vue; if(id!=null)cpf.guide=id; cpf.triPop=false; cpf.fiche=''; cpf.aff=false;
   if(vue==='guide'&&typeof cpfCompter==='function')cpfCompter('guide',cpf.guide);
-  if(vue!=='liste'){cpf.cmp=false;cpf.modal=false}
+  if(vue!=='liste')cpf.modal=false;
   renderComparateur(); window.scrollTo(0,0);
 }
 function cpfBandeau(){
@@ -315,196 +321,284 @@ function cpfTeteHTML(){
   +'</div>';
 }
 
+/* Petits outils de la vue */
+var CPX_IC={
+  budget:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  notes:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  sanscons:'<path d="M4 12h16M4 12l4-4M4 12l4 4"/><path d="M20 6v12"/>',
+  debutant:'<path d="M12 21V11M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/>',
+  filtre:'<path d="M4 6h16M7 12h10M10 18h4"/>', tri:'<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+  grille:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  liste:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function cpxIc(k,cls){return '<svg class="cpx-ic '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CPX_IC[k]||'')+'</svg>'}
+function cpxRe(){cpf.nb=24;renderComparateur()}
+function cpxRemise(l){var p=cpfPrix(l);return cpfPromoActive(l)&&l.prix&&p!=null?Math.round((1-p/l.prix)*100):0}
+function cpxRatio(l){return l.dd&&l.objectif?l.objectif/l.dd:null}
+function cpxNb(n){return (Math.round(n*10)/10).toLocaleString('fr-FR')}
+/* La lecture Minotor d'une offre : l'objectif rapporté au drawdown, et ce que coûte 1 000 $ de drawdown. */
+function cpxLectureHTML(o,grand){
+  var l=o.l, r=cpxRatio(l), cout=l.dd&&o.total!=null?o.total/l.dd*1000:null;
+  if(!r&&cout==null)return '';
+  var niv=r==null?'':r<=1.25?'facile':r<=1.6?'moyen':'dur', w=r==null?0:Math.max(8,Math.min(100,(r-.5)/2.5*100));
+  return '<div class="cpx-lec'+(grand?' grand':'')+'">'
+    +(r!=null?'<div class="cpx-lec-r"><span>Objectif <b>'+cpxNb(r)+'×</b> le drawdown</span><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i></div>':'')
+    +(cout!=null?'<div class="cpx-lec-c"><b>'+cpfUSD(cout,cout<100?2:0)+'</b> pour 1 000 $ de drawdown</div>':'')
+  +'</div>';
+}
+
 function cpfListeHTML(){
   var on=cpf.onglet, base=cpfOffres(on), L=cpfTrier(cpfFiltrer(base,on),on);
-  var tris=on==='fin'
-    ?[['firme','Propfirm'],['taille','Taille'],['coh','Cohérence'],['dd','Drawdown'],['split','Profit split'],['news','News']]
-    :[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Propfirm'],['activation','Activation']];
-  var t=cpf.tri[on], nbF=cpfNbFiltres();
-  var h='<div class="cpf" data-casse="non">'
-    +'<div class="cpf-panneau"><div class="cpf-bar">'
-      +'<div class="cpf-tabs" role="tablist" aria-label="Phase">'
-        +'<button type="button" role="tab" class="'+(on==='eval'?'on':'')+'" aria-selected="'+(on==='eval')+'" onclick="cpfOnglet(\'eval\')">Éval</button>'
-        +'<button type="button" role="tab" class="'+(on==='fin'?'on':'')+'" aria-selected="'+(on==='fin')+'" onclick="cpfOnglet(\'fin\')">Financé</button>'
-      +'</div>'
-      +'<div class="cpf-count"><b>'+L.length+'</b><span>/ '+base.length+' comptes</span></div>'
-      +(on==='eval'?'<button type="button" class="cpf-btn '+(cpf.cmp?'gold':'dark')+'" onclick="cpfModeComparer()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3"/></svg>'+(cpf.cmp?'Quitter la comparaison':'Comparer')+'</button>':'')
-      +'<button type="button" class="cpf-btn ghost" onclick="cpfReset()"'+(nbF?'':' disabled')+'>Réinitialiser</button>'
-      +'<label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
-      +'<div class="cpf-sort"><span>Trier par</span>'+tris.map(function(x){
-        return '<button type="button" class="'+(t.k===x[0]?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+x[1]+(t.k===x[0]?'<i>'+(t.s>0?'▲':'▼')+'</i>':'')+'</button>';
-      }).join('')+'</div>'
+  var nb=Math.min(L.length,cpf.nb||24), liste=cpf.vueL==='liste';
+  return '<div class="cpx" data-casse="non">'
+    +cpxHeroHTML(on,base)
+    +(on==='eval'?cpxIntentsHTML(base):'')
+    +cpxBarHTML(on,base,L)
+    +cpxActifsHTML(on,L)
+    +(L.length
+      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o){return cpxLigne(o,on)}).join('')+'</div>'
+        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o){return cpxCarte(o,on)}).join('')+'</div>')
+       +(nb<L.length?'<div class="cpx-plus"><button type="button" onclick="cpf.nb=(cpf.nb||24)+24;renderComparateur()">Afficher '+Math.min(24,L.length-nb)+' comptes de plus<i>'+nb+' / '+L.length+'</i></button></div>':'')
+      :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
+    +(L.length?'<p class="cpf-pied">Prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
+    +(cpf.sel.length?cpfSelBarHTML():'')
+  +'</div>';
+}
+/* Le bandeau : le titre et, en évaluation, trois offres à la une ; en financé, trois repères. */
+function cpxHeroHTML(on,base){
+  var nF=cpfFirmes().length, cote='';
+  if(on==='eval'){
+    var px=base.filter(function(o){return o.total!=null});
+    var cher=px.slice().sort(function(a,b){return a.total-b.total})[0];
+    var rem=px.slice().sort(function(a,b){return cpxRemise(b.l)-cpxRemise(a.l)||a.total-b.total})[0];
+    var note=px.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfNote(b)-cpfNote(a)||a.total-b.total})[0];
+    var une=function(o,lib,val){if(!o)return '';
+      return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l">'+lib+'</span>'
+        +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
+    cote='<div class="cpx-une">'
+      +une(cher,'Le moins cher',cpfUSD(cher&&cher.total,2))
+      +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %'):'')
+      +une(note,'Le mieux noté',note?(cpfNote(note)+'<small>/10</small>'):'')
+    +'</div>';
+  }else{
+    var n=function(t){return base.filter(t).length};
+    var tuile=function(v,l){return '<div class="cpx-une-c stat"><strong>'+v+'</strong><span class="cpx-une-l">'+l+'</span></div>'};
+    cote='<div class="cpx-une">'
+      +tuile(n(function(o){return cpfSplitNum(o.l.split)>=90}),'comptes à 90 % de profit split ou plus')
+      +tuile(n(function(o){return cpfCohCat(o.l.coherence)==='aucune'}),'sans règle de cohérence')
+      +tuile(n(function(o){return cpfNewsCat(o.l.news)==='ok'}),'où les news sont autorisées')
+    +'</div>';
+  }
+  return '<div class="cpx-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor</span>'
+    +'<h1>'+(on==='fin'?'Ce qui t’attend une fois <em>financé</em>.':'Trouve le compte qui te <em>ressemble</em>.')+'</h1>'
+    +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms, lus et mis à plat par Minotor.</p></div>'+cote+'</div>';
+}
+/* Les raccourcis : ce que le trader cherche, pas des filtres. */
+var CPX_INTENTS={budget:['Petit budget','Tout compris sous 100 $'],notes:['Les mieux notés','Note Minotor de 8/10 et plus'],
+  sanscons:['Sans constance','Aucune règle de régularité'],debutant:['Pour débuter','EOD, sans constance ni activation']};
+function cpxIntentsHTML(base){
+  var bp=cpfFiltrer(base,'eval','preset');
+  return '<div class="cpx-int">'+CPF_PRESETS.map(function(p){
+    var t=CPX_INTENTS[p.k]||[p.l,''], n=bp.filter(p.t).length, on=cpf.preset===p.k;
+    return '<button type="button" class="cpx-int-c'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cpfPreset(\''+p.k+'\')">'+cpxIc(p.k)
+      +'<span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></span><i>'+n+'</i></button>';
+  }).join('')+'</div>';
+}
+var CPX_TRIS={eval:[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
+  fin:[['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
+function cpxBarHTML(on,base,L){
+  var f=cpf.f[on]||{}, ta=f.tailles||[], t=cpf.tri[on], tri=CPX_TRIS[on], tl=(tri.find(function(x){return x[0]===t.k})||tri[0])[1];
+  var tailles=CPF_TAILLES.filter(function(x){return base.some(function(o){return o.l.t===x})});
+  var nAff=0;cpfDefs(on).forEach(function(d){var v=f[d.k];if(Array.isArray(v)?v.length:v)nAff++});if(on==='eval'&&parseFloat(cpf.prixMax)>0)nAff++;
+  return '<div class="cpx-bar">'
+    +'<div class="cpf-tabs cpx-seg" role="tablist" aria-label="Phase">'
+      +'<button type="button" role="tab" class="'+(on==='eval'?'on':'')+'" aria-selected="'+(on==='eval')+'" onclick="cpfOnglet(\'eval\')">Évaluation</button>'
+      +'<button type="button" role="tab" class="'+(on==='fin'?'on':'')+'" aria-selected="'+(on==='fin')+'" onclick="cpfOnglet(\'fin\')">Financé</button></div>'
+    +'<div class="cpx-tailles" role="group" aria-label="Taille du compte">'
+      +'<button type="button" class="'+(ta.length?'':'on')+'" onclick="cpxTaille(0)">Toutes</button>'
+      +tailles.map(function(x){var o=ta.some(function(y){return +y===x});return '<button type="button" class="'+(o?'on':'')+'" onclick="cpxTaille('+x+')">'+cpfK(x)+'</button>'}).join('')
     +'</div>'
-    +cpfFiltresHTML(on,base)
-    +'<div class="cpf-table cpf-'+on+(cpf.cmp?' cmp':'')+'" role="table" aria-label="Comptes '+(on==='fin'?'financés':"d'évaluation")+'">'
-      +cpfEnteteHTML(on)
-      +(L.length?L.map(function(o){return on==='fin'?cpfLigneFin(o):cpfLigneEval(o)}).join('')
-        :'<div class="cpf-vide">Aucun compte ne correspond à ces filtres.<button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
-    +'</div></div>'
-    +(L.length?'<p class="cpf-pied">'+L.length+' compte'+(L.length>1?'s':'')+' · prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
-    +(cpf.cmp?cpfSelBarHTML():'')
+    +'<label class="cpf-search cpx-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Une firme, une formule…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
+    +'<div class="cpx-tri'+(cpf.triPop?' open':'')+'"><button type="button" class="cpx-b" aria-expanded="'+!!cpf.triPop+'" onclick="cpxTriPop(event)">'+cpxIc('tri')+'<span>'+esc(tl)+'</span><i>'+(t.s>0?'↑':'↓')+'</i></button>'
+      +(cpf.triPop?'<div class="cpx-pop" role="menu" onclick="event.stopPropagation()">'+tri.map(function(x){
+        var s=t.k===x[0];return '<button type="button" role="menuitem" class="'+(s?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+esc(x[1])+(s?'<i>'+(t.s>0?'croissant':'décroissant')+'</i>':'')+'</button>'}).join('')+'</div>':'')
+    +'</div>'
+    +'<button type="button" class="cpx-b'+(nAff?' on':'')+'" onclick="cpxAffiner(true)">'+cpxIc('filtre')+'<span>Affiner</span>'+(nAff?'<i class="n">'+nAff+'</i>':'')+'</button>'
+    +'<div class="cpx-vues" role="group" aria-label="Affichage">'
+      +'<button type="button" class="'+(cpf.vueL!=='liste'?'on':'')+'" aria-pressed="'+(cpf.vueL!=='liste')+'" onclick="cpf.vueL=\'cartes\';renderComparateur()" data-tip="Cartes">'+cpxIc('grille')+'</button>'
+      +'<button type="button" class="'+(cpf.vueL==='liste'?'on':'')+'" aria-pressed="'+(cpf.vueL==='liste')+'" onclick="cpf.vueL=\'liste\';renderComparateur()" data-tip="Liste">'+cpxIc('liste')+'</button></div>'
   +'</div>';
-  return h;
 }
-function cpfNbFiltres(){
-  var n=0, f=cpf.f[cpf.onglet]||{};
-  Object.keys(f).forEach(function(k){var v=f[k];if(Array.isArray(v)?v.length:v)n++});
-  if(cpf.onglet==='eval'&&(cpf.preset||parseFloat(cpf.prixMax)>0))n++;
-  if(cpf.q.trim())n++;
-  return n;
-}
-function cpfFiltresHTML(on,base){
-  var defs=cpfDefs(on), f=cpf.f[on]||{};
-  var h='<div class="cpf-filters">';
-  if(on==='eval'){
-    var bp=cpfFiltrer(base,on,'preset');
-    h+='<div class="cpf-presets">'+CPF_PRESETS.map(function(p){
-      var n=bp.filter(p.t).length;
-      return '<button type="button" class="cpf-chip'+(cpf.preset===p.k?' on':'')+'" onclick="cpfPreset(\''+p.k+'\')">'+esc(p.l)+'<i>'+n+'</i></button>';
-    }).join('')+'</div>';
-  }
-  h+='<div class="cpf-fmenus">';
-  defs.forEach(function(d){
-    var val=f[d.k], nb=d.multi?(val||[]).length:(val?1:0);
-    var open=cpf.menu===d.k;
-    h+='<div class="cpf-fm'+(open?' open':'')+'">'
-      +'<button type="button" class="cpf-fm-b'+(nb?' on':'')+'" aria-expanded="'+open+'" onclick="cpfMenu(\''+d.k+'\',event)">'+esc(d.l)+(nb?'<i>'+(d.multi?nb:'1')+'</i>':'')+'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
-    if(open){
-      var bs=cpfFiltrer(base,on,d.k);
-      h+='<div class="cpf-pop" role="dialog" aria-label="'+esc(d.l)+'" onclick="event.stopPropagation()">';
-      if(!d.multi)h+=cpfOpt(d,'',(val?'':'on'),'Tout',bs.length);
-      d.o.forEach(function(o){
-        var n=bs.filter(function(x){var v=d.v(x);return Array.isArray(v)?v.indexOf(o[0])>=0:String(v)===String(o[0])}).length;
-        if(d.taille&&!n&&!(val||[]).some(function(x){return String(x)===String(o[0])}))return;
-        var sel=d.multi?(val||[]).some(function(x){return String(x)===String(o[0])}):String(val)===String(o[0]);
-        h+=cpfOpt(d,o[0],sel?'on':'',o[1],n,o[2]);
-      });
-      h+='</div>';
-    }
-    h+='</div>';
+/* Les filtres actifs, chacun retirable d'un clic. */
+function cpxActifsHTML(on,L){
+  var f=cpf.f[on]||{}, P=[];
+  cpfDefs(on).forEach(function(d){
+    var v=f[d.k]; if(!(Array.isArray(v)?v.length:v))return;
+    (Array.isArray(v)?v:[v]).forEach(function(x){
+      var o=d.o.find(function(y){return String(y[0])===String(x)});
+      P.push('<button type="button" class="cpx-act" onclick="cpfFiltre(\''+d.k+'\',\''+cpfJs(x)+'\')"><span>'+esc(d.l)+'</span>'+esc(o?o[1]:x)+'<i aria-hidden="true">×</i></button>');
+    });
   });
-  if(on==='eval'){
-    h+='<label class="cpf-pmax'+(parseFloat(cpf.prixMax)>0?' on':'')+'"><span>Prix max</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="$" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label>';
+  if(on==='eval'&&cpf.preset){var p=CPX_INTENTS[cpf.preset];P.unshift('<button type="button" class="cpx-act or" onclick="cpfPreset(\''+cpf.preset+'\')">'+esc(p?p[0]:cpf.preset)+'<i aria-hidden="true">×</i></button>')}
+  if(on==='eval'&&parseFloat(cpf.prixMax)>0)P.push('<button type="button" class="cpx-act" onclick="cpfPrixMax(\'\')"><span>Prix max</span>'+cpfUSD(+cpf.prixMax)+'<i aria-hidden="true">×</i></button>');
+  if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
+  var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
+  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · par '+esc(tl.toLowerCase())+'</small></span>'
+    +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
+}
+
+/* ─── Une offre en carte ─── */
+function cpxCarte(o,on){
+  var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
+  var h='<div class="cpx-c'+(idx>=0?' sel':'')+'" role="listitem"><div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
+    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
+      +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
+  if(on==='fin'){
+    var coh=cpfCohCat(l.coherence), nw=cpfNewsCat(l.news);
+    h+='<div class="cpx-c-p"><span class="cpx-t">'+cpfK(l.t)+'</span><div class="cpx-px"><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div></div>'
+      +'<div class="cpx-c-s"><div><span>Drawdown</span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></div>'
+        +'<div><span>Cohérence</span><b class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</b></div>'
+        +'<div><span>News</span><b class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</b></div></div>'
+      +'<p class="cpx-c-f">'+cpxIc('fleche','mini')+esc(l.frequence||'Fréquence non renseignée')+'</p>'
+    +'</div><div class="cpx-c-a">'+(l.cap?'<span class="cpx-cap">'+esc(l.cap)+'</span>':'<span></span>')
+      +'<button type="button" class="cpx-lien" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">Le guide '+cpxIc('fleche')+'</button></div></div>';
+    return h;
   }
-  h+='</div></div>';
+  var px=cpfPrix(l), rem=cpxRemise(l), act=Number(l.activation)>0;
+  h+='<div class="cpx-c-p"><span class="cpx-t">'+cpfK(l.t)+'</span><div class="cpx-px"><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
+      +(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')+'</div></div>'
+    +'<div class="cpx-c-s"><div><span>Objectif</span><b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></div>'
+      +'<div><span>Drawdown</span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></div>'
+      +'<div><span>Activation</span><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></div></div>'
+    +cpxLectureHTML(o)
+  +'</div><div class="cpx-c-a">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)
+    +'<button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>Comparé':cpxIc('plus')+'Comparer')+'</button></div></div>';
   return h;
 }
-function cpfOpt(d,v,cls,lab,n,firme){
-  var js='cpfFiltre(\''+d.k+'\',\''+cpfJs(v)+'\')';
-  return '<button type="button" class="cpf-opt '+cls+(n?'':' zero')+'" onclick="'+js+'">'
-    +(d.multi?'<span class="cpf-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span>':'<span class="cpf-radio" aria-hidden="true"></span>')
-    +(firme?cpfLogo(firme,'xs'):d.taille?'<i class="cpf-dot '+cpfTailleCls(+v)+'"></i>':'')
-    +'<span class="cpf-opt-l">'+esc(lab)+'</span><i class="cpf-opt-n">'+n+'</i></button>';
+/* ─── Une offre en ligne (vue liste) ─── */
+function cpxLigneTete(on){
+  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
+    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
 }
-function cpfEnteteHTML(on){
-  if(on==='fin')return '<div class="cpf-tr cpf-th" role="row"><span></span><span>Propfirm</span><span>Taille</span><span>Cohérence</span><span>Drawdown financé</span><span>Profit split</span><span>Payout cap</span><span>Fréquence</span><span>News</span></div>';
-  return '<div class="cpf-tr cpf-th" role="row"><span></span><span>Propfirm</span><span>Taille</span><span>Prix</span><span>Code promo</span><span>Activation</span><span>Plateforme</span><span>Drawdown</span><span>Objectif</span><span>Note</span></div>';
+function cpxLigne(o,on){
+  var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id);
+  var nom='<span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
+  var dd='<span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
+  var ouvre=' tabindex="0" role="listitem" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
+  if(on==='fin'){var coh=cpfCohCat(l.coherence),nw=cpfNewsCat(l.news);
+    return '<div class="cpx-l"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span><span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b></span>'+dd
+      +'<span class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</span><span class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</span><span class="cpx-l-go">'+cpxIc('fleche')+'</span></div>'}
+  var r=cpxRatio(l), rem=cpxRemise(l);
+  return '<div class="cpx-l'+(idx>=0?' sel':'')+'"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span>'
+    +'<span class="cpx-l-p"><b>'+(o.total!=null?cpfUSD(cpfPrix(l),2):'—')+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</span>'
+    +'<span>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</span>'+dd
+    +'<span>'+(r?cpxNb(r)+'×':'—')+'</span><span>'+cpfAnneau(cpfNote(o))+'</span>'
+    +'<span><button type="button" class="cpx-cmp mini'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" aria-label="Comparer" onclick="event.stopPropagation();cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>':cpxIc('plus'))+'</button></span></div>';
 }
-function cpfCelFirme(o){
-  return '<div class="cpf-c-firm" data-l="">'+cpfLogo(o.f)
-    +'<span><button type="button" class="cpf-nom" onclick="event.stopPropagation();cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')" data-tip="Voir le guide '+esc(o.f.nom)+'">'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</button>'
-    +'<small><span>'+esc(o.f.nom)+'</span>'+cpfDrapeau(o.f.pays)+(o.f.annee?'<span>'+o.f.annee+'</span>':'')+'</small></span></div>';
-}
-function cpfCelTaille(t){return '<div class="cpf-c-t" data-l="Taille"><i class="cpf-dot '+cpfTailleCls(t)+'"></i>'+cpfK(t)+'</div>'}
-function cpfTete(o){
-  var idx=cpf.sel.indexOf(o.id);
-  if(cpf.cmp)return '<span class="cpf-pick'+(idx>=0?' on':'')+'" aria-hidden="true">'+(idx>=0?'ABCD'[idx]:'')+'</span>';
-  return '<span class="cpf-chev'+(cpf.ouv===o.id?' on':'')+'" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span>';
-}
-function cpfLigneEval(o){
-  var l=o.l, ouv=cpf.ouv===o.id&&!cpf.cmp, sel=cpf.sel.indexOf(o.id)>=0;
-  var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+(sel?' sel':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
-    +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
-    +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Prix">'+cpfPrixHTML(l)+'</div>'
-    +'<div data-l="Code promo">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+'</div>'
-    +'<div data-l="Activation">'+cpfActHTML(l.activation)+'</div>'
-    +'<div data-l="Plateforme">'+cpfPlatLogos(l.plateformes)+'</div>'
-    +'<div data-l="Drawdown">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Objectif" class="cpf-num">'+(l.objectif!=null?cpfUSD(l.objectif):'<span class="cpf-mu">—</span>')+'</div>'
-    +'<div data-l="Note">'+cpfAnneau(cpfNote(o))+'</div>'
-  +'</div>';
-  if(ouv){
-    var c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
-    h+='<div class="cpf-det" role="row"><div class="cpf-det-g">'
-      +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')
-      +cpfKV('Sizing',l.sizing||'—')
-      +cpfKV('Constance',c)
-      +cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
-      +cpfKV('Scalping',o.f.scalping||'—')
-      +cpfKV('Max comptes',o.f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))
-      +cpfKV('Licence fournie',l.licence||'—')
-      +cpfKV('Bonds',l.bonds?'Autorisés':'Non')
-      +cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
-      +(cpfPromoActive(l)&&l.remise?cpfKV('Promo',l.remise+(l.fin?' · jusqu’au '+l.fin:'')+(l.code?'':' · '+cpfSansCode(l).toLowerCase())):'')
-    +'</div><div class="cpf-det-a">'
-      +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button>'
-      +(cpfUrl(o.f.lien||o.f.site)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(o.f.lien||o.f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(o.f.id)+'\')">Site officiel ↗</a>':'')
-    +'</div></div>';
+
+/* ─── La fiche d'une offre (panneau latéral) ─── */
+function cpxFiche(id){cpf.fiche=id;cpf.aff=false;cpf.triPop=false;renderComparateur()}
+function cpxFermer(){cpf.fiche='';cpf.aff=false;renderComparateur()}
+function cpfFicheHTML(){
+  var o=cpfOffres(cpf.onglet).find(function(x){return x.id===cpf.fiche}); if(!o)return '';
+  var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id), lien=cpfUrl(f.lien||f.site), corps='';
+  if(cpf.onglet==='fin'){
+    corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div>'
+      +'<div class="cpx-kvs">'+cpfKV('Profit split',l.split||'—')+cpfKV('Drawdown financé',(l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
+      +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')+cpfKV('Sizing',l.sizing||'—')
+      +cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('Fréquence',l.frequence||'—')+cpfKV('News',l.news||'—')+'</div>';
+  }else{
+    var px=cpfPrix(l), rem=cpxRemise(l), c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
+    corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
+        +(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')
+        +'<div class="cpx-dr-code">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+(cpfPromoActive(l)&&l.fin?'<small>jusqu’au '+esc(l.fin)+'</small>':'')+'</div></div>'
+      +'<h4>La lecture Minotor</h4>'+cpxLectureHTML(o,true)
+      +(l.jours!=null?'<p class="cpx-dr-n">Validable en <b>'+l.jours+' jour'+(l.jours>1?'s':'')+'</b> de trading au plus tôt.</p>':'')
+      +'<h4>Les règles</h4><div class="cpx-kvs">'
+        +cpfKV('Objectif',l.objectif!=null?cpfUSD(l.objectif):'—')+cpfKV('Drawdown',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
+        +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')+cpfKV('Constance',c)+cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
+        +cpfKV('Sizing',l.sizing||'—')+cpfKV('Scalping',f.scalping||'—')+cpfKV('Bonds',l.bonds?'Autorisés':'Non')+'</div>'
+      +'<h4>Le compte</h4><div class="cpx-kvs">'
+        +cpfKV('Activation',Number(l.activation)>0?cpfUSD(l.activation):'Gratuite')+cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
+        +cpfKV('Plateformes',(l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—')+cpfKV('Licence fournie',l.licence||'—')
+        +cpfKV('Max comptes',f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))+'</div>';
   }
-  return h;
-}
-function cpfLigneFin(o){
-  var l=o.l, ouv=cpf.ouv===o.id;
-  var coh=cpfCohCat(l.coherence), sp=cpfSplitCat(l.split), nw=cpfNewsCat(l.news);
-  var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'){cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
-    +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
-    +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Cohérence">'+cpfPastille(cpfCohCourt(l.coherence),coh==='aucune'?'ok':coh==='stricte'?'bad':'warn').replace('<span ','<span data-tip="'+esc(l.coherence||'')+'" ')+'</div>'
-    +'<div data-l="Drawdown financé">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Profit split">'+cpfPastille(cpfSplitPastille(l.split),sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span data-tip="'+esc(l.split)+'" ')+'</div>'
-    +'<div data-l="Payout cap" class="cpf-txt">'+esc(l.cap||'—')+'</div>'
-    +'<div data-l="Fréquence" class="cpf-txt"><svg class="cpf-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/></svg>'+esc(l.frequence||'—')+'</div>'
-    +'<div data-l="News">'+cpfPastille((nw==='ok'?'✓ ':'⦸ ')+(nw==='ok'?'Autorisées':'Restreintes'),nw==='ok'?'ok':'bad').replace('<span ','<span data-tip="'+esc(l.news)+'" ')+'</div>'
-  +'</div>';
-  if(ouv){
-    h+='<div class="cpf-det" role="row"><div class="cpf-det-g">'
-      +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')
-      +cpfKV('Sizing différent',l.sizing||'—')+cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')
-      +cpfKV('Profit split',l.split||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('News',l.news||'—')
-    +'</div><div class="cpf-det-a"><button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button></div></div>';
-  }
-  return h;
+  return '<div class="cpx-ov" onclick="if(event.target===this)cpxFermer()"><aside class="cpx-dr" role="dialog" aria-modal="true" aria-label="'+esc(o.p.nom+' '+cpfK(l.t))+'">'
+    +'<div class="cpx-dr-h">'+cpfLogo(f,'md')+'<span><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small><b>'+esc(o.p.nom)+'</b></span>'
+      +(cpf.onglet==='eval'?cpfAnneau(cpfNote(o)):'')+'<button type="button" class="cpf-x" onclick="cpxFermer()" aria-label="Fermer">×</button></div>'
+    +'<div class="cpx-dr-b" data-garde="fiche">'+corps+'</div>'
+    +'<div class="cpx-dr-f">'
+      +(cpf.onglet==='eval'?'<button type="button" class="cpf-btn '+(idx>=0?'gold':'dark')+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'Retirer de la comparaison':'Ajouter à la comparaison')+'</button>':'')
+      +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">Le guide '+esc(f.nom)+'</button>'
+      +(lien?'<a class="cpf-btn ghost" href="'+esc(lien)+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Site officiel ↗</a>':'')
+    +'</div></aside></div>';
 }
 function cpfKV(k,v,cls){return '<div class="cpf-kv '+(cls||'')+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'}
 
+/* ─── Affiner : tous les filtres, en pastilles, avec le nombre de comptes de chacune ─── */
+function cpxAffiner(v){cpf.aff=v;cpf.fiche='';cpf.triPop=false;renderComparateur()}
+function cpfAffinerHTML(){
+  var on=cpf.onglet, base=cpfOffres(on), f=cpf.f[on]||{}, L=cpfFiltrer(base,on);
+  var groupes=cpfDefs(on).map(function(d){
+    var val=f[d.k], bs=cpfFiltrer(base,on,d.k);
+    return '<div class="cpx-gr"><h4>'+esc(d.l)+(d.multi?'<small>plusieurs choix</small>':'')+'</h4><div class="cpx-chips">'+d.o.map(function(o){
+      var n=bs.filter(function(x){var v=d.v(x);return Array.isArray(v)?v.indexOf(o[0])>=0:String(v)===String(o[0])}).length;
+      var sel=d.multi?(val||[]).some(function(x){return String(x)===String(o[0])}):String(val)===String(o[0]);
+      if(!n&&!sel&&(d.taille||d.firme))return '';
+      return '<button type="button" class="cpx-ch'+(sel?' on':'')+(n?'':' zero')+'" aria-pressed="'+sel+'" onclick="cpfFiltre(\''+d.k+'\',\''+cpfJs(o[0])+'\')">'
+        +(d.firme?cpfLogo(o[2],'xs'):'')+esc(o[1])+'<i>'+n+'</i></button>';
+    }).join('')+'</div></div>';
+  }).join('');
+  if(on==='eval')groupes='<div class="cpx-gr"><h4>Budget maximum<small>tout compris</small></h4><label class="cpx-pmax"><span>$</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="150" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label></div>'+groupes;
+  return '<div class="cpx-ov" onclick="if(event.target===this)cpxAffiner(false)"><aside class="cpx-dr cpx-aff" role="dialog" aria-modal="true" aria-label="Affiner">'
+    +'<div class="cpx-dr-h"><span><small>'+(on==='fin'?'Comptes financés':'Comptes d’évaluation')+'</small><b>Affiner</b></span><button type="button" class="cpf-x" onclick="cpxAffiner(false)" aria-label="Fermer">×</button></div>'
+    +'<div class="cpx-dr-b" data-garde="affiner">'+groupes+'</div>'
+    +'<div class="cpx-dr-f"><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout effacer</button><button type="button" class="cpf-btn gold" onclick="cpxAffiner(false)">Voir '+L.length+' compte'+(L.length>1?'s':'')+'</button></div>'
+  +'</aside></div>';
+}
+
 /* ─── Actions ─── */
-function cpfOnglet(o){cpf.onglet=o;cpf.ouv='';cpf.menu='';if(o==='fin'){cpf.cmp=false;cpf.modal=false}renderComparateur()}
-function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split')?-1:1}renderComparateur()}
-function cpfMenu(k,e){if(e)e.stopPropagation();cpf.menu=cpf.menu===k?'':k;renderComparateur()}
+function cpfOnglet(o){cpf.onglet=o;cpf.triPop=false;cpf.fiche='';if(o==='fin')cpf.modal=false;cpxRe()}
+function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split')?-1:1}cpf.triPop=false;cpxRe()}
+function cpxTriPop(e){if(e)e.stopPropagation();cpf.triPop=!cpf.triPop;renderComparateur()}
+function cpxTaille(t){
+  var f=cpf.f[cpf.onglet]=cpf.f[cpf.onglet]||{}, a=f.tailles||[];
+  f.tailles=!t||(a.length===1&&+a[0]===t)?[]:[t];
+  cpxRe();
+}
 function cpfFiltre(k,v){
   var on=cpf.onglet, f=cpf.f[on]=cpf.f[on]||{}, d=cpfDefs(on).find(function(x){return x.k===k});
   if(d.multi){
     var a=(f[k]||[]).slice(), i=a.findIndex(function(x){return String(x)===String(v)});
     if(i>=0)a.splice(i,1);else a.push(d.taille?+v:v);
     f[k]=a;
-  }else{f[k]=f[k]===v?'':v;cpf.menu=''}
-  cpf.ouv='';renderComparateur();
+  }else f[k]=f[k]===v?'':v;
+  cpxRe();
 }
-function cpfPreset(k){cpf.preset=cpf.preset===k?'':k;var p=CPF_PRESETS.find(function(x){return x.k===k});if(cpf.preset&&p)cpf.tri.eval={k:p.tri.k,s:p.tri.s};renderComparateur()}
-function cpfPrixMax(v){cpf.prixMax=String(v||'').replace(/[^\d.]/g,'');renderComparateur()}
+function cpfPreset(k){cpf.preset=cpf.preset===k?'':k;var p=CPF_PRESETS.find(function(x){return x.k===k});if(cpf.preset&&p)cpf.tri.eval={k:p.tri.k,s:p.tri.s};cpxRe()}
+function cpfPrixMax(v){cpf.prixMax=String(v||'').replace(/[^\d.]/g,'');cpxRe()}
 var cpfQT=0;
 function cpfChercher(v){cpf.q=v;clearTimeout(cpfQT);cpfQT=setTimeout(function(){
-  var a=document.activeElement, pos=a&&a.selectionStart;renderComparateur();
-  var i=document.querySelector('#cpf-host .cpf-search input');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
+  var a=document.activeElement, pos=a&&a.selectionStart;cpxRe();
+  var i=document.querySelector('#cpf-host .cpx-q input');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
 },180)}
-function cpfReset(){cpf.f[cpf.onglet]={};cpf.preset='';cpf.prixMax='';cpf.q='';cpf.menu='';renderComparateur()}
-function cpfClicLigne(id){
-  if(cpf.cmp){
-    var i=cpf.sel.indexOf(id);
-    if(i>=0)cpf.sel.splice(i,1);
-    else if(cpf.sel.length<4)cpf.sel.push(id);
-    else if(typeof sfToast==='function')sfToast('4 comptes maximum');
-  }else cpf.ouv=cpf.ouv===id?'':id;
+function cpfReset(){cpf.f[cpf.onglet]={};cpf.preset='';cpf.prixMax='';cpf.q='';cpf.triPop=false;cpxRe()}
+function cpxSel(id){
+  var i=cpf.sel.indexOf(id);
+  if(i>=0)cpf.sel.splice(i,1);
+  else if(cpf.sel.length<4)cpf.sel.push(id);
+  else if(typeof sfToast==='function')sfToast('4 comptes maximum');
   renderComparateur();
 }
-function cpfModeComparer(){cpf.cmp=!cpf.cmp;cpf.ouv='';if(!cpf.cmp){cpf.sel=[];cpf.modal=false}renderComparateur()}
 document.addEventListener('click',function(e){
-  if(cpf.menu&&!(e.target.closest&&e.target.closest('.cpf-fm'))){cpf.menu='';if(typeof currentView!=='undefined'&&currentView==='comparateur')renderComparateur()}
+  if(cpf.triPop&&!(e.target.closest&&e.target.closest('.cpx-tri'))){cpf.triPop=false;if(typeof currentView!=='undefined'&&currentView==='comparateur')renderComparateur()}
 });
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape'||typeof currentView==='undefined'||currentView!=='comparateur')return;
-  if(cpf.modal){cpf.modal=false;renderComparateur()}else if(cpf.menu){cpf.menu='';renderComparateur()}
+  if(cpf.modal){cpf.modal=false;renderComparateur()}
+  else if(cpf.fiche||cpf.aff){cpxFermer()}
+  else if(cpf.triPop){cpf.triPop=false;renderComparateur()}
 });
 
 /* ─── Comparer : jusqu'à 4 comptes, A B C D ─── */
@@ -517,8 +611,8 @@ function cpfSelBarHTML(){
   for(var i=0;i<4;i++){
     var o=S[i];
     slots+=o?'<div class="cpf-slot"><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'+cpfLogo(o.f,'sm')
-      +'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+'<strong>'+cpfUSD(o.total,2)+' · '+cpfK(o.l.t)+'</strong></span>'
-      +'<button type="button" class="cpf-x" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" aria-label="Retirer">×</button></div>'
+      +'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'<strong>'+cpfUSD(o.total,2)+'</strong></span>'
+      +'<button type="button" class="cpf-x" onclick="cpxSel(\''+cpfJs(o.id)+'\')" aria-label="Retirer">×</button></div>'
       :'<div class="cpf-slot vide"><b class="cpf-slot-l">'+'ABCD'[i]+'</b><span>'+(i<2?'Choisis un compte':'Optionnel')+'</span></div>';
   }
   var ecart='';
@@ -526,7 +620,7 @@ function cpfSelBarHTML(){
   return '<div class="cpf-selbar" role="region" aria-label="Comparaison">'+slots
     +'<div class="cpf-sel-a"><span>'+S.length+'/4 sélectionnés</span>'+ecart
     +'<button type="button" class="cpf-btn gold" onclick="cpfModal(true)"'+(S.length<2?' disabled':'')+'>Comparer →</button>'
-    +'<button type="button" class="cpf-x" onclick="cpfModeComparer()" aria-label="Quitter la comparaison">×</button></div></div>';
+    +'<button type="button" class="cpf-x" onclick="cpf.sel=[];cpf.modal=false;renderComparateur()" aria-label="Vider la comparaison">×</button></div></div>';
 }
 function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
 function cpfModalHTML(){

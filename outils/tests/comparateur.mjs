@@ -30,48 +30,75 @@ await p.evaluate(()=>{
 });
 await p.waitForTimeout(900);
 const info=async()=>p.evaluate(()=>({
-  lignes:document.querySelectorAll('#cpf-host .cpf-row').length,
-  compte:(document.querySelector('#cpf-host .cpf-count')||{}).textContent,
+  cartes:document.querySelectorAll('#cpf-host .cpx-c').length,
+  compte:(document.querySelector('#cpf-host .cpx-n b')||{}).textContent,
   debord:document.documentElement.scrollWidth>innerWidth
 }));
-console.log('éval :',JSON.stringify(await info()));
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+let I=await info();
+ok(I.cartes===24&&+I.compte>100&&!I.debord,'éval en cartes : '+JSON.stringify(I));
+ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-une-c').length===3&&document.querySelectorAll('#cpf-host .cpx-int-c').length===4),'à la une (3) et intentions (4)');
 await shot('1-eval');
-// Déplier une ligne
-await clic('#cpf-host .cpf-row >> nth=0'); await p.waitForTimeout(300);
-console.log('détail :',await p.evaluate(()=>[...document.querySelectorAll('#cpf-host .cpf-det .cpf-kv')].map(e=>e.textContent).slice(0,4).join(' | ')));
+// La fiche d'une offre
+await clic('#cpf-host .cpx-c-in >> nth=0'); await p.waitForTimeout(300);
+ok(await p.evaluate(()=>!!document.querySelector('#cpf-portail .cpx-dr .cpx-lec')&&document.querySelectorAll('#cpf-portail .cpx-kvs .cpf-kv').length>=10),'fiche : lecture Minotor et règles');
 await shot('2-detail');
-// Filtres : Drawdown → TRAIL, puis preset Budget
-await p.click('#cpf-host .cpf-fm-b:has-text("Drawdown")'); await p.waitForTimeout(250);
-await shot('3-menu');
-await p.click('#cpf-host .cpf-opt:has-text("Trailing")'); await p.waitForTimeout(250);
 await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-console.log('TRAIL :',JSON.stringify(await info()));
-await p.click('#cpf-host .cpf-chip:has-text("Budget")'); await p.waitForTimeout(250);
-console.log('TRAIL + budget :',JSON.stringify(await info()));
-await p.click('#cpf-host button:has-text("Réinitialiser")'); await p.waitForTimeout(250);
-// Mode comparer
-await p.click('#cpf-host .cpf-bar button:has-text("Comparer")'); await p.waitForTimeout(250);
-await clic('#cpf-host .cpf-row >> nth=0'); await clic('#cpf-host .cpf-row >> nth=2'); await clic('#cpf-host .cpf-row >> nth=5');
+ok(await p.evaluate(()=>!document.querySelector('#cpf-portail .cpx-dr')),'Échap ferme la fiche');
+// Affiner : Drawdown → Trailing, puis l'intention Petit budget, puis une taille
+await p.click('#cpf-host .cpx-b:has-text("Affiner")'); await p.waitForTimeout(250);
+await shot('3-menu');
+await p.click('#cpf-portail .cpx-gr:has(h4:has-text("Drawdown")) .cpx-ch:has-text("Trailing")'); await p.waitForTimeout(250);
+await p.click('#cpf-portail .cpx-dr-f .cpf-btn.gold'); await p.waitForTimeout(250);
+const tr=await info();
+await p.click('#cpf-host .cpx-int-c:has-text("Petit budget")'); await p.waitForTimeout(250);
+const bu=await info();
+await p.click('#cpf-host .cpx-tailles button:has-text("50K")'); await p.waitForTimeout(250);
+const ta=await info();
+ok(+tr.compte<+I.compte&&+bu.compte<=+tr.compte&&+ta.compte<=+bu.compte,'filtres : '+I.compte+' → trailing '+tr.compte+' → budget '+bu.compte+' → 50K '+ta.compte);
+ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-act').length===3),'trois filtres actifs en pastilles');
+await p.click('#cpf-host .cpx-eff'); await p.waitForTimeout(250);
+ok((await info()).compte===I.compte,'Tout effacer');
+// Tri : note décroissante
+await p.click('#cpf-host .cpx-tri .cpx-b'); await p.waitForTimeout(150);
+await p.click('#cpf-host .cpx-pop button:has-text("Note")'); await p.waitForTimeout(250);
+ok(await p.evaluate(()=>{const n=[...document.querySelectorAll('#cpf-host .cpx-c .cpf-ring b')].map(b=>+b.textContent.replace(',','.'));return n.length>3&&n.every((x,i)=>!i||x<=n[i-1])}),'tri par note décroissante');
+// Vue liste
+await p.click('#cpf-host .cpx-vues button >> nth=1'); await p.waitForTimeout(250);
+ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-l:not(.cpx-l-h)').length===24),'vue liste');
+await p.click('#cpf-host .cpx-vues button >> nth=0'); await p.waitForTimeout(250);
+await p.click('#cpf-host .cpx-tri .cpx-b'); await p.click('#cpf-host .cpx-pop button:has-text("Prix")'); await p.waitForTimeout(200);
+// Afficher plus
+await clic('#cpf-host .cpx-plus button'); await p.waitForTimeout(250);
+ok((await info()).cartes===48,'Afficher plus : 48 cartes');
+// Comparer : trois cartes, puis la fenêtre
+await clic('#cpf-host .cpx-c >> nth=0 >> .cpx-cmp'); await clic('#cpf-host .cpx-c >> nth=2 >> .cpx-cmp'); await clic('#cpf-host .cpx-c >> nth=5 >> .cpx-cmp');
 await p.waitForTimeout(300); await shot('4-selection');
 await p.click('#cpf-host .cpf-selbar button:has-text("Comparer")'); await p.waitForTimeout(400);
 console.log('comparaison :',await p.evaluate(()=>document.querySelectorAll('#cpf-portail .cpf-cmp tbody tr').length+' lignes, '+document.querySelectorAll('#cpf-portail .cpf-cmp thead th').length+' colonnes'));
 await shot('5-modal');
 await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-await p.click('#cpf-host .cpf-bar button:has-text("Quitter la comparaison")'); await p.waitForTimeout(200);
+await p.click('#cpf-host .cpf-selbar .cpf-sel-a .cpf-x'); await p.waitForTimeout(200);
 // Financé
-await p.click('#cpf-host .cpf-tabs button:has-text("Financé")'); await p.waitForTimeout(300);
-console.log('financé :',JSON.stringify(await info()));
+await p.click('#cpf-host .cpx-seg button:has-text("Financé")'); await p.waitForTimeout(300);
+const fi=await info();
+ok(fi.cartes>0&&!fi.debord,'financé : '+JSON.stringify(fi));
 await shot('6-finance');
-// Guide depuis le nom de la formule
-await p.click('#cpf-host .cpf-nom:has-text("QuickPay") >> nth=0').catch(async()=>{await p.evaluate(()=>cpfAller('guide','tradeday'))});
-await p.waitForTimeout(500);
-console.log('guide :',await p.evaluate(()=>document.querySelector('#cpf-host h1').textContent+' · '+document.querySelectorAll('#cpf-host .cpf-s').length+' sections · débord='+(document.documentElement.scrollWidth>innerWidth)));
+// Le guide depuis une carte financée
+await p.locator('#cpf-host .cpx-c >> nth=0 >> .cpx-lien').click(); await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-s').length===10&&!!document.querySelector('#cpf-host .cpx-ess')&&!/\?$/.test(document.querySelector('#cpf-host .cpx-s h2').textContent)&&!(document.documentElement.scrollWidth>innerWidth)),
+  'guide : '+await p.evaluate(()=>document.querySelector('#cpf-host h1').textContent+' · '+document.querySelectorAll('#cpf-host .cpx-s').length+' sections, titres sans question'));
 await shot('7-guide');
 await shot('8-guide-complet',true);
 await p.evaluate(()=>cpfAncre('finance')); await p.waitForTimeout(900);
 console.log('sommaire actif :',await p.evaluate(()=>(document.querySelector('#cpf-host .cpf-g-toc a.on')||{}).textContent));
 await p.evaluate(()=>cpfAller('guides')); await p.waitForTimeout(300);
 await shot('9-guides');
+const nG=await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-gc').length);
+await p.click('#cpf-host .cpx-gl-bar .cpx-ch:has-text("Promo en cours")'); await p.waitForTimeout(200);
+const nP=await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-gc').length);
+ok(nG>=10&&nP>0&&nP<=nG,'guides : '+nG+' cartes, '+nP+' avec une promo');
+await p.click('#cpf-host .cpx-gl-bar .cpx-ch:has-text("Toutes")'); await p.waitForTimeout(150);
 // Tous les guides se construisent sans erreur
 console.log('guides :',await p.evaluate(()=>cpfFirmes().map(f=>{try{cpfGuideHTML(f);return f.id+'✓'}catch(e){return f.id+'✗ '+e.message}}).join(' ')));
 // Chaque pays exclu a son drapeau

@@ -10672,6 +10672,358 @@ html.v2 .pf2-gam.liste select.jd-sel:is(#jd-sel,.jd-sel),html.v2 .pf2-gam.liste 
   font-size:12.5px!important;font-weight:500;color:var(--v-ink)!important;padding-left:14px!important;padding-right:118px!important;text-align:left}
 html.v2 .pf2-gam.liste em{position:absolute;right:36px;top:50%;transform:translateY(-50%);pointer-events:none;font-style:normal;
   font-family:var(--v-sans);font-size:11px;color:var(--v-mute)}
+/* ═══ LE COMPARATEUR MINOTOR — cartes, panneaux, bibliothèque des guides ═══
+   (cpf.js : cpfListeHTML, cpxCarte, cpfFicheHTML, cpfAffinerHTML ; cpf-guide.js : cpfGuidesHTML, cpfGuideHTML)
+   Rien de natif, aucune majuscule forcée ni espacement de lettres (la couche v2zero les remet à zéro). */
+.cpf-zone .cpx-ic{width:16px;height:16px;flex:0 0 16px}
+.cpf-zone .cpx-ic.mini{width:13px;height:13px;flex-basis:13px;color:var(--c-gold-l)}
+.cpf-zone .cpx-eye{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--c-gold-l)}
+.cpf-zone .cpx-eye::before{content:'';width:18px;height:1px;background:linear-gradient(90deg,transparent,var(--c-gold))}
+
+/* ─── Le bandeau ─── */
+.cpf-zone .cpx-hero{display:flex;flex-direction:column;gap:18px;margin:4px 0 18px}
+.cpf-zone .cpx-hero h1{margin:8px 0 8px;font-size:clamp(28px,3.4vw,40px);line-height:1.08;font-weight:650;color:#fff}
+.cpf-zone .cpx-hero h1 em{font-style:normal;background:linear-gradient(180deg,#FFF1BF,#E7C25A 55%,#B8902A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cpf-zone .cpx-hero p{margin:0;color:var(--c-body);font-size:14.5px;max-width:62ch}
+.cpf-zone .cpx-une{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cpf-zone .cpx-une-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;
+  padding:14px 16px;border-radius:18px;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre);transition:border-color .2s,transform .2s}
+.cpf-zone .cpx-une-c:hover{border-color:rgba(212,175,55,.35);transform:translateY(-1px)}
+.cpf-zone .cpx-une-c:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.cpf-zone .cpx-une-l{grid-column:1/-1;font-size:11.5px;font-weight:600;color:var(--c-gold-l)}
+.cpf-zone .cpx-une-m{display:flex;align-items:center;gap:10px;min-width:0}
+.cpf-zone .cpx-une-m>span:not(.cpf-logo){display:flex;flex-direction:column;min-width:0}
+.cpf-zone .cpx-une-m b{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-une-m small{font-size:12px;color:var(--c-mute)}
+.cpf-zone .cpx-une-c strong{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cpf-zone .cpx-une-c strong small{font-size:12px;color:var(--c-mute);font-weight:500;margin-left:1px}
+.cpf-zone .cpx-une-c.stat{cursor:default;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto}
+.cpf-zone .cpx-une-c.stat:hover{transform:none;border-color:var(--g-filet)}
+.cpf-zone .cpx-une-c.stat strong{font-size:28px;color:var(--c-gold-l)}
+.cpf-zone .cpx-une-c.stat .cpx-une-l{grid-column:auto;font-size:13px;color:var(--c-body);font-weight:500}
+
+/* ─── Les intentions ─── */
+.cpf-zone .cpx-int{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.cpf-zone .cpx-int-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),rgba(12,12,14,.5);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .2s,background .2s}
+.cpf-zone .cpx-int-c>.cpx-ic{width:34px;height:34px;flex:0 0 34px;padding:8px;border-radius:50%;color:var(--c-gold-l);background:rgba(212,175,55,.1);box-shadow:inset 0 0 0 1px rgba(212,175,55,.25)}
+.cpf-zone .cpx-int-c>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.cpf-zone .cpx-int-c b{font-size:13.5px;font-weight:600;color:#fff}
+.cpf-zone .cpx-int-c small{font-size:11.5px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-int-c>i{font-style:normal;font-size:12px;font-weight:600;color:var(--c-body);font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-int-c:hover{border-color:rgba(212,175,55,.3)}
+.cpf-zone .cpx-int-c.on{background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05)),rgba(12,12,14,.5);border-color:rgba(212,175,55,.5)}
+.cpf-zone .cpx-int-c.on>i{color:var(--c-gold-l)}
+.cpf-zone .cpx-int-c:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+
+/* ─── La barre collante ─── */
+.cpf-zone .cpx-bar{position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 8px);z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:8px;margin:0 0 12px;border-radius:20px;background:var(--g-flotte);border:1px solid rgba(255,255,255,.1);box-shadow:var(--g-flotte-ombre);
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+.cpf-zone .cpx-seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.1)}
+.cpf-zone .cpx-seg button{all:unset;cursor:pointer;height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--c-body)}
+.cpf-zone .cpx-tailles{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.cpf-zone .cpx-tailles::-webkit-scrollbar{display:none}
+.cpf-zone .cpx-tailles button{all:unset;cursor:pointer;flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c-body);font-variant-numeric:tabular-nums;transition:color .15s,background .15s}
+.cpf-zone .cpx-tailles button:hover{color:#fff}
+.cpf-zone .cpx-tailles button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08));box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
+.cpf-zone .cpx-q{flex:1 1 180px;min-width:160px;height:38px}
+.cpf-zone .cpx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--c-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.cpf-zone .cpx-b:hover{border-color:rgba(255,255,255,.2)}
+.cpf-zone .cpx-b>i{font-style:normal;color:var(--c-gold-l);font-weight:600}
+.cpf-zone .cpx-b>i.n{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.cpf-zone .cpx-b.on{border-color:rgba(212,175,55,.45);color:#F3DC8A}
+.cpf-zone .cpx-tri{position:relative}
+.cpf-zone .cpx-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:40;min-width:220px;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:16px;
+  background:var(--g-flotte);border:1px solid rgba(255,255,255,.12);box-shadow:var(--g-flotte-ombre);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%)}
+.cpf-zone .cpx-pop button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 12px;border-radius:10px;font-size:13px;color:var(--c-body)}
+.cpf-zone .cpx-pop button:hover{background:rgba(255,255,255,.06);color:#fff}
+.cpf-zone .cpx-pop button.on{color:#F3DC8A;background:rgba(212,175,55,.1)}
+.cpf-zone .cpx-pop button i{font-style:normal;font-size:11.5px;color:var(--c-mute)}
+.cpf-zone .cpx-vues{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07)}
+.cpf-zone .cpx-vues button{all:unset;cursor:pointer;height:30px;min-width:32px;padding:0 8px;box-sizing:border-box;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--c-mute);font-size:12.5px;font-weight:600}
+.cpf-zone .cpx-vues button.on{color:#F3DC8A;background:rgba(212,175,55,.14);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+.cpf-zone .cpx-vues.txt button{padding:0 12px}
+.cpf-zone .cpx-n{display:inline-flex;align-items:baseline;gap:3px;margin-right:6px;font-size:13px;color:var(--c-body);white-space:nowrap}
+.cpf-zone .cpx-n b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-n small{font-size:12.5px;color:var(--c-mute)}
+/* Les filtres actifs */
+.cpf-zone .cpx-actifs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:28px;margin:0 2px 14px}
+.cpf-zone .cpx-act{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 11px;border-radius:999px;font-size:12.5px;color:#fff;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.cpf-zone .cpx-act span{color:var(--c-mute)}
+.cpf-zone .cpx-act i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--c-mute);background:rgba(255,255,255,.06)}
+.cpf-zone .cpx-act:hover i{color:#FF8A8D;background:rgba(242,85,90,.15)}
+.cpf-zone .cpx-act.or{color:#F3DC8A;border-color:rgba(212,175,55,.35);background:rgba(212,175,55,.08)}
+.cpf-zone .cpx-eff{all:unset;cursor:pointer;height:28px;padding:0 8px;font-size:12.5px;color:var(--c-mute)}
+.cpf-zone .cpx-eff:hover{color:#fff}
+
+/* ─── Les cartes ─── */
+.cpf-zone .cpx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));gap:14px}
+.cpf-zone .cpx-c{position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre);
+  transition:border-color .2s,transform .2s,box-shadow .2s;min-width:0}
+.cpf-zone .cpx-c:hover{border-color:rgba(212,175,55,.3);transform:translateY(-2px);box-shadow:var(--g-arete),0 18px 40px -22px rgba(0,0,0,.95),0 0 32px -18px rgba(212,175,55,.35)}
+.cpf-zone .cpx-c.sel{border-color:rgba(212,175,55,.6);box-shadow:var(--g-arete),0 0 0 1px rgba(212,175,55,.3),0 0 36px -14px rgba(212,175,55,.45)}
+.cpf-zone .cpx-c-in{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 16px 14px;cursor:pointer;outline:0;border-radius:20px 20px 0 0}
+.cpf-zone .cpx-c-in:focus-visible{box-shadow:inset 0 0 0 2px rgba(243,220,138,.55)}
+.cpf-zone .cpx-c-h{display:flex;align-items:center;gap:12px;min-width:0}
+.cpf-zone .cpx-c-n{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpf-zone .cpx-c-n b{font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-c-n small{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--c-mute);min-width:0}
+.cpf-zone .cpx-c-n small .cpf-flag{margin:0}
+.cpf-zone .cpx-c-p{display:flex;align-items:center;gap:12px}
+.cpf-zone .cpx-t{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:46px;padding:0 10px;border-radius:14px;font-size:19px;font-weight:700;color:#fff;
+  font-variant-numeric:tabular-nums;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.12)}
+.cpf-zone .cpx-px{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
+.cpf-zone .cpx-px b{font-size:26px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1}
+.cpf-zone .cpx-px s{font-size:13px;color:var(--c-mute)}
+.cpf-zone .cpx-px em{font-style:normal;font-size:11.5px;font-weight:700;color:#7DEBA8;padding:2px 7px;border-radius:999px;background:rgba(47,203,110,.14)}
+.cpf-zone .cpx-px small{width:100%;font-size:12px;color:var(--c-mute)}
+.cpf-zone .cpx-c-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.cpf-zone .cpx-c-s>div{display:flex;flex-direction:column;gap:3px;padding:9px 11px;min-width:0}
+.cpf-zone .cpx-c-s>div+div{border-left:1px solid rgba(255,255,255,.06)}
+.cpf-zone .cpx-c-s span{font-size:11px;color:var(--c-mute)}
+.cpf-zone .cpx-c-s b{font-size:13.5px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone :is(.cpx-c-s,.cpx-l) b.v,.cpf-zone .cpx-l>span.v{color:#7DEBA8}
+.cpf-zone :is(.cpx-c-s,.cpx-l) b.r,.cpf-zone .cpx-l>span.r{color:#FF8A8D}
+.cpf-zone .cpx-c-s .cpf-ddt{align-self:flex-start}
+.cpf-zone .cpx-c-f{margin:0;display:flex;align-items:flex-start;gap:6px;font-size:12.5px;color:var(--c-body);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cpf-zone .cpx-c-a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 12px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.cpf-zone .cpx-cmp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c-body);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:color .15s,border-color .15s}
+.cpf-zone .cpx-cmp .cpx-ic{width:13px;height:13px;flex-basis:13px}
+.cpf-zone .cpx-cmp:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+.cpf-zone .cpx-cmp.on{color:#F3DC8A;border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.12)}
+.cpf-zone .cpx-cmp i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.cpf-zone .cpx-cmp.mini{width:30px;padding:0;justify-content:center}
+.cpf-zone .cpx-cap{font-size:12px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cpf-zone .cpx-lien{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--c-gold-l);white-space:nowrap}
+.cpf-zone .cpx-lien .cpx-ic{width:14px;height:14px;flex-basis:14px;transition:transform .2s}
+.cpf-zone .cpx-lien:hover .cpx-ic,.cpf-zone .cpx-gc:hover .cpx-lien .cpx-ic{transform:translateX(3px)}
+/* La lecture Minotor */
+.cpf-zone .cpx-lec{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--c-body)}
+.cpf-zone .cpx-lec b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-lec-r{display:flex;align-items:center;gap:10px}
+.cpf-zone .cpx-lec-r>span{flex:0 0 auto}
+.cpf-zone .cpx-lec-j{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.cpf-zone .cpx-lec-j u{display:block;height:100%;border-radius:999px;background:var(--c-gold)}
+.cpf-zone .cpx-lec-j.facile u{background:linear-gradient(90deg,#1C9E5A,#2FCB6E)}
+.cpf-zone .cpx-lec-j.moyen u{background:linear-gradient(90deg,#B8902A,#E7C25A)}
+.cpf-zone .cpx-lec-j.dur u{background:linear-gradient(90deg,#C23B40,#F2555A)}
+.cpf-zone .cpx-lec-c{color:var(--c-mute)}
+.cpf-zone .cpx-lec.grand{gap:10px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(212,175,55,.08),rgba(212,175,55,.02));box-shadow:inset 0 0 0 1px rgba(212,175,55,.2);font-size:13px}
+.cpf-zone .cpx-lec.grand .cpx-lec-j{height:6px}
+/* Plus de comptes, rien trouvé */
+.cpf-zone .cpx-plus{display:flex;justify-content:center;margin:18px 0 4px}
+.cpf-zone .cpx-plus button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 20px;border-radius:999px;font-size:13.5px;font-weight:600;color:#F3DC8A;
+  background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(212,175,55,.05));border:1px solid rgba(212,175,55,.35)}
+.cpf-zone .cpx-plus button i{font-style:normal;font-size:12px;font-weight:500;color:var(--c-mute)}
+.cpf-zone .cpx-vide{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 20px;border-radius:20px;text-align:center;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet)}
+.cpf-zone .cpx-vide b{font-size:16px;color:#fff}
+.cpf-zone .cpx-vide span{color:var(--c-mute);font-size:13.5px;margin-bottom:6px}
+
+/* ─── La liste compacte ─── */
+.cpf-zone .cpx-liste{border-radius:20px;overflow:hidden;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre)}
+.cpf-zone .cpx-l{display:grid;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--c-body);cursor:pointer;outline:0;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(96px,1fr) minmax(80px,.9fr) minmax(120px,1.2fr) 86px 44px 40px}
+.cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(80px,.9fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(90px,.9fr) 30px}
+.cpf-zone .cpx-l:hover{background:rgba(255,255,255,.035)}
+.cpf-zone .cpx-l:focus-visible{box-shadow:inset 0 0 0 2px rgba(243,220,138,.5)}
+.cpf-zone .cpx-l.sel{background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
+.cpf-zone .cpx-l-h{cursor:default;border-top:0;padding-top:12px;padding-bottom:12px;font-size:11.5px;color:var(--c-mute);background:rgba(255,255,255,.025)}
+.cpf-zone .cpx-l-h:hover{background:rgba(255,255,255,.025)}
+.cpf-zone .cpx-l>span{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.cpf-zone .cpx-l b{color:#fff;font-weight:600}
+.cpf-zone .cpx-l-f>span:not(.cpf-logo){display:flex;flex-direction:column;min-width:0}
+.cpf-zone .cpx-l-f b{overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-l-f small{font-size:11.5px;color:var(--c-mute)}
+.cpf-zone .cpx-l-f{gap:10px!important}
+.cpf-zone .cpx-l-t{font-weight:700;color:#fff}
+.cpf-zone .cpx-l-p em{font-style:normal;font-size:11px;font-weight:700;color:#7DEBA8}
+.cpf-zone .cpx-l-go{color:var(--c-mute);justify-content:flex-end}
+.cpf-zone .cpx-l .cpf-ring{transform:scale(.86)}
+
+/* ─── Les panneaux (fiche d'une offre, Affiner) ─── */
+.cpx-ov{position:fixed;inset:0;z-index:1600;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:cpxFond .2s ease both}
+@keyframes cpxFond{from{opacity:0}}
+.cpx-ov .cpx-dr{position:fixed;top:12px;right:12px;bottom:12px;width:min(470px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+  background:var(--g-flotte);border:1px solid rgba(255,255,255,.12);box-shadow:var(--g-flotte-ombre);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  animation:cpxEntre .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cpxEntre{from{transform:translateX(28px);opacity:0}}
+html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
+@media (prefers-reduced-motion:reduce){.cpx-ov,.cpx-ov .cpx-dr{animation:none}}
+.cpx-ov .cpx-dr-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cpx-ov .cpx-dr-h>span:not(.cpf-logo):not(.cpf-ring){flex:1;display:flex;flex-direction:column;min-width:0}
+.cpx-ov .cpx-dr-h small{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--c-mute)}
+.cpx-ov .cpx-dr-h small .cpf-flag{margin:0}
+.cpx-ov .cpx-dr-h b{font-size:17px;font-weight:650;color:#fff}
+.cpx-ov .cpx-dr-b{flex:1;overflow-y:auto;padding:16px 18px 20px;overscroll-behavior:contain}
+.cpx-ov .cpx-dr-b h4{margin:20px 0 10px;font-size:13px;font-weight:600;color:var(--c-gold-l);display:flex;align-items:baseline;gap:8px}
+.cpx-ov .cpx-dr-b h4 small{font-size:11.5px;font-weight:500;color:var(--c-mute)}
+.cpx-ov .cpx-dr-b h4:first-child{margin-top:0}
+.cpx-ov .cpx-dr-f{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.cpx-ov .cpx-dr-f .cpf-btn{flex:1 1 auto;justify-content:center}
+.cpx-ov .cpx-dr-px{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:14px;border-radius:16px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cpx-ov .cpx-dr-px>b{font-size:30px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cpx-ov .cpx-dr-px>s{color:var(--c-mute)}
+.cpx-ov .cpx-dr-px>em{font-style:normal;font-size:12px;font-weight:700;color:#7DEBA8;padding:2px 8px;border-radius:999px;background:rgba(47,203,110,.14)}
+.cpx-ov .cpx-dr-px>small{color:var(--c-mute)}
+.cpx-ov .cpx-dr-code{width:100%;display:flex;align-items:center;gap:10px}
+.cpx-ov .cpx-dr-code small{font-size:12px;color:var(--c-mute)}
+.cpx-ov .cpx-dr-n{margin:10px 0 0;font-size:13px;color:var(--c-body)}
+.cpx-ov .cpx-dr-n b{color:#fff}
+.cpx-ov .cpx-kvs{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cpx-ov .cpx-kvs .cpf-kv{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015)}
+.cpx-ov .cpx-kvs .cpf-kv:nth-child(odd){border-right:1px solid rgba(255,255,255,.06)}
+.cpx-ov .cpx-kvs .cpf-kv span{font-size:11.5px;color:var(--c-mute)}
+.cpx-ov .cpx-kvs .cpf-kv b{font-size:13px;font-weight:500;color:#fff;line-height:1.35}
+.cpx-ov .cpx-kvs .cpf-kv.fort b{color:#F3DC8A;font-weight:700}
+/* Affiner */
+.cpx-ov .cpx-gr{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cpx-ov .cpx-gr:first-child{padding-top:0}
+.cpx-ov .cpx-gr:last-child{border-bottom:0}
+.cpx-ov .cpx-gr h4{margin:0 0 10px}
+.cpf-zone .cpx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cpf-zone .cpx-ch{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--c-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);transition:border-color .15s,background .15s}
+.cpf-zone .cpx-ch i{font-style:normal;font-size:11.5px;color:var(--c-mute);font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-ch:hover{border-color:rgba(255,255,255,.22)}
+.cpf-zone .cpx-ch.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.07));border-color:rgba(212,175,55,.5)}
+.cpf-zone .cpx-ch.on i{color:rgba(243,220,138,.75)}
+.cpf-zone .cpx-ch.zero{opacity:.42}
+.cpf-zone .cpx-ch .cpf-logo.xs{width:20px;height:20px;margin-left:-6px;border-radius:50%}
+.cpf-zone .cpx-ch:focus-visible,.cpf-zone .cpx-b:focus-visible,.cpf-zone .cpx-cmp:focus-visible,.cpf-zone .cpx-tailles button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.cpx-ov .cpx-pmax{display:flex;align-items:center;gap:6px;width:180px;height:38px;padding:0 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1)}
+.cpx-ov .cpx-pmax span{color:var(--c-mute)}
+.cpx-ov .cpx-pmax input{all:unset;flex:1;min-width:0;font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+.cpx-ov .cpx-pmax:focus-within{border-color:rgba(212,175,55,.5)}
+
+/* ─── La bibliothèque des guides ─── */
+.cpf-zone .cpx-gl-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.cpf-zone .cpx-gl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.cpf-zone .cpx-gc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:22px;
+  background:radial-gradient(120% 70% at 0% 0%,color-mix(in srgb,var(--fc,#D4AF37) 22%,transparent),transparent 60%),var(--g-voile),var(--g-teinte);
+  border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre);transition:border-color .2s,transform .2s}
+.cpf-zone .cpx-gc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--fc,#D4AF37) 45%,rgba(255,255,255,.1))}
+.cpf-zone .cpx-gc:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.cpf-zone .cpx-gc-wm{position:absolute;right:-34px;top:-30px;width:170px;height:170px;object-fit:contain;opacity:.06;filter:grayscale(1) brightness(2);pointer-events:none}
+.cpf-zone .cpx-gc-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.cpf-zone .cpx-gc-p{font-style:normal;font-size:12px;font-weight:700;color:#7DEBA8;padding:4px 10px;border-radius:999px;background:rgba(47,203,110,.14);box-shadow:inset 0 0 0 1px rgba(47,203,110,.3)}
+.cpf-zone .cpx-gc h3{margin:0;font-size:19px;font-weight:650;color:#fff}
+.cpf-zone .cpx-gc-o{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--c-mute)}
+.cpf-zone .cpx-gc-o .cpf-flag{margin:0}
+.cpf-zone .cpx-gc-v{display:flex;align-items:flex-start;gap:7px;margin:6px 0 4px;font-size:13px;line-height:1.45;color:var(--c-body);min-height:38px}
+.cpf-zone .cpx-gc-v .cpx-ic{width:15px;height:15px;flex-basis:15px;margin-top:2px;color:#7DEBA8}
+.cpf-zone .cpx-gc-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);margin-top:6px}
+.cpf-zone .cpx-gc-s span{display:flex;flex-direction:column;gap:2px;padding:9px 11px;min-width:0}
+.cpf-zone .cpx-gc-s span+span{border-left:1px solid rgba(255,255,255,.06)}
+.cpf-zone .cpx-gc-s i{font-style:normal;font-size:11px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-gc-s b{font-size:15px;font-weight:650;color:#fff;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-gc-s b small{font-size:11px;color:var(--c-mute);font-weight:500}
+.cpf-zone .cpx-gc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.cpf-zone .cpx-gc-dd{display:flex;gap:4px;flex-wrap:wrap}
+
+/* ─── La page d'un guide ─── */
+.cpf-zone .cpx-gp .cpx-gh{position:relative;overflow:hidden;padding:22px 28px 28px;border-radius:26px;
+  background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--fc,#D4AF37) 26%,transparent),transparent 60%),radial-gradient(70% 90% at 100% 0%,rgba(212,175,55,.12),transparent 60%),var(--g-voile),var(--g-teinte);
+  border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre)}
+.cpf-zone .cpx-gh-wm{position:absolute;right:-60px;bottom:-70px;width:340px;height:340px;object-fit:contain;opacity:.05;filter:grayscale(1) brightness(2);pointer-events:none}
+.cpf-zone .cpx-gp .cpf-back{margin-bottom:18px}
+.cpf-zone .cpx-gh-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start}
+.cpf-zone .cpx-gh-id{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.cpf-zone .cpx-gh-id h1{margin:4px 0 2px;font-size:clamp(30px,3.6vw,44px);line-height:1.05;font-weight:700;color:#fff}
+.cpf-zone .cpx-gh-id .cpf-g-by{margin:0}
+.cpf-zone .cpx-gp .cpf-g-acc{font-size:17px;max-width:62ch}
+.cpf-zone .cpx-gh-r{display:flex;flex-direction:column;gap:12px}
+.cpf-zone .cpx-gn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;border-radius:20px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cpf-zone .cpx-gn svg{width:132px;height:132px;transform:rotate(-90deg)}
+.cpf-zone .cpx-gn .tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:7}
+.cpf-zone .cpx-gn .fi{fill:none;stroke:var(--c-gold);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(212,175,55,.45))}
+.cpf-zone .cpx-gn b{position:absolute;top:calc(16px + 66px);left:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-gn b small{font-size:13px;color:var(--c-mute);font-weight:500}
+.cpf-zone .cpx-gn>span{margin-top:8px;font-size:12.5px;color:var(--c-gold-l);font-weight:600}
+.cpf-zone .cpx-gpromo{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03));box-shadow:inset 0 0 0 1px rgba(212,175,55,.28)}
+.cpf-zone .cpx-gpromo p{margin:0;font-size:13px;color:var(--c-body)}
+.cpf-zone .cpx-gpromo p b{color:#fff}
+/* L'essentiel */
+.cpf-zone .cpx-ess{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0}
+.cpf-zone .cpx-ess>div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;min-width:0;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete)}
+.cpf-zone .cpx-ess span{font-size:11.5px;color:var(--c-mute)}
+.cpf-zone .cpx-ess b{font-size:21px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.cpf-zone .cpx-ess b.vert{color:#7DEBA8}
+.cpf-zone .cpx-ess b.petit{font-size:13.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cpf-zone .cpx-ess small{font-size:11.5px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* La navigation qui suit la lecture */
+.cpf-zone .cpx-gp .cpx-nav{position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 8px);z-index:20;display:block;margin:0 0 16px;padding:6px;border-radius:999px;
+  background:var(--g-flotte);border:1px solid rgba(255,255,255,.1);box-shadow:var(--g-flotte-ombre);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+.cpf-zone .cpx-nav-l{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.cpf-zone .cpx-nav-l::-webkit-scrollbar{display:none}
+.cpf-zone .cpx-gp .cpx-nav a{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:999px;font-size:13px;color:var(--c-body);text-decoration:none;white-space:nowrap;background:none}
+.cpf-zone .cpx-gp .cpx-nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.cpf-zone .cpx-gp .cpx-nav a.on{color:#F3DC8A;font-weight:600;background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+.cpf-zone .cpx-gp .cpx-nav .cpf-g-prog{position:absolute;left:22px;right:22px;bottom:2px;height:2px;margin:0;background:transparent}
+.cpf-zone .cpx-gp .cpx-nav .cpf-g-prog i{background:linear-gradient(90deg,#B8902A,#F3DC8A)}
+/* Les sections : une plaque de verre chacune */
+.cpf-zone .cpx-gp .cpf-g-content{display:flex;flex-direction:column;gap:14px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.cpf-zone .cpx-gp .cpx-s{padding:26px 30px 30px;border:1px solid var(--g-filet);border-radius:22px;background:var(--g-teinte) var(--g-voile);box-shadow:var(--g-arete),var(--g-ombre);scroll-margin-top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 72px)}
+.cpf-zone .cpx-s-h{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.cpf-zone .cpx-s-ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:var(--c-gold-l);background:rgba(212,175,55,.1);box-shadow:inset 0 0 0 1px rgba(212,175,55,.25)}
+.cpf-zone .cpx-s-ic svg{width:20px;height:20px}
+.cpf-zone .cpx-gp .cpx-s h2{margin:0;font-size:24px;line-height:1.15;font-weight:650;color:#fff}
+.cpf-zone .cpx-gp .cpx-s-h p{margin:3px 0 0;font-size:13.5px;color:var(--c-mute)}
+.cpf-zone .cpx-gp .cpx-s h3{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:15.5px;font-weight:650;color:#fff}
+.cpf-zone .cpx-gp .cpx-s h3::before{content:'';width:4px;height:16px;border-radius:999px;background:linear-gradient(180deg,#F3DC8A,#B8902A)}
+.cpf-zone .cpx-gp .cpf-g-src{margin:4px 6px 0;font-size:12px;color:var(--c-mute)}
+
+/* ─── Écrans moyens et mobiles ─── */
+@media (max-width:1180px){
+  .cpf-zone .cpx-int{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cpf-zone .cpx-ess{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(180px,2fr) 50px 96px 80px 120px 44px 40px}
+  .cpf-zone .cpx-eval .cpx-l>:nth-child(6){display:none}
+}
+@media (max-width:900px){
+  .cpf-zone .cpx-gh-in{grid-template-columns:1fr}
+  .cpf-zone .cpx-gh-r{flex-direction:row;flex-wrap:wrap}
+  .cpf-zone .cpx-gh-r>*{flex:1 1 220px}
+  .cpf-zone .cpx-une{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .cpf-zone .cpx-hero h1{font-size:27px}
+  .cpf-zone .cpx-int{grid-template-columns:1fr 1fr;gap:8px}
+  .cpf-zone .cpx-int-c{padding:10px;gap:9px}
+  .cpf-zone .cpx-int-c>.cpx-ic{width:30px;height:30px;flex-basis:30px;padding:7px}
+  .cpf-zone .cpx-int-c small{display:none}
+  .cpf-zone .cpx-bar{border-radius:18px;position:relative;top:auto}
+  .cpf-zone .cpx-une{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .cpf-zone .cpx-une::-webkit-scrollbar{display:none}
+  .cpf-zone .cpx-une-c{flex:0 0 84%;scroll-snap-align:start}
+  .cpf-zone .cpx-bar>.cpx-tailles{order:9;flex:1 1 100%}
+  .cpf-zone .cpx-q{order:8;flex:1 1 100%}
+  .cpf-zone .cpx-tri .cpx-b span{display:none}
+  .cpf-zone .cpx-grille{grid-template-columns:1fr}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(0,1fr) auto auto 32px}
+  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(0,1fr) auto auto}
+  .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)),
+  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+  .cpx-ov .cpx-dr{top:auto;left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;animation-name:cpxMonte}
+  @keyframes cpxMonte{from{transform:translateY(30px);opacity:0}}
+  .cpf-zone .cpx-gp .cpx-gh{padding:18px 18px 22px;border-radius:22px}
+  .cpf-zone .cpx-gh-id{gap:14px}
+  .cpf-zone .cpx-gh-id .cpf-logo.lg{width:56px;height:56px;border-radius:14px}
+  .cpf-zone .cpx-ess{grid-template-columns:1fr 1fr}
+  .cpf-zone .cpx-gp .cpx-s{padding:20px 16px 22px;border-radius:18px}
+  .cpf-zone .cpx-gp .cpx-s h2{font-size:21px}
+  .cpf-zone .cpx-s-ic{flex-basis:36px;width:36px;height:36px;border-radius:12px}
+  .cpf-zone .cpx-gp .cpx-nav{border-radius:18px}
+}
+
+/* La barre de comparaison : la place pour le nom, la croix à part */
+.cpf-zone .cpf-selbar .cpf-slot{padding-right:26px}
+.cpf-zone .cpf-selbar .cpf-slot>span:not(.cpf-logo){color:#fff}
+.cpf-zone .cpf-selbar .cpf-slot em{font-size:11.5px;font-weight:500;color:var(--c-mute)}
+.cpf-zone .cpf-selbar .cpf-slot strong{font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ═══ ADMIN : PILOTAGE, PROP FIRMS, COMMUNAUTÉ — la grammaire de « Mon profil » et des tuiles KPI ═══ */
 .cpf-adm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -39902,8 +40254,8 @@ var CPF_DEPART={"version":1,"releve":"2026-10-06","releveV":6,"plateformes":{"ri
    outils/comparateur/injecte.py depuis firmes.json).
    Lecture : tout compte connecté. Écriture : l'admin seul (règles Firestore). */
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
-  tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},ouv:'',cmp:false,sel:[],modal:false,diff:false,
-  guide:'',gPlan:{},gFin:{},menu:'',q:''};
+  tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},sel:[],modal:false,diff:false,
+  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom'};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
 function cpfFirmes(tout){
@@ -40102,7 +40454,8 @@ function cpfTrier(L,onglet){
     activation:function(o){return Number(o.l.activation)||0},
     coh:function(o){var c=cpfCohCat(o.l.coherence);return c==='aucune'?0:c==='souple'?1:2},
     dd:function(o){return o.l.dd||0}, split:function(o){return cpfSplitNum(o.l.split)},
-    news:function(o){return cpfNewsCat(o.l.news)==='ok'?0:1}
+    news:function(o){return cpfNewsCat(o.l.news)==='ok'?0:1},
+    ratio:function(o){var r=cpxRatio(o.l);return r==null?1e9:r}
   }[t.k]||function(o){return 0};
   return L.slice().sort(function(a,b){
     var x=cle(a),y=cle(b);
@@ -40158,29 +40511,34 @@ function cpfActHTML(a){
 }
 function cpfPastille(t,cls){return '<span class="cpf-pill '+(cls||'')+'">'+esc(t)+'</span>'}
 
-/* ─── La vue ─── */
+/* ─── La vue ───
+   Le comparateur Minotor : un bandeau (« À la une »), des raccourcis par intention,
+   une barre collante (phase, taille, recherche, tri, Affiner, cartes / liste),
+   les filtres actifs en pastilles, puis les offres en cartes (ou en liste compacte).
+   Le détail d'une offre et les filtres complets s'ouvrent dans un panneau latéral. */
 function renderComparateur(){
   var host=document.getElementById('cpf-host'); if(!host)return;
   cpfCharger();
   if(typeof cpfCompter==='function')cpfCompter('vue','comparateur');
-  if(cpf.vue!=='liste')cpfPortail('');
-  if(cpf.vue==='guide'&&cpfFirme(cpf.guide)){host.innerHTML=cpfGuideHTML(cpfFirme(cpf.guide));cpfGuideApres();return}
-  if(cpf.vue==='guides'){host.innerHTML=cpfTeteHTML()+cpfGuidesHTML();return}
+  if(cpf.vue==='guide'&&cpfFirme(cpf.guide)){cpfPortail('');host.innerHTML=cpfGuideHTML(cpfFirme(cpf.guide));cpfGuideApres();return}
+  if(cpf.vue==='guides'){cpfPortail('');host.innerHTML=cpfTeteHTML()+cpfGuidesHTML();return}
   host.innerHTML=cpfTeteHTML()+cpfListeHTML();
-  cpfPortail(cpf.modal&&cpf.vue==='liste'?cpfModalHTML():'');
+  cpfPortail(cpf.modal?cpfModalHTML():cpf.fiche?cpfFicheHTML():cpf.aff?cpfAffinerHTML():'');
 }
-/* La fenêtre de comparaison vit au niveau du body : dans la vue, elle passerait
-   sous la barre latérale et la barre du haut. */
+/* Les fenêtres vivent au niveau du body : dans la vue, elles passeraient sous la barre
+   latérale et la barre du haut. Le défilement d'un panneau survit à un nouveau rendu. */
 function cpfPortail(html){
   var el=document.getElementById('cpf-portail');
   if(!el){if(!html)return;el=document.createElement('div');el.id='cpf-portail';el.className='cpf-zone';el.setAttribute('data-casse','non');document.body.appendChild(el)}
+  var g=el.querySelector('[data-garde]'), y=g?g.scrollTop:0, cle=g?g.getAttribute('data-garde'):'';
   el.innerHTML=html;
+  var n=el.querySelector('[data-garde]'); if(n&&n.getAttribute('data-garde')===cle)n.scrollTop=y;
   document.documentElement.classList.toggle('cpf-bloque',!!html);
 }
 function cpfAller(vue,id){
-  cpf.vue=vue; if(id!=null)cpf.guide=id; cpf.menu='';
+  cpf.vue=vue; if(id!=null)cpf.guide=id; cpf.triPop=false; cpf.fiche=''; cpf.aff=false;
   if(vue==='guide'&&typeof cpfCompter==='function')cpfCompter('guide',cpf.guide);
-  if(vue!=='liste'){cpf.cmp=false;cpf.modal=false}
+  if(vue!=='liste')cpf.modal=false;
   renderComparateur(); window.scrollTo(0,0);
 }
 function cpfBandeau(){
@@ -40207,196 +40565,284 @@ function cpfTeteHTML(){
   +'</div>';
 }
 
+/* Petits outils de la vue */
+var CPX_IC={
+  budget:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  notes:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  sanscons:'<path d="M4 12h16M4 12l4-4M4 12l4 4"/><path d="M20 6v12"/>',
+  debutant:'<path d="M12 21V11M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/>',
+  filtre:'<path d="M4 6h16M7 12h10M10 18h4"/>', tri:'<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+  grille:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  liste:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function cpxIc(k,cls){return '<svg class="cpx-ic '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CPX_IC[k]||'')+'</svg>'}
+function cpxRe(){cpf.nb=24;renderComparateur()}
+function cpxRemise(l){var p=cpfPrix(l);return cpfPromoActive(l)&&l.prix&&p!=null?Math.round((1-p/l.prix)*100):0}
+function cpxRatio(l){return l.dd&&l.objectif?l.objectif/l.dd:null}
+function cpxNb(n){return (Math.round(n*10)/10).toLocaleString('fr-FR')}
+/* La lecture Minotor d'une offre : l'objectif rapporté au drawdown, et ce que coûte 1 000 $ de drawdown. */
+function cpxLectureHTML(o,grand){
+  var l=o.l, r=cpxRatio(l), cout=l.dd&&o.total!=null?o.total/l.dd*1000:null;
+  if(!r&&cout==null)return '';
+  var niv=r==null?'':r<=1.25?'facile':r<=1.6?'moyen':'dur', w=r==null?0:Math.max(8,Math.min(100,(r-.5)/2.5*100));
+  return '<div class="cpx-lec'+(grand?' grand':'')+'">'
+    +(r!=null?'<div class="cpx-lec-r"><span>Objectif <b>'+cpxNb(r)+'×</b> le drawdown</span><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i></div>':'')
+    +(cout!=null?'<div class="cpx-lec-c"><b>'+cpfUSD(cout,cout<100?2:0)+'</b> pour 1 000 $ de drawdown</div>':'')
+  +'</div>';
+}
+
 function cpfListeHTML(){
   var on=cpf.onglet, base=cpfOffres(on), L=cpfTrier(cpfFiltrer(base,on),on);
-  var tris=on==='fin'
-    ?[['firme','Propfirm'],['taille','Taille'],['coh','Cohérence'],['dd','Drawdown'],['split','Profit split'],['news','News']]
-    :[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Propfirm'],['activation','Activation']];
-  var t=cpf.tri[on], nbF=cpfNbFiltres();
-  var h='<div class="cpf" data-casse="non">'
-    +'<div class="cpf-panneau"><div class="cpf-bar">'
-      +'<div class="cpf-tabs" role="tablist" aria-label="Phase">'
-        +'<button type="button" role="tab" class="'+(on==='eval'?'on':'')+'" aria-selected="'+(on==='eval')+'" onclick="cpfOnglet(\'eval\')">Éval</button>'
-        +'<button type="button" role="tab" class="'+(on==='fin'?'on':'')+'" aria-selected="'+(on==='fin')+'" onclick="cpfOnglet(\'fin\')">Financé</button>'
-      +'</div>'
-      +'<div class="cpf-count"><b>'+L.length+'</b><span>/ '+base.length+' comptes</span></div>'
-      +(on==='eval'?'<button type="button" class="cpf-btn '+(cpf.cmp?'gold':'dark')+'" onclick="cpfModeComparer()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3"/></svg>'+(cpf.cmp?'Quitter la comparaison':'Comparer')+'</button>':'')
-      +'<button type="button" class="cpf-btn ghost" onclick="cpfReset()"'+(nbF?'':' disabled')+'>Réinitialiser</button>'
-      +'<label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
-      +'<div class="cpf-sort"><span>Trier par</span>'+tris.map(function(x){
-        return '<button type="button" class="'+(t.k===x[0]?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+x[1]+(t.k===x[0]?'<i>'+(t.s>0?'▲':'▼')+'</i>':'')+'</button>';
-      }).join('')+'</div>'
+  var nb=Math.min(L.length,cpf.nb||24), liste=cpf.vueL==='liste';
+  return '<div class="cpx" data-casse="non">'
+    +cpxHeroHTML(on,base)
+    +(on==='eval'?cpxIntentsHTML(base):'')
+    +cpxBarHTML(on,base,L)
+    +cpxActifsHTML(on,L)
+    +(L.length
+      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o){return cpxLigne(o,on)}).join('')+'</div>'
+        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o){return cpxCarte(o,on)}).join('')+'</div>')
+       +(nb<L.length?'<div class="cpx-plus"><button type="button" onclick="cpf.nb=(cpf.nb||24)+24;renderComparateur()">Afficher '+Math.min(24,L.length-nb)+' comptes de plus<i>'+nb+' / '+L.length+'</i></button></div>':'')
+      :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
+    +(L.length?'<p class="cpf-pied">Prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
+    +(cpf.sel.length?cpfSelBarHTML():'')
+  +'</div>';
+}
+/* Le bandeau : le titre et, en évaluation, trois offres à la une ; en financé, trois repères. */
+function cpxHeroHTML(on,base){
+  var nF=cpfFirmes().length, cote='';
+  if(on==='eval'){
+    var px=base.filter(function(o){return o.total!=null});
+    var cher=px.slice().sort(function(a,b){return a.total-b.total})[0];
+    var rem=px.slice().sort(function(a,b){return cpxRemise(b.l)-cpxRemise(a.l)||a.total-b.total})[0];
+    var note=px.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfNote(b)-cpfNote(a)||a.total-b.total})[0];
+    var une=function(o,lib,val){if(!o)return '';
+      return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l">'+lib+'</span>'
+        +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
+    cote='<div class="cpx-une">'
+      +une(cher,'Le moins cher',cpfUSD(cher&&cher.total,2))
+      +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %'):'')
+      +une(note,'Le mieux noté',note?(cpfNote(note)+'<small>/10</small>'):'')
+    +'</div>';
+  }else{
+    var n=function(t){return base.filter(t).length};
+    var tuile=function(v,l){return '<div class="cpx-une-c stat"><strong>'+v+'</strong><span class="cpx-une-l">'+l+'</span></div>'};
+    cote='<div class="cpx-une">'
+      +tuile(n(function(o){return cpfSplitNum(o.l.split)>=90}),'comptes à 90 % de profit split ou plus')
+      +tuile(n(function(o){return cpfCohCat(o.l.coherence)==='aucune'}),'sans règle de cohérence')
+      +tuile(n(function(o){return cpfNewsCat(o.l.news)==='ok'}),'où les news sont autorisées')
+    +'</div>';
+  }
+  return '<div class="cpx-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor</span>'
+    +'<h1>'+(on==='fin'?'Ce qui t’attend une fois <em>financé</em>.':'Trouve le compte qui te <em>ressemble</em>.')+'</h1>'
+    +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms, lus et mis à plat par Minotor.</p></div>'+cote+'</div>';
+}
+/* Les raccourcis : ce que le trader cherche, pas des filtres. */
+var CPX_INTENTS={budget:['Petit budget','Tout compris sous 100 $'],notes:['Les mieux notés','Note Minotor de 8/10 et plus'],
+  sanscons:['Sans constance','Aucune règle de régularité'],debutant:['Pour débuter','EOD, sans constance ni activation']};
+function cpxIntentsHTML(base){
+  var bp=cpfFiltrer(base,'eval','preset');
+  return '<div class="cpx-int">'+CPF_PRESETS.map(function(p){
+    var t=CPX_INTENTS[p.k]||[p.l,''], n=bp.filter(p.t).length, on=cpf.preset===p.k;
+    return '<button type="button" class="cpx-int-c'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cpfPreset(\''+p.k+'\')">'+cpxIc(p.k)
+      +'<span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></span><i>'+n+'</i></button>';
+  }).join('')+'</div>';
+}
+var CPX_TRIS={eval:[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
+  fin:[['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
+function cpxBarHTML(on,base,L){
+  var f=cpf.f[on]||{}, ta=f.tailles||[], t=cpf.tri[on], tri=CPX_TRIS[on], tl=(tri.find(function(x){return x[0]===t.k})||tri[0])[1];
+  var tailles=CPF_TAILLES.filter(function(x){return base.some(function(o){return o.l.t===x})});
+  var nAff=0;cpfDefs(on).forEach(function(d){var v=f[d.k];if(Array.isArray(v)?v.length:v)nAff++});if(on==='eval'&&parseFloat(cpf.prixMax)>0)nAff++;
+  return '<div class="cpx-bar">'
+    +'<div class="cpf-tabs cpx-seg" role="tablist" aria-label="Phase">'
+      +'<button type="button" role="tab" class="'+(on==='eval'?'on':'')+'" aria-selected="'+(on==='eval')+'" onclick="cpfOnglet(\'eval\')">Évaluation</button>'
+      +'<button type="button" role="tab" class="'+(on==='fin'?'on':'')+'" aria-selected="'+(on==='fin')+'" onclick="cpfOnglet(\'fin\')">Financé</button></div>'
+    +'<div class="cpx-tailles" role="group" aria-label="Taille du compte">'
+      +'<button type="button" class="'+(ta.length?'':'on')+'" onclick="cpxTaille(0)">Toutes</button>'
+      +tailles.map(function(x){var o=ta.some(function(y){return +y===x});return '<button type="button" class="'+(o?'on':'')+'" onclick="cpxTaille('+x+')">'+cpfK(x)+'</button>'}).join('')
     +'</div>'
-    +cpfFiltresHTML(on,base)
-    +'<div class="cpf-table cpf-'+on+(cpf.cmp?' cmp':'')+'" role="table" aria-label="Comptes '+(on==='fin'?'financés':"d'évaluation")+'">'
-      +cpfEnteteHTML(on)
-      +(L.length?L.map(function(o){return on==='fin'?cpfLigneFin(o):cpfLigneEval(o)}).join('')
-        :'<div class="cpf-vide">Aucun compte ne correspond à ces filtres.<button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
-    +'</div></div>'
-    +(L.length?'<p class="cpf-pied">'+L.length+' compte'+(L.length>1?'s':'')+' · prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
-    +(cpf.cmp?cpfSelBarHTML():'')
+    +'<label class="cpf-search cpx-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Une firme, une formule…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
+    +'<div class="cpx-tri'+(cpf.triPop?' open':'')+'"><button type="button" class="cpx-b" aria-expanded="'+!!cpf.triPop+'" onclick="cpxTriPop(event)">'+cpxIc('tri')+'<span>'+esc(tl)+'</span><i>'+(t.s>0?'↑':'↓')+'</i></button>'
+      +(cpf.triPop?'<div class="cpx-pop" role="menu" onclick="event.stopPropagation()">'+tri.map(function(x){
+        var s=t.k===x[0];return '<button type="button" role="menuitem" class="'+(s?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+esc(x[1])+(s?'<i>'+(t.s>0?'croissant':'décroissant')+'</i>':'')+'</button>'}).join('')+'</div>':'')
+    +'</div>'
+    +'<button type="button" class="cpx-b'+(nAff?' on':'')+'" onclick="cpxAffiner(true)">'+cpxIc('filtre')+'<span>Affiner</span>'+(nAff?'<i class="n">'+nAff+'</i>':'')+'</button>'
+    +'<div class="cpx-vues" role="group" aria-label="Affichage">'
+      +'<button type="button" class="'+(cpf.vueL!=='liste'?'on':'')+'" aria-pressed="'+(cpf.vueL!=='liste')+'" onclick="cpf.vueL=\'cartes\';renderComparateur()" data-tip="Cartes">'+cpxIc('grille')+'</button>'
+      +'<button type="button" class="'+(cpf.vueL==='liste'?'on':'')+'" aria-pressed="'+(cpf.vueL==='liste')+'" onclick="cpf.vueL=\'liste\';renderComparateur()" data-tip="Liste">'+cpxIc('liste')+'</button></div>'
   +'</div>';
-  return h;
 }
-function cpfNbFiltres(){
-  var n=0, f=cpf.f[cpf.onglet]||{};
-  Object.keys(f).forEach(function(k){var v=f[k];if(Array.isArray(v)?v.length:v)n++});
-  if(cpf.onglet==='eval'&&(cpf.preset||parseFloat(cpf.prixMax)>0))n++;
-  if(cpf.q.trim())n++;
-  return n;
-}
-function cpfFiltresHTML(on,base){
-  var defs=cpfDefs(on), f=cpf.f[on]||{};
-  var h='<div class="cpf-filters">';
-  if(on==='eval'){
-    var bp=cpfFiltrer(base,on,'preset');
-    h+='<div class="cpf-presets">'+CPF_PRESETS.map(function(p){
-      var n=bp.filter(p.t).length;
-      return '<button type="button" class="cpf-chip'+(cpf.preset===p.k?' on':'')+'" onclick="cpfPreset(\''+p.k+'\')">'+esc(p.l)+'<i>'+n+'</i></button>';
-    }).join('')+'</div>';
-  }
-  h+='<div class="cpf-fmenus">';
-  defs.forEach(function(d){
-    var val=f[d.k], nb=d.multi?(val||[]).length:(val?1:0);
-    var open=cpf.menu===d.k;
-    h+='<div class="cpf-fm'+(open?' open':'')+'">'
-      +'<button type="button" class="cpf-fm-b'+(nb?' on':'')+'" aria-expanded="'+open+'" onclick="cpfMenu(\''+d.k+'\',event)">'+esc(d.l)+(nb?'<i>'+(d.multi?nb:'1')+'</i>':'')+'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>';
-    if(open){
-      var bs=cpfFiltrer(base,on,d.k);
-      h+='<div class="cpf-pop" role="dialog" aria-label="'+esc(d.l)+'" onclick="event.stopPropagation()">';
-      if(!d.multi)h+=cpfOpt(d,'',(val?'':'on'),'Tout',bs.length);
-      d.o.forEach(function(o){
-        var n=bs.filter(function(x){var v=d.v(x);return Array.isArray(v)?v.indexOf(o[0])>=0:String(v)===String(o[0])}).length;
-        if(d.taille&&!n&&!(val||[]).some(function(x){return String(x)===String(o[0])}))return;
-        var sel=d.multi?(val||[]).some(function(x){return String(x)===String(o[0])}):String(val)===String(o[0]);
-        h+=cpfOpt(d,o[0],sel?'on':'',o[1],n,o[2]);
-      });
-      h+='</div>';
-    }
-    h+='</div>';
+/* Les filtres actifs, chacun retirable d'un clic. */
+function cpxActifsHTML(on,L){
+  var f=cpf.f[on]||{}, P=[];
+  cpfDefs(on).forEach(function(d){
+    var v=f[d.k]; if(!(Array.isArray(v)?v.length:v))return;
+    (Array.isArray(v)?v:[v]).forEach(function(x){
+      var o=d.o.find(function(y){return String(y[0])===String(x)});
+      P.push('<button type="button" class="cpx-act" onclick="cpfFiltre(\''+d.k+'\',\''+cpfJs(x)+'\')"><span>'+esc(d.l)+'</span>'+esc(o?o[1]:x)+'<i aria-hidden="true">×</i></button>');
+    });
   });
-  if(on==='eval'){
-    h+='<label class="cpf-pmax'+(parseFloat(cpf.prixMax)>0?' on':'')+'"><span>Prix max</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="$" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label>';
+  if(on==='eval'&&cpf.preset){var p=CPX_INTENTS[cpf.preset];P.unshift('<button type="button" class="cpx-act or" onclick="cpfPreset(\''+cpf.preset+'\')">'+esc(p?p[0]:cpf.preset)+'<i aria-hidden="true">×</i></button>')}
+  if(on==='eval'&&parseFloat(cpf.prixMax)>0)P.push('<button type="button" class="cpx-act" onclick="cpfPrixMax(\'\')"><span>Prix max</span>'+cpfUSD(+cpf.prixMax)+'<i aria-hidden="true">×</i></button>');
+  if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
+  var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
+  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · par '+esc(tl.toLowerCase())+'</small></span>'
+    +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
+}
+
+/* ─── Une offre en carte ─── */
+function cpxCarte(o,on){
+  var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
+  var h='<div class="cpx-c'+(idx>=0?' sel':'')+'" role="listitem"><div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
+    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
+      +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
+  if(on==='fin'){
+    var coh=cpfCohCat(l.coherence), nw=cpfNewsCat(l.news);
+    h+='<div class="cpx-c-p"><span class="cpx-t">'+cpfK(l.t)+'</span><div class="cpx-px"><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div></div>'
+      +'<div class="cpx-c-s"><div><span>Drawdown</span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></div>'
+        +'<div><span>Cohérence</span><b class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</b></div>'
+        +'<div><span>News</span><b class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</b></div></div>'
+      +'<p class="cpx-c-f">'+cpxIc('fleche','mini')+esc(l.frequence||'Fréquence non renseignée')+'</p>'
+    +'</div><div class="cpx-c-a">'+(l.cap?'<span class="cpx-cap">'+esc(l.cap)+'</span>':'<span></span>')
+      +'<button type="button" class="cpx-lien" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">Le guide '+cpxIc('fleche')+'</button></div></div>';
+    return h;
   }
-  h+='</div></div>';
+  var px=cpfPrix(l), rem=cpxRemise(l), act=Number(l.activation)>0;
+  h+='<div class="cpx-c-p"><span class="cpx-t">'+cpfK(l.t)+'</span><div class="cpx-px"><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
+      +(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')+'</div></div>'
+    +'<div class="cpx-c-s"><div><span>Objectif</span><b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></div>'
+      +'<div><span>Drawdown</span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></div>'
+      +'<div><span>Activation</span><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></div></div>'
+    +cpxLectureHTML(o)
+  +'</div><div class="cpx-c-a">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)
+    +'<button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>Comparé':cpxIc('plus')+'Comparer')+'</button></div></div>';
   return h;
 }
-function cpfOpt(d,v,cls,lab,n,firme){
-  var js='cpfFiltre(\''+d.k+'\',\''+cpfJs(v)+'\')';
-  return '<button type="button" class="cpf-opt '+cls+(n?'':' zero')+'" onclick="'+js+'">'
-    +(d.multi?'<span class="cpf-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span>':'<span class="cpf-radio" aria-hidden="true"></span>')
-    +(firme?cpfLogo(firme,'xs'):d.taille?'<i class="cpf-dot '+cpfTailleCls(+v)+'"></i>':'')
-    +'<span class="cpf-opt-l">'+esc(lab)+'</span><i class="cpf-opt-n">'+n+'</i></button>';
+/* ─── Une offre en ligne (vue liste) ─── */
+function cpxLigneTete(on){
+  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
+    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
 }
-function cpfEnteteHTML(on){
-  if(on==='fin')return '<div class="cpf-tr cpf-th" role="row"><span></span><span>Propfirm</span><span>Taille</span><span>Cohérence</span><span>Drawdown financé</span><span>Profit split</span><span>Payout cap</span><span>Fréquence</span><span>News</span></div>';
-  return '<div class="cpf-tr cpf-th" role="row"><span></span><span>Propfirm</span><span>Taille</span><span>Prix</span><span>Code promo</span><span>Activation</span><span>Plateforme</span><span>Drawdown</span><span>Objectif</span><span>Note</span></div>';
+function cpxLigne(o,on){
+  var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id);
+  var nom='<span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
+  var dd='<span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
+  var ouvre=' tabindex="0" role="listitem" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
+  if(on==='fin'){var coh=cpfCohCat(l.coherence),nw=cpfNewsCat(l.news);
+    return '<div class="cpx-l"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span><span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b></span>'+dd
+      +'<span class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</span><span class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</span><span class="cpx-l-go">'+cpxIc('fleche')+'</span></div>'}
+  var r=cpxRatio(l), rem=cpxRemise(l);
+  return '<div class="cpx-l'+(idx>=0?' sel':'')+'"'+ouvre+'>'+nom+'<span class="cpx-l-t">'+cpfK(l.t)+'</span>'
+    +'<span class="cpx-l-p"><b>'+(o.total!=null?cpfUSD(cpfPrix(l),2):'—')+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</span>'
+    +'<span>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</span>'+dd
+    +'<span>'+(r?cpxNb(r)+'×':'—')+'</span><span>'+cpfAnneau(cpfNote(o))+'</span>'
+    +'<span><button type="button" class="cpx-cmp mini'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" aria-label="Comparer" onclick="event.stopPropagation();cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>':cpxIc('plus'))+'</button></span></div>';
 }
-function cpfCelFirme(o){
-  return '<div class="cpf-c-firm" data-l="">'+cpfLogo(o.f)
-    +'<span><button type="button" class="cpf-nom" onclick="event.stopPropagation();cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')" data-tip="Voir le guide '+esc(o.f.nom)+'">'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</button>'
-    +'<small><span>'+esc(o.f.nom)+'</span>'+cpfDrapeau(o.f.pays)+(o.f.annee?'<span>'+o.f.annee+'</span>':'')+'</small></span></div>';
-}
-function cpfCelTaille(t){return '<div class="cpf-c-t" data-l="Taille"><i class="cpf-dot '+cpfTailleCls(t)+'"></i>'+cpfK(t)+'</div>'}
-function cpfTete(o){
-  var idx=cpf.sel.indexOf(o.id);
-  if(cpf.cmp)return '<span class="cpf-pick'+(idx>=0?' on':'')+'" aria-hidden="true">'+(idx>=0?'ABCD'[idx]:'')+'</span>';
-  return '<span class="cpf-chev'+(cpf.ouv===o.id?' on':'')+'" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span>';
-}
-function cpfLigneEval(o){
-  var l=o.l, ouv=cpf.ouv===o.id&&!cpf.cmp, sel=cpf.sel.indexOf(o.id)>=0;
-  var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+(sel?' sel':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
-    +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
-    +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Prix">'+cpfPrixHTML(l)+'</div>'
-    +'<div data-l="Code promo">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+'</div>'
-    +'<div data-l="Activation">'+cpfActHTML(l.activation)+'</div>'
-    +'<div data-l="Plateforme">'+cpfPlatLogos(l.plateformes)+'</div>'
-    +'<div data-l="Drawdown">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Objectif" class="cpf-num">'+(l.objectif!=null?cpfUSD(l.objectif):'<span class="cpf-mu">—</span>')+'</div>'
-    +'<div data-l="Note">'+cpfAnneau(cpfNote(o))+'</div>'
-  +'</div>';
-  if(ouv){
-    var c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
-    h+='<div class="cpf-det" role="row"><div class="cpf-det-g">'
-      +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')
-      +cpfKV('Sizing',l.sizing||'—')
-      +cpfKV('Constance',c)
-      +cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
-      +cpfKV('Scalping',o.f.scalping||'—')
-      +cpfKV('Max comptes',o.f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))
-      +cpfKV('Licence fournie',l.licence||'—')
-      +cpfKV('Bonds',l.bonds?'Autorisés':'Non')
-      +cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
-      +(cpfPromoActive(l)&&l.remise?cpfKV('Promo',l.remise+(l.fin?' · jusqu’au '+l.fin:'')+(l.code?'':' · '+cpfSansCode(l).toLowerCase())):'')
-    +'</div><div class="cpf-det-a">'
-      +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button>'
-      +(cpfUrl(o.f.lien||o.f.site)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(o.f.lien||o.f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(o.f.id)+'\')">Site officiel ↗</a>':'')
-    +'</div></div>';
+
+/* ─── La fiche d'une offre (panneau latéral) ─── */
+function cpxFiche(id){cpf.fiche=id;cpf.aff=false;cpf.triPop=false;renderComparateur()}
+function cpxFermer(){cpf.fiche='';cpf.aff=false;renderComparateur()}
+function cpfFicheHTML(){
+  var o=cpfOffres(cpf.onglet).find(function(x){return x.id===cpf.fiche}); if(!o)return '';
+  var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id), lien=cpfUrl(f.lien||f.site), corps='';
+  if(cpf.onglet==='fin'){
+    corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div>'
+      +'<div class="cpx-kvs">'+cpfKV('Profit split',l.split||'—')+cpfKV('Drawdown financé',(l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
+      +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')+cpfKV('Sizing',l.sizing||'—')
+      +cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('Fréquence',l.frequence||'—')+cpfKV('News',l.news||'—')+'</div>';
+  }else{
+    var px=cpfPrix(l), rem=cpxRemise(l), c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
+    corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
+        +(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')
+        +'<div class="cpx-dr-code">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+(cpfPromoActive(l)&&l.fin?'<small>jusqu’au '+esc(l.fin)+'</small>':'')+'</div></div>'
+      +'<h4>La lecture Minotor</h4>'+cpxLectureHTML(o,true)
+      +(l.jours!=null?'<p class="cpx-dr-n">Validable en <b>'+l.jours+' jour'+(l.jours>1?'s':'')+'</b> de trading au plus tôt.</p>':'')
+      +'<h4>Les règles</h4><div class="cpx-kvs">'
+        +cpfKV('Objectif',l.objectif!=null?cpfUSD(l.objectif):'—')+cpfKV('Drawdown',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
+        +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')+cpfKV('Constance',c)+cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
+        +cpfKV('Sizing',l.sizing||'—')+cpfKV('Scalping',f.scalping||'—')+cpfKV('Bonds',l.bonds?'Autorisés':'Non')+'</div>'
+      +'<h4>Le compte</h4><div class="cpx-kvs">'
+        +cpfKV('Activation',Number(l.activation)>0?cpfUSD(l.activation):'Gratuite')+cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
+        +cpfKV('Plateformes',(l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—')+cpfKV('Licence fournie',l.licence||'—')
+        +cpfKV('Max comptes',f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))+'</div>';
   }
-  return h;
-}
-function cpfLigneFin(o){
-  var l=o.l, ouv=cpf.ouv===o.id;
-  var coh=cpfCohCat(l.coherence), sp=cpfSplitCat(l.split), nw=cpfNewsCat(l.news);
-  var h='<div class="cpf-tr cpf-row'+(ouv?' ouv':'')+'" role="row" tabindex="0" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" onkeydown="if(event.key===\'Enter\'){cpfClicLigne(\''+cpfJs(o.id)+'\')}" aria-expanded="'+ouv+'">'
-    +'<div class="cpf-c-h">'+cpfTete(o)+'</div>'
-    +cpfCelFirme(o)+cpfCelTaille(l.t)
-    +'<div data-l="Cohérence">'+cpfPastille(cpfCohCourt(l.coherence),coh==='aucune'?'ok':coh==='stricte'?'bad':'warn').replace('<span ','<span data-tip="'+esc(l.coherence||'')+'" ')+'</div>'
-    +'<div data-l="Drawdown financé">'+cpfDDHTML(l.ddType,l.dd)+'</div>'
-    +'<div data-l="Profit split">'+cpfPastille(cpfSplitPastille(l.split),sp==='90'||sp==='prog'?'ok':'neutre').replace('<span ','<span data-tip="'+esc(l.split)+'" ')+'</div>'
-    +'<div data-l="Payout cap" class="cpf-txt">'+esc(l.cap||'—')+'</div>'
-    +'<div data-l="Fréquence" class="cpf-txt"><svg class="cpf-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/></svg>'+esc(l.frequence||'—')+'</div>'
-    +'<div data-l="News">'+cpfPastille((nw==='ok'?'✓ ':'⦸ ')+(nw==='ok'?'Autorisées':'Restreintes'),nw==='ok'?'ok':'bad').replace('<span ','<span data-tip="'+esc(l.news)+'" ')+'</div>'
-  +'</div>';
-  if(ouv){
-    h+='<div class="cpf-det" role="row"><div class="cpf-det-g">'
-      +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')
-      +cpfKV('Sizing différent',l.sizing||'—')+cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')
-      +cpfKV('Profit split',l.split||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('News',l.news||'—')
-    +'</div><div class="cpf-det-a"><button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(o.f.id)+'\')">Lire le guide '+esc(o.f.nom)+'</button></div></div>';
-  }
-  return h;
+  return '<div class="cpx-ov" onclick="if(event.target===this)cpxFermer()"><aside class="cpx-dr" role="dialog" aria-modal="true" aria-label="'+esc(o.p.nom+' '+cpfK(l.t))+'">'
+    +'<div class="cpx-dr-h">'+cpfLogo(f,'md')+'<span><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small><b>'+esc(o.p.nom)+'</b></span>'
+      +(cpf.onglet==='eval'?cpfAnneau(cpfNote(o)):'')+'<button type="button" class="cpf-x" onclick="cpxFermer()" aria-label="Fermer">×</button></div>'
+    +'<div class="cpx-dr-b" data-garde="fiche">'+corps+'</div>'
+    +'<div class="cpx-dr-f">'
+      +(cpf.onglet==='eval'?'<button type="button" class="cpf-btn '+(idx>=0?'gold':'dark')+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'Retirer de la comparaison':'Ajouter à la comparaison')+'</button>':'')
+      +'<button type="button" class="cpf-btn dark" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">Le guide '+esc(f.nom)+'</button>'
+      +(lien?'<a class="cpf-btn ghost" href="'+esc(lien)+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Site officiel ↗</a>':'')
+    +'</div></aside></div>';
 }
 function cpfKV(k,v,cls){return '<div class="cpf-kv '+(cls||'')+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'}
 
+/* ─── Affiner : tous les filtres, en pastilles, avec le nombre de comptes de chacune ─── */
+function cpxAffiner(v){cpf.aff=v;cpf.fiche='';cpf.triPop=false;renderComparateur()}
+function cpfAffinerHTML(){
+  var on=cpf.onglet, base=cpfOffres(on), f=cpf.f[on]||{}, L=cpfFiltrer(base,on);
+  var groupes=cpfDefs(on).map(function(d){
+    var val=f[d.k], bs=cpfFiltrer(base,on,d.k);
+    return '<div class="cpx-gr"><h4>'+esc(d.l)+(d.multi?'<small>plusieurs choix</small>':'')+'</h4><div class="cpx-chips">'+d.o.map(function(o){
+      var n=bs.filter(function(x){var v=d.v(x);return Array.isArray(v)?v.indexOf(o[0])>=0:String(v)===String(o[0])}).length;
+      var sel=d.multi?(val||[]).some(function(x){return String(x)===String(o[0])}):String(val)===String(o[0]);
+      if(!n&&!sel&&(d.taille||d.firme))return '';
+      return '<button type="button" class="cpx-ch'+(sel?' on':'')+(n?'':' zero')+'" aria-pressed="'+sel+'" onclick="cpfFiltre(\''+d.k+'\',\''+cpfJs(o[0])+'\')">'
+        +(d.firme?cpfLogo(o[2],'xs'):'')+esc(o[1])+'<i>'+n+'</i></button>';
+    }).join('')+'</div></div>';
+  }).join('');
+  if(on==='eval')groupes='<div class="cpx-gr"><h4>Budget maximum<small>tout compris</small></h4><label class="cpx-pmax"><span>$</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="150" value="'+esc(cpf.prixMax)+'" onchange="cpfPrixMax(this.value)" aria-label="Prix maximum en dollars"></label></div>'+groupes;
+  return '<div class="cpx-ov" onclick="if(event.target===this)cpxAffiner(false)"><aside class="cpx-dr cpx-aff" role="dialog" aria-modal="true" aria-label="Affiner">'
+    +'<div class="cpx-dr-h"><span><small>'+(on==='fin'?'Comptes financés':'Comptes d’évaluation')+'</small><b>Affiner</b></span><button type="button" class="cpf-x" onclick="cpxAffiner(false)" aria-label="Fermer">×</button></div>'
+    +'<div class="cpx-dr-b" data-garde="affiner">'+groupes+'</div>'
+    +'<div class="cpx-dr-f"><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout effacer</button><button type="button" class="cpf-btn gold" onclick="cpxAffiner(false)">Voir '+L.length+' compte'+(L.length>1?'s':'')+'</button></div>'
+  +'</aside></div>';
+}
+
 /* ─── Actions ─── */
-function cpfOnglet(o){cpf.onglet=o;cpf.ouv='';cpf.menu='';if(o==='fin'){cpf.cmp=false;cpf.modal=false}renderComparateur()}
-function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split')?-1:1}renderComparateur()}
-function cpfMenu(k,e){if(e)e.stopPropagation();cpf.menu=cpf.menu===k?'':k;renderComparateur()}
+function cpfOnglet(o){cpf.onglet=o;cpf.triPop=false;cpf.fiche='';if(o==='fin')cpf.modal=false;cpxRe()}
+function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split')?-1:1}cpf.triPop=false;cpxRe()}
+function cpxTriPop(e){if(e)e.stopPropagation();cpf.triPop=!cpf.triPop;renderComparateur()}
+function cpxTaille(t){
+  var f=cpf.f[cpf.onglet]=cpf.f[cpf.onglet]||{}, a=f.tailles||[];
+  f.tailles=!t||(a.length===1&&+a[0]===t)?[]:[t];
+  cpxRe();
+}
 function cpfFiltre(k,v){
   var on=cpf.onglet, f=cpf.f[on]=cpf.f[on]||{}, d=cpfDefs(on).find(function(x){return x.k===k});
   if(d.multi){
     var a=(f[k]||[]).slice(), i=a.findIndex(function(x){return String(x)===String(v)});
     if(i>=0)a.splice(i,1);else a.push(d.taille?+v:v);
     f[k]=a;
-  }else{f[k]=f[k]===v?'':v;cpf.menu=''}
-  cpf.ouv='';renderComparateur();
+  }else f[k]=f[k]===v?'':v;
+  cpxRe();
 }
-function cpfPreset(k){cpf.preset=cpf.preset===k?'':k;var p=CPF_PRESETS.find(function(x){return x.k===k});if(cpf.preset&&p)cpf.tri.eval={k:p.tri.k,s:p.tri.s};renderComparateur()}
-function cpfPrixMax(v){cpf.prixMax=String(v||'').replace(/[^\d.]/g,'');renderComparateur()}
+function cpfPreset(k){cpf.preset=cpf.preset===k?'':k;var p=CPF_PRESETS.find(function(x){return x.k===k});if(cpf.preset&&p)cpf.tri.eval={k:p.tri.k,s:p.tri.s};cpxRe()}
+function cpfPrixMax(v){cpf.prixMax=String(v||'').replace(/[^\d.]/g,'');cpxRe()}
 var cpfQT=0;
 function cpfChercher(v){cpf.q=v;clearTimeout(cpfQT);cpfQT=setTimeout(function(){
-  var a=document.activeElement, pos=a&&a.selectionStart;renderComparateur();
-  var i=document.querySelector('#cpf-host .cpf-search input');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
+  var a=document.activeElement, pos=a&&a.selectionStart;cpxRe();
+  var i=document.querySelector('#cpf-host .cpx-q input');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
 },180)}
-function cpfReset(){cpf.f[cpf.onglet]={};cpf.preset='';cpf.prixMax='';cpf.q='';cpf.menu='';renderComparateur()}
-function cpfClicLigne(id){
-  if(cpf.cmp){
-    var i=cpf.sel.indexOf(id);
-    if(i>=0)cpf.sel.splice(i,1);
-    else if(cpf.sel.length<4)cpf.sel.push(id);
-    else if(typeof sfToast==='function')sfToast('4 comptes maximum');
-  }else cpf.ouv=cpf.ouv===id?'':id;
+function cpfReset(){cpf.f[cpf.onglet]={};cpf.preset='';cpf.prixMax='';cpf.q='';cpf.triPop=false;cpxRe()}
+function cpxSel(id){
+  var i=cpf.sel.indexOf(id);
+  if(i>=0)cpf.sel.splice(i,1);
+  else if(cpf.sel.length<4)cpf.sel.push(id);
+  else if(typeof sfToast==='function')sfToast('4 comptes maximum');
   renderComparateur();
 }
-function cpfModeComparer(){cpf.cmp=!cpf.cmp;cpf.ouv='';if(!cpf.cmp){cpf.sel=[];cpf.modal=false}renderComparateur()}
 document.addEventListener('click',function(e){
-  if(cpf.menu&&!(e.target.closest&&e.target.closest('.cpf-fm'))){cpf.menu='';if(typeof currentView!=='undefined'&&currentView==='comparateur')renderComparateur()}
+  if(cpf.triPop&&!(e.target.closest&&e.target.closest('.cpx-tri'))){cpf.triPop=false;if(typeof currentView!=='undefined'&&currentView==='comparateur')renderComparateur()}
 });
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape'||typeof currentView==='undefined'||currentView!=='comparateur')return;
-  if(cpf.modal){cpf.modal=false;renderComparateur()}else if(cpf.menu){cpf.menu='';renderComparateur()}
+  if(cpf.modal){cpf.modal=false;renderComparateur()}
+  else if(cpf.fiche||cpf.aff){cpxFermer()}
+  else if(cpf.triPop){cpf.triPop=false;renderComparateur()}
 });
 
 /* ─── Comparer : jusqu'à 4 comptes, A B C D ─── */
@@ -40409,8 +40855,8 @@ function cpfSelBarHTML(){
   for(var i=0;i<4;i++){
     var o=S[i];
     slots+=o?'<div class="cpf-slot"><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'+cpfLogo(o.f,'sm')
-      +'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+'<strong>'+cpfUSD(o.total,2)+' · '+cpfK(o.l.t)+'</strong></span>'
-      +'<button type="button" class="cpf-x" onclick="cpfClicLigne(\''+cpfJs(o.id)+'\')" aria-label="Retirer">×</button></div>'
+      +'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'<strong>'+cpfUSD(o.total,2)+'</strong></span>'
+      +'<button type="button" class="cpf-x" onclick="cpxSel(\''+cpfJs(o.id)+'\')" aria-label="Retirer">×</button></div>'
       :'<div class="cpf-slot vide"><b class="cpf-slot-l">'+'ABCD'[i]+'</b><span>'+(i<2?'Choisis un compte':'Optionnel')+'</span></div>';
   }
   var ecart='';
@@ -40418,7 +40864,7 @@ function cpfSelBarHTML(){
   return '<div class="cpf-selbar" role="region" aria-label="Comparaison">'+slots
     +'<div class="cpf-sel-a"><span>'+S.length+'/4 sélectionnés</span>'+ecart
     +'<button type="button" class="cpf-btn gold" onclick="cpfModal(true)"'+(S.length<2?' disabled':'')+'>Comparer →</button>'
-    +'<button type="button" class="cpf-x" onclick="cpfModeComparer()" aria-label="Quitter la comparaison">×</button></div></div>';
+    +'<button type="button" class="cpf-x" onclick="cpf.sel=[];cpf.modal=false;renderComparateur()" aria-label="Vider la comparaison">×</button></div></div>';
 }
 function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
 function cpfModalHTML(){
@@ -40489,10 +40935,25 @@ function cpfModalHTML(){
    l'admin ; tant qu'ils sont vides, la page écrit une version factuelle
    tirée des données. */
 var CPF_SECTIONS=[
-  ['presentation','Présentation'],['evaluations','Évaluations'],['regles','Règles de trading'],
-  ['styles','Styles autorisés'],['plateformes','Plateformes'],['commissions','Commissions'],
-  ['finance','Compte financé'],['verdict','Verdict'],['savoir','Bon à savoir'],['faq','FAQ']
+  ['presentation','En bref'],['evaluations','Les formules'],['regles','Les règles'],
+  ['styles','Styles de trading'],['plateformes','Plateformes'],['commissions','Frais et contrats'],
+  ['finance','Le compte financé'],['verdict','Notre avis'],['savoir','Bon à savoir'],['faq','Questions']
 ];
+/* Sous chaque titre de section, une phrase qui dit ce qu'on y trouve ; et son icône au trait. */
+var CPF_SOUS={
+  presentation:'Qui est {f}, d’où elle vient et ce qu’elle propose.',evaluations:'Chaque formule, taille par taille, aux prix d’aujourd’hui.',
+  regles:'Drawdown, constance, news, horaires : ce qui peut te coûter le compte.',styles:'Ce que tu as le droit de faire, et ce qui est surveillé.',
+  plateformes:'Où tu trades, et ce qui t’est fourni.',commissions:'Ce que coûte un aller-retour, et combien de contrats tu peux prendre.',
+  finance:'Du compte validé au premier payout.',verdict:'Points forts, points faibles et nos notes.',
+  savoir:'Promos, support, inactivité et pays exclus.',faq:'Les réponses courtes aux questions qu’on nous pose.'
+};
+var CPF_SIC={
+  presentation:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',evaluations:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 5v14"/>',
+  regles:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',styles:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
+  plateformes:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',commissions:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
+  finance:'<path d="M4 19h16M6 16V10M10 16V7M14 16v-4M18 16V5"/>',verdict:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  savoir:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',faq:'<path d="M5 5h14v10H9l-4 4z"/><path d="M10 9.5a2 2 0 1 1 2.8 1.8c-.5.2-.8.7-.8 1.2M12 14h.01"/>'
+};
 var CPF_DD_TXT={
   EOD:'Le drawdown ne se recalcule qu’à la clôture de la séance : un gain latent en cours de journée ne remonte pas le seuil de liquidation, seul le résultat de fin de journée compte.',
   TRAIL:'Le seuil suit ton plus haut en temps réel pendant la séance, gains latents compris. Un trade qui monte puis revient fait monter le seuil pour de bon : c’est le type le plus exigeant.',
@@ -40531,16 +40992,35 @@ function cpfStats(f){
   return {min:min,tailles:tailles,dd:dd,split:split,splits:cpfUniq(splits)};
 }
 
+/* La note Minotor d'une firme : la moyenne des notes de ses formules d'évaluation. */
+function cpfNoteFirme(f){var n=cpfE(f).map(function(p){return p.note}).filter(function(x){return x!=null&&x!==''}).map(Number);return n.length?Math.round(n.reduce(function(a,b){return a+b},0)/n.length*10)/10:null}
+function cpfCouleur(f){return window.jdFirmeCouleur?jdFirmeCouleur(f.nom):'#D4AF37'}
+var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs']];
+/* La bibliothèque des guides : une carte par firme, à sa couleur, avec ce qu'elle fait de mieux. */
 function cpfGuidesHTML(){
-  var F=cpfFirmes();
-  return '<div class="cpf-gl" data-casse="non"><div class="cpf-gl-h"><h2>Guides prop firms</h2><p>Les règles de chaque firme, décryptées depuis ses données : formules, drawdown, constance, payouts, commissions et pays exclus.</p></div>'
-    +'<div class="cpf-gl-g">'+F.map(function(f){
-      var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length;
-      return '<button type="button" class="cpf-gcard" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
-        +'<div class="cpf-gcard-h">'+cpfLogo(f,'md')+'<span><b data-tip="'+esc(f.nom)+'">'+esc(f.nom)+'</b>'
-          +'<small data-tip="'+esc((f.paysNom||'')+(f.annee?' · '+f.annee:''))+'">'+cpfDrapeau(f.pays)+'<i>'+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</i></small></span></div>'
-        +'<div class="cpf-gcard-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span><span><i>Formules</i><b>'+nE+'</b></span><span><i>'+(cpfStatsMembres(f)?'Réussite membres':'Trustpilot')+'</i><b>'+(cpfStatsMembres(f)?cpfStatsMembres(f).reussite+' %':(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—'))+'</b></span></div>'
-        +'<div class="cpf-gcard-f">'+(pr?'<em class="cpf-gcard-p">-'+esc(String(pr.remises[0]||'Promo').replace(/^-/,''))+'</em>':'')+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'<span>Le guide →</span></div>'
+  var tests={tout:function(){return true},promo:function(f){return !!cpfPromoFirme(f)},eod:function(f){return cpfStats(f).dd.indexOf('EOD')>=0},
+    sansact:function(f){var L=cpfLignesE(f);return L.length&&L.every(function(x){return !(Number(x.l.activation)>0)})},direct:function(f){return cpfE(f).some(function(p){return p.type==='direct'})}};
+  var T=cpfFirmes(), F=T.filter(tests[cpf.gf]||tests.tout);
+  var cle={nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
+  F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
+  return '<div class="cpx-gl" data-casse="non">'
+    +'<div class="cpx-hero cpx-gl-hero"><div class="cpx-hero-t"><span class="cpx-eye">Guides Minotor</span><h1>Chaque prop firm, lue <em>à la loupe</em>.</h1>'
+      +'<p>Formules, drawdown, constance, payouts, frais et pays exclus : '+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
+    +'<div class="cpx-gl-bar"><div class="cpx-chips">'+CPF_GFILTRES.map(function(x){var n=T.filter(tests[x[0]]).length;
+        return '<button type="button" class="cpx-ch'+(cpf.gf===x[0]?' on':'')+'" aria-pressed="'+(cpf.gf===x[0])+'" onclick="cpf.gf=\''+x[0]+'\';renderComparateur()">'+esc(x[1])+'<i>'+n+'</i></button>'}).join('')+'</div>'
+      +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
+        return '<button type="button" class="'+(cpf.gt===x[0]?'on':'')+'" aria-pressed="'+(cpf.gt===x[0])+'" onclick="cpf.gt=\''+x[0]+'\';renderComparateur()">'+x[1]+'</button>'}).join('')+'</div></div>'
+    +'<div class="cpx-gl-g">'+F.map(function(f){
+      var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length, A=cpfPourContreAuto(f), g=f.guide||{}, pour=(g.pour&&g.pour[0])||A.pour[0]||'', note=cpfNoteFirme(f), m=cpfStatsMembres(f);
+      return '<button type="button" class="cpx-gc" style="--fc:'+esc(cpfCouleur(f))+'" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
+        +(f.logo?'<img class="cpx-gc-wm" src="'+esc(f.logo)+'" alt="" aria-hidden="true" loading="lazy">':'')
+        +'<div class="cpx-gc-h">'+cpfLogo(f,'md')+(pr?'<em class="cpx-gc-p">'+esc(String(pr.remises[0]||'Promo').replace(/^-/,'').replace(/^(\d+)\s*%/,'−$1 %'))+'</em>':'')+'</div>'
+        +'<h3>'+esc(f.nom)+'</h3><small class="cpx-gc-o">'+cpfDrapeau(f.pays)+esc((f.paysNom||'')+(f.annee?' · depuis '+f.annee:''))+'</small>'
+        +(pour?'<p class="cpx-gc-v">'+cpxIc('ok')+esc(pour)+'</p>':'')
+        +'<div class="cpx-gc-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span>'
+          +'<span><i>Formules</i><b>'+nE+'</b></span>'
+          +'<span><i>'+(m?'Réussite membres':note!=null?'Note Minotor':'Trustpilot')+'</i><b>'+(m?m.reussite+' %':note!=null?String(note).replace('.',',')+'<small>/10</small>':(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—'))+'</b></span></div>'
+        +'<div class="cpx-gc-f"><span class="cpx-gc-dd">'+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'</span><span class="cpx-lien">Lire le guide '+cpxIc('fleche')+'</span></div>'
       +'</button>';
     }).join('')+'</div></div>';
 }
@@ -40615,55 +41095,66 @@ function cpfFaqAuto(f){
 }
 
 /* ─── La page ─── */
+/* ─── La page ───
+   Un bandeau à la couleur de la firme (logo, note Minotor, code promo), l'essentiel en six
+   chiffres, une navigation qui suit la lecture, puis dix sections aux titres sobres. */
 function cpfGuideHTML(f){
-  var g=f.guide||{}, s=cpfStats(f), pr=cpfPromoFirme(f), t=f.trust||{}, E=cpfE(f);
+  var g=f.guide||{}, s=cpfStats(f), pr=cpfPromoFirme(f), t=f.trust||{}, E=cpfE(f), note=cpfNoteFirme(f);
   var etoiles=t.note?'<span class="cpf-stars" style="--n:'+(t.note/5*100).toFixed(0)+'%" aria-hidden="true">★★★★★</span>':'';
   var dd=s.dd.length>1?'Au choix':(s.dd[0]||'—');
-  var h='<div class="cpf-g" data-casse="non">'
-  +'<div class="cpf-g-hero"><div class="cpf-g-hl">'
-    +'<button type="button" class="cpf-back" onclick="cpfAller(\'guides\')">← Guides prop firms</button>'
-    +'<h1>'+esc(f.nom)+'</h1>'
-    +'<p class="cpf-g-by">Fiche Minotor'+(f.majLe?' · Mis à jour le '+esc(cpfDateFr(f.majLe)):'')+'</p>'
-    +'<div class="cpf-g-meta"><span class="cpf-tag">'+cpfDrapeau(f.pays)+' '+esc(f.paysNom||'')+(f.annee?' · '+f.annee:'')+'</span>'
-      +(cpfStatsMembres(f)?'<span class="cpf-tag cpf-tag-m" data-tip="Réussite des évaluations chez les membres Minotor">'+cpfStatsMembres(f).reussite+' % de réussite chez les membres</span>':'')
-      +(t.note?'<a class="cpf-tp" href="'+esc(cpfUrl(t.url)||'#')+'" target="_blank" rel="noopener"><b>'+String(t.note).replace('.',',')+'</b>'+etoiles+'<span>'+(t.avis?cpfMille(t.avis)+' avis Trustpilot':'Trustpilot')+'</span></a>':'')+'</div>'
-    +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):'Toutes les règles de '+esc(f.nom)+' décryptées en français : '+E.length+' formule'+(E.length>1?'s':'')+', drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'.')+'</p>'
-    +'<div class="cpf-g-cta">'
-      +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Voir '+esc(f.nom)+' ↗</a>':'')
-      +'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Comparer les prix</button>'
-      +(cpfUrl(f.faq)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(f.faq))+'" target="_blank" rel="noopener">FAQ officielle ↗</a>':'')
-    +'</div></div>'
-    +'<div class="cpf-g-card">'
-      +'<div class="cpf-g-card-h">'+cpfLogo(f,'lg')+'<div>'+(pr
-        ?'<span class="cpf-lbl">Code promo</span>'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">'+(pr.cache?'Code à venir':'Remise sans code')+'</b>')
-          +'<p><b>'+esc(pr.remises.join(' / '))+'</b> de réduction sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.fin?' · jusqu’au '+esc(pr.fin):'')+'</p>'
-        :'<span class="cpf-lbl">Code promo</span><p class="cpf-mu">Pas de code officiel en ce moment.</p>')+'</div></div>'
-      +'<div class="cpf-g-tiles">'
-        +'<div><span>Prix d’entrée</span><b class="vert">'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b><small>'+(s.min?esc(s.min.p.nom+' '+cpfK(s.min.l.t))+(cpfPromoActive(s.min.l)&&s.min.l.code?', code '+esc(s.min.l.code):''):'')+'</small></div>'
-        +'<div><span>Drawdown</span><b>'+esc(dd)+'</b><small>'+esc(s.dd.map(function(d){return CPF_DD[d]||d}).join(' ou '))+'</small></div>'
-        +'<div><span>Profit split</span><b>'+esc(cpfSplitCourt(s.split)||'—')+'</b><small>'+esc(s.splits.length>1?s.splits.length+' variantes selon la formule':'')+'</small></div>'
-        +'<div><span>Formules</span><b>'+E.length+'</b><small>'+esc(E.length<=4?E.map(function(p){return p.nom}).join(' · '):E.slice(0,3).map(function(p){return p.nom}).join(' · ')+'…')+'</small></div>'
+  var freq=cpfUniq([].concat.apply([],cpfFi(f).map(function(p){return p.tailles.map(function(l){return l.frequence})})))[0]||'';
+  var C=2*Math.PI*44, anneau=note!=null?'<div class="cpx-gn"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="tr"/><circle cx="50" cy="50" r="44" class="fi" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-note/10)).toFixed(1)+'"/></svg><b>'+String(note).replace('.',',')+'<small>/10</small></b><span>Note Minotor</span></div>':'';
+  return '<div class="cpf-g cpx-gp" data-casse="non" style="--fc:'+esc(cpfCouleur(f))+'">'
+  +'<div class="cpx-gh">'+(f.logo?'<img class="cpx-gh-wm" src="'+esc(f.logo)+'" alt="" aria-hidden="true">':'')
+    +'<button type="button" class="cpf-back" onclick="cpfAller(\'guides\')">← Tous les guides</button>'
+    +'<div class="cpx-gh-in"><div class="cpx-gh-l">'
+      +'<div class="cpx-gh-id">'+cpfLogo(f,'lg')+'<div><span class="cpx-eye">Guide Minotor</span><h1>'+esc(f.nom)+'</h1>'
+        +'<p class="cpf-g-by">'+(f.majLe?'Mis à jour le '+esc(cpfDateFr(f.majLe)):'Fiche Minotor')+'</p></div></div>'
+      +'<div class="cpf-g-meta"><span class="cpf-tag">'+cpfDrapeau(f.pays)+' '+esc(f.paysNom||'')+(f.annee?' · depuis '+f.annee:'')+'</span>'
+        +(cpfStatsMembres(f)?'<span class="cpf-tag cpf-tag-m" data-tip="Réussite des évaluations chez les membres Minotor">'+cpfStatsMembres(f).reussite+' % de réussite chez les membres</span>':'')
+        +(t.note?'<a class="cpf-tp" href="'+esc(cpfUrl(t.url)||'#')+'" target="_blank" rel="noopener"><b>'+String(t.note).replace('.',',')+'</b>'+etoiles+'<span>'+(t.avis?cpfMille(t.avis)+' avis Trustpilot':'Trustpilot')+'</span></a>':'')+'</div>'
+      +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):esc(f.nom)+' en clair : '+E.length+' formule'+(E.length>1?'s':'')+', drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'. Tout ce qu’il faut savoir avant d’acheter.')+'</p>'
+      +'<div class="cpf-g-cta">'
+        +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Voir '+esc(f.nom)+' ↗</a>':'')
+        +'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Ses comptes dans le comparateur</button>'
+        +(cpfUrl(f.faq)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(f.faq))+'" target="_blank" rel="noopener">FAQ officielle ↗</a>':'')
       +'</div></div>'
+      +'<aside class="cpx-gh-r">'+anneau
+        +'<div class="cpx-gpromo cpf-g-card-h">'+(pr
+          ?'<span class="cpf-lbl">Code promo</span>'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">'+(pr.cache?'Code à venir':'Remise sans code')+'</b>')
+            +'<p><b>'+esc(pr.remises.join(' / '))+'</b> sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.fin?' · jusqu’au '+esc(pr.fin):'')+'</p>'
+          :'<span class="cpf-lbl">Code promo</span><p class="cpf-mu">Pas de code officiel en ce moment.</p>')+'</div>'
+      +'</aside></div></div>'
+  +'<div class="cpx-ess">'
+    +'<div><span>Prix d’entrée</span><b class="vert">'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b><small>'+(s.min?esc(s.min.p.nom+' '+cpfK(s.min.l.t)):'')+'</small></div>'
+    +'<div><span>Drawdown</span><b>'+esc(dd)+'</b><small>'+esc(s.dd.map(function(d){return CPF_DD[d]||d}).join(' ou '))+'</small></div>'
+    +'<div><span>Profit split</span><b>'+esc(cpfSplitCourt(s.split)||'—')+'</b><small>'+esc(s.splits.length>1?s.splits.length+' variantes selon la formule':'en compte financé')+'</small></div>'
+    +'<div><span>Formules</span><b>'+E.length+'</b><small>'+esc(E.length<=3?E.map(function(p){return p.nom}).join(' · '):E.slice(0,2).map(function(p){return p.nom}).join(' · ')+'…')+'</small></div>'
+    +'<div><span>Payouts</span><b class="petit">'+esc(freq||'—')+'</b><small>la règle la plus courante</small></div>'
+    +'<div><span>Comptes max</span><b class="petit">'+esc(f.comptesMax||'—')+'</b><small>en même temps</small></div>'
   +'</div>'
-  +'<div class="cpf-g-body"><aside class="cpf-g-toc" aria-label="Sommaire"><b>Sommaire</b><nav>'
-    +CPF_SECTIONS.map(function(x,i){return '<a href="#cpf-s-'+x[0]+'" data-s="'+x[0]+'" onclick="event.preventDefault();cpfAncre(\''+x[0]+'\')"><i>'+('0'+(i+1)).slice(-2)+'</i>'+x[1]+'</a>'}).join('')
-    +'</nav><div class="cpf-g-prog"><i></i></div></aside>'
+  +'<nav class="cpf-g-toc cpx-nav" aria-label="Sommaire"><div class="cpx-nav-l">'
+    +CPF_SECTIONS.map(function(x){return '<a href="#cpf-s-'+x[0]+'" data-s="'+x[0]+'" onclick="event.preventDefault();cpfAncre(\''+x[0]+'\')">'+x[1]+'</a>'}).join('')
+    +'</div><div class="cpf-g-prog"><i></i></div></nav>'
   +'<div class="cpf-g-content">'
     +cpfSecPresentation(f)+cpfSecEvals(f)+cpfSecRegles(f)+cpfSecStyles(f)+cpfSecPlateformes(f)
     +cpfSecCommissions(f)+cpfSecFinance(f)+cpfSecVerdict(f)+cpfSecSavoir(f)+cpfSecFaq(f)
     +'<p class="cpf-g-src">'+esc(f.source||'')+' Les règles des prop firms changent souvent : vérifie toujours sur le site officiel avant d’acheter.</p>'
-  +'</div></div></div>';
-  return h;
+  +'</div></div>';
 }
+/* Une section : son icône, son titre (un nom, pas une question) et ce qu'on y trouve. */
+var cpfSecF=null;
 function cpfSec(id,n,titre,corps){
-  return '<section class="cpf-s" id="cpf-s-'+id+'"><div class="cpf-s-n">'+('0'+n).slice(-2)+' · '+esc(CPF_SECTIONS[n-1][1])+'</div><h2>'+titre+'</h2>'+corps+'</section>';
+  var sous=(CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
+  return '<section class="cpf-s cpx-s" id="cpf-s-'+id+'"><header class="cpx-s-h"><i class="cpx-s-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CPF_SIC[id]||'')+'</svg></i>'
+    +'<div><h2>'+esc(CPF_SECTIONS[n-1][1])+'</h2>'+(sous?'<p>'+esc(sous)+'</p>':'')+'</div></header>'+corps+'</section>';
 }
-function cpfNomG(f){return '<span class="cpf-or">'+esc(f.nom)+'</span>'}
 function cpfTexte(t){return String(t||'').split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')}
 
 function cpfSecPresentation(f){
+  cpfSecF=f;
   var g=f.guide||{}, flux=cpfUniq([].concat.apply([],cpfLignesE(f).map(function(x){return x.l.plateformes||[]}))).map(function(p){return cpfPlateforme(p).nom});
-  return cpfSec('presentation',1,'Qu’est-ce que '+cpfNomG(f)+' ?',
+  return cpfSec('presentation',1,'',
     (g.intro?cpfTexte(g.intro):cpfIntroAuto(f))
     +'<div class="cpf-tiles4">'
       +'<div><span>Flux de données</span><b>'+esc(flux.join(', ')||'—')+'</b></div>'
@@ -40687,7 +41178,7 @@ function cpfGuideMaj(sec){
   el.replaceWith(tmp.firstChild);
 }
 function cpfSecEvals(f){
-  var E=cpfE(f); if(!E.length)return cpfSec('evaluations',2,'Quels comptes propose '+cpfNomG(f)+' ?','<p class="cpf-mu">Aucune formule renseignée.</p>');
+  var E=cpfE(f); if(!E.length)return cpfSec('evaluations',2,'','<p class="cpf-mu">Aucune formule renseignée.</p>');
   var all=cpfLignesE(f).map(function(x){return x.prix}).filter(function(x){return x!=null}), gmin=Math.min.apply(null,all), gmax=Math.max.apply(null,all);
   var bars='<div class="cpf-ranges">'+E.map(function(p,k){
     var v=p.tailles.map(cpfPrix).filter(function(x){return x!=null}); if(!v.length)return '';
@@ -40701,7 +41192,7 @@ function cpfSecEvals(f){
     +(Number(l0.activation)>0?'Activation à '+cpfUSD(l0.activation)+' une fois l’évaluation réussie.':'Aucun frais d’activation.')
     +(p.type==='direct'?' Compte direct : pas d’évaluation à passer.':'');
   var promo=p.tailles.some(cpfPromoActive);
-  return cpfSec('evaluations',2,'Quels comptes propose '+cpfNomG(f)+' ?',
+  return cpfSec('evaluations',2,'',
     '<p>'+E.length+' formule'+(E.length>1?'s':'')+' : elles diffèrent par le type de drawdown, la constance, les limites de contrats et le prix.</p>'
     +bars+T.html
     +'<h3>Comptes '+esc(p.nom)+'</h3><p>'+desc+'</p>'
@@ -40733,16 +41224,16 @@ function cpfSecRegles(f){
   var news=(f.styles||[]).find(function(x){return /news/i.test(x.l)}), fnews=cpfUniq(F.map(function(l){return l.news}));
   var newsH=(news?'<div class="cpf-alert '+(CPF_ETATS[news.s]||['','warn'])[1]+'"><b>'+esc(news.l)+' : '+esc(news.t||(CPF_ETATS[news.s]||[''])[0])+'</b>'+(news.d?'<p>'+esc(news.d)+'</p>':'')+'</div>':'')
     +(fnews.length?'<p>En compte financé : '+esc(fnews.join(' · '))+'.</p>':'');
-  return cpfSec('regles',3,'Quelles sont les règles de trading chez '+cpfNomG(f)+' ?',
-    '<h3>Quel drawdown applique '+esc(f.nom)+' ?</h3>'+dd+cartes
-    +'<h3>Y a-t-il une règle de constance ?</h3><p>La constance limite la part d’une seule journée dans le profit total : au-delà, il faut continuer à trader pour diluer cette journée.</p>'+anneaux
-    +'<h3>Peut-on trader les news ?</h3>'+(newsH||'<p class="cpf-mu">Non renseigné.</p>')
-    +'<h3>Quels sont les horaires ?</h3><p>'+(f.flat?'Toutes les positions doivent être clôturées avant <b>'+esc(f.flat)+'</b> (heure de Paris), du lundi au vendredi. Aucune position ne passe le week-end.':'Positions à clôturer avant la fermeture du marché.')+'</p>'
-    +'<h3>Combien de comptes peut-on avoir ?</h3><div class="cpf-chipline"><span>Comptes simultanés</span><b>'+esc(f.comptesMax||'—')+'</b></div>');
+  return cpfSec('regles',3,'',
+    '<h3>Le drawdown</h3>'+dd+cartes
+    +'<h3>La constance</h3><p>La constance limite la part d’une seule journée dans le profit total : au-delà, il faut continuer à trader pour diluer cette journée.</p>'+anneaux
+    +'<h3>Les news</h3>'+(newsH||'<p class="cpf-mu">Non renseigné.</p>')
+    +'<h3>Les horaires</h3><p>'+(f.flat?'Toutes les positions doivent être clôturées avant <b>'+esc(f.flat)+'</b> (heure de Paris), du lundi au vendredi. Aucune position ne passe le week-end.':'Positions à clôturer avant la fermeture du marché.')+'</p>'
+    +'<h3>Le nombre de comptes</h3><div class="cpf-chipline"><span>Comptes simultanés</span><b>'+esc(f.comptesMax||'—')+'</b></div>');
 }
 function cpfSecStyles(f){
-  var S=f.styles||[]; if(!S.length)return cpfSec('styles',4,'Quels styles de trading sont autorisés ?','<p class="cpf-mu">Non renseigné.</p>');
-  return cpfSec('styles',4,'Quels styles de trading sont <span class="cpf-or">autorisés</span> chez '+esc(f.nom)+' ?',
+  var S=f.styles||[]; if(!S.length)return cpfSec('styles',4,'','<p class="cpf-mu">Non renseigné.</p>');
+  return cpfSec('styles',4,'',
     S.map(function(x){
       var e=CPF_ETATS[x.s]||['?','warn'], d=x.d||(/^scalping/i.test(x.l)&&f.scalping?f.scalping+'.':'');
       return '<div class="cpf-style"><div><b>'+esc(x.l)+'</b><span class="cpf-pill '+e[1]+'">'+esc(x.t||e[0])+'</span></div>'+(d?'<p>'+esc(d)+'</p>':'')+'</div>';
@@ -40753,7 +41244,7 @@ function cpfSecStyles(f){
 function cpfSecPlateformes(f){
   var L=cpfLignesE(f), flux=cpfUniq([].concat.apply([],L.map(function(x){return x.l.plateformes||[]})));
   var lic=cpfUniq(L.map(function(x){return x.l.licence}));
-  return cpfSec('plateformes',5,'Quelles <span class="cpf-or">plateformes</span> propose '+esc(f.nom)+' ?',
+  return cpfSec('plateformes',5,'',
     '<h3>Flux de données</h3><div class="cpf-pgrid">'+flux.map(function(id){var p=cpfPlateforme(id);
       return '<div>'+cpfPlatLogos([id])+'<b>'+esc(p.nom)+'</b><span class="cpf-pill info">Flux de données</span></div>'}).join('')+'</div>'
     +'<h3>Plateformes fournies</h3>'+(lic.length?'<div class="cpf-pgrid lic">'+lic.map(function(t){return '<div><b>'+esc(t)+'</b><span class="cpf-pill ok">Licence gratuite</span></div>'}).join('')+'</div>':'<p class="cpf-mu">Aucune licence de plateforme fournie.</p>'));
@@ -40764,14 +41255,14 @@ function cpfSecCommissions(f){
   var tailles=cpfUniq(L.map(function(x){return x.l.t})).sort(function(a,b){return a-b});
   var lim='<div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Contrats max en évaluation</th></tr></thead><tbody>'+tailles.map(function(t){
     return '<tr><td><b>'+cpfK(t)+'</b></td><td>'+esc(cpfUniq(L.filter(function(x){return x.l.t===t}).map(function(x){return x.l.sizing})).join(' · ')||'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
-  return cpfSec('commissions',6,'Quelles <span class="cpf-or">commissions</span> chez '+esc(f.nom)+' ?',
+  return cpfSec('commissions',6,'',
     (C.length?'<p>Commission par contrat pour un aller-retour complet (ouverture et fermeture), frais d’exchange inclus.</p><div class="cpf-comm">'+C.map(function(c){
       return '<div><span>'+esc(c.c)+'</span><b>'+cpfUSD(c.p,2)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i style="width:'+((c.p||0)/mx*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
       :'<p class="cpf-mu">Commissions non renseignées.</p>')
-    +'<h3>Combien de contrats peut-on trader ?</h3>'+lim);
+    +'<h3>Les contrats autorisés</h3>'+lim);
 }
 function cpfSecFinance(f){
-  var F=cpfFi(f); if(!F.length)return cpfSec('finance',7,'Comment fonctionnent les payouts ?','<p class="cpf-mu">Non renseigné.</p>');
+  var F=cpfFi(f); if(!F.length)return cpfSec('finance',7,'','<p class="cpf-mu">Non renseigné.</p>');
   var L=cpfLignesE(f), act=L.every(function(x){return !(Number(x.l.activation)>0)});
   var T=cpfOngletsPlans(f,F,'gFin','finance'), p=F[T.i], l=p.tailles[0]||{};
   var etapes='<div class="cpf-steps">'+[['Évaluation','Atteindre l’objectif'],['Activation',act?'Aucun frais':'Frais selon la formule'],['Trading','Compte financé'],['Payout',l.frequence||'Selon la formule']].map(function(x,i){
@@ -40779,7 +41270,7 @@ function cpfSecFinance(f){
   var durci=l.ddType==='TRAIL'&&L.some(function(x){return x.l.ddType==='EOD'});
   var tuiles=[['Fréquence',l.frequence],['Buffer / jours',l.buffer],['Payout cap',l.cap],['Drawdown financé',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd?' · '+cpfUSD(l.dd):'')],
     ['Profit split',l.split],['Cohérence',l.coherence],['DLL financé',l.dll],['Sizing',l.sizing],['News',l.news],['Modèle',CPF_MODELES[l.modele]||l.modele]];
-  return cpfSec('finance',7,'Comment fonctionnent les <span class="cpf-or">payouts</span> chez '+esc(f.nom)+' ?',
+  return cpfSec('finance',7,'',
     etapes+T.html
     +'<h3>'+esc(p.nom)+' en financé</h3>'
     +'<div class="cpf-ftiles">'+tuiles.filter(function(x){return x[1]}).map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>'
@@ -40803,23 +41294,23 @@ function cpfSecVerdict(f){
   var pour=(g.pour&&g.pour.length)?g.pour:A.pour, contre=(g.contre&&g.contre.length)?g.contre:A.contre;
   var qui=g.pourQui?cpfTexte(g.pourQui):'<ul class="cpf-ul">'+cpfPourQuiAuto(f).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
   var notes=cpfE(f).filter(function(p){return p.note!=null&&p.note!==''}).sort(function(a,b){return b.note-a.note});
-  return cpfSec('verdict',8,'Avis '+esc(f.nom)+' : notre <span class="cpf-or">verdict</span>',
+  return cpfSec('verdict',8,'',
     '<div class="cpf-pc"><div class="ok"><b>Points forts</b><ul>'+pour.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
     +'<div class="bad"><b>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
     +cpfMembresHTML(f)
-    +'<h3>À qui s’adresse '+esc(f.nom)+' ?</h3>'+qui
-    +'<h3>Notre note & avis</h3>'+(notes.length?'<div class="cpf-notes">'+notes.map(function(p,i){
+    +'<h3>Pour qui</h3>'+qui
+    +'<h3>Nos notes, formule par formule</h3>'+(notes.length?'<div class="cpf-notes">'+notes.map(function(p,i){
       return '<div>'+cpfAnneau(p.note,'lg')+'<span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+(p.note>=8?'haut':p.note>=6?'moyen':'bas')+'" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
       :'<p class="cpf-mu">Les notes Minotor de ces formules arrivent bientôt.</p>'));
 }
 function cpfSecSavoir(f){
   var g=f.guide||{}, pr=cpfPromoFirme(f), P=f.paysInterdits||[];
-  return cpfSec('savoir',9,'Ce qu’il faut <span class="cpf-or">savoir</span> avant de s’inscrire chez '+esc(f.nom),
+  return cpfSec('savoir',9,'',
     '<h3>Promotions</h3>'+(pr?'<div class="cpf-alert info"><b>Promo en cours</b><p>'+esc(pr.remises.join(' / '))+' sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.code?' avec le code '+esc(pr.codes.join(', ')):pr.cache?' (code à venir)':' (sans code)')+(pr.fin?', jusqu’au '+esc(pr.fin):'')+'.</p></div>':'<p class="cpf-mu">Pas de promo officielle en ce moment.</p>')
     +((f.support||[]).length?'<h3>Support</h3><div class="cpf-sup">'+f.support.map(function(s){return '<a href="'+esc(cpfUrl(s.u)||'#')+'" target="_blank" rel="noopener"><b>'+esc(s.l)+'</b><span>↗</span></a>'}).join('')+'</div>':'')
-    +(f.inactivite?'<h3>Que se passe-t-il en cas d’inactivité ?</h3><p>'+esc(f.inactivite)+'.</p>':'')
+    +(f.inactivite?'<h3>Inactivité</h3><p>'+esc(f.inactivite)+'.</p>':'')
     +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><ul class="cpf-ul">'+g.majs.map(function(m){return '<li><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b> '+esc(m.t)+'</li>'}).join('')+'</ul>':'')
-    +'<h3>Quels pays sont exclus ?</h3>'+(P.length?'<p>'+esc(f.nom)+' n’accepte pas les traders de '+P.length+' pays et régions. Tape le tien pour vérifier :</p>'
+    +'<h3>Pays exclus</h3>'+(P.length?'<p>'+esc(f.nom)+' n’accepte pas les traders de '+P.length+' pays et régions. Tape le tien pour vérifier :</p>'
       +'<label class="cpf-search cpf-pays-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher un pays…" oninput="cpfPaysFiltre(this.value)"><i id="cpf-pays-n">'+P.length+' pays</i></label>'
       +'<ul class="cpf-pays" id="cpf-pays">'+P.map(function(x){return '<li>'+(cpfDrapeau(cpfCodePays(x))||'<i class="cpf-flag vide"></i>')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'
       :'<p class="cpf-mu">Liste non renseignée : vérifie sur le site officiel.</p>'));
@@ -40832,7 +41323,7 @@ function cpfPaysFiltre(q){
 }
 function cpfSecFaq(f){
   var g=f.guide||{}, Q=(g.faq||[]).map(function(x){return [x.q,x.r]}).concat(cpfFaqAuto(f));
-  return cpfSec('faq',10,'Foire aux questions '+cpfNomG(f),
+  return cpfSec('faq',10,'',
     '<div class="cpf-faq">'+Q.map(function(x){return '<details><summary>'+esc(x[0])+'<i aria-hidden="true">+</i></summary><p>'+esc(x[1])+'</p></details>'}).join('')+'</div>');
 }
 
