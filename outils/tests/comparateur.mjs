@@ -75,7 +75,11 @@ ok((await info()).cartes===48,'Afficher plus : 48 cartes');
 await clic('#cpf-host .cpx-c >> nth=0 >> .cpx-cmp'); await clic('#cpf-host .cpx-c >> nth=2 >> .cpx-cmp'); await clic('#cpf-host .cpx-c >> nth=5 >> .cpx-cmp');
 await p.waitForTimeout(300); await shot('4-selection');
 await p.click('#cpf-host .cpf-selbar button:has-text("Comparer")'); await p.waitForTimeout(400);
-console.log('comparaison :',await p.evaluate(()=>document.querySelectorAll('#cpf-portail .cpf-cmp tbody tr').length+' lignes, '+document.querySelectorAll('#cpf-portail .cpf-cmp thead th').length+' colonnes'));
+const cw=await p.evaluate(()=>({lignes:document.querySelectorAll('#cpf-portail .cpx-cw-g .cpx-cw-r').length,cols:document.querySelectorAll('#cpf-portail .cpx-cw-o').length,
+  rangs:[...document.querySelectorAll('#cpf-portail .cpx-cw-o .cpx-rang')].map(e=>e.textContent),best:document.querySelectorAll('#cpf-portail .cpx-cw-v.best').length,
+  debord:(()=>{const b=document.querySelector('#cpf-portail .cpx-cw').getBoundingClientRect();return b.right>innerWidth+1||b.left<-1})()}));
+ok(cw.lignes>=15&&cw.cols===3&&cw.rangs.length===3&&new Set(cw.rangs).size===3&&cw.best>0&&!cw.debord,'comparaison : '+JSON.stringify(cw));
+ok(await p.evaluate(()=>{const r=[...document.querySelectorAll('#cpf-host .cpx-c>.cpx-rang')].slice(0,5).map(e=>+e.textContent.replace(/\D/g,''));return r.join(',')==='1,2,3,4,5'}),'classement sur les cartes : N°1, N°2, N°3…');
 await shot('5-modal');
 await p.keyboard.press('Escape'); await p.waitForTimeout(200);
 await p.click('#cpf-host .cpf-selbar .cpf-sel-a .cpf-x'); await p.waitForTimeout(200);

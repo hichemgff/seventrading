@@ -10826,8 +10826,8 @@ html.v2 .pf2-gam.liste em{position:absolute;right:36px;top:50%;transform:transla
 /* ─── La liste compacte ─── */
 .cpf-zone .cpx-liste{border-radius:20px;overflow:hidden;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre)}
 .cpf-zone .cpx-l{display:grid;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--c-body);cursor:pointer;outline:0;font-variant-numeric:tabular-nums}
-.cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(96px,1fr) minmax(80px,.9fr) minmax(120px,1.2fr) 86px 44px 40px}
-.cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(80px,.9fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(90px,.9fr) 30px}
+.cpf-zone .cpx-eval .cpx-l{grid-template-columns:44px minmax(190px,2.4fr) 56px minmax(96px,1fr) minmax(80px,.9fr) minmax(120px,1.2fr) 86px 44px 40px}
+.cpf-zone .cpx-fin .cpx-l{grid-template-columns:44px minmax(190px,2.4fr) 56px minmax(80px,.9fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(90px,.9fr) 30px}
 .cpf-zone .cpx-l:hover{background:rgba(255,255,255,.035)}
 .cpf-zone .cpx-l:focus-visible{box-shadow:inset 0 0 0 2px rgba(243,220,138,.5)}
 .cpf-zone .cpx-l.sel{background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
@@ -10980,8 +10980,8 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
 @media (max-width:1180px){
   .cpf-zone .cpx-int{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cpf-zone .cpx-ess{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(180px,2fr) 50px 96px 80px 120px 44px 40px}
-  .cpf-zone .cpx-eval .cpx-l>:nth-child(6){display:none}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:44px minmax(170px,2fr) 50px 96px 80px 120px 44px 40px}
+  .cpf-zone .cpx-eval .cpx-l>:nth-child(7){display:none}
 }
 @media (max-width:900px){
   .cpf-zone .cpx-gh-in{grid-template-columns:1fr}
@@ -11003,10 +11003,10 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
   .cpf-zone .cpx-q{order:8;flex:1 1 100%}
   .cpf-zone .cpx-tri .cpx-b span{display:none}
   .cpf-zone .cpx-grille{grid-template-columns:1fr}
-  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(0,1fr) auto auto 32px}
-  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(0,1fr) auto auto}
-  .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)),
-  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:36px minmax(0,1fr) auto auto 32px;gap:9px}
+  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:36px minmax(0,1fr) auto auto;gap:9px}
+  .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)),
+  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){display:none}
   .cpx-ov .cpx-dr{top:auto;left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;animation-name:cpxMonte}
   @keyframes cpxMonte{from{transform:translateY(30px);opacity:0}}
   .cpf-zone .cpx-gp .cpx-gh{padding:18px 18px 22px;border-radius:22px}
@@ -11024,6 +11024,77 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
 .cpf-zone .cpf-selbar .cpf-slot>span:not(.cpf-logo){color:#fff}
 .cpf-zone .cpf-selbar .cpf-slot em{font-size:11.5px;font-weight:500;color:var(--c-mute)}
 .cpf-zone .cpf-selbar .cpf-slot strong{font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ─── Le classement : un numéro posé sur la carte, or, argent et bronze sur le podium ─── */
+.cpf-zone .cpx-rang{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;height:22px;min-width:34px;padding:0 9px;line-height:22px;border-radius:999px;
+  font-size:12px;font-weight:700;color:var(--c-body);font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(180deg,#1d1d21,#0d0d0f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.1),0 6px 14px -6px rgba(0,0,0,.85)}
+.cpf-zone .cpx-rang::before{content:'N°';font-size:9.5px;font-weight:600;opacity:.62;margin-right:2px}
+.cpf-zone .cpx-rang sup{font-size:9px;font-weight:600;margin-left:1px}
+.cpf-zone .cpx-rang.p1{color:#1a1406;background:linear-gradient(180deg,#FBEBB2,#E2BE52 55%,#AE8622);box-shadow:inset 0 1px 0 rgba(255,250,225,.75),0 0 0 1px rgba(212,175,55,.55),0 6px 18px -6px rgba(212,175,55,.75)}
+.cpf-zone .cpx-rang.p2{color:#141518;background:linear-gradient(180deg,#F6F7F9,#C8CBD2 55%,#959AA4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px rgba(210,214,222,.4),0 6px 16px -6px rgba(200,205,215,.45)}
+.cpf-zone .cpx-rang.p3{color:#1a0f06;background:linear-gradient(180deg,#F3D2AE,#CB8E58 55%,#985F31);box-shadow:inset 0 1px 0 rgba(255,236,214,.7),0 0 0 1px rgba(203,142,88,.45),0 6px 16px -6px rgba(203,142,88,.5)}
+.cpf-zone .cpx-c>.cpx-rang{position:absolute;top:-11px;left:18px;z-index:2}
+.cpf-zone .cpx-grille{padding-top:6px;row-gap:22px}
+.cpf-zone .cpx-c.podium:has(.p1){border-color:rgba(212,175,55,.32)}
+.cpf-zone .cpx-l-r{justify-content:flex-start}
+.cpf-zone .cpx-l-r .cpx-rang{height:20px;line-height:20px;min-width:30px;padding:0 7px;font-size:11.5px}
+
+/* ─── La fenêtre de comparaison ─── */
+.cpx-cwov .cpx-cw{position:fixed;inset:20px;max-width:1240px;margin:0 auto;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;
+  background:var(--g-flotte);border:1px solid rgba(255,255,255,.12);box-shadow:var(--g-flotte-ombre);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  animation:cpxPop .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cpxPop{from{transform:translateY(14px) scale(.985);opacity:0}}
+html.v2-calme .cpx-cwov .cpx-cw{animation:none}
+@media (prefers-reduced-motion:reduce){.cpx-cwov .cpx-cw{animation:none}}
+.cpx-cwov .cpx-cw-h{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cpx-cwov .cpx-cw-h>span{flex:1;display:flex;flex-direction:column}
+.cpx-cwov .cpx-cw-h small{font-size:12px;color:var(--c-gold-l);font-weight:600}
+.cpx-cwov .cpx-cw-h b{font-size:20px;font-weight:650;color:#fff}
+.cpx-cwov .cpx-cw-b{flex:1;overflow:auto;padding:0 18px 12px;overscroll-behavior:contain}
+.cpx-cwov .cpx-cw-r{display:grid;grid-template-columns:210px repeat(var(--n,2),minmax(190px,1fr));gap:0 10px;align-items:stretch}
+/* La tête : une carte par compte, collée en haut */
+.cpx-cwov .cpx-cw-t{position:sticky;top:0;z-index:3;padding:14px 0 12px;background:linear-gradient(180deg,rgba(17,17,20,.98) 82%,rgba(17,17,20,.88))}
+.cpx-cwov .cpx-cw-t .cpx-cw-l{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:0 4px 4px}
+.cpx-cwov .cpx-cw-t .cpx-cw-l b{font-size:15px;color:#fff;font-weight:650}
+.cpx-cwov .cpx-cw-t .cpx-cw-l span{font-size:12px;color:var(--c-mute);line-height:1.4}
+.cpx-cwov .cpx-cw-o{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.08)}
+.cpx-cwov .cpx-cw-o.premier{background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.03)),rgba(12,12,14,.6);box-shadow:inset 0 0 0 1px rgba(212,175,55,.45),0 0 30px -14px rgba(212,175,55,.6)}
+.cpx-cwov .cpx-cw-o-h{display:flex;align-items:center;gap:8px}
+.cpx-cwov .cpx-cw-o-h .cpf-slot-l{font-size:15px;width:auto;margin-left:2px}
+.cpx-cwov .cpx-cw-o-h .cpf-x{margin-left:auto;width:26px;height:26px;font-size:14px}
+.cpx-cwov .cpx-cw-o-n{display:flex;align-items:center;gap:10px;min-width:0}
+.cpx-cwov .cpx-cw-o-n>span:not(.cpf-logo){display:flex;flex-direction:column;min-width:0}
+.cpx-cwov .cpx-cw-o-n b{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpx-cwov .cpx-cw-o-n small{font-size:12px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpx-cwov .cpx-cw-o-p{display:flex;align-items:baseline;gap:8px}
+.cpx-cwov .cpx-cw-o-p b{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cpx-cwov .cpx-cw-o-p em{font-style:normal;font-size:11.5px;font-weight:700;color:#7DEBA8;padding:2px 7px;border-radius:999px;background:rgba(47,203,110,.14)}
+.cpx-cwov .cpx-cw-o-g{font-size:12px;color:var(--c-mute)}
+.cpx-cwov .cpx-cw-o-g b{color:#F3DC8A}
+/* Les lignes, rangées par thème */
+.cpx-cwov .cpx-cw-g{margin-top:8px}
+.cpx-cwov .cpx-cw-g h4{position:sticky;left:0;margin:14px 4px 6px;font-size:12.5px;font-weight:600;color:var(--c-gold-l);display:flex;align-items:center;gap:8px}
+.cpx-cwov .cpx-cw-g h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.3),transparent)}
+.cpx-cwov .cpx-cw-g .cpx-cw-r{border-bottom:1px solid rgba(255,255,255,.05)}
+.cpx-cwov .cpx-cw-g .cpx-cw-r:last-child{border-bottom:0}
+.cpx-cwov .cpx-cw-g .cpx-cw-r:hover{background:rgba(255,255,255,.02)}
+.cpx-cwov .cpx-cw-g .cpx-cw-l{position:sticky;left:0;z-index:1;display:flex;align-items:center;padding:10px 8px 10px 4px;font-size:12.5px;color:var(--c-body);background:rgba(17,17,20,.94)}
+.cpx-cwov .cpx-cw-v{display:flex;align-items:center;gap:7px;margin:4px 0;padding:6px 10px;border-radius:10px;font-size:13px;color:#fff;line-height:1.4;font-variant-numeric:tabular-nums;min-width:0}
+.cpx-cwov .cpx-cw-v span{min-width:0}
+.cpx-cwov .cpx-cw-v.best{color:#F3DC8A;font-weight:600;background:linear-gradient(90deg,rgba(212,175,55,.14),rgba(212,175,55,.04));box-shadow:inset 0 0 0 1px rgba(212,175,55,.28)}
+.cpx-cwov .cpx-cw-v.best .cpx-ic{width:14px;height:14px;flex-basis:14px;color:#F3DC8A}
+.cpx-cwov .cpx-cw-r.same .cpx-cw-v{color:var(--c-mute)}
+.cpx-cwov .cpx-cw-n{margin:0;padding:10px 22px 14px;font-size:12px;color:var(--c-mute);border-top:1px solid rgba(255,255,255,.07)}
+@media (max-width:640px){
+  .cpx-cwov .cpx-cw{inset:0;border-radius:0;max-width:none}
+  .cpx-cwov .cpx-cw-b{padding:0 12px 10px}
+  .cpx-cwov .cpx-cw-r{grid-template-columns:104px repeat(var(--n,2),minmax(164px,1fr));gap:0 8px}
+  .cpx-cwov .cpx-cw-t .cpx-cw-l span{display:none}
+  .cpx-cwov .cpx-cw-h .cpf-sw span{display:none}
+  .cpx-cwov .cpx-cw-g .cpx-cw-l{font-size:12px}
+}
 
 /* ═══ ADMIN : PILOTAGE, PROP FIRMS, COMMUNAUTÉ — la grammaire de « Mon profil » et des tuiles KPI ═══ */
 .cpf-adm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -40601,8 +40672,8 @@ function cpfListeHTML(){
     +cpxBarHTML(on,base,L)
     +cpxActifsHTML(on,L)
     +(L.length
-      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o){return cpxLigne(o,on)}).join('')+'</div>'
-        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o){return cpxCarte(o,on)}).join('')+'</div>')
+      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o,i){return cpxLigne(o,on,i+1)}).join('')+'</div>'
+        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o,i){return cpxCarte(o,on,i+1)}).join('')+'</div>')
        +(nb<L.length?'<div class="cpx-plus"><button type="button" onclick="cpf.nb=(cpf.nb||24)+24;renderComparateur()">Afficher '+Math.min(24,L.length-nb)+' comptes de plus<i>'+nb+' / '+L.length+'</i></button></div>':'')
       :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
     +(L.length?'<p class="cpf-pied">Prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
@@ -40688,14 +40759,20 @@ function cpxActifsHTML(on,L){
   if(on==='eval'&&parseFloat(cpf.prixMax)>0)P.push('<button type="button" class="cpx-act" onclick="cpfPrixMax(\'\')"><span>Prix max</span>'+cpfUSD(+cpf.prixMax)+'<i aria-hidden="true">×</i></button>');
   if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
   var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
-  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · par '+esc(tl.toLowerCase())+'</small></span>'
+  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · classés par '+esc(tl.toLowerCase())+'</small></span>'
     +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
 }
 
 /* ─── Une offre en carte ─── */
-function cpxCarte(o,on){
+/* Le rang d'une offre dans le classement du tri choisi : or, argent et bronze sur le podium. */
+function cpxRangHTML(r,on){
+  if(!r)return '';
+  var t=cpf.tri[on], tl=((CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1]).toLowerCase();
+  return '<span class="cpx-rang'+(r<=3?' p'+r:'')+'" data-tip="'+r+(r===1?'er':'e')+' au classement par '+esc(tl)+'">'+r+'</span>';
+}
+function cpxCarte(o,on,rang){
   var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
-  var h='<div class="cpx-c'+(idx>=0?' sel':'')+'" role="listitem"><div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
+  var h='<div class="cpx-c'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium':'')+'" role="listitem">'+cpxRangHTML(rang,on)+'<div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
     +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
       +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
   if(on==='fin'){
@@ -40722,12 +40799,12 @@ function cpxCarte(o,on){
 }
 /* ─── Une offre en ligne (vue liste) ─── */
 function cpxLigneTete(on){
-  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
-    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
+  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
+    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
 }
-function cpxLigne(o,on){
+function cpxLigne(o,on,rang){
   var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id);
-  var nom='<span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
+  var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span><span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
   var dd='<span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
   var ouvre=' tabindex="0" role="listitem" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
   if(on==='fin'){var coh=cpfCohCat(l.coherence),nw=cpfNewsCat(l.news);
@@ -40867,49 +40944,79 @@ function cpfSelBarHTML(){
     +'<button type="button" class="cpf-x" onclick="cpf.sel=[];cpf.modal=false;renderComparateur()" aria-label="Vider la comparaison">×</button></div></div>';
 }
 function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
+/* La fenêtre de comparaison : une colonne par compte (A-D), les critères rangés par thème,
+   le meilleur de chaque ligne marqué, et le classement des comptes entre eux d'après le
+   nombre de critères où chacun est le meilleur (à égalité, le moins cher passe devant). */
 function cpfModalHTML(){
   var S=cpfSelOffres(); if(S.length<2)return '';
-  var mini=function(f){var v=S.map(f).filter(function(x){return x!=null});return v.length?Math.min.apply(null,v):null};
-  var maxi=function(f){var v=S.map(f).filter(function(x){return x!=null});return v.length?Math.max.apply(null,v):null};
-  var L=[
-    ['Prix tout compris',function(o){return cpfUSD(o.total,2)},function(o){return o.total},'min'],
-    ['Prix de l’évaluation',function(o){return cpfUSD(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
-    ['Prix sans promo',function(o){return cpfUSD(o.l.prix)}],
-    ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
-    ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min'],
-    ['Drawdown',function(o){return (o.l.ddType||'')+' · '+cpfUSD(o.l.dd)},function(o){return o.l.dd},'max'],
-    ['Objectif',function(o){return cpfUSD(o.l.objectif)},function(o){return o.l.objectif},'min'],
-    ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
-    ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
-    ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min'],
-    ['Sizing',function(o){return o.l.sizing||'—'}],
-    ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
-    ['Licence fournie',function(o){return o.l.licence||'—'}],
-    ['Max comptes',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
-    ['Scalping',function(o){return o.f.scalping||'—'}],
-    ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}],
-    ['Note',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']
+  var usd=function(v,d){return v==null?'—':cpfUSD(v,d)};
+  var G=[
+    ['Le prix',[
+      ['Prix tout compris',function(o){return usd(o.total,2)},function(o){return o.total},'min'],
+      ['Prix de l’évaluation',function(o){return usd(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
+      ['Prix public',function(o){return usd(o.l.prix)}],
+      ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
+      ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min']]],
+    ['Les règles',[
+      ['Objectif',function(o){return usd(o.l.objectif)},function(o){return o.l.objectif},'min'],
+      ['Drawdown',function(o){return (o.l.ddType||'')+' · '+usd(o.l.dd)},function(o){return o.l.dd},'max'],
+      ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
+      ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
+      ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min'],
+      ['Sizing',function(o){return o.l.sizing||'—'}]]],
+    ['La lecture Minotor',[
+      ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min'],
+      ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min'],
+      ['Note Minotor',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']]],
+    ['Le compte',[
+      ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
+      ['Licence fournie',function(o){return o.l.licence||'—'}],
+      ['Comptes max',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
+      ['Scalping',function(o){return o.f.scalping||'—'}],
+      ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}]]]
   ];
-  var rows=L.map(function(r){
-    var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});
-    if(cpf.diff&&same)return '';
-    var best=r[2]?(r[3]==='min'?mini(r[2]):maxi(r[2])):null;
-    return '<tr'+(same?' class="same"':'')+'><th>'+esc(r[0])+'</th>'+S.map(function(o,i){
-      var b=!same&&best!=null&&r[2](o)===best;
-      return '<td class="'+(b?'best':'')+'">'+esc(vals[i])+'</td>';
-    }).join('')+'</tr>';
+  // Le meilleur de chaque ligne, et le nombre de lignes gagnées par compte
+  var gagne=S.map(function(){return 0});
+  var best=function(r){
+    if(!r[2])return null;
+    var v=S.map(r[2]).filter(function(x){return x!=null}); if(v.length<2)return null;
+    var b=r[3]==='min'?Math.min.apply(null,v):Math.max.apply(null,v);
+    return S.map(r[2]).every(function(x){return x===b})?null:b;
+  };
+  G.forEach(function(g){g[1].forEach(function(r){var b=best(r);if(b!=null)S.forEach(function(o,i){if(r[2](o)===b)gagne[i]++})})});
+  var ordre=S.map(function(o,i){return i}).sort(function(a,b){return gagne[b]-gagne[a]||(S[a].total||1e9)-(S[b].total||1e9)});
+  var place=S.map(function(o,i){return ordre.indexOf(i)+1});
+  var cols=' style="--n:'+S.length+'"';
+  var tete='<div class="cpx-cw-r cpx-cw-t"'+cols+'><div class="cpx-cw-l"><b>'+S.length+' comptes</b><span>Le meilleur de chaque ligne est en or.</span></div>'+S.map(function(o,i){
+    var p=place[i], px=cpfPrix(o.l), rem=cpxRemise(o.l);
+    return '<div class="cpx-cw-o'+(p===1?' premier':'')+'"><div class="cpx-cw-o-h"><span class="cpx-rang'+(p<=3?' p'+p:'')+'">'+(p===1?'1<sup>er</sup>':p+'<sup>e</sup>')+'</span><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'
+      +'<button type="button" class="cpf-x" onclick="cpxRetirerCmp(\''+cpfJs(o.id)+'\')" aria-label="Retirer de la comparaison">×</button></div>'
+      +'<div class="cpx-cw-o-n">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(o.f.nom)+' · '+cpfK(o.l.t)+'</small></span></div>'
+      +'<div class="cpx-cw-o-p"><b>'+usd(px,2)+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</div>'
+      +'<div class="cpx-cw-o-g">Meilleur sur <b>'+gagne[i]+'</b> critère'+(gagne[i]>1?'s':'')+'</div>'
+      +'<button type="button" class="cpx-lien" onclick="cpf.modal=false;cpxFiche(\''+cpfJs(o.id)+'\')">La fiche '+cpxIc('fleche')+'</button></div>';
+  }).join('')+'</div>';
+  var corps=G.map(function(g){
+    var lignes=g[1].map(function(r){
+      var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});
+      if(cpf.diff&&same)return '';
+      var b=best(r);
+      return '<div class="cpx-cw-r'+(same?' same':'')+'"'+cols+'><div class="cpx-cw-l">'+esc(r[0])+'</div>'+S.map(function(o,i){
+        var ok=b!=null&&r[2](o)===b;
+        return '<div class="cpx-cw-v'+(ok?' best':'')+'">'+(ok?cpxIc('ok'):'')+'<span>'+esc(vals[i])+'</span></div>';
+      }).join('')+'</div>';
+    }).join('');
+    return lignes?'<div class="cpx-cw-g"><h4>'+esc(g[0])+'</h4>'+lignes+'</div>':'';
   }).join('');
-  return '<div class="cpf-modal" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" onclick="if(event.target===this)cpfModal(false)">'
-    +'<div class="cpf-modal-in">'
-    +'<div class="cpf-modal-h"><h3>Comparaison</h3>'
+  return '<div class="cpx-ov cpx-cwov" onclick="if(event.target===this)cpfModal(false)"><div class="cpx-cw" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" data-carre>'
+    +'<div class="cpx-cw-h"><span><small>Comparateur Minotor</small><b>La comparaison</b></span>'
       +'<button type="button" role="switch" aria-checked="'+cpf.diff+'" class="cpf-sw'+(cpf.diff?' on':'')+'" onclick="cpf.diff=!cpf.diff;renderComparateur()"><i aria-hidden="true"></i><span>Seulement les différences</span></button>'
       +'<button type="button" class="cpf-x" onclick="cpfModal(false)" aria-label="Fermer">×</button></div>'
-    +'<div class="cpf-modal-s"><table class="cpf-cmp"><thead><tr><th></th>'+S.map(function(o,i){
-      return '<th><div class="cpf-cmp-h"><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'+cpfLogo(o.f,'sm')+'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</span></div></th>';
-    }).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
-    +'<p class="cpf-modal-n">En vert : le meilleur de la ligne. Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
-    +'</div></div>';
+    +'<div class="cpx-cw-b" data-garde="comparaison">'+tete+corps+'</div>'
+    +'<p class="cpx-cw-n">Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
+  +'</div></div>';
 }
+function cpxRetirerCmp(id){var i=cpf.sel.indexOf(id);if(i>=0)cpf.sel.splice(i,1);cpf.modal=cpf.sel.length>=2;renderComparateur()}
 
 /* ─── Les bulles d'aide : dessinées ici, pas celles du navigateur (title) ─── */
 (function(){

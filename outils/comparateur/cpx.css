@@ -152,8 +152,8 @@
 /* ─── La liste compacte ─── */
 .cpf-zone .cpx-liste{border-radius:20px;overflow:hidden;background:var(--g-teinte) var(--g-voile);border:1px solid var(--g-filet);box-shadow:var(--g-arete),var(--g-ombre)}
 .cpf-zone .cpx-l{display:grid;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--c-body);cursor:pointer;outline:0;font-variant-numeric:tabular-nums}
-.cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(96px,1fr) minmax(80px,.9fr) minmax(120px,1.2fr) 86px 44px 40px}
-.cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(200px,2.4fr) 56px minmax(80px,.9fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(90px,.9fr) 30px}
+.cpf-zone .cpx-eval .cpx-l{grid-template-columns:44px minmax(190px,2.4fr) 56px minmax(96px,1fr) minmax(80px,.9fr) minmax(120px,1.2fr) 86px 44px 40px}
+.cpf-zone .cpx-fin .cpx-l{grid-template-columns:44px minmax(190px,2.4fr) 56px minmax(80px,.9fr) minmax(120px,1.2fr) minmax(110px,1fr) minmax(90px,.9fr) 30px}
 .cpf-zone .cpx-l:hover{background:rgba(255,255,255,.035)}
 .cpf-zone .cpx-l:focus-visible{box-shadow:inset 0 0 0 2px rgba(243,220,138,.5)}
 .cpf-zone .cpx-l.sel{background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
@@ -306,8 +306,8 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
 @media (max-width:1180px){
   .cpf-zone .cpx-int{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cpf-zone .cpx-ess{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(180px,2fr) 50px 96px 80px 120px 44px 40px}
-  .cpf-zone .cpx-eval .cpx-l>:nth-child(6){display:none}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:44px minmax(170px,2fr) 50px 96px 80px 120px 44px 40px}
+  .cpf-zone .cpx-eval .cpx-l>:nth-child(7){display:none}
 }
 @media (max-width:900px){
   .cpf-zone .cpx-gh-in{grid-template-columns:1fr}
@@ -329,10 +329,10 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
   .cpf-zone .cpx-q{order:8;flex:1 1 100%}
   .cpf-zone .cpx-tri .cpx-b span{display:none}
   .cpf-zone .cpx-grille{grid-template-columns:1fr}
-  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:minmax(0,1fr) auto auto 32px}
-  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:minmax(0,1fr) auto auto}
-  .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)),
-  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:36px minmax(0,1fr) auto auto 32px;gap:9px}
+  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:36px minmax(0,1fr) auto auto;gap:9px}
+  .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)),
+  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)){display:none}
   .cpx-ov .cpx-dr{top:auto;left:0;right:0;bottom:0;width:100%;max-height:88vh;border-radius:24px 24px 0 0;animation-name:cpxMonte}
   @keyframes cpxMonte{from{transform:translateY(30px);opacity:0}}
   .cpf-zone .cpx-gp .cpx-gh{padding:18px 18px 22px;border-radius:22px}
@@ -350,3 +350,74 @@ html.v2-calme .cpx-ov,html.v2-calme .cpx-ov .cpx-dr{animation:none}
 .cpf-zone .cpf-selbar .cpf-slot>span:not(.cpf-logo){color:#fff}
 .cpf-zone .cpf-selbar .cpf-slot em{font-size:11.5px;font-weight:500;color:var(--c-mute)}
 .cpf-zone .cpf-selbar .cpf-slot strong{font-family:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ─── Le classement : un numéro posé sur la carte, or, argent et bronze sur le podium ─── */
+.cpf-zone .cpx-rang{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;height:22px;min-width:34px;padding:0 9px;line-height:22px;border-radius:999px;
+  font-size:12px;font-weight:700;color:var(--c-body);font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(180deg,#1d1d21,#0d0d0f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.1),0 6px 14px -6px rgba(0,0,0,.85)}
+.cpf-zone .cpx-rang::before{content:'N°';font-size:9.5px;font-weight:600;opacity:.62;margin-right:2px}
+.cpf-zone .cpx-rang sup{font-size:9px;font-weight:600;margin-left:1px}
+.cpf-zone .cpx-rang.p1{color:#1a1406;background:linear-gradient(180deg,#FBEBB2,#E2BE52 55%,#AE8622);box-shadow:inset 0 1px 0 rgba(255,250,225,.75),0 0 0 1px rgba(212,175,55,.55),0 6px 18px -6px rgba(212,175,55,.75)}
+.cpf-zone .cpx-rang.p2{color:#141518;background:linear-gradient(180deg,#F6F7F9,#C8CBD2 55%,#959AA4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px rgba(210,214,222,.4),0 6px 16px -6px rgba(200,205,215,.45)}
+.cpf-zone .cpx-rang.p3{color:#1a0f06;background:linear-gradient(180deg,#F3D2AE,#CB8E58 55%,#985F31);box-shadow:inset 0 1px 0 rgba(255,236,214,.7),0 0 0 1px rgba(203,142,88,.45),0 6px 16px -6px rgba(203,142,88,.5)}
+.cpf-zone .cpx-c>.cpx-rang{position:absolute;top:-11px;left:18px;z-index:2}
+.cpf-zone .cpx-grille{padding-top:6px;row-gap:22px}
+.cpf-zone .cpx-c.podium:has(.p1){border-color:rgba(212,175,55,.32)}
+.cpf-zone .cpx-l-r{justify-content:flex-start}
+.cpf-zone .cpx-l-r .cpx-rang{height:20px;line-height:20px;min-width:30px;padding:0 7px;font-size:11.5px}
+
+/* ─── La fenêtre de comparaison ─── */
+.cpx-cwov .cpx-cw{position:fixed;inset:20px;max-width:1240px;margin:0 auto;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;
+  background:var(--g-flotte);border:1px solid rgba(255,255,255,.12);box-shadow:var(--g-flotte-ombre);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
+  animation:cpxPop .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cpxPop{from{transform:translateY(14px) scale(.985);opacity:0}}
+html.v2-calme .cpx-cwov .cpx-cw{animation:none}
+@media (prefers-reduced-motion:reduce){.cpx-cwov .cpx-cw{animation:none}}
+.cpx-cwov .cpx-cw-h{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cpx-cwov .cpx-cw-h>span{flex:1;display:flex;flex-direction:column}
+.cpx-cwov .cpx-cw-h small{font-size:12px;color:var(--c-gold-l);font-weight:600}
+.cpx-cwov .cpx-cw-h b{font-size:20px;font-weight:650;color:#fff}
+.cpx-cwov .cpx-cw-b{flex:1;overflow:auto;padding:0 18px 12px;overscroll-behavior:contain}
+.cpx-cwov .cpx-cw-r{display:grid;grid-template-columns:210px repeat(var(--n,2),minmax(190px,1fr));gap:0 10px;align-items:stretch}
+/* La tête : une carte par compte, collée en haut */
+.cpx-cwov .cpx-cw-t{position:sticky;top:0;z-index:3;padding:14px 0 12px;background:linear-gradient(180deg,rgba(17,17,20,.98) 82%,rgba(17,17,20,.88))}
+.cpx-cwov .cpx-cw-t .cpx-cw-l{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:0 4px 4px}
+.cpx-cwov .cpx-cw-t .cpx-cw-l b{font-size:15px;color:#fff;font-weight:650}
+.cpx-cwov .cpx-cw-t .cpx-cw-l span{font-size:12px;color:var(--c-mute);line-height:1.4}
+.cpx-cwov .cpx-cw-o{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;min-width:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(12,12,14,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.08)}
+.cpx-cwov .cpx-cw-o.premier{background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.03)),rgba(12,12,14,.6);box-shadow:inset 0 0 0 1px rgba(212,175,55,.45),0 0 30px -14px rgba(212,175,55,.6)}
+.cpx-cwov .cpx-cw-o-h{display:flex;align-items:center;gap:8px}
+.cpx-cwov .cpx-cw-o-h .cpf-slot-l{font-size:15px;width:auto;margin-left:2px}
+.cpx-cwov .cpx-cw-o-h .cpf-x{margin-left:auto;width:26px;height:26px;font-size:14px}
+.cpx-cwov .cpx-cw-o-n{display:flex;align-items:center;gap:10px;min-width:0}
+.cpx-cwov .cpx-cw-o-n>span:not(.cpf-logo){display:flex;flex-direction:column;min-width:0}
+.cpx-cwov .cpx-cw-o-n b{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpx-cwov .cpx-cw-o-n small{font-size:12px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpx-cwov .cpx-cw-o-p{display:flex;align-items:baseline;gap:8px}
+.cpx-cwov .cpx-cw-o-p b{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cpx-cwov .cpx-cw-o-p em{font-style:normal;font-size:11.5px;font-weight:700;color:#7DEBA8;padding:2px 7px;border-radius:999px;background:rgba(47,203,110,.14)}
+.cpx-cwov .cpx-cw-o-g{font-size:12px;color:var(--c-mute)}
+.cpx-cwov .cpx-cw-o-g b{color:#F3DC8A}
+/* Les lignes, rangées par thème */
+.cpx-cwov .cpx-cw-g{margin-top:8px}
+.cpx-cwov .cpx-cw-g h4{position:sticky;left:0;margin:14px 4px 6px;font-size:12.5px;font-weight:600;color:var(--c-gold-l);display:flex;align-items:center;gap:8px}
+.cpx-cwov .cpx-cw-g h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.3),transparent)}
+.cpx-cwov .cpx-cw-g .cpx-cw-r{border-bottom:1px solid rgba(255,255,255,.05)}
+.cpx-cwov .cpx-cw-g .cpx-cw-r:last-child{border-bottom:0}
+.cpx-cwov .cpx-cw-g .cpx-cw-r:hover{background:rgba(255,255,255,.02)}
+.cpx-cwov .cpx-cw-g .cpx-cw-l{position:sticky;left:0;z-index:1;display:flex;align-items:center;padding:10px 8px 10px 4px;font-size:12.5px;color:var(--c-body);background:rgba(17,17,20,.94)}
+.cpx-cwov .cpx-cw-v{display:flex;align-items:center;gap:7px;margin:4px 0;padding:6px 10px;border-radius:10px;font-size:13px;color:#fff;line-height:1.4;font-variant-numeric:tabular-nums;min-width:0}
+.cpx-cwov .cpx-cw-v span{min-width:0}
+.cpx-cwov .cpx-cw-v.best{color:#F3DC8A;font-weight:600;background:linear-gradient(90deg,rgba(212,175,55,.14),rgba(212,175,55,.04));box-shadow:inset 0 0 0 1px rgba(212,175,55,.28)}
+.cpx-cwov .cpx-cw-v.best .cpx-ic{width:14px;height:14px;flex-basis:14px;color:#F3DC8A}
+.cpx-cwov .cpx-cw-r.same .cpx-cw-v{color:var(--c-mute)}
+.cpx-cwov .cpx-cw-n{margin:0;padding:10px 22px 14px;font-size:12px;color:var(--c-mute);border-top:1px solid rgba(255,255,255,.07)}
+@media (max-width:640px){
+  .cpx-cwov .cpx-cw{inset:0;border-radius:0;max-width:none}
+  .cpx-cwov .cpx-cw-b{padding:0 12px 10px}
+  .cpx-cwov .cpx-cw-r{grid-template-columns:104px repeat(var(--n,2),minmax(164px,1fr));gap:0 8px}
+  .cpx-cwov .cpx-cw-t .cpx-cw-l span{display:none}
+  .cpx-cwov .cpx-cw-h .cpf-sw span{display:none}
+  .cpx-cwov .cpx-cw-g .cpx-cw-l{font-size:12px}
+}

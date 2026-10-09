@@ -357,8 +357,8 @@ function cpfListeHTML(){
     +cpxBarHTML(on,base,L)
     +cpxActifsHTML(on,L)
     +(L.length
-      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o){return cpxLigne(o,on)}).join('')+'</div>'
-        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o){return cpxCarte(o,on)}).join('')+'</div>')
+      ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o,i){return cpxLigne(o,on,i+1)}).join('')+'</div>'
+        :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o,i){return cpxCarte(o,on,i+1)}).join('')+'</div>')
        +(nb<L.length?'<div class="cpx-plus"><button type="button" onclick="cpf.nb=(cpf.nb||24)+24;renderComparateur()">Afficher '+Math.min(24,L.length-nb)+' comptes de plus<i>'+nb+' / '+L.length+'</i></button></div>':'')
       :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
     +(L.length?'<p class="cpf-pied">Prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
@@ -444,14 +444,20 @@ function cpxActifsHTML(on,L){
   if(on==='eval'&&parseFloat(cpf.prixMax)>0)P.push('<button type="button" class="cpx-act" onclick="cpfPrixMax(\'\')"><span>Prix max</span>'+cpfUSD(+cpf.prixMax)+'<i aria-hidden="true">×</i></button>');
   if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
   var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
-  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · par '+esc(tl.toLowerCase())+'</small></span>'
+  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · classés par '+esc(tl.toLowerCase())+'</small></span>'
     +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
 }
 
 /* ─── Une offre en carte ─── */
-function cpxCarte(o,on){
+/* Le rang d'une offre dans le classement du tri choisi : or, argent et bronze sur le podium. */
+function cpxRangHTML(r,on){
+  if(!r)return '';
+  var t=cpf.tri[on], tl=((CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1]).toLowerCase();
+  return '<span class="cpx-rang'+(r<=3?' p'+r:'')+'" data-tip="'+r+(r===1?'er':'e')+' au classement par '+esc(tl)+'">'+r+'</span>';
+}
+function cpxCarte(o,on,rang){
   var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
-  var h='<div class="cpx-c'+(idx>=0?' sel':'')+'" role="listitem"><div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
+  var h='<div class="cpx-c'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium':'')+'" role="listitem">'+cpxRangHTML(rang,on)+'<div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
     +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
       +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
   if(on==='fin'){
@@ -478,12 +484,12 @@ function cpxCarte(o,on){
 }
 /* ─── Une offre en ligne (vue liste) ─── */
 function cpxLigneTete(on){
-  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
-    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
+  return on==='fin'?'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Profit split</span><span>Drawdown</span><span>Cohérence</span><span>News</span><span></span></div>'
+    :'<div class="cpx-l cpx-l-h" aria-hidden="true"><span>N°</span><span>Formule</span><span>Taille</span><span>Prix</span><span>Objectif</span><span>Drawdown</span><span>Objectif / DD</span><span>Note</span><span></span></div>';
 }
-function cpxLigne(o,on){
+function cpxLigne(o,on,rang){
   var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id);
-  var nom='<span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
+  var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span><span class="cpx-l-f">'+cpfLogo(f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(f.nom)+'</small></span></span>';
   var dd='<span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
   var ouvre=' tabindex="0" role="listitem" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
   if(on==='fin'){var coh=cpfCohCat(l.coherence),nw=cpfNewsCat(l.news);
@@ -623,49 +629,79 @@ function cpfSelBarHTML(){
     +'<button type="button" class="cpf-x" onclick="cpf.sel=[];cpf.modal=false;renderComparateur()" aria-label="Vider la comparaison">×</button></div></div>';
 }
 function cpfModal(v){cpf.modal=v;if(v&&typeof cpfCompter==='function')cpfCompter('cmp','n');renderComparateur()}
+/* La fenêtre de comparaison : une colonne par compte (A-D), les critères rangés par thème,
+   le meilleur de chaque ligne marqué, et le classement des comptes entre eux d'après le
+   nombre de critères où chacun est le meilleur (à égalité, le moins cher passe devant). */
 function cpfModalHTML(){
   var S=cpfSelOffres(); if(S.length<2)return '';
-  var mini=function(f){var v=S.map(f).filter(function(x){return x!=null});return v.length?Math.min.apply(null,v):null};
-  var maxi=function(f){var v=S.map(f).filter(function(x){return x!=null});return v.length?Math.max.apply(null,v):null};
-  var L=[
-    ['Prix tout compris',function(o){return cpfUSD(o.total,2)},function(o){return o.total},'min'],
-    ['Prix de l’évaluation',function(o){return cpfUSD(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
-    ['Prix sans promo',function(o){return cpfUSD(o.l.prix)}],
-    ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
-    ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min'],
-    ['Drawdown',function(o){return (o.l.ddType||'')+' · '+cpfUSD(o.l.dd)},function(o){return o.l.dd},'max'],
-    ['Objectif',function(o){return cpfUSD(o.l.objectif)},function(o){return o.l.objectif},'min'],
-    ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
-    ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
-    ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min'],
-    ['Sizing',function(o){return o.l.sizing||'—'}],
-    ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
-    ['Licence fournie',function(o){return o.l.licence||'—'}],
-    ['Max comptes',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
-    ['Scalping',function(o){return o.f.scalping||'—'}],
-    ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}],
-    ['Note',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']
+  var usd=function(v,d){return v==null?'—':cpfUSD(v,d)};
+  var G=[
+    ['Le prix',[
+      ['Prix tout compris',function(o){return usd(o.total,2)},function(o){return o.total},'min'],
+      ['Prix de l’évaluation',function(o){return usd(cpfPrix(o.l),2)},function(o){return cpfPrix(o.l)},'min'],
+      ['Prix public',function(o){return usd(o.l.prix)}],
+      ['Code promo',function(o){return cpfPromoActive(o.l)?(o.l.code||cpfSansCode(o.l))+(o.l.remise?' · '+o.l.remise:''):'—'}],
+      ['Activation',function(o){return Number(o.l.activation)>0?cpfUSD(o.l.activation):'Gratuite'},function(o){return Number(o.l.activation)||0},'min']]],
+    ['Les règles',[
+      ['Objectif',function(o){return usd(o.l.objectif)},function(o){return o.l.objectif},'min'],
+      ['Drawdown',function(o){return (o.l.ddType||'')+' · '+usd(o.l.dd)},function(o){return o.l.dd},'max'],
+      ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
+      ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
+      ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min'],
+      ['Sizing',function(o){return o.l.sizing||'—'}]]],
+    ['La lecture Minotor',[
+      ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min'],
+      ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min'],
+      ['Note Minotor',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max']]],
+    ['Le compte',[
+      ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
+      ['Licence fournie',function(o){return o.l.licence||'—'}],
+      ['Comptes max',function(o){return o.f.comptesMax||String(o.l.comptesMax||'—')}],
+      ['Scalping',function(o){return o.f.scalping||'—'}],
+      ['Bonds',function(o){return o.l.bonds?'Autorisés':'Non'}]]]
   ];
-  var rows=L.map(function(r){
-    var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});
-    if(cpf.diff&&same)return '';
-    var best=r[2]?(r[3]==='min'?mini(r[2]):maxi(r[2])):null;
-    return '<tr'+(same?' class="same"':'')+'><th>'+esc(r[0])+'</th>'+S.map(function(o,i){
-      var b=!same&&best!=null&&r[2](o)===best;
-      return '<td class="'+(b?'best':'')+'">'+esc(vals[i])+'</td>';
-    }).join('')+'</tr>';
+  // Le meilleur de chaque ligne, et le nombre de lignes gagnées par compte
+  var gagne=S.map(function(){return 0});
+  var best=function(r){
+    if(!r[2])return null;
+    var v=S.map(r[2]).filter(function(x){return x!=null}); if(v.length<2)return null;
+    var b=r[3]==='min'?Math.min.apply(null,v):Math.max.apply(null,v);
+    return S.map(r[2]).every(function(x){return x===b})?null:b;
+  };
+  G.forEach(function(g){g[1].forEach(function(r){var b=best(r);if(b!=null)S.forEach(function(o,i){if(r[2](o)===b)gagne[i]++})})});
+  var ordre=S.map(function(o,i){return i}).sort(function(a,b){return gagne[b]-gagne[a]||(S[a].total||1e9)-(S[b].total||1e9)});
+  var place=S.map(function(o,i){return ordre.indexOf(i)+1});
+  var cols=' style="--n:'+S.length+'"';
+  var tete='<div class="cpx-cw-r cpx-cw-t"'+cols+'><div class="cpx-cw-l"><b>'+S.length+' comptes</b><span>Le meilleur de chaque ligne est en or.</span></div>'+S.map(function(o,i){
+    var p=place[i], px=cpfPrix(o.l), rem=cpxRemise(o.l);
+    return '<div class="cpx-cw-o'+(p===1?' premier':'')+'"><div class="cpx-cw-o-h"><span class="cpx-rang'+(p<=3?' p'+p:'')+'">'+(p===1?'1<sup>er</sup>':p+'<sup>e</sup>')+'</span><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'
+      +'<button type="button" class="cpf-x" onclick="cpxRetirerCmp(\''+cpfJs(o.id)+'\')" aria-label="Retirer de la comparaison">×</button></div>'
+      +'<div class="cpx-cw-o-n">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+'</b><small>'+esc(o.f.nom)+' · '+cpfK(o.l.t)+'</small></span></div>'
+      +'<div class="cpx-cw-o-p"><b>'+usd(px,2)+'</b>'+(rem>0?'<em>−'+rem+' %</em>':'')+'</div>'
+      +'<div class="cpx-cw-o-g">Meilleur sur <b>'+gagne[i]+'</b> critère'+(gagne[i]>1?'s':'')+'</div>'
+      +'<button type="button" class="cpx-lien" onclick="cpf.modal=false;cpxFiche(\''+cpfJs(o.id)+'\')">La fiche '+cpxIc('fleche')+'</button></div>';
+  }).join('')+'</div>';
+  var corps=G.map(function(g){
+    var lignes=g[1].map(function(r){
+      var vals=S.map(r[1]), same=vals.every(function(v){return v===vals[0]});
+      if(cpf.diff&&same)return '';
+      var b=best(r);
+      return '<div class="cpx-cw-r'+(same?' same':'')+'"'+cols+'><div class="cpx-cw-l">'+esc(r[0])+'</div>'+S.map(function(o,i){
+        var ok=b!=null&&r[2](o)===b;
+        return '<div class="cpx-cw-v'+(ok?' best':'')+'">'+(ok?cpxIc('ok'):'')+'<span>'+esc(vals[i])+'</span></div>';
+      }).join('')+'</div>';
+    }).join('');
+    return lignes?'<div class="cpx-cw-g"><h4>'+esc(g[0])+'</h4>'+lignes+'</div>':'';
   }).join('');
-  return '<div class="cpf-modal" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" onclick="if(event.target===this)cpfModal(false)">'
-    +'<div class="cpf-modal-in">'
-    +'<div class="cpf-modal-h"><h3>Comparaison</h3>'
+  return '<div class="cpx-ov cpx-cwov" onclick="if(event.target===this)cpfModal(false)"><div class="cpx-cw" role="dialog" aria-modal="true" aria-label="Comparaison des comptes" data-carre>'
+    +'<div class="cpx-cw-h"><span><small>Comparateur Minotor</small><b>La comparaison</b></span>'
       +'<button type="button" role="switch" aria-checked="'+cpf.diff+'" class="cpf-sw'+(cpf.diff?' on':'')+'" onclick="cpf.diff=!cpf.diff;renderComparateur()"><i aria-hidden="true"></i><span>Seulement les différences</span></button>'
       +'<button type="button" class="cpf-x" onclick="cpfModal(false)" aria-label="Fermer">×</button></div>'
-    +'<div class="cpf-modal-s"><table class="cpf-cmp"><thead><tr><th></th>'+S.map(function(o,i){
-      return '<th><div class="cpf-cmp-h"><b class="cpf-slot-l">'+'ABCD'[i]+'</b>'+cpfLogo(o.f,'sm')+'<span><em>'+esc(o.f.nom)+'</em>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</span></div></th>';
-    }).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
-    +'<p class="cpf-modal-n">En vert : le meilleur de la ligne. Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
-    +'</div></div>';
+    +'<div class="cpx-cw-b" data-garde="comparaison">'+tete+corps+'</div>'
+    +'<p class="cpx-cw-n">Les règles changent souvent : vérifie sur le site de la firme avant d’acheter.</p>'
+  +'</div></div>';
 }
+function cpxRetirerCmp(id){var i=cpf.sel.indexOf(id);if(i>=0)cpf.sel.splice(i,1);cpf.modal=cpf.sel.length>=2;renderComparateur()}
 
 /* ─── Les bulles d'aide : dessinées ici, pas celles du navigateur (title) ─── */
 (function(){
