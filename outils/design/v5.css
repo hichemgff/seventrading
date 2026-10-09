@@ -66,6 +66,9 @@ html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-inde
 html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
 html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
 @keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
+/* Peu de comptes : la bande part du bord droit et le traverse jusqu'à sortir à gauche */
+html.v2 .v2-tick-r.entre{animation-name:v2-tk-entre}
+@keyframes v2-tk-entre{from{transform:translate3d(var(--tw,100vw),0,0)}to{transform:translate3d(-100%,0,0)}}
 /* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
 html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
   font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);

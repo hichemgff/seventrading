@@ -424,7 +424,7 @@ de champ « Rechercher… » ni ⌘K visible, bulle `data-tip`) ; le pseudo est 
 l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px) : une
 pastille de verre par compte actif — point de phase (or challenge, turquoise financé, violet live), logo,
 nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), P&L en capsule verte / rouge, % — et la
-pastille « Net réel » en tête, **verte ou rouge selon le signe (pas d'or, choix de l'utilisateur)** ; logos 22 px.
+pastille « Net réel » en tête, **verte ou rouge selon le signe (pas d'or, choix de l'utilisateur)** ; logos 22 px. **Peu de comptes** (la bande tient dans l'écran) : elle part du bord droit, traverse jusqu'à sortir à gauche et revient par la droite (`tickRegler`, classe `entre`, `--tw` = largeur de la bande, recalculée au redimensionnement) ; sinon deux copies en boucle sans couture. 45 px/s, pause au survol.
 **Mon profil** (`profilRendre`, styles en fin de `barre.css`) : fenêtre de 940 px — bandeau (photo 96 px avec
 bouton appareil photo, nom, e-mail, badges : membre depuis, Google / e-mail, profil public / privé, Admin),
 quatre chiffres cliquables (`profilChiffres` : comptes actifs, payouts, séances, challenges validés), sommaire

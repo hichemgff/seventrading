@@ -120,10 +120,27 @@
         +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
         +'<span class="v2-tk-v '+cl+'">'+signe(x.t)+'</span><span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
-    var r=tick.firstChild;r.innerHTML=h+h;
-    // La vitesse ne depend pas du nombre de comptes : 45 px par seconde.
-    requestAnimationFrame(function(){r.style.setProperty('--dur',Math.max(20,r.scrollWidth/2/45)+'s')});
+    tickH=h;
+    requestAnimationFrame(tickRegler);
   }
+  /* Peu de comptes (la bande tient dans l'écran) : elle entre par le bord droit, traverse et
+     revient par la droite (« entre »). Sinon : deux copies à la suite, en boucle sans couture.
+     La vitesse ne dépend pas du nombre de comptes : 45 px par seconde. */
+  var tickH='';
+  function tickRegler(){
+    var r=tick.firstChild;if(!tickH||!r)return;
+    r.innerHTML=tickH;
+    var setW=r.scrollWidth,tw=tick.clientWidth;
+    if(tw&&setW+40<tw){
+      r.classList.add('entre');r.style.setProperty('--tw',tw+'px');
+      r.style.setProperty('--dur',Math.max(12,(tw+setW)/45)+'s');
+    }else{
+      r.classList.remove('entre');r.innerHTML=tickH+tickH;
+      r.style.setProperty('--dur',Math.max(20,setW/45)+'s');
+    }
+  }
+  var tickRsz=0;
+  window.addEventListener('resize',function(){clearTimeout(tickRsz);tickRsz=setTimeout(tickRegler,200)});
   tick.addEventListener('click',function(e){
     var t=e.target.closest('.v2-tk[data-k]');if(!t)return;
     try{applyPhase(t.dataset.ph);openAccountPage(t.dataset.k)}catch(_){}

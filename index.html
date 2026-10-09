@@ -8014,6 +8014,9 @@ html.v2.v2-a-tick .v2-tick{display:block;position:sticky;top:var(--bar-h);z-inde
 html.v2 .v2-tick-r{display:inline-flex;height:36px;align-items:center;gap:8px;padding:0 4px;white-space:nowrap;will-change:transform;animation:v2-defile var(--dur,60s) linear infinite}
 html.v2 .v2-tick:hover .v2-tick-r{animation-play-state:paused}
 @keyframes v2-defile{to{transform:translate3d(calc(-50% - 4px),0,0)}}
+/* Peu de comptes : la bande part du bord droit et le traverse jusqu'à sortir à gauche */
+html.v2 .v2-tick-r.entre{animation-name:v2-tk-entre}
+@keyframes v2-tk-entre{from{transform:translate3d(var(--tw,100vw),0,0)}to{transform:translate3d(-100%,0,0)}}
 /* Une pastille de verre par compte : phase, logo, nom, petite courbe, P&L en capsule, % */
 html.v2 .v2-tk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 9px;border-radius:999px;cursor:pointer;
   font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-size:12px;font-variant-numeric:tabular-nums;color:var(--v-body);
@@ -51836,10 +51839,27 @@ function jdMenuReplier(off){
         +(window.jdFirme?window.jdFirme(x.f):'')+'<b>'+esc(x.n)+'</b>'+courbe(x.cum,cl)
         +'<span class="v2-tk-v '+cl+'">'+signe(x.t)+'</span><span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
-    var r=tick.firstChild;r.innerHTML=h+h;
-    // La vitesse ne depend pas du nombre de comptes : 45 px par seconde.
-    requestAnimationFrame(function(){r.style.setProperty('--dur',Math.max(20,r.scrollWidth/2/45)+'s')});
+    tickH=h;
+    requestAnimationFrame(tickRegler);
   }
+  /* Peu de comptes (la bande tient dans l'écran) : elle entre par le bord droit, traverse et
+     revient par la droite (« entre »). Sinon : deux copies à la suite, en boucle sans couture.
+     La vitesse ne dépend pas du nombre de comptes : 45 px par seconde. */
+  var tickH='';
+  function tickRegler(){
+    var r=tick.firstChild;if(!tickH||!r)return;
+    r.innerHTML=tickH;
+    var setW=r.scrollWidth,tw=tick.clientWidth;
+    if(tw&&setW+40<tw){
+      r.classList.add('entre');r.style.setProperty('--tw',tw+'px');
+      r.style.setProperty('--dur',Math.max(12,(tw+setW)/45)+'s');
+    }else{
+      r.classList.remove('entre');r.innerHTML=tickH+tickH;
+      r.style.setProperty('--dur',Math.max(20,setW/45)+'s');
+    }
+  }
+  var tickRsz=0;
+  window.addEventListener('resize',function(){clearTimeout(tickRsz);tickRsz=setTimeout(tickRegler,200)});
   tick.addEventListener('click',function(e){
     var t=e.target.closest('.v2-tk[data-k]');if(!t)return;
     try{applyPhase(t.dataset.ph);openAccountPage(t.dataset.k)}catch(_){}
