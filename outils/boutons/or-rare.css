@@ -1,0 +1,163 @@
+/* ══════════════════════════════════════════════════════════════════
+   L'OR RARE (choix de l'utilisateur : « de l'or un peu trop partout,
+   ça fait pas classe — rare, léger, équilibré »).
+   L'or ne reste que pour : la marque (logo, MINOTOR TRADING), l'action
+   principale d'un écran (boutons de verre doré d'or-verre.css), et UN
+   repère par section (le cadran du coffre, le record, la médaille du
+   classement, le mode boss, le code promo, la note Minotor).
+   Tout le reste passe au neutre : chiffres en blanc, étiquettes en gris,
+   onglets choisis en verre clair, icônes et cadres en filet blanc.
+   Injecté en tout dernier par outils/comparateur/injecte.py.
+   Test : outils/tests/ordose.mjs (compte l'or par vue).
+   ══════════════════════════════════════════════════════════════════ */
+html.v2{
+  --nr-txt:#F4F4F6;
+  --nr-mu:#A1A1A6;
+  --nr-ivoire:#E6E1D3;
+  --nr-on:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  --nr-on-bord:rgba(255,255,255,.16);
+  --nr-tuile:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  --nr-filet:rgba(255,255,255,.1);
+}
+/* Les modules qui tirent leurs accents de --a2-or-l (accueil, coffre, statistiques) : l'accent
+   devient un ivoire discret ; l'or franc (--a2-or) reste pour les graphiques. */
+html.v2 :is(#acc2,#vt-host,#st2){--a2-or-l:#E6E1D3}
+
+/* ─── Les onglets, périodes et pastilles choisis : du verre clair, plus d'or ─── */
+html.v2 :is(.a2-rail button.on,.hn-rail button.on,.kal-p-tags button.on,.sg-tf.on,.dsc-r-j button.on,.sf-new-jours button.on,
+  .sp-e-tags button.on,.sv-seg button.on,.sp-e-seg button.on,.cpf-zone .cpf-tabs button.on,.cpf-zone .cpf-pick.on,.st2-nav button.on,
+  .st2-mo.on,.pf-sw.on,.kal-nav button.on,.obj-rail button.on,.cp-nav button.on,.cp-mo.on,.cyc-tabs .cyc-t.on,.vt-vit-tabs button.on,
+  .soc-tabs button.on,.cpf-zone .cpx-ch.on,.cpf-zone .cpx-tailles button.on,.cpf-zone .cpx-vues button.on,.cpf-zone .cpx-gp .cpx-nav a.on,
+  .cpf-zone .cpf-ptabs button.on,.dsc-rail button.on,.kal-rail button.on,.cp-rail button.on,.obj-per button.on){
+  background:var(--nr-on)!important;border-color:var(--nr-on-bord)!important;color:var(--nr-txt)!important;
+  box-shadow:inset 0 0 0 1px var(--nr-on-bord),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:none!important}
+html.v2 :is(.a2-rail button.on,.cpf-zone .cpx-ch.on,.vt-vit-tabs button.on,.st2-nav button.on) :is(i,em,small,span){color:var(--nr-mu)!important;background:rgba(255,255,255,.08)!important;border-color:transparent!important}
+html.v2 .cpf-zone .cpx-gp .cpx-nav a.on svg{opacity:1}
+html.v2 .cpf-zone .cpx-gp .cpx-nav .cpf-g-prog i{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.8))!important}
+
+/* ─── Les étiquettes au-dessus des titres (« Comptabilité », « Objectifs »…) : en gris ─── */
+html.v2 :is(.cp-sur,.obj-sur,.dsc-sur,.kal-sur,.mc-k,.cpf-zone .cpx-eye,.spn-k,.cpx-id-h small,.cpx-cw-h small){color:var(--nr-mu)!important}
+html.v2 .cpf-zone .cpx-eye::before{background:rgba(212,175,55,.6)!important}
+html.v2 :is(.obj-sur,.dsc-sur,.kal-sur) svg{color:var(--nr-mu)!important;stroke:currentColor}
+
+/* ─── Les compteurs en pastille (36, 239…) ─── */
+html.v2 :is(.a2-n,#st2 .a2-n){color:var(--nr-txt)!important;background:rgba(255,255,255,.07)!important;border-color:var(--nr-filet)!important}
+
+/* ─── Les icônes dans leurs tuiles : filet blanc, plus de tuile dorée ─── */
+html.v2 :is(.obj-k-i,.dsc-k-i,.cp-tu-i,.spn-vi,.cpf-zone .cpx-ess-i,.cpf-zone .cpx-inf-i,.cpf-zone .cpx-gp .cpx-s-ic,.cpf-zone .cpx-cw-gi,
+  .cpf-zone .cpx-id-r>i,.cpf-zone .cpx-gp .cpf-ftiles>div>i,.cpf-zone .cpx-qui i,.vt-depot-i,.obj-c-logo.ic,.dsc-c-logo.gen,.obj-ic,.dsc-ic){
+  background:var(--nr-tuile)!important;box-shadow:inset 0 0 0 1px var(--nr-filet)!important;border-color:var(--nr-filet)!important;color:var(--nr-txt)!important}
+html.v2 :is(.obj-k-i,.dsc-k-i,.cp-tu-i,.spn-vi,.cpf-zone .cpx-ess-i,.cpf-zone .cpx-inf-i,.cpf-zone .cpx-gp .cpx-s-ic,.cpf-zone .cpx-cw-gi,
+  .cpf-zone .cpx-id-r>i,.cpf-zone .cpx-gp .cpf-ftiles>div>i,.cpf-zone .cpx-qui i,.vt-depot-i,.obj-c-logo.ic,.dsc-c-logo.gen,.obj-ic,.dsc-ic) svg{color:#D9D9DE!important;stroke:#D9D9DE!important}
+html.v2 .cpf-zone .cpx-gp .cpx-gi{stroke:#CFCFD4}
+html.v2 :is(.obj-bloc,.dsc-bloc,.dsc-soir-h,.obj-s,.kal-leg,.kal-k,.st2-ja-g,.st2-ed-l,.st2-cov,.a2-vide) :is(svg:not([class*=an]):not([class*=ring]):not([class*=jauge])){color:var(--nr-mu)!important}
+html.v2 :is(.obj-bloc,.dsc-bloc,.dsc-soir-h) h3 svg,html.v2 :is(.obj-bloc,.dsc-bloc) header svg{stroke:var(--nr-mu)!important}
+
+/* ═══ L'accueil ═══ */
+/* Le trésor : les montants en blanc ; le cadran garde son or, c'est le seul de la section. */
+html.v2 #acc2 .vt-cf-c b,html.v2 #vt-host .vt-cf-c b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--nr-txt)!important;animation:none!important}
+html.v2 :is(#acc2,#vt-host) .vt-cf-c em{color:var(--nr-mu)!important}
+html.v2 .a2-cf-but{color:var(--nr-txt)!important;background:rgba(255,255,255,.06)!important;border-color:var(--nr-filet)!important}
+html.v2 .a2-cf-but:hover{background:rgba(255,255,255,.1)!important}
+html.v2 .a2-tr-k>div.roi{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.06)!important}
+html.v2 .a2-tr-k .roi dd,html.v2 .a2-taux b{color:var(--nr-txt)!important}
+/* La vitrine : des certificats sobres (verre sombre, filet blanc), montants en blanc ; le record seul garde un liseré d'or. */
+html.v2 .a2-ce{background:radial-gradient(120% 90% at 0 0,rgba(255,255,255,.06),transparent 55%),linear-gradient(160deg,#18181a,#0e0e0f 70%)!important;
+  border-color:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -20px rgba(0,0,0,.9)!important}
+html.v2 .a2-ce::before{border-color:rgba(255,255,255,.05)!important}
+html.v2 .a2-ce::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)!important}
+html.v2 .a2-ce:hover{border-color:rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 34px -18px rgba(0,0,0,.95)!important}
+html.v2 .a2-ce>b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--nr-txt)!important}
+html.v2 .a2-ce header em{color:var(--nr-mu)!important}
+html.v2 .a2-ce.rec{background:radial-gradient(120% 100% at 0 0,rgba(212,175,55,.12),transparent 60%),linear-gradient(160deg,#1a1814,#0e0e0f 70%)!important;
+  border-color:rgba(212,175,55,.45)!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.12),0 16px 34px -18px rgba(0,0,0,.95)!important}
+html.v2 .a2-ce.plus{color:var(--nr-txt)!important}
+html.v2 .a2-vit-r{scrollbar-color:rgba(255,255,255,.18) transparent!important}
+/* Le bandeau : « Pour 1 $ dépensé » sans tuile dorée, le repère « Traduire » en verre clair. */
+html.v2 .hn-eq-c.roi{background:rgba(255,255,255,.025)!important}
+html.v2 .hn-eq-c.roi b{color:var(--nr-txt)!important}
+html.v2 .hn-eq-c.roi b em{color:var(--nr-mu)!important}
+html.v2 .ech2-vide{color:var(--nr-txt)!important;background:rgba(255,255,255,.05)!important;border-color:var(--nr-filet)!important}
+html.v2 .ech2-vide svg{color:var(--nr-mu)!important}
+
+/* ═══ Le coffre-fort ═══ */
+html.v2 .vt-k.rec{background:radial-gradient(120% 120% at 0 0,rgba(212,175,55,.08),transparent 60%),rgba(255,255,255,.03)!important;border-color:rgba(212,175,55,.32)!important}
+html.v2 :is(.vt-k.rec,.vt-k.roi) dd{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--nr-txt)!important}
+html.v2 .vt-k.preuve dd{color:var(--nr-txt)!important}
+html.v2 .vt-k.rec dt{color:#D9C68A!important}
+/* Mois par mois : barres claires, le mois en cours et le meilleur mois en or. */
+html.v2 .vt-mb-v{color:var(--nr-mu)!important}
+html.v2 .vt-mb-g i{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.28))!important}
+html.v2 .vt-mb.top .vt-mb-g i{background:linear-gradient(180deg,#F3DC8A,#B38A22)!important}
+html.v2 .vt-mb.top{border-color:rgba(255,255,255,.14)!important;background:rgba(255,255,255,.03)!important}
+html.v2 .vt-mb.top .vt-mb-v{color:#E9D8A0!important}
+html.v2 :is(.vt-mb.auj,.vt-mb.on) .vt-mb-l{color:var(--nr-txt)!important}
+html.v2 .vt-mois-h em,html.v2 .vt-mois-h b{color:var(--nr-txt)!important}
+/* Les compartiments : la couleur de la firme suffit. */
+html.v2 .vt-cp{border-color:rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 40px -26px rgba(0,0,0,.95)!important}
+html.v2 .vt-cp:hover{border-color:rgba(255,255,255,.2)!important}
+html.v2 .vt-cp-plaque span{color:var(--nr-mu)!important}
+html.v2 .vt-cp-plaque em{color:var(--nr-txt)!important;background:rgba(255,255,255,.06)!important;border-color:var(--nr-filet)!important}
+html.v2 .vt-cp-tot b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--nr-txt)!important}
+html.v2 .vt-cp-bar i:not(.z){background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 70%,#fff),color-mix(in srgb,var(--fc) 45%,#000))!important}
+html.v2 .vt-cp-cpt span i{color:var(--nr-txt)!important}
+html.v2 .vt-cp-j{color:var(--nr-txt)!important}
+html.v2 .vt-cp-j .v{stroke:var(--nr-txt)!important}
+html.v2 .vt-depot{border-color:rgba(255,255,255,.16)!important}
+html.v2 :is(.vt-depot:hover,.vt-sur .vt-depot){border-color:rgba(255,255,255,.35)!important;background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.06),transparent 70%),rgba(255,255,255,.02)!important}
+
+/* ═══ Le tableau de bord ═══ */
+html.v2 :is(.acc-daily-val,.acc-target-val):not(.green){color:var(--nr-txt)!important;text-shadow:none!important}
+html.v2 .acc-apex-tag{color:var(--nr-mu)!important;background:rgba(255,255,255,.05)!important;border-color:var(--nr-filet)!important}
+html.v2 .acc-target-block.apex{border-color:var(--nr-filet)!important;background:rgba(255,255,255,.025)!important}
+
+/* ═══ Les objectifs, la Discipline ═══ */
+html.v2 .obj-s-v strong{color:var(--nr-txt)!important}
+
+/* ═══ La comptabilité ═══ */
+html.v2 .cp-roi b{color:var(--nr-txt)!important}
+html.v2 .cp-avis{background:rgba(255,255,255,.03)!important;border-color:var(--nr-filet)!important}
+html.v2 .cp-avis b{color:var(--nr-txt)!important}
+html.v2 .cp-stp.cours{color:var(--nr-txt)!important;background:rgba(255,255,255,.05)!important;border-color:var(--nr-filet)!important}
+
+/* ═══ Les statistiques ═══ */
+html.v2 #st2 h3.st2-ve-v.tient{color:var(--nr-txt)!important}
+html.v2 #st2 .st2-cf-c b:not(.neg){background-image:linear-gradient(100deg,#F4F4F6 0%,#FFFFFF 45%,#D9D9DE 100%)!important}
+html.v2 #st2 .st2-cf-c em{color:var(--nr-mu)!important}
+html.v2 #st2 .st2-cf-p{color:var(--nr-txt)!important;background:rgba(255,255,255,.06)!important;border-color:var(--nr-filet)!important;box-shadow:none!important}
+html.v2 #st2 .st2-k.or,html.v2 #st2 dl.st2-k>div.or{border-color:var(--nr-filet)!important;background:rgba(255,255,255,.03)!important}
+html.v2 #st2 .st2-cov svg{color:var(--nr-mu)!important}
+html.v2 #st2 .st2-cov .st2-cop{border-bottom-color:rgba(255,255,255,.25)!important}
+html.v2 #st2 dl.st2-k>div.or dd:not(.st2-dn){color:var(--nr-txt)!important}
+
+/* ═══ Cycles ═══ */
+html.v2 .spn-r{background:rgba(255,255,255,.025)!important}
+html.v2 .spn.vide{border-color:var(--nr-filet)!important}
+
+/* ═══ Le comparateur et les guides ═══ */
+html.v2 .cpf-zone .cpf-code{color:#E8E8EC!important;background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.2)!important}
+html.v2 .cpf-zone .cpf-code:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.35)!important}
+html.v2 .cpf-zone .cpf-code svg{stroke:var(--nr-mu)!important}
+html.v2 .cpf-zone .cpx-c.podium:has(.p1){border-color:var(--g-filet)!important}
+html.v2 .cpf-zone .cpx-l.p1{border-color:var(--g-filet)!important}
+html.v2 .cpf-zone .cpx-lien{color:#E4E4E8!important}
+html.v2 .cpf-zone .cpx-lien:hover{color:#fff!important}
+html.v2 .cpf-zone .cpx-tl-f b{color:var(--nr-txt)!important}
+html.v2 .cpf-zone .cpx-gp .cpx-s::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)!important}
+html.v2 .cpf-zone .cpx-s-n{-webkit-text-stroke-color:rgba(255,255,255,.16)!important}
+html.v2 .cpf-zone .cpx-gp .cpx-s h3::before{background:rgba(255,255,255,.35)!important}
+html.v2 .cpf-zone .cpx-gp .cpx-s h3[style*="--pc"]::before{background:var(--pc)!important}
+html.v2 .cpf-zone .cpx-gp .cpx-s-ic{box-shadow:inset 0 0 0 1px var(--nr-filet)!important}
+html.v2 .cpf-zone .cpx-cw-sc u.on{background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.9))!important}
+html.v2 .cpf-zone .cpx-cw-o.premier .cpx-cw-sc u.on{background:linear-gradient(90deg,#B8902A,#F3DC8A)!important}
+html.v2 .cpf-zone .cpx-cw-lt{color:var(--nr-txt)!important;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1px var(--nr-filet)!important}
+html.v2 .cpf-zone .cpx-fm-c.on::after{color:var(--nr-mu)!important}
+
+/* ═══ La fiche d'un compte ═══ */
+html.v2 :is(.modal-summary .summary-val,.mr-cell.highlight .mr-val){color:var(--nr-txt)!important}
+html.v2 .mr-cell.highlight{border-color:var(--nr-filet)!important;background:rgba(255,255,255,.03)!important}
+html.v2 .sec-count{color:var(--nr-mu)!important;border-color:var(--nr-filet)!important;background:rgba(255,255,255,.05)!important}
+html.v2 .target-config{border-color:var(--nr-filet)!important}
+
+/* ═══ Macroéconomie ═══ */
+html.v2 .mc-tx u{color:var(--nr-txt)!important;text-decoration-color:rgba(255,255,255,.3)!important}

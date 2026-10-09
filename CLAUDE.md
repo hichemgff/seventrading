@@ -795,6 +795,19 @@ Hichem). Les repères de données (cases du calendrier « parfait », cases coch
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
 
+### L'or rare (`outils/boutons/or-rare.css`)
+
+Choix de l'utilisateur : « de l'or un peu trop partout, ça fait pas classe — rare, léger, équilibré ». L'or ne reste
+que pour **la marque** (logo, MINOTOR TRADING), **l'action principale** d'un écran (boutons de verre doré
+d'`or-verre.css`) et **un seul repère par section** (le cadran du coffre, le record — certificat `.a2-ce.rec`,
+tuile `.vt-k.rec`, meilleur mois `.vt-mb.top` —, la médaille du classement, le mode boss, le code promo, la note
+Minotor, la carte de l'Empire, les jauges de la phase challenge). Tout le reste est neutre : **chiffres en blanc**
+(trésor, vitrine, compartiments, tuiles, objectifs, verdict, cartes de compte), étiquettes au-dessus des titres en
+gris, **onglets et périodes choisis en verre clair** (plus de pastille dorée), icônes dans des tuiles à filet
+blanc, cadres en filet blanc, compteurs en pastille neutre ; dans `#acc2`, `#vt-host`, `#st2`, l'accent
+`--a2-or-l` devient un ivoire discret (`#E6E1D3`). Fichier injecté **en tout dernier** (après `or-verre.css`).
+Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue ; « detail » pour les sélecteurs).
+
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
 « Le cockpit ». La vue `stats` n'a plus qu'un hôte `#st2` (`data-casse="non"`), dessiné par
@@ -984,6 +997,7 @@ node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
+node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 
