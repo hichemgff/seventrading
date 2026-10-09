@@ -769,6 +769,19 @@ dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal
 largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
 l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
 
+### Le responsive (`outils/responsive/responsive.css`)
+
+Retouches qui ne tiennent à aucun module, injectées par `python3 outils/comparateur/injecte.py` juste avant
+`or-verre.css`, contrôlées par `responsive.mjs` (parcourt les vues, la fiche, l'assistant, Mon profil, la
+Communauté, le comparateur — liste, fiche, Affiner, comparaison —, les guides, le centre d'ajout, le bilan, les
+fenêtres Configurer, le Mode Trading et l'admin ; signale le défilement horizontal de la page et tout bloc qui
+sort de l'écran sans conteneur qui défile ; captures dans `shots/resp/<largeur>/`). Retenu : cartes du tableau
+de bord centrées sous 820 px (toujours 320 px), dates de la fiche sur deux colonnes sous 520 px, bénéfice net
+de l'accueil aligné à gauche sous 900 px, barre de sélection du comparateur sans décalage du menu sous 1200 px
+et sur deux lignes en tablette, colonnes de l'admin « Prop firms du comparateur » qui se partagent la place ;
+la photo du compte reste dans la barre jusqu'à 860 px (`barre.css`) ; la **vue liste du comparateur suit la
+largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran.
+
 ### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
 
 Choix de l'utilisateur : **plus aucun bouton d'or plein** (dégradé vif, texte sombre) sur tout Minotor Trading. Tous
@@ -970,6 +983,7 @@ node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
+node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 
 `base.mjs` sert la page et injecte des données fictives (`empireGros`) ;

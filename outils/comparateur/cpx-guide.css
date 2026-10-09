@@ -404,3 +404,15 @@ html.v2-calme .cpf-zone .cpx-gp *,html.v2-calme .cpf-zone .cpx-gp *::before,html
 .cpf-zone .cpx-gp .cpx-sv-c .cpf-sup a{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:none!important}
 .cpf-zone .cpx-gp .cpx-det .cpf-gt{background:none!important;border:0!important;box-shadow:none!important}
 .cpf-zone .cpx-gp .cpx-fm-c,.cpf-zone .cpx-gp .cpx-tl-c{transition:transform .25s,box-shadow .25s}
+/* Téléphone : le numéro de section passe en filigrane et laisse la largeur au titre ;
+   plateformes en deux colonnes, pays exclus en deux colonnes. */
+@media (max-width:640px){
+  .cpf-zone .cpx-gp .cpx-s-h{padding-right:0}
+  .cpf-zone .cpx-gp .cpx-s-h>div{padding-right:34px}
+  .cpf-zone .cpx-s-n{position:absolute;right:0;top:-4px;font-size:34px;opacity:.7}
+  .cpf-zone .cpx-pf{grid-template-columns:1fr 1fr;gap:8px}
+  .cpf-zone .cpx-pf>div{padding:14px 10px 12px}
+  .cpf-zone .cpx-pf-l{width:44px;height:44px;border-radius:13px}
+  .cpf-zone .cpx-gp .cpf-pays{columns:2 120px;column-gap:12px;font-size:12.5px}
+  .cpf-zone .cpx-sty{grid-template-columns:1fr}
+}

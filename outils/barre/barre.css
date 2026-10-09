@@ -75,8 +75,9 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
 .ntf-vide small{display:block;margin-top:3px;font-size:12px;color:var(--v-mute,#8a8a8a)}
 .sf-post.ntf-vise{box-shadow:0 0 0 2px rgba(212,175,55,.7),0 0 40px -10px rgba(212,175,55,.6)!important;transition:box-shadow .3s}
 
-/* Téléphone : la photo seule ouvre le menu ; les fenêtres prennent la largeur. */
-@media (max-width:760px){
+/* Téléphone et petite tablette : la photo seule ouvre le menu ; les fenêtres prennent la largeur.
+   (860 px : la barre cache .hud-stat jusque-là, la photo doit rester.) */
+@media (max-width:860px){
   html.v2 .hud-stat{display:flex!important}
   button.hud-stat{padding:0 4px;gap:4px}
   button.hud-stat .hud-stat-val{display:none!important}

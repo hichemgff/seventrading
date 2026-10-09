@@ -1,0 +1,42 @@
+/* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
+   Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
+   outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
+   python3 outils/comparateur/injecte.py, juste avant or-verre.css. */
+
+/* Tableau de bord : sur un écran étroit, les cartes (320 px, fixes) se centrent au lieu de
+   rester collées à gauche avec un vide à droite. */
+@media (max-width:820px){
+  html.v2 .acc-cards{justify-content:center!important}
+}
+/* Fiche d'un compte : sur téléphone, les dates (créé / passé / cramé / durée) passent sur
+   deux colonnes ; à trois, la date était coupée. */
+@media (max-width:520px){
+  html.v2 .acc-life{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* Accueil, tablette : le bénéfice net suit la colonne à gauche, comme sur téléphone. */
+@media (max-width:900px){
+  html.v2 .home-net{text-align:left}
+}
+/* Comparateur : la barre de sélection ne se décale pour le menu que lorsqu'il est posé
+   (à partir de 1200 px) ; avant, elle sortait de l'écran. Les créneaux se partagent la place. */
+@media (max-width:1199px){
+  html.v2 .cpf-zone .cpf-selbar{margin-left:0!important}
+}
+@media (min-width:1200px){
+  html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{max-width:calc(100vw - var(--v-side,272px) - 32px)}
+}
+@media (min-width:641px){
+  .cpf-zone .cpf-selbar .cpf-slot{width:auto;flex:1 1 0;max-width:190px;min-width:120px}
+  .cpf-zone .cpf-selbar .cpf-sel-a{flex:0 0 auto}
+}
+/* Comparateur, tablette : la barre de sélection passe sur deux lignes (créneaux, puis actions). */
+@media (min-width:641px) and (max-width:1100px){
+  html.v2 .cpf-zone .cpf-selbar{flex-wrap:wrap;left:16px;right:16px;transform:none;max-width:none}
+  html.v2 .cpf-zone .cpf-selbar .cpf-slot{flex:1 1 0;max-width:none}
+  html.v2 .cpf-zone .cpf-selbar .cpf-sel-a{flex:1 1 100%;justify-content:flex-end;padding:4px 6px 0}
+}
+/* Admin → Prop firms du comparateur : les colonnes se partagent la place au lieu de déborder. */
+@media (min-width:641px){
+  html.v2 .cpf-zone .cpf-adm-tr:not(.h){grid-template-columns:minmax(150px,1.6fr) minmax(56px,.5fr) repeat(3,minmax(80px,1fr)) minmax(96px,1fr) auto}
+  html.v2 .cpf-zone .cpf-adm-tr>span{min-width:0}
+}

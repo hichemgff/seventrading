@@ -482,14 +482,23 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
 .cpx-cwov .cpx-cw-eg{grid-column:1/-1;position:sticky;left:16px;justify-self:start;display:flex;align-items:baseline;gap:10px;max-width:calc(100vw - 64px);font-size:13px;color:#E6E6EA}
 .cpx-cwov .cpx-cw-eg i{font-style:normal;font-size:11.5px;color:var(--c-mute);padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.05)}
 .cpx-cwov .cpx-cw-n{margin:6px 2px 14px;font-size:12px;color:var(--c-mute)}
-@media (max-width:1180px){
+/* La liste suit la place qu'elle a (menu ouvert ou non), pas la largeur de l'écran. */
+.cpf-zone .cpx-liste{container:cpxl / inline-size}
+@container cpxl (max-width:1060px){
   .cpf-zone .cpx-eval .cpx-l{grid-template-columns:30px minmax(180px,2fr) 54px minmax(104px,1fr) minmax(100px,1fr) minmax(96px,1fr) 36px 34px}
   .cpf-zone .cpx-eval .cpx-l>:is(:nth-child(5),:nth-child(7)){display:none}
   .cpf-zone .cpx-eval .cpx-l-a .cpx-cmp{width:32px;height:32px;padding:0;justify-content:center}
   .cpf-zone .cpx-eval .cpx-l-a .cpx-cmp span{display:none}
 }
-@media (max-width:640px){
-  .cpf-zone .cpx-liste{gap:7px}
+@container cpxl (max-width:880px){
+  .cpf-zone .cpx-eval .cpx-l{grid-template-columns:30px minmax(170px,2fr) minmax(100px,1fr) minmax(96px,1fr) minmax(90px,1fr) 36px 34px}
+  .cpf-zone .cpx-eval .cpx-l>:nth-child(3){display:none}
+  .cpf-zone .cpx-fin .cpx-l{grid-template-columns:30px minmax(170px,2fr) minmax(90px,1fr) minmax(110px,1fr) minmax(100px,1fr) 24px}
+  .cpf-zone .cpx-fin .cpx-l>:is(:nth-child(3),:nth-child(7)){display:none}
+  .cpf-zone .cpx-l-mt{display:inline;color:#fff;font-weight:600}
+  .cpf-zone .cpx-l-mt::before{content:'·';margin-right:6px;color:var(--c-mute);font-weight:400}
+}
+@container cpxl (max-width:600px){
   .cpf-zone .cpx-l-h{display:none!important}
   .cpf-zone .cpx-l{min-height:64px;padding:10px 10px 10px 9px;column-gap:10px;border-radius:16px}
   .cpf-zone .cpx-eval .cpx-l{grid-template-columns:28px minmax(0,1fr) auto 32px}
@@ -500,10 +509,11 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
   .cpf-zone .cpx-l-f{gap:10px!important}
   .cpf-zone .cpx-l-f .cpf-logo.md{width:34px;height:34px;flex-basis:34px;border-radius:10px}
   .cpf-zone .cpx-l-f b{font-size:13.5px}
-  .cpf-zone .cpx-l-mt{display:inline;color:#fff;font-weight:600}
-  .cpf-zone .cpx-l-mt::before{content:'·';margin-right:6px;color:var(--c-mute);font-weight:400}
   .cpf-zone .cpx-l-p{align-items:flex-end!important}
   .cpf-zone .cpx-l-p b{font-size:16px}
+}
+@media (max-width:640px){
+  .cpf-zone .cpx-liste{gap:7px}
   .cpx-cwov .cpx-cw{inset:0;border-radius:0;max-width:none;border:0;background:#111114;backdrop-filter:none;-webkit-backdrop-filter:none}
   .cpx-cwov .cpx-cw-h{padding:14px 12px 12px 16px}
   .cpx-cwov .cpx-cw-h .cpf-sw span{display:none}
