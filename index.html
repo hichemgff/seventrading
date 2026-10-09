@@ -14236,27 +14236,27 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .ech2-s,html.v2 .ech2 .ech2-ed{margin-top:13px}
 /* Les médaillons des repères */
 .ech3{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
-.ech3-r{position:relative;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,.14),rgba(0,0,0,.25) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px -10px rgba(0,0,0,.9)}
+.ech3-r{position:relative;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.12),rgba(0,0,0,.25) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px -10px rgba(0,0,0,.9)}
 .ech3-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ech3-r .t{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4}
-.ech3-r .k{fill:none;stroke:rgba(212,175,55,.32);stroke-width:2;stroke-dasharray:1 3.19;transform-origin:26px 26px}
-.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);filter:drop-shadow(0 0 3px rgba(212,175,55,.45));animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
+.ech3-r .k{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:1 3.19;transform-origin:26px 26px}
+.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);filter:drop-shadow(0 0 3px rgba(47,203,110,.45));animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ech3Rempl{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:var(--o)}}
-.ech3-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#F3DC8A;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ech3-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ech3-r b small{font-size:8.5px;font-weight:600;margin-left:1px;opacity:.75}
 .ech3 em{font-style:normal;font-size:11px;line-height:1.25;text-align:center;color:rgba(237,237,237,.66);max-width:76px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Plein : il brille, la bague de crans tourne */
-.ech3.plein .ech3-r{background:radial-gradient(circle at 50% 35%,rgba(243,220,138,.3),rgba(212,175,55,.06) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px -6px rgba(212,175,55,.65)}
-.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(243,220,138,.7))}
-.ech3.plein .ech3-r .k{stroke:rgba(243,220,138,.55);animation:ech3Tourne 24s linear infinite}
-.ech3.plein .ech3-r b{color:#FFF1BF;text-shadow:0 0 10px rgba(243,220,138,.55)}
+.ech3.plein .ech3-r{background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.26),rgba(47,203,110,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px -6px rgba(47,203,110,.6)}
+.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(75,224,138,.7))}
+.ech3.plein .ech3-r .k{stroke:rgba(75,224,138,.5);animation:ech3Tourne 24s linear infinite}
+.ech3.plein .ech3-r b{color:#FFFFFF;text-shadow:0 0 10px rgba(75,224,138,.5)}
 @keyframes ech3Tourne{to{transform:rotate(360deg)}}
 html.v2-calme .ech3-r .a,html.v2-calme .ech3-r .k{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ech3-r .a,.ech3-r .k{animation:none!important}}
 html.v2 .ech2 button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .2s,background .2s,border-color .2s}
 html.v2 .ech2 button svg{width:14px;height:14px;flex:0 0 14px}
 html.v2 .ech2 .ech2-ed{width:26px;height:26px;border-radius:50%;color:rgba(237,237,237,.55);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
-html.v2 .ech2 .ech2-ed:hover{color:#F3DC8A;border-color:rgba(212,175,55,.45)}
+html.v2 .ech2 .ech2-ed:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 html.v2 .ech2 .ech2-vide{gap:7px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(243,220,138,.85);border:1px solid rgba(212,175,55,.22);background:rgba(212,175,55,.06)}
 html.v2 .ech2 .ech2-vide:hover{color:#F3DC8A;background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.45)}
 html.v2 .ech2 button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
@@ -16578,7 +16578,6 @@ html.v2 .acc-target-marker{background:#F2F2F4!important;box-shadow:none!importan
 html.v2 .acc-target-block{border-color:rgba(255,255,255,.08)!important}
 html.v2 .acc-seg-b i{color:var(--nr-mu)!important}
 /* Accueil : les cartes « Tes comptes en cours » d'un challenge en blanc (la phase se lit au libellé). */
-html.v2 .a2-ca:not(.fi):not(.li){--c:#D6D6DB;--c2:#F2F2F4;--cf:rgba(255,255,255,.05)}
 /* Calendrier (et le mois de l'accueil) : les annonces en pastille grise, aujourd'hui en disque blanc. */
 html.v2 .kal-mac em{color:#E4E4E8!important;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}
 html.v2 .kal-j.auj .kal-j-n{color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important}
@@ -16631,6 +16630,51 @@ html.v2 .spn .cyc-t.on:is(#jd-v12,.cyc-t):is(.on){background:linear-gradient(180
 html.v2 .spn .cyc-t.on:is(.cyc-t) :is(b,em){color:var(--nr-txt)!important}
 html.v2 .pf2-chips i.c{color:var(--nr-txt)!important;background:rgba(255,255,255,.07)!important}
 html.v2 .account-card .acc-target-block.apex:is(#jd-v13,div):not(.buffer-reached){background:rgba(255,255,255,.025)!important;border-color:rgba(255,255,255,.08)!important}
+
+/* ══ Troisième passe (pages revues une à une avec l'utilisateur) ══ */
+/* Plus aucun or plein nulle part (« c'est horrible »). Les ronds « + » et les pastilles d'action en verre
+   clair ; un gain en vert ; une annonce macro en rouge ; un compte en gain en vert, en perte en rouge. */
+html.v2 :is(.a2-ca-plus,.cpa-rond,.pf-av-btn,.lk-pile-n,.cpa-coche,.cp-avis-i,.sf-ring .sf-plus){
+  color:#F4F4F6!important;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px -10px rgba(0,0,0,.8)!important;border-color:transparent!important}
+html.v2 .pf-av-btn{box-shadow:0 0 0 3px #121214,inset 0 0 0 1px rgba(255,255,255,.2)!important}
+html.v2 .a2-ca.ajout{border-color:rgba(255,255,255,.12)!important}
+html.v2 .a2-ca.ajout:hover{border-color:rgba(255,255,255,.25)!important}
+/* Les comptes en cours : en gain le vert du financé, en perte le rouge. */
+html.v2 .a2-ca.a2-ca:not(.li){--c:#14B8A6;--c2:#5EEAD4;--cf:rgba(20,184,166,.14)}
+html.v2 .a2-ca.a2-ca.neg:not(.li){--c:#E5484D;--c2:#FF8A8D;--cf:rgba(229,72,77,.12)}
+html.v2 .a2-ca:not(.fi):not(.li) .a2-ca-ph{color:#E4E4E8!important}
+html.v2 .a2-ca .a2-ca-k b.or{color:#5EEAD4!important}
+/* Les gains en vert : payout du calendrier, « Payé » de la compta, meilleur mois du coffre. */
+html.v2 .kal-pay{color:#D9FBE7!important;background:rgba(47,203,110,.2)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.45)!important}
+html.v2 .vt-mb.top .vt-mb-g i{background:linear-gradient(180deg,#6EE7A0,#1C9E5A)!important}
+html.v2 .vt-mb.top .vt-mb-v{color:#7DEBA8!important}
+/* Les annonces (CPI, PPI, NFP, FOMC) en rouge : c'est important. */
+html.v2 .kal-mac em{color:#FFD1D3!important;background:rgba(229,72,77,.2)!important;box-shadow:inset 0 0 0 1px rgba(229,72,77,.5)!important}
+/* Les étiquettes et pastilles qui étaient d'or plein : verre clair. */
+html.v2 :is(.a2-ce header i,.cpf-zone .cpx-gp .cpf-notes b em,.cpf-zone .cpx-b>i.n,.cpf-zone .cpx-cmp i,.cpx-cwov .cpx-cw-pin-r>span.premier .cpx-cw-lt,
+  .cpf-zone .cpx-fr-n em,.v2-verite-d.mi,.vt-ty.ok,.mt-ch-n.loin){
+  color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#06210f!important;stroke:#06210f!important;background:linear-gradient(180deg,#6EE7A0,#22B35E)!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-vt{color:#7DEBA8!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-bar u{background:linear-gradient(90deg,#1C9E5A,#4BE08A)!important;box-shadow:none!important}
+html.v2 .cpf-zone .cpx-gp .cpx-s h3::before{background:rgba(255,255,255,.35)!important}
+/* Ce qui est activé (interrupteurs, cases, coches) : en vert. */
+html.v2 :is(.cpf-zone .cpf-sw.on>i,.cpf-dlg .cpf-sw.on>i,.lk-ed-c.on .lk-ed-box,.mt-it.on .mt-ck){background:linear-gradient(180deg,#4BE08A,#22B35E)!important;border-color:#22B35E!important;box-shadow:none!important}
+/* La palette (⌘K), l'aide et l'onglet du coffre déposé : verre clair au lieu de l'or plein. */
+html.v2 .jdk .jdk-it.sel .jdk-ic:not(.logo),html.v2 .v2-aide-ic.or,html.v2 .v2-aide-t:hover .v2-aide-ic{
+  color:#F4F4F6!important;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+html.v2 #vt-host.vt-sur::after{color:#F4F4F6!important;background:rgba(20,20,22,.92)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 14px 34px -10px rgba(0,0,0,.8)!important}
+/* Cases cochées (partout) et coches de la Discipline : en vert. */
+html.v2{--jd-or:radial-gradient(120% 85% at 30% 10%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%),linear-gradient(180deg,#6EE7A0,#2FCB6E 52%,#1C9E5A)}
+html.v2 input[type=checkbox]:is(#jd-ck,[type=checkbox]):checked{border-color:rgba(160,245,195,.75)!important}
+html.v2 #dsc .dsc-it.on .dsc-ck{color:#06210f!important;border-color:rgba(110,231,160,.8)!important;background:radial-gradient(circle at 35% 30%,#B5F7CF,#2FCB6E 55%,#1C9E5A)!important;box-shadow:0 0 12px -3px rgba(47,203,110,.7)!important}
+/* Le jour choisi dans le calendrier maison : un disque blanc (choisir n'est pas gagner). */
+html.v2 .jd-cal button.on{background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;color:#0d0d0f!important;box-shadow:none!important}
+/* La vitrine (accueil et coffre) : les montants sont des gains, en vert ; le record a un liseré vert. */
+html.v2 .a2-ce>b{color:#4BE08A!important}
+html.v2 .a2-ce.rec{background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.12),transparent 60%),linear-gradient(160deg,#141a16,#0e0e0f 70%)!important;
+  border-color:rgba(47,203,110,.45)!important;box-shadow:inset 0 1px 0 rgba(200,255,220,.1),0 16px 34px -18px rgba(0,0,0,.95)!important}
 /* ══════════════════════════════════════════════════════════════════
    LE MODE TRADING (trading.js) — la salle de marché plein écran
    Fond noir et or, plaques de verre, chiffres en Geist alignés. Les
@@ -16646,32 +16690,32 @@ html.mt-actif,html.mt-actif body{overflow:hidden!important}
 #mt-lance{all:unset;box-sizing:border-box;cursor:pointer;margin-top:24px;position:relative;z-index:2;isolation:isolate;overflow:hidden;
   display:inline-flex;align-items:center;gap:13px;height:54px;padding:0 9px 0 8px;border-radius:16px;
   background:linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028)),
-    radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.16),transparent 60%),rgba(15,15,17,.72);
-  border:1px solid rgba(255,255,255,.09);color:#F1DB94;
+    rgba(15,15,17,.72);
+  border:1px solid rgba(255,255,255,.09);color:#F2F2F4;
   box-shadow:inset 0 1px 0 0 rgba(255,255,255,.15),inset 1px 0 0 0 rgba(255,255,255,.045),inset -1px 0 0 0 rgba(255,255,255,.025),inset 0 -1px 0 0 rgba(255,255,255,.035),
     0 12px 32px -14px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   transition:border-color .25s,box-shadow .25s,transform .25s}
 #mt-lance::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,240,200,.13),transparent);transform:skewX(-18deg);transition:left .7s cubic-bezier(.2,.8,.2,1)}
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent);transform:skewX(-18deg);transition:left .7s cubic-bezier(.2,.8,.2,1)}
 #mt-lance::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1.5px;border-radius:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(243,220,138,.75) 30%,rgba(212,175,55,.55) 70%,transparent);opacity:.7;transition:opacity .25s}
-#mt-lance:hover{border-color:rgba(212,175,55,.32);transform:translateY(-1px);
-  box-shadow:inset 0 1px 0 0 rgba(255,236,180,.22),inset 1px 0 0 0 rgba(255,255,255,.05),inset 0 -1px 0 0 rgba(255,255,255,.04),0 16px 36px -16px rgba(0,0,0,.85),0 0 32px -14px rgba(212,175,55,.45)}
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28) 30%,rgba(255,255,255,.18) 70%,transparent);opacity:.7;transition:opacity .25s}
+#mt-lance:hover{border-color:rgba(255,255,255,.2);transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 1px 0 0 0 rgba(255,255,255,.05),inset 0 -1px 0 0 rgba(255,255,255,.04),0 16px 36px -16px rgba(0,0,0,.85)}
 #mt-lance:hover::before{left:115%}
 #mt-lance:hover::after{opacity:1}
 #mt-lance:active{transform:translateY(0)}
-#mt-lance:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:3px}
+#mt-lance:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:3px}
 #mt-lance .mt-l-i{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(180deg,rgba(243,220,138,.16),rgba(212,175,55,.05)),rgba(8,8,9,.8);border:1px solid rgba(212,175,55,.32);
-  box-shadow:inset 0 1px 0 rgba(255,236,180,.18)}
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,8,9,.8);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 #mt-lance .mt-l-i svg{width:19px;height:19px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2FCB6E;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px #2FCB6E;animation:mtPouls 2s ease-in-out infinite}
 #mt-lance .mt-l-t{display:flex;flex-direction:column;line-height:1.15}
-#mt-lance .mt-l-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F5E3A6}
+#mt-lance .mt-l-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F4F4F6}
 #mt-lance .mt-l-f{box-sizing:border-box;width:30px;height:30px;padding:8px;margin-left:6px;border-radius:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);opacity:.85;transition:transform .25s,background .25s,border-color .25s}
-#mt-lance:hover .mt-l-f{transform:translateX(3px);background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.35);opacity:1}
+#mt-lance:hover .mt-l-f{transform:translateX(3px);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);opacity:1}
 html.v2-calme #mt-lance::before{display:none}
 @keyframes mtPouls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
 
@@ -31636,7 +31680,7 @@ function echAnneau(n,label){
   const u='echg'+(++ECH_UID), c=2*Math.PI*21, f=Math.max(.03,Math.min(1,n)), plein=n>=1;
   return '<span class="ech3'+(plein?' plein':'')+'" role="img" aria-label="'+esc(label)+' : '+(plein?echNb(n)+' fois':Math.floor(n*100)+' % payé')+'">'
     +'<span class="ech3-r"><svg viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="'+u+'" x1="0" y1="0" x2="1" y2="1">'
-    +'<stop offset="0" stop-color="#FBEFB8"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A6A1C"/></linearGradient></defs>'
+    +'<stop offset="0" stop-color="#9CF5BE"/><stop offset=".5" stop-color="#2FCB6E"/><stop offset="1" stop-color="#178A48"/></linearGradient></defs>'
     +'<circle class="t" cx="26" cy="26" r="21"/><circle class="k" cx="26" cy="26" r="16"/>'
     +'<circle class="a" cx="26" cy="26" r="21" stroke="url(#'+u+')" stroke-dasharray="'+c.toFixed(2)+'" style="--l:'+c.toFixed(2)+';--o:'+(c*(1-f)).toFixed(2)+'" transform="rotate(-90 26 26)"/>'
     +'</svg><b>'+echFait(n).replace(' %','<small>%</small>')+'</b></span><em>'+esc(label)+'</em></span>';

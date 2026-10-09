@@ -813,6 +813,13 @@ disparaît aussi — les variables d'or de chaque module (`--a2-or`, `--k-or`, `
 anneaux « en cours », « Sommet » de la courbe, radar, long, annonces du calendrier, aujourd'hui en disque blanc,
 « moyen » des jauges et des notes, frise / horloge / barres du guide, meilleure tranche de l'horloge des stats
 cerclée de blanc). L'admin (salle de contrôle noir et or), l'écran d'accès, le bilan et Before 30 ne sont pas touchés.
+**Troisième passe, page par page avec l'utilisateur** : **plus aucun or plein nulle part** (« c'est horrible ») — les
+ronds « + » (Ajouter un compte, photo de profil, centre d'ajout), compteurs et étiquettes en verre clair ou disque blanc ;
+**un gain en vert** (montants de la vitrine, payout du calendrier, « Payé », meilleur mois du coffre, médaillons des
+repères de l'accueil) ; **un compte en gain en vert** — même turquoise que le financé, challenge compris — et **en perte
+en rouge** (cartes « Tes comptes en cours », `.a2-ca.neg`) ; **les annonces CPI / PPI / NFP / FOMC en rouge** (c'est
+important) ; ce qui est activé (cases cochées, interrupteurs, coches de la Discipline) en vert ; bouton Mode Trading :
+texte et flèche blancs, seul le pictogramme reste doré. Test : `orplein.mjs` (tout fond d'or opaque visible).
 Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue, page entière ; « detail » pour les sélecteurs).
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
@@ -1004,6 +1011,7 @@ node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
+node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
