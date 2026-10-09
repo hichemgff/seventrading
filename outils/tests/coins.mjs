@@ -87,7 +87,7 @@ for(const v of vues){
     const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
-      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m')||e.tagName==='SPAN')return;
+      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar')||e.tagName==='SPAN')return;
       // Un puits creusé des statistiques (.st2-puits) n'est pas une carte : c'est le fond d'un graphique.
       const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&!c.matches('.st2-puits')&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
       const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);

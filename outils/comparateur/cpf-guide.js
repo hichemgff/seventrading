@@ -164,47 +164,93 @@ function cpfFaqAuto(f){
   return Q;
 }
 
-/* ─── La page ─── */
 /* ─── La page ───
-   Un bandeau à la couleur de la firme (logo, note Minotor, code promo), l'essentiel en six
-   chiffres, une navigation qui suit la lecture, puis dix sections aux titres sobres. */
+   Un bandeau vivant à la couleur de la firme (aurore, logo cerclé, note Minotor en anneau,
+   ticket du code promo), l'essentiel en six tuiles à icône dont les chiffres montent, une
+   navigation qui suit la lecture, puis dix sections qui apparaissent au défilement, chacune
+   avec ses graphiques : cartes des formules, tuiles par taille, drawdown dessiné, horloge de
+   clôture, frise du financé, notes en anneaux… Rien ne bouge en mouvement réduit. */
+var CPX_PC=['#2FCB6E','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
+var CPX_GI={
+  prix:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
+  dd:'<path d="M3 6l5 5 4-3 5 6 4-3"/><path d="M3 19h18" stroke-dasharray="2 3"/>',
+  split:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>',
+  formules:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  payout:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
+  comptes:'<rect x="4" y="7" width="13" height="11" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v9"/>',
+  flux:'<path d="M4 12h3l2-6 4 12 2-6h5"/>',
+  annee:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  siege:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  tailles:'<path d="M4 18h16M6 18v-4M10 18V9M14 18v-6M18 18V5"/>',
+  horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  news:'<path d="M5 5h11v14H6a1 1 0 0 1-1-1z"/><path d="M16 9h3v9a1 1 0 0 1-2 0M8 9h5M8 12.5h5M8 16h3"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M7 7l10 10M17 7L7 17"/>', warn:'<path d="M12 7v6M12 16.5h.01"/>',
+  eval:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>',
+  act:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  trade:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
+  pour:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',
+  promo:'<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
+  aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5M12 16.5h.01"/>',
+  monde:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/>',
+  sommeil:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'
+};
+function cpxGI(k,cls){return '<svg class="cpx-gi '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CPX_GI[k]||'')+'</svg>'}
+/* Un chiffre qui monte de 0 à sa valeur quand il paraît (data-cpt). */
+function cpxCpt(v,usd,dec){
+  if(v==null||isNaN(v))return '—';
+  dec=dec==null?(usd&&v%1?2:0):dec;
+  return '<span class="cpx-cpt" data-cpt="'+v+'" data-u="'+(usd?1:0)+'" data-d="'+dec+'">'+(usd?cpfUSD(v,dec):cpxNbD(v,dec))+'</span>';
+}
+function cpxNbD(v,d){return Number(v).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+/* Un anneau qui se remplit (part de 0 à 1). */
+function cpxAnneauSVG(part,r,cls){
+  var C=2*Math.PI*r, o=C*(1-Math.max(0,Math.min(1,part)));
+  return '<svg viewBox="0 0 '+(2*r+12)+' '+(2*r+12)+'" class="'+(cls||'')+'" aria-hidden="true"><circle cx="'+(r+6)+'" cy="'+(r+6)+'" r="'+r+'" class="tr"/>'
+    +'<circle cx="'+(r+6)+'" cy="'+(r+6)+'" r="'+r+'" class="fi cpx-ar" style="--c0:'+C.toFixed(1)+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+o.toFixed(1)+'"/></svg>';
+}
+function cpxPrixCourt(v){return v==null?'—':cpfUSD(v,v%1?2:0)}
+
 function cpfGuideHTML(f){
-  var g=f.guide||{}, s=cpfStats(f), pr=cpfPromoFirme(f), t=f.trust||{}, E=cpfE(f), note=cpfNoteFirme(f);
+  var g=f.guide||{}, s=cpfStats(f), pr=cpfPromoFirme(f), t=f.trust||{}, E=cpfE(f), note=cpfNoteFirme(f), fc=cpfCouleur(f);
   var etoiles=t.note?'<span class="cpf-stars" style="--n:'+(t.note/5*100).toFixed(0)+'%" aria-hidden="true">★★★★★</span>':'';
   var dd=s.dd.length>1?'Au choix':(s.dd[0]||'—');
   var freq=cpfUniq([].concat.apply([],cpfFi(f).map(function(p){return p.tailles.map(function(l){return l.frequence})})))[0]||'';
-  var C=2*Math.PI*44, anneau=note!=null?'<div class="cpx-gn"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="tr"/><circle cx="50" cy="50" r="44" class="fi" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-note/10)).toFixed(1)+'"/></svg><b>'+String(note).replace('.',',')+'<small>/10</small></b><span>Note Minotor</span></div>':'';
-  return '<div class="cpf-g cpx-gp" data-casse="non" style="--fc:'+esc(cpfCouleur(f))+'">'
-  +'<div class="cpx-gh">'+(f.logo?'<img class="cpx-gh-wm" src="'+esc(f.logo)+'" alt="" aria-hidden="true">':'')
+  var nbT=cpfLignesE(f).length;
+  var anneau=note!=null?'<div class="cpx-gn">'+cpxAnneauSVG(note/10,46)+'<b>'+cpxCpt(note,false,note%1?1:0)+'<small>/10</small></b><span>Note Minotor</span></div>':'';
+  var rem=pr?String(pr.remises[0]||'').replace(/^-/,'').replace(/^(\d+)\s*%/,'−$1 %'):'';
+  var ticket='<div class="cpx-tk cpf-g-card-h'+(pr?'':' vide')+'">'+(pr
+      ?'<div class="cpx-tk-g"><span class="cpf-lbl">Code promo</span><strong>'+esc(rem||'Promo')+'</strong><small>'+esc(pr.tout?'sur toute la gamme':'sur '+cpfListe(pr.plans))+'</small></div>'
+        +'<div class="cpx-tk-d">'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">'+(pr.cache?'Code à venir':'Remise sans code')+'</b>')+(pr.fin?'<small>jusqu’au '+esc(pr.fin)+'</small>':'')+'</div>'
+      :'<div class="cpx-tk-g"><span class="cpf-lbl">Code promo</span><small>Pas de code officiel en ce moment.</small></div>')+'</div>';
+  var tuile=function(ic,lib,val,sous,cls){return '<div><i class="cpx-ess-i">'+cpxGI(ic)+'</i><span>'+lib+'</span><b class="'+(cls||'')+'">'+val+'</b><small>'+sous+'</small></div>'};
+  return '<div class="cpf-g cpx-gp" data-casse="non" style="--fc:'+esc(fc)+'">'
+  +'<div class="cpx-gh cpx-rv">'
+    +'<div class="cpx-gh-fx" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><span class="cpx-gh-gr"></span></div>'
+    +(f.logo?'<img class="cpx-gh-wm" src="'+esc(f.logo)+'" alt="" aria-hidden="true">':'')
     +'<button type="button" class="cpf-back" onclick="cpfAller(\'guides\')">← Tous les guides</button>'
     +'<div class="cpx-gh-in"><div class="cpx-gh-l">'
-      +'<div class="cpx-gh-id">'+cpfLogo(f,'lg')+'<div><span class="cpx-eye">Guide Minotor</span><h1>'+esc(f.nom)+'</h1>'
+      +'<div class="cpx-gh-id"><span class="cpx-gh-logo"><i aria-hidden="true"></i>'+cpfLogo(f,'lg')+'</span><div><span class="cpx-eye">Guide Minotor</span><h1 data-carre>'+esc(f.nom)+'</h1>'
         +'<p class="cpf-g-by">'+(f.majLe?'Mis à jour le '+esc(cpfDateFr(f.majLe)):'Fiche Minotor')+'</p></div></div>'
       +'<div class="cpf-g-meta"><span class="cpf-tag">'+cpfDrapeau(f.pays)+' '+esc(f.paysNom||'')+(f.annee?' · depuis '+f.annee:'')+'</span>'
         +(cpfStatsMembres(f)?'<span class="cpf-tag cpf-tag-m" data-tip="Réussite des évaluations chez les membres Minotor">'+cpfStatsMembres(f).reussite+' % de réussite chez les membres</span>':'')
         +(t.note?'<a class="cpf-tp" href="'+esc(cpfUrl(t.url)||'#')+'" target="_blank" rel="noopener"><b>'+String(t.note).replace('.',',')+'</b>'+etoiles+'<span>'+(t.avis?cpfMille(t.avis)+' avis Trustpilot':'Trustpilot')+'</span></a>':'')+'</div>'
-      +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):esc(f.nom)+' en clair : '+E.length+' formule'+(E.length>1?'s':'')+', drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'. Tout ce qu’il faut savoir avant d’acheter.')+'</p>'
+      +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):esc(f.nom)+' en clair : '+E.length+' formule'+(E.length>1?'s':'')+', '+nbT+' comptes, drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'. Tout ce qu’il faut savoir avant d’acheter.')+'</p>'
       +'<div class="cpf-g-cta">'
         +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Voir '+esc(f.nom)+' ↗</a>':'')
         +'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Ses comptes dans le comparateur</button>'
         +(cpfUrl(f.faq)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(f.faq))+'" target="_blank" rel="noopener">FAQ officielle ↗</a>':'')
       +'</div></div>'
-      +'<aside class="cpx-gh-r">'+anneau
-        +'<div class="cpx-gpromo cpf-g-card-h">'+(pr
-          ?'<span class="cpf-lbl">Code promo</span>'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<b class="cpf-sanscode">'+(pr.cache?'Code à venir':'Remise sans code')+'</b>')
-            +'<p><b>'+esc(pr.remises.join(' / '))+'</b> sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.fin?' · jusqu’au '+esc(pr.fin):'')+'</p>'
-          :'<span class="cpf-lbl">Code promo</span><p class="cpf-mu">Pas de code officiel en ce moment.</p>')+'</div>'
-      +'</aside></div></div>'
-  +'<div class="cpx-ess">'
-    +'<div><span>Prix d’entrée</span><b class="vert">'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b><small>'+(s.min?esc(s.min.p.nom+' '+cpfK(s.min.l.t)):'')+'</small></div>'
-    +'<div><span>Drawdown</span><b>'+esc(dd)+'</b><small>'+esc(s.dd.map(function(d){return CPF_DD[d]||d}).join(' ou '))+'</small></div>'
-    +'<div><span>Profit split</span><b>'+esc(cpfSplitCourt(s.split)||'—')+'</b><small>'+esc(s.splits.length>1?s.splits.length+' variantes selon la formule':'en compte financé')+'</small></div>'
-    +'<div><span>Formules</span><b>'+E.length+'</b><small>'+esc(E.length<=3?E.map(function(p){return p.nom}).join(' · '):E.slice(0,2).map(function(p){return p.nom}).join(' · ')+'…')+'</small></div>'
-    +'<div><span>Payouts</span><b class="petit">'+esc(freq||'—')+'</b><small>la règle la plus courante</small></div>'
-    +'<div><span>Comptes max</span><b class="petit">'+esc(f.comptesMax||'—')+'</b><small>en même temps</small></div>'
+      +'<aside class="cpx-gh-r">'+anneau+ticket+'</aside></div></div>'
+  +'<div class="cpx-ess cpx-rv cpx-st">'
+    +tuile('prix','Prix d’entrée',s.min?cpxCpt(s.min.prix,true):'—',s.min?esc(s.min.p.nom+' '+cpfK(s.min.l.t)):'','vert')
+    +tuile('dd','Drawdown',esc(dd),esc(s.dd.map(function(d){return CPF_DD[d]||d}).join(' ou ')))
+    +tuile('split','Profit split',esc(cpfSplitCourt(s.split)||'—'),esc(s.splits.length>1?s.splits.length+' variantes selon la formule':'en compte financé'))
+    +tuile('formules','Formules',cpxCpt(E.length),esc(E.length<=3?E.map(function(p){return p.nom}).join(' · '):E.slice(0,2).map(function(p){return p.nom}).join(' · ')+'…'))
+    +tuile('payout','Payouts',esc(freq||'—'),'la règle la plus courante','petit')
+    +tuile('comptes','Comptes max',esc(f.comptesMax||'—'),'en même temps','petit')
   +'</div>'
   +'<nav class="cpf-g-toc cpx-nav" aria-label="Sommaire"><div class="cpx-nav-l">'
-    +CPF_SECTIONS.map(function(x){return '<a href="#cpf-s-'+x[0]+'" data-s="'+x[0]+'" onclick="event.preventDefault();cpfAncre(\''+x[0]+'\')">'+x[1]+'</a>'}).join('')
+    +CPF_SECTIONS.map(function(x){return '<a href="#cpf-s-'+x[0]+'" data-s="'+x[0]+'" onclick="event.preventDefault();cpfAncre(\''+x[0]+'\')"><svg viewBox="0 0 24 24" aria-hidden="true">'+(CPF_SIC[x[0]]||'')+'</svg>'+x[1]+'</a>'}).join('')
     +'</div><div class="cpf-g-prog"><i></i></div></nav>'
   +'<div class="cpf-g-content">'
     +cpfSecPresentation(f)+cpfSecEvals(f)+cpfSecRegles(f)+cpfSecStyles(f)+cpfSecPlateformes(f)
@@ -212,26 +258,28 @@ function cpfGuideHTML(f){
     +'<p class="cpf-g-src">'+esc(f.source||'')+' Les règles des prop firms changent souvent : vérifie toujours sur le site officiel avant d’acheter.</p>'
   +'</div></div>';
 }
-/* Une section : son icône, son titre (un nom, pas une question) et ce qu'on y trouve. */
+/* Une section : son numéro, son icône, son titre (un nom, pas une question) et ce qu'on y trouve. */
 var cpfSecF=null;
 function cpfSec(id,n,titre,corps){
   var sous=(CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
-  return '<section class="cpf-s cpx-s" id="cpf-s-'+id+'"><header class="cpx-s-h"><i class="cpx-s-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CPF_SIC[id]||'')+'</svg></i>'
-    +'<div><h2>'+esc(CPF_SECTIONS[n-1][1])+'</h2>'+(sous?'<p>'+esc(sous)+'</p>':'')+'</div></header>'+corps+'</section>';
+  return '<section class="cpf-s cpx-s cpx-rv" id="cpf-s-'+id+'"><header class="cpx-s-h"><i class="cpx-s-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CPF_SIC[id]||'')+'</svg></i>'
+    +'<div><h2>'+esc(CPF_SECTIONS[n-1][1])+'</h2>'+(sous?'<p>'+esc(sous)+'</p>':'')+'</div><span class="cpx-s-n" aria-hidden="true">'+(n<10?'0':'')+n+'</span></header>'+corps+'</section>';
 }
-function cpfTexte(t){return String(t||'').split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')}
-
 function cpfSecPresentation(f){
   cpfSecF=f;
-  var g=f.guide||{}, flux=cpfUniq([].concat.apply([],cpfLignesE(f).map(function(x){return x.l.plateformes||[]}))).map(function(p){return cpfPlateforme(p).nom});
+  var g=f.guide||{}, s=cpfStats(f), flux=cpfUniq([].concat.apply([],cpfLignesE(f).map(function(x){return x.l.plateformes||[]})));
+  var age=f.annee?Math.max(0,new Date().getFullYear()-f.annee):null;
+  var ligne=function(ic,lib,val){return '<div class="cpx-id-r"><i>'+cpxGI(ic)+'</i><span>'+lib+'</span><b>'+val+'</b></div>'};
   return cpfSec('presentation',1,'',
-    (g.intro?cpfTexte(g.intro):cpfIntroAuto(f))
-    +'<div class="cpf-tiles4">'
-      +'<div><span>Flux de données</span><b>'+esc(flux.join(', ')||'—')+'</b></div>'
-      +'<div><span>Année de création</span><b>'+(f.annee||'—')+'</b></div>'
-      +'<div><span>Siège</span><b>'+esc(f.paysNom||'—')+' '+cpfDrapeau(f.pays)+'</b></div>'
-      +'<div><span>Comptes max</span><b>'+esc(f.comptesMax||'—')+'</b></div>'
-    +'</div>');
+    '<div class="cpx-bref"><div class="cpx-bref-t">'+(g.intro?cpfTexte(g.intro):cpfIntroAuto(f))
+      +(s.tailles.length?'<div class="cpx-bref-tl"><span>Les tailles de compte</span><div class="cpx-st">'+s.tailles.map(function(t){return '<i class="cpx-t">'+cpfK(t)+'</i>'}).join('')+'</div></div>':'')+'</div>'
+    +'<aside class="cpx-id"><div class="cpx-id-h">'+cpfLogo(f,'md')+'<span><b>'+esc(f.nom)+'</b><small>Carte d’identité</small></span></div>'
+      +ligne('annee','Création',f.annee?f.annee+(age?' <small>· '+age+' an'+(age>1?'s':'')+'</small>':''):'—')
+      +ligne('siege','Siège',esc(f.paysNom||'—')+' '+cpfDrapeau(f.pays))
+      +ligne('comptes','Comptes max',esc(f.comptesMax||'—'))
+      +'<div class="cpx-id-r col"><i>'+cpxGI('flux')+'</i><span>Flux de données</span><div class="cpx-id-pl">'+(flux.length?flux.map(function(id){var p=cpfPlateforme(id);
+        return '<em>'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'')+esc(p.nom)+'</em>'}).join(''):'—')+'</div></div>'
+    +'</aside></div>');
 }
 function cpfOngletsPlans(f,plans,cle,fn){
   var i=Math.min(cpf[cle][f.id]||0,plans.length-1);
@@ -245,141 +293,199 @@ function cpfGuideMaj(sec){
   var el=(ap||document).querySelector('#cpf-s-'+sec); if(!f||!el)return;
   var tmp=document.createElement('div');
   tmp.innerHTML=sec==='evaluations'?cpfSecEvals(f):cpfSecFinance(f);
-  el.replaceWith(tmp.firstChild);
+  var n=tmp.firstChild; n.classList.add('deja'); el.replaceWith(n);
+  // Les barres et les anneaux de la formule choisie se dessinent de nouveau
+  requestAnimationFrame(function(){requestAnimationFrame(function(){cpxVoir(n)})});
 }
+/* Les formules : une carte par formule (elle choisit la formule détaillée), puis une tuile
+   par taille avec ses barres objectif / drawdown, et le tableau complet replié. */
 function cpfSecEvals(f){
   var E=cpfE(f); if(!E.length)return cpfSec('evaluations',2,'','<p class="cpf-mu">Aucune formule renseignée.</p>');
-  var all=cpfLignesE(f).map(function(x){return x.prix}).filter(function(x){return x!=null}), gmin=Math.min.apply(null,all), gmax=Math.max.apply(null,all);
-  var bars='<div class="cpf-ranges">'+E.map(function(p,k){
-    var v=p.tailles.map(cpfPrix).filter(function(x){return x!=null}); if(!v.length)return '';
-    var a=Math.min.apply(null,v), b=Math.max.apply(null,v), span=gmax-gmin||1;
-    return '<div class="cpf-range"><span><i class="cpf-pdot c'+(k%6)+'"></i>'+esc(p.nom)+'</span><div class="cpf-range-t"><i class="c'+(k%6)+'" style="left:'+((a-gmin)/span*100).toFixed(1)+'%;width:'+Math.max(2,(b-a)/span*100).toFixed(1)+'%"></i></div><b>'+cpfUSD(a)+' – '+cpfUSD(b)+'</b></div>';
+  var all=cpfLignesE(f).map(function(x){return x.prix}).filter(function(x){return x!=null}), gmin=Math.min.apply(null,all), gmax=Math.max.apply(null,all), span=gmax-gmin||1;
+  var i=Math.min(cpf.gPlan[f.id]||0,E.length-1), p=E[i], l0=p.tailles[0]||{};
+  var cartes='<div class="cpx-fm cpx-st" role="tablist">'+E.map(function(q,k){
+    var v=q.tailles.map(cpfPrix).filter(function(x){return x!=null}), a=v.length?Math.min.apply(null,v):null, b=v.length?Math.max.apply(null,v):null, m=q.tailles[0]||{};
+    var cons=m.constance==null||m.constance>=100?'Sans constance':'Constance '+m.constance+' %';
+    return '<button type="button" role="tab" aria-selected="'+(k===i)+'" class="cpx-fm-c'+(k===i?' on':'')+'" style="--pc:'+CPX_PC[k%6]+'" onclick="cpf.gPlan[\''+cpfJs(f.id)+'\']='+k+';cpfGuideMaj(\'evaluations\')">'
+      +'<span class="cpx-fm-h"><i class="cpf-pdot c'+(k%6)+'"></i><b>'+esc(q.nom)+'</b>'+(q.type==='direct'?'<em class="cpf-direct">Direct</em>':'')+(q.note!=null&&q.note!==''?'<span class="cpx-fm-n">'+String(q.note).replace('.',',')+'<small>/10</small></span>':'')+'</span>'
+      +'<span class="cpx-fm-p"><small>dès</small><strong>'+(a!=null?cpxCpt(a,true):'—')+'</strong>'+(b!=null&&b!==a?'<small>à '+cpxPrixCourt(b)+'</small>':'')+'</span>'
+      +'<span class="cpx-fm-r" aria-hidden="true"><i class="cpx-bw" style="left:'+(a!=null?(a-gmin)/span*100:0).toFixed(1)+'%;width:'+(a!=null?Math.max(3,(b-a)/span*100):0).toFixed(1)+'%"></i></span>'
+      +'<span class="cpx-fm-t"><i class="cpf-ddt dd-'+esc(String(m.ddType||'').toLowerCase())+'">'+esc(m.ddType||'')+'</i><span>'+esc(cons)+'</span><span>'+(Number(m.activation)>0?'Activation '+cpfUSD(m.activation):'Sans activation')+'</span></span>'
+    +'</button>';
   }).join('')+'</div>';
-  var T=cpfOngletsPlans(f,E,'gPlan','evaluations'), p=E[T.i], l0=p.tailles[0]||{};
   var cons=l0.constance==null||l0.constance>=100?'aucune règle de constance':'une constance de '+l0.constance+' %';
   var desc=p.avis?esc(p.avis):'La formule <b>'+esc(p.nom)+'</b> utilise un drawdown <b>'+esc((CPF_DD[l0.ddType]||l0.ddType||'').toLowerCase())+'</b>, avec '+cons
     +(l0.jours!=null?' et '+l0.jours+' jour'+(l0.jours>1?'s':'')+' minimum':'')+'. '
     +(Number(l0.activation)>0?'Activation à '+cpfUSD(l0.activation)+' une fois l’évaluation réussie.':'Aucun frais d’activation.')
     +(p.type==='direct'?' Compte direct : pas d’évaluation à passer.':'');
-  var promo=p.tailles.some(cpfPromoActive);
-  return cpfSec('evaluations',2,'',
-    '<p>'+E.length+' formule'+(E.length>1?'s':'')+' : elles diffèrent par le type de drawdown, la constance, les limites de contrats et le prix.</p>'
-    +bars+T.html
-    +'<h3>Comptes '+esc(p.nom)+'</h3><p>'+desc+'</p>'
-    +'<div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Constance</th><th>Contrats max</th><th>Drawdown '+esc(l0.ddType||'')+'</th><th>Objectif</th><th>DLL</th><th>Activation</th><th>Prix'+(promo?' avec code':'')+'</th></tr></thead><tbody>'
+  var mx=Math.max.apply(null,p.tailles.map(function(l){return Math.max(l.dd||0,l.objectif||0)}))||1, promo=p.tailles.some(cpfPromoActive);
+  var tuiles='<div class="cpx-tl cpx-st">'+p.tailles.map(function(l){
+    var px=cpfPrix(l), r=l.dd&&l.objectif?l.objectif/l.dd:null, rem=cpxRemise(l);
+    return '<div class="cpx-tl-c"><div class="cpx-tl-h"><i class="cpx-t">'+cpfK(l.t)+'</i><span><strong>'+(px!=null?cpxCpt(px,true,2):'—')+'</strong>'
+        +'<small>'+(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'prix public')+(rem>0?'<em>−'+rem+' %</em>':'')+'</small></span></div>'
+      +'<div class="cpx-tl-b"><span>Objectif<b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></span><i class="g"><u class="cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></u></i></div>'
+      +'<div class="cpx-tl-b"><span>Drawdown<b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b></span><i class="r"><u class="cpx-bw" style="width:'+((l.dd||0)/mx*100).toFixed(0)+'%"></u></i></div>'
+      +'<div class="cpx-tl-f">'+(r?'<span><b>'+cpxNb(r)+'×</b> le DD</span>':'')+'<span>'+esc(l.sizing||'—')+'</span><span>'+(l.dll?'DLL '+cpfUSD(l.dll):'Sans DLL')+'</span></div>'
+    +'</div>';
+  }).join('')+'</div>';
+  var table='<details class="cpx-det"><summary>Le tableau complet<i aria-hidden="true"></i></summary><div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Constance</th><th>Contrats max</th><th>Drawdown '+esc(l0.ddType||'')+'</th><th>Objectif</th><th>DLL</th><th>Activation</th><th>Prix'+(promo?' avec code':'')+'</th></tr></thead><tbody>'
     +p.tailles.map(function(l){
       return '<tr><td><b>'+cpfK(l.t)+'</b></td><td>'+(l.constance==null||l.constance>=100?'Aucune':l.constance+' %')+(l.jours!=null?' / '+l.jours+' j min':'')+'</td><td>'+esc(l.sizing||'—')+'</td><td>'+cpfUSD(l.dd)+'</td><td>'+cpfUSD(l.objectif)+'</td><td>'+(l.dll?cpfUSD(l.dll):'—')+'</td><td>'+(Number(l.activation)>0?cpfUSD(l.activation):'0 $')+'</td><td>'+cpfPrixHTML(l)+'</td></tr>';
-    }).join('')+'</tbody></table></div>');
+    }).join('')+'</tbody></table></div></details>';
+  return cpfSec('evaluations',2,'',
+    '<p>'+E.length+' formule'+(E.length>1?'s':'')+(E.length>1?' : choisis-en une pour voir ses comptes, taille par taille.':'.')+'</p>'
+    +cartes+'<h3 style="--pc:'+CPX_PC[i%6]+'">Comptes '+esc(p.nom)+'</h3><p>'+desc+'</p>'+tuiles+table);
+}
+/* Le drawdown dessiné : un solde sur quatre séances et le seuil de liquidation qui le suit
+   (ou pas) selon le type. */
+var CPX_SOLDE=[100,101.5,103,102,104,106,105,104.5,105.5,105, 105,107,109,108,106,105,104,105.5,106,106.5, 106.5,105,103,104,102.5,103.5,105,107,108,109, 109,111,110,112,113,111.5,110,111,112.5,113];
+function cpxDDGraphe(type){
+  var S=CPX_SOLDE, n=S.length, dd=8, W=320, H=132, lo=89, hi=115;
+  var X=function(i){return 8+i*(W-16)/(n-1)}, Y=function(v){return 10+(hi-v)/(hi-lo)*(H-22)};
+  var seuil=[], pic=S[0], clo=S[0], fige=false;
+  S.forEach(function(v,i){
+    if(type==='STATIC')seuil.push(S[0]-dd);
+    else if(type==='EOD'){seuil.push(clo-dd);if(i%10===9)clo=Math.max(clo,v)}
+    else{pic=Math.max(pic,v);var s=pic-dd;if(type==='INTRADAY'&&s>=S[0]){fige=true}seuil.push(type==='INTRADAY'&&fige?Math.min(s,S[0]):s)}
+  });
+  var ligne=function(A){return A.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' ')};
+  var marche='M'+X(0).toFixed(1)+' '+Y(seuil[0]).toFixed(1);
+  if(type==='EOD')seuil.forEach(function(v,i){if(i&&v!==seuil[i-1])marche+=' L'+X(i).toFixed(1)+' '+Y(seuil[i-1]).toFixed(1)+' L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+  var pS=type==='EOD'?marche+' L'+X(n-1).toFixed(1)+' '+Y(seuil[n-1]).toFixed(1):ligne(seuil);
+  var aire=ligne(S)+' L'+X(n-1).toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z';
+  var jours='';for(var j=1;j<4;j++)jours+='<line x1="'+X(j*10-.5).toFixed(1)+'" x2="'+X(j*10-.5).toFixed(1)+'" y1="6" y2="'+(H-2)+'" class="j"/>';
+  var id='cpxdd'+type+Math.random().toString(36).slice(2,6);
+  return '<svg class="cpx-ddv" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F3DC8A" stop-opacity=".28"/><stop offset="1" stop-color="#F3DC8A" stop-opacity="0"/></linearGradient></defs>'
+    +jours+'<path d="'+aire+'" fill="url(#'+id+')" class="aire"/><path d="'+ligne(S)+'" class="solde" pathLength="1"/><path d="'+pS+'" class="seuil" pathLength="1"/>'
+    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(S[n-1]).toFixed(1)+'" r="3.5" class="pt"/></svg>';
 }
 function cpfSecRegles(f){
   var E=cpfE(f), s=cpfStats(f), F=[];
   cpfFi(f).forEach(function(p){p.tailles.forEach(function(l){F.push(l)})});
-  var dd='<p>'+esc(f.nom)+' utilise '+(s.dd.length>1?s.dd.length+' types de drawdown en évaluation, selon la formule :':'un drawdown '+esc((CPF_DD[s.dd[0]]||'').toLowerCase())+' en évaluation :')+'</p><ul class="cpf-ul">'
-    +s.dd.map(function(d){return '<li><b>'+esc(CPF_DD[d]||d)+'</b> : '+esc(CPF_DD_TXT[d]||'')+'</li>'}).join('')+'</ul>';
-  var cartes='<div class="cpf-ddg">'+E.slice(0,6).map(function(p,k){
+  var types='<div class="cpx-ddt cpx-st">'+s.dd.map(function(d){
+    return '<div class="cpx-ddt-c"><div class="cpx-ddt-h"><i class="cpf-ddt dd-'+esc(d.toLowerCase())+'">'+esc(d)+'</i><b>'+esc(CPF_DD[d]||d)+'</b></div>'+cpxDDGraphe(d)
+      +'<div class="cpx-ddt-l"><span class="s">Ton solde</span><span class="l">Seuil de liquidation</span>'+(d==='EOD'?'<span class="j">Clôture de séance</span>':'')+'</div><p>'+esc(CPF_DD_TXT[d]||'')+'</p></div>';
+  }).join('')+'</div>';
+  var cartes='<div class="cpf-ddg cpx-st">'+E.slice(0,6).map(function(p,k){
     var mx=Math.max.apply(null,p.tailles.map(function(l){return Math.max(l.dd||0,l.objectif||0)}))||1;
-    return '<div class="cpf-ddc"><b><i class="cpf-pdot c'+(k%6)+'"></i>'+esc(p.nom)+'<em>objectif vs DD</em></b>'+p.tailles.map(function(l){
+    return '<div class="cpf-ddc" style="--pc:'+CPX_PC[k%6]+'"><b><i class="cpf-pdot c'+(k%6)+'"></i>'+esc(p.nom)+'</b>'+p.tailles.map(function(l){
       var r=l.dd&&l.objectif?(l.objectif/l.dd):null;
-      return '<div class="cpf-ddr"><span>'+cpfK(l.t)+(r?'<em>1 : '+(r%1?r.toFixed(1).replace('.',','):r)+'</em>':'')+'</span>'
-        +'<div><i class="r" style="width:'+((l.dd||0)/mx*100).toFixed(0)+'%"></i><small>'+cpfUSD(l.dd)+'</small></div>'
-        +'<div><i class="g" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></i><small>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</small></div></div>';
+      return '<div class="cpf-ddr"><span>'+cpfK(l.t)+(r?'<em>×'+cpxNb(r)+'</em>':'')+'</span>'
+        +'<div><i class="r cpx-bw" style="width:'+((l.dd||0)/mx*100).toFixed(0)+'%"></i><small>'+cpfUSD(l.dd)+'</small></div>'
+        +'<div><i class="g cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></i><small>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</small></div></div>';
     }).join('')+'</div>';
-  }).join('')+'</div><p class="cpf-note">Le ratio 1 : 1,5 signifie que l’objectif vaut 1,5 fois le drawdown : plus il est élevé, plus la marge d’erreur est réduite.</p>';
-  var anneaux='<div class="cpf-rings">'+E.slice(0,6).map(function(p,k){
+  }).join('')+'</div><div class="cpx-leg"><span class="r">Drawdown</span><span class="g">Objectif</span><span>× = l’objectif rapporté au drawdown : plus il est haut, moins tu as droit à l’erreur.</span></div>';
+  var anneaux='<div class="cpf-rings cpx-st">'+E.slice(0,6).map(function(p,k){
     var l=p.tailles[0]||{}, c=l.constance, aucune=c==null||c>=100;
-    var C=2*Math.PI*26, o=aucune?C:C*(1-c/100);
-    return '<div class="cpf-rc"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="tr"/><circle cx="32" cy="32" r="26" class="fi c'+(k%6)+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+o.toFixed(1)+'"/></svg>'
-      +'<b>'+(aucune?'—':c+'%')+'</b><span>'+esc(p.nom)+'</span><small>'+(aucune?'Aucune constance':(l.jours!=null?l.jours+' jours min':''))+'</small></div>';
+    return '<div class="cpf-rc'+(aucune?' libre':'')+'" style="--pc:'+CPX_PC[k%6]+'">'+cpxAnneauSVG(aucune?1:c/100,26)
+      +'<b>'+(aucune?cpxGI('ok'):cpxCpt(c)+'%')+'</b><span>'+esc(p.nom)+'</span><small>'+(aucune?'Aucune constance':(l.jours!=null?l.jours+' jours min':'Constance'))+'</small></div>';
   }).join('')+'</div>';
   var news=(f.styles||[]).find(function(x){return /news/i.test(x.l)}), fnews=cpfUniq(F.map(function(l){return l.news}));
-  var newsH=(news?'<div class="cpf-alert '+(CPF_ETATS[news.s]||['','warn'])[1]+'"><b>'+esc(news.l)+' : '+esc(news.t||(CPF_ETATS[news.s]||[''])[0])+'</b>'+(news.d?'<p>'+esc(news.d)+'</p>':'')+'</div>':'')
-    +(fnews.length?'<p>En compte financé : '+esc(fnews.join(' · '))+'.</p>':'');
+  var ne=news?(CPF_ETATS[news.s]||['','warn']):null;
+  var m=String(f.flat||'').match(/(\d{1,2})\s*[h:]\s*(\d{2})?/), hh=m?+m[1]:null, mm=m&&m[2]?+m[2]:0;
+  var horloge=hh!=null?'<svg class="cpx-hor" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="c"/>'
+      +[0,1,2,3,4,5,6,7,8,9,10,11].map(function(k){var a=k*Math.PI/6;return '<line x1="'+(32+Math.sin(a)*22).toFixed(1)+'" y1="'+(32-Math.cos(a)*22).toFixed(1)+'" x2="'+(32+Math.sin(a)*25).toFixed(1)+'" y2="'+(32-Math.cos(a)*25).toFixed(1)+'" class="g"/>'}).join('')
+      +'<line x1="32" y1="32" x2="32" y2="17" class="h" style="--a:'+((hh%12)*30+mm/2)+'deg"/><line x1="32" y1="32" x2="32" y2="11" class="m" style="--a:'+(mm*6)+'deg"/><circle cx="32" cy="32" r="2.5" class="p"/></svg>':cpxGI('horloge','gros');
+  var infos='<div class="cpx-inf cpx-st">'
+    +'<div class="cpx-inf-c '+(ne?ne[1]:fnews.length?(cpfNewsCat(fnews[0])==='ok'?'ok':'warn'):'')+'"><i class="cpx-inf-i">'+cpxGI('news')+'</i><span>Les news</span><b>'+esc(news?(news.t||ne[0]):fnews.length?fnews[0]:'Non renseigné')+'</b>'
+      +'<p>'+esc(news&&news.d?news.d:(news&&fnews.length?'En financé : '+fnews.join(' · ')+'.':fnews.length?'La règle en compte financé'+(fnews.length>1?' (selon la formule : '+fnews.slice(1).join(' · ')+').':'.'):'Vérifie la règle sur le site de la firme.'))+'</p></div>'
+    +'<div class="cpx-inf-c"><i class="cpx-inf-h">'+horloge+'</i><span>Clôture des positions</span><b>'+(f.flat?esc(f.flat):'À la fermeture')+'</b><p>'+(f.flat?'Heure de Paris, du lundi au vendredi. Rien ne passe le week-end.':'Positions à clôturer avant la fermeture du marché.')+'</p></div>'
+    +'<div class="cpx-inf-c"><i class="cpx-inf-i">'+cpxGI('comptes')+'</i><span>Comptes en même temps</span><b>'+esc(f.comptesMax||'—')+'</b><p>Le nombre de comptes que tu peux mener de front chez '+esc(f.nom)+'.</p></div>'
+  +'</div>';
   return cpfSec('regles',3,'',
-    '<h3>Le drawdown</h3>'+dd+cartes
+    '<h3>Le drawdown</h3><p>'+esc(f.nom)+' utilise '+(s.dd.length>1?s.dd.length+' types de drawdown en évaluation, selon la formule. Voici comment chacun suit ton solde :':'un drawdown '+esc((CPF_DD[s.dd[0]]||'').toLowerCase())+' en évaluation. Voici comment il suit ton solde :')+'</p>'+types
+    +'<h3>Objectif et drawdown, taille par taille</h3>'+cartes
     +'<h3>La constance</h3><p>La constance limite la part d’une seule journée dans le profit total : au-delà, il faut continuer à trader pour diluer cette journée.</p>'+anneaux
-    +'<h3>Les news</h3>'+(newsH||'<p class="cpf-mu">Non renseigné.</p>')
-    +'<h3>Les horaires</h3><p>'+(f.flat?'Toutes les positions doivent être clôturées avant <b>'+esc(f.flat)+'</b> (heure de Paris), du lundi au vendredi. Aucune position ne passe le week-end.':'Positions à clôturer avant la fermeture du marché.')+'</p>'
-    +'<h3>Le nombre de comptes</h3><div class="cpf-chipline"><span>Comptes simultanés</span><b>'+esc(f.comptesMax||'—')+'</b></div>');
+    +'<h3>News, horaires et comptes</h3>'+infos);
 }
 function cpfSecStyles(f){
   var S=f.styles||[]; if(!S.length)return cpfSec('styles',4,'','<p class="cpf-mu">Non renseigné.</p>');
+  var n={ok:0,warn:0,bad:0};S.forEach(function(x){n[(CPF_ETATS[x.s]||['','warn'])[1]]++});
   return cpfSec('styles',4,'',
-    S.map(function(x){
+    '<div class="cpx-sty-r"><span class="ok"><b>'+n.ok+'</b> autorisé'+(n.ok>1?'s':'')+'</span><span class="warn"><b>'+n.warn+'</b> sous condition</span><span class="bad"><b>'+n.bad+'</b> interdit'+(n.bad>1?'s':'')+'</span>'
+      +'<i aria-hidden="true"><u class="ok cpx-bw" style="width:'+(n.ok/S.length*100).toFixed(1)+'%"></u><u class="warn cpx-bw" style="width:'+(n.warn/S.length*100).toFixed(1)+'%"></u><u class="bad cpx-bw" style="width:'+(n.bad/S.length*100).toFixed(1)+'%"></u></i></div>'
+    +'<div class="cpx-sty cpx-st">'+S.map(function(x){
       var e=CPF_ETATS[x.s]||['?','warn'], d=x.d||(/^scalping/i.test(x.l)&&f.scalping?f.scalping+'.':'');
-      return '<div class="cpf-style"><div><b>'+esc(x.l)+'</b><span class="cpf-pill '+e[1]+'">'+esc(x.t||e[0])+'</span></div>'+(d?'<p>'+esc(d)+'</p>':'')+'</div>';
-    }).join('')
-    +'<h3>Récapitulatif</h3><div class="cpf-recap">'+S.map(function(x){var e=CPF_ETATS[x.s]||['?','warn'];
-      return '<div class="'+e[1]+'"><i>'+(e[1]==='ok'?'✓':e[1]==='bad'?'×':'!')+'</i><span>'+esc(x.l)+'<small>'+esc(x.t||e[0])+'</small></span></div>'}).join('')+'</div>');
+      return '<div class="cpx-sty-c '+e[1]+'"><i class="cpx-sty-i">'+cpxGI(e[1]==='ok'?'ok':e[1]==='bad'?'x':'warn')+'</i><div><b>'+esc(x.l)+'</b><span class="cpf-pill '+e[1]+'">'+esc(x.t||e[0])+'</span>'+(d?'<p>'+esc(d)+'</p>':'')+'</div></div>';
+    }).join('')+'</div>');
 }
 function cpfSecPlateformes(f){
   var L=cpfLignesE(f), flux=cpfUniq([].concat.apply([],L.map(function(x){return x.l.plateformes||[]})));
   var lic=cpfUniq(L.map(function(x){return x.l.licence}));
   return cpfSec('plateformes',5,'',
-    '<h3>Flux de données</h3><div class="cpf-pgrid">'+flux.map(function(id){var p=cpfPlateforme(id);
-      return '<div>'+cpfPlatLogos([id])+'<b>'+esc(p.nom)+'</b><span class="cpf-pill info">Flux de données</span></div>'}).join('')+'</div>'
-    +'<h3>Plateformes fournies</h3>'+(lic.length?'<div class="cpf-pgrid lic">'+lic.map(function(t){return '<div><b>'+esc(t)+'</b><span class="cpf-pill ok">Licence gratuite</span></div>'}).join('')+'</div>':'<p class="cpf-mu">Aucune licence de plateforme fournie.</p>'));
+    '<h3>Flux de données</h3><div class="cpx-pf cpx-st">'+flux.map(function(id){var p=cpfPlateforme(id);
+      return '<div><span class="cpx-pf-l">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span><b>'+esc(p.nom)+'</b><small>Flux de données</small></div>'}).join('')+'</div>'
+    +'<h3>Plateformes fournies</h3>'+(lic.length?'<div class="cpx-pf lic cpx-st">'+lic.map(function(t){return '<div><span class="cpx-pf-l">'+cpxGI('ok')+'</span><b>'+esc(t)+'</b><small>Licence gratuite</small></div>'}).join('')+'</div>':'<p class="cpf-mu">Aucune licence de plateforme fournie.</p>'));
 }
 function cpfSecCommissions(f){
   var C=f.commissions||[], L=cpfLignesE(f);
   var mx=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
   var tailles=cpfUniq(L.map(function(x){return x.l.t})).sort(function(a,b){return a-b});
-  var lim='<div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Contrats max en évaluation</th></tr></thead><tbody>'+tailles.map(function(t){
-    return '<tr><td><b>'+cpfK(t)+'</b></td><td>'+esc(cpfUniq(L.filter(function(x){return x.l.t===t}).map(function(x){return x.l.sizing})).join(' · ')||'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  var mini=function(t){var v=cpfUniq(L.filter(function(x){return x.l.t===t}).map(function(x){return x.l.sizing}));var n=Math.max.apply(null,v.map(function(z){var m=String(z||'').match(/(\d+)\s*mini/i);return m?+m[1]:0}).concat([0]));return {txt:v.join(' · ')||'—',n:n}};
+  var M=tailles.map(mini), mm=Math.max.apply(null,M.map(function(x){return x.n}).concat([1]));
+  var lim='<div class="cpx-ctr cpx-st">'+tailles.map(function(t,k){var x=M[k];
+    return '<div><i class="cpx-t">'+cpfK(t)+'</i><span class="cpx-ctr-b"><u class="cpx-bw" style="width:'+(x.n?Math.max(6,x.n/mm*100):0).toFixed(0)+'%"></u></span><b>'+(x.n?cpxCpt(x.n)+' <small>minis</small>':'')+'</b><small>'+esc(x.txt)+'</small></div>'}).join('')+'</div>';
   return cpfSec('commissions',6,'',
-    (C.length?'<p>Commission par contrat pour un aller-retour complet (ouverture et fermeture), frais d’exchange inclus.</p><div class="cpf-comm">'+C.map(function(c){
-      return '<div><span>'+esc(c.c)+'</span><b>'+cpfUSD(c.p,2)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i style="width:'+((c.p||0)/mx*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
+    (C.length?'<p>Commission par contrat pour un aller-retour complet (ouverture et fermeture), frais d’exchange inclus.</p><div class="cpf-comm cpx-st">'+C.map(function(c){
+      return '<div><span>'+esc(c.c)+'</span><b>'+cpxCpt(c.p,true,2)+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i class="cpx-bw" style="width:'+((c.p||0)/mx*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
       :'<p class="cpf-mu">Commissions non renseignées.</p>')
-    +'<h3>Les contrats autorisés</h3>'+lim);
+    +'<h3>Les contrats autorisés en évaluation</h3>'+lim);
 }
 function cpfSecFinance(f){
   var F=cpfFi(f); if(!F.length)return cpfSec('finance',7,'','<p class="cpf-mu">Non renseigné.</p>');
   var L=cpfLignesE(f), act=L.every(function(x){return !(Number(x.l.activation)>0)});
   var T=cpfOngletsPlans(f,F,'gFin','finance'), p=F[T.i], l=p.tailles[0]||{};
-  var etapes='<div class="cpf-steps">'+[['Évaluation','Atteindre l’objectif'],['Activation',act?'Aucun frais':'Frais selon la formule'],['Trading','Compte financé'],['Payout',l.frequence||'Selon la formule']].map(function(x,i){
-    return '<div><i>'+(i+1)+'</i><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join('<em>›</em>')+'</div>';
+  var etapes='<div class="cpx-fr"><i class="cpx-fr-l" aria-hidden="true"><u class="cpx-bw"></u></i>'+[['eval','Évaluation','Atteindre l’objectif'],['act','Activation',act?'Aucun frais':'Frais selon la formule'],['trade','Trading','Compte financé'],['payout','Payout',l.frequence||'Selon la formule']].map(function(x,i){
+    return '<div style="--i:'+i+'"><i class="cpx-fr-n">'+cpxGI(x[0])+'<em>'+(i+1)+'</em></i><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div>'}).join('')+'</div>';
   var durci=l.ddType==='TRAIL'&&L.some(function(x){return x.l.ddType==='EOD'});
-  var tuiles=[['Fréquence',l.frequence],['Buffer / jours',l.buffer],['Payout cap',l.cap],['Drawdown financé',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd?' · '+cpfUSD(l.dd):'')],
-    ['Profit split',l.split],['Cohérence',l.coherence],['DLL financé',l.dll],['Sizing',l.sizing],['News',l.news],['Modèle',CPF_MODELES[l.modele]||l.modele]];
+  var tuiles=[['split','Profit split',l.split],['payout','Fréquence',l.frequence],['prix','Payout cap',l.cap],['act','Buffer / jours',l.buffer],['dd','Drawdown financé',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd?' · '+cpfUSD(l.dd):'')],
+    ['formules','Cohérence',l.coherence],['warn','DLL financé',l.dll],['tailles','Sizing',l.sizing],['news','News',l.news],['eval','Modèle',CPF_MODELES[l.modele]||l.modele]];
   return cpfSec('finance',7,'',
     etapes+T.html
     +'<h3>'+esc(p.nom)+' en financé</h3>'
-    +'<div class="cpf-ftiles">'+tuiles.filter(function(x){return x[1]}).map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>'
+    +'<div class="cpf-ftiles cpx-st">'+tuiles.filter(function(x){return x[2]}).map(function(x){return '<div><i>'+cpxGI(x[0])+'</i><span>'+esc(x[1])+'</span><b>'+esc(x[2])+'</b></div>'}).join('')+'</div>'
     +(durci?'<div class="cpf-alert bad"><b>Drawdown trailing intraday en financé</b><p>Même si l’évaluation se passe en EOD, ce compte financé applique un drawdown qui suit le plus haut en temps réel.</p></div>':'')
-    +(p.tailles.length>1?'<div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Drawdown</th><th>Cohérence</th><th>Profit split</th><th>Payout cap</th><th>Buffer</th></tr></thead><tbody>'+p.tailles.map(function(x){
-      return '<tr><td><b>'+cpfK(x.t)+'</b></td><td>'+esc(x.ddType||'')+' '+cpfUSD(x.dd)+'</td><td>'+esc(x.coherence||'—')+'</td><td>'+esc(x.split||'—')+'</td><td>'+esc(x.cap||'—')+'</td><td>'+esc(x.buffer||'—')+'</td></tr>'}).join('')+'</tbody></table></div>':''));
+    +(p.tailles.length>1?'<details class="cpx-det"><summary>Toutes les tailles en financé<i aria-hidden="true"></i></summary><div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Drawdown</th><th>Cohérence</th><th>Profit split</th><th>Payout cap</th><th>Buffer</th></tr></thead><tbody>'+p.tailles.map(function(x){
+      return '<tr><td><b>'+cpfK(x.t)+'</b></td><td>'+esc(x.ddType||'')+' '+cpfUSD(x.dd)+'</td><td>'+esc(x.coherence||'—')+'</td><td>'+esc(x.split||'—')+'</td><td>'+esc(x.cap||'—')+'</td><td>'+esc(x.buffer||'—')+'</td></tr>'}).join('')+'</tbody></table></div></details>':''));
 }
 /* Ce que vivent les membres Minotor sur cette firme (publié par l'admin, firmes/_stats). */
 function cpfStatsMembres(f){var S=cpf.stats&&cpf.stats.firmes;return S&&S[f.id]||null}
 function cpfMembresHTML(f){
   var m=cpfStatsMembres(f); if(!m)return '';
-  return '<h3>Chez les membres Minotor</h3><div class="cpf-tiles4 cpf-membres">'
-    +'<div><span>Réussite des évaluations</span><b class="vert">'+m.reussite+' %</b><small>sur '+m.evals+' évaluation'+(m.evals>1?'s terminées':' terminée')+'</small></div>'
-    +'<div><span>Comptes suivis</span><b>'+m.comptes+'</b><small>par '+m.membres+' membre'+(m.membres>1?'s':'')+'</small></div>'
-    +'<div><span>Payout moyen</span><b>'+(m.payMoy!=null?cpfUSD(m.payMoy):'—')+'</b><small>'+(m.nPay?m.nPay+(m.nPay>1?' payouts déclarés':' payout déclaré'):'pas encore de payout')+'</small></div>'
+  return '<h3>Chez les membres Minotor</h3><div class="cpf-tiles4 cpf-membres cpx-st">'
+    +'<div><span>Réussite des évaluations</span><b class="vert">'+cpxCpt(m.reussite)+' %</b><small>sur '+m.evals+' évaluation'+(m.evals>1?'s terminées':' terminée')+'</small></div>'
+    +'<div><span>Comptes suivis</span><b>'+cpxCpt(m.comptes)+'</b><small>par '+m.membres+' membre'+(m.membres>1?'s':'')+'</small></div>'
+    +'<div><span>Payout moyen</span><b>'+(m.payMoy!=null?cpxCpt(m.payMoy,true,0):'—')+'</b><small>'+(m.nPay?m.nPay+(m.nPay>1?' payouts déclarés':' payout déclaré'):'pas encore de payout')+'</small></div>'
     +'<div><span>Temps pour passer</span><b>'+(m.jPasse!=null?m.jPasse+' j':'—')+'</b><small>en moyenne</small></div></div>'
     +'<p class="cpf-note">Calculé sur les comptes que les membres suivent dans Minotor, sans aucune donnée personnelle'+(cpf.stats.le?', mis à jour le '+esc(cpfDateFr(cpf.stats.le)):'')+'.</p>';
 }
 function cpfSecVerdict(f){
   var g=f.guide||{}, A=cpfPourContreAuto(f);
   var pour=(g.pour&&g.pour.length)?g.pour:A.pour, contre=(g.contre&&g.contre.length)?g.contre:A.contre;
-  var qui=g.pourQui?cpfTexte(g.pourQui):'<ul class="cpf-ul">'+cpfPourQuiAuto(f).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  var qui=g.pourQui?cpfTexte(g.pourQui):'<div class="cpx-qui cpx-st">'+cpfPourQuiAuto(f).map(function(x){return '<div><i>'+cpxGI('pour')+'</i><span>'+esc(x)+'</span></div>'}).join('')+'</div>';
   var notes=cpfE(f).filter(function(p){return p.note!=null&&p.note!==''}).sort(function(a,b){return b.note-a.note});
   return cpfSec('verdict',8,'',
-    '<div class="cpf-pc"><div class="ok"><b>Points forts</b><ul>'+pour.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
-    +'<div class="bad"><b>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
+    '<div class="cpf-pc cpx-st"><div class="ok"><b><i>'+cpxGI('ok')+'</i>Points forts</b><ul>'+pour.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
+    +'<div class="bad"><b><i>'+cpxGI('x')+'</i>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
     +cpfMembresHTML(f)
     +'<h3>Pour qui</h3>'+qui
-    +'<h3>Nos notes, formule par formule</h3>'+(notes.length?'<div class="cpf-notes">'+notes.map(function(p,i){
-      return '<div>'+cpfAnneau(p.note,'lg')+'<span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+(p.note>=8?'haut':p.note>=6?'moyen':'bas')+'" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
+    +'<h3>Nos notes, formule par formule</h3>'+(notes.length?'<div class="cpf-notes cpx-st">'+notes.map(function(p,i){
+      var c=p.note>=8?'haut':p.note>=6?'moyen':'bas';
+      return '<div class="'+c+'"><span class="cpx-nt">'+cpxAnneauSVG(p.note/10,22)+'<b>'+String(p.note).replace('.',',')+'</b></span><span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+c+' cpx-bw" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
       :'<p class="cpf-mu">Les notes Minotor de ces formules arrivent bientôt.</p>'));
 }
 function cpfSecSavoir(f){
   var g=f.guide||{}, pr=cpfPromoFirme(f), P=f.paysInterdits||[];
+  var rem=pr?String(pr.remises[0]||'').replace(/^-/,'').replace(/^(\d+)\s*%/,'−$1 %'):'';
   return cpfSec('savoir',9,'',
-    '<h3>Promotions</h3>'+(pr?'<div class="cpf-alert info"><b>Promo en cours</b><p>'+esc(pr.remises.join(' / '))+' sur '+esc(pr.tout?'toute la gamme':cpfListe(pr.plans))+(pr.code?' avec le code '+esc(pr.codes.join(', ')):pr.cache?' (code à venir)':' (sans code)')+(pr.fin?', jusqu’au '+esc(pr.fin):'')+'.</p></div>':'<p class="cpf-mu">Pas de promo officielle en ce moment.</p>')
-    +((f.support||[]).length?'<h3>Support</h3><div class="cpf-sup">'+f.support.map(function(s){return '<a href="'+esc(cpfUrl(s.u)||'#')+'" target="_blank" rel="noopener"><b>'+esc(s.l)+'</b><span>↗</span></a>'}).join('')+'</div>':'')
-    +(f.inactivite?'<h3>Inactivité</h3><p>'+esc(f.inactivite)+'.</p>':'')
-    +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><ul class="cpf-ul">'+g.majs.map(function(m){return '<li><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b> '+esc(m.t)+'</li>'}).join('')+'</ul>':'')
+    '<div class="cpx-sv cpx-st">'
+      +'<div class="cpx-sv-c promo'+(pr?'':' vide')+'"><i class="cpx-inf-i">'+cpxGI('promo')+'</i><span>Promotion</span>'+(pr?'<b>'+esc(rem||'Promo')+' <small>'+esc(pr.tout?'sur toute la gamme':'sur '+cpfListe(pr.plans))+'</small></b>'
+          +'<div class="cpx-sv-code">'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<span class="cpf-sanscode">'+(pr.cache?'Code à venir':'Sans code')+'</span>')+(pr.fin?'<small>jusqu’au '+esc(pr.fin)+'</small>':'')+'</div>'
+        :'<b>Aucune</b><p>Pas de promo officielle en ce moment.</p>')+'</div>'
+      +(f.inactivite?'<div class="cpx-sv-c"><i class="cpx-inf-i">'+cpxGI('sommeil')+'</i><span>Inactivité</span><p>'+esc(f.inactivite)+'.</p></div>':'')
+      +((f.support||[]).length?'<div class="cpx-sv-c"><i class="cpx-inf-i">'+cpxGI('aide')+'</i><span>Support</span><div class="cpf-sup">'+f.support.map(function(s){return '<a href="'+esc(cpfUrl(s.u)||'#')+'" target="_blank" rel="noopener"><b>'+esc(s.l)+'</b><span>↗</span></a>'}).join('')+'</div></div>':'')
+    +'</div>'
+    +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><div class="cpx-maj">'+g.majs.map(function(m){return '<div><i></i><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b><span>'+esc(m.t)+'</span></div>'}).join('')+'</div>':'')
     +'<h3>Pays exclus</h3>'+(P.length?'<p>'+esc(f.nom)+' n’accepte pas les traders de '+P.length+' pays et régions. Tape le tien pour vérifier :</p>'
       +'<label class="cpf-search cpf-pays-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Chercher un pays…" oninput="cpfPaysFiltre(this.value)"><i id="cpf-pays-n">'+P.length+' pays</i></label>'
       +'<ul class="cpf-pays" id="cpf-pays">'+P.map(function(x){return '<li>'+(cpfDrapeau(cpfCodePays(x))||'<i class="cpf-flag vide"></i>')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'
@@ -394,12 +500,50 @@ function cpfPaysFiltre(q){
 function cpfSecFaq(f){
   var g=f.guide||{}, Q=(g.faq||[]).map(function(x){return [x.q,x.r]}).concat(cpfFaqAuto(f));
   return cpfSec('faq',10,'',
-    '<div class="cpf-faq">'+Q.map(function(x){return '<details><summary>'+esc(x[0])+'<i aria-hidden="true">+</i></summary><p>'+esc(x[1])+'</p></details>'}).join('')+'</div>');
+    '<div class="cpf-faq cpx-st">'+Q.map(function(x){return '<details><summary>'+esc(x[0])+'<i aria-hidden="true">+</i></summary><p>'+esc(x[1])+'</p></details>'}).join('')+'</div>');
 }
+
+/* ─── Les animations : chaque bloc paraît quand il entre dans l'écran ─── */
+var CPX_IO=null;
+function cpxCalme(){return document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function cpxVoir(el){
+  if(!el||el.classList.contains('vu'))return;
+  el.querySelectorAll('.cpx-st').forEach(function(s){Array.prototype.forEach.call(s.children,function(c,i){c.style.setProperty('--i',Math.min(i,14))})});
+  el.classList.add('vu');
+  el.querySelectorAll('.cpx-cpt').forEach(cpxCompter);
+}
+function cpxCompter(e){
+  var v=+e.dataset.cpt, u=e.dataset.u==='1', d=+e.dataset.d||0, fin=e.innerHTML, t0=0, dur=1100;
+  if(!(v>0)||cpxCalme())return;
+  var f=function(x){return u?cpfUSD(x,d):cpxNbD(x,d)};
+  e.textContent=f(0);
+  var pas=function(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur),q=1-Math.pow(1-k,3);e.textContent=f(v*q);if(k<1)requestAnimationFrame(pas);else e.innerHTML=fin};
+  setTimeout(function(){requestAnimationFrame(pas)},220);
+}
+function cpxGuideAnim(){
+  var gp=document.querySelector('#cpf-host .cpx-gp'); if(!gp)return;
+  if(CPX_IO){CPX_IO.disconnect();CPX_IO=null}
+  if(cpxCalme()||!('IntersectionObserver' in window))return;
+  gp.classList.add('cpx-anim');
+  CPX_IO=new IntersectionObserver(function(L){L.forEach(function(x){if(x.isIntersecting){cpxVoir(x.target);CPX_IO.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.06});
+  gp.querySelectorAll('.cpx-rv').forEach(function(el){CPX_IO.observe(el)});
+  // Le bandeau et l'essentiel paraissent tout de suite, l'un après l'autre
+  requestAnimationFrame(function(){requestAnimationFrame(function(){cpxVoir(gp.querySelector('.cpx-gh'));setTimeout(function(){cpxVoir(gp.querySelector('.cpx-ess'))},260)})});
+}
+/* Le bandeau suit la souris : l'aurore et le logo bougent un peu. */
+document.addEventListener('pointermove',function(e){
+  if(typeof cpf==='undefined'||cpf.vue!=='guide'||e.pointerType!=='mouse')return;
+  var h=document.querySelector('#cpf-host .cpx-anim .cpx-gh'); if(!h)return;
+  var r=h.getBoundingClientRect(); if(e.clientY>r.bottom||e.clientY<r.top)return;
+  h.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));h.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3));
+},{passive:true});
+
+function cpfTexte(t){return String(t||'').split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')}
 
 /* ─── Sommaire : ancre et suivi de lecture ─── */
 function cpfAncre(id){
   var el=document.getElementById('cpf-s-'+id); if(!el)return;
+  if(typeof cpxVoir==='function')cpxVoir(el);
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});
 }
 function cpfComparerFirme(id){
@@ -414,5 +558,5 @@ function cpfGuideSuivi(){
   var c=document.querySelector('#cpf-host .cpf-g-content'), bar=document.querySelector('#cpf-host .cpf-g-prog i');
   if(c&&bar){var r=c.getBoundingClientRect(), t=Math.min(1,Math.max(0,(160-r.top)/Math.max(1,r.height-innerHeight*.6)));bar.style.width=(t*100).toFixed(1)+'%'}
 }
-function cpfGuideApres(){cpfGuideSuivi()}
+function cpfGuideApres(){cpfGuideSuivi();cpxGuideAnim()}
 window.addEventListener('scroll',function(){if(cpf.vue==='guide')requestAnimationFrame(cpfGuideSuivi)},{passive:true});
