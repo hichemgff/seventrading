@@ -815,7 +815,7 @@ anneaux « en cours », « Sommet » de la courbe, radar, long, annonces du cale
 cerclée de blanc). L'admin (salle de contrôle noir et or), l'écran d'accès, le bilan et Before 30 ne sont pas touchés.
 **Troisième passe, page par page avec l'utilisateur** : **plus aucun or plein nulle part** (« c'est horrible ») — les
 ronds « + » (Ajouter un compte, photo de profil, centre d'ajout), compteurs et étiquettes en verre clair ou disque blanc ;
-**un gain en vert** (montants de la vitrine, payout du calendrier, « Payé », meilleur mois du coffre, médaillons des
+**un gain en vert** (montants de la vitrine — sauf **le record, en or** pour se distinguer : montant doré, liseré d'or, étiquette « Record » en verre doré —, payout du calendrier, « Payé », meilleur mois du coffre, médaillons des
 repères de l'accueil) ; **un compte en gain en vert** — même turquoise que le financé, challenge compris — et **en perte
 en rouge** (cartes « Tes comptes en cours », `.a2-ca.neg`) ; **les annonces CPI / PPI / NFP / FOMC en rouge** (c'est
 important) ; ce qui est activé (cases cochées, interrupteurs, coches de la Discipline) en vert ; bouton Mode Trading :

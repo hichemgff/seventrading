@@ -317,3 +317,8 @@ html.v2 .jd-cal button.on{background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!imp
 html.v2 .a2-ce>b{color:#4BE08A!important}
 html.v2 .a2-ce.rec{background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.12),transparent 60%),linear-gradient(160deg,#141a16,#0e0e0f 70%)!important;
   border-color:rgba(47,203,110,.45)!important;box-shadow:inset 0 1px 0 rgba(200,255,220,.1),0 16px 34px -18px rgba(0,0,0,.95)!important}
+/* La vitrine : le record se distingue en or (montant, liseré, étiquette en verre doré) ; les autres restent en vert. */
+html.v2 .a2-ce.rec{background:radial-gradient(120% 100% at 0 0,rgba(243,220,138,.22),transparent 60%),linear-gradient(160deg,#221d10,#0f0e0c 70%)!important;
+  border-color:rgba(243,220,138,.6)!important;box-shadow:inset 0 1px 0 rgba(255,240,190,.2),0 0 0 1px rgba(212,175,55,.12),0 16px 34px -18px rgba(212,175,55,.45)!important}
+html.v2 .a2-ce.rec>b{background:linear-gradient(180deg,#FFF3C8,#E7C25A 60%,#B8891F)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html.v2 :is(#acc2,#vt-host) .a2-ce.rec header i:is(i){color:#F1DB94!important;background:linear-gradient(180deg,rgba(243,220,138,.22),rgba(212,175,55,.08))!important;box-shadow:inset 0 0 0 1px rgba(212,175,55,.5)!important}
