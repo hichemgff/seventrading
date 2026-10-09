@@ -570,7 +570,8 @@ function st2Rendre(data){
     st2NavSuivre(h);
   }
   st2Brancher(h);
-  st2RailCentrer(h);
+  // Recentrer les rails lit la mise en page : au prochain cadre, juste avant l'affichage.
+  if(st2Mobile())requestAnimationFrame(function(){st2RailCentrer(h)});
   st2FocusRendre(h,fc);
   st2Arrivee(h);
 }
@@ -650,7 +651,7 @@ function st2PlaqueMaj(id,fn){
   var html=fn(D);
   if(!html){s.remove();return}
   s.outerHTML=html;
-  if(h){st2NavRemplir(h);st2NavSuivre(h);st2RailCentrer(h);st2FocusRendre(h,fc)}
+  if(h){st2NavRemplir(h);st2NavSuivre(h);if(st2Mobile())requestAnimationFrame(function(){st2RailCentrer(h)});st2FocusRendre(h,fc)}
 }
 /* Les écritures rapprochées (saveUserData) : un seul rendu, sans animation, sans bouger la page. */
 function st2Planifier(){
@@ -1015,8 +1016,8 @@ function st2CadranHTML(D){
   if(!vide){
     var dN=st2Delta(E.net,D.EJ0&&D.EJ0.net,1,50);
     var sous=B.code==='tout'?(D.tend&&D.tend.EJ.n?'30 derniers jours : '+a2M(D.tend.EJ.net,true):''):(D.EJ0&&D.EJ0.n?st2DeltaHTML(dN,ST2_F.usd)+' vs '+B.prec.lib:'rien sur '+B.prec.lib);
-    coeur='<div class="st2-cf-c"><em>'+('Net · '+B.coeur).toUpperCase()+'</em><b class="vt-compte'+(E.net<0?' neg':'')+'" data-v="'+E.net.toFixed(2)+'">'+a2M(E.net)+'</b>'
-      +'<span>'+sous+'</span><i class="st2-cf-p">'+a2Plur(J.length,'journée')+' · '+st2Pct(E.taux)+' vertes</i></div>';
+    coeur='<div class="st2-cf-c"><em>'+(B.code==='tout'?'Net total':'Net · '+B.coeur).toUpperCase()+'</em><b class="vt-compte'+(E.net<0?' neg':'')+'" data-v="'+E.net.toFixed(2)+'">'+a2M(E.net)+'</b>'
+      +'<span>'+sous+'</span><i class="st2-cf-p"><span>'+a2Plur(J.length,'journée')+'</span><span>'+st2Pct(E.taux)+' vertes</span></i></div>';
   }
   var dates=!vide&&J.length?'<span class="st2-cf-d0">'+st2JourCourt(J[0].iso)+'</span><span class="st2-cf-d1">'+st2JourCourt(J[J.length-1].iso)+'</span>':'';
   // « 1 trait = 1 semaine » se lit sous le cadran, hors de la bague.
@@ -1691,7 +1692,7 @@ function st2Radar(T){
 }
 function st2RadarSVG(R,R0,U,mob){
   // Sur téléphone, la vue s'élargit pour des libellés plus grands (environ 11 px à l'écran).
-  var C=[210,190], RR=140, vb=mob?'-40 -10 500 404':'0 0 420 380', lh=mob?18:13, f=function(i,k){var a=(-90+i*60)*Math.PI/180;return [(C[0]+RR*k*Math.cos(a)).toFixed(1),(C[1]+RR*k*Math.sin(a)).toFixed(1)]};
+  var C=[210,190], RR=140, vb=mob?'-50 -12 520 408':'0 0 420 380', lh=mob?20:13, f=function(i,k){var a=(-90+i*60)*Math.PI/180;return [(C[0]+RR*k*Math.cos(a)).toFixed(1),(C[1]+RR*k*Math.sin(a)).toFixed(1)]};
   var poly=function(fn){return ST2_AXES.map(function(a,i){return f(i,fn(a)).join(',')}).join(' ')};
   var h='<svg class="st2-rd-svg'+(mob?' mob':'')+'" viewBox="'+vb+'" role="img" data-carre aria-label="'+a2E('Profil sur 6 axes, note '+R.note+'/100')+'">'
     +'<defs><radialGradient id="'+U+'rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#D4AF37" stop-opacity=".24"/><stop offset="1" stop-color="#D4AF37" stop-opacity=".06"/></radialGradient>'

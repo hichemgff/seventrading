@@ -13514,7 +13514,8 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 #st2 dl.st2-k>div.or{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.02));border-color:rgba(212,175,55,.26)}
 #st2 dl.st2-k>div.or dd{color:var(--a2-or-l)}
 #st2 dl.st2-k>div.or dd.st2-dn{color:var(--a2-out-l)}
-#st2 .st2-dl i,#st2 i.st2-up,#st2 i.st2-dn{font-style:normal;font-weight:600}
+#st2 .st2-dl i,#st2 i.st2-up,#st2 i.st2-dn{font-style:normal;font-weight:600;white-space:nowrap}
+#st2 .st2-dl b{white-space:nowrap}
 #st2 i.st2-eg{font-style:normal;color:var(--a2-mu2);font-weight:600}
 #st2 i.st2-nv{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;color:var(--a2-mu);background:rgba(255,255,255,.06);border:1px solid var(--a2-ln)}
 
@@ -13620,7 +13621,8 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:vtBrilleTexte 4.5s ease-in-out infinite}
 #st2 .st2-cf-c b.neg{background-image:linear-gradient(100deg,#FF8A8D 0%,#FFD1D2 45%,#FF8A8D 100%)}
 #st2 .st2-cf-c>span{font-size:11.5px;line-height:1.35;color:var(--a2-mu);max-width:100%;text-wrap:balance}
-#st2 .st2-cf-p{font-style:normal;margin-top:5px;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;
+/* La pastille tient sur deux lignes : elle reste dans le disque libre, sous l'arc de réussite. */
+#st2 .st2-cf-p{font-style:normal;margin-top:5px;display:inline-flex;flex-direction:column;align-items:center;padding:3px 11px;border-radius:12px;font-size:11px;line-height:1.3;font-weight:600;white-space:nowrap;
   color:var(--a2-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3)}
 #st2 .st2-cf-d0,#st2 .st2-cf-d1{position:absolute;bottom:1%;font-size:11px;color:var(--a2-mu);white-space:nowrap;pointer-events:none}
 #st2 .st2-cf-d0{left:21%;transform:translateX(-50%)}
@@ -13790,7 +13792,7 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 #st2 .st2-ho-bc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:16px}
 #st2 .st2-ho-bc.seul{grid-template-columns:minmax(0,1fr)}
 #st2 .st2-jws{display:flex;gap:10px;justify-content:space-between}
-#st2 .st2-jw{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 4px 8px;border-radius:12px;cursor:default;transition:background .15s}
+#st2 .st2-jw{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 4px 8px;border-radius:12px;cursor:default;transition:background .15s}
 #st2 .st2-jw-t{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-size:10px;font-weight:600;line-height:16px;padding:0 7px;border-radius:999px;
   color:var(--a2-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.35)}
 #st2 .st2-jw:hover,#st2 .st2-jw:focus-visible{background:rgba(255,255,255,.045)}
@@ -13848,7 +13850,7 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 #st2 .st2-rd-s circle.hl{fill:rgba(243,220,138,.18);transition:r .15s}
 #st2 .st2-rd-s:hover circle.hl,#st2 .st2-rd-s:focus-visible circle.hl{r:12;fill:rgba(243,220,138,.32)}
 #st2 .st2-rd-t{fill:rgba(237,237,237,.72);font-size:11.5px;font-family:Geist,Inter,system-ui,sans-serif}
-#st2 .st2-rd-svg.mob .st2-rd-t{font-size:16.5px}
+#st2 .st2-rd-svg.mob .st2-rd-t{font-size:19px}
 #st2 .st2-rd-n{font-size:26px;font-weight:700;font-family:Geist,Inter,system-ui,sans-serif;letter-spacing:-.02em;paint-order:stroke;stroke:rgba(10,10,12,.55);stroke-width:4px}
 #st2 .st2-rxs{display:flex;flex-direction:column;gap:4px;min-width:0}
 #st2 .st2-rx{display:grid;grid-template-columns:150px minmax(0,1fr) 38px 52px;align-items:center;gap:10px;min-height:34px;padding:2px 6px;border-radius:10px;cursor:default}
@@ -14142,7 +14144,7 @@ html.v2{
 html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt-b.or,
   #login-overlay .au-go,.jda-ok:not(.rouge),.ntf-act button.ok,.cpf-zone .cpf-btn.gold,.sf-btn.dore,.soc-profil .soc-prive-go,
   .mc-cta,.m3-photo button.or,.m3-carte-a button.or,.mapx-tt-go.mapx-tt-3d,.mapx-ctrl button.mapx-b3d,.mapx-cer-b,.cpa-rond,
-  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go,#st2 .st2-or){
+  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go,#st2 .st2-or,.pf-av-btn){
   background:var(--ov-fond),var(--ov-teinte)!important;
   border:1px solid var(--ov-bord)!important;
   color:var(--ov-txt)!important;
@@ -14153,7 +14155,7 @@ html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.
 html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt-b.or,
   #login-overlay .au-go,.jda-ok:not(.rouge),.ntf-act button.ok,.cpf-zone .cpf-btn.gold,.sf-btn.dore,.soc-profil .soc-prive-go,
   .mc-cta,.m3-photo button.or,.m3-carte-a button.or,.mapx-tt-go.mapx-tt-3d,.mapx-ctrl button.mapx-b3d,.mapx-cer-b,.cpa-rond,
-  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go,.cine-fin-b button,#st2 .st2-or):hover:not([disabled]){
+  .login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.pc-cine-go,.cine-fin-b button,#st2 .st2-or,.pf-av-btn):hover:not([disabled]){
   background:var(--ov-fond-h),var(--ov-teinte)!important;
   border-color:var(--ov-bord-h)!important;
   color:var(--ov-txt-h)!important;
@@ -14164,7 +14166,7 @@ html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.
 html.v2 :is(.sf-btn.dore,#login-overlay .au-go)::after{display:none!important}
 /* Les onglets, jours et pastilles choisis : la même matière, plus légère */
 html.v2 :is(.a2-rail button.on,.hn-rail button.on,.kal-p-tags button.on,.sg-tf.on,.dsc-r-j button.on,.sf-new-jours button.on,
-  .sp-e-tags button.on,.sv-seg button.on,.sp-e-seg button.on,.cpf-zone .cpf-tabs button.on,.cpf-zone .cpf-pick.on,.cp-stp.paye,.vt-ty.ok,.st2-nav button.on,.st2-mo.on){
+  .sp-e-tags button.on,.sv-seg button.on,.sp-e-seg button.on,.cpf-zone .cpf-tabs button.on,.cpf-zone .cpf-pick.on,.cp-stp.paye,.vt-ty.ok,.st2-nav button.on,.st2-mo.on,.pf-sw.on){
   background:linear-gradient(180deg,rgba(243,220,138,.2),rgba(212,175,55,.09))!important;
   border-color:rgba(212,175,55,.45)!important;
   color:var(--ov-txt)!important;
@@ -45598,6 +45600,7 @@ async function st2Regle(i,btn){
 function st2Rendre(data){
   var h=document.getElementById('st2');if(!h)return;
   var fc=st2FocusCle(h);
+  window._st2Larg=h.clientWidth||0;
   ST2_TIPS=[];
   var D=st2Donnees(data||getUserData()||{});
   window._st2D=D;
@@ -45614,7 +45617,8 @@ function st2Rendre(data){
     st2NavSuivre(h);
   }
   st2Brancher(h);
-  st2RailCentrer(h);
+  // Recentrer les rails lit la mise en page : au prochain cadre, juste avant l'affichage.
+  if(st2Mobile())requestAnimationFrame(function(){st2RailCentrer(h)});
   st2FocusRendre(h,fc);
   st2Arrivee(h);
 }
@@ -45641,6 +45645,7 @@ function st2FocusRendre(h,c){
 }
 /* Le rail de période (et les autres rails défilants) montre toujours sa pastille choisie. */
 function st2RailCentrer(h){
+  if(!st2Mobile())return;   // sur ordinateur, les rails tiennent sur la ligne
   h.querySelectorAll('[data-st2-rail]').forEach(function(r){
     if(r.scrollWidth<=r.clientWidth+1)return;
     var on=r.querySelector('.on');if(!on)return;
@@ -45693,7 +45698,7 @@ function st2PlaqueMaj(id,fn){
   var html=fn(D);
   if(!html){s.remove();return}
   s.outerHTML=html;
-  if(h){st2NavRemplir(h);st2NavSuivre(h);st2RailCentrer(h);st2FocusRendre(h,fc)}
+  if(h){st2NavRemplir(h);st2NavSuivre(h);if(st2Mobile())requestAnimationFrame(function(){st2RailCentrer(h)});st2FocusRendre(h,fc)}
 }
 /* Les écritures rapprochées (saveUserData) : un seul rendu, sans animation, sans bouger la page. */
 function st2Planifier(){
@@ -46058,8 +46063,8 @@ function st2CadranHTML(D){
   if(!vide){
     var dN=st2Delta(E.net,D.EJ0&&D.EJ0.net,1,50);
     var sous=B.code==='tout'?(D.tend&&D.tend.EJ.n?'30 derniers jours : '+a2M(D.tend.EJ.net,true):''):(D.EJ0&&D.EJ0.n?st2DeltaHTML(dN,ST2_F.usd)+' vs '+B.prec.lib:'rien sur '+B.prec.lib);
-    coeur='<div class="st2-cf-c"><em>'+('Net · '+B.coeur).toUpperCase()+'</em><b class="vt-compte'+(E.net<0?' neg':'')+'" data-v="'+E.net.toFixed(2)+'">'+a2M(E.net)+'</b>'
-      +'<span>'+sous+'</span><i class="st2-cf-p">'+a2Plur(J.length,'journée')+' · '+st2Pct(E.taux)+' vertes</i></div>';
+    coeur='<div class="st2-cf-c"><em>'+(B.code==='tout'?'Net total':'Net · '+B.coeur).toUpperCase()+'</em><b class="vt-compte'+(E.net<0?' neg':'')+'" data-v="'+E.net.toFixed(2)+'">'+a2M(E.net)+'</b>'
+      +'<span>'+sous+'</span><i class="st2-cf-p"><span>'+a2Plur(J.length,'journée')+'</span><span>'+st2Pct(E.taux)+' vertes</span></i></div>';
   }
   var dates=!vide&&J.length?'<span class="st2-cf-d0">'+st2JourCourt(J[0].iso)+'</span><span class="st2-cf-d1">'+st2JourCourt(J[J.length-1].iso)+'</span>':'';
   // « 1 trait = 1 semaine » se lit sous le cadran, hors de la bague.
@@ -46406,7 +46411,7 @@ function st2SecHTML(id,titre,p,droite,corps,cls){
     +(p?'<p>'+p+'</p>':'')+'</div>'+(droite?'<div class="a2-h-d">'+droite+'</div>':'')+'</header>'+corps+'</section>';
 }
 /* La largeur de l'hôte (pour régler ce qui dépend de la place : jalons, montants des cases). */
-function st2Larg(){var h=document.getElementById('st2');return (h&&h.clientWidth)||Math.min(1200,innerWidth)}
+function st2Larg(){if(window._st2Larg)return window._st2Larg;var h=document.getElementById('st2');return (h&&h.clientWidth)||Math.min(1200,innerWidth)}
 /* Un montant court, signé (cases étroites, mobile). */
 function st2Ks(v){v=Number(v)||0;return (v<0?'−':v>0?'+':'')+a2K(v)}
 function st2Mt(v){return st2Mobile()?st2Ks(v):a2M(v,true)}
@@ -46734,7 +46739,7 @@ function st2Radar(T){
 }
 function st2RadarSVG(R,R0,U,mob){
   // Sur téléphone, la vue s'élargit pour des libellés plus grands (environ 11 px à l'écran).
-  var C=[210,190], RR=140, vb=mob?'-40 -10 500 404':'0 0 420 380', lh=mob?18:13, f=function(i,k){var a=(-90+i*60)*Math.PI/180;return [(C[0]+RR*k*Math.cos(a)).toFixed(1),(C[1]+RR*k*Math.sin(a)).toFixed(1)]};
+  var C=[210,190], RR=140, vb=mob?'-50 -12 520 408':'0 0 420 380', lh=mob?20:13, f=function(i,k){var a=(-90+i*60)*Math.PI/180;return [(C[0]+RR*k*Math.cos(a)).toFixed(1),(C[1]+RR*k*Math.sin(a)).toFixed(1)]};
   var poly=function(fn){return ST2_AXES.map(function(a,i){return f(i,fn(a)).join(',')}).join(' ')};
   var h='<svg class="st2-rd-svg'+(mob?' mob':'')+'" viewBox="'+vb+'" role="img" data-carre aria-label="'+a2E('Profil sur 6 axes, note '+R.note+'/100')+'">'
     +'<defs><radialGradient id="'+U+'rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#D4AF37" stop-opacity=".24"/><stop offset="1" stop-color="#D4AF37" stop-opacity=".06"/></radialGradient>'

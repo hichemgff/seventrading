@@ -237,6 +237,74 @@ if(lab){
   ok(await p.evaluate(l=>dscRegles().some(r=>r.label===l),lab),'Discipline relit la règle (dscRegles)');
 }else ok(false,'aucun bouton « Ajouter à ma Discipline »');
 
+// 21. La flèche suit le sens de l'écart : ▲ turquoise = mieux et plus haut, ▼ rouge = moins et plus bas (pire descente comprise).
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i.st2-dn')].every(i=>/^▼/.test(i.textContent))),'verdict : ▲ va avec le turquoise, ▼ avec le rouge');
+
+// 22. La mémoire des trades : des frais corrigés (même longueur) ou un compte renommé se voient tout de suite.
+const mem=await p.evaluate(()=>{const d=getUserData(),a=d.accounts['ST-A-C'],tv=a.challenge.tv;const iso=tv.trades[0].date;
+  tv.fraisJour=tv.fraisJour||{};tv.fraisJour[iso]=12.5;window._st2T=null;let D=st2Donnees(getUserData());const f0=D.R.frais;
+  tv.fraisJour[iso]=48.3;D=st2Donnees(getUserData());const f1=D.R.frais;
+  a.displayName='Apex Renommé';D=st2Donnees(getUserData());const nom=D.T.filter(t=>t.cle==='ST-A-C').every(t=>t.nom==='Apex Renommé');
+  delete tv.fraisJour[iso];a.displayName='Apex 50K';window._st2T=null;renderStats();return {f0,f1,nom}});
+ok(Math.abs((mem.f1-mem.f0)-(48.3-12.5))<0.01&&mem.nom,'mémoire des trades : frais corrigés ('+mem.f0.toFixed(2)+' → '+mem.f1.toFixed(2)+'), nom du compte à jour');
+
+// 23. Double clic sur « Ajouter à ma Discipline » : une seule fenêtre, une seule règle.
+const dbl=await p.evaluate(async()=>{if(!ST2.cts)st2CtsBascule();const b=[...document.querySelectorAll('#st2-coach .st2-or')].find(x=>!x.disabled);if(!b)return null;
+  const i=+b.getAttribute('onclick').match(/\((\d+)/)[1], lab=window._st2D.cts.tous[i].regle;b.click();b.click();await new Promise(r=>setTimeout(r,400));
+  const n=[...document.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.trim()==='Ajouter').length;
+  [...document.querySelectorAll('button')].filter(x=>x.offsetParent&&x.textContent.trim()==='Ajouter').forEach(x=>x.click());await new Promise(r=>setTimeout(r,500));
+  [...document.querySelectorAll('button')].filter(x=>x.offsetParent&&/Compris/.test(x.textContent)).forEach(x=>x.click());await new Promise(r=>setTimeout(r,300));
+  return {n,lab,c:(getUserData().risk.regles||[]).filter(r=>r.label===lab).length}});
+await p.evaluate(()=>{if(ST2.cts)st2CtsBascule()});
+ok(!!dbl&&dbl.n===1&&dbl.c===1,'double clic : '+(dbl?dbl.n+' fenêtre, « '+dbl.lab+' » ajoutée '+dbl.c+' fois':'aucun bouton à tester'));
+
+// 24. Mouvement réduit : les tracés sont là d'emblée (pas de trait caché le temps d'une animation).
+const calme=await p.evaluate(async()=>{document.documentElement.classList.add('v2-calme');st2Per('3m');await new Promise(r=>setTimeout(r,200));
+  const v=document.querySelector('#st2-verdict .st2-trt .v'), l=document.querySelector('#st2 .st2-co-l');
+  const r={cls:document.getElementById('st2').className,v:v?getComputedStyle(v).strokeDashoffset:'',l:l?getComputedStyle(l).strokeDasharray:''};
+  document.documentElement.classList.remove('v2-calme');return r});
+ok(!/st2-entree|st2-trace/.test(calme.cls)&&(calme.v===''||calme.v==='0px')&&(calme.l===''||calme.l==='none'),'mouvement réduit : traits du cadran et courbe visibles tout de suite ('+calme.v+', '+calme.l+')');
+
+// 25. Le focus clavier survit au changement de période.
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.st2-barre [data-per="30j"]').focus()});
+await p.keyboard.press('Enter');await p.waitForTimeout(300);
+ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.getAttribute('data-per')==='30j'&&a.closest('#st2')}),'le focus reste sur la pilule de période après le rendu');
+
+// 26. « Un mois » et le panneau du jour du calendrier ne suivent pas dans une autre vue.
+await p.click('.st2-un');await p.waitForTimeout(200);
+const vues=await p.evaluate(async()=>{switchView('home');await new Promise(r=>setTimeout(r,100));const pop=!!document.querySelector('.st2-pop');
+  kalDepuisAccueil(todayISO());await new Promise(r=>setTimeout(r,300));const ouvert=!!document.querySelector('#kal-p.on');
+  switchView('stats');await new Promise(r=>setTimeout(r,300));return {pop,ouvert,apres:!!document.querySelector('#kal-p.on')}});
+ok(!vues.pop,'« Un mois » se ferme quand on quitte la vue');
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
+if(W>640){await p.click('.st2-un');await p.waitForTimeout(200);const o1=await p.evaluate(()=>!!document.querySelector('.st2-pop'));
+  await p.mouse.move(W/2,H-60);await p.mouse.wheel(0,300);await p.waitForTimeout(400);
+  const o2=await p.evaluate(()=>({pop:!!document.querySelector('.st2-pop'),y:scrollY}));
+  ok(o1&&!o2.pop,'sur ordinateur, « Un mois » se ferme au défilement de la page (ouverte : '+o1+', défilement '+o2.y+')');
+  await p.evaluate(()=>st2MoisFermer(true));}
+ok(!vues.apres,'le panneau du jour du calendrier se ferme en revenant aux statistiques'+(vues.ouvert?'':' (il ne s’était pas ouvert)'));
+await p.waitForTimeout(2600);
+
+// 27. Au doigt : la bulle s'ouvre au-dessus de l'élément ; un premier toucher sur une journée la montre, le second ouvre le calendrier.
+const doigt=await p.evaluate(async()=>{
+  const z=document.querySelector('#st2-verdict .st2-trt .zo[data-kal]');if(!z)return null;
+  z.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));
+  const tape=()=>{const r=z.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    z.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:x,clientY:y}));
+    z.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))};
+  tape();await new Promise(r=>setTimeout(r,120));
+  const t=document.getElementById('st2-tt'), tr=t.getBoundingClientRect(), zr=z.getBoundingClientRect();
+  const un={vue:currentView,on:t.classList.contains('on'),dessus:tr.bottom<=zr.top+2,txt:/Touche encore/.test(t.textContent)};
+  tape();await new Promise(r=>setTimeout(r,300));
+  const deux=currentView;switchView('stats');await new Promise(r=>setTimeout(r,300));
+  return {un,deux}});
+if(doigt){
+  ok(doigt.un.vue==='stats'&&doigt.un.on&&doigt.un.txt,'au doigt, un premier toucher sur une journée montre sa bulle sans quitter la page');
+  ok(doigt.un.dessus,'au doigt, la bulle s’ouvre au-dessus de l’élément');
+  ok(doigt.deux==='calendar','le second toucher ouvre la journée dans le calendrier');
+}
+await p.waitForTimeout(2600);
+
 // 14. Pas d'animation sur saveUserData, défilement gardé
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d;st2Planifier()};window.scrollTo(0,600)});await p.waitForTimeout(300);
 const y0=await p.evaluate(()=>scrollY);

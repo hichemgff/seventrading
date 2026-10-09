@@ -723,7 +723,7 @@ parallèle), **ton profil** (radar à 6 axes, signature des meilleures journées
 comptes** (anneaux Challenge / Financé / Live, durée de vie, par prop firm, par taille). Compte neuf :
 page vierge `#st2-vierge`. Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`). Arrivée (`stEntree` posé
 par `switchView`) : cascade, tracés, chiffres qui montent ; `saveUserData` → `st2Planifier` (un rendu, sans
-animation, défilement gardé). Rien de prédit (pas de Monte Carlo, pas de chances de passer), pas
+animation, défilement gardé, focus clavier rendu à son équivalent). `saveUserData` vide la mémoire de `st2Trades` (`window._st2T=null`). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30 derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais coller `B.lib` derrière une préposition. Le cœur du cadran reste dans le disque libre sous l'arc de réussite (contrôlé par le test). Rien de prédit (pas de Monte Carlo, pas de chances de passer), pas
 d'entonnoir. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
