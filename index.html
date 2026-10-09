@@ -46660,7 +46660,7 @@ function st2SecHTML(id,titre,p,droite,corps,cls){
 /* La largeur de l'hôte (pour régler ce qui dépend de la place : jalons, montants des cases). */
 function st2Larg(){if(window._st2Larg)return window._st2Larg;var h=document.getElementById('st2');return (h&&h.clientWidth)||Math.min(1200,innerWidth)}
 /* Un montant court, signé (cases étroites, mobile). */
-function st2Ks(v){v=Number(v)||0;return (v<0?'−':v>0?'+':'')+a2K(v)}
+function st2Ks(v){v=Number(v)||0;var a=Math.abs(v);return (v<0?'−':v>0?'+':'')+(a>0&&a<10?a2M(st2R(a)):a2K(v))}
 function st2Mt(v){return st2Mobile()?st2Ks(v):st2M(v,true)}
 /* Un lot de trades (ou de journées) : nombre, net, réussite, espérance. */
 function st2Lot(l,f){
@@ -47225,7 +47225,7 @@ function st2AnneauHTML(o){
     aria=st2Pct(p);
   }else if(etat==='cours'){
     anneau='<circle cx="60" cy="60" r="50" class="pt" pathLength="100"/>';
-    coeur='<b class="st2-ring-n">—</b>';
+    coeur='<b class="st2-ring-n">'+o.cours+'<i>en cours</i></b>';
     aria='aucun terminé, '+o.cours+' en cours';
   }else{
     anneau='<circle cx="60" cy="60" r="50" class="pt0" pathLength="100"/>';
