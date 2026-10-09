@@ -38,7 +38,8 @@ barres de trades par compte et bloc « Comptes » du profil, Réglages (remplac�
 par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chances de
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
-Propfirms (les prix viennent du comparateur).
+Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
+des cicatrices (et l'autopsie) de Statistiques.
 
 ### Préférences de contenu
 
@@ -372,7 +373,7 @@ avec un vrai titre. **Confirmations et questions** : `confirm`/`prompt` (bloquan
 s'utilisent plus — `await jdConfirmer({titre, texte, ok, annuler, danger})` → true/false (bouton
 rouge et focus sur « Annuler » si `danger`), `await jdDemander({titre, texte, etiquette, valeur, ph,
 long, max, requis, ok, danger})` → texte ou null ; la fonction appelante devient `async`. Cramer un
-compte = une seule fenêtre (confirmation + raison du mur des cicatrices). Seuls restent natifs ceux
+compte = une seule fenêtre (confirmation + raison, gardée sur le compte : `blownReason`). Seuls restent natifs ceux
 de Before 30 et de l'import Notion (espace de Hichem, non modifié). Test : `popups.mjs` (et 390 844). Injecté par `python3 outils/comparateur/injecte.py`. Test : `csvdepot.mjs`.
 **CSV Tradovate déposé** : sur la zone de capture d'une séance, il va au carnet de cette
 séance (`shotFichier` → `tvFichier(l,i,null,true)` : une séance datée d'un autre jour garde
@@ -691,12 +692,45 @@ Hichem). Les repères de données (cases du calendrier « parfait », cases coch
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
 
+### Les statistiques (`outils/stats/stats.js` et `stats.css`)
+
+« Le cockpit ». La vue `stats` n'a plus qu'un hôte `#st2` (`data-casse="non"`), dessiné par
+`st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé `st2`. Les calculs passent une fois
+par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` / `D.Sall`,
+journées `D.J` (tous comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et
+`D.T` (une décision par trade : les comportements), edge `D.EJ` / `D.ET` (`st2Edge`), constats `D.cts`,
+firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois · 3 mois · Cette année ·
+Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, mois teintés par leur net) et se compare
+toujours à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le
+début », la tendance 30 j contre les 30 d'avant). État dans `ST2` (`localStorage` `jd-st2`).
+`statsCalc(per)` prend la période en argument (`{de,a}`) ; **l'Empire l'appelle sans argument** (toute
+l'histoire, plus de filtre global `statsMois`). **Dédoublonnage** (`st2Trades`, mémorisé) : un CSV importé
+depuis un groupe linké est copié dans chaque compte avec les mêmes `id` — une seule décision, jamais
+entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit l'heure du relevé (`data.tvFuseau`),
+décalage lu une fois par semaine (heure par heure la semaine d'un passage à l'heure d'été) dans le cache
+`ST2_OFF`, jamais d'`Intl` par trade. Pendant un rendu, `firmGroupOf` est mémorisé (`st2AvecCache`).
+Les dix plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
+**le verdict** (cadran des journées, phrase « Tu progresses / recules / tiens ton niveau », 4 tuiles avec
+delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
+d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
+**la courbe** (cumul, période d'avant en fantôme, creux, jalons, viseur ; barres journées / semaines /
+mois), **ton edge** (six jauges, par trade ou par journée, seuil d'équilibre), **le rapport de la semaine**
+(indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
+gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
+**ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en
+parallèle), **ton profil** (radar à 6 axes, signature des meilleures journées), **la synthèse des trades**
+(cascade brut → frais → net, 9 tuiles ; sans trades : « Tes trades n'ont pas encore parlé ») et **tes
+comptes** (anneaux Challenge / Financé / Live, durée de vie, par prop firm, par taille). Compte neuf :
+page vierge `#st2-vierge`. Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`). Arrivée (`stEntree` posé
+par `switchView`) : cascade, tracés, chiffres qui montent ; `saveUserData` → `st2Planifier` (un rendu, sans
+animation, défilement gardé). Rien de prédit (pas de Monte Carlo, pas de chances de passer), pas
+d'entonnoir. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (et 390 844).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
 barre de couleur à gauche) passe au verre liquide : `html.v2{--chamfer:none}`,
-coins arrondis et matière `--lg-*` sur les cartes des Statistiques, du mur des
-comptes cramés, de Before 30, du total Propfirms, du carnet de trades, de la fiche
+coins arrondis et matière `--lg-*` sur les cartes de Before 30, du total Propfirms, du carnet de trades, de la fiche
 compte ; la couleur de chaque carte reste en lueur dans le coin (`--teinte-v12`) ;
 les pointillés deviennent des encarts de verre. Polices : avec le nouveau design,
 seul Cinzel (le logo) est chargé depuis Google (`#jd-polices`, `data-v1`/`data-v2`
@@ -830,6 +864,7 @@ node cpapay.mjs           # centre d'ajout en mode payout : compte financé, dem
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
+node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach, états vides (et 390 844)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
