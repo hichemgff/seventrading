@@ -168,12 +168,42 @@ await cap('semaine','#st2-semaine');
 
 // Les horaires, la manière, le profil, la synthèse
 const innerW=W;
-const ho=await p.evaluate(()=>({b:document.querySelectorAll('#st2-horaires .st2-ho-gr rect').length,jw:document.querySelectorAll('#st2-horaires .st2-jw').length,
+const ho=await p.evaluate(()=>({b:document.querySelectorAll('#st2-horaires .st2-ho-gr .st2-dg-c:not(.vide)').length,jw:document.querySelectorAll('#st2-horaires .st2-jw').length,
   ann:!!document.querySelector('#st2-horaires .st2-ann'),aria:document.querySelector('#st2-horaires .st2-ho-gr').getAttribute('aria-label')}));
 ok(ho.b>0&&ho.jw>=5&&/^P&L par tranche (de 15 minutes|d’une heure) \(heure de Paris\)(, meilleure \d\d:\d\d – \d\d:\d\d, \+\$)?/.test(ho.aria)&&(innerW>640?/15 minutes/:/une heure/).test(ho.aria),'horloge en heure de Paris ('+ho.b+' tranches, '+ho.aria+'), '+ho.jw+' jours'+(ho.ann?', jours d’annonce':''));
 const hP=await p.evaluate(()=>{const D=window._st2D;const T=D.T;return {ok:T.every(t=>t.pSec===((coachSec(t.t0)+7*3600)%86400)),min:Math.min(...T.map(t=>t.pSec))}});
 ok(hP.ok&&hP.min>=15*3600,'chaque trade est placé à l’heure de Paris (+7 h depuis Chicago)');
 await cap('horaires','#st2-horaires');
+// 8b. Les graphiques divergents (horloge, jours de la semaine) : zéro net, graduations, toutes les heures,
+// barres à l'échelle (3 px au moins), arrondies loin du zéro, liseré d'or (meilleure) et rouge (pire).
+const dg=await p.evaluate(()=>{
+  const out={};
+  ['#st2-horaires .st2-ho-gr','#st2-horaires .st2-jw-gr','#st2-semaine .st2-se-gr'].forEach(sel=>{
+    const g=document.querySelector(sel);if(!g){out[sel]=null;return}
+    const z=g.querySelector('.st2-dg-0'), zr=z&&z.getBoundingClientRect();
+    const ys=[...g.querySelectorAll('.st2-dg-y span')].map(e=>e.textContent);
+    const bars=[...g.querySelectorAll('.st2-dg-c>i.p,.st2-dg-c>i.n')];
+    const petites=bars.filter(b=>b.getBoundingClientRect().height<2.9).length;
+    const arr=bars.every(b=>{const c=getComputedStyle(b),p=b.classList.contains('p');
+      const loin=parseFloat(p?c.borderTopLeftRadius:c.borderBottomLeftRadius), pres=parseFloat(p?c.borderBottomLeftRadius:c.borderTopLeftRadius);return loin>=5&&pres<=1.5});
+    // Les barres positives finissent sur le zéro par le bas, les négatives en partent par le haut.
+    const cale=bars.every(b=>{const r=b.getBoundingClientRect();return b.classList.contains('p')?Math.abs(r.bottom-zr.top)<2.5:Math.abs(r.top-zr.top)<2.5});
+    const top=g.querySelector('.st2-dg-c>i.top'), pire=g.querySelector('.st2-dg-c>i.pire');
+    out[sel]={pos:g.querySelectorAll('.st2-dg-c>i.p').length,neg:g.querySelectorAll('.st2-dg-c>i.n').length,zero:!!z&&parseFloat(getComputedStyle(z).borderTopWidth)>=1,ys,petites,arr,cale,
+      top:top?getComputedStyle(top).outlineStyle+' '+getComputedStyle(top).outlineColor:'',pire:pire?getComputedStyle(pire).outlineStyle:'',
+      vides:g.querySelectorAll('.st2-dg-c.vide').length};
+  });
+  const ax=[...document.querySelectorAll('#st2-horaires .st2-ho-ax span:not(.mi)')].map(e=>e.textContent);
+  const D=window._st2D, Q=(innerWidth<=640||ST2.horl==='60')?3600:900;
+  const ks=D.T.map(t=>Math.floor(t.pSec/Q)*Q), h0=Math.floor(Math.min(...ks)/3600), h1=Math.ceil((Math.max(...ks)+Q)/3600);
+  out.ax=ax;out.heures=h1-h0+1;return out});
+const H1=dg['#st2-horaires .st2-ho-gr'], J1=dg['#st2-horaires .st2-jw-gr'], S1=dg['#st2-semaine .st2-se-gr'];
+ok(H1&&H1.zero&&H1.ys.includes('$0')&&H1.ys.length>=3,'horloge : ligne du zéro nette et graduations ('+(H1&&H1.ys.join(' '))+')');
+ok(dg.ax.length===dg.heures||(innerW<=640&&dg.ax.length>=Math.ceil(dg.heures/2)),'horloge : les heures sur l’axe ('+dg.ax.join(' ')+')');
+ok(H1&&!H1.petites&&H1.arr&&H1.cale,'horloge : barres à l’échelle (3 px au moins), arrondies loin du zéro, posées sur le zéro');
+ok(H1&&(H1.pos?/solid/.test(H1.top)&&/243, 220, 138/.test(H1.top):!H1.top)&&(H1.neg?H1.pire==='solid':!H1.pire),'horloge : liseré d’or sur la meilleure tranche (s’il y en a une), rouge sur la pire');
+ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : même langage (zéro, graduations, barres)');
+ok(S1&&S1.zero&&S1.arr&&S1.cale,'rapport de la semaine : même langage');
 const ma=await p.evaluate(()=>[...document.querySelectorAll('#st2-maniere .st2-mp h3')].map(h=>h.textContent));
 ok(['Long ou short','Par instrument','Combien de temps tu tiens','Le rang du trade dans la séance','Après une perte','Quand tu tiens tes règles'].every(t=>ma.includes(t)),'Ta manière : '+ma.join(' · '));
 const pr=await p.evaluate(()=>({pts:document.querySelectorAll('#st2-profil .st2-rd-s').length,rx:document.querySelectorAll('#st2-profil .st2-rx').length,note:(document.querySelector('#st2-profil .a2-taux')||{}).textContent,
@@ -224,6 +254,18 @@ console.log('constats :',await p.evaluate(()=>window._st2D.cts.tous.map(c=>c.id+
 // 13. Le coach et « Ajouter à ma Discipline »
 ok(await p.evaluate(()=>!!document.querySelector('#st2-coach .st2-ct.fuite:not(.vide)')),'le coach montre une fuite chiffrée');
 await cap('coach','#st2-coach');
+// 13b. Le gros chiffre d'un constat dit la même chose que son titre ; un seul vocabulaire (journées parfaites).
+const coh=await p.evaluate(()=>{const bad=[];const m=x=>{const r=String(x).match(/\$[\d,.]+/);return r?r[0]:null};
+  window._st2D.cts.tous.forEach(c=>{const t=m(c.titre);if(!c.fig){if(c.impact)bad.push(c.id+' sans chiffre');return}const f=m(c.fig.v);if(t&&f&&t!==f)bad.push(c.id+' : '+t+' ≠ '+f)});
+  document.querySelectorAll('#st2-coach .st2-ct:not(.compact)').forEach(a=>{const h=a.querySelector('h3'),b=a.querySelector('.st2-ct-m b');if(!h||!b)return;const t=m(h.textContent),f=m(b.textContent);if(t&&f&&t!==f)bad.push('carte : '+t+' ≠ '+f)});
+  const txt=document.getElementById('st2').innerText+' '+ST2_TIPS.join(' ');
+  const hs=[...document.querySelectorAll('#st2-coach .st2-ct-g>.st2-ct')].map(a=>a.getBoundingClientRect().height);
+  const faire=document.querySelector('#st2-coach .st2-ct.faire');
+  return {bad,disc:/jours disciplinés/i.test(txt),hs,src:!!(faire&&faire.querySelector('.st2-ct-src')),f2:!!(faire&&faire.querySelector('.st2-ct-2'))}});
+ok(!coh.bad.length,'coach : titre et gros chiffre disent la même chose'+(coh.bad.length?' : '+coh.bad.join(' | '):''));
+ok(!coh.disc,'coach : « journées parfaites », jamais « jours disciplinés »');
+ok(coh.src&&coh.f2,'« À faire » : la fuite visée, son montant et l’échantillon, puis un second geste');
+ok(coh.hs.length===3&&(innerW<=1180||Math.max(...coh.hs)-Math.min(...coh.hs)<2),'les trois cartes du coach ont la même hauteur ('+coh.hs.map(Math.round).join(' / ')+')');
 const lab=await p.evaluate(()=>{const b=document.querySelector('#st2-coach .st2-ct .st2-or');if(!b)return null;const i=+b.getAttribute("onclick").match(/\((\d+)/)[1];b.click();return window._st2D.cts.tous[i].regle});
 if(lab){
   await p.waitForTimeout(400);
@@ -317,6 +359,27 @@ await p.evaluate(()=>window.scrollTo(0,1500));await p.waitForTimeout(800);
 const bt=await p.evaluate(()=>({t:document.querySelector('.st2-barre').getBoundingClientRect().top,on:[...document.querySelectorAll('#st2 .st2-nav button.on')].map(b=>b.textContent)}));
 ok(bt.t>=40&&bt.t<=140,'barre collante (haut à '+Math.round(bt.t)+' px)');
 ok(bt.on.length>0,'le sommaire suit la section visible ('+bt.on.join(',')+')');
+
+// 17b. En défilant, aucun texte ne se lit entre la bande défilante et la barre, ni autour de ses coins :
+// le dock colle exactement sous la bande et son voile opaque couvre la bande, l'écart et les coins.
+for(const y of [700,1650,3200]){
+  await p.evaluate(y=>window.scrollTo(0,y),y);await p.waitForTimeout(450);
+  const v=await p.evaluate(()=>{const h=document.getElementById('st2'),d=h.querySelector('.st2-dock'),b=h.querySelector('.st2-barre'),t=document.querySelector('.v2-tick');
+    const dr=d.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=t?t.getBoundingClientRect():{top:0,bottom:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'))||64};
+    const c=getComputedStyle(d,'::before'),px=x=>parseFloat(x)||0;
+    const vt=dr.top+px(c.top),vb=dr.bottom-px(c.bottom),vl=dr.left+px(c.left),vr=dr.right-px(c.right);
+    const fond=c.backgroundImage.match(/rgba?\([^)]*\)/);const a=fond?(fond[0].split(',')[3]?parseFloat(fond[0].split(',')[3]):1):0;
+    return {colle:h.classList.contains('st2-colle'),dTop:dr.top,tBas:tr.bottom,op:+c.opacity,a,
+      couvre:vt<=tr.top+1&&vb>=br.bottom+8&&vl<=br.left-8&&vr>=br.right-8,ecart:br.top-tr.bottom}});
+  ok(v.colle&&Math.abs(v.dTop-v.tBas)<1.5&&v.op===1&&v.a>=0.99&&v.couvre,'barre collée à '+y+' px : dock sous la bande ('+Math.round(v.dTop)+' / '+Math.round(v.tBas)+'), voile opaque sur la bande, l’écart de '+Math.round(v.ecart)+' px et les coins');
+  await p.screenshot({path:S+'shots/stats2_colle_'+y+'_'+W+'.png',clip:{x:0,y:0,width:W,height:W>640?280:220}});
+}
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!document.getElementById('st2').classList.contains('st2-colle')),'en haut de page, la barre n’est pas collée (pas de voile)');
+// Les ancres : une section atteinte par le sommaire s'arrête sous la barre et son fondu.
+await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-aller="st2-edge"]').click());await p.waitForTimeout(1200);
+const anc=await p.evaluate(()=>{const s=document.getElementById('st2-edge').getBoundingClientRect(),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:s.top,b:b.bottom}});
+ok(anc.s>=anc.b+12&&anc.s<=anc.b+60,'ancre : la section s’arrête sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
 // 16. Rien ne déborde
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
