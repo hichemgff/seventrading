@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#070605"/>
 <!-- Les polices de l'ancien design ne se chargent qu'avec lui (jdDesign) : le nouveau
      redirige leurs noms vers Geist, et la vraie police passerait devant. -->
-<link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&display=swap" rel="stylesheet"/>
+<link id="jd-polices" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&family=Inter:wght@500;600;700&display=swap" data-v1="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&family=Inter:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" data-v2="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Michroma&family=Inter:wght@500;600;700&display=swap" rel="stylesheet"/>
 <link id="jd-police-citation" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet"/>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -6568,7 +6568,7 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
 <style id="jd-v2">
 @layer v2fort,v2zero;
 @layer v2fort{
-html.v2 .hud-title{letter-spacing:.2em!important}
+html.v2 .hud-title{letter-spacing:.24em!important}
 html.v2 .hud-subtitle{letter-spacing:.34em!important;text-transform:uppercase!important}
 html.v2 .hud-status>button{letter-spacing:normal!important}
 html.v2 .section-title{letter-spacing:-.02em!important}
@@ -7052,7 +7052,7 @@ html.v2{
   --v-r-xs:4px; --v-r-sm:6px; --v-r-md:8px; --v-r-lg:12px; --v-r-xl:16px;
   --v-sans:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --v-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --v-brand:'Michroma','Cinzel',system-ui,sans-serif;
+  --v-brand:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif; /* la police d'Apple (SF Pro) sur ses appareils, Inter ailleurs */
   --v-side:272px;
   --v-sh-2:0 0 0 1px var(--v-line),0 1px 1px rgba(0,0,0,.2),0 2px 2px rgba(0,0,0,.25);
   --v-sh-4:0 0 0 1px var(--v-line-2),0 2px 2px rgba(0,0,0,.3),0 8px 16px -4px rgba(0,0,0,.45);
@@ -7122,11 +7122,11 @@ html.v2 .hud-seal>.hud-reflet{display:block;position:absolute;inset:0;pointer-ev
 html.v2-calme .hud-seal,html.v2-calme .hud-seal>.hud-halo,html.v2-calme .hud-seal>.hud-reflet{animation:none!important}
 @media (prefers-reduced-motion:reduce){html.v2 .hud-seal,html.v2 .hud-seal>.hud-halo,html.v2 .hud-seal>.hud-reflet{animation:none!important}}
 html.v2 .hud-seal svg{animation:none!important;transform:none!important}
-html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:15px!important;font-weight:400!important;
-  letter-spacing:.2em!important;margin-right:-.2em!important;line-height:1!important;animation:none!important;
-  background:linear-gradient(180deg,#F6E3A1,#D4AF37 60%,#B38A22)!important;-webkit-background-clip:text!important;background-clip:text!important;
+html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:16px!important;font-weight:600!important;
+  letter-spacing:.24em!important;margin-right:-.24em!important;line-height:1!important;animation:none!important;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F4F1EA 55%,#CFC9BC 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important}
-/* Le nom : MINOTOR en Michroma doré, TRADING réparti sur la même largeur, un filet d'or depuis le logo. */
+/* Le nom : MINOTOR en blanc (police d'Apple), TRADING en or réparti sur la même largeur, un filet d'or depuis le logo. */
 html.v2 .hud-brand>div{display:inline-flex!important;flex-direction:column;width:max-content;padding-left:12px;position:relative}
 html.v2 .hud-brand>div::before{content:'';position:absolute;left:0;top:1px;bottom:1px;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.75) 30%,rgba(212,175,55,.75) 70%,transparent)}
 html.v2 .hud-subtitle{display:flex!important;align-items:center;gap:6px;font-family:Geist,Inter,system-ui,sans-serif!important;font-size:8.5px!important;font-weight:600!important;
@@ -11527,8 +11527,8 @@ html.v2 .hud-stat:not(.a-photo)::before{content:attr(data-ini)!important;display
 @keyframes auFlotte{50%{transform:translateY(-5px)}}
 
 /* Le nom, commun aux deux écrans : chaque lettre sort du flou. */
-.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Michroma','Cinzel',system-ui,sans-serif;font-weight:400;font-size:36px;line-height:1;letter-spacing:.12em}
-.au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFF6D5,#F3DC8A 35%,#D4AF37 70%,#9C7618);-webkit-background-clip:text;background-clip:text;
+.au-mot{display:flex;justify-content:center;gap:.05em;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-weight:600;font-size:36px;line-height:1;letter-spacing:.12em}
+.au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 50%,#CFC9BC);-webkit-background-clip:text;background-clip:text;
   animation:auLettre .9s var(--au-ease) both;animation-delay:calc(.45s + var(--i) * .065s)}
 @keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
 .au-sous{margin-top:10px;padding-left:.62em;font-family:var(--au-sans);font-size:11px;font-weight:500;letter-spacing:.62em;color:var(--au-body);animation:auSous 1.2s var(--au-ease) .95s both}
@@ -11886,7 +11886,7 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
 
-/* Le nom en Michroma : TRADING réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
+/* Le nom (police d'Apple, MINOTOR en blanc) : TRADING en or réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
 .au-marque-h>div:last-child{display:inline-flex;flex-direction:column;width:max-content}
 .au-marque-h .au-sous,.au-sous-b{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
 .au-marque-h .au-sous i{font-style:normal}
@@ -46886,10 +46886,12 @@ var VC_POL=null;
 function vcPolices(){return VC_POL||(VC_POL=vcPolicesCharger())}
 async function vcPolicesCharger(){
   if(!document.fonts||!document.fonts.load)return;
-  var l=['400 60px Michroma','700 60px Geist','600 20px Geist','italic 500 40px "Cormorant Garamond"'];
+  var l=['400 60px Michroma','600 60px Inter','700 60px Geist','600 20px Geist','italic 500 40px "Cormorant Garamond"'];
   try{await Promise.race([Promise.all(l.map(function(f){return document.fonts.load(f)})),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
 }
 function vcRR(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+var VC_MARQUE='-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif';
+function vcBlanc(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#FFFFFF');g.addColorStop(.55,'#F4F1EA');g.addColorStop(1,'#CFC9BC');return g}
 function vcOr(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#FFF3C4');g.addColorStop(.42,'#E7C25A');g.addColorStop(.75,'#C9A23C');g.addColorStop(1,'#8F6A17');return g}
 /* Un texte espacé lettre à lettre (letterSpacing n'existe pas partout). */
 function vcEspace(x,t,px,y,esp,align){
@@ -46926,7 +46928,7 @@ async function vcDessiner(C){
 
   // L'en-tête : la marque à gauche, la firme à droite
   if(bull)x.drawImage(bull,M,92,78,78);
-  x.font='400 31px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,M+96,100,M+380,150);vcEspace(x,'MINOTOR',M+98,132,5);
+  x.font='600 33px '+VC_MARQUE;x.fillStyle=vcBlanc(x,M+96,100,M+96,140);vcEspace(x,'MINOTOR',M+98,132,7);
   x.font='600 14px Geist, system-ui, sans-serif';x.fillStyle='rgba(243,220,138,.8)';vcEspace(x,'TRADING',M+100,160,9.5);
   var T=96, lx=W-M-T;
   x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.4)';x.stroke();x.clip();
@@ -46997,7 +46999,12 @@ async function vcStory(cert){
   x.save();x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=80;x.shadowOffsetY=30;vcRR(x,X,Y,w,h,28);x.fillStyle='#000';x.fill();x.restore();
   x.save();vcRR(x,X,Y,w,h,28);x.clip();x.drawImage(cert,X,Y,w,h);x.restore();
   x.textAlign='center';
-  x.font='400 34px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'MINOTOR TRADING',W/2,232,6,'center');
+  // La marque : MINOTOR en blanc, TRADING en or, centrés ensemble
+  x.font='600 36px '+VC_MARQUE;
+  var vcL=function(t,e){var w=0;for(var i=0;i<t.length;i++)w+=x.measureText(t[i]).width+(i<t.length-1?e:0);return w};
+  var e1=8, gap=x.measureText(' ').width+2*e1, d0=W/2-(vcL('MINOTOR',e1)+gap+vcL('TRADING',e1))/2;
+  x.fillStyle=vcBlanc(x,0,200,0,240);var w1=vcEspace(x,'MINOTOR',d0,232,e1);
+  x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'TRADING',d0+w1+gap,232,e1);
   x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
   x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
   return cv;

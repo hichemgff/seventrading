@@ -67,10 +67,12 @@ var VC_POL=null;
 function vcPolices(){return VC_POL||(VC_POL=vcPolicesCharger())}
 async function vcPolicesCharger(){
   if(!document.fonts||!document.fonts.load)return;
-  var l=['400 60px Michroma','700 60px Geist','600 20px Geist','italic 500 40px "Cormorant Garamond"'];
+  var l=['400 60px Michroma','600 60px Inter','700 60px Geist','600 20px Geist','italic 500 40px "Cormorant Garamond"'];
   try{await Promise.race([Promise.all(l.map(function(f){return document.fonts.load(f)})),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
 }
 function vcRR(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+var VC_MARQUE='-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif';
+function vcBlanc(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#FFFFFF');g.addColorStop(.55,'#F4F1EA');g.addColorStop(1,'#CFC9BC');return g}
 function vcOr(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#FFF3C4');g.addColorStop(.42,'#E7C25A');g.addColorStop(.75,'#C9A23C');g.addColorStop(1,'#8F6A17');return g}
 /* Un texte espacé lettre à lettre (letterSpacing n'existe pas partout). */
 function vcEspace(x,t,px,y,esp,align){
@@ -107,7 +109,7 @@ async function vcDessiner(C){
 
   // L'en-tête : la marque à gauche, la firme à droite
   if(bull)x.drawImage(bull,M,92,78,78);
-  x.font='400 31px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,M+96,100,M+380,150);vcEspace(x,'MINOTOR',M+98,132,5);
+  x.font='600 33px '+VC_MARQUE;x.fillStyle=vcBlanc(x,M+96,100,M+96,140);vcEspace(x,'MINOTOR',M+98,132,7);
   x.font='600 14px Geist, system-ui, sans-serif';x.fillStyle='rgba(243,220,138,.8)';vcEspace(x,'TRADING',M+100,160,9.5);
   var T=96, lx=W-M-T;
   x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.4)';x.stroke();x.clip();
@@ -178,7 +180,12 @@ async function vcStory(cert){
   x.save();x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=80;x.shadowOffsetY=30;vcRR(x,X,Y,w,h,28);x.fillStyle='#000';x.fill();x.restore();
   x.save();vcRR(x,X,Y,w,h,28);x.clip();x.drawImage(cert,X,Y,w,h);x.restore();
   x.textAlign='center';
-  x.font='400 34px Michroma, Cinzel, sans-serif';x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'MINOTOR TRADING',W/2,232,6,'center');
+  // La marque : MINOTOR en blanc, TRADING en or, centrés ensemble
+  x.font='600 36px '+VC_MARQUE;
+  var vcL=function(t,e){var w=0;for(var i=0;i<t.length;i++)w+=x.measureText(t[i]).width+(i<t.length-1?e:0);return w};
+  var e1=8, gap=x.measureText(' ').width+2*e1, d0=W/2-(vcL('MINOTOR',e1)+gap+vcL('TRADING',e1))/2;
+  x.fillStyle=vcBlanc(x,0,200,0,240);var w1=vcEspace(x,'MINOTOR',d0,232,e1);
+  x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'TRADING',d0+w1+gap,232,e1);
   x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
   x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
   return cv;

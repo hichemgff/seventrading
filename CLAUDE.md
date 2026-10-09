@@ -453,10 +453,7 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** en Michroma (`--v-brand` de
-`v2.css`, `.au-mot` d'`auth.css`, chargée avec Cinzel dans `#jd-polices`) : MINOTOR en grand,
-TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or
-(`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). Logo de la barre : 44 px (36 px sur mobile), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT) ; `og.png` garde l'ancienne marque. Logo de la barre : 44 px (36 px sur mobile), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 

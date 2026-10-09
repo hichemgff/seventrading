@@ -46,8 +46,8 @@
 @keyframes auFlotte{50%{transform:translateY(-5px)}}
 
 /* Le nom, commun aux deux écrans : chaque lettre sort du flou. */
-.au-mot{display:flex;justify-content:center;gap:.05em;font-family:'Michroma','Cinzel',system-ui,sans-serif;font-weight:400;font-size:36px;line-height:1;letter-spacing:.12em}
-.au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFF6D5,#F3DC8A 35%,#D4AF37 70%,#9C7618);-webkit-background-clip:text;background-clip:text;
+.au-mot{display:flex;justify-content:center;gap:.05em;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-weight:600;font-size:36px;line-height:1;letter-spacing:.12em}
+.au-mot span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 50%,#CFC9BC);-webkit-background-clip:text;background-clip:text;
   animation:auLettre .9s var(--au-ease) both;animation-delay:calc(.45s + var(--i) * .065s)}
 @keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
 .au-sous{margin-top:10px;padding-left:.62em;font-family:var(--au-sans);font-size:11px;font-weight:500;letter-spacing:.62em;color:var(--au-body);animation:auSous 1.2s var(--au-ease) .95s both}
@@ -405,7 +405,7 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
 
-/* Le nom en Michroma : TRADING réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
+/* Le nom (police d'Apple, MINOTOR en blanc) : TRADING en or réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
 .au-marque-h>div:last-child{display:inline-flex;flex-direction:column;width:max-content}
 .au-marque-h .au-sous,.au-sous-b{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
 .au-marque-h .au-sous i{font-style:normal}
