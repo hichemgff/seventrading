@@ -707,6 +707,51 @@ officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur w
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
 
+### Le monde Minotor, le jeu de l'Empire (`outils/monde/`)
+
+Avec le nouveau design, « Entrer dans l'empire en 3D » (`m3Ouvrir`) ouvre **un nouveau monde** (`mdOuvrir`, `#md`, z-index 2150) ;
+l'ancien monde 3D (`m3*`) ne sert plus qu'à l'ancien thème. Choix de l'utilisateur : « un vrai jeu, parfait », des constructions
+**réelles et logiques** (jamais sur une pente), des **bateaux qui ressemblent au vrai**, un **open world** où les traders se croisent,
+des **skins débloqués par le niveau**. Aucun son. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`) :
+- `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : la Cité du Trésor au centre (`MD_HUB_R` 130 m), une île par
+  prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 80 m, anneau `MD_ANNEAU` 345 m), un grand pont de pierre de la cité à
+  chaque île, des passerelles de bois entre voisines. Relief (`mdHautNat` : plage, plateau, montagne loin de la ville) puis
+  **urbanisme** (`mdUrbanisme` : place, rues en anneaux et radiales, parcelles secteur par secteur, seulement sur terrain plat et loin du
+  rivage) ; `mdHaut` aplanit place et parcelles (chaque point suit la parcelle qui le tient le plus : fondations exactement de niveau).
+  `mdPeupler` : les comptes du trader sur l'île de leur firme (`cpfPfTrouver`), lives et financés au cœur, challenges en ville puis sur
+  la frontière ; île pleine = les plus vieilles ruines déblayées, comptées par **le mémorial** de la place (`W.memoriaux`).
+- `monde-bati.js` — tout est assemblé par matière (`MdChantier`, fusion) aux proportions du vrai : **maison à colombages** (challenge en
+  cours ; validé = drapeau vert et jardin), **manoir** à tour d'angle (financé ; payé = épis et sphère d'or), **tour de live**, **ruine**
+  (murs écroulés, poutres calcinées), **château** de chaque firme avec son **drapeau au logo** (`mdDrapeauLogo`), **temple du Trésor** à
+  dôme d'or, fontaine, réverbères, bancs, ponts à piles, pontons, végétation en instances (pins, chênes, palmiers, rochers) et un vrai
+  **trois-mâts** (`mdNavire` : coque galbée en couples, bordé, gaillards, mâts, vergues, voiles gonflées, foc, haubans, pavillon ;
+  chargé d'or pour un payout). Collisions en cercles (`bloque`, avec leur hauteur).
+- `monde-perso.js` — **le personnage** articulé de 1,8 m (`mdPerso` : visage, cheveux, épaules, mains, bottes ; marche, course, saut,
+  gestes saluer / applaudir / danser `mdAnimer`, cape qui ondule, aura) ; **les faits** du trader (`mdFaits` : séances, validés,
+  financés, lives, payouts, meilleure série verte), **le niveau** (`mdNiveau`, XP) et **12 skins** (`MD_SKINS` : Recrue, Apprenti,
+  Conquérant, Financé, Premier payout, Série verte, Marchand, Inarrêtable, Mage du live, Chevalier d'or, Roi, Minotaure), choix gardé
+  dans `users/{uid}.monde.skin`.
+- `monde-jeu.js` — le rendu (ciel physique, soleil et ombres qui suivent le joueur, mer à vaguelettes, grain du sol), **marcher**
+  (ZQSD / WASD / flèches, Maj, Espace, souris, pad au doigt ; `mdMarche` : jamais dans l'eau, ni dans un mur, ni sur une pente trop
+  raide, glisse le long des obstacles ; caméra qui monte puis se rapproche plutôt que de traverser relief et murs) et **la vue du ciel**
+  (clic sur une île, « Marcher ici » `mdDescendre`, arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : les plus
+  importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface) ; `E` ouvre la fiche du
+  compte devant soi ; mini-carte ; panneau « Ton personnage » (`mdSkinsOuvrir`) et « Les traders dans le monde » (`mdJoueursOuvrir`).
+- `monde-reseau.js` — **l'open world** : présence dans `monde/{uid}` (`p` pseudo, « Un trader » pour un profil privé, `s` skin, `x y z r`,
+  `g` geste, `t`, `v`), une écriture par seconde au plus en mouvement, un battement toutes les 12 s, effacée en quittant ; écoute de la
+  collection (`onSnapshot`, ajouté aux `fbFns`), les autres apparaissent avec leur skin, leur pseudo et leurs gestes (plus de 45 s sans
+  nouvelles = parti). Sans la règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
+
+```
+match /monde/{uid} {
+  allow read: if connecte();
+  allow write: if connecte() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['p','s','x','y','z','r','g','t','v']);
+  allow delete: if connecte() && request.auth.uid == uid;
+}
+```
+- `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Test : `monde.mjs` (et 390 844).
+
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
 La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre`
@@ -1093,6 +1138,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, parcelles plates, marche, ponts, étiquettes, skins, open world (et 390 844)
 node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
