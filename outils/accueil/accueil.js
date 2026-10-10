@@ -56,6 +56,7 @@ function acc2Rendre(data){
   A2_TIPS=[];
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
+  if(typeof vtLier==='function')vtLier(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
@@ -177,16 +178,27 @@ function a2TresorHTML(D){
   var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.toISOString().slice(0,7);
     mois12.push(pays.filter(function(p){return String(p.date).slice(0,7)===km}).reduce(function(x,p){return x+p.v},0))}
   var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
-  var tuile=function(cls,ic,lib,val,vis,sous){return '<div class="a2-tk '+cls+'"><i class="a2-tk-i">'+a2Ico(ic)+'</i><dt>'+lib+'</dt><dd>'+val+'</dd>'+vis+(sous?'<span>'+sous+'</span>':'')+'</div>'};
+  // La bande d'instruments du coffre-fort (même dessin que le trésor du coffre : coffre.css, .vt-ks / .vt-k).
+  var ecarts=[];for(var ej=1;ej<pays.length;ej++)ecarts.push((new Date(pays[ej].date+'T12:00:00')-new Date(pays[ej-1].date+'T12:00:00'))/864e5);
+  var rythme=ecarts.length?Math.round(ecarts.reduce(function(x,e){return x+e},0)/ecarts.length):0, ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
+  var roiMx=Math.max(2,roi*1.15);
+  var ic=function(n){return typeof vtIco==='function'?vtIco(n):a2Ico(n)};
+  var tuile=function(cls,icn,dt,dd,sub,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre><dt><span class="vt-k-i">'+ic(icn)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
   var cpt=function(v){return '<b class="vt-compte" data-v="'+v+'">'+a2M(v)+'</b>'};
-  var chiffres='<dl class="a2-tr-k">'
-    +tuile('vert','cal','12 derniers mois',cpt(an),'<i class="a2-tk-b">'+mois12.map(function(v,k){return '<u style="--h:'+(v?Math.max(8,v/mxM*100):0).toFixed(0)+'%;--k:'+k+'"'+(v?'':' class="z"')+'></u>'}).join('')+'</i>','')
-    +tuile('bleu','moy','Moyenne',cpt(moy),'<i class="a2-tk-j"><u style="--w:'+pctG(moy)+'%"></u></i>','record '+a2M(gros?gros.v:0))
-    +tuile('vert','eclair','Le dernier',cpt(der.v),'<i class="a2-tk-j"><u style="--w:'+pctG(der.v)+'%"></u></i>',(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +(roi>0?tuile('roi '+(roi>=1?'vert':'rouge'),'roi','Pour 1 $ investi','<b>'+(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $</b>',
-        '<i class="a2-tk-j seuil"><u style="--w:'+Math.min(100,roi/Math.max(2,roi)*100).toFixed(1)+'%"></u><em style="--s:'+(1/Math.max(2,roi)*100).toFixed(1)+'%"></em></i>',
-        roi>=1?'rentabilisé':'pas encore rentabilisé'):'')
+  var chiffres='<dl class="vt-ks">'
+    +tuile('','moy','Moyenne',cpt(moy),'par payout')
+    +tuile('rec','etoile','Record',a2M(gros?gros.v:0),gros?a2Firme(gros.f)+' · '+a2Jour(gros.date):'')
+    +tuile('','dernier','Le dernier',cpt(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout',
+      ecL.length?'<span class="vt-ry" aria-hidden="true">'+ecL.map(function(e,q){return '<i style="--h:'+Math.max(10,e/ecMx*100).toFixed(0)+'%;--q:'+q+'"></i>'}).join('')+'</span>':'')
+    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',roi>0?(roi>=1?'rentabilisé':'pas encore rentabilisé'):'payouts ÷ dépenses',
+      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
     +'</dl>';
+  var ceMois=mois12[11], avant=mois12[10], dlt=ceMois-avant;
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+    +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
+    +'<span class="vt-tr-s">'+a2Plur(pays.length,'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
+      +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
 
   // ── La vitrine : un certificat par payout, du plus récent au plus ancien ──
   var rang={};pays.slice().sort(function(a,b){return b.v-a.v}).forEach(function(p,i){rang[p.id||p.date+p.v]=i+1});
@@ -204,16 +216,18 @@ function a2TresorHTML(D){
 
   // La part de chaque prop firm a été retirée (choix de l'utilisateur) : elle vit dans les compartiments du coffre-fort.
 
-  return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
+  return '<section class="a2-s a2-tresor vt-salle" aria-labelledby="a2-tr-t" data-carre>'
+    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div>'
       +'<div class="a2-h-d"><button type="button" class="a2-btn" onclick="switchView(\'payout\')">Ouvrir le coffre-fort'+a2Ico('fleche')+'</button></div></header>'
     +'<div class="a2-tr-c">'+cadran
-      +'<div class="a2-tr-d">'+chiffres
+      +'<div class="a2-tr-d">'+grand
         +'<div class="a2-vit"><div class="a2-vit-h"><b>La vitrine</b><span>'+a2Plur(pays.length,'certificat')+'</span>'
           +'<span class="a2-vit-nav"><button type="button" aria-label="Précédents" onclick="a2Vitrine(-1)">'+a2Ico('fleche')+'</button><button type="button" aria-label="Suivants" onclick="a2Vitrine(1)">'+a2Ico('fleche')+'</button></span></div>'
           +'<div class="a2-vit-r" data-carre>'+certifs+plus+'</div></div>'
       +'</div>'
-    +'</div></section>';
+    +'</div>'+chiffres+'</section>';
 }
 function a2Vitrine(s){var r=document.querySelector('#acc2 .a2-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 async function a2Objectif(){

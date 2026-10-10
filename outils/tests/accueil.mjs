@@ -108,7 +108,7 @@ await p.evaluate(()=>{const j=document.querySelector('#kal-home .kal-j:not(.hors
 ok(await p.evaluate(()=>currentView==='calendar'&&!!document.querySelector('#kal-p.on, #kal-p')),'un jour cliqué s’ouvre dans le calendrier');
 await p.evaluate(()=>{if(typeof kalFermer==='function')kalFermer();switchView('home')});await p.waitForTimeout(800);
 // Rien ne déborde
-const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r,.kal-s-fond,.kal-s-mot'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
+const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r,.kal-s-fond,.kal-s-mot,.vt-s-fond,.vt-s-mot'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
 ok(!ov.r.length&&!ov.sw,'rien ne déborde '+ov.r.join(' '));
 // Sans aucun compte ni payout
 await p.evaluate(()=>{const d=getUserData();window.__sv=JSON.stringify(d);d.accounts={};d.accounting.payouts=[];d.accounting.expenses=[];renderHome()});
