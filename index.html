@@ -17246,6 +17246,16 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-av-cpt>span{grid-column:2;display:flex;flex-wrap:wrap;gap:5px}
 .eq-av-cpt u{text-decoration:none;font-size:11.5px;color:#fff;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
 .eq-av-f{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.eq-av-lg{display:inline-flex;align-items:center;flex:0 0 auto}
+.eq-av-lg i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:9px;font-weight:600;color:#fff;background:#141417;overflow:hidden;box-shadow:0 0 0 2px #0d0d10!important}
+.eq-av-lg i .jd-flogo{width:22px!important;height:22px!important;border-radius:7px}
+.eq-av-lg.pile i+i{margin-left:-7px}
+.eq-av-b ul.long{max-height:420px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.eq-av-b li.eq-av-reste{grid-template-columns:minmax(0,1fr);font-size:12px;color:var(--e-mu2)}
+#eq .eq-av-plus{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+#eq .eq-av-plus:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+#eq .eq-av-plus svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.eq-ch li.suite{color:var(--e-mu2)}
 .eq-av-f.vert{background:var(--e-v)}.eq-av-f.prudence{background:var(--e-a)}.eq-av-f.stop{background:var(--e-r)}
 .eq-av-b li.al{color:#fff}
 .eq-av-b li.al svg{width:14px;height:14px;color:var(--e-r-l);transform:translateY(2px)}
@@ -55376,6 +55386,19 @@ function eqPreFeu(){
 }
 function eqRegime(){var e=eqEtat('volatilite');return e.niv===0?'extreme':e.niv===1?'endormi':e.niv===2?'ideale':null}
 function eqFenTxt(i){return i.fen.length?i.fen.map(function(w){return w.t}).join(' · '):'Séance US'}
+/* Beaucoup de comptes : jamais plus de trois noms dans une phrase (« A, B, C et 5 autres ») ; des
+   comptes au même conseil réunis (« 1 contrat pour tes 36 comptes », « T1 seulement : A, B »). */
+function eqEt(n){return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' et '+n[n.length-1]}
+function eqNoms(L,max){max=max||3;var n=L.map(function(x){return eqNomCompte(typeof x==='string'?x:x.nom)});return n.length<=max?eqEt(n):n.slice(0,max).join(', ')+' et '+eqPlur(n.length-max,'autre')}
+function eqGrouper(L,f){var G={},o=[];L.forEach(function(x){var k=f(x);if(!G[k]){G[k]={v:k,L:[]};o.push(G[k])}G[k].L.push(x)});return o.sort(function(a,b){return b.L.length-a.L.length})}
+// Quatre noms au plus dans toute la phrase : au-delà, le nombre de comptes.
+function eqParConseil(L,f){
+  var G=eqGrouper(L,f),tot=L.length,reste=4;
+  if(G.length===1)return eqMaj1(G[0].v)+' pour '+(tot===1?'ton compte':'tes '+tot+' comptes');
+  return G.map(function(g,i){var n=g.L.length,v=i?g.v:eqMaj1(g.v);
+    if(n<=3&&n<=reste){reste-=n;return v+' : '+eqNoms(g.L)}
+    return v+' pour '+(n>1?n+' comptes':'un compte')}).join(' · ');
+}
 function eqLabelDates(L){return L.map(function(d){return eqDate(d,{weekday:'short',day:'numeric'})})}
 
 function eqAutoAmplitude(C){
@@ -55514,7 +55537,8 @@ function eqAutoHeure(C){
   });
   if(!faible)return null;
   var b=faible.best,p=faible.pire,ft=function(x){return eqHm(x.b*60+30)+'–'+eqHm(x.b*60+90)};
-  var pq=(faible.info&&!faible.info.fen.length?'Pas d’horaire'+(C.infos.length>1?' pour '+eqNomCompte(faible.info.nom):'')+' : la séance US par défaut ('+eqHm(defaut[0].de)+' → '+eqHm(defaut[0].a)+'). ':'')
+  var sans=C.infos.filter(function(i){return !i.fen.length});
+  var pq=(faible.info&&!faible.info.fen.length?'Pas d’horaire'+(C.infos.length<2?'':sans.length===C.infos.length?' pour tes '+sans.length+' comptes':' pour '+(sans.length>3?sans.length+' comptes':eqNoms(sans)))+' : la séance US par défaut ('+eqHm(defaut[0].de)+' → '+eqHm(defaut[0].a)+'). ':'')
     +(faible.assez?(b.length?'Tes meilleures heures : '+b.map(function(x){return ft(x)+' ('+eqUsd(x.s)+', '+Math.round(x.g/x.n*100)+' %)'}).join(', '):'Pas d’heure nettement gagnante')+(p?' ; évite '+ft(p)+' ('+eqUsd(p.s)+')':'')+'.'
       :'Moins de '+C.S.heureTr+' trades lus : l’ouverture de Wall Street ('+eqHm(prime[0])+' → '+eqHm(prime[1])+') compte comme prime time.')
     +(faible.dans.length?' '+faible.dans.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm}).join(', ')+' pendant ta fenêtre.':'');
@@ -55549,6 +55573,9 @@ function eqAutoMacro(C){
     if(t)regles.push({nom:i.nom,t:t});
   });
   R.regles=regles;
+  var Gr=eqGrouper(regles,function(x){return x.t}),reste=4,reglesTxt=Gr.map(function(g){var n=g.L.length;
+    if(n<=3&&n<=reste){reste-=n;return eqNoms(g.L)+' '+g.v}return (n>1?n+' comptes':'un compte')+' '+g.v}).join(' ; ');
+  R.reglesTxt=reglesTxt;
   var forts=(an.L||[]).filter(function(e){return e.fort});
   var court=forts.length?forts.slice(0,2).map(function(e){return e.hm+' '+String(e.titre).replace(/\s+m\/m$/i,'')}).join(', ')+(forts.length>2?' +'+(forts.length-2):''):'';
   var det='';
@@ -55558,7 +55585,7 @@ function eqAutoMacro(C){
       return '<li class="'+(e.fort?'fort':'moyen')+(C.auj&&e.ts<=C.now?' tombe':'')+'"><time>'+e.hm+'</time><span>'+eqE(e.titre)+(g&&g!==e.titre?'<small>'+eqE(g)+'</small>':'')
         +(r?'<small class="res '+(r.ecart||'')+'">'+eqE(r.actuel)+(r.prevu?' · attendu '+eqE(r.prevu):'')+(r.ecart==='haut'?' → au-dessus':r.ecart==='bas'?' → en dessous':r.ecart==='egal'?' → conforme':'')+'</small>':'')+'</span></li>'}).join('')
       +(A.length>8?'<li class="suite">+ '+(A.length-8)+' autres</li>':'')+'</ul>';
-  if(regles.length)det+='<ul class="eq-regl">'+regles.map(function(x){return '<li><b>'+eqE(eqNomCompte(x.nom))+'</b><span>'+eqE(x.t)+'</span></li>'}).join('')+'</ul>';
+  if(regles.length)det+='<ul class="eq-regl">'+Gr.map(function(g){return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v)+'</span></li>'}).join('')+'</ul>';
   var tx=R.C.find(function(c){return c.id==='taux'});
   if(tx&&tx.zq&&tx.zq.length>1&&tx.mil!=null){
     var Z=tx.zq.map(function(z){return z.taux}),mn=Math.min.apply(null,Z.concat([tx.mil]))-.05,mx=Math.max.apply(null,Z.concat([tx.mil]))+.05;
@@ -55573,7 +55600,7 @@ function eqAutoMacro(C){
   return {niv:R.niv,val:R.niv===2?(an.fer?'Jour férié aux États-Unis':'Aucune annonce majeure'):court||R.resume.replace(/^[^:]*: /,''),src:srcs.join(' · ')||'Agenda',R:R,court:court,
     cle:{v:court||['Rien de majeur','Contexte agité','Dégagé'][R.niv===0?0:R.niv===1?1:2],s:R.resume.replace(/^[^:]*: /,'')},
     pq:(an.L==null?'Agenda indisponible : à toi de vérifier les annonces du jour.':(R.C[0].txt.replace(/\.$/,'')+'.'+(R.actives.length?' Une annonce à fort impact aujourd’hui : news majeure.':R.pes.length>=C.S.mxPesants?' Plusieurs composantes pèsent : contexte agité.':'')))
-      +(regles.length?' Règles news : '+regles.map(function(x){return eqNomCompte(x.nom)+' '+x.t}).join(' ; ')+'.':''),det:det,
+      +(regles.length?' Règles news : '+reglesTxt+'.':''),det:det,
     tip:'News majeure : une annonce américaine à fort impact aujourd’hui (pas encore tombée, ou depuis moins de '+C.S.mxNews+' min). Calme relatif : au moins '+C.S.mxPesants+' composantes nettement pesantes. Sinon dégagé.'};
 }
 function eqAutoClip(C){
@@ -55593,10 +55620,12 @@ function eqAutoClip(C){
     if(pre==='stop')p.push('journée au stop');
     return p.join(' · ')+' → '+eqPlur(R.conseil,'contrat')};
   var pq=(pre==null?'Feu du jour pas encore connu : le conseil ne compte ni la prudence ni le stop. ':'')
-    +(C.infos.length===1?eqMaj1(ch(faible))+'.':'Conseil par compte : '+C.infos.map(function(i){return eqNomCompte(i.nom)+' '+eqPlur(cpt[i.nom].conseil,'contrat')}).join(', ')+'.')
+    +(C.infos.length===1?eqMaj1(ch(faible))+'.':'Conseil : '+eqParConseil(C.infos,function(i){return eqPlur(cpt[i.nom].conseil,'contrat')})+'.')
     +(regime==='extreme'?' Volatilité extrême : sois moins agressif en taille.':'');
-  var det='<div class="eq-g-tit">Le calcul, compte par compte</div><ul class="eq-ch">'+C.infos.map(function(i){var R=cpt[i.nom];
-      return '<li><b>'+eqE(eqNomCompte(i.nom))+'</b><span>'+eqE(eqMaj1(ch(R)))+'</span>'+(R.man?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ta saisie : '+eqPlur(R.clip,'contrat')+'</em>':'')+'</li>'}).join('')+'</ul>'
+  var Gc=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(ch(R))+'|'+(R.man?R.clip+'|'+R.niv:'')});
+  var det='<div class="eq-g-tit">Le calcul'+(C.infos.length>1?', par conseil':'')+'</div><ul class="eq-ch">'+Gc.slice(0,8).map(function(g){var R=cpt[g.L[0].nom];
+      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.man?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ta saisie : '+eqPlur(R.clip,'contrat')+'</em>':'')+'</li>'}).join('')
+    +(Gc.length>8?'<li class="suite">+ '+eqPlur(Gc.slice(8).reduce(function(x,g){return x+g.L.length},0),'autre compte')+'</li>':'')+'</ul>'
     +'<p class="eq-d-p">Base : la taille réglée dans ta Discipline, sinon celle du compte, sinon ton clip habituel. Financé × '+eqNum(C.S.clipFin,2)+', live × '+eqNum(C.S.clipLive,2)+' ; drawdown restant sous '+C.S.clipDd+' % ou challenge à '+C.S.clipObj+' % de l’objectif × '+eqNum(C.S.clipAv,2)+' ; prudence × '+eqNum(C.S.clipPrud,2)+', volatilité extrême × '+eqNum(C.S.clipExt,2)+'. Au conseil ou en dessous = prudent ; un contrat (ou 25 %) de plus = standard ; au-delà = trop gros.</p>';
   return {niv:faible.niv,val:faible.clip,src:'Tes comptes',cpt:cpt,
     cle:{v:(mn===mx?eqNum(mn):eqNum(mn)+' → '+eqNum(mx))+' '+(mx>1?'contrats':'contrat'),s:'ta taille du jour'},pq:pq,det:det,
@@ -55604,6 +55633,7 @@ function eqAutoClip(C){
 }
 var EQ_BR=['T4 et au-delà','T2 – T3','T1'];
 function eqBrConseil(p){return p<0?'aucune':p===2?'jusqu’à T4':p===1?'jusqu’à T2 – T3':'T1 seulement'}
+function eqBrCourt(p){return p<0?'aucune':p===2?'T4':p===1?'T2 – T3':'T1'}
 function eqAutoBranche(C){
   if(!C.infos.length)return null;
   var regime=eqRegime(),cpt={},faible=null,pre=EQ.preFeu;
@@ -55612,14 +55642,17 @@ function eqAutoBranche(C){
     R.info=i;cpt[i.nom]=R;if(!faible||R.niv<faible.niv)faible=R;
   });
   var pq=C.infos.length===1?eqMaj1(faible.raisons.join(', '))+' → '+eqBrConseil(faible.conseil)+'.'
-    :'Conseil par compte : '+C.infos.map(function(i){return eqNomCompte(i.nom)+' '+eqBrConseil(cpt[i.nom].conseil)}).join(', ')+'.';
-  pq+=C.infos.some(function(i){return cpt[i.nom].auDela})?' Un choix va au-delà du conseil.':'';
-  var det='<div class="eq-g-tit">Le conseil, compte par compte</div><ul class="eq-ch">'+C.infos.map(function(i){var R=cpt[i.nom];
-      return '<li><b>'+eqE(eqNomCompte(i.nom))+'</b><span>'+eqE(eqMaj1(R.raisons.join(', ')))+' → '+eqE(eqBrConseil(R.conseil))+'</span>'+(R.choix!=null?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ton choix : '+EQ_BR[R.choix]+(R.auDela?' (au-delà du conseil)':'')+'</em>':'')+'</li>'}).join('')+'</ul>'
+    :'Conseil : '+eqParConseil(C.infos,function(i){return eqBrConseil(cpt[i.nom].conseil)})+'.';
+  var au=C.infos.filter(function(i){return cpt[i.nom].auDela});
+  pq+=au.length?' Au-delà du conseil : '+(au.length>2?au.length+' comptes':eqNoms(au))+'.':'';
+  var Gb=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(R.raisons.join(', '))+' → '+eqBrConseil(R.conseil)+'|'+(R.choix!=null?R.choix+'|'+R.niv:'')});
+  var det='<div class="eq-g-tit">Le conseil'+(C.infos.length>1?', par situation':'')+'</div><ul class="eq-ch">'+Gb.slice(0,8).map(function(g){var R=cpt[g.L[0].nom];
+      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.choix!=null?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ton choix : '+EQ_BR[R.choix]+(R.auDela?' (au-delà du conseil)':'')+'</em>':'')+'</li>'}).join('')
+    +(Gb.length>8?'<li class="suite">+ '+eqPlur(Gb.slice(8).reduce(function(x,g){return x+g.L.length},0),'autre compte')+'</li>':'')+'</ul>'
     +'<p class="eq-d-p">Drawdown restant ≥ '+C.S.brT4+' % : jusqu’à T4 (challenge seulement) ; ≥ '+C.S.brT23+' % : T2 – T3 ; sinon T1. Un financé va au plus en T2 – T3, un live aussi (T1 sous '+C.S.brLive+' %). Challenge à '+C.S.brObj+' % de l’objectif ou palier de payout : un cran de moins. Prudence ou volatilité extrême : au plus T2 – T3 ; stop : aucune.</p>';
   var eff=faible.choix!=null?EQ_BR[faible.choix]:faible.conseil<0?'Aucune branche':eqMaj1(eqBrConseil(faible.conseil));
   if(C.infos.some(function(i){return cpt[i.nom].choix==null&&cpt[i.nom].conseil>=0}))pq+=' Sans choix, la branche conseillée est prise : choisis la tienne, compte par compte.';
-  return {niv:faible.niv,val:'conseil '+eqBrConseil(faible.conseil).replace('jusqu’à ',''),src:'Tes comptes',cpt:cpt,
+  return {niv:faible.niv,val:'conseil '+eqBrCourt(faible.conseil),src:'Tes comptes',cpt:cpt,
     cle:{v:eff,s:(faible.choix!=null?'ton choix':faible.conseil<0?'journée au stop':'le conseil, pris sans choix')+(C.infos.length>1?' · '+eqNomCompte(faible.info.nom):'')},pq:pq,det:det,
     tip:'Le niveau suit la branche choisie (T1 = vert, T2 – T3 = ambre, T4 et au-delà = rouge), et passe au rouge au-delà du conseil. Sans choix, le conseil est pris.'};
 }
@@ -55639,32 +55672,46 @@ function eqLigneParam(id){
   if(id==='volatilite')return 'Volatilité : '+niv.toLowerCase()+(R.vx?' — '+R.vx.cle+' '+eqNum(R.vx.v,2)+(R.vx.moy?' (moyenne '+eqNum(R.vx.moy,2)+')':''):'')+(R.rA!=null?', ATR '+eqNum(R.rA,2)+'× la normale':'')+'.';
   if(id==='carnet')return 'Tendance sur deux jours : '+{hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance]+' ('+eqPctS(R.pct)+', '+eqSig(R.var)+' pts)'+(R.conseil?' — privilégie les '+R.conseil:R.tendance!=='neutre'?' — '+niv.toLowerCase():'')+'.';
   if(id==='position'){var z=R.zone.replace(/\.\s*$/,'');return 'Où on se situe : '+niv.toLowerCase()+' — '+EQ.ctx.sym+' '+eqPx2(R.prix)+', '+R.rel.join(', ')+' ; '+z.charAt(0).toLowerCase()+z.slice(1)+'.'}
-  if(id==='macro')return 'Macro : '+A.pq.replace(/\.$/,'')+'.';
+  if(id==='macro'){var rs=R.resume.replace(/^[^:]*:\s*/,'');return 'Macro : '+niv.toLowerCase()+(rs&&rs!==R.resume?' — '+rs:'')+'.'}
   return p.name+' : '+niv+'.';
 }
-function eqLigneCompte(nom){
-  var a=((getUserData()||{}).accounts||{})[nom];if(!a)return '';
+// Les puces d'un compte dans l'avis : son clip, sa branche, son seuil, sa fenêtre.
+function eqPuces(nom){
   var t=[],c=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],b=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];
-  var am=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],h=EQ.auto.heure&&EQ.auto.heure.cpt&&EQ.auto.heure.cpt[nom],F=eqFeuCompte(nom);
+  var am=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],h=EQ.auto.heure&&EQ.auto.heure.cpt&&EQ.auto.heure.cpt[nom];
   if(c)t.push(eqPlur(c.clip,'contrat'));
   if(b)t.push(b.conseil<0?'aucune branche':b.choix!=null?EQ_BR[b.choix]+(b.auDela?' (au-delà du conseil)':''):eqBrConseil(b.conseil));
   if(am)t.push('attendre '+eqNum(am.seuil)+' pts');
   if(h&&h.info)t.push(eqFenTxt(h.info)==='Séance US'?eqHm(h.W[0].de)+' → '+eqHm(h.W[0].a):eqFenTxt(h.info));
-  t.push(F?'feu '+EQ_FEUX[F].court.toLowerCase():'feu à venir');
-  return eqNomCompte(nom)+' ('+EQ_PH_MIN[eqPhase(a)]+') : '+t.join(' · ');
+  return t;
 }
+function eqFeuTxt(F){return F?'feu '+EQ_FEUX[F].court.toLowerCase():'feu à venir'}
+function eqLigneCompte(nom){
+  var a=((getUserData()||{}).accounts||{})[nom];if(!a)return '';
+  return eqNomCompte(nom)+' ('+EQ_PH_MIN[eqPhase(a)]+') : '+eqPuces(nom).concat([eqFeuTxt(eqFeuCompte(nom))]).join(' · ');
+}
+var EQ_PH_PL={challenge:'challenges',funded:'financés',live:'comptes live'};
+// Les comptes visés, réunis par conseil identique (type, clip, branche, seuil, fenêtre, feu) : du plus grand groupe au plus petit.
+function eqGroupesAvis(){
+  var I=(EQ.ctx&&EQ.ctx.infos)||[];
+  var X=I.map(function(i){var F=eqFeuCompte(i.nom),p=eqPuces(i.nom);return {nom:i.nom,type:i.type,p:p,feu:F,cle:i.type+'|'+p.join('·')+'|'+F}});
+  return {X:X,G:eqGrouper(X,function(x){return x.cle}).map(function(g){var x=g.L[0];return {type:x.type,L:g.L.map(function(y){return y.nom}),p:x.p,feu:x.feu}})};
+}
+function eqLabelGroupe(g){return g.L.length===1?eqNomCompte(g.L[0]):g.L.length+' '+EQ_PH_PL[g.type]}
 function eqAlertes(){
   var L=[],C=EQ.ctx||{},S=C.S||eqStrat(),A=EQ.auto;
   var J=A.jour&&A.jour.R;if(J&&J.alertes)J.alertes.filter(function(x){return !/ à \d\d:\d\d$/.test(x.t)}).forEach(function(x){L.push(x.t+'.')});
   var M=A.macro&&A.macro.R,an=(C.an&&C.an.L||[]).filter(function(e){return e.fort});
-  an.forEach(function(e){var r=(M&&M.regles||[]).map(function(x){return eqNomCompte(x.nom)+' '+x.t});L.push(String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+(r.length?' : '+r.join(' ; '):'')+'.')});
+  an.forEach(function(e){L.push(String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+(M&&M.reglesTxt?' : '+M.reglesTxt:'')+'.')});
   if(eqRegime()==='extreme')L.push('Volatilité extrême : taille réduite (× '+eqNum(S.clipExt,2)+').');
-  (C.infos||[]).forEach(function(i){
-    var n=eqNomCompte(i.nom),c=A.clipsize&&A.clipsize.cpt&&A.clipsize.cpt[i.nom],b=A.branche&&A.branche.cpt&&A.branche.cpt[i.nom],am=A.amplitude&&A.amplitude.cpt&&A.amplitude.cpt[i.nom];
-    if(c&&c.auDela)L.push(n+' : '+eqPlur(c.clip,'contrat')+', au-delà du conseil ('+c.conseil+').');
-    if(b&&b.auDela)L.push(n+' : branche '+(b.choix!=null?EQ_BR[b.choix]:'')+' au-delà du conseil ('+eqBrConseil(b.conseil)+').');
-    if(am&&am.man&&am.sous)L.push(n+' : '+eqNum(am.seuil)+' pts, sous le minimum de ta stratégie ('+S.ampMin+').');
-  });
+  var I=C.infos||[],cp=function(id,i){return A[id]&&A[id].cpt&&A[id].cpt[i.nom]};
+  var clipAu=I.filter(function(i){var c=cp('clipsize',i);return c&&c.auDela}),brAu=I.filter(function(i){var b=cp('branche',i);return b&&b.auDela}),ampSous=I.filter(function(i){var m=cp('amplitude',i);return m&&m.man&&m.sous});
+  if(clipAu.length>3)L.push('Clip au-delà du conseil sur '+clipAu.length+' comptes : '+eqNoms(clipAu)+'.');
+  else clipAu.forEach(function(i){var c=cp('clipsize',i);L.push(eqNomCompte(i.nom)+' : '+eqPlur(c.clip,'contrat')+', au-delà du conseil ('+c.conseil+').')});
+  if(brAu.length>3)L.push('Branche au-delà du conseil sur '+brAu.length+' comptes : '+eqNoms(brAu)+'.');
+  else brAu.forEach(function(i){var b=cp('branche',i);L.push(eqNomCompte(i.nom)+' : branche '+(b.choix!=null?EQ_BR[b.choix]:'')+' au-delà du conseil ('+eqBrConseil(b.conseil)+').')});
+  if(ampSous.length>3)L.push('Seuil d’amplitude sous le minimum de ta stratégie ('+S.ampMin+' pts) sur '+ampSous.length+' comptes : '+eqNoms(ampSous)+'.');
+  else ampSous.forEach(function(i){var m=cp('amplitude',i);L.push(eqNomCompte(i.nom)+' : '+eqNum(m.seuil)+' pts, sous le minimum de ta stratégie ('+S.ampMin+').')});
   return L;
 }
 function eqAvisPropose(){
@@ -55673,13 +55720,40 @@ function eqAvisPropose(){
   if(!EQ.ctx)return L[0];
   var m=['amplitude','retracement','volatilite','carnet','position','macro'].filter(function(id){var e=eqEtat(id);return e.niv!=null}).map(function(id){return '· '+eqLigneParam(id)});
   if(m.length){L.push('Le marché');L=L.concat(m)}
-  var c=(EQ.ctx.infos||[]).map(function(i){return eqLigneCompte(i.nom)}).filter(Boolean);
-  if(c.length){L.push('Tes comptes');c.forEach(function(x){L.push('· '+x)})}
+  var GA=eqGroupesAvis();
+  if(GA.X.length){
+    L.push('Tes comptes');
+    if(GA.X.length<=4)GA.X.forEach(function(x){L.push('· '+eqLigneCompte(x.nom))});
+    else{
+      GA.G.slice(0,4).forEach(function(g){L.push('· '+(g.L.length===1?eqLigneCompte(g.L[0]):eqLabelGroupe(g)+' : '+g.p.concat([eqFeuTxt(g.feu)]).join(' · ')))});
+      var reste=GA.G.slice(4).reduce(function(x,g){return x+g.L.length},0);
+      if(reste)L.push('· Et '+eqPlur(reste,'autre compte')+', au conseil propre : le détail est dans l’équation.');
+    }
+  }
   var a=eqAlertes();L.push('Alertes');L=L.concat(a.length?a.map(function(x){return '· '+x}):['· Rien à signaler.']);
   L.push('Rappel');L.push('· Dynamique et matelas à chaque entrée, sinon pas d’entrée.');
   if(S.feu==='stop')L.push('· Aujourd’hui, je ne trade pas.');
   return L.join('\n');
 }
+// Le bloc « Tes comptes » de l'avis proposé : un compte par ligne jusqu'à quatre ; au-delà, un groupe par
+// conseil identique (logos empilés), quatre lignes au plus, puis le détail compte par compte sur demande.
+function eqAvisComptesHTML(){
+  var GA=eqGroupesAvis(),A=(getUserData()||{}).accounts||{},n=GA.X.length,ouv=n>4&&!!EQ.avCpt;
+  var logos=function(L){return '<span class="eq-av-lg'+(L.length>1?' pile':'')+'">'+L.slice(0,3).map(function(nm){var a=A[nm]||{};
+    return '<i>'+(fLogo(a.propFirm||'','sm')||eqE(String(eqNomCompte(nm)).slice(0,2)))+'</i>'}).join('')+'</span>'};
+  var ligne=function(L,type,p,feu,lab){return '<li class="eq-av-cpt"><i class="eq-av-f '+(feu||'')+'"></i><div>'+logos(L)+'<b>'+eqE(lab)+'</b>'
+    +(L.length===1?'<em class="eq-ph '+type+'">'+EQ_PH[type]+'</em>':'')+'</div><span>'+p.concat([eqFeuTxt(feu)]).map(function(x){return '<u>'+eqE(x)+'</u>'}).join('')+'</span></li>'};
+  var h;
+  if(n<=4||ouv)h=GA.X.map(function(x){return ligne([x.nom],x.type,x.p,x.feu,eqNomCompte(x.nom))}).join('');
+  else{
+    h=GA.G.slice(0,4).map(function(g){return ligne(g.L,g.type,g.p,g.feu,eqLabelGroupe(g))}).join('');
+    var reste=GA.G.slice(4).reduce(function(x,g){return x+g.L.length},0);
+    if(reste)h+='<li class="eq-av-reste"><span>Et '+eqPlur(reste,'autre compte')+', au conseil propre.</span></li>';
+  }
+  var bt=n>4?'<button type="button" class="eq-av-plus" aria-expanded="'+ouv+'" onclick="eqAvisComptesBascule()">'+eqIco(ouv?'moins':'plus')+(ouv?'Regrouper par conseil':'Voir compte par compte ('+n+')')+'</button>':'';
+  return '<div class="eq-av-b tes-comptes"><h3>Tes comptes'+(n>1?' · '+n:'')+'</h3><ul'+(ouv?' class="long"':'')+'>'+h+'</ul>'+bt+'</div>';
+}
+function eqAvisComptesBascule(){EQ.avCpt=!EQ.avCpt;eqRendre()}
 // Le texte de l'avis en blocs (le trader peut l'avoir réécrit : ce qui ne suit pas la forme reste en paragraphes).
 function eqAvisBlocs(txt){
   var lignes=String(txt||'').split(/\n/).map(function(l){return l.trim()}).filter(Boolean),tete='',B=[],cur=null;
@@ -55699,10 +55773,11 @@ function eqAvisCorpsHTML(txt,auto){
     var e=id?eqEtat(id):null;return e&&e.niv!=null?'<i class="eq-av-d n'+e.niv+'"></i>':'<i class="eq-av-d"></i>'};
   var bloc=function(b){
     var cl=eqNorm(b.t).replace(/\s+/g,'-')||'libre';
+    if(b.t==='Tes comptes'&&auto)return eqAvisComptesHTML();
     var li=b.li.map(function(l){
-      if(b.t==='Tes comptes'){var m=/^(.+?)\s\(([^)]+)\)\s*:\s*(.*)$/.exec(l);
+      if(b.t==='Tes comptes'){var m=/^(.+?)\s\((challenge|financé|live)\)\s*:\s*(.*)$/.exec(l)||/^(.+?)()\s*:\s*(.*\s·\s.*)$/.exec(l);
         if(m){var morceaux=m[3].split(' · '),feu=/^feu (vert|prudence|stop)/.exec(morceaux[morceaux.length-1]||'');
-          return '<li class="eq-av-cpt"><i class="eq-av-f '+(feu?feu[1]:'')+'"></i><div><b>'+eqE(m[1])+'</b><em class="eq-ph '+({financé:'funded',live:'live'}[m[2]]||'challenge')+'">'+eqE(eqMaj1(m[2]))+'</em></div><span>'+morceaux.map(function(x){return '<u>'+eqE(x)+'</u>'}).join('')+'</span></li>'}}
+          return '<li class="eq-av-cpt"><i class="eq-av-f '+(feu?feu[1]:'')+'"></i><div><b>'+eqE(m[1])+'</b>'+(m[2]?'<em class="eq-ph '+({financé:'funded',live:'live'}[m[2]]||'challenge')+'">'+eqE(eqMaj1(m[2]))+'</em>':'')+'</div><span>'+morceaux.map(function(x){return '<u>'+eqE(x)+'</u>'}).join('')+'</span></li>'}}
       if(b.t==='Alertes')return '<li class="'+(/^Rien à signaler/.test(l)?'ok':'al')+'">'+eqIco(/^Rien/.test(l)?'ok':'alerte')+'<span>'+eqE(l)+'</span></li>';
       if(b.t==='Rappel')return '<li class="rap">'+eqIco('cadenas')+'<span>'+eqE(l)+'</span></li>';
       if(b.t==='Le marché'){var m2=/^([^:]+?)\s*:\s*(.*)$/.exec(l);return '<li>'+dot(l)+'<span>'+(m2?'<b>'+eqE(m2[1])+'</b> '+eqE(m2[2]):eqE(l))+'</span></li>'}
@@ -55773,7 +55848,7 @@ function eqTexteCompte(id,nom){
   if(id==='amplitude')val=r.seuil;
   else if(id==='clipsize')val=r.clip;
   else if(id==='heure')val=r.info?(eqFenTxt(r.info)==='Séance US'?eqHm(r.W[0].de)+' → '+eqHm(r.W[0].a):eqFenTxt(r.info)):null;
-  else if(id==='branche'){if(!(n.man&&n.niv!=null))niv=r.choix!=null?r.choix:r.conseil<0?null:2-r.conseil;val='conseil '+eqBrConseil(r.conseil).replace('jusqu’à ','')}
+  else if(id==='branche'){if(!(n.man&&n.niv!=null))niv=r.choix!=null?r.choix:r.conseil<0?null:2-r.conseil;val='conseil '+eqBrCourt(r.conseil)}
   return eqTexte(p,{niv:niv,val:val,note:note});
 }
 // Une case vide de l'équation n'efface jamais une note saisie à la main sur la séance.
@@ -56078,7 +56153,8 @@ function eqTuileHTML(id,i){
     :e.man&&A&&A.niv!=null?'<button type="button" class="eq-badge main" data-id="'+id+'" onclick="eqRetour(this.dataset.id)" data-tip="Revenir à la lecture automatique ('+eqE(p.opts[A.niv])+')">'+eqIco('retablir')+'Ta saisie</button>'
     :e.ancien&&e.niv!=null?'<em class="eq-badge" data-tip="Écrit avant la refonte : le niveau est relu dans ton texte">Relu</em>':'';
   // La valeur clé et le pourquoi : l'automatique du moment, sinon ce qui a été enregistré.
-  var cle=A&&A.cle&&A.cle.v?A.cle:null,pq=A&&A.pq?A.pq:(e.pq||(EQ.f.n[id]&&EQ.f.n[id].pq)||'');
+  // Une fiche d'autrefois montre ce qui a été écrit, pas la lecture du jour.
+  var vieux=!!e.ancien,cle=!vieux&&A&&A.cle&&A.cle.v?A.cle:null,pq=!vieux&&A&&A.pq?A.pq:(e.pq||(EQ.f.n[id]&&EQ.f.n[id].pq)||'');
   if(!cle&&e.val!=null&&e.val!=='')cle={v:eqE(eqValTxt(p,e.val)),s:'',html:true};
   var cleH=cle?'<div class="eq-cv"><b>'+(cle.html?cle.v:eqE(cle.v))+'</b>'+(cle.s?'<span>'+eqE(cle.s)+'</span>':'')+'</div>':'';
   var srcL=A&&(A.src||A.t)?'<div class="eq-t-src">'+eqIco('auto')+'<span>'+eqE(A.src||'')+(A.t&&EQ.k===eqAuj()?' · donnée de '+eqHM(A.t):'')+'</span></div>':'';
@@ -56090,7 +56166,7 @@ function eqTuileHTML(id,i){
   var det=!!(A&&A.det);
   var pied=srcL||det?'<div class="eq-t-pied">'+srcL+(A&&A.det?'<button type="button" class="eq-det-b'+(EQ.ouv[id]?' on':'')+'" aria-expanded="'+!!EQ.ouv[id]+'" data-id="'+id+'" onclick="eqDetail(this.dataset.id)">'+eqIco('histo')+'<span>Détail</span>'+eqIco('chevron')+'</button>':'')+'</div>':'';
   var corps='<div class="eq-t-top">'+niv+cleH+'</div>'
-    +(pq?'<p class="eq-pq">'+eqE(pq)+'</p>':A&&A.niv==null?'':'<p class="eq-pq vide">'+(cpt?'Pas encore de lecture automatique : règle le niveau, compte par compte.':'Pas de lecture automatique pour ce jour : règle le niveau.')+'</p>')
+    +(pq?'<p class="eq-pq">'+eqE(pq)+'</p>':vieux||A&&A.niv==null?'':'<p class="eq-pq vide">'+(cpt?'Pas encore de lecture automatique : règle le niveau, compte par compte.':'Pas de lecture automatique pour ce jour : règle le niveau.')+'</p>')
     +sens+lignes+pied+(A&&A.det&&EQ.ouv[id]?'<div class="eq-det">'+A.det+'</div>':'');
   return '<article class="'+cls+'" id="eq-t-'+id+'" style="--i:'+i+'">'
     +'<header><span class="eq-t-i" data-tip="'+eqE(p.hint)+'">'+eqIco(M.i||'cible')+'</span><div class="eq-t-n"><span class="eq-t-s"><small>'+String(eqIdx(id)+1).padStart(2,'0')+'</small>'+badge+'</span><b>'+eqE(p.name)+'</b></div></header>'
@@ -56277,8 +56353,9 @@ function eqPasHTML(){
         +(pq?'<p class="eq-pas-pq">'+eqE(pq)+'</p>':'')
         +'<div class="eq-pas-niv" role="radiogroup" aria-label="'+eqE(p.name)+'">'+p.opts.map(function(o,j){var on=e.niv===j;
           return '<button type="button" role="radio" aria-checked="'+on+'" class="eq-n n'+j+(on?' on':'')+'" data-f="pn-'+p.id+'-'+j+'" onclick="eqNiv(\''+p.id+'\','+j+')"><kbd>'+(j+1)+'</kbd><i></i><span>'+eqE(o)+'</span></button>'}).join('')+'</div>'
-        +(EQ_CPT.indexOf(p.id)>=0&&A&&A.cpt?'<ul class="eq-pas-cpt">'+(EQ.ctx.infos||[]).map(function(info){var nv=eqNivCompte(p.id,info.nom),t=eqTexteCompte(p.id,info.nom);
-            return '<li><i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'"></i><b>'+eqE(eqNomCompte(info.nom))+'</b><span>'+eqE(t)+'</span></li>'}).join('')+'</ul>':'')
+        +(EQ_CPT.indexOf(p.id)>=0&&A&&A.cpt?'<ul class="eq-pas-cpt">'+eqGrouper(EQ.ctx.infos||[],function(info){return eqNivCompte(p.id,info.nom)+'|'+eqTexteCompte(p.id,info.nom)}).slice(0,6).map(function(g){
+            var nv=eqNivCompte(p.id,g.L[0].nom),t=eqTexteCompte(p.id,g.L[0].nom);
+            return '<li><i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'"></i><b>'+eqE(g.L.length>3?g.L.length+' comptes':eqNoms(g.L))+'</b><span>'+eqE(t)+'</span></li>'}).join('')+'</ul>':'')
         +'<input class="eq-note grand" data-f="pn-note-'+p.id+'" maxlength="240" value="'+eqE(e.note||'')+'" placeholder="Ce que tu observes… (facultatif)" oninput="eqNote(\''+p.id+'\',this.value)" aria-label="Note"/>';
     }
   }
