@@ -606,15 +606,20 @@ aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par
 `jdDemander`), quatre **tuiles vivantes** (`.a2-tk`, choix de l'utilisateur : « trop plat ») — icône teintée qui respire, couleur par sens (vert = ce qui rentre, bleu = la moyenne, vert / rouge selon la rentabilité), montants qui comptent à l'arrivée (`vt-compte`), et un petit graphique : 12 derniers mois en barres, moyenne et dernier en jauge sur le record, « pour 1 $ investi » en jauge avec le seuil de rentabilité —, **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
 (la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
-carte par compte, `a2CarteHTML` : logo, nom, phase ; jauge en demi-cercle vers `objectifGlobal` — or
-challenge, vert financé, violet live — avec le P&L au centre ; en bas drawdown restant `ddEtat`
-(barre, rouge sous 25 %) ou « Reste à faire », payouts ×N du financé, séances ; filtre Tous / Challenges /
+carte par compte, `a2CarteHTML`, **en instrument de bord** (choix de l'utilisateur : plus de demi-cercle) : verre gris
+du site, liseré du haut vert en gain / rouge en perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom,
+phase ; **cadran** (`.a2-an`) : 48 crans qui s'allument jusqu'à l'avancement vers `objectifGlobal`, anneau complet et
+point de tête qui respire, drawdown restant `ddEtat` en fin anneau intérieur (rouge sous 25 %) ; P&L au centre qui
+compte (`.a2-nb`) ; **courbe du compte** (`.a2-ca-sk`, P&L cumulé par séance, `c.serie`) ; bande de trois instruments
+à filets : Reste (challenge) ou Payouts ×N (financé), Drawdown (sinon % de séances gagnantes), Séances ; inclinaison et
+projecteur au survol (`a2LierCartes`) ; filtre Tous / Challenges /
 Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis
 « + N, voir tous » ; moins de 4 cartes → carte « Ajouter un compte » ; clic = fiche ; en tête deux pastilles :
 % de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien
 entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (30
-dernières tous comptes confondus : anneau % gagnantes, net, série, meilleure, pire ; barres vert /
-rouge et les 5 dernières côte à côte) ; **le mois en grand** (`#kal-home`, toute la largeur :
+dernières tous comptes confondus, **en cinq cartes vivantes** `.a2-st` : Gagnantes en anneau, Net qui compte avec sa
+courbe, Série en cours en pastilles, Meilleure, Pire ; barres vert / rouge qui poussent dans une carte de verre et les
+5 dernières en petites cartes à liseré vert / rouge, en cascade) ; **le mois en grand** (`#kal-home`, toute la largeur :
 `kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
 sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (cette
 semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
