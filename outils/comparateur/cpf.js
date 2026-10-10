@@ -510,7 +510,7 @@ function cpxLigne(o,on,rang){
   var px=cpfPrix(l), rem=cpxRemise(l), act=Number(l.activation)>0, r=cpxRatio(l);
   var niv=r==null?'':r<=1.25?'facile':r<=1.6?'moyen':'dur', w=r==null?0:Math.max(8,Math.min(100,(r-.5)/2.5*100));
   return '<div class="'+cls+'"'+ouvre+'>'+nom
-    +'<span class="cpx-l-p"><b>'+(px!=null?cpfUSD(px,2):'—')+'</b><small>'+(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')+'</small></span>'
+    +'<span class="cpx-l-p"><b class="px">'+(px!=null?cpfUSD(px,2):'—')+'</b><small>'+(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')+'</small></span>'
     +'<span class="cpx-l-k"><b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></span>'+dd
     +'<span class="cpx-l-k"><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></span>'
     +'<span class="cpx-l-lec">'+(r!=null?'<b>'+cpxNb(r)+'×</b><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i>':'<b class="mu">—</b>')+'</span>'

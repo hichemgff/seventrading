@@ -135,9 +135,10 @@ html.v2 .spn-r{background:rgba(255,255,255,.025)!important}
 html.v2 .spn.vide{border-color:var(--nr-filet)!important}
 
 /* ═══ Le comparateur et les guides ═══ */
-html.v2 .cpf-zone .cpf-code{color:#E8E8EC!important;background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.2)!important}
-html.v2 .cpf-zone .cpf-code:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.35)!important}
-html.v2 .cpf-zone .cpf-code svg{stroke:var(--nr-mu)!important}
+/* Le code promo reste en or (choix de l'utilisateur : « trop blanc ») — verre doré, jamais d'or plein. */
+html.v2 .cpf-zone .cpf-code{color:#F1DB94!important;background:rgba(212,175,55,.1)!important;border-color:rgba(212,175,55,.55)!important}
+html.v2 .cpf-zone .cpf-code:hover{background:rgba(212,175,55,.18)!important;border-color:rgba(233,199,95,.8)!important}
+html.v2 .cpf-zone .cpf-code svg{stroke:#E9C75F!important}
 html.v2 .cpf-zone .cpx-c.podium:has(.p1){border-color:var(--g-filet)!important}
 html.v2 .cpf-zone .cpx-l.p1{border-color:var(--g-filet)!important}
 html.v2 .cpf-zone .cpx-lien{color:#E4E4E8!important}
@@ -173,7 +174,7 @@ html.v2 :is(.cp,.cpa-ov){--cp-or:#D6D6DB;--cp-or-l:#F2F2F4}
 html.v2 #dsc{--d-or:#D6D6DB;--d-or-l:#F2F2F4;--d-or-s:rgba(255,255,255,.08)}
 html.v2 :is(#obj,.obj-ov .obj-carte){--o-or:#D6D6DB;--o-or-l:#F2F2F4;--o-or-s:rgba(255,255,255,.08)}
 html.v2 #mt{--mt-or:#D6D6DB;--mt-or-l:#F2F2F4}
-html.v2 .cpf-zone{--c-gold:#D6D6DB;--c-gold-l:#F2F2F4;--c-gold-s:rgba(255,255,255,.08);--c-amber:#D6D6DB}
+html.v2 .cpf-zone{--c-gold:#D6D6DB;--c-gold-l:#F2F2F4;--c-gold-s:rgba(255,255,255,.08)}
 
 /* Statistiques : la pastille « Sommet » de la courbe en blanc, les barres de progression en blanc. */
 html.v2 #st2 .st2-co-som{color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.8)!important}
@@ -184,8 +185,8 @@ html.v2 :is(.dsc-leg i.p40,#dsc .dsc-j.p40){background:rgba(47,203,110,.25)!impo
 html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70){background:rgba(47,203,110,.5)!important}
 html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100){background:linear-gradient(135deg,#6EE7A0,#22B35E)!important}
 html.v2 #dsc .dsc-j.p100{box-shadow:0 0 14px -4px rgba(47,203,110,.7)!important}
-/* Comparateur : « moyen » n'est plus doré (blanc), « facile » vert, « dur » rouge. */
-html.v2 .cpf-zone .cpx-lec-j.moyen u{background:linear-gradient(90deg,rgba(255,255,255,.45),#F2F2F4)!important}
+/* Comparateur : « moyen » en ambre (le blanc n'avait rien à faire là, choix de l'utilisateur), « facile » vert, « dur » rouge. */
+html.v2 .cpf-zone .cpx-lec-j.moyen u{background:#F0B44C!important}
 html.v2 .cpf-zone .cpx-une-l{color:var(--nr-mu)!important}
 html.v2 .cpf-zone .cpx-int-c>.cpx-ic{color:#D9D9DE!important;stroke:#D9D9DE}
 /* Guide : multiplicateurs, horloge, barres de contrats et de frais, FAQ, frise en blanc. */
@@ -204,8 +205,6 @@ html.v2 .cpf-zone .cpx-ddv .pt{fill:#F2F2F4!important;filter:none!important}
 html.v2 .cpf-zone .cpx-ddt-l .s::before{background:#F2F2F4!important}
 html.v2 .cpf-zone .cpx-ddv stop{stop-color:#FFFFFF!important}
 html.v2 .cpf-zone .cpx-gp .cpf-notes b em{color:#0d0d0f!important;background:#F2F2F4!important}
-html.v2 .cpf-zone .cpx-gp .cpf-notes .moyen .cpx-nt .fi{stroke:#D6D6DB!important}
-html.v2 .cpf-zone .cpx-gp .cpf-notes i.moyen{background:#D6D6DB!important}
 /* Le coffre : un payout justifié porte un sceau vert (plus d'or sur chaque certificat). */
 html.v2 .vt-sceau{color:#4BE08A!important;--sc:#4BE08A}
 html.v2 .vt-sceau svg *{stroke:#4BE08A!important}
@@ -338,3 +337,6 @@ html.v2 .a2-ce.rec header,html.v2 .a2-ce.rec footer span,html.v2 .a2-ce.rec foot
 html.v2 :is(#acc2,#vt-host) .a2-ce.rec header i:is(i){color:#2a1d04!important;background:linear-gradient(180deg,#FFF1C2,#E9C25A 60%,#C99A2E)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important}
 html.v2.v2-calme .a2-ce.rec::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){html.v2 .a2-ce.rec::after{animation:none!important}}
+
+/* Comparateur : le prix des offres en vert (cartes et liste), couleur pleine. */
+html.v2 .cpf-zone :is(.cpx-px b,.cpx-l-p b.px){color:#4BE08A!important}

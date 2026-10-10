@@ -870,7 +870,10 @@ repères de l'accueil) ; **un compte en gain en vert** — même vert que le fin
 en rouge** (cartes « Tes comptes en cours », `.a2-ca.neg`) ; **les annonces CPI / PPI / NFP / FOMC en rouge** (c'est
 important) ; ce qui est activé (cases cochées, interrupteurs, coches de la Discipline) en vert ; bouton Mode Trading :
 texte et flèche blancs, seul le pictogramme reste doré. Test : `orplein.mjs` (tout fond d'or opaque visible).
-Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue, page entière ; « detail » pour les sélecteurs).
+**Ne pas abuser du blanc non plus** (choix de l'utilisateur : « le blanc, faut pas en abuser ») : dans le comparateur,
+**le prix des offres est en vert** (cartes `.cpx-px b`, liste `.cpx-l-p b.px`), **le code promo en or** (verre doré
+`.cpf-code`, jamais d'or plein) et **les notes moyennes en ambre** (`--c-amber` `#F0B44C` : anneau d'une note de 7,
+jauge « moyen » de la lecture Minotor) — vert pour le haut, rouge pour le bas. Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue, page entière ; « detail » pour les sélecteurs).
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
