@@ -757,7 +757,21 @@ au-dessus, mois en cours en or, meilleur mois encadré), un clic ouvre le mois d
 **Retirés, choix de l'utilisateur : la courbe du trésor et le « chemin des paliers »** (styles qui
 n'allaient pas avec le site — ne pas les remettre). Le cadran prend des identifiants de dégradés uniques
 (`VT_UID`) : celui du tableau de bord, caché plus haut dans la page, captait sinon les `url(#…)` et
-le segment d'or ne s'affichait pas. **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
+le segment d'or ne s'affichait pas. **Refait façon salle de contrôle** (choix de l'utilisateur) : le trésor est un **pupitre** `.vt-salle`
+(verre gris du site, sol en perspective, halo qui suit la souris `vtLier`, mot « Coffre » géant en contour) — à gauche **la porte
+du coffre** (`vtCadranHTML`, `.vt-cf2`, aussi sur l'accueil), à droite les 12 derniers mois en grand (vert, qui comptent,
+`.vt-tr-n`), ce mois-ci et l'écart, puis mois par mois **sans cadre** (barres vert plein, meilleur mois plus clair) ; en bas
+**six instruments en bande à filets** (moyenne, record — seul repère d'or : filet d'or en haut —, le dernier, rythme avec ses
+barres d'écart `.vt-ry`, pour 1 $ investi avec jauge et seuil `.vt-jg`, justifiés en jauge). **La porte** (« reste dans le style
+du site », choix de l'utilisateur — pas d'or massif ni de métal sombre) : les mois en **lingots vert plein** dont la hauteur suit
+le montant (`.vt-sg-v`, épaisseur en ligne, liseré clair `.vt-sg-h`), liseré moleté blanc qui tourne lentement, porte de verre
+sombre à filet blanc, huit verrous de verre qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, disque à combinaison qui
+tourne puis s'arrête (`.vt-cf-crans`, index doré), objectif en anneau vert ; le dégradé `…or` n'a qu'une teinte (test des
+identifiants propres à chaque cadran). **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
+vers la souris avec un projecteur, arrive en se retournant. **Les compartiments** : liseré du haut à la couleur de la firme,
+rang en filigrane (`.vt-cp-rg`), petite roue de porte qui tourne au survol (`.vt-cp-porte`), total en vert qui compte, barres
+pleines à la couleur de la firme, inclinaison et projecteur. **Les justificatifs** : la fente du coffre (`.vt-fente`, une
+feuille y glisse en boucle). **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
 (`VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`).
 **Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
 `vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais

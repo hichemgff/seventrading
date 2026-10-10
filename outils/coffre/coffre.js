@@ -13,12 +13,16 @@
    (accueil.js) : les mêmes que le trésor du tableau de bord. */
 
 var VT_TIPS=[];
+var VT_IC2={moy:'<path d="M4 18h16M4 12h16M4 6h16" opacity=".35"/><path d="M4 12h16"/>',etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  dernier:'<path d="M12 4v10M7.5 9.5L12 14l4.5-4.5"/><path d="M5 19h14"/>',horloge:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  roi:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>'};
 function vtTip(html){VT_TIPS.push(html);return ' data-vt="'+(VT_TIPS.length-1)+'"'}
 var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function vtIco(n){
+  if(VT_IC2[n])return '<svg viewBox="0 0 24 24" aria-hidden="true">'+VT_IC2[n]+'</svg>';
   var I={
     oeil:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     registre:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/>',
@@ -87,6 +91,7 @@ function vtRendre(data,docs){
   var D=vtDonnees(data);
   h.innerHTML=vtTresorHTML(D)+vtVitrineHTML(D,data)+vtFirmesHTML(D)+vtDocsHTML(D,docs||[]);
   vtBrancher(h);
+  vtLier(h);
   vtVignettes(docs||[]);
   // L'arrivée s'anime quand on vient sur la page (pas à chaque modification d'un document).
   var maintenant=Date.now();
@@ -126,25 +131,34 @@ function vtTresorHTML(D){
   var roi=D.deps>0?tot/D.deps:0;
   var frais=D.firmes.reduce(function(s,o){return s+o.frais},0);
   var just=pays.filter(function(p){return p.doc}).length;
-  var tuile=function(cls,dt,dd,sub,tip){return '<div class="vt-k'+(cls?' '+cls:'')+'"'+(tip?vtTip(tip):'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+'</div>'};
+  var tuile=function(cls,ic,dt,dd,sub,tip,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre'+(tip?vtTip(tip):'')+'><dt><span class="vt-k-i">'+vtIco(ic)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
+  var roiMx=Math.max(2,roi*1.15), ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
   var chiffres='<dl class="vt-ks">'
-    +tuile('','12 derniers mois',a2M(an),a2Plur(mois.reduce(function(s,k){return s+parMois[k].n},0),'payout'))
-    +tuile('','Ce mois-ci',a2M(ceMois),avant||ceMois?(ceMois>=avant?'<i class="up">▲ '+a2M(ceMois-avant)+'</i>':'<i class="dn">▼ '+a2M(avant-ceMois)+'</i>')+' vs mois dernier':'rien encore ce mois')
-    +tuile('','Moyenne',a2M(tot/pays.length),'par payout')
-    +tuile('rec','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
-    +tuile('','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout')
-    +tuile('roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
-      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'')
-    +tuile('preuve','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
-      'Un payout est justifié quand un document du coffre lui est relié, ou qu’un certificat de la même prop firm porte le même montant.')
+    +tuile('','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
+    +tuile('rec','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
+    +tuile('','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',
+      ecL.length?'<span class="vt-ry" aria-hidden="true">'+ecL.map(function(e,q){return '<i style="--h:'+Math.max(10,e/ecMx*100).toFixed(0)+'%;--q:'+q+'"></i>'}).join('')+'</span>':'')
+    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
+      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',
+      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
+    +tuile('preuve','sceau','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
+      'Un payout est justifié quand un document du coffre lui est relié, ou qu’un certificat de la même prop firm porte le même montant.',
+      '<span class="vt-jg j" aria-hidden="true"><i style="--l:'+(pays.length?just/pays.length*100:0).toFixed(1)+'%"></i></span>')
     +'</dl>';
 
-  // ── Mois par mois ──
+  // ── Le haut du pupitre : les 12 mois en grand, ce mois-ci, mois par mois ──
+  var dlt=ceMois-avant;
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+    +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
+    +'<span class="vt-tr-s">'+a2Plur(mois.reduce(function(s,k){return s+parMois[k].n},0),'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
+      +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
   var courbe=vtMoisHTML(pays,auj);
 
-  return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+chiffres+courbe+'</div></div></section>';
+  return '<section class="vt-s vt-tresor vt-salle" data-carre>'
+    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'+tete
+    +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+grand+courbe+'</div></div>'+chiffres+'</section>';
 }
 /* Le cadran du coffre, partagé avec le tableau de bord (tipFn = vtTip ou a2Tip). */
 function vtCadranHTML(D,tipFn){
@@ -157,45 +171,54 @@ function vtCadranHTML(D,tipFn){
   // ── Le cadran : une porte de coffre vivante ──
   // Douze segments d'or (un par mois, plus clairs quand le mois a rapporté), une bague de
   // crans qui tourne lentement, un reflet qui fait le tour, l'objectif en anneau, le total au cœur.
-  var C=180, deg=Math.PI/180, RS=140, LS=20, RT=116, RB=103;
-  // Des identifiants propres à ce cadran : le tableau de bord en dessine un autre, caché, plus haut dans la page.
+  // La porte du coffre : les mois en lingots d'or autour (la hauteur suit le montant), un liseré moleté, la porte
+  // métallique et ses huit verrous, le disque à combinaison qui tourne avant de s'arrêter, l'objectif en anneau.
+  var C=180, deg=Math.PI/180, RB0=121, HB=33, RP=112, RB=84;
   var U='vtc'+(window.VT_UID=(window.VT_UID||0)+1), ref=function(n){return 'url(#'+U+n+')'};
   var pt=function(r,a){return [(C+r*Math.sin(a*deg)).toFixed(2),(C-r*Math.cos(a*deg)).toFixed(2)]};
   var arc=function(r,a0,a1){var p0=pt(r,a0),p1=pt(r,a1);return 'M'+p0[0]+' '+p0[1]+' A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+p1[0]+' '+p1[1]};
   var segs=mois.map(function(k,i){
-    var a0=i*30+2, a1=i*30+28, o=parMois[k], y=+k.slice(0,4), mm=+k.slice(5,7)-1, ratio=o.s/maxM;
-    var lab=pt(RS+LS/2+22,i*30+15);
+    var a0=i*30+3, a1=i*30+27, o=parMois[k], y=+k.slice(0,4), mm=+k.slice(5,7)-1, ratio=o.s/maxM;
+    var h=o.s>0?8+ratio*(HB-8):0, rm=RB0+h/2;
+    var lab=pt(170,i*30+15);
     var cls=(o.s>0?' plein':'')+(k===fin?' auj':'')+(k===topK&&o.s>0?' top':'');
     var tip=tipFn('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===topK&&o.s>0?'<em>Ton meilleur mois</em>':''));
-    return '<g class="vt-sg'+cls+'"'+tip+' style="--i:'+i+';--o:'+(o.s>0?(.42+.58*ratio).toFixed(2):0)+'">'
-      +'<path d="'+arc(RS,a0,a1)+'" class="vt-sg-f"/>'
-      +(o.s>0?'<path d="'+arc(RS,a0,a1)+'" class="vt-sg-v" stroke="'+ref('or')+'" pathLength="1"/>':'')
-      +'<path d="'+arc(RS,a0-2,a1+2)+'" class="vt-sg-z"/>'
+    return '<g class="vt-sg'+cls+'"'+tip+' style="--i:'+i+';--o:'+(o.s>0?(.6+.4*ratio).toFixed(2):0)+'">'
+      +'<path d="'+arc(RB0+2,a0,a1)+'" class="vt-sg-f"/>'
+      +(o.s>0?'<path d="'+arc(rm,a0,a1)+'" class="vt-sg-v" stroke="'+ref('or')+'" style="stroke-width:'+h.toFixed(1)+'px" pathLength="1"/>'
+        +'<path d="'+arc(RB0+h-1,a0+.5,a1-.5)+'" class="vt-sg-h" style="--i:'+i+'"/>':'')
+      +'<path d="'+arc(RB0+HB/2,a0-3,a1+3)+'" class="vt-sg-z"/>'
       +'<text x="'+lab[0]+'" y="'+lab[1]+'" class="vt-sg-l">'+A2_MOIS[mm].replace('.','').slice(0,4)+'</text></g>';
   }).join('');
-  var crans='';
-  for(var t=0;t<72;t++){var a=t*5, lg=t%6===0?8:3.5, p1=pt(RT,a), p2=pt(RT-lg,a);
-    crans+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'"'+(t%6===0?' class="g"':'')+'/>'}
+  var mol='';for(var t=0;t<120;t++){var a=t*3,q1=pt(RB0+HB+6,a),q2=pt(RB0+HB+(t%10===0?11:8.5),a);mol+='<line x1="'+q1[0]+'" y1="'+q1[1]+'" x2="'+q2[0]+'" y2="'+q2[1]+'"'+(t%10===0?' class="g"':'')+'/>'}
+  var verrous='';for(var v=0;v<8;v++)verrous+='<g transform="rotate('+(v*45+22.5)+' '+C+' '+C+')"><rect x="'+(C-5)+'" y="'+(C-RP-6)+'" width="10" height="16" rx="3" class="vt-cf-vb" style="--v:'+v+'"/></g>';
+  var comb='';for(var c=0;c<100;c++){var aa=c*3.6,l1=pt(RB+12,aa),l2=pt(RB+12-(c%10===0?7:c%5===0?5:3),aa);comb+='<line x1="'+l1[0]+'" y1="'+l1[1]+'" x2="'+l2[0]+'" y2="'+l2[1]+'"'+(c%10===0?' class="g"':'')+'/>'}
+  var crans=comb;
   var but=Number(D.HM.payout)||0, pct=but>0?Math.min(1,tot/but):0;
-  var iAuj=11, marque=pt(RS+LS/2+4,iAuj*30+15), marque2=pt(RS-LS/2-4,iAuj*30+15);
-  var cadran='<div class="vt-cf" data-carre>'
+  var iAuj=11, marque=pt(RB0+HB+16,iAuj*30+15);
+  var cadran='<div class="vt-cf vt-cf2" data-carre>'
     +'<svg viewBox="0 0 360 360" class="vt-cf-svg" aria-label="Payouts des 12 derniers mois">'
       +'<defs>'
-        +'<radialGradient id="'+U+'fond" cx="50%" cy="36%" r="62%"><stop offset="0" stop-color="#2e2615"/><stop offset=".6" stop-color="#15120c"/><stop offset="1" stop-color="#0a0907"/></radialGradient>'
-        +'<linearGradient id="'+U+'or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E7C25A"/><stop offset="1" stop-color="#9C7419"/></linearGradient>'
-        +'<linearGradient id="'+U+'bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".5" stop-color="#7d5f18"/><stop offset="1" stop-color="#E7C25A"/></linearGradient>'
-        +'<linearGradient id="'+U+'reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        +'<filter id="'+U+'lueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>'
+        // Couleurs pleines (choix de l'utilisateur) : le « dégradé » des lingots n'a qu'une teinte.
+        +'<linearGradient id="'+U+'or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2FCB6E"/><stop offset="1" stop-color="#2FCB6E"/></linearGradient>'
+        +'<linearGradient id="'+U+'reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
       +'</defs>'
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RS+LS/2+6)+'" class="vt-cf-bague"/>'
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RS-LS/2-6)+'" class="vt-cf-bague in"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB0+HB+3)+'" class="vt-cf-bague"/>'
+      +'<g class="vt-cf-mol">'+mol+'</g>'
       +'<g class="vt-sgs">'+segs+'</g>'
-      +'<g class="vt-cf-tour"><path d="'+arc(RS,-24,24)+'" class="vt-cf-reflet" stroke="'+ref('reflet')+'"/></g>'
-      +'<polygon points="'+marque[0]+','+marque[1]+' '+pt(RS+LS/2+12,iAuj*30+11).join(',')+' '+pt(RS+LS/2+12,iAuj*30+19).join(',')+'" class="vt-cf-auj"/>'
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RT+4)+'" fill="'+ref('fond')+'" stroke="'+ref('bord')+'" stroke-width="2.2"/>'
+      +'<g class="vt-cf-tour"><path d="'+arc(RB0+HB/2,-22,22)+'" class="vt-cf-reflet" stroke="'+ref('reflet')+'"/></g>'
+      +'<polygon points="'+marque[0]+','+marque[1]+' '+pt(RB0+HB+24,iAuj*30+11.5).join(',')+' '+pt(RB0+HB+24,iAuj*30+18.5).join(',')+'" class="vt-cf-auj"/>'
+      // la porte
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RP+5)+'" class="vt-cf-ombre"/>'
+      +'<g class="vt-cf-verrous">'+verrous+'</g>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+RP+'" class="vt-cf-porte"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RP-7)+'" class="vt-cf-bague in"/>'
+      +'<g class="vt-cf-rivets">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(r){var q=pt(RP-14,r*30);return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.8"/>'}).join('')+'</g>'
+      +'<g class="vt-cf-brosse">'+[96,90,84,78,72,66,60,54,48,42,36,30].map(function(r){return '<circle cx="'+C+'" cy="'+C+'" r="'+(r+8)+'"/>'}).join('')+'</g>'
       +'<g class="vt-cf-crans">'+crans+'</g>'
+      +'<path d="M'+(C-4)+' '+(C-RB-21)+'L'+C+' '+(C-RB-14)+'L'+(C+4)+' '+(C-RB-21)+'Z" class="vt-cf-index"/>'
       +(but>0?'<circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-f"/><circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-v" pathLength="100" style="--p:'+(pct*100).toFixed(2)+'" transform="rotate(-90 '+C+' '+C+')"/>':'')
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB-10)+'" class="vt-cf-coeur"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB-6)+'" class="vt-cf-coeur"/>'
     +'</svg>'
     +'<div class="vt-cf-c"><em>Le coffre</em><b class="vt-compte" data-v="'+tot.toFixed(2)+'">'+a2M(tot)+'</b><span>'+a2Plur(pays.length,'payout')+' encaissé'+(pays.length>1?'s':'')+'</span>'
       +(but>0?'<button type="button" class="a2-cf-but" onclick="a2Objectif()" data-tip="Changer l’objectif de payout">'+Math.round(pct*100)+' % de '+a2K(but)+'</button>'
@@ -281,10 +304,12 @@ function vtFirmesHTML(D){
     var part=D.tot?Math.round(o.s/D.tot*100):0;
     var ring=o.n?o.just/o.n:0;
     var k=function(dt,dd,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd></div>'};
-    return '<article class="vt-cp" style="--fc:'+coul+';--d:'+(i*60)+'ms">'
+    return '<article class="vt-cp" style="--fc:'+coul+';--d:'+(i*60)+'ms;--r:'+i+'">'
+      +'<span class="vt-cp-rg" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'
+      +'<svg class="vt-cp-porte" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="9"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M8.7 31.3l4.2-4.2M27.1 12.9l4.2-4.2"/></svg>'
       +'<div class="vt-cp-plaque"><span>Compartiment n° '+String(i+1).padStart(2,'0')+'</span><em'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' %</em></div>'
       +'<div class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')+'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></div>'
-      +'<div class="vt-cp-tot"><b>'+a2M(o.s)+'</b><span>encaissés</span></div>'
+      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span></div>'
       +'<div class="vt-cp-bar" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
       +'<dl class="vt-cp-k">'
         +k('Record',a2M(rec.v))
@@ -308,7 +333,7 @@ function vtDocsHTML(D,docs){
   var total=docs.filter(function(d){return d.doc!=='facture'}).reduce(function(s,d){return s+(Number(d.amount)||0)},0);
   var bytes=docs.reduce(function(s,d){return s+(d.size||0)},0);
   var ajout='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-depot-i">'+vtIco('depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
+    +'<span class="vt-fente" aria-hidden="true"><i></i><u></u></span><span class="vt-depot-i">'+vtIco('depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
   var groupes={}, ordre=[];
   docs.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
   var cartes=function(l){return l.map(function(d){
@@ -407,6 +432,19 @@ async function vtOuvrir(id){
   requestAnimationFrame(function(){ov.classList.add('on');var x=ov.querySelector('.vt-vue-x');if(x)x.focus()});
 }
 
+/* Le pupitre suit la souris ; compartiments et certificats s'inclinent vers elle, avec un projecteur. */
+function vtLier(h){
+  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  var t=h.querySelector('.vt-salle');
+  if(t)t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
+  h.querySelectorAll('.vt-cp,.vt-vits .vt-ce').forEach(function(c){
+    var f=c.classList.contains('vt-cp')?[7,9]:[10,14];
+    c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+      c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
+      c.style.setProperty('--rx',((.5-py)*f[0]).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*f[1]).toFixed(2)+'deg')};
+    c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+  });
+}
 /* Les montants du cœur du coffre montent de 0 à leur valeur. */
 function vtCompter(h){
   var calme=document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);

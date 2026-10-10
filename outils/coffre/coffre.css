@@ -399,3 +399,177 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 #vt-host.vt-entree .vt-mb-g i{animation:vtPousse .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 45ms + 200ms)}
 @keyframes vtPousse{from{transform:scaleY(0)}}
 @container (max-width:520px){.vt-mb-v{font-size:9.5px}.vt-mb-l{font-size:11px}.vt-mois-r{gap:2px}}
+
+/* ══════ Refonte « salle de contrôle » (choix de l'utilisateur : « on peut faire beaucoup mieux ») — même verre
+   gris que le reste du site, couleurs pleines (jamais de dégradé sur le vert ou le rouge). ══════ */
+#vt-host{--vv:#2FCB6E;--vv-l:#4BE08A;--vr:#F2555A;--vr-l:#FF8A8E}
+html.v2 #vt-host .vt-s{background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
+#vt-host .vt-h h2{font-size:19px;letter-spacing:-.015em}
+/* ── le pupitre du trésor ── */
+#vt-host .vt-salle{--t:75,224,138;overflow:hidden;isolation:isolate;padding:26px 28px 0}
+#vt-host .vt-salle>*:not(.vt-s-fond):not(.vt-s-mot){position:relative;z-index:1}
+.vt-s-fond{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.vt-s-fond .sol{position:absolute;left:-30%;right:-30%;top:18%;height:62%;transform:perspective(460px) rotateX(62deg);transform-origin:50% 100%;
+  background-image:linear-gradient(rgba(var(--t),.18) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--t),.18) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 85%);mask-image:linear-gradient(0deg,#000 5%,transparent 85%);opacity:.45;animation:vt-sol 6s linear infinite}
+@keyframes vt-sol{to{background-position:0 48px,0 0}}
+.vt-s-fond .halo{position:absolute;width:640px;height:640px;left:calc(var(--mx,.2)*100% - 320px);top:calc(var(--my,.35)*100% - 320px);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.06),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
+.vt-s-fond .rayon{position:absolute;top:-40%;bottom:-40%;width:20%;left:-30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:vt-rayon 8s ease-in-out infinite}
+@keyframes vt-rayon{0%,55%{left:-30%}100%{left:130%}}
+#vt-host .vt-salle>.vt-s-mot{position:absolute;z-index:0;right:2%;top:40%;transform:translate(calc((var(--mx,.5) - .5)*-34px),-50%);pointer-events:none;white-space:nowrap;
+  font-size:clamp(90px,12vw,200px);line-height:1;font-weight:800;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.065);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#vt-host .vt-salle .vt-tr-c{grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:34px;padding:4px 0 22px}
+#vt-host .vt-salle .vt-cf{filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.vt-tr-d{display:flex;flex-direction:column;gap:18px;min-width:0}
+.vt-tr-g{display:flex;flex-direction:column;gap:8px}
+.vt-tr-lab{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:rgba(237,237,237,.6);text-transform:uppercase}
+.vt-live{width:7px;height:7px;border-radius:50%;background:rgb(var(--t));animation:vt-live 2s ease-out infinite}
+@keyframes vt-live{0%{box-shadow:0 0 0 0 rgba(var(--t),.6)}80%,100%{box-shadow:0 0 0 9px rgba(var(--t),0)}}
+html.v2 #vt-host .vt-tr-n{font-size:clamp(44px,4.8vw,64px);line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--vv-l)!important;text-shadow:0 0 44px rgba(75,224,138,.38)}
+.vt-tr-s{font-size:13px;color:rgba(237,237,237,.62)}
+.vt-tr-s b{color:#fff;font-weight:600}.vt-tr-s small{font-size:11.5px;color:rgba(237,237,237,.45)}
+.vt-tr-s i{font-style:normal;font-weight:600}.vt-tr-s i.up{color:var(--vv-l)}.vt-tr-s i.dn{color:var(--vr-l)}
+/* mois par mois : sans cadre dans le pupitre, barres pleines */
+html.v2 #vt-host .vt-salle .vt-mois{background:none!important;border:0!important;box-shadow:none!important;padding:0}
+html.v2 #vt-host .vt-mb-g i{background:var(--vv)!important;box-shadow:none!important}
+html.v2 #vt-host .vt-mb.top .vt-mb-g i{background:var(--vv-l)!important;box-shadow:0 0 18px -2px rgba(75,224,138,.6)!important}
+html.v2 #vt-host .vt-mb.top{border-color:rgba(75,224,138,.35)!important;background:rgba(75,224,138,.06)!important}
+html.v2 #vt-host .vt-mb-v{color:rgba(237,237,237,.55)!important}
+#vt-host .vt-mb:hover .vt-mb-g i{filter:brightness(1.25)}
+/* les instruments : une bande à filets, sans cartes */
+#vt-host .vt-salle .vt-ks{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0 -28px;border-top:1px solid rgba(255,255,255,.07)}
+html.v2 #vt-host .vt-salle .vt-k{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 18px 16px;border-radius:0;background:none!important;border:0!important;box-shadow:-1px 0 0 rgba(255,255,255,.065);transition:background .3s}
+html.v2 #vt-host .vt-salle .vt-k:first-child{box-shadow:none}
+html.v2 #vt-host .vt-salle .vt-k:hover{background:rgba(255,255,255,.025)!important}
+#vt-host .vt-salle .vt-k dt{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(237,237,237,.5)}
+.vt-k-i{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vt-k-i svg{width:13px;height:13px;fill:none;stroke:#D9D9DE;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vt-host .vt-salle .vt-k dd{font-size:21px;margin:4px 0 0}
+#vt-host .vt-salle .vt-k dd b{font-weight:inherit}
+#vt-host .vt-salle .vt-k>span:not(.vt-jg):not(.vt-ry){font-size:11.5px;color:rgba(237,237,237,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #vt-host .vt-salle .vt-k.rec{box-shadow:-1px 0 0 rgba(255,255,255,.065),inset 0 2px 0 #E9C25A!important}
+html.v2 #vt-host .vt-salle .vt-k.rec dt{color:#E9D8A0!important}
+html.v2 #vt-host .vt-salle .vt-k.rec .vt-k-i{background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
+html.v2 #vt-host .vt-salle .vt-k.rec .vt-k-i svg{stroke:#E9C25A}
+html.v2 #vt-host .vt-salle .vt-k.roi.ok dd{color:var(--vv-l)!important}html.v2 #vt-host .vt-salle .vt-k.roi.ko dd{color:var(--vr-l)!important}
+.vt-jg{position:relative;display:block;height:7px;margin-top:auto;border-radius:999px;background:rgba(255,255,255,.07)}
+.vt-jg i{position:absolute;inset:0 auto 0 0;width:var(--l);border-radius:999px;background:var(--vv);transform-origin:left}
+.vt-k.roi.ko .vt-jg i{background:var(--vr)}
+.vt-jg u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff;border-radius:1px}
+.vt-ry{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto}
+.vt-ry i{flex:1;height:var(--h);min-height:3px;border-radius:2px;background:rgba(255,255,255,.35);transform-origin:bottom}
+/* ── la vitrine : un présentoir, les certificats se reflètent sur le verre ── */
+#vt-host .vt-vit-r{padding:14px 4px 64px;margin-bottom:-44px;perspective:1100px}
+#vt-host .vt-vits .vt-ce{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.14));
+  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+#vt-host .vt-vits .vt-ce:hover{--ty:-6px;box-shadow:0 24px 40px -20px rgba(0,0,0,.95),0 0 0 1px rgba(75,224,138,.45)}
+#vt-host .vt-vits .vt-ce::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.14),transparent 55%)}
+#vt-host .vt-vits .vt-ce:hover::after{opacity:1}
+/* ── les compartiments : un coffre par prop firm ── */
+html.v2 #vt-host .vt-cp{isolation:isolate;background-color:rgba(255,255,255,.025)!important;background-image:var(--lg-voile,none)!important;border:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:inset 0 2px 0 var(--fc),0 18px 36px -24px rgba(0,0,0,.95)!important;
+  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}
+html.v2 #vt-host .vt-cp::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.09),transparent 55%)}
+html.v2 #vt-host .vt-cp:hover{--ty:-4px;border-color:rgba(255,255,255,.2)!important}
+html.v2 #vt-host .vt-cp:hover::before{opacity:1}
+.vt-cp-rg{position:absolute;right:14px;top:88px;z-index:-1;font-size:64px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);pointer-events:none}
+.vt-cp-porte{position:absolute;top:44px;right:16px;width:34px;height:34px;fill:none;stroke:var(--fc);stroke-width:1.4;opacity:.55;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#vt-host .vt-cp:hover .vt-cp-porte{transform:rotate(180deg);opacity:1}
+html.v2 #vt-host .vt-cp-tot b{color:var(--vv-l)!important;font-size:30px}
+html.v2 #vt-host .vt-cp-bar i:not(.z){background:var(--fc)!important;box-shadow:none!important}
+/* ── les justificatifs : la fente du coffre ── */
+#vt-host .vt-depot{position:relative;overflow:hidden}
+.vt-fente{position:absolute;left:50%;top:22px;width:120px;margin-left:-60px;height:46px;pointer-events:none}
+.vt-fente u{position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:999px;background:rgba(0,0,0,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.1)}
+.vt-fente i{position:absolute;left:30px;right:30px;bottom:3px;height:34px;border-radius:4px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);animation:vt-glisse 2.6s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes vt-glisse{0%{transform:translateY(-12px);opacity:0}25%{opacity:1}70%{transform:translateY(30px);opacity:1}71%,100%{transform:translateY(30px);opacity:0}}
+#vt-host .vt-depot .vt-depot-i{margin-top:52px}
+#vt-host .vt-depot:hover .vt-fente i{animation-duration:1.4s}
+/* ── l'arrivée ── */
+#vt-host.vt-entree .vt-salle>.vt-s-mot{animation:vt-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
+@keyframes vt-mot{from{opacity:0;letter-spacing:.2em;filter:blur(6px)}to{opacity:1;filter:none}}
+#vt-host.vt-entree .vt-s-fond .sol{animation:vt-sol-in 1.1s cubic-bezier(.16,1,.3,1) both,vt-sol 6s linear 1.1s infinite}
+@keyframes vt-sol-in{from{opacity:0;transform:perspective(460px) rotateX(82deg)}to{opacity:.45}}
+#vt-host.vt-entree .vt-tr-g>*{animation:vt-entre .7s cubic-bezier(.16,1,.3,1) both}
+#vt-host.vt-entree .vt-tr-g>:nth-child(2){animation-delay:.08s}#vt-host.vt-entree .vt-tr-g>:nth-child(3){animation-delay:.16s}
+@keyframes vt-entre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#vt-host.vt-entree .vt-mb-g i{animation:vt-barre .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--i,0)*45ms);transform-origin:bottom}
+@keyframes vt-barre{from{transform:scaleY(0)}to{transform:none}}
+#vt-host.vt-entree .vt-salle .vt-k{animation:vt-entre .6s cubic-bezier(.16,1,.3,1) both}
+#vt-host.vt-entree .vt-salle .vt-k:nth-child(2){animation-delay:.06s}#vt-host.vt-entree .vt-salle .vt-k:nth-child(3){animation-delay:.12s}#vt-host.vt-entree .vt-salle .vt-k:nth-child(4){animation-delay:.18s}
+#vt-host.vt-entree .vt-salle .vt-k:nth-child(5){animation-delay:.24s}#vt-host.vt-entree .vt-salle .vt-k:nth-child(6){animation-delay:.3s}
+#vt-host.vt-entree .vt-jg i{animation:vt-jx 1s cubic-bezier(.16,1,.3,1) .7s both}
+@keyframes vt-jx{from{transform:scaleX(0)}to{transform:none}}
+#vt-host.vt-entree .vt-ry i{animation:vt-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.7s + var(--q,0)*40ms)}
+#vt-host.vt-entree .vt-vits .vt-ce{animation:vt-carte .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--d,0ms))}
+@keyframes vt-carte{from{opacity:0;transform:perspective(900px) translateY(26px) rotateY(-55deg) scale(.92)}to{opacity:1;transform:perspective(900px)}}
+#vt-host.vt-entree .vt-cp{animation:vt-coffre .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.45s + var(--r,0)*80ms)}
+@keyframes vt-coffre{from{opacity:0;transform:perspective(900px) translateY(24px) rotateX(-28deg) scale(.95)}to{opacity:1;transform:perspective(900px)}}
+#vt-host.vt-entree .vt-cp-porte{animation:vt-tourne 1.4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.6s + var(--r,0)*80ms)}
+@keyframes vt-tourne{from{transform:rotate(-270deg);opacity:0}to{transform:none;opacity:.55}}
+#vt-host.vt-entree .vt-cp-bar i{animation:vt-barre .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.75s + var(--r,0)*80ms);transform-origin:bottom}
+@media (max-width:1180px){#vt-host .vt-salle .vt-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.v2 #vt-host .vt-salle .vt-k:nth-child(4){box-shadow:none}
+  html.v2 #vt-host .vt-salle .vt-k:nth-child(n+4){border-top:1px solid rgba(255,255,255,.065)!important}}
+@media (max-width:900px){#vt-host .vt-salle .vt-tr-c{grid-template-columns:1fr;gap:20px}}
+@media (max-width:640px){
+  #vt-host .vt-salle{padding:18px 14px 0}
+  #vt-host .vt-salle .vt-ks{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -14px}
+  html.v2 #vt-host .vt-salle .vt-k{padding:13px 13px}
+  html.v2 #vt-host .vt-salle .vt-k:nth-child(odd){box-shadow:none}
+  html.v2 #vt-host .vt-salle .vt-k:nth-child(n+3){border-top:1px solid rgba(255,255,255,.065)!important}
+  html.v2 #vt-host .vt-salle .vt-k.rec{box-shadow:inset 0 2px 0 #E9C25A!important}
+  #vt-host .vt-salle .vt-k dd{font-size:18px}
+  #vt-host .vt-salle>.vt-s-mot{font-size:70px;top:auto;bottom:40%;transform:none}
+  html.v2 #vt-host .vt-tr-n{font-size:40px}
+  #vt-host .vt-vits .vt-ce{-webkit-box-reflect:unset}
+  #vt-host .vt-vit-r{padding-bottom:14px;margin-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){#vt-host *,#vt-host *::before,#vt-host *::after{animation:none!important}}
+html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host *::after{animation:none!important}
+
+/* ══════ La porte du coffre (vtCadranHTML, partagée avec le tableau de bord) — dans le style du site :
+   verre gris, filets blancs fins, mois en vert plein (des gains), une seule touche d'or (le mois en cours). ══════ */
+.vt-cf2::before{inset:20%;background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)!important;filter:blur(30px)}
+#vt-host .vt-salle .vt-cf2{filter:none}
+.vt-cf2 .vt-cf-bague{stroke:rgba(255,255,255,.1);stroke-width:1}
+.vt-cf2 .vt-cf-bague.in{stroke:rgba(255,255,255,.1);stroke-dasharray:none}
+.vt-cf2 .vt-sg-f{stroke:rgba(255,255,255,.07);stroke-width:4}
+.vt-cf2 .vt-sg-v{opacity:var(--o);stroke-linecap:butt;filter:none}
+.vt-cf2 .vt-sg-h{fill:none;stroke:#B5F7CF;stroke-width:1.2;opacity:.7}
+.vt-cf2 .vt-sg-z{stroke-width:44}
+.vt-cf2 .vt-sg.top .vt-sg-v{opacity:1;filter:drop-shadow(0 0 9px rgba(75,224,138,.6))}
+.vt-cf2 .vt-sg:hover .vt-sg-v{opacity:1;filter:drop-shadow(0 0 10px rgba(75,224,138,.7)) brightness(1.15)}
+.vt-cf2 .vt-sg-l{fill:rgba(237,237,237,.38);font-size:10px}
+.vt-cf2 .vt-sg.plein .vt-sg-l{fill:rgba(237,237,237,.7)}
+.vt-cf2 .vt-sg.auj .vt-sg-l{fill:#F1DB94;font-weight:650}
+.vt-cf2 .vt-sg:hover .vt-sg-l{fill:#fff}
+.vt-cf2 .vt-cf-auj{fill:#E9C25A;filter:none}
+.vt-cf2 .vt-cf-mol{transform-origin:180px 180px;animation:vtTourne 160s linear infinite reverse}
+.vt-cf2 .vt-cf-mol line{stroke:rgba(255,255,255,.12);stroke-width:1;stroke-linecap:round}
+.vt-cf2 .vt-cf-mol line.g{stroke:rgba(255,255,255,.32);stroke-width:1.3}
+.vt-cf2 .vt-cf-reflet{stroke-width:34;opacity:.12}
+.vt-cf-ombre{fill:none;stroke:rgba(0,0,0,.45);stroke-width:12;filter:blur(6px)}
+.vt-cf-porte{fill:rgba(28,28,32,.88);stroke:rgba(255,255,255,.16);stroke-width:1.2}
+.vt-cf-vb{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.26);stroke-width:.8}
+.vt-cf-rivets circle{fill:rgba(255,255,255,.22)}
+.vt-cf-brosse circle{fill:none;stroke:rgba(255,255,255,.022);stroke-width:1}
+.vt-cf2 .vt-cf-crans line{stroke:rgba(255,255,255,.2);stroke-width:1}
+.vt-cf2 .vt-cf-crans line.g{stroke:rgba(255,255,255,.55);stroke-width:1.4}
+.vt-cf-index{fill:#E9C25A}
+.vt-cf2 .vt-cf-ob-f{stroke:rgba(255,255,255,.07)}
+.vt-cf2 .vt-cf-ob-v{stroke:#4BE08A;filter:none}
+.vt-cf2 .vt-cf-coeur{fill:rgba(12,12,14,.6);stroke:rgba(255,255,255,.08);stroke-width:1}
+.vt-cf2 .vt-cf-c{width:40%}
+html.v2 :is(#acc2,#vt-host) .vt-cf2 .vt-cf-c em{color:rgba(237,237,237,.5)!important}
+/* l'arrivée : les lingots montent, le disque tourne puis s'arrête, les verrous se ferment */
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-sg-h{animation:vtApparait .4s both;animation-delay:calc(var(--i) * 70ms + 900ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-cf-crans{animation:vt-comb 2.2s cubic-bezier(.2,.8,.2,1) both,vtTourne 90s linear 2.2s infinite}
+@keyframes vt-comb{0%{transform:rotate(-540deg)}70%{transform:rotate(14deg)}100%{transform:rotate(0)}}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-vb{animation:vt-verrou .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.5s + var(--v) * 70ms)}
+@keyframes vt-verrou{from{transform:translateY(-10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.vt-cf2 *{animation:none!important}}
+html.v2-calme .vt-cf2 *{animation:none!important}

@@ -1,0 +1,10 @@
+import {ouvrir,empireGros,S} from './base.mjs';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),suf=process.argv[4]||'';
+const {p,errs,fin}=await ouvrir(8891+W%7,W,H,false);
+await empireGros(p);
+await p.evaluate(()=>{window.fbFns=null;switchView('payout')});await p.waitForTimeout(350);
+await p.screenshot({path:S+'shots/vt-a'+suf+'-'+W+'.png'});
+await p.waitForTimeout(2600);
+await p.evaluate(()=>document.querySelectorAll('.jd-rv').forEach(e=>e.classList.add('jd-vu','vu')));
+await p.screenshot({path:S+'shots/vt'+suf+'-'+W+'.png',fullPage:true});
+console.log(W,errs.length?errs.slice(0,3):'NO ERRORS');await fin();
