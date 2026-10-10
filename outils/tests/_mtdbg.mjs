@@ -234,7 +234,7 @@ if(!mobile){
   // Échap pendant un geste : tout revient
   const L3=await plan(),t2=await titre('niveaux');
   await p.mouse.move(t2.x,t2.y);await p.mouse.down();for(let i=1;i<=6;i++)await p.mouse.move(t2.x+500*i/6,t2.y+40*i/6);
-  console.log('DBG',JSON.stringify(t2),await p.evaluate(()=>JSON.stringify({prise:!!MT.prise,glisse:!!MT.glisse,el:(document.elementFromPoint(1,1)||{}).className})),await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&(e.className+' / '+(e.closest('[id]')||{}).id)},[t2.x,t2.y]));
+  console.log('PLAN',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b')].map(b=>b.dataset.b+':'+b.style.top+':'+b.offsetHeight))),await p.evaluate(()=>document.getElementById('mt').scrollTop),JSON.stringify(t2));
   await p.keyboard.press('Escape');await p.mouse.up();await p.waitForTimeout(450);
   const L4=await plan();
   ok(L4.niveaux.x===L3.niveaux.x&&L4.niveaux.y===L3.niveaux.y&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap pendant un geste : le bloc revient, la salle reste ouverte');
