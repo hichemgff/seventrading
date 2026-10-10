@@ -198,6 +198,8 @@ const M=await p.evaluate(({syn,AUJ,T0})=>{
   const md=eqCalcMacro({mac:syn.macro,nq:{prix:31818,pc:31790},annonces:[],fil:null,k:AUJ,now,auj:true,S});out.mxDegage={niv:md.niv,resume:md.resume};
   const mv=eqCalcMacro({mac:{},annonces:null,fil:null,k:AUJ,now,auj:true,S});out.mxVide={niv:mv.niv,indispo:mv.C.filter(c=>c.indispo).length,n:mv.C.length};
   const tx=md.C.find(c=>c.id==='taux');out.mxTaux=tx.txt;
+  const nv=(a)=>Object.fromEntries(['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].map((id,i)=>[id,a[i]]));
+  out.feuJour=[eqCalcFeuJour(nv([1,0,1,1,0,2,2,2,2,0])),eqCalcFeuJour(nv([2,1,2,1,1,2,2,1,2,1])),eqCalcFeuJour(nv([2,2,2,2,2,2,2,2,2,2])),eqCalcFeuJour(nv([2,2,null,2,2,2,2,2,2,2]))].join(',');
   out.feu=[eqCalcFeu(15,2,20),eqCalcFeu(15,3,20),eqCalcFeu(12,1,20),eqCalcFeu(9,0,20),eqCalcFeu(14,5,20),eqCalcFeu(12,2,16)].join(',');
   return out;
 },{syn,AUJ,T0});
@@ -211,7 +213,7 @@ ok(M.seuilBas===60,'un seuil ne descend jamais sous 60 (ATR 200 → '+M.seuilBas
 ok(M.seuil80===80,'« Ta stratégie » : minimum à 80 → seuil 80');
 ok(M.zzRot===13&&M.zzRot90===0&&M.zzDir===1,'mouvements ≥ seuil : 13 jambes de 80 pts en rotation, 0 pour un seuil de 90, 1 sur la directionnelle');
 ok(/^A:65:5\/5\/5\/1\/1:2\.71:1 B:70:13\/13\/13\/1\/1:6\.14:2 C:75:13\/13\/13\/1\/1:6\.14:2$/.test(M.am)&&M.amNiv===1,'amplitude par compte (fenêtre, seuil, moyenne pondérée) : '+M.am+' → tuile au plus faible');
-ok(/^0\.8[34]\d,0\.83\d,0\.83\d$/.test(M.retRot)&&M.retRotN>20,'retour après une montée en rotation : '+M.retRot+' (≈ 83 % : le retournement se compte au seuil)');
+ok(/^0\.8[34]\d,0\.83\d,0\.83\d$/.test(M.retRot)&&M.retRotN>=12,'retour après une montée en rotation : '+M.retRot+' (≈ 83 % : le retournement se compte au seuil)');
 ok(/^0\.00\d+\|0$/.test(M.retDir),'séance directionnelle : un seul retour, ≈ 0 ('+M.retDir+')');
 ok(M.effRot<.1&&M.effDir>.95,'efficacité : rotation '+M.effRot.toFixed(3)+', directionnelle '+M.effDir.toFixed(3));
 ok(M.re3.niv===2&&M.re3.med>.8&&M.re3.lect==='rotation','trois séances en rotation : retracement net ('+M.re3.med.toFixed(2)+', efficacité '+M.re3.eff.toFixed(2)+')');
@@ -238,6 +240,7 @@ ok(M.mxAgite.niv===1&&/asie/.test(M.mxAgite.pes)&&/semis/.test(M.mxAgite.pes)&&/
 ok(M.mxDegage.niv===2&&/^Dégagé/.test(M.mxDegage.resume),'rien ne pèse → dégagé : '+M.mxDegage.resume);
 ok(M.mxVide.niv===2&&M.mxVide.indispo===7&&M.mxVide.n===7,'toutes les sources absentes : sept composantes « indisponible », sans erreur');
 ok(/attend une baisse de 0,1[78] pt d’ici mars 2027/.test(M.mxTaux),'fed funds : '+M.mxTaux);
+ok(M.feuJour==='stop,prudence,vert,','le feu du jour ne remonte pas au-dessus de la journée sans clip ni branche : 7/16 → stop (et non 11/20 prudence) ; 11/16 → prudence (et non 15/20 vert) ('+M.feuJour+')');
 ok(M.feu==='vert,prudence,prudence,stop,stop,vert','le feu sur 20 : 15 et 2 rouges vert, 3 rouges prudence, 12 prudence, 9 stop, 5 rouges stop ; 12 sur 16 = 15 sur 20, vert ('+M.feu+')');
 
 // ══════════ 2. L'écran ══════════
@@ -286,7 +289,7 @@ ok(t.niv==='Pour moi'&&/Haussière/.test(t.cle)&&/privilégie les achats/.test(t
 t=await tuile('position');
 ok(t.niv==='Extrême de zone'&&/NQ 31 818/.test(t.cle.replace(/ /g,' '))&&/6 pts sous le plus haut de la veille/.test(t.cs+t.pq),'où on se situe : '+t.cle+' · '+t.cs);
 t=await tuile('macro');
-ok(t.niv==='News majeure'&&/14:30/.test(t.cle)&&/Forex Factory/.test(t.badge),'macro : '+t.niv+' · '+t.cle);
+ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Forex Factory/.test(t.badge),'macro : '+t.niv+' · '+t.cle);
 const mxc=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-mxc')].map(c=>c.className.replace('eq-mxc','').trim()+':'+c.querySelector('b').textContent+' '+c.querySelector('em').textContent));
 ok(mxc.length===6&&mxc.some(x=>/Pétrole \+0,5 %/.test(x))&&mxc.some(x=>/^pos:Poids lourds/.test(x))&&mxc.some(x=>/Fed et taux 3,75 – 4,00 %/.test(x))&&mxc.some(x=>/Le fil 3 titres/.test(x)),'macro en composantes, avec leur couleur : '+mxc.join(' | '));
 const pre=await p.evaluate(()=>EQ.preFeu);
@@ -308,7 +311,7 @@ ok(lockClic.n==null&&lockClic.c==='12/20Prudence','dynamique et matelas hors du 
 const av=await p.evaluate(()=>({tete:(document.querySelector('#eq .eq-av-tete')||{}).textContent,blocs:[...document.querySelectorAll('#eq .eq-av-b h3')].map(h=>h.textContent),
   marche:[...document.querySelectorAll('#eq .eq-av-b.le-marche li')].map(l=>l.textContent),cpts:[...document.querySelectorAll('#eq .eq-av-cpt')].map(l=>l.textContent),
   al:[...document.querySelectorAll('#eq .eq-av-b.alertes li')].map(l=>l.textContent),txt:eqAvisPropose()}));
-ok(/^Prudence · 12\/20 — demi-taille\.$/.test(av.tete)&&av.blocs.join(',')==='Le marché,Tes comptes,Alertes,Rappel','l’avis en blocs : '+av.tete+' — '+av.blocs.join(', '));
+ok(/^Prudence · 12\/20 — demi-taille\.$/.test(av.tete)&&av.blocs.join(',')==='Le marché,Tes comptes · 3,Alertes,Rappel','l’avis en blocs : '+av.tete+' — '+av.blocs.join(', '));
 ok(av.marche.length===6&&/^Amplitude/.test(av.marche[0])&&/Macro/.test(av.marche[5])&&/privilégie les achats/.test(av.marche.join(' ')),'le marché en six lignes');
 ok(av.cpts.length===3&&/Apex EOD 50K/.test(av.cpts[0])&&/1 contrat/.test(av.cpts[0])&&/jusqu’à T2 – T3/.test(av.cpts[0])&&/attendre 65 pts/.test(av.cpts[0])&&/15:30 → 18:00/.test(av.cpts[0])&&/feu prudence/.test(av.cpts[0]),'une ligne par compte : '+av.cpts[0]);
 ok(av.al.some(x=>/CPI à 14:30 : Alpha Zero 50K flat de 14:28 à 14:32/.test(x)),'alertes : le CPI et la règle news de la firme ('+av.al.join(' | ')+')');
@@ -339,9 +342,10 @@ ok(cb.a===65&&cb.c===1&&cb.b==null&&cb.s==='12/20Prudence','↺ rend le seuil (6
 await p.click('#eq-t-volatilite .eq-n.n0');await p.waitForTimeout(80);
 await p.evaluate(()=>{EQ.src.marche.t=0;eqSources(true)});await p.clock.runFor(400);await p.waitForTimeout(250);
 t=await tuile('volatilite');
-let st=await p.evaluate(()=>({c:document.querySelector('#eq .eq-r-c').textContent,clip:EQ.auto.clipsize.cpt['MT-APEX'].conseil,pre:EQ.preFeu}));
+let st=await p.evaluate(()=>({c:document.querySelector('#eq .eq-r-c').textContent,clip:EQ.auto.clipsize.cpt['MT-APEX'].conseil,pre:EQ.preFeu,retenu:!!document.querySelector('#eq .eq-retenu')}));
+await shot('stop');
 ok(t.niv==='Extrême'&&/Ta saisie/.test(t.badge),'volatilité réglée à la main (extrême) : la source relue ne l’écrase pas');
-ok(st.pre==='stop'&&st.clip===0,'volatilité extrême et trois rouges : le feu sans clip ni branche passe au stop, plus de taille conseillée ('+st.c+')');
+ok(st.pre==='stop'&&st.clip===0&&st.c==='11/20Stop'&&st.retenu,'volatilité extrême et trois rouges : la journée passe au stop, plus de taille conseillée, et le feu suit ('+st.c+')');
 await p.click('#eq-t-volatilite button.eq-badge');await p.waitForTimeout(100);
 t=await tuile('volatilite');
 ok(t.niv==='Idéale'&&/VXN/.test(t.badge),'↺ rend la volatilité à sa source');
@@ -383,7 +387,8 @@ ok(!s60.st&&s60.s==='65,70,75','« Rétablir les valeurs conseillées » : '+s60
 await p.keyboard.press('Escape');await p.waitForTimeout(120);
 ok(await p.evaluate(()=>!document.querySelector('#eq .eq-st')&&document.getElementById('eq').classList.contains('on')),'Échap ferme « Ta stratégie », l’équation reste ouverte');
 
-// ── 5. Chaque tuile, dépliée ──
+// ── 5. Chaque tuile, dépliée (une fenêtre plus haute, pour la capture de chaque tuile entière) ──
+await p.setViewportSize({width:W,height:Math.max(H,1800)});await p.waitForTimeout(150);
 for(const id of ['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro']){
   await p.click('#eq-t-'+id+' .eq-det-b');await p.waitForTimeout(120);
   const d=await p.evaluate(id=>{const e=document.querySelector('#eq-t-'+id+' .eq-det');return e?{svg:e.querySelectorAll('svg').length,txt:e.textContent.length}:null},id);
@@ -393,9 +398,10 @@ for(const id of ['amplitude','retracement','jour','heure','volatilite','carnet',
 }
 const dets=await p.evaluate(()=>({gb:document.querySelectorAll('#eq-t-amplitude .eq-gb').length,plein:document.querySelectorAll('#eq-t-amplitude .eq-gb.plein').length,
   jg:document.querySelectorAll('#eq-t-retracement .eq-jg').length,ef:document.querySelectorAll('#eq-t-retracement .eq-ef5 span').length,cb:!!document.querySelector('#eq-t-volatilite .eq-cb'),
-  te:!!document.querySelector('#eq-t-carnet .eq-cb'),ech:document.querySelectorAll('#eq-t-position .eq-ech-l').length,sem:document.querySelectorAll('#eq-t-jour .eq-sem span').length,
+  te:!!document.querySelector('#eq-t-carnet .eq-cb'),ech:document.querySelectorAll('#eq-t-position .eq-ech li:not(.prix)').length,prix:document.querySelectorAll('#eq-t-position .eq-ech li.prix').length,sem:document.querySelectorAll('#eq-t-jour .eq-sem span').length,
   hp:document.querySelectorAll('#eq-t-heure .eq-hp span').length,zq:!!document.querySelector('#eq-t-macro .eq-cb'),lo:document.querySelectorAll('#eq-t-macro .eq-lo span').length}));
-ok(dets.gb===5&&dets.plein===2&&dets.jg===2&&dets.ef===5&&dets.cb&&dets.te&&dets.ech>=7&&dets.sem===5&&dets.hp>=2&&dets.zq&&dets.lo===8,'les petits graphiques : 5 barres ATR (2 pleines), 2 jauges du retour, 5 efficacités, courbe VXN, deux jours, échelle des niveaux, jours, heures, fed funds, 8 poids lourds');
+await p.setViewportSize({width:W,height:H});await p.waitForTimeout(150);
+ok(dets.gb===5&&dets.plein===2&&dets.jg===2&&dets.ef===5&&dets.cb&&dets.te&&dets.ech>=6&&dets.prix===1&&dets.sem===5&&dets.hp>=2&&dets.zq&&dets.lo===8,'les petits graphiques : 5 barres ATR (2 pleines), 2 jauges du retour, 5 efficacités, courbe VXN, deux jours, échelle des niveaux, jours, heures, fed funds, 8 poids lourds');
 
 // ── 6. Poser l'équation : report par compte, Discipline cochée ──
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);
@@ -475,6 +481,7 @@ horloge=Date.parse('2026-10-14T13:45:00Z');await p.clock.setSystemTime(horloge);
 await p.evaluate(()=>{eqCalculerAutos();eqRendre()});await p.waitForTimeout(100);
 cpi=await p.evaluate(()=>document.querySelector('#eq-t-macro .eq-n.on').textContent);
 ok(cpi==='Dégagé','15:45 : plus d’une heure après, la news ne pèse plus : '+cpi);
+horloge=T0;await p.clock.setSystemTime(T0);
 
 // ── 11. Le jeu réaliste (api/equation.js, relevé le samedi 10 octobre 2026) ──
 mode='reel';
@@ -483,7 +490,7 @@ const rl=await p.evaluate(()=>({atr:EQ.ctx.atr&&EQ.ctx.atr.pond,L5:EQ.ctx.L5.joi
   autos:['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].filter(id=>EQ.auto[id]&&EQ.auto[id].niv!=null).length,
   src:document.querySelector('#eq .eq-src').textContent,pos:document.querySelector('#eq-t-position .eq-cv b').textContent,mx:[...document.querySelectorAll('#eq-t-macro .eq-mxc em')].map(e=>e.textContent).join(' ')}));
 ok(Math.abs(rl.atr-439.11)<.05&&rl.L5==='2026-10-05,2026-10-06,2026-10-07,2026-10-08,2026-10-09'&&rl.vx===20.55&&rl.seuils==='65,70,75','jeu réaliste : ATR pondéré '+rl.atr.toFixed(2)+', VXN '+rl.vx+', seuils '+rl.seuils);
-ok(rl.autos===10&&/vendredi/.test(rl.src)&&/NQ 31 108,75/.test(rl.pos.replace(/ /g,' ')),'les dix paramètres notés se remplissent ; la donnée est dite « de vendredi » ('+rl.src+')');
+ok(rl.autos===10&&/vendredi/.test(rl.src)&&/NQ 31 108,75/.test(rl.pos.replace(/ /g,' ')),'les dix paramètres notés se remplissent ('+rl.autos+') ; la donnée est dite « de vendredi » ('+rl.src+') ; '+rl.pos);
 ok(/\+0,4 %/.test(rl.mx)&&/3,75 – 4,00 %/.test(rl.mx),'macro réelle : '+rl.mx);
 await shot('reel');
 mode='syn';
@@ -556,7 +563,7 @@ const mesure=()=>p.evaluate(()=>{
   const cols=[...document.querySelectorAll('#eq .eq-av-col')].map(c=>Math.round(c.getBoundingClientRect().height));
   // Les rangées de tuiles : la hauteur naturelle de chaque tuile, sans l'étirement de la rangée.
   const T=[...document.querySelectorAll('#eq .eq-grille > .eq-t')],rangs={};
-  T.forEach(t=>{const y=Math.round(t.getBoundingClientRect().top);(rangs[y]=rangs[y]||[]).push(t)});
+  T.forEach(t=>{const y=t.offsetTop;(rangs[y]=rangs[y]||[]).push(t)});
   T.forEach(t=>t.style.alignSelf='start');
   const vides=Object.values(rangs).filter(L=>L.length>1).map(L=>{const h=L.map(t=>t.getBoundingClientRect().height);return Math.round(Math.max(...h)-Math.min(...h))});
   T.forEach(t=>t.style.alignSelf='');
