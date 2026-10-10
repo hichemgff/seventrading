@@ -132,7 +132,6 @@ function a2EquationHTML(){
     +'<i class="a2-eqb-halo" aria-hidden="true"><i></i></i>'
     +'<i class="a2-eqb-arc" aria-hidden="true"><i></i></i>'
     +'<div class="a2-eqb-in"><button type="button" class="a2-eqb-b" onclick="ouvrirRituel()">'
-    +'<span class="a2-eqb-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h6M8 5v6M13 8h6M5 16h6M13 15h6M13 18h6"/></svg></span>'
     +'<b>Équation du risque</b>'
     +'<svg class="a2-eqb-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
     +'</button></div></section>';

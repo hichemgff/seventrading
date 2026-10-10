@@ -607,8 +607,8 @@ son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` 
 `#acc2` : d'abord **l'équation du risque** (`a2EquationHTML`, choix de l'utilisateur) — un bandeau peu haut (84 px, 76 sur
 mobile) au **contour arc-en-ciel qui tourne sans fin** (le seul arc-en-ciel du site, voulu : carré en dégradé conique qui
 tourne par `transform` derrière une plaque qui n'en laisse voir que 2 px, et son halo flouté ; phase calée sur l'horloge,
-un nouveau rendu ne la fait pas repartir ; immobile en mouvement réduit) et **un seul bouton** « Équation du risque »
-(`ouvrirRituel`) ; puis **Le trésor** — **même pupitre que le trésor du coffre-fort** (choix de l'utilisateur : `.a2-tresor.vt-salle`, sol en perspective,
+un nouveau rendu ne la fait pas repartir ; immobile en mouvement réduit) et **un seul bouton** « Équation du risque »,
+sans icône (choix de l'utilisateur ; `ouvrirRituel`) ; puis **Le trésor** — **même pupitre que le trésor du coffre-fort** (choix de l'utilisateur : `.a2-tresor.vt-salle`, sol en perspective,
 halo `vtLier`, mot « Coffre » ; la porte `vtCadranHTML` à gauche, à droite les 12 derniers mois en grand `.vt-tr-n` et la vitrine,
 en bas la bande de cinq instruments `.vt-ks` — moyenne, record, le dernier, rythme, pour 1 $ investi ; styles du coffre étendus
 à `#acc2` dans `coffre.css`) — le coffre (cadran SVG : total au centre, les 12 derniers mois en

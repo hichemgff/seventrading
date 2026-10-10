@@ -553,16 +553,13 @@ html.v2-calme #acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a
 @keyframes a2EqTour{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .a2-eqb-in{position:relative;display:flex;align-items:center;justify-content:center;min-height:80px;margin:2px;padding:12px 18px;border-radius:20px;
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 46%),#0D0D10;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.a2-eqb-b{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:13px;height:52px;padding:0 9px 0 8px;border-radius:16px;
+.a2-eqb-b{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:13px;height:52px;padding:0 9px 0 22px;border-radius:16px;
   background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 40%,rgba(255,255,255,.03)),rgba(22,22,25,.92);
   border:1px solid rgba(255,255,255,.1);color:#F4F4F6;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px -14px rgba(0,0,0,.85);transition:border-color .25s,box-shadow .25s,transform .25s}
 .a2-eqb-b:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
 .a2-eqb-b:active{transform:none}
 .a2-eqb-b:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:3px}
-.a2-eqb-i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,8,9,.8);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.a2-eqb-i svg{width:18px;height:18px;fill:none;stroke:#F4F4F6;stroke-width:1.9;stroke-linecap:round}
 .a2-eqb-b b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .a2-eqb-f{box-sizing:border-box;width:30px;height:30px;padding:8px;margin-left:4px;border-radius:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);opacity:.85;transition:transform .25s,background .25s,border-color .25s}

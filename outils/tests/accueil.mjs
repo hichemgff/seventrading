@@ -21,11 +21,11 @@ const eqb=await p.evaluate(()=>{const b=document.querySelector('#acc2 > .a2-eqb'
   const q=b.getBoundingClientRect(),hero=document.querySelector('.home-hero').getBoundingClientRect(),tr=document.querySelector('#acc2 .a2-tresor').getBoundingClientRect();
   const arc=getComputedStyle(document.querySelector('.a2-eqb-arc>i')),halo=getComputedStyle(document.querySelector('.a2-eqb-halo>i'));
   return {h:Math.round(q.height),entre:q.top>=hero.bottom&&q.bottom<=tr.top&&b===document.getElementById('acc2').firstElementChild,
-    btn:[...b.querySelectorAll('button')].map(x=>x.textContent.trim()),arc:arc.animationName+' '+arc.animationIterationCount,halo:halo.animationName,
+    btn:[...b.querySelectorAll('button')].map(x=>x.textContent.trim()),ico:b.querySelectorAll('button svg').length,arc:arc.animationName+' '+arc.animationIterationCount,halo:halo.animationName,
     conique:/conic-gradient/.test(arc.backgroundImage)}});
 ok(eqb&&eqb.entre,'l’équation du risque : un bandeau entre « Bonjour » et le trésor');
 ok(eqb&&eqb.h<=(W<600?80:90),'pas très haut : '+(eqb&&eqb.h)+' px');
-ok(eqb&&eqb.btn.length===1&&eqb.btn[0]==='Équation du risque','un seul bouton : '+(eqb&&eqb.btn.join(' | ')));
+ok(eqb&&eqb.btn.length===1&&eqb.btn[0]==='Équation du risque'&&eqb.ico===1,'un seul bouton, sans icône (le chevron seul) : '+(eqb&&eqb.btn.join(' | ')));
 ok(eqb&&eqb.conique&&eqb.arc==='a2EqTour infinite'&&eqb.halo==='a2EqTour','contour arc-en-ciel qui tourne sans fin, halo compris ('+(eqb&&eqb.arc)+')');
 const rot=async()=>p.evaluate(()=>getComputedStyle(document.querySelector('.a2-eqb-arc>i')).transform);
 const r1=await rot();await p.waitForTimeout(400);const r2=await rot();
