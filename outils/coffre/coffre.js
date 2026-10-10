@@ -179,14 +179,19 @@ function vtCadranHTML(D,tipFn){
   var arc=function(r,a0,a1){var p0=pt(r,a0),p1=pt(r,a1);return 'M'+p0[0]+' '+p0[1]+' A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+p1[0]+' '+p1[1]};
   var segs=mois.map(function(k,i){
     var a0=i*30+3, a1=i*30+27, o=parMois[k], y=+k.slice(0,4), mm=+k.slice(5,7)-1, ratio=o.s/maxM;
-    var h=o.s>0?8+ratio*(HB-8):0, rm=RB0+h/2;
-    var lab=pt(170,i*30+15);
+    // Un éventail de cinq aiguilles d'or par mois : plus longues au centre, leur longueur suit le montant.
+    var L=o.s>0?7+ratio*(HB-5):0, fan='', base='';
+    [-9,-4.5,0,4.5,9].forEach(function(d,q){
+      var a=i*30+15+d, f=[.66,.86,1,.86,.66][q], b0=pt(RB0,a), b1=pt(RB0+2.5,a);
+      base+='<line x1="'+b0[0]+'" y1="'+b0[1]+'" x2="'+b1[0]+'" y2="'+b1[1]+'"/>';
+      if(L>0){var e=pt(RB0+L*f,a);fan+='<path d="M'+b0[0]+' '+b0[1]+'L'+e[0]+' '+e[1]+'" class="vt-sg-v" stroke="'+ref('or')+'" pathLength="1" style="--q:'+q+'"/>'}
+    });
+    var lab=pt(170,i*30+15), tip=pt(RB0+L+5,i*30+15);
     var cls=(o.s>0?' plein':'')+(k===fin?' auj':'')+(k===topK&&o.s>0?' top':'');
-    var tip=tipFn('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===topK&&o.s>0?'<em>Ton meilleur mois</em>':''));
-    return '<g class="vt-sg'+cls+'"'+tip+' style="--i:'+i+';--o:'+(o.s>0?(.6+.4*ratio).toFixed(2):0)+'">'
-      +'<path d="'+arc(RB0+2,a0,a1)+'" class="vt-sg-f"/>'
-      +(o.s>0?'<path d="'+arc(rm,a0,a1)+'" class="vt-sg-v" stroke="'+ref('or')+'" style="stroke-width:'+h.toFixed(1)+'px" pathLength="1"/>'
-        +'<path d="'+arc(RB0+h-1,a0+.5,a1-.5)+'" class="vt-sg-h" style="--i:'+i+'"/>':'')
+    var tip2=tipFn('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===topK&&o.s>0?'<em>Ton meilleur mois</em>':''));
+    return '<g class="vt-sg'+cls+'"'+tip2+' style="--i:'+i+';--o:'+(o.s>0?(.6+.4*ratio).toFixed(2):0)+'">'
+      +'<g class="vt-sg-f">'+base+'</g>'+fan
+      +(L>0?'<circle cx="'+tip[0]+'" cy="'+tip[1]+'" r="1.7" class="vt-sg-pt"/>':'')
       +'<path d="'+arc(RB0+HB/2,a0-3,a1+3)+'" class="vt-sg-z"/>'
       +(k===fin?'<rect x="'+(+lab[0]-16)+'" y="'+(+lab[1]-8)+'" width="32" height="16" rx="8" class="vt-sg-cap"/>':'')
       +'<text x="'+lab[0]+'" y="'+lab[1]+'" class="vt-sg-l">'+A2_MOIS[mm].replace('.','').slice(0,4)+'</text></g>';

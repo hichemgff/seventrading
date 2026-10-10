@@ -763,7 +763,8 @@ du coffre** (`vtCadranHTML`, `.vt-cf2`, aussi sur l'accueil), à droite les 12 d
 `.vt-tr-n`), ce mois-ci et l'écart, puis mois par mois **sans cadre** (barres vert plein, meilleur mois plus clair) ; en bas
 **six instruments en bande à filets** (moyenne, record — seul repère d'or : filet d'or en haut —, le dernier, rythme avec ses
 barres d'écart `.vt-ry`, pour 1 $ investi avec jauge et seuil `.vt-jg`, justifiés en jauge). **La porte** (choix de l'utilisateur : « remets la couleur en or, le fond noir était mieux ») : les mois en
-**lingots d'or** dont la hauteur suit le montant (`.vt-sg-v`, épaisseur en ligne, liseré clair `.vt-sg-h`), liseré moleté
+**éventails de cinq fines aiguilles d'or** (plus longues au centre, longueur selon le montant, or plein, pointe claire
+`.vt-sg-pt` ; `.vt-sg-v` = une aiguille ; plus de lingots rectangulaires, « la forme fait moche », choix de l'utilisateur), liseré moleté
 d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bord` / `coeur` propres à chaque cadran), huit
 verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête
 (`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une

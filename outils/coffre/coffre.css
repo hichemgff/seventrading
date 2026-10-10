@@ -536,9 +536,10 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host
 .vt-cf2::before{inset:18%;background:radial-gradient(closest-side,rgba(233,194,90,.22),transparent)!important}
 .vt-cf2 .vt-cf-bague{stroke:rgba(243,220,138,.18);stroke-width:1}
 .vt-cf2 .vt-cf-bague.in{stroke:rgba(243,220,138,.22);stroke-dasharray:2 4}
-.vt-cf2 .vt-sg-f{stroke:rgba(255,255,255,.07);stroke-width:4}
-.vt-cf2 .vt-sg-v{opacity:var(--o);stroke-linecap:butt;filter:drop-shadow(0 0 6px rgba(233,194,90,.35))}
-.vt-cf2 .vt-sg-h{fill:none;stroke:#FFF6D6;stroke-width:1.4;opacity:.75}
+.vt-cf2 .vt-sg-f line{stroke:rgba(243,220,138,.16);stroke-width:2.6;stroke-linecap:round}
+.vt-cf2 .vt-sg-v{stroke:#E7C25A;stroke-width:3;stroke-linecap:round;opacity:var(--o);filter:drop-shadow(0 0 4px rgba(233,194,90,.45))}
+.vt-cf2 .vt-sg-pt{fill:#FFF1C2;opacity:var(--o)}
+.vt-cf2 .vt-sg.top .vt-sg-v{stroke:#F6E3A1}
 .vt-cf2 .vt-sg-z{stroke-width:44}
 .vt-cf2 .vt-sg.top .vt-sg-v{filter:drop-shadow(0 0 10px rgba(243,220,138,.85))}
 .vt-cf2 .vt-sg:hover .vt-sg-v{filter:drop-shadow(0 0 12px rgba(255,236,170,.95)) brightness(1.15)}
@@ -553,7 +554,7 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host
 .vt-cf2 .vt-cf-mol{transform-origin:180px 180px;animation:vtTourne 160s linear infinite reverse}
 .vt-cf2 .vt-cf-mol line{stroke:rgba(243,220,138,.22);stroke-width:1;stroke-linecap:round}
 .vt-cf2 .vt-cf-mol line.g{stroke:rgba(243,220,138,.6);stroke-width:1.5}
-.vt-cf2 .vt-cf-reflet{stroke-width:34;opacity:.4}
+.vt-cf2 .vt-cf-reflet{stroke-width:30;opacity:.16}
 .vt-cf-ombre{fill:none;stroke:rgba(0,0,0,.55);stroke-width:12;filter:blur(5px)}
 .vt-cf-vb{fill:#C9A23E;stroke:#F6E3A1;stroke-opacity:.55;stroke-width:.8}
 .vt-cf-rivets circle{fill:rgba(243,220,138,.55)}
@@ -564,7 +565,8 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host
 .vt-cf2 .vt-cf-coeur{stroke:rgba(243,220,138,.2);stroke-width:1}
 .vt-cf2 .vt-cf-c{width:40%}
 /* l'arrivée : les lingots montent, le disque tourne puis s'arrête, les verrous se ferment, l'aiguille se pose */
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-sg-h{animation:vtApparait .4s both;animation-delay:calc(var(--i) * 70ms + 900ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-sg-v{animation-delay:calc(var(--i) * 70ms + var(--q) * 40ms + 200ms)}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-sg-pt{animation:vtApparait .4s both;animation-delay:calc(var(--i) * 70ms + 900ms)}
 :is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-cf-crans{animation:vt-comb 2.2s cubic-bezier(.2,.8,.2,1) both,vtTourne 90s linear 2.2s infinite}
 @keyframes vt-comb{0%{transform:rotate(-540deg)}70%{transform:rotate(14deg)}100%{transform:rotate(0)}}
 :is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-vb{animation:vt-verrou .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.5s + var(--v) * 70ms)}
