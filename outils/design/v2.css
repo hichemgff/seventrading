@@ -622,3 +622,5 @@ html.v2 .onb2-foot{border-top:1px solid var(--v-line)!important;background:rgba(
 html.v2 .hud-status .hud-act{font-size:0!important}
 html.v2 .hud-status .hud-act::before{font-size:13px}
 html.v2 .hud-status .hud-act kbd{font-size:11px!important}
+/* Le mode boss : « BOSS » espacé (outils/design/v4.css). */
+html.v2 .acc-boss .ab-l{letter-spacing:.14em!important}

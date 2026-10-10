@@ -23,57 +23,65 @@ html.v2 .v2-od-r{display:inline-block;transform:translate3d(0,0,0);transition:tr
 html.v2 .v2-od-go .v2-od-r{transform:translate3d(0,calc(var(--n) * -1.05em),0)}
 html.v2 .v2-od-c{display:inline-block;animation:v2-titre .8s var(--ease-out) both;animation-delay:calc(var(--k) * 70ms)}
 
-/* ─── Le mode boss : un filet de lumiere tourne autour de la carte ─── */
-@property --v2-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
-html.v2 .account-card.boss{border:1px solid transparent!important;
-  background:linear-gradient(var(--v-surface),var(--v-surface)) padding-box,
-    conic-gradient(from var(--v2-ang),rgba(242,85,90,.15),rgba(212,175,55,.9) 12%,rgba(242,85,90,.15) 26%,rgba(242,85,90,.15) 50%,rgba(246,227,161,.8) 62%,rgba(242,85,90,.15) 76%) border-box!important;
-  animation:v2-tour 4s linear infinite}
-html.v2 .account-card.boss-3{animation-duration:2.2s}
-@keyframes v2-tour{to{--v2-ang:360deg}}
-html.v2.v2-calme .account-card.boss{animation:none}
-
-/* ─── Le bandeau du mode boss : une pilule de braise et d'or ───
-   Couronne sur une médaille d'or (le pouvoir), « Mode boss » et ses trois crans
-   de niveau, le reste à faire en or, un reflet qui passe et le fil de la
-   dernière ligne droite (--bp, de 50 % à l'objectif). 28 px, comme avant. */
-html.v2 .account-card .acc-boss{position:relative;overflow:hidden;display:flex!important;align-items:center;gap:8px;height:28px;box-sizing:border-box;
+/* ─── Le mode boss (refait, choix de l'utilisateur : « beaucoup mieux », « de l'animation », « une belle icône »,
+   « pas de dégradé », et ni or, ni ambre, ni braise : « les couleurs ne sont pas belles, même la pilule ») ───
+   La pilule est du verre gris du site (--lg-*), filet blanc ; un trait de lumière verte en fait le tour sans fin
+   (.ab-run : un rect SVG, stroke-dasharray). L'icône est le taureau Minotor (--au-logo) — le boss, c'est le
+   Minotaure — dans un disque de verre, un arc vert qui tourne autour, le taureau qui respire. « BOSS » en blanc
+   espacé, la barre de la dernière ligne droite (--pr = l'avancement, vert plein, crans tous les 10 %, point de
+   tête qui pulse) avec le coup de la dernière séance (--coup, vert pâle, qui flashe), et le reste en vert.
+   Le niveau (50 / 75 / 90 %) accélère tout : trait plus rapide, arc plus vif, halo de la carte. 28 px :
+   la carte boss reste à 635 px. */
+html.v2 .account-card.boss{--ab:#2FCB6E;--ab-c:#4BE08A;--ab-p:#B5F7CF;--ab-t:5.5s}
+html.v2 .account-card.boss-2{--ab-t:3.8s}
+html.v2 .account-card.boss-3{--ab-t:2.4s}
+html.v2 .account-card.boss.boss{border:1px solid rgba(75,224,138,.28)!important;animation:ab-halo 3.6s ease-in-out infinite}
+html.v2 .account-card.boss-3.boss-3{border-color:rgba(75,224,138,.42)!important;animation-duration:2s}
+@keyframes ab-halo{0%,100%{box-shadow:var(--lg-arete),var(--lg-ombre),0 0 0 0 transparent}50%{box-shadow:var(--lg-arete),var(--lg-ombre),0 0 28px -8px rgba(47,203,110,.5)}}
+html.v2 .account-card .acc-boss{position:relative;overflow:visible;display:flex!important;align-items:center;gap:8px;height:28px;box-sizing:border-box;
   margin:0 0 8px!important;padding:0 11px 0 2px!important;border-radius:999px!important;
-  font-family:Geist,Inter,system-ui,sans-serif!important;font-size:11.5px!important;letter-spacing:0!important;text-transform:none!important;color:#FFE9D6!important;
-  --ab-a:#F5A524;--ab-b:#E5484D;
-  background:linear-gradient(90deg,rgba(229,72,77,.24),rgba(245,140,60,.16) 45%,rgba(212,175,55,.08)),rgba(20,12,10,.6)!important;
-  border:1px solid rgba(245,130,80,.42)!important;box-shadow:inset 0 1px 0 rgba(255,220,190,.12),0 6px 18px -10px rgba(229,72,77,.7)}
-html.v2 .account-card .acc-boss.niv-2{--ab-a:#F97316;--ab-b:#E5484D;border-color:rgba(249,115,22,.55)!important}
-html.v2 .account-card .acc-boss.niv-3{--ab-a:#FF6B4A;--ab-b:#E11D48;border-color:rgba(255,90,90,.7)!important;
-  background:linear-gradient(90deg,rgba(225,29,72,.34),rgba(249,115,22,.2) 50%,rgba(212,175,55,.1)),rgba(24,10,10,.65)!important}
-html.v2 .acc-boss .ab-i{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 35% 28%,#FFF6D6,#F3DC8A 32%,#D4AF37 62%,#8A6514);
-  box-shadow:inset 0 -1px 2px rgba(80,50,5,.6),inset 0 1px 1px rgba(255,255,255,.7),0 0 0 1.5px color-mix(in srgb,var(--ab-a) 70%,transparent),0 0 12px -2px var(--ab-a);
-  animation:ab-flamme 2.4s ease-in-out infinite}
-html.v2 .acc-boss.niv-3 .ab-i{animation-duration:1.1s}
-html.v2 .acc-boss .ab-i svg{width:16px;height:16px;overflow:visible}
-html.v2 .acc-boss .ab-i .ab-cr{fill:#3A2306;stroke:#3A2306;stroke-width:.6;stroke-linejoin:round}
-html.v2 .acc-boss .ab-i .ab-j{fill:#E5484D;stroke:#3A2306;stroke-width:.7}
-html.v2 .acc-boss.niv-1 .ab-i .ab-j{fill:#F5A524}
-html.v2 .acc-boss .ab-i .ab-g{fill:#F3DC8A}
-html.v2 .acc-boss .ab-l{display:flex;align-items:center;gap:7px;font-weight:600;color:#fff;white-space:nowrap}
-html.v2 .acc-boss .ab-n{display:inline-flex;gap:2px;font-style:normal}
-html.v2 .acc-boss .ab-n i{width:4px;height:9px;border-radius:2px;background:rgba(255,255,255,.16)}
-html.v2 .acc-boss.niv-1 .ab-n i:nth-child(-n+1),html.v2 .acc-boss.niv-2 .ab-n i:nth-child(-n+2),html.v2 .acc-boss.niv-3 .ab-n i{
-  background:linear-gradient(180deg,#FFE3A3,var(--ab-a));box-shadow:0 0 6px -1px var(--ab-a)}
-html.v2 .acc-boss .ab-v{margin-left:auto;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-html.v2 .acc-boss .ab-v em{font-style:normal;font-size:11px;color:rgba(255,233,214,.68)}
-html.v2 .acc-boss .ab-v b{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-  background:linear-gradient(180deg,#FFF1C2,#F3DC8A 50%,#D4AF37);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.v2 .acc-boss .ab-f{position:absolute;left:28px;right:12px;bottom:1px;height:2px;border-radius:2px;background:rgba(255,255,255,.07);pointer-events:none}
-html.v2 .acc-boss .ab-f::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--bp,0%);border-radius:2px;
-  background:linear-gradient(90deg,var(--ab-b),var(--ab-a),#F3DC8A);box-shadow:0 0 6px var(--ab-a)}
-html.v2 .acc-boss::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:35%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,236,200,.22),transparent);animation:ab-reflet 3.6s ease-in-out infinite}
-@keyframes ab-flamme{0%,100%{box-shadow:0 0 0 1px rgba(255,210,170,.35),0 0 10px -3px var(--ab-a)}50%{box-shadow:0 0 0 1px rgba(255,220,180,.55),0 0 16px 0 var(--ab-a)}}
-@keyframes ab-reflet{0%,55%{left:-40%}100%{left:120%}}
-html.v2.v2-calme .acc-boss .ab-i,html.v2.v2-calme .acc-boss::after{animation:none}
-@media (prefers-reduced-motion:reduce){html.v2 .acc-boss .ab-i,html.v2 .acc-boss::after{animation:none}}
+  font-family:Geist,Inter,system-ui,sans-serif!important;font-size:11.5px!important;text-transform:none!important;color:#fff!important;
+  background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;-webkit-backdrop-filter:var(--lg-flou);backdrop-filter:var(--lg-flou);
+  border:1px solid rgba(255,255,255,.1)!important;box-shadow:var(--lg-arete)!important}
+/* le trait de lumière qui fait le tour de la pilule */
+html.v2 .acc-boss .ab-run{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none}
+html.v2 .acc-boss .ab-run rect{width:calc(100% - 1px);height:calc(100% - 1px);fill:none;stroke:var(--ab-c);stroke-width:1.3;stroke-linecap:round;
+  stroke-dasharray:9 91;animation:ab-run var(--ab-t) linear infinite;filter:drop-shadow(0 0 3px var(--ab))}
+@keyframes ab-run{to{stroke-dashoffset:-100}}
+/* l'icône : le taureau Minotor dans un disque de verre, un arc vert qui tourne */
+html.v2 .acc-boss .ab-i{position:relative;flex:0 0 auto;width:28px;height:28px;margin-left:-3px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#0D0D0F;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.6)}
+html.v2 .acc-boss .ab-bull{display:block;width:21px;height:21px;background:var(--au-logo) center/contain no-repeat;animation:ab-souffle 2.8s ease-in-out infinite}
+@keyframes ab-souffle{0%,100%{transform:scale(1);filter:brightness(1.15) drop-shadow(0 0 2px rgba(241,219,148,.35))}50%{transform:scale(1.07);filter:brightness(1.35) drop-shadow(0 0 5px rgba(241,219,148,.7))}}
+html.v2 .acc-boss .ab-ring{position:absolute;left:-2px;top:-2px;width:32px;height:32px;overflow:visible;animation:ab-tourne calc(var(--ab-t) * .6) linear infinite}
+html.v2 .acc-boss .ab-ring circle{fill:none;stroke:var(--ab-c);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:30 70;filter:drop-shadow(0 0 2px var(--ab))}
+@keyframes ab-tourne{to{transform:rotate(360deg)}}
+html.v2 .acc-boss .ab-l{flex:0 0 auto;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
+/* la barre de la dernière ligne droite */
+html.v2 .acc-boss .ab-hp{position:relative;flex:1 1 auto;min-width:44px;height:8px;border-radius:999px;background:rgba(255,255,255,.08)}
+html.v2 .acc-boss .ab-hp i{position:absolute;top:0;bottom:0;display:block}
+html.v2 .acc-boss .ab-hp-v{left:0;width:var(--pr);background:var(--ab);border-radius:999px}
+html.v2 .acc-boss .ab-hp-c{left:calc(var(--pr) - var(--coup));width:var(--coup);background:var(--ab-p);border-radius:0 999px 999px 0;opacity:.0}
+html.v2 .acc-boss .ab-hp-g{left:0;right:0;pointer-events:none;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(12,12,14,.85) calc(10% - 1px) 10%)}
+html.v2 .acc-boss .ab-hp-t{left:var(--pr);top:50%;bottom:auto;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--ab),0 0 8px 1px var(--ab);animation:ab-tete 1.6s ease-in-out infinite}
+html.v2 .acc-boss.niv-3 .ab-hp-t{animation-duration:.9s}
+@keyframes ab-tete{50%{box-shadow:0 0 0 3px var(--ab),0 0 14px 3px var(--ab)}}
+html.v2 .acc-boss .ab-v{flex:0 0 auto;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+html.v2 .acc-boss .ab-v em{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.55)}
+html.v2 .acc-boss .ab-v b{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:12.5px;font-weight:700;color:var(--ab-c);font-variant-numeric:tabular-nums}
+html.v2 .account-card.boss .v7-ring circle:nth-of-type(2){stroke:var(--ab)!important}
+html.v2 .account-card.boss .v7-ring text{fill:#fff!important}
+/* l'arrivée : la barre se remplit, puis le coup de la dernière séance flashe */
+html.v2 .acc-boss .ab-hp-v{animation:ab-plein 1.1s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes ab-plein{from{width:0}}
+html.v2 .acc-boss .ab-hp-t{animation:ab-glisse 1.1s cubic-bezier(.2,.8,.2,1) .2s both,ab-tete 1.6s ease-in-out 1.3s infinite}
+html.v2 .acc-boss.niv-3 .ab-hp-t{animation-duration:1.1s,.9s}
+@keyframes ab-glisse{from{left:0}}
+html.v2 .acc-boss .ab-hp-c{animation:ab-coup 2.4s ease-out 1.2s infinite}
+@keyframes ab-coup{0%{opacity:0}10%{opacity:1}45%{opacity:1}100%{opacity:0}}
+html.v2.v2-calme :is(.account-card.boss,.acc-boss .ab-run rect,.acc-boss .ab-ring,.acc-boss .ab-bull,.acc-boss .ab-hp i){animation:none!important}
+html.v2.v2-calme .acc-boss .ab-hp-c{opacity:.8}
+@media (prefers-reduced-motion:reduce){html.v2 :is(.account-card.boss,.acc-boss .ab-run rect,.acc-boss .ab-ring,.acc-boss .ab-bull,.acc-boss .ab-hp i){animation:none!important}html.v2 .acc-boss .ab-hp-c{opacity:.8}}
 
 /* ─── La barre haute mesure la lecture de la page ─── */
 html.v2 .v2-lu{position:absolute;left:0;right:0;bottom:-1px;height:1px;transform-origin:0 50%;transform:scaleX(0);pointer-events:none;
