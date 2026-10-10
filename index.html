@@ -14743,15 +14743,80 @@ html.v2 .ech2 button:focus-visible{outline:2px solid rgba(243,220,138,.6);outlin
 html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important}
 @media (prefers-reduced-motion:reduce){#acc2 .a2-tk,#acc2 .a2-tk *{animation:none!important}}
 
-/* ══════ Tes comptes : l'anneau complet (choix de l'utilisateur : plus de demi-cercle) ══════ */
-#acc2 .a2-ca-g{width:150px;margin:10px auto 2px}
-#acc2 .a2-an{width:150px;height:150px}
-#acc2 .a2-an circle{fill:none;stroke-width:9;stroke-linecap:round}
-#acc2 .a2-ca-c{top:50%;bottom:auto;transform:translateY(-50%);padding:0 18px}
-#acc2 .a2-ca-c b{font-size:22px;color:#7DEBA8}
-#acc2 .a2-ca.neg .a2-ca-c b{color:#FF8A8D}
-#acc2 .a2-ca-c em{font-size:11px;white-space:nowrap}
-#acc2 .a2-ca:hover .a2-an .v{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 70%,transparent))}
+/* ══════ Tes comptes : des instruments de bord (choix de l'utilisateur : « on peut faire beaucoup mieux ») ══════
+   Verre gris du site, liseré du haut à la couleur du compte (vert en gain, rouge en perte, violet live),
+   taille géante en contour, cadran à 48 crans qui s'allument, anneau complet de l'objectif et point de tête,
+   drawdown restant en fin anneau intérieur, courbe du compte, bande de trois instruments à filets. */
+#acc2 .a2-cas{grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:14px}
+#acc2 .a2-ca:not(.plus):not(.ajout){isolation:isolate;gap:0;padding:16px 16px 0;border-radius:22px;
+  background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)))!important;
+  border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important;
+  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s}
+#acc2 .a2-ca:not(.plus):not(.ajout):hover{--ty:-4px;border-color:color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.12))!important}
+/* le liseré du haut */
+#acc2 .a2-ca:not(.plus):not(.ajout)::before{content:'';position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85;
+  box-shadow:0 0 14px 1px color-mix(in srgb,var(--c) 55%,transparent)}
+.a2-ca-dec{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.a2-ca-mot{position:absolute;right:12px;top:50px;font-style:normal;font-size:60px;line-height:1;font-weight:800;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);white-space:nowrap}
+.a2-ca-spot{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,40%),rgba(255,255,255,.09),transparent 55%)}
+#acc2 .a2-ca:hover .a2-ca-spot{opacity:1}
+/* un halo de la couleur du compte sous le cadran */
+.a2-ca-dec::after{content:'';position:absolute;left:50%;top:150px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c) 16%,transparent),transparent 65%);transition:opacity .3s;opacity:.8}
+#acc2 .a2-ca:hover .a2-ca-dec::after{opacity:1.4}
+/* le cadran */
+#acc2 .a2-ca-g{width:176px;margin:12px auto 0}
+#acc2 .a2-an{width:176px;height:176px}
+.a2-an .cr line{stroke:rgba(255,255,255,.13);stroke-width:1.6;stroke-linecap:round}
+.a2-an .cr line.maj{stroke:rgba(255,255,255,.3);stroke-width:2}
+.a2-an .cr line.on{stroke:var(--c)}
+.a2-an .cr line.on.maj{stroke:var(--c2)}
+#acc2 .a2-an circle{fill:none}
+#acc2 .a2-an .f{stroke:rgba(255,255,255,.06);stroke-width:5}
+#acc2 .a2-an .v{stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
+#acc2 .a2-ca.fait .a2-an .v{stroke:var(--c2)}
+#acc2 .a2-an .pt{fill:#fff;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px var(--c))}
+#acc2 .a2-an .ddf{stroke:rgba(255,255,255,.05);stroke-width:2}
+#acc2 .a2-an .ddv{stroke:rgba(255,255,255,.45);stroke-width:2;stroke-linecap:round}
+#acc2 .a2-an .ddv.alerte{stroke:#F2555A}
+#acc2 .a2-ca-c{top:50%;bottom:auto;transform:translateY(-50%);padding:0 30px;gap:3px}
+#acc2 .a2-ca-c b{font-size:23px;font-weight:700;color:#4BE08A;font-variant-numeric:tabular-nums}
+#acc2 .a2-ca.neg .a2-ca-c b{color:#FF8A8E}
+#acc2 .a2-ca.li .a2-ca-c b{color:#C4B5FD}
+#acc2 .a2-ca-c em{font-size:10.5px;color:var(--a2-mu);white-space:nowrap;letter-spacing:.01em}
+/* la courbe du compte */
+.a2-ca-sk{display:block;width:100%;height:34px;margin:8px 0 0;overflow:visible}
+.a2-ca-sk path{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.a2-ca-sk .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.a2-ca-sk.vide{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--a2-mu2)}
+/* la bande des instruments */
+#acc2 .a2-ca-b{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px -16px 0;padding:0;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015)}
+#acc2 .a2-ca-b .a2-ca-k{padding:11px 10px 12px 14px;gap:4px}
+#acc2 .a2-ca-b .a2-ca-k+.a2-ca-k{border-left:1px solid rgba(255,255,255,.07)}
+#acc2 .a2-ca-k em{font-size:10.5px}
+#acc2 .a2-ca-k b{font-size:13.5px;font-variant-numeric:tabular-nums}
+#acc2 .a2-ca-dd{height:3px;margin-top:3px}
+#acc2 .a2-ca-dd i{background:#2FCB6E!important}
+#acc2 .a2-ca-k.alerte .a2-ca-dd i{background:#F2555A!important}
+#acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:330px}
+/* l'arrivée : les crans s'allument un à un, l'anneau se trace, la courbe se dessine */
+.a2-entree .a2-an .cr line.on{animation:a2-cran .4s ease both;animation-delay:calc(var(--d,0ms) + 250ms + var(--k)*18ms)}
+@keyframes a2-cran{from{stroke:rgba(255,255,255,.13)}}
+.a2-entree .a2-an .v{animation:a2-anneau 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
+@keyframes a2-anneau{from{stroke-dasharray:0 100}}
+#acc2.a2-entree .a2-an .pt{animation:a2-pt .4s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0ms) + 1.2s) both,a2-souffle 2.6s ease-in-out 1.8s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes a2-pt{from{opacity:0;transform:scale(0)}}
+.a2-entree .a2-an .ddv{animation:a2-anneau 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 450ms)}
+.a2-entree .a2-ca-sk path{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-sk 1.1s cubic-bezier(.45,0,.2,1) forwards;animation-delay:calc(var(--d,0ms) + 600ms)}
+.a2-entree .a2-ca-mot{animation:a2-mot 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
+@keyframes a2-mot{from{opacity:0;letter-spacing:.2em}}
+/* le point de tête respire */
+#acc2 .a2-an .pt{animation:a2-souffle 2.6s ease-in-out infinite}
+@keyframes a2-souffle{50%{filter:drop-shadow(0 0 11px var(--c))}}
+@media (max-width:640px){#acc2 .a2-ca-g,#acc2 .a2-an{width:168px}#acc2 .a2-an{height:168px}#acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:130px}}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}}
+html.v2-calme #acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}
 /* ══════ Tes séances : des cartes vivantes ══════ */
 .a2-se-tks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
 #acc2 .a2-st{min-height:118px}
@@ -47697,6 +47762,7 @@ function acc2Rendre(data){
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
+  a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
@@ -47731,11 +47797,15 @@ function a2Donnees(data){
     var mPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).reduce(function(t,x){return t+(Number(x.montant)||0)},0):0;
     if(ph==='funded'&&!mPay)mPay=o.mPay||0;
     var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+    // Le chemin du compte : le P&L cumulé séance après séance (la petite courbe de la carte).
+    var cum=0, serie=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).slice()
+      .sort(function(x,y){return String(x.date||'')<String(y.date||'')?-1:String(x.date||'')>String(y.date||'')?1:0})
+      .map(function(d){cum+=parseFloat(d.pl)||0;return cum});
     // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -47902,22 +47972,57 @@ function a2CarteHTML(c,i){
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  // La jauge : un anneau complet (choix de l'utilisateur : plus de demi-cercle), la progression vers l'objectif.
-  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 120 120" aria-hidden="true">'
-    +'<circle cx="60" cy="60" r="50" class="f" pathLength="100"/>'
-    +(p>0?'<circle cx="60" cy="60" r="50" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 60 60)"/>':'')
+  // Le cadran : une lunette de 48 crans qui s'allument jusqu'à l'avancement, l'anneau complet de
+  // l'objectif (choix de l'utilisateur : plus de demi-cercle), son point de tête, et le drawdown
+  // restant en fin anneau intérieur.
+  var N=48, on=Math.round(p/100*N), crans='';
+  for(var t=0;t<N;t++){
+    var an=(t/N)*Math.PI*2-Math.PI/2, maj=t%12===0, r1=76, r2=maj?67:70;
+    crans+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+(80+r1*Math.cos(an)).toFixed(2)+'" y1="'+(80+r1*Math.sin(an)).toFixed(2)+'" x2="'+(80+r2*Math.cos(an)).toFixed(2)+'" y2="'+(80+r2*Math.sin(an)).toFixed(2)+'"/>';
+  }
+  var ap=(p/100)*Math.PI*2-Math.PI/2;
+  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 160 160" aria-hidden="true">'
+    +'<g class="cr">'+crans+'</g>'
+    +'<circle cx="80" cy="80" r="60" class="f" pathLength="100"/>'
+    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
+    +(p>0?'<circle class="pt" cx="'+(80+60*Math.cos(ap)).toFixed(2)+'" cy="'+(80+60*Math.sin(ap)).toFixed(2)+'" r="4.2"/>':'')
+    +(ddp!=null?'<circle cx="80" cy="80" r="51" class="ddf" pathLength="100"/><circle cx="80" cy="80" r="51" class="ddv'+(ddp<25?' alerte':'')+'" pathLength="100" stroke-dasharray="'+ddp.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +'</svg>';
+  // La courbe du compte, séance après séance, partie de zéro.
+  var sk='', S=[0].concat(c.serie||[]);
+  if(S.length>2){
+    var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
+    var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
+    var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
+    sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+      +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
+      +'<path d="'+d+'" pathLength="1"/></svg>';
+  }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
   var bas=[];
-  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown restant</em><b>'+a2M(dd)+'</b><i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i></span>');
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
-  else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste à faire</em><b class="'+(fait?'or':'')+'">'+(fait?'Objectif atteint':a2M(c.cible-c.pl))+'</b></span>');
+  else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste</em><b class="'+(fait?'or':'')+'">'+(fait?'Atteint':a2M(c.cible-c.pl))+'</b></span>');
+  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?'<i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i>':'')+'</span>');
+  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
-  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*50)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
+  var sous=c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
+  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
+    +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n:Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
-    +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.pl)+'">'+a2M(c.pl,true)+'</b><em>'+sous+'</em></span></span>'
+    +sk
+    +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
+}
+/* Les cartes des comptes s'inclinent vers la souris, un projecteur les suit. */
+function a2LierCartes(h){
+  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  h.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').forEach(function(c){
+    c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+      c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
+      c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg')};
+    c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+  });
 }
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});

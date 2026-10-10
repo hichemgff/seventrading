@@ -57,6 +57,7 @@ function acc2Rendre(data){
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
+  a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
@@ -91,11 +92,15 @@ function a2Donnees(data){
     var mPay=typeof payoutsListe==='function'&&ph==='funded'?payoutsListe(pd).reduce(function(t,x){return t+(Number(x.montant)||0)},0):0;
     if(ph==='funded'&&!mPay)mPay=o.mPay||0;
     var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
+    // Le chemin du compte : le P&L cumulé séance après séance (la petite courbe de la carte).
+    var cum=0, serie=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).slice()
+      .sort(function(x,y){return String(x.date||'')<String(y.date||'')?-1:String(x.date||'')>String(y.date||'')?1:0})
+      .map(function(d){cum+=parseFloat(d.pl)||0;return cum});
     // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -262,22 +267,57 @@ function a2CarteHTML(c,i){
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  // La jauge : un anneau complet (choix de l'utilisateur : plus de demi-cercle), la progression vers l'objectif.
-  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 120 120" aria-hidden="true">'
-    +'<circle cx="60" cy="60" r="50" class="f" pathLength="100"/>'
-    +(p>0?'<circle cx="60" cy="60" r="50" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 60 60)"/>':'')
+  // Le cadran : une lunette de 48 crans qui s'allument jusqu'à l'avancement, l'anneau complet de
+  // l'objectif (choix de l'utilisateur : plus de demi-cercle), son point de tête, et le drawdown
+  // restant en fin anneau intérieur.
+  var N=48, on=Math.round(p/100*N), crans='';
+  for(var t=0;t<N;t++){
+    var an=(t/N)*Math.PI*2-Math.PI/2, maj=t%12===0, r1=76, r2=maj?67:70;
+    crans+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+(80+r1*Math.cos(an)).toFixed(2)+'" y1="'+(80+r1*Math.sin(an)).toFixed(2)+'" x2="'+(80+r2*Math.cos(an)).toFixed(2)+'" y2="'+(80+r2*Math.sin(an)).toFixed(2)+'"/>';
+  }
+  var ap=(p/100)*Math.PI*2-Math.PI/2;
+  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 160 160" aria-hidden="true">'
+    +'<g class="cr">'+crans+'</g>'
+    +'<circle cx="80" cy="80" r="60" class="f" pathLength="100"/>'
+    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
+    +(p>0?'<circle class="pt" cx="'+(80+60*Math.cos(ap)).toFixed(2)+'" cy="'+(80+60*Math.sin(ap)).toFixed(2)+'" r="4.2"/>':'')
+    +(ddp!=null?'<circle cx="80" cy="80" r="51" class="ddf" pathLength="100"/><circle cx="80" cy="80" r="51" class="ddv'+(ddp<25?' alerte':'')+'" pathLength="100" stroke-dasharray="'+ddp.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +'</svg>';
+  // La courbe du compte, séance après séance, partie de zéro.
+  var sk='', S=[0].concat(c.serie||[]);
+  if(S.length>2){
+    var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
+    var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
+    var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
+    sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+      +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
+      +'<path d="'+d+'" pathLength="1"/></svg>';
+  }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
   var bas=[];
-  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown restant</em><b>'+a2M(dd)+'</b><i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i></span>');
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
-  else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste à faire</em><b class="'+(fait?'or':'')+'">'+(fait?'Objectif atteint':a2M(c.cible-c.pl))+'</b></span>');
+  else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste</em><b class="'+(fait?'or':'')+'">'+(fait?'Atteint':a2M(c.cible-c.pl))+'</b></span>');
+  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?'<i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i>':'')+'</span>');
+  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
-  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*50)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
+  var sous=c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
+  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
+    +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n:Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
-    +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.pl)+'">'+a2M(c.pl,true)+'</b><em>'+sous+'</em></span></span>'
+    +sk
+    +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
+}
+/* Les cartes des comptes s'inclinent vers la souris, un projecteur les suit. */
+function a2LierCartes(h){
+  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  h.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').forEach(function(c){
+    c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+      c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
+      c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg')};
+    c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+  });
 }
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});
