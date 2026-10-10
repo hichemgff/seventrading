@@ -253,18 +253,11 @@ function a2CarteHTML(c,i){
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  // La piste (choix de l'utilisateur : plus de demi-cercle) : du seuil de liquidation (zone rouge) à l'objectif, le
-  // zéro marqué, le point = où en est le compte. Un financé : de 0 au prochain payout.
-  var cib=c.cible, g, z=0, pos;
-  if(!c.cyc&&dd!=null&&cib>0){var liq=c.pl-dd, span=Math.max(1,cib-liq);z=(0-liq)/span*100;pos=(c.pl-liq)/span*100;g={liq:liq}}
-  else{pos=p;z=0}
-  z=Math.max(0,Math.min(100,z));pos=Math.max(0,Math.min(100,pos));
-  var a0=Math.min(z,pos), a1=Math.max(z,pos);
-  var jauge='<span class="a2-ja a2-pi'+(c.pl<0?' neg':'')+(fait?' fait':'')+'" aria-hidden="true" style="--pz:'+z.toFixed(1)+'%;--pa:'+a0.toFixed(1)+'%;--pb:'+a1.toFixed(1)+'%;--pp:'+pos.toFixed(1)+'%">'
-    +'<i class="a2-pi-t"></i>'+(z>0?'<i class="a2-pi-r"></i><i class="a2-pi-0"></i>':'')+'<i class="a2-pi-f"></i><i class="a2-pi-pt"></i>'
-    +'<i class="a2-pi-fl">'+a2Ico(fait?'ok':'cible')+'</i></span>'
-    +'<span class="a2-pi-l"><em>'+(g?'Liquidation '+a2M(g.liq,true):c.cyc?'Départ':'0')+'</em>'+(z>0?'<em class="z" style="left:'+z.toFixed(1)+'%">0</em>':'')
-    +'<em>'+(cib>0?(c.cyc?(c.cyc.etape==='buffer'?'Buffer ':'Payout n°'+c.cyc.n+' ')+a2K(cib):'Objectif '+a2K(cib)):'Sans objectif')+'</em></span>';
+  // La jauge : un demi-cercle, la progression vers l'objectif.
+  var jauge='<svg class="a2-ja" viewBox="0 0 140 78" aria-hidden="true">'
+    +'<path d="M12 70 A58 58 0 0 1 128 70" class="f" pathLength="100"/>'
+    +(p>0?'<path d="M12 70 A58 58 0 0 1 128 70" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/>':'')
+    +'</svg>';
   var bas=[];
   if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown restant</em><b>'+a2M(dd)+'</b><i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i></span>');
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
@@ -274,8 +267,7 @@ function a2CarteHTML(c,i){
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' disponible':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de l’objectif':'Sans objectif')+'</em></span>'
-    +'<span class="a2-ca-g">'+jauge+'</span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' disponible':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
     +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
 }
 function a2ComptesHTML(D){
@@ -334,7 +326,7 @@ function a2SeancesHTML(D){
         +'<span><b>'+Math.round(tg*100)+' %</b><em>gagnantes</em></span></div>'
       +'<dl>'
         +'<div><dt>Net</dt><dd class="'+(tot<0?'neg':'pos')+'">'+a2M(tot,true)+'</dd><span>sur '+a2Plur(n,'séance')+'</span></div>'
-        +'<div><dt>Série en cours</dt><dd class="'+(signe<0?'neg':'pos')+'">'+(serie?a2Plur(serie,signe>0?'verte':'rouge'):'—')+'</dd><span class="a2-se-pips" aria-hidden="true">'+S.slice(-12).map(function(x){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'"></i>'}).join('')+'</span></div>'
+        +'<div><dt>Série en cours</dt><dd class="'+(signe<0?'neg':'pos')+'">'+(serie?a2Plur(serie,signe>0?'verte':'rouge'):'—')+'</dd></div>'
         +'<div><dt>Meilleure</dt><dd class="pos">'+a2M(best.v,true)+'</dd><span>'+a2Jour(best.iso)+'</span></div>'
         +'<div><dt>Pire</dt><dd class="'+(pire.v<0?'neg':'pos')+'">'+a2M(pire.v,true)+'</dd><span>'+a2Jour(pire.iso)+'</span></div>'
       +'</dl></div>':'';
