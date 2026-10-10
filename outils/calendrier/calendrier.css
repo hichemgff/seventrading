@@ -311,8 +311,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 /* ══════ La salle du mois : un seul pupitre (bandeau + instruments) ══════ */
 @property --kal-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .kal-salle{--t:75,224,138;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;padding:0;border-radius:26px;overflow:hidden;isolation:isolate;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(var(--t),.07),transparent 55%),linear-gradient(180deg,#0c0d10,#08090b);
-  border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.95)}
+  background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
 .kal-salle.neg{--t:242,85,90}
 .kal-salle>.kal-k{position:relative;background:none;border:0;border-radius:0;padding:16px 18px 15px;box-shadow:-1px 0 0 rgba(255,255,255,.065),0 -1px 0 rgba(255,255,255,.065);transition:background .3s}
 .kal-salle>.kal-k:not(.vedette):hover{background:rgba(255,255,255,.025)}
@@ -343,7 +342,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-v-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kal-v-c .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
 .kal-v-c .ligne{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke:rgb(var(--t));filter:drop-shadow(0 0 7px rgba(var(--t),.7))}
-.kal-v-pt{position:absolute;z-index:2;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#0b0c0e;border:1.5px solid rgb(var(--t));pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.kal-v-pt{position:absolute;z-index:2;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#1b1c20;border:1.5px solid rgb(var(--t));pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
 .kal-v-pt.lie{transform:scale(1.9);background:rgb(var(--t));box-shadow:0 0 0 4px rgba(var(--t),.18),0 0 16px rgba(var(--t),.9)}
 .kal-v-pt.fin{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:rgb(var(--t));border-color:#fff;animation:kal-live 2s ease-out infinite}
 .kal-v-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent);opacity:0;transition:opacity .2s,left .12s;pointer-events:none}
@@ -398,7 +397,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-salle .kal-i-jl b.jal{font-size:26px}
 
 /* ══════ La grille ══════ */
-.kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background:linear-gradient(180deg,#0c0d10,#08090b);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -30px rgba(0,0,0,.95)}
+.kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
 .kal-grille::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .kal-tete-g span{font-size:10.5px;font-weight:600;color:rgba(237,237,237,.4);text-transform:uppercase}
 .kal-tete-g span:nth-child(6),.kal-tete-g span:nth-child(7){color:rgba(237,237,237,.24)}

@@ -511,14 +511,14 @@ posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
 Test : `compta.mjs` (et 390 844).
 **Refaite façon salle de contrôle** (choix de l'utilisateur : « beaucoup mieux visuellement, des animations ») :
 le bilan et les tuiles ne font plus qu'**un pupitre** `.cp-salle` (`.cp-hero`, `pos` / `neg` / `nul` → `--t`, blanc
-quand le net est nul) — fond noir, sol en perspective qui défile, halo qui suit la souris, faisceau, **mot géant** en
+quand le net est nul) — **même verre gris que les cartes du reste du site** (`--lg-*`, comme la grille du calendrier, les cartes des firmes, le graphique et le journal ; pas de noir plein, choix de l'utilisateur), sol en perspective qui défile, halo qui suit la souris, faisceau, **mot géant** en
 contour (« Bilan », l'année, « 12 mois » ou le mois), point « en direct » ; à gauche le net en grand (`.cp-net`, qui
 compte), « pour 1 $ investi », barres Encaissé / Dépensé, état de rentabilité ; à droite **la courbe du net cumulé**
 (`cpSeries` → `cpCourbeHTML` : un point par mois — ou par jour en « Mois par mois » — qui a bougé, viseur `.cp-c-x` et
 bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : payouts au-dessus de zéro, dépenses en dessous ; survol =
 le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`) :
 payouts reçus et dépenses (12 dernières colonnes en mini-barres `.cp-mb`), **pour 1 $ investi** (jauge et trait du
-seuil de rentabilité `.cp-jg`), réussite (anneau), part des firmes. **Par prop firm** : carte noire au liseré du haut
+seuil de rentabilité `.cp-jg`), réussite (anneau), part des firmes. **Par prop firm** : carte de verre au liseré du haut
 vert / rouge, rang en filigrane (`.cp-f-rg`), logo, comptes · payouts, ×ROI, net en grand qui compte, **balance**
 `.cp-f-bal` (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central), % validés et
 payés ; elle s'incline vers la souris avec un projecteur (`cpLier`). **Animations** (`cpAnimer`, à l'arrivée, au
@@ -786,7 +786,7 @@ largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier
 l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
 **Refait façon salle de contrôle** (choix de l'utilisateur : « un design plus poussé », « il manque d'animation ») :
 en haut **un seul pupitre** `.kal-salle` (le bandeau `.kal-k.vedette` + cinq instruments sans cadre, séparés par des
-filets, `data-carre`) — fond noir, sol en perspective qui défile (`.kal-s-fond .sol`), halo qui suit la souris
+filets, `data-carre`) — **même verre gris que les cartes du reste du site** (`--lg-*` ; pas de noir plein, choix de l'utilisateur), sol en perspective qui défile (`.kal-s-fond .sol`), halo qui suit la souris
 (`--mx/--my`), faisceau, **nom du mois géant** en contour (`.kal-s-mot`), point « en direct », P&L du mois en grand
 (vert ou rouge, `--t`) qui compte (`.kal-nb[data-v]`, `data-c` = format court) ; à droite **la courbe du cumul**
 (`kalCourbeHTML` : viseur `.kal-v-x` et bulle `.kal-v-tip` au survol, clic = le jour) et **le code-barres des jours**
