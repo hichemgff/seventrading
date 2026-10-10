@@ -48,15 +48,44 @@ await p.evaluate(()=>{mdMode('ciel');MD.vol=null;MD.ciel={tx:0,tz:0,ty:0,d:820,y
 const lab=await p.evaluate(()=>{const R=[...document.querySelectorAll('.md-lab.on')].map(e=>e.getBoundingClientRect());let n=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)n++}return {n:R.length,chev:n}});
 ok(lab.n>=(W<600?2:10)&&lab.chev===0,'vue du ciel : '+lab.n+' noms, aucun chevauchement');
 await p.screenshot({path:S+'shots/monde-ciel-'+W+'.png'});
-// Les skins.
-const sk=await p.evaluate(()=>{mdMode('marche');mdSkinsOuvrir();const n=document.querySelectorAll('.md-sk').length, bl=document.querySelectorAll('.md-sk.bloque').length;
-  const libre=MD_SKINS.find(s=>s.ok(MD.F)&&s.id!=='recrue');mdSkinChoisir(libre.id);return {n,bl,choisi:MD.skin.id,attendu:libre.id,sauve:(getUserData().monde||{}).skin}});
-ok(sk.n===12&&sk.bl<12&&sk.choisi===sk.attendu&&sk.sauve===sk.attendu,'skins : 12, '+(12-sk.bl)+' débloqués, choix gardé ('+sk.choisi+')');
+// Les vrais personnages : le modèle animé est là (quelques pièces seulement), les allures suivent la vitesse.
+const reel=await p.evaluate(()=>{mdMode('marche');const r=MD.moi.reel;if(!r)return {ok:false};
+  const pieces=r.pieces.length, os=r.anim.tpl.ordre.length;
+  const etat=v=>{for(let i=0;i<20;i++)mdAnimer(MD.moi,1/30,v,false,null,MD.t+i/30);return r.anim.etat};
+  const e={repos:etat(0),marche:etat(1.2),course:etat(4.8),sprint:etat(7.6)};
+  mdAnimer(MD.moi,1/30,0,true,null,MD.t);const air=r.anim.etat;for(let i=0;i<10;i++)mdAnimer(MD.moi,1/30,0,true,null,MD.t);const air2=r.anim.etat;
+  for(let i=0;i<30;i++)mdAnimer(MD.moi,1/30,0,false,null,MD.t);
+  return {ok:true,pieces,os,e,air,air2,clips:Object.keys(r.anim.tpl.clips).length}});
+ok(reel.ok&&reel.pieces<=7&&reel.os===65,'le personnage est un vrai modèle animé ('+reel.pieces+' pièces, '+reel.os+' os, '+reel.clips+' animations)');
+ok(reel.e&&reel.e.repos==='repos'&&reel.e.marche==='marche'&&reel.e.course==='course'&&reel.e.sprint==='sprint'&&reel.air==='envol'&&reel.air2==='air','les allures suivent la vitesse ('+JSON.stringify(reel.e)+', saut '+reel.air+' → '+reel.air2+')');
+// Le salut lève vraiment la main droite au-dessus de la tête.
+const salut=await p.evaluate(()=>{const r=MD.moi.reel, O=r.anim.os, v=new THREE.Vector3(), w=new THREE.Vector3();
+  for(let i=0;i<40;i++)mdAnimer(MD.moi,1/30,0,false,'salut',MD.t+i/30);r.updateMatrixWorld(true);O.hand_r.getWorldPosition(v);O.Head.getWorldPosition(w);
+  for(let i=0;i<40;i++)mdAnimer(MD.moi,1/30,0,false,null,MD.t+i/30);return {main:v.y,tete:w.y}});
+ok(salut.main>salut.tete,'saluer lève la main droite au-dessus de la tête (main '+salut.main.toFixed(2)+' m, tête '+salut.tete.toFixed(2)+' m)');
+// Les skins, avec leurs portraits en 3D.
+const sk=await p.evaluate(async()=>{mdSkinsOuvrir();for(let i=0;i<60&&!(MD.portraits&&MD.portraits.img);i++)await new Promise(r=>setTimeout(r,200));
+  const n=document.querySelectorAll('.md-sk2').length, bl=document.querySelectorAll('.md-sk2.bloque').length, img=document.querySelectorAll('.md-sk2-i img').length;
+  const libre=MD_SKINS.find(s=>s.ok(MD.F)&&s.id!=='recrue');mdSkinChoisir(libre.id);return {n,bl,img,choisi:MD.skin.id,attendu:libre.id,sauve:(getUserData().monde||{}).skin}});
+ok(sk.n===12&&sk.bl<12&&sk.choisi===sk.attendu&&sk.sauve===sk.attendu,'skins : '+sk.n+', '+(sk.n-sk.bl)+' débloqués, choix gardé ('+sk.choisi+')');
+ok(sk.img===12,'chaque skin a son portrait en 3D ('+sk.img+')');
+await p.screenshot({path:S+'shots/monde-skins-'+W+'.png'});
+// Le corps et le teint : gardés, portés, et vus des autres (« skin.f2 »).
+const app=await p.evaluate(async()=>{mdTeintChoisir(2);mdCorpsChoisir('f');for(let i=0;i<60&&!(MD.moi.reel&&MD.moi.reel.anim.tpl.corps==='f');i++)await new Promise(r=>setTimeout(r,200));
+  mdReseauPousser(MD,true);const d=getUserData().monde||{};return {corps:d.corps,teint:d.teint,reel:MD.moi.reel&&MD.moi.reel.anim.tpl.corps,code:_ecrits[_ecrits.length-1][1].s}});
+ok(app.corps==='f'&&app.teint===2&&app.reel==='f'&&/^[a-z0-9]+\.f2$/.test(app.code),'corps et teint choisis, gardés et publiés (corps '+app.corps+', teint '+app.teint+', code '+app.code+')');
+await p.evaluate(()=>{mdPanFermer();MD.camYaw=MD.p.ry+Math.PI;MD.camPitch=.18;MD.camDist=4.2;for(let i=0;i<20;i++)mdMarche(MD,1/30)});await p.waitForTimeout(500);
+await p.screenshot({path:S+'shots/monde-perso-'+W+'.png'});
 // L'open world : deux traders arrivent, un troisième trop ancien n'apparaît pas.
-await p.evaluate(()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u1',{p:'Karim',s:'roi',x:P.x+3,y:P.y,z:P.z+3,r:0,g:'salut',t:now}],['u2',{p:'Léa',s:'chevalier',x:P.x-3,y:P.y,z:P.z+3,r:0,g:'',t:now}],['u3',{p:'Vieux',s:'recrue',x:0,y:3,z:0,r:0,g:'',t:now-120000}]].forEach(d=>f({id:d[0],data:()=>d[1]}))})});
+await p.evaluate(()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u1',{p:'Karim',s:'roi',x:P.x+3,y:P.y,z:P.z+3,r:0,g:'salut',t:now}],['u2',{p:'Léa',s:'chevalier.f1',x:P.x-3,y:P.y,z:P.z+3,r:0,g:'',t:now}],['u3',{p:'Vieux',s:'recrue',x:0,y:3,z:0,r:0,g:'',t:now-120000}]].forEach(d=>f({id:d[0],data:()=>d[1]}))})});
 await p.waitForTimeout(600);
 const ow=await p.evaluate(()=>({autres:Object.keys(MD.autres).sort().join(','),nb:document.getElementById('md-nb-j').textContent,ecrit:_ecrits.length>0&&_ecrits[0][0]==='monde/moi',champs:Object.keys(_ecrits[_ecrits.length-1][1]).sort().join(',')}));
 ok(ow.autres==='u1,u2'&&ow.nb==='3','open world : les traders récents apparaissent ('+ow.autres+'), compteur '+ow.nb);
+const corpsAutres=await p.evaluate(async()=>{for(let i=0;i<50&&!(MD.autres.u2.obj.reel&&MD.autres.u1.obj.reel);i++)await new Promise(r=>setTimeout(r,200));
+  return {u1:MD.autres.u1.obj.reel&&MD.autres.u1.obj.reel.anim.tpl.corps,u2:MD.autres.u2.obj.reel&&MD.autres.u2.obj.reel.anim.tpl.corps,
+    appels:MD.renderer.info.render.calls,triangles:MD.renderer.info.render.triangles}});
+ok(corpsAutres.u1==='h'&&corpsAutres.u2==='f','les autres traders ont leur corps (Karim '+corpsAutres.u1+', Léa '+corpsAutres.u2+')');
+console.log('     rendu : '+corpsAutres.appels+' dessins, '+corpsAutres.triangles+' triangles par image');
 ok(ow.ecrit&&ow.champs==='g,p,r,s,t,v,x,y,z','ta présence est publiée dans monde/{uid} avec les seuls champs prévus');
 await p.screenshot({path:S+'shots/monde-joueurs-'+W+'.png'});
 // Quitter : l'écran se ferme, Échap aussi.

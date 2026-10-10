@@ -1,0 +1,7 @@
+Les personnages, tenues, coiffures et animations de ce dossier viennent des packs de Quaternius
+(https://quaternius.com) : Universal Base Characters, Modular Character Outfits - Fantasy,
+Universal Animation Library et Universal Animation Library 2 (versions Standard).
+
+Licence : CC0 1.0 Universal (domaine public) — https://creativecommons.org/publicdomain/zero/1.0/
+
+Assemblés, réduits et compressés pour Minotor Trading (outils/monde/persos/).

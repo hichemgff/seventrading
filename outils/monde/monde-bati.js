@@ -19,6 +19,9 @@ function mdMatieres(){
     feuille:std({roughness:.88,metalness:0}),
     lumiere:new T.MeshBasicMaterial({color:0xffd9a0})
   };
+  // Le métal ne brille que s'il reflète quelque chose : le ciel (sans lui, le dôme d'or du temple était noir).
+  var env=MD&&MD.env;
+  if(env){MD_MATS.or.envMap=env;MD_MATS.or.envMapIntensity=.8;MD_MATS.metal.envMap=env;MD_MATS.metal.envMapIntensity=.7;MD_MATS.verre.envMap=env;MD_MATS.verre.envMapIntensity=.6}
   return MD_MATS;
 }
 function mdGeos(){

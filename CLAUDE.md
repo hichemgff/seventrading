@@ -726,21 +726,36 @@ des **skins débloqués par le niveau**. Aucun son. Fichiers (injectés après l
   dôme d'or, fontaine, réverbères, bancs, ponts à piles, pontons, végétation en instances (pins, chênes, palmiers, rochers) et un vrai
   **trois-mâts** (`mdNavire` : coque galbée en couples, bordé, gaillards, mâts, vergues, voiles gonflées, foc, haubans, pavillon ;
   chargé d'or pour un payout). Collisions en cercles (`bloque`, avec leur hauteur).
-- `monde-perso.js` — **le personnage** articulé de 1,8 m (`mdPerso` : visage, cheveux, épaules, mains, bottes ; marche, course, saut,
-  gestes saluer / applaudir / danser `mdAnimer`, cape qui ondule, aura) ; **les faits** du trader (`mdFaits` : séances, validés,
-  financés, lives, payouts, meilleure série verte), **le niveau** (`mdNiveau`, XP) et **12 skins** (`MD_SKINS` : Recrue, Apprenti,
-  Conquérant, Financé, Premier payout, Série verte, Marchand, Inarrêtable, Mage du live, Chevalier d'or, Roi, Minotaure), choix gardé
-  dans `users/{uid}.monde.skin`.
+- `monde-perso.js` — **de vrais personnages** (choix de l'utilisateur : « beaucoup plus réaliste et beaucoup plus performant ») :
+  modèles animés CC0 de Quaternius (`3d/persos/`, voir plus bas), un squelette de 65 os, visage, yeux, cheveux, tenues texturées,
+  animations capturées re-ciblées au chargement (`mdCibler` : chaque rotation en écart à la pose de repos du personnage). Un personnage
+  = 4 à 6 dessins (une matière par pièce, un squelette partagé par toutes ses pièces) ; `mdPerso(skin, app)` rend un groupe que le jeu
+  place, le modèle s'y installe dès qu'il est chargé (`mdPersosCharger`, le bonhomme d'autrefois `mdPersoSimple` en secours) ; jamais
+  détruire ses géométries ni ses matières partagées (`mdPersoJeter`). **Allures** (`mdAnimerReel`) : repos, marche, jogging, sprint (vitesse
+  de lecture = vitesse réelle / allure mesurée pied posé au sol `MD_ALLURE`, les pieds ne glissent pas), envol, air, réception ; immobile
+  9 s : bras croisés, téléphone ou discussion. **Gestes** : saluer (bras droit levé et main ouverte, calculé sur les os `mdSaluer`), bravo
+  (pouce levé, clip « Yes »), danser. **12 skins** (`MD_SKINS[].p` : tenue Paysan / Rôdeur et sa planche, coiffure par corps, couleur des
+  cheveux, barbe, teinture des verts de la tenue `mdTeinter` — bleu nuit, bordeaux, violet, pourpre, acier, noir —, métal en or, capuche,
+  épaulières, cape `mdCape`, couronne `mdCouronne`, cornes `mdCornes`, aura) : Recrue, Apprenti, Conquérant, Financé, Premier payout,
+  Série verte, Marchand, Inarrêtable, Mage du live, Chevalier d'or, Roi, Minotaure. **L'apparence** : corps Homme / Femme et 4 teints
+  (`MD_TEINTS`), gardés dans `users/{uid}.monde` (`skin`, `corps`, `teint`). **Les faits** du trader (`mdFaits`) et **le niveau** (`mdNiveau`).
+  Le panneau « Ton personnage » montre un **portrait 3D** de chaque skin (`mdPortraits`, rendu hors écran par le moteur du monde).
 - `monde-jeu.js` — le rendu (ciel physique, soleil et ombres qui suivent le joueur, mer à vaguelettes, grain du sol), **marcher**
   (ZQSD / WASD / flèches, Maj, Espace, souris, pad au doigt ; `mdMarche` : jamais dans l'eau, ni dans un mur, ni sur une pente trop
-  raide, glisse le long des obstacles ; caméra qui monte puis se rapproche plutôt que de traverser relief et murs) et **la vue du ciel**
+  raide, glisse le long des obstacles ; 4,8 m/s au clavier, 7,6 m/s avec Maj ; caméra qui monte puis se rapproche plutôt que de traverser
+  relief et murs) et **la vue du ciel**
   (clic sur une île, « Marcher ici » `mdDescendre`, arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : les plus
   importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface) ; `E` ouvre la fiche du
   compte devant soi ; mini-carte ; panneau « Ton personnage » (`mdSkinsOuvrir`) et « Les traders dans le monde » (`mdJoueursOuvrir`).
-- `monde-reseau.js` — **l'open world** : présence dans `monde/{uid}` (`p` pseudo, « Un trader » pour un profil privé, `s` skin, `x y z r`,
+- Le relief : une grille par île, à la taille de **toute sa pente sous-marine** (jusqu'à 1,6 fois le rayon de sa côte, là où elle
+  s'avance le plus), à la hauteur de cette île seule (`mdHautIle`), sans les carrés posés sur le fond (un plan à −14,3 m) : plus de bord
+  carré qui coupait les îles sous l'eau. Le métal du décor (dôme d'or du temple…) reflète le ciel (`MD.env`).
+- `monde-reseau.js` — **l'open world** : présence dans `monde/{uid}` (`p` pseudo, « Un trader » pour un profil privé, `s` skin, corps et
+  teint en un seul champ `mdSkinCode` « roi.f2 », `x y z r`,
   `g` geste, `t`, `v`), une écriture par seconde au plus en mouvement, un battement toutes les 12 s, effacée en quittant ; écoute de la
   collection (`onSnapshot`, ajouté aux `fbFns`), les autres apparaissent avec leur skin, leur pseudo et leurs gestes (plus de 45 s sans
-  nouvelles = parti). Sans la règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
+  nouvelles = parti) ; animés à plein régime de près, moins souvent au loin, pas du tout hors de l'écran ni au-delà de 260 m. Sans la
+  règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
 
 ```
 match /monde/{uid} {
@@ -751,6 +766,10 @@ match /monde/{uid} {
 }
 ```
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Test : `monde.mjs` (et 390 844).
+- **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
+  `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`
+  (textures chargées au besoin), `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`construire.py`, `compresser.mjs`,
+  sources et marche à suivre dans `LISEZMOI.md`). `base.mjs` sert `/3d/` aux tests.
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -1138,7 +1157,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
-node monde.mjs            # le monde de l'Empire : archipel, parcelles plates, marche, ponts, étiquettes, skins, open world (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, parcelles plates, marche, ponts, étiquettes, vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

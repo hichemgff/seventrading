@@ -13,7 +13,7 @@ var MD_ICO={
   perso:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',joueurs:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5M18 14c2 .8 3 2.8 3 6"/>',
   plein:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',fermer:'<path d="M6 6l12 12M18 6L6 18"/>',aide:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.6-2.5 2-2.5 3.5M12 17h.01"/>',
   salut:'<path d="M7 11V6a1.5 1.5 0 013 0v5M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V12M16 11V8a1.5 1.5 0 013 0v5c0 4-3 8-7 8s-6-2-7.5-5L3 13a1.5 1.5 0 012.5-1.5L7 13"/>',
-  bravo:'<path d="M8 13l-3-3a1.5 1.5 0 012-2l4 4M10 9L7 6a1.5 1.5 0 012-2l5 5M13 6l-1-1a1.5 1.5 0 012-2l4 4c3 3 3 7 0 10s-7 3-10 0l-3-3a1.5 1.5 0 012-2l2 2"/>',
+  bravo:'<path d="M7 11v9H4.5A1.5 1.5 0 013 18.5v-6A1.5 1.5 0 014.5 11H7z"/><path d="M7 11l3.6-6.6A1.9 1.9 0 0114 5.6L13.4 10h5.1a2 2 0 012 2.4l-1.3 6.1A2 2 0 0117.2 20H7"/>',
   danse:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
@@ -32,6 +32,14 @@ function mdOuvrir(focus){
   var etape=function(t,p){var e=document.getElementById('md-etape');if(e)e.textContent=t;var b=document.getElementById('md-ch-p');if(b)b.style.width=p+'%'};
   etape('Le moteur du monde se met en marche…',12);
   (typeof m3Charger==='function'?m3Charger():Promise.reject()).then(function(){
+    etape('Ton personnage s’habille…',32);
+    // Le personnage du trader : son modèle, ses animations et ses textures (le monde l'attend 8 s au plus,
+    // sinon il arrive dès qu'il est prêt et le bonhomme d'autrefois le remplace en attendant).
+    var app=mdApparence(), sk=mdSkinChoisi();
+    var pret=mdPersosCharger(app.corps).then(function(){mdPersoMats(app.corps,sk.p||{},app.teint);return mdPersoTexPrets()});
+    return Promise.race([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)})]);
+  }).then(function(){
+    if(document.getElementById('md')!==el)return;
     etape('Les îles sortent de la mer…',45);
     setTimeout(function(){
       if(document.getElementById('md')!==el)return;
@@ -71,7 +79,7 @@ function mdConstruire(el,focus,etape){
   var T=THREE, data=getUserData()||{};
   var S={off:[],labels:[],cols:[],t:0,mode:'marche',cle:{},geste:null,gesteT:0,autres:{},el:el};
   MD=S;
-  S.F=mdFaits(data);S.niv=mdNiveau(S.F);S.skin=mdSkinChoisi(S.F);
+  S.F=mdFaits(data);S.niv=mdNiveau(S.F);S.skin=mdSkinChoisi(S.F);S.app=mdApparence();
   S.W=mdPlanMonde(mdFirmesMonde());
   var W=S.W;
   // Les comptes du trader, sur l'île de leur firme.
@@ -101,6 +109,8 @@ function mdConstruire(el,focus,etape){
   }else sc.background=new T.Color(0x9cc4dc);
   // Le reflet du ciel ne sert qu'à la mer (en lumière d'ambiance, il surexposait tout).
   if(S.sky){var pm=new T.PMREMGenerator(r);S.env=pm.fromScene(S.sky).texture;pm.dispose()}
+  // … et aux personnages, en touche légère (le métal, l'or des couronnes et les yeux en ont besoin).
+  if(S.env)mdPersosEnv(S.env);
   sc.fog=new T.Fog(0xb7cfdc,420,2600);
   var hemi=new T.HemisphereLight(0xd8e8f4,0x8a8676,.8);sc.add(hemi);
   var dl=new T.DirectionalLight(0xfff0d8,2.6);dl.position.copy(soleil).multiplyScalar(260);dl.castShadow=true;
@@ -161,7 +171,7 @@ function mdConstruire(el,focus,etape){
   etape('Les navires hissent les voiles…',90);
   mdFlotte(S);
   // Le personnage.
-  S.moi=mdPerso(S.skin.look);sc.add(S.moi);
+  S.moi=mdPerso(S.skin,S.app);sc.add(S.moi);
   var dep=mdDepart(S,focus);S.p={x:dep.x,z:dep.z,y:mdSolMarche(W,dep.x,dep.z).y,ry:dep.ry,vy:0,v:0,sol:true};
   S.camYaw=dep.ry+Math.PI;S.camPitch=.32;S.camDist=7.5;S.camP=new T.Vector3();
   S.ciel={tx:0,tz:0,ty:0,d:820,yaw:.6,pitch:.95};
@@ -194,13 +204,17 @@ function mdDepart(S,focus){
 
 /* ── La terre : une grille par île, colorée selon l'altitude, la pente, les rues, la place et les parcelles. ── */
 function mdTerrainMesh(W,il){
-  var T=THREE, ext=il.R*1.62, pas=il.hub?2.4:2, n=Math.ceil(ext*2/pas), pos=[], col=[], idx=[], uv=[];
+  // La grille couvre toute la pente sous-marine de l'île, là où sa côte s'avance le plus (la pente descend jusqu'à
+  // 1,6 fois le rayon de la côte) : plus de bord carré qui coupait l'île sous l'eau.
+  var fmax=1;for(var a=0;a<128;a++)fmax=Math.max(fmax,mdForme(il,a/128*Math.PI*2));
+  var T=THREE, ext=Math.ceil(il.R*fmax*1.62+4), pas=il.hub?2.4:2, n=Math.ceil(ext*2/pas), pos=[], col=[], idx=[], uv=[], hs=[];
   var c=new T.Color(), cr=new T.Color(), lin=function(h){return new T.Color(h).convertSRGBToLinear()};
   var K={fond:lin(0x123A46),lagon:lin(0x5FA8A4),sableM:lin(0xBFA77A),sable:lin(0xE2D2A8),herbe:lin(0x6C9446),herbeF:lin(0x557E36),foret:lin(0x3E6630),roche:lin(0x8A8072),rocheF:lin(0x6E665C),neige:lin(0xEDEBE6),
     rue:lin(0x9E9384),rueF:lin(0x857B6E),place:lin(0xB5AB9A),terre:lin(0x8C7656)};
   for(var j=0;j<=n;j++)for(var i=0;i<=n;i++){
-    var x=il.x-ext+i*pas, z=il.z-ext+j*pas, h=mdHaut(W,x,z);
-    pos.push(x,h,z);uv.push(x/3,z/3);
+    // La hauteur de cette île seulement : là où deux îles se recouvrent, la plus haute passe devant (sans double surface).
+    var x=il.x-ext+i*pas, z=il.z-ext+j*pas, h=mdHautIle(il,x,z);
+    pos.push(x,h,z);uv.push(x/3,z/3);hs.push(h);
     var hn=h, nv=mdBruit(x*.11,z*.11)*.5+.5;
     if(hn<-2)c.copy(K.fond).lerp(K.lagon,mdLiss(-7,-1.5,hn));
     else if(hn<.5)c.copy(K.lagon).lerp(K.sableM,mdLiss(-2,.5,hn));
@@ -226,7 +240,11 @@ function mdTerrainMesh(W,il){
     }
     col.push(c.r,c.g,c.b);
   }
-  for(var j2=0;j2<n;j2++)for(var i2=0;i2<n;i2++){var a=j2*(n+1)+i2,b=a+1,d=a+n+1,e=d+1;idx.push(a,d,b,b,d,e)}
+  // Les carrés posés sur le fond de la mer ne servent à rien (le fond est un plan) : on ne les dessine pas.
+  var fond=-13.9;
+  for(var j2=0;j2<n;j2++)for(var i2=0;i2<n;i2++){var a=j2*(n+1)+i2,b=a+1,d=a+n+1,e=d+1;
+    if(hs[a]<=fond&&hs[b]<=fond&&hs[d]<=fond&&hs[e]<=fond)continue;
+    idx.push(a,d,b,b,d,e)}
   var g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   // Les pentes raides prennent la roche.
@@ -334,13 +352,13 @@ function mdInterfaceHTML(S){
     +'<button type="button" class="md-moi" onclick="mdSkinsOuvrir()" data-tip="Ton personnage et tes skins">'
       +'<span class="md-niv"><b>'+N.n+'</b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="f"/><circle cx="20" cy="20" r="17" class="v" stroke-dasharray="'+(N.p*106.8).toFixed(1)+' 106.8" transform="rotate(-90 20 20)"/></svg></span>'
       +'<span class="md-moi-t"><b>'+mdE(mdPseudo())+'</b><em>Niveau '+N.n+' · '+mdE(sk.nom)+'</em></span>'+mdIco('perso')+'</button>'
-    +'<div class="md-gestes" id="md-gestes"><button type="button" onclick="mdGeste(\'salut\')" data-tip="Saluer (1)">'+mdIco('salut')+'</button><button type="button" onclick="mdGeste(\'bravo\')" data-tip="Applaudir (2)">'+mdIco('bravo')+'</button><button type="button" onclick="mdGeste(\'danse\')" data-tip="Danser (3)">'+mdIco('danse')+'</button></div>'
+    +'<div class="md-gestes" id="md-gestes"><button type="button" onclick="mdGeste(\'salut\')" data-tip="Saluer (1)">'+mdIco('salut')+'</button><button type="button" onclick="mdGeste(\'bravo\')" data-tip="Bravo (2)">'+mdIco('bravo')+'</button><button type="button" onclick="mdGeste(\'danse\')" data-tip="Danser (3)">'+mdIco('danse')+'</button></div>'
     +'<div class="md-invite" id="md-invite"></div>'
     +'<div class="md-mini"><canvas id="md-mini" width="220" height="220"></canvas></div>'
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, applaudir, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div></div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';
 }
@@ -534,7 +552,8 @@ function mdMarche(S,dt){
   var ax=(K.d?1:0)-(K.g?1:0), az=(K.av?1:0)-(K.ar?1:0);
   if(j){ax=j.x;az=-j.y}
   var l=Math.hypot(ax,az);
-  var vmax=K.run||(j&&Math.hypot(j.x,j.y)>.92)?7.2:3.6;
+  // Au pas de course par défaut, au sprint avec Maj (ou le pouce au bord du pad) ; un pouce léger fait marcher.
+  var vmax=K.run||(j&&Math.hypot(j.x,j.y)>.92)?7.6:4.8;
   var cible=0;
   if(l>.05){
     ax/=Math.max(1,l);az/=Math.max(1,l);
@@ -635,33 +654,85 @@ function mdMinimap(S){
 /* ── Le panneau latéral : le personnage et ses skins, les joueurs ── */
 function mdPanFermer(){var p=document.getElementById('md-pan');if(p)p.classList.remove('on')}
 function mdSkinsOuvrir(){
-  var S=MD;if(!S)return;var F=S.F, N=S.niv;
-  var lignes=MD_SKINS.map(function(s){
+  var S=MD;if(!S)return;var F=S.F, N=S.niv, A=S.app;
+  var portraits=S.portraits&&S.portraits.cle===A.corps+A.teint?S.portraits.img:null;
+  var cartes=MD_SKINS.map(function(s){
     var ok=s.ok(F), pr=s.prog?s.prog(F):null, pct=pr?Math.min(100,pr[0]/pr[1]*100):100, cur=s.id===S.skin.id;
-    var sw=[s.look.haut,s.look.cape||s.look.bas,s.look.chapeauC||s.look.ceinture].map(function(c){return '<i style="background:#'+('000000'+c.toString(16)).slice(-6)+'"></i>'}).join('');
-    return '<button type="button" class="md-sk'+(ok?'':' bloque')+(cur?' on':'')+'"'+(ok?' onclick="mdSkinChoisir(\''+s.id+'\')"':' disabled')+'>'
-      +'<span class="md-sk-c">'+sw+'</span><span class="md-sk-t"><b>'+mdE(s.nom)+'</b><em>'+mdE(s.quoi)+'</em>'
-      +(ok?'':'<span class="md-sk-p"><i style="width:'+pct.toFixed(1)+'%"></i></span>')+'</span>'
-      +(ok?(cur?'<span class="md-sk-e">Porté</span>':''):mdIco('cadenas'))+'</button>';
+    var img=portraits&&portraits[s.id]?'<img src="'+portraits[s.id]+'" alt="">':'<i class="md-sk2-attente"></i>';
+    return '<button type="button" class="md-sk2'+(ok?'':' bloque')+(cur?' on':'')+'"'+(ok?' onclick="mdSkinChoisir(\''+s.id+'\')"':' disabled')+' data-tip="'+mdE(s.quoi)+'">'
+      +'<span class="md-sk2-i">'+img+(ok?(cur?'<span class="md-sk2-e">Porté</span>':''):'<span class="md-sk2-c">'+mdIco('cadenas')+'</span>')+'</span>'
+      +'<b>'+mdE(s.nom)+'</b>'+(ok?'<em>'+(cur?'Sur toi':'Débloqué')+'</em>':'<span class="md-sk-p"><i style="width:'+pct.toFixed(1)+'%"></i></span><em>'+mdE(s.quoi)+'</em>')+'</button>';
   }).join('');
   var nb=MD_SKINS.filter(function(s){return s.ok(F)}).length;
+  var teints=MD_TEINTS.map(function(t,i){return '<button type="button" class="md-teint'+(A.teint===i?' on':'')+'" style="--c:#'+('000000'+t.c.toString(16)).slice(-6)+'" onclick="mdTeintChoisir('+i+')" aria-label="Teint '+mdE(t.nom)+'" data-tip="'+mdE(t.nom)+'"></button>'}).join('');
   var p=document.getElementById('md-pan');
   p.innerHTML='<header><div><b>Ton personnage</b><em>Niveau '+N.n+' · '+N.xp+' XP · encore '+N.reste+' XP pour le niveau '+(N.n+1)+'</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>'
     +'<div class="md-xp"><i style="width:'+(N.p*100).toFixed(1)+'%"></i></div>'
     +'<div class="md-faits"><span><b>'+F.seances+'</b>séances</span><span><b>'+F.val+'</b>validés</span><span><b>'+F.nbPay+'</b>payouts</span><span><b>'+F.serie+'</b>série verte</span></div>'
-    +'<div class="md-sks-h"><b>Les skins</b><em>'+nb+' sur '+MD_SKINS.length+' débloqués</em></div><div class="md-sks">'+lignes+'</div>';
+    +'<div class="md-app"><div class="md-app-l"><span>Corps</span><div class="md-seg"><button type="button" class="'+(A.corps==='h'?'on':'')+'" onclick="mdCorpsChoisir(\'h\')">Homme</button><button type="button" class="'+(A.corps==='f'?'on':'')+'" onclick="mdCorpsChoisir(\'f\')">Femme</button></div></div>'
+      +'<div class="md-app-l"><span>Teint</span><div class="md-teints">'+teints+'</div></div></div>'
+    +'<div class="md-sks-h"><b>Les skins</b><em>'+nb+' sur '+MD_SKINS.length+' débloqués</em></div><div class="md-sks2">'+cartes+'</div>';
   p.classList.add('on');
+  // Les portraits : chaque skin rendu en 3D, sur le corps et le teint choisis (une fois, puis gardés).
+  if(!portraits)mdPortraits(S,function(img){var q=document.getElementById('md-pan');if(img&&q&&q.classList.contains('on')&&MD===S)mdSkinsOuvrir()});
+}
+/* Les portraits des skins : rendus hors écran par le moteur du monde, sur fond transparent. */
+function mdPortraits(S,fini){
+  var A=S.app, cle=A.corps+A.teint;
+  if(S.portraitsEnCours===cle)return;
+  if(!MD_PERSOS.pret[A.corps]){mdPersosCharger(A.corps).then(function(){if(MD===S)mdPortraits(S,fini)}).catch(function(){fini(null)});return}
+  S.portraitsEnCours=cle;
+  MD_SKINS.forEach(function(s){mdPersoMats(A.corps,s.p||{},A.teint)});
+  mdPersoTexPrets().then(function(){
+    if(MD!==S)return;
+    var T=THREE, W=168, H=224, r=S.renderer, out={};
+    var rt=new T.WebGLRenderTarget(W,H);rt.texture.encoding=T.sRGBEncoding;
+    var sc=new T.Scene();sc.add(new T.HemisphereLight(0xe8eef6,0x4a4036,1.3));
+    var cle1=new T.DirectionalLight(0xfff2e0,2.8);cle1.position.set(1.6,3,3.2);sc.add(cle1);
+    var dos=new T.DirectionalLight(0xb8c8ff,1.6);dos.position.set(-2.2,2.6,-2.4);sc.add(dos);
+    var cam=new T.PerspectiveCamera(24,W/H,.1,30);cam.position.set(.7,1.3,4.6);cam.lookAt(0,.93,0);
+    var px=new Uint8Array(W*H*4), cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'), im=x.createImageData(W,H);
+    var cc=r.getClearColor(new T.Color()).getHex(), ca=r.getClearAlpha(), ombres=r.shadowMap.enabled;
+    r.setClearColor(0x000000,0);r.shadowMap.enabled=false;
+    MD_SKINS.forEach(function(s){
+      var P=mdPerso(s,A);P.rotation.y=.32;sc.add(P);
+      mdAnimer(P,0,0,false,null,0);if(P.reel)P.reel.anim.mixer.setTime(.9);
+      r.setRenderTarget(rt);r.clear();r.render(sc,cam);r.readRenderTargetPixels(rt,0,0,W,H,px);
+      for(var y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);
+      x.putImageData(im,0,0);out[s.id]=cv.toDataURL('image/png');
+      mdPersoJeter(P);
+    });
+    r.setRenderTarget(null);r.setClearColor(cc,ca);r.shadowMap.enabled=ombres;rt.dispose();
+    S.portraits={cle:cle,img:out};S.portraitsEnCours=null;fini(out);
+  }).catch(function(){S.portraitsEnCours=null;fini(null)});
+}
+/* Changer de personnage : le nouveau prend la place de l'ancien (les ressources partagées restent). */
+function mdMoiRemplacer(S){
+  var pos=S.moi.position.clone(), ry=S.moi.rotation.y, vis=S.moi.visible;
+  mdPersoJeter(S.moi);
+  S.moi=mdPerso(S.skin,S.app);S.moi.position.copy(pos);S.moi.rotation.y=ry;S.moi.visible=vis;S.scene.add(S.moi);
+  if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
+}
+function mdMondeSauver(champs){
+  try{var d=getUserData()||{};d.monde=Object.assign({},d.monde||{},champs);if(typeof saveUserData==='function'){window.jdSauverMuet=true;saveUserData(d)}}catch(_){}
 }
 function mdSkinChoisir(id){
   var S=MD;if(!S)return;var s=mdSkin(id);if(!s.ok(S.F))return;
-  S.skin=s;
-  var pos=S.moi.position.clone(), ry=S.moi.rotation.y;
-  S.scene.remove(S.moi);S.moi.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
-  S.moi=mdPerso(s.look);S.moi.position.copy(pos);S.moi.rotation.y=ry;S.scene.add(S.moi);
-  try{var d=getUserData()||{};d.monde=Object.assign({},d.monde||{},{skin:id});if(typeof saveUserData==='function'){window.jdSauverMuet=true;saveUserData(d)}}catch(_){}
+  S.skin=s;mdMoiRemplacer(S);mdMondeSauver({skin:id});
   var t=document.querySelector('.md-moi-t em');if(t)t.textContent='Niveau '+S.niv.n+' · '+s.nom;
-  if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
   mdSkinsOuvrir();
+}
+function mdCorpsChoisir(c){
+  var S=MD;if(!S||S.app.corps===c)return;
+  S.app=Object.assign({},S.app,{corps:c==='f'?'f':'h'});mdMondeSauver({corps:S.app.corps});
+  // Le modèle de l'autre corps se charge s'il ne l'est pas encore ; le personnage change dès qu'il est là.
+  mdPersosCharger(S.app.corps).then(function(){if(MD!==S)return;mdPersoMats(S.app.corps,S.skin.p||{},S.app.teint);return mdPersoTexPrets()}).then(function(){if(MD===S){mdMoiRemplacer(S);mdSkinsOuvrir()}}).catch(function(){if(MD===S)mdMoiRemplacer(S)});
+  mdSkinsOuvrir();
+}
+function mdTeintChoisir(i){
+  var S=MD;if(!S||S.app.teint===i)return;
+  S.app=Object.assign({},S.app,{teint:i});mdMondeSauver({teint:i});
+  mdMoiRemplacer(S);mdSkinsOuvrir();
 }
 function mdJoueursOuvrir(){
   var S=MD;if(!S)return;
