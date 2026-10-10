@@ -61,7 +61,7 @@ function acc2Rendre(data){
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
   a2Brancher(h);
-  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h)}
+  if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h);a2Compter(h)}
 }
 
 /* ─── Les chiffres ─── */
@@ -229,6 +229,15 @@ function a2TresorHTML(D){
       +'</div>'
     +'</div>'+chiffres+'</section>';
 }
+/* Les montants signés des cartes (séances) comptent de 0 à leur valeur. */
+function a2Compter(h){
+  if(document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  h.querySelectorAll('.a2-nb[data-v]').forEach(function(el){
+    var v=Number(el.getAttribute('data-v'))||0, fin=el.textContent, t0=0;if(!v)return;
+    var pas=function(t){if(!t0)t0=t;var q=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-q,4);el.textContent=q<1?a2M(Math.round(v*e),true):fin;if(q<1&&el.isConnected)requestAnimationFrame(pas)};
+    el.textContent=a2M(0,true);requestAnimationFrame(pas);
+  });
+}
 function a2Vitrine(s){var r=document.querySelector('#acc2 .a2-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 async function a2Objectif(){
   var d=getUserData()||{}, HM=d.homeMilestones||{};
@@ -253,10 +262,10 @@ function a2CarteHTML(c,i){
   var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  // La jauge : un demi-cercle, la progression vers l'objectif.
-  var jauge='<svg class="a2-ja" viewBox="0 0 140 78" aria-hidden="true">'
-    +'<path d="M12 70 A58 58 0 0 1 128 70" class="f" pathLength="100"/>'
-    +(p>0?'<path d="M12 70 A58 58 0 0 1 128 70" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/>':'')
+  // La jauge : un anneau complet (choix de l'utilisateur : plus de demi-cercle), la progression vers l'objectif.
+  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 120 120" aria-hidden="true">'
+    +'<circle cx="60" cy="60" r="50" class="f" pathLength="100"/>'
+    +(p>0?'<circle cx="60" cy="60" r="50" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 60 60)"/>':'')
     +'</svg>';
   var bas=[];
   if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown restant</em><b>'+a2M(dd)+'</b><i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i></span>');
@@ -267,7 +276,7 @@ function a2CarteHTML(c,i){
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' disponible':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b>'+a2M(c.pl,true)+'</b><em>'+(c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n:Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ ':'')+Math.round(c.pct)+' % de '+a2K(c.cible):'Sans objectif')+'</em></span></span>'
     +'<span class="a2-ca-b">'+bas.slice(0,2).join('')+'</span></button>';
 }
 function a2ComptesHTML(D){
@@ -321,17 +330,24 @@ function a2SeancesHTML(D){
       +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span>'+a2Jour(S[n-1].iso)+'</span></div>';
   }
   var R=30,C=2*Math.PI*R, tg=n?g/n:0;
-  var stats=n?'<div class="a2-se-k">'
-      +'<div class="a2-se-ring" data-tip="Séances gagnantes sur les '+n+' dernières"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg>'
-        +'<span><b>'+Math.round(tg*100)+' %</b><em>gagnantes</em></span></div>'
-      +'<dl>'
-        +'<div><dt>Net</dt><dd class="'+(tot<0?'neg':'pos')+'">'+a2M(tot,true)+'</dd><span>sur '+a2Plur(n,'séance')+'</span></div>'
-        +'<div><dt>Série en cours</dt><dd class="'+(signe<0?'neg':'pos')+'">'+(serie?a2Plur(serie,signe>0?'verte':'rouge'):'—')+'</dd></div>'
-        +'<div><dt>Meilleure</dt><dd class="pos">'+a2M(best.v,true)+'</dd><span>'+a2Jour(best.iso)+'</span></div>'
-        +'<div><dt>Pire</dt><dd class="'+(pire.v<0?'neg':'pos')+'">'+a2M(pire.v,true)+'</dd><span>'+a2Jour(pire.iso)+'</span></div>'
-      +'</dl></div>':'';
+  // Cinq cartes vivantes (choix de l'utilisateur : « plus design, avec des cartes et des animations ») : une icône
+  // teintée, une couleur par sens, un chiffre qui compte, un petit graphique chacune. Couleurs pleines.
+  var cum=0, pts=S.map(function(x){cum+=x.v;return cum}), lo=Math.min(0,...pts), hi=Math.max(0,...pts), sp=(hi-lo)||1;
+  var spark=n>1?'<svg class="a2-sk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+pts.map(function(v,k){return (k?'L':'M')+(k/(n-1)*100).toFixed(1)+' '+(26-(v-lo)/sp*24).toFixed(1)}).join(' ')+'" pathLength="1"/></svg>':'';
+  var mxv=Math.max(1,...S.map(function(x){return Math.abs(x.v)}));
+  var carte=function(cls,ic,lib,val,vis,sous){return '<div class="a2-tk a2-st '+cls+'"><i class="a2-tk-i">'+a2Ico(ic)+'</i><dt>'+lib+'</dt><dd>'+val+'</dd>'+vis+(sous?'<span>'+sous+'</span>':'')+'</div>'};
+  var cpt=function(v){return '<b class="a2-nb" data-v="'+v+'">'+a2M(v,true)+'</b>'};
+  var stats=n?'<dl class="a2-se-tks">'
+      +'<div class="a2-tk a2-st reu'+(tg>=.5?' vert':' rouge')+'"><i class="a2-tk-i">'+a2Ico('cible')+'</i><dt>Gagnantes</dt>'
+        +'<dd class="a2-st-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(tg*100)+' %</b></dd>'
+        +'<span>'+g+' sur '+a2Plur(n,'séance')+'</span></div>'
+      +carte(tot<0?'rouge':'vert','roi','Net',cpt(tot),spark,'sur '+a2Plur(n,'séance'))
+      +carte(signe<0?'rouge':'vert','flamme','Série en cours',serie?a2Plur(serie,signe>0?'verte':'rouge'):'—','<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,k){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'" style="--k:'+k+'"></i>'}).join('')+'</span>','')
+      +carte('vert','eclair','Meilleure',cpt(best.v),'<i class="a2-tk-j"><u style="--w:'+(Math.abs(best.v)/mxv*100).toFixed(1)+'%"></u></i>',a2Jour(best.iso))
+      +carte(pire.v<0?'rouge':'vert','cal','Pire',cpt(pire.v),'<i class="a2-tk-j"><u style="--w:'+(Math.abs(pire.v)/mxv*100).toFixed(1)+'%"></u></i>',a2Jour(pire.iso))
+    +'</dl>':'';
   var derniers=n?'<div class="a2-se-l"><h3>Les dernières</h3>'+S.slice(-5).reverse().map(function(s){
-      return '<div class="a2-se-r"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span>'
+      return '<div class="a2-se-r '+(s.v<0?'neg':'pos')+'"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span>'
         +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div>':'';
   return '<section class="a2-s a2-seances" aria-labelledby="a2-se-t">'
     +'<header class="a2-h"><div><h2 id="a2-se-t">Tes séances</h2><p>Les 30 dernières, tous comptes confondus.</p></div></header>'
