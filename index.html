@@ -18299,8 +18299,8 @@ html.v2-calme .mt-tk-l[aria-hidden]{display:none}
       <button class="phase-btn active" id="btn-f">Financés</button>
       <button class="phase-btn" id="btn-l">Live</button>
     </div>
-    <button class="phase-rit" onclick="ouvrirRituel()" title="Poser l'équation du risque et la reporter sur les comptes">
-      <span>✦</span> RITUEL DU MATIN
+    <button class="phase-rit" onclick="ouvrirRituel()" data-tip="Poser l'équation du risque et la reporter sur les comptes">
+      <span>✦</span> ÉQUATION DU RISQUE
     </button>
   </div>
 
@@ -41619,7 +41619,7 @@ function jumpWeek(iso){
     });
     add('Aller à','profil','Mon profil','Données personnelles et sécurité',function(){openSettings()});
     try{if(typeof adminAutorise==='function'&&adminAutorise())add('Aller à','admin','Admin','Pilotage, membres, comparateur',function(){switchView('admin')})}catch(_){}
-    add('Rituel','soleil','Rituel du Matin','Équation du risque, 12 paramètres',function(){ouvrirRituel()});
+    add('Équation du risque','soleil','Équation du risque','Tes 12 paramètres avant la séance',function(){ouvrirRituel()});
 
     var data={};
     try{data=ensureRiskShape(ensureAccountingShape(getUserData()||{}))}catch(_){data={accounts:{}}}
@@ -41722,7 +41722,7 @@ function jumpWeek(iso){
      le matin, pas une fois par compte. */
   const rit=D('div','jdr');
   rit.innerHTML=
-    '<div class="jdr-top"><div class="jdr-brand">RITUEL DU MATIN</div>'
+    '<div class="jdr-top"><div class="jdr-brand">ÉQUATION DU RISQUE</div>'
     +'<div class="jdr-dots" id="jdr-dots"></div>'
     +'<button class="jdr-x" onclick="fermerRituel()">Quitter</button></div>'
     +'<div class="jdr-body"><div id="jdr-body"></div></div>'
