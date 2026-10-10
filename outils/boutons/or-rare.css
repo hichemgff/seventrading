@@ -227,7 +227,7 @@ html.v2 .kal-couches button.on{color:var(--nr-txt)!important;background:rgba(255
 /* Comptabilité : statut « En cours » blanc, « Payé » vert ; part des firmes en gris ; graphique sans filets dorés. */
 html.v2 .cp-stp.paye{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
 html.v2 .cp-stp.vide:hover{border-color:rgba(255,255,255,.4)!important}
-html.v2 .cp-split{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.2))!important}
+html.v2 .cp-split{background:rgba(255,255,255,.28)!important}
 html.v2 .cp-avis-i{color:#0d0d0f!important;background:#F2F2F4!important;box-shadow:none!important}
 html.v2 .ch-svg line[stroke^="rgba(212"]{stroke:rgba(255,255,255,.1)!important}
 html.v2 .ch-svg :is(.ch-panel,.ch-note){fill:rgba(237,237,240,.6)!important}

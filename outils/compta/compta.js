@@ -273,6 +273,7 @@ var CP_ICO={
   out:'<path d="M12 16V4M6.5 9.5L12 4l5.5 5.5"/><path d="M5 20h14"/>',
   cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
   part:'<path d="M12 3v9l7.8 4.5"/><circle cx="12" cy="12" r="9"/>',
+  roi:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
   q:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   csv:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -286,7 +287,8 @@ function cptaVue(kind){
   if(!host)return;
   var st=CP[kind], L=cpLignes(kind), S=cpStats(L.exp,L.pay);
   var a=acctData(), vide=!a.expenses.length&&!a.payouts.length;
-  var anime=!!window.cpEntree; window.cpEntree=0;
+  var cle=kind==='m'?currentMonth:CP.g.per, avant=(CP._cle||(CP._cle={}))[kind];
+  var anime=!!window.cpEntree||avant!==cle, dir=kind==='m'&&avant&&avant!==cle?(cle>avant?1:-1):0; window.cpEntree=0; CP._cle[kind]=cle;
 
   // ── En-tête : titre, période, ajouts.
   var titre, sous, choix='';
@@ -333,39 +335,48 @@ function cptaVue(kind){
     var dlt=S.net-np;
     if(np||S.net)compare='<span class="cp-cmp '+(dlt>=0?'ok':'ko')+'">'+(dlt>=0?'▲ ':'▼ ')+cpM(Math.abs(dlt))+' <small>vs '+esc(monthLabel(prev).split(' ')[0].toLowerCase())+'</small></span>';
   }
-  var courbe=cpCourbe(cpCumul(kind,L.exp,L.pay));
-  var bilan='<div class="cp-bilan '+(pos?'pos':'neg')+'">'
-    +'<div class="cp-lab">Bilan net '+compare+'</div>'
-    +'<div class="cp-net" data-cpv="'+S.net+'" data-signe="1">'+cpM(S.net,true)+'</div>'
-    +'<div class="cp-roi">'+(S.spent>0?'Pour 1 $ investi, <b>'+cpNb(roi,2)+' $</b> encaissés':'Payouts reçus moins dépenses')+'</div>'
-    +'<div class="cp-bal">'
-      +'<div class="cp-bal-l"><span>Encaissé</span><div class="cp-bal-t"><i class="in" style="width:'+(S.payout/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.payout)+'</b></div>'
-      +'<div class="cp-bal-l"><span>Dépensé</span><div class="cp-bal-t"><i class="out" style="width:'+(S.spent/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.spent)+'</b></div>'
-    +'</div>'+etat
-    +(courbe?'<div class="cp-courbe-w"><span>Net cumulé</span>'+courbe+'</div>':'')
+  var B=cpSeries(kind,L.exp,L.pay), roiMx=Math.max(2,roi*1.15);
+  var mot=kind==='m'?monthLabel(currentMonth).split(' ')[0]:(st.per==='tout'?'Bilan':st.per==='12'?'12 mois':st.per);
+  var bilan='<div class="cp-bilan '+(pos?'pos':'neg')+'" data-carre>'
+    +'<span class="cp-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<span class="cp-s-mot" aria-hidden="true">'+esc(mot)+'</span>'
+    +'<div class="cp-b-g">'
+      +'<div class="cp-lab"><i class="cp-s-live"></i>Bilan net '+compare+'</div>'
+      +'<div class="cp-net" data-cpv="'+S.net+'" data-signe="1">'+cpM(S.net,true)+'</div>'
+      +'<div class="cp-roi">'+(S.spent>0?'Pour 1 $ investi, <b>'+cpNb(roi,2)+' $</b> encaissés':'Payouts reçus moins dépenses')+'</div>'
+      +'<div class="cp-bal">'
+        +'<div class="cp-bal-l"><span>Encaissé</span><div class="cp-bal-t"><i class="in" style="width:'+(S.payout/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.payout)+'</b></div>'
+        +'<div class="cp-bal-l"><span>Dépensé</span><div class="cp-bal-t"><i class="out" style="width:'+(S.spent/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.spent)+'</b></div>'
+      +'</div>'+etat
+    +'</div>'
+    +'<div class="cp-b-d">'+cpCourbeHTML(B,kind)+cpCodeHTML(B)+'</div>'
     +'</div>';
 
-  // ── Les tuiles.
+  // ── Les instruments.
   var fini=S.achats-S.cours-S.sans, pv=fini>0?Math.round(S.val/fini*100):0, pp=S.val?Math.round(S.paid/S.val*100):0;
   var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
+  var der=B.b.slice(-12), mxb=Math.max(1,...der.map(function(x){return Math.max(x.p,x.d)}));
+  var mini=function(c){return '<span class="cp-mb" aria-hidden="true">'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+c+(v?'':' z')+'" style="--h:'+(v?Math.max(8,v/mxb*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
   var tuile=function(cls,ico,lab,val,num,sub,extra){
-    return '<div class="cp-tu '+cls+'"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
+    return '<div class="cp-tu '+cls+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
       +'<div class="cp-tu-v"'+(num!=null?' data-cpv="'+num+'"':'')+'>'+val+'</div><div class="cp-tu-s">'+sub+'</div>'+(extra||'')+'</div>';
   };
-  var tuiles='<div class="cp-tuiles">'
-    +tuile('in','in','Payouts reçus',cpM(S.payout),S.payout,S.nPay?cpPlur(S.nPay,'versement')+' · moy. '+cpM(S.payout/S.nPay):'Aucun versement')
-    +tuile('out','out','Dépenses',cpM(S.spent),S.spent,S.achats?cpPlur(S.achats,'compte acheté','comptes achetés')+' · moy. '+cpM(S.spent/Math.max(1,L.exp.length)):(L.exp.length?cpPlur(L.exp.length,'ligne'):'Aucune dépense'))
-    +'<div class="cp-tu reu"><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('cible')+'</span>Réussite</div>'
+  var tuiles=tuile('in'+(S.payout?'':' z'),'in','Payouts reçus',cpM(S.payout),S.payout,S.nPay?cpPlur(S.nPay,'versement')+' · moy. '+cpM(S.payout/S.nPay):'Aucun versement',mini('in'))
+    +tuile('out'+(S.spent?'':' z'),'out','Dépenses',cpM(S.spent),S.spent,S.achats?cpPlur(S.achats,'compte acheté','comptes achetés')+' · moy. '+cpM(S.spent/Math.max(1,L.exp.length)):(L.exp.length?cpPlur(L.exp.length,'ligne'):'Aucune dépense'),mini('out'))
+    +'<div class="cp-tu roi '+(roi>=1?'ok':'ko')+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('roi')+'</span>Pour 1 $ investi</div>'
+      +'<div class="cp-tu-v">'+(S.spent>0?cpNb(roi,2)+' <small>$</small>':'—')+'</div>'
+      +'<div class="cp-tu-s">'+(S.spent>0?(roi>=1?'rentabilisé ×'+cpNb(roi,1):'encore '+Math.round((1-roi)*100)+' % pour rentrer dans tes frais'):'Aucune dépense')+'</div>'
+      +'<span class="cp-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u><small style="left:'+(1/roiMx*100).toFixed(1)+'%">seuil</small></span></div>'
+    +'<div class="cp-tu reu" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('cible')+'</span>Réussite</div>'
       +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours et statuts à préciser)"><div class="cp-reu-a">'+cpAnneau(pv)+'<b>'+(fini>0?pv+' %':'—')+'</b></div>'
       +'<div class="cp-reu-t"><span><b>'+S.val+'</b> / '+fini+' éval validées</span>'
       +(S.cours?'<span><b>'+S.cours+'</b> en cours</span>':'')
       +(S.sans?'<span><b>'+S.sans+'</b> à préciser</span>':'')
       +'<span><b>'+S.paid+'</b> / '+S.val+' financés payés'+(S.val?' · '+pp+' %':'')+'</span></div></div></div>'
-    +'<div class="cp-tu part"'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
+    +'<div class="cp-tu part" data-carre'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
       +'<div class="cp-tu-v">'+(S.approx&&S.frais?'≈ ':'')+cpM(S.frais)+'</div>'
       +'<div class="cp-tu-s">'+(S.nPay?(pf?pf+' % du demandé · ':'')+'demandé '+cpM(S.demande)+', reçu '+cpM(S.payout):'Profit split et frais de retrait')+'</div>'
-      +(S.demande>0?'<div class="cp-split"><i style="width:'+(100-pf)+'%"></i></div>':'')+'</div>'
-    +'</div>';
+      +(S.demande>0?'<div class="cp-split"><i style="width:'+(100-pf)+'%"></i></div>':'')+'</div>';
 
   // ── Le graphique.
   var gid=kind==='m'?'m-chart':'g-chart';
@@ -373,19 +384,19 @@ function cptaVue(kind){
 
   // ── Les prop firms.
   var maxF=Math.max(1,...S.liste.map(function(f){return Math.max(f.payout,f.spent)}));
-  var firmes=S.liste.length?'<div class="cp-firmes">'+S.liste.map(function(f){
-    var n=f.payout-f.spent, on=st.firme===f.cle, nom=f.nom||'Sans prop firm';
-    return '<button type="button" class="cp-f '+(n>=0?'pos':'neg')+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
-      +'<span class="cp-f-h">'+(fLogo(nom)||'<span class="jd-flogo vide"></span>')+'<b>'+esc(nom)+'</b><span class="cp-f-n">'+cpM(n,true)+'</span></span>'
-      +'<span class="cp-f-b"><i class="in" style="width:'+(f.payout/maxF*100).toFixed(1)+'%"></i></span>'
-      +'<span class="cp-f-b"><i class="out" style="width:'+(f.spent/maxF*100).toFixed(1)+'%"></i></span>'
-      +'<span class="cp-f-m"><span class="in">'+cpM(f.payout)+' reçus</span><span class="out">'+cpM(f.spent)+' dépensés</span></span>'
-      +'<span class="cp-f-p">'
-        +(f.achats?'<span>'+cpPlur(f.achats,'compte')+'</span>'+(f.achats-(f.cours||0)>0?'<span>'+Math.round(f.val/(f.achats-(f.cours||0))*100)+' % validés</span>':''):'')
-        +(f.nPay?'<span>'+cpPlur(f.nPay,'payout')+'</span>':'')
-        +(f.spent>0&&f.payout>0?'<span class="cp-x">×'+cpNb(f.payout/f.spent,1)+'</span>':'')
-      +'</span></button>';
-  }).join('')+'</div>'
+  var firmes=S.liste.length?'<div class="cp-firmes">'+S.liste.map(function(f,ix){
+    var n=f.payout-f.spent, on=st.firme===f.cle, nom=f.nom||'Sans prop firm', fin=f.achats-(f.cours||0);
+    return '<button type="button" class="cp-f '+(n>=0?'pos':'neg')+(on?' on':'')+'" style="--r:'+ix+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
+      +'<span class="cp-f-rg" aria-hidden="true">'+String(ix+1).padStart(2,'0')+'</span>'
+      +'<span class="cp-f-h">'+(fLogo(nom)||'<span class="jd-flogo vide"></span>')+'<span class="cp-f-nm"><b>'+esc(nom)+'</b><small>'
+        +[f.achats?cpPlur(f.achats,'compte'):'',f.nPay?cpPlur(f.nPay,'payout'):''].filter(Boolean).join(' · ')+'</small></span>'
+        +(f.spent>0&&f.payout>0?'<span class="cp-x">×'+cpNb(f.payout/f.spent,1)+'</span>':'')+'</span>'
+      +'<span class="cp-f-n" data-cpv="'+n+'" data-signe="1">'+cpM(n,true)+'</span>'
+      +'<span class="cp-f-bal" aria-hidden="true"><span class="g"><i class="out" style="--l:'+(f.spent/maxF*100).toFixed(1)+'%"></i></span><span class="d"><i class="in" style="--l:'+(f.payout/maxF*100).toFixed(1)+'%"></i></span></span>'
+      +'<span class="cp-f-m"><span class="out">'+cpM(f.spent)+' dépensés</span><span class="in">'+cpM(f.payout)+' reçus</span></span>'
+      +(fin>0?'<span class="cp-f-p"><span>'+Math.round(f.val/fin*100)+' % validés</span>'+(f.val?'<span>'+f.paid+' / '+f.val+' payés</span>':'')+'</span>':'')
+      +'</button>';
+}).join('')+'</div>'
     :'<div class="cp-vide">Tes prop firms apparaîtront ici dès la première dépense ou le premier payout.</div>';
   var secF='<section class="cp-sec"><div class="cp-st"><h2>Par prop firm</h2><span>'+(st.firme?'Le journal ne montre que cette firme · un clic pour tout revoir':'Un clic sur une firme filtre le journal')+'</span></div>'+firmes+'</section>';
 
@@ -402,13 +413,101 @@ function cptaVue(kind){
 
   var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
   var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\',\'dep\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
-  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero">'+bilan+tuiles+'</section>'+graphe+secF+journal;
+  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero cp-salle '+(S.net>0?'pos':S.net<0?'neg':'nul')+'" data-carre>'+bilan+tuiles+'</section>'+graphe+secF+journal;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
   cpJournal(kind);
   if(kind==='m'){var r=host.querySelector('.cp-mo.on');if(r&&r.parentNode)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+r.offsetWidth/2}
-  if(anime)cpCompter(host);
+  cpLier(host);
+  cpAnimer(host,anime,dir);
+}
+
+/* L'arrivée : le pupitre se pose, la courbe se trace, les barres poussent, les chiffres comptent, les firmes
+   et le journal arrivent en cascade ; changer de mois tourne la page. Rien en mouvement réduit. */
+function cpCalme(){return document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function cpAnimer(host,anime,dir){
+  host.classList.remove('cp-anim','cp-glisse-d','cp-glisse-g');
+  if(!anime||cpCalme())return;
+  void host.offsetWidth;
+  host.classList.add('cp-anim');if(dir)host.classList.add(dir>0?'cp-glisse-d':'cp-glisse-g');
+  clearTimeout(host._cpT);host._cpT=setTimeout(function(){host.classList.remove('cp-anim','cp-glisse-d','cp-glisse-g')},2600);
+  cpCompter(host);
+}
+/* Les séries du pupitre : un mois par colonne (vue globale) ou un jour (un mois). */
+function cpSeries(kind,exp,pay){
+  var b=[], fin=0, idx={};
+  var ajoute=function(k,lab){idx[k]=b.length;b.push({k:k,lab:lab,p:0,d:0})};
+  if(kind==='m'){
+    var y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7), nb=new Date(y,m,0).getDate(), auj=todayISO();
+    fin=currentMonth===auj.slice(0,7)?+auj.slice(8,10):(currentMonth>auj.slice(0,7)?0:nb);
+    for(var d=1;d<=nb;d++)ajoute(currentMonth+'-'+String(d).padStart(2,'0'),d+' '+monthLabel(currentMonth).split(' ')[0].toLowerCase());
+    pay.forEach(function(r){var i=idx[r.date];if(i!=null)b[i].p+=Number(r.amount)||0});
+    exp.forEach(function(r){var i=idx[r.date];if(i!=null)b[i].d+=Number(r.price)||0});
+    b.forEach(function(x,i){if((x.p||x.d)&&i+1>fin)fin=i+1});
+  }else{
+    var cles=[...new Set(exp.concat(pay).map(function(r){return monthKey(r.date)}).filter(function(k){return /^\d{4}-\d{2}$/.test(k)}))].sort();
+    if(cles.length){var k=cles[0];while(k<=cles[cles.length-1]&&b.length<240){ajoute(k,monthLabel(k));k=nextMonthKey(k)}}
+    pay.forEach(function(r){var i=idx[monthKey(r.date)];if(i!=null)b[i].p+=Number(r.amount)||0});
+    exp.forEach(function(r){var i=idx[monthKey(r.date)];if(i!=null)b[i].d+=Number(r.price)||0});
+    fin=b.length;
+  }
+  var c=0;b.forEach(function(x,i){if(i<fin){c+=x.p-x.d;x.c=c}});
+  return {b:b,fin:fin,kind:kind};
+}
+/* La courbe du net cumulé : un point par colonne qui a bougé, viseur et bulle au survol. */
+function cpCourbeHTML(B,kind){
+  var b=B.b, n=b.length, pts=b.slice(0,B.fin);
+  if(!pts.length||!pts.some(function(x){return x.p||x.d}))return '<div class="cp-c vide"><span>'+(kind==='m'?'Rien encore ce mois-ci':'Rien sur cette période')+'</span></div>';
+  var vs=pts.map(function(x){return x.c}), lo=Math.min(0,...vs), hi=Math.max(0,...vs), sp=(hi-lo)||1;
+  var X=function(i){return (i+.5)/n*600}, Y=function(v){return 8+(hi-v)/sp*124};
+  var lig=pts.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x.c).toFixed(1)}).join(' ');
+  var y0=Y(0).toFixed(1), aire=lig+' L'+X(pts.length-1).toFixed(1)+' '+y0+' L'+X(0).toFixed(1)+' '+y0+' Z';
+  var der=pts.length-1, q=0;
+  return '<div class="cp-c"><svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">'
+    +'<line x1="0" x2="600" y1="'+y0+'" y2="'+y0+'" class="z"/><path d="'+aire+'" class="aire"/>'
+    +'<path d="'+lig+'" class="ligne" pathLength="1" vector-effect="non-scaling-stroke"/></svg>'
+    +'<i class="cp-c-x" aria-hidden="true"></i><span class="cp-c-tip" aria-hidden="true"></span>'
+    +pts.map(function(x,i){if(!(x.p||x.d)&&i!==der)return '';
+      return '<i class="cp-c-pt'+(i===der?' fin':'')+'" data-k="'+x.k+'" data-lab="'+esc(x.lab)+'" data-n="'+(x.p-x.d)+'" data-c="'+x.c+'" style="left:'+(X(i)/6).toFixed(2)+'%;top:'+(Y(x.c)/1.4).toFixed(2)+'%;--q:'+(q++)+'"></i>'}).join('')
+    +'</div>';
+}
+/* Le code-barres : payouts au-dessus de zéro, dépenses en dessous, une colonne par mois (ou jour). */
+function cpCodeHTML(B){
+  var mx=Math.max(1,...B.b.map(function(x){return Math.max(x.p,x.d)}));
+  return '<div class="cp-code" aria-hidden="true">'+B.b.map(function(x,i){
+    return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
+}
+/* Les liens : survoler la courbe ou une barre allume la colonne ; les cartes des firmes suivent la souris. */
+function cpLier(host){
+  var allume=function(k,on){if(k)host.querySelectorAll('.cp-salle [data-k="'+k+'"]').forEach(function(e){e.classList.toggle('lie',on)})};
+  var cour=null, poser=function(k){if(cour===k)return;allume(cour,false);cour=k;allume(k,true)};
+  var c=host.querySelector('.cp-c:not(.vide)');
+  if(c){
+    var pts=[].slice.call(c.querySelectorAll('.cp-c-pt')), x=c.querySelector('.cp-c-x'), tip=c.querySelector('.cp-c-tip');
+    var montre=function(b){if(!b)return;var nn=+b.getAttribute('data-n'), cc=+b.getAttribute('data-c');
+      c.classList.add('vise');x.style.left=b.style.left;tip.style.left=b.style.left;tip.style.top=b.style.top;
+      tip.classList.toggle('g',parseFloat(b.style.left)>68);
+      tip.innerHTML='<small>'+esc(b.getAttribute('data-lab'))+'</small><b class="'+(nn>=0?'v':'r')+'">'+cpM(nn,true)+'</b><em>net cumulé '+cpM(cc,true)+'</em>';
+      poser(b.getAttribute('data-k'))};
+    c.onpointermove=function(e){var q=c.getBoundingClientRect(), r=(e.clientX-q.left)/q.width*100, best=null, bd=1e9;
+      pts.forEach(function(p){var d=Math.abs(parseFloat(p.style.left)-r);if(d<bd){bd=d;best=p}});montre(best)};
+    c.onpointerleave=function(){c.classList.remove('vise');poser(null)};
+    host.querySelectorAll('.cp-code i[data-k]').forEach(function(i){
+      i.onpointerenter=function(){var p=pts.find(function(p){return p.getAttribute('data-k')===i.getAttribute('data-k')});if(p)montre(p);else poser(i.getAttribute('data-k'))};
+      i.onpointerleave=function(){c.classList.remove('vise');poser(null)};
+      if(host.id==='cp-g')i.onclick=function(){currentMonth=i.getAttribute('data-k');switchView('compta-mensuel')};
+    });
+  }
+  if(cpCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  var h=host.querySelector('.cp-bilan');
+  if(h)h.onpointermove=function(e){var q=h.getBoundingClientRect();h.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));h.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
+  host.querySelectorAll('.cp-f').forEach(function(f){
+    f.onpointermove=function(e){var q=f.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+      f.style.setProperty('--px',(px*100).toFixed(1)+'%');f.style.setProperty('--py',(py*100).toFixed(1)+'%');
+      f.style.setProperty('--rx',((.5-py)*8).toFixed(2)+'deg');f.style.setProperty('--ry',((px-.5)*10).toFixed(2)+'deg')};
+    f.onpointerleave=function(){f.style.removeProperty('--rx');f.style.removeProperty('--ry')};
+  });
 }
 
 function cpBienvenue(sans){

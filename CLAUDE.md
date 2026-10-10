@@ -509,6 +509,22 @@ n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets ga
 dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
 posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
 Test : `compta.mjs` (et 390 844).
+**Refaite façon salle de contrôle** (choix de l'utilisateur : « beaucoup mieux visuellement, des animations ») :
+le bilan et les tuiles ne font plus qu'**un pupitre** `.cp-salle` (`.cp-hero`, `pos` / `neg` / `nul` → `--t`, blanc
+quand le net est nul) — fond noir, sol en perspective qui défile, halo qui suit la souris, faisceau, **mot géant** en
+contour (« Bilan », l'année, « 12 mois » ou le mois), point « en direct » ; à gauche le net en grand (`.cp-net`, qui
+compte), « pour 1 $ investi », barres Encaissé / Dépensé, état de rentabilité ; à droite **la courbe du net cumulé**
+(`cpSeries` → `cpCourbeHTML` : un point par mois — ou par jour en « Mois par mois » — qui a bougé, viseur `.cp-c-x` et
+bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : payouts au-dessus de zéro, dépenses en dessous ; survol =
+le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`) :
+payouts reçus et dépenses (12 dernières colonnes en mini-barres `.cp-mb`), **pour 1 $ investi** (jauge et trait du
+seuil de rentabilité `.cp-jg`), réussite (anneau), part des firmes. **Par prop firm** : carte noire au liseré du haut
+vert / rouge, rang en filigrane (`.cp-f-rg`), logo, comptes · payouts, ×ROI, net en grand qui compte, **balance**
+`.cp-f-bal` (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central), % validés et
+payés ; elle s'incline vers la souris avec un projecteur (`cpLier`). **Animations** (`cpAnimer`, à l'arrivée, au
+changement de période ou de mois — pas quand on filtre une firme ou qu'on cherche) : mot qui se resserre, sol qui
+se pose, courbe qui se trace, barres qui poussent, chiffres qui comptent, instruments, firmes et lignes du journal
+en cascade ; changer de mois tourne la page (`cp-glisse-d/g`). Rien en mouvement réduit.
 **Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet, kind, mode)`) :
 boutons « Importer », « + Dépense » et « + Payout » de l'en-tête (« + Ligne » du journal = ligne vide
 d'autrefois). Deux modes (`CPA.mode`, bascule Dépenses / Payouts dans l'en-tête de la
@@ -812,6 +828,14 @@ l'ajouter à la liste de ce fichier (ou lui donner directement cette matière). 
 Hichem). Les repères de données (cases du calendrier « parfait », cases cochées, compteurs) restent en or. Test :
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
+
+### Jamais de dégradé sur le vert ou le rouge (choix de l'utilisateur)
+
+« Quand tu mets les couleurs rouge ou vert, je ne veux pas de dégradé, ça fait moche » : un montant, une barre, une
+jauge, une case ou une aire en vert / rouge est d'**une seule couleur pleine** (`#2FCB6E` / `#4BE08A` en texte,
+`#F2555A` / `#FF8A8E` en texte) — plus de texte en dégradé (`background-clip:text`), plus de barre en dégradé. Fait
+dans la comptabilité, le calendrier (cases, code-barres, instruments, tours du relief) et le graphique « Mois par mois »
+(`renderMoneyChart`). Un nouveau bloc : couleur pleine.
 
 ### Un seul vert (choix de l'utilisateur)
 
