@@ -54728,7 +54728,7 @@ function eqOuvrir(jour){
 function eqFermer(){
   if(!EQ.ouvert)return;
   clearTimeout(EQ.tNote);
-  if(EQ.f&&!EQ.f._neuf&&EQ.sale){eqEcrire()}
+  if(EQ.f&&EQ.sale){eqEcrire()}
   EQ.ouvert=false;EQ.sale=false;
   var el=document.getElementById('eq');if(el){el.classList.remove('on','entree')}
   document.documentElement.classList.remove('eq-actif');
@@ -54746,7 +54746,8 @@ window.ouvrirRituel=function(jour){eqOuvrir(jour)};
 window.fermerRituel=function(){eqFermer()};
 function eqAller(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return;
-  if(EQ.sale&&EQ.f&&!EQ.f._neuf)eqEcrire();
+  clearTimeout(EQ.tNote);
+  if(EQ.sale&&EQ.f)eqEcrire();
   EQ.sale=false;EQ.k=iso;EQ.f=eqFicheDe(iso);EQ.vu=null;eqCalculerAutos();eqRendre();
   var el=document.getElementById('eq');if(el)el.scrollTop=0;
 }

@@ -73,7 +73,7 @@ des cicatrices (et l'autopsie) de Statistiques.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel`, bouton `.phase-rit` à côté de la
-  bascule de phase, palette) s'appelle **« Équation du risque »** (choix de l'utilisateur, refonte à venir).
+  bascule de phase, palette) s'appelle **« Équation du risque »** (choix de l'utilisateur) : refait en tableau de bord, voir « L'équation du risque » plus bas.
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
@@ -708,6 +708,52 @@ officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur w
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
 
+### L'équation du risque (`outils/equation/equation.js` et `equation.css`)
+
+L'ancien « Rituel du matin » (écran `.jdr` d'`index.html`, retiré) devient un **tableau de bord plein écran** `#eq`
+(z-index 2150, `data-casse="non"`, page derrière figée `html.eq-actif`), même matière que la Discipline et le Mode
+Trading. Points d'entrée gardés : `ouvrirRituel(jour)` / `fermerRituel()` (bouton `.phase-rit`, palette ⌘K). Tout
+le code est préfixé `eq` (état `EQ`). **Les 12 paramètres** (`RISK_PARAMS` : noms, trois niveaux du pire au meilleur,
+unités) sont gardés, en tuiles : trois pastilles rouge / ambre / turquoise (vert maison), valeur chiffrée − / + pour
+ceux qui ont une unité (amplitude, dynamique, matelas, clip size), détail de la source, note facultative. En haut :
+**la roue des douze** (un segment par paramètre, couleur de son niveau, clic = la tuile), le **score sur 24** (0, 1 ou 2
+par paramètre) et le **feu** (`eqFeu` : 18 et plus = feu vert « Taille normale », 12 à 17 = prudence « Demi-taille »,
+moins de 12 = stop « On ne trade pas » ; trois rouges empêchent le vert, six = stop) — une lecture des réponses, jamais
+une prédiction ; « Contre toi / À surveiller / À régler » en pastilles (`eqPeseHTML`) ; l'**avis global** proposé
+d'après le feu (`eqAvisPropose` : feu, score, demi-taille en contrats, ce qui est au rouge), modifiable — réécrit par le
+trader, il n'est plus remplacé (`eqAvisAuto`, « Reprendre la proposition ») ; **Reporter sur** : comptes actifs en
+pastilles avec logos, par phase, groupe linké d'un clic, « Tous » par phase ; au-delà de 8 comptes actifs, seuls les
+comptes visés et un bouton qui déplie la liste (`EQ.repOuvert`) ; un nouveau jour reprend les comptes de la dernière
+équation ; **« Poser l'équation »** (`eqPoser`) : écrit, reporte, et coche la règle de la Discipline dont le libellé
+contient « Équation du risque » (générale ou d'un compte visé, `eqCocherDiscipline`, verdict auto) pour ce jour.
+Mode **Pas à pas** (rail Tableau / Pas à pas) : un paramètre en grand, `1 2 3` = niveau, ← → / Entrée, Échap = tableau,
+puis l'avis et « Poser ». Échap ferme ; ⌘K et les raccourcis de l'app sont tenus derrière pendant l'équation.
+**L'automatique** (badge doré ✳ + source, bulle qui explique les seuils ; une valeur réglée par le trader — `man` — n'est
+plus écrasée, « Ta saisie ↺ » la rend à sa source ; aujourd'hui l'automatique suit les sources, un autre jour ce qui a
+été enregistré reste) : **macro** ← `api/agenda` (Forex Factory, annonces USD du jour en heure de Paris : fort impact =
+News majeure, moyen = Calme relatif, rien = Dégagé ; jour férié dit ; règle news des firmes des comptes visés via
+`mtNewsDe`), repli `macroDe` / `MACRO_CAL` (« Calendrier Minotor ») ; **volatilité** ← `api/marche?q=cotes` (VXN, sinon
+VIX ; seuils `EQ_VOL` : VXN 16 / 26 / 32 — sous 16 marché endormi = modérée, 16–26 idéale, 26–32 élevée = modérée,
+au-delà extrême) ; **où on se situe** et **amplitude** ← `api/marche?q=niveaux` (aujourd'hui seulement : prix NQ dans le
+range de la veille — 30–70 % milieu, bords ou dehors extrême ; range de la nuit rapporté au mouvement attendu VXN —
+≥ 50 % franche, 30–50 % limite) ; **jour** ← journées du trader avant ce jour (`eqJournees`, P&L moyen et % gagnants du
+même jour de semaine, 3 séances au moins ; week-end = défavorable) ; **heure** ← horaires de la Discipline (comptes
+visés et règles « Trader uniquement … », `eqFenetres`) et meilleure heure des carnets (`st2Trades`, heure de Paris) :
+ouverture US 15:30–17:30 ou meilleure heure = prime time ; **clip size** ← clip réglé dans la Discipline (plus petit des
+comptes visés, sinon la règle « N contrats au maximum ») ou clip habituel des carnets : la valeur change, le niveau suit
+(au-dessus = trop gros, égal = standard, en dessous = prudent). Dynamique, matelas, retracement, carnet, branche : au
+trader. Les sources (`eqSources`, pastilles d'état ; reprend les caches frais du Mode Trading `MT` et les lui rend)
+tombent proprement en local et dans les tests (« indisponible »). **Données** : `data.rituals[iso] = {eq:{id:texte,
+avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src}}, avisAuto, posee, poseeDsc, score, feu}` ; `eq[id]` reste un
+**texte lisible partout** (`eqTexte` : « Franche · 160 pts — ma note »), reporté dans `jour.risk` de la séance du jour
+de chaque compte visé (`eqReporter`, une case vide n'efface rien) ; les équations d'autrefois (textes seuls) sont relues
+(`eqLire` : niveau, valeur, note ; badge « Relu »). Ouvrir sans rien toucher n'écrit rien (brouillon `_neuf`).
+**Historique** (« Tes équations ») : mosaïque des cinq dernières semaines par feu (point = P&L du jour, clic = le jour),
+**ton feu et ton résultat** (P&L moyen des journées tradées par feu, % gagnantes, jours sans trader ; le jour même n'y
+entre pas) et « Le plus souvent au rouge » (30 jours). Les ombres portent `!important` (la couche v2 les efface sinon).
+Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `responsive.css` /
+`or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (1440 900, 1280 800, 390 844, 360 740).
+
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
 La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre`
@@ -1094,6 +1140,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
+node equation.mjs 1440 900 # équation du risque : 12 tuiles, automatique (macro, volatilité, jour, heure, clip, niveaux) et sa source, saisie jamais écrasée, feu, report, Discipline cochée, historique, pas à pas, sans API (et 390 844)
 node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
