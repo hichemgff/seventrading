@@ -97,9 +97,14 @@ des cicatrices (et l'autopsie) de Statistiques.
   (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
   de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,
-  `outils/design/v4.css`) : pilule de braise et d'or de 28 px (la carte boss reste à 635 px), couronne
-  sur une médaille d'or (`.ab-i`), « Mode boss » et trois crans de niveau (50 / 75 / 90 %, `niv-N`), le
-  reste en or à droite, un reflet qui passe et le fil de la dernière ligne droite (`--bp`). Test : `cycle.mjs`. Chaque payout
+  `outils/design/v4.css`), **refait** (choix de l'utilisateur : « beaucoup mieux », animations, belle icône, ni or ni
+  ambre ni braise, pas de dégradé) : pilule de 28 px (la carte boss reste à 635 px) en **verre gris du site** au filet
+  blanc, un **trait de lumière verte** qui en fait le tour (`.ab-run`), le **taureau Minotor** (`--au-logo`, le boss
+  c'est le Minotaure) dans un disque noir qui respire, un arc vert qui tourne autour (`.ab-ring`), « BOSS » en blanc,
+  la **barre de la dernière ligne droite** (`.ab-hp`, `--pr` = avancement, vert plein, crans de 10 %, point de tête qui
+  pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; carte au liseré
+  vert et au halo qui respire, anneau de la carte en vert ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
+  bulle) accélère tout (`--ab-t`). Test : `cycle.mjs`. Chaque payout
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
   `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
