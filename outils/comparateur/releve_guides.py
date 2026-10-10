@@ -12,7 +12,11 @@ for g in 'alpha apex bulenox ffn fn lucid mff phidias topstep tpt tradeday trade
     r={}
     m=re.search(r'class="hero-tp".*?href|href="([^"]*trustpilot[^"]*)"[^>]*class="hero-tp"[^>]*>\s*<b>([\d.,]+)</b>.*?class="c">([^<]*)<',t,re.S)
     m=re.search(r'href="([^"]*trustpilot[^"]*)"[^>]*class="hero-tp"[^>]*>\s*<b>([\d.,]+)</b>.*?class="c">([^<]*)<',t,re.S)
-    if m: r['tp']={'url':m.group(1),'note':float(m.group(2).replace(',','.')),'avis':int(re.sub(r'\D','',m.group(3)) or 0)}
+    if m: r['tp']={'url':m.group(1),'note':float(m.group(2).replace(',','.')),'avis':int(re.sub(r'\D','',re.split(r'avis',m.group(3))[0]) or 0)}
+    else:
+        # Trustpilot peut masquer la note (« note non affichée ») : on garde le lien et le nombre d'avis.
+        m=re.search(r'href="([^"]*trustpilot[^"]*)"[^>]*class="hero-tp"[^>]*>\s*<span class="c">([^<]*)<',t,re.S)
+        if m: r['tp']={'url':m.group(1),'note':None,'avis':int(re.sub(r'\D','',re.split(r'avis',m.group(2))[0]) or 0)}
     m=re.search(r'class="hero-meta">\s*<span class="tag"><span class="fi fi-(\w+)"></span>\s*([^<]*)<',t)
     if m: r['meta']=[m.group(1),txt(m.group(2))]
     m=re.search(r'Mis à jour le <time datetime="([\d-]+)"',t)

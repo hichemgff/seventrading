@@ -261,6 +261,12 @@ match /prive/{uid} {
   exactement les prix de mapropfirm. Un nouveau relevé (`releveV` de `firmes.json`
   plus grand que `firmes/_meta.releveV`) se propose dans Admin → Comparateur
   (« Mettre à jour les prix ») et garde les promos à code saisi dans l'admin.
+  **Dernier relevé : 10 octobre 2026** (`releveV` 7) — Funded Next : formule Legacy retirée, **Direct** ajoutée
+  (50K, code officiel `FNDIRECT`), buffer sur le financé Rapid Daily, plus de jours minimum sur Flex, inactivité
+  30 jours en évaluation comme en financé ; avis Trustpilot à jour (Phidias : Trustpilot ne montre plus la note,
+  `trust.note` nul, lien et nombre d'avis gardés — `releve_guides.py` le lit). Sources : `propfirms-data.csv` et
+  `funded-data.csv` à la racine de mapropfirm.fr, `SANS_PROMO` de `/js/index.min.js`, codes de `/js/promos.js`,
+  pages `/guides/<id>`.
   Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
   `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,

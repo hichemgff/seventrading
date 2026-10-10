@@ -19,7 +19,7 @@ from PIL import Image
 
 SRC = Path(sys.argv[1])
 ICI = Path(__file__).resolve().parent
-RELEVE = '2026-10-06'
+RELEVE = '2026-10-10'
 # Les codes des relevés précédents : à l'application d'un nouveau relevé dans
 # l'admin, ils sont remplacés (un code absent de cette liste est un code saisi
 # dans l'admin, et sa promo est gardée).
@@ -32,7 +32,7 @@ FIRMES = {
   'Bulenox': ('bulenox', 'bulenox', 'https://bulenox.com/', 'Bulenox', [('Bulenox', 'BULENOX', '')]),
   'Funded Futures Network': ('ffn', 'ffn', 'https://www.fundedfuturesnetwork.com/', 'Funded Future Network', [('Funded Futures Network', 'KSWART', ''), ('FFN', 'KSWART', '')]),
   'Funded Next': ('fundednext', 'fn', 'https://fundednext.com/futures', 'FundedNext',
-                  [('Funded Next Flex', 'FNFLEX', ''), ('Funded Next Rapid', 'RAPID', '')]),
+                  [('Funded Next Flex', 'FNFLEX', ''), ('Funded Next Direct', 'FNDIRECT', ''), ('Funded Next Rapid', 'RAPID', '')]),
   'Lucid Trading': ('lucid', 'lucid', 'https://lucidtrading.com/', 'Lucid Trading', [('Lucid', 'VAULT', '')]),
   'My Funded Futures': ('mff', 'mff', 'https://myfundedfutures.com/', 'MyFundedFutures',
                         [('My Funded Futures', 'CLUB', '')]),
@@ -58,7 +58,7 @@ INACTIVITE = {
   'Apex Trader Funding': 'Financé : 2 jours à +50 $ minimum sur chaque période de 30 jours, compte dormant après 15 jours',
   'Bulenox': 'Financé : au moins un trade tous les 5 jours de bourse, sinon suspension',
   'Funded Futures Network': 'Au moins 3 jours de trading qualifiants par période glissante de 29 jours',
-  'Funded Next': 'Éval : 7 jours sans trade, compte désactivé · Financé : 30 jours',
+  'Funded Next': '30 jours calendaires sans trade, en évaluation comme en financé : compte désactivé',
   'Lucid Trading': '30 jours sans activité : compte supprimé',
   'My Funded Futures': 'Financé : 7 jours calendaires sans activité, compte perdu',
   'Phidias': "Aucune règle d'inactivité",
@@ -236,7 +236,7 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
     'commissions': comm, 'paysInterdits': G.get('pays', []),
     'guide': {'intro': '', 'pour': [], 'contre': [], 'pourQui': '', 'majs': [], 'faq': []},
     'codesReleve': sorted({l['code'] for p in evals.values() for l in p['tailles'] if l['code']} | set(ANCIENS_CODES.get(fid, []))),
-    'majLe': RELEVE, 'source': 'Données relevées le 6 octobre 2026 (source : mapropfirm.fr).',
+    'majLe': RELEVE, 'source': 'Données relevées le 10 octobre 2026 (source : mapropfirm.fr).',
     'evals': list(evals.values()), 'finances': list(fin_.values()),
   })
 
@@ -244,7 +244,7 @@ plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for 
 # Nom de pays → code ISO, pour les drapeaux des pays exclus.
 drapeaux = {}
 for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
-out = {'version': 1, 'releve': RELEVE, 'releveV': 6, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
+out = {'version': 1, 'releve': RELEVE, 'releveV': 7, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
 (ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
 n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])
