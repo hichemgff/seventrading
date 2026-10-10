@@ -710,6 +710,9 @@ futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 out
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`)
 
+À valider avec l'utilisateur : les seuils automatiques (VXN / VIX, amplitude de la nuit, position dans le range) et la règle
+du feu (18 / 12 sur 24, trois rouges empêchent le vert) sont des choix de départ, faciles à régler.
+
 L'ancien « Rituel du matin » (écran `.jdr` d'`index.html`, retiré) devient un **tableau de bord plein écran** `#eq`
 (z-index 2150, `data-casse="non"`, page derrière figée `html.eq-actif`), même matière que la Discipline et le Mode
 Trading. Points d'entrée gardés : `ouvrirRituel(jour)` / `fermerRituel()` (bouton `.phase-rit`, palette ⌘K). Tout
