@@ -531,45 +531,44 @@ html.v2 #vt-host .vt-cp-bar i:not(.z){background:var(--fc)!important;box-shadow:
 @media (prefers-reduced-motion:reduce){#vt-host *,#vt-host *::before,#vt-host *::after{animation:none!important}}
 html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host *::after{animation:none!important}
 
-/* ══════ La porte du coffre (vtCadranHTML, partagée avec le tableau de bord) — dans le style du site :
-   verre gris, filets blancs fins, mois en vert plein (des gains), une seule touche d'or (le mois en cours). ══════ */
-.vt-cf2::before{inset:20%;background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)!important;filter:blur(30px)}
-#vt-host .vt-salle .vt-cf2{filter:none}
-.vt-cf2 .vt-cf-bague{stroke:rgba(255,255,255,.1);stroke-width:1}
-.vt-cf2 .vt-cf-bague.in{stroke:rgba(255,255,255,.1);stroke-dasharray:none}
+/* ══════ La porte du coffre (vtCadranHTML, partagée avec le tableau de bord) — or et porte noire (choix de l'utilisateur :
+   « remets la couleur en or, le fond noir était mieux ») ; le mois en cours a une aiguille fine et une capsule d'or. ══════ */
+.vt-cf2::before{inset:18%;background:radial-gradient(closest-side,rgba(233,194,90,.22),transparent)!important}
+.vt-cf2 .vt-cf-bague{stroke:rgba(243,220,138,.18);stroke-width:1}
+.vt-cf2 .vt-cf-bague.in{stroke:rgba(243,220,138,.22);stroke-dasharray:2 4}
 .vt-cf2 .vt-sg-f{stroke:rgba(255,255,255,.07);stroke-width:4}
-.vt-cf2 .vt-sg-v{opacity:var(--o);stroke-linecap:butt;filter:none}
-.vt-cf2 .vt-sg-h{fill:none;stroke:#B5F7CF;stroke-width:1.2;opacity:.7}
+.vt-cf2 .vt-sg-v{opacity:var(--o);stroke-linecap:butt;filter:drop-shadow(0 0 6px rgba(233,194,90,.35))}
+.vt-cf2 .vt-sg-h{fill:none;stroke:#FFF6D6;stroke-width:1.4;opacity:.75}
 .vt-cf2 .vt-sg-z{stroke-width:44}
-.vt-cf2 .vt-sg.top .vt-sg-v{opacity:1;filter:drop-shadow(0 0 9px rgba(75,224,138,.6))}
-.vt-cf2 .vt-sg:hover .vt-sg-v{opacity:1;filter:drop-shadow(0 0 10px rgba(75,224,138,.7)) brightness(1.15)}
-.vt-cf2 .vt-sg-l{fill:rgba(237,237,237,.38);font-size:10px}
-.vt-cf2 .vt-sg.plein .vt-sg-l{fill:rgba(237,237,237,.7)}
-.vt-cf2 .vt-sg.auj .vt-sg-l{fill:#F1DB94;font-weight:650}
+.vt-cf2 .vt-sg.top .vt-sg-v{filter:drop-shadow(0 0 10px rgba(243,220,138,.85))}
+.vt-cf2 .vt-sg:hover .vt-sg-v{filter:drop-shadow(0 0 12px rgba(255,236,170,.95)) brightness(1.15)}
+.vt-cf2 .vt-sg-l{font-size:10px;fill:rgba(237,237,237,.42)}
+.vt-cf2 .vt-sg.plein .vt-sg-l{fill:rgba(243,220,138,.75)}
+.vt-cf2 .vt-sg.auj .vt-sg-l{fill:#1a1204;font-weight:700}
 .vt-cf2 .vt-sg:hover .vt-sg-l{fill:#fff}
-.vt-cf2 .vt-cf-auj{fill:#E9C25A;filter:none}
+.vt-cf2 .vt-sg.auj:hover .vt-sg-l{fill:#1a1204}
+.vt-sg-cap{fill:#E9C25A;stroke:#FFF1C2;stroke-opacity:.6;stroke-width:.8}
+.vt-cf-aig{stroke:#F3DC8A;stroke-width:2;stroke-linecap:round}
+.vt-cf-aig-p{fill:#F3DC8A}
 .vt-cf2 .vt-cf-mol{transform-origin:180px 180px;animation:vtTourne 160s linear infinite reverse}
-.vt-cf2 .vt-cf-mol line{stroke:rgba(255,255,255,.12);stroke-width:1;stroke-linecap:round}
-.vt-cf2 .vt-cf-mol line.g{stroke:rgba(255,255,255,.32);stroke-width:1.3}
-.vt-cf2 .vt-cf-reflet{stroke-width:34;opacity:.12}
-.vt-cf-ombre{fill:none;stroke:rgba(0,0,0,.45);stroke-width:12;filter:blur(6px)}
-.vt-cf-porte{fill:rgba(28,28,32,.88);stroke:rgba(255,255,255,.16);stroke-width:1.2}
-.vt-cf-vb{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.26);stroke-width:.8}
-.vt-cf-rivets circle{fill:rgba(255,255,255,.22)}
-.vt-cf-brosse circle{fill:none;stroke:rgba(255,255,255,.022);stroke-width:1}
-.vt-cf2 .vt-cf-crans line{stroke:rgba(255,255,255,.2);stroke-width:1}
-.vt-cf2 .vt-cf-crans line.g{stroke:rgba(255,255,255,.55);stroke-width:1.4}
-.vt-cf-index{fill:#E9C25A}
-.vt-cf2 .vt-cf-ob-f{stroke:rgba(255,255,255,.07)}
-.vt-cf2 .vt-cf-ob-v{stroke:#4BE08A;filter:none}
-.vt-cf2 .vt-cf-coeur{fill:rgba(12,12,14,.6);stroke:rgba(255,255,255,.08);stroke-width:1}
+.vt-cf2 .vt-cf-mol line{stroke:rgba(243,220,138,.22);stroke-width:1;stroke-linecap:round}
+.vt-cf2 .vt-cf-mol line.g{stroke:rgba(243,220,138,.6);stroke-width:1.5}
+.vt-cf2 .vt-cf-reflet{stroke-width:34;opacity:.4}
+.vt-cf-ombre{fill:none;stroke:rgba(0,0,0,.55);stroke-width:12;filter:blur(5px)}
+.vt-cf-vb{fill:#C9A23E;stroke:#F6E3A1;stroke-opacity:.55;stroke-width:.8}
+.vt-cf-rivets circle{fill:rgba(243,220,138,.55)}
+.vt-cf-brosse circle{fill:none;stroke:rgba(255,255,255,.028);stroke-width:1}
+.vt-cf2 .vt-cf-crans line{stroke:rgba(243,220,138,.32);stroke-width:1}
+.vt-cf2 .vt-cf-crans line.g{stroke:#E9C25A;stroke-width:1.6}
+.vt-cf-index{fill:#F3DC8A;filter:drop-shadow(0 0 4px rgba(243,220,138,.8))}
+.vt-cf2 .vt-cf-coeur{stroke:rgba(243,220,138,.2);stroke-width:1}
 .vt-cf2 .vt-cf-c{width:40%}
-html.v2 :is(#acc2,#vt-host) .vt-cf2 .vt-cf-c em{color:rgba(237,237,237,.5)!important}
-/* l'arrivée : les lingots montent, le disque tourne puis s'arrête, les verrous se ferment */
+/* l'arrivée : les lingots montent, le disque tourne puis s'arrête, les verrous se ferment, l'aiguille se pose */
 :is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-sg-h{animation:vtApparait .4s both;animation-delay:calc(var(--i) * 70ms + 900ms)}
 :is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf2 .vt-cf-crans{animation:vt-comb 2.2s cubic-bezier(.2,.8,.2,1) both,vtTourne 90s linear 2.2s infinite}
 @keyframes vt-comb{0%{transform:rotate(-540deg)}70%{transform:rotate(14deg)}100%{transform:rotate(0)}}
 :is(#vt-host.vt-entree,#acc2.a2-entree) .vt-cf-vb{animation:vt-verrou .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.5s + var(--v) * 70ms)}
-@keyframes vt-verrou{from{transform:translateY(-10px)}to{transform:none}}
+@keyframes vt-verrou{from{transform:translateY(-10px);fill:#6b5014}to{transform:none}}
+:is(#vt-host.vt-entree,#acc2.a2-entree) :is(.vt-sg-cap,.vt-cf-aig,.vt-cf-aig-p){animation:vtApparait .5s 1.4s both}
 @media (prefers-reduced-motion:reduce){.vt-cf2 *{animation:none!important}}
 html.v2-calme .vt-cf2 *{animation:none!important}

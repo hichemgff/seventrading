@@ -188,6 +188,7 @@ function vtCadranHTML(D,tipFn){
       +(o.s>0?'<path d="'+arc(rm,a0,a1)+'" class="vt-sg-v" stroke="'+ref('or')+'" style="stroke-width:'+h.toFixed(1)+'px" pathLength="1"/>'
         +'<path d="'+arc(RB0+h-1,a0+.5,a1-.5)+'" class="vt-sg-h" style="--i:'+i+'"/>':'')
       +'<path d="'+arc(RB0+HB/2,a0-3,a1+3)+'" class="vt-sg-z"/>'
+      +(k===fin?'<rect x="'+(+lab[0]-16)+'" y="'+(+lab[1]-8)+'" width="32" height="16" rx="8" class="vt-sg-cap"/>':'')
       +'<text x="'+lab[0]+'" y="'+lab[1]+'" class="vt-sg-l">'+A2_MOIS[mm].replace('.','').slice(0,4)+'</text></g>';
   }).join('');
   var mol='';for(var t=0;t<120;t++){var a=t*3,q1=pt(RB0+HB+6,a),q2=pt(RB0+HB+(t%10===0?11:8.5),a);mol+='<line x1="'+q1[0]+'" y1="'+q1[1]+'" x2="'+q2[0]+'" y2="'+q2[1]+'"'+(t%10===0?' class="g"':'')+'/>'}
@@ -199,26 +200,29 @@ function vtCadranHTML(D,tipFn){
   var cadran='<div class="vt-cf vt-cf2" data-carre>'
     +'<svg viewBox="0 0 360 360" class="vt-cf-svg" aria-label="Payouts des 12 derniers mois">'
       +'<defs>'
-        // Couleurs pleines (choix de l'utilisateur) : le « dégradé » des lingots n'a qu'une teinte.
-        +'<linearGradient id="'+U+'or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2FCB6E"/><stop offset="1" stop-color="#2FCB6E"/></linearGradient>'
-        +'<linearGradient id="'+U+'reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        +'<radialGradient id="'+U+'fond" cx="42%" cy="34%" r="70%"><stop offset="0" stop-color="#34302a"/><stop offset=".55" stop-color="#1a1815"/><stop offset="1" stop-color="#0c0b0a"/></radialGradient>'
+        +'<radialGradient id="'+U+'coeur" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1d1b18"/><stop offset="1" stop-color="#0b0a09"/></radialGradient>'
+        +'<linearGradient id="'+U+'or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E7C25A"/><stop offset="1" stop-color="#9C7419"/></linearGradient>'
+        +'<linearGradient id="'+U+'bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".5" stop-color="#6b5014"/><stop offset="1" stop-color="#E7C25A"/></linearGradient>'
+        +'<linearGradient id="'+U+'reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6D6" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
       +'</defs>'
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB0+HB+3)+'" class="vt-cf-bague"/>'
       +'<g class="vt-cf-mol">'+mol+'</g>'
       +'<g class="vt-sgs">'+segs+'</g>'
       +'<g class="vt-cf-tour"><path d="'+arc(RB0+HB/2,-22,22)+'" class="vt-cf-reflet" stroke="'+ref('reflet')+'"/></g>'
-      +'<polygon points="'+marque[0]+','+marque[1]+' '+pt(RB0+HB+24,iAuj*30+11.5).join(',')+' '+pt(RB0+HB+24,iAuj*30+18.5).join(',')+'" class="vt-cf-auj"/>'
+      +'<line x1="'+pt(RB0+HB+1,iAuj*30+15).join('" y1="')+'" x2="'+pt(RB0+HB+6,iAuj*30+15).join('" y2="')+'" class="vt-cf-aig"/>'
+      +'<circle cx="'+pt(RB0+HB+1,iAuj*30+15)[0]+'" cy="'+pt(RB0+HB+1,iAuj*30+15)[1]+'" r="2.4" class="vt-cf-aig-p"/>'
       // la porte
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RP+5)+'" class="vt-cf-ombre"/>'
       +'<g class="vt-cf-verrous">'+verrous+'</g>'
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+RP+'" class="vt-cf-porte"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+RP+'" fill="'+ref('fond')+'" stroke="'+ref('bord')+'" stroke-width="2.4"/>'
       +'<circle cx="'+C+'" cy="'+C+'" r="'+(RP-7)+'" class="vt-cf-bague in"/>'
       +'<g class="vt-cf-rivets">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(r){var q=pt(RP-14,r*30);return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.8"/>'}).join('')+'</g>'
       +'<g class="vt-cf-brosse">'+[96,90,84,78,72,66,60,54,48,42,36,30].map(function(r){return '<circle cx="'+C+'" cy="'+C+'" r="'+(r+8)+'"/>'}).join('')+'</g>'
       +'<g class="vt-cf-crans">'+crans+'</g>'
       +'<path d="M'+(C-4)+' '+(C-RB-21)+'L'+C+' '+(C-RB-14)+'L'+(C+4)+' '+(C-RB-21)+'Z" class="vt-cf-index"/>'
       +(but>0?'<circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-f"/><circle cx="'+C+'" cy="'+C+'" r="'+RB+'" class="vt-cf-ob-v" pathLength="100" style="--p:'+(pct*100).toFixed(2)+'" transform="rotate(-90 '+C+' '+C+')"/>':'')
-      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB-6)+'" class="vt-cf-coeur"/>'
+      +'<circle cx="'+C+'" cy="'+C+'" r="'+(RB-6)+'" fill="'+ref('coeur')+'" class="vt-cf-coeur"/>'
     +'</svg>'
     +'<div class="vt-cf-c"><em>Le coffre</em><b class="vt-compte" data-v="'+tot.toFixed(2)+'">'+a2M(tot)+'</b><span>'+a2Plur(pays.length,'payout')+' encaissé'+(pays.length>1?'s':'')+'</span>'
       +(but>0?'<button type="button" class="a2-cf-but" onclick="a2Objectif()" data-tip="Changer l’objectif de payout">'+Math.round(pct*100)+' % de '+a2K(but)+'</button>'

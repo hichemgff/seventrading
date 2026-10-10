@@ -762,12 +762,13 @@ le segment d'or ne s'affichait pas. **Refait façon salle de contrôle** (choix 
 du coffre** (`vtCadranHTML`, `.vt-cf2`, aussi sur l'accueil), à droite les 12 derniers mois en grand (vert, qui comptent,
 `.vt-tr-n`), ce mois-ci et l'écart, puis mois par mois **sans cadre** (barres vert plein, meilleur mois plus clair) ; en bas
 **six instruments en bande à filets** (moyenne, record — seul repère d'or : filet d'or en haut —, le dernier, rythme avec ses
-barres d'écart `.vt-ry`, pour 1 $ investi avec jauge et seuil `.vt-jg`, justifiés en jauge). **La porte** (« reste dans le style
-du site », choix de l'utilisateur — pas d'or massif ni de métal sombre) : les mois en **lingots vert plein** dont la hauteur suit
-le montant (`.vt-sg-v`, épaisseur en ligne, liseré clair `.vt-sg-h`), liseré moleté blanc qui tourne lentement, porte de verre
-sombre à filet blanc, huit verrous de verre qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, disque à combinaison qui
-tourne puis s'arrête (`.vt-cf-crans`, index doré), objectif en anneau vert ; le dégradé `…or` n'a qu'une teinte (test des
-identifiants propres à chaque cadran). **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
+barres d'écart `.vt-ry`, pour 1 $ investi avec jauge et seuil `.vt-jg`, justifiés en jauge). **La porte** (choix de l'utilisateur : « remets la couleur en or, le fond noir était mieux ») : les mois en
+**lingots d'or** dont la hauteur suit le montant (`.vt-sg-v`, épaisseur en ligne, liseré clair `.vt-sg-h`), liseré moleté
+d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bord` / `coeur` propres à chaque cadran), huit
+verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête
+(`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une
+petite aiguille (`.vt-cf-aig`) — plus de triangle flou (« horrible »). Une version en verre gris et lingots verts a été
+essayée puis refusée : ne pas y revenir. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
 vers la souris avec un projecteur, arrive en se retournant. **Les compartiments** : liseré du haut à la couleur de la firme,
 rang en filigrane (`.vt-cp-rg`), petite roue de porte qui tourne au survol (`.vt-cp-porte`), total en vert qui compte, barres
 pleines à la couleur de la firme, inclinaison et projecteur. **Les justificatifs** : la fente du coffre (`.vt-fente`, une
