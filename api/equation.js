@@ -8,7 +8,7 @@
    trois mois (date de la séance à New York), barres de 5 minutes sur dix jours (24 h), prix au quart de
    point. Volatilité implicite : VXN et VIX, trois mois de clôtures. Macro : pétrole, semi-conducteurs,
    10 ans, 3 mois, dollar, la nuit asiatique et l'indice MSCI AC Far East (publié une fois par jour),
-   les huit poids lourds du Nasdaq, la fourchette de la Fed (FRED, gardée six heures) et ce que le
+   les huit poids lourds du Nasdaq, la fourchette de la Fed (Fed de New York, sinon FRED ; gardée six heures) et ce que le
    marché attend des taux (contrats fed funds des six prochains mois : taux implicite = 100 − prix).
    Chaque morceau est indépendant : s'il manque, « manque » le dit et le reste part quand même.
    Même source que api/marche.js (quelques minutes de retard sur les futures). */
@@ -94,9 +94,18 @@ async function volatilite(y){
   return {p:arr(J.p,2),pc:J.pc!=null?arr(J.pc,2):null,t:J.t,d1:J.d1.map(function(b){return [b[0],arr(b[4],2)]})};
 }
 
-/* La fourchette de la Fed (FRED, sans clé) : la dernière valeur de chaque borne, gardée six heures
-   dans la mémoire de la fonction (elle ne change qu'aux réunions). */
+/* La fourchette de la Fed : la Fed de New York (le taux effectif publié chaque matin, avec la
+   fourchette visée), sinon FRED (sans clé, parfois muet depuis Vercel). Gardée six heures dans la
+   mémoire de la fonction (elle ne change qu'aux réunions). */
 var FED=null;
+async function fedNy(){
+  const r=await fetch('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json',{headers:UA,signal:AbortSignal.timeout(5000)});
+  if(!r.ok)throw new Error('statut '+r.status);
+  const j=await r.json(),x=j&&j.refRates&&j.refRates[0];
+  const bas=x?Number(x.targetRateFrom):NaN,haut=x?Number(x.targetRateTo):NaN;
+  if(!(isFinite(bas)&&isFinite(haut)&&haut>=bas))throw new Error('vide');
+  return {bas:bas,haut:haut,date:String(x.effectiveDate||''),effr:isFinite(Number(x.percentRate))?Number(x.percentRate):null};
+}
 async function fredDerniere(id){
   const r=await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+id,{headers:UA,signal:AbortSignal.timeout(7000)});
   if(!r.ok)throw new Error('statut '+r.status);
@@ -106,8 +115,12 @@ async function fredDerniere(id){
 }
 async function fed(){
   if(FED&&Date.now()-FED.lu<6*3600e3)return FED.v;
-  const r=await Promise.all([fredDerniere('DFEDTARL'),fredDerniere('DFEDTARU')]);
-  const v={bas:r[0].v,haut:r[1].v,date:r[0].d>r[1].d?r[0].d:r[1].d};
+  var v;
+  try{v=await fedNy()}
+  catch(_){
+    const r=await Promise.all([fredDerniere('DFEDTARL'),fredDerniere('DFEDTARU')]);
+    v={bas:r[0].v,haut:r[1].v,date:r[0].d>r[1].d?r[0].d:r[1].d};
+  }
   FED={lu:Date.now(),v:v};
   return v;
 }

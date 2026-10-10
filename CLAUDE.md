@@ -604,7 +604,11 @@ de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d
 italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
 son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
 = mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil vert / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : anneau d'or de 52 px qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), il brille et sa bague de crans tourne (rien en mouvement réduit), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
-`#acc2` : **Le trésor** — **même pupitre que le trésor du coffre-fort** (choix de l'utilisateur : `.a2-tresor.vt-salle`, sol en perspective,
+`#acc2` : d'abord **l'équation du risque** (`a2EquationHTML`, choix de l'utilisateur) — un bandeau peu haut (84 px, 76 sur
+mobile) au **contour arc-en-ciel qui tourne sans fin** (le seul arc-en-ciel du site, voulu : carré en dégradé conique qui
+tourne par `transform` derrière une plaque qui n'en laisse voir que 2 px, et son halo flouté ; phase calée sur l'horloge,
+un nouveau rendu ne la fait pas repartir ; immobile en mouvement réduit) et **un seul bouton** « Équation du risque »
+(`ouvrirRituel`) ; puis **Le trésor** — **même pupitre que le trésor du coffre-fort** (choix de l'utilisateur : `.a2-tresor.vt-salle`, sol en perspective,
 halo `vtLier`, mot « Coffre » ; la porte `vtCadranHTML` à gauche, à droite les 12 derniers mois en grand `.vt-tr-n` et la vitrine,
 en bas la bande de cinq instruments `.vt-ks` — moyenne, record, le dernier, rythme, pour 1 $ investi ; styles du coffre étendus
 à `#acc2` dans `coffre.css`) — le coffre (cadran SVG : total au centre, les 12 derniers mois en
@@ -736,7 +740,7 @@ enregistré reste. Une lecture des données, jamais une prédiction (aucune chan
 **`api/equation.js`** (fonction Vercel, un seul appel, CDN 120 s) — Yahoo : `NQ=F` (sinon `ES=F`) en séances sur 3 mois et
 en barres de 5 min sur 10 jours (24 h, prix au quart de point), VXN et VIX sur 3 mois, pétrole `CL=F`, SOX, 10 ans `^TNX`,
 3 mois `^IRX`, dollar, la nuit asiatique (Nikkei, Hang Seng, Kospi, Taïwan), MSCI AC Far East, les huit poids lourds ;
-FRED (fourchette de la Fed, gardée 6 h en mémoire) ; fed funds des six prochains mois (`ZQ…CBT`, taux = 100 − prix) ;
+la fourchette de la Fed (API de la Fed de New York, `markets.newyorkfed.org`, sinon FRED — muet depuis Vercel ; gardée 6 h en mémoire) ; fed funds des six prochains mois (`ZQ…CBT`, taux = 100 − prix) ;
 un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Repli : `api/marche` (cotes et niveaux :
 volatilité et position seulement). Puis `api/agenda` (sinon `MACRO_CAL`), `api/fil` (chiffre tombé : `mtResultat`) et
 l'app (séances, carnets `st2Trades`, Discipline, `ddEtat`, `objectifGlobal`, `fundedCycle`, règles news `mtNewsDe`).
@@ -1196,7 +1200,7 @@ node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, E
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
 node equation.mjs 1440 900 # équation du risque v2 : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + 2 verrouillées, par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés (et 1280 800, 390 844, 360 740)
-node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, bandeau arc-en-ciel de l'équation, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
