@@ -84,8 +84,10 @@ function mdQuai(S){
     G.quad(i0,i1,i2,i3);G.quad(i0,i3,i2,i1)}
   var m=new T.Mesh(G.geo(),mdVilleMats(S.env).c_pierre);m.receiveShadow=true;m.name='mds-quai';S.scene.add(m);
 }
-/* Le fond de la mer : du sable sombre, sous toutes les îles. */
+/* Le fond de la mer : du sable sombre, sous toutes les îles. (De la teinte du sable des pentes à cette profondeur : là où la
+   pente sous-marine plonge plus vite que le regard, on aperçoit le fond au loin, et un fond plus sombre que la pente en
+   dessinait la silhouette.) */
 function mdFondMer(S){
-  var T=THREE, m=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:new T.Color(0x1E3A3A).convertSRGBToLinear(),map:mdvTx('sol_sable.jpg',true,600),roughness:1,metalness:0}));
+  var T=THREE, m=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:new T.Color(0x6A665A).convertSRGBToLinear(),map:mdvTx('sol_sable.jpg',true,600),roughness:1,metalness:0}));
   m.rotation.x=-Math.PI/2;m.position.y=-14.3;m.name='mds-fond';S.scene.add(m);
 }

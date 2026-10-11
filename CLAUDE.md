@@ -230,7 +230,9 @@ match /prive/{uid} {
   MAJUSCULES en casse de phrase : exclure un bloc avec `data-casse="non"`.
 - Attention aux règles globales existantes : par exemple `.or{color:…!important}`,
   `.pos/.neg` en `!important`, et les champs de `.view` très spécifiques
-  (préfixer par `#soc-host` ou un id pour les surcharger).
+  (préfixer par `#soc-host` ou un id pour les surcharger). **Toutes les ombres portées sont retirées**
+  (`html.v2 :where(body *:not(canvas)){box-shadow:none!important}`, `v2.css`) : un anneau, une coche vide ou un
+  liseré indispensable passe par une **bordure** (ou un `box-shadow … !important` sous un sélecteur plus fort).
 
 ## La Communauté (dans `index.html`, hors couche v2)
 
@@ -873,9 +875,14 @@ sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, de
   immobile, le **doublent par la gauche** quand la voie d'en face est libre sur 42 m (`c.dep`, décalage `c.decC` en douceur, caisse
   tournée vers où elle va), sinon elles attendent ; une voiture coincée longtemps loin de tout regard passe).
   **Un asphalte qui a vécu** (shader de la chaussée, de près seulement) : grain et grandes nuances, reprises d'enrobé, **fissures en
-  réseau** par plaques (cellules de Voronoï aux bords rompus `mdFis` — plus de lignes qui serpentent), taches d'huile au milieu des voies,
-  caniveau de béton à joints le long de la bordure, **plaques d'égout** (une tous les 23 m) et **grilles d'avaloir** (tous les 25 m) ;
-  le marquage s'arrête sur une plaque. Les trottoirs : **chaque dalle a sa nuance** (`dalle(…, grille)`, `uDalleG`) et quelques taches.
+  réseau** par petites plaques, surtout dans les traces de roues (à 80 cm du milieu de chaque voie ; au carrefour, plus pâles) — cellules
+  de Voronoï dont une arête sur deux manque (`mdFis` rend aussi le tirage de l'arête : le réseau se rompt), largeur qui varie ; plus de
+  dallage qui couvrait toute la voie —, **fissures pontées** au bitume noir un peu brillant (`pon` : en travers depuis un bord, une fois
+  sur deux tous les 19 m, effilée au bout ; le long d'une trace de roue sur 6 à 20 m), taches d'huile au milieu des voies,
+  caniveau de béton à joints le long de la bordure, **plaques d'égout** (une tous les 23 m) et **grilles d'avaloir** (tous les 25 m), dont
+  le quadrillage s'efface au-delà de quelques mètres (il scintillait en points clairs) ; le marquage s'arrête sur une plaque.
+  La promenade du quai de la Cité se découpe au rayon de la côte (`dalleSect`, `surCote` : avec un rayon nul, ses dalles se tordaient et
+  regardaient vers le bas, un sol noir en plein soleil). Les trottoirs : **chaque dalle a sa nuance** (`dalle(…, grille)`, `uDalleG`) et quelques taches.
   Les lampadaires d'une avenue qui mène à une firme (Cité, pont, île) sont notés dans `S.lampesBan` pour ses bannières.
 - `monde-auto.js` — **les voitures et les motos** (choix de l'utilisateur : « de belles voitures, une variété, même des motos », que les
   joueurs **utilisent**) : `3d/ville/vehicules.glb` (`mdVehiculesCharger`, `MDVH` : 12 voitures et 3 motos, vrais modèles de Sketchfab
@@ -911,7 +918,8 @@ sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, de
   les pentes (projetée sur trois axes), neige ; le quai de pierre (`mdQuai`), le fond de la mer. **Sans répétition ni flou** : chaque
   texture est lue deux fois (tournée, à une autre échelle) et mêlée par un bruit lent (`mdAT`, normales ramenées `mdATn`), le détail fin
   reprend de près (`prS`, moins de 24 m), les UV du relief sont les coordonnées du monde ; le reflet du ciel y est plus fort
-  (`envMapIntensity` 1,5) : sous les arbres, le sol ne tombe plus dans le noir.
+  (`envMapIntensity` 1,5) : sous les arbres, le sol ne tombe plus dans le noir ; un sommet plat reste en herbe (la roche des hauteurs
+  ne prend que ce qui penche). Le fond de la mer (−14,3 m) a la teinte du sable profond des pentes.
 - `monde-nature.js` — les arbres du kit Stylized Nature (CC0) en trois niveaux (`MdForet` : le modèle complet à moins de 32 m, allégé
   à moins de 95 m, au loin un portrait peint au chargement `mdnPortraits`, toujours tourné vers la caméra), buissons, rochers ; l'herbe et
   les fleurs autour du joueur (`MdHerbe`). **Bien posés** : arbres, rochers, buissons et fleurs s'assoient sur le point le plus bas de
@@ -921,7 +929,10 @@ sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, de
 - `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
   nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie. La profondeur est
   lissée sur 1,6 m (`mdProf`, cinq lectures) et l'écume suit un bruit continu (`mdEn`) : plus de marches dans les hauts-fonds ni sur la
-  ligne d'écume.
+  ligne d'écume. **Le trajet du regard** (`chem` = profondeur ÷ incidence) : l'eau s'opacifie aussi selon la longueur d'eau traversée
+  (32 % de la lumière absorbés par mètre, la plus forte des deux opacités ; vue d'en haut, presque rien ne change) — sans lui, la pente
+  sous-marine qui plonge plus vite que le regard laissait voir le fond lointain, et la silhouette des facettes du relief faisait des
+  dents de scie. L'eau s'efface tout à fait au ras du sable (`rive`) et l'écume commence juste après la ligne d'eau.
 - `monde-mer.js` — **nager et piloter les yachts** (choix de l'utilisateur). Le sol sous les pieds : `mdSolPied` (un tablier à portée
   de main, la terre, ou la mer). **Nager** : on entre dans la mer depuis une plage (on y marche tant qu'on a pied, `P.mouille`, plus
   lentement ; on nage au-delà de `MD_NAGE_PROF` 1,15 m) ou l'on saute d'un quai, d'un ponton (éclaboussure `mdEclabousser`) — jamais par-dessus
@@ -941,7 +952,8 @@ sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, de
   ciel** (`C.envSc` → PMREM : la lumière d'ambiance de tout le monde, et ce que reflètent vitres, eau, carrosseries) est **un seul shader
   opaque** (le ciel sans le disque du soleil, à l'échelle `uEnvK`, voilé par les nuages `uVoile`, le sol renvoyé `uBasC`) : il est encodé
   en RGBE et un objet transparent y écraserait l'exposant (lumière à 10¹⁸, scène toute blanche) — n'y jamais mettre de transparent.
-  **La nuit lisible** (choix de l'utilisateur : « on voit pas bien ») : la lune quand elle est levée, sinon la clarté du ciel nocturne
+  **L'ombre du jour** : la clarté du ciel (`C.hemi`, ≈ .2 par temps clair) éclaire ce qui est à l'ombre — un trottoir au pied d'une
+  tour, un sous-bois — au lieu de le laisser tomber dans le noir. **La nuit lisible** (choix de l'utilisateur : « on voit pas bien ») : la lune quand elle est levée, sinon la clarté du ciel nocturne
   venue de haut (`C.cielHaut`, .13 — une nuit de nouvelle lune reste lisible), une ambiance bleutée (`C.hemi`, .12 la nuit) et le sol des
   rues qui renvoie une lumière chaude (`C.solNuit`), **la lueur de la ville** dans le ciel vu (`C.cielU` : `uCielNH` horizon chaud et mauve,
   `uCielNZ` zénith bleu nuit, plus forte sous les nuages ; le brouillard de la nuit prend la même couleur) et dans le reflet (`uNuitH`,
@@ -979,7 +991,8 @@ sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, de
   à la barre `mdCamSuivre`, qui monte puis se rapproche plutôt que de traverser relief et murs) ; `mdFrame` : au volant `mdConduire`, à la
   barre `mdPiloter`, sinon `mdMarche` ; `E` (`mdInteragir`) : descendre, lâcher la barre, monter, prendre la barre, la fiche ; et **la vue du ciel**
   (clic sur une île, « Marcher ici » `mdDescendre`, arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : les plus
-  importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface) ; `E` ouvre la fiche du
+  importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface — `mdZonesUI`, relu trois
+  fois par seconde : carte du joueur, gestes, mini-carte, îles, suivi des missions, panneau, guide, bandeaux, chrono, tableau de bord) ; `E` ouvre la fiche du
   compte devant soi ; mini-carte (le logo de chaque firme sur sa tour, cerclé de sa couleur) ; panneau « Ton personnage » (`mdSkinsOuvrir`)
   et « Les traders dans le monde » (`mdJoueursOuvrir`) ; « Les commandes » (`mdAideBascule`) porte les crédits du décor et « Revoir le
   guide ». Les étiquettes des îles portent le logo de leur firme (`fLogo`, `.md-lab.ile.lg`). **Les crochets des modules**
@@ -1065,8 +1078,9 @@ match /defis/{uid} {
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein ; le suivi des missions, les bandeaux, le
   panneau « Ton empire », le guide, le chrono). Tests : `monde.mjs` et `monde-sens.mjs` (et 390 844) ; captures de travail :
   `monde-vues.mjs [960 600] [base|port|auto|siege|galerie|pnj|lod|mer|nuit|nuit2|pluie|sol|enseignes|sens|tout]` (plusieurs à la suite :
-  « sol,enseignes » ; `MV_OUT` = dossier des images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en
-  ~90 s, puis une minute par vue).
+  « sol,enseignes » ; `MV_OUT` = dossier des images, à mettre dans le bloc-notes de la session ; `MV_SEUL=sol-rue,sol-plage` = seulement
+  ces vues posées à la main ; SwiftShader : une première image en ~90 s, puis une minute par vue). Pendant une course, le suivi des
+  missions se range (`#md.md-defi`) ; la barre d'invite prend la largeur de son contenu.
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
   `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`
   (textures chargées au besoin), `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`construire.py`, `compresser.mjs`,

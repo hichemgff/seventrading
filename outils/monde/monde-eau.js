@@ -66,9 +66,9 @@ function mdEau(S){
         'float rive=smoothstep(.0,.22,prof);',
         'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)*smoothstep(.02,.14,prof)+mout,0.,1.);',
         'diffuseColor.rgb=mix(eau,vec3(.82,.86,.86),ecume);',
-        // (l'opacité : celle d'autrefois, lue à la verticale, ou celle du trajet du regard — l'eau absorbe 26 % de la lumière
-        // par mètre traversé —, la plus forte des deux ; vue d'en haut, rien ne change)
-        'float tr=1.-exp(-.3*chem);',
+        // (l'opacité : celle d'autrefois, lue à la verticale, ou celle du trajet du regard — l'eau absorbe 32 % de la lumière
+        // par mètre traversé —, la plus forte des deux ; vue d'en haut, presque rien ne change)
+        'float tr=1.-exp(-.38*chem);',
         'diffuseColor.a=max(mix(.18,.88,smoothstep(.0,3.5,prof)),mix(.18,.97,tr));',
         'diffuseColor.a=mix(diffuseColor.a,.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95)*rive;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.035+uVentF*.06,.6,ecume);')

@@ -61767,9 +61767,11 @@ function mdQuai(S){
     G.quad(i0,i1,i2,i3);G.quad(i0,i3,i2,i1)}
   var m=new T.Mesh(G.geo(),mdVilleMats(S.env).c_pierre);m.receiveShadow=true;m.name='mds-quai';S.scene.add(m);
 }
-/* Le fond de la mer : du sable sombre, sous toutes les îles. */
+/* Le fond de la mer : du sable sombre, sous toutes les îles. (De la teinte du sable des pentes à cette profondeur : là où la
+   pente sous-marine plonge plus vite que le regard, on aperçoit le fond au loin, et un fond plus sombre que la pente en
+   dessinait la silhouette.) */
 function mdFondMer(S){
-  var T=THREE, m=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:new T.Color(0x1E3A3A).convertSRGBToLinear(),map:mdvTx('sol_sable.jpg',true,600),roughness:1,metalness:0}));
+  var T=THREE, m=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:new T.Color(0x6A665A).convertSRGBToLinear(),map:mdvTx('sol_sable.jpg',true,600),roughness:1,metalness:0}));
   m.rotation.x=-Math.PI/2;m.position.y=-14.3;m.name='mds-fond';S.scene.add(m);
 }
 /* ══════════════════════════════════════════════════════════════════════
@@ -62066,9 +62068,9 @@ function mdEau(S){
         'float rive=smoothstep(.0,.22,prof);',
         'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)*smoothstep(.02,.14,prof)+mout,0.,1.);',
         'diffuseColor.rgb=mix(eau,vec3(.82,.86,.86),ecume);',
-        // (l'opacité : celle d'autrefois, lue à la verticale, ou celle du trajet du regard — l'eau absorbe 26 % de la lumière
-        // par mètre traversé —, la plus forte des deux ; vue d'en haut, rien ne change)
-        'float tr=1.-exp(-.3*chem);',
+        // (l'opacité : celle d'autrefois, lue à la verticale, ou celle du trajet du regard — l'eau absorbe 32 % de la lumière
+        // par mètre traversé —, la plus forte des deux ; vue d'en haut, presque rien ne change)
+        'float tr=1.-exp(-.38*chem);',
         'diffuseColor.a=max(mix(.18,.88,smoothstep(.0,3.5,prof)),mix(.18,.97,tr));',
         'diffuseColor.a=mix(diffuseColor.a,.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95)*rive;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.035+uVentF*.06,.6,ecume);')
