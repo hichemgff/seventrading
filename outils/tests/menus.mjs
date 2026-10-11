@@ -71,7 +71,7 @@ console.log('pris :',await p.evaluate(()=>getUserData().accounting.expenses.find
 const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 const q=await ctx.newPage(); const qerr=[]; q.on('pageerror',e=>qerr.push(e.message));
 await q.route(/(cdnjs|jsdelivr|unpkg|fonts\.)/,r=>r.abort());
-await q.goto('http://localhost:8378/'); await q.waitForTimeout(900);
+await q.goto('http://localhost:'+(8378+(Number(process.env.JD_PORT)||0))+'/'); await q.waitForTimeout(900);
 await empireGros(q);
 await q.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'t@e.fr'};addAccount();wizState.size=50000;wizStep=1;renderWiz()}); await q.waitForTimeout(500);
 console.log('mobile pointer:coarse :',await q.evaluate(()=>matchMedia('(pointer:coarse)').matches));
