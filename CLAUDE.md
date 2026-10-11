@@ -933,7 +933,7 @@ la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec
 à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **l'amplitude minimale** (− / +
 au pas du marché, champ, l'équivalent en $ par contrat et en micro `eqUsdDe`, « Revenir au conseil », et ce que ça donne
 aujourd'hui par type de compte `eqCfgApercu`), **les heures** (ouverture et ses 120 premières minutes — conseillé —, toute
-la séance, session européenne, tes horaires de … à … ; frise avec ta fenêtre et ton prime time), **l'arbre** (l'image de
+la séance, session européenne, tes horaires de … à … — champs de 136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; frise avec ta fenêtre et ton prime time), **l'arbre** (l'image de
 la séquence amplitude → dynamique → matelas répétée quatre fois, `eqArbreHTML`, et T1 à T4 par type de compte ;
 conseillé : challenge T1, financé T2, live T3, `EQ_ARBRE_DEF`), **les annonces** (je coupe autour · je réduis ma taille —
 conseillé — · je les trade, `EQ_ANN`) ; puis **le récapitulatif** (une ligne par réponse et ce qu'elle règle,
