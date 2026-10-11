@@ -26,7 +26,7 @@ js = js + (TR / 'trading.js').read_text(encoding='utf-8')
 # Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
 MO = ICI.parent / 'monde'
 css = css + (MO / 'monde.css').read_text(encoding='utf-8')
-js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js'))
+js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-auto.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js'))
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'

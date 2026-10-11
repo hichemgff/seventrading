@@ -47,7 +47,7 @@ function mdReseauPousser(S,force){
   var bouge=R.x==null||Math.hypot(P.x-R.x,P.z-R.z)>.25||Math.abs(P.ry-R.r)>.15;
   if(!force&&!(bouge&&now-R.t>1000)&&now-R.t<12000)return;
   R.t=now;R.x=P.x;R.z=P.z;R.r=P.ry;
-  var o={p:String(S.pseudoPub||'Un trader').slice(0,40),s:mdSkinCode(S.skin,S.app),x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*10)/10,r:Math.round(P.ry*100)/100,g:S.geste||'',t:now,v:1};
+  var o={p:String(S.pseudoPub||'Un trader').slice(0,40),s:mdSkinCode(S.skin,S.app),x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*10)/10,r:Math.round(P.ry*100)/100,g:(S.vh&&S.vh.moi&&typeof mdvhCode==='function')?mdvhCode(S):(S.geste||''),t:now,v:1};
   try{F.setDoc(F.doc(db,'monde',S.uid),o).catch(function(){S.reseauKo=true;mdNbJoueurs(S)})}catch(_){S.reseauKo=true}
 }
 function mdAutre(S,uid,v){
@@ -76,14 +76,17 @@ function mdReseauFrame(S,dt){
   C.updateMatrixWorld();m4.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);fr.setFromProjectionMatrix(m4);
   Object.keys(S.autres).forEach(function(k){
     var o=S.autres[k], k1=Math.min(1,dt*6), ox=o.x, oz=o.z;
+    // Au volant, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
+    if(o.vh&&o.vh.v){o.tx+=Math.sin(o.tr)*o.vh.v*dt;o.tz+=Math.cos(o.tr)*o.vh.v*dt}
     o.x+=(o.tx-o.x)*k1;o.z+=(o.tz-o.z)*k1;o.y+=(o.ty-o.y)*k1;
     var dr=((o.tr-o.r+Math.PI*3)%(Math.PI*2))-Math.PI;o.r+=dr*k1;
     var v=Math.hypot(o.x-ox,o.z-oz)/Math.max(dt,1e-3);o.v+=(v-o.v)*Math.min(1,dt*5);
-    o.obj.position.set(o.x,o.y,o.z);o.obj.rotation.y=o.r;
+    var auVolant=typeof mdvhAutre==='function'&&mdvhAutre(S,o,dt);
+    if(!auVolant){o.obj.position.set(o.x,o.y,o.z);o.obj.rotation.y=o.r}
     var d=Math.hypot(o.x-C.position.x,o.z-C.position.z);sp.center.set(o.x,o.y+.9,o.z);
     o.obj.visible=d<260;o.acc+=dt;
     var pas=d<45?0:d<110?1/20:1/8;
-    if(o.obj.visible&&fr.intersectsSphere(sp)&&o.acc>=pas){mdAnimer(o.obj,o.acc,o.v,false,o.g||null,S.t);o.acc=0}
+    if(o.obj.visible&&fr.intersectsSphere(sp)&&o.acc>=pas){mdAnimer(o.obj,o.acc,auVolant?0:o.v,false,auVolant?'conduite':(o.g||null),S.t);o.acc=0}
     o.lab.x=o.x;o.lab.y=o.y+2.3;o.lab.z=o.z;
   });
 }

@@ -16,7 +16,9 @@ var MD_ICO={
   bravo:'<path d="M7 11v9H4.5A1.5 1.5 0 013 18.5v-6A1.5 1.5 0 014.5 11H7z"/><path d="M7 11l3.6-6.6A1.9 1.9 0 0114 5.6L13.4 10h5.1a2 2 0 012 2.4l-1.3 6.1A2 2 0 0117.2 20H7"/>',
   danse:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
-  maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
 
@@ -37,7 +39,13 @@ function mdOuvrir(focus){
     // sinon il arrive dès qu'il est prêt et le bonhomme d'autrefois le remplace en attendant).
     var app=mdApparence(), sk=mdSkinChoisi();
     var pret=mdPersosCharger(app.corps).then(function(){mdPersoMats(app.corps,sk.p||{},app.teint);return mdPersoTexPrets()});
-    return Promise.race([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)})]);
+    // La ville : les pièces des immeubles, les arbres, les voitures et leurs textures (le monde les attend 25 s au plus).
+    var ville=mdVilleCharger().then(function(){etape('Les immeubles sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
+    // Les bateaux (sans eux, les yachts dessinés d'autrefois).
+    var bateaux=mdBateauxCharger().catch(function(e){console.warn('bateaux :',e)});
+    // Les voitures et les motos (sans elles, celles du kit, qu'on ne conduit pas).
+    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('véhicules :',e)});
+    return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
     etape('Les îles sortent de la mer…',45);
@@ -60,7 +68,10 @@ function mdFermer(vite){
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
     if(S.env)S.env.dispose();
     S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();
-    MD_MATS=null;MD_GEO=null;MD_GRAIN=null;
+    MD_MATS=null;MD_GEO=null;
+    if(S.ciel2){clearTimeout(S.ciel2.tMeteo);if(S.ciel2.pm)S.ciel2.pm.dispose()}
+    if(S.envRT)S.envRT.dispose();if(S.eauFonds)S.eauFonds.dispose();if(S.foret&&S.foret.portraits)S.foret.portraits.rt.dispose();
+    MDV_MATS=null;MDR_MATS=null;MDS_MAT=null;
   }
   var el=document.getElementById('md');
   if(el){el.classList.remove('on');if(vite)el.remove();else setTimeout(function(){if(el.parentNode&&!el.classList.contains('on'))el.remove()},400)}
@@ -75,9 +86,16 @@ function mdFirmesMonde(){
   if(!F.length&&typeof CPF_DEPART!=='undefined')F=(CPF_DEPART.firmes||[]);
   return F.map(function(f){return {id:f.id,nom:f.nom,logo:f.logo||''}}).sort(function(a,b){return a.id<b.id?-1:1});
 }
+/* L'avancement d'un compte vers son objectif (pour le chantier d'un challenge en cours). */
+function mdAvancement(a){
+  var ph=a.phase==='funded'?'funded':'challenge', pd=a[ph]||{}, days=Array.isArray(pd.days)?pd.days:[];
+  var pl=days.reduce(function(s,d){return s+(parseFloat(d&&d.pl)||0)},0), cible=0;
+  try{cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0}catch(_){}
+  return cible>0?pl/cible:0;
+}
 function mdConstruire(el,focus,etape){
   var T=THREE, data=getUserData()||{};
-  var S={off:[],labels:[],cols:[],t:0,mode:'marche',cle:{},geste:null,gesteT:0,autres:{},el:el};
+  var S={off:[],labels:[],cols:[],t:0,mode:'marche',cle:{},geste:null,gesteT:0,autres:{},el:el,lumieres:[],arbres:[]};
   MD=S;
   S.F=mdFaits(data);S.niv=mdNiveau(S.F);S.skin=mdSkinChoisi(S.F);S.app=mdApparence();
   S.W=mdPlanMonde(mdFirmesMonde());
@@ -86,96 +104,64 @@ function mdConstruire(el,focus,etape){
   var D=(typeof mapxDonnees==='function')?mapxDonnees():{liste:[],terrs:{},payouts:[]};
   S.D=D;
   var A=data.accounts||{};
-  D.liste.forEach(function(c){var a=A[c.cle]||{};c.live=c.phase==='funded'&&!!a.live;c.f=String(a.propFirm||'').trim()||((D.terrs[c.terr]||{}).nom||'')});
+  D.liste.forEach(function(c){var a=A[c.cle]||{};c.live=c.phase==='funded'&&!!a.live;c.f=String(a.propFirm||'').trim()||((D.terrs[c.terr]||{}).nom||'');c.prog=mdAvancement(a)});
   var firmeDe=function(c){var f=null;try{f=typeof cpfPfTrouver==='function'?cpfPfTrouver(c.f||((D.terrs[c.terr]||{}).nom||'')):null}catch(_){}return f?f.id:null};
   S.places=mdPeupler(W,D,firmeDe);
 
   // Le rendu.
   var r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
-  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.78;
+  r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.68;
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
   S.renderer=r;
   var sc=new T.Scene();S.scene=sc;
-  S.cam=new T.PerspectiveCamera(55,1,.25,5200);
-  // Le ciel et le soleil.
-  var soleil=new T.Vector3(), haut=34, azi=210;
-  soleil.setFromSphericalCoords(1,T.MathUtils.degToRad(90-haut),T.MathUtils.degToRad(azi));
-  S.soleil=soleil;
-  if(T.Sky){
-    var sky=new T.Sky();sky.scale.setScalar(9000);
-    var u=sky.material.uniforms;u.turbidity.value=3.2;u.rayleigh.value=1.1;u.mieCoefficient.value=.003;u.mieDirectionalG.value=.86;u.sunPosition.value.copy(soleil);
-    sc.add(sky);S.sky=sky;
-  }else sc.background=new T.Color(0x9cc4dc);
-  // Le reflet du ciel ne sert qu'à la mer (en lumière d'ambiance, il surexposait tout).
-  if(S.sky){var pm=new T.PMREMGenerator(r);S.env=pm.fromScene(S.sky).texture;pm.dispose()}
-  // … et aux personnages, en touche légère (le métal, l'or des couronnes et les yeux en ont besoin).
+  S.cam=new T.PerspectiveCamera(55,1,.25,5600);
+  S.p={x:0,y:3,z:38};
+  // Le ciel, l'heure, la météo de Paris (et le reflet du ciel que portent toutes les matières).
+  mdCielInit(S);
+  MD.env=S.env;
   if(S.env)mdPersosEnv(S.env);
-  sc.fog=new T.Fog(0xb7cfdc,420,2600);
-  var hemi=new T.HemisphereLight(0xd8e8f4,0x8a8676,.8);sc.add(hemi);
-  var dl=new T.DirectionalLight(0xfff0d8,2.6);dl.position.copy(soleil).multiplyScalar(260);dl.castShadow=true;
-  dl.shadow.mapSize.set(2048,2048);var sc2=dl.shadow.camera;sc2.left=-90;sc2.right=90;sc2.top=90;sc2.bottom=-90;sc2.near=10;sc2.far=700;dl.shadow.bias=-.0004;dl.shadow.normalBias=.4;
-  sc.add(dl);sc.add(dl.target);S.dl=dl;
-  etape('Le relief se dessine…',58);
+  etape('Le relief se dessine…',56);
   // La terre.
-  [W.hub].concat(W.iles).forEach(function(il){sc.add(mdTerrainMesh(W,il))});
-  // La mer.
-  sc.add(mdMer(S));
-  etape('Les maçons bâtissent la cité…',70);
-  // Ce qui est bâti par tous : château de chaque île, temple, fontaine, réverbères, bancs, ponts, pontons.
-  var C=new MdChantier(), bati=new T.Group();sc.add(bati);
-  W.iles.forEach(function(il){
-    var U=il.urb;C.poser(U.cx,U.placeH,U.cz,Math.atan2(Math.cos(il.vers),Math.sin(il.vers)));mdChateau(C);
-    mdDrapeauLogo(S,il,U.cx,U.placeH,U.cz);
-    mdReverberes(C,W,il);
-  });
-  // Le mémorial de chaque île où des comptes sont tombés, au bord de la place.
-  (W.memoriaux||[]).forEach(function(m){var il=m.ile, U=il.urb, a=il.hub?Math.PI*.75:il.vers+Math.PI*.62, rr=il.hub?40:U.place-2.2;
-    m.x=U.cx+Math.cos(a)*rr;m.z=U.cz+Math.sin(a)*rr;m.y=il.hub?U.placeH:mdHaut(W,m.x,m.z);C.poser(m.x,m.y,m.z,Math.atan2(U.cx-m.x,U.cz-m.z));mdMemorial(C)});
-  C.poser(0,W.hub.urb.placeH,0,0);mdTemple(C);
-  var fx=0,fz=26;C.poser(fx,W.hub.urb.placeH,fz,0);mdFontaine(C);
-  mdReverberes(C,W,W.hub);
-  for(var b=0;b<10;b++){var a=b/10*Math.PI*2+.3;C.poser(Math.cos(a)*30,W.hub.urb.placeH,Math.sin(a)*30,Math.atan2(-Math.cos(a),-Math.sin(a)));mdBanc(C)}
-  C.base=null;W.tous.forEach(function(P){mdPont(C,W,P)});
-  // Le port de la cité : pontons et navires à quai, entre deux ponts.
-  S.ports=[];
-  [0,1,2].forEach(function(k){
-    var n=W.iles.length, a=-Math.PI/2+(k*4+.5)/n*Math.PI*2, r0=mdRayonCote(W.hub,a)-2;
-    C.poser(Math.cos(a)*r0,0,Math.sin(a)*r0,Math.atan2(Math.cos(a),Math.sin(a)));mdPonton(C,26);
-    S.ports.push({a:a,r:r0+26});
-  });
-  C.base=null;C.fusion(bati,true);
-  S.cols=S.cols.concat(C.cols);
-  etape('Tes comptes prennent place…',80);
-  // Tes bâtiments, sur leurs parcelles.
-  var mien=new T.Group();sc.add(mien);var CM=new MdChantier(), rnd=mdAlea(1234);
-  S.batis=[];
-  S.places.forEach(function(p){
-    var c=p.c, e=mapxEtat(c,D.fin,true)||{k:'c-actif',nbP:0}, L=p.lot, k=e.k;
-    var fxv=Math.cos(L.rot), fzv=Math.sin(L.rot);
-    CM.poser(L.x,L.h,L.z,Math.atan2(fxv,fzv));
-    if(k==='c-actif')mdMaison(CM,false,rnd);
-    else if(k==='c-valide')mdMaison(CM,true,rnd);
-    else if(k==='c-crame')mdRuine(CM,false,rnd);
-    else if(k==='f-crame')mdRuine(CM,true,rnd);
-    else if(c.live)mdTourLive(CM,e.nbP>0);
-    else mdManoir(CM,e.nbP>0,false,rnd);
-    var hh={'c-actif':9,'c-valide':9,'c-crame':4,'f-crame':6,'f-actif':15,'f-payout':15}[k]||12;
-    S.batis.push({c:c,k:k,e:e,x:L.x,z:L.z,y:L.h+(c.live&&!/crame/.test(k)?29:hh),ile:p.ile});
-  });
-  CM.base=null;CM.fusion(mien,true);
-  S.cols=S.cols.concat(CM.cols);
-  // La végétation.
-  S.cols=S.cols.concat(mdForet(sc,W,true));
+  S.sols=[];[W.hub].concat(W.iles).forEach(function(il){var m=mdSolMesh(W,il,S.env);sc.add(m);S.sols.push(m)});
+  mdFondMer(S);
+  etape('Les architectes dessinent la ville…',64);
+  // La ville : les immeubles (tes comptes et ceux de la ville), la tour de chaque firme, le Trésor ; la rue et les ponts.
+  mdVilleMats(S.env);mdRueMats(S.env);
+  mdVilleBatir(S);
+  S.vh={moi:null};S.garees=[];
+  mdRueBatir(S);
+  mdQuai(S);
+  // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
+  mdMemoriaux(S);
+  etape('La nature reprend ses droits…',76);
+  mdNaturePlanter(S);
+  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH)S.autos=new MdAutos(S);
+  etape('La mer remplit les baies…',84);
+  mdEau(S);
+  mdCielLumieresPret(S);
   mdGrille(S);
-  etape('Les navires hissent les voiles…',90);
+  etape('Les yachts quittent le port…',90);
   mdFlotte(S);
   // Le personnage.
   S.moi=mdPerso(S.skin,S.app);sc.add(S.moi);
   var dep=mdDepart(S,focus);S.p={x:dep.x,z:dep.z,y:mdSolMarche(W,dep.x,dep.z).y,ry:dep.ry,vy:0,v:0,sol:true};
-  S.camYaw=dep.ry+Math.PI;S.camPitch=.32;S.camDist=7.5;S.camP=new T.Vector3();
-  S.ciel={tx:0,tz:0,ty:0,d:820,yaw:.6,pitch:.95};
-  // L'interface.
+  S.camYaw=dep.ry+Math.PI;S.camPitch=.3;S.camDist=7.5;S.camP=new T.Vector3();
+  S.ciel={tx:0,tz:0,ty:0,d:900,yaw:.6,pitch:.95};
+  // Les instances proches du point de départ, puis tous les shaders préparés maintenant, derrière l'écran de
+  // chargement (sinon la première image gèlerait le jeu le temps de les compiler).
+  mdcCalculer(S,0,true);
+  S.inst.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.foret.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.herbe.maj(S.p,true);
+  etape('Les lumières de la ville s’allument…',96);
+  setTimeout(function(){
+    if(MD!==S)return;
+    try{var w=el.clientWidth||innerWidth, h=el.clientHeight||innerHeight;r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix();mdMarche(S,0);r.compile(sc,S.cam)}catch(e){console.warn('monde compile:',e)}
+    mdConstruireFin(S,el);
+  },40);
+}
+/* La fin de la construction : l'interface, les commandes, la boucle. */
+function mdConstruireFin(S,el){
+  var r=S.renderer;
   el.innerHTML=mdInterfaceHTML(S);
   var cv=r.domElement;cv.className='md-cv';el.insertBefore(cv,el.firstChild);
   S.lab=el.querySelector('.md-labs');
@@ -183,154 +169,102 @@ function mdConstruire(el,focus,etape){
   mdBrancher(S);
   mdTaille();
   mdMinimapPrep(S);
+  mdcCalculer(S,0,true);
   if(typeof mdReseauDemarrer==='function')try{mdReseauDemarrer(S)}catch(e){console.warn('monde réseau:',e)}
   var t0=performance.now();
-  var boucle=function(t){if(MD!==S)return;var dt=Math.max(0,Math.min(.05,(t-t0)/1000));t0=Math.max(t0,t);S.t+=dt;mdFrame(S,dt);S.raf=requestAnimationFrame(boucle)};
+  var boucle=function(t){if(MD!==S)return;var vrai=Math.max(0,(t-t0)/1000), dt=Math.min(.05,vrai);t0=Math.max(t0,t);S.t+=dt;mdQualite(S,vrai);mdFrame(S,dt);S.raf=requestAnimationFrame(boucle)};
   S.raf=requestAnimationFrame(boucle);
   mdBienvenue(S);
 }
-/* Arriver sur une île : au pied de son grand pont, sur la rue qui monte au château, face à lui. */
+/* La finesse de l'image s'adapte à la machine : si les images tardent (plus de 40 ms en moyenne), on dessine en
+   moins de pixels (jusqu'à 60 %) ; si elles filent (moins de 17 ms), on revient vers la pleine finesse. */
+function mdQualite(S,dt){
+  if(!(dt>0)||dt>1)return;
+  var Q=S.qual||(S.qual={moy:1/60,t:0,ratio:Math.min(window.devicePixelRatio||1,1.6),max:Math.min(window.devicePixelRatio||1,1.6)});
+  Q.moy+=(dt-Q.moy)*.05;Q.t+=dt;
+  if(Q.t<1.5)return;
+  var r=Q.ratio;
+  if(Q.moy>.04&&r>.6)r=Math.max(.6,r*.85);else if(Q.moy<.017&&r<Q.max)r=Math.min(Q.max,r*1.1);
+  if(Math.abs(r-Q.ratio)>.01){Q.ratio=r;Q.t=0;S.renderer.setPixelRatio(r);mdTaille()}else Q.t=1;
+}
+/* Les lumières de la ville sont connues une fois la rue posée : le ciel peut alors dessiner leurs halos. */
+function mdCielLumieresPret(S){var C=S.ciel2;if(C&&!C.halos)mdcLumieres(S,C)}
+/* Arriver sur une île : au bout de son grand pont, sur l'avenue qui mène à la tour de la firme, face à elle. */
 function mdArrivee(S,il){
   var P=S.W.ponts.find(function(p){return p.ile===il.id}), U=il.urb;
-  var x=P?P.x1+P.ux*7:U.cx, z=P?P.z1+P.uz*7:U.cz;
+  var x=P?P.x1+P.ux*6:U.cx, z=P?P.z1+P.uz*6:U.cz;
   return {x:x,z:z,ry:Math.atan2(U.cx-x,U.cz-z)};
 }
 function mdDepart(S,focus){
   var W=S.W;
   if(focus&&focus.ile){var il=W.iles.find(function(i){return i.id===focus.ile});if(il)return mdArrivee(S,il)}
-  // Devant la fontaine de la Cité du Trésor, face au temple.
-  return {x:0,z:38,ry:Math.PI};
+  // Sur la place de la Cité du Trésor, face au Trésor.
+  return {x:0,z:36,ry:Math.PI};
 }
-
-/* ── La terre : une grille par île, colorée selon l'altitude, la pente, les rues, la place et les parcelles. ── */
-function mdTerrainMesh(W,il){
-  // La grille couvre toute la pente sous-marine de l'île, là où sa côte s'avance le plus (la pente descend jusqu'à
-  // 1,6 fois le rayon de la côte) : plus de bord carré qui coupait l'île sous l'eau.
-  var fmax=1;for(var a=0;a<128;a++)fmax=Math.max(fmax,mdForme(il,a/128*Math.PI*2));
-  var T=THREE, ext=Math.ceil(il.R*fmax*1.62+4), pas=il.hub?2.4:2, n=Math.ceil(ext*2/pas), pos=[], col=[], idx=[], uv=[], hs=[];
-  var c=new T.Color(), cr=new T.Color(), lin=function(h){return new T.Color(h).convertSRGBToLinear()};
-  var K={fond:lin(0x123A46),lagon:lin(0x5FA8A4),sableM:lin(0xBFA77A),sable:lin(0xE2D2A8),herbe:lin(0x6C9446),herbeF:lin(0x557E36),foret:lin(0x3E6630),roche:lin(0x8A8072),rocheF:lin(0x6E665C),neige:lin(0xEDEBE6),
-    rue:lin(0x9E9384),rueF:lin(0x857B6E),place:lin(0xB5AB9A),terre:lin(0x8C7656)};
-  for(var j=0;j<=n;j++)for(var i=0;i<=n;i++){
-    // La hauteur de cette île seulement : là où deux îles se recouvrent, la plus haute passe devant (sans double surface).
-    var x=il.x-ext+i*pas, z=il.z-ext+j*pas, h=mdHautIle(il,x,z);
-    pos.push(x,h,z);uv.push(x/3,z/3);hs.push(h);
-    var hn=h, nv=mdBruit(x*.11,z*.11)*.5+.5;
-    if(hn<-2)c.copy(K.fond).lerp(K.lagon,mdLiss(-7,-1.5,hn));
-    else if(hn<.5)c.copy(K.lagon).lerp(K.sableM,mdLiss(-2,.5,hn));
-    else if(hn<1.6)c.copy(K.sableM).lerp(K.sable,mdLiss(.5,1.3,hn));
-    else if(hn<2.6)c.copy(K.sable).lerp(K.herbe,mdLiss(1.6,2.6,hn));
-    else{
-      c.copy(K.herbe).lerp(K.herbeF,nv);
-      if(hn>9)c.lerp(K.foret,mdLiss(9,15,hn)*.7);
-      if(hn>17)c.lerp(K.roche,mdLiss(17,23,hn));
-      if(hn>28)c.lerp(K.neige,mdLiss(28,34,hn));
-    }
-    // La ville : la place pavée, les rues, les parcelles en terre battue.
-    var U=il.urb;
-    if(U&&hn>.8){
-      var dc=Math.hypot(x-U.cx,z-U.cz);
-      if(dc<U.place)c.copy(K.place).lerp(K.rueF,mdBruit(x*.8,z*.8)*.25+.25);
-      else{
-        // Des bords doux : la rue se fond dans l'herbe sur un bon mètre, la parcelle aussi.
-        var dr=mdDistRue(il,x,z), wr=mdLiss(3.8,1.6,dr+mdBruit(x*.5,z*.5)*.5);
-        for(var q=0;q<U.lots.length;q++){var L=U.lots[q], dl=Math.hypot(x-L.x,z-L.z);if(dl<L.r+2.5){c.lerp(K.terre,mdLiss(L.r+2.5,L.r-1.5,dl)*.4);break}}
-        if(wr>0)c.lerp(cr.copy(K.rue).lerp(K.rueF,mdBruit(x*.9,z*.9)*.35+.3),wr);
-      }
-    }
-    col.push(c.r,c.g,c.b);
-  }
-  // Les carrés posés sur le fond de la mer ne servent à rien (le fond est un plan) : on ne les dessine pas.
-  var fond=-13.9;
-  for(var j2=0;j2<n;j2++)for(var i2=0;i2<n;i2++){var a=j2*(n+1)+i2,b=a+1,d=a+n+1,e=d+1;
-    if(hs[a]<=fond&&hs[b]<=fond&&hs[d]<=fond&&hs[e]<=fond)continue;
-    idx.push(a,d,b,b,d,e)}
-  var g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  // Les pentes raides prennent la roche.
-  var nn=g.attributes.normal, cl=g.attributes.color, pp=g.attributes.position, R=K.roche;
-  for(var v=0;v<nn.count;v++){var pente=1-nn.getY(v);if(pp.getY(v)>2.8&&pente>.2){var f=Math.min(1,(pente-.2)/.25);cl.setXYZ(v,cl.getX(v)+(R.r-cl.getX(v))*f,cl.getY(v)+(R.g-cl.getY(v))*f,cl.getZ(v)+(R.b-cl.getZ(v))*f)}}
-  var m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,map:mdGrain()}));
-  m.receiveShadow=true;m.castShadow=false;
-  return m;
-}
-/* Le grain du sol : une texture de bruit clair, répétée tous les 3 m (herbe, pavés, sable ne sont plus des aplats). */
-var MD_GRAIN=null;
-function mdGrain(){
-  if(MD_GRAIN)return MD_GRAIN;
-  var T=THREE, N=256, cv=document.createElement('canvas');cv.width=cv.height=N;var x=cv.getContext('2d'), im=x.createImageData(N,N);
-  for(var j=0;j<N;j++)for(var i=0;i<N;i++){var v=.86+mdHash2(i*.731,j*.917)*.1+(mdBruit(i*.08,j*.08)*.5+.5)*.08, k=(j*N+i)*4, c=Math.round(Math.min(1,v)*255);im.data[k]=im.data[k+1]=im.data[k+2]=c;im.data[k+3]=255}
-  x.putImageData(im,0,0);
-  MD_GRAIN=new T.CanvasTexture(cv);MD_GRAIN.wrapS=MD_GRAIN.wrapT=T.RepeatWrapping;MD_GRAIN.anisotropy=4;
-  return MD_GRAIN;
-}
-/* La mer : une grande nappe aux vaguelettes animées (texture de normales dessinée une fois), qui reflète le ciel. */
-function mdMer(S){
-  var T=THREE, N=256, cv=document.createElement('canvas');cv.width=cv.height=N;var x=cv.getContext('2d'), im=x.createImageData(N,N);
-  for(var j=0;j<N;j++)for(var i=0;i<N;i++){
-    var h=function(a,b){return Math.sin((a/N)*Math.PI*2*3+Math.sin((b/N)*Math.PI*2*2)*1.3)*.5+Math.sin((b/N)*Math.PI*2*5+(a/N)*Math.PI*2*2)*.3+Math.sin(((a+b)/N)*Math.PI*2*7)*.2};
-    var dx=h(i+1,j)-h(i-1,j), dz=h(i,j+1)-h(i,j-1), k=(j*N+i)*4;
-    im.data[k]=128+dx*90;im.data[k+1]=128+dz*90;im.data[k+2]=255;im.data[k+3]=255;
-  }
-  x.putImageData(im,0,0);
-  var tex=new T.CanvasTexture(cv);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(220,220);
-  var mat=new T.MeshStandardMaterial({color:0x17586B,roughness:.12,metalness:.15,normalMap:tex,normalScale:new T.Vector2(.55,.55),transparent:true,opacity:.8,envMapIntensity:1.1});
-  if(S.env){mat.envMap=S.env;mat.envMapIntensity=.08}
-  var m=new T.Mesh(new T.PlaneGeometry(9000,9000,1,1),mat);m.rotation.x=-Math.PI/2;m.position.y=0;m.receiveShadow=true;
-  S.merTex=tex;
-  var fond=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:new T.Color(0x123A46).convertSRGBToLinear(),roughness:1}));fond.rotation.x=-Math.PI/2;fond.position.y=-14.3;S.scene.add(fond);
-  // L'écume au bord des îles : un anneau clair qui respire.
-  return m;
-}
-/* Un réverbère tous les ~20 m le long des anneaux. */
-function mdReverberes(C,W,il){
-  var U=il.urb;if(!U)return;
-  U.anneaux.forEach(function(rr,k){
-    var n=Math.max(4,Math.floor(2*Math.PI*rr/22));
-    for(var i=0;i<n;i++){
-      var a=(i+.25)/n*Math.PI*2, x=U.cx+Math.cos(a)*(rr+2.9), z=U.cz+Math.sin(a)*(rr+2.9);
-      var th=Math.atan2(z-il.z,x-il.x);if(Math.hypot(x-il.x,z-il.z)/mdRayonCote(il,th)>.9)continue;
-      if(U.lots.some(function(L){return Math.hypot(x-L.x,z-L.z)<L.r+.6}))continue;
-      if(U.radiales.some(function(b){var d=Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI);return d*rr<3}))continue;
-      C.poser(x,mdHaut(W,x,z),z,Math.atan2(Math.cos(a),Math.sin(a))+Math.PI/2);mdReverbere(C);
-    }
+/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur la place du Trésor). */
+function mdMemoriaux(S){
+  var I=S.inst, m4=new THREE.Matrix4();
+  (S.W.memoriaux||[]).forEach(function(m){
+    var il=m.ile, U=il.urb, x, z, y=U.placeH+MD_TROT_H;
+    if(il.hub){var a=Math.PI*.75;x=Math.cos(a)*27;z=Math.sin(a)*27}
+    else{var q=mdMonde(U,-MD_ILOT/2+2.6,MD_ILOT/2-2.6);x=q.x;z=q.z}
+    m.x=x;m.z=z;m.y=y;
+    var g=I.groupe(x,z,3,140);
+    I.poser(g,'#c_noir',mdvMatM(x,y+.3,z,0,2.6,.6,2.6,m4));I.poser(g,'#c_noir',mdvMatM(x,y+.8,z,0,1.9,.4,1.9,m4));
+    I.poser(g,'#c_noir',mdvMatM(x,y+3.6,z,0,.95,5.2,.95,m4));I.poser(g,'#c_noir',mdvMatM(x,y+6.45,z,Math.PI/4,.5,.5,.5,m4));
+    I.poser(g,'#c_or',mdvMatM(x,y+2.1,z+.48,0,.6,.4,.03,m4));
+    S.cols.push({x:x,z:z,r:1.6,h:7});
   });
 }
-/* Le drapeau de la firme au sommet de son château, avec son logo. */
-function mdDrapeauLogo(S,il,x,y,z){
-  var T=THREE;
-  var mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide});
-  if(il.logo){var tl=new T.TextureLoader();tl.setCrossOrigin('anonymous');tl.load(il.logo,function(t){t.encoding=T.sRGBEncoding;mat.map=t;mat.needsUpdate=true},undefined,function(){})}
-  else mat.color.set(0x2B2E36);
-  var g=new T.Group();
-  var mat2=new T.MeshStandardMaterial({color:0x3A3A3E,metalness:.6,roughness:.4});
-  var mat3=new T.Mesh(new T.CylinderGeometry(.12,.12,9,8),mat2);mat3.position.y=4.5;g.add(mat3);
-  var d=new T.Mesh(new T.PlaneGeometry(4.2,4.2,8,1),mat);d.position.set(2.2,7.2,0);d.castShadow=true;g.add(d);
-  g.position.set(x,y+.2+19+7,z);g.rotation.y=-il.vers+Math.PI/2;
-  S.scene.add(g);(S.drapeaux=S.drapeaux||[]).push({m:d,base:d.geometry.attributes.position.array.slice()});
-}
-/* La flotte : les navires à quai et ceux qui croisent dans la mer intérieure — un navire d'or par payout récent. */
+/* La flotte : des yachts à quai le long des pontons de la marina, et d'autres qui croisent au large — chacun dans sa
+   baie, entre deux ponts (jamais dessous). Un yacht doré par payout récent. */
 function mdFlotte(S){
-  var T=THREE, flotte=new T.Group();S.scene.add(flotte);S.navires=[];
-  S.ports.forEach(function(p,i){
-    var n=mdNavire(flotte,.8,false), a=p.a, ox=Math.cos(a), oz=Math.sin(a), px=-oz, pz=ox;
-    n.position.set(ox*(p.r-12)+px*6.5,.2,oz*(p.r-12)+pz*6.5);n.rotation.y=Math.atan2(ox,oz);
-    S.navires.push({n:n,quai:true,ph:i});
+  var T=THREE, flotte=new T.Group();flotte.name='md-flotte';S.scene.add(flotte);S.navires=[];
+  var W=S.W, U=W.hub.urb, nPay=(S.D.payouts||[]).length, dim=function(ty,L){var B=MDB&&MDB[ty];return B?{L:B.L,l:B.l}:{L:L,l:L/4.3}};
+  // La marina : le long de chaque ponton, un yacht d'un côté, un voilier aux voiles affalées de l'autre, à couple
+  // (le demi-ponton, un mètre de pare-battages, la demi-largeur du bateau).
+  U.ports.forEach(function(p,i){
+    var ox=Math.cos(p.a), oz=Math.sin(p.a), px=-oz, pz=ox;
+    [-1,1].forEach(function(sg,k){if(i===2&&k===1)return;
+      var ty=(i+k)%2?'Voilier_amarre':'Yacht', L0=18+((i+k)%3)*5, d=dim(ty,L0), y=mdBateau(flotte,ty,L0,false), r=p.r+(k?33-d.L/2:2.5+d.L/2), lat=1.5+.8+d.l/2;
+      y.position.set(ox*r+px*sg*lat,0,oz*r+pz*sg*lat);y.rotation.y=Math.atan2(ox,oz)+(sg>0?Math.PI:0);
+      S.navires.push({n:y,quai:true,ph:i*1.7+k})});
   });
-  var nb=Math.min(9,Math.max(3,(S.D.payouts||[]).length));
-  for(var k=0;k<nb;k++){
-    var or=k<(S.D.payouts||[]).length;
-    var n2=mdNavire(flotte,or?1:.85,or), rr=MD_HUB_R+38+((k*37)%60), ph=k/nb*Math.PI*2, v=(k%2?1:-1)*(.012+(k%3)*.004);
-    S.navires.push({n:n2,r:rr,ph:ph,v:v,or:or});
+  // Au large : un superyacht par payout (9 au plus), puis des yachts et des voiliers sous voiles ; chacun décrit sa
+  // boucle dans la baie entre deux ponts (une baie par bateau), assez large pour sa longueur.
+  var N=W.iles.length, dA=Math.PI*2/N, nP=Math.min(9,nPay), tot=Math.min(N,nP+5), voileK=0;
+  for(var k=0;k<tot;k++){
+    var or=k<nP, ty=or?'Superyacht':((k-nP)%2?'Voilier':'Yacht'), L0=or?36:22+(k%3)*5, d=dim(ty,L0), voile=ty==='Voilier'&&!!MDB;
+    var sect=(k*5+2)%N, a=U.radiales[sect]+dA/2, rc=(MD_HUB_R+MD_ANNEAU-MD_ILE_R)/2+((k*37)%30)-15, lib=rc*Math.sin(dA/2)-d.L*.45-8;
+    var n2=mdBateau(flotte,ty,L0,or);
+    S.navires.push({n:n2,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
   }
+  if(MDB)mdFlotteInstances(S,flotte);
 }
-/* La grille des obstacles (cercles), pour des collisions rapides. */
+/* La grille des obstacles (cercles et rectangles orientés), pour des collisions rapides. */
 function mdGrille(S){
   var G={};S.grille=G;
   S.cols.forEach(function(o){var i0=Math.floor((o.x-o.r)/12),i1=Math.floor((o.x+o.r)/12),j0=Math.floor((o.z-o.r)/12),j1=Math.floor((o.z+o.r)/12);
     for(var i=i0;i<=i1;i++)for(var j=j0;j<=j1;j++)(G[i+','+j]=G[i+','+j]||[]).push(o)});
 }
 function mdObstacles(S,x,z){return S.grille[Math.floor(x/12)+','+Math.floor(z/12)]||[]}
+/* Repousser un point hors d'un obstacle, avec une marge m. Retourne vrai s'il était dedans. */
+function mdRepousse(o,P,m){
+  if(o.bx){
+    var dx=P.x-o.x, dz=P.z-o.z, lx=dx*o.c-dz*o.s, lz=dx*o.s+dz*o.c, hx=o.hx+m, hz=o.hz+m;
+    if(Math.abs(lx)>=hx||Math.abs(lz)>=hz)return false;
+    if(hx-Math.abs(lx)<hz-Math.abs(lz))lx=(lx<0?-1:1)*hx;else lz=(lz<0?-1:1)*hz;
+    P.x=o.x+lx*o.c+lz*o.s;P.z=o.z-lx*o.s+lz*o.c;return true;
+  }
+  var ex=P.x-o.x, ez=P.z-o.z, d=Math.hypot(ex,ez), rr=o.r+m;
+  if(d>=rr)return false;if(d<1e-4){ex=1;ez=0;d=1}
+  P.x=o.x+ex/d*rr;P.z=o.z+ez/d*rr;return true;
+}
+function mdDedans(o,x,z,f){
+  if(o.bx){var dx=x-o.x, dz=z-o.z, lx=dx*o.c-dz*o.s, lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx*f&&Math.abs(lz)<o.hz*f}
+  return Math.hypot(x-o.x,z-o.z)<o.r*f;
+}
+function mdHautObs(S,o){return (o.y0!=null?o.y0:mdHaut(S.W,o.x,o.z))+(o.h||10)}
 
 /* ── L'interface ── */
 function mdInterfaceHTML(S){
@@ -345,6 +279,8 @@ function mdInterfaceHTML(S){
       +'<div class="md-actions">'
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
+        +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
+        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
         +'<button type="button" class="md-rond" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
         +'<button type="button" class="md-rond" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
@@ -358,7 +294,13 @@ function mdInterfaceHTML(S){
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div></div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
+      +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
+        +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
+        +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. Météo : MET Norway (CC BY 4.0).</p></div>'
+    +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';
 }
@@ -367,7 +309,7 @@ function mdPseudo(){
 }
 function mdBienvenue(S){
   var inv=document.getElementById('md-invite');if(!inv)return;
-  inv.innerHTML='<b>Bienvenue dans la Cité du Trésor</b><span>Chaque île est une prop firm. Tes comptes y sont bâtis. Prends un pont pour aller les voir.</span>';
+  inv.innerHTML='<b>Bienvenue dans la Cité du Trésor</b><span>Chaque île est le quartier d’une prop firm : sa tour, ses rues, et tes comptes devenus immeubles. Prends un pont pour aller les voir.</span>';
   inv.classList.add('on','info');
   setTimeout(function(){if(inv.classList.contains('info'))inv.classList.remove('on','info')},6500);
 }
@@ -378,14 +320,14 @@ function mdEtiquettes(S){
   var add=function(o){var e=document.createElement('div');e.className='md-lab '+(o.cls||'');e.innerHTML=o.html;S.lab.appendChild(e);o.el=e;o.vu=false;S.labels.push(o);return o};
   S.W.iles.forEach(function(il,i){
     var U=il.urb, nb=il.nbComptes||0;
-    add({x:U.cx,y:U.placeH+38,z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile',html:'<b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em>'});
+    add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile',html:'<b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em>'});
   });
-  add({x:0,y:46,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
+  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
   var etat={'c-actif':['Challenge en cours',''],'c-valide':['Challenge validé','v'],'c-crame':['Cramé','r'],'f-actif':['Financé','v'],'f-payout':['Financé · payé','v'],'f-crame':['Cramé','r']};
   S.batis.forEach(function(b){
     var et=etat[b.k]||['',''];if(b.c.live&&!/crame/.test(b.k))et=['Live'+(b.e.nbP?' · payé':''),'li'];
-    b.lab=add({x:b.x,y:b.y,z:b.z,prio:2,dmax:95,cls:'bat '+et[1],html:'<b>'+mdE(b.c.nom)+'</b><em>'+et[0]+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'')+'</em>',bati:b});
+    b.lab=add({x:b.x,y:b.lot.h+Math.min(b.H,18)+3,z:b.z,prio:2,dmax:95,cls:'bat '+et[1],html:'<b>'+mdE(b.c.nom)+'</b><em>'+et[0]+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'')+'</em>',bati:b});
   });
 }
 function mdEtiquettesFrame(S){
@@ -401,7 +343,7 @@ function mdEtiquettesFrame(S){
       // … ou par un mur : un obstacle traversé, plus bas que son toit, devant l'étiquette.
       if(ok){var Lr=Math.min(q.d,220), pasK=Math.max(4,Math.ceil(Lr/6));
         for(var k2=1;k2<pasK&&ok;k2++){var f2=k2/pasK*Lr/q.d;if(f2>.94)break;var x2=cp.x+(o.x-cp.x)*f2, y2=cp.y+(o.y-cp.y)*f2, z2=cp.z+(o.z-cp.z)*f2;
-          var ob=mdObstacles(S,x2,z2);for(var m=0;m<ob.length;m++){var b=ob[m];if(b.r<1.5)continue;if(Math.hypot(x2-b.x,z2-b.z)<b.r*.85&&y2<mdHaut(S.W,b.x,b.z)+(b.h||10)){ok=false;break}}}}
+          var ob=mdObstacles(S,x2,z2);for(var m=0;m<ob.length;m++){var b=ob[m];if(b.r<1.5||b.auto)continue;if(mdDedans(b,x2,z2,.9)&&y2<mdHautObs(S,b)){ok=false;break}}}}
     }
     if(ok){
       var sx=(v.x*.5+.5)*w, sy=(-v.y*.5+.5)*h, bw=o.bw||150, bh=o.bh||40, bx={x0:sx-bw/2,x1:sx+bw/2,y0:sy-bh,y1:sy};
@@ -468,11 +410,13 @@ function mdMode(m){
   var S=MD;if(!S)return;
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
-  S.proche=null;mdInvite(S,null);
+  S.proche=null;S.vhProche=null;mdInvite(S,null);
+  // En vue du ciel, ton véhicule s'arrête où il est (tu le retrouves en redescendant).
+  if(S.vh&&S.vh.moi)S.vh.moi.v=0;
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
 }
-function mdGeste(g){var S=MD;if(!S)return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
+function mdGeste(g){var S=MD;if(!S||(S.vh&&S.vh.moi))return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
 /* En vue du ciel : un clic sur une île y vole. */
 function mdClicCiel(S,cx,cy){
   var T=THREE, r=S.renderer.domElement.getBoundingClientRect(), v=new T.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
@@ -485,7 +429,7 @@ function mdClicCiel(S,cx,cy){
 function mdAllerIle(i){
   var S=MD;if(!S)return;var il=S.W.iles[i];if(!il)return;
   if(S.mode==='marche'){var q=mdArrivee(S,il);mdTeleporter(S,q.x,q.z,q.ry);return}
-  S.vol={tx:il.urb.cx,tz:il.urb.cz,d:230,pitch:.72,yaw:il.vers+Math.PI/2};
+  S.vol={tx:il.urb.cx,tz:il.urb.cz,d:300,pitch:.72,yaw:il.vers+Math.PI/2};
   mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' bâtiment'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdAllerTresor(){
@@ -501,11 +445,13 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
+  // Au volant : le véhicule reste garé là où il est, on part à pied.
+  if(S.vh&&S.vh.moi)mdvhSortir(S,true);
   // Jamais dans un mur : on se pousse hors des obstacles avant d'apparaître.
-  for(var it=0;it<6;it++)mdObstacles(S,x,z).forEach(function(o){var ex=x-o.x, ez=z-o.z, d=Math.hypot(ex,ez)||1e-3, rr=o.r+.5;if(d<rr){x=o.x+ex/d*rr;z=o.z+ez/d*rr}});
+  var Q={x:x,z:z};for(var it=0;it<6;it++)mdObstacles(S,Q.x,Q.z).forEach(function(o){mdRepousse(o,Q,.5)});x=Q.x;z=Q.z;
   S.p.x=x;S.p.z=z;S.p.y=mdSolMarche(S.W,x,z).y;S.p.vy=0;S.p.ry=ry;S.camYaw=ry+Math.PI;S.camP.set(0,0,0);S.teleT=S.t}
 function mdInvite(S,html){var i=document.getElementById('md-invite');if(!i)return;if(!html){i.classList.remove('on');return}i.innerHTML=html;i.classList.add('on');i.classList.remove('info')}
-function mdInteragir(){var S=MD;if(!S||!S.proche)return;mdOuvrirCompte(S.proche)}
+function mdInteragir(){var S=MD;if(!S)return;if(S.vh&&S.vh.moi){mdvhSortir(S);return}if(S.vhProche){mdvhMonter(S,S.vhProche);return}if(S.proche)mdOuvrirCompte(S.proche)}
 function mdOuvrirCompte(b){
   var c=b.c, ph=c.live?'live':c.phase;
   mdFermer();
@@ -515,31 +461,44 @@ function mdOuvrirCompte(b){
 /* ── Chaque image ── */
 function mdFrame(S,dt){
   var T=THREE, W=S.W, P=S.p, t=S.t;
-  // La mer bouge.
-  if(S.merTex){S.merTex.offset.x=t*.004;S.merTex.offset.y=t*.0025}
-  // Les drapeaux flottent.
-  (S.drapeaux||[]).forEach(function(d){var p=d.m.geometry.attributes.position, b=d.base;for(var i=0;i<p.count;i++){var x=b[i*3]+2.1;p.array[i*3+2]=Math.sin(t*3.2+x*1.6)*.18*x/4.2}p.needsUpdate=true});
-  // Les navires : à quai ils tanguent, au large ils croisent.
+  // Les yachts : à quai ils tanguent ; au large ils décrivent une boucle dans leur baie.
+  var calme=mdCalme();
   S.navires.forEach(function(N){
     var n=N.n;
-    if(N.quai){n.rotation.z=Math.sin(t*.9+N.ph)*.02;n.position.y=.2+Math.sin(t*1.1+N.ph)*.08;return}
-    N.ph+=N.v*dt*(mdCalme()?0:1);
-    var x=Math.cos(N.ph)*N.r, z=Math.sin(N.ph)*N.r;
-    n.position.set(x,.2+Math.sin(t*1.2+N.r)*.12,z);
-    n.rotation.y=Math.atan2(-Math.sin(N.ph)*Math.sign(N.v),Math.cos(N.ph)*Math.sign(N.v));
-    n.rotation.z=Math.sin(t*.8+N.r)*.035;n.rotation.x=Math.sin(t*1.05+N.r)*.02;
+    if(N.quai){n.rotation.z=Math.sin(t*.9+N.ph)*.012;n.rotation.x=Math.sin(t*.7+N.ph)*.008;n.position.y=Math.sin(t*1.1+N.ph)*.06;return}
+    N.ph+=N.v*dt*(calme?0:1);
+    var ca=Math.cos(N.a), sa=Math.sin(N.a), u=Math.cos(N.ph)*N.ra, v=Math.sin(N.ph)*N.rb;
+    var x=ca*(N.rc+u)-sa*v, z=sa*(N.rc+u)+ca*v;
+    var du=-Math.sin(N.ph)*N.ra*Math.sign(N.v), dv=Math.cos(N.ph)*N.rb*Math.sign(N.v), dx=ca*du-sa*dv, dz=sa*du+ca*dv;
+    n.position.set(x,Math.sin(t*1.2+N.rc)*.08,z);n.rotation.y=Math.atan2(dx,dz);
+    // Un voilier gîte sous le vent ; un yacht roule à peine.
+    n.rotation.z=N.voile?(N.gite+.035*Math.sin(t*.4+N.rc))*Math.sign(N.v):Math.sin(t*.8+N.rc)*.02+.03*Math.sign(N.v);n.rotation.x=Math.sin(t*1.05+N.rc)*.012-.012;
   });
-  if(S.mode==='marche')mdMarche(S,dt);
+  mdFlotteSync(S);
+  var auVolant=!!(S.vh&&S.vh.moi);
+  if(S.mode==='marche'){if(auVolant)mdConduire(S,dt);else mdMarche(S,dt)}
   else mdCielFrame(S,dt);
   // Le personnage et son geste.
   if(S.geste&&t>S.gesteT)S.geste=null;
-  S.moi.position.set(P.x,P.y,P.z);S.moi.rotation.y=P.ry;
-  mdAnimer(S.moi,dt,P.v,!P.sol,S.geste,t);
+  S.moi.position.set(P.x,P.y,P.z);if(!auVolant)S.moi.rotation.y=P.ry;
+  mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?'conduite':S.geste,t);
   S.moi.visible=!(S.mode==='ciel'&&S.ciel.d>500);
-  // Le soleil suit le joueur (pour des ombres nettes là où l'on regarde).
+  // Le ciel, l'heure, la pluie ; la mer suit le vent.
+  var cp=S.cam.position;
+  mdCielMaj(S,dt,cp);mdEauMaj(S);
+  // Les détails proches de la caméra : immeubles en pièces, arbres, herbe.
   var foc=S.mode==='marche'?new T.Vector3(P.x,P.y,P.z):new T.Vector3(S.ciel.tx,0,S.ciel.tz);
-  S.dl.position.copy(S.soleil).multiplyScalar(300).add(foc);S.dl.target.position.copy(foc);
-  var ext=S.mode==='marche'?70:Math.min(400,S.ciel.d*.5);var c2=S.dl.shadow.camera;if(Math.abs(c2.right-ext)>1){c2.left=-ext;c2.right=ext;c2.top=ext;c2.bottom=-ext;c2.updateProjectionMatrix()}
+  var ref=S.mode==='marche'?cp:{x:S.ciel.tx,y:cp.y,z:S.ciel.tz};
+  if(S.inst)S.inst.maj(ref,dt);
+  if(S.foret)S.foret.maj(cp,dt);
+  if(S.herbe&&S.mode==='marche')S.herbe.maj(P);
+  if(S.trafic)S.trafic.maj(dt,cp,S.mode==='marche'?P:null);
+  if(S.autos)mdvhFrame(S,dt);
+  // Le soleil (ou la lune) suit le joueur : des ombres nettes là où l'on regarde.
+  var L=(S.ciel2&&S.ciel2.lumiere)||new T.Vector3(.4,.8,.3), Ld=L.y<.08?new T.Vector3(L.x,.08,L.z).normalize():L;
+  S.dl.position.copy(Ld).multiplyScalar(450).add(foc);S.dl.target.position.copy(foc);
+  var ext=S.mode==='marche'?85:Math.min(420,S.ciel.d*.5);var c2=S.dl.shadow.camera;if(Math.abs(c2.right-ext)>1){c2.left=-ext;c2.right=ext;c2.top=ext;c2.bottom=-ext;c2.updateProjectionMatrix()}
+  S.dl.castShadow=S.dl.intensity>.05;
   if(typeof mdReseauFrame==='function')mdReseauFrame(S,dt);
   S.renderer.render(S.scene,S.cam);
   mdEtiquettesFrame(S);
@@ -573,8 +532,9 @@ function mdMarche(S,dt){
     };
     // Glisser le long des obstacles plutôt que de s'arrêter net.
     if(!ok(nx,nz)){if(ok(nx,P.z))nz=P.z;else if(ok(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z;P.v*=.3}}
-    var obs=mdObstacles(S,nx,nz);
-    for(var i=0;i<obs.length;i++){var o=obs[i], ex=nx-o.x, ez=nz-o.z, d=Math.hypot(ex,ez), rr=o.r+.35;if(d<rr&&d>1e-4){nx=o.x+ex/d*rr;nz=o.z+ez/d*rr}}
+    var obs=mdObstacles(S,nx,nz), Q={x:nx,z:nz};
+    for(var it=0;it<2;it++)for(var i=0;i<obs.length;i++){var o=obs[i];if(P.y>mdHautObs(S,o)-.2)continue;mdRepousse(o,Q,.35)}
+    nx=Q.x;nz=Q.z;
     if(mdSolMarche(W,nx,nz).ok){P.x=nx;P.z=nz}
   }
   // La gravité, le saut.
@@ -583,11 +543,28 @@ function mdMarche(S,dt){
   P.vy-=16*dt;P.y+=P.vy*dt;
   if(P.y<=sol){P.y=sol;P.vy=0;P.sol=true}else if(P.y-sol>.08)P.sol=false;
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
-  var T=THREE, tx=P.x, ty=P.y+1.55, tz=P.z, dist=S.camDist, pitch=S.camPitch;
+  mdCamSuivre(S,dt,P.x,P.y+1.55,P.z,S.camDist,S.camPitch);
+  // Où es-tu ? Et quel bâtiment est devant toi ?
+  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
+  if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
+  if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
+  // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
+  var gv=MDVH&&S.garees?mdvhProche(S):null;
+  if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
+  if(gv)return;
+  var proche=null, dmin=11;
+  S.batis.forEach(function(b){var d=Math.hypot(b.x-P.x,b.z-P.z);if(d<dmin){dmin=d;proche=b}});
+  if(proche!==S.proche){S.proche=proche;
+    if(proche)mdInvite(S,'<b>'+mdE(proche.c.nom)+'</b><span>'+mdE(proche.c.f||'')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Ouvrir la fiche</button>');
+    else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
+}
+/* La caméra qui suit (à pied comme au volant) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
+function mdCamSuivre(S,dt,tx,ty,tz,dist,pitch){
+  var T=THREE, W=S.W;
   // Un mur ou une colline derrière : la caméra monte d'abord (vue plongeante), et ne se rapproche qu'en dernier.
   var libre=function(pi,dd){var c=Math.cos(pi);for(var k=1;k<=10;k++){var f=k/10*dd, x=tx+Math.sin(S.camYaw)*c*f, z=tz+Math.cos(S.camYaw)*c*f, y=ty+Math.sin(pi)*f;
       if(y<Math.max(mdHaut(W,x,z),0)+.6)return f-.6;
-      var ob=mdObstacles(S,x,z);for(var q=0;q<ob.length;q++){var o=ob[q];if(Math.hypot(x-o.x,z-o.z)<o.r*.92&&y<mdHaut(W,o.x,o.z)+(o.h||10))return f-.8}}return dd};
+      var ob=mdObstacles(S,x,z);for(var q=0;q<ob.length;q++){var o=ob[q];if(o.r<.6||o.auto)continue;if(mdDedans(o,x,z,.95)&&y<mdHautObs(S,o))return f-.8}}return dd};
   var lib=libre(pitch,dist);
   if(lib<dist){for(var pp=pitch+.12;pp<=1.2;pp+=.12){var l2=libre(pp,dist);if(l2>=dist){pitch=pp;lib=dist;break}if(l2>lib){lib=l2;pitch=pp}}}
   dist=Math.max(1.8,lib);
@@ -599,15 +576,6 @@ function mdMarche(S,dt){
   var but=new T.Vector3(cx,cyy,cz);
   if(S.camP.lengthSq()===0||S.teleT===S.t)S.camP.copy(but);else S.camP.lerp(but,Math.min(1,dt*10));
   S.cam.position.copy(S.camP);S.cam.lookAt(tx,ty,tz);
-  // Où es-tu ? Et quel bâtiment est devant toi ?
-  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
-  if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
-  if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
-  var proche=null, dmin=11;
-  S.batis.forEach(function(b){var d=Math.hypot(b.x-P.x,b.z-P.z);if(d<dmin){dmin=d;proche=b}});
-  if(proche!==S.proche){S.proche=proche;
-    if(proche)mdInvite(S,'<b>'+mdE(proche.c.nom)+'</b><span>'+mdE(proche.c.f||'')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Ouvrir la fiche</button>');
-    else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
 }
 function mdCielFrame(S,dt){
   var C=S.ciel, V=S.vol;
@@ -623,20 +591,25 @@ function mdCielFrame(S,dt){
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 
-/* ── La mini-carte ── */
+/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes immeubles. ── */
 function mdMinimapPrep(S){
   var cv=document.getElementById('md-mini');if(!cv)return;
-  var N=cv.width, k=N/(MD_ANNEAU*2+MD_ILE_R*2.6), off=document.createElement('canvas');off.width=off.height=N;var x=off.getContext('2d');
+  var N=cv.width, k=N/(MD_ANNEAU*2+MD_ILE_R*2.7), off=document.createElement('canvas');off.width=off.height=N;var x=off.getContext('2d');
   x.fillStyle='#0E2A33';x.beginPath();x.arc(N/2,N/2,N/2,0,Math.PI*2);x.fill();
   x.save();x.translate(N/2,N/2);x.scale(k,k);
-  x.strokeStyle='rgba(220,210,190,.55)';x.lineWidth=3.2/k*.9;
-  S.W.tous.forEach(function(P){x.beginPath();x.moveTo(P.x0,P.z0);x.lineTo(P.x1,P.z1);x.stroke()});
   [S.W.hub].concat(S.W.iles).forEach(function(il){
     x.beginPath();for(var i=0;i<=64;i++){var a=i/64*Math.PI*2, r=mdRayonCote(il,a)*.98;x[i?'lineTo':'moveTo'](il.x+Math.cos(a)*r,il.z+Math.sin(a)*r)}
-    x.fillStyle=il.hub?'#B9A982':(il.nbComptes?'#6C8E4C':'#4E5E50');x.fill();
+    x.fillStyle=il.hub?'#9C9688':(il.nbComptes?'#5F7F45':'#4E5E50');x.fill();
+    var U=il.urb;
+    if(U.type==='grille'){x.fillStyle='rgba(225,220,205,.55)';U.ilots.forEach(function(B){var c=mdMonde(U,B.u,B.v);x.save();x.translate(c.x,c.z);x.rotate(Math.atan2(U.uz,U.ux));x.fillRect(-MD_ILOT/2,-MD_ILOT/2,MD_ILOT,MD_ILOT);x.restore()})}
+    else{x.fillStyle='rgba(225,220,205,.55)';x.beginPath();x.arc(0,0,MD_ETOILE.place,0,Math.PI*2);x.fill();
+      x.strokeStyle='rgba(30,32,36,.7)';x.lineWidth=8;[MD_ETOILE.b1,MD_ETOILE.b2,MD_ETOILE.quai].forEach(function(A){x.beginPath();x.arc(0,0,(A[0]+A[1])/2,0,Math.PI*2);x.stroke()})}
   });
-  x.fillStyle='#E9C25A';x.beginPath();x.arc(0,0,16,0,Math.PI*2);x.fill();
-  S.batis.forEach(function(b){x.fillStyle=/crame/.test(b.k)?'#8E3A3E':b.c.live?'#8B5CF6':b.c.phase==='funded'?'#2FCB6E':'#E8E8EC';x.fillRect(b.x-2.5,b.z-2.5,5,5)});
+  x.strokeStyle='rgba(225,220,205,.75)';
+  S.W.tous.forEach(function(P){x.lineWidth=Math.max(3,P.l*.8);x.beginPath();x.moveTo(P.x0,P.z0);x.lineTo(P.x1,P.z1);x.stroke()});
+  x.fillStyle='#E9C25A';x.beginPath();x.arc(0,0,14,0,Math.PI*2);x.fill();
+  S.W.iles.forEach(function(il){if(il.tour){x.fillStyle='#B8C8D8';x.fillRect(il.tour.x-8,il.tour.z-8,16,16)}});
+  S.batis.forEach(function(b){x.fillStyle=/crame/.test(b.k)?'#8E3A3E':b.c.live?'#8B5CF6':b.c.phase==='funded'?'#2FCB6E':'#E8E8EC';x.fillRect(b.x-4,b.z-4,8,8)});
   x.restore();
   S.miniFond=off;S.miniK=k;
 }

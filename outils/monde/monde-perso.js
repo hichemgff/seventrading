@@ -91,7 +91,7 @@ var MD_PERSOS_URL='3d/persos/';
 // Les allures des animations (mesurées pied posé au sol) : la vitesse de lecture suit la vitesse réelle, les pieds ne glissent pas.
 var MD_ALLURE={marche:1.03,course:6.1,sprint:9.5};
 var MD_CLIPS={repos:'Idle_Loop',marche:'Walk_Loop',course:'Jog_Fwd_Loop',sprint:'Sprint_Loop',envol:'Jump_Start',air:'Jump_Loop',reception:'Jump_Land',
-  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop'};
+  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop',conduite:'Driving_Loop',assis:'Sitting_Idle_Loop'};
 var MDT=null; // objets réutilisés à chaque image (pas de déchets pour le ramasse-miettes)
 function mdTmp(){if(!MDT){var T=THREE;MDT={q1:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),v1:new T.Vector3(),v2:new T.Vector3(),v3:new T.Vector3(),
   haut:new T.Vector3(0,1,0),cote:new T.Vector3(),avant:new T.Vector3(),d1:new T.Vector3(),d2:new T.Vector3(),id:new T.Matrix4()}}return MDT}
@@ -207,17 +207,17 @@ function mdPersoMats(corps,p,teint){
   var fixe=function(m,k){m.skinning=true;if(env){m.envMap=env;m.envMapIntensity=k}return m};
   var kP='peau|'+corps+'|'+teint;
   if(!C[kP])C[kP]=fixe(new T.MeshStandardMaterial({map:mdPersoTex('peau_'+corps,1),normalMap:mdPersoTex('peau_'+corps+'_n'),normalScale:new T.Vector2(.8,-.8),
-    roughness:.58,metalness:0,color:(MD_TEINTS[teint]||MD_TEINTS[0]).c}),.3);
-  if(!C.yeux)C.yeux=fixe(new T.MeshStandardMaterial({map:mdPersoTex('yeux',1),roughness:.12,metalness:0}),.9);
+    roughness:.58,metalness:0,color:(MD_TEINTS[teint]||MD_TEINTS[0]).c}),1);
+  if(!C.yeux)C.yeux=fixe(new T.MeshStandardMaterial({map:mdPersoTex('yeux',1),roughness:.12,metalness:0}),1);
   var kC='chev|'+(p.cc||MD_CHEV.brun);
   if(!C[kC])C[kC]=fixe(new T.MeshStandardMaterial({map:mdPersoTex('cheveux',1),normalMap:mdPersoTex('cheveux_n'),normalScale:new T.Vector2(1,-1),
-    roughness:.62,metalness:0,color:p.cc||MD_CHEV.brun,side:T.DoubleSide}),.35);
+    roughness:.62,metalness:0,color:p.cc||MD_CHEV.brun,side:T.DoubleSide}),1);
   var t=p.t||'paysan', fx=p.fx||null, kT='tenue|'+t+'|'+(p.v||1)+'|'+JSON.stringify(fx)+'|'+(p.or||0);
   if(!C[kT]){
     var mT=new T.MeshStandardMaterial({map:mdPersoTex('tenue_'+t+'_'+(p.v||1),1),normalMap:mdPersoTex('tenue_'+t+'_n'),normalScale:new T.Vector2(1,-1),
       roughnessMap:mdPersoTex('tenue_'+t+'_orm'),metalnessMap:mdPersoTex('tenue_'+t+'_orm'),roughness:1,metalness:1,side:T.DoubleSide});
     if(fx||p.or)mdTeinter(mT,fx,p.or||0);
-    C[kT]=fixe(mT,.7);
+    C[kT]=fixe(mT,1);
   }
   return {peau:C[kP],yeux:C.yeux,cheveux:C[kC],tenue:C[kT]};
 }
@@ -371,6 +371,8 @@ function mdJouer(A,cle,fondu,de){
 }
 function mdAnimerReel(r,dt,v,enLair,geste,t){
   var A=r.anim, k, fondu=.22;
+  // Au volant (ou en selle), assis : la pose suit le véhicule, quelle que soit sa vitesse.
+  if(geste==='conduite'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;mdJouer(A,mdAct(A,geste)?geste:'repos',.3);A.mixer.update(dt);return}
   // L'envol, l'air, la réception.
   if(enLair&&!A.air){A.air=true;A.envolT=0;mdJouer(A,'envol',.08,.1);if(A.cur)A.cur.setEffectiveTimeScale(1.6)}
   else if(!enLair&&A.air){A.air=false;A.rec=v>2.6?.16:.42;mdJouer(A,'reception',.07,.04);if(A.cur)A.cur.setEffectiveTimeScale(1.45)}

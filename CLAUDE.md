@@ -710,22 +710,53 @@ futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 out
 ### Le monde Minotor, le jeu de l'Empire (`outils/monde/`)
 
 Avec le nouveau design, « Entrer dans l'empire en 3D » (`m3Ouvrir`) ouvre **un nouveau monde** (`mdOuvrir`, `#md`, z-index 2150) ;
-l'ancien monde 3D (`m3*`) ne sert plus qu'à l'ancien thème. Choix de l'utilisateur : « un vrai jeu, parfait », des constructions
-**réelles et logiques** (jamais sur une pente), des **bateaux qui ressemblent au vrai**, un **open world** où les traders se croisent,
-des **skins débloqués par le niveau**. Aucun son. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`) :
-- `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : la Cité du Trésor au centre (`MD_HUB_R` 130 m), une île par
-  prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 80 m, anneau `MD_ANNEAU` 345 m), un grand pont de pierre de la cité à
-  chaque île, des passerelles de bois entre voisines. Relief (`mdHautNat` : plage, plateau, montagne loin de la ville) puis
-  **urbanisme** (`mdUrbanisme` : place, rues en anneaux et radiales, parcelles secteur par secteur, seulement sur terrain plat et loin du
-  rivage) ; `mdHaut` aplanit place et parcelles (chaque point suit la parcelle qui le tient le plus : fondations exactement de niveau).
-  `mdPeupler` : les comptes du trader sur l'île de leur firme (`cpfPfTrouver`), lives et financés au cœur, challenges en ville puis sur
-  la frontière ; île pleine = les plus vieilles ruines déblayées, comptées par **le mémorial** de la place (`W.memoriaux`).
-- `monde-bati.js` — tout est assemblé par matière (`MdChantier`, fusion) aux proportions du vrai : **maison à colombages** (challenge en
-  cours ; validé = drapeau vert et jardin), **manoir** à tour d'angle (financé ; payé = épis et sphère d'or), **tour de live**, **ruine**
-  (murs écroulés, poutres calcinées), **château** de chaque firme avec son **drapeau au logo** (`mdDrapeauLogo`), **temple du Trésor** à
-  dôme d'or, fontaine, réverbères, bancs, ponts à piles, pontons, végétation en instances (pins, chênes, palmiers, rochers) et un vrai
-  **trois-mâts** (`mdNavire` : coque galbée en couples, bordé, gaillards, mâts, vergues, voiles gonflées, foc, haubans, pavillon ;
-  chargé d'or pour un payout). Collisions en cercles (`bloque`, avec leur hauteur).
+l'ancien monde 3D (`m3*`) ne sert plus qu'à l'ancien thème. Choix de l'utilisateur : « un vrai jeu, parfait », **réaliste** (« va loin
+dans le détail » : constructions, eau, ciel, temps, sol), une **ville moderne** avec ses immeubles (choisie plutôt que le village
+d'autrefois), des constructions **logiques** (jamais sur une pente), de **vrais yachts**, un **open world** où les traders se croisent,
+des **skins débloqués par le niveau**. Aucun son. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`,
+dans l'ordre terre, bati, ville, rue, sol, nature, eau, ciel, perso, jeu, reseau) :
+- `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : la Cité du Trésor au centre (`MD_HUB_R` 140 m), une île par
+  prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 110 m, anneau `MD_ANNEAU` 465 m), un pont routier de la cité à chaque
+  île, des passerelles entre voisines, trois pontons de marina (34 m) au quai de la cité. **Urbanisme** : la Cité **en étoile**
+  (`MD_ETOILE` : la place du Trésor, deux boulevards circulaires, une avenue par pont, des îlots d'immeubles, un quai à pic) ; chaque île
+  **en damier** (`mdUrbanisme` : pas de 35 m = îlot de 27 m + rue de 8 m, trottoirs de 2,5 m à 15 cm de haut `MD_TROT_H`, la tour de la
+  firme sur sa place, une avenue vers le pont), la nature autour (plage, talus, colline). Les parcelles (`lots`, 36 à 44 par île, 72 dans
+  la cité) sont aplanies (`mdHaut` : fondations exactement de niveau) ; `mdSolMarche` (le trottoir compris) pour la marche.
+  `mdPeupler` : les comptes du trader sur l'île de leur firme (`cpfPfTrouver`) ; île pleine = les plus vieilles ruines déblayées,
+  comptées par **le mémorial** de la place (`W.memoriaux`).
+- `monde-ville.js` — **les immeubles**, assemblés en pièces modulaires du kit Downtown City (Quaternius, CC0 : murs de brique, de
+  pierre ou de métal, fenêtres à intérieurs, vitrines, portes, corniches, toits) aux couleurs variées (`MDV_TEINTE`), tours de verre, la
+  **tour de chaque firme** avec son logo (`mdvTourFirme`), le **Trésor** (`mdvTresor`) ; un compte = un immeuble (challenge en cours =
+  chantier, cramé = ruine). Tout est en instances (`MdInst`, par groupes de distance) : en pièces jusqu'à `MDV_PRES` (48 m), au-delà une
+  **façade peinte au chargement** d'après les mêmes pièces (atlas `mdvAtlas`, `mdFacadeMat` : fenêtres qui s'allument la nuit). Matières
+  partagées `mdVilleMats` (clés de shader regroupées : peu de programmes), uniformes `MDV_U` (nuit, part des fenêtres allumées, temps, pluie
+  qui mouille `mdvMouille`).
+- `monde-rue.js` — la voirie (chaussée et marquages, passages piétons, trottoirs à bordure, places dallées, promenade du quai), les
+  **ponts à haubans** (`mdPonts`), la vie de la rue (lampadaires parisiens, feux, arbres d'alignement, bancs, fontaines, voitures garées ;
+  sur la place du Trésor les lampadaires encadrent l'entrée des avenues) et **la circulation** (`MdTrafic` : les voitures tournent aux
+  carrefours et s'arrêtent devant le joueur).
+- `monde-sol.js` — le relief texturé (Poly Haven, CC0, `mdSolMat`) : sable mouillé au bord de l'eau, herbe et prairie mêlées, roche sur
+  les pentes (projetée sur trois axes), neige ; le quai de pierre (`mdQuai`), le fond de la mer.
+- `monde-nature.js` — les arbres du kit Stylized Nature (CC0) en trois niveaux (`MdForet` : le modèle complet à moins de 32 m, allégé
+  à moins de 95 m, au loin un portrait peint au chargement `mdnPortraits`, toujours tourné vers la caméra), buissons, rochers ; l'herbe et
+  les fleurs autour du joueur (`MdHerbe`).
+- `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
+  nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie.
+- `monde-ciel.js` — **le ciel de Paris** : soleil et lune à leur vraie place à l'heure de Paris (éphémérides), ciel physique (three.js
+  Sky), nuages qui passent avec le vent, étoiles, lune et sa phase ; **la météo réelle** (`api/meteo.js` : MET Norway, secours
+  Open-Meteo, cache 10 min) — pluie, neige, orage et éclairs, brouillard ; le sol se mouille, la ville s'allume la nuit. **Le reflet du
+  ciel** (`C.envSc` → PMREM : la lumière d'ambiance de tout le monde, et ce que reflètent vitres, eau, carrosseries) est **un seul shader
+  opaque** (le ciel sans le disque du soleil, à l'échelle `uEnvK`, voilé par les nuages `uVoile`, le sol renvoyé `uBasC`) : il est encodé
+  en RGBE et un objet transparent y écraserait l'exposant (lumière à 10¹⁸, scène toute blanche) — n'y jamais mettre de transparent.
+  Réglages (puce de la barre du haut, panneau `mdCielOuvrir`) : Heure de Paris / Toujours le jour, Météo de Paris / un temps choisi
+  (`localStorage` `jd-monde-ciel`).
+- `monde-bati.js` — les matières d'autrefois (`mdMatieres`, `MdChantier`) et **les bateaux** (choix de l'utilisateur : de vrais yachts
+  trouvés en ligne) : `3d/ville/bateaux.glb` (`mdBateauxCharger`, `MDB`) — « Superyacht » de 40 m (un par payout, 9 au plus, pavillon
+  d'or), « Yacht » de 24 m, « Voilier » de 17 m sous voiles (il gîte), « Voilier_amarre » (voiles affalées, à la marina) ; dessinés en
+  instances (`mdFlotteInstances`, `mdFlotteSync` après chaque image), un pavillon en tête de mât qui flotte dans le vent de Paris ; sans
+  le fichier, le yacht dessiné d'autrefois (`mdYacht`). Placement (`mdFlotte` de `monde-jeu.js`) : à couple des pontons, puis une baie
+  par bateau entre deux ponts, sa boucle à la mesure de sa longueur. Ces modèles sont **CC BY 4.0 : leurs crédits sont obligatoires**
+  (panneau « Les commandes » `.md-aide-cr`, et `3d/ville/LICENCE.txt`).
 - `monde-perso.js` — **de vrais personnages** (choix de l'utilisateur : « beaucoup plus réaliste et beaucoup plus performant ») :
   modèles animés CC0 de Quaternius (`3d/persos/`, voir plus bas), un squelette de 65 os, visage, yeux, cheveux, tenues texturées,
   animations capturées re-ciblées au chargement (`mdCibler` : chaque rotation en écart à la pose de repos du personnage). Un personnage
@@ -740,16 +771,19 @@ des **skins débloqués par le niveau**. Aucun son. Fichiers (injectés après l
   Série verte, Marchand, Inarrêtable, Mage du live, Chevalier d'or, Roi, Minotaure. **L'apparence** : corps Homme / Femme et 4 teints
   (`MD_TEINTS`), gardés dans `users/{uid}.monde` (`skin`, `corps`, `teint`). **Les faits** du trader (`mdFaits`) et **le niveau** (`mdNiveau`).
   Le panneau « Ton personnage » montre un **portrait 3D** de chaque skin (`mdPortraits`, rendu hors écran par le moteur du monde).
-- `monde-jeu.js` — le rendu (ciel physique, soleil et ombres qui suivent le joueur, mer à vaguelettes, grain du sol), **marcher**
+- `monde-jeu.js` — la construction (`mdConstruire`, `renderer.compile` pendant le chargement), le rendu (ACES, soleil et ombres qui
+  suivent le joueur, résolution qui s'adapte à la vitesse de l'appareil `mdQualite`), **marcher**
   (ZQSD / WASD / flèches, Maj, Espace, souris, pad au doigt ; `mdMarche` : jamais dans l'eau, ni dans un mur, ni sur une pente trop
   raide, glisse le long des obstacles ; 4,8 m/s au clavier, 7,6 m/s avec Maj ; caméra qui monte puis se rapproche plutôt que de traverser
   relief et murs) et **la vue du ciel**
   (clic sur une île, « Marcher ici » `mdDescendre`, arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : les plus
   importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface) ; `E` ouvre la fiche du
-  compte devant soi ; mini-carte ; panneau « Ton personnage » (`mdSkinsOuvrir`) et « Les traders dans le monde » (`mdJoueursOuvrir`).
+  compte devant soi ; mini-carte ; panneau « Ton personnage » (`mdSkinsOuvrir`) et « Les traders dans le monde » (`mdJoueursOuvrir`) ;
+  « Les commandes » (`mdAideBascule`) porte les crédits du décor.
 - Le relief : une grille par île, à la taille de **toute sa pente sous-marine** (jusqu'à 1,6 fois le rayon de sa côte, là où elle
   s'avance le plus), à la hauteur de cette île seule (`mdHautIle`), sans les carrés posés sur le fond (un plan à −14,3 m) : plus de bord
-  carré qui coupait les îles sous l'eau. Le métal du décor (dôme d'or du temple…) reflète le ciel (`MD.env`).
+  carré qui coupait les îles sous l'eau. Tout le décor reflète le ciel (`S.env`, refait quand le soleil a bougé ou que les nuages
+  ont changé ; chaque matière qui le porte est mise à jour).
 - `monde-reseau.js` — **l'open world** : présence dans `monde/{uid}` (`p` pseudo, « Un trader » pour un profil privé, `s` skin, corps et
   teint en un seul champ `mdSkinCode` « roi.f2 », `x y z r`,
   `g` geste, `t`, `v`), une écriture par seconde au plus en mouvement, un battement toutes les 12 s, effacée en quittant ; écoute de la
@@ -765,11 +799,16 @@ match /monde/{uid} {
   allow delete: if connecte() && request.auth.uid == uid;
 }
 ```
-- `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Test : `monde.mjs` (et 390 844).
+- `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Test : `monde.mjs` (et 390 844) ; captures de
+  travail : `monde-vues.mjs [960 600] [base|port|nuit|pluie|tout]` (dans le bloc-notes de la session, SwiftShader : une première image
+  en ~90 s).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
   `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`
   (textures chargées au besoin), `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`construire.py`, `compresser.mjs`,
   sources et marche à suivre dans `LISEZMOI.md`). `base.mjs` sert `/3d/` aux tests.
+- **Le décor de la ville** : `3d/ville/` — `ville.glb` (pièces des immeubles), `nature.glb` (arbres, buissons, rochers ; leur version
+  `_loin`), `rue.glb` (voitures, lampadaires, feux), `bateaux.glb`, `tx/` (textures JPEG / WebP), `LICENCE.txt` (sources et crédits). Ils
+  se refabriquent avec `outils/monde/ville/` (`construire.py`, `compresser.mjs`, `bateaux.mjs` ; kits et marche à suivre dans `LISEZMOI.md`).
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -1157,7 +1196,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
-node monde.mjs            # le monde de l'Empire : archipel, parcelles plates, marche, ponts, étiquettes, vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit, pluie), circulation, bateaux (vrais modèles, à flot), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node accueil.mjs          # accueil : bandeau intact, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)

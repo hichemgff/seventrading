@@ -276,7 +276,7 @@ json.dump({s:[o['nom'] for o in MAILLAGES[s][0]] for s in 'hf'},open(OUT+'/os.js
 UAL1=sys.argv[3] if len(sys.argv)>3 else SRC+'/AL_UE.glb'
 UAL2=sys.argv[4] if len(sys.argv)>4 else SRC+'/Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb'
 CLIPS=sys.argv[5].split(',') if len(sys.argv)>5 else ['Idle_Loop','Walk_Loop','Jog_Fwd_Loop','Sprint_Loop','Jump_Start','Jump_Loop','Jump_Land',
-    'Dance_Loop','Yes','Idle_FoldArms_Loop','Idle_TalkingPhone_Loop','Idle_Talking_Loop']
+    'Dance_Loop','Yes','Idle_FoldArms_Loop','Idle_TalkingPhone_Loop','Idle_Talking_Loop','Driving_Loop','Sitting_Idle_Loop']
 def lire_clips(path,echelle):
     g=Gltf(path);out={}
     for a in g.js.get('animations',[]):

@@ -44,6 +44,30 @@ html.md-actif,html.md-actif body{overflow:hidden!important}
 #md .md-rond:hover{background:rgba(40,42,48,.8);transform:translateY(-1px)}
 #md .md-rond svg{width:18px;height:18px}
 #md .md-rond i{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#0B0D10;background:#4BE08A}
+/* la puce du ciel : l'heure de Paris, le temps, la température */
+#md .md-ciel-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 11px;border-radius:999px;color:#E6E6EA;
+  background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,transform .2s}
+#md .md-ciel-b:hover{background:rgba(40,42,48,.8);transform:translateY(-1px)}
+#md .md-ciel-b:empty{display:none}
+#md .md-ciel-b svg{width:18px;height:18px}
+#md .md-ciel-b span{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+#md .md-ciel-b b{font-size:13px;font-weight:650;color:#fff}
+#md .md-ciel-b em{font-style:normal;font-size:12px;color:rgba(237,237,237,.6)}
+/* le panneau du ciel */
+#md .md-pan-b{display:flex;flex-direction:column;gap:8px;overflow:auto;margin:0 -4px;padding:0 4px}
+#md .md-cl-t{margin:6px 0 0;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:rgba(237,237,237,.55)}
+#md .md-cls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#md .md-cl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 11px;border-radius:14px;color:#E6E6EA;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s,box-shadow .2s}
+#md .md-cl:hover{background:rgba(255,255,255,.08)}
+#md .md-cl.on{background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+#md .md-cl.on svg{color:#4BE08A}
+#md .md-cl svg{width:18px;height:18px;color:rgba(237,237,237,.7)}
+#md .md-cl b{display:block;font-size:12.5px;font-weight:620;color:#fff;line-height:1.25}
+#md .md-cl em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.55);margin-top:2px;line-height:1.3}
+#md .md-cls .md-cl:first-child:nth-last-child(odd){grid-column:1/-1}
+#md .md-cl-n{margin:10px 0 0;font-size:11px;line-height:1.45;color:rgba(237,237,237,.45)}
+@media (max-width:700px){#md .md-ciel-b em{display:none}#md .md-ciel-b{padding:0 11px}}
 /* le joueur, en bas à gauche */
 #md .md-moi{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:11px;padding:7px 16px 7px 7px;border-radius:999px;
   background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 12px 30px -14px rgba(0,0,0,.8);transition:transform .2s}
@@ -88,6 +112,9 @@ html.md-actif,html.md-actif body{overflow:hidden!important}
 #md .md-aide.on{display:flex}
 #md .md-aide b{font-size:13px;color:#fff;margin-bottom:2px}
 #md .md-aide div{display:flex;align-items:center;gap:4px}
+#md .md-aide-cr{margin:6px 0 0;padding-top:8px;max-width:300px;font-size:10.5px;line-height:1.45;color:rgba(237,237,237,.5);border-top:1px solid rgba(255,255,255,.08)}
+#md .md-aide-cr a{color:rgba(237,237,237,.72);text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:2px}
+#md .md-aide-cr a:hover{color:#fff}
 /* le pad, au doigt */
 #md .md-pad{position:absolute;left:22px;bottom:96px;width:120px;height:120px;border-radius:50%;display:none;align-items:center;justify-content:center;touch-action:none;
   background:rgba(16,17,20,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
@@ -185,3 +212,38 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   #md .md-pan.on{transform:none}
 }
 @media (max-width:520px){#md .md-titre div span{display:none}#md .md-actions .md-rond:nth-of-type(2){display:none}}
+/* Au volant : le tableau de bord (la vitesse dans un arc vert plein), le nom du véhicule, « Descendre ». */
+#md .md-vh{position:absolute;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);
+  background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px -14px rgba(0,0,0,.8)}
+#md .md-vh.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#md.ciel .md-vh{display:none}
+#md.md-au-volant .md-gestes,#md.md-au-volant .md-invite{display:none}
+#md .md-vh-c{--p:0;position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
+#md .md-vh-c::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 225deg,#2FCB6E calc(var(--p)*270deg),rgba(255,255,255,.12) 0 270deg,transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+#md .md-vh-c b{font-size:19px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1}
+#md .md-vh-c em{font-style:normal;font-size:9.5px;color:rgba(237,237,237,.55);margin-top:2px}
+#md .md-vh-n{display:flex;flex-direction:column;gap:4px;min-width:0}
+#md .md-vh-n b{font-size:13.5px;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .md-vh-n span{display:flex;align-items:center;gap:3px;font-size:11px;color:rgba(237,237,237,.55);white-space:nowrap}
+#md .md-vh-n kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;font-size:10px;font-weight:700;font-family:inherit;color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#md .md-vh .md-btn{flex:0 0 auto}
+#md .md-vh-i{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);font-style:normal;white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:12px;color:#fff;
+  background:rgba(16,17,20,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;transition:opacity .2s;pointer-events:none}
+#md .md-vh-i.on{opacity:1}
+@media (max-width:600px){#md .md-vh-n span{display:none}#md .md-vh{gap:10px}}
+/* « Mes véhicules » */
+#md .md-vcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#md .md-vc{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+#md .md-vc>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#md .md-vc b{font-size:13.5px;font-weight:650;color:#fff}
+#md .md-vc em{font-style:normal;font-size:11.5px;color:rgba(237,237,237,.55)}
+#md .md-vc-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#md .md-vc-i svg{width:22px;height:22px}
+#md .md-vc.bloque{opacity:.6}
+#md .md-vc-k{display:flex;color:rgba(237,237,237,.5)}
+#md .md-vc-k svg{width:16px;height:16px}
+#md .md-vc .md-btn{flex:0 0 auto;height:32px;padding:0 12px;font-size:12px}
