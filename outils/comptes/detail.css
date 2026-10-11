@@ -754,3 +754,4 @@ html.v2 #account-page-host #modal-days .day-card.cpd-depot{border-color:rgba(75,
 }
 html.v2 #account-page-host #modal-days .cpd-sb-haut>.cpd-sbt{grid-column:auto!important}
 .cpd-wf-c>b.dn{transform:translate(-50%,6px)}
+html.v2 #account-page-host #modal-days .cpd-sbt.cpd-cache{display:none!important}
