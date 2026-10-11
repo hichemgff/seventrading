@@ -42,8 +42,8 @@ js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').rea
 # la fiche. Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).
 CO = ICI.parent / 'comptes'
-css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css')) + _resp, 1)
-js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js'))
+css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css')) + _resp, 1)
+js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js'))
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'

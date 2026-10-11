@@ -40,7 +40,7 @@ await p.waitForTimeout(500);
 await p.screenshot({path:S+'shots/carnet_haut_'+W+'.png'});
 // Rien ne déborde de la carte du carnet
 const deb=await p.evaluate(()=>{const sec=document.getElementById('tv-sec').getBoundingClientRect();
-  return [...document.querySelectorAll('#tv-sec .tv-net>div,#tv-sec .tv-c,#tv-sec .tv-grid,#tv-sec .tv-chart,#tv-sec .tv-seance')].filter(e=>{const r=e.getBoundingClientRect();return r.right>sec.right+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'>'+Math.round(sec.right)+' sw'+e.scrollWidth+'/'+e.clientWidth)});
+  return [...document.querySelectorAll('#tv-sec .tv-net>div,#tv-sec .tv-c,#tv-sec .tv-grid,#tv-sec .tv-chart,#tv-sec .tv-seance,#tv-sec .cpd-tvn,#tv-sec .cpd-tvc,#tv-sec .cpd-tvg,#tv-sec .cpd-tvb')].filter(e=>{const r=e.getBoundingClientRect();return r.right>sec.right+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'>'+Math.round(sec.right)+' sw'+e.scrollWidth+'/'+e.clientWidth)});
 ok(!deb.length,'rien ne déborde du carnet'+(deb.length?' : '+deb.join(' ; '):''));
 // Une séance dépliée, puis le graphique de la séance
 await p.evaluate(()=>{tvPlier(document.querySelectorAll('.tv-seance')[0].querySelector('.tv-s-h').getAttribute('onclick').match(/'(.+)'/)[1])});

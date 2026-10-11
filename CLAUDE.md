@@ -1514,8 +1514,8 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   instruments, **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer → payout n°N —
   avec « Tu es ici », trois faits : dernière séance, série verte, retirable / drawdown / gagnantes) ; **la bande des
   chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou l'étape du
-  cycle) ; **les séances au calendrier** `#cpt-fcal` (une case par jour, 26 semaines au plus, clic = la séance ouverte
-  et allumée `cptAllerSeance`) **et par jour de la semaine** ; le reste à faire en barre (`cptResteViz`) ; icônes des
+  cycle) ; le reste de la fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et
+  allumée `cptAllerSeance`) ; le reste à faire en barre (`cptResteViz`) ; icônes des
   règles ; barre de chaleur derrière chaque séance (`cptSeancesHabiller`) ; titres de section à icône, « Règles du
   compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
   alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
@@ -1523,8 +1523,29 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
   le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
-Tests : `comptes.mjs` (le module entier), `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`, `seances.mjs`,
-`lien.mjs` (et 390 844).
+- **Sous le pupitre** (`detail.js` / `detail.css`, choix de l'utilisateur : du haut il n'aime que le pupitre, le reste
+  était « trop plat ») : tout est refait dans la même matière (plaques `.cpd` : verre gris, liseré à la couleur du compte,
+  mot géant en contour, sol), vert / rouge pleins, pas d'or. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est
+  bon — un champ en saisie garderait sinon la main ; l'ancien thème retrouve l'ordre d'origine `cpdRestaurer`) : pupitre,
+  bande des chiffres, **sommaire collant** `#cpd-nav` (Courbe · Payouts pour un financé · Calendrier · Carnet · Séances ·
+  Réglages, pastille glissante, suit la lecture ; `cpdAller` vise la vraie place d'un bloc pas encore paru), **la courbe
+  du compte** `#cpd-courbe` (remplace `ficheChart`, l'ancien `.chart-card` est caché : cumul séance après séance — pour
+  un financé le gain encore dans le compte, qui redescend d'un losange à chaque payout —, objectif et mode boss ou buffer
+  et payout n°N, seuil de liquidation en marches à l'essai, sommet, **plus gros recul** lu sur le trading seul
+  `cpdRecul`, barres des séances ; viseur, bulle, clic / Entrée = la séance ; « Tableau » ; cinq instruments), le
+  **prochain payout** (financé, `cpdJaugeHTML` à la place de `jaugeHTML` : cadran à crans, progression, séances à ton
+  rythme en pastilles, date en page de calendrier, rythme en barres), **le calendrier mois par mois** `#cpt-fcal`
+  (`cpdCalHTML` : deux mois côte à côte, un au téléphone, ‹ › ; une case par jour tradé avec son P&L et son rang, losange
+  les jours de payout, total de la semaine ; dessous par jour de la semaine et semaine par semaine), **le carnet**
+  (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2 — valent aussi pour le carnet d'une
+  séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, trade
+  par trade — cumul en haut, net de chaque trade dessous, bulles `.tv-bar` —, séances à code-barres), **le journal des
+  séances** (`jourResume` enveloppé : fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à
+  `data-tip`, note en crans, P&L et cumul ; champs dépliés à icône `cpdSeancesHabiller`), le total en barre, puis les
+  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). Chaque plaque s'anime une fois
+  à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
+Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
+`seances.mjs`, `lien.mjs` (et 390 844).
 
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
@@ -1656,6 +1677,7 @@ node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discre
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
+node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, crans, trade par trade), journal des séances, prochain payout, aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)

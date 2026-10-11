@@ -52,7 +52,7 @@ const n=await p.evaluate(()=>{const A=getUserData().accounts;const n=Object.keys
   applyPhase('challenge');openAccountPage(n);window.scrollTo(0,0);return n});
 await p.waitForTimeout(1200);
 const fh=await p.evaluate(()=>({hero:!!document.querySelector('#modal-hero.cpt-fh .cpt-an'),parcours:document.querySelectorAll('#modal-hero .cpt-pc-n').length,kpi:[...document.querySelectorAll('#modal-kpi .kpi-lbl')].map(e=>e.textContent),
-  entete:getComputedStyle(document.querySelector('#account-page-host .modal-header')).display,cal:document.querySelectorAll('#cpt-fcal .cpt-cal-s>button').length}));
+  entete:getComputedStyle(document.querySelector('#account-page-host .modal-header')).display,cal:document.querySelectorAll('#cpt-fcal button.cpd-j').length}));
 ok(fh.hero&&fh.parcours===3&&fh.kpi[0]==='Séances'&&fh.entete==='none'&&fh.cal>0,'fiche : '+JSON.stringify(fh));
 await p.screenshot({path:S+'shots/comptes_fiche_'+W+'.png'});
 // Les blocs paraissent quand on les voit
@@ -62,7 +62,7 @@ const apres=await p.evaluate(()=>document.querySelector('.acc-rules-section').cl
 ok(avant.rv&&!avant.vu&&apres,'les règles paraissent au défilement ('+JSON.stringify(avant)+' → '+apres+')');
 // Un clic sur une case du calendrier ouvre la séance
 await p.evaluate(()=>document.getElementById('cpt-fcal').scrollIntoView({block:'center'}));await p.waitForTimeout(700);
-await p.click('#cpt-fcal .cpt-cal-s>button');await p.waitForTimeout(900);
+await p.click('#cpt-fcal button.cpd-j');await p.waitForTimeout(900);
 ok(await p.evaluate(()=>!!document.querySelector('#modal-days .day-card.open')),'le calendrier ouvre la séance');
 // Cramer puis supprimer depuis la fiche
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);

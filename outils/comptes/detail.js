@@ -1,0 +1,773 @@
+/* ═══ MINOTOR — LA FICHE D'UN COMPTE, sous le pupitre (outils/comptes/detail.js) ═══
+   Choix de l'utilisateur : du haut de la fiche il ne garde que le pupitre (« la seule chose que j'aime
+   bien c'est le haut ») ; tout le reste est refait dans le même langage, « beaucoup plus visuel », avec
+   des animations : un sommaire collant, la courbe du compte, les séances au calendrier mois par mois,
+   le carnet de trades, le journal des séances, puis les réglages du compte. Les identifiants d'avant
+   restent (#fc-chart, #tv-sec, #modal-days, .dc-sum, .tv-seance…) : seul l'habit change.
+   Ordre de la page : Courbe · (financé : Payouts) · Calendrier · Carnet · Séances · Réglages. */
+var CPD={mois:null,cle:'',tab:false,sel:-1,orig:null,ro:null,larg:0,tvj:null};
+
+/* ── petits outils ── */
+function cpdCorps(){var h=document.getElementById('modal-hero');return h&&h.closest('.modal-body')}
+// Un montant court pour une case : « +$272 », « −$1.2K ».
+function cpdC(v){v=Math.round(Number(v)||0);var a=Math.abs(v),s=v>0?'+':v<0?'−':'';return s+'$'+(a>=1000?(Math.round(a/100)/10).toString()+'K':a)}
+function cpdJour(iso,long){var d=new Date(String(iso||'').slice(0,10)+'T00:00:00');if(isNaN(d))return '';return d.toLocaleDateString('fr-FR',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})}
+function cpdMaj(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function cpdTon(v){return v>0?'g':v<0?'p':'z'}
+// Des graduations rondes entre deux valeurs.
+function cpdGrad(min,max,n){
+  var e=max-min||1, brut=e/(n||4), p=Math.pow(10,Math.floor(Math.log10(brut))), q=brut/p;
+  var pas=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p, a=Math.floor(min/pas)*pas, l=[];
+  for(var v=a;v<=max+pas*.001;v+=pas)l.push(Math.round(v*100)/100);
+  return {pas:pas,l:l};
+}
+CPT_IC.cible='<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.6"/><path d="M8 1v2.2M8 12.8V15M1 8h2.2M12.8 8H15"/>';
+CPT_IC.etiq='<path d="M2.6 8.4V3.2c0-.4.3-.6.6-.6h5.2l5 5c.3.3.3.7 0 1l-4.2 4.2c-.3.3-.7.3-1 0z"/><circle cx="5.6" cy="5.6" r="1.1"/>';
+CPT_IC.firme='<path d="M2.5 13.5h11M3.8 13.5V6.2L8 3.2l4.2 3v7.3"/><path d="M6.4 13.5v-3.2h3.2v3.2"/>';
+CPT_IC.carnet='<rect x="3" y="2.2" width="10" height="11.6" rx="2"/><path d="M5.6 5.4h4.8M5.6 8h4.8M5.6 10.6h2.8"/>';
+CPT_IC.cal='<rect x="2.4" y="3.2" width="11.2" height="10.4" rx="2.2"/><path d="M2.4 6.6h11.2M5.4 1.8v2.6M10.6 1.8v2.6"/>';
+CPT_IC.play='<path d="M5.4 3.6v8.8l7-4.4z"/>';
+CPT_IC.horloge='<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>';
+CPT_IC.image='<rect x="2.4" y="3" width="11.2" height="10" rx="2"/><circle cx="6" cy="6.6" r="1.2"/><path d="M2.6 11.4l3.4-3 2.6 2.2 2-1.6 2.8 2.4"/>';
+CPT_IC.crayon='<path d="M10.6 2.8l2.6 2.6-7.6 7.6H3v-2.6z"/><path d="M9.2 4.2l2.6 2.6"/>';
+CPT_IC.losange='<path d="M8 2.4L13.6 8 8 13.6 2.4 8z"/>';
+CPT_IC.tableau='<rect x="2.4" y="3" width="11.2" height="10" rx="2"/><path d="M2.4 6.4h11.2M2.4 9.7h11.2M6.2 3v10"/>';
+CPT_IC.importer='<path d="M8 2.6v7.2M5 6.9L8 9.9l3-3"/><path d="M2.8 10.8v1.4c0 .7.6 1.2 1.2 1.2h8c.7 0 1.2-.5 1.2-1.2v-1.4"/>';
+CPT_IC.refaire='<path d="M12.8 7.4A4.8 4.8 0 1 0 11.4 11"/><path d="M13 3.6v3.8H9.2"/>';
+CPT_IC.vider='<path d="M3.2 4.6h9.6M6.4 4.6V3.2h3.2v1.4M4.6 4.6l.6 8.2c0 .5.4.9.9.9h3.8c.5 0 .9-.4.9-.9l.6-8.2"/>';
+
+/* ══ 1. L'ordre de la page et le sommaire ══ */
+function cpdOrdonner(b,E){
+  if(!CPD.orig)CPD.orig=Array.prototype.slice.call(b.children);
+  var q=function(s){return b.querySelector(':scope>'+s)};
+  var titres=Array.prototype.slice.call(b.querySelectorAll(':scope>.section-title'));
+  var tTxt=function(re){return titres.filter(function(t){return re.test(t.textContent)})[0]||null};
+  var tProg=tTxt(/Progression/), tPar=tTxt(/Paramètres|Réglages/), tSea=tTxt(/^\s*Séances/);
+  var fin=E.ph==='funded';
+  var l=[q('#modal-hero'),q('#modal-kpi'),document.getElementById('cpd-nav'),document.getElementById('cpd-courbe')];
+  if(fin)l.push(q('#acc-jauge'),q('#acc-dd'));
+  l.push(document.getElementById('cpt-fcal'),q('#tv-sec'),tSea,q('#tv-file-jour'),q('#modal-days'),q('.modal-summary'),tPar,q('.cfg-grid'),q('#modal-remaining'));
+  if(!fin)l.push(q('#acc-dd'));
+  l.push(q('.acc-rules-section'));
+  if(!fin)l.push(q('#acc-jauge'));
+  l=l.filter(Boolean);
+  // Ce qui n'est plus montré (l'ancien graphique et son titre) part à la fin.
+  [tProg,q('.chart-card')].forEach(function(x){if(x){x.classList.add('cpd-cache');l.push(x)}});
+  var deja=true, enf=Array.prototype.slice.call(b.children).filter(function(x){return l.indexOf(x)>=0});
+  for(var i=0;i<l.length;i++)if(enf[i]!==l[i]){deja=false;break}
+  // Ne déplacer que si l'ordre a changé : déplacer un champ en cours de saisie lui ôterait la main.
+  if(!deja)l.forEach(function(x){b.appendChild(x)});
+  if(tPar&&!/Réglages/.test(tPar.textContent)){var n=tPar.lastChild;if(n&&n.nodeType===3)n.textContent='Réglages du compte'}
+  if(tSea){tSea.id='cpd-t-seances';var ad=tSea.querySelector('.fc-add-day[title]');if(ad){ad.setAttribute('data-tip',ad.getAttribute('title'));ad.removeAttribute('title')}}
+  if(tPar)tPar.id='cpd-t-reglages';
+}
+// L'ancien thème retrouve l'ordre d'origine de la fiche.
+function cpdRestaurer(){
+  var b=cpdCorps();if(!b||!CPD.orig)return;
+  CPD.orig.forEach(function(x){if(x.parentNode===b)b.appendChild(x)});
+  b.querySelectorAll('.cpd-cache').forEach(function(x){x.classList.remove('cpd-cache')});
+}
+function cpdNavItems(E){
+  var tv=E.tv, l=[{c:'cpd-courbe',t:'Courbe',ic:'courbe'}];
+  if(E.ph==='funded')l.push({c:'acc-jauge',t:'Payouts',ic:'usd',n:E.nPay?'×'+E.nPay:''});
+  l.push({c:'cpt-fcal',t:'Calendrier',ic:'cal'},{c:'tv-sec',t:'Carnet',ic:'carnet',n:tv?tv.n+' trades':''},
+    {c:'cpd-t-seances',t:'Séances',ic:'liste',n:String(E.nSe)},{c:'cpd-t-reglages',t:'Réglages',ic:'reglages'});
+  return l;
+}
+function cpdNavRendre(b,E){
+  var nav=document.getElementById('cpd-nav');
+  if(!nav){nav=document.createElement('nav');nav.id='cpd-nav';nav.className='cpd-nav';nav.setAttribute('aria-label','Sommaire de la fiche');nav.setAttribute('data-casse','non');nav.setAttribute('data-carre','');
+    var k=document.getElementById('modal-kpi');k.parentNode.insertBefore(nav,k.nextSibling);cpdNavBrancher(nav)}
+  var it=cpdNavItems(E);
+  var html='<div class="cpd-nav-in" role="list"><i class="cpd-nav-pil" aria-hidden="true"></i>'+it.map(function(x){
+    return '<button type="button" role="listitem" data-cible="'+x.c+'" onclick="cpdAller(\''+x.c+'\')">'+cptIco(x.ic)+'<span>'+x.t+'</span>'+(x.n?'<em>'+cptE(x.n)+'</em>':'')+'</button>'}).join('')+'</div>';
+  if(nav.dataset.sig!==html){nav.innerHTML=html;nav.dataset.sig=html;requestAnimationFrame(cpdNavSuivre)}
+}
+function cpdNavHaut(){
+  var nav=document.getElementById('cpd-nav');if(!nav)return 120;
+  var t=parseFloat(getComputedStyle(nav).top)||100;return t+nav.offsetHeight+14;
+}
+function cpdAller(id){
+  var e=document.getElementById(id);if(!e)return;
+  CPD.navLock=Date.now();cpdNavMarquer(id);
+  // Un bloc pas encore paru est décalé de son glissement d'arrivée : on vise sa vraie place.
+  var tr=String(getComputedStyle(e).translate||'').split(' '), dy=tr.length>1?parseFloat(tr[1])||0:0;
+  var y=e.getBoundingClientRect().top-dy+window.scrollY-cpdNavHaut();
+  window.scrollTo({top:Math.max(0,y),behavior:cptCalme()?'auto':'smooth'});
+}
+function cpdNavMarquer(id){
+  var nav=document.getElementById('cpd-nav');if(!nav)return;
+  var on=null;nav.querySelectorAll('button').forEach(function(x){var k=x.getAttribute('data-cible')===id;x.classList.toggle('on',k);if(k){on=x;x.setAttribute('aria-current','true')}else x.removeAttribute('aria-current')});
+  var p=nav.querySelector('.cpd-nav-pil');
+  if(p&&on){p.style.width=on.offsetWidth+'px';p.style.transform='translateX('+on.offsetLeft+'px)';p.style.opacity='1';
+    var r=nav.querySelector('.cpd-nav-in');if(r&&r.scrollWidth>r.clientWidth){var c=on.offsetLeft-r.clientWidth/2+on.offsetWidth/2;r.scrollTo({left:c,behavior:'auto'})}}
+}
+function cpdNavSuivre(){
+  var nav=document.getElementById('cpd-nav');if(!nav||!nav.offsetParent)return;
+  nav.classList.toggle('colle',nav.getBoundingClientRect().top<=(parseFloat(getComputedStyle(nav).top)||0)+1&&window.scrollY>40);
+  if(Date.now()-(CPD.navLock||0)<900)return;
+  var ids=Array.prototype.map.call(nav.querySelectorAll('button'),function(x){return x.getAttribute('data-cible')});
+  var lim=cpdNavHaut()+60, cour=ids[0];
+  ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cour=id});
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cour=ids[ids.length-1];
+  cpdNavMarquer(cour);
+}
+function cpdNavBrancher(nav){
+  var rq=0;
+  window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;cpdNavSuivre()})},{passive:true});
+  window.addEventListener('resize',function(){cpdNavSuivre()});
+  nav.addEventListener('keydown',function(e){
+    var l=Array.prototype.slice.call(nav.querySelectorAll('button')), i=l.indexOf(document.activeElement);if(i<0)return;
+    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
+    if(j==null)return;e.preventDefault();l[(j+l.length)%l.length].focus();
+  });
+}
+
+/* ══ 2. La courbe du compte ══
+   Le cumul séance après séance (pour un financé : le gain encore dans le compte, qui redescend à chaque
+   payout), l'objectif et le mode boss — ou le buffer et le payout visé —, le seuil de liquidation quand
+   le drawdown est suivi, le plus gros recul et le sommet ; dessous, le P&L de chaque séance. Un survol
+   allume une séance, un clic l'ouvre ; au clavier, flèches puis Entrée. « Tableau » donne les chiffres. */
+function cpdPoints(E){
+  var fin=E.ph==='funded', L=fin?payoutsListe(E.pd):[], P=[], cum=0, poAv=0;
+  var tv=cpdTvParJour(E);
+  E.days.forEach(function(d,i){
+    if(!cptFaite(d))return;
+    var v=parseFloat(d.pl)||0;cum+=v;
+    P.push({i:i,k:P.length+1,d:d,v:v,cum:cum,date:String(d.date||'').slice(0,10),po:0,tv:tv[String(d.date||'').slice(0,10)]||null});
+  });
+  if(fin)L.forEach(function(p){
+    var cible=null;
+    if(p.seance!=null)P.forEach(function(x){if(x.i<=p.seance)cible=x});
+    else if(p.date)P.forEach(function(x){if(x.date&&x.date<=p.date)cible=x});
+    if(!cible&&P.length)cible=P[0];
+    if(cible)cible.po+=p.montant;
+  });
+  P.forEach(function(x){x.av=x.cum-poAv;poAv+=x.po;x.y=x.cum-poAv});
+  return P;
+}
+function cpdLignes(E){
+  var l=[], C=E.cyc;
+  if(C){
+    if(C.B>0)l.push({v:C.B,t:'Buffer',c:'buf'});
+    l.push({v:C.B+C.P,t:E.apex?'Payout Apex':'Payout n°'+C.n,c:'obj'});
+  }else if(E.cible>0){
+    l.push({v:E.cible,t:'Objectif',c:'obj'});
+    if(E.st==='active')l.push({v:E.cible/2,t:'Mode boss',c:'boss'});
+  }
+  return l;
+}
+// Le seuil de liquidation après chaque séance (challenge, drawdown suivi).
+function cpdSeuils(E,P){
+  var D=E.dd;if(!D||!(D.base>0))return null;
+  var base=D.base, haut=0, l=[-base];
+  P.forEach(function(x){
+    if(D.type==='trailing'&&x.d&&isFinite(parseFloat(x.d.ddReste)))l.push(x.cum-parseFloat(x.d.ddReste));
+    else if(D.type==='statique')l.push(-base);
+    else{haut=Math.max(haut,x.cum);l.push(Math.min(0,haut-base))}
+  });
+  return l;
+}
+function cpdCourbeRendre(b,E){
+  var h=document.getElementById('cpd-courbe');
+  if(!h){
+    h=document.createElement('section');h.id='cpd-courbe';h.className='cpd cpd-courbe';h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
+    var nav=document.getElementById('cpd-nav');(nav||document.getElementById('modal-kpi')).insertAdjacentElement('afterend',h);
+  }
+  var P=cpdPoints(E), n=P.length;
+  var de=n?P[0].date:'', a=n?P[n-1].date:'';
+  var sous=n?n+' séance'+(n>1?'s':'')+(de&&a?' · du '+cptDate(de)+' au '+cptDate(a,true):''):'Aucune séance pour l’instant';
+  var lig=cpdLignes(E), seuils=cpdSeuils(E,P);
+  var leg='<span class="cpd-lg"><i class="l-cum"></i>'+(E.cyc?'Dans le compte':'Cumul')+'</span>'
+    +lig.map(function(x){return '<span class="cpd-lg"><i class="l-'+x.c+'"></i>'+cptE(x.t)+'</span>'}).join('')
+    +(seuils?'<span class="cpd-lg"><i class="l-dd"></i>Seuil de liquidation</span>':'');
+  var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Courbe</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('courbe')+'</span><span class="cpd-h-t"><b>La courbe du compte</b><em>'+cptE(sous)+'</em></span>'
+    +'<span class="cpd-h-d">'+(n?'<span class="cpd-lgs">'+leg+'</span><button type="button" class="cpd-bt'+(CPD.tab?' on':'')+'" aria-pressed="'+(CPD.tab?'true':'false')+'" onclick="cpdTableau()">'+cptIco('tableau')+'<span>Tableau</span></button>':'')+'</span></header>';
+  var sig=JSON.stringify([E.n,E.ph,P.map(function(x){return [x.i,x.v,x.po,x.date,x.d.score||0]}),lig,seuils,CPD.tab]);
+  if(h.dataset.sig===sig&&h.querySelector('.cpd-plot'))return;
+  h.dataset.sig=sig;
+  if(!n){h.innerHTML=tete+'<div class="cpd-vide">La courbe se dessinera dès la première séance : importe un CSV Tradovate dans le carnet, ou ajoute une séance avec « + Séance ».</div>';return}
+  h.innerHTML=tete+'<div class="cpd-plot" tabindex="0" role="group" aria-label="La courbe du compte : flèches pour passer d’une séance à l’autre, Entrée pour l’ouvrir"></div>'
+    +'<div class="cpd-ks">'+cpdCourbeKs(E,P)+'</div>'
+    +(CPD.tab?cpdTableHTML(E,P):'');
+  var plot=h.querySelector('.cpd-plot');
+  cpdDessiner(plot,E,P,lig,seuils);
+  cpdBrancherPlot(plot,E,P);
+  if(!CPD.ro&&window.ResizeObserver){CPD.ro=new ResizeObserver(function(es){es.forEach(function(x){var w=Math.round(x.contentRect.width);if(Math.abs(w-(x.target._w||0))>4){x.target._w=w;var hh=document.getElementById('cpd-courbe');if(hh&&x.target.isConnected&&hh.contains(x.target)){var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E2=cptEtat(currentAccount,d,currentPhase),P2=cpdPoints(E2);cpdDessiner(x.target,E2,P2,cpdLignes(E2),cpdSeuils(E2,P2),true);x.target._P=P2;x.target._E=E2}}}})})}
+  if(CPD.ro){plot._w=Math.round(plot.clientWidth);CPD.ro.observe(plot)}
+}
+// Le dessin, en pixels réels (le texte et les points ne se déforment pas).
+function cpdDessiner(plot,E,P,lig,seuils,redessin){
+  var W=Math.max(300,plot.clientWidth||1000), tel=W<560;
+  var gL=tel?42:58, gR=tel?12:18, H1=tel?190:262, gap=16, H2=tel?64:86, top=26, bas=26, H=top+H1+gap+H2+bas;
+  var n=P.length, step=(W-gL-gR)/n, X=function(k){return k===0?gL:gL+(k-.5)*step};
+  // L'échelle : la courbe, les repères, le seuil s'il n'écrase pas tout.
+  var ys=[0];P.forEach(function(x){ys.push(x.av,x.y)});
+  var dMin=Math.min.apply(null,ys), dMax=Math.max.apply(null,ys);
+  lig.forEach(function(x){ys.push(x.v)});
+  var sNow=seuils?seuils[seuils.length-1]:0, e0=Math.max.apply(null,ys)-Math.min.apply(null,ys)||1;
+  // Le seuil se montre quand sa valeur du moment tient dans le champ sans l'écraser ; avant, il peut sortir par le bas.
+  var seuilVu=seuils&&(Math.min(dMin,0)-sNow)<=e0*.6;
+  if(seuilVu)ys.push(sNow);
+  var mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys), pad=(mx-mn||1)*.08;mn-=pad;mx+=pad;
+  var G=cpdGrad(mn,mx,tel?3:4);mn=Math.min(mn,G.l[0]);mx=Math.max(mx,G.l[G.l.length-1]);
+  var Y=function(v){return top+H1-(v-mn)/(mx-mn)*H1}, y0=Y(0);
+  var uid='cpd'+(++tvCourbeN);
+  var s='<svg class="cpd-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+    +'<defs><clipPath id="'+uid+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath>'
+    +'<clipPath id="'+uid+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(top+H1-y0).toFixed(1)+'"/></clipPath>'
+    +'<clipPath id="'+uid+'c"><rect x="0" y="'+(top-6)+'" width="'+W+'" height="'+(H1+12)+'"/></clipPath></defs>';
+  // la grille
+  G.l.forEach(function(v){if(v<mn-1e-9||v>mx+1e-9)return;var y=Y(v).toFixed(1);
+    s+='<line class="cpd-gr'+(Math.abs(v)<1e-9?' zero':'')+'" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+y+'" y2="'+y+'"/>'
+      +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(+y+4)+'" text-anchor="end">'+cpdC(v)+'</text>'});
+  // le plus gros recul (du sommet au creux qui le suit)
+  // Le plus gros recul se lit sur le résultat de trading (un payout retiré n'est pas une perte) ;
+  // sa bande ne se dessine que si aucun payout ne tombe entre le sommet et le creux.
+  var R=cpdRecul(P), pic=R.pic, kPic=R.kPic, rec=R.rec, kA=R.kA, kB=R.kB, pA=R.pA;
+  var bande=rec>0&&rec>(mx-mn)*.05&&kB>kA&&!P.some(function(x){return x.po&&x.k>=kA&&x.k<kB});
+  if(bande){
+    var yA=Y(pA), yB=Y(pA-rec);
+    s+='<rect class="cpd-rec" x="'+X(kA).toFixed(1)+'" y="'+yA.toFixed(1)+'" width="'+(X(kB)-X(kA)).toFixed(1)+'" height="'+(yB-yA).toFixed(1)+'" rx="6"/>';
+  }
+  // les repères (objectif, mode boss, buffer, payout visé)
+  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;var y=Y(x.v).toFixed(1);s+='<line class="cpd-rp '+x.c+'" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+y+'" y2="'+y+'"/>'});
+  // le seuil de liquidation
+  if(seuilVu){
+    // En marches : le seuil tient pendant la séance et ne bouge qu'à sa clôture.
+    var dS='M'+X(0).toFixed(1)+' '+Y(seuils[0]).toFixed(1);
+    P.forEach(function(x,j){dS+=' L'+X(x.k).toFixed(1)+' '+Y(seuils[j]).toFixed(1)+' L'+X(x.k).toFixed(1)+' '+Y(seuils[j+1]).toFixed(1)});
+    dS+=' L'+(W-gR).toFixed(1)+' '+Y(seuils[n]).toFixed(1);
+    s+='<path class="cpd-dd" d="'+dS+'" clip-path="url(#'+uid+'c)"/>';
+  }
+  // la courbe : l'aire et le trait, verts au-dessus de zéro, rouges en dessous
+  var d='M'+X(0).toFixed(1)+' '+y0.toFixed(1);
+  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
+  var aire=d+' L'+X(n).toFixed(1)+' '+y0.toFixed(1)+' Z';
+  s+='<g class="cpd-aire"><path class="g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="p" d="'+aire+'" clip-path="url(#'+uid+'b)"/></g>'
+    +'<g class="cpd-ln"><path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/></g>';
+  // le viseur (déplacé au survol)
+  s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/>';
+  // les points : la couleur dit la séance (verte, rouge), le dernier respire
+  P.forEach(function(x,j){
+    var cx=X(x.k).toFixed(1), cy=Y(x.y).toFixed(1);
+    if(x.po)s+='<g class="cpd-po" style="--k:'+j+'"><rect x="'+(cx-5.5)+'" y="'+(Y(x.av)+(Y(x.y)-Y(x.av))/2-5.5).toFixed(1)+'" width="11" height="11" rx="2" transform="rotate(45 '+cx+' '+(Y(x.av)+(Y(x.y)-Y(x.av))/2).toFixed(1)+')"/></g>';
+    if(j===n-1)s+='<circle class="cpd-halo '+cpdTon(x.y)+'" cx="'+cx+'" cy="'+cy+'" r="5.2"/>';
+    s+='<circle class="cpd-pt '+cpdTon(x.v)+(j===n-1?' der':'')+'" data-k="'+j+'" cx="'+cx+'" cy="'+cy+'" r="'+(j===n-1?5.2:3.6)+'" style="--k:'+j+'"/>';
+  });
+  // les barres des séances
+  var z2=top+H1+gap+H2/2, mxv=1;P.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.v))});
+  var bw=Math.max(3,Math.min(26,step*.56));
+  s+='<line class="cpd-gr zero" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+z2+'" y2="'+z2+'"/>';
+  P.forEach(function(x,j){
+    var hh=Math.max(1.5,Math.abs(x.v)/mxv*(H2/2-4)), up=x.v>=0, xx=X(x.k)-bw/2, r=Math.min(4,bw/2,hh);
+    var p=up?'M'+xx+' '+z2+' V'+(z2-hh+r)+' Q'+xx+' '+(z2-hh)+' '+(xx+r)+' '+(z2-hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2-hh)+' '+(xx+bw)+' '+(z2-hh+r)+' V'+z2+' Z'
+      :'M'+xx+' '+z2+' V'+(z2+hh-r)+' Q'+xx+' '+(z2+hh)+' '+(xx+r)+' '+(z2+hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2+hh)+' '+(xx+bw)+' '+(z2+hh-r)+' V'+z2+' Z';
+    s+='<path class="cpd-bar '+cpdTon(x.v)+(up?' up':' dn')+'" data-k="'+j+'" d="'+p+'" style="--k:'+j+'"/>';
+  });
+  s+='<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+10)+'" text-anchor="end">'+cpdC(mxv)+'</text>'
+    +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+H2-2)+'" text-anchor="end">'+cpdC(-mxv)+'</text>';
+  // les séances sous l'axe (une sur m quand c'est serré), et les bornes de dates
+  var m=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-gL-gR)/(tel?34:44)))));
+  P.forEach(function(x,j){if(j%m&&j!==n-1)return;if(j!==n-1&&n-1-j<m*.6)return;s+='<text class="cpd-ax s" x="'+X(x.k).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">S'+x.k+'</text>'});
+  s+='</svg>';
+  // les étiquettes en HTML : repères, sommet, recul, payouts, la dernière valeur, le seuil hors champ
+  var et='';
+  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;et+='<span class="cpd-et rp '+x.c+'" style="left:'+(gL+8)+'px;top:'+Y(x.v).toFixed(1)+'px">'+cptE(x.t)+' <b>'+cpdC(x.v)+'</b></span>'});
+  if(seuils&&!seuilVu)et+='<span class="cpd-et dd hors" style="left:'+(gL+8)+'px;top:'+(top+H1-4)+'px">Seuil de liquidation '+cpdC(sNow)+' ↓</span>';
+  else if(seuilVu)et+='<span class="cpd-et dd fin" style="left:'+(W-gR)+'px;top:'+Y(sNow).toFixed(1)+'px">Seuil de liquidation <b>'+cpdC(sNow)+'</b></span>';
+  if(R.hY>0&&R.kH>0&&R.kH!==n)et+='<span class="cpd-et som" style="left:'+X(R.kH).toFixed(1)+'px;top:'+Y(R.hY).toFixed(1)+'px">Sommet <b>'+cpdC(R.hY)+'</b></span>';
+  if(bande)et+='<span class="cpd-et rec" style="left:'+((X(kA)+X(kB))/2).toFixed(1)+'px;top:'+Y(pA-rec).toFixed(1)+'px">Recul <b>'+cpdC(-rec)+'</b></span>';
+  P.forEach(function(x){if(x.po)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">Payout <b>'+cptM(x.po)+'</b></span>'});
+  var dr=P[n-1];
+  et+='<span class="cpd-et der '+cpdTon(dr.y)+'" style="left:'+X(dr.k).toFixed(1)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>';
+  plot.style.height=H+'px';
+  plot.innerHTML=s+'<div class="cpd-ets">'+et+'</div><div class="cpd-tip" role="status"></div>';
+  plot._geo={X:X,Y:Y,step:step,gL:gL,gR:gR,W:W,top:top,H1:H1};plot._P=P;plot._E=E;
+  if(redessin)plot.classList.add('sans-anim');
+}
+function cpdRecul(P){
+  var c=0,pic=0,kPic=0,rec=0,kA=0,kB=0,pA=0,hY=0,kH=0,base=0;
+  // en coordonnées de la courbe : le cumul moins ce qui a été retiré avant (la même chose qu'y, sans la marche du payout)
+  P.forEach(function(x){
+    var y=x.cum-base;
+    if(y>pic){pic=y;kPic=x.k}
+    if(pic-y>rec){rec=pic-y;kA=kPic;kB=x.k;pA=pic}
+    if(x.y>hY){hY=x.y;kH=x.k}
+    if(x.po){base+=x.po;pic-=x.po}
+  });
+  return {pic:pic,kPic:kPic,rec:rec,kA:kA,kB:kB,pA:pA,hY:hY,kH:kH};
+}
+function cpdTipHTML(E,x){
+  var fin=E.ph==='funded', h='<u>Séance '+x.k+(x.date?' · '+cptE(cpdJour(x.date)):'')+'</u>'
+    +'<span><em>P&amp;L de la séance</em><b class="'+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</b></span>'
+    +'<span><em>'+(fin?'Gain dans le compte':'Cumul')+'</em><b>'+cptS(x.y)+'</b></span>';
+  if(x.po)h+='<span><em>Payout retiré</em><b>'+cptM(x.po)+'</b></span>';
+  if(x.tv)h+='<span><em>Carnet</em><b>'+x.tv.n+' trade'+(x.tv.n>1?'s':'')+' · '+Math.round(x.tv.g/x.tv.n*100)+' % gagnés</b></span>';
+  if(x.d&&x.d.score)h+='<span><em>Note</em><b>'+x.d.score+'/10</b></span>';
+  return h+'<small>Clic : ouvrir la séance</small>';
+}
+function cpdViser(plot,j){
+  var P=plot._P,E=plot._E,g=plot._geo;if(!P||!g)return;
+  var tip=plot.querySelector('.cpd-tip'), vx=plot.querySelector('.cpd-vx');
+  plot.querySelectorAll('.cpd-pt.on,.cpd-bar.on').forEach(function(e){e.classList.remove('on')});
+  if(j<0||j>=P.length){plot.classList.remove('vise');if(tip)tip.classList.remove('on');CPD.sel=-1;return}
+  CPD.sel=j;var x=P[j], cx=g.X(x.k);
+  plot.classList.add('vise');
+  if(vx){vx.setAttribute('x1',cx);vx.setAttribute('x2',cx)}
+  plot.querySelectorAll('[data-k="'+j+'"]').forEach(function(e){e.classList.add('on')});
+  if(tip){tip.innerHTML=cpdTipHTML(E,x);tip.classList.add('on');
+    var tw=tip.offsetWidth||200, left=cx+16;if(left+tw>g.W-6)left=cx-16-tw;
+    tip.style.left=Math.max(6,left)+'px';tip.style.top=Math.max(4,Math.min(g.top+g.H1-110,g.Y(x.y)-50))+'px'}
+}
+function cpdBrancherPlot(plot,E,P){
+  var kDe=function(e){var g=plot._geo;if(!g)return -1;var r=plot.getBoundingClientRect(), x=e.clientX-r.left;if(x<g.gL-4||x>g.W-g.gR+4)return -1;return Math.max(0,Math.min(plot._P.length-1,Math.floor((x-g.gL)/g.step)))};
+  plot.addEventListener('pointermove',function(e){cpdViser(plot,kDe(e))});
+  plot.addEventListener('pointerleave',function(){if(document.activeElement!==plot)cpdViser(plot,-1)});
+  plot.addEventListener('click',function(e){var k=kDe(e);if(k>=0&&plot._P[k])cptAllerSeance(plot._P[k].i)});
+  plot.addEventListener('blur',function(){cpdViser(plot,-1)});
+  plot.addEventListener('keydown',function(e){
+    var n=plot._P.length, j=CPD.sel;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();j=j<0?(e.key==='ArrowRight'?0:n-1):Math.max(0,Math.min(n-1,j+(e.key==='ArrowRight'?1:-1)));cpdViser(plot,j)}
+    else if(e.key==='Home'||e.key==='End'){e.preventDefault();cpdViser(plot,e.key==='Home'?0:n-1)}
+    else if(e.key==='Enter'&&j>=0){e.preventDefault();cptAllerSeance(plot._P[j].i)}
+    else if(e.key==='Escape')cpdViser(plot,-1);
+  });
+}
+function cpdCourbeKs(E,P){
+  var R=cpdRecul(P), pic=R.hY, kp=R.kH, rec=R.rec, ka=R.kA, kb=R.kB;
+  var g=P.filter(function(x){return x.v>0}), p=P.filter(function(x){return x.v<0});
+  var sg=g.reduce(function(s,x){return s+x.v},0), sp=p.reduce(function(s,x){return s+x.v},0);
+  var pf=sp?Math.abs(sg/sp):0, moy=P.length?P.reduce(function(s,x){return s+x.v},0)/P.length:0;
+  var k=function(lab,val,sub,cls){return '<span class="cpd-k'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b><small>'+sub+'</small></span>'};
+  return k('Sommet',pic>0?cptS(pic):'—',pic>0?'séance '+kp:'pas encore au-dessus du départ',pic>0?'v':'')
+    +k('Plus gros recul',rec>0?cptS(-rec):'—',rec>0?(ka?'de la séance '+ka:'du départ')+' à la '+kb:'aucun recul',rec>0?'r':'')
+    +k('Séances vertes',P.length?Math.round(g.length/P.length*100)+' %':'—',g.length+' sur '+P.length)
+    +k('Gain / perte moyens',(g.length?cpdC(sg/g.length):'—')+' / '+(p.length?cpdC(sp/p.length):'—'),pf?'profit factor '+pf.toFixed(2).replace('.',','):'aucune séance perdante')
+    +k('Par séance',P.length?cptS(moy):'—','en moyenne',moy>0?'v':moy<0?'r':'');
+}
+function cpdTableHTML(E,P){
+  var fin=E.ph==='funded';
+  return '<div class="cpd-tab"><table><caption>Les séances, une par ligne</caption><thead><tr><th scope="col">Séance</th><th scope="col">Date</th><th scope="col" class="r">P&amp;L</th>'
+    +(fin?'<th scope="col" class="r">Payout</th>':'')+'<th scope="col" class="r">'+(fin?'Dans le compte':'Cumul')+'</th></tr></thead><tbody>'
+    +P.map(function(x){return '<tr><td>S'+x.k+'</td><td>'+cptE(cpdJour(x.date)||'—')+'</td><td class="r '+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</td>'
+      +(fin?'<td class="r">'+(x.po?cptM(x.po):'')+'</td>':'')+'<td class="r">'+cptS(x.y)+'</td></tr>'}).join('')
+    +'</tbody></table></div>';
+}
+function cpdTableau(){CPD.tab=!CPD.tab;var h=document.getElementById('cpd-courbe');if(h)h.dataset.sig='';var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E=cptEtat(currentAccount,d,currentPhase);cpdCourbeRendre(cpdCorps(),E)}}
+
+/* ══ 3. Les séances au calendrier, mois par mois ══
+   Chaque mois en grille (lundi d'abord), une case par jour tradé : son P&L, son rang de séance, la
+   couleur pleine à la mesure du résultat, un losange les jours de payout ; la semaine se totalise à
+   droite. Deux mois côte à côte (un au téléphone), ‹ › pour remonter. Dessous : par jour de la semaine
+   et semaine par semaine, en barres de part et d'autre de zéro. */
+var CPD_MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function cpdIso(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function cpdCalHTML(E,larg){
+  var par={}, poJ={};
+  E.days.forEach(function(d,i){
+    var k=String(d.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!cptFaite(d))return;
+    var o=par[k]||(par[k]={pl:0,i:i,n:0,k:0});o.pl+=parseFloat(d.pl)||0;o.n++;
+  });
+  var rang=0;E.days.forEach(function(d,i){if(cptFaite(d)){rang++;var k=String(d.date||'').slice(0,10);if(par[k]&&par[k].i===i)par[k].k=rang}});
+  (E.pay||[]).forEach(function(p){if(p.date)poJ[p.date]=(poJ[p.date]||0)+p.montant});
+  var ks=Object.keys(par).sort();if(!ks.length)return '';
+  var auj=typeof todayISO==='function'?todayISO():cpdIso(new Date());
+  var der=ks[ks.length-1], recent=E.st==='active'&&(cptJours(der,auj)||0)<=45;
+  var finM=(recent&&auj>der?auj:der).slice(0,7), m0=ks[0].slice(0,7), mois=[];
+  for(var y=+m0.slice(0,4),mo=+m0.slice(5,7);(y+'-'+String(mo).padStart(2,'0'))<=finM;mo++){if(mo>12){mo=1;y++}var mk=y+'-'+String(mo).padStart(2,'0');if(mk>finM)break;mois.push(mk)}
+  var V=larg>=860?2:1, max=Math.max(0,mois.length-V);
+  // Un autre compte, ou un mois de plus ou de moins : retour aux derniers mois.
+  var cle=E.n+'|'+E.ph+'|'+mois.length;if(CPD.cle!==cle){CPD.cle=cle;CPD.mois=null}
+  var deb=CPD.mois==null?max:Math.max(0,Math.min(max,CPD.mois));CPD.mois=deb;
+  var mx=1;ks.forEach(function(k){mx=Math.max(mx,Math.abs(par[k].pl))});
+  var vis=mois.slice(deb,deb+V), cases=0;
+  var html=vis.map(function(mk,mi){
+    var y=+mk.slice(0,4), m=+mk.slice(5,7)-1, t1=new Date(y,m,1), nbJ=new Date(y,m+1,0).getDate(), dec=(t1.getDay()+6)%7;
+    var tot=0,nS=0,nV=0;
+    var g='<span class="cpd-mj">L</span><span class="cpd-mj">M</span><span class="cpd-mj">M</span><span class="cpd-mj">J</span><span class="cpd-mj">V</span><span class="cpd-mj we">S</span><span class="cpd-mj we">D</span><span class="cpd-mj sem">Sem.</span>';
+    var lignes=Math.ceil((dec+nbJ)/7);
+    for(var r=0;r<lignes;r++){
+      var sTot=0,sN=0;
+      for(var c=0;c<7;c++){
+        var j=r*7+c-dec+1, d=r*7+c;
+        if(j<1||j>nbJ){g+='<span class="cpd-j hors"></span>';continue}
+        var k=mk+'-'+String(j).padStart(2,'0'), o=par[k], we=c>=5, cls=(we?' we':'')+(k===auj?' auj':'')+(k>auj?' futur':'');
+        if(o){
+          tot+=o.pl;nS++;if(o.pl>0)nV++;sTot+=o.pl;sN++;cases++;
+          var tip='Séance '+o.k+' · '+cpdJour(k)+' · '+cptS(o.pl)+(o.n>1?' ('+o.n+' séances)':'')+(poJ[k]?' · payout '+cptM(poJ[k]):'');
+          g+='<button type="button" class="cpd-j '+cpdTon(o.pl)+cls+(poJ[k]?' po':'')+'" style="--i:'+(.22+.62*Math.abs(o.pl)/mx).toFixed(2)+';--r:'+r+';--c:'+c+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="cptAllerSeance('+o.i+')">'
+            +'<i>'+j+'</i><b>'+cpdC(o.pl)+'</b><em>S'+o.k+'</em></button>';
+        }else g+='<span class="cpd-j'+cls+'" style="--r:'+r+';--c:'+c+'"><i>'+j+'</i></span>';
+      }
+      g+='<span class="cpd-w '+(sN?cpdTon(sTot):'')+'">'+(sN?'<b>'+cpdC(sTot)+'</b><em>'+sN+' séance'+(sN>1?'s':'')+'</em>':'')+'</span>';
+    }
+    return '<div class="cpd-m" style="--mi:'+mi+'"><div class="cpd-m-h"><b>'+cpdMaj(CPD_MOIS[m])+' '+y+'</b>'
+      +(nS?'<span><b class="'+(tot>0?'hausse':tot<0?'baisse':'')+'">'+cptS(tot)+'</b><em>'+nS+' séance'+(nS>1?'s':'')+' · '+nV+' verte'+(nV>1?'s':'')+'</em></span>':'<span><em>aucune séance</em></span>')+'</div>'
+      +'<div class="cpd-m-g">'+g+'</div></div>';
+  }).join('');
+  var tv=0,tr=0;ks.forEach(function(k){if(par[k].pl>0)tv++;else if(par[k].pl<0)tr++});
+  var nav=mois.length>V?'<span class="cpd-cal-nav"><button type="button" class="cpd-rd" aria-label="Mois précédent" '+(deb<=0?'disabled':'')+' onclick="cpdMoisDecaler(-1)">'+cptIco('chev-g')+'</button>'
+    +'<em>'+(deb+1)+(V>1?'–'+(deb+V):'')+' sur '+mois.length+' mois</em>'
+    +'<button type="button" class="cpd-rd" aria-label="Mois suivant" '+(deb>=max?'disabled':'')+' onclick="cpdMoisDecaler(1)">'+cptIco('chev-d')+'</button></span>':'';
+  return '<span class="cpd-dec" aria-hidden="true"><i class="mot">Calendrier</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('cal')+'</span><span class="cpd-h-t"><b>Les séances au calendrier</b><em>'+ks.length+' jour'+(ks.length>1?'s':'')+' tradé'+(ks.length>1?'s':'')+' · <b class="hausse">'+tv+' vert'+(tv>1?'s':'')+'</b> · <b class="baisse">'+tr+' rouge'+(tr>1?'s':'')+'</b></em></span>'
+    +'<span class="cpd-h-d">'+nav+'</span></header>'
+    +'<div class="cpd-mois v'+V+'">'+html+'</div>'
+    +'<div class="cpd-cal-b">'+cpdSemaineHTML(par,ks)+cpdSemainesHTML(par,ks)+'</div>';
+}
+CPT_IC['chev-g']='<path d="M9.8 3.4L5.2 8l4.6 4.6"/>';
+CPT_IC['chev-d']='<path d="M6.2 3.4L10.8 8l-4.6 4.6"/>';
+function cpdMoisDecaler(s){CPD.mois=(CPD.mois||0)+s;var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var h=document.getElementById('cpt-fcal');if(h){h.classList.add('glisse-'+(s>0?'d':'g'));setTimeout(function(){h.classList.remove('glisse-d','glisse-g')},500)}cptCalRendre(cptEtat(currentAccount,d,currentPhase))}}
+// Par jour de la semaine : ce que chaque jour a rapporté, en colonnes de part et d'autre de zéro.
+function cpdSemaineHTML(par,ks){
+  var sem=[0,1,2,3,4,5,6].map(function(){return {n:0,s:0,v:0}});
+  ks.forEach(function(k){var w=(new Date(k+'T00:00:00').getDay()+6)%7;sem[w].n++;sem[w].s+=par[k].pl;if(par[k].pl>0)sem[w].v++});
+  var mx=1,top=-1,ts=-Infinity,neg=false,pos=false;sem.forEach(function(x,i){mx=Math.max(mx,Math.abs(x.s));if(x.s<0)neg=true;if(x.s>0)pos=true;if(x.n&&x.s>ts){ts=x.s;top=i}});
+  // Tout au-dessus de zéro (ou tout en dessous) : la ligne de base passe au bord, les barres prennent toute la hauteur.
+  var sens=neg&&pos?'mix':neg?'neg':'pos';
+  var N=['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'], L=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  var cols=sem.map(function(x,i){
+    if(i>=5&&!x.n)return '';
+    var h=x.n?Math.max(3,Math.abs(x.s)/mx*100):0, t=L[i]+' · '+(x.n?cptS(x.s)+' sur '+x.n+' séance'+(x.n>1?'s':'')+' · '+x.v+' verte'+(x.v>1?'s':''):'aucune séance');
+    return '<span class="cpd-dj'+(x.n?'':' vide')+(i===top&&ts>0?' top':'')+'" style="--k:'+i+'" data-tip="'+cptE(t)+'" aria-label="'+cptE(t)+'" role="img">'
+      +'<span class="cpd-dj-c"><i class="'+cpdTon(x.s)+(x.s<0?' dn':'')+'" style="--h:'+h.toFixed(1)+'%"></i></span>'
+      +'<b class="'+(x.s>0?'hausse':x.s<0?'baisse':'')+'">'+(x.n?cpdC(x.s):'—')+'</b><em>'+N[i]+'</em><small>'+(x.n?x.n+' séance'+(x.n>1?'s':''):'')+'</small></span>';
+  }).join('');
+  return '<div class="cpd-bloc"><span class="cpd-lab">Par jour de la semaine</span><div class="cpd-djs '+sens+'">'+cols+'</div></div>';
+}
+// Semaine par semaine : les 8 dernières, une barre de part et d'autre d'un axe.
+function cpdSemainesHTML(par,ks){
+  var S={};
+  ks.forEach(function(k){var t=new Date(k+'T00:00:00');t.setDate(t.getDate()-(t.getDay()+6)%7);var w=cpdIso(t);var o=S[w]||(S[w]={s:0,n:0});o.s+=par[k].pl;o.n++});
+  var l=Object.keys(S).sort().slice(-8), mx=1;l.forEach(function(w){mx=Math.max(mx,Math.abs(S[w].s))});
+  var rows=l.map(function(w,i){var o=S[w], p=Math.max(2,Math.abs(o.s)/mx*100);
+    return '<div class="cpd-sw" style="--k:'+i+'"><em>Sem. du '+cptE(cptDate(w))+'</em><span class="cpd-sw-t"><i class="'+cpdTon(o.s)+'" style="--w:'+p.toFixed(1)+'%"></i></span>'
+      +'<b class="'+(o.s>0?'hausse':o.s<0?'baisse':'')+'">'+cptS(o.s)+'</b><small>'+o.n+' séance'+(o.n>1?'s':'')+'</small></div>'}).join('');
+  return '<div class="cpd-bloc"><span class="cpd-lab">Semaine par semaine</span><div class="cpd-sws">'+rows+'</div></div>';
+}
+
+/* ══ 4. Le carnet de trades ══
+   Les briques du carnet (le net, les cadrans, les mesures, le graphique, les séances) sont les mêmes
+   pour le compte entier et pour une séance : elles sont redessinées ici, et valent pour les deux. */
+// Les trades du carnet, rangés par jour (pour la courbe et le journal des séances).
+function cpdTvParJour(E){
+  var pd=E.pd, tr=pd&&pd.tv&&Array.isArray(pd.tv.trades)?pd.tv.trades:[];
+  if(!tr.length)return {};
+  var taux=tvTauxFn(pd,E.a), o={};
+  tr.forEach(function(t){var x=o[t.date]||(o[t.date]={n:0,g:0,net:0,l:[]});var v=tvNet(t,taux);x.n++;if(v>0)x.g++;x.net+=v;x.l.push({t:t,v:v})});
+  Object.keys(o).forEach(function(k){o[k].l.sort(function(a,b){return String(a.t.t0).localeCompare(String(b.t.t0))})});
+  return o;
+}
+function cpdFraisContrat(R){return R.contrats?R.frais/R.contrats:0}
+function cpdTvNet(R,taux,sous){
+  var brut=R.brut, fr=R.frais, net=R.net, w1, w2, c1, c2;
+  // La cascade : du brut, les frais mordent la fin ; ce qui reste est le net.
+  if(brut>0&&net>=0){w1=net/brut*100;w2=fr/brut*100;c1='g';c2='p'}
+  else if(brut>0){w1=0;w2=100;c1='g';c2='p'}
+  else{var t=Math.abs(brut)+fr||1;w1=Math.abs(brut)/t*100;w2=fr/t*100;c1='p';c2='p2'}
+  var fc=cpdFraisContrat(R);
+  return '<div class="cpd-tvn">'
+    +'<div class="cpd-tvn-g"><em>P&amp;L net · après frais</em><b class="'+(net>0?'hausse':net<0?'baisse':'')+'" data-v="'+net.toFixed(2)+'">'+tvSigne(net)+'</b><small>'+cptE(sous)+'</small></div>'
+    +'<div class="cpd-casc"><div class="cpd-casc-l">'
+      +'<span><em>Brut (CSV)</em><b class="'+(brut>0?'hausse':brut<0?'baisse':'')+'">'+tvSigne(brut)+'</b></span><i aria-hidden="true">−</i>'
+      +'<span><em>Frais &amp; commissions</em><b class="baisse">−'+tvUsd(fr)+'</b></span><i aria-hidden="true">=</i>'
+      +'<span><em>Net</em><b class="'+(net>0?'hausse':net<0?'baisse':'')+'">'+tvSigne(net)+'</b></span></div>'
+      +'<div class="cpd-casc-b" role="img" aria-label="Sur le brut, les frais pèsent '+(brut>0?Math.round(fr/brut*100)+' %':'en plus de la perte')+'"><i class="'+c1+'" style="--w:'+w1.toFixed(1)+'%"></i><i class="'+c2+'" style="--w:'+w2.toFixed(1)+'%"></i></div>'
+      +'<small>'+(brut>0?'Les frais prennent <b>'+Math.round(fr/brut*100)+' %</b> du brut':'Les frais s’ajoutent à la perte')+' · '+R.contrats+' contrat'+(R.contrats>1?'s':'')+(fc?' × '+tvUsd(fc)+' A/R':'')+'</small></div>'
+    +'<div class="cpd-tvn-k">'
+      +'<span class="cpd-k"><em>Espérance par trade</em><b class="'+(R.esper>0?'hausse':R.esper<0?'baisse':'')+'">'+tvSigne(R.esper)+'</b><small>sur '+R.n+' trade'+(R.n>1?'s':'')+'</small></span>'
+      +'<span class="cpd-k"><em>Profit factor</em><b>'+(R.pf?R.pf.toFixed(2).replace('.',','):'—')+'</b><small>'+(R.pf>=1?'les gains couvrent les pertes':R.pf?'les pertes pèsent plus':'aucune perte')+'</small></span>'
+    +'</div></div>';
+}
+// Un cadran de crans (le même que le pupitre) : la part de chaque issue, d'un coup d'œil.
+function cpdCrans(parts,R0){
+  var N=40, rI=R0-11, rE=R0-2, s='', tot=parts.reduce(function(a,p){return a+p.v},0)||1, k=0, cum=0;
+  parts.forEach(function(p){p.n=Math.round((cum+p.v)/tot*N)-Math.round(cum/tot*N);cum+=p.v});
+  for(var i=0;i<N;i++){
+    var a=(-90+i*360/N)*Math.PI/180, c='', acc=0;
+    for(var q=0;q<parts.length;q++){acc+=parts[q].n;if(i<acc){c=parts[q].c;break}}
+    s+='<line class="cr '+c+'" style="--i:'+i+'" x1="'+(R0+rI*Math.cos(a)).toFixed(2)+'" y1="'+(R0+rI*Math.sin(a)).toFixed(2)+'" x2="'+(R0+rE*Math.cos(a)).toFixed(2)+'" y2="'+(R0+rE*Math.sin(a)).toFixed(2)+'"/>';
+  }
+  return '<svg class="cpd-crans" viewBox="0 0 '+(R0*2)+' '+(R0*2)+'" aria-hidden="true">'+s+'</svg>';
+}
+function cpdTvCadrans(R){
+  var n=R.n||1, ech=Math.max(R.moyG,Math.abs(R.moyP))||1;
+  var reussite='<div class="cpd-tvc r"><span class="cpd-lab">Réussite</span><div class="cpd-tvc-f">'
+    +'<span class="cpd-cad">'+cpdCrans([{v:R.g,c:'g'},{v:R.be,c:'z'},{v:R.p,c:'p'}],60)+'<span><b>'+Math.round(R.tauxG)+' %</b><em>gagnés</em></span></span>'
+    +'<span class="cpd-leg">'
+      +'<span><i class="g"></i>Gagnés<b>'+R.g+'</b><em>'+tvPct(R.tauxG)+'</em></span>'
+      +'<span><i class="z"></i>Breakeven<b>'+R.be+'</b><em>'+tvPct(R.tauxBE)+'</em></span>'
+      +'<span><i class="p"></i>Perdus<b>'+R.p+'</b><em>'+tvPct(R.tauxP)+'</em></span></span></div></div>';
+  var sens='<div class="cpd-tvc s"><span class="cpd-lab">Sens des positions</span>'
+    +'<div class="cpd-ls" role="img" aria-label="'+Math.round(R.pcLong)+' % de longs, '+Math.round(R.pcShort)+' % de shorts"><i class="l" style="--w:'+R.pcLong.toFixed(1)+'%"></i><i class="s" style="--w:'+R.pcShort.toFixed(1)+'%"></i></div>'
+    +'<div class="cpd-ls-l">'
+      +'<span><em>Long</em><b>'+R.longs+'</b><small>'+tvPct(R.pcLong)+' des trades</small><span class="cpd-mini" data-tip="Réussite des longs"><i style="--w:'+R.reussiteLong.toFixed(1)+'%"></i></span><small>'+Math.round(R.reussiteLong)+' % gagnés</small></span>'
+      +'<span><em>Short</em><b>'+R.shorts+'</b><small>'+tvPct(R.pcShort)+' des trades</small><span class="cpd-mini" data-tip="Réussite des shorts"><i style="--w:'+R.reussiteShort.toFixed(1)+'%"></i></span><small>'+Math.round(R.reussiteShort)+' % gagnés</small></span>'
+    +'</div></div>';
+  var bal='<div class="cpd-tvc b"><span class="cpd-lab">Gain moyen contre perte moyenne</span>'
+    +'<div class="cpd-bal" role="img" aria-label="Perte moyenne '+tvUsd(R.moyP)+', gain moyen '+tvUsd(R.moyG)+'"><span class="p"><i style="--w:'+(Math.abs(R.moyP)/ech*100).toFixed(1)+'%"></i></span><span class="axe"></span><span class="g"><i style="--w:'+(R.moyG/ech*100).toFixed(1)+'%"></i></span></div>'
+    +'<div class="cpd-bal-l"><span><em>Perte moyenne</em><b class="baisse">'+tvUsd(R.moyP)+'</b><small>'+tvPts(R.moyPtsP)+' pts</small></span>'
+      +'<span class="d"><em>Gain moyen</em><b class="hausse">'+tvUsd(R.moyG)+'</b><small>'+tvPts(R.moyPtsG)+' pts</small></span></div>'
+    +'<div class="cpd-bal-r">Ratio gain / perte <b>'+(R.ratio?R.ratio.toFixed(2).replace('.',','):'—')+'</b><em>'+(R.ratio>=1?'tes gains sont plus grands que tes pertes':R.ratio?'tes pertes sont plus grandes que tes gains':'')+'</em></div></div>';
+  return '<div class="cpd-tvcs">'+reussite+sens+bal+'</div>';
+}
+function cpdTvGrille(R,jour){
+  var c=function(l,v,cls,sub){return '<span class="cpd-k'+(cls?' '+cls:'')+'"><em>'+l+'</em><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'};
+  return '<div class="cpd-tvg">'
+    +(jour?c('Trades',R.n,'',R.g+' gagnés'):c('Séances',R.jours,'',R.n+' trades'))
+    +c('Contrats',R.contrats,'','clip moyen '+(Math.round(R.moyClip*100)/100).toString().replace('.',','))
+    +c('Durée moyenne',tvDuree(R.moySec),'','par trade')
+    +c('Meilleur trade',tvSigne(R.best),'v')
+    +c('Pire trade',tvSigne(R.pire),'r')
+    +c('Frais / trade',tvUsd(R.fraisTrade),'',R.brut>0?tvPct(R.frais/R.brut*100)+' du brut':'')
+    +c('Max run-up',tvUsd(R.runup),'v','plus forte remontée')
+    +c('Max drawdown',tvUsd(R.dd),'r','plus fort recul')
+    +c('Série gagnante',R.serieG,'v','d’affilée')
+    +c('Série perdante',R.serieP,'r','d’affilée')
+    +'</div>';
+}
+// Trade par trade : le cumul en haut, le net de chaque trade dessous ; les séances séparées d'un filet.
+function cpdTvCourbe(trades,taux,titre,val){
+  if(!trades.length)return '';
+  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux);cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,cum:cum}});
+  var W=1000, H1=150, G=12, H2=64, H=H1+G+H2, n=P.length, pas=W/n;
+  var cs=P.map(function(p){return p.cum}), mx=Math.max(0,Math.max.apply(null,cs)), mn=Math.min(0,Math.min.apply(null,cs)), e=(mx-mn)||1;
+  mx+=e*.06;mn-=e*.06;e=mx-mn;
+  var Y=function(v){return H1-(v-mn)/e*H1}, y0=Y(0), uid='cpdk'+(++tvCourbeN);
+  var d='M0 '+y0.toFixed(1);P.forEach(function(p){d+=' L'+((p.i+.5)*pas).toFixed(2)+' '+Y(p.cum).toFixed(2)});
+  var aire=d+' L'+W+' '+Y(P[n-1].cum).toFixed(2)+' L'+W+' '+y0.toFixed(1)+' Z';
+  var mxb=1;P.forEach(function(p){mxb=Math.max(mxb,Math.abs(p.net))});
+  var z2=H1+G+H2/2, bw=Math.max(1,Math.min(14,pas*.6)), barres='', hits='', seps='', dates='', avant='', dl=-99;
+  P.forEach(function(p){
+    var hh=Math.max(1,Math.abs(p.net)/mxb*(H2/2-2)), x=(p.i+.5)*pas-bw/2;
+    barres+='<rect class="'+cpdTon(p.net)+(p.net>=0?' up':' dn')+'" x="'+x.toFixed(2)+'" y="'+(p.net>=0?z2-hh:z2).toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'" style="--k:'+Math.min(p.i,80)+'"/>';
+    hits+='<rect class="tv-bar" x="'+(p.i*pas).toFixed(2)+'" y="0" width="'+pas.toFixed(2)+'" height="'+H+'"'
+      +' data-n="'+(p.i+1)+'" data-h="'+esc(String(p.t.t0||'').slice(0,8))+' → '+esc(String(p.t.t1||'').slice(0,8))+'"'
+      +' data-s="'+(p.t.sens==='L'?'LONG':'SHORT')+'" data-q="'+p.t.qty+'" data-net="'+p.net.toFixed(2)+'" data-cum="'+p.cum.toFixed(2)+'"'
+      +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'"></rect>';
+    if(p.t.date!==avant){
+      if(p.i>0)seps+='<line class="sep" x1="'+(p.i*pas).toFixed(2)+'" x2="'+(p.i*pas).toFixed(2)+'" y1="0" y2="'+H+'"/>';
+      var l=p.i/n*100;if(l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}
+      avant=p.t.date;
+    }
+  });
+  var G2=cpdGrad(mn,mx,3), ax='';
+  G2.l.forEach(function(v){if(v<mn||v>mx)return;ax+='<span style="top:'+(Y(v)/H*100).toFixed(2)+'%">'+cpdC(v)+'</span>'});
+  var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade · cumul frais compris':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
+  var der=P[n-1];
+  return '<div class="cpd-tvb">'
+    +'<div class="cpd-tvb-h"><b>'+cptE(t)+'</b><span class="'+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
+    +'<div class="cpd-tvb-p"><div class="cpd-tvb-y">'+ax+'</div><div class="cpd-tvb-z">'
+      +(dates&&avant!==P[0].t.date?'<div class="cpd-tvb-d">'+dates+'</div>':'')
+      +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="height:'+H+'px">'
+        +'<defs><clipPath id="'+uid+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath><clipPath id="'+uid+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(H1-y0+2).toFixed(1)+'"/></clipPath></defs>'
+        +'<line class="zero" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/><line class="zero" x1="0" x2="'+W+'" y1="'+z2+'" y2="'+z2+'"/>'+seps
+        +'<path class="aire g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="aire p" d="'+aire+'" clip-path="url(#'+uid+'b)"/>'
+        +'<path class="ln g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="ln p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>'
+        +'<g class="barres">'+barres+'</g>'+hits
+      +'</svg><i class="cpd-tvb-pt '+cpdTon(der.cum)+'" style="top:'+(Y(der.cum)).toFixed(1)+'px"></i></div></div>'
+    +'<div class="cpd-tvb-leg"><span><i class="ln"></i>Cumul</span><span><i class="br"></i>Chaque trade</span><em>'+n+' trade'+(n>1?'s':'')+' · survole un trade pour son détail</em></div>'
+    +'</div>';
+}
+// Les séances du carnet : la date, le code-barres de ses trades, le net.
+function cpdMiniCode(l,max){
+  if(!l.length)return '';
+  l=l.slice(0,max||40);
+  var mx=1;l.forEach(function(x){mx=Math.max(mx,Math.abs(x.v))});
+  var w=l.length>24?2.4:l.length>14?3.2:4, g=1.6, H=24, z=H/2, s='';
+  l.forEach(function(x,i){var h=Math.max(1.6,Math.abs(x.v)/mx*(z-1));s+='<rect class="'+cpdTon(x.v)+'" x="'+(i*(w+g)).toFixed(1)+'" y="'+(x.v>=0?z-h:z).toFixed(1)+'" width="'+w+'" height="'+h.toFixed(1)+'" rx="1" style="--k:'+i+'"/>'});
+  var W=l.length*(w+g)-g;
+  return '<svg class="cpd-mc" width="'+W.toFixed(1)+'" height="'+H+'" viewBox="0 0 '+W.toFixed(1)+' '+H+'" aria-hidden="true"><line x1="0" x2="'+W.toFixed(1)+'" y1="'+z+'" y2="'+z+'"/>'+s+'</svg>';
+}
+function cpdTvSeances(C,taux){
+  var S=tvSeances(C.tv.trades,taux);
+  return '<div class="cpd-tvss"><span class="cpd-lab">Séance par séance <em>'+S.length+' séance'+(S.length>1?'s':'')+' importée'+(S.length>1?'s':'')+'</em></span>'+S.map(function(s){
+    var cle=currentAccount+'|'+currentPhase+'|'+s.date, plie=tvPlis[cle]?'':' plie';
+    var l=s.trades.map(function(t){return {v:tvNet(t,taux)}}), g=l.filter(function(x){return x.v>0}).length, dt=new Date(s.date+'T00:00:00');
+    return '<div class="tv-seance cpd-tvs'+plie+'">'
+      +'<button type="button" class="tv-s-h" aria-expanded="'+(plie?'false':'true')+'" onclick="tvPlier(\''+s.date+'\')">'
+        +'<span class="tv-s-ch" aria-hidden="true"></span>'
+        +'<span class="cpd-tvs-d"><b>'+cptE(cpdMaj(dt.toLocaleDateString('fr-FR',{weekday:'long'})))+'</b><em>'+cptE(cptDate(s.date,true))+'</em></span>'
+        +cpdMiniCode(l)
+        +'<span class="cpd-tvs-n"><b>'+s.trades.length+' trade'+(s.trades.length>1?'s':'')+'</b><em>'+Math.round(g/s.trades.length*100)+' % gagnés · brut '+tvSigne(s.brut)+' · frais −'+tvUsd(s.frais)+'</em></span>'
+        +'<span class="tv-s-p '+(s.net>0?'hausse':s.net<0?'baisse':'')+'">'+tvSigne(s.net)+'</span>'
+      +'</button>'+tvTable(s.trades,taux)+'</div>';
+  }).join('')+'</div>';
+}
+(function(){
+  var o={b:window.tvBandeau,c:window.tvCadrans,g:window.tvGrille,k:window.tvCourbe,s:window.tvSeancesHTML};
+  var env=function(nom,f){var orig=o[nom];return function(){if(!cptV2()||typeof orig!=='function')return orig&&orig.apply(this,arguments);try{return f.apply(this,arguments)}catch(e){console.warn('carnet',e);return orig.apply(this,arguments)}}};
+  if(o.b)window.tvBandeau=env('b',cpdTvNet);
+  if(o.c)window.tvCadrans=env('c',cpdTvCadrans);
+  if(o.g)window.tvGrille=env('g',cpdTvGrille);
+  if(o.k)window.tvCourbe=env('k',cpdTvCourbe);
+  if(o.s)window.tvSeancesHTML=env('s',cpdTvSeances);
+})();
+// L'en-tête du carnet : le titre, la phrase, les boutons (importer, réappliquer, vider) en icônes.
+function cpdTvTete(){
+  var s=document.getElementById('tv-sec');if(!s)return;
+  var hd=s.querySelector('.tv-hd');if(!hd)return;
+  if(!s.querySelector(':scope>.cpd-dec'))s.insertAdjacentHTML('afterbegin','<span class="cpd-dec" aria-hidden="true"><i class="mot">Carnet</i><i class="sol"></i><i class="halo"></i></span>');
+  s.classList.add('cpd','cpd-tv');s.setAttribute('data-casse','non');
+  var h4=hd.querySelector('h4'), p=hd.querySelector('p');
+  if(h4&&!hd.querySelector('.cpd-h-i')){h4.insertAdjacentHTML('beforebegin','<span class="cpd-h-i" aria-hidden="true">'+cptIco('carnet')+'</span>');}
+  if(h4)h4.textContent='Le carnet de trades';
+  var d=getUserData(), a=d&&currentAccount&&d.accounts[currentAccount], pd=a&&a[currentPhase], T=pd&&pd.tv&&pd.tv.trades||[];
+  if(p){var jours={};T.forEach(function(t){jours[t.date]=1});var nj=Object.keys(jours).length;
+    p.textContent=T.length?'Relevé Tradovate · '+T.length+' trade'+(T.length>1?'s':'')+' sur '+nj+' séance'+(nj>1?'s':'')+' : le net après frais, et ce que les chiffres disent de ta façon de trader.'
+      :'Importe tes relevés Tradovate : le net après frais de chaque trade, et ce que les chiffres disent de ta façon de trader.'}
+  var act=document.getElementById('tv-act');
+  if(act)act.querySelectorAll('.tv-b').forEach(function(b){
+    if(b.dataset.cpd)return;b.dataset.cpd='1';
+    var t=b.textContent, ic=/Importer/.test(t)?'importer':/Réappliquer/.test(t)?'refaire':/Vider/.test(t)?'vider':'';
+    if(ic)b.innerHTML=cptIco(ic)+'<span>'+cptE(t.replace(/^[^A-Za-zÀ-ÿ]+/,''))+'</span>';
+  });
+}
+(function(){
+  var oR=window.tvRendre;
+  if(typeof oR==='function')window.tvRendre=function(){var r=oR.apply(this,arguments);try{if(cptV2())cpdTvTete()}catch(e){console.warn('carnet',e)}return r};
+})();
+
+/* ══ 5. Le journal des séances ══
+   Une séance repliée se lit d'un coup d'œil, comme une ligne d'un journal de bord : son rang sur le fil,
+   le jour, l'état, ce qu'elle porte (horaires, vidéo, capture, notes, payout, équation), sa note sur 10
+   en crans, le code-barres de ses trades, son P&L et le cumul après elle. */
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],po:['usd',''],eq:['losange','Équation du risque']};
+function cpdResume(d,i){
+  var data=getUserData(), pd=data.accounts[currentAccount][currentPhase], st=d.status||(d.validated?'validated':''), pl=parseFloat(d.pl)||0;
+  if(!CPD.tvj||CPD.tvj.cle!==currentAccount+'|'+currentPhase){var E0={pd:pd,a:data.accounts[currentAccount]};CPD.tvj={cle:currentAccount+'|'+currentPhase,o:cpdTvParJour(E0)}}
+  var cum=0,mx=1;(pd.days||[]).forEach(function(j,k){var v=parseFloat(j.pl)||0;if(k<=i)cum+=v;mx=Math.max(mx,Math.abs(v))});
+  var m=[];
+  if(lienOK(d.video))m.push(['vid','Séance filmée']);
+  if(plagesMinutes(d))m.push(['hr',plagesTotalTxt(d)+' au clavier']);
+  if(d.shot)m.push(['shot','Capture du graphique']);
+  if(d.notes)m.push(['note','Notes de session']);
+  if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
+  if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
+  var marques=m.map(function(x){return '<i class="dm '+x[0]+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+cptIco(CPD_MARQUES[x[0]][0])+'</i>'}).join('');
+  var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
+  var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
+  var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi';
+  var crans='';for(var k=1;k<=10;k++)crans+='<i'+(k<=sc?' class="on"':'')+'></i>';
+  var pls=plagesDe(d);
+  return '<div class="dc-sum cpd-ds" onclick="jourBascule('+i+')" style="--dp:0%">'
+    +'<i class="cpt-dc-mag '+cpdTon(pl)+'" aria-hidden="true" style="--mag:'+(Math.abs(pl)/mx*100).toFixed(1)+'%"></i>'
+    +'<span class="cpd-ds-nd '+cpdTon(pl)+'" aria-hidden="true"><i></i></span>'
+    +'<span class="dc-n">S'+(i+1)+'</span>'
+    +'<span class="cpd-ds-d">'+(dt?'<b>'+cptE(cpdMaj(dt.toLocaleDateString('fr-FR',{weekday:'long'})))+'</b><small>'+cptE(dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</small>':'<b class="vide">Date à renseigner</b>')+'</span>'
+    +'<span class="cpd-ds-st '+et[0]+'">'+et[1]+'</span>'
+    +'<span class="cpd-ds-mid">'
+      +(pls.length?'<span class="dc-sess">'+cptIco('horloge')+cptE(pls.map(plageTxt).join(' · '))+'</span>':'')
+      +(tj?'<span class="cpd-ds-tv" data-tip="'+cptE(tj.n+' trade'+(tj.n>1?'s':'')+' · '+Math.round(tj.g/tj.n*100)+' % gagnés')+'">'+cpdMiniCode(tj.l,28)+'<small>'+tj.n+' trade'+(tj.n>1?'s':'')+'</small></span>':'')
+      +'<span class="dc-marks">'+marques+'</span>'
+    +'</span>'
+    +(sc?'<span class="dc-sc cpd-sc s'+scc+'" data-tip="Note de la séance : '+sc+'/10"><span class="cpd-sc-c" aria-hidden="true">'+crans+'</span><b>'+sc+'</b><small>/10</small></span>':'<span class="cpd-sc vide" aria-hidden="true"></span>')
+    +'<span class="cpd-ds-r"><b class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?cptS(pl):'—')+'</b><small>cumul '+cptS(cum)+'</small></span>'
+    +'<span class="dc-ch" aria-hidden="true"></span>'
+    +'</div>';
+}
+(function(){
+  var oJ=window.jourResume, oD=window.renderDays;
+  if(typeof oJ==='function')window.jourResume=function(d,i){if(!cptV2())return oJ.apply(this,arguments);try{return cpdResume(d,i)}catch(e){console.warn('séance',e);return oJ.apply(this,arguments)}};
+  // Le carnet par jour se relit à chaque rendu des séances (un import vient de l'enrichir).
+  if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
+})();
+// Les plaques d'une séance dépliée : chaque champ dans sa plaque, à son icône.
+var CPD_CHAMPS=[[/^P&L/,'usd'],[/Plages/,'horloge'],[/Note de session/,'regle'],[/Vidéo/,'play'],[/Capture/,'image'],[/Notes de session/,'crayon']];
+function cpdSeancesHabiller(){
+  document.querySelectorAll('#modal-days .day-card').forEach(function(c){
+    c.querySelectorAll('.day-field-label').forEach(function(l){
+      if(l.querySelector('.cpd-fi'))return;
+      var t=l.textContent.trim(), ic=null;CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];return true}return false});
+      if(ic)l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(ic)+'</span>');
+    });
+    c.querySelectorAll('.day-st-btn').forEach(function(b){
+      if(b.dataset.cpd)return;b.dataset.cpd='1';
+      var t=b.classList.contains('ok')?'Positive':b.classList.contains('fail')?'Négative':'Breakeven';
+      b.innerHTML='<i aria-hidden="true"></i>'+t;b.removeAttribute('title');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
+    });
+    c.querySelectorAll('[title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
+  });
+}
+
+/* ══ 6. Les réglages du compte : une icône par plaque ══ */
+function cpdReglagesHabiller(b){
+  var ic=[['#modal-target','cible'],['#modal-buffer','coffre'],['#modal-displayname','etiq'],['#modal-propfirm','firme']];
+  ic.forEach(function(x){
+    var inp=b.querySelector(x[0]), t=inp&&inp.closest('.target-config');if(!t||t.querySelector('.cpd-fi'))return;
+    var l=t.querySelector('.target-config-label');if(l)l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(x[1])+'</span>');
+  });
+}
+
+/* ══ Le rendu d'ensemble, appelé par la fiche (cptFicheRendre) ══ */
+function cpdRendre(E){
+  var b=cpdCorps();if(!b)return;
+  if(!cptV2()){cpdRestaurer();return}
+  b.classList.add('cpd-on');
+  b.classList.remove('t-pos','t-neg','t-li','t-nul','t-off');b.classList.add(E.ton);
+  try{cpdNavRendre(b,E)}catch(e){console.warn('sommaire',e)}
+  try{cpdCourbeRendre(b,E)}catch(e){console.warn('courbe',e)}
+  var cal=document.getElementById('cpt-fcal');
+  cpdOrdonner(b,E);
+  try{cpdReglagesHabiller(b);cpdTvTete()}catch(e){console.warn('fiche',e)}
+  // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
+  var sm=b.querySelector(':scope>.modal-summary');
+  if(sm){sm.classList.add('cpd-som');sm.style.setProperty('--p',(E.st==='passed'?100:E.pct).toFixed(1)+'%');sm.classList.toggle('neg',E.total<0)}
+  requestAnimationFrame(cpdNavSuivre);
+}
+
+/* ══ 7. Le prochain payout (financé) : un pupitre, plus une liste plate ══
+   Choix de l'utilisateur (« trop plat et fade ») : le reste en grand au cœur d'un cadran de crans qui
+   s'allument, puis quatre instruments dessinés — la progression en barre, les séances qu'il faut à ton
+   rythme en pastilles, la date en petite page de calendrier, ton rythme en barres des dernières séances.
+   Les chiffres sont ceux d'avant (jaugeHTML) : même moyenne, même date en jours ouvrés. */
+function cpdJaugeHTML(nom,ph,cible,total){
+  var d=getUserData()||{}, a=(d.accounts||{})[nom];
+  if(ph!=='funded'||!a||(a.state||'active')!=='active'||!(cible>0))return '';
+  var pd=a.funded||{}, reste=Math.max(0,cible-total), pct=Math.max(0,Math.min(100,total/cible*100));
+  var jr=(pd.days||[]).map(function(x){return Number(x.pl)||0}).filter(function(v){return v});
+  var tous=[];Object.values(d.accounts).forEach(function(x){((x.funded&&x.funded.days)||[]).forEach(function(j){var v=Number(j.pl)||0;if(v)tous.push(v)})});
+  var base=jr.length>=3?jr:tous, moy=base.length?base.reduce(function(s,v){return s+v},0)/base.length:0, best=base.length?Math.max.apply(null,base):0;
+  var seances=reste<=0?0:(moy>0?Math.ceil(reste/moy):null), portee=reste>0&&best>=reste;
+  var dIso=seances==null?null:(seances===0?(typeof todayISO==='function'?todayISO():cpdIso(new Date())):jaugeJoursOuvres(seances));
+  if(dIso instanceof Date)dIso=cpdIso(dIso);
+  var date=dIso?new Date(String(dIso).slice(0,10)+'T00:00:00'):null;
+  var C=a.funded?fundedCycle(a,pd,null):null, n=C?C.n:1;
+  // le cadran : 60 crans, la tête qui respire
+  var N=60, R0=110, s='';
+  for(var i=0;i<N;i++){var an=(-90+i*360/N)*Math.PI/180, on=i<Math.round(pct/100*N), lg=i%5===0?14:9;
+    s+='<line class="cr'+(on?' on':'')+'" style="--i:'+i+'" x1="'+(R0+(R0-6-lg)*Math.cos(an)).toFixed(2)+'" y1="'+(R0+(R0-6-lg)*Math.sin(an)).toFixed(2)+'" x2="'+(R0+(R0-6)*Math.cos(an)).toFixed(2)+'" y2="'+(R0+(R0-6)*Math.sin(an)).toFixed(2)+'"/>'}
+  var at=(-90+pct*3.6)*Math.PI/180, hx=R0+(R0-30)*Math.cos(at), hy=R0+(R0-30)*Math.sin(at), Cc=2*Math.PI*(R0-30);
+  var cad='<svg class="cpd-jg-cad" viewBox="0 0 220 220" aria-hidden="true">'+s
+    +'<circle class="an-f" cx="110" cy="110" r="'+(R0-30)+'"/><circle class="an-v" cx="110" cy="110" r="'+(R0-30)+'" transform="rotate(-90 110 110)" style="stroke-dasharray:'+(Cc*pct/100).toFixed(1)+' '+Cc.toFixed(1)+'"/>'
+    +(pct>0&&pct<100?'<circle class="tete" cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="6"/>':'')+'</svg>';
+  // les séances à ton rythme, en pastilles
+  var pips='';
+  if(seances!=null&&seances>0&&seances<=24){for(var k=0;k<seances;k++)pips+='<i style="--k:'+k+'"></i>'}
+  var sea=seances==null?'<b>—</b><small>pas encore de rythme positif</small>':seances===0?'<b>0</b><small>c’est prêt</small>'
+    :'<b>'+seances+'</b><small>séance'+(seances>1?'s':'')+' à ton rythme</small>'+(pips?'<span class="cpd-jg-pips">'+pips+'</span>':'<span class="cpd-jg-bar"><i style="--w:100%"></i></span>');
+  // la date en petite page de calendrier
+  var page=date?'<span class="cpd-jg-page"><em>'+cptE(date.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</em><b>'+date.getDate()+'</b><small>'+cptE(date.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))+'</small></span>'
+    +'<span class="cpd-jg-dt"><b>'+(seances===0?'Aujourd’hui':cptE(fmtDay(dIso)))+'</b><small>'+(seances===0?'tu peux le demander':'en jours ouvrés, à ton rythme')+'</small></span>':'<span class="cpd-jg-dt"><b>—</b><small>il faut un rythme positif</small></span>';
+  // ton rythme : les dernières séances en barres, la moyenne en trait
+  var der=jr.slice(-12), mx=1;der.forEach(function(v){mx=Math.max(mx,Math.abs(v))});
+  var bars=der.map(function(v,k){return '<i class="'+cpdTon(v)+'" style="--h:'+Math.max(6,Math.abs(v)/mx*100).toFixed(0)+'%;--k:'+k+'"></i>'}).join('');
+  var moyH=moy>0?Math.min(100,moy/mx*100):0;
+  return '<section class="cpd cpd-jg'+(reste<=0?' pret':'')+(portee?' portee':'')+'" id="cpd-jauge" data-casse="non" data-carre>'
+    +'<span class="cpd-dec" aria-hidden="true"><i class="mot">Payout</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('usd')+'</span><span class="cpd-h-t"><b>Prochain payout</b><em>'+(C&&C.B>0&&C.etape==='buffer'?'Le buffer d’abord, puis le payout n°'+n:'Le payout n°'+n)+' · objectif '+cptM(cible)+' sur le gain encore dans le compte</em></span>'
+    +(reste<=0?'<span class="cpd-h-d"><span class="cpd-jg-ok">'+cptIco('ok')+'Payout disponible</span></span>':'')+'</header>'
+    +'<div class="cpd-jg-c">'
+      +'<div class="cpd-jg-g">'+cad+'<span class="cpd-jg-ce"><b data-v="'+Math.round(reste)+'">'+(reste<=0?'✓':cptM(reste))+'</b><em>'+(reste<=0?'payout atteint':'restant')+'</em><small>'+Math.round(pct)+' % fait</small></span></div>'
+      +'<div class="cpd-jg-ks">'
+        +'<div class="cpd-jg-k"><em>Progression</em><b>'+Math.round(pct)+' %</b><small>'+cptS(total)+' sur '+cptM(cible)+'</small><span class="cpd-jg-bar"><i style="--w:'+pct.toFixed(1)+'%"></i></span></div>'
+        +'<div class="cpd-jg-k"><em>Séances restantes</em>'+sea+'</div>'
+        +'<div class="cpd-jg-k date"><em>Date probable</em><div class="cpd-jg-dl">'+page+'</div></div>'
+        +'<div class="cpd-jg-k"><em>Ton rythme</em><b class="'+(moy>0?'hausse':moy<0?'baisse':'')+'">'+(moy?cptS(moy):'—')+'</b><small>par séance'+(jr.length>=3?' sur ce compte':' sur tes financés')+'</small>'
+          +(bars?'<span class="cpd-jg-ry">'+bars+(moyH?'<u style="--m:'+moyH.toFixed(0)+'%"></u>':'')+'</span>':'')+'</div>'
+      +'</div></div>'
+    +(portee?'<div class="cpd-jg-portee">'+cptIco('cible')+'<span>À portée d’une seule bonne séance : ta meilleure a fait <b>'+cptS(best)+'</b>.</span></div>':'')
+    +'</section>';
+}

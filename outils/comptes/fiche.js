@@ -119,7 +119,9 @@ function cptFicheRendre(pd,cible){
   cptFicheLier(h);
   try{cptResteViz(E)}catch(e){console.warn('reste',e)}
   try{cptCalRendre(E)}catch(e){console.warn('calendrier',e)}
-  try{ficheChart(pd,pd.days||[],cible)}catch(e){console.warn('ficheChart',e)}
+  // La suite de la fiche (detail.js) : sommaire, courbe du compte, ordre des sections.
+  if(typeof cpdRendre==='function'){try{cpdRendre(E)}catch(e){console.warn('fiche',e)}}
+  else try{ficheChart(pd,pd.days||[],cible)}catch(e){console.warn('ficheChart',e)}
   return true;
 }
 function cptFicheLier(h){
@@ -138,7 +140,7 @@ function cptFicheSuivre(){
   try{renderAccountLife(a,n)}catch(_){}
 }
 /* La matière des sections : titres à icône, libellés en français (une fois par ouverture). */
-var CPT_FIC_IC={'Progression des séances':'courbe','Paramètres du compte':'reglages','Séances':'liste'};
+var CPT_FIC_IC={'Progression des séances':'courbe','Paramètres du compte':'reglages','Réglages du compte':'reglages','Séances':'liste'};
 CPT_IC.reglages='<path d="M3 4.5h6.2M12.2 4.5H13M3 11.5h1.4M7.4 11.5H13"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="5.9" cy="11.5" r="1.5"/>';
 function cptFicheHabiller(){
   var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');if(!b)return;
@@ -174,7 +176,9 @@ function cptJaugeTitre(h){
     if(!cptV2())return oJ.apply(this,arguments);
     try{
       var a=(getUserData().accounts||{})[nom];
-      if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);return cptJaugeTitre(oJ.call(this,nom,ph,C.B+C.P,C.gain))}
+      if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);
+        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.B+C.P,C.gain);
+        return cptJaugeTitre(oJ.call(this,nom,ph,C.B+C.P,C.gain))}
     }catch(e){console.warn('jauge',e)}
     return cptJaugeTitre(oJ.apply(this,arguments));
   };
@@ -203,7 +207,7 @@ function cptRvCle(e){
 var CPT_RV=null;
 function cptFicheRv(){
   var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');if(!b)return;
-  var l=b.querySelectorAll(':scope>.chart-card,:scope>#cpt-fcal,:scope>.cfg-grid,#modal-remaining,#acc-dd>*,.acc-rules-section,#acc-jauge>.jg,#tv-sec,#modal-days>.day-card,#modal-days>.fc-vide,.modal-summary');
+  var l=b.querySelectorAll(':scope>#cpd-courbe,:scope>#cpt-fcal,:scope>.cfg-grid,#modal-remaining,#acc-dd>*,.acc-rules-section,#acc-jauge>.jg,#acc-jauge>.cpd,#tv-sec,#modal-days>.day-card,#modal-days>.fc-vide,.modal-summary');
   var calme=cptCalme()||!('IntersectionObserver' in window)||!cptV2();
   if(!CPT_RV&&!calme)CPT_RV=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;CPT_RV.unobserve(x.target);cptVoir(x.target)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
   var rang=0;
@@ -220,6 +224,8 @@ function cptFicheRv(){
 function cptVoir(e){
   CPT_FIC.vus[cptRvCle(e)]=1;
   e.classList.add('vu');
+  // Les plaques de detail.js : une fois l'arrivée jouée, un nouveau dessin (saisie, largeur) ne la rejoue pas.
+  if(e.classList.contains('cpd'))setTimeout(function(){e.classList.add('fini')},3400);
   e.querySelectorAll('.mr-val,.dd-v,#modal-total').forEach(function(x,i){cptCompterTexte(x,180+i*90)});
   // L'anneau du prochain payout se trace quand on le voit.
   e.querySelectorAll('.jg-v[data-off]').forEach(function(c){
@@ -273,6 +279,7 @@ function cptReglesHabiller(){
     var k=r.classList.contains('clip')?'couches':r.classList.contains('danger')?'bouclier':'regle';
     r.insertAdjacentHTML('afterbegin','<span class="cpt-rl-i" aria-hidden="true">'+cptIco(k)+'</span>');
     r.style.setProperty('--k',i);
+    var x=r.querySelector('.acc-rule-del[title]');if(x){x.setAttribute('data-tip','Supprimer la règle');x.setAttribute('aria-label','Supprimer la règle');x.removeAttribute('title')}
   });
 }
 /* Les séances : une barre de chaleur derrière chaque ligne, à la mesure de son P&L. */
@@ -303,62 +310,7 @@ function cptSeancesHabiller(){
   };
 })();
 
-/* ── Les séances au calendrier : une case par jour (lundi → dimanche), une colonne par semaine,
-   vert / rouge à la mesure du P&L du jour ; un clic ouvre la séance plus bas. ── */
-function cptCalHTML(E){
-  var par={};
-  E.days.forEach(function(d,i){
-    var k=String(d.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!cptFaite(d))return;
-    var o=par[k]||(par[k]={pl:0,i:i,n:0});o.pl+=parseFloat(d.pl)||0;o.n++;
-  });
-  var ks=Object.keys(par).sort();if(!ks.length)return '';
-  var auj=typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10);
-  var lundi=function(iso){var t=new Date(iso+'T00:00:00'), w=(t.getDay()+6)%7;t.setDate(t.getDate()-w);return t};
-  var iso=function(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
-  // La fenêtre finit à la dernière séance (aujourd'hui pour un compte en cours qui a tradé ces deux
-  // derniers mois) et remonte au plus 26 semaines (14 au téléphone).
-  var der=ks[ks.length-1], recent=E.st==='active'&&(cptJours(der,auj)||0)<=60;
-  var fin=recent&&auj>der?auj:der, d0=lundi(ks[0]), d1=lundi(fin);
-  var nbS=Math.round((d1-d0)/(7*864e5))+1, MAX=window.innerWidth<=640?14:26;
-  if(nbS>MAX){d0=new Date(d1);d0.setDate(d0.getDate()-7*(MAX-1));nbS=MAX}
-  var tv=0,tr=0;ks.forEach(function(k){if(par[k].pl>0)tv++;else if(par[k].pl<0)tr++});
-  var mx=1;ks.forEach(function(k){mx=Math.max(mx,Math.abs(par[k].pl))});
-  var cols='', mois='', avant='', verts=0, rouges=0, vus=0;
-  for(var w=0;w<nbS;w++){
-    var t=new Date(d0);t.setDate(t.getDate()+7*w);
-    var m=t.toLocaleDateString('fr-FR',{month:'short'}).replace('.','');
-    mois+='<i style="--c:'+(w+1)+'">'+(m!==avant?cptE(m):'')+'</i>';avant=m;
-    var cases='';
-    for(var j=0;j<7;j++){
-      var u=new Date(t);u.setDate(u.getDate()+j);var k=iso(u), o=par[k];
-      var date=u.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
-      if(o){
-        vus++;if(o.pl>0)verts++;else if(o.pl<0)rouges++;
-        var tip='Séance '+(o.i+1)+' · '+date+' · '+cptS(o.pl)+(o.n>1?' ('+o.n+' séances)':'');
-        cases+='<button type="button" class="'+(o.pl>0?'g':o.pl<0?'p':'z')+(k===auj?' auj':'')+'" style="--i:'+(.3+.7*Math.abs(o.pl)/mx).toFixed(2)+';--d:'+(w+j)+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="cptAllerSeance('+o.i+')"></button>';
-      }else cases+='<i class="'+(k>auj?'futur':'')+(k===auj?' auj':'')+'" style="--d:'+(w+j)+'"></i>';
-    }
-    cols+='<span class="cpt-cal-s">'+cases+'</span>';
-  }
-  // Par jour de la semaine : ce que chaque jour a rapporté (le meilleur en vert plein).
-  var sem=[0,1,2,3,4,5,6].map(function(){return {n:0,s:0}});
-  ks.forEach(function(k){var w=(new Date(k+'T00:00:00').getDay()+6)%7;sem[w].n++;sem[w].s+=par[k].pl});
-  var mxs=1, top=-1, topS=-Infinity;sem.forEach(function(x,i){mxs=Math.max(mxs,Math.abs(x.s));if(x.n&&x.s>topS){topS=x.s;top=i}});
-  var NOMS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
-  var jours=sem.map(function(x,i){
-    if(i>=5&&!x.n)return '';
-    return '<div class="cpt-cj'+(x.n?'':' vide')+(i===top&&topS>0?' top':'')+'" style="--k:'+i+'"><span>'+NOMS[i]+'</span>'
-      +'<i class="cpt-cj-b"><i class="'+(x.s>0?'g':x.s<0?'p':'z')+'" style="--w:'+(x.n?Math.max(4,Math.abs(x.s)/mxs*100):0).toFixed(1)+'%"></i></i>'
-      +'<b class="'+(x.s>0?'hausse':x.s<0?'baisse':'')+'">'+(x.n?cptS(x.s):'—')+'</b><em>'+(x.n?x.n+' séance'+(x.n>1?'s':''):'')+'</em></div>';
-  }).join('');
-  var cs=nbS<=8?22:nbS<=14?18:16;
-  return '<div class="cpt-cal-h"><span class="cpt-fh-lab">Les séances au calendrier</span>'
-      +'<em>'+ks.length+' jour'+(ks.length>1?'s':'')+' tradé'+(ks.length>1?'s':'')+' · <b class="hausse">'+tv+' vert'+(tv>1?'s':'')+'</b> · <b class="baisse">'+tr+' rouge'+(tr>1?'s':'')+'</b>'
-      +(vus<ks.length?' · les '+nbS+' dernières semaines':'')+'</em></div>'
-    +'<div class="cpt-fcal-in"><div class="cpt-cal" style="--n:'+nbS+';--cs:'+cs+'px"><span class="cpt-cal-j" aria-hidden="true"><i>L</i><i></i><i>M</i><i></i><i>V</i><i></i><i>D</i></span>'
-      +'<span class="cpt-cal-c"><span class="cpt-cal-m" aria-hidden="true">'+mois+'</span><span class="cpt-cal-g">'+cols+'</span></span></div>'
-      +'<div class="cpt-cjs"><span class="cpt-fh-lab">Par jour de la semaine</span>'+jours+'</div></div>';
-}
+/* ── Les séances au calendrier (dessin : cpdCalHTML de detail.js, mois par mois) ── */
 function cptAllerSeance(i){
   var c=document.getElementById('dc-'+i);if(!c)return;
   if(!c.classList.contains('open')&&typeof jourBascule==='function')jourBascule(i);
@@ -369,10 +321,10 @@ function cptAllerSeance(i){
 function cptCalRendre(E){
   var cc=document.querySelector('#modal-hero')&&document.querySelector('#modal-hero').closest('.modal-body');
   if(!cc)return;
-  var ch=cc.querySelector(':scope>.chart-card');if(!ch)return;
   var h=document.getElementById('cpt-fcal');
-  if(!h){h=document.createElement('div');h.id='cpt-fcal';h.className='cpt-fcal';h.setAttribute('data-casse','non');ch.parentNode.insertBefore(h,ch.nextSibling)}
-  var html=cptCalHTML(E);
+  if(!h){h=document.createElement('section');h.id='cpt-fcal';h.className='cpd cpd-cal';h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
+    var av=document.getElementById('cpd-courbe')||cc.querySelector(':scope>.chart-card');if(!av)return;av.parentNode.insertBefore(h,av.nextSibling)}
+  var html=cpdCalHTML(E,h.clientWidth||cc.clientWidth||1000);
   h.style.display=html?'':'none';
   if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html}
 }
