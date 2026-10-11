@@ -60909,7 +60909,9 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
   // Les îlots de chaque secteur, la place, la promenade.
   var dalleSect=function(r0,r1,a,yy,surCote){
     // (assez de points pour suivre la côte : en quatre morceaux, la promenade laissait voir la terre le long du parapet)
-    var rn=surCote?mdRayonCote(il,a+dA/2):r1, d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/Math.max(r1,ha))), n=Math.max(4,Math.ceil(dA*rn/(surCote?1.5:3))), ext=[], int=[];
+    // (côté mer, l'avenue se découpe au rayon de la côte : avec r1 = 0, l'arc extérieur partait à un quart de tour et
+    // tordait les dalles de la promenade — la moitié regardait vers le bas et le quai paraissait noir en plein soleil)
+    var rn=surCote?mdRayonCote(il,a+dA/2):r1, d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/Math.max(rn,ha))), n=Math.max(4,Math.ceil(dA*rn/(surCote?1.5:3))), ext=[], int=[];
     for(var k=0;k<=n;k++){var f=k/n, ae=a+d1+(dA-2*d1)*f, ai=a+d0+(dA-2*d0)*f, re=surCote?mdRayonCote(il,ae)-.3:r1;
       ext.push({x:Math.cos(ae)*re,z:Math.sin(ae)*re});int.push({x:Math.cos(ai)*r0,z:Math.sin(ai)*r0})}
     Gt.dalleArc(ext,int,U.placeH-.3,yy);
