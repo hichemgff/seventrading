@@ -25,13 +25,15 @@ css = css + (TR / 'trading.css').read_text(encoding='utf-8')
 js = js + (TR / 'trading.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
-# Communauté : Comparer les séances et le Classement (outils/communaute/comparer.*). Le CSS va juste
-# avant responsive.css (donc avant or-verre / or-rare), le JS après le Mode Trading et l'Équation.
-CMP = ICI.parent / 'communaute'
+# La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
+# Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
+# avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.
+CM = ICI.parent / 'communaute'
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
-_k = css.index(_resp)
-css = css[:_k] + (CMP / 'comparer.css').read_text(encoding='utf-8') + css[_k:]
-js = js + (CMP / 'comparer.js').read_text(encoding='utf-8')
+assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
+css = css.replace(_resp, _cm_css + _resp, 1)
+js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
