@@ -71,7 +71,8 @@
   function cartes(){
     if(!v2())return;
     var d=D();
-    document.querySelectorAll('.account-card[data-name]').forEach(function(c){
+    // Les cartes du module des comptes (outils/comptes/) ont déjà leur logo et leur cadran.
+    document.querySelectorAll('.account-card[data-name]:not(.cpt-c)').forEach(function(c){
       var a=(d.accounts||{})[c.dataset.name];if(!a)return;
       var sub=c.querySelector('.acc-header > div > div:nth-child(2)');
       if(sub&&!sub.querySelector('.v7-firme'))sub.insertAdjacentHTML('afterbegin',pastille(a.propFirm));
@@ -89,11 +90,13 @@
 
   /* ══ 2. La liste des comptes ══ */
   var vue=LS.get('v7Vue','cartes'), tri={col:LS.get('v7TriC',''),dir:+LS.get('v7TriD','1')||1};
-  window.v7Vue=function(v){vue=v==='liste'?'liste':'cartes';LS.set('v7Vue',vue);liste()};
+  window.v7Vue=function(v){if(typeof cptPrend==='function'&&cptPrend())return cptVue(v);vue=v==='liste'?'liste':'cartes';LS.set('v7Vue',vue);liste()};
   window.v7Tri=function(col){if(tri.col===col)tri.dir=-tri.dir;else{tri.col=col;tri.dir=col==='nom'||col==='firme'?1:-1}LS.set('v7TriC',tri.col);LS.set('v7TriD',tri.dir);liste()};
   function liste(){
     var vd=document.getElementById('view-dashboard'), bar=document.getElementById('acc-bar'), grid=document.getElementById('accounts-grid');
     if(!vd||!bar||!grid)return;
+    // Le module des comptes (outils/comptes/) a sa propre liste et sa propre barre.
+    if(typeof cptPrend==='function'&&cptPrend()){vd.classList.remove('v7-liste-on');var h0=document.getElementById('v7-liste');if(h0)h0.innerHTML='';var s0=bar.querySelector('.v7-vue');if(s0)s0.remove();return}
     var on=v2()&&vue==='liste';
     vd.classList.toggle('v7-liste-on',on);
     var seg=bar.querySelector('.v7-vue');
