@@ -9,20 +9,20 @@ L('avant :',await p.evaluate(()=>JSON.stringify({pub:Object.keys(__db['public/mo
 // 1. Je passe en privé
 await p.evaluate(()=>{sfProfil(sfMoi())});await p.waitForTimeout(1200);
 await p.evaluate(()=>spEditer());await p.waitForTimeout(300);
-await p.click('.sp-e-prive');await p.click('.sp-e-pied .sf-btn.dore');await p.waitForTimeout(1200);
+await p.click('label.cm-sw:has(#sp-prive)');await p.click('.cm-sheet-pied .cm-dore');await p.waitForTimeout(1200);
 L('après :',await p.evaluate(()=>JSON.stringify({prive:getUserData().social.prive,pub:__db['public/moi'],partage:__db['partage/moi']})));
-L('rappel profil :',await p.evaluate(()=>(document.querySelector('.sv-li-prive')||{}).innerText));
+L('rappel profil :',await p.evaluate(()=>(document.querySelector('.cm-pf-li.prive')||{}).innerText));
 await p.screenshot({path:S+'shots/prive_moi.png'});
 await p.evaluate(()=>socOnglet('fil'));await p.waitForTimeout(900);
-L('rappel compositeur :',await p.evaluate(()=>(document.querySelector('.sf-new-prive')||{}).innerText));
+L('rappel compositeur :',await p.evaluate(()=>(document.querySelector('.cm-compo-prive')||{}).innerText));
 // 2. Ce que voient les autres d'un trader privé (SniperNQ)
 await p.evaluate(()=>{__db['public/u3']={pseudo:'SniperNQ',visible:false,prive:true,stats:{pay:0,jours:{}},maj:Date.now()};soc.posts=null;soc.public=null;soc.partage=null;renderCommu()});
 await p.waitForTimeout(2000);
-L('fil sans SniperNQ :',await p.evaluate(()=>[...document.querySelectorAll('.sf-post .sf-who b')].map(b=>b.innerText).join(', ')),
-  '| stories :',await p.evaluate(()=>[...document.querySelectorAll('.sf-story b')].map(b=>b.innerText).join(', ')),
-  '| rail :',await p.evaluate(()=>[...document.querySelectorAll('.sf-rail .sf-ligne b')].map(b=>b.innerText).join(', ')));
+L('fil sans SniperNQ :',await p.evaluate(()=>[...document.querySelectorAll('.cm-post .cm-qui .cm-nom')].map(b=>b.innerText).join(', ')),
+  '| stories :',await p.evaluate(()=>[...document.querySelectorAll('.cm-story b')].map(b=>b.innerText).join(', ')),
+  '| rail :',await p.evaluate(()=>[...document.querySelectorAll('.cm-fil-rail .cm-ligne .cm-nom')].map(b=>b.innerText).join(', ')));
 await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(1200);
-L('profil privé vu :',await p.evaluate(()=>document.querySelector('.sv-prive').innerText.replace(/\n+/g,' | ')+' · stats visibles='+!!document.querySelector('.sv-4s')));
+L('profil privé vu :',await p.evaluate(()=>document.querySelector('.cm-pf-prive').innerText.replace(/\n+/g,' | ')+' · stats visibles='+!!document.querySelector('.cm-pf-4s')));
 await p.screenshot({path:S+'shots/prive_autre.png'});
 // 3. Le compte de Hichem passe en privé tout seul ; celui de l'autre admin, non
 await p.evaluate(async()=>{currentUser.email='eyniss.bouzned@gmail.com';delete getUserData().social.prive;await socPublier()});

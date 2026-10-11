@@ -235,23 +235,103 @@ match /prive/{uid} {
 ## La Communauté (dans `index.html`, hors couche v2)
 
 - `soc*` : socle (publication `socPublier`, classement, Comparer les séances, replay `rp*`).
-  **Comparer** montre les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) avec les
-  mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ;
-  le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi
-  (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat
-  deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies,
-  l'ancien tracé entrées/sorties revient (`.sc-repli`). Test : `sccmp.mjs`.
-- **Profil privé et bandeau** : un profil privé sort du classement et de « Comparer » (réglage
-  « Profil privé » de `spEditer`). Le bandeau du Classement / Comparer (`socProfilHTML`) le dit
-  (`.soc-prive-b`, cases en retrait) avec « Passer en public » (`socPasserPublic`, `jdConfirmer`).
-  Les séances partagées (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus
-  anciens partent (Firestore refuse un document de plus de 1 Mo). Test : `socprive.mjs` (et 390 844).
-- `sf*` : **Le Fil** — stories, compositeur avec séance jointe, posts façon
-  Strava, respects (double-tap), commentaires, abonnements, recherche de traders
-  (`sfChercher`), profils privés (`sfPrive`, `sfDemandes`, `sfRepondre`).
-- `sp*` / `sv*` : **page profil** façon Strava (`spPageHTML`, mosaïque,
-  blason, 4 dernières semaines, histogramme, trophées, comparaison côte à côte,
-  édition `spEditer` avec la section Confidentialité).
+  **Comparer les séances** et le **Classement** vivent dans un module à part : `outils/communaute/comparer.js`
+  et `comparer.css` (préfixe `cc-`, injectés par `python3 outils/comparateur/injecte.py` : CSS juste avant
+  `responsive.css`, JS après l'Équation). Il **redéfinit** `socComparerHTML`, `socClassementHTML`, `rpBarre`,
+  `rpMaj`, `wowCineOuvrir` / `wowCineFermer`, `scMonter`, `scMaj`, `scMonterTout`, `socMemeBougieHTML` et
+  `socConsensusHTML` (une déclaration plus tardive remplace celle d'`index.html` : modifier le module, pas ces
+  fonctions-là dans `index.html`). Comparer a pour identité le violet `#A852F1`. En tête, **un pupitre**
+  (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … —, le numéro du jour géant en
+  contour, sol et halo) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une puce par jour
+  (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à
+  deux traders en violet, interrupteur « Seulement les jours communs » (`CC.communs`), flèches ‹ › et
+  défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader**
+  du jour (`.cc-tr`, toi d'abord puis par pseudo) : avatar (`sfAvatar`) cerclé de **sa couleur**, pseudo,
+  comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de
+  ses trades sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de
+  conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié
+  (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule maison **Regroupé / Par compte**
+  (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un
+  compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte
+  avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, bulle : les
+  comptes) dans la **liste des trades** sous le graphique (heure de Paris ; survoler une ligne allume le
+  trade, `ccSurligne`) et en étiquette « ×N » sur les bougies (`ccCopiesPrimitive`) ; un seul graphique
+  (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme).
+  Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est
+  habillé (`rpBarre` : bouton violet, piste maison, heure de Paris `E.dec`, net à l'instant, **vitesse en
+  pastilles** ×1 ×2 ×5 `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` (avatar,
+  net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ;
+  ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par
+  jour, stable d'un jour à l'autre. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et
+  le consensus (verdict, barre longs / shorts, 8 niveaux puis la suite) partent des trades regroupés.
+  Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le
+  graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ; le rejeu (`rpEtat`) n'affiche
+  que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ;
+  cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq →
+  MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`).
+  Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740).
+- **Le Classement** (même module, `socClassementHTML`, identité lavande `#C2B5FD`) : un pupitre (titre
+  selon le critère, **« Ta place »** `ccClMoiHTML` — rang, « sur N », un clic amène à ta ligne qui
+  s'allume `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée), la période
+  (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode`) et le critère en pastilles :
+  **Payouts** (au nombre de payouts, à égalité au montant — jamais affiché —, puis aux jours verts) ou
+  **Jours verts** (`CC.critere`). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un
+  des rares ors permis —, marches de verre), puis la suite (`.cc-cl-l` : rang, avatar, valeur, jours
+  verts, **bande des jours** vert / rouge / vide avec un point blanc les jours de payout, série verte)
+  et les non classés de la période. **Aucun montant** : couleurs et nombres seulement ; profils privés
+  et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil. Test : `sccl.mjs`.
+- **Le module de la Communauté** (`outils/communaute/` : `socle.css`, `fil.css`, `fil.js`, refonte demandée par
+  l'utilisateur : « un truc exceptionnel », au langage de Minotor) — injecté par `python3 outils/comparateur/injecte.py`
+  (styles avant `responsive.css`, code après l'équation). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
+  nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
+  par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
+  `#cm` (`data-casse="non"`) ; `--ct` et `data-onglet` = la rubrique ouverte.
+- **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas) : « En direct », date et
+  heure de lecture, la phrase du jour (`cmSeuilPhrase`), le jour de la semaine géant en contour, la recherche de traders
+  (`#sf-q`, `sfChercher`, liste `.cm-res` : flèches, Entrée, Échap), **quatre instruments sans aucun montant**
+  (`cmPouls` → `cmSeuilInstrHTML` : ont tradé aujourd'hui, pile d'avatars cerclés vert / rouge ; le moral du jour, barre
+  pleine vert / rouge ; posts du jour dont séances ; payouts de la semaine, en nombre — un profil privé n'y est jamais
+  compté ni montré), puis **les rubriques** en rail à pastille glissante (`#cm-tabs`, `cmTabsMaj`, `cmPil` ; flèches,
+  Début, Fin), chacune à sa couleur d'identité (`CM_TON` : Le Fil azur `#4D9DFF`, Mon profil magenta `#F26BC9`,
+  Classement lavande `#C2B5FD`, Comparer violet `#A852F1` ; pastille des demandes d'abonnement sur Mon profil), et **le
+  pouls** (`#cm-pouls` : un événement des 7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post —,
+  pause au survol, clic = le profil, la story ou le post). Au téléphone : rubriques sous le titre, instruments et pouls
+  sur le Fil seulement, heure de l'événement sous sa phrase.
+- **Ta présence** (`#soc-profil`, `socProfilHTML`, sur Classement et Comparer, à la couleur de la rubrique) : **repliée en une
+  ligne de résumé** dès que le pseudo est choisi (pseudo, Classement, Comparer, story en pastilles ; « Régler » la déplie, «
+  Replier » / « Enregistrer » la replie, `cmPresBascule`, `CM.presOuv`) ; dépliée : pseudo,
+  interrupteurs maison `#soc-visible` / `#soc-cmp`, « Ma story » en trois choix (`#soc-story`, champ caché), Enregistrer ;
+  redessinée seulement si ses réglages changent (`dataset.sig`). Profil privé : bandeau `.soc-prive-b` et « Passer en
+  public » (`socPasserPublic`, `jdConfirmer`) ; il sort du classement et de « Comparer ». Les séances partagées
+  (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus anciens partent (Firestore refuse un document
+  de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
+- **Le Fil** (`sf*`, `sfRendre` → `.cm-fil`, azur ; rail à droite dès 870 px de conteneur) : stories (anneau azur qui
+  tourne tant qu'elle n'est pas vue ; visionneuse `#sf-story.cm-sv` : barres, clavier, net seulement si le trader l'a
+  choisi), compositeur `.cm-compo` (compteur, ⌘ / Ctrl + Entrée, séance jointe en aperçu, graphique, « Publier » en verre
+  doré ; sans pseudo, une invitation), filtres Pour toi / Abonnements / Enregistrés / Mes posts et `#tag`, nouveaux posts
+  `#sf-neuf`, posts `article.cm-post#sf-p-<pid>` (série, Suivre, menu maison `cmMenu` : partager, signaler, supprimer ;
+  « Lire la suite » ; séance jointe `.cm-act` : net publié, trades, réussite, durée, courbe pleine vert / rouge, records ;
+  respect au double-tap avec éclat azur, commentaires, enregistrer). Apparition au défilement (`sfAnimer` : le post dès
+  que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement
+  (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres, sans montant), Payouts du mois (lavande : le **nombre** de payouts du
+  mois, jamais le montant, comme le Classement), Traders à suivre. Le repli de `sfPublier` (republier sans le champ refusé) reste.
+- **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf`, magenta) : bandeau — **couverture** à la teinte choisie
+  (`CM_COUV`, 8 teintes) sur laquelle se posent ses séances publiées et ses graphiques (`svMosaiqueHTML`), blason
+  (`svBouclier`, anneau azur s'il a une story), « Trader vérifié », privé, ville, « Trade depuis », bio, tags, Suivre /
+  Modifier le profil, partager ; posts, abonnés, abonnements, respects ; **4 dernières semaines** en pastilles vert / rouge.
+  Onglets Aperçu, Trophées n/10, Abonnements, Records, Posts. Aperçu : trophées, exploits, cette semaine (barres, ses
+  graphiques), l'année de trading (séances / jours verts / payouts, par semaine ou par mois), activités façon Strava
+  (séance publiée : net, trades, réussite, durée, records s'il y en a, courbe) ; à droite ses prop firms et **Côte à
+  côte** (4 semaines, records, par année). Profil privé non suivi : `.cm-pf-verrou` (le nom, les nombres, « Demander à
+  suivre »). **Aucun montant** hors séance publiée (`data-montant="seance"`) : les payouts se comptent, jamais en dollars (Payouts du
+  mois, Records « Payouts encaissés »).
+- **Modifier le profil** (`spEditer`, feuille `#sf-prof .cm-sheet`, en bas d'écran au téléphone) : photo (le brouillon
+  survit au recadrage, `CM.brouillon`), ville, bio (160), style (8 tags), couverture, Confidentialité (`#sp-prive`,
+  `#sp-cmp`, story) ; Échap ou × avec des changements → `jdConfirmer` (« Abandonner » / « Continuer »).
+- Pièges : les classes courtes globales (`.or`, `.rouge`, `.pf`, `html.v2 .up`, `.pos` / `.neg`) — les modificateurs du
+  module s'appellent `cm-dore`, `cm-danger`, `cm-mg`, `hausse` / `baisse` ; les champs se surchargent par `#view-commu` /
+  `#sf-prof` ; le corps d'une feuille (`.cm-sheet-b`) garde ses blocs à leur hauteur (un interrupteur à hauteur minimale
+  s'y laisserait écraser) ; dans le profil, `data-carre` sur l'histogramme.
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
 
@@ -1469,12 +1549,13 @@ les environnements Claude Code web : `/opt/pw-browsers/chromium`).
 ```
 cd outils/tests && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 node geoo.mjs            # cartes 320×599
-node sfeed.mjs 1440 900  # le fil (et 390 844 pour mobile, « strict » pour des règles strictes)
-node svtest.mjs 1440 900 # la page profil
+node sfeed.mjs 1440 900  # le Fil : stories, compositeur, posts, respects, commentaires (et 390 844, « strict » pour des règles strictes)
+node svtest.mjs 1440 900 # la page profil : bandeau, 4 semaines, onglets, côte à côte (et 390 844)
 node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node socprive.mjs        # profil privé : bandeau du classement / Comparer, « Passer en public », taille du partage
+node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
@@ -1484,7 +1565,8 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
-node sccmp.mjs           # Communauté → Comparer : vraies bougies, rejeu, plein écran, contrat deviné (et 390 844)
+node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
+node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur

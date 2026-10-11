@@ -29,6 +29,15 @@ js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 MO = ICI.parent / 'monde'
 css = css + (MO / 'monde.css').read_text(encoding='utf-8')
 js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-auto.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js'))
+# La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
+# Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
+# avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.
+CM = ICI.parent / 'communaute'
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css'))
+_resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
+assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
+css = css.replace(_resp, _cm_css + _resp, 1)
+js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'

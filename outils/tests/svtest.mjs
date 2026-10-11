@@ -16,29 +16,29 @@ await p.evaluate(()=>{
 });
 await p.waitForTimeout(2800);
 const L=(...a)=>console.log(...a);
-L('en-tête :',await p.evaluate(()=>JSON.stringify({nom:document.querySelector('.sv-id h2').innerText,lignes:[...document.querySelectorAll('.sv-li')].map(x=>x.innerText),
-  mosaique:document.querySelectorAll('.sv-m').length+' tuiles dont '+document.querySelectorAll('.sv-m:not(.vide)').length+' pleines',
-  quatre:document.querySelector('.sv-4s b').innerText,pastilles:document.querySelectorAll('.sv-c4-l i.g,.sv-c4-l i.r').length,barres:[...document.querySelectorAll('.sv-bar')].map(b=>b.innerText.replace(/\n/g,' ')),
-  onglets:[...document.querySelectorAll('.sv-onglets button')].map(b=>b.innerText),aside:[...document.querySelectorAll('.sv-aside .sv-t')].map(b=>b.innerText),
-  trophees:document.querySelectorAll('.sv-tro>div').length,exploits:document.querySelectorAll('.sv-ex li').length,photos:document.querySelectorAll('.sv-photos button').length,
-  histo:document.querySelectorAll('.sv-h-b>div').length,activites:document.querySelectorAll('.sv-a').length,clubs:document.querySelectorAll('.sv-clubs span').length,
-  comptes:document.querySelectorAll('.sv-chaussures>div').length,cmp:document.querySelectorAll('.sv-cmp tbody tr').length,bouclierClip:getComputedStyle(document.querySelector('.sv-bouclier.xl')).clipPath})));
+L('en-tête :',await p.evaluate(()=>JSON.stringify({nom:document.querySelector('.cm-pf-qui h2').innerText,lignes:[...document.querySelectorAll('.cm-pf-li')].map(x=>x.innerText),
+  mosaique:document.querySelectorAll('.cm-pf-m').length+' tuiles dont '+document.querySelectorAll('.cm-pf-m:not(.vide)').length+' pleines',
+  quatre:document.querySelector('.cm-pf-4s-n b').innerText,pastilles:document.querySelectorAll('.cm-c4-l i.g,.cm-c4-l i.r').length,barres:[...document.querySelectorAll('.sv-bar,.cm-bar')].map(b=>b.innerText.replace(/\n/g,' ')),
+  onglets:[...document.querySelectorAll('.cm-pf-tabs button')].map(b=>b.innerText),aside:[...document.querySelectorAll('.cm-pf-aside .cm-h3')].map(b=>b.innerText),
+  trophees:document.querySelectorAll('.cm-tro>div').length,exploits:document.querySelectorAll('.cm-ex li').length,photos:document.querySelectorAll('.cm-photos button').length,
+  histo:document.querySelectorAll('.cm-histo-b>div').length,activites:document.querySelectorAll('.cm-pa').length,clubs:document.querySelectorAll('.cm-clubs>span').length,
+  comptes:document.querySelectorAll('.sv-chaussures>div,.cm-comptes>div').length,cmp:document.querySelectorAll('.cm-cmp tbody tr').length,bouclierClip:getComputedStyle(document.querySelector('.cm-bl.xl')).clipPath})));
 await p.screenshot({path:S+'shots/sv_'+W+'_1.png'});
 await p.evaluate(()=>window.scrollTo(0,820));await p.waitForTimeout(1200);await p.screenshot({path:S+'shots/sv_'+W+'_2.png'});
 await p.evaluate(()=>window.scrollTo(0,1600));await p.waitForTimeout(1500);await p.screenshot({path:S+'shots/sv_'+W+'_3.png'});
 await p.evaluate(()=>{sf.svMode='payouts';sf.svGran='mois';renderCommu()});await p.waitForTimeout(300);
-L('histo mensuel payouts :',await p.evaluate(()=>document.querySelectorAll('.sv-h-b>div').length+' barres, '+document.querySelectorAll('.sv-h-b i.payouts').length));
+L('histo mensuel payouts :',await p.evaluate(()=>document.querySelectorAll('.cm-histo-b>div').length+' barres, '+document.querySelectorAll('.cm-histo-b.payouts>div:not(.cm-histo-grille)>i').length));
 for(const t of ['trophees','abonnements','records','posts']){await p.evaluate(t=>{sf.svTab=t;renderCommu()},t);await p.waitForTimeout(400);
-  L('onglet',t,':',await p.evaluate(()=>document.querySelector('.sv-main').innerText.replace(/\s+/g,' ').slice(0,140)))}
+  L('onglet',t,':',await p.evaluate(()=>document.querySelector('.cm-pf-main').innerText.replace(/\s+/g,' ').slice(0,140)))}
 await p.evaluate(()=>{sf.svTab='abonnements';renderCommu()});await p.evaluate(()=>window.scrollTo(0,500));await p.waitForTimeout(400);
 await p.screenshot({path:S+'shots/sv_'+W+'_abos.png'});
 await p.evaluate(()=>{sf.svTab='apercu';sfSuivre('u3')});await p.waitForTimeout(400);
-L('suivre :',await p.evaluate(()=>document.querySelector('.sv-suivre').innerText+' · abonnés '+document.querySelectorAll('.sv-social b')[1].innerText));
-await p.evaluate(()=>document.querySelector('.soc-tabs [data-t=profil]').click());await p.waitForTimeout(1400);
-L('mon profil :',await p.evaluate(()=>document.querySelector('.sv-id h2').innerText+' · bouton='+document.querySelector('.sv-suivre').innerText+' · comparaison='+!!document.querySelector('.sv-cmp')+' · comptes='+document.querySelectorAll('.sv-chaussures>div').length));
+L('suivre :',await p.evaluate(()=>document.querySelector('.cm-pf-suivre').innerText+' · abonnés '+document.querySelectorAll('.cm-pf-soc b')[1].innerText));
+await p.evaluate(()=>document.querySelector('.cm-tabs [data-t=profil]').click());await p.waitForTimeout(1400);
+L('mon profil :',await p.evaluate(()=>document.querySelector('.cm-pf-qui h2').innerText+' · bouton='+document.querySelector('.cm-pf-act .cm-btn').innerText+' · comparaison='+!!document.querySelector('.cm-cmp')+' · comptes='+document.querySelectorAll('.sv-chaussures>div,.cm-comptes>div').length));
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(800);
 await p.screenshot({path:S+'shots/sv_'+W+'_moi.png'});
 await p.evaluate(()=>socOnglet('fil'));await p.waitForTimeout(800);
-await p.click('#sf-p-p1 .sf-who b');await p.waitForTimeout(900);
-L('depuis le fil :',await p.evaluate(()=>soc.onglet+' / '+document.querySelector('.sv-id h2').innerText));
+await p.click('#sf-p-p1 .cm-qui .cm-nom');await p.waitForTimeout(900);
+L('depuis le fil :',await p.evaluate(()=>soc.onglet+' / '+document.querySelector('.cm-pf-qui h2').innerText));
 console.log(errs.join('\n')||'NO ERRORS');await fin();

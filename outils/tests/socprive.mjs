@@ -11,7 +11,7 @@ await empireGros(p);await communaute(p);
 const recharger=async()=>{await p.evaluate(()=>{soc.posts=null;soc.public=null;soc.partage=null;soc.privs=null;renderCommu()});await p.waitForTimeout(1800)};
 await p.evaluate(()=>{const d=getUserData();d.social=Object.assign({},d.social,{pseudo:'TomJedusor',visible:true,cmp:true,prive:true});socOnglet('classement');switchView('commu')});
 await recharger();
-const c1=await p.evaluate(()=>({b:(document.querySelector('.soc-prive-b')||{}).innerText||'',moi:[...document.querySelectorAll('#soc-host tbody td:nth-child(2)')].map(x=>x.innerText).includes('TomJedusor'),
+const c1=await p.evaluate(()=>({b:(document.querySelector('.soc-prive-b')||{}).innerText||'',moi:[...document.querySelectorAll('#soc-host :is(.cc-pod-n,.cc-cl-nom) b')].map(x=>x.textContent).includes('TomJedusor'),
   pub:JSON.stringify({v:__db['public/moi'].visible,pr:__db['public/moi'].prive}),cases:document.getElementById('soc-visible').checked}));
 ok(/profil est privé/i.test(c1.b)&&/classement/.test(c1.b)&&!c1.moi,'privé : bandeau affiché, absent du classement ('+c1.pub+')');
 await p.screenshot({path:S+'shots/socprive_'+W+'.png'});
@@ -26,7 +26,7 @@ ok(dlg,'confirmation en fenêtre maison');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/^Passer en public$/.test(b.textContent.trim())&&b.offsetParent&&!b.classList.contains('soc-prive-go'));b&&b.click()});
 await p.waitForTimeout(2200);
 const c2=await p.evaluate(()=>({b:!!document.querySelector('.soc-prive-b'),prive:!!getUserData().social.prive,pub:__db['public/moi'].visible===true&&!__db['public/moi'].prive,
-  moi:[...document.querySelectorAll('#soc-host tbody td:nth-child(2)')].map(x=>x.innerText).includes('TomJedusor'),jours:Object.keys(__db['partage/moi'].jours||{}).length}));
+  moi:[...document.querySelectorAll('#soc-host :is(.cc-pod-n,.cc-cl-nom) b')].map(x=>x.textContent).includes('TomJedusor'),jours:Object.keys(__db['partage/moi'].jours||{}).length}));
 ok(!c2.b&&!c2.prive&&c2.pub&&c2.moi,'public : plus de bandeau, dans le classement '+JSON.stringify(c2));
 ok(c2.jours>0,'public : séances partagées pour « Comparer » ('+c2.jours+' jours)');
 // Taille : beaucoup de trades → le document reste sous 1 Mo, les jours récents gardés
