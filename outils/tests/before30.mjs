@@ -80,6 +80,18 @@ const shot=(p,n,full)=>p.screenshot({path:S+'shots/b30/'+M+'-'+n+'.png',fullPage
     ok(!d.length,v+' : rien ne déborde'+(d.length?' → '+d.join(' | '):''));
     await shot(p,'1-'+v,true);
   }
+  // La pastille du menu est posée exactement sur l'entrée active, sans contour à la souris.
+  if(W>1000){
+    for(const v of ['accueil','pockets','calendrier']){
+      await p.click('.cote [data-nav][data-v="'+v+'"]'); await p.waitForTimeout(700);
+      const r=await p.evaluate(()=>{const a=document.querySelector('.cote .pil').getBoundingClientRect(),b=document.querySelector('.cote .nv.on').getBoundingClientRect();
+        return {dy:Math.round(a.top-b.top),dh:Math.round(a.height-b.height),contour:getComputedStyle(document.activeElement).outlineStyle}});
+      ok(Math.abs(r.dy)<=1&&Math.abs(r.dh)<=1&&r.contour==='none','pastille du menu sur « '+v+' » (écart '+r.dy+' px, contour '+r.contour+')');
+    }
+    await p.keyboard.press('Tab'); await p.waitForTimeout(100);
+    ok(await p.evaluate(()=>document.documentElement.classList.contains('clavier')),'au clavier, le contour revient');
+    await p.screenshot({path:S+'shots/b30/d-0-menu.png',clip:{x:0,y:60,width:260,height:330}});
+  }
   // Le payout : un montant, cinq lignes.
   await p.evaluate(()=>document.querySelector('[data-nav][data-v="accueil"]').click()); await p.waitForTimeout(600);
   const avant=await p.evaluate(()=>E.B.moves.length);

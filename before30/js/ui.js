@@ -38,6 +38,10 @@ const ICO={
 };
 function ico(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
 
+/* ── Le contour de focus ne sert qu'au clavier ── */
+document.addEventListener('keydown',function(e){if(e.key==='Tab'||/^Arrow/.test(e.key))document.documentElement.classList.add('clavier')},true);
+document.addEventListener('pointerdown',function(){document.documentElement.classList.remove('clavier')},true);
+
 /* ── Les chiffres qui montent ── */
 function fmtDe(f,v){
   if(f==='eur')return eur(v);
