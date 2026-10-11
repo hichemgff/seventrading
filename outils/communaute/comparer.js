@@ -1,0 +1,868 @@
+/* ═══ COMMUNAUTÉ · COMPARER LES SÉANCES ET LE CLASSEMENT ═══════════════════════
+   outils/communaute/comparer.js (styles : comparer.css), injecté par
+   python3 outils/comparateur/injecte.py après le Mode Trading et l'Équation.
+   Les fonctions d'index.html du même nom (socComparerHTML, socClassementHTML,
+   rpBarre, rpMaj, wowCineOuvrir, scMonter…) sont redéfinies ici : une
+   déclaration plus tardive remplace la globale.
+
+   Comparer : pour le jour choisi dans le rail de dates, un menu déroulant par
+   trader — avatar, couleur, comptes, trades, net publié et la frise de ses
+   trades sur l'axe commun du jour. Replié par défaut. Déplié, toutes ses séances
+   de la journée, « Regroupé » par défaut : un seul graphique, où les trades
+   copiés d'un compte à l'autre (même entrée, sortie, heures, sens et quantité :
+   les comptes linkés) n'en font qu'un, marqué « ×N comptes » ; le net reste la
+   vraie somme des comptes. « Par compte » : un graphique par compte. Les vraies
+   bougies (sc*), le rejeu (rp*), le plein écran (wowCine*), le tracé de secours
+   (.sc-repli), « la même bougie » et « le consensus » marchent dans les deux.
+   Les choix (déplié, mode) se gardent par trader pendant la visite (CC).
+
+   Classement : podium (médailles d'or, d'argent, de bronze), rangs, ta place.
+   Couleurs et nombres seulement : aucun montant n'est affiché. ═══ */
+var CC={ouv:{},mode:{},communs:false,jour:null,centrer:true,critere:'pay',clTout:false};
+/* Une couleur par trader, du bleu au magenta, et l'argent : ni vert, ni rouge,
+   ni or, ni turquoise. Les premières sont les plus éloignées les unes des autres. */
+var CC_COULEURS=['#6E9BFF','#F26BC9','#DCDFE5','#C2B5FD','#FFB0E6','#9B7BFF','#5468F0','#D98BFF'];
+(function(){try{if(typeof SOC_COULEURS!=='undefined'&&Array.isArray(SOC_COULEURS))Array.prototype.splice.apply(SOC_COULEURS,[0,SOC_COULEURS.length].concat(CC_COULEURS))}catch(e){}})();
+var CC_IC={
+  chev:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  jouer:'<svg class="cci f" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>',
+  pause:'<svg class="cci f" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+  plein:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>',
+  croix:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  gauche:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  droite:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  copies:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+  bougie:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v3.5M7 17v3.5M17 5v3M17 16v3"/><rect x="4.5" y="7" width="5" height="10" rx="1.3"/><rect x="14.5" y="8" width="5" height="8" rx="1.3"/></svg>',
+  cible:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>',
+  rejouer:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
+  seances:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6.5 15.5l4-4.5 3 3 4.5-6"/></svg>',
+  trophee:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13.5V17M8.5 20h7"/></svg>',
+  cadenas:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  vide:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-2"/></svg>'
+};
+
+/* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
+document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]'))document.body.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))});
+
+/* ── Petits outils ── */
+function ccH(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function ccCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function ccHM(s){s=((Math.round(s)%86400)+86400)%86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}
+function ccS(n,un,plur){return n+' '+(n>1?(plur||un+'s'):un)}
+function ccEt(l){l=l.filter(Boolean);return l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' et '+l[l.length-1]}
+function ccOrd(n){return n===1?'1er':n+'e'}
+function ccIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ccMaj1(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+/* Les secondes à ajouter à une heure du relevé (dans le fuseau du trader) pour
+   l'avoir en heure de Paris, celle du graphique. */
+var CC_DEC={};
+function ccDec(iso,tz){
+  tz=tz||'Europe/Paris';if(tz==='Europe/Paris')return 0;
+  var k=iso+'|'+tz;if(k in CC_DEC)return CC_DEC[k];
+  var v=0;try{var m=Date.parse(iso+'T12:00:00Z');v=sgDecalage(m,'Europe/Paris')-sgDecalage(m,tz)}catch(e){}
+  return CC_DEC[k]=v;
+}
+
+/* ── Les séances du jour ── */
+/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau ». */
+function ccLire(x,u,iso){
+  var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
+  var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,qui:u.pseudo,uid:u.uid};
+  var d=ccDec(iso,tz);
+  t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
+  return t;
+}
+/* Regrouper : un trade copié sur plusieurs comptes (même entrée, sortie, heures,
+   sens, quantité et contrat) n'en fait qu'un. Deux trades identiques d'un même
+   compte restent deux : la k-ième copie d'un compte rejoint la k-ième des autres.
+   Le net du trade regroupé est la vraie somme de ses copies. */
+function ccRegrouper(l){
+  var occ={}, rang={}, cles=[];
+  l.forEach(function(t){
+    var k=[t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,t.sym].join('|'), kc=k+'#'+t.cpt;
+    var i=rang[kc]=(kc in rang)?rang[kc]+1:0;
+    if(!occ[k]){occ[k]=[];cles.push(k)}
+    (occ[k][i]=occ[k][i]||[]).push(t);
+  });
+  var out=[];
+  cles.forEach(function(k){occ[k].forEach(function(g){
+    var m=Object.assign({},g[0]);
+    m.n=g.length;m.comptes=g.map(function(x){return x.cpt});m.u=g[0].brut;
+    m.brut=Math.round(g.reduce(function(s,x){return s+x.brut},0)*100)/100;
+    m.egaux=g.every(function(x){return Math.abs(x.brut-g[0].brut)<0.005});
+    out.push(m);
+  })});
+  return out.sort(function(a,b){return (a.p0-b.p0)||String(a.t0).localeCompare(String(b.t0))});
+}
+function ccTrader(u,iso,coul){
+  var moi=!!(currentUser&&u.uid===currentUser.uid);
+  var pseudo=u.pseudo||(typeof sf!=='undefined'&&sf.noms&&sf.noms[u.uid])||'Trader';
+  var l=(u.jours[iso]||[]).map(function(x){return ccLire(x,{uid:u.uid,pseudo:pseudo},iso)});
+  l.sort(function(a,b){return (a.p0-b.p0)||String(a.t0).localeCompare(String(b.t0))});
+  var parCompte={};l.forEach(function(t){(parCompte[t.cpt]=parCompte[t.cpt]||[]).push(t)});
+  var comptes=Object.keys(parCompte).sort(function(a,b){return a.localeCompare(b,'fr',{numeric:true})});
+  var g=ccRegrouper(l), syms=[];
+  g.forEach(function(t){var r=scRacine([t]);if(r&&syms.indexOf(r)<0)syms.push(r)});
+  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,
+    net:Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100,tz:(l[0]&&l[0].tz)||'Europe/Paris',
+    d0:l.length?Math.min.apply(null,l.map(function(t){return t.p0})):0,d1:l.length?Math.max.apply(null,l.map(function(t){return t.p1})):0};
+}
+function ccDonnees(){
+  var src=socSourcesCmp(), parJour={};
+  src.forEach(function(u){Object.keys(u.jours||{}).forEach(function(iso){if((u.jours[iso]||[]).length)(parJour[iso]=parJour[iso]||[]).push(u)})});
+  return {src:src,parJour:parJour,dates:Object.keys(parJour).sort(),ordre:src.map(function(u){return u.uid}).sort()};
+}
+/* La couleur suit le trader : sa place dans l'ordre de tous les traders ; un même
+   jour, deux traders n'ont jamais la même (tant qu'ils sont huit au plus). */
+function ccCouleurs(us,ordre){
+  var N=CC_COULEURS.length, pris={}, out={};
+  us.map(function(u){return u.uid}).sort(function(a,b){return ordre.indexOf(a)-ordre.indexOf(b)}).forEach(function(uid){
+    var k=Math.max(0,ordre.indexOf(uid))%N, e=0;
+    while(pris[k]&&e<N){k=(k+1)%N;e++}
+    pris[k]=1;out[uid]=CC_COULEURS[k];
+  });
+  return out;
+}
+/* L'axe commun de la journée (heure de Paris), en demi-heures, deux heures au moins. */
+function ccBornes(Ts){
+  var d=Math.min.apply(null,Ts.map(function(T){return T.d0})), f=Math.max.apply(null,Ts.map(function(T){return T.d1}));
+  var d0=d,f0=f;
+  d=Math.floor(d/1800)*1800;f=Math.ceil((f+1)/1800)*1800;
+  if(f-d<7200){var m=(d+f)/2;d=Math.floor((m-3600)/1800)*1800;f=d+7200}
+  return {d:d,f:f,d0:d0,f0:f0};
+}
+function ccTraderDe(uid){return CC.jour&&CC.jour.Ts.find(function(T){return T.uid===uid})}
+function ccModeDe(T){return T.comptes.length<2?'groupe':(CC.mode[T.uid]||'groupe')}
+
+/* ═══ La page ═══ */
+function socComparerHTML(){
+  if(soc.partage===null)return '<div class="cc cc-cmp" data-casse="non">'+ccChargeHTML('Chargement des séances…')+'</div>';
+  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
+  var D=ccDonnees();
+  if(!D.dates.length){CC.jour=null;return '<div class="cc cc-cmp" data-casse="non">'+ccVideHTML(CC_IC.seances,'Aucune séance partagée pour l’instant',
+    'Les trades importés depuis un CSV Tradovate apparaîtront ici, jour par jour, pour comparer tes séances à celles des autres traders.')+'</div>'}
+  var communes=D.dates.filter(function(iso){return D.parJour[iso].length>=2});
+  if(!soc.jourCmp||!D.parJour[soc.jourCmp])soc.jourCmp=communes[communes.length-1]||D.dates[D.dates.length-1];
+  var iso=soc.jourCmp, cols=ccCouleurs(D.parJour[iso],D.ordre);
+  var Ts=D.parJour[iso].map(function(u){return ccTrader(u,iso,cols[u.uid])}).filter(function(T){return T.l.length});
+  Ts.sort(function(a,b){return (b.moi-a.moi)||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
+  CC.jour={iso:iso,Ts:Ts,B:ccBornes(Ts),D:D};
+  if(typeof tvBrancherTip==='function')tvBrancherTip();
+  return '<div class="cc cc-cmp" data-casse="non">'
+    +ccTeteHTML(D,iso,Ts,communes)
+    +ccListeHTML(Ts,iso)
+    +ccEnsembleHTML(Ts,iso)
+  +'</div>';
+}
+function ccChargeHTML(txt){
+  return '<div class="cc-charge" role="status"><span class="cc-charge-l"><i></i><i></i><i></i></span><span>'+esc(txt)+'</span></div>';
+}
+function ccVideHTML(ic,titre,txt){
+  return '<div class="cc-vide"><span class="cc-vide-i">'+ic+'</span><b>'+esc(titre)+'</b><p>'+esc(txt)+'</p></div>';
+}
+
+/* ── La tête : le jour choisi, ses chiffres, le rail des dates ── */
+function ccTeteHTML(D,iso,Ts,communes){
+  var dt=new Date(iso+'T00:00:00'), auj=iso===todayISO(), B=CC.jour.B;
+  var titre=ccMaj1(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
+  var nTr=Ts.reduce(function(s,T){return s+T.g.length},0), nC=Ts.reduce(function(s,T){return s+T.comptes.length},0);
+  var moi=Ts.some(function(T){return T.moi});
+  var k=function(v,l){return '<div class="cc-k"><b>'+v+'</b><span>'+l+'</span></div>'};
+  return '<section class="cc-tete" onmousemove="ccHalo(event,this)">'
+    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
+    +'<span class="cc-mot" aria-hidden="true">'+dt.getDate()+'</span>'
+    +'<div class="cc-tete-h">'
+      +'<div class="cc-tete-t">'
+        +'<span class="cc-sur">'+(auj?'<i class="cc-live" aria-hidden="true"></i>Aujourd’hui · ':'')+'Comparer les séances</span>'
+        +'<h2>'+esc(titre)+' <span>'+dt.getFullYear()+'</span></h2>'
+        +'<p>'+(Ts.length>=2?'<b class="cc-commun">Jour commun</b>'+ccPileHTML(Ts)+esc(ccS(Ts.length,'trader'))+' ont partagé leurs trades'+(moi?', toi compris':'')+'.'
+          :(moi?'Tu es seul à avoir partagé tes trades ce jour-là.':'Un seul trader a partagé ses trades ce jour-là.'))+'</p>'
+      +'</div>'
+      +'<div class="cc-kpi">'+k(Ts.length,Ts.length>1?'traders':'trader')+k(nTr,nTr>1?'trades':'trade')+k(nC,nC>1?'comptes':'compte')
+        +k(ccHM(B.d0)+'<i>–</i>'+ccHM(B.f0),'heure de Paris')+'</div>'
+    +'</div>'
+    +ccRailHTML(D,iso,communes)
+  +'</section>';
+}
+/* Les avatars du jour, empilés, chacun cerclé de sa couleur. */
+function ccPileHTML(Ts){
+  return '<span class="cc-pile" aria-hidden="true">'+Ts.slice(0,5).map(function(T){return '<span style="--c:'+T.c+'">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'}).join('')
+    +(Ts.length>5?'<em>+'+(Ts.length-5)+'</em>':'')+'</span>';
+}
+function ccHalo(e,el){
+  if(ccCalme())return;
+  var r=el.getBoundingClientRect();if(!r.width)return;
+  el.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));
+  el.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
+}
+function ccRailHTML(D,iso,communes){
+  var moi=currentUser&&currentUser.uid, auj=todayISO();
+  var dates=D.dates.filter(function(d){return !CC.communs||D.parJour[d].length>=2||d===iso});
+  var puces=dates.map(function(d){
+    var us=D.parJour[d], dt=new Date(d+'T00:00:00'), n=us.length, cols=ccCouleurs(us,D.ordre);
+    var noms=us.map(function(u){return u.uid===moi?'toi':(u.pseudo||'Trader')});
+    var tip=ccMaj1(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · '
+      +(n>1?n+' traders : '+ccEt(noms):'seulement '+noms[0]);
+    return '<button type="button" class="cc-j'+(d===iso?' on':'')+(n>=2?' commun':'')+(d===auj?' auj':'')+'" data-iso="'+d+'" aria-pressed="'+(d===iso)+'"'
+      +' tabindex="'+(d===iso?0:-1)+'" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'" onclick="ccJour(\''+d+'\')">'
+      +'<span class="cc-j-s">'+esc(dt.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))+'</span>'
+      +'<b>'+dt.getDate()+'</b>'
+      +'<span class="cc-j-m">'+esc(dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</span>'
+      +'<span class="cc-j-p" aria-hidden="true">'+us.slice(0,3).map(function(u){return '<i style="--c:'+cols[u.uid]+'"></i>'}).join('')+'<em>'+n+'</em></span>'
+    +'</button>';
+  }).join('');
+  return '<div class="cc-rail">'
+    +'<div class="cc-rail-h"><span>'+esc(ccS(D.dates.length,'jour partagé','jours partagés'))+' · <b>'+esc(ccS(communes.length,'jour commun','jours communs'))+'</b></span>'
+      +'<button type="button" role="switch" aria-checked="'+CC.communs+'" class="cc-sw'+(CC.communs?' on':'')+'" onclick="ccCommuns()"><i aria-hidden="true"></i><span>Seulement les jours communs</span></button></div>'
+    +'<div class="cc-rail-b">'
+      +'<button type="button" class="cc-rail-fl g" aria-label="Jours précédents" onclick="ccRailDefiler(this,-1)">'+CC_IC.gauche+'</button>'
+      +'<div class="cc-rail-f" role="group" aria-label="Choisir le jour" onscroll="ccRailEtat(this)" onkeydown="ccRailTouche(event)">'+puces+'</div>'
+      +'<button type="button" class="cc-rail-fl d" aria-label="Jours suivants" onclick="ccRailDefiler(this,1)">'+CC_IC.droite+'</button>'
+    +'</div>'
+  +'</div>';
+}
+function ccJour(iso){
+  if(iso===soc.jourCmp)return;
+  if(typeof socReplayStop==='function')socReplayStop();
+  soc.jourCmp=iso;CC.centrer=true;
+  renderCommu();
+  var b=document.querySelector('.cc-j[data-iso="'+iso+'"]');if(b)b.focus({preventScroll:true});
+}
+function ccCommuns(){
+  CC.communs=!CC.communs;CC.centrer=true;renderCommu();
+  var b=document.querySelector('.cc-rail .cc-sw');if(b)b.focus({preventScroll:true});
+}
+function ccRailDefiler(b,sens){
+  var r=b.parentElement.querySelector('.cc-rail-f');if(!r)return;
+  r.scrollBy({left:sens*Math.max(160,r.clientWidth*.8),behavior:ccCalme()?'auto':'smooth'});
+}
+function ccRailEtat(r){
+  var p=r.parentElement;if(!p)return;
+  var g=p.querySelector('.cc-rail-fl.g'), d=p.querySelector('.cc-rail-fl.d');
+  if(g)g.disabled=r.scrollLeft<=2;
+  if(d)d.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-2;
+}
+function ccRailTouche(e){
+  var b=e.target.closest&&e.target.closest('.cc-j');if(!b)return;
+  var l=[].slice.call(e.currentTarget.querySelectorAll('.cc-j')), i=l.indexOf(b), j=-1;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')j=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=i-1;
+  else if(e.key==='Home')j=0;else if(e.key==='End')j=l.length-1;else return;
+  e.preventDefault();
+  var n=l[Math.max(0,Math.min(l.length-1,j))];
+  if(n){l.forEach(function(x){x.tabIndex=x===n?0:-1});n.focus();n.scrollIntoView({block:'nearest',inline:'nearest',behavior:ccCalme()?'auto':'smooth'})}
+}
+/* Après chaque rendu : le jour choisi au milieu du rail, les flèches à jour. */
+function ccApres(){
+  var r=document.querySelector('#soc-host .cc-rail-f');
+  if(r){
+    var on=r.querySelector('.cc-j.on');
+    if(on&&CC.centrer){r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2+on.offsetWidth/2);CC.centrer=false}
+    ccRailEtat(r);
+  }
+}
+
+/* ── Les traders du jour : un menu déroulant chacun ── */
+function ccListeHTML(Ts,iso){
+  var B=CC.jour.B, tous=Ts.length&&Ts.every(function(T){return CC.ouv[T.uid]});
+  return '<section class="cc-liste" aria-label="Les traders du jour">'
+    +'<div class="cc-liste-h"><h3>'+esc(ccS(Ts.length,'trader'))+' ce jour-là</h3>'
+      +'<p>Clique sur un trader pour voir toutes ses séances de la journée.</p>'
+      +(Ts.length>1?'<button type="button" class="cc-btn" onclick="ccTout('+(!tous)+')">'+(tous?'Tout replier':'Tout déplier')+'</button>':'')+'</div>'
+    +ccAxeHTML(B)
+    +Ts.map(function(T,i){return ccTraderHTML(T,B,iso,i)}).join('')
+  +'</section>';
+}
+function ccAxeHTML(B){
+  var s=B.f-B.d, pas=s<=4*3600?1800:s<=10*3600?3600:7200, h='', l=[];
+  for(var t=Math.ceil(B.d/pas)*pas;t<=B.f;t+=pas)l.push(t);
+  // Quand l'axe est étroit, une heure sur deux (.imp), puis sur quatre (.imp2) : voir comparer.css.
+  l.forEach(function(t,k){
+    var p=(t-B.d)/s*100;
+    h+='<span class="'+(p<4?'deb':p>96?'fin':'')+(k%2&&l.length>5?' imp':'')+(k%4&&l.length>5?' imp2':'')+'" style="left:'+p.toFixed(2)+'%">'+ccHM(t)+'</span>';
+  });
+  return '<div class="cc-axe" aria-hidden="true"><span class="cc-axe-v"></span><span class="cc-axe-f">'+h+'</span></div>';
+}
+function ccFriseHTML(T,B){
+  var s=(B.f-B.d)||1;
+  return '<span class="cc-fr" data-tip="'+esc(ccS(T.g.length,'trade')+' de '+ccHM(T.d0)+' à '+ccHM(T.d1)+' (heure de Paris)')+'"><span class="cc-fr-l" aria-hidden="true">'+T.g.map(function(t){
+    var g=(t.p0-B.d)/s*100, w=Math.max(.4,(t.p1-t.p0)/s*100);
+    return '<i class="'+(t.brut>0?'g':t.brut<0?'r':'n')+(t.n>1?' x':'')+'" style="left:'+g.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';
+  }).join('')+'</span></span>';
+}
+function ccTraderHTML(T,B,iso,i){
+  var ouv=!!CC.ouv[T.uid], h=ccH(T.uid), nT=T.g.length, nC=T.comptes.length;
+  var meta=ccHM(T.d0)+' → '+ccHM(T.d1)+(T.syms.length?' · '+T.syms.join(', '):'');
+  return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+i+'">'
+    +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
+      +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
+        +'<span class="cc-qui-t"><b><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
+        +'<small>'+esc(meta)+'</small><small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'</small></span></span>'
+      +ccFriseHTML(T,B)
+      +'<span class="cc-chif"><span><b>'+nC+'</b>'+(nC>1?'comptes':'compte')+'</span><span><b>'+nT+'</b>'+(nT>1?'trades':'trade')+'</span></span>'
+      +'<span class="cc-net '+tvCls(T.net)+'"><small>Net du jour</small>'+tvSigne(T.net)+'</span>'
+      +'<span class="cc-chev" aria-hidden="true">'+CC_IC.chev+'</span>'
+    +'</button></h3>'
+    +'<div class="cc-tr-p" id="cc-p-'+h+'" role="region" aria-labelledby="cc-b-'+h+'"'+(ouv?'':' hidden')+'>'+(ouv?ccPanneauHTML(T,iso):'')+'</div>'
+  +'</div>';
+}
+/* Déplier / replier : seul le panneau change, les autres graphiques restent. */
+function ccBasculer(btn){
+  var el=btn.closest('.cc-tr');if(!el||!CC.jour)return;
+  var T=ccTraderDe(el.dataset.uid);if(!T)return;
+  CC.ouv[T.uid]=!CC.ouv[T.uid];
+  ccAppliquer(el,T,CC.ouv[T.uid],true);
+  ccToutMaj();
+}
+function ccArreter(p){
+  p.querySelectorAll('.rp-block').forEach(function(b){
+    var E=rpEtat[b.id.replace(/^blk-/,'')];if(E&&E.timer){clearInterval(E.timer);E.timer=null}
+  });
+}
+function ccAppliquer(el,T,ouvrir,anim){
+  var b=el.querySelector('.cc-tr-b'), p=el.querySelector('.cc-tr-p');
+  b.setAttribute('aria-expanded',String(ouvrir));
+  el.classList.toggle('on',ouvrir);
+  if(ouvrir){
+    p.innerHTML=ccPanneauHTML(T,CC.jour.iso);p.hidden=false;
+    if(anim&&!ccCalme()){p.classList.remove('cc-ouvre');void p.offsetWidth;p.classList.add('cc-ouvre')}
+    setTimeout(scMonterTout,0);
+  }else{
+    ccArreter(p);p.hidden=true;p.innerHTML='';p.classList.remove('cc-ouvre');
+    scMonterTout();
+  }
+}
+function ccTout(ouvrir){
+  if(!CC.jour)return;
+  document.querySelectorAll('#soc-host .cc-tr').forEach(function(el){
+    var T=ccTraderDe(el.dataset.uid);if(!T||!!CC.ouv[T.uid]===ouvrir)return;
+    CC.ouv[T.uid]=ouvrir;ccAppliquer(el,T,ouvrir,true);
+  });
+  ccToutMaj();
+}
+function ccToutMaj(){
+  var b=document.querySelector('#soc-host .cc-liste-h .cc-btn');if(!b||!CC.jour)return;
+  var tous=CC.jour.Ts.every(function(T){return CC.ouv[T.uid]});
+  b.textContent=tous?'Tout replier':'Tout déplier';
+  b.setAttribute('onclick','ccTout('+(!tous)+')');
+}
+
+/* ── Le panneau d'un trader : Regroupé (par défaut) ou Par compte ── */
+function ccSegBtn(v,l,on,quoi,clic){
+  return '<button type="button" role="radio" aria-checked="'+(v===on)+'" tabindex="'+(v===on?0:-1)+'" class="'+(v===on?'on':'')+'" data-focus="'+esc(quoi+'-'+v)+'" onclick="'+clic+'">'+l+'</button>';
+}
+function ccPanneauHTML(T,iso){
+  var mode=ccModeDe(T), plus=T.comptes.length>1, h=ccH(T.uid);
+  var bar='<div class="cc-p-bar">'
+    +(plus?'<div class="cc-seg" role="radiogroup" aria-label="Affichage des séances de '+esc(T.pseudo)+'" onkeydown="ccSegTouche(event)">'
+      +ccSegBtn('groupe','Regroupé',mode,'mode-'+h,'ccMode(this,\'groupe\')')+ccSegBtn('compte','Par compte',mode,'mode-'+h,'ccMode(this,\'compte\')')+'</div>':'')
+    +'<p class="cc-p-txt">'+ccResume(T,mode)+'</p>'
+  +'</div>';
+  var vues='';
+  if(mode==='groupe'||!plus){
+    var P=ccParContrat(T.g);
+    vues=P.map(function(x){return ccVueHTML(T,iso,'g|'+x.sym,x.l,P.length>1?x.sym:'',null)}).join('');
+  }else{
+    vues=T.comptes.map(function(c){return ccVueHTML(T,iso,'c|'+c,T.parCompte[c],'',c)}).join('');
+  }
+  return '<div class="cc-p-in">'+bar+'<div class="cc-vues">'+vues+'</div></div>';
+}
+function ccResume(T,mode){
+  var nB=T.l.length, nG=T.g.length, nC=T.comptes.length;
+  if(nC<2)return T.comptes[0]?'Un seul compte ce jour-là : <b>'+esc(T.comptes[0])+'</b>.':'Toutes ses séances du jour, sur un seul graphique.';
+  if(mode==='compte')return 'Un graphique par compte : <b>'+esc(ccS(nC,'compte'))+'</b>, '+esc(ccS(nB,'trade'))+' en tout.';
+  if(nB>nG)return '<b>'+esc(ccS(nB,'trade'))+'</b> sur '+nC+' comptes, réunis en <b>'+nG+'</b> : un trade copié d’un compte à l’autre ne compte qu’une fois (×N). Le net reste la somme des comptes.';
+  return '<b>'+esc(ccS(nB,'trade'))+'</b> sur '+nC+' comptes, tous différents : chacun garde sa ligne.';
+}
+/* Deux contrats le même jour (MNQ et MES) : un graphique chacun. */
+function ccParContrat(l){
+  var m={}, o=[];
+  l.forEach(function(t){var s=scRacine([t])||'';if(!m[s]){m[s]=[];o.push(s)}m[s].push(t)});
+  return o.map(function(s){return {sym:s,l:m[s]}});
+}
+function ccVueHTML(T,iso,cle,l,sym,compte){
+  var id='soc-cmp-chart-'+ccH(iso+'|'+T.uid+'|'+cle);
+  var E=rpEtat[id]=rpEtat[id]||{t:null,timer:null};
+  E.dec=ccDec(iso,T.tz);E.coul=T.c;E.uid=T.uid;E.qui=T.pseudo;
+  var net=Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100, nom=compte!=null?(compte||'tous ses comptes'):'';
+  var col={};col[T.uid]=T.c;
+  var titre='Séance du '+tvJourTxt(iso)+' · '+T.pseudo+(nom?' · '+nom:(T.comptes.length>1?' · '+T.comptes.length+' comptes regroupés':''))+(sym?' · '+sym:'');
+  var nb='<span class="cc-vue-nb">'+esc(ccS(l.length,'trade'))+'</span><em class="'+tvCls(net)+'">'+tvSigne(net)+'</em>';
+  var tete=compte!=null
+    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+nb+'</div>'
+    :(sym?'<div class="cc-vue-h"><span class="cc-sym">'+esc(sym)+'</span>'+nb+'</div>':'');
+  return '<div class="cc-vue">'+tete
+    +rpBloc(id,rpBarre(id,l)+scBlocHTML(id,l,iso)+'<div class="tv-chart sc-repli" hidden>'+socCmpChart(l,iso,col,id,nom)+'</div>',titre)
+    +ccTradesHTML(l,T,id,compte!=null)
+  +'</div>';
+}
+function ccMode(btn,mode){
+  var el=btn.closest('.cc-tr');if(!el)return;
+  var T=ccTraderDe(el.dataset.uid);if(!T||ccModeDe(T)===mode)return;
+  CC.mode[T.uid]=mode;
+  var p=el.querySelector('.cc-tr-p');ccArreter(p);
+  p.innerHTML=ccPanneauHTML(T,CC.jour.iso);
+  setTimeout(scMonterTout,0);
+}
+/* Un groupe de choix (role=radiogroup) : les flèches passent au voisin. */
+function ccSegTouche(e){
+  var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].indexOf(k)<0)return;
+  var l=[].slice.call(e.currentTarget.querySelectorAll('[role=radio]'));if(!l.length)return;
+  var i=l.indexOf(document.activeElement);if(i<0)i=l.findIndex(function(b){return b.getAttribute('aria-checked')==='true'});
+  e.preventDefault();
+  var j=k==='Home'?0:k==='End'?l.length-1:(i+((k==='ArrowRight'||k==='ArrowDown')?1:-1)+l.length)%l.length;
+  var b=l[j], f=b.dataset.focus;b.click();
+  var n=f&&document.querySelector('[data-focus="'+f+'"]');(n||b).focus({preventScroll:true});
+}
+function ccCopiesTip(t){
+  return 'Copié sur '+t.n+' comptes : '+ccEt(t.comptes.map(function(c){return c||'sans nom'}))+(t.egaux?' · '+tvSigne(t.u)+' chacun':'');
+}
+/* Les trades sous le graphique (heure de Paris) ; survoler une ligne allume le trade. */
+function ccTradesHTML(l,T,id,parCompte){
+  if(!l.length)return '';
+  var plus=!parCompte&&T.comptes.length>1;
+  return '<div class="cc-tl" data-gid="'+id+'">'
+    +'<div class="cc-tl-t"><span>Les trades</span><em>Heure de Paris · survole une ligne pour l’allumer sur le graphique</em></div>'
+    +'<div class="cc-tl-g">'+l.map(function(t,k){
+      var pts=socPts(t);
+      return '<div class="cc-tl-l" data-k="'+k+'" onmouseenter="ccSurligne(this,true)" onmouseleave="ccSurligne(this,false)">'
+        +'<span class="cc-tl-h">'+ccHM(t.p0)+'<i>→</i>'+ccHM(t.p1)+'</span>'
+        +'<span class="cc-sens '+(t.sens==='L'?'l':'s')+'">'+(t.sens==='L'?'Long':'Short')+'</span>'
+        +'<span class="cc-tl-q">'+t.qty+' c.</span>'
+        +'<span class="cc-tl-p">'+tvPrix(t.ent)+'<i>→</i>'+tvPrix(t.sor)+'</span>'
+        +'<span class="cc-tl-pts '+tvCls(pts)+'">'+tvPts(pts)+' pts</span>'
+        +(t.n>1?'<span class="cc-x" tabindex="0" role="img" aria-label="'+esc('×'+t.n+' comptes. '+ccCopiesTip(t))+'" data-tip="'+esc(ccCopiesTip(t))+'">'+CC_IC.copies+'×'+t.n+' comptes</span>'
+          :(plus&&t.cpt?'<span class="cc-cpt">'+esc(t.cpt)+'</span>':'<span class="cc-cpt vide"></span>'))
+        +'<b class="cc-tl-n '+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</b>'
+      +'</div>';
+    }).join('')+'</div>'
+  +'</div>';
+}
+function ccSurligne(el,on){
+  var box=el.closest('.cc-tl'), G=box&&scGraphes[box.dataset.gid];
+  el.classList.toggle('vise',!!on);
+  if(G&&G.prim&&G.hote&&G.hote.isConnected)G.prim.surligner(on?+el.dataset.k:-1);
+}
+
+/* ── La même bougie et le consensus, sur les trades regroupés de chacun ── */
+function ccEnsembleHTML(Ts,iso){
+  if(Ts.length<2)return '<div class="cc-ens"><p class="cc-ens-seul">'+CC_IC.bougie+'<span><b>La même bougie</b> et <b>le consensus du jour</b> s’ouvrent dès que deux traders partagent la même journée : choisis un jour commun dans le rail.</span></p></div>';
+  var couleur={}, tout=[];
+  Ts.forEach(function(T){couleur[T.uid]=T.c;T.g.forEach(function(t){tout.push(Object.assign({date:iso},t))})});
+  return '<div class="cc-ens">'+socMemeBougieHTML(tout,couleur)+socConsensusHTML(tout,couleur)+'</div>';
+}
+function ccEnsembleMaj(){
+  var el=document.querySelector('#soc-host .cc-ens');if(!el||!CC.jour)return;
+  var t=document.createElement('div');t.innerHTML=ccEnsembleHTML(CC.jour.Ts,CC.jour.iso);
+  el.replaceWith(t.firstChild);
+}
+function ccSecTete(ic,titre,txt){
+  return '<header class="cc-sec-h"><span class="cc-sec-i">'+ic+'</span><span><h3>'+esc(titre)+'</h3><p>'+esc(txt)+'</p></span></header>';
+}
+/* La même bougie, deux décisions : les trades de traders différents entrés dans
+   la même tranche de 5 minutes (heure de Paris), côte à côte. */
+function socMemeBougieHTML(T,couleur){
+  var b={};
+  T.forEach(function(t){var s=t.p0!=null?t.p0:coachSec(t.t0), k=Math.floor(s/300)*300;(b[k]=b[k]||[]).push(t)});
+  var cles=Object.keys(b).map(Number).filter(function(k){return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return x-y});
+  var tete=ccSecTete(CC_IC.bougie,'La même bougie, deux décisions','Les moments où plusieurs traders sont entrés dans la même bougie de 5 minutes (heure de Paris), et ce que chacun en a fait.');
+  if(!cles.length)return '<section class="cc-sec">'+tete+'<p class="cc-sec-vide">Personne n’est entré dans la même bougie ce jour-là.</p></section>';
+  var lim=CC.mbTout?1e9:6;
+  return '<section class="cc-sec">'+tete+'<div class="cc-mb">'+cles.slice(0,lim).map(function(k,i){
+    var l=b[k].slice().sort(function(x,y){return y.brut-x.brut}), best=l[0]&&l[0].brut>0?l[0]:null;
+    var nU=new Set(l.map(function(t){return t.uid})).size;
+    return '<article class="cc-mb-c" style="--i:'+i+'"><header><b>'+ccHM(k)+' – '+ccHM(k+300)+'</b><span>'+nU+' traders · '+esc(ccS(l.length,'décision'))+'</span></header>'
+      +l.map(function(t){
+        var pts=socPts(t);
+        return '<div class="cc-mb-l'+(t===best?' top':'')+'"><i class="cc-pt" style="--c:'+(couleur[t.uid]||'#DCDFE5')+'" aria-hidden="true"></i>'
+          +'<span class="cc-mb-a"><b class="cc-mb-q">'+esc(t.qui)+'</b><span class="cc-sens '+(t.sens==='L'?'l':'s')+'">'+(t.sens==='L'?'Long':'Short')+'</span>'
+            +(t===best?'<span class="cc-mb-top">La meilleure</span>':'')+'</span>'
+          +'<em class="cc-mb-n '+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</em>'
+          +'<span class="cc-mb-b"><span class="cc-mb-d">'+t.qty+' c. · '+ccHM(t.p0)+' → '+ccHM(t.p1)+' · '+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span>'
+            +'<span class="cc-mb-pts '+tvCls(pts)+'">'+tvPts(pts)+' pts</span>'
+            +(t.n>1?'<span class="cc-x" tabindex="0" role="img" aria-label="'+esc('×'+t.n+' comptes. '+ccCopiesTip(t))+'" data-tip="'+esc(ccCopiesTip(t))+'">'+CC_IC.copies+'×'+t.n+' comptes</span>':'')+'</span>'
+        +'</div>';
+      }).join('')+'</article>';
+  }).join('')+'</div>'
+  +(cles.length>lim?'<button type="button" class="cc-btn cc-plus" onclick="CC.mbTout=true;ccEnsembleMaj()">Voir les '+(cles.length-lim)+' autres bougies</button>':'')
+  +'</section>';
+}
+/* Le consensus : les niveaux de 10 points où plusieurs traders sont entrés, et ce
+   qui leur est arrivé. Une majorité de perdants = zone piège. */
+function socConsensusHTML(T,couleur){
+  var b={};
+  T.forEach(function(t){var k=Math.floor(t.ent/10)*10;(b[k]=b[k]||[]).push(t)});
+  var lv=Object.keys(b).map(Number).filter(function(k){return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return y-x});
+  var tete=ccSecTete(CC_IC.cible,'Le consensus du jour','Les niveaux de prix (par tranches de 10 points) où au moins deux traders sont entrés. Une majorité de perdants : zone piège.');
+  if(!lv.length)return '<section class="cc-sec">'+tete+'<p class="cc-sec-vide">Aucun niveau commun à deux traders ce jour-là.</p></section>';
+  return '<section class="cc-sec">'+tete+'<div class="cc-cs" role="table" aria-label="Le consensus du jour">'
+    +'<div class="cc-cs-l cc-cs-t" role="row"><span role="columnheader">Niveau</span><span role="columnheader">Traders</span><span role="columnheader">Longs / shorts</span>'
+      +'<span role="columnheader">Gagnants / perdants</span><span role="columnheader">Net cumulé</span><span role="columnheader">Verdict</span></div>'
+    +lv.slice(0,CC.csTout?1e9:8).map(function(k,i){
+      var l=b[k], us={};l.forEach(function(t){us[t.uid]=t.qui});
+      var lo=l.filter(function(t){return t.sens==='L'}).length, sh=l.length-lo, g=l.filter(function(t){return t.brut>0}).length, p=l.filter(function(t){return t.brut<0}).length;
+      var net=Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100;
+      var piege=p>=Math.max(2,l.length*0.6), paie=!piege&&g>=Math.max(2,l.length*0.6);
+      return '<div class="cc-cs-l'+(piege?' piege':paie?' paie':'')+'" role="row" style="--i:'+i+'">'
+        +'<span class="cc-cs-niv" role="cell"><b>'+k.toLocaleString('en-US')+'</b><i>–</i>'+(k+10).toLocaleString('en-US')+'</span>'
+        +'<span class="cc-cs-qui" role="cell">'+Object.keys(us).map(function(u){return '<span><i class="cc-pt" style="--c:'+(couleur[u]||'#DCDFE5')+'" aria-hidden="true"></i>'+esc(us[u])+'</span>'}).join('')+'</span>'
+        +'<span class="cc-cs-ls" role="cell"><i class="cc-fendu" style="--cc-a:'+(lo/l.length*100).toFixed(1)+'%" aria-hidden="true"></i>'+lo+' / '+sh+'</span>'
+        +'<span class="cc-cs-gp" role="cell"><b class="pos">'+g+'</b> / <b class="neg">'+p+'</b></span>'
+        +'<span class="cc-cs-net '+tvCls(net)+'" role="cell">'+tvSigne(net)+'</span>'
+        +'<span class="cc-cs-v" role="cell">'+(piege?'<em class="cc-v r">Zone piège</em>':paie?'<em class="cc-v g">Zone qui paie</em>':'<em class="cc-v">Partagé</em>')+'</span>'
+      +'</div>';
+    }).join('')+'</div>'
+    +(!CC.csTout&&lv.length>8?'<button type="button" class="cc-btn cc-plus" onclick="CC.csTout=true;ccEnsembleMaj()">Voir les '+(lv.length-8)+' autres niveaux</button>':'')
+  +'</section>';
+}
+
+/* ═══ Le rejeu : la même logique (rpEtat, rpJouer, rpAller, rpStop), habillée ═══ */
+var CC_VIT=[[30,'×1'],[60,'×2'],[150,'×5']];
+function rpBarre(id,l){
+  var B=rpBornes(l), E=rpEtat[id]||{}, v=soc.vitesse||30, t=E.t!=null?E.t:B.f, dec=E.dec||0;
+  var p=B.f>B.d?Math.max(0,Math.min(100,(t-B.d)/(B.f-B.d)*100)):100;
+  var net=E.t!=null?rpNetAt(Object.assign({},E,{l:l,taux:0})):l.reduce(function(s,x){return s+(Number(x.brut)||0)},0);
+  return '<div class="cc-rp" data-casse="non">'
+    +'<button type="button" class="cc-rp-go'+(E.timer?' on':'')+'" id="rp-go-'+id+'" aria-pressed="'+!!E.timer+'" onclick="rpJouer(\''+id+'\')">'
+      +(E.timer?CC_IC.pause:CC_IC.jouer)+'<span>'+(E.timer?'Pause':'Rejouer la séance')+'</span></button>'
+    +'<span class="cc-rp-piste"><input type="range" class="cc-rp-r" id="rp-t-'+id+'" min="'+B.d+'" max="'+B.f+'" step="30" value="'+t+'" style="--p:'+p.toFixed(2)+'%"'
+      +' aria-label="Instant du rejeu (heure de Paris)" aria-valuetext="'+(E.t!=null?rpHM(E.t+dec):'Séance entière')+'" oninput="rpAller(\''+id+'\',+this.value)"/>'
+      +'<span class="cc-rp-b" aria-hidden="true"><i>'+rpHM(B.d+dec)+'</i><i>'+rpHM(B.f+dec)+'</i></span></span>'
+    +'<span class="cc-rp-h"><b id="rp-h-'+id+'">'+(E.t!=null?rpHM(E.t+dec):'Séance entière')+'</b>'
+      +'<em id="rp-n-'+id+'" class="cc-rp-n '+tvCls(net)+'">'+tvSigne(Math.round(net*100)/100)+'</em></span>'
+    +'<span class="cc-vit" role="radiogroup" aria-label="Vitesse du rejeu" onkeydown="ccSegTouche(event)">'
+      +CC_VIT.map(function(x){return '<button type="button" role="radio" aria-checked="'+(v===x[0])+'" tabindex="'+(v===x[0]?0:-1)+'" class="'+(v===x[0]?'on':'')+'" data-v="'+x[0]+'" onclick="ccVitesse('+x[0]+')">'+x[1]+'</button>'}).join('')+'</span>'
+    +'<button type="button" class="cc-rp-x" id="rp-x-'+id+'" onclick="rpStop(\''+id+'\')"'+(E.t!=null?'':' hidden')+'>'+CC_IC.rejouer+'<span>Voir tout</span></button>'
+    +'<button type="button" class="cc-rp-pe" onclick="wowCineOuvrir(\'blk-'+id+'\')" aria-label="Rejeu en plein écran">'+CC_IC.plein+'<span>Plein écran</span></button>'
+  +'</div>';
+}
+/* La vitesse vaut pour tous les rejeux de la page. */
+function ccVitesse(v){
+  soc.vitesse=v;
+  document.querySelectorAll('.cc-vit').forEach(function(g){g.querySelectorAll('button').forEach(function(b){
+    var on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;
+  })});
+}
+function rpMaj(id){
+  var E=rpEtat[id];if(!E)return;
+  var el=document.getElementById(id);
+  if(el)el.innerHTML=tvNiveaux(E.l,E.taux,Object.assign({},E.o,{jusqua:E.t}));
+  if(typeof scMaj==='function')scMaj(id);
+  var h=document.getElementById('rp-h-'+id), t=document.getElementById('rp-t-'+id), g=document.getElementById('rp-go-'+id),
+      x=document.getElementById('rp-x-'+id), n=document.getElementById('rp-n-'+id), dec=E.dec||0;
+  var txt=E.t!=null?rpHM(E.t+dec):'Séance entière';
+  if(h)h.textContent=txt;
+  if(t){
+    var B=E.l&&E.l.length?rpBornes(E.l):null, v=E.t!=null?E.t:(B?B.f:0);
+    // « Séance entière » : le curseur revient au bout de la piste.
+    if(E.t!=null||B)t.value=v;
+    if(B&&B.f>B.d)t.style.setProperty('--p',Math.max(0,Math.min(100,(v-B.d)/(B.f-B.d)*100)).toFixed(2)+'%');
+    t.setAttribute('aria-valuetext',txt);
+  }
+  if(g){
+    g.classList.toggle('on',!!E.timer);g.setAttribute('aria-pressed',String(!!E.timer));
+    g.innerHTML=(E.timer?CC_IC.pause:CC_IC.jouer)+'<span>'+(E.timer?'Pause':'Rejouer la séance')+'</span>';
+  }
+  if(x){x.hidden=E.t==null;x.style.display=''}
+  var net=rpNetAt(E);
+  if(n){n.textContent=tvSigne(Math.round(net*100)/100);n.className='cc-rp-n '+tvCls(net)}
+  // Le ticker du plein écran, quand ce bloc y est affiché.
+  var tk=document.getElementById('wow-cine-tk'), blk=document.getElementById('blk-'+id);
+  if(tk&&blk&&blk.closest('#wow-cine')){tk.textContent=tvSigne(Math.round(net*100)/100);tk.className='cc-cine-n '+tvCls(net)}
+}
+
+/* ═══ Le plein écran : le même bloc, déplacé dans une salle noire ═══ */
+function wowCineOuvrir(blockId){
+  var vieux=document.getElementById('wow-cine');
+  if(vieux){if(vieux.classList.contains('ferme'))vieux.remove();else return}
+  var el=document.getElementById(blockId);if(!el)return;
+  var id=blockId.replace(/^blk-/,''), E=rpEtat[id]||{};
+  var home=document.createElement('div');home.id='wow-cine-home';home.style.display='none';
+  el.parentNode.insertBefore(home,el);
+  var ov=document.createElement('div');ov.id='wow-cine';ov.className='cc-cine';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',E.titre||'Rejeu de la séance');ov.setAttribute('data-casse','non');
+  if(E.coul)ov.style.setProperty('--cc-t',E.coul);
+  var av=E.uid&&typeof sfAvatar==='function'?'<span class="cc-cine-av">'+sfAvatar(E.uid,E.qui||'','cc-av',false)+'</span>':'';
+  ov.innerHTML='<div class="cc-cine-hd">'+av
+      +'<span class="cc-cine-t"><small>Rejeu de la séance</small><b>'+esc(E.titre||'Rejeu de la séance')+'</b></span>'
+      +'<span class="cc-cine-k"><small>Net à l’instant</small><span id="wow-cine-tk" class="cc-cine-n tv-mu">$0.00</span></span>'
+      +'<button type="button" class="cc-cine-x" onclick="wowCineFermer()">'+CC_IC.croix+'<span>Fermer</span></button></div>'
+    +'<div class="wow-cine-stage"></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('.wow-cine-stage').appendChild(el);
+  document.body.classList.add('wow-cine-actif');
+  document.addEventListener('keydown',ccCineTouche,true);
+  requestAnimationFrame(function(){ov.classList.add('on');var x=ov.querySelector('.cc-cine-x');if(x)x.focus({preventScroll:true})});
+  rpMaj(id);
+}
+function wowCineFermer(){
+  var ov=document.getElementById('wow-cine');if(!ov)return;
+  var home=document.getElementById('wow-cine-home'), el=ov.querySelector('.rp-block');
+  if(home&&el){home.parentNode.insertBefore(el,home);home.remove()}
+  document.body.classList.remove('wow-cine-actif');
+  document.removeEventListener('keydown',ccCineTouche,true);
+  ov.classList.remove('on');ov.classList.add('ferme');
+  setTimeout(function(){ov.remove()},280);
+  var b=el&&el.querySelector('.cc-rp-pe');if(b)b.focus({preventScroll:true});
+}
+function ccCineTouche(e){
+  var ov=document.getElementById('wow-cine');if(!ov||ov.classList.contains('ferme'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();wowCineFermer();return}
+  // Tab reste dans la fenêtre du plein écran.
+  if(e.key==='Tab'){
+    var l=[].slice.call(ov.querySelectorAll('button:not([hidden]),input,[tabindex="0"],a[href]')).filter(function(x){return x.offsetParent!==null});
+    if(!l.length)return;
+    var i=l.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus()}
+  }
+}
+
+/* ═══ Les vraies bougies : la bulle dit les copies, une étiquette « ×N » les marque ═══ */
+async function scMonter(el){
+  var id=el.dataset.sgc, iso=el.dataset.iso, E=rpEtat[id];
+  if(!E||!E.l||!E.l.length)return;
+  var racine=scRacine(E.l);
+  if(!racine){scRepli(el,'Contrat inconnu : tracé simplifié');return}
+  var tf=scChoix[id]||sgTfDefaut(iso);
+  var T=E.l.map(function(t){var e=sgUtc(iso,t.t0,t.tz||'Europe/Paris');return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:Number(t.brut)||0}});
+  var de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+  sgEtat(el,'Chargement…');
+  var D=await sgCharger(racine,tf,de,a);
+  if(!el.isConnected)return;
+  var err=sgErreur(D);
+  if(err){scRepli(el,err+' : tracé simplifié');return}
+  sgEtat(el,D.tf!==tf?('Affiché en '+D.tf+' : le '+tf+' n\'existe plus pour cette date'):'',D.tf!==tf?'info':'');
+  var ancien=scGraphes[id];
+  if(ancien){try{ancien.chart.remove()}catch(_){}}
+  var G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
+    var t=x.t, pts=tvPoints(t);
+    return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b>'
+      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>'+esc(t.qui||'')+(t.n>1?' · ×'+t.n+' comptes'+(t.egaux?' ('+tvSigne(t.u)+' chacun)':''):(t.cpt?' · '+esc(t.cpt):''))+'</em>'
+      +'<em>Entrée '+String(t.t0).slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
+      +'<em>Sortie '+String(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
+      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+'</em></div>';
+  });
+  G.T=T;G.tz=(E.l[0]&&E.l[0].tz)||'Europe/Paris';G.iso=iso;G.n=G.barres.length;
+  // Le réticule au violet de Comparer (celui de la fiche reste doré).
+  try{var rv={color:'rgba(196,150,255,.5)',width:1,style:3,labelBackgroundColor:'#2B1F3D'};G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}})}catch(_){}
+  if(E.l.some(function(t){return t.n>1})){
+    try{G.cc=ccCopiesPrimitive(T,G.barres.map(function(b){return b.time}),G.pas,G.off);G.serie.attachPrimitive(G.cc)}catch(_){G.cc=null}
+  }
+  scGraphes[id]=G;
+  scMaj(id);
+}
+function scMaj(id){
+  var G=scGraphes[id], E=rpEtat[id];
+  if(!G||!E||!G.hote.isConnected)return;
+  var lim=null;
+  if(E.t!=null){
+    var hms=[Math.floor(E.t/3600),Math.floor(E.t%3600/60),E.t%60].map(function(v){return String(v).padStart(2,'0')}).join(':');
+    lim=sgUtc(G.iso,hms,G.tz);
+  }
+  var n=lim==null?G.barres.length:G.barres.filter(function(b){return b.time-G.off<=lim}).length;
+  if(n!==G.n){
+    // Le cadrage ne bouge pas : sinon la bibliothèque se recale sur la dernière bougie montrée.
+    var ts=G.chart.timeScale(), lr=ts.getVisibleLogicalRange();
+    G.serie.setData(G.barres.slice(0,Math.max(1,n)));G.n=n;
+    if(lr)ts.setVisibleLogicalRange(lr);
+  }
+  G.prim.rejeu(lim);
+  if(G.cc)G.cc.rejeu(lim);
+}
+function scMonterTout(){
+  Object.keys(scGraphes).forEach(function(k){
+    var g=scGraphes[k];
+    if(g&&g.hote&&!g.hote.isConnected){try{g.chart.remove()}catch(_){}delete scGraphes[k]}
+  });
+  document.querySelectorAll('.sg[data-sgc]').forEach(function(el){
+    var g=scGraphes[el.dataset.sgc], c=el.querySelector('.sg-c');
+    if((!g||g.hote!==c)&&!el._ccM){el._ccM=1;Promise.resolve(scMonter(el)).catch(function(){}).then(function(){el._ccM=0})}
+  });
+  ccApres();
+}
+/* « ×N » à côté de l'entrée d'un trade copié sur plusieurs comptes. */
+function ccCopiesPrimitive(T,barres,pas,off){
+  var ch=null, se=null, maj=null, jusqua=null;
+  var xDe=function(t){
+    var d=t+off, lo=0, hi=barres.length-1, k=-1;
+    while(lo<=hi){var m=(lo+hi)>>1;if(barres[m]<=d){k=m;lo=m+1}else hi=m-1}
+    if(k<0)return null;
+    var frac=Math.max(0,Math.min(1,(d-barres[k])/pas)), ts=ch.timeScale(), x0=ts.logicalToCoordinate(k);
+    return x0==null?null:x0+(frac-.5)*ts.options().barSpacing;
+  };
+  var rendu={draw:function(target){
+    if(!ch||!se)return;
+    target.useMediaCoordinateSpace(function(o){
+      var c=o.context;c.save();
+      c.font='600 11px Geist, -apple-system, BlinkMacSystemFont, sans-serif';c.textBaseline='middle';c.textAlign='center';
+      T.forEach(function(x){
+        if(!x.t.n||x.t.n<2||(jusqua!=null&&x.e>jusqua))return;
+        var xe=xDe(x.e), ye=se.priceToCoordinate(x.t.ent);if(xe==null||ye==null)return;
+        var txt='×'+x.t.n, w=Math.ceil(c.measureText(txt).width)+12, h=17, y=x.t.sens==='L'?ye+13:ye-13-h, r=8.5;
+        c.beginPath();
+        c.moveTo(xe-w/2+r,y);c.arcTo(xe+w/2,y,xe+w/2,y+h,r);c.arcTo(xe+w/2,y+h,xe-w/2,y+h,r);c.arcTo(xe-w/2,y+h,xe-w/2,y,r);c.arcTo(xe-w/2,y,xe+w/2,y,r);c.closePath();
+        c.fillStyle='rgba(22,16,32,.92)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(196,150,255,.75)';c.stroke();
+        c.fillStyle='#F1E6FF';c.fillText(txt,xe,y+h/2+.5);
+      });
+      c.restore();
+    });
+  }};
+  return {
+    rejeu:function(t){if(t!==jusqua){jusqua=t;if(maj)maj()}},
+    attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},
+    detached:function(){ch=null;se=null;maj=null},
+    paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
+  };
+}
+
+/* ═══ LE CLASSEMENT ═══
+   Sur une période (aujourd'hui, la semaine, le mois, depuis le début), classé au
+   nombre de payouts encaissés — à égalité au montant, jamais affiché, puis aux
+   jours verts —, ou aux jours verts. Il vient de `stats.jours` (et de `stats.nPay`
+   et `stats.pay` pour depuis le début), publiés par chaque membre avec son profil.
+   Couleurs et nombres seulement : aucun montant. Les profils privés n'y sont pas. */
+var CC_PER=[['jour','Aujourd’hui','Jour'],['semaine','Cette semaine','Semaine'],['mois','Ce mois','Mois'],['tout','Depuis le début','Tout']];
+function ccClPerLib(P){return {jour:'aujourd’hui',semaine:'cette semaine',mois:'ce mois-ci',tout:'depuis le début'}[soc.periode]||''}
+function ccClJours(P){
+  var a=new Date(P.a+'T00:00:00'), d=P.tout?new Date(a.getTime()-27*864e5):new Date(P.de+'T00:00:00'), out=[];
+  for(var x=new Date(d);x<=a&&out.length<62;x.setDate(x.getDate()+1))out.push(ccIso(x));
+  return out;
+}
+function ccClListe(P,crit){
+  var moi=currentUser&&currentUser.uid, J0=ccClJours(P);
+  var l=(soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive}).map(function(u){
+    var J=u.stats.jours||{}, pay=0, nPay=0, seances=0, verts=0;
+    Object.keys(J).forEach(function(iso){
+      if(iso>P.a||(!P.tout&&iso<P.de))return;
+      var j=J[iso]||{}, py=Number(j.pay)||0, pn=Number(j.pnl)||0;
+      if(py>0){pay+=py;nPay++}
+      if(pn){seances++;if(pn>0)verts++}
+    });
+    if(P.tout){
+      if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
+      if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))nPay=Number(u.stats.nPay);
+    }
+    var serie=0;
+    Object.keys(J).filter(function(i){return i<=P.a&&Number((J[i]||{}).pnl)}).sort().reverse().some(function(i){if(Number(J[i].pnl)>0){serie++;return false}return true});
+    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,seances:seances,verts:verts,serie:serie,
+      val:crit==='verts'?verts:nPay,
+      bande:J0.map(function(i){var j=J[i]||{},pn=Number(j.pnl)||0;return {iso:i,c:pn>0?'g':pn<0?'r':'o',p:(Number(j.pay)||0)>0}})};
+  });
+  var cle=function(x){return crit==='verts'?[x.verts,x.seances?x.verts/x.seances:0,x.nPay,x.pay]:[x.nPay,x.pay,x.verts]};
+  l.sort(function(a,b){var A=cle(a),B=cle(b);for(var i=0;i<A.length;i++)if(B[i]!==A[i])return B[i]-A[i];return a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
+  var r=0;
+  l.forEach(function(x,i){var p=l[i-1];if(!p||cle(p).join('|')!==cle(x).join('|'))r=i+1;x.rang=x.val>0?r:0});
+  return l;
+}
+function socClassementHTML(){
+  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…')+'</div>';
+  soc.periode=soc.periode||'tout';
+  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
+  var P=socPeriode(), crit=CC.critere==='verts'?'verts':'pay', L=ccClListe(P,crit);
+  var classes=L.filter(function(x){return x.rang>0}), autres=L.filter(function(x){return !x.rang});
+  return '<div class="cc cc-cl" data-casse="non">'
+    +ccClTeteHTML(P,crit,L,classes)
+    +(L.length
+      ?(classes.length?ccPodiumHTML(classes.slice(0,3),crit):ccVideHTML(CC_IC.trophee,crit==='verts'?'Pas encore de jour vert '+ccClPerLib(P):'Pas encore de payout '+ccClPerLib(P),
+          crit==='verts'?'Le podium se remplit au premier jour vert publié.':'Le podium se remplit au premier payout encaissé.'))
+        +ccClRangsHTML(classes.slice(3),autres,crit,P)
+      :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.'))
+    +'<p class="cc-cl-leg"><span><i class="g"></i>jour vert</span><span><i class="r"></i>jour rouge</span><span><i class="o"></i>sans séance</span>'
+      +'<span><i class="o p"></i>jour de payout</span><em>Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des couleurs et des nombres.</em></p>'
+  +'</div>';
+}
+function ccClUnite(x,crit){return crit==='verts'?(x.verts>1?'jours verts':'jour vert'):(x.nPay>1?'payouts':'payout')}
+function ccClSous(x,crit){
+  return crit==='verts'?(x.seances?'sur '+ccS(x.seances,'séance')+' · ':'')+ccS(x.nPay,'payout')
+    :(x.seances?ccS(x.verts,'jour vert','jours verts')+' sur '+x.seances:'aucune séance publiée');
+}
+function ccClSousC(x,crit){
+  return crit==='verts'?(x.seances?x.verts+'/'+x.seances+' séances · ':'')+ccS(x.nPay,'payout'):(x.seances?x.verts+' verts / '+x.seances+' j.':'aucune séance');
+}
+function ccClTeteHTML(P,crit,L,classes){
+  var moi=L.find(function(x){return x.moi});
+  var seg=function(cle,v,lib,on,clic){return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'">'+lib+'</button>'};
+  return '<section class="cc-tete cc-cl-tete" onmousemove="ccHalo(event,this)">'
+    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
+    +'<span class="cc-mot" aria-hidden="true">Podium</span>'
+    +'<div class="cc-tete-h">'
+      +'<div class="cc-tete-t"><span class="cc-sur">Classement</span>'
+        +'<h2>'+(crit==='verts'?'Qui aligne le plus de jours verts':'Qui encaisse le plus de payouts')+'</h2>'
+        +'<p>'+esc(ccS(L.length,'trader'))+' · '+(crit==='verts'?'classés aux jours verts':'classés au nombre de payouts, à égalité au montant (jamais affiché)')+' · '+esc(ccClPerLib(P))+'.</p></div>'
+      +ccClMoiHTML(moi,classes,crit,P)
+    +'</div>'
+    +'<div class="cc-cl-ctl">'
+      +'<div class="cc-seg" role="radiogroup" aria-label="Période" onkeydown="ccSegTouche(event)">'+CC_PER.map(function(x){return seg('per',x[0],'<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>',soc.periode===x[0],'soc.periode=\''+x[0]+'\';renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg" role="radiogroup" aria-label="Classer par" onkeydown="ccSegTouche(event)">'+seg('crit','pay','Payouts',crit==='pay','ccClCritere(\'pay\')')+seg('crit','verts','Jours verts',crit==='verts','ccClCritere(\'verts\')')+'</div>'
+    +'</div>'
+  +'</section>';
+}
+function ccClCritere(c){CC.critere=c;renderCommu()}
+function ccClMoiHTML(moi,classes,crit,P){
+  if(!moi){
+    var S=typeof socProfil==='function'?socProfil():{};
+    var pq=S.prive?'Ton profil est privé : il reste hors du classement.':(!S.pseudo?'Choisis un pseudo pour entrer dans le classement.'
+      :'Active « Apparaître dans le classement » dans tes réglages de la Communauté pour y entrer.');
+    return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
+  }
+  var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+'</span>';
+  if(!moi.rang)return '<div class="cc-moi">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc((crit==='verts'?'Aucun jour vert ':'Aucun payout ')+ccClPerLib(P))+'.</em></span></div>';
+  return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
+    +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
+    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi,crit)+' · '+ccClSous(moi,crit))+'</em></span></button>';
+}
+function ccClVoirMoi(){
+  var el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)');
+  if(!el&&!CC.clTout){CC.clTout=true;renderCommu();el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)')}
+  if(!el)return;
+  el.scrollIntoView({block:'center',behavior:ccCalme()?'auto':'smooth'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+function ccMedHTML(r,cls){return '<span class="cc-med m'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
+function ccBandeHTML(b,cls){
+  return '<span class="cc-bd '+(cls||'')+'" aria-hidden="true">'+b.map(function(x){return '<i class="'+x.c+(x.p?' p':'')+'"></i>'}).join('')+'</span>';
+}
+function ccPodiumHTML(top,crit){
+  var places=[top[1],top[0],top[2]];
+  return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
+    if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
+    var pos=top.indexOf(x)+1;
+    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x,crit))+'">'
+      +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(x.rang>3?pos:x.rang)+'</span>'
+      +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+      +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
+      +'<span class="cc-pod-s">'+esc(ccClSous(x,crit))+'</span>'
+      +ccBandeHTML(x.bande,'pod')
+      +'<span class="cc-pod-m" aria-hidden="true"><span>'+pos+'</span></span>'
+    +'</button>';
+  }).join('')+'</section>';
+}
+function ccClLigneHTML(x,crit){
+  return '<li><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+(x.rang?'':' nc')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')">'
+    +'<span class="cc-cl-rg">'+(x.rang||'–')+'</span>'
+    +sfAvatar(x.uid,x.pseudo,'cc-av',false)
+    +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+    +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
+    +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x,crit))+'</span><span class="c">'+esc(ccClSousC(x,crit))+'</span></span>'
+    +ccBandeHTML(x.bande,'l')
+    +'<span class="cc-cl-se">'+(x.serie>=2?'<i aria-hidden="true"></i><span class="l">'+x.serie+' verts d’affilée</span><span class="c">'+x.serie+' d’affilée</span>':'')+'</span>'
+  +'</button></li>';
+}
+function ccClRangsHTML(reste,autres,crit,P){
+  var lim=CC.clTout?1e9:20, moiI=reste.findIndex(function(x){return x.moi}), h='';
+  if(reste.length){
+    var vus=reste.slice(0,lim);
+    h+='<section class="cc-cl-b" aria-label="La suite du classement"><h3>La suite du classement</h3><ol class="cc-cl-ol">'+vus.map(function(x){return ccClLigneHTML(x,crit)}).join('')
+      +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(reste[moiI],crit):'')+'</ol>'
+      +(reste.length>lim?'<button type="button" class="cc-btn cc-cl-plus" onclick="CC.clTout=true;renderCommu()">Afficher les '+(reste.length-lim)+' suivants</button>':'')
+    +'</section>';
+  }
+  if(autres.length){
+    h+='<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((crit==='verts'?'Sans jour vert ':'Sans payout ')+ccClPerLib(P))+'</h3><ol class="cc-cl-ol">'
+      +autres.map(function(x){return ccClLigneHTML(x,crit)}).join('')+'</ol></section>';
+  }
+  return h;
+}

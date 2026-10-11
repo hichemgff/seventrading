@@ -18036,6 +18036,567 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* ── Mouvement réduit ── */
 html.v2-calme #eq,html.v2-calme #eq *,html.v2-calme #eq *::before,html.v2-calme #eq *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#eq,#eq *,#eq *::before,#eq *::after{animation:none!important;transition:none!important}}
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · COMPARER LES SÉANCES (violet #A852F1) ET CLASSEMENT (lavande
+   #C2B5FD) — outils/communaute/comparer.css (code : comparer.js, préfixe cc-).
+   Verre gris du site, couleur d'identité au contour, au liseré du haut et en
+   lueur ; vert / rouge pleins pour les données ; chaque trader garde sa couleur.
+   ══════════════════════════════════════════════════════════════════════════ */
+#soc-host .cc,#wow-cine.cc-cine{--cc-c:#A852F1;--cc-cl:#D9B8FF;--cc-ink:#EDEDED;--cc-body:rgba(237,237,237,.74);--cc-mute:rgba(237,237,237,.52);
+  --cc-mute2:rgba(237,237,237,.36);--cc-g:#2FCB6E;--cc-gt:#4BE08A;--cc-r:#F2555A;--cc-rt:#FF8A8E;
+  --cc-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028))),var(--lg-teinte,rgba(15,15,17,.66));
+  --cc-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14));--cc-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
+  --cc-cols:minmax(190px,236px) minmax(0,1fr) 128px 118px 30px;--cc-gap:18px;
+  font-family:var(--v-sans,'Geist',-apple-system,BlinkMacSystemFont,sans-serif);font-variant-numeric:tabular-nums;color:var(--cc-ink)}
+#soc-host .cc-cl{--cc-c:#C2B5FD;--cc-cl:#E1DAFF}
+#soc-host .cc{display:grid;gap:18px;padding:2px 0 44px;font-size:13.5px;line-height:1.45}
+:is(#soc-host .cc,#wow-cine.cc-cine) *{box-sizing:border-box}
+#soc-host .cc :is(h2,h3,p,ol){margin:0}
+:is(#soc-host .cc,#wow-cine.cc-cine) button{font-family:inherit}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cci{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cci.f{fill:currentColor;stroke:none}
+:is(#soc-host .cc,#wow-cine.cc-cine) .pos{color:var(--cc-gt)!important}
+:is(#soc-host .cc,#wow-cine.cc-cine) .neg{color:var(--cc-rt)!important}
+:is(#soc-host .cc,#wow-cine.cc-cine) .tv-mu{color:var(--cc-mute)!important}
+html.v2 :is(#soc-host .cc,#wow-cine.cc-cine) :focus-visible{outline:2px solid var(--cc-cl,#D9B8FF)!important;outline-offset:2px!important}
+
+/* ── Les boutons et le choix à pastilles de la maison ── */
+#soc-host .cc-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 15px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;font-weight:500;color:var(--cc-ink);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.1);transition:box-shadow .2s,color .2s}
+#soc-host .cc-btn:hover{color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 60%,transparent)}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:3px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(255,255,255,.02)),rgba(14,14,16,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:999px;
+  font-size:13px;font-weight:500;color:var(--cc-body);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button:hover{color:#fff;background:rgba(255,255,255,.05)}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button.on{color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc-c) 40%,rgba(255,255,255,.08)),color-mix(in srgb,var(--cc-c) 17%,rgba(255,255,255,.03)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 62%,transparent),0 4px 14px -5px color-mix(in srgb,var(--cc-c) 75%,transparent)}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button .c{display:none}
+#soc-host .cc-toi{flex:0 0 auto;display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font-style:normal;font-size:11px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+:is(#soc-host .cc,#wow-cine.cc-cine) .cc-pt{display:inline-block;flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--c,#DCDFE5);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#DCDFE5) 20%,transparent)}
+#soc-host .cc-sens{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+#soc-host .cc-sens.l{color:#BDF5D3;background:rgba(47,203,110,.13);box-shadow:inset 0 0 0 1px rgba(47,203,110,.32)}
+#soc-host .cc-sens.s{color:#FFC7C9;background:rgba(242,85,90,.13);box-shadow:inset 0 0 0 1px rgba(242,85,90,.32)}
+/* « ×N comptes » : un trade copié sur plusieurs comptes. */
+#soc-host .cc-x{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 7px;border-radius:999px;font-size:11.5px;font-weight:600;color:#F0E4FF;white-space:nowrap;cursor:help;
+  background:color-mix(in srgb,var(--cc-c) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 58%,transparent)}
+#soc-host .cc-x .cci{width:13px;height:13px}
+
+/* ── Chargement et page vide ── */
+#soc-host .cc-charge{display:flex;align-items:center;gap:12px;padding:22px 24px;border-radius:22px;color:var(--cc-body);background:var(--cc-verre);border:1px solid rgba(255,255,255,.08);box-shadow:var(--cc-arete)}
+#soc-host .cc-charge-l{display:inline-flex;gap:5px}
+#soc-host .cc-charge-l i{width:7px;height:7px;border-radius:50%;background:var(--cc-c);animation:cc-pt 1.1s ease-in-out infinite}
+#soc-host .cc-charge-l i:nth-child(2){animation-delay:.15s}#soc-host .cc-charge-l i:nth-child(3){animation-delay:.3s}
+@keyframes cc-pt{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+#soc-host .cc-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 24px;border-radius:22px;background:var(--cc-verre);
+  border:1px solid color-mix(in srgb,var(--cc-c) 26%,rgba(255,255,255,.08));box-shadow:var(--cc-arete),var(--cc-ombre)}
+#soc-host .cc-vide b{font-size:16px;font-weight:600;color:#F2F2F3}
+#soc-host .cc-vide p{max-width:460px;color:var(--cc-mute);font-size:13px}
+#soc-host .cc-vide-i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--cc-cl);margin-bottom:4px;
+  background:color-mix(in srgb,var(--cc-c) 14%,rgba(10,10,12,.6));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+#soc-host .cc-vide-i .cci{width:24px;height:24px}
+
+/* ══ La tête : le pupitre de la page (un seul) ══ */
+#soc-host .cc-tete{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:22px 24px 16px;
+  border:1px solid color-mix(in srgb,var(--cc-c) 34%,rgba(255,255,255,.1));
+  background:radial-gradient(70% 120% at 0% 0%,color-mix(in srgb,var(--cc-c) 17%,transparent),transparent 60%),var(--cc-verre);
+  box-shadow:var(--cc-arete),var(--cc-ombre),0 30px 80px -52px color-mix(in srgb,var(--cc-c) 75%,transparent)}
+#soc-host .cc-tete::before{content:'';position:absolute;z-index:1;left:28px;right:28px;top:0;height:2px;border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg,transparent,var(--cc-c),transparent);opacity:.95}
+#soc-host .cc-fond{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#soc-host .cc-fond .sol{position:absolute;left:-30%;right:-30%;bottom:-12%;height:72%;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;
+  background-image:linear-gradient(color-mix(in srgb,var(--cc-c) 32%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--cc-c) 32%,transparent) 1px,transparent 1px);
+  background-size:46px 46px;-webkit-mask-image:linear-gradient(0deg,#000 4%,transparent 78%);mask-image:linear-gradient(0deg,#000 4%,transparent 78%);opacity:.34;animation:cc-sol 6s linear infinite}
+@keyframes cc-sol{to{background-position:0 46px,0 0}}
+#soc-host .cc-fond .halo{position:absolute;width:560px;height:560px;left:calc(var(--mx,.82)*100% - 280px);top:calc(var(--my,.25)*100% - 280px);border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--cc-c) 20%,transparent),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
+/* Le mot géant en contour, en bas à droite : le numéro du jour (Comparer), « Podium » (Classement). */
+#soc-host .cc-mot{position:absolute;z-index:-1;right:26px;bottom:-34px;pointer-events:none;white-space:nowrap;font-size:clamp(150px,16vw,230px);line-height:1;font-weight:800;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.075);transform:translateX(calc((var(--mx,.5) - .5)*-22px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#soc-host .cc-tete-h{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+#soc-host .cc-tete-t{flex:1 1 380px;min-width:0}
+#soc-host .cc-sur{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--cc-cl)}
+#soc-host .cc-live{width:7px;height:7px;border-radius:50%;background:var(--cc-g);animation:cc-live 2s ease-out infinite}
+@keyframes cc-live{0%{box-shadow:0 0 0 0 rgba(47,203,110,.6)}80%,100%{box-shadow:0 0 0 9px rgba(47,203,110,0)}}
+#soc-host .cc-tete h2{margin-top:6px;font-size:20px;font-weight:650;line-height:1.2;color:#F6F6F7}
+#soc-host .cc-tete h2 span{font-weight:500;color:var(--cc-mute)}
+#soc-host .cc-tete-t>p{margin-top:8px;font-size:13.5px;color:var(--cc-body)}
+#soc-host .cc-commun{display:inline-flex;align-items:center;height:22px;padding:0 10px;margin-right:9px;border-radius:999px;font-size:12px;font-weight:600;color:#F2E8FF;
+  background:color-mix(in srgb,var(--cc-c) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 58%,transparent)}
+#soc-host .cc-pile{display:inline-flex;align-items:center;vertical-align:middle;margin:-3px 9px 0 0}
+#soc-host .cc-pile>span{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px #16131c,0 0 0 3.5px var(--c)}
+#soc-host .cc-pile>span+span{margin-left:-5px}
+#soc-host .cc-pile .sf-av{width:24px;height:24px;font-size:9.5px;cursor:default;box-shadow:none}
+#soc-host .cc-pile em{margin-left:6px;font-style:normal;font-size:11.5px;color:var(--cc-mute)}
+#soc-host .cc-kpi{display:flex;flex:0 0 auto;border-radius:16px}
+#soc-host .cc-k{display:flex;flex-direction:column;gap:3px;padding:10px 16px;min-width:82px}
+#soc-host .cc-k+.cc-k{box-shadow:-1px 0 0 rgba(255,255,255,.06)}
+#soc-host .cc-k b{font-size:20px;font-weight:650;line-height:1.1;color:#F4F4F5;white-space:nowrap}
+#soc-host .cc-k b i{font-style:normal;font-weight:400;color:var(--cc-mute);margin:0 3px}
+#soc-host .cc-k span{font-size:11.5px;color:var(--cc-mute);white-space:nowrap}
+
+/* Le rail des jours */
+#soc-host .cc-rail{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
+#soc-host .cc-rail-h{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;color:var(--cc-mute)}
+#soc-host .cc-rail-h b{font-weight:600;color:var(--cc-cl)}
+#soc-host .cc-sw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;height:32px;padding:0 13px 0 6px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;color:var(--cc-body);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:color .2s}
+#soc-host .cc-sw i{position:relative;flex:0 0 auto;width:32px;height:20px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);transition:background .2s}
+#soc-host .cc-sw i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+#soc-host .cc-sw.on{color:#fff}
+#soc-host .cc-sw.on i{background:var(--cc-g)}
+#soc-host .cc-sw.on i::after{transform:translateX(12px)}
+#soc-host .cc-rail-b{display:flex;align-items:center;gap:6px}
+#soc-host .cc-rail-f{position:relative;flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 4px 6px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+#soc-host .cc-rail-f::-webkit-scrollbar{display:none}
+#soc-host .cc-rail-fl{all:unset;box-sizing:border-box;flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--cc-body);
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transition:color .2s,opacity .2s}
+#soc-host .cc-rail-fl:hover{color:#fff}
+#soc-host .cc-rail-fl:disabled{opacity:.28;cursor:default}
+#soc-host .cc-j{all:unset;box-sizing:border-box;position:relative;flex:0 0 auto;scroll-snap-align:center;width:60px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:16px;cursor:pointer;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+#soc-host .cc-j-s{font-size:11px;color:var(--cc-mute)}
+#soc-host .cc-j>b{font-size:20px;font-weight:650;line-height:1.2;color:var(--cc-body)}
+#soc-host .cc-j-m{font-size:11px;color:var(--cc-mute2)}
+#soc-host .cc-j-p{display:flex;align-items:center;gap:3px;height:7px;margin-top:6px}
+#soc-host .cc-j-p i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+#soc-host .cc-j-p em{margin-left:2px;font-style:normal;font-size:11px;font-weight:600;line-height:1;color:var(--cc-mute)}
+#soc-host .cc-j.commun .cc-j-p em{color:var(--cc-cl)}
+#soc-host .cc-j.on .cc-j-p em{color:#fff}
+#soc-host .cc-j.commun{background:color-mix(in srgb,var(--cc-c) 10%,rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 40%,transparent)}
+#soc-host .cc-j.commun>b{color:#F4F4F5}
+#soc-host .cc-j:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#soc-host .cc-j.commun:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 70%,transparent)}
+#soc-host .cc-j.on{background:linear-gradient(180deg,color-mix(in srgb,var(--cc-c) 38%,transparent),color-mix(in srgb,var(--cc-c) 14%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 85%,#fff),0 12px 26px -12px color-mix(in srgb,var(--cc-c) 95%,transparent)}
+#soc-host .cc-j.on>b{color:#fff}
+#soc-host .cc-j.on .cc-j-s,#soc-host .cc-j.on .cc-j-m{color:rgba(255,255,255,.78)}
+#soc-host .cc-j.auj::after{content:'';position:absolute;top:8px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--cc-g)}
+#soc-host .cc-j:focus-visible{outline-offset:1px}
+
+/* ══ Les traders du jour : un menu déroulant chacun ══ */
+#soc-host .cc-liste{display:grid;gap:10px}
+#soc-host .cc-liste-h{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 4px 0}
+#soc-host .cc-liste-h h3{font-size:16px;font-weight:650;color:#F2F2F3}
+#soc-host .cc-liste-h p{flex:1 1 260px;font-size:12.5px;color:var(--cc-mute)}
+#soc-host .cc-axe{display:grid;grid-template-columns:var(--cc-cols);gap:var(--cc-gap);padding:0 19px;height:16px;margin:2px 0 -4px}
+#soc-host .cc-axe-f{grid-column:2;position:relative;container-type:inline-size}
+@container (max-width:560px){#soc-host .cc-axe-f span.imp{display:none}}
+@container (max-width:270px){#soc-host .cc-axe-f span.imp2{display:none}}
+#soc-host .cc-axe-f span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;line-height:16px;color:var(--cc-mute2);white-space:nowrap}
+#soc-host .cc-axe-f span.deb{transform:none}
+#soc-host .cc-axe-f span.fin{transform:translateX(-100%)}
+#soc-host .cc-tr{--cc-t:#DCDFE5;position:relative;border-radius:20px;border:1px solid color-mix(in srgb,var(--cc-t) 16%,rgba(255,255,255,.07));
+  background:radial-gradient(55% 150% at 0% 50%,color-mix(in srgb,var(--cc-t) 9%,transparent),transparent 62%),var(--cc-verre);
+  box-shadow:var(--cc-arete),0 10px 28px -18px rgba(0,0,0,.9);transition:border-color .25s,box-shadow .3s;animation:cc-entre .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes cc-entre{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#soc-host .cc-tr::before{content:'';position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--cc-t);opacity:.9;
+  box-shadow:0 0 14px color-mix(in srgb,var(--cc-t) 70%,transparent)}
+#soc-host .cc-tr:hover{border-color:color-mix(in srgb,var(--cc-t) 36%,rgba(255,255,255,.08))}
+#soc-host .cc-tr.on{border-color:color-mix(in srgb,var(--cc-t) 50%,rgba(255,255,255,.1));
+  box-shadow:var(--cc-arete),0 24px 54px -28px color-mix(in srgb,var(--cc-t) 55%,transparent),0 12px 32px -14px rgba(0,0,0,.85)}
+#soc-host .cc-tr.on::after{content:'';position:absolute;left:26px;right:26px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--cc-t),transparent)}
+#soc-host .cc-tr-h{margin:0;font:inherit}
+#soc-host .cc-tr-b{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:var(--cc-cols);gap:var(--cc-gap);align-items:center;
+  padding:14px 18px;min-height:70px;border-radius:20px;cursor:pointer}
+html.v2 #soc-host .cc .cc-tr-b:focus-visible{outline:2px solid color-mix(in srgb,var(--cc-t) 75%,#fff)!important;outline-offset:-3px!important}
+#soc-host .cc-qui{display:flex;align-items:center;gap:12px;min-width:0}
+#soc-host .cc-av-w{flex:0 0 auto;width:44px;height:44px;padding:2px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--cc-t),color-mix(in srgb,var(--cc-t) 25%,transparent) 55%,var(--cc-t))}
+#soc-host .cc-av-w .sf-av{width:40px;height:40px;font-size:13.5px;cursor:inherit;box-shadow:0 0 0 2px #121215}
+#soc-host .cc-qui-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+#soc-host .cc-qui-t>b{display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;font-weight:600;color:#F4F4F5}
+#soc-host .cc-nom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-qui-t small{font-size:12px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-qui-t small.cc-qui-m{display:none}
+#soc-host .cc-fr{position:relative;display:block;height:26px;min-width:0}
+#soc-host .cc-fr-l{position:absolute;inset:0}
+#soc-host .cc-fr-l::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:rgba(255,255,255,.07)}
+#soc-host .cc-fr-l i{position:absolute;top:50%;height:8px;margin-top:-4px;min-width:4px;border-radius:4px;background:#8E8E96;transform-origin:left center;
+  animation:cc-trait .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.15s + var(--i,0)*50ms)}
+@keyframes cc-trait{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+#soc-host .cc-fr-l i.g{background:var(--cc-g)}
+#soc-host .cc-fr-l i.r{background:var(--cc-r)}
+#soc-host .cc-fr-l i.x{height:12px;margin-top:-6px;box-shadow:0 0 0 1.5px #101013,0 0 0 3px color-mix(in srgb,var(--cc-t) 75%,transparent)}
+#soc-host .cc-chif{display:flex;gap:18px;justify-content:flex-end}
+#soc-host .cc-chif>span{display:flex;flex-direction:column;align-items:flex-end;font-size:11.5px;line-height:1.25;color:var(--cc-mute)}
+#soc-host .cc-chif b{font-size:16px;font-weight:600;color:#EDEDED}
+#soc-host .cc-net{display:flex;flex-direction:column;align-items:flex-end;font-size:17px;font-weight:650;line-height:1.2;white-space:nowrap}
+#soc-host .cc-net small{font-size:11px;font-weight:500;color:var(--cc-mute)!important}
+#soc-host .cc-chev{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--cc-body);background:rgba(255,255,255,.05);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transition:transform .4s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s}
+#soc-host .cc-chev .cci{width:16px;height:16px}
+#soc-host .cc-tr-b:hover .cc-chev{color:#fff;background:rgba(255,255,255,.09)}
+#soc-host .cc-tr.on .cc-chev{transform:rotate(180deg);color:#fff;background:color-mix(in srgb,var(--cc-t) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-t) 55%,transparent)}
+
+/* Le panneau d'un trader */
+#soc-host .cc-tr-p{padding:0 18px 18px}
+#soc-host .cc-tr-p[hidden]{display:none}
+#soc-host .cc-p-in{border-top:1px solid rgba(255,255,255,.06);padding-top:14px}
+#soc-host .cc-tr-p.cc-ouvre .cc-p-in{animation:cc-ouvre .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes cc-ouvre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#soc-host .cc-p-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+#soc-host .cc-p-txt{flex:1 1 320px;font-size:13px;color:var(--cc-body)}
+#soc-host .cc-p-txt b{font-weight:600;color:#fff}
+#soc-host .cc-vues{display:grid;gap:22px;margin-top:14px}
+#soc-host .cc-vue{min-width:0}
+#soc-host .cc-vue-h{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:14px;min-width:0}
+#soc-host .cc-vue-h b{font-weight:600;color:#F2F2F3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#soc-host .cc-vue-h .jd-flogo{width:24px;height:24px;border-radius:7px}
+#soc-host .cc-vue-nb{font-size:12.5px;color:var(--cc-mute);white-space:nowrap}
+#soc-host .cc-vue-h em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap}
+#soc-host .cc-sym{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#EFE4FF;
+  background:color-mix(in srgb,var(--cc-c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 46%,transparent)}
+
+/* Le rejeu */
+:is(#soc-host,#wow-cine) .cc-rp{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:0 0 10px;padding:10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-family:var(--v-sans,'Geist',sans-serif);font-variant-numeric:tabular-nums}
+:is(#soc-host,#wow-cine) .cc-rp-go{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 12px;border-radius:999px;cursor:pointer;
+  font-size:13px;font-weight:600;color:#F6EEFF;white-space:nowrap;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc-c,#A852F1) 40%,rgba(255,255,255,.06)),color-mix(in srgb,var(--cc-c,#A852F1) 18%,rgba(255,255,255,.02)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px color-mix(in srgb,var(--cc-c,#A852F1) 62%,transparent),0 8px 22px -10px color-mix(in srgb,var(--cc-c,#A852F1) 90%,transparent)}
+:is(#soc-host,#wow-cine) .cc-rp-go .cci{width:15px;height:15px}
+:is(#soc-host,#wow-cine) .cc-rp-go.on{animation:cc-joue 1.6s ease-in-out infinite}
+@keyframes cc-joue{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px color-mix(in srgb,#A852F1 85%,transparent),0 0 0 6px color-mix(in srgb,#A852F1 16%,transparent)}}
+:is(#soc-host,#wow-cine) .cc-rp-piste{flex:1 1 240px;min-width:170px;display:flex;flex-direction:column;gap:1px}
+:is(#soc-host,#wow-cine) .cc-rp-r{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:0;padding:0;background:transparent;border:0;cursor:pointer;accent-color:var(--cc-c,#A852F1)}
+:is(#soc-host,#wow-cine) .cc-rp-r::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--cc-c,#A852F1) var(--p,100%),rgba(255,255,255,.11) var(--p,100%))}
+:is(#soc-host,#wow-cine) .cc-rp-r::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.11)}
+:is(#soc-host,#wow-cine) .cc-rp-r::-moz-range-progress{height:6px;border-radius:3px;background:var(--cc-c,#A852F1)}
+:is(#soc-host,#wow-cine) .cc-rp-r::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#fff;border:0;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--cc-c,#A852F1) 55%,transparent),0 2px 6px rgba(0,0,0,.6)}
+:is(#soc-host,#wow-cine) .cc-rp-r::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc-c,#A852F1) 55%,transparent)}
+:is(#soc-host,#wow-cine) .cc-rp-r:focus-visible{outline:none}
+:is(#soc-host,#wow-cine) .cc-rp-r:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--cc-cl,#D9B8FF),0 2px 6px rgba(0,0,0,.6)}
+:is(#soc-host,#wow-cine) .cc-rp-b{display:flex;justify-content:space-between;font-size:11px;color:var(--cc-mute2,rgba(237,237,237,.36))}
+:is(#soc-host,#wow-cine) .cc-rp-b i{font-style:normal}
+:is(#soc-host,#wow-cine) .cc-rp-h{display:flex;flex-direction:column;align-items:flex-start;min-width:116px;line-height:1.25}
+:is(#soc-host,#wow-cine) .cc-rp-h b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap}
+:is(#soc-host,#wow-cine) .cc-rp-n{font-style:normal;font-size:12.5px;font-weight:600;white-space:nowrap}
+:is(#soc-host,#wow-cine) .cc-vit{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+:is(#soc-host,#wow-cine) .cc-vit button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:36px;padding:0 9px;border-radius:999px;
+  font-size:12px;font-weight:600;color:var(--cc-body,rgba(237,237,237,.74));cursor:pointer;transition:background .15s,color .15s}
+:is(#soc-host,#wow-cine) .cc-vit button:hover{color:#fff}
+:is(#soc-host,#wow-cine) .cc-vit button.on{color:#fff;background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+:is(#soc-host,#wow-cine) :is(.cc-rp-x,.cc-rp-pe){all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;font-weight:500;color:var(--cc-body,rgba(237,237,237,.74));white-space:nowrap;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:color .2s,box-shadow .2s}
+:is(#soc-host,#wow-cine) :is(.cc-rp-x,.cc-rp-pe):hover{color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c,#A852F1) 62%,transparent)}
+:is(#soc-host,#wow-cine) :is(.cc-rp-x,.cc-rp-pe) .cci{width:15px;height:15px}
+:is(#soc-host,#wow-cine) .cc-rp-x[hidden]{display:none}
+html.v2 :is(#soc-host,#wow-cine) :is(.cc-rp-go,.cc-vit button,.cc-rp-x,.cc-rp-pe):focus-visible{outline:2px solid var(--cc-cl,#D9B8FF)!important;outline-offset:2px!important}
+
+/* Le graphique en bougies, au violet de Comparer (et plus à l'or) */
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com{margin:0!important;border-radius:18px!important;
+  background-image:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--cc-t,#A852F1) 7%,transparent),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 30%,rgba(255,255,255,.015))!important}
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-sym{color:#EFE4FF!important;background:color-mix(in srgb,#A852F1 16%,transparent)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,#A852F1 46%,transparent),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-pied em a:hover{color:#fff!important;border-bottom-color:rgba(255,255,255,.5)!important}
+#soc-host .cc .rp-block .sc-repli{margin:0;border-radius:18px}
+
+/* Les trades sous le graphique */
+#soc-host .cc-tl{margin-top:10px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#soc-host .cc-tl-t{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:10px 14px 8px;font-size:12.5px;font-weight:600;color:#EDEDED}
+#soc-host .cc-tl-t em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--cc-mute2)}
+#soc-host .cc-tl-l{display:grid;grid-template-columns:104px 56px 40px minmax(0,1fr) 84px minmax(0,auto) 96px;align-items:center;gap:10px;padding:8px 14px;
+  border-top:1px solid rgba(255,255,255,.045);font-size:12.5px;transition:background .15s}
+#soc-host .cc-tl-l:hover,#soc-host .cc-tl-l.vise{background:color-mix(in srgb,var(--cc-t,#A852F1) 9%,transparent)}
+#soc-host .cc-tl-h{font-weight:500;color:#EDEDED;white-space:nowrap}
+#soc-host .cc-tl-h i,#soc-host .cc-tl-p i{font-style:normal;color:var(--cc-mute2);margin:0 4px}
+#soc-host .cc-tl-q{color:var(--cc-body);white-space:nowrap}
+#soc-host .cc-tl-p{min-width:0;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-tl-pts{text-align:right;white-space:nowrap}
+#soc-host .cc-tl-l>.cc-x,#soc-host .cc-tl-l>.cc-cpt{justify-self:start}
+#soc-host .cc-cpt{max-width:150px;font-size:11.5px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-tl-n{text-align:right;font-weight:600;white-space:nowrap}
+
+/* ══ La même bougie et le consensus ══ */
+#soc-host .cc-ens{display:grid;gap:18px}
+#soc-host .cc-ens-seul{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;font-size:13px;color:var(--cc-mute);
+  background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#soc-host .cc-ens-seul .cci{color:var(--cc-cl);width:20px;height:20px}
+#soc-host .cc-ens-seul b{color:var(--cc-ink);font-weight:600}
+#soc-host .cc-sec{position:relative;overflow:hidden;border-radius:22px;padding:18px 20px 20px;border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(60% 100% at 100% 0%,color-mix(in srgb,var(--cc-c) 10%,transparent),transparent 62%),var(--cc-verre);box-shadow:var(--cc-arete),var(--cc-ombre)}
+#soc-host .cc-sec-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+#soc-host .cc-sec-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--cc-cl);
+  background:color-mix(in srgb,var(--cc-c) 14%,rgba(10,10,12,.6));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 46%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+#soc-host .cc-sec-h h3{font-size:16px;font-weight:650;color:#F2F2F3}
+#soc-host .cc-sec-h p{margin-top:2px;font-size:12.5px;color:var(--cc-mute)}
+#soc-host .cc-sec-vide{padding:14px 16px;border-radius:14px;font-size:13px;color:var(--cc-mute);background:rgba(255,255,255,.025)}
+#soc-host .cc-mb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:12px}
+#soc-host .cc-mb-c{border-radius:16px;padding:12px 14px 6px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  animation:cc-entre .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*40ms)}
+#soc-host .cc-mb-c header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:6px}
+#soc-host .cc-mb-c header b{font-size:14px;font-weight:600;color:#F2F2F3}
+#soc-host .cc-mb-c header span{font-size:12px;color:var(--cc-mute)}
+#soc-host .cc-mb-l{display:grid;grid-template-columns:9px minmax(0,1fr) auto;grid-template-areas:"pt a n" ". b b";align-items:center;gap:4px 10px;padding:9px 0;
+  border-top:1px solid rgba(255,255,255,.05);font-size:12.5px}
+#soc-host .cc-mb-l>.cc-pt{grid-area:pt}
+#soc-host .cc-mb-a{grid-area:a;display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .cc-mb-q{min-width:0;font-weight:600;color:#F2F2F3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-mb-n{grid-area:n;font-style:normal;font-size:13.5px;font-weight:650;white-space:nowrap}
+#soc-host .cc-mb-b{grid-area:b;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0}
+#soc-host .cc-mb-d{min-width:0;color:var(--cc-mute)}
+#soc-host .cc-mb-pts{white-space:nowrap;font-weight:500}
+#soc-host .cc-plus{justify-self:center;margin:14px auto 0;display:flex;width:max-content}
+#soc-host .cc-mb-top{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;color:#BDF5D3;
+  background:rgba(47,203,110,.12);box-shadow:inset 0 0 0 1px rgba(47,203,110,.35)}
+#soc-host .cc-cs{display:grid;gap:6px}
+#soc-host .cc-cs-l{display:grid;grid-template-columns:132px minmax(0,1.6fr) 120px 112px 104px 116px;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;
+  background:rgba(255,255,255,.022);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);font-size:12.5px}
+#soc-host .cc-cs-l.cc-cs-t{background:none;box-shadow:none;padding-top:0;padding-bottom:2px;font-size:11.5px;color:var(--cc-mute2)}
+#soc-host .cc-cs-l.piege{box-shadow:inset 0 0 0 1px rgba(242,85,90,.3);background:rgba(242,85,90,.05)}
+#soc-host .cc-cs-l.paie{box-shadow:inset 0 0 0 1px rgba(47,203,110,.28);background:rgba(47,203,110,.045)}
+#soc-host .cc-cs-niv{white-space:nowrap;color:var(--cc-body)}
+#soc-host .cc-cs-niv b{font-size:14px;font-weight:600;color:#F2F2F3}
+#soc-host .cc-cs-niv i{font-style:normal;margin:0 4px;color:var(--cc-mute2)}
+#soc-host .cc-cs-qui{display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0}
+#soc-host .cc-cs-qui>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#soc-host .cc-cs-ls{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--cc-body)}
+#soc-host .cc-fendu{position:relative;flex:0 0 auto;width:38px;height:6px;border-radius:3px;overflow:hidden;background:var(--cc-r)}
+#soc-host .cc-fendu::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--cc-a,50%);background:var(--cc-g);box-shadow:1px 0 0 #101013}
+#soc-host .cc-cs-gp{white-space:nowrap;color:var(--cc-mute)}
+#soc-host .cc-cs-net{font-weight:600;white-space:nowrap}
+#soc-host .cc-v{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;
+  color:var(--cc-body);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#soc-host .cc-v.g{color:#BDF5D3;background:rgba(47,203,110,.12);box-shadow:inset 0 0 0 1px rgba(47,203,110,.38)}
+#soc-host .cc-v.r{color:#FFC7C9;background:rgba(242,85,90,.12);box-shadow:inset 0 0 0 1px rgba(242,85,90,.38)}
+
+/* ══ Le plein écran ══ */
+#wow-cine.cc-cine{position:fixed;inset:0;z-index:19500;display:flex;flex-direction:column;gap:14px;padding:18px clamp(14px,3vw,36px) 22px;overflow:auto;opacity:0;pointer-events:none;
+  transition:opacity .3s;background:radial-gradient(80% 55% at 50% 0%,color-mix(in srgb,var(--cc-t,#A852F1) 15%,transparent),transparent 62%),#050507}
+#wow-cine.cc-cine.on{opacity:1;pointer-events:auto}
+#wow-cine .cc-cine-hd{display:flex;align-items:center;gap:14px;width:100%;max-width:1300px;margin:0 auto}
+#wow-cine .cc-cine-av{flex:0 0 auto;width:48px;height:48px;padding:2px;border-radius:50%;background:conic-gradient(from 200deg,var(--cc-t,#A852F1),color-mix(in srgb,var(--cc-t,#A852F1) 25%,transparent) 55%,var(--cc-t,#A852F1))}
+#wow-cine .cc-cine-av .sf-av{width:44px;height:44px;box-shadow:0 0 0 2px #050507;cursor:default}
+#wow-cine .cc-cine-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#wow-cine .cc-cine-t small{font-size:12px;font-weight:600;color:var(--cc-cl)}
+#wow-cine .cc-cine-t b{font-size:16px;font-weight:600;color:#F4F4F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wow-cine .cc-cine-k{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#wow-cine .cc-cine-k small{font-size:11.5px;color:var(--cc-mute)}
+#wow-cine .cc-cine-n{font-size:24px;font-weight:700;line-height:1.1;white-space:nowrap}
+#wow-cine .cc-cine-x{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--cc-ink);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.12)}
+#wow-cine .cc-cine-x:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,#A852F1 65%,transparent)}
+#wow-cine .cc-cine-x .cci{width:16px;height:16px}
+#wow-cine.cc-cine .wow-cine-stage{flex:1 1 auto;width:100%;max-width:1300px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-start}
+#wow-cine .cc-rp-pe{display:none!important}
+html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
+
+/* ══ LE CLASSEMENT ══ */
+#soc-host .cc-cl-tete .cc-mot{right:18px;bottom:-22px;font-size:clamp(70px,9vw,124px)}
+#soc-host .cc-cl-ctl{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06)}
+#soc-host .cc-moi{all:unset;box-sizing:border-box;flex:0 1 380px;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:18px;cursor:pointer;
+  background:color-mix(in srgb,var(--cc-c) 10%,rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.1);transition:box-shadow .2s,transform .2s}
+#soc-host button.cc-moi:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 72%,transparent),inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px color-mix(in srgb,var(--cc-c) 90%,transparent)}
+#soc-host .cc-moi.off{cursor:default;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#soc-host .cc-moi-av .sf-av{width:42px;height:42px;font-size:14px;cursor:inherit;box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-c) 70%,transparent)}
+#soc-host .cc-moi-r{display:flex;flex-direction:column;align-items:center;line-height:1;padding:0 6px 0 2px}
+#soc-host .cc-moi-r b{font-size:26px;font-weight:700;color:#fff}
+#soc-host .cc-moi-r small{margin-top:3px;font-size:11px;color:var(--cc-mute)}
+#soc-host .cc-moi-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+#soc-host .cc-moi-t b{font-size:13.5px;font-weight:600;color:#F4F4F5}
+#soc-host .cc-moi-t em{font-style:normal;font-size:12px;color:var(--cc-body)}
+#soc-host .cc-moi-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--cc-cl);
+  background:color-mix(in srgb,var(--cc-c) 12%,rgba(10,10,12,.6));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 40%,transparent)}
+/* La médaille du classement : frappée d'or, d'argent ou de bronze (l'un des rares ors permis). */
+#soc-host .cc-med{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  font-size:14px;font-weight:700;line-height:1;color:#ECECEF;background:radial-gradient(120% 120% at 30% 18%,#3a3a42 0,#16161a 55%,#0b0b0d 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 6px 14px -6px rgba(0,0,0,.9)}
+#soc-host .cc-med b{position:relative;z-index:1;font-weight:inherit}
+#soc-host .cc-med::before{content:'';position:absolute;inset:3px;border-radius:50%;border:1px solid var(--rg-l,transparent);box-shadow:inset 0 1px 0 var(--rg-h,transparent)}
+#soc-host .cc-med::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18))}
+#soc-host .cc-med.m1{--rg-l:rgba(120,86,14,.5);--rg-h:rgba(255,248,214,.5);color:#3A2905;
+  background:radial-gradient(circle at 32% 24%,#FFF7D6 0,#F2D67C 26%,#D9B444 55%,#A47B1C 100%);box-shadow:0 0 0 1px rgba(255,232,160,.55),0 0 0 3px rgba(212,175,55,.16),0 8px 20px -6px rgba(212,175,55,.75)}
+#soc-host .cc-med.m2{--rg-l:rgba(80,86,98,.45);--rg-h:rgba(255,255,255,.6);color:#23262C;
+  background:radial-gradient(circle at 32% 24%,#FFFFFF 0,#E3E6EB 28%,#B8BDC6 60%,#80868F 100%);box-shadow:0 0 0 1px rgba(235,238,244,.5),0 0 0 3px rgba(200,205,215,.12),0 8px 18px -6px rgba(200,205,215,.5)}
+#soc-host .cc-med.m3{--rg-l:rgba(110,62,26,.5);--rg-h:rgba(255,232,206,.5);color:#3A1F0A;
+  background:radial-gradient(circle at 32% 24%,#FFE7CC 0,#E7B07C 28%,#C1814B 60%,#87522A 100%);box-shadow:0 0 0 1px rgba(240,190,140,.5),0 0 0 3px rgba(203,142,88,.14),0 8px 18px -6px rgba(203,142,88,.55)}
+/* Le podium */
+#soc-host .cc-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:860px;width:100%;margin:6px auto 0}
+#soc-host .cc-pod-c{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center;cursor:pointer;
+  animation:cc-monte .7s cubic-bezier(.16,1,.3,1) both}
+#soc-host .cc-pod-c.p1{animation-delay:.18s}#soc-host .cc-pod-c.p2{animation-delay:.06s}#soc-host .cc-pod-c.p3{animation-delay:.3s}
+@keyframes cc-monte{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#soc-host .cc-pod-c.vide{visibility:hidden}
+#soc-host .cc-pod-av{position:relative;display:block;width:78px;height:78px;padding:3px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--cc-c),color-mix(in srgb,var(--cc-c) 22%,transparent) 55%,var(--cc-c));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#soc-host .cc-pod-c.p1 .cc-pod-av{width:96px;height:96px}
+#soc-host .cc-pod-c:hover .cc-pod-av{transform:translateY(-3px)}
+#soc-host .cc-pod-av .sf-av{width:100%;height:100%;font-size:24px;cursor:inherit;box-shadow:0 0 0 3px #111114}
+#soc-host .cc-pod-c.p1 .cc-pod-av .sf-av{font-size:30px}
+#soc-host .cc-pod-av .cc-med{position:absolute;right:-5px;bottom:-3px}
+#soc-host .cc-pod-c.p1 .cc-med{width:36px;height:36px;font-size:16px}
+#soc-host .cc-pod-n{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;margin-top:8px}
+#soc-host .cc-pod-n b{min-width:0;font-size:15px;font-weight:600;color:#F4F4F5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-pod-v{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:12.5px;color:var(--cc-body)}
+#soc-host .cc-pod-v b{font-size:26px;font-weight:700;line-height:1;color:#fff}
+#soc-host .cc-pod-c.p1 .cc-pod-v b{font-size:32px}
+#soc-host .cc-pod-s{font-size:12px;color:var(--cc-mute)}
+#soc-host .cc-pod-c .cc-bd{margin-top:4px}
+#soc-host .cc-pod-m{position:relative;display:flex;justify-content:center;width:100%;height:var(--cc-hm,80px);margin-top:10px;padding-top:12px;border-radius:18px 18px 8px 8px;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc-c) 20%,rgba(255,255,255,.04)),rgba(255,255,255,.015) 80%),var(--cc-verre);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 30%,rgba(255,255,255,.06));transform-origin:bottom;animation:cc-marche .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes cc-marche{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+#soc-host .cc-pod-m::before{content:'';position:absolute;left:18%;right:18%;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--cc-c),transparent)}
+#soc-host .cc-pod-m span{font-size:46px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.3)}
+#soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:124px;background:linear-gradient(180deg,color-mix(in srgb,var(--cc-c) 30%,rgba(255,255,255,.05)),rgba(255,255,255,.02) 80%),var(--cc-verre)}
+#soc-host .cc-pod-c.p1 .cc-pod-m span{font-size:58px;-webkit-text-stroke:1px rgba(255,255,255,.45)}
+#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:94px}
+#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:72px}
+#soc-host .cc-pod-c.moi .cc-pod-m{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1.5px color-mix(in srgb,var(--cc-c) 80%,#fff)}
+/* La bande des jours : couleurs seulement */
+#soc-host .cc-bd{display:inline-flex;align-items:flex-end;gap:2px;height:20px}
+#soc-host .cc-bd i{position:relative;width:6px;height:14px;border-radius:2px;background:rgba(255,255,255,.07)}
+#soc-host .cc-bd i.g{background:var(--cc-g)}
+#soc-host .cc-bd i.r{background:var(--cc-r)}
+#soc-host .cc-bd i.p::after{content:'';position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+/* La suite du classement */
+#soc-host .cc-cl-b{display:grid;gap:8px}
+#soc-host .cc-cl-b h3{margin:4px 4px 0;font-size:15px;font-weight:600;color:#EDEDED}
+#soc-host .cc-cl-b.nc h3{color:var(--cc-mute)}
+#soc-host .cc-cl-ol{list-style:none;padding:0;display:grid;gap:6px}
+#soc-host .cc-cl-l{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:34px 38px minmax(110px,1fr) 128px 168px auto 140px;align-items:center;gap:14px;
+  padding:10px 16px;border-radius:16px;cursor:pointer;background:var(--cc-verre);box-shadow:var(--cc-arete),inset 0 0 0 1px rgba(255,255,255,.07);transition:box-shadow .2s,transform .2s}
+#soc-host .cc-cl-l:hover{transform:translateX(2px);box-shadow:var(--cc-arete),inset 0 0 0 1px color-mix(in srgb,var(--cc-c) 45%,transparent)}
+#soc-host .cc-cl-l.moi{background:radial-gradient(60% 160% at 0% 50%,color-mix(in srgb,var(--cc-c) 16%,transparent),transparent 65%),var(--cc-verre);
+  box-shadow:var(--cc-arete),inset 0 0 0 1.5px color-mix(in srgb,var(--cc-c) 72%,transparent),0 10px 30px -18px color-mix(in srgb,var(--cc-c) 90%,transparent)}
+#soc-host .cc-cl-l.nc{opacity:.8}
+#soc-host .cc-cl-rg{font-size:16px;font-weight:700;text-align:center;color:var(--cc-body)}
+#soc-host .cc-cl-l .sf-av{width:38px;height:38px;font-size:13px;cursor:inherit}
+#soc-host .cc-cl-nom{display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .cc-cl-nom b{min-width:0;font-size:14.5px;font-weight:600;color:#F2F2F3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-cl-v{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--cc-mute);white-space:nowrap}
+#soc-host .cc-cl-v b{font-size:19px;font-weight:700;color:#fff}
+#soc-host .cc-cl-j{font-size:12.5px;color:var(--cc-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-cl-se{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--cc-mute);white-space:nowrap}
+#soc-host .cc-cl-se i{width:7px;height:7px;border-radius:50%;background:var(--cc-g)}
+#soc-host :is(.cc-cl-j,.cc-cl-se) .c{display:none}
+#soc-host .cc-cl-sep{text-align:center;color:var(--cc-mute2);line-height:1}
+#soc-host .cc-cl-plus{justify-self:center;margin-top:4px}
+#soc-host :is(.cc-cl-l,.cc-pod-c).flash{animation:cc-flash 1.3s ease-out}
+@keyframes cc-flash{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--cc-c) 70%,transparent),0 0 34px -6px var(--cc-c)}}
+#soc-host .cc-cl-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:0 4px;font-size:12px;color:var(--cc-mute)}
+#soc-host .cc-cl-leg span{display:inline-flex;align-items:center;gap:7px}
+#soc-host .cc-cl-leg i{position:relative;width:7px;height:12px;border-radius:2px;background:rgba(255,255,255,.1)}
+#soc-host .cc-cl-leg i.g{background:var(--cc-g)}
+#soc-host .cc-cl-leg i.r{background:var(--cc-r)}
+#soc-host .cc-cl-leg i.p::after{content:'';position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+#soc-host .cc-cl-leg em{flex:1 1 100%;font-style:normal;color:var(--cc-mute2)}
+
+/* ══ Tablettes et téléphones ══ */
+@media (max-width:1180px){
+  #soc-host .cc-cs-l{grid-template-columns:120px minmax(0,1fr) 104px 96px 96px;grid-template-areas:"niv qui ls gp net" "v v v v v"}
+  #soc-host .cc-cs-l.cc-cs-t{display:none}
+  #soc-host .cc-cs-niv{grid-area:niv}#soc-host .cc-cs-qui{grid-area:qui}#soc-host .cc-cs-ls{grid-area:ls}#soc-host .cc-cs-gp{grid-area:gp}#soc-host .cc-cs-net{grid-area:net}
+  #soc-host .cc-cs-v{grid-area:v}
+  #soc-host .cc-cl-l{grid-template-columns:34px 38px minmax(110px,1fr) 128px 168px 130px}
+  #soc-host .cc-cl-l .cc-bd{display:none}
+}
+@media (max-width:980px){
+  #soc-host .cc{--cc-cols:minmax(0,1fr) auto 30px;--cc-gap:12px}
+  #soc-host .cc-tr-b{grid-template-columns:minmax(0,1fr) auto 30px;grid-template-areas:"qui net chev" "fr fr fr";row-gap:10px;padding:13px 15px}
+  #soc-host .cc-qui{grid-area:qui}#soc-host .cc-fr{grid-area:fr}#soc-host .cc-net{grid-area:net}#soc-host .cc-chev{grid-area:chev}
+  #soc-host .cc-chif{display:none}
+  #soc-host .cc-qui-t small.cc-qui-m{display:block}
+  #soc-host .cc-axe{grid-template-columns:minmax(0,1fr);padding:0 16px}
+  #soc-host .cc-axe-v{display:none}#soc-host .cc-axe-f{grid-column:1}
+  #soc-host .cc-tl-l{grid-template-columns:96px 52px 34px minmax(0,1fr) 80px minmax(0,auto) 90px}
+  #soc-host .cc-cl-l{grid-template-columns:30px 38px minmax(0,1fr) auto;grid-template-areas:"rg av nom v" "rg av j se";row-gap:2px;padding:10px 14px}
+  #soc-host .cc-cl-rg{grid-area:rg}#soc-host .cc-cl-l>.sf-av{grid-area:av}#soc-host .cc-cl-nom{grid-area:nom}#soc-host .cc-cl-v{grid-area:v;justify-self:end}
+  #soc-host .cc-cl-j{grid-area:j;font-size:12px;color:var(--cc-mute)}#soc-host .cc-cl-se{grid-area:se}
+  #soc-host :is(.cc-cl-j,.cc-cl-se) .l{display:none}#soc-host :is(.cc-cl-j,.cc-cl-se) .c{display:inline}
+}
+@media (max-width:720px){
+  #soc-host .cc{gap:14px}
+  #soc-host .cc-tete{padding:18px 16px 14px;border-radius:20px}
+  #soc-host .cc-tete::before{left:18px;right:18px}
+  #soc-host .cc-tete h2{font-size:18px}
+  #soc-host .cc-mot{font-size:120px;bottom:-22px;right:12px}
+  #soc-host .cc-kpi{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #soc-host .cc-k{min-width:0;padding:9px 12px}
+  #soc-host .cc-k+.cc-k{box-shadow:none}
+  #soc-host .cc-k:nth-child(n+3){box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+  #soc-host .cc-k:nth-child(2n){box-shadow:-1px 0 0 rgba(255,255,255,.06)}
+  #soc-host .cc-k:nth-child(4){box-shadow:-1px 0 0 rgba(255,255,255,.06),0 -1px 0 rgba(255,255,255,.06)}
+  #soc-host .cc-k b{font-size:17px}
+  #soc-host .cc-rail-fl{display:none}
+  #soc-host .cc-j{width:56px;height:80px}
+  #soc-host .cc-tr-p{padding:0 12px 14px}
+  #soc-host .cc-p-bar .cc-seg{width:100%}
+  #soc-host .cc-p-bar .cc-seg button{flex:1 1 0}
+  :is(#soc-host,#wow-cine) .cc-rp{gap:8px;padding:10px}
+  :is(#soc-host,#wow-cine) .cc-rp-go{order:1}
+  :is(#soc-host,#wow-cine) .cc-rp-h{order:2;min-width:0;margin-right:auto;align-items:flex-end}
+  :is(#soc-host,#wow-cine) .cc-rp-piste{order:3;flex:1 1 100%;min-width:0}
+  :is(#soc-host,#wow-cine) .cc-vit{order:4}
+  :is(#soc-host,#wow-cine) .cc-rp-x{order:5}
+  :is(#soc-host,#wow-cine) .cc-rp-pe{order:6;margin-left:auto}
+  #soc-host .cc-tl-t em{display:none}
+  #soc-host .cc-tl-l{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"h h x n" "s q p pts";row-gap:5px;column-gap:8px;padding:9px 12px}
+  #soc-host .cc-tl-h{grid-area:h}#soc-host .cc-tl-l>.cc-sens{grid-area:s;justify-self:start}#soc-host .cc-tl-q{grid-area:q}#soc-host .cc-tl-p{grid-area:p}
+  #soc-host .cc-tl-pts{grid-area:pts}#soc-host .cc-tl-l>:is(.cc-x,.cc-cpt){grid-area:x;justify-self:end}#soc-host .cc-tl-n{grid-area:n}
+  #soc-host .cc-sec{padding:16px 14px;border-radius:20px}
+  #soc-host .cc-cs-l{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"niv net" "qui qui" "ls gp" "v v";row-gap:8px}
+  #soc-host .cc-cs-gp{justify-self:end}#soc-host .cc-cs-net{justify-self:end}
+  #soc-host .cc-cl-ctl .cc-seg{max-width:100%}
+  :is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button .l{display:none}
+  :is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button .c{display:inline}
+  #soc-host .cc-cl-ctl .cc-seg button{padding:0 12px}
+  #soc-host .cc-moi{flex:1 1 100%}
+  #soc-host .cc-cl-leg>span{display:none}
+  #soc-host .cc-pod{gap:8px}
+  #soc-host .cc-pod-av{width:60px;height:60px}
+  #soc-host .cc-pod-c.p1 .cc-pod-av{width:74px;height:74px}
+  #soc-host .cc-pod-av .sf-av{font-size:19px}
+  #soc-host .cc-pod-c.p1 .cc-pod-av .sf-av{font-size:23px}
+  #soc-host .cc-med{width:28px;height:28px;font-size:12.5px}
+  #soc-host .cc-pod-c.p1 .cc-med{width:30px;height:30px;font-size:13px}
+  #soc-host .cc-pod-n b{font-size:13.5px}
+  #soc-host .cc-pod-v{flex-direction:column;align-items:center;gap:1px;font-size:11.5px}
+  #soc-host .cc-pod-v b{font-size:22px}
+  #soc-host .cc-pod-c.p1 .cc-pod-v b{font-size:26px}
+  #soc-host .cc-pod-s,#soc-host .cc-pod-c .cc-bd{display:none}
+  #soc-host .cc-pod-m span{font-size:36px}
+  #soc-host .cc-pod-c.p1 .cc-pod-m span{font-size:44px}
+  #soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:100px}#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:76px}#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:60px}
+  #wow-cine .cc-cine-hd{flex-wrap:wrap}
+  #wow-cine .cc-cine-t{flex:1 1 calc(100% - 64px)}
+  #wow-cine .cc-cine-k{align-items:flex-start;margin-right:auto}
+  html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(300px,calc(100vh - 420px))}
+}
+@media (max-width:430px){
+  #soc-host .cc-tr-b{column-gap:10px;padding:12px 12px 12px 14px}
+  #soc-host .cc-qui{gap:10px}
+  #soc-host .cc-av-w{width:38px;height:38px}
+  #soc-host .cc-av-w .sf-av{width:34px;height:34px;font-size:12px}
+  #soc-host .cc-qui-t>b{font-size:14.5px}
+  #soc-host .cc-net{font-size:15px}
+  #soc-host .cc-net small{font-size:10.5px}
+  #soc-host .cc-axe{padding:0 13px 0 15px}
+}
+/* Au doigt : des cibles d'au moins 40 px. */
+@media (pointer:coarse),(max-width:720px){
+  :is(#soc-host .cc,#wow-cine.cc-cine) .cc-seg button{height:40px}
+  :is(#soc-host,#wow-cine) .cc-vit button{height:40px;min-width:44px}
+  :is(#soc-host,#wow-cine) :is(.cc-rp-go,.cc-rp-x,.cc-rp-pe){height:40px}
+  :is(#soc-host,#wow-cine) .cc-rp-pe{width:40px;padding:0;justify-content:center}
+  :is(#soc-host,#wow-cine) .cc-rp-pe span{display:none}
+  #soc-host .cc-sw,#soc-host .cc-btn{height:40px}
+  #soc-host .cc-chev{width:36px;height:36px}
+  html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-tf{height:40px;min-width:44px}
+}
+/* Rien ne bouge en mouvement réduit. */
+html.v2-calme :is(#soc-host .cc,#wow-cine) *,html.v2-calme :is(#soc-host .cc,#wow-cine) *::before,html.v2-calme :is(#soc-host .cc,#wow-cine) *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(#soc-host .cc,#wow-cine) *,:is(#soc-host .cc,#wow-cine) *::before,:is(#soc-host .cc,#wow-cine) *::after{animation:none!important;transition:none!important}
+}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -57282,6 +57843,874 @@ document.addEventListener('keydown',function(e){
   }
   if(!ecrit&&e.key.length===1&&e.key!==' '&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.stopImmediatePropagation();
 },true);
+/* ═══ COMMUNAUTÉ · COMPARER LES SÉANCES ET LE CLASSEMENT ═══════════════════════
+   outils/communaute/comparer.js (styles : comparer.css), injecté par
+   python3 outils/comparateur/injecte.py après le Mode Trading et l'Équation.
+   Les fonctions d'index.html du même nom (socComparerHTML, socClassementHTML,
+   rpBarre, rpMaj, wowCineOuvrir, scMonter…) sont redéfinies ici : une
+   déclaration plus tardive remplace la globale.
+
+   Comparer : pour le jour choisi dans le rail de dates, un menu déroulant par
+   trader — avatar, couleur, comptes, trades, net publié et la frise de ses
+   trades sur l'axe commun du jour. Replié par défaut. Déplié, toutes ses séances
+   de la journée, « Regroupé » par défaut : un seul graphique, où les trades
+   copiés d'un compte à l'autre (même entrée, sortie, heures, sens et quantité :
+   les comptes linkés) n'en font qu'un, marqué « ×N comptes » ; le net reste la
+   vraie somme des comptes. « Par compte » : un graphique par compte. Les vraies
+   bougies (sc*), le rejeu (rp*), le plein écran (wowCine*), le tracé de secours
+   (.sc-repli), « la même bougie » et « le consensus » marchent dans les deux.
+   Les choix (déplié, mode) se gardent par trader pendant la visite (CC).
+
+   Classement : podium (médailles d'or, d'argent, de bronze), rangs, ta place.
+   Couleurs et nombres seulement : aucun montant n'est affiché. ═══ */
+var CC={ouv:{},mode:{},communs:false,jour:null,centrer:true,critere:'pay',clTout:false};
+/* Une couleur par trader, du bleu au magenta, et l'argent : ni vert, ni rouge,
+   ni or, ni turquoise. Les premières sont les plus éloignées les unes des autres. */
+var CC_COULEURS=['#6E9BFF','#F26BC9','#DCDFE5','#C2B5FD','#FFB0E6','#9B7BFF','#5468F0','#D98BFF'];
+(function(){try{if(typeof SOC_COULEURS!=='undefined'&&Array.isArray(SOC_COULEURS))Array.prototype.splice.apply(SOC_COULEURS,[0,SOC_COULEURS.length].concat(CC_COULEURS))}catch(e){}})();
+var CC_IC={
+  chev:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  jouer:'<svg class="cci f" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>',
+  pause:'<svg class="cci f" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+  plein:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>',
+  croix:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  gauche:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  droite:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  copies:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>',
+  bougie:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v3.5M7 17v3.5M17 5v3M17 16v3"/><rect x="4.5" y="7" width="5" height="10" rx="1.3"/><rect x="14.5" y="8" width="5" height="8" rx="1.3"/></svg>',
+  cible:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/></svg>',
+  rejouer:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
+  seances:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6.5 15.5l4-4.5 3 3 4.5-6"/></svg>',
+  trophee:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13.5V17M8.5 20h7"/></svg>',
+  cadenas:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  vide:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-2"/></svg>'
+};
+
+/* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
+document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
+document.addEventListener('focusout',function(e){var t=e.target;if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]'))document.body.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))});
+
+/* ── Petits outils ── */
+function ccH(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function ccCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function ccHM(s){s=((Math.round(s)%86400)+86400)%86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}
+function ccS(n,un,plur){return n+' '+(n>1?(plur||un+'s'):un)}
+function ccEt(l){l=l.filter(Boolean);return l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' et '+l[l.length-1]}
+function ccOrd(n){return n===1?'1er':n+'e'}
+function ccIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ccMaj1(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+/* Les secondes à ajouter à une heure du relevé (dans le fuseau du trader) pour
+   l'avoir en heure de Paris, celle du graphique. */
+var CC_DEC={};
+function ccDec(iso,tz){
+  tz=tz||'Europe/Paris';if(tz==='Europe/Paris')return 0;
+  var k=iso+'|'+tz;if(k in CC_DEC)return CC_DEC[k];
+  var v=0;try{var m=Date.parse(iso+'T12:00:00Z');v=sgDecalage(m,'Europe/Paris')-sgDecalage(m,tz)}catch(e){}
+  return CC_DEC[k]=v;
+}
+
+/* ── Les séances du jour ── */
+/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau ». */
+function ccLire(x,u,iso){
+  var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
+  var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,qui:u.pseudo,uid:u.uid};
+  var d=ccDec(iso,tz);
+  t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
+  return t;
+}
+/* Regrouper : un trade copié sur plusieurs comptes (même entrée, sortie, heures,
+   sens, quantité et contrat) n'en fait qu'un. Deux trades identiques d'un même
+   compte restent deux : la k-ième copie d'un compte rejoint la k-ième des autres.
+   Le net du trade regroupé est la vraie somme de ses copies. */
+function ccRegrouper(l){
+  var occ={}, rang={}, cles=[];
+  l.forEach(function(t){
+    var k=[t.t0,t.t1,t.ent,t.sor,t.sens,t.qty,t.sym].join('|'), kc=k+'#'+t.cpt;
+    var i=rang[kc]=(kc in rang)?rang[kc]+1:0;
+    if(!occ[k]){occ[k]=[];cles.push(k)}
+    (occ[k][i]=occ[k][i]||[]).push(t);
+  });
+  var out=[];
+  cles.forEach(function(k){occ[k].forEach(function(g){
+    var m=Object.assign({},g[0]);
+    m.n=g.length;m.comptes=g.map(function(x){return x.cpt});m.u=g[0].brut;
+    m.brut=Math.round(g.reduce(function(s,x){return s+x.brut},0)*100)/100;
+    m.egaux=g.every(function(x){return Math.abs(x.brut-g[0].brut)<0.005});
+    out.push(m);
+  })});
+  return out.sort(function(a,b){return (a.p0-b.p0)||String(a.t0).localeCompare(String(b.t0))});
+}
+function ccTrader(u,iso,coul){
+  var moi=!!(currentUser&&u.uid===currentUser.uid);
+  var pseudo=u.pseudo||(typeof sf!=='undefined'&&sf.noms&&sf.noms[u.uid])||'Trader';
+  var l=(u.jours[iso]||[]).map(function(x){return ccLire(x,{uid:u.uid,pseudo:pseudo},iso)});
+  l.sort(function(a,b){return (a.p0-b.p0)||String(a.t0).localeCompare(String(b.t0))});
+  var parCompte={};l.forEach(function(t){(parCompte[t.cpt]=parCompte[t.cpt]||[]).push(t)});
+  var comptes=Object.keys(parCompte).sort(function(a,b){return a.localeCompare(b,'fr',{numeric:true})});
+  var g=ccRegrouper(l), syms=[];
+  g.forEach(function(t){var r=scRacine([t]);if(r&&syms.indexOf(r)<0)syms.push(r)});
+  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,
+    net:Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100,tz:(l[0]&&l[0].tz)||'Europe/Paris',
+    d0:l.length?Math.min.apply(null,l.map(function(t){return t.p0})):0,d1:l.length?Math.max.apply(null,l.map(function(t){return t.p1})):0};
+}
+function ccDonnees(){
+  var src=socSourcesCmp(), parJour={};
+  src.forEach(function(u){Object.keys(u.jours||{}).forEach(function(iso){if((u.jours[iso]||[]).length)(parJour[iso]=parJour[iso]||[]).push(u)})});
+  return {src:src,parJour:parJour,dates:Object.keys(parJour).sort(),ordre:src.map(function(u){return u.uid}).sort()};
+}
+/* La couleur suit le trader : sa place dans l'ordre de tous les traders ; un même
+   jour, deux traders n'ont jamais la même (tant qu'ils sont huit au plus). */
+function ccCouleurs(us,ordre){
+  var N=CC_COULEURS.length, pris={}, out={};
+  us.map(function(u){return u.uid}).sort(function(a,b){return ordre.indexOf(a)-ordre.indexOf(b)}).forEach(function(uid){
+    var k=Math.max(0,ordre.indexOf(uid))%N, e=0;
+    while(pris[k]&&e<N){k=(k+1)%N;e++}
+    pris[k]=1;out[uid]=CC_COULEURS[k];
+  });
+  return out;
+}
+/* L'axe commun de la journée (heure de Paris), en demi-heures, deux heures au moins. */
+function ccBornes(Ts){
+  var d=Math.min.apply(null,Ts.map(function(T){return T.d0})), f=Math.max.apply(null,Ts.map(function(T){return T.d1}));
+  var d0=d,f0=f;
+  d=Math.floor(d/1800)*1800;f=Math.ceil((f+1)/1800)*1800;
+  if(f-d<7200){var m=(d+f)/2;d=Math.floor((m-3600)/1800)*1800;f=d+7200}
+  return {d:d,f:f,d0:d0,f0:f0};
+}
+function ccTraderDe(uid){return CC.jour&&CC.jour.Ts.find(function(T){return T.uid===uid})}
+function ccModeDe(T){return T.comptes.length<2?'groupe':(CC.mode[T.uid]||'groupe')}
+
+/* ═══ La page ═══ */
+function socComparerHTML(){
+  if(soc.partage===null)return '<div class="cc cc-cmp" data-casse="non">'+ccChargeHTML('Chargement des séances…')+'</div>';
+  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
+  var D=ccDonnees();
+  if(!D.dates.length){CC.jour=null;return '<div class="cc cc-cmp" data-casse="non">'+ccVideHTML(CC_IC.seances,'Aucune séance partagée pour l’instant',
+    'Les trades importés depuis un CSV Tradovate apparaîtront ici, jour par jour, pour comparer tes séances à celles des autres traders.')+'</div>'}
+  var communes=D.dates.filter(function(iso){return D.parJour[iso].length>=2});
+  if(!soc.jourCmp||!D.parJour[soc.jourCmp])soc.jourCmp=communes[communes.length-1]||D.dates[D.dates.length-1];
+  var iso=soc.jourCmp, cols=ccCouleurs(D.parJour[iso],D.ordre);
+  var Ts=D.parJour[iso].map(function(u){return ccTrader(u,iso,cols[u.uid])}).filter(function(T){return T.l.length});
+  Ts.sort(function(a,b){return (b.moi-a.moi)||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
+  CC.jour={iso:iso,Ts:Ts,B:ccBornes(Ts),D:D};
+  if(typeof tvBrancherTip==='function')tvBrancherTip();
+  return '<div class="cc cc-cmp" data-casse="non">'
+    +ccTeteHTML(D,iso,Ts,communes)
+    +ccListeHTML(Ts,iso)
+    +ccEnsembleHTML(Ts,iso)
+  +'</div>';
+}
+function ccChargeHTML(txt){
+  return '<div class="cc-charge" role="status"><span class="cc-charge-l"><i></i><i></i><i></i></span><span>'+esc(txt)+'</span></div>';
+}
+function ccVideHTML(ic,titre,txt){
+  return '<div class="cc-vide"><span class="cc-vide-i">'+ic+'</span><b>'+esc(titre)+'</b><p>'+esc(txt)+'</p></div>';
+}
+
+/* ── La tête : le jour choisi, ses chiffres, le rail des dates ── */
+function ccTeteHTML(D,iso,Ts,communes){
+  var dt=new Date(iso+'T00:00:00'), auj=iso===todayISO(), B=CC.jour.B;
+  var titre=ccMaj1(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}));
+  var nTr=Ts.reduce(function(s,T){return s+T.g.length},0), nC=Ts.reduce(function(s,T){return s+T.comptes.length},0);
+  var moi=Ts.some(function(T){return T.moi});
+  var k=function(v,l){return '<div class="cc-k"><b>'+v+'</b><span>'+l+'</span></div>'};
+  return '<section class="cc-tete" onmousemove="ccHalo(event,this)">'
+    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
+    +'<span class="cc-mot" aria-hidden="true">'+dt.getDate()+'</span>'
+    +'<div class="cc-tete-h">'
+      +'<div class="cc-tete-t">'
+        +'<span class="cc-sur">'+(auj?'<i class="cc-live" aria-hidden="true"></i>Aujourd’hui · ':'')+'Comparer les séances</span>'
+        +'<h2>'+esc(titre)+' <span>'+dt.getFullYear()+'</span></h2>'
+        +'<p>'+(Ts.length>=2?'<b class="cc-commun">Jour commun</b>'+ccPileHTML(Ts)+esc(ccS(Ts.length,'trader'))+' ont partagé leurs trades'+(moi?', toi compris':'')+'.'
+          :(moi?'Tu es seul à avoir partagé tes trades ce jour-là.':'Un seul trader a partagé ses trades ce jour-là.'))+'</p>'
+      +'</div>'
+      +'<div class="cc-kpi">'+k(Ts.length,Ts.length>1?'traders':'trader')+k(nTr,nTr>1?'trades':'trade')+k(nC,nC>1?'comptes':'compte')
+        +k(ccHM(B.d0)+'<i>–</i>'+ccHM(B.f0),'heure de Paris')+'</div>'
+    +'</div>'
+    +ccRailHTML(D,iso,communes)
+  +'</section>';
+}
+/* Les avatars du jour, empilés, chacun cerclé de sa couleur. */
+function ccPileHTML(Ts){
+  return '<span class="cc-pile" aria-hidden="true">'+Ts.slice(0,5).map(function(T){return '<span style="--c:'+T.c+'">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'}).join('')
+    +(Ts.length>5?'<em>+'+(Ts.length-5)+'</em>':'')+'</span>';
+}
+function ccHalo(e,el){
+  if(ccCalme())return;
+  var r=el.getBoundingClientRect();if(!r.width)return;
+  el.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));
+  el.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
+}
+function ccRailHTML(D,iso,communes){
+  var moi=currentUser&&currentUser.uid, auj=todayISO();
+  var dates=D.dates.filter(function(d){return !CC.communs||D.parJour[d].length>=2||d===iso});
+  var puces=dates.map(function(d){
+    var us=D.parJour[d], dt=new Date(d+'T00:00:00'), n=us.length, cols=ccCouleurs(us,D.ordre);
+    var noms=us.map(function(u){return u.uid===moi?'toi':(u.pseudo||'Trader')});
+    var tip=ccMaj1(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+' · '
+      +(n>1?n+' traders : '+ccEt(noms):'seulement '+noms[0]);
+    return '<button type="button" class="cc-j'+(d===iso?' on':'')+(n>=2?' commun':'')+(d===auj?' auj':'')+'" data-iso="'+d+'" aria-pressed="'+(d===iso)+'"'
+      +' tabindex="'+(d===iso?0:-1)+'" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'" onclick="ccJour(\''+d+'\')">'
+      +'<span class="cc-j-s">'+esc(dt.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))+'</span>'
+      +'<b>'+dt.getDate()+'</b>'
+      +'<span class="cc-j-m">'+esc(dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</span>'
+      +'<span class="cc-j-p" aria-hidden="true">'+us.slice(0,3).map(function(u){return '<i style="--c:'+cols[u.uid]+'"></i>'}).join('')+'<em>'+n+'</em></span>'
+    +'</button>';
+  }).join('');
+  return '<div class="cc-rail">'
+    +'<div class="cc-rail-h"><span>'+esc(ccS(D.dates.length,'jour partagé','jours partagés'))+' · <b>'+esc(ccS(communes.length,'jour commun','jours communs'))+'</b></span>'
+      +'<button type="button" role="switch" aria-checked="'+CC.communs+'" class="cc-sw'+(CC.communs?' on':'')+'" onclick="ccCommuns()"><i aria-hidden="true"></i><span>Seulement les jours communs</span></button></div>'
+    +'<div class="cc-rail-b">'
+      +'<button type="button" class="cc-rail-fl g" aria-label="Jours précédents" onclick="ccRailDefiler(this,-1)">'+CC_IC.gauche+'</button>'
+      +'<div class="cc-rail-f" role="group" aria-label="Choisir le jour" onscroll="ccRailEtat(this)" onkeydown="ccRailTouche(event)">'+puces+'</div>'
+      +'<button type="button" class="cc-rail-fl d" aria-label="Jours suivants" onclick="ccRailDefiler(this,1)">'+CC_IC.droite+'</button>'
+    +'</div>'
+  +'</div>';
+}
+function ccJour(iso){
+  if(iso===soc.jourCmp)return;
+  if(typeof socReplayStop==='function')socReplayStop();
+  soc.jourCmp=iso;CC.centrer=true;
+  renderCommu();
+  var b=document.querySelector('.cc-j[data-iso="'+iso+'"]');if(b)b.focus({preventScroll:true});
+}
+function ccCommuns(){
+  CC.communs=!CC.communs;CC.centrer=true;renderCommu();
+  var b=document.querySelector('.cc-rail .cc-sw');if(b)b.focus({preventScroll:true});
+}
+function ccRailDefiler(b,sens){
+  var r=b.parentElement.querySelector('.cc-rail-f');if(!r)return;
+  r.scrollBy({left:sens*Math.max(160,r.clientWidth*.8),behavior:ccCalme()?'auto':'smooth'});
+}
+function ccRailEtat(r){
+  var p=r.parentElement;if(!p)return;
+  var g=p.querySelector('.cc-rail-fl.g'), d=p.querySelector('.cc-rail-fl.d');
+  if(g)g.disabled=r.scrollLeft<=2;
+  if(d)d.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-2;
+}
+function ccRailTouche(e){
+  var b=e.target.closest&&e.target.closest('.cc-j');if(!b)return;
+  var l=[].slice.call(e.currentTarget.querySelectorAll('.cc-j')), i=l.indexOf(b), j=-1;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')j=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=i-1;
+  else if(e.key==='Home')j=0;else if(e.key==='End')j=l.length-1;else return;
+  e.preventDefault();
+  var n=l[Math.max(0,Math.min(l.length-1,j))];
+  if(n){l.forEach(function(x){x.tabIndex=x===n?0:-1});n.focus();n.scrollIntoView({block:'nearest',inline:'nearest',behavior:ccCalme()?'auto':'smooth'})}
+}
+/* Après chaque rendu : le jour choisi au milieu du rail, les flèches à jour. */
+function ccApres(){
+  var r=document.querySelector('#soc-host .cc-rail-f');
+  if(r){
+    var on=r.querySelector('.cc-j.on');
+    if(on&&CC.centrer){r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2+on.offsetWidth/2);CC.centrer=false}
+    ccRailEtat(r);
+  }
+}
+
+/* ── Les traders du jour : un menu déroulant chacun ── */
+function ccListeHTML(Ts,iso){
+  var B=CC.jour.B, tous=Ts.length&&Ts.every(function(T){return CC.ouv[T.uid]});
+  return '<section class="cc-liste" aria-label="Les traders du jour">'
+    +'<div class="cc-liste-h"><h3>'+esc(ccS(Ts.length,'trader'))+' ce jour-là</h3>'
+      +'<p>Clique sur un trader pour voir toutes ses séances de la journée.</p>'
+      +(Ts.length>1?'<button type="button" class="cc-btn" onclick="ccTout('+(!tous)+')">'+(tous?'Tout replier':'Tout déplier')+'</button>':'')+'</div>'
+    +ccAxeHTML(B)
+    +Ts.map(function(T,i){return ccTraderHTML(T,B,iso,i)}).join('')
+  +'</section>';
+}
+function ccAxeHTML(B){
+  var s=B.f-B.d, pas=s<=4*3600?1800:s<=10*3600?3600:7200, h='', l=[];
+  for(var t=Math.ceil(B.d/pas)*pas;t<=B.f;t+=pas)l.push(t);
+  // Quand l'axe est étroit, une heure sur deux (.imp), puis sur quatre (.imp2) : voir comparer.css.
+  l.forEach(function(t,k){
+    var p=(t-B.d)/s*100;
+    h+='<span class="'+(p<4?'deb':p>96?'fin':'')+(k%2&&l.length>5?' imp':'')+(k%4&&l.length>5?' imp2':'')+'" style="left:'+p.toFixed(2)+'%">'+ccHM(t)+'</span>';
+  });
+  return '<div class="cc-axe" aria-hidden="true"><span class="cc-axe-v"></span><span class="cc-axe-f">'+h+'</span></div>';
+}
+function ccFriseHTML(T,B){
+  var s=(B.f-B.d)||1;
+  return '<span class="cc-fr" data-tip="'+esc(ccS(T.g.length,'trade')+' de '+ccHM(T.d0)+' à '+ccHM(T.d1)+' (heure de Paris)')+'"><span class="cc-fr-l" aria-hidden="true">'+T.g.map(function(t){
+    var g=(t.p0-B.d)/s*100, w=Math.max(.4,(t.p1-t.p0)/s*100);
+    return '<i class="'+(t.brut>0?'g':t.brut<0?'r':'n')+(t.n>1?' x':'')+'" style="left:'+g.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';
+  }).join('')+'</span></span>';
+}
+function ccTraderHTML(T,B,iso,i){
+  var ouv=!!CC.ouv[T.uid], h=ccH(T.uid), nT=T.g.length, nC=T.comptes.length;
+  var meta=ccHM(T.d0)+' → '+ccHM(T.d1)+(T.syms.length?' · '+T.syms.join(', '):'');
+  return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+i+'">'
+    +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
+      +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
+        +'<span class="cc-qui-t"><b><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
+        +'<small>'+esc(meta)+'</small><small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'</small></span></span>'
+      +ccFriseHTML(T,B)
+      +'<span class="cc-chif"><span><b>'+nC+'</b>'+(nC>1?'comptes':'compte')+'</span><span><b>'+nT+'</b>'+(nT>1?'trades':'trade')+'</span></span>'
+      +'<span class="cc-net '+tvCls(T.net)+'"><small>Net du jour</small>'+tvSigne(T.net)+'</span>'
+      +'<span class="cc-chev" aria-hidden="true">'+CC_IC.chev+'</span>'
+    +'</button></h3>'
+    +'<div class="cc-tr-p" id="cc-p-'+h+'" role="region" aria-labelledby="cc-b-'+h+'"'+(ouv?'':' hidden')+'>'+(ouv?ccPanneauHTML(T,iso):'')+'</div>'
+  +'</div>';
+}
+/* Déplier / replier : seul le panneau change, les autres graphiques restent. */
+function ccBasculer(btn){
+  var el=btn.closest('.cc-tr');if(!el||!CC.jour)return;
+  var T=ccTraderDe(el.dataset.uid);if(!T)return;
+  CC.ouv[T.uid]=!CC.ouv[T.uid];
+  ccAppliquer(el,T,CC.ouv[T.uid],true);
+  ccToutMaj();
+}
+function ccArreter(p){
+  p.querySelectorAll('.rp-block').forEach(function(b){
+    var E=rpEtat[b.id.replace(/^blk-/,'')];if(E&&E.timer){clearInterval(E.timer);E.timer=null}
+  });
+}
+function ccAppliquer(el,T,ouvrir,anim){
+  var b=el.querySelector('.cc-tr-b'), p=el.querySelector('.cc-tr-p');
+  b.setAttribute('aria-expanded',String(ouvrir));
+  el.classList.toggle('on',ouvrir);
+  if(ouvrir){
+    p.innerHTML=ccPanneauHTML(T,CC.jour.iso);p.hidden=false;
+    if(anim&&!ccCalme()){p.classList.remove('cc-ouvre');void p.offsetWidth;p.classList.add('cc-ouvre')}
+    setTimeout(scMonterTout,0);
+  }else{
+    ccArreter(p);p.hidden=true;p.innerHTML='';p.classList.remove('cc-ouvre');
+    scMonterTout();
+  }
+}
+function ccTout(ouvrir){
+  if(!CC.jour)return;
+  document.querySelectorAll('#soc-host .cc-tr').forEach(function(el){
+    var T=ccTraderDe(el.dataset.uid);if(!T||!!CC.ouv[T.uid]===ouvrir)return;
+    CC.ouv[T.uid]=ouvrir;ccAppliquer(el,T,ouvrir,true);
+  });
+  ccToutMaj();
+}
+function ccToutMaj(){
+  var b=document.querySelector('#soc-host .cc-liste-h .cc-btn');if(!b||!CC.jour)return;
+  var tous=CC.jour.Ts.every(function(T){return CC.ouv[T.uid]});
+  b.textContent=tous?'Tout replier':'Tout déplier';
+  b.setAttribute('onclick','ccTout('+(!tous)+')');
+}
+
+/* ── Le panneau d'un trader : Regroupé (par défaut) ou Par compte ── */
+function ccSegBtn(v,l,on,quoi,clic){
+  return '<button type="button" role="radio" aria-checked="'+(v===on)+'" tabindex="'+(v===on?0:-1)+'" class="'+(v===on?'on':'')+'" data-focus="'+esc(quoi+'-'+v)+'" onclick="'+clic+'">'+l+'</button>';
+}
+function ccPanneauHTML(T,iso){
+  var mode=ccModeDe(T), plus=T.comptes.length>1, h=ccH(T.uid);
+  var bar='<div class="cc-p-bar">'
+    +(plus?'<div class="cc-seg" role="radiogroup" aria-label="Affichage des séances de '+esc(T.pseudo)+'" onkeydown="ccSegTouche(event)">'
+      +ccSegBtn('groupe','Regroupé',mode,'mode-'+h,'ccMode(this,\'groupe\')')+ccSegBtn('compte','Par compte',mode,'mode-'+h,'ccMode(this,\'compte\')')+'</div>':'')
+    +'<p class="cc-p-txt">'+ccResume(T,mode)+'</p>'
+  +'</div>';
+  var vues='';
+  if(mode==='groupe'||!plus){
+    var P=ccParContrat(T.g);
+    vues=P.map(function(x){return ccVueHTML(T,iso,'g|'+x.sym,x.l,P.length>1?x.sym:'',null)}).join('');
+  }else{
+    vues=T.comptes.map(function(c){return ccVueHTML(T,iso,'c|'+c,T.parCompte[c],'',c)}).join('');
+  }
+  return '<div class="cc-p-in">'+bar+'<div class="cc-vues">'+vues+'</div></div>';
+}
+function ccResume(T,mode){
+  var nB=T.l.length, nG=T.g.length, nC=T.comptes.length;
+  if(nC<2)return T.comptes[0]?'Un seul compte ce jour-là : <b>'+esc(T.comptes[0])+'</b>.':'Toutes ses séances du jour, sur un seul graphique.';
+  if(mode==='compte')return 'Un graphique par compte : <b>'+esc(ccS(nC,'compte'))+'</b>, '+esc(ccS(nB,'trade'))+' en tout.';
+  if(nB>nG)return '<b>'+esc(ccS(nB,'trade'))+'</b> sur '+nC+' comptes, réunis en <b>'+nG+'</b> : un trade copié d’un compte à l’autre ne compte qu’une fois (×N). Le net reste la somme des comptes.';
+  return '<b>'+esc(ccS(nB,'trade'))+'</b> sur '+nC+' comptes, tous différents : chacun garde sa ligne.';
+}
+/* Deux contrats le même jour (MNQ et MES) : un graphique chacun. */
+function ccParContrat(l){
+  var m={}, o=[];
+  l.forEach(function(t){var s=scRacine([t])||'';if(!m[s]){m[s]=[];o.push(s)}m[s].push(t)});
+  return o.map(function(s){return {sym:s,l:m[s]}});
+}
+function ccVueHTML(T,iso,cle,l,sym,compte){
+  var id='soc-cmp-chart-'+ccH(iso+'|'+T.uid+'|'+cle);
+  var E=rpEtat[id]=rpEtat[id]||{t:null,timer:null};
+  E.dec=ccDec(iso,T.tz);E.coul=T.c;E.uid=T.uid;E.qui=T.pseudo;
+  var net=Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100, nom=compte!=null?(compte||'tous ses comptes'):'';
+  var col={};col[T.uid]=T.c;
+  var titre='Séance du '+tvJourTxt(iso)+' · '+T.pseudo+(nom?' · '+nom:(T.comptes.length>1?' · '+T.comptes.length+' comptes regroupés':''))+(sym?' · '+sym:'');
+  var nb='<span class="cc-vue-nb">'+esc(ccS(l.length,'trade'))+'</span><em class="'+tvCls(net)+'">'+tvSigne(net)+'</em>';
+  var tete=compte!=null
+    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+nb+'</div>'
+    :(sym?'<div class="cc-vue-h"><span class="cc-sym">'+esc(sym)+'</span>'+nb+'</div>':'');
+  return '<div class="cc-vue">'+tete
+    +rpBloc(id,rpBarre(id,l)+scBlocHTML(id,l,iso)+'<div class="tv-chart sc-repli" hidden>'+socCmpChart(l,iso,col,id,nom)+'</div>',titre)
+    +ccTradesHTML(l,T,id,compte!=null)
+  +'</div>';
+}
+function ccMode(btn,mode){
+  var el=btn.closest('.cc-tr');if(!el)return;
+  var T=ccTraderDe(el.dataset.uid);if(!T||ccModeDe(T)===mode)return;
+  CC.mode[T.uid]=mode;
+  var p=el.querySelector('.cc-tr-p');ccArreter(p);
+  p.innerHTML=ccPanneauHTML(T,CC.jour.iso);
+  setTimeout(scMonterTout,0);
+}
+/* Un groupe de choix (role=radiogroup) : les flèches passent au voisin. */
+function ccSegTouche(e){
+  var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].indexOf(k)<0)return;
+  var l=[].slice.call(e.currentTarget.querySelectorAll('[role=radio]'));if(!l.length)return;
+  var i=l.indexOf(document.activeElement);if(i<0)i=l.findIndex(function(b){return b.getAttribute('aria-checked')==='true'});
+  e.preventDefault();
+  var j=k==='Home'?0:k==='End'?l.length-1:(i+((k==='ArrowRight'||k==='ArrowDown')?1:-1)+l.length)%l.length;
+  var b=l[j], f=b.dataset.focus;b.click();
+  var n=f&&document.querySelector('[data-focus="'+f+'"]');(n||b).focus({preventScroll:true});
+}
+function ccCopiesTip(t){
+  return 'Copié sur '+t.n+' comptes : '+ccEt(t.comptes.map(function(c){return c||'sans nom'}))+(t.egaux?' · '+tvSigne(t.u)+' chacun':'');
+}
+/* Les trades sous le graphique (heure de Paris) ; survoler une ligne allume le trade. */
+function ccTradesHTML(l,T,id,parCompte){
+  if(!l.length)return '';
+  var plus=!parCompte&&T.comptes.length>1;
+  return '<div class="cc-tl" data-gid="'+id+'">'
+    +'<div class="cc-tl-t"><span>Les trades</span><em>Heure de Paris · survole une ligne pour l’allumer sur le graphique</em></div>'
+    +'<div class="cc-tl-g">'+l.map(function(t,k){
+      var pts=socPts(t);
+      return '<div class="cc-tl-l" data-k="'+k+'" onmouseenter="ccSurligne(this,true)" onmouseleave="ccSurligne(this,false)">'
+        +'<span class="cc-tl-h">'+ccHM(t.p0)+'<i>→</i>'+ccHM(t.p1)+'</span>'
+        +'<span class="cc-sens '+(t.sens==='L'?'l':'s')+'">'+(t.sens==='L'?'Long':'Short')+'</span>'
+        +'<span class="cc-tl-q">'+t.qty+' c.</span>'
+        +'<span class="cc-tl-p">'+tvPrix(t.ent)+'<i>→</i>'+tvPrix(t.sor)+'</span>'
+        +'<span class="cc-tl-pts '+tvCls(pts)+'">'+tvPts(pts)+' pts</span>'
+        +(t.n>1?'<span class="cc-x" tabindex="0" role="img" aria-label="'+esc('×'+t.n+' comptes. '+ccCopiesTip(t))+'" data-tip="'+esc(ccCopiesTip(t))+'">'+CC_IC.copies+'×'+t.n+' comptes</span>'
+          :(plus&&t.cpt?'<span class="cc-cpt">'+esc(t.cpt)+'</span>':'<span class="cc-cpt vide"></span>'))
+        +'<b class="cc-tl-n '+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</b>'
+      +'</div>';
+    }).join('')+'</div>'
+  +'</div>';
+}
+function ccSurligne(el,on){
+  var box=el.closest('.cc-tl'), G=box&&scGraphes[box.dataset.gid];
+  el.classList.toggle('vise',!!on);
+  if(G&&G.prim&&G.hote&&G.hote.isConnected)G.prim.surligner(on?+el.dataset.k:-1);
+}
+
+/* ── La même bougie et le consensus, sur les trades regroupés de chacun ── */
+function ccEnsembleHTML(Ts,iso){
+  if(Ts.length<2)return '<div class="cc-ens"><p class="cc-ens-seul">'+CC_IC.bougie+'<span><b>La même bougie</b> et <b>le consensus du jour</b> s’ouvrent dès que deux traders partagent la même journée : choisis un jour commun dans le rail.</span></p></div>';
+  var couleur={}, tout=[];
+  Ts.forEach(function(T){couleur[T.uid]=T.c;T.g.forEach(function(t){tout.push(Object.assign({date:iso},t))})});
+  return '<div class="cc-ens">'+socMemeBougieHTML(tout,couleur)+socConsensusHTML(tout,couleur)+'</div>';
+}
+function ccEnsembleMaj(){
+  var el=document.querySelector('#soc-host .cc-ens');if(!el||!CC.jour)return;
+  var t=document.createElement('div');t.innerHTML=ccEnsembleHTML(CC.jour.Ts,CC.jour.iso);
+  el.replaceWith(t.firstChild);
+}
+function ccSecTete(ic,titre,txt){
+  return '<header class="cc-sec-h"><span class="cc-sec-i">'+ic+'</span><span><h3>'+esc(titre)+'</h3><p>'+esc(txt)+'</p></span></header>';
+}
+/* La même bougie, deux décisions : les trades de traders différents entrés dans
+   la même tranche de 5 minutes (heure de Paris), côte à côte. */
+function socMemeBougieHTML(T,couleur){
+  var b={};
+  T.forEach(function(t){var s=t.p0!=null?t.p0:coachSec(t.t0), k=Math.floor(s/300)*300;(b[k]=b[k]||[]).push(t)});
+  var cles=Object.keys(b).map(Number).filter(function(k){return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return x-y});
+  var tete=ccSecTete(CC_IC.bougie,'La même bougie, deux décisions','Les moments où plusieurs traders sont entrés dans la même bougie de 5 minutes (heure de Paris), et ce que chacun en a fait.');
+  if(!cles.length)return '<section class="cc-sec">'+tete+'<p class="cc-sec-vide">Personne n’est entré dans la même bougie ce jour-là.</p></section>';
+  var lim=CC.mbTout?1e9:6;
+  return '<section class="cc-sec">'+tete+'<div class="cc-mb">'+cles.slice(0,lim).map(function(k,i){
+    var l=b[k].slice().sort(function(x,y){return y.brut-x.brut}), best=l[0]&&l[0].brut>0?l[0]:null;
+    var nU=new Set(l.map(function(t){return t.uid})).size;
+    return '<article class="cc-mb-c" style="--i:'+i+'"><header><b>'+ccHM(k)+' – '+ccHM(k+300)+'</b><span>'+nU+' traders · '+esc(ccS(l.length,'décision'))+'</span></header>'
+      +l.map(function(t){
+        var pts=socPts(t);
+        return '<div class="cc-mb-l'+(t===best?' top':'')+'"><i class="cc-pt" style="--c:'+(couleur[t.uid]||'#DCDFE5')+'" aria-hidden="true"></i>'
+          +'<span class="cc-mb-a"><b class="cc-mb-q">'+esc(t.qui)+'</b><span class="cc-sens '+(t.sens==='L'?'l':'s')+'">'+(t.sens==='L'?'Long':'Short')+'</span>'
+            +(t===best?'<span class="cc-mb-top">La meilleure</span>':'')+'</span>'
+          +'<em class="cc-mb-n '+tvCls(t.brut)+'">'+tvSigne(t.brut)+'</em>'
+          +'<span class="cc-mb-b"><span class="cc-mb-d">'+t.qty+' c. · '+ccHM(t.p0)+' → '+ccHM(t.p1)+' · '+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span>'
+            +'<span class="cc-mb-pts '+tvCls(pts)+'">'+tvPts(pts)+' pts</span>'
+            +(t.n>1?'<span class="cc-x" tabindex="0" role="img" aria-label="'+esc('×'+t.n+' comptes. '+ccCopiesTip(t))+'" data-tip="'+esc(ccCopiesTip(t))+'">'+CC_IC.copies+'×'+t.n+' comptes</span>':'')+'</span>'
+        +'</div>';
+      }).join('')+'</article>';
+  }).join('')+'</div>'
+  +(cles.length>lim?'<button type="button" class="cc-btn cc-plus" onclick="CC.mbTout=true;ccEnsembleMaj()">Voir les '+(cles.length-lim)+' autres bougies</button>':'')
+  +'</section>';
+}
+/* Le consensus : les niveaux de 10 points où plusieurs traders sont entrés, et ce
+   qui leur est arrivé. Une majorité de perdants = zone piège. */
+function socConsensusHTML(T,couleur){
+  var b={};
+  T.forEach(function(t){var k=Math.floor(t.ent/10)*10;(b[k]=b[k]||[]).push(t)});
+  var lv=Object.keys(b).map(Number).filter(function(k){return new Set(b[k].map(function(t){return t.uid})).size>=2}).sort(function(x,y){return y-x});
+  var tete=ccSecTete(CC_IC.cible,'Le consensus du jour','Les niveaux de prix (par tranches de 10 points) où au moins deux traders sont entrés. Une majorité de perdants : zone piège.');
+  if(!lv.length)return '<section class="cc-sec">'+tete+'<p class="cc-sec-vide">Aucun niveau commun à deux traders ce jour-là.</p></section>';
+  return '<section class="cc-sec">'+tete+'<div class="cc-cs" role="table" aria-label="Le consensus du jour">'
+    +'<div class="cc-cs-l cc-cs-t" role="row"><span role="columnheader">Niveau</span><span role="columnheader">Traders</span><span role="columnheader">Longs / shorts</span>'
+      +'<span role="columnheader">Gagnants / perdants</span><span role="columnheader">Net cumulé</span><span role="columnheader">Verdict</span></div>'
+    +lv.slice(0,CC.csTout?1e9:8).map(function(k,i){
+      var l=b[k], us={};l.forEach(function(t){us[t.uid]=t.qui});
+      var lo=l.filter(function(t){return t.sens==='L'}).length, sh=l.length-lo, g=l.filter(function(t){return t.brut>0}).length, p=l.filter(function(t){return t.brut<0}).length;
+      var net=Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100;
+      var piege=p>=Math.max(2,l.length*0.6), paie=!piege&&g>=Math.max(2,l.length*0.6);
+      return '<div class="cc-cs-l'+(piege?' piege':paie?' paie':'')+'" role="row" style="--i:'+i+'">'
+        +'<span class="cc-cs-niv" role="cell"><b>'+k.toLocaleString('en-US')+'</b><i>–</i>'+(k+10).toLocaleString('en-US')+'</span>'
+        +'<span class="cc-cs-qui" role="cell">'+Object.keys(us).map(function(u){return '<span><i class="cc-pt" style="--c:'+(couleur[u]||'#DCDFE5')+'" aria-hidden="true"></i>'+esc(us[u])+'</span>'}).join('')+'</span>'
+        +'<span class="cc-cs-ls" role="cell"><i class="cc-fendu" style="--cc-a:'+(lo/l.length*100).toFixed(1)+'%" aria-hidden="true"></i>'+lo+' / '+sh+'</span>'
+        +'<span class="cc-cs-gp" role="cell"><b class="pos">'+g+'</b> / <b class="neg">'+p+'</b></span>'
+        +'<span class="cc-cs-net '+tvCls(net)+'" role="cell">'+tvSigne(net)+'</span>'
+        +'<span class="cc-cs-v" role="cell">'+(piege?'<em class="cc-v r">Zone piège</em>':paie?'<em class="cc-v g">Zone qui paie</em>':'<em class="cc-v">Partagé</em>')+'</span>'
+      +'</div>';
+    }).join('')+'</div>'
+    +(!CC.csTout&&lv.length>8?'<button type="button" class="cc-btn cc-plus" onclick="CC.csTout=true;ccEnsembleMaj()">Voir les '+(lv.length-8)+' autres niveaux</button>':'')
+  +'</section>';
+}
+
+/* ═══ Le rejeu : la même logique (rpEtat, rpJouer, rpAller, rpStop), habillée ═══ */
+var CC_VIT=[[30,'×1'],[60,'×2'],[150,'×5']];
+function rpBarre(id,l){
+  var B=rpBornes(l), E=rpEtat[id]||{}, v=soc.vitesse||30, t=E.t!=null?E.t:B.f, dec=E.dec||0;
+  var p=B.f>B.d?Math.max(0,Math.min(100,(t-B.d)/(B.f-B.d)*100)):100;
+  var net=E.t!=null?rpNetAt(Object.assign({},E,{l:l,taux:0})):l.reduce(function(s,x){return s+(Number(x.brut)||0)},0);
+  return '<div class="cc-rp" data-casse="non">'
+    +'<button type="button" class="cc-rp-go'+(E.timer?' on':'')+'" id="rp-go-'+id+'" aria-pressed="'+!!E.timer+'" onclick="rpJouer(\''+id+'\')">'
+      +(E.timer?CC_IC.pause:CC_IC.jouer)+'<span>'+(E.timer?'Pause':'Rejouer la séance')+'</span></button>'
+    +'<span class="cc-rp-piste"><input type="range" class="cc-rp-r" id="rp-t-'+id+'" min="'+B.d+'" max="'+B.f+'" step="30" value="'+t+'" style="--p:'+p.toFixed(2)+'%"'
+      +' aria-label="Instant du rejeu (heure de Paris)" aria-valuetext="'+(E.t!=null?rpHM(E.t+dec):'Séance entière')+'" oninput="rpAller(\''+id+'\',+this.value)"/>'
+      +'<span class="cc-rp-b" aria-hidden="true"><i>'+rpHM(B.d+dec)+'</i><i>'+rpHM(B.f+dec)+'</i></span></span>'
+    +'<span class="cc-rp-h"><b id="rp-h-'+id+'">'+(E.t!=null?rpHM(E.t+dec):'Séance entière')+'</b>'
+      +'<em id="rp-n-'+id+'" class="cc-rp-n '+tvCls(net)+'">'+tvSigne(Math.round(net*100)/100)+'</em></span>'
+    +'<span class="cc-vit" role="radiogroup" aria-label="Vitesse du rejeu" onkeydown="ccSegTouche(event)">'
+      +CC_VIT.map(function(x){return '<button type="button" role="radio" aria-checked="'+(v===x[0])+'" tabindex="'+(v===x[0]?0:-1)+'" class="'+(v===x[0]?'on':'')+'" data-v="'+x[0]+'" onclick="ccVitesse('+x[0]+')">'+x[1]+'</button>'}).join('')+'</span>'
+    +'<button type="button" class="cc-rp-x" id="rp-x-'+id+'" onclick="rpStop(\''+id+'\')"'+(E.t!=null?'':' hidden')+'>'+CC_IC.rejouer+'<span>Voir tout</span></button>'
+    +'<button type="button" class="cc-rp-pe" onclick="wowCineOuvrir(\'blk-'+id+'\')" aria-label="Rejeu en plein écran">'+CC_IC.plein+'<span>Plein écran</span></button>'
+  +'</div>';
+}
+/* La vitesse vaut pour tous les rejeux de la page. */
+function ccVitesse(v){
+  soc.vitesse=v;
+  document.querySelectorAll('.cc-vit').forEach(function(g){g.querySelectorAll('button').forEach(function(b){
+    var on=+b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;
+  })});
+}
+function rpMaj(id){
+  var E=rpEtat[id];if(!E)return;
+  var el=document.getElementById(id);
+  if(el)el.innerHTML=tvNiveaux(E.l,E.taux,Object.assign({},E.o,{jusqua:E.t}));
+  if(typeof scMaj==='function')scMaj(id);
+  var h=document.getElementById('rp-h-'+id), t=document.getElementById('rp-t-'+id), g=document.getElementById('rp-go-'+id),
+      x=document.getElementById('rp-x-'+id), n=document.getElementById('rp-n-'+id), dec=E.dec||0;
+  var txt=E.t!=null?rpHM(E.t+dec):'Séance entière';
+  if(h)h.textContent=txt;
+  if(t){
+    var B=E.l&&E.l.length?rpBornes(E.l):null, v=E.t!=null?E.t:(B?B.f:0);
+    // « Séance entière » : le curseur revient au bout de la piste.
+    if(E.t!=null||B)t.value=v;
+    if(B&&B.f>B.d)t.style.setProperty('--p',Math.max(0,Math.min(100,(v-B.d)/(B.f-B.d)*100)).toFixed(2)+'%');
+    t.setAttribute('aria-valuetext',txt);
+  }
+  if(g){
+    g.classList.toggle('on',!!E.timer);g.setAttribute('aria-pressed',String(!!E.timer));
+    g.innerHTML=(E.timer?CC_IC.pause:CC_IC.jouer)+'<span>'+(E.timer?'Pause':'Rejouer la séance')+'</span>';
+  }
+  if(x){x.hidden=E.t==null;x.style.display=''}
+  var net=rpNetAt(E);
+  if(n){n.textContent=tvSigne(Math.round(net*100)/100);n.className='cc-rp-n '+tvCls(net)}
+  // Le ticker du plein écran, quand ce bloc y est affiché.
+  var tk=document.getElementById('wow-cine-tk'), blk=document.getElementById('blk-'+id);
+  if(tk&&blk&&blk.closest('#wow-cine')){tk.textContent=tvSigne(Math.round(net*100)/100);tk.className='cc-cine-n '+tvCls(net)}
+}
+
+/* ═══ Le plein écran : le même bloc, déplacé dans une salle noire ═══ */
+function wowCineOuvrir(blockId){
+  var vieux=document.getElementById('wow-cine');
+  if(vieux){if(vieux.classList.contains('ferme'))vieux.remove();else return}
+  var el=document.getElementById(blockId);if(!el)return;
+  var id=blockId.replace(/^blk-/,''), E=rpEtat[id]||{};
+  var home=document.createElement('div');home.id='wow-cine-home';home.style.display='none';
+  el.parentNode.insertBefore(home,el);
+  var ov=document.createElement('div');ov.id='wow-cine';ov.className='cc-cine';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',E.titre||'Rejeu de la séance');ov.setAttribute('data-casse','non');
+  if(E.coul)ov.style.setProperty('--cc-t',E.coul);
+  var av=E.uid&&typeof sfAvatar==='function'?'<span class="cc-cine-av">'+sfAvatar(E.uid,E.qui||'','cc-av',false)+'</span>':'';
+  ov.innerHTML='<div class="cc-cine-hd">'+av
+      +'<span class="cc-cine-t"><small>Rejeu de la séance</small><b>'+esc(E.titre||'Rejeu de la séance')+'</b></span>'
+      +'<span class="cc-cine-k"><small>Net à l’instant</small><span id="wow-cine-tk" class="cc-cine-n tv-mu">$0.00</span></span>'
+      +'<button type="button" class="cc-cine-x" onclick="wowCineFermer()">'+CC_IC.croix+'<span>Fermer</span></button></div>'
+    +'<div class="wow-cine-stage"></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('.wow-cine-stage').appendChild(el);
+  document.body.classList.add('wow-cine-actif');
+  document.addEventListener('keydown',ccCineTouche,true);
+  requestAnimationFrame(function(){ov.classList.add('on');var x=ov.querySelector('.cc-cine-x');if(x)x.focus({preventScroll:true})});
+  rpMaj(id);
+}
+function wowCineFermer(){
+  var ov=document.getElementById('wow-cine');if(!ov)return;
+  var home=document.getElementById('wow-cine-home'), el=ov.querySelector('.rp-block');
+  if(home&&el){home.parentNode.insertBefore(el,home);home.remove()}
+  document.body.classList.remove('wow-cine-actif');
+  document.removeEventListener('keydown',ccCineTouche,true);
+  ov.classList.remove('on');ov.classList.add('ferme');
+  setTimeout(function(){ov.remove()},280);
+  var b=el&&el.querySelector('.cc-rp-pe');if(b)b.focus({preventScroll:true});
+}
+function ccCineTouche(e){
+  var ov=document.getElementById('wow-cine');if(!ov||ov.classList.contains('ferme'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();wowCineFermer();return}
+  // Tab reste dans la fenêtre du plein écran.
+  if(e.key==='Tab'){
+    var l=[].slice.call(ov.querySelectorAll('button:not([hidden]),input,[tabindex="0"],a[href]')).filter(function(x){return x.offsetParent!==null});
+    if(!l.length)return;
+    var i=l.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus()}
+  }
+}
+
+/* ═══ Les vraies bougies : la bulle dit les copies, une étiquette « ×N » les marque ═══ */
+async function scMonter(el){
+  var id=el.dataset.sgc, iso=el.dataset.iso, E=rpEtat[id];
+  if(!E||!E.l||!E.l.length)return;
+  var racine=scRacine(E.l);
+  if(!racine){scRepli(el,'Contrat inconnu : tracé simplifié');return}
+  var tf=scChoix[id]||sgTfDefaut(iso);
+  var T=E.l.map(function(t){var e=sgUtc(iso,t.t0,t.tz||'Europe/Paris');return {t:t,e:e,x:e+Math.max(0,Number(t.sec)||0),net:Number(t.brut)||0}});
+  var de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+  sgEtat(el,'Chargement…');
+  var D=await sgCharger(racine,tf,de,a);
+  if(!el.isConnected)return;
+  var err=sgErreur(D);
+  if(err){scRepli(el,err+' : tracé simplifié');return}
+  sgEtat(el,D.tf!==tf?('Affiché en '+D.tf+' : le '+tf+' n\'existe plus pour cette date'):'',D.tf!==tf?'info':'');
+  var ancien=scGraphes[id];
+  if(ancien){try{ancien.chart.remove()}catch(_){}}
+  var G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
+    var t=x.t, pts=tvPoints(t);
+    return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b>'
+      +' <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>'+esc(t.qui||'')+(t.n>1?' · ×'+t.n+' comptes'+(t.egaux?' ('+tvSigne(t.u)+' chacun)':''):(t.cpt?' · '+esc(t.cpt):''))+'</em>'
+      +'<em>Entrée '+String(t.t0).slice(0,8)+' à '+tvPrix(t.ent)+'</em>'
+      +'<em>Sortie '+String(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em>'
+      +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+'</em></div>';
+  });
+  G.T=T;G.tz=(E.l[0]&&E.l[0].tz)||'Europe/Paris';G.iso=iso;G.n=G.barres.length;
+  // Le réticule au violet de Comparer (celui de la fiche reste doré).
+  try{var rv={color:'rgba(196,150,255,.5)',width:1,style:3,labelBackgroundColor:'#2B1F3D'};G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}})}catch(_){}
+  if(E.l.some(function(t){return t.n>1})){
+    try{G.cc=ccCopiesPrimitive(T,G.barres.map(function(b){return b.time}),G.pas,G.off);G.serie.attachPrimitive(G.cc)}catch(_){G.cc=null}
+  }
+  scGraphes[id]=G;
+  scMaj(id);
+}
+function scMaj(id){
+  var G=scGraphes[id], E=rpEtat[id];
+  if(!G||!E||!G.hote.isConnected)return;
+  var lim=null;
+  if(E.t!=null){
+    var hms=[Math.floor(E.t/3600),Math.floor(E.t%3600/60),E.t%60].map(function(v){return String(v).padStart(2,'0')}).join(':');
+    lim=sgUtc(G.iso,hms,G.tz);
+  }
+  var n=lim==null?G.barres.length:G.barres.filter(function(b){return b.time-G.off<=lim}).length;
+  if(n!==G.n){
+    // Le cadrage ne bouge pas : sinon la bibliothèque se recale sur la dernière bougie montrée.
+    var ts=G.chart.timeScale(), lr=ts.getVisibleLogicalRange();
+    G.serie.setData(G.barres.slice(0,Math.max(1,n)));G.n=n;
+    if(lr)ts.setVisibleLogicalRange(lr);
+  }
+  G.prim.rejeu(lim);
+  if(G.cc)G.cc.rejeu(lim);
+}
+function scMonterTout(){
+  Object.keys(scGraphes).forEach(function(k){
+    var g=scGraphes[k];
+    if(g&&g.hote&&!g.hote.isConnected){try{g.chart.remove()}catch(_){}delete scGraphes[k]}
+  });
+  document.querySelectorAll('.sg[data-sgc]').forEach(function(el){
+    var g=scGraphes[el.dataset.sgc], c=el.querySelector('.sg-c');
+    if((!g||g.hote!==c)&&!el._ccM){el._ccM=1;Promise.resolve(scMonter(el)).catch(function(){}).then(function(){el._ccM=0})}
+  });
+  ccApres();
+}
+/* « ×N » à côté de l'entrée d'un trade copié sur plusieurs comptes. */
+function ccCopiesPrimitive(T,barres,pas,off){
+  var ch=null, se=null, maj=null, jusqua=null;
+  var xDe=function(t){
+    var d=t+off, lo=0, hi=barres.length-1, k=-1;
+    while(lo<=hi){var m=(lo+hi)>>1;if(barres[m]<=d){k=m;lo=m+1}else hi=m-1}
+    if(k<0)return null;
+    var frac=Math.max(0,Math.min(1,(d-barres[k])/pas)), ts=ch.timeScale(), x0=ts.logicalToCoordinate(k);
+    return x0==null?null:x0+(frac-.5)*ts.options().barSpacing;
+  };
+  var rendu={draw:function(target){
+    if(!ch||!se)return;
+    target.useMediaCoordinateSpace(function(o){
+      var c=o.context;c.save();
+      c.font='600 11px Geist, -apple-system, BlinkMacSystemFont, sans-serif';c.textBaseline='middle';c.textAlign='center';
+      T.forEach(function(x){
+        if(!x.t.n||x.t.n<2||(jusqua!=null&&x.e>jusqua))return;
+        var xe=xDe(x.e), ye=se.priceToCoordinate(x.t.ent);if(xe==null||ye==null)return;
+        var txt='×'+x.t.n, w=Math.ceil(c.measureText(txt).width)+12, h=17, y=x.t.sens==='L'?ye+13:ye-13-h, r=8.5;
+        c.beginPath();
+        c.moveTo(xe-w/2+r,y);c.arcTo(xe+w/2,y,xe+w/2,y+h,r);c.arcTo(xe+w/2,y+h,xe-w/2,y+h,r);c.arcTo(xe-w/2,y+h,xe-w/2,y,r);c.arcTo(xe-w/2,y,xe+w/2,y,r);c.closePath();
+        c.fillStyle='rgba(22,16,32,.92)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(196,150,255,.75)';c.stroke();
+        c.fillStyle='#F1E6FF';c.fillText(txt,xe,y+h/2+.5);
+      });
+      c.restore();
+    });
+  }};
+  return {
+    rejeu:function(t){if(t!==jusqua){jusqua=t;if(maj)maj()}},
+    attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},
+    detached:function(){ch=null;se=null;maj=null},
+    paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
+  };
+}
+
+/* ═══ LE CLASSEMENT ═══
+   Sur une période (aujourd'hui, la semaine, le mois, depuis le début), classé au
+   nombre de payouts encaissés — à égalité au montant, jamais affiché, puis aux
+   jours verts —, ou aux jours verts. Il vient de `stats.jours` (et de `stats.nPay`
+   et `stats.pay` pour depuis le début), publiés par chaque membre avec son profil.
+   Couleurs et nombres seulement : aucun montant. Les profils privés n'y sont pas. */
+var CC_PER=[['jour','Aujourd’hui','Jour'],['semaine','Cette semaine','Semaine'],['mois','Ce mois','Mois'],['tout','Depuis le début','Tout']];
+function ccClPerLib(P){return {jour:'aujourd’hui',semaine:'cette semaine',mois:'ce mois-ci',tout:'depuis le début'}[soc.periode]||''}
+function ccClJours(P){
+  var a=new Date(P.a+'T00:00:00'), d=P.tout?new Date(a.getTime()-27*864e5):new Date(P.de+'T00:00:00'), out=[];
+  for(var x=new Date(d);x<=a&&out.length<62;x.setDate(x.getDate()+1))out.push(ccIso(x));
+  return out;
+}
+function ccClListe(P,crit){
+  var moi=currentUser&&currentUser.uid, J0=ccClJours(P);
+  var l=(soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive}).map(function(u){
+    var J=u.stats.jours||{}, pay=0, nPay=0, seances=0, verts=0;
+    Object.keys(J).forEach(function(iso){
+      if(iso>P.a||(!P.tout&&iso<P.de))return;
+      var j=J[iso]||{}, py=Number(j.pay)||0, pn=Number(j.pnl)||0;
+      if(py>0){pay+=py;nPay++}
+      if(pn){seances++;if(pn>0)verts++}
+    });
+    if(P.tout){
+      if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
+      if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))nPay=Number(u.stats.nPay);
+    }
+    var serie=0;
+    Object.keys(J).filter(function(i){return i<=P.a&&Number((J[i]||{}).pnl)}).sort().reverse().some(function(i){if(Number(J[i].pnl)>0){serie++;return false}return true});
+    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,seances:seances,verts:verts,serie:serie,
+      val:crit==='verts'?verts:nPay,
+      bande:J0.map(function(i){var j=J[i]||{},pn=Number(j.pnl)||0;return {iso:i,c:pn>0?'g':pn<0?'r':'o',p:(Number(j.pay)||0)>0}})};
+  });
+  var cle=function(x){return crit==='verts'?[x.verts,x.seances?x.verts/x.seances:0,x.nPay,x.pay]:[x.nPay,x.pay,x.verts]};
+  l.sort(function(a,b){var A=cle(a),B=cle(b);for(var i=0;i<A.length;i++)if(B[i]!==A[i])return B[i]-A[i];return a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
+  var r=0;
+  l.forEach(function(x,i){var p=l[i-1];if(!p||cle(p).join('|')!==cle(x).join('|'))r=i+1;x.rang=x.val>0?r:0});
+  return l;
+}
+function socClassementHTML(){
+  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…')+'</div>';
+  soc.periode=soc.periode||'tout';
+  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
+  var P=socPeriode(), crit=CC.critere==='verts'?'verts':'pay', L=ccClListe(P,crit);
+  var classes=L.filter(function(x){return x.rang>0}), autres=L.filter(function(x){return !x.rang});
+  return '<div class="cc cc-cl" data-casse="non">'
+    +ccClTeteHTML(P,crit,L,classes)
+    +(L.length
+      ?(classes.length?ccPodiumHTML(classes.slice(0,3),crit):ccVideHTML(CC_IC.trophee,crit==='verts'?'Pas encore de jour vert '+ccClPerLib(P):'Pas encore de payout '+ccClPerLib(P),
+          crit==='verts'?'Le podium se remplit au premier jour vert publié.':'Le podium se remplit au premier payout encaissé.'))
+        +ccClRangsHTML(classes.slice(3),autres,crit,P)
+      :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.'))
+    +'<p class="cc-cl-leg"><span><i class="g"></i>jour vert</span><span><i class="r"></i>jour rouge</span><span><i class="o"></i>sans séance</span>'
+      +'<span><i class="o p"></i>jour de payout</span><em>Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des couleurs et des nombres.</em></p>'
+  +'</div>';
+}
+function ccClUnite(x,crit){return crit==='verts'?(x.verts>1?'jours verts':'jour vert'):(x.nPay>1?'payouts':'payout')}
+function ccClSous(x,crit){
+  return crit==='verts'?(x.seances?'sur '+ccS(x.seances,'séance')+' · ':'')+ccS(x.nPay,'payout')
+    :(x.seances?ccS(x.verts,'jour vert','jours verts')+' sur '+x.seances:'aucune séance publiée');
+}
+function ccClSousC(x,crit){
+  return crit==='verts'?(x.seances?x.verts+'/'+x.seances+' séances · ':'')+ccS(x.nPay,'payout'):(x.seances?x.verts+' verts / '+x.seances+' j.':'aucune séance');
+}
+function ccClTeteHTML(P,crit,L,classes){
+  var moi=L.find(function(x){return x.moi});
+  var seg=function(cle,v,lib,on,clic){return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'">'+lib+'</button>'};
+  return '<section class="cc-tete cc-cl-tete" onmousemove="ccHalo(event,this)">'
+    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
+    +'<span class="cc-mot" aria-hidden="true">Podium</span>'
+    +'<div class="cc-tete-h">'
+      +'<div class="cc-tete-t"><span class="cc-sur">Classement</span>'
+        +'<h2>'+(crit==='verts'?'Qui aligne le plus de jours verts':'Qui encaisse le plus de payouts')+'</h2>'
+        +'<p>'+esc(ccS(L.length,'trader'))+' · '+(crit==='verts'?'classés aux jours verts':'classés au nombre de payouts, à égalité au montant (jamais affiché)')+' · '+esc(ccClPerLib(P))+'.</p></div>'
+      +ccClMoiHTML(moi,classes,crit,P)
+    +'</div>'
+    +'<div class="cc-cl-ctl">'
+      +'<div class="cc-seg" role="radiogroup" aria-label="Période" onkeydown="ccSegTouche(event)">'+CC_PER.map(function(x){return seg('per',x[0],'<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>',soc.periode===x[0],'soc.periode=\''+x[0]+'\';renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg" role="radiogroup" aria-label="Classer par" onkeydown="ccSegTouche(event)">'+seg('crit','pay','Payouts',crit==='pay','ccClCritere(\'pay\')')+seg('crit','verts','Jours verts',crit==='verts','ccClCritere(\'verts\')')+'</div>'
+    +'</div>'
+  +'</section>';
+}
+function ccClCritere(c){CC.critere=c;renderCommu()}
+function ccClMoiHTML(moi,classes,crit,P){
+  if(!moi){
+    var S=typeof socProfil==='function'?socProfil():{};
+    var pq=S.prive?'Ton profil est privé : il reste hors du classement.':(!S.pseudo?'Choisis un pseudo pour entrer dans le classement.'
+      :'Active « Apparaître dans le classement » dans tes réglages de la Communauté pour y entrer.');
+    return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
+  }
+  var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+'</span>';
+  if(!moi.rang)return '<div class="cc-moi">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc((crit==='verts'?'Aucun jour vert ':'Aucun payout ')+ccClPerLib(P))+'.</em></span></div>';
+  return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
+    +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
+    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi,crit)+' · '+ccClSous(moi,crit))+'</em></span></button>';
+}
+function ccClVoirMoi(){
+  var el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)');
+  if(!el&&!CC.clTout){CC.clTout=true;renderCommu();el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)')}
+  if(!el)return;
+  el.scrollIntoView({block:'center',behavior:ccCalme()?'auto':'smooth'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+}
+function ccMedHTML(r,cls){return '<span class="cc-med m'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
+function ccBandeHTML(b,cls){
+  return '<span class="cc-bd '+(cls||'')+'" aria-hidden="true">'+b.map(function(x){return '<i class="'+x.c+(x.p?' p':'')+'"></i>'}).join('')+'</span>';
+}
+function ccPodiumHTML(top,crit){
+  var places=[top[1],top[0],top[2]];
+  return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
+    if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
+    var pos=top.indexOf(x)+1;
+    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x,crit))+'">'
+      +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(x.rang>3?pos:x.rang)+'</span>'
+      +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+      +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
+      +'<span class="cc-pod-s">'+esc(ccClSous(x,crit))+'</span>'
+      +ccBandeHTML(x.bande,'pod')
+      +'<span class="cc-pod-m" aria-hidden="true"><span>'+pos+'</span></span>'
+    +'</button>';
+  }).join('')+'</section>';
+}
+function ccClLigneHTML(x,crit){
+  return '<li><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+(x.rang?'':' nc')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')">'
+    +'<span class="cc-cl-rg">'+(x.rang||'–')+'</span>'
+    +sfAvatar(x.uid,x.pseudo,'cc-av',false)
+    +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+    +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
+    +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x,crit))+'</span><span class="c">'+esc(ccClSousC(x,crit))+'</span></span>'
+    +ccBandeHTML(x.bande,'l')
+    +'<span class="cc-cl-se">'+(x.serie>=2?'<i aria-hidden="true"></i><span class="l">'+x.serie+' verts d’affilée</span><span class="c">'+x.serie+' d’affilée</span>':'')+'</span>'
+  +'</button></li>';
+}
+function ccClRangsHTML(reste,autres,crit,P){
+  var lim=CC.clTout?1e9:20, moiI=reste.findIndex(function(x){return x.moi}), h='';
+  if(reste.length){
+    var vus=reste.slice(0,lim);
+    h+='<section class="cc-cl-b" aria-label="La suite du classement"><h3>La suite du classement</h3><ol class="cc-cl-ol">'+vus.map(function(x){return ccClLigneHTML(x,crit)}).join('')
+      +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(reste[moiI],crit):'')+'</ol>'
+      +(reste.length>lim?'<button type="button" class="cc-btn cc-cl-plus" onclick="CC.clTout=true;renderCommu()">Afficher les '+(reste.length-lim)+' suivants</button>':'')
+    +'</section>';
+  }
+  if(autres.length){
+    h+='<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((crit==='verts'?'Sans jour vert ':'Sans payout ')+ccClPerLib(P))+'</h3><ol class="cc-cl-ol">'
+      +autres.map(function(x){return ccClLigneHTML(x,crit)}).join('')+'</ol></section>';
+  }
+  return h;
+}
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

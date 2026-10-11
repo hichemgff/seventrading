@@ -235,12 +235,51 @@ match /prive/{uid} {
 ## La Communauté (dans `index.html`, hors couche v2)
 
 - `soc*` : socle (publication `socPublier`, classement, Comparer les séances, replay `rp*`).
-  **Comparer** montre les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) avec les
-  mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ;
-  le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi
-  (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat
-  deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies,
-  l'ancien tracé entrées/sorties revient (`.sc-repli`). Test : `sccmp.mjs`.
+  **Comparer les séances** et le **Classement** vivent dans un module à part : `outils/communaute/comparer.js`
+  et `comparer.css` (préfixe `cc-`, injectés par `python3 outils/comparateur/injecte.py` : CSS juste avant
+  `responsive.css`, JS après l'Équation). Il **redéfinit** `socComparerHTML`, `socClassementHTML`, `rpBarre`,
+  `rpMaj`, `wowCineOuvrir` / `wowCineFermer`, `scMonter`, `scMaj`, `scMonterTout`, `socMemeBougieHTML` et
+  `socConsensusHTML` (une déclaration plus tardive remplace celle d'`index.html` : modifier le module, pas ces
+  fonctions-là dans `index.html`). Comparer a pour identité le violet `#A852F1`. En tête, **un pupitre**
+  (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … —, le numéro du jour géant en
+  contour, sol et halo) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une puce par jour
+  (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à
+  deux traders en violet, interrupteur « Seulement les jours communs » (`CC.communs`), flèches ‹ › et
+  défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader**
+  du jour (`.cc-tr`, toi d'abord puis par pseudo) : avatar (`sfAvatar`) cerclé de **sa couleur**, pseudo,
+  comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de
+  ses trades sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de
+  conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié
+  (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule maison **Regroupé / Par compte**
+  (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un
+  compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte
+  avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, bulle : les
+  comptes) dans la **liste des trades** sous le graphique (heure de Paris ; survoler une ligne allume le
+  trade, `ccSurligne`) et en étiquette « ×N » sur les bougies (`ccCopiesPrimitive`) ; un seul graphique
+  (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme).
+  Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est
+  habillé (`rpBarre` : bouton violet, piste maison, heure de Paris `E.dec`, net à l'instant, **vitesse en
+  pastilles** ×1 ×2 ×5 `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` (avatar,
+  net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ;
+  ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par
+  jour, stable d'un jour à l'autre. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et
+  le consensus (verdict, barre longs / shorts, 8 niveaux puis la suite) partent des trades regroupés.
+  Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le
+  graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ; le rejeu (`rpEtat`) n'affiche
+  que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ;
+  cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq →
+  MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`).
+  Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740).
+- **Le Classement** (même module, `socClassementHTML`, identité lavande `#C2B5FD`) : un pupitre (titre
+  selon le critère, **« Ta place »** `ccClMoiHTML` — rang, « sur N », un clic amène à ta ligne qui
+  s'allume `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée), la période
+  (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode`) et le critère en pastilles :
+  **Payouts** (au nombre de payouts, à égalité au montant — jamais affiché —, puis aux jours verts) ou
+  **Jours verts** (`CC.critere`). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un
+  des rares ors permis —, marches de verre), puis la suite (`.cc-cl-l` : rang, avatar, valeur, jours
+  verts, **bande des jours** vert / rouge / vide avec un point blanc les jours de payout, série verte)
+  et les non classés de la période. **Aucun montant** : couleurs et nombres seulement ; profils privés
+  et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil. Test : `sccl.mjs`.
 - **Profil privé et bandeau** : un profil privé sort du classement et de « Comparer » (réglage
   « Profil privé » de `spEditer`). Le bandeau du Classement / Comparer (`socProfilHTML`) le dit
   (`.soc-prive-b`, cases en retrait) avec « Passer en public » (`socPasserPublic`, `jdConfirmer`).
@@ -1238,7 +1277,8 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
-node sccmp.mjs           # Communauté → Comparer : vraies bougies, rejeu, plein écran, contrat deviné (et 390 844)
+node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
+node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
