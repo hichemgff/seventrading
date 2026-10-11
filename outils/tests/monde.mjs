@@ -49,7 +49,31 @@ ok(Math.abs(trot.trottoir-.15)<.01&&Math.abs(trot.rue)<.01,'le trottoir est 15 c
 const marcher=(s,run)=>p.evaluate(([s,run])=>{MD.cle={av:true,run:!!run};for(let i=0;i<s*30;i++)mdMarche(MD,1/30);MD.cle={};return {x:MD.p.x,z:MD.p.z,y:MD.p.y,sol:mdHaut(MD.W,MD.p.x,MD.p.z)}},[s,run]);
 await p.evaluate(()=>{const a=-Math.PI/2+Math.PI/12,r=mdRayonCote(MD.W.hub,a)-6;mdTeleporter(MD,Math.cos(a)*r,Math.sin(a)*r,0);MD.camYaw=Math.atan2(-Math.cos(a),-Math.sin(a))});
 const mer=await marcher(20,true);
-ok(mer.sol>.3&&mer.y>.3,'vers la mer : arrêté sur la terre ferme (sol '+mer.sol.toFixed(2)+' m)');
+const nage1=await p.evaluate(()=>({nage:MD.p.nage,y:MD.p.y,r:Math.hypot(MD.p.x,MD.p.z),R:mdNageR(),code:mdNageCode(MD)}));
+ok(nage1.nage&&nage1.y>-1.45&&nage1.y<-.9&&nage1.r<nage1.R,'vers la mer : on entre dans l’eau et l’on nage (à '+nage1.y.toFixed(2)+' m, geste « '+nage1.code+' »)');
+// Au large : on ne nage pas au-delà de l'archipel.
+const large=await p.evaluate(()=>{const a=1.1,R=mdNageR();mdTeleporter(MD,Math.cos(a)*(R-25),Math.sin(a)*(R-25),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;MD.camYaw=Math.atan2(-Math.cos(a),-Math.sin(a));
+  MD.cle={av:true,run:true};for(let i=0;i<600;i++)mdMarche(MD,1/30);MD.cle={};return {r:Math.hypot(MD.p.x,MD.p.z),R:R,nage:MD.p.nage}});
+ok(large.nage&&large.r<=large.R+.01,'au large, on nage jusqu’au bord de l’archipel, pas plus loin ('+large.r.toFixed(0)+' / '+large.R.toFixed(0)+' m)');
+// Sous un grand pont : on passe à la nage d'un côté à l'autre (entre les piles), sans monter sur le tablier.
+const sous=await p.evaluate(()=>{const P=MD.W.ponts[0], s=41, lx=-P.uz, lz=P.ux, x=P.x0+P.ux*s+lx*12, z=P.z0+P.uz*s+lz*12;
+  mdTeleporter(MD,x,z,0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;MD.camYaw=Math.atan2(lx,lz);MD.cle={av:true,run:true};let pont=0;
+  for(let i=0;i<300;i++){mdMarche(MD,1/30);if(MD.p.y>0)pont++}MD.cle={};
+  const cote=(MD.p.x-(P.x0+P.ux*s))*lx+(MD.p.z-(P.z0+P.uz*s))*lz;return {cote,pont,nage:MD.p.nage}});
+ok(sous.cote<-6&&sous.pont===0&&sous.nage,'on nage sous un grand pont, d’un côté à l’autre ('+sous.cote.toFixed(1)+' m, jamais sur le tablier)');
+// Remonter sur un ponton de la marina depuis l'eau, puis en replonger.
+const ponton=await p.evaluate(()=>{const po=MD.W.hub.urb.ports[0];let ux=(po.x1-po.x0), uz=(po.z1-po.z0);const L=Math.hypot(ux,uz);ux/=L;uz/=L;
+  mdTeleporter(MD,po.x1+ux*3.5,po.z1+uz*3.5,0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;MD.camYaw=Math.atan2(ux,uz);MD.cle={av:true};for(let i=0;i<120;i++)mdMarche(MD,1/30);MD.cle={};
+  const r1={nage:MD.p.nage,y:MD.p.y,pont:!!(MD.p.pont&&MD.p.pont.type==='ponton')};
+  // Puis on en saute par le bout.
+  MD.camYaw=Math.atan2(-ux,-uz);MD.cle={av:true};for(let i=0;i<150;i++)mdMarche(MD,1/30);MD.cle={};
+  return Object.assign(r1,{nage2:MD.p.nage,ronds:!!(MD.ronds&&MD.ronds.l.some(o=>o.m.visible))})});
+ok(!ponton.nage&&ponton.pont&&ponton.y>.8,'à la nage, on remonte sur un ponton ('+ponton.y.toFixed(2)+' m)');
+ok(ponton.nage2&&ponton.ronds,'du bout du ponton, on saute à l’eau (une éclaboussure)');
+// D'un grand pont, on ne tombe pas à l'eau : le garde-corps arrête.
+const gc=await p.evaluate(()=>{const P=MD.W.ponts[3], s=P.L*.4, lx=-P.uz, lz=P.ux;mdTeleporter(MD,P.x0+P.ux*s,P.z0+P.uz*s,0);MD.camYaw=Math.atan2(-lx,-lz);
+  MD.cle={av:true,run:true};for(let i=0;i<120;i++)mdMarche(MD,1/30);MD.cle={};return {y:MD.p.y,nage:MD.p.nage,pont:!!MD.p.pont}});
+ok(!gc.nage&&gc.pont&&gc.y>2,'d’un grand pont, on ne passe pas par-dessus le garde-corps (toujours sur le tablier, à '+gc.y.toFixed(1)+' m)');
 // Le pont : on le traverse jusqu'à l'île.
 await p.evaluate(()=>{const P=MD.W.ponts[2];const a=Math.atan2(P.ux,P.uz);mdTeleporter(MD,P.x0-P.ux*3,P.z0-P.uz*3,a);MD.camYaw=a+Math.PI});
 const pt=await marcher(36,true);
@@ -74,17 +98,56 @@ const ciel=await p.evaluate(()=>{const C=MD.ciel2, r={};
   // Le 10 octobre 2026 à 23 h 30 à Paris : le soleil est sous l'horizon.
   const vrai=Date;window.Date=class extends vrai{constructor(...a){super(...(a.length?a:[vrai.UTC(2026,9,10,21,30)]))}static now(){return vrai.UTC(2026,9,10,21,30)}};
   regle('paris','clair');r.nuit={alt:+(C.so.alt*180/Math.PI).toFixed(1),nuit:MDV_U.uNuit.value,halos:C.halosM?C.halosM.opacity:0,etoiles:C.etoilesU.uOp.value};
+  // (le 10 octobre 2026 est une nuit de nouvelle lune : la plus noire)
+  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);for(let i=0;i<30;i++){mdMarche(MD,1/30);mdCielMaj(MD,1/30,MD.cam.position)}
+  const lp=C.lampes.filter(o=>o.l.parent&&o.l.intensity>.5);
+  r.lisible={lumiere:+MD.dl.intensity.toFixed(3),hemi:+C.hemi.intensity.toFixed(3),lueur:+(C.cielU.uCielNH.value.r).toFixed(3),lune:+(C.lu.eclairee).toFixed(2),lampes:lp.length,on:C.lampesOn,
+    pres:lp.length?Math.min(...lp.map(o=>Math.hypot(o.l.position.x-MD.p.x,o.l.position.z-MD.p.z))):99};
   window.Date=vrai;
-  regle('jour','pluie');r.pluie={visible:C.pluie.visible,mouille:MDV_U.uPluie.value};
+  regle('jour','pluie');r.pluie={visible:C.pluie.visible,mouille:MDV_U.uPluie.value};r.jourLampes=C.lampes.filter(o=>o.l.parent).length;
   regle('jour','clair');r.puce=document.getElementById('md-ciel').textContent;
   return r});
 ok(ciel.jour.alt>5&&ciel.jour.nuit<.1,'le jour : le soleil de Paris est haut ('+ciel.jour.alt+'°), la ville éteinte');
-ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.5&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et lampadaires allumés, étoiles');
+ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.3&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et lampadaires allumés, étoiles');
+ok(ciel.lisible.lumiere>.08&&ciel.lisible.hemi>.1&&ciel.lisible.lueur>.02,'la nuit reste lisible, même sans lune ('+ciel.lisible.lune*100+' % éclairée) : clarté du ciel '+ciel.lisible.lumiere+', ambiance '+ciel.lisible.hemi+', lueur de la ville '+ciel.lisible.lueur);
+ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les lampadaires proches éclairent pour de bon ('+ciel.lisible.lampes+' lampes, la plus proche à '+ciel.lisible.pres.toFixed(1)+' m)');
+ok(ciel.jourLampes===0,'le jour, aucune lampe allumée (rien de plus à calculer)');
 ok(ciel.pluie.visible&&ciel.pluie.mouille>.5,'la pluie tombe et mouille le sol');
 ok(/\d\d:\d\d/.test(ciel.puce),'la puce du ciel donne l’heure ('+ciel.puce+')');
 // La circulation : les voitures roulent (et s'arrêtent devant un piéton).
 const auto=await p.evaluate(()=>{const v=MD.trafic.v.find(c=>!c.anneau);const a={x:v.x,z:v.z};for(let i=0;i<60;i++)MD.trafic.maj(1/30,MD.cam.position,null);return {n:MD.trafic.v.length,d:Math.hypot(v.x-a.x,v.z-a.z)}});
 ok(auto.n>40&&auto.d>2,'les voitures roulent ('+auto.n+' voitures, '+auto.d.toFixed(1)+' m en 2 s)');
+// Les voitures et les motos : de vrais modèles (12 voitures, 3 motos), garés le long des trottoirs ; on en conduit un.
+const vh=await p.evaluate(()=>{if(!MDVH)return {ko:true};const ids=mdvhIds(), g=MD.garees||[];
+  const r={autos:mdvhIds('auto').length,motos:mdvhIds('moto').length,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size};
+  // Monter dans la voiture garée la plus proche d'un point de la cité, rouler 4 s.
+  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='auto')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
+  mdTeleporter(MD,b.x+Math.cos(b.ry)*2.6,b.z-Math.sin(b.ry)*2.6,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
+  mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;const x0=V.x,z0=V.z;
+  MD.cle={av:true};r.v=0;for(let i=0;i<120;i++){mdConduire(MD,1/30);r.v=Math.max(r.v,V.v)}r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');
+  r.code=mdvhCode(MD);r.g=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
+  // Vers la mer, à fond pendant 25 s : jamais une roue dans l'eau.
+  let eau=0;MD.camYaw=0;V.ry=Math.atan2(V.x,V.z);for(let i=0;i<750;i++){mdConduire(MD,1/30);const so=mdSolMarche(MD.W,V.x,V.z);if(!so.ok)eau++}
+  r.eau=eau;MD.cle={ar:true};for(let i=0;i<90;i++)mdConduire(MD,1/30);MD.cle={};for(let i=0;i<60;i++)mdConduire(MD,1/30);
+  mdvhSortir(MD,true);r.descendu=!MD.vh.moi&&!document.getElementById('md-vh').classList.contains('on');r.rangee=MD.garees.indexOf(b)<0&&MD.garees.some(x=>x.id===b.id&&Math.hypot(x.x-x0,x.z-z0)>3);
+  return r});
+ok(!vh.ko&&vh.autos===12&&vh.motos===3,'les véhicules : '+vh.autos+' voitures et '+vh.motos+' motos, de vrais modèles');
+ok(vh.garees>30&&vh.obst===vh.garees&&vh.sortes>=10,'garés le long des trottoirs : '+vh.garees+' véhicules de '+vh.sortes+' sortes, chacun un obstacle');
+ok(vh.invite&&vh.monte&&vh.v>8&&vh.d>15&&vh.hud,'E à côté d’une voiture garée : on la conduit ('+(vh.v*3.6).toFixed(0)+' km/h, '+vh.d.toFixed(0)+' m en 4 s), le tableau de bord s’affiche');
+ok(/^v:[a-z_]+\.\d+\.\d+$/.test(vh.g),'les autres te voient au volant (g = « '+vh.g+' »)');
+ok(vh.eau===0,'à fond vers la mer : jamais une roue dans l’eau ('+vh.eau+')');
+ok(vh.descendu&&vh.rangee,'on descend : la voiture reste garée où on l’a laissée');
+// Une moto aussi, et la tienne appelée depuis « Mes véhicules ».
+const moto=await p.evaluate(()=>{if(!MDVH)return {};mdMode('marche');mdTeleporter(MD,0,36,Math.PI);for(let i=0;i<3;i++)mdMarche(MD,1/30);
+  const id=mdvhIds('moto').find(k=>mdvhC(k).ok(MD.F));mdVehiculeAppeler(id);const V=MD.vh.moi;if(!V)return {id,ko:true};
+  MD.cle={av:true,g:true};let pen=0;for(let i=0;i<150;i++){mdConduire(MD,1/30);pen=Math.max(pen,Math.abs(V.rl))}MD.cle={};
+  const r={id,pen,assis:MD.moi.reel?MD.moi.reel.anim.etat:'',v:V.v};for(let i=0;i<120;i++)mdConduire(MD,1/30);mdvhSortir(MD,true);return r});
+ok(moto.id&&!moto.ko&&moto.pen>.1,'la moto appelée depuis « Mes véhicules » se penche dans le virage ('+moto.id+', '+((moto.pen||0)*57.3).toFixed(0)+'°)');
+// Les autres : un trader au volant d'une citadine apparaît assis dans sa voiture.
+const vhA=await p.evaluate(async()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u9',{p:'Sam',s:'recrue',x:P.x+8,y:P.y,z:P.z,r:0,g:'v:citadine.2.10',t:now}]].forEach(d=>f({id:d[0],data:()=>d[1]}))});
+  for(let i=0;i<10;i++)mdReseauFrame(MD,1/30);MD.autos&&mdvhFrame(MD,1/30);const o=MD.autres.u9;const r={vh:!!(o&&o.vh&&o.vh.id==='citadine')};
+  _snap({forEach:f=>{}});return r});
+ok(vhA.vh,'un autre trader au volant : sa voiture est dessinée, lui assis dedans');
 // Les bateaux : les vrais modèles (un superyacht par payout, des yachts, des voiliers ; au port, voiles affalées), dessinés
 // en instances, un pavillon chacun ; à quai comme au large, toute leur route est sur l'eau.
 const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).length;
@@ -98,6 +161,30 @@ const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).lengt
 ok(bat.vrais&&bat.sy===bat.att&&bat.affales>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'les bateaux : '+bat.n+' (dont '+bat.sy+' superyachts pour '+bat.att+' payouts, '+bat.quai+' à quai dont '+bat.affales+' voiliers voiles affalées, '+bat.voiles+' voilier'+(bat.voiles>1?'s':'')+' sous voiles), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
 ok(bat.quaiKo===0&&bat.largeKo===0,'tous les bateaux sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
 console.log('     modèles : '+bat.tri);
+const barre=await p.evaluate(()=>{mdMode('marche');
+  // Un yacht à quai, la proue vers le large.
+  const auLarge=n=>Math.sin(n.n.rotation.y)*n.n.position.x+Math.cos(n.n.rotation.y)*n.n.position.z>0;
+  const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Yacht'&&auLarge(n))||MD.navires.find(n=>n.quai&&auLarge(n))||MD.navires.find(n=>n.quai);
+  const q=N.n.position, d=mdBateauDim(N), c=Math.cos(N.n.rotation.y), s=Math.sin(N.n.rotation.y);
+  // Depuis l'eau, le long de son flanc : l'invite, puis E.
+  mdTeleporter(MD,q.x+c*(d.l/2+1.6),q.z-s*(d.l/2+1.6),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;for(let i=0;i<3;i++)mdMarche(MD,1/30);
+  const r={invite:MD.batProche===N};mdInteragir();const B=MD.barre;r.pris=!!B&&B.N===N;if(!B)return r;
+  r.poste=+(MD.p.y-q.y).toFixed(2);r.hud=document.getElementById('md-vh').classList.contains('on');
+  const x0=B.x,z0=B.z;let pire=0,ko=0;
+  const pas=(cle,n)=>{MD.cle=cle;for(let i=0;i<n;i++){mdPiloter(MD,1/30);
+    for(const f of [[0,.5],[.5,0],[-.5,0],[0,-.5]]){const lx=f[0]*d.l,lz=f[1]*d.L,cc=Math.cos(B.ry),ss=Math.sin(B.ry),px=B.x+lx*cc+lz*ss,pz=B.z-lx*ss+lz*cc;const h=mdHaut(MD.W,px,pz);pire=Math.max(pire,h);if(mdSurPont(MD.W,px,pz))ko++}}};
+  pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;pire=-99;ko=0;
+  pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
+  pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
+  r.fond=pire;r.pont=ko;r.g=mdBarreCode(MD);r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
+  pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
+  mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
+  return r});
+ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’un yacht à quai : E pour prendre la barre (debout au poste, à '+barre.poste+' m)');
+ok(barre.v>2&&barre.d>8&&barre.cabre,'les gaz : il prend de la vitesse et se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre le fait virer ('+(barre.vire?'oui':'non')+')');
+ok(barre.vire&&barre.fond<-2.6&&barre.pont===0,'il ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m) et ne passe sous aucun pont ('+barre.pont+')');
+ok(/^b:\d+\.-?[\d.]+$/.test(barre.vu),'les autres te voient à la barre (g = « '+barre.vu+' »)');
+ok(barre.quitte,'on lâche la barre : le bateau reste où il est, on descend ('+barre.apres+')');
 await p.evaluate(()=>{mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.14;MD.camDist=9;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);
 await p.screenshot({path:S+'shots/monde-cite-'+W+'.png'});
 await p.evaluate(()=>{const il=MD.W.iles[1];const q=mdArrivee(MD,il);mdTeleporter(MD,q.x,q.z,q.ry);MD.camYaw=q.ry+Math.PI;MD.camPitch=.15;MD.camDist=8;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);

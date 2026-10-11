@@ -1,7 +1,7 @@
 Le décor de la ville du monde Minotor (ville.glb, nature.glb, rue.glb, tx/) est fabriqué à partir de ressources
 libres dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) : aucune
-attribution n'est exigée, nous remercions leurs auteurs. Les bateaux (bateaux.glb) sont sous CC BY 4.0 : leurs
-crédits, plus bas, sont obligatoires.
+attribution n'est exigée, nous remercions leurs auteurs. Les bateaux (bateaux.glb) et les voitures et motos
+(vehicules.glb) sont sous CC BY 4.0 : leurs crédits, plus bas, sont obligatoires.
 
 Modèles 3D — Quaternius (https://quaternius.com)
   Downtown City MegaKit [Standard]   https://quaternius.itch.io/downtown-city-megakit
@@ -17,7 +17,8 @@ Les textures des immeubles et de la végétation viennent des kits Quaternius ci
 Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
 (https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
 
-Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; bateaux.mjs pour les bateaux ; voir LISEZMOI.md).
+Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; bateaux.mjs pour les bateaux, vehicules.mjs pour
+les voitures et les motos ; voir LISEZMOI.md).
 
 Bateaux (bateaux.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/). Modifiés pour le jeu : remis à l'échelle et à la flottaison,
@@ -29,3 +30,41 @@ matières fusionnées, textures réduites et recompressées, voiles ôtées pour
   « Sailboat » par Sergei (https://sketchfab.com/sergeif)
      https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb
 Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).
+
+Voitures et motos (vehicules.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Modifiés pour le jeu : remis à l'échelle réelle et orientés, roues et
+guidon détachés pour tourner, pièces invisibles ôtées (moteur, doublures, suspensions), géométrie allégée, une version
+lointaine ajoutée (couleurs cuites dans les sommets), carrosseries repeintes, textures réduites et recompressées.
+Les noms donnés dans le jeu (« Citadine », « Coupé sport »…) sont les nôtres.
+  Par Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) :
+  « Modern Hatchback - Low Poly model » (Citadine)
+     https://sketchfab.com/3d-models/modern-hatchback-low-poly-model-055ff8a21b8d4d279debca089e2fafcd
+  « 80s Generic midsize sedan - Low poly model » (Berline)
+     https://sketchfab.com/3d-models/80s-generic-midsize-sedan-low-poly-model-e2678da920cc4be68dbc193727919ffb
+  « 80s Generic police car - Low poly model » (Police)
+     https://sketchfab.com/3d-models/80s-generic-police-car-low-poly-model-61766c1e6e1e4b2b803c174f33433a74
+  « Old Taxicab - Low poly model » (Taxi)
+     https://sketchfab.com/3d-models/old-taxicab-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4
+  « 88 American Sedan - Low poly model » (Limousine)
+     https://sketchfab.com/3d-models/88-american-sedan-low-poly-model-8509a7f82665442592627940b7a1cfab
+  « Old Chevy van - Low poly model » (Fourgon)
+     https://sketchfab.com/3d-models/old-chevy-van-low-poly-model-09d718c9cf72401b8534d265a06a803f
+  « Generic 90s light pickup - Low poly model » (Pick-up)
+     https://sketchfab.com/3d-models/generic-90s-light-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f
+  « Ford Mustang SVT Cobra R '00 » (Coupé sport)
+     https://sketchfab.com/3d-models/ford-mustang-svt-cobra-r-00-857f048c4bbb40b4be4fb0b765a52116
+  « American Muscle '71 - Low poly model » (Muscle car)
+     https://sketchfab.com/3d-models/american-muscle-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896
+  « Prototipo Speciale '95 - Low poly model » (Supercar)
+     https://sketchfab.com/3d-models/prototipo-speciale-95-low-poly-model-3ab977050c334c13b6abb5de078b4957
+  « Classic american sportcar '57 - Low poly model » (Cabriolet ancien)
+     https://sketchfab.com/3d-models/classic-american-sportcar-57-low-poly-model-a6840c4f4b4b45ca805d0f76e809f042
+  « Generic SUV - Low poly model » (SUV)
+     https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d
+  « Motorcycle for unity mobile game » par Julio Cesar (https://sketchfab.com/JuLioFLOWersec1e7c5e312542d9) (Moto custom)
+     https://sketchfab.com/3d-models/motorcycle-for-unity-mobile-game-995a8768a4884fa4b20f6c8ac0d8b656
+  « Scrambler » par Hurricane (https://sketchfab.com/pavelsmith15) (Moto scrambler)
+     https://sketchfab.com/3d-models/scrambler-2967583f627d48928f2d2bc25f163678
+  « Red Motorcycle » par dgeraci (https://sketchfab.com/dgeraci) (Moto sportive)
+     https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0
+Ces crédits sont aussi rappelés dans le monde (bouton « Les commandes »), avec un lien vers ce fichier.

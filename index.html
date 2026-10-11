@@ -18889,10 +18889,11 @@ html.md-actif,html.md-actif body{overflow:hidden!important}
 #md .md-ile em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.55);white-space:nowrap}
 #md .md-ile-or{width:34px;height:34px;border-radius:10px;background:var(--au-logo) center/72% no-repeat,rgba(212,175,55,.1);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
 /* l'aide */
-#md .md-aide{position:absolute;right:16px;top:66px;display:none;flex-direction:column;gap:7px;padding:14px 16px;border-radius:18px;font-size:12px;color:rgba(237,237,237,.7)}
+#md .md-aide{position:absolute;right:16px;top:66px;display:none;flex-direction:column;gap:7px;padding:14px 16px;border-radius:18px;font-size:12px;color:rgba(237,237,237,.7);
+  max-width:min(340px,calc(100% - 32px));max-height:calc(100% - 82px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
 #md .md-aide.on{display:flex}
 #md .md-aide b{font-size:13px;color:#fff;margin-bottom:2px}
-#md .md-aide div{display:flex;align-items:center;gap:4px}
+#md .md-aide div{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 #md .md-aide-cr{margin:6px 0 0;padding-top:8px;max-width:300px;font-size:10.5px;line-height:1.45;color:rgba(237,237,237,.5);border-top:1px solid rgba(255,255,255,.08)}
 #md .md-aide-cr a{color:rgba(237,237,237,.72);text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:2px}
 #md .md-aide-cr a:hover{color:#fff}
@@ -58316,7 +58317,8 @@ function mdPonts(S,Gc,Gt,I){
       mdPoteau(piles,xm+lx*6.4,ym+hp*.62,zm+lz*6.4,xm-lx*6.4,ym+hp*.62,zm-lz*6.4,.55,.55);
       // Les piles, tous les 30 m, jusqu'au fond.
       for(var s3=26;s3<P.L-20;s3+=30){if(Math.abs(s3-sm)<12)continue;var y3=mdTablier(W,P,s3), x3=P.x0+P.ux*s3, z3=P.z0+P.uz*s3, fond=Math.min(-1,mdHaut(W,x3,z3));
-        [-1,1].forEach(function(sg){mdPoteau(piles,x3+lx*sg*3.2,fond,z3+lz*sg*3.2,x3+lx*sg*3.2,y3-1.3,z3+lz*sg*3.2,1.1,1.1)})}
+        // (des obstacles pour qui nage dessous : du fond jusqu'au tablier, qu'on enjambe en marchant dessus)
+        [-1,1].forEach(function(sg){mdPoteau(piles,x3+lx*sg*3.2,fond,z3+lz*sg*3.2,x3+lx*sg*3.2,y3-1.3,z3+lz*sg*3.2,1.1,1.1);S.cols.push({x:x3+lx*sg*3.2,z:z3+lz*sg*3.2,r:1.2,y0:fond,h:y3-1.3-fond})})}
       S.cols.push({x:xm+lx*6.6,z:zm+lz*6.6,r:1.1,h:40},{x:xm-lx*6.6,z:zm-lz*6.6,r:1.1,h:40});
     }else{
       // Passerelle ou ponton : un platelage de bois, des garde-corps d'acier (le ponton n'en a pas).
@@ -58327,7 +58329,7 @@ function mdPonts(S,Gc,Gt,I){
       for(var k4=0;k4<pts.length;k4+=2){var q4=pts[k4];
         if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,'#c_metal',mdvMatM(q4.x+lx*sg*(hw-.05),q4.y+.52,q4.z+lz*sg*(hw-.05),0,.05,1.05,.05,m4))});
         var fd=Math.min(-.5,mdHaut(W,q4.x,q4.z));
-        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,'#c_bois',mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.25,q4.y-fd,.25,m4))});
+        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,'#c_bois',mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.25,q4.y-fd,.25,m4));S.cols.push({x:q4.x+lx*sg*(hw-.2),z:q4.z+lz*sg*(hw-.2),r:.3,y0:fd,h:q4.y-.3-fd})});
       }
     }
   });
@@ -58595,32 +58597,32 @@ MdTrafic.prototype.rouler=function(c,d){
    traders voient ton véhicule : « v:<modèle>.<couleur>.<vitesse> » dans le champ g de monde/{uid} (la règle ne change pas).
    ══════════════════════════════════════════════════════════════════════ */
 var MDVH=null;
+// Jusqu'où un véhicule est le vrai modèle (au-delà, sa version allégée).
+var MDVH_PRES=38;
 // Les réglages de chaque modèle : vitesse de pointe (m/s), accélération et freinage (m/s²), braquage maximal (rad),
 // adhérence en virage (g), recul de la caméra (m) ; et ce qui le débloque (les faits du trader, mdFaits).
 var MDVH_DEF={auto:{vmax:38,acc:6.5,frein:11,dmax:.62,adh:.95,cam:7.4,vrev:7},moto:{vmax:42,acc:7.5,frein:10,dmax:.55,adh:1.05,cam:5.2,vrev:2.5}};
 var MDVH_CAT={
-  citadine:{nom:'Citadine',quoi:'Ta première voiture',ok:function(){return true},vmax:33,acc:5.6},
-  scooter:{nom:'Scooter',quoi:'Pour filer en ville',ok:function(){return true},vmax:22,acc:5.2,dmax:.6},
+  citadine:{nom:'Citadine',quoi:'Ta première voiture',ok:function(){return true},vmax:34,acc:5.8},
+  roadster:{nom:'Moto scrambler',quoi:'Ta première moto',ok:function(){return true},vmax:40,acc:7.8,dmax:.58},
+  van:{nom:'Fourgon',quoi:'Le premier pas dans l’empire',ok:function(){return true},vmax:32,acc:4.6,adh:.78,cam:8.6},
   berline:{nom:'Berline',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:42,acc:6.4},
   taxi:{nom:'Taxi',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:38,acc:6},
   suv:{nom:'SUV',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:40,acc:6.2,adh:.85},
-  pickup:{nom:'Pick-up',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:38,acc:6,adh:.82},
-  roadster:{nom:'Moto roadster',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:46,acc:8.5},
-  coupe:{nom:'Coupé',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:52,acc:8.4,adh:1.05},
-  cabriolet:{nom:'Cabriolet',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:50,acc:8,adh:1.02},
-  sportive:{nom:'Sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:62,acc:10.5,adh:1.15,frein:13},
-  moto_sport:{nom:'Moto sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:66,acc:11.5,adh:1.2},
-  ancienne:{nom:'Voiture ancienne',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:34,acc:4.8,adh:.85},
-  custom:{nom:'Moto custom',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:44,acc:7,adh:.95},
+  pickup:{nom:'Pick-up',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:38,acc:6,adh:.82,cam:8.4},
+  coupe:{nom:'Coupé sport',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6,adh:1.05},
+  police:{nom:'Police',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6},
+  sportive:{nom:'Muscle car',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:60,acc:10,adh:1.05,frein:12},
+  moto_sport:{nom:'Moto sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:68,acc:11.5,adh:1.2},
+  ancienne:{nom:'Cabriolet ancien',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:40,acc:5.4,adh:.88},
+  custom:{nom:'Moto custom',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:46,acc:7,adh:.95},
   luxe:{nom:'Limousine',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},vmax:48,acc:7,adh:.95},
-  supercar:{nom:'Supercar',quoi:'Un compte en live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},vmax:78,acc:13,adh:1.3,frein:14},
-  van:{nom:'Fourgon',quoi:'Le premier pas dans l’empire',ok:function(){return true},vmax:32,acc:4.6,adh:.78},
-  police:{nom:'Police',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6}
+  supercar:{nom:'Supercar',quoi:'Un compte en live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},vmax:80,acc:13,adh:1.3,frein:14}
 };
 function mdvhC(id){var V=MDVH&&MDVH[id], c=MDVH_CAT[id]||{}, d=MDVH_DEF[V&&V.cat==='moto'?'moto':'auto'], o={};for(var k in d)o[k]=d[k];for(var k2 in c)o[k2]=c[k2];o.nom=o.nom||id;return o}
 
-/* ── Charger les modèles : un nœud par véhicule (« <id> »), sa caisse (« <id>:corps »), une géométrie par sorte de roue
-   (« <id>:<roue> », centrée sur son moyeu, l'essieu le long de x), le guidon d'une moto ; les mesures dans ses extras. ── */
+/* ── Charger les modèles : un nœud par véhicule (« <id> »), sa caisse (« <id>-corps »), une géométrie par sorte de roue
+   (« <id>-<roue> », centrée sur son moyeu, l'essieu le long de x), le guidon d'une moto ; les mesures dans ses extras. ── */
 function mdVehiculesCharger(){
   if(mdVehiculesCharger.p)return mdVehiculesCharger.p;
   var T=THREE;
@@ -58633,10 +58635,10 @@ function mdVehiculesCharger(){
       var x=n.userData||{};if(!x.cat)return;
       var piece=function(nom){var o=null;n.children.forEach(function(c){if(c.name===nom)o=c});if(!o)return [];var ps=[];o.traverse(function(q){if(q.isMesh)ps.push({geo:q.geometry,mat:q.material,m:q.matrixWorld.clone()})});return ps};
       var roues=(x.roues||[]).map(function(r){return {c:new T.Vector3(r[0],r[1],r[2]),av:!!r[3],g:!!r[4],p:r[5]}});
-      var geos={};roues.forEach(function(r){if(!geos[r.p])geos[r.p]=piece(n.name+':'+r.p)});
-      V[n.name]={id:n.name,cat:x.cat,corps:piece(n.name+':corps'),guidon:piece(n.name+':guidon'),roues:roues,geos:geos,
+      var geos={};roues.forEach(function(r){if(!geos[r.p])geos[r.p]=piece(n.name+'-'+r.p)});
+      V[n.name]={id:n.name,cat:x.cat,corps:piece(n.name+'-corps'),guidon:piece(n.name+'-guidon'),loin:piece(n.name+'-loin'),roues:roues,geos:geos,
         L:x.long||4.4,l:x.larg||1.8,h:x.haut||1.45,emp:x.emp||2.6,voie:x.voie||1.55,r:x.r||.33,siege:x.siege||[-.36,.45,-.1],
-        pivot:x.pivot||null,chasse:x.chasse||.42,peint:x.peinture||null,portes:x.portes||null};
+        pivot:x.pivot||null,chasse:x.chasse||.42,peint:x.peinture||null,portes:x.portes||null,poignees:x.poignees||null,penche:x.penche!=null?x.penche:.3};
     });
     MDVH=V;return V;
   }).catch(function(e){mdVehiculesCharger.p=null;throw e});
@@ -58650,27 +58652,31 @@ var MDA=null;
 function MdAutos(S){
   var T=THREE, self=this;this.S=S;this.ty={};
   mdvhIds().forEach(function(id){
-    var V=MDVH[id], cap=id==='supercar'||id==='police'?24:56, nr=V.roues.length||1, e={V:V,cap:cap,n:0,corps:[],guidon:[],roues:{}};
+    var V=MDVH[id], cap=id==='supercar'||id==='police'?24:56, e={V:V,cap:cap,n:0,nl:0,corps:[],guidon:[],roues:{},loin:[]};
     var faire=function(p,n,peint){
-      var m=p.mat;m.envMap=S.env;m.envMapIntensity=1;m.needsUpdate=true;
+      var m=p.mat;m.envMap=S.env;m.envMapIntensity=1;m.needsUpdate=true;if(/light/i.test(m.name||''))mdvhFeux(m);
       var im=new T.InstancedMesh(p.geo,m,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.name='mdvh-'+id;
       im.instanceMatrix.setUsage(T.DynamicDrawUsage);
       if(peint){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}
       S.scene.add(im);return {im:im,m:p.m,n:0};
     };
-    V.corps.forEach(function(p){var pe=!!V.peint&&p.mat.name===V.peint;e.corps.push(Object.assign(faire(p,cap,pe),{peint:pe}))});
+    V.corps.forEach(function(p){var pe=/^peinture/.test(p.mat.name||'');e.corps.push(Object.assign(faire(p,cap,pe),{peint:pe}))});
+    // Au loin : la version allégée, ses couleurs dans les sommets ; seule la carrosserie (_peint) prend la teinte.
+    V.loin.forEach(function(p){mdvhLoinMat(p.mat);var o=faire(p,cap*2,true);o.im.castShadow=false;e.loin.push(o)});
     V.guidon.forEach(function(p){e.guidon.push(faire(p,cap,false))});
     Object.keys(V.geos).forEach(function(k){var nb=V.roues.filter(function(r){return r.p===k}).length;e.roues[k]=V.geos[k].map(function(p){return faire(p,cap*nb,false)})});
     self.ty[id]=e;
   });
 }
-MdAutos.prototype.debut=function(){for(var k in this.ty){var e=this.ty[k];e.n=0;for(var r in e.roues)e.roues[r].forEach(function(w){w.n=0})}};
+MdAutos.prototype.debut=function(){for(var k in this.ty){var e=this.ty[k];e.n=0;e.nl=0;for(var r in e.roues)e.roues[r].forEach(function(w){w.n=0})}};
 /* Un véhicule : sa place, son cap, son tangage et son roulis (la moto penchée), sa couleur, l'angle des roues, le braquage. */
-MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq){
-  var e=this.ty[id];if(!e||e.n>=e.cap)return false;var T=THREE, V=e.V;
+MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin){
+  var e=this.ty[id];if(!e)return false;var T=THREE, V=e.V;
   if(!MDA)MDA={m:new T.Matrix4(),mm:new T.Matrix4(),w:new T.Matrix4(),t:new T.Matrix4(),r:new T.Matrix4(),f:new T.Matrix4().makeRotationY(Math.PI),q:new T.Quaternion(),eu:new T.Euler(0,0,0,'YXZ'),v:new T.Vector3(),un:new T.Vector3(1,1,1),ax:new T.Vector3()};
   var M=MDA;
   M.eu.set(tg||0,ry,rl||0,'YXZ');M.q.setFromEuler(M.eu);M.m.compose(M.v.set(x,y,z),M.q,M.un);
+  if(loin&&e.loin.length){if(e.nl>=e.cap*2)return false;e.loin.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(e.nl,M.mm);c.im.setColorAt(e.nl,coul||MDVH_BLANC())});e.nl++;return true}
+  if(e.n>=e.cap)return false;
   var n=e.n;
   e.corps.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(n,M.mm);if(c.peint)c.im.setColorAt(n,coul||MDVH_BLANC())});
   // Le guidon (et la fourche) d'une moto tourne autour de la colonne de direction, inclinée de la chasse.
@@ -58691,10 +58697,26 @@ MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq){
 };
 MdAutos.prototype.fin=function(){
   for(var k in this.ty){var e=this.ty[k];
-    e.corps.concat(e.guidon).forEach(function(c){c.im.count=e.n;c.im.instanceMatrix.needsUpdate=true;if(c.peint&&c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
-    for(var r in e.roues)e.roues[r].forEach(function(w){w.im.count=w.n;w.im.instanceMatrix.needsUpdate=true})}
+    e.corps.concat(e.guidon).forEach(function(c){c.im.count=e.n;c.im.visible=e.n>0;c.im.instanceMatrix.needsUpdate=true;if(c.peint&&c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
+    e.loin.forEach(function(c){c.im.count=e.nl;c.im.visible=e.nl>0;c.im.instanceMatrix.needsUpdate=true;if(c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
+    for(var r in e.roues)e.roues[r].forEach(function(w){w.im.count=w.n;w.im.visible=w.n>0;w.im.instanceMatrix.needsUpdate=true})}
 };
 var MDVH_B=null;function MDVH_BLANC(){return MDVH_B||(MDVH_B=new THREE.Color(1,1,1))}
+/* Les phares et les feux (les matières « …lights » des modèles) s'allument la nuit : leur texture devient leur lueur. */
+function mdvhFeux(m){
+  if(m.userData.mdvhFeux||!m.map)return;m.userData.mdvhFeux=true;
+  m.emissive=new THREE.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=1.6;
+  m.onBeforeCompile=function(sh){sh.uniforms.uNuit=MDV_U.uNuit;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNuit;')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=uNuit;')};
+  m.customProgramCacheKey=function(){return 'mdvh-feux'};
+}
+/* La matière lointaine (partagée par tous les modèles) : la teinte de l'exemplaire ne colore que la carrosserie. */
+function mdvhLoinMat(m){
+  if(m.userData.mdvh)return;m.userData.mdvh=true;m.vertexColors=true;
+  m.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float _peint;')
+    .replace('vColor.xyz *= instanceColor.xyz;','vColor.xyz *= mix(vec3(1.0),instanceColor.xyz,_peint);')};
+  m.customProgramCacheKey=function(){return 'mdvh-loin'};
+}
 
 /* ── Les véhicules garés : posés par la rue (mdBordRue) quand les modèles sont là ; chacun a son obstacle. ── */
 function mdvhGarer(S,x,y,z,ry,rnd,cat){
@@ -58715,10 +58737,11 @@ function mdvhTeinte(id,ci){return id==='taxi'||id==='police'?null:mdvhCouleur(ci
 function mdvhFrame(S,dt){
   var A=S.autos;if(!A)return;
   var cp=S.cam.position;A.debut();
-  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;A.ajouter(g.id,g.x,g.y,g.z,g.ry,0,0,g.c,0,0)});
-  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;A.ajouter(c.vh,c.x,c.y,c.z,c.ry,0,0,c.c,c.rot,0)});
+  var loin=function(x,z){var dx=x-cp.x, dz=z-cp.z;return dx*dx+dz*dz>MDVH_PRES*MDVH_PRES};
+  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;A.ajouter(g.id,g.x,g.y,g.z,g.ry,0,0,g.c,0,0,loin(g.x,g.z))});
+  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;A.ajouter(c.vh,c.x,c.y,c.z,c.ry,0,0,c.c,c.rot,0,loin(c.x,c.z))});
   var V=S.vh&&S.vh.moi;if(V)A.ajouter(V.id,V.x,V.y,V.z,V.ry,V.tg,V.rl,V.c,V.rot,V.dir);
-  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(o.vh&&o.obj.visible)A.ajouter(o.vh.id,o.x,o.vh.y,o.z,o.r,0,o.vh.rl,o.vh.c,o.vh.rot,0)});
+  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(o.vh&&o.obj.visible)A.ajouter(o.vh.id,o.x,o.vh.y,o.z,o.r,0,o.vh.rl,o.vh.c,o.vh.rot,0,loin(o.x,o.z))});
   A.fin();
 }
 
@@ -58735,7 +58758,7 @@ function mdvhMonter(S,g){
   if(g.col){g.col.r=0;g.col.hx=0;g.col.hz=0;g.col.off=true}
   S.garees=(S.garees||[]).filter(function(x){return x!==g});
   S.vh.moi={id:g.id,x:g.x,y:g.y,z:g.z,ry:g.ry,v:0,dir:0,rot:0,tg:0,rl:0,ci:g.ci||0,c:g.c,glisse:0,choc:0,t0:S.t};
-  S.geste=null;S.p.v=0;S.camYaw=g.ry+Math.PI;S.vh.lache=0;
+  S.geste=null;S.p.v=0;S.camYaw=g.ry+Math.PI;S.camLache=0;S.p.nage=false;S.p.mouille=false;
   mdInvite(S,null);S.proche=null;S.vhProche=null;
   mdvhHud(S,true);
   if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
@@ -58747,14 +58770,14 @@ function mdvhSortir(S,force){
   // On descend du côté du conducteur (à gauche), sinon de l'autre côté, sinon derrière.
   var essais=[[M.l*.5+.7,0],[-(M.l*.5+.7),0],[0,-(M.L*.5+1)],[0,M.L*.5+1]], P=S.p, pose=null;
   for(var i=0;i<essais.length&&!pose;i++){var x=V.x+lx*essais[i][0]+hx*essais[i][1], z=V.z+lz*essais[i][0]+hz*essais[i][1], s=mdSolMarche(S.W,x,z);
-    if(!s.ok||Math.abs(s.y-V.y)>.8)continue;var ob=mdObstacles(S,x,z), libre=true;for(var k=0;k<ob.length;k++)if(!ob[k].off&&mdDedans(ob[k],x,z,1.05))libre=false;if(libre)pose={x:x,z:z,y:s.y}}
+    if(!s.ok||Math.abs(s.y-V.y)>.8)continue;var ob=mdObstacles(S,x,z), libre=true;for(var k=0;k<ob.length;k++)if(!ob[k].off&&s.y<mdHautObs(S,ob[k])-.2&&mdDedans(ob[k],x,z,1.05))libre=false;if(libre)pose={x:x,z:z,y:s.y}}
   if(!pose&&force)pose={x:V.x,z:V.z,y:V.y};
   if(!pose){mdvhInfo(S,'Pas la place de descendre ici');return}
   // Le véhicule reste où tu l'as laissé : il redevient un véhicule garé, avec son obstacle.
   var col=mdvhObstacle(M,V.x,V.z,V.ry);
   S.cols.push(col);mdGrilleAjouter(S,col);
   S.garees.push({id:V.id,x:V.x,y:V.y,z:V.z,ry:V.ry,ci:V.ci,c:V.c,col:col});
-  S.vh.moi=null;P.x=pose.x;P.z=pose.z;P.y=pose.y;P.vy=0;P.sol=true;P.v=0;P.ry=V.ry;
+  S.vh.moi=null;S.moi.userData.guidon=null;P.x=pose.x;P.z=pose.z;P.y=pose.y;P.vy=0;P.sol=true;P.v=0;P.ry=V.ry;
   S.moi.rotation.set(0,P.ry,0);S.camDist=Math.min(S.camDist,9);
   mdvhHud(S,false);
   if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
@@ -58805,10 +58828,10 @@ function mdConduire(S,dt){
   var P=S.p, st=MDVH_T||(MDVH_T={m:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),v:new THREE.Vector3(),u:new THREE.Vector3(1,1,1)});
   st.e.set(V.tg,V.ry,V.rl,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(V.x,V.y,V.z),st.q,st.u);
   st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);P.x=st.v.x;P.y=st.v.y;P.z=st.v.z;P.ry=V.ry;P.v=0;P.sol=true;P.vy=0;
-  S.moi.quaternion.copy(st.q);
+  S.moi.quaternion.copy(st.q);mdvhPoignees(S.moi,M,st.m,V.dir);
   // La caméra : derrière le véhicule (elle s'y remet seule quand tu ne regardes plus autour), plus loin à pleine vitesse.
-  S.vh.lache=(S.vh.lache||0)+dt;
-  if(S.vh.lache>1.2){var cy=V.ry+Math.PI+(v<-1?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(1.6+Math.abs(v)*.06))}
+  S.camLache=(S.camLache||0)+dt;
+  if(S.camLache>1.2){var cy=V.ry+Math.PI+(v<-1?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(1.6+Math.abs(v)*.06))}
   var fov=55+Math.min(9,Math.abs(v)*.16);if(Math.abs(S.cam.fov-fov)>.05){S.cam.fov+=(fov-S.cam.fov)*Math.min(1,dt*2);S.cam.updateProjectionMatrix()}
   mdCamSuivre(S,dt,V.x,V.y+M.h*.72,V.z,C.cam+Math.min(2.4,Math.abs(v)*.05),.2);
   mdvhHudMaj(S,v);
@@ -58869,7 +58892,7 @@ function mdVehiculeAppeler(id){
   // Une place libre et plate à côté de toi (à droite, à gauche, devant, derrière).
   var essais=[[-(M.l*.5+1.3),0],[M.l*.5+1.3,0],[0,M.L*.5+1.5],[0,-(M.L*.5+1.5)],[-(M.l*.5+3),0],[M.l*.5+3,0]];
   for(var i=0;i<essais.length&&!pose;i++){var x=P.x+lx*essais[i][0]+hx*essais[i][1], z=P.z+lz*essais[i][0]+hz*essais[i][1], s=mdvhSol(S,M,x,z,ry,P.y+.3);
-    if(!s)continue;var ok=true;[-.35,0,.35].forEach(function(f){var cx=x+hx*f*M.L, cz=z+hz*f*M.L, ob=mdObstacles(S,cx,cz);for(var k=0;k<ob.length;k++)if(!ob[k].off&&mdDedans(ob[k],cx,cz,1.1))ok=false});
+    if(!s)continue;var ok=true;[-.35,0,.35].forEach(function(f){var cx=x+hx*f*M.L, cz=z+hz*f*M.L, ob=mdObstacles(S,cx,cz);for(var k=0;k<ob.length;k++)if(!ob[k].off&&s.y<mdHautObs(S,ob[k])-.2&&mdDedans(ob[k],cx,cz,1.1))ok=false});
     if(ok)pose={x:x,z:z,y:s.y}}
   if(!pose){mdInvite(S,'<b>Pas la place ici</b><span>Va sur une rue dégagée pour appeler ton véhicule.</span>');document.getElementById('md-invite').classList.add('info');return}
   mdPanFermer();
@@ -58882,7 +58905,7 @@ function mdvhCode(S){var V=S.vh&&S.vh.moi;if(!V)return '';return 'v:'+V.id+'.'+(
 function mdvhLire(g){var m=/^v:([a-z_0-9]+)\.(\d+)\.(-?\d+)$/.exec(String(g||''));if(!m||!MDVH||!MDVH[m[1]])return null;return {id:m[1],ci:+m[2],v:+m[3]}}
 function mdvhAutre(S,o,dt){
   var L=mdvhLire(o.g);
-  if(!L){if(o.vh){o.vh=null;o.obj.quaternion.set(0,0,0,1)}return false}
+  if(!L){if(o.vh){o.vh=null;o.obj.quaternion.set(0,0,0,1);o.obj.userData.guidon=null}return false}
   var M=MDVH[L.id];if(!o.vh||o.vh.id!==L.id)o.vh={id:L.id,y:o.y,rot:0,rl:0,c:null};
   o.vh.c=mdvhTeinte(L.id,L.ci);o.vh.v=L.v;
   var sol=mdSolMarche(S.W,o.x,o.z);o.vh.y=sol.ok?sol.y:o.y;
@@ -58891,8 +58914,18 @@ function mdvhAutre(S,o,dt){
   var st=MDVH_T||(MDVH_T={m:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),v:new THREE.Vector3(),u:new THREE.Vector3(1,1,1)});
   st.e.set(0,o.r,o.vh.rl,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(o.x,o.vh.y,o.z),st.q,st.u);
   st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);o.obj.position.copy(st.v);o.obj.quaternion.copy(st.q);
+  mdvhPoignees(o.obj,M,st.m,0);
   return true;
 }
+/* Les poignées d'une moto dans le monde (pour les mains du pilote) : relevées sur le modèle (extras), elles tournent avec le
+   guidon autour de la colonne de direction quand il en a une ; l'inclinaison du buste est celle du modèle. Rien pour une voiture. */
+function mdvhPoignees(obj,M,m,braq){
+  if(M.cat!=='moto'||!M.poignees){obj.userData.guidon=null;return}
+  var T=THREE, G=obj.userData.guidon||(obj.userData.guidon={g:new T.Vector3(),d:new T.Vector3(),pen:.3}), q=M.poignees, p=M.pivot, b=p?(braq||0):0, c=Math.cos(b), s=Math.sin(b);
+  [[G.g,q[0]],[G.d,-q[0]]].forEach(function(e){var rx=e[1]-(p?p[0]:0), rz=q[2]-(p?p[2]:0);e[0].set((p?p[0]:0)+rx*c+rz*s,q[1],(p?p[2]:0)-rx*s+rz*c).applyMatrix4(m)});
+  G.pen=M.penche;
+}
+function mdvhGeste(id){return MDVH&&MDVH[id]&&MDVH[id].cat==='moto'?'moto':'conduite'}
 var MDVH_COUL=[];function mdvhCouleur(i){if(!MDVH_COUL.length)MDR_PEINTURES.forEach(function(h){MDVH_COUL.push(new THREE.Color(h).convertSRGBToLinear())});return MDVH_COUL[Math.max(0,i)%MDVH_COUL.length]}
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — le sol (outils/monde/) : le relief de chaque île, texturé d'après le vrai (CC0, Poly Haven) :
@@ -59226,6 +59259,291 @@ function mdEauMaj(S){
   var v=C.vent, l=Math.hypot(v.x,v.y)||1;U.uVentD.value.set(v.x/l,v.y/l);U.uVentF.value=C.ventF;
 }
 /* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — la mer (outils/monde/) : nager et piloter les yachts (choix de l'utilisateur : « j'aimerais
+   pouvoir conduire les yachts et nager aussi »).
+   Nager : on entre dans la mer depuis une plage (on y marche tant qu'on a pied, on nage au-delà de 1,15 m de fond)
+   ou l'on saute d'un quai, d'un ponton — jamais par-dessus le garde-corps d'un pont. On nage en surface (Maj : plus
+   vite), sous les ponts, jusqu'au large de l'archipel ; on ressort sur une plage ou en remontant sur un ponton (à
+   moins de 1,35 m au-dessus de l'eau) ; un quai trop haut ne se grimpe pas.
+   Piloter : E à côté d'un bateau de la marina (depuis son ponton, ou à la nage) pour prendre la barre ; Z / S les gaz
+   et la marche arrière, Q / D la barre, Maj la pleine puissance, E pour lâcher la barre — près d'un ponton ou d'un quai
+   on y descend, au large on plonge. Une conduite de bateau : il met du temps à prendre de la vitesse, ne tourne bien
+   qu'en avançant (au ralenti, un peu, grâce au propulseur d'étrave), répond à la barre avec retard, glisse en virage,
+   se cabre en accélérant ; il ne passe ni sur un haut-fond (son tirant d'eau), ni sous un pont, ni à travers un ponton
+   ou un autre bateau. Laissé au large, il dérive jusqu'à s'arrêter, et l'on peut y remonter à la nage.
+   Les autres traders te voient nager (« nage », « flotte ») et piloter (« b:<bateau>.<vitesse> » dans le champ g de
+   monde/{uid}, la position étant celle du bateau ; la règle Firestore ne change pas).
+   ══════════════════════════════════════════════════════════════════════ */
+// À partir de quelle profondeur on nage (m), et la hauteur du personnage dans l'eau : en nageant, le corps à
+// l'horizontale à fleur d'eau ; sur place, debout dans l'eau jusqu'aux épaules (mesuré sur les deux animations).
+var MD_NAGE_PROF=1.15, MD_NAGE_Y=-1.05, MD_NAGE_Y_PLACE=-1.32;
+function mdNageR(){return MD_ANNEAU+MD_ILE_R*1.6+110}
+/* Le sol sous les pieds : un tablier (dans l'eau, seulement s'il est à portée de main), la terre, ou la mer (on y
+   marche tant qu'on a pied, on y nage au-delà). */
+function mdSolPied(S,x,z,y0,eau){
+  var W=S.W, t=mdHaut(W,x,z), p=mdSurPont(W,x,z);
+  if(p&&p.y>t-.2&&(!eau||p.y<y0+2.4))return {y:p.y,pont:true,ok:true,P:p.P};
+  if(t>.35){var tr=mdTrottoir(W,x,z);return {y:t+(tr?MD_TROT_H:0),pont:false,ok:true,trottoir:tr}}
+  var R=mdNageR();if(x*x+z*z>R*R)return {ok:false,large:true};
+  return {y:Math.max(t,MD_NAGE_Y),ok:true,eau:true,nage:t<-MD_NAGE_PROF,t:t};
+}
+
+/* ── Les bateaux : leurs mesures, leur nom, ce qu'ils savent faire ── */
+function mdBateauDim(N){var ty=N.n.userData.type, B=ty&&typeof MDB!=='undefined'&&MDB&&MDB[ty];return B?{L:B.L,l:B.l,h:B.h,ty:ty}:{L:N.L0||20,l:(N.L0||20)/4.3,h:(N.L0||20)*.3,ty:null}}
+function mdBateauNom(N){var ty=N.n.userData.type;return ty==='Superyacht'?'Superyacht':/^Voilier/.test(ty||'')?'Voilier':'Yacht à moteur'}
+// Vitesse de pointe (m/s), accélération (m/s²), marche arrière, virage (rad/s à pleine barre), propulseur d'étrave,
+// tirant d'eau (m), tirant d'air (m).
+function mdBateauC(N){
+  var d=mdBateauDim(N), ty=d.ty||'';
+  if(ty==='Superyacht')return {vmax:11,acc:.9,vrev:2.2,tour:.17,etrave:.05,tirant:2.9,air:d.h};
+  if(/^Voilier/.test(ty))return {vmax:7.5,acc:1,vrev:1.8,tour:.3,etrave:.06,tirant:2.45,air:d.h};
+  return {vmax:15,acc:1.7,vrev:2.6,tour:.26,etrave:.08,tirant:2.6,air:d.h};
+}
+/* Le poste de barre : le pont le plus haut où l'on tienne debout, au-dessus du milieu (le flybridge d'un yacht) ou à
+   l'arrière d'un voilier (son cockpit) — cherché une fois par modèle dans les triangles de la coque. */
+function mdBarrePoste(N){
+  var d=mdBateauDim(N), B=d.ty&&MDB&&MDB[d.ty];
+  if(B&&B.barre)return B.barre;
+  var res={x:0,y:Math.min(2.2,d.h*.3),z:-d.L*.3};
+  if(!B){return res}
+  var zs=d.ty==='Superyacht'?[.02,-.06,-.14,-.4]:/^Voilier/.test(d.ty)?[-.4,-.36,-.44,-.3]:[.06,0,-.08,-.4];
+  for(var i=0;i<zs.length;i++){var y=mdBateauPont(B,0,zs[i]*d.L,d.h-1.2);if(y!=null){res={x:0,y:y,z:zs[i]*d.L};break}}
+  B.barre=res;return res;
+}
+/* La hauteur du pont en (x, z) : le plus haut triangle tourné vers le ciel sous ymax (les mâts, les antennes exclus).
+   Les sommets sont quantifiés (meshopt) : three.js r128 ne les dénormalise pas, on le fait ici. */
+function mdBateauPont(B,x,z,ymax){
+  var T=THREE, best=null;
+  if(!B.tris){B.tris=[];var v=new T.Vector3();
+    B.prims.forEach(function(p){var a=p.geo.attributes.position;if(!a)return;var ix=p.geo.index, arr=a.isInterleavedBufferAttribute?a.data.array:a.array, k=1;
+      if(a.normalized){k=arr instanceof Int16Array?1/32767:arr instanceof Uint16Array?1/65535:arr instanceof Int8Array?1/127:arr instanceof Uint8Array?1/255:1}
+      var n=a.count, P=new Float32Array(n*3);
+      for(var i=0;i<n;i++){v.set(a.getX(i)*k,a.getY(i)*k,a.getZ(i)*k).applyMatrix4(p.m);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z}
+      B.tris.push({P:P,I:ix?ix.array:null,n:ix?ix.count:n})})}
+  B.tris.forEach(function(t){
+    var P=t.P, I=t.I;
+    for(var f=0;f<t.n;f+=3){var a=I?I[f]:f, b=I?I[f+1]:f+1, c=I?I[f+2]:f+2;
+      var ax=P[a*3],ay=P[a*3+1],az=P[a*3+2], bx=P[b*3],by=P[b*3+1],bz=P[b*3+2], cx=P[c*3],cy=P[c*3+1],cz=P[c*3+2];
+      if(x<Math.min(ax,bx,cx)||x>Math.max(ax,bx,cx)||z<Math.min(az,bz,cz)||z>Math.max(az,bz,cz))continue;
+      var d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-9)continue;
+      var l1=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d, l2=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d, l3=1-l1-l2;
+      if(l1<0||l2<0||l3<0)continue;
+      var y=l1*ay+l2*by+l3*cy;if(y>ymax||(best!=null&&y<=best))continue;
+      // La normale : un sol, pas une paroi.
+      var ux=bx-ax,uy=by-ay,uz=bz-az, wx=cx-ax,wy=cy-ay,wz=cz-az, nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx, nl=Math.hypot(nx,ny,nz)||1;
+      if(Math.abs(ny/nl)<.8)continue;
+      best=y;
+    }
+  });
+  return best;
+}
+
+/* ── Le nageur ne traverse pas les coques ── */
+function mdBateauxRepousse(S,Q,m){
+  (S.navires||[]).forEach(function(N){
+    var n=N.n, dx=Q.x-n.position.x, dz=Q.z-n.position.z;if(dx*dx+dz*dz>3600)return;
+    var d=mdBateauDim(N), c=Math.cos(n.rotation.y), s=Math.sin(n.rotation.y), lx=dx*c-dz*s, lz=dx*s+dz*c, hx=d.l/2+m, hz=d.L/2+m;
+    if(Math.abs(lx)>=hx||Math.abs(lz)>=hz)return;
+    if(hx-Math.abs(lx)<hz-Math.abs(lz))lx=(lx<0?-1:1)*hx;else lz=(lz<0?-1:1)*hz;
+    Q.x=n.position.x+lx*c+lz*s;Q.z=n.position.z-lx*s+lz*c;
+  });
+}
+/* Le bateau qu'on peut prendre : à quai (ou laissé au large), à moins de 3 m de son bord, depuis un ponton, un quai
+   bas ou à la nage. */
+function mdBateauProche(S){
+  var P=S.p;if(P.y>2.6)return null;
+  var best=null, dm=3.2;
+  (S.navires||[]).forEach(function(N){if(!(N.quai||N.libre)||N.distant)return;
+    var n=N.n, d=mdBateauDim(N), c=Math.cos(n.rotation.y), s=Math.sin(n.rotation.y), dx=P.x-n.position.x, dz=P.z-n.position.z;
+    var lx=dx*c-dz*s, lz=dx*s+dz*c, e=Math.hypot(Math.max(0,Math.abs(lx)-d.l/2),Math.max(0,Math.abs(lz)-d.L/2));
+    if(e<dm){dm=e;best=N}});
+  return best;
+}
+function mdBateauInvite(S,N){
+  mdInvite(S,'<b>'+mdE(mdBateauNom(N))+'</b><span>'+(N.libre?'Laissé ici':'Amarré à la marina')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Prendre la barre</button>');
+}
+
+/* ── Les ronds dans l'eau : une éclaboussure quand on plonge, le sillage d'un nageur ou d'un bateau ── */
+function mdEclabousser(S,x,z,k){
+  var T=THREE, R=S.ronds;
+  if(!R){
+    var cv=document.createElement('canvas');cv.width=cv.height=128;var g=cv.getContext('2d'), gr=g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(.74,'rgba(255,255,255,.55)');gr.addColorStop(.86,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr;g.fillRect(0,0,128,128);var tex=new T.CanvasTexture(cv);
+    R=S.ronds={i:0,l:[]};
+    var geo=new T.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);
+    for(var i=0;i<14;i++){var m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,color:0xE8F1F2,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6}));
+      m.visible=false;m.renderOrder=3;m.frustumCulled=false;S.scene.add(m);R.l.push({m:m,t:9,k:1})}
+  }
+  var o=R.l[R.i++%R.l.length];o.m.position.set(x,.03,z);o.t=0;o.k=k||1;o.m.visible=true;o.m.scale.set(.01,1,.01);
+}
+function mdRondsMaj(S,dt){
+  var R=S.ronds;if(!R)return;
+  R.l.forEach(function(o){if(!o.m.visible)return;o.t+=dt;var f=o.t/(1.2+o.k*.6);if(f>=1){o.m.visible=false;return}
+    var s=(1+f*4)*o.k;o.m.scale.set(s,1,s);o.m.material.opacity=(1-f)*(1-f)*(o.k<.7?.35:.7)});
+}
+
+/* ── Prendre la barre, la lâcher ── */
+function mdBarrePrendre(S,N){
+  if(!N||S.barre||S.mode!=='marche')return;
+  if(S.vh&&S.vh.moi)return;
+  var n=N.n, d=mdBateauDim(N);
+  N.quai=false;N.libre=false;N.pilote=true;n.rotation.order='YXZ';
+  S.barre={N:N,x:n.position.x,z:n.position.z,ry:n.rotation.y,v:N.vDerive||0,vl:0,w:0,rl:0,tg:0,choc:0,poste:mdBarrePoste(N),d:d,C:mdBateauC(N),sillage:0,info:0};
+  // Tout de suite debout au poste (sans attendre l'image suivante : le réseau, l'invite, la caméra le voient déjà).
+  var P=S.p, po=S.barre.poste, st=MDM_T||(MDM_T={v:new THREE.Vector3()});n.updateMatrix();n.updateMatrixWorld(true);
+  st.v.set(po.x,po.y,po.z).applyMatrix4(n.matrixWorld);P.x=st.v.x;P.y=st.v.y;P.z=st.v.z;P.ry=n.rotation.y;
+  P.nage=false;P.mouille=false;P.v=0;P.vy=0;P.sol=true;S.geste=null;
+  S.camYaw=n.rotation.y+Math.PI;S.camLache=0;S.camDist=Math.max(S.camDist,9);
+  mdInvite(S,null);S.proche=null;S.vhProche=null;S.batProche=null;
+  mdBarreHud(S,true);
+  if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
+}
+function mdBarreQuitter(S,force){
+  var B=S.barre;if(!B)return;
+  if(!force&&Math.abs(B.v)>3.5){mdBarreInfo(S,'Ralentis pour lâcher la barre');return}
+  var N=B.N, n=N.n, d=B.d, P=S.p, c=Math.cos(B.ry), s=Math.sin(B.ry), pose=null;
+  // Un ponton, un quai bas ou une plage le long du bord (bâbord, tribord, la poupe) : on y descend.
+  var essais=[];[1,-1].forEach(function(sg){[0,.25,-.25,.4,-.4].forEach(function(f){essais.push([sg*(d.l/2+1.2),f*d.L])})});essais.push([0,-(d.L/2+1.2)]);
+  for(var i=0;i<essais.length&&!pose;i++){var lx=essais[i][0], lz=essais[i][1], x=B.x+lx*c+lz*s, z=B.z-lx*s+lz*c, so=mdSolPied(S,x,z,2,false);
+    if(so.ok&&!so.eau&&so.y<3.2){var libre=true, ob=mdObstacles(S,x,z);for(var k=0;k<ob.length;k++)if(!ob[k].off&&so.y<mdHautObs(S,ob[k])-.2&&mdDedans(ob[k],x,z,1.05))libre=false;if(libre)pose={x:x,z:z,y:so.y,eau:false}}}
+  // Sinon, on plonge depuis le bord, du côté où il y a de l'eau.
+  if(!pose)for(var j=0;j<2&&!pose;j++){var sg=j?-1:1, x2=B.x+sg*(d.l/2+1.4)*c, z2=B.z-sg*(d.l/2+1.4)*s, s2=mdSolPied(S,x2,z2,MD_NAGE_Y,true);if(s2.ok&&s2.eau)pose={x:x2,z:z2,y:s2.nage?MD_NAGE_Y:s2.y,eau:true,nage:s2.nage}}
+  if(!pose&&force)pose={x:B.x,z:B.z,y:MD_NAGE_Y,eau:true,nage:true};
+  if(!pose){mdBarreInfo(S,'Pas de place pour descendre ici');return}
+  // Le bateau reste là, il dérive jusqu'à s'arrêter.
+  N.pilote=false;N.libre=true;N.vDerive=B.v;N.ryD=B.ry;N.xD=B.x;N.zD=B.z;N.wD=B.w;
+  S.barre=null;
+  P.x=pose.x;P.z=pose.z;P.vy=0;P.v=0;P.ry=B.ry;
+  if(pose.eau&&pose.nage){P.y=MD_NAGE_Y;P.nage=true;P.sol=true;mdEclabousser(S,P.x,P.z,1.8)}
+  else if(pose.eau){P.y=pose.y;P.mouille=true;P.sol=true}
+  else{P.y=pose.y+.6;P.sol=false}
+  S.moi.quaternion.set(0,0,0,1);S.moi.rotation.set(0,P.ry,0);S.camDist=Math.min(S.camDist,9);
+  mdBarreHud(S,false);
+  if(typeof mdReseauPousser==='function')mdReseauPousser(S,true);
+}
+
+/* ── Piloter ── */
+var MDM_T=null;
+function mdPiloter(S,dt){
+  var B=S.barre, N=B.N, n=N.n, d=B.d, C=B.C, K=S.cle, j=S.joy, W=S.W, t=S.t;
+  var gaz=K.av?1:0, rec=K.ar?1:0, bar=(K.g?1:0)-(K.d?1:0);
+  if(j){gaz=Math.min(1,Math.max(0,-j.y*1.25));rec=Math.min(1,Math.max(0,j.y*1.25));bar=-j.x}
+  var v=B.v, vmax=C.vmax*(K.run?1.15:1), v0=v;
+  // Les gaz, la marche arrière ; l'eau freine (en proportion du carré de la vitesse, davantage moteur coupé).
+  if(gaz>0)v+=C.acc*gaz*Math.max(.04,1-Math.pow(Math.max(0,v)/vmax,2))*dt*(v<0?2.2:1);
+  if(rec>0){if(v>.3)v=Math.max(0,v-C.acc*1.3*rec*dt);else v=Math.max(-C.vrev,v-C.acc*.5*rec*dt)}
+  var fr=(gaz||rec?0:.1)+.012*v*v;v=v>0?Math.max(0,v-fr*dt):Math.min(0,v+fr*dt);
+  // La barre : le bateau ne tourne bien qu'en avançant ; il répond avec retard ; à reculons, la barre s'inverse.
+  var wc=bar*(C.etrave+C.tour*Math.min(1,Math.abs(v)/5))*(v<-.2?-1:1);
+  B.w+=(wc-B.w)*Math.min(1,dt*1.15);
+  var ry=B.ry+B.w*dt;
+  // La dérive : en virage il glisse vers l'extérieur, puis l'eau l'amortit.
+  B.vl+=(-B.w*v*.3-B.vl*1.3)*dt;
+  var hx=Math.sin(ry), hz=Math.cos(ry), lx=Math.cos(ry), lz=-Math.sin(ry);
+  var nx=B.x+(hx*v+lx*B.vl)*dt, nz=B.z+(hz*v+lz*B.vl)*dt, pb=mdBateauBloque(S,B,nx,nz,ry);
+  // Déjà coincé (un bateau amarré sur un fond juste) : il peut se dégager, jamais s'enfoncer davantage.
+  if(pb){var n0=mdBateauBloque(S,B,B.x,B.z,B.ry,true);if(n0>0&&mdBateauBloque(S,B,nx,nz,ry,true)<=n0)pb=''}
+  if(!pb){B.x=nx;B.z=nz;B.ry=ry}
+  else{
+    if(mdBateauBloque(S,B,B.x,B.z,ry,true)<=mdBateauBloque(S,B,B.x,B.z,B.ry,true))B.ry=ry;
+    if(!(B.choc>0)){v=-v*.25;B.choc=.5;mdBarreInfo(S,pb)}else v*=.5;
+    B.vl=0;B.w*=.4;
+  }
+  B.choc=Math.max(0,B.choc-dt);B.v=v;
+  // L'assiette : il se cabre en accélérant et à pleine vitesse, s'incline dans le virage, et la houle le berce.
+  var acc=(v-v0)/Math.max(dt,1e-3);
+  B.tg+=(-(Math.min(.045,Math.max(0,v)*.0032)+Math.max(-.01,Math.min(.02,acc*.012)))-B.tg)*Math.min(1,dt*2);
+  B.rl+=(Math.max(-.07,Math.min(.07,-B.w*v*.03))-B.rl)*Math.min(1,dt*2);
+  var houle=Math.sin(t*1.1+N.ph)*.06+Math.sin(t*.63+N.ph*2)*.03;
+  n.position.set(B.x,houle,B.z);n.rotation.set(B.tg+Math.sin(t*.7+N.ph)*.008,B.ry,B.rl+Math.sin(t*.9+N.ph)*.012,'YXZ');
+  n.updateMatrix();n.updateMatrixWorld(true);
+  // Le sillage : des ronds à la poupe, plus serrés à pleine vitesse.
+  B.sillage-=dt;
+  if(Math.abs(v)>1.2&&B.sillage<=0){B.sillage=Math.max(.12,.5-Math.abs(v)*.03);var px=B.x-hx*d.L*.48, pz=B.z-hz*d.L*.48;mdEclabousser(S,px,pz,.8+Math.min(1.6,Math.abs(v)*.1))}
+  // Le pilote, debout à la barre.
+  var P=S.p, st=MDM_T||(MDM_T={v:new THREE.Vector3()});
+  st.v.set(B.poste.x,B.poste.y,B.poste.z).applyMatrix4(n.matrixWorld);
+  P.x=st.v.x;P.y=st.v.y;P.z=st.v.z;P.ry=B.ry;P.v=0;P.vy=0;P.sol=true;P.nage=false;P.mouille=false;
+  S.moi.quaternion.copy(n.quaternion);
+  // La caméra : derrière le bateau (elle s'y remet seule quand tu ne regardes plus autour), plus loin pour un grand.
+  S.camLache=(S.camLache||0)+dt;
+  if(S.camLache>1.5){var cy=B.ry+Math.PI+(v<-.8?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(.9+Math.abs(v)*.05))}
+  mdCamSuivre(S,dt,B.x,P.y+1.4,B.z,Math.max(10,d.L*.95+4)+Math.min(4,Math.abs(v)*.2),.24);
+  mdBarreHudMaj(S,v);
+  var il=mdIleDe(W,B.x,B.z), z0='En mer'+(il?' · '+(il.hub?'La Cité du Trésor':il.nom):'');
+  if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
+}
+/* Le bateau peut-il être en (x, z), cap ry ? Sinon, pourquoi : un haut-fond, un pont, un ponton, un autre bateau,
+   le large. On regarde la proue, la poupe et les flancs ; compter = le nombre de points qui touchent (pour se dégager). */
+var MDM_PTS=[[0,.5],[.32,.32],[-.32,.32],[.5,0],[-.5,0],[.45,-.3],[-.45,-.3],[.4,-.5],[-.4,-.5],[0,-.5]];
+function mdBateauBloque(S,B,x,z,ry,compter){
+  var W=S.W, d=B.d, C=B.C, c=Math.cos(ry), s=Math.sin(ry), R=mdNageR()-20, pts=MDM_PTS, nb=0;
+  for(var i=0;i<pts.length;i++){
+    var lx=pts[i][0]*d.l, lz=pts[i][1]*d.L, px=x+lx*c+lz*s, pz=z-lx*s+lz*c, pq='';
+    if(px*px+pz*pz>R*R)pq='Le large, plus loin, est trop loin';
+    else if(mdHaut(W,px,pz)>-(C.tirant+.25))pq='Pas assez de fond ici';
+    else{var p=mdSurPont(W,px,pz);if(p)pq=p.P.type==='ponton'?'Attention au ponton':'Le pont est trop bas pour passer'}
+    if(pq){if(!compter)return pq;nb++}
+  }
+  if(compter)return nb;
+  // Les autres bateaux (et les piles des ponts).
+  var Nm=B.N;
+  for(var k=0;k<S.navires.length;k++){var N=S.navires[k];if(N===Nm)continue;var n=N.n, dx=x-n.position.x, dz=z-n.position.z;if(dx*dx+dz*dz>Math.pow(d.L+60,2))continue;
+    var e=mdBateauDim(N), c2=Math.cos(n.rotation.y), s2=Math.sin(n.rotation.y);
+    for(var q=0;q<pts.length;q++){var lx2=pts[q][0]*d.l, lz2=pts[q][1]*d.L, qx=x+lx2*c+lz2*s-n.position.x, qz=z-lx2*s+lz2*c-n.position.z;
+      var ux=qx*c2-qz*s2, uz=qx*s2+qz*c2;if(Math.abs(ux)<e.l/2+.4&&Math.abs(uz)<e.L/2+.4)return 'Attention à l’autre bateau'}}
+  var ob=mdObstacles(S,x,z);for(var o=0;o<ob.length;o++){var b=ob[o];if(b.y0==null||b.off)continue;if(Math.hypot(b.x-x,b.z-z)<b.r+d.l*.5)return 'Attention aux piles du pont'}
+  return '';
+}
+/* Un bateau laissé au large dérive jusqu'à s'arrêter (et ne traverse rien non plus). */
+function mdBateauxLibres(S,dt){
+  (S.navires||[]).forEach(function(N){
+    if(!N.libre||N.distant)return;var n=N.n, t=S.t;
+    if(Math.abs(N.vDerive||0)>.02){
+      var v=N.vDerive, f=.1+.012*v*v;v=v>0?Math.max(0,v-f*dt):Math.min(0,v+f*dt);N.wD=(N.wD||0)*(1-Math.min(1,dt*.8));N.ryD+=N.wD*dt;
+      var nx=N.xD+Math.sin(N.ryD)*v*dt, nz=N.zD+Math.cos(N.ryD)*v*dt;
+      if(!mdBateauBloque(S,{N:N,d:mdBateauDim(N),C:mdBateauC(N)},nx,nz,N.ryD)){N.xD=nx;N.zD=nz}else v=0;
+      N.vDerive=v;
+    }
+    n.position.set(N.xD,Math.sin(t*1.1+N.ph)*.06,N.zD);n.rotation.set(Math.sin(t*.7+N.ph)*.008,N.ryD,Math.sin(t*.9+N.ph)*.012,'YXZ');
+  });
+}
+
+/* ── Le tableau de bord du bateau (le même cadran que celui des véhicules : la vitesse en nœuds) ── */
+function mdBarreInfo(S,txt){var h=document.getElementById('md-vh');if(!h)return;var i=h.querySelector('.md-vh-i');if(!i)return;i.textContent=txt;i.classList.add('on');clearTimeout(S.vhInfoT);S.vhInfoT=setTimeout(function(){i.classList.remove('on')},1800)}
+function mdBarreHud(S,on){
+  var h=document.getElementById('md-vh'), md=document.getElementById('md');if(!h)return;
+  if(!on){h.classList.remove('on');if(md)md.classList.remove('md-au-volant');return}
+  h.innerHTML='<div class="md-vh-c"><b id="md-vh-v">0</b><em>nœuds</em></div><div class="md-vh-n"><b>'+mdE(mdBateauNom(S.barre.N))+'</b><span><kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</span></div>'
+    +'<button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Lâcher la barre</button><i class="md-vh-i"></i>';
+  h.classList.add('on');if(md)md.classList.add('md-au-volant');
+}
+function mdBarreHudMaj(S,v){var b=document.getElementById('md-vh-v');if(!b)return;var k=String(Math.round(Math.abs(v)*1.944));if(b.textContent!==k)b.textContent=k;var c=document.querySelector('#md-vh .md-vh-c');if(c)c.style.setProperty('--p',Math.min(1,Math.abs(v)/(S.barre.C.vmax*1.15)).toFixed(3))}
+
+/* ── Le réseau : ton bateau (sa place, son cap ; ton personnage à la barre), ta nage ── */
+function mdBarreCode(S){var B=S.barre;if(!B)return '';var i=S.navires.indexOf(B.N);return i<0?'':'b:'+i+'.'+Math.round(B.v*10)/10}
+function mdBarreLire(g){var m=/^b:(\d+)\.?(-?[\d.]+)?$/.exec(String(g||''));return m?{i:+m[1],v:+(m[2]||0)}:null}
+function mdBarreAutre(S,o,dt){
+  var L=mdBarreLire(o.g), N=L&&S.navires[L.i];
+  if(!N||!N.amarre||(S.barre&&S.barre.N===N)){if(o.bat)mdBarreAutreFin(S,o);return false}
+  if(o.bat&&o.bat!==N)mdBarreAutreFin(S,o);
+  if(!o.bat){o.bat=N;N.distant=o.uid;N.quai=false;N.libre=false;N.n.rotation.order='YXZ'}
+  var n=N.n, t=S.t;
+  n.position.set(o.x,Math.sin(t*1.1+N.ph)*.06,o.z);n.rotation.set(Math.sin(t*.7+N.ph)*.008,o.r,Math.sin(t*.9+N.ph)*.012,'YXZ');
+  n.updateMatrix();n.updateMatrixWorld(true);
+  var po=mdBarrePoste(N), st=MDM_T||(MDM_T={v:new THREE.Vector3()});
+  st.v.set(po.x,po.y,po.z).applyMatrix4(n.matrixWorld);o.obj.position.copy(st.v);o.obj.quaternion.copy(n.quaternion);
+  return true;
+}
+// Il a lâché la barre (ou il est parti) : chez toi, son bateau retourne à sa place.
+function mdBarreAutreFin(S,o){
+  var N=o.bat;o.bat=null;if(!N)return;N.distant=null;
+  if(N.amarre){N.quai=true;N.libre=false;N.n.position.set(N.amarre.x,0,N.amarre.z);N.n.rotation.set(0,N.amarre.ry,0)}
+  o.obj.quaternion.set(0,0,0,1);
+}
+function mdNageCode(S){var P=S.p;return P.nage?(P.v>.25?'nage':'flotte'):''}
+/* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — le ciel, l'heure et le temps qu'il fait (outils/monde/).
    Le soleil et la lune sont à leur vraie place au-dessus de Paris, à l'heure de Paris (éphémérides simplifiées de
    l'Almanach : déclinaison, ascension droite, temps sidéral) ; le ciel est physique (diffusion de Rayleigh et de
@@ -59295,13 +59613,20 @@ function mdCielInit(S){
   // Sans le disque du soleil (19 000 fois plus lumineux que le ciel, il noierait tout ; la lumière du soleil vient de sa
   // lampe, ses reflets aussi), halo écrêté ; le ciel de Preetham est ramené à l'échelle de la lampe (uEnvK).
   C.envK={value:.3};
-  C.envU={uEnvK:C.envK,uVoile:{value:0},uVoileC:{value:new T.Color(.3,.31,.33)},uBasC:{value:new T.Color(.05,.05,.05)}};
+  C.envU={uEnvK:C.envK,uVoile:{value:0},uVoileC:{value:new T.Color(.3,.31,.33)},uBasC:{value:new T.Color(.05,.05,.05)},uNuitH:{value:new T.Color(0,0,0)},uNuitZ:{value:new T.Color(0,0,0)}};
   var envMat=new T.ShaderMaterial({uniforms:Object.assign({},C.envU,sky.material.uniforms),vertexShader:sky.material.vertexShader,side:T.BackSide,depthWrite:false,
     fragmentShader:sky.material.fragmentShader.replace('float sundisk = smoothstep( sunAngularDiameterCos, sunAngularDiameterCos + 0.00002, cosTheta );','float sundisk = 0.0;')
-      .replace('uniform vec3 up;','uniform vec3 up;\nuniform float uEnvK;uniform float uVoile;uniform vec3 uVoileC;uniform vec3 uBasC;')
-      .replace('gl_FragColor = vec4( retColor, 1.0 );','vec3 mdD=normalize(vWorldPosition-cameraPos);vec3 mdC=min(retColor,vec3(1.6))*uEnvK;mdC=mix(mdC,uVoileC,uVoile);'
+      .replace('uniform vec3 up;','uniform vec3 up;\nuniform float uEnvK;uniform float uVoile;uniform vec3 uVoileC;uniform vec3 uBasC;uniform vec3 uNuitH;uniform vec3 uNuitZ;')
+      .replace('gl_FragColor = vec4( retColor, 1.0 );','vec3 mdD=normalize(vWorldPosition-cameraPos);vec3 mdC=min(retColor,vec3(1.6))*uEnvK;mdC=mix(mdC,uVoileC,uVoile);mdC+=mix(uNuitH,uNuitZ,smoothstep(0.,.55,mdD.y));'
         +'mdC=mix(uBasC,mdC,smoothstep(-.07,.015,mdD.y));gl_FragColor=vec4(mdC,1.);')});
   if(envMat.fragmentShader.indexOf('mdC')<0||envMat.fragmentShader.indexOf('sundisk = 0.0')<0)console.warn('monde : le reflet du ciel n’a pas pu être adapté');
+  // Le ciel qu'on voit, la nuit : la lueur de la ville (chaude et mauve à l'horizon, bleu nuit au zénith ; plus forte sous
+  // les nuages, qui la renvoient) — les toits et les collines se découpent sur le ciel au lieu de se perdre dans le noir.
+  C.cielU={uCielNH:{value:new T.Color(0,0,0)},uCielNZ:{value:new T.Color(0,0,0)}};
+  Object.assign(sky.material.uniforms,C.cielU);
+  sky.material.fragmentShader=sky.material.fragmentShader.replace('uniform vec3 up;','uniform vec3 up;\nuniform vec3 uCielNH;uniform vec3 uCielNZ;')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );','retColor+=mix(uCielNH,uCielNZ,smoothstep(-.02,.5,direction.y));gl_FragColor = vec4( retColor, 1.0 );');
+  sky.material.needsUpdate=true;
   C.envSc=new T.Scene();C.envSky=new T.Mesh(sky.geometry,envMat);C.envSky.scale.setScalar(900);C.envSky.frustumCulled=false;C.envSc.add(C.envSky);
   C.pm=new T.PMREMGenerator(S.renderer);
   // La lumière : le soleil (ou la lune, la nuit), une ambiance discrète, le brouillard.
@@ -59344,6 +59669,9 @@ function mdCielInit(S){
   // Les halos des lampadaires sur le sol et leurs lumières vues de loin.
   mdcLumieres(S,C);
   C.maj=0;C.envAlt=-9;C.envCouv=-1;
+  C.nuitDir=new T.Vector3();C.cielHaut=mdcDir({alt:mdcRad(62),az:mdcRad(200)},new T.Vector3());
+  C.nuitH=new T.Color();C.nuitZ=new T.Color();C.solNuit=new T.Color(.42,.33,.24);C.tmpC=new T.Color();
+  mdcLampesInit(S,C);
   mdcMeteoCharger(S);
   mdcCalculer(S,0,true);
   return C;
@@ -59379,10 +59707,10 @@ function mdcLumieres(S,C){
   var T=THREE, L=S.lumieres||[], n=L.length;if(!n)return;
   var cv=document.createElement('canvas');cv.width=cv.height=128;var x=cv.getContext('2d'), gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.35,'rgba(255,190,120,.45)');gr.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
-  var tex=new T.CanvasTexture(cv);
+  var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
   C.halosU={uOp:{value:0}};
-  var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
-  var g=new T.PlaneGeometry(9,9);g.rotateX(-Math.PI/2);
+  var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+  var g=new T.PlaneGeometry(12,12);g.rotateX(-Math.PI/2);
   var im=new T.InstancedMesh(g,hm,n), m4=new T.Matrix4();
   L.forEach(function(l,i){m4.makeTranslation(l.x,l.y-4.18,l.z);im.setMatrixAt(i,m4)});
   im.frustumCulled=false;im.renderOrder=2;S.scene.add(im);C.halos=im;C.halosM=hm;
@@ -59393,6 +59721,47 @@ function mdcLumieres(S,C){
     vertexShader:'void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(900./-m.z,1.5,9.);}',
     fragmentShader:'uniform float uOp;void main(){float d=1.-smoothstep(0.,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.,.78,.5)*d*d*uOp,1.);}'}));
   C.points.frustumCulled=false;S.scene.add(C.points);
+}
+/* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
+   bon — le sol, les façades, les personnages, les voitures — et ton véhicule a ses phares. Une lampe passe d'un
+   lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
+   nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
+function mdcLampesInit(S,C){
+  var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
+  C.lampes=[];for(var i=0;i<n;i++){var l=new T.PointLight(0xFFC27E,0,19,1.5);l.castShadow=false;l.name='mdc-lampe';C.lampes.push({l:l,i:-1,k:0})}
+  C.phares=new T.SpotLight(0xFFF2DC,0,62,.5,.6,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
+  C.lampesOn=false;C.lampesT=0;C.lampesV=[];
+}
+function mdcLampesAllumer(S,C,on){
+  if(!C.lampes||on===C.lampesOn)return;C.lampesOn=on;
+  C.lampes.forEach(function(o){o.i=-1;o.k=0;o.l.intensity=0;if(on)S.scene.add(o.l);else S.scene.remove(o.l)});
+  if(on){S.scene.add(C.phares);S.scene.add(C.phares.target)}else{S.scene.remove(C.phares);S.scene.remove(C.phares.target)}
+  C.lampesT=0;
+}
+function mdcLampesMaj(S,C,dt){
+  if(!C.lampesOn)return;
+  var L=S.lumieres||[], nuit=MDV_U.uNuit.value, fx=S.p.x, fz=S.p.z, loin=false;
+  if(S.mode==='ciel'&&S.ciel){fx=S.ciel.tx;fz=S.ciel.tz;loin=S.ciel.d>220}
+  // Les lampadaires voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
+  C.lampesT-=dt;
+  if(C.lampesT<=0){C.lampesT=.25;var best=[];
+    if(!loin)for(var i=0;i<L.length;i++){var dx=L[i].x-fx, dz=L[i].z-fz, d=dx*dx+dz*dz;if(d>4900)continue;
+      if(best.length<C.lampes.length){best.push([d,i]);best.sort(function(a,b){return a[0]-b[0]})}else if(d<best[best.length-1][0]){best[best.length-1]=[d,i];best.sort(function(a,b){return a[0]-b[0]})}}
+    C.lampesV=best.map(function(b){return b[1]})}
+  var V=C.lampesV, voulu={}, pris={};V.forEach(function(i){voulu[i]=1});
+  C.lampes.forEach(function(o){if(o.i>=0&&voulu[o.i])pris[o.i]=1});
+  C.lampes.forEach(function(o){
+    if(o.i>=0&&voulu[o.i])o.k=Math.min(1,o.k+dt*2.2);
+    else{o.k=Math.max(0,o.k-dt*2.8);if(o.k===0){o.i=-1;for(var j=0;j<V.length;j++)if(!pris[V[j]]){o.i=V[j];pris[V[j]]=1;var q=L[o.i];o.l.position.set(q.x,q.y-.3,q.z);break}}}
+    o.l.intensity=o.i>=0?o.k*o.k*2.6*nuit:0;
+  });
+  // Les phares de ton véhicule.
+  var Vh=S.vh&&S.vh.moi, ph=C.phares;
+  if(Vh&&typeof MDVH!=='undefined'&&MDVH&&MDVH[Vh.id]){
+    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.L*.5-.1, haut=M.cat==='moto'?.95:.72;
+    ph.position.set(Vh.x+hx*av,Vh.y+haut,Vh.z+hz*av);ph.target.position.set(Vh.x+hx*(av+24),Vh.y-.6,Vh.z+hz*(av+24));
+    ph.angle=M.cat==='moto'?.42:.52;ph.intensity=9*nuit;
+  }else ph.intensity=0;
 }
 /* La météo de Paris (une fois à l'ouverture, puis toutes les 15 min). */
 function mdcMeteoCharger(S){
@@ -59436,6 +59805,7 @@ function mdCielMaj(S,dt,cam){
   if(E.orage>.5&&!mdCalme()){C.prochainEclair-=dt;if(C.prochainEclair<0){C.prochainEclair=6+Math.random()*19;mdcFoudre(S,cam)}}
   C.foudre.material.opacity=Math.min(1,C.eclair*1.5);C.nuagesU.uEclair.value=C.eclair*.9;
   C.maj-=dt;if(C.maj<=0)mdcCalculer(S,dt,false);
+  mdcLampesMaj(S,C,dt);
   if(C.eclair>0){C.hemi.intensity=C.hemiBase+C.eclair*1.2}
 }
 function mdcFoudre(S,cam){
@@ -59454,21 +59824,30 @@ function mdcCalculer(S,dt,force){
   u.sunPosition.value.copy(C.soleil);
   u.turbidity.value=2.4+E.brume*7+E.couv*3;u.rayleigh.value=Math.max(.25,1.25-E.couv*.7);u.mieCoefficient.value=.003+E.brume*.012;u.mieDirectionalG.value=.86-E.couv*.1;
   // Le soleil, ou la lune la nuit.
-  var dl=S.dl, nuit=1-jour, lumLune=lu.alt>0?(.25+.75*lu.eclairee):0;
+  // La nuit (choix de l'utilisateur : « on voit pas bien ») : une nuit de jeu, lisible — la lune quand elle est levée
+  // (de .14 en mince croissant à .52 pleine), sinon la clarté du ciel nocturne (étoiles et lueur de la ville, venue de
+  // haut, .13) ; une ambiance bleutée, le sol des rues qui renvoie une lumière chaude. Rien ne saute : la lune prend
+  // le relais en montant, la nuit s'installe pendant le crépuscule.
+  var dl=S.dl, nuit=1-jour, kNuit=mdLiss(-.04,-.14,h);
   var voile=1-.82*Math.pow(E.couv,1.6), brume=1-.6*E.brume;
-  if(h>-.06){
+  if(h>-.04){
     var chaud=mdLiss(.0,.4,h);dl.color.setRGB(1,.62+.36*chaud,.38+.55*chaud);
     dl.intensity=3.1*mdLiss(-.04,.12,h)*voile*brume;C.lumiere=C.soleil;
   }else{
-    dl.color.setRGB(.62,.72,1);dl.intensity=.42*lumLune*(1-.75*E.couv);C.lumiere=C.lune;
+    var kL=lu.alt>0?mdLiss(0,.3,Math.sin(lu.alt)):0, iL=.14+.38*lu.eclairee;
+    C.nuitDir.copy(C.cielHaut).lerp(C.lune,kL).normalize();
+    dl.color.setRGB(.6,.7,1);dl.intensity=kNuit*(.13+(iL-.13)*kL)*(1-.65*E.couv)*brume;C.lumiere=C.nuitDir;
   }
-  C.hemiBase=.025+.06*jour*(1+E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.6+.2*jour,.68+.18*jour,.85);
+  C.hemiBase=.025+.06*jour*(1+E.couv)+kNuit*(.12+.07*E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.5+.3*jour,.6+.26*jour,.95-.1*jour);
   // Le brouillard : la couleur de l'horizon (bleu pâle, doré au couchant, gris sous les nuages, nuit bleue).
-  var fc=new T.Color(), ciel=new T.Color(.55,.67,.8), couch=new T.Color(.9,.58,.4), gris=new T.Color(.58,.6,.63), nuitC=new T.Color(.012,.016,.028);
-  fc.copy(ciel).lerp(couch,crep*.75).lerp(gris,E.couv*.75).multiplyScalar(.25+.75*jour).lerp(nuitC,mdLiss(.02,-.14,h));
+  var fc=new T.Color(), ciel=new T.Color(.55,.67,.8), couch=new T.Color(.9,.58,.4), gris=new T.Color(.58,.6,.63);
+  // La lueur de la ville : l'horizon (chaud, mauve) et le zénith (bleu nuit), plus clairs sous les nuages.
+  var lueur=1+.7*E.couv, nuitH=C.nuitH.setRGB(.052,.042,.046).multiplyScalar(lueur), nuitZ=C.nuitZ.setRGB(.010,.015,.032).multiplyScalar(1+.5*E.couv);
+  fc.copy(ciel).lerp(couch,crep*.75).lerp(gris,E.couv*.75).multiplyScalar(.25+.75*jour).lerp(nuitH,mdLiss(.02,-.14,h));
   if(E.brume>.8)fc.lerp(new T.Color(.62,.64,.66).multiplyScalar(.2+.8*jour),.6);
   S.scene.fog.color.copy(fc);S.scene.fog.density=.00016+E.brume*.0016+E.couv*.0001+E.pluie*.0006+E.neige*.0012+(E.brume>.9?.005:0);
-  C.hemi.groundColor.copy(fc).multiplyScalar(.6);
+  C.hemi.groundColor.copy(fc).multiplyScalar(.6).lerp(C.solNuit,kNuit*.85);
+  C.cielU.uCielNH.value.copy(nuitH).multiplyScalar(kNuit);C.cielU.uCielNZ.value.copy(nuitZ).multiplyScalar(kNuit);
   // L'exposition : on voit encore la nuit (la lune, les lampadaires).
   S.renderer.toneMappingExposure=.62+.9*mdLiss(.12,-.2,h)+.15*E.couv;
   // Les étoiles et la lune, la nuit (moins sous les nuages).
@@ -59478,21 +59857,24 @@ function mdcCalculer(S,dt,force){
   // Les nuages, éclairés par le soleil (doré au couchant), gris la nuit.
   var nl=new T.Color(1,.97,.93).multiplyScalar(.9*jour+.04).lerp(new T.Color(1,.62,.45),crep*.6);
   C.nuagesU.uLum.value.copy(nl).multiplyScalar(1-.45*E.couv);C.nuagesU.uOmb.value.copy(nl).multiplyScalar(.52-.12*E.couv).lerp(new T.Color(.15,.17,.2),.25);
+  if(kNuit>0){C.nuagesU.uLum.value.add(C.tmpC.setRGB(.085,.068,.064).multiplyScalar(kNuit*(.6+.6*E.couv)));C.nuagesU.uOmb.value.add(C.tmpC.multiplyScalar(.75))}
   C.nuagesU.uSol.value.copy(C.lumiere);
   C.pluieU.uLum.value.setRGB(.55+.35*jour,.6+.32*jour,.68+.25*jour);C.neigeU.uLum.value.setRGB(.6+.4*jour,.62+.38*jour,.7+.3*jour);
   // La ville s'allume : la nuit (et un peu sous un ciel d'orage), une part des fenêtres selon l'heure de Paris.
   var hp=mdcHeureParis(date), lumP=hp>=18&&hp<23?.62:hp>=23||hp<1?.42:hp<5?.13:hp<7.5?.34:.28;
   MDV_U.uNuit.value=Math.min(1,mdLiss(.12,-.1,h)+E.couv*.18*jour+E.orage*.25);MDV_U.uLumP.value=lumP;
-  if(C.halosM)C.halosM.opacity=MDV_U.uNuit.value*.9;if(C.pointsU)C.pointsU.uOp.value=MDV_U.uNuit.value;
+  if(C.halosM)C.halosM.opacity=MDV_U.uNuit.value*.42;if(C.pointsU)C.pointsU.uOp.value=MDV_U.uNuit.value;
+  mdcLampesAllumer(S,C,C.lampesOn?MDV_U.uNuit.value>.2:MDV_U.uNuit.value>.35);
   if(S.foret&&S.foret.bb)S.foret.bb.mat.uniforms.uLum.value.setRGB(.25+.9*jour*voile,.27+.88*jour*voile,.3+.85*jour*voile);
   // Le reflet du ciel.
   if(force||Math.abs(so.alt-C.envAlt)>.018||Math.abs(E.couv-C.envCouv)>.06){
     C.envAlt=so.alt;C.envCouv=E.couv;
     // Le voile des nuages : un ciel couvert est gris et presque aussi lumineux qu'un ciel bleu (c'est le soleil qui manque).
-    var eu=C.envU;eu.uVoile.value=Math.min(.94,E.couv*.97);eu.uVoileC.value.copy(gris).multiplyScalar((.42*jour+.006)*(1-.35*E.orage));
+    var eu=C.envU;eu.uVoile.value=Math.min(.94,E.couv*.97);eu.uVoileC.value.copy(gris).multiplyScalar((.42*jour+.006)*(1-.35*E.orage)).lerp(nuitH,kNuit*.8);
+    eu.uNuitH.value.copy(nuitH).multiplyScalar(kNuit*1.25);eu.uNuitZ.value.copy(nuitZ).multiplyScalar(kNuit*1.25);
     // Le sol renvoie environ 12 % de ce qu'il reçoit (le soleil et le ciel) : c'est lui qui éclaire le dessous des choses.
-    var recu=dl.intensity*Math.max(0,Math.sin(C.lumiere===C.soleil?so.alt:lu.alt))+.3*jour*(1-.3*E.couv)+.004;
-    eu.uBasC.value.setRGB(.125*recu,.12*recu,.11*recu);
+    var recu=dl.intensity*Math.max(0,C.lumiere.y)+.3*jour*(1-.3*E.couv)+.004;
+    eu.uBasC.value.setRGB(.125*recu,.12*recu,.11*recu).add(C.tmpC.copy(C.solNuit).multiplyScalar(.05*kNuit));
     var rt=C.pm.fromScene(C.envSc,.02,.1,2000), ancien=S.envRT;
     S.envRT=rt;var vieux=S.env;S.env=rt.texture;
     if(vieux&&vieux!==S.env)S.scene.traverse(function(o){var ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(function(m){if(m.envMap===vieux)m.envMap=S.env})});
@@ -59629,7 +60011,7 @@ var MD_PERSOS_URL='3d/persos/';
 // Les allures des animations (mesurées pied posé au sol) : la vitesse de lecture suit la vitesse réelle, les pieds ne glissent pas.
 var MD_ALLURE={marche:1.03,course:6.1,sprint:9.5};
 var MD_CLIPS={repos:'Idle_Loop',marche:'Walk_Loop',course:'Jog_Fwd_Loop',sprint:'Sprint_Loop',envol:'Jump_Start',air:'Jump_Loop',reception:'Jump_Land',
-  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop',conduite:'Driving_Loop',assis:'Sitting_Idle_Loop'};
+  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop',conduite:'Driving_Loop',assis:'Sitting_Idle_Loop',nage:'Swim_Fwd_Loop',flotte:'Swim_Idle_Loop'};
 var MDT=null; // objets réutilisés à chaque image (pas de déchets pour le ramasse-miettes)
 function mdTmp(){if(!MDT){var T=THREE;MDT={q1:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),v1:new T.Vector3(),v2:new T.Vector3(),v3:new T.Vector3(),
   haut:new T.Vector3(0,1,0),cote:new T.Vector3(),avant:new T.Vector3(),d1:new T.Vector3(),d2:new T.Vector3(),id:new T.Matrix4()}}return MDT}
@@ -59883,7 +60265,7 @@ function mdJeterSimple(s){s.traverse(function(o){if(o.geometry)o.geometry.dispos
 
 /* Les gestes et les allures. v = vitesse (m/s). */
 function mdAnimer(P,dt,v,enLair,geste,t){
-  if(P.reel)mdAnimerReel(P.reel,dt,v,enLair,geste,t);
+  if(P.reel){P.reel.guidon=P.userData.guidon||null;mdAnimerReel(P.reel,dt,v,enLair,geste,t)}
   else if(P.simple)mdAnimerSimple(P.simple,dt,v,enLair,geste,t);
   if(P.aura){P.aura.material.opacity=.28+Math.sin(t*2.4)*.12;P.aura.rotation.z=t*.4}
 }
@@ -59910,7 +60292,13 @@ function mdJouer(A,cle,fondu,de){
 function mdAnimerReel(r,dt,v,enLair,geste,t){
   var A=r.anim, k, fondu=.22;
   // Au volant (ou en selle), assis : la pose suit le véhicule, quelle que soit sa vitesse.
-  if(geste==='conduite'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;mdJouer(A,mdAct(A,geste)?geste:'repos',.3);A.mixer.update(dt);return}
+  if(geste==='conduite'||geste==='moto'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    var cg=geste==='moto'?'conduite':geste;mdJouer(A,mdAct(A,cg)?cg:'repos',.3);A.mixer.update(dt);
+    if(geste!=='assis')mdPoseConduite(r,A,geste==='moto',r.guidon);return}
+  // Dans l'eau : la brasse (au rythme de la nage) ou la nage sur place ; à la barre d'un bateau, debout.
+  if(geste==='nage'||geste==='flotte'||geste==='barre'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    var an=mdJouer(A,geste==='barre'||!mdAct(A,geste)?'repos':geste,.35);if(an&&geste==='nage')an.setEffectiveTimeScale(Math.max(.6,Math.min(1.5,v/1.9)));
+    A.mixer.update(dt);return}
   // L'envol, l'air, la réception.
   if(enLair&&!A.air){A.air=true;A.envolT=0;mdJouer(A,'envol',.08,.1);if(A.cur)A.cur.setEffectiveTimeScale(1.6)}
   else if(!enLair&&A.air){A.air=false;A.rec=v>2.6?.16:.42;mdJouer(A,'reception',.07,.04);if(A.cur)A.cur.setEffectiveTimeScale(1.45)}
@@ -59940,6 +60328,39 @@ function mdAnimerReel(r,dt,v,enLair,geste,t){
   A.salut+=(veut-A.salut)*Math.min(1,dt*7);
   if(A.salut>.01)mdSaluer(r,A,A.salut,t);
   if(r.cape)mdCapeAnimer(r.cape,v,t);
+}
+/* La pose au volant ou en selle, retouchée sur les os après l'animation (Driving_Loop est une pose de voiture, les pieds
+   sous les genoux et les mains sur un volant devant la poitrine) : en voiture, les jambes allongées vers les pédales (sinon
+   les pieds passaient sous le plancher) ; à moto, le buste penché vers le guidon, la tête relevée vers la route et les mains
+   sur les poignées (guidon : leur place dans le monde, posée par le jeu ; deux os par bras, le coude vers l'extérieur). */
+var MDPC=null;
+function mdPoseConduite(r,A,moto,guidon){
+  var T=THREE, O=A.os, P=MDPC||(MDPC={q:new T.Quaternion(),av:new T.Vector3(),ht:new T.Vector3(),cd:new T.Vector3(),d:new T.Vector3(),s:new T.Vector3(),e:new T.Vector3(),m:new T.Vector3(),c:new T.Vector3(),p:new T.Vector3()});
+  r.updateMatrixWorld(true);r.getWorldQuaternion(P.q);
+  P.av.set(0,0,1).applyQuaternion(P.q);P.ht.set(0,1,0).applyQuaternion(P.q);P.cd.set(1,0,0).applyQuaternion(P.q);
+  if(!moto){
+    P.d.copy(P.av).multiplyScalar(.8).addScaledVector(P.ht,-.6).normalize();
+    if(O.calf_l)mdViser(O.calf_l,P.d,1);if(O.calf_r)mdViser(O.calf_r,P.d,1);
+    return;
+  }
+  var pen=guidon&&guidon.pen!=null?guidon.pen:.3;
+  if(O.spine_02){P.d.copy(P.ht).multiplyScalar(Math.cos(pen)).addScaledVector(P.av,Math.sin(pen)).normalize();mdViser(O.spine_02,P.d,1)}
+  if(O.neck_01){P.d.copy(P.ht).multiplyScalar(Math.cos(.1)).addScaledVector(P.av,Math.sin(.1)).normalize();mdViser(O.neck_01,P.d,1)}
+  if(!guidon)return;
+  var dr=A.dir||-1;
+  [['l',guidon.g,-dr],['r',guidon.d,dr]].forEach(function(c){
+    var ua=O['upperarm_'+c[0]], la=O['lowerarm_'+c[0]], ha=O['hand_'+c[0]];if(!ua||!la||!ha||!c[1])return;
+    ua.getWorldPosition(P.s);la.getWorldPosition(P.e);ha.getWorldPosition(P.m);
+    var l1=P.s.distanceTo(P.e), l2=P.e.distanceTo(P.m);
+    // (le poignet se pose 7 cm en deçà de la poignée : c'est la paume qui la tient)
+    P.d.subVectors(c[1],P.s);var d=P.d.length();if(d<1e-4)return;P.d.multiplyScalar(1/d);d=Math.max(.05,d-.07);
+    d=Math.min(l1+l2-.005,Math.max(Math.abs(l1-l2)+.005,d));
+    var a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    P.p.copy(P.cd).multiplyScalar(c[2]).addScaledVector(P.ht,-.6).addScaledVector(P.av,-.3);P.p.addScaledVector(P.d,-P.p.dot(P.d)).normalize();
+    P.c.copy(P.s).addScaledVector(P.d,a).addScaledVector(P.p,h);
+    P.e.subVectors(P.c,P.s).normalize();mdViser(ua,P.e,1);
+    la.getWorldPosition(P.s);P.e.copy(c[1]).addScaledVector(P.d,-.07).sub(P.s).normalize();mdViser(la,P.e,1);
+  });
 }
 /* Orienter un os (son axe va de l'articulation à la suivante) vers une direction du monde, avec un poids. */
 function mdViser(b,dir,w){
@@ -60252,7 +60673,7 @@ function mdFlotte(S){
     [-1,1].forEach(function(sg,k){if(i===2&&k===1)return;
       var ty=(i+k)%2?'Voilier_amarre':'Yacht', L0=18+((i+k)%3)*5, d=dim(ty,L0), y=mdBateau(flotte,ty,L0,false), r=p.r+(k?33-d.L/2:2.5+d.L/2), lat=1.5+.8+d.l/2;
       y.position.set(ox*r+px*sg*lat,0,oz*r+pz*sg*lat);y.rotation.y=Math.atan2(ox,oz)+(sg>0?Math.PI:0);
-      S.navires.push({n:y,quai:true,ph:i*1.7+k})});
+      S.navires.push({n:y,quai:true,ph:i*1.7+k,L0:L0,amarre:{x:y.position.x,z:y.position.z,ry:y.rotation.y}})});
   });
   // Au large : un superyacht par payout (9 au plus), puis des yachts et des voiliers sous voiles ; chacun décrit sa
   // boucle dans la baie entre deux ponts (une baie par bateau), assez large pour sa longueur.
@@ -60261,7 +60682,7 @@ function mdFlotte(S){
     var or=k<nP, ty=or?'Superyacht':((k-nP)%2?'Voilier':'Yacht'), L0=or?36:22+(k%3)*5, d=dim(ty,L0), voile=ty==='Voilier'&&!!MDB;
     var sect=(k*5+2)%N, a=U.radiales[sect]+dA/2, rc=(MD_HUB_R+MD_ANNEAU-MD_ILE_R)/2+((k*37)%30)-15, lib=rc*Math.sin(dA/2)-d.L*.45-8;
     var n2=mdBateau(flotte,ty,L0,or);
-    S.navires.push({n:n2,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
+    S.navires.push({n:n2,L0:L0,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
   }
   if(MDB)mdFlotteInstances(S,flotte);
 }
@@ -60318,12 +60739,14 @@ function mdInterfaceHTML(S){
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant ou la barre, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
       // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
         +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
         +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
-        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. Météo : MET Norway (CC BY 4.0).</p></div>'
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. '
+        +'Voitures : douze modèles de <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a> ; motos : Julio Cesar, Hurricane et dgeraci (Sketchfab, CC BY 4.0, modifiés : '
+        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';
@@ -60404,7 +60827,7 @@ function mdBrancher(S){
   on(cv,'pointermove',function(e){
     if(!tire||tire.id!==e.pointerId)return;
     var dx=e.clientX-tire.x, dy=e.clientY-tire.y;tire.x=e.clientX;tire.y=e.clientY;tire.bouge+=Math.abs(dx)+Math.abs(dy);
-    if(S.mode==='marche'){S.camYaw-=dx*.006;S.camPitch=Math.max(-.25,Math.min(1.25,S.camPitch+dy*.005))}
+    if(S.mode==='marche'){S.camYaw-=dx*.006;S.camPitch=Math.max(-.25,Math.min(1.25,S.camPitch+dy*.005));S.camLache=0}
     else if(tire.b===2||e.shiftKey){var c=Math.cos(S.ciel.yaw), s=Math.sin(S.ciel.yaw), k=S.ciel.d/700;S.ciel.tx-=(dx*c+dy*s)*k;S.ciel.tz-=(-dx*s+dy*c)*k;S.vol=null}
     else{S.ciel.yaw-=dx*.005;S.ciel.pitch=Math.max(.25,Math.min(1.45,S.ciel.pitch+dy*.004));S.vol=null}
   });
@@ -60434,13 +60857,13 @@ function mdMode(m){
   var S=MD;if(!S)return;
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
-  S.proche=null;S.vhProche=null;mdInvite(S,null);
-  // En vue du ciel, ton véhicule s'arrête où il est (tu le retrouves en redescendant).
-  if(S.vh&&S.vh.moi)S.vh.moi.v=0;
+  S.proche=null;S.vhProche=null;S.batProche=null;mdInvite(S,null);
+  // En vue du ciel, ton véhicule (ou ton bateau) s'arrête où il est (tu le retrouves en redescendant).
+  if(S.vh&&S.vh.moi)S.vh.moi.v=0;if(S.barre){S.barre.v=0;S.barre.w=0;S.barre.vl=0}
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
 }
-function mdGeste(g){var S=MD;if(!S||(S.vh&&S.vh.moi))return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
+function mdGeste(g){var S=MD;if(!S||(S.vh&&S.vh.moi)||S.barre||S.p.nage)return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
 /* En vue du ciel : un clic sur une île y vole. */
 function mdClicCiel(S,cx,cy){
   var T=THREE, r=S.renderer.domElement.getBoundingClientRect(), v=new T.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
@@ -60469,13 +60892,15 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
-  // Au volant : le véhicule reste garé là où il est, on part à pied.
+  // Au volant : le véhicule reste garé là où il est, on part à pied (à la barre : le bateau reste où il est).
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);
+  if(S.barre)mdBarreQuitter(S,true);
+  S.p.nage=false;S.p.mouille=false;
   // Jamais dans un mur : on se pousse hors des obstacles avant d'apparaître.
   var Q={x:x,z:z};for(var it=0;it<6;it++)mdObstacles(S,Q.x,Q.z).forEach(function(o){mdRepousse(o,Q,.5)});x=Q.x;z=Q.z;
   S.p.x=x;S.p.z=z;S.p.y=mdSolMarche(S.W,x,z).y;S.p.vy=0;S.p.ry=ry;S.camYaw=ry+Math.PI;S.camP.set(0,0,0);S.teleT=S.t}
 function mdInvite(S,html){var i=document.getElementById('md-invite');if(!i)return;if(!html){i.classList.remove('on');return}i.innerHTML=html;i.classList.add('on');i.classList.remove('info')}
-function mdInteragir(){var S=MD;if(!S)return;if(S.vh&&S.vh.moi){mdvhSortir(S);return}if(S.vhProche){mdvhMonter(S,S.vhProche);return}if(S.proche)mdOuvrirCompte(S.proche)}
+function mdInteragir(){var S=MD;if(!S)return;if(S.vh&&S.vh.moi){mdvhSortir(S);return}if(S.barre){mdBarreQuitter(S);return}if(S.vhProche){mdvhMonter(S,S.vhProche);return}if(S.batProche){mdBarrePrendre(S,S.batProche);return}if(S.proche)mdOuvrirCompte(S.proche)}
 function mdOuvrirCompte(b){
   var c=b.c, ph=c.live?'live':c.phase;
   mdFermer();
@@ -60489,6 +60914,7 @@ function mdFrame(S,dt){
   var calme=mdCalme();
   S.navires.forEach(function(N){
     var n=N.n;
+    if(N.pilote||N.libre||N.distant)return;
     if(N.quai){n.rotation.z=Math.sin(t*.9+N.ph)*.012;n.rotation.x=Math.sin(t*.7+N.ph)*.008;n.position.y=Math.sin(t*1.1+N.ph)*.06;return}
     N.ph+=N.v*dt*(calme?0:1);
     var ca=Math.cos(N.a), sa=Math.sin(N.a), u=Math.cos(N.ph)*N.ra, v=Math.sin(N.ph)*N.rb;
@@ -60498,14 +60924,16 @@ function mdFrame(S,dt){
     // Un voilier gîte sous le vent ; un yacht roule à peine.
     n.rotation.z=N.voile?(N.gite+.035*Math.sin(t*.4+N.rc))*Math.sign(N.v):Math.sin(t*.8+N.rc)*.02+.03*Math.sign(N.v);n.rotation.x=Math.sin(t*1.05+N.rc)*.012-.012;
   });
-  mdFlotteSync(S);
-  var auVolant=!!(S.vh&&S.vh.moi);
-  if(S.mode==='marche'){if(auVolant)mdConduire(S,dt);else mdMarche(S,dt)}
+  mdBateauxLibres(S,dt);
+  var auVolant=!!(S.vh&&S.vh.moi), aLaBarre=!!S.barre;
+  if(S.mode==='marche'){if(auVolant)mdConduire(S,dt);else if(aLaBarre)mdPiloter(S,dt);else mdMarche(S,dt)}
   else mdCielFrame(S,dt);
-  // Le personnage et son geste.
+  mdFlotteSync(S);
+  mdRondsMaj(S,dt);
+  // Le personnage et son geste (au volant assis, à la barre debout, dans l'eau il nage).
   if(S.geste&&t>S.gesteT)S.geste=null;
-  S.moi.position.set(P.x,P.y,P.z);if(!auVolant)S.moi.rotation.y=P.ry;
-  mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?'conduite':S.geste,t);
+  S.moi.position.set(P.x,P.y,P.z);if(!auVolant&&!aLaBarre)S.moi.rotation.y=P.ry;
+  mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?mdvhGeste(S.vh.moi.id):aLaBarre?'barre':P.nage?mdNageCode(S):S.geste,t);
   S.moi.visible=!(S.mode==='ciel'&&S.ciel.d>500);
   // Le ciel, l'heure, la pluie ; la mer suit le vent.
   var cp=S.cam.position;
@@ -60535,8 +60963,10 @@ function mdMarche(S,dt){
   var ax=(K.d?1:0)-(K.g?1:0), az=(K.av?1:0)-(K.ar?1:0);
   if(j){ax=j.x;az=-j.y}
   var l=Math.hypot(ax,az);
-  // Au pas de course par défaut, au sprint avec Maj (ou le pouce au bord du pad) ; un pouce léger fait marcher.
-  var vmax=K.run||(j&&Math.hypot(j.x,j.y)>.92)?7.6:4.8;
+  // Au pas de course par défaut, au sprint avec Maj (ou le pouce au bord du pad) ; un pouce léger fait marcher. À la
+  // nage, 2 m/s (3,2 avec Maj) ; dans l'eau jusqu'à la taille, on avance moins vite.
+  var vite=K.run||(j&&Math.hypot(j.x,j.y)>.92), dansEau=!!(P.nage||P.mouille);
+  var vmax=P.nage?(vite?3.2:2):(vite?7.6:4.8)*(P.mouille?.55:1);
   var cible=0;
   if(l>.05){
     ax/=Math.max(1,l);az/=Math.max(1,l);
@@ -60550,7 +60980,11 @@ function mdMarche(S,dt){
   if(P.v>.02&&S.dir){
     var pasL=P.v*dt, nx=P.x+S.dir.x*pasL, nz=P.z+S.dir.z*pasL;
     var ok=function(x,z){
-      var s=mdSolMarche(W,x,z);if(!s.ok)return false;
+      var s=mdSolPied(S,x,z,P.y,dansEau);if(!s.ok)return false;
+      // L'eau : d'un ponton, d'un quai, d'une plage on y entre ; d'un pont, pas par-dessus le garde-corps.
+      if(s.eau)return !(P.pont&&P.pont.type!=='ponton'&&!P.nage);
+      // On sort de l'eau sur une plage ou un ponton ; un quai trop haut ne se grimpe pas.
+      if(P.nage)return s.y<1.35;
       if(P.sol&&s.y-P.y>.55)return false;
       return true;
     };
@@ -60558,24 +60992,46 @@ function mdMarche(S,dt){
     if(!ok(nx,nz)){if(ok(nx,P.z))nz=P.z;else if(ok(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z;P.v*=.3}}
     var obs=mdObstacles(S,nx,nz), Q={x:nx,z:nz};
     for(var it=0;it<2;it++)for(var i=0;i<obs.length;i++){var o=obs[i];if(P.y>mdHautObs(S,o)-.2)continue;mdRepousse(o,Q,.35)}
+    if(dansEau)mdBateauxRepousse(S,Q,.45);
     nx=Q.x;nz=Q.z;
-    if(mdSolMarche(W,nx,nz).ok){P.x=nx;P.z=nz}
+    if(mdSolPied(S,nx,nz,P.y,dansEau).ok){P.x=nx;P.z=nz}
   }
-  // La gravité, le saut.
-  var sol=mdSolMarche(W,P.x,P.z).y;
-  if(K.saut&&P.sol){P.vy=5.2;P.sol=false}
-  P.vy-=16*dt;P.y+=P.vy*dt;
-  if(P.y<=sol){P.y=sol;P.vy=0;P.sol=true}else if(P.y-sol>.08)P.sol=false;
+  // Le sol, la mer, la gravité, le saut.
+  var sp=mdSolPied(S,P.x,P.z,P.y,dansEau);if(!sp.ok)sp={y:P.y,ok:true};
+  P.pont=sp.pont?sp.P:null;
+  var profond=!!(sp.eau&&sp.nage);
+  if(profond&&P.nage){
+    // On nage : en surface, sans gravité ; des ronds autour de soi quand on avance.
+    P.y+=((P.v>.4?MD_NAGE_Y:MD_NAGE_Y_PLACE)+Math.sin(S.t*1.7)*.045-P.y)*Math.min(1,dt*3);P.sol=true;P.vy=0;
+    if(P.v>.3){S.rondT=(S.rondT||0)-dt;if(S.rondT<=0){S.rondT=.6+Math.random()*.35;mdEclabousser(S,P.x-Math.sin(P.ry)*.6,P.z-Math.cos(P.ry)*.6,.5)}}
+  }else{
+    // On reprend pied (la plage) ou l'on remonte (un ponton) ; sinon on marche, on saute, on tombe.
+    if(P.nage){P.nage=false;P.vy=0;P.y=Math.max(P.y,sp.y)}
+    var sol=sp.y;
+    if(K.saut&&P.sol){P.vy=5.2;P.sol=false}
+    P.vy-=16*dt;P.y+=P.vy*dt;
+    var vy0=P.vy;
+    if(P.y<=sol){P.y=sol;P.vy=0;P.sol=true}else if(P.y-sol>.08)P.sol=false;
+    // Dans l'eau profonde (on y est tombé, ou l'on n'a plus pied) : on nage, avec une éclaboussure.
+    if(profond&&P.y<=MD_NAGE_Y+.3){P.nage=true;P.sol=true;P.vy=0;mdEclabousser(S,P.x,P.z,vy0<-3?Math.min(2.4,-vy0*.2):.8)}
+  }
+  P.mouille=!!sp.eau&&!P.nage;
+  if(P.nage!==!!S.nageVu){S.nageVu=P.nage;if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
-  mdCamSuivre(S,dt,P.x,P.y+1.55,P.z,S.camDist,S.camPitch);
+  mdCamSuivre(S,dt,P.x,P.y+(P.nage?1.25:1.55),P.z,S.camDist,S.camPitch);
   // Où es-tu ? Et quel bâtiment est devant toi ?
   var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
   // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
-  var gv=MDVH&&S.garees?mdvhProche(S):null;
+  var gv=MDVH&&S.garees&&!dansEau?mdvhProche(S):null;
   if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
   if(gv)return;
+  // Un bateau à quai (ou laissé au large) juste à côté : on peut prendre la barre.
+  var bp=mdBateauProche(S);
+  if(bp!==S.batProche){S.batProche=bp;S.proche=bp?null:undefined;if(bp)mdBateauInvite(S,bp);else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
+  if(bp)return;
+  if(dansEau){if(S.proche){S.proche=null;mdInvite(S,null)}return}
   var proche=null, dmin=11;
   S.batis.forEach(function(b){var d=Math.hypot(b.x-P.x,b.z-P.z);if(d<dmin){dmin=d;proche=b}});
   if(proche!==S.proche){S.proche=proche;
@@ -60788,10 +61244,13 @@ function mdReseauQuitter(S){
 function mdReseauPousser(S,force){
   var F=window.fbFns, db=window.fbDb;if(!F||!db||!S.uid||S.reseauKo)return;
   var P=S.p, now=Date.now(), R=S.res;
-  var bouge=R.x==null||Math.hypot(P.x-R.x,P.z-R.z)>.25||Math.abs(P.ry-R.r)>.15;
+  // Au volant ou à la barre, on publie la place et le cap du véhicule (chez les autres, ton personnage y est assis).
+  var V=S.vh&&S.vh.moi, B=S.barre, px=B?B.x:V?V.x:P.x, pz=B?B.z:V?V.z:P.z, py=V?V.y:P.y, pr=B?B.ry:V?V.ry:P.ry;
+  var g=B&&typeof mdBarreCode==='function'?mdBarreCode(S):V&&typeof mdvhCode==='function'?mdvhCode(S):P.nage&&typeof mdNageCode==='function'?mdNageCode(S):(S.geste||'');
+  var bouge=R.x==null||Math.hypot(px-R.x,pz-R.z)>.25||Math.abs(pr-R.r)>.15||g!==R.g;
   if(!force&&!(bouge&&now-R.t>1000)&&now-R.t<12000)return;
-  R.t=now;R.x=P.x;R.z=P.z;R.r=P.ry;
-  var o={p:String(S.pseudoPub||'Un trader').slice(0,40),s:mdSkinCode(S.skin,S.app),x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*10)/10,r:Math.round(P.ry*100)/100,g:(S.vh&&S.vh.moi&&typeof mdvhCode==='function')?mdvhCode(S):(S.geste||''),t:now,v:1};
+  R.t=now;R.x=px;R.z=pz;R.r=pr;R.g=g;
+  var o={p:String(S.pseudoPub||'Un trader').slice(0,40),s:mdSkinCode(S.skin,S.app),x:Math.round(px*10)/10,y:Math.round(py*10)/10,z:Math.round(pz*10)/10,r:Math.round(pr*100)/100,g:g,t:now,v:1};
   try{F.setDoc(F.doc(db,'monde',S.uid),o).catch(function(){S.reseauKo=true;mdNbJoueurs(S)})}catch(_){S.reseauKo=true}
 }
 function mdAutre(S,uid,v){
@@ -60809,6 +61268,7 @@ function mdAutre(S,uid,v){
 }
 function mdAutreRetirer(S,uid){
   var o=S.autres[uid];if(!o)return;
+  if(o.bat&&typeof mdBarreAutreFin==='function')mdBarreAutreFin(S,o);
   mdPersoJeter(o.obj);if(o.lab){o.lab.el.remove();S.labels=S.labels.filter(function(l){return l!==o.lab})}
   delete S.autres[uid];
 }
@@ -60822,15 +61282,17 @@ function mdReseauFrame(S,dt){
     var o=S.autres[k], k1=Math.min(1,dt*6), ox=o.x, oz=o.z;
     // Au volant, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
     if(o.vh&&o.vh.v){o.tx+=Math.sin(o.tr)*o.vh.v*dt;o.tz+=Math.cos(o.tr)*o.vh.v*dt}
+    if(o.bat){var Lb=typeof mdBarreLire==='function'?mdBarreLire(o.g):null;if(Lb&&Lb.v){o.tx+=Math.sin(o.tr)*Lb.v*dt;o.tz+=Math.cos(o.tr)*Lb.v*dt}}
     o.x+=(o.tx-o.x)*k1;o.z+=(o.tz-o.z)*k1;o.y+=(o.ty-o.y)*k1;
     var dr=((o.tr-o.r+Math.PI*3)%(Math.PI*2))-Math.PI;o.r+=dr*k1;
     var v=Math.hypot(o.x-ox,o.z-oz)/Math.max(dt,1e-3);o.v+=(v-o.v)*Math.min(1,dt*5);
     var auVolant=typeof mdvhAutre==='function'&&mdvhAutre(S,o,dt);
-    if(!auVolant){o.obj.position.set(o.x,o.y,o.z);o.obj.rotation.y=o.r}
+    var aLaBarre=!auVolant&&typeof mdBarreAutre==='function'&&mdBarreAutre(S,o,dt);
+    if(!auVolant&&!aLaBarre){o.obj.position.set(o.x,o.y,o.z);o.obj.rotation.y=o.r}
     var d=Math.hypot(o.x-C.position.x,o.z-C.position.z);sp.center.set(o.x,o.y+.9,o.z);
     o.obj.visible=d<260;o.acc+=dt;
     var pas=d<45?0:d<110?1/20:1/8;
-    if(o.obj.visible&&fr.intersectsSphere(sp)&&o.acc>=pas){mdAnimer(o.obj,o.acc,auVolant?0:o.v,false,auVolant?'conduite':(o.g||null),S.t);o.acc=0}
+    if(o.obj.visible&&fr.intersectsSphere(sp)&&o.acc>=pas){mdAnimer(o.obj,o.acc,auVolant||aLaBarre?0:o.v,false,auVolant?(typeof mdvhGeste==='function'?mdvhGeste(o.vh.id):'conduite'):aLaBarre?'barre':(o.g||null),S.t);o.acc=0}
     o.lab.x=o.x;o.lab.y=o.y+2.3;o.lab.z=o.z;
   });
 }

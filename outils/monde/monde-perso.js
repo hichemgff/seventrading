@@ -91,7 +91,7 @@ var MD_PERSOS_URL='3d/persos/';
 // Les allures des animations (mesurées pied posé au sol) : la vitesse de lecture suit la vitesse réelle, les pieds ne glissent pas.
 var MD_ALLURE={marche:1.03,course:6.1,sprint:9.5};
 var MD_CLIPS={repos:'Idle_Loop',marche:'Walk_Loop',course:'Jog_Fwd_Loop',sprint:'Sprint_Loop',envol:'Jump_Start',air:'Jump_Loop',reception:'Jump_Land',
-  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop',conduite:'Driving_Loop',assis:'Sitting_Idle_Loop'};
+  danse:'Dance_Loop',bravo:'Yes',bras:'Idle_FoldArms_Loop',tel:'Idle_TalkingPhone_Loop',parle:'Idle_Talking_Loop',conduite:'Driving_Loop',assis:'Sitting_Idle_Loop',nage:'Swim_Fwd_Loop',flotte:'Swim_Idle_Loop'};
 var MDT=null; // objets réutilisés à chaque image (pas de déchets pour le ramasse-miettes)
 function mdTmp(){if(!MDT){var T=THREE;MDT={q1:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),v1:new T.Vector3(),v2:new T.Vector3(),v3:new T.Vector3(),
   haut:new T.Vector3(0,1,0),cote:new T.Vector3(),avant:new T.Vector3(),d1:new T.Vector3(),d2:new T.Vector3(),id:new T.Matrix4()}}return MDT}
@@ -345,7 +345,7 @@ function mdJeterSimple(s){s.traverse(function(o){if(o.geometry)o.geometry.dispos
 
 /* Les gestes et les allures. v = vitesse (m/s). */
 function mdAnimer(P,dt,v,enLair,geste,t){
-  if(P.reel)mdAnimerReel(P.reel,dt,v,enLair,geste,t);
+  if(P.reel){P.reel.guidon=P.userData.guidon||null;mdAnimerReel(P.reel,dt,v,enLair,geste,t)}
   else if(P.simple)mdAnimerSimple(P.simple,dt,v,enLair,geste,t);
   if(P.aura){P.aura.material.opacity=.28+Math.sin(t*2.4)*.12;P.aura.rotation.z=t*.4}
 }
@@ -372,7 +372,13 @@ function mdJouer(A,cle,fondu,de){
 function mdAnimerReel(r,dt,v,enLair,geste,t){
   var A=r.anim, k, fondu=.22;
   // Au volant (ou en selle), assis : la pose suit le véhicule, quelle que soit sa vitesse.
-  if(geste==='conduite'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;mdJouer(A,mdAct(A,geste)?geste:'repos',.3);A.mixer.update(dt);return}
+  if(geste==='conduite'||geste==='moto'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    var cg=geste==='moto'?'conduite':geste;mdJouer(A,mdAct(A,cg)?cg:'repos',.3);A.mixer.update(dt);
+    if(geste!=='assis')mdPoseConduite(r,A,geste==='moto',r.guidon);return}
+  // Dans l'eau : la brasse (au rythme de la nage) ou la nage sur place ; à la barre d'un bateau, debout.
+  if(geste==='nage'||geste==='flotte'||geste==='barre'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    var an=mdJouer(A,geste==='barre'||!mdAct(A,geste)?'repos':geste,.35);if(an&&geste==='nage')an.setEffectiveTimeScale(Math.max(.6,Math.min(1.5,v/1.9)));
+    A.mixer.update(dt);return}
   // L'envol, l'air, la réception.
   if(enLair&&!A.air){A.air=true;A.envolT=0;mdJouer(A,'envol',.08,.1);if(A.cur)A.cur.setEffectiveTimeScale(1.6)}
   else if(!enLair&&A.air){A.air=false;A.rec=v>2.6?.16:.42;mdJouer(A,'reception',.07,.04);if(A.cur)A.cur.setEffectiveTimeScale(1.45)}
@@ -402,6 +408,39 @@ function mdAnimerReel(r,dt,v,enLair,geste,t){
   A.salut+=(veut-A.salut)*Math.min(1,dt*7);
   if(A.salut>.01)mdSaluer(r,A,A.salut,t);
   if(r.cape)mdCapeAnimer(r.cape,v,t);
+}
+/* La pose au volant ou en selle, retouchée sur les os après l'animation (Driving_Loop est une pose de voiture, les pieds
+   sous les genoux et les mains sur un volant devant la poitrine) : en voiture, les jambes allongées vers les pédales (sinon
+   les pieds passaient sous le plancher) ; à moto, le buste penché vers le guidon, la tête relevée vers la route et les mains
+   sur les poignées (guidon : leur place dans le monde, posée par le jeu ; deux os par bras, le coude vers l'extérieur). */
+var MDPC=null;
+function mdPoseConduite(r,A,moto,guidon){
+  var T=THREE, O=A.os, P=MDPC||(MDPC={q:new T.Quaternion(),av:new T.Vector3(),ht:new T.Vector3(),cd:new T.Vector3(),d:new T.Vector3(),s:new T.Vector3(),e:new T.Vector3(),m:new T.Vector3(),c:new T.Vector3(),p:new T.Vector3()});
+  r.updateMatrixWorld(true);r.getWorldQuaternion(P.q);
+  P.av.set(0,0,1).applyQuaternion(P.q);P.ht.set(0,1,0).applyQuaternion(P.q);P.cd.set(1,0,0).applyQuaternion(P.q);
+  if(!moto){
+    P.d.copy(P.av).multiplyScalar(.8).addScaledVector(P.ht,-.6).normalize();
+    if(O.calf_l)mdViser(O.calf_l,P.d,1);if(O.calf_r)mdViser(O.calf_r,P.d,1);
+    return;
+  }
+  var pen=guidon&&guidon.pen!=null?guidon.pen:.3;
+  if(O.spine_02){P.d.copy(P.ht).multiplyScalar(Math.cos(pen)).addScaledVector(P.av,Math.sin(pen)).normalize();mdViser(O.spine_02,P.d,1)}
+  if(O.neck_01){P.d.copy(P.ht).multiplyScalar(Math.cos(.1)).addScaledVector(P.av,Math.sin(.1)).normalize();mdViser(O.neck_01,P.d,1)}
+  if(!guidon)return;
+  var dr=A.dir||-1;
+  [['l',guidon.g,-dr],['r',guidon.d,dr]].forEach(function(c){
+    var ua=O['upperarm_'+c[0]], la=O['lowerarm_'+c[0]], ha=O['hand_'+c[0]];if(!ua||!la||!ha||!c[1])return;
+    ua.getWorldPosition(P.s);la.getWorldPosition(P.e);ha.getWorldPosition(P.m);
+    var l1=P.s.distanceTo(P.e), l2=P.e.distanceTo(P.m);
+    // (le poignet se pose 7 cm en deçà de la poignée : c'est la paume qui la tient)
+    P.d.subVectors(c[1],P.s);var d=P.d.length();if(d<1e-4)return;P.d.multiplyScalar(1/d);d=Math.max(.05,d-.07);
+    d=Math.min(l1+l2-.005,Math.max(Math.abs(l1-l2)+.005,d));
+    var a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    P.p.copy(P.cd).multiplyScalar(c[2]).addScaledVector(P.ht,-.6).addScaledVector(P.av,-.3);P.p.addScaledVector(P.d,-P.p.dot(P.d)).normalize();
+    P.c.copy(P.s).addScaledVector(P.d,a).addScaledVector(P.p,h);
+    P.e.subVectors(P.c,P.s).normalize();mdViser(ua,P.e,1);
+    la.getWorldPosition(P.s);P.e.copy(c[1]).addScaledVector(P.d,-.07).sub(P.s).normalize();mdViser(la,P.e,1);
+  });
 }
 /* Orienter un os (son axe va de l'articulation à la suivante) vers une direction du monde, avec un poids. */
 function mdViser(b,dir,w){

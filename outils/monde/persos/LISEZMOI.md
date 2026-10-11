@@ -6,7 +6,7 @@ Les fichiers servis par Vercel sont dans `3d/persos/` (à la racine du dépôt, 
 | Fichier | Contenu |
 |---|---|
 | `persos-h.glb`, `persos-f.glb` | un squelette de 65 os et les pièces d'un corps (tête et mains, yeux, tenues Paysan et Rôdeur, capuche, épaulières, coiffures avec sourcils, barbe), chacune en un seul maillage animé |
-| `anims.glb` | 14 animations sur le squelette des bibliothèques : repos, marche, jogging, sprint, envol, saut, réception, danse, pouce levé, bras croisés, téléphone, discussion, au volant, assis |
+| `anims.glb` | 16 animations sur le squelette des bibliothèques : repos, marche, jogging, sprint, envol, saut, réception, danse, pouce levé, bras croisés, téléphone, discussion, au volant, assis, nage, sur place dans l'eau |
 | `tx/*.jpg` | les textures : tenues (4 planches, normales, ORM), peau (atlas tête + mains par corps), cheveux (atlas blanc, teinté par la matière), yeux |
 
 Le jeu (`outils/monde/monde-perso.js`) re-cible les animations au chargement : chaque rotation d'os est appliquée

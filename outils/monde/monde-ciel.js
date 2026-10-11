@@ -68,13 +68,20 @@ function mdCielInit(S){
   // Sans le disque du soleil (19 000 fois plus lumineux que le ciel, il noierait tout ; la lumière du soleil vient de sa
   // lampe, ses reflets aussi), halo écrêté ; le ciel de Preetham est ramené à l'échelle de la lampe (uEnvK).
   C.envK={value:.3};
-  C.envU={uEnvK:C.envK,uVoile:{value:0},uVoileC:{value:new T.Color(.3,.31,.33)},uBasC:{value:new T.Color(.05,.05,.05)}};
+  C.envU={uEnvK:C.envK,uVoile:{value:0},uVoileC:{value:new T.Color(.3,.31,.33)},uBasC:{value:new T.Color(.05,.05,.05)},uNuitH:{value:new T.Color(0,0,0)},uNuitZ:{value:new T.Color(0,0,0)}};
   var envMat=new T.ShaderMaterial({uniforms:Object.assign({},C.envU,sky.material.uniforms),vertexShader:sky.material.vertexShader,side:T.BackSide,depthWrite:false,
     fragmentShader:sky.material.fragmentShader.replace('float sundisk = smoothstep( sunAngularDiameterCos, sunAngularDiameterCos + 0.00002, cosTheta );','float sundisk = 0.0;')
-      .replace('uniform vec3 up;','uniform vec3 up;\nuniform float uEnvK;uniform float uVoile;uniform vec3 uVoileC;uniform vec3 uBasC;')
-      .replace('gl_FragColor = vec4( retColor, 1.0 );','vec3 mdD=normalize(vWorldPosition-cameraPos);vec3 mdC=min(retColor,vec3(1.6))*uEnvK;mdC=mix(mdC,uVoileC,uVoile);'
+      .replace('uniform vec3 up;','uniform vec3 up;\nuniform float uEnvK;uniform float uVoile;uniform vec3 uVoileC;uniform vec3 uBasC;uniform vec3 uNuitH;uniform vec3 uNuitZ;')
+      .replace('gl_FragColor = vec4( retColor, 1.0 );','vec3 mdD=normalize(vWorldPosition-cameraPos);vec3 mdC=min(retColor,vec3(1.6))*uEnvK;mdC=mix(mdC,uVoileC,uVoile);mdC+=mix(uNuitH,uNuitZ,smoothstep(0.,.55,mdD.y));'
         +'mdC=mix(uBasC,mdC,smoothstep(-.07,.015,mdD.y));gl_FragColor=vec4(mdC,1.);')});
   if(envMat.fragmentShader.indexOf('mdC')<0||envMat.fragmentShader.indexOf('sundisk = 0.0')<0)console.warn('monde : le reflet du ciel n’a pas pu être adapté');
+  // Le ciel qu'on voit, la nuit : la lueur de la ville (chaude et mauve à l'horizon, bleu nuit au zénith ; plus forte sous
+  // les nuages, qui la renvoient) — les toits et les collines se découpent sur le ciel au lieu de se perdre dans le noir.
+  C.cielU={uCielNH:{value:new T.Color(0,0,0)},uCielNZ:{value:new T.Color(0,0,0)}};
+  Object.assign(sky.material.uniforms,C.cielU);
+  sky.material.fragmentShader=sky.material.fragmentShader.replace('uniform vec3 up;','uniform vec3 up;\nuniform vec3 uCielNH;uniform vec3 uCielNZ;')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );','retColor+=mix(uCielNH,uCielNZ,smoothstep(-.02,.5,direction.y));gl_FragColor = vec4( retColor, 1.0 );');
+  sky.material.needsUpdate=true;
   C.envSc=new T.Scene();C.envSky=new T.Mesh(sky.geometry,envMat);C.envSky.scale.setScalar(900);C.envSky.frustumCulled=false;C.envSc.add(C.envSky);
   C.pm=new T.PMREMGenerator(S.renderer);
   // La lumière : le soleil (ou la lune, la nuit), une ambiance discrète, le brouillard.
@@ -117,6 +124,9 @@ function mdCielInit(S){
   // Les halos des lampadaires sur le sol et leurs lumières vues de loin.
   mdcLumieres(S,C);
   C.maj=0;C.envAlt=-9;C.envCouv=-1;
+  C.nuitDir=new T.Vector3();C.cielHaut=mdcDir({alt:mdcRad(62),az:mdcRad(200)},new T.Vector3());
+  C.nuitH=new T.Color();C.nuitZ=new T.Color();C.solNuit=new T.Color(.42,.33,.24);C.tmpC=new T.Color();
+  mdcLampesInit(S,C);
   mdcMeteoCharger(S);
   mdcCalculer(S,0,true);
   return C;
@@ -152,10 +162,10 @@ function mdcLumieres(S,C){
   var T=THREE, L=S.lumieres||[], n=L.length;if(!n)return;
   var cv=document.createElement('canvas');cv.width=cv.height=128;var x=cv.getContext('2d'), gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.35,'rgba(255,190,120,.45)');gr.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
-  var tex=new T.CanvasTexture(cv);
+  var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
   C.halosU={uOp:{value:0}};
-  var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
-  var g=new T.PlaneGeometry(9,9);g.rotateX(-Math.PI/2);
+  var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+  var g=new T.PlaneGeometry(12,12);g.rotateX(-Math.PI/2);
   var im=new T.InstancedMesh(g,hm,n), m4=new T.Matrix4();
   L.forEach(function(l,i){m4.makeTranslation(l.x,l.y-4.18,l.z);im.setMatrixAt(i,m4)});
   im.frustumCulled=false;im.renderOrder=2;S.scene.add(im);C.halos=im;C.halosM=hm;
@@ -166,6 +176,47 @@ function mdcLumieres(S,C){
     vertexShader:'void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(900./-m.z,1.5,9.);}',
     fragmentShader:'uniform float uOp;void main(){float d=1.-smoothstep(0.,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.,.78,.5)*d*d*uOp,1.);}'}));
   C.points.frustumCulled=false;S.scene.add(C.points);
+}
+/* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
+   bon — le sol, les façades, les personnages, les voitures — et ton véhicule a ses phares. Une lampe passe d'un
+   lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
+   nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
+function mdcLampesInit(S,C){
+  var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
+  C.lampes=[];for(var i=0;i<n;i++){var l=new T.PointLight(0xFFC27E,0,19,1.5);l.castShadow=false;l.name='mdc-lampe';C.lampes.push({l:l,i:-1,k:0})}
+  C.phares=new T.SpotLight(0xFFF2DC,0,62,.5,.6,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
+  C.lampesOn=false;C.lampesT=0;C.lampesV=[];
+}
+function mdcLampesAllumer(S,C,on){
+  if(!C.lampes||on===C.lampesOn)return;C.lampesOn=on;
+  C.lampes.forEach(function(o){o.i=-1;o.k=0;o.l.intensity=0;if(on)S.scene.add(o.l);else S.scene.remove(o.l)});
+  if(on){S.scene.add(C.phares);S.scene.add(C.phares.target)}else{S.scene.remove(C.phares);S.scene.remove(C.phares.target)}
+  C.lampesT=0;
+}
+function mdcLampesMaj(S,C,dt){
+  if(!C.lampesOn)return;
+  var L=S.lumieres||[], nuit=MDV_U.uNuit.value, fx=S.p.x, fz=S.p.z, loin=false;
+  if(S.mode==='ciel'&&S.ciel){fx=S.ciel.tx;fz=S.ciel.tz;loin=S.ciel.d>220}
+  // Les lampadaires voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
+  C.lampesT-=dt;
+  if(C.lampesT<=0){C.lampesT=.25;var best=[];
+    if(!loin)for(var i=0;i<L.length;i++){var dx=L[i].x-fx, dz=L[i].z-fz, d=dx*dx+dz*dz;if(d>4900)continue;
+      if(best.length<C.lampes.length){best.push([d,i]);best.sort(function(a,b){return a[0]-b[0]})}else if(d<best[best.length-1][0]){best[best.length-1]=[d,i];best.sort(function(a,b){return a[0]-b[0]})}}
+    C.lampesV=best.map(function(b){return b[1]})}
+  var V=C.lampesV, voulu={}, pris={};V.forEach(function(i){voulu[i]=1});
+  C.lampes.forEach(function(o){if(o.i>=0&&voulu[o.i])pris[o.i]=1});
+  C.lampes.forEach(function(o){
+    if(o.i>=0&&voulu[o.i])o.k=Math.min(1,o.k+dt*2.2);
+    else{o.k=Math.max(0,o.k-dt*2.8);if(o.k===0){o.i=-1;for(var j=0;j<V.length;j++)if(!pris[V[j]]){o.i=V[j];pris[V[j]]=1;var q=L[o.i];o.l.position.set(q.x,q.y-.3,q.z);break}}}
+    o.l.intensity=o.i>=0?o.k*o.k*2.6*nuit:0;
+  });
+  // Les phares de ton véhicule.
+  var Vh=S.vh&&S.vh.moi, ph=C.phares;
+  if(Vh&&typeof MDVH!=='undefined'&&MDVH&&MDVH[Vh.id]){
+    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.L*.5-.1, haut=M.cat==='moto'?.95:.72;
+    ph.position.set(Vh.x+hx*av,Vh.y+haut,Vh.z+hz*av);ph.target.position.set(Vh.x+hx*(av+24),Vh.y-.6,Vh.z+hz*(av+24));
+    ph.angle=M.cat==='moto'?.42:.52;ph.intensity=9*nuit;
+  }else ph.intensity=0;
 }
 /* La météo de Paris (une fois à l'ouverture, puis toutes les 15 min). */
 function mdcMeteoCharger(S){
@@ -209,6 +260,7 @@ function mdCielMaj(S,dt,cam){
   if(E.orage>.5&&!mdCalme()){C.prochainEclair-=dt;if(C.prochainEclair<0){C.prochainEclair=6+Math.random()*19;mdcFoudre(S,cam)}}
   C.foudre.material.opacity=Math.min(1,C.eclair*1.5);C.nuagesU.uEclair.value=C.eclair*.9;
   C.maj-=dt;if(C.maj<=0)mdcCalculer(S,dt,false);
+  mdcLampesMaj(S,C,dt);
   if(C.eclair>0){C.hemi.intensity=C.hemiBase+C.eclair*1.2}
 }
 function mdcFoudre(S,cam){
@@ -227,21 +279,30 @@ function mdcCalculer(S,dt,force){
   u.sunPosition.value.copy(C.soleil);
   u.turbidity.value=2.4+E.brume*7+E.couv*3;u.rayleigh.value=Math.max(.25,1.25-E.couv*.7);u.mieCoefficient.value=.003+E.brume*.012;u.mieDirectionalG.value=.86-E.couv*.1;
   // Le soleil, ou la lune la nuit.
-  var dl=S.dl, nuit=1-jour, lumLune=lu.alt>0?(.25+.75*lu.eclairee):0;
+  // La nuit (choix de l'utilisateur : « on voit pas bien ») : une nuit de jeu, lisible — la lune quand elle est levée
+  // (de .14 en mince croissant à .52 pleine), sinon la clarté du ciel nocturne (étoiles et lueur de la ville, venue de
+  // haut, .13) ; une ambiance bleutée, le sol des rues qui renvoie une lumière chaude. Rien ne saute : la lune prend
+  // le relais en montant, la nuit s'installe pendant le crépuscule.
+  var dl=S.dl, nuit=1-jour, kNuit=mdLiss(-.04,-.14,h);
   var voile=1-.82*Math.pow(E.couv,1.6), brume=1-.6*E.brume;
-  if(h>-.06){
+  if(h>-.04){
     var chaud=mdLiss(.0,.4,h);dl.color.setRGB(1,.62+.36*chaud,.38+.55*chaud);
     dl.intensity=3.1*mdLiss(-.04,.12,h)*voile*brume;C.lumiere=C.soleil;
   }else{
-    dl.color.setRGB(.62,.72,1);dl.intensity=.42*lumLune*(1-.75*E.couv);C.lumiere=C.lune;
+    var kL=lu.alt>0?mdLiss(0,.3,Math.sin(lu.alt)):0, iL=.14+.38*lu.eclairee;
+    C.nuitDir.copy(C.cielHaut).lerp(C.lune,kL).normalize();
+    dl.color.setRGB(.6,.7,1);dl.intensity=kNuit*(.13+(iL-.13)*kL)*(1-.65*E.couv)*brume;C.lumiere=C.nuitDir;
   }
-  C.hemiBase=.025+.06*jour*(1+E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.6+.2*jour,.68+.18*jour,.85);
+  C.hemiBase=.025+.06*jour*(1+E.couv)+kNuit*(.12+.07*E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.5+.3*jour,.6+.26*jour,.95-.1*jour);
   // Le brouillard : la couleur de l'horizon (bleu pâle, doré au couchant, gris sous les nuages, nuit bleue).
-  var fc=new T.Color(), ciel=new T.Color(.55,.67,.8), couch=new T.Color(.9,.58,.4), gris=new T.Color(.58,.6,.63), nuitC=new T.Color(.012,.016,.028);
-  fc.copy(ciel).lerp(couch,crep*.75).lerp(gris,E.couv*.75).multiplyScalar(.25+.75*jour).lerp(nuitC,mdLiss(.02,-.14,h));
+  var fc=new T.Color(), ciel=new T.Color(.55,.67,.8), couch=new T.Color(.9,.58,.4), gris=new T.Color(.58,.6,.63);
+  // La lueur de la ville : l'horizon (chaud, mauve) et le zénith (bleu nuit), plus clairs sous les nuages.
+  var lueur=1+.7*E.couv, nuitH=C.nuitH.setRGB(.052,.042,.046).multiplyScalar(lueur), nuitZ=C.nuitZ.setRGB(.010,.015,.032).multiplyScalar(1+.5*E.couv);
+  fc.copy(ciel).lerp(couch,crep*.75).lerp(gris,E.couv*.75).multiplyScalar(.25+.75*jour).lerp(nuitH,mdLiss(.02,-.14,h));
   if(E.brume>.8)fc.lerp(new T.Color(.62,.64,.66).multiplyScalar(.2+.8*jour),.6);
   S.scene.fog.color.copy(fc);S.scene.fog.density=.00016+E.brume*.0016+E.couv*.0001+E.pluie*.0006+E.neige*.0012+(E.brume>.9?.005:0);
-  C.hemi.groundColor.copy(fc).multiplyScalar(.6);
+  C.hemi.groundColor.copy(fc).multiplyScalar(.6).lerp(C.solNuit,kNuit*.85);
+  C.cielU.uCielNH.value.copy(nuitH).multiplyScalar(kNuit);C.cielU.uCielNZ.value.copy(nuitZ).multiplyScalar(kNuit);
   // L'exposition : on voit encore la nuit (la lune, les lampadaires).
   S.renderer.toneMappingExposure=.62+.9*mdLiss(.12,-.2,h)+.15*E.couv;
   // Les étoiles et la lune, la nuit (moins sous les nuages).
@@ -251,21 +312,24 @@ function mdcCalculer(S,dt,force){
   // Les nuages, éclairés par le soleil (doré au couchant), gris la nuit.
   var nl=new T.Color(1,.97,.93).multiplyScalar(.9*jour+.04).lerp(new T.Color(1,.62,.45),crep*.6);
   C.nuagesU.uLum.value.copy(nl).multiplyScalar(1-.45*E.couv);C.nuagesU.uOmb.value.copy(nl).multiplyScalar(.52-.12*E.couv).lerp(new T.Color(.15,.17,.2),.25);
+  if(kNuit>0){C.nuagesU.uLum.value.add(C.tmpC.setRGB(.085,.068,.064).multiplyScalar(kNuit*(.6+.6*E.couv)));C.nuagesU.uOmb.value.add(C.tmpC.multiplyScalar(.75))}
   C.nuagesU.uSol.value.copy(C.lumiere);
   C.pluieU.uLum.value.setRGB(.55+.35*jour,.6+.32*jour,.68+.25*jour);C.neigeU.uLum.value.setRGB(.6+.4*jour,.62+.38*jour,.7+.3*jour);
   // La ville s'allume : la nuit (et un peu sous un ciel d'orage), une part des fenêtres selon l'heure de Paris.
   var hp=mdcHeureParis(date), lumP=hp>=18&&hp<23?.62:hp>=23||hp<1?.42:hp<5?.13:hp<7.5?.34:.28;
   MDV_U.uNuit.value=Math.min(1,mdLiss(.12,-.1,h)+E.couv*.18*jour+E.orage*.25);MDV_U.uLumP.value=lumP;
-  if(C.halosM)C.halosM.opacity=MDV_U.uNuit.value*.9;if(C.pointsU)C.pointsU.uOp.value=MDV_U.uNuit.value;
+  if(C.halosM)C.halosM.opacity=MDV_U.uNuit.value*.42;if(C.pointsU)C.pointsU.uOp.value=MDV_U.uNuit.value;
+  mdcLampesAllumer(S,C,C.lampesOn?MDV_U.uNuit.value>.2:MDV_U.uNuit.value>.35);
   if(S.foret&&S.foret.bb)S.foret.bb.mat.uniforms.uLum.value.setRGB(.25+.9*jour*voile,.27+.88*jour*voile,.3+.85*jour*voile);
   // Le reflet du ciel.
   if(force||Math.abs(so.alt-C.envAlt)>.018||Math.abs(E.couv-C.envCouv)>.06){
     C.envAlt=so.alt;C.envCouv=E.couv;
     // Le voile des nuages : un ciel couvert est gris et presque aussi lumineux qu'un ciel bleu (c'est le soleil qui manque).
-    var eu=C.envU;eu.uVoile.value=Math.min(.94,E.couv*.97);eu.uVoileC.value.copy(gris).multiplyScalar((.42*jour+.006)*(1-.35*E.orage));
+    var eu=C.envU;eu.uVoile.value=Math.min(.94,E.couv*.97);eu.uVoileC.value.copy(gris).multiplyScalar((.42*jour+.006)*(1-.35*E.orage)).lerp(nuitH,kNuit*.8);
+    eu.uNuitH.value.copy(nuitH).multiplyScalar(kNuit*1.25);eu.uNuitZ.value.copy(nuitZ).multiplyScalar(kNuit*1.25);
     // Le sol renvoie environ 12 % de ce qu'il reçoit (le soleil et le ciel) : c'est lui qui éclaire le dessous des choses.
-    var recu=dl.intensity*Math.max(0,Math.sin(C.lumiere===C.soleil?so.alt:lu.alt))+.3*jour*(1-.3*E.couv)+.004;
-    eu.uBasC.value.setRGB(.125*recu,.12*recu,.11*recu);
+    var recu=dl.intensity*Math.max(0,C.lumiere.y)+.3*jour*(1-.3*E.couv)+.004;
+    eu.uBasC.value.setRGB(.125*recu,.12*recu,.11*recu).add(C.tmpC.copy(C.solNuit).multiplyScalar(.05*kNuit));
     var rt=C.pm.fromScene(C.envSc,.02,.1,2000), ancien=S.envRT;
     S.envRT=rt;var vieux=S.env;S.env=rt.texture;
     if(vieux&&vieux!==S.env)S.scene.traverse(function(o){var ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(function(m){if(m.envMap===vieux)m.envMap=S.env})});

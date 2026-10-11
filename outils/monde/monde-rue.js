@@ -189,7 +189,8 @@ function mdPonts(S,Gc,Gt,I){
       mdPoteau(piles,xm+lx*6.4,ym+hp*.62,zm+lz*6.4,xm-lx*6.4,ym+hp*.62,zm-lz*6.4,.55,.55);
       // Les piles, tous les 30 m, jusqu'au fond.
       for(var s3=26;s3<P.L-20;s3+=30){if(Math.abs(s3-sm)<12)continue;var y3=mdTablier(W,P,s3), x3=P.x0+P.ux*s3, z3=P.z0+P.uz*s3, fond=Math.min(-1,mdHaut(W,x3,z3));
-        [-1,1].forEach(function(sg){mdPoteau(piles,x3+lx*sg*3.2,fond,z3+lz*sg*3.2,x3+lx*sg*3.2,y3-1.3,z3+lz*sg*3.2,1.1,1.1)})}
+        // (des obstacles pour qui nage dessous : du fond jusqu'au tablier, qu'on enjambe en marchant dessus)
+        [-1,1].forEach(function(sg){mdPoteau(piles,x3+lx*sg*3.2,fond,z3+lz*sg*3.2,x3+lx*sg*3.2,y3-1.3,z3+lz*sg*3.2,1.1,1.1);S.cols.push({x:x3+lx*sg*3.2,z:z3+lz*sg*3.2,r:1.2,y0:fond,h:y3-1.3-fond})})}
       S.cols.push({x:xm+lx*6.6,z:zm+lz*6.6,r:1.1,h:40},{x:xm-lx*6.6,z:zm-lz*6.6,r:1.1,h:40});
     }else{
       // Passerelle ou ponton : un platelage de bois, des garde-corps d'acier (le ponton n'en a pas).
@@ -200,7 +201,7 @@ function mdPonts(S,Gc,Gt,I){
       for(var k4=0;k4<pts.length;k4+=2){var q4=pts[k4];
         if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,'#c_metal',mdvMatM(q4.x+lx*sg*(hw-.05),q4.y+.52,q4.z+lz*sg*(hw-.05),0,.05,1.05,.05,m4))});
         var fd=Math.min(-.5,mdHaut(W,q4.x,q4.z));
-        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,'#c_bois',mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.25,q4.y-fd,.25,m4))});
+        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,'#c_bois',mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.25,q4.y-fd,.25,m4));S.cols.push({x:q4.x+lx*sg*(hw-.2),z:q4.z+lz*sg*(hw-.2),r:.3,y0:fd,h:q4.y-.3-fd})});
       }
     }
   });

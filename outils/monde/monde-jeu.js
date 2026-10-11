@@ -228,7 +228,7 @@ function mdFlotte(S){
     [-1,1].forEach(function(sg,k){if(i===2&&k===1)return;
       var ty=(i+k)%2?'Voilier_amarre':'Yacht', L0=18+((i+k)%3)*5, d=dim(ty,L0), y=mdBateau(flotte,ty,L0,false), r=p.r+(k?33-d.L/2:2.5+d.L/2), lat=1.5+.8+d.l/2;
       y.position.set(ox*r+px*sg*lat,0,oz*r+pz*sg*lat);y.rotation.y=Math.atan2(ox,oz)+(sg>0?Math.PI:0);
-      S.navires.push({n:y,quai:true,ph:i*1.7+k})});
+      S.navires.push({n:y,quai:true,ph:i*1.7+k,L0:L0,amarre:{x:y.position.x,z:y.position.z,ry:y.rotation.y}})});
   });
   // Au large : un superyacht par payout (9 au plus), puis des yachts et des voiliers sous voiles ; chacun décrit sa
   // boucle dans la baie entre deux ponts (une baie par bateau), assez large pour sa longueur.
@@ -237,7 +237,7 @@ function mdFlotte(S){
     var or=k<nP, ty=or?'Superyacht':((k-nP)%2?'Voilier':'Yacht'), L0=or?36:22+(k%3)*5, d=dim(ty,L0), voile=ty==='Voilier'&&!!MDB;
     var sect=(k*5+2)%N, a=U.radiales[sect]+dA/2, rc=(MD_HUB_R+MD_ANNEAU-MD_ILE_R)/2+((k*37)%30)-15, lib=rc*Math.sin(dA/2)-d.L*.45-8;
     var n2=mdBateau(flotte,ty,L0,or);
-    S.navires.push({n:n2,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
+    S.navires.push({n:n2,L0:L0,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
   }
   if(MDB)mdFlotteInstances(S,flotte);
 }
@@ -294,12 +294,14 @@ function mdInterfaceHTML(S){
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant ou la barre, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
       // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
         +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
         +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
-        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. Météo : MET Norway (CC BY 4.0).</p></div>'
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. '
+        +'Voitures : douze modèles de <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a> ; motos : Julio Cesar, Hurricane et dgeraci (Sketchfab, CC BY 4.0, modifiés : '
+        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';
@@ -380,7 +382,7 @@ function mdBrancher(S){
   on(cv,'pointermove',function(e){
     if(!tire||tire.id!==e.pointerId)return;
     var dx=e.clientX-tire.x, dy=e.clientY-tire.y;tire.x=e.clientX;tire.y=e.clientY;tire.bouge+=Math.abs(dx)+Math.abs(dy);
-    if(S.mode==='marche'){S.camYaw-=dx*.006;S.camPitch=Math.max(-.25,Math.min(1.25,S.camPitch+dy*.005))}
+    if(S.mode==='marche'){S.camYaw-=dx*.006;S.camPitch=Math.max(-.25,Math.min(1.25,S.camPitch+dy*.005));S.camLache=0}
     else if(tire.b===2||e.shiftKey){var c=Math.cos(S.ciel.yaw), s=Math.sin(S.ciel.yaw), k=S.ciel.d/700;S.ciel.tx-=(dx*c+dy*s)*k;S.ciel.tz-=(-dx*s+dy*c)*k;S.vol=null}
     else{S.ciel.yaw-=dx*.005;S.ciel.pitch=Math.max(.25,Math.min(1.45,S.ciel.pitch+dy*.004));S.vol=null}
   });
@@ -410,13 +412,13 @@ function mdMode(m){
   var S=MD;if(!S)return;
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
-  S.proche=null;S.vhProche=null;mdInvite(S,null);
-  // En vue du ciel, ton véhicule s'arrête où il est (tu le retrouves en redescendant).
-  if(S.vh&&S.vh.moi)S.vh.moi.v=0;
+  S.proche=null;S.vhProche=null;S.batProche=null;mdInvite(S,null);
+  // En vue du ciel, ton véhicule (ou ton bateau) s'arrête où il est (tu le retrouves en redescendant).
+  if(S.vh&&S.vh.moi)S.vh.moi.v=0;if(S.barre){S.barre.v=0;S.barre.w=0;S.barre.vl=0}
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
 }
-function mdGeste(g){var S=MD;if(!S||(S.vh&&S.vh.moi))return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
+function mdGeste(g){var S=MD;if(!S||(S.vh&&S.vh.moi)||S.barre||S.p.nage)return;S.geste=g;S.gesteT=S.t+(g==='danse'?6:2.4);if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
 /* En vue du ciel : un clic sur une île y vole. */
 function mdClicCiel(S,cx,cy){
   var T=THREE, r=S.renderer.domElement.getBoundingClientRect(), v=new T.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
@@ -445,13 +447,15 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
-  // Au volant : le véhicule reste garé là où il est, on part à pied.
+  // Au volant : le véhicule reste garé là où il est, on part à pied (à la barre : le bateau reste où il est).
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);
+  if(S.barre)mdBarreQuitter(S,true);
+  S.p.nage=false;S.p.mouille=false;
   // Jamais dans un mur : on se pousse hors des obstacles avant d'apparaître.
   var Q={x:x,z:z};for(var it=0;it<6;it++)mdObstacles(S,Q.x,Q.z).forEach(function(o){mdRepousse(o,Q,.5)});x=Q.x;z=Q.z;
   S.p.x=x;S.p.z=z;S.p.y=mdSolMarche(S.W,x,z).y;S.p.vy=0;S.p.ry=ry;S.camYaw=ry+Math.PI;S.camP.set(0,0,0);S.teleT=S.t}
 function mdInvite(S,html){var i=document.getElementById('md-invite');if(!i)return;if(!html){i.classList.remove('on');return}i.innerHTML=html;i.classList.add('on');i.classList.remove('info')}
-function mdInteragir(){var S=MD;if(!S)return;if(S.vh&&S.vh.moi){mdvhSortir(S);return}if(S.vhProche){mdvhMonter(S,S.vhProche);return}if(S.proche)mdOuvrirCompte(S.proche)}
+function mdInteragir(){var S=MD;if(!S)return;if(S.vh&&S.vh.moi){mdvhSortir(S);return}if(S.barre){mdBarreQuitter(S);return}if(S.vhProche){mdvhMonter(S,S.vhProche);return}if(S.batProche){mdBarrePrendre(S,S.batProche);return}if(S.proche)mdOuvrirCompte(S.proche)}
 function mdOuvrirCompte(b){
   var c=b.c, ph=c.live?'live':c.phase;
   mdFermer();
@@ -465,6 +469,7 @@ function mdFrame(S,dt){
   var calme=mdCalme();
   S.navires.forEach(function(N){
     var n=N.n;
+    if(N.pilote||N.libre||N.distant)return;
     if(N.quai){n.rotation.z=Math.sin(t*.9+N.ph)*.012;n.rotation.x=Math.sin(t*.7+N.ph)*.008;n.position.y=Math.sin(t*1.1+N.ph)*.06;return}
     N.ph+=N.v*dt*(calme?0:1);
     var ca=Math.cos(N.a), sa=Math.sin(N.a), u=Math.cos(N.ph)*N.ra, v=Math.sin(N.ph)*N.rb;
@@ -474,14 +479,16 @@ function mdFrame(S,dt){
     // Un voilier gîte sous le vent ; un yacht roule à peine.
     n.rotation.z=N.voile?(N.gite+.035*Math.sin(t*.4+N.rc))*Math.sign(N.v):Math.sin(t*.8+N.rc)*.02+.03*Math.sign(N.v);n.rotation.x=Math.sin(t*1.05+N.rc)*.012-.012;
   });
-  mdFlotteSync(S);
-  var auVolant=!!(S.vh&&S.vh.moi);
-  if(S.mode==='marche'){if(auVolant)mdConduire(S,dt);else mdMarche(S,dt)}
+  mdBateauxLibres(S,dt);
+  var auVolant=!!(S.vh&&S.vh.moi), aLaBarre=!!S.barre;
+  if(S.mode==='marche'){if(auVolant)mdConduire(S,dt);else if(aLaBarre)mdPiloter(S,dt);else mdMarche(S,dt)}
   else mdCielFrame(S,dt);
-  // Le personnage et son geste.
+  mdFlotteSync(S);
+  mdRondsMaj(S,dt);
+  // Le personnage et son geste (au volant assis, à la barre debout, dans l'eau il nage).
   if(S.geste&&t>S.gesteT)S.geste=null;
-  S.moi.position.set(P.x,P.y,P.z);if(!auVolant)S.moi.rotation.y=P.ry;
-  mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?'conduite':S.geste,t);
+  S.moi.position.set(P.x,P.y,P.z);if(!auVolant&&!aLaBarre)S.moi.rotation.y=P.ry;
+  mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?mdvhGeste(S.vh.moi.id):aLaBarre?'barre':P.nage?mdNageCode(S):S.geste,t);
   S.moi.visible=!(S.mode==='ciel'&&S.ciel.d>500);
   // Le ciel, l'heure, la pluie ; la mer suit le vent.
   var cp=S.cam.position;
@@ -511,8 +518,10 @@ function mdMarche(S,dt){
   var ax=(K.d?1:0)-(K.g?1:0), az=(K.av?1:0)-(K.ar?1:0);
   if(j){ax=j.x;az=-j.y}
   var l=Math.hypot(ax,az);
-  // Au pas de course par défaut, au sprint avec Maj (ou le pouce au bord du pad) ; un pouce léger fait marcher.
-  var vmax=K.run||(j&&Math.hypot(j.x,j.y)>.92)?7.6:4.8;
+  // Au pas de course par défaut, au sprint avec Maj (ou le pouce au bord du pad) ; un pouce léger fait marcher. À la
+  // nage, 2 m/s (3,2 avec Maj) ; dans l'eau jusqu'à la taille, on avance moins vite.
+  var vite=K.run||(j&&Math.hypot(j.x,j.y)>.92), dansEau=!!(P.nage||P.mouille);
+  var vmax=P.nage?(vite?3.2:2):(vite?7.6:4.8)*(P.mouille?.55:1);
   var cible=0;
   if(l>.05){
     ax/=Math.max(1,l);az/=Math.max(1,l);
@@ -526,7 +535,11 @@ function mdMarche(S,dt){
   if(P.v>.02&&S.dir){
     var pasL=P.v*dt, nx=P.x+S.dir.x*pasL, nz=P.z+S.dir.z*pasL;
     var ok=function(x,z){
-      var s=mdSolMarche(W,x,z);if(!s.ok)return false;
+      var s=mdSolPied(S,x,z,P.y,dansEau);if(!s.ok)return false;
+      // L'eau : d'un ponton, d'un quai, d'une plage on y entre ; d'un pont, pas par-dessus le garde-corps.
+      if(s.eau)return !(P.pont&&P.pont.type!=='ponton'&&!P.nage);
+      // On sort de l'eau sur une plage ou un ponton ; un quai trop haut ne se grimpe pas.
+      if(P.nage)return s.y<1.35;
       if(P.sol&&s.y-P.y>.55)return false;
       return true;
     };
@@ -534,24 +547,46 @@ function mdMarche(S,dt){
     if(!ok(nx,nz)){if(ok(nx,P.z))nz=P.z;else if(ok(P.x,nz))nx=P.x;else{nx=P.x;nz=P.z;P.v*=.3}}
     var obs=mdObstacles(S,nx,nz), Q={x:nx,z:nz};
     for(var it=0;it<2;it++)for(var i=0;i<obs.length;i++){var o=obs[i];if(P.y>mdHautObs(S,o)-.2)continue;mdRepousse(o,Q,.35)}
+    if(dansEau)mdBateauxRepousse(S,Q,.45);
     nx=Q.x;nz=Q.z;
-    if(mdSolMarche(W,nx,nz).ok){P.x=nx;P.z=nz}
+    if(mdSolPied(S,nx,nz,P.y,dansEau).ok){P.x=nx;P.z=nz}
   }
-  // La gravité, le saut.
-  var sol=mdSolMarche(W,P.x,P.z).y;
-  if(K.saut&&P.sol){P.vy=5.2;P.sol=false}
-  P.vy-=16*dt;P.y+=P.vy*dt;
-  if(P.y<=sol){P.y=sol;P.vy=0;P.sol=true}else if(P.y-sol>.08)P.sol=false;
+  // Le sol, la mer, la gravité, le saut.
+  var sp=mdSolPied(S,P.x,P.z,P.y,dansEau);if(!sp.ok)sp={y:P.y,ok:true};
+  P.pont=sp.pont?sp.P:null;
+  var profond=!!(sp.eau&&sp.nage);
+  if(profond&&P.nage){
+    // On nage : en surface, sans gravité ; des ronds autour de soi quand on avance.
+    P.y+=((P.v>.4?MD_NAGE_Y:MD_NAGE_Y_PLACE)+Math.sin(S.t*1.7)*.045-P.y)*Math.min(1,dt*3);P.sol=true;P.vy=0;
+    if(P.v>.3){S.rondT=(S.rondT||0)-dt;if(S.rondT<=0){S.rondT=.6+Math.random()*.35;mdEclabousser(S,P.x-Math.sin(P.ry)*.6,P.z-Math.cos(P.ry)*.6,.5)}}
+  }else{
+    // On reprend pied (la plage) ou l'on remonte (un ponton) ; sinon on marche, on saute, on tombe.
+    if(P.nage){P.nage=false;P.vy=0;P.y=Math.max(P.y,sp.y)}
+    var sol=sp.y;
+    if(K.saut&&P.sol){P.vy=5.2;P.sol=false}
+    P.vy-=16*dt;P.y+=P.vy*dt;
+    var vy0=P.vy;
+    if(P.y<=sol){P.y=sol;P.vy=0;P.sol=true}else if(P.y-sol>.08)P.sol=false;
+    // Dans l'eau profonde (on y est tombé, ou l'on n'a plus pied) : on nage, avec une éclaboussure.
+    if(profond&&P.y<=MD_NAGE_Y+.3){P.nage=true;P.sol=true;P.vy=0;mdEclabousser(S,P.x,P.z,vy0<-3?Math.min(2.4,-vy0*.2):.8)}
+  }
+  P.mouille=!!sp.eau&&!P.nage;
+  if(P.nage!==!!S.nageVu){S.nageVu=P.nage;if(typeof mdReseauPousser==='function')mdReseauPousser(S,true)}
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
-  mdCamSuivre(S,dt,P.x,P.y+1.55,P.z,S.camDist,S.camPitch);
+  mdCamSuivre(S,dt,P.x,P.y+(P.nage?1.25:1.55),P.z,S.camDist,S.camPitch);
   // Où es-tu ? Et quel bâtiment est devant toi ?
   var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
   // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
-  var gv=MDVH&&S.garees?mdvhProche(S):null;
+  var gv=MDVH&&S.garees&&!dansEau?mdvhProche(S):null;
   if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
   if(gv)return;
+  // Un bateau à quai (ou laissé au large) juste à côté : on peut prendre la barre.
+  var bp=mdBateauProche(S);
+  if(bp!==S.batProche){S.batProche=bp;S.proche=bp?null:undefined;if(bp)mdBateauInvite(S,bp);else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
+  if(bp)return;
+  if(dansEau){if(S.proche){S.proche=null;mdInvite(S,null)}return}
   var proche=null, dmin=11;
   S.batis.forEach(function(b){var d=Math.hypot(b.x-P.x,b.z-P.z);if(d<dmin){dmin=d;proche=b}});
   if(proche!==S.proche){S.proche=proche;
