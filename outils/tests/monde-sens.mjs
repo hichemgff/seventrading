@@ -30,9 +30,11 @@ ok(E.port===12&&E.tot===12&&E.med===12,'chaque île a son portique, son totem da
 ok(E.mos>=10&&E.ban>200,'les mosaïques des places ('+E.mos+') et les bannières aux lampadaires ('+E.ban+')');
 ok(E.piliers,'les piliers des portiques sont posés sur les trottoirs');
 ok(E.labs===12,'les étiquettes des îles portent le logo de leur firme ('+E.labs+')');
-// Rien ne flotte : chaque arbre, chaque rocher repose sur le point le plus bas de son emprise.
-const pose=await p.evaluate(()=>{let pire=0,n=0;(MD.arbres||[]).forEach(a=>{if(a.ville||a.deco)return;n++;const r=.36*a.s;let m=1e9;for(let k=0;k<6;k++){const t=k/6*Math.PI*2;m=Math.min(m,mdHaut(MD.W,a.x+Math.cos(t)*r,a.z+Math.sin(t)*r))}m=Math.min(m,mdHaut(MD.W,a.x,a.z));pire=Math.max(pire,a.y-m)});return {pire,n}});
-ok(pose.n>1000&&pose.pire<=.001,'aucun arbre ne flotte au-dessus du sol ('+pose.n+' arbres, écart max '+pose.pire.toFixed(3)+' m)');
+// Rien ne flotte : chaque arbre repose sur le point le plus bas de son emprise (le sol où l'on marche : un arbre de square
+// est sur la pelouse de sa parcelle, à hauteur du trottoir).
+const pose=await p.evaluate(()=>{let pire=0,n=0,qui='';(MD.arbres||[]).forEach(a=>{if(a.deco)return;n++;const r=.36*a.s;let m=mdSolMarche(MD.W,a.x,a.z).y;
+  for(let k=0;k<6;k++){const t=k/6*Math.PI*2;m=Math.min(m,mdSolMarche(MD.W,a.x+Math.cos(t)*r,a.z+Math.sin(t)*r).y)}if(a.y-m>pire){pire=a.y-m;qui=(a.ville?'ville ':'')+a.t}});return {pire,n,qui}});
+ok(pose.n>1000&&pose.pire<=.001,'aucun arbre ne flotte au-dessus du sol ('+pose.n+' arbres, écart max '+pose.pire.toFixed(3)+' m'+(pose.qui?' · '+pose.qui:'')+')');
 
 // ── Le guide d'arrivée (la première fois) ──
 const g0=await p.evaluate(()=>({on:!!document.querySelector('#md-guide.on'),n:MD.guide&&MD.guide.E.length,mode:MD.mode}));

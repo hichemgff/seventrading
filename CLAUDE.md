@@ -1064,7 +1064,7 @@ match /defis/{uid} {
 ```
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein ; le suivi des missions, les bandeaux, le
   panneau « Ton empire », le guide, le chrono). Tests : `monde.mjs` et `monde-sens.mjs` (et 390 844) ; captures de travail :
-  `monde-vues.mjs [960 600] [base|port|auto|siege|galerie|pnj|lod|mer|nuit|nuit2|pluie|sol|enseignes|tout]` (plusieurs à la suite :
+  `monde-vues.mjs [960 600] [base|port|auto|siege|galerie|pnj|lod|mer|nuit|nuit2|pluie|sol|enseignes|sens|tout]` (plusieurs à la suite :
   « sol,enseignes » ; `MV_OUT` = dossier des images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en
   ~90 s, puis une minute par vue).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
