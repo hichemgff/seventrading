@@ -2,7 +2,7 @@
 
 Application web de suivi pour traders de **prop firms** (futures) : challenges,
 comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
-macroéconomie, et une **Communauté** façon Strava × Instagram.
+le Mode Trading (salle de séance), et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
 En-tête : titre « Minotor Trading — Le cockpit des traders de prop firms », meta description, canonical, Open
@@ -74,6 +74,10 @@ des cicatrices (et l'autopsie) de Statistiques.
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel`, bouton `.phase-rit` à côté de la
   bascule de phase, palette) s'appelle **« Équation du risque »** (choix de l'utilisateur) : refait en tableau de bord, voir « L'équation du risque » plus bas.
+  La rubrique **« Marchés »** du menu n'a plus que **« Mode Trading »** (`data-view="trading"`, `closeSidebar();mtOuvrir()`,
+  icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide), **à la place de « Macroéconomie »** (choix de
+  l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ; `MACRO_CAL` / `macroDe` servent
+  toujours au calendrier, à l'équation et au Mode Trading.
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
