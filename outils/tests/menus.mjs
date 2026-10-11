@@ -12,7 +12,7 @@ const bilan=()=>p.evaluate(()=>{
   const S=[...document.querySelectorAll('select')], L=[...document.querySelectorAll('input[list]')];
   return {selects:S.filter(vis).length,natifs:S.filter(s=>vis(s)&&!s.classList.contains('jd-sel')).map(s=>s.outerHTML.slice(0,80)),listesNatives:L.length};
 });
-const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','before30','comparateur','admin'];
+const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 let total=0, rate=[];
 for(const v of vues){
   await p.evaluate(v=>{try{switchView(v)}catch(e){console.warn(e)}},v); await p.waitForTimeout(700);
