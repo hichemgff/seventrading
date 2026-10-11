@@ -7,12 +7,19 @@
 var MDS_MAT=null;
 var MDS_GLSL=[
 'vec3 mdTri(sampler2D t,vec3 p,vec3 w){return mapTexelToLinear(texture2D(t,p.zy)).rgb*w.x+mapTexelToLinear(texture2D(t,p.xz)).rgb*w.y+mapTexelToLinear(texture2D(t,p.xy)).rgb*w.z;}',
-'float mdN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}'
+'float mdN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}',
+// L'anti-répétition : la même texture lue deux fois, la seconde tournée de 36°, à une autre échelle et décalée, les deux
+// mêlées par un bruit lent (m) : le motif ne revient plus en damier.
+'vec2 mdATr(vec2 uv){return vec2(uv.x*.809-uv.y*.588,uv.x*.588+uv.y*.809)*1.137+vec2(.371,.713);}',
+'vec3 mdAT(sampler2D t,vec2 uv,float m){return mix(mapTexelToLinear(texture2D(t,uv)).rgb,mapTexelToLinear(texture2D(t,mdATr(uv))).rgb,m);}',
+// (la normale lue dans la version tournée est ramenée dans le repère de la première)
+'vec3 mdATn(sampler2D t,vec2 uv,float m){vec3 a=texture2D(t,uv).xyz*2.-1.;vec3 b=texture2D(t,mdATr(uv)).xyz*2.-1.;b.xy=vec2(b.x*.809+b.y*.588,-b.x*.588+b.y*.809);return normalize(mix(a,b,m));}'
 ].join('\n');
 function mdSolMat(env){
   if(MDS_MAT)return MDS_MAT;
   var T=THREE;
-  var m=new T.MeshStandardMaterial({map:mdvTx('sol_colline.jpg',true),normalMap:mdvTx('sol_herbe_n.jpg'),roughness:.96,metalness:0,envMap:env,envMapIntensity:1});
+  // (le reflet du ciel un peu plus fort : sous les arbres, le sol ne tombe plus dans le noir)
+  var m=new T.MeshStandardMaterial({map:mdvTx('sol_colline.jpg',true),normalMap:mdvTx('sol_herbe_n.jpg'),roughness:.96,metalness:0,envMap:env,envMapIntensity:1.5});
   MDS_MAT=mdvPatch(m,'sol',function(sh){
     sh.uniforms.tPre={value:mdvTx('sol_herbe.jpg',true)};sh.uniforms.tSable={value:mdvTx('sol_sable.jpg',true)};sh.uniforms.tRoche={value:mdvTx('sol_roche.jpg',true)};
     sh.uniforms.tSableN={value:mdvTx('sol_sable_n.jpg')};sh.uniforms.tRocheN={value:mdvTx('sol_roche_n.jpg')};sh.uniforms.uNeige=MDS_U.uNeige;
@@ -21,23 +28,27 @@ function mdSolMat(env){
       .replace('void main() {',MDS_GLSL+'\nvoid main() {')
       .replace('#include <map_fragment>',[
         'vec3 P=vMdPos; float h=P.y; vec3 N=normalize(vSolN); float pente=1.-N.y;',
-        'float n1=mdN2(P.xz*.045), n2=mdN2(P.xz*.011+7.3), n3=mdN2(P.xz*.33);',
+        'float n1=mdN2(P.xz*.045), n2=mdN2(P.xz*.011+7.3), n3=mdN2(P.xz*.33), mAT=smoothstep(.3,.7,mdN2(P.xz*.019+3.7));',
         // Les poids : le sable sous 2 m (bord irrégulier), la roche sur les pentes et en hauteur, l'herbe ailleurs.
         'float wS=1.-smoothstep(1.35,2.25,h+(n1-.5)*.9);',
         'float wR=smoothstep(.2,.38,pente+(n1-.5)*.12)+smoothstep(19.,27.,h+(n2-.5)*6.)*.75; wR=clamp(wR,0.,1.)*(1.-wS*.7);',
-        'vec3 herbe=mix(mapTexelToLinear(texture2D(map,P.xz*.16)).rgb,mapTexelToLinear(texture2D(tPre,P.xz*.13)).rgb,smoothstep(.35,.75,n2+(n3-.5)*.25)*.75);',
+        'vec3 herbe=mix(mdAT(map,P.xz*.16,mAT),mdAT(tPre,P.xz*.13,1.-mAT),smoothstep(.35,.75,n2+(n3-.5)*.25)*.75);',
         'herbe*=.82+.36*n2; herbe=mix(herbe,herbe*vec3(1.05,.95,.75),smoothstep(.55,.9,n1)*.5);',
-        'vec3 sable=mapTexelToLinear(texture2D(tSable,P.xz*.19)).rgb*(.9+.2*n1);',
+        // De près, le détail fin (la même prairie lue cinq fois plus serrée) : le sol ne paraît plus flou à nos pieds.
+        'float prS=1.-smoothstep(5.,24.,length(P-cameraPosition));',
+        'herbe*=mix(1.,clamp(dot(mapTexelToLinear(texture2D(tPre,P.xz*.79+.31)).rgb,vec3(.3333))/.22,.62,1.42),prS*.5);',
+        'vec3 sable=mdAT(tSable,P.xz*.19,mAT)*(.9+.2*n1);',
+        'sable*=mix(1.,clamp(dot(mapTexelToLinear(texture2D(tSable,P.xz*.83+.57)).rgb,vec3(.3333))/.283,.7,1.3),prS*.45);',
         // Le sable mouillé, plus sombre, juste au-dessus de l'eau ; sous l'eau, il s'assombrit avec la profondeur.
         'sable*=1.-.38*smoothstep(1.,.25,h); if(h<0.)sable*=mix(1.,.45,smoothstep(0.,-9.,h));',
         'vec3 aw=abs(N);aw=pow(aw,vec3(4.));aw/=(aw.x+aw.y+aw.z);',
-        'vec3 roche=mdTri(tRoche,P*.11,aw)*(.85+.3*n2);',
+        'vec3 roche=mdTri(tRoche,P*.11,aw)*(1.+.3*n2);',
         'vec3 col=mix(mix(herbe,sable,wS),roche,wR);',
         // La neige tient sur ce qui est à plat et au-dessus de l'eau.
         'float wN=uNeige*smoothstep(.6,1.,N.y)*smoothstep(.4,1.2,h)*(.75+.25*n3); col=mix(col,vec3(.92,.94,.97),wN);',
         'diffuseColor.rgb*=col;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.95,.9,wS),.82,wR);roughnessFactor=mix(roughnessFactor,.5,wN);')
-      .replace('#include <normal_fragment_maps>','{vec2 mdUv=vMdPos.xz*.16;vec3 nH=texture2D(normalMap,mdUv).xyz*2.-1.;vec3 nS=texture2D(tSableN,vMdPos.xz*.19).xyz*2.-1.;vec3 nR=texture2D(tRocheN,vMdPos.xz*.11).xyz*2.-1.;vec3 mapN=normalize(mix(mix(nH,nS,wS),nR,wR));mapN.xy*=.9*(1.-wN*.8);normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}'
+      .replace('#include <normal_fragment_maps>','{vec3 nH=mdATn(normalMap,vMdPos.xz*.16,mAT);vec3 nS=mdATn(tSableN,vMdPos.xz*.19,mAT);vec3 nR=texture2D(tRocheN,vMdPos.xz*.11).xyz*2.-1.;vec3 mapN=normalize(mix(mix(nH,nS,wS),nR,wR));mapN.xy*=.85*(1.-wN*.8);normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}'
         +'\n{float mdUp=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float mdMo=uPluie*(.3+.7*clamp(mdUp,0.,1.))*(1.-wN);diffuseColor.rgb*=1.-.3*mdMo;roughnessFactor=mix(roughnessFactor,.25,mdMo*(.4+.6*wS));}');
   });
   return MDS_MAT;
@@ -57,7 +68,9 @@ function mdSolMesh(W,il,env){
     idx.push(a0,d,b,b,d,e)}
   var g=new T.BufferGeometry();
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx.length>65535*3?new T.Uint32BufferAttribute(idx,1):new T.Uint32BufferAttribute(idx,1));g.computeVertexNormals();
-  g.setAttribute('uv',new T.BufferAttribute(new Float32Array((n+1)*(n+1)*2),2));
+  // Les UV = la place au sol (x, z) : three.js en tire le repère des normales (à zéro, le relief des textures ne se voyait pas).
+  var uv=new Float32Array((n+1)*(n+1)*2);for(var k2=0;k2<(n+1)*(n+1);k2++){uv[k2*2]=pos[k2*3];uv[k2*2+1]=pos[k2*3+2]}
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
   var m=new T.Mesh(g,mdSolMat(env));m.receiveShadow=true;m.castShadow=false;m.name='mds-'+il.id;
   return m;
 }

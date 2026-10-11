@@ -1,8 +1,9 @@
-// Captures de travail du monde (pas un test) : node monde-vues.mjs [1440 900] [base|port|auto|mer|nuit|pluie|tout]
+// Captures de travail du monde (pas un test) : node monde-vues.mjs [1440 900] [base|port|auto|mer|nuit|pluie|sol|enseignes|tout]
+// (plusieurs à la suite : « sol,enseignes »)
 // Les images vont dans shots/vues/ (ou le dossier MV_OUT).
 import {ouvrir,empireGros,S} from './base.mjs';
 import fs from 'fs';
-const W=+(process.argv[2]||1440),H=+(process.argv[3]||900), SC=process.argv[4]||'base';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900), SC=process.argv[4]||'base', SCS=SC.split(',');
 const OUT=process.env.MV_OUT||S+'shots/vues/';fs.mkdirSync(OUT,{recursive:true});
 const {p,errs,fin}=await ouvrir(8571+W%17,W,H,false);
 await empireGros(p);
@@ -15,6 +16,7 @@ const t0=Date.now();
 await p.waitForFunction(()=>window.MD&&MD.raf,{timeout:120000}).catch(()=>{});
 console.log('construit en',(Date.now()-t0)/1000,'s');
 await p.waitForTimeout(1500);
+await p.evaluate(()=>{window.mvCam0=window.mdCamSuivre});
 {const t1=Date.now();await p.screenshot({path:OUT+'premiere-'+W+'.png',timeout:300000});console.log('première image en',(Date.now()-t1)/1000,'s');
  const n0=await p.evaluate(()=>MD.t);await p.waitForTimeout(4000);const n1=await p.evaluate(()=>MD.t);console.log('temps du jeu en 4 s :',(n1-n0).toFixed(2));}
 const vue=async(nom,f,att)=>{await p.evaluate(f);await p.waitForTimeout(att||1200);await p.screenshot({path:OUT+nom+'-'+W+'.png',timeout:180000});
@@ -153,6 +155,76 @@ if(SC==='lod'){
   },ids);
   await grab('lod-pres','mvVueL(0,22)');
   await grab('lod-loin','mvVueL(4,2*Math.atan(Math.tan(11*Math.PI/180)*36/40)*180/Math.PI)');
+}
+if(SCS.includes('sol')){
+  // Le sol partout où l'on marche : la rue, le trottoir, un carrefour, la place du Trésor, la nature, la plage, la pente,
+  // le pont, le quai, la lisière de la ville, et d'en haut. Caméra posée à la main.
+  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  await p.evaluate(()=>{window.mdCamSuivre=function(){};mdMode('marche');
+    const W0=MD.W, il=W0.iles[1], U=il.urb, y=(x,z)=>mdSolMarche(W0,x,z).y;
+    window.mvVueS=(px,py,pz,tx,ty,tz,fov)=>{const P=MD.p;P.x=px;P.z=pz;P.y=y(px,pz);MD.moi.visible=false;
+      MD.cam.fov=fov||55;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);
+      const ref={x:px,y:py,z:pz};MD.inst.maj(ref,0,true);MD.foret.maj(ref,0,true);if(MD.herbe)MD.herbe.maj(P);
+      mdFrame(MD,1/60);MD.moi.visible=false;MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);mdvhFrame(MD,0);MD.renderer.render(MD.scene,MD.cam);
+      return MD.renderer.domElement.toDataURL('image/png')};
+    // Une rue au milieu du damier (ni la place, ni le bord).
+    const R=U.rues.slice().sort((a,b)=>Math.hypot((a.x0+a.x1)/2-U.ox-U.ux*35,(a.z0+a.z1)/2-U.oz-U.uz*35)-Math.hypot((b.x0+b.x1)/2-U.ox-U.ux*35,(b.z0+b.z1)/2-U.oz-U.uz*35))[0];
+    const L=Math.hypot(R.x1-R.x0,R.z1-R.z0), ux=(R.x1-R.x0)/L, uz=(R.z1-R.z0)/L, lx=-uz, lz=ux;
+    const noeud=Object.values(U.noeuds).filter(n=>n.n>=4).sort((a,b)=>Math.hypot(a.x-U.ox,a.z-U.oz)-Math.hypot(b.x-U.ox,b.z-U.oz))[1]||Object.values(U.noeuds)[0];
+    const loin=il.vers+Math.PI, rc=mdRayonCote(il,loin);
+    let haut={h:-99};for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){const x=il.x+i*8,z=il.z+j*8,h=mdHaut(W0,x,z);if(h>haut.h)haut={x,z,h}}
+    const Pn=W0.ponts.find(p=>p.ile===il.id), q=mdArrivee(MD,il);
+    const H=W0.hub, aQ=H.urb.radiales[0]+Math.PI/W0.iles.length, rq=mdRayonCote(H,aQ)-3.2;
+    // La lisière : l'îlot le plus loin du centre de la ville, son côté vers la nature.
+    const B=U.ilots.slice().sort((a,b)=>Math.hypot(b.x-U.ox,b.z-U.oz)-Math.hypot(a.x-U.ox,a.z-U.oz))[0], bx=B.x-U.ox, bz=B.z-U.oz, bl=Math.hypot(bx,bz)||1;
+    window.mvS={R,L,ux,uz,lx,lz,noeud,il,loin,rc,haut,Pn,q,H,aQ,rq,B,bx:bx/bl,bz:bz/bl,y};
+  });
+  const v=(nom,code)=>grab(nom,`(()=>{const S=mvS,y=S.y;${code}})()`);
+  await v('sol-rue',`const x=S.R.x0+S.ux*6+S.lx*1.2, z=S.R.z0+S.uz*6+S.lz*1.2;return mvVueS(x,y(x,z)+1.7,z,x+S.ux*16,y(x,z),z+S.uz*16,55)`);
+  await v('sol-trottoir',`const m=S.L*.5, x=S.R.x0+S.ux*m+S.lx*5.4, z=S.R.z0+S.uz*m+S.lz*5.4;return mvVueS(x,y(x,z)+1.6,z,x-S.lx*2.6+S.ux*3,y(x,z)-.2,z-S.lz*2.6+S.uz*3,55)`);
+  await v('sol-carrefour',`const n=S.noeud;return mvVueS(n.x+7,y(n.x,n.z)+11,n.z+7,n.x,y(n.x,n.z),n.z,55)`);
+  await v('sol-place',`const yy=y(0,36);return mvVueS(0,yy+1.7,37,14,yy,28,55)`);
+  await v('sol-nature',`const il=S.il, c=Math.cos(S.loin), s=Math.sin(S.loin), x=il.x+c*S.rc*.62, z=il.z+s*S.rc*.62;return mvVueS(x,y(x,z)+1.7,z,il.x+c*S.rc*1.05,0,il.z+s*S.rc*1.05,55)`);
+  await v('sol-plage',`const il=S.il, a=S.loin+.25, c=Math.cos(a), s=Math.sin(a), r=mdRayonCote(il,a)-4, x=il.x+c*r, z=il.z+s*r, tx=x-s*14, tz=z+c*14;return mvVueS(x,y(x,z)+1.7,z,tx,0,tz,55)`);
+  await v('sol-pente',`const h=S.haut, il=S.il, dx=h.x-il.x, dz=h.z-il.z, d=Math.hypot(dx,dz)||1, x=h.x+dx/d*26, z=h.z+dz/d*26;return mvVueS(x,y(x,z)+1.8,z,h.x,h.h-2,h.z,55)`);
+  await v('sol-haut',`const il=S.il, c=Math.cos(S.loin), s=Math.sin(S.loin);return mvVueS(il.x+c*30,75,il.z+s*30,il.x+c*90,0,il.z+s*90,55)`);
+  await v('sol-pont',`const q=S.q, hx=Math.sin(q.ry), hz=Math.cos(q.ry), x=q.x+hx*10, z=q.z+hz*10;return mvVueS(x,y(x,z)+1.7,z,q.x-hx*8,y(q.x,q.z),q.z-hz*8,55)`);
+  await v('sol-quai',`const H=S.H, a=S.aQ, c=Math.cos(a), s=Math.sin(a), x=c*S.rq, z=s*S.rq;return mvVueS(x,y(x,z)+1.7,z,x-s*20-c*2,y(x,z),z+c*20-s*2,55)`);
+  await v('sol-lisiere',`const B=S.B, x=B.x+S.bx*30, z=B.z+S.bz*30;return mvVueS(x,y(x,z)+1.8,z,B.x,y(B.x,B.z),B.z,55)`);
+}
+if(SCS.includes('enseignes')){
+  // Les couleurs des firmes : le portique vu du pont puis de la ville, le médaillon du pylône vu de la Cité, les bannières de
+  // l'avenue, le totem de la Cité, la mosaïque de la place ; le portique la nuit ; la vue du ciel (étiquettes et mini-carte).
+  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  await p.evaluate(()=>{window.mdCamSuivre=function(){};mdMode('marche');
+    const W0=MD.W, y=(x,z)=>mdSolMarche(W0,x,z).y;
+    window.mvVueE=(px,py,pz,tx,ty,tz,fov,nuit)=>{const P=MD.p;P.x=px;P.z=pz;P.y=y(px,pz);MD.moi.visible=false;
+      MD.cam.fov=fov||55;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);
+      const ref={x:px,y:py,z:pz};MD.inst.maj(ref,0,true);MD.foret.maj(ref,0,true);if(MD.herbe)MD.herbe.maj(P);
+      for(let i=0;i<(nuit?8:1);i++){mdFrame(MD,1/60);if(nuit)mdCielMaj(MD,1/30,MD.cam.position)}
+      MD.moi.visible=false;MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);mdvhFrame(MD,0);MD.renderer.render(MD.scene,MD.cam);
+      return MD.renderer.domElement.toDataURL('image/png')};
+    const il=W0.iles[1], E=MD.enseignes, Pt=E.portiques.find(q=>q.ile===il.id), Pn=W0.ponts.find(q=>q.ile===il.id), Md=E.medaillons.find(q=>q.ile===il.id), To=E.totems.find(q=>q.ile===il.id), Mo=E.mosaiques.find(q=>q.ile===il.id);
+    window.mvE={il,Pt,Pn,Md,To,Mo,y,ux:Pn.ux,uz:Pn.uz,lx:-Pn.uz,lz:Pn.ux};
+    window.mvEInfo={portiques:E.portiques.map(q=>q.d),totems:E.totems.length,medaillons:E.medaillons.length,mosaiques:E.mosaiques.length,bannieres:E.bannieres,
+      sansTotem:W0.iles.filter(i=>!E.totems.some(t=>t.ile===i.id)).map(i=>i.id)};
+  });
+  console.log('enseignes :',JSON.stringify(await p.evaluate(()=>mvEInfo)));
+  await new Promise(r=>setTimeout(r,1500));  // (les logos se chargent, les atlas se repeignent)
+  const v=(nom,code)=>grab(nom,`(()=>{const S=mvE,y=S.y;${code}})()`);
+  await v('ens-portique',`const P=S.Pt, x=P.x-S.ux*22+S.lx*1.5, z=P.z-S.uz*22+S.lz*1.5;return mvVueE(x,y(x,z)+1.7,z,P.x,P.y+5.2,P.z,55)`);
+  await v('ens-portique-dos',`const P=S.Pt, x=P.x+S.ux*16-S.lx*2, z=P.z+S.uz*16-S.lz*2;return mvVueE(x,y(x,z)+1.7,z,P.x,P.y+5.4,P.z,55)`);
+  await v('ens-pylone',`const P=S.Pn, M=S.Md, x=P.x0-S.ux*14+S.lx*9, z=P.z0-S.uz*14+S.lz*9;return mvVueE(x,y(x,z)+1.7,z,M.x,M.y-6,M.z,50)`);
+  await v('ens-medaillon',`const M=S.Md, x=M.x-S.ux*16, z=M.z-S.uz*16;return mvVueE(x,M.y-2,z,M.x,M.y,M.z,45)`);
+  await v('ens-bannieres',`const P=S.Pt, x=P.x+S.ux*5+S.lx*3.2, z=P.z+S.uz*5+S.lz*3.2;return mvVueE(x,y(x,z)+1.7,z,x+S.ux*30+S.lx*.5,y(x,z)+2.6,z+S.uz*30+S.lz*.5,55)`);
+  await v('ens-pont',`const P=S.Pn, m=P.L*.3, x=P.x0+S.ux*m-S.lx*2.5, z=P.z0+S.uz*m-S.lz*2.5;return mvVueE(x,y(x,z)+1.7,z,x+S.ux*30+S.lx*2,y(x,z)+2.8,z+S.uz*30+S.lz*2,55)`);
+  await v('ens-totem',`const T=S.To;if(!T)return null;const a=S.il.a, x=Math.cos(a)*43-Math.sin(a)*2, z=Math.sin(a)*43+Math.cos(a)*2;return mvVueE(x,y(x,z)+1.7,z,T.x,T.y+2.2,T.z,50)`);
+  await v('ens-mosaique',`const M=S.Mo, U=S.il.urb, x=M.x+U.ux*9+U.vx*4, z=M.z+U.uz*9+U.vz*4;return mvVueE(x,y(x,z)+6,z,M.x,y(M.x,M.z),M.z,55)`);
+  await p.evaluate(()=>{MD.ciel2.prefs={heure:'paris',meteo:'clair'};window.mdcDate=()=>new Date('2026-10-10T21:30:00Z');mdcCible(MD);mdcCalculer(MD,0,true)});
+  await v('ens-nuit',`const P=S.Pt, x=P.x-S.ux*22+S.lx*1.5, z=P.z-S.uz*22+S.lz*1.5;return mvVueE(x,y(x,z)+1.7,z,P.x,P.y+5.2,P.z,55,true)`);
+  await v('ens-nuit-pylone',`const P=S.Pn, M=S.Md, x=P.x0-S.ux*14+S.lx*9, z=P.z0-S.uz*14+S.lz*9;return mvVueE(x,y(x,z)+1.7,z,M.x,M.y-6,M.z,50,true)`);
+  await p.evaluate(()=>{window.mdcDate=()=>new Date();MD.ciel2.prefs={heure:'jour',meteo:'clair'};mdcCible(MD);mdcCalculer(MD,0,true);window.mdCamSuivre=window.mvCam0});
+  await vue('ens-ciel',()=>{mdMode('ciel');MD.vol=null;MD.ciel={tx:MD.W.iles[1].x*.6,tz:MD.W.iles[1].z*.6,ty:0,d:700,yaw:.6,pitch:.8}},3000);
 }
 if(SC==='siege'){
   // Le conducteur à sa place : une voiture et une moto arrêtées sur l'avenue d'une île, vues de côté de près

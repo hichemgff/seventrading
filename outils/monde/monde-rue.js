@@ -62,35 +62,68 @@ function mdRueMats(env){
   // au centre), 3 = anneau de la cité (pointillés, passages piétons aux extrémités), 0 = carrefour (rien).
   M.chaussee=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('sol_asphalte.jpg',true),roughness:.92,metalness:0,envMap:env,envMapIntensity:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'chaussee',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aR;varying vec3 vR;varying vec2 vST;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aR;vST=uv;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;\nfloat mdRN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n'
+      // Les fissures d'un vieil enrobé : un réseau de cellules (Voronoï) aux bords rompus, par plaques.
+      +'vec2 mdVh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}\n'
+      +'float mdFis(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=g+mdVh(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return sqrt(d2)-sqrt(d1);}')
       .replace('#include <map_fragment>',[
         'vec4 mdA=mapTexelToLinear(texture2D(map,vMdPos.xz*.22));vec4 mdB=mapTexelToLinear(texture2D(map,vMdPos.zx*.031+.37));',
         'diffuseColor.rgb*=mix(mdA.rgb,mdB.rgb,.35)*1.05;',
         'float s=vST.x, t=vST.y, L=vR.x, hw=vR.y, ty=floor(vR.z+.5), mk=0.;',
         'float bout=min(s,L-s);',
+        // Un asphalte qui a vécu (de près seulement : au loin, ces détails scintilleraient) : le grain, de grandes nuances,
+        // des reprises d'enrobé plus sombres, de fines fissures qui serpentent, des taches d'huile au milieu des voies.
+        'vec2 W2=vMdPos.xz; float proche=1.-smoothstep(28.,70.,length(vMdPos-cameraPosition));',
+        'diffuseColor.rgb*=.94+.1*(mdRN(W2*2.9)-.5)*proche+.1*(mdRN(W2*.33+5.)-.5);',
+        'float cR=floor(s/7.), hR=mdH1(vec3(cR,floor(L),ty));',
+        'if(ty>.5&&hR>.74){float sR=s-cR*7., lR=1.6+hR*4.5, t0=(mdH1(vec3(cR,3.,ty))-.5)*hw;diffuseColor.rgb*=1.-.2*step(.5,sR)*step(sR,.5+lR)*step(abs(t-t0),.8+mdH1(vec3(cR,5.,1.))*1.1)*step(1.,bout);}',
+        'float fzM=smoothstep(.64,.8,mdRN(W2*.06+2.))*proche;',
+        'if(fzM>.001){float fz=mdFis(W2*1.15+(vec2(mdRN(W2*3.1),mdRN(W2*3.1+7.))-.5)*.32);diffuseColor.rgb*=1.-.38*(1.-smoothstep(.018,.055,fz))*fzM;}',
+        'diffuseColor.rgb*=1.-.22*smoothstep(.62,.82,mdRN(W2*.9))*smoothstep(.8,.2,abs(abs(t)-hw*.5))*step(.5,ty);',
+        // Le caniveau, le long de la bordure : une bande de béton clair à joints.
+        'float cani=step(.5,ty)*smoothstep(hw-.25,hw-.21,abs(t));',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.36,.35)*(.88+.24*mdA.g)*(1.-.4*step(.93,fract(s/.6))),cani);',
+        // Les plaques d'égout (une tous les 23 m, dans une voie) et les grilles d'avaloir contre la bordure (tous les 25 m).
+        'float plq=0.;',
+        'if((ty>.5&&ty<1.5)||ty>2.5){float cm=floor(s/23.), hm=mdH1(vec3(cm,floor(L),ty+4.));',
+        '  if(hm>.3){vec2 dm=vec2(s,t)-vec2(cm*23.+6.+hm*11.,(hm>.65?1.:-1.)*hw*.45);float rm=length(dm);',
+        '    plq=(1.-smoothstep(.335,.36,rm))*step(6.5,min(cm*23.+6.+hm*11.,L-cm*23.-6.-hm*11.));',
+        '    float grille=step(.5,fract((dm.x+dm.y)*6.5))*step(.5,fract((dm.x-dm.y)*6.5));',
+        '    vec3 fonte=vec3(.045,.045,.047)*(1.+1.4*grille*step(rm,.27))+vec3(.05)*smoothstep(.27,.29,rm)*(1.-smoothstep(.31,.33,rm));',
+        '    diffuseColor.rgb=mix(diffuseColor.rgb,fonte,plq);}}',
+        'if(ty>.5){float cg=floor(s/25.), hg=mdH1(vec3(cg,floor(L)+3.,ty)), sg=cg*25.+12.5;',
+        '  vec2 dg=vec2(s-sg,t-(hg>.5?1.:-1.)*(hw-.43));float av=step(abs(dg.x),.45)*step(abs(dg.y),.16)*step(5.,min(sg,L-sg));',
+        '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.03,.032)*(1.+1.5*step(.5,fract(dg.x*12.))),av);plq=max(plq,av);}',
         'if(ty>.5&&ty<1.5||ty>2.5){',
         '  mk+=step(abs(t),.07)*step(.5,fract(s/6.))*step(6.,bout);',
         '  mk+=step(1.2,bout)*step(bout,4.)*step(fract((t+hw)/1.1),.5)*step(abs(t),hw-.45);',
         '  if(ty<1.5){mk+=step(4.35,s)*step(s,4.7)*step(0.,t)*step(t,hw-.4)+step(4.35,L-s)*step(L-s,4.7)*step(t,0.)*step(-hw+.4,t);}',
         '}',
         'if(ty>1.5&&ty<2.5){mk+=step(abs(abs(t)-.12),.06);mk+=step(abs(abs(t)-hw+.35),.07)*.85;}',
-        'mk=clamp(mk,0.,1.)*(.82+.18*mdA.g);',
+        'mk=clamp(mk,0.,1.)*(.82+.18*mdA.g)*(1.-plq);',
         // Les traces de pneus, au milieu de chaque voie : un peu plus sombres et lisses.
         'float trace=smoothstep(.9,0.,abs(abs(t)-hw*.5))*step(.5,ty)*.12;',
         'diffuseColor.rgb*=1.-trace;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),mk);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,mk);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.62,mk),.55,plq);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float mdF=fract(sin(dot(floor(vMdPos.xz*.35),vec2(12.99,78.23)))*43758.5);float mdFl=smoothstep(.55,.75,sin(vMdPos.x*.21+sin(vMdPos.z*.17)*2.)*.5+.5+mdF*.2);float mdMo=uPluie*(.45+.55*mdFl);diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*mdFl);}');
   });
   // Les trottoirs : dalles de béton (tous les 3 m) ; la bordure de granit sur les côtés.
-  var dalle=function(tex,ech,coul){var u={value:parseFloat(ech)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
-    sh.uniforms.uDalleE=u;
+  // (grille : le calepinage de la texture — colonnes et rangées par carreau, à joints décalés une rangée sur deux —
+  //  pour donner à chaque dalle sa nuance ; sans grille, des nuances par taches)
+  var dalle=function(tex,ech,coul,grille){var u={value:parseFloat(ech)}, ug={value:new T.Vector2(grille?grille[0]:0,grille?grille[1]:0)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
+    sh.uniforms.uDalleE=u;sh.uniforms.uDalleG=ug;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vHaut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHaut=normal.y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;')
-      .replace('#include <map_fragment>','vec2 mdUv=vHaut>.5?vMdPos.xz*uDalleE:vec2(vMdPos.x+vMdPos.z,vMdPos.y)*.8;vec4 mdT=mapTexelToLinear(texture2D(map,mdUv));diffuseColor.rgb*=vHaut>.5?mdT.rgb:vec3(.36,.37,.38)*(.8+.4*mdT.g);')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;uniform vec2 uDalleG;')
+      .replace('#include <map_fragment>',['vec2 mdUv=vHaut>.5?vMdPos.xz*uDalleE:vec2(vMdPos.x+vMdPos.z,vMdPos.y)*.8;vec4 mdT=mapTexelToLinear(texture2D(map,mdUv));vec3 mdD=mdT.rgb;',
+        // Chaque dalle sa nuance (quelques-unes tachées), les petites taches sombres des trottoirs (de près).
+        'if(vHaut>.5){float hs;if(uDalleG.x>0.){float rg=floor(mdUv.y*uDalleG.y), cg=floor(mdUv.x*uDalleG.x-mod(rg,2.)*.5);hs=mdH1(vec3(cg,rg,7.));}else hs=mdH1(vec3(floor(vMdPos.xz*.55),3.))*.6+.4*mdH1(vec3(floor(vMdPos.xz*.21),5.));',
+        '  mdD*=(.91+.18*hs)*(1.-.16*step(.95,hs));',
+        '  vec2 fc=fract(vMdPos.xz*7.)-.5;float gm=step(.982,mdH1(vec3(floor(vMdPos.xz*7.),1.)))*(1.-smoothstep(.12,.2,length(fc)))*(1.-smoothstep(20.,40.,length(vMdPos-cameraPosition)));mdD*=1.-.4*gm;}',
+        'diffuseColor.rgb*=vHaut>.5?mdD:vec3(.36,.37,.38)*(.8+.4*mdT.g);'].join('\n'))
       .replace('#include <normal_fragment_maps>','#ifdef OBJECTSPACE_NORMALMAP\n#include <normal_fragment_maps>\n#else\n{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}\n#endif'+MDV_MOUILLE);
   })};
-  M.trottoir=dalle('sol_trottoir.jpg','.34',0xE8E4DE);M.trottoir.side=T.DoubleSide;
+  M.trottoir=dalle('sol_trottoir.jpg','.34',0xE8E4DE,[3,6]);M.trottoir.side=T.DoubleSide;
   M.place=dalle('sol_place.jpg','.24',0xF4EEE4);M.place.side=T.DoubleSide;
   M.pont=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('beton.jpg',true),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,side:T.DoubleSide}),'pont',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMdN2;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvMdN2=objectNormal;');
@@ -116,6 +149,8 @@ function mdVoirieGrille(il,Gc,Gt,Gp){
   if(A){Gc.bande([P(A.u0+h,A.v),P(A.u1,A.v)],h,2);
     [-1,1].forEach(function(sg){var o=A.v+sg*(h+MD_TROT/2);Gt.dalle(mdRect(U,(A.u0+h+A.u1)/2,o,(A.u1-A.u0-h)/2,MD_TROT/2),U.placeH-.3,yt)})}
   U.ilots.forEach(function(B){(B.place?Gp:Gt).dalle(mdRect(U,B.u,B.v,MD_ILOT/2,MD_ILOT/2),U.placeH-.3,yt)});
+  // Les trottoirs du bord de la ville (là où une rue n'a pas d'îlot d'un côté).
+  (U.bandes||[]).forEach(function(R){Gt.dalle(mdRect(U,R.cu,R.cv,R.hu,R.hv),U.placeH-.3,yt)});
 }
 /* Un rectangle du damier (centre u, v ; demi-tailles) en contour du monde, sens trigonométrique vu du dessus. */
 function mdRect(U,u,v,hu,hv){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(s){var q=mdMonde(U,u+s[0]*hu,v+s[1]*hv);return {x:q.x,z:q.z}})}
@@ -140,7 +175,8 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
   });
   // Les îlots de chaque secteur, la place, la promenade.
   var dalleSect=function(r0,r1,a,yy,surCote){
-    var d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/r1)), n=Math.max(4,Math.ceil(dA*r1/3)), ext=[], int=[];
+    // (assez de points pour suivre la côte : en quatre morceaux, la promenade laissait voir la terre le long du parapet)
+    var rn=surCote?mdRayonCote(il,a+dA/2):r1, d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/Math.max(r1,ha))), n=Math.max(4,Math.ceil(dA*rn/(surCote?1.5:3))), ext=[], int=[];
     for(var k=0;k<=n;k++){var f=k/n, ae=a+d1+(dA-2*d1)*f, ai=a+d0+(dA-2*d0)*f, re=surCote?mdRayonCote(il,ae)-.3:r1;
       ext.push({x:Math.cos(ae)*re,z:Math.sin(ae)*re});int.push({x:Math.cos(ai)*r0,z:Math.sin(ai)*r0})}
     Gt.dalleArc(ext,int,U.placeH-.3,yy);
@@ -177,7 +213,8 @@ function mdPonts(S,Gc,Gt,I){
           [-1,1].forEach(function(sg){[1.05,.55].forEach(function(hh){I.poser(g,'#c_metal',mdvMatM(mx+lx*sg*5.92,my+MD_TROT_H+hh,mz+lz*sg*5.92,ry,.06,.06,l+.02,m4).multiply(mdvRotX(-pe)))})})}
       }
       for(var s2=12;s2<P.L-8;s2+=24){var y2=mdTablier(W,P,s2), x2=P.x0+P.ux*s2, z2=P.z0+P.uz*s2;
-        [-1,1].forEach(function(sg){I.poser(g,'Lampadaire_2',mdvMatM(x2+lx*sg*5.3,y2+MD_TROT_H,z2+lz*sg*5.3,Math.atan2(P.ux,P.uz)+Math.PI/2,1.1,1.1,1.1,m4));S.lumieres.push({x:x2+lx*sg*5.3,y:y2+4.6,z:z2+lz*sg*5.3})})}
+        [-1,1].forEach(function(sg){I.poser(g,'Lampadaire_2',mdvMatM(x2+lx*sg*5.3,y2+MD_TROT_H,z2+lz*sg*5.3,Math.atan2(P.ux,P.uz)+Math.PI/2,1.1,1.1,1.1,m4));S.lumieres.push({x:x2+lx*sg*5.3,y:y2+4.6,z:z2+lz*sg*5.3});
+          (S.lampesBan=S.lampesBan||[]).push({x:x2+lx*sg*5.3,z:z2+lz*sg*5.3,y:y2+MD_TROT_H,tx:-lx*sg,tz:-lz*sg,ux:P.ux,uz:P.uz,ile:P.ile,pont:true})})}
       // Le pylône au milieu : deux fûts en A au-dessus des trottoirs, une traverse ; les haubans en éventail.
       var sm=P.L/2, ym=mdTablier(W,P,sm), xm=P.x0+P.ux*sm, zm=P.z0+P.uz*sm, hp=34;
       [-1,1].forEach(function(sg){var bx=xm+lx*sg*6.6, bz=zm+lz*sg*6.6, tx=xm+lx*sg*1.2, tz=zm+lz*sg*1.2;
@@ -261,6 +298,8 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
     var off=h+.55, nl=o.sansLampe?0:Math.max(1,Math.round(L/(o.pasLampe||18)));
     for(var k=0;k<nl;k++){var s=(k+(sg>0?.25:.75))/nl*L, x=a.x+ux*s+lx*sg*off, z=a.z+uz*s+lz*sg*off;
       I.poser(g,o.lampe||'Lampadaire_1',mdvMatM(x,yT,z,ry+(sg>0?-Math.PI/2:Math.PI/2),1.08,1.08,1.08,m4));S.lumieres.push({x:x,y:yT+4.25,z:z});
+      // (une avenue qui mène à une firme porte ses bannières : monde-enseignes.js)
+      if(o.ban)(S.lampesBan=S.lampesBan||[]).push({x:x,z:z,y:yT,tx:-lx*sg,tz:-lz*sg,ux:ux,uz:uz,ile:o.ban});
       S.cols.push({x:x,z:z,r:.22,h:4.4})}
     if(o.arbres){var na=Math.floor(L/8.5);
       for(var k2=0;k2<na;k2++){var s2=(k2+.5)/na*L;if(Math.abs((s2/L*nl-(sg>0?.25:.75))-Math.round(s2/L*nl-(sg>0?.25:.75)))<.18)continue;
@@ -309,7 +348,7 @@ function mdMobilierGrille(S,il,I){
   });
   var A=U.avenue;
   if(A){var a=mdMonde(U,A.u0+h,A.v), b=mdMonde(U,A.u1,A.v), g=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,(A.u1-A.u0)/2+3,90);
-    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,lampe:'Lampadaire_2',cote:function(){return true}})}
+    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,lampe:'Lampadaire_2',ban:il.id,cote:function(){return true}})}
   // Les feux tricolores aux carrefours d'au moins trois rues, sur deux angles opposés.
   Object.keys(U.noeuds).forEach(function(k){var n=U.noeuds[k];if(n.n<3)return;
     var g=I.groupe(n.x,n.z,8,80);
@@ -339,10 +378,10 @@ function mdMobilierEtoile(S,il,I){
     });
   });
   // Les avenues : une double rangée de platanes, des lampadaires doubles.
-  U.radiales.forEach(function(a){
-    var c=Math.cos(a), s=Math.sin(a), segs=[[E.b1[1]+1,E.b2[0]-1],[E.b2[1]+1,E.quai[0]-1],[E.quai[1]+1,mdRayonCote(il,a)-2]];
+  U.radiales.forEach(function(a,ka){
+    var c=Math.cos(a), s=Math.sin(a), segs=[[E.b1[1]+1,E.b2[0]-1],[E.b2[1]+1,E.quai[0]-1],[E.quai[1]+1,mdRayonCote(il,a)-2]], ile=S.W.iles[ka];
     segs.forEach(function(r,k){var P0={x:c*r[0],z:s*r[0]}, P1={x:c*r[1],z:s*r[1]}, g=I.groupe(c*(r[0]+r[1])/2,s*(r[0]+r[1])/2,(r[1]-r[0])/2+4,90);
-      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,lampe:'Lampadaire_2',cote:function(){return true}})});
+      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,lampe:'Lampadaire_2',ban:ile&&ile.id,cote:function(){return true}})});
   });
   // La place du Trésor : lampadaires doubles en couronne, platanes, bancs tournés vers le Trésor, quatre fontaines.
   var g=I.groupe(0,0,40,140);

@@ -21,6 +21,10 @@ var MD_ICO={
   moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
+/* Les crochets des modules du jeu (missions, empire, embellir, défis) : construit (avant la forêt et les instances),
+   pret (l'interface posée), image (chaque image, avant le rendu), touche (true = la touche est prise), echap, fermer. */
+var MD_CROCHETS={construit:[],pret:[],image:[],touche:[],echap:[],fermer:[]};
+function mdCrochets(nom,S,a,b){var L=MD_CROCHETS[nom]||[], pris=false;for(var i=0;i<L.length;i++){try{if(L[i](S,a,b))pris=true}catch(e){console.warn('monde '+nom+':',e)}}return pris}
 
 /* ── Ouvrir, fermer ── */
 function mdOuvrir(focus){
@@ -63,6 +67,7 @@ function mdFermer(vite){
   var S=MD;MD=null;
   if(S){
     cancelAnimationFrame(S.raf);
+    mdCrochets('fermer',S);
     S.off.forEach(function(f){try{f()}catch(_){}});
     try{if(typeof mdReseauStop==='function')mdReseauStop(S)}catch(_){}
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
@@ -134,8 +139,11 @@ function mdConstruire(el,focus,etape){
   mdQuai(S);
   // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
   mdMemoriaux(S);
+  // Les couleurs de chaque firme : portiques, médaillons des ponts, bannières, totems de la Cité, mosaïques.
+  if(typeof mdEnseignes==='function')try{mdEnseignes(S)}catch(e){console.warn('monde enseignes:',e)}
   etape('La nature reprend ses droits…',76);
-  mdNaturePlanter(S);
+  mdNaturePlanter(S);mdFeuilles(S);
+  mdCrochets('construit',S);
   S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
@@ -169,6 +177,7 @@ function mdConstruireFin(S,el){
   mdBrancher(S);
   mdTaille();
   mdMinimapPrep(S);
+  mdCrochets('pret',S);
   mdcCalculer(S,0,true);
   if(typeof mdReseauDemarrer==='function')try{mdReseauDemarrer(S)}catch(e){console.warn('monde réseau:',e)}
   var t0=performance.now();
@@ -282,8 +291,8 @@ function mdInterfaceHTML(S){
         +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
         +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
-        +'<button type="button" class="md-rond" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
-        +'<button type="button" class="md-rond" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
+        +'<button type="button" class="md-rond" id="md-b-aide" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
+        +'<button type="button" class="md-rond" id="md-b-plein" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
         +'<button type="button" class="md-rond" onclick="mdFermer()" data-tip="Quitter le monde">'+mdIco('fermer')+'</button></div></div>'
     +'<button type="button" class="md-moi" onclick="mdSkinsOuvrir()" data-tip="Ton personnage et tes skins">'
       +'<span class="md-niv"><b>'+N.n+'</b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="f"/><circle cx="20" cy="20" r="17" class="v" stroke-dasharray="'+(N.p*106.8).toFixed(1)+' 106.8" transform="rotate(-90 20 20)"/></svg></span>'
@@ -322,7 +331,9 @@ function mdEtiquettes(S){
   var add=function(o){var e=document.createElement('div');e.className='md-lab '+(o.cls||'');e.innerHTML=o.html;S.lab.appendChild(e);o.el=e;o.vu=false;S.labels.push(o);return o};
   S.W.iles.forEach(function(il,i){
     var U=il.urb, nb=il.nbComptes||0;
-    add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile',html:'<b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em>'});
+    // (le logo de la firme devant son nom)
+    var lg=typeof fLogo==='function'?fLogo(il.nom,'md-lab-lg'):'';
+    add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile'+(lg?' lg':''),html:lg+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em></span>'});
   });
   add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
@@ -365,7 +376,8 @@ function mdBrancher(S){
   var tape=function(e){
     if(!MD||e.target.closest&&e.target.closest('input,textarea'))return;
     var k=e.key.toLowerCase();
-    if(k==='escape'){if(document.getElementById('md-pan').classList.contains('on')){mdPanFermer();return}mdFermer();return}
+    if(e.type==='keydown'&&mdCrochets('touche',S,k,e)){e.preventDefault();return}
+    if(k==='escape'){if(e.type!=='keydown')return;if(mdCrochets('echap',S))return;if(document.getElementById('md-pan').classList.contains('on')){mdPanFermer();return}mdFermer();return}
     if(e.type==='keydown'){
       if(k==='c'){mdMode(S.mode==='ciel'?'marche':'ciel');return}
       if(k==='e'){mdInteragir();return}
@@ -508,6 +520,7 @@ function mdFrame(S,dt){
   var ext=S.mode==='marche'?85:Math.min(420,S.ciel.d*.5);var c2=S.dl.shadow.camera;if(Math.abs(c2.right-ext)>1){c2.left=-ext;c2.right=ext;c2.top=ext;c2.bottom=-ext;c2.updateProjectionMatrix()}
   S.dl.castShadow=S.dl.intensity>.05;
   if(typeof mdReseauFrame==='function')mdReseauFrame(S,dt);
+  mdCrochets('image',S,dt);
   S.renderer.render(S.scene,S.cam);
   mdEtiquettesFrame(S);
   if((S.mini=(S.mini||0)+dt)>.12){S.mini=0;mdMinimap(S)}
@@ -648,6 +661,11 @@ function mdMinimapPrep(S){
   S.batis.forEach(function(b){x.fillStyle=/crame/.test(b.k)?'#8E3A3E':b.c.live?'#8B5CF6':b.c.phase==='funded'?'#2FCB6E':'#E8E8EC';x.fillRect(b.x-4,b.z-4,8,8)});
   x.restore();
   S.miniFond=off;S.miniK=k;
+  // Le logo de chaque firme sur sa tour, cerclé de sa couleur (dès qu'il est chargé).
+  if(typeof mdeLogo==='function')S.W.iles.forEach(function(il){mdeLogo(il).then(function(im){if(!im||MD!==S)return;
+    var p=il.tour||{x:il.x,z:il.z}, cx=N/2+p.x*k, cz=N/2+p.z*k, r=8.5;
+    x.save();x.fillStyle='#0D0D0F';x.beginPath();x.arc(cx,cz,r,0,Math.PI*2);x.fill();x.strokeStyle=mdeCouleur(il);x.lineWidth=1.6;x.stroke();
+    x.beginPath();x.arc(cx,cz,r-1.4,0,Math.PI*2);x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,cx-r*.7,cz-r*.7,r*1.4,r*1.4);x.restore()})});
 }
 function mdMinimap(S){
   var cv=document.getElementById('md-mini');if(!cv||!S.miniFond)return;

@@ -19242,6 +19242,10 @@ html.md-actif,html.md-actif body{overflow:hidden!important}
 #md .md-lab em{font-style:normal;font-size:10.5px;color:rgba(237,237,237,.62)}
 #md .md-lab.ile{padding:7px 14px;border-radius:14px}
 #md .md-lab.ile b{font-size:14px}
+#md .md-lab.ile.lg{flex-direction:row;gap:9px;text-align:left;padding:6px 14px 6px 7px}
+#md .md-lab.ile>span:not(.jd-flogo){display:flex;flex-direction:column;align-items:inherit;gap:1px}
+#md .md-lab.ile.lg>span:not(.jd-flogo){align-items:flex-start}
+#md .md-lab .md-lab-lg.jd-flogo{width:30px!important;height:30px!important;border-radius:9px;vertical-align:0}
 #md .md-lab.tresor{box-shadow:inset 0 0 0 1px rgba(212,175,55,.38)}#md .md-lab.tresor b{color:#F1DB94}
 #md .md-lab.bat{pointer-events:auto;cursor:pointer}
 #md .md-lab.bat:hover{background:rgba(30,32,38,.85)}
@@ -19324,7 +19328,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   #md .md-pan{top:auto;left:10px;right:10px;width:auto;bottom:10px;height:72vh;transform:translateY(calc(100% + 30px))}
   #md .md-pan.on{transform:none}
 }
-@media (max-width:520px){#md .md-titre div span{display:none}#md .md-actions .md-rond:nth-of-type(2){display:none}}
+@media (max-width:520px){#md .md-titre div span{display:none}#md #md-b-vh,#md #md-b-plein{display:none}}
 /* Au volant : le tableau de bord (la vitesse dans un arc vert plein), le nom du véhicule, « Descendre ». */
 #md .md-vh{position:absolute;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);
@@ -19360,6 +19364,169 @@ html.v2-calme #md .md-sk2-attente{animation:none}
 #md .md-vc-k{display:flex;color:rgba(237,237,237,.5)}
 #md .md-vc-k svg{width:16px;height:16px}
 #md .md-vc .md-btn{flex:0 0 auto;height:32px;padding:0 12px;font-size:12px}
+/* ══ Le sens du jeu : le suivi des missions, les bandeaux, le panneau « Ton empire », le guide, le chrono des défis ══ */
+#md .md-mis,#md .md-toast,#md .md-guide,#md .md-chrono{background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px -14px rgba(0,0,0,.8)}
+/* le suivi des missions, sous le titre */
+#md .md-mis{position:absolute;left:16px;top:70px;width:262px;max-width:calc(100vw - 32px);border-radius:18px;padding:4px;z-index:2;box-sizing:border-box}
+#md .md-mis-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border-radius:14px;color:#fff}
+#md .md-mis-h:hover{background:rgba(255,255,255,.06)}
+#md .md-mis-h svg{width:16px;height:16px;color:rgba(237,237,237,.7)}
+#md .md-mis-h>svg:last-child{margin-left:2px;transform:rotate(90deg);transition:transform .25s}
+#md .md-mis.ferme .md-mis-h>svg:last-child{transform:rotate(0)}
+#md .md-mis-h b{flex:1;font-size:12.5px;font-weight:650}
+#md .md-mis-n{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:rgba(237,237,237,.75);padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+#md .md-mis-n.tout{color:#0B0D10;background:#4BE08A}
+#md .md-mis-l{display:flex;flex-direction:column;gap:1px;padding:2px 0 4px}
+#md .md-mis.ferme .md-mis-l{display:none}
+#md .md-mis-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:9px;padding:6px 10px;border-radius:12px;font-size:12px;line-height:1.35;color:rgba(237,237,237,.86)}
+#md .md-mis-r:hover{background:rgba(255,255,255,.05)}
+#md .md-mis-r i{flex:0 0 auto;width:16px;height:16px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center}
+#md .md-mis-r i svg{width:11px;height:11px;stroke-width:2.6}
+#md .md-mis-r.fait i{background:#2FCB6E;box-shadow:none;color:#0B0D10}
+#md .md-mis-r.fait span{color:rgba(237,237,237,.5);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+#md .md-mis-r.sans{color:rgba(237,237,237,.45)}#md .md-mis-r.sans i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+#md .md-mis-r.rate span{color:#FF8A8E}
+#md .md-mis-r em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.5);margin-top:1px;font-variant-numeric:tabular-nums}
+#md.ciel .md-mis{display:none}
+/* les bandeaux (mission accomplie, niveau, défi) */
+#md .md-toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-12px);display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:999px;opacity:0;pointer-events:none;z-index:4;
+  transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px)}
+#md .md-toast.on{opacity:1;transform:translate(-50%,0)}
+#md .md-toast-i{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2FCB6E;color:#0B0D10}
+#md .md-toast-i svg{width:18px;height:18px;stroke-width:2.4}
+#md .md-toast.niv .md-toast-i,#md .md-toast.defi .md-toast-i{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#md .md-toast.info .md-toast-i{background:rgba(255,255,255,.08);color:rgba(237,237,237,.8)}
+#md .md-toast-t b{display:block;font-size:13px;font-weight:650;color:#fff;white-space:nowrap}
+#md .md-toast-t em{display:block;font-style:normal;font-size:11.5px;color:rgba(237,237,237,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .md-toast-g{flex:0 0 auto;font-size:12px;font-weight:700;color:#4BE08A;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* le joueur : son or */
+#md .md-moi-or{display:inline-flex;align-items:center;gap:3px;margin-left:6px;color:#E6E1D3;font-variant-numeric:tabular-nums}
+#md .md-moi-or svg{width:12px;height:12px}
+/* le panneau « Ton empire » : plus large, quatre onglets */
+#md .md-pan:has(>.md-em-tabs){width:430px}
+#md .md-em-tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);flex:0 0 auto}
+#md .md-em-tabs button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:999px;font-size:12px;font-weight:600;color:rgba(237,237,237,.66);transition:background .2s,color .2s}
+#md .md-em-tabs button svg{width:15px;height:15px}
+#md .md-em-tabs button:hover{color:#fff}
+#md .md-em-tabs button.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#md .md-em-tabs button:focus-visible,#md .md-mis-h:focus-visible,#md .md-mis-r:focus-visible,#md .md-dc:focus-visible,#md .md-btn:focus-visible,#md .md-rond:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+#md .md-em-b{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin:0 -6px;padding:0 6px 6px;scrollbar-width:thin;overscroll-behavior:contain}
+#md .md-em-p{margin:0;font-size:12px;line-height:1.5;color:rgba(237,237,237,.6)}
+#md .md-em-or{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#md .md-em-or>svg{width:26px;height:26px;color:#E6E1D3;flex:0 0 auto}
+#md .md-em-or b{display:block;font-size:16px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#md .md-em-or em{display:block;font-style:normal;font-size:11.5px;color:rgba(237,237,237,.55);margin-top:1px}
+#md .md-em-s{display:flex;flex-direction:column;gap:6px}
+#md .md-em-s>header{display:flex;align-items:center;gap:8px;padding:6px 2px 2px;border-top:1px solid rgba(255,255,255,.07)}
+#md .md-em-s>header b{font-size:13px;font-weight:650;color:#fff}
+#md .md-em-s>header em{flex:1;font-style:normal;font-size:11.5px;color:rgba(237,237,237,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .md-em-lg.jd-flogo,#md .md-em-s>header .md-ile-or{width:26px!important;height:26px!important;border-radius:8px;flex:0 0 auto}
+#md .md-em-go{height:30px;padding:0 11px;font-size:11.5px}
+#md .md-em-guide{align-self:flex-start;height:32px;font-size:12px}
+#md .md-em-legende{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-size:11.5px;color:rgba(237,237,237,.7)}
+#md .md-em-legende b{font-size:12px;color:#fff;margin-bottom:1px}
+#md .md-em-legende span{display:flex;align-items:center;gap:8px;line-height:1.35}
+#md .md-em-legende i,#md .md-eb-e{--e:#D6D6DB}
+#md .md-em-legende i{flex:0 0 auto;width:9px;height:9px;border-radius:3px;background:var(--e)}
+#md .md-em-legende .c,#md .md-eb-e.c{--e:#D6D6DB}#md .md-em-legende .v,#md .md-eb-e.v,#md .md-eb-e.o{--e:#4BE08A}#md .md-em-legende i.o{background:none;box-shadow:inset 0 0 0 1.5px #E9C25A}
+#md .md-em-legende .li,#md .md-eb-e.li{--e:#C4B5FD}#md .md-em-legende .r,#md .md-eb-e.r{--e:#FF8A8E}#md .md-em-legende .y{--e:#9FC4E8}
+#md .md-em-legende.court{flex-direction:row;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;background:none;box-shadow:none}
+#md .md-eb{display:flex;align-items:center;gap:9px;padding:7px 8px 7px 10px;border-radius:13px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#md .md-eb-e{flex:0 0 auto;min-width:74px;max-width:120px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:650;color:var(--e);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e) 35%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#md .md-eb-n{flex:1;min-width:0}
+#md .md-eb-n b{display:block;font-size:12.5px;font-weight:620;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .md-eb-n em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .md-eb .md-rond{width:32px;height:32px}#md .md-eb .md-rond svg{width:15px;height:15px}
+#md .md-eb-r{height:30px;padding:0 11px;font-size:11.5px}
+/* les missions */
+#md .md-mi,#md .md-df{display:flex;align-items:flex-start;gap:10px;padding:10px 10px 10px 10px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#md .md-mi.fait{background:rgba(47,203,110,.05);box-shadow:inset 0 0 0 1px rgba(47,203,110,.28)}
+#md .md-mi.sans{opacity:.62}
+#md .md-mi-i,#md .md-dc-i{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#E6E6EA;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#md .md-mi-i svg,#md .md-dc-i svg{width:18px;height:18px}
+#md .md-dc-i.petit{width:30px;height:30px;border-radius:10px}
+#md .md-mi.fait .md-mi-i{color:#4BE08A}
+#md .md-mi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#md .md-mi-t b{font-size:12.5px;font-weight:650;color:#fff;line-height:1.3}
+#md .md-mi-t b i{font-style:normal;font-size:10px;font-weight:700;color:rgba(237,237,237,.7);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);margin-left:4px;vertical-align:1px}
+#md .md-mi-t>em{font-style:normal;font-size:11.5px;line-height:1.4;color:rgba(237,237,237,.55)}
+#md .md-mi-g{font-size:11px;font-weight:600;color:rgba(237,237,237,.62);font-variant-numeric:tabular-nums}
+#md .md-mi-d{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#md .md-mi-e{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;color:rgba(237,237,237,.6);white-space:nowrap;font-variant-numeric:tabular-nums}
+#md .md-mi-e svg{width:13px;height:13px;stroke-width:2.6}
+#md .md-mi-e.ok{color:#4BE08A}#md .md-mi-e.rate{color:#FF8A8E}
+#md .md-mi-go{height:30px;padding:0 10px 0 12px;font-size:11.5px;gap:5px}
+#md .md-mi-go svg{width:14px;height:14px}
+/* embellir : les quartiers, la boutique */
+#md .md-dq{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#md .md-dq i{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(237,237,237,.6);background:rgba(255,255,255,.06)}
+#md .md-dq i svg{width:12px;height:12px}
+#md .md-dq.ok i{color:#0B0D10;background:#2FCB6E}#md .md-dq.ok i svg{stroke-width:2.6}
+#md .md-dq b{display:block;font-size:12.5px;font-weight:620;color:#fff}
+#md .md-dq em{display:block;font-style:normal;font-size:11.5px;line-height:1.4;color:rgba(237,237,237,.55)}
+#md .md-dcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#md .md-dc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px;border-radius:13px;min-width:0;
+  background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background .2s,transform .2s}
+#md .md-dc:hover:not(:disabled){background:rgba(255,255,255,.08);transform:translateY(-1px)}
+#md .md-dc b{font-size:11.5px;font-weight:620;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#md .md-dc em{font-style:normal;font-size:10.5px;line-height:1.3;color:rgba(237,237,237,.6);font-variant-numeric:tabular-nums}
+#md .md-dc.bloque{cursor:default;opacity:.55}
+#md .md-dc.cher{cursor:default}#md .md-dc.cher em{color:#FF8A8E}
+#md .md-dc-c{position:absolute;right:7px;top:7px;display:flex;color:rgba(237,237,237,.6)}#md .md-dc-c svg{width:13px;height:13px}
+#md .md-invite .md-btn{height:32px;padding:0 12px;font-size:12px;flex:0 0 auto}
+#md .md-invite .md-btn:disabled{opacity:.45;cursor:default}
+#md .md-invite .md-btn kbd{min-width:16px;height:16px;font-size:10px}
+/* les défis : le classement du mois, le chrono */
+#md .md-df-cl{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+#md .md-df-cl>b{font-size:10.5px;font-weight:650;letter-spacing:.02em;color:rgba(237,237,237,.5)}
+#md .md-df-cl>em{font-style:normal;font-size:11px;color:rgba(237,237,237,.45)}
+#md .md-df-cl span{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(237,237,237,.82)}
+#md .md-df-cl span i{font-style:normal;width:16px;text-align:right;font-size:10.5px;font-weight:700;color:rgba(237,237,237,.45);font-variant-numeric:tabular-nums}
+#md .md-df-cl span em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:#fff}
+#md .md-df-cl span.moi{color:#4BE08A}#md .md-df-cl span.moi em{color:#4BE08A}
+#md .md-df-ko:empty{display:none}
+#md .md-chrono{position:absolute;left:50%;top:70px;transform:translate(-50%,-12px);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 8px;border-radius:999px;opacity:0;pointer-events:none;z-index:3;
+  transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px)}
+#md .md-chrono.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#md .md-ch-i{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#md .md-ch-i svg{width:18px;height:18px}
+#md .md-ch-t{min-width:0}
+#md .md-ch-t b{display:block;font-size:12.5px;font-weight:650;color:#fff;white-space:nowrap}
+#md .md-ch-t em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.6);white-space:nowrap}
+#md .md-ch-n{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:86px;text-align:right}
+#md .md-ch-r{font-size:11px;color:rgba(237,237,237,.55);white-space:nowrap;font-variant-numeric:tabular-nums}
+#md .md-chrono .md-rond{width:34px;height:34px}
+#md.md-defi .md-toast{top:124px}
+/* le guide d'arrivée */
+#md .md-guide{position:absolute;left:50%;bottom:24px;transform:translate(-50%,20px);width:min(520px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px 14px;border-radius:22px;opacity:0;pointer-events:none;z-index:5;
+  transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#md .md-guide.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#md .md-guide-p{display:flex;gap:5px;margin-bottom:10px}
+#md .md-guide-p i{width:18px;height:4px;border-radius:999px;background:rgba(255,255,255,.14);transition:background .3s,width .3s}
+#md .md-guide-p i.vu{background:rgba(255,255,255,.4)}#md .md-guide-p i.on{width:30px;background:#fff}
+#md .md-guide>b{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;color:#fff;letter-spacing:-.01em}
+#md .md-guide p{margin:6px 0 0;font-size:13px;line-height:1.55;color:rgba(237,237,237,.72)}
+#md .md-guide-b{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#md .md-guide-pas{margin-right:auto;background:none;box-shadow:none;color:rgba(237,237,237,.6)}
+#md .md-guide-go{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+#md.md-guide-on .md-iles,#md.md-guide-on .md-mini,#md.md-guide-on .md-invite{display:none}
+/* la barre du haut, l'aide, les étiquettes des statues */
+#md .md-aide-g{align-self:flex-start;height:32px;font-size:12px;margin-top:4px}
+#md .md-lab.statue em{color:rgba(237,237,237,.7)}
+html.v2-calme #md .md-toast,html.v2-calme #md .md-guide,html.v2-calme #md .md-chrono,html.v2-calme #md .md-mis-h>svg:last-child{transition:none}
+@media (max-width:720px){
+  #md .md-mis{top:60px;left:10px;width:auto;max-width:calc(100vw - 20px)}
+  #md .md-mis:not(.ferme){width:min(262px,calc(100vw - 20px))}
+  #md .md-toast,#md .md-chrono{top:110px}
+  #md .md-ch-r{display:none}#md .md-ch-n{font-size:19px;min-width:72px}
+  #md .md-pan:has(>.md-em-tabs){width:auto}
+  #md .md-em-tabs button span{display:none}
+  #md .md-dcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #md .md-guide{bottom:12px;padding:14px 14px 12px}
+  #md .md-guide p{font-size:12.5px}
+}
+@media (pointer:coarse){#md .md-mis-r,#md .md-em-tabs button{min-height:40px}#md .md-eb .md-rond,#md .md-mi-go,#md .md-eb-r{min-height:40px;min-width:40px}}
 </style>
 <!--/CPF-->
 </head>
@@ -57730,6 +57897,29 @@ function mdUrbanisme(W,il){
     U.pont={x:pf.x,z:pf.z};
   }else{var pp=mdMonde(U,(nA?nA.u:T/2)+4,-T/2);U.pont={x:pp.x,z:pp.z}}
   U.rues.forEach(function(R){R.x0=R.n0.x;R.z0=R.n0.z;R.x1=R.n1.x;R.z1=R.n1.z});
+  // Les trottoirs du bord de la ville : une rue qui n'a pas d'îlot d'un côté a quand même son trottoir (2,5 m, à bordure) ;
+  // un carrefour sans rue d'un côté est bordé lui aussi, et les angles se referment — jamais une chaussée qui donne sur
+  // l'herbe. Rien ne se chevauche (deux dalles au même niveau scintilleraient) : les bandes le long des rues « u » prennent
+  // les coins, celles des rues « v » s'arrêtent avant. U.bandes : des rectangles {cu, cv, hu, hv} en (u, v).
+  U.bandes=[];var hR=MD_RUE/2, Tr=MD_TROT, pris={}, dirs={};
+  var bande=function(u0,u1,v0,v1){if(Math.abs(u1-u0)<.05||Math.abs(v1-v0)<.05)return;U.bandes.push({cu:(u0+u1)/2,cv:(v0+v1)/2,hu:Math.abs(u1-u0)/2,hv:Math.abs(v1-v0)/2})};
+  var ici=function(n,du,dv){dirs[n.a+','+n.b+','+du+','+dv]=1};
+  U.rues.forEach(function(R){if(R.sens==='u'){ici(R.n0,1,0);ici(R.n1,-1,0)}else{ici(R.n0,0,1);ici(R.n1,0,-1)}});
+  // (l'avenue du pont a ses trottoirs, qui prennent les deux angles de son départ)
+  if(U.avenue){var nA=U.avenue.n0;ici(nA,1,0);pris[nA.a+','+nA.b+',1,1']=1;pris[nA.a+','+nA.b+',1,-1']=1}
+  U.rues.forEach(function(R){if(R.sens!=='u')return;var a=R.n0.a, b=R.n0.b;
+    [[a+1,b,-1],[a+1,b+1,1]].forEach(function(c){if(U.ilotsCle[cle(c[0],c[1])])return;
+      bande(R.n0.u+hR,R.n1.u-hR,R.n0.v+c[2]*hR,R.n0.v+c[2]*(hR+Tr));pris[a+','+b+',1,'+c[2]]=1;pris[(a+1)+','+b+',-1,'+c[2]]=1})});
+  U.rues.forEach(function(R){if(R.sens!=='v')return;var a=R.n0.a, b=R.n0.b;
+    [[a,b+1,-1],[a+1,b+1,1]].forEach(function(c){if(U.ilotsCle[cle(c[0],c[1])])return;
+      var v0=R.n0.v+hR+(pris[a+','+b+','+c[2]+',1']?Tr:0), v1=R.n1.v-hR-(pris[a+','+(b+1)+','+c[2]+',-1']?Tr:0);
+      bande(R.n0.u+c[2]*hR,R.n0.u+c[2]*(hR+Tr),v0,v1);pris[a+','+b+','+c[2]+',1']=1;pris[a+','+(b+1)+','+c[2]+',-1']=1})});
+  // Les carrefours du bord : le côté sans rue, et l'angle extérieur quand ses deux côtés sont sans rue.
+  Object.keys(U.noeuds).forEach(function(k){var n=U.noeuds[k], sans=function(du,dv){return !dirs[n.a+','+n.b+','+du+','+dv]};
+    [[1,0],[-1,0]].forEach(function(d){if(sans(d[0],0))bande(n.u+d[0]*hR,n.u+d[0]*(hR+Tr),n.v-hR,n.v+hR)});
+    [[0,1],[0,-1]].forEach(function(d){if(sans(0,d[1]))bande(n.u-hR,n.u+hR,n.v+d[1]*hR,n.v+d[1]*(hR+Tr))});
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(q){if(sans(q[0],0)&&sans(0,q[1])&&!pris[n.a+','+n.b+','+q[0]+','+q[1]])bande(n.u+q[0]*hR,n.u+q[0]*(hR+Tr),n.v+q[1]*hR,n.v+q[1]*(hR+Tr))});
+  });
   // Les parcelles : quatre par îlot (11 × 11 m), chacune d'angle (deux façades sur rue, deux murs mitoyens).
   U.ilots.forEach(function(B){
     if(B.place)return;
@@ -57750,7 +57940,7 @@ function mdUrbanisme(W,il){
 /* Distance (signée, négative dedans) d'un point à la ville d'une île : îlots, rues, avenue du pont. */
 function mdDistVille(U,x,z){
   if(U.type!=='grille')return 99;
-  var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), best=99, m=MD_RUE+1;
+  var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), best=99, m=MD_RUE+MD_TROT+1;
   for(var a=i-1;a<=i+1;a++)for(var b=j-1;b<=j+1;b++){
     if(!U.ilotsCle[a+','+b])continue;
     best=Math.min(best,mdDistRect(l.u-a*T,l.v-b*T,MD_ILOT/2+m,MD_ILOT/2+m));
@@ -57765,6 +57955,7 @@ function mdTrottoir(W,x,z){
   if(U.type==='grille'){
     var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), B=U.ilotsCle[i+','+j];
     if(B&&Math.abs(l.u-i*T)<=MD_ILOT/2&&Math.abs(l.v-j*T)<=MD_ILOT/2)return B;
+    if(U.bandes)for(var k=0;k<U.bandes.length;k++){var R=U.bandes[k];if(Math.abs(l.u-R.cu)<=R.hu&&Math.abs(l.v-R.cv)<=R.hv)return R}
     var A=U.avenue;
     if(A&&l.u>=A.u0+MD_RUE/2&&l.u<=A.u1){var o=Math.abs(l.v-A.v);if(o>MD_RUE/2&&o<=MD_RUE/2+MD_TROT)return A}
     return null;
@@ -58850,35 +59041,68 @@ function mdRueMats(env){
   // au centre), 3 = anneau de la cité (pointillés, passages piétons aux extrémités), 0 = carrefour (rien).
   M.chaussee=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('sol_asphalte.jpg',true),roughness:.92,metalness:0,envMap:env,envMapIntensity:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'chaussee',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aR;varying vec3 vR;varying vec2 vST;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aR;vST=uv;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;\nfloat mdRN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n'
+      // Les fissures d'un vieil enrobé : un réseau de cellules (Voronoï) aux bords rompus, par plaques.
+      +'vec2 mdVh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}\n'
+      +'float mdFis(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=g+mdVh(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return sqrt(d2)-sqrt(d1);}')
       .replace('#include <map_fragment>',[
         'vec4 mdA=mapTexelToLinear(texture2D(map,vMdPos.xz*.22));vec4 mdB=mapTexelToLinear(texture2D(map,vMdPos.zx*.031+.37));',
         'diffuseColor.rgb*=mix(mdA.rgb,mdB.rgb,.35)*1.05;',
         'float s=vST.x, t=vST.y, L=vR.x, hw=vR.y, ty=floor(vR.z+.5), mk=0.;',
         'float bout=min(s,L-s);',
+        // Un asphalte qui a vécu (de près seulement : au loin, ces détails scintilleraient) : le grain, de grandes nuances,
+        // des reprises d'enrobé plus sombres, de fines fissures qui serpentent, des taches d'huile au milieu des voies.
+        'vec2 W2=vMdPos.xz; float proche=1.-smoothstep(28.,70.,length(vMdPos-cameraPosition));',
+        'diffuseColor.rgb*=.94+.1*(mdRN(W2*2.9)-.5)*proche+.1*(mdRN(W2*.33+5.)-.5);',
+        'float cR=floor(s/7.), hR=mdH1(vec3(cR,floor(L),ty));',
+        'if(ty>.5&&hR>.74){float sR=s-cR*7., lR=1.6+hR*4.5, t0=(mdH1(vec3(cR,3.,ty))-.5)*hw;diffuseColor.rgb*=1.-.2*step(.5,sR)*step(sR,.5+lR)*step(abs(t-t0),.8+mdH1(vec3(cR,5.,1.))*1.1)*step(1.,bout);}',
+        'float fzM=smoothstep(.64,.8,mdRN(W2*.06+2.))*proche;',
+        'if(fzM>.001){float fz=mdFis(W2*1.15+(vec2(mdRN(W2*3.1),mdRN(W2*3.1+7.))-.5)*.32);diffuseColor.rgb*=1.-.38*(1.-smoothstep(.018,.055,fz))*fzM;}',
+        'diffuseColor.rgb*=1.-.22*smoothstep(.62,.82,mdRN(W2*.9))*smoothstep(.8,.2,abs(abs(t)-hw*.5))*step(.5,ty);',
+        // Le caniveau, le long de la bordure : une bande de béton clair à joints.
+        'float cani=step(.5,ty)*smoothstep(hw-.25,hw-.21,abs(t));',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.36,.35)*(.88+.24*mdA.g)*(1.-.4*step(.93,fract(s/.6))),cani);',
+        // Les plaques d'égout (une tous les 23 m, dans une voie) et les grilles d'avaloir contre la bordure (tous les 25 m).
+        'float plq=0.;',
+        'if((ty>.5&&ty<1.5)||ty>2.5){float cm=floor(s/23.), hm=mdH1(vec3(cm,floor(L),ty+4.));',
+        '  if(hm>.3){vec2 dm=vec2(s,t)-vec2(cm*23.+6.+hm*11.,(hm>.65?1.:-1.)*hw*.45);float rm=length(dm);',
+        '    plq=(1.-smoothstep(.335,.36,rm))*step(6.5,min(cm*23.+6.+hm*11.,L-cm*23.-6.-hm*11.));',
+        '    float grille=step(.5,fract((dm.x+dm.y)*6.5))*step(.5,fract((dm.x-dm.y)*6.5));',
+        '    vec3 fonte=vec3(.045,.045,.047)*(1.+1.4*grille*step(rm,.27))+vec3(.05)*smoothstep(.27,.29,rm)*(1.-smoothstep(.31,.33,rm));',
+        '    diffuseColor.rgb=mix(diffuseColor.rgb,fonte,plq);}}',
+        'if(ty>.5){float cg=floor(s/25.), hg=mdH1(vec3(cg,floor(L)+3.,ty)), sg=cg*25.+12.5;',
+        '  vec2 dg=vec2(s-sg,t-(hg>.5?1.:-1.)*(hw-.43));float av=step(abs(dg.x),.45)*step(abs(dg.y),.16)*step(5.,min(sg,L-sg));',
+        '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.03,.032)*(1.+1.5*step(.5,fract(dg.x*12.))),av);plq=max(plq,av);}',
         'if(ty>.5&&ty<1.5||ty>2.5){',
         '  mk+=step(abs(t),.07)*step(.5,fract(s/6.))*step(6.,bout);',
         '  mk+=step(1.2,bout)*step(bout,4.)*step(fract((t+hw)/1.1),.5)*step(abs(t),hw-.45);',
         '  if(ty<1.5){mk+=step(4.35,s)*step(s,4.7)*step(0.,t)*step(t,hw-.4)+step(4.35,L-s)*step(L-s,4.7)*step(t,0.)*step(-hw+.4,t);}',
         '}',
         'if(ty>1.5&&ty<2.5){mk+=step(abs(abs(t)-.12),.06);mk+=step(abs(abs(t)-hw+.35),.07)*.85;}',
-        'mk=clamp(mk,0.,1.)*(.82+.18*mdA.g);',
+        'mk=clamp(mk,0.,1.)*(.82+.18*mdA.g)*(1.-plq);',
         // Les traces de pneus, au milieu de chaque voie : un peu plus sombres et lisses.
         'float trace=smoothstep(.9,0.,abs(abs(t)-hw*.5))*step(.5,ty)*.12;',
         'diffuseColor.rgb*=1.-trace;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),mk);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,mk);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.62,mk),.55,plq);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float mdF=fract(sin(dot(floor(vMdPos.xz*.35),vec2(12.99,78.23)))*43758.5);float mdFl=smoothstep(.55,.75,sin(vMdPos.x*.21+sin(vMdPos.z*.17)*2.)*.5+.5+mdF*.2);float mdMo=uPluie*(.45+.55*mdFl);diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*mdFl);}');
   });
   // Les trottoirs : dalles de béton (tous les 3 m) ; la bordure de granit sur les côtés.
-  var dalle=function(tex,ech,coul){var u={value:parseFloat(ech)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
-    sh.uniforms.uDalleE=u;
+  // (grille : le calepinage de la texture — colonnes et rangées par carreau, à joints décalés une rangée sur deux —
+  //  pour donner à chaque dalle sa nuance ; sans grille, des nuances par taches)
+  var dalle=function(tex,ech,coul,grille){var u={value:parseFloat(ech)}, ug={value:new T.Vector2(grille?grille[0]:0,grille?grille[1]:0)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
+    sh.uniforms.uDalleE=u;sh.uniforms.uDalleG=ug;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vHaut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHaut=normal.y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;')
-      .replace('#include <map_fragment>','vec2 mdUv=vHaut>.5?vMdPos.xz*uDalleE:vec2(vMdPos.x+vMdPos.z,vMdPos.y)*.8;vec4 mdT=mapTexelToLinear(texture2D(map,mdUv));diffuseColor.rgb*=vHaut>.5?mdT.rgb:vec3(.36,.37,.38)*(.8+.4*mdT.g);')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;uniform vec2 uDalleG;')
+      .replace('#include <map_fragment>',['vec2 mdUv=vHaut>.5?vMdPos.xz*uDalleE:vec2(vMdPos.x+vMdPos.z,vMdPos.y)*.8;vec4 mdT=mapTexelToLinear(texture2D(map,mdUv));vec3 mdD=mdT.rgb;',
+        // Chaque dalle sa nuance (quelques-unes tachées), les petites taches sombres des trottoirs (de près).
+        'if(vHaut>.5){float hs;if(uDalleG.x>0.){float rg=floor(mdUv.y*uDalleG.y), cg=floor(mdUv.x*uDalleG.x-mod(rg,2.)*.5);hs=mdH1(vec3(cg,rg,7.));}else hs=mdH1(vec3(floor(vMdPos.xz*.55),3.))*.6+.4*mdH1(vec3(floor(vMdPos.xz*.21),5.));',
+        '  mdD*=(.91+.18*hs)*(1.-.16*step(.95,hs));',
+        '  vec2 fc=fract(vMdPos.xz*7.)-.5;float gm=step(.982,mdH1(vec3(floor(vMdPos.xz*7.),1.)))*(1.-smoothstep(.12,.2,length(fc)))*(1.-smoothstep(20.,40.,length(vMdPos-cameraPosition)));mdD*=1.-.4*gm;}',
+        'diffuseColor.rgb*=vHaut>.5?mdD:vec3(.36,.37,.38)*(.8+.4*mdT.g);'].join('\n'))
       .replace('#include <normal_fragment_maps>','#ifdef OBJECTSPACE_NORMALMAP\n#include <normal_fragment_maps>\n#else\n{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}\n#endif'+MDV_MOUILLE);
   })};
-  M.trottoir=dalle('sol_trottoir.jpg','.34',0xE8E4DE);M.trottoir.side=T.DoubleSide;
+  M.trottoir=dalle('sol_trottoir.jpg','.34',0xE8E4DE,[3,6]);M.trottoir.side=T.DoubleSide;
   M.place=dalle('sol_place.jpg','.24',0xF4EEE4);M.place.side=T.DoubleSide;
   M.pont=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('beton.jpg',true),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,side:T.DoubleSide}),'pont',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMdN2;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvMdN2=objectNormal;');
@@ -58904,6 +59128,8 @@ function mdVoirieGrille(il,Gc,Gt,Gp){
   if(A){Gc.bande([P(A.u0+h,A.v),P(A.u1,A.v)],h,2);
     [-1,1].forEach(function(sg){var o=A.v+sg*(h+MD_TROT/2);Gt.dalle(mdRect(U,(A.u0+h+A.u1)/2,o,(A.u1-A.u0-h)/2,MD_TROT/2),U.placeH-.3,yt)})}
   U.ilots.forEach(function(B){(B.place?Gp:Gt).dalle(mdRect(U,B.u,B.v,MD_ILOT/2,MD_ILOT/2),U.placeH-.3,yt)});
+  // Les trottoirs du bord de la ville (là où une rue n'a pas d'îlot d'un côté).
+  (U.bandes||[]).forEach(function(R){Gt.dalle(mdRect(U,R.cu,R.cv,R.hu,R.hv),U.placeH-.3,yt)});
 }
 /* Un rectangle du damier (centre u, v ; demi-tailles) en contour du monde, sens trigonométrique vu du dessus. */
 function mdRect(U,u,v,hu,hv){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(s){var q=mdMonde(U,u+s[0]*hu,v+s[1]*hv);return {x:q.x,z:q.z}})}
@@ -58928,7 +59154,8 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
   });
   // Les îlots de chaque secteur, la place, la promenade.
   var dalleSect=function(r0,r1,a,yy,surCote){
-    var d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/r1)), n=Math.max(4,Math.ceil(dA*r1/3)), ext=[], int=[];
+    // (assez de points pour suivre la côte : en quatre morceaux, la promenade laissait voir la terre le long du parapet)
+    var rn=surCote?mdRayonCote(il,a+dA/2):r1, d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/Math.max(r1,ha))), n=Math.max(4,Math.ceil(dA*rn/(surCote?1.5:3))), ext=[], int=[];
     for(var k=0;k<=n;k++){var f=k/n, ae=a+d1+(dA-2*d1)*f, ai=a+d0+(dA-2*d0)*f, re=surCote?mdRayonCote(il,ae)-.3:r1;
       ext.push({x:Math.cos(ae)*re,z:Math.sin(ae)*re});int.push({x:Math.cos(ai)*r0,z:Math.sin(ai)*r0})}
     Gt.dalleArc(ext,int,U.placeH-.3,yy);
@@ -58965,7 +59192,8 @@ function mdPonts(S,Gc,Gt,I){
           [-1,1].forEach(function(sg){[1.05,.55].forEach(function(hh){I.poser(g,'#c_metal',mdvMatM(mx+lx*sg*5.92,my+MD_TROT_H+hh,mz+lz*sg*5.92,ry,.06,.06,l+.02,m4).multiply(mdvRotX(-pe)))})})}
       }
       for(var s2=12;s2<P.L-8;s2+=24){var y2=mdTablier(W,P,s2), x2=P.x0+P.ux*s2, z2=P.z0+P.uz*s2;
-        [-1,1].forEach(function(sg){I.poser(g,'Lampadaire_2',mdvMatM(x2+lx*sg*5.3,y2+MD_TROT_H,z2+lz*sg*5.3,Math.atan2(P.ux,P.uz)+Math.PI/2,1.1,1.1,1.1,m4));S.lumieres.push({x:x2+lx*sg*5.3,y:y2+4.6,z:z2+lz*sg*5.3})})}
+        [-1,1].forEach(function(sg){I.poser(g,'Lampadaire_2',mdvMatM(x2+lx*sg*5.3,y2+MD_TROT_H,z2+lz*sg*5.3,Math.atan2(P.ux,P.uz)+Math.PI/2,1.1,1.1,1.1,m4));S.lumieres.push({x:x2+lx*sg*5.3,y:y2+4.6,z:z2+lz*sg*5.3});
+          (S.lampesBan=S.lampesBan||[]).push({x:x2+lx*sg*5.3,z:z2+lz*sg*5.3,y:y2+MD_TROT_H,tx:-lx*sg,tz:-lz*sg,ux:P.ux,uz:P.uz,ile:P.ile,pont:true})})}
       // Le pylône au milieu : deux fûts en A au-dessus des trottoirs, une traverse ; les haubans en éventail.
       var sm=P.L/2, ym=mdTablier(W,P,sm), xm=P.x0+P.ux*sm, zm=P.z0+P.uz*sm, hp=34;
       [-1,1].forEach(function(sg){var bx=xm+lx*sg*6.6, bz=zm+lz*sg*6.6, tx=xm+lx*sg*1.2, tz=zm+lz*sg*1.2;
@@ -59049,6 +59277,8 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
     var off=h+.55, nl=o.sansLampe?0:Math.max(1,Math.round(L/(o.pasLampe||18)));
     for(var k=0;k<nl;k++){var s=(k+(sg>0?.25:.75))/nl*L, x=a.x+ux*s+lx*sg*off, z=a.z+uz*s+lz*sg*off;
       I.poser(g,o.lampe||'Lampadaire_1',mdvMatM(x,yT,z,ry+(sg>0?-Math.PI/2:Math.PI/2),1.08,1.08,1.08,m4));S.lumieres.push({x:x,y:yT+4.25,z:z});
+      // (une avenue qui mène à une firme porte ses bannières : monde-enseignes.js)
+      if(o.ban)(S.lampesBan=S.lampesBan||[]).push({x:x,z:z,y:yT,tx:-lx*sg,tz:-lz*sg,ux:ux,uz:uz,ile:o.ban});
       S.cols.push({x:x,z:z,r:.22,h:4.4})}
     if(o.arbres){var na=Math.floor(L/8.5);
       for(var k2=0;k2<na;k2++){var s2=(k2+.5)/na*L;if(Math.abs((s2/L*nl-(sg>0?.25:.75))-Math.round(s2/L*nl-(sg>0?.25:.75)))<.18)continue;
@@ -59097,7 +59327,7 @@ function mdMobilierGrille(S,il,I){
   });
   var A=U.avenue;
   if(A){var a=mdMonde(U,A.u0+h,A.v), b=mdMonde(U,A.u1,A.v), g=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,(A.u1-A.u0)/2+3,90);
-    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,lampe:'Lampadaire_2',cote:function(){return true}})}
+    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,lampe:'Lampadaire_2',ban:il.id,cote:function(){return true}})}
   // Les feux tricolores aux carrefours d'au moins trois rues, sur deux angles opposés.
   Object.keys(U.noeuds).forEach(function(k){var n=U.noeuds[k];if(n.n<3)return;
     var g=I.groupe(n.x,n.z,8,80);
@@ -59127,10 +59357,10 @@ function mdMobilierEtoile(S,il,I){
     });
   });
   // Les avenues : une double rangée de platanes, des lampadaires doubles.
-  U.radiales.forEach(function(a){
-    var c=Math.cos(a), s=Math.sin(a), segs=[[E.b1[1]+1,E.b2[0]-1],[E.b2[1]+1,E.quai[0]-1],[E.quai[1]+1,mdRayonCote(il,a)-2]];
+  U.radiales.forEach(function(a,ka){
+    var c=Math.cos(a), s=Math.sin(a), segs=[[E.b1[1]+1,E.b2[0]-1],[E.b2[1]+1,E.quai[0]-1],[E.quai[1]+1,mdRayonCote(il,a)-2]], ile=S.W.iles[ka];
     segs.forEach(function(r,k){var P0={x:c*r[0],z:s*r[0]}, P1={x:c*r[1],z:s*r[1]}, g=I.groupe(c*(r[0]+r[1])/2,s*(r[0]+r[1])/2,(r[1]-r[0])/2+4,90);
-      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,lampe:'Lampadaire_2',cote:function(){return true}})});
+      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,lampe:'Lampadaire_2',ban:ile&&ile.id,cote:function(){return true}})});
   });
   // La place du Trésor : lampadaires doubles en couronne, platanes, bancs tournés vers le Trésor, quatre fontaines.
   var g=I.groupe(0,0,40,140);
@@ -59704,12 +59934,19 @@ var MDVH_COUL=[];function mdvhCouleur(i){if(!MDVH_COUL.length)MDR_PEINTURES.forE
 var MDS_MAT=null;
 var MDS_GLSL=[
 'vec3 mdTri(sampler2D t,vec3 p,vec3 w){return mapTexelToLinear(texture2D(t,p.zy)).rgb*w.x+mapTexelToLinear(texture2D(t,p.xz)).rgb*w.y+mapTexelToLinear(texture2D(t,p.xy)).rgb*w.z;}',
-'float mdN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}'
+'float mdN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}',
+// L'anti-répétition : la même texture lue deux fois, la seconde tournée de 36°, à une autre échelle et décalée, les deux
+// mêlées par un bruit lent (m) : le motif ne revient plus en damier.
+'vec2 mdATr(vec2 uv){return vec2(uv.x*.809-uv.y*.588,uv.x*.588+uv.y*.809)*1.137+vec2(.371,.713);}',
+'vec3 mdAT(sampler2D t,vec2 uv,float m){return mix(mapTexelToLinear(texture2D(t,uv)).rgb,mapTexelToLinear(texture2D(t,mdATr(uv))).rgb,m);}',
+// (la normale lue dans la version tournée est ramenée dans le repère de la première)
+'vec3 mdATn(sampler2D t,vec2 uv,float m){vec3 a=texture2D(t,uv).xyz*2.-1.;vec3 b=texture2D(t,mdATr(uv)).xyz*2.-1.;b.xy=vec2(b.x*.809+b.y*.588,-b.x*.588+b.y*.809);return normalize(mix(a,b,m));}'
 ].join('\n');
 function mdSolMat(env){
   if(MDS_MAT)return MDS_MAT;
   var T=THREE;
-  var m=new T.MeshStandardMaterial({map:mdvTx('sol_colline.jpg',true),normalMap:mdvTx('sol_herbe_n.jpg'),roughness:.96,metalness:0,envMap:env,envMapIntensity:1});
+  // (le reflet du ciel un peu plus fort : sous les arbres, le sol ne tombe plus dans le noir)
+  var m=new T.MeshStandardMaterial({map:mdvTx('sol_colline.jpg',true),normalMap:mdvTx('sol_herbe_n.jpg'),roughness:.96,metalness:0,envMap:env,envMapIntensity:1.5});
   MDS_MAT=mdvPatch(m,'sol',function(sh){
     sh.uniforms.tPre={value:mdvTx('sol_herbe.jpg',true)};sh.uniforms.tSable={value:mdvTx('sol_sable.jpg',true)};sh.uniforms.tRoche={value:mdvTx('sol_roche.jpg',true)};
     sh.uniforms.tSableN={value:mdvTx('sol_sable_n.jpg')};sh.uniforms.tRocheN={value:mdvTx('sol_roche_n.jpg')};sh.uniforms.uNeige=MDS_U.uNeige;
@@ -59718,23 +59955,27 @@ function mdSolMat(env){
       .replace('void main() {',MDS_GLSL+'\nvoid main() {')
       .replace('#include <map_fragment>',[
         'vec3 P=vMdPos; float h=P.y; vec3 N=normalize(vSolN); float pente=1.-N.y;',
-        'float n1=mdN2(P.xz*.045), n2=mdN2(P.xz*.011+7.3), n3=mdN2(P.xz*.33);',
+        'float n1=mdN2(P.xz*.045), n2=mdN2(P.xz*.011+7.3), n3=mdN2(P.xz*.33), mAT=smoothstep(.3,.7,mdN2(P.xz*.019+3.7));',
         // Les poids : le sable sous 2 m (bord irrégulier), la roche sur les pentes et en hauteur, l'herbe ailleurs.
         'float wS=1.-smoothstep(1.35,2.25,h+(n1-.5)*.9);',
         'float wR=smoothstep(.2,.38,pente+(n1-.5)*.12)+smoothstep(19.,27.,h+(n2-.5)*6.)*.75; wR=clamp(wR,0.,1.)*(1.-wS*.7);',
-        'vec3 herbe=mix(mapTexelToLinear(texture2D(map,P.xz*.16)).rgb,mapTexelToLinear(texture2D(tPre,P.xz*.13)).rgb,smoothstep(.35,.75,n2+(n3-.5)*.25)*.75);',
+        'vec3 herbe=mix(mdAT(map,P.xz*.16,mAT),mdAT(tPre,P.xz*.13,1.-mAT),smoothstep(.35,.75,n2+(n3-.5)*.25)*.75);',
         'herbe*=.82+.36*n2; herbe=mix(herbe,herbe*vec3(1.05,.95,.75),smoothstep(.55,.9,n1)*.5);',
-        'vec3 sable=mapTexelToLinear(texture2D(tSable,P.xz*.19)).rgb*(.9+.2*n1);',
+        // De près, le détail fin (la même prairie lue cinq fois plus serrée) : le sol ne paraît plus flou à nos pieds.
+        'float prS=1.-smoothstep(5.,24.,length(P-cameraPosition));',
+        'herbe*=mix(1.,clamp(dot(mapTexelToLinear(texture2D(tPre,P.xz*.79+.31)).rgb,vec3(.3333))/.22,.62,1.42),prS*.5);',
+        'vec3 sable=mdAT(tSable,P.xz*.19,mAT)*(.9+.2*n1);',
+        'sable*=mix(1.,clamp(dot(mapTexelToLinear(texture2D(tSable,P.xz*.83+.57)).rgb,vec3(.3333))/.283,.7,1.3),prS*.45);',
         // Le sable mouillé, plus sombre, juste au-dessus de l'eau ; sous l'eau, il s'assombrit avec la profondeur.
         'sable*=1.-.38*smoothstep(1.,.25,h); if(h<0.)sable*=mix(1.,.45,smoothstep(0.,-9.,h));',
         'vec3 aw=abs(N);aw=pow(aw,vec3(4.));aw/=(aw.x+aw.y+aw.z);',
-        'vec3 roche=mdTri(tRoche,P*.11,aw)*(.85+.3*n2);',
+        'vec3 roche=mdTri(tRoche,P*.11,aw)*(1.+.3*n2);',
         'vec3 col=mix(mix(herbe,sable,wS),roche,wR);',
         // La neige tient sur ce qui est à plat et au-dessus de l'eau.
         'float wN=uNeige*smoothstep(.6,1.,N.y)*smoothstep(.4,1.2,h)*(.75+.25*n3); col=mix(col,vec3(.92,.94,.97),wN);',
         'diffuseColor.rgb*=col;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.95,.9,wS),.82,wR);roughnessFactor=mix(roughnessFactor,.5,wN);')
-      .replace('#include <normal_fragment_maps>','{vec2 mdUv=vMdPos.xz*.16;vec3 nH=texture2D(normalMap,mdUv).xyz*2.-1.;vec3 nS=texture2D(tSableN,vMdPos.xz*.19).xyz*2.-1.;vec3 nR=texture2D(tRocheN,vMdPos.xz*.11).xyz*2.-1.;vec3 mapN=normalize(mix(mix(nH,nS,wS),nR,wR));mapN.xy*=.9*(1.-wN*.8);normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}'
+      .replace('#include <normal_fragment_maps>','{vec3 nH=mdATn(normalMap,vMdPos.xz*.16,mAT);vec3 nS=mdATn(tSableN,vMdPos.xz*.19,mAT);vec3 nR=texture2D(tRocheN,vMdPos.xz*.11).xyz*2.-1.;vec3 mapN=normalize(mix(mix(nH,nS,wS),nR,wR));mapN.xy*=.85*(1.-wN*.8);normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}'
         +'\n{float mdUp=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float mdMo=uPluie*(.3+.7*clamp(mdUp,0.,1.))*(1.-wN);diffuseColor.rgb*=1.-.3*mdMo;roughnessFactor=mix(roughnessFactor,.25,mdMo*(.4+.6*wS));}');
   });
   return MDS_MAT;
@@ -59754,7 +59995,9 @@ function mdSolMesh(W,il,env){
     idx.push(a0,d,b,b,d,e)}
   var g=new T.BufferGeometry();
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx.length>65535*3?new T.Uint32BufferAttribute(idx,1):new T.Uint32BufferAttribute(idx,1));g.computeVertexNormals();
-  g.setAttribute('uv',new T.BufferAttribute(new Float32Array((n+1)*(n+1)*2),2));
+  // Les UV = la place au sol (x, z) : three.js en tire le repère des normales (à zéro, le relief des textures ne se voyait pas).
+  var uv=new Float32Array((n+1)*(n+1)*2);for(var k2=0;k2<(n+1)*(n+1);k2++){uv[k2*2]=pos[k2*3];uv[k2*2+1]=pos[k2*3+2]}
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
   var m=new T.Mesh(g,mdSolMat(env));m.receiveShadow=true;m.castShadow=false;m.name='mds-'+il.id;
   return m;
 }
@@ -59779,6 +60022,9 @@ function mdFondMer(S){
    la caméra. Des buissons, des rochers, des fougères ; et autour du personnage, l'herbe et les fleurs.
    ══════════════════════════════════════════════════════════════════════ */
 var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5'];
+/* Le sol le plus bas sous un pied de rayon r (le centre et six points autour) : sur une pente, un tronc, un buisson ou un
+   rocher posé là touche le sol côté aval (il s'enfonce un peu côté amont, ce qui ne se voit pas). */
+function mdSolMin(W,x,z,r){var h=mdHaut(W,x,z);for(var k=0;k<6;k++){var a=k/6*Math.PI*2;h=Math.min(h,mdHaut(W,x+Math.cos(a)*r,z+Math.sin(a)*r))}return h}
 /* Planter la nature d'une île : forêts (par taches), pins sur la montagne, feuillus sur le plateau, buissons, rochers
    sur les pentes et la plage ; jamais sur une rue, un trottoir ni un pont. */
 function mdNaturePlanter(S){
@@ -59797,11 +60043,11 @@ function mdNaturePlanter(S){
       if(pente>2.4){if(k<.35)mdNatPoser(S,'rocher',x,h,z,rnd);continue}
       if(foret>.12||h>9){
         if(k<.55){var t=h>8?(rnd()<.75?(rnd()<.5?'Pine_2':'Pine_5'):'CommonTree_3'):(rnd()<.6?'CommonTree_3':(rnd()<.6?'CommonTree_5':'Pine_5'));
-          A.push({t:t,x:x,y:h-.1,z:z,s:(t.indexOf('Pine')===0?1.45:1.3)*(.8+rnd()*.45),r:rnd()*6.28})}
+          var sA=(t.indexOf('Pine')===0?1.45:1.3)*(.8+rnd()*.45);A.push({t:t,x:x,y:mdSolMin(W,x,z,.36*sA)-.08,z:z,s:sA,r:rnd()*6.28})}
         else if(k<.75)mdNatPoser(S,rnd()<.5?'Fern_1':'Bush_Common',x,h,z,rnd);
         else if(k<.8)mdNatPoser(S,'rocher',x,h,z,rnd);
       }else{
-        if(k<.07)A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:h-.1,z:z,s:1.3*(.8+rnd()*.45),r:rnd()*6.28});
+        if(k<.07){var sB=1.3*(.8+rnd()*.45);A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
         else if(k<.2)mdNatPoser(S,rnd()<.4?'Bush_Common_Flowers':'Bush_Common',x,h,z,rnd);
         else if(k<.27)mdNatPoser(S,rnd()<.5?'Flower_3_Group':'Flower_4_Group',x,h,z,rnd);
         else if(k<.3)mdNatPoser(S,'rocher',x,h,z,rnd);
@@ -59821,22 +60067,23 @@ function mdNaturePlanter(S){
 function mdNatPoser(S,nom,x,h,z,rnd){
   var I=S.inst, m4=new THREE.Matrix4();
   if(nom==='rocher'){nom='Rock_Medium_'+(1+Math.floor(rnd()*3));var sc=.6+rnd()*1.6, g=I.groupe(x,z,2*sc,130);
-    I.poser(g,nom,mdvMatM(x,h-.25*sc,z,rnd()*6.28,sc,sc*(.6+rnd()*.5),sc,m4));if(sc>.9)S.cols.push({x:x,z:z,r:1.2*sc,h:1.6*sc});return}
+    I.poser(g,nom,mdvMatM(x,Math.min(h,mdSolMin(S.W,x,z,.7*sc))-.25*sc,z,rnd()*6.28,sc,sc*(.6+rnd()*.5),sc,m4));if(sc>.9)S.cols.push({x:x,z:z,r:1.2*sc,h:1.6*sc});return}
   var g2=I.groupe(x,z,1.5,nom.indexOf('Bush')===0?75:55), s=.8+rnd()*.5;
-  I.poser(g2,nom,mdvMatM(x,h-.05,z,rnd()*6.28,s,s,s,m4));
+  I.poser(g2,nom,mdvMatM(x,mdSolMin(S.W,x,z,nom.indexOf('Bush')===0?.45*s:.2*s)-.05,z,rnd()*6.28,s,s,s,m4));
 }
 
 /* ── La forêt : trois niveaux de détail, refaits quand la caméra a bougé. ── */
 function MdForet(S){
   var T=THREE, M=mdVilleMats(S.env);
   this.S=S;this.L=S.arbres||[];this.cx=1e9;this.cz=1e9;this.t=0;
-  var self=this;this.ty={};
+  // (de la place pour les arbres que le trader plante en embellissant sa ville : monde-deco.js)
+  var self=this, cap=this.L.length+(typeof MDD_RESERVE==='number'?MDD_RESERVE:0);this.ty={};this.cap=cap;
   MDN_TYPES.forEach(function(t){
-    var e={pres:mdnInstances(S,t,self.L.length,true),loin:mdnInstances(S,t+'_loin',self.L.length,true)};
+    var e={pres:mdnInstances(S,t,cap,true),loin:mdnInstances(S,t+'_loin',cap,true)};
     self.ty[t]=e;
   });
   this.portraits=mdnPortraits(S);
-  this.bb=mdnPanneaux(S,this.L.length,this.portraits);
+  this.bb=mdnPanneaux(S,cap,this.portraits);
 }
 function mdnInstances(S,nom,cap,ombre){
   var T=THREE, P=MDV&&MDV.pieces[nom];if(!P)return null;
@@ -59920,6 +60167,53 @@ function mdnPanneaux(S,cap,P){
   return o;
 }
 
+/* ── Les feuilles mortes : au pied des feuillus (trottoirs, places, squares, bois), plus nombreuses en automne (le mois
+   de Paris), posées sur le sol réel (trottoir compris), chacune sa forme, sa teinte et son angle. Un seul dessin pour
+   toutes ; elles s'effacent au-delà de 45 m (plus loin elles ne feraient que scintiller). ── */
+var MDN_SAISON=[.35,.25,.12,.06,.05,.05,.08,.14,.45,1,1,.55];
+function mdFeuillesAtlas(){
+  var T=THREE, cv=document.createElement('canvas');cv.width=256;cv.height=64;var x=cv.getContext('2d');
+  // Quatre feuilles claires (la teinte vient de chaque exemplaire) : platane (cinq lobes), ovale, chêne, recroquevillée.
+  var lobes=function(cx,cy,R,n,prof){x.beginPath();for(var k=0;k<=n*16;k++){var a=k/(n*16)*Math.PI*2-Math.PI/2, f=1-prof*Math.pow(Math.abs(Math.sin(a*n/2)),.7), r=R*f*(a>Math.PI*.3&&a<Math.PI*.7?.75:1);x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fill()};
+  var nerv=function(cx,cy,R){x.strokeStyle='rgba(60,40,20,.55)';x.lineWidth=1.4;x.beginPath();x.moveTo(cx,cy+R*.95);x.lineTo(cx,cy-R*.8);[-.9,-.4,.4,.9].forEach(function(a){x.moveTo(cx,cy+R*.1);x.lineTo(cx+Math.sin(a)*R*.75,cy-Math.cos(a)*R*.6)});x.stroke()};
+  x.fillStyle='#e8e2d6';lobes(32,34,25,5,.38);nerv(32,34,25);
+  x.fillStyle='#ece6da';x.beginPath();x.ellipse(96,32,12,26,.3,0,Math.PI*2);x.fill();nerv(96,32,24);
+  x.fillStyle='#e4ddd0';lobes(160,33,24,9,.22);nerv(160,33,22);
+  x.fillStyle='#ded7ca';x.beginPath();x.ellipse(224,32,22,13,-.5,0,Math.PI*2);x.fill();x.fillStyle='rgba(70,45,25,.35)';x.beginPath();x.ellipse(228,30,12,6,-.5,0,Math.PI*2);x.fill();
+  var t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;
+}
+function mdFeuilles(S){
+  var T=THREE, W=S.W, A=S.arbres||[], r=mdAlea(9091), mois=0;
+  try{mois=(typeof parisNow==='function'?parisNow():new Date()).getMonth()}catch(_){mois=new Date().getMonth()}
+  var k=MDN_SAISON[mois]||.3, pos=[];
+  A.forEach(function(a){
+    if(a.t.indexOf('CommonTree')!==0)return;
+    var n=Math.round((a.ville?24:9)*k*(.6+r()*.8));
+    for(var i=0;i<n;i++){
+      var ang=r()*Math.PI*2, d=Math.sqrt(r())*(a.ville?3.4:4.2)*(a.s/1.3), x=a.x+Math.cos(ang)*d, z=a.z+Math.sin(ang)*d;
+      var so=mdSolMarche(W,x,z);if(!so.ok||so.y<.4)continue;
+      pos.push(x,so.y+.012,z,r()*6.28,.085+r()*.075,Math.floor(r()*4));
+    }
+  });
+  var n=pos.length/6;if(!n)return null;
+  var g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);
+  var cases=new Float32Array(n);
+  var m=new T.MeshStandardMaterial({map:mdFeuillesAtlas(),alphaTest:.5,side:T.DoubleSide,roughness:.86,metalness:0,envMap:S.env,envMapIntensity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  m.onBeforeCompile=function(sh){
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aFe;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_UV\nvUv.x=(vUv.x+aFe)*.25;\n#endif')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 mdO=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;transformed*=1.-smoothstep(32.,45.,distance(mdO,cameraPosition));}');
+  };
+  m.customProgramCacheKey=function(){return 'mdn-feuilles'};
+  var im=new T.InstancedMesh(g,m,n), M=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(), c=new T.Color();
+  var teintes=[0x8C5A2C,0xB9852F,0x9E4720,0xCFA43C,0x6E4A26,0x7C8236,0xA8662A];
+  for(var j=0;j<n;j++){var o=j*6;e.set((r()-.5)*.35,pos[o+3],(r()-.5)*.35,'YXZ');q.setFromEuler(e);v.set(pos[o],pos[o+1],pos[o+2]);sc.set(pos[o+4],1,pos[o+4]*(.8+r()*.4));
+    M.compose(v,q,sc);im.setMatrixAt(j,M);c.setHex(teintes[Math.floor(r()*teintes.length)]).convertSRGBToLinear();im.setColorAt(j,c);cases[j]=pos[o+5]}
+  g.setAttribute('aFe',new T.InstancedBufferAttribute(cases,1));
+  im.frustumCulled=false;im.receiveShadow=true;im.castShadow=false;im.name='mdn-feuilles';S.scene.add(im);S.feuilles=im;
+  return im;
+}
+
 /* ── L'herbe et les fleurs autour du personnage (40 m), sur une grille stable : rien ne bouge quand on avance. ── */
 function MdHerbe(S){
   var T=THREE;this.S=S;this.cx=1e9;this.cz=1e9;this.ty={};var self=this;
@@ -59991,17 +60285,19 @@ function mdEau(S){
   mdvPatch(m,'eau',function(sh){
     Object.keys(U).forEach(function(k){sh.uniforms[k]=U[k]});
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tFonds;uniform sampler2D tVag;uniform float uE;uniform vec2 uVentD;uniform float uVentF;')
-      .replace('void main() {','float mdEh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvoid main() {')
+      .replace('void main() {','float mdEh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat mdEn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mdEh(i),mdEh(i+vec2(1.,0.)),f.x),mix(mdEh(i+vec2(0.,1.)),mdEh(i+vec2(1.,1.)),f.x),f.y);}\n'
+        // (la profondeur lissée sur 1,6 m : les facettes du relief ne dessinent plus de marches dans les hauts-fonds)
+        +'float mdProf(vec2 pu){if(pu.x<0.||pu.x>1.||pu.y<0.||pu.y>1.)return 10.;float e=1.6/(2.*uE);return (texture2D(tFonds,pu).r*2.+texture2D(tFonds,pu+vec2(e,0.)).r+texture2D(tFonds,pu-vec2(e,0.)).r+texture2D(tFonds,pu+vec2(0.,e)).r+texture2D(tFonds,pu-vec2(0.,e)).r)*(10./6.);}\nvoid main() {')
       .replace('#include <map_fragment>',[
         'vec2 pu=vec2((vMdPos.x+uE)/(2.*uE),(uE-vMdPos.z)/(2.*uE));',
-        'float prof=(pu.x<0.||pu.x>1.||pu.y<0.||pu.y>1.)?10.:texture2D(tFonds,pu).r*10.;',
+        'float prof=mdProf(pu);',
         'float dCam=length(vMdPos-cameraPosition);',
         // La couleur de l'eau elle-même : turquoise sur le sable, émeraude, puis bleu nuit au large.
         'vec3 cS=vec3(.055,.24,.22), cM=vec3(.012,.085,.09), cD=vec3(.004,.028,.05);',
         'vec3 eau=mix(cS,cM,smoothstep(.3,3.,prof)); eau=mix(eau,cD,smoothstep(3.,9.,prof));',
         // L'écume : au bord (moins de 60 cm), qui va et vient avec les vagues ; et quelques moutons par grand vent.
         'float t=uTemps;',
-        'vec2 q=vMdPos.xz*.35;float nE=mdEh(floor(q))*.5+mdEh(floor(q*2.3))*.5;',
+        'vec2 q=vMdPos.xz*.35;float nE=mdEn(q)*.5+mdEn(q*2.3+7.)*.5;',
         'float bord=smoothstep(.7,.05,prof)*(.55+.45*sin(t*1.3-prof*9.+nE*3.));',
         'float mout=uVentF*smoothstep(.82,.98,texture2D(tVag,vMdPos.xz*.02+uVentD*t*.01).r)*smoothstep(4.,9.,prof)*.6;',
         'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)+mout,0.,1.);',
@@ -60719,11 +61015,13 @@ function mdFaits(data){
   jours.forEach(function(j){if(parJour[j]>0){serie++;best=Math.max(best,serie)}else serie=0});
   var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0});
   var pay=pays.reduce(function(s,p){return s+Number(p.amount)},0);
-  return {seances:seances,val:val,fin:fin,live:live,serie:best,serieNow:serie,pay:pay,nbPay:pays.length};
+  // (l'expérience gagnée par les missions du monde : monde-missions.js)
+  var xpM=Math.max(0,Number((data.monde||{}).xp)||0);
+  return {seances:seances,val:val,fin:fin,live:live,serie:best,serieNow:serie,pay:pay,nbPay:pays.length,xpM:xpM};
 }
 /* Le niveau : chaque fait rapporte de l'expérience. */
 function mdNiveau(F){
-  var xp=Math.round(F.seances*4+F.val*90+F.fin*120+F.live*160+F.nbPay*60+F.pay/40+F.serie*30);
+  var xp=Math.round(F.seances*4+F.val*90+F.fin*120+F.live*160+F.nbPay*60+F.pay/40+F.serie*30+(F.xpM||0));
   var n=1;while(xp>=mdSeuil(n+1))n++;
   var a=mdSeuil(n), b=mdSeuil(n+1);
   return {n:n,xp:xp,p:(xp-a)/(b-a),reste:b-xp};
@@ -61248,6 +61546,10 @@ var MD_ICO={
   moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
+/* Les crochets des modules du jeu (missions, empire, embellir, défis) : construit (avant la forêt et les instances),
+   pret (l'interface posée), image (chaque image, avant le rendu), touche (true = la touche est prise), echap, fermer. */
+var MD_CROCHETS={construit:[],pret:[],image:[],touche:[],echap:[],fermer:[]};
+function mdCrochets(nom,S,a,b){var L=MD_CROCHETS[nom]||[], pris=false;for(var i=0;i<L.length;i++){try{if(L[i](S,a,b))pris=true}catch(e){console.warn('monde '+nom+':',e)}}return pris}
 
 /* ── Ouvrir, fermer ── */
 function mdOuvrir(focus){
@@ -61290,6 +61592,7 @@ function mdFermer(vite){
   var S=MD;MD=null;
   if(S){
     cancelAnimationFrame(S.raf);
+    mdCrochets('fermer',S);
     S.off.forEach(function(f){try{f()}catch(_){}});
     try{if(typeof mdReseauStop==='function')mdReseauStop(S)}catch(_){}
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
@@ -61361,8 +61664,11 @@ function mdConstruire(el,focus,etape){
   mdQuai(S);
   // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
   mdMemoriaux(S);
+  // Les couleurs de chaque firme : portiques, médaillons des ponts, bannières, totems de la Cité, mosaïques.
+  if(typeof mdEnseignes==='function')try{mdEnseignes(S)}catch(e){console.warn('monde enseignes:',e)}
   etape('La nature reprend ses droits…',76);
-  mdNaturePlanter(S);
+  mdNaturePlanter(S);mdFeuilles(S);
+  mdCrochets('construit',S);
   S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
@@ -61396,6 +61702,7 @@ function mdConstruireFin(S,el){
   mdBrancher(S);
   mdTaille();
   mdMinimapPrep(S);
+  mdCrochets('pret',S);
   mdcCalculer(S,0,true);
   if(typeof mdReseauDemarrer==='function')try{mdReseauDemarrer(S)}catch(e){console.warn('monde réseau:',e)}
   var t0=performance.now();
@@ -61509,8 +61816,8 @@ function mdInterfaceHTML(S){
         +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
         +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
-        +'<button type="button" class="md-rond" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
-        +'<button type="button" class="md-rond" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
+        +'<button type="button" class="md-rond" id="md-b-aide" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
+        +'<button type="button" class="md-rond" id="md-b-plein" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
         +'<button type="button" class="md-rond" onclick="mdFermer()" data-tip="Quitter le monde">'+mdIco('fermer')+'</button></div></div>'
     +'<button type="button" class="md-moi" onclick="mdSkinsOuvrir()" data-tip="Ton personnage et tes skins">'
       +'<span class="md-niv"><b>'+N.n+'</b><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="f"/><circle cx="20" cy="20" r="17" class="v" stroke-dasharray="'+(N.p*106.8).toFixed(1)+' 106.8" transform="rotate(-90 20 20)"/></svg></span>'
@@ -61549,7 +61856,9 @@ function mdEtiquettes(S){
   var add=function(o){var e=document.createElement('div');e.className='md-lab '+(o.cls||'');e.innerHTML=o.html;S.lab.appendChild(e);o.el=e;o.vu=false;S.labels.push(o);return o};
   S.W.iles.forEach(function(il,i){
     var U=il.urb, nb=il.nbComptes||0;
-    add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile',html:'<b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em>'});
+    // (le logo de la firme devant son nom)
+    var lg=typeof fLogo==='function'?fLogo(il.nom,'md-lab-lg'):'';
+    add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile'+(lg?' lg':''),html:lg+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em></span>'});
   });
   add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
@@ -61592,7 +61901,8 @@ function mdBrancher(S){
   var tape=function(e){
     if(!MD||e.target.closest&&e.target.closest('input,textarea'))return;
     var k=e.key.toLowerCase();
-    if(k==='escape'){if(document.getElementById('md-pan').classList.contains('on')){mdPanFermer();return}mdFermer();return}
+    if(e.type==='keydown'&&mdCrochets('touche',S,k,e)){e.preventDefault();return}
+    if(k==='escape'){if(e.type!=='keydown')return;if(mdCrochets('echap',S))return;if(document.getElementById('md-pan').classList.contains('on')){mdPanFermer();return}mdFermer();return}
     if(e.type==='keydown'){
       if(k==='c'){mdMode(S.mode==='ciel'?'marche':'ciel');return}
       if(k==='e'){mdInteragir();return}
@@ -61735,6 +62045,7 @@ function mdFrame(S,dt){
   var ext=S.mode==='marche'?85:Math.min(420,S.ciel.d*.5);var c2=S.dl.shadow.camera;if(Math.abs(c2.right-ext)>1){c2.left=-ext;c2.right=ext;c2.top=ext;c2.bottom=-ext;c2.updateProjectionMatrix()}
   S.dl.castShadow=S.dl.intensity>.05;
   if(typeof mdReseauFrame==='function')mdReseauFrame(S,dt);
+  mdCrochets('image',S,dt);
   S.renderer.render(S.scene,S.cam);
   mdEtiquettesFrame(S);
   if((S.mini=(S.mini||0)+dt)>.12){S.mini=0;mdMinimap(S)}
@@ -61875,6 +62186,11 @@ function mdMinimapPrep(S){
   S.batis.forEach(function(b){x.fillStyle=/crame/.test(b.k)?'#8E3A3E':b.c.live?'#8B5CF6':b.c.phase==='funded'?'#2FCB6E':'#E8E8EC';x.fillRect(b.x-4,b.z-4,8,8)});
   x.restore();
   S.miniFond=off;S.miniK=k;
+  // Le logo de chaque firme sur sa tour, cerclé de sa couleur (dès qu'il est chargé).
+  if(typeof mdeLogo==='function')S.W.iles.forEach(function(il){mdeLogo(il).then(function(im){if(!im||MD!==S)return;
+    var p=il.tour||{x:il.x,z:il.z}, cx=N/2+p.x*k, cz=N/2+p.z*k, r=8.5;
+    x.save();x.fillStyle='#0D0D0F';x.beginPath();x.arc(cx,cz,r,0,Math.PI*2);x.fill();x.strokeStyle=mdeCouleur(il);x.lineWidth=1.6;x.stroke();
+    x.beginPath();x.arc(cx,cz,r-1.4,0,Math.PI*2);x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,cx-r*.7,cz-r*.7,r*1.4,r*1.4);x.restore()})});
 }
 function mdMinimap(S){
   var cv=document.getElementById('md-mini');if(!cv||!S.miniFond)return;
@@ -62079,6 +62395,1062 @@ function mdReseauFrame(S,dt){
     o.lab.x=o.x;o.lab.y=o.y+2.3;o.lab.z=o.z;
   });
 }
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — les enseignes des prop firms (outils/monde/). Choix de l'utilisateur : « qu'on voie les logos
+   des firmes dans le monde ». Chaque île porte les couleurs de sa firme, de la Cité jusqu'à sa tour :
+   - dans la Cité, au départ de chaque avenue, un TOTEM « Avenue … » (l'avenue porte le nom de la firme où elle mène) ;
+   - des BANNIÈRES aux lampadaires de cette avenue, du pont, et de l'avenue de l'île ;
+   - sur le pylône du pont, le MÉDAILLON de la firme, qu'on voit de toute la Cité ;
+   - au bout du pont, un PORTIQUE au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville) ;
+   - sur la place de la tour, le logo en MOSAÏQUE devant l'entrée.
+   Portiques, totems et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
+   posés sur une tuile sombre, comme sur le site, et redessinés sur canevas ; chaque sorte d'enseigne n'est qu'un dessin
+   pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un lampadaire, un arbre ou un
+   mur (`mdeLibre`).
+   ══════════════════════════════════════════════════════════════════════ */
+var MDE_POLICE='{P} {T}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif';
+// (au doigt, des atlas plus légers)
+var MDE_K=window.matchMedia&&matchMedia('(pointer:coarse)').matches?.6:1;
+function mdeFonte(T,P){return MDE_POLICE.replace('{T}',Math.max(6,Math.round(T))).replace('{P}',P||600)}
+function mdeCouleur(il){try{return typeof jdFirmeCouleur==='function'?jdFirmeCouleur(il.nom):'#8A8F98'}catch(_){return '#8A8F98'}}
+function mdeSigle(il){try{if(typeof jdFirmeSigle==='function')return jdFirmeSigle(il.nom)}catch(_){}return String(il.nom||'?').slice(0,2).toUpperCase()}
+/* Le logo d'une île, chargé une fois (une promesse : l'image, ou null). */
+var MDE_IMG={};
+function mdeLogo(il){
+  if(MDE_IMG[il.id])return MDE_IMG[il.id];
+  MDE_IMG[il.id]=new Promise(function(ok){if(!il.logo)return ok(null);var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=il.logo});
+  return MDE_IMG[il.id];
+}
+function mdeRond(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+/* Le logo dans un carré (px, py, côté c) : la tuile sombre du site (filet clair), le logo agrandi en deux passes. */
+function mdeTuile(x,im,px,py,c,il,rond){
+  x.save();
+  x.fillStyle='#0D0D0F';if(rond){x.beginPath();x.arc(px+c/2,py+c/2,c/2,0,Math.PI*2)}else mdeRond(x,px,py,c,c,c*.2);x.fill();
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=Math.max(1,c*.02);x.stroke();
+  var m=c*(rond?.2:.12);
+  if(im){
+    var t=document.createElement('canvas'), w=Math.min(512,Math.max(im.width*2,64));t.width=t.height=w;var tx=t.getContext('2d');
+    tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(im,0,0,w,w);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,px+m,py+m,c-2*m,c-2*m);
+  }else{x.fillStyle='#fff';x.font=mdeFonte(c*.4,700);x.textAlign='center';x.textBaseline='middle';x.fillText(mdeSigle(il),px+c/2,py+c/2)}
+  x.restore();
+}
+/* Une ligne de texte réduite jusqu'à tenir dans maxW. */
+function mdeTexte(x,txt,px,py,maxW,T,coul,P){
+  var t=T;x.font=mdeFonte(t,P);while(x.measureText(txt).width>maxW&&t>8){t*=.92;x.font=mdeFonte(t,P)}
+  x.fillStyle=coul||'#fff';x.fillText(txt,px,py);
+}
+/* Un atlas : une case par dessin (dessin(x, case, l, h) dans la case), repeint dès que les logos sont chargés. */
+function mdeAtlas(cases,cols,cw,ch,dessin){
+  var T=THREE, rows=Math.max(1,Math.ceil(cases.length/cols)), cv=document.createElement('canvas');cv.width=cols*cw;cv.height=rows*ch;var x=cv.getContext('2d');
+  var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
+  var peindre=function(){x.clearRect(0,0,cv.width,cv.height);cases.forEach(function(c,k){var cx=(k%cols)*cw, cy=Math.floor(k/cols)*ch;x.save();x.beginPath();x.rect(cx,cy,cw,ch);x.clip();x.translate(cx,cy);dessin(x,c,cw,ch);x.restore()});tex.needsUpdate=true};
+  peindre();
+  Promise.all(cases.map(function(c){return mdeLogo(c.il).then(function(im){c.im=im})})).then(peindre);
+  tex.mdeCols=cols;tex.mdeRows=rows;
+  return tex;
+}
+/* La matière d'un atlas : chaque exemplaire lit sa case (aCase) ; lum = enseigne lumineuse la nuit. */
+function mdeMatiere(S,tex,lum,opts,cle){
+  var T=THREE, cols=tex.mdeCols, rows=tex.mdeRows, m=new T.MeshStandardMaterial(Object.assign({map:tex,roughness:.55,metalness:0,envMap:S.env,envMapIntensity:.5},opts||{}));
+  if(lum){m.emissive=new T.Color(1,1,1);m.emissiveMap=tex;m.emissiveIntensity=1}
+  m.onBeforeCompile=function(sh){
+    sh.uniforms.uNuit=MDV_U.uNuit;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aCase;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_UV\nvUv=(vUv+vec2(mod(aCase,'+cols+'.),'+(rows-1)+'.-floor(aCase/'+cols+'.+.001)))/vec2('+cols+'.,'+rows+'.);\n#endif');
+    if(lum)sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNuit;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=.03+uNuit*1.15;');
+  };
+  m.customProgramCacheKey=function(){return 'mde-'+cle};
+  return m;
+}
+/* Des panneaux en instances (un seul dessin) : chaque {x, y, z, ry, rx, w, h, k (case)}. */
+function mdePanneaux(S,mat,L,nom){
+  var T=THREE, n=L.length;if(!n)return null;
+  var geo=new T.PlaneGeometry(1,1), im=new T.InstancedMesh(geo,mat,n), M=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(), cases=new Float32Array(n);
+  L.forEach(function(p,i){e.set(p.rx||0,p.ry,0,'YXZ');q.setFromEuler(e);M.compose(v.set(p.x,p.y,p.z),q,sc.set(p.w,p.h,1));im.setMatrixAt(i,M);cases[i]=p.k});
+  geo.setAttribute('aCase',new T.InstancedBufferAttribute(cases,1));
+  im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.name=nom;S.scene.add(im);
+  return im;
+}
+/* Libre ? Aucun obstacle (lampadaire, arbre, mur, voiture garée…) à moins de r de ce point. */
+function mdeLibre(S,x,z,r){
+  return !S.cols.some(function(o){
+    if(o.bx){var dx=x-o.x, dz=z-o.z, lx=dx*o.c-dz*o.s, lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r}
+    return Math.hypot(x-o.x,z-o.z)<o.r+r;
+  });
+}
+function mdeArbre(S,x,z,r){return (S.arbres||[]).some(function(a){return Math.hypot(a.x-x,a.z-z)<r})}
+
+/* ── Les dessins ── */
+// Le portique : deux cases par île (« Bienvenue chez », puis « À bientôt » au dos), 4 : 1.
+function mdeDessinPortique(x,c,w,h){
+  x.fillStyle='#15171C';x.fillRect(0,0,w,h);
+  var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(0,0,0,.12)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle=c.col;x.fillRect(0,0,w,h*.045);x.fillRect(0,h*.955,w,h*.045);
+  mdeTuile(x,c.im,h*.13,h*.14,h*.72,c.il);
+  x.textAlign='left';x.textBaseline='alphabetic';
+  x.font=mdeFonte(h*.13,600);x.fillStyle='rgba(255,255,255,.6)';x.fillText(c.dos?'À BIENTÔT':'BIENVENUE CHEZ',h*1.04,h*.38);
+  mdeTexte(x,c.il.nom,h*1.02,h*.74,w-h*1.02-h*.16,h*.34,'#fff',650);
+}
+// Le totem de la Cité : « Avenue » et le nom de la firme, 2 : 3.
+function mdeDessinTotem(x,c,w,h){
+  x.fillStyle='#15171C';x.fillRect(0,0,w,h);
+  var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.14)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle=c.col;x.fillRect(0,0,w,h*.022);
+  mdeTuile(x,c.im,w*.2,h*.1,w*.6,c.il);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.font=mdeFonte(h*.042,600);x.fillStyle='rgba(255,255,255,.58)';x.fillText('AVENUE',w/2,h*.64);
+  mdeTexte(x,c.il.nom,w/2,h*.75,w*.86,h*.085,'#fff',650);
+  x.fillStyle=c.col;x.fillRect(w*.36,h*.81,w*.28,Math.max(2,h*.008));
+}
+// La bannière : le logo et le nom sur la couleur de la firme, 1 : 2.
+function mdeDessinBanniere(x,c,w,h){
+  x.fillStyle=c.col;x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,h*.62,w,h*.38);
+  x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,0,w,h*.025);
+  mdeTuile(x,c.im,w*.16,h*.1,w*.68,c.il);
+  x.textAlign='center';x.textBaseline='alphabetic';mdeTexte(x,c.il.nom,w/2,h*.78,w*.88,h*.085,'#fff',700);
+  x.fillStyle='rgba(255,255,255,.75)';x.fillRect(w*.32,h*.85,w*.36,Math.max(2,h*.01));
+}
+// Le médaillon (pylône) et la mosaïque (place) : le logo dans un anneau à la couleur de la firme.
+function mdeDessinMedaillon(x,c,w,h){
+  var r=w/2;
+  x.fillStyle='#E4DED0';x.beginPath();x.arc(r,r,r-1,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(70,64,52,.38)';x.lineWidth=Math.max(1,w*.006);
+  for(var k=0;k<36;k++){var a=k/36*Math.PI*2;x.beginPath();x.moveTo(r+Math.cos(a)*(r*.86),r+Math.sin(a)*(r*.86));x.lineTo(r+Math.cos(a)*(r-2),r+Math.sin(a)*(r-2));x.stroke()}
+  x.fillStyle=c.col;x.beginPath();x.arc(r,r,r*.84,0,Math.PI*2);x.fill();
+  mdeTuile(x,c.im,r-r*.7,r-r*.7,r*1.4,c.il,true);
+}
+
+/* ── Tout poser : après la ville, la rue, les ponts et le mémorial. ── */
+function mdEnseignes(S){
+  var T=THREE, W=S.W, I=S.inst, iles=W.iles, m4=new T.Matrix4(), K=MDE_K;
+  var E=S.enseignes={portiques:[],totems:[],medaillons:[],mosaiques:[],bannieres:0};
+  var cIle={}, cases=iles.map(function(il,k){var c={il:il,col:mdeCouleur(il),k:k};cIle[il.id]=c;return c});
+  E.cases={};iles.forEach(function(il,k){E.cases[il.id]=k});
+  // Les atlas (case k = île k ; le portique a deux cases par île).
+  var casesP=[];cases.forEach(function(c){casesP.push(c,{il:c.il,col:c.col,dos:true})});
+  var tPort=mdeAtlas(casesP,4,Math.round(640*K),Math.round(160*K),mdeDessinPortique);
+  var tTot=mdeAtlas(cases,4,Math.round(320*K),Math.round(480*K),mdeDessinTotem);
+  var tBan=mdeAtlas(cases,4,Math.round(160*K),Math.round(320*K),mdeDessinBanniere);
+  var tMed=mdeAtlas(cases,4,Math.round(320*K),Math.round(320*K),mdeDessinMedaillon);
+  var port=[], tot=[], ban=[], med=[], mos=[], dos=[];
+  iles.forEach(function(il,k){
+    var U=il.urb, P=W.ponts.find(function(p){return p.ile===il.id});if(!P)return;
+    var ux=P.ux, uz=P.uz, lx=-uz, lz=ux, ry=Math.atan2(ux,uz);
+    // ① Le portique : sur l'avenue de l'île, à une douzaine de mètres du bout du pont (on le voit en arrivant), là où ses
+    // deux piliers tombent sur les trottoirs, loin des lampadaires et des platanes. Une avenue trop courte : au bout du pont.
+    var A=U.avenue, dMax=A?A.u1-A.u0-5.5:0, choix=null;
+    [12,13,11,14,10,15,16,9,17,18,8,19,20,7,21,22,6].some(function(d){if(d>dMax)return false;
+      var cx=P.x1+ux*d, cz=P.z1+uz*d, ok=[-1,1].every(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3;return mdTrottoir(W,px,pz)&&mdeLibre(S,px,pz,.75)&&!mdeArbre(S,px,pz,3.3)});
+      if(ok)choix=d;return ok});
+    if(choix==null)choix=-1.5;
+    var cx=P.x1+ux*choix, cz=P.z1+uz*choix, y=mdSolMarche(W,cx,cz).y, g=I.groupe(cx,cz,7,170);
+    [-1,1].forEach(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3, py=mdSolMarche(W,px,pz).y;
+      I.poser(g,'#c_metal',mdvMatM(px,py+3.6,pz,ry,.5,7.2,.5,m4));I.poser(g,'#c_noir',mdvMatM(px,py+.2,pz,ry,.82,.4,.82,m4));
+      S.cols.push({x:px,z:pz,r:.45,h:8})});
+    I.poser(g,'#c_metal',mdvMatM(cx,y+7.42,cz,ry,11.4,.42,.5,m4));I.poser(g,'#c_noir',mdvMatM(cx,y+6.25,cz,ry,7.6,1.95,.24,m4));
+    // (côté pont « Bienvenue chez … », côté ville « À bientôt »)
+    port.push({x:cx-ux*.13,y:y+6.25,z:cz-uz*.13,ry:ry+Math.PI,w:7.3,h:1.82,k:k*2},{x:cx+ux*.13,y:y+6.25,z:cz+uz*.13,ry:ry,w:7.3,h:1.82,k:k*2+1});
+    E.portiques.push({ile:il.id,x:cx,y:y,z:cz,d:choix,ux:ux,uz:uz});
+    // ② Le médaillon du pylône : entre les deux fûts, au-dessus de la traverse, sur ses deux faces.
+    var sm=P.L/2, ym=mdTablier(W,P,sm), xm=P.x0+ux*sm, zm=P.z0+uz*sm, yd=ym+27;
+    med.push({x:xm-ux*.27,y:yd,z:zm-uz*.27,ry:ry+Math.PI,w:3.3,h:3.3,k:k},{x:xm+ux*.27,y:yd,z:zm+uz*.27,ry:ry,w:3.3,h:3.3,k:k});
+    dos.push({x:xm,y:yd,z:zm,ry:ry});E.medaillons.push({ile:il.id,x:xm,y:yd,z:zm});
+    // ③ Le totem de la Cité, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
+    var a=il.a, ca=Math.cos(a), sa=Math.sin(a), tl=-sa, tz=ca, posT=null;
+    [[51.8,6.8],[52.6,6.8],[51.8,-6.8],[52.6,-6.8],[54,7.2],[54,-7.2]].some(function(q){var x0=ca*q[0]+tl*q[1], z0=sa*q[0]+tz*q[1];
+      var ok=mdTrottoir(W,x0,z0)&&mdeLibre(S,x0,z0,.6)&&mdeLibre(S,x0+tl*1.15,z0+tz*1.15,.35)&&mdeLibre(S,x0-tl*1.15,z0-tz*1.15,.35);if(ok)posT={x:x0,z:z0};return ok});
+    if(posT){var ra=Math.atan2(ca,sa), hy=mdSolMarche(W,posT.x,posT.z).y, g2=I.groupe(posT.x,posT.z,3,150);
+      I.poser(g2,'#c_pierre',mdvMatM(posT.x,hy+.25,posT.z,ra,2.6,.5,.62,m4));I.poser(g2,'#c_noir',mdvMatM(posT.x,hy+2.2,posT.z,ra,2.3,3.5,.2,m4));
+      tot.push({x:posT.x-ca*.11,y:hy+2.22,z:posT.z-sa*.11,ry:ra+Math.PI,w:2.18,h:3.27,k:k},{x:posT.x+ca*.11,y:hy+2.22,z:posT.z+sa*.11,ry:ra,w:2.18,h:3.27,k:k});
+      S.cols.push({x:posT.x,z:posT.z,r:1.3,h:4});E.totems.push({ile:il.id,x:posT.x,y:hy,z:posT.z})}
+    // ⑤ La mosaïque, sur la place, devant l'entrée de la tour (côté Cité).
+    // (entre la tour et la rangée de platanes du bord de la place : 3,4 m, décalée si un tronc est trop près)
+    if(il.tour){var pm=null;[0,1.2,-1.2,2.4,-2.4].some(function(v){var q=mdMonde(U,10.05,v);if(!mdeArbre(S,q.x,q.z,2.15)){pm=q;return true}return false});
+      if(pm){mos.push({x:pm.x,y:U.placeH+MD_TROT_H+.012,z:pm.z,ry:Math.atan2(U.ux,U.uz),rx:-Math.PI/2,w:3.4,h:3.4,k:k});E.mosaiques.push({ile:il.id,x:pm.x,z:pm.z})}}
+  });
+  // ④ Les bannières : à chaque lampadaire d'une avenue qui mène à une firme (la Cité, le pont, l'île), deux faces dos à
+  // dos, accrochées côté chaussée, tournées vers ceux qui passent ; une potence les tient.
+  (S.lampesBan||[]).forEach(function(L){var c=cIle[L.ile];if(!c)return;
+    var ry=Math.atan2(L.ux,L.uz), bx=L.x+L.tx*.5, bz=L.z+L.tz*.5, yb=L.y+3.15;
+    ban.push({x:bx+L.ux*.025,y:yb,z:bz+L.uz*.025,ry:ry,w:.68,h:1.36,k:c.k},{x:bx-L.ux*.025,y:yb,z:bz-L.uz*.025,ry:ry+Math.PI,w:.68,h:1.36,k:c.k});
+    var gb=I.groupe(bx,bz,1.5,80);
+    I.poser(gb,'#c_metal',mdvMatM(L.x+L.tx*.48,yb+.72,L.z+L.tz*.48,ry,.96,.045,.045,m4));
+    I.poser(gb,'#c_metal',mdvMatM(L.x+L.tx*.48,yb-.7,L.z+L.tz*.48,ry,.96,.035,.035,m4));
+    E.bannieres++;
+  });
+  // Les dessins : quatre matières, cinq instances (le médaillon a son disque d'acier sombre).
+  var mP=mdeMatiere(S,tPort,true,{roughness:.42},'p'), mT=mdeMatiere(S,tTot,true,{roughness:.42},'t');
+  var mB=mdeMatiere(S,tBan,false,{roughness:.82},'b');E.matBan=mB;
+  var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
+  E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
+  if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=new T.MeshStandardMaterial({color:0x1B1D22,roughness:.38,metalness:.6,envMap:S.env,envMapIntensity:.7}), ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
+    dos.forEach(function(p,i){e.set(Math.PI/2,p.ry,0,'YXZ');q.setFromEuler(e);m4.compose(v.set(p.x,p.y,p.z),q,sc);ci.setMatrixAt(i,m4)});
+    ci.frustumCulled=false;ci.castShadow=true;ci.receiveShadow=true;ci.name='mde-medaillons-dos';S.scene.add(ci);E.im.push(ci)}
+  return E;
+}
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — les missions (outils/monde/). Choix de l'utilisateur : « donner du sens au jeu ».
+   Chaque jour, des missions récompensent les bonnes habitudes du trader — poser son équation du risque, tenir sa
+   Discipline, respecter sa perte max, noter sa séance, écrire le mot du jour — et JAMAIS la prise de risque : rien ne
+   demande de trader, de gagner ni de prendre plus de positions ; une mission « si tu trades » ne compte que les jours
+   tradés (sinon elle ne compte pas du tout). Chaque semaine, de plus grandes (dont une vraie journée de repos), et deux
+   missions du monde par jour, les mêmes pour tous. Elles rapportent de l'expérience (le niveau) et de l'or (embellir sa
+   ville : monde-deco.js), annoncés par un simple bandeau (pas de son, pas de confettis).
+   Les habitudes sont lues dans les données (on ne déclare rien) ; « Y aller » ouvre l'équation, la Discipline ou le
+   calendrier. Données : users/{uid}.monde.mis = {j (jour de Paris), f {id: 1} (faites ce jour-là), s (semaine), fs,
+   c (compteurs du jour : port, iles, km, nage, barre, gestes, tresor, defi)}, monde.xp (XP des missions), monde.or (or
+   gagné par les missions). L'or des payouts : 1 pour 25 $ reçus.
+   ══════════════════════════════════════════════════════════════════════ */
+Object.assign(MD_ICO,{
+  empire:'<path d="M4 20h16M5 20V9l3 2 4-6 4 6 3-2v11"/><path d="M10 20v-4h4v4"/>',
+  mission:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  ok:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  piece:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.6-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/>',
+  bouclier:'<path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/>',
+  note:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h6"/>',
+  lune:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>',
+  payout:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
+  portique:'<path d="M4 20V6M20 20V6M3 6h18M7 9h10v4H7z"/>',
+  vague:'<path d="M3 15c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2"/><circle cx="14" cy="7" r="2"/>',
+  barre:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M18.4 5.6l-2.9 2.9M8.5 15.5l-2.9 2.9"/>',
+  ile:'<path d="M3 18c3 0 4-1.5 9-1.5S18 18 21 18"/><path d="M12 16.5V9M12 9c-2-2.5-5-2.5-7-1M12 9c2-2.5 5-2.5 7-1M12 9c-1-2.4-.5-4.5 1.5-5.5"/>',
+  chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/>',
+  pinceau:'<path d="M14.5 4.5l5 5-8.5 8.5-5-5z"/><path d="M6 13l-2.5 5.5L9 16"/>',
+  drapeau:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  livre:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>',
+  tresor:'<path d="M4 10l8-5 8 5M5 10h14v9H5zM9 19v-6h6v6"/>'
+});
+
+/* ── Les dates (heure de Paris) ── */
+function mdmAuj(){try{if(typeof todayISO==='function')return todayISO()}catch(_){}return new Date().toISOString().slice(0,10)}
+function mdmIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+/* La semaine du lundi au dimanche : sa clé (« 2026-S41 ») et ses sept jours. */
+function mdmSemaine(iso){
+  var d=new Date(iso+'T12:00:00'), wd=(d.getDay()+6)%7, lun=new Date(d);lun.setDate(d.getDate()-wd);
+  var jours=[];for(var i=0;i<7;i++){var x=new Date(lun);x.setDate(lun.getDate()+i);jours.push(mdmIso(x))}
+  var jeu=new Date(lun);jeu.setDate(lun.getDate()+3);var j4=new Date(jeu.getFullYear(),0,4), n=1+Math.round(((jeu-j4)/864e5-3+((j4.getDay()+6)%7))/7);
+  return {cle:jeu.getFullYear()+'-S'+(n<10?'0':'')+n,jours:jours};
+}
+
+/* ── Ce qu'on lit dans les données du trader ── */
+function mdmContexte(data){
+  data=data||getUserData()||{};
+  var j=mdmAuj(), sem=mdmSemaine(j), A=data.accounts||{}, risk=(data.risk&&data.risk.days)||{};
+  var tenu=function(iso){try{return typeof dscScoreDe==='function'&&typeof dscTenu==='function'?dscTenu(dscScoreDe(iso)):!!risk[iso]}catch(_){return false}};
+  var parfait=function(iso){try{return typeof dscParfait==='function'&&dscParfait(dscScoreDe(iso))}catch(_){return false}};
+  // Les séances du jour, compte par compte (avec sa perte max du jour quand elle est saisie).
+  var seances=[];
+  Object.keys(A).forEach(function(n){var a=A[n]||{};if(a.state==='blown'&&String(a.blownAt||'').slice(0,10)!==j)return;
+    ['challenge','funded'].forEach(function(ph){((a[ph]||{}).days||[]).forEach(function(d){
+      if(String(d&&d.date||'').slice(0,10)!==j)return;var pl=parseFloat(d.pl);if(!(pl||pl===0)||(!pl&&!d.ajoutee&&!(d.tv&&d.tv.length)))return;
+      seances.push({cpt:n,pl:pl||0,dll:Math.abs(parseFloat(a.dailyLoss)||0),note:d.score!=null&&String(d.score).trim()!==''})})});
+  });
+  var crame=Object.keys(A).some(function(n){var a=A[n]||{};return a.state==='blown'&&String(a.blownAt||'').slice(0,10)===j});
+  var rit=data.rituals||{}, cal=data.calNotes||{}, pays=((data.accounting||{}).payouts||[]).filter(function(p){return Number(p.amount)>0});
+  return {data:data,j:j,sem:sem,rit:rit,cal:cal,risk:risk,tenu:tenu,parfait:parfait,seances:seances,crame:crame,pays:pays};
+}
+
+/* ── Les missions ── p : jour, semaine, monde ; si : « si tu trades » (ne compte que les jours tradés). ── */
+var MDM_DEF=[
+  {id:'eq',p:'jour',ico:'cible',nom:'Pose ton équation du risque',quoi:'Avant le premier graphique : le feu, la taille, tes comptes.',xp:40,or:15,aller:'eq',
+    lire:function(C){return {ok:!!(C.rit[C.j]&&C.rit[C.j].posee)}}},
+  {id:'dsc',p:'jour',ico:'bouclier',nom:'Fais ton bilan de Discipline',quoi:'Coche ce que tu as tenu aujourd’hui.',xp:40,or:15,aller:'dsc',
+    lire:function(C){return {ok:C.tenu(C.j)}}},
+  {id:'regles',p:'jour',ico:'ok',nom:'Tiens toutes tes règles',quoi:'Un bilan du soir sans case vide.',xp:50,or:20,aller:'dsc',
+    lire:function(C){return {ok:C.parfait(C.j)}}},
+  {id:'perte',p:'jour',si:true,ico:'bouclier',nom:'Reste sous ta perte max du jour',quoi:'Si tu trades : aucune séance au-delà de la perte max de son compte, aucun compte cramé.',xp:50,or:20,aller:'cal',
+    lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var ok=!C.crame&&S.every(function(x){return !(x.dll>0)||x.pl>=-x.dll});return {ok:ok,rate:!ok}}},
+  {id:'noter',p:'jour',si:true,ico:'note',nom:'Note ta séance',quoi:'Si tu trades : une note sur 10 pour chaque séance du jour.',xp:30,or:10,aller:'cal',
+    lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var n=S.filter(function(x){return x.note}).length;return {ok:n===S.length,prog:[n,S.length]}}},
+  {id:'mot',p:'jour',ico:'note',nom:'Écris le mot du jour',quoi:'Une ligne dans ton calendrier ou ta Discipline : ce que tu retiens.',xp:30,or:10,aller:'cal',
+    lire:function(C){var c=C.cal[C.j], r=C.risk[C.j];return {ok:!!(c&&String(c.txt||'').trim())||!!(r&&String(r.conclusion||'').trim())}}},
+  {id:'eq3',p:'semaine',ico:'cible',nom:'Pose l’équation 3 jours',quoi:'Trois matins cette semaine.',xp:120,or:50,aller:'eq',
+    lire:function(C){var n=C.sem.jours.filter(function(d){return C.rit[d]&&C.rit[d].posee}).length;return {ok:n>=3,prog:[Math.min(n,3),3]}}},
+  {id:'dsc4',p:'semaine',ico:'bouclier',nom:'Tiens ta Discipline 4 jours',quoi:'Quatre bilans du soir cette semaine.',xp:120,or:50,aller:'dsc',
+    lire:function(C){var n=C.sem.jours.filter(function(d){return C.tenu(d)}).length;return {ok:n>=4,prog:[Math.min(n,4),4]}}},
+  {id:'repos',p:'semaine',ico:'lune',nom:'Prends un vrai jour de repos',quoi:'Marque un jour « Repos » dans ton calendrier : se reposer fait partie du métier.',xp:60,or:30,aller:'cal',
+    lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='repos'})}}},
+  {id:'revue',p:'semaine',ico:'calendrier',nom:'Fais ta revue de la semaine',quoi:'Marque un jour « Revue » dans ton calendrier.',xp:80,or:40,aller:'cal',
+    lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='revue'})}}},
+  {id:'payout',p:'semaine',bonus:true,ico:'payout',nom:'Encaisse un payout',quoi:'En bonus : un payout reçu cette semaine.',xp:150,or:80,aller:'compta',
+    lire:function(C){return {ok:C.pays.some(function(p){return C.sem.jours.indexOf(String(p.date||'').slice(0,10))>=0})}}},
+  // Dans le monde : deux par jour, tirées du jour (les mêmes pour tout le monde).
+  {id:'w-port',p:'monde',ico:'portique',nom:'Passe sous 3 portiques',quoi:'L’entrée de trois îles, au bout de leur pont.',xp:20,or:10,cible:3,cpt:'port'},
+  {id:'w-km',p:'monde',ico:'auto',nom:'Roule 2 km',quoi:'En voiture ou à moto, dans les rues de l’archipel.',xp:20,or:10,cible:2000,cpt:'km',unite:'m'},
+  {id:'w-nage',p:'monde',ico:'vague',nom:'Nage 150 m',quoi:'Entre dans la mer depuis une plage, ou saute d’un ponton.',xp:20,or:10,cible:150,cpt:'nage',unite:'m'},
+  {id:'w-barre',p:'monde',ico:'barre',nom:'Prends la barre d’un yacht',quoi:'À la marina de la Cité.',xp:20,or:10,cible:1,cpt:'barre'},
+  {id:'w-iles',p:'monde',ico:'ile',nom:'Visite 3 îles',quoi:'Trois quartiers de prop firms.',xp:20,or:10,cible:3,cpt:'iles'},
+  {id:'w-geste',p:'monde',ico:'salut',nom:'Salue, applaudis et danse',quoi:'Les trois gestes (touches 1, 2, 3).',xp:15,or:8,cible:3,cpt:'gestes'},
+  {id:'w-tresor',p:'monde',ico:'tresor',nom:'Fais le tour du Trésor',quoi:'Sur la place, tout autour de la rotonde.',xp:15,or:8,cible:4,cpt:'tresor'},
+  {id:'w-defi',p:'monde',ico:'chrono',nom:'Termine un défi',quoi:'Une course de l’onglet Défis.',xp:30,or:15,cible:1,cpt:'defi'}
+];
+function mdmDef(id){return MDM_DEF.find(function(m){return m.id===id})}
+/* Les deux missions du monde du jour (les mêmes pour tous). */
+function mdmDuMonde(j){
+  var L=MDM_DEF.filter(function(m){return m.p==='monde'}), h=mdHash('missions|'+j), a=h%L.length, b=(a+1+((h>>>8)%(L.length-1)))%L.length;
+  return [L[a],L[b]];
+}
+
+/* ── L'état des missions (remis à zéro chaque jour, chaque semaine) ── */
+function mdmEtat(){
+  var d=getUserData()||{}, m=d.monde||{}, mis=Object.assign({},m.mis||{}), j=mdmAuj(), s=mdmSemaine(j).cle;
+  if(mis.j!==j){mis.j=j;mis.f={};mis.c={}}
+  if(mis.s!==s){mis.s=s;mis.fs={}}
+  mis.f=mis.f||{};mis.fs=mis.fs||{};mis.c=mis.c||{};
+  return mis;
+}
+/* La liste du moment : [{d (définition), e (état lu), fait (récompense déjà reçue), compte (dans le total)}]. */
+function mdmListe(S){
+  var C=mdmContexte(), mis=S.mis||(S.mis=mdmEtat()), out=[];
+  MDM_DEF.forEach(function(d){if(d.p==='monde')return;
+    var e={};try{e=d.lire(C)||{}}catch(_){}
+    var fait=!!(d.p==='jour'?mis.f[d.id]:mis.fs[d.id]);
+    out.push({d:d,e:e,fait:fait,compte:!e.sans&&!d.bonus});
+  });
+  mdmDuMonde(C.j).forEach(function(d){var v=mdmCompteur(mis,d);out.push({d:d,e:{ok:v>=d.cible,prog:[Math.min(v,d.cible),d.cible]},fait:!!mis.f[d.id],compte:true})});
+  return out;
+}
+function mdmCompteur(mis,d){var c=mis.c[d.cpt];return Array.isArray(c)?c.length:(Number(c)||0)}
+
+/* ── L'or : 1 pour 25 $ de payouts reçus, plus celui des missions ; moins ce que coûtent les embellissements. ── */
+function mdOr(S){
+  var m=(getUserData()||{}).monde||{}, F=S&&S.F||mdFaits(), pay=Math.floor((F.pay||0)/25), mi=Math.max(0,Math.floor(Number(m.or)||0));
+  var dep=(m.deco||[]).reduce(function(s,x){var it=typeof MDD_CAT!=='undefined'&&MDD_CAT[x.t];return s+(it?it.prix:0)},0);
+  return {payouts:pay,missions:mi,depense:dep,solde:Math.max(0,pay+mi-dep)};
+}
+
+/* ── Vérifier : chaque mission tout juste remplie rapporte son XP et son or (une fois). ── */
+function mdmVerifier(S,muet){
+  if(!S)return;
+  var L=mdmListe(S), mis=S.mis, gain=[];
+  L.forEach(function(q){if(q.fait||!q.e.ok)return;
+    if(q.d.p==='semaine')mis.fs[q.d.id]=1;else mis.f[q.d.id]=1;
+    q.fait=true;gain.push(q.d)});
+  if(gain.length){
+    var d=getUserData()||{}, m=d.monde||{}, xp=(Number(m.xp)||0), or=(Number(m.or)||0), n0=S.niv.n;
+    gain.forEach(function(g){xp+=g.xp;or+=g.or});
+    mdMondeSauver({mis:mdmCopie(mis),xp:xp,or:or});
+    S.F.xpM=xp;S.niv=mdNiveau(S.F);
+    if(!muet)gain.forEach(function(g){mdmToast(S,'ok','Mission accomplie',g.nom,'+'+g.xp+' XP · +'+g.or+' or')});
+    if(S.niv.n>n0&&!muet)mdmToast(S,'niv','Niveau '+S.niv.n,'Ton empire grandit','Encore '+S.niv.reste+' XP pour le suivant');
+    mdmMoiMaj(S);
+  }
+  mdmTracker(S);
+  return gain;
+}
+function mdmCopie(o){return JSON.parse(JSON.stringify(o))}
+/* La carte du joueur (en bas à gauche) : le niveau et l'or. */
+function mdmMoiMaj(S){
+  var b=document.querySelector('#md .md-moi');if(!b)return;var N=S.niv;
+  var n=b.querySelector('.md-niv b');if(n)n.textContent=N.n;
+  var c=b.querySelector('.md-niv .v');if(c)c.setAttribute('stroke-dasharray',(N.p*106.8).toFixed(1)+' 106.8');
+  var t=b.querySelector('.md-moi-t em');if(t)t.innerHTML='Niveau '+N.n+' · '+mdE(S.skin.nom)+' <span class="md-moi-or">'+mdIco('piece')+mdOr(S).solde+'</span>';
+}
+
+/* ── Les bandeaux (un à la fois, sans bruit) ── */
+function mdmToast(S,ty,titre,txt,gain){
+  var q=S.toasts||(S.toasts=[]);q.push({ty:ty,titre:titre,txt:txt,gain:gain});if(q.length===1)mdmToastSuivant(S);
+}
+function mdmToastSuivant(S){
+  var q=S.toasts, el=document.getElementById('md-toast');if(!q||!q.length||!el)return;
+  var o=q[0];
+  el.className='md-toast '+o.ty;
+  el.innerHTML='<span class="md-toast-i">'+mdIco(o.ty==='niv'?'empire':o.ty==='defi'?'chrono':o.ty==='info'?'aide':'ok')+'</span><span class="md-toast-t"><b>'+mdE(o.titre)+'</b><em>'+mdE(o.txt)+'</em></span>'+(o.gain?'<span class="md-toast-g">'+mdE(o.gain)+'</span>':'');
+  requestAnimationFrame(function(){el.classList.add('on')});
+  clearTimeout(S.toastT);
+  S.toastT=setTimeout(function(){el.classList.remove('on');setTimeout(function(){if(MD!==S)return;q.shift();mdmToastSuivant(S)},350)},3400);
+}
+
+/* ── Le suivi des missions, en haut à gauche ── */
+function mdmTracker(S){
+  var el=document.getElementById('md-mis');if(!el||!S)return;
+  var L=mdmListe(S), jour=L.filter(function(q){return q.d.p!=='semaine'}), comptees=jour.filter(function(q){return q.compte}), faites=comptees.filter(function(q){return q.fait}).length;
+  var ouvert=mdmOuvert();
+  el.classList.toggle('ferme',!ouvert);
+  el.innerHTML='<button type="button" class="md-mis-h" onclick="mdmBascule()" aria-expanded="'+ouvert+'">'+mdIco('mission')+'<b>Missions du jour</b><span class="md-mis-n'+(faites===comptees.length&&comptees.length?' tout':'')+'">'+faites+'/'+comptees.length+'</span>'+mdIco('fleche')+'</button>'
+    +'<div class="md-mis-l">'+jour.map(function(q){
+      var pr=q.e.prog&&!q.fait&&q.d.p==='monde'?mdmProgTxt(q):'';
+      return '<button type="button" class="md-mis-r'+(q.fait?' fait':'')+(q.e.sans?' sans':'')+(q.e.rate&&!q.fait?' rate':'')+'" onclick="mdEmpireOuvrir(\'missions\')">'
+        +'<i>'+(q.fait?mdIco('ok'):'')+'</i><span>'+mdE(q.d.nom)+(q.e.sans?'<em>si tu trades aujourd’hui</em>':pr?'<em>'+pr+'</em>':'')+'</span></button>'}).join('')+'</div>';
+}
+function mdmProgTxt(q){var p=q.e.prog;if(!p)return '';return q.d.unite==='m'?(p[0]>=1000||p[1]>=1000?(p[0]/1000).toFixed(1).replace('.',',')+' / '+(p[1]/1000).toFixed(0)+' km':Math.round(p[0])+' / '+p[1]+' m'):p[0]+' / '+p[1]}
+function mdmOuvert(){try{var v=localStorage.getItem('jd-monde-mis');if(v)return v==='1'}catch(_){}return !(window.matchMedia&&matchMedia('(max-width:720px)').matches)}
+function mdmBascule(){var o=!mdmOuvert();try{localStorage.setItem('jd-monde-mis',o?'1':'0')}catch(_){}if(MD)mdmTracker(MD)}
+
+/* ── Le panneau « Missions » (onglet du panneau de l'empire) ── */
+function mdmPanneauHTML(S){
+  var L=mdmListe(S), O=mdOr(S);
+  var bloc=function(titre,sous,items){if(!items.length)return '';
+    return '<section class="md-em-s"><header><b>'+titre+'</b><em>'+sous+'</em></header>'+items.map(function(q){
+      var e=q.e, pr=e.prog, pct=pr?Math.min(100,pr[0]/pr[1]*100):(q.fait||e.ok?100:0);
+      var etat=q.fait?'<span class="md-mi-e ok">'+mdIco('ok')+'Faite</span>':e.sans?'<span class="md-mi-e">Pas de séance</span>':e.rate?'<span class="md-mi-e rate">Pas cette fois</span>':pr?'<span class="md-mi-e">'+mdmProgTxt(q)+'</span>':'';
+      var aller=!q.fait&&!e.sans&&q.d.aller?'<button type="button" class="md-btn md-mi-go" onclick="mdmAller(\''+q.d.aller+'\')">Y aller'+mdIco('fleche')+'</button>':'';
+      return '<div class="md-mi'+(q.fait?' fait':'')+(e.sans?' sans':'')+'"><span class="md-mi-i">'+mdIco(q.d.ico)+'</span><div class="md-mi-t"><b>'+mdE(q.d.nom)+(q.d.bonus?' <i>bonus</i>':'')+'</b><em>'+mdE(q.d.quoi)+'</em>'
+        +(pr&&!q.fait?'<span class="md-sk-p"><i style="width:'+pct.toFixed(1)+'%"></i></span>':'')+'<span class="md-mi-g">+'+q.d.xp+' XP · +'+q.d.or+' or</span></div><div class="md-mi-d">'+etat+aller+'</div></div>'}).join('')+'</section>'};
+  var sem=mdmSemaine(mdmAuj());
+  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dépensés':'')+'</em></div></div>'
+    +'<p class="md-em-p">Les missions récompensent tes habitudes, jamais le risque : rien ne te demande de trader plus. Un jour sans séance, les missions « si tu trades » ne comptent pas.</p>'
+    +bloc('Aujourd’hui','Tes habitudes de trader',L.filter(function(q){return q.d.p==='jour'}))
+    +bloc('Dans le monde','Deux par jour, les mêmes pour tous',L.filter(function(q){return q.d.p==='monde'}))
+    +bloc('Cette semaine','Du lundi '+mdmJourCourt(sem.jours[0])+' au dimanche '+mdmJourCourt(sem.jours[6]),L.filter(function(q){return q.d.p==='semaine'}));
+}
+function mdmJourCourt(iso){var d=new Date(iso+'T12:00:00');return d.getDate()+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][d.getMonth()]}
+/* « Y aller » : on quitte le monde pour l'équation, la Discipline, le calendrier ou la comptabilité. */
+function mdmAller(k){
+  var j=mdmAuj();mdFermer();
+  setTimeout(function(){try{
+    if(k==='eq'&&typeof ouvrirRituel==='function')ouvrirRituel();
+    else if(k==='dsc'&&typeof openRiskDay==='function')openRiskDay(j);
+    else if(k==='cal'&&typeof kalDepuisAccueil==='function')kalDepuisAccueil(j);
+    else if(k==='compta'&&typeof switchView==='function')switchView('compta-global');
+  }catch(e){console.warn('missions :',e)}},420);
+}
+
+/* ── Les compteurs du monde, à chaque image ── */
+function mdmFrame(S,dt){
+  var mis=S.mis;if(!mis)return;var c=mis.c, P=S.p, V=S.vh&&S.vh.moi, B=S.barre, pv=S.mdmPrec||(S.mdmPrec={}), sale=false;
+  var x=B?B.x:V?V.x:P.x, z=B?B.z:V?V.z:P.z;
+  var tele=S.teleT&&S.t-S.teleT<.2;
+  if(V&&pv.vx!=null&&!tele){var d=Math.hypot(V.x-pv.vx,V.z-pv.vz);if(d<6&&d>.002){c.km=(c.km||0)+d;sale=true}}
+  if(P.nage&&!B&&!V&&pv.x!=null&&!tele){var d2=Math.hypot(P.x-pv.x,P.z-pv.z);if(d2<3&&d2>.002){c.nage=(c.nage||0)+d2;sale=true}}
+  if(B&&!pv.b){c.barre=(c.barre||0)+1;sale=true}
+  if(S.geste&&S.geste!==pv.g){var G=c.gestes=c.gestes||[];if(G.indexOf(S.geste)<0){G.push(S.geste);sale=true}}
+  // Les portiques : on passe entre les piliers.
+  var E=S.enseignes;if(E&&!tele&&pv.x!=null)E.portiques.forEach(function(q){
+    var s1=(x-q.x)*q.ux+(z-q.z)*q.uz, s0=(pv.px-q.x)*q.ux+(pv.pz-q.z)*q.uz, o=Math.abs(-(x-q.x)*q.uz+(z-q.z)*q.ux);
+    if(o<5.2&&s0*s1<=0&&Math.abs(s1-s0)<8){var L=c.port=c.port||[];if(L.indexOf(q.ile)<0){L.push(q.ile);sale=true}}});
+  // Les îles et le tour du Trésor : deux fois par seconde.
+  if((S.mdmT=(S.mdmT||0)-dt)<=0){S.mdmT=.5;
+    var il=mdIleDe(S.W,x,z);if(il&&!il.hub){var I=c.iles=c.iles||[];if(I.indexOf(il.id)<0){I.push(il.id);sale=true}}
+    var r=Math.hypot(x,z);if(il&&il.hub&&r>24&&r<36){var q4=Math.floor(((Math.atan2(z,x)+Math.PI)/(Math.PI*2))*4)%4, T4=c.tresor=Array.isArray(c.tresor)?c.tresor:[];if(T4.indexOf(q4)<0){T4.push(q4);sale=true}}
+  }
+  pv.x=P.x;pv.z=P.z;pv.vx=V?V.x:null;pv.vz=V?V.z:null;pv.b=!!B;pv.g=S.geste;pv.px=x;pv.pz=z;
+  if(sale){S.mdmSale=true;var dm=mdmDuMonde(mis.j);if(dm.some(function(d){return !mis.f[d.id]&&mdmCompteur(mis,d)>=d.cible}))mdmVerifier(S);else if((S.mdmTk=(S.mdmTk||0)+1)%20===0)mdmTracker(S)}
+  // Les compteurs sont gardés toutes les 20 s s'ils ont bougé.
+  if(S.mdmSale&&(S.mdmSv=(S.mdmSv||0)+dt)>20){S.mdmSv=0;S.mdmSale=false;mdMondeSauver({mis:mdmCopie(mis)})}
+}
+
+/* ── Les crochets ── */
+MD_CROCHETS.pret.push(function(S){
+  var el=S.el;
+  if(!document.getElementById('md-mis')){var m=document.createElement('div');m.id='md-mis';m.className='md-mis';el.appendChild(m)}
+  if(!document.getElementById('md-toast')){var t=document.createElement('div');t.id='md-toast';t.className='md-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');el.appendChild(t)}
+  S.mis=mdmEtat();
+  // (les missions remplies hors du monde depuis la dernière visite sont annoncées à l'arrivée)
+  setTimeout(function(){if(MD===S){mdmVerifier(S);mdmMoiMaj(S)}},1800);
+  mdmTracker(S);mdmMoiMaj(S);
+});
+MD_CROCHETS.image.push(function(S,dt){mdmFrame(S,dt)});
+MD_CROCHETS.fermer.push(function(S){if(S.mis&&S.mdmSale)mdMondeSauver({mis:mdmCopie(S.mis)});clearTimeout(S.toastT)});
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — ton empire raconté (outils/monde/). Choix de l'utilisateur : « donner du sens au jeu ».
+   - Le GUIDE d'arrivée (la première fois, puis à revoir depuis « Ton empire » ou les commandes) : six étapes, la caméra
+     vole vers ce qu'elles racontent — une île = une prop firm, un immeuble = un compte (chantier = challenge en cours,
+     drapeau vert = validé, drapeau d'or = financé payé, couronnement violet = live, ruine = cramé), un yacht = un payout,
+     le mémorial, puis les missions, l'or et les défis. Gardé dans users/{uid}.monde.guide.
+   - Le panneau « Ton empire » (bouton de la barre du haut) : quatre onglets — Empire (tes comptes île par île, avec « Y
+     aller » qui t'amène devant l'immeuble et « Fiche »), Missions (monde-missions.js), Embellir (monde-deco.js) et Défis
+     (monde-defis.js).
+   ══════════════════════════════════════════════════════════════════════ */
+var MDE_ONGLETS=[['empire','Empire','empire'],['missions','Missions','mission'],['embellir','Embellir','pinceau'],['defis','Défis','chrono']];
+function mdEmpireOuvrir(ong){
+  var S=MD;if(!S)return;
+  ong=ong||S.empOng||'empire';S.empOng=ong;
+  var p=document.getElementById('md-pan');if(!p)return;
+  var dispo=MDE_ONGLETS.filter(function(o){return o[0]==='empire'||o[0]==='missions'&&typeof mdmPanneauHTML==='function'||o[0]==='embellir'&&typeof mddPanneauHTML==='function'||o[0]==='defis'&&typeof mdfPanneauHTML==='function'});
+  var corps='';
+  try{corps=ong==='missions'?mdmPanneauHTML(S):ong==='embellir'?mddPanneauHTML(S):ong==='defis'?mdfPanneauHTML(S):mdEmpireHTML(S)}catch(e){console.warn('empire :',e);corps='<p class="md-vide">Ce panneau n’a pas pu s’afficher.</p>'}
+  var N=S.niv;
+  p.className='md-pan md-pan-l on';
+  p.innerHTML='<header><div><b>Ton empire</b><em>Niveau '+N.n+' · '+N.xp+' XP · '+mdOr(S).solde+' or</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>'
+    +'<div class="md-em-tabs" role="tablist">'+dispo.map(function(o){return '<button type="button" role="tab" aria-selected="'+(o[0]===ong)+'" class="'+(o[0]===ong?'on':'')+'" onclick="mdEmpireOuvrir(\''+o[0]+'\')">'+mdIco(o[2])+'<span>'+o[1]+'</span></button>'}).join('')+'</div>'
+    +'<div class="md-em-b" data-ong="'+ong+'">'+corps+'</div>';
+}
+/* L'onglet « Empire » : les chiffres, puis tes comptes île par île. */
+var MDE_ETATS={'c-actif':['Chantier','c'],'c-valide':['Validé','v'],'c-crame':['Ruine','r'],'f-actif':['Financé','v'],'f-payout':['Financé · payé','o'],'f-crame':['Ruine','r']};
+function mdEmpireHTML(S){
+  var F=S.F, B=S.batis||[], actifs=B.filter(function(b){return b.k==='c-actif'||b.k==='f-actif'||b.k==='f-payout'}).length, tomb=B.filter(function(b){return /crame/.test(b.k)}).length;
+  var pay=(S.D.payouts||[]).reduce(function(s,p){return s+p.montant},0);
+  var parIle={};B.forEach(function(b,i){var id=b.ile&&!b.ile.hub?b.ile.id:'_hub';(parIle[id]=parIle[id]||[]).push(i)});
+  var iles=S.W.iles.filter(function(il){return parIle[il.id]}).sort(function(a,b){return parIle[b.id].length-parIle[a.id].length});
+  var ligne=function(i){var b=B[i], e=MDE_ETATS[b.k]||['',''], et=e[0], cl=e[1];
+    if(b.c.live&&!/crame/.test(b.k)){et='Live'+(b.e.nbP?' · payé':'');cl='li'}
+    if(b.k==='c-actif')et='Chantier · '+Math.round(Math.max(0,Math.min(1,b.c.prog||0))*100)+' %';
+    if(b.e.nbP&&b.c.phase==='funded')et+=' ×'+b.e.nbP;
+    return '<div class="md-eb"><span class="md-eb-e '+cl+'">'+mdE(et)+'</span><span class="md-eb-n"><b>'+mdE(b.c.nom)+'</b><em>'+mdE(mdEmpirePhrase(b))+'</em></span>'
+      +'<button type="button" class="md-rond" onclick="mdEmpireAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
+      +'<button type="button" class="md-rond" onclick="mdOuvrirCompte(MD.batis['+i+'])" data-tip="Ouvrir la fiche" aria-label="Ouvrir la fiche">'+mdIco('fleche')+'</button></div>'};
+  var groupes=iles.map(function(il){
+    return '<section class="md-em-s"><header>'+(typeof fLogo==='function'?fLogo(il.nom,'md-em-lg'):'')+'<b>'+mdE(il.nom)+'</b><em>'+parIle[il.id].length+' bâtiment'+(parIle[il.id].length>1?'s':'')+'</em>'
+      +'<button type="button" class="md-btn md-em-go" onclick="mdEmpireIle(\''+il.id+'\')">'+mdIco('marche')+'Y aller</button></header>'+parIle[il.id].map(ligne).join('')+'</section>'}).join('')
+    +(parIle._hub?'<section class="md-em-s"><header><span class="md-ile-or md-em-lg" aria-hidden="true"></span><b>Dans la Cité du Trésor</b><em>Firme à préciser</em></header>'+parIle._hub.map(ligne).join('')+'</section>':'');
+  return '<div class="md-faits"><span><b>'+actifs+'</b>en cours</span><span><b>'+F.val+'</b>validés</span><span><b>'+F.nbPay+'</b>payouts</span><span><b>'+tomb+'</b>tombés</span></div>'
+    +'<div class="md-em-legende"><b>Comment lire ton empire</b><span><i class="c"></i>Chantier : un challenge en cours, il monte avec ta progression</span><span><i class="v"></i>Drapeau vert : challenge validé, ou financé</span><span><i class="o"></i>Drapeau d’or : un financé qui a payé</span><span><i class="li"></i>Couronnement violet : un compte live</span><span><i class="r"></i>Ruine : un compte cramé, compté au mémorial</span><span><i class="y"></i>Un yacht au large par payout : '+mdM(pay)+' au Trésor</span></div>'
+    +'<button type="button" class="md-btn md-em-guide" onclick="mdGuideOuvrir()">'+mdIco('livre')+'Revoir le guide</button>'
+    +(groupes||'<p class="md-vide">Ajoute tes comptes dans « Mes comptes » : chacun deviendra un immeuble sur l’île de sa prop firm.</p>');
+}
+function mdEmpirePhrase(b){
+  var c=b.c;
+  if(/crame/.test(b.k))return 'Tombé'+(c.crameLe?' le '+mdmJourCourt(c.crameLe):'');
+  if(b.k==='c-valide')return 'Validé'+(c.valideLe?' le '+mdmJourCourt(c.valideLe):'');
+  if(b.k==='c-actif')return (c.taille?mdM(c.taille)+' · ':'')+'challenge en cours';
+  return (c.taille?mdM(c.taille)+' · ':'')+(c.live?'live':'financé')+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'');
+}
+/* « Y aller » : à pied, devant la façade de l'immeuble, face à lui. */
+function mdEmpireAller(i){
+  var S=MD;if(!S)return;var b=S.batis[i];if(!b)return;var L=b.lot, d=(L.d||10)/2+4.5;
+  var x=L.x+(L.fx||0)*d, z=L.z+(L.fz||1)*d;
+  mdMode('marche');mdTeleporter(S,x,z,Math.atan2(L.x-x,L.z-z));S.camPitch=.22;S.camDist=9;mdPanFermer();
+  mdInvite(S,'<b>'+mdE(b.c.nom)+'</b><span>'+mdE(mdEmpirePhrase(b))+'</span><button type="button" class="md-btn" onclick="mdOuvrirCompte(MD.batis['+i+'])">Ouvrir la fiche</button>');
+  clearTimeout(S.empInvT);S.empInvT=setTimeout(function(){if(MD===S&&!S.proche)mdInvite(S,null)},6000);
+}
+function mdEmpireIle(id){var S=MD;if(!S)return;var i=S.W.iles.findIndex(function(il){return il.id===id});if(i<0)return;mdMode('marche');mdAllerIle(i);mdPanFermer()}
+
+/* ── Le guide d'arrivée ── */
+function mdGuideEtapes(S){
+  var W=S.W, B=S.batis||[], E=[];
+  var parIle={};B.forEach(function(b){if(b.ile&&!b.ile.hub)parIle[b.ile.id]=(parIle[b.ile.id]||0)+1});
+  var ileP=W.iles.slice().sort(function(a,b){return (parIle[b.id]||0)-(parIle[a.id]||0)})[0]||W.iles[0];
+  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, la Cité du Trésor ; autour, les îles.',
+    v:{tx:0,tz:0,d:1150,pitch:.92,yaw:.6}});
+  if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : son portique au bout du pont, sa tour et son logo, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
+    v:{tx:ileP.urb.cx,tz:ileP.urb.cz,d:320,pitch:.62,yaw:ileP.vers+Math.PI/2},lg:ileP.nom});
+  var b=B.find(function(x){return x.k==='c-actif'})||B[0];
+  E.push({t:'Tes comptes deviennent des immeubles',x:b?'Un challenge en cours est un chantier qui monte avec ta progression ; validé, l’immeuble est achevé et porte un drapeau vert ; un financé qui paie hisse un drapeau d’or ; un live a son couronnement violet ; un compte cramé reste en ruine.':'Ajoute tes comptes dans « Mes comptes » : un challenge en cours devient un chantier qui monte avec ta progression, un compte validé un immeuble achevé, un financé qui paie hisse un drapeau d’or.',
+    v:b?{tx:b.x,tz:b.z,d:95,pitch:.48,yaw:Math.atan2(b.lot.fx||0,b.lot.fz||1)}:{tx:W.iles[0].urb.cx,tz:W.iles[0].urb.cz,d:160,pitch:.55,yaw:.4},legende:true});
+  var N=(S.navires||[]).find(function(n){return n.or})||(S.navires||[]).find(function(n){return n.quai});
+  if(N)E.push({t:'Tes payouts, ce sont tes yachts',x:'Un superyacht croise au large de la Cité pour chaque payout ; le dôme du Trésor garde le total. À la marina, tu peux prendre la barre.',
+    v:{tx:N.n.position.x,tz:N.n.position.z,d:140,pitch:.4,yaw:N.n.rotation.y+1.2}});
+  var M=(W.memoriaux||[]).find(function(m){return m.x!=null});
+  if(M)E.push({t:'Le mémorial',x:'Les comptes tombés ne disparaissent pas : le mémorial de la place les compte. Ils font partie du chemin.',v:{tx:M.x,tz:M.z,d:70,pitch:.42,yaw:.8}});
+  E.push({t:'Missions, or et défis',x:'Chaque jour, des missions récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Elles rapportent de l’XP et de l’or pour embellir ta ville ; les défis t’opposent aux autres traders.',
+    v:{tx:0,tz:0,d:420,pitch:.7,yaw:2.2},fin:true});
+  return E;
+}
+function mdGuideOuvrir(){
+  var S=MD;if(!S)return;mdPanFermer();
+  if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
+  S.guide={i:0,E:mdGuideEtapes(S)};
+  mdMode('ciel');mdGuideMontrer(S);
+}
+function mdGuideMontrer(S){
+  var G=S.guide;if(!G)return;var e=G.E[G.i], el=document.getElementById('md-guide');
+  if(!el){el=document.createElement('div');el.id='md-guide';el.className='md-guide';el.setAttribute('role','dialog');el.setAttribute('aria-label','Le guide de ton empire');S.el.appendChild(el)}
+  S.vol=Object.assign({},e.v);mdInvite(S,null);
+  var leg=e.legende?'<div class="md-em-legende court"><span><i class="c"></i>Chantier</span><span><i class="v"></i>Validé</span><span><i class="o"></i>Payé</span><span><i class="li"></i>Live</span><span><i class="r"></i>Ruine</span></div>':'';
+  el.innerHTML='<div class="md-guide-p">'+G.E.map(function(_,k){return '<i class="'+(k===G.i?'on':k<G.i?'vu':'')+'"></i>'}).join('')+'</div>'
+    +'<b>'+(e.lg&&typeof fLogo==='function'?fLogo(e.lg,'md-em-lg'):'')+mdE(e.t)+'</b><p>'+mdE(e.x)+'</p>'+leg
+    +'<div class="md-guide-b">'+(e.fin?'':'<button type="button" class="md-btn md-guide-pas" onclick="mdGuideFermer()">Passer</button>')
+      +(G.i>0?'<button type="button" class="md-btn" onclick="mdGuideAller(-1)">Précédent</button>':'')
+      +'<button type="button" class="md-btn md-guide-go" onclick="'+(e.fin?'mdGuideFermer()':'mdGuideAller(1)')+'">'+(e.fin?'C’est parti':'Suivant')+mdIco('fleche')+'</button></div>';
+  el.classList.add('on');S.el.classList.add('md-guide-on');
+  var go=el.querySelector('.md-guide-go');if(go)setTimeout(function(){try{go.focus({preventScroll:true})}catch(_){}},60);
+}
+function mdGuideAller(d){var S=MD;if(!S||!S.guide)return;S.guide.i=Math.max(0,Math.min(S.guide.E.length-1,S.guide.i+d));mdGuideMontrer(S)}
+function mdGuideFermer(){
+  var S=MD;if(!S)return;var el=document.getElementById('md-guide');if(el)el.classList.remove('on');S.el.classList.remove('md-guide-on');
+  var etait=!!S.guide;S.guide=null;S.vol=null;
+  if(!((getUserData()||{}).monde||{}).guide)mdMondeSauver({guide:1});
+  if(etait){mdMode('marche');if(typeof mdmTracker==='function')mdmTracker(S)}
+}
+
+/* ── Les crochets : le bouton de la barre du haut, le guide la première fois, Échap et les flèches pendant le guide. ── */
+MD_CROCHETS.pret.push(function(S){
+  var act=S.el.querySelector('.md-actions');
+  if(act&&!document.getElementById('md-b-empire')){var b=document.createElement('button');b.type='button';b.className='md-rond md-rond-em';b.id='md-b-empire';b.setAttribute('data-tip','Ton empire : comptes, missions, embellir, défis');b.setAttribute('aria-label','Ton empire');
+    b.onclick=function(){mdEmpireOuvrir()};b.innerHTML=mdIco('empire');var ref=document.getElementById('md-b-vh')||document.getElementById('md-b-joueurs');act.insertBefore(b,ref)}
+  // (« Revoir le guide » dans les commandes)
+  var aide=document.getElementById('md-aide');if(aide&&!aide.querySelector('.md-aide-g')){var g=document.createElement('button');g.type='button';g.className='md-btn md-aide-g';g.innerHTML=mdIco('livre')+'Revoir le guide';g.onclick=function(){aide.classList.remove('on');mdGuideOuvrir()};var cr=aide.querySelector('.md-aide-cr');aide.insertBefore(g,cr)}
+  if(!((getUserData()||{}).monde||{}).guide&&!window.mdSansGuide){var inv=document.getElementById('md-invite');if(inv)inv.classList.remove('on','info');setTimeout(function(){if(MD===S&&!S.guide)mdGuideOuvrir()},900)}
+});
+MD_CROCHETS.echap.push(function(S){if(S.guide){mdGuideFermer();return true}var p=document.getElementById('md-pan');if(p&&p.classList.contains('on')){mdPanFermer();return true}});
+MD_CROCHETS.touche.push(function(S,k){if(!S.guide)return false;if(k==='arrowright'||k==='enter'){var e=S.guide.E[S.guide.i];if(e.fin)mdGuideFermer();else mdGuideAller(1);return true}if(k==='arrowleft'){mdGuideAller(-1);return true}return k!=='escape'});
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — embellir sa ville (outils/monde/). Choix de l'utilisateur : « les payouts deviennent de l'or du jeu
+   pour décorer la ville ; les réussites ouvrent de nouveaux quartiers ». L'or (monde-missions.js : 1 pour 25 $ de payouts
+   reçus, plus celui des missions) s'échange contre des embellissements : massifs, buissons, jardinières, platanes,
+   rocailles, bancs, lampadaires, le drapeau de la firme, une fontaine, un obélisque, le sceau Minotor, ta statue de bronze.
+   On les pose soi-même (« Placer » : l'objet suit, vert là où il peut aller, R pour tourner, Entrée pour poser) et on les
+   range quand on veut (l'or revient). Des quartiers s'ouvrent avec les réussites : les rues de tes îles d'emblée, leur
+   nature dès un challenge validé, la Cité du Trésor dès le premier payout. Les plus beaux objets aussi (validé, financé,
+   payout, niveau). Rien ne se pose sur la chaussée, dans l'eau, sur une pente, ni sur un autre objet.
+   Données : users/{uid}.monde.deco = [{t, x, z, r}] (80 au plus). Chaque embellissement est posé en instances avec le
+   reste de la ville (ses arbres rejoignent la forêt).
+   ══════════════════════════════════════════════════════════════════════ */
+var MDD_RESERVE=40, MDD_MAX=80;
+var MDD_QUARTIERS=[
+  {id:'rues',nom:'Les rues de tes îles',quoi:'Les trottoirs et les places des îles où tu as un compte.',ok:function(){return true}},
+  {id:'nature',nom:'La nature de tes îles',quoi:'Leurs prairies et leurs collines.',si:'Ton premier challenge validé',ok:function(F){return F.val>=1}},
+  {id:'cite',nom:'La Cité du Trésor',quoi:'Ses places, ses trottoirs et sa promenade.',si:'Ton premier payout',ok:function(F){return F.nbPay>=1}}
+];
+// pieces : [nom, x, y, z, ry, sx, sy, sz] autour du point posé ; r : rayon d'encombrement ; ok : ce qui l'ouvre.
+var MDD_CAT={
+  massif:{nom:'Massif de fleurs',prix:15,ico:'fleur',r:.9,h:.5,pieces:[['Flower_3_Group',0,0,0,0,1,1,1],['Flower_4_Group',.62,0,.28,1.2,1,1,1],['Flower_3_Group',-.5,0,-.42,2.4,.9,.9,.9]]},
+  buisson:{nom:'Buisson',prix:10,ico:'fleur',r:.8,h:1,pieces:[['Bush_Common',0,0,0,0,1.1,1.1,1.1]]},
+  jardiniere:{nom:'Jardinière',prix:25,ico:'fleur',r:.7,h:1,pieces:[['Prop_Planter_Single',0,0,0,0,1,1,1],['Bush_Common_Flowers',0,.55,0,0,.55,.55,.55]]},
+  rocaille:{nom:'Rocaille',prix:15,ico:'rocher',r:1,h:.8,pieces:[['Rock_Medium_1',0,-.12,0,0,.62,.45,.62],['Rock_Medium_2',.82,-.08,.3,1,.42,.32,.42],['Flower_4_Group',-.6,0,.5,.4,.8,.8,.8]]},
+  platane:{nom:'Platane',prix:35,ico:'arbre',r:.6,h:8,arbre:'CommonTree_3',pieces:[['#c_noir',0,.005,0,0,1.2,.012,1.2]]},
+  banc:{nom:'Banc',prix:20,ico:'banc',r:1.1,h:1,banc:true},
+  lampadaire:{nom:'Lampadaire',prix:40,ico:'lampe',r:.4,h:4.4,pieces:[['Lampadaire_1',0,0,0,0,1.08,1.08,1.08]]},
+  drapeau:{nom:'Drapeau de la firme',prix:60,ico:'drapeau',r:.5,h:6.5,drapeau:true,si:'Ton premier compte financé',ok:function(F){return F.fin>=1},pieces:[['#c_pierre',0,.15,0,0,.6,.3,.6],['#c_metal',0,3.3,0,0,.08,6.4,.08]]},
+  fontaine:{nom:'Fontaine',prix:150,ico:'fontaine',r:3.5,h:2.5,fontaine:true,si:'Ton premier challenge validé',ok:function(F){return F.val>=1}},
+  obelisque:{nom:'Obélisque',prix:180,ico:'obelisque',r:1.4,h:7,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
+    pieces:[['#c_pierre',0,.25,0,0,2.4,.5,2.4],['#c_pierre',0,.65,0,0,1.7,.3,1.7],['#c_pierre',0,3.6,0,0,.82,5.6,.82],['#c_pierre',0,6.62,0,Math.PI/4,.46,.46,.46]]},
+  sceau:{nom:'Le sceau Minotor',prix:250,ico:'sceau',r:1.5,h:4,sceau:true,si:'Ton premier payout',ok:function(F){return F.nbPay>=1},
+    pieces:[['#cyl_pierre',0,.35,0,0,1.35,.7,1.35],['#cyl_pierre',0,.8,0,0,1.1,.2,1.1],['#c_noir',0,2.25,0,0,.22,2.7,.5]]},
+  statue:{nom:'Ta statue de bronze',prix:600,ico:'statue',r:1.3,h:3.4,statue:true,si:'Le niveau 8',ok:function(F,N){return N.n>=8},
+    pieces:[['#cyl_pierre',0,.45,0,0,1.15,.9,1.15],['#cyl_pierre',0,.95,0,0,.95,.12,.95]]}
+};
+Object.assign(MD_ICO,{
+  fleur:'<circle cx="12" cy="9" r="2.4"/><path d="M12 6.6c0-2.4 3-2.4 3 0M12 6.6c0-2.4-3-2.4-3 0M14.4 9c2.4 0 2.4 3 0 3M9.6 9c-2.4 0-2.4 3 0 3M12 11.4V21M12 17c-2.5 0-4-1.5-4.5-3.5M12 18c2.5 0 4-1.5 4.5-3.5"/>',
+  rocher:'<path d="M3 19l3.5-7 4 2 3-6 7.5 11z"/>',arbre:'<path d="M12 21v-6M7 15h10l-5-11z"/>',banc:'<path d="M4 11h16M5 15h14M6 15v4M18 15v4M5 7h14v4H5z"/>',
+  lampe:'<path d="M12 21V8M9 21h6M8 8h8l-1.5-4h-5z"/>',fontaine:'<path d="M4 15h16v4H4zM12 15V7M8 7c0-2 2-3 4-3s4 1 4 3M7 11c1.5 0 2-1.5 5-1.5S15.5 11 17 11"/>',
+  obelisque:'<path d="M9 21l1.5-15L12 3l1.5 3L15 21zM6 21h12"/>',sceau:'<circle cx="12" cy="11" r="6.5"/><path d="M8 21h8M9 6.5c1 1.5 5 1.5 6 0M9.5 11h5"/>',statue:'<circle cx="12" cy="5" r="2"/><path d="M12 7v7M9 9l3 1 3-1M10 21l2-7 2 7M7 21h10"/>'
+});
+
+/* Où peut-on poser ? → {ok, q (quartier), msg}. */
+function mddZone(S,x,z){
+  var W=S.W, F=S.F, h=mdHaut(W,x,z);
+  if(h<.65)return {ok:false,msg:'Pas dans l’eau'};
+  if(mdSurPont(W,x,z))return {ok:false,msg:'Pas sur un pont'};
+  var il=mdIleDe(W,x,z);if(!il)return {ok:false,msg:'Ici, rien ne t’appartient'};
+  var tr=mdTrottoir(W,x,z);
+  if(il.hub){
+    if(!(F.nbPay>=1))return {ok:false,msg:'La Cité s’ouvre avec ton premier payout'};
+    if(!tr)return {ok:false,msg:'Sur un trottoir, une place ou la promenade'};
+    if(Math.hypot(x,z)<27)return {ok:false,msg:'Trop près du Trésor'};
+    return {ok:true,q:'cite'};
+  }
+  if(!(il.nbComptes>0))return {ok:false,msg:'Cette île n’est pas encore à toi : ouvre un compte chez '+il.nom};
+  if(tr)return {ok:true,q:'rues'};
+  if(mdDistVille(il.urb,x,z)<1.5)return {ok:false,msg:'Pas sur la chaussée'};
+  if(!(F.val>=1))return {ok:false,msg:'La nature de tes îles s’ouvre avec ton premier challenge validé'};
+  if(h<1.5)return {ok:false,msg:'Pas sur la plage'};
+  var pente=Math.abs(mdHaut(W,x+1.2,z)-mdHaut(W,x-1.2,z))+Math.abs(mdHaut(W,x,z+1.2)-mdHaut(W,x,z-1.2));
+  if(pente>.9)return {ok:false,msg:'Trop en pente'};
+  return {ok:true,q:'nature'};
+}
+function mddOuvert(S,it){return !it.ok||it.ok(S.F,S.niv)}
+
+/* ── Poser un embellissement (au chargement, ou tout juste placé) ── */
+function mddPoser(S,d){
+  var it=MDD_CAT[d.t];if(!it)return null;
+  var T=THREE, I=S.inst, W=S.W, y=mdSolMarche(W,d.x,d.z).y, c=Math.cos(d.r||0), s=Math.sin(d.r||0), m4=new T.Matrix4(), n0=S.cols.length;
+  var g=I.groupe(d.x,d.z,(it.r||1)+3,it.h>5?130:90);
+  (it.pieces||[]).forEach(function(q){var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,q[0],mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4))});
+  if(it.banc)mdBanc(S,I,g,d.x,y,d.z,d.r||0);
+  if(it.fontaine)mdFontaine(S,I,g,d.x,y,d.z);
+  else S.cols.push({x:d.x,z:d.z,r:it.r*.8,h:it.h||2,deco:true});
+  var o={d:d,it:it,g:g,y:y,cols:S.cols.slice(n0)};
+  if(it.arbre){o.arbre={t:it.arbre,x:d.x,y:y-.05,z:d.z,s:1.32,r:d.r||0,deco:true};(S.arbres=S.arbres||[]).push(o.arbre)}
+  (S.decos=S.decos||[]).push(o);
+  return o;
+}
+/* Les instances ont été créées à leur taille : celles qui débordent sont refaites (et le voisinage recalculé). */
+function mddRelancer(S){
+  var I=S.inst;
+  for(var k in I.types){var ty=I.types[k];if(ty.meshes&&ty.arr&&ty.arr.length<ty.total*16){ty.meshes.forEach(function(q){I.racine.remove(q.mesh);if(q.mesh.dispose)q.mesh.dispose()});ty.meshes=null;ty.sale=true}}
+  var c=S.cam.position;I.maj({x:c.x,y:c.y,z:c.z},0,true);if(S.foret)S.foret.maj(c,0,true);
+  mdGrille(S);mddSpeciaux(S);
+}
+/* Retirer : ses pièces, ses obstacles, son arbre. */
+function mddRetirerObjet(S,o){
+  var I=S.inst, g=o.g;
+  Object.keys(g.parts).forEach(function(n){var p=g.parts[n], ty=p.ty, i=ty.membres.indexOf(p);if(i>=0)ty.membres.splice(i,1);ty.total-=p.m.length/16;ty.sale=true});
+  g.parts={};var gi=I.groupes.indexOf(g);if(gi>=0)I.groupes.splice(gi,1);
+  o.cols.forEach(function(cl){var i=S.cols.indexOf(cl);if(i>=0)S.cols.splice(i,1)});
+  if(o.arbre){var ai=S.arbres.indexOf(o.arbre);if(ai>=0)S.arbres.splice(ai,1)}
+  if(o.statue){mdPersoJeter(o.statue)}
+  var di=S.decos.indexOf(o);if(di>=0)S.decos.splice(di,1);
+}
+
+/* ── Ce qui n'est pas une pièce du kit : les drapeaux (l'atlas des bannières), le sceau, les statues ── */
+var MDD_SCEAU=null;
+function mddSpeciaux(S){
+  var T=THREE, L=S.decos||[];
+  // Les drapeaux : la bannière de la firme de l'île (ta firme principale dans la Cité), deux faces, en haut du mât.
+  if(S.mddDrap){S.scene.remove(S.mddDrap);S.mddDrap.geometry.dispose();S.mddDrap=null}
+  var dr=[], E=S.enseignes, fid=mddFirmeDe(S);
+  L.forEach(function(o){if(!o.it.drapeau)return;var il=mdIleDe(S.W,o.d.x,o.d.z), k=E&&E.cases?E.cases[(il&&!il.hub?il.id:fid)]:null;if(k==null)return;
+    var r=o.d.r||0, ux=Math.cos(r), uz=-Math.sin(r), y=o.y+5.7;
+    dr.push({x:o.d.x+ux*.84,y:y,z:o.d.z+uz*.84,ry:r,w:1.6,h:1,k:k},{x:o.d.x+ux*.84,y:y,z:o.d.z+uz*.84,ry:r+Math.PI,w:1.6,h:1,k:k})});
+  if(dr.length&&E&&E.matBan)S.mddDrap=mdePanneaux(S,E.matBan,dr,'mdd-drapeaux');
+  // Le sceau Minotor : le taureau d'or, sur ses deux faces, posé sur sa stèle.
+  if(S.mddSceau){S.scene.remove(S.mddSceau);S.mddSceau.geometry.dispose();S.mddSceau=null}
+  var sc=L.filter(function(o){return o.it.sceau});
+  if(sc.length){
+    if(!MDD_SCEAU){var im=document.querySelector('#jd-seal image'), url=im&&(im.getAttribute('href')||im.getAttribute('xlink:href'));
+      MDD_SCEAU=new T.MeshStandardMaterial({color:0xffffff,metalness:.75,roughness:.32,transparent:false,alphaTest:.45,side:T.FrontSide,envMap:S.env,envMapIntensity:1.1});
+      if(url)new T.TextureLoader().load(url,function(t){t.encoding=T.sRGBEncoding;MDD_SCEAU.map=t;MDD_SCEAU.needsUpdate=true})}
+    var gs=new T.PlaneGeometry(2.5,2.5), ims=new T.InstancedMesh(gs,MDD_SCEAU,sc.length*2), m4=new T.Matrix4(), q=new T.Quaternion(), v=new T.Vector3(), un=new T.Vector3(1,1,1), Y=new T.Vector3(0,1,0);
+    sc.forEach(function(o,i){var r=o.d.r||0, fx=Math.sin(r), fz=Math.cos(r);
+      [[1,r],[-1,r+Math.PI]].forEach(function(f,j){m4.compose(v.set(o.d.x+fx*.27*f[0],o.y+2.35,o.d.z+fz*.27*f[0]),q.setFromAxisAngle(Y,f[1]),un);ims.setMatrixAt(i*2+j,m4)})});
+    ims.castShadow=true;ims.name='mdd-sceaux';S.scene.add(ims);S.mddSceau=ims;
+  }
+  // Ta statue : ton personnage, en bronze, le pouce levé.
+  L.forEach(function(o){if(o.it.statue&&!o.statue)o.statue=mdStatue(S,S.skin,S.app,o.d.x,o.y+1.01,o.d.z,o.d.r||0)});
+}
+function mddFirmeDe(S){var B=(S.batis||[]).filter(function(b){return b.ile&&!b.ile.hub}), n={};B.forEach(function(b){n[b.ile.id]=(n[b.ile.id]||0)+1});var best=null;Object.keys(n).forEach(function(k){if(!best||n[k]>n[best])best=k});return best||(S.W.iles[0]&&S.W.iles[0].id)}
+/* Une statue de bronze d'un personnage (ta statue, celles des champions du mois : monde-defis.js). */
+var MDD_BRONZE=null;
+function mdStatue(S,skin,app,x,y,z,ry,ech){
+  var T=THREE, P=mdPerso(skin,app);P.position.set(x,y,z);P.rotation.y=ry;P.scale.setScalar(ech||1.22);S.scene.add(P);P.statue=true;
+  var essais=0, figer=function(){
+    if(MD!==S||P.jete)return;
+    if(!P.reel){if(++essais<40)setTimeout(figer,300);return}
+    if(!MDD_BRONZE){MDD_BRONZE={peau:new T.MeshStandardMaterial({color:0x8A6A44,metalness:.88,roughness:.34,envMap:S.env,envMapIntensity:1.15,skinning:true}),
+      dur:new T.MeshStandardMaterial({color:0x8A6A44,metalness:.88,roughness:.34,envMap:S.env,envMapIntensity:1.15})}}
+    P.reel.pieces.forEach(function(m){m.material=MDD_BRONZE.peau;m.castShadow=true});
+    P.traverse(function(o){if(o.isMesh&&!o.isSkinnedMesh)o.material=MDD_BRONZE.dur});
+    if(P.aura)P.aura.visible=false;
+    for(var i=0;i<6;i++)mdAnimer(P,.05,0,false,'bravo',i*.05);
+    var A=P.reel.anim;if(A&&A.cur&&A.etat==='bravo'){A.cur.time=A.cur.getClip().duration*.45;A.mixer.update(0)}
+  };
+  figer();
+  return P;
+}
+
+/* ── Le mode « placer » ── */
+function mddChoisir(t){
+  var S=MD;if(!S)return;var it=MDD_CAT[t];if(!it)return;
+  if(!mddOuvert(S,it))return;
+  if(mdOr(S).solde<it.prix){mdmToast(S,'info','Pas assez d’or',it.nom+' coûte '+it.prix+' or','');return}
+  if((((getUserData()||{}).monde||{}).deco||[]).length>=MDD_MAX){mdmToast(S,'info','Ta ville est pleine',MDD_MAX+' embellissements au plus : range-en un d’abord','');return}
+  mdPanFermer();
+  if(S.mode!=='marche')mdMode('marche');
+  if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
+  mddAnnuler(true);
+  S.place={t:t,it:it,r:S.p.ry+Math.PI,ok:false,fantome:mddFantome(S,it)};
+  mddInvite(S);
+}
+function mddFantome(S,it){
+  var T=THREE, g=new T.Group(), I=S.inst, mat=new T.MeshBasicMaterial({color:0x4BE08A,transparent:true,opacity:.42,depthWrite:false});
+  var ajoute=function(nom,x,y,z,ry,sx,sy,sz){var ty=I.type(nom);if(!ty)return;ty.prims.forEach(function(pr){var m=new T.Mesh(pr.geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(mdvMatM(x,y,z,ry,sx,sy,sz)).multiply(pr.m);g.add(m)})};
+  (it.pieces||[]).forEach(function(q){ajoute(q[0],q[1],q[2],q[3],q[4]||0,q[5],q[6],q[7])});
+  if(it.banc){ajoute('#c_bois',0,.46,0,0,1.9,.07,.48);ajoute('#c_bois',0,.78,-.24,0,1.9,.36,.05)}
+  if(it.fontaine){ajoute('#cyl_pierre',0,.35,0,0,3.3,.7,3.3);ajoute('#cyl_pierre',0,1.1,0,0,.45,1.5,.45);ajoute('#cyl_pierre',0,1.9,0,0,1.25,.25,1.25)}
+  if(it.arbre){ajoute('#cyl_bois',0,1.6,0,0,.25,3.2,.25);ajoute('#cone_toit',0,5.2,0,0,2.6,4.4,2.6)}
+  if(it.statue){ajoute('#cyl_bois',0,2.2,0,0,.32,2.2,.32)}
+  if(it.sceau){ajoute('#cyl_pierre',0,2.35,0,0,1.2,.08,1.2)}
+  if(it.drapeau){ajoute('#c_metal',.84,5.7,0,0,1.6,1,.04)}
+  // (l'emprise au sol : un disque)
+  var disque=new T.Mesh(new T.RingGeometry(Math.max(.2,it.r-.08),it.r,40),mat);disque.rotation.x=-Math.PI/2;disque.position.y=.06;g.add(disque);
+  g.mat=mat;g.renderOrder=5;S.scene.add(g);return g;
+}
+function mddInvite(S){
+  var P=S.place;if(!P)return;
+  mdInvite(S,'<b>Placer : '+mdE(P.it.nom)+'</b><span id="mdd-msg">'+(P.msg||'Avance pour choisir l’endroit')+'</span>'
+    +'<button type="button" class="md-btn" onclick="mddTourner()">'+mdIco('fleche')+'Tourner <kbd>R</kbd></button>'
+    +'<button type="button" class="md-btn mdd-ok" onclick="mddValider()">Poser · '+P.it.prix+' or <kbd>↵</kbd></button>'
+    +'<button type="button" class="md-btn" onclick="mddAnnuler()">Annuler</button>');
+}
+function mddTourner(){var S=MD;if(!S||!S.place)return;S.place.r+=Math.PI/8}
+function mddAnnuler(muet){var S=MD;if(!S||!S.place)return;var g=S.place.fantome;if(g){S.scene.remove(g);g.traverse(function(o){if(o.geometry&&o.geometry.type==='RingGeometry')o.geometry.dispose()});g.mat.dispose()}S.place=null;if(!muet)mdInvite(S,null)}
+function mddFrame(S){
+  var P=S.place;if(!P)return;
+  var p=S.p, dist=P.it.r+1.6, x=p.x+Math.sin(p.ry)*dist, z=p.z+Math.cos(p.ry)*dist, y=mdSolMarche(S.W,x,z).y;
+  var Z=mddZone(S,x,z), libre=Z.ok&&mdeLibre(S,x,z,P.it.r*.85), ok=Z.ok&&libre;
+  P.x=x;P.z=z;P.ok=ok;
+  var msg=!Z.ok?Z.msg:!libre?'Trop près d’un autre objet':(MDD_QUARTIERS.find(function(q){return q.id===Z.q})||{}).nom;
+  if(msg!==P.msg){P.msg=msg;var m=document.getElementById('mdd-msg');if(m)m.textContent=msg}
+  var g=P.fantome;g.position.set(x,y,z);g.rotation.y=P.r;g.mat.color.setHex(ok?0x4BE08A:0xF2555A);
+  var b=document.querySelector('#md-invite .mdd-ok');if(b)b.disabled=!ok;
+}
+function mddValider(){
+  var S=MD;if(!S||!S.place)return;var P=S.place, it=P.it;
+  if(!P.ok){mdmToast(S,'info','Pas ici',P.msg||'Choisis un autre endroit','');return}
+  if(mdOr(S).solde<it.prix){mdmToast(S,'info','Pas assez d’or',it.nom+' coûte '+it.prix+' or','');mddAnnuler();return}
+  var d={t:P.t,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,r:Math.round((((P.r%(Math.PI*2))+Math.PI*2)%(Math.PI*2))*1000)/1000};
+  var data=getUserData()||{}, deco=((data.monde||{}).deco||[]).slice();deco.push(d);
+  mdMondeSauver({deco:deco});
+  mddAnnuler(true);mdInvite(S,null);
+  mddPoser(S,d);mddRelancer(S);
+  mdmToast(S,'ok','Posé : '+it.nom,'Ta ville s’embellit','−'+it.prix+' or');
+  if(typeof mdmMoiMaj==='function')mdmMoiMaj(S);
+}
+function mddRanger(i){
+  var S=MD;if(!S)return;var o=(S.decos||[])[i];if(!o)return;
+  var data=getUserData()||{}, deco=((data.monde||{}).deco||[]).filter(function(x){return !(x.t===o.d.t&&Math.abs(x.x-o.d.x)<.01&&Math.abs(x.z-o.d.z)<.01)});
+  mdMondeSauver({deco:deco});
+  mddRetirerObjet(S,o);mddRelancer(S);
+  mdmToast(S,'ok','Rangé : '+o.it.nom,'L’or te revient','+'+o.it.prix+' or');
+  if(typeof mdmMoiMaj==='function')mdmMoiMaj(S);
+  mdEmpireOuvrir('embellir');
+}
+function mddAller(i){var S=MD;if(!S)return;var o=(S.decos||[])[i];if(!o)return;var a=(o.d.r||0), d=o.it.r+3;mdMode('marche');mdTeleporter(S,o.d.x+Math.sin(a)*d,o.d.z+Math.cos(a)*d,a+Math.PI);mdPanFermer()}
+
+/* ── L'onglet « Embellir » ── */
+function mddPanneauHTML(S){
+  var O=mdOr(S), F=S.F;
+  var cartes=Object.keys(MDD_CAT).map(function(k){var it=MDD_CAT[k], ouvert=mddOuvert(S,it), assez=O.solde>=it.prix;
+    return '<button type="button" class="md-dc'+(ouvert?'':' bloque')+(ouvert&&!assez?' cher':'')+'"'+(ouvert&&assez?' onclick="mddChoisir(\''+k+'\')"':' disabled')+'>'
+      +'<span class="md-dc-i">'+mdIco(it.ico)+'</span><b>'+mdE(it.nom)+'</b><em>'+(ouvert?it.prix+' or':mdE(it.si||''))+'</em>'+(ouvert?'':'<span class="md-dc-c">'+mdIco('cadenas')+'</span>')+'</button>'}).join('');
+  var quart=MDD_QUARTIERS.map(function(q){var ok=q.ok(F);return '<div class="md-dq'+(ok?' ok':'')+'"><i>'+mdIco(ok?'ok':'cadenas')+'</i><span><b>'+mdE(q.nom)+'</b><em>'+mdE(q.quoi)+(ok?'':' S’ouvre avec : '+q.si.toLowerCase()+'.')+'</em></span></div>'}).join('');
+  var L=(S.decos||[]).map(function(o,i){var il=mdIleDe(S.W,o.d.x,o.d.z);return '<div class="md-eb"><span class="md-dc-i petit">'+mdIco(o.it.ico)+'</span><span class="md-eb-n"><b>'+mdE(o.it.nom)+'</b><em>'+mdE(il?(il.hub?'La Cité du Trésor':il.nom):'')+'</em></span>'
+    +'<button type="button" class="md-rond" onclick="mddAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
+    +'<button type="button" class="md-btn md-eb-r" onclick="mddRanger('+i+')">Ranger</button></div>'}).join('');
+  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta ville':'')+'</em></div></div>'
+    +'<p class="md-em-p">Choisis un objet, avance jusqu’à l’endroit voulu (il devient vert), tourne-le avec R et pose-le avec Entrée. Tu peux le ranger quand tu veux : l’or te revient.</p>'
+    +'<section class="md-em-s"><header><b>Les quartiers</b><em>Tes réussites ouvrent de nouveaux endroits</em></header>'+quart+'</section>'
+    +'<section class="md-em-s"><header><b>La boutique</b><em>'+(S.decos||[]).length+' / '+MDD_MAX+' posés</em></header><div class="md-dcs">'+cartes+'</div></section>'
+    +(L?'<section class="md-em-s"><header><b>Ta ville</b><em>Ce que tu as posé</em></header>'+L+'</section>':'');
+}
+
+/* ── Les crochets ── */
+MD_CROCHETS.construit.push(function(S){
+  ((((getUserData()||{}).monde||{}).deco)||[]).slice(0,MDD_MAX).forEach(function(d){if(d&&MDD_CAT[d.t]&&isFinite(d.x)&&isFinite(d.z))mddPoser(S,d)});
+});
+MD_CROCHETS.pret.push(function(S){if((S.decos||[]).length)mddSpeciaux(S)});
+MD_CROCHETS.image.push(function(S){if(S.place)mddFrame(S)});
+MD_CROCHETS.touche.push(function(S,k){if(!S.place)return false;if(k==='r'){mddTourner();return true}if(k==='enter'){mddValider();return true}if(k==='e'||k==='c')return true;return false});
+MD_CROCHETS.echap.push(function(S){if(S.place){mddAnnuler();return true}});
+// (les matières partagées partent avec le monde : refaites au prochain, sur son reflet du ciel)
+MD_CROCHETS.fermer.push(function(){MDD_BRONZE=null;MDD_SCEAU=null});
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — les défis entre traders (outils/monde/). Choix de l'utilisateur : « des courses en voiture et en
+   bateau, un classement du monde, les rencontres ; les meilleurs traders du mois ont leur statue dans la Cité ».
+   Cinq défis contre la montre, chacun avec le même engin pour tous (c'est l'adresse qui compte, pas le garage) : le tour
+   de la Cité en citadine, puis à moto, le sprint du pont jusqu'au portique d'une île, la régate de la marina à la barre
+   d'un yacht, la traversée à la nage. Des portes balisent le parcours (la prochaine s'allume) ; le chrono part au passage
+   de la première et s'arrête à la dernière. Le record de chacun est gardé (users/{uid}.monde.rec, et .recM pour le mois)
+   et publié dans defis/{uid} = {p (pseudo, « Un trader » pour un profil privé), s (skin), t {défi: ms} (records),
+   m (mois « AAAA-MM »), tm {défi: ms} (records du mois), u}. Le meilleur temps du mois de chaque défi a sa statue de
+   bronze dans l'allée des champions, au bord de la marina. Sans la règle Firestore, les records restent à soi.
+   Règle attendue :
+     match /defis/{uid} {
+       allow read: if connecte();
+       allow write: if connecte() && request.auth.uid == uid
+         && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
+     }
+   ══════════════════════════════════════════════════════════════════════ */
+// engin : citadine, roadster (moto), bateau, nage ; min : un temps en dessous est impossible (ms).
+var MDF_DEFIS=[
+  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'citadine',ico:'auto',min:14000},
+  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'roadster',ico:'moto',min:12000},
+  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'citadine',ico:'portique',min:12000},
+  {id:'regate',nom:'La régate de la marina',sous:'À la barre d’un yacht, six bouées',engin:'bateau',ico:'barre',min:20000},
+  {id:'nage',nom:'La traversée à la nage',sous:'Du bout d’un ponton à la bouée, et retour',engin:'nage',ico:'vague',min:20000}
+];
+function mdfDefi(id){return MDF_DEFIS.find(function(d){return d.id===id})}
+function mdfMois(){return mdmAuj().slice(0,7)}
+function mdfTemps(ms){if(!(ms>0))return '—';var s=ms/1000, m=Math.floor(s/60), r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1).replace('.',',')}
+
+/* Le parcours d'un défi : {depart:{x,z,ry}, portes:[{a:{x,z}, b:{x,z}, eau}]}. */
+function mdfParcours(S,id){
+  var W=S.W, U=W.hub.urb, E=MD_ETOILE, P=[], porte=function(cx,cz,ux,uz,demi,eau){var lx=-uz, lz=ux;return {a:{x:cx+lx*demi,z:cz+lz*demi},b:{x:cx-lx*demi,z:cz-lz*demi},c:{x:cx,z:cz},ux:ux,uz:uz,eau:!!eau}};
+  if(id==='cite-auto'||id==='cite-moto'){
+    // Le grand boulevard (le second anneau), dans le sens des aiguilles d'une montre vu du ciel : huit portes, retour à la première.
+    var rc=(E.b2[0]+E.b2[1])/2, a0=U.radiales[0]+Math.PI/W.iles.length;
+    for(var k=0;k<=8;k++){var a=a0-k*Math.PI/4, cx=Math.cos(a)*rc, cz=Math.sin(a)*rc;P.push(porte(cx,cz,Math.sin(a),-Math.cos(a),(E.b2[1]-E.b2[0])/2+.4))}
+    var ad=a0+.16;return {depart:{x:Math.cos(ad)*(rc+1.6),z:Math.sin(ad)*(rc+1.6),ry:Math.atan2(Math.sin(a0),-Math.cos(a0))},portes:P,boucle:true};
+  }
+  if(id==='pont'){
+    var il=W.iles[0], B=W.ponts.find(function(p){return p.ile===il.id}), Pt=S.enseignes&&S.enseignes.portiques.find(function(q){return q.ile===il.id});if(!B)return null;
+    var ux=B.ux, uz=B.uz;
+    [E.b1[1]+8,E.b2[1]+10,E.quai[1]+6].forEach(function(r){P.push(porte(ux*r,uz*r,ux,uz,E.avenue/2+.5))});
+    P.push(porte(B.x0+ux*B.L*.5,B.z0+uz*B.L*.5,ux,uz,4.6));
+    var fx=Pt?Pt.x:B.x1+ux*10, fz=Pt?Pt.z:B.z1+uz*10;P.push(porte(fx,fz,ux,uz,4.6));
+    // (sur la voie de droite de l'avenue, avant les voitures garées)
+    return {depart:{x:ux*(E.b1[1]+2)-uz*1.8,z:uz*(E.b1[1]+2)+ux*1.8,ry:Math.atan2(ux,uz)},portes:P};
+  }
+  if(id==='regate'){
+    var po=U.ports[0], c=Math.cos(po.a), s=Math.sin(po.a), R0=245, ra=55, rt=36;
+    for(var k2=0;k2<=6;k2++){var th=Math.PI-k2*Math.PI/3, u=R0+Math.cos(th)*ra, v=Math.sin(th)*rt, x=c*u-s*v, z=s*u+c*v;
+      var du=-Math.sin(th)*ra*-1, dv=Math.cos(th)*rt*-1, dx=c*du-s*dv, dz=s*du+c*dv, l=Math.hypot(dx,dz)||1;P.push(porte(x,z,dx/l,dz/l,8,true))}
+    return {depart:null,portes:P,boucle:true,port:po};
+  }
+  if(id==='nage'){
+    var p1=U.ports[1]||U.ports[0], c1=Math.cos(p1.a), s1=Math.sin(p1.a), tip=p1.r+34;
+    P.push(porte(c1*(tip+4),s1*(tip+4),c1,s1,5,true));P.push(porte(c1*(tip+55),s1*(tip+55),c1,s1,5,true));P.push(porte(c1*(tip+4),s1*(tip+4),-c1,-s1,5,true));
+    return {depart:{x:c1*(tip-2),z:s1*(tip-2),ry:Math.atan2(c1,s1)},portes:P};
+  }
+  return null;
+}
+
+/* ── Les portes : deux poteaux et un bandeau (sur l'eau : deux bouées et leur feu), la prochaine s'allume. ── */
+var MDF_MATS=null;
+function mdfMats(){
+  if(MDF_MATS)return MDF_MATS;var T=THREE;
+  MDF_MATS={poteau:new T.MeshStandardMaterial({color:0x2A2D33,metalness:.5,roughness:.4}),
+    vive:new T.MeshBasicMaterial({color:0x4BE08A}),suite:new T.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.55}),eteinte:new T.MeshBasicMaterial({color:0x8A8F98,transparent:true,opacity:.35}),
+    voile:new T.MeshBasicMaterial({color:0x4BE08A,transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false}),
+    bouee:new T.MeshStandardMaterial({color:0xF2555A,roughness:.5}),boueeB:new T.MeshStandardMaterial({color:0xF2F2F4,roughness:.5})};
+  return MDF_MATS;
+}
+function mdfPortesPoser(S,R){
+  var T=THREE, M=mdfMats(), g=new T.Group();g.name='mdf-portes';
+  R.portes.forEach(function(p,i){
+    if(R.boucle&&i===R.portes.length-1)return;   // (la dernière porte d'une boucle est la première)
+    var q=new T.Group(), L=Math.hypot(p.b.x-p.a.x,p.b.z-p.a.z), ry=Math.atan2(p.ux,p.uz), y0=p.eau?0:mdSolMarche(S.W,p.c.x,p.c.z).y;
+    if(p.eau){[p.a,p.b].forEach(function(e,j){var b=new T.Mesh(new T.CylinderGeometry(.55,.65,1.3,16),j?M.boueeB:M.bouee);b.position.set(e.x,.25,e.z);q.add(b);
+      var f=new T.Mesh(new T.CylinderGeometry(.12,.12,2.4,8),M.eteinte);f.position.set(e.x,2,e.z);f.userData.feu=true;q.add(f)})}
+    else{[p.a,p.b].forEach(function(e){var y=mdSolMarche(S.W,e.x,e.z).y, c=new T.Mesh(new T.CylinderGeometry(.16,.2,4.6,10),M.poteau);c.position.set(e.x,y+2.3,e.z);q.add(c)});
+      var bd=new T.Mesh(new T.BoxGeometry(L,.42,.3),M.eteinte);bd.position.set(p.c.x,y0+4.5,p.c.z);bd.rotation.y=ry+Math.PI/2;bd.userData.feu=true;q.add(bd)}
+    var vo=new T.Mesh(new T.PlaneGeometry(L,p.eau?3:4.3),M.voile);vo.position.set(p.c.x,(p.eau?1.4:y0+2.2),p.c.z);vo.rotation.y=ry;vo.visible=false;vo.userData.voile=true;q.add(vo);
+    q.userData.i=i;g.add(q);
+  });
+  S.scene.add(g);return g;
+}
+function mdfPortesMaj(S){
+  var D=S.defi;if(!D||!D.g)return;var M=mdfMats(), n=D.R.portes.length, cur=D.i, suiv=cur+1;
+  D.g.children.forEach(function(q){var i=q.userData.i, j=i, vis=i===cur||(D.R.boucle&&cur===n-1&&i===0);
+    q.children.forEach(function(o){if(o.userData.feu)o.material=vis?M.vive:(j===suiv?M.suite:M.eteinte);if(o.userData.voile)o.visible=vis})});
+}
+function mdfPortesJeter(S){var D=S.defi;if(!D||!D.g)return;S.scene.remove(D.g);D.g.traverse(function(o){if(o.geometry)o.geometry.dispose()});D.g=null}
+
+/* ── Lancer, courir, finir ── */
+function mdfLancer(id){
+  var S=MD;if(!S)return;var d=mdfDefi(id), R=mdfParcours(S,id);if(!d||!R)return;
+  mdfAbandon(true);mdPanFermer();
+  if(typeof mddAnnuler==='function')mddAnnuler(true);
+  if(S.mode!=='marche')mdMode('marche');
+  if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
+  if(d.engin==='bateau'){
+    // Le yacht amarré le plus proche du départ, à la marina.
+    var p0=R.portes[0].c, best=null, dm=1e9;(S.navires||[]).forEach(function(N){if(!N.quai||N.distant)return;var q=N.n.position, dd=Math.hypot(q.x-p0.x,q.z-p0.z);if(dd<dm){dm=dd;best=N}});
+    if(!best){mdmToast(S,'info','Pas de bateau libre','Reviens dans un instant','');return}
+    mdTeleporter(S,best.n.position.x,best.n.position.z,0);mdBarrePrendre(S,best);
+    if(!S.barre){mdmToast(S,'info','La barre n’est pas libre','Essaie un autre bateau','');return}
+  }else if(d.engin==='nage'){
+    mdTeleporter(S,R.depart.x,R.depart.z,R.depart.ry);
+  }else{
+    if(!MDVH||!MDVH[d.engin]){mdmToast(S,'info','Les véhicules arrivent','Réessaie dans un instant','');return}
+    mdTeleporter(S,R.depart.x+Math.cos(R.depart.ry)*2.6,R.depart.z-Math.sin(R.depart.ry)*2.6,R.depart.ry);
+    var y=mdSolMarche(S.W,R.depart.x,R.depart.z).y, g={id:d.engin,x:R.depart.x,y:y,z:R.depart.z,ry:R.depart.ry,ci:3,c:mdvhTeinte(d.engin,3),col:null};
+    (S.garees=S.garees||[]).push(g);mdvhMonter(S,g);
+  }
+  S.defi={d:d,R:R,i:0,t0:0,t:0,etat:'pret',prec:null,teleT:S.teleT};
+  S.defi.g=mdfPortesPoser(S,R);mdfPortesMaj(S);mdfHud(S);
+}
+function mdfPosition(S){var B=S.barre, V=S.vh&&S.vh.moi, P=S.p;return B?{x:B.x,z:B.z}:V?{x:V.x,z:V.z}:{x:P.x,z:P.z}}
+function mdfCroise(p0,p1,a,b){
+  var d1=function(p,q,r){return (q.x-p.x)*(r.z-p.z)-(q.z-p.z)*(r.x-p.x)};
+  var s1=d1(a,b,p0), s2=d1(a,b,p1), s3=d1(p0,p1,a), s4=d1(p0,p1,b);
+  return s1*s2<=0&&s3*s4<=0&&!(s1===0&&s2===0);
+}
+function mdfFrame(S,dt){
+  var D=S.defi;if(!D)return;var d=D.d, pos=mdfPosition(S);
+  // L'abandon : on a quitté l'engin du défi, on s'est téléporté, on est passé en vue du ciel.
+  var engin=d.engin==='bateau'?!!S.barre:d.engin==='nage'?true:!!(S.vh&&S.vh.moi&&S.vh.moi.id===d.engin);
+  if(!engin||S.mode!=='marche'||S.teleT!==D.teleT){mdfAbandon();return}
+  if(d.engin==='nage'&&D.etat==='course'&&!S.p.nage&&!S.p.mouille&&(D.sec=(D.sec||0)+dt)>6){mdfAbandon('Défi à la nage : reste dans l’eau');return}
+  if(D.etat==='course')D.t=performance.now()-D.t0;
+  if(D.prec){var p=D.R.portes[D.i];
+    if(mdfCroise(D.prec,pos,p.a,p.b)){
+      if(D.i===0&&D.etat==='pret'){D.etat='course';D.t0=performance.now();D.t=0}
+      D.i++;
+      if(D.i>=D.R.portes.length){mdfFini(S);return}
+      mdfPortesMaj(S);
+    }
+  }
+  D.prec={x:pos.x,z:pos.z};
+  if((D.hudT=(D.hudT||0)-dt)<=0){D.hudT=.1;mdfHudMaj(S)}
+}
+function mdfAbandon(msg){
+  var S=MD;if(!S||!S.defi)return;mdfPortesJeter(S);S.defi=null;mdfHud(S);
+  if(msg!==true)mdmToast(S,'info','Défi abandonné',typeof msg==='string'?msg:'Relance-le depuis l’onglet Défis','');
+}
+function mdfFini(S){
+  var D=S.defi, d=D.d, ms=Math.round(performance.now()-D.t0);mdfPortesJeter(S);S.defi=null;
+  if(ms<d.min){mdfHud(S);mdmToast(S,'info','Temps non retenu','Ce chrono paraît trop court','');return}
+  var data=getUserData()||{}, m=data.monde||{}, rec=Object.assign({},m.rec||{}), mois=mdfMois(), recM=m.recM&&m.recM.m===mois?{m:mois,t:Object.assign({},m.recM.t||{})}:{m:mois,t:{}};
+  var perso=!(rec[d.id]>0)||ms<rec[d.id], duMois=!(recM.t[d.id]>0)||ms<recM.t[d.id];
+  if(perso)rec[d.id]=ms;if(duMois)recM.t[d.id]=ms;
+  mdMondeSauver({rec:rec,recM:recM});
+  // La mission du monde « Termine un défi ».
+  if(S.mis){S.mis.c.defi=(Number(S.mis.c.defi)||0)+1;S.mdmSale=true;if(typeof mdmVerifier==='function')mdmVerifier(S)}
+  mdmToast(S,'defi',d.nom+' · '+mdfTemps(ms),perso?'Record personnel !':'Ton record : '+mdfTemps(rec[d.id]),'');
+  S.defiFin={d:d,ms:ms,perso:perso,t:S.t};mdfHud(S);
+  if(perso||duMois)mdfPublier(S,rec,recM);
+}
+/* Publier ses records (le classement du monde). */
+function mdfPublier(S,rec,recM){
+  var F=window.fbFns, db=window.fbDb, u=window.fbAuth&&fbAuth.currentUser;if(!F||!db||!u||!F.setDoc)return;
+  var d=getUserData()||{}, p=(d.social&&d.social.prive)?'Un trader':mdPseudo();
+  var o={p:String(p||'Un trader').slice(0,40),s:mdSkinCode(S.skin,S.app),t:rec,m:recM.m,tm:recM.t,u:Date.now()};
+  try{F.setDoc(F.doc(db,'defis',u.uid),o).then(function(){S.mdfCl=null}).catch(function(){S.mdfKo=true})}catch(_){S.mdfKo=true}
+}
+/* Lire le classement (une fois par minute au plus). */
+function mdfClassement(S,fini){
+  var F=window.fbFns, db=window.fbDb;
+  if(S.mdfCl&&Date.now()-S.mdfCl.t<60000){fini(S.mdfCl.L);return}
+  if(!F||!db||!F.getDocs){fini(null);return}
+  try{F.getDocs(F.collection(db,'defis')).then(function(snap){var L=[];snap.forEach(function(doc){var v=doc.data()||{};v.uid=doc.id;L.push(v)});S.mdfCl={t:Date.now(),L:L};S.mdfKo=false;fini(L)}).catch(function(){S.mdfKo=true;fini(null)})}catch(_){S.mdfKo=true;fini(null)}
+}
+function mdfTop(L,id,mois){
+  var mo=mdfMois();
+  return (L||[]).map(function(v){var t=mois?(v.m===mo&&v.tm?v.tm[id]:0):(v.t?v.t[id]:0);return {uid:v.uid,p:v.p||'Un trader',s:v.s,t:Number(t)||0}})
+    .filter(function(x){var d=mdfDefi(id);return x.t>=(d?d.min:0)}).sort(function(a,b){return a.t-b.t});
+}
+
+/* ── Le chrono ── */
+function mdfHud(S){
+  var el=document.getElementById('md-chrono');if(!el){el=document.createElement('div');el.id='md-chrono';el.className='md-chrono';S.el.appendChild(el)}
+  var D=S.defi, F=S.defiFin&&S.t-S.defiFin.t<7?S.defiFin:null;
+  S.el.classList.toggle('md-defi',!!(D||F));
+  if(!D&&!F){el.classList.remove('on');return}
+  if(D){var rec=(((getUserData()||{}).monde||{}).rec||{})[D.d.id];
+    el.innerHTML='<span class="md-ch-i">'+mdIco(D.d.ico)+'</span><span class="md-ch-t"><b>'+mdE(D.d.nom)+'</b><em id="mdf-p"></em></span><b class="md-ch-n" id="mdf-t">0:00,0</b>'
+      +'<span class="md-ch-r">'+(rec?'Record '+mdfTemps(rec):'Premier essai')+'</span><button type="button" class="md-rond" onclick="mdfAbandon()" data-tip="Abandonner (Échap)" aria-label="Abandonner">'+mdIco('fermer')+'</button>';
+    mdfHudMaj(S);
+  }else el.innerHTML='<span class="md-ch-i">'+mdIco('chrono')+'</span><span class="md-ch-t"><b>'+mdE(F.d.nom)+'</b><em>'+(F.perso?'Record personnel':'Défi terminé')+'</em></span><b class="md-ch-n">'+mdfTemps(F.ms)+'</b>'
+    +'<button type="button" class="md-btn" onclick="mdfLancer(\''+F.d.id+'\')">Rejouer</button>';
+  el.classList.add('on');
+}
+function mdfHudMaj(S){
+  var D=S.defi;if(!D)return;var t=document.getElementById('mdf-t'), p=document.getElementById('mdf-p'), n=D.R.portes.length-(D.R.boucle?1:0);
+  if(t)t.textContent=D.etat==='course'?mdfTemps(D.t):'0:00,0';
+  if(p)p.textContent=D.etat==='course'?'Porte '+Math.min(D.i,n)+' / '+n:'Passe la première porte pour lancer le chrono';
+}
+
+/* ── L'onglet « Défis » ── */
+function mdfPanneauHTML(S){
+  var m=(getUserData()||{}).monde||{}, rec=m.rec||{}, mois=mdfMois(), recM=m.recM&&m.recM.m===mois?m.recM.t||{}:{};
+  var cartes=MDF_DEFIS.map(function(d){
+    return '<div class="md-df"><span class="md-mi-i">'+mdIco(d.ico)+'</span><div class="md-mi-t"><b>'+mdE(d.nom)+'</b><em>'+mdE(d.sous)+'</em>'
+      +'<span class="md-mi-g">Ton record : '+mdfTemps(rec[d.id])+(recM[d.id]?' · ce mois-ci '+mdfTemps(recM[d.id]):'')+'</span><div class="md-df-cl" data-defi="'+d.id+'"></div></div>'
+      +'<div class="md-mi-d"><button type="button" class="md-btn md-mi-go" onclick="mdfLancer(\''+d.id+'\')">Lancer'+mdIco('fleche')+'</button></div></div>'}).join('');
+  setTimeout(function(){mdfClassement(S,function(L){mdfClassementRemplir(S,L)})},0);
+  return '<p class="md-em-p">Le même engin pour tous : c’est l’adresse qui compte. Le chrono part à la première porte ; quitter l’engin ou Échap abandonne. Le meilleur temps du mois de chaque défi a sa statue de bronze dans l’allée des champions, au bord de la marina.</p>'
+    +'<section class="md-em-s"><header><b>Les défis</b><em>Contre la montre, contre les autres traders</em></header>'+cartes+'</section>'
+    +'<p class="md-vide md-df-ko" id="mdf-ko"></p>';
+}
+function mdfClassementRemplir(S,L){
+  var ko=document.getElementById('mdf-ko');if(ko)ko.textContent=L?'':'Le classement du monde ouvrira bientôt : tes records restent gardés en attendant.';
+  if(!L)return;var moi=window.fbAuth&&fbAuth.currentUser&&fbAuth.currentUser.uid;
+  document.querySelectorAll('#md-pan .md-df-cl').forEach(function(el){var id=el.getAttribute('data-defi'), T=mdfTop(L,id,true).slice(0,5);
+    el.innerHTML=T.length?'<b>Ce mois-ci</b>'+T.map(function(x,i){return '<span class="'+(x.uid===moi?'moi':'')+'"><i>'+(i+1)+'</i>'+mdE(x.p)+'<em>'+mdfTemps(x.t)+'</em></span>'}).join(''):'<em>Personne ce mois-ci : la statue t’attend.</em>'});
+}
+
+/* ── L'allée des champions : la statue du meilleur temps du mois de chaque défi, au bord de la marina. ── */
+function mdfStatues(S,L){
+  if(MD!==S||!L)return;
+  (S.mdfStat||[]).forEach(function(o){if(o.P)mdPersoJeter(o.P);if(o.socle){S.scene.remove(o.socle);o.socle.geometry.dispose()}if(o.lab&&o.lab.el){o.lab.el.remove();var i=S.labels.indexOf(o.lab);if(i>=0)S.labels.splice(i,1)}});
+  S.mdfStat=[];
+  var U=S.W.hub.urb, po=U.ports[0], T=THREE, mat=new T.MeshStandardMaterial({color:0xE4DED0,roughness:.6,envMap:S.env,envMapIntensity:.6}), places=[];
+  for(var k=1;k<=14&&places.length<MDF_DEFIS.length;k++){[1,-1].forEach(function(sg){if(places.length>=MDF_DEFIS.length)return;var a=po.a+sg*k*.04, r=mdRayonCote(S.W.hub,a)-5.2, x=Math.cos(a)*r, z=Math.sin(a)*r;
+    if(mdTrottoir(S.W,x,z)&&mdeLibre(S,x,z,1.6)&&!places.some(function(p){return Math.hypot(p.x-x,p.z-z)<4}))places.push({x:x,z:z,a:a})})}
+  MDF_DEFIS.forEach(function(d,i){var top=mdfTop(L,d.id,true)[0], pl=places[i];if(!top||!pl)return;
+    var y=mdSolMarche(S.W,pl.x,pl.z).y, so=new T.Mesh(new T.CylinderGeometry(1.05,1.15,1.1,32),mat);so.position.set(pl.x,y+.55,pl.z);so.castShadow=true;so.receiveShadow=true;S.scene.add(so);
+    var ry=Math.atan2(-Math.cos(pl.a),-Math.sin(pl.a)), sk=mdSkinLire(top.s), P=mdStatue(S,sk.skin,sk.app,pl.x,y+1.1,pl.z,ry,1.2);
+    S.cols.push({x:pl.x,z:pl.z,r:1.2,h:3.6,statue:true});
+    var e=document.createElement('div');e.className='md-lab statue';e.innerHTML='<b>'+mdE(top.p)+'</b><em>'+mdE(d.nom)+' · '+mdfTemps(top.t)+' · champion du mois</em>';if(S.lab)S.lab.appendChild(e);
+    var lab={x:pl.x,y:y+4.4,z:pl.z,prio:1,dmax:70,cls:'statue',el:e,vu:false};S.labels.push(lab);
+    S.mdfStat.push({P:P,socle:so,lab:lab});
+  });
+  mdGrille(S);
+}
+
+/* ── Les crochets ── */
+MD_CROCHETS.pret.push(function(S){setTimeout(function(){if(MD===S)mdfClassement(S,function(L){mdfStatues(S,L)})},2500)});
+MD_CROCHETS.image.push(function(S,dt){if(S.defi)mdfFrame(S,dt);else if(S.defiFin&&S.t-S.defiFin.t>7){S.defiFin=null;mdfHud(S)}});
+MD_CROCHETS.echap.push(function(S){if(S.defi){mdfAbandon();return true}});
+MD_CROCHETS.fermer.push(function(S){if(S.defi)mdfPortesJeter(S);MDF_MATS=null});
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

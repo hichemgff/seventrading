@@ -31,11 +31,13 @@ function mdFaits(data){
   jours.forEach(function(j){if(parJour[j]>0){serie++;best=Math.max(best,serie)}else serie=0});
   var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0});
   var pay=pays.reduce(function(s,p){return s+Number(p.amount)},0);
-  return {seances:seances,val:val,fin:fin,live:live,serie:best,serieNow:serie,pay:pay,nbPay:pays.length};
+  // (l'expérience gagnée par les missions du monde : monde-missions.js)
+  var xpM=Math.max(0,Number((data.monde||{}).xp)||0);
+  return {seances:seances,val:val,fin:fin,live:live,serie:best,serieNow:serie,pay:pay,nbPay:pays.length,xpM:xpM};
 }
 /* Le niveau : chaque fait rapporte de l'expérience. */
 function mdNiveau(F){
-  var xp=Math.round(F.seances*4+F.val*90+F.fin*120+F.live*160+F.nbPay*60+F.pay/40+F.serie*30);
+  var xp=Math.round(F.seances*4+F.val*90+F.fin*120+F.live*160+F.nbPay*60+F.pay/40+F.serie*30+(F.xpM||0));
   var n=1;while(xp>=mdSeuil(n+1))n++;
   var a=mdSeuil(n), b=mdSeuil(n+1);
   return {n:n,xp:xp,p:(xp-a)/(b-a),reste:b-xp};

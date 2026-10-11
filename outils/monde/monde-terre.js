@@ -194,6 +194,29 @@ function mdUrbanisme(W,il){
     U.pont={x:pf.x,z:pf.z};
   }else{var pp=mdMonde(U,(nA?nA.u:T/2)+4,-T/2);U.pont={x:pp.x,z:pp.z}}
   U.rues.forEach(function(R){R.x0=R.n0.x;R.z0=R.n0.z;R.x1=R.n1.x;R.z1=R.n1.z});
+  // Les trottoirs du bord de la ville : une rue qui n'a pas d'îlot d'un côté a quand même son trottoir (2,5 m, à bordure) ;
+  // un carrefour sans rue d'un côté est bordé lui aussi, et les angles se referment — jamais une chaussée qui donne sur
+  // l'herbe. Rien ne se chevauche (deux dalles au même niveau scintilleraient) : les bandes le long des rues « u » prennent
+  // les coins, celles des rues « v » s'arrêtent avant. U.bandes : des rectangles {cu, cv, hu, hv} en (u, v).
+  U.bandes=[];var hR=MD_RUE/2, Tr=MD_TROT, pris={}, dirs={};
+  var bande=function(u0,u1,v0,v1){if(Math.abs(u1-u0)<.05||Math.abs(v1-v0)<.05)return;U.bandes.push({cu:(u0+u1)/2,cv:(v0+v1)/2,hu:Math.abs(u1-u0)/2,hv:Math.abs(v1-v0)/2})};
+  var ici=function(n,du,dv){dirs[n.a+','+n.b+','+du+','+dv]=1};
+  U.rues.forEach(function(R){if(R.sens==='u'){ici(R.n0,1,0);ici(R.n1,-1,0)}else{ici(R.n0,0,1);ici(R.n1,0,-1)}});
+  // (l'avenue du pont a ses trottoirs, qui prennent les deux angles de son départ)
+  if(U.avenue){var nA=U.avenue.n0;ici(nA,1,0);pris[nA.a+','+nA.b+',1,1']=1;pris[nA.a+','+nA.b+',1,-1']=1}
+  U.rues.forEach(function(R){if(R.sens!=='u')return;var a=R.n0.a, b=R.n0.b;
+    [[a+1,b,-1],[a+1,b+1,1]].forEach(function(c){if(U.ilotsCle[cle(c[0],c[1])])return;
+      bande(R.n0.u+hR,R.n1.u-hR,R.n0.v+c[2]*hR,R.n0.v+c[2]*(hR+Tr));pris[a+','+b+',1,'+c[2]]=1;pris[(a+1)+','+b+',-1,'+c[2]]=1})});
+  U.rues.forEach(function(R){if(R.sens!=='v')return;var a=R.n0.a, b=R.n0.b;
+    [[a,b+1,-1],[a+1,b+1,1]].forEach(function(c){if(U.ilotsCle[cle(c[0],c[1])])return;
+      var v0=R.n0.v+hR+(pris[a+','+b+','+c[2]+',1']?Tr:0), v1=R.n1.v-hR-(pris[a+','+(b+1)+','+c[2]+',-1']?Tr:0);
+      bande(R.n0.u+c[2]*hR,R.n0.u+c[2]*(hR+Tr),v0,v1);pris[a+','+b+','+c[2]+',1']=1;pris[a+','+(b+1)+','+c[2]+',-1']=1})});
+  // Les carrefours du bord : le côté sans rue, et l'angle extérieur quand ses deux côtés sont sans rue.
+  Object.keys(U.noeuds).forEach(function(k){var n=U.noeuds[k], sans=function(du,dv){return !dirs[n.a+','+n.b+','+du+','+dv]};
+    [[1,0],[-1,0]].forEach(function(d){if(sans(d[0],0))bande(n.u+d[0]*hR,n.u+d[0]*(hR+Tr),n.v-hR,n.v+hR)});
+    [[0,1],[0,-1]].forEach(function(d){if(sans(0,d[1]))bande(n.u-hR,n.u+hR,n.v+d[1]*hR,n.v+d[1]*(hR+Tr))});
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(q){if(sans(q[0],0)&&sans(0,q[1])&&!pris[n.a+','+n.b+','+q[0]+','+q[1]])bande(n.u+q[0]*hR,n.u+q[0]*(hR+Tr),n.v+q[1]*hR,n.v+q[1]*(hR+Tr))});
+  });
   // Les parcelles : quatre par îlot (11 × 11 m), chacune d'angle (deux façades sur rue, deux murs mitoyens).
   U.ilots.forEach(function(B){
     if(B.place)return;
@@ -214,7 +237,7 @@ function mdUrbanisme(W,il){
 /* Distance (signée, négative dedans) d'un point à la ville d'une île : îlots, rues, avenue du pont. */
 function mdDistVille(U,x,z){
   if(U.type!=='grille')return 99;
-  var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), best=99, m=MD_RUE+1;
+  var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), best=99, m=MD_RUE+MD_TROT+1;
   for(var a=i-1;a<=i+1;a++)for(var b=j-1;b<=j+1;b++){
     if(!U.ilotsCle[a+','+b])continue;
     best=Math.min(best,mdDistRect(l.u-a*T,l.v-b*T,MD_ILOT/2+m,MD_ILOT/2+m));
@@ -229,6 +252,7 @@ function mdTrottoir(W,x,z){
   if(U.type==='grille'){
     var l=mdLocal(U,x,z), T=U.pas, i=Math.round(l.u/T), j=Math.round(l.v/T), B=U.ilotsCle[i+','+j];
     if(B&&Math.abs(l.u-i*T)<=MD_ILOT/2&&Math.abs(l.v-j*T)<=MD_ILOT/2)return B;
+    if(U.bandes)for(var k=0;k<U.bandes.length;k++){var R=U.bandes[k];if(Math.abs(l.u-R.cu)<=R.hu&&Math.abs(l.v-R.cv)<=R.hv)return R}
     var A=U.avenue;
     if(A&&l.u>=A.u0+MD_RUE/2&&l.u<=A.u1){var o=Math.abs(l.v-A.v);if(o>MD_RUE/2&&o<=MD_RUE/2+MD_TROT)return A}
     return null;

@@ -42,17 +42,19 @@ function mdEau(S){
   mdvPatch(m,'eau',function(sh){
     Object.keys(U).forEach(function(k){sh.uniforms[k]=U[k]});
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tFonds;uniform sampler2D tVag;uniform float uE;uniform vec2 uVentD;uniform float uVentF;')
-      .replace('void main() {','float mdEh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvoid main() {')
+      .replace('void main() {','float mdEh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat mdEn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mdEh(i),mdEh(i+vec2(1.,0.)),f.x),mix(mdEh(i+vec2(0.,1.)),mdEh(i+vec2(1.,1.)),f.x),f.y);}\n'
+        // (la profondeur lissée sur 1,6 m : les facettes du relief ne dessinent plus de marches dans les hauts-fonds)
+        +'float mdProf(vec2 pu){if(pu.x<0.||pu.x>1.||pu.y<0.||pu.y>1.)return 10.;float e=1.6/(2.*uE);return (texture2D(tFonds,pu).r*2.+texture2D(tFonds,pu+vec2(e,0.)).r+texture2D(tFonds,pu-vec2(e,0.)).r+texture2D(tFonds,pu+vec2(0.,e)).r+texture2D(tFonds,pu-vec2(0.,e)).r)*(10./6.);}\nvoid main() {')
       .replace('#include <map_fragment>',[
         'vec2 pu=vec2((vMdPos.x+uE)/(2.*uE),(uE-vMdPos.z)/(2.*uE));',
-        'float prof=(pu.x<0.||pu.x>1.||pu.y<0.||pu.y>1.)?10.:texture2D(tFonds,pu).r*10.;',
+        'float prof=mdProf(pu);',
         'float dCam=length(vMdPos-cameraPosition);',
         // La couleur de l'eau elle-même : turquoise sur le sable, émeraude, puis bleu nuit au large.
         'vec3 cS=vec3(.055,.24,.22), cM=vec3(.012,.085,.09), cD=vec3(.004,.028,.05);',
         'vec3 eau=mix(cS,cM,smoothstep(.3,3.,prof)); eau=mix(eau,cD,smoothstep(3.,9.,prof));',
         // L'écume : au bord (moins de 60 cm), qui va et vient avec les vagues ; et quelques moutons par grand vent.
         'float t=uTemps;',
-        'vec2 q=vMdPos.xz*.35;float nE=mdEh(floor(q))*.5+mdEh(floor(q*2.3))*.5;',
+        'vec2 q=vMdPos.xz*.35;float nE=mdEn(q)*.5+mdEn(q*2.3+7.)*.5;',
         'float bord=smoothstep(.7,.05,prof)*(.55+.45*sin(t*1.3-prof*9.+nE*3.));',
         'float mout=uVentF*smoothstep(.82,.98,texture2D(tVag,vMdPos.xz*.02+uVentD*t*.01).r)*smoothstep(4.,9.,prof)*.6;',
         'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)+mout,0.,1.);',

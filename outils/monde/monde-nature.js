@@ -5,6 +5,9 @@
    la caméra. Des buissons, des rochers, des fougères ; et autour du personnage, l'herbe et les fleurs.
    ══════════════════════════════════════════════════════════════════════ */
 var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5'];
+/* Le sol le plus bas sous un pied de rayon r (le centre et six points autour) : sur une pente, un tronc, un buisson ou un
+   rocher posé là touche le sol côté aval (il s'enfonce un peu côté amont, ce qui ne se voit pas). */
+function mdSolMin(W,x,z,r){var h=mdHaut(W,x,z);for(var k=0;k<6;k++){var a=k/6*Math.PI*2;h=Math.min(h,mdHaut(W,x+Math.cos(a)*r,z+Math.sin(a)*r))}return h}
 /* Planter la nature d'une île : forêts (par taches), pins sur la montagne, feuillus sur le plateau, buissons, rochers
    sur les pentes et la plage ; jamais sur une rue, un trottoir ni un pont. */
 function mdNaturePlanter(S){
@@ -23,11 +26,11 @@ function mdNaturePlanter(S){
       if(pente>2.4){if(k<.35)mdNatPoser(S,'rocher',x,h,z,rnd);continue}
       if(foret>.12||h>9){
         if(k<.55){var t=h>8?(rnd()<.75?(rnd()<.5?'Pine_2':'Pine_5'):'CommonTree_3'):(rnd()<.6?'CommonTree_3':(rnd()<.6?'CommonTree_5':'Pine_5'));
-          A.push({t:t,x:x,y:h-.1,z:z,s:(t.indexOf('Pine')===0?1.45:1.3)*(.8+rnd()*.45),r:rnd()*6.28})}
+          var sA=(t.indexOf('Pine')===0?1.45:1.3)*(.8+rnd()*.45);A.push({t:t,x:x,y:mdSolMin(W,x,z,.36*sA)-.08,z:z,s:sA,r:rnd()*6.28})}
         else if(k<.75)mdNatPoser(S,rnd()<.5?'Fern_1':'Bush_Common',x,h,z,rnd);
         else if(k<.8)mdNatPoser(S,'rocher',x,h,z,rnd);
       }else{
-        if(k<.07)A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:h-.1,z:z,s:1.3*(.8+rnd()*.45),r:rnd()*6.28});
+        if(k<.07){var sB=1.3*(.8+rnd()*.45);A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
         else if(k<.2)mdNatPoser(S,rnd()<.4?'Bush_Common_Flowers':'Bush_Common',x,h,z,rnd);
         else if(k<.27)mdNatPoser(S,rnd()<.5?'Flower_3_Group':'Flower_4_Group',x,h,z,rnd);
         else if(k<.3)mdNatPoser(S,'rocher',x,h,z,rnd);
@@ -47,22 +50,23 @@ function mdNaturePlanter(S){
 function mdNatPoser(S,nom,x,h,z,rnd){
   var I=S.inst, m4=new THREE.Matrix4();
   if(nom==='rocher'){nom='Rock_Medium_'+(1+Math.floor(rnd()*3));var sc=.6+rnd()*1.6, g=I.groupe(x,z,2*sc,130);
-    I.poser(g,nom,mdvMatM(x,h-.25*sc,z,rnd()*6.28,sc,sc*(.6+rnd()*.5),sc,m4));if(sc>.9)S.cols.push({x:x,z:z,r:1.2*sc,h:1.6*sc});return}
+    I.poser(g,nom,mdvMatM(x,Math.min(h,mdSolMin(S.W,x,z,.7*sc))-.25*sc,z,rnd()*6.28,sc,sc*(.6+rnd()*.5),sc,m4));if(sc>.9)S.cols.push({x:x,z:z,r:1.2*sc,h:1.6*sc});return}
   var g2=I.groupe(x,z,1.5,nom.indexOf('Bush')===0?75:55), s=.8+rnd()*.5;
-  I.poser(g2,nom,mdvMatM(x,h-.05,z,rnd()*6.28,s,s,s,m4));
+  I.poser(g2,nom,mdvMatM(x,mdSolMin(S.W,x,z,nom.indexOf('Bush')===0?.45*s:.2*s)-.05,z,rnd()*6.28,s,s,s,m4));
 }
 
 /* ── La forêt : trois niveaux de détail, refaits quand la caméra a bougé. ── */
 function MdForet(S){
   var T=THREE, M=mdVilleMats(S.env);
   this.S=S;this.L=S.arbres||[];this.cx=1e9;this.cz=1e9;this.t=0;
-  var self=this;this.ty={};
+  // (de la place pour les arbres que le trader plante en embellissant sa ville : monde-deco.js)
+  var self=this, cap=this.L.length+(typeof MDD_RESERVE==='number'?MDD_RESERVE:0);this.ty={};this.cap=cap;
   MDN_TYPES.forEach(function(t){
-    var e={pres:mdnInstances(S,t,self.L.length,true),loin:mdnInstances(S,t+'_loin',self.L.length,true)};
+    var e={pres:mdnInstances(S,t,cap,true),loin:mdnInstances(S,t+'_loin',cap,true)};
     self.ty[t]=e;
   });
   this.portraits=mdnPortraits(S);
-  this.bb=mdnPanneaux(S,this.L.length,this.portraits);
+  this.bb=mdnPanneaux(S,cap,this.portraits);
 }
 function mdnInstances(S,nom,cap,ombre){
   var T=THREE, P=MDV&&MDV.pieces[nom];if(!P)return null;
@@ -144,6 +148,53 @@ function mdnPanneaux(S,cap,P){
   var mesh=new T.Mesh(ig,mat);mesh.frustumCulled=false;mesh.name='mdn-panneaux';S.scene.add(mesh);
   var o={mesh:{set count(n){ig.instanceCount=n},get count(){return ig.instanceCount}},pos:pos,typ:typ,aPos:aPos,aTyp:aTyp,mat:mat,m:mesh};
   return o;
+}
+
+/* ── Les feuilles mortes : au pied des feuillus (trottoirs, places, squares, bois), plus nombreuses en automne (le mois
+   de Paris), posées sur le sol réel (trottoir compris), chacune sa forme, sa teinte et son angle. Un seul dessin pour
+   toutes ; elles s'effacent au-delà de 45 m (plus loin elles ne feraient que scintiller). ── */
+var MDN_SAISON=[.35,.25,.12,.06,.05,.05,.08,.14,.45,1,1,.55];
+function mdFeuillesAtlas(){
+  var T=THREE, cv=document.createElement('canvas');cv.width=256;cv.height=64;var x=cv.getContext('2d');
+  // Quatre feuilles claires (la teinte vient de chaque exemplaire) : platane (cinq lobes), ovale, chêne, recroquevillée.
+  var lobes=function(cx,cy,R,n,prof){x.beginPath();for(var k=0;k<=n*16;k++){var a=k/(n*16)*Math.PI*2-Math.PI/2, f=1-prof*Math.pow(Math.abs(Math.sin(a*n/2)),.7), r=R*f*(a>Math.PI*.3&&a<Math.PI*.7?.75:1);x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fill()};
+  var nerv=function(cx,cy,R){x.strokeStyle='rgba(60,40,20,.55)';x.lineWidth=1.4;x.beginPath();x.moveTo(cx,cy+R*.95);x.lineTo(cx,cy-R*.8);[-.9,-.4,.4,.9].forEach(function(a){x.moveTo(cx,cy+R*.1);x.lineTo(cx+Math.sin(a)*R*.75,cy-Math.cos(a)*R*.6)});x.stroke()};
+  x.fillStyle='#e8e2d6';lobes(32,34,25,5,.38);nerv(32,34,25);
+  x.fillStyle='#ece6da';x.beginPath();x.ellipse(96,32,12,26,.3,0,Math.PI*2);x.fill();nerv(96,32,24);
+  x.fillStyle='#e4ddd0';lobes(160,33,24,9,.22);nerv(160,33,22);
+  x.fillStyle='#ded7ca';x.beginPath();x.ellipse(224,32,22,13,-.5,0,Math.PI*2);x.fill();x.fillStyle='rgba(70,45,25,.35)';x.beginPath();x.ellipse(228,30,12,6,-.5,0,Math.PI*2);x.fill();
+  var t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;
+}
+function mdFeuilles(S){
+  var T=THREE, W=S.W, A=S.arbres||[], r=mdAlea(9091), mois=0;
+  try{mois=(typeof parisNow==='function'?parisNow():new Date()).getMonth()}catch(_){mois=new Date().getMonth()}
+  var k=MDN_SAISON[mois]||.3, pos=[];
+  A.forEach(function(a){
+    if(a.t.indexOf('CommonTree')!==0)return;
+    var n=Math.round((a.ville?24:9)*k*(.6+r()*.8));
+    for(var i=0;i<n;i++){
+      var ang=r()*Math.PI*2, d=Math.sqrt(r())*(a.ville?3.4:4.2)*(a.s/1.3), x=a.x+Math.cos(ang)*d, z=a.z+Math.sin(ang)*d;
+      var so=mdSolMarche(W,x,z);if(!so.ok||so.y<.4)continue;
+      pos.push(x,so.y+.012,z,r()*6.28,.085+r()*.075,Math.floor(r()*4));
+    }
+  });
+  var n=pos.length/6;if(!n)return null;
+  var g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);
+  var cases=new Float32Array(n);
+  var m=new T.MeshStandardMaterial({map:mdFeuillesAtlas(),alphaTest:.5,side:T.DoubleSide,roughness:.86,metalness:0,envMap:S.env,envMapIntensity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  m.onBeforeCompile=function(sh){
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aFe;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_UV\nvUv.x=(vUv.x+aFe)*.25;\n#endif')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 mdO=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;transformed*=1.-smoothstep(32.,45.,distance(mdO,cameraPosition));}');
+  };
+  m.customProgramCacheKey=function(){return 'mdn-feuilles'};
+  var im=new T.InstancedMesh(g,m,n), M=new T.Matrix4(), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(), c=new T.Color();
+  var teintes=[0x8C5A2C,0xB9852F,0x9E4720,0xCFA43C,0x6E4A26,0x7C8236,0xA8662A];
+  for(var j=0;j<n;j++){var o=j*6;e.set((r()-.5)*.35,pos[o+3],(r()-.5)*.35,'YXZ');q.setFromEuler(e);v.set(pos[o],pos[o+1],pos[o+2]);sc.set(pos[o+4],1,pos[o+4]*(.8+r()*.4));
+    M.compose(v,q,sc);im.setMatrixAt(j,M);c.setHex(teintes[Math.floor(r()*teintes.length)]).convertSRGBToLinear();im.setColorAt(j,c);cases[j]=pos[o+5]}
+  g.setAttribute('aFe',new T.InstancedBufferAttribute(cases,1));
+  im.frustumCulled=false;im.receiveShadow=true;im.castShadow=false;im.name='mdn-feuilles';S.scene.add(im);S.feuilles=im;
+  return im;
 }
 
 /* ── L'herbe et les fleurs autour du personnage (40 m), sur une grille stable : rien ne bouge quand on avance. ── */
