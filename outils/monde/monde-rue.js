@@ -107,12 +107,14 @@ function mdRueMats(env){
         'if((ty>.5&&ty<1.5)||ty>2.5){float cm=floor(s/23.), hm=mdH1(vec3(cm,floor(L),ty+4.));',
         '  if(hm>.3){vec2 dm=vec2(s,t)-vec2(cm*23.+6.+hm*11.,(hm>.65?1.:-1.)*hw*.45);float rm=length(dm);',
         '    plq=(1.-smoothstep(.335,.36,rm))*step(6.5,min(cm*23.+6.+hm*11.,L-cm*23.-6.-hm*11.));',
-        '    float grille=step(.5,fract((dm.x+dm.y)*6.5))*step(.5,fract((dm.x-dm.y)*6.5));',
+        // (le quadrillage de la fonte s'efface au-delà de 5 à 11 m : plus loin, ses carreaux de 15 cm scintillaient en points clairs)
+        '    float gF=1.-smoothstep(5.,11.,length(vMdPos-cameraPosition)), grille=mix(.25,step(.5,fract((dm.x+dm.y)*6.5))*step(.5,fract((dm.x-dm.y)*6.5)),gF);',
         '    vec3 fonte=vec3(.045,.045,.047)*(1.+1.4*grille*step(rm,.27))+vec3(.05)*smoothstep(.27,.29,rm)*(1.-smoothstep(.31,.33,rm));',
         '    diffuseColor.rgb=mix(diffuseColor.rgb,fonte,plq);}}',
         'if(ty>.5){float cg=floor(s/25.), hg=mdH1(vec3(cg,floor(L)+3.,ty)), sg=cg*25.+12.5;',
         '  vec2 dg=vec2(s-sg,t-(hg>.5?1.:-1.)*(hw-.43));float av=step(abs(dg.x),.45)*step(abs(dg.y),.16)*step(5.,min(sg,L-sg));',
-        '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.03,.032)*(1.+1.5*step(.5,fract(dg.x*12.))),av);plq=max(plq,av);}',
+        '  float bF=1.-smoothstep(4.,9.,length(vMdPos-cameraPosition));',
+        '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.03,.032)*(1.+1.5*mix(.5,step(.5,fract(dg.x*12.)),bF)),av);plq=max(plq,av);}',
         'if(ty>.5&&ty<1.5||ty>2.5){',
         '  mk+=step(abs(t),.07)*step(.5,fract(s/6.))*step(6.,bout);',
         '  mk+=step(1.2,bout)*step(bout,4.)*step(fract((t+hw)/1.1),.5)*step(abs(t),hw-.45);',
@@ -124,7 +126,7 @@ function mdRueMats(env){
         'float trace=smoothstep(.9,0.,abs(abs(t)-hw*.5))*step(.5,ty)*.12;',
         'diffuseColor.rgb*=1.-trace;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),mk);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.42,pon),.62,mk),.55,plq);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.42,pon),.62,mk),.72,plq);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float mdF=fract(sin(dot(floor(vMdPos.xz*.35),vec2(12.99,78.23)))*43758.5);float mdFl=smoothstep(.55,.75,sin(vMdPos.x*.21+sin(vMdPos.z*.17)*2.)*.5+.5+mdF*.2);float mdMo=uPluie*(.45+.55*mdFl);diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*mdFl);}');
   });
   // Les trottoirs : dalles de béton (tous les 3 m) ; la bordure de granit sur les côtés.
