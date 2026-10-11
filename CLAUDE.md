@@ -931,71 +931,94 @@ futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 out
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
 À valider avec l'utilisateur : tous les seuils sont des valeurs de départ ; les admins les règlent dans « Réglages experts ».
-Choix à confirmer : une branche sans choix prend le conseil (donc « Bonne branche ») ; le feu retenu n'est jamais plus
-clément que celui des huit paramètres qui ne dépendent pas du clip et de la branche ; les minimums d'amplitude par marché
-(l'ES à 10 pts d'après le range quotidien, pas 15 au rapport des prix) ; les heures de la stratégie ne règlent que
-l'Heure (l'amplitude et le retracement gardent la fenêtre de la Discipline, sinon la séance du marché) ; avec l'« Ouverture
-US » conseillée, un compte sans horaires et sans 20 trades passe en prime time (fenêtre = ouverture) ; « Passer » garde
-les réponses déjà données ; les fenêtres autour d'une annonce ; les poids de la macro par marché ; le Russell lit le VIX
-(Yahoo ne sert plus le RVX).
+Choix à confirmer : le feu retenu n'est jamais plus clément que celui des huit paramètres notés sans le clip ; les bases
+d'amplitude par marché (l'ES à 10 pts d'après le range quotidien, pas 15 au rapport des prix) ; **le plancher du seuil
+d'amplitude : jamais sous 80 % de la base** (plafond 200 %) ; le facteur de la semaine (moyenne géométrique ATR / indice,
+borné 0,85 – 1,3 ; « calme » sous 0,95, « agitée » au-delà de 1,1) ; « bien à l'aise » (× 0,9 : challenge au drawdown
+restant ≥ 90 % et sous 25 % de l'objectif ; financé / live au gain ≥ 150 % de son buffer, payout pas encore disponible ;
+drawdown inconnu = pas à l'aise pour un challenge) ; les heures de la stratégie ne règlent que l'Heure (l'amplitude et le
+retracement gardent la fenêtre de la Discipline, sinon la séance du marché) ; deux tranches bout à bout restent deux
+(chacune son prime time) et tes heures déclarées ne sont jamais « hors zone » ; avec l'« Ouverture US » conseillée, un
+compte sans horaires et sans 20 trades passe en prime time (fenêtre = ouverture) ; « Passer » garde les réponses déjà
+données ; les fenêtres autour d'une annonce ; les poids de la macro par marché ; le Russell lit le VIX (Yahoo ne sert plus
+le RVX).
 
 L'ancien « Rituel du matin » est un **tableau de bord plein écran** `#eq` (z-index 2150, `data-casse="non"`, page derrière
 figée `html.eq-actif`), même matière que la Discipline et le Mode Trading. Points d'entrée : `ouvrirRituel(jour)` /
 `fermerRituel()` (bouton `.phase-rit`, palette ⌘K). Tout le code est préfixé `eq` (état `EQ`). **v2 « le fond »** : les
-12 paramètres (`RISK_PARAMS`, inchangés ; l'équation retouche deux libellés, `EQ_PAR_V2` : la branche se note « Trop tôt /
-Un cran tôt / Bonne branche », la tendance se lit sans sens — une fiche d'avant garde les mots d'autrefois, `eqP(id, f)`)
+12 paramètres (`RISK_PARAMS`, inchangés ; l'équation retouche deux libellés, `EQ_PAR_V2` : la branche — un conseil
+aujourd'hui ; une fiche v2 la notait « Trop tôt / Un cran tôt / Bonne branche » —, la tendance se lit sans sens — une fiche
+d'avant garde les mots d'autrefois, `eqP(id, f)`)
 se remplissent seuls — niveau, valeur clé et surtout **le pourquoi** (chiffres lus, source, heure de la donnée) — et
 restent modifiables d'un clic ; une saisie (`man`) n'est plus jamais écrasée, « Ta saisie ↺ » (`eqRetour`) rend
 l'automatique. Aujourd'hui l'automatique suit les sources ; un autre jour, ce qui a été enregistré reste. Une lecture des
 données, jamais une prédiction (aucune chance de réussite), **jamais un conseil d'achat ou de vente**.
-- **Dix paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 → **score sur 20**). **Dynamique et matelas ne se notent pas** : la
+- **Neuf paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 sur 18, **ramenés sur 20** : le feu se décide sur la valeur exacte
+  `s20` — 10 sur 18 = 11,1 —, l'écran affiche l'arrondi `aff` / `affMax`, `eqSur20` ; `f.score` garde l'affiché). **La
+  branche est un conseil** (`EQ_CONSEIL`, `eqEstConseil` : ni niveau ni choix, hors du score ; choix de l'utilisateur, voir
+  plus bas). Les fiches d'avant gardent leur notation : sans `v`, douze paramètres sur 24 (`eqAncienne`) ; **v2**, dix
+  paramètres dont la branche, sur 20 (`EQ_NOTES_V2`, `eqFicheV2`, `eqNotes(f)`) — un jour passé reste en v2, la fiche du
+  jour (ou d'un jour à venir) passe en v3 dès qu'elle est ouverte (`eqFicheDe` : l'ancien niveau de la branche s'efface,
+  sa note reste). **Dynamique et matelas
+  ne se notent pas** : la
   famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », segments
   blancs au cadenas dans la roue, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
 - **Quatre paramètres par compte** (`EQ_CPT` : amplitude, heure, clip size, branche) : une ligne par compte visé (logo,
   phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` ; sur une tuile large, en cartes
-  côte à côte), la tuile prend **le plus faible**, chaque compte a
-  **son feu** (`eqFeuCompte`). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
+  côte à côte), la tuile prend **le plus faible** (la branche : de « Attends T2 » à « Attends T2 → T4 »), chaque compte a
+  **son feu** (`eqFeuCompte`, sur les paramètres notés de la fiche). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
   « A, B, C et N autres »), conseils identiques réunis (« 1 contrat pour tes 36 comptes »).
 - **La semaine de référence** = les cinq dernières séances terminées avant le jour de l'équation (date de New York),
   pondérées 1, 1, 1, P, P (P = 2), sur **le marché de ta stratégie** (sa séance principale). Repli : le NQ lu sur l'ES
-  (minimum × 0,25), sinon un autre marché à l'échelle des minimums conseillés ; « données ES (repli) ».
+  (base × 0,25), sinon un autre marché à l'échelle des bases conseillées ; « données ES (repli) ».
 
 **« Ta stratégie »** (`EQ_CFG`, `eqCfg*`, `#eq-cfg` par-dessus l'équation rendue inerte) — la première ouverture sans
 `data.eqProfil` pose d'abord **cinq questions**, une par écran, dans l'esprit de l'onboarding (grandes cartes, le choix
 conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ; chaque écran dit en une phrase ce que
 la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
-à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **l'amplitude minimale** (− / +
-au pas du marché, champ — sans équivalent en dollars, retiré à la demande de l'utilisateur —, « Revenir au conseil », et ce que ça donne
-aujourd'hui par type de compte `eqCfgApercu`), **les heures** (ouverture et ses 120 premières minutes — conseillé —, toute
-la séance, session européenne, tes horaires de … à … — champs de 136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; frise avec ta fenêtre et ton prime time), **l'arbre** (l'image de
+à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **ton amplitude de base**
+(« Quelle amplitude attends-tu ? » ; choix de l'utilisateur : « l'amplitude attendue est la base ; après, selon les comptes,
+selon leur avancement, elle peut être plus ou moins grande » — − / + au pas du marché, champ — sans équivalent en dollars,
+retiré à la demande de l'utilisateur —, « Revenir au conseil », et « Aujourd'hui, pour un compte sans rien à protéger » :
+le seuil du jour par type de compte avec son calcul, la semaine passée et les facteurs d'avancement, `eqCfgApercu`),
+**les heures** (« Quand trades-tu ? » : des **cases** qui se cochent une à une, plusieurs à la fois — ouverture et ses
+120 premières minutes, conseillée ; toute la séance ; session européenne ; **Session Asian** 00:00 → 09:00, celle de la
+Discipline, `DSC_SESSIONS` / `eqAsie` — et **Tes horaires** : autant de tranches de … à … qu'il en faut (« Ajouter une
+tranche » part de la fin de la dernière, × en retire une ; décoché, « Tes horaires » garde ses tranches de côté) — champs de
+136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; au moins une session ou une tranche, une tranche sans durée bloque
+« Continuer » ; ← → d'une case à l'autre, Espace coche, Entrée continue ; frise avec la réunion des tranches et le prime
+time de chacune ; `eqCfgHeure`, `eqCfgTrancheAjouter`, `eqCfgTrancheRetirer`), **l'arbre** (l'image de
 la séquence amplitude → dynamique → matelas répétée quatre fois, `eqArbreHTML`, et T1 à T4 par type de compte ;
 conseillé : challenge T1, financé T2, live T3, `EQ_ARBRE_DEF`), **les annonces** (je coupe autour · je réduis ma taille —
-conseillé — · je les trade, `EQ_ANN`) ; puis **le récapitulatif** (une ligne par réponse et ce qu'elle règle,
+conseillé — · je les trade, `EQ_ANN`) ; puis **le récapitulatif** (une ligne par réponse et ce qu'elle règle — « Ouverture
+US + Session Asian · 2 tranches à toi », « Ta fenêtre : 14:00 → 17:30 · 22:30 → 09:00 », le prime time de chaque tranche —,
 « Modifier » → la question seule, « Valider » / « Annuler »), « Enregistrer ma stratégie » → l'équation se recalcule (les
 saisies restent, un jour passé garde ce qui a été enregistré). « Passer » enregistre la stratégie conseillée (avec les
 réponses déjà données) marquée `passe:true` : elle ne revient plus d'elle-même, une pastille « Stratégie par défaut ·
 Régler » reste dans l'en-tête (`eqDefautHTML`). Ensuite le bouton **« Ta stratégie »** (`eqStratOuvrir`) ouvre le
-récapitulatif ; **les deux admins** (`adminAutorise()`) y ont **« Réglages experts »** (`eqExpertsOuvrir`, `.eq-st` : 61
+récapitulatif ; **les deux admins** (`adminAutorise()`) y ont **« Réglages experts »** (`eqExpertsOuvrir`, `.eq-st` : 69
 seuils en 12 groupes rangés par famille, `EQ_STRAT_DEF`, chacun expliqué, montrés tels que la stratégie les règle, dans
 l'unité du marché ; une surcharge s'écrit dans `data.eqStrat` avec `_marche` — un seuil en points ou d'indice de
 volatilité ne vaut que pour ce marché — et se marque « Ta stratégie : … » ; « Rétablir ta stratégie » les efface). Un
 membre ne voit pas ces réglages et ses anciennes surcharges sont ignorées (un ancien minimum d'amplitude est repris comme
-réponse conseillée). Clavier : Entrée continue (sur une carte : la choisit), flèches dans un groupe, Échap revient d'un
+base conseillée). Clavier : Entrée continue (sur une carte : la choisit), flèches dans un groupe, Échap revient d'un
 écran (au premier écran de la première fois : l'équation se ferme sans rien écrire ; au récapitulatif ouvert ensuite :
 retour à l'équation, `jdConfirmer` s'il y a des changements) ; ⌘K, le pas à pas et les raccourcis de l'app attendent.
-**`data.eqProfil`** = `{v:1, marche, ampMin (en unités de prix), heures:{type:'ouverture'|'seance'|'europe'|'perso', de, a},
-arbre:{challenge, funded, live}, annonces:'coupe'|'reduis'|'trade', maj, passe}`.
+**`data.eqProfil`** = `{v:1, marche, ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'…],
+perso:[{de, a}…]}, arbre:{challenge, funded, live}, annonces:'coupe'|'reduis'|'trade', maj, passe}` ; l'ancienne forme des
+heures `{type, de, a}` se relit (`eqHeuresNet` : sessions rangées sans doublon, tranches invalides écartées, l'ouverture si
+rien).
 **Les seuils en coulisse** (`eqStrat()` = `eqStratDe(eqProfilEff(d), surcharges des admins seulement)`) : les valeurs
 d'avant la stratégie (celles du NQ, `eqStratDefaut`) → le marché (seuils en points ramenés à son échelle, son indice de
-volatilité) → les réponses (minimum, heures, arbre, annonces : une annonce forte pèse `mxNews` 90 / 60 / 15 min ; « je les
+volatilité) → les réponses (base, heures, arbre, annonces : une annonce forte pèse `mxNews` 90 / 60 / 15 min ; « je les
 trade » ôte au Jour son cran d'annonce) → les surcharges. Sans stratégie, ou avec la stratégie conseillée sur le NQ :
 exactement les seuils d'avant.
 
 **Les marchés** (`EQ_MARCHES`, `EQ_VOLX` ; seuils de volatilité aux mêmes rangs que VXN 30 / 16 sur cinq ans de clôtures ;
-minimums à la même part du range quotidien que 60 pts sur le NQ ; séance de New York ramenée à Paris en suivant les
+bases à la même part du range quotidien que 60 pts sur le NQ ; séance de New York ramenée à Paris en suivant les
 changements d'heure, `eqNyVersParis`) :
 
-| Marché | Yahoo | Indice (extrême / endormi) | Minimum conseillé | Repli compté · chiffres ronds | Séance (New York) | Macro |
+| Marché | Yahoo | Indice (extrême / endormi) | Base conseillée | Repli compté · chiffres ronds | Séance (New York) | Macro |
 |---|---|---|---|---|---|---|
 | NQ / MNQ | `NQ=F` | VXN 30 / 16, sinon VIX 26 / 13 | 60 pts (1 200 $ / 120 $) | 5 pts · 100 | 9:30 → 16:00 | tout |
 | ES / MES | `ES=F` | VIX 26 / 13, sinon VXN | 10 pts (500 $ / 50 $) | 1 pt · 25 | 9:30 → 16:00 | poids lourds × 0,75, semis × 0,5 |
@@ -1021,11 +1044,20 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
 `mtNewsDe`). Relevés réels : `outils/tests/eqmarche.json` (NQ, 10 octobre 2026), `eqmarche-cl.json` (pétrole, 11 octobre).
 
 **Les formules par défaut** (moteur pur `eqCalc*`, testé directement ; valeurs du NQ, ramenées au marché) :
-- **Amplitude** (par compte) : seuil = max(minimum de ta stratégie, arrondi au pas du marché de ATR pondéré × 15 % ×
-  (indice ÷ sa moyenne 20 j, borné 0,85 – 1,3) × type : challenge 1, financé 1,1, live 1,2), ou le seuil tapé (signalé
-  sous le minimum) ; puis les mouvements d'au moins ce seuil (zigzag) par séance dans la fenêtre du compte (Discipline,
-  sinon la séance du marché), en moyenne pondérée : ≥ 4 Franche, ≥ 2 Limite, sinon Insuffisante (sans barres de 5 min :
-  ATR × volatilité ÷ seuil, 5 et 3,5).
+- **Amplitude** (par compte, `eqCalcSeuil`) : seuil = **ta base** (Ta stratégie) × **la semaine** (`eqFacteurSemaine` :
+  moyenne géométrique de l'ATR pondéré ÷ ATR 20 j et de l'indice ÷ sa moyenne 20 j, bornée 0,85 – 1,3) × **le type**
+  (challenge 1, financé 1,1, live 1,2) × **l'avancement** (`eqCalcAvancement`, sur la logique de protection de l'arbre :
+  drawdown restant sous `brDd1` 50 % × 1,15 `ampDd1`, sous `brDd2` 25 % × 1,3 `ampDd2` ; challenge à `brObj` 80 % de
+  l'objectif ou financé / live au palier de payout × 1,15 `ampAcquis` ; **bien à l'aise** × 0,9 `ampAise` — challenge au
+  drawdown restant ≥ 90 % `ampAiseDd` et sous 25 % de l'objectif `ampAiseObj`, financé / live au-delà de son buffer d'au
+  moins 50 % `ampAiseBuf`, payout pas encore disponible) : les facteurs se multiplient, bornés à **80 % de la base au
+  moins** (`ampPlancher`) et 200 % au plus (`ampPlafond`), arrondi au pas du marché (5 pts NQ, 1 pt ES, 5 ticks CL). La
+  part de l'ATR d'autrefois (`ampPart`) n'existe plus. En mots (`eqSeuilTxt`) : « base 100 × live 1,2 × drawdown 40 % 1,15
+  × semaine calme 0,9 → 125 pts » — chaque ligne de compte de la tuile montre son seuil et ce calcul, le pourquoi la base,
+  la semaine et les seuils par conseil (« 65 pts : Apex · 70 pts : Alpha »), le détail le calcul de chaque compte. Ou le
+  seuil tapé (gardé, « plus bas que le conseil » et en alerte) ; puis les mouvements d'au moins ce seuil (zigzag) par
+  séance dans la fenêtre du compte (Discipline, sinon la séance du marché), en moyenne pondérée : ≥ 4 Franche, ≥ 2 Limite,
+  sinon Insuffisante (sans barres de 5 min : ATR × volatilité ÷ seuil, 5 et 3,5).
 - **Retracement** : sur les cinq séances (fenêtre commune, seuil du challenge), après une montée (une baisse) d'au moins
   le seuil, la part reprise (médiane pondérée, repli compté dès 5 pts sur le NQ) et l'efficacité |clôture − ouverture| ÷
   chemin : ≥ 45 % et efficacité ≤ 0,35 Net ; < 25 % ou efficacité ≥ 0,45 Aucun ; sinon Partiel. Moins de 4 retours : la
@@ -1035,10 +1067,13 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   ou si ≥ 40 % de ses séances ont été compliquées (perte ≥ 60 % de la perte max du jour, sinon 2 × le P&L moyen, ou
   Discipline non respectée), un de moins un jour d'annonce à fort impact (pas si tu les trades) ; week-end Défavorable.
 - **Heure** (par compte) : fenêtres de la Discipline (`data.risk.comptes[nom].horaires` et exceptions du jour, règles
-  « Trader uniquement de … à … » ; sinon **les heures de ta stratégie**, `eqHeuresFen`). Avec 20 trades ou plus : part de
-  la fenêtre sur des heures gagnantes (tranches d'1 h calées sur :30, heure de Paris) ≥ 60 % Prime time, sur des heures
-  perdantes ≥ 60 % Hors zone ; sinon les 120 premières minutes de tes heures font le prime time. Une plage ajoutée depuis
-  la tuile va dans la Discipline ; une annonce forte dans la fenêtre est signalée.
+  « Trader uniquement de … à … » ; sinon **les heures de ta stratégie**, `eqHeuresFen` : la réunion `eqUnion` des sessions
+  cochées et de tes tranches — celles qui se chevauchent ne font qu'une, deux bout à bout restent deux, une tranche qui
+  passe minuit compte, `eqSegs` / `eqDans`). Avec 20 trades ou plus : part de la fenêtre sur des heures gagnantes
+  (tranches d'1 h calées sur :30, heure de Paris) ≥ 60 % Prime time, sur des heures perdantes ≥ 60 % Hors zone ; sinon les
+  120 premières minutes de **chaque** tranche font le prime time (`eqPrimes`, `primeDuree`), et hors zone = hors de 09:00 →
+  22:00 et de tes heures déclarées (la nuit asiatique cochée n'est jamais hors zone). Une plage ajoutée depuis la tuile va
+  dans la Discipline ; une annonce forte dans la fenêtre est signalée.
 - **Volatilité** : l'indice du marché (sinon le second) du moment — d'un jour passé, la clôture de la veille — et ATR
   pondéré ÷ ATR 20 j : Extrême à son seuil extrême (VXN 30) ou ATR × 1,6 ; Modérée (marché endormi) sous son seuil endormi
   (VXN 16) et ATR < 0,9 × ; sinon Idéale.
@@ -1054,13 +1089,17 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   l'ouverture, la semaine, les chiffres ronds du marché (échelle `.eq-ech`) : à moins de 0,08 × ATR d'un niveau majeur
   Extrême de zone, entre 35 et 65 % du range de la veille Milieu de range, sinon Zone correcte.
 - **Branche** (par compte, `eqCalcBranche`) : **Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique →
-  matelas ; plus tard = plus sûr.** Le conseil est la branche la plus tôt permise : l'arbre de ta stratégie pour ce type
-  de compte (T1 / T2 / T3), + 1 cran si le drawdown restant < 50 % (`brDd1`), + 2 sous 25 % (`brDd2`), + 1 pour un
-  challenge à 80 % de l'objectif (`brObj`) ou un financé / live au palier de payout, + 1 un jour de prudence ou de
-  volatilité extrême ; au-delà de T4 « T4 et au-delà » ; un jour de stop, aucune entrée. Choix en pastilles T1 – T4
-  (celles plus tôt que le conseil en pointillé) ; niveau : au conseil ou plus tard **Bonne branche** (vert), un cran plus
-  tôt **Un cran tôt** (ambre), deux ou plus **Trop tôt** (rouge), un choix un jour de stop rouge ; sans choix, le conseil
-  est pris. Alerte « T1 choisi plus tôt que le conseil (T3 au plus tôt) » ; l'avis « entre en T2 au plus tôt ».
+  matelas ; plus tard = plus sûr.** **Un conseil, sans choix ni note** (choix de l'utilisateur : « juste conseiller selon
+  les comptes et selon l'environnement global de la journée quelle branche attendre ») : **la branche à attendre
+  aujourd'hui** = l'arbre de ta stratégie pour ce type de compte (T1 / T2 / T3), + 1 cran si le drawdown restant < 50 %
+  (`brDd1`), + 2 sous 25 % (`brDd2`), + 1 pour un challenge à 80 % de l'objectif (`brObj`) ou un financé / live au palier
+  de payout, + 1 un jour de prudence (pré-feu) ou de volatilité extrême ; au-delà de T4 « T4 ou au-delà » ; un jour de
+  stop, aucune entrée (`eqBrConseil`, `eqBrAttends`, `eqBrCourt`). La tuile : « Attends T2 → T4 », une pastille neutre
+  « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
+  prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. La roue la montre en segment neutre
+  (blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
+  dit « attends T2 », le report « Attends T2 » (« Aucune entrée · journée au stop »), le pas à pas la rappelle (1 2 3 sans
+  effet). Plus de pastilles T1 – T4 ni d'alerte de branche.
 - **Contexte macro** (`eqCalcMacro`, composantes en couleurs pleines) : annonces du jour (chiffre tombé), pétrole (± 3 %
   pèse), poids lourds (poids approximatifs NVDA 9, MSFT 8, AAPL 8, AMZN 5, META 4, GOOGL 4, AVGO 4, TSLA 3 ; −1 %), Asie
   pondérée et MSCI (−1,5 %), semis (SOX −2 %), Fed et taux (attente des fed funds ; 10 ans +8 pb), fil (mots du marché) ;
@@ -1072,9 +1111,10 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   (`mtNewsDe`), seulement pour une annonce à fort impact de l'agenda.
 
 **Le feu** (`eqCalcFeu`) : vert dès 15 / 20 avec moins de 3 rouges, stop sous 10 ou dès 5 rouges, prudence entre les deux.
-Il se calcule d'abord sans le clip et la branche (`eqPreFeu`, ramené sur 20 : il règle leurs conseils), puis avec ;
-**le feu retenu est le plus sévère des deux** (`eqCalcFeuJour`, `.eq-retenu` l'explique). Les fiches d'avant gardent la
-règle sur 24 (`eqFeu24`). **L'avis** (`eqAvisPropose`) : le feu et la taille ; le marché en six lignes ; tes comptes —
+Il se calcule d'abord sans le clip (`eqPreFeu`, huit paramètres ramenés sur 20 : il règle les conseils du clip et de la
+branche), puis avec ; **le feu retenu est le plus sévère des deux** (`eqCalcFeuJour`, `.eq-retenu` l'explique : 9 sur 18 =
+10 / 20 en prudence, mais 7 sur 16 sans le clip → stop). Les fiches d'avant gardent leur règle : sur 24 (`eqFeu24`), ou
+dix paramètres dont la branche (v2). **L'avis** (`eqAvisPropose`) : le feu et la taille ; le marché en six lignes ; tes comptes —
 les comptes visés seulement s'il y en a, une ligne chacun jusqu'à 4, au-delà regroupés par conseil identique
 (`eqGroupesAvis` : logos empilés, « 17 challenges ») et « Voir compte par compte (N) » (`eqAvisComptesBascule`) ; les
 alertes ; le rappel (dynamique et matelas). Modifiable (Modifier / Terminé), `avisAuto`, « Reprendre la proposition ».
@@ -1108,10 +1148,10 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
   « Relu »), valeur clé et **pastille d'état** (`.eq-etat`), les trois niveaux (côte à côte avec la valeur sur une tuile
   large, requête de conteneur `eqt`), **deux lignes de pourquoi** (`.eq-pq` : une tuile étirée par sa rangée en montre
   autant que la place libre, coupé à la ligne entière par `eqPqAjuste` ; en entier dans « Détail »), ce qui lui est propre
-  (comptes, branches T1 – T4, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la
+  (comptes, la branche à attendre, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la
   demande, `eqNoteOuvre`), **« Détail »** (`eqDetail` : barres ATR, jauges du retour, courbe de l'indice, deux jours,
-  échelle des niveaux, jours de la semaine, P&L par heure, liste macro, l'image de l'arbre avec le conseil de chaque
-  compte). Grille de 12 : amplitude et heure en pleine largeur (comptes en cartes), quatre tuiles du marché sur une rangée,
+  échelle des niveaux, jours de la semaine, P&L par heure, liste macro, le calcul du seuil de chaque compte, l'image de
+  l'arbre avec la branche à attendre de chaque type). Grille de 12 : amplitude et heure en pleine largeur (comptes en cartes), quatre tuiles du marché sur une rangée,
   jour + macro, clip + branche ; 2 colonnes sous 1 320 px, 1 sous 700 px.
 - **Animations** : apparition au défilement (`animation-timeline: view()` — opacité seule, rien ne bouge sous le doigt ;
   liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), roue qui se dessine à l'ouverture, l'arbre de
@@ -1121,16 +1161,19 @@ Report, « Poser » (`eqPoser`, règle « Équation du risque » de la Disciplin
 carte à la couleur de la famille, points rangés par famille ; les verrouillées rappelées, 1 2 3 sans effet sur elles),
 historique (scores ramenés sur 20) : comme avant. Échap : réglages experts → stratégie (un écran en arrière) → plage en
 cours → pas à pas → l'équation ; ⌘K et les raccourcis de l'app sont tenus derrière.
-**Données** : `data.rituals[iso] = {v:2, marche, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src,
-pq}}, cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{t, man, c}}}, avisAuto, posee, poseeDsc, score,
-feu}` (`branche.c` = le conseil T1 – T4 ; l'ancien `{niv}` se relit, `eqBrT`) ; `pq` = le pourquoi enregistré (relire un
-jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk` de chaque compte visé **son** texte pour amplitude,
-heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 → 17:30 », « Prudent · 3 contrats », « T3 · conseil T2
-au plus tôt »). Les fiches d'avant (sans `v`, sur 24) restent lisibles (`eqLire` avec leurs mots d'alors, « Relu »), leur
+**Données** : `data.rituals[iso] = {v:3, marche, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src,
+pq}}, cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{c, au}}}, avisAuto, posee, poseeDsc, score,
+feu}` (`branche.c` = la branche conseillée, `au` au-delà de T4, `eq.branche` = « Attends T2 → T4 » ; `score` = l'affiché sur
+20 ; une fiche v2 garde `branche:{t, man, c}` et son niveau, l'ancien `{niv}` se relit, `eqBrT`) ; `pq` = le pourquoi
+enregistré (relire un jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk` de chaque compte visé **son** texte
+pour amplitude, heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 → 17:30 », « Prudent · 3 contrats »,
+« Attends T2 »). Les fiches d'avant (sans `v`, sur 24) restent lisibles (`eqLire` avec leurs mots d'alors, « Relu »), leur
 `sens` et leur branche « T2 – T3 » compris, et gardent leur score et leur note libre. Ouvrir sans rien toucher n'écrit
 rien (`_neuf`). Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
 `responsive.css` / `or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (moteur sur données synthétiques — NQ,
-ES et pétrole —, relevés réels, stratégie, écran, `empireGros` à 36 comptes ; 1440 900, 1280 800, 390 844, 360 740).
+ES et pétrole : seuils par avancement, plancher et plafond, heures en plusieurs tranches, branche en conseil, neuf
+paramètres ramenés sur 20 —, relevés réels, stratégie, écran, fiches v1 / v2 / v3, `empireGros` à 36 comptes ; 1440 900,
+1280 800, 390 844, 360 740).
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -1520,7 +1563,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
-node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), arbre (conseil T1 – T4, bonne branche / un cran tôt / trop tôt), tendance sans sens (aucun achat ni vente), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans choix ni niveau, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
