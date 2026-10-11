@@ -1,7 +1,7 @@
 # Minotor Trading — notes pour Claude
 
 Application web de suivi pour traders de **prop firms** (futures) : challenges,
-comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
+comptes financés, payouts, dépenses, risk management,
 le Mode Trading (salle de séance), et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
@@ -58,8 +58,9 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
 - Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
   (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
-  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul — **ne pas
-  modifier Before 30** (son espace à lui ; l'utilisateur de ces sessions est son associé).
+  passe tout seul en **profil privé** ; l'import Notion reste à lui seul (l'utilisateur de ces sessions est son associé).
+  **Before 30 a quitté Minotor** (11 octobre 2026, demande de l'utilisateur, avec l'accord de Hichem) : c'est
+  maintenant un site à part, `before30/` (voir « Before 30, le site à part » plus bas).
 
 ## Architecture
 
@@ -78,7 +79,8 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » —, Mois par mois,
-  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis Communauté seule, et Before 30 / Admin comme avant. Icônes du
+  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis Communauté seule, et Admin comme avant (plus d'entrée
+  Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
   **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
@@ -215,6 +217,33 @@ match /prive/{uid} {
     || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.autorises);
 }
 ```
+
+## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
+
+- **Retiré de Minotor** (choix de l'utilisateur, accord de Hichem) : plus d'entrée de menu, de vue, de fenêtres ni de
+  code `before30*` dans `index.html`. Restent : `B30_TAUX_DEFAUT` / `B30_TAUX_MAJ`, `eurC`, `b30CsvParse` (lecture des
+  relevés Tradovate) et la mention « Before 30 » des stats de l'admin (lecture seule).
+- **Le site** : `before30/index.html` (coquille, Firebase 10.12 en module, même projet `seven-tracking`), `style.css`
+  (la matière de Minotor à l'azur : verre liquide, pupitres « salle de contrôle », sol en perspective, mot géant en
+  contour ; l'or reste à la pocket Minotor Trading), `js/donnees.js` (données, calculs, import CSV / PDF, démo),
+  `js/ui.js` (composants maison : listes, calendrier, fenêtres, bulles `data-tip`, courbes, anneaux — rien de natif),
+  `js/vues.js` (Accueil, Pockets en bocaux de verre, Le cap, Objectifs, Calendrier, détail d'une pocket et d'une
+  journée), `js/app.js` (connexion, enregistrement, gestes). Pas de build : servi tel quel. Accès réservé à
+  `hichemgff@gmail.com` (`B30_EMAILS`, écran « espace privé » pour les autres) ; **démo** à données fictives : `?demo`.
+- **Données inchangées** : le champ `before30` de `users/{uid}` (`date`, `taux`, `tauxMaj`, `pockets`, `moves`,
+  `goals`), relu tel quel. Le site **n'écrit que ce champ** : `setDoc(ref,{before30},{mergeFields:['before30']})`,
+  et suit les écritures d'un autre appareil (`onSnapshot`). Il lit `accounting` pour « Ce que le trading finance ».
+- **Minotor ne l'écrase jamais** : pour le document de Hichem (`B30_DOCS`), `saveUserData` passe par `jdEcrireUser` —
+  chaque champ de premier niveau remplacé tel quel (`mergeFields` en `FieldPath`), `before30` exclu, un champ retiré
+  effacé par `deleteField` (clés suivies dans `window._jdCles`) ; les autres membres s'écrivent comme avant. L'admin qui
+  retire un compte n'écrit que `accounts`. **Le taux de change de Minotor** vit dans `data.taux` (`jdTaux`, repris une
+  fois de `before30.taux`) : repères de l'accueil, bilan, convertisseur.
+- Google sur before30.vercel.app : ajouter le domaine dans Firebase → Authentication → Settings → Authorized domains
+  (sinon le site le dit et propose l'e-mail). `.vercelignore` à la racine retire `before30/` du projet Minotor.
+- Tests : `node before30.mjs 1440 900` (et 390 844 : écrans de la démo, payout, pocket, import CSV et doublons,
+  journée, objectifs, Firebase simulé — seul `before30` est écrit) et `node b30minotor.mjs` (plus de vue, taux,
+  écriture protégée). Vérifier le déploiement comme Minotor : SHA-256 de la page de production contre
+  `sha256sum before30/index.html`.
 
 ## La couche de design v2 (« nouveau design »)
 
@@ -1425,6 +1454,8 @@ node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
+node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
+node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare

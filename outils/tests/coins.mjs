@@ -10,7 +10,7 @@ await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'hichemgff@gmail.com'};try{appliquerAccesAdmin()}catch(e){}});
 const ferme=()=>p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active,.settings-overlay.active,[id$=overlay].on,[id$=overlay].active').forEach(m=>{if(!/login|boot/.test(m.id))m.classList.remove('active','on')});try{closeModal()}catch(e){}});
 const etats=[];
-const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','before30','comparateur','admin'];
+const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);
@@ -20,7 +20,6 @@ etats.push(['fiche modale',"openModal(Object.keys(getUserData().accounts)[0])"])
 etats.push(['mon profil',"openSettings()"]);
 ['fil','classement','comparer'].forEach(t=>etats.push(['commu '+t,`switchView('commu');socOnglet('${t}')`]));
 etats.push(['profil commu',"switchView('commu');sfProfil(sfMoi())"]);
-['accueil','pockets','cap','objectifs','calendrier'].forEach(t=>etats.push(['b30 '+t,`switchView('before30');before30Tab('${t}')`]));
 etats.push(['guides',"switchView('comparateur');cpfAller('guides')"],['guide apex',"switchView('comparateur');cpfAller('guide','apex')"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
 const total={};
