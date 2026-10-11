@@ -71,7 +71,7 @@ function notifExtrait(p){var t=String(p.texte||'').replace(/\s+/g,' ').trim();re
 async function notifRafraichir(){
   if(notif.charge||!currentUser||typeof getUserData!=='function'||!getUserData())return;
   notif.charge=true;
-  var ok=await notifLire(); notif.charge=false; if(!ok)return;
+  var ok=await notifLire(); notif.charge=false; if(!ok||!currentUser)return;   // déconnecté pendant la lecture : rien à faire
   var d=getUserData(), N=notifEtat(d), moi=currentUser.uid, now=Date.now(), neuf=[];
   var avant=JSON.stringify(N);
   var S=(d.social||{});

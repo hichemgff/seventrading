@@ -10,10 +10,18 @@
    la tuile prend le plus faible des comptes visés, et chaque compte a son propre feu.
    Le moteur (eqCalc*) : des fonctions pures, testées directement. « La semaine
    précédente, les deux derniers jours comptant plus » = les cinq dernières séances
-   terminées avant le jour de l'équation, pondérées 1, 1, 1, P, P (P : « Ta stratégie »).
-   Le Nasdaq (NQ) fait référence ; le S&P (ES) le remplace s'il manque.
+   terminées avant le jour de l'équation, pondérées 1, 1, 1, P, P (P : réglage expert).
+   Le marché de référence est celui de la stratégie du trader (EQ_MARCHES : Nasdaq,
+   S&P 500, Dow, Russell 2000, pétrole, or) ; s'il manque, son micro, puis un indice voisin.
    Le feu se calcule d'abord sans le clip et la branche (qui en dépendent), puis avec.
-   Une lecture des données, jamais une prédiction.
+   Une lecture des données, jamais une prédiction, et jamais un conseil d'achat ou de vente :
+   la stratégie est contrarienne, la tendance se lit sans sens.
+   « Ta stratégie » (data.eqProfil) : cinq questions en langage de trader — le marché,
+   l'amplitude minimale, les heures, l'arbre, les annonces — posées à la première ouverture ;
+   les seuils (EQ_STRAT_DEF) en découlent en coulisse (eqStratDe). Les deux admins gardent
+   les seuils un par un sous « Réglages experts » (surcharges : data.eqStrat).
+   La branche de l'arbre : Tn = entrer en contrarien après la n-ième séquence amplitude →
+   dynamique → matelas ; plus tard = plus sûr. Le conseil = la branche la plus tôt permise.
    L'écran (v3 « la forme ») : les douze paramètres rangés en quatre familles (EQ_FAM : le
    marché, le moment, tes comptes, à chaque entrée), chacune une section à sa couleur
    d'identité — jamais celle d'un état — dans un seul ordre (EQ_ORDRE) : la roue, les
@@ -23,16 +31,19 @@
    (Forex Factory, sinon MACRO_CAL), api/fil (titres, chiffres tombés : mtResultat), et
    ce que le trader a déjà dans l'app (séances, carnets, Discipline, comptes). Repli :
    api/marche (cotes, niveaux), comme autrefois.
-   Données : data.eqStrat (les réglages de « Ta stratégie ») ; data.rituals[iso] =
-   {v:2, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src, pq}},
-   cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{niv, man, c}}},
-   sens, avisAuto, posee, poseeDsc, score, feu}. Les horaires vont dans la Discipline
-   (data.risk.comptes[nom].horaires). Les fiches d'avant (sans v, sur 24) restent
-   lisibles et gardent leur score. Points d'entrée : ouvrirRituel(jour), fermerRituel().
+   Données : data.eqProfil = {v:1, marche, ampMin (unités de prix du marché), heures:{type,
+   de, a}, arbre:{challenge, funded, live} (1 à 4), annonces, maj, passe?} ; data.eqStrat
+   (surcharges des admins, avec _marche) ; data.rituals[iso] = {v:2, marche, eq:{id:texte,
+   avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src, pq}}, cpt:{nom:{amplitude:{val,
+   man, c}, clipsize:{val, man, c}, branche:{t, man, c}}}, avisAuto, posee, poseeDsc, score,
+   feu}. Les horaires vont dans la Discipline (data.risk.comptes[nom].horaires). Les fiches
+   d'avant (sans v, sur 24) restent lisibles et gardent leur score ; leur sens du jour et une
+   branche d'autrefois ({niv}) aussi. Points d'entrée : ouvrirRituel(jour), fermerRituel().
    ══════════════════════════════════════════════════════════════════ */
 var EQ={ouvert:false,k:null,f:null,mode:'tab',pas:0,auto:{},ctx:null,preFeu:null,tNote:null,tToast:null,vu:null,timer:null,
   ouv:{},plus:{},notes:{},hAjout:null,strat:false,avisEd:false,navOn:'eq-haut-s',navLock:null,hautVu:true,io:null,ioH:null,flash:null,
-  src:{marche:{e:'',t:0,m:null},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}}};
+  cfg:null,mk:null,
+  src:{marche:{e:'',t:0,m:null},mk:{},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}}};
 var EQ_LOCK=['dynamique','matelas'];
 var EQ_CPT=['amplitude','heure','clipsize','branche'];
 var EQ_NOTES=['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'];
@@ -45,10 +56,10 @@ var EQ_FEUX={
     phrase:'Trop de voyants au rouge : aujourd’hui, la meilleure position est de ne pas en avoir.'}
 };
 var EQ_META={
-  amplitude:{i:'amplitude',src:'Marché NQ'},dynamique:{i:'eclair'},matelas:{i:'matelas'},
-  retracement:{i:'retour',src:'Marché NQ'},jour:{i:'calendrier',src:'Tes séances'},heure:{i:'horloge',src:'Tes horaires'},
-  volatilite:{i:'vague',src:'VXN · ATR'},carnet:{i:'carnet',src:'Marché NQ'},clipsize:{i:'pile',src:'Tes comptes'},
-  position:{i:'cible',src:'Marché NQ'},branche:{i:'branche',src:'Tes comptes'},macro:{i:'globe',src:'Agenda · marchés'}
+  amplitude:{i:'amplitude',src:'Marché'},dynamique:{i:'eclair'},matelas:{i:'matelas'},
+  retracement:{i:'retour',src:'Marché'},jour:{i:'calendrier',src:'Tes séances'},heure:{i:'horloge',src:'Tes horaires'},
+  volatilite:{i:'vague',src:'Volatilité · ATR'},carnet:{i:'carnet',src:'Marché'},clipsize:{i:'pile',src:'Tes comptes'},
+  position:{i:'cible',src:'Marché'},branche:{i:'branche',src:'Tes comptes'},macro:{i:'globe',src:'Agenda · marchés'}
 };
 var EQ_LOCK_TXT={
   dynamique:{regle:'Pas de dynamique, pas d’entrée.',exige:'Exigée à chaque entrée',dsc:'Dynamique présente à chaque entrée',
@@ -84,7 +95,11 @@ var EQ_ICO={
   bougies:'<path d="M7 3.5v17M17 3.5v17"/><rect x="4.5" y="7" width="5" height="8.5" rx="1.2"/><rect x="14.5" y="9.5" width="5" height="6.5" rx="1.2"/>',
   sablier:'<path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 4.6 8 5.4 8 8.5s-8 3.9-8 8.5M16 3.5c0 4.6-8 5.4-8 8.5s8 3.9 8 8.5"/>',
   portefeuille:'<rect x="3.5" y="6.5" width="17" height="13" rx="3"/><path d="M3.5 10.5h17M15.5 15h2"/><path d="M6.5 6.5V5.6a1.5 1.5 0 011.9-1.4l8.6 2.3"/>',
-  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/>'
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/>',
+  cloche:'<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+  pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/>',
+  crayon:'<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
 };
 /* ══════════ Les familles : quatre sections, chacune sa couleur d'identité ══════════
    Une couleur de famille ne dit jamais un état : le vert, l'ambre et le rouge restent ceux du niveau et
@@ -105,6 +120,8 @@ var EQ_FAM=[
 var EQ_ORDRE=[],EQ_FAM_DE={};
 EQ_FAM.forEach(function(F){F.ids.forEach(function(id){EQ_ORDRE.push(id);EQ_FAM_DE[id]=F})});
 function eqFam(id){return EQ_FAM_DE[id]||EQ_FAM[0]}
+// La phrase d'une famille : celle du marché nomme le marché de ta stratégie.
+function eqFamDit(F){return F.id==='marche'?'Ce que fait '+eqMk().de+' : l’ampleur des mouvements, les retours, la peur, la tendance et le prix.':F.dit}
 function eqIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(EQ_ICO[k]||'')+'</svg>'}
 function eqE(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function eqAuj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
@@ -113,7 +130,8 @@ function eqDow(iso){return new Date(String(iso).slice(0,10)+'T12:00:00Z').getUTC
 function eqDate(iso,o){return new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o||{weekday:'long',day:'numeric',month:'long'}))}
 function eqPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function eqNum(v,d){return Number(v).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
-function eqPx(v){return Number(v).toLocaleString('fr-FR',{maximumFractionDigits:Math.abs(v)>=1000?0:2})}
+// Un prix : sans décimales au-delà de 10 000 (le Nasdaq, le Dow), sinon au centime (l'ES au quart de point, le pétrole, l'or).
+function eqPx(v){return Number(v).toLocaleString('fr-FR',{maximumFractionDigits:Math.abs(v)>=10000?0:2})}
 function eqPx2(v){return Number(v).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function eqSig(v,d){var r=Number(v);return (r>0?'+':r<0?'−':'')+eqNum(Math.abs(r),d||0)}
 function eqPctS(v,d){return v==null||!isFinite(v)?'—':eqSig(v,d==null?1:d)+' %'}
@@ -129,13 +147,29 @@ function eqParts(ms,tz){
 function eqHM(ms){var p=eqParts(ms,'Europe/Paris');return (p.h<10?'0':'')+p.h+':'+(p.mi<10?'0':'')+p.mi}
 function eqMn(hm){var p=String(hm).split(':');return (+p[0])*60+(+p[1]||0)}
 function eqHm(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi}
-function eqP(id){return RISK_PARAMS.find(function(p){return p.id===id})}
+/* Les paramètres tels que l'équation les montre : RISK_PARAMS (index.html, aussi le journal du jour
+   d'une séance), avec deux retouches propres à l'équation — la branche se note sur le conseil (trop tôt,
+   un cran tôt, bonne branche) et la tendance se lit sans sens. Une fiche d'avant (sur 24) garde les mots
+   d'autrefois : c'est avec eux que ses textes se relisent (eqLire). */
+var EQ_PAR_V2={
+  branche:{opts:['Trop tôt','Un cran tôt','Bonne branche'],hint:'Le moment où tu entres en contrarien : après la 1re, 2e, 3e ou 4e séquence amplitude, dynamique, matelas. Plus tard = plus sûr.'},
+  carnet:{hint:'La tendance des deux derniers jours, lue sans sens : un marché équilibré sert le contrarien, une tendance à sens unique le déborde.'}
+};
+var EQ_PAR={};
+function eqP(id,f){
+  var p=RISK_PARAMS.find(function(x){return x.id===id});
+  if(!p||!EQ_PAR_V2[id])return p;
+  f=f||EQ.f;
+  if(f&&eqAncienne(f))return p;
+  return EQ_PAR[id]||(EQ_PAR[id]=Object.assign({},p,EQ_PAR_V2[id]));
+}
 function eqNomCompte(n){return typeof nomDe==='function'?nomDe(n):n}
 function eqPhase(a){return (a.phase||'challenge')==='funded'?(typeof estLive==='function'&&estLive(a)?'live':'funded'):'challenge'}
 var EQ_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
 var EQ_PH_MIN={challenge:'challenge',funded:'financé',live:'live'};
 var EQ_JN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function eqMaj1(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function eqMin1(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1)}
 
 /* ── L'heure : New York et Paris, sans Intl par barre ──
    Le décalage d'un fuseau est lu une fois par jour (à midi UTC) et gardé : les changements
@@ -154,7 +188,119 @@ function eqParisMin(ms){var x=new Date(ms+eqOff('Europe/Paris',ms)*60000);return
 // Une heure de New York, ce jour-là, en heure de Paris (minutes).
 function eqNyVersParis(iso,minNy){return eqParisMin(eqUtcDe(iso,minNy,'America/New_York'))}
 
-/* ══════════ « Ta stratégie » : tous les seuils, chacun expliqué ══════════ */
+/* ══════════ Les marchés de ta stratégie ══════════
+   Les six de l'onboarding, chacun avec son micro. Pour chacun :
+   — le contrat de Yahoo (y), ses indices de volatilité dans l'ordre de préférence (vol : le sien, puis le VIX
+     pour les indices boursiers ; le RVX n'est plus servi par Yahoo, le Russell 2000 lit alors le VIX) ;
+   — l'amplitude minimale conseillée (amp, en unités de prix), à la même échelle que les 60 pts du NQ : la même
+     part du range quotidien moyen. Relevé du 9 octobre 2026 (ATR sur 250 séances, rapport au NQ) : ES 0,176,
+     YM 1,25, RTY 0,10, CL 0,0082, GC 0,24 → 10,6 pts, 75 pts, 6,1 pts, 0,49 $, 14 pts ; ramenés à un chiffre rond
+     du marché : ES 10 (de 9,4 à 11,6 selon la fenêtre, de 60 séances à deux ans), YM 75, RTY 6, CL 0,50 $ (50 ticks),
+     l'or 12 (après une année hors norme, pris sur deux ans : 11,6). Le pas du réglage (pas), ses bornes, l'unité
+     qui parle à un trader de ce marché (u et mult : des points ; des ticks pour le pétrole) et la valeur d'un
+     point par contrat et en micro (usd, usdM : l'équivalent en dollars) ;
+   — le tick, le pas d'arrondi du seuil (seuilPas), les seuils en points absolus ramenés à ce marché : le repli
+     minimal compté (retPb, 5 pts sur le NQ) et l'écart des chiffres ronds de « Où on se situe » (rond, 100 pts) ;
+   — sa séance principale à New York (ouv, clo : 9 h 30 → 16 h pour les indices, 9 h → 14 h 30 pour le pétrole,
+     8 h 20 → 13 h 30 pour l'or) : la séance des calculs, l'ouverture des heures conseillées et du prime time ;
+   — le poids, dans le contexte macro, de ce qui est propre au Nasdaq (poids lourds, semi-conducteurs) et du
+     pétrole : 1 = comme pour le Nasdaq, 0 = ne compte pas (le pétrole pour le pétrole lui-même ; la tech pour
+     le pétrole et l'or). Entre les deux, il faut un mouvement plus fort pour peser (seuil ÷ poids) : la part
+     des huit poids lourds dans l'indice (S&P ≈ 3/4 de celle du Nasdaq, Dow ≈ 1/3, Russell : aucun, l'humeur
+     seulement), la place des semi-conducteurs, et l'or qui ne lit le pétrole qu'à moitié (l'inflation).
+   Les valeurs du NQ sont celles d'avant la stratégie. */
+var EQ_MARCHES=[
+  {id:'NQ',micro:'MNQ',nom:'Nasdaq 100',de:'le Nasdaq',y:'NQ=F',vol:['VXN','VIX'],amp:60,pas:5,min:10,max:400,u:'pts',mult:1,dec:0,usd:20,usdM:2,
+    tick:.25,seuilPas:5,retPb:5,rond:100,rondPas:25,ouv:570,clo:960,poids:{carte:1,semis:1,petrole:1},ouvNom:'Ouverture US',seanceNom:'Toute la séance US'},
+  {id:'ES',micro:'MES',nom:'S&P 500',de:'le S&P 500',y:'ES=F',vol:['VIX','VXN'],amp:10,pas:1,min:2,max:80,u:'pts',mult:1,dec:2,usd:50,usdM:5,
+    tick:.25,seuilPas:1,retPb:1,rond:25,rondPas:5,ouv:570,clo:960,poids:{carte:.75,semis:.5,petrole:1},ouvNom:'Ouverture US',seanceNom:'Toute la séance US',fil:/\b(s&p|spx|spy)\b/i},
+  {id:'YM',micro:'MYM',nom:'Dow Jones',de:'le Dow Jones',y:'YM=F',vol:['VXD','VIX'],amp:75,pas:5,min:10,max:500,u:'pts',mult:1,dec:0,usd:5,usdM:.5,
+    tick:1,seuilPas:5,retPb:6,rond:100,rondPas:25,ouv:570,clo:960,poids:{carte:.35,semis:.2,petrole:1},ouvNom:'Ouverture US',seanceNom:'Toute la séance US',fil:/\b(dow|djia|industrials?)\b/i},
+  {id:'RTY',micro:'M2K',nom:'Russell 2000',de:'le Russell 2000',y:'RTY=F',vol:['RVX','VIX'],amp:6,pas:1,min:1,max:50,u:'pts',mult:1,dec:1,usd:50,usdM:5,
+    tick:.1,seuilPas:1,retPb:.5,rond:10,rondPas:2.5,ouv:570,clo:960,poids:{carte:.25,semis:.25,petrole:1},ouvNom:'Ouverture US',seanceNom:'Toute la séance US',fil:/\b(russell|small.?caps?|regional banks?)\b/i},
+  {id:'CL',micro:'MCL',nom:'Pétrole brut',de:'le pétrole',y:'CL=F',vol:['OVX'],amp:.5,pas:.05,min:.05,max:3,u:'ticks',mult:100,dec:0,usd:1000,usdM:100,
+    tick:.01,seuilPas:.05,retPb:.04,rond:1,rondPas:.25,ouv:540,clo:870,poids:{carte:0,semis:0,petrole:0},ouvNom:'Ouverture du pétrole',seanceNom:'Toute la séance de New York',
+    forts:/crude oil inventories/i,fil:/\b(brent|wti|eia|inventor|barrels?|refiner|hormuz|iran|saudi|russia)/i},
+  {id:'GC',micro:'MGC',nom:'Or',de:'l’or',y:'GC=F',vol:['GVZ'],amp:12,pas:1,min:1,max:100,u:'pts',mult:1,dec:1,usd:100,usdM:10,
+    tick:.1,seuilPas:1,retPb:1,rond:25,rondPas:5,ouv:500,clo:810,poids:{carte:0,semis:0,petrole:.5},ouvNom:'Ouverture de l’or',seanceNom:'Toute la séance de New York',
+    fil:/\b(gold|bullion|silver|safe.?haven|central banks?|dollar)/i}
+];
+/* Les seuils de volatilité de chaque indice, à son échelle : extrême et endormi aux mêmes rangs que le VXN 30 / 16
+   et le VIX 26 / 13 sur cinq ans de clôtures (86,5 % et 3,5 % des séances) : VXD 22,5 / 11,5, OVX 54 / 27, GVZ 25 / 12 ;
+   RVX 34 / 17 (estimé : le RVX vaut d'ordinaire 1,3 fois le VIX). */
+var EQ_VOLX={
+  VXN:{ext:30,end:16,de:'Nasdaq 100'},VIX:{ext:26,end:13,de:'S&P 500'},VXD:{ext:22.5,end:11.5,de:'Dow Jones'},
+  RVX:{ext:34,end:17,de:'Russell 2000'},OVX:{ext:54,end:27,de:'pétrole'},GVZ:{ext:25,end:12,de:'or'}
+};
+function eqMarche(id){var x=String(id||'').toUpperCase();return EQ_MARCHES.find(function(m){return m.id===x})||EQ_MARCHES[0]}
+// Le marché d'un symbole de Yahoo (NQ=F, MNQ=F, ES=F…).
+var EQ_MICROS={MNQ:'NQ',MES:'ES',MYM:'YM',M2K:'RTY',MCL:'CL',MGC:'GC'};
+function eqMarcheDuSym(sym){var r=String(sym||'').toUpperCase().replace(/=F$/,'');return eqMarche(EQ_MICROS[r]||r)}
+function eqMarcheConnu(id){var x=String(id||'').toUpperCase();x=EQ_MICROS[x]||x;return EQ_MARCHES.some(function(m){return m.id===x})?x:null}
+// Le marché affiché : celui des données lues (le marché de ta stratégie, ou son repli), sinon celui de ta stratégie.
+function eqMk(){return EQ.mk||eqMarche(eqStrat().marche)}
+/* Une distance ou une taille dans l'unité du marché : « 65 pts », « 50 ticks », « 1,5 pt ». o = {signe, nu (sans
+   l'unité), d (décimales)}. */
+function eqPts(v,mk,o){
+  mk=mk||eqMk();o=o||{};
+  var x=Number(v)*mk.mult,d=o.d!=null?o.d:mk.dec,a=Math.abs(x),s=a.toLocaleString('fr-FR',{maximumFractionDigits:d});
+  if(o.signe)s=(x>0?'+':x<0&&s!=='0'?'−':'')+s;
+  if(o.nu)return s;
+  var un=Number(a.toFixed(d))<2;
+  return s+' '+(mk.u==='ticks'?(un?'tick':'ticks'):(un?'pt':'pts'));
+}
+function eqUnite(mk){mk=mk||eqMk();return mk.u==='ticks'?'ticks':'pts'}
+// Ce que vaut un mouvement, en dollars, sur un contrat et sur un micro.
+function eqUsdDe(v,mk){mk=mk||eqMk();var f=function(x){return Math.round(x).toLocaleString('fr-FR')+' $'};return f(v*mk.usd)+' par contrat '+mk.id+', '+f(v*mk.usdM)+' en '+mk.micro}
+
+/* ══════════ « Ta stratégie » : cinq réponses, puis tous les seuils en coulisse ══════════
+   data.eqProfil : le marché, l'amplitude minimale, les heures, l'arbre (la branche de chaque type de compte) et
+   les annonces. Les seuils (EQ_STRAT_DEF) gardent les valeurs d'avant la stratégie ; seuls le marché (les seuils en
+   points absolus, la volatilité), l'amplitude minimale, les heures, l'arbre et les annonces les ajustent
+   (eqStratDe). Les deux admins les règlent un par un (« Réglages experts ») : des surcharges dans data.eqStrat,
+   avec le marché pour lequel elles ont été posées (_marche). */
+var EQ_ANN={
+  coupe:{news:90,nom:'Je coupe autour',court:'je coupe autour',dit:'Flat avant et après : l’annonce pèse 90 min après sa sortie, et l’avis te dit de quand à quand rester flat.',av:-5,ap:15},
+  reduis:{news:60,nom:'Je réduis ma taille',court:'je réduis ma taille',dit:'Taille réduite autour de l’annonce : elle pèse 60 min après sa sortie, et l’avis te rappelle de quand à quand réduire.',av:-15,ap:15},
+  trade:{news:15,nom:'Je les trade',court:'je les trade',dit:'Elle ne pèse que 15 min et ton jour ne perd plus de cran pour elle ; l’avis te rappelle la prudence au moment où elle tombe.',av:-2,ap:2}
+};
+var EQ_HEURES=['ouverture','seance','europe','perso'];
+var EQ_TYPES=['challenge','funded','live'];
+var EQ_ARBRE_DEF={challenge:1,funded:2,live:3};
+function eqHMok(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))}
+function eqArbreNet(a){var o={};EQ_TYPES.forEach(function(t){var v=Math.round(Number(a&&a[t]));o[t]=v>=1&&v<=4?v:EQ_ARBRE_DEF[t]});return o}
+function eqHeuresNet(h){
+  h=h||{};var t=EQ_HEURES.indexOf(h.type)>=0?h.type:'ouverture',r={type:t};
+  if(t==='perso'){r.de=eqHMok(h.de)?h.de:'15:30';r.a=eqHMok(h.a)?h.a:'17:30';if(r.de===r.a)r.a=eqHm(eqMn(r.de)+120)}
+  return r;
+}
+// La fenêtre des heures de ta stratégie, un jour donné (minutes de Paris) : l'ouverture suit les changements d'heure de New York.
+function eqHeuresFen(h,mk,k){
+  h=eqHeuresNet(h);mk=mk||EQ_MARCHES[0];k=k||eqAuj();
+  var o=eqNyVersParis(k,mk.ouv),c=eqNyVersParis(k,mk.clo),w;
+  if(h.type==='seance')w={de:o,a:c,nom:mk.seanceNom};
+  else if(h.type==='europe')w={de:540,a:o,nom:'Session européenne'};
+  else if(h.type==='perso')w={de:eqMn(h.de),a:eqMn(h.a),nom:'Tes horaires'};
+  else w={de:o,a:o+120,nom:mk.ouvNom};
+  w.t=eqHm(w.de)+' → '+eqHm(w.a);
+  return w;
+}
+// Le marché conseillé : le premier marché choisi à l'onboarding, sinon le Nasdaq.
+function eqMarcheConseille(d){
+  var L=d&&d.setup&&Array.isArray(d.setup.instruments)?d.setup.instruments:[];
+  for(var i=0;i<L.length;i++){var x=eqMarcheConnu(L[i]);if(x)return eqMarche(x)}
+  return EQ_MARCHES[0];
+}
+function eqProfil(d){d=d||getUserData()||{};var P=d.eqProfil;return P&&typeof P==='object'&&P.v?P:null}
+// La stratégie conseillée (celle que « Passer » garde) : un ancien minimum d'amplitude réglé à la main est repris.
+function eqProfilDefaut(d){
+  d=d||getUserData()||{};var M=eqMarcheConseille(d),a=M.amp,s=d.eqStrat;
+  if(M.id==='NQ'&&s&&typeof s==='object'&&!s._marche&&Number(s.ampMin)>0)a=eqBorne(Number(s.ampMin),M.min,M.max);
+  return {v:1,marche:M.id,ampMin:a,heures:{type:'ouverture'},arbre:Object.assign({},EQ_ARBRE_DEF),annonces:'reduis'};
+}
+function eqProfilEff(d){return eqProfil(d)||eqProfilDefaut(d)}
+function eqAdmin(){try{return typeof adminAutorise==='function'&&!!adminAutorise()}catch(_){return false}}
+
 // Dans l'ordre des familles (le marché, le moment, tes comptes), entre la semaine de référence et le feu.
 var EQ_STRAT_G=[
   ['semaine','La semaine de référence','calendrier'],['amplitude','Amplitude','amplitude'],['retracement','Retracement','retour'],
@@ -162,10 +308,13 @@ var EQ_STRAT_G=[
   ['jour','Jour','calendrier'],['heure','Heure','horloge'],['macro','Contexte macro','globe'],
   ['clipsize','Clip size','pile'],['branche','Branche de l’arbre','branche'],['feu','Le feu','equation']
 ];
+/* Les seuils. abs : en points absolus (les valeurs sont celles du NQ ; le marché de ta stratégie les ramène à son
+   échelle, dans son unité) ; vol : à l'échelle de l'indice de volatilité du marché ({V} = son nom) ; si : le réglage
+   ne vaut que pour certains marchés. */
 var EQ_STRAT_DEF=[
   {k:'poids',g:'semaine',l:'Poids des deux derniers jours',d:'La semaine passée = les cinq dernières séances terminées ; les deux plus récentes comptent ce poids, les trois autres une fois.',v:2,pas:.5,min:1,max:5,u:'×'},
-  {k:'ampMin',g:'amplitude',l:'Minimum de ta stratégie',d:'Le seuil ne descend jamais sous ce nombre de points, quelle que soit la semaine.',v:60,pas:5,min:5,max:500,u:'pts'},
-  {k:'ampPart',g:'amplitude',l:'Part de l’ATR pondéré',d:'Le seuil vaut cette part de l’ATR de la semaine, corrigée par la volatilité implicite (VXN ÷ sa moyenne, bornée de 0,85 à 1,3).',v:15,pas:1,min:1,max:80,u:'%'},
+  {k:'ampMin',g:'amplitude',l:'Minimum de ta stratégie',d:'Le seuil ne descend jamais sous ce minimum, quelle que soit la semaine (ta réponse à la question 2).',v:60,pas:5,min:5,max:500,u:'pts',abs:true},
+  {k:'ampPart',g:'amplitude',l:'Part de l’ATR pondéré',d:'Le seuil vaut cette part de l’ATR de la semaine, corrigée par la volatilité implicite (son indice ÷ sa moyenne, bornée de 0,85 à 1,3).',v:15,pas:1,min:1,max:80,u:'%'},
   {k:'fChal',g:'amplitude',l:'Facteur challenge',d:'Un challenge demande un peu moins de sécurité : son seuil est multiplié par ce facteur.',v:1,pas:.05,min:.5,max:3,u:'×'},
   {k:'fFin',g:'amplitude',l:'Facteur financé',d:'Un financé demande plus de sécurité : on attend un peu plus d’amplitude.',v:1.1,pas:.05,min:.5,max:3,u:'×'},
   {k:'fLive',g:'amplitude',l:'Facteur live',d:'Encore plus de sécurité sur un compte live.',v:1.2,pas:.05,min:.5,max:3,u:'×'},
@@ -178,7 +327,7 @@ var EQ_STRAT_DEF=[
   {k:'effNet',g:'retracement',l:'Efficacité maximale pour « net »',d:'Efficacité = |clôture − ouverture| ÷ chemin parcouru. Au-dessus, le marché file trop droit pour un retour franc.',v:.35,pas:.01,min:0,max:1,u:''},
   {k:'effDir',g:'retracement',l:'Marché directionnel à partir de',d:'À ce niveau d’efficacité, le retracement est « aucun ».',v:.45,pas:.01,min:0,max:1,u:''},
   {k:'effRot',g:'retracement',l:'Marché en rotation jusqu’à',d:'En dessous, la contrepartie est là : le marché va et vient.',v:.25,pas:.01,min:0,max:1,u:''},
-  {k:'retPb',g:'retracement',l:'Repli minimal compté',d:'Un repli plus petit n’est pas un retour (sauf celui en cours à la fin de la fenêtre).',v:5,pas:1,min:1,max:100,u:'pts'},
+  {k:'retPb',g:'retracement',l:'Repli minimal compté',d:'Un repli plus petit n’est pas un retour (sauf celui en cours à la fin de la fenêtre).',v:5,pas:1,min:1,max:100,u:'pts',abs:true},
   {k:'retEch',g:'retracement',l:'Échantillon minimal',d:'Moins de retours mesurés : le niveau suit la séance la plus récente, marqué « échantillon court ».',v:4,pas:1,min:1,max:50,u:'retours'},
   {k:'jourMin',g:'jour',l:'Séances minimum',d:'Il faut au moins ce nombre de séances ce jour de la semaine pour lire une tendance.',v:3,pas:1,min:1,max:30,u:'séances'},
   {k:'jourFav',g:'jour',l:'Favorable à partir de',d:'Part de séances gagnantes ce jour-là, avec un P&L moyen positif.',v:55,pas:1,min:0,max:100,u:'%'},
@@ -189,15 +338,16 @@ var EQ_STRAT_DEF=[
   {k:'compDll',g:'jour',l:'Séance compliquée : une perte de',d:'Part de la perte max du jour du compte (ou un bilan de Discipline « non respecté »).',v:60,pas:5,min:5,max:100,u:'%'},
   {k:'compMoy',g:'jour',l:'Sans perte max du jour : une perte de',d:'Multiple de ton P&L moyen par séance, en valeur absolue.',v:2,pas:.5,min:.5,max:10,u:'×'},
   {k:'heurePrime',g:'heure',l:'Prime time à partir de',d:'Part de ta fenêtre passée sur des heures où tu gagnes (hors zone : sur des heures où tu perds).',v:60,pas:5,min:5,max:100,u:'%'},
-  {k:'heureTr',g:'heure',l:'Trades minimum',d:'En dessous, l’ouverture de Wall Street fait office de prime time.',v:20,pas:5,min:1,max:500,u:'trades'},
-  {k:'primeDuree',g:'heure',l:'Prime time par défaut',d:'L’ouverture de Wall Street et ce nombre de minutes ensuite (15:30 → 17:30 à Paris pour 120).',v:120,pas:15,min:15,max:390,u:'min'},
-  {k:'vxnExt',g:'volatilite',l:'VXN extrême à partir de',d:'On aime la volatilité, mais au-delà, on lève le pied sur la taille.',v:30,pas:.5,min:5,max:100,u:''},
-  {k:'vxnEnd',g:'volatilite',l:'VXN endormi sous',d:'Sous ce niveau (et une semaine calme), le marché manque de mouvement : modérée.',v:16,pas:.5,min:1,max:100,u:''},
-  {k:'vixExt',g:'volatilite',l:'VIX extrême (sans VXN)',d:'Le même seuil, quand le VXN manque.',v:26,pas:.5,min:5,max:100,u:''},
-  {k:'vixEnd',g:'volatilite',l:'VIX endormi (sans VXN)',d:'Le même seuil, quand le VXN manque.',v:13,pas:.5,min:1,max:100,u:''},
+  {k:'heureTr',g:'heure',l:'Trades minimum',d:'En dessous, les premières minutes de tes heures (Ta stratégie) font office de prime time.',v:20,pas:5,min:1,max:500,u:'trades'},
+  {k:'primeDuree',g:'heure',l:'Prime time par défaut',d:'Les premières minutes de tes heures, sans assez de trades (15:30 → 17:30 à Paris pour 120, sur l’ouverture US).',v:120,pas:15,min:15,max:390,u:'min'},
+  {k:'volExt',g:'volatilite',l:'{V} extrême à partir de',d:'On aime la volatilité, mais au-delà, on lève le pied sur la taille.',v:30,pas:.5,min:3,max:150,u:'',vol:true},
+  {k:'volEnd',g:'volatilite',l:'{V} endormi sous',d:'Sous ce niveau (et une semaine calme), le marché manque de mouvement : modérée.',v:16,pas:.5,min:1,max:150,u:'',vol:true},
+  {k:'vixExt',g:'volatilite',l:'VIX extrême (sans {V})',d:'Le même seuil, quand l’indice de ton marché manque.',v:26,pas:.5,min:5,max:100,u:'',si:function(M){return M.vol[1]==='VIX'}},
+  {k:'vixEnd',g:'volatilite',l:'VIX endormi (sans {V})',d:'Le même seuil, quand l’indice de ton marché manque.',v:13,pas:.5,min:1,max:100,u:'',si:function(M){return M.vol[1]==='VIX'}},
   {k:'raExt',g:'volatilite',l:'ATR de la semaine : extrême à',d:'ATR pondéré ÷ ATR des 20 dernières séances.',v:1.6,pas:.05,min:1,max:5,u:'×'},
-  {k:'raEnd',g:'volatilite',l:'ATR de la semaine : endormi sous',d:'Avec un VXN endormi : volatilité modérée.',v:.9,pas:.05,min:.1,max:2,u:'×'},
-  {k:'tendSeuil',g:'carnet',l:'Seuil de tendance',d:'Moyenne de la variation et de la pente des deux derniers jours, en ATR : au-delà, haussière ou baissière.',v:.35,pas:.05,min:.05,max:3,u:''},
+  {k:'raEnd',g:'volatilite',l:'ATR de la semaine : endormi sous',d:'Avec une volatilité implicite endormie : modérée.',v:.9,pas:.05,min:.1,max:2,u:'×'},
+  {k:'tendSeuil',g:'carnet',l:'Tendance nette à partir de',d:'Moyenne de la variation et de la pente des deux derniers jours, en ATR. En dessous, le marché est équilibré : la contrepartie est là, pour toi (stratégie contrarienne) ; au-delà, neutre.',v:.35,pas:.05,min:.05,max:3,u:''},
+  {k:'tendFort',g:'carnet',l:'Tendance à sens unique à partir de',d:'Au-delà, la tendance déborde un contrarien : contre toi.',v:.7,pas:.05,min:.1,max:5,u:''},
   {k:'clipFin',g:'clipsize',l:'Facteur financé',d:'Ta taille de base sur un financé est multipliée par ce facteur.',v:.8,pas:.05,min:.1,max:2,u:'×'},
   {k:'clipLive',g:'clipsize',l:'Facteur live',d:'Et par celui-ci sur un compte live.',v:.6,pas:.05,min:.1,max:2,u:'×'},
   {k:'clipDd',g:'clipsize',l:'Drawdown restant critique sous',d:'Part du drawdown qu’il reste : en dessous, la taille est réduite.',v:35,pas:5,min:0,max:100,u:'%'},
@@ -208,15 +358,15 @@ var EQ_STRAT_DEF=[
   {k:'posProx',g:'position',l:'Près d’un niveau majeur',d:'Distance en part de l’ATR pondéré : plus haut ou plus bas de la veille, de la nuit, de la semaine.',v:.08,pas:.01,min:.01,max:1,u:'× ATR'},
   {k:'posMilBas',g:'position',l:'Milieu de range : de',d:'Position dans le range de la veille (loin des niveaux majeurs).',v:35,pas:1,min:0,max:100,u:'%'},
   {k:'posMilHaut',g:'position',l:'Milieu de range : à',d:'Au-delà, zone correcte.',v:65,pas:1,min:0,max:100,u:'%'},
-  {k:'brT4',g:'branche',l:'Jusqu’à T4 (challenge) à partir de',d:'Drawdown restant minimum pour aller jusqu’à T4.',v:75,pas:5,min:0,max:100,u:'%'},
-  {k:'brT23',g:'branche',l:'Jusqu’à T2 – T3 à partir de',d:'En dessous : T1 seulement.',v:45,pas:5,min:0,max:100,u:'%'},
-  {k:'brLive',g:'branche',l:'Live : T1 sous',d:'Drawdown restant sous lequel un live reste en T1 (un live ne va jamais au-delà de T2 – T3).',v:80,pas:5,min:0,max:100,u:'%'},
-  {k:'brObj',g:'branche',l:'Protéger l’acquis à partir de',d:'Avancement d’un challenge qui retire un cran (un financé ou un live au palier de payout aussi).',v:80,pas:5,min:0,max:100,u:'%'},
-  {k:'mxNews',g:'macro',l:'Une annonce tombée compte encore',d:'Une annonce à fort impact reste « news majeure » ce temps après sa sortie.',v:60,pas:5,min:0,max:600,u:'min'},
+  {k:'posRond',g:'position',l:'Chiffres ronds tous les',d:'Les niveaux ronds du prix, montrés avec les autres sur l’échelle des niveaux.',v:100,pas:25,min:1,max:1000,u:'pts',abs:true},
+  {k:'brDd1',g:'branche',l:'Un cran plus tard sous',d:'Drawdown restant sous lequel un compte entre une séquence plus tard que son arbre.',v:50,pas:5,min:0,max:100,u:'%'},
+  {k:'brDd2',g:'branche',l:'Deux crans plus tard sous',d:'Drawdown restant critique : deux séquences plus tard.',v:25,pas:5,min:0,max:100,u:'%'},
+  {k:'brObj',g:'branche',l:'Protéger l’acquis à partir de',d:'Avancement d’un challenge qui le fait entrer un cran plus tard (un financé ou un live au palier de payout aussi).',v:80,pas:5,min:0,max:100,u:'%'},
+  {k:'mxNews',g:'macro',l:'Une annonce tombée compte encore',d:'Une annonce à fort impact reste « news majeure » ce temps après sa sortie (90, 60 ou 15 min selon ta réponse aux annonces).',v:60,pas:5,min:0,max:600,u:'min'},
   {k:'mxPetrole',g:'macro',l:'Pétrole agité à ±',d:'Variation du jour du pétrole qui pèse sur le contexte.',v:3,pas:.5,min:.5,max:20,u:'%'},
   {k:'mxAsie',g:'macro',l:'Asie en baisse à −',d:'Moyenne pondérée de la nuit asiatique (Japon, Chine-HK, Taïwan, Corée).',v:1.5,pas:.5,min:.5,max:20,u:'%'},
   {k:'mxSox',g:'macro',l:'Semi-conducteurs en baisse à −',d:'Variation du SOX à la dernière séance américaine.',v:2,pas:.5,min:.5,max:20,u:'%'},
-  {k:'mxTaux',g:'macro',l:'10 ans en hausse à +',d:'Un 10 ans qui monte pèse sur le Nasdaq.',v:8,pas:1,min:1,max:100,u:'pb'},
+  {k:'mxTaux',g:'macro',l:'10 ans en hausse à +',d:'Un 10 ans qui monte pèse sur les actions.',v:8,pas:1,min:1,max:100,u:'pb'},
   {k:'mxLourds',g:'macro',l:'Poids lourds en baisse à −',d:'Moyenne pondérée des huit poids lourds du Nasdaq.',v:1,pas:.25,min:.25,max:20,u:'%'},
   {k:'mxPesants',g:'macro',l:'Contexte agité à partir de',d:'Nombre de composantes nettement pesantes pour passer en « calme relatif ».',v:2,pas:1,min:1,max:6,u:'composantes'},
   {k:'feuVert',g:'feu',l:'Feu vert à partir de',d:'Score sur 20 (dix paramètres notés 0, 1 ou 2).',v:15,pas:1,min:1,max:20,u:'/ 20'},
@@ -224,14 +374,54 @@ var EQ_STRAT_DEF=[
   {k:'feuRV',g:'feu',l:'Rouges qui empêchent le vert',d:'Ce nombre de paramètres au rouge interdit le feu vert.',v:3,pas:1,min:1,max:10,u:'rouges'},
   {k:'feuRS',g:'feu',l:'Rouges qui font le stop',d:'Ce nombre de paramètres au rouge, et c’est stop.',v:5,pas:1,min:1,max:10,u:'rouges'}
 ];
-function eqStratDefaut(){var o={};EQ_STRAT_DEF.forEach(function(x){o[x.k]=x.v});return o}
-function eqStrat(){
-  var d=getUserData()||{},s=d.eqStrat&&typeof d.eqStrat==='object'?d.eqStrat:{},o={};
-  EQ_STRAT_DEF.forEach(function(x){var v=s[x.k]!=null&&s[x.k]!==''?Number(s[x.k]):NaN;o[x.k]=isFinite(v)?Math.max(x.min,Math.min(x.max,v)):x.v});
+var EQ_ABS=EQ_STRAT_DEF.filter(function(x){return x.abs}).map(function(x){return x.k});
+// Un seuil, ramené au marché : son pas, ses bornes et son unité (un seuil en points absolus suit l'échelle du marché).
+function eqDefM(x,M){
+  M=M||EQ_MARCHES[0];
+  var t=M.tick,k=M.amp/60,arr=function(v){return Math.round(v/t)*t};
+  if(x.k==='ampMin')return {pas:M.pas,min:M.min,max:M.max,u:eqUnite(M),mult:M.mult};
+  if(x.k==='posRond')return {pas:M.rondPas,min:M.rondPas,max:M.rond*10,u:eqUnite(M),mult:M.mult};
+  if(x.abs)return {pas:Math.max(t,arr(x.pas*k)),min:Math.max(t,arr(x.min*k)),max:arr(x.max*k),u:eqUnite(M),mult:M.mult};
+  return {pas:x.pas,min:x.min,max:x.max,u:x.u,mult:1};
+}
+function eqDefLab(x,M){return String(x.l).replace('{V}',(M||EQ_MARCHES[0]).vol[0])}
+// Les valeurs d'avant la stratégie (celles du Nasdaq), et ce que la stratégie y ajoute (marché, arbre, heures, annonces).
+function eqStratDefaut(){
+  var o={};EQ_STRAT_DEF.forEach(function(x){o[x.k]=x.v});
+  o.marche='NQ';o.volCle='VXN';o.annonces='reduis';o.arbre=Object.assign({},EQ_ARBRE_DEF);o.heures={type:'ouverture'};
   return o;
 }
-// Des réglages partiels (un test, un appel direct) complétés par les valeurs conseillées.
-function eqS(S){var o=eqStratDefaut();if(S)Object.keys(S).forEach(function(k){var v=Number(S[k]);if(isFinite(v))o[k]=v});return o}
+/* Les seuils d'une stratégie : les valeurs d'avant → le marché (seuils en points absolus, indice de volatilité) →
+   les réponses (amplitude minimale, heures, arbre, annonces) → les surcharges d'un admin (surch : data.eqStrat).
+   Une surcharge en points absolus ou à l'échelle d'un indice de volatilité ne vaut que pour le marché où elle a été
+   posée. */
+function eqStratDe(P,surch){
+  var o=eqStratDefaut(),M=eqMarche(P&&P.marche),VX=EQ_VOLX[M.vol[0]]||EQ_VOLX.VXN;
+  o.marche=M.id;o.volCle=M.vol[0];o.ampMin=M.amp;o.retPb=M.retPb;o.posRond=M.rond;o.volExt=VX.ext;o.volEnd=VX.end;
+  if(P){
+    var a=Number(P.ampMin);if(a>0)o.ampMin=eqBorne(a,M.min,M.max);
+    o.annonces=EQ_ANN[P.annonces]?P.annonces:'reduis';o.mxNews=EQ_ANN[o.annonces].news;
+    o.arbre=eqArbreNet(P.arbre);o.heures=eqHeuresNet(P.heures);
+  }
+  o.prof=Object.assign({},o);
+  if(surch&&typeof surch==='object'){
+    var meme=(surch._marche||'NQ')===M.id,ren={volExt:'vxnExt',volEnd:'vxnEnd'};
+    EQ_STRAT_DEF.forEach(function(x){
+      if((x.abs||x.vol)&&!meme)return;
+      var s=surch[x.k];if((s==null||s==='')&&ren[x.k]&&M.id==='NQ')s=surch[ren[x.k]];
+      var v=s!=null&&s!==''?Number(s):NaN,b=eqDefM(x,M);
+      if(isFinite(v))o[x.k]=eqBorne(v,b.min,b.max);
+    });
+  }
+  return o;
+}
+function eqStrat(){var d=getUserData()||{};return eqStratDe(eqProfilEff(d),eqAdmin()?d.eqStrat:null)}
+// Des réglages partiels (un test, un appel direct) complétés par les valeurs d'avant (le Nasdaq).
+function eqS(S){
+  var o=eqStratDefaut();
+  if(S)Object.keys(S).forEach(function(k){var x=S[k];if(x==null)return;if(typeof x==='object'||typeof x==='string')o[k]=x;else{var v=Number(x);if(isFinite(v))o[k]=v}});
+  return o;
+}
 
 /* ══════════ Le moteur : des fonctions pures (données et réglages en entrée, lecture en sortie) ══════════
    Elles ne lisent ni l'écran ni les données du trader : le test les appelle directement. */
@@ -248,23 +438,24 @@ function eqMedPond(E){
 }
 function eqHB(B){var h=-Infinity,l=Infinity;B.forEach(function(b){if(b[2]>h)h=b[2];if(b[3]<l)l=b[3]});return B.length?{h:h,b:l}:null}
 /* Les séances des barres de 5 minutes, par journée de marché (date de New York ; la nuit qui
-   commence à 18 h appartient au lendemain) : la séance US (9:30 → 16:00) et les 24 h. */
-function eqCalcSeances(m5){
-  var S={};
+   commence à 18 h appartient au lendemain) : la séance principale du marché (mk : ouv → clo, heure de
+   New York ; 9:30 → 16:00 pour les indices) et les 24 h. */
+function eqCalcSeances(m5,mk){
+  var S={},ouv=mk&&mk.ouv!=null?mk.ouv:570,clo=mk&&mk.clo!=null?mk.clo:960;
   (m5||[]).forEach(function(b){
     if(!b||!(b[2]>=b[3]))return;
     var n=eqNyDe(b[0]),jm=eqNyDe(b[0]+21600).d,o=S[jm]||(S[jm]={d:jm,rth:[],j24:[]});
     o.j24.push(b);
-    if(n.d===jm&&n.m>=570&&n.m<960)o.rth.push(b);
+    if(n.d===jm&&n.m>=ouv&&n.m<clo)o.rth.push(b);
   });
   return S;
 }
-// Les n dernières séances terminées strictement avant le jour k (la séance du jour n'est pas finie).
-function eqSeancesAvant(SE,k,now,n){
-  var N=eqNyDe(now/1000);
+// Les n dernières séances terminées strictement avant le jour k (la séance du jour n'est pas finie : clo, sa clôture à New York).
+function eqSeancesAvant(SE,k,now,n,clo){
+  var N=eqNyDe(now/1000);clo=clo!=null?clo:960;
   return Object.keys(SE||{}).filter(function(d){
     var s=SE[d];if(d>=k||s.rth.length<12)return false;
-    return !(d>N.d||(d===N.d&&N.m<960));
+    return !(d>N.d||(d===N.d&&N.m<clo));
   }).sort().slice(-(n||5));
 }
 /* L'ATR : vrai range de chaque séance (max(h − l, |h − c₋₁|, |l − c₋₁|)) ; pondéré sur les cinq
@@ -280,10 +471,11 @@ function eqCalcAtr(d1,k,now,P){
   t5.forEach(function(x,j){x.w=w[j]});
   return {pond:pond,a20:a20,rA:a20>0?pond/a20:1,t5:t5,n20:t20.length,deux:(t5[3].v+t5[4].v)/2};
 }
-/* La volatilité implicite : le VXN (sinon le VIX) du moment — ou, pour un jour passé, sa clôture de
-   la veille —, sa moyenne sur 20 séances et sa pente sur cinq. */
-function eqCalcVxn(vol,k,now){
-  var cle=vol&&vol.VXN&&vol.VXN.p>0?'VXN':vol&&vol.VIX&&vol.VIX.p>0?'VIX':null;if(!cle)return null;
+/* La volatilité implicite : l'indice du marché (ordre : VXN puis VIX pour le Nasdaq, VIX pour le S&P,
+   OVX pour le pétrole…) du moment — ou, pour un jour passé, sa clôture de la veille —, sa moyenne sur
+   20 séances et sa pente sur cinq. */
+function eqCalcVxn(vol,k,now,ordre){
+  var cle=null;(ordre||['VXN','VIX']).some(function(c){if(vol&&vol[c]&&vol[c].p>0){cle=c;return true}return false});if(!cle)return null;
   var V=vol[cle],N=eqNyDe(now/1000);
   var C=(V.d1||[]).filter(function(x){return x&&x[1]>0&&x[0]<k&&(x[0]<N.d||(x[0]===N.d&&N.m>=975))});
   var v=k>=N.d?V.p:(C.length?C[C.length-1][1]:null);
@@ -292,12 +484,17 @@ function eqCalcVxn(vol,k,now){
   var c6=C.slice(-6),pente=c6.length===6?(c6[5][1]-c6[0][1])/c6[0][1]:null;
   return {cle:cle,v:v,moy:moy,rV:moy>0?v/moy:1,serie:c20,pente:pente,repli:!V.d1};
 }
-// Le seuil d'amplitude d'un type de compte : max(minimum, arrondi à 5 de ATR × part × volatilité × type).
+/* Le seuil d'amplitude d'un type de compte : max(minimum, ATR × part × volatilité × type arrondi au pas du
+   marché — 5 pts sur le NQ, 1 pt sur l'ES, 5 ticks sur le pétrole). ech : le minimum ramené au marché des
+   données quand elles viennent d'un repli (0,25 pour le NQ lu sur l'ES) ; pas : celui du marché des données. */
 function eqCalcSeuil(o){
   var S=eqS(o.S),ech=o.ech||1,fVol=eqBorne(o.rV>0?o.rV:1,.85,1.3),fT=o.type==='live'?S.fLive:o.type==='funded'?S.fFin:S.fChal;
-  var brut=o.atr*S.ampPart/100*fVol*fT,pas=ech<1?1:5,min=S.ampMin*ech,r=Math.round(brut/pas)*pas;
+  var M=eqMarche(S.marche),pas=o.pas>0?o.pas:ech===.25&&M.id==='NQ'?1:M.seuilPas;
+  var brut=o.atr*S.ampPart/100*fVol*fT,min=S.ampMin*ech,r=eqArr(brut,pas);
   return {v:Math.max(min,r),brut:brut,fVol:fVol,fT:fT,min:min,auMin:r<min};
 }
+// Un arrondi au pas, sans les queues de virgule (0,1 + 0,2).
+function eqArr(v,pas){var r=Math.round(v/pas)*pas,d=Math.max(0,Math.min(6,Math.ceil(-Math.log10(pas))+1));return Number(r.toFixed(d))}
 /* Une fenêtre du trader ({de, a} en minutes de Paris, ou {ny:true} en heure de New York) ramenée
    aux instants de la séance d ; puis les barres de la séance qui y tombent (sans fenêtre : la séance US). */
 function eqFenUtc(d,w){
@@ -369,12 +566,12 @@ function eqCalcEfficacite(B){
 }
 /* Amplitude, compte par compte : le seuil de son type (ou celui tapé par le trader), puis le nombre
    de mouvements d'au moins ce seuil par séance dans sa fenêtre, en moyenne pondérée.
-   o = {SE, L5, atr, rV, ech, comptes:[{nom, type, fen, saisie}], S} */
+   o = {SE, L5, atr, rV, ech, pas, comptes:[{nom, type, fen, saisie}], S} */
 function eqCalcAmplitude(o){
   var S=eqS(o.S),L=o.L5||[],w=eqPoids(L.length,S.poids),R=[];
   if(!o.atr||!(o.atr.pond>0))return null;
   (o.comptes&&o.comptes.length?o.comptes:[{nom:null,type:'challenge',fen:null}]).forEach(function(c){
-    var sa=eqCalcSeuil({atr:o.atr.pond,rV:o.rV,type:c.type,S:S,ech:o.ech}),man=c.saisie>0,seuil=man?c.saisie:sa.v;
+    var sa=eqCalcSeuil({atr:o.atr.pond,rV:o.rV,type:c.type,S:S,ech:o.ech,pas:o.pas}),man=c.saisie>0,seuil=man?c.saisie:sa.v;
     var mv=L.map(function(d){var B=eqBarresFen(o.SE,d,c.fen);return B.length>=3?eqCalcZigzag(B,seuil).length:null});
     var nb=mv.filter(function(x){return x!=null}).length,moy=nb?eqMoyPond(mv,w):null,niv,ratio=null;
     if(moy!=null)niv=moy>=S.ampFranche?2:moy>=S.ampLimite?1:0;
@@ -412,11 +609,19 @@ function eqCalcRetracement(o){
     med:med,eff:eff,effN:effN,effs:effs,court:court,n:n,dates:L,w:w,
     lecture:eff==null?'':eff<=S.effRot?'rotation':eff>=S.effDir?'directionnel':'mixte'};
 }
-/* Volatilité : extrême (VXN au-delà du seuil ou semaine 1,6 fois plus large que d'habitude),
-   modérée (marché endormi : VXN bas et semaine calme), sinon idéale. o = {vx, atr, S} */
+/* Volatilité : extrême (l'indice du marché au-delà de son seuil, ou semaine 1,6 fois plus large que
+   d'habitude), modérée (marché endormi : indice bas et semaine calme), sinon idéale. Chaque indice a ses
+   seuils, à son échelle : celui du marché de la stratégie (volExt, volEnd), le VIX en repli (vixExt,
+   vixEnd), les autres à leurs valeurs (EQ_VOLX). o = {vx, atr, S} */
+function eqVolSeuils(cle,S){
+  S=eqS(S);if(!cle)return [S.volExt,S.volEnd];
+  if(cle===S.volCle)return [S.volExt,S.volEnd];
+  if(cle==='VIX')return [S.vixExt,S.vixEnd];
+  var X=EQ_VOLX[cle]||EQ_VOLX.VXN;return [X.ext,X.end];
+}
 function eqCalcVolatilite(o){
   var S=eqS(o.S),vx=o.vx,a=o.atr;if(!vx&&!a)return null;
-  var vix=vx&&vx.cle==='VIX',ext=vix?S.vixExt:S.vxnExt,end=vix?S.vixEnd:S.vxnEnd,rA=a?a.rA:null,regime;
+  var se=eqVolSeuils(vx&&vx.cle,S),ext=se[0],end=se[1],rA=a?a.rA:null,regime;
   if((vx&&vx.v>=ext)||(rA!=null&&rA>=S.raExt))regime='extreme';
   else if((!vx||vx.v<end)&&(rA==null||rA<S.raEnd))regime='endormi';
   else regime='ideale';
@@ -424,8 +629,11 @@ function eqCalcVolatilite(o){
     deux:a&&a.pond>0?a.deux/a.pond:null,pente:vx?vx.pente:null};
 }
 /* La tendance des deux derniers jours (24 h) : variation nette et pente (régression des clôtures),
-   rapportées à l'ATR pondéré ; la structure (plus hauts et plus bas) sur les séances quotidiennes ;
-   le niveau dépend du sens du trader. o = {SE, d1, L2, atr, sens, S} */
+   rapportées à l'ATR pondéré ; la structure (plus hauts et plus bas) sur les séances quotidiennes.
+   Elle se lit sans sens (jamais un conseil d'achat ou de vente) : la stratégie est contrarienne. Un
+   marché équilibré (|score| < tendSeuil) = pour moi, la contrepartie est là ; une tendance nette =
+   neutre ; une tendance forte à sens unique (|score| ≥ tendFort) = contre moi, elle déborde le
+   contrarien. o = {SE, d1, L2, atr, S} */
 function eqCalcTendance(o){
   var S=eqS(o.S),L=o.L2||[];if(L.length<2||!(o.atr>0))return null;
   var B=[];L.forEach(function(d){var s=o.SE&&o.SE[d];if(s)B=B.concat(s.j24)});
@@ -437,13 +645,10 @@ function eqCalcTendance(o){
   var t=score>=S.tendSeuil?'hausse':score<=-S.tendSeuil?'baisse':'neutre';
   var D=(o.d1||[]).filter(function(b){return b[0]===L[0]||b[0]===L[1]}),st='';
   if(D.length===2){var hh=D[1][2]>D[0][2],hl=D[1][3]>D[0][3];st=hh&&hl?'montante':!hh&&!hl?'descendante':'mixte'}
-  var sens=o.sens==='achat'||o.sens==='vente'?o.sens:'deux',niv,conseil='';
-  if(t==='neutre')niv=1;
-  else if(sens==='deux'){niv=2;conseil=t==='hausse'?'achats':'ventes'}
-  else niv=(sens==='achat')===(t==='hausse')?2:0;
+  var fort=Math.abs(score)>=S.tendFort,niv=t==='neutre'?2:fort?0:1;
   var pas=Math.max(1,Math.ceil(n/160)),serie=[];for(i=0;i<n;i+=pas)serie.push(B[i][4]);serie.push(c1);
   var n0=o.SE[L[0]]?o.SE[L[0]].j24.length:0;
-  return {niv:niv,tendance:t,score:score,var:vr,pct:o0?vr/o0*100:0,varN:varN,penteN:penteN,structure:st,sens:sens,conseil:conseil,
+  return {niv:niv,tendance:t,fort:fort&&t!=='neutre',score:score,var:vr,pct:o0?vr/o0*100:0,varN:varN,penteN:penteN,structure:st,
     serie:serie,coupe:Math.round(n0/pas),o:o0,c:c1,dates:L};
 }
 function eqArt(x,prep){
@@ -456,6 +661,8 @@ function eqArt(x,prep){
    niveaux = milieu de range ; sinon zone correcte. o = {SE, L5, now, prix, atr, repli, S} */
 function eqCalcPosition(o){
   var S=eqS(o.S),p=o.prix;if(!(p>0))return null;
+  // Le marché des prix lus (o.mk, sinon celui de la stratégie) : son ouverture, ses chiffres ronds, son tick.
+  var MK=o.mk||eqMarche(S.marche),rond=MK.id===S.marche?S.posRond:MK.rond,ouv=MK.ouv;
   var V=null,NU=null,OU=null,SEM=null,L=o.L5||[];
   if(o.repli){V=o.repli.veille||null;NU=o.repli.nuit||null;OU=o.repli.ouverture||null}
   else if(o.SE){
@@ -463,9 +670,9 @@ function eqCalcPosition(o){
     if(r&&r.length){var hb=eqHB(r);V={h:hb.h,b:hb.b,c:r[r.length-1][4],o:r[0][1],d:dv}}
     var N=eqNyDe(o.now/1000),jm=eqNyDe(o.now/1000+21600).d,s=o.SE[jm];
     if(s){
-      var nb=s.j24.filter(function(b){var x=eqNyDe(b[0]);return b[0]*1000<=o.now&&(x.d<jm||x.m<570)});
+      var nb=s.j24.filter(function(b){var x=eqNyDe(b[0]);return b[0]*1000<=o.now&&(x.d<jm||x.m<ouv)});
       if(nb.length)NU=eqHB(nb);
-      if(N.d===jm&&N.m>=570&&s.rth.length)OU=s.rth[0][1];
+      if(N.d===jm&&N.m>=ouv&&s.rth.length)OU=s.rth[0][1];
     }
     var tout=[];L.forEach(function(d){if(o.SE[d])tout=tout.concat(o.SE[d].j24)});
     if(tout.length)SEM=eqHB(tout);
@@ -478,24 +685,25 @@ function eqCalcPosition(o){
   if(NU){add('onh','plus haut de la nuit',NU.h,1);add('onl','plus bas de la nuit',NU.b,1)}
   if(OU)add('ouv','ouverture du jour',OU,0,'e');
   if(SEM){add('sh','plus haut de la semaine',SEM.h,1);add('sl','plus bas de la semaine',SEM.b,1)}
-  var r1=Math.floor(p/100)*100,r2=Math.ceil(p/100)*100;
+  var r1=eqArr(Math.floor(p/rond+1e-9)*rond,MK.tick),r2=eqArr(Math.ceil(p/rond-1e-9)*rond,MK.tick);
   add('r1','chiffre rond',r1);if(r2!==r1)add('r2','chiffre rond',r2);
   var maj=lv.filter(function(x){return x.maj}).sort(function(a,b){return Math.abs(p-a.v)-Math.abs(p-b.v)});
   var proche=maj[0]||null,dist=proche?Math.abs(p-proche.v):Infinity,pct=(p-V.b)/(V.h-V.b);
   var niv=dist<=S.posProx*atr?2:pct>=S.posMilBas/100&&pct<=S.posMilHaut/100?0:1;
   // La phrase : le niveau le plus proche, la clôture, la place dans le range d'hier.
   var tous=lv.slice().sort(function(a,b){return Math.abs(p-a.v)-Math.abs(p-b.v)}),pr=tous[0],ph=[];
-  var rel=function(x){var dd=p-x.v;return Math.abs(dd)<.5?eqArt(x,'sur')+' ('+eqPx(x.v)+')':eqNum(Math.abs(dd))+' pts '+eqArt(x,dd<0?'sous':'au-dessus')+' ('+eqPx(x.v)+')'};
+  var rel=function(x){var dd=p-x.v;return Math.abs(dd)<2*MK.tick?eqArt(x,'sur')+' ('+eqPx(x.v)+')':eqPts(Math.abs(dd),MK)+' '+eqArt(x,dd<0?'sous':'au-dessus')+' ('+eqPx(x.v)+')'};
   if(pr)ph.push(rel(pr));
   if(!pr||pr.k!=='pdc')ph.push((p>=V.c?'au-dessus':'en dessous')+' de la clôture ('+eqPx(V.c)+')');
   if(ph.length)ph[0]=ph[0].charAt(0).toLowerCase()+ph[0].slice(1);
   var zone=pct>1?'Au-dessus du range d’hier.':pct<0?'Sous le range d’hier.':pct>=.65?'Dans le haut du range d’hier ('+Math.round(pct*100)+' %).'
     :pct<=.35?'Dans le bas du range d’hier ('+Math.round(pct*100)+' %).':'Au milieu du range d’hier ('+Math.round(pct*100)+' %).';
-  return {niv:niv,prix:p,niveaux:lv,proche:proche,dist:dist,pct:pct,atr:atr,veille:V,nuit:NU,ouv:OU,sem:SEM,
+  return {niv:niv,prix:p,niveaux:lv,proche:proche,dist:dist,pct:pct,atr:atr,veille:V,nuit:NU,ouv:OU,sem:SEM,mk:MK,rond:rond,
     phrase:ph.join(', ')+'. '+zone,rel:ph,zone:zone};
 }
 /* Le jour : les statistiques du trader ce jour de la semaine (journées, tous comptes additionnés),
-   les cramages et les séances compliquées, et les annonces à fort impact.
+   les cramages et les séances compliquées, et les annonces à fort impact (un cran de moins, sauf pour
+   qui les trade : S.annonces = 'trade').
    o = {J:{iso:P&L}, cram:[iso], comp:{iso:1}, k, annonces:[{titre, ts, fort, hm}], S} */
 function eqCalcJour(o){
   var S=eqS(o.S),k=o.k,dw=eqDow(k),par=[0,1,2,3,4,5,6].map(function(){return {n:0,s:0,g:0,c:0,cr:0}});
@@ -506,11 +714,11 @@ function eqCalcJour(o){
   var peu=x.n<S.jourMin,m=x.n?x.s/x.n:0,g=x.n?x.g/x.n:0,base;
   if(peu)base=1;else base=m>0&&g>=S.jourFav/100?2:m<0&&g<=S.jourDef/100?0:1;
   var cram=x.cr>=S.cramN&&crTot>0&&x.cr/crTot>=S.cramPart/100,comp=!peu&&x.c/x.n>=S.compPart/100;
-  var niv=Math.max(0,base-(cram||comp?1:0)-(forts.length?1:0)),al=[];
+  var newsCran=forts.length&&S.annonces!=='trade'?1:0,niv=Math.max(0,base-(cram||comp?1:0)-newsCran),al=[];
   if(cram)al.push({t:'Le '+nom+' concentre '+x.cr+' de tes '+crTot+' cramages',g:'r'});
   if(comp)al.push({t:eqPlur(x.c,'séance compliquée','séances compliquées')+' sur '+x.n+' le '+nom,g:'a'});
   forts.forEach(function(e){al.push({t:String(e.titre).replace(/\s+m\/m$/i,'')+' à '+(e.hm||''),g:'r'})});
-  return {niv:niv,base:base,par:par,dw:dw,x:x,m:m,g:g,peu:peu,cram:cram,comp:comp,crTot:crTot,forts:forts,alertes:al,nom:nom};
+  return {niv:niv,base:base,par:par,dw:dw,x:x,m:m,g:g,peu:peu,cram:cram,comp:comp,crTot:crTot,forts:forts,newsCran:newsCran,alertes:al,nom:nom};
 }
 /* L'heure d'un compte : ses fenêtres (minutes de Paris) face à ses statistiques par tranche d'une
    heure (alignées sur :30, l'ouverture de Wall Street) ; sans assez de trades, l'ouverture US et les
@@ -548,34 +756,57 @@ function eqCalcClip(o){
   else niv=clip<=conseil?2:(clip-conseil<=1||(clip-conseil)/conseil<=.25)?1:0;
   return {conseil:conseil,clip:clip,man:man,niv:niv,base:base,fT:fT,fAv:fAv,fJ:fJ,ddBas:ddBas,objHaut:objHaut,auDela:clip>conseil};
 }
-/* La branche la plus profonde conseillée (2 = jusqu'à T4, 1 = T2 – T3, 0 = T1, −1 = aucune) et le
-   niveau du choix (T1 = 2, T2 – T3 = 1, T4 et au-delà = 0 ; 0 au-delà du conseil).
-   o = {type, ddPct, objPct, palier, preFeu, regime, choix (indice du niveau, comme RISK_PARAMS), S} */
+/* La branche de l'arbre : Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique →
+   matelas ; plus tard = plus sûr. Le conseil d'un compte = la branche la plus tôt permise aujourd'hui :
+   l'arbre de ta stratégie pour son type (o.base, sinon S.arbre), un cran plus tard sous brDd1 % de drawdown
+   restant (deux sous brDd2 %), un cran de plus pour protéger l'acquis (challenge à brObj % de l'objectif,
+   financé ou live au palier de payout), un cran de plus un jour de prudence ou de volatilité extrême ;
+   au-delà de T4 : « T4 et au-delà » ; un jour de stop : aucune entrée.
+   Le niveau du choix (T1 à T4) : au conseil ou plus tard = bonne branche (2), un cran plus tôt = un cran
+   tôt (1), deux crans ou plus = trop tôt (0) ; un choix un jour de stop = trop tôt. Sans choix, le conseil.
+   o = {type, base, ddPct, objPct, palier, preFeu, regime, choix (1 à 4), S} */
 function eqCalcBranche(o){
-  var S=eqS(o.S),p,R=[];
-  if(o.ddPct==null){p=1;R.push('drawdown non renseigné')}
-  else{p=o.ddPct>=S.brT4/100?2:o.ddPct>=S.brT23/100?1:0;R.push('drawdown restant '+Math.round(o.ddPct*100)+' %')}
-  if(o.type!=='challenge'&&p>1){p=1;R.push(o.type==='live'?'un live va au plus en T2 – T3':'un financé va au plus en T2 – T3')}
-  if(o.type==='live'&&p>0&&(o.ddPct==null||o.ddPct<S.brLive/100)){p=0;R.push('live sous '+S.brLive+' % de drawdown : T1')}
-  if(o.type==='challenge'&&o.objPct!=null){R.push('challenge à '+Math.round(o.objPct*100)+' % de l’objectif');if(o.objPct>=S.brObj/100&&p>0){p--;R.push('protège l’acquis')}}
-  if(o.type!=='challenge'&&o.palier&&p>0){p--;R.push('au palier de payout : protège l’acquis')}
-  if((o.preFeu==='prudence'||o.regime==='extreme')&&p>1){p=1;R.push(o.preFeu==='prudence'?'journée en prudence':'volatilité extrême')}
-  if(o.preFeu==='stop'){p=-1;R.push('journée au stop')}
-  var choix=o.choix!=null&&o.choix>=0&&o.choix<=2?o.choix:null,c=choix!=null?2-choix:p,niv;
-  if(p<0)niv=choix!=null?0:2;else niv=c>p?0:2-c;
-  return {conseil:p,choix:choix,prof:c,niv:niv,auDela:p>=0?c>p:choix!=null,raisons:R};
+  var S=eqS(o.S),R=[],arb=eqArbreNet(S.arbre),base=o.base>=1&&o.base<=4?Math.round(o.base):arb[o.type]||arb.challenge,t=base;
+  R.push('ton arbre : T'+base+' en '+(EQ_PH_MIN[o.type]||'challenge'));
+  if(o.ddPct==null)R.push('drawdown non renseigné');
+  else{var pc=Math.round(o.ddPct*100);
+    if(o.ddPct<S.brDd2/100){t+=2;R.push('drawdown restant '+pc+' %, sous '+S.brDd2+' % : deux crans plus tard')}
+    else if(o.ddPct<S.brDd1/100){t+=1;R.push('drawdown restant '+pc+' %, sous '+S.brDd1+' % : un cran plus tard')}
+    else R.push('drawdown restant '+pc+' %')}
+  if(o.type==='challenge'&&o.objPct!=null){
+    if(o.objPct>=S.brObj/100){t++;R.push('challenge à '+Math.round(o.objPct*100)+' % de l’objectif : protège l’acquis, un cran plus tard')}
+    else R.push('challenge à '+Math.round(o.objPct*100)+' % de l’objectif')}
+  if(o.type!=='challenge'&&o.palier){t++;R.push('au palier de payout : protège l’acquis, un cran plus tard')}
+  if(o.preFeu==='prudence'||o.regime==='extreme'){t++;R.push((o.preFeu==='prudence'?'journée en prudence':'volatilité extrême')+' : un cran plus tard')}
+  var stop=o.preFeu==='stop';if(stop)R.push('journée au stop : aucune entrée');
+  var conseil=stop?0:Math.min(4,t),au=!stop&&t>4;
+  var ch=Math.round(Number(o.choix)),choix=o.choix!=null&&ch>=1&&ch<=4?ch:null,pris=choix!=null?choix:stop?null:conseil,ecart=0,niv;
+  if(stop)niv=choix!=null?0:2;
+  else{ecart=Math.max(0,conseil-pris);niv=ecart===0?2:ecart===1?1:0}
+  return {conseil:conseil,brut:t,au:au,stop:stop,base:base,choix:choix,t:pris,ecart:ecart,niv:niv,tot:stop?choix!=null:ecart>0,raisons:R};
 }
+// Une branche d'autrefois (cpt.branche = {niv} : 2 = T1, 1 = T2 – T3, 0 = T4 et au-delà) relue en T1 à T4.
+function eqBrT(x){if(!x)return null;var t=Math.round(Number(x.t));if(t>=1&&t<=4)return t;return x.niv===2?1:x.niv===1?2:x.niv===0?4:null}
+// Le conseil en mots : « T2 au plus tôt », « T4 et au-delà », « aucune entrée » ; en court : « T2 », « T4+ », « aucune ».
+function eqBrConseil(R){return R.stop?'aucune entrée':R.au?'T4 et au-delà':'T'+R.conseil+' au plus tôt'}
+function eqBrCourt(R){return R.stop?'aucune':R.au?'T4+':'T'+R.conseil}
 /* Le contexte macro : les annonces du jour (et leur chiffre), le pétrole, la carte du Nasdaq (huit
    poids lourds), l'Asie, les semi-conducteurs, la Fed et les taux, le fil. News majeure = une
    annonce à fort impact aujourd'hui (pas encore tombée, ou tombée depuis peu) ; calme relatif = au
    moins deux composantes nettement pesantes ; sinon dégagé.
-   o = {mac, nq:{prix, pc}, annonces:[{titre, ts, fort, hm, res}], fil:[{t, d}], k, now, auj, S} */
+   Selon le marché de la stratégie (EQ_MARCHES[].poids) : une composante qui est le marché lui-même ne compte
+   pas (le pétrole pour le pétrole), ce qui est propre au Nasdaq (poids lourds, semi-conducteurs) pèse moins
+   ailleurs — il faut un mouvement plus fort (seuil ÷ poids) — ou pas du tout (pétrole, or).
+   o = {mac, nq:{prix, pc}, sym, annonces:[{titre, ts, fort, hm, res}], fil:[{t, d}], k, now, auj, S} */
 var EQ_POIDS_NQ={NVDA:9,MSFT:8,AAPL:8,AMZN:5,META:4,GOOGL:4,AVGO:4,TSLA:3};
 var EQ_NOMS_NQ={NVDA:'Nvidia',MSFT:'Microsoft',AAPL:'Apple',AMZN:'Amazon',META:'Meta',GOOGL:'Alphabet',AVGO:'Broadcom',TSLA:'Tesla'};
 var EQ_ASIE={N225:['Nikkei',.35],HSI:['Hang Seng',.25],TWII:['Taïwan',.2],KS11:['Kospi',.2]};
 var EQ_FIL_RE=/\b(fed|fomc|powell|rate|rates|yield|treasur|tariff|chip|chips|semiconductor|nvidia|oil|opec|crude|inflation|cpi|ppi|payroll|jobs|recession|china|nasdaq|trump)/i;
 function eqCalcMacro(o){
   var S=eqS(o.S),mac=o.mac||{},C=[],now=o.now||Date.now(),dcourt=function(iso){return iso?eqDate(iso,{day:'numeric',month:'short'}):''};
+  var MK=eqMarche(S.marche),W=MK.poids,sym=o.sym||MK.id;
+  // Un seuil de composante, pour ce marché : divisé par son poids (0 : elle ne compte pas).
+  var seuilW=function(v,w){return w>0?v/w:Infinity},noteW=function(w,v,u){return w>0&&w<1?' · pour '+MK.de+', pèse à partir de '+v+(u||' %'):''};
   // 1. Les annonces du jour
   var A=(o.annonces||[]).slice().sort(function(a,b){return a.ts-b.ts}),forts=A.filter(function(e){return e.fort});
   var actives=forts.filter(function(e){return !o.auj||e.ts>now-S.mxNews*60000});
@@ -591,28 +822,32 @@ function eqCalcMacro(o){
     an.sens=actives.length?'neg':'';an.pesant=false}
   C.push(an);
   // 2. Le pétrole
-  var cl=mac.CL,pet={id:'petrole',nom:'Pétrole',ico:'vague'};
-  if(cl&&cl.pct!=null){
+  var cl=mac.CL,pet={id:'petrole',nom:'Pétrole',ico:'vague',poids:W.petrole};
+  if(W.petrole<=0)pet=null;
+  else if(cl&&cl.pct!=null){
     var d1=cl.d1||[],r5=d1.length>=6&&d1[d1.length-6][1]>0?(cl.p-d1[d1.length-6][1])/d1[d1.length-6][1]*100:null;
     pet.val=eqPctS(cl.pct);pet.chiffre=cl.pct;
     pet.txt=eqPx2(cl.p)+' $ · '+eqPctS(cl.pct)+' sur la séance'+(r5!=null?', '+eqPctS(r5)+' sur 5 séances':'')+(cl.pct>=2?' : pression sur l’inflation':cl.pct<=-2?' : détend l’inflation':' : stable');
-    pet.sens=cl.pct>=2?'neg':cl.pct<=-2?'pos':'';pet.pesant=Math.abs(cl.pct)>=S.mxPetrole;pet.court='pétrole '+(Math.abs(cl.pct)<1?'stable':eqPctS(cl.pct));
+    pet.sens=cl.pct>=2?'neg':cl.pct<=-2?'pos':'';pet.pesant=Math.abs(cl.pct)>=seuilW(S.mxPetrole,W.petrole);pet.court='pétrole '+(Math.abs(cl.pct)<1?'stable':eqPctS(cl.pct));
+    pet.txt+=noteW(W.petrole,'±'+eqNum(seuilW(S.mxPetrole,W.petrole),1));
     pet.sous=eqPx2(cl.p)+' $'+(r5!=null?' · 5 séances '+eqPctS(r5):'')+(cl.pct>=2?' · inflation':'');
   }else{pet.indispo=true;pet.val='—';pet.txt='Pétrole indisponible.'}
-  C.push(pet);
+  if(pet)C.push(pet);
   // 3. La carte du Nasdaq : les huit poids lourds (poids approximatifs dans le Nasdaq 100)
-  var Lo=mac.lourds||{},cles=Object.keys(EQ_POIDS_NQ).filter(function(s){return Lo[s]&&Lo[s].pct!=null}),car={id:'carte',nom:'La carte du Nasdaq',court2:'Poids lourds',ico:'grille'};
-  if(cles.length){
+  var Lo=mac.lourds||{},cles=Object.keys(EQ_POIDS_NQ).filter(function(s){return Lo[s]&&Lo[s].pct!=null}),car={id:'carte',nom:MK.id==='NQ'?'La carte du Nasdaq':'Les poids lourds de la tech',court2:'Poids lourds',ico:'grille',poids:W.carte};
+  if(W.carte<=0)car=null;
+  else if(cles.length){
     var sp=0,sw=0,hausse=0;cles.forEach(function(s){sp+=Lo[s].pct*EQ_POIDS_NQ[s];sw+=EQ_POIDS_NQ[s];if(Lo[s].pct>0)hausse++});
     var wm=sp/sw,tri=cles.slice().sort(function(a,b){return Lo[b].pct-Lo[a].pct}),fort=tri[0],faible=tri[tri.length-1];
     var nqv=o.nq&&o.nq.prix>0&&o.nq.pc>0?(o.nq.prix-o.nq.pc)/o.nq.pc*100:null;
     car.val=eqPctS(wm,2);car.chiffre=wm;
-    car.txt=hausse+' sur '+cles.length+' montent · '+EQ_NOMS_NQ[fort]+' '+eqPctS(Lo[fort].pct)+', '+EQ_NOMS_NQ[faible]+' '+eqPctS(Lo[faible].pct)+(nqv!=null?' · NQ '+eqPctS(nqv,2)+' depuis la clôture':'')+' (moyenne pondérée, poids approximatifs)';
-    car.sens=wm>=.3?'pos':wm<=-.3?'neg':'';car.pesant=wm<=-S.mxLourds;car.court='poids lourds '+eqPctS(wm);
-    car.sous=hausse+' sur '+cles.length+' montent'+(nqv!=null?' · NQ '+eqPctS(nqv,2):'');
+    car.txt=hausse+' sur '+cles.length+' montent · '+EQ_NOMS_NQ[fort]+' '+eqPctS(Lo[fort].pct)+', '+EQ_NOMS_NQ[faible]+' '+eqPctS(Lo[faible].pct)+(nqv!=null?' · '+sym+' '+eqPctS(nqv,2)+' depuis la clôture':'')+' (moyenne pondérée, poids approximatifs)'
+      +noteW(W.carte,'−'+eqNum(seuilW(S.mxLourds,W.carte),2));
+    car.sens=wm>=.3?'pos':wm<=-.3?'neg':'';car.pesant=wm<=-seuilW(S.mxLourds,W.carte);car.court='poids lourds '+eqPctS(wm);
+    car.sous=hausse+' sur '+cles.length+' montent'+(nqv!=null?' · '+sym+' '+eqPctS(nqv,2):'');
     car.lourds=tri.map(function(s){return {s:s,nom:EQ_NOMS_NQ[s],pct:Lo[s].pct,w:EQ_POIDS_NQ[s]}});
   }else{car.indispo=true;car.val='—';car.txt='Poids lourds indisponibles.'}
-  C.push(car);
+  if(car)C.push(car);
   // 4. L'Asie : le MSCI AC Far East (publié une fois par jour) et la nuit asiatique
   var As=mac.asie||{},asi={id:'asie',nom:'L’Asie',court2:'Asie',ico:'globe'},sa=0,swa=0,parts=[];
   Object.keys(EQ_ASIE).forEach(function(s){var x=As[s];if(!x||x.pct==null)return;
@@ -628,14 +863,16 @@ function eqCalcMacro(o){
   }else{asi.indispo=true;asi.val='—';asi.txt='Asie indisponible.'}
   C.push(asi);
   // 5. Les semi-conducteurs
-  var sox=mac.SOX,tw=As.TWII,sem={id:'semis',nom:'Les semi-conducteurs',court2:'Semis',ico:'pile'};
-  if(sox&&sox.pct!=null){
+  var sox=mac.SOX,tw=As.TWII,sem={id:'semis',nom:'Les semi-conducteurs',court2:'Semis',ico:'pile',poids:W.semis};
+  if(W.semis<=0)sem=null;
+  else if(sox&&sox.pct!=null){
     sem.val=eqPctS(sox.pct);sem.chiffre=sox.pct;
     sem.txt='SOX '+eqPctS(sox.pct)+' (dernière séance US)'+(tw&&tw.pct!=null?' · Taïwan (TSMC) '+eqPctS(tw.pct)+(tw.d&&o.k&&tw.d!==o.k?' ('+dcourt(tw.d)+')':' cette nuit'):'');
-    sem.sens=sox.pct>=.5?'pos':sox.pct<=-.5?'neg':'';sem.pesant=sox.pct<=-S.mxSox;sem.court='semis '+eqPctS(sox.pct);
+    sem.sens=sox.pct>=.5?'pos':sox.pct<=-.5?'neg':'';sem.pesant=sox.pct<=-seuilW(S.mxSox,W.semis);sem.court='semis '+eqPctS(sox.pct);
+    sem.txt+=noteW(W.semis,'−'+eqNum(seuilW(S.mxSox,W.semis),1));
     sem.sous='SOX'+(tw&&tw.pct!=null?' · Taïwan '+eqPctS(tw.pct):'');
   }else{sem.indispo=true;sem.val='—';sem.txt='SOX indisponible.'}
-  C.push(sem);
+  if(sem)C.push(sem);
   // 6. La Fed et les taux : la fourchette, ce que le marché attend (fed funds), le 10 ans, le dollar
   var fed=mac.fed,zq=mac.zq||[],tnx=mac.TNX,dxy=mac.DXY,tx={id:'taux',nom:'La Fed et les taux',court2:'Fed et taux',ico:'bouclier'},tp=[];
   if(fed||tnx||zq.length){
@@ -656,7 +893,7 @@ function eqCalcMacro(o){
   var fil={id:'fil',nom:'Le fil',ico:'carnet'};
   if(o.fil){
     var deb=o.auj?now-14*3600e3:eqUtcDe(o.k,0,'Europe/Paris'),fin=o.auj?now:deb+864e5;
-    fil.titres=o.fil.filter(function(t){return t.d>=deb&&t.d<=fin&&EQ_FIL_RE.test(t.t)}).sort(function(a,b){return b.d-a.d}).slice(0,3);
+    fil.titres=o.fil.filter(function(t){return t.d>=deb&&t.d<=fin&&(EQ_FIL_RE.test(t.t)||!!(MK.fil&&MK.fil.test(t.t)))}).sort(function(a,b){return b.d-a.d}).slice(0,3);
     fil.val=fil.titres.length?eqPlur(fil.titres.length,'titre'):'Calme';fil.sous=fil.titres.length?eqHM(fil.titres[0].d)+' '+fil.titres[0].t:'rien de marquant';fil.txt=fil.titres.length?fil.titres.map(function(t){return eqHM(t.d)+' '+t.t}).join(' · '):'Rien de marquant dans le fil.';fil.sens='';
   }else{fil.indispo=true;fil.val='—';fil.txt='Fil indisponible.'}
   C.push(fil);
@@ -734,8 +971,11 @@ function eqLire(p,txt){
   }else o.note=reste.replace(/^[\s·—\-,:]+/,'');
   return o;
 }
-function eqValTxt(p,v){
+// Le marché d'une fiche : celui qu'elle a enregistré ; une fiche d'avant la stratégie lisait le Nasdaq.
+function eqMkFiche(f){f=f||EQ.f;if(f&&f.marche)return eqMarche(f.marche);if(f&&!f._neuf&&(f.v===2||eqAncienne(f)))return EQ_MARCHES[0];return eqMk()}
+function eqValTxt(p,v,mk){
   if(v==null||v==='')return '';
+  if(typeof v==='number'&&p.id==='amplitude')return eqPts(v,mk||eqMkFiche());
   if(typeof v==='number')return eqNum(v,v%1?1:0)+(p.unit?' '+(p.unit==='contrats'&&Math.abs(v)<=1?'contrat':p.unit):'');
   return String(v);
 }
@@ -751,7 +991,7 @@ function eqTexte(p,s){
    sources ; un autre jour, ce qui a été enregistré reste) ; sinon un texte d'autrefois relu.
    Dynamique et matelas (v2) : pas de niveau, une condition d'entrée. */
 function eqEtat(id,f){
-  f=f||EQ.f; var p=eqP(id),n=f.n[id],A=f===EQ.f?EQ.auto[id]:null,v1=eqAncienne(f);
+  f=f||EQ.f; var p=eqP(id,f),n=f.n[id],A=f===EQ.f?EQ.auto[id]:null,v1=eqAncienne(f);
   var note=n&&n.note||'';
   if(EQ_LOCK.indexOf(id)>=0&&!v1)return {niv:null,val:null,note:note,lock:true};
   if(n&&n.man)return {niv:n.niv!=null?n.niv:null,val:n.val,note:note,man:true,auto:A};
@@ -777,7 +1017,7 @@ function eqScoreFiche(f){
   var nv={};
   ids.forEach(function(id){
     var n=f.n&&f.n[id],niv=n&&n.niv!=null?n.niv:null;
-    if(niv==null&&v1){var L=eqLire(eqP(id),(f.eq||{})[id]);if(L&&L.niv!=null)niv=L.niv}
+    if(niv==null&&v1){var L=eqLire(eqP(id,f),(f.eq||{})[id]);if(L&&L.niv!=null)niv=L.niv}
     nv[id]=niv;
     if(niv==null)return; nb++; s+=niv; if(niv===0){r++;rouges.push(id)}
   });
@@ -859,8 +1099,9 @@ function eqInfoCompte(nom,k,TT){
 // Les annonces américaines du jour k (heure de Paris) : l'agenda (Forex Factory), sinon le calendrier de Minotor.
 var EQ_MACRO_NOMS={CPI:'CPI',PPI:'PPI',NFP:'Emplois non agricoles (NFP)',FOMC:'Décision de la Fed (FOMC)'};
 function eqNyMs(iso,min){return typeof mtNyMs==='function'?mtNyMs(iso,min):eqUtcDe(iso,min,'America/New_York')}
-function eqAnnoncesDe(k){
-  var S=EQ.src.agenda,L=null,src='',fer=false,couvert=false;
+// Pour le pétrole, les stocks de brut (EIA, impact moyen chez Forex Factory) comptent comme une annonce forte.
+function eqAnnoncesDe(k,mk){
+  var S=EQ.src.agenda,L=null,src='',fer=false,couvert=false,fortRe=mk&&mk.forts;
   if(S.e==='ok'&&S.evts&&S.evts.length){
     var us=S.evts.filter(function(e){return e.pays==='USD'||e.pays==='All'});
     var d0=eqParts(S.evts[0].ts,'America/New_York').iso,lun=eqDecale(d0,-eqDow(d0)),dim=eqDecale(lun,6);
@@ -868,14 +1109,14 @@ function eqAnnoncesDe(k){
       couvert=true;src='Forex Factory';
       fer=us.some(function(e){return e.impact==='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'America/New_York').iso===k});
       L=us.filter(function(e){return e.impact!=='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'Europe/Paris').iso===k})
-        .map(function(e){return {id:e.id,ts:e.ts,titre:e.titre,fort:e.impact==='High',prevu:e.prevu||'',prec:e.prec||''}});
+        .map(function(e){return {id:e.id,ts:e.ts,titre:e.titre,fort:e.impact==='High'||!!(fortRe&&fortRe.test(e.titre)),haut:e.impact==='High',prevu:e.prevu||'',prec:e.prec||''}});
     }
   }
   if(!couvert){
     var M=typeof macroDe==='function'?macroDe(k):null;
     if(M==null)return {L:null,src:'',fer:false,hors:true};
     src='Calendrier Minotor';
-    L=M.map(function(t){return {id:'mc'+k+t,ts:eqNyMs(k,t==='FOMC'?840:510),titre:EQ_MACRO_NOMS[t]||t,fort:true,cal:true}});
+    L=M.map(function(t){return {id:'mc'+k+t,ts:eqNyMs(k,t==='FOMC'?840:510),titre:EQ_MACRO_NOMS[t]||t,fort:true,haut:true,cal:true}});
   }
   L.sort(function(a,b){return a.ts-b.ts});
   var vus={};L=L.filter(function(e){var c=e.ts+'|'+e.titre;if(vus[c])return false;vus[c]=1;return true});
@@ -884,16 +1125,24 @@ function eqAnnoncesDe(k){
   return {L:L,src:src,fer:fer};
 }
 var EQ_SE=null;
-function eqSeancesCache(m5){if(EQ_SE&&EQ_SE.m5===m5)return EQ_SE.SE;var SE=eqCalcSeances(m5);EQ_SE={m5:m5,SE:SE};return SE}
-// Le contexte d'un calcul : le jour, les réglages, le marché (séances, ATR, VXN), les comptes visés, les annonces.
+function eqSeancesCache(m5,mk){var id=mk?mk.id:'NQ';if(EQ_SE&&EQ_SE.m5===m5&&EQ_SE.id===id)return EQ_SE.SE;var SE=eqCalcSeances(m5,mk);EQ_SE={m5:m5,id:id,SE:SE};return SE}
+/* Le contexte d'un calcul : le jour, les réglages, le marché (séances, ATR, volatilité implicite), les comptes
+   visés, les annonces. Le marché lu est celui de ta stratégie (MX) ; si la source a dû se replier sur un autre
+   contrat (MY : le micro, un indice voisin), le minimum d'amplitude y est ramené (ech : 0,25 du NQ à l'ES comme
+   autrefois, sinon le rapport des minimums conseillés) et le seuil s'arrondit au pas de MY. Des données d'un
+   autre marché que celui de ta stratégie (relevées avant que tu en changes) ne sont pas lues. */
 function eqContexte(){
-  var k=EQ.k,now=Date.now(),auj=k===eqAuj(),S=eqStrat(),M=EQ.src.marche.m&&EQ.src.marche.e!=='err'?EQ.src.marche.m:null;
-  var nq=M&&M.nq,SE=nq&&nq.m5?eqSeancesCache(nq.m5):{};
-  var L5=eqSeancesAvant(SE,k,now,5),atr=nq&&nq.d1?eqCalcAtr(nq.d1,k,now,S.poids):null,vx=M&&M.vol?eqCalcVxn(M.vol,k,now):null;
+  var k=EQ.k,now=Date.now(),auj=k===eqAuj(),S=eqStrat(),MX=eqMarche(S.marche),src=EQ.src.marche;
+  var M=src.m&&src.e!=='err'&&(!src.ref||src.ref===MX.id)?src.m:null;
+  var nq=M&&M.nq,MY=nq?eqMarcheDuSym(nq.sym):M&&M.repli?eqMarcheDuSym(M.repli.sym):MX;
+  var ech=MY.id===MX.id?1:MX.id==='NQ'&&MY.id==='ES'?.25:MY.amp/MX.amp;
+  EQ.mk=MY;
+  var SE=nq&&nq.m5?eqSeancesCache(nq.m5,MY):{};
+  var L5=eqSeancesAvant(SE,k,now,5,MY.clo),atr=nq&&nq.d1?eqCalcAtr(nq.d1,k,now,S.poids):null,vx=M&&M.vol?eqCalcVxn(M.vol,k,now,MX.vol):null;
   var TT=eqTradesTous(),cibles=eqCibles();
-  return {k:k,now:now,auj:auj,demain:k>eqAuj(),S:S,M:M,nq:nq,SE:SE,L5:L5,atr:atr,vx:vx,rV:vx?vx.rV:1,ech:nq&&/^ES/.test(nq.sym||'')?.25:1,
-    sym:nq&&/^ES/.test(nq.sym||'')?'ES':'NQ',TT:TT,infos:cibles.map(function(n){return eqInfoCompte(n,k,TT)}).filter(Boolean),an:eqAnnoncesDe(k),
-    repli:M&&M.repli?M.repli:null};
+  return {k:k,now:now,auj:auj,demain:k>eqAuj(),S:S,M:M,nq:nq,SE:SE,L5:L5,atr:atr,vx:vx,rV:vx?vx.rV:1,ech:ech,pas:ech===.25?1:MY.seuilPas,
+    sym:MY.id,mk:MY,MX:MX,TT:TT,infos:cibles.map(function(n){return eqInfoCompte(n,k,TT)}).filter(Boolean),an:eqAnnoncesDe(k,MX),
+    heures:eqHeuresFen(S.heures,MX,k),repli:M&&M.repli?M.repli:null};
 }
 // L'heure de la donnée de marché : « 08:31 (9 min de retard) », ou le jour quand elle date.
 function eqHeureDonnee(C){
@@ -922,7 +1171,9 @@ function eqPreFeu(){
   return nb===ids.length?eqCalcFeu(s,r,ids.length*2,eqStrat()):null;
 }
 function eqRegime(){var e=eqEtat('volatilite');return e.niv===0?'extreme':e.niv===1?'endormi':e.niv===2?'ideale':null}
-function eqFenTxt(i){return i.fen.length?i.fen.map(function(w){return w.t}).join(' · '):'Séance US'}
+// La fenêtre d'un compte : la sienne (Discipline), sinon les heures de ta stratégie.
+function eqFenDef(){var C=EQ.ctx;if(C&&C.heures)return C.heures;var S=eqStrat();return eqHeuresFen(S.heures,eqMarche(S.marche),EQ.k||eqAuj())}
+function eqFenTxt(i){return i.fen.length?i.fen.map(function(w){return w.t}).join(' · '):eqFenDef().t}
 /* Beaucoup de comptes : jamais plus de trois noms dans une phrase (« A, B, C et 5 autres ») ; des
    comptes au même conseil réunis (« 1 contrat pour tes 36 comptes », « T1 seulement : A, B »). */
 function eqEt(n){return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' et '+n[n.length-1]}
@@ -940,39 +1191,43 @@ function eqLabelDates(L){return L.map(function(d){return eqDate(d,{weekday:'shor
 
 function eqAutoAmplitude(C){
   if(!C.atr)return null;
+  var P=function(v,o){return eqPts(v,C.mk,o)},PN=function(v){return eqPts(v,C.mk,{nu:true})};
   var cpts=C.infos.map(function(i){var x=eqCptVal('amplitude',i.nom);return {nom:i.nom,type:i.type,fen:i.fen.length?i.fen:null,saisie:x&&x.man?x.val:null}});
-  var R=eqCalcAmplitude({SE:C.SE,L5:C.L5,atr:C.atr,rV:C.rV,ech:C.ech,comptes:cpts,S:C.S});if(!R)return null;
+  var R=eqCalcAmplitude({SE:C.SE,L5:C.L5,atr:C.atr,rV:C.rV,ech:C.ech,pas:C.pas,comptes:cpts,S:C.S});if(!R)return null;
   var cpt={},faible=null;
   R.comptes.forEach(function(r){if(r.nom)cpt[r.nom]=r;if(!faible||r.niv<faible.niv)faible=r});
   var seuils=R.comptes.map(function(r){return r.seuil}),mn=Math.min.apply(null,seuils),mx=Math.max.apply(null,seuils);
   var types={};R.comptes.forEach(function(r){if(!r.man&&types[r.type]==null)types[r.type]=r.auto});
-  var parType=['challenge','funded','live'].filter(function(t){return types[t]!=null}).map(function(t,i){return (i?eqNum(types[t]):eqNum(types[t])+' pts')+' ('+EQ_PH_MIN[t]+')'});
+  var parType=['challenge','funded','live'].filter(function(t){return types[t]!=null}).map(function(t,i){return (i?PN(types[t]):P(types[t]))+' ('+EQ_PH_MIN[t]+')'});
   var vxt=C.vx?C.vx.cle+' '+eqNum(C.vx.v,2)+(C.vx.moy?' (moyenne '+eqNum(C.vx.moy,2)+')':''):'volatilité implicite indisponible';
-  var pq='ATR pondéré '+eqNum(C.atr.pond)+' pts (semaine, les deux derniers jours comptent '+(C.S.poids===2?'double':'×'+eqNum(C.S.poids,1))+') · '+vxt
-    +' → seuil '+(parType.length?parType.join(', '):eqNum(mn)+' pts')+'.'
-    +(faible&&faible.moy!=null?' La semaine passée : '+eqNum(faible.moy,1)+' mouvement'+(faible.moy>=2?'s':'')+' de '+eqNum(faible.seuil)+' pts et plus par séance'+(faible.nom&&R.comptes.length>1?' ('+eqNomCompte(faible.nom)+')':'')+'.'
+  var pq='ATR pondéré '+P(C.atr.pond)+' (semaine, les deux derniers jours comptent '+(C.S.poids===2?'double':'×'+eqNum(C.S.poids,1))+') · '+vxt
+    +' → seuil '+(parType.length?parType.join(', '):P(mn))+'.'
+    +(faible&&faible.moy!=null?' La semaine passée : '+eqNum(faible.moy,1)+' mouvement'+(faible.moy>=2?'s':'')+' de '+P(faible.seuil)+' et plus par séance'+(faible.nom&&R.comptes.length>1?' ('+eqNomCompte(faible.nom)+')':'')+'.'
       :faible&&faible.ratio!=null?' Sans barres de 5 minutes : ATR × volatilité = '+eqNum(faible.ratio,1)+' fois le seuil.':'');
-  var mxTr=Math.max.apply(null,C.atr.t5.map(function(x){return x.v}).concat([1])),lb=eqLabelDates(C.atr.t5.map(function(x){return x.d}));
+  var mxTr=Math.max.apply(null,C.atr.t5.map(function(x){return x.v}).concat([1e-9])),lb=eqLabelDates(C.atr.t5.map(function(x){return x.d}));
   var det='<div class="eq-g-tit">Les cinq séances · vrai range (ATR)</div><div class="eq-gb5">'+C.atr.t5.map(function(x,i){
       var mv=faible&&faible.mv&&C.L5.indexOf(x.d)>=0?faible.mv[C.L5.indexOf(x.d)]:null;
-      return '<div class="eq-gb'+(x.w>1?' plein':'')+'" data-tip="'+eqE(lb[i]+' : vrai range '+eqNum(x.v)+' pts'+(x.w>1?', compte ×'+eqNum(x.w,1):'')+(mv!=null?' · '+eqPlur(mv,'mouvement')+' de '+eqNum(faible.seuil)+' pts et plus':''))+'">'
-        +'<em>'+eqNum(x.v)+'</em><i style="height:'+Math.max(6,x.v/mxTr*100).toFixed(1)+'%"></i><span>'+eqE(lb[i])+'</span><small>'+(mv!=null?eqPlur(mv,'mouv.','mouv.'):'—')+'</small></div>'}).join('')+'</div>'
-    +'<p class="eq-d-p">ATR pondéré <b>'+eqNum(C.atr.pond)+' pts</b> · ATR 20 jours '+eqNum(C.atr.a20)+' pts · volatilité ×'+eqNum(eqBorne(C.rV,.85,1.3),2)+' (bornée de 0,85 à 1,3). Les deux barres pleines comptent '+(C.S.poids===2?'double':'×'+eqNum(C.S.poids,1))+'. Sous chaque barre : les mouvements de '+eqNum(faible?faible.seuil:mn)+' pts et plus dans ta fenêtre.</p>';
+      return '<div class="eq-gb'+(x.w>1?' plein':'')+'" data-tip="'+eqE(lb[i]+' : vrai range '+P(x.v)+(x.w>1?', compte ×'+eqNum(x.w,1):'')+(mv!=null?' · '+eqPlur(mv,'mouvement')+' de '+P(faible.seuil)+' et plus':''))+'">'
+        +'<em>'+PN(x.v)+'</em><i style="height:'+Math.max(6,x.v/mxTr*100).toFixed(1)+'%"></i><span>'+eqE(lb[i])+'</span><small>'+(mv!=null?eqPlur(mv,'mouv.','mouv.'):'—')+'</small></div>'}).join('')+'</div>'
+    +'<p class="eq-d-p">ATR pondéré <b>'+P(C.atr.pond)+'</b> · ATR 20 jours '+P(C.atr.a20)+' · volatilité ×'+eqNum(eqBorne(C.rV,.85,1.3),2)+' (bornée de 0,85 à 1,3). Les deux barres pleines comptent '+(C.S.poids===2?'double':'×'+eqNum(C.S.poids,1))+'. Sous chaque barre : les mouvements de '+P(faible?faible.seuil:mn)+' et plus dans ta fenêtre.'
+    +(C.ech!==1?' Données '+C.sym+' (repli) : ton minimum y vaut '+P(C.S.ampMin*C.ech)+'.':'')+'</p>';
   return {niv:R.niv,val:faible?faible.seuil:mn,src:'Marché '+C.sym,t:C.nq&&C.nq.maj?C.nq.maj*1000:0,cpt:cpt,R:R,
-    cle:{v:mn===mx?eqNum(mn)+' pts':eqNum(mn)+' → '+eqNum(mx)+' pts',s:'à attendre avant d’entrer'},pq:pq,det:det,
-    tip:'Seuil = max('+C.S.ampMin+' pts, ATR pondéré × '+C.S.ampPart+' % × volatilité × type de compte). Niveau : mouvements d’au moins le seuil par séance dans ta fenêtre — '+C.S.ampFranche+' et plus = franche, '+C.S.ampLimite+' à '+C.S.ampFranche+' = limite, moins = insuffisante.'};
+    cle:{v:mn===mx?P(mn):PN(mn)+' → '+P(mx),s:'à attendre avant d’entrer'},pq:pq,det:det,
+    tip:'Seuil = max('+P(C.S.ampMin*C.ech)+' (ta stratégie), ATR pondéré × '+C.S.ampPart+' % × volatilité × type de compte). Niveau : mouvements d’au moins le seuil par séance dans ta fenêtre — '+C.S.ampFranche+' et plus = franche, '+C.S.ampLimite+' à '+C.S.ampFranche+' = limite, moins = insuffisante.'};
 }
 // La fenêtre commune des comptes visés (pour le retracement) : leurs fenêtres réunies, sinon la séance US.
 function eqFenCommune(C){var F=[],vu={};C.infos.forEach(function(i){i.fen.forEach(function(w){var c=w.de+'|'+w.a;if(!vu[c]){vu[c]=1;F.push(w)}})});return C.infos.length&&C.infos.every(function(i){return i.fen.length})?F:null}
 function eqAutoRetracement(C){
   if(!C.atr||!C.L5.length)return null;
-  var seuil=eqCalcSeuil({atr:C.atr.pond,rV:C.rV,type:'challenge',S:C.S,ech:C.ech}).v,fen=eqFenCommune(C);
-  var R=eqCalcRetracement({SE:C.SE,L5:C.L5,seuil:seuil,fen:fen,S:C.S});if(!R||R.niv==null)return null;
-  var f=function(x,mot){return x.pct==null?'pas de '+mot+' mesuré':Math.round(x.pct*100)+' % ('+eqNum(x.pts)+' pts)'};
+  var P=function(v){return eqPts(v,C.mk)};
+  // Des données d'un autre contrat (repli) : son propre repli minimal compté.
+  var S=C.mk.id===C.MX.id?C.S:Object.assign({},C.S,{retPb:C.mk.retPb});
+  var seuil=eqCalcSeuil({atr:C.atr.pond,rV:C.rV,type:'challenge',S:C.S,ech:C.ech,pas:C.pas}).v,fen=eqFenCommune(C);
+  var R=eqCalcRetracement({SE:C.SE,L5:C.L5,seuil:seuil,fen:fen,S:S});if(!R||R.niv==null)return null;
   var lect=R.lecture==='rotation'?'marché en rotation : la contrepartie est là':R.lecture==='directionnel'?'marché directionnel : les retours sont courts':'marché mixte';
-  var pq='La semaine passée (mouvements de '+eqNum(seuil)+' pts et plus), quand le marché montait, il redescendait de '+(R.haut.pct==null?'—':Math.round(R.haut.pct*100)+' %'+(R.haut.pts!=null?' ('+eqNum(R.haut.pts)+' pts)':''))
-    +' ; quand il baissait, il remontait de '+(R.bas.pct==null?'—':Math.round(R.bas.pct*100)+' %'+(R.bas.pts!=null?' ('+eqNum(R.bas.pts)+' pts)':''))+'. Efficacité '+(R.eff!=null?eqNum(R.eff,2):'—')+' : '+lect+'.'+(R.court?' Échantillon court ('+eqPlur(R.n,'retour')+') : la séance la plus récente fait foi.':'');
-  var jg=function(x,lab){var p=x.pct==null?0:Math.round(x.pct*100);return '<div class="eq-jg"><span>'+lab+'</span><i><b class="'+(p>=C.S.retNet?'v':p<C.S.retAucun?'r':'a')+'" style="width:'+Math.max(x.pct==null?0:2,p)+'%"></b><u style="left:'+C.S.retNet+'%"></u></i><em>'+(x.pct==null?'—':p+' %')+'<small>'+(x.pts!=null?eqNum(x.pts)+' pts · ':'')+eqPlur(x.n,'retour')+'</small></em></div>'};
+  var pq='La semaine passée (mouvements de '+P(seuil)+' et plus), quand le marché montait, il redescendait de '+(R.haut.pct==null?'—':Math.round(R.haut.pct*100)+' %'+(R.haut.pts!=null?' ('+P(R.haut.pts)+')':''))
+    +' ; quand il baissait, il remontait de '+(R.bas.pct==null?'—':Math.round(R.bas.pct*100)+' %'+(R.bas.pts!=null?' ('+P(R.bas.pts)+')':''))+'. Efficacité '+(R.eff!=null?eqNum(R.eff,2):'—')+' : '+lect+'.'+(R.court?' Échantillon court ('+eqPlur(R.n,'retour')+') : la séance la plus récente fait foi.':'');
+  var jg=function(x,lab){var p=x.pct==null?0:Math.round(x.pct*100);return '<div class="eq-jg"><span>'+lab+'</span><i><b class="'+(p>=C.S.retNet?'v':p<C.S.retAucun?'r':'a')+'" style="width:'+Math.max(x.pct==null?0:2,p)+'%"></b><u style="left:'+C.S.retNet+'%"></u></i><em>'+(x.pct==null?'—':p+' %')+'<small>'+(x.pts!=null?P(x.pts)+' · ':'')+eqPlur(x.n,'retour')+'</small></em></div>'};
   var lb=eqLabelDates(R.dates);
   var det='<div class="eq-g-tit">Le retour après un mouvement (médiane pondérée)</div>'+jg(R.haut,'↑ puis ↓')+jg(R.bas,'↓ puis ↑')
     +'<div class="eq-g-tit">L’efficacité de chaque séance</div><div class="eq-ef5">'+R.effs.map(function(e,i){
@@ -989,7 +1244,7 @@ function eqAutoVolatilite(C){
   var vx=R.vx,a=R.atr,reg={extreme:'extrême',endormi:'modérée (marché endormi)',ideale:'idéale'}[R.regime];
   var pq=(vx?vx.cle+' '+eqNum(vx.v,2)+(vx.moy?' (moyenne 20 jours '+eqNum(vx.moy,2)+')':''):'Volatilité implicite indisponible')
     +(a?' · ATR de la semaine '+eqNum(a.rA,2)+'× la normale':'')+' → '+reg+'.'
-    +(R.deux!=null?' Les deux derniers jours se sont '+(R.deux>1.1?'élargis':R.deux<.9?'resserrés':'tenus dans la norme')+' ('+eqNum(a.deux)+' pts contre '+eqNum(a.pond)+').':'')
+    +(R.deux!=null?' Les deux derniers jours se sont '+(R.deux>1.1?'élargis':R.deux<.9?'resserrés':'tenus dans la norme')+' ('+eqPts(a.deux,C.mk)+' contre '+eqPts(a.pond,C.mk,{nu:true})+').':'')
     +(R.pente!=null?' Sur cinq séances, la peur '+(R.pente>=.08?'monte':R.pente<=-.08?'retombe':'reste stable')+' ('+eqPctS(R.pente*100,0)+').':'')
     +(R.regime==='extreme'?' Volatilité extrême : sois moins agressif en taille (clip conseillé réduit).':'');
   var det='';
@@ -999,44 +1254,48 @@ function eqAutoVolatilite(C){
   }
   if(a){var m=Math.max(a.pond,a.a20,a.deux);
     det+='<div class="eq-g-tit">L’ATR</div><div class="eq-hb">'+[['Pondéré (semaine)',a.pond,'p'],['20 jours',a.a20,''],['Deux derniers jours',a.deux,'']].map(function(x){
-      return '<div class="'+x[2]+'"><span>'+x[0]+'</span><i><b style="width:'+(x[1]/m*100).toFixed(1)+'%"></b></i><em>'+eqNum(x[1])+' pts</em></div>'}).join('')+'</div>';}
-  det+='<p class="eq-d-p">'+(vx&&vx.cle==='VIX'?'VIX':'VXN')+' : sous '+eqNum(R.end,1)+' (et une semaine calme, ATR < '+eqNum(C.S.raEnd,2)+'×) = modérée ; à partir de '+eqNum(R.ext,1)+' (ou ATR ≥ '+eqNum(C.S.raExt,2)+'×) = extrême ; entre les deux = idéale.</p>';
-  return {niv:R.niv,val:vx?vx.cle+' '+eqNum(vx.v,2):'ATR '+eqNum(a.rA,2)+'×',src:vx?vx.cle+(vx.cle==='VXN'?' · Nasdaq':' · S&P 500'):'ATR NQ',t:C.nq&&C.nq.maj?C.nq.maj*1000:0,R:R,
+      return '<div class="'+x[2]+'"><span>'+x[0]+'</span><i><b style="width:'+(x[1]/m*100).toFixed(1)+'%"></b></i><em>'+eqPts(x[1],C.mk)+'</em></div>'}).join('')+'</div>';}
+  var ix=vx?vx.cle:C.MX.vol[0];
+  det+='<p class="eq-d-p">'+ix+' : sous '+eqNum(R.end,1)+' (et une semaine calme, ATR < '+eqNum(C.S.raEnd,2)+'×) = modérée ; à partir de '+eqNum(R.ext,1)+' (ou ATR ≥ '+eqNum(C.S.raExt,2)+'×) = extrême ; entre les deux = idéale.</p>';
+  return {niv:R.niv,val:vx?vx.cle+' '+eqNum(vx.v,2):'ATR '+eqNum(a.rA,2)+'×',src:vx?vx.cle+' · '+((EQ_VOLX[vx.cle]||{}).de||''):'ATR '+C.sym,t:C.nq&&C.nq.maj?C.nq.maj*1000:0,R:R,
     cle:{v:vx?vx.cle+' '+eqNum(vx.v,2):'ATR '+eqNum(a.rA,2)+'×',s:(vx&&vx.moy?'moyenne 20 j '+eqNum(vx.moy,2):'')+(a?(vx&&vx.moy?' · ':'')+'ATR '+eqNum(a.rA,2)+'× la normale':'')},pq:pq,det:det,
-    tip:'Extrême : '+(vx&&vx.cle==='VIX'?'VIX':'VXN')+' ≥ '+eqNum(R.ext,1)+' ou ATR de la semaine ≥ '+eqNum(C.S.raExt,2)+'× ; modérée : marché endormi ; sinon idéale (on aime la volatilité). En extrême, le clip conseillé perd un tiers.'};
+    tip:'Extrême : '+ix+' ≥ '+eqNum(R.ext,1)+' ou ATR de la semaine ≥ '+eqNum(C.S.raExt,2)+'× ; modérée : marché endormi ; sinon idéale (on aime la volatilité). En extrême, le clip conseillé perd un tiers.'};
 }
 function eqAutoTendance(C){
   var L2=C.L5.slice(-2);if(L2.length<2||!C.atr)return null;
-  var R=eqCalcTendance({SE:C.SE,d1:C.nq&&C.nq.d1,L2:L2,atr:C.atr.pond,sens:EQ.f.sens,S:C.S});if(!R)return null;
+  var R=eqCalcTendance({SE:C.SE,d1:C.nq&&C.nq.d1,L2:L2,atr:C.atr.pond,S:C.S});if(!R)return null;
   var nomT={hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance],st=R.structure==='montante'?'plus hauts et plus bas montants':R.structure==='descendante'?'plus hauts et plus bas descendants':R.structure==='mixte'?'structure mixte':'';
-  var pq='Les deux derniers jours : '+eqPctS(R.pct)+' ('+eqSig(R.var)+' pts, '+eqNum(Math.abs(R.varN),2)+' ATR) ; tendance '+nomT+(st?', '+st:'')+'.'
-    +(R.conseil?' Tu trades dans les deux sens : privilégie les '+R.conseil+'.':R.tendance!=='neutre'?(R.niv===2?' Elle va dans ton sens.':' Elle va contre ton sens du jour.'):'');
-  var det='<div class="eq-g-tit">Les deux dernières séances (24 h, clôtures de 5 min)</div>'+eqCourbe(R.serie,{coupe:R.coupe,cls:R.tendance==='hausse'?'v':R.tendance==='baisse'?'r':'n',fin:true,h:86,labels:eqLabelDates(L2)})
-    +'<p class="eq-d-p">Score '+eqSig(R.score,2)+' (variation '+eqNum(R.varN,2)+' ATR, pente '+eqNum(R.penteN,2)+' ATR) : à partir de ±'+eqNum(C.S.tendSeuil,2)+', la tendance est nette.</p>';
+  // Lue sans sens : la stratégie est contrarienne (jamais d'achat ni de vente conseillés).
+  var lect=R.tendance==='neutre'?' Marché équilibré : la contrepartie est là pour un contrarien.'
+    :R.fort?' Tendance à sens unique : elle déborde un contrarien.':' Tendance nette, sans excès : neutre pour un contrarien.';
+  var pq='Les deux derniers jours : '+eqPctS(R.pct)+' ('+eqPts(R.var,C.mk,{signe:true})+', '+eqNum(Math.abs(R.varN),2)+' ATR) ; tendance '+nomT+(st?', '+st:'')+'.'+lect;
+  var det='<div class="eq-g-tit">Les deux dernières séances (24 h, clôtures de 5 min)</div>'+eqCourbe(R.serie,{coupe:R.coupe,cls:'n',fin:true,h:86,labels:eqLabelDates(L2)})
+    +'<p class="eq-d-p">Score '+eqSig(R.score,2)+' (variation '+eqNum(R.varN,2)+' ATR, pente '+eqNum(R.penteN,2)+' ATR), lu sans sens : sous ±'+eqNum(C.S.tendSeuil,2)+', marché équilibré (pour toi) ; à partir de ±'+eqNum(C.S.tendSeuil,2)+', tendance nette (neutre) ; à partir de ±'+eqNum(C.S.tendFort,2)+', à sens unique (contre toi).</p>';
   return {niv:R.niv,val:eqMaj1(nomT),src:'Marché '+C.sym,t:C.nq&&C.nq.maj?C.nq.maj*1000:0,R:R,
-    cle:{v:'<span class="eq-cv-i '+(R.tendance==='hausse'?'v':R.tendance==='baisse'?'r':'')+'">'+eqIco(R.tendance==='hausse'?'hausse':R.tendance==='baisse'?'baisse':'plat')+'</span>'+eqMaj1(nomT),html:true,s:eqPctS(R.pct)+' · '+eqSig(R.var)+' pts en deux jours'},pq:pq,det:det,
-    tip:'Variation et pente des deux derniers jours, en ATR : ≥ +'+eqNum(C.S.tendSeuil,2)+' haussière, ≤ −'+eqNum(C.S.tendSeuil,2)+' baissière. Le niveau suit ton sens du jour : contre toi, neutre, pour toi.'};
+    cle:{v:'<span class="eq-cv-i">'+eqIco(R.tendance==='hausse'?'hausse':R.tendance==='baisse'?'baisse':'plat')+'</span>'+eqMaj1(nomT),html:true,s:eqPctS(R.pct)+' · '+eqPts(R.var,C.mk,{signe:true})+' en deux jours'},pq:pq,det:det,
+    tip:'La tendance des deux derniers jours (variation et pente, en ATR), lue sans sens : ta stratégie est contrarienne. Sous ±'+eqNum(C.S.tendSeuil,2)+' : marché équilibré, pour toi ; au-delà : tendance nette, neutre ; à partir de ±'+eqNum(C.S.tendFort,2)+' : à sens unique, contre toi.'};
 }
 function eqAutoPosition(C){
   if(!C.auj)return null;
   var nq=C.nq||(C.repli&&{prix:C.repli.prix,maj:C.repli.maj});
-  var R=eqCalcPosition({SE:C.repli?null:C.SE,L5:C.L5,now:C.now,prix:nq&&nq.prix,atr:C.atr?C.atr.pond:0,repli:C.repli,S:C.S});if(!R)return null;
-  var pq=C.sym+' '+eqPx2(R.prix)+' : '+R.phrase+(R.proche&&R.niv===2?' À '+eqNum(R.dist)+' pts du '+R.proche.nom+' : un extrême de zone.':'');
+  var R=eqCalcPosition({SE:C.repli?null:C.SE,L5:C.L5,now:C.now,prix:nq&&nq.prix,atr:C.atr?C.atr.pond:0,repli:C.repli,S:C.S,mk:C.mk});if(!R)return null;
+  var P=function(v,o){return eqPts(v,C.mk,o)};
+  var pq=C.sym+' '+eqPx2(R.prix)+' : '+R.phrase+(R.proche&&R.niv===2?' À '+P(R.dist)+' du '+R.proche.nom+' : un extrême de zone.':'');
   var hd=eqHeureDonnee(C);
-  // L'échelle : les niveaux du plus haut au plus bas (les niveaux égaux réunis), le prix à sa place, la distance de chacun.
-  var G=eqGrouper(R.niveaux,function(x){return String(Math.round(x.v*4)/4)}).map(function(g){
+  // L'échelle : les niveaux du plus haut au plus bas (les niveaux égaux au tick près réunis), le prix à sa place, la distance de chacun.
+  var G=eqGrouper(R.niveaux,function(x){return String(Math.round(x.v/C.mk.tick))}).map(function(g){
     var noms=g.L.map(function(x){return x.nom}),maj=g.L.some(function(x){return x.maj}),pro=R.proche&&g.L.some(function(x){return x.k===R.proche.k});
     return {v:g.L[0].v,nom:eqMaj1(noms[0])+(noms.length>1?' · '+noms.slice(1).join(' · '):''),maj:maj,pro:pro}}).sort(function(a,b){return b.v-a.v});
   var lignes=[],pose=false;
   G.forEach(function(x){
     if(!pose&&x.v<R.prix){pose=true;lignes.push('<li class="prix"><i></i><span>'+C.sym+' maintenant</span><b>'+eqPx2(R.prix)+'</b><em></em></li>')}
-    var d=x.v-R.prix;lignes.push('<li class="'+(x.maj?'maj':'')+(x.pro?' proche':'')+'"><i></i><span>'+eqE(x.nom)+'</span><b>'+eqPx(x.v)+'</b><em>'+eqSig(d)+'</em></li>');
+    var d=x.v-R.prix;lignes.push('<li class="'+(x.maj?'maj':'')+(x.pro?' proche':'')+'"><i></i><span>'+eqE(x.nom)+'</span><b>'+eqPx(x.v)+'</b><em>'+P(d,{signe:true,nu:true})+'</em></li>');
   });
   if(!pose)lignes.push('<li class="prix"><i></i><span>'+C.sym+' maintenant</span><b>'+eqPx2(R.prix)+'</b><em></em></li>');
-  var det='<div class="eq-g-tit">Les niveaux, du plus haut au plus bas (écart au prix, en points)</div><ul class="eq-ech">'+lignes.join('')+'</ul>'
-    +'<p class="eq-d-p">'+(hd?'Donnée de '+eqE(hd)+'. ':'')+'Les niveaux majeurs (en blanc) : plus haut et plus bas de la veille, de la nuit, de la semaine. À moins de '+eqNum(C.S.posProx*R.atr)+' pts ('+eqNum(C.S.posProx,2)+' ATR) de l’un d’eux = extrême de zone ; entre '+C.S.posMilBas+' et '+C.S.posMilHaut+' % du range de la veille = milieu de range.</p>';
+  var det='<div class="eq-g-tit">Les niveaux, du plus haut au plus bas (écart au prix, en '+(C.mk.u==='ticks'?'ticks':'points')+')</div><ul class="eq-ech">'+lignes.join('')+'</ul>'
+    +'<p class="eq-d-p">'+(hd?'Donnée de '+eqE(hd)+'. ':'')+'Les niveaux majeurs (en blanc) : plus haut et plus bas de la veille, de la nuit, de la semaine ; les chiffres ronds tous les '+P(R.rond)+'. À moins de '+P(C.S.posProx*R.atr)+' ('+eqNum(C.S.posProx,2)+' ATR) de l’un d’eux = extrême de zone ; entre '+C.S.posMilBas+' et '+C.S.posMilHaut+' % du range de la veille = milieu de range.</p>';
   return {niv:R.niv,val:C.sym+' '+eqPx(R.prix)+' · '+Math.round(R.pct*100)+' % du range',src:'Marché '+C.sym,t:nq&&nq.maj?nq.maj*1000:0,R:R,
-    cle:{v:C.sym+' '+eqPx2(R.prix),s:R.proche?eqNum(Math.abs(R.prix-R.proche.v))+' pts '+eqArt(R.proche,R.prix<R.proche.v?'sous':'au-dessus'):''},pq:pq,det:det,
+    cle:{v:C.sym+' '+eqPx2(R.prix),s:R.proche?P(Math.abs(R.prix-R.proche.v))+' '+eqArt(R.proche,R.prix<R.proche.v?'sous':'au-dessus'):''},pq:pq,det:det,
     tip:'Le prix du moment (différé de quelques minutes) face aux niveaux de la veille, de la nuit et de la semaine. Indication à confirmer sur ton graphique.'};
 }
 function eqAutoJour(C){
@@ -1048,13 +1307,13 @@ function eqAutoJour(C){
   tous.forEach(function(x){var dll=Number(x.a.dailyLoss)>0?Number(x.a.dailyLoss):0;if(dll?x.v<=-dll*C.S.compDll/100:(moyAbs>0&&x.v<=-C.S.compMoy*moyAbs))comp[x.d]=1});
   try{var RD=riskData().days||{};Object.keys(RD).forEach(function(iso){if(RD[iso]&&RD[iso].verdict==='ko'&&J[iso]!=null)comp[iso]=1})}catch(_){}
   var R=eqCalcJour({J:J,cram:cram,comp:comp,k:C.k,annonces:(C.an.L||[]),S:C.S}),nom=R.nom,x=R.x;
-  var crans=[];if(R.cram||R.comp)crans.push(R.cram?'ce jour concentre tes cramages':'trop de séances compliquées ce jour-là');if(R.forts.length)crans.push('annonce à fort impact');
+  var crans=[];if(R.cram||R.comp)crans.push(R.cram?'ce jour concentre tes cramages':'trop de séances compliquées ce jour-là');if(R.newsCran)crans.push('annonce à fort impact');
   var pq=R.weekend?'Le week-end, les futures sont fermés (sauf la reprise du dimanche soir).'
     :(R.peu?'Pas encore assez de séances le '+nom+' ('+x.n+') pour en tirer une tendance : neutre.'
       :'Le '+nom+' : '+eqPlur(x.n,'séance')+', '+Math.round(R.g*100)+' % gagnantes, en moyenne '+eqUsd(R.m)+'.')
     +(crans.length?' Un cran de moins : '+crans.join(', ')+'.':'')
     +(!R.weekend&&!R.forts.length&&C.an.L?' Pas d’annonce à fort impact ce jour-là.':'')
-    +(R.forts.length?' '+R.forts.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm}).join(', ')+'.':'');
+    +(R.forts.length?' '+R.forts.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm}).join(', ')+(R.newsCran?'':' : tu trades les annonces, pas de cran de moins')+'.':'');
   var ouv=[1,2,3,4,5],mxm=Math.max.apply(null,ouv.map(function(i){var q=R.par[i];return q.n?Math.abs(q.s/q.n):0}).concat([1]));
   var det='<div class="eq-g-tit">Ton P&L moyen par jour de la semaine</div><div class="eq-sem">'+ouv.map(function(i){
       var q=R.par[i],m=q.n?q.s/q.n:0,h=Math.round(Math.abs(m)/mxm*100);
@@ -1063,11 +1322,14 @@ function eqAutoJour(C){
     +'<p class="eq-d-p">Un point rouge sous un jour = un compte cramé ce jour-là. Favorable : P&L moyen positif et '+C.S.jourFav+' % de séances gagnantes ; défavorable : P&L moyen négatif et '+C.S.jourDef+' % ou moins.</p>';
   return {niv:R.niv,val:R.weekend?'Week-end':eqMaj1(nom),src:R.weekend?'Calendrier':'Tes séances',R:R,alertes:R.alertes,
     cle:{v:eqMaj1(nom),s:R.weekend?'marché fermé':R.peu?eqPlur(x.n,'séance')+' ce jour-là':eqUsd(R.m)+' en moyenne · '+Math.round(R.g*100)+' % gagnantes'},pq:pq,det:det,
-    tip:'Lu sur tes journées (tous comptes additionnés) de ce jour de la semaine ; un cran de moins si ce jour concentre tes cramages ou tes séances compliquées, un autre s’il y a une annonce à fort impact.'};
+    tip:'Lu sur tes journées (tous comptes additionnés) de ce jour de la semaine ; un cran de moins si ce jour concentre tes cramages ou tes séances compliquées, un autre s’il y a une annonce à fort impact'+(C.S.annonces==='trade'?' (sauf pour toi : tu trades les annonces)':'')+'.'};
 }
+/* Les heures : la fenêtre de chaque compte (sa Discipline), sinon les heures de ta stratégie (C.heures) ; sans
+   assez de trades, les premières minutes de tes heures (primeDuree) font office de prime time. */
 function eqAutoHeure(C){
   var T=C.TT.T||[],tous=T.map(function(t){return {m:t.pSec!=null?Math.floor(t.pSec/60):null,net:Number(t.net)||0}});
-  var defaut=[{de:eqNyVersParis(C.k,570),a:eqNyVersParis(C.k,960),t:'Séance US'}],prime=[eqNyVersParis(C.k,570),eqNyVersParis(C.k,570+C.S.primeDuree)];
+  var H=C.heures,defaut=[{de:H.de,a:H.a,t:H.t}],prime=[H.de,H.de+C.S.primeDuree];
+  var ouvP=eqNyVersParis(C.k,C.MX.ouv),cloP=eqNyVersParis(C.k,C.MX.clo);
   var an=(C.an.L||[]),cpt={},faible=null,infos=C.infos.length?C.infos:[null];
   infos.forEach(function(i){
     var mes=i?i.mes.map(function(t){return {m:t.pSec!=null?Math.floor(t.pSec/60):null,net:Number(t.net)||0}}):[];
@@ -1080,9 +1342,9 @@ function eqAutoHeure(C){
   if(!faible)return null;
   var b=faible.best,p=faible.pire,ft=function(x){return eqHm(x.b*60+30)+'–'+eqHm(x.b*60+90)};
   var sans=C.infos.filter(function(i){return !i.fen.length});
-  var pq=(faible.info&&!faible.info.fen.length?'Pas d’horaire'+(C.infos.length<2?'':sans.length===C.infos.length?' pour tes '+sans.length+' comptes':' pour '+(sans.length>3?sans.length+' comptes':eqNoms(sans)))+' : la séance US par défaut ('+eqHm(defaut[0].de)+' → '+eqHm(defaut[0].a)+'). ':'')
+  var pq=(faible.info&&!faible.info.fen.length?'Pas d’horaire dans ta Discipline'+(C.infos.length<2?'':sans.length===C.infos.length?' pour tes '+sans.length+' comptes':' pour '+(sans.length>3?sans.length+' comptes':eqNoms(sans)))+' : tes heures, '+eqMin1(H.nom)+' ('+H.t+'). ':'')
     +(faible.assez?(b.length?'Tes meilleures heures : '+b.map(function(x){return ft(x)+' ('+eqUsd(x.s)+', '+Math.round(x.g/x.n*100)+' %)'}).join(', '):'Pas d’heure nettement gagnante')+(p?' ; évite '+ft(p)+' ('+eqUsd(p.s)+')':'')+'.'
-      :'Moins de '+C.S.heureTr+' trades lus : l’ouverture de Wall Street ('+eqHm(prime[0])+' → '+eqHm(prime[1])+') compte comme prime time.')
+      :'Moins de '+C.S.heureTr+' trades lus : les '+C.S.primeDuree+' premières minutes de tes heures ('+eqHm(prime[0])+' → '+eqHm(prime[1])+') comptent comme prime time.')
     +(faible.dans.length?' '+faible.dans.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm}).join(', ')+' pendant ta fenêtre.':'');
   // Le P&L par tranche d'une heure, et les fenêtres sur la journée.
   var BB=Object.keys(faible.B).map(function(k){return faible.B[k]}).sort(function(a,b){return ((a.b+16)%24)-((b.b+16)%24)});
@@ -1091,34 +1353,47 @@ function eqAutoHeure(C){
   var det=(BB.length?'<div class="eq-g-tit">Ton P&L par heure (heure de Paris, '+eqPlur(faible.n,'trade')+(faible.srcT==='compte'?' de ce compte':'')+')</div><div class="eq-hp">'+BB.map(function(q){
       return '<span class="'+(q.s>0?'pos':q.s<0?'neg':'')+'" data-tip="'+eqE(ft(q)+' : '+eqUsd(q.s)+' sur '+eqPlur(q.n,'trade')+', '+Math.round(q.g/q.n*100)+' % gagnants')+'"><i style="height:'+Math.max(4,Math.abs(q.s)/mxs*100).toFixed(1)+'%"></i><em>'+eqHm(q.b*60+30).slice(0,2)+'h30</em></span>'}).join('')+'</div>':'')
     +'<div class="eq-g-tit">Ta journée</div><div class="eq-frise" role="img" aria-label="Sessions et fenêtres, heure de Paris">'
-      +'<i class="s-as" style="left:0;width:'+x(540)+'%"></i><i class="s-eu" style="left:'+x(540)+'%;width:'+x(prime[0]-540)+'%"></i><i class="s-us" style="left:'+x(prime[0])+'%;width:'+x(defaut[0].a-prime[0])+'%"></i>'
+      +'<i class="s-as" style="left:0;width:'+x(540)+'%"></i><i class="s-eu" style="left:'+x(540)+'%;width:'+x(Math.max(0,ouvP-540))+'%"></i><i class="s-us" style="left:'+x(ouvP)+'%;width:'+x(Math.max(0,cloP-ouvP))+'%"></i>'
       +faible.W.map(function(w){var a=w.a>w.de?w.a:1440;return '<u style="left:'+x(w.de)+'%;width:'+(x(a)-x(w.de))+'%"></u>'}).join('')
       +an.filter(function(e){return e.fort}).map(function(e){return '<em style="left:'+x(e.m)+'%" data-tip="'+eqE(e.hm+' '+e.titre)+'"></em>'}).join('')
       +(C.auj?'<b style="left:'+x(eqParisMin(C.now))+'%"></b>':'')+'</div>'
-    +'<div class="eq-frise-e">'+[0,540,prime[0],defaut[0].a].map(function(m){return '<span style="left:'+x(m)+'%">'+eqHm(m)+'</span>'}).join('')+'</div>'
+    +'<div class="eq-frise-e">'+[0,540,ouvP,cloP].map(function(m){return '<span style="left:'+x(m)+'%">'+eqHm(m)+'</span>'}).join('')+'</div>'
     +'<p class="eq-d-p">Prime time : au moins '+C.S.heurePrime+' % de ta fenêtre sur des heures où tu gagnes ; hors zone : sur des heures où tu perds. Un point rouge = une annonce à fort impact.</p>';
-  var fen=faible.info?eqFenTxt(faible.info):eqHm(defaut[0].de)+' → '+eqHm(defaut[0].a);
+  var fen=faible.info?eqFenTxt(faible.info):H.t;
   return {niv:faible.niv,val:fen,src:faible.assez?'Tes carnets':'Tes horaires',cpt:cpt,F:faible,prime:prime,defaut:defaut,
-    cle:{v:fen==='Séance US'?eqHm(defaut[0].de)+' → '+eqHm(defaut[0].a):fen,s:C.infos.length>1?'la fenêtre la plus faible ('+eqNomCompte(faible.info.nom)+')':faible.info&&faible.info.fen.length?'ta fenêtre':'séance US par défaut'},pq:pq,det:det,
-    tip:'Heure de Paris. Tes fenêtres (réglées ici ou dans la Discipline) face à ton P&L par tranche d’une heure ; sans '+C.S.heureTr+' trades lus, l’ouverture de Wall Street fait office de prime time.'};
+    cle:{v:fen,s:C.infos.length>1?'la fenêtre la plus faible ('+eqNomCompte(faible.info.nom)+')':faible.info&&faible.info.fen.length?'ta fenêtre':'tes heures (Ta stratégie)'},pq:pq,det:det,
+    tip:'Heure de Paris. Tes fenêtres (ta Discipline, sinon les heures de ta stratégie) face à ton P&L par tranche d’une heure ; sans '+C.S.heureTr+' trades lus, les '+C.S.primeDuree+' premières minutes de tes heures font office de prime time.'};
 }
 function eqAutoMacro(C){
   var an=C.an,fil=EQ.src.fil.titres||(typeof MT!=='undefined'&&MT.fil&&MT.fil.titres)||null;
   var mac=C.auj||C.demain?(C.M&&C.M.macro)||{}:{},nq=C.auj&&C.nq?{prix:C.nq.prix,pc:C.nq.pc}:null;
   if(an.hors&&!Object.keys(mac).length)return {niv:null,src:'',pq:'Hors du calendrier tenu : à toi de juger le contexte.',det:'',cle:{v:'—',s:''}};
-  var R=eqCalcMacro({mac:mac,nq:nq,annonces:an.L,fil:C.auj?fil:null,k:C.k,now:C.now,auj:C.auj,S:C.S});
+  var R=eqCalcMacro({mac:mac,nq:nq,sym:C.sym,annonces:an.L,fil:C.auj?fil:null,k:C.k,now:C.now,auj:C.auj,S:C.S});
   if(!C.auj&&!C.demain)R.C=R.C.filter(function(c){return c.id==='annonces'});
-  var regles=[];
-  if(R.actives.length||(an.L||[]).some(function(e){return e.fort}))C.infos.forEach(function(i){
-    var nw=i.news,e=(an.L||[]).filter(function(x){return x.fort})[0];if(!nw||!e)return;
-    var t=nw.min?'flat de '+eqHM(e.ts-nw.min*60e3)+' à '+eqHM(e.ts+nw.min*60e3)+' (±'+nw.min+' min)':nw.interdit?nw.txt.replace(/\s*\([^)]*\)\s*/g,' ').trim():'';
-    if(t)regles.push({nom:i.nom,t:t});
-  });
-  R.regles=regles;
-  var Gr=eqGrouper(regles,function(x){return x.t}),reste=4,reglesTxt=Gr.map(function(g){var n=g.L.length;
-    if(n<=3&&n<=reste){reste-=n;return eqNoms(g.L)+' '+g.v}return (n>1?n+' comptes':'un compte')+' '+g.v}).join(' ; ');
-  R.reglesTxt=reglesTxt;
+  /* Les règles news de tes firmes autour d'une annonce : seulement pour une annonce à fort impact de l'agenda (une
+     annonce forte pour ton marché seulement, comme les stocks de pétrole pour le CL, n'en déclenche pas). */
+  var reglesDe=function(e){
+    var rg=[];if(!e||!e.haut)return {L:rg,G:[],txt:''};
+    C.infos.forEach(function(i){var nw=i.news;if(!nw)return;
+      var t=nw.min?'flat de '+eqHM(e.ts-nw.min*60e3)+' à '+eqHM(e.ts+nw.min*60e3)+' (±'+nw.min+' min)':nw.interdit?nw.txt.replace(/\s*\([^)]*\)\s*/g,' ').trim():'';
+      if(t)rg.push({nom:i.nom,t:t})});
+    var Gr=eqGrouper(rg,function(x){return x.t}),reste=4;
+    return {L:rg,G:Gr,txt:Gr.map(function(g){var n=g.L.length;if(n<=3&&n<=reste){reste-=n;return eqNoms(g.L)+' '+g.v}return (n>1?n+' comptes':'un compte')+' '+g.v}).join(' ; ')};
+  };
+  var R0=reglesDe((an.L||[]).filter(function(x){return x.fort&&x.haut})[0]),regles=R0.L,reglesTxt=R0.txt,Gr=R0.G;
+  R.regles=regles;R.reglesTxt=reglesTxt;
   var forts=(an.L||[]).filter(function(e){return e.fort});
+  /* Ce que tu fais autour de chaque annonce forte (réunies par heure), d'après ta stratégie : tu coupes (flat de 5 min
+     avant à 15 min après, élargi aux règles news de tes firmes), tu réduis (de 15 min avant à 15 min après) ou tu la
+     trades (prudence au moment où elle tombe). */
+  var ANN=EQ_ANN[C.S.annonces]||EQ_ANN.reduis,mxF=Math.max.apply(null,[0].concat(C.infos.map(function(i){return i.news&&i.news.min||0})));
+  R.plans=eqGrouper(forts,function(e){return e.hm}).sort(function(a,b){return a.L[0].ts-b.L[0].ts}).map(function(g){
+    var e=g.L[0],av=ANN.av,ap=ANN.ap,pl=g.L.length>1,h=g.L.filter(function(x){return x.haut})[0],rg=reglesDe(h);
+    if(C.S.annonces==='coupe'&&h){av=Math.min(av,-mxF);ap=Math.max(ap,mxF)}
+    var de=eqHM(e.ts+av*60e3),a=eqHM(e.ts+ap*60e3);
+    return {nom:eqEt(g.L.map(function(x){return String(x.titre).replace(/\s+m\/m$/i,'')})),hm:e.hm,ts:e.ts,regles:rg.txt,
+      t:C.S.annonces==='coupe'?'tu coupes autour, flat de '+de+' à '+a:C.S.annonces==='trade'?'tu '+(pl?'les':'la')+' trades, prudence au moment où '+(pl?'elles tombent':'elle tombe'):'taille réduite de '+de+' à '+a};
+  });
   // « 14:30 CPI, Core CPI » : les annonces fortes réunies par heure.
   var court=eqGrouper(forts,function(e){return e.hm}).sort(function(a,b){return a.L[0].ts-b.L[0].ts}).slice(0,2).map(function(g){
     return g.v+' '+g.L.slice(0,2).map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')}).join(', ')+(g.L.length>2?' +'+(g.L.length-2):'')}).join(' · ');
@@ -1175,32 +1450,56 @@ function eqAutoClip(C){
     cle:{v:(mn===mx?eqNum(mn):eqNum(mn)+' → '+eqNum(mx))+' '+(mx>1?'contrats':'contrat'),s:'ta taille du jour'},pq:pq,det:det,
     tip:'Conseil = base × type de compte × avancement × journée, arrondi à l’entier inférieur (au moins 1, 0 un jour de stop). Saisis ta taille du jour : le niveau suit.'};
 }
-var EQ_BR=['T4 et au-delà','T2 – T3','T1'];
-function eqBrConseil(p){return p<0?'aucune':p===2?'jusqu’à T4':p===1?'jusqu’à T2 – T3':'T1 seulement'}
-function eqBrCourt(p){return p<0?'aucune':p===2?'T4':p===1?'T2 – T3':'T1'}
+/* La branche, compte par compte : le conseil (la branche la plus tôt permise aujourd'hui, d'après l'arbre de ta
+   stratégie), ton choix (T1 à T4) et son niveau ; la tuile prend le plus faible (à niveau égal, le plus en avance). */
 function eqAutoBranche(C){
   if(!C.infos.length)return null;
-  var regime=eqRegime(),cpt={},faible=null,pre=EQ.preFeu;
+  var regime=eqRegime(),cpt={},faible=null,pre=EQ.preFeu,arb=eqArbreNet(C.S.arbre);
   C.infos.forEach(function(i){
-    var x=eqCptVal('branche',i.nom),R=eqCalcBranche({type:i.type,ddPct:i.ddPct,objPct:i.objPct,palier:i.palier,preFeu:pre,regime:regime,choix:x&&x.man?x.niv:null,S:C.S});
-    R.info=i;cpt[i.nom]=R;if(!faible||R.niv<faible.niv)faible=R;
+    var x=eqCptVal('branche',i.nom),R=eqCalcBranche({type:i.type,base:arb[i.type],ddPct:i.ddPct,objPct:i.objPct,palier:i.palier,preFeu:pre,regime:regime,choix:x&&x.man?eqBrT(x):null,S:C.S});
+    R.info=i;cpt[i.nom]=R;if(!faible||R.niv<faible.niv||(R.niv===faible.niv&&R.ecart>faible.ecart))faible=R;
   });
-  var pq=C.infos.length===1?eqMaj1(faible.raisons.join(', '))+' → '+eqBrConseil(faible.conseil)+'.'
-    :'Conseil : '+eqParConseil(C.infos,function(i){return eqBrConseil(cpt[i.nom].conseil)})+'.';
-  var au=C.infos.filter(function(i){return cpt[i.nom].auDela});
-  pq+=au.length?' Au-delà du conseil : '+(au.length>2?au.length+' comptes':eqNoms(au))+'.':'';
-  var Gb=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(R.raisons.join(', '))+' → '+eqBrConseil(R.conseil)+'|'+(R.choix!=null?R.choix+'|'+R.niv:'')});
-  var det='<div class="eq-g-tit">Le conseil'+(C.infos.length>1?', par situation':'')+'</div><ul class="eq-ch">'+Gb.slice(0,8).map(function(g){var R=cpt[g.L[0].nom];
-      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.choix!=null?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ton choix : '+EQ_BR[R.choix]+(R.auDela?' (au-delà du conseil)':'')+'</em>':'')+'</li>'}).join('')
+  var pq=C.infos.length===1?eqMaj1(faible.raisons.join(', '))+' → '+eqBrConseil(faible)+'.'
+    :'Conseil : '+eqParConseil(C.infos,function(i){return eqBrConseil(cpt[i.nom])})+'.';
+  var tot=C.infos.filter(function(i){return cpt[i.nom].tot});
+  pq+=tot.length?' Choisi plus tôt que le conseil : '+(tot.length>2?tot.length+' comptes':eqNoms(tot))+'.':'';
+  if(C.infos.some(function(i){return cpt[i.nom].choix==null&&!cpt[i.nom].stop}))pq+=' Sans choix, le conseil est pris : choisis ta branche, compte par compte.';
+  var Gb=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(R.raisons.join(', '))+' → '+eqBrConseil(R)+'|'+(R.choix!=null?R.choix+'|'+R.niv:'')});
+  // L'illustration : le conseil de chaque type de compte visé, sur la séquence qui se répète.
+  var parT={};C.infos.forEach(function(i){var R=cpt[i.nom];if(!R.stop&&parT[i.type]==null)parT[i.type]=R.conseil});
+  var det=(Object.keys(parT).length?'<div class="eq-g-tit">Le conseil sur ta séquence (amplitude → dynamique → matelas)</div>'+eqArbreHTML(parT,{court:true}):'')
+    +'<div class="eq-g-tit">Le conseil'+(C.infos.length>1?', par situation':'')+'</div><ul class="eq-ch">'+Gb.slice(0,8).map(function(g){var R=cpt[g.L[0].nom];
+      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.choix!=null?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ton choix : T'+R.choix+(R.tot?' (plus tôt que le conseil)':'')+'</em>':'')+'</li>'}).join('')
     +(Gb.length>8?'<li class="suite">+ '+eqPlur(Gb.slice(8).reduce(function(x,g){return x+g.L.length},0),'autre compte')+'</li>':'')+'</ul>'
-    +'<p class="eq-d-p">Drawdown restant ≥ '+C.S.brT4+' % : jusqu’à T4 (challenge seulement) ; ≥ '+C.S.brT23+' % : T2 – T3 ; sinon T1. Un financé va au plus en T2 – T3, un live aussi (T1 sous '+C.S.brLive+' %). Challenge à '+C.S.brObj+' % de l’objectif ou palier de payout : un cran de moins. Prudence ou volatilité extrême : au plus T2 – T3 ; stop : aucune.</p>';
-  var eff=faible.choix!=null?EQ_BR[faible.choix]:faible.conseil<0?'Aucune branche':eqMaj1(eqBrConseil(faible.conseil));
-  if(C.infos.some(function(i){return cpt[i.nom].choix==null&&cpt[i.nom].conseil>=0}))pq+=' Sans choix, la branche conseillée est prise : choisis la tienne, compte par compte.';
-  return {niv:faible.niv,val:'conseil '+eqBrCourt(faible.conseil),src:'Tes comptes',cpt:cpt,
-    cle:{v:eff,s:(faible.choix!=null?'ton choix':faible.conseil<0?'journée au stop':'le conseil, pris sans choix')+(C.infos.length>1?' · '+eqNomCompte(faible.info.nom):'')},pq:pq,det:det,
-    tip:'Le niveau suit la branche choisie (T1 = vert, T2 – T3 = ambre, T4 et au-delà = rouge), et passe au rouge au-delà du conseil. Sans choix, le conseil est pris.'};
+    +'<p class="eq-d-p">Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique → matelas : plus tard = plus sûr. Ton arbre : challenge T'+arb.challenge+', financé T'+arb.funded+', live T'+arb.live+' (Ta stratégie). Drawdown restant sous '+C.S.brDd1+' % : un cran plus tard ; sous '+C.S.brDd2+' % : deux. Challenge à '+C.S.brObj+' % de l’objectif ou palier de payout : un cran plus tard. Prudence ou volatilité extrême : un cran plus tard. Au-delà de T4 : T4 et au-delà ; stop : aucune entrée.</p>';
+  var eff=faible.choix!=null?'T'+faible.choix:faible.stop?'Aucune entrée':eqMaj1(eqBrConseil(faible));
+  return {niv:faible.niv,val:'conseil '+eqBrConseil(faible),src:'Tes comptes',cpt:cpt,
+    cle:{v:eff,s:(faible.choix!=null?'ton choix · conseil '+eqBrConseil(faible):faible.stop?'journée au stop':'le conseil, pris sans choix')+(C.infos.length>1?' · '+eqNomCompte(faible.info.nom):'')},pq:pq,det:det,
+    tip:'Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr. Au conseil ou plus tard : bonne branche ; un cran plus tôt : un cran tôt ; deux crans ou plus : trop tôt. Sans choix, le conseil est pris.'};
 }
-
+/* L'arbre en image : la séquence amplitude → dynamique → matelas qui se répète (quatre fois), le marché qui revient
+   ensuite ; T1 à T4 à la fin de chaque séquence ; l'entrée en contrarien (une flèche contre le mouvement) là où
+   chaque type de compte entre. sel = {challenge:t, funded:t, live:t} ; o = {court (sans légende), anim}. */
+var EQ_ARB_PTS=[[16,132],[46,100],[56,111],[78,108],[108,76],[118,87],[140,84],[170,52],[180,63],[202,60],[232,28],[242,39],[264,36],[304,70],[344,94]];
+function eqArbreHTML(sel,o){
+  o=o||{};sel=sel||{};
+  var P=EQ_ARB_PTS,d=P.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1]}).join(' ');
+  var fin=function(n){return P[3*n]},haut=function(n){return P[3*n-2]};
+  var mats='',labs='',mk='',chips='';
+  for(var n=1;n<=4;n++){
+    var h=haut(n),f=fin(n),on=EQ_TYPES.some(function(t){return sel[t]===n});
+    mats+='<rect class="eq-ar-m" x="'+(h[0]+2)+'" y="'+(Math.min(h[1],f[1])-3)+'" width="'+(f[0]-h[0]+4)+'" height="'+(Math.abs(P[3*n-1][1]-h[1])+9)+'" rx="5" style="--n:'+n+'"/>';
+    labs+='<text class="eq-ar-t'+(on?' on':'')+'" x="'+f[0]+'" y="'+(f[1]-13)+'" style="--n:'+n+'">T'+n+'</text>';
+    if(on)mk+='<g class="eq-ar-e" style="--n:'+n+'" transform="translate('+f[0]+' '+f[1]+')"><circle r="6.5"/><path d="M-2.6 -1.4 L0 1.6 L2.6 -1.4"/></g>';
+  }
+  // Les types qui entrent à la même séquence s'empilent sous le point d'entrée.
+  var parN={};EQ_TYPES.forEach(function(t){var n=sel[t];if(n>=1&&n<=4)(parN[n]=parN[n]||[]).push(t)});
+  Object.keys(parN).forEach(function(n){var f=fin(+n);parN[n].forEach(function(t,j){
+    chips+='<span class="eq-ar-c '+t+'" style="left:'+(f[0]/360*100).toFixed(2)+'%;top:calc('+((f[1]+10)/150*100).toFixed(2)+'% + '+(j*22)+'px);--n:'+n+'">'+EQ_PH[t]+'</span>'})});
+  return '<div class="eq-arbre'+(o.anim?' anim':'')+(o.court?' court':'')+'" role="img" aria-label="'+eqE('La séquence amplitude, dynamique, matelas, quatre fois ; l’entrée en contrarien : '+EQ_TYPES.filter(function(t){return sel[t]}).map(function(t){return EQ_PH[t].toLowerCase()+' en T'+sel[t]}).join(', '))+'">'
+    +'<svg viewBox="0 0 360 150" aria-hidden="true"><g class="eq-ar-ms">'+mats+'</g><path class="eq-ar-p" d="'+d+'" pathLength="100"/>'+labs+mk+'</svg>'+chips+'</div>'
+    +(o.court?'':'<p class="eq-ar-leg"><span>'+eqIco('amplitude')+'amplitude</span><i>→</i><span>'+eqIco('eclair')+'dynamique</span><i>→</i><span>'+eqIco('matelas')+'matelas</span><em>= une séquence</em></p>');
+}
 /* ══════════ L'avis : proposé d'après tout ce qui précède, modifiable ══════════
    En texte, une ligne par point (eq.avis) ; à l'écran, en blocs (le feu, le marché, tes comptes,
    les alertes, le rappel). Une fois réécrit par le trader, il n'est plus remplacé. */
@@ -1211,10 +1510,10 @@ function eqLigneParam(id){
   if(e.man||!A||!A.R)return p.name+' : '+niv+(e.man?' (ta saisie)':'')+'.';
   var R=A.R,S=EQ.ctx.S;
   if(id==='amplitude'){var Ls=R.comptes,f=Ls.reduce(function(a,b){return !a||b.niv<a.niv?b:a},null);
-    return 'Amplitude : '+niv.toLowerCase()+', attendre '+A.cle.v.replace('→','à')+(f&&f.moy!=null?' ; la semaine passée, '+eqNum(f.moy,1)+' mouvements de '+eqNum(f.seuil)+' pts et plus par séance':'')+'.'}
-  if(id==='retracement')return 'Retracement : '+niv.toLowerCase()+' — après une montée, retour de '+(R.haut.pct==null?'—':Math.round(R.haut.pct*100)+' %'+(R.haut.pts!=null?' ('+eqNum(R.haut.pts)+' pts)':''))+' ; après une baisse, '+(R.bas.pct==null?'—':Math.round(R.bas.pct*100)+' %'+(R.bas.pts!=null?' ('+eqNum(R.bas.pts)+' pts)':''))+(R.lecture?', marché '+(R.lecture==='rotation'?'en rotation':R.lecture==='directionnel'?'directionnel':'mixte'):'')+'.';
+    return 'Amplitude : '+niv.toLowerCase()+', attendre '+A.cle.v.replace('→','à')+(f&&f.moy!=null?' ; la semaine passée, '+eqNum(f.moy,1)+' mouvements de '+eqPts(f.seuil,EQ.ctx.mk)+' et plus par séance':'')+'.'}
+  if(id==='retracement')return 'Retracement : '+niv.toLowerCase()+' — après une montée, retour de '+(R.haut.pct==null?'—':Math.round(R.haut.pct*100)+' %'+(R.haut.pts!=null?' ('+eqPts(R.haut.pts,EQ.ctx.mk)+')':''))+' ; après une baisse, '+(R.bas.pct==null?'—':Math.round(R.bas.pct*100)+' %'+(R.bas.pts!=null?' ('+eqPts(R.bas.pts,EQ.ctx.mk)+')':''))+(R.lecture?', marché '+(R.lecture==='rotation'?'en rotation':R.lecture==='directionnel'?'directionnel':'mixte'):'')+'.';
   if(id==='volatilite')return 'Volatilité : '+niv.toLowerCase()+(R.vx?' — '+R.vx.cle+' '+eqNum(R.vx.v,2)+(R.vx.moy?' (moyenne '+eqNum(R.vx.moy,2)+')':''):'')+(R.rA!=null?', ATR '+eqNum(R.rA,2)+'× la normale':'')+'.';
-  if(id==='carnet')return 'Tendance sur deux jours : '+{hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance]+' ('+eqPctS(R.pct)+', '+eqSig(R.var)+' pts)'+(R.conseil?' — privilégie les '+R.conseil:R.tendance!=='neutre'?' — '+niv.toLowerCase():'')+'.';
+  if(id==='carnet')return 'Tendance sur deux jours : '+{hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance]+' ('+eqPctS(R.pct)+', '+eqPts(R.var,EQ.ctx.mk,{signe:true})+') — '+niv.toLowerCase()+(R.tendance==='neutre'?', marché équilibré':R.fort?', à sens unique':'')+'.';
   if(id==='position'){var z=R.zone.replace(/\.\s*$/,'');return 'Où on se situe : '+niv.toLowerCase()+' — '+EQ.ctx.sym+' '+eqPx2(R.prix)+', '+R.rel.join(', ')+' ; '+z.charAt(0).toLowerCase()+z.slice(1)+'.'}
   if(id==='macro'){var rs=R.resume.replace(/^[^:]*:\s*/,'');return 'Macro : '+niv.toLowerCase()+(rs&&rs!==R.resume?' — '+rs:'')+'.'}
   return p.name+' : '+niv+'.';
@@ -1224,9 +1523,9 @@ function eqPuces(nom){
   var t=[],c=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],b=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];
   var am=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],h=EQ.auto.heure&&EQ.auto.heure.cpt&&EQ.auto.heure.cpt[nom];
   if(c)t.push(eqPlur(c.clip,'contrat'));
-  if(b)t.push(b.conseil<0?'aucune branche':b.choix!=null?EQ_BR[b.choix]+(b.auDela?' (au-delà du conseil)':''):eqBrConseil(b.conseil));
-  if(am)t.push('attendre '+eqNum(am.seuil)+' pts');
-  if(h&&h.info)t.push(eqFenTxt(h.info)==='Séance US'?eqHm(h.W[0].de)+' → '+eqHm(h.W[0].a):eqFenTxt(h.info));
+  if(b)t.push(b.stop?(b.choix!=null?'T'+b.choix+' un jour de stop':'aucune entrée'):b.choix!=null?'T'+b.choix+(b.tot?' (conseil '+eqBrConseil(b)+')':''):'entre en '+eqBrConseil(b));
+  if(am)t.push('attendre '+eqPts(am.seuil));
+  if(h&&h.info)t.push(eqFenTxt(h.info));
   return t;
 }
 function eqFeuTxt(F){return F?'feu '+EQ_FEUX[F].court.toLowerCase():'feu à venir'}
@@ -1246,16 +1545,19 @@ function eqAlertes(){
   var L=[],C=EQ.ctx||{},S=C.S||eqStrat(),A=EQ.auto;
   var J=A.jour&&A.jour.R;if(J&&J.alertes)J.alertes.filter(function(x){return !/ à \d\d:\d\d$/.test(x.t)}).forEach(function(x){L.push(x.t+'.')});
   var M=A.macro&&A.macro.R,an=(C.an&&C.an.L||[]).filter(function(e){return e.fort});
-  an.forEach(function(e){L.push(String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+(M&&M.reglesTxt?' : '+M.reglesTxt:'')+'.')});
+  // Chaque annonce forte (réunies par heure) : ce que tu fais (ta réponse aux annonces), puis les règles news de tes firmes.
+  if(M&&M.plans)M.plans.forEach(function(x){L.push(x.nom+' à '+x.hm+' : '+x.t+(x.regles?' ; '+x.regles:'')+'.')});
+  else an.forEach(function(e){L.push(String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+(M&&M.reglesTxt?' : '+M.reglesTxt:'')+'.')});
   if(eqRegime()==='extreme')L.push('Volatilité extrême : taille réduite (× '+eqNum(S.clipExt,2)+').');
   var I=C.infos||[],cp=function(id,i){return A[id]&&A[id].cpt&&A[id].cpt[i.nom]};
-  var clipAu=I.filter(function(i){var c=cp('clipsize',i);return c&&c.auDela}),brAu=I.filter(function(i){var b=cp('branche',i);return b&&b.auDela}),ampSous=I.filter(function(i){var m=cp('amplitude',i);return m&&m.man&&m.sous});
+  var clipAu=I.filter(function(i){var c=cp('clipsize',i);return c&&c.auDela}),brAu=I.filter(function(i){var b=cp('branche',i);return b&&b.tot}),ampSous=I.filter(function(i){var m=cp('amplitude',i);return m&&m.man&&m.sous});
   if(clipAu.length>3)L.push('Clip au-delà du conseil sur '+clipAu.length+' comptes : '+eqNoms(clipAu)+'.');
   else clipAu.forEach(function(i){var c=cp('clipsize',i);L.push(eqNomCompte(i.nom)+' : '+eqPlur(c.clip,'contrat')+', au-delà du conseil ('+c.conseil+').')});
-  if(brAu.length>3)L.push('Branche au-delà du conseil sur '+brAu.length+' comptes : '+eqNoms(brAu)+'.');
-  else brAu.forEach(function(i){var b=cp('branche',i);L.push(eqNomCompte(i.nom)+' : branche '+(b.choix!=null?EQ_BR[b.choix]:'')+' au-delà du conseil ('+eqBrConseil(b.conseil)+').')});
-  if(ampSous.length>3)L.push('Seuil d’amplitude sous le minimum de ta stratégie ('+S.ampMin+' pts) sur '+ampSous.length+' comptes : '+eqNoms(ampSous)+'.');
-  else ampSous.forEach(function(i){var m=cp('amplitude',i);L.push(eqNomCompte(i.nom)+' : '+eqNum(m.seuil)+' pts, sous le minimum de ta stratégie ('+S.ampMin+').')});
+  if(brAu.length>3)L.push('Branche choisie plus tôt que le conseil sur '+brAu.length+' comptes : '+eqNoms(brAu)+'.');
+  else brAu.forEach(function(i){var b=cp('branche',i);L.push(eqNomCompte(i.nom)+' : T'+b.choix+(b.stop?' choisi un jour de stop (aucune entrée).':' choisi plus tôt que le conseil ('+eqBrConseil(b)+').'))});
+  var amin=S.ampMin*(C.ech||1);
+  if(ampSous.length>3)L.push('Seuil d’amplitude sous le minimum de ta stratégie ('+eqPts(amin)+') sur '+ampSous.length+' comptes : '+eqNoms(ampSous)+'.');
+  else ampSous.forEach(function(i){var m=cp('amplitude',i);L.push(eqNomCompte(i.nom)+' : '+eqPts(m.seuil)+', sous le minimum de ta stratégie ('+eqPts(amin,null,{nu:true})+').')});
   return L;
 }
 function eqAvisPropose(){
@@ -1287,7 +1589,7 @@ function eqPuceFam(t){
   t=String(t||'');
   if(/^feu /.test(t))return null;
   if(/contrat|branche|\bT[1-4]\b|aucune/i.test(t))return eqFam('clipsize');
-  if(/pts$/.test(t))return eqFam('amplitude');
+  if(/(pts?|ticks?)$/.test(t))return eqFam('amplitude');
   if(/→|\d\d:\d\d/.test(t))return eqFam('heure');
   return null;
 }
@@ -1392,10 +1694,10 @@ function eqEcrire(){
       var r=A.cpt[nom],c=f.cpt[nom]||(f.cpt[nom]={}),x=c[id]||(c[id]={});
       if(id==='amplitude'){x.c=r.auto;if(!x.man)x.val=r.seuil}
       if(id==='clipsize'){x.c=r.conseil;if(!x.man)x.val=r.clip}
-      if(id==='branche'){x.c=r.conseil;if(!x.man)x.niv=r.choix!=null?r.choix:r.conseil<0?null:2-r.conseil}
+      if(id==='branche'){x.c=r.stop?0:r.conseil;if(r.au)x.au=true;else delete x.au;if(!x.man)x.t=r.t;else if(x.t==null)x.t=eqBrT(x);delete x.niv}
     });
   });
-  if(!f.sens)f.sens='deux';
+  if(!v1)f.marche=eqStrat().marche;
   if(eqAvisAuto(f)){var a=eqAvisPropose();if(a){f.eq.avis=a;f.avisAuto=true}else if(f.avisAuto===true)delete f.eq.avis}
   var S=eqScore();
   if(S.complet){f.score=S.s;f.feu=S.feu}else{delete f.score;delete f.feu}
@@ -1423,7 +1725,11 @@ function eqTexteCompte(id,nom){
   if(id==='amplitude')val=r.seuil;
   else if(id==='clipsize')val=r.clip;
   else if(id==='heure')val=r.info?(eqFenTxt(r.info)==='Séance US'?eqHm(r.W[0].de)+' → '+eqHm(r.W[0].a):eqFenTxt(r.info)):null;
-  else if(id==='branche'){if(!(n.man&&n.niv!=null))niv=r.choix!=null?r.choix:r.conseil<0?null:2-r.conseil;val='conseil '+eqBrCourt(r.conseil)}
+  else if(id==='branche'){
+    // « T3 · conseil T2 au plus tôt » : la branche prise (ton choix, sinon le conseil), puis le conseil.
+    var tx=r.stop?(r.choix!=null?'T'+r.choix+' · journée au stop, aucune entrée':'Aucune entrée · journée au stop'):'T'+r.t+' · conseil '+eqBrConseil(r);
+    return tx+(note?' — '+note:'');
+  }
   return eqTexte(p,{niv:niv,val:val,note:note});
 }
 // Une case vide de l'équation n'efface jamais une note saisie à la main sur la séance.
@@ -1480,25 +1786,39 @@ function eqSources(force){
       if(mt&&mt.fil&&!mt.fil.titres){mt.fil.titres=L;mt.fil.err=false;mt.fil.t=Date.now()}})
       .catch(function(){if(S.fil.e!=='ok')S.fil.e='err'}).then(suite);
   }
-  if(force||S.marche.e!=='ok'||now-S.marche.t>110e3){
-    if(S.marche.e!=='ok')S.marche.e='attente';
-    eqGet('/api/equation').then(function(j){if(!j||(!j.nq&&!j.vol&&!j.macro))throw new Error('vide');S.marche={e:'ok',t:Date.now(),m:j}})
-      .catch(function(){if(S.marche.e==='ok'&&S.marche.m&&!S.marche.m.repli)return;return eqRepli()})
+  // Le marché : celui de ta stratégie (ou celui que tu es en train de choisir), une entrée de cache par marché.
+  var ref=eqRefVoulu(),SM=eqSrcMarche(ref);
+  if(force||SM.e!=='ok'||now-SM.t>110e3){
+    if(SM.e!=='ok')SM.e='attente';
+    eqGet('/api/equation'+(ref==='NQ'?'':'?ref='+encodeURIComponent(ref))).then(function(j){if(!j||(!j.nq&&!j.vol&&!j.macro))throw new Error('vide');SM.e='ok';SM.t=Date.now();SM.m=j})
+      .catch(function(){if(SM.e==='ok'&&SM.m&&!SM.m.repli)return;return eqRepli(SM,ref)})
       .then(suite);
   }
 }
-// Le repli : les cotes et les niveaux du Mode Trading (volatilité et position seulement).
-function eqRepli(){
+// Le marché des données voulues : celui de la stratégie en cours de réglage (l'aperçu de l'amplitude), sinon le tien.
+function eqRefVoulu(){return EQ.cfg&&EQ.cfg.P?eqMarche(EQ.cfg.P.marche).id:eqMarche(eqStrat().marche).id}
+// L'entrée de cache d'un marché : EQ.src.marche est celle du marché lu ; les autres attendent dans EQ.src.mk.
+function eqSrcMarche(ref){
+  var S=EQ.src,cur=S.marche;
+  if(!cur.ref)cur.ref=ref;
+  if(cur.ref!==ref){S.mk[cur.ref]=cur;S.marche=S.mk[ref]||{e:'',t:0,m:null,ref:ref};S.marche.ref=ref}
+  return S.marche;
+}
+/* Le repli : les cotes et les niveaux du Mode Trading (volatilité et position seulement) — le Nasdaq et le S&P
+   y ont leurs niveaux, les indices boursiers leur VXN ou leur VIX ; le pétrole et l'or n'y ont rien. */
+function eqRepli(SM,ref){
   var S=EQ.src,mt=typeof MT!=='undefined'?MT:null,now=Date.now();
+  SM=SM||S.marche;ref=ref||SM.ref||'NQ';var MX=eqMarche(ref),indice=MX.vol.indexOf('VIX')>=0;
   var cotes=mt&&mt.cotes&&mt.cotes.c&&!mt.cotes.err&&now-mt.cotes.t<2*60e3?Promise.resolve({cotes:mt.cotes.c}):eqGet('/api/marche?q=cotes');
   var niv=mt&&mt.niveaux&&mt.niveaux.n&&!mt.niveaux.err&&now-mt.niveaux.t<3*60e3?Promise.resolve({niveaux:mt.niveaux.n}):eqGet('/api/marche?q=niveaux');
   return Promise.all([cotes.catch(function(){return null}),niv.catch(function(){return null})]).then(function(r){
     var c=r[0]&&r[0].cotes,n=r[1]&&r[1].niveaux,M={repli:null,manque:['equation']};
-    if(c){var vol={};if(c.VXN&&c.VXN.p>0)vol.VXN={p:c.VXN.p,pc:c.VXN.pc};if(c.VIX&&c.VIX.p>0)vol.VIX={p:c.VIX.p,pc:c.VIX.pc};if(Object.keys(vol).length)M.vol=vol}
-    var z=n&&(n.NQ&&n.NQ.veille?['NQ',n.NQ]:n.ES&&n.ES.veille?['ES',n.ES]:null);
+    if(c&&indice){var vol={};MX.vol.forEach(function(k){if(c[k]&&c[k].p>0)vol[k]={p:c[k].p,pc:c[k].pc}});if(Object.keys(vol).length)M.vol=vol}
+    var ordre=MX.id==='ES'?['ES','NQ']:MX.id==='NQ'?['NQ','ES']:[],z=null;
+    ordre.some(function(k){if(n&&n[k]&&n[k].veille){z=[k,n[k]];return true}return false});
     if(z)M.repli={sym:z[0]+'=F',prix:z[1].prix,maj:z[1].maj,veille:{h:z[1].veille.h,b:z[1].veille.b,c:z[1].veille.c,o:z[1].veille.o},nuit:z[1].nuit,ouverture:z[1].ouverture};
-    if(!M.vol&&!M.repli){S.marche={e:'err',t:Date.now(),m:null};return}
-    S.marche={e:'repli',t:Date.now(),m:M};
+    if(!M.vol&&!M.repli){SM.e='err';SM.t=Date.now();SM.m=null;return}
+    SM.e='repli';SM.t=Date.now();SM.m=M;
   });
 }
 
@@ -1515,21 +1835,24 @@ function eqOuvrir(jour){
     el.addEventListener('scroll',eqDefile,{passive:true});
     ['wheel','touchstart','pointerdown','keydown'].forEach(function(t){el.addEventListener(t,function(e){if(!(e.target&&e.target.closest&&e.target.closest('.eq-nv')))EQ.navLock=null},{passive:true})});
   }
-  EQ.k=k;EQ.f=eqFicheDe(k);EQ.mode='tab';EQ.pas=0;EQ.ouvert=true;EQ.vu=null;EQ.strat=false;EQ.avisEd=false;EQ.hAjout=null;
+  EQ.k=k;EQ.f=eqFicheDe(k);EQ.mode='tab';EQ.pas=0;EQ.ouvert=true;EQ.vu=null;EQ.strat=false;EQ.avisEd=false;EQ.hAjout=null;EQ.cfg=null;
   EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;EQ.notes={};EQ.flash=null;
   document.documentElement.classList.add('eq-actif');
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
+  // La première fois (pas encore de stratégie) : les cinq questions d'abord.
+  if(!eqProfil())eqCfgPrepare(0,true);
   eqCalculerAutos();eqRendre();el.scrollTop=0;
   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(EQ.ouvert)eqPqAjuste()})}catch(_){}
   eqSources();
   clearInterval(EQ.timer);EQ.timer=setInterval(function(){if(EQ.ouvert&&EQ.k===eqAuj())eqSources(true)},120000);
-  setTimeout(function(){var b=document.querySelector('#eq .eq-x');if(b&&EQ.ouvert)try{b.focus({preventScroll:true})}catch(_){}},60);
+  if(EQ.cfg)eqCfgFocus();
+  else setTimeout(function(){var b=document.querySelector('#eq .eq-x');if(b&&EQ.ouvert)try{b.focus({preventScroll:true})}catch(_){}},60);
 }
 function eqFermer(){
   if(!EQ.ouvert)return;
   clearTimeout(EQ.tNote);clearInterval(EQ.timer);EQ.timer=null;
   if(EQ.f&&EQ.sale){eqEcrire()}
-  EQ.ouvert=false;EQ.sale=false;EQ.strat=false;
+  EQ.ouvert=false;EQ.sale=false;EQ.strat=false;EQ.cfg=null;
   [EQ.io,EQ.ioH].forEach(function(o){if(o)try{o.disconnect()}catch(_){}});EQ.io=EQ.ioH=null;
   var el=document.getElementById('eq');if(el){el.classList.remove('on','entree')}
   document.documentElement.classList.remove('eq-actif');
@@ -1571,12 +1894,18 @@ function eqRendre(){
   var a=document.activeElement,fo=a&&el.contains(a)?a.getAttribute('data-f'):null,sel=null;
   if(fo&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))try{sel=[a.selectionStart,a.selectionEnd]}catch(_){}
   var sc=el.scrollTop,sp=el.querySelector('.eq-st-c'),ss=sp?sp.scrollTop:0,rl=el.querySelector('.eq-nav-r'),rs=rl?rl.scrollLeft:0,mob=eqMob();
-  el.className='on'+(el.classList.contains('entree')&&EQ.vu===null?' entree':'')+(EQ.mode==='pas'?' pas':'');
-  el.innerHTML='<div class="eq-tete">'+eqBarreHTML(mob)+eqNavHTML()+'</div>'
-    +'<main class="eq-main">'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>':'')+eqHautHTML()+eqAvisHTML()+eqFamillesHTML()+eqHistHTML()+'</main>'
-    +(EQ.mode==='pas'?eqPasHTML():'')+(EQ.strat?eqStratHTML():'')+'<div class="eq-toast" id="eq-toast" role="status"></div>';
+  var cz=el.querySelector('#eq-cfg'),cs=cz?cz.scrollTop:0,ine=EQ.cfg?' inert':'',tz=el.querySelector('#eq-toast');
+  el.className='on'+(el.classList.contains('entree')&&EQ.vu===null&&!EQ.cfg?' entree':'')+(EQ.mode==='pas'?' pas':'')+(EQ.cfg?' cfg':'');
+  // La stratégie (la première fois, ou « Ta stratégie ») passe par-dessus : l'équation derrière est inerte.
+  el.innerHTML='<div class="eq-tete"'+ine+'>'+eqBarreHTML(mob)+eqNavHTML()+'</div>'
+    +'<main class="eq-main"'+ine+'>'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>'+eqDefautHTML(true):'')+eqHautHTML()+eqAvisHTML()+eqFamillesHTML()+eqHistHTML()+'</main>'
+    +(EQ.mode==='pas'?eqPasHTML():'')+(EQ.cfg?eqCfgHTML():'')+(EQ.strat&&eqAdmin()?eqStratHTML():'');
+  // Le message en cours (« Ta stratégie est enregistrée »…) survit au nouveau rendu : le même élément revient.
+  if(!tz){tz=document.createElement('div');tz.className='eq-toast';tz.id='eq-toast';tz.setAttribute('role','status')}
+  el.appendChild(tz);
   EQ.vu=EQ.k;EQ.flash=null;
   el.scrollTop=sc;
+  var cz2=el.querySelector('#eq-cfg');if(cz2)cz2.scrollTop=cs;
   var sp2=el.querySelector('.eq-st-c');if(sp2)sp2.scrollTop=ss;
   var rl2=el.querySelector('.eq-nav-r');if(rl2){rl2.scrollLeft=rs;eqRailOmbres(rl2)}
   var rendu=false;
@@ -1607,12 +1936,19 @@ function eqJourHTML(){
     +'<button type="button" class="eq-rond" data-f="j-suiv" onclick="eqDecaler(1)" aria-label="Jour suivant">›</button>'
     +(k!==auj?'<button type="button" class="eq-pil" data-f="j-auj" onclick="eqAller(eqAuj())">Aujourd’hui</button>':'')+'</div>';
 }
+// La pastille discrète d'une stratégie passée à la première ouverture : « Stratégie par défaut · Régler ».
+function eqDefautHTML(m){
+  var P=eqProfil();if(!P||!P.passe)return '';
+  return '<button type="button" class="eq-defaut'+(m?' m':'')+'" data-f="defaut" onclick="eqCfgOuvrir(0,true)" data-tip="Tu as gardé la stratégie conseillée : règle-la en cinq questions">'
+    +'<i aria-hidden="true"></i><span>Stratégie par défaut</span><b>Régler</b></button>';
+}
 function eqBarreHTML(mob){
   var now=eqParts(Date.now(),'Europe/Paris');
   return '<header class="eq-top">'
     +'<div class="eq-marque"><span class="eq-logo">'+eqIco('equation')+'</span><div><b>Équation du risque</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
     +(mob?'':eqJourHTML())
-    +'<div class="eq-act"><button type="button" class="eq-pil eq-strat-b'+(EQ.strat?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="Ta stratégie : les seuils de l’équation" data-tip="Les seuils de ta stratégie, chacun expliqué">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
+    +'<div class="eq-act">'+(mob?'':eqDefautHTML())
+      +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="Ta stratégie : tes réponses, et ce qu’elles règlent" data-tip="Ta stratégie : marché, amplitude, heures, arbre, annonces">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
       +'<div class="eq-rail" role="group" aria-label="Affichage">'
       +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
       +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Pas à pas" onclick="eqMode(\'pas\')">'+eqIco('pas')+'<span>Pas à pas</span></button></div>'
@@ -1641,7 +1977,7 @@ function eqNavHTML(){
   h+=pil('eq-avis-s','avis','',eqIco('plume')+'<span>L’avis</span>','L’avis du jour');
   EQ_FAM.forEach(function(Fm){var sc=eqFamScore(Fm);
     h+=pil('eq-f-'+Fm.id,'fam f-'+Fm.id,'--eq-c:'+Fm.c,'<i class="eq-nv-p"></i><span>'+eqE(Fm.nom)+'</span>'
-      +(sc?'<b>'+sc.s+'<small>/'+sc.max+'</small></b>'+eqLvHTML(sc.L):'<i class="eq-nv-c">'+eqIco('cadenas')+'</i>'),eqScoreTxt(Fm,sc),Fm.dit);
+      +(sc?'<b>'+sc.s+'<small>/'+sc.max+'</small></b>'+eqLvHTML(sc.L):'<i class="eq-nv-c">'+eqIco('cadenas')+'</i>'),eqScoreTxt(Fm,sc),eqFamDit(Fm));
   });
   h+=pil('eq-hist-s','hist','',eqIco('histo')+'<span>Historique</span>','Tes équations passées');
   return '<nav class="eq-nav" aria-label="Les sections de l’équation"><div class="eq-nav-r" onscroll="eqRailOmbres(this)">'+h+'</div>'
@@ -1743,6 +2079,7 @@ function eqHautHTML(){
   var lampe=function(c,n,s){return '<div class="eq-lampe '+c+(S.feu===c?' on':'')+'"><i></i><span><b>'+n+'</b><small>'+s+'</small></span></div>'};
   var regle=S.v1?'Une lecture de tes réponses, jamais une prédiction : chaque paramètre vaut 0, 1 ou 2, sur 24.'
     :'Une lecture des données et de tes réponses, jamais une prédiction : dix paramètres notés 0, 1 ou 2, sur 20. Dynamique et matelas ne se notent pas : sans eux, pas d’entrée. '
+      +'Ta branche se note sur le conseil : au conseil ou plus tard, vert ; un cran plus tôt, ambre ; deux crans ou plus, rouge. '
       +eqPlur(St.feuRV,'paramètre')+' au rouge empêchent le feu vert, '+St.feuRS+' font le stop.';
   var posee=f.posee?'Posée à '+eqHM(f.posee)+(f.poseeDsc?' · Discipline cochée':''):'';
   var sur=(k===auj?'Ton équation du jour':k>auj?'Ton équation de '+(k===eqDecale(auj,1)?'demain':'ce '+eqDate(k,{weekday:'long'})):'L’équation du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'}))
@@ -1829,7 +2166,9 @@ function eqSrcHTML(fid){
     var c=st==='ok'?'ok':st==='err'?'err':st==='off'||st==='vide'?'off':'att';
     return '<span class="eq-src '+c+'" data-tip="'+eqE(tip)+'"><i></i>'+nom+'<small>'+(c==='ok'?ok:c==='err'?'indisponible':st==='vide'?'aucun trade lu':st==='repli'?'en partie':st==='off'?'aujourd’hui seulement':'…')+'</small></span>'};
   var T=(C.TT&&C.TT.T||[]).length,hd=eqHeureDonnee(C),L=[];
-  if(fid==='marche')L.push(pil(S.marche.e==='ok'?'ok':S.marche.e==='repli'?'repli':S.marche.e==='err'?'err':'att','Marché',(C.sym||'NQ')+(hd?' · '+hd.replace(/\s*\(.*\)$/,''):''),S.marche.e==='repli'?'La source complète ne répond pas : volatilité et position seulement (cotes et niveaux du Mode Trading).':'Nasdaq en séances et en 5 minutes, VXN, VIX, pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'));
+  if(fid==='marche'){var MX=C.MX||eqMarche(eqStrat().marche),mk=C.mk||MX;
+    L.push(pil(S.marche.e==='ok'?'ok':S.marche.e==='repli'?'repli':S.marche.e==='err'?'err':'att','Marché',(C.sym||MX.id)+(hd?' · '+hd.replace(/\s*\(.*\)$/,''):''),S.marche.e==='repli'?'La source complète ne répond pas : volatilité et position seulement (cotes et niveaux du Mode Trading).'
+      :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'))}
   if(fid==='moment'){
     L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?'Forex Factory · '+eqHM(S.agenda.t):'',S.agenda.e==='err'?'Forex Factory ne répond pas : repli sur le calendrier macro de Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (Forex Factory).'));
     L.push(pil(!auj?'off':S.fil.e==='ok'?'ok':S.fil.e==='err'?'err':'att','Le fil',S.fil.t?'FinancialJuice · '+eqHM(S.fil.t):'','Les titres du jour et les chiffres qui tombent (FinancialJuice).'));
@@ -1846,7 +2185,7 @@ function eqSrcHTML(fid){
 function eqFamillesHTML(){return EQ_FAM.map(function(F){return F.lock?eqEntreeHTML(F):eqFamHTML(F)}).join('')}
 function eqFamTeteHTML(F,droite){
   return '<header class="eq-fam-h"><span class="eq-fam-i" aria-hidden="true">'+eqIco(F.i)+'</span>'
-    +'<div class="eq-fam-t"><h2 id="eq-fh-'+F.id+'" data-f="h-'+F.id+'" tabindex="-1">'+eqE(F.nom)+'</h2><p>'+eqE(F.dit)+'</p></div>'+droite+'</header>';
+    +'<div class="eq-fam-t"><h2 id="eq-fh-'+F.id+'" data-f="h-'+F.id+'" tabindex="-1">'+eqE(F.nom)+'</h2><p>'+eqE(eqFamDit(F))+'</p></div>'+droite+'</header>';
 }
 function eqFamHTML(F){
   var sc=eqFamScore(F);
@@ -1886,7 +2225,7 @@ function eqLockHTML(id){
 /* Une tuile, la même anatomie partout : l'en-tête (icône à la couleur de la famille, nom, badge de la
    source ou de ta saisie), la valeur clé en grand avec son niveau (mot et point de couleur d'état), les
    trois niveaux, une ou deux lignes de pourquoi (en entier dans « Détail »), ce qui lui est propre (les
-   comptes, le sens, le range, la macro), puis le pied : l'heure de la donnée, « Note », « Détail ». */
+   comptes et leurs branches, le range, la macro), puis le pied : l'heure de la donnée, « Note », « Détail ». */
 function eqTuileHTML(id,i){
   var p=eqP(id),e=eqEtat(id),M=EQ_META[id]||{},A=e.auto,cpt=EQ_CPT.indexOf(id)>=0,auj=EQ.k===eqAuj();
   var mx=id==='macro'&&A&&A.R&&A.R.C&&A.R.C.length>1,ouv=!!EQ.ouv[id],noteOuv=!!(e.note||EQ.notes[id]);
@@ -1904,7 +2243,7 @@ function eqTuileHTML(id,i){
       var on=e.niv===j;
       return '<button type="button" role="radio" aria-checked="'+on+'" class="eq-n n'+j+(on?' on':'')+'" data-f="n-'+id+'-'+j+'" onclick="eqNiv(\''+id+'\','+j+')"><i></i><span>'+eqE(o)+'</span></button>'}).join('')+'</div>';
   var pqH=pq?'<p class="eq-pq">'+eqE(pq)+'</p>':vieux||A&&A.niv==null?'':'<p class="eq-pq vide">'+(cpt?'Pas encore de lecture automatique : règle le niveau, compte par compte.':'Pas de lecture automatique pour ce jour : règle le niveau.')+'</p>';
-  var propre=(id==='carnet'?eqSensHTML():'')+(cpt?eqLignesHTML(id):mx?eqMacroHTML(A.R):id==='position'&&A&&A.R?eqRangeHTML(A.R):'');
+  var propre=cpt?eqLignesHTML(id):mx?eqMacroHTML(A.R):id==='position'&&A&&A.R?eqRangeHTML(A.R):'';
   var srcT=(e.estAuto||!A||!A.src?'':'lecture : '+A.src)+(A&&A.t&&auj?(e.estAuto||!A.src?'':' · ')+'donnée de '+eqHM(A.t):'');
   var pied='<div class="eq-t-pied">'+(srcT?'<span class="eq-t-src">'+eqIco('auto')+'<span>'+eqE(srcT)+'</span></span>':'<span class="eq-t-src"></span>')
     +'<span class="eq-t-act">'+(noteOuv?'':eqNoteBtn(id,p.name))
@@ -1925,7 +2264,7 @@ function eqRangeHTML(R){
       +(N?'<i class="nuit" style="left:'+x(N.b)+'%;width:'+Math.max(.8,x(N.h)-x(N.b)).toFixed(2)+'%"></i>':'')
       +'<u style="left:'+x(V.c)+'%"></u><b style="left:'+x(p)+'%"></b></div>'
     +'<div class="eq-rg-e"><span>Plus bas d’hier<b>'+eqPx(V.b)+'</b></span><span class="c">Clôture<b>'+eqPx(V.c)+'</b></span><span class="h">Plus haut d’hier<b>'+eqPx(V.h)+'</b></span></div>'
-    +(N?'<p class="eq-rg-n"><i></i>La nuit : '+eqPx(N.b)+' → '+eqPx(N.h)+' ('+eqNum(N.h-N.b)+' pts)</p>':'')+'</div>';
+    +(N?'<p class="eq-rg-n"><i></i>La nuit : '+eqPx(N.b)+' → '+eqPx(N.h)+' ('+eqPts(N.h-N.b,EQ.ctx&&EQ.ctx.mk)+')</p>':'')+'</div>';
 }
 // La macro en composantes : flèche, chiffre et couleur (vert = porteur pour le Nasdaq, rouge = pesant, blanc = neutre).
 function eqMacroHTML(R){
@@ -1933,12 +2272,6 @@ function eqMacroHTML(R){
     var fl=c.indispo||c.chiffre==null?'':c.chiffre>0?'hausse':c.chiffre<0?'baisse':'plat';
     return '<div class="eq-mxc '+(c.indispo?'indispo':c.sens||'')+(c.pesant?' pesant':'')+'" data-tip="'+eqE(c.txt||'')+'"><span class="eq-mxc-i">'+eqIco(fl||c.ico||'globe')+'</span>'
       +'<div><b>'+eqE(c.court2||c.nom)+'</b><em>'+eqE(c.val||'—')+'</em><small>'+eqE(c.indispo?'indisponible':c.sous||c.txt||'')+'</small></div></div>'}).join('')+'</div>';
-}
-// Le sens du trader pour la journée (tendance au carnet).
-function eqSensHTML(){
-  var s=EQ.f.sens||'deux';
-  return '<div class="eq-sens" role="radiogroup" aria-label="Ton sens du jour"><span>Ton sens du jour</span>'+[['achat','Acheteur'],['vente','Vendeur'],['deux','Les deux']].map(function(x){var on=s===x[0];
-    return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-f="sens-'+x[0]+'" onclick="eqSens(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
 }
 // Les lignes par compte (amplitude, heure, clip size, branche) : logo, nom, phase, saisie, conseil, niveau.
 // Trois au plus ; au-delà, « + N comptes » (et combien sont au rouge parmi eux).
@@ -1951,12 +2284,13 @@ function eqLignesHTML(id){
     var tete='<div class="eq-cp-n"><span class="eq-cp-lg">'+(fLogo(a.propFirm||'','sm')||'<i>'+eqE(String(eqNomCompte(nom)).slice(0,2))+'</i>')+'</span><b>'+eqE(eqNomCompte(nom))+'</b><em class="eq-ph '+info.type+'">'+EQ_PH[info.type]+'</em></div>';
     var ctl='',dit='';
     if(id==='amplitude'){
-      var x=eqCptVal('amplitude',nom),man=x&&x.man,v=r?r.seuil:(man?x.val:'');
-      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,-5)" aria-label="Moins 5 points">'+eqIco('moins')+'</button>'
-        +'<input type="text" inputmode="decimal" data-f="am-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(String(v).replace('.',','))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" aria-label="Seuil d’amplitude de '+eqE(eqNomCompte(nom))+' en points"/>'
-        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,5)" aria-label="Plus 5 points">'+eqIco('plus')+'</button><span>pts</span>'
-        +(man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'amplitude\',this.dataset.n)" aria-label="Revenir au seuil conseillé" data-tip="Revenir au seuil conseillé'+(r?' ('+eqNum(r.auto)+' pts)':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
-      dit=r?(man?'Ta saisie · conseil '+eqNum(r.auto)+' pts':'Conseil '+EQ_PH_MIN[info.type])+(r.moy!=null?' · '+eqNum(r.moy,1)+' mouv./séance':'')+(r.sous?' · sous le minimum de ta stratégie':''):'';
+      // Le seuil dans l'unité du marché (des ticks pour le pétrole) ; − / + d'un pas du marché.
+      var x=eqCptVal('amplitude',nom),man=x&&x.man,v=r?r.seuil:(man?x.val:''),mk=C.mk||eqMk(),un=mk.u==='ticks'?'ticks':'points',pd=eqPts(eqAmpPasDe(mk),mk);
+      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,-1)" aria-label="Moins '+eqE(pd)+'">'+eqIco('moins')+'</button>'
+        +'<input type="text" inputmode="decimal" data-f="am-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(v===''?'':eqPts(v,mk,{nu:true}).replace(/\s/g,''))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" aria-label="Seuil d’amplitude de '+eqE(eqNomCompte(nom))+' en '+un+'"/>'
+        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,1)" aria-label="Plus '+eqE(pd)+'">'+eqIco('plus')+'</button><span>'+eqUnite(mk)+'</span>'
+        +(man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'amplitude\',this.dataset.n)" aria-label="Revenir au seuil conseillé" data-tip="Revenir au seuil conseillé'+(r?' ('+eqPts(r.auto,mk)+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
+      dit=r?(man?'Ta saisie · conseil '+eqPts(r.auto,mk):'Conseil '+EQ_PH_MIN[info.type])+(r.moy!=null?' · '+eqNum(r.moy,1)+' mouv./séance':'')+(r.sous?' · sous le minimum de ta stratégie':''):'';
     }else if(id==='clipsize'){
       var y=eqCptVal('clipsize',nom),manC=y&&y.man;
       ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="Un contrat de moins">'+eqIco('moins')+'</button>'
@@ -1965,23 +2299,25 @@ function eqLignesHTML(id){
         +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqPlur(r.conseil,'contrat')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
     }else if(id==='branche'){
-      var z=eqCptVal('branche',nom),ch=z&&z.man?z.niv:null,cs=r?r.conseil:null;
-      ctl='<div class="eq-cp-br" role="radiogroup" aria-label="Branche de '+eqE(eqNomCompte(nom))+'">'+[2,1,0].map(function(j){
-          var on=r?(r.choix!=null?r.choix===j:cs>=0&&2-cs===j):ch===j,au=cs!=null&&2-j>cs;
-          return '<button type="button" role="radio" aria-checked="'+on+'" class="n'+j+(on?' on':'')+(au?' au':'')+'" data-n="'+eqE(nom)+'" data-f="br-'+q+'-'+j+'" onclick="eqBranche(this.dataset.n,'+j+')"'+(au?' data-tip="Au-delà du conseil"':'')+'>'+['T4+','T2–T3','T1'][j]+'</button>'}).join('')
+      // T1 à T4 : la branche prise s'allume à la couleur de son niveau ; celles plus tôt que le conseil sont en pointillé.
+      var z=eqCptVal('branche',nom),ch=z&&z.man?eqBrT(z):null,cs=r&&!r.stop?r.conseil:null,pris=r?r.t:ch;
+      ctl='<div class="eq-cp-br" role="radiogroup" aria-label="Branche de '+eqE(eqNomCompte(nom))+'">'+[1,2,3,4].map(function(t){
+          var on=pris===t,tot=r&&(r.stop||t<cs),nvB=!r?null:r.stop?0:t>=cs?2:cs-t===1?1:0;
+          return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on&&nvB!=null?'n'+nvB+' ':'')+(on?'on':'')+(tot?' au':'')+'" data-n="'+eqE(nom)+'" data-f="br-'+q+'-'+t+'" onclick="eqBranche(this.dataset.n,'+t+')"'
+            +' data-tip="'+eqE('T'+t+' : entrée après la '+(t===1?'1re':t+'e')+' séquence'+(r?(r.stop?' · journée au stop':t===cs?' · le conseil':tot?' · plus tôt que le conseil':' · plus tard que le conseil, plus sûr'):''))+'">T'+t+'</button>'}).join('')
         +(ch!=null?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil">'+eqIco('retablir')+'</button>':'')+'</div>';
-      dit=r?(r.choix!=null?'Ton choix · ':'')+'conseil : '+eqBrConseil(r.conseil)+(r.auDela?' · au-delà du conseil':''):'';
+      dit=r?(r.choix!=null?'Ton choix · ':'')+'conseil : '+eqBrConseil(r)+(r.tot&&!r.stop?' · plus tôt que le conseil':''):'';
     }else if(id==='heure'){
       var W=info.fen,ad=EQ.hAjout===nom;
       ctl='<div class="eq-cp-h">'+(W.length?W.map(function(w){return '<span class="eq-cp-w'+(w.regle?' regle':'')+'">'+eqE(w.t)+(w.regle||info.exc?'':'<button type="button" data-n="'+eqE(nom)+'" data-de="'+eqE(w.de0)+'" data-a="'+eqE(w.a0)+'" onclick="eqHeureSuppr(this.dataset.n,this.dataset.de,this.dataset.a)" aria-label="Retirer '+eqE(w.t)+'">×</button>')+'</span>'}).join('')
-          :'<span class="eq-cp-w def">Séance US</span>')
+          :'<span class="eq-cp-w def">'+eqE(eqFenDef().t)+'</span>')
         +(ad?'<span class="eq-cp-add"><input type="time" data-f="hd-'+q+'" id="eq-hd-'+q+'" aria-label="Début (heure de Paris)"/><em>→</em><input type="time" data-f="ha-'+q+'" id="eq-ha-'+q+'" aria-label="Fin (heure de Paris)"/>'
             +'<button type="button" class="eq-pil" data-n="'+eqE(nom)+'" data-q="'+q+'" onclick="eqHeureAjout(this.dataset.n,this.dataset.q)">'+eqIco('ok')+'Ajouter</button><button type="button" class="eq-cp-r" onclick="eqHeureAnnule()" aria-label="Annuler">'+eqIco('x')+'</button></span>'
           :(info.exc?'':'<button type="button" class="eq-cp-plus" data-n="'+eqE(nom)+'" onclick="eqHeureOuvre(this.dataset.n)" aria-label="Ajouter une fenêtre horaire">'+eqIco('plus')+'</button>'))+'</div>';
       var rr=r||{};
-      dit=!W.length?'Pas d’horaire : la séance US par défaut':info.fenSrc==='regle'?'Règle de ta Discipline, pour tous les comptes':info.exc?'Exception du '+EQ_JN[eqDow(EQ.k)]+' (Discipline)':'';
+      dit=!W.length?'Pas d’horaire dans ta Discipline : tes heures ('+eqMin1(eqFenDef().nom)+')':info.fenSrc==='regle'?'Règle de ta Discipline, pour tous les comptes':info.exc?'Exception du '+EQ_JN[eqDow(EQ.k)]+' (Discipline)':'';
       if(rr.dans&&rr.dans.length)dit+=(dit?' · ':'')+rr.dans.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+' pendant ta fenêtre'+(rr.marge?' : flat de '+eqHm(e.m-rr.marge)+' à '+eqHm(e.m+rr.marge):'')}).join(' · ');
-      if(rr.assez===false)dit+=(dit?' · ':'')+'peu de trades : l’ouverture US fait foi';
+      if(rr.assez===false)dit+=(dit?' · ':'')+'peu de trades : le début de tes heures fait foi';
       else if(rr.srcT==='tous')dit+=(dit?' · ':'')+'d’après tous tes carnets';
     }
     var nvT=nv==null?'à régler':eqP(id).opts[nv];
@@ -2122,42 +2458,308 @@ function eqPasHTML(){
 function eqMode(m){EQ.mode=m==='pas'?'pas':'tab';EQ.strat=false;if(EQ.mode==='pas'){var j=EQ_ORDRE.findIndex(function(id){var e=eqEtat(id);return !e.lock&&e.niv==null});EQ.pas=j<0?EQ_ORDRE.length:j}eqRendre()}
 // i : la place dans l'ordre des familles (EQ_ORDRE) ; EQ_ORDRE.length = l'avis.
 function eqPasAller(i){EQ.pas=Math.max(0,Math.min(EQ_ORDRE.length,i));eqRendre()}
-/* ══════════ « Ta stratégie » : le panneau des réglages ══════════ */
+/* ══════════ « Ta stratégie » : cinq questions, puis le récapitulatif ══════════
+   La première fois qu'on ouvre l'équation (pas de data.eqProfil), la stratégie se règle d'abord, une question par
+   écran, en langage de trader : le marché, l'amplitude minimale, les heures, l'arbre, les annonces — le choix
+   conseillé déjà posé et marqué « Conseillé », et ce que la réponse change dans l'équation. Puis le récapitulatif
+   (« Modifier » par ligne) et « Enregistrer ma stratégie ». « Passer » garde la stratégie conseillée (et les réponses
+   déjà données), marquée passe:true : elle ne revient plus d'elle-même, une pastille « Stratégie par défaut ·
+   Régler » reste dans l'en-tête. Ensuite, « Ta stratégie » ouvre le récapitulatif ; les admins y ont en plus
+   « Réglages experts ». Le brouillon (EQ.cfg.P) n'est écrit qu'à l'enregistrement.
+   EQ.cfg = {etape (0 à 4, 5 = le récapitulatif), P (le brouillon), prem (première fois : rien d'enregistré), suite
+   (les questions s'enchaînent : la première fois, ou « Régler » depuis la pastille), mod (la question modifiée seule
+   depuis le récapitulatif : « Valider » / « Annuler » y ramènent), avant (le brouillon avant cette modification), orig
+   (la stratégie enregistrée, pour savoir s'il y a des changements), anim}. */
+var EQ_CFG=[
+  {id:'marche',nom:'Marché',ico:'bougies',fam:'marche',q:'Quel marché trades-tu ?'},
+  {id:'amplitude',nom:'Amplitude',ico:'amplitude',fam:'marche',q:'Quel mouvement minimum attends-tu ?'},
+  {id:'heures',nom:'Heures',ico:'horloge',fam:'moment',q:'Quand trades-tu ?'},
+  {id:'arbre',nom:'Arbre',ico:'branche',fam:'comptes',q:'Quand entres-tu en contrarien ?'},
+  {id:'annonces',nom:'Annonces',ico:'cloche',fam:'moment',q:'Et les annonces à fort impact ?'}
+];
+var EQ_CFG_RECAP=EQ_CFG.length;
+function eqCfgCopie(P){return JSON.parse(JSON.stringify(P||{}))}
+function eqCfgSig(P){if(!P)return '';var x=eqCfgCopie(P);delete x.maj;delete x.passe;return JSON.stringify([x.marche,x.ampMin,eqHeuresNet(x.heures),eqArbreNet(x.arbre),x.annonces])}
+// Ouvrir la stratégie : à une question (etape), ou au récapitulatif (EQ_CFG_RECAP). suite : les questions s'enchaînent.
+function eqCfgPrepare(etape,suite){
+  var d=getUserData()||{},P=eqProfil(d);
+  EQ.strat=false;EQ.mode='tab';
+  EQ.cfg={etape:etape==null?(P?EQ_CFG_RECAP:0):etape,P:eqCfgCopie(P||eqProfilDefaut(d)),prem:!P,suite:!P||!!suite,mod:null,avant:null,orig:eqCfgSig(P),anim:true};
+  EQ.cfg.P.heures=eqHeuresNet(EQ.cfg.P.heures);EQ.cfg.P.arbre=eqArbreNet(EQ.cfg.P.arbre);if(!EQ_ANN[EQ.cfg.P.annonces])EQ.cfg.P.annonces='reduis';
+}
+function eqCfgOuvrir(etape,suite){
+  eqCfgPrepare(etape,suite);
+  eqRendre();eqCfgFocus();
+  if(EQ.ouvert)eqSources();
+}
+function eqStratOuvrir(){eqCfgOuvrir(eqProfil()?EQ_CFG_RECAP:0,!eqProfil())}
+// Le focus va au titre de l'écran (un lecteur d'écran l'annonce ; Entrée continue).
+function eqCfgFocus(){setTimeout(function(){var h=document.querySelector('#eq .eq-cfg h2');if(h&&EQ.cfg)try{h.focus({preventScroll:true})}catch(_){}},30)}
+// Redessiner la stratégie seule (le tableau derrière ne bouge pas) ; le focus revient à son équivalent.
+function eqCfgMaj(){
+  var z=document.getElementById('eq-cfg');if(!z||!EQ.cfg){eqRendre();return}
+  var a=document.activeElement,fo=a&&z.contains(a)?a.getAttribute('data-f'):null,sc=z.scrollTop;
+  z.outerHTML=eqCfgHTML();
+  var z2=document.getElementById('eq-cfg');if(z2)z2.scrollTop=sc;
+  if(fo){var b=document.querySelector('#eq-cfg [data-f="'+fo+'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+}
+function eqCfgAller(etape){var c=EQ.cfg;if(!c)return;c.etape=Math.max(0,Math.min(EQ_CFG_RECAP,etape));c.anim=true;var z=document.getElementById('eq-cfg');if(z)z.scrollTop=0;eqCfgMaj();eqCfgFocus()}
+function eqCfgSuivant(){
+  var c=EQ.cfg;if(!c)return;
+  if(c.etape===2&&c.P.heures.type==='perso'){var h=c.P.heures;if(!eqHMok(h.de)||!eqHMok(h.a)||h.de===h.a){eqToast('Indique une heure de début et une heure de fin');return}}
+  if(c.etape>=EQ_CFG_RECAP){eqCfgEnregistrer();return}
+  if(c.mod!=null||!c.suite){c.mod=null;c.avant=null;eqCfgAller(EQ_CFG_RECAP);return}
+  eqCfgAller(c.etape+1);
+}
+// Retour : une question modifiée depuis le récapitulatif y revient telle qu'avant ; sinon d'un écran en arrière (au
+// récapitulatif ouvert par « Ta stratégie », et au premier écran, la stratégie se ferme — la première fois, l'équation
+// avec elle, sans rien enregistrer).
+function eqCfgRetour(){
+  var c=EQ.cfg;if(!c)return;
+  if(c.mod!=null&&c.etape<EQ_CFG_RECAP){if(c.avant)c.P=c.avant;c.avant=null;c.mod=null;eqCfgAller(EQ_CFG_RECAP);return}
+  if(c.etape>=EQ_CFG_RECAP&&!c.suite){eqCfgFermer();return}
+  if(c.etape>0){eqCfgAller(c.etape-1);return}
+  eqCfgFermer();
+}
+// Fermer : la première fois, l'équation se ferme (rien d'enregistré) ; sinon, retour à l'équation (des changements → confirmation).
+async function eqCfgFermer(){
+  var c=EQ.cfg;if(!c||EQ._cfgEnCours)return;
+  if(c.prem){EQ.cfg=null;eqFermer();return}
+  if(eqCfgSig(c.P)!==c.orig&&typeof jdConfirmer==='function'){
+    EQ._cfgEnCours=1;var ok=false;
+    try{ok=await jdConfirmer({titre:'Abandonner les changements ?',texte:'Ta stratégie reste celle d’avant.',ok:'Abandonner',annuler:'Continuer',danger:true})}finally{EQ._cfgEnCours=0}
+    if(!ok)return;
+  }
+  EQ.cfg=null;EQ.strat=false;eqSources();eqCalculerAutos();eqRendre();
+  var b=document.querySelector('#eq .eq-strat-b');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+function eqCfgModifier(i){var c=EQ.cfg;if(!c)return;c.avant=eqCfgCopie(c.P);c.mod=i;eqCfgAller(i)}
+// Les choix. Le marché change l'amplitude minimale (ramenée à la même échelle) et les données lues.
+function eqCfgChoisir(k,v){
+  var c=EQ.cfg;if(!c)return;var P=c.P;
+  if(k==='marche'){
+    var A=eqMarche(P.marche),B=eqMarche(v);
+    // Le minimum suit le marché : le conseillé reste le conseillé ; un minimum à toi est ramené à la même échelle.
+    if(A.id!==B.id){var a0=Number(P.ampMin);P.ampMin=!(a0>0)||Math.abs(a0-A.amp)<1e-9?B.amp:eqArr(eqBorne(Math.round(a0/A.amp*B.amp/B.pas)*B.pas,B.min,B.max),B.tick)}
+    P.marche=B.id;if(EQ.ouvert)eqSources();
+  }else if(k==='heures'){P.heures={type:v};if(v==='perso'){var w=eqHeuresFen({type:'ouverture'},eqMarche(P.marche),eqAuj());P.heures.de=eqHm(w.de);P.heures.a=eqHm(w.a)}}
+  else if(k==='annonces')P.annonces=EQ_ANN[v]?v:'reduis';
+  else if(/^arbre-/.test(k)){var t=k.slice(6);if(EQ_TYPES.indexOf(t)>=0)P.arbre[t]=eqBorne(Math.round(+v),1,4)}
+  eqCfgMaj();
+}
+function eqCfgAmp(dir){var c=EQ.cfg;if(!c)return;var M=eqMarche(c.P.marche),v=Number(c.P.ampMin)>0?c.P.ampMin:M.amp;c.P.ampMin=eqArr(eqBorne(Math.round((v+dir*M.pas)/M.pas)*M.pas,M.min,M.max),M.tick);eqCfgMaj()}
+function eqCfgAmpVal(v){var c=EQ.cfg;if(!c)return;var M=eqMarche(c.P.marche),x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));if(isFinite(x)&&x>0)c.P.ampMin=eqArr(eqBorne(x/M.mult,M.min,M.max),M.tick);eqCfgMaj()}
+function eqCfgHeure(cote,v){var c=EQ.cfg;if(!c||!eqHMok(v))return;c.P.heures.type='perso';c.P.heures[cote==='a'?'a':'de']=v;eqCfgMaj()}
+// Passer : la stratégie conseillée (avec les réponses déjà données), marquée passée.
+function eqCfgPasser(){var c=EQ.cfg;if(!c)return;c.P.passe=true;eqCfgEnregistrer(true)}
+function eqCfgEnregistrer(passe){
+  var c=EQ.cfg;if(!c)return;
+  var d=eqData(),P=eqCfgCopie(c.P),avant=eqProfil(d);
+  P.v=1;P.marche=eqMarche(P.marche).id;P.heures=eqHeuresNet(P.heures);P.arbre=eqArbreNet(P.arbre);if(!EQ_ANN[P.annonces])P.annonces='reduis';
+  var M=eqMarche(P.marche);P.ampMin=eqArr(eqBorne(Number(P.ampMin)>0?Number(P.ampMin):M.amp,M.min,M.max),M.tick);
+  if(P.heures.type!=='perso'){var w=eqHeuresFen(P.heures,M,eqAuj());P.heures.de=eqHm(w.de);P.heures.a=eqHm(w.a)}
+  P.maj=new Date().toISOString();if(passe)P.passe=true;else delete P.passe;
+  d.eqProfil=P;saveUserData(d);
+  EQ.cfg=null;EQ.strat=false;
+  eqSources(!avant||avant.marche!==P.marche);eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();
+  eqToast(passe?'Stratégie conseillée gardée · à régler quand tu veux':'Ta stratégie est enregistrée · l’équation suit tes réponses');
+  setTimeout(function(){var b=document.querySelector('#eq .eq-x');if(b&&EQ.ouvert)try{b.focus({preventScroll:true})}catch(_){}},40);
+}
+
+/* Les réponses, en mots (le récapitulatif, les écrans). */
+function eqCfgMarcheTxt(P){var M=eqMarche(P.marche);return M.nom+' · '+M.id+' / '+M.micro}
+function eqCfgAmpTxt(P){var M=eqMarche(P.marche);return eqPts(P.ampMin,M)+(M.u==='ticks'?' ('+eqNum(P.ampMin,2)+' $ le baril)':M.id==='GC'?' ('+eqNum(P.ampMin,1)+' $ l’once)':'')}
+function eqCfgHeuresTxt(P){var w=eqHeuresFen(P.heures,eqMarche(P.marche),eqAuj());return w.nom+' · '+w.t}
+function eqCfgArbreTxt(P){var a=eqArbreNet(P.arbre);return EQ_TYPES.map(function(t){return EQ_PH[t]+' T'+a[t]}).join(' · ')}
+function eqCfgAnnTxt(P){return (EQ_ANN[P.annonces]||EQ_ANN.reduis).nom}
+// Une carte à choisir (un seul choix par groupe, comme l'onboarding) : coche verte, « Conseillé » en pastille neutre.
+function eqCfgCarte(o){
+  return '<button type="button" class="eq-cc'+(o.on?' on':'')+(o.cls?' '+o.cls:'')+'" role="radio" aria-checked="'+!!o.on+'" tabindex="'+(o.on?0:-1)+'" data-k="'+o.k+'" data-v="'+eqE(o.v)+'" data-f="cc-'+o.k+'-'+eqE(o.v)+'" onclick="eqCfgChoisir(this.dataset.k,this.dataset.v)">'
+    +(o.ico?'<span class="eq-cc-i">'+o.ico+'</span>':'')
+    +'<span class="eq-cc-t"><b>'+o.titre+'</b>'+(o.desc?'<span>'+o.desc+'</span>':'')+'</span>'
+    +(o.plus||'')+(o.reco?'<em class="eq-reco">Conseillé</em>':'')+'<i class="eq-cc-ok" aria-hidden="true">'+eqIco('ok')+'</i></button>';
+}
+function eqCfgRadios(html,label,cls){return '<div class="eq-cg'+(cls?' '+cls:'')+'" role="radiogroup" aria-label="'+eqE(label)+'">'+html+'</div>'}
+
+// 1. Le marché : les six de l'onboarding, avec leur micro, leur indice de volatilité et leur ouverture (heure de Paris).
+function eqCfgE_marche(P){
+  var reco=eqMarcheConseille(getUserData()||{}).id,k=eqAuj();
+  return eqCfgRadios(EQ_MARCHES.map(function(M){
+    return eqCfgCarte({k:'marche',v:M.id,on:P.marche===M.id,reco:M.id===reco,cls:'mk',
+      titre:'<span class="eq-tk">'+M.id+'<small>'+M.micro+'</small></span>',desc:eqE(M.nom),
+      plus:'<span class="eq-cc-m"><span>'+eqIco('vague')+eqE(M.vol[0])+'</span><span>'+eqIco('horloge')+'ouvre à '+eqHm(eqNyVersParis(k,M.ouv))+'</span></span>'})}).join(''),'Ton marché','g3');
+}
+// 2. L'amplitude minimale : − / + au pas du marché, ce que ça vaut en dollars, et le seuil du jour par type de compte.
+function eqCfgApercu(P){
+  var SM=EQ.src.marche,M=eqMarche(P.marche);
+  if(SM.ref&&SM.ref!==M.id)return {e:'attente'};
+  var D=SM.m,nq=D&&D.nq;
+  if(!nq||!nq.d1)return {e:SM.e==='err'||SM.e==='repli'||(SM.e==='ok'&&!nq)?'off':'attente'};
+  var MY=eqMarcheDuSym(nq.sym),k=eqAuj(),now=Date.now(),S=eqStratDe(P,null);
+  var atr=eqCalcAtr(nq.d1,k,now,S.poids),vx=D.vol?eqCalcVxn(D.vol,k,now,M.vol):null;if(!atr)return {e:'off'};
+  var ech=MY.id===M.id?1:M.id==='NQ'&&MY.id==='ES'?.25:MY.amp/M.amp;
+  return {e:'ok',MY:MY,atr:atr,vx:vx,L:EQ_TYPES.map(function(t){var x=eqCalcSeuil({atr:atr.pond,rV:vx?vx.rV:1,type:t,S:S,ech:ech,pas:MY.seuilPas});return {t:t,v:x.v,min:x.auMin}})};
+}
+function eqCfgE_amplitude(P){
+  var M=eqMarche(P.marche),v=Number(P.ampMin)>0?P.ampMin:M.amp,A=eqCfgApercu(P),dif=Math.abs(v-M.amp)>1e-9;
+  var h='<div class="eq-amp">'
+    +'<div class="eq-amp-v" role="group" aria-label="Amplitude minimale">'
+      +'<button type="button" class="eq-amp-b" data-f="amp-moins" onclick="eqCfgAmp(-1)" aria-label="Moins '+eqE(eqPts(M.pas,M))+'"'+(v<=M.min+1e-9?' disabled':'')+'>'+eqIco('moins')+'</button>'
+      +'<label class="eq-amp-n"><input type="text" inputmode="decimal" data-f="amp-val" value="'+eqE(eqPts(v,M,{nu:true}).replace(/\s/g,''))+'" onchange="eqCfgAmpVal(this.value)" aria-label="Amplitude minimale, en '+(M.u==='ticks'?'ticks':'points')+'"/><span>'+eqUnite(M)+'</span></label>'
+      +'<button type="button" class="eq-amp-b" data-f="amp-plus" onclick="eqCfgAmp(1)" aria-label="Plus '+eqE(eqPts(M.pas,M))+'"'+(v>=M.max-1e-9?' disabled':'')+'>'+eqIco('plus')+'</button></div>'
+    +'<p class="eq-amp-usd">'+eqE((M.u==='ticks'?eqNum(v,2)+' $ le baril · ':M.id==='GC'?eqNum(v,1)+' $ l’once · ':'')+eqUsdDe(v,M))+'</p>'
+    +'<p class="eq-amp-reco">'+(dif?'<em class="eq-reco">Conseillé : '+eqE(eqPts(M.amp,M))+'</em><button type="button" class="eq-lien" data-f="amp-reco" onclick="EQ.cfg.P.ampMin='+M.amp+';eqCfgMaj()">'+eqIco('retablir')+'Revenir au conseil</button>'
+      :'<em class="eq-reco">Conseillé</em><span>'+(M.id==='NQ'?'le minimum de départ de l’équation':'à la même échelle que 60 pts sur le Nasdaq : la même part d’une journée de '+eqE(eqMin1(M.nom)))+'</span>')+'</p></div>';
+  // Ce que ça donne aujourd'hui, par type de compte.
+  var ap;
+  if(A.e==='ok')ap='<div class="eq-amp-ap"><p class="eq-cfg-st">Aujourd’hui, avec ce minimum</p><div class="eq-amp-ts">'+A.L.map(function(x){
+      return '<div class="eq-amp-t'+(x.min?' min':'')+'"><span class="eq-ph '+x.t+'">'+EQ_PH[x.t]+'</span><b>'+eqE(eqPts(x.v,A.MY))+'</b><small>'+(x.min?'au minimum':'d’après la semaine')+'</small></div>'}).join('')+'</div>'
+    +'<p class="eq-cfg-n">ATR pondéré '+eqE(eqPts(A.atr.pond,A.MY))+(A.vx?' · '+A.vx.cle+' '+eqNum(A.vx.v,2):'')+(A.MY.id!==M.id?' · données '+A.MY.id+' (repli)':'')+'.'
+      +(A.L.some(function(x){return x.min})?' Un seuil « au minimum » : la semaine est plus calme que ton minimum, c’est lui qui compte.':' La semaine passée dépasse ton minimum : c’est elle qui fixe les seuils aujourd’hui.')+'</p></div>';
+  else ap='<div class="eq-amp-ap vide"><p class="eq-cfg-n">'+(A.e==='attente'?eqIco('sablier')+'Les données du jour arrivent : le seuil de chaque type de compte s’affichera ici.':eqIco('info')+'Pas de données de marché pour l’instant : tu verras le seuil du jour dans l’équation.')+'</p></div>';
+  return h+ap;
+}
+// 3. Les heures (heure de Paris) : l'ouverture du marché et ses 120 premières minutes, toute la séance, la session européenne, ou les tiennes.
+function eqCfgE_heures(P){
+  var M=eqMarche(P.marche),k=eqAuj(),h=eqHeuresNet(P.heures);
+  var cartes=['ouverture','seance','europe','perso'].map(function(t){
+    var w=eqHeuresFen(t==='perso'?(h.type==='perso'?h:{type:'perso'}):{type:t},M,k),on=h.type===t;
+    var desc=t==='ouverture'?'L’ouverture et les deux heures qui suivent.':t==='seance'?'De l’ouverture à la clôture de New York.':t==='europe'?'Francfort et Londres, jusqu’à l’ouverture.':'Ta propre fenêtre, de … à …';
+    return eqCfgCarte({k:'heures',v:t,on:on,reco:t==='ouverture',ico:eqIco(t==='perso'?'crayon':t==='europe'?'globe':t==='seance'?'calendrier':'horloge'),
+      titre:eqE(w.nom),desc:'<span class="eq-cc-h">'+(t==='perso'&&!on?'—':eqE(w.t))+'</span>'+eqE(desc)});
+  }).join('');
+  var w=eqHeuresFen(h,M,k),perso=h.type==='perso'?'<div class="eq-hp-perso"><span>De</span><input type="time" data-f="h-de" value="'+eqE(h.de)+'" onchange="eqCfgHeure(\'de\',this.value)" aria-label="Début (heure de Paris)"/><span>à</span><input type="time" data-f="h-a" value="'+eqE(h.a)+'" onchange="eqCfgHeure(\'a\',this.value)" aria-label="Fin (heure de Paris)"/></div>':'';
+  var x=function(m){return (((m%1440)+1440)%1440/1440*100).toFixed(2)},ouv=eqNyVersParis(k,M.ouv),clo=eqNyVersParis(k,M.clo),fa=w.a>w.de?w.a:1440,pa=Math.min(fa,w.de+120);
+  var frise='<div class="eq-cfg-frise" role="img" aria-label="'+eqE('Ta fenêtre '+w.t+', ton prime time par défaut '+eqHm(w.de)+' → '+eqHm(pa)+', heure de Paris')+'"><div class="eq-frise">'
+      +'<i class="s-as" style="left:0;width:'+x(540)+'%"></i><i class="s-eu" style="left:'+x(540)+'%;width:'+Math.max(0,x(ouv)-x(540)).toFixed(2)+'%"></i><i class="s-us" style="left:'+x(ouv)+'%;width:'+Math.max(0,x(clo)-x(ouv)).toFixed(2)+'%"></i>'
+      +'<u style="left:'+x(w.de)+'%;width:'+Math.max(.6,x(fa)-x(w.de)).toFixed(2)+'%"></u><s style="left:'+x(w.de)+'%;width:'+Math.max(.6,x(pa)-x(w.de)).toFixed(2)+'%"></s></div>'
+    +'<div class="eq-frise-e">'+[0,540,ouv,clo].map(function(m){return '<span style="left:'+x(m)+'%">'+eqHm(m)+'</span>'}).join('')+'</div>'
+    +'<p class="eq-cfg-leg"><span><i class="f"></i>Ta fenêtre '+eqE(w.t)+'</span><span><i class="p"></i>Prime time par défaut '+eqHm(w.de)+' → '+eqHm(pa)+'</span></p></div>';
+  var A=(getUserData()||{}).accounts||{},act=eqActifs(),avec=act.filter(function(n){var F=typeof riskData==='function'?riskData().comptes:null;return F&&F[n]&&Array.isArray(F[n].horaires)&&F[n].horaires.length});
+  return eqCfgRadios(cartes,'Tes heures','g2 heures')+perso+frise
+    +(avec.length?'<p class="eq-cfg-n">'+eqIco('info')+eqE(avec.length===act.length?'Tes '+eqPlur(act.length,'compte')+' actifs ont leurs horaires dans ta Discipline : ils les gardent.':eqPlur(avec.length,'compte')+' sur '+act.length+' ont leurs horaires dans ta Discipline : '+(avec.length>1?'ils les gardent':'il les garde')+'.')+'</p>':'');
+}
+// 4. L'arbre : la branche de chaque type de compte, et l'image de la séquence qui se répète.
+function eqCfgE_arbre(P){
+  var a=eqArbreNet(P.arbre);
+  var lignes=EQ_TYPES.map(function(t){
+    return '<div class="eq-arb-l"><div class="eq-arb-n"><span class="eq-ph '+t+'">'+EQ_PH[t]+'</span><small>'+(a[t]===EQ_ARBRE_DEF[t]?'Conseillé':'Conseillé : T'+EQ_ARBRE_DEF[t])+'</small></div>'
+      +'<div class="eq-arb-p" role="radiogroup" aria-label="'+eqE('Branche des comptes '+EQ_PH_MIN[t])+'">'+[1,2,3,4].map(function(n){var on=a[t]===n;
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+(n===EQ_ARBRE_DEF[t]?' reco':'')+'" data-k="arbre-'+t+'" data-v="'+n+'" data-f="arb-'+t+'-'+n+'" onclick="eqCfgChoisir(this.dataset.k,this.dataset.v)"'
+          +' aria-label="'+eqE('T'+n+' : après la '+(n===1?'1re':n+'e')+' séquence')+'">T'+n+'</button>'}).join('')+'</div></div>'}).join('');
+  return '<div class="eq-arb">'+eqArbreHTML(a,{anim:!!(EQ.cfg&&EQ.cfg.anim)})+'</div><div class="eq-arb-ls">'+lignes+'</div>'
+    +'<p class="eq-cfg-n">'+eqIco('info')+'Chaque matin, le conseil part de ton arbre et entre plus tard si la journée l’exige : un cran sous 50 % de drawdown restant (deux sous 25 %), un cran pour protéger un acquis (challenge à 80 % de l’objectif, palier de payout), un cran un jour de prudence ou de volatilité extrême.</p>';
+}
+// 5. Les annonces.
+function eqCfgE_annonces(P){
+  var ic={coupe:'pause',reduis:'pile',trade:'eclair'};
+  return eqCfgRadios(['coupe','reduis','trade'].map(function(k){var A=EQ_ANN[k];
+    return eqCfgCarte({k:'annonces',v:k,on:P.annonces===k,reco:k==='reduis',ico:eqIco(ic[k]),titre:eqE(A.nom),desc:eqE(A.dit)})}).join(''),'Les annonces','g3 ann');
+}
+var EQ_CFG_DIT={
+  marche:'C’est le marché que l’équation lit partout : l’amplitude, le retracement, la volatilité, la tendance et où on se situe.',
+  amplitude:'Chaque matin, l’équation calcule le seuil de chaque compte (la semaine passée, l’ATR, la volatilité, le type de compte) : il ne descend jamais sous ce minimum.',
+  heures:'Heure de Paris. La fenêtre de l’heure pour tout compte qui n’a pas ses horaires dans ta Discipline ; ses 120 premières minutes font ton prime time quand tes carnets manquent de trades.',
+  arbre:'Tn : tu entres en contrarien après la n-ième séquence amplitude → dynamique → matelas. Plus le compte est sûr, plus il entre tard.',
+  annonces:'Les jours de CPI, de NFP ou de Fed : combien de temps l’annonce pèse dans l’équation, et ce que l’avis te rappelle.'
+};
+// Le récapitulatif : une ligne par réponse, « Modifier », et ce que chaque réponse règle.
+function eqCfgRecap(P){
+  var M=eqMarche(P.marche),w=eqHeuresFen(P.heures,M,eqAuj()),A=EQ_ANN[P.annonces]||EQ_ANN.reduis,adm=eqAdmin();
+  var lignes=[
+    [eqCfgMarcheTxt(P),'Lu partout ; volatilité : '+M.vol[0]+(M.vol[1]?' (sinon '+M.vol[1]+')':'')+'.'],
+    [eqCfgAmpTxt(P),'Le seuil de chaque compte ne descend jamais en dessous ; '+eqUsdDe(P.ampMin,M)+'.'],
+    [eqCfgHeuresTxt(P),'Pour les comptes sans horaires dans ta Discipline ; prime time par défaut '+eqHm(w.de)+' → '+eqHm(Math.min(w.a>w.de?w.a:1440,w.de+120))+'.'],
+    [eqCfgArbreTxt(P),'Le conseil du jour part de là, et entre plus tard quand la journée l’exige.'],
+    [eqCfgAnnTxt(P),'Une annonce forte pèse '+A.news+' min après sa sortie'+(P.annonces==='trade'?' ; ton jour ne perd pas de cran pour elle':'')+'.']
+  ];
+  var sur=adm&&(getUserData()||{}).eqStrat;
+  return '<ul class="eq-rec">'+EQ_CFG.map(function(E,i){var F=eqFam(E.fam==='marche'?'amplitude':E.fam==='moment'?'jour':'clipsize');
+    return '<li style="--eq-c:'+F.c+'"><span class="eq-rec-i">'+eqIco(E.ico)+'</span><div><em>'+eqE(E.nom)+'</em><b>'+eqE(lignes[i][0])+'</b><small>'+eqE(lignes[i][1])+'</small></div>'
+      +'<button type="button" class="eq-pil" data-f="rec-'+E.id+'" onclick="eqCfgModifier('+i+')" aria-label="'+eqE('Modifier : '+E.nom)+'">'+eqIco('crayon')+'<span>Modifier</span></button></li>'}).join('')+'</ul>'
+    +(adm?'<div class="eq-rec-x"><div><b>'+eqIco('reglage')+'Réglages experts</b><small>Les seuils un par un, tels que ta stratégie les règle'+(sur&&Object.keys(sur).filter(function(k){return k!=='_marche'}).length?' — des surcharges sont posées':'')+'. Réservé aux admins.</small></div>'
+      +'<button type="button" class="eq-pil eq-rec-xb" data-f="rec-experts" onclick="eqExpertsOuvrir()">'+eqIco('reglage')+'<span>Réglages experts</span></button></div>':'');
+}
+function eqCfgHTML(){
+  var c=EQ.cfg;if(!c)return '';
+  var P=c.P,e=c.etape,rec=e>=EQ_CFG_RECAP,E=rec?null:EQ_CFG[e],F=E?eqFam(E.fam==='marche'?'amplitude':E.fam==='moment'?'jour':'clipsize'):null,anim=c.anim&&!eqCalme();
+  c.anim=false;
+  var prog='<ol class="eq-cfg-prog" aria-label="Les questions">'+EQ_CFG.map(function(x,i){var Fx=eqFam(x.fam==='marche'?'amplitude':x.fam==='moment'?'jour':'clipsize');
+      return '<li class="'+(i<e?'fait':i===e?'cours':'')+'" style="--eq-c:'+Fx.c+'"><span>'+(i<e||rec?eqIco('ok'):'')+eqE(x.nom)+'</span><i></i></li>'}).join('')
+    +'<li class="'+(rec?'cours':'')+' rec"><span>Récapitulatif</span><i></i></li></ol>';
+  var corps=rec?eqCfgRecap(P):({marche:eqCfgE_marche,amplitude:eqCfgE_amplitude,heures:eqCfgE_heures,arbre:eqCfgE_arbre,annonces:eqCfgE_annonces})[E.id](P);
+  var sur=rec?(c.prem?'Avant ta première équation':'Ta stratégie'):'Question '+(e+1)+' sur '+EQ_CFG.length+' · '+E.nom;
+  var titre=rec?(c.prem?'Ta stratégie, en cinq réponses':'Ta stratégie'):E.q;
+  var dit=rec?'L’équation en tire ses seuils, en coulisse. Tu peux changer chaque réponse quand tu veux.':EQ_CFG_DIT[E.id];
+  var mod=!rec&&c.mod!=null,avant=mod?'Annuler':rec?(c.suite?'Retour':''):e>0?'Retour':'';
+  var go=rec?'Enregistrer ma stratégie':mod||!c.suite?'Valider':e===EQ_CFG.length-1?'Voir le récapitulatif':'Continuer';
+  return '<div class="eq-cfg'+(anim?' entre':'')+'" id="eq-cfg" role="dialog" aria-modal="true" aria-labelledby="eq-cfg-h">'
+    +'<header class="eq-cfg-top"><div class="eq-marque"><span class="eq-logo">'+eqIco('reglage')+'</span><div><b>Ta stratégie</b><small>'+(c.prem?'Cinq questions, en langage de trader':'Tes réponses règlent l’équation')+'</small></div></div>'
+      +prog
+      +'<div class="eq-cfg-act">'+(c.prem||(c.suite&&eqProfil()&&eqProfil().passe)?'<button type="button" class="eq-pil eq-cfg-passer" data-f="cfg-passer" onclick="eqCfgPasser()" data-tip="Garder la stratégie conseillée, à régler quand tu veux">Passer</button>':'')
+        +'<button type="button" class="eq-rond eq-cfg-x" data-f="cfg-x" onclick="eqCfgFermer()" aria-label="'+(c.prem?'Fermer l’équation (Échap au premier écran)':'Revenir à l’équation')+'">'+eqIco('x')+'</button></div></header>'
+    +'<div class="eq-cfg-main"><section class="eq-cfg-sc'+(rec?' rec':'')+'"'+(F?' style="--eq-c:'+F.c+'"':'')+'>'
+      +'<p class="eq-cfg-sur">'+(E?'<span class="eq-cfg-si">'+eqIco(E.ico)+'</span>':'<span class="eq-cfg-si">'+eqIco('reglage')+'</span>')+eqE(sur)+'</p>'
+      +'<h2 id="eq-cfg-h" tabindex="-1" data-f="cfg-h">'+eqE(titre).replace(/(\S+-\S+)/g,'<span class="eq-nw">$1</span>')+'</h2><p class="eq-cfg-dit">'+eqE(dit)+'</p>'
+      +'<div class="eq-cfg-corps">'+corps+'</div></section></div>'
+    +'<footer class="eq-cfg-pied"><div>'+(avant?'<button type="button" class="eq-pil" data-f="cfg-retour" onclick="eqCfgRetour()">'+eqIco('retourG')+avant+'</button>':'')+'</div>'
+      +'<span class="eq-cfg-k"><span><kbd>Entrée</kbd>'+(rec?'enregistrer':mod?'valider':'continuer')+'</span><span><kbd>Échap</kbd>'+(mod?'annuler':e===0&&c.prem?'fermer':'revenir')+'</span></span>'
+      +'<div class="eq-cfg-pd">'+(rec&&!c.prem&&!c.suite?'<button type="button" class="eq-pil" data-f="cfg-fermer" onclick="eqCfgFermer()">Fermer</button>':'')
+        +'<button type="button" class="eq-pil or eq-cfg-go" data-f="cfg-go" onclick="eqCfgSuivant()">'+(rec?eqIco('ok')+'<span>'+go+'</span>':'<span>'+go+'</span>'+eqIco('fleche'))+'</button></div></footer>'
+  +'</div>';
+}
+
+/* ══════════ « Réglages experts » : les seuils un par un (les deux admins) ══════════
+   Les valeurs effectives (celles que ta stratégie règle, puis les surcharges) ; une surcharge s'écrit dans
+   data.eqStrat (avec _marche : une surcharge en points absolus ou à l'échelle d'un indice de volatilité ne vaut que
+   pour ce marché) ; revenir à la valeur de ta stratégie l'efface ; « Rétablir » les efface toutes. */
 function eqStratHTML(){
-  var S=eqStrat(),D=eqStratDefaut(),mod=EQ_STRAT_DEF.filter(function(x){return S[x.k]!==D[x.k]}).length;
-  var fmt=function(x,v){return eqNum(v,x.pas<.05?2:x.pas<1?(x.pas*10%1?2:1):0)};
-  return '<div class="eq-st" role="dialog" aria-modal="true" aria-label="Ta stratégie"><div class="eq-st-fond" onclick="eqStratFermer()"></div>'
-    +'<aside class="eq-st-p"><header class="eq-st-h"><div><b>'+eqIco('reglage')+'Ta stratégie</b><small>Les seuils de l’équation, chacun expliqué. '+(mod?eqPlur(mod,'réglage modifié','réglages modifiés')+'.':'Valeurs conseillées.')+'</small></div>'
+  var d=getUserData()||{},P=eqProfilEff(d),M=eqMarche(P.marche),S=eqStrat(),B=S.prof||S;
+  var vis=EQ_STRAT_DEF.filter(function(x){return !x.si||x.si(M)}),mod=vis.filter(function(x){return S[x.k]!==B[x.k]}).length;
+  var dec=function(p){return (String(Number(p.toFixed(6))).split('.')[1]||'').length};
+  var fmt=function(x,v){var b=eqDefM(x,M),m=b.mult||1;return eqNum(Number((v*m).toFixed(6)),dec(b.pas*m))};
+  var un=function(x){var b=eqDefM(x,M);return b.u||''};
+  return '<div class="eq-st" role="dialog" aria-modal="true" aria-label="Réglages experts"><div class="eq-st-fond" onclick="eqStratFermer()"></div>'
+    +'<aside class="eq-st-p"><header class="eq-st-h"><div><b>'+eqIco('reglage')+'Réglages experts</b><small>Les seuils de l’équation, tels que ta stratégie les règle ('+eqE(M.nom)+'). '+(mod?eqPlur(mod,'surcharge','surcharges')+'.':'Aucune surcharge.')+'</small></div>'
       +'<button type="button" class="eq-rond eq-st-x" onclick="eqStratFermer()" aria-label="Fermer (Échap)">'+eqIco('x')+'</button></header>'
     +'<div class="eq-st-c">'+EQ_STRAT_G.map(function(g,gi){
-      var L=EQ_STRAT_DEF.filter(function(x){return x.g===g[0]}),F=EQ_FAM_DE[g[0]]||null,Fp=gi?EQ_FAM_DE[EQ_STRAT_G[gi-1][0]]||null:null;
+      var L=vis.filter(function(x){return x.g===g[0]}),F=EQ_FAM_DE[g[0]]||null,Fp=gi?EQ_FAM_DE[EQ_STRAT_G[gi-1][0]]||null:null;
+      if(!L.length)return '';
       // Un repère de famille au premier groupe de chacune (le marché, le moment, tes comptes).
       return (F&&F!==Fp?'<p class="eq-st-fam" style="--eq-c:'+F.c+'">'+eqIco(F.i)+eqE(F.nom)+'</p>':'')
-        +'<section class="eq-st-g'+(F?' fam':'')+'"'+(F?' style="--eq-c:'+F.c+'"':'')+'><h3>'+eqIco(g[2])+eqE(g[1])+'</h3>'+L.map(function(x){var v=S[x.k],m=v!==D[x.k];
-        return '<div class="eq-st-r'+(m?' mod':'')+'"><div class="eq-st-t"><b>'+eqE(x.l)+'</b><span>'+eqE(x.d)+(m?' <em>Conseillé : '+fmt(x,D[x.k])+(x.u?' '+eqE(x.u):'')+'</em>':'')+'</span></div>'
+        +'<section class="eq-st-g'+(F?' fam':'')+'"'+(F?' style="--eq-c:'+F.c+'"':'')+'><h3>'+eqIco(g[2])+eqE(g[1])+'</h3>'+L.map(function(x){var v=S[x.k],m=v!==B[x.k],lab=eqDefLab(x,M);
+        return '<div class="eq-st-r'+(m?' mod':'')+'"><div class="eq-st-t"><b>'+eqE(lab)+'</b><span>'+eqE(x.d)+(m?' <em>Ta stratégie : '+fmt(x,B[x.k])+(un(x)?' '+eqE(un(x)):'')+'</em>':'')+'</span></div>'
           +'<div class="eq-st-v"><button type="button" data-k="'+x.k+'" onclick="eqStratPas(this.dataset.k,-1)" aria-label="Moins">'+eqIco('moins')+'</button>'
-          +'<input type="text" inputmode="decimal" data-f="st-'+x.k+'" data-k="'+x.k+'" value="'+eqE(String(v).replace('.',','))+'" onchange="eqStratVal(this.dataset.k,this.value)" aria-label="'+eqE(x.l)+'"/>'
-          +'<button type="button" data-k="'+x.k+'" onclick="eqStratPas(this.dataset.k,1)" aria-label="Plus">'+eqIco('plus')+'</button>'+(x.u?'<span>'+eqE(x.u)+'</span>':'')+'</div></div>'}).join('')+'</section>'}).join('')+'</div>'
-    +'<footer class="eq-st-f"><button type="button" class="eq-pil" onclick="eqStratRetablir()"'+(mod?'':' disabled')+'>'+eqIco('retablir')+'Rétablir les valeurs conseillées</button>'
+          +'<input type="text" inputmode="decimal" data-f="st-'+x.k+'" data-k="'+x.k+'" value="'+eqE(fmt(x,v).replace(/\s/g,''))+'" onchange="eqStratVal(this.dataset.k,this.value)" aria-label="'+eqE(lab)+'"/>'
+          +'<button type="button" data-k="'+x.k+'" onclick="eqStratPas(this.dataset.k,1)" aria-label="Plus">'+eqIco('plus')+'</button>'+(un(x)?'<span>'+eqE(un(x))+'</span>':'')+'</div></div>'}).join('')+'</section>'}).join('')+'</div>'
+    +'<footer class="eq-st-f"><button type="button" class="eq-pil" onclick="eqStratRetablir()"'+(mod?'':' disabled')+'>'+eqIco('retablir')+'Rétablir ta stratégie</button>'
       +'<button type="button" class="eq-pil or" onclick="eqStratFermer()">'+eqIco('ok')+'Terminé</button></footer></aside></div>';
 }
-function eqStratOuvrir(){EQ.strat=true;EQ.mode='tab';eqRendre();setTimeout(function(){var b=document.querySelector('#eq .eq-st-x');if(b)try{b.focus({preventScroll:true})}catch(_){}},30)}
-function eqStratFermer(){EQ.strat=false;eqRendre();var b=document.querySelector('#eq .eq-strat-b');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+function eqExpertsOuvrir(){if(!eqAdmin())return;EQ.strat=true;eqRendre();setTimeout(function(){var b=document.querySelector('#eq .eq-st-x');if(b)try{b.focus({preventScroll:true})}catch(_){}},30)}
+function eqStratFermer(){EQ.strat=false;eqRendre();var b=document.querySelector('#eq .eq-rec-xb')||document.querySelector('#eq .eq-strat-b');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+// Une surcharge (valeur dans l'unité affichée : ticks pour le pétrole) ; la valeur de ta stratégie efface la surcharge.
 function eqStratSet(k,v){
+  if(!eqAdmin())return;
   var x=EQ_STRAT_DEF.find(function(y){return y.k===k});if(!x||!isFinite(v))return;
-  v=Math.max(x.min,Math.min(x.max,Math.round(v*1000)/1000));
-  var d=eqData();if(!d.eqStrat||typeof d.eqStrat!=='object')d.eqStrat={};
-  if(v===x.v)delete d.eqStrat[k];else d.eqStrat[k]=v;
+  var d=eqData(),M=eqMarche(eqProfilEff(d).marche),b=eqDefM(x,M),B=(eqStrat().prof||{})[k];
+  v=eqBorne(Math.round(v*1e6)/1e6,b.min,b.max);if(x.abs)v=eqArr(v,M.tick);
+  if(!d.eqStrat||typeof d.eqStrat!=='object')d.eqStrat={};
+  var s=d.eqStrat;
+  // Des surcharges posées pour un autre marché : celles en points absolus ou de volatilité n'ont plus de sens ici.
+  if((s._marche||'NQ')!==M.id){EQ_STRAT_DEF.forEach(function(y){if(y.abs||y.vol)delete s[y.k]});delete s.vxnExt;delete s.vxnEnd}
+  s._marche=M.id;
+  if(B!=null&&Math.abs(v-B)<1e-9)delete s[k];else s[k]=v;
+  if(!Object.keys(s).filter(function(q){return q!=='_marche'}).length)delete d.eqStrat;
   saveUserData(d);
   eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();
 }
-function eqStratVal(k,v){var x=parseFloat(String(v||'').replace(',','.'));if(isFinite(x))eqStratSet(k,x);else eqRendre()}
-function eqStratPas(k,dir){var x=EQ_STRAT_DEF.find(function(y){return y.k===k});if(!x)return;eqStratSet(k,eqStrat()[k]+dir*x.pas)}
+function eqStratVal(k,v){var x=EQ_STRAT_DEF.find(function(y){return y.k===k}),M=eqMarche(eqProfilEff().marche),m=x?eqDefM(x,M).mult||1:1,n=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));if(isFinite(n))eqStratSet(k,n/m);else eqRendre()}
+function eqStratPas(k,dir){var x=EQ_STRAT_DEF.find(function(y){return y.k===k});if(!x)return;var M=eqMarche(eqProfilEff().marche);eqStratSet(k,eqStrat()[k]+dir*eqDefM(x,M).pas)}
 async function eqStratRetablir(){
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Rétablir les valeurs conseillées ?',texte:'Tous les seuils de ta stratégie reviennent à leur valeur de départ.',ok:'Rétablir'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Revenir à ta stratégie ?',texte:'Toutes les surcharges s’effacent : les seuils reviennent à ceux que tes réponses règlent.',ok:'Rétablir'}):true;
   if(!ok)return;
   var d=eqData();delete d.eqStrat;saveUserData(d);
-  eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();eqToast('Valeurs conseillées rétablies');
+  eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();eqToast('Seuils de ta stratégie rétablis');
 }
 
 /* ══════════ Les gestes ══════════ */
@@ -2187,13 +2789,19 @@ function eqCptSet(id,nom,o){
   var n=f.n[id];if(n&&!n.man){delete n.niv;delete n.val}
   eqToucher();EQ.flash=id;eqRendre();
 }
-function eqCptRetour(id,nom){var c=EQ.f.cpt&&EQ.f.cpt[nom];if(c&&c[id]){delete c[id].man;delete c[id].val;delete c[id].niv}var n=EQ.f.n[id];if(n&&!n.man){delete n.niv;delete n.val}eqToucher();eqRendre()}
-function eqAmpVal(nom,v){var x=parseFloat(String(v||'').replace(',','.'));if(!isFinite(x)||x<=0){eqCptRetour('amplitude',nom);return}eqCptSet('amplitude',nom,{val:Math.round(x*4)/4})}
-function eqAmpPas(nom,d){var r=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],x=eqCptVal('amplitude',nom),v=x&&x.man?x.val:r?r.seuil:0;if(!(v>0)&&d<0)return;eqCptSet('amplitude',nom,{val:Math.max(5,Math.round(((v||0)+d)/5)*5)})}
+function eqCptRetour(id,nom){var c=EQ.f.cpt&&EQ.f.cpt[nom];if(c&&c[id]){delete c[id].man;delete c[id].val;delete c[id].niv;delete c[id].t}var n=EQ.f.n[id];if(n&&!n.man){delete n.niv;delete n.val}eqToucher();eqRendre()}
+// Le seuil d'un compte : tapé dans l'unité du marché (ticks pour le pétrole), gardé en unités de prix, au tick près.
+function eqAmpPasDe(mk){return (mk||eqMk()).pas}
+function eqAmpVal(nom,v){var mk=(EQ.ctx&&EQ.ctx.mk)||eqMk(),x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(x)||x<=0){eqCptRetour('amplitude',nom);return}eqCptSet('amplitude',nom,{val:eqArr(Math.max(mk.tick,x/mk.mult),mk.tick)})}
+function eqAmpPas(nom,dir){
+  var mk=(EQ.ctx&&EQ.ctx.mk)||eqMk(),p=eqAmpPasDe(mk),r=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],x=eqCptVal('amplitude',nom),v=x&&x.man?x.val:r?r.seuil:0;
+  if(!(v>0)&&dir<0)return;
+  eqCptSet('amplitude',nom,{val:Math.max(p,eqArr(Math.round(((v||0)+dir*p)/p)*p,mk.tick))});
+}
 function eqClipVal(nom,v){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqCptRetour('clipsize',nom);return}eqCptSet('clipsize',nom,{val:Math.min(999,x)})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
-function eqBranche(nom,j){var x=eqCptVal('branche',nom);if(x&&x.man&&x.niv===j){eqCptRetour('branche',nom);return}eqCptSet('branche',nom,{niv:j})}
-function eqSens(s){EQ.f.sens=s==='achat'||s==='vente'?s:'deux';eqToucher();eqRendre()}
+// La branche d'un compte (T1 à T4) ; un second clic sur la même rend le conseil.
+function eqBranche(nom,t){var x=eqCptVal('branche',nom);if(x&&x.man&&eqBrT(x)===t){eqCptRetour('branche',nom);return}eqCptSet('branche',nom,{t:t,niv:undefined})}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
 function eqPlusComptes(id){EQ.plus[id]=!EQ.plus[id];eqRendre()}
 // « Note » : le champ s'ouvre (une note écrite le garde ouvert), et prend le focus.
@@ -2287,16 +2895,34 @@ function eqToast(t){
 }
 
 /* ══════════ Le clavier ══════════
-   Échap : « Ta stratégie » se ferme, le pas à pas revient au tableau, le tableau se ferme. Pas à
-   pas : 1 2 3 règlent le niveau, ← → (ou Entrée) naviguent. Les raccourcis de l'app attendent. */
+   Échap : les réglages experts se ferment, la stratégie revient d'un écran (au premier écran de la première
+   fois, l'équation se ferme sans rien enregistrer), le pas à pas revient au tableau, le tableau se ferme.
+   Stratégie : Entrée continue (sur une carte : la choisit, puis continue ; dans un champ : le valide, puis
+   continue), les flèches passent d'un choix à l'autre dans un groupe. Pas à pas : 1 2 3 règlent le niveau,
+   ← → (ou Entrée) naviguent. Les raccourcis de l'app attendent. */
 document.addEventListener('keydown',function(e){
   if(!EQ.ouvert)return;
   if(document.querySelector('.jda-ov,.jd-cf-pop.on,.jd-cal,.cpf-dlg.active'))return;
   var t=e.target,ecrit=t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='button'));
   var garde=function(){e.preventDefault();e.stopImmediatePropagation()};
-  if(e.key==='Escape'){garde();if(EQ.strat)eqStratFermer();else if(EQ.hAjout)eqHeureAnnule();else if(EQ.mode==='pas')eqMode('tab');else eqFermer();return}
+  if(e.key==='Escape'){garde();if(EQ.strat)eqStratFermer();else if(EQ.cfg)eqCfgRetour();else if(EQ.hAjout)eqHeureAnnule();else if(EQ.mode==='pas')eqMode('tab');else eqFermer();return}
   if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){garde();return}
   if(EQ.strat){if(!ecrit&&e.key.length===1&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.stopImmediatePropagation();return}
+  if(EQ.cfg){
+    var mod=e.metaKey||e.ctrlKey||e.altKey,carte=t&&t.closest&&t.closest('#eq-cfg .eq-cc'),grp=t&&t.closest&&t.closest('#eq-cfg [role="radiogroup"]');
+    if(e.key==='Enter'&&!e.shiftKey&&!mod){
+      if(carte){garde();if(!carte.classList.contains('on'))eqCfgChoisir(carte.dataset.k,carte.dataset.v);eqCfgSuivant();return}
+      if(ecrit){garde();try{t.blur()}catch(_){}eqCfgSuivant();return}
+      if(t&&t.closest&&t.closest('#eq-cfg button'))return;
+      garde();eqCfgSuivant();return;
+    }
+    if(grp&&!mod&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)&&!ecrit){
+      var R=[].slice.call(grp.querySelectorAll('[role="radio"]')),i=R.indexOf(t.closest('[role="radio"]'));
+      if(i>=0&&R.length){garde();var j=(i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+R.length)%R.length,nx=R[j];try{nx.focus({preventScroll:true})}catch(_){}nx.click();return}
+    }
+    if(!ecrit&&e.key.length===1&&e.key!==' '&&!mod)e.stopImmediatePropagation();
+    return;
+  }
   if(EQ.mode==='pas'){
     var i=EQ.pas,pid=EQ_ORDRE[i],lock=pid&&eqEtat(pid).lock;
     if(ecrit){

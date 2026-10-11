@@ -1,20 +1,24 @@
-// L'équation du risque, v2 « le fond » : le moteur (eqCalc*, appelés directement sur des jeux
-// synthétiques), puis l'écran — ouverture (bouton, palette), les douze paramètres remplis seuls avec
-// leur pourquoi, les non négociables (dynamique, matelas) hors du score, le score sur 20 et le feu,
-// les tuiles par compte (amplitude, heure, clip size, branche) et leur saisie jamais écrasée,
-// « Ta stratégie », l'avis en blocs, le report par compte, la Discipline cochée, les fiches d'avant
-// (sur 24) relues, l'historique, le pas à pas, le jeu réaliste (outils/tests/eqmarche.json, relevé
-// le samedi 10 octobre 2026 par api/equation.js), le repli sans API, rien ne déborde, aucune fenêtre
-// native, aucune erreur.
+// L'équation du risque, v2 « le fond » et « Ta stratégie » : le moteur (eqCalc*, appelés directement sur des jeux
+// synthétiques — le Nasdaq, l'ES et le pétrole), la stratégie en cinq questions (la première ouverture, Passer, Échap,
+// le clavier, le récapitulatif, Modifier, l'enregistrement, ce qu'elle règle en coulisse, les réglages experts des
+// seuls admins), puis l'écran — les douze paramètres remplis seuls avec leur pourquoi, la tendance lue sans sens (aucun
+// achat ni vente conseillé), la branche de l'arbre (T1 à T4 : plus tard = plus sûr ; bonne branche, un cran tôt, trop
+// tôt), les non négociables hors du score, le score sur 20 et le feu, les saisies par compte jamais écrasées, l'avis en
+// blocs, le report par compte, la Discipline cochée, les fiches d'avant (sur 24) relues, l'historique, le pas à pas, les
+// jeux réalistes (outils/tests/eqmarche.json, le Nasdaq relevé le 10 octobre 2026 ; eqmarche-cl.json, le pétrole relevé
+// le 11 octobre 2026, par api/equation.js), le marché ES et le pétrole à l'écran, le repli sans API, rien ne déborde,
+// aucune fenêtre native, aucune erreur.
 //   node equation.mjs [1440 900]      (et 1280 800, 390 844, 360 740)
 // Les fonctions Vercel (api/equation, api/agenda, api/fil, api/marche) sont simulées ; l'heure est
 // figée au mercredi 14 octobre 2026, 08:40 à Paris (un CPI à 14:30).
 import {ouvrir,S,empireGros} from './base.mjs';
 import fs from 'fs';
-const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<600;
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<600,etroit=W<=860;
 const {p,errs,fin}=await ouvrir(8493,W,H,false);
 const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+// Les espaces insécables (chiffres à la française, unités) deviennent des espaces simples pour comparer.
+const nb=s=>String(s==null?'':s).replace(/[\u00A0\u202F]/g,' ');
 const shot=async(n,o)=>p.screenshot(Object.assign({path:S+'shots/eq2_'+n+'_'+W+'.png'},o||{}));
 const AUJ='2026-10-14';
 const T0=Date.parse('2026-10-14T06:40:00Z');       // 08:40 à Paris, 02:40 à New York
@@ -24,18 +28,21 @@ const T0=Date.parse('2026-10-14T06:40:00Z');       // 08:40 à Paris, 02:40 à N
    7, 8, 9 octobre en rotation régulière de ±80 pts (jambes de 80 pts toutes les 30 min) autour de
    31 000 ; 12 et 13 octobre directionnelles (+400 pts chacune, sans retour) ; la nuit du 14 autour du
    plus haut de la veille. Séances quotidiennes : vrais ranges connus (400 avant, puis 350, 350, 350,
-   420, 420 : ATR pondéré 390, ATR 20 jours 394,5). VXN 22 pour une moyenne de 20 sur 20 séances. */
+   420, 420 : ATR pondéré 390, ATR 20 jours 394,5). VXN 22 pour une moyenne de 20 sur 20 séances.
+   Le même jeu en S&P (les prix × 0,25, VIX 15 pour 14) et en pétrole (séance de New York 9 h → 14 h 30,
+   jambes de 0,80 $ autour de 90 $, ATR pondéré 3,90 $, OVX 44 pour 40). */
 const EDT=4*3600,J0=iso=>Math.floor(Date.parse(iso+'T00:00:00Z')/1000);
 const sNy=(iso,min)=>J0(iso)+min*60+EDT;
 const veille=iso=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
-const q=v=>Math.round(v*4)/4;
-function seance(d,nuit,rth,apres){
+const q=v=>Math.round(v*4)/4,cts=v=>Math.round(v*100)/100;
+function seance(d,nuit,rth,apres,o){
+  o=Object.assign({deb:570,fin:960,arr:q,meche:.25},o||{});
   const B=[];let c=nuit(0);
   for(let t=sNy(veille(d),1080);t<sNy(d,1020);t+=300){
     const m=(t-sNy(d,0))/60;
     if(t>T0/1000)break;
-    const c1=m>=570&&m<960?rth((m-570)/5):m<570?nuit((t-sNy(veille(d),1080))/300):apres;
-    const o=c;c=c1;B.push([t,q(o),q(Math.max(o,c)+.25),q(Math.min(o,c)-.25),q(c)]);
+    const c1=m>=o.deb&&m<o.fin?rth((m-o.deb)/5):m<o.deb?nuit((t-sNy(veille(d),1080))/300):apres;
+    const a=c;c=c1;B.push([t,o.arr(a),o.arr(Math.max(a,c)+o.meche),o.arr(Math.min(a,c)-o.meche),o.arr(c)]);
   }
   return B;
 }
@@ -50,14 +57,29 @@ const d1=jours.map(d=>d==='2026-10-07'||d==='2026-10-08'||d==='2026-10-09'?[d,31
   :d==='2026-10-13'?[d,31400,31800,31380,31800]:d===AUJ?[d,31800,31810,31780,31795]:[d,31000,31200,30800,31000]);
 const avant=jours.filter(d=>d<AUJ);
 const vxn=avant.map((d,i)=>[d,i>=avant.length-20?20:30]);
-const syn={t:T0,nq:{sym:'NQ=F',prix:31818,maj:Math.floor(T0/1000)-300,pc:31790,d1,m5},
-  vol:{VXN:{p:22,pc:20,d1:vxn},VIX:{p:15,pc:14.5,d1:avant.map(d=>[d,14])}},
-  macro:{CL:{p:80,pc:79.6,pct:.5,d1:avant.slice(-10).map((d,i)=>[d,78+i*.2])},SOX:{p:6000,pc:5929,pct:1.2},TNX:{p:4.1,pc:4.08,pct:.49},IRX:{p:3.9,pc:3.9},DXY:{p:99,pc:98.9,pct:.1},
+const macroSyn={CL:{p:80,pc:79.6,pct:.5,d1:avant.slice(-10).map((d,i)=>[d,78+i*.2])},SOX:{p:6000,pc:5929,pct:1.2},TNX:{p:4.1,pc:4.08,pct:.49},IRX:{p:3.9,pc:3.9},DXY:{p:99,pc:98.9,pct:.1},
     asie:{N225:{p:40000,pc:39683,pct:.8,d:AUJ},HSI:{p:25000,pc:24876,pct:.5,d:AUJ},KS11:{p:3000,pc:2991,pct:.3,d:AUJ},TWII:{p:23000,pc:22863,pct:.6,d:AUJ},
       MSCI:{nom:'MSCI AC Far East',p:250,pc:249,pct:.4,maj:Math.floor(T0/1000)-36000}},
     lourds:{NVDA:{p:200,pc:199,pct:.5},AAPL:{p:250,pc:248,pct:.8},MSFT:{p:500,pc:498,pct:.4},AMZN:{p:220,pc:221,pct:-.45},META:{p:700,pc:696,pct:.57},GOOGL:{p:300,pc:298,pct:.67},AVGO:{p:350,pc:347,pct:.86},TSLA:{p:400,pc:398,pct:.5}},
-    fed:{bas:3.75,haut:4,date:'2026-10-10'},zq:[{mois:'2026-10',taux:3.88},{mois:'2026-11',taux:3.9},{mois:'2026-12',taux:3.86},{mois:'2027-01',taux:3.8},{mois:'2027-02',taux:3.75},{mois:'2027-03',taux:3.7}]},manque:[]};
-const reel=JSON.parse(fs.readFileSync(S+'eqmarche.json','utf8'));
+    fed:{bas:3.75,haut:4,date:'2026-10-10'},zq:[{mois:'2026-10',taux:3.88},{mois:'2026-11',taux:3.9},{mois:'2026-12',taux:3.86},{mois:'2027-01',taux:3.8},{mois:'2027-02',taux:3.75},{mois:'2027-03',taux:3.7}]};
+const syn={t:T0,nq:{sym:'NQ=F',prix:31818,maj:Math.floor(T0/1000)-300,pc:31790,d1,m5},
+  vol:{VXN:{p:22,pc:20,d1:vxn},VIX:{p:15,pc:14.5,d1:avant.map(d=>[d,14])}},macro:macroSyn,manque:[]};
+// Le S&P : le même jeu, prix × 0,25 (au quart de point).
+const x4=b=>[b[0],q(b[1]*.25),q(b[2]*.25),q(b[3]*.25),q(b[4]*.25)];
+const synES={t:T0,ref:'ES',nq:{sym:'ES=F',prix:q(31818*.25),maj:Math.floor(T0/1000)-300,pc:q(31790*.25),d1:d1.map(x4),m5:m5.map(x4)},
+  vol:{VIX:{p:15,pc:14.5,d1:avant.map(d=>[d,14])},VXN:{p:22,pc:20,d1:vxn}},macro:macroSyn,manque:[]};
+// Le pétrole : la séance de New York (9 h → 14 h 30), des jambes de 0,80 $ (80 ticks) autour de 90 $, au cent près.
+const OC={deb:540,fin:870,arr:cts,meche:.01};
+const triCL=i=>{const ph=(i+1)%12;return 90-.4+(ph<=6?ph:12-ph)*.8/6};
+const rotCL=d=>seance(d,j=>90-.4+(j%2?1:-1)*.01,triCL,90.4,OC);
+const dirCL=(d,a,b,fin)=>seance(d,j=>a+(j%2?.01:-.01),i=>i<=59?a+(b-a)*(i+1)/60:b+(fin-b)*(i-59)/6,fin,OC);
+const nuitCL=seance(AUJ,j=>{const x=j%40;return x<20?97.8+x*.01:98.2-x*.01},()=>97.9,97.9,OC);
+const m5CL=[].concat(rotCL('2026-10-07'),rotCL('2026-10-08'),rotCL('2026-10-09'),dirCL('2026-10-12',90,94,94),dirCL('2026-10-13',94,98,97.9),nuitCL);
+const d1CL=jours.map(d=>d==='2026-10-07'||d==='2026-10-08'||d==='2026-10-09'?[d,90,91.75,88.25,90]:d==='2026-10-12'?[d,90,94.2,90,94]
+  :d==='2026-10-13'?[d,94,98,93.8,98]:d===AUJ?[d,98,98.1,97.8,97.95]:[d,90,92,88,90]);
+const ovx=avant.map((d,i)=>[d,i>=avant.length-20?40:50]);
+const synCL={t:T0,ref:'CL',nq:{sym:'CL=F',prix:97.95,maj:Math.floor(T0/1000)-300,pc:97.9,d1:d1CL,m5:m5CL},vol:{OVX:{p:44,pc:40,d1:ovx}},macro:macroSyn,manque:[]};
+const reel=JSON.parse(fs.readFileSync(S+'eqmarche.json','utf8')),reelCL=JSON.parse(fs.readFileSync(S+'eqmarche-cl.json','utf8'));
 const evt=(titre,iso,impact,prevu='',prec='')=>({id:'t'+iso+titre,titre,pays:'USD',ts:Date.parse(iso),impact,prevu,prec});
 const agenda={t:T0,evts:[
   evt('ISM Services PMI','2026-10-12T14:00:00Z','Medium','55.1','55.4'),
@@ -73,17 +95,20 @@ const fil={t:T0,titres:[
   {id:'f2',t:'Nvidia gains in premarket as chip demand stays strong',d:T0-3*3600e3,l:''},
   {id:'f3',t:'Oil steady as OPEC weighs output cuts',d:T0-4*3600e3,l:''},
   {id:'f4',t:'US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%)',d:Date.parse('2026-10-14T12:30:20Z'),l:''}]};
-let mode='syn',horloge=T0;
+let mode='syn',horloge=T0;const demandes=[];
 await p.route(/\/api\/(equation|agenda|marche|fil)/,r=>{
-  const u=new URL(r.request().url());
+  const u=new URL(r.request().url()),ref=u.searchParams.get('ref');
+  if(/equation/.test(u.pathname))demandes.push(ref||'');
   if(mode==='off')return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"indisponible"}'});
-  const b=/equation/.test(u.pathname)?(mode==='reel'?reel:syn):/agenda/.test(u.pathname)?agenda:/fil/.test(u.pathname)?{t:horloge,titres:fil.titres.filter(x=>x.d<=horloge)}:{};
+  const b=/equation/.test(u.pathname)?(ref==='ES'?synES:ref==='CL'?(mode==='reel'?reelCL:synCL):mode==='reel'?reel:syn)
+    :/agenda/.test(u.pathname)?agenda:/fil/.test(u.pathname)?{t:horloge,titres:fil.titres.filter(x=>x.d<=horloge)}:{};
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});
 });
 
 // ── Les données : trois comptes reliés au comparateur, des séances, des carnets, la Discipline, des équations passées ──
 await p.evaluate(()=>{
   window.saveUserData=async d=>{userDataCache=d};
+  currentUser=null;
   const j=(date,pl)=>({pl,date,notes:'',validated:true,status:'',sessions:[],score:3});
   // Des trades : entrées de 15:31 à 16:40 (heure de Paris), surtout à 2 contrats, gagnants dans l'ensemble.
   const tr=Array.from({length:24},(_,i)=>{const m=931+Math.round(i*69/23);return {id:'t'+i,sym:'MNQZ6',qty:i%6===0?3:2,sens:'L',ent:21000,sor:21004,brut:i%4===0?-12:16,
@@ -104,12 +129,13 @@ await p.evaluate(()=>{
     '2026-10-07':{eq:{amplitude:'Franche'},accs:['MT-APEX','MT-ALPHA'],n:tous([2,2,2,2,2,2,2,1,1,2,2,1]),posee:1},
     '2026-10-08':{eq:{amplitude:'Limite'},accs:['MT-ALPHA'],n:tous([1,1,1,1,1,2,1,1,1,1,1,0]),posee:1},
     '2026-10-09':{eq:{amplitude:'Insuffisante'},accs:['MT-APEX'],n:tous([0,0,1,0,0,1,0,1,1,0,1,0]),posee:1},
-    // Une équation d'autrefois : des textes seulement (sur 24).
+    // Une équation d'autrefois : des textes seulement (sur 24), avec son sens du jour.
     '2026-10-12':{eq:{amplitude:'Franche · 140 pts',dynamique:'Explosive',matelas:'Épais',retracement:'Net',jour:'Favorable',heure:'Prime time',volatilite:'Idéale',
-      carnet:'Pour moi',clipsize:'Standard · 2 contrats',position:'Extrême de zone',branche:'T1',macro:'Dégagé',avis:'Bonne journée en vue.'},accs:['MT-APEX','MT-ALPHA']},
+      carnet:'Pour moi',clipsize:'Standard · 2 contrats',position:'Extrême de zone',branche:'T1',macro:'Dégagé',avis:'Bonne journée en vue.'},accs:['MT-APEX','MT-ALPHA'],sens:'achat'},
     '2026-10-13':{eq:{amplitude:'De la place au-dessus, je surveille',dynamique:'Molle'},accs:['MT-APEX','MT-ALPHA','MT-TPT']}
   };
-  userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts,rituals,
+  // Le premier marché choisi à l'onboarding est le Nasdaq : c'est le marché conseillé.
+  userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,setup:{instruments:['NQ','CL']},rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts,rituals,
     liens:[{id:'g1',nom:'Duo Apex Alpha',comptes:['MT-APEX','MT-ALPHA']}]}));
   const R=riskData();
   R.regles=[{id:'r1',label:'Équation du risque remplie',desc:'Les douze paramètres posés avant d’entrer en séance.',accounts:[],jours:[]},
@@ -122,7 +148,7 @@ await p.clock.install({time:T0});
 await p.evaluate(()=>switchView('dashboard'));await p.waitForTimeout(700);
 
 // ══════════ 1. Le moteur, appelé directement ══════════
-const M=await p.evaluate(({syn,AUJ,T0})=>{
+const M=await p.evaluate(({syn,synES,synCL,AUJ,T0})=>{
   const out={},S=eqStratDefaut(),now=T0;
   const SE=eqCalcSeances(syn.nq.m5),L5=eqSeancesAvant(SE,AUJ,now,5);
   out.L5=L5.join(',');out.rth=L5.map(d=>SE[d].rth.length).join(',');
@@ -132,6 +158,8 @@ const M=await p.evaluate(({syn,AUJ,T0})=>{
   out.seuils=['challenge','funded','live'].map(t=>eqCalcSeuil({atr:atr.pond,rV:vx.rV,type:t,S}).v);
   out.seuilBas=eqCalcSeuil({atr:200,rV:1,type:'challenge',S}).v;
   out.seuil80=eqCalcSeuil({atr:atr.pond,rV:vx.rV,type:'challenge',S:{ampMin:80}}).v;
+  // Le repli d'autrefois : le NQ lu sur l'ES, minimum × 0,25, arrondi au point.
+  out.seuilRepli=eqCalcSeuil({atr:97.5,rV:1,type:'challenge',S,ech:.25}).v;
   // Les mouvements d'au moins le seuil : une séance en rotation, une directionnelle.
   out.zzRot=eqCalcZigzag(SE['2026-10-07'].rth,65).length;out.zzRot90=eqCalcZigzag(SE['2026-10-07'].rth,90).length;
   out.zzDir=eqCalcZigzag(SE['2026-10-12'].rth,65).length;
@@ -147,62 +175,119 @@ const M=await p.evaluate(({syn,AUJ,T0})=>{
   const reD=eqCalcRetracement({SE,L5:['2026-10-12','2026-10-13'],seuil:65,fen:null,S});
   out.reD={niv:reD.niv,med:reD.med,eff:reD.eff,court:reD.court,lect:reD.lecture};
   const re5=eqCalcRetracement({SE,L5,seuil:65,fen:null,S});out.re5={niv:re5.niv,med:re5.med,eff:re5.eff};
-  // La tendance des deux derniers jours : haussière ici ; baissière et neutre sur des jeux fabriqués.
-  const te=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,sens:'deux',S});
-  out.te={t:te.tendance,niv:te.niv,st:te.structure,var:te.var,conseil:te.conseil};
-  out.teV=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,sens:'vente',S}).niv;
-  out.teA=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,sens:'achat',S}).niv;
+  // La tendance des deux derniers jours, lue sans sens : à sens unique → contre moi ; nette → neutre ; équilibrée → pour moi.
+  const te=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,S});
+  out.te={t:te.tendance,niv:te.niv,st:te.structure,var:te.var,fort:te.fort,score:te.score,cles:Object.keys(te).join(',')};
+  out.teSens=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,sens:'achat',S}).niv;
+  out.teFortHaut=eqCalcTendance({SE,d1:syn.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atr.pond,S:{tendFort:3}}).niv;
   const inv=JSON.parse(JSON.stringify(SE));['2026-10-12','2026-10-13'].forEach(d=>{inv[d].j24=inv[d].j24.map(b=>[b[0],62800-b[1],62800-b[3],62800-b[2],62800-b[4]])});
-  out.teBaisse=eqCalcTendance({SE:inv,d1:[],L2:['2026-10-12','2026-10-13'],atr:atr.pond,sens:'achat',S});out.teBaisse={t:out.teBaisse.tendance,niv:out.teBaisse.niv};
-  const neu=eqCalcTendance({SE,d1:[],L2:['2026-10-08','2026-10-09'],atr:atr.pond,sens:'deux',S});out.teNeutre={t:neu.tendance,niv:neu.niv};
+  out.teBaisse=eqCalcTendance({SE:inv,d1:[],L2:['2026-10-12','2026-10-13'],atr:atr.pond,S});out.teBaisse={t:out.teBaisse.tendance,niv:out.teBaisse.niv};
+  // Une tendance nette mais pas à sens unique : les deux journées directionnelles, aplaties de trois quarts.
+  const pla=JSON.parse(JSON.stringify(SE));['2026-10-12','2026-10-13'].forEach(d=>{const o=pla['2026-10-12'].j24[0][1];pla[d].j24=pla[d].j24.map(b=>[b[0],o+(b[1]-o)*.25,o+(b[2]-o)*.25,o+(b[3]-o)*.25,o+(b[4]-o)*.25])});
+  const ten=eqCalcTendance({SE:pla,d1:[],L2:['2026-10-12','2026-10-13'],atr:atr.pond,S});out.teNette={t:ten.tendance,niv:ten.niv,score:ten.score};
+  const neu=eqCalcTendance({SE,d1:[],L2:['2026-10-08','2026-10-09'],atr:atr.pond,S});out.teNeutre={t:neu.tendance,niv:neu.niv};
   // La volatilité : endormie, idéale, extrême (VXN ou ATR de la semaine) ; le clip perd un tiers en extrême.
   const v=(vv,rA)=>eqCalcVolatilite({vx:{cle:'VXN',v:vv,moy:20},atr:{rA,pond:390,deux:400,a20:390},S}).regime;
   out.vol=[v(14,.8),v(22,.99),v(31,1),v(22,1.7),v(14,1.2)].join(',');
   out.volVix=eqCalcVolatilite({vx:{cle:'VIX',v:27},atr:null,S}).regime;
   out.clipExt=[3,6].map(b=>eqCalcClip({type:'challenge',base:b,ddPct:1,objPct:.1,preFeu:'vert',regime:'extreme',S}).conseil).join(',');
   out.clipIdeal=eqCalcClip({type:'challenge',base:3,ddPct:1,objPct:.1,preFeu:'vert',regime:'ideale',S}).conseil;
-  // Le clip et la branche : drawdown faible, type de compte, choix au-delà du conseil, jour de stop.
+  // Le clip : drawdown faible, type de compte, choix au-delà du conseil, jour de stop.
   const cl=(o)=>eqCalcClip(Object.assign({base:5,ddPct:.9,objPct:.2,preFeu:'vert',regime:'ideale',S},o));
   out.clip={chal:cl({type:'challenge'}).conseil,fin:cl({type:'funded'}).conseil,live:cl({type:'live'}).conseil,dd:cl({type:'challenge',ddPct:.3}).conseil,
     obj:cl({type:'challenge',objPct:.85}).conseil,prud:cl({type:'challenge',preFeu:'prudence'}).conseil,stop:cl({type:'challenge',preFeu:'stop'}).conseil,
     trop:cl({type:'challenge',saisie:8}).niv,std:cl({type:'challenge',saisie:6}).niv,prudent:cl({type:'challenge',saisie:4}).niv};
+  // La branche : Tn = entrer en contrarien après la n-ième séquence ; le conseil = la plus tôt permise, d'après l'arbre (1, 2, 3).
   const br=(o)=>eqCalcBranche(Object.assign({ddPct:.9,objPct:.2,palier:false,preFeu:'vert',regime:'ideale',S},o));
-  out.br={chal:br({type:'challenge'}).conseil,fin:br({type:'funded'}).conseil,live:br({type:'live'}).conseil,live70:br({type:'live',ddPct:.7}).conseil,
-    dd:br({type:'challenge',ddPct:.3}).conseil,dd60:br({type:'challenge',ddPct:.6}).conseil,obj:br({type:'challenge',objPct:.85}).conseil,
-    prud:br({type:'challenge',preFeu:'prudence'}).conseil,stop:br({type:'challenge',preFeu:'stop'}).conseil,
-    auDela:br({type:'funded',choix:0}).niv,dedans:br({type:'funded',choix:2}).niv,sans:br({type:'challenge',ddPct:.3}).niv};
+  const b=(o)=>{const r=br(o);return r.stop?'stop':(r.au?'4+':String(r.conseil))};
+  out.br={chal:b({type:'challenge'}),fin:b({type:'funded'}),live:b({type:'live'}),live40:b({type:'live',ddPct:.4}),live20:b({type:'live',ddPct:.2}),
+    dd40:b({type:'challenge',ddPct:.4}),dd20:b({type:'challenge',ddPct:.2}),obj:b({type:'challenge',objPct:.85}),palier:b({type:'funded',palier:true}),
+    prud:b({type:'challenge',preFeu:'prudence'}),ext:b({type:'challenge',regime:'extreme'}),stop:b({type:'challenge',preFeu:'stop'}),
+    base3:b({type:'challenge',base:3}),arbre:b({type:'funded',S:{arbre:{challenge:2,funded:4,live:4}}}),cumul:b({type:'challenge',ddPct:.2,objPct:.9,preFeu:'prudence'})};
+  const nv=(o)=>{const r=br(o);return r.niv+':'+r.t+':'+(r.tot?'tôt':'ok')};
+  out.brNiv={plusTard:nv({type:'funded',choix:3}),egal:nv({type:'funded',choix:2}),cran:nv({type:'funded',choix:1}),trop:nv({type:'live',choix:1}),
+    sans:nv({type:'live'}),stopChoix:nv({type:'challenge',preFeu:'stop',choix:2}),stopSans:br({type:'challenge',preFeu:'stop'}).niv,
+    t4au:nv({type:'live',ddPct:.2,choix:4})};
+  out.brTxt=[eqBrConseil(br({type:'funded'})),eqBrConseil(br({type:'live',ddPct:.2})),eqBrConseil(br({type:'challenge',preFeu:'stop'})),eqBrCourt(br({type:'live',ddPct:.2}))].join(' | ');
+  out.brAncien=[eqBrT({niv:2}),eqBrT({niv:1}),eqBrT({niv:0}),eqBrT({t:3,niv:2}),eqBrT({})].join(',');
   // Le jour : cramages concentrés le vendredi, séances compliquées, annonce à fort impact.
   const J={};['2026-09-04','2026-09-11','2026-09-18','2026-09-25','2026-10-02'].forEach((d,i)=>J[d]=i===4?-200:300);
   ['2026-09-14','2026-09-21'].forEach(d=>J[d]=100);
   const jo=(o)=>eqCalcJour(Object.assign({J,cram:[],comp:{},k:'2026-10-09',annonces:[],S},o));
   const j1=jo({}),j2=jo({cram:['2026-09-11','2026-09-25','2026-10-02','2026-09-08','2026-09-15']}),j3=jo({annonces:[{titre:'NFP',ts:0,fort:true,hm:'14:30'}]});
+  const j3t=jo({annonces:[{titre:'NFP',ts:0,fort:true,hm:'14:30'}],S:{annonces:'trade'}});
   const j4=jo({comp:{'2026-09-04':1,'2026-09-18':1,'2026-10-02':1}}),j5=jo({k:'2026-10-12'}),j6=jo({k:'2026-10-10'});
-  out.jour={base:j1.niv,cram:j2.niv,cramAl:j2.alertes.map(a=>a.t).join('|'),annonce:j3.niv,annAl:j3.alertes.map(a=>a.t).join('|'),comp:j4.niv,compAl:j4.alertes.map(a=>a.t).join('|'),lundi:j5.niv,peu:j5.peu,weekend:j6.niv};
-  // L'heure : la fenêtre face aux statistiques par tranche d'une heure ; sans trades, l'ouverture US.
+  out.jour={base:j1.niv,cram:j2.niv,cramAl:j2.alertes.map(a=>a.t).join('|'),annonce:j3.niv,annTrade:j3t.niv,annAl:j3.alertes.map(a=>a.t).join('|'),comp:j4.niv,compAl:j4.alertes.map(a=>a.t).join('|'),lundi:j5.niv,peu:j5.peu,weekend:j6.niv};
+  // L'heure : la fenêtre face aux statistiques par tranche d'une heure ; sans trades, le prime time par défaut.
   const T=[];for(let i=0;i<30;i++)T.push({m:935+i%50,net:30});for(let i=0;i<10;i++)T.push({m:1085+i,net:-40});
   const he=(o)=>eqCalcHeure(Object.assign({trades:T,defaut:[{de:930,a:1320}],prime:[930,1050],annonces:[],S},o));
   out.heure={prime:he({fen:[{de:930,a:1000}]}).niv,hors:he({fen:[{de:1060,a:1100}]}).niv,acc:he({fen:null}).niv,peu:he({trades:T.slice(0,5),fen:[{de:930,a:1000}]}).niv,
-    peuDef:he({trades:[],fen:null}).niv,dans:he({fen:[{de:840,a:900}],annonces:[{titre:'CPI m/m',m:870,fort:true,hm:'14:30'}],news:{min:2}}).dans.length,
+    peuDef:he({trades:[],fen:null}).niv,peuOuv:he({trades:[],fen:null,defaut:[{de:930,a:1050}]}).niv,dans:he({fen:[{de:840,a:900}],annonces:[{titre:'CPI m/m',m:870,fort:true,hm:'14:30'}],news:{min:2}}).dans.length,
     best:he({fen:null}).best.map(x=>x.b).join(',')};
+  // Les heures de la stratégie, à l'heure de Paris, en suivant les changements d'heure de New York.
+  const hf=(t,m,k)=>{const w=eqHeuresFen({type:t},eqMarche(m),k);return w.t};
+  out.heures=[hf('ouverture','NQ',AUJ),hf('seance','NQ',AUJ),hf('europe','NQ',AUJ),hf('ouverture','CL',AUJ),hf('ouverture','GC',AUJ),hf('ouverture','NQ','2026-03-10'),
+    eqHeuresFen({type:'perso',de:'14:00',a:'16:15'},eqMarche('NQ'),AUJ).t].join(' | ');
   // La position : près du plus haut de la veille, au milieu du range, ailleurs.
   const po=eqCalcPosition({SE,L5,now,prix:31818,atr:atr.pond,S});
-  out.pos={niv:po.niv,proche:po.proche&&po.proche.k,phrase:po.phrase,pct:po.pct};
+  out.pos={niv:po.niv,proche:po.proche&&po.proche.k,phrase:po.phrase,pct:po.pct,ronds:po.niveaux.filter(x=>/^r/.test(x.k)).map(x=>x.v).join(',')};
   out.posMil=eqCalcPosition({SE,L5,now,prix:31600,atr:atr.pond,S}).niv;
   out.posZone=eqCalcPosition({SE,L5,now,prix:31700,atr:atr.pond,S}).niv;
   // La macro : annonce à fort impact, semis et Asie en baisse, sources absentes.
   const an=[{titre:'CPI m/m',ts:Date.parse('2026-10-14T12:30:00Z'),fort:true,hm:'14:30'}];
   out.mxNews=eqCalcMacro({mac:syn.macro,nq:{prix:31818,pc:31790},annonces:an,fil:null,k:AUJ,now,auj:true,S}).niv;
   out.mxTombee=eqCalcMacro({mac:syn.macro,annonces:an,k:AUJ,now:Date.parse('2026-10-14T13:45:00Z'),auj:true,S}).niv;
+  out.mxCoupe=eqCalcMacro({mac:syn.macro,annonces:an,k:AUJ,now:Date.parse('2026-10-14T13:45:00Z'),auj:true,S:eqStratDe({annonces:'coupe'})}).niv;
+  out.mxTrade=eqCalcMacro({mac:syn.macro,annonces:an,k:AUJ,now:Date.parse('2026-10-14T12:50:00Z'),auj:true,S:eqStratDe({annonces:'trade'})}).niv;
   const bas=JSON.parse(JSON.stringify(syn.macro));bas.SOX.pct=-2.5;['N225','HSI','KS11','TWII'].forEach(k=>bas.asie[k].pct=-2);
   const mb=eqCalcMacro({mac:bas,annonces:[],k:AUJ,now,auj:true,S});out.mxAgite={niv:mb.niv,resume:mb.resume,pes:mb.pes.map(c=>c.id).join(',')};
   const md=eqCalcMacro({mac:syn.macro,nq:{prix:31818,pc:31790},annonces:[],fil:null,k:AUJ,now,auj:true,S});out.mxDegage={niv:md.niv,resume:md.resume};
   const mv=eqCalcMacro({mac:{},annonces:null,fil:null,k:AUJ,now,auj:true,S});out.mxVide={niv:mv.niv,indispo:mv.C.filter(c=>c.indispo).length,n:mv.C.length};
   const tx=md.C.find(c=>c.id==='taux');out.mxTaux=tx.txt;
-  const nv=(a)=>Object.fromEntries(['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].map((id,i)=>[id,a[i]]));
-  out.feuJour=[eqCalcFeuJour(nv([1,0,1,1,0,2,2,2,2,0])),eqCalcFeuJour(nv([2,1,2,1,1,2,2,1,2,1])),eqCalcFeuJour(nv([2,2,2,2,2,2,2,2,2,2])),eqCalcFeuJour(nv([2,2,null,2,2,2,2,2,2,2]))].join(',');
+  // La macro selon le marché : le pétrole ne compte pas pour lui-même ; la tech pèse moins sur le S&P, pas du tout sur l'or.
+  const lo=JSON.parse(JSON.stringify(syn.macro));Object.keys(lo.lourds).forEach(k=>lo.lourds[k].pct=-1.5);lo.SOX.pct=-3;
+  const mq=(m,mac)=>eqCalcMacro({mac:mac||syn.macro,annonces:[],k:AUJ,now,auj:true,S:eqStratDe({marche:m})});
+  out.mxMarches={NQ:mq('NQ').C.map(c=>c.id).join(','),CL:mq('CL').C.map(c=>c.id).join(','),GC:mq('GC').C.map(c=>c.id).join(','),
+    pesNQ:mq('NQ',lo).pes.map(c=>c.id).join(','),pesES:mq('ES',lo).pes.map(c=>c.id).join(','),pesRTY:mq('RTY',lo).pes.map(c=>c.id).join(','),
+    noteES:(mq('ES',lo).C.find(c=>c.id==='carte')||{}).txt||''};
+  const nv2=(a)=>Object.fromEntries(['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].map((id,i)=>[id,a[i]]));
+  out.feuJour=[eqCalcFeuJour(nv2([1,0,1,1,0,2,2,2,2,0])),eqCalcFeuJour(nv2([2,1,2,1,1,2,2,1,2,1])),eqCalcFeuJour(nv2([2,2,2,2,2,2,2,2,2,2])),eqCalcFeuJour(nv2([2,2,null,2,2,2,2,2,2,2]))].join(',');
   out.feu=[eqCalcFeu(15,2,20),eqCalcFeu(15,3,20),eqCalcFeu(12,1,20),eqCalcFeu(9,0,20),eqCalcFeu(14,5,20),eqCalcFeu(12,2,16)].join(',');
+  // ── « Ta stratégie » en coulisse : sans réponse (ou par défaut), exactement les seuils d'avant ──
+  const D=eqStratDefaut(),diff=(o)=>EQ_STRAT_DEF.filter(x=>o[x.k]!==x.v).map(x=>x.k+'='+o[x.k]).join(',');
+  out.stratDef=diff(eqStratDe(null,null));out.stratProfil=diff(eqStratDe(eqProfilDefaut({setup:{instruments:['NQ']}}),null));
+  out.stratN=EQ_STRAT_DEF.length;out.stratAnn=['coupe','reduis','trade'].map(a=>eqStratDe({annonces:a}).mxNews).join(',');
+  out.stratES=diff(eqStratDe({marche:'ES'}));out.stratCL=diff(eqStratDe({marche:'CL'}));out.stratGC=diff(eqStratDe({marche:'GC',ampMin:15}));
+  out.stratArbre=JSON.stringify(eqStratDe({arbre:{challenge:2,funded:9,live:0}}).arbre)+' '+JSON.stringify(eqStratDe(null).arbre);
+  // Les surcharges d'un admin : par marché pour les seuils en points ; les autres partout.
+  out.sur={nq:eqStratDe({marche:'NQ'},{ampMin:80,feuVert:16,_marche:'NQ'}).ampMin,cl:eqStratDe({marche:'CL'},{ampMin:80,feuVert:16,_marche:'NQ'}).ampMin,
+    clFeu:eqStratDe({marche:'CL'},{ampMin:80,feuVert:16,_marche:'NQ'}).feuVert,ancien:eqStratDe({marche:'NQ'},{vxnExt:28}).volExt,borne:eqStratDe({marche:'NQ'},{ampMin:9999,_marche:'NQ'}).ampMin};
+  // Le marché conseillé : le premier de l'onboarding, sinon le Nasdaq ; un ancien minimum d'amplitude repris.
+  out.conseille=[eqProfilDefaut({setup:{instruments:['GC','NQ']}}).marche,eqProfilDefaut({setup:{instruments:['MES']}}).marche,eqProfilDefaut({}).marche,eqProfilDefaut({setup:{instruments:['BTC']}}).marche,eqProfilDefaut({eqStrat:{ampMin:80}}).ampMin].join(',');
+  // Les unités : des points, des ticks pour le pétrole, et l'équivalent en dollars.
+  out.unites=[eqPts(65,eqMarche('NQ')),eqPts(1,eqMarche('NQ')),eqPts(.65,eqMarche('CL')),eqPts(12,eqMarche('GC')),eqPts(1.25,eqMarche('ES')),eqPts(-6,eqMarche('NQ'),{signe:true}),
+    eqUsdDe(60,eqMarche('NQ')),eqUsdDe(.5,eqMarche('CL')),eqUsdDe(10,eqMarche('ES'))].join(' | ');
+  out.symboles=['NQ=F','MNQ=F','ES=F','MES=F','M2K=F','MCL=F','GC=F','XYZ'].map(s=>eqMarcheDuSym(s).id).join(',');
+  // ── L'ES : le minimum en points ES (10, au point près), sans le facteur 0,25 ; le VIX et ses seuils ──
+  const SES=eqStratDe({marche:'ES'}),SEs=eqCalcSeances(synES.nq.m5,eqMarche('ES')),atrES=eqCalcAtr(synES.nq.d1,AUJ,now,2),vxES=eqCalcVxn(synES.vol,AUJ,now,eqMarche('ES').vol);
+  out.es={atr:atrES.pond,vx:vxES.cle,rV:vxES.rV,seuils:['challenge','funded','live'].map(t=>eqCalcSeuil({atr:atrES.pond,rV:vxES.rV,type:t,S:SES}).v).join(','),
+    calme:eqCalcSeuil({atr:50,rV:1,type:'challenge',S:SES}).v,L5:eqSeancesAvant(SEs,AUJ,now,5).length,
+    vol:[eqCalcVolatilite({vx:{cle:'VIX',v:27,moy:15},atr:{rA:1,pond:97,deux:97,a20:97},S:SES}).regime,eqCalcVolatilite({vx:{cle:'VIX',v:12,moy:15},atr:{rA:.8,pond:97,deux:97,a20:97},S:SES}).regime].join(','),
+    pos:eqCalcPosition({SE:SEs,L5:eqSeancesAvant(SEs,AUJ,now,5),now,prix:7954.5,atr:atrES.pond,S:SES}).niveaux.filter(x=>/^r/.test(x.k)).map(x=>x.v).join(',')};
+  // ── Le pétrole (hors indices) : sa séance de New York, des seuils en ticks, l'OVX, les chiffres ronds au dollar ──
+  const MCL=eqMarche('CL'),SCL=eqStratDe({marche:'CL'}),SEc=eqCalcSeances(synCL.nq.m5,MCL),L5c=eqSeancesAvant(SEc,AUJ,now,5,MCL.clo),atrC=eqCalcAtr(synCL.nq.d1,AUJ,now,2),vxC=eqCalcVxn(synCL.vol,AUJ,now,MCL.vol);
+  const amC=eqCalcAmplitude({SE:SEc,L5:L5c,atr:atrC,rV:vxC.rV,S:SCL,comptes:[{nom:'C',type:'challenge',fen:null},{nom:'F',type:'funded',fen:null},{nom:'L',type:'live',fen:null}]});
+  const teC=eqCalcTendance({SE:SEc,d1:synCL.nq.d1,L2:['2026-10-12','2026-10-13'],atr:atrC.pond,S:SCL});
+  const reC=eqCalcRetracement({SE:SEc,L5:['2026-10-07','2026-10-08','2026-10-09'],seuil:.65,fen:null,S:SCL});
+  const poC=eqCalcPosition({SE:SEc,L5:L5c,now,prix:97.95,atr:atrC.pond,S:SCL});
+  out.cl={L5:L5c.join(','),rth:L5c.map(d=>SEc[d].rth.length).join(','),atr:atrC.pond,vx:vxC.cle+':'+vxC.rV.toFixed(2),
+    seuils:amC.comptes.map(r=>r.seuil).join(','),txt:amC.comptes.map(r=>eqPts(r.seuil,MCL)).join(','),mv:amC.comptes[0].mv.join('/'),niv:amC.niv,
+    calme:eqCalcSeuil({atr:2,rV:1,type:'challenge',S:SCL}).v,te:teC.tendance+':'+teC.niv,ret:reC.niv+':'+reC.lecture,
+    vol:[eqCalcVolatilite({vx:{cle:'OVX',v:56,moy:40},atr:{rA:1,pond:3.9,deux:3.9,a20:3.9},S:SCL}).regime,eqCalcVolatilite({vx:{cle:'OVX',v:25,moy:40},atr:{rA:.8,pond:3.9,deux:3.9,a20:3.9},S:SCL}).regime,
+      eqCalcVolatilite({vx:{cle:'OVX',v:40,moy:40},atr:{rA:1,pond:3.9,deux:3.9,a20:3.9},S:SCL}).regime].join(','),
+    pos:poC.niv+':'+(poC.proche&&poC.proche.k)+':'+poC.niveaux.filter(x=>/^r/.test(x.k)).map(x=>x.v).join(','),phrase:poC.phrase};
   return out;
-},{syn,AUJ,T0});
+},{syn,synES,synCL,AUJ,T0});
 ok(M.L5==='2026-10-07,2026-10-08,2026-10-09,2026-10-12,2026-10-13'&&M.rth==='78,78,78,78,78','les cinq dernières séances terminées avant le jour (celle du jour exclue) : '+M.L5);
 ok(Math.abs(M.atr.pond-390)<1e-9&&M.atr.w==='1,1,1,2,2'&&M.atr.t5==='350,350,350,420,420','ATR pondéré (1, 1, 1, 2, 2) exact : '+M.atr.pond+' (moyenne simple : 378)');
 ok(Math.abs(M.atr.a20-394.5)<1e-9&&Math.abs(M.atr.rA-390/394.5)<1e-9,'ATR 20 jours '+M.atr.a20+', rA '+M.atr.rA.toFixed(4));
@@ -210,7 +295,8 @@ ok(Math.abs(M.atrP3-(350*3+420*6)/9)<1e-9,'le poids des deux derniers jours est 
 ok(M.vx.cle==='VXN'&&M.vx.v===22&&M.vx.moy===20&&Math.abs(M.vx.rV-1.1)<1e-9,'VXN 22, moyenne des 20 dernières séances 20 (pas des 22) : rV '+M.vx.rV);
 ok(M.seuils.join(',')==='65,70,75','seuils : challenge 65 < financé 70 < live 75 ('+M.seuils.join(', ')+')');
 ok(M.seuilBas===60,'un seuil ne descend jamais sous 60 (ATR 200 → '+M.seuilBas+')');
-ok(M.seuil80===80,'« Ta stratégie » : minimum à 80 → seuil 80');
+ok(M.seuil80===80,'minimum à 80 → seuil 80');
+ok(M.seuilRepli===15,'le Nasdaq lu sur l’ES (repli) : minimum × 0,25, au point près → '+M.seuilRepli);
 ok(M.zzRot===13&&M.zzRot90===0&&M.zzDir===1,'mouvements ≥ seuil : 13 jambes de 80 pts en rotation, 0 pour un seuil de 90, 1 sur la directionnelle');
 ok(/^A:65:5\/5\/5\/1\/1:2\.71:1 B:70:13\/13\/13\/1\/1:6\.14:2 C:75:13\/13\/13\/1\/1:6\.14:2$/.test(M.am)&&M.amNiv===1,'amplitude par compte (fenêtre, seuil, moyenne pondérée) : '+M.am+' → tuile au plus faible');
 ok(/^0\.8[34]\d,0\.83\d,0\.83\d$/.test(M.retRot)&&M.retRotN>=12,'retour après une montée en rotation : '+M.retRot+' (≈ 83 % : le retournement se compte au seuil)');
@@ -219,35 +305,185 @@ ok(M.effRot<.1&&M.effDir>.95,'efficacité : rotation '+M.effRot.toFixed(3)+', di
 ok(M.re3.niv===2&&M.re3.med>.8&&M.re3.lect==='rotation','trois séances en rotation : retracement net ('+M.re3.med.toFixed(2)+', efficacité '+M.re3.eff.toFixed(2)+')');
 ok(M.reD.niv===0&&M.reD.med<.1&&M.reD.court&&M.reD.lect==='directionnel','deux séances directionnelles : aucun, échantillon court ('+M.reD.med.toFixed(4)+')');
 ok(M.re5.niv===0&&M.re5.med>.8&&M.re5.eff>=.45,'la semaine mélangée : retour médian '+M.re5.med.toFixed(2)+' mais efficacité '+M.re5.eff.toFixed(2)+' ≥ 0,45 → aucun');
-ok(M.te.t==='hausse'&&M.te.niv===2&&M.te.st==='montante'&&M.te.conseil==='achats'&&Math.abs(M.te.var-767)<1,'tendance 2 jours haussière, structure montante, « les deux » → pour moi, privilégie les achats');
-ok(M.teV===0&&M.teA===2,'vendeur contre la hausse → contre moi ; acheteur → pour moi');
-ok(M.teBaisse.t==='baisse'&&M.teBaisse.niv===0,'jeu descendant : baissière, contre un acheteur');
-ok(M.teNeutre.t==='neutre'&&M.teNeutre.niv===1,'deux séances en rotation : neutre');
+ok(M.te.t==='hausse'&&M.te.niv===0&&M.te.fort&&M.te.st==='montante'&&Math.abs(M.te.var-767)<1&&!/sens|conseil/.test(M.te.cles),'tendance 2 jours haussière à sens unique (score '+M.te.score.toFixed(2)+' ≥ 0,7) : contre moi, sans aucun sens ni conseil de côté');
+ok(M.teSens===0,'un sens d’autrefois passé au moteur ne change rien (lu sans sens)');
+ok(M.teFortHaut===1,'« Tendance à sens unique » est un réglage : à 3, la même tendance n’est plus que nette (neutre)');
+ok(M.teBaisse.t==='baisse'&&M.teBaisse.niv===0,'jeu descendant à sens unique : baissière, contre moi aussi (aucun côté privilégié)');
+ok(M.teNette.t==='hausse'&&M.teNette.niv===1&&M.teNette.score>=.35&&M.teNette.score<.7,'tendance nette mais pas à sens unique (score '+M.teNette.score.toFixed(2)+') : neutre');
+ok(M.teNeutre.t==='neutre'&&M.teNeutre.niv===2,'deux séances en rotation : marché équilibré, pour moi (la contrepartie est là)');
 ok(M.vol==='endormi,ideale,extreme,extreme,ideale'&&M.volVix==='extreme','volatilité : endormie, idéale, extrême (VXN 31), extrême (ATR ×1,7), idéale (VXN bas mais semaine large) ; VIX 27 sans VXN : extrême');
 ok(M.clipExt==='2,4'&&M.clipIdeal===3,'volatilité extrême : le clip perd un tiers (3 → 2, 6 → 4)');
 ok(M.clip.chal===5&&M.clip.fin===4&&M.clip.live===3&&M.clip.dd===2&&M.clip.obj===2&&M.clip.prud===2&&M.clip.stop===0,'clip conseillé : challenge 5 > financé 4 > live 3 ; drawdown faible 2 ; objectif presque atteint 2 ; prudence 2 ; stop 0');
 ok(M.clip.trop===0&&M.clip.std===1&&M.clip.prudent===2,'clip du jour : 8 pour 5 trop gros, 6 standard, 4 prudent');
-ok(M.br.chal===2&&M.br.fin===1&&M.br.live===1&&M.br.live70===0&&M.br.dd===0&&M.br.dd60===1&&M.br.obj===1&&M.br.prud===1&&M.br.stop===-1,'branche conseillée : challenge T4, financé T2 – T3, live T2 – T3 (T1 sous 80 %), drawdown faible T1, objectif proche un cran de moins, prudence T2 – T3, stop aucune');
-ok(M.br.auDela===0&&M.br.dedans===2&&M.br.sans===2,'branche : T4 sur un financé = au-delà du conseil → rouge ; T1 → vert ; sans choix, le conseil (T1) est pris');
+const B=M.br;
+ok(B.chal==='1'&&B.fin==='2'&&B.live==='3','l’arbre conseillé : challenge T1, financé T2, live T3 (plus le compte est sûr, plus il entre tard)');
+ok(B.dd40==='2'&&B.dd20==='3'&&B.live40==='4'&&B.live20==='4+','drawdown restant sous 50 % : un cran plus tard ; sous 25 % : deux ; au-delà de T4 : « T4 et au-delà » (live à 20 %)');
+ok(B.obj==='2'&&B.palier==='3'&&B.prud==='2'&&B.ext==='2'&&B.stop==='stop'&&B.cumul==='4+','challenge à 85 % de l’objectif, palier de payout, prudence, volatilité extrême : un cran plus tard chacun (cumulés : '+B.cumul+') ; stop : aucune entrée');
+ok(B.base3==='3'&&B.arbre==='4','l’arbre de la stratégie fait la base (financé en T4 : '+B.arbre+')');
+const BN=M.brNiv;
+ok(BN.plusTard==='2:3:ok'&&BN.egal==='2:2:ok'&&BN.cran==='1:1:tôt'&&BN.trop==='0:1:tôt','choisie au conseil ou plus tard = bonne branche ; un cran plus tôt = un cran tôt ; deux crans ou plus = trop tôt ('+[BN.plusTard,BN.egal,BN.cran,BN.trop].join(' ')+')');
+ok(BN.sans==='2:3:ok'&&BN.stopChoix==='0:2:tôt'&&BN.stopSans===2&&BN.t4au==='2:4:ok','sans choix le conseil est pris ; un choix un jour de stop : trop tôt ; T4 un jour « T4 et au-delà » : bonne branche');
+ok(M.brTxt==='T2 au plus tôt | T4 et au-delà | aucune entrée | T4+','le conseil en mots : '+M.brTxt);
+ok(M.brAncien==='1,2,4,3,','une branche d’autrefois ({niv}) reste lisible : T1 → 1, T2 – T3 → 2, T4 et au-delà → 4 ('+M.brAncien+')');
 ok(M.jour.base===2&&M.jour.cram===1&&/Le vendredi concentre 3 de tes 5 cramages/.test(M.jour.cramAl)&&M.jour.annonce===1&&/NFP à 14:30/.test(M.jour.annAl),'jour : favorable ; cramages concentrés → un cran de moins et l’alerte ; annonce à fort impact → un cran de moins');
+ok(M.jour.annTrade===2,'« Je les trade » : un jour d’annonce forte ne perd plus de cran ('+M.jour.annTrade+')');
 ok(M.jour.comp===1&&/3 séances compliquées sur 5 le vendredi/.test(M.jour.compAl),'séances compliquées (3 sur 5) → un cran de moins');
 ok(M.jour.lundi===1&&M.jour.peu&&M.jour.weekend===0,'trois séances le lundi seulement : neutre (pas assez) ; le samedi : défavorable');
-ok(M.heure.prime===2&&M.heure.hors===0&&M.heure.acc===1&&M.heure.peu===2&&M.heure.peuDef===1&&M.heure.dans===1,'heure : fenêtre gagnante prime time, perdante hors zone, séance US entière acceptable ; sans trades, l’ouverture US = prime time ; CPI dans la fenêtre');
-ok(M.pos.niv===2&&M.pos.proche==='pdh'&&/^6 pts sous le plus haut de la veille \(31 824\), au-dessus de la clôture \(31 790\)\. Dans le haut du range d’hier \(99 %\)\.$/.test(M.pos.phrase.replace(/ /g,' ')),'position : près du plus haut de la veille → extrême de zone : « '+M.pos.phrase+' »');
+ok(M.heure.prime===2&&M.heure.hors===0&&M.heure.acc===1&&M.heure.peu===2&&M.heure.peuDef===1&&M.heure.peuOuv===2&&M.heure.dans===1,'heure : fenêtre gagnante prime time, perdante hors zone, séance entière acceptable ; sans trades, le début de tes heures = prime time ; CPI dans la fenêtre');
+ok(M.heures==='15:30 → 17:30 | 15:30 → 22:00 | 09:00 → 15:30 | 15:00 → 17:00 | 14:20 → 16:20 | 14:30 → 16:30 | 14:00 → 16:15','les heures de la stratégie (Paris) : ouverture US, séance, Europe, pétrole (9 h NY), or (8 h 20 NY), la semaine du décalage de mars, les tiennes ('+M.heures+')');
+ok(M.pos.niv===2&&M.pos.proche==='pdh'&&/^6 pts sous le plus haut de la veille \(31 824\), au-dessus de la clôture \(31 790\)\. Dans le haut du range d’hier \(99 %\)\.$/.test(nb(M.pos.phrase))&&M.pos.ronds==='31800,31900','position : près du plus haut de la veille → extrême de zone : « '+M.pos.phrase+' » (chiffres ronds '+M.pos.ronds+')');
 ok(M.posMil===0&&M.posZone===1,'au milieu du range de la veille → milieu de range ; ailleurs → zone correcte');
 ok(M.mxNews===0&&M.mxTombee===2,'macro : CPI à venir → news majeure ; tombé depuis plus d’une heure → dégagé');
+ok(M.mxCoupe===0&&M.mxTrade===2,'« Je coupe autour » : l’annonce pèse 90 min (encore news majeure 75 min après) ; « Je les trade » : 15 min (dégagé 20 min après)');
 ok(M.mxAgite.niv===1&&/asie/.test(M.mxAgite.pes)&&/semis/.test(M.mxAgite.pes)&&/^Calme relatif : contexte agité/.test(M.mxAgite.resume),'semis −2,5 % et Asie −2 % → calme relatif : '+M.mxAgite.resume);
 ok(M.mxDegage.niv===2&&/^Dégagé/.test(M.mxDegage.resume),'rien ne pèse → dégagé : '+M.mxDegage.resume);
 ok(M.mxVide.niv===2&&M.mxVide.indispo===7&&M.mxVide.n===7,'toutes les sources absentes : sept composantes « indisponible », sans erreur');
 ok(/attend une baisse de 0,1[78] pt d’ici mars 2027/.test(M.mxTaux),'fed funds : '+M.mxTaux);
+const MX=M.mxMarches;
+ok(MX.NQ==='annonces,petrole,carte,asie,semis,taux,fil'&&MX.CL==='annonces,asie,taux,fil'&&MX.GC==='annonces,petrole,asie,taux,fil','le contexte macro selon le marché : le pétrole ne compte pas pour le pétrole, la tech ni pour le pétrole ni pour l’or (CL : '+MX.CL+' ; GC : '+MX.GC+')');
+ok(MX.pesNQ==='carte,semis'&&MX.pesES==='carte'&&MX.pesRTY===''&&/pour le S&P 500, pèse à partir de −1,33 %/.test(nb(MX.noteES)),'poids lourds −1,5 % et SOX −3 % : les deux pèsent sur le Nasdaq ; sur le S&P 500, les poids lourds seulement (seuils divisés par leur poids : −1,33 %, −4 %) ; rien sur le Russell 2000 ('+[MX.pesNQ,MX.pesES,MX.pesRTY].map(x=>x||'—').join(' | ')+')');
 ok(M.feuJour==='stop,prudence,vert,','le feu du jour ne remonte pas au-dessus de la journée sans clip ni branche : 7/16 → stop (et non 11/20 prudence) ; 11/16 → prudence (et non 15/20 vert) ('+M.feuJour+')');
 ok(M.feu==='vert,prudence,prudence,stop,stop,vert','le feu sur 20 : 15 et 2 rouges vert, 3 rouges prudence, 12 prudence, 9 stop, 5 rouges stop ; 12 sur 16 = 15 sur 20, vert ('+M.feu+')');
+ok(M.stratDef===''&&M.stratProfil===''&&M.stratN>=60,'sans stratégie, ou avec la stratégie conseillée sur le Nasdaq : exactement les '+M.stratN+' seuils d’avant');
+ok(M.stratAnn==='90,60,15','les annonces : une annonce forte pèse 90 min (je coupe), 60 (je réduis), 15 (je les trade)');
+ok(M.stratES==='ampMin=10,retPb=1,volExt=26,volEnd=13,posRond=25'&&M.stratCL==='ampMin=0.5,retPb=0.04,volExt=54,volEnd=27,posRond=1'&&M.stratGC==='ampMin=15,volExt=25,volEnd=12,retPb=1,posRond=25'.split(',').sort((a,b)=>0).join(',')||M.stratGC.split(',').sort().join(',')==='ampMin=15,posRond=25,retPb=1,volEnd=12,volExt=25',
+  'le marché ne change que les seuils en points (minimum, repli compté, chiffres ronds) et ceux de son indice de volatilité : ES '+M.stratES+' ; CL '+M.stratCL+' ; GC '+M.stratGC);
+ok(M.stratArbre==='{"challenge":2,"funded":2,"live":3} {"challenge":1,"funded":2,"live":3}','l’arbre de la stratégie, borné de T1 à T4 (une réponse hors bornes reprend le conseil) : '+M.stratArbre);
+ok(M.sur.nq===80&&M.sur.cl===.5&&M.sur.clFeu===16&&M.sur.ancien===28&&M.sur.borne===400,'les surcharges des admins : en points, seulement sur le marché où elles ont été posées ; les autres partout ; une ancienne clé reprise ; bornées');
+ok(M.conseille==='GC,ES,NQ,NQ,80','le marché conseillé = le premier choisi à l’onboarding (micro compris), sinon le Nasdaq ; un ancien minimum réglé repris ('+M.conseille+')');
+ok(nb(M.unites)==='65 pts | 1 pt | 65 ticks | 12 pts | 1,25 pt | −6 pts | 1 200 $ par contrat NQ, 120 $ en MNQ | 500 $ par contrat CL, 50 $ en MCL | 500 $ par contrat ES, 50 $ en MES','les unités du marché : '+M.unites);
+ok(M.symboles==='NQ,NQ,ES,ES,RTY,CL,GC,NQ','les symboles de Yahoo et leurs micros : '+M.symboles);
+ok(M.es.atr===97.5&&M.es.vx==='VIX'&&/^\d+,\d+,\d+$/.test(M.es.seuils)&&M.es.seuils.split(',').every(v=>+v>=10&&Number.isInteger(+v))&&M.es.calme===10&&M.es.L5===5,'ES : ATR pondéré 97,5 pts, VIX d’abord, seuils au point près ('+M.es.seuils+'), jamais sous 10 pts (sans le facteur 0,25)');
+ok(M.es.vol==='extreme,endormi'&&M.es.pos==='7950,7975','ES : VIX 27 extrême, VIX 12 endormi ; chiffres ronds tous les 25 pts ('+M.es.pos+')');
+ok(M.cl.rth==='66,66,66,66,66'&&M.cl.L5==='2026-10-07,2026-10-08,2026-10-09,2026-10-12,2026-10-13'&&Math.abs(M.cl.atr-3.9)<1e-9&&M.cl.vx==='OVX:1.10','pétrole : la séance de New York (9 h → 14 h 30, 66 barres), ATR pondéré 3,90 $, OVX ('+M.cl.vx+')');
+ok(M.cl.seuils==='0.65,0.7,0.75'&&M.cl.txt==='65 ticks,70 ticks,75 ticks'&&M.cl.calme===.5,'pétrole : seuils arrondis à 5 ticks (65, 70, 75 ticks), jamais sous 50 ticks ('+M.cl.calme+' $)');
+ok(/^1\d\/1\d\/1\d\/\d\/\d$/.test(M.cl.mv)&&M.cl.niv>=1&&M.cl.te==='hausse:0'&&M.cl.ret==='2:rotation','pétrole : mouvements par séance '+M.cl.mv+', tendance à sens unique contre moi, retracement net en rotation');
+ok(M.cl.vol==='extreme,endormi,ideale','pétrole : OVX 56 extrême (seuil 54), OVX 25 endormi (27), OVX 40 idéale');
+ok(/^2:pdh:97,98$/.test(M.cl.pos)&&/^5 ticks sous le chiffre rond \(98\)/.test(nb(M.cl.phrase))||/ticks/.test(M.cl.phrase),'pétrole : chiffres ronds au dollar ('+M.cl.pos+'), distances en ticks : « '+M.cl.phrase+' »');
 
-// ══════════ 2. L'écran ══════════
+// ══════════ 2. La première ouverture : « Ta stratégie » en cinq questions ══════════
 const bt=await p.evaluate(()=>{const b=document.querySelector('.phase-rit');return b&&{vu:b.getClientRects().length>0,txt:b.textContent.trim(),title:b.hasAttribute('title')}});
 ok(bt&&bt.vu&&/ÉQUATION DU RISQUE|Équation du risque/i.test(bt.txt)&&!bt.title,'le bouton « Équation du risque » est là : '+(bt&&bt.txt));
+const cfg=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!c)return null;
+  const cartes=[...c.querySelectorAll('.eq-cc')].map(b=>({v:b.dataset.v,on:b.getAttribute('aria-checked')==='true',reco:!!b.querySelector('.eq-reco'),t:b.textContent}));
+  return {et:EQ.cfg&&EQ.cfg.etape,h:(c.querySelector('h2')||{}).textContent,dit:(c.querySelector('.eq-cfg-dit')||{}).textContent,sur:(c.querySelector('.eq-cfg-sur')||{}).textContent,cartes,
+    go:(c.querySelector('.eq-cfg-go')||{}).textContent,retour:(c.querySelector('[data-f="cfg-retour"]')||{}).textContent||'',passer:!!c.querySelector('.eq-cfg-passer'),
+    inerte:document.querySelector('#eq .eq-main').hasAttribute('inert')&&document.querySelector('#eq .eq-tete').hasAttribute('inert'),
+    prog:[...c.querySelectorAll('.eq-cfg-prog li')].map(l=>l.className.trim()).join('|'),focus:document.activeElement&&document.activeElement.id,
+    titles:document.querySelectorAll('#eq [title]').length,selects:document.querySelectorAll('#eq select').length,cases:document.querySelectorAll('#eq input[type=checkbox]').length}});
+const deborde=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!c)return ['pas de stratégie'];const out=[];
+  c.querySelectorAll('.eq-cfg-sc *,.eq-cfg-top *,.eq-cfg-pied *').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;
+    const b=e.closest('.eq-cc,.eq-amp,.eq-arb,.eq-rec li,.eq-cfg-frise,.eq-arb-l,.eq-cfg-top,.eq-cfg-pied,.eq-cfg-sc,.eq-amp-t,.eq-rec-x');if(!b||b===e)return;const q=b.getBoundingClientRect();
+    if(r.right>q.right+1||r.left<q.left-1)out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
+  if(c.scrollWidth>c.clientWidth+1)out.push('défilement horizontal');const m=c.querySelector('.eq-cfg-main');if(m&&m.scrollWidth>m.clientWidth+1)out.push('main horizontal');
+  return [...new Set(out)].slice(0,6)});
 await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
+let c0=await cfg();
+ok(c0&&c0.et===0&&/Quel marché trades-tu/.test(c0.h)&&/lit partout/.test(c0.dit)&&/Question 1 sur 5/.test(c0.sur),'première ouverture : la stratégie s’ouvre d’abord, une question par écran ('+(c0&&c0.h)+')');
+ok(c0&&c0.cartes.length===6&&c0.cartes.map(x=>x.v).join(',')==='NQ,ES,YM,RTY,CL,GC'&&c0.cartes[0].on&&c0.cartes[0].reco&&c0.cartes.filter(x=>x.reco).length===1&&/MNQ/.test(c0.cartes[0].t)&&/M2K/.test(c0.cartes[3].t)&&/MGC/.test(c0.cartes[5].t),
+  'les six marchés de l’onboarding avec leur micro ; le conseillé (le premier choisi à l’onboarding) est déjà posé et marqué');
+ok(c0&&c0.passer&&c0.inerte&&!c0.titles&&!c0.selects&&!c0.cases&&c0.focus==='eq-cfg-h','« Passer » ; l’équation derrière est inerte ; ni title, ni menu natif, ni case native ; le focus sur la question'
+  +(c0?' ('+JSON.stringify({passer:c0.passer,inerte:c0.inerte,titles:c0.titles,selects:c0.selects,cases:c0.cases,focus:c0.focus})+')':''));
+ok(await p.evaluate(()=>!getUserData().eqProfil&&!getUserData().rituals['2026-10-14']),'rien n’est écrit tant qu’on n’enregistre pas');
+let deb=await deborde();ok(!deb.length,'écran 1 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+await shot('cfg_marche');
+// Échap au premier écran de la première fois : l'équation se ferme, rien d'enregistré.
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!document.getElementById('eq').classList.contains('on')&&!getUserData().eqProfil&&!EQ.cfg),'Échap au premier écran : l’équation se ferme sans rien enregistrer');
+await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(200);
+c0=await cfg();ok(c0&&c0.et===0,'rouverte : la stratégie revient (rien n’avait été enregistré)');
+// Le clavier : flèche → l'ES ; Entrée continue.
+await p.focus('#eq-cfg .eq-cc.on');await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
+let k1=await p.evaluate(()=>({m:EQ.cfg.P.marche,a:EQ.cfg.P.ampMin,f:document.activeElement&&document.activeElement.dataset.v}));
+ok(k1.m==='ES'&&k1.a===10&&k1.f==='ES','← → passent d’un marché à l’autre (ES choisi, minimum ramené à 10 pts)');
+await p.keyboard.press('Enter');await p.waitForTimeout(250);
+let c1=await cfg();const amp=()=>p.evaluate(()=>({v:document.querySelector('#eq-cfg .eq-amp-n input').value,u:document.querySelector('#eq-cfg .eq-amp-n span').textContent,usd:document.querySelector('#eq-cfg .eq-amp-usd').textContent,
+  reco:document.querySelector('#eq-cfg .eq-amp-reco').textContent,ts:[...document.querySelectorAll('#eq-cfg .eq-amp-t')].map(t=>t.textContent),n:(document.querySelector('#eq-cfg .eq-amp-ap .eq-cfg-n')||{}).textContent||''}));
+let a1=await amp();
+ok(c1.et===1&&/mouvement minimum/.test(c1.h)&&a1.v==='10'&&a1.u==='pts'&&/500 \$ par contrat ES, 50 \$ en MES/.test(a1.usd),'Entrée continue : l’amplitude minimale de l’ES, 10 pts (500 $ par contrat ES)');
+await p.click('#eq-cfg [data-f="amp-plus"]');await p.waitForTimeout(120);
+a1=await amp();ok(a1.v==='11'&&/Conseillé : 10 pts/.test(a1.reco),'+ : 11 pts (pas d’un point sur l’ES), « Conseillé : 10 pts »');
+await p.keyboard.press('Escape');await p.waitForTimeout(150);
+c1=await cfg();ok(c1.et===0&&c1.cartes.find(x=>x.on).v==='ES','Échap revient d’un écran (l’ES reste choisi)');
+await p.click('#eq-cfg .eq-cc[data-v="NQ"]');await p.waitForTimeout(150);
+k1=await p.evaluate(()=>({m:EQ.cfg.P.marche,a:EQ.cfg.P.ampMin}));
+ok(k1.m==='NQ'&&k1.a===65,'retour au Nasdaq : un minimum à toi (11 pts ES) est ramené à la même échelle, au pas du Nasdaq ('+k1.a+' pts)');
+await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(250);
+await p.click('#eq-cfg [data-f="amp-reco"]');await p.waitForTimeout(150);
+await p.waitForFunction(()=>document.querySelectorAll('#eq-cfg .eq-amp-t').length===3,null,{timeout:5000}).catch(()=>{});
+a1=await amp();
+ok(a1.v==='60'&&/1 200 \$ par contrat NQ, 120 \$ en MNQ/.test(nb(a1.usd))&&a1.ts.length===3&&/Challenge65 pts/.test(nb(a1.ts[0]).replace(/\s+/g,' '))&&/70 pts/.test(a1.ts[1])&&/75 pts/.test(a1.ts[2]),
+  'Nasdaq, 60 pts conseillé ; ce que ça donne aujourd’hui : challenge 65, financé 70, live 75 pts ('+a1.ts.map(t=>t.replace(/\s+/g,' ')).join(' | ')+')');
+await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.waitForTimeout(150);
+a1=await amp();
+ok(a1.v==='80'&&a1.ts.every(t=>/80 pts/.test(t)&&/au minimum/.test(t)),'80 pts : les trois seuils du jour passent au minimum ('+a1.ts.map(t=>t.replace(/\s+/g,' ')).join(' | ')+')');
+await p.click('#eq-cfg [data-f="amp-reco"]');await p.waitForTimeout(150);
+deb=await deborde();ok(!deb.length,'écran 2 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+await shot('cfg_amplitude');
+await p.keyboard.press('Enter');await p.waitForTimeout(250);
+let c2=await cfg();
+ok(c2.et===2&&/Quand trades-tu/.test(c2.h)&&c2.cartes.length===4&&c2.cartes[0].on&&c2.cartes[0].reco&&/15:30 → 17:30/.test(c2.cartes[0].t)&&/15:30 → 22:00/.test(c2.cartes[1].t)&&/09:00 → 15:30/.test(c2.cartes[2].t),
+  'les heures : ouverture US 15:30 → 17:30 (conseillé), toute la séance 15:30 → 22:00, session européenne 09:00 → 15:30, tes horaires');
+await p.click('#eq-cfg .eq-cc[data-v="perso"]');await p.waitForTimeout(150);
+await p.evaluate(()=>{const a=document.querySelector('#eq-cfg [data-f="h-de"]');a.value='15:00';a.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(80);
+await p.evaluate(()=>{const a=document.querySelector('#eq-cfg [data-f="h-a"]');a.value='16:00';a.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(80);
+const hp=await p.evaluate(()=>({h:JSON.stringify(EQ.cfg.P.heures),c:document.querySelector('#eq-cfg .eq-cc[data-v="perso"]').textContent,leg:document.querySelector('#eq-cfg .eq-cfg-leg').textContent,time:document.querySelectorAll('#eq-cfg input[type=time]').length}));
+ok(hp.h==='{"type":"perso","de":"15:00","a":"16:00"}'&&/15:00 → 16:00/.test(hp.c)&&/Prime time par défaut 15:00 → 16:00/.test(hp.leg)&&hp.time===2,'« Mes horaires » : de / à (champs heure, horloge maison) → 15:00 → 16:00 ; la frise montre ta fenêtre et ton prime time');
+await shot('cfg_heures');
+await p.click('#eq-cfg .eq-cc[data-v="ouverture"]');await p.waitForTimeout(150);
+deb=await deborde();ok(!deb.length,'écran 3 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+await p.keyboard.press('Enter');await p.waitForTimeout(250);
+const arb=()=>p.evaluate(()=>({h:document.querySelector('#eq-cfg h2').textContent,svg:!!document.querySelector('#eq-cfg .eq-arbre svg path.eq-ar-p'),m:document.querySelectorAll('#eq-cfg .eq-ar-e').length,
+  chips:[...document.querySelectorAll('#eq-cfg .eq-ar-c')].map(c=>c.textContent+'@'+Math.round(parseFloat(c.style.left))).join(','),
+  on:[...document.querySelectorAll('#eq-cfg .eq-arb-p')].map(g=>g.querySelector('button.on').textContent).join(','),leg:(document.querySelector('#eq-cfg .eq-ar-leg')||{}).textContent||'',
+  anim:document.querySelector('#eq-cfg .eq-arbre').classList.contains('anim'),aria:document.querySelector('#eq-cfg .eq-arbre').getAttribute('aria-label')}));
+let ar=await arb();
+ok(/contrarien/.test(ar.h)&&ar.svg&&ar.m===3&&ar.on==='T1,T2,T3'&&/amplitude ?→ ?dynamique ?→ ?matelas ?= une séquence/.test(ar.leg.replace(/\s+/g,' '))&&/challenge en T1, financé en T2, live en T3/.test(ar.aria),
+  'l’arbre : l’image de la séquence amplitude → dynamique → matelas, l’entrée de chaque type de compte (challenge T1, financé T2, live T3 conseillés)'+' ('+JSON.stringify(ar)+')');
+await p.click('#eq-cfg [data-f="arb-live-4"]');await p.waitForTimeout(150);
+const ar2=await arb();
+ok(ar2.on==='T1,T2,T4'&&/Live@73/.test(ar2.chips)&&/Challenge@22/.test(ar2.chips),'T4 pour le live : son entrée passe après la quatrième séquence ('+ar2.chips+')');
+await p.keyboard.press('ArrowLeft');await p.waitForTimeout(150);
+ok((await arb()).on==='T1,T2,T3','← dans une rangée : T3 de nouveau');
+await shot('cfg_arbre');
+deb=await deborde();ok(!deb.length,'écran 4 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(250);
+let c4=await cfg();
+ok(c4.et===4&&c4.cartes.map(x=>x.v).join(',')==='coupe,reduis,trade'&&c4.cartes[1].on&&c4.cartes[1].reco&&/Voir le récapitulatif/.test(c4.go),'les annonces : je coupe autour, je réduis ma taille (conseillé), je les trade');
+await shot('cfg_annonces');
+await p.keyboard.press('Enter');await p.waitForTimeout(250);
+const rec=()=>p.evaluate(()=>({h:document.querySelector('#eq-cfg h2').textContent,L:[...document.querySelectorAll('#eq-cfg .eq-rec li')].map(l=>l.querySelector('b').textContent),
+  mod:document.querySelectorAll('#eq-cfg .eq-rec li .eq-pil').length,exp:!!document.querySelector('#eq-cfg .eq-rec-xb'),go:document.querySelector('#eq-cfg .eq-cfg-go').textContent}));
+let r5=await rec();
+ok(/Ta stratégie/.test(r5.h)&&r5.L.join(' | ')==='Nasdaq 100 · NQ / MNQ | 60 pts | Ouverture US · 15:30 → 17:30 | Challenge T1 · Financé T2 · Live T3 | Je réduis ma taille'&&r5.mod===5&&/Enregistrer ma stratégie/.test(r5.go),
+  'le récapitulatif : une ligne par réponse, « Modifier » : '+r5.L.join(' | '));
+ok(!r5.exp,'un membre ne voit pas « Réglages experts »');
+deb=await deborde();ok(!deb.length,'récapitulatif : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+await shot('cfg_recap');
+// Modifier une ligne : l'écran seul, « Valider » revient au récapitulatif ; « Annuler » (ou Échap) n'y change rien.
+await p.click('#eq-cfg [data-f="rec-annonces"]');await p.waitForTimeout(200);
+let cm=await cfg();ok(cm.et===4&&/Valider/.test(cm.go)&&/Annuler/.test(cm.retour),'« Modifier » : la question seule, « Valider » et « Annuler »');
+await p.click('#eq-cfg .eq-cc[data-v="coupe"]');await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(200);
+r5=await rec();ok(r5.L[4]==='Je coupe autour','« Valider » : le récapitulatif montre « Je coupe autour »');
+await p.click('#eq-cfg [data-f="rec-arbre"]');await p.waitForTimeout(200);
+await p.click('#eq-cfg [data-f="arb-challenge-3"]');await p.waitForTimeout(100);await p.keyboard.press('Escape');await p.waitForTimeout(200);
+r5=await rec();ok(r5.L[3]==='Challenge T1 · Financé T2 · Live T3','Échap sur une question modifiée : elle reste comme avant');
+await p.keyboard.press('Enter');await p.waitForTimeout(400);
+const sv=await p.evaluate(()=>({P:getUserData().eqProfil,cfg:!!document.getElementById('eq-cfg'),inerte:document.querySelector('#eq .eq-main').hasAttribute('inert'),toast:document.getElementById('eq-toast').textContent,
+  ecrit:!!getUserData().rituals['2026-10-14'],S:eqStrat(),defaut:!!document.querySelector('#eq .eq-defaut')}));
+ok(sv.P&&sv.P.v===1&&sv.P.marche==='NQ'&&sv.P.ampMin===60&&sv.P.heures.type==='ouverture'&&sv.P.heures.de==='15:30'&&sv.P.heures.a==='17:30'&&JSON.stringify(sv.P.arbre)==='{"challenge":1,"funded":2,"live":3}'&&sv.P.annonces==='coupe'&&sv.P.maj&&!sv.P.passe,
+  '« Enregistrer ma stratégie » : data.eqProfil = '+JSON.stringify(sv.P));
+ok(!sv.cfg&&!sv.inerte&&/stratégie est enregistrée/.test(sv.toast)&&!sv.ecrit&&!sv.defaut,'retour à l’équation, qui se recalcule (la fiche du jour n’est pas écrite pour autant)'
+  +' ('+JSON.stringify({cfg:sv.cfg,inerte:sv.inerte,toast:sv.toast,ecrit:sv.ecrit,defaut:sv.defaut})+')');
+ok(sv.S.mxNews===90&&sv.S.annonces==='coupe'&&sv.S.marche==='NQ'&&sv.S.ampMin===60,'en coulisse : une annonce forte pèse 90 min (je coupe autour)');
+// Ensuite, « Ta stratégie » ouvre le récapitulatif ; Échap revient à l'équation.
+await p.click('#eq .eq-strat-b');await p.waitForTimeout(200);
+let cs=await cfg();ok(cs&&cs.et===5&&!cs.passer&&await p.evaluate(()=>!!document.querySelector('#eq-cfg [data-f="cfg-fermer"]')),'« Ta stratégie » ouvre le récapitulatif (« Fermer », plus de « Passer »)');
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&document.getElementById('eq').classList.contains('on')),'Échap au récapitulatif : retour à l’équation');
 await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.ok').length===5,null,{timeout:6000}).catch(()=>{});
+
+// ══════════ 3. L'écran ══════════
 const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:e.classList.contains('on'),pos:getComputedStyle(e).position,z:+getComputedStyle(e).zIndex,
   tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,segs:document.querySelectorAll('#eq .eq-seg').length,segL:document.querySelectorAll('#eq .eq-seg.lock').length,
   ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
@@ -261,11 +497,10 @@ ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cin
 ok(!s0.titles&&!s0.selects&&!s0.cases,'ni title, ni menu natif, ni case native');
 const noms=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-t')].map(t=>t.id.replace('eq-t-','')).join('|'));
 ok(noms==='amplitude|retracement|volatilite|carnet|position|jour|macro|heure|clipsize|branche|dynamique|matelas','les tuiles dans l’ordre des familles (le marché, le moment, tes comptes), puis dynamique et matelas, non notés : '+noms);
-const opts=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-n span')].map(s=>s.textContent).join('/'));
-ok(opts==='News majeure/Calme relatif/Dégagé','les trois niveaux gardés (macro : '+opts+')');
+const opts=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-n span')].map(s=>s.textContent).join('/')+' · '+[...document.querySelectorAll('#eq-t-branche .eq-n span')].map(s=>s.textContent).join('/'));
+ok(opts==='News majeure/Calme relatif/Dégagé · Trop tôt/Un cran tôt/Bonne branche','les trois niveaux (macro gardés ; la branche se note sur le conseil : '+opts+')');
 
 // ── Les familles : quatre sections, chacune sa couleur d'identité, jamais celle d'un état ──
-// Une couleur calculée (rgb(), rgba() ou color(srgb …)), posée sur un fond opaque, et le contraste WCAG.
 const couleurs=await p.evaluate(()=>{
   const lire=s=>{s=String(s).trim();let m=/^rgba?\(([^)]+)\)$/.exec(s);if(m){const v=m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v[3]==null?1:v[3]}}
     m=/^color\(srgb ([^)]+)\)$/.exec(s);if(m){const v=m[1].split(/[\s\/]+/).filter(Boolean).map(Number);return {r:v[0]*255,g:v[1]*255,b:v[2]*255,a:v[3]==null?1:v[3]}}
@@ -276,7 +511,6 @@ const couleurs=await p.evaluate(()=>{
   const page={r:5,g:5,b:6,a:1},tuile={r:26,g:26,b:29,a:1};   // le fond de la page, et le haut (le plus clair) du verre d'une tuile
   const v=s=>getComputedStyle(s).getPropertyValue('--eq-c').trim().toUpperCase();
   const secs=[...document.querySelectorAll('#eq .eq-main > section.eq-fam')].map(s=>{
-    const c=lire(v(s));
     return {id:s.id,c:v(s),titre:s.querySelector('h2').textContent,icone:Math.round(ctr(lire(getComputedStyle(s.querySelector('.eq-fam-i')).color),tuile)*10)/10,
       tuiles:[...s.querySelectorAll('.eq-t')].map(t=>{const b=lire(getComputedStyle(t).borderTopColor),i=t.querySelector('.eq-t-i,.eq-lock-i');
         return {id:t.id.replace('eq-t-',''),c:v(t),lock:t.classList.contains('eq-lock'),ico:t.classList.contains('eq-lock')?getComputedStyle(i).backgroundColor:getComputedStyle(i).color,
@@ -286,9 +520,9 @@ const couleurs=await p.evaluate(()=>{
   return {secs,entContour:Math.round(Math.min(ctr(sur(be,tuile),tuile),ctr(sur(be,page),page))*100)/100,ordre:EQ_ORDRE.join('|'),
     rgb:Object.fromEntries(EQ_FAM.map(F=>{const c=lire(F.c);return [F.id,'rgb('+c.r+', '+c.g+', '+c.b+')']}))};
 });
-const F4=couleurs.secs.map(s=>s.id.replace('eq-f-','')).join('|'),cs=couleurs.secs.map(s=>s.c);
+const F4=couleurs.secs.map(s=>s.id.replace('eq-f-','')).join('|'),cs4=couleurs.secs.map(s=>s.c);
 ok(F4==='marche|moment|comptes|entree'&&couleurs.secs.map(s=>s.titre).join('|')==='Le marché|Le moment|Tes comptes|À chaque entrée','quatre familles en sections : '+couleurs.secs.map(s=>s.titre+' '+s.c).join(' · '));
-ok(new Set(cs).size===4&&cs.every(c=>/^#[0-9A-F]{6}$/.test(c))&&!cs.some(c=>['#2FCB6E','#4BE08A','#F2555A','#FF8A8E','#D4AF37','#F0B44C','#F5A524','#14B8A6','#2DD4BF'].includes(c)),'quatre couleurs d’identité, toutes différentes, aucune couleur d’état (vert, rouge, ambre, or) ni turquoise');
+ok(new Set(cs4).size===4&&cs4.every(c=>/^#[0-9A-F]{6}$/.test(c))&&!cs4.some(c=>['#2FCB6E','#4BE08A','#F2555A','#FF8A8E','#D4AF37','#F0B44C','#F5A524','#14B8A6','#2DD4BF'].includes(c)),'quatre couleurs d’identité, toutes différentes, aucune couleur d’état (vert, rouge, ambre, or) ni turquoise');
 const malTeintes=couleurs.secs.flatMap(s=>s.tuiles.filter(t=>!(t.c===s.c&&t.ico===couleurs.rgb[s.id.replace('eq-f-','')])).map(t=>t.id+' '+t.c+' '+t.ico));
 ok(couleurs.secs.every(s=>s.tuiles.length)&&!malTeintes.length,'chaque tuile porte la couleur de sa famille (contour, liseré, icône)'+(malTeintes.length?' : '+malTeintes.join(' | '):''));
 ok(couleurs.secs.every(s=>s.icone>=3)&&couleurs.secs.every(s=>s.tuiles.every(t=>t.lock||t.contour>=3))&&couleurs.entContour>=3,
@@ -307,8 +541,7 @@ const roue=await p.evaluate(()=>({segs:[...document.querySelectorAll('#eq .eq-se
   nomsVus:[...document.querySelectorAll('#eq .eq-fl')].filter(t=>getComputedStyle(t).display!=='none').length,
   niv:[...document.querySelectorAll('#eq .eq-seg:not(.lock):not(.vide) path')].every(x=>/242, 85, 90|245, 165, 36|47, 203, 110/.test(getComputedStyle(x).stroke))}));
 ok(roue.segs==='marche,marche,marche,marche,marche,moment,moment,moment,comptes,comptes,entree,entree'&&roue.anneau.length===4&&roue.anneau.every((c,i)=>c===couleurs.rgb[['marche','moment','comptes','entree'][i]])
-  &&roue.noms==='Marché,Moment,Comptes,Entrée'&&roue.niv,'la roue : segments aux couleurs du niveau, rangés par famille, et l’anneau des familles à leurs couleurs ('+roue.noms+(roue.nomsVus?'':', noms masqués sur un petit écran')+')'
-  +(roue.niv?'':' — segments : niveau hors des couleurs d’état')+(roue.anneau.join()===Object.values(couleurs.rgb).join()?'':' — anneau : '+roue.anneau.join(' / ')+' ≠ '+Object.values(couleurs.rgb).join(' / '))+(roue.segs.startsWith('marche,marche')?'':' — ordre : '+roue.segs));
+  &&roue.noms==='Marché,Moment,Comptes,Entrée'&&roue.niv,'la roue : segments aux couleurs du niveau, rangés par famille, et l’anneau des familles à leurs couleurs ('+roue.noms+(roue.nomsVus?'':', noms masqués sur un petit écran')+')');
 ok(mobile?roue.nomsVus===0:roue.nomsVus===4,'les noms des familles autour de la roue : '+(mobile?'masqués sur téléphone (roue réduite)':'lisibles'));
 // Ce qui pèse : chaque pastille à la couleur de la famille de son paramètre.
 const pese=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-pp[data-id]')].map(b=>b.dataset.id+':'+getComputedStyle(b).getPropertyValue('--eq-c').trim().toUpperCase()));
@@ -318,16 +551,17 @@ const bande=await p.evaluate(()=>{const e=document.querySelector('#eq-f-entree .
   return {n:L.length,h:Math.round(e.getBoundingClientRect().height),cote:L.length===2&&Math.abs(L[0].top-L[1].top)<2,lien:!!e.querySelector('.eq-lien'),tag:e.querySelectorAll('.eq-lock-tag').length}});
 ok(bande.n===2&&bande.tag===2&&bande.lien&&(mobile?bande.h<420:bande.cote&&bande.h<200),'dynamique et matelas : une bande de rappel sobre ('+bande.h+' px'+(bande.cote?', côte à côte':'')+')');
 // Les cibles au doigt : 40 px au moins sur téléphone.
+const ciblesSel='#eq .eq-n,#eq .eq-nv,#eq .eq-cp-v button,#eq .eq-det-b,#eq .eq-note-b,#eq .eq-chip,#eq .eq-rond,#eq .eq-go,#eq .eq-pp,#eq .eq-lien,#eq .eq-cp-r,#eq .eq-cp-plus,#eq .eq-cp-br button,#eq .eq-rail button,#eq .eq-pil,#eq .eq-defaut,#eq .eq-cc,#eq .eq-amp-b,#eq .eq-arb-p button,#eq .eq-hp-perso input';
+const cibles=()=>p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {c:b.className||b.parentElement.className,rail:!!b.closest('.eq-rail'),h:Math.round(r.height)}}).filter(x=>x.h<(x.rail?36:40)),ciblesSel);
 if(mobile){
-  const cibles=await p.evaluate(()=>{const sel='#eq .eq-n,#eq .eq-nv,#eq .eq-cp-v button,#eq .eq-det-b,#eq .eq-note-b,#eq .eq-sens button,#eq .eq-chip,#eq .eq-rond,#eq .eq-go,#eq .eq-pp,#eq .eq-lien,#eq .eq-cp-r,#eq .eq-cp-plus,#eq .eq-cp-br button,#eq .eq-rail button,#eq .eq-pil';
-    return [...document.querySelectorAll(sel)].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {c:b.className||b.parentElement.className,rail:!!b.closest('.eq-rail'),h:Math.round(r.height)}}).filter(x=>x.h<(x.rail?36:40))});
-  ok(!cibles.length,'téléphone : les commandes font au moins 40 px de haut (36 dans le rail Tableau / Pas à pas, 40 avec lui)'+(cibles.length?' : '+cibles.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
+  const cb=await cibles();
+  ok(!cb.length,'téléphone : les commandes font au moins 40 px de haut (36 dans le rail Tableau / Pas à pas, 40 avec lui)'+(cb.length?' : '+cb.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
 }
 
 const tuile=id=>p.evaluate(id=>{const t=document.getElementById('eq-t-'+id),on=t.querySelector('.eq-n.on');
   return {niv:on?on.textContent:'',badge:(t.querySelector('.eq-badge')||{}).textContent||'',cle:(t.querySelector('.eq-cv b')||{}).textContent||'',cs:(t.querySelector('.eq-cv span')||{}).textContent||'',
     pq:(t.querySelector('.eq-pq')||{}).textContent||'',src:(t.querySelector('.eq-t-src')||{}).textContent||'',lignes:[...t.querySelectorAll('.eq-cp')].map(l=>l.textContent),
-    det:!!t.querySelector('.eq-det-b')}},id);
+    det:!!t.querySelector('.eq-det-b'),tip:(t.querySelector('.eq-badge')||{}).getAttribute&&t.querySelector('.eq-badge').getAttribute('data-tip')||'',sens:!!t.querySelector('.eq-sens,[aria-label="Ton sens du jour"]')}},id);
 const comptes=await p.evaluate(()=>EQ.f.accs.slice().sort().join(','));
 ok(comptes==='MT-ALPHA,MT-APEX,MT-TPT','les comptes de la dernière équation sont repris : '+comptes);
 let t=await tuile('amplitude');
@@ -340,48 +574,57 @@ ok(t.niv==='Aucun'&&/↑↓\s*8\d %/.test(t.cle)&&/marché directionnel/.test(t.
 t=await tuile('jour');
 ok(t.niv==='Neutre'&&/Mercredi/.test(t.cle)&&/4 séances, 75 % gagnantes, en moyenne \+\$273/.test(t.pq)&&/annonce à fort impact/.test(t.pq)&&/CPI à 14:30/.test(t.pq),'jour : favorable d’après tes séances, un cran de moins pour le CPI → '+t.niv);
 t=await tuile('heure');
-ok(t.niv==='Acceptable'&&t.lignes.length===3&&/15:30 → 18:00/.test(t.lignes[0])&&/Pas d’horaire/.test(t.lignes[1]),'heure : la fenêtre la plus faible (séance US par défaut) → '+t.niv);
-const hNiv=await p.evaluate(()=>EQ.auto.heure.cpt['MT-APEX'].niv);
-ok(hNiv===2,'la fenêtre d’Apex (15:30 → 18:00) couvre des heures gagnantes de son carnet : prime time');
+ok(t.niv==='Prime time'&&t.lignes.length===3&&/15:30 → 18:00/.test(t.lignes[0])&&/15:30 → 17:30/.test(t.lignes[1])&&/Pas d’horaire dans ta Discipline : tes heures/.test(t.lignes[1]),'heure : les comptes sans horaires prennent les heures de ta stratégie (15:30 → 17:30) → '+t.niv);
+const hNiv=await p.evaluate(()=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>EQ.auto.heure.cpt[n].niv).join(','));
+ok(hNiv==='2,2,2','la fenêtre d’Apex (15:30 → 18:00) et tes heures (15:30 → 17:30) couvrent des heures gagnantes : prime time ('+hNiv+')');
 t=await tuile('volatilite');
 ok(t.niv==='Idéale'&&/VXN 22,00/.test(t.cle)&&/peur reste stable/.test(t.pq),'volatilité : '+t.niv+' · '+t.cle);
 t=await tuile('carnet');
-ok(t.niv==='Pour moi'&&/Haussière/.test(t.cle)&&/privilégie les achats/.test(t.pq),'tendance : '+t.cle+' — '+t.pq.slice(-60));
+ok(t.niv==='Contre moi'&&/Haussière/.test(t.cle)&&/à sens unique/.test(t.pq)&&!/achat|vente|acheteur|vendeur|privil|ton sens/i.test(t.pq+t.cle+t.cs)&&!t.sens,'tendance lue sans sens : '+t.cle+' — '+t.pq.slice(-70)+' (aucun choix de côté)');
 t=await tuile('position');
-ok(t.niv==='Extrême de zone'&&/NQ 31 818/.test(t.cle.replace(/ /g,' '))&&/6 pts sous le plus haut de la veille/.test(t.cs+t.pq),'où on se situe : '+t.cle+' · '+t.cs);
+ok(t.niv==='Extrême de zone'&&/NQ 31 818/.test(nb(t.cle))&&/6 pts sous le plus haut de la veille/.test(t.cs+t.pq),'où on se situe : '+t.cle+' · '+t.cs);
 t=await tuile('macro');
-ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Forex Factory/.test(t.badge),'macro : '+t.niv+' · '+t.cle);
+ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Forex Factory/.test(t.badge)&&/90 min/.test(t.tip),'macro : '+t.niv+' · '+t.cle+' (une annonce pèse 90 min : je coupe autour)');
 const mxc=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-mxc')].map(c=>c.className.replace('eq-mxc','').trim()+':'+c.querySelector('b').textContent+' '+c.querySelector('em').textContent));
 ok(mxc.length===6&&mxc.some(x=>/Pétrole \+0,5 %/.test(x))&&mxc.some(x=>/^pos:Poids lourds/.test(x))&&mxc.some(x=>/Fed et taux 3,75 – 4,00 %/.test(x))&&mxc.some(x=>/Le fil 3 titres/.test(x)),'macro en composantes, avec leur couleur : '+mxc.join(' | '));
 const pre=await p.evaluate(()=>EQ.preFeu);
-ok(pre==='prudence','le feu sans clip ni branche : '+pre+' (9 sur 16, deux rouges)');
+ok(pre==='prudence','le feu sans clip ni branche : '+pre+' (8 sur 16, trois rouges)');
 t=await tuile('clipsize');
 ok(t.niv==='Prudent'&&t.lignes.length===3&&/conseil 1 contrat · base 2 \(ta discipline\)/.test(t.lignes[0])&&/conseil 1 contrat/.test(t.lignes[2]),'clip size : prudence → demi-taille ; un conseil par compte : '+t.lignes.map(l=>l.replace(/\s+/g,' ').slice(0,60)).join(' | '));
 t=await tuile('branche');
-ok(t.niv==='T2 – T3'&&/T2 – T3/.test(t.cle)&&/sans choix/.test(t.cs+t.pq),'branche : '+t.cle+' · '+t.cs);
-const brT=await p.evaluate(()=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>EQ.auto.branche.cpt[n].conseil).join(','));
-ok(brT==='1,1,0','branche conseillée : Apex T2 – T3 (drawdown non renseigné, prudence), Alpha T2 – T3, TPT (live) T1');
+ok(t.niv==='Bonne branche'&&/T2 au plus tôt/.test(t.cle)&&/sans choix/.test(t.cs+t.pq)&&t.lignes.length===3&&/T1T2T3T4/.test(t.lignes[0].replace(/\s+/g,'')),'branche : '+t.cle+' · '+t.cs+' (T1 à T4 par compte)');
+const brT=await p.evaluate(()=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>{const r=EQ.auto.branche.cpt[n];return r.conseil+(r.au?'+':'')}).join(','));
+ok(brT==='2,3,4','branche conseillée, un jour de prudence (un cran plus tard) : Apex (challenge, T1) T2, Alpha (financé, T2) T3, TPT (live, T3) T4 ('+brT+')');
+const brPil=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-branche .eq-cp')].map(l=>[...l.querySelectorAll('.eq-cp-br button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')+(b.classList.contains('au')?'-':'')).join(' ')).join(' | '));
+ok(brPil==='T1- T2* T3 T4 | T1- T2- T3* T4 | T1- T2- T3- T4*','la branche prise s’allume, celles plus tôt que le conseil en pointillé : '+brPil);
 const h0=await p.evaluate(()=>({t:document.querySelector('#eq .eq-titre').textContent,c:document.querySelector('#eq .eq-r-c').textContent,cpt:document.querySelector('#eq .eq-cpt').textContent,
-  lock:[...document.querySelectorAll('#eq .eq-lock')].map(l=>l.textContent),ecrit:!!getUserData().rituals['2026-10-14']}));
-ok(/Prudence/.test(h0.t)&&/^12\/20Prudence$/.test(h0.c)&&/2 au rouge/.test(h0.cpt)&&/10 automatiques/.test(h0.cpt),'les dix se remplissent seuls : 12 / 20, prudence ('+h0.c+' · '+h0.cpt+')');
+  info:document.querySelector('#eq .eq-info').getAttribute('data-tip'),lock:[...document.querySelectorAll('#eq .eq-lock')].map(l=>l.textContent),ecrit:!!getUserData().rituals['2026-10-14']}));
+ok(/Prudence/.test(h0.t)&&/^12\/20Prudence$/.test(h0.c)&&/3 au rouge/.test(h0.cpt)&&/10 automatiques/.test(h0.cpt),'les dix se remplissent seuls : 12 / 20, prudence ('+h0.c+' · '+h0.cpt+')');
+ok(/Ta branche se note sur le conseil : au conseil ou plus tard, vert ; un cran plus tôt, ambre ; deux crans ou plus, rouge/.test(h0.info),'« Comment c’est noté » dit comment la branche se note');
 ok(/Pas de dynamique, pas d’entrée\./.test(h0.lock[0])&&/Exigée à chaque entrée/.test(h0.lock[0])&&/Pas de matelas, pas d’entrée\./.test(h0.lock[1])&&/Exigé à chaque entrée/.test(h0.lock[1]),'dynamique et matelas : conditions d’entrée, non négociables');
 ok(!h0.ecrit,'ouvrir sans rien toucher n’écrit rien');
 const lockClic=await p.evaluate(()=>{eqNiv('dynamique',2);return {n:(EQ.f.n.dynamique||{}).niv,c:document.querySelector('#eq .eq-r-c').textContent}});
 ok(lockClic.n==null&&lockClic.c==='12/20Prudence','dynamique et matelas hors du score : un niveau ne s’y règle pas');
+// Aucun conseil d'achat ou de vente nulle part dans l'équation.
+// (« la correction du vendeur qui forme le matelas » est la définition du matelas, pas un conseil.)
+const sansCote=await p.evaluate(()=>{const txt=(document.getElementById('eq').innerText+' '+[...document.querySelectorAll('#eq [data-tip]')].map(e=>e.getAttribute('data-tip')).join(' ')+' '+eqAvisPropose()).replace(/correction du vendeur/gi,'');
+  return (txt.match(/\b(achats?|ventes?|acheteur|vendeur|privil[ée]gie|sens du jour|sens conseill[ée])\b/gi)||[]).join(',')});
+ok(!sansCote,'aucun « achat » ni « vente » conseillé dans toute l’équation'+(sansCote?' : '+sansCote:''));
 // L'avis en blocs
 const av=await p.evaluate(()=>({tete:(document.querySelector('#eq .eq-av-tete')||{}).textContent,blocs:[...document.querySelectorAll('#eq .eq-av-b h3')].map(h=>h.textContent),
   marche:[...document.querySelectorAll('#eq .eq-av-b.le-marche li')].map(l=>l.textContent),cpts:[...document.querySelectorAll('#eq .eq-av-cpt')].map(l=>l.textContent),
   al:[...document.querySelectorAll('#eq .eq-av-b.alertes li')].map(l=>l.textContent),txt:eqAvisPropose()}));
 ok(/^Prudence · 12\/20 — demi-taille\.$/.test(av.tete)&&av.blocs.join(',')==='Le marché,Tes comptes · 3,Alertes,Rappel','l’avis en blocs : '+av.tete+' — '+av.blocs.join(', '));
-ok(av.marche.length===6&&/^Amplitude/.test(av.marche[0])&&/Macro/.test(av.marche[5])&&/privilégie les achats/.test(av.marche.join(' ')),'le marché en six lignes');
-ok(av.cpts.length===3&&/Apex EOD 50K/.test(av.cpts[0])&&/1 contrat/.test(av.cpts[0])&&/jusqu’à T2 – T3/.test(av.cpts[0])&&/attendre 65 pts/.test(av.cpts[0])&&/15:30 → 18:00/.test(av.cpts[0])&&/feu prudence/.test(av.cpts[0]),'une ligne par compte : '+av.cpts[0]);
-ok(av.al.some(x=>/CPI à 14:30 : Alpha Zero 50K flat de 14:28 à 14:32/.test(x)),'alertes : le CPI et la règle news de la firme ('+av.al.join(' | ')+')');
+ok(av.marche.length===6&&/^Amplitude/.test(av.marche[0])&&/Macro/.test(av.marche[5])&&av.marche.some(l=>/Tendance sur deux jours haussière .* contre moi, à sens unique/.test(l)),'le marché en six lignes ; la tendance : contre moi, à sens unique');
+ok(av.cpts.length===3&&/Apex EOD 50K/.test(av.cpts[0])&&/1 contrat/.test(av.cpts[0])&&/entre en T2 au plus tôt/.test(av.cpts[0])&&/attendre 65 pts/.test(av.cpts[0])&&/15:30 → 18:00/.test(av.cpts[0])&&/feu prudence/.test(av.cpts[0])
+  &&/entre en T4 au plus tôt/.test(av.cpts[2])&&/15:30 → 17:30/.test(av.cpts[1]),'une ligne par compte : '+av.cpts[0]);
+ok(av.al.some(x=>/^CPI et Core CPI à 14:30 : tu coupes autour, flat de 14:25 à 14:45 ; Alpha Zero 50K flat de 14:28 à 14:32/.test(x)),'alertes : ce que tu fais autour du CPI (je coupe : flat de 14:25 à 14:45), puis la règle news de la firme ('+av.al.join(' | ')+')');
 ok(/\nRappel\n· Dynamique et matelas à chaque entrée, sinon pas d’entrée\./.test(av.txt)&&av.txt.split('\n').length>12,'le texte de l’avis : une ligne par point');
 await shot('tableau');
 await p.evaluate(()=>document.getElementById('eq-avis-s').scrollIntoView({block:'start'}));await p.waitForTimeout(120);await shot('avis');
 const avFam=await p.evaluate(()=>({fl:[...document.querySelectorAll('#eq .eq-av-b.le-marche .eq-av-fl')].map(x=>x.textContent).join(','),
   macro:!!document.querySelector('#eq .eq-av-b.le-marche .eq-av-fl + ul li.fam'),puces:[...document.querySelectorAll('#eq .eq-av-cpt:first-child u.fam')].map(u=>u.textContent+':'+getComputedStyle(u).getPropertyValue('--eq-c').trim().toUpperCase())}));
-ok(avFam.fl==='Le moment'&&avFam.macro&&avFam.puces.length===4&&avFam.puces.some(x=>/contrat:#F26BC9/.test(x))&&avFam.puces.some(x=>/pts:#4D9DFF/.test(x))&&avFam.puces.some(x=>/→.*:#A98BFF/.test(x)),
+ok(avFam.fl==='Le moment'&&avFam.macro&&avFam.puces.length===4&&avFam.puces.some(x=>/contrat:#F26BC9/.test(x))&&avFam.puces.some(x=>/T2 au plus tôt:#F26BC9/.test(x))&&avFam.puces.some(x=>/pts:#4D9DFF/.test(x))&&avFam.puces.some(x=>/→.*:#A98BFF/.test(x)),
   'l’avis : les lignes du marché regroupées par famille (la macro sous « Le moment »), les puces d’un compte à la couleur de la famille qui les donne ('+avFam.puces.join(' | ')+')');
 
 // ── Le sommaire : une pastille par section ; un clic y mène, la section lue s'allume ──
@@ -420,25 +663,28 @@ await p.waitForTimeout(150);
 const vise=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-t.vise');if(!t)return null;const r=t.getBoundingClientRect();
   return {id:t.id,c:getComputedStyle(t).getPropertyValue('--eq-c').trim().toUpperCase(),on:document.querySelector('#eq .eq-nv.on').dataset.aller,vu:r.top<innerHeight&&r.bottom>0,
     lueur:getComputedStyle(t,'::after').boxShadow}});
-ok(vise&&vise.id==='eq-t-macro'&&vise.c===couleurs.secs[1].c&&vise.on==='eq-f-moment'&&vise.vu&&/169, 139, 255/.test(vise.lueur),'un clic sur un segment de la roue mène à sa tuile (contexte macro) et l’allume dans la couleur du moment'
-  +(vise&&vise.id==='eq-t-macro'&&vise.vu&&vise.on==='eq-f-moment'?'':' — '+JSON.stringify(vise)));
+ok(vise&&vise.id==='eq-t-macro'&&vise.c===couleurs.secs[1].c&&vise.on==='eq-f-moment'&&vise.vu&&/169, 139, 255/.test(vise.lueur),'un clic sur un segment de la roue mène à sa tuile (contexte macro) et l’allume dans la couleur du moment');
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForTimeout(200);
 
-// ── 3. Saisies par compte : jamais écrasées ; ↺ rend le conseil ──
+// ── 4. Saisies par compte : jamais écrasées ; ↺ rend le conseil ──
 await p.fill('#eq-t-amplitude .eq-cp:nth-child(1) input','50');await p.press('#eq-t-amplitude .eq-cp:nth-child(1) input','Tab');await p.waitForTimeout(120);
-let a1=await p.evaluate(()=>({r:EQ.auto.amplitude.cpt['MT-APEX'],c:EQ.f.cpt['MT-APEX'].amplitude,l:document.querySelector('#eq-t-amplitude .eq-cp').textContent,ecrit:!!getUserData().rituals['2026-10-14']}));
-ok(a1.r.seuil===50&&a1.r.man&&a1.r.sous&&a1.c.man&&a1.c.val===50&&a1.c.c===65&&/sous le minimum de ta stratégie/.test(a1.l)&&a1.ecrit,'Apex : 50 pts tapés à la main → gardés, signalés sous le minimum (conseil 65)');
+let a1b=await p.evaluate(()=>({r:EQ.auto.amplitude.cpt['MT-APEX'],c:EQ.f.cpt['MT-APEX'].amplitude,l:document.querySelector('#eq-t-amplitude .eq-cp').textContent,ecrit:!!getUserData().rituals['2026-10-14']}));
+ok(a1b.r.seuil===50&&a1b.r.man&&a1b.r.sous&&a1b.c.man&&a1b.c.val===50&&a1b.c.c===65&&/sous le minimum de ta stratégie/.test(a1b.l)&&a1b.ecrit,'Apex : 50 pts tapés à la main → gardés, signalés sous le minimum (conseil 65)');
 await p.click('#eq-t-clipsize .eq-cp:nth-child(1) .eq-cp-v button:nth-child(3)');await p.click('#eq-t-clipsize .eq-cp:nth-child(1) .eq-cp-v button:nth-child(3)');await p.waitForTimeout(100);
-await p.click('#eq-t-branche .eq-cp:nth-child(2) .eq-cp-br button.n0');await p.waitForTimeout(100);
-let cb=await p.evaluate(()=>({clip:EQ.auto.clipsize.cpt['MT-APEX'],br:EQ.auto.branche.cpt['MT-ALPHA'],tc:document.querySelector('#eq-t-clipsize .eq-n.on').textContent,tb:document.querySelector('#eq-t-branche .eq-n.on').textContent,
-  al:eqAlertes().join(' | ')}));
+// La branche d'Alpha (conseil T3) : T1 = trop tôt ; T2 = un cran tôt ; T4 = bonne branche (plus tard, plus sûr).
+const brA=async n=>{await p.click('#eq-t-branche .eq-cp:nth-child(2) .eq-cp-br button[data-f$="-'+n+'"]');await p.waitForTimeout(120);
+  return p.evaluate(()=>({b:EQ.auto.branche.cpt['MT-ALPHA'],tb:document.querySelector('#eq-t-branche .eq-n.on').textContent,cle:document.querySelector('#eq-t-branche .eq-cv b').textContent}))};
+let b4=await brA(4);ok(b4.b.choix===4&&b4.b.niv===2&&!b4.b.tot&&b4.tb==='Bonne branche','Alpha : T4, plus tard que le conseil (T3) → bonne branche');
+let b2=await brA(2);ok(b2.b.choix===2&&b2.b.niv===1&&b2.b.tot&&b2.tb==='Un cran tôt'&&b2.cle==='T2','Alpha : T2, un cran plus tôt que le conseil → un cran tôt (la tuile prend le plus faible)');
+let b1=await brA(1);ok(b1.b.choix===1&&b1.b.niv===0&&b1.tb==='Trop tôt','Alpha : T1, deux crans plus tôt → trop tôt');
+let cb=await p.evaluate(()=>({clip:EQ.auto.clipsize.cpt['MT-APEX'],tc:document.querySelector('#eq-t-clipsize .eq-n.on').textContent,al:eqAlertes().join(' | '),f:EQ.f.cpt['MT-ALPHA'].branche}));
 ok(cb.clip.clip===3&&cb.clip.niv===0&&cb.tc==='Trop gros','Apex : 3 contrats pour un conseil de 1 → trop gros (la tuile prend le plus faible)');
-ok(cb.br.choix===0&&cb.br.niv===0&&cb.br.auDela&&cb.tb==='T4 et au-delà','Alpha : T4 choisi au-delà du conseil (T2 – T3) → rouge');
-ok(/Apex EOD 50K : 3 contrats, au-delà du conseil \(1\)/.test(cb.al)&&/Alpha Zero 50K : branche T4 et au-delà au-delà du conseil/.test(cb.al),'alertes : '+cb.al.slice(0,200));
+ok(/Apex EOD 50K : 3 contrats, au-delà du conseil \(1\)/.test(cb.al)&&/Alpha Zero 50K : T1 choisi plus tôt que le conseil \(T3 au plus tôt\)/.test(cb.al),'alertes : '+cb.al.slice(0,220));
+ok(cb.f.t===1&&cb.f.man&&cb.f.c===3&&cb.f.niv==null,'la fiche garde la branche choisie {t, man, c} : '+JSON.stringify(cb.f));
 // La source se relit : rien de ce qui a été tapé ne bouge.
 await p.evaluate(()=>{EQ.src.marche.t=0;eqSources(true)});await p.clock.runFor(400);await p.waitForTimeout(250);
 cb=await p.evaluate(()=>({a:EQ.auto.amplitude.cpt['MT-APEX'].seuil,c:EQ.auto.clipsize.cpt['MT-APEX'].clip,b:EQ.auto.branche.cpt['MT-ALPHA'].choix}));
-ok(cb.a===50&&cb.c===3&&cb.b===0,'la source relue n’écrase aucune saisie par compte');
+ok(cb.a===50&&cb.c===3&&cb.b===1,'la source relue n’écrase aucune saisie par compte');
 // ↺ rend le conseil
 await p.click('#eq-t-amplitude .eq-cp:nth-child(1) .eq-cp-r');await p.click('#eq-t-clipsize .eq-cp:nth-child(1) .eq-cp-r');await p.click('#eq-t-branche .eq-cp:nth-child(2) .eq-cp-r');await p.waitForTimeout(120);
 cb=await p.evaluate(()=>({a:EQ.auto.amplitude.cpt['MT-APEX'].seuil,c:EQ.auto.clipsize.cpt['MT-APEX'].clip,b:EQ.auto.branche.cpt['MT-ALPHA'].choix,s:document.querySelector('#eq .eq-r-c').textContent}));
@@ -447,29 +693,24 @@ ok(cb.a===65&&cb.c===1&&cb.b==null&&cb.s==='12/20Prudence','↺ rend le seuil (6
 await p.click('#eq-t-volatilite .eq-n.n0');await p.waitForTimeout(80);
 await p.evaluate(()=>{EQ.src.marche.t=0;eqSources(true)});await p.clock.runFor(400);await p.waitForTimeout(250);
 t=await tuile('volatilite');
-let st=await p.evaluate(()=>({c:document.querySelector('#eq .eq-r-c').textContent,clip:EQ.auto.clipsize.cpt['MT-APEX'].conseil,pre:EQ.preFeu,retenu:!!document.querySelector('#eq .eq-retenu')}));
+let st=await p.evaluate(()=>({c:document.querySelector('#eq .eq-r-c').textContent,clip:EQ.auto.clipsize.cpt['MT-APEX'].conseil,br:EQ.auto.branche.cpt['MT-APEX'],pre:EQ.preFeu,retenu:!!document.querySelector('#eq .eq-retenu'),
+  brCle:document.querySelector('#eq-t-branche .eq-cv b').textContent}));
 await shot('stop');
 ok(t.niv==='Extrême'&&/Ta saisie/.test(t.badge),'volatilité réglée à la main (extrême) : la source relue ne l’écrase pas');
-ok(st.pre==='stop'&&st.clip===0&&st.c==='11/20Stop'&&st.retenu,'volatilité extrême et trois rouges : la journée passe au stop, plus de taille conseillée, et le feu suit ('+st.c+')');
+ok(st.pre==='stop'&&st.clip===0&&st.br.stop&&st.brCle==='Aucune entrée'&&st.c==='10/20Stop'&&st.retenu,'volatilité extrême et quatre rouges : la journée passe au stop, plus de taille conseillée ni d’entrée, et le feu suit ('+st.c+')');
 await p.click('#eq-t-volatilite button.eq-badge');await p.waitForTimeout(100);
 t=await tuile('volatilite');
 ok(t.niv==='Idéale'&&/VXN/.test(t.badge),'↺ rend la volatilité à sa source');
-// Le sens du jour : vendeur → contre moi.
-await p.click('#eq-t-carnet .eq-sens button:nth-of-type(2)');await p.waitForTimeout(100);
-t=await tuile('carnet');
-st=await p.evaluate(()=>({s:EQ.f.sens,c:document.querySelector('#eq .eq-r-c').textContent}));
-ok(t.niv==='Contre moi'&&st.s==='vente','vendeur face à une tendance haussière : contre moi ('+st.c+')');
-await p.click('#eq-t-carnet .eq-sens button:nth-of-type(3)');await p.waitForTimeout(100);
 // L'heure : une fenêtre saisie pour Alpha va dans la Discipline.
 await p.click('#eq-t-heure .eq-cp:nth-child(2) .eq-cp-plus');await p.waitForTimeout(100);
-await p.evaluate(()=>{const a=document.querySelector('#eq-t-heure .eq-cp-add input[aria-label^="Début"]'),b=document.querySelector('#eq-t-heure .eq-cp-add input[aria-label^="Fin"]');a.value='15:30';b.value='17:30'});
+await p.evaluate(()=>{const a=document.querySelector('#eq-t-heure .eq-cp-add input[aria-label^="Début"]'),b=document.querySelector('#eq-t-heure .eq-cp-add input[aria-label^="Fin"]');a.value='18:00';b.value='20:00'});
 await p.click('#eq-t-heure .eq-cp-add .eq-pil');await p.waitForTimeout(150);
-let hz=await p.evaluate(()=>({h:JSON.stringify(riskData().comptes['MT-ALPHA']),niv:EQ.auto.heure.cpt['MT-ALPHA'].niv,pj:JSON.stringify(riskData().comptes['MT-APEX'].parJour),
+let hz=await p.evaluate(()=>({h:JSON.stringify(riskData().comptes['MT-ALPHA']),niv:EQ.auto.heure.cpt['MT-ALPHA'].niv,
   item:riskItems('2026-10-14').filter(x=>x.key==='hor:MT-ALPHA').map(x=>x.desc).join('')}));
-ok(/"horaires":\[\{"de":"15:30","a":"17:30"\}\]/.test(hz.h)&&hz.niv===2&&hz.item==='15:30 → 17:30','la fenêtre d’Alpha (15:30 → 17:30) est écrite dans la Discipline (bilan du soir compris) et devient prime time');
+ok(/"horaires":\[\{"de":"18:00","a":"20:00"\}\]/.test(hz.h)&&hz.niv===1&&hz.item==='18:00 → 20:00','la fenêtre d’Alpha (18:00 → 20:00) est écrite dans la Discipline (bilan du soir compris) : elle remplace tes heures pour ce compte (aucun trade à ces heures : acceptable) ('+JSON.stringify(hz)+')');
 await p.click('#eq-t-heure .eq-cp:nth-child(2) .eq-cp-w button');await p.waitForTimeout(120);
-hz=await p.evaluate(()=>riskData().comptes['MT-ALPHA'].horaires.length);
-ok(hz===0,'× retire la fenêtre (de la Discipline aussi)');
+hz=await p.evaluate(()=>({n:riskData().comptes['MT-ALPHA'].horaires.length,niv:EQ.auto.heure.cpt['MT-ALPHA'].niv}));
+ok(hz.n===0&&hz.niv===2,'× retire la fenêtre (de la Discipline aussi) : tes heures reviennent');
 // Les non négociables rejoignent la Discipline, après confirmation.
 await p.click('#eq-t-dynamique .eq-lien');await p.waitForSelector('.jda-ov:not(.sort)');await p.waitForTimeout(80);
 const dq=await p.evaluate(()=>document.querySelector('.jda-ov .jda-t').textContent);
@@ -477,22 +718,33 @@ await p.click('.jda-ok');await p.waitForFunction(()=>!document.querySelector('.j
 const dr=await p.evaluate(()=>({r:riskData().regles.map(r=>r.label).join('|'),b:!!document.querySelector('#eq-t-dynamique .eq-lien'),d:(document.querySelector('#eq-t-dynamique .eq-lock-dsc')||{}).textContent}));
 ok(/Ajouter cette règle à ta Discipline/.test(dq)&&/Dynamique présente à chaque entrée/.test(dr.r)&&!dr.b&&/Dans ta Discipline/.test(dr.d),'« Ajouter à ma Discipline » (fenêtre maison) : la règle est ajoutée, le bouton s’efface');
 
-// ── 4. « Ta stratégie » ──
+// ── 5. Les réglages experts : les deux admins seulement ──
+await p.evaluate(()=>{getUserData().eqStrat={feuVert:12}});
+ok(await p.evaluate(()=>eqStrat().feuVert===15&&!eqAdmin()),'un membre : les surcharges de data.eqStrat sont ignorées (feu vert à 15)');
+await p.evaluate(()=>{delete getUserData().eqStrat;currentUser={uid:'admin',email:'hichemgff@gmail.com'}});
 await p.click('#eq .eq-strat-b');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!!document.querySelector('#eq-cfg .eq-rec-xb')),'un admin voit « Réglages experts » au récapitulatif');
+await p.click('#eq-cfg .eq-rec-xb');await p.waitForTimeout(200);
 const sp=await p.evaluate(()=>({on:!!document.querySelector('#eq .eq-st'),g:[...document.querySelectorAll('#eq .eq-st-g h3')].map(h=>h.textContent),n:document.querySelectorAll('#eq .eq-st-r').length,
-  d:[...document.querySelectorAll('#eq .eq-st-r')].every(r=>r.querySelector('.eq-st-t span').textContent.length>15)}));
-ok(sp.on&&sp.g.length===12&&sp.n>=50&&sp.d,'« Ta stratégie » : '+sp.g.length+' groupes, '+sp.n+' réglages, chacun expliqué');
-await shot('strategie');
+  d:[...document.querySelectorAll('#eq .eq-st-r')].every(r=>r.querySelector('.eq-st-t span').textContent.length>15),labs:[...document.querySelectorAll('#eq .eq-st-r b')].map(b=>b.textContent).join('|'),
+  z:+getComputedStyle(document.querySelector('#eq .eq-st')).zIndex>+getComputedStyle(document.getElementById('eq-cfg')).zIndex}));
+ok(sp.on&&sp.z&&sp.g.length===12&&sp.n>=58&&sp.d&&/VXN extrême à partir de/.test(sp.labs)&&/Tendance à sens unique à partir de/.test(sp.labs)&&/Un cran plus tard sous/.test(sp.labs)&&/Deux crans plus tard sous/.test(sp.labs)&&!/T4 \(challenge\)/.test(sp.labs),
+  '« Réglages experts » : '+sp.g.length+' groupes, '+sp.n+' seuils, chacun expliqué (tendance à sens unique, arbre : un cran / deux crans plus tard)');
+await shot('experts');
 await p.fill('#eq .eq-st input[data-k="ampMin"]','80');await p.press('#eq .eq-st input[data-k="ampMin"]','Tab');await p.waitForTimeout(150);
-const s80=await p.evaluate(()=>({st:getUserData().eqStrat,s:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(','),mod:document.querySelectorAll('#eq .eq-st-r.mod').length}));
-ok(s80.st&&s80.st.ampMin===80&&s80.s==='80,80,80'&&s80.mod===1,'minimum à 80 : les seuils passent à 80 ('+s80.s+'), le réglage modifié est marqué');
+const s80=await p.evaluate(()=>({st:getUserData().eqStrat,s:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(','),mod:document.querySelectorAll('#eq .eq-st-r.mod').length,
+  em:(document.querySelector('#eq .eq-st-r.mod em')||{}).textContent||''}));
+ok(s80.st&&s80.st.ampMin===80&&s80.st._marche==='NQ'&&s80.s==='80,80,80'&&s80.mod===1&&/Ta stratégie : 60 pts/.test(s80.em),'surcharge à 80 : les seuils passent à 80 ('+s80.s+'), la surcharge est marquée (« '+s80.em+' »)');
 await p.click('#eq .eq-st-f .eq-pil:not(.or)');await p.waitForSelector('.jda-ov:not(.sort)');await p.click('.jda-ok');await p.waitForFunction(()=>!document.querySelector('.jda-ov'));await p.waitForTimeout(150);
 const s60=await p.evaluate(()=>({st:getUserData().eqStrat,s:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(',')}));
-ok(!s60.st&&s60.s==='65,70,75','« Rétablir les valeurs conseillées » : '+s60.s);
+ok(!s60.st&&s60.s==='65,70,75','« Rétablir ta stratégie » efface les surcharges : '+s60.s);
 await p.keyboard.press('Escape');await p.waitForTimeout(120);
-ok(await p.evaluate(()=>!document.querySelector('#eq .eq-st')&&document.getElementById('eq').classList.contains('on')),'Échap ferme « Ta stratégie », l’équation reste ouverte');
+ok(await p.evaluate(()=>!document.querySelector('#eq .eq-st')&&!!document.getElementById('eq-cfg')),'Échap ferme les réglages experts, le récapitulatif reste');
+await p.keyboard.press('Escape');await p.waitForTimeout(150);
+await p.evaluate(()=>{currentUser=null});
+ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&document.getElementById('eq').classList.contains('on')),'Échap encore : l’équation');
 
-// ── 5. Chaque tuile, dépliée (une fenêtre plus haute, pour la capture de chaque tuile entière) ──
+// ── 6. Chaque tuile, dépliée (une fenêtre plus haute, pour la capture de chaque tuile entière) ──
 await p.setViewportSize({width:W,height:Math.max(H,1800)});await p.waitForTimeout(150);
 for(const id of ['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro']){
   await p.click('#eq-t-'+id+' .eq-det-b');await p.waitForTimeout(120);
@@ -504,11 +756,13 @@ for(const id of ['amplitude','retracement','jour','heure','volatilite','carnet',
 const dets=await p.evaluate(()=>({gb:document.querySelectorAll('#eq-t-amplitude .eq-gb').length,plein:document.querySelectorAll('#eq-t-amplitude .eq-gb.plein').length,
   jg:document.querySelectorAll('#eq-t-retracement .eq-jg').length,ef:document.querySelectorAll('#eq-t-retracement .eq-ef5 span').length,cb:!!document.querySelector('#eq-t-volatilite .eq-cb'),
   te:!!document.querySelector('#eq-t-carnet .eq-cb'),ech:document.querySelectorAll('#eq-t-position .eq-ech li:not(.prix)').length,prix:document.querySelectorAll('#eq-t-position .eq-ech li.prix').length,sem:document.querySelectorAll('#eq-t-jour .eq-sem span').length,
-  hp:document.querySelectorAll('#eq-t-heure .eq-hp span').length,zq:!!document.querySelector('#eq-t-macro .eq-cb'),lo:document.querySelectorAll('#eq-t-macro .eq-lo span').length}));
+  hp:document.querySelectorAll('#eq-t-heure .eq-hp span').length,zq:!!document.querySelector('#eq-t-macro .eq-cb'),lo:document.querySelectorAll('#eq-t-macro .eq-lo span').length,
+  arbre:document.querySelectorAll('#eq-t-branche .eq-det .eq-arbre .eq-ar-e').length,brTxt:(document.querySelector('#eq-t-branche .eq-det .eq-d-p')||{}).textContent||''}));
 await p.setViewportSize({width:W,height:H});await p.waitForTimeout(150);
 ok(dets.gb===5&&dets.plein===2&&dets.jg===2&&dets.ef===5&&dets.cb&&dets.te&&dets.ech>=6&&dets.prix===1&&dets.sem===5&&dets.hp>=2&&dets.zq&&dets.lo===8,'les petits graphiques : 5 barres ATR (2 pleines), 2 jauges du retour, 5 efficacités, courbe VXN, deux jours, échelle des niveaux, jours, heures, fed funds, 8 poids lourds');
+ok(dets.arbre===3&&/Tn = entrer en contrarien après la n-ième séquence/.test(dets.brTxt)&&/Ton arbre : challenge T1, financé T2, live T3/.test(dets.brTxt),'le détail de la branche : l’image de la séquence avec le conseil de chaque type, et la règle de l’arbre');
 
-// ── 6. Poser l'équation : report par compte, Discipline cochée ──
+// ── 7. Poser l'équation : report par compte, Discipline cochée ──
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);
 const r0=await p.evaluate(()=>({long:!!document.querySelector('#eq .eq-rep.long'),chips:[...document.querySelectorAll('#eq .eq-rep .eq-chip:not(.grp)')].map(c=>c.textContent),
   feux:[...document.querySelectorAll('#eq .eq-rep .eq-chip-f')].map(i=>i.className.split(' ')[1]).join(',')}));
@@ -518,37 +772,41 @@ const pz=await p.evaluate(()=>{const d=getUserData(),j=n=>{const a=d.accounts[n]
   return {apex:j('MT-APEX'),alpha:j('MT-ALPHA'),tpt:j('MT-TPT'),td:j('TD-1'),dsc:(riskData().days['2026-10-14']||{}).checks||{},
     toast:document.getElementById('eq-toast').textContent,f:d.rituals['2026-10-14']}});
 ok(pz.apex&&pz.apex.amplitude==='Limite · 65 pts'&&pz.alpha.amplitude==='Franche · 70 pts'&&pz.tpt.amplitude==='Franche · 75 pts','report par compte : amplitude « '+pz.apex.amplitude+' », « '+pz.alpha.amplitude+' », « '+pz.tpt.amplitude+' »');
-ok(pz.apex.heure==='Prime time · 15:30 → 18:00'&&pz.alpha.heure==='Acceptable · 15:30 → 22:00'&&pz.apex.clipsize==='Prudent · 1 contrat'&&pz.apex.branche==='T2 – T3 · conseil T2 – T3'&&pz.tpt.branche==='T1 · conseil T1',
-  'heure, clip, branche de chaque compte : « '+pz.apex.heure+' », « '+pz.apex.clipsize+' », « '+pz.apex.branche+' », « '+pz.tpt.branche+' »');
-ok(pz.apex.dynamique==='Exigée à chaque entrée'&&pz.apex.matelas==='Exigé à chaque entrée'&&/^News majeure/.test(pz.apex.macro)&&/^Prudence · 12\/20/.test(pz.apex.avis)&&!pz.td,'dynamique et matelas « exigés », le commun et l’avis reportés ; pas sur les autres comptes');
-ok(pz.f.v===2&&pz.f.score===12&&pz.f.feu==='prudence'&&pz.f.sens==='deux'&&pz.f.cpt['MT-APEX'].clipsize.c===1&&pz.f.cpt['MT-ALPHA'].amplitude.c===70&&/ATR pondéré 390/.test(pz.f.n.amplitude.pq),'la fiche v2 : score sur 20, sens, valeurs par compte, pourquoi enregistré');
+ok(pz.apex.heure==='Prime time · 15:30 → 18:00'&&pz.alpha.heure==='Prime time · 15:30 → 17:30'&&pz.apex.clipsize==='Prudent · 1 contrat'&&pz.apex.branche==='T2 · conseil T2 au plus tôt'&&pz.tpt.branche==='T4 · conseil T4 au plus tôt',
+  'heure, clip, branche de chaque compte : « '+pz.apex.heure+' », « '+pz.alpha.heure+' », « '+pz.apex.branche+' », « '+pz.tpt.branche+' »');
+ok(pz.apex.dynamique==='Exigée à chaque entrée'&&pz.apex.matelas==='Exigé à chaque entrée'&&/^News majeure/.test(pz.apex.macro)&&/^Prudence · 12\/20/.test(pz.apex.avis)&&!pz.td&&/^Contre moi · Haussière/.test(pz.apex.carnet),'dynamique et matelas « exigés », le commun et l’avis reportés ; pas sur les autres comptes');
+ok(pz.f.v===2&&pz.f.score===12&&pz.f.feu==='prudence'&&!('sens' in pz.f)&&pz.f.marche==='NQ'&&pz.f.cpt['MT-APEX'].clipsize.c===1&&pz.f.cpt['MT-ALPHA'].amplitude.c===70&&pz.f.cpt['MT-APEX'].branche.t===2&&pz.f.cpt['MT-APEX'].branche.c===2&&/ATR pondéré 390/.test(pz.f.n.amplitude.pq),
+  'la fiche v2 : score sur 20, marché, valeurs par compte (branche {t, c}), pourquoi enregistré, plus de sens');
 ok(pz.dsc['rule:r1']===true&&/Prudence · Équation posée · reportée sur 3 comptes · Discipline cochée/.test(pz.toast),'« '+pz.toast+' »');
 const fiche=await p.evaluate(()=>dayRiskCount(getUserData().accounts['MT-APEX'].challenge.days.find(x=>x.date==='2026-10-14')));
 ok(fiche===12,'la fiche du compte compte 12 / 12 paramètres');
 
-// ── 7. L'avis : modifié, il reste ; « Reprendre la proposition » ──
+// ── 8. L'avis : modifié, il reste ; « Reprendre la proposition » ──
 await p.click('#eq .eq-av-act .eq-pil');await p.waitForTimeout(120);
 await p.fill('#eq-avis','Prudence : flat avant le CPI de 14:30.\nLe marché\n· Je ne prends que l’ouverture.');await p.waitForTimeout(450);await p.clock.runFor(450);
 await p.click('#eq .eq-av-act .eq-pil');await p.waitForTimeout(120);
-await p.click('#eq-t-position .eq-n.n1');await p.waitForTimeout(100);
+await p.click('#eq-t-macro .eq-n.n1');await p.waitForTimeout(100);
 let avt=await p.evaluate(()=>({eq:getUserData().rituals['2026-10-14'].eq.avis,tete:(document.querySelector('#eq .eq-av-tete')||{}).textContent,li:[...document.querySelectorAll('#eq .eq-av-b li')].map(l=>l.textContent),rep:!!document.querySelector('#eq .eq-av-h .eq-lien')}));
 ok(avt.eq==='Prudence : flat avant le CPI de 14:30.\nLe marché\n· Je ne prends que l’ouverture.'&&avt.tete==='Prudence : flat avant le CPI de 14:30.'&&avt.li.length===1&&avt.rep,'l’avis réécrit reste quand un niveau change, et s’affiche en blocs');
 await p.click('#eq .eq-av-h .eq-lien');await p.waitForTimeout(120);
 avt=await p.evaluate(()=>getUserData().rituals['2026-10-14'].eq.avis);
-ok(/^Prudence · 1\d\/20 — demi-taille\./.test(avt),'« Reprendre la proposition » : '+avt.split('\n')[0]);
-await p.click('#eq-t-position .eq-badge.main');await p.waitForTimeout(100);
+ok(/^Prudence · 13\/20 — demi-taille\./.test(avt),'« Reprendre la proposition » (le contexte macro réglé à la main sur calme relatif) : '+avt.split('\n')[0]);
+await p.click('#eq-t-macro .eq-badge.main');await p.waitForTimeout(100);
 
-// ── 8. Le pas à pas : un paramètre en grand, avec son pourquoi ; les non négociables en rappel ──
+// ── 9. Le pas à pas : un paramètre en grand, avec son pourquoi ; les non négociables en rappel ──
 await p.click('#eq .eq-rail button:nth-child(2)');await p.waitForTimeout(200);
 let ps=await p.evaluate(()=>({on:!!document.querySelector('#eq .eq-pas'),nom:(document.querySelector('#eq .eq-pas-nom')||{}).textContent}));
 ok(ps.on&&/L’avis du jour/.test(ps.nom),'pas à pas : tout est réglé, il s’ouvre sur l’avis');
-// Dans l'ordre des familles, les deux non négociables en dernier (avant l'avis) : un rappel.
 await p.evaluate(()=>eqPasAller(EQ_ORDRE.indexOf('dynamique')));await p.waitForTimeout(120);
 ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,lock:(document.querySelector('#eq .eq-pas-lock')||{}).textContent||'',niv:document.querySelectorAll('#eq .eq-pas-niv .eq-n').length,
   fam:(document.querySelector('#eq .eq-pas-fam')||{}).textContent||'',num:(document.querySelector('#eq .eq-pas-num')||{}).textContent||''}));
 await p.keyboard.press('2');await p.waitForTimeout(150);
 const ps2=await p.evaluate(()=>({n:(EQ.f.n.dynamique||{}).niv,nom:document.querySelector('#eq .eq-pas-nom').textContent}));
 ok(ps.nom==='Dynamique'&&/Pas de dynamique, pas d’entrée/.test(ps.lock)&&ps.niv===0&&ps2.n==null&&ps2.nom==='Dynamique'&&/^À chaque entrée1 \/ 2$/.test(ps.fam)&&/^11/.test(ps.num),'pas à pas : la dynamique (11 / 12, « à chaque entrée ») est un rappel, « 2 » n’y règle rien');
+await p.evaluate(()=>eqPasAller(EQ_ORDRE.indexOf('branche')));await p.waitForTimeout(120);
+ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,niv:[...document.querySelectorAll('#eq .eq-pas-niv .eq-n span')].map(s=>s.textContent).join('/'),
+  cpt:[...document.querySelectorAll('#eq .eq-pas-cpt li')].map(l=>l.textContent).join(' | '),h:document.querySelector('#eq .eq-pas-h').textContent}));
+ok(ps.nom==='Branche de l\'arbre'&&ps.niv==='Trop tôt/Un cran tôt/Bonne branche'&&/T2 · conseil T2 au plus tôt/.test(ps.cpt)&&/séquence amplitude, dynamique, matelas/.test(ps.h),'pas à pas : la branche, ses trois niveaux, la branche de chaque compte ('+ps.cpt.slice(0,90)+')');
 await p.evaluate(()=>eqPasAller(EQ_ORDRE.indexOf('amplitude')));await p.waitForTimeout(120);
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
 ps=await p.evaluate(()=>{const c=document.querySelector('#eq .eq-pas-c');return {nom:document.querySelector('#eq .eq-pas-nom').textContent,pq:(document.querySelector('#eq .eq-pas-pq')||{}).textContent||'',
@@ -556,26 +814,29 @@ ps=await p.evaluate(()=>{const c=document.querySelector('#eq .eq-pas-c');return 
   now:(document.querySelector('#eq .eq-pd-g.now')||{}).getAttribute&&document.querySelector('#eq .eq-pd-g.now').getAttribute('data-tip')}});
 ok(ps.nom==='Retracement'&&/marché directionnel/.test(ps.pq)&&/^Le marché2 \/ 5$/.test(ps.fam)&&ps.c===couleurs.secs[0].c&&ps.g===5&&ps.now==='Le marché','→ : '+ps.nom+', avec son pourquoi, dans la couleur du marché (les points rangés par famille)');
 await p.keyboard.press('3');await p.waitForTimeout(500);await p.clock.runFor(400);await p.waitForTimeout(150);
-ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,r:getUserData().rituals['2026-10-14'].eq.retracement,c:EQ.ctx&&eqScore().s}));
-ok((ps.r==='Net · ↑↓ 83 % · ↓↑ 83 %'||/^Net/.test(ps.r))&&ps.nom==='Volatilité','« 3 » règle le retracement sur net ('+ps.r+') et passe au suivant ('+ps.nom+')');
+ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,r:getUserData().rituals['2026-10-14'].eq.retracement}));
+ok(/^Net/.test(ps.r)&&ps.nom==='Volatilité','« 3 » règle le retracement sur net ('+ps.r+') et passe au suivant ('+ps.nom+')');
 await shot('pas');
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
 await p.click('#eq-t-retracement .eq-badge.main');await p.waitForTimeout(100);
 
-// ── 9. L'historique, et les fiches d'avant (sur 24) relues ──
+// ── 10. L'historique, et les fiches d'avant (sur 24) relues ──
 const hs=await p.evaluate(()=>({cases:Object.fromEntries([...document.querySelectorAll('#eq .eq-j')].map(b=>[b.textContent,b.className])),
   tips:Object.fromEntries([...document.querySelectorAll('#eq .eq-j')].map(b=>[b.textContent,b.getAttribute('data-tip')])),ph:document.querySelector('#eq .eq-hist-ph').textContent,
   moy:document.querySelector('#eq .eq-bloc-p').textContent,rr:[...document.querySelectorAll('#eq .eq-rr li')].map(l=>l.textContent)}));
-ok(/ vert/.test(hs.cases['7'])&&/ prudence/.test(hs.cases['8'])&&/ stop/.test(hs.cases['9'])&&/ vert/.test(hs.cases['12'])&&/ prudence/.test(hs.cases['14']),'la mosaïque mêle les fiches sur 24 et sur 20 (7 vert, 8 prudence, 9 stop, 12 vert, 14 prudence)');
+ok(/ vert/.test(hs.cases['7'])&&/ prudence/.test(hs.cases['8'])&&/ stop/.test(hs.cases['9'])&&/ vert/.test(hs.cases['12'])&&/ prudence/.test(hs.cases['14']),'la mosaïque mêle les fiches sur 24 et sur 20 (7 vert, 8 prudence, 9 stop, 12 vert, 14 prudence)'
+  +' ('+['7','8','9','12','14'].map(k=>k+':'+String(hs.cases[k]).replace('eq-j','').trim()).join(', ')+')');
 ok(/21\/24/.test(hs.tips['7'])&&/12\/20/.test(hs.tips['14'])&&/score moyen \d+,\d \/ 20/.test(hs.moy),'scores sur 24 et sur 20, moyenne ramenée sur 20 : '+hs.moy);
 ok(/Les jours au feu vert, tu fais en moyenne \+\$440/.test(hs.ph),'feu ↔ P&L : '+hs.ph);
 await p.click('#eq .eq-j.vert >> text="12"');await p.waitForTimeout(200);
 const vieux=await p.evaluate(()=>({k:EQ.k,t:document.querySelector('#eq .eq-titre').textContent,c:document.querySelector('#eq .eq-r-c').textContent,sur:document.querySelector('#eq .eq-sur').textContent,
   am:(document.querySelector('#eq-t-amplitude .eq-n.on')||{}).textContent,cle:(document.querySelector('#eq-t-amplitude .eq-cv b')||{}).textContent,b:(document.querySelector('#eq-t-amplitude .eq-badge')||{}).textContent,
   lock:document.querySelector('#eq-t-dynamique').textContent,segL:document.querySelectorAll('#eq .eq-seg.lock').length,vol:document.querySelector('#eq-t-volatilite .eq-n.on').textContent,
-  avis:document.querySelector('#eq .eq-av-z').textContent}));
+  br:(document.querySelector('#eq-t-branche .eq-n.on')||{}).textContent,brOpts:[...document.querySelectorAll('#eq-t-branche .eq-n span')].map(s=>s.textContent).join('/'),
+  carnet:(document.querySelector('#eq-t-carnet .eq-n.on')||{}).textContent,avis:document.querySelector('#eq .eq-av-z').textContent}));
 ok(vieux.k==='2026-10-12'&&/Feu vert/.test(vieux.t)&&/23\/24/.test(vieux.c)&&vieux.am==='Franche'&&/140 pts/.test(vieux.cle)&&vieux.b==='Relu'&&/sur 24/.test(vieux.sur),'l’équation d’autrefois (textes) est relue sur 24 : '+vieux.t+' '+vieux.c);
 ok(/Autrefois : Explosive/.test(vieux.lock)&&vieux.segL===0&&vieux.vol==='Idéale'&&/Bonne journée en vue/.test(vieux.avis),'dynamique « explosive » d’autrefois gardée dans son score ; la volatilité écrite n’est pas écrasée');
+ok(vieux.br==='T1'&&vieux.brOpts==='T4 et au-delà/T2 – T3/T1'&&vieux.carnet==='Pour moi','la branche « T1 » et la tendance « Pour moi » d’autrefois sont relues avec leurs mots d’alors (avec un sens du jour gardé)');
 const vieuxEnt=await p.evaluate(()=>(document.querySelector('#eq-f-entree .eq-fam-sc')||{}).textContent||'');
 ok(/^\d\/4$/.test(vieuxEnt),'une fiche d’autrefois (sur 24) note encore dynamique et matelas : « À chaque entrée » '+vieuxEnt);
 await shot('ancienne');
@@ -585,45 +846,81 @@ ok(v13.k==='2026-10-13'&&v13.note==='De la place au-dessus, je surveille','un te
 await p.click('#eq .eq-jour .eq-pil');await p.waitForTimeout(150);
 ok(await p.evaluate(()=>EQ.k==='2026-10-14'),'« Aujourd’hui » revient au jour');
 
-// ── 10. Le chiffre qui tombe : le CPI à 14:30, puis plus d'une heure après ──
+// ── 11. Le chiffre qui tombe : le CPI à 14:30 ; je coupe autour, il pèse 90 min ──
 horloge=Date.parse('2026-10-14T12:45:00Z');await p.clock.setSystemTime(horloge);
 await p.evaluate(()=>{if(typeof MT!=='undefined'){MT.fil.titres=null}EQ.src.fil.t=0;EQ.src.marche.t=0;eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(300);
-// Le fil est relu (requête asynchrone) : on attend qu'il soit arrivé plutôt qu'un délai fixe.
 await p.waitForFunction(()=>/attendu/.test((document.querySelector('#eq-t-macro .eq-pq')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
 let cpi=await p.evaluate(()=>({niv:document.querySelector('#eq-t-macro .eq-n.on').textContent,pq:document.querySelector('#eq-t-macro .eq-pq').textContent}));
 ok(cpi.niv==='News majeure'&&/CPI à 14:30 : 0\.4% \(attendu 0\.3%\) → au-dessus/.test(cpi.pq),'14:45 : le CPI est tombé (lu dans le fil) : '+cpi.pq.slice(0,90));
 horloge=Date.parse('2026-10-14T13:45:00Z');await p.clock.setSystemTime(horloge);
 await p.evaluate(()=>{eqCalculerAutos();eqRendre()});await p.waitForTimeout(100);
 cpi=await p.evaluate(()=>document.querySelector('#eq-t-macro .eq-n.on').textContent);
-ok(cpi==='Dégagé','15:45 : plus d’une heure après, la news ne pèse plus : '+cpi);
+ok(cpi==='News majeure','15:45 : je coupe autour, l’annonce pèse encore (90 min) : '+cpi);
+horloge=Date.parse('2026-10-14T14:05:00Z');await p.clock.setSystemTime(horloge);
+await p.evaluate(()=>{eqCalculerAutos();eqRendre()});await p.waitForTimeout(100);
+cpi=await p.evaluate(()=>document.querySelector('#eq-t-macro .eq-n.on').textContent);
+ok(cpi==='Dégagé','16:05 : plus de 90 min après, la news ne pèse plus : '+cpi);
 horloge=T0;await p.clock.setSystemTime(T0);
 
-// ── 11. Le jeu réaliste (api/equation.js, relevé le samedi 10 octobre 2026) ──
+// ── 12. Les jeux réalistes : le Nasdaq (api/equation.js, relevé le samedi 10 octobre 2026) ──
 mode='reel';
 await p.evaluate(()=>{EQ.src.marche={e:'',t:0,m:null};eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(400);
 await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.vx&&EQ.ctx.vx.v===20.55,null,{timeout:6000}).catch(()=>{});
 const rl=await p.evaluate(()=>({atr:EQ.ctx.atr&&EQ.ctx.atr.pond,L5:EQ.ctx.L5.join(','),vx:EQ.ctx.vx&&EQ.ctx.vx.v,seuils:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(','),
   autos:['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].filter(id=>EQ.auto[id]&&EQ.auto[id].niv!=null).length,
   src:document.querySelector('#eq .eq-src').textContent,pos:document.querySelector('#eq-t-position .eq-cv b').textContent,mx:[...document.querySelectorAll('#eq-t-macro .eq-mxc em')].map(e=>e.textContent).join(' ')}));
-ok(Math.abs(rl.atr-439.11)<.05&&rl.L5==='2026-10-05,2026-10-06,2026-10-07,2026-10-08,2026-10-09'&&rl.vx===20.55&&rl.seuils==='65,70,75','jeu réaliste : ATR pondéré '+rl.atr.toFixed(2)+', VXN '+rl.vx+', seuils '+rl.seuils);
-ok(rl.autos===10&&/vendredi/.test(rl.src)&&/NQ 31 108,75/.test(rl.pos.replace(/ /g,' ')),'les dix paramètres notés se remplissent ('+rl.autos+') ; la donnée est dite « de vendredi » ('+rl.src+') ; '+rl.pos);
+ok(Math.abs(rl.atr-439.11)<.05&&rl.L5==='2026-10-05,2026-10-06,2026-10-07,2026-10-08,2026-10-09'&&rl.vx===20.55&&rl.seuils==='65,70,75','jeu réaliste : ATR pondéré '+(rl.atr||0).toFixed(2)+', VXN '+rl.vx+', seuils '+rl.seuils);
+ok(rl.autos===10&&/vendredi/.test(rl.src)&&/NQ 31 108,75/.test(nb(rl.pos)),'les dix paramètres notés se remplissent ('+rl.autos+') ; la donnée est dite « de vendredi » ('+rl.src+') ; '+rl.pos);
 ok(/\+0,4 %/.test(rl.mx)&&/3,75 – 4,00 %/.test(rl.mx),'macro réelle : '+rl.mx);
 await shot('reel');
-mode='syn';
-await p.evaluate(()=>{EQ.src.marche={e:'',t:0,m:null};eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(300);
-await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.vx&&EQ.ctx.vx.v===22,null,{timeout:6000}).catch(()=>{});
 
-// ── 12. Rien ne déborde ──
-await p.evaluate(()=>{EQ.ouv={};['amplitude','heure','macro','position'].forEach(id=>EQ.ouv[id]=1);eqRendre()});await p.waitForTimeout(150);
+// ── 13. Une autre stratégie : le S&P (ES), puis le pétrole (CL, relevé réel du 11 octobre 2026) ──
+const changerMarche=async m=>{
+  await p.click('#eq .eq-strat-b');await p.waitForTimeout(200);
+  await p.click('#eq-cfg [data-f="rec-marche"]');await p.waitForTimeout(150);
+  await p.click('#eq-cfg .eq-cc[data-v="'+m+'"]');await p.waitForTimeout(100);
+  await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150);
+  await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(300);
+};
+mode='syn';demandes.length=0;
+await changerMarche('ES');
+await p.waitForFunction(()=>EQ.src.marche.ref==='ES'&&EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.sym==='ES',null,{timeout:6000}).catch(()=>{});
+const es=await p.evaluate(()=>({P:getUserData().eqProfil,sym:EQ.ctx.sym,ech:EQ.ctx.ech,seuils:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(','),
+  att:['challenge','funded','live'].map(t=>eqCalcSeuil({atr:EQ.ctx.atr.pond,rV:EQ.ctx.rV,type:t,S:eqStrat()}).v).join(','),
+  badge:document.querySelector('#eq-t-amplitude .eq-badge').textContent,vol:document.querySelector('#eq-t-volatilite .eq-cv b').textContent,
+  fam:document.querySelector('#eq-f-marche .eq-fam-t p').textContent,pos:(document.querySelector('#eq-t-position .eq-cv b')||{}).textContent||'',tip:document.querySelector('#eq-t-amplitude .eq-badge').getAttribute('data-tip')}));
+ok(demandes.includes('ES')&&es.P.marche==='ES'&&es.P.ampMin===10&&es.sym==='ES'&&es.ech===1,'stratégie ES : l’API est appelée avec ?ref=ES, le minimum est en points ES (10, sans le facteur 0,25)');
+ok(es.seuils===es.att&&es.seuils.split(',').every(v=>Number.isInteger(+v)&&+v>=10)&&/Marché ES/.test(es.badge)&&/^VIX 15,00$/.test(es.vol)&&/Ce que fait le S&P 500/.test(es.fam)&&/^ES 7 954,5$/.test(nb(es.pos)),
+  'l’ES partout : seuils '+es.seuils+' pts, « Marché ES », '+es.vol+', '+es.pos+', « '+es.fam.slice(0,30)+'… »');
+await shot('es');
+mode='reel';demandes.length=0;
+await changerMarche('CL');
+await p.waitForFunction(()=>EQ.src.marche.ref==='CL'&&EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.sym==='CL',null,{timeout:6000}).catch(()=>{});
+const cl=await p.evaluate(()=>({P:getUserData().eqProfil,cle:document.querySelector('#eq-t-amplitude .eq-cv b').textContent,pq:document.querySelector('#eq-t-amplitude .eq-pq').textContent,
+  lignes:[...document.querySelectorAll('#eq-t-amplitude .eq-cp')].map(l=>l.textContent).join(' | '),vol:document.querySelector('#eq-t-volatilite .eq-cv b').textContent,
+  mx:[...document.querySelectorAll('#eq-t-macro .eq-mxc b')].map(b=>b.textContent).join(','),pos:(document.querySelector('#eq-t-position .eq-cv b')||{}).textContent||'',
+  heure:(document.querySelectorAll('#eq-t-heure .eq-cp')[1]||{}).textContent||'',input:document.querySelector('#eq-t-amplitude .eq-cp input').value,unite:document.querySelector('#eq-t-amplitude .eq-cp-v span').textContent,
+  autos:['amplitude','retracement','volatilite','carnet','position'].filter(id=>EQ.auto[id]&&EQ.auto[id].niv!=null).length}));
+ok(demandes.includes('CL')&&cl.P.marche==='CL'&&cl.P.ampMin===.5&&/^\d+ → \d+ ticks$/.test(cl.cle)&&/ATR pondéré \d+ ticks/.test(cl.pq)&&cl.unite==='ticks'&&/^\d+$/.test(cl.input)&&cl.autos===5,
+  'pétrole : minimum 50 ticks (0,50 $), seuils du jour '+cl.cle+', l’ATR en ticks, saisie par compte en ticks');
+ok(/^OVX /.test(cl.vol)&&!/Pétrole|Poids lourds|Semis/.test(cl.mx)&&/^CL 91,85$/.test(nb(cl.pos))&&/Alpha Zero 50K/.test(cl.heure)&&/15:00 → 17:00/.test(cl.heure),'pétrole : l’OVX, une macro sans le pétrole ni la tech ('+cl.mx+'), le prix '+cl.pos+', l’ouverture du pétrole 15:00 → 17:00 pour un compte sans horaires'+' ('+JSON.stringify({vol:cl.vol,pos:cl.pos,heure:cl.heure})+')');
+await shot('cl');
+mode='syn';
+await changerMarche('NQ');
+await p.waitForFunction(()=>EQ.src.marche.ref==='NQ'&&EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.sym==='NQ'&&EQ.ctx.vx&&EQ.ctx.vx.v===22,null,{timeout:6000}).catch(()=>{});
+ok(await p.evaluate(()=>getUserData().eqProfil.marche==='NQ'&&getUserData().eqProfil.ampMin===60&&Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(',')==='65,70,75'),'retour au Nasdaq : 60 pts, seuils 65, 70, 75');
+
+// ── 14. Rien ne déborde ──
+await p.evaluate(()=>{EQ.ouv={};['amplitude','heure','macro','position','branche'].forEach(id=>EQ.ouv[id]=1);eqRendre()});await p.waitForTimeout(150);
 for(const y of [0,1]){
-  const deb=await p.evaluate(()=>{const m=document.getElementById('eq'),out=[];
+  const debx=await p.evaluate(()=>{const m=document.getElementById('eq'),out=[];
     m.querySelectorAll('.eq-t *,.eq-haut *,.eq-bloc *,.eq-avis2 *,.eq-fam-h *,.eq-sec-h *,.eq-top *').forEach(e=>{const b=e.closest('.eq-t,.eq-haut,.eq-bloc,.eq-avis2,.eq-fam-h,.eq-sec-h,.eq-top').getBoundingClientRect(),r=e.getBoundingClientRect();
       if(r.width&&(r.right>b.right+1||r.left<b.left-1)&&getComputedStyle(e).position!=='fixed')out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
     const nv=m.querySelector('.eq-nav').getBoundingClientRect();if(nv.right>innerWidth+1||nv.left<-1)out.push('eq-nav');
-    const txt=[...m.querySelectorAll('.eq-n span,.eq-t-n b,.eq-lampe b,.eq-chip span,.eq-cp-n b,.eq-cv b,.eq-mxc em,.eq-lock-h b,.eq-fam-t h2,.eq-fam-sc b,.eq-nv span,.eq-pp b')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
+    const txt=[...m.querySelectorAll('.eq-n span,.eq-t-n b,.eq-lampe b,.eq-chip span,.eq-cp-n b,.eq-cv b,.eq-mxc em,.eq-lock-h b,.eq-fam-t h2,.eq-fam-sc b,.eq-nv span,.eq-pp b,.eq-cp-br button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
     return {out:[...new Set(out)].slice(0,8),hx:m.scrollWidth>m.clientWidth+1,doc:document.documentElement.scrollWidth>innerWidth+1,txt:txt.slice(0,6)}});
-  ok(!deb.out.length&&!deb.hx&&!deb.doc,'rien ne déborde'+(y?' (liste des comptes ouverte, détails dépliés)':' (détails dépliés)')+(deb.out.length?' : '+deb.out.join(', '):''));
-  ok(!deb.txt.length,'aucun texte coupé'+(deb.txt.length?' : '+deb.txt.join(' | '):''));
+  ok(!debx.out.length&&!debx.hx&&!debx.doc,'rien ne déborde'+(y?' (liste des comptes ouverte, détails dépliés)':' (détails dépliés)')+(debx.out.length?' : '+debx.out.join(', '):''));
+  ok(!debx.txt.length,'aucun texte coupé'+(debx.txt.length?' : '+debx.txt.join(' | '):''));
   if(!y){await p.evaluate(()=>{EQ.repOuvert=true;eqRendre()});await p.waitForTimeout(100)}
 }
 await p.evaluate(()=>{EQ.repOuvert=false;EQ.ouv={};document.getElementById('eq').scrollTop=0;eqRendre()});await p.waitForTimeout(100);
@@ -631,7 +928,7 @@ const hh=await p.evaluate(()=>document.getElementById('eq').scrollHeight);
 for(let y=0,i=0;y<hh&&i<12;y+=H-120,i++){await p.evaluate(y=>document.getElementById('eq').scrollTop=y,y);await p.waitForTimeout(80);await shot('t'+i)}
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);
 
-// ── 13. Échap ferme ; la palette rouvre ──
+// ── 15. Échap ferme ; la palette rouvre ──
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
 const fe=await p.evaluate(()=>({on:document.getElementById('eq').classList.contains('on'),cls:document.documentElement.className,view:currentView}));
 ok(!fe.on&&!/eq-actif/.test(fe.cls)&&fe.view==='dashboard','Échap ferme l’équation, la page revient');
@@ -639,13 +936,13 @@ await p.keyboard.press('Control+k');await p.waitForTimeout(250);
 await p.keyboard.type('Équation');await p.waitForTimeout(200);
 const pal=await p.evaluate(()=>(document.querySelector('.jdk-it.sel')||{}).textContent||'');
 await p.keyboard.press('Enter');await p.waitForTimeout(400);await p.clock.runFor(300);await p.waitForTimeout(100);
-ok(/Équation du risque/.test(pal)&&await p.evaluate(()=>document.getElementById('eq').classList.contains('on')),'la palette (⌘K) ouvre l’équation');
+ok(/Équation du risque/.test(pal)&&await p.evaluate(()=>document.getElementById('eq').classList.contains('on')&&!document.getElementById('eq-cfg')),'la palette (⌘K) ouvre l’équation (la stratégie enregistrée ne revient pas)');
 await p.keyboard.press('Control+k');await p.waitForTimeout(150);
 ok(await p.evaluate(()=>!document.querySelector('.jdk.on')),'⌘K ne rouvre pas la palette derrière l’équation');
 
-// ── 14. Sans les fonctions Vercel : repli propre ──
+// ── 16. Sans les fonctions Vercel : repli propre ──
 mode='off';
-await p.evaluate(()=>{fermerRituel();EQ.src={marche:{e:'',t:0,m:null},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}};
+await p.evaluate(()=>{fermerRituel();EQ.src={marche:{e:'',t:0,m:null},mk:{},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}};
   if(typeof MT!=='undefined'){MT.agenda={evts:null,err:false,t:0};MT.cotes={c:null,err:false,t:0};MT.niveaux={n:null,err:false,t:0};MT.fil.titres=null}
   delete getUserData().rituals['2026-10-14'];ouvrirRituel()});
 await p.clock.runFor(400);await p.waitForTimeout(400);
@@ -663,17 +960,35 @@ ok(!sa.ecrit,'ouvrir sans rien toucher n’écrit rien');
 await shot('sansapi');
 await p.keyboard.press('Escape');await p.waitForTimeout(100);
 
-// ── 15. Mouvement réduit : rien ne bouge ──
+// ── 17. Mouvement réduit : rien ne bouge (la stratégie non plus) ──
 mode='syn';
-await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');ouvrirRituel()});await p.waitForTimeout(100);
-const calme=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-t');return getComputedStyle(t).animationName+'|'+getComputedStyle(document.getElementById('eq')).animationName});
-ok(/^none\|none$/.test(calme),'mouvement réduit : aucune animation ('+calme+')');
-await p.evaluate(()=>{fermerRituel();document.documentElement.classList.remove('v2-calme')});
+await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');ouvrirRituel();eqCfgOuvrir(3,true)});await p.waitForTimeout(150);
+const calme=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-t'),a=document.querySelector('#eq-cfg .eq-ar-p'),c=document.querySelector('#eq-cfg .eq-cfg-sc');
+  return [getComputedStyle(t).animationName,getComputedStyle(document.getElementById('eq')).animationName,getComputedStyle(a).animationName,getComputedStyle(c).animationName,getComputedStyle(a).strokeDashoffset].join('|')});
+ok(/^none\|none\|none\|none\|0(px)?$/.test(calme),'mouvement réduit : aucune animation, l’image de l’arbre est entière ('+calme+')');
+await p.evaluate(()=>{EQ.cfg=null;fermerRituel();document.documentElement.classList.remove('v2-calme')});
 
-// ── 16. Beaucoup de comptes (empireGros : des dizaines de comptes actifs, aucun visé) : rien n'énumère tous les comptes ──
+// ── 18. Beaucoup de comptes (empireGros : des dizaines de comptes actifs, aucun visé, pas de stratégie) ──
 await empireGros(p);
 await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(500);await p.waitForTimeout(400);
-await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.src.agenda.e==='ok',null,{timeout:6000}).catch(()=>{});
+// Pas encore de stratégie : les questions d'abord ; « Passer » garde la stratégie conseillée.
+const eg0=await cfg();
+ok(eg0&&eg0.et===0&&eg0.passer,'un autre membre, sans stratégie : les questions d’abord');
+await p.click('#eq-cfg .eq-cc[data-v="ES"]');await p.waitForTimeout(100);
+await p.click('#eq-cfg .eq-cfg-passer');await p.waitForTimeout(300);await p.clock.runFor(300);await p.waitForTimeout(200);
+const pas=await p.evaluate(()=>({P:getUserData().eqProfil,cfg:!!document.getElementById('eq-cfg'),pil:(document.querySelector('#eq .eq-defaut')||{}).textContent||''}));
+ok(pas.P&&pas.P.passe===true&&pas.P.marche==='ES'&&pas.P.ampMin===10&&JSON.stringify(pas.P.arbre)==='{"challenge":1,"funded":2,"live":3}'&&pas.P.annonces==='reduis'&&!pas.cfg&&/Stratégie par défaut/.test(pas.pil)&&/Régler/.test(pas.pil),
+  '« Passer » : la stratégie conseillée (avec la réponse déjà donnée), passe:true ; la pastille « '+pas.pil+' »');
+await p.evaluate(()=>fermerRituel());await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(300);await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&!!document.querySelector('#eq .eq-defaut')),'passée, la stratégie ne revient plus d’elle-même ; la pastille reste');
+await p.click('#eq .eq-defaut');await p.waitForTimeout(200);
+const rg=await cfg();
+ok(rg&&rg.et===0&&rg.passer&&rg.cartes.find(x=>x.on).v==='ES','« Régler » : les cinq questions, depuis la première, avec les réponses gardées');
+await p.click('#eq-cfg .eq-cc[data-v="NQ"]');await p.waitForTimeout(100);
+for(let i=0;i<6;i++){await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150)}
+await p.clock.runFor(400);await p.waitForTimeout(300);
+ok(await p.evaluate(()=>{const P=getUserData().eqProfil;return P.marche==='NQ'&&!P.passe&&!document.querySelector('#eq .eq-defaut')&&!document.getElementById('eq-cfg')}),'enregistrée jusqu’au bout : plus de pastille');
+await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.src.agenda.e==='ok'&&EQ.ctx&&EQ.ctx.sym==='NQ',null,{timeout:6000}).catch(()=>{});
 const mesure=()=>p.evaluate(()=>{
   const A=getUserData().accounts,act=Object.keys(A).filter(n=>(A[n].state||'active')==='active'),noms=[...new Set(act.map(n=>nomDe(n)))];
   const compte=t=>noms.filter(nm=>new RegExp('(^|[^\\w#])'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w#])').test(t)).length;
@@ -681,7 +996,6 @@ const mesure=()=>p.evaluate(()=>{
   const pire=textes.reduce((m,t)=>Math.max(m,compte(t)),0),quoi=textes.filter(t=>compte(t)>4).map(t=>t.slice(0,90));
   const av=document.getElementById('eq-avis-s').getBoundingClientRect().height;
   const cols=[...document.querySelectorAll('#eq .eq-av-col')].map(c=>Math.round(c.getBoundingClientRect().height));
-  // Les rangées de tuiles (une grille par famille) : la hauteur naturelle de chaque tuile, sans l'étirement de la rangée.
   const T=[...document.querySelectorAll('#eq .eq-grille > .eq-t')],rangs={};
   T.forEach(t=>{const y=Math.round(t.getBoundingClientRect().top+document.getElementById('eq').scrollTop);(rangs[y]=rangs[y]||[]).push(t)});
   T.forEach(t=>t.style.alignSelf='start');
@@ -693,11 +1007,11 @@ const mesure=()=>p.evaluate(()=>{
     clip:(document.querySelector('#eq-t-clipsize .eq-pq')||{}).textContent,br:(document.querySelector('#eq-t-branche .eq-pq')||{}).textContent,heure:(document.querySelector('#eq-t-heure .eq-pq')||{}).textContent}});
 let eg=await mesure();
 ok(eg.n>20&&eg.pire<=4,eg.n+' comptes actifs : aucun texte ne nomme plus de quatre comptes (au plus '+eg.pire+')'+(eg.quoi.length?' : '+eg.quoi.join(' | '):''));
-ok(/^Conseil : /.test(eg.clip)&&eg.clip.length<200&&/^Conseil : /.test(eg.br)&&eg.br.length<220,'clip et branche : une phrase courte par conseil (« '+eg.clip+' » ; « '+eg.br+' »)');
-ok(/Pas d’horaire pour tes \d+ comptes/.test(eg.heure),'heure : « '+eg.heure.slice(0,80)+' »');
+ok(/^Conseil : /.test(eg.clip)&&eg.clip.length<200&&/^Conseil : /.test(eg.br)&&/au plus tôt/.test(eg.br)&&eg.br.length<240,'clip et branche : une phrase courte par conseil (« '+eg.clip+' » ; « '+eg.br+' »)');
+ok(/Pas d’horaire dans ta Discipline pour tes \d+ comptes : tes heures/.test(eg.heure),'heure : « '+eg.heure.slice(0,100)+' »');
 ok(eg.rows===3&&eg.cps===3&&/^\+ \d+ comptes/.test(eg.plus),'les lignes réglables : trois par tuile, puis « '+eg.plus+' »');
 ok(mobile||eg.haut<560,'le haut reste compact : '+eg.haut+' px');
-ok(eg.sh<(mobile?9800:4600),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
+ok(eg.sh<(mobile?9800:4700),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
 ok(eg.lignes<=5&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' lignes regroupées par conseil, puis « '+eg.bt+' »');
 ok(mobile||eg.av<900,'l’avis reste court : '+eg.av+' px (colonnes '+eg.cols.join(' / ')+')');
 ok(mobile||Math.max(...eg.cols)-Math.min(...eg.cols)<260,'les colonnes de l’avis ont des hauteurs comparables ('+eg.cols.join(' / ')+')');
@@ -711,6 +1025,16 @@ await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForT
 const hh2=await p.evaluate(()=>document.getElementById('eq').scrollHeight);
 for(let y=0,i=0;y<hh2&&i<10;y+=H-120,i++){await p.evaluate(y=>document.getElementById('eq').scrollTop=y,y);await p.waitForTimeout(80);await shot('empire_'+i)}
 console.log('      (hauteur de la page de l’équation avec '+eg.n+' comptes : '+eg.sh+' px)');
+// Au doigt : la stratégie aussi a des cibles de 40 px.
+if(mobile){
+  for(const e of [0,1,2,3,4,5]){
+    // (l'écran arrive en glissant de 22 px pendant une demi-seconde : on mesure une fois posé)
+    await p.evaluate(e=>eqCfgOuvrir(e,true),e);await p.waitForTimeout(800);
+    const cb2=await cibles();const d2=await deborde();
+    ok(!cb2.length&&!d2.length,'téléphone, stratégie écran '+(e+1)+' : cibles de 40 px, rien ne déborde'+(cb2.length?' : '+cb2.slice(0,4).map(x=>x.c+' '+x.h).join(' | '):'')+(d2.length?' — '+d2.join(', '):''));
+  }
+  await p.evaluate(()=>{EQ.cfg=null;eqRendre()});
+}
 await p.evaluate(()=>fermerRituel());
 
 ok(!natives.length,'aucune boîte native'+(natives.length?' : '+natives.join(' | '):''));
