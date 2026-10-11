@@ -176,7 +176,7 @@ html.v2 .account-card.cpt-c.t-nul{--c:#C9C9D0;--c2:#EDEDF0;--cf:220,220,228}
 html.v2 .account-card.cpt-c.t-off{--c:#77777F;--c2:#A4A4AC;--cf:150,150,158}
 html.v2 .account-card.cpt-c:hover{border-color:color-mix(in srgb,var(--c) 42%,rgba(255,255,255,.12))!important;background-image:var(--lg-voile)!important;
   box-shadow:var(--lg-arete),var(--lg-ombre),0 22px 46px -26px rgba(var(--cf),.55)!important}
-html.v2 .account-card.cpt-c:focus-visible{outline:2px solid var(--c2);outline-offset:3px}
+html.v2 .account-card.cpt-c:focus-within{border-color:color-mix(in srgb,var(--c) 42%,rgba(255,255,255,.12))!important}
 /* le liseré du haut, à la couleur du compte (rouge sur un compte cramé) */
 html.v2 .account-card.cpt-c::before{content:''!important;position:absolute!important;left:22px!important;right:22px!important;top:0!important;height:2px!important;border-radius:0 0 3px 3px!important;
   background:var(--c)!important;opacity:.9!important;box-shadow:0 0 14px 1px rgba(var(--cf),.55)!important;z-index:3}
@@ -226,6 +226,9 @@ html.v2 .account-card.cpt-c .acc-boss{margin:0!important;width:100%}
 .cpt-lg.sm{width:28px;height:28px;flex-basis:28px;border-radius:9px}
 .cpt-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cpt-nom{font-size:15px;font-weight:650;color:#F6F6F8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em}
+html.v2 .account-card.cpt-c button.cpt-nom{all:unset;box-sizing:border-box;display:block;max-width:100%;cursor:pointer;font-family:Geist,Inter,system-ui,sans-serif!important;font-size:15px!important;font-weight:650!important;
+  color:#F6F6F8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px!important;padding:0!important;line-height:1.25!important;background:none!important;border:0!important}
+html.v2 .account-card.cpt-c button.cpt-nom:focus-visible{outline:2px solid var(--c2);outline-offset:3px}
 .cpt-id em{font-style:normal;font-size:12px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.v2 .account-card.cpt-c :is(.cpt-mb,.cpt-grip){all:unset;box-sizing:border-box;flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
   color:rgba(237,237,240,.72);background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.09)!important;transition:background .2s,color .2s,border-color .2s,opacity .2s}

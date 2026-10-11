@@ -215,7 +215,8 @@ function cptDuree(E){
   var j=cptJours(a.createdAt,fin||(typeof todayISO==='function'?todayISO():''));
   return j==null?'—':(j<1?'1 j':j+' j');
 }
-function cptKsHTML(E){
+function cptKsHTML(E){return '<div class="cpt-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'}
+function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
     if(E.st!=='active'){
@@ -244,7 +245,7 @@ function cptKsHTML(E){
       }else k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):'aucune encore'));
     }
   }
-  return '<div class="cpt-ks" data-carre>'+k.join('')+'</div>';
+  return k;
 }
 // La ligne du bas : le cycle du financé, le drawdown du challenge (à l'essai), sinon la dernière séance.
 function cptLigneHTML(E){
@@ -318,18 +319,19 @@ function cptCourbeHTML(E,W,H){
     +'<circle class="fin '+(fin>=0?'g':'p')+'" cx="'+X(S.length-1).toFixed(1)+'" cy="'+Y(fin).toFixed(1)+'" r="3"/></svg>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
-function cptActionHTML(E){
+function cptActionHTML(E,fiche){
   var n=cptJs(E.n), C=E.cyc;
   if(E.st==='active'){
-    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
+    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
       +cptIco('usd')+'<span>Payout sorti</span></button>';
-    return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
+    return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" aria-label="Challenge passé" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
   }
   if(E.st==='passed'){
-    if(E.enfant)return '<button type="button" class="cpt-act voir" onclick="event.stopPropagation();cptVoirFinance(\''+n+'\')">'+cptIco('fleche')+'<span>Voir le financé</span></button>';
+    if(E.enfant)return '<button type="button" class="cpt-act voir" aria-label="Voir le financé" onclick="event.stopPropagation();cptVoirFinance(\''+n+'\')">'+cptIco('fleche')+'<span>Voir le financé</span></button>';
+    if(fiche)return '';
     return '<button type="button" class="cpt-act voir" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptIco('fiche')+'<span>Ouvrir la fiche</span></button>';
   }
-  return '<button type="button" class="cpt-act restore-btn" onclick="event.stopPropagation();restoreAccount(\''+n+'\')">'+cptIco('retour')+'<span>Restaurer</span></button>';
+  return '<button type="button" class="cpt-act restore-btn" aria-label="Restaurer" onclick="event.stopPropagation();restoreAccount(\''+n+'\')">'+cptIco('retour')+'<span>Restaurer</span></button>';
 }
 /* La carte d'un compte. data !== getUserData() : la carte d'un autre (l'admin), en lecture seule. */
 function cptCarteHTML(name,data){
@@ -346,12 +348,13 @@ function cptCarteHTML(name,data){
   var grip=!ro&&accGroupe==='aucun'?'<span class="acc-drag-handle cpt-grip" draggable="true" data-tip="Glisser pour ranger" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">'+CPT_GRIP+'</span>':'';
   var menu=ro?'':'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button>';
   var plS=E.size?(E.total/E.size*100):0;
-  return '<div class="'+cls+'" data-name="'+cptE(name)+'" draggable="false"'
-      +(ro?'':' tabindex="0" role="link" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="openAccountPage(\''+n+'\')" onkeydown="if((event.key===\'Enter\'||event.key===\' \')&&event.target===this){event.preventDefault();openAccountPage(\''+n+'\')}"')+'>'
+  // Toute la carte s'ouvre d'un clic ; au clavier, c'est le nom (un vrai bouton) qui ouvre la fiche.
+  return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
+      +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
     +'<span class="cpt-dec" aria-hidden="true"><i class="cpt-mot">'+cptE(tailleMot)+'</i><i class="cpt-sol"></i><i class="cpt-spot"></i><i class="cpt-halo"></i></span>'
     +'<div class="cpt-haut">'+cptBandeHTML(E)+'</div>'
     +'<div class="cpt-h">'+cptLogo(E.firme)
-      +'<div class="cpt-id"><b class="cpt-nom">'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
+      +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-g">'+cptCadranHTML(E)
       +'<span class="cpt-ce"><b class="cpt-pl '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" data-v="'+Math.round(E.total)+'">'+cptS(E.total)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
@@ -395,7 +398,7 @@ function cptViseurOff(w){w.classList.remove('vise');var x=w.querySelector('.cpt-
 
 /* ══ 3. Le menu ⋯ ══
    Une liste maison posée au-dessus de la page : tout ce qu'on peut faire du compte, selon son état. */
-function cptMenuItems(E){
+function cptMenuItems(E,fiche){
   var it=[], a=E.a, mk=function(ic,t,fn,cls){it.push({ic:ic,t:t,fn:fn,cls:cls||''})}, sep=function(){if(it.length&&it[it.length-1]!=='-')it.push('-')};
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
@@ -415,14 +418,15 @@ function cptMenuItems(E){
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer définitivement','deleteAccountPermanently','danger');
   }
+  if(fiche)it=it.filter(function(x){return x==='-'||x.fn!=='openAccountPage'}).filter(function(x,i,t){return x!=='-'||(i>0&&t[i-1]!=='-'&&i<t.length-1)});
   return it;
 }
-function cptMenu(btn,name){
+function cptMenu(btn,name,fiche){
   var deja=CPT.menu&&CPT.menu.btn===btn;
   cptMenuFermer();
   if(deja)return;
   var data=getUserData();if(!data||!data.accounts[name])return;
-  var E=cptEtat(name,data,(data.accounts[name].phase)||currentPhase), it=cptMenuItems(E);
+  var E=cptEtat(name,data,(data.accounts[name].phase)||currentPhase), it=cptMenuItems(E,fiche==='fiche');
   var m=document.createElement('div');
   m.className='cpt-menu';m.setAttribute('role','menu');m.setAttribute('aria-label','Actions de '+E.nom);m.dataset.casse='non';
   m.innerHTML='<div class="cpt-menu-h">'+cptLogo(E.firme,'sm')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></span></div>'
@@ -802,6 +806,7 @@ function cptLkLignesHTML(l,noms,E){
 /* ── Après le rendu : l'arrivée (cadrans, chiffres) seulement à l'entrée sur la page ── */
 function cptApres(grid){
   var h=document.getElementById('cpt-salle');
+  if(typeof currentView!=='undefined'&&currentView==='account'&&currentAccount&&typeof cptFicheSuivre==='function')cptFicheSuivre();
   var entree=!!window.cptEntree;window.cptEntree=false;
   if(entree&&!cptCalme())cptAnimer(grid,h);
 }
@@ -860,9 +865,12 @@ function cptCompter(el,delai){
   // Le retour d'une fiche ramène à la carte qu'on avait quittée.
   if(typeof oO==='function')window.openAccountPage=function(){
     CPT.scroll=typeof currentView!=='undefined'&&currentView==='dashboard'?window.scrollY:null;
+    if(typeof CPT_FIC==='object')CPT_FIC.vue='';
     cptMenuFermer();
     return oO.apply(this,arguments);
   };
+  var oV=window.accVue;
+  if(typeof oV==='function')window.accVue=function(champ,v){if(champ==='vue'&&cptV2())return cptVue(v);return oV.apply(this,arguments)};
   var oM=window.jdV2Maj;
   if(typeof oM==='function')window.jdV2Maj=function(){var r=oM.apply(this,arguments);try{if(typeof currentView!=='undefined'&&currentView==='dashboard')renderAccounts()}catch(_){}return r};
 })();

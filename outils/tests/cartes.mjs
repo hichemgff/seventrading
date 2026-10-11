@@ -25,14 +25,19 @@ await p.evaluate(()=>{
   openPhase('challenge');
 });
 await p.waitForTimeout(1600);
-const T=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.name,t:e.offsetWidth+'x'+e.offsetHeight,carnet:!!e.querySelector('.acc-tv')})));
+const T=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.name,t:e.offsetWidth+'x'+e.offsetHeight,
+  carnet:e.querySelectorAll('.cpt-tv .cpt-tvc').length,code:e.querySelectorAll('.cpt-cb-b i').length,menu:!!e.querySelector('.cpt-mb'),act:(e.querySelector('.cpt-act')||{}).textContent||''})));
 console.log(JSON.stringify(T));
-ok(T.length===4&&T.every(c=>c.t===(c.carnet?'320x661':'320x599')),'tailles des cartes : 320×599, 320×661 avec le carnet');
+// Toutes les cartes font 320 × 599 : le carnet (trois pastilles) prend la place du code-barres des séances.
+ok(T.length===4&&T.every(c=>c.t==='320x599'),'tailles des cartes : 320×599, carnet compris');
+ok(T.find(c=>c.n==='A1').carnet===3&&T.filter(c=>c.n!=='A1').every(c=>!c.carnet&&c.code>0),'carnet en trois pastilles, sinon le code-barres des séances');
+ok(T.every(c=>c.menu&&/Challenge passé/.test(c.act)),'une action visible (Challenge passé) et le menu ⋯ sur chaque carte');
 await p.evaluate(()=>{const c=document.querySelector('.account-card');c.scrollIntoView({block:'start'});window.scrollBy(0,-100)});
 await p.waitForTimeout(1800);
 await p.screenshot({path:S+'shots/cartes_'+W+'.png'});
 // Survol de la courbe
-const sv=await p.evaluate(()=>{const s=document.querySelector('.account-card[data-name="A2"] .acc-chart-svg');if(!s)return null;const r=s.getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+r.height/2}});
+const sv=await p.evaluate(()=>{const s=document.querySelector('.account-card[data-name="A2"] .cpt-sk');if(!s)return null;s.scrollIntoView({block:'center'});const r=s.getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+r.height/2}});
 if(sv){await p.mouse.move(sv.x,sv.y);await p.waitForTimeout(300);await p.screenshot({path:S+'shots/cartes_survol_'+W+'.png'})}
+ok(sv&&/Séance \d/.test(await p.evaluate(()=>(document.querySelector('.account-card[data-name="A2"] .cpt-sk-b')||{}).textContent||'')),'survol de la courbe : la bulle de la séance');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

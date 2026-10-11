@@ -14,7 +14,7 @@ await p.evaluate(()=>{
   openPhase('challenge');
 });
 await p.waitForTimeout(500);
-ok(await p.evaluate(()=>!document.querySelector('.account-card .acc-dd')),'carte challenge : pas de drawdown');
+ok(await p.evaluate(()=>{const c=[...document.querySelectorAll('.account-card')];return c.length>0&&!c.some(e=>/Drawdown/.test(e.innerText))&&!document.querySelector('.account-card .cpt-an .ddv')}),'carte challenge : pas de drawdown');
 await p.evaluate(()=>openAccountPage('ACC-01-C'));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>document.getElementById('acc-dd').innerHTML===''&&!document.querySelector('#modal-days input[onchange*="ddReste"]')),'fiche challenge : ni panneau ni champ drawdown');
 await p.evaluate(()=>{closeAccountPage();markChallengePassed('ACC-01-C')});
@@ -23,7 +23,7 @@ ok(!(await p.evaluate(()=>document.getElementById('val-overlay').classList.conta
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>{const d=getUserData();const f=Object.values(d.accounts).find(a=>a.sourceChallengeName==='ACC-01-C');return f&&!f.live&&d.accounts['ACC-01-C'].state==='passed'}),'compte financé créé');
 await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(2500);
-const c=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.acc-balance').textContent+'|'+(e.querySelector('.acc-dd')||{}).textContent});
+const c=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.cpt-solde b').textContent+'|'+(e.querySelector('.cpt-ln')||{}).textContent});
 ok(/^\$51,500\|(✓ Payout n°\d dispo|Buffer ✓ · payout n°\d)Retirable \$500/.test(c),'carte financée : cycle buffer → payout : '+c);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>/Retraits/.test(document.getElementById('acc-dd').textContent)&&!!document.querySelector('#modal-days input[onchange*="payout"]')),'fiche financée : panneau Retraits et champ payout');
@@ -34,7 +34,7 @@ await p.waitForSelector('.cpf-dlg input[data-k="montant"]');
 await p.fill('.cpf-dlg input[data-k="montant"]','200');
 await p.screenshot({path:S+'shots/essai_payout_dlg.png'});
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(1600);
-const c2=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.acc-balance').textContent+'|'+(e.querySelector('.acc-dd')||{}).textContent+'|'+payoutsTotal(getUserData().accounts['ACC-02-F'].funded)});
+const c2=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.cpt-solde b').textContent+'|'+(e.querySelector('.cpt-ln')||{}).textContent+'|'+payoutsTotal(getUserData().accounts['ACC-02-F'].funded)});
 ok(/^\$51,300\|(✓ Payout n°\d dispo|Buffer ✓ · payout n°\d)Retirable \$300\|500$/.test(c2),'payout du compte : solde et retirable : '+c2);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(500);
 const lst=await p.evaluate(()=>[...document.querySelectorAll('#acc-dd .po-l')].map(l=>l.innerText.replace(/\s+/g,' ')));
