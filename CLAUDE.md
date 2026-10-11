@@ -1539,16 +1539,20 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   les jours de payout, total de la semaine ; dessous par jour de la semaine et semaine par semaine), **le carnet**
   (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2 — valent aussi pour le carnet d'une
   séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, **trade
-  par trade en cascade** — chaque trade une marche du cumul d'avant au cumul d'après, verte / rouge, reliées d'un fil, en
-  HTML (`.cpd-wf-c.tv-bar`, bulles du carnet) ; l'ancienne courbe à aire a été jugée « pire qu'avant » — et, pour une
-  séance (16 trades au plus), une carte par trade `.cpd-tr` —, séances à code-barres), **le journal des séances**
-  (`jourResume` enveloppé : fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip`,
+  par trade en barres** (`.cpd-tpt`, d'après la capture de l'utilisateur) — une barre par trade partie de zéro, verte
+  au-dessus, rouge en dessous, graduations à gauche, quadrillage discret, heures en bas, trade nul en petit cadre pointillé,
+  survol = barre cernée et bulle du carnet (`.cpd-wf-c.tv-bar`) ; ni courbe à aire (« pire qu'avant ») ni cascade — et,
+  pour une séance (16 trades au plus), une carte par trade `.cpd-tr` (▲ Long en vert, ▼ Short en rouge) —, séances à code-barres), **le journal des séances**
+  (`jourResume` enveloppé, `cpdResume` : page de calendrier de la date, petite courbe de la séance `cpdSpark`, note en
+  dix crans — vert de 7 à 10, **orange de 4 à 6**, rouge en dessous, choix de l'utilisateur —, P&L et sa barre d'ampleur ; fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip`,
   **vrai logo YouTube** `CPD_YT` pour une vidéo YouTube, note en crans, P&L et cumul) ; **la séance dépliée en plaques**
   (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
   et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
   **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
   caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre, puis les
-  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). Chaque plaque s'anime une fois
+  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
+  vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
+  jamais un voile vert délavé derrière une ligne ; **le blanc n'est pas une couleur d'accent** (Long en vert, Short en rouge). Chaque plaque s'anime une fois
   à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).

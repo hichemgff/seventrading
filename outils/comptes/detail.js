@@ -528,31 +528,31 @@ function cpdTvGrille(R,jour){
     +c('Série perdante',R.serieP,'r','d’affilée')
     +'</div>';
 }
-// Trade par trade, en cascade (choix de l'utilisateur : « plus visuel, plus design ») : chaque trade est une
-// marche qui part du cumul d'avant et arrive au cumul d'après — verte si elle monte, rouge si elle descend —,
-// reliées par un fil ; les séances séparées d'un filet daté. Pour une séance (peu de trades), dessous, une
-// carte par trade : son heure, son sens, sa taille, ses points, sa durée, son net et le cumul après lui.
+/* Trade par trade (choix de l'utilisateur, d'après sa capture) : une barre par trade, partie de zéro — verte au-dessus,
+   rouge en dessous, coins arrondis du côté de la donnée —, graduations à gauche, quadrillage discret, heures en bas ;
+   un trade nul est un petit cadre pointillé ; survoler une barre la cerne et ouvre la bulle du trade (tvBrancherTip). */
 function cpdTvCourbe(trades,taux,titre,val){
   if(!trades.length)return '';
-  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux), a=cum;cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,a:a,cum:cum}});
-  var n=P.length, peu=n<=16, vs=[0];P.forEach(function(p){vs.push(p.cum)});
-  var mx=Math.max.apply(null,vs), mn=Math.min.apply(null,vs), e=(mx-mn)||1;mx+=e*.08;mn-=e*.08;e=mx-mn;
-  var Y=function(v){return (mx-v)/e*100}, z=Y(0);
-  var cols='', avant='', dl=-99, dates='';
+  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux);cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,cum:cum}});
+  var n=P.length, peu=n<=16;
+  var mx=0, mn=0;P.forEach(function(p){mx=Math.max(mx,p.net);mn=Math.min(mn,p.net)});
+  var G=cpdGrad(mn,mx,4);mx=Math.max(mx,G.l[G.l.length-1]);mn=Math.min(mn,G.l[0]);
+  var e=(mx-mn)||1, Y=function(v){return (mx-v)/e*100}, z=Y(0);
+  var pas=Math.max(1,Math.ceil(n/(peu?n:9))), cols='', heures='', vg='';
   P.forEach(function(p){
-    var hi=Math.max(p.a,p.cum), h=Math.max(.8,Math.abs(p.cum-p.a)/e*100), nv=p.t.date!==avant;
-    if(nv){var l=p.i/n*100;if(p.i>0&&l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}else if(!p.i){dates+='<span style="left:0">'+cptE(cptDate(p.t.date))+'</span>';dl=0}avant=p.t.date}
-    cols+='<div class="tv-bar cpd-wf-c'+(nv&&p.i?' nv':'')+'" style="--k:'+Math.min(p.i,90)+'"'
+    var h=Math.abs(p.net)/e*100, nul=h<.6, haut=p.net>=0;
+    cols+='<div class="tv-bar cpd-wf-c" style="--k:'+Math.min(p.i,90)+'"'
       +' data-n="'+(p.i+1)+'" data-h="'+esc(String(p.t.t0||'').slice(0,8))+' → '+esc(String(p.t.t1||'').slice(0,8))+'"'
       +' data-s="'+(p.t.sens==='L'?'LONG':'SHORT')+'" data-q="'+p.t.qty+'" data-net="'+p.net.toFixed(2)+'" data-cum="'+p.cum.toFixed(2)+'"'
       +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'">'
-      +'<i class="'+cpdTon(p.net)+'" style="top:'+Y(hi).toFixed(2)+'%;height:'+h.toFixed(2)+'%"></i>'
-      +(p.i<n-1?'<u style="top:'+Y(p.cum).toFixed(2)+'%"></u>':'')
-      +(peu?'<b class="'+(p.net>0?'hausse':p.net<0?'baisse dn':'')+'" style="top:'+(p.net>=0?Y(hi):Y(Math.min(p.a,p.cum))).toFixed(2)+'%">'+cpdC(p.net)+'</b>':'')
+      +(nul?'<i class="nul" style="top:'+(z-1.6).toFixed(2)+'%"></i>'
+        :'<i class="'+(haut?'g up':'p dn')+'" style="top:'+(haut?Y(p.net):z).toFixed(2)+'%;height:'+h.toFixed(2)+'%"></i>')
       +'</div>';
+    if(p.i%pas===0)heures+='<span style="left:'+((p.i+.5)/n*100).toFixed(2)+'%">'+esc(String(p.t.t0||'').slice(0,5))+'</span>';
   });
-  var G=cpdGrad(mn,mx,3), ax='', gr='';
-  G.l.forEach(function(v){if(v<mn||v>mx)return;var y=Y(v).toFixed(2);ax+='<span style="top:'+y+'%">'+cpdC(v)+'</span>';gr+='<i style="top:'+y+'%"'+(Math.abs(v)<1e-9?' class="zero"':'')+'></i>'});
+  for(var k=1;k<n;k++)if(k%(peu?1:pas)===0)vg+='<b style="left:'+(k/n*100).toFixed(3)+'%"></b>';
+  var ax='', gr='';
+  G.l.forEach(function(v){if(v<mn-1e-9||v>mx+1e-9)return;var y=Y(v).toFixed(2);ax+='<span style="top:'+y+'%">'+cpdC(v)+'</span>';gr+='<i style="top:'+y+'%"'+(Math.abs(v)<1e-9?' class="zero"':'')+'></i>'});
   var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
   var der=P[n-1], g=P.filter(function(p){return p.net>0}).length;
   var cartes='';
@@ -563,14 +563,13 @@ function cpdTvCourbe(trades,taux,titre,val){
       +'<b class="cpd-tr-v '+(p.net>0?'hausse':p.net<0?'baisse':'')+'">'+tvSigne(p.net)+'</b>'
       +'<div class="cpd-tr-m"><span>'+p.t.qty+' contrat'+(p.t.qty>1?'s':'')+'</span><span class="'+(pts>0?'hausse':pts<0?'baisse':'')+'">'+tvPts(pts)+' pts</span><span>'+esc(tvDuree(p.t.sec))+'</span></div>'
       +'<div class="cpd-tr-c"><em>cumul</em><b class="'+(p.cum>0?'hausse':p.cum<0?'baisse':'')+'">'+tvSigne(p.cum)+'</b></div></div>'}).join('')+'</div>';
-  return '<div class="cpd-tvb'+(peu?' peu':'')+'">'
-    +'<div class="cpd-tvb-h"><span><b>'+cptE(t)+'</b><em>'+n+' trade'+(n>1?'s':'')+' · '+g+' gagnant'+(g>1?'s':'')+' · chaque marche part du cumul d’avant</em></span><span class="cpd-tvb-v '+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
-    +'<div class="cpd-tvb-p"><div class="cpd-tvb-y">'+ax+'</div><div class="cpd-tvb-z">'
-      +(dates&&!peu?'<div class="cpd-tvb-d">'+dates+'</div>':'')
-      +'<div class="cpd-wf'+(n>60?' dense':'')+'">'+'<div class="cpd-wf-g" aria-hidden="true">'+gr+'</div>'+cols+'</div>'
-      +'<span class="cpd-wf-fin '+cpdTon(der.cum)+'" style="top:'+Y(der.cum).toFixed(2)+'%">'+cptE(tvSigne(der.cum))+'</span>'
+  return '<div class="cpd-tvb cpd-tpt'+(peu?' peu':'')+(n>60?' dense':'')+'">'
+    +'<div class="cpd-tvb-h"><span><b>'+cptE(t)+'</b><em>'+n+' trade'+(n>1?'s':'')+' · '+g+' gagnant'+(g>1?'s':'')+'</em></span><span class="cpd-tvb-v '+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
+    +'<div class="cpd-tpt-p"><div class="cpd-tvb-y">'+ax+'</div><div class="cpd-tpt-z">'
+      +'<div class="cpd-wf-g" aria-hidden="true">'+gr+vg+'</div>'
+      +'<div class="cpd-wf">'+cols+'</div>'
+      +'<div class="cpd-tpt-x" aria-hidden="true">'+heures+'</div>'
     +'</div></div>'
-    +'<div class="cpd-tvb-leg"><span><i class="g"></i>Trade gagnant</span><span><i class="p"></i>Trade perdant</span><span><i class="fil"></i>Cumul</span><em>survole une marche pour le détail du trade</em></div>'
     +cartes
     +'</div>';
 }
@@ -638,35 +637,54 @@ function cpdTvTete(){
    le jour, l'état, ce qu'elle porte (horaires, vidéo, capture, notes, payout, équation), sa note sur 10
    en crans, le code-barres de ses trades, son P&L et le cumul après elle. */
 var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],po:['usd',''],eq:['losange','Équation du risque']};
+// La petite courbe d'une séance : le cumul de ses trades, une seule couleur pleine (le signe du net).
+function cpdSpark(l,W,H){
+  W=W||150;H=H||38;
+  if(!l||!l.length)return '<svg class="cpd-sp vide" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="2" x2="'+(W-2)+'" y1="'+H/2+'" y2="'+H/2+'"/></svg>';
+  var c=0, v=[0];l.forEach(function(x){c+=x.v;v.push(c)});
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), e=(mx-mn)||1, n=v.length-1;
+  var X=function(k){return 3+k/n*(W-9)}, Y=function(y){return 4+(mx-y)/e*(H-8)};
+  var d=v.map(function(y,k){return (k?'L':'M')+X(k).toFixed(1)+' '+Y(y).toFixed(1)}).join(' ');
+  var t=cpdTon(c), z=Y(0).toFixed(1);
+  return '<svg class="cpd-sp '+t+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+    +'<line class="z" x1="2" x2="'+(W-2)+'" y1="'+z+'" y2="'+z+'"/>'
+    +'<path class="a" d="'+d+' L'+X(n).toFixed(1)+' '+z+' L'+X(0).toFixed(1)+' '+z+' Z"/>'
+    +'<path class="l" pathLength="1" d="'+d+'"/><circle cx="'+X(n).toFixed(1)+'" cy="'+Y(c).toFixed(1)+'" r="3"/></svg>';
+}
+/* Une séance repliée (refaite à la demande de l'utilisateur : « tu peux largement mieux faire ») : une fiche de
+   séance lisible d'un coup d'œil — la date en page de calendrier à la couleur du résultat (avec son rang), le jour
+   et son état, ses horaires et ce qu'elle porte, la petite courbe de ses trades, la note dans un anneau, le P&L en
+   grand, sa barre d'ampleur (face à la plus grosse séance) et le cumul après elle. */
 function cpdResume(d,i){
   var data=getUserData(), pd=data.accounts[currentAccount][currentPhase], st=d.status||(d.validated?'validated':''), pl=parseFloat(d.pl)||0;
   if(!CPD.tvj||CPD.tvj.cle!==currentAccount+'|'+currentPhase){var E0={pd:pd,a:data.accounts[currentAccount]};CPD.tvj={cle:currentAccount+'|'+currentPhase,o:cpdTvParJour(E0)}}
   var cum=0,mx=1;(pd.days||[]).forEach(function(j,k){var v=parseFloat(j.pl)||0;if(k<=i)cum+=v;mx=Math.max(mx,Math.abs(v))});
   var m=[];
   if(lienOK(d.video))m.push(['vid',cpdEstYT(d.video)?'Séance filmée · YouTube':'Séance filmée']);
-  if(plagesMinutes(d))m.push(['hr',plagesTotalTxt(d)+' au clavier']);
   if(d.notes)m.push(['note','Notes de session']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
   var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
-  var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi';
-  var crans='';for(var k=1;k<=10;k++)crans+='<i'+(k<=sc?' class="on"':'')+'></i>';
-  var pls=plagesDe(d);
-  return '<div class="dc-sum cpd-ds" onclick="jourBascule('+i+')" style="--dp:0%">'
-    +'<i class="cpt-dc-mag '+cpdTon(pl)+'" aria-hidden="true" style="--mag:'+(Math.abs(pl)/mx*100).toFixed(1)+'%"></i>'
-    +'<span class="cpd-ds-nd '+cpdTon(pl)+'" aria-hidden="true"><i></i></span>'
-    +'<span class="dc-n">S'+(i+1)+'</span>'
-    +'<span class="cpd-ds-d">'+(dt?'<b>'+cptE(cpdMaj(dt.toLocaleDateString('fr-FR',{weekday:'long'})))+'</b><small>'+cptE(dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</small>':'<b class="vide">Date à renseigner</b>')+'</span>'
-    +'<span class="cpd-ds-st '+et[0]+'">'+et[1]+'</span>'
-    +'<span class="cpd-ds-mid">'
-      +(pls.length?'<span class="dc-sess">'+cptIco('horloge')+cptE(pls.map(plageTxt).join(' · '))+'</span>':'')
-      +(tj?'<span class="cpd-ds-tv" data-tip="'+cptE(tj.n+' trade'+(tj.n>1?'s':'')+' · '+Math.round(tj.g/tj.n*100)+' % gagnés')+'">'+cpdMiniCode(tj.l,28)+'<small>'+tj.n+' trade'+(tj.n>1?'s':'')+'</small></span>':'')
-      +'<span class="dc-marks">'+marques+'</span>'
+  var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi', crans='';for(var k=1;k<=10;k++)crans+='<i'+(k<=sc?' class="on"':'')+'></i>';
+  var pls=plagesDe(d), mn=plagesMinutes(d);
+  var meta=[];
+  if(pls.length)meta.push('<span class="dc-sess" data-tip="'+cptE(plagesTotalTxt(d))+'">'+cptIco('horloge')+cptE(pls.map(plageTxt).join(' · '))+'</span>');
+  if(tj)meta.push('<span>'+cptIco('carnet')+tj.n+' trade'+(tj.n>1?'s':'')+' · '+Math.round(tj.g/tj.n*100)+' % gagnés</span>');
+  else if(!pls.length)meta.push('<span class="sans">'+(d.date?'Aucun relevé importé':'Séance à compléter')+'</span>');
+  var ton=pl>0?'g':pl<0?'p':(st==='zero'?'z':'n');
+  return '<div class="dc-sum cpd-ds t-'+ton+'" onclick="jourBascule('+i+')">'
+    +'<span class="cpd-ds-cal" aria-hidden="true"><em>'+(dt?cptE(cpdMaj(dt.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''))):'—')+'</em><b>'+(dt?dt.getDate():'?')+'</b><small>'+(dt?cptE(dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')):'')+'</small></span>'
+    +'<span class="cpd-ds-i">'
+      +'<span class="cpd-ds-t"><span class="dc-n">S'+(i+1)+'</span><b>'+(dt?cptE(cpdMaj(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))):'Date à renseigner')+'</b><span class="cpd-ds-st '+et[0]+'">'+et[1]+'</span></span>'
+      +'<span class="cpd-ds-m">'+meta.join('')+'<span class="dc-marks">'+marques+'</span></span>'
     +'</span>'
-    +(sc?'<span class="dc-sc cpd-sc s'+scc+'" data-tip="Note de la séance : '+sc+'/10"><span class="cpd-sc-c" aria-hidden="true">'+crans+'</span><b>'+sc+'</b><small>/10</small></span>':'<span class="cpd-sc vide" aria-hidden="true"></span>')
-    +'<span class="cpd-ds-r"><b class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?cptS(pl):'—')+'</b><small>cumul '+cptS(cum)+'</small></span>'
+    +'<span class="cpd-ds-c" data-tip="'+cptE(tj?'La séance, trade par trade (cumul)':'Pas encore de relevé Tradovate')+'">'+cpdSpark(tj&&tj.l,148,38)+'</span>'
+    +(sc?'<span class="dc-sc cpd-sc s'+scc+'" data-tip="Note de la séance : '+sc+'/10 · '+CPD_NOTE[sc]+'"><span class="cpd-sc-c" aria-hidden="true">'+crans+'</span><b>'+sc+'</b><small>/10</small></span>':'<span class="cpd-sc vide" data-tip="Séance pas encore notée"><span class="cpd-sc-c" aria-hidden="true">'+crans+'</span><small>—</small></span>')
+    +'<span class="cpd-ds-r"><b class="dc-pl '+(pl>0?'up':pl<0?'down':'')+'">'+(pl?cptS(pl):'—')+'</b>'
+      +'<i class="cpd-ds-mag"><i style="--w:'+(Math.abs(pl)/mx*100).toFixed(1)+'%"></i></i>'
+      +'<small>cumul '+cptS(cum)+'</small></span>'
     +'<span class="dc-ch" aria-hidden="true"></span>'
     +'</div>';
 }

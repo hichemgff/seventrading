@@ -109,7 +109,7 @@ await p.click('#tv-sec .tv-seance .tv-s-h');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.querySelector('#tv-sec .tv-seance').classList.contains('plie')&&getComputedStyle(document.querySelector('#tv-sec .tv-seance .tv-s-b')).display!=='none'),'une séance du carnet se déplie');
 
 // 5. Le journal des séances
-const js=await p.evaluate(()=>({n:[...document.querySelectorAll('#modal-days .dc-n')].map(e=>e.textContent),mc:document.querySelectorAll('#modal-days .cpd-ds .cpd-mc').length,
+const js=await p.evaluate(()=>({n:[...document.querySelectorAll('#modal-days .dc-n')].map(e=>e.textContent),mc:document.querySelectorAll('#modal-days .cpd-ds .cpd-sp').length,
   sc:document.querySelectorAll('#modal-days .cpd-sc .cpd-sc-c').length,cum:(document.querySelector('#modal-days .day-card:last-child .cpd-ds-r small')||{}).textContent,
   titres:document.querySelectorAll('#account-page-host [title]').length}));
 ok(js.n[0]==='S1'&&js.n.length>10&&js.mc===js.n.length&&js.sc>0,'journal : '+js.n.length+' séances, code-barres des trades sur chacune, notes en crans');
@@ -127,7 +127,7 @@ ok(so.cap==='none','la capture du graphique n’est plus proposée');
 ok(so.yt>=2&&so.ytRes,'le vrai logo YouTube : sur la vidéo et dans la ligne de la séance ('+so.yt+')');
 await p.evaluate(()=>{tvJourPlis[currentAccount+'|'+currentPhase+'|j2']=true;jourPlis[jourCle+':2']=true;renderDays()});await p.waitForTimeout(500);
 const so2=await p.evaluate(()=>({wf:document.querySelectorAll('#dc-2 .tvj .cpd-wf-c').length,tr:document.querySelectorAll('#dc-2 .tvj .cpd-tr').length}));
-ok(so2.wf===so.n&&so2.tr===so.n,'la séance, trade par trade : une marche et une carte par trade ('+so2.wf+'/'+so.n+')');
+ok(so2.wf===so.n&&so2.tr===so.n,'la séance, trade par trade : une barre et une carte par trade ('+so2.wf+'/'+so.n+')');
 await p.screenshot({path:S+'shots/fichedetail_'+W+'.png',fullPage:false});
 
 // 6. Le financé : payouts dans le sommaire, la courbe redescend au payout, le recul ne le compte pas
