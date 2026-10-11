@@ -1552,7 +1552,9 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre, puis les
   **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
   vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
-  jamais un voile vert délavé derrière une ligne ; **le blanc n'est pas une couleur d'accent** (Long en vert, Short en rouge). Chaque plaque s'anime une fois
+  jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
+  cartes, cases du calendrier, pastilles et icônes à la matière du certificat (`--cg-f` / `--cg-b`, rouge `--cr-*`), barres en
+  trait net autour d'un fond à peine teinté (`--cg-barf` / `--cg-bart`) ; **le blanc n'est pas une couleur d'accent** (Long en vert, Short en rouge). Chaque plaque s'anime une fois
   à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).

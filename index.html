@@ -21421,6 +21421,66 @@ html.v2 :is(#tv-sec,.tvj-b) .cpd-tpt .tv-bar:hover{filter:none!important;opacity
 .cpd-ds-cal{height:auto!important;min-height:64px;padding-bottom:5px}
 .cpd-ds-cal small{line-height:1.2}
 @media (max-width:860px){.cpd-ds-cal{min-height:58px}}
+
+/* ══ Toute la fiche à la matière de la carte certificat (choix de l'utilisateur : « je veux plus voir ce vert sur
+   toute la page, à part sur les chiffres ; les cartes et les icônes au même style que la carte certificat ») ══
+   Cartes, cases, pastilles, icônes : fond noir, lueur verte dans le coin, liseré vert net, chiffre vert franc.
+   Barres : un trait vert net autour d'un fond à peine teinté — plus aucun aplat vert ni vert délavé. Même chose en
+   rouge pour les pertes. */
+html.v2 #account-page-host{
+  --cg-f:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
+  --cr-f:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
+  --cg-b:rgba(75,224,138,.55);--cr-b:rgba(255,138,142,.5);
+  --cg-barf:rgba(47,203,110,.14);--cr-barf:rgba(242,85,90,.14);
+  --cg-bart:rgba(75,224,138,.88);--cr-bart:rgba(255,138,142,.85)}
+/* le calendrier mois par mois : chaque jour tradé = une petite carte certificat */
+html.v2 #account-page-host button.cpd-j.g{background:radial-gradient(130% 110% at 0 0,rgba(47,203,110,calc(.08 + var(--i,0)*.3)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%);border-color:rgba(75,224,138,calc(.32 + var(--i,0)*.45))}
+html.v2 #account-page-host button.cpd-j.p{background:radial-gradient(130% 110% at 0 0,rgba(242,85,90,calc(.08 + var(--i,0)*.3)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);border-color:rgba(255,138,142,calc(.3 + var(--i,0)*.45))}
+html.v2 #account-page-host button.cpd-j.g b{color:#4BE08A}
+html.v2 #account-page-host button.cpd-j.p b{color:#FF8A8E}
+html.v2 #account-page-host button.cpd-j :is(i,em){color:rgba(237,237,240,.5)}
+html.v2 #account-page-host button.cpd-j.auj{border-color:rgba(255,255,255,.55)}
+/* les barres : un trait net, un fond à peine teinté */
+html.v2 #account-page-host :is(.cpd-dj-c i,.cpd-sw-t i,.cpd-jg-ry i,.cpd-tpt .cpd-wf-c>i:not(.nul)){box-sizing:border-box}
+html.v2 #account-page-host :is(.cpd-dj-c i.g,.cpd-sw-t i.g,.cpd-jg-ry i.g,.cpd-tpt .cpd-wf-c>i.g,.cpd-tpt .cpd-wf-c:hover>i.g){background:var(--cg-barf)!important;border:1.5px solid var(--cg-bart)}
+html.v2 #account-page-host :is(.cpd-dj-c i.p,.cpd-sw-t i.p,.cpd-jg-ry i.p,.cpd-tpt .cpd-wf-c>i.p,.cpd-tpt .cpd-wf-c:hover>i.p){background:var(--cr-barf)!important;border:1.5px solid var(--cr-bart)}
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c>i.g{border-bottom:0}
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c>i.p{border-top:0}
+html.v2 #account-page-host .cpd-dj-c i.g:not(.dn){border-bottom:0}
+html.v2 #account-page-host .cpd-dj-c i.p.dn{border-top:0}
+html.v2 #account-page-host .cpd-sw-t i.g{border-left:0}
+html.v2 #account-page-host .cpd-sw-t i.p{border-right:0}
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c:hover>i.g{background:rgba(47,203,110,.26)!important;border-color:#4BE08A}
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c:hover>i.p{background:rgba(242,85,90,.26)!important;border-color:#FF8A8E}
+/* les barres fines (jauges, balances, parts) */
+html.v2 #account-page-host :is(.cpd-casc-b i.g,.cpd-ls i.l,.cpd-mini i,.cpd-bal>span.g i,.cpd-jg-bar i,.cpd-ds-mag i,.cpt-mr-f){box-sizing:border-box;background:rgba(47,203,110,.2)!important;border:1px solid var(--cg-bart)}
+html.v2 #account-page-host .cpd-ds:not(.t-g) .cpd-ds-mag i{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3)}
+html.v2 #account-page-host .cpd-ds.t-p .cpd-ds-mag i{background:rgba(242,85,90,.2)!important;border-color:var(--cr-bart)}
+html.v2 #account-page-host :is(.cpd-casc-b i.p,.cpd-ls i.s,.cpd-bal>span.p i){box-sizing:border-box;background:rgba(242,85,90,.2)!important;border:1px solid var(--cr-bart)}
+html.v2 #account-page-host .cpd-casc-b i.p2{box-sizing:border-box;background:rgba(242,85,90,.08)!important;border:1px dashed var(--cr-bart)}
+/* les barres dessinées en SVG */
+html.v2 #account-page-host .cpd-bar.g{fill:var(--cg-barf);stroke:var(--cg-bart);stroke-width:1.2}
+html.v2 #account-page-host .cpd-bar.p{fill:var(--cr-barf);stroke:var(--cr-bart);stroke-width:1.2}
+html.v2 #account-page-host .cpd-mc rect.g{fill:rgba(47,203,110,.22);stroke:var(--cg-bart);stroke-width:1}
+html.v2 #account-page-host .cpd-mc rect.p{fill:rgba(242,85,90,.22);stroke:var(--cr-bart);stroke-width:1}
+/* la note en crans */
+html.v2 #account-page-host .cpd-sc-c i{box-sizing:border-box}
+html.v2 #account-page-host .cpd-sc.shi .cpd-sc-c i.on{background:rgba(47,203,110,.22);border:1px solid #4BE08A}
+html.v2 #account-page-host .cpd-sc.smi .cpd-sc-c i.on{background:rgba(255,159,67,.22);border:1px solid #FF9F43}
+html.v2 #account-page-host .cpd-sc.slo .cpd-sc-c i.on{background:rgba(242,85,90,.22);border:1px solid #FF8A8E}
+/* pastilles, étiquettes et petites cartes */
+html.v2 #account-page-host :is(.cpd-et.der.g,.cpd-jg-ok,.cpd-jg-portee,.cpd-jg-ce small,.cpd-sens.l,.cpd-ds .dm.po){color:#4BE08A!important;background:var(--cg-f)!important;border:1px solid var(--cg-b)!important}
+html.v2 #account-page-host :is(.cpd-et.der.p,.cpd-sens.s){color:#FF8A8E!important;background:var(--cr-f)!important;border:1px solid var(--cr-b)!important}
+html.v2 #account-page-host .cpd-jg-portee b{color:#4BE08A}
+html.v2 #account-page-host .cpd-jg-pips i:first-child{background:var(--cg-f);border-color:#4BE08A}
+html.v2 #account-page-host .cpd-jg-page{background:var(--cg-f);border-color:var(--cg-b)}
+html.v2 #account-page-host .cpd-jg-page em{background:none;color:#4BE08A;border-bottom:1px solid rgba(47,203,110,.3)}
+html.v2 #account-page-host :is(.cpd-tvb-leg,.cpd-leg) i.g{background:var(--cg-barf);border:1.5px solid var(--cg-bart);box-sizing:border-box}
+html.v2 #account-page-host :is(.cpd-tvb-leg,.cpd-leg) i.p{background:var(--cr-barf);border:1.5px solid var(--cr-bart);box-sizing:border-box}
+/* le pupitre et les réglages */
+html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#4BE08A!important;background:var(--cg-f)!important;border-color:var(--cg-b)!important}
+html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:var(--cg-f)!important;border-color:var(--cg-b)!important}
+html.v2 #account-page-host .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--cg-f);border-color:var(--cg-b)}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
