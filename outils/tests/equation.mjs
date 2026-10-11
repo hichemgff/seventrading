@@ -265,8 +265,7 @@ const M=await p.evaluate(({syn,synES,synCL,AUJ,T0})=>{
   // Le marché conseillé : le premier de l'onboarding, sinon le Nasdaq ; un ancien minimum d'amplitude repris.
   out.conseille=[eqProfilDefaut({setup:{instruments:['GC','NQ']}}).marche,eqProfilDefaut({setup:{instruments:['MES']}}).marche,eqProfilDefaut({}).marche,eqProfilDefaut({setup:{instruments:['BTC']}}).marche,eqProfilDefaut({eqStrat:{ampMin:80}}).ampMin].join(',');
   // Les unités : des points, des ticks pour le pétrole, et l'équivalent en dollars.
-  out.unites=[eqPts(65,eqMarche('NQ')),eqPts(1,eqMarche('NQ')),eqPts(.65,eqMarche('CL')),eqPts(12,eqMarche('GC')),eqPts(1.25,eqMarche('ES')),eqPts(-6,eqMarche('NQ'),{signe:true}),
-    eqUsdDe(60,eqMarche('NQ')),eqUsdDe(.5,eqMarche('CL')),eqUsdDe(10,eqMarche('ES'))].join(' | ');
+  out.unites=[eqPts(65,eqMarche('NQ')),eqPts(1,eqMarche('NQ')),eqPts(.65,eqMarche('CL')),eqPts(12,eqMarche('GC')),eqPts(1.25,eqMarche('ES')),eqPts(-6,eqMarche('NQ'),{signe:true})].join(' | ');
   out.symboles=['NQ=F','MNQ=F','ES=F','MES=F','M2K=F','MCL=F','GC=F','XYZ'].map(s=>eqMarcheDuSym(s).id).join(',');
   // ── L'ES : le minimum en points ES (10, au point près), sans le facteur 0,25 ; le VIX et ses seuils ──
   const SES=eqStratDe({marche:'ES'}),SEs=eqCalcSeances(synES.nq.m5,eqMarche('ES')),atrES=eqCalcAtr(synES.nq.d1,AUJ,now,2),vxES=eqCalcVxn(synES.vol,AUJ,now,eqMarche('ES').vol);
@@ -351,7 +350,7 @@ ok(M.stratES==='ampMin=10,retPb=1,volExt=26,volEnd=13,posRond=25'&&M.stratCL==='
 ok(M.stratArbre==='{"challenge":2,"funded":2,"live":3} {"challenge":1,"funded":2,"live":3}','l’arbre de la stratégie, borné de T1 à T4 (une réponse hors bornes reprend le conseil) : '+M.stratArbre);
 ok(M.sur.nq===80&&M.sur.cl===.5&&M.sur.clFeu===16&&M.sur.ancien===28&&M.sur.borne===400,'les surcharges des admins : en points, seulement sur le marché où elles ont été posées ; les autres partout ; une ancienne clé reprise ; bornées');
 ok(M.conseille==='GC,ES,NQ,NQ,80','le marché conseillé = le premier choisi à l’onboarding (micro compris), sinon le Nasdaq ; un ancien minimum réglé repris ('+M.conseille+')');
-ok(nb(M.unites)==='65 pts | 1 pt | 65 ticks | 12 pts | 1,25 pt | −6 pts | 1 200 $ par contrat NQ, 120 $ en MNQ | 500 $ par contrat CL, 50 $ en MCL | 500 $ par contrat ES, 50 $ en MES','les unités du marché : '+M.unites);
+ok(nb(M.unites)==='65 pts | 1 pt | 65 ticks | 12 pts | 1,25 pt | −6 pts','les unités du marché : '+M.unites);
 ok(M.symboles==='NQ,NQ,ES,ES,RTY,CL,GC,NQ','les symboles de Yahoo et leurs micros : '+M.symboles);
 ok(M.es.atr===97.5&&M.es.vx==='VIX'&&/^\d+,\d+,\d+$/.test(M.es.seuils)&&M.es.seuils.split(',').every(v=>+v>=10&&Number.isInteger(+v))&&M.es.calme===10&&M.es.L5===5,'ES : ATR pondéré 97,5 pts, VIX d’abord, seuils au point près ('+M.es.seuils+'), jamais sous 10 pts (sans le facteur 0,25)');
 ok(M.es.vol==='extreme,endormi'&&M.es.pos==='7950,7975','ES : VIX 27 extrême, VIX 12 endormi ; chiffres ronds tous les 25 pts ('+M.es.pos+')');
@@ -397,10 +396,10 @@ await p.focus('#eq-cfg .eq-cc.on');await p.keyboard.press('ArrowRight');await p.
 let k1=await p.evaluate(()=>({m:EQ.cfg.P.marche,a:EQ.cfg.P.ampMin,f:document.activeElement&&document.activeElement.dataset.v}));
 ok(k1.m==='ES'&&k1.a===10&&k1.f==='ES','← → passent d’un marché à l’autre (ES choisi, minimum ramené à 10 pts)');
 await p.keyboard.press('Enter');await p.waitForTimeout(250);
-let c1=await cfg();const amp=()=>p.evaluate(()=>({v:document.querySelector('#eq-cfg .eq-amp-n input').value,u:document.querySelector('#eq-cfg .eq-amp-n span').textContent,usd:document.querySelector('#eq-cfg .eq-amp-usd').textContent,
+let c1=await cfg();const amp=()=>p.evaluate(()=>({v:document.querySelector('#eq-cfg .eq-amp-n input').value,u:document.querySelector('#eq-cfg .eq-amp-n span').textContent,usd:!!document.querySelector('#eq-cfg .eq-amp-usd')||/\$ par contrat|\$ en M/.test(document.querySelector('#eq-cfg').textContent),
   reco:document.querySelector('#eq-cfg .eq-amp-reco').textContent,ts:[...document.querySelectorAll('#eq-cfg .eq-amp-t')].map(t=>t.textContent),n:(document.querySelector('#eq-cfg .eq-amp-ap .eq-cfg-n')||{}).textContent||''}));
 let a1=await amp();
-ok(c1.et===1&&/mouvement minimum/.test(c1.h)&&a1.v==='10'&&a1.u==='pts'&&/500 \$ par contrat ES, 50 \$ en MES/.test(a1.usd),'Entrée continue : l’amplitude minimale de l’ES, 10 pts (500 $ par contrat ES)');
+ok(c1.et===1&&/mouvement minimum/.test(c1.h)&&a1.v==='10'&&a1.u==='pts'&&!a1.usd,'Entrée continue : l’amplitude minimale de l’ES, 10 pts (sans équivalent en dollars)');
 await p.click('#eq-cfg [data-f="amp-plus"]');await p.waitForTimeout(120);
 a1=await amp();ok(a1.v==='11'&&/Conseillé : 10 pts/.test(a1.reco),'+ : 11 pts (pas d’un point sur l’ES), « Conseillé : 10 pts »');
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
@@ -412,7 +411,7 @@ await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(250);
 await p.click('#eq-cfg [data-f="amp-reco"]');await p.waitForTimeout(150);
 await p.waitForFunction(()=>document.querySelectorAll('#eq-cfg .eq-amp-t').length===3,null,{timeout:5000}).catch(()=>{});
 a1=await amp();
-ok(a1.v==='60'&&/1 200 \$ par contrat NQ, 120 \$ en MNQ/.test(nb(a1.usd))&&a1.ts.length===3&&/Challenge65 pts/.test(nb(a1.ts[0]).replace(/\s+/g,' '))&&/70 pts/.test(a1.ts[1])&&/75 pts/.test(a1.ts[2]),
+ok(a1.v==='60'&&!a1.usd&&a1.ts.length===3&&/Challenge65 pts/.test(nb(a1.ts[0]).replace(/\s+/g,' '))&&/70 pts/.test(a1.ts[1])&&/75 pts/.test(a1.ts[2]),
   'Nasdaq, 60 pts conseillé ; ce que ça donne aujourd’hui : challenge 65, financé 70, live 75 pts ('+a1.ts.map(t=>t.replace(/\s+/g,' ')).join(' | ')+')');
 await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp-plus"]');await p.waitForTimeout(150);
 a1=await amp();

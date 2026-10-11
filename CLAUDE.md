@@ -241,7 +241,9 @@ match /prive/{uid} {
 - **Adresse : https://before30-seven.vercel.app** (projet Vercel `before30`, `prj_d7BpofIgZyeyd3FYMPtV6hvwz7rb`, dossier
   racine `before30/`, déployé depuis `main` comme Minotor ; `before30.vercel.app` était déjà pris). Le `.vercelignore`
   de la racine s'applique AUSSI à ce projet : ne jamais y mettre `before30`. Côté Minotor, `vercel.json` redirige
-  `/before30…` vers le nouveau site. Google : ajouter `before30-seven.vercel.app` dans Firebase → Authentication →
+  `/before30…` vers le nouveau site. **`before30/vercel.json`** (`git.deploymentEnabled` : `"claude/**": false`) : le projet Before 30 ne
+  construit plus les branches de travail de Claude (elles le faisaient échouer tant qu'elles n'avaient pas le dossier :
+  « Root Directory "before30" does not exist ») ; `main` et les autres branches se construisent comme avant. Google : ajouter `before30-seven.vercel.app` dans Firebase → Authentication →
   Settings → Authorized domains (sinon le site le dit et propose l'e-mail).
 - Tests : `node before30.mjs 1440 900` (et 390 844 : écrans de la démo, payout, pocket, import CSV et doublons,
   journée, objectifs, Firebase simulé — seul `before30` est écrit) et `node b30minotor.mjs` (plus de vue, taux,
@@ -963,7 +965,7 @@ données, jamais une prédiction (aucune chance de réussite), **jamais un conse
 conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ; chaque écran dit en une phrase ce que
 la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
 à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **l'amplitude minimale** (− / +
-au pas du marché, champ, l'équivalent en $ par contrat et en micro `eqUsdDe`, « Revenir au conseil », et ce que ça donne
+au pas du marché, champ — sans équivalent en dollars, retiré à la demande de l'utilisateur —, « Revenir au conseil », et ce que ça donne
 aujourd'hui par type de compte `eqCfgApercu`), **les heures** (ouverture et ses 120 premières minutes — conseillé —, toute
 la séance, session européenne, tes horaires de … à … — champs de 136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; frise avec ta fenêtre et ton prime time), **l'arbre** (l'image de
 la séquence amplitude → dynamique → matelas répétée quatre fois, `eqArbreHTML`, et T1 à T4 par type de compte ;

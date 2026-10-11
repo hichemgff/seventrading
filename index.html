@@ -17584,7 +17584,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-amp-n input{width:3.6ch;min-width:96px;max-width:170px;padding:0;border:0;outline:0;background:transparent;text-align:right;font:650 64px/1 var(--v-sans,'Geist',sans-serif);letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums;field-sizing:content}
 #eq .eq-amp-n input:focus-visible{outline:2px solid rgba(255,255,255,.5);outline-offset:6px;border-radius:10px}
 .eq-amp-n span{font-size:20px;font-weight:500;color:var(--e-mu)}
-.eq-amp-usd{margin:0;font-size:13.5px;color:var(--e-mu)}
 .eq-amp-reco{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:12.5px;color:var(--e-mu2)}
 .eq-amp-ap{display:grid;gap:10px}
 .eq-amp-ap.vide .eq-cfg-n{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
@@ -55464,7 +55463,7 @@ function eqNyVersParis(iso,minNy){return eqParisMin(eqUtcDe(iso,minNy,'America/N
      du marché : ES 10 (de 9,4 à 11,6 selon la fenêtre, de 60 séances à deux ans), YM 75, RTY 6, CL 0,50 $ (50 ticks),
      l'or 12 (après une année hors norme, pris sur deux ans : 11,6). Le pas du réglage (pas), ses bornes, l'unité
      qui parle à un trader de ce marché (u et mult : des points ; des ticks pour le pétrole) et la valeur d'un
-     point par contrat et en micro (usd, usdM : l'équivalent en dollars) ;
+     point par contrat et en micro (usd, usdM) ;
    — le tick, le pas d'arrondi du seuil (seuilPas), les seuils en points absolus ramenés à ce marché : le repli
      minimal compté (retPb, 5 pts sur le NQ) et l'écart des chiffres ronds de « Où on se situe » (rond, 100 pts) ;
    — sa séance principale à New York (ouv, clo : 9 h 30 → 16 h pour les indices, 9 h → 14 h 30 pour le pétrole,
@@ -55517,7 +55516,6 @@ function eqPts(v,mk,o){
 }
 function eqUnite(mk){mk=mk||eqMk();return mk.u==='ticks'?'ticks':'pts'}
 // Ce que vaut un mouvement, en dollars, sur un contrat et sur un micro.
-function eqUsdDe(v,mk){mk=mk||eqMk();var f=function(x){return Math.round(x).toLocaleString('fr-FR')+' $'};return f(v*mk.usd)+' par contrat '+mk.id+', '+f(v*mk.usdM)+' en '+mk.micro}
 
 /* ══════════ « Ta stratégie » : cinq réponses, puis tous les seuils en coulisse ══════════
    data.eqProfil : le marché, l'amplitude minimale, les heures, l'arbre (la branche de chaque type de compte) et
@@ -57873,7 +57871,6 @@ function eqCfgE_amplitude(P){
       +'<button type="button" class="eq-amp-b" data-f="amp-moins" onclick="eqCfgAmp(-1)" aria-label="Moins '+eqE(eqPts(M.pas,M))+'"'+(v<=M.min+1e-9?' disabled':'')+'>'+eqIco('moins')+'</button>'
       +'<label class="eq-amp-n"><input type="text" inputmode="decimal" data-f="amp-val" value="'+eqE(eqPts(v,M,{nu:true}).replace(/\s/g,''))+'" onchange="eqCfgAmpVal(this.value)" aria-label="Amplitude minimale, en '+(M.u==='ticks'?'ticks':'points')+'"/><span>'+eqUnite(M)+'</span></label>'
       +'<button type="button" class="eq-amp-b" data-f="amp-plus" onclick="eqCfgAmp(1)" aria-label="Plus '+eqE(eqPts(M.pas,M))+'"'+(v>=M.max-1e-9?' disabled':'')+'>'+eqIco('plus')+'</button></div>'
-    +'<p class="eq-amp-usd">'+eqE((M.u==='ticks'?eqNum(v,2)+' $ le baril · ':M.id==='GC'?eqNum(v,1)+' $ l’once · ':'')+eqUsdDe(v,M))+'</p>'
     +'<p class="eq-amp-reco">'+(dif?'<em class="eq-reco">Conseillé : '+eqE(eqPts(M.amp,M))+'</em><button type="button" class="eq-lien" data-f="amp-reco" onclick="EQ.cfg.P.ampMin='+M.amp+';eqCfgMaj()">'+eqIco('retablir')+'Revenir au conseil</button>'
       :'<em class="eq-reco">Conseillé</em><span>'+(M.id==='NQ'?'le minimum de départ de l’équation':'à la même échelle que 60 pts sur le Nasdaq : la même part d’une journée de '+eqE(eqMin1(M.nom)))+'</span>')+'</p></div>';
   // Ce que ça donne aujourd'hui, par type de compte.
@@ -57934,7 +57931,7 @@ function eqCfgRecap(P){
   var M=eqMarche(P.marche),w=eqHeuresFen(P.heures,M,eqAuj()),A=EQ_ANN[P.annonces]||EQ_ANN.reduis,adm=eqAdmin();
   var lignes=[
     [eqCfgMarcheTxt(P),'Lu partout ; volatilité : '+M.vol[0]+(M.vol[1]?' (sinon '+M.vol[1]+')':'')+'.'],
-    [eqCfgAmpTxt(P),'Le seuil de chaque compte ne descend jamais en dessous ; '+eqUsdDe(P.ampMin,M)+'.'],
+    [eqCfgAmpTxt(P),'Le seuil de chaque compte ne descend jamais en dessous.'],
     [eqCfgHeuresTxt(P),'Pour les comptes sans horaires dans ta Discipline ; prime time par défaut '+eqHm(w.de)+' → '+eqHm(Math.min(w.a>w.de?w.a:1440,w.de+120))+'.'],
     [eqCfgArbreTxt(P),'Le conseil du jour part de là, et entre plus tard quand la journée l’exige.'],
     [eqCfgAnnTxt(P),'Une annonce forte pèse '+A.news+' min après sa sortie'+(P.annonces==='trade'?' ; ton jour ne perd pas de cran pour elle':'')+'.']

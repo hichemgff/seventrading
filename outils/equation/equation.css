@@ -939,7 +939,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-amp-n input{width:3.6ch;min-width:96px;max-width:170px;padding:0;border:0;outline:0;background:transparent;text-align:right;font:650 64px/1 var(--v-sans,'Geist',sans-serif);letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums;field-sizing:content}
 #eq .eq-amp-n input:focus-visible{outline:2px solid rgba(255,255,255,.5);outline-offset:6px;border-radius:10px}
 .eq-amp-n span{font-size:20px;font-weight:500;color:var(--e-mu)}
-.eq-amp-usd{margin:0;font-size:13.5px;color:var(--e-mu)}
 .eq-amp-reco{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:12.5px;color:var(--e-mu2)}
 .eq-amp-ap{display:grid;gap:10px}
 .eq-amp-ap.vide .eq-cfg-n{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
