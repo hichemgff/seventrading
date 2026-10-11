@@ -22,7 +22,7 @@ await p.evaluate(()=>{
   const T1=mk(dates,[.62,.55,.7,.4,.66],'c');
   const net=(l,dd)=>Math.round(l.filter(x=>x.date===dd).reduce((a,x)=>a+x.brut-x.qty*1.04,0));
   const jour=(dd,i,l)=>{const pl=net(l,dd);return Object.assign(emptyDay(),{date:dd,pl,status:pl>0?'validated':pl<0?'failed':'zero',validated:pl>0,score:i%3?[7,5,8,4,9,6][i%6]:0,
-    notes:i%4===0?'Patience sur l’ouverture.':'',plages:i%2?[{de:'15:30',a:'17:15',clip:2}]:[]})};
+    notes:i%4===0?'Patience sur l’ouverture.':'',plages:i%2?[{de:'15:30',a:'17:15',clip:2}]:[],video:i===2?'https://youtu.be/hb0gBD3z1-c':''})};
   const acc={propFirm:'Apex Trader Funding',size:50000,phase:'challenge',state:'active',displayName:'Apex 50K',createdAt:dates[0],drawdown:2500,ddType:'eod',
     challenge:{target:3000,days:dates.map((d,i)=>jour(d,i,T1)),tv:{frais:1.04,trades:T1,fraisJour:{}}},funded:{target:250,days:[]}};
   const d2=dates.slice(-14), T2=mk(d2,[.7,.6,.65],'f');
@@ -47,7 +47,7 @@ ok(nav.join()==='cpd-courbe,cpt-fcal,tv-sec,cpd-t-seances,cpd-t-reglages','somma
 await p.click('#cpd-nav button[data-cible="tv-sec"]');await p.waitForTimeout(1300);
 const vise=await p.evaluate(()=>{const t=document.getElementById('tv-sec').getBoundingClientRect().top, n=document.getElementById('cpd-nav').getBoundingClientRect();
   return {t:Math.round(t),nb:Math.round(n.bottom),on:(document.querySelector('#cpd-nav button.on')||{}).getAttribute?.('data-cible')}});
-ok(vise.t>=vise.nb&&vise.t<vise.nb+60&&vise.on==='tv-sec','« Carnet » mène au carnet, sous le sommaire collé ('+JSON.stringify(vise)+')');
+ok(vise.t>=vise.nb-2&&vise.t<vise.nb+40&&vise.on==='tv-sec','« Carnet » mène au carnet, sous le sommaire collé ('+JSON.stringify(vise)+')');
 await p.evaluate(()=>window.scrollTo(0,document.getElementById('cpd-t-seances').getBoundingClientRect().top+scrollY-200));await p.waitForTimeout(1200);
 ok(await p.evaluate(()=>(document.querySelector('#cpd-nav button.on')||{}).getAttribute?.('data-cible')==='cpd-t-seances'),'le sommaire suit la lecture');
 await tous();await p.waitForTimeout(500);
@@ -71,10 +71,14 @@ ok(await p.evaluate(()=>document.querySelectorAll('#cpd-courbe .cpd-tab tbody tr
 await p.click('#cpd-courbe .cpd-bt');await p.waitForTimeout(200);
 
 // 3. Le calendrier, mois par mois
-const cal=await p.evaluate(()=>{const d=new Set(getUserData().accounts['APX-01-C'].challenge.days.map(x=>x.date));
-  const vis=[...document.querySelectorAll('#cpt-fcal .cpd-m-h>b')].map(e=>e.textContent);
+const cal=await p.evaluate(()=>{const vis=[...document.querySelectorAll('#cpt-fcal .cpd-m-h>b')].map(e=>e.textContent);
+  const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const cles=vis.map(v=>{const [m,y]=v.toLowerCase().split(' ');return y+'-'+String(M.indexOf(m)+1).padStart(2,'0')});
+  const d=new Set(getUserData().accounts['APX-01-C'].challenge.days.map(x=>x.date).filter(x=>cles.includes(x.slice(0,7))));
   return {cases:document.querySelectorAll('#cpt-fcal button.cpd-j').length,jours:d.size,mois:vis,dj:document.querySelectorAll('#cpt-fcal .cpd-dj').length,sw:document.querySelectorAll('#cpt-fcal .cpd-sw').length}});
 ok(cal.cases===cal.jours&&cal.mois.length===(W>=900?2:1)&&cal.dj>=5&&cal.sw>=4,'calendrier : '+JSON.stringify(cal));
+const dern=await p.evaluate(()=>{const l=getUserData().accounts['APX-01-C'].challenge.days.map(x=>x.date).sort().pop();return new Date(l+'T00:00:00').toLocaleDateString('fr-FR',{month:'long'})});
+ok(cal.mois[cal.mois.length-1].toLowerCase().startsWith(dern),'le dernier mois montré est celui de la dernière séance ('+dern+')');
 // Une séance plus ancienne : un troisième mois, et les flèches
 await p.evaluate(()=>{const a=getUserData().accounts['APX-01-C'];const t=parisNow();t.setDate(t.getDate()-80);a.challenge.days.unshift(Object.assign(emptyDay(),{date:isoDay(t),pl:120,status:'validated',validated:true}));renderDays();updateModalSummary()});
 await p.waitForTimeout(500);
@@ -113,6 +117,17 @@ ok(/cumul \+\$1,313/.test(js.cum||''),'la dernière séance porte le cumul : '+j
 ok(js.titres===0,'aucune bulle title dans la fiche ('+js.titres+')');
 await p.evaluate(()=>jourBascule(2));await p.waitForTimeout(500);
 ok(await p.evaluate(()=>document.querySelectorAll('#dc-2 .cpd-fi').length>=4),'une séance dépliée : ses champs à icône');
+const so=await p.evaluate(()=>{const c=document.getElementById('dc-2');const cap=c.querySelector('.shot-zone,.shot-vue');
+  return {haut:c.querySelectorAll('.cpd-sb-haut>.cpd-sbt').length,pl:!!c.querySelector('.k-res .cpd-sb-mt input'),etat:!!c.querySelector('.k-res .day-status-group'),
+    cap:cap?getComputedStyle(cap.closest('.cpd-sbt')).display:'absent',yt:c.querySelectorAll('.cpd-yt').length,ytRes:!!document.querySelector('#dc-2 .cpd-ds .dm.yt .cpd-yt'),
+    wf:c.querySelectorAll('.tvj .cpd-wf-c').length,tr:c.querySelectorAll('.tvj .cpd-tr').length,
+    n:getUserData().accounts['APX-01-C'].challenge.tv.trades.filter(x=>x.date===getUserData().accounts['APX-01-C'].challenge.days[2].date).length}});
+ok(so.haut===3&&so.pl&&so.etat,'séance dépliée : résultat (P&L en grand et état), date et relevé, note en jauge');
+ok(so.cap==='none','la capture du graphique n’est plus proposée');
+ok(so.yt>=2&&so.ytRes,'le vrai logo YouTube : sur la vidéo et dans la ligne de la séance ('+so.yt+')');
+await p.evaluate(()=>{tvJourPlis[currentAccount+'|'+currentPhase+'|j2']=true;jourPlis[jourCle+':2']=true;renderDays()});await p.waitForTimeout(500);
+const so2=await p.evaluate(()=>({wf:document.querySelectorAll('#dc-2 .tvj .cpd-wf-c').length,tr:document.querySelectorAll('#dc-2 .tvj .cpd-tr').length}));
+ok(so2.wf===so.n&&so2.tr===so.n,'la séance, trade par trade : une marche et une carte par trade ('+so2.wf+'/'+so.n+')');
 await p.screenshot({path:S+'shots/fichedetail_'+W+'.png',fullPage:false});
 
 // 6. Le financé : payouts dans le sommaire, la courbe redescend au payout, le recul ne le compte pas

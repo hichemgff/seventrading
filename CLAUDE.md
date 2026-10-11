@@ -1538,10 +1538,16 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   (`cpdCalHTML` : deux mois côte à côte, un au téléphone, ‹ › ; une case par jour tradé avec son P&L et son rang, losange
   les jours de payout, total de la semaine ; dessous par jour de la semaine et semaine par semaine), **le carnet**
   (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2 — valent aussi pour le carnet d'une
-  séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, trade
-  par trade — cumul en haut, net de chaque trade dessous, bulles `.tv-bar` —, séances à code-barres), **le journal des
-  séances** (`jourResume` enveloppé : fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à
-  `data-tip`, note en crans, P&L et cumul ; champs dépliés à icône `cpdSeancesHabiller`), le total en barre, puis les
+  séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, **trade
+  par trade en cascade** — chaque trade une marche du cumul d'avant au cumul d'après, verte / rouge, reliées d'un fil, en
+  HTML (`.cpd-wf-c.tv-bar`, bulles du carnet) ; l'ancienne courbe à aire a été jugée « pire qu'avant » — et, pour une
+  séance (16 trades au plus), une carte par trade `.cpd-tr` —, séances à code-barres), **le journal des séances**
+  (`jourResume` enveloppé : fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip`,
+  **vrai logo YouTube** `CPD_YT` pour une vidéo YouTube, note en crans, P&L et cumul) ; **la séance dépliée en plaques**
+  (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
+  et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
+  **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
+  caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre, puis les
   **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). Chaque plaque s'anime une fois
   à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,

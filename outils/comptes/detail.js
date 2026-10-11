@@ -90,9 +90,9 @@ function cpdNavHaut(){
 function cpdAller(id){
   var e=document.getElementById(id);if(!e)return;
   CPD.navLock=Date.now();cpdNavMarquer(id);
-  // Un bloc pas encore paru est décalé de son glissement d'arrivée : on vise sa vraie place.
-  var tr=String(getComputedStyle(e).translate||'').split(' '), dy=tr.length>1?parseFloat(tr[1])||0:0;
-  var y=e.getBoundingClientRect().top-dy+window.scrollY-cpdNavHaut();
+  // Un bloc pas encore paru est encore décalé de son glissement d'arrivée : il paraît d'emblée, à sa place.
+  if(e.classList.contains('cpt-rv')&&!e.classList.contains('vu')){e.classList.add('deja');cptVoir(e)}
+  var y=e.getBoundingClientRect().top+window.scrollY-cpdNavHaut();
   window.scrollTo({top:Math.max(0,y),behavior:cptCalme()?'auto':'smooth'});
 }
 function cpdNavMarquer(id){
@@ -379,7 +379,7 @@ function cpdCalHTML(E,larg){
   for(var y=+m0.slice(0,4),mo=+m0.slice(5,7);(y+'-'+String(mo).padStart(2,'0'))<=finM;mo++){if(mo>12){mo=1;y++}var mk=y+'-'+String(mo).padStart(2,'0');if(mk>finM)break;mois.push(mk)}
   var V=larg>=860?2:1, max=Math.max(0,mois.length-V);
   // Un autre compte, ou un mois de plus ou de moins : retour aux derniers mois.
-  var cle=E.n+'|'+E.ph+'|'+mois.length;if(CPD.cle!==cle){CPD.cle=cle;CPD.mois=null}
+  var cle=E.n+'|'+E.ph+'|'+mois.length+'|'+V;if(CPD.cle!==cle){CPD.cle=cle;CPD.mois=null}
   var deb=CPD.mois==null?max:Math.max(0,Math.min(max,CPD.mois));CPD.mois=deb;
   var mx=1;ks.forEach(function(k){mx=Math.max(mx,Math.abs(par[k].pl))});
   var vis=mois.slice(deb,deb+V), cases=0;
@@ -528,47 +528,50 @@ function cpdTvGrille(R,jour){
     +c('Série perdante',R.serieP,'r','d’affilée')
     +'</div>';
 }
-// Trade par trade : le cumul en haut, le net de chaque trade dessous ; les séances séparées d'un filet.
+// Trade par trade, en cascade (choix de l'utilisateur : « plus visuel, plus design ») : chaque trade est une
+// marche qui part du cumul d'avant et arrive au cumul d'après — verte si elle monte, rouge si elle descend —,
+// reliées par un fil ; les séances séparées d'un filet daté. Pour une séance (peu de trades), dessous, une
+// carte par trade : son heure, son sens, sa taille, ses points, sa durée, son net et le cumul après lui.
 function cpdTvCourbe(trades,taux,titre,val){
   if(!trades.length)return '';
-  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux);cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,cum:cum}});
-  var W=1000, H1=150, G=12, H2=64, H=H1+G+H2, n=P.length, pas=W/n;
-  var cs=P.map(function(p){return p.cum}), mx=Math.max(0,Math.max.apply(null,cs)), mn=Math.min(0,Math.min.apply(null,cs)), e=(mx-mn)||1;
-  mx+=e*.06;mn-=e*.06;e=mx-mn;
-  var Y=function(v){return H1-(v-mn)/e*H1}, y0=Y(0), uid='cpdk'+(++tvCourbeN);
-  var d='M0 '+y0.toFixed(1);P.forEach(function(p){d+=' L'+((p.i+.5)*pas).toFixed(2)+' '+Y(p.cum).toFixed(2)});
-  var aire=d+' L'+W+' '+Y(P[n-1].cum).toFixed(2)+' L'+W+' '+y0.toFixed(1)+' Z';
-  var mxb=1;P.forEach(function(p){mxb=Math.max(mxb,Math.abs(p.net))});
-  var z2=H1+G+H2/2, bw=Math.max(1,Math.min(14,pas*.6)), barres='', hits='', seps='', dates='', avant='', dl=-99;
+  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux), a=cum;cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,a:a,cum:cum}});
+  var n=P.length, peu=n<=16, vs=[0];P.forEach(function(p){vs.push(p.cum)});
+  var mx=Math.max.apply(null,vs), mn=Math.min.apply(null,vs), e=(mx-mn)||1;mx+=e*.08;mn-=e*.08;e=mx-mn;
+  var Y=function(v){return (mx-v)/e*100}, z=Y(0);
+  var cols='', avant='', dl=-99, dates='';
   P.forEach(function(p){
-    var hh=Math.max(1,Math.abs(p.net)/mxb*(H2/2-2)), x=(p.i+.5)*pas-bw/2;
-    barres+='<rect class="'+cpdTon(p.net)+(p.net>=0?' up':' dn')+'" x="'+x.toFixed(2)+'" y="'+(p.net>=0?z2-hh:z2).toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'" style="--k:'+Math.min(p.i,80)+'"/>';
-    hits+='<rect class="tv-bar" x="'+(p.i*pas).toFixed(2)+'" y="0" width="'+pas.toFixed(2)+'" height="'+H+'"'
+    var hi=Math.max(p.a,p.cum), h=Math.max(.8,Math.abs(p.cum-p.a)/e*100), nv=p.t.date!==avant;
+    if(nv){var l=p.i/n*100;if(p.i>0&&l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}else if(!p.i){dates+='<span style="left:0">'+cptE(cptDate(p.t.date))+'</span>';dl=0}avant=p.t.date}
+    cols+='<div class="tv-bar cpd-wf-c'+(nv&&p.i?' nv':'')+'" style="--k:'+Math.min(p.i,90)+'"'
       +' data-n="'+(p.i+1)+'" data-h="'+esc(String(p.t.t0||'').slice(0,8))+' → '+esc(String(p.t.t1||'').slice(0,8))+'"'
       +' data-s="'+(p.t.sens==='L'?'LONG':'SHORT')+'" data-q="'+p.t.qty+'" data-net="'+p.net.toFixed(2)+'" data-cum="'+p.cum.toFixed(2)+'"'
-      +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'"></rect>';
-    if(p.t.date!==avant){
-      if(p.i>0)seps+='<line class="sep" x1="'+(p.i*pas).toFixed(2)+'" x2="'+(p.i*pas).toFixed(2)+'" y1="0" y2="'+H+'"/>';
-      var l=p.i/n*100;if(l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}
-      avant=p.t.date;
-    }
+      +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'">'
+      +'<i class="'+cpdTon(p.net)+'" style="top:'+Y(hi).toFixed(2)+'%;height:'+h.toFixed(2)+'%"></i>'
+      +(p.i<n-1?'<u style="top:'+Y(p.cum).toFixed(2)+'%"></u>':'')
+      +(peu?'<b class="'+(p.net>0?'hausse':p.net<0?'baisse dn':'')+'" style="top:'+(p.net>=0?Y(hi):Y(Math.min(p.a,p.cum))).toFixed(2)+'%">'+cpdC(p.net)+'</b>':'')
+      +'</div>';
   });
-  var G2=cpdGrad(mn,mx,3), ax='';
-  G2.l.forEach(function(v){if(v<mn||v>mx)return;ax+='<span style="top:'+(Y(v)/H*100).toFixed(2)+'%">'+cpdC(v)+'</span>'});
-  var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade · cumul frais compris':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
-  var der=P[n-1];
-  return '<div class="cpd-tvb">'
-    +'<div class="cpd-tvb-h"><b>'+cptE(t)+'</b><span class="'+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
+  var G=cpdGrad(mn,mx,3), ax='', gr='';
+  G.l.forEach(function(v){if(v<mn||v>mx)return;var y=Y(v).toFixed(2);ax+='<span style="top:'+y+'%">'+cpdC(v)+'</span>';gr+='<i style="top:'+y+'%"'+(Math.abs(v)<1e-9?' class="zero"':'')+'></i>'});
+  var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
+  var der=P[n-1], g=P.filter(function(p){return p.net>0}).length;
+  var cartes='';
+  if(peu)cartes='<div class="cpd-trs">'+P.map(function(p){
+    var pts=tvPoints(p.t);
+    return '<div class="cpd-tr '+cpdTon(p.net)+'" style="--k:'+p.i+'"><div class="cpd-tr-h"><b>#'+(p.i+1)+'</b><em>'+esc(String(p.t.t0||'').slice(0,5))+'</em>'
+      +'<span class="cpd-sens '+(p.t.sens==='L'?'l':'s')+'">'+(p.t.sens==='L'?'▲ Long':'▼ Short')+'</span></div>'
+      +'<b class="cpd-tr-v '+(p.net>0?'hausse':p.net<0?'baisse':'')+'">'+tvSigne(p.net)+'</b>'
+      +'<div class="cpd-tr-m"><span>'+p.t.qty+' contrat'+(p.t.qty>1?'s':'')+'</span><span class="'+(pts>0?'hausse':pts<0?'baisse':'')+'">'+tvPts(pts)+' pts</span><span>'+esc(tvDuree(p.t.sec))+'</span></div>'
+      +'<div class="cpd-tr-c"><em>cumul</em><b class="'+(p.cum>0?'hausse':p.cum<0?'baisse':'')+'">'+tvSigne(p.cum)+'</b></div></div>'}).join('')+'</div>';
+  return '<div class="cpd-tvb'+(peu?' peu':'')+'">'
+    +'<div class="cpd-tvb-h"><span><b>'+cptE(t)+'</b><em>'+n+' trade'+(n>1?'s':'')+' · '+g+' gagnant'+(g>1?'s':'')+' · chaque marche part du cumul d’avant</em></span><span class="cpd-tvb-v '+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
     +'<div class="cpd-tvb-p"><div class="cpd-tvb-y">'+ax+'</div><div class="cpd-tvb-z">'
-      +(dates&&avant!==P[0].t.date?'<div class="cpd-tvb-d">'+dates+'</div>':'')
-      +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="height:'+H+'px">'
-        +'<defs><clipPath id="'+uid+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath><clipPath id="'+uid+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(H1-y0+2).toFixed(1)+'"/></clipPath></defs>'
-        +'<line class="zero" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/><line class="zero" x1="0" x2="'+W+'" y1="'+z2+'" y2="'+z2+'"/>'+seps
-        +'<path class="aire g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="aire p" d="'+aire+'" clip-path="url(#'+uid+'b)"/>'
-        +'<path class="ln g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="ln p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>'
-        +'<g class="barres">'+barres+'</g>'+hits
-      +'</svg><i class="cpd-tvb-pt '+cpdTon(der.cum)+'" style="top:'+(Y(der.cum)).toFixed(1)+'px"></i></div></div>'
-    +'<div class="cpd-tvb-leg"><span><i class="ln"></i>Cumul</span><span><i class="br"></i>Chaque trade</span><em>'+n+' trade'+(n>1?'s':'')+' · survole un trade pour son détail</em></div>'
+      +(dates&&!peu?'<div class="cpd-tvb-d">'+dates+'</div>':'')
+      +'<div class="cpd-wf'+(n>60?' dense':'')+'">'+'<div class="cpd-wf-g" aria-hidden="true">'+gr+'</div>'+cols+'</div>'
+      +'<span class="cpd-wf-fin '+cpdTon(der.cum)+'" style="top:'+Y(der.cum).toFixed(2)+'%">'+cptE(tvSigne(der.cum))+'</span>'
+    +'</div></div>'
+    +'<div class="cpd-tvb-leg"><span><i class="g"></i>Trade gagnant</span><span><i class="p"></i>Trade perdant</span><span><i class="fil"></i>Cumul</span><em>survole une marche pour le détail du trade</em></div>'
+    +cartes
     +'</div>';
 }
 // Les séances du carnet : la date, le code-barres de ses trades, le net.
@@ -640,13 +643,12 @@ function cpdResume(d,i){
   if(!CPD.tvj||CPD.tvj.cle!==currentAccount+'|'+currentPhase){var E0={pd:pd,a:data.accounts[currentAccount]};CPD.tvj={cle:currentAccount+'|'+currentPhase,o:cpdTvParJour(E0)}}
   var cum=0,mx=1;(pd.days||[]).forEach(function(j,k){var v=parseFloat(j.pl)||0;if(k<=i)cum+=v;mx=Math.max(mx,Math.abs(v))});
   var m=[];
-  if(lienOK(d.video))m.push(['vid','Séance filmée']);
+  if(lienOK(d.video))m.push(['vid',cpdEstYT(d.video)?'Séance filmée · YouTube':'Séance filmée']);
   if(plagesMinutes(d))m.push(['hr',plagesTotalTxt(d)+' au clavier']);
-  if(d.shot)m.push(['shot','Capture du graphique']);
   if(d.notes)m.push(['note','Notes de session']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
-  var marques=m.map(function(x){return '<i class="dm '+x[0]+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+cptIco(CPD_MARQUES[x[0]][0])+'</i>'}).join('');
+  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
   var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi';
@@ -674,22 +676,80 @@ function cpdResume(d,i){
   // Le carnet par jour se relit à chaque rendu des séances (un import vient de l'enrichir).
   if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
 })();
-// Les plaques d'une séance dépliée : chaque champ dans sa plaque, à son icône.
-var CPD_CHAMPS=[[/^P&L/,'usd'],[/Plages/,'horloge'],[/Note de session/,'regle'],[/Vidéo/,'play'],[/Capture/,'image'],[/Notes de session/,'crayon']];
+// Le vrai logo YouTube (le lien d'une séance filmée), sinon une icône de lecture.
+var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="0" y="0" width="28" height="20" rx="5.6" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.4-4.4z" fill="#fff"/></svg>';
+function cpdEstYT(u){return /youtu\.?be/i.test(String(u||''))}
+/* La séance dépliée, en plaques (choix de l'utilisateur : « pas fou, tu peux faire mieux ») : en tête le
+   résultat (le P&L en grand, l'état), la date et son relevé, la note sur 10 en jauge ; puis les horaires et la
+   vidéo côte à côte, les notes, le carnet de la séance (avec son graphique) et l'équation. La capture du
+   graphique n'est plus proposée (le graphique de la séance la remplace) : elle reste cachée, et un relevé
+   Tradovate lâché sur la séance va toujours dans son carnet. */
+var CPD_CHAMPS=[[/^P&L/,'usd','res'],[/Plages/,'horloge','hor'],[/Note de session/,'regle','note'],[/Vidéo/,'play','vid'],[/Capture/,'image','cap'],[/Notes de session/,'crayon','txt'],
+  [/Payout retiré/,'coffre','po'],[/Drawdown restant/,'bouclier','dd']];
+var CPD_NOTE=['','À oublier','Très difficile','Difficile','Fragile','Moyenne','Correcte','Bonne','Très bonne','Excellente','Parfaite'];
 function cpdSeancesHabiller(){
+  var data=getUserData(), pd=data&&currentAccount&&data.accounts[currentAccount]&&data.accounts[currentAccount][currentPhase];
   document.querySelectorAll('#modal-days .day-card').forEach(function(c){
-    c.querySelectorAll('.day-field-label').forEach(function(l){
-      if(l.querySelector('.cpd-fi'))return;
-      var t=l.textContent.trim(), ic=null;CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];return true}return false});
-      if(ic)l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(ic)+'</span>');
+    var i=+String(c.id).replace('dc-',''), d=pd&&pd.days&&pd.days[i]||{}, body=c.querySelector('.dc-body');
+    if(!body||body.dataset.cpd)return;body.dataset.cpd='1';
+    var hd=body.querySelector('.day-card-header'), grid=body.querySelector('.day-card-grid');if(!hd||!grid)return;
+    var sb=document.createElement('div');sb.className='cpd-sb';
+    var champ={};
+    Array.prototype.slice.call(grid.children).forEach(function(f){
+      var l=f.querySelector(':scope>.day-field-label'), t=l?l.textContent.trim():'', k=null, ic=null;
+      if(f.querySelector('.tvj'))k='tvj';else if(f.querySelector('.drisk'))k='eq';
+      else CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];k=x[2];return true}return false});
+      k=k||'autre';f.classList.add('cpd-sbt','k-'+k);champ[k]=f;
+      if(l&&ic&&!l.querySelector('.cpd-fi'))l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(ic)+'</span>');
     });
-    c.querySelectorAll('.day-st-btn').forEach(function(b){
-      if(b.dataset.cpd)return;b.dataset.cpd='1';
-      var t=b.classList.contains('ok')?'Positive':b.classList.contains('fail')?'Négative':'Breakeven';
-      b.innerHTML='<i aria-hidden="true"></i>'+t;b.removeAttribute('title');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
-    });
-    c.querySelectorAll('[title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
+    // le résultat : le P&L en grand, l'état dessous
+    var res=champ.res;
+    if(res){
+      var inp=res.querySelector('input');
+      if(inp){var w=document.createElement('span');w.className='cpd-sb-mt';w.innerHTML='<i aria-hidden="true">$</i>';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.setAttribute('aria-label','P&L de la séance en dollars')}
+      var stg=hd.querySelector('.day-status-group');if(stg)res.appendChild(stg);
+      var lb=res.querySelector('.day-field-label');if(lb)lb.lastChild.textContent='Résultat de la séance';
+    }
+    // la date et son relevé
+    var dw=hd.querySelector('.day-date-wrap');
+    var dt=document.createElement('div');dt.className='day-field cpd-sbt k-date';
+    dt.innerHTML='<div class="day-field-label"><span class="cpd-fi" aria-hidden="true">'+cptIco('cal')+'</span>Date et relevé</div>';
+    if(dw){var dl=dw.querySelector('.day-date-lbl');if(dl)dl.remove();dt.appendChild(dw)}
+    var tj=CPD.tvj&&CPD.tvj.o&&CPD.tvj.o[String(d.date||'').slice(0,10)];
+    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate de la séance n’importe où sur sa carte')+'</small>');
+    // la note sur 10, en jauge
+    var nt=champ.note;
+    if(nt){var sc=Number(d.score)||0, lb2=nt.querySelector('.day-field-label');if(lb2)lb2.lastChild.textContent='Note de la séance';
+      nt.classList.add(sc<=3?'slo':sc<=6?'smi':'shi');
+      var bar=nt.querySelector('.score-bar');
+      if(bar)bar.insertAdjacentHTML('beforebegin','<div class="cpd-sb-nv">'+(sc?'<b>'+sc+'</b><em>/10</em><span>'+CPD_NOTE[sc]+'</span>':'<span class="vide">Pas encore notée · un clic sur la jauge</span>')+'</div>');
+      nt.querySelectorAll('.score-cell').forEach(function(x){x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label','Noter '+x.textContent+' sur 10');
+        x.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});
+    }
+    // la vidéo : le logo de la plateforme
+    var vd=champ.vid;
+    if(vd){var a=vd.querySelector('.day-vid');if(a){var yt=cpdEstYT(a.getAttribute('href'));a.innerHTML=(yt?CPD_YT:cptIco('play'))+'<span>'+cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,''))+'</span>';a.classList.add(yt?'yt':'au')}
+      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>'}
+    if(champ.cap)champ.cap.classList.add('cpd-cache');
+    // l'ordre des plaques
+    var haut=document.createElement('div');haut.className='cpd-sb-haut';
+    [res,dt,nt].forEach(function(x){if(x)haut.appendChild(x)});
+    sb.appendChild(haut);
+    [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.eq,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
+    grid.replaceWith(sb);
+    if(!hd.querySelector('input,button,select'))hd.remove();
+    // un relevé lâché sur la séance va dans son carnet (la zone de capture n'est plus montrée)
+    body.addEventListener('dragover',function(e){if(e.dataTransfer&&Array.prototype.some.call(e.dataTransfer.items||[],function(x){return x.kind==='file'})){e.preventDefault();c.classList.add('cpd-depot')}});
+    body.addEventListener('dragleave',function(e){if(!body.contains(e.relatedTarget))c.classList.remove('cpd-depot')});
+    body.addEventListener('drop',function(e){c.classList.remove('cpd-depot');var f=e.dataTransfer&&e.dataTransfer.files;if(!f||!f.length||e.target.closest('.shot-zone'))return;
+      var l=Array.prototype.slice.call(f).filter(tvEstCsv);if(!l.length)return;e.preventDefault();e.stopPropagation();tvFichier(l,i,null,true)});
   });
+  document.querySelectorAll('#modal-days .day-st-btn').forEach(function(b){
+    if(b.dataset.cpd)return;b.dataset.cpd='1';
+    var t=b.classList.contains('ok')?'Positive':b.classList.contains('fail')?'Négative':'Breakeven';
+    b.innerHTML='<i aria-hidden="true"></i>'+t;b.removeAttribute('title');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
+  });
+  document.querySelectorAll('#modal-days [title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
 }
 
 /* ══ 6. Les réglages du compte : une icône par plaque ══ */

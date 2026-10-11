@@ -20604,7 +20604,7 @@ html.v2 #account-page-host .cpd::after{display:none!important}
 .cpd-h-d{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
 .cpd-lab{display:flex;align-items:baseline;gap:8px;font-size:11.5px;font-weight:600;color:rgba(237,237,240,.58);margin-bottom:10px}
 .cpd-lab em{font-style:normal;font-weight:500;color:rgba(237,237,240,.38)}
-.cpd .hausse{color:#4BE08A!important}.cpd .baisse{color:#FF8A8E!important}
+:is(.cpd,#tv-sec,#modal-days) .hausse{color:#4BE08A!important}:is(.cpd,#tv-sec,#modal-days) .baisse{color:#FF8A8E!important}
 html.v2 #account-page-host .cpd-bt{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;cursor:pointer;
   font-size:12.5px;font-weight:600;color:#E8E8EC;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s}
 html.v2 #account-page-host .cpd-bt:hover,html.v2 #account-page-host .cpd-bt.on{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.22);color:#fff}
@@ -21203,6 +21203,128 @@ html.v2-calme .cpd-jg-g::before,html.v2-calme .cpd-jg-cad .tete{animation:none!i
 @media (max-width:900px){.cpd-jg-c{grid-template-columns:1fr;justify-items:center}.cpd-jg-ks{width:100%}}
 @media (max-width:520px){.cpd-jg-g{width:208px;height:208px}.cpd-jg-ks{grid-template-columns:1fr}.cpd-jg-k:nth-child(2n){border-left:0}.cpd-jg-k+.cpd-jg-k{border-top:1px solid rgba(255,255,255,.07)}}
 html.v2 #account-page-host #acc-jauge+#acc-dd>*{margin-top:18px!important}
+
+/* ── trade par trade, en cascade ── */
+.cpd-tvb-h>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpd-tvb-h>span:first-child b{font-size:14px;font-weight:650;color:#F2F2F4}
+.cpd-tvb-h>span:first-child em{font-style:normal;font-size:11.5px;color:rgba(237,237,240,.45)}
+.cpd-tvb-v{font-size:18px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+.cpd-tvb .cpd-tvb-z{height:230px}
+.cpd-tvb.peu .cpd-tvb-z{height:250px;margin-top:18px}
+.cpd-tvb .cpd-tvb-y{height:230px}
+.cpd-tvb.peu .cpd-tvb-y{height:250px;margin-top:18px}
+.cpd-wf{position:relative;display:flex;align-items:stretch;gap:3px;height:100%;padding-right:64px}
+.cpd-wf.dense{gap:1px}
+.cpd-tvb.peu .cpd-wf{gap:14px;padding:0 70px 0 6px}
+.cpd-wf-g{position:absolute;inset:0;pointer-events:none}
+.cpd-wf-g i{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(255,255,255,.055)}
+.cpd-wf-g i.zero{border-top:1px solid rgba(255,255,255,.24)}
+html.v2 .cpd-wf-c{position:relative;flex:1 1 0;min-width:0;cursor:crosshair;border-radius:6px;transition:background .15s}
+html.v2 .cpd-wf-c:hover{background:rgba(255,255,255,.05)}
+.cpd-wf-c.nv{box-shadow:none!important;border-left:1px dashed rgba(255,255,255,.12)}
+.cpd-wf-c>i{position:absolute;left:12%;right:12%;min-height:2px;border-radius:4px;background:rgba(255,255,255,.35);transform-origin:50% 50%}
+.cpd-wf.dense .cpd-wf-c>i{left:0;right:0;border-radius:1.5px}
+.cpd-tvb.peu .cpd-wf-c>i{left:18%;right:18%;border-radius:7px}
+.cpd-wf-c>i.g{background:#2FCB6E}.cpd-wf-c>i.p{background:#E5484D}
+.cpd-wf-c:hover>i{filter:brightness(1.15)}
+.cpd-wf-c>u{position:absolute;left:88%;width:calc(24% + 3px);height:0;border-top:1px dashed rgba(255,255,255,.4);pointer-events:none}
+.cpd-wf.dense .cpd-wf-c>u{display:none}
+.cpd-tvb.peu .cpd-wf-c>u{left:82%;width:calc(36% + 14px);border-top-width:1.5px}
+.cpd-wf-c>b{position:absolute;left:50%;transform:translate(-50%,calc(-100% - 6px));font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.cpd-wf-fin{position:absolute;right:0;transform:translateY(-50%);padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#0f0f12;background:#E8E8EC;white-space:nowrap}
+.cpd-wf-fin.g{background:#4BE08A}.cpd-wf-fin.p{background:#FF8A8E}
+.cpd-tvb-leg i.g,.cpd-tvb-leg i.p{width:10px;height:10px;border-radius:3px;background:#2FCB6E}
+.cpd-tvb-leg i.p{background:#E5484D}
+.cpd-tvb-leg i.fil{width:16px;height:0;border-top:1.5px dashed rgba(255,255,255,.55)}
+/* une carte par trade (séance) */
+.cpd-trs{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:16px}
+.cpd-tr{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.cpd-tr::before{content:''!important;display:block!important;position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#77777F}
+.cpd-tr.g::before{background:#2FCB6E}.cpd-tr.p::before{background:#E5484D}
+.cpd-tr-h{display:flex;align-items:center;gap:8px}
+.cpd-tr-h b{font-size:12px;font-weight:700;color:rgba(237,237,240,.7)}
+.cpd-tr-h em{font-style:normal;font-size:11.5px;color:rgba(237,237,240,.45);font-variant-numeric:tabular-nums}
+.cpd-sens{margin-left:auto;font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cpd-sens.l{color:#0f0f12;background:#E6E6EA}
+.cpd-sens.s{color:#E8E8EC;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.cpd-tr-v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:#F2F2F4;line-height:1.1}
+.cpd-tr-m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:rgba(237,237,240,.55);font-variant-numeric:tabular-nums}
+.cpd-tr-c{display:flex;align-items:baseline;justify-content:space-between;padding-top:7px;margin-top:2px;border-top:1px solid rgba(255,255,255,.07);font-size:11.5px}
+.cpd-tr-c em{font-style:normal;color:rgba(237,237,240,.42)}
+.cpd-tr-c b{font-weight:650;font-variant-numeric:tabular-nums;color:#E8E8EC}
+/* l'arrivée de la cascade : les marches poussent l'une après l'autre */
+html.v2 #account-page-host :is(#tv-sec.cpd.vu:not(.fini):not(.deja),#modal-days>.day-card.cpt-rv.vu:not(.deja)) .cpd-wf-c>i{animation:cpd-marche .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*28ms + .3s)}
+html.v2 #account-page-host :is(#tv-sec.cpd.vu:not(.fini):not(.deja),#modal-days>.day-card.cpt-rv.vu:not(.deja)) .cpd-wf-c>:is(u,b){animation:cpt-fondu .4s ease both;animation-delay:calc(var(--k)*28ms + .7s)}
+html.v2 #account-page-host #modal-days .day-card.open .cpd-tr{animation:cpt-monte .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*50ms + .15s)}
+html.v2 #account-page-host #modal-days .day-card.open .cpd-wf-c>i{animation:cpd-marche .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*60ms + .1s)}
+@keyframes cpd-marche{from{transform:scaleY(0);opacity:0}}
+
+/* ── la séance dépliée, en plaques ── */
+html.v2 #account-page-host #modal-days .cpd-sb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;padding-top:14px}
+.cpd-sb-haut{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+html.v2 #account-page-host #modal-days .cpd-sbt{grid-column:span 12;margin:0!important;padding:14px 16px 16px!important;border-radius:16px!important;background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,255,255,.075)!important;min-width:0;box-sizing:border-box}
+html.v2 #account-page-host #modal-days .cpd-sbt.k-hor,html.v2 #account-page-host #modal-days .cpd-sbt.k-vid{grid-column:span 6}
+html.v2 #account-page-host #modal-days .cpd-sbt.k-po,html.v2 #account-page-host #modal-days .cpd-sbt.k-dd,html.v2 #account-page-host #modal-days .cpd-sbt.k-autre{grid-column:span 6}
+html.v2 #account-page-host #modal-days .cpd-sbt.k-tvj,html.v2 #account-page-host #modal-days .cpd-sbt.k-eq{padding:0!important;background:none!important;border:0!important}
+html.v2 #account-page-host #modal-days .cpd-sbt>.day-field-label{display:flex!important;align-items:center;gap:0;flex-wrap:wrap;margin:0 0 12px!important;font-family:Geist,Inter,system-ui,sans-serif!important;
+  font-size:12px!important;font-weight:650!important;color:rgba(237,237,240,.7)!important;text-transform:none!important;letter-spacing:0!important}
+.cpd-sbt .plg-tot{margin-left:auto;font-weight:600;color:#B5F7CF!important}
+/* le résultat */
+.cpd-sb-mt{position:relative;display:flex;align-items:center}
+.cpd-sb-mt>i{position:absolute;left:16px;font-style:normal;font-size:24px;font-weight:600;color:rgba(237,237,240,.45);pointer-events:none}
+html.v2 #account-page-host #modal-days .cpd-sb-mt input{width:100%!important;height:58px!important;padding:0 16px 0 36px!important;border-radius:14px!important;font-family:Geist,Inter,system-ui,sans-serif!important;
+  font-size:28px!important;font-weight:700!important;font-variant-numeric:tabular-nums;color:#F6F6F8!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important}
+html.v2 #account-page-host #modal-days .day-card.validated .cpd-sb-mt input{color:#4BE08A!important;border-color:rgba(75,224,138,.35)!important}
+html.v2 #account-page-host #modal-days .day-card.failed .cpd-sb-mt input{color:#FF8A8E!important;border-color:rgba(242,85,90,.35)!important}
+html.v2 #account-page-host #modal-days .k-res .day-status-group{display:flex!important;width:100%;margin-top:10px;padding:3px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.09)!important}
+html.v2 #account-page-host #modal-days .k-res .day-st-btn{flex:1;justify-content:center;height:32px!important;border-radius:999px!important}
+/* la date */
+html.v2 #account-page-host #modal-days .k-date .day-date-row{display:flex;flex-wrap:wrap;gap:8px}
+html.v2 #account-page-host #modal-days .k-date .day-date-input{flex:1 1 150px;height:42px!important}
+html.v2 #account-page-host #modal-days .k-date .day-csv{height:42px!important;padding:0 14px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:600!important;color:#F1DB94!important;background:rgba(212,175,55,.1)!important;border:1px solid rgba(212,175,55,.4)!important}
+.cpd-sb-aide{display:block;margin-top:10px;font-size:11.5px;line-height:1.45;color:rgba(237,237,240,.45)}
+/* la note sur 10 */
+.cpd-sb-nv{display:flex;align-items:baseline;gap:6px;margin:-2px 0 10px}
+.cpd-sb-nv b{font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#F6F6F8}
+.cpd-sb-nv em{font-style:normal;font-size:14px;color:rgba(237,237,240,.45)}
+.cpd-sb-nv span{margin-left:8px;font-size:12.5px;font-weight:600;color:rgba(237,237,240,.7)}
+.cpd-sb-nv span.vide{margin:0;font-weight:500;color:rgba(237,237,240,.45)}
+.k-note.shi .cpd-sb-nv b{color:#4BE08A}.k-note.slo .cpd-sb-nv b{color:#FF8A8E}
+html.v2 #account-page-host #modal-days .k-note .score-bar{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px!important}
+html.v2 #account-page-host #modal-days .k-note .score-cell{height:30px!important;min-width:0!important;padding:0!important;display:flex!important;align-items:center;justify-content:center;border-radius:8px!important;
+  font-family:Geist,Inter,system-ui,sans-serif!important;font-size:11.5px!important;font-weight:650!important;color:rgba(237,237,240,.5)!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:none!important;clip-path:none!important;cursor:pointer;transition:transform .15s,background .15s}
+html.v2 #account-page-host #modal-days .k-note .score-cell:hover{transform:translateY(-2px);background:rgba(255,255,255,.09)!important}
+html.v2 #account-page-host #modal-days .k-note .score-cell:focus-visible{outline:2px solid #fff;outline-offset:1px}
+html.v2 #account-page-host #modal-days .k-note .score-cell.active-high{color:#0f0f12!important;background:#2FCB6E!important;border-color:#2FCB6E!important}
+html.v2 #account-page-host #modal-days .k-note .score-cell.active-mid{color:#0f0f12!important;background:#E8E8EC!important;border-color:#E8E8EC!important}
+html.v2 #account-page-host #modal-days .k-note .score-cell.active-low{color:#0f0f12!important;background:#E5484D!important;border-color:#E5484D!important}
+/* la vidéo */
+.cpd-yt{width:22px;height:16px;flex:0 0 22px;display:block}
+.cpd-fi.yt{background:none;border:0;width:24px}
+.cpd-fi.yt .cpd-yt{width:20px;height:14px}
+html.v2 #account-page-host #modal-days .k-vid .day-vid{display:inline-flex!important;align-items:center;gap:7px;margin-left:auto;height:28px;padding:0 11px!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;
+  color:#F2F2F4!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;text-decoration:none!important}
+html.v2 #account-page-host #modal-days .k-vid .day-vid:hover{background:rgba(255,255,255,.12)!important}
+html.v2 #account-page-host #modal-days .k-vid .day-vid .cpt-ic{width:13px;height:13px}
+html.v2 #account-page-host #modal-days .cpd-ds .dm.yt{width:30px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+html.v2 #account-page-host #modal-days .cpd-ds .dm.yt .cpd-yt{width:18px;height:13px}
+/* les champs de la séance : la matière des autres */
+html.v2 #account-page-host #modal-days .cpd-sbt :is(input[type=url],input[type=number],textarea){border-radius:12px!important}
+html.v2 #account-page-host #modal-days .k-txt textarea{min-height:92px!important;line-height:1.55!important}
+/* un relevé tenu au-dessus de la séance */
+html.v2 #account-page-host #modal-days .day-card.cpd-depot{border-color:rgba(75,224,138,.6)!important;background-color:rgba(47,203,110,.06)!important}
+@media (max-width:1100px){.cpd-sb-haut{grid-template-columns:1fr 1fr}.cpd-sb-haut>.k-note{grid-column:1/-1}}
+@media (max-width:760px){
+  .cpd-sb-haut{grid-template-columns:1fr}
+  html.v2 #account-page-host #modal-days .cpd-sbt{grid-column:1/-1!important}
+  .cpd-trs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cpd-tvb.peu .cpd-wf{gap:6px;padding:0 58px 0 2px}
+  .cpd-wf-c>b{font-size:10.5px}
+  .cpd-tvb.peu .cpd-wf-c>b{display:none}
+}
+html.v2 #account-page-host #modal-days .cpd-sb-haut>.cpd-sbt{grid-column:auto!important}
+.cpd-wf-c>b.dn{transform:translate(-50%,6px)}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -70343,9 +70465,9 @@ function cpdNavHaut(){
 function cpdAller(id){
   var e=document.getElementById(id);if(!e)return;
   CPD.navLock=Date.now();cpdNavMarquer(id);
-  // Un bloc pas encore paru est décalé de son glissement d'arrivée : on vise sa vraie place.
-  var tr=String(getComputedStyle(e).translate||'').split(' '), dy=tr.length>1?parseFloat(tr[1])||0:0;
-  var y=e.getBoundingClientRect().top-dy+window.scrollY-cpdNavHaut();
+  // Un bloc pas encore paru est encore décalé de son glissement d'arrivée : il paraît d'emblée, à sa place.
+  if(e.classList.contains('cpt-rv')&&!e.classList.contains('vu')){e.classList.add('deja');cptVoir(e)}
+  var y=e.getBoundingClientRect().top+window.scrollY-cpdNavHaut();
   window.scrollTo({top:Math.max(0,y),behavior:cptCalme()?'auto':'smooth'});
 }
 function cpdNavMarquer(id){
@@ -70632,7 +70754,7 @@ function cpdCalHTML(E,larg){
   for(var y=+m0.slice(0,4),mo=+m0.slice(5,7);(y+'-'+String(mo).padStart(2,'0'))<=finM;mo++){if(mo>12){mo=1;y++}var mk=y+'-'+String(mo).padStart(2,'0');if(mk>finM)break;mois.push(mk)}
   var V=larg>=860?2:1, max=Math.max(0,mois.length-V);
   // Un autre compte, ou un mois de plus ou de moins : retour aux derniers mois.
-  var cle=E.n+'|'+E.ph+'|'+mois.length;if(CPD.cle!==cle){CPD.cle=cle;CPD.mois=null}
+  var cle=E.n+'|'+E.ph+'|'+mois.length+'|'+V;if(CPD.cle!==cle){CPD.cle=cle;CPD.mois=null}
   var deb=CPD.mois==null?max:Math.max(0,Math.min(max,CPD.mois));CPD.mois=deb;
   var mx=1;ks.forEach(function(k){mx=Math.max(mx,Math.abs(par[k].pl))});
   var vis=mois.slice(deb,deb+V), cases=0;
@@ -70781,47 +70903,50 @@ function cpdTvGrille(R,jour){
     +c('Série perdante',R.serieP,'r','d’affilée')
     +'</div>';
 }
-// Trade par trade : le cumul en haut, le net de chaque trade dessous ; les séances séparées d'un filet.
+// Trade par trade, en cascade (choix de l'utilisateur : « plus visuel, plus design ») : chaque trade est une
+// marche qui part du cumul d'avant et arrive au cumul d'après — verte si elle monte, rouge si elle descend —,
+// reliées par un fil ; les séances séparées d'un filet daté. Pour une séance (peu de trades), dessous, une
+// carte par trade : son heure, son sens, sa taille, ses points, sa durée, son net et le cumul après lui.
 function cpdTvCourbe(trades,taux,titre,val){
   if(!trades.length)return '';
-  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux);cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,cum:cum}});
-  var W=1000, H1=150, G=12, H2=64, H=H1+G+H2, n=P.length, pas=W/n;
-  var cs=P.map(function(p){return p.cum}), mx=Math.max(0,Math.max.apply(null,cs)), mn=Math.min(0,Math.min.apply(null,cs)), e=(mx-mn)||1;
-  mx+=e*.06;mn-=e*.06;e=mx-mn;
-  var Y=function(v){return H1-(v-mn)/e*H1}, y0=Y(0), uid='cpdk'+(++tvCourbeN);
-  var d='M0 '+y0.toFixed(1);P.forEach(function(p){d+=' L'+((p.i+.5)*pas).toFixed(2)+' '+Y(p.cum).toFixed(2)});
-  var aire=d+' L'+W+' '+Y(P[n-1].cum).toFixed(2)+' L'+W+' '+y0.toFixed(1)+' Z';
-  var mxb=1;P.forEach(function(p){mxb=Math.max(mxb,Math.abs(p.net))});
-  var z2=H1+G+H2/2, bw=Math.max(1,Math.min(14,pas*.6)), barres='', hits='', seps='', dates='', avant='', dl=-99;
+  var cum=0, P=trades.map(function(t,i){var n=tvNet(t,taux), a=cum;cum=Math.round((cum+n)*100)/100;return {i:i,t:t,net:n,a:a,cum:cum}});
+  var n=P.length, peu=n<=16, vs=[0];P.forEach(function(p){vs.push(p.cum)});
+  var mx=Math.max.apply(null,vs), mn=Math.min.apply(null,vs), e=(mx-mn)||1;mx+=e*.08;mn-=e*.08;e=mx-mn;
+  var Y=function(v){return (mx-v)/e*100}, z=Y(0);
+  var cols='', avant='', dl=-99, dates='';
   P.forEach(function(p){
-    var hh=Math.max(1,Math.abs(p.net)/mxb*(H2/2-2)), x=(p.i+.5)*pas-bw/2;
-    barres+='<rect class="'+cpdTon(p.net)+(p.net>=0?' up':' dn')+'" x="'+x.toFixed(2)+'" y="'+(p.net>=0?z2-hh:z2).toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'" style="--k:'+Math.min(p.i,80)+'"/>';
-    hits+='<rect class="tv-bar" x="'+(p.i*pas).toFixed(2)+'" y="0" width="'+pas.toFixed(2)+'" height="'+H+'"'
+    var hi=Math.max(p.a,p.cum), h=Math.max(.8,Math.abs(p.cum-p.a)/e*100), nv=p.t.date!==avant;
+    if(nv){var l=p.i/n*100;if(p.i>0&&l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}else if(!p.i){dates+='<span style="left:0">'+cptE(cptDate(p.t.date))+'</span>';dl=0}avant=p.t.date}
+    cols+='<div class="tv-bar cpd-wf-c'+(nv&&p.i?' nv':'')+'" style="--k:'+Math.min(p.i,90)+'"'
       +' data-n="'+(p.i+1)+'" data-h="'+esc(String(p.t.t0||'').slice(0,8))+' → '+esc(String(p.t.t1||'').slice(0,8))+'"'
       +' data-s="'+(p.t.sens==='L'?'LONG':'SHORT')+'" data-q="'+p.t.qty+'" data-net="'+p.net.toFixed(2)+'" data-cum="'+p.cum.toFixed(2)+'"'
-      +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'"></rect>';
-    if(p.t.date!==avant){
-      if(p.i>0)seps+='<line class="sep" x1="'+(p.i*pas).toFixed(2)+'" x2="'+(p.i*pas).toFixed(2)+'" y1="0" y2="'+H+'"/>';
-      var l=p.i/n*100;if(l-dl>11){dates+='<span style="left:'+l.toFixed(2)+'%">'+cptE(cptDate(p.t.date))+'</span>';dl=l}
-      avant=p.t.date;
-    }
+      +' data-e="'+tvPrix(p.t.ent)+'" data-x="'+tvPrix(p.t.sor)+'" data-d="'+esc(tvDuree(p.t.sec))+'">'
+      +'<i class="'+cpdTon(p.net)+'" style="top:'+Y(hi).toFixed(2)+'%;height:'+h.toFixed(2)+'%"></i>'
+      +(p.i<n-1?'<u style="top:'+Y(p.cum).toFixed(2)+'%"></u>':'')
+      +(peu?'<b class="'+(p.net>0?'hausse':p.net<0?'baisse dn':'')+'" style="top:'+(p.net>=0?Y(hi):Y(Math.min(p.a,p.cum))).toFixed(2)+'%">'+cpdC(p.net)+'</b>':'')
+      +'</div>';
   });
-  var G2=cpdGrad(mn,mx,3), ax='';
-  G2.l.forEach(function(v){if(v<mn||v>mx)return;ax+='<span style="top:'+(Y(v)/H*100).toFixed(2)+'%">'+cpdC(v)+'</span>'});
-  var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade · cumul frais compris':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
-  var der=P[n-1];
-  return '<div class="cpd-tvb">'
-    +'<div class="cpd-tvb-h"><b>'+cptE(t)+'</b><span class="'+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
+  var G=cpdGrad(mn,mx,3), ax='', gr='';
+  G.l.forEach(function(v){if(v<mn||v>mx)return;var y=Y(v).toFixed(2);ax+='<span style="top:'+y+'%">'+cpdC(v)+'</span>';gr+='<i style="top:'+y+'%"'+(Math.abs(v)<1e-9?' class="zero"':'')+'></i>'});
+  var t=/history|cumulé, frais/i.test(titre||'')?'Trade par trade':/séance/i.test(titre||'')?'La séance, trade par trade':(titre||'');
+  var der=P[n-1], g=P.filter(function(p){return p.net>0}).length;
+  var cartes='';
+  if(peu)cartes='<div class="cpd-trs">'+P.map(function(p){
+    var pts=tvPoints(p.t);
+    return '<div class="cpd-tr '+cpdTon(p.net)+'" style="--k:'+p.i+'"><div class="cpd-tr-h"><b>#'+(p.i+1)+'</b><em>'+esc(String(p.t.t0||'').slice(0,5))+'</em>'
+      +'<span class="cpd-sens '+(p.t.sens==='L'?'l':'s')+'">'+(p.t.sens==='L'?'▲ Long':'▼ Short')+'</span></div>'
+      +'<b class="cpd-tr-v '+(p.net>0?'hausse':p.net<0?'baisse':'')+'">'+tvSigne(p.net)+'</b>'
+      +'<div class="cpd-tr-m"><span>'+p.t.qty+' contrat'+(p.t.qty>1?'s':'')+'</span><span class="'+(pts>0?'hausse':pts<0?'baisse':'')+'">'+tvPts(pts)+' pts</span><span>'+esc(tvDuree(p.t.sec))+'</span></div>'
+      +'<div class="cpd-tr-c"><em>cumul</em><b class="'+(p.cum>0?'hausse':p.cum<0?'baisse':'')+'">'+tvSigne(p.cum)+'</b></div></div>'}).join('')+'</div>';
+  return '<div class="cpd-tvb'+(peu?' peu':'')+'">'
+    +'<div class="cpd-tvb-h"><span><b>'+cptE(t)+'</b><em>'+n+' trade'+(n>1?'s':'')+' · '+g+' gagnant'+(g>1?'s':'')+' · chaque marche part du cumul d’avant</em></span><span class="cpd-tvb-v '+(der.cum>0?'hausse':der.cum<0?'baisse':'')+'">'+cptE(val||'')+'</span></div>'
     +'<div class="cpd-tvb-p"><div class="cpd-tvb-y">'+ax+'</div><div class="cpd-tvb-z">'
-      +(dates&&avant!==P[0].t.date?'<div class="cpd-tvb-d">'+dates+'</div>':'')
-      +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="height:'+H+'px">'
-        +'<defs><clipPath id="'+uid+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath><clipPath id="'+uid+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(H1-y0+2).toFixed(1)+'"/></clipPath></defs>'
-        +'<line class="zero" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/><line class="zero" x1="0" x2="'+W+'" y1="'+z2+'" y2="'+z2+'"/>'+seps
-        +'<path class="aire g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="aire p" d="'+aire+'" clip-path="url(#'+uid+'b)"/>'
-        +'<path class="ln g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="ln p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>'
-        +'<g class="barres">'+barres+'</g>'+hits
-      +'</svg><i class="cpd-tvb-pt '+cpdTon(der.cum)+'" style="top:'+(Y(der.cum)).toFixed(1)+'px"></i></div></div>'
-    +'<div class="cpd-tvb-leg"><span><i class="ln"></i>Cumul</span><span><i class="br"></i>Chaque trade</span><em>'+n+' trade'+(n>1?'s':'')+' · survole un trade pour son détail</em></div>'
+      +(dates&&!peu?'<div class="cpd-tvb-d">'+dates+'</div>':'')
+      +'<div class="cpd-wf'+(n>60?' dense':'')+'">'+'<div class="cpd-wf-g" aria-hidden="true">'+gr+'</div>'+cols+'</div>'
+      +'<span class="cpd-wf-fin '+cpdTon(der.cum)+'" style="top:'+Y(der.cum).toFixed(2)+'%">'+cptE(tvSigne(der.cum))+'</span>'
+    +'</div></div>'
+    +'<div class="cpd-tvb-leg"><span><i class="g"></i>Trade gagnant</span><span><i class="p"></i>Trade perdant</span><span><i class="fil"></i>Cumul</span><em>survole une marche pour le détail du trade</em></div>'
+    +cartes
     +'</div>';
 }
 // Les séances du carnet : la date, le code-barres de ses trades, le net.
@@ -70893,13 +71018,12 @@ function cpdResume(d,i){
   if(!CPD.tvj||CPD.tvj.cle!==currentAccount+'|'+currentPhase){var E0={pd:pd,a:data.accounts[currentAccount]};CPD.tvj={cle:currentAccount+'|'+currentPhase,o:cpdTvParJour(E0)}}
   var cum=0,mx=1;(pd.days||[]).forEach(function(j,k){var v=parseFloat(j.pl)||0;if(k<=i)cum+=v;mx=Math.max(mx,Math.abs(v))});
   var m=[];
-  if(lienOK(d.video))m.push(['vid','Séance filmée']);
+  if(lienOK(d.video))m.push(['vid',cpdEstYT(d.video)?'Séance filmée · YouTube':'Séance filmée']);
   if(plagesMinutes(d))m.push(['hr',plagesTotalTxt(d)+' au clavier']);
-  if(d.shot)m.push(['shot','Capture du graphique']);
   if(d.notes)m.push(['note','Notes de session']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
-  var marques=m.map(function(x){return '<i class="dm '+x[0]+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+cptIco(CPD_MARQUES[x[0]][0])+'</i>'}).join('');
+  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
   var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi';
@@ -70927,22 +71051,80 @@ function cpdResume(d,i){
   // Le carnet par jour se relit à chaque rendu des séances (un import vient de l'enrichir).
   if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
 })();
-// Les plaques d'une séance dépliée : chaque champ dans sa plaque, à son icône.
-var CPD_CHAMPS=[[/^P&L/,'usd'],[/Plages/,'horloge'],[/Note de session/,'regle'],[/Vidéo/,'play'],[/Capture/,'image'],[/Notes de session/,'crayon']];
+// Le vrai logo YouTube (le lien d'une séance filmée), sinon une icône de lecture.
+var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="0" y="0" width="28" height="20" rx="5.6" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.4-4.4z" fill="#fff"/></svg>';
+function cpdEstYT(u){return /youtu\.?be/i.test(String(u||''))}
+/* La séance dépliée, en plaques (choix de l'utilisateur : « pas fou, tu peux faire mieux ») : en tête le
+   résultat (le P&L en grand, l'état), la date et son relevé, la note sur 10 en jauge ; puis les horaires et la
+   vidéo côte à côte, les notes, le carnet de la séance (avec son graphique) et l'équation. La capture du
+   graphique n'est plus proposée (le graphique de la séance la remplace) : elle reste cachée, et un relevé
+   Tradovate lâché sur la séance va toujours dans son carnet. */
+var CPD_CHAMPS=[[/^P&L/,'usd','res'],[/Plages/,'horloge','hor'],[/Note de session/,'regle','note'],[/Vidéo/,'play','vid'],[/Capture/,'image','cap'],[/Notes de session/,'crayon','txt'],
+  [/Payout retiré/,'coffre','po'],[/Drawdown restant/,'bouclier','dd']];
+var CPD_NOTE=['','À oublier','Très difficile','Difficile','Fragile','Moyenne','Correcte','Bonne','Très bonne','Excellente','Parfaite'];
 function cpdSeancesHabiller(){
+  var data=getUserData(), pd=data&&currentAccount&&data.accounts[currentAccount]&&data.accounts[currentAccount][currentPhase];
   document.querySelectorAll('#modal-days .day-card').forEach(function(c){
-    c.querySelectorAll('.day-field-label').forEach(function(l){
-      if(l.querySelector('.cpd-fi'))return;
-      var t=l.textContent.trim(), ic=null;CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];return true}return false});
-      if(ic)l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(ic)+'</span>');
+    var i=+String(c.id).replace('dc-',''), d=pd&&pd.days&&pd.days[i]||{}, body=c.querySelector('.dc-body');
+    if(!body||body.dataset.cpd)return;body.dataset.cpd='1';
+    var hd=body.querySelector('.day-card-header'), grid=body.querySelector('.day-card-grid');if(!hd||!grid)return;
+    var sb=document.createElement('div');sb.className='cpd-sb';
+    var champ={};
+    Array.prototype.slice.call(grid.children).forEach(function(f){
+      var l=f.querySelector(':scope>.day-field-label'), t=l?l.textContent.trim():'', k=null, ic=null;
+      if(f.querySelector('.tvj'))k='tvj';else if(f.querySelector('.drisk'))k='eq';
+      else CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];k=x[2];return true}return false});
+      k=k||'autre';f.classList.add('cpd-sbt','k-'+k);champ[k]=f;
+      if(l&&ic&&!l.querySelector('.cpd-fi'))l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cptIco(ic)+'</span>');
     });
-    c.querySelectorAll('.day-st-btn').forEach(function(b){
-      if(b.dataset.cpd)return;b.dataset.cpd='1';
-      var t=b.classList.contains('ok')?'Positive':b.classList.contains('fail')?'Négative':'Breakeven';
-      b.innerHTML='<i aria-hidden="true"></i>'+t;b.removeAttribute('title');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
-    });
-    c.querySelectorAll('[title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
+    // le résultat : le P&L en grand, l'état dessous
+    var res=champ.res;
+    if(res){
+      var inp=res.querySelector('input');
+      if(inp){var w=document.createElement('span');w.className='cpd-sb-mt';w.innerHTML='<i aria-hidden="true">$</i>';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.setAttribute('aria-label','P&L de la séance en dollars')}
+      var stg=hd.querySelector('.day-status-group');if(stg)res.appendChild(stg);
+      var lb=res.querySelector('.day-field-label');if(lb)lb.lastChild.textContent='Résultat de la séance';
+    }
+    // la date et son relevé
+    var dw=hd.querySelector('.day-date-wrap');
+    var dt=document.createElement('div');dt.className='day-field cpd-sbt k-date';
+    dt.innerHTML='<div class="day-field-label"><span class="cpd-fi" aria-hidden="true">'+cptIco('cal')+'</span>Date et relevé</div>';
+    if(dw){var dl=dw.querySelector('.day-date-lbl');if(dl)dl.remove();dt.appendChild(dw)}
+    var tj=CPD.tvj&&CPD.tvj.o&&CPD.tvj.o[String(d.date||'').slice(0,10)];
+    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate de la séance n’importe où sur sa carte')+'</small>');
+    // la note sur 10, en jauge
+    var nt=champ.note;
+    if(nt){var sc=Number(d.score)||0, lb2=nt.querySelector('.day-field-label');if(lb2)lb2.lastChild.textContent='Note de la séance';
+      nt.classList.add(sc<=3?'slo':sc<=6?'smi':'shi');
+      var bar=nt.querySelector('.score-bar');
+      if(bar)bar.insertAdjacentHTML('beforebegin','<div class="cpd-sb-nv">'+(sc?'<b>'+sc+'</b><em>/10</em><span>'+CPD_NOTE[sc]+'</span>':'<span class="vide">Pas encore notée · un clic sur la jauge</span>')+'</div>');
+      nt.querySelectorAll('.score-cell').forEach(function(x){x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label','Noter '+x.textContent+' sur 10');
+        x.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});
+    }
+    // la vidéo : le logo de la plateforme
+    var vd=champ.vid;
+    if(vd){var a=vd.querySelector('.day-vid');if(a){var yt=cpdEstYT(a.getAttribute('href'));a.innerHTML=(yt?CPD_YT:cptIco('play'))+'<span>'+cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,''))+'</span>';a.classList.add(yt?'yt':'au')}
+      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>'}
+    if(champ.cap)champ.cap.classList.add('cpd-cache');
+    // l'ordre des plaques
+    var haut=document.createElement('div');haut.className='cpd-sb-haut';
+    [res,dt,nt].forEach(function(x){if(x)haut.appendChild(x)});
+    sb.appendChild(haut);
+    [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.eq,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
+    grid.replaceWith(sb);
+    if(!hd.querySelector('input,button,select'))hd.remove();
+    // un relevé lâché sur la séance va dans son carnet (la zone de capture n'est plus montrée)
+    body.addEventListener('dragover',function(e){if(e.dataTransfer&&Array.prototype.some.call(e.dataTransfer.items||[],function(x){return x.kind==='file'})){e.preventDefault();c.classList.add('cpd-depot')}});
+    body.addEventListener('dragleave',function(e){if(!body.contains(e.relatedTarget))c.classList.remove('cpd-depot')});
+    body.addEventListener('drop',function(e){c.classList.remove('cpd-depot');var f=e.dataTransfer&&e.dataTransfer.files;if(!f||!f.length||e.target.closest('.shot-zone'))return;
+      var l=Array.prototype.slice.call(f).filter(tvEstCsv);if(!l.length)return;e.preventDefault();e.stopPropagation();tvFichier(l,i,null,true)});
   });
+  document.querySelectorAll('#modal-days .day-st-btn').forEach(function(b){
+    if(b.dataset.cpd)return;b.dataset.cpd='1';
+    var t=b.classList.contains('ok')?'Positive':b.classList.contains('fail')?'Négative':'Breakeven';
+    b.innerHTML='<i aria-hidden="true"></i>'+t;b.removeAttribute('title');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
+  });
+  document.querySelectorAll('#modal-days [title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
 }
 
 /* ══ 6. Les réglages du compte : une icône par plaque ══ */
