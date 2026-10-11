@@ -238,8 +238,11 @@ match /prive/{uid} {
   effacé par `deleteField` (clés suivies dans `window._jdCles`) ; les autres membres s'écrivent comme avant. L'admin qui
   retire un compte n'écrit que `accounts`. **Le taux de change de Minotor** vit dans `data.taux` (`jdTaux`, repris une
   fois de `before30.taux`) : repères de l'accueil, bilan, convertisseur.
-- Google sur before30.vercel.app : ajouter le domaine dans Firebase → Authentication → Settings → Authorized domains
-  (sinon le site le dit et propose l'e-mail). `.vercelignore` à la racine retire `before30/` du projet Minotor.
+- **Adresse : https://before30-seven.vercel.app** (projet Vercel `before30`, `prj_d7BpofIgZyeyd3FYMPtV6hvwz7rb`, dossier
+  racine `before30/`, déployé depuis `main` comme Minotor ; `before30.vercel.app` était déjà pris). Le `.vercelignore`
+  de la racine s'applique AUSSI à ce projet : ne jamais y mettre `before30`. Côté Minotor, `vercel.json` redirige
+  `/before30…` vers le nouveau site. Google : ajouter `before30-seven.vercel.app` dans Firebase → Authentication →
+  Settings → Authorized domains (sinon le site le dit et propose l'e-mail).
 - Tests : `node before30.mjs 1440 900` (et 390 844 : écrans de la démo, payout, pocket, import CSV et doublons,
   journée, objectifs, Firebase simulé — seul `before30` est écrit) et `node b30minotor.mjs` (plus de vue, taux,
   écriture protégée). Vérifier le déploiement comme Minotor : SHA-256 de la page de production contre
