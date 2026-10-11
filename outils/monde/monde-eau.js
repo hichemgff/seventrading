@@ -49,9 +49,13 @@ function mdEau(S){
         'vec2 pu=vec2((vMdPos.x+uE)/(2.*uE),(uE-vMdPos.z)/(2.*uE));',
         'float prof=mdProf(pu);',
         'float dCam=length(vMdPos-cameraPosition);',
+        // Le trajet du regard dans l'eau : la profondeur sous ce point, comptée le long du regard (en incidence rasante, on
+        // traverse bien plus d'eau). Sans lui, la pente sous-marine qui plonge plus vite que le regard laissait voir, au travers
+        // d'une eau trop claire, le fond tout au loin : la silhouette des facettes du relief y dessinait des dents de scie.
+        'float vy=max((cameraPosition.y-vMdPos.y)/max(dCam,.001),.06), chem=prof/vy, profC=max(prof,chem*.45);',
         // La couleur de l'eau elle-même : turquoise sur le sable, émeraude, puis bleu nuit au large.
         'vec3 cS=vec3(.055,.24,.22), cM=vec3(.012,.085,.09), cD=vec3(.004,.028,.05);',
-        'vec3 eau=mix(cS,cM,smoothstep(.3,3.,prof)); eau=mix(eau,cD,smoothstep(3.,9.,prof));',
+        'vec3 eau=mix(cS,cM,smoothstep(.3,3.,profC)); eau=mix(eau,cD,smoothstep(3.,9.,profC));',
         // L'écume : au bord (moins de 60 cm), qui va et vient avec les vagues ; et quelques moutons par grand vent.
         'float t=uTemps;',
         'vec2 q=vMdPos.xz*.35;float nE=mdEn(q)*.5+mdEn(q*2.3+7.)*.5;',
@@ -62,7 +66,11 @@ function mdEau(S){
         'float rive=smoothstep(.0,.22,prof);',
         'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)*smoothstep(.02,.14,prof)+mout,0.,1.);',
         'diffuseColor.rgb=mix(eau,vec3(.82,.86,.86),ecume);',
-        'diffuseColor.a=mix(mix(.18,.88,smoothstep(.0,3.5,prof)),.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95)*rive;'].join('\n'))
+        // (l'opacité : celle d'autrefois, lue à la verticale, ou celle du trajet du regard — l'eau absorbe 26 % de la lumière
+        // par mètre traversé —, la plus forte des deux ; vue d'en haut, rien ne change)
+        'float tr=1.-exp(-.3*chem);',
+        'diffuseColor.a=max(mix(.18,.88,smoothstep(.0,3.5,prof)),mix(.18,.97,tr));',
+        'diffuseColor.a=mix(diffuseColor.a,.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95)*rive;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.035+uVentF*.06,.6,ecume);')
       .replace('#include <normal_fragment_maps>',[
         'vec2 w1=vMdPos.xz*.031+uVentD*t*.018, w2=vMdPos.xz*.083-uVentD.yx*t*.03, w3=vMdPos.xz*.0072+vec2(t*.0021,-t*.0017);',
