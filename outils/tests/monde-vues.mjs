@@ -4,6 +4,8 @@
 import {ouvrir,empireGros,S} from './base.mjs';
 import fs from 'fs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900), SC=process.argv[4]||'base', SCS=SC.split(',');
+// MV_SEUL=sol-rue,sol-plage : seulement ces vues-là (pour les vues posées à la main, chacune indépendante des autres)
+const seul=nom=>!process.env.MV_SEUL||process.env.MV_SEUL.split(',').includes(nom);
 const OUT=process.env.MV_OUT||S+'shots/vues/';fs.mkdirSync(OUT,{recursive:true});
 const {p,errs,fin}=await ouvrir(8571+W%17,W,H,false);
 await empireGros(p);
@@ -52,7 +54,7 @@ if(SC==='auto'||SC==='tout'){
 if(SC==='galerie'){
   // Contrôle des véhicules : les 15 modèles alignés sur une avenue d'île (deux rangées), vus de près, de côté, de loin (version
   // allégée), puis la circulation, puis la nuit. Rendu image par image (la caméra est posée à la main, sans attendre la boucle).
-  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const grab=async(nom,code)=>{if(!seul(nom))return;const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
   await p.evaluate(()=>{window.mvCam=mdCamSuivre;window.mdCamSuivre=function(){};
     const il=MD.W.iles[1], q=mdArrivee(MD,il), hx=Math.sin(q.ry), hz=Math.cos(q.ry), lx=hz, lz=-hx;
     mdMode('marche');mdTeleporter(MD,q.x,q.z,q.ry);
@@ -94,7 +96,7 @@ if(SC==='galerie'){
 if(SC==='pnj'){
   // Les conducteurs de la circulation (PNJ), la moto garée sur sa béquille, la circulation à droite qui double un véhicule
   // laissé sur la chaussée ; puis les feux la nuit. Caméra posée à la main (la boucle du jeu ne la bouge pas).
-  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');if(/^[[{]/.test(url))return console.log(nom,url);fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const grab=async(nom,code)=>{if(!seul(nom))return;const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');if(/^[[{]/.test(url))return console.log(nom,url);fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
   await p.evaluate(()=>{window.mdCamSuivre=function(){};
     window.mvVue=(px,py,pz,tx,ty,tz,fov)=>{const P=MD.p;P.x=px-(tx-px)*.15;P.z=pz-(tz-pz)*.15;P.y=mdSolMarche(MD.W,P.x,P.z).y;
       MD.cam.fov=fov||50;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);
@@ -142,7 +144,7 @@ if(SC==='pnj'){
 if(SC==='lod'){
   // La bascule vers la version lointaine (38 m) : six voitures face à la caméra, à 36 m (vrais modèles) puis à 40 m
   // (versions lointaines), le même cadrage. MV_LOD="citadine,police,…" choisit les modèles.
-  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const grab=async(nom,code)=>{if(!seul(nom))return;const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
   const ids=(process.env.MV_LOD||'citadine,police,taxi,coupe,ancienne,berline').split(',');
   await p.evaluate((ids)=>{window.mdCamSuivre=function(){};
     const il=MD.W.iles[1], q=mdArrivee(MD,il), hx=Math.sin(q.ry), hz=Math.cos(q.ry), lx=hz, lz=-hx;mdMode('marche');mdTeleporter(MD,q.x,q.z,q.ry);
@@ -161,7 +163,7 @@ if(SC==='lod'){
 if(SCS.includes('sol')){
   // Le sol partout où l'on marche : la rue, le trottoir, un carrefour, la place du Trésor, la nature, la plage, la pente,
   // le pont, le quai, la lisière de la ville, et d'en haut. Caméra posée à la main.
-  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const grab=async(nom,code)=>{if(!seul(nom))return;const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
   await p.evaluate(()=>{window.mdCamSuivre=function(){};mdMode('marche');
     const W0=MD.W, il=W0.iles[1], U=il.urb, y=(x,z)=>mdSolMarche(W0,x,z).y;
     window.mvVueS=(px,py,pz,tx,ty,tz,fov)=>{const P=MD.p;P.x=px;P.z=pz;P.y=y(px,pz);MD.moi.visible=false;
@@ -197,7 +199,7 @@ if(SCS.includes('sol')){
 if(SCS.includes('enseignes')){
   // Les couleurs des firmes : le portique vu du pont puis de la ville, le médaillon du pylône vu de la Cité, les bannières de
   // l'avenue, le totem de la Cité, la mosaïque de la place ; le portique la nuit ; la vue du ciel (étiquettes et mini-carte).
-  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const grab=async(nom,code)=>{if(!seul(nom))return;const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
   await p.evaluate(()=>{window.mdCamSuivre=function(){};mdMode('marche');
     const W0=MD.W, y=(x,z)=>mdSolMarche(W0,x,z).y;
     window.mvVueE=(px,py,pz,tx,ty,tz,fov,nuit)=>{const P=MD.p;P.x=px;P.z=pz;P.y=y(px,pz);MD.moi.visible=false;

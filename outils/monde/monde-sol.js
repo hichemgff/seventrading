@@ -29,9 +29,10 @@ function mdSolMat(env){
       .replace('#include <map_fragment>',[
         'vec3 P=vMdPos; float h=P.y; vec3 N=normalize(vSolN); float pente=1.-N.y;',
         'float n1=mdN2(P.xz*.045), n2=mdN2(P.xz*.011+7.3), n3=mdN2(P.xz*.33), mAT=smoothstep(.3,.7,mdN2(P.xz*.019+3.7));',
-        // Les poids : le sable sous 2 m (bord irrégulier), la roche sur les pentes et en hauteur, l'herbe ailleurs.
+        // Les poids : le sable sous 2 m (bord irrégulier), la roche sur les pentes et sur les hauteurs qui penchent (un sommet
+        // plat, où poussent les arbres, reste en herbe), l'herbe ailleurs.
         'float wS=1.-smoothstep(1.35,2.25,h+(n1-.5)*.9);',
-        'float wR=smoothstep(.2,.38,pente+(n1-.5)*.12)+smoothstep(19.,27.,h+(n2-.5)*6.)*.75; wR=clamp(wR,0.,1.)*(1.-wS*.7);',
+        'float wR=smoothstep(.2,.38,pente+(n1-.5)*.12)+smoothstep(19.,27.,h+(n2-.5)*6.)*.75*smoothstep(.04,.16,pente+(n3-.5)*.06); wR=clamp(wR,0.,1.)*(1.-wS*.7);',
         'vec3 herbe=mix(mdAT(map,P.xz*.16,mAT),mdAT(tPre,P.xz*.13,1.-mAT),smoothstep(.35,.75,n2+(n3-.5)*.25)*.75);',
         'herbe*=.82+.36*n2; herbe=mix(herbe,herbe*vec3(1.05,.95,.75),smoothstep(.55,.9,n1)*.5);',
         // De près, le détail fin (la même prairie lue cinq fois plus serrée) : le sol ne paraît plus flou à nos pieds.

@@ -293,7 +293,9 @@ function mdcCalculer(S,dt,force){
     C.nuitDir.copy(C.cielHaut).lerp(C.lune,kL).normalize();
     dl.color.setRGB(.6,.7,1);dl.intensity=kNuit*(.13+(iL-.13)*kL)*(1-.65*E.couv)*brume;C.lumiere=C.nuitDir;
   }
-  C.hemiBase=.025+.06*jour*(1+E.couv)+kNuit*(.12+.07*E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.5+.3*jour,.6+.26*jour,.95-.1*jour);
+  // (le jour, l'ombre reçoit la clarté du ciel : un trottoir à l'ombre d'une tour, le sol sous les arbres restent lisibles,
+  // près du tiers du plein soleil comme un vrai jour clair, plutôt que de tomber dans le noir)
+  C.hemiBase=.025+.17*jour*(1+.5*E.couv)+kNuit*(.12+.07*E.couv);C.hemi.intensity=C.hemiBase;C.hemi.color.setRGB(.5+.3*jour,.6+.26*jour,.95-.1*jour);
   // Le brouillard : la couleur de l'horizon (bleu pâle, doré au couchant, gris sous les nuages, nuit bleue).
   var fc=new T.Color(), ciel=new T.Color(.55,.67,.8), couch=new T.Color(.9,.58,.4), gris=new T.Color(.58,.6,.63);
   // La lueur de la ville : l'horizon (chaud, mauve) et le zénith (bleu nuit), plus clairs sous les nuages.

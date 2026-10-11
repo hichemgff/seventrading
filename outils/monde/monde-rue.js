@@ -63,22 +63,41 @@ function mdRueMats(env){
   M.chaussee=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('sol_asphalte.jpg',true),roughness:.92,metalness:0,envMap:env,envMapIntensity:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'chaussee',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aR;varying vec3 vR;varying vec2 vST;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aR;vST=uv;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;\nfloat mdRN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n'
-      // Les fissures d'un vieil enrobé : un réseau de cellules (Voronoï) aux bords rompus, par plaques.
+      // Les fissures d'un vieil enrobé : un réseau de cellules (Voronoï) ; chaque arête (la paire des deux cellules qui la
+      // bordent) a son tirage, et une sur deux manque : le réseau se rompt, des fissures s'arrêtent net.
       +'vec2 mdVh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}\n'
-      +'float mdFis(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=g+mdVh(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return sqrt(d2)-sqrt(d1);}')
+      +'vec2 mdFis(vec2 p){vec2 i=floor(p),f=fract(p),c1=vec2(0.),c2=vec2(0.);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=g+mdVh(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;c2=c1;d1=d;c1=i+g;}else if(d<d2){d2=d;c2=i+g;}}'
+      +'return vec2(sqrt(d2)-sqrt(d1),fract(sin(dot(c1+c2,vec2(41.3,289.1))+dot(abs(c1-c2),vec2(17.7,93.9)))*43758.5453));}')
       .replace('#include <map_fragment>',[
         'vec4 mdA=mapTexelToLinear(texture2D(map,vMdPos.xz*.22));vec4 mdB=mapTexelToLinear(texture2D(map,vMdPos.zx*.031+.37));',
         'diffuseColor.rgb*=mix(mdA.rgb,mdB.rgb,.35)*1.05;',
         'float s=vST.x, t=vST.y, L=vR.x, hw=vR.y, ty=floor(vR.z+.5), mk=0.;',
         'float bout=min(s,L-s);',
         // Un asphalte qui a vécu (de près seulement : au loin, ces détails scintilleraient) : le grain, de grandes nuances,
-        // des reprises d'enrobé plus sombres, de fines fissures qui serpentent, des taches d'huile au milieu des voies.
+        // des reprises d'enrobé plus sombres, des fissures en réseau par petites plaques (surtout dans les traces de roues),
+        // des fissures pontées au bitume, des taches d'huile au milieu des voies.
         'vec2 W2=vMdPos.xz; float proche=1.-smoothstep(28.,70.,length(vMdPos-cameraPosition));',
         'diffuseColor.rgb*=.94+.1*(mdRN(W2*2.9)-.5)*proche+.1*(mdRN(W2*.33+5.)-.5);',
         'float cR=floor(s/7.), hR=mdH1(vec3(cR,floor(L),ty));',
         'if(ty>.5&&hR>.74){float sR=s-cR*7., lR=1.6+hR*4.5, t0=(mdH1(vec3(cR,3.,ty))-.5)*hw;diffuseColor.rgb*=1.-.2*step(.5,sR)*step(sR,.5+lR)*step(abs(t-t0),.8+mdH1(vec3(cR,5.,1.))*1.1)*step(1.,bout);}',
-        'float fzM=smoothstep(.64,.8,mdRN(W2*.06+2.))*proche;',
-        'if(fzM>.001){float fz=mdFis(W2*1.15+(vec2(mdRN(W2*3.1),mdRN(W2*3.1+7.))-.5)*.32);diffuseColor.rgb*=1.-.38*(1.-smoothstep(.018,.055,fz))*fzM;}',
+        // (les traces de roues : à 80 cm de part et d'autre du milieu de chaque voie ; au carrefour, un peu partout et plus pâle)
+        'float roue=ty>.5?1.-smoothstep(.25,.85,abs(abs(abs(t)-hw*.5)-.8)):.55;',
+        'float fzM=smoothstep(.62,.78,mdRN(W2*.09+2.)*.7+mdRN(W2*.31+8.)*.3)*roue*proche;',
+        'if(fzM>.001){vec2 fz=mdFis(W2*1.3+(vec2(mdRN(W2*3.1),mdRN(W2*3.1+7.))-.5)*.32);float wF=.012+.03*mdRN(W2*1.9+4.);',
+        '  diffuseColor.rgb*=1.-.3*(1.-smoothstep(wF*.45,wF,fz.x))*step(fz.y,.55)*fzM;}',
+        // Les fissures pontées (bitume noir, un peu brillant) : en travers de la voie depuis un bord (une fois sur deux tous
+        // les 19 m, elle s'effile avant de s'arrêter), et parfois le long d'une trace de roue sur 6 à 20 m.
+        'float pon=0.;',
+        'if(ty>.5){float cP=floor(s/19.), hP=mdH1(vec3(cP,floor(L)+11.,ty));',
+        '  if(hP>.5){float sP=cP*19.+3.+(hP-.5)*26., sg=hP>.75?1.:-1., tE=mix(-.3,1.,mdH1(vec3(cP,17.,ty)))*hw;',
+        '    float dP=s-sP-(mdRN(vec2(t*.85,cP*7.3))-.5)*1.2-(mdRN(vec2(t*3.9,cP*2.1))-.5)*.14;',
+        '    pon=(1.-smoothstep(.02,.034,abs(dP)))*smoothstep(0.,.5,tE-sg*t)*step(abs(t),hw-.28)*step(2.5,min(sP,L-sP));}',
+        '  float cQ=floor(s/31.), hQ=mdH1(vec3(cQ,floor(L)+23.,ty));',
+        '  if(hQ>.6){float s0=cQ*31.+2.+hQ*6., s1=s0+6.+(hQ-.6)*35., tQ=(hQ>.8?1.:-1.)*(hw*.5+(mdH1(vec3(cQ,29.,ty))>.5?.8:-.8));',
+        '    float dQ=t-tQ-(mdRN(vec2(s*.55,cQ*3.7))-.5)*.7-(mdRN(vec2(s*3.3,cQ))-.5)*.1;',
+        '    pon=max(pon,(1.-smoothstep(.02,.034,abs(dQ)))*smoothstep(s0,s0+.8,s)*(1.-smoothstep(s1-.8,s1,s))*step(2.,bout));}',
+        '  pon*=1.-smoothstep(22.,55.,length(vMdPos-cameraPosition));}',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.028,.03),pon*.88);',
         'diffuseColor.rgb*=1.-.22*smoothstep(.62,.82,mdRN(W2*.9))*smoothstep(.8,.2,abs(abs(t)-hw*.5))*step(.5,ty);',
         // Le caniveau, le long de la bordure : une bande de béton clair à joints.
         'float cani=step(.5,ty)*smoothstep(hw-.25,hw-.21,abs(t));',
@@ -105,7 +124,7 @@ function mdRueMats(env){
         'float trace=smoothstep(.9,0.,abs(abs(t)-hw*.5))*step(.5,ty)*.12;',
         'diffuseColor.rgb*=1.-trace;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),mk);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.62,mk),.55,plq);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.42,pon),.62,mk),.55,plq);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float mdF=fract(sin(dot(floor(vMdPos.xz*.35),vec2(12.99,78.23)))*43758.5);float mdFl=smoothstep(.55,.75,sin(vMdPos.x*.21+sin(vMdPos.z*.17)*2.)*.5+.5+mdF*.2);float mdMo=uPluie*(.45+.55*mdFl);diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*mdFl);}');
   });
   // Les trottoirs : dalles de béton (tous les 3 m) ; la bordure de granit sur les côtés.

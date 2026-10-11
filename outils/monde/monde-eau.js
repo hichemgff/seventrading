@@ -57,9 +57,12 @@ function mdEau(S){
         'vec2 q=vMdPos.xz*.35;float nE=mdEn(q)*.5+mdEn(q*2.3+7.)*.5;',
         'float bord=smoothstep(.7,.05,prof)*(.55+.45*sin(t*1.3-prof*9.+nE*3.));',
         'float mout=uVentF*smoothstep(.82,.98,texture2D(tVag,vMdPos.xz*.02+uVentD*t*.01).r)*smoothstep(4.,9.,prof)*.6;',
-        'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)+mout,0.,1.);',
+        // (l'écume commence juste après la ligne d'eau, et l'eau s'efface tout à fait au ras du sable : la ligne où la mer
+        // coupe la plage ne fait plus de bord net, ni de dents d'escalier)
+        'float rive=smoothstep(.0,.22,prof);',
+        'float ecume=clamp(bord*smoothstep(.35,.7,nE+.25)*smoothstep(.02,.14,prof)+mout,0.,1.);',
         'diffuseColor.rgb=mix(eau,vec3(.82,.86,.86),ecume);',
-        'diffuseColor.a=mix(mix(.18,.88,smoothstep(.0,3.5,prof)),.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95);'].join('\n'))
+        'diffuseColor.a=mix(mix(.18,.88,smoothstep(.0,3.5,prof)),.97,smoothstep(40.,400.,dCam));diffuseColor.a=max(diffuseColor.a,ecume*.95)*rive;'].join('\n'))
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.035+uVentF*.06,.6,ecume);')
       .replace('#include <normal_fragment_maps>',[
         'vec2 w1=vMdPos.xz*.031+uVentD*t*.018, w2=vMdPos.xz*.083-uVentD.yx*t*.03, w3=vMdPos.xz*.0072+vec2(t*.0021,-t*.0017);',
