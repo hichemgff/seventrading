@@ -294,7 +294,7 @@ html.v2 .vt-mb.top .vt-mb-v{color:#7DEBA8!important}
 html.v2 .kal-mac em{color:#FFD1D3!important;background:rgba(229,72,77,.2)!important;box-shadow:inset 0 0 0 1px rgba(229,72,77,.5)!important}
 /* Les étiquettes et pastilles qui étaient d'or plein : verre clair. */
 html.v2 :is(.a2-ce header i,.cpf-zone .cpx-gp .cpf-notes b em,.cpf-zone .cpx-b>i.n,.cpf-zone .cpx-cmp i,.cpx-cwov .cpx-cw-pin-r>span.premier .cpx-cw-lt,
-  .cpf-zone .cpx-fr-n em,.v2-verite-d.mi,.vt-ty.ok,.mt-ch-n.loin){
+  .cpf-zone .cpx-fr-n em,.v2-verite-d.mi,.vt-ty.ok){
   color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
 html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#06210f!important;stroke:#06210f!important;background:linear-gradient(180deg,#6EE7A0,#22B35E)!important}
 html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-vt{color:#7DEBA8!important}

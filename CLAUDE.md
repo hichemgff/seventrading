@@ -691,24 +691,58 @@ bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance` : petite pla
 l'utilisateur) ouvre `mtOuvrir` : `#mt`, une salle plein écran au-dessus de l'app (z-index 2200, sous les
 fenêtres `cpa-ov` et `jda-ov`), page derrière figée (`html.mt-actif`). Barre du haut : heures de Paris et de
 New York, état du marché (`mtMarche` : avant l'ouverture US, séance, pause des futures, fermé, férié lu dans
-l'agenda), formats **Mur** (grille de 12 colonnes) / **Colonne** (une colonne de 560 px). **Les blocs se posent librement** (choix de l'utilisateur) : on les attrape par leur titre (ou la poignée qui apparaît en haut au survol) et on les pose où l'on veut — une ombre d'or montre la place, les voisins se poussent et tout se tasse vers le haut (`mtTasser`) ; le coin et les bords les redimensionnent (`.mt-rz`, rangées de 8 px, `MT_U`) ; double-clic sur le coin = la hauteur suit de nouveau le contenu (`auto`, remesurée par `mtSuivre` et un `ResizeObserver`) ; au clavier, la poignée : flèches = déplacer, Maj + flèches = taille ; Échap pendant un geste annule. Disposition par format `{blocs:[{b,x,y,w,h,auto}], caches}` (`mtDispoPropre` reprend l'ancienne en colonnes), positions écrites par `mtDisposer`. Sous 860 px, les blocs s'empilent. **Personnaliser** : masquer (les masqués attendent en pastilles), Verrouiller la disposition, bandeau des marchés, Rétablir ; sur mobile, monter / descendre. Test : `mtrade.mjs`. Plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
+l'agenda), formats **Mur** (grille de 12 colonnes) / **Colonne** (une colonne de 560 px). **Les blocs se posent librement** (choix de l'utilisateur) : on les attrape par leur titre (ou la poignée qui apparaît en haut au survol) et on les pose où l'on veut — une ombre à la couleur du bloc tenu montre la place, les voisins se poussent et tout se tasse vers le haut (`mtTasser`) ; le coin et les bords les redimensionnent (`.mt-rz`, rangées de 8 px, `MT_U`) ; double-clic sur le coin = la hauteur suit de nouveau le contenu (`auto`, remesurée par `mtSuivre` et un `ResizeObserver`) ; au clavier, la poignée : flèches = déplacer, Maj + flèches = taille ; Échap pendant un geste annule. Disposition par format `{blocs:[{b,x,y,w,h,auto}], caches}` (`mtDispoPropre` reprend l'ancienne en colonnes), positions écrites par `mtDisposer`. Sous 860 px, les blocs s'empilent. **Personnaliser** : masquer (les masqués attendent en pastilles à point de couleur), Verrouiller la disposition, bandeau des marchés, Rétablir ; sur mobile, monter / descendre. Plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
 (Échap). L'écran ne se met pas en veille (Wake Lock). **Alertes visuelles seulement** (pas de son) : cadre ambre
 à 5 min d'une annonce à fort impact (`html.mt-alerte-5`), rouge à 1 min (`mt-alerte-1`), compte à rebours dans
 le titre de l'onglet. Bandeau des marchés (NQ, ES, YM, RTY, VIX, dollar, 10 ans, or, pétrole, BTC, différés).
-Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** ; **le chrono des news** (`mtProchaine` : calme, proche,
-imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose française `mtGlose` ; **le chiffre qui
-tombe** lu dans le fil, `mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus / en dessous / conforme ;
-**la règle news de chaque firme** pour les comptes en séance : `mtNewsDe` lit le `news` du comparateur, « sois
-flat de 14:28 à 14:32 (±2 min) ») ; **tes comptes en séance** (choisis par le trader, `pref.comptes`, tous les
-actifs par défaut : heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changements d'heure,
-drawdown restant `ddEtat`, perte max du jour, taille max, news, règle de scalping) ; **ta discipline** (les
-règles du jour de la Discipline, `riskItems`, cochées ici → `mtCocher` → bilan du soir ; frise des sessions et
-des horaires du trader avec « maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots,
-`pref.mots` surlignés en or, donnée US en or, nouveau titre qui s'allume) ; **les niveaux du jour** NQ / ES
-(veille, nuit, ouverture, 30 premières minutes, en échelle autour du prix, retard affiché) ; **le mouvement
-attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
+**Une couleur par bloc** (choix de l'utilisateur, « comme les firmes dans Cycles ») : `MT_BLOCS[b].c` (teinte) et `.cp`
+(force du contour), posés en `--mt-c` / `--mt-cp` par `mtCouleur(b)` sur le bloc, l'ombre de dépôt, la pastille d'un
+masqué et la ligne du briefing qui y mène ; tout en découle (`--mt-ct` texte teinté, `--mt-ci` icône) : contour
+`color-mix(in srgb, --mt-c --mt-cp, blanc 12 %)` (plus fort au survol, au focus et pendant un geste), liseré lumineux du
+haut, lueur dans le coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, barre de
+défilement, pointillés de Personnaliser, onglet choisi dans l'en-tête. Palette : **briefing argent `#DCDFE5`** (30 %),
+**chrono violet `#A852F1`** (68 %), **comptes magenta `#FD6CD4`** (47 %), **discipline lavande `#C2B5FD`** (37 %), **fil
+orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **poids lourds bleu
+`#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,09), aucun voisin de la
+disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
+sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
+couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu clair en dessous, vert / rouge des P&L) ;
+le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
+**Mise en page** : en-tête identique partout (tuile d'icône colorée de 34 px, titre 15 px qui garde sa ligne — la pastille
+passe dessous plutôt que de le couper —, sous-titre 12 px, **une seule** pastille d'état à droite `.mt-b-x` : « dans
+03:56 » ambre / rouge selon la phase, « Choisir · 3/39 », « 1/6 », filtre du fil, « Différé ~13 min », « 5 sur 8 en
+hausse ») ; corps 13,5, méta 12, étiquettes 11,5, chiffres Geist alignés, espacements de 4 en 4 ; sous-parties
+`.mt-st` titrées dans la couleur du bloc avec un filet, séparées par des filets fins (plus de cartes dans les cartes) ;
+chaque bloc est un conteneur (`container-type`, `mtb`) : son contenu suit **sa** largeur (comptes en 2 × 2 sous 440 px,
+niveaux côte à côte dès 600, colonnes du tableau qui se retirent). Disposition par défaut (`MT_DEF`, Rétablir) : Mur =
+le briefing en bandeau sur toute la largeur, puis chrono + niveaux | comptes + discipline + mouvement | fil + poids lourds
++ carte ; Colonne = chrono, briefing, comptes, discipline, fil, niveaux, mouvement (poids lourds et carte masqués).
+Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
+annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
+pressante à la moins pressante — chrono, comptes à mettre à plat / drawdown le plus court / flat proche, discipline
+(fenêtre, règles cochées), dernier titre important du fil, NQ face aux niveaux voisins, part du mouvement faite, résultats
+d'un poids lourd), chacune marquée de la couleur de son bloc ; un clic (`mtAller`) fait défiler jusqu'au bloc, l'allume
+dans sa couleur (`.mt-eclaire`, éclat fixe en mouvement réduit) et lui donne le focus ; un bloc masqué garde sa ligne,
+sans lien ; **le chrono des news** (`mtProchaine` : calme, proche,
+imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose française `mtGlose`) : la pièce maîtresse —
+l'annonce, le compte à rebours géant (blanc, ambre, rouge ; taille en `cqi`), les prévisions en petit tableau, **la règle
+news de chaque firme** pour les comptes en séance (`mtNewsDe` lit le `news` du comparateur, « sois flat de 14:28 à 14:32
+(±2 min) ») ; **le chiffre qui tombe** lu dans le fil (`mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus /
+en dessous / conforme) ; puis « Aujourd'hui » et « Ensuite » en **tableau aligné** (heure, pastille d'impact, annonce et
+glose, chiffres à droite — Réel n'apparaît qu'une fois une annonce du jour tombée, `.avec-reel` ; les annonces visées en
+une seule bande) ; **tes comptes en séance** (choisis par le trader, `pref.comptes`, tous les
+actifs par défaut : premier flat et comptes à mettre à plat en deux lignes `.mt-ln`, puis un compte par sous-partie —
+heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changements d'heure, et une bande de quatre
+instruments à filets : drawdown restant `ddEtat`, perte max du jour, taille max, news ; règle de scalping) ; **ta
+discipline** (`mtDscEtat`, partagé avec le briefing : les règles du jour de la Discipline, `riskItems`, cochées ici →
+`mtCocher` → bilan du soir ; frise des sessions en gris et des horaires du trader dans la couleur du bloc, avec
+« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil,
+trait rouge = important, trait blanc et « Donnée US » = chiffre américain, nouveau titre qui s'allume) ; **les niveaux
+du jour** NQ / ES (veille, nuit, ouverture, 30 premières minutes, en échelle autour du prix, retard affiché) ; **le
+mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
-`NASDAQ100`). Réglages dans `localStorage` `jd-mt`.
+`NASDAQ100`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
+visible partout ; mouvement réduit : rien ne bouge.
 **Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget), `api/agenda.js`
 (calendrier de la semaine de Forex Factory, CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 / 14 h de New York),
@@ -1236,7 +1270,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, bandeau arc-en-ciel de l'équation, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)

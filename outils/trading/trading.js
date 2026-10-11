@@ -17,24 +17,36 @@ var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:
   fil:{titres:null,vus:null,neufs:{},err:false,t:0},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
   niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
+/* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
+   lueur du coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, ombre de dépôt,
+   pastille dans « Masqués » et ligne du briefing qui mène au bloc. cp = force du contour (en %), réglée bloc par
+   bloc pour que chaque contour ait le même contraste (~3:1) sur la plaque, du violet sombre à l'argent clair.
+   Neuf teintes bien distinctes (CIEDE2000 ≥ 18 entre deux blocs), loin du vert des gains, du rouge des pertes,
+   de l'ambre et de l'or (l'or rare) et du turquoise. n = nom court (briefing, Personnaliser). */
 var MT_BLOCS={
-  briefing:{t:'Le briefing',s:'Ta séance en un coup d’œil',i:'soleil'},
-  chrono:{t:'Le chrono des news',s:'Annonces américaines, heure de Paris',i:'chrono'},
-  comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',i:'comptes'},
-  discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',i:'bouclier'},
-  fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',i:'fil'},
-  niveaux:{t:'Les niveaux du jour',s:'NQ et ES : veille, nuit, ouverture',i:'niveaux'},
-  mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',i:'vague'},
-  lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',i:'lourds'},
-  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',i:'grille'}
+  briefing:{t:'Le briefing',s:'Ce qui compte maintenant',n:'Le briefing',i:'soleil',c:'#DCDFE5',cp:30},
+  chrono:{t:'Le chrono des news',s:'Annonces américaines, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
+  comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
+  discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
+  fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
+  niveaux:{t:'Les niveaux du jour',s:'NQ et ES : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
+  mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
+  lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
+  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
 };
+// Les variables de couleur d'un bloc, à poser dans un style="…".
+function mtCouleur(b){var B=MT_BLOCS[b];return B?'--mt-c:'+B.c+';--mt-cp:'+B.cp+'%':''}
 /* Une disposition = des blocs posés sur une grille (12 colonnes en Mur, 1 en Colonne ; rangées de 8 px) :
-   {b, x, y, w, h, auto}. « auto » : la hauteur suit le contenu, jusqu'au premier redimensionnement. */
+   {b, x, y, w, h, auto}. « auto » : la hauteur suit le contenu, jusqu'au premier redimensionnement.
+   Mur : le briefing en bandeau sur toute la largeur (le sommaire en couleurs du mur), puis trois colonnes de
+   hauteurs voisines — le temps et le prix (chrono, niveaux), toi (comptes, discipline) et le mouvement attendu,
+   l'actualité (fil, poids lourds, carte). Deux voisins n'ont jamais des teintes proches. Colonne : le chrono
+   d'abord, le briefing juste dessous. */
 var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{blocs:[['chrono',0,0],['niveaux',0,1],['mouvement',0,2],['briefing',4,0],['comptes',4,1],['carte',4,2],['lourds',4,3],['fil',8,0],['discipline',8,1]]
-    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:4,h:30,auto:true}}),caches:[]},
-  colonne:{blocs:['chrono','comptes','discipline','mouvement','niveaux','fil','briefing','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
+  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['lourds',8,2,4],['mouvement',4,3,4],['carte',8,3,4]]
+    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:30,auto:true}}),caches:[]},
+  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -321,9 +333,9 @@ function mtGrille(){
   var vis=D.blocs.filter(function(o){return D.caches.indexOf(o.b)<0}).sort(function(a,b){return a.y-b.y||a.x-b.x});
   g.innerHTML='<div class="mt-plan'+(et?' pile':'')+'" id="mt-plan">'+vis.map(function(o,k){
     var b=o.b,B=MT_BLOCS[b];
-    return '<section class="mt-b mt-b-'+b+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" style="--i:'+(i++)+'" aria-label="'+esc(B.t)+'">'
+    return '<section class="mt-b mt-b-'+b+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" tabindex="-1" style="--i:'+(i++)+';'+mtCouleur(b)+'" aria-label="'+esc(B.t)+'">'
       +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches, Maj + flèches pour la taille" data-tip="Attrape pour déplacer"></button>'
-      +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
+      +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div class="mt-b-tt"><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
         +'<span class="mt-b-x" id="mt-x-'+b+'"></span>'+mtEditBoutons(b,k,vis.length,et)+'</header>'
       +'<div class="mt-b-c" id="mt-c-'+b+'"></div>'
       +'<span class="mt-rz e" data-rz="e" aria-hidden="true"></span><span class="mt-rz s" data-rz="s" aria-hidden="true"></span>'
@@ -411,6 +423,9 @@ function mtDemarrer(){
   if(pr.rz&&o.auto){o.auto=false;o.h=Math.max(MT_MINH,Math.round((r.height+MT_G)/MT_U))}
   el.classList.add('prise');
   if(pr.rz)el.classList.add('fixe');
+  // L'ombre qui montre la place prend la couleur du bloc tenu.
+  var om=document.getElementById('mt-ombre'),B=MT_BLOCS[o.b];
+  if(om&&B){om.dataset.b=o.b;om.style.setProperty('--mt-c',B.c);om.style.setProperty('--mt-cp',B.cp+'%')}
   var m=document.getElementById('mt');m.classList.add('glisse');
   try{var s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges()}catch(_){}
   mtDisposer(false);
@@ -506,6 +521,16 @@ function mtEditBoutons(b,k,n,et){
   var bt=function(ic,act,lbl,off){return '<button type="button" class="mt-eb" onclick="mtBouger(\''+b+'\',\''+act+'\')"'+(off?' disabled':'')+' aria-label="'+lbl+'" data-tip="'+lbl+'">'+mtIco(ic)+'</button>'};
   return '<span class="mt-ebs">'+(et?bt('haut','h','Monter',k===0)+bt('bas','b','Descendre',k===n-1):'')+bt('oeilx','m','Masquer ce bloc')+'</span>';
 }
+/* Aller à un bloc (une ligne du briefing) : la salle défile jusqu'à lui, il s'allume un instant dans sa couleur
+   et prend le focus (le clavier repart de là). Mouvement réduit : sans glisser, l'éclat reste fixe. */
+function mtAller(b){
+  var el=document.getElementById('mt-b-'+b);if(!el||!MT.ouvert)return;
+  var calme=document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  try{el.scrollIntoView({behavior:calme?'auto':'smooth',block:'start'})}catch(_){el.scrollIntoView(true)}
+  el.classList.remove('mt-eclaire');void el.offsetWidth;el.classList.add('mt-eclaire');
+  clearTimeout(el._mtE);el._mtE=setTimeout(function(){el.classList.remove('mt-eclaire')},1700);
+  try{el.focus({preventScroll:true})}catch(_){}
+}
 function mtBouger(b,act){
   var D=mtDispo(),o=mtBlocDe(b);if(!o)return;
   if(act==='m'){var j=D.caches.indexOf(b);if(j>=0){D.caches.splice(j,1);o.y=Math.max(0,o.y-.5)}else D.caches.push(b)}
@@ -533,7 +558,7 @@ function mtEditRendre(){
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
       +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')
-      +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.map(function(b){return '<button type="button" class="mt-chip" onclick="mtBouger(\''+b+'\',\'m\')">'+mtIco('plus')+esc(MT_BLOCS[b].t)+'</button>'}).join('')+'</span>':'')
+      +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.map(function(b){return '<button type="button" class="mt-chip mt-chip-b" style="'+mtCouleur(b)+'" onclick="mtBouger(\''+b+'\',\'m\')" data-tip="Remettre ce bloc dans l’écran"><i class="mt-pt" aria-hidden="true"></i>'+esc(MT_BLOCS[b].t)+mtIco('plus')+'</button>'}).join('')+'</span>':'')
       +'<button type="button" class="mt-bt" onclick="mtRetablir()">Rétablir</button>'
       +'<button type="button" class="mt-bt or" onclick="mtEdition(false)">'+mtIco('ok')+'Terminé</button>'
     +'</div>';
@@ -551,7 +576,7 @@ function mtSeconde(){
   document.querySelectorAll('#mt [data-mt-dans]').forEach(function(e){var d=+e.getAttribute('data-mt-dans')-now;e.textContent=d>0?mtDuree(d):'maintenant'});
   document.querySelectorAll('#mt [data-mt-chrono]').forEach(function(e){e.textContent=mtChrono(+e.getAttribute('data-mt-chrono')-now)});
   var N=mtProchaine(now),ph=N?N.phase:'';
-  if(ph!==MT.phase||(N&&N.cle!==MT.cle)){MT.phase=ph;MT.cle=N&&N.cle;mtRendreBloc('chrono');mtRendreBloc('comptes')}
+  if(ph!==MT.phase||(N&&N.cle!==MT.cle)){MT.phase=ph;MT.cle=N&&N.cle;mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing')}
   var root=document.documentElement;
   root.classList.toggle('mt-alerte-5',ph==='proche');root.classList.toggle('mt-alerte-1',ph==='imminent');
   if(N&&(ph==='proche'||ph==='imminent'))document.title='⏱ '+mtChrono(N.ts-now)+' · '+mtNomCourt(N.evts[0])+' · Minotor';
@@ -638,17 +663,26 @@ function mtNewsDe(a){
   var m=/±\s*(\d+)\s*min/i.exec(t),interdit=/interdit|restreint/i.test(t)&&!/^autoris/i.test(t);
   return {txt:t,min:m?+m[1]:null,interdit:interdit};
 }
+/* Le chrono : en tête, le temps qui reste (il suit la seconde, même quand le contenu défile dans un bloc
+   rétréci) ; puis la pièce maîtresse — l'annonce, son compte à rebours, ses prévisions en petit tableau et la
+   règle news de chaque compte en séance — ; puis les annonces du jour et les suivantes en tableau aligné
+   (heure, impact, annonce, réel / prévu / précédent). */
 function mtB_chrono(el,x){
   var now=Date.now(),N=mtProchaine(now),L=mtEvts();
-  if(!MT.agenda.evts&&!MT.agenda.err&&!L.length){el.innerHTML=mtAttente(false);return}
-  if(x)x.innerHTML=MT.agenda.err?'<span class="mt-pil gris" data-tip="Le calendrier détaillé est indisponible : seules les grandes annonces (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle">Calendrier réduit</span>':'';
+  if(!MT.agenda.evts&&!MT.agenda.err&&!L.length){if(x)x.innerHTML='';el.innerHTML=mtAttente(false);return}
+  if(x){
+    if(N&&N.phase!=='tombe'){var dd=N.ts-now;
+      x.innerHTML='<span class="mt-pil mt-ch-pil '+({proche:'ambre',imminent:'rouge'}[N.phase]||'')+'" data-tip="Avant '+esc(mtNomCourt(N.evts[0]))+', '+(mtParts(N.ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso?'':mtJourTxt(N.ts,{weekday:'long'})+' ')+'à '+mtHM(N.ts)+'">'
+        +mtIco('chrono')+'<span>dans <b '+(dd<3600e3?'data-mt-chrono="'+N.ts+'">'+mtChrono(dd):'data-mt-dans="'+N.ts+'">'+mtDuree(dd))+'</b></span></span>';
+    }else x.innerHTML=N?'<span class="mt-pil mt-ch-pil">'+mtIco('ok')+'<span>Tombé à '+mtHM(N.ts)+'</span></span>':'';
+  }
   var h='';
   if(N){
-    var e0=N.evts[0],d=N.ts-now,loin=d>86400e3;
+    var e0=N.evts[0],d=N.ts-now,loin=d>86400e3,gl=mtGlose(e0.titre);
     h+='<div class="mt-ch '+N.phase+'">'
-      +'<div class="mt-ch-t"><em>'+(N.phase==='tombe'?'C’est tombé':'Prochaine annonce à fort impact')+'</em>'
+      +'<div class="mt-ch-t"><em><i aria-hidden="true"></i>'+(N.phase==='tombe'?'C’est tombé':'Prochaine annonce à fort impact')+'</em>'
         +'<b>'+N.evts.map(function(e){return esc(e.titre)}).join(' · ')+'</b>'
-        +'<span>'+esc(mtGlose(e0.titre))+(mtGlose(e0.titre)?' · ':'')+mtJourTxt(N.ts,{weekday:'long',day:'numeric',month:'short'})+' à '+mtHM(N.ts)+'</span></div>';
+        +'<span>'+esc(gl)+(gl?' · ':'')+mtJourTxt(N.ts,{weekday:'long',day:'numeric',month:'short'})+' à '+mtHM(N.ts)+'</span></div>';
     if(N.phase==='tombe'){
       h+='<div class="mt-ch-r">'+N.evts.map(function(e){
         var r=mtResultat(e);
@@ -659,9 +693,12 @@ function mtB_chrono(el,x){
         +'</div>';
       }).join('')+'</div>';
     }else{
-      h+='<div class="mt-ch-n'+(loin?' loin':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div>'
-        +'<div class="mt-ch-p">'+N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,3).map(function(e){
-          return '<span><em>'+esc(mtNomCourt(e))+'</em>prévu <b>'+esc(e.prevu||'—')+'</b> · précédent '+esc(e.prec||'—')+'</span>'}).join('')+'</div>';
+      h+='<div class="mt-ch-n'+(loin?' long':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div>';
+      var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
+      if(pv.length)h+='<div class="mt-ch-p" role="table" aria-label="Prévisions">'
+        +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
+        +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
+      +'</div>';
     }
     // La règle news de la firme de chaque compte en séance, pour cette annonce.
     var zones=[],libres=0;
@@ -670,37 +707,43 @@ function mtB_chrono(el,x){
       if(!r.interdit){libres++;return}
       zones.push({n:n,r:r});
     });
-    if(zones.length){
+    if(zones.length||libres){
       var parMin={};
       zones.forEach(function(z){var k=z.r.min==null?'?':z.r.min;(parMin[k]=parMin[k]||[]).push(z)});
-      h+='<div class="mt-zones">'+Object.keys(parMin).map(function(k){
+      h+='<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Object.keys(parMin).map(function(k){
         var Z=parMin[k],noms=Z.map(function(z){return esc(nomDe(z.n))}).join(', ');
         return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+noms+'</b> : '
           +(k==='?'?(/^tier 1 interdites$/i.test(Z[0].r.txt)?'annonces Tier 1 interdites':esc(Z[0].r.txt))+' — sois flat avant '+mtHM(N.ts)
             :'sois flat de <b>'+mtHM(N.ts-k*60000)+'</b> à <b>'+mtHM(N.ts+k*60000)+'</b> (±'+k+' min)')
           +'</span></div>';
-      }).join('')+(libres?'<small class="mt-zone-ok">'+libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':'')+' : news autorisées par la firme</small>':'')+'</div>';
+      }).join('')
+      +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(zones.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
+      +'</div>';
     }
     h+='</div>';
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');
   }
-  // Les annonces du jour (heure de Paris)
-  var auj=mtParts(now,'Europe/Paris').iso;
-  var J=L.filter(function(e){return mtParts(e.ts,'Europe/Paris').iso===auj});
-  h+='<div class="mt-ag"><div class="mt-ag-h">Aujourd’hui</div>'
-    +(J.length?'<ul>'+J.map(function(e){
-      var passe=e.ts<=now,r=passe&&e.impact!=='Holiday'?mtResultat(e):null;
-      return '<li class="'+mtImpact(e)+(passe?' passe':'')+(N&&N.ts===e.ts?' cible':'')+'"><time>'+(e.impact==='Holiday'?'—':mtHM(e.ts))+'</time><i></i>'
-        +'<span><b>'+esc(e.titre)+'</b><small>'+esc(mtGlose(e.titre))+'</small></span>'
-        +(r?'<em class="mt-ag-r '+r.ecart+'">'+esc(r.actuel)+'<small>prévu '+esc(r.prevu||e.prevu||'—')+'</small></em>'
-          :e.prevu||e.prec?'<em class="mt-ag-r">'+esc(e.prevu||'—')+'<small>préc. '+esc(e.prec||'—')+'</small></em>':'')
+  // Les annonces du jour (heure de Paris), en tableau : heure, impact, annonce, puis les chiffres alignés à droite.
+  // La colonne « Réel » n'apparaît qu'une fois une annonce du jour tombée (avant : prévu et précédent).
+  var auj=mtParts(now,'Europe/Paris').iso,num=function(v,c){return '<em class="mt-ag-v'+(c?' '+c:'')+'">'+(v?esc(v):'')+'</em>'};
+  var J=L.filter(function(e){return mtParts(e.ts,'Europe/Paris').iso===auj}),reel=J.some(function(e){return e.ts<=now&&e.impact!=='Holiday'});
+  h+='<div class="mt-st">Aujourd’hui<em>'+(J.length?J.length+' annonce'+(J.length>1?'s':''):'')+'</em></div>'
+    +(J.length?'<div class="mt-ag'+(reel?' avec-reel':'')+'" data-carre><div class="mt-ag-th" aria-hidden="true"><span>Heure</span><span></span><span>Annonce</span><span class="rl">Réel</span><span>Prévu</span><span class="pr">Préc.</span></div><ul>'+J.map(function(e){
+      var passe=e.ts<=now,r=passe&&e.impact!=='Holiday'?mtResultat(e):null,gl=mtGlose(e.titre);
+      return '<li class="'+mtImpact(e)+(passe?' passe':'')+(N&&N.ts===e.ts?' cible':'')+'"><time>'+(e.impact==='Holiday'?'—':mtHM(e.ts))+'</time><i aria-hidden="true"></i>'
+        +'<span><b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'</span>'
+        +(r?'<em class="mt-ag-r rl '+r.ecart+'" data-tip="'+({haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'}[r.ecart]||'Publié')+'">'+esc(r.actuel)+'</em>':num(passe&&(e.prevu||e.prec)?'…':'','rl'))
+        +num(r&&r.prevu||e.prevu)+num(r&&r.prec||e.prec,'pr')
       +'</li>';
-    }).join('')+'</ul>':'<p class="mt-ag-v">Aucune annonce américaine importante aujourd’hui.</p>')
-  +'</div>';
+    }).join('')+'</ul></div>':'<p class="mt-ag-vide">Aucune annonce américaine importante aujourd’hui.</p>');
   var S=L.filter(function(e){return e.impact==='High'&&mtParts(e.ts,'Europe/Paris').iso>auj&&(!N||e.ts!==N.ts)}).slice(0,4);
-  if(S.length)h+='<div class="mt-ag suite"><div class="mt-ag-h">Ensuite</div><ul>'+S.map(function(e){
-    return '<li class="fort"><time>'+mtJourTxt(e.ts,{weekday:'short',day:'numeric'})+' '+mtHM(e.ts)+'</time><i></i><span><b>'+esc(e.titre)+'</b><small>'+esc(mtGlose(e.titre))+'</small></span></li>'}).join('')+'</ul></div>';
+  if(S.length)h+='<div class="mt-st">Ensuite<em>fort impact</em></div><div class="mt-ag suite"><ul>'+S.map(function(e){
+    var gl=mtGlose(e.titre);
+    return '<li class="fort"><time><small>'+mtJourTxt(e.ts,{weekday:'short',day:'numeric'})+'</small>'+mtHM(e.ts)+'</time><i aria-hidden="true"></i><span><b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'</span>'
+      +num(e.prevu)+num(e.prec,'pr')+'</li>'}).join('')+'</ul></div>';
+  h+='<p class="mt-src">'+(MT.agenda.err?'<span class="ambre">Calendrier détaillé indisponible</span> : seules les grandes annonces (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle.'
+    :'<i class="mt-pt fort"></i> impact fort · <i class="mt-pt moyen"></i> impact moyen'+(MT.agenda.t?' · calendrier mis à jour à '+mtHM(MT.agenda.t):''))+'</p>';
   el.innerHTML=h;
 }
 
@@ -773,11 +816,11 @@ function mtFlat(F,now){
 }
 function mtB_comptes(el,x){
   var A=mtActifs(),S=mtSel(),now=Date.now(),N=mtProchaine(now);
-  if(x)x.innerHTML=A.length?'<button type="button" class="mt-lien'+(MT.choix?' on':'')+'" onclick="mtChoisir()">'+(MT.choix?'Fermer':'Choisir · '+S.length+'/'+A.length)+'</button>':'';
+  if(x)x.innerHTML=A.length?'<button type="button" class="mt-pil bt mt-lien'+(MT.choix?' on':'')+'" aria-expanded="'+MT.choix+'" onclick="mtChoisir()">'+(MT.choix?mtIco('x')+'<span>Fermer</span>':mtIco('reglage')+'<span>Choisir · <b>'+S.length+'</b>/'+A.length+'</span>')+'</button>':'';
   if(!A.length){el.innerHTML=mtVide('Aucun compte actif','Ajoute tes comptes pour suivre leurs règles pendant la séance.');return}
   var h='';
   if(MT.choix){
-    h+='<div class="mt-choix"><div class="mt-choix-t">Les comptes que tu trades aujourd’hui<span><button type="button" class="mt-lien" onclick="mtTous(true)">Tous</button><button type="button" class="mt-lien" onclick="mtTous(false)">Aucun</button></span></div>'
+    h+='<div class="mt-choix"><div class="mt-choix-t"><span>Les comptes que tu trades aujourd’hui</span><span><button type="button" class="mt-lien" onclick="mtTous(true)">Tous</button><button type="button" class="mt-lien" onclick="mtTous(false)">Aucun</button></span></div>'
       +'<div class="mt-choix-l">'+A.map(function(n){var a=mtCompte(n),on=S.indexOf(n)>=0;
         return '<button type="button" class="mt-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="mtBascule(this.dataset.n)"><i class="mt-ph '+mtPhase(a)+'"></i>'+(fLogo(a.propFirm||'','mt-lg')||'')+esc(nomDe(n))+'</button>'}).join('')+'</div></div>';
   }
@@ -804,12 +847,12 @@ function mtB_comptes(el,x){
       +(scal?'<p class="mt-cpt-r">'+mtIco('alerte')+'<span>'+esc(scal)+'</span></p>':'')
     +'</article>'};
   });
-  // En tête : le flat le plus proche et les comptes concernés par la prochaine annonce.
+  // En tête, deux lignes : le flat le plus proche et les comptes à mettre à plat pour la prochaine annonce.
   var proch=rows.filter(function(r){return r.fl!=null&&r.fl>now}).sort(function(a,b){return a.fl-b.fl})[0];
-  var zone=N?S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length:0;
+  var zone=N&&N.phase!=='tombe'&&N.ts-now<12*3600e3?S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length:0;
   h+='<div class="mt-cpt-tete">'
-    +(proch?'<span class="mt-pil">'+mtIco('horloge')+'Premier flat : <b>'+mtHM(proch.fl)+'</b> ('+esc(String(nomDe(proch.n)))+') · <em data-mt-dans="'+proch.fl+'">'+mtDuree(proch.fl-now)+'</em></span>':'')
-    +(N&&zone?'<span class="mt-pil ambre">'+mtIco('alerte')+zone+' compte'+(zone>1?'s':'')+' à mettre à plat pour '+esc(mtNomCourt(N.evts[0]))+' ('+mtHM(N.ts)+')</span>':'')
+    +(proch?'<p class="mt-ln">'+mtIco('horloge')+'<span>Premier flat <b>'+mtHM(proch.fl)+'</b>'+(S.length>1?' · '+esc(String(nomDe(proch.n))):'')+'</span><em data-mt-dans="'+proch.fl+'">'+mtDuree(proch.fl-now)+'</em></p>':'')
+    +(zone?'<p class="mt-ln ambre">'+mtIco('alerte')+'<span><b>'+zone+' compte'+(zone>1?'s':'')+'</b> à mettre à plat pour '+esc(mtNomCourt(N.evts[0]))+'</span><em>'+mtHM(N.ts)+'</em></p>':'')
   +'</div>';
   el.innerHTML=h+'<div class="mt-cpts">'+rows.map(function(r){return r.html}).join('')+'</div>';
 }
@@ -840,26 +883,32 @@ function mtFenetres(items,S){
   return out.sort(function(a,b){return a.de-b.de});
 }
 function mtDans(f,m){return f.a>f.de?m>=f.de&&m<f.a:m>=f.de||m<f.a}
-function mtB_discipline(el,x){
-  if(typeof riskItems!=='function'){el.innerHTML=mtVide('La Discipline n’est pas chargée');return}
+// La discipline maintenant (bloc et briefing) : règles du jour, cochées, tes fenêtres, celle où tu es, la suivante.
+function mtDscEtat(){
+  if(typeof riskItems!=='function')return null;
   var k=todayISO(),it=riskItems(k),R=riskData(),d=R.days[k]||{},ch=d.checks||{},S=mtSel();
-  var p=mtParts(Date.now(),'Europe/Paris'),mn=p.h*60+p.mi;
-  var done=it.filter(function(i){return ch[i.key]}).length,tot=it.length,pct=tot?Math.round(done/tot*100):0;
-  if(x)x.innerHTML=tot?'<span class="mt-dsc-sc'+(done===tot?' plein':'')+'"><b>'+done+'</b>/'+tot+'</span>':'';
-  var Fw=mtFenetres(it,S),h='';
-  // La frise des sessions, en heure de Paris, et tes horaires.
+  var p=mtParts(Date.now(),'Europe/Paris'),mn=p.h*60+p.mi,Fw=mtFenetres(it,S);
+  return {it:it,ch:ch,S:S,p:p,mn:mn,Fw:Fw,done:it.filter(function(i){return ch[i.key]}).length,tot:it.length,
+    dans:Fw.find(function(f){return mtDans(f,mn)}),suiv:Fw.filter(function(f){return f.de>mn}).sort(function(a,b){return a.de-b.de})[0]};
+}
+function mtB_discipline(el,x){
+  var DS=mtDscEtat();
+  if(!DS){if(x)x.innerHTML='';el.innerHTML=mtVide('La Discipline n’est pas chargée');return}
+  var it=DS.it,ch=DS.ch,S=DS.S,p=DS.p,mn=DS.mn,done=DS.done,tot=DS.tot,pct=tot?Math.round(done/tot*100):0,Fw=DS.Fw,dans=DS.dans,suiv=DS.suiv;
+  if(x)x.innerHTML=tot?'<span class="mt-pil mt-dsc-sc'+(done===tot?' plein':'')+'" data-tip="Tes règles cochées aujourd’hui"><span><b>'+done+'</b>/'+tot+'</span></span>':'';
+  var h='';
+  // La frise des sessions, en heure de Paris : les sessions en gris, tes fenêtres dans la couleur du bloc.
   var auj=mtParts(Date.now(),'America/New_York').iso,o=mtParts(mtNyMs(auj,570),'Europe/Paris'),c=mtParts(mtNyMs(auj,960),'Europe/Paris');
-  var usD=o.h*60+o.mi,usA=c.h*60+c.mi;
+  var usD=o.h*60+o.mi,usA=c.h*60+c.mi,hm=function(q){return mtDeux(q.h)+':'+mtDeux(q.mi)};
   var seg=function(de,a,cls,lbl){return '<i class="'+cls+'" style="left:'+(de/14.4).toFixed(2)+'%;width:'+((a-de)/14.4).toFixed(2)+'%" data-tip="'+lbl+'"></i>'};
-  var dans=Fw.find(function(f){return mtDans(f,mn)}),suiv=Fw.filter(function(f){return f.de>mn}).sort(function(a,b){return a.de-b.de})[0];
   var etat=!Fw.length?'<span class="gris">Aucun horaire fixé pour aujourd’hui</span>'
     :dans?'<span class="vert">'+mtIco('ok')+'Dans ta fenêtre '+dans.txt+'</span>'
     :'<span class="ambre">'+mtIco('alerte')+'Hors de tes horaires'+(suiv?' · prochaine fenêtre à '+suiv.txt.slice(0,5):' · plus de fenêtre aujourd’hui')+'</span>';
   h+='<div class="mt-ses">'
-    +'<div class="mt-ses-l">'+seg(0,540,'asie','Session asiatique · 00:00 → 09:00')+seg(540,usD,'europe','Session européenne · 09:00 → '+mtDeux(o.h)+':'+mtDeux(o.mi))+seg(usD,usA,'us','Session US · '+mtDeux(o.h)+':'+mtDeux(o.mi)+' → '+mtDeux(c.h)+':'+mtDeux(c.mi))
+    +'<div class="mt-ses-l">'+seg(0,540,'asie','Session asiatique · 00:00 → 09:00')+seg(540,usD,'europe','Session européenne · 09:00 → '+hm(o))+seg(usD,usA,'us','Session US · '+hm(o)+' → '+hm(c))
       +Fw.map(function(f){return f.a>f.de?seg(f.de,f.a,'moi','Ta fenêtre · '+f.txt):seg(f.de,1440,'moi','Ta fenêtre · '+f.txt)+seg(0,f.a,'moi','Ta fenêtre · '+f.txt)}).join('')
       +'<b class="mt-ses-now" style="left:'+(mn/14.4).toFixed(2)+'%"><em>'+mtDeux(p.h)+':'+mtDeux(p.mi)+'</em></b></div>'
-    +'<div class="mt-ses-e"><span>Asie</span><span>Europe</span><span>US</span></div>'
+    +'<div class="mt-ses-e"><span style="left:0">Asie</span><span style="left:37.5%">Europe 09:00</span><span style="left:'+(usD/14.4).toFixed(2)+'%">US '+hm(o)+'</span></div>'
     +'<div class="mt-ses-s">'+etat+'</div>'
   +'</div>';
   if(!tot){
@@ -877,17 +926,19 @@ function mtB_discipline(el,x){
       if(f.length)tag='<em class="mt-dsc-tag '+(ok?'vert':'ambre')+'">'+(ok?'maintenant : dans la fenêtre':'maintenant : hors fenêtre')+'</em>';
     }
     return '<button type="button" class="mt-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(i.key)+'" onclick="mtCocher(this.dataset.k)">'
-      +'<span class="mt-ck">'+mtIco('ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc&&i.group!=='Horaires'?'<small>'+esc(i.desc)+'</small>':i.group==='Horaires'?'<small>'+esc(i.desc)+'</small>':'')+tag+'</span></button>';
+      +'<span class="mt-ck">'+mtIco('ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tag+'</span></button>';
   };
-  var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;return '<div class="mt-dsc-g"><div class="mt-dsc-gt">'+(lg||'')+'<b>'+t+'</b><em class="mt-dsc-n">'+ok+'/'+L.length+'</em></div>'+L.map(item).join('')+'</div>'};
-  h+='<div class="mt-dsc-an"><div class="mt-an" style="--p:'+pct+'"><b>'+pct+'<i>%</i></b></div><div><b>'+(done===tot?'Tout est tenu pour l’instant':'Tes engagements du jour')+'</b><span>'+done+' sur '+tot+' cochés · ils rejoignent ton bilan du soir</span></div></div>';
+  var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;
+    return '<div class="mt-dsc-g"><div class="mt-st mt-dsc-gt">'+(lg||'')+'<span>'+t+'</span><em class="mt-dsc-n'+(ok===L.length?' vert':'')+'">'+ok+'/'+L.length+'</em></div>'+L.map(item).join('')+'</div>'};
+  h+='<div class="mt-dsc-an"><div class="mt-an'+(done===tot?' plein':'')+'" style="--p:'+pct+'" role="img" aria-label="'+pct+' % de tes règles cochées"><b>'+pct+'<i>%</i></b></div>'
+    +'<div><b>'+(done===tot?'Tout est tenu pour l’instant':'Tes engagements du jour')+'</b><span>'+done+' sur '+tot+' cochés · ils rejoignent ton bilan du soir</span></div></div>';
   if(gen.length)h+=grp('Pour tous les comptes',gen);
   var autres=0;
   Object.keys(par).forEach(function(n){
     if(S.indexOf(n)<0){autres+=par[n].length;return}
     var a=mtCompte(n)||{};h+=grp(esc(nomDe(n)),par[n],fLogo(a.propFirm||'','mt-lg'));
   });
-  if(autres)h+='<p class="mt-dsc-autres">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>';
+  if(autres)h+='<p class="mt-src">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>';
   el.innerHTML=h;
 }
 function mtVersDiscipline(){mtFermer();try{switchView('risk')}catch(_){}}
@@ -923,13 +974,13 @@ function mtB_fil(el,x){
     return true;
   }).slice(0,60);
   var now=Date.now();
-  h+=F.length?'<ul class="mt-fil">'+F.map(function(t){
+  h+=F.length?'<ul class="mt-fil" data-carre>'+F.map(function(t){
     var imp=mtImportant(t.t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
     return '<li class="'+(imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+'"><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
       +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer">'+mtSurligne(t.t,mots)+'</a>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
-    :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort en or dans le fil.':'');
+    :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort surligné dans le fil.':'');
   h+='<p class="mt-src">Source : <a href="https://www.financialjuice.com" target="_blank" rel="noopener noreferrer">FinancialJuice</a>'+(MT.fil.t?' · mis à jour '+mtHM(MT.fil.t):'')+(MT.fil.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
   // Le défilement de la liste reste où il était.
   var ul=el.querySelector('.mt-fil'),top=ul?ul.scrollTop:0,ae=document.activeElement&&document.activeElement.id==='mt-mot';
@@ -1036,27 +1087,76 @@ function mtB_carte(el){
   el.querySelector('.tradingview-widget-container').appendChild(s);
 }
 
-/* ══════════ Le briefing ══════════ */
+/* ══════════ Le briefing ══════════
+   Une vraie synthèse, pas une copie des autres blocs : une phrase-titre (le jour, les annonces fortes, le
+   mouvement attendu), puis les cinq choses qui comptent maintenant, de la plus pressante à la moins pressante.
+   Chaque ligne porte la couleur du bloc d'où elle vient et y mène (mtAller) ; un bloc masqué n'a pas de lien. */
+var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','lourds'];
 function mtB_briefing(el,x){
-  var now=Date.now(),auj=mtParts(now,'Europe/Paris').iso,L=mtEvts(),S=mtSel(),Nv=MT.niveaux.n,C=MT.cotes.c;
+  if(x)x.innerHTML='';
+  var now=Date.now(),auj=mtParts(now,'Europe/Paris').iso,L=mtEvts(),S=mtSel(),Nv=MT.niveaux.n,C=MT.cotes.c,N=mtProchaine(now);
   var J=L.filter(function(e){return e.impact!=='Holiday'&&mtParts(e.ts,'Europe/Paris').iso===auj}),fort=J.filter(function(e){return e.impact==='High'});
   var fer=L.filter(function(e){return e.impact==='Holiday'&&mtParts(e.ts,'America/New_York').iso===mtParts(now,'America/New_York').iso});
-  var nq=Nv&&Nv.NQ,vxn=C&&C.VXN,att=nq&&vxn?(nq.veille&&nq.veille.c||nq.prix)*vxn.p/100/Math.sqrt(252):null;
-  var ph=mtJourTxt(now,{weekday:'long',day:'numeric',month:'long'});
-  var phrase=ph.charAt(0).toUpperCase()+ph.slice(1)+' · '+(fort.length?fort.length+' annonce'+(fort.length>1?'s':'')+' à fort impact':'aucune annonce à fort impact')+(att?' · NQ attend ±'+mtPx(att,0)+' pts':'');
-  var nuit=(MT.fil.titres||[]).filter(function(t){return t.d>now-14*3600e3&&mtImportant(t.t)}).slice(0,5);
-  var Rr=(MT.resultats.r||[]).filter(function(r){var a=mtParts(now,'America/New_York').iso;return r.date===a||r.date===mtIsoPlus(a,1)});
-  var it=typeof riskItems==='function'?riskItems(todayISO()):[],ch=(riskData().days[todayISO()]||{}).checks||{};
-  var fl=S.map(function(n){var a=mtCompte(n),R=a&&mtRegles(a);return R&&R.F?{n:n,t:mtFlat(R.F,now)}:null}).filter(function(z){return z&&z.t>now}).sort(function(a,b){return a.t-b.t})[0];
-  var zone=S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length;
-  var lig=function(ic,t,c){return '<div class="mt-bf-l"><span class="mt-bf-i">'+mtIco(ic)+'</span><div><em>'+t+'</em>'+c+'</div></div>'};
-  el.innerHTML='<p class="mt-bf-ph">'+esc(phrase)+'</p><div class="mt-bf">'
-    +lig('chrono','Aujourd’hui',J.length?'<ul>'+J.slice(0,6).map(function(e){return '<li class="'+mtImpact(e)+'"><time>'+mtHM(e.ts)+'</time><span>'+esc(e.titre)+(mtGlose(e.titre)?' <small>'+esc(mtGlose(e.titre))+'</small>':'')+'</span></li>'}).join('')+'</ul>'
-      :'<p>Pas d’annonce américaine importante.'+(fer.length?' Jour férié aux États-Unis.':'')+'</p>')
-    +lig('fil','Ces dernières heures',nuit.length?'<ul>'+nuit.map(function(t){return '<li><time>'+mtHM(t.d)+'</time><span>'+esc(t.t)+'</span></li>'}).join('')+'</ul>':'<p>'+(MT.fil.titres?'Rien de marquant dans le fil.':'Le fil arrive…')+'</p>')
-    +lig('niveaux','NQ',nq?'<p>Veille '+(nq.veille?mtPx(nq.veille.b,0)+' → '+mtPx(nq.veille.h,0)+' (clôture '+mtPx(nq.veille.c,0)+')':'—')+(nq.nuit?' · nuit '+mtPx(nq.nuit.b,0)+' → '+mtPx(nq.nuit.h,0):'')+(att?' · mouvement attendu ±'+mtPx(att,0)+' pts':'')+'</p>':'<p>Les niveaux arrivent…</p>')
-    +lig('lourds','Résultats',Rr.length?'<p>'+Rr.map(function(r){var l=MT_LOURDS.find(function(z){return z[0]===r.sym});return '<b>'+(l?l[1]:r.sym)+'</b> '+esc(mtResTxt(r))}).join(' · ')+'</p>':'<p>Aucun poids lourd ne publie aujourd’hui ni demain.</p>')
-    +lig('comptes','Tes comptes',S.length?'<p>'+S.length+' compte'+(S.length>1?'s':'')+' en séance'+(fl?' · premier flat à <b>'+mtHM(fl.t)+'</b>':'')+(zone&&fort.length?' · '+zone+' à mettre à plat pendant les annonces':'')+'</p>':'<p>Aucun compte choisi.</p>')
-    +lig('bouclier','Ta discipline',it.length?'<p>'+it.length+' engagement'+(it.length>1?'s':'')+' aujourd’hui · '+it.filter(function(i){return ch[i.key]}).length+' déjà coché'+(it.filter(function(i){return ch[i.key]}).length>1?'s':'')+'</p>':'<p>Aucune règle pour aujourd’hui.</p>')
-  +'</div>';
+  var nq=Nv&&Nv.NQ,vxn=C&&C.VXN,att=nq&&vxn&&vxn.p>0?(nq.veille&&nq.veille.c||nq.prix)*vxn.p/100/Math.sqrt(252):null;
+  var jr=mtJourTxt(now,{weekday:'long',day:'numeric',month:'long'});
+  var phrase=jr.charAt(0).toUpperCase()+jr.slice(1)+' · '+(fort.length?fort.length+' annonce'+(fort.length>1?'s':'')+' à fort impact':'aucune annonce à fort impact')
+    +(fer.length?' · jour férié aux États-Unis':'')+(att?' · NQ attend ±'+mtPx(att,0)+' pts':'');
+  var lig=[],dans=function(ts){var d=ts-now;return d<3600e3?'<b data-mt-chrono="'+ts+'">'+mtChrono(d)+'</b>':'<b data-mt-dans="'+ts+'">'+mtDuree(d)+'</b>'};
+  // Le chrono : la prochaine annonce forte, ou le chiffre qui vient de tomber.
+  if(N){
+    var n0=esc(mtNomCourt(N.evts[0]))+(N.evts.length>1?' et '+(N.evts.length-1)+' autre'+(N.evts.length>2?'s':''):'');
+    if(N.phase==='tombe'){
+      var rr=null,ee=null;N.evts.some(function(e){var q=mtResultat(e);if(q){rr=q;ee=e}return !!q});
+      lig.push({b:'chrono',p:100,h:rr?'<b>'+esc(mtNomCourt(ee))+' : '+esc(rr.actuel)+'</b> '+({haut:'au-dessus des attentes',bas:'en dessous des attentes',egal:'conforme aux attentes'}[rr.ecart]||'publié')
+          +' ('+esc(rr.prevu||ee.prevu||'—')+' attendu)'+(N.evts.length>1?' · '+(N.evts.length-1)+' autre'+(N.evts.length>2?'s':'')+' chiffre'+(N.evts.length>2?'s':''):'')
+        :'<b>'+n0+'</b> vient de tomber · chiffre en attente'});
+    }else{
+      var ajd=mtParts(N.ts,'Europe/Paris').iso===auj,dn=N.ts-now;
+      lig.push({b:'chrono',p:ajd?(N.phase==='calme'?92:100):50,
+        h:'<b>'+n0+'</b> '+(ajd?'à <b>'+mtHM(N.ts)+'</b>':mtJourTxt(N.ts,{weekday:'long'})+' à '+mtHM(N.ts))+(dn<12*3600e3?' · dans '+dans(N.ts):'')});
+    }
+  }else if(MT.agenda.evts||MT.agenda.err)lig.push({b:'chrono',p:30,h:'Aucune annonce à fort impact à venir'});
+  // Tes comptes : à mettre à plat pour l'annonce, le drawdown le plus court, le premier flat.
+  if(S.length){
+    var cp=[],pc=70,zn=N&&N.phase!=='tombe'&&N.ts-now<12*3600e3?S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length:0,bas=null;
+    var fls=S.map(function(n){var a=mtCompte(n),R=a&&mtRegles(a);return R&&R.F?{n:n,t:mtFlat(R.F,now)}:null}).filter(function(z){return z&&z.t>now}).sort(function(a,b){return a.t-b.t});
+    S.forEach(function(n){var a=mtCompte(n),E=null;try{E=a&&typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
+      if(E&&E.base>0){var q=E.room/E.base*100;if(!bas||q<bas.q)bas={n:n,q:q,room:E.room}}});
+    if(zn){cp.push('<b>'+zn+' compte'+(zn>1?'s':'')+'</b> à plat pour '+esc(mtNomCourt(N.evts[0])));pc=N.ts-now<30*60000?97:88}
+    if(bas&&bas.q<35){cp.push('<b>'+esc(String(nomDe(bas.n)))+'</b> : '+mtUsd(bas.room)+' de drawdown');pc=Math.max(pc,86)}
+    if(fls[0]&&cp.length<2){var df=fls[0].t-now;cp.push((df<3600e3?'flat dans '+dans(fls[0].t):'premier flat à <b>'+mtHM(fls[0].t)+'</b>')+(S.length>1?' ('+esc(String(nomDe(fls[0].n)))+')':''));if(df<30*60000)pc=Math.max(pc,98)}
+    lig.push({b:'comptes',p:pc,h:cp.length?cp.join(' · '):'<b>'+S.length+' compte'+(S.length>1?'s':'')+'</b> en séance'});
+  }
+  // Ta discipline : ta fenêtre et tes règles cochées.
+  var DS=mtDscEtat();
+  if(DS&&(DS.tot||DS.Fw.length)){
+    var dp=[],pd=62;
+    if(DS.Fw.length){if(DS.dans)dp.push('dans ta fenêtre <b>'+DS.dans.txt+'</b>');else{dp.push(DS.suiv?'hors de tes horaires jusqu’à <b>'+DS.suiv.txt.slice(0,5)+'</b>':'plus de fenêtre aujourd’hui');pd=84}}
+    if(DS.tot)dp.push('<b>'+DS.done+'/'+DS.tot+'</b> cochée'+(DS.done>1?'s':''));
+    var td=dp.join(' · ');lig.push({b:'discipline',p:pd,h:td.charAt(0).toUpperCase()+td.slice(1)});
+  }
+  // Le fil : le dernier titre important des trois dernières heures.
+  var tf=(MT.fil.titres||[]).filter(function(t){return t.d>now-3*3600e3&&!!mtImportant(t.t)}).sort(function(a,b){return b.d-a.d})[0];
+  if(tf){var ag=now-tf.d;lig.push({b:'fil',p:ag<15*60000?85:ag<3600e3?64:38,h:'<time>'+mtHM(tf.d)+'</time> '+esc(tf.t)})}
+  // Les niveaux : où est le NQ, le niveau juste au-dessus et juste en dessous.
+  if(nq&&isFinite(nq.prix)){
+    var Lv=mtLevels(nq),px=nq.prix,ha=Lv.filter(function(l){return l[0]>px}).sort(function(a,b){return a[0]-b[0]})[0],ba=Lv.filter(function(l){return l[0]<px}).sort(function(a,b){return b[0]-a[0]})[0];
+    var pres=att&&[ha,ba].some(function(l){return l&&Math.abs(l[0]-px)<att*.08});
+    lig.push({b:'niveaux',p:pres?78:58,h:'NQ <b>'+mtPx(px)+'</b>'+(ha?' · '+ha[2]+' <b>'+mtPts(ha[0]-px)+'</b>':'')+(ba?' · '+ba[2]+' <b>'+mtPts(ba[0]-px)+'</b>':'')+(ha||ba?' pts':'')});
+  }
+  // Le mouvement attendu : la part déjà faite.
+  if(att&&nq){var ref=nq.veille&&nq.veille.c||nq.prix,fa=Math.round(Math.abs(nq.prix-ref)/att*100);
+    lig.push({b:'mouvement',p:fa>=80?80:45,h:'NQ a fait <b>'+fa+' %</b> du mouvement attendu (±'+mtPx(att,0)+' pts)'})}
+  // Les poids lourds : un résultat aujourd'hui ou demain, sinon combien montent.
+  var aNY=mtParts(now,'America/New_York').iso,Rr=(MT.resultats.r||[]).filter(function(r){return r.date===aNY||r.date===mtIsoPlus(aNY,1)});
+  if(Rr.length)lig.push({b:'lourds',p:Rr.some(function(r){return r.date===aNY})?72:55,h:Rr.map(function(r){var l=MT_LOURDS.find(function(z){return z[0]===r.sym});return '<b>'+(l?l[1]:esc(r.sym))+'</b> publie '+esc(mtResTxt(r))}).join(' · ')});
+  else if(C){var LL=MT_LOURDS.filter(function(l){return C[l[0]]});if(LL.length)lig.push({b:'lourds',p:25,h:'<b>'+LL.filter(function(l){return C[l[0]].pct>0}).length+' sur '+LL.length+'</b> en hausse'})}
+  lig.sort(function(a,b){return b.p-a.p||MT_BF_ORDRE.indexOf(a.b)-MT_BF_ORDRE.indexOf(b.b)});
+  var D=mtDispo();
+  el.innerHTML='<p class="mt-bf-ph">'+esc(phrase)+'</p>'
+    +(lig.length?'<div class="mt-bf">'+lig.slice(0,5).map(function(l){
+      var B=MT_BLOCS[l.b],off=D.caches.indexOf(l.b)>=0,c='<span class="mt-bf-k">'+esc(B.n)+(off?'':mtIco('droite'))+'</span><span class="mt-bf-v">'+l.h+'</span>';
+      return off?'<div class="mt-bf-l off" data-vers="'+l.b+'" style="'+mtCouleur(l.b)+'">'+c+'</div>'
+        :'<button type="button" class="mt-bf-l" data-vers="'+l.b+'" style="'+mtCouleur(l.b)+'" onclick="mtAller(\''+l.b+'\')" data-tip="Aller à « '+esc(B.t)+' »">'+c+'</button>';
+    }).join('')+'</div>':mtVide('Le briefing arrive…','Les données de la séance se chargent.'));
 }
