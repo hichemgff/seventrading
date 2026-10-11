@@ -234,6 +234,9 @@ if(!mobile){
   // Échap pendant un geste : tout revient
   const L3=await plan(),t2=await titre('niveaux');
   await p.mouse.move(t2.x,t2.y);await p.mouse.down();for(let i=1;i<=6;i++)await p.mouse.move(t2.x+500*i/6,t2.y+40*i/6);
+  // Chrome cale les mouvements de souris sur l'image suivante, pas les touches : sur une machine chargée,
+  // Échap arrivait avant que le geste ait commencé (et fermait la salle). On attend que le geste soit pris.
+  await p.waitForFunction(()=>window.MT&&MT.glisse,null,{timeout:3000}).catch(()=>{});
   await p.keyboard.press('Escape');await p.mouse.up();await p.waitForTimeout(450);
   const L4=await plan();
   ok(L4.niveaux.x===L3.niveaux.x&&L4.niveaux.y===L3.niveaux.y&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap pendant un geste : le bloc revient, la salle reste ouverte');

@@ -1,5 +1,7 @@
 /* ─── L'accueil, sous le bandeau « Bonjour » (qui, lui, ne bouge pas) ───
    Un seul hôte, #acc2, dessiné par acc2Rendre (appelé par renderHome) :
+     0. L'équation du risque : un bandeau peu haut, contour arc-en-ciel qui tourne
+        sans fin, un seul bouton (ouvrirRituel).
      1. Le trésor : le coffre (cadran : total au centre, les 12 derniers mois
         en aiguilles d'or, l'objectif de payout en anneau), les chiffres, la
         vitrine (un certificat par payout, à faire défiler), la part des firmes.
@@ -55,7 +57,7 @@ function acc2Rendre(data){
   data=data||getUserData()||{};
   A2_TIPS=[];
   var D=a2Donnees(data);
-  h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
+  h.innerHTML=a2EquationHTML()+a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
   a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
@@ -119,6 +121,20 @@ function a2Donnees(data){
   var seances=Object.keys(parJour).sort().map(function(k){return parJour[k]});
   return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,
     HM:data.homeMilestones||{}};
+}
+
+/* ─── 0. L'équation du risque : un bandeau peu haut, au contour arc-en-ciel qui tourne
+   sans fin, et un seul bouton (ouvrirRituel). La phase de la rotation suit l'horloge :
+   un nouveau rendu de l'accueil ne la fait pas repartir de zéro. ─── */
+function a2EquationHTML(){
+  var d=-(Date.now()%6000);
+  return '<section class="a2-eqb" style="--a2-eq-d:'+d+'ms" aria-label="Équation du risque" data-carre>'
+    +'<i class="a2-eqb-halo" aria-hidden="true"><i></i></i>'
+    +'<i class="a2-eqb-arc" aria-hidden="true"><i></i></i>'
+    +'<div class="a2-eqb-in"><button type="button" class="a2-eqb-b" onclick="ouvrirRituel()">'
+    +'<b>Équation du risque</b>'
+    +'<svg class="a2-eqb-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+    +'</button></div></section>';
 }
 
 /* ─── 1. Le trésor ─── */

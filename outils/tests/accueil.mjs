@@ -1,4 +1,4 @@
-// L'accueil : bandeau « Bonjour » intact, puis le trésor (plaques d'or par mois),
+// L'accueil : bandeau « Bonjour » intact, le bandeau arc-en-ciel de l'équation du risque, puis le trésor (plaques d'or par mois),
 // l'entonnoir de l'achat au payout, les comptes en couloirs, les séances.
 //   node accueil.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -16,6 +16,27 @@ const h=await p.evaluate(()=>{const d=getUserData(),pay=d.accounting.payouts.red
     ancien:['h-milestones','hfil-b','h-spark','h-accs','k-day'].filter(id=>document.getElementById(id)).length}});
 ok(h.net.startsWith(h.att)&&h.lbl==='Bénéfice net global'&&h.ech&&/^Bonjour/.test(h.hello),'bandeau intact : '+h.hello+' · '+h.net+' · opération du net et repères');
 ok(h.ancien===0,'les anciens blocs ont disparu');
+// L'équation du risque : entre le bandeau et le trésor, peu haute, contour arc-en-ciel qui tourne, un seul bouton
+const eqb=await p.evaluate(()=>{const b=document.querySelector('#acc2 > .a2-eqb');if(!b)return null;
+  const q=b.getBoundingClientRect(),hero=document.querySelector('.home-hero').getBoundingClientRect(),tr=document.querySelector('#acc2 .a2-tresor').getBoundingClientRect();
+  const arc=getComputedStyle(document.querySelector('.a2-eqb-arc>i')),halo=getComputedStyle(document.querySelector('.a2-eqb-halo>i'));
+  return {h:Math.round(q.height),entre:q.top>=hero.bottom&&q.bottom<=tr.top&&b===document.getElementById('acc2').firstElementChild,
+    btn:[...b.querySelectorAll('button')].map(x=>x.textContent.trim()),ico:b.querySelectorAll('button svg').length,arc:arc.animationName+' '+arc.animationIterationCount,halo:halo.animationName,
+    conique:/conic-gradient/.test(arc.backgroundImage)}});
+ok(eqb&&eqb.entre,'l’équation du risque : un bandeau entre « Bonjour » et le trésor');
+ok(eqb&&eqb.h<=(W<600?80:90),'pas très haut : '+(eqb&&eqb.h)+' px');
+ok(eqb&&eqb.btn.length===1&&eqb.btn[0]==='Équation du risque'&&eqb.ico===1,'un seul bouton, sans icône (le chevron seul) : '+(eqb&&eqb.btn.join(' | ')));
+ok(eqb&&eqb.conique&&eqb.arc==='a2EqTour infinite'&&eqb.halo==='a2EqTour','contour arc-en-ciel qui tourne sans fin, halo compris ('+(eqb&&eqb.arc)+')');
+const rot=async()=>p.evaluate(()=>getComputedStyle(document.querySelector('.a2-eqb-arc>i')).transform);
+const r1=await rot();await p.waitForTimeout(400);const r2=await rot();
+ok(r1!==r2,'il bouge vraiment');
+await p.click('.a2-eqb-b');await p.waitForTimeout(900);
+ok(await p.evaluate(()=>document.documentElement.classList.contains('eq-actif')&&!!document.getElementById('eq')),'le bouton ouvre l’équation du risque');
+await p.evaluate(()=>fermerRituel());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');renderHome()});await p.waitForTimeout(100);
+ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.a2-eqb-arc>i')).animationName==='none'&&getComputedStyle(document.querySelector('.a2-eqb-halo>i')).animationName==='none'),'mouvement réduit : le contour reste immobile');
+await p.evaluate(()=>{document.documentElement.classList.remove('v2-calme');renderHome()});await p.waitForTimeout(200);
+await p.screenshot({path:S+'shots/accueil_eqb_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.a2-eqb');b.scrollIntoView({block:'center'});const q=b.getBoundingClientRect();return {x:0,y:Math.max(0,q.top-60),width:innerWidth,height:q.height+120}})});
 // Le bénéfice net : ce mois, cette année, depuis le début
 const per=async(lib)=>{await p.click('.hn-rail button:has-text("'+lib+'")');await p.waitForTimeout(250);
   return p.evaluate(()=>{const d=getUserData(),t=todayISO();const m=document.querySelector('.hn-rail .on').textContent;
@@ -108,7 +129,7 @@ await p.evaluate(()=>{const j=document.querySelector('#kal-home .kal-j:not(.hors
 ok(await p.evaluate(()=>currentView==='calendar'&&!!document.querySelector('#kal-p.on, #kal-p')),'un jour cliqué s’ouvre dans le calendrier');
 await p.evaluate(()=>{if(typeof kalFermer==='function')kalFermer();switchView('home')});await p.waitForTimeout(800);
 // Rien ne déborde
-const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r,.kal-s-fond,.kal-s-mot,.vt-s-fond,.vt-s-mot'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
+const ov=await p.evaluate(()=>{const r=[];document.querySelectorAll('#acc2 *').forEach(e=>{if(e.closest('.a2-vit-r,.kal-s-fond,.kal-s-mot,.vt-s-fond,.vt-s-mot,.a2-eqb-arc,.a2-eqb-halo'))return;const b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1)r.push(e.className)});return {r:r.slice(0,4),sw:document.documentElement.scrollWidth>innerWidth}});
 ok(!ov.r.length&&!ov.sw,'rien ne déborde '+ov.r.join(' '));
 // Sans aucun compte ni payout
 await p.evaluate(()=>{const d=getUserData();window.__sv=JSON.stringify(d);d.accounts={};d.accounting.payouts=[];d.accounting.expenses=[];renderHome()});
