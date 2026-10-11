@@ -624,3 +624,11 @@ html.v2 .hud-status .hud-act::before{font-size:13px}
 html.v2 .hud-status .hud-act kbd{font-size:11px!important}
 /* Le mode boss : « BOSS » espacé (outils/design/v4.css). */
 html.v2 .acc-boss .ab-l{letter-spacing:.14em!important}
+/* L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : la marque espacée,
+   les grands titres resserrés. */
+html.v2 .ob-nom b{letter-spacing:.16em!important}
+html.v2 .ob-nom span{letter-spacing:.42em!important}
+html.v2 .ob-ap-bar-h>b{letter-spacing:.18em!important}
+html.v2 :is(.ob-h,.ob-arr-h,.ob-hero-h){letter-spacing:-.035em!important}
+html.v2 :is(.ob-tk,.ob-arr-c>b){letter-spacing:-.02em!important}
+html.v2 :is(.tu-h,.tu-fin-h){letter-spacing:-.025em!important}

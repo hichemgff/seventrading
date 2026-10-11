@@ -267,7 +267,8 @@
     menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
     aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
     fermer:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
-    clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>'
+    clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>',
+    boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
   };
   function ica(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
   var boite=document.createElement('div');boite.className='v2-aide';boite.setAttribute('data-casse','non');
@@ -283,12 +284,15 @@
     +ligne('aide','Cette aide','<kbd>?</kbd>')
     +ligne('fermer','Fermer une fenêtre','<kbd>Échap</kbd>')
     +'</div></div>'
+    // La visite guidée de l'app (outils/tutoriel/), relancée d'ici.
+    +'<button type="button" class="v2-aide-visite"><i class="v2-aide-ic">'+ica('boussole')+'</i><span><b>Revoir la visite guidée</b><small>Le tour de Minotor en deux minutes, rubrique par rubrique.</small></span><em aria-hidden="true">→</em></button>'
     +'<div class="v2-aide-g"><h5>Aller à <em>appuie sur <kbd>G</kbd> puis la lettre</em></h5><div class="v2-aide-grille">'
     +ALLER.map(function(a){return '<button type="button" class="v2-aide-t" data-k="'+a[0]+'"><i class="v2-aide-ic">'+ica(a[2])+'</i><b>'+a[1]+'</b><kbd>'+a[0].toUpperCase()+'</kbd></button>'}).join('')
     +'</div></div><div class="v2-aide-f">Les raccourcis ne se déclenchent pas pendant la saisie dans un champ.</div></div>';
   document.body.appendChild(boite);
   boite.addEventListener('click',function(e){
     if(e.target===boite||e.target.closest('.v2-aide-h button')){aide(false);return}
+    if(e.target.closest('.v2-aide-visite')){aide(false);if(typeof tuOuvrir==='function')setTimeout(function(){tuOuvrir()},60);return}
     // Une destination se clique aussi.
     var t=e.target.closest('.v2-aide-t');if(!t)return;
     var a=ALLER.filter(function(x){return x[0]===t.dataset.k})[0];
@@ -300,7 +304,7 @@
   var arme=0;
   function desarme(){arme=0;puce.classList.remove('on')}
   function bloque(){
-    if(['login-overlay','boot-overlay','onb-overlay'].some(montre))return true;
+    if(['login-overlay','boot-overlay','ob','tu'].some(montre))return true;
     return !!document.querySelector('.modal-overlay.active,.settings-overlay.active,.jdk.on');
   }
   document.addEventListener('keydown',function(e){
