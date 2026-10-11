@@ -876,11 +876,12 @@ figée `html.eq-actif`), même matière que la Discipline et le Mode Trading. Po
 lus, source, heure de la donnée) — et restent modifiables d'un clic ; une saisie (`man`) n'est plus jamais écrasée,
 « Ta saisie ↺ » (`eqRetour`) rend l'automatique. Aujourd'hui l'automatique suit les sources ; un autre jour, ce qui a été
 enregistré reste. Une lecture des données, jamais une prédiction (aucune chance de réussite).
-- **Dix paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 → **score sur 20**). **Dynamique et matelas ne se notent pas** : deux
-  tuiles verrouillées en tête (`EQ_LOCK`, cadenas, « Pas de dynamique, pas d'entrée. », segment blanc dans la roue,
-  reportées « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
+- **Dix paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 → **score sur 20**). **Dynamique et matelas ne se notent pas** : la
+  famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », segments
+  blancs au cadenas dans la roue, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
 - **Quatre paramètres par compte** (`EQ_CPT` : amplitude, heure, clip size, branche) : une ligne par compte visé (logo,
-  phase, conseil, saisie ; 4 puis « + N comptes », `eqPlusComptes`), la tuile prend **le plus faible**, chaque compte a
+  phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` ; sur une tuile large, en cartes
+  côte à côte), la tuile prend **le plus faible**, chaque compte a
   **son feu** (`eqFeuCompte`). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
   « A, B, C et N autres »), conseils identiques réunis (« 1 contrat pour tes 36 comptes »).
 - **La semaine de référence** = les cinq dernières séances terminées avant le jour de l'équation (date de New York),
@@ -945,15 +946,48 @@ les comptes visés seulement s'il y en a, une ligne chacun jusqu'à 4, au-delà 
 (`eqGroupesAvis` : logos empilés, « 17 challenges ») et « Voir compte par compte (N) » (`eqAvisComptesBascule`) ; les
 alertes ; le rappel (dynamique et matelas). Modifiable (Modifier / Terminé), `avisAuto`, « Reprendre la proposition ».
 
-**L'écran** : barre (Tableau / Pas à pas, **« Ta stratégie »**), roue des douze, score, feu, « Contre toi / À surveiller »,
-avis, Reporter sur, « Poser l'équation » ; les deux verrouillées puis les dix tuiles (grille de 4, larges `EQ_LARGE` sur
-2 colonnes, requêtes de conteneur `eqt`) : trois pastilles, valeur clé, pourquoi, source et heure, **« Détail »** (`eqDetail` :
-barres ATR, jauges du retour, courbe VXN, deux jours, échelle des niveaux, jours de la semaine, P&L par heure, liste
-macro), note. **« Ta stratégie »** (`eqStratOuvrir`, `.eq-st`) : 60 réglages en 12 groupes (`EQ_STRAT_DEF`), chacun
+**L'écran (v3 « la forme »)** — les douze paramètres en **quatre familles** (`EQ_FAM`), chacune une section à sa
+**couleur d'identité** (`--eq-c`) : **Le marché** `#4D9DFF` azur (amplitude, retracement, volatilité, tendance au carnet,
+où on se situe), **Le moment** `#A98BFF` violet (jour, contexte macro, heure), **Tes comptes** `#F26BC9` magenta (clip
+size, branche), **À chaque entrée** `#C5CBD5` argent (dynamique, matelas, non notés). Teintes vérifiées (CIEDE2000 ≥ 19 entre
+familles, ≥ 20 face au rouge et au cyan ; icônes ≥ 6:1 sur le fond des tuiles, contours ≥ 3:1 ; « Le moment » est le violet de la phase Live du reste du site, que l'équation ne montre qu'en pastille « Live » titrée). **Ne jamais mélanger identité et
+état** : la famille va au contour (`color-mix` 52 %), au liseré du haut, à la lueur du coin, à l'icône, à l'en-tête de
+section (icône, titre, sous-score), au sommaire, à l'anneau de la roue, aux noms des paramètres dans l'avis, au pas à pas ;
+le **niveau** reste en rouge / ambre / vert (pastille d'état mot + point à côté de la valeur, trois niveaux, segments de
+la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleur de famille. **Un seul ordre partout**
+(`EQ_ORDRE`) : la roue (depuis midi), les sections, le sommaire, « ce qui pèse », l'avis, le pas à pas (`EQ.pas` indexe
+`EQ_ORDRE` ; dynamique et matelas en dernier, avant l'avis), « Ta stratégie » (groupes rangés par famille).
+- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu ; sur téléphone, sous 860 px, la journée descend au
+  début de la page `.eq-jour-m`) et **le sommaire** `.eq-nav` : le feu (score, retour en haut), L'avis, une pastille par
+  famille à sa couleur avec son sous-score (« 7/10 ») et ses niveaux (`eqLvHTML`), Historique. Clic → `eqSection` (défilement,
+  focus sur le titre de la section) ; la pastille de la section lue s'allume (IntersectionObserver sur `#eq`, `eqNavSuivre`,
+  `eqNavMaj` ; après un clic, `EQ.navLock` tient la pastille jusqu'au prochain geste du trader ; en bas de page, l'historique).
+  Le haut passé, « Poser l'équation » reste à droite du sommaire (`.eq-nav-d`). Sur téléphone, rail qui défile (fondus).
+  Survoler une famille du sommaire éclaire ses segments sur la roue.
+- **Le haut** `#eq-haut-s` : la roue (segments au niveau avec l'icône de leur tuile ; anneau fin découpé par famille
+  `.eq-fa` et noms `.eq-fl` ; score à l'intérieur ; clic sur un segment = `eqVers` : la tuile vient et s'allume dans la
+  couleur de sa famille `.vise` ; clic sur l'anneau = la section), le feu en grand, « Demi-taille. » et sa phrase, les trois
+  feux, le décompte et « Comment c'est noté » (bulle), **ce qui pèse** (pastilles à la couleur de famille, niveau en couleur
+  d'état), puis Reporter sur et la seule action principale, **« Poser l'équation »**.
+- **L'avis** : la carte du verdict, trois colonnes à filets (Le marché — lignes regroupées par famille, la macro sous « Le
+  moment » —, Tes comptes — puces à la couleur de la famille qui les donne, `eqPuceHTML` —, Alertes et Rappel).
+- **Les tuiles**, même anatomie partout : en-tête (icône à la couleur de famille, nom, badge source / « Ta saisie ↺ » /
+  « Relu »), valeur clé et **pastille d'état** (`.eq-etat`), les trois niveaux (côte à côte avec la valeur sur une tuile
+  large, requête de conteneur `eqt`), **deux lignes de pourquoi** (`.eq-pq` : une tuile étirée par sa rangée en montre
+  autant que la place libre, coupé à la ligne entière par `eqPqAjuste` ; en entier dans « Détail »), ce qui lui est propre
+  (comptes, sens, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la demande,
+  `eqNoteOuvre`), **« Détail »** (`eqDetail` : barres ATR, jauges du retour, courbe VXN, deux jours, échelle des niveaux,
+  jours de la semaine, P&L par heure, liste macro). Grille de 12 : amplitude et heure en pleine largeur (comptes en cartes),
+  quatre tuiles du marché sur une rangée, jour + macro, clip + branche ; 2 colonnes sous 1 320 px, 1 sous 700 px.
+- **Animations** : apparition au défilement (`animation-timeline: view()` — opacité seule, rien ne bouge sous le doigt ;
+  liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), roue qui se dessine à l'ouverture ; rien en
+  mouvement réduit. Sur téléphone et au doigt : cibles d'au moins 40 px.
+**« Ta stratégie »** (`eqStratOuvrir`, `.eq-st`) : 60 réglages en 12 groupes (`EQ_STRAT_DEF`), rangés par famille, chacun
 expliqué, saisie à la française, « Rétablir les valeurs conseillées » ; gardés dans `data.eqStrat`. Report, « Poser »
-(`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), pas à pas (les verrouillées
-rappelées, 1 2 3 sans effet sur elles), historique (scores ramenés sur 20) : comme avant. Échap : Ta stratégie → plage en
-cours → pas à pas → l'équation ; ⌘K et les raccourcis de l'app sont tenus derrière.
+(`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), pas à pas (la carte à la couleur de
+la famille, points rangés par famille ; les verrouillées rappelées, 1 2 3 sans effet sur elles), historique (scores
+ramenés sur 20) : comme avant. Échap : Ta stratégie → plage en cours → pas à pas → l'équation ; ⌘K et les raccourcis de
+l'app sont tenus derrière.
 **Données** : `data.rituals[iso] = {v:2, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src, pq}},
 cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{niv, man, c}}}, sens, avisAuto, posee, poseeDsc,
 score, feu}` ; `pq` = le pourquoi enregistré (relire un jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk`
@@ -1351,7 +1385,7 @@ node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, E
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
-node equation.mjs 1440 900 # équation du risque v2 : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + 2 verrouillées, par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, bandeau arc-en-ciel de l'équation, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
