@@ -14,11 +14,13 @@ var MDVH=null;
 // Jusqu'où un véhicule est le vrai modèle (au-delà, sa version allégée).
 var MDVH_PRES=38;
 // Les réglages de chaque modèle : vitesse de pointe (m/s), accélération et freinage (m/s²), braquage maximal (rad),
-// adhérence en virage (g), recul de la caméra (m) ; et ce qui le débloque (les faits du trader, mdFaits).
+// adhérence en virage (g), recul de la caméra (m) ; et ce qui le débloque (les faits du trader, mdFaits). Une moto : où se
+// posent les chevilles du pilote (repose-pieds gauche, x > 0 ; le droit en miroir) : en avant sur la custom, sous la selle
+// sur le scrambler, haut et en arrière sur la sportive.
 var MDVH_DEF={auto:{vmax:38,acc:6.5,frein:11,dmax:.62,adh:.95,cam:7.4,vrev:7},moto:{vmax:42,acc:7.5,frein:10,dmax:.55,adh:1.05,cam:5.2,vrev:2.5}};
 var MDVH_CAT={
   citadine:{nom:'Citadine',quoi:'Ta première voiture',ok:function(){return true},vmax:34,acc:5.8},
-  roadster:{nom:'Moto scrambler',quoi:'Ta première moto',ok:function(){return true},vmax:40,acc:7.8,dmax:.58},
+  roadster:{nom:'Moto scrambler',quoi:'Ta première moto',ok:function(){return true},vmax:40,acc:7.8,dmax:.58,pieds:[.22,.42,-.16]},
   van:{nom:'Fourgon',quoi:'Le premier pas dans l’empire',ok:function(){return true},vmax:32,acc:4.6,adh:.78,cam:8.6},
   berline:{nom:'Berline',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:42,acc:6.4},
   taxi:{nom:'Taxi',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:38,acc:6},
@@ -27,9 +29,9 @@ var MDVH_CAT={
   coupe:{nom:'Coupé sport',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6,adh:1.05},
   police:{nom:'Police',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6},
   sportive:{nom:'Muscle car',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:60,acc:10,adh:1.05,frein:12},
-  moto_sport:{nom:'Moto sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:68,acc:11.5,adh:1.2},
+  moto_sport:{nom:'Moto sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:68,acc:11.5,adh:1.2,pieds:[.2,.55,-.18]},
   ancienne:{nom:'Cabriolet ancien',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:40,acc:5.4,adh:.88},
-  custom:{nom:'Moto custom',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:46,acc:7,adh:.95},
+  custom:{nom:'Moto custom',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:46,acc:7,adh:.95,pieds:[.3,.4,.34]},
   luxe:{nom:'Limousine',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},vmax:48,acc:7,adh:.95},
   supercar:{nom:'Supercar',quoi:'Un compte en live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},vmax:80,acc:13,adh:1.3,frein:14}
 };
@@ -68,11 +70,13 @@ function MdAutos(S){
   mdvhIds().forEach(function(id){
     var V=MDVH[id], cap=id==='supercar'||id==='police'?24:56, e={V:V,cap:cap,n:0,nl:0,corps:[],guidon:[],roues:{},loin:[]};
     var faire=function(p,n,peint){
-      var m=p.mat;m.envMap=S.env;m.envMapIntensity=1;m.needsUpdate=true;if(/light/i.test(m.name||''))mdvhFeux(m);
+      var m=p.mat, feu=/light/i.test(m.name||''), fa=null;m.envMap=S.env;m.envMapIntensity=1;m.needsUpdate=true;if(feu)mdvhFeux(m);
       var im=new T.InstancedMesh(p.geo,m,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.name='mdvh-'+id;
       im.instanceMatrix.setUsage(T.DynamicDrawUsage);
       if(peint){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}
-      S.scene.add(im);return {im:im,m:p.m,n:0};
+      // Les feux, exemplaire par exemplaire : allumés quand on roule, éteints une fois garé.
+      if(feu){fa=new T.InstancedBufferAttribute(new Float32Array(n),1);fa.setUsage(T.DynamicDrawUsage);p.geo.setAttribute('aFeu',fa)}
+      S.scene.add(im);return {im:im,m:p.m,n:0,feu:fa};
     };
     V.corps.forEach(function(p){var pe=/^peinture/.test(p.mat.name||'');e.corps.push(Object.assign(faire(p,cap,pe),{peint:pe}))});
     // Au loin : la version allégée, ses couleurs dans les sommets ; seule la carrosserie (_peint) prend la teinte.
@@ -83,8 +87,9 @@ function MdAutos(S){
   });
 }
 MdAutos.prototype.debut=function(){for(var k in this.ty){var e=this.ty[k];e.n=0;e.nl=0;for(var r in e.roues)e.roues[r].forEach(function(w){w.n=0})}};
-/* Un véhicule : sa place, son cap, son tangage et son roulis (la moto penchée), sa couleur, l'angle des roues, le braquage. */
-MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin){
+/* Un véhicule : sa place, son cap, son tangage et son roulis (la moto penchée), sa couleur, l'angle des roues, le braquage,
+   la version lointaine ou non, les feux (allumés en roulant). */
+MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin,feux){
   var e=this.ty[id];if(!e)return false;var T=THREE, V=e.V;
   if(!MDA)MDA={m:new T.Matrix4(),mm:new T.Matrix4(),w:new T.Matrix4(),t:new T.Matrix4(),r:new T.Matrix4(),f:new T.Matrix4().makeRotationY(Math.PI),q:new T.Quaternion(),eu:new T.Euler(0,0,0,'YXZ'),v:new T.Vector3(),un:new T.Vector3(1,1,1),ax:new T.Vector3()};
   var M=MDA;
@@ -92,7 +97,7 @@ MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin){
   if(loin&&e.loin.length){if(e.nl>=e.cap*2)return false;e.loin.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(e.nl,M.mm);c.im.setColorAt(e.nl,coul||MDVH_BLANC())});e.nl++;return true}
   if(e.n>=e.cap)return false;
   var n=e.n;
-  e.corps.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(n,M.mm);if(c.peint)c.im.setColorAt(n,coul||MDVH_BLANC())});
+  e.corps.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(n,M.mm);if(c.peint)c.im.setColorAt(n,coul||MDVH_BLANC());if(c.feu)c.feu.array[n]=feux?1:0});
   // Le guidon (et la fourche) d'une moto tourne autour de la colonne de direction, inclinée de la chasse.
   var piv=V.pivot, ax=null;
   if(piv&&braq){ax=M.ax.set(0,Math.cos(V.chasse),-Math.sin(V.chasse));M.r.makeRotationAxis(ax,braq);M.t.makeTranslation(piv[0],piv[1],piv[2]).multiply(M.r).multiply(M.w.makeTranslation(-piv[0],-piv[1],-piv[2]))}
@@ -102,7 +107,8 @@ MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin){
     var L=e.roues[w.p];if(!L)return;
     if(ax&&w.av)M.w.multiplyMatrices(M.m,M.t);else M.w.copy(M.m);
     M.w.multiply(M.mm.makeTranslation(w.c.x,w.c.y,w.c.z));
-    if(w.av&&braq&&!ax)M.w.multiply(M.mm.makeRotationY(braq));
+    // (une moto d'un seul bloc, sans colonne de direction à part, garde sa roue dans l'axe de sa fourche)
+    if(w.av&&braq&&!ax&&V.cat!=='moto')M.w.multiply(M.mm.makeRotationY(braq));
     M.w.multiply(M.mm.makeRotationX(rot||0));
     if(!w.g&&V.cat!=='moto')M.w.multiply(M.f);
     L.forEach(function(q){M.mm.multiplyMatrices(M.w,q.m);q.im.setMatrixAt(q.n++,M.mm)});
@@ -111,17 +117,20 @@ MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin){
 };
 MdAutos.prototype.fin=function(){
   for(var k in this.ty){var e=this.ty[k];
-    e.corps.concat(e.guidon).forEach(function(c){c.im.count=e.n;c.im.visible=e.n>0;c.im.instanceMatrix.needsUpdate=true;if(c.peint&&c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
+    e.corps.concat(e.guidon).forEach(function(c){c.im.count=e.n;c.im.visible=e.n>0;c.im.instanceMatrix.needsUpdate=true;if(c.peint&&c.im.instanceColor)c.im.instanceColor.needsUpdate=true;if(c.feu)c.feu.needsUpdate=true});
     e.loin.forEach(function(c){c.im.count=e.nl;c.im.visible=e.nl>0;c.im.instanceMatrix.needsUpdate=true;if(c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
     for(var r in e.roues)e.roues[r].forEach(function(w){w.im.count=w.n;w.im.visible=w.n>0;w.im.instanceMatrix.needsUpdate=true})}
 };
 var MDVH_B=null;function MDVH_BLANC(){return MDVH_B||(MDVH_B=new THREE.Color(1,1,1))}
-/* Les phares et les feux (les matières « …lights » des modèles) s'allument la nuit : leur texture devient leur lueur. */
+/* Les phares et les feux (les matières « …lights » des modèles) s'allument la nuit : leur texture devient leur lueur —
+   seulement sur les véhicules qui roulent (aFeu, exemplaire par exemplaire) : une voiture garée a les feux éteints. */
 function mdvhFeux(m){
   if(m.userData.mdvhFeux||!m.map)return;m.userData.mdvhFeux=true;
   m.emissive=new THREE.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=1.6;
-  m.onBeforeCompile=function(sh){sh.uniforms.uNuit=MDV_U.uNuit;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNuit;')
-    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=uNuit;')};
+  m.onBeforeCompile=function(sh){sh.uniforms.uNuit=MDV_U.uNuit;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aFeu;\nvarying float vFeu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFeu=aFeu;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNuit;\nvarying float vFeu;')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=uNuit*vFeu;')};
   m.customProgramCacheKey=function(){return 'mdvh-feux'};
 }
 /* La matière lointaine (partagée par tous les modèles) : la teinte de l'exemplaire ne colore que la carrosserie. */
@@ -138,7 +147,7 @@ function mdvhGarer(S,x,y,z,ry,rnd,cat){
   var ids=mdvhIds(cat||(rnd()<.14?'moto':'auto')).filter(function(k){return k!=='police'&&k!=='supercar'||rnd()<.25});if(!ids.length)return false;
   var id=ids[Math.floor(rnd()*ids.length)], V=MDVH[id], col=mdvhObstacle(V,x,z,ry);
   var ci=Math.floor(rnd()*MDR_PEINTURES.length);
-  S.garees=S.garees||[];S.garees.push({id:id,x:x,y:y,z:z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:col});
+  S.garees=S.garees||[];S.garees.push({id:id,x:x,y:y,z:z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:col,rl:mdvhBequille(V)});
   S.cols.push(col);return true;
 }
 
@@ -146,16 +155,22 @@ function mdvhObstacle(V,x,z,ry){
   if(V.cat==='moto')return {x:x,z:z,r:V.L*.42,h:V.h,auto:true};
   var hx=V.l*.5+.05, hz=V.L*.5+.05;return {x:x,z:z,r:Math.hypot(hx,hz),h:V.h,auto:true,bx:true,hx:hx,hz:hz,c:Math.cos(ry),s:Math.sin(ry)};
 }
-function mdvhTeinte(id,ci){return id==='taxi'||id==='police'?null:mdvhCouleur(ci)}
+// La teinte d'un exemplaire : seulement s'il a une carrosserie à peindre (la citadine, le taxi et la police gardent la leur —
+// sinon sa version lointaine, elle, se teintait : la citadine changeait de couleur à 38 m).
+function mdvhTeinte(id,ci){var V=MDVH&&MDVH[id];return !V||!V.peint?null:mdvhCouleur(ci)}
+// Une moto garée penche sur sa béquille latérale, à gauche (le flanc gauche, +x, descend) ; une voiture reste droite.
+function mdvhBequille(V){return V&&V.cat==='moto'?-.13:0}
+// La demi-largeur de la caisse (sans les rétroviseurs) : ce qui doit passer à côté d'un autre véhicule.
+function mdvhDemiL(V){return !V?.9:V.cat==='moto'?.32:Math.min(V.l*.5,V.voie*.5+.2)}
 /* ── Chaque image : garés (à moins de 170 m), la circulation, le tien, ceux des autres. ── */
 function mdvhFrame(S,dt){
   var A=S.autos;if(!A)return;
   var cp=S.cam.position;A.debut();
   var loin=function(x,z){var dx=x-cp.x, dz=z-cp.z;return dx*dx+dz*dz>MDVH_PRES*MDVH_PRES};
-  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;A.ajouter(g.id,g.x,g.y,g.z,g.ry,0,0,g.c,0,0,loin(g.x,g.z))});
-  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;A.ajouter(c.vh,c.x,c.y,c.z,c.ry,0,0,c.c,c.rot,0,loin(c.x,c.z))});
-  var V=S.vh&&S.vh.moi;if(V)A.ajouter(V.id,V.x,V.y,V.z,V.ry,V.tg,V.rl,V.c,V.rot,V.dir);
-  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(o.vh&&o.obj.visible)A.ajouter(o.vh.id,o.x,o.vh.y,o.z,o.r,0,o.vh.rl,o.vh.c,o.vh.rot,0,loin(o.x,o.z))});
+  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;A.ajouter(g.id,g.x,g.y,g.z,g.ry,0,g.rl||0,g.c,0,0,loin(g.x,g.z))});
+  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;A.ajouter(c.vh,c.x,c.y,c.z,c.ry,0,c.rl||0,c.c,c.rot,c.braq||0,loin(c.x,c.z),1)});
+  var V=S.vh&&S.vh.moi;if(V)A.ajouter(V.id,V.x,V.y,V.z,V.ry,V.tg,V.rl,V.c,V.rot,V.dir,false,1);
+  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(o.vh&&o.obj.visible)A.ajouter(o.vh.id,o.x,o.vh.y,o.z,o.r,0,o.vh.rl,o.vh.c,o.vh.rot,0,loin(o.x,o.z),1)});
   A.fin();
 }
 
@@ -171,7 +186,7 @@ function mdvhMonter(S,g){
   // La voiture garée quitte le trottoir (son obstacle aussi) ; elle devient la tienne.
   if(g.col){g.col.r=0;g.col.hx=0;g.col.hz=0;g.col.off=true}
   S.garees=(S.garees||[]).filter(function(x){return x!==g});
-  S.vh.moi={id:g.id,x:g.x,y:g.y,z:g.z,ry:g.ry,v:0,dir:0,rot:0,tg:0,rl:0,ci:g.ci||0,c:g.c,glisse:0,choc:0,t0:S.t};
+  S.vh.moi={id:g.id,x:g.x,y:g.y,z:g.z,ry:g.ry,v:0,dir:0,rot:0,tg:0,rl:g.rl||0,ci:g.ci||0,c:g.c,glisse:0,choc:0,t0:S.t};
   S.geste=null;S.p.v=0;S.camYaw=g.ry+Math.PI;S.camLache=0;S.p.nage=false;S.p.mouille=false;
   mdInvite(S,null);S.proche=null;S.vhProche=null;
   mdvhHud(S,true);
@@ -190,7 +205,8 @@ function mdvhSortir(S,force){
   // Le véhicule reste où tu l'as laissé : il redevient un véhicule garé, avec son obstacle.
   var col=mdvhObstacle(M,V.x,V.z,V.ry);
   S.cols.push(col);mdGrilleAjouter(S,col);
-  S.garees.push({id:V.id,x:V.x,y:V.y,z:V.z,ry:V.ry,ci:V.ci,c:V.c,col:col});
+  // (laissé par toi, peut-être en travers de la chaussée : la circulation s'arrête derrière, puis le double)
+  S.garees.push({id:V.id,x:V.x,y:V.y,z:V.z,ry:V.ry,ci:V.ci,c:V.c,col:col,rl:mdvhBequille(M),laisse:true});
   S.vh.moi=null;S.moi.userData.guidon=null;P.x=pose.x;P.z=pose.z;P.y=pose.y;P.vy=0;P.sol=true;P.v=0;P.ry=V.ry;
   S.moi.rotation.set(0,P.ry,0);S.camDist=Math.min(S.camDist,9);
   mdvhHud(S,false);
@@ -314,6 +330,51 @@ function mdVehiculeAppeler(id){
   (S.garees=S.garees||[]).push(g);mdvhMonter(S,g);
 }
 
+/* ── Les conducteurs de la circulation (PNJ, choix de l'utilisateur) : des passants au volant et en selle. Une poignée de
+   personnages (10, 6 au doigt), aux tenues, coiffures, corps et teints variés, prend place dans les véhicules qui roulent
+   le plus près — d'abord les motos, jusqu'à 120 m (une moto ne roule pas sans pilote), puis les voitures, jusqu'à 36 m
+   (au-delà, la voiture est dans sa version allégée, aux vitres sombres). Libéré, un PNJ disparaît ; repris, il s'assoit
+   dans un autre véhicule. Animés à plein régime de près, plus rarement au loin, pas du tout hors de l'écran. ── */
+var MD_PNJ_TENUES=[{t:'paysan',v:1},{t:'rodeur',v:1},{t:'paysan',v:2},{t:'rodeur',v:3},{t:'rodeur',v:1,fx:{h:.61,s:.85,v:.78}},
+  {t:'rodeur',v:3,fx:{h:.975,s:.85,v:.62}},{t:'paysan',v:2,fx:{gris:1,s:.12,v:.72}},{t:'rodeur',v:1,fx:{h:.08,s:.7,v:.72}}];
+function mdPnjInit(S){
+  var r=mdAlea(4242), n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?6:10, cc=Object.keys(MD_CHEV).map(function(k){return MD_CHEV[k]});
+  S.pnj=[];
+  for(var i=0;i<n;i++){
+    var te=MD_PNJ_TENUES[i%MD_PNJ_TENUES.length], fem=r()<.42;
+    var sk={id:'pnj',nom:'',look:MD_SKINS[0].look,p:{t:te.t,v:te.v,fx:te.fx||null,ch:{h:r()<.5?'raie':'rase',f:['chignons','longs','rases'][Math.floor(r()*3)]},barbe:!fem&&r()<.4,cc:cc[Math.floor(r()*cc.length)]}};
+    var o=mdPerso(sk,{corps:fem?'f':'h',teint:Math.floor(r()*4)});o.visible=false;o.name='md-pnj';S.scene.add(o);
+    S.pnj.push({obj:o,c:null,acc:0});
+  }
+  S.pnjT=0;
+}
+var MDPNJ_T=null;
+function mdPnjFrame(S,dt){
+  var L=S.pnj;if(!L||!S.trafic||!S.trafic.vh)return;
+  var T=THREE, cp=S.cam.position;
+  // Qui conduit quoi (refait trois fois par seconde) : les motos d'abord, puis les voitures, du plus près au plus loin.
+  S.pnjT-=dt;
+  if(S.pnjT<=0){S.pnjT=.3;
+    var vx=[];S.trafic.vh.forEach(function(c){var M=c.vh&&MDVH[c.vh];if(!M||c.loin)return;var d=Math.hypot(c.x-cp.x,c.z-cp.z), moto=M.cat==='moto';if(d<(moto?120:36))vx.push({c:c,p:(moto?0:500)+d})});
+    vx.sort(function(a,b){return a.p-b.p});var voulus=vx.slice(0,L.length).map(function(v){return v.c});
+    var pris=[];L.forEach(function(o){if(o.c&&voulus.indexOf(o.c)>=0)pris.push(o.c);else{o.c=null;o.obj.visible=false;o.obj.userData.guidon=null}});
+    voulus.forEach(function(c){if(pris.indexOf(c)>=0)return;for(var i=0;i<L.length;i++)if(!L[i].c){L[i].c=c;L[i].acc=1;pris.push(c);break}});
+  }
+  var st=MDPNJ_T||(MDPNJ_T={m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(0,0,0,'YXZ'),v:new T.Vector3(),u:new T.Vector3(1,1,1),fr:new T.Frustum(),pm:new T.Matrix4(),sp:new T.Sphere(new T.Vector3(),1.4)});
+  S.cam.updateMatrixWorld();st.pm.multiplyMatrices(S.cam.projectionMatrix,S.cam.matrixWorldInverse);st.fr.setFromProjectionMatrix(st.pm);
+  L.forEach(function(o){
+    var c=o.c;if(!c)return;var M=MDVH[c.vh];
+    // Assis à la place du conducteur, comme le véhicule (son cap, la moto penchée), les mains aux poignées.
+    st.e.set(0,c.ry,c.rl||0,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(c.x,c.y,c.z),st.q,st.u);
+    st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);
+    o.obj.position.copy(st.v);o.obj.quaternion.copy(st.q);o.obj.visible=true;
+    mdvhPoignees(o.obj,M,st.m,c.braq||0);
+    var d=Math.hypot(c.x-cp.x,c.z-cp.z), pas=d<25?0:d<60?1/15:1/6;o.acc+=dt;
+    st.sp.center.copy(st.v);
+    if(o.acc>=pas&&st.fr.intersectsSphere(st.sp)){o.obj.updateMatrixWorld(true);mdAnimer(o.obj,Math.min(o.acc,.2),0,false,mdvhGeste(c.vh),S.t);o.acc=0}
+  });
+}
+
 /* ── Le réseau : ton véhicule dans le champ g, celui des autres reconnu et dessiné (leur personnage au volant). ── */
 function mdvhCode(S){var V=S.vh&&S.vh.moi;if(!V)return '';return 'v:'+V.id+'.'+(V.ci||0)+'.'+Math.round(V.v)}
 function mdvhLire(g){var m=/^v:([a-z_0-9]+)\.(\d+)\.(-?\d+)$/.exec(String(g||''));if(!m||!MDVH||!MDVH[m[1]])return null;return {id:m[1],ci:+m[2],v:+m[3]}}
@@ -337,6 +398,9 @@ function mdvhPoignees(obj,M,m,braq){
   if(M.cat!=='moto'||!M.poignees){obj.userData.guidon=null;return}
   var T=THREE, G=obj.userData.guidon||(obj.userData.guidon={g:new T.Vector3(),d:new T.Vector3(),pen:.3}), q=M.poignees, p=M.pivot, b=p?(braq||0):0, c=Math.cos(b), s=Math.sin(b);
   [[G.g,q[0]],[G.d,-q[0]]].forEach(function(e){var rx=e[1]-(p?p[0]:0), rz=q[2]-(p?p[2]:0);e[0].set((p?p[0]:0)+rx*c+rz*s,q[1],(p?p[2]:0)-rx*s+rz*c).applyMatrix4(m)});
+  // Les pieds sur les repose-pieds (fixés au cadre : ils ne tournent pas avec le guidon).
+  var pi=(MDVH_CAT[M.id]||{}).pieds;
+  if(pi){if(!G.pg){G.pg=new T.Vector3();G.pd=new T.Vector3()}G.pg.set(pi[0],pi[1],pi[2]).applyMatrix4(m);G.pd.set(-pi[0],pi[1],pi[2]).applyMatrix4(m)}else G.pg=G.pd=null;
   G.pen=M.penche;
 }
 function mdvhGeste(id){return MDVH&&MDVH[id]&&MDVH[id].cat==='moto'?'moto':'conduite'}

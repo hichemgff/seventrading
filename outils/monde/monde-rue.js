@@ -253,7 +253,7 @@ var MDR_PEINTURES=[0xF2F2F0,0xEDEDED,0x1A1B1E,0x111214,0x9EA3A8,0xB8BCC0,0x5E636
 var MDR_COUL=null;
 function mdrPeinture(rnd){if(!MDR_COUL)MDR_COUL=MDR_PEINTURES.map(function(h){return new THREE.Color(h).convertSRGBToLinear()});return MDR_COUL[Math.floor(rnd()*MDR_COUL.length)]}
 /* Ce qui borde une rue droite (de a à b, demi-chaussée h) : lampadaires, arbres d'alignement, voitures garées.
-   cote(+1 = à gauche du sens a → b) dit s'il y a un trottoir ; o = {arbres, garer, lampe}. */
+   cote(+1 = à droite du sens a → b) dit s'il y a un trottoir ; o = {arbres, garer, lampe}. */
 function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
   var T=THREE, dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz), ux=dx/L, uz=dz/L, lx=-uz, lz=ux, ry=Math.atan2(ux,uz), m4=new T.Matrix4();
   [-1,1].forEach(function(sg){
@@ -268,7 +268,8 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
         mdArbreVille(S,x2,yT,z2,rnd,o.essence);
         I.poser(g,'#c_noir',mdvMatM(x2,yT+.005,z2,ry,1.2,.012,1.2,m4))}}
     if(o.garer){for(var s3=5.5;s3<L-5;s3+=5.7){if(rnd()>.62)continue;
-      var x3=a.x+ux*s3+lx*sg*(h-1.02), z3=a.z+uz*s3+lz*sg*(h-1.02), ry3=ry+(sg>0?Math.PI:0)+(rnd()-.5)*.04;
+      // (garées dans le sens de la marche : on roule à droite, le trottoir est à leur droite)
+      var x3=a.x+ux*s3+lx*sg*(h-1.02), z3=a.z+uz*s3+lz*sg*(h-1.02), ry3=ry+(sg>0?0:Math.PI)+(rnd()-.5)*.04;
       // Les vrais véhicules (on les conduit) ; sinon ceux du kit.
       if(typeof mdvhGarer==='function'&&mdvhGarer(S,x3,yC,z3,ry3,rnd))continue;
       var mod=MDR_AUTOS[Math.floor(rnd()*MDR_AUTOS.length)];
@@ -386,6 +387,9 @@ function MdTrafic(S){
   else mods.forEach(function(m){var e=mdnInstances(S,m,40,true);if(e){e.carr=new Float32Array(40*3);e.cattr=new T.InstancedBufferAttribute(e.carr,3);e.cattr.setUsage(T.DynamicDrawUsage);
     e.meshes.forEach(function(ms){if(ms.material===mdVilleMats(S.env).carrosserie)ms.instanceColor=e.cattr});self.ty[m]=e}});
   var peindre=function(m){if(!self.vh)return mdrPeinture(rnd);var ci=Math.floor(rnd()*MDR_PEINTURES.length);return mdvhTeinte(m,ci)};
+  // Avec les vrais véhicules, une moto sur huit (comme en ville) ; sinon un modèle au hasard.
+  var motos=self.vh?mods.filter(function(k){return MDVH[k].cat==='moto'}):[], autos=self.vh?mods.filter(function(k){return MDVH[k].cat!=='moto'}):mods;
+  var choisir=function(){return motos.length&&rnd()<.125?motos[Math.floor(rnd()*motos.length)]:autos[Math.floor(rnd()*autos.length)]};
   // Les rues de chaque île : un graphe (nœuds = carrefours).
   this.graphes=[];
   S.W.iles.forEach(function(il){
@@ -397,13 +401,13 @@ function MdTrafic(S){
     self.graphes.push(G);
     var n=Math.min(14,Math.max(6,Math.round(G.ars.length/3)));
     for(var i=0;i<n;i++){var A=G.ars[Math.floor(rnd()*G.ars.length)];
-      var m1=mods[Math.floor(rnd()*mods.length)];self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:7+rnd()*4,m:m1,vh:self.vh?m1:null,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
+      var m1=choisir();self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:7+rnd()*4,m:m1,vh:self.vh?m1:null,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
   });
   // Les boulevards de la cité : on y tourne en rond, dans un sens par chaussée.
   var U=S.W.hub.urb, E=MD_ETOILE;
   [[E.b2,1],[E.b2,-1],[E.quai,1],[E.quai,-1]].forEach(function(q){
-    var rc=(q[0][0]+q[0][1])/2+q[1]*1.05;
-    for(var i=0;i<5;i++){var m2=mods[Math.floor(rnd()*mods.length)];self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:8+rnd()*3,m:m2,vh:self.vh?m2:null,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
+    var rc=(q[0][0]+q[0][1])/2-q[1]*1.05;
+    for(var i=0;i<5;i++){var m2=choisir();self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:8+rnd()*3,m:m2,vh:self.vh?m2:null,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
   });
   this.t=0;
 }
@@ -411,18 +415,56 @@ MdTrafic.prototype.maj=function(dt,cam,P){
   var T=THREE, self=this, m=MDT_M||(MDT_M=new T.Matrix4()), q=MDT_Q||(MDT_Q=new T.Quaternion()), v3=MDT_V||(MDT_V=new T.Vector3()), un=MDT_U||(MDT_U=new T.Vector3(1,1,1)), Y=MDT_Y||(MDT_Y=new T.Vector3(0,1,0)), mm=MDT_MM||(MDT_MM=new T.Matrix4());
   if(mdCalme())dt=0;
   for(var k in this.ty)this.ty[k].n=0;
+  // Ce qui barre la route hors de la circulation : ton véhicule, et ceux que tu as laissés (peut-être en travers).
+  var S=this.S, obs=[], VH=typeof MDVH!=='undefined'&&MDVH?MDVH:null;
+  if(VH){var mv=S.vh&&S.vh.moi;if(mv&&VH[mv.id])obs.push({x:mv.x,z:mv.z,y:mv.y,l:mdvhDemiL(VH[mv.id]),L:VH[mv.id].L,fixe:Math.abs(mv.v)<.5});
+    (S.garees||[]).forEach(function(g){if(g.laisse&&VH[g.id])obs.push({x:g.x,z:g.z,y:g.y,l:mdvhDemiL(VH[g.id]),L:VH[g.id].L,fixe:true})})}
   this.v.forEach(function(c){
     // Freiner : un piéton devant (à moins de 7 m dans l'axe), une voiture devant.
-    var hx=Math.sin(c.ry), hz=Math.cos(c.ry), cible=c.vmax;
+    var hx=Math.sin(c.ry), hz=Math.cos(c.ry), cible=c.vmax, fant=(c.fant||0)>0;if(fant)c.fant-=dt;
     if(P){var dx=P.x-c.x, dz=P.z-c.z, av=dx*hx+dz*hz, la=Math.abs(-dx*hz+dz*hx);if(av>0&&av<8&&la<1.6&&Math.abs(P.y-c.y)<2)cible=0}
-    for(var i=0;i<self.v.length;i++){var o=self.v[i];if(o===c)continue;var ex=o.x-c.x, ez=o.z-c.z;if(ex*ex+ez*ez>100)continue;var a2=ex*hx+ez*hz, l2=Math.abs(-ex*hz+ez*hx);if(a2>0&&a2<7.5&&l2<1.4)cible=Math.min(cible,Math.max(0,(a2-5.5)*2))}
+    var Mc=VH&&c.vh?VH[c.vh]:null, lc=mdvhDemiL(Mc), Lc=Mc?Mc.L:4.4, bl=null;
+    if(!fant)for(var i=0;i<self.v.length;i++){var o=self.v[i];if(o===c)continue;
+      // Une voiture d'en face double un véhicule arrêté dans sa voie : on lui laisse la place (on s'arrête avant lui).
+      if(o.dep&&o.decC>.3){var X=o.dep.o, xx=X.x-c.x, xz=X.z-c.z, aX=xx*hx+xz*hz, lX=-xx*hz+xz*hx;
+        if(aX>0&&aX<70&&lX<-.5&&lX>-4.4){var Lo=VH&&o.vh&&VH[o.vh]?VH[o.vh].L:4.4;cible=Math.min(cible,Math.max(0,(aX-(X.L*.5+Lo+Lc*.5+5.5))*2))}}
+      var ex=o.x-c.x, ez=o.z-c.z;if(ex*ex+ez*ez>100)continue;var a2=ex*hx+ez*hz, l2=Math.abs(-ex*hz+ez*hx);if(a2>0&&a2<7.5&&l2<1.4)cible=Math.min(cible,Math.max(0,(a2-5.5)*2))}
+    // Ton véhicule, un véhicule laissé sur la chaussée : on s'arrête 3 m derrière (assez large pour ne pas le traverser) ;
+    // immobile, on le double par la gauche dès que la voie d'en face est libre (sinon on attend, comme en ville) : on se
+    // décale en avançant au pas, on ne le dépasse qu'avec 15 cm de marge, on le croise à 35 cm.
+    if(!fant)for(var j=0;j<obs.length;j++){var ob=obs[j], fx=ob.x-c.x, fz=ob.z-c.z;if(fx*fx+fz*fz>484||Math.abs(ob.y-c.y)>2)continue;
+      var a3=fx*hx+fz*hz, lat=-fx*hz+fz*hx, dep=!!(c.dep&&c.dep.o===ob), need=lc+ob.l+(dep?.15:-.05), demi=(Lc+ob.L)*.5;
+      if(Math.abs(lat)<need&&a3>-demi&&a3<demi+10){var gap=a3-demi;cible=Math.min(cible,dep?Math.max(0,(gap-.4)*1.4):Math.max(0,(gap-3)*2));
+        if(ob.fixe&&(!bl||a3<bl.a))bl={o:ob,a:a3,lat:lat,need:lc+ob.l+.15,demi:demi,gap:gap}}}
+    if(c.dep){var od=c.dep.o, gx=od.x-c.x, gz=od.z-c.z;cible=Math.min(cible,5.5);
+      if(gx*hx+gz*hz<-c.dep.demi-2.5||gx*gx+gz*gz>900)c.dep=null;
+      // (coincé pendant qu'il double : il finit de passer)
+      else if(c.vit<.15){c.att=(c.att||0)+dt;if(c.att>6){c.fant=2.5;c.att=0}}else c.att=0}
+    else if(bl&&bl.gap<5&&c.vit<1.5){c.att=(c.att||0)+dt;
+      if(c.att>1&&!c.vir){var reste=c.anneau?1e9:(c.sens>0?c.A.L-c.s:c.s), libre=reste>bl.a+bl.demi+3;
+        for(var i2=0;libre&&i2<self.v.length;i2++){var o2=self.v[i2];if(o2===c)continue;var qx=o2.x-c.x, qz=o2.z-c.z, b2=qx*hx+qz*hz, l3=-qx*hz+qz*hx;if(b2>-5&&b2<42&&l3<-.5&&l3>-4.4)libre=false}
+        if(libre){c.dep={o:bl.o,dec:Math.min(3.4,bl.need+.2-bl.lat),demi:bl.demi};c.att=0}}
+      // Coincé longtemps loin de tout regard (dans un carrefour, une file) : il passe.
+      if(c.att>8&&Math.hypot(c.x-cam.x,c.z-cam.z)>150){c.fant=4;c.att=0}}
+    else c.att=0;
     c.vit+=(cible-c.vit)*Math.min(1,dt*(cible<c.vit?4:1.2));
     var d=c.vit*dt;
     if(c.anneau){c.a+=c.sens*d/c.r;c.x=Math.cos(c.a)*c.r;c.z=Math.sin(c.a)*c.r;c.ry=Math.atan2(-Math.sin(c.a)*c.sens,Math.cos(c.a)*c.sens)}
     else self.rouler(c,d);
+    // Le décalage pour doubler (vers la gauche, en douceur) ; jamais dans un carrefour.
+    var dc=c.dep&&!c.vir?c.dep.dec:0;c.decC=c.decC||0;var d0=c.decC;
+    if(c.decC!==dc){var pd=Math.min(1.8,.25+.55*c.vit)*dt;c.decC+=Math.max(-pd,Math.min(pd,dc-c.decC));if(Math.abs(c.decC)<1e-3&&!dc)c.decC=0}
+    if(c.decC&&!c.vir){c.x+=Math.cos(c.ry)*c.decC;c.z-=Math.sin(c.ry)*c.decC}
+    // (la caisse se tourne vers où elle va pendant qu'elle se décale)
+    if(c.decC!==d0&&dt>0&&!c.vir)c.ry+=Math.atan2((c.decC-d0)/dt,Math.max(c.vit,1.5));
     // Dessiner seulement les voitures proches (moins de 260 m).
     c.loin=Math.hypot(c.x-cam.x,c.z-cam.z)>260;
-    if(c.vh){var Vm=MDVH[c.vh];c.rot=(c.rot+d/(Vm?Vm.r:.33))%(Math.PI*2);return}
+    if(c.vh){var Vm=MDVH[c.vh];c.rot=(c.rot+d/(Vm?Vm.r:.33))%(Math.PI*2);
+      // Le virage : les roues avant braquent (la bicyclette : tan = lacet × empattement ÷ vitesse), une moto se penche.
+      if(Vm&&dt>0){var dry=c.ry0==null?0:((c.ry-c.ry0+Math.PI*3)%(Math.PI*2))-Math.PI, w=dry/dt, vv=Math.max(c.vit,.6);c.ry0=c.ry;
+        var br=Math.max(-.55,Math.min(.55,Math.atan(w*Vm.emp/vv)));c.braq=(c.braq||0)+(br-(c.braq||0))*Math.min(1,dt*6);
+        if(Vm.cat==='moto'){var pen=Math.max(-.5,Math.min(.5,Math.atan(c.vit*w/9.81)));c.rl=(c.rl||0)+(-pen-(c.rl||0))*Math.min(1,dt*4)}}
+      return}
     if(c.loin)return;
     var e=self.ty[c.m];if(!e||e.n>=40)return;
     m.compose(v3.set(c.x,c.y+.01,c.z),q.setFromAxisAngle(Y,c.ry),un);mm.multiplyMatrices(m,e.pm);e.arr.set(mm.elements,e.n*16);e.carr.set([c.c.r,c.c.g,c.c.b],e.n*3);e.n++;
@@ -443,13 +485,15 @@ MdTrafic.prototype.rouler=function(c,d){
   var fin=c.sens>0?c.s>=A.L-h:c.s<=h;
   var ux=A.ux*c.sens, uz=A.uz*c.sens, lx=-uz, lz=ux;
   var s=Math.max(h,Math.min(A.L-h,c.s));
-  c.x=A.a.x+A.ux*s-lx*voie;c.z=A.a.z+A.uz*s-lz*voie;c.ry=Math.atan2(ux,uz);c.y=A.y;
+  c.x=A.a.x+A.ux*s+lx*voie;c.z=A.a.z+A.uz*s+lz*voie;c.ry=Math.atan2(ux,uz);c.y=A.y;
   if(!fin)return;
   // Le carrefour : une autre rue au hasard (pas celle d'où l'on vient, sauf impasse).
   var k=c.sens>0?A.k1:A.k0, nd=c.sens>0?A.b:A.a, L=c.G.nds[k]||[], ch=L.filter(function(x){return x!==A});
   var A2=ch.length?ch[Math.floor(Math.random()*ch.length)]:A, sens2=A2.k0===k?1:-1;if(A2===A)sens2=-c.sens;
   var u2x=A2.ux*sens2, u2z=A2.uz*sens2, l2x=-u2z, l2z=u2x, s2=sens2>0?h:A2.L-h;
-  var p1={x:A2.a.x+A2.ux*s2-l2x*voie,z:A2.a.z+A2.uz*s2-l2z*voie}, p0={x:c.x,z:c.z};
+  var p1={x:A2.a.x+A2.ux*s2+l2x*voie,z:A2.a.z+A2.uz*s2+l2z*voie}, p0={x:c.x,z:c.z};
+  // (encore décalée pour doubler : le virage part d'où elle est et la ramène dans la voie de la rue suivante)
+  if(c.decC){p0.x+=Math.cos(c.ry)*c.decC;p0.z-=Math.sin(c.ry)*c.decC;c.decC=0}c.dep=null;
   // Le point de contrôle : là où les deux voies se croisent (au centre pour un tout droit).
   var den=ux*u2z-uz*u2x, pc;
   if(Math.abs(den)<.2)pc={x:(p0.x+p1.x)/2,z:(p0.z+p1.z)/2};

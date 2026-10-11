@@ -45,6 +45,115 @@ if(SC==='auto'||SC==='tout'){
   await vue('volant',()=>{mdMode('marche');const ids=mdvhIds('auto');mvRouler(ids.indexOf('sportive')>=0?'sportive':ids[0],3)},2500);
   await vue('moto',()=>{mdvhSortir(MD,true);const ids=mdvhIds('moto');if(ids.length)mvRouler(ids[0],3)},2500);
 }
+if(SC==='galerie'){
+  // Contrôle des véhicules : les 15 modèles alignés sur une avenue d'île (deux rangées), vus de près, de côté, de loin (version
+  // allégée), puis la circulation, puis la nuit. Rendu image par image (la caméra est posée à la main, sans attendre la boucle).
+  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  await p.evaluate(()=>{window.mvCam=mdCamSuivre;window.mdCamSuivre=function(){};
+    const il=MD.W.iles[1], q=mdArrivee(MD,il), hx=Math.sin(q.ry), hz=Math.cos(q.ry), lx=hz, lz=-hx;
+    mdMode('marche');mdTeleporter(MD,q.x,q.z,q.ry);
+    window.mvG={x0:q.x+hx*18,z0:q.z+hz*18,hx,hz,lx,lz,ry:q.ry,y:mdSolMarche(MD.W,q.x+hx*18,q.z+hz*18).y};
+    // La circulation part ailleurs le temps de la galerie ; les véhicules garés d'à côté aussi.
+    window.mvTrafic=MD.trafic.v.slice();MD.trafic.v.length=0;
+    const G=mvG, ids=mdvhIds();window.mvGarees=MD.garees;MD.garees=[];
+    ids.forEach((id,k)=>{const rang=k%2, i=Math.floor(k/2), x=G.x0+G.hx*i*7.5+G.lx*(rang?-2.4:2.4), z=G.z0+G.hz*i*7.5+G.lz*(rang?-2.4:2.4);
+      MD.garees.push({id,x,y:mdSolMarche(MD.W,x,z).y,z,ry:G.ry+(rang?Math.PI:0)+.0,ci:k%MDR_PEINTURES.length,c:mdvhTeinte(id,k%MDR_PEINTURES.length),col:null})});
+    window.mvVue=(px,py,pz,tx,ty,tz,fov)=>{const P=MD.p;P.x=px-(tx-px)*.15;P.z=pz-(tz-pz)*.15;P.y=mdSolMarche(MD.W,P.x,P.z).y;
+      MD.cam.fov=fov||50;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);
+      const ref={x:px,y:py,z:pz};MD.inst.maj(ref,0,true);MD.foret.maj(ref,0,true);MD.moi.visible=false;
+      mdFrame(MD,1/60);MD.moi.visible=false;MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);mdvhFrame(MD,0);MD.renderer.render(MD.scene,MD.cam);
+      return MD.renderer.domElement.toDataURL('image/png')};
+    window.mvPt=(i,lat,h)=>{const G=mvG;return [G.x0+G.hx*i+G.lx*lat,G.y+h,G.z0+G.hz*i+G.lz*lat]};
+  });
+  const v=(nom,a,b,fov)=>grab(nom,`(()=>{const A=mvPt(${a}),B=mvPt(${b});return mvVue(A[0],A[1],A[2],B[0],B[1],B[2],${fov||50})})()`);
+  // L'enfilade, depuis l'avant ; chaque rangée de côté (de près) ; de haut ; de loin (versions allégées).
+  await v('g-enfilade','-9,5,1.7','30,0,.6');
+  await v('g-cote-a','5,9,1.5','5,2.4,.7',55);
+  await v('g-cote-b','20,9,1.5','20,2.4,.7',55);
+  await v('g-cote-c','35,9,1.5','35,2.4,.7',55);
+  await v('g-cote-d','12,-9,1.5','12,-2.4,.7',55);
+  await v('g-cote-e','30,-9,1.5','30,-2.4,.7',55);
+  await v('g-haut','10,14,11','26,0,0',50);
+  await v('g-loin','-48,12,4','26,0,.6',32);
+  // Le côté, de près, à hauteur d'homme, rangée par rangée, véhicule par véhicule (les huit premiers).
+  for(let i=0;i<8;i++)await v('g-pres-'+i,`${i*7.5-4},5.5,1.6`,`${i*7.5},2.4,.8`,50);
+  // La circulation : revenue, dix secondes de route, puis un carrefour de l'île.
+  await grab('g-trafic',`(()=>{MD.garees=mvGarees;MD.trafic.v.push(...mvTrafic);for(let i=0;i<300;i++)MD.trafic.maj(1/30,MD.cam.position,null);
+    const c=MD.trafic.v.filter(c=>!c.anneau&&c.vh).sort((a,b)=>Math.hypot(a.x-mvG.x0,a.z-mvG.z0)-Math.hypot(b.x-mvG.x0,b.z-mvG.z0))[0];if(!c)return '';
+    return mvVue(c.x+Math.sin(c.ry+1.2)*9,c.y+2.2,c.z+Math.cos(c.ry+1.2)*9,c.x,c.y+.8,c.z,50)})()`);
+  await grab('g-trafic-moto',`(()=>{const c=MD.trafic.v.find(c=>c.vh&&MDVH[c.vh].cat==='moto'&&!c.anneau);if(!c)return '';return mvVue(c.x+Math.sin(c.ry+1.4)*6,c.y+1.8,c.z+Math.cos(c.ry+1.4)*6,c.x,c.y+.7,c.z,50)})()`);
+  // La nuit : la même enfilade.
+  await grab('g-nuit',`(()=>{MD.ciel2.prefs={heure:'paris',meteo:'clair'};window.mdcDate=()=>new Date('2026-10-10T21:30:00Z');mdcCible(MD);mdcCalculer(MD,0,true);for(let i=0;i<10;i++)mdCielMaj(MD,1/30,MD.cam.position);
+    MD.trafic.v.length=0;MD.garees=[];const ids=mdvhIds(), G=mvG;ids.forEach((id,k)=>{const rang=k%2, i=Math.floor(k/2), x=G.x0+G.hx*i*7.5+G.lx*(rang?-2.4:2.4), z=G.z0+G.hz*i*7.5+G.lz*(rang?-2.4:2.4);MD.garees.push({id,x,y:mdSolMarche(MD.W,x,z).y,z,ry:G.ry+(rang?Math.PI:0),ci:k%MDR_PEINTURES.length,c:mdvhTeinte(id,k%MDR_PEINTURES.length),col:null})});
+    const A=mvPt(-9,5,1.7),B=mvPt(30,0,.6);return mvVue(A[0],A[1],A[2],B[0],B[1],B[2],50)})()`);
+}
+if(SC==='pnj'){
+  // Les conducteurs de la circulation (PNJ), la moto garée sur sa béquille, la circulation à droite qui double un véhicule
+  // laissé sur la chaussée ; puis les feux la nuit. Caméra posée à la main (la boucle du jeu ne la bouge pas).
+  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');if(/^[[{]/.test(url))return console.log(nom,url);fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  await p.evaluate(()=>{window.mdCamSuivre=function(){};
+    window.mvVue=(px,py,pz,tx,ty,tz,fov)=>{const P=MD.p;P.x=px-(tx-px)*.15;P.z=pz-(tz-pz)*.15;P.y=mdSolMarche(MD.W,P.x,P.z).y;
+      MD.cam.fov=fov||50;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);
+      const ref={x:px,y:py,z:pz};MD.inst.maj(ref,0,true);MD.foret.maj(ref,0,true);MD.moi.visible=false;
+      mdFrame(MD,1/60);MD.moi.visible=false;MD.cam.position.set(px,py,pz);MD.cam.lookAt(tx,ty,tz);mdvhFrame(MD,0);mdPnjFrame(MD,0);MD.renderer.render(MD.scene,MD.cam);
+      return MD.renderer.domElement.toDataURL('image/png')};
+    // Faire avancer la circulation et ses conducteurs sans dessiner (la caméra suit le véhicule c, s'il est donné).
+    window.mvSim=(n,c,d)=>{for(let i=0;i<n;i++){MD.t+=1/30;if(c)MD.cam.position.set(c.x+Math.cos(c.ry)*(d||7),c.y+1.7,c.z-Math.sin(c.ry)*(d||7));MD.trafic.maj(1/30,MD.cam.position,null);mdPnjFrame(MD,1/30)}};
+    window.mvPres=(cat,x,z)=>{const cs=MD.trafic.v.filter(c=>c.vh&&(MDVH[c.vh].cat==='moto')===(cat==='moto')&&!c.anneau&&!c.vir);cs.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));return cs[0]};
+    const il=MD.W.iles[1], q=mdArrivee(MD,il);mdMode('marche');mdTeleporter(MD,q.x,q.z,q.ry);window.mvQ=q;
+  });
+  // Une voiture de la circulation, de trois quarts avant gauche (le conducteur est à gauche) ; puis une moto, de côté.
+  await grab('pnj-auto',`(()=>{const c=mvPres('auto',mvQ.x,mvQ.z);if(!c)return '';mvSim(24,c);const a=c.ry+.75;
+    return mvVue(c.x+Math.sin(a)*6.2,c.y+1.65,c.z+Math.cos(a)*6.2,c.x,c.y+.95,c.z,48)})()`);
+  await grab('pnj-auto2',`(()=>{const c=mvPres('auto',mvQ.x+40,mvQ.z+40);if(!c)return '';mvSim(24,c);const a=c.ry+1.45;
+    return mvVue(c.x+Math.sin(a)*5.4,c.y+1.5,c.z+Math.cos(a)*5.4,c.x,c.y+1,c.z,45)})()`);
+  await grab('pnj-moto',`(()=>{const c=mvPres('moto',mvQ.x,mvQ.z);if(!c)return '';mvSim(30,c,6);const a=c.ry+1.35;
+    return mvVue(c.x+Math.sin(a)*5,c.y+1.5,c.z+Math.cos(a)*5,c.x,c.y+.85,c.z,45)})()`);
+  await grab('pnj-moto2',`(()=>{const c=mvPres('moto',mvQ.x,mvQ.z);if(!c)return '';mvSim(45,c,6);const a=c.ry+2.5;
+    return mvVue(c.x+Math.sin(a)*5.5,c.y+1.7,c.z+Math.cos(a)*5.5,c.x,c.y+.85,c.z,45)})()`);
+  // La moto garée la plus proche, côté béquille (son flanc gauche), de trois quarts arrière.
+  await grab('bequille',`(()=>{let b=null,dm=1e9;(MD.garees||[]).forEach(g=>{if(MDVH[g.id].cat!=='moto')return;const d=Math.hypot(g.x-mvQ.x,g.z-mvQ.z);if(d<dm){dm=d;b=g}});if(!b)return '';
+    const a=b.ry+2.3;return mvVue(b.x+Math.sin(a)*4,b.y+1.4,b.z+Math.cos(a)*4,b.x,b.y+.55,b.z,45)})()`);
+  // Un véhicule laissé au milieu de la voie de droite, devant une voiture de la circulation : elle s'arrête, puis double.
+  await grab('depasse-log',`(()=>{
+    // (une voiture qui a une longue rue devant elle, la plus proche)
+    const cs=MD.trafic.v.filter(q=>q.vh&&MDVH[q.vh].cat==='auto'&&!q.anneau&&!q.vir&&(q.sens>0?q.A.L-q.s:q.s)>26);cs.sort((a,b)=>Math.hypot(a.x-mvQ.x,a.z-mvQ.z)-Math.hypot(b.x-mvQ.x,b.z-mvQ.z));
+    const c=cs[0];if(!c)return JSON.stringify({rien:'pas de longue rue'});const av=12;
+    const hx=Math.sin(c.ry), hz=Math.cos(c.ry), x=c.x+hx*av, z=c.z+hz*av, M=MDVH.citadine;
+    const g={id:'citadine',x,y:c.y,z,ry:c.ry+.15,ci:3,c:mdvhTeinte('citadine',3),col:mdvhObstacle(M,x,z,c.ry+.15),rl:0,laisse:true};MD.garees.push(g);window.mvG=g;window.mvC=c;
+    const log=[];for(let t=0;t<14*30;t++){mvSim(1);const ex=g.x-c.x, ez=g.z-c.z, a2=ex*Math.sin(c.ry)+ez*Math.cos(c.ry), la=-ex*Math.cos(c.ry)+ez*Math.sin(c.ry);
+      if(t%30===0)log.push([t/30,+a2.toFixed(1),+la.toFixed(2),+c.vit.toFixed(1),+(c.decC||0).toFixed(2),!!c.dep]);
+      // (on s'arrête quand la voiture est à hauteur du véhicule laissé : la capture la montre en train de doubler)
+      if(c.dep&&Math.abs(a2)<1){log.push(['à côté',+a2.toFixed(1),+la.toFixed(2)]);MD.trafic.v.forEach(q=>q.vmax0=q.vmax);break}}
+    // Le plus près : la caisse de la voiture contre celle du véhicule laissé (jamais l'une dans l'autre).
+    return JSON.stringify(log)})()`);
+  await grab('depasse',`(()=>{if(!window.mvG)return '';const g=mvG, c=mvC, a=g.ry+Math.PI*.5;
+    return mvVue(g.x+Math.sin(a)*9-Math.sin(g.ry)*4,g.y+7.5,g.z+Math.cos(a)*9-Math.cos(g.ry)*4,g.x,g.y,g.z,55)})()`);
+  // La nuit : des voitures garées face à la caméra, phares et feux allumés.
+  await grab('nuit-feux',`(()=>{MD.ciel2.prefs={heure:'paris',meteo:'clair'};window.mdcDate=()=>new Date('2026-10-10T21:30:00Z');mdcCible(MD);mdcCalculer(MD,0,true);for(let i=0;i<10;i++)mdCielMaj(MD,1/30,MD.cam.position);
+    if(!window.mvG)return '';const g=mvG, ids=['coupe','berline','suv','taxi','van','supercar'], hx=Math.sin(g.ry), hz=Math.cos(g.ry), lx=hz, lz=-hx;MD.trafic.v.length=0;
+    ids.forEach((id,k)=>{const x=g.x+hx*(8+(k>>1)*7)+lx*(k%2?-2.2:2.2), z=g.z+hz*(8+(k>>1)*7)+lz*(k%2?-2.2:2.2);MD.garees.push({id,x,y:g.y,z,ry:g.ry+Math.PI,ci:k,c:mdvhTeinte(id,k),col:null,rl:0})});
+    return mvVue(g.x+hx*1-lx*.5,g.y+1.6,g.z+hz*1-lz*.5,g.x+hx*20,g.y+.7,g.z+hz*20,50)})()`);
+}
+if(SC==='lod'){
+  // La bascule vers la version lointaine (38 m) : six voitures face à la caméra, à 36 m (vrais modèles) puis à 40 m
+  // (versions lointaines), le même cadrage. MV_LOD="citadine,police,…" choisit les modèles.
+  const grab=async(nom,code)=>{const url=await p.evaluate(code);if(!url)return console.log(nom,'— rien');fs.writeFileSync(OUT+nom+'-'+W+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(nom)};
+  const ids=(process.env.MV_LOD||'citadine,police,taxi,coupe,ancienne,berline').split(',');
+  await p.evaluate((ids)=>{window.mdCamSuivre=function(){};
+    const il=MD.W.iles[1], q=mdArrivee(MD,il), hx=Math.sin(q.ry), hz=Math.cos(q.ry), lx=hz, lz=-hx;mdMode('marche');mdTeleporter(MD,q.x,q.z,q.ry);
+    MD.trafic.v.length=0;MD.garees=[];
+    ids.forEach((id,k)=>{const lat=(k-(ids.length-1)/2)*3, x=q.x+hx*38+lx*lat, z=q.z+hz*38+lz*lat;MD.garees.push({id,x,y:mdSolMarche(MD.W,x,z).y,z,ry:q.ry+Math.PI+.5,ci:7,c:mdvhTeinte(id,7),col:null,rl:0})});
+    window.mvL={q,hx,hz};
+    window.mvVueL=(recul,fov)=>{const {q,hx,hz}=mvL, px=q.x+hx*(2-recul), pz=q.z+hz*(2-recul), y=mdSolMarche(MD.W,q.x+hx*38,q.z+hz*38).y;
+      MD.p.x=px-hx*1.5;MD.p.z=pz-hz*1.5;MD.p.y=mdSolMarche(MD.W,MD.p.x,MD.p.z).y;MD.moi.visible=false;
+      MD.cam.fov=fov;MD.cam.updateProjectionMatrix();MD.cam.position.set(px,y+1.7,pz);MD.cam.lookAt(q.x+hx*38,y+.8,q.z+hz*38);
+      mdFrame(MD,1/60);MD.moi.visible=false;MD.cam.position.set(px,y+1.7,pz);MD.cam.lookAt(q.x+hx*38,y+.8,q.z+hz*38);mdvhFrame(MD,0);MD.renderer.render(MD.scene,MD.cam);
+      return MD.renderer.domElement.toDataURL('image/png')};
+  },ids);
+  await grab('lod-pres','mvVueL(0,22)');
+  await grab('lod-loin','mvVueL(4,2*Math.atan(Math.tan(11*Math.PI/180)*36/40)*180/Math.PI)');
+}
 if(SC==='siege'){
   // Le conducteur à sa place : une voiture et une moto arrêtées sur l'avenue d'une île, vues de côté de près
   // (la caméra est figée le temps de la capture). MV_SIEGE="dy,dz" décale le siège des voitures pour essayer.

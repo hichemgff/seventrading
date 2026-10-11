@@ -189,9 +189,10 @@ async function preparer(M){
   for(const w of pl){const src=w[5]==='roue_av'?roues.av:roues.ar, g=w[4]||moto;for(const o of src){const q=detacher(doc,o.p);if(!g)transformPrimitive(q,RY(Math.PI));transformPrimitive(q,T(w[0],w[1],w[2]));pourLoin.push({p:q,peint:false})}}
   const L=await lointain(doc,pourLoin,moto?.22:.13);
   for(const o of pourLoin)o.p.dispose();
-  // La carrosserie peinte : sa propre matière, blanche (la teinte de chaque voiture la colore).
+  // La carrosserie peinte : sa propre matière, blanche (la teinte de chaque voiture la colore). Marquée dans ses extras : sinon,
+  // copie d'une matière à texture (la citadine), dedup la refondait dans l'originale et la teinte ne prenait plus.
   let peinte=null;
-  for(const o of gard)if(estPeint(o)){if(!peinte){peinte=o.p.getMaterial().clone().setName('peinture-'+M.id);if(!peinte.getBaseColorTexture())peinte.setBaseColorFactor([1,1,1,1])}o.p.setMaterial(peinte)}
+  for(const o of gard)if(estPeint(o)){if(!peinte){peinte=o.p.getMaterial().clone().setName('peinture-'+M.id).setExtras({peinture:true});if(!peinte.getBaseColorTexture())peinte.setBaseColorFactor([1,1,1,1])}o.p.setMaterial(peinte)}
   // Le guidon (moto) : fourche et guidon tournent autour de la colonne, du haut de la fourche vers la roue avant.
   let guidon=[], pivot=null, chasse=null;
   if(M.guidon){guidon=gard.filter(o=>o.ch.some(x=>M.guidon.test(x)));gard=gard.filter(o=>!guidon.includes(o));

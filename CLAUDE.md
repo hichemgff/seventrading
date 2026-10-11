@@ -739,8 +739,13 @@ dans l'ordre terre, bati, ville, rue, auto, sol, nature, eau, mer, ciel, perso, 
   qui mouille `mdvMouille`).
 - `monde-rue.js` — la voirie (chaussée et marquages, passages piétons, trottoirs à bordure, places dallées, promenade du quai), les
   **ponts à haubans** (`mdPonts`), la vie de la rue (lampadaires parisiens, feux, arbres d'alignement, bancs, fontaines, voitures garées ;
-  sur la place du Trésor les lampadaires encadrent l'entrée des avenues) et **la circulation** (`MdTrafic` : les voitures tournent aux
-  carrefours et s'arrêtent devant le joueur ; avec les vrais véhicules, ce sont eux qui circulent, `mdvhIds`, sans supercar ni police).
+  sur la place du Trésor les lampadaires encadrent l'entrée des avenues) et **la circulation** (`MdTrafic` : **à droite**, comme en
+  France — les voitures roulaient à l'anglaise, corrigé ; les garées sont dans le sens de la marche, le trottoir à leur droite ; elles
+  tournent aux carrefours et s'arrêtent devant le joueur ; avec les vrais véhicules, ce sont eux qui circulent, `mdvhIds`, sans
+  supercar ni police, une moto sur huit, les roues avant braquent et les motos se penchent dans les virages ; elles freinent derrière
+  ton véhicule et derrière ceux que tu laisses sur la chaussée (`laisse`, `mdvhDemiL` : jamais l'un dans l'autre), puis, s'il est
+  immobile, le **doublent par la gauche** quand la voie d'en face est libre sur 42 m (`c.dep`, décalage `c.decC` en douceur, caisse
+  tournée vers où elle va), sinon elles attendent ; une voiture coincée longtemps loin de tout regard passe).
 - `monde-auto.js` — **les voitures et les motos** (choix de l'utilisateur : « de belles voitures, une variété, même des motos », que les
   joueurs **utilisent**) : `3d/ville/vehicules.glb` (`mdVehiculesCharger`, `MDVH` : 12 voitures et 3 motos, vrais modèles de Sketchfab
   **CC BY 4.0, crédits obligatoires**, voir plus bas) garées le long des trottoirs (`mdvhGarer` depuis `mdBordRue`, un obstacle chacune
@@ -756,10 +761,21 @@ dans l'ordre terre, bati, ville, rue, auto, sol, nature, eau, mer, ciel, perso, 
   une passerelle ; une marche de plus de 42 cm arrête), chocs contre immeubles, arbres, voitures ; la moto se penche ; le conducteur
   assis (`Driving_Loop`) à `siege` (la racine du personnage : le bassin sur l'assise, relevé par `vehicules.mjs`), la pose retouchée
   sur les os (`mdPoseConduite` de `monde-perso.js`) : en voiture (geste `conduite`) les jambes vers les pédales, à moto (geste `moto`,
-  `mdvhGeste`) le buste penché (`penche` du modèle) et les mains sur les poignées (`poignees`, deux os par bras, `mdvhPoignees`) ;
+  `mdvhGeste`) le buste penché (`penche` du modèle), les mains sur les poignées (`poignees`, deux os par bras, `mdvhPoignees`) et
+  les chevilles sur les repose-pieds (`pieds` de `MDVH_CAT` : en avant sur la custom, sous la selle sur le scrambler, haut et en
+  arrière sur la sportive ; deux os par jambe, genou vers l'avant) ;
   caméra derrière (elle s'y remet quand la souris lâche, `S.camLache`) et champ qui s'ouvre avec la vitesse ; tableau de bord
   `#md-vh` (km/h). `E` descend (`mdvhSortir`) : le véhicule reste garé là. La nuit, phares et feux s'allument (`mdvhFeux` : les
-  matières « …lights » prennent leur texture pour lueur, × `uNuit`).
+  matières « …lights » prennent leur texture pour lueur, × `uNuit`) — seulement sur les véhicules qui roulent (attribut par
+  exemplaire `aFeu`, dernier argument de `MdAutos.ajouter`) : une voiture garée a les feux éteints. Seul un modèle à carrosserie
+  peinte (`peinture…`) prend une teinte (`mdvhTeinte`) : la citadine, le taxi, la police et les motos gardent la leur (sinon leur
+  version lointaine se teintait seule et la citadine changeait de couleur à 38 m). Une moto garée penche sur sa béquille (`mdvhBequille`, flanc
+  gauche) ; une moto d'un seul bloc (scrambler, sportive : pas de colonne de direction à part) garde sa roue avant dans l'axe de sa
+  fourche. **Les conducteurs de la circulation** (PNJ, choix de l'utilisateur : `mdPnjInit`, `mdPnjFrame`) : 10 personnages (6 au
+  doigt) aux tenues, coiffures, corps et teints variés (`MD_PNJ_TENUES`), assis comme le joueur (même siège, même pose, mains aux
+  poignées) dans les véhicules qui roulent le plus près — les motos d'abord, jusqu'à 120 m (jamais une moto sans pilote), puis les
+  voitures jusqu'à 36 m (au-delà, la version lointaine aux vitres sombres) ; réattribués trois fois par seconde, animés à plein
+  régime de près, moins souvent au loin, pas hors de l'écran.
 - `monde-sol.js` — le relief texturé (Poly Haven, CC0, `mdSolMat`) : sable mouillé au bord de l'eau, herbe et prairie mêlées, roche sur
   les pentes (projetée sur trois axes), neige ; le quai de pierre (`mdQuai`), le fond de la mer.
 - `monde-nature.js` — les arbres du kit Stylized Nature (CC0) en trois niveaux (`MdForet` : le modèle complet à moins de 32 m, allégé
@@ -850,7 +866,7 @@ match /monde/{uid} {
 }
 ```
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Test : `monde.mjs` (et 390 844) ; captures de
-  travail : `monde-vues.mjs [960 600] [base|port|auto|siege|mer|nuit|nuit2|pluie|tout]` (`MV_OUT` = dossier des images, à mettre dans
+  travail : `monde-vues.mjs [960 600] [base|port|auto|siege|galerie|pnj|mer|nuit|nuit2|pluie|tout]` (`MV_OUT` = dossier des images, à mettre dans
   le bloc-notes de la session ; SwiftShader : une première image en ~90 s, puis une minute par vue).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
   `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`
@@ -1384,7 +1400,7 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux (et 390 844)
-node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, bandeau arc-en-ciel de l'équation, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)

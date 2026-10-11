@@ -136,7 +136,7 @@ function mdConstruire(el,focus,etape){
   mdMemoriaux(S);
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);
-  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH)S.autos=new MdAutos(S);
+  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
   mdCielLumieresPret(S);
@@ -501,6 +501,7 @@ function mdFrame(S,dt){
   if(S.herbe&&S.mode==='marche')S.herbe.maj(P);
   if(S.trafic)S.trafic.maj(dt,cp,S.mode==='marche'?P:null);
   if(S.autos)mdvhFrame(S,dt);
+  if(S.pnj)mdPnjFrame(S,dt);
   // Le soleil (ou la lune) suit le joueur : des ombres nettes là où l'on regarde.
   var L=(S.ciel2&&S.ciel2.lumiere)||new T.Vector3(.4,.8,.3), Ld=L.y<.08?new T.Vector3(L.x,.08,L.z).normalize():L;
   S.dl.position.copy(Ld).multiplyScalar(450).add(foc);S.dl.target.position.copy(foc);

@@ -441,6 +441,20 @@ function mdPoseConduite(r,A,moto,guidon){
     P.e.subVectors(P.c,P.s).normalize();mdViser(ua,P.e,1);
     la.getWorldPosition(P.s);P.e.copy(c[1]).addScaledVector(P.d,-.07).sub(P.s).normalize();mdViser(la,P.e,1);
   });
+  // Les jambes : chaque cheville sur son repose-pied (le genou vers l'avant, un peu en dehors), le pied à plat vers l'avant.
+  if(guidon.pg)[['l',guidon.pg,-dr],['r',guidon.pd,dr]].forEach(function(c){
+    var th=O['thigh_'+c[0]], ca=O['calf_'+c[0]], ft=O['foot_'+c[0]];if(!th||!ca||!ft||!c[1])return;
+    th.getWorldPosition(P.s);ca.getWorldPosition(P.e);ft.getWorldPosition(P.m);
+    var l1=P.s.distanceTo(P.e), l2=P.e.distanceTo(P.m);
+    P.d.subVectors(c[1],P.s);var d=P.d.length();if(d<1e-4)return;P.d.multiplyScalar(1/d);
+    d=Math.min(l1+l2-.005,Math.max(Math.abs(l1-l2)+.005,d));
+    var a=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    P.p.copy(P.av).multiplyScalar(.85).addScaledVector(P.ht,.3).addScaledVector(P.cd,c[2]*.35);P.p.addScaledVector(P.d,-P.p.dot(P.d)).normalize();
+    P.c.copy(P.s).addScaledVector(P.d,a).addScaledVector(P.p,h);
+    P.e.subVectors(P.c,P.s).normalize();mdViser(th,P.e,1);
+    ca.getWorldPosition(P.s);P.e.copy(c[1]).sub(P.s).normalize();mdViser(ca,P.e,1);
+    P.e.copy(P.av).multiplyScalar(.95).addScaledVector(P.ht,-.25).normalize();mdViser(ft,P.e,1);
+  });
 }
 /* Orienter un os (son axe va de l'articulation à la suivante) vers une direction du monde, avec un poids. */
 function mdViser(b,dir,w){
