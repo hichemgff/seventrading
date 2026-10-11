@@ -74,10 +74,15 @@ des cicatrices (et l'autopsie) de Statistiques.
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel`, bouton `.phase-rit` à côté de la
   bascule de phase, palette) s'appelle **« Équation du risque »** (choix de l'utilisateur) : refait en tableau de bord, voir « L'équation du risque » plus bas.
-  La rubrique **« Marchés »** du menu n'a plus que **« Mode Trading »** (`data-view="trading"`, `closeSidebar();mtOuvrir()`,
-  icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide), **à la place de « Macroéconomie »** (choix de
-  l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ; `MACRO_CAL` / `macroDe` servent
-  toujours au calendrier, à l'équation et au Mode Trading.
+  **Le menu est rangé par titres** (choix de l'utilisateur, sans titres repliables ni pastilles en plus) : Tableau de bord ;
+  **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
+  `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
+  Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » —, Mois par mois,
+  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis Communauté seule, et Before 30 / Admin comme avant. Icônes du
+  nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
+  `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
+  **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
+  `MACRO_CAL` / `macroDe` servent toujours au calendrier, à l'équation et au Mode Trading.
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
