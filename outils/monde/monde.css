@@ -269,11 +269,11 @@ html.v2-calme #md .md-sk2-attente{animation:none}
 #md .md-mis.ferme .md-mis-l{display:none}
 #md .md-mis-r{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:9px;padding:6px 10px;border-radius:12px;font-size:12px;line-height:1.35;color:rgba(237,237,237,.86)}
 #md .md-mis-r:hover{background:rgba(255,255,255,.05)}
-#md .md-mis-r i{flex:0 0 auto;width:16px;height:16px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center}
+#md .md-mis-r i{flex:0 0 auto;box-sizing:border-box;width:16px;height:16px;margin-top:1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center}
 #md .md-mis-r i svg{width:11px;height:11px;stroke-width:2.6}
-#md .md-mis-r.fait i{background:#2FCB6E;box-shadow:none;color:#0B0D10}
+#md .md-mis-r.fait i{background:#2FCB6E;border-color:#2FCB6E;color:#0B0D10}
 #md .md-mis-r.fait span{color:rgba(237,237,237,.5);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
-#md .md-mis-r.sans{color:rgba(237,237,237,.45)}#md .md-mis-r.sans i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+#md .md-mis-r.sans{color:rgba(237,237,237,.45)}#md .md-mis-r.sans i{border-color:rgba(255,255,255,.14)}
 #md .md-mis-r.rate span{color:#FF8A8E}
 #md .md-mis-r em{display:block;font-style:normal;font-size:11px;color:rgba(237,237,237,.5);margin-top:1px;font-variant-numeric:tabular-nums}
 #md.ciel .md-mis{display:none}
@@ -317,7 +317,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
 #md .md-em-legende span{display:flex;align-items:center;gap:8px;line-height:1.35}
 #md .md-em-legende i,#md .md-eb-e{--e:#D6D6DB}
 #md .md-em-legende i{flex:0 0 auto;width:9px;height:9px;border-radius:3px;background:var(--e)}
-#md .md-em-legende .c,#md .md-eb-e.c{--e:#D6D6DB}#md .md-em-legende .v,#md .md-eb-e.v,#md .md-eb-e.o{--e:#4BE08A}#md .md-em-legende i.o{background:none;box-shadow:inset 0 0 0 1.5px #E9C25A}
+#md .md-em-legende .c,#md .md-eb-e.c{--e:#D6D6DB}#md .md-em-legende .v,#md .md-eb-e.v,#md .md-eb-e.o{--e:#4BE08A}#md .md-em-legende i.o{background:none;box-sizing:border-box;border:1.5px solid #E9C25A}
 #md .md-em-legende .li,#md .md-eb-e.li{--e:#C4B5FD}#md .md-em-legende .r,#md .md-eb-e.r{--e:#FF8A8E}#md .md-em-legende .y{--e:#9FC4E8}
 #md .md-em-legende.court{flex-direction:row;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;background:none;box-shadow:none}
 #md .md-eb{display:flex;align-items:center;gap:9px;padding:7px 8px 7px 10px;border-radius:13px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}

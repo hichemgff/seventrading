@@ -343,8 +343,18 @@ function mdEtiquettes(S){
     b.lab=add({x:b.x,y:b.lot.h+Math.min(b.H,18)+3,z:b.z,prio:2,dmax:95,cls:'bat '+et[1],html:'<b>'+mdE(b.c.nom)+'</b><em>'+et[0]+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'')+'</em>',bati:b});
   });
 }
+// Ce que l'interface couvre, relu trois fois par seconde : la carte du joueur, les gestes, la mini-carte, les îles (vue du
+// ciel), le suivi des missions, le panneau ouvert, le guide, les bandeaux, le chrono, le tableau de bord, l'aide.
+// Une étiquette n'y passe jamais dessous.
+function mdZonesUI(S){
+  var t=performance.now();if(S.uiZ&&t-S.uiZt<330)return S.uiZ;
+  var R=[], el=document.getElementById('md');S.uiZt=t;S.uiZ=R;if(!el)return R;
+  el.querySelectorAll('.md-moi,.md-gestes,.md-mini,.md-iles,.md-mis,.md-pan.on,.md-guide.on,.md-toast.on,.md-chrono.on,.md-vh.on,.md-invite.on,.md-aide.on,.md-pad').forEach(function(e){
+    var r=e.getBoundingClientRect();if(r.width>2&&r.height>2)R.push({x0:r.left-6,x1:r.right+6,y0:r.top-6,y1:r.bottom+6})});
+  return R;
+}
 function mdEtiquettesFrame(S){
-  var T=THREE, cam=S.cam, w=S.w, h=S.h, v=new T.Vector3(), boites=[], cp=cam.position;
+  var T=THREE, cam=S.cam, w=S.w, h=S.h, v=new T.Vector3(), boites=mdZonesUI(S).slice(), cp=cam.position;
   var L=S.labels.map(function(o){var d=Math.hypot(o.x-cp.x,o.y-cp.y,o.z-cp.z);return {o:o,d:d}}).sort(function(a,b){return b.o.prio-a.o.prio||a.d-b.d});
   L.forEach(function(q){
     var o=q.o, ok=q.d<=o.dmax&&q.d>=(o.dmin||0);
