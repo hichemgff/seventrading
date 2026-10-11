@@ -25,6 +25,14 @@ css = css + (TR / 'trading.css').read_text(encoding='utf-8')
 js = js + (TR / 'trading.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
+# La Communauté (outils/communaute/) : le socle, le Fil et les profils. Les styles passent avant
+# responsive.css, or-verre.css et or-rare.css ; le code après le Mode Trading et l'équation.
+CM = ICI.parent / 'communaute'
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css'))
+_resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
+assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
+css = css.replace(_resp, _cm_css + _resp, 1)
+js = js + (CM / 'fil.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
