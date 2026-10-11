@@ -25,8 +25,8 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
   projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
   renvoyé avec `sha256sum index.html`.
 - Les cartes de compte du tableau de bord doivent rester à **320 × 599 px**
-  (test `outils/tests/geoo.mjs`). Exception déjà présente : une carte dont le
-  carnet de trades est rempli (pastilles du carnet) mesure 320 × 661.
+  (test `outils/tests/geoo.mjs`) — **toutes**, depuis la refonte des comptes : mode boss et carnet
+  compris (le carnet prend la place du code-barres des séances ; plus de 661 ni de 635).
 - Pas de PR sauf demande explicite.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
 
@@ -108,7 +108,7 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
   de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,
   `outils/design/v4.css`), **refait** (choix de l'utilisateur : « beaucoup mieux », animations, belle icône, ni or ni
-  ambre ni braise, pas de dégradé) : pilule de 28 px (la carte boss reste à 635 px) en **verre gris du site** au filet
+  ambre ni braise, pas de dégradé) : pilule de 28 px (dans le bandeau du haut de la carte, qui garde ses 599 px) en **verre gris du site** au filet
   blanc, un **trait de lumière verte** qui en fait le tour (`.ab-run`), le **taureau Minotor** (`--au-logo`, le boss
   c'est le Minotaure) dans un disque noir qui respire, un arc vert qui tourne autour (`.ab-ring`), « BOSS » en blanc,
   la **barre de la dernière ligne droite** (`.ab-hp`, `--pr` = avancement, vert plein, crans de 10 %, point de tête qui
@@ -1464,6 +1464,68 @@ par `switchView`) : cascade, tracés, chiffres qui montent ; `saveUserData` → 
 animation, défilement gardé, focus clavier rendu à son équivalent). `saveUserData` vide la mémoire de `st2Trades` (`window._st2T=null`). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30 derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais coller `B.lib` derrière une préposition. Le cœur du cadran reste dans le disque libre sous l'arc de réussite (contrôlé par le test). Rien de prédit (pas de Monte Carlo, pas de chances de passer), pas
 d'entonnoir. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (et 390 844).
 
+### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
+
+Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », puis « même la page challenge,
+financé, live » et « le détail, beaucoup visuel, avec des animations ») ; style choisi : **instrument de bord +
+salle de contrôle** ; cartes gardées à 320 × 599 ; **une seule action visible, le reste dans un menu ⋯**.
+Fichiers : `comptes.js` / `comptes.css` (la page, les cartes, la liste, le menu) et `fiche.js` / `fiche.css` (la fiche),
+injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). Dans le nouveau
+design, `renderAccounts` et `carteCompte` d'`index.html` sont remplacés (`cptRendre`, `cptCarteHTML` ; l'ancien thème
+garde les siens) ; les piles linkées (`lkBlocHTML`), le glisser-déposer (`.acc-drag-handle`, seulement en « Aucun »)
+et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni menu ni action) appellent toujours
+`carteCompte`. `v7.js` ne touche plus aux cartes `.cpt-c` et laisse la liste au module (`cptPrend`, `v7Vue` → `cptVue`).
+- **Un compte** (`cptEtat`) : les calculs de la carte d'origine — objectif du challenge, cycle du financé
+  (`fundedCycle` : buffer → payout n°N → disponible, Apex), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
+  drawdown **seulement à l'essai** (`ESSAI_DD`), carnet (`tvStats`), dernière séance, financé né d'un challenge validé
+  (`sourceChallengeName` → « Voir le financé »), ton : vert en gain, rouge en perte, violet live, gris cramé (`t-pos`…).
+  Classes de signe `hausse` / `baisse` (jamais `.pos` / `.neg` : règles globales en `!important`).
+- **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (mot de la page géant en contour, sol en
+  perspective, halo qui suit la souris, « Ajouter un compte » en verre doré et « Lier des comptes » ; challenges : P&L
+  des challenges en cours ; financés / live : payouts retirés ; **la course** `cptCourseHTML` — chaque compte en cours
+  posé à son avancement (logo cerclé de son ton, couloirs `cptLargPiste` pour ne pas se chevaucher, zone « Mode boss »
+  de 50 à 100 %, clic = la fiche) ; cinq instruments : réussite / en cours / validés / cramés / reste à faire, ou
+  retirable / payouts prêts / en cours / payés / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se
+  cache. **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme,
+  « 50K »), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés, Payout), Grouper (Mois, Semaine,
+  Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections** (`.acc-grp.cpt-sec`) : nom, nombre,
+  états sans redire le titre, % validés d'un mois, bande des comptes (un trait vert / rouge par compte), P&L.
+  États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
+  phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
+- **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
+  sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
+  « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
+  (en « Aucun ») et **⋯** ; **cadran** à 48 crans (`cptCadranHTML`, anneau de l'objectif et point de tête, drawdown en
+  anneau intérieur, repère du buffer Apex), P&L qui compte et sa phrase ; solde et % ; **courbe** du P&L cumulé
+  (`cptCourbeHTML`, viseur et bulle « Séance N », clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
+  la ligne du cycle (mêmes mots que `cycleLigneCarte`), du drawdown ou de la dernière séance (`.cpt-ln`) ; le carnet
+  en trois pastilles (`.cpt-tv`) ou le **code-barres des séances** (`.cpt-cb`) ; **l'action utile** (`.cpt-act` :
+  Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
+- **Le menu ⋯** (`cptMenu`, `.cpt-menu` posé sur `body`, `role=menu`, flèches / Début / Fin / Échap / Tab) : selon
+  l'état — challenge passé, marque payout (`basculerPayout`), payout (`signalerPayout`), compte cramé, dupliquer,
+  agrandir la courbe, ouvrir la fiche, supprimer ; validé : voir le financé, annuler la validation, supprimer
+  définitivement ; cramé : restaurer, racheter le même compte (`dupliquerCompte`), supprimer définitivement.
+- **La liste** (`.cpt-tab`, `cptLigneTabHTML`) : une bande de verre par compte (logo, nom, état, solde, P&L,
+  avancement, prochaine étape, séances, dernière séance, ⋯), triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké
+  y est un cadre pointillé avec « Ouvrir le groupe ». `accVue('vue','liste')` y mène aussi.
+- **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
+  plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état ou boss,
+  action utile et ⋯ — sans « Ouvrir la fiche » —, cadran de 232 px avec bague qui tourne, solde qui compte, les trois
+  instruments, **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer → payout n°N —
+  avec « Tu es ici », trois faits : dernière séance, série verte, retirable / drawdown / gagnantes) ; **la bande des
+  chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou l'étape du
+  cycle) ; **les séances au calendrier** `#cpt-fcal` (une case par jour, 26 semaines au plus, clic = la séance ouverte
+  et allumée `cptAllerSeance`) **et par jour de la semaine** ; le reste à faire en barre (`cptResteViz`) ; icônes des
+  règles ; barre de chaleur derrière chaque séance (`cptSeancesHabiller`) ; titres de section à icône, « Règles du
+  compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
+  alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
+  déjà vu pendant cette ouverture ne rejoue pas quand une saisie le redessine. Pour un financé, **le reste à faire, le
+  prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
+  le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
+  lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
+Tests : `comptes.mjs` (le module entier), `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`, `seances.mjs`,
+`lien.mjs` (et 390 844).
+
 ### Les vestiges de l'ancien design (`outils/design/v12.css`)
 
 L'ancien thème « HUD » (cartes en biseau `--chamfer`, angles vifs, pointillés,
@@ -1515,7 +1577,8 @@ du dernier prix. Bulles (`.tv-tip`, `.sg-tip`) en verre flouté. Sélecteurs
 `:is(#tv-sec,.tvj-b)` : les `.tv-g` des Statistiques et les tableaux de l'admin
 ne bougent pas. Sur mobile, la fiche (`#account-page-host .modal-body`) et le
 carnet d'une séance rendent de la largeur au graphique.
-Sur les **cartes de compte** (même fichier, mêmes hauteurs 599 / 661) : le carnet
+Sur les **cartes de compte de l'ancien thème** (même fichier ; le nouveau design dessine ses cartes dans
+`outils/comptes/`, voir « Les comptes ») : le carnet
 (`.acc-tv`) n'est plus qu'une rangée de trois pastilles de verre, sans mention
 « Carnet » ni net (choix de l'utilisateur) : nombre de trades (icône dorée), % gagnés
 (anneau, pastille verte ≥ 50 %, rouge sinon), longs / shorts (barre fendue verte /
@@ -1592,7 +1655,8 @@ node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre l
 node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
-node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
+node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
+node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte

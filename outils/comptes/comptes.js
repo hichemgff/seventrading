@@ -433,7 +433,7 @@ function cptMenu(btn,name,fiche){
     +it.map(function(x,i){return x==='-'?'<i class="cpt-menu-s" role="separator"></i>'
       :'<button type="button" role="menuitem" tabindex="-1" class="cpt-mi '+x.cls+'" data-i="'+i+'">'+cptIco(x.ic)+'<span>'+cptE(x.t)+'</span></button>'}).join('');
   document.body.appendChild(m);
-  CPT.menu={el:m,btn:btn,nom:name,it:it};
+  CPT.menu={el:m,btn:btn,nom:name,it:it,t:Date.now()};
   btn.setAttribute('aria-expanded','true');btn.classList.add('on');
   var r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, vw=window.innerWidth, vh=window.innerHeight;
   var x=Math.max(8,Math.min(vw-w-8,r.right-w)), y=r.bottom+8;
@@ -469,7 +469,8 @@ function cptMenuFermer(){
 }
 document.addEventListener('pointerdown',function(e){var M=CPT.menu;if(M&&!M.el.contains(e.target)&&!(M.btn&&M.btn.contains(e.target)))cptMenuFermer()},true);
 window.addEventListener('resize',function(){cptMenuFermer()});
-window.addEventListener('scroll',function(){if(CPT.menu)cptMenuFermer()},{passive:true});
+// Un défilement ferme le menu (il est posé sur la page) — pas celui qui suit tout juste son ouverture.
+window.addEventListener('scroll',function(){if(CPT.menu&&Date.now()-CPT.menu.t>250)cptMenuFermer()},{passive:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CPT.menu){var b=CPT.menu.btn;cptMenuFermer();if(b&&b.isConnected)b.focus();e.stopPropagation()}},true);
 
 /* ══ 4. La page ══ */
