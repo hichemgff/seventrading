@@ -1634,6 +1634,21 @@ node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtre
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
 
+## Prochain chantier : le monde en mythologie grecque (décidé, à lancer quand l'utilisateur le dira)
+
+Choix de l'utilisateur (11 octobre 2026) : le monde de l'Empire passe en **Grèce antique**, dans l'univers de la marque
+(le Minotaure) — « on remplacera les véhicules par des chevaux, des chars et des bateaux anciens ». Il donnera le signal
+(« ce soir quand j'irai dormir »). À faire : voitures et motos → **chevaux** (montés) et **chars** ; yachts et voiliers →
+**trières**, galères, barques ; la ville moderne → **cité antique** (maisons blanches et ocre à tuiles, stoas, temples,
+agora, théâtre, stade ; voies dallées ; braseros au lieu des lampadaires ; ponts de pierre en arches ; port antique) ;
+au centre **Cnossos et le Labyrinthe du Minotaure** (Minotaure de bronze) ; sur chaque île **le temple de la firme**
+(logo au fronton), portiques → propylées ; un compte = un édifice (chantier aux colonnes qui montent, achevé, doré
+s'il paie, pourpre en live, **colonnes tombées** s'il est cramé) ; skins de héros (hoplite, Thésée, Achille…) ; textes
+et guide au fil du mythe (le challenge = le Labyrinthe, la discipline = le fil d'Ariane), missions « les Travaux », défis
+« les Jeux » (course de chars, à cheval, régate de trières, nage). Sources libres repérées : Quaternius (animaux animés
+CC0, dont le cheval), Poly Haven et ambientCG (marbre, enduit, tuiles, CC0), scans CC0 de statues du SMK ; pas de kit de
+temples ni de trière libre : les modéliser en code. Retirer les crédits CC BY des voitures et des yachts s'ils ne servent plus.
+
 ## Idées évoquées, pas encore demandées
 
 Ligues hebdomadaires de discipline, radar des prop firms (délais de payout,
