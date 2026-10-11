@@ -247,6 +247,7 @@ ok(M.feu==='vert,prudence,prudence,stop,stop,vert','le feu sur 20 : 15 et 2 roug
 const bt=await p.evaluate(()=>{const b=document.querySelector('.phase-rit');return b&&{vu:b.getClientRects().length>0,txt:b.textContent.trim(),title:b.hasAttribute('title')}});
 ok(bt&&bt.vu&&/ÉQUATION DU RISQUE|Équation du risque/i.test(bt.txt)&&!bt.title,'le bouton « Équation du risque » est là : '+(bt&&bt.txt));
 await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
+await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.ok').length===5,null,{timeout:6000}).catch(()=>{});
 const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:e.classList.contains('on'),pos:getComputedStyle(e).position,z:+getComputedStyle(e).zIndex,
   tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,segs:document.querySelectorAll('#eq .eq-seg').length,segL:document.querySelectorAll('#eq .eq-seg.lock').length,
   ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
@@ -259,9 +260,69 @@ ok(s0.scroll==='hidden','la page derrière ne défile plus');
 ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cinq sources au vert : '+s0.srcs.join(' | '));
 ok(!s0.titles&&!s0.selects&&!s0.cases,'ni title, ni menu natif, ni case native');
 const noms=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-t')].map(t=>t.id.replace('eq-t-','')).join('|'));
-ok(noms==='dynamique|matelas|amplitude|retracement|jour|heure|volatilite|carnet|clipsize|position|branche|macro','les non négociables en tête, puis les dix tuiles notées : '+noms);
+ok(noms==='amplitude|retracement|volatilite|carnet|position|jour|macro|heure|clipsize|branche|dynamique|matelas','les tuiles dans l’ordre des familles (le marché, le moment, tes comptes), puis dynamique et matelas, non notés : '+noms);
 const opts=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-n span')].map(s=>s.textContent).join('/'));
 ok(opts==='News majeure/Calme relatif/Dégagé','les trois niveaux gardés (macro : '+opts+')');
+
+// ── Les familles : quatre sections, chacune sa couleur d'identité, jamais celle d'un état ──
+// Une couleur calculée (rgb(), rgba() ou color(srgb …)), posée sur un fond opaque, et le contraste WCAG.
+const couleurs=await p.evaluate(()=>{
+  const lire=s=>{s=String(s).trim();let m=/^rgba?\(([^)]+)\)$/.exec(s);if(m){const v=m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v[3]==null?1:v[3]}}
+    m=/^color\(srgb ([^)]+)\)$/.exec(s);if(m){const v=m[1].split(/[\s\/]+/).filter(Boolean).map(Number);return {r:v[0]*255,g:v[1]*255,b:v[2]*255,a:v[3]==null?1:v[3]}}
+    if(/^#[0-9a-f]{6}$/i.test(s))return {r:parseInt(s.slice(1,3),16),g:parseInt(s.slice(3,5),16),b:parseInt(s.slice(5,7),16),a:1};return null};
+  const sur=(c,f)=>({r:c.r*c.a+f.r*(1-c.a),g:c.g*c.a+f.g*(1-c.a),b:c.b*c.a+f.b*(1-c.a),a:1});
+  const lum=c=>{const l=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*l(c.r)+.7152*l(c.g)+.0722*l(c.b)};
+  const ctr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const page={r:5,g:5,b:6,a:1},tuile={r:26,g:26,b:29,a:1};   // le fond de la page, et le haut (le plus clair) du verre d'une tuile
+  const v=s=>getComputedStyle(s).getPropertyValue('--eq-c').trim().toUpperCase();
+  const secs=[...document.querySelectorAll('#eq .eq-main > section.eq-fam')].map(s=>{
+    const c=lire(v(s));
+    return {id:s.id,c:v(s),titre:s.querySelector('h2').textContent,icone:Math.round(ctr(lire(getComputedStyle(s.querySelector('.eq-fam-i')).color),tuile)*10)/10,
+      tuiles:[...s.querySelectorAll('.eq-t')].map(t=>{const b=lire(getComputedStyle(t).borderTopColor),i=t.querySelector('.eq-t-i,.eq-lock-i');
+        return {id:t.id.replace('eq-t-',''),c:v(t),lock:t.classList.contains('eq-lock'),ico:t.classList.contains('eq-lock')?getComputedStyle(i).backgroundColor:getComputedStyle(i).color,
+          contour:t.classList.contains('eq-lock')?null:Math.round(Math.min(ctr(sur(b,tuile),tuile),ctr(sur(b,page),page))*100)/100}})};
+  });
+  const ent=document.querySelector('#eq .eq-ent'),be=lire(getComputedStyle(ent).borderTopColor);
+  return {secs,entContour:Math.round(Math.min(ctr(sur(be,tuile),tuile),ctr(sur(be,page),page))*100)/100,ordre:EQ_ORDRE.join('|'),
+    rgb:Object.fromEntries(EQ_FAM.map(F=>{const c=lire(F.c);return [F.id,'rgb('+c.r+', '+c.g+', '+c.b+')']}))};
+});
+const F4=couleurs.secs.map(s=>s.id.replace('eq-f-','')).join('|'),cs=couleurs.secs.map(s=>s.c);
+ok(F4==='marche|moment|comptes|entree'&&couleurs.secs.map(s=>s.titre).join('|')==='Le marché|Le moment|Tes comptes|À chaque entrée','quatre familles en sections : '+couleurs.secs.map(s=>s.titre+' '+s.c).join(' · '));
+ok(new Set(cs).size===4&&cs.every(c=>/^#[0-9A-F]{6}$/.test(c))&&!cs.some(c=>['#2FCB6E','#4BE08A','#F2555A','#FF8A8E','#D4AF37','#F0B44C','#F5A524','#14B8A6','#2DD4BF'].includes(c)),'quatre couleurs d’identité, toutes différentes, aucune couleur d’état (vert, rouge, ambre, or) ni turquoise');
+const malTeintes=couleurs.secs.flatMap(s=>s.tuiles.filter(t=>!(t.c===s.c&&t.ico===couleurs.rgb[s.id.replace('eq-f-','')])).map(t=>t.id+' '+t.c+' '+t.ico));
+ok(couleurs.secs.every(s=>s.tuiles.length)&&!malTeintes.length,'chaque tuile porte la couleur de sa famille (contour, liseré, icône)'+(malTeintes.length?' : '+malTeintes.join(' | '):''));
+ok(couleurs.secs.every(s=>s.icone>=3)&&couleurs.secs.every(s=>s.tuiles.every(t=>t.lock||t.contour>=3))&&couleurs.entContour>=3,
+  'contrastes ≥ 3:1 : icônes ('+couleurs.secs.map(s=>s.icone).join(', ')+'), contours des tuiles (au plus faible '+Math.min(...couleurs.secs.flatMap(s=>s.tuiles.filter(t=>!t.lock).map(t=>t.contour)))+'), bande « À chaque entrée » ('+couleurs.entContour+')');
+ok(couleurs.ordre==='amplitude|retracement|volatilite|carnet|position|jour|macro|heure|clipsize|branche|dynamique|matelas','un seul ordre partout (roue, sections, pas à pas) : '+couleurs.ordre);
+// Le niveau se lit sans la couleur de famille : le mot et le point d'état, la pastille choisie aux couleurs d'état.
+const etats=await p.evaluate(()=>EQ_NOTES.map(id=>{const t=document.getElementById('eq-t-'+id),e=t.querySelector('.eq-etat'),on=t.querySelector('.eq-n.on');
+  return {id,txt:e&&e.textContent,n:e&&(/\bn(\d)\b/.exec(e.className)||[])[1],onN:on&&(/\bn(\d)\b/.exec(on.className)||[])[1],on:on&&on.textContent,
+    onBord:on&&getComputedStyle(on).borderTopColor,etatBord:e&&getComputedStyle(e).borderTopColor,famBord:getComputedStyle(t).borderTopColor}}));
+const ETAT_RGB={0:'242, 85, 90',1:'245, 165, 36',2:'47, 203, 110'};
+ok(etats.every(x=>x.on&&x.txt===x.on&&x.n!=null&&x.n===x.onN),'chaque tuile notée dit son niveau en mot, avec son point d’état, à côté de sa valeur ('+etats.map(x=>x.txt).join(', ')+')');
+ok(etats.every(x=>x.onBord.indexOf(ETAT_RGB[x.n])>=0&&x.etatBord.indexOf(ETAT_RGB[x.n])>=0&&x.onBord!==x.famBord),'le niveau choisi et la pastille d’état sont aux couleurs d’état (rouge, ambre, vert), jamais à celle de la famille');
+// La roue : les segments dans l'ordre des familles, l'anneau fin découpé par famille (à sa couleur), leurs noms.
+const roue=await p.evaluate(()=>({segs:[...document.querySelectorAll('#eq .eq-seg')].map(g=>g.className.baseVal.match(/f-(\w+)/)[1]).join(','),
+  anneau:[...document.querySelectorAll('#eq .eq-fa')].map(a=>getComputedStyle(a).stroke),noms:[...document.querySelectorAll('#eq .eq-fl')].map(t=>t.textContent).join(','),
+  nomsVus:[...document.querySelectorAll('#eq .eq-fl')].filter(t=>getComputedStyle(t).display!=='none').length,
+  niv:[...document.querySelectorAll('#eq .eq-seg:not(.lock):not(.vide) path')].every(x=>/242, 85, 90|245, 165, 36|47, 203, 110/.test(getComputedStyle(x).stroke))}));
+ok(roue.segs==='marche,marche,marche,marche,marche,moment,moment,moment,comptes,comptes,entree,entree'&&roue.anneau.length===4&&roue.anneau.every((c,i)=>c===couleurs.rgb[['marche','moment','comptes','entree'][i]])
+  &&roue.noms==='Marché,Moment,Comptes,Entrée'&&roue.niv,'la roue : segments aux couleurs du niveau, rangés par famille, et l’anneau des familles à leurs couleurs ('+roue.noms+(roue.nomsVus?'':', noms masqués sur un petit écran')+')'
+  +(roue.niv?'':' — segments : niveau hors des couleurs d’état')+(roue.anneau.join()===Object.values(couleurs.rgb).join()?'':' — anneau : '+roue.anneau.join(' / ')+' ≠ '+Object.values(couleurs.rgb).join(' / '))+(roue.segs.startsWith('marche,marche')?'':' — ordre : '+roue.segs));
+ok(mobile?roue.nomsVus===0:roue.nomsVus===4,'les noms des familles autour de la roue : '+(mobile?'masqués sur téléphone (roue réduite)':'lisibles'));
+// Ce qui pèse : chaque pastille à la couleur de la famille de son paramètre.
+const pese=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-pp[data-id]')].map(b=>b.dataset.id+':'+getComputedStyle(b).getPropertyValue('--eq-c').trim().toUpperCase()));
+ok(pese.length>=4&&pese.every(x=>{const [id,c]=x.split(':');return c===couleurs.secs.find(s=>s.tuiles.some(t=>t.id===id)).c}),'« Contre toi » et « À surveiller » : chaque pastille à la couleur de sa famille ('+pese.length+')');
+// La bande « À chaque entrée » : sobre, les deux non négociables côte à côte (empilés sur téléphone).
+const bande=await p.evaluate(()=>{const e=document.querySelector('#eq-f-entree .eq-ent'),L=[...e.querySelectorAll('.eq-lock')].map(x=>x.getBoundingClientRect());
+  return {n:L.length,h:Math.round(e.getBoundingClientRect().height),cote:L.length===2&&Math.abs(L[0].top-L[1].top)<2,lien:!!e.querySelector('.eq-lien'),tag:e.querySelectorAll('.eq-lock-tag').length}});
+ok(bande.n===2&&bande.tag===2&&bande.lien&&(mobile?bande.h<420:bande.cote&&bande.h<200),'dynamique et matelas : une bande de rappel sobre ('+bande.h+' px'+(bande.cote?', côte à côte':'')+')');
+// Les cibles au doigt : 40 px au moins sur téléphone.
+if(mobile){
+  const cibles=await p.evaluate(()=>{const sel='#eq .eq-n,#eq .eq-nv,#eq .eq-cp-v button,#eq .eq-det-b,#eq .eq-note-b,#eq .eq-sens button,#eq .eq-chip,#eq .eq-rond,#eq .eq-go,#eq .eq-pp,#eq .eq-lien,#eq .eq-cp-r,#eq .eq-cp-plus,#eq .eq-cp-br button,#eq .eq-rail button,#eq .eq-pil';
+    return [...document.querySelectorAll(sel)].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {c:b.className||b.parentElement.className,rail:!!b.closest('.eq-rail'),h:Math.round(r.height)}}).filter(x=>x.h<(x.rail?36:40))});
+  ok(!cibles.length,'téléphone : les commandes font au moins 40 px de haut (36 dans le rail Tableau / Pas à pas, 40 avec lui)'+(cibles.length?' : '+cibles.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
+}
 
 const tuile=id=>p.evaluate(id=>{const t=document.getElementById('eq-t-'+id),on=t.querySelector('.eq-n.on');
   return {niv:on?on.textContent:'',badge:(t.querySelector('.eq-badge')||{}).textContent||'',cle:(t.querySelector('.eq-cv b')||{}).textContent||'',cs:(t.querySelector('.eq-cv span')||{}).textContent||'',
@@ -318,6 +379,50 @@ ok(av.al.some(x=>/CPI à 14:30 : Alpha Zero 50K flat de 14:28 à 14:32/.test(x))
 ok(/\nRappel\n· Dynamique et matelas à chaque entrée, sinon pas d’entrée\./.test(av.txt)&&av.txt.split('\n').length>12,'le texte de l’avis : une ligne par point');
 await shot('tableau');
 await p.evaluate(()=>document.getElementById('eq-avis-s').scrollIntoView({block:'start'}));await p.waitForTimeout(120);await shot('avis');
+const avFam=await p.evaluate(()=>({fl:[...document.querySelectorAll('#eq .eq-av-b.le-marche .eq-av-fl')].map(x=>x.textContent).join(','),
+  macro:!!document.querySelector('#eq .eq-av-b.le-marche .eq-av-fl + ul li.fam'),puces:[...document.querySelectorAll('#eq .eq-av-cpt:first-child u.fam')].map(u=>u.textContent+':'+getComputedStyle(u).getPropertyValue('--eq-c').trim().toUpperCase())}));
+ok(avFam.fl==='Le moment'&&avFam.macro&&avFam.puces.length===4&&avFam.puces.some(x=>/contrat:#F26BC9/.test(x))&&avFam.puces.some(x=>/pts:#4D9DFF/.test(x))&&avFam.puces.some(x=>/→.*:#A98BFF/.test(x)),
+  'l’avis : les lignes du marché regroupées par famille (la macro sous « Le moment »), les puces d’un compte à la couleur de la famille qui les donne ('+avFam.puces.join(' | ')+')');
+
+// ── Le sommaire : une pastille par section ; un clic y mène, la section lue s'allume ──
+const nav=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-nv')].map(b=>({a:b.dataset.aller,t:b.textContent,c:getComputedStyle(b).getPropertyValue('--eq-c').trim().toUpperCase()})));
+const sousScores=await p.evaluate(()=>EQ_FAM.filter(F=>!F.lock).map(F=>F.ids.reduce((x,id)=>x+(eqEtat(id).niv||0),0)+'/'+F.ids.length*2));
+ok(nav.map(x=>x.a).join('|')==='eq-haut-s|eq-avis-s|eq-f-marche|eq-f-moment|eq-f-comptes|eq-f-entree|eq-hist-s'&&nav.slice(2,6).every((x,i)=>x.c===couleurs.secs[i].c)
+  &&sousScores.every((s,i)=>nav[2+i].t.replace(/\s/g,'').indexOf(s)>=0),'le sommaire : le feu, l’avis, une pastille par famille à sa couleur avec son sous-score ('+nav.slice(2,5).map(x=>x.t).join(' · ')+'), l’historique');
+const sousLaBarre=id=>p.evaluate(id=>{const m=document.getElementById('eq'),s=document.getElementById(id),t=document.querySelector('#eq .eq-tete');
+  return {haut:Math.round(s.getBoundingClientRect().top-t.getBoundingClientRect().bottom),on:(document.querySelector('#eq .eq-nv.on')||{}).dataset.aller,
+    bas:m.scrollTop+m.clientHeight>=m.scrollHeight-4,cur:(document.querySelector('#eq .eq-nv[aria-current="true"]')||{}).dataset.aller}},id);
+for(const id of ['eq-f-moment','eq-f-entree','eq-hist-s','eq-f-marche','eq-avis-s']){
+  await p.click('#eq .eq-nv[data-aller="'+id+'"]');
+  await p.waitForFunction(id=>{const m=document.getElementById('eq'),s=document.getElementById(id),t=document.querySelector('#eq .eq-tete');
+    return Math.abs(s.getBoundingClientRect().top-t.getBoundingClientRect().bottom)<=30||m.scrollTop+m.clientHeight>=m.scrollHeight-4},id,{timeout:4000}).catch(()=>{});
+  await p.waitForTimeout(200);
+  const r=await sousLaBarre(id);
+  ok(r.on===id&&r.cur===id&&(Math.abs(r.haut)<=30||r.bas),'sommaire → « '+id.replace(/^eq-(f-)?/,'').replace(/-s$/,'')+' » : la section vient sous la barre ('+r.haut+' px'+(r.bas?', bas de page':'')+'), sa pastille s’allume');
+}
+// La lecture : le défilement seul (sans clic) allume la pastille de la section lue ; le haut passé, « Poser » reste à portée.
+const lecture=[];
+for(const id of ['eq-f-marche','eq-f-comptes','eq-f-moment']){
+  await p.evaluate(id=>{const m=document.getElementById('eq'),s=document.getElementById(id);m.dispatchEvent(new WheelEvent('wheel'));
+    m.scrollTop+=s.getBoundingClientRect().top-document.querySelector('#eq .eq-tete').getBoundingClientRect().bottom-10},id);
+  await p.waitForTimeout(300);
+  lecture.push(await p.evaluate(()=>(document.querySelector('#eq .eq-nv.on')||{}).dataset.aller));
+}
+const poserNav=await p.evaluate(()=>{const d=document.querySelector('#eq .eq-nav-d');return {on:d.classList.contains('on'),vu:getComputedStyle(d).display!=='none'}});
+ok(lecture.join(',')==='eq-f-marche,eq-f-comptes,eq-f-moment','la pastille suit la lecture (IntersectionObserver) : '+lecture.join(', '));
+ok(mobile?!poserNav.vu:poserNav.on,mobile?'téléphone : le sommaire garde toute la place pour ses pastilles':'le haut passé, « Poser l’équation » reste dans le sommaire');
+await shot('sommaire');
+// La roue mène à la tuile et l'allume dans la couleur de sa famille.
+await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForTimeout(150);
+await p.locator('#eq .eq-seg.f-moment').nth(1).dispatchEvent('click');
+await p.waitForFunction(()=>{const t=document.getElementById('eq-t-macro'),r=t.getBoundingClientRect();return r.top>=0&&r.top<innerHeight*.6},null,{timeout:4000}).catch(()=>{});
+await p.waitForTimeout(150);
+const vise=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-t.vise');if(!t)return null;const r=t.getBoundingClientRect();
+  return {id:t.id,c:getComputedStyle(t).getPropertyValue('--eq-c').trim().toUpperCase(),on:document.querySelector('#eq .eq-nv.on').dataset.aller,vu:r.top<innerHeight&&r.bottom>0,
+    lueur:getComputedStyle(t,'::after').boxShadow}});
+ok(vise&&vise.id==='eq-t-macro'&&vise.c===couleurs.secs[1].c&&vise.on==='eq-f-moment'&&vise.vu&&/169, 139, 255/.test(vise.lueur),'un clic sur un segment de la roue mène à sa tuile (contexte macro) et l’allume dans la couleur du moment'
+  +(vise&&vise.id==='eq-t-macro'&&vise.vu&&vise.on==='eq-f-moment'?'':' — '+JSON.stringify(vise)));
+await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForTimeout(200);
 
 // ── 3. Saisies par compte : jamais écrasées ; ↺ rend le conseil ──
 await p.fill('#eq-t-amplitude .eq-cp:nth-child(1) input','50');await p.press('#eq-t-amplitude .eq-cp:nth-child(1) input','Tab');await p.waitForTimeout(120);
@@ -437,17 +542,22 @@ await p.click('#eq-t-position .eq-badge.main');await p.waitForTimeout(100);
 await p.click('#eq .eq-rail button:nth-child(2)');await p.waitForTimeout(200);
 let ps=await p.evaluate(()=>({on:!!document.querySelector('#eq .eq-pas'),nom:(document.querySelector('#eq .eq-pas-nom')||{}).textContent}));
 ok(ps.on&&/L’avis du jour/.test(ps.nom),'pas à pas : tout est réglé, il s’ouvre sur l’avis');
-await p.evaluate(()=>eqPasAller(1));await p.waitForTimeout(120);
-ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,lock:(document.querySelector('#eq .eq-pas-lock')||{}).textContent||'',niv:document.querySelectorAll('#eq .eq-pas-niv .eq-n').length}));
+// Dans l'ordre des familles, les deux non négociables en dernier (avant l'avis) : un rappel.
+await p.evaluate(()=>eqPasAller(EQ_ORDRE.indexOf('dynamique')));await p.waitForTimeout(120);
+ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,lock:(document.querySelector('#eq .eq-pas-lock')||{}).textContent||'',niv:document.querySelectorAll('#eq .eq-pas-niv .eq-n').length,
+  fam:(document.querySelector('#eq .eq-pas-fam')||{}).textContent||'',num:(document.querySelector('#eq .eq-pas-num')||{}).textContent||''}));
 await p.keyboard.press('2');await p.waitForTimeout(150);
 const ps2=await p.evaluate(()=>({n:(EQ.f.n.dynamique||{}).niv,nom:document.querySelector('#eq .eq-pas-nom').textContent}));
-ok(ps.nom==='Dynamique'&&/Pas de dynamique, pas d’entrée/.test(ps.lock)&&ps.niv===0&&ps2.n==null&&ps2.nom==='Dynamique','pas à pas : la dynamique est un rappel, « 2 » n’y règle rien');
-await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
-ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,pq:(document.querySelector('#eq .eq-pas-pq')||{}).textContent||''}));
-ok(ps.nom==='Retracement'&&/marché directionnel/.test(ps.pq),'→ → : '+ps.nom+', avec son pourquoi');
+ok(ps.nom==='Dynamique'&&/Pas de dynamique, pas d’entrée/.test(ps.lock)&&ps.niv===0&&ps2.n==null&&ps2.nom==='Dynamique'&&/^À chaque entrée1 \/ 2$/.test(ps.fam)&&/^11/.test(ps.num),'pas à pas : la dynamique (11 / 12, « à chaque entrée ») est un rappel, « 2 » n’y règle rien');
+await p.evaluate(()=>eqPasAller(EQ_ORDRE.indexOf('amplitude')));await p.waitForTimeout(120);
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
+ps=await p.evaluate(()=>{const c=document.querySelector('#eq .eq-pas-c');return {nom:document.querySelector('#eq .eq-pas-nom').textContent,pq:(document.querySelector('#eq .eq-pas-pq')||{}).textContent||'',
+  fam:(document.querySelector('#eq .eq-pas-fam')||{}).textContent||'',c:getComputedStyle(c).getPropertyValue('--eq-c').trim().toUpperCase(),g:document.querySelectorAll('#eq .eq-pd-g').length,
+  now:(document.querySelector('#eq .eq-pd-g.now')||{}).getAttribute&&document.querySelector('#eq .eq-pd-g.now').getAttribute('data-tip')}});
+ok(ps.nom==='Retracement'&&/marché directionnel/.test(ps.pq)&&/^Le marché2 \/ 5$/.test(ps.fam)&&ps.c===couleurs.secs[0].c&&ps.g===5&&ps.now==='Le marché','→ : '+ps.nom+', avec son pourquoi, dans la couleur du marché (les points rangés par famille)');
 await p.keyboard.press('3');await p.waitForTimeout(500);await p.clock.runFor(400);await p.waitForTimeout(150);
 ps=await p.evaluate(()=>({nom:document.querySelector('#eq .eq-pas-nom').textContent,r:getUserData().rituals['2026-10-14'].eq.retracement,c:EQ.ctx&&eqScore().s}));
-ok(ps.r==='Net · ↑↓ 83 % · ↓↑ 83 %'||/^Net/.test(ps.r),'« 3 » règle le retracement sur net ('+ps.r+') et passe au suivant ('+ps.nom+')');
+ok((ps.r==='Net · ↑↓ 83 % · ↓↑ 83 %'||/^Net/.test(ps.r))&&ps.nom==='Volatilité','« 3 » règle le retracement sur net ('+ps.r+') et passe au suivant ('+ps.nom+')');
 await shot('pas');
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
 await p.click('#eq-t-retracement .eq-badge.main');await p.waitForTimeout(100);
@@ -466,6 +576,9 @@ const vieux=await p.evaluate(()=>({k:EQ.k,t:document.querySelector('#eq .eq-titr
   avis:document.querySelector('#eq .eq-av-z').textContent}));
 ok(vieux.k==='2026-10-12'&&/Feu vert/.test(vieux.t)&&/23\/24/.test(vieux.c)&&vieux.am==='Franche'&&/140 pts/.test(vieux.cle)&&vieux.b==='Relu'&&/sur 24/.test(vieux.sur),'l’équation d’autrefois (textes) est relue sur 24 : '+vieux.t+' '+vieux.c);
 ok(/Autrefois : Explosive/.test(vieux.lock)&&vieux.segL===0&&vieux.vol==='Idéale'&&/Bonne journée en vue/.test(vieux.avis),'dynamique « explosive » d’autrefois gardée dans son score ; la volatilité écrite n’est pas écrasée');
+const vieuxEnt=await p.evaluate(()=>(document.querySelector('#eq-f-entree .eq-fam-sc')||{}).textContent||'');
+ok(/^\d\/4$/.test(vieuxEnt),'une fiche d’autrefois (sur 24) note encore dynamique et matelas : « À chaque entrée » '+vieuxEnt);
+await shot('ancienne');
 await p.click('#eq .eq-jour .eq-rond >> nth=1');await p.waitForTimeout(150);
 const v13=await p.evaluate(()=>({k:EQ.k,note:document.querySelector('#eq-t-amplitude .eq-note').value}));
 ok(v13.k==='2026-10-13'&&v13.note==='De la place au-dessus, je surveille','un texte libre d’autrefois devient la note');
@@ -475,6 +588,8 @@ ok(await p.evaluate(()=>EQ.k==='2026-10-14'),'« Aujourd’hui » revient au jou
 // ── 10. Le chiffre qui tombe : le CPI à 14:30, puis plus d'une heure après ──
 horloge=Date.parse('2026-10-14T12:45:00Z');await p.clock.setSystemTime(horloge);
 await p.evaluate(()=>{if(typeof MT!=='undefined'){MT.fil.titres=null}EQ.src.fil.t=0;EQ.src.marche.t=0;eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(300);
+// Le fil est relu (requête asynchrone) : on attend qu'il soit arrivé plutôt qu'un délai fixe.
+await p.waitForFunction(()=>/attendu/.test((document.querySelector('#eq-t-macro .eq-pq')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
 let cpi=await p.evaluate(()=>({niv:document.querySelector('#eq-t-macro .eq-n.on').textContent,pq:document.querySelector('#eq-t-macro .eq-pq').textContent}));
 ok(cpi.niv==='News majeure'&&/CPI à 14:30 : 0\.4% \(attendu 0\.3%\) → au-dessus/.test(cpi.pq),'14:45 : le CPI est tombé (lu dans le fil) : '+cpi.pq.slice(0,90));
 horloge=Date.parse('2026-10-14T13:45:00Z');await p.clock.setSystemTime(horloge);
@@ -486,6 +601,7 @@ horloge=T0;await p.clock.setSystemTime(T0);
 // ── 11. Le jeu réaliste (api/equation.js, relevé le samedi 10 octobre 2026) ──
 mode='reel';
 await p.evaluate(()=>{EQ.src.marche={e:'',t:0,m:null};eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(400);
+await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.vx&&EQ.ctx.vx.v===20.55,null,{timeout:6000}).catch(()=>{});
 const rl=await p.evaluate(()=>({atr:EQ.ctx.atr&&EQ.ctx.atr.pond,L5:EQ.ctx.L5.join(','),vx:EQ.ctx.vx&&EQ.ctx.vx.v,seuils:Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(','),
   autos:['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'].filter(id=>EQ.auto[id]&&EQ.auto[id].niv!=null).length,
   src:document.querySelector('#eq .eq-src').textContent,pos:document.querySelector('#eq-t-position .eq-cv b').textContent,mx:[...document.querySelectorAll('#eq-t-macro .eq-mxc em')].map(e=>e.textContent).join(' ')}));
@@ -495,14 +611,16 @@ ok(/\+0,4 %/.test(rl.mx)&&/3,75 – 4,00 %/.test(rl.mx),'macro réelle : '+rl.mx
 await shot('reel');
 mode='syn';
 await p.evaluate(()=>{EQ.src.marche={e:'',t:0,m:null};eqSources(true)});await p.clock.runFor(300);await p.waitForTimeout(300);
+await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.vx&&EQ.ctx.vx.v===22,null,{timeout:6000}).catch(()=>{});
 
 // ── 12. Rien ne déborde ──
 await p.evaluate(()=>{EQ.ouv={};['amplitude','heure','macro','position'].forEach(id=>EQ.ouv[id]=1);eqRendre()});await p.waitForTimeout(150);
 for(const y of [0,1]){
   const deb=await p.evaluate(()=>{const m=document.getElementById('eq'),out=[];
-    m.querySelectorAll('.eq-t *,.eq-haut *,.eq-bloc *,.eq-avis2 *').forEach(e=>{const b=e.closest('.eq-t,.eq-haut,.eq-bloc,.eq-avis2').getBoundingClientRect(),r=e.getBoundingClientRect();
+    m.querySelectorAll('.eq-t *,.eq-haut *,.eq-bloc *,.eq-avis2 *,.eq-fam-h *,.eq-sec-h *,.eq-top *').forEach(e=>{const b=e.closest('.eq-t,.eq-haut,.eq-bloc,.eq-avis2,.eq-fam-h,.eq-sec-h,.eq-top').getBoundingClientRect(),r=e.getBoundingClientRect();
       if(r.width&&(r.right>b.right+1||r.left<b.left-1)&&getComputedStyle(e).position!=='fixed')out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
-    const txt=[...m.querySelectorAll('.eq-n span,.eq-t-n b,.eq-lampe b,.eq-chip span,.eq-cp-n b,.eq-cv b,.eq-mxc em,.eq-lock-h b')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
+    const nv=m.querySelector('.eq-nav').getBoundingClientRect();if(nv.right>innerWidth+1||nv.left<-1)out.push('eq-nav');
+    const txt=[...m.querySelectorAll('.eq-n span,.eq-t-n b,.eq-lampe b,.eq-chip span,.eq-cp-n b,.eq-cv b,.eq-mxc em,.eq-lock-h b,.eq-fam-t h2,.eq-fam-sc b,.eq-nv span,.eq-pp b')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
     return {out:[...new Set(out)].slice(0,8),hx:m.scrollWidth>m.clientWidth+1,doc:document.documentElement.scrollWidth>innerWidth+1,txt:txt.slice(0,6)}});
   ok(!deb.out.length&&!deb.hx&&!deb.doc,'rien ne déborde'+(y?' (liste des comptes ouverte, détails dépliés)':' (détails dépliés)')+(deb.out.length?' : '+deb.out.join(', '):''));
   ok(!deb.txt.length,'aucun texte coupé'+(deb.txt.length?' : '+deb.txt.join(' | '):''));
@@ -531,6 +649,7 @@ await p.evaluate(()=>{fermerRituel();EQ.src={marche:{e:'',t:0,m:null},agenda:{e:
   if(typeof MT!=='undefined'){MT.agenda={evts:null,err:false,t:0};MT.cotes={c:null,err:false,t:0};MT.niveaux={n:null,err:false,t:0};MT.fil.titres=null}
   delete getUserData().rituals['2026-10-14'];ouvrirRituel()});
 await p.clock.runFor(400);await p.waitForTimeout(400);
+await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.err').length===3,null,{timeout:6000}).catch(()=>{});
 const sa=await p.evaluate(()=>({srcs:[...document.querySelectorAll('#eq .eq-src')].map(s=>s.className.split(' ')[1]+':'+s.textContent),
   macro:(document.querySelector('#eq-t-macro .eq-n.on')||{}).textContent,mb:(document.querySelector('#eq-t-macro .eq-badge')||{}).textContent,
   marche:['amplitude','retracement','volatilite','carnet','position'].map(id=>document.querySelector('#eq-t-'+id+' .eq-n.on')?id:'').join(''),
@@ -554,6 +673,7 @@ await p.evaluate(()=>{fermerRituel();document.documentElement.classList.remove('
 // ── 16. Beaucoup de comptes (empireGros : des dizaines de comptes actifs, aucun visé) : rien n'énumère tous les comptes ──
 await empireGros(p);
 await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(500);await p.waitForTimeout(400);
+await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.src.agenda.e==='ok',null,{timeout:6000}).catch(()=>{});
 const mesure=()=>p.evaluate(()=>{
   const A=getUserData().accounts,act=Object.keys(A).filter(n=>(A[n].state||'active')==='active'),noms=[...new Set(act.map(n=>nomDe(n)))];
   const compte=t=>noms.filter(nm=>new RegExp('(^|[^\\w#])'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w#])').test(t)).length;
@@ -561,20 +681,23 @@ const mesure=()=>p.evaluate(()=>{
   const pire=textes.reduce((m,t)=>Math.max(m,compte(t)),0),quoi=textes.filter(t=>compte(t)>4).map(t=>t.slice(0,90));
   const av=document.getElementById('eq-avis-s').getBoundingClientRect().height;
   const cols=[...document.querySelectorAll('#eq .eq-av-col')].map(c=>Math.round(c.getBoundingClientRect().height));
-  // Les rangées de tuiles : la hauteur naturelle de chaque tuile, sans l'étirement de la rangée.
+  // Les rangées de tuiles (une grille par famille) : la hauteur naturelle de chaque tuile, sans l'étirement de la rangée.
   const T=[...document.querySelectorAll('#eq .eq-grille > .eq-t')],rangs={};
-  T.forEach(t=>{const y=t.offsetTop;(rangs[y]=rangs[y]||[]).push(t)});
+  T.forEach(t=>{const y=Math.round(t.getBoundingClientRect().top+document.getElementById('eq').scrollTop);(rangs[y]=rangs[y]||[]).push(t)});
   T.forEach(t=>t.style.alignSelf='start');
   const vides=Object.values(rangs).filter(L=>L.length>1).map(L=>{const h=L.map(t=>t.getBoundingClientRect().height);return Math.round(Math.max(...h)-Math.min(...h))});
   T.forEach(t=>t.style.alignSelf='');
   return {n:act.length,pire,quoi,av:Math.round(av),cols,vides,sh:document.getElementById('eq').scrollHeight,lignes:document.querySelectorAll('#eq .eq-av-b.tes-comptes li').length,
+    haut:Math.round(document.getElementById('eq-haut-s').getBoundingClientRect().height),cps:Math.max(...[...document.querySelectorAll('#eq .eq-t .eq-cps')].map(c=>c.querySelectorAll('.eq-cp').length)),
     bt:(document.querySelector('#eq .eq-av-plus')||{}).textContent||'',rows:document.querySelectorAll('#eq-t-clipsize .eq-cp').length,plus:(document.querySelector('#eq-t-clipsize .eq-cp-plusl')||{}).textContent||'',
     clip:(document.querySelector('#eq-t-clipsize .eq-pq')||{}).textContent,br:(document.querySelector('#eq-t-branche .eq-pq')||{}).textContent,heure:(document.querySelector('#eq-t-heure .eq-pq')||{}).textContent}});
 let eg=await mesure();
 ok(eg.n>20&&eg.pire<=4,eg.n+' comptes actifs : aucun texte ne nomme plus de quatre comptes (au plus '+eg.pire+')'+(eg.quoi.length?' : '+eg.quoi.join(' | '):''));
 ok(/^Conseil : /.test(eg.clip)&&eg.clip.length<200&&/^Conseil : /.test(eg.br)&&eg.br.length<220,'clip et branche : une phrase courte par conseil (« '+eg.clip+' » ; « '+eg.br+' »)');
 ok(/Pas d’horaire pour tes \d+ comptes/.test(eg.heure),'heure : « '+eg.heure.slice(0,80)+' »');
-ok(eg.rows===4&&/\+ \d+ comptes/.test(eg.plus),'les lignes réglables : quatre, puis « '+eg.plus+' »');
+ok(eg.rows===3&&eg.cps===3&&/^\+ \d+ comptes/.test(eg.plus),'les lignes réglables : trois par tuile, puis « '+eg.plus+' »');
+ok(mobile||eg.haut<560,'le haut reste compact : '+eg.haut+' px');
+ok(eg.sh<(mobile?9800:4600),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
 ok(eg.lignes<=5&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' lignes regroupées par conseil, puis « '+eg.bt+' »');
 ok(mobile||eg.av<900,'l’avis reste court : '+eg.av+' px (colonnes '+eg.cols.join(' / ')+')');
 ok(mobile||Math.max(...eg.cols)-Math.min(...eg.cols)<260,'les colonnes de l’avis ont des hauteurs comparables ('+eg.cols.join(' / ')+')');
