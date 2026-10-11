@@ -1,4 +1,4 @@
-// Captures de travail du monde (pas un test) : node monde-vues.mjs [1440 900] [base|port|auto|mer|nuit|pluie|sol|enseignes|tout]
+// Captures de travail du monde (pas un test) : node monde-vues.mjs [1440 900] [base|port|auto|mer|nuit|pluie|sol|enseignes|sens|tout]
 // (plusieurs à la suite : « sol,enseignes »)
 // Les images vont dans shots/vues/ (ou le dossier MV_OUT).
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -11,6 +11,8 @@ await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};
   window.fbAuth={currentUser:{uid:'moi'}};window.fbDb={};
   window.fbFns={collection:(db,c)=>c,doc:(db,c,id)=>c+'/'+id,setDoc:()=>Promise.resolve(),deleteDoc:()=>Promise.resolve(),onSnapshot:(ref,cb)=>()=>{}};
   localStorage.setItem('jd-monde-ciel',JSON.stringify({heure:'jour',meteo:'clair'}));
+  // (le guide d'arrivée ne s'ouvre pas tout seul : le scénario « sens » le montre)
+  window.mdSansGuide=true;
   m3Ouvrir()});
 const t0=Date.now();
 await p.waitForFunction(()=>window.MD&&MD.raf,{timeout:120000}).catch(()=>{});
@@ -225,6 +227,20 @@ if(SCS.includes('enseignes')){
   await v('ens-nuit-pylone',`const P=S.Pn, M=S.Md, x=P.x0-S.ux*14+S.lx*9, z=P.z0-S.uz*14+S.lz*9;return mvVueE(x,y(x,z)+1.7,z,M.x,M.y-6,M.z,50,true)`);
   await p.evaluate(()=>{window.mdcDate=()=>new Date();MD.ciel2.prefs={heure:'jour',meteo:'clair'};mdcCible(MD);mdcCalculer(MD,0,true);window.mdCamSuivre=window.mvCam0});
   await vue('ens-ciel',()=>{mdMode('ciel');MD.vol=null;MD.ciel={tx:MD.W.iles[1].x*.6,tz:MD.W.iles[1].z*.6,ty:0,d:700,yaw:.6,pitch:.8}},3000);
+}
+if(SCS.includes('sens')){
+  // Le sens du jeu, en captures d'écran de la page : le guide d'arrivée, le panneau « Ton empire » (ses onglets), un banc
+  // à placer (le fantôme vert), un défi lancé (ses portes, le chrono).
+  await p.evaluate(()=>{window.mdCamSuivre=window.mvCam0;const d=getUserData();d.monde=Object.assign({},d.monde,{guide:0})});
+  await vue('sens-guide',()=>{mdGuideOuvrir();mdGuideAller(2)},3500);
+  await vue('sens-guide2',()=>{mdGuideAller(1)},3500);
+  await vue('sens-empire',()=>{mdGuideFermer();mdEmpireOuvrir('empire')},2500);
+  await vue('sens-missions',()=>{mdEmpireOuvrir('missions')},1500);
+  await vue('sens-embellir',()=>{const d=getUserData();d.monde.or=400;mdEmpireOuvrir('embellir')},1500);
+  await vue('sens-defis',()=>{mdEmpireOuvrir('defis')},1500);
+  await vue('sens-placer',()=>{mdPanFermer();const b=MD.batis.find(x=>x.ile&&!x.ile.hub);const L=b.lot,fx=L.fx||0,fz=L.fz||1;
+    mdTeleporter(MD,L.x+fx*9.5,L.z+fz*9.5,Math.atan2(-fz,fx));MD.camPitch=.32;MD.camDist=8;MD.camYaw=MD.p.ry+Math.PI+.6;for(let i=0;i<10;i++)mdMarche(MD,1/30);mddChoisir('fontaine')},3000);
+  await vue('sens-course',()=>{mddAnnuler();mdfLancer('cite-auto');MD.camPitch=.2;MD.camDist=9;MD.cle={av:true};for(let i=0;i<40;i++){mdConduire(MD,1/30);mdfFrame(MD,1/30)}MD.cle={}},3000);
 }
 if(SC==='siege'){
   // Le conducteur à sa place : une voiture et une moto arrêtées sur l'avenue d'une île, vues de côté de près

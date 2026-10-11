@@ -15,6 +15,8 @@ await p.evaluate(()=>{
   window.fbFns={collection:(db,c)=>c,doc:(db,c,id)=>c+'/'+id,setDoc:(r,o)=>{_ecrits.push([r,o]);return Promise.resolve()},deleteDoc:()=>Promise.resolve(),onSnapshot:(ref,cb)=>{window._snap=cb;return ()=>{}}};
   // Un après-midi clair (la météo du test ne dépend pas de Paris).
   localStorage.setItem('jd-monde-ciel',JSON.stringify({heure:'jour',meteo:'clair'}));
+  // (le guide d'arrivée est testé par monde-sens.mjs)
+  window.mdSansGuide=true;
   m3Ouvrir();
 });
 await p.waitForFunction(()=>window.MD&&MD.raf,{timeout:120000}).catch(()=>{});
