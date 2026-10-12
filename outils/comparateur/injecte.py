@@ -38,6 +38,10 @@ js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').rea
 # L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : après tous les modules,
 # dont ils lisent les données (comparateur, Discipline, comptes linkés…).
 js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.js').read_text(encoding='utf-8')
+# Les vocaux des notes de session (outils/vocal/) : styles avant responsive.css, code en dernier.
+VX = ICI.parent / 'vocal'
+css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'

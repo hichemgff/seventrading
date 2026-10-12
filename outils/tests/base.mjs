@@ -5,11 +5,11 @@ export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
 const INDEX=path.resolve(S,'../../index.html');
 export const DECALAGE=Number(process.env.JD_PORT)||0;
 fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
-export async function ouvrir(port,W,H,gl){
+export async function ouvrir(port,W,H,gl,extra){
   // JD_PORT décale tous les ports : deux copies du dépôt peuvent lancer le même test en même temps.
   port+=DECALAGE;
   const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
-  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});

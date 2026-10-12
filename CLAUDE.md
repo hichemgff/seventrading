@@ -185,6 +185,30 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   une séance ajoutée à la main (« + Séance » : `ajoutee:true`), qui attend son CSV
   (bouton « CSV de la séance ») ou sa saisie. Test : `csvjour.mjs`.
   Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
+  **Pas de séance le samedi ni le dimanche** (demande de l'utilisateur) : le report de l'équation du risque
+  (`eqJourDuCompte`) ne crée plus de séance un jour de week-end (`jourWeekend`, date lue telle quelle), il ne
+  s'écrit que dans une séance déjà là ; au chargement, une séance du week-end qui ne porte que ce report
+  (« À saisir », seulement ◆ — `jourEquationSeule` : ni P&L, ni trades ce jour-là, ni note, ni capture, ni vocal,
+  ni payout) s'efface. Test : `seances.mjs`.
+- **Les vocaux des notes de session** (`outils/vocal/vocal.js` et `vocal.css`, préfixe `vx`, état `VX` ; demande de
+  l'utilisateur : « pouvoir faire des vocaux pour la description de notre session ») : sous le champ « Notes de
+  session » d'une séance (`vxHTML('f', index)` dans `renderDays`) et dans le journal d'un groupe linké
+  (`vxHTML('g', date)` dans `lkSeanceHTML`, pour tous ses comptes), « Enregistrer un vocal » (`vxDemarrer`) :
+  micro du navigateur (`getUserMedia` + `MediaRecorder`, opus 16 kb/s, **5 min au plus**), point rouge, minuteur,
+  niveau de la voix, et **ce qui est dit s'écrit en direct** (`SpeechRecognition`, `fr-FR` ; Chrome, Edge, Safari —
+  sinon le vocal est gardé tel quel et le bouton le dit). « Terminer » (`vxTerminer`) : le texte (majuscule, point)
+  s'ajoute aux notes (`vxNotes`, recopié dans les comptes linkés de même date), le son va dans la réserve IndexedDB
+  du coffre-fort (`vaultPut`, comme les captures : un document Firestore plafonne à 1 Mo) et sa fiche dans la séance :
+  `d.vocaux = [{id, ms, at ('AAAA-MM-JJ HH:MM' de Paris), type, size, pk (onde : 40 chiffres 0-9), tx (texte écrit),
+  sync}]` ; marque micro dans le résumé de la séance (`.dm.vxk`). « Annuler » ne garde rien ; un flux muet (micro pris
+  par la retranscription sur certains téléphones) ne garde que le texte ; la fiche fermée en route termine et garde le
+  vocal sur le bon compte. **Lecteur maison** (rien de natif) : lecture / pause, onde qu'on touche ou qu'on règle au
+  clavier pour avancer (`vxAller`, `vxTouche`), durée, vitesse ×1 / ×1,5 / ×2, suppression (`vxSupprimer`,
+  `jdConfirmer` : le son part, le texte des notes reste). **Copie dans Firestore** (`vocaux/{uid}_{id}`, son en base64,
+  ≤ 640 Ko) pour l'écouter sur un autre appareil (`vxRapatrier`) ; tant que la règle ci-dessous n'est pas publiée,
+  l'écriture est refusée sans bruit et le vocal reste écoutable sur l'appareil où il a été enregistré (ailleurs : bouton
+  éteint, « sur l'appareil où il a été enregistré »). Micro refusé ou absent : fenêtre `jdAlerte`. Test : `vocal.mjs`
+  (micro et retranscription simulés ; 1440, 390, 360).
 - **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
   comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
   son carnet ; un CSV importé **depuis la page du groupe** `view-lien` (`tvImp.lien`)
@@ -228,6 +252,15 @@ match /prive/{uid} {
   allow write: if request.auth != null && request.auth.uid == uid;
   allow read: if request.auth != null && (request.auth.uid == uid
     || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.autorises);
+}
+```
+
+### Règle Firestore attendue pour les vocaux (à publier)
+
+```
+match /vocaux/{id} {
+  allow read, delete: if connecte() && resource.data.uid == request.auth.uid;
+  allow create, update: if connecte() && request.resource.data.uid == request.auth.uid;
 }
 ```
 
@@ -1660,7 +1693,8 @@ node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe L
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
-node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
+node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire », pas de séance le week-end
+node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
