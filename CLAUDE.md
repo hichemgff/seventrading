@@ -726,6 +726,16 @@ sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en 
 semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
 lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
 jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
+**Tes comptes en cours, tes séances, tes objectifs refaits en pupitres** (choix de l'utilisateur : « refaire » comme les
+autres sections ; matière du trésor : `vt-salle` + `a2-pu`, sol, halo qui suit la souris `a2PuLier`, faisceau, mot géant
+`a2PuFond`) : **Comptes** — « En direct », titre et taux (`.a2-taux`), le P&L en cours qui compte et ce qui se passe (prêts,
+mode boss), le filtre de phase, **la course** (`.a2-co` : chaque compte en pion à logo à son avancement vers l'objectif ou le
+prochain payout, couloirs dont l'écart suit la largeur, zone Mode boss, clic = la fiche), cinq instruments à filets (en cours,
+mode boss, prêts, le plus proche, reste à faire), puis les cartes (`.a2-cas-w`) ; **Séances** — le net des 30 dernières qui
+compte, l'anneau des gagnantes en tube, les barres des séances et la courbe du cumul en gris discret (`.a2-se-cum`), cinq
+instruments (série et ses pastilles, meilleure, pire, moyenne, gagnantes), les cinq dernières en petites cartes à page de
+date ; **Objectifs** — une carte à cadran par objectif de la semaine et du mois (`.a2-gk-*` : période, logo, anneau en tube,
+valeur / cible, reste ou marge ; atteint vert, dépassé rouge), « Tout voir », les séances restantes. Rien en mouvement réduit.
 Test : `accueil.mjs` (et 390 844).
 
 ### La Discipline, ex-Risk Management (`outils/discipline/discipline.js` et `discipline.css`)

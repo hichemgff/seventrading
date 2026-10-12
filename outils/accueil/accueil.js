@@ -31,7 +31,7 @@ function a2FirmeTxt(f){
   var d=document.createElement('div');d.innerHTML=String(jdNomFirme(f));return (d.textContent||String(f)).trim();
 }
 function a2Auj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
-var A2_ICO={
+var A2_ICO={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   moy:'<path d="M4 18h16"/><path d="M7 14l3-3 3 2 4-5"/>',
   eclair:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
@@ -57,14 +57,19 @@ function acc2Rendre(data){
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
+  a2PuLier(h);
   a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
-  try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
   a2Brancher(h);
   if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h);a2Compter(h)}
 }
 
+/* Le halo de chaque pupitre suit la souris. */
+function a2PuLier(h){
+  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  h.querySelectorAll('.a2-pu').forEach(function(t){t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))}});
+}
 /* ─── Les chiffres ─── */
 function a2Donnees(data){
   var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
@@ -322,6 +327,14 @@ function a2LierCartes(h){
     c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
   });
 }
+/* Le décor d'un pupitre de l'accueil (la matière du trésor : sol, halo, faisceau, mot géant). */
+function a2PuFond(mot){return '<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span><i class="vt-s-mot a2-pu-mot" aria-hidden="true">'+mot+'</i>'}
+function a2Ton(v){return v>0?'pos':v<0?'neg':'nul'}
+
+/* ─── 3. Tes comptes en cours : un pupitre (choix de l'utilisateur : « refaire » comme les autres sections) ───
+   En tête le P&L en cours qui compte et ce qui se passe (mode boss, prêts) ; à droite la course — chaque compte
+   posé à son avancement vers l'objectif (ou le prochain payout), un clic = la fiche ; dessous cinq instruments ;
+   puis les cartes des comptes. */
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});
   var nb={challenge:0,funded:0,live:0};act.forEach(function(c){nb[c.live?'live':c.ph]++});
@@ -340,63 +353,108 @@ function a2ComptesHTML(D){
   var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
   var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>validés</span>':'')
     +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>financés payés</span>':'');
-  return '<section class="a2-s a2-comptes" aria-labelledby="a2-cp-t">'
-    +'<header class="a2-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2><p>Chaque jauge montre le chemin vers l’objectif. Un clic ouvre la fiche.</p></div>'
-      +'<div class="a2-h-d">'+taux+'</div></header>'
-    +(act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'')
-    +'<div class="a2-cas" data-carre>'+cartes+'</div></section>';
+  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>En direct</span>'
+    +'<h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2></div><div class="a2-h-d">'+taux+'</div></header>';
+  var filtre=act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'';
+  if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+    +'<div class="a2-pu-c seul"><div class="a2-pu-g"><span class="a2-pu-k">Aucun compte en cours</span><p class="a2-pu-p">Ajoute un challenge, un financé ou un live : il apparaîtra ici avec son chemin vers l’objectif.</p></div></div></section>'
+    +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
+  // le P&L en cours et ce qui se passe
+  var plT=l.reduce(function(t,c){return t+c.pl},0);
+  var fait=function(c){return c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible};
+  var boss=l.filter(function(c){return !fait(c)&&c.pct>=50}).length, prets=l.filter(fait).length;
+  var phr=[];
+  if(prets)phr.push(a2Plur(prets,'compte')+' '+(prets>1?'prêts':'prêt')+(l.some(function(c){return c.cyc&&fait(c)})?' (objectif ou payout)':' à valider'));
+  if(boss)phr.push(boss+' en mode boss');
+  if(!phr.length)phr.push(l.filter(function(c){return c.nSe}).length?'Ils avancent séance après séance.':'Ils attendent leur première séance.');
+  // la course : chaque compte à son avancement, en couloirs pour ne pas se chevaucher
+  var tri=l.slice().sort(function(a,b){return a.pct-b.pct}), lanes=[], pos=[], maxL=window.innerWidth<=640?6:4, larg=window.innerWidth>1100?Math.min(1400,window.innerWidth)*.5:window.innerWidth-90, seuil=Math.max(4.5,30/Math.max(200,larg)*100);
+  tri.forEach(function(c){var p=Math.max(0,Math.min(100,c.pct)), k=0;while(k<maxL-1&&lanes[k]!=null&&p-lanes[k]<seuil)k++;lanes[k]=p;pos.push(k)});
+  var nl=Math.min(maxL,Math.max(1,Math.max.apply(null,pos.concat([0]))+1));
+  var pions=tri.map(function(c,i){
+    var k=c.live?'live':c.ph, p=Math.max(0,Math.min(100,c.pct)), cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    var ton=c.live?'li':c.pl>0?'pos':c.pl<0?'neg':'nul';
+    return '<button type="button" class="a2-pion '+ton+(fait(c)?' fait':'')+'" style="--p:'+p.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" aria-label="'+a2E(c.nom+' · '+Math.round(p)+' %')+'"'
+      +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>'+Math.round(p)+' % '+(c.cyc?'du prochain payout':'de l’objectif')+' · '+a2M(c.pl,true)+'</div><em>Ouvrir la fiche</em>')
+      +' onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')">'+(a2Logo(c.f)||'<i class="a2-pion-pt"></i>')+'</button>';
+  }).join('');
+  var course='<div class="a2-pu-d"><span class="a2-pu-k">La course'+'<em>'+(A2F==='tous'?'vers l’objectif ou le prochain payout':'vers '+(A2F==='challenge'?'l’objectif':'le prochain payout'))+'</em></span>'
+    +'<div class="a2-co" style="--nl:'+nl+'" data-carre><i class="a2-co-boss" aria-hidden="true"><em>Mode boss</em></i><i class="a2-co-piste" aria-hidden="true"></i>'
+    +[0,25,50,75,100].map(function(t){return '<i class="a2-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===0?'Départ':t===100?'But':t+' %')+'</em></i>'}).join('')
+    +pions+'</div></div>';
+  // les instruments
+  var proche=l.filter(function(c){return !fait(c)}).sort(function(a,b){return b.pct-a.pct})[0];
+  var reste=l.filter(function(c){return c.ph==='challenge'&&c.cible>0}).reduce(function(t,c){return t+Math.max(0,c.cible-c.pl)},0), nCh=l.filter(function(c){return c.ph==='challenge'&&c.cible>0}).length;
+  var parPh=[nb.challenge?a2Plur(nb.challenge,'challenge'):'',nb.funded?a2Plur(nb.funded,'financé'):'',nb.live?nb.live+' live':''].filter(Boolean).join(' · ');
+  var k=function(ic,lib,val,sous,cls){return '<div class="a2-pu-i'+(cls?' '+cls:'')+'"><dt>'+a2Ico(ic)+lib+'</dt><dd>'+val+'</dd><span>'+sous+'</span></div>'};
+  var ks='<dl class="a2-pu-ks">'
+    +k('cible','En cours','<b class="a2-nb" data-v="'+l.length+'">'+l.length+'</b>',A2F==='tous'?parPh:a2Plur(l.length,'compte'))
+    +k('flamme','Mode boss','<b>'+boss+'</b>','de 50 % au but',boss?'boss':'')
+    +k('eclair','Prêts','<b>'+prets+'</b>',prets?'objectif ou payout atteint':'aucun pour l’instant',prets?'ok':'')
+    +k('roi','Le plus proche',proche?'<b>'+Math.round(proche.pct)+' %</b>':'—',proche?a2E(proche.nom):'tous sont arrivés')
+    +k('cal','Reste à faire',nCh?'<b class="a2-nb" data-v="'+Math.round(reste)+'">'+a2M(reste)+'</b>':'—',nCh?'sur '+a2Plur(nCh,'challenge'):'aucun challenge')
+    +'</dl>';
+  return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+    +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">P&amp;L en cours'+(A2F==='tous'?'':' · '+{challenge:'challenges',funded:'financés',live:'live'}[A2F])+'</span>'
+      +'<b class="a2-pu-net a2-nb '+a2Ton(plT)+'" data-v="'+Math.round(plT)+'">'+a2M(plT,true)+'</b><p class="a2-pu-p">'+phr.join(' · ')+'</p>'+filtre+'</div>'
+      +course+'</div>'+ks+'</section>'
+    +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
 }
 
-/* ─── 4. Tes séances ─── */
+/* ─── 4. Tes séances : un pupitre ───
+   Le net des 30 dernières séances qui compte, la part de gagnantes en anneau, les barres des séances avec la
+   courbe du cumul par-dessus ; cinq instruments ; les cinq dernières en petites cartes. */
 function a2SeancesHTML(D){
   var S=D.seances.slice(-30);
   var g=S.filter(function(s){return s.v>0}).length, n=S.length;
+  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>Les 30 dernières, tous comptes confondus</span><h2 id="a2-se-t">Tes séances</h2></div></header>';
+  if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
+    +'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
   var serie=0,signe=0;
   for(var i=S.length-1;i>=0;i--){var sg=S[i].v>0?1:S[i].v<0?-1:0;if(!sg)break;if(!signe)signe=sg;if(sg!==signe)break;serie++}
   var best=S.reduce(function(b,s){return !b||s.v>b.v?s:b},null), pire=S.reduce(function(b,s){return !b||s.v<b.v?s:b},null);
-  var tot=S.reduce(function(a,s){return a+s.v},0);
-  var graphe='';
-  if(n){
-    var W=600,H=170;
-    // La ligne zéro se place selon la part des gains et des pertes : tout vert, elle est en bas.
-    var mp=Math.max(0,Math.max.apply(null,S.map(function(s){return s.v}))), mn=Math.max(0,-Math.min.apply(null,S.map(function(s){return s.v})));
-    var tt=(mp+mn)||1, y0=10+(H-20)*mp/tt, ech=(H-20)/tt;
-    var pas=W/30, bw=Math.max(4,pas-4), x0=W-n*pas;
-    var barres=S.map(function(s,i){
-      var hh=Math.max(1.5,Math.abs(s.v)*ech), x=x0+i*pas+(pas-bw)/2, y=s.v>=0?y0-hh:y0;
-      return '<rect class="'+(s.v>=0?'p':'n')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
-        +a2Tip('<div class="a2-tt-h"><b class="'+(s.v>=0?'pos':'neg')+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
-        +' style="--d:'+(i*22)+'ms"/>';
-    }).join('');
-    graphe='<svg class="a2-se-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="P&amp;L des '+n+' dernières séances">'
-      +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="a2-se-0"/>'+barres+'</svg>'
-      +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span>'+a2Jour(S[n-1].iso)+'</span></div>';
-  }
-  var R=30,C=2*Math.PI*R, tg=n?g/n:0;
-  // Cinq cartes vivantes (choix de l'utilisateur : « plus design, avec des cartes et des animations ») : une icône
-  // teintée, une couleur par sens, un chiffre qui compte, un petit graphique chacune. Couleurs pleines.
-  var cum=0, pts=S.map(function(x){cum+=x.v;return cum}), lo=Math.min(0,...pts), hi=Math.max(0,...pts), sp=(hi-lo)||1;
-  var spark=n>1?'<svg class="a2-sk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+pts.map(function(v,k){return (k?'L':'M')+(k/(n-1)*100).toFixed(1)+' '+(26-(v-lo)/sp*24).toFixed(1)}).join(' ')+'" pathLength="1"/></svg>':'';
-  var mxv=Math.max(1,...S.map(function(x){return Math.abs(x.v)}));
-  var carte=function(cls,ic,lib,val,vis,sous){return '<div class="a2-tk a2-st '+cls+'"><i class="a2-tk-i">'+a2Ico(ic)+'</i><dt>'+lib+'</dt><dd>'+val+'</dd>'+vis+(sous?'<span>'+sous+'</span>':'')+'</div>'};
-  var cpt=function(v){return '<b class="a2-nb" data-v="'+v+'">'+a2M(v,true)+'</b>'};
-  var stats=n?'<dl class="a2-se-tks">'
-      +'<div class="a2-tk a2-st reu'+(tg>=.5?' vert':' rouge')+'"><i class="a2-tk-i">'+a2Ico('cible')+'</i><dt>Gagnantes</dt>'
-        +'<dd class="a2-st-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(tg*100)+' %</b></dd>'
-        +'<span>'+g+' sur '+a2Plur(n,'séance')+'</span></div>'
-      +carte(tot<0?'rouge':'vert','roi','Net',cpt(tot),spark,'sur '+a2Plur(n,'séance'))
-      +carte(signe<0?'rouge':'vert','flamme','Série en cours',serie?a2Plur(serie,signe>0?'verte':'rouge'):'—','<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,k){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'" style="--k:'+k+'"></i>'}).join('')+'</span>','')
-      +carte('vert','eclair','Meilleure',cpt(best.v),'<i class="a2-tk-j"><u style="--w:'+(Math.abs(best.v)/mxv*100).toFixed(1)+'%"></u></i>',a2Jour(best.iso))
-      +carte(pire.v<0?'rouge':'vert','cal','Pire',cpt(pire.v),'<i class="a2-tk-j"><u style="--w:'+(Math.abs(pire.v)/mxv*100).toFixed(1)+'%"></u></i>',a2Jour(pire.iso))
-    +'</dl>':'';
-  var derniers=n?'<div class="a2-se-l"><h3>Les dernières</h3>'+S.slice(-5).reverse().map(function(s){
-      return '<div class="a2-se-r '+(s.v<0?'neg':'pos')+'"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span>'
-        +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div>':'';
-  return '<section class="a2-s a2-seances" aria-labelledby="a2-se-t">'
-    +'<header class="a2-h"><div><h2 id="a2-se-t">Tes séances</h2><p>Les 30 dernières, tous comptes confondus.</p></div></header>'
-    +(n?stats+'<div class="a2-se-c"><div class="a2-se-gr" data-carre>'+graphe+'</div>'+derniers+'</div>'
-      :'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div>')
-    +'</section>';
+  var tot=S.reduce(function(a,s){return a+s.v},0), moy=tot/n;
+  // les barres et la courbe du cumul
+  var W=600,H=190;
+  var mp=Math.max(0,Math.max.apply(null,S.map(function(s){return s.v}))), mn=Math.max(0,-Math.min.apply(null,S.map(function(s){return s.v})));
+  var tt=(mp+mn)||1, y0=12+(H-24)*mp/tt, ech=(H-24)/tt;
+  var pas=W/30, bw=Math.max(4,pas-5), x0=W-n*pas;
+  var barres=S.map(function(s,i){
+    var hh=Math.max(1.5,Math.abs(s.v)*ech), x=x0+i*pas+(pas-bw)/2, y=s.v>=0?y0-hh:y0;
+    return '<rect class="'+(s.v>0?'p':s.v<0?'n':'z')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
+      +a2Tip('<div class="a2-tt-h"><b class="'+(s.v>=0?'pos':'neg')+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
+      +' style="--d:'+(i*22)+'ms"/>';
+  }).join('');
+  var cum=0, pts=S.map(function(x){cum+=x.v;return cum}), lo=Math.min(0,Math.min.apply(null,pts)), hi=Math.max(0,Math.max.apply(null,pts)), sp=(hi-lo)||1;
+  var cy=function(v){return (10+(H-20)*(hi-v)/sp).toFixed(1)}, cx=function(k){return (x0+k*pas+pas/2).toFixed(1)};
+  var courbe=n>1?'<path class="a2-se-cum" d="'+pts.map(function(v,k){return (k?'L':'M')+cx(k)+' '+cy(v)}).join(' ')+'" pathLength="1"/>'
+    +'<circle class="a2-se-cpt" cx="'+cx(n-1)+'" cy="'+cy(pts[n-1])+'" r="4"/>':'';
+  var graphe='<div class="a2-se-gr" data-carre><svg class="a2-se-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="P&amp;L des '+n+' dernières séances">'
+    +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="a2-se-0"/>'+barres+courbe+'</svg>'
+    +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span class="a2-se-leg"><i class="b"></i>séances<i class="c"></i>cumul</span><span>'+a2Jour(S[n-1].iso)+'</span></div></div>';
+  // l'anneau des gagnantes
+  var R=30,C=2*Math.PI*R, tg=g/n;
+  var anneau='<span class="a2-pu-an '+(tg>=.5?'pos':'neg')+'"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(tg*100)+'<small>%</small></b></span>';
+  var k=function(ic,lib,val,sous,cls){return '<div class="a2-pu-i'+(cls?' '+cls:'')+'"><dt>'+a2Ico(ic)+lib+'</dt><dd>'+val+'</dd><span>'+sous+'</span></div>'};
+  var cpt=function(v){return '<b class="a2-nb '+a2Ton(v)+'" data-v="'+Math.round(v)+'">'+a2M(v,true)+'</b>'};
+  var ks='<dl class="a2-pu-ks">'
+    +k('flamme','Série en cours',serie?'<b class="'+(signe>0?'pos':'neg')+'">'+serie+'</b> <small>'+(signe>0?(serie>1?'vertes':'verte'):(serie>1?'rouges':'rouge'))+'</small>':'—',
+        '<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,q){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'" style="--k:'+q+'"></i>'}).join('')+'</span>')
+    +k('eclair','Meilleure',cpt(best.v),a2Jour(best.iso))
+    +k('cal','Pire',cpt(pire.v),a2Jour(pire.iso))
+    +k('roi','Moyenne',cpt(moy),'par séance')
+    +k('cible','Gagnantes','<b>'+g+'</b> <small>/ '+n+'</small>',Math.round(tg*100)+' % des séances')
+    +'</dl>';
+  var derniers='<div class="a2-se-l"><h3>Les dernières</h3><div class="a2-se-rs">'+S.slice(-5).reverse().map(function(s,q){
+      var d=new Date(s.iso+'T12:00:00');
+      return '<div class="a2-se-r '+a2Ton(s.v)+'" style="--k:'+q+'"><span class="a2-se-pg" aria-hidden="true"><em>'+A2_MOIS[d.getMonth()].replace('.','')+'</em><b>'+d.getDate()+'</b></span>'
+        +'<span class="a2-se-tx"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span></span>'
+        +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div></div>';
+  return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
+    +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">Net sur '+a2Plur(n,'séance')+'</span>'
+      +'<b class="a2-pu-net a2-nb '+a2Ton(tot)+'" data-v="'+Math.round(tot)+'">'+a2M(tot,true)+'</b>'
+      +'<div class="a2-pu-rg">'+anneau+'<p class="a2-pu-p">'+g+' gagnante'+(g>1?'s':'')+' sur '+n+'<br>'+a2M(moy,true)+' en moyenne par séance</p></div></div>'
+      +'<div class="a2-pu-d">'+graphe+'</div></div>'+ks+derniers+'</section>';
 }
 
 /* ─── 5. Le mois, en grand : le calendrier lui-même (kalAccueil) ─── */
@@ -404,19 +462,39 @@ function a2MoisHTML(){
   return '<section class="a2-s a2-mois-s" aria-label="Le calendrier du mois"><div class="kal kal-acc" id="kal-home" data-casse="non"></div></section>';
 }
 
-/* ─── 6. Les objectifs, s'il y en a ─── */
+/* ─── 6. Tes objectifs, s'il y en a : une plaque, une carte à cadran par objectif (semaine et mois en cours) ─── */
 function a2ObjectifsHTML(data){
-  if(typeof periodKey!=='function')return '';
-  var n=function(p){var k=periodKey(p);return (data.goals||[]).filter(function(g){return g.period===p&&(g.periodKey||k)===k}).length};
-  var w=n('week'), m=n('month');
-  if(!w&&!m)return '';
-  return '<section class="a2-s a2-obj" aria-labelledby="a2-ob-t">'
-    +'<header class="a2-h"><div><h2 id="a2-ob-t">Tes objectifs</h2><p>Ceux de la semaine et du mois en cours.</p></div>'
+  if(typeof periodKey!=='function'||typeof goalValue!=='function')return '';
+  var L=[];
+  ['week','month'].forEach(function(p){var k=periodKey(p);(data.goals||[]).forEach(function(g){if(g.period===p&&(g.periodKey||k)===k)L.push(g)})});
+  if(!L.length)return '';
+  var nw=L.filter(function(g){return g.period==='week'}).length, nm=L.length-nw;
+  var etat=function(g){return typeof goalOver==='function'&&goalOver(g)?'ko':typeof goalDone==='function'&&goalDone(g)?'ok':'cours'};
+  L.sort(function(a,b){var o={cours:0,ko:1,ok:2};return (a.period===b.period?0:a.period==='week'?-1:1)||o[etat(a)]-o[etat(b)]});
+  var faits=L.filter(function(g){return etat(g)==='ok'}).length;
+  var R=30,C=2*Math.PI*R;
+  var cartes=L.map(function(g,i){
+    var src=typeof goalSrc==='function'?goalSrc(g.source):{name:'',unit:''}, val=goalValue(g), tgt=Number(g.target)||0, e=etat(g);
+    var f=function(v){return src.unit==='$'?a2M(v):(Math.round(v*100)/100).toLocaleString('fr-FR')};
+    var pct=tgt>0?Math.max(0,Math.min(100,val/tgt*100)):0, bas=g.dir==='down';
+    var reste=e==='ko'?'Dépassé de '+f(val-tgt):e==='ok'?(bas?'Plafond tenu':'Atteint'):(bas?'Marge '+f(tgt-val):'Reste '+f(tgt-val));
+    var logo=g.firm?a2Logo(g.firm):'';
+    return '<button type="button" class="a2-gk-k '+e+'" style="--k:'+i+'" onclick="switchView(\'goals\')">'
+      +'<span class="a2-gk-h"><i class="a2-gk-per">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
+      +'<span class="a2-gk-an"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/>'
+        +(pct>0?'<circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+Math.round(pct)+'<small>%</small></b></span>'
+      +'<span class="a2-gk-t">'+a2E(g.label||src.name)+'</span>'
+      +'<span class="a2-gk-v"><b>'+f(val)+'</b> / '+f(tgt)+'</span>'
+      +'<span class="a2-gk-r">'+(e==='ok'?a2Ico('check'):'')+reste+'</span></button>';
+  }).join('');
+  var P=typeof goalPace==='function'?goalPace({period:'week',periodKey:periodKey('week')}):null;
+  return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'+a2PuFond('Objectifs')
+    +'<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</span>'
+      +'<h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2></div>'
       +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
-    +'<div class="a2-ob-c">'
-      +(w?'<div><h3>Cette semaine <span class="a2-n" id="h-objw-count">'+w+'</span></h3><div class="hobj" id="h-objw"></div></div>':'')
-      +(m?'<div><h3>Ce mois-ci <span class="a2-n" id="h-obj-count">'+m+'</span></h3><div class="hobj" id="h-obj"></div></div>':'')
-    +'</div></section>';
+    +'<div class="a2-gk-g">'+cartes+'</div>'
+    +(P?'<p class="a2-gk-pace">'+a2Plur(P.left,'séance')+' restante'+(P.left>1?'s':'')+' cette semaine</p>':'')
+    +'</section>';
 }
 
 /* ─── Les bulles ─── */
