@@ -156,7 +156,7 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
 
 /* ── Les ponts de pierre : un tablier (deux voies dallées, deux trottoirs, deux parapets) porté par des arches. Les piles
    (tous les 15 m, 3 m d'épaisseur) descendent jusqu'au fond ; entre elles, une arche en plein cintre (surbaissée là où le
-   tablier est bas), sous laquelle on passe à la nage. Les passerelles de bois entre les îles, les pontons de la marina. ── */
+   tablier est bas), sous laquelle on passe à la nage. Les passerelles de bois entre les îles, les pontons du port. ── */
 var MDR_PILE=3, MDR_TRAVEE=15;
 function mdPontPiles(P){
   if(P.piles)return P.piles;
@@ -292,7 +292,8 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
         var x2=a.x+ux*s2+lx*sg*(h+1.25), z2=a.z+uz*s2+lz*sg*(h+1.25);
         mdArbreVille(S,x2,yT,z2,rnd,o.essence);
         I.poser(g,mdvT(I,'boite','pierre'),mdvMatM(x2,yT+.005,z2,ry,1.2,.03,1.2,m4),mdvC(0x8A8070))}}
-    if(o.garer){for(var s3=5.5;s3<L-5;s3+=5.7){if(rnd()>.62)continue;
+    // (une borne sur quatre à peu près a sa monture : plus clairsemées que des voitures, et chaque cheval coûte à dessiner)
+    if(o.garer){for(var s3=5.5;s3<L-5;s3+=5.7){if(rnd()>.27)continue;
       // (dans le sens de la marche : on roule à droite, le trottoir est à leur droite)
       var x3=a.x+ux*s3+lx*sg*(h-1.02), z3=a.z+uz*s3+lz*sg*(h-1.02), ry3=ry+(sg>0?0:Math.PI)+(rnd()-.5)*.04;
       if(typeof mdvhGarer==='function')mdvhGarer(S,x3,yC,z3,ry3,rnd)}}

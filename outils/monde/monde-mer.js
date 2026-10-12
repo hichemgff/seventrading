@@ -1,11 +1,11 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — la mer (outils/monde/) : nager et piloter les yachts (choix de l'utilisateur : « j'aimerais
-   pouvoir conduire les yachts et nager aussi »).
+   Le monde Minotor — la mer (outils/monde/) : nager et tenir la barre des navires (choix de l'utilisateur : « j'aimerais
+   pouvoir conduire les yachts et nager aussi » ; avec la Grèce antique : des trières, des galères, des barques).
    Nager : on entre dans la mer depuis une plage (on y marche tant qu'on a pied, on nage au-delà de 1,15 m de fond)
    ou l'on saute d'un quai, d'un ponton — jamais par-dessus le garde-corps d'un pont. On nage en surface (Maj : plus
    vite), sous les ponts, jusqu'au large de l'archipel ; on ressort sur une plage ou en remontant sur un ponton (à
    moins de 1,35 m au-dessus de l'eau) ; un quai trop haut ne se grimpe pas.
-   Piloter : E à côté d'un bateau de la marina (depuis son ponton, ou à la nage) pour prendre la barre ; Z / S les gaz
+   La barre : E à côté d'un navire du port (depuis son ponton, ou à la nage) pour la prendre ; Z / S les rameurs
    et la marche arrière, Q / D la barre, Maj la pleine puissance, E pour lâcher la barre — près d'un ponton ou d'un quai
    on y descend, au large on plonge. Une conduite de bateau : il met du temps à prendre de la vitesse, ne tourne bien
    qu'en avançant (au ralenti, un peu, grâce au propulseur d'étrave), répond à la barre avec retard, glisse en virage,
@@ -30,23 +30,22 @@ function mdSolPied(S,x,z,y0,eau){
 
 /* ── Les bateaux : leurs mesures, leur nom, ce qu'ils savent faire ── */
 function mdBateauDim(N){var ty=N.n.userData.type, B=ty&&typeof MDB!=='undefined'&&MDB&&MDB[ty];return B?{L:B.L,l:B.l,h:B.h,ty:ty}:{L:N.L0||20,l:(N.L0||20)/4.3,h:(N.L0||20)*.3,ty:null}}
-function mdBateauNom(N){var ty=N.n.userData.type;return ty==='Superyacht'?'Superyacht':/^Voilier/.test(ty||'')?'Voilier':'Yacht à moteur'}
+function mdBateauNom(N){var ty=N.n.userData.type, B=ty&&MDB&&MDB[ty];return B&&B.spec?B.spec.nom:'Navire'}
 // Vitesse de pointe (m/s), accélération (m/s²), marche arrière, virage (rad/s à pleine barre), propulseur d'étrave,
 // tirant d'eau (m), tirant d'air (m).
 function mdBateauC(N){
-  var d=mdBateauDim(N), ty=d.ty||'';
-  if(ty==='Superyacht')return {vmax:11,acc:.9,vrev:2.2,tour:.17,etrave:.05,tirant:2.9,air:d.h};
-  if(/^Voilier/.test(ty))return {vmax:7.5,acc:1,vrev:1.8,tour:.3,etrave:.06,tirant:2.45,air:d.h};
-  return {vmax:15,acc:1.7,vrev:2.6,tour:.26,etrave:.08,tirant:2.6,air:d.h};
+  var d=mdBateauDim(N), B=d.ty&&MDB&&MDB[d.ty], c=B&&B.spec;
+  if(c)return {vmax:c.vmax,acc:c.acc,vrev:c.vrev,tour:c.tour,etrave:c.etrave,tirant:c.tirant,air:d.h};
+  return {vmax:7,acc:1,vrev:1.6,tour:.25,etrave:.06,tirant:1.2,air:d.h};
 }
-/* Le poste de barre : le pont le plus haut où l'on tienne debout, au-dessus du milieu (le flybridge d'un yacht) ou à
-   l'arrière d'un voilier (son cockpit) — cherché une fois par modèle dans les triangles de la coque. */
+/* Le poste de barre : sur le pont de poupe, entre les deux rames-gouvernails (donné par le navire ; sinon cherché une fois
+   dans les triangles de la coque). */
 function mdBarrePoste(N){
   var d=mdBateauDim(N), B=d.ty&&MDB&&MDB[d.ty];
   if(B&&B.barre)return B.barre;
   var res={x:0,y:Math.min(2.2,d.h*.3),z:-d.L*.3};
   if(!B){return res}
-  var zs=d.ty==='Superyacht'?[.02,-.06,-.14,-.4]:/^Voilier/.test(d.ty)?[-.4,-.36,-.44,-.3]:[.06,0,-.08,-.4];
+  var zs=[-.38,-.3,-.42,-.2];
   for(var i=0;i<zs.length;i++){var y=mdBateauPont(B,0,zs[i]*d.L,d.h-1.2);if(y!=null){res={x:0,y:y,z:zs[i]*d.L};break}}
   B.barre=res;return res;
 }
@@ -100,7 +99,7 @@ function mdBateauProche(S){
   return best;
 }
 function mdBateauInvite(S,N){
-  mdInvite(S,'<b>'+mdE(mdBateauNom(N))+'</b><span>'+(N.libre?'Laissé ici':'Amarré à la marina')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Prendre la barre</button>');
+  mdInvite(S,'<b>'+mdE(mdBateauNom(N))+'</b><span>'+(N.libre?'Laissé ici':'Amarré au port')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Prendre la barre</button>');
 }
 
 /* ── Les ronds dans l'eau : une éclaboussure quand on plonge, le sillage d'un nageur ou d'un bateau ── */

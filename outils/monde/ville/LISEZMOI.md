@@ -26,21 +26,3 @@ dans son propre dossier, et ne rien y exécuter.
 
 Au loin, les immeubles ne sont plus des pièces : leurs façades sont peintes au chargement du monde dans un atlas
 (`mdvAtlas`, `outils/monde/monde-ville.js`), à partir de ces mêmes pièces.
-
-## Les bateaux
-
-`3d/ville/bateaux.glb` vient de trois modèles de Sketchfab sous licence CC BY 4.0 (crédits obligatoires : ils sont dans
-`3d/ville/LICENCE.txt` et dans le panneau « Les commandes » du monde). Ils se téléchargent sans compte depuis le miroir
-Objaverse (`https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/…`) :
-
-- « Yacht » de Sergei — `000-118/0dd451f295d049cea20c17d3ffa87ee3.glb`
-- « Yate » de vicente betoret ferrero — `000-109/38cd0b9138c64c4fa5fb125c5f6796f6.glb`
-- « Sailboat » de Sergei — `000-094/76d0b1e24be14d2f9a524bfce3001aeb.glb`
-
-```
-node bateaux.mjs <Yacht.glb> <Yate.glb> <Sailboat.glb> ../../../3d/ville/bateaux.glb
-```
-
-Le script les remet à l'échelle réelle (40, 24 et 17 m), la proue vers +z et la ligne de flottaison à y = 0 (tirants
-d'eau relevés sur les modèles), fusionne les matières, ajoute le voilier au port (voiles affalées), garde dans les extras
-de chaque nœud le haut du mât (le pavillon) et les dimensions, passe les textures en WebP et compresse le tout.

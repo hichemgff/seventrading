@@ -145,10 +145,11 @@ ok(auto.n>40&&auto.d>2,'la circulation avance ('+auto.n+' cavaliers et chars, '+
 const vh=await p.evaluate(()=>{if(!MDVH||!MDCH)return {ko:true};const g=MD.garees||[];
   const r={chevaux:mdvhIds('cheval').length,chars:mdvhIds('char').length,allures:Object.keys(MDCH.gaits).join(','),poses:MDCH.nF,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size,
     dessins:MD.scene.children.filter(o=>/^mdch-/.test(o.name)).length};
-  // Monter sur le cheval attaché le plus proche d'un point de la cité, partir au galop.
-  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='cheval')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
+  // Monter sur le cheval attaché le plus proche de l'entrée d'une île (ses rues sont droites), le mener au milieu de la
+  // voie (devant lui, la monture attachée suivante), partir au galop.
+  mdMode('marche');const q0=mdArrivee(MD,MD.W.iles[1]);mdTeleporter(MD,q0.x,q0.z,q0.ry);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='cheval')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
   mdTeleporter(MD,b.x+Math.cos(b.ry)*1.5,b.z-Math.sin(b.ry)*1.5,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
-  mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;const x0=V.x,z0=V.z;
+  mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;V.x+=Math.cos(V.ry)*2.4;V.z-=Math.sin(V.ry)*2.4;const x0=V.x,z0=V.z;
   MD.cle={av:true,run:true};r.v=0;const vus={};let y0=1e9,y1=-1e9;
   for(let i=0;i<150;i++){mdConduire(MD,1/30);mdvhFrame(MD,1/30);r.v=Math.max(r.v,V.v);if(V.an&&V.an[0])vus[V.an[0].g]=1;if(i>90){const h=MD.p.y-V.y;y0=Math.min(y0,h);y1=Math.max(y1,h)}}
   r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');r.vues=Object.keys(vus).join(',');r.berce=y1-y0;
@@ -221,23 +222,28 @@ const dep=await p.evaluate(()=>{if(!MDVH)return {};
   MD.trafic.v.length=0;MD.trafic.v.push(c,...autres);MD.garees=MD.garees.filter(q=>q!==g);
   return r});
 ok(dep.arret&&dep.touche===0&&dep.passe&&dep.dec>1&&dep.retour,'une monture laissée sur la voie : le char s’arrête derrière, la double par la gauche (décalé de '+(dep.dec||0).toFixed(1)+' m, passé en '+(dep.t||0).toFixed(1)+' s) sans la toucher ('+dep.touche+'), puis revient dans sa voie');
-// Les bateaux : les vrais modèles (un superyacht par payout, des yachts, des voiliers ; au port, voiles affalées), dessinés
-// en instances, un pavillon chacun ; à quai comme au large, toute leur route est sur l'eau.
+// Les navires de l'Antiquité, faits en code (une trière par payout, des galères qui rament, des marchands sous voile ; au
+// port, des galères et des barques), dessinés en instances, un pavillon chacun ; à quai comme au large, toute leur route
+// est sur l'eau ; les rames battent quand le navire avance.
 const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).length;
   const eau=(x,z)=>mdHaut(MD.W,x,z)<-1;
   const quaiKo=n.filter(N=>N.quai).filter(N=>{const B=MDB[N.n.userData.type],c=Math.cos(N.n.rotation.y),s=Math.sin(N.n.rotation.y),q=N.n.position;
     return [-1,-.5,0,.5,1].some(k=>!eau(q.x+s*B.L/2*k*.95,q.z+c*B.L/2*k*.95))}).length;
   const largeKo=n.filter(N=>!N.quai).filter(N=>{const ca=Math.cos(N.a),sa=Math.sin(N.a);for(let k=0;k<32;k++){const f=k/32*Math.PI*2,u=Math.cos(f)*N.ra,v=Math.sin(f)*N.rb;if(!eau(ca*(N.rc+u)-sa*v,sa*(N.rc+u)+ca*v))return true}return false}).length;
-  return {vrais:!!MDB,n:n.length,sy:n.filter(N=>N.n.userData.type==='Superyacht').length,att:Math.min(9,pay),inst:(MD.flotteI||[]).length,drap:MD.flotteDr?MD.flotteDr.liste.length:0,
-    quai:n.filter(N=>N.quai).length,affales:n.filter(N=>N.n.userData.type==='Voilier_amarre').length,voiles:n.filter(N=>N.voile).length,quaiKo,largeKo,
+  const rames=(MD.flotteI||[]).filter(e=>e.rame), bat=rames.reduce((s,e)=>{for(let i=0;i<e.im.count;i++)s=Math.max(s,e.rame.getX(i));return s},0);
+  return {vrais:!!MDB,n:n.length,sy:n.filter(N=>N.n.userData.type==='Triere').length,att:Math.min(9,pay),inst:(MD.flotteI||[]).length,drap:MD.flotteDr?MD.flotteDr.liste.length:0,
+    quai:n.filter(N=>N.quai).length,affales:n.filter(N=>N.quai&&N.n.userData.type==='Barque').length,galeres:n.filter(N=>N.quai&&N.n.userData.type==='Galere').length,voiles:n.filter(N=>N.voile).length,quaiKo,largeKo,
+    rames:rames.length,bat:bat,types:Object.keys(MDB).join(','),
     tri:Object.keys(MDB).map(k=>k+' '+MDB[k].prims.reduce((t,p)=>t+(p.geo.index?p.geo.index.count:p.geo.attributes.position.count)/3,0)).join(', ')}});
-ok(bat.vrais&&bat.sy===bat.att&&bat.affales>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'les bateaux : '+bat.n+' (dont '+bat.sy+' superyachts pour '+bat.att+' payouts, '+bat.quai+' à quai dont '+bat.affales+' voiliers voiles affalées, '+bat.voiles+' voilier'+(bat.voiles>1?'s':'')+' sous voiles), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
+ok(bat.vrais&&/Triere/.test(bat.types)&&/Galere/.test(bat.types)&&/Marchand/.test(bat.types)&&/Barque/.test(bat.types),'les navires de l’Antiquité, faits en code ('+bat.types+')');
+ok(bat.sy===bat.att&&bat.affales>0&&bat.galeres>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'la flotte : '+bat.n+' navires (dont '+bat.sy+' trières pour '+bat.att+' payouts, '+bat.quai+' à quai : '+bat.galeres+' galères et '+bat.affales+' barques, '+bat.voiles+' marchand'+(bat.voiles>1?'s':'')+' sous voile), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
+ok(bat.rames>=3&&bat.bat>.3,'les rames battent au large (trois rangs pour une trière ; '+bat.rames+' dessins de rames, '+(bat.bat*100).toFixed(0)+' %)');
 ok(bat.quaiKo===0&&bat.largeKo===0,'tous les bateaux sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
 console.log('     modèles : '+bat.tri);
 const barre=await p.evaluate(()=>{mdMode('marche');
-  // Un yacht à quai, la proue vers le large.
+  // Une galère à quai, la proue vers le large.
   const auLarge=n=>Math.sin(n.n.rotation.y)*n.n.position.x+Math.cos(n.n.rotation.y)*n.n.position.z>0;
-  const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Yacht'&&auLarge(n))||MD.navires.find(n=>n.quai&&auLarge(n))||MD.navires.find(n=>n.quai);
+  const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Galere'&&auLarge(n))||MD.navires.find(n=>n.quai&&auLarge(n))||MD.navires.find(n=>n.quai);
   const q=N.n.position, d=mdBateauDim(N), c=Math.cos(N.n.rotation.y), s=Math.sin(N.n.rotation.y);
   // Depuis l'eau, le long de son flanc : l'invite, puis E.
   mdTeleporter(MD,q.x+c*(d.l/2+1.6),q.z-s*(d.l/2+1.6),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;for(let i=0;i<3;i++)mdMarche(MD,1/30);
@@ -249,15 +255,15 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;pire=-99;ko=0;
   pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
-  r.fond=pire;r.pont=ko;r.g=mdBarreCode(MD);r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
+  r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
   pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
   mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
   return r});
-ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’un yacht à quai : E pour prendre la barre (debout au poste, à '+barre.poste+' m)');
-ok(barre.v>2&&barre.d>8&&barre.cabre,'les gaz : il prend de la vitesse et se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre le fait virer ('+(barre.vire?'oui':'non')+')');
-ok(barre.vire&&barre.fond<-2.6&&barre.pont===0,'il ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m) et ne passe sous aucun pont ('+barre.pont+')');
+ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’une galère à quai : E pour prendre la barre (debout au poste du timonier, à '+barre.poste+' m)');
+ok(barre.v>2&&barre.d>8&&barre.cabre&&barre.rame>.3,'les rameurs : elle prend de la vitesse, ses rames battent, elle se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre la fait virer ('+(barre.vire?'oui':'non')+')');
+ok(barre.vire&&barre.fond<-(barre.tirant+.2)&&barre.pont===0,'elle ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m pour '+(barre.tirant||0).toFixed(2)+' m de tirant d’eau) et ne passe sous aucun pont ('+barre.pont+')');
 ok(/^b:\d+\.-?[\d.]+$/.test(barre.vu),'les autres te voient à la barre (g = « '+barre.vu+' »)');
-ok(barre.quitte,'on lâche la barre : le bateau reste où il est, on descend ('+barre.apres+')');
+ok(barre.quitte,'on lâche la barre : la galère reste où elle est, on descend ('+barre.apres+')');
 await p.evaluate(()=>{mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.14;MD.camDist=9;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);
 await p.screenshot({path:S+'shots/monde-cite-'+W+'.png'});
 await p.evaluate(()=>{const il=MD.W.iles[1];const q=mdArrivee(MD,il);mdTeleporter(MD,q.x,q.z,q.ry);MD.camYaw=q.ry+Math.PI;MD.camPitch=.15;MD.camDist=8;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);

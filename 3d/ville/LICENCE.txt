@@ -1,7 +1,7 @@
 Le décor de la ville du monde Minotor (ville.glb, nature.glb, rue.glb, tx/) est fabriqué à partir de ressources
 libres dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) : aucune
-attribution n'est exigée, nous remercions leurs auteurs. Les bateaux (bateaux.glb) et le cheval (cheval.glb) sont
-sous CC BY 4.0 : leurs crédits, plus bas, sont obligatoires.
+attribution n'est exigée, nous remercions leurs auteurs. Le cheval (cheval.glb) est sous CC BY 4.0 : ses crédits,
+plus bas, sont obligatoires. Les navires sont faits en code par le jeu.
 
 Modèles 3D — Quaternius (https://quaternius.com)
   Downtown City MegaKit [Standard]   https://quaternius.itch.io/downtown-city-megakit
@@ -22,19 +22,8 @@ Les textures des immeubles et de la végétation viennent des kits Quaternius ci
 Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
 (https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
 
-Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; bateaux.mjs pour les bateaux ; voir LISEZMOI.md) ;
+Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; voir LISEZMOI.md) ;
 outils/monde/antique/ pour les textures de la cité antique et le cheval.
-
-Bateaux (bateaux.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
-https://creativecommons.org/licenses/by/4.0/). Modifiés pour le jeu : remis à l'échelle et à la flottaison,
-matières fusionnées, textures réduites et recompressées, voiles ôtées pour le voilier au port.
-  « Yacht » par Sergei (https://sketchfab.com/sergeif)
-     https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3
-  « Yate » par vicente betoret ferrero (https://sketchfab.com/deathcow)
-     https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6
-  « Sailboat » par Sergei (https://sketchfab.com/sergeif)
-     https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb
-Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).
 
 Le cheval (cheval.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/). Modifié pour le jeu : ses animations d'origine ôtées (le jeu l'anime

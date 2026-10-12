@@ -16,7 +16,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 var MDVH=null, MDCH=null;
 // Jusqu'où un cheval est dessiné en détail (au-delà, sa version allégée), et un char avec ses détails.
-var MDVH_PRES=40;
+var MDVH_PRES=28;
 // Les réglages : vitesse de pointe (m/s), accélération et freinage (m/s²), braquage (rad), adhérence (g), recul de la
 // caméra (m), recul maximal (m/s). Un cheval tourne court (il pivote presque sur place au pas) ; un char tourne large.
 var MDVH_DEF={cheval:{vmax:13,acc:3.4,frein:6.5,dmax:.95,adh:.75,cam:5.4,vrev:1.4},char:{vmax:12,acc:2.8,frein:5.5,dmax:.5,adh:.7,cam:8.6,vrev:1.1}};
@@ -494,7 +494,7 @@ function mdvhIds(cat){return MDVH?Object.keys(MDVH).filter(function(k){return !c
 /* ══ Le rendu : tous les chevaux et les chars (attachés, de la circulation, le tien, ceux des autres) ══ */
 function MdMontures(S){
   var T=THREE;this.S=S;
-  this.ch=new MdChevaux(S.scene,S.env,window.matchMedia&&matchMedia('(pointer:coarse)').matches?28:48,220);
+  this.ch=new MdChevaux(S.scene,S.env,window.matchMedia&&matchMedia('(pointer:coarse)').matches?16:28,220);
   this.ca=new MdChars(S);
   // Les rênes des montures proches : deux traits par cheval, de la bouche aux mains (un seul dessin).
   var n=64, g=new T.BufferGeometry(), p=new Float32Array(n*4*3);g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));

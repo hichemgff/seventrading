@@ -56,7 +56,7 @@ function mdPlanMonde(firmes){
     if(d-ra-rb<8)continue;
     W.passerelles.push({x0:A.x+Math.cos(ab)*ra,z0:A.z+Math.sin(ab)*ra,x1:B.x-Math.cos(ab)*rb,z1:B.z-Math.sin(ab)*rb,l:3.2,type:'passerelle',h:2.2});
   }
-  // Les pontons de la marina : du quai de la cité vers le large, entre deux ponts.
+  // Les pontons du port : du quai de Cnossos vers le large, entre deux ponts.
   W.hub.urb.ports.forEach(function(p){W.pontons.push({x0:p.x0,z0:p.z0,x1:p.x1,z1:p.z1,l:3,type:'ponton',h:0,ya:W.hub.urb.placeH,yb:1.1,profil:'ponton'})});
   W.tous=W.ponts.concat(W.passerelles,W.pontons);
   W.tous.forEach(function(p){p.dx=p.x1-p.x0;p.dz=p.z1-p.z0;p.L=Math.hypot(p.dx,p.dz);p.ux=p.dx/p.L;p.uz=p.dz/p.L});
@@ -130,7 +130,7 @@ function mdSurPont(W,x,z){
   return null;
 }
 /* Le tablier : il part de niveau avec la rue, culmine au milieu en une arche douce (6 % de pente au plus), redescend.
-   Un ponton de la marina descend du quai par une passerelle puis flotte à fleur d'eau. */
+   Un ponton du port descend du quai par une passerelle puis flotte à fleur d'eau. */
 function mdTablier(W,P,s){
   if(P.ya==null||P.yb==null){P.ya=Math.max(.6,mdHaut(W,P.x0,P.z0));P.yb=Math.max(.6,mdHaut(W,P.x1,P.z1))}
   if(P.profil==='ponton')return s<9?P.ya+(P.yb-P.ya)*mdLiss(0,9,s):P.yb;
@@ -280,7 +280,7 @@ function mdUrbanismeHub(W){
     lot(86.5,true,9,14,-7.5,'faubourg');lot(86.5,true,9,14,7.5,'faubourg');
     lot(104.5,false,9,15,-8.5,'quai');lot(104.5,false,9,15,8.5,'quai');
   });
-  // La marina : trois pontons entre deux ponts, au bord du quai.
+  // Le port : trois pontons entre deux ponts, au bord du quai.
   [0,1,2].forEach(function(q){
     var a=U.radiales[(q*4+1)%N]+dA/2, r0=mdRayonCote(il,a)-1, c=Math.cos(a), s=Math.sin(a);
     U.ports.push({a:a,r:r0,x0:c*r0,z0:s*r0,x1:c*(r0+34),z1:s*(r0+34)});
