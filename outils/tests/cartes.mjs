@@ -47,5 +47,23 @@ await p.screenshot({path:S+'shots/cartes_'+W+'.png'});
 // Survol de la courbe
 const sv=await p.evaluate(()=>{const s=document.querySelector('.account-card[data-name="A2"] .acc-chart-svg');if(!s)return null;const r=s.getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+r.height/2}});
 if(sv){await p.mouse.move(sv.x,sv.y);await p.waitForTimeout(300);await p.screenshot({path:S+'shots/cartes_survol_'+W+'.png'})}
+// Ce qu'on a saisi reste du texte (nom, firme, notes de séance, règles du compte) et la carte s'ouvre toujours
+const xs=await p.evaluate(async()=>{
+  const d=getUserData(), k='L\'atelier "2"', a=JSON.parse(JSON.stringify(d.accounts.A4));
+  a.displayName='Atelier <i>2</i>';a.propFirm='<img src=x onerror="window.__xss=1">Maison';
+  a.challenge.days[0].notes='</textarea><img src=x onerror="window.__xss=2">';
+  a.rules=[{label:'<img src=x onerror="window.__xss=3">',value:'P&L<buffer',desc:'"citée"'}];
+  d.accounts[k]=a;openPhase('challenge');await new Promise(r=>setTimeout(r,800));
+  const c=[...document.querySelectorAll('.account-card')].find(e=>e.dataset.name===k);
+  const r={carte:!!c,tete:c?c.querySelector('.acc-header').textContent.replace(/\s+/g,' ').trim():''};
+  if(c){c.click();await new Promise(r=>setTimeout(r,800))}
+  r.ouvert=currentAccount===k;
+  const ta=document.querySelector('#modal-days .day-card textarea');r.note=ta?ta.value:null;
+  r.regle=[...document.querySelectorAll('#acc-rules-grid .acc-rule-label,#acc-rules-grid .acc-rule-value')].map(e=>e.textContent);
+  r.img=document.querySelectorAll('img[src="x"]').length;r.xss=window.__xss||0;
+  closeAccountPage();return r});
+ok(xs.carte&&xs.ouvert&&/<i>2<\/i>/.test(xs.tete)&&/<img src=x/.test(xs.tete),'nom et firme en texte, la carte au nom spécial s’ouvre : '+xs.tete);
+ok(xs.note==='</textarea><img src=x onerror="window.__xss=2">'&&xs.regle.join('|')==='<img src=x onerror="window.__xss=3">|P&L<buffer'&&!xs.img&&!xs.xss,
+  'notes et règles relues en texte, aucune balise injectée : '+JSON.stringify({note:xs.note,regle:xs.regle,img:xs.img,xss:xs.xss}));
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

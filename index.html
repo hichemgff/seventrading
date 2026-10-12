@@ -24247,6 +24247,9 @@ async function basculerPayout(name){
    notes et son P&L, consultables comme n'importe quel autre. */
 function carteCompte(name,data){
     const acc=data.accounts[name];
+    // Le nom du compte et sa prop firm, tels qu'on les a saisis, ne deviennent jamais du HTML ni du code :
+    // la carte se dessine aussi dans le dossier d'un membre ouvert par un admin.
+    const nj=lkJs(name);
     const phaseData=acc[currentPhase];
     const size=acc.size||50000;
     // Auto-apply funded daily min by size (25K=$100, 50K=$250) — only if target absent/zero
@@ -24279,28 +24282,28 @@ function carteCompte(name,data){
     const ligneBas=currentPhase==='challenge'?ddLigneCarte(acc):cycleLigneCarte(cyc);
     // Pass button only shows on active challenge cards
     const passBtn=(currentPhase==='challenge'&&!isPassed&&!isBlown)
-      ?`<button class="pass-btn" onclick="event.stopPropagation();markChallengePassed('${name}')">✓ CHALLENGE PASSÉ</button>`
+      ?`<button class="pass-btn" onclick="event.stopPropagation();markChallengePassed('${nj}')">✓ CHALLENGE PASSÉ</button>`
       :'';
-    const deleteBtn=(!isPassed&&!isBlown)?`<button onclick="event.stopPropagation();removeAccount('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase">SUPPRIMER</button>`:'';
-    const blownBtn=(!isPassed&&!isBlown)?`<button class="blown-btn" onclick="event.stopPropagation();markAccountBlown('${name}')">✗ COMPTE CRAMÉ</button>`:'';
+    const deleteBtn=(!isPassed&&!isBlown)?`<button onclick="event.stopPropagation();removeAccount('${nj}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase">SUPPRIMER</button>`:'';
+    const blownBtn=(!isPassed&&!isBlown)?`<button class="blown-btn" onclick="event.stopPropagation();markAccountBlown('${nj}')">✗ COMPTE CRAMÉ</button>`:'';
     // Tout compte peut avoir produit un payout — challenge comme finance, et
     // meme un compte depuis crame, dont le retrait reste un fait acquis.
     const poSorti=!!acc.payoutSorti;
     // Financé ou live : le bouton signale un payout et son montant (il sort
     // du solde). Challenge : la simple marque d'avant.
     const payoutBtn=currentPhase==='funded'
-      ?`<button class="payout-btn${poSorti?' on':''}" data-tip="Signaler un payout : son montant sort du solde" onclick="event.stopPropagation();signalerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`
-      :`<button class="payout-btn${poSorti?' on':''}"  data-tip="${poSorti?'Retirer la marque':'Marquer que ce compte a sorti un payout'}" onclick="event.stopPropagation();basculerPayout('${name}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`;
+      ?`<button class="payout-btn${poSorti?' on':''}" data-tip="Signaler un payout : son montant sort du solde" onclick="event.stopPropagation();signalerPayout('${nj}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`
+      :`<button class="payout-btn${poSorti?' on':''}"  data-tip="${poSorti?'Retirer la marque':'Marquer que ce compte a sorti un payout'}" onclick="event.stopPropagation();basculerPayout('${nj}')">${poSorti?'✓ PAYOUT SORTI':'$ PAYOUT SORTI'}</button>`;
     const poBloc=poSorti?`<div class="acc-payout"><div class="acc-payout-hd">✓ Payout sorti</div></div>`:'';
     // Un compte crame se remet en course ou se supprime, depuis sa carte.
     const blownActions=isBlown?`<div class="acc-blown-act">
       ${payoutBtn}
-      <button class="restore-btn" onclick="event.stopPropagation();restoreAccount('${name}')">↻ Restaurer</button>
-      <button class="delete-btn" onclick="event.stopPropagation();deleteAccountPermanently('${name}')">✗ Supprimer</button></div>`:'';
+      <button class="restore-btn" onclick="event.stopPropagation();restoreAccount('${nj}')">↻ Restaurer</button>
+      <button class="delete-btn" onclick="event.stopPropagation();deleteAccountPermanently('${nj}')">✗ Supprimer</button></div>`:'';
     // Actions on passed challenge cards: undo validation + delete permanently
     const passedActions=isPassed?`
-      <div class="acc-act2">${payoutBtn}<button onclick="event.stopPropagation();undoChallengePassed('${name}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button></div>
-      <button onclick="event.stopPropagation();deletePassedChallenge('${name}')" style="margin-top:6px;width:100%;background:transparent;border:1px solid rgba(255,48,64,0.4);color:var(--red);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.background='var(--red)';this.style.color='var(--bg)'" onmouseout="this.style.background='transparent';this.style.color='var(--red)'">✗ SUPPRIMER DÉFINITIVEMENT</button>`:'';
+      <div class="acc-act2">${payoutBtn}<button onclick="event.stopPropagation();undoChallengePassed('${nj}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button></div>
+      <button onclick="event.stopPropagation();deletePassedChallenge('${nj}')" style="margin-top:6px;width:100%;background:transparent;border:1px solid rgba(255,48,64,0.4);color:var(--red);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.background='var(--red)';this.style.color='var(--bg)'" onmouseout="this.style.background='transparent';this.style.color='var(--red)'">✗ SUPPRIMER DÉFINITIVEMENT</button>`:'';
     // Apex funded — buffer + payout dual targets
     const APEX_TARGETS = {
       25000:  { buffer: 1100, payout: 2100 },
@@ -24381,15 +24384,15 @@ function carteCompte(name,data){
       +'<span class="ab-l">BOSS</span>'
       +'<span class="ab-hp" aria-label="'+Math.round(progressPct)+' % de l’objectif"><i class="ab-hp-v"></i><i class="ab-hp-c"></i><i class="ab-hp-g"></i><i class="ab-hp-t"></i></span>'
       +'<span class="ab-v"><em>'+bossBut+' dans</em><b>$'+Math.max(0,Math.round(bossReste)).toLocaleString('en-US')+'</b></span></div>':'';
-    return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${name}" draggable="false" onclick="openAccountPage('${name}')">
+    return `<div class="account-card clickable${isPassed?' passed':''}${isBlown?' blown':''}${bossNiv?' boss boss-'+bossNiv:''}" data-name="${esc(name)}" draggable="false" onclick="openAccountPage('${nj}')">
       ${bossHTML}
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
-      <div class="acc-header"><div><div class="acc-name">${esc(nomCompte(acc))}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
+      <div class="acc-header"><div><div class="acc-name">${esc(nomCompte(acc))}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${esc(acc.propFirm||'—')} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
       <div class="acc-pl ${plClass}">${sign}$${Math.abs(total).toLocaleString('en-US')} / ${sign}${Math.abs(total/(size/100)).toFixed(2)}%</div>
       ${tvBadge}
 
-      <div onclick="event.stopPropagation();openChartModal('${name.replace(/'/g,"\\'")}')" style="cursor:pointer">${buildEquityChart(phaseData, total, currentPhase)}<div class="acc-chart-expand-hint">CLIQUE POUR AGRANDIR ↗</div></div>
+      <div onclick="event.stopPropagation();openChartModal('${nj}')" style="cursor:pointer">${buildEquityChart(phaseData, total, currentPhase)}<div class="acc-chart-expand-hint">CLIQUE POUR AGRANDIR ↗</div></div>
 
       ${isApexFunded ? `
       <div class="acc-target-block apex ${reachedClass}">
@@ -25277,7 +25280,7 @@ function renderDays(){
         <div class="day-date-wrap">
           <span class="day-date-lbl">Date de la séance</span>
           <div class="day-date-row">
-            <input type="date" class="day-date-input" value="${d.date||''}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
+            <input type="date" class="day-date-input" value="${esc(d.date||'')}" onchange="updateDay(${i},'date',this.value,this)" title="Date réelle de cette session"/>
             <button type="button" class="day-csv" onclick="event.stopPropagation();tvJourImport(${i})"
               title="Importer le CSV Tradovate de cette séance — le P&amp;L net, les trades et la plage horaire seront remplis">⤓ CSV de la séance</button>
           </div>
@@ -25304,7 +25307,7 @@ function renderDays(){
           <input type="url" value="${esc(d.video||'')}" placeholder="https://youtu.be/… — colle le lien de ton enregistrement" onchange="updateDay(${i},'video',this.value,this)"/></div>
         <div class="day-field day-field-full"><div class="day-field-label">Capture du graphique</div>
           ${shotHTML(i,d)}</div>
-        <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${d.notes||''}</textarea></div>
+        <div class="day-field day-field-full"><div class="day-field-label">Notes de session</div><textarea placeholder="Setups pris, observations, leçons..." onchange="updateDay(${i},'notes',this.value)">${esc(d.notes||'')}</textarea></div>
         <div class="day-field day-field-full">${dayRiskHTML(i,d)}</div>
       </div>
       </div>
@@ -25807,9 +25810,9 @@ function renderAccountRules(){
   grid.innerHTML=rules.map((r,i)=>`
     <div class="acc-rule ${r.kind||''}">
       <button class="acc-rule-del" onclick="removeAccountRule(${i})" title="Supprimer">×</button>
-      <div class="acc-rule-label" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'label',this.textContent)">${r.label||'RÈGLE'}</div>
-      <div class="acc-rule-value" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'value',this.textContent)">${r.value||''}</div>
-      <div class="acc-rule-desc" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'desc',this.textContent)">${r.desc||''}</div>
+      <div class="acc-rule-label" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'label',this.textContent)">${esc(r.label||'RÈGLE')}</div>
+      <div class="acc-rule-value" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'value',this.textContent)">${esc(r.value||'')}</div>
+      <div class="acc-rule-desc" contenteditable="true" spellcheck="false" onblur="updateAccountRule(${i},'desc',this.textContent)">${esc(r.desc||'')}</div>
     </div>
   `).join('');
 }
