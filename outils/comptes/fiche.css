@@ -175,7 +175,7 @@ html.v2 #account-page-host .modal-summary .summary-val{color:#F6F6F8!important;t
 #modal-hero.cpt-entree .cpt-fh-dec .mot{animation:cpt-mot 1.2s cubic-bezier(.16,1,.3,1) both}
 #modal-hero.cpt-entree .cpt-fh-dec .sol{animation:cpt-sol-in 1.1s cubic-bezier(.2,.8,.2,1) both,cpt-sol 6.5s linear 1.1s infinite}
 #modal-hero.cpt-entree .cpt-an .cr line.on{animation:cpt-cran .4s ease both;animation-delay:calc(200ms + var(--k)*16ms)}
-#modal-hero.cpt-entree .cpt-an .v,#modal-hero.cpt-entree .cpt-an .vi,#modal-hero.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
+#modal-hero.cpt-entree .cpt-an .v,#modal-hero.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
 #modal-hero.cpt-entree .cpt-an .pt{animation:cpt-pt-in .45s cubic-bezier(.3,1.6,.5,1) 1.3s both}
 #modal-hero.cpt-entree .cpt-pc-v{animation:cpt-pc-v 1.2s cubic-bezier(.2,.8,.2,1) .3s both}
 @keyframes cpt-pc-v{from{width:0}}

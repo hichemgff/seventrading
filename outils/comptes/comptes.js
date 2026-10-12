@@ -146,7 +146,6 @@ function cptCadranHTML(E,R){
   var r=60*sc, ap=(p/100)*Math.PI*2-Math.PI/2, s='';
   s+='<g class="cr">'+crans+'</g><circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="f" pathLength="100"/>';
   if(p>0)s+='<circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
-    +'<circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="vi" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
     +'<circle class="pt" cx="'+(R+r*Math.cos(ap)).toFixed(2)+'" cy="'+(R+r*Math.sin(ap)).toFixed(2)+'" r="'+(4.2*sc).toFixed(2)+'"/>';
   if(E.apex&&E.cyc&&E.cyc.B>0&&E.cible>0){
     var ab=(E.cyc.B/E.cible)*Math.PI*2-Math.PI/2;

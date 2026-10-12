@@ -295,9 +295,6 @@ html.v2 .account-card.cpt-c .cpt-mb:focus-visible{outline:2px solid #fff;outline
 .cpt-an .f{stroke:rgba(255,255,255,.06);stroke-width:5}
 .cpt-an .v{stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(var(--cf),.55))}
 .cpt-c.fait .cpt-an .v,.cpt-c.cpt-passed .cpt-an .v{stroke:var(--c2)}
-/* l'anneau en tube, à la matière de la pastille certificat : le liseré (.v) et son cœur sombre teinté (.vi) */
-.cpt-an .v{stroke-width:7.5}
-.cpt-an .vi{fill:none;stroke:color-mix(in srgb,var(--c) 13%,#111113);stroke-width:4.6;stroke-linecap:round}
 .cpt-an .pt{fill:#0E0E10;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(var(--cf),.6));transform-box:fill-box;transform-origin:center}
 .cpt-c.cpt-active .cpt-an .pt{animation:cpt-pt 2.6s ease-in-out infinite}
 @keyframes cpt-pt{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
@@ -483,7 +480,7 @@ html.v2 .cpt-menu .cpt-mi.danger:is(:hover,:focus,:focus-visible){background:rgb
 .cpt-entree .cpt-c{animation:cpt-monte .7s cubic-bezier(.2,.8,.2,1) both}
 .cpt-entree .cpt-an .cr line.on{animation:cpt-cran .4s ease both;animation-delay:calc(220ms + var(--k)*16ms)}
 @keyframes cpt-cran{from{stroke:rgba(255,255,255,.13)}}
-.cpt-entree .cpt-an .v,.cpt-entree .cpt-an .vi,.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.3s cubic-bezier(.2,.8,.2,1) .15s both}
+.cpt-entree .cpt-an .v,.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.3s cubic-bezier(.2,.8,.2,1) .15s both}
 @keyframes cpt-anneau{from{stroke-dasharray:0 100}}
 .cpt-entree .cpt-an .pt{animation:cpt-pt-in .45s cubic-bezier(.3,1.6,.5,1) 1.2s both}
 @keyframes cpt-pt-in{from{opacity:0;transform:scale(0)}}

@@ -308,9 +308,9 @@ html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .
 ,#vc#vc#vc#vc){stroke:var(--ve-p)!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,
   #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .v,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-ja .v
-,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:var(--ve-l)!important}
+,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:none!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .pt
-,#vc#vc#vc#vc){fill:#0E0E10!important;stroke:var(--ve-p)!important;filter:var(--ve-l)!important}
+,#vc#vc#vc#vc){fill:#0E0E10!important;stroke:var(--ve-p)!important;filter:none!important}
 /* les autres anneaux, arcs et crans verts : réussite, jours gagnants, prochain payout, carnet, statistiques, Discipline,
    Objectifs, quiz, Empire, notes du comparateur et des guides, repères de l'accueil */
 html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.kal-j-r circle.v,
@@ -319,14 +319,6 @@ html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.
   .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
   .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
 ,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:var(--ve-l)!important}
-/* … en tube, comme la pastille certificat (choix de l'utilisateur : « je veux cet effet sur l'anneau, le sombre ») : le liseré
-   garde le vert du certificat, le cœur est sombre (filtre #jd-tube de v12.js) ; pas les petits anneaux des cases du calendrier */
-html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,#acc2 .a2-ja .v,
-  #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ja-g path.v[stroke="#2FCB6E" i],
-  .dsc-anneau .arc,.dsc-mi .arc,.obj-anneau:not(.rate) .obj-an .arc,.obj-carte:not(.retard):not(.mal) .obj-ca .arc,.obj-ap-i:not(.mal) .obj-ap-an .arc,
-  .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
-  .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
-,#vc#vc#vc#vc){filter:url(#jd-tube) var(--ve-l)!important}
 /* les médaillons des repères (accueil) : la bague de crans */
 html.v2 :is(.ech3.plein .ech3-r .k
 ,#vc#vc#vc#vc){stroke:var(--ve)!important}
