@@ -61862,8 +61862,9 @@ function mdvMarbre(env,cannel,o){
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vCu;\n'+MDV_BUMP)
       .replace('#include <map_fragment>','#include <map_fragment>\n{float v=mdN3(vMdPos*vec3(.9,2.2,.9))*.6+mdN3(vMdPos*3.1)*.4;float vn=1.-smoothstep(.0,.05,abs(v-.52));diffuseColor.rgb*=(.9+.12*mdN3(vMdPos*.5))*(1.-.12*vn);}')
       .replace('#include <normal_fragment_maps>',cannel
-        // (une cannelure qui ne couvre plus quatre pixels s'efface : sinon les fûts moirent, des rayures qui grouillent)
-        ?'{float dd=length(vMdPos-cameraPosition);float fq=vCu.x*20.;float aa=1.-smoothstep(.2,.42,fwidth(fq));float fl=pow(abs(sin(fq*3.14159)),.5)*aa*(1.-smoothstep(25.,60.,dd));vec2 dH=vec2(dFdx(fl),dFdy(fl))*.9;normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=1.-.14*aa+.14*fl;}'+MDV_MOUILLE
+        // (le creux de chaque cannelure : 2,8 cm au plus profond, sa pente calculée — pas lue d'un pixel à l'autre, qui
+        // grouillait en tirets ; une cannelure qui ne couvre plus quatre pixels s'efface : sinon les fûts moirent)
+        ?'{float dd=length(vMdPos-cameraPosition);float fq=vCu.x*20.;float aa=(1.-smoothstep(.2,.42,fwidth(fq)))*(1.-smoothstep(25.,60.,dd));float t=fract(fq);float dp=sin(3.14159*t);vec2 dH=-cos(3.14159*t)*3.14159*.028*aa*vec2(dFdx(fq),dFdy(fq));normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=1.-.1*aa*dp;}'+MDV_MOUILLE
         :MDV_MOUILLE);
   });
 }
@@ -61890,6 +61891,10 @@ function mdVilleMats(env){
   });
   M.tissu=mdvPatch(new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,side:T.DoubleSide,envMap:env,envMapIntensity:1}),'tissu',mdvMouille);
   M.noir=new T.MeshStandardMaterial({color:0x17181B,roughness:.6,metalness:.2,envMap:env,envMapIntensity:1});
+  // Les braises des braseros : un charbon mat le jour, qui rougeoie la nuit par plaques qui palpitent.
+  M.braise=mdvPatch(new T.MeshStandardMaterial({color:0x1E1712,roughness:.95,metalness:0,envMap:env,envMapIntensity:.25,emissive:0xFF5A1E,emissiveIntensity:1}),'braise',function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float b=mdN3(vMdPos*9.+vec3(0.,uTemps*.7,0.));totalEmissiveRadiance*=uNuit*smoothstep(.35,.8,b)*(.75+.25*sin(uTemps*4.+b*9.))*1.5;}');
+  });
   M.eau=new T.MeshStandardMaterial({color:0x2B5F6E,roughness:.05,metalness:.2,envMap:env,envMapIntensity:1.2});
   // Les fenêtres : un creux sombre (on devine l'intérieur) ; la nuit, une sur deux ou trois luit d'une lampe à huile.
   M.fenetre=mdvPatch(new T.MeshStandardMaterial({color:0x14110E,roughness:.9,metalness:0,envMap:env,envMapIntensity:.3}),'fenetre',function(sh){
@@ -61898,17 +61903,18 @@ function mdVilleMats(env){
       .replace('#include <emissivemap_fragment>','{float on=step(vFen,uLumP*.85)*uNuit;float fl=.85+.15*sin(uTemps*7.+vFen*40.)*sin(uTemps*3.1+vFen*17.);totalEmissiveRadiance=vec3(1.,.62,.3)*on*fl*2.4;}');
   });
   // Le feu des braseros : des flammes qui dansent, seulement la nuit (le jour, la vasque est éteinte).
-  M.feu=mdvPatch(new T.MeshBasicMaterial({color:0xFFB050,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),'feu',function(sh){
+  // (en mélange normal : une flamme ajoutée à un mur qu'elle éclaire devenait blanche)
+  M.feu=mdvPatch(new T.MeshBasicMaterial({color:0xFFB050,transparent:true,depthWrite:false,toneMapped:false}),'feu',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 b=vec3(0.);\n#ifdef USE_INSTANCING\nb=instanceMatrix[3].xyz;\n#endif\nfloat ph=b.x*1.7+b.z*.9;float k=smoothstep(.04,.35,uNuit);float h=position.y+.5;\ntransformed.xz*=k*(1.-.25*sin(uTemps*9.+ph+h*6.));transformed.y=(transformed.y+.5)*k*(1.+.22*sin(uTemps*6.3+ph))-.5;transformed.x+=sin(uTemps*5.+ph+h*4.)*.08*h*k;}');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uNuit;uniform float uTemps;varying float vFh;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFh=position.y+.5;');
     // (la flamme : rouge orangé au pied, jaune vers la pointe, qui s'efface en haut ; jamais un cône blanc)
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFh;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-      'vec4 diffuseColor = vec4( mix(vec3(1.,.32,.06),vec3(1.,.78,.36),smoothstep(.05,.75,vFh))*(.72-.3*vFh), opacity*smoothstep(.04,.35,uNuit)*(1.-smoothstep(.55,1.,vFh))*.9 );');
+      'vec4 diffuseColor = vec4( mix(vec3(1.,.36,.05),vec3(1.,.8,.4),smoothstep(.05,.7,vFh)), opacity*smoothstep(.04,.35,uNuit)*(1.-smoothstep(.5,1.,vFh))*.86 );');
   });
   // Le feu sacré (les braseros du Labyrinthe) : il brûle aussi le jour, plus bas et plus pâle.
   M.feuSacre=M.feu.clone();M.feuSacre.onBeforeCompile=function(sh){M.feu.onBeforeCompile(sh);
     sh.vertexShader=sh.vertexShader.replace('float k=smoothstep(.04,.35,uNuit);','float k=mix(.55,1.,smoothstep(.04,.35,uNuit));');
-    sh.fragmentShader=sh.fragmentShader.replace('opacity*smoothstep(.04,.35,uNuit)','opacity*mix(.85,1.,smoothstep(.04,.35,uNuit))')};
+    sh.fragmentShader=sh.fragmentShader.replace('opacity*smoothstep(.04,.35,uNuit)','opacity*mix(.62,1.,smoothstep(.04,.35,uNuit))')};
   M.feuSacre.customProgramCacheKey=function(){return 'feu-sacre'};
   M.pelouse=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('sol_colline.jpg',true),roughness:.95,metalness:0,envMap:env,envMapIntensity:1}),'pelouse',function(sh){
     sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','diffuseColor*=mapTexelToLinear(texture2D(map,vMdPos.xz*.16));');
@@ -61959,6 +61965,7 @@ function mdvGeo(n){
     for(var i2=0;i2<pt.count;i2++){var x2=pt.getX(i2), y2=pt.getY(i2), z2=pt.getZ(i2), a2=Math.atan2(z2,x2), b2=1+.08*Math.sin(a2*5)+.05*Math.sin(a2*9+1.3);pt.setXYZ(i2,x2*b2,y2*(.9+.1*Math.cos(a2*3)),z2*b2)}
     g.translate(0,0,0);g.computeVertexNormals();
   }
+  else if(/^cavea|^analemme/.test(n))g=mdvThGeo(n);
   else if(n==='cone')g=new T.ConeGeometry(.5,1,20);
   else if(n==='sph')g=new T.SphereGeometry(.5,16,12);
   else if(n==='pignon'){
@@ -62343,6 +62350,111 @@ function mdbTholos(P,o,rnd){
   return {H:ys+hc+3.8,ys:ys};
 }
 
+/* La stoa : un portique dorique d'un étage le long de la rue (quatre colonnes, l'entablement à triglyphes, un toit de
+   tuiles), et derrière, la salle aux boutiques dont les portes donnent sous le portique. Les stoas voisines se suivent. */
+function mdbStoa(L,rnd,o){
+  var P=new MdbP(), W=Math.min(L.w-1.1,10.2), D=Math.min(L.d-1.3,10), dc=.56, nc=4, ri=.2, ys=ri*2, hc=3.9, capH=dc*.55, fut=hc-capH, pd=3.5;
+  var mur=mdvPick(MDV_ENDUITS,rnd), zc=D/2-dc*.75, zh1=D/2-pd, ha=dc*.72, hf=dc*.82, hg=dc*.3, ye=ys+hc, yt=ye+ha+hf+hg;
+  // Le soubassement à deux degrés, la salle du fond, les murs des deux bouts (jusqu'au toit).
+  P.ici('tj').b('pierre',0,ri*.5,0,W+.4,ri,D+.4);P.b('pierre',0,ri*1.5,0,W,ri,D);
+  P.b('enduit',0,(ys+yt)/2,(zh1-D/2)/2,W-.1,yt-ys,zh1+D/2,0,mur);
+  [-1,1].forEach(function(sg){P.b('enduit',sg*(W/2-.25),(ys+yt)/2,(zh1+D/2)/2,.5,yt-ys,D/2-zh1,0,mur)});
+  // Les colonnes (de près le fût cannelé, de loin un fût à huit pans), leurs chapiteaux.
+  for(var i=0;i<nc;i++){var x=-W/2+.5+dc*.9+(W-1-dc*1.8)*i/(nc-1);
+    P.ici('pr').a('col','colonne',x,ys+fut/2,zc,dc,fut,dc);P.ici('lo').a('cyl8','colonne',x,ys+fut/2,zc,dc*.94,fut,dc*.94);
+    P.ici('pr').a('echine','marbre',x,ys+fut+dc*.17,zc,dc*1.24,dc*.34,dc*1.24);P.b('marbre',x,ys+hc-dc*.1,zc,dc*1.3,dc*.2,dc*1.3);
+    P.ici('lo').b('marbre',x,ys+hc-dc*.25,zc,dc*1.2,dc*.5,dc*1.2)}
+  // L'entablement de la façade : architrave, frise, corniche ; la bande peinte et les triglyphes.
+  P.ici('tj').b('marbre',0,ye+ha/2,zc,W,ha,dc*1.3);P.b('marbre',0,ye+ha+hf/2,zc,W-.04,hf,dc*1.26);P.b('marbre',0,ye+ha+hf+hg/2,zc+.12,W+.3,hg,dc*1.3+.5);
+  P.ici('pr').b('enduit',0,ye+ha+.05,zc,W+.03,.1,dc*1.33,0,MDV_TENIA);
+  for(var t=0;t<nc*2-1;t++){var u=-W/2+.5+dc*.9+(W-1-dc*1.8)*t/(nc*2-2);P.b('enduit',u,ye+ha+hf/2,zc+dc*.64,dc*.42,hf,.06,0,MDV_TRIGLYPHE)}
+  // Le toit à quatre pans sur tout l'édifice ; sous le portique, les poutres du plafond.
+  var hR=(Math.min(W,D)/2+.3)*Math.tan(.3), q=Math.max(.5,Math.min(2,Math.round((W+.6)/(D+.6)*8)/8));
+  P.ici('tj').a('toit4-'+q,'tuiles',0,yt,0,W+.6,hR,D+.6,0,0,0,mdvPick([0xffffff,0xF4E4D8,0xE8D0C0],rnd));
+  P.ici('pr');for(var b=0;b<7;b++)P.b('bois',-W/2+.6+(W-1.2)*b/6,yt-.12,(zc+zh1)/2,.16,.2,zc-zh1,0,0x6A4A32);
+  // Les boutiques : trois portes sous le portique, leur linteau ; des jarres, un banc de pierre.
+  for(var k=0;k<3;k++){var xd=-W/3+W/3*k;P.a('boite','fenetre',xd,ys+1.25,zh1+.03,1.35,2.5,.06);P.b('pierre',xd,ys+2.62,zh1+.08,1.8,.26,.16)}
+  // (entre les portes : les jarres d'un côté, le banc de l'autre)
+  for(var j=0;j<3;j++)P.a('cyl','enduit',-W/6-.5+j*.5+(rnd()-.5)*.1,ys+.38,zh1+.45+rnd()*.25,.4,.76,.4,0,0,0,MDV_TERRE);
+  P.b('pierre',W/6,ys+.25,zh1+.42,1.6,.5,.5);
+  return {P:P,W:W,D:D,H:yt+hR,hx:W/2+.2,hz:D/2+.2,oz:0};
+}
+/* Le théâtre : sur tout un îlot, une cavea en demi-cercle de neuf gradins de pierre blanche (montés sur leur remblai,
+   tenus par deux murs de soutènement et un mur courbe), l'orchestra et son autel, le proskénion à colonnes et la skéné
+   tournée vers la rue. On entre dans l'orchestra par les deux parodoi. Le long de +z, de la cavea vers la skéné. */
+var MDV_TH={r0:3.6,ann:.9,n:9,dr:.66,dh:.42,ep:.6,para:.9,seg:30};
+function mdvThGeo(n){
+  var T=THREE, K=MDV_TH, R=K.r0+K.ann+K.n*K.dr, H=K.n*K.dh, V=function(r,y){return new T.Vector2(r,y)}, pts=[];
+  if(n==='cavea'){
+    // (de l'arrière vers l'orchestra : les marches regardent vers le haut et vers la scène ; chaque angle doublé, vif)
+    pts.push(V(R,H));
+    for(var i=K.n;i>=1;i--){var rin=K.r0+K.ann+(i-1)*K.dr;pts.push(V(rin,i*K.dh),V(rin,i*K.dh),V(rin,(i-1)*K.dh));if(i>1)pts.push(V(rin,(i-1)*K.dh))}
+    pts.push(V(K.r0,0));
+    return new T.LatheGeometry(pts,K.seg,Math.PI/2,Math.PI);
+  }
+  if(n==='cavea-mur'){
+    pts.push(V(R+K.ep,-.05),V(R+K.ep,H+K.para),V(R+K.ep,H+K.para),V(R,H+K.para),V(R,H+K.para),V(R,H-.02));
+    return new T.LatheGeometry(pts,K.seg,Math.PI/2,Math.PI);
+  }
+  if(n==='analemme'){
+    // Le mur de soutènement d'un bout de la cavea (dans le plan z = 0, épais de 0,7 m), son haut qui suit les gradins.
+    var s=new T.Shape();s.moveTo(K.r0+K.ann-.2,0);s.lineTo(R+K.ep,0);s.lineTo(R+K.ep,H+K.para);s.lineTo(R-.2,H+K.para);s.lineTo(K.r0+K.ann-.2,K.dh+.25);s.lineTo(K.r0+K.ann-.2,0);
+    var g=new T.ExtrudeGeometry(s,{depth:.7,bevelEnabled:false});g.translate(0,0,-.35);return g;
+  }
+}
+function mdbTheatre(rnd){
+  var P=new MdbP(), K=MDV_TH, R=K.r0+K.ann+K.n*K.dr, H=K.n*K.dh;
+  // La cavea, son mur courbe, ses deux murs de soutènement (à l'est et à l'ouest de l'orchestra).
+  P.ici('tj').a('cavea','blanc',0,0,0,1,1,1);P.a('cavea-mur','pierre',0,0,0,1,1,1);
+  P.a('analemme','pierre',0,0,0,1,1,1);P.a('analemme','pierre',0,0,0,1,1,1,Math.PI);
+  // (le mur courbe rythmé de contreforts, de 15 en 15°)
+  for(var cf=1;cf<12;cf++){var ac=Math.PI/2+Math.PI*cf/12, rc=R+K.ep+.14;P.a('boite','pierre',Math.sin(ac)*rc,(H+K.para)/2-.03,Math.cos(ac)*rc,.62,H+K.para+.06,.32,ac,0,0,0xD8CFC0)}
+  // L'orchestra (terre battue cerclée de dalles), l'autel au milieu.
+  P.a('disque','pierre',0,.03,0,2*(K.r0+K.ann),.06,2*(K.r0+K.ann),0,0,0,0xD8CCB8);P.a('disque','enduit',0,.05,0,2*K.r0,.06,2*K.r0,0,0,0,0xC9B28C);
+  // (l'autel de Dionysos : un tambour de marbre mouluré)
+  P.ici('pr').a('cyl','marbre',0,.1,0,1.3,.2,1.3);P.a('cyl','marbre',0,.55,0,1,.7,1);P.a('cyl','marbre',0,.95,0,1.2,.1,1.2);P.a('cyl','pierre',0,1.03,0,.7,.06,.7,0,0,0,0x8A7A66);
+  // Les escaliers (cinq, en rayons) : une demi-marche sur le devant de chaque gradin.
+  for(var e=0;e<5;e++){var a=Math.PI/2+Math.PI*(e+.5)/5;
+    for(var g=1;g<=K.n;g++){var rg=K.r0+K.ann+(g-1)*K.dr+K.dr*.25;P.a('boite','pierre',Math.sin(a)*rg,g*K.dh+K.dh/4,Math.cos(a)*rg,.85,K.dh/2,K.dr/2,a,0,0,0xB8AE9E)}}
+  // Le proskénion : la plateforme du jeu, sa façade à demi-colonnes ; la skéné derrière, ses trois portes vers la cavea.
+  var zp=K.r0+.4, dp=1.6, hp=2.6, wp=12, zs=zp+dp, ds=3.6, hs=5.2, ws=14, mur=mdvPick([0xEFE6D2,0xF2EEE4,0xE9D6A8],rnd);
+  P.ici('tj').b('pierre',0,hp/2,zp+dp/2,wp,hp,dp);P.b('pierre',0,hp+.1,zp+dp/2-.05,wp+.3,.2,dp+.1);
+  P.ici('pr');for(var c=0;c<8;c++){var xc=-wp/2+.6+(wp-1.2)*c/7;P.a('col','colonne',xc,(hp-.3)/2,zp-.02,.34,hp-.3,.34);P.b('marbre',xc,hp-.2,zp-.02,.42,.14,.42)}
+  P.ici('tj').b('enduit',0,hs/2,zs+ds/2,ws,hs,ds,0,mur);P.b('marbre',0,hs+.12,zs+ds/2,ws+.3,.24,ds+.3);
+  // (un toit en long : le faîtage court presque d'un bout à l'autre)
+  var qr=Math.round((ws+.6)/(ds+.6)*4)/4;P.a('toit4-'+qr,'tuiles',0,hs+.24,zs+ds/2,ws+.6,(ds/2+.3)*Math.tan(.3),ds+.6);
+  P.ici('pr');[-3.2,0,3.2].forEach(function(x){P.a('boite','fenetre',x,hp+1.25,zs-.03,1.3,2.3,.06);P.b('marbre',x,hp+2.52,zs-.07,1.8,.24,.12)});
+  // Côté rue : le portail entre deux pilastres, sous son fronton ; des fenêtres hautes de part et d'autre.
+  P.a('boite','fenetre',0,1.6,zs+ds+.03,2,3.2,.06);[-1.5,1.5].forEach(function(x){P.b('marbre',x,1.8,zs+ds+.12,.5,3.6,.24)});
+  P.b('marbre',0,3.75,zs+ds+.14,3.6,.3,.3);P.a('pignon','marbre',0,4.3,zs+ds+.14,3.6,.8,.3);
+  [-5.4,-3.2,3.2,5.4].forEach(function(x){P.a('boite','fenetre',x,3.4,zs+ds+.03,.7,1,.06)});
+  return {P:P,H:hs+2,R:R+K.ep+.32,H2:H+K.para,zs:zs,zp:zp,ds:ds,ws:ws};
+}
+/* Le théâtre de l'île : un îlot du deuxième rang (ou plus loin) dont les quatre parcelles sont libres, la scène tournée
+   vers la place ; ses parcelles ne reçoivent rien d'autre. */
+function mdvTheatreIle(S,I,il){
+  var U=il.urb, par={};
+  U.lots.forEach(function(L){if(!L.ilot)return;var k=L.ilot.i+','+L.ilot.j;(par[k]=par[k]||[]).push(L)});
+  var cands=Object.keys(par).map(function(k){return par[k]}).filter(function(G){var B=G[0].ilot;return G.length===4&&B.d>=1.9&&G.every(function(L){return !L.compte})});
+  if(!cands.length)return null;
+  cands.sort(function(a,b){return a[0].ilot.d-b[0].ilot.d||(a[0].ilot.i*7+a[0].ilot.j)-(b[0].ilot.i*7+b[0].ilot.j)});
+  var G=cands[mdHash(il.id)%Math.min(3,cands.length)], B=G[0].ilot, c=mdMonde(U,B.u,B.v);
+  // (la scène vers la place : l'axe du damier le plus proche de la direction de la place)
+  var du=-B.u, dv=-B.v, fu=Math.abs(du)>=Math.abs(dv)?Math.sign(du):0, fv=fu?0:Math.sign(dv);
+  var fx=U.ux*fu+U.vx*fv, fz=U.uz*fu+U.vz*fv, ry=Math.atan2(fx,fz), h=G[0].h;
+  var L={x:c.x,z:c.z,h:h,ry:ry,w:22,d:22,ilot:B,ile:il,theatre:true};
+  G.forEach(function(q){q.theatre=L});
+  var R=mdbTheatre(mdAlea(il.seed+77));
+  mdvPoserPlan(I,L,R.P,16);
+  // (la marche : la cavea et la skéné arrêtent ; l'orchestra et les parodoi restent ouvertes)
+  var K=MDV_TH, ri=(K.r0+K.ann)*.7;
+  S.cols.push(mdvObstacle(L,R.R,(R.R-ri)/2,R.H2,0,-(R.R+ri)/2));
+  [-1,1].forEach(function(sg){S.cols.push(mdvObstacle(L,(R.R-ri)/2,(ri+.4)/2,R.H2,sg*(R.R+ri)/2,(.4-ri)/2))});
+  S.cols.push(mdvObstacle(L,R.ws/2+.1,(R.zs+R.ds-R.zp+.1)/2,R.H,0,(R.zp+R.zs+R.ds)/2));
+  (S.edifices=S.edifices||[]).push({L:L,tj:R.P.tj.length,pr:R.P.pr.length,lo:R.P.lo.length,sorte:'theatre',n:4});
+  il.theatre=L;return L;
+}
+
 /* ── Ce que devient une parcelle : l'édifice d'un compte, ou une maison de la cité (ou un jardin). ── */
 function mdSpecCompte(c,e,L){
   var k=e.k, sp={compte:c,k:k,seed:mdHash(c.cle)%1000};
@@ -62358,6 +62470,7 @@ function mdSpecVille(L){
   var r=mdAlea(mdHash(Math.round(L.x*10)+','+Math.round(L.z*10))), hub=L.ile&&L.ile.hub, u=r();
   if(!hub&&u<.16)return null;
   if(hub)return {minoen:true,etages:2+(r()<.45?1:0),seed:Math.floor(r()*1000)};
+  if(L.ring<=1&&r()<.3)return {stoa:true,seed:Math.floor(r()*1000)};
   return {maison:true,etages:r()<.42?2:1,echoppe:L.ring<=1,seed:Math.floor(r()*1000)};
 }
 
@@ -62365,8 +62478,11 @@ function mdSpecVille(L){
 function mdVilleBatir(S){
   var W=S.W, I=new MdInst(S.scene);S.inst=I;mdVilleMats(S.env);
   S.batis=[];S.squares=[];
-  var lots=[];[W.hub].concat(W.iles).forEach(function(il){il.urb.lots.forEach(function(L){lots.push(L)})});
+  var lots=[];[W.hub].concat(W.iles).forEach(function(il){il.urb.lots.forEach(function(L){L.theatre=null;lots.push(L)})});
+  // Le théâtre de chaque île (sur un îlot entier, loin de la place).
+  W.iles.forEach(function(il){il.theatre=null;mdvTheatreIle(S,I,il)});
   lots.forEach(function(L){
+    if(L.theatre)return;
     var c=L.compte, e=c?(mapxEtat(c,S.D.fin,true)||{k:'c-actif',nbP:0}):null;
     var sp=c?mdSpecCompte(c,e,L):mdSpecVille(L);
     if(!sp){S.squares.push(L);L.square=true;return}
@@ -62382,6 +62498,7 @@ function mdVilleBatir(S){
 function mdvPoserBatiment(S,I,L,sp){
   var rnd=mdAlea(sp.seed*7919+13), P, R, hx, hz, oz=0;
   if(sp.maison){var m=mdbMaison(L,rnd,sp);P=m.P;R={H:m.H};hx=m.hx;hz=m.hz;oz=m.oz}
+  else if(sp.stoa){var st=mdbStoa(L,rnd,sp);P=st.P;R={H:st.H};hx=st.hx;hz=st.hz}
   else if(sp.minoen){var mn=mdbMinoen(L,rnd,sp);P=mn.P;R={H:mn.H};hx=mn.hx;hz=mn.hz;oz=mn.oz}
   else{
     P=new MdbP();
@@ -62394,7 +62511,7 @@ function mdvPoserBatiment(S,I,L,sp){
     }
   }
   mdvPoserPlan(I,L,P,Math.hypot(L.w,L.d)/2+2);
-  (S.edifices=S.edifices||[]).push({L:L,tj:P.tj.length,pr:P.pr.length,lo:P.lo.length,sorte:sp.maison?'maison':sp.minoen?'palais':sp.tholos?'tholos':sp.ruine?'ruine':sp.f!=null?'chantier':'temple'});
+  (S.edifices=S.edifices||[]).push({L:L,tj:P.tj.length,pr:P.pr.length,lo:P.lo.length,sorte:sp.maison?'maison':sp.stoa?'stoa':sp.minoen?'palais':sp.tholos?'tholos':sp.ruine?'ruine':sp.f!=null?'chantier':'temple'});
   if(sp.ruine)S.cols.push(mdvObstacle(L,hx,hz,1.2,0,oz));
   else S.cols.push(mdvObstacle(L,hx+.05,hz+.05,R.H,0,oz));
   return R;
@@ -62523,7 +62640,7 @@ function mdbBrasero(P,S,L,x,y,z,k,sacre){
     P.ici('pr').a('sph','bronze',x+ca*r0,y+.05*k,z+sa*r0,.13*k,.1*k,.13*k);P.ici('tj')});
   P.ici('pr').a('anneau','bronze',x,y+.55*k,z,.64*k,.64*k,.64*k,0,Math.PI/2,0);
   P.ici('tj').a('vasque','bronze',x,y+hv+.17*k,z,.78*k,.34*k,.78*k);
-  P.ici('pr').a('sph','noir',x,y+hv+.22*k,z,.58*k,.14*k,.58*k);
+  P.ici('pr').a('sph','braise',x,y+hv+.22*k,z,.58*k,.14*k,.58*k);
   P.ici('tj').a('cone',sacre?'feuSacre':'feu',x,y+hv+.62*k,z,.5*k,.85*k,.5*k);
   P.cur=cur;
   (S.lumieres=S.lumieres||[]).push({x:wx,y:L.h+y+hv+1.3*k,z:wz,feu:true,sol:L.h+y,halo:.62});
@@ -62835,7 +62952,7 @@ function mdLampadaire(S,I,g,gT,x,y,z,k){
   I.poser(g,mdvT(I,'sph','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
   I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
   I.poser(gT,mdvT(I,'vasque','bronze'),mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4));
-  I.poser(g,mdvT(I,'sph','noir'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
+  I.poser(g,mdvT(I,'sph','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
   I.poser(gT,mdvT(I,'cone','feu'),mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4));
   (S.lumieres=S.lumieres||[]).push({x:x,y:y+3.95*k,z:z,feu:true,sol:y});
   S.cols.push({x:x,z:z,r:.3,h:3.7*k});
@@ -66092,14 +66209,25 @@ function mdeDessinTotem(x,c,w,h){
   mdeTexte(x,c.il.nom.toUpperCase(),w/2,h*.75,w*.86,h*.08,'#4A3620',700);
   x.fillStyle=c.col;x.fillRect(w*.36,h*.81,w*.28,Math.max(2,h*.008));
 }
-// La bannière : le logo et le nom sur la couleur de la firme, 1 : 2.
+// La bannière : un étendard de laine à la couleur de la firme (1 : 2) — une grecque crème en haut et en bas, le logo et le
+// nom au milieu, une frange de fils au bas (découpée).
+function mdeGrecque(x,y0,hb,w,col){
+  x.fillStyle='rgba(244,234,210,.95)';x.fillRect(0,y0,w,hb);
+  x.strokeStyle=col;x.lineWidth=Math.max(1.4,hb*.13);x.lineJoin='miter';var s=hb*.95, n=Math.ceil(w/s)+1;x.beginPath();
+  for(var k=0;k<n;k++){var a=k*s, yb=y0+hb*.84, yt=y0+hb*.16, ym=y0+hb*.5;x.moveTo(a,yb);x.lineTo(a,yt);x.lineTo(a+s*.72,yt);x.lineTo(a+s*.72,ym+hb*.12);x.lineTo(a+s*.36,ym+hb*.12);x.lineTo(a+s*.36,ym-hb*.08);x.moveTo(a,yb);x.lineTo(a+s,yb)}
+  x.stroke();
+}
 function mdeDessinBanniere(x,c,w,h){
-  x.fillStyle=c.col;x.fillRect(0,0,w,h);
-  x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,h*.62,w,h*.38);
-  x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,0,w,h*.025);
-  mdeTuile(x,c.im,w*.16,h*.1,w*.68,c.il);
-  x.textAlign='center';x.textBaseline='alphabetic';mdeTexte(x,c.il.nom,w/2,h*.78,w*.88,h*.085,'#fff',700);
-  x.fillStyle='rgba(255,255,255,.75)';x.fillRect(w*.32,h*.85,w*.36,Math.max(2,h*.01));
+  var fr=h*.07, hc=h-fr;
+  x.fillStyle=c.col;x.fillRect(0,0,w,hc);
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h*.6,w,hc-h*.6);
+  // (les plis de la laine : des ombres verticales douces)
+  for(var p=0;p<5;p++){var g=x.createLinearGradient(p*w/5,0,(p+1)*w/5,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.09)');g.addColorStop(1,'rgba(255,255,255,.04)');x.fillStyle=g;x.fillRect(p*w/5,0,w/5,hc)}
+  mdeGrecque(x,h*.035,h*.06,w,c.col);mdeGrecque(x,hc-h*.085,h*.06,w,c.col);
+  mdeTuile(x,c.im,w*.16,h*.13,w*.68,c.il);
+  x.textAlign='center';x.textBaseline='alphabetic';mdeTexte(x,c.il.nom,w/2,h*.77,w*.88,h*.075,'#fff',700);
+  // (la frange : des fils crème, de longueurs un peu inégales)
+  x.fillStyle='#EADCBC';var nf=Math.round(w/5);for(var f=0;f<nf;f++){var fx=f*w/nf, l=fr*(.72+.28*((f*37)%11)/10);x.fillRect(fx+1,hc-1,Math.max(1.5,w/nf*.55),l)}
 }
 // Le médaillon (pylône) et la mosaïque (place) : le logo dans un anneau à la couleur de la firme.
 function mdeDessinMedaillon(x,c,w,h){
@@ -66185,7 +66313,7 @@ function mdEnseignes(S){
   });
   // Les dessins : quatre matières, cinq instances (le médaillon a son disque d'acier sombre).
   var mP=mdeMatiere(S,tPort,true,{roughness:.42},'p'), mT=mdeMatiere(S,tTot,true,{roughness:.42},'t');
-  var mB=mdeMatiere(S,tBan,false,{roughness:.82},'b');E.matBan=mB;
+  var mB=mdeMatiere(S,tBan,false,{roughness:.86,alphaTest:.5},'b');E.matBan=mB;
   var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
   E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
   if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=mdVilleMats(S.env).bronze, ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);

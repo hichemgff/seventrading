@@ -288,28 +288,37 @@ function mdchTapisMatiere(env){
 function mdchAiles(){
   var T=THREE, C=MDCH, cv=document.createElement('canvas');cv.width=512;cv.height=256;var x=cv.getContext('2d');
   // (x : de l'épaule à la pointe ; y : du bord d'attaque, en haut, au bout des plumes)
-  var le=function(u){return u<.42?30-26*Math.sin(Math.PI/2*u/.42):4+40*Math.pow((u-.42)/.58,1.6)};
-  var te=function(u){return 244-36*u-28*Math.pow(Math.max(0,u-.8)/.2,2)};
-  var nk=26, X=function(u){return 4+u*500};
-  x.clearRect(0,0,512,256);x.fillStyle='#F8F6F1';x.beginPath();x.moveTo(X(0),le(0));
-  for(var i=1;i<=40;i++){var u=i/40;x.lineTo(X(u),le(u))}
-  // (le bout de l'aile, arrondi, puis le bord de fuite festonné, plume par plume, en revenant vers l'épaule)
-  x.quadraticCurveTo(X(1)+10,(le(1)+te(1))/2,X(1)-4,te(1));
-  for(var k=nk;k>0;k--){var u1=k/nk, u0=(k-1)/nk;x.quadraticCurveTo(X((u0+u1)/2),te((u0+u1)/2)+12,X(u0),te(u0))}
-  x.closePath();x.fill();
-  x.globalCompositeOperation='source-atop';
-  var g1=x.createLinearGradient(0,0,0,256);g1.addColorStop(0,'rgba(255,255,255,0)');g1.addColorStop(.6,'rgba(200,192,178,.15)');g1.addColorStop(1,'rgba(150,140,125,.32)');x.fillStyle=g1;x.fillRect(0,0,512,256);
-  x.strokeStyle='rgba(140,130,115,.42)';x.lineWidth=2;
-  for(var k2=1;k2<nk;k2++){var u2=k2/nk;x.beginPath();x.moveTo(X(u2)-8,le(u2)+40+20*u2);x.lineTo(X(u2),te(u2)-2);x.stroke()}
-  x.strokeStyle='rgba(165,155,140,.32)';x.lineWidth=1.5;
-  for(var r=1;r<4;r++){x.beginPath();for(var i2=0;i2<=40;i2++){var u3=i2/40, y3=le(u3)+(te(u3)-le(u3))*r*.2;if(i2)x.lineTo(X(u3),y3);else x.moveTo(X(u3),y3)}x.stroke()}
-  x.globalCompositeOperation='source-over';
+  var le=function(u){return u<.42?30-24*Math.sin(Math.PI/2*u/.42):6+34*Math.pow((u-.42)/.58,1.5)};
+  var cvt=function(u){return le(u)+58-26*u};
+  var X=function(u){return 4+u*496};
+  x.clearRect(0,0,512,256);
+  // Une plume : son calamus en (x0, y0), sa direction (ang, depuis le bas), sa longueur, sa largeur ; le rachis sombre, les
+  // barbes plus claires au bord.
+  var plume=function(x0,y0,ang,L,w,c){x.save();x.translate(x0,y0);x.rotate(ang);
+    var g=x.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'rgb('+(c-34)+','+(c-38)+','+(c-46)+')');g.addColorStop(.42,'rgb('+c+','+(c-2)+','+(c-7)+')');g.addColorStop(1,'rgb('+(c-22)+','+(c-26)+','+(c-33)+')');
+    x.fillStyle=g;x.beginPath();x.moveTo(-w*.4,0);x.lineTo(-w*.5,L*.72);x.quadraticCurveTo(-w*.48,L,w*.08,L);x.quadraticCurveTo(w*.5,L*.96,w*.5,L*.66);x.lineTo(w*.4,0);x.closePath();x.fill();
+    x.strokeStyle='rgba(110,100,86,.55)';x.lineWidth=1.3;x.beginPath();x.moveTo(-w*.05,0);x.quadraticCurveTo(-w*.08,L*.5,0,L*.97);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;for(var b=1;b<5;b++){var yb=L*b/5;x.beginPath();x.moveTo(-w*.05,yb-6);x.lineTo(-w*.45,yb);x.moveTo(w*.02,yb-6);x.lineTo(w*.45,yb+2);x.stroke()}
+    x.restore()};
+  // Les rémiges primaires (au bout de l'aile) : longues, inclinées vers la pointe, écartées comme des doigts.
+  for(var k=11;k>=0;k--){var u=.42+.4*k/11, a=-(.15+.75*Math.pow(k/11,1.2)), x0=X(u)-6, y0=cvt(u)-14, L=190+20*Math.sin(Math.PI*Math.min(1,k/9))-k*4;
+    L=Math.min(L,(506-x0)/Math.max(.01,-Math.sin(a)),(250-y0)/Math.cos(a));plume(x0,y0,a,L,21-k*.5,246-k)}
+  // Les rémiges secondaires (vers l'épaule) : serrées, presque droites, le bout arrondi.
+  for(var k2=0;k2<13;k2++){var u2=.02+.44*k2/12;plume(X(u2),cvt(u2)-14,-.08-.1*u2,236-cvt(u2)-8*u2,30,250-k2)}
+  // Les couvertures : la partie haute de l'aile, en rangs d'écailles qui se recouvrent.
+  x.fillStyle='#F7F4EE';x.beginPath();x.moveTo(X(0),le(0));for(var i=1;i<=40;i++){var u3=i/40;x.lineTo(X(u3),le(u3))}
+  x.quadraticCurveTo(X(1)+8,le(1)+14,X(.96),cvt(.96)-8);for(var i2=40;i2>=0;i2--){var u4=i2/40;x.lineTo(X(u4)-4*Math.sin(i2*1.7),cvt(u4)+4*Math.sin(i2*2.3))}x.closePath();x.fill();
+  x.save();x.clip();
+  for(var r=0;r<5;r++)for(var c2=0;c2<36;c2++){var u5=c2/35, ya=le(u5)+8+r*((cvt(u5)-le(u5))/5), xa=X(u5)+(r%2)*7;
+    x.fillStyle='rgba(120,112,98,'+(.1+.05*r)+')';x.beginPath();x.arc(xa,ya+5,9-r*.6,.15*Math.PI,.85*Math.PI);x.lineTo(xa,ya);x.closePath();x.fill()}
+  var g1=x.createLinearGradient(0,0,0,90);g1.addColorStop(0,'rgba(255,255,255,.5)');g1.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g1;x.fillRect(0,0,512,90);
+  x.restore();
   var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
   // La surface : 16 × 6 points ; l'envergure monte en dehors et en arrière (et se relève vers le bout), la corde descend
   // vers l'arrière ; le dessin découpe la silhouette.
   var pos=[], uv=[], idx=[], si=[], sw=[], Ri=C.Rinv[C.iC], v=new T.Vector3(), nu=16, nv=6;
   [-1,1].forEach(function(sg){var o=pos.length/3, ax=new T.Vector3(sg*.72,.6,-.34).normalize(), co=new T.Vector3(0,-.3,-.95).normalize(), nn=new T.Vector3().crossVectors(ax,co).normalize(), r0=new T.Vector3(sg*.16,1.62,C.garrot+.05);
-    for(var j=0;j<=nv;j++)for(var i=0;i<=nu;i++){var u=i/nu, w=j/nv, sp=u*1.5, ch=w*1.02, cam=.08*Math.sin(Math.PI*w)*(1-u*.4), rel=.22*u*u;
+    for(var j=0;j<=nv;j++)for(var i=0;i<=nu;i++){var u=i/nu, w=j/nv, sp=u*1.5, ch=w*1.02, cam=.12*Math.sin(Math.PI*w)*(1-u*.35), rel=.22*u*u;
       v.copy(r0).addScaledVector(ax,sp).addScaledVector(co,ch).addScaledVector(nn,cam*sg);v.y+=rel;v.applyMatrix4(Ri);
       pos.push(v.x,v.y,v.z);uv.push(u,1-w);si.push(C.iC,0,0,0);sw.push(1,0,0,0)}
     for(var j2=0;j2<nv;j2++)for(var i3=0;i3<nu;i3++){var a=o+j2*(nu+1)+i3, b=a+1, c=a+nu+1, d=c+1;idx.push(a,c,b,b,c,d)}});

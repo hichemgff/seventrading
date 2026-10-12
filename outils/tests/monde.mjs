@@ -43,11 +43,12 @@ ok(chev===0,'aucune parcelle ne chevauche sa voisine');
 // logo au fronton ; les comptes sont des chantiers (des colonnes qui montent), des temples (dorés s'ils paient), des tholos
 // de porphyre (en live), des ruines (cramés).
 const ville=await p.evaluate(()=>{const st=MD.inst.stats(), E=MD.edifices||[], so={};E.forEach(e=>so[e.sorte]=(so[e.sorte]||0)+1);
-  return {pieces:st.instances,edifices:E.length,complets:E.filter(e=>e.tj>0&&e.pr>0).length,sortes:so,temples:MD.W.iles.filter(i=>i.tour&&i.tour.temple).length,
+  return {pieces:st.instances,edifices:E.reduce((s,e)=>s+(e.n||1),0),complets:E.filter(e=>e.tj>0&&e.pr>0).reduce((s,e)=>s+(e.n||1),0),theatres:MD.W.iles.filter(i=>i.theatre).length,sortes:so,temples:MD.W.iles.filter(i=>i.tour&&i.tour.temple).length,
     logos:MD.W.iles.filter(i=>MD.scene.getObjectByName('mdv-logo-'+i.id)).length,tresor:!!MD.tresorH,lots:[MD.W.hub].concat(MD.W.iles).reduce((s,i)=>s+i.urb.lots.length,0),squares:MD.squares.length,
     types:Object.keys(MD.inst.types).length,batis:MD.batis.length}});
 ok(ville.pieces>500&&ville.types>30,'les édifices sont faits de pièces en instances ('+ville.pieces+' pièces, '+ville.types+' sortes)');
 ok(ville.edifices===ville.lots-ville.squares&&ville.complets===ville.edifices,'chaque parcelle bâtie a son édifice, son volume de loin et ses détails de près ('+ville.edifices+' : '+JSON.stringify(ville.sortes)+')');
+ok(ville.theatres>=10&&ville.sortes.stoa>10,'des théâtres sur les îles ('+ville.theatres+', chacun sur un îlot entier), des stoas le long des rues ('+(ville.sortes.stoa||0)+')');
 ok(ville.temples===12&&ville.logos===12&&ville.tresor,'chaque firme a son temple et son logo au fronton ('+ville.temples+', '+ville.logos+'), le trésor du Minotaure');
 ok(ville.sortes.chantier>0&&ville.sortes.ruine>0&&ville.sortes.temple>0,'les comptes en édifices : chantiers, temples et ruines ('+(ville.sortes.chantier||0)+', '+(ville.sortes.temple||0)+', '+(ville.sortes.ruine||0)+')');
 // Le Labyrinthe de Cnossos : de l'entrée à la salle du Minotaure, un seul chemin, bien plus long que le rayon (on ne

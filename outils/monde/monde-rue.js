@@ -265,7 +265,7 @@ function mdLampadaire(S,I,g,gT,x,y,z,k){
   I.poser(g,mdvT(I,'sph','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
   I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
   I.poser(gT,mdvT(I,'vasque','bronze'),mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4));
-  I.poser(g,mdvT(I,'sph','noir'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
+  I.poser(g,mdvT(I,'sph','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
   I.poser(gT,mdvT(I,'cone','feu'),mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4));
   (S.lumieres=S.lumieres||[]).push({x:x,y:y+3.95*k,z:z,feu:true,sol:y});
   S.cols.push({x:x,z:z,r:.3,h:3.7*k});

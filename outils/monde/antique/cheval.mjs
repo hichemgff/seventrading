@@ -6,7 +6,7 @@
 //   « cheval-loin »  le même, très allégé (~2 400 triangles), lié au même squelette (cuit en poses au chargement, pour les
 //                    chevaux lointains, dessinés en instances)
 // Textures : couleur 1024 et normales 512 en WebP. Pas de quantification (le jeu lit les sommets pour cuire les poses).
-//   node cheval.mjs <modèle.glb> <sortie.glb>      (depuis outils/monde/ville, où sont les dépendances)
+//   node cheval.mjs <modèle.glb> <sortie.glb>      (depuis outils/monde/antique, après npm install)
 import {NodeIO} from '@gltf-transform/core';
 import {ALL_EXTENSIONS,EXTMeshoptCompression} from '@gltf-transform/extensions';
 import {prune,dedup,weld,simplifyPrimitive,textureCompress,reorder} from '@gltf-transform/functions';

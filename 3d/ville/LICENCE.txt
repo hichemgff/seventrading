@@ -73,3 +73,11 @@ Les noms donnés dans le jeu (« Citadine », « Coupé sport »…) sont les n�
   « Red Motorcycle » par dgeraci (https://sketchfab.com/dgeraci) (Moto sportive)
      https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0
 Ces crédits sont aussi rappelés dans le monde (bouton « Les commandes »), avec un lien vers ce fichier.
+
+Le cheval (cheval.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Modifié pour le jeu : ses animations d'origine ôtées (le jeu l'anime
+lui-même : le pas, le trot, le galop, la course et l'arrêt), géométrie allégée et une version lointaine ajoutée,
+textures réduites et recompressées, robes et tapis de selle peints par le jeu (outils/monde/antique/cheval.mjs).
+  « Horse » par Nicole Harris (https://sketchfab.com/16nharris)
+     https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977
+Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).

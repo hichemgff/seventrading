@@ -110,14 +110,25 @@ function mdeDessinTotem(x,c,w,h){
   mdeTexte(x,c.il.nom.toUpperCase(),w/2,h*.75,w*.86,h*.08,'#4A3620',700);
   x.fillStyle=c.col;x.fillRect(w*.36,h*.81,w*.28,Math.max(2,h*.008));
 }
-// La bannière : le logo et le nom sur la couleur de la firme, 1 : 2.
+// La bannière : un étendard de laine à la couleur de la firme (1 : 2) — une grecque crème en haut et en bas, le logo et le
+// nom au milieu, une frange de fils au bas (découpée).
+function mdeGrecque(x,y0,hb,w,col){
+  x.fillStyle='rgba(244,234,210,.95)';x.fillRect(0,y0,w,hb);
+  x.strokeStyle=col;x.lineWidth=Math.max(1.4,hb*.13);x.lineJoin='miter';var s=hb*.95, n=Math.ceil(w/s)+1;x.beginPath();
+  for(var k=0;k<n;k++){var a=k*s, yb=y0+hb*.84, yt=y0+hb*.16, ym=y0+hb*.5;x.moveTo(a,yb);x.lineTo(a,yt);x.lineTo(a+s*.72,yt);x.lineTo(a+s*.72,ym+hb*.12);x.lineTo(a+s*.36,ym+hb*.12);x.lineTo(a+s*.36,ym-hb*.08);x.moveTo(a,yb);x.lineTo(a+s,yb)}
+  x.stroke();
+}
 function mdeDessinBanniere(x,c,w,h){
-  x.fillStyle=c.col;x.fillRect(0,0,w,h);
-  x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,h*.62,w,h*.38);
-  x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,0,w,h*.025);
-  mdeTuile(x,c.im,w*.16,h*.1,w*.68,c.il);
-  x.textAlign='center';x.textBaseline='alphabetic';mdeTexte(x,c.il.nom,w/2,h*.78,w*.88,h*.085,'#fff',700);
-  x.fillStyle='rgba(255,255,255,.75)';x.fillRect(w*.32,h*.85,w*.36,Math.max(2,h*.01));
+  var fr=h*.07, hc=h-fr;
+  x.fillStyle=c.col;x.fillRect(0,0,w,hc);
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h*.6,w,hc-h*.6);
+  // (les plis de la laine : des ombres verticales douces)
+  for(var p=0;p<5;p++){var g=x.createLinearGradient(p*w/5,0,(p+1)*w/5,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.09)');g.addColorStop(1,'rgba(255,255,255,.04)');x.fillStyle=g;x.fillRect(p*w/5,0,w/5,hc)}
+  mdeGrecque(x,h*.035,h*.06,w,c.col);mdeGrecque(x,hc-h*.085,h*.06,w,c.col);
+  mdeTuile(x,c.im,w*.16,h*.13,w*.68,c.il);
+  x.textAlign='center';x.textBaseline='alphabetic';mdeTexte(x,c.il.nom,w/2,h*.77,w*.88,h*.075,'#fff',700);
+  // (la frange : des fils crème, de longueurs un peu inégales)
+  x.fillStyle='#EADCBC';var nf=Math.round(w/5);for(var f=0;f<nf;f++){var fx=f*w/nf, l=fr*(.72+.28*((f*37)%11)/10);x.fillRect(fx+1,hc-1,Math.max(1.5,w/nf*.55),l)}
 }
 // Le médaillon (pylône) et la mosaïque (place) : le logo dans un anneau à la couleur de la firme.
 function mdeDessinMedaillon(x,c,w,h){
@@ -203,7 +214,7 @@ function mdEnseignes(S){
   });
   // Les dessins : quatre matières, cinq instances (le médaillon a son disque d'acier sombre).
   var mP=mdeMatiere(S,tPort,true,{roughness:.42},'p'), mT=mdeMatiere(S,tTot,true,{roughness:.42},'t');
-  var mB=mdeMatiere(S,tBan,false,{roughness:.82},'b');E.matBan=mB;
+  var mB=mdeMatiere(S,tBan,false,{roughness:.86,alphaTest:.5},'b');E.matBan=mB;
   var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
   E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
   if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=mdVilleMats(S.env).bronze, ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
