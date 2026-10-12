@@ -813,8 +813,42 @@ dernières tous comptes confondus, **en cinq cartes vivantes** `.a2-st` : Gagnan
 courbe, Série en cours en pastilles, Meilleure, Pire ; barres vert / rouge qui poussent dans une carte de verre et les
 5 dernières en petites cartes à liseré vert / rouge, en cascade) ; **le mois en grand** (`#kal-home`, toute la largeur :
 `kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
-sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (cette
-semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
+sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (semaine et mois **en cours**,
+`objCleAuj`), **refait au niveau du reste** (choix de l'utilisateur : « un truc exceptionnel » ; `a2ObjectifsHTML` →
+section `.a2o`, `data-carre`, plus de `hobjBloc` ni de `#h-objw` — `renderHomeGoals` est redéclaré par le module et
+redessine le bloc seul) : un **pupitre** comme le trésor (`.a2o-haut` : sol en perspective teinté par l'ensemble — vert si
+tout est gagné ou en avance, rouge s'il y a du retard, blanc sinon —, halo qui suit la souris, mot « Objectifs » géant en
+contour), en-tête « Tes objectifs » + nombre + phrase (« Tu tiens le cap : 2 atteints sur 6, aucun en retard. », « 1
+atteint sur 6 · 2 en retard sur le rythme · 1 plafond dépassé. »), « Tout voir » ; puis **une plaque par période** sans
+cadre (`a2oPlaqueHTML`, bande à filets, liseré du haut à la couleur de l'état) : cadran à 48 crans qui s'allument jusqu'à
+l'avancement (`objBilan().prog`) et **anneau intérieur du temps écoulé** (séances passées / séances de la période), le %
+qui compte, « Cette semaine » + S42 / « Ce mois-ci » + Octobre, dates, état en pastille (Semaine gagnée, En avance, En
+bonne voie, À rattraper ; période close : Partielle / Manquée), **les séances de la période en crans** (passées, aujourd'hui
+cerclé, à venir ; lettres L M M J V pour la semaine, un écart à chaque lundi pour le mois) et **la série** (`objSerie`,
+« 2 semaines gagnées », et les huit dernières périodes en pastilles vert / argent / rouge, la courante cerclée ; flamme
+verte quand la série vit) ; une période sans objectif = plaque d'invitation « Fixer le cap du mois » ; puis, par période,
+**une carte-instrument par objectif** (`a2oCarteHTML`, au dessin des cartes de compte : liseré, logo de la firme `fLogo`
+ou icône de la mesure `OBJ_SRC_ICO`, nom sur deux lignes au plus, portée sans répéter la mesure, état en pastille et %,
+cadran à 48 crans avec **le repère du rythme** — trait blanc là où il faudrait en être aujourd'hui, ce qu'un plafond
+autorise à ce jour —, valeur / cible qui comptent, une valeur négative en rouge, période en contour « S42 » / « OCT »,
+**courbe du cumul** jour par jour avec la ligne du rythme en tirets, la cible en pointillés et aujourd'hui ; une mesure
+comptée à l'instant a des crans ou une barre ; **bande de deux instruments** : Reste / Marge / Au-delà / Dépassé de, puis
+Par séance (un montant, ou une saisie libre d'au moins 1), Au rythme actuel, Atteint le, ou Échéance) ; ceux qui demandent
+un geste d'abord (en retard, puis en cours, en avance, atteints) ; 7 cartes puis « + N » ; « Ajouter un objectif »
+(`a2oAjouter` : la bibliothèque de la période) **seulement pour compléter une rangée** (`a2oAjoutRegler`, au
+redimensionnement : jamais seul, jamais au téléphone). Couleurs (`a2oEtat`) : **vert** atteint / plafond tenu / en avance,
+**rouge** en retard / manqué / plafond dépassé, **argent** en cours (dans le rythme, dans les clous, cible à fixer) — pleines,
+**pas d'or** (contour de focus et survol de « Tout voir » blancs). Un clic sur une carte = l'objectif dans la page Objectifs
+(`objAller(per, k, id)` : sa carte vient au milieu et s'allume) ; sur une plaque = la période ; « Tout voir » = la semaine
+(le mois s'il n'y a rien cette semaine). **L'arrivée** (`a2oLier`) : à chaque venue sur l'accueil (`window.a2oEntree`, posé
+par `switchView`, et au premier rendu), chaque morceau (`.a2o-u` : le haut, chaque carte) paraît quand on le voit — ce qui
+est à l'écran tout de suite, le reste caché (`.a2o-att`) jusqu'à ce que l'IntersectionObserver le montre (`.a2o-in`) : le
+haut se pose, le sol s'incline, le mot se forme, crans un à un, anneaux qui se tracent, point de tête qui se pose, séances
+et série qui paraissent, courbe qui se dessine, chiffres qui montent (`a2oCompter`) ; pas à chaque enregistrement ;
+inclinaison et projecteur au survol, halo du pupitre. Rien en mouvement réduit (rien n'attend). Au téléphone (≤ 640 px)
+la carte se **couche** (cadran et valeur à gauche, courbe à droite) ; cibles d'au moins 40 px (≤ 860 px ou au doigt).
+Sous le nouveau design, les ombres et le contour de focus passent en `!important` sous `#acc2` (la couche v2 les retire,
+`html.v2 :where(body *:not(canvas)){box-shadow:none!important}`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
 lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
 jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
 Test : `accueil.mjs` (et 390 844).
@@ -1205,8 +1239,11 @@ Reprendre), **Réglages** (nom, mesure en pastilles, sens, prop firm en logos + 
 cible − / + `objCfgPas` et « Proposé »), à droite l'**aperçu** de la carte avec la valeur de la période et la
 liste de la période ; tout se fait sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » écrit `data.goals` ;
 Échap ou × avec des changements → `jdConfirmer`. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
-(colonne Semaine du calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil
-(`hobjBloc`) est inchangé. Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py`
+(colonne Semaine du calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil est dessiné
+par le module de l'accueil avec ce moteur (`objEtat`, `objBilan`, `objSerie` ; voir « L'accueil ») ; venu d'une de ses
+cartes, `objAller(per, k, id)` ouvre la période et **la carte de l'objectif vient au milieu de l'écran et s'allume**
+(`objViser`, `.obj-carte.vise::before` : anneau blanc qui respire deux fois ; fixe en mouvement réduit). Mouvement réduit :
+rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py`
 (CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
@@ -1564,7 +1601,7 @@ node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, E
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans choix ni niveau, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
-node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand, « Tes objectifs » (seulement avec des objectifs ; attente du défilement puis apparition ; une carte par objectif ; états et valeurs du moteur de la page ; couleurs ; pas d'or ; clic → l'objectif allumé dans Objectifs ; plaque → la période ; « Ajouter » jamais seul ; « + N » ; période vide ; objectif d'autrefois ; rien ne déborde, aucun libellé coupé, 40 px au doigt ; mouvement réduit) (et 390 844, 360 740, 768 1024, 1024 768, 1280 800)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
@@ -1579,7 +1616,9 @@ node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « de
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 
-`base.mjs` sert la page et injecte des données fictives (`empireGros`) ;
+`base.mjs` sert la page et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
+des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
+`orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;
 `sfmock.mjs` simule Firestore et une communauté de traders. Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.

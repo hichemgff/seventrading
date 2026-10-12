@@ -67,3 +67,23 @@ export async function empireGros(p){
   });
   await p.waitForTimeout(1500);
 }
+// Des objectifs pour la semaine et le mois en cours (le bloc « Tes objectifs » de l'accueil n'apparaît
+// qu'avec eux) : un payout et une dépense le lundi, et six objectifs de toutes les sortes — montant,
+// plafond, saisie libre, comptés sur une prop firm, mesurés à l'instant. Leurs états suivent le jour
+// où le test tourne (le moteur est celui de la page Objectifs).
+export const OBJECTIFS_JS=`(()=>{
+  const d=getUserData(), lun=mondayOf(parisNow()), mo=todayISO().slice(0,7), apex=firmGroupOf('Apex');
+  d.accounting.payouts=d.accounting.payouts.filter(x=>!/^obj-/.test(x.id)).concat([{id:'obj-p1',date:lun,propfirm:'Apex',account:'',amount:1200,comment:''}]);
+  d.accounting.expenses=d.accounting.expenses.filter(x=>!/^obj-/.test(x.id)).concat([{id:'obj-e1',date:lun,propfirm:'Apex',account:'',price:248,validated:false,paidOut:false,comment:''}]);
+  const g=(id,period,label,source,dir,target,o)=>Object.assign({id,period,periodKey:period==='week'?lun:mo,label,source,firm:'',size:0,dir,target,current:0,log:{}},o||{});
+  d.goals=[
+    g('w1','week','Payouts de la semaine','payout','up',1500),
+    g('w2','week','Budget de la semaine','expense','down',400),
+    g('w3','week','Pas d’écran après 22 h','manual','up',5,{log:{[lun]:1}}),
+    g('m1','month','Payouts du mois','payout','up',5000),
+    g('m2','month','Challenges Apex','passed','up',2,{firm:apex}),
+    g('m3','month','Financés ouverts','funded','up',10)];
+})()`;
+// Fait paraître tout de suite ce que l'accueil fait attendre le défilement (les morceaux du bloc).
+export const OBJECTIFS_VOIR_JS="if(window.A2O&&A2O.obs)A2O.obs.disconnect();document.querySelectorAll('#acc2 .a2o-att').forEach(e=>e.classList.remove('a2o-att'))";
+export async function objectifsDuJour(p){await p.evaluate(OBJECTIFS_JS)}

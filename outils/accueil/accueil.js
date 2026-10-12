@@ -8,7 +8,8 @@
         validation et la part des financés payés.
      3. Tes séances : les 30 dernières, tous comptes confondus.
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
-     5. Les objectifs de la semaine et du mois, seulement s'il y en a.
+     5. Tes objectifs de la semaine et du mois, seulement s'il y en a : un pupitre (une plaque
+        par période) et une carte-instrument par objectif (a2ObjectifsHTML, plus bas).
    */
 
 var A2_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -60,7 +61,7 @@ function acc2Rendre(data){
   a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
-  try{if(typeof renderHomeGoals==='function'&&document.getElementById('h-objw'))renderHomeGoals()}catch(e){}
+  try{a2oLier(h)}catch(e){console.error('objectifs de l’accueil:',e)}
   a2Brancher(h);
   if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h);a2Compter(h)}
 }
@@ -401,19 +402,298 @@ function a2MoisHTML(){
   return '<section class="a2-s a2-mois-s" aria-label="Le calendrier du mois"><div class="kal kal-acc" id="kal-home" data-casse="non"></div></section>';
 }
 
-/* ─── 6. Les objectifs, s'il y en a ─── */
+/* ─── 6. Tes objectifs : la semaine et le mois en cours, seulement s'il y en a ───
+   Le langage du reste de l'accueil (choix de l'utilisateur : « un truc exceptionnel ») :
+   - un pupitre (sol en perspective, halo qui suit la souris, mot géant en contour) avec une
+     plaque par période : son cadran — 48 crans qui s'allument jusqu'à l'avancement (objBilan),
+     l'anneau intérieur du temps écoulé —, son état, ses séances en crans et sa série de
+     périodes gagnées (objSerie, les huit dernières en pastilles) ;
+   - une carte par objectif en instrument de bord : logo de la firme ou icône de la mesure,
+     cadran avec le repère du rythme, valeur / cible qui comptent, état en pastille (objEtat),
+     courbe du cumul jour par jour avec la ligne du rythme et la cible, bande de deux
+     instruments (ce qui reste, ce que ça demande par séance ou le rythme actuel).
+   Vert = gagné ou en avance, rouge = en retard ou manqué, argent = en cours. Pas d'or.
+   Un clic ouvre l'objectif dans la page Objectifs (objAller : la carte s'y allume).
+   Les mesures sont celles de la page (objectifs.js, et goalValue / goalSeries d'index.html) :
+   l'accueil ne recalcule rien, les deux ne peuvent pas diverger.
+   L'arrivée s'anime quand on voit le bloc (il vit en bas de l'accueil) : à chaque venue sur
+   l'accueil (window.a2oEntree, posé par switchView), pas à chaque enregistrement. */
+var A2O={vu:0,obs:null,ro:null};
+function a2oIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+((typeof OBJ_ICO!=='undefined'&&OBJ_ICO[k])||A2_ICO[k]||'')+'</svg>'}
+function a2oCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function a2oJour(iso){return iso?objJour(iso,{weekday:'short',day:'numeric'}):'—'}
+// L'état d'un objectif en trois couleurs : ok / av (vert), re / mal (rouge), cours (argent) ; p = ordre d'affichage.
+function a2oEtat(E){
+  var st=E.st;
+  if(st==='atteint')return {c:'ok',l:objStLib(E)||'Atteint',p:4};
+  if(st==='tenu')return {c:'ok',l:'Plafond tenu',p:4};
+  if(st==='depasse')return {c:'mal',l:'Plafond dépassé',p:0};
+  if(st==='manque')return {c:'mal',l:'Manqué',p:0};
+  if(st==='retard')return {c:'re',l:E.bas?'Au-dessus du rythme':'En retard sur le rythme',p:0};
+  if(st==='avance')return !E.bas&&E.val>E.att+1e-9?{c:'av',l:'En avance sur le rythme',p:3}:{c:'cours',l:E.bas?'Dans les clous':'Dans le rythme',p:2};
+  if(st==='acible')return {c:'cours',l:'Cible à fixer',p:1};
+  return {c:'cours',l:'À venir',p:2};
+}
+// Une période en cours : ses objectifs (ceux d'autrefois, sans période ni sens, lus comme la page les lira),
+// leurs états — ceux qui demandent un geste d'abord —, son bilan, sa série et son état d'ensemble.
+function a2oPeriode(per,data){
+  var k=objCleAuj(per), L=[];
+  (data.goals||[]).forEach(function(g){
+    if(!g||g.period!==per||(g.periodKey||k)!==k)return;
+    L.push(g.periodKey&&g.dir?g:Object.assign({},g,{periodKey:k,dir:g.dir||goalSrc(g.source).dir}));
+  });
+  var P={per:per,k:k,sem:per==='week',n:L.length,R:periodRange(per,k),jours:periodDays(per,k)};
+  if(!P.n)return P;
+  var b=P.b=objBilan(per,k,L);
+  P.E=b.E.map(function(E,i){E.et=a2oEtat(E);E.i=i;return E}).sort(function(x,y){return x.et.p-y.et.p||x.i-y.i});
+  P.serie=objSerie(per,data.goals);
+  var tous=P.E.every(function(E){return E.et.c==='ok'||E.et.c==='av'});
+  P.et=b.etat==='reussi'?{c:'ok',l:P.sem?'Semaine gagnée':'Mois gagné'}
+    :b.passe?(b.ok?{c:'cours',l:P.sem?'Partielle':'Partiel'}:{c:'mal',l:P.sem?'Manquée':'Manqué'})
+    :b.retard+b.mal?{c:'re',l:'À rattraper'}
+    :tous?{c:'av',l:'En avance'}:{c:'cours',l:'En bonne voie'};
+  return P;
+}
+/* Un cadran : 48 crans qui s'allument jusqu'à l'avancement, l'anneau et son point de tête ; pour une
+   période, l'anneau intérieur du temps écoulé ; pour un objectif, le repère du rythme sur l'anneau. */
+function a2oCadran(prog,o){
+  o=o||{};prog=Math.max(0,Math.min(1,Number(prog)||0));
+  var N=48, on=Math.round(prog*N), crans='', pi=Math.PI;
+  var pt=function(r,q){var a=q*pi*2-pi/2;return [(80+r*Math.cos(a)).toFixed(2),(80+r*Math.sin(a)).toFixed(2)]};
+  for(var t=0;t<N;t++){var maj=t%12===0, p1=pt(76,t/N), p2=pt(maj?67:70,t/N);
+    crans+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'"/>'}
+  var p=prog*100, tete=pt(60,prog), s='<svg class="a2o-an" viewBox="0 0 160 160" aria-hidden="true"><g class="cr">'+crans+'</g>'
+    +'<circle cx="80" cy="80" r="60" class="f"/>'
+    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>'
+      +'<circle class="pt" cx="'+tete[0]+'" cy="'+tete[1]+'" r="4.2"/>':'');
+  if(o.temps!=null){var tm=Math.max(0,Math.min(1,o.temps)), tp=pt(50,tm);
+    s+='<circle cx="80" cy="80" r="50" class="tf"/>'
+      +(tm>0?'<circle cx="80" cy="80" r="50" class="tv" pathLength="100" stroke-dasharray="'+(tm*100).toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
+      +'<circle class="tp" cx="'+tp[0]+'" cy="'+tp[1]+'" r="2.6"/>'}
+  if(o.rep!=null){var r1=pt(53,o.rep), r2=pt(67,o.rep);s+='<line class="rp" x1="'+r1[0]+'" y1="'+r1[1]+'" x2="'+r2[0]+'" y2="'+r2[1]+'"/>'}
+  return s+'</svg>';
+}
 function a2ObjectifsHTML(data){
-  if(typeof periodKey!=='function')return '';
-  var n=function(p){var k=periodKey(p);return (data.goals||[]).filter(function(g){return g.period===p&&(g.periodKey||k)===k}).length};
-  var w=n('week'), m=n('month');
-  if(!w&&!m)return '';
-  return '<section class="a2-s a2-obj" aria-labelledby="a2-ob-t">'
-    +'<header class="a2-h"><div><h2 id="a2-ob-t">Tes objectifs</h2><p>Ceux de la semaine et du mois en cours.</p></div>'
-      +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
-    +'<div class="a2-ob-c">'
-      +(w?'<div><h3>Cette semaine <span class="a2-n" id="h-objw-count">'+w+'</span></h3><div class="hobj" id="h-objw"></div></div>':'')
-      +(m?'<div><h3>Ce mois-ci <span class="a2-n" id="h-obj-count">'+m+'</span></h3><div class="hobj" id="h-obj"></div></div>':'')
-    +'</div></section>';
+  if(typeof objEtat!=='function'||typeof periodKey!=='function')return '';
+  data=data||getUserData()||{};
+  var Wk=a2oPeriode('week',data), Mo=a2oPeriode('month',data), n=Wk.n+Mo.n;
+  if(!n)return '';
+  var som=function(c){return (Wk.b?Wk.b[c]:0)+(Mo.b?Mo.b[c]:0)}, ok=som('ok'), ret=som('retard'), mal=som('mal');
+  var tousE=(Wk.E||[]).concat(Mo.E||[]), dep=tousE.filter(function(x){return x.st==='depasse'}).length, man=mal-dep;
+  var att=ok+' atteint'+(ok>1?'s':'')+' sur '+n;
+  var phrase=ok===n?'Tout est atteint : '+(Wk.n&&Mo.n?'ta semaine et ton mois sont gagnés.':Wk.n?'ta semaine est gagnée.':'ton mois est gagné.')
+    :!ret&&!mal?'Tu tiens le cap : '+att+', aucun en retard.'
+    :att+(ret?' · '+ret+' en retard sur le rythme':'')+(man?' · '+man+' manqué'+(man>1?'s':''):'')+(dep?' · '+a2Plur(dep,'plafond dépassé','plafonds dépassés'):'')+'.';
+  // Le sol prend la couleur de l'ensemble : vert si tout est gagné ou en avance, rouge s'il y a du retard.
+  var E=tousE;
+  var t=E.some(function(x){return x.et.c==='re'||x.et.c==='mal'})?'242,85,90':E.every(function(x){return x.et.c==='ok'||x.et.c==='av'})?'75,224,138':'255,255,255';
+  return '<section class="a2-s a2o" aria-labelledby="a2-ob-t" data-carre style="--t:'+t+'">'
+    +'<div class="a2o-haut a2o-u">'
+      +'<span class="a2o-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+      +'<span class="a2o-mot" aria-hidden="true">Objectifs</span>'
+      +'<header class="a2-h"><div><h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+n+'</span></h2><p>'+a2E(phrase)+'</p></div>'
+        +'<div class="a2-h-d"><button type="button" class="a2-btn a2o-tout" onclick="a2oTout()">Tout voir'+a2Ico('fleche')+'</button></div></header>'
+      +'<div class="a2o-pup">'+a2oPlaqueHTML(Wk,data)+a2oPlaqueHTML(Mo,data)+'</div>'
+    +'</div>'
+    +a2oGroupeHTML(Wk)+a2oGroupeHTML(Mo)
+  +'</section>';
+}
+/* La plaque d'une période : son cadran, son état, ses séances en crans, sa série. */
+function a2oPlaqueHTML(P,data){
+  var sem=P.sem, per=P.per, k=P.k, auj=a2Auj(), J=P.jours;
+  var nom=sem?'Cette semaine':'Ce mois-ci';
+  var d0=new Date(P.R.from+'T12:00:00'), d1=new Date(P.R.to+'T12:00:00');
+  var chip=sem?'S'+isoWeekNo(k):A2_MOIS_L[d0.getMonth()].charAt(0).toUpperCase()+A2_MOIS_L[d0.getMonth()].slice(1);
+  var dates=sem?'Du '+d0.getDate()+(d0.getMonth()===d1.getMonth()?'':' '+A2_MOIS[d0.getMonth()])+' au '+d1.getDate()+' '+A2_MOIS[d1.getMonth()]
+    :'Du 1er au '+d1.getDate()+' '+A2_MOIS[d1.getMonth()];
+  if(!P.n){
+    return '<button type="button" class="a2o-p vide" onclick="a2oPeriodeOuvrir(\''+per+'\')" aria-label="'+a2E(nom+' : aucun objectif. Fixer le cap dans Objectifs.')+'">'
+      +'<span class="a2o-p-g">'+a2oCadran(0)+'<span class="a2o-p-c"><span class="a2o-vi">'+a2oIco('cible')+'</span></span></span>'
+      +'<span class="a2o-p-d"><span class="a2o-p-t"><span class="a2o-p-tn"><b>'+nom+'</b><i class="a2o-chip">'+chip+'</i></span></span><span class="a2o-p-s">'+dates+'</span>'
+        +'<span class="a2o-p-v">Rien de fixé '+(sem?'cette semaine':'ce mois-ci')+' : trois suggestions t’attendent, tirées de ce que tu fais vraiment.</span>'
+        +'<span class="a2o-go">Fixer le cap '+(sem?'de la semaine':'du mois')+a2Ico('fleche')+'</span></span></button>';
+  }
+  var b=P.b, et=P.et, pct=Math.round(b.prog*100), atteints=b.ok+'/'+b.n+' atteint'+(b.ok>1?'s':'');
+  var avant=J.filter(function(d){return d<auj}).length, reste=J.filter(function(d){return d>=auj}).length, tot=J.length;
+  var temps=b.passe?1:tot?avant/tot:0;
+  // Les séances de la période : passées, aujourd'hui, à venir (un mois marque le début de chaque semaine).
+  var crans=J.map(function(d,i){
+    var c=(b.passe||d<auj?'p':d===auj?'a':'')+(!sem&&i&&new Date(d+'T12:00:00').getDay()===1?' s':'');
+    return '<i'+(c?' class="'+c.trim()+'"':'')+' style="--q:'+i+'"></i>';
+  }).join('');
+  var lettres=sem?'<span class="a2o-cr-j">'+J.map(function(d){return '<b'+(d===auj&&!b.passe?' class="a"':'')+'>'+['D','L','M','M','J','V','S'][new Date(d+'T12:00:00').getDay()]+'</b>'}).join('')+'</span>':'';
+  var crL=b.passe?(sem?'semaine close':'mois clos'):!reste?'plus de séance':reste===1&&J.indexOf(auj)>=0?'dernière séance aujourd’hui':reste+' restante'+(reste>1?'s':'')+' sur '+tot;
+  // La série : les périodes gagnées d'affilée, et les huit dernières en pastilles (la dernière est celle-ci).
+  var pips='';
+  for(var i=7;i>=0;i--){var e=i?objBilan(per,objDecale(per,k,-i),data.goals).etat:(b.etat==='reussi'?'reussi':b.passe?b.etat:'encours');
+    pips+='<i class="'+e+'" style="--q:'+(7-i)+'"></i>'}
+  var sL=P.serie?a2Plur(P.serie,sem?'semaine gagnée':'mois gagné',sem?'semaines gagnées':'mois gagnés'):'à allumer';
+  var tip=a2Tip('<div class="a2-tt-h"><b>'+nom+'</b></div><div>Avancement moyen de '+a2Plur(b.n,'objectif')+' : '+pct+' %, '+b.ok+' atteint'+(b.ok>1?'s':'')+'.</div>'
+    +'<div>Anneau intérieur : le temps, '+a2Plur(avant,'séance passée','séances passées')+' sur '+tot+'.</div>'
+    +'<em>La série compte les '+(sem?'semaines':'mois')+' où tout a été atteint, d’affilée. Un clic ouvre '+(sem?'la semaine':'le mois')+'.</em>');
+  return '<button type="button" class="a2o-p '+et.c+(P.serie?' chaud':'')+'" onclick="a2oPeriodeOuvrir(\''+per+'\')"'+tip
+      +' aria-label="'+a2E(nom+' : '+pct+' %, '+a2Plur(b.ok,'objectif atteint','objectifs atteints')+' sur '+b.n+', '+et.l.toLowerCase()+'. Ouvrir dans Objectifs.')+'">'
+    +'<span class="a2o-p-g">'+a2oCadran(b.prog,{temps:temps})
+      +'<span class="a2o-p-c"><b><span class="a2o-nb" data-v="'+pct+'">'+pct+'</span><i>%</i></b><em>'+atteints+'</em></span></span>'
+    +'<span class="a2o-p-d">'
+      +'<span class="a2o-p-t"><span class="a2o-p-tn"><b>'+nom+'</b><i class="a2o-chip">'+chip+'</i></span><span class="a2o-st '+et.c+'">'+(et.c==='ok'?a2oIco('ok'):'')+et.l+'</span></span>'
+      +'<span class="a2o-p-s">'+dates+'<i class="a2o-p-at"> · '+atteints+'</i></span>'
+      +'<span class="a2o-k"><span class="a2o-k-h"><em>Séances</em><b>'+crL+'</b></span><span class="a2o-cr'+(sem?' sem':'')+'">'+crans+'</span>'+lettres+'</span>'
+      +'<span class="a2o-k"><span class="a2o-k-h"><em>Série</em><b>'+sL+'</b></span><span class="a2o-se">'+a2oIco('flamme')+pips+'</span></span>'
+    +'</span></button>';
+}
+/* Les objectifs d'une période : une carte chacun (7 au plus), puis « Ajouter » quand la rangée est courte. */
+function a2oGroupeHTML(P){
+  if(!P.n)return '';
+  var per=P.per, MAX=7, l=P.E.slice(0,MAX);
+  var cartes=l.map(function(E,i){return a2oCarteHTML(E,i,P)}).join('');
+  if(P.E.length>MAX)cartes+='<button type="button" class="a2o-c plus a2o-u" onclick="a2oPeriodeOuvrir(\''+per+'\')"><b>+ '+(P.E.length-MAX)+'</b><span>Voir tous les objectifs'+a2Ico('fleche')+'</span></button>';
+  else if(l.length<4&&!P.b.passe)cartes+='<button type="button" class="a2o-c ajout a2o-u" onclick="a2oAjouter(\''+per+'\')"><span class="a2o-plus">'+a2Ico('plus')+'</span><b>Ajouter un objectif</b><span>'+(P.sem?'À ta semaine':'À ton mois')+', depuis la bibliothèque</span></button>';
+  return '<div class="a2o-g" data-per="'+per+'"><h3 class="a2o-gt"><b>'+(P.sem?'Cette semaine':'Ce mois-ci')+'</b><span class="a2-n">'+P.n+'</span><i aria-hidden="true"></i></h3>'
+    +'<div class="a2o-cs" data-carre>'+cartes+'</div></div>';
+}
+/* Une carte : la mesure, le cadran et le repère du rythme, la valeur, l'état, la courbe, la bande. */
+function a2oCarteHTML(E,i,P){
+  var g=E.g, src=E.src, et=E.et, f=function(v){return objF(src,v)}, tgt=E.tgt;
+  var fn=g.firm?objFirmeNom(g.firm):'', lg=fn&&typeof fLogo==='function'?fLogo(fn,'a2-lg'):'';
+  var logo=lg?'<span class="a2o-lg">'+lg+'</span>':'<span class="a2o-lg ic">'+a2oIco(OBJ_SRC_ICO[g.source]||'drapeau')+'</span>';
+  var pct=tgt>0?E.val/tgt:0, nom=g.label||src.name;
+  // Le repère du rythme : là où il faudrait en être aujourd'hui (pour un plafond, ce qu'il autorise à ce jour).
+  var rep=null;
+  if(tgt>0&&src.kind!=='stock'&&!E.passe&&!E.futur&&!E.ok&&!E.mal&&E.tot){rep=E.bas?Math.min(1,(E.avant+1)/E.tot):E.avant/E.tot;if(!(rep>0))rep=null}
+  var dit=function(a,b){var n=function(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};return n(a).indexOf(n(b))>=0};
+  var portee=[dit(nom,src.name)?'':src.name,fn,Number(g.size)?'$'+(g.size/1000)+'K':''].filter(Boolean).join(' · ')||(E.bas?'Plafond':'Objectif')+(P.sem?' de la semaine':' du mois');
+  var mot=P.sem?'S'+isoWeekNo(P.k):A2_MOIS[+P.k.slice(5,7)-1].replace('.','').toUpperCase();
+  var dollars=src.unit==='$', parS=src.unit==='$'||src.kind==='log';
+  var tip=a2Tip('<div class="a2-tt-h">'+lg+'<b>'+a2E(nom)+'</b></div>'
+    +'<div>'+a2E(src.name+(fn?' chez '+fn:'')+(Number(g.size)?' en $'+(g.size/1000)+'K':''))+(src.kind==='stock'?', comptés à l’instant':src.kind==='log'?', saisis à la main':', cumulés '+(P.sem?'sur la semaine':'sur le mois'))+'.</div>'
+    +(rep!=null?'<div>Le repère du rythme : '+(parS?(E.bas?'au plus ':'')+objFr(src,E.att)+' à ce jour':'là où tu devrais en être aujourd’hui')+'.</div>':'')
+    +'<em>Ouvrir dans Objectifs</em>');
+  var aria=nom+' : '+f(E.val)+(tgt>0?(E.bas?', plafond ':' sur ')+f(tgt):'')+', '+et.l.toLowerCase()+'. Ouvrir dans Objectifs.';
+  return '<button type="button" class="a2o-c a2o-u '+et.c+'" data-goal="'+a2E(g.id)+'" onclick="a2oOuvrir(\''+P.per+'\',\''+P.k+'\',this.dataset.goal)"'+tip+' aria-label="'+a2E(aria)+'">'
+    +'<span class="a2o-c-dec" aria-hidden="true"><i class="a2o-c-mot">'+a2E(mot)+'</i><i class="a2o-c-spot"></i></span>'
+    +'<span class="a2o-c-h">'+logo+'<span class="a2o-c-n"><b>'+a2E(nom)+'</b><em>'+a2E(portee)+'</em></span></span>'
+    +'<span class="a2o-c-e"><span class="a2o-st '+et.c+'">'+(et.c==='ok'?a2oIco('ok'):'')+a2E(et.l)+'</span><i class="a2o-pc">'+(tgt>0?Math.max(0,Math.round(pct*100))+' %':'—')+'</i></span>'
+    +'<span class="a2o-c-g">'+a2oCadran(pct,{rep:rep})
+      +'<span class="a2o-c-c"><b class="a2o-nb'+(f(E.val).length>7?' long':'')+(E.val<0?' neg':'')+'" data-v="'+(Number(E.val)||0)+'"'+(dollars?' data-f="$"':'')+'>'+f(E.val)+'</b><em>'+(tgt>0?(E.bas?'plafond ':'sur ')+f(tgt):'cible à fixer')+'</em></span></span>'
+    +a2oCourbeHTML(E)
+    +a2oBandeHTML(E)
+  +'</button>';
+}
+/* La courbe : le cumul jour par jour depuis zéro, la ligne du rythme, la cible, aujourd'hui marqué.
+   Une mesure comptée à l'instant (financés, comptes en cours) n'a pas de cumul : des crans. */
+function a2oCourbeHTML(E){
+  var g=E.g, src=E.src, tgt=E.tgt;
+  if(src.kind==='stock'){
+    var nS=tgt>0&&tgt<=16?tgt:0, seg='';
+    if(nS)for(var s=0;s<nS;s++)seg+='<i class="'+(s<E.val?'on':'')+'" style="--q:'+s+'"></i>';
+    else seg='<u style="--w:'+(tgt>0?Math.min(100,E.val/tgt*100):0).toFixed(1)+'%"></u>';
+    return '<span class="a2o-sk stock"><span class="a2o-seg'+(nS?'':' barre')+'">'+seg+'</span><em>Compté à l’instant</em></span>';
+  }
+  var S=goalSeries(g), keys=Object.keys(S).sort(), n=keys.length, auj=a2Auj();
+  if(!n)return '<span class="a2o-sk vide">Pas de séance sur la période</span>';
+  var cum=[], c=0;keys.forEach(function(k){c+=Number(S[k])||0;cum.push(c)});
+  var vis=keys.filter(function(k){return k<=auj}).length, W=200, H=36, mx=Math.max(tgt,0), mn=0;
+  cum.slice(0,vis).forEach(function(v){if(v>mx)mx=v;if(v<mn)mn=v});
+  if(mx===mn)mx=mn+1;
+  mx+=(mx-mn)*.08;
+  var y=function(v){return 3+(H-6)*(mx-v)/(mx-mn)}, x=function(j){return (j+1)/n*W};
+  var pts=[[0,y(0)]];for(var j=0;j<vis;j++)pts.push([x(j),y(cum[j])]);
+  var d=pts.map(function(q,m){return (m?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
+  var ia=keys.indexOf(auj), der=pts[pts.length-1];
+  return '<span class="a2o-sk"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+      +(mn<0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0).toFixed(1)+'" y2="'+y(0).toFixed(1)+'"/>':'')
+      +(tgt>0?'<line class="cb" x1="0" x2="'+W+'" y1="'+y(tgt).toFixed(1)+'" y2="'+y(tgt).toFixed(1)+'"/>'
+        +'<line class="ry" x1="0" y1="'+y(0).toFixed(1)+'" x2="'+W+'" y2="'+y(tgt).toFixed(1)+'"/>':'')
+      +(ia>=0&&!E.passe?'<line class="aj" x1="'+x(ia).toFixed(1)+'" x2="'+x(ia).toFixed(1)+'" y1="0" y2="'+H+'"/>':'')
+      +(vis?'<path d="'+d+'" pathLength="1"/>':'')
+    +'</svg>'+(vis?'<i class="a2o-pt" style="left:'+(der[0]/W*100).toFixed(2)+'%;top:'+(der[1]/H*100).toFixed(2)+'%"></i>':'')+'</span>';
+}
+// Le jour où le cumul a franchi la cible.
+function a2oAtteintLe(E){
+  var S=goalSeries(E.g), c=0, k=Object.keys(S).sort();
+  for(var i=0;i<k.length;i++){c+=Number(S[k[i]])||0;if(c>=E.tgt)return a2oJour(k[i])}
+  return '';
+}
+/* La bande : ce qui reste (la marge d'un plafond, ce qui dépasse la cible), puis ce que ça demande par séance,
+   sinon le rythme actuel prolongé, le jour où c'est fait, ou l'échéance. */
+function a2oBandeHTML(E){
+  var src=E.src, f=function(v){return objF(src,v)}, tgt=E.tgt, rest=tgt-E.val, K=[], fin=E.jours[E.jours.length-1];
+  if(!(tgt>0))K.push(['Cible','à fixer','']);
+  else if(E.bas)K.push(E.val>tgt?['Dépassé de',f(E.val-tgt),'mal']:['Marge',f(rest),E.passe?'ok':'']);
+  else K.push(E.val>=tgt?(E.val>tgt?['Au-delà','+'+f(E.val-tgt),'ok']:['Cible','atteinte','ok']):['Reste',f(rest),E.passe?'mal':'']);
+  var enCours=tgt>0&&!E.passe&&!E.futur;
+  if(src.kind==='stock')K.push(['Échéance',a2oJour(fin),'']);
+  else if(E.ok&&!E.bas){var le=a2oAtteintLe(E);K.push(le?['Atteint le',le,'ok']:['Échéance',a2oJour(fin),''])}
+  // « Par séance » : un montant, ou une saisie libre d'au moins 1 (jamais « 0,8 par séance »).
+  else if(enCours&&objParSeance(src)&&E.reste>0&&rest>0&&(src.unit==='$'||rest/E.reste>=1))K.push([E.bas?'Au plus par séance':'Par séance',objFr(src,rest/E.reste),'']);
+  else if(enCours&&E.avant>0&&E.val!==0&&E.st!=='depasse'){var pj=E.val/E.avant*E.tot;K.push(['Au rythme actuel',objFr(src,pj),(E.bas?pj<=tgt:pj>=tgt)?'ok':'mal'])}
+  else K.push(['Échéance',a2oJour(fin),'']);
+  return '<span class="a2o-c-b">'+K.map(function(x){return '<span class="a2o-ck'+(x[2]?' '+x[2]:'')+'"><em>'+x[0]+'</em><b>'+x[1]+'</b></span>'}).join('')+'</span>';
+}
+/* Les gestes : la page Objectifs sur la période (la carte de l'objectif s'y allume), la bibliothèque. */
+function a2oOuvrir(per,k,id){if(typeof objAller==='function')objAller(per,k,id);else switchView('goals')}
+function a2oPeriodeOuvrir(per){a2oOuvrir(per,objCleAuj(per))}
+function a2oTout(){
+  var d=getUserData()||{}, k=objCleAuj('week');
+  a2oPeriodeOuvrir((d.goals||[]).some(function(g){return g&&g.period==='week'&&(g.periodKey||k)===k})?'week':'month');
+}
+function a2oAjouter(per){a2oPeriodeOuvrir(per);setTimeout(function(){if(typeof objCfgOuvrir==='function')objCfgOuvrir({per:per,ong:'biblio'})},80)}
+/* Redessine le bloc seul (le reste de l'accueil ne bouge pas). */
+function renderHomeGoals(){
+  var h=document.getElementById('acc2');if(!h)return;
+  var s=h.querySelector('.a2o'), html=a2ObjectifsHTML(getUserData()||{});
+  if(s){if(html)s.outerHTML=html;else s.remove()}else if(html)h.insertAdjacentHTML('beforeend',html);
+  a2oLier(h);
+}
+/* Le pupitre suit la souris ; les cartes s'inclinent vers elle, avec un projecteur. L'arrivée : chaque
+   morceau (le pupitre, chaque carte) s'anime quand il paraît à l'écran — ce qui est déjà visible tout de
+   suite, le reste en attendant le défilement. Rien en mouvement réduit. */
+function a2oLier(h){
+  var s=h&&h.querySelector('.a2o'), anime=!!window.a2oEntree||!A2O.vu;
+  window.a2oEntree=0;A2O.vu=1;
+  if(A2O.obs){A2O.obs.disconnect();A2O.obs=null}
+  if(A2O.ro){A2O.ro.disconnect();A2O.ro=null}
+  if(!s)return;
+  a2oAjoutRegler(s);
+  if(window.ResizeObserver){var lg=s.clientWidth;A2O.ro=new ResizeObserver(function(){if(s.clientWidth!==lg){lg=s.clientWidth;a2oAjoutRegler(s)}});A2O.ro.observe(s)}
+  var calme=a2oCalme();
+  if(!calme&&window.matchMedia&&matchMedia('(pointer:fine)').matches){
+    var haut=s.querySelector('.a2o-haut');
+    if(haut)haut.onpointermove=function(e){var q=haut.getBoundingClientRect();haut.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));haut.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
+    s.querySelectorAll('.a2o-c:not(.plus):not(.ajout)').forEach(function(c){
+      c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+        c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
+        c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg')};
+      c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
+    });
+  }
+  if(!anime||calme||!('IntersectionObserver' in window))return;
+  var U=[].slice.call(s.querySelectorAll('.a2o-u')), H=innerHeight, att=[], n=0;
+  var jouer=function(u,i){u.style.setProperty('--a2o-d',(i*80)+'ms');u.classList.remove('a2o-att');u.classList.add('a2o-in');a2oCompter(u,i*80)};
+  U.forEach(function(u){var r=u.getBoundingClientRect();if(!r.height||r.bottom<=0)return;if(r.top<H-30)jouer(u,n++);else{u.classList.add('a2o-att');att.push(u)}});
+  if(!att.length)return;
+  A2O.obs=new IntersectionObserver(function(es,ob){var k=0;es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);jouer(en.target,k++)})},{threshold:0,rootMargin:'0px 0px -30px 0px'});
+  att.forEach(function(u){A2O.obs.observe(u)});
+}
+/* « Ajouter un objectif » complète une rangée de cartes, il n'en ouvre jamais une à lui seul (ni au téléphone,
+   où chaque carte a sa rangée : « Tout voir » y mène). */
+function a2oAjoutRegler(s){
+  s.querySelectorAll('.a2o-cs').forEach(function(g){
+    var aj=g.querySelector('.a2o-c.ajout');if(!aj)return;
+    var cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1;
+    aj.classList.toggle('a2o-sans',g.querySelectorAll('.a2o-c:not(.ajout)').length%cols===0);
+  });
+}
+/* Les chiffres montent de 0 à leur valeur (le texte final est celui du rendu). */
+function a2oCompter(u,del){
+  u.querySelectorAll('.a2o-nb[data-v]').forEach(function(el){
+    var v=Number(el.getAttribute('data-v'))||0, fin=el.textContent, dol=el.getAttribute('data-f')==='$', t0=0;
+    if(!v)return;
+    var ecrit=function(x){el.textContent=dol?objM(x):x.toLocaleString('fr-FR')};
+    var pas=function(t){if(!t0)t0=t;var q=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-q,4);if(q<1)ecrit(Math.round(v*e));else el.textContent=fin;if(q<1&&el.isConnected)requestAnimationFrame(pas)};
+    ecrit(0);setTimeout(function(){requestAnimationFrame(pas)},del||0);
+  });
 }
 
 /* ─── Les bulles ─── */
