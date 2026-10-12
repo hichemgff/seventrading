@@ -17450,6 +17450,10 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-cp-att{grid-area:v;justify-self:start;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap;
   color:color-mix(in srgb,var(--eq-c,#fff) 55%,#fff);background:color-mix(in srgb,var(--eq-c,#fff) 10%,transparent);border:1px solid color-mix(in srgb,var(--eq-c,#fff) 42%,transparent)}
 .eq-cp-att b{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+/* La branche modifiable : − / + autour de la pastille ; une branche choisie à la main a un contour plein. */
+.eq-cp-br .eq-cp-att{grid-area:auto}
+.eq-cp-att.man{border-style:solid;border-color:color-mix(in srgb,var(--eq-c) 80%,#fff 10%)}
+#eq .eq-cp-v button:disabled{opacity:.35;cursor:default}
 .eq-cp-att.stop{color:var(--e-mu);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 .eq-cp-h{grid-area:v;display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
 .eq-cp-w{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 4px 0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
@@ -56978,7 +56982,9 @@ function mtPlanCompte(P,n){
   var c=f.cpt&&f.cpt[n],vise=(f.accs||[]).indexOf(n)>=0;if(!c&&!vise)return null;
   var r={};
   if(c&&c.clipsize&&c.clipsize.val!=null&&isFinite(+c.clipsize.val)){r.clip=Math.max(0,Math.round(+c.clipsize.val));r.clipC=c.clipsize.c!=null?+c.clipsize.c:null}
-  if(c&&c.branche){var t=null;try{t=typeof eqBrT==='function'?eqBrT(c.branche):+c.branche.t}catch(_){t=+c.branche.t||null}r.t=t;r.c=c.branche.c!=null?+c.branche.c:null;r.au=!!c.branche.au}
+  if(c&&c.branche){var t=null;try{t=typeof eqBrT==='function'?eqBrT(c.branche):+c.branche.t}catch(_){t=+c.branche.t||null}r.t=t;r.c=c.branche.c!=null?+c.branche.c:null;r.au=!!c.branche.au;
+    // v3 : une branche choisie par le trader (1 à 4, 5 = au-delà de T4), le conseil restant dans c / au.
+    if(c.branche.man&&+c.branche.t>=1&&+c.branche.t<=5){r.man=true;r.tm=+c.branche.t}}
   if(c&&c.amplitude&&c.amplitude.val!=null&&isFinite(+c.amplitude.val))r.amp=+c.amplitude.val;
   var a=mtCompte(n),pd=a&&a[a.phase||'challenge'],j=pd&&Array.isArray(pd.days)?pd.days.find(function(x){return x&&x.date===P.k}):null;
   r.heure=String(j&&j.risk&&j.risk.heure||f.eq&&f.eq.heure||'').split(' — ')[0].trim();
@@ -56989,11 +56995,12 @@ function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.
    « attends T4 ou au-delà ») ; une fiche v2 (branche choisie par le trader) garde son choix, et le
    conseil s'il était plus tard. En court pour le briefing : 2, 3… (5 = au-delà de T4). */
 function mtPlanBranche(r){
+  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+co+')':'')}
   if(r.au)return 'attends T4 ou au-delà';
   if(r.t!=null&&r.c!=null&&r.t!==r.c)return 'branche T'+r.t+(r.t<r.c?' (conseil : attends T'+r.c+')':'');
   var t=r.c!=null?r.c:r.t;return t?'attends T'+t:'';
 }
-function mtPlanBrN(r){return r.c===0?null:r.au?5:r.c!=null?r.c:r.t}
+function mtPlanBrN(r){return r.c===0?null:r.man?r.tm:r.au?5:r.c!=null?r.c:r.t}
 // « 2 contrats max · attends T2 · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
 function mtPlanMots(P,r){
   if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];
@@ -58690,6 +58697,11 @@ function eqAutoBranche(C){
   var regime=eqRegime(),cpt={},pre=EQ.preFeu,arb=eqArbreNet(C.S.arbre);
   C.infos.forEach(function(i){
     var R=eqCalcBranche({type:i.type,base:arb[i.type],ddPct:i.ddPct,objPct:i.objPct,palier:i.palier,preFeu:pre,regime:regime,S:C.S});
+    // La branche choisie par le trader (choix de l'utilisateur : « les branches doivent être modifiables ») : 1 à 4, 5 = au-delà
+    // de T4 ; le conseil reste dans R.cons et se dit à côté. Un jour de stop, aucune entrée quoi qu'il arrive.
+    var x=eqCptVal('branche',i.nom),tm=x&&x.man?Math.round(+x.t):0;
+    if(tm>=1&&tm<=5&&!R.stop){R.cons={conseil:R.conseil,au:R.au,brut:R.brut};R.man=true;R.brut=tm;R.conseil=Math.min(4,tm);R.au=tm>4;
+      R.court=['ta saisie · conseil '+(R.cons.au?'T4+':'T'+R.cons.conseil)].concat(R.court)}
     R.info=i;cpt[i.nom]=R;
   });
   var L=C.infos.map(function(i){return cpt[i.nom]}),stop=L.every(function(R){return R.stop});
@@ -58709,7 +58721,7 @@ function eqAutoBranche(C){
   var cle=stop?'Aucune entrée':mn===mx?'Attends '+tx(mn):'Attends '+tx(mn)+' → '+tx(mx);
   return {niv:null,val:cle,src:'Tes comptes',cpt:cpt,
     cle:{v:cle,s:stop?'journée au stop':C.infos.length>1&&mn!==mx?'selon le compte, aujourd’hui':'la branche à attendre aujourd’hui'},pq:pq,det:det,
-    tip:'Un conseil, pas une note : la branche à attendre aujourd’hui, compte par compte — ton arbre (Ta stratégie), l’état du compte (drawdown, objectif, palier) et la journée (prudence, volatilité extrême). Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr.'};
+    tip:'Un conseil, pas une note (modifiable compte par compte, − / +) : la branche à attendre aujourd’hui, compte par compte — ton arbre (Ta stratégie), l’état du compte (drawdown, objectif, palier) et la journée (prudence, volatilité extrême). Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr.'};
 }
 /* L'arbre en image : la séquence amplitude → dynamique → matelas qui se répète (quatre fois), le marché qui revient
    ensuite ; T1 à T4 à la fin de chaque séquence ; l'entrée en contrarien (une flèche contre le mouvement) là où
@@ -58939,7 +58951,7 @@ function eqEcrire(){
       if(id==='amplitude'){x.c=r.auto;if(!x.man)x.val=r.seuil}
       if(id==='clipsize'){x.c=r.conseil;if(!x.man)x.val=r.clip}
       // La branche : le conseil seulement (une fiche v2 garde la branche qu'elle avait).
-      if(id==='branche'){if(f.v===2)return;x.c=r.stop?0:r.conseil;if(r.au)x.au=true;else delete x.au;delete x.t;delete x.man;delete x.niv;delete x.val}
+      if(id==='branche'){if(f.v===2)return;var o=r.cons||r;x.c=r.stop?0:o.conseil;if(o.au)x.au=true;else delete x.au;if(!x.man){delete x.t;delete x.man}delete x.niv;delete x.val}
     });
   });
   if(!v1)f.marche=eqStrat().marche;
@@ -59555,8 +59567,13 @@ function eqLignesHTML(id){
         +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqPlur(r.conseil,'contrat')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
     }else if(id==='branche'){
-      // La branche à attendre aujourd'hui, pour ce compte : un conseil, sans choix ni niveau, avec ses raisons.
-      ctl=r?'<span class="eq-cp-att'+(r.stop?' stop':'')+'">'+(r.stop?'Aucune entrée':'Attends <b>'+eqE(eqBrConseil(r))+'</b>')+'</span>':'';
+      // La branche à attendre aujourd'hui, pour ce compte : le conseil, modifiable d'un cran (− / +), ↺ le rend ; pas de note.
+      var bv=r?(r.au?5:r.conseil):0;
+      ctl=!r?'':r.stop?'<span class="eq-cp-att stop">Aucune entrée</span>'
+        :'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Une branche plus tôt"'+(bv<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
+          +'<span class="eq-cp-att'+(r.man?' man':'')+'">Attends <b>'+eqE(eqBrConseil(r))+'</b></span>'
+          +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,1)" aria-label="Une branche plus tard"'+(bv>=5?' disabled':'')+'>'+eqIco('plus')+'</button>'
+          +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?r.court.join(' · '):'';
     }else if(id==='heure'){
       var W=info.fen,ad=EQ.hAjout===nom;
@@ -60097,6 +60114,9 @@ function eqAmpPas(nom,dir){
   eqCptSet('amplitude',nom,{val:Math.max(p,eqArr(Math.round(((v||0)+dir*p)/p)*p,mk.tick))});
 }
 function eqClipVal(nom,v){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqCptRetour('clipsize',nom);return}eqCptSet('clipsize',nom,{val:Math.min(999,x)})}
+// La branche d'un compte, d'un cran : de T1 à « T4 ou au-delà » (5).
+function eqBrPas(nom,d){var r=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];if(!r||r.stop)return;
+  var v=Math.max(1,Math.min(5,(r.au?5:r.conseil)+d));eqCptSet('branche',nom,{t:v})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
 // Clip size et branche se partagent une rangée (mêmes comptes, côte à côte) : déplier ou replier l'une fait de même pour

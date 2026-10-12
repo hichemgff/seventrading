@@ -677,7 +677,9 @@ function mtPlanCompte(P,n){
   var c=f.cpt&&f.cpt[n],vise=(f.accs||[]).indexOf(n)>=0;if(!c&&!vise)return null;
   var r={};
   if(c&&c.clipsize&&c.clipsize.val!=null&&isFinite(+c.clipsize.val)){r.clip=Math.max(0,Math.round(+c.clipsize.val));r.clipC=c.clipsize.c!=null?+c.clipsize.c:null}
-  if(c&&c.branche){var t=null;try{t=typeof eqBrT==='function'?eqBrT(c.branche):+c.branche.t}catch(_){t=+c.branche.t||null}r.t=t;r.c=c.branche.c!=null?+c.branche.c:null;r.au=!!c.branche.au}
+  if(c&&c.branche){var t=null;try{t=typeof eqBrT==='function'?eqBrT(c.branche):+c.branche.t}catch(_){t=+c.branche.t||null}r.t=t;r.c=c.branche.c!=null?+c.branche.c:null;r.au=!!c.branche.au;
+    // v3 : une branche choisie par le trader (1 à 4, 5 = au-delà de T4), le conseil restant dans c / au.
+    if(c.branche.man&&+c.branche.t>=1&&+c.branche.t<=5){r.man=true;r.tm=+c.branche.t}}
   if(c&&c.amplitude&&c.amplitude.val!=null&&isFinite(+c.amplitude.val))r.amp=+c.amplitude.val;
   var a=mtCompte(n),pd=a&&a[a.phase||'challenge'],j=pd&&Array.isArray(pd.days)?pd.days.find(function(x){return x&&x.date===P.k}):null;
   r.heure=String(j&&j.risk&&j.risk.heure||f.eq&&f.eq.heure||'').split(' — ')[0].trim();
@@ -688,11 +690,12 @@ function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.
    « attends T4 ou au-delà ») ; une fiche v2 (branche choisie par le trader) garde son choix, et le
    conseil s'il était plus tard. En court pour le briefing : 2, 3… (5 = au-delà de T4). */
 function mtPlanBranche(r){
+  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+co+')':'')}
   if(r.au)return 'attends T4 ou au-delà';
   if(r.t!=null&&r.c!=null&&r.t!==r.c)return 'branche T'+r.t+(r.t<r.c?' (conseil : attends T'+r.c+')':'');
   var t=r.c!=null?r.c:r.t;return t?'attends T'+t:'';
 }
-function mtPlanBrN(r){return r.c===0?null:r.au?5:r.c!=null?r.c:r.t}
+function mtPlanBrN(r){return r.c===0?null:r.man?r.tm:r.au?5:r.c!=null?r.c:r.t}
 // « 2 contrats max · attends T2 · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
 function mtPlanMots(P,r){
   if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];

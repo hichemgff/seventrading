@@ -1593,6 +1593,11 @@ function eqAutoBranche(C){
   var regime=eqRegime(),cpt={},pre=EQ.preFeu,arb=eqArbreNet(C.S.arbre);
   C.infos.forEach(function(i){
     var R=eqCalcBranche({type:i.type,base:arb[i.type],ddPct:i.ddPct,objPct:i.objPct,palier:i.palier,preFeu:pre,regime:regime,S:C.S});
+    // La branche choisie par le trader (choix de l'utilisateur : « les branches doivent être modifiables ») : 1 à 4, 5 = au-delà
+    // de T4 ; le conseil reste dans R.cons et se dit à côté. Un jour de stop, aucune entrée quoi qu'il arrive.
+    var x=eqCptVal('branche',i.nom),tm=x&&x.man?Math.round(+x.t):0;
+    if(tm>=1&&tm<=5&&!R.stop){R.cons={conseil:R.conseil,au:R.au,brut:R.brut};R.man=true;R.brut=tm;R.conseil=Math.min(4,tm);R.au=tm>4;
+      R.court=['ta saisie · conseil '+(R.cons.au?'T4+':'T'+R.cons.conseil)].concat(R.court)}
     R.info=i;cpt[i.nom]=R;
   });
   var L=C.infos.map(function(i){return cpt[i.nom]}),stop=L.every(function(R){return R.stop});
@@ -1612,7 +1617,7 @@ function eqAutoBranche(C){
   var cle=stop?'Aucune entrée':mn===mx?'Attends '+tx(mn):'Attends '+tx(mn)+' → '+tx(mx);
   return {niv:null,val:cle,src:'Tes comptes',cpt:cpt,
     cle:{v:cle,s:stop?'journée au stop':C.infos.length>1&&mn!==mx?'selon le compte, aujourd’hui':'la branche à attendre aujourd’hui'},pq:pq,det:det,
-    tip:'Un conseil, pas une note : la branche à attendre aujourd’hui, compte par compte — ton arbre (Ta stratégie), l’état du compte (drawdown, objectif, palier) et la journée (prudence, volatilité extrême). Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr.'};
+    tip:'Un conseil, pas une note (modifiable compte par compte, − / +) : la branche à attendre aujourd’hui, compte par compte — ton arbre (Ta stratégie), l’état du compte (drawdown, objectif, palier) et la journée (prudence, volatilité extrême). Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr.'};
 }
 /* L'arbre en image : la séquence amplitude → dynamique → matelas qui se répète (quatre fois), le marché qui revient
    ensuite ; T1 à T4 à la fin de chaque séquence ; l'entrée en contrarien (une flèche contre le mouvement) là où
@@ -1842,7 +1847,7 @@ function eqEcrire(){
       if(id==='amplitude'){x.c=r.auto;if(!x.man)x.val=r.seuil}
       if(id==='clipsize'){x.c=r.conseil;if(!x.man)x.val=r.clip}
       // La branche : le conseil seulement (une fiche v2 garde la branche qu'elle avait).
-      if(id==='branche'){if(f.v===2)return;x.c=r.stop?0:r.conseil;if(r.au)x.au=true;else delete x.au;delete x.t;delete x.man;delete x.niv;delete x.val}
+      if(id==='branche'){if(f.v===2)return;var o=r.cons||r;x.c=r.stop?0:o.conseil;if(o.au)x.au=true;else delete x.au;if(!x.man){delete x.t;delete x.man}delete x.niv;delete x.val}
     });
   });
   if(!v1)f.marche=eqStrat().marche;
@@ -2458,8 +2463,13 @@ function eqLignesHTML(id){
         +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqPlur(r.conseil,'contrat')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
     }else if(id==='branche'){
-      // La branche à attendre aujourd'hui, pour ce compte : un conseil, sans choix ni niveau, avec ses raisons.
-      ctl=r?'<span class="eq-cp-att'+(r.stop?' stop':'')+'">'+(r.stop?'Aucune entrée':'Attends <b>'+eqE(eqBrConseil(r))+'</b>')+'</span>':'';
+      // La branche à attendre aujourd'hui, pour ce compte : le conseil, modifiable d'un cran (− / +), ↺ le rend ; pas de note.
+      var bv=r?(r.au?5:r.conseil):0;
+      ctl=!r?'':r.stop?'<span class="eq-cp-att stop">Aucune entrée</span>'
+        :'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Une branche plus tôt"'+(bv<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
+          +'<span class="eq-cp-att'+(r.man?' man':'')+'">Attends <b>'+eqE(eqBrConseil(r))+'</b></span>'
+          +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,1)" aria-label="Une branche plus tard"'+(bv>=5?' disabled':'')+'>'+eqIco('plus')+'</button>'
+          +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?r.court.join(' · '):'';
     }else if(id==='heure'){
       var W=info.fen,ad=EQ.hAjout===nom;
@@ -3000,6 +3010,9 @@ function eqAmpPas(nom,dir){
   eqCptSet('amplitude',nom,{val:Math.max(p,eqArr(Math.round(((v||0)+dir*p)/p)*p,mk.tick))});
 }
 function eqClipVal(nom,v){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqCptRetour('clipsize',nom);return}eqCptSet('clipsize',nom,{val:Math.min(999,x)})}
+// La branche d'un compte, d'un cran : de T1 à « T4 ou au-delà » (5).
+function eqBrPas(nom,d){var r=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];if(!r||r.stop)return;
+  var v=Math.max(1,Math.min(5,(r.au?5:r.conseil)+d));eqCptSet('branche',nom,{t:v})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
 // Clip size et branche se partagent une rangée (mêmes comptes, côte à côte) : déplier ou replier l'une fait de même pour

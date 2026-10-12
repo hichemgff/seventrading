@@ -681,9 +681,9 @@ ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cin
 ok(!s0.titles&&!s0.selects&&!s0.cases,'ni title, ni menu natif, ni case native');
 const noms=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-t')].map(t=>t.id.replace('eq-t-','')).join('|'));
 ok(noms==='amplitude|retracement|volatilite|carnet|position|jour|macro|heure|clipsize|branche|dynamique|matelas','les tuiles dans l’ordre des familles (le marché, le moment, tes comptes), puis dynamique et matelas, non notés : '+noms);
-const opts=await p.evaluate(()=>({mx:[...document.querySelectorAll('#eq-t-macro .eq-n span')].map(s=>s.textContent).join('/'),br:document.querySelectorAll('#eq-t-branche .eq-n,#eq-t-branche [role="radiogroup"],#eq-t-branche .eq-cp-v button').length,
+const opts=await p.evaluate(()=>({mx:[...document.querySelectorAll('#eq-t-macro .eq-n span')].map(s=>s.textContent).join('/'),br:document.querySelectorAll('#eq-t-branche .eq-n,#eq-t-branche [role="radiogroup"]').length,
   etat:(document.querySelector('#eq-t-branche .eq-etat.conseil')||{}).textContent||'',tip:(document.querySelector('#eq-t-branche .eq-etat')||{getAttribute:()=>''}).getAttribute('data-tip')}));
-ok(opts.mx==='News majeure/Calme relatif/Dégagé'&&opts.br===0&&opts.etat==='Conseil'&&/il n’entre pas dans le score/.test(opts.tip),'les trois niveaux (macro) ; la branche : ni niveau ni choix, une pastille « Conseil » ('+opts.tip+')');
+ok(opts.mx==='News majeure/Calme relatif/Dégagé'&&opts.br===0&&opts.etat==='Conseil'&&/il n’entre pas dans le score/.test(opts.tip),'les trois niveaux (macro) ; la branche : pas de niveau, une pastille « Conseil » ('+opts.tip+')');
 
 // ── Les familles : quatre sections, chacune sa couleur d'identité, jamais celle d'un état ──
 const couleurs=await p.evaluate(()=>{
@@ -796,7 +796,7 @@ const brT=await p.evaluate(()=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>{const r=E
 ok(brT==='2,3,4','la branche à attendre, un jour de prudence (un cran plus tard) : Apex (challenge, T1) T2, Alpha (financé, T2) T3, TPT (live, T3) T4 ('+brT+')');
 const brL=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-branche .eq-cp')].map(l=>({att:(l.querySelector('.eq-cp-att')||{}).textContent||'',dit:(l.querySelector('.eq-cp-s')||{}).textContent||'',
   bt:l.querySelectorAll('button,input').length,d:l.querySelector('.eq-cp-d').className.trim(),lab:l.querySelector('.eq-cp-d').getAttribute('aria-label')})));
-ok(brL.map(x=>x.att).join(' | ')==='Attends T2 | Attends T3 | Attends T4'&&brL.every(x=>!x.bt&&x.d==='eq-cp-d'&&x.lab==='Conseil'),'chaque compte : la branche à attendre, sans choix ni niveau (« '+brL.map(x=>x.att).join(' | ')+' »)');
+ok(brL.map(x=>x.att).join(' | ')==='Attends T2 | Attends T3 | Attends T4'&&brL.every(x=>x.bt===2&&x.d==='eq-cp-d'&&x.lab==='Conseil'),'chaque compte : la branche à attendre, sans niveau, réglable d’un cran (− / +) (« '+brL.map(x=>x.att).join(' | ')+' »)');
 ok(brL[0].dit==='arbre T1 · prudence : +1'&&brL[2].dit==='arbre T3 · prudence : +1','et ses raisons : « '+brL[0].dit+' »');
 const h0=await p.evaluate(()=>({t:document.querySelector('#eq .eq-titre').textContent,c:document.querySelector('#eq .eq-r-c').textContent,cpt:document.querySelector('#eq .eq-cpt').textContent,
   info:document.querySelector('#eq .eq-info').getAttribute('data-tip'),lock:[...document.querySelectorAll('#eq .eq-lock')].map(l=>l.textContent),ecrit:!!getUserData().rituals['2026-10-14'],
@@ -1266,6 +1266,25 @@ await p.evaluate(()=>{EQ.plus.clipsize=true;EQ.plus.branche=false;eqRendre()});a
 const et=await pqVide();
 ok(et[1].n===3&&et[1].lignes<=6&&et[1].trou<40,'tuile étirée par sa voisine : le pourquoi de la branche garde '+et[1].lignes+' lignes (écart '+et[1].trou+' px), pas la hauteur de la rangée');
 await p.evaluate(()=>{EQ.plus.clipsize=false;eqRendre()});await p.waitForTimeout(200);
+// La branche se règle compte par compte (choix de l'utilisateur : « modifiable ») : − / +, ↺ rend le conseil ; jamais notée.
+const nomB=await p.evaluate(()=>{const C=EQ.auto.branche.cpt,L=Object.keys(C).filter(n=>!C[n].stop&&!C[n].au&&C[n].conseil>=2&&C[n].conseil<=3);return L[0]||null});
+if(nomB){
+  const sc=()=>p.evaluate(()=>JSON.stringify(eqScore()));
+  const lit=n=>p.evaluate(n=>{const r=EQ.auto.branche.cpt[n],x=(EQ.f.cpt[n]||{}).branche||{};return {v:r.au?5:r.conseil,man:!!r.man,t:x.t,xm:!!x.man,c:x.c,cons:r.cons&&r.cons.conseil,txt:eqTexteCompte('branche',n),
+    pil:(document.querySelector('#eq-t-branche button[data-n="'+CSS.escape(n)+'"]')||{parentElement:{textContent:''}}).parentElement.textContent}},n);
+  const s0=await sc(),b0=await lit(nomB);
+  await p.click('#eq-t-branche button[data-n="'+nomB+'"][aria-label="Une branche plus tard"]');await p.waitForTimeout(150);
+  const b1=await lit(nomB);
+  ok(b1.v===b0.v+1&&b1.man&&b1.xm&&b1.t===b1.v&&b1.c===b0.v&&b1.cons===b0.v&&/Attends T\d/.test(b1.txt)&&new RegExp('T'+b1.v).test(b1.pil),
+    'branche « + » : '+nomB+' passe de T'+b0.v+' à T'+b1.v+' (gardée dans la fiche, conseil T'+b1.c+' noté à côté ; report « '+b1.txt+' »)');
+  for(let i=0;i<2;i++){await p.click('#eq-t-branche button[data-n="'+nomB+'"][aria-label="Une branche plus tôt"]');await p.waitForTimeout(150)}
+  const b2=await lit(nomB);
+  ok(b2.v===b0.v-1&&b2.man,'branche « − » deux fois : T'+b2.v+', une branche plus tôt que le conseil');
+  ok(await sc()===s0,'la branche choisie ne change pas le score : un conseil, pas une note');
+  await p.click('#eq-t-branche button.eq-cp-r[data-n="'+nomB+'"]');await p.waitForTimeout(150);
+  const b3=await lit(nomB);
+  ok(b3.v===b0.v&&!b3.man&&!b3.xm&&b3.t==null,'↺ : la branche revient au conseil (T'+b3.v+')');
+}else ok(false,'un compte avec une branche entre T2 et T3 pour essayer − / +');
 ok(mobile||eg.haut<560,'le haut reste compact : '+eg.haut+' px');
 ok(eg.sh<(mobile?9800:4700),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
 ok(eg.lignes<=5&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' lignes regroupées par conseil, puis « '+eg.bt+' »');
