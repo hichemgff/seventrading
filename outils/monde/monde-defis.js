@@ -15,11 +15,11 @@
          && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
      }
    ══════════════════════════════════════════════════════════════════════ */
-// engin : citadine, roadster (moto), bateau, nage ; min : un temps en dessous est impossible (ms).
+// engin : course (le char de course), bai (le cheval bai), bateau, nage ; min : un temps en dessous est impossible (ms).
 var MDF_DEFIS=[
-  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'citadine',ico:'auto',min:14000},
-  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'roadster',ico:'moto',min:12000},
-  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'citadine',ico:'portique',min:12000},
+  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'course',ico:'auto',min:14000},
+  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'bai',ico:'moto',min:12000},
+  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'course',ico:'portique',min:12000},
   {id:'regate',nom:'La régate de la marina',sous:'À la barre d’un yacht, six bouées',engin:'bateau',ico:'barre',min:20000},
   {id:'nage',nom:'La traversée à la nage',sous:'Du bout d’un ponton à la bouée, et retour',engin:'nage',ico:'vague',min:20000}
 ];
@@ -42,7 +42,7 @@ function mdfParcours(S,id){
     [E.b1[1]+8,E.b2[1]+10,E.quai[1]+6].forEach(function(r){P.push(porte(ux*r,uz*r,ux,uz,E.avenue/2+.5))});
     P.push(porte(B.x0+ux*B.L*.5,B.z0+uz*B.L*.5,ux,uz,4.6));
     var fx=Pt?Pt.x:B.x1+ux*10, fz=Pt?Pt.z:B.z1+uz*10;P.push(porte(fx,fz,ux,uz,4.6));
-    // (sur la voie de droite de l'avenue, avant les voitures garées)
+    // (sur la voie de droite de l'avenue, avant les montures attachées)
     return {depart:{x:ux*(E.b1[1]+2)-uz*1.8,z:uz*(E.b1[1]+2)+ux*1.8,ry:Math.atan2(ux,uz)},portes:P};
   }
   if(id==='regate'){

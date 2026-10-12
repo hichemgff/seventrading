@@ -18,7 +18,9 @@ var MD_ICO={
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
   auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
-  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',
+  cheval:'<path d="M8.5 21v-4.6L5 14.2a1.3 1.3 0 01-.4-1.8L9.6 6.2 11 3l1.6 3.3c3.8 1.1 6.9 4.8 6.9 9.8V21"/><path d="M12.6 6.3c-.6 2.2-1.7 3.7-3.4 4.3"/><path d="M14 10.4h.01"/>',
+  char:'<circle cx="8" cy="15.5" r="5"/><path d="M8 10.5v10M3 15.5h10M4.5 12l7 7M11.5 12l-7 7"/><path d="M8 15.5l6-6h4.5M17 7.5l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
 /* Les crochets des modules du jeu (missions, empire, embellir, défis) : construit (avant la forêt et les instances),
@@ -43,12 +45,12 @@ function mdOuvrir(focus){
     // sinon il arrive dès qu'il est prêt et le bonhomme d'autrefois le remplace en attendant).
     var app=mdApparence(), sk=mdSkinChoisi();
     var pret=mdPersosCharger(app.corps).then(function(){mdPersoMats(app.corps,sk.p||{},app.teint);return mdPersoTexPrets()});
-    // La ville : les pièces des immeubles, les arbres, les voitures et leurs textures (le monde les attend 25 s au plus).
-    var ville=mdVilleCharger().then(function(){etape('Les immeubles sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
+    // La cité : les arbres et les textures des édifices (le monde les attend 25 s au plus).
+    var ville=mdVilleCharger().then(function(){etape('Les édifices sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
     // Les bateaux (sans eux, les yachts dessinés d'autrefois).
     var bateaux=mdBateauxCharger().catch(function(e){console.warn('bateaux :',e)});
-    // Les voitures et les motos (sans elles, celles du kit, qu'on ne conduit pas).
-    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('véhicules :',e)});
+    // Les chevaux et les chars (sans eux, la cité est à pied).
+    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('montures :',e)});
     return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
@@ -130,8 +132,8 @@ function mdConstruire(el,focus,etape){
   // La terre.
   S.sols=[];[W.hub].concat(W.iles).forEach(function(il){var m=mdSolMesh(W,il,S.env);sc.add(m);S.sols.push(m)});
   mdFondMer(S);
-  etape('Les architectes dessinent la ville…',64);
-  // La ville : les immeubles (tes comptes et ceux de la ville), la tour de chaque firme, le Trésor ; la rue et les ponts.
+  etape('Les architectes dessinent la cité…',64);
+  // La cité : les édifices (tes comptes et ceux de la cité), le temple de chaque firme, Cnossos et le Labyrinthe ; les voies et les ponts.
   mdVilleMats(S.env);mdRueMats(S.env);
   mdVilleBatir(S);
   S.vh={moi:null};S.garees=[];
@@ -144,7 +146,7 @@ function mdConstruire(el,focus,etape){
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);mdFeuilles(S);
   mdCrochets('construit',S);
-  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
+  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.montures=new MdMontures(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
   mdCielLumieresPret(S);
@@ -160,7 +162,7 @@ function mdConstruire(el,focus,etape){
   // chargement (sinon la première image gèlerait le jeu le temps de les compiler).
   mdcCalculer(S,0,true);
   S.inst.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.foret.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.herbe.maj(S.p,true);
-  etape('Les lumières de la ville s’allument…',96);
+  etape('Les braseros s’allument…',96);
   setTimeout(function(){
     if(MD!==S)return;
     try{var w=el.clientWidth||innerWidth, h=el.clientHeight||innerHeight;r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix();mdMarche(S,0);r.compile(sc,S.cam)}catch(e){console.warn('monde compile:',e)}
@@ -289,7 +291,7 @@ function mdInterfaceHTML(S){
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
         +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
-        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
+        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes montures">'+mdIco('cheval')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
         +'<button type="button" class="md-rond" id="md-b-aide" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
         +'<button type="button" class="md-rond" id="md-b-plein" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
@@ -303,13 +305,14 @@ function mdInterfaceHTML(S){
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant ou la barre, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, monter à cheval, mener un char, prendre la barre, descendre</div><div>À cheval ou en char : <kbd>Z</kbd><kbd>S</kbd> presser, retenir · <kbd>Q</kbd><kbd>D</kbd> tourner · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
       // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
         +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
         +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
         +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. '
-        +'Voitures : douze modèles de <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a> ; motos : Julio Cesar, Hurricane et dgeraci (Sketchfab, CC BY 4.0, modifiés : '
+        +'Le cheval : <a href="https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977" target="_blank" rel="noopener">« Horse »</a> de Nicole Harris (Sketchfab, '
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié : allégé, sans ses animations, animé par le jeu ; '
         +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
@@ -435,7 +438,7 @@ function mdMode(m){
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
   S.proche=null;S.vhProche=null;S.batProche=null;mdInvite(S,null);
-  // En vue du ciel, ton véhicule (ou ton bateau) s'arrête où il est (tu le retrouves en redescendant).
+  // En vue du ciel, ta monture (ou ton bateau) s'arrête où elle est (tu la retrouves en redescendant).
   if(S.vh&&S.vh.moi)S.vh.moi.v=0;if(S.barre){S.barre.v=0;S.barre.w=0;S.barre.vl=0}
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
@@ -469,7 +472,7 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
-  // Au volant : le véhicule reste garé là où il est, on part à pied (à la barre : le bateau reste où il est).
+  // En selle : la monture reste là où elle est, on part à pied (à la barre : le bateau reste où il est).
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);
   if(S.barre)mdBarreQuitter(S,true);
   S.p.nage=false;S.p.mouille=false;
@@ -507,7 +510,7 @@ function mdFrame(S,dt){
   else mdCielFrame(S,dt);
   mdFlotteSync(S);
   mdRondsMaj(S,dt);
-  // Le personnage et son geste (au volant assis, à la barre debout, dans l'eau il nage).
+  // Le personnage et son geste (en selle assis, debout dans un char ou à la barre, dans l'eau il nage).
   if(S.geste&&t>S.gesteT)S.geste=null;
   S.moi.position.set(P.x,P.y,P.z);if(!auVolant&&!aLaBarre)S.moi.rotation.y=P.ry;
   mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?mdvhGeste(S.vh.moi.id):aLaBarre?'barre':P.nage?mdNageCode(S):S.geste,t);
@@ -515,14 +518,14 @@ function mdFrame(S,dt){
   // Le ciel, l'heure, la pluie ; la mer suit le vent.
   var cp=S.cam.position;
   mdCielMaj(S,dt,cp);mdEauMaj(S);
-  // Les détails proches de la caméra : immeubles en pièces, arbres, herbe.
+  // Les détails proches de la caméra : édifices en pièces, arbres, herbe.
   var foc=S.mode==='marche'?new T.Vector3(P.x,P.y,P.z):new T.Vector3(S.ciel.tx,0,S.ciel.tz);
   var ref=S.mode==='marche'?cp:{x:S.ciel.tx,y:cp.y,z:S.ciel.tz};
   if(S.inst)S.inst.maj(ref,dt);
   if(S.foret)S.foret.maj(cp,dt);
   if(S.herbe&&S.mode==='marche')S.herbe.maj(P);
   if(S.trafic)S.trafic.maj(dt,cp,S.mode==='marche'?P:null);
-  if(S.autos)mdvhFrame(S,dt);
+  if(S.montures)mdvhFrame(S,dt);
   if(S.pnj)mdPnjFrame(S,dt);
   // Le soleil (ou la lune) suit le joueur : des ombres nettes là où l'on regarde.
   var L=(S.ciel2&&S.ciel2.lumiere)||new T.Vector3(.4,.8,.3), Ld=L.y<.08?new T.Vector3(L.x,.08,L.z).normalize():L;
@@ -602,7 +605,7 @@ function mdMarche(S,dt){
   var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
-  // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
+  // Un cheval attaché ou un char attelé juste à côté : on peut le prendre (il passe avant la fiche d'un édifice).
   var gv=MDVH&&S.garees&&!dansEau?mdvhProche(S):null;
   if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
   if(gv)return;
@@ -617,7 +620,7 @@ function mdMarche(S,dt){
     if(proche)mdInvite(S,'<b>'+mdE(proche.c.nom)+'</b><span>'+mdE(proche.c.f||'')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Ouvrir la fiche</button>');
     else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
 }
-/* La caméra qui suit (à pied comme au volant) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
+/* La caméra qui suit (à pied comme en selle) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
 function mdCamSuivre(S,dt,tx,ty,tz,dist,pitch){
   var T=THREE, W=S.W;
   // Un mur ou une colline derrière : la caméra monte d'abord (vue plongeante), et ne se rapproche qu'en dernier.
@@ -650,7 +653,7 @@ function mdCielFrame(S,dt){
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 
-/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes immeubles. ── */
+/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes édifices. ── */
 function mdMinimapPrep(S){
   var cv=document.getElementById('md-mini');if(!cv)return;
   var N=cv.width, k=N/(MD_ANNEAU*2+MD_ILE_R*2.7), off=document.createElement('canvas');off.width=off.height=N;var x=off.getContext('2d');

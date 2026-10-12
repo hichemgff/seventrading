@@ -44,25 +44,3 @@ node bateaux.mjs <Yacht.glb> <Yate.glb> <Sailboat.glb> ../../../3d/ville/bateaux
 Le script les remet à l'échelle réelle (40, 24 et 17 m), la proue vers +z et la ligne de flottaison à y = 0 (tirants
 d'eau relevés sur les modèles), fusionne les matières, ajoute le voilier au port (voiles affalées), garde dans les extras
 de chaque nœud le haut du mât (le pavillon) et les dimensions, passe les textures en WebP et compresse le tout.
-
-## Les voitures et les motos
-
-`3d/ville/vehicules.glb` (4,8 Mo) vient de quinze modèles de Sketchfab sous licence CC BY 4.0 : douze voitures de Daniel
-Zhabotinsky et trois motos (Julio Cesar, Hurricane, dgeraci). Titres, auteurs et liens sont dans `3d/ville/LICENCE.txt` (crédits
-obligatoires, rappelés dans le panneau « Les commandes » du monde). Ils se téléchargent sans compte depuis le miroir Objaverse
-(`https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/…/<identifiant>.glb`, l'identifiant est la fin de l'adresse
-Sketchfab), chacun dans son dossier, sous le nom attendu par `MODELES` dans `vehicules.mjs` (`dz-ace11`, `dz-fairheaven-lt80`…,
-`moto-scrambler-pavel`…) :
-
-```
-node vehicules.mjs <dossier des modèles> ../../../3d/ville/vehicules.glb
-```
-
-Le script les remet à l'échelle réelle (la longueur de chaque modèle), l'avant vers +z, la gauche vers +x, les roues sur y = 0 ; ôte ce
-qu'on ne voit jamais (moteur, doublures, suspensions) ; détache les roues (centrées sur leur moyeu, l'essieu le long de x) et le guidon
-d'une moto (il tourne autour de la colonne de direction, inclinée de la chasse) ; garde la carrosserie peinte dans sa propre matière
-(`peinture-<id>`, teintée par exemplaire dans le jeu ; marquée `peinture` dans ses extras, sinon dedup la refond dans la matière
-d'origine quand elle en garde la texture, comme la citadine) ; allège la géométrie et fabrique la version lointaine (couleurs des textures
-cuites dans les sommets, faces plates, carrosserie marquée `_PEINT`) ; met dans les extras de chaque nœud ses mesures (empattement,
-voie, rayon des roues, place de chaque roue, place du conducteur, pivot de direction ; pour une moto, ses poignées et l'inclinaison du
-buste du pilote, relevées sur le modèle) ; passe les textures en WebP et compresse le tout.

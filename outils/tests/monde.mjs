@@ -1,7 +1,8 @@
 // Le monde Minotor (outils/monde/) : l'archipel partagé, la cité antique (damier des îles, étoile de Cnossos, maisons et
 // palais, le temple de chaque firme, les comptes en édifices : chantier, temple, tholos, ruine), le Labyrinthe et son
-// Minotaure, la rue (trottoirs, ponts de pierre, braseros), le ciel (soleil et lune de Paris, nuit, pluie), la marche (jamais
-// dans l'eau, jamais dans un mur), les étiquettes, les skins, l'open world.
+// Minotaure, la rue (trottoirs, ponts de pierre, braseros), les chevaux et les chars (attachés, montés, menés, la
+// circulation, les PNJ), le ciel (soleil et lune de Paris, nuit, pluie), la marche (jamais dans l'eau, jamais dans un mur),
+// les étiquettes, les skins, l'open world.
 //   node monde.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
@@ -136,93 +137,90 @@ ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les l
 ok(ciel.jourLampes===0,'le jour, aucune lampe allumée (rien de plus à calculer)');
 ok(ciel.pluie.visible&&ciel.pluie.mouille>.5,'la pluie tombe et mouille le sol');
 ok(/\d\d:\d\d/.test(ciel.puce),'la puce du ciel donne l’heure ('+ciel.puce+')');
-// La circulation : les voitures roulent (et s'arrêtent devant un piéton).
+// La circulation : les cavaliers et les chars avancent (et s'arrêtent devant un piéton).
 const auto=await p.evaluate(()=>{const v=MD.trafic.v.find(c=>!c.anneau);const a={x:v.x,z:v.z};for(let i=0;i<60;i++)MD.trafic.maj(1/30,MD.cam.position,null);return {n:MD.trafic.v.length,d:Math.hypot(v.x-a.x,v.z-a.z)}});
-ok(auto.n>40&&auto.d>2,'les voitures roulent ('+auto.n+' voitures, '+auto.d.toFixed(1)+' m en 2 s)');
-// Les voitures et les motos : de vrais modèles (12 voitures, 3 motos), garés le long des trottoirs ; on en conduit un.
-const vh=await p.evaluate(()=>{if(!MDVH)return {ko:true};const ids=mdvhIds(), g=MD.garees||[];
-  const r={autos:mdvhIds('auto').length,motos:mdvhIds('moto').length,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size};
-  // Monter dans la voiture garée la plus proche d'un point de la cité, rouler 4 s.
-  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='auto')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
-  mdTeleporter(MD,b.x+Math.cos(b.ry)*2.6,b.z-Math.sin(b.ry)*2.6,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
+ok(auto.n>40&&auto.d>2,'la circulation avance ('+auto.n+' cavaliers et chars, '+auto.d.toFixed(1)+' m en 2 s)');
+// Les montures : le cheval (un vrai modèle, animé par le jeu : le pas, le trot, le galop, la course et l'arrêt, cuits en
+// poses), des chars faits en code ; attachées à leur borne le long des trottoirs ; on en monte une.
+const vh=await p.evaluate(()=>{if(!MDVH||!MDCH)return {ko:true};const g=MD.garees||[];
+  const r={chevaux:mdvhIds('cheval').length,chars:mdvhIds('char').length,allures:Object.keys(MDCH.gaits).join(','),poses:MDCH.nF,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size,
+    dessins:MD.scene.children.filter(o=>/^mdch-/.test(o.name)).length};
+  // Monter sur le cheval attaché le plus proche d'un point de la cité, partir au galop.
+  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='cheval')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
+  mdTeleporter(MD,b.x+Math.cos(b.ry)*1.5,b.z-Math.sin(b.ry)*1.5,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
   mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;const x0=V.x,z0=V.z;
-  MD.cle={av:true};r.v=0;for(let i=0;i<120;i++){mdConduire(MD,1/30);r.v=Math.max(r.v,V.v)}r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');
+  MD.cle={av:true,run:true};r.v=0;const vus={};let y0=1e9,y1=-1e9;
+  for(let i=0;i<150;i++){mdConduire(MD,1/30);mdvhFrame(MD,1/30);r.v=Math.max(r.v,V.v);if(V.an&&V.an[0])vus[V.an[0].g]=1;if(i>90){const h=MD.p.y-V.y;y0=Math.min(y0,h);y1=Math.max(y1,h)}}
+  r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');r.vues=Object.keys(vus).join(',');r.berce=y1-y0;
+  r.allure=document.getElementById('md-vh-a')?document.getElementById('md-vh-a').textContent:'';
   r.code=mdvhCode(MD);r.g=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
-  // Vers la mer, à fond pendant 25 s : jamais une roue dans l'eau.
+  // Vers la mer, au galop pendant 25 s : jamais un sabot dans l'eau.
   let eau=0;MD.camYaw=0;V.ry=Math.atan2(V.x,V.z);for(let i=0;i<750;i++){mdConduire(MD,1/30);const so=mdSolMarche(MD.W,V.x,V.z);if(!so.ok)eau++}
   r.eau=eau;MD.cle={ar:true};for(let i=0;i<90;i++)mdConduire(MD,1/30);MD.cle={};for(let i=0;i<60;i++)mdConduire(MD,1/30);
   mdvhSortir(MD,true);r.descendu=!MD.vh.moi&&!document.getElementById('md-vh').classList.contains('on');r.rangee=MD.garees.indexOf(b)<0&&MD.garees.some(x=>x.id===b.id&&Math.hypot(x.x-x0,x.z-z0)>3);
   return r});
-ok(!vh.ko&&vh.autos===12&&vh.motos===3,'les véhicules : '+vh.autos+' voitures et '+vh.motos+' motos, de vrais modèles');
-ok(vh.garees>30&&vh.obst===vh.garees&&vh.sortes>=10,'garés le long des trottoirs : '+vh.garees+' véhicules de '+vh.sortes+' sortes, chacun un obstacle');
-ok(vh.invite&&vh.monte&&vh.v>8&&vh.d>15&&vh.hud,'E à côté d’une voiture garée : on la conduit ('+(vh.v*3.6).toFixed(0)+' km/h, '+vh.d.toFixed(0)+' m en 4 s), le tableau de bord s’affiche');
-ok(/^v:[a-z_]+\.\d+\.\d+$/.test(vh.g),'les autres te voient au volant (g = « '+vh.g+' »)');
-ok(vh.eau===0,'à fond vers la mer : jamais une roue dans l’eau ('+vh.eau+')');
-ok(vh.descendu&&vh.rangee,'on descend : la voiture reste garée où on l’a laissée');
-// Une moto aussi, et la tienne appelée depuis « Mes véhicules ».
-const moto=await p.evaluate(()=>{if(!MDVH)return {};mdMode('marche');mdTeleporter(MD,0,36,Math.PI);for(let i=0;i<3;i++)mdMarche(MD,1/30);
-  const id=mdvhIds('moto').find(k=>mdvhC(k).ok(MD.F));mdVehiculeAppeler(id);const V=MD.vh.moi;if(!V)return {id,ko:true};
-  MD.cle={av:true,g:true};let pen=0;for(let i=0;i<150;i++){mdConduire(MD,1/30);pen=Math.max(pen,Math.abs(V.rl))}MD.cle={};
-  const r={id,pen,assis:MD.moi.reel?MD.moi.reel.anim.etat:'',v:V.v};for(let i=0;i<120;i++)mdConduire(MD,1/30);mdvhSortir(MD,true);return r});
-ok(moto.id&&!moto.ko&&moto.pen>.1,'la moto appelée depuis « Mes véhicules » se penche dans le virage ('+moto.id+', '+((moto.pen||0)*57.3).toFixed(0)+'°)');
-// Les autres : un trader au volant d'une citadine apparaît assis dans sa voiture.
-const vhA=await p.evaluate(async()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u9',{p:'Sam',s:'recrue',x:P.x+8,y:P.y,z:P.z,r:0,g:'v:citadine.2.10',t:now}]].forEach(d=>f({id:d[0],data:()=>d[1]}))});
-  for(let i=0;i<10;i++)mdReseauFrame(MD,1/30);MD.autos&&mdvhFrame(MD,1/30);const o=MD.autres.u9;const r={vh:!!(o&&o.vh&&o.vh.id==='citadine')};
+ok(!vh.ko&&vh.chevaux>=8&&vh.chars===5,'les montures : '+vh.chevaux+' chevaux et '+vh.chars+' chars');
+ok(vh.poses>=140&&/pas/.test(vh.allures)&&/galop/.test(vh.allures)&&/arret/.test(vh.allures),'le cheval est animé par le jeu, '+vh.poses+' poses cuites ('+vh.allures+')');
+ok(vh.garees>30&&vh.obst===vh.garees&&vh.sortes>=6,'attachées le long des trottoirs : '+vh.garees+' montures de '+vh.sortes+' sortes, chacune un obstacle');
+ok(vh.invite&&vh.monte&&vh.v>9&&vh.d>15&&vh.hud,'E à côté d’un cheval attaché : on le monte, il part au galop ('+(vh.v*3.6).toFixed(0)+' km/h, '+vh.d.toFixed(0)+' m en 5 s, « '+vh.allure+' »), la plaque s’affiche');
+ok(/galop|course/.test(vh.vues)&&vh.berce>.02,'il change d’allure ('+vh.vues+') et le cavalier suit le dos qui monte et descend ('+(vh.berce*100).toFixed(0)+' cm)');
+ok(/^v:[a-z_]+\.\d+\.\d+$/.test(vh.g),'les autres te voient en selle (g = « '+vh.g+' »)');
+ok(vh.eau===0,'au galop vers la mer : jamais un sabot dans l’eau ('+vh.eau+')');
+ok(vh.descendu&&vh.rangee,'on descend : le cheval reste où on l’a laissé');
+// Un char appelé depuis « Mes montures » : on le mène, ses roues tournent, ses chevaux galopent sous le joug.
+const ch=await p.evaluate(()=>{if(!MDVH)return {};mdMode('marche');const av=MD.W.hub.urb.radiales[0];mdTeleporter(MD,Math.cos(av)*56,Math.sin(av)*56,Math.atan2(Math.cos(av),Math.sin(av)));for(let i=0;i<3;i++)mdMarche(MD,1/30);
+  const id=mdvhIds('char').find(k=>mdvhC(k).ok(MD.F));mdVehiculeAppeler(id);const V=MD.vh.moi;if(!V)return {id,ko:true};
+  MD.cle={av:true,run:true};const r0=V.rot;for(let i=0;i<150;i++){mdConduire(MD,1/30);mdvhFrame(MD,1/30)}MD.cle={};
+  const r={id,v:V.v,roues:Math.abs(V.rot-r0)>.5,chevaux:(V.an||[]).length,allures:(V.an||[]).map(a=>a.g).join(','),debout:MD.moi.reel?MD.moi.reel.anim.etat:'',char:MD.montures.ca.ty[MDVH[id].type].n};
+  for(let i=0;i<120;i++)mdConduire(MD,1/30);mdvhSortir(MD,true);return r});
+ok(ch.id&&!ch.ko&&ch.v>6&&ch.roues&&ch.chevaux>=2&&/galop|trot|course/.test(ch.allures)&&ch.char>=1,'le char appelé depuis « Mes montures » : on le mène ('+ch.id+', '+((ch.v||0)*3.6).toFixed(0)+' km/h), ses roues tournent, ses '+ch.chevaux+' chevaux vont ('+ch.allures+')');
+// Les autres : un trader dans son char de course apparaît debout dans sa caisse.
+const vhA=await p.evaluate(async()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u9',{p:'Sam',s:'recrue',x:P.x+8,y:P.y,z:P.z,r:0,g:'v:course.2.10',t:now}]].forEach(d=>f({id:d[0],data:()=>d[1]}))});
+  for(let i=0;i<10;i++)mdReseauFrame(MD,1/30);MD.montures&&mdvhFrame(MD,1/30);const o=MD.autres.u9;const r={vh:!!(o&&o.vh&&o.vh.id==='course'),an:!!(o&&o.vh&&o.vh.an)};
   _snap({forEach:f=>{}});return r});
-ok(vhA.vh,'un autre trader au volant : sa voiture est dessinée, lui assis dedans');
-// La circulation roule à droite ; les voitures se garent dans le sens de la marche (le trottoir à leur droite), les motos
-// sur leur béquille ; une moto sur huit ; des conducteurs (PNJ) assis à leur place, jamais une moto sans pilote.
+ok(vhA.vh&&vhA.an,'un autre trader dans son char : son char et ses chevaux sont dessinés, lui debout dans la caisse');
+// La circulation va à droite ; les montures sont attachées dans le sens de la marche (le trottoir à leur droite) ; des
+// cavaliers et des chars ; des PNJ en selle et aux rênes ; au-delà, des cavaliers figés — jamais une monture sans personne.
 const circ=await p.evaluate(()=>{if(!MDVH)return {ko:true};
-  const r={droite:0,gauche:0,gD:0,gG:0,motos:0,bequille:0,motosG:0,pnj:(MD.pnj||[]).length};
-  MD.trafic.v.forEach(c=>{if(MDVH[c.vh]&&MDVH[c.vh].cat==='moto')r.motos++;if(c.anneau||c.vir)return;const A=c.A, s=(c.x-A.a.x)*A.ux+(c.z-A.a.z)*A.uz, cx=A.a.x+A.ux*s, cz=A.a.z+A.uz*s;
+  const r={droite:0,gauche:0,gD:0,gG:0,cav:0,chars:0,pnj:(MD.pnj||[]).length};
+  MD.trafic.v.forEach(c=>{if(MDVH[c.vh]&&MDVH[c.vh].cat==='cheval')r.cav++;else r.chars++;if(c.anneau||c.vir)return;const A=c.A, s=(c.x-A.a.x)*A.ux+(c.z-A.a.z)*A.uz, cx=A.a.x+A.ux*s, cz=A.a.z+A.uz*s;
     if((c.x-cx)*Math.cos(c.ry)-(c.z-cz)*Math.sin(c.ry)<0)r.droite++;else r.gauche++});
   MD.W.iles.forEach(il=>{const U=il.urb;(MD.garees||[]).forEach(g=>{if(g.laisse)return;let best=null,dm=1e9;U.rues.forEach(R=>{const L=Math.hypot(R.n1.x-R.n0.x,R.n1.z-R.n0.z), ux=(R.n1.x-R.n0.x)/L, uz=(R.n1.z-R.n0.z)/L, s=(g.x-R.n0.x)*ux+(g.z-R.n0.z)*uz;if(s<0||s>L)return;const cx=R.n0.x+ux*s, cz=R.n0.z+uz*s, d=Math.hypot(g.x-cx,g.z-cz);if(d<dm){dm=d;best={cx,cz}}});
     if(!best||dm>5)return;if((best.cx-g.x)*Math.cos(g.ry)-(best.cz-g.z)*Math.sin(g.ry)>0)r.gD++;else r.gG++})});
-  (MD.garees||[]).forEach(g=>{if(MDVH[g.id].cat!=='moto')return;r.motosG++;if(g.rl<-.05)r.bequille++});
-  // Une moto de la circulation, la caméra à côté : elle a son pilote, assis à sa place (comme le joueur au volant).
-  const m=MD.trafic.v.find(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='moto');if(!m)return r;
-  for(let i=0;i<20;i++){MD.cam.position.set(m.x+Math.cos(m.ry)*5,m.y+1.6,m.z-Math.sin(m.ry)*5);MD.trafic.maj(1/30,MD.cam.position,null);mdPnjFrame(MD,1/30)}
+  // Un cavalier de la circulation, la caméra à côté : il a son PNJ, assis sur le dos du cheval (à la pose du cheval).
+  const m=MD.trafic.v.find(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='cheval');if(!m)return r;
+  for(let i=0;i<20;i++){MD.cam.position.set(m.x+Math.cos(m.ry)*5,m.y+1.6,m.z-Math.sin(m.ry)*5);MD.trafic.maj(1/30,MD.cam.position,null);mdvhFrame(MD,1/30);mdPnjFrame(MD,1/30)}
   const o=MD.pnj.find(q=>q.c===m), M=MDVH[m.vh];r.pilote=!!(o&&o.obj.visible);
-  if(o){const T=THREE, mm=new T.Matrix4().compose(new T.Vector3(m.x,m.y,m.z),new T.Quaternion().setFromEuler(new T.Euler(0,m.ry,m.rl||0,'YXZ')),new T.Vector3(1,1,1)), si=new T.Vector3(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(mm);
-    r.ecart=o.obj.position.distanceTo(si);r.geste=o.obj.reel?o.obj.reel.anim.etat:'(modèle à venir)';
-    // Les chevilles sur les repose-pieds (la pose retouchée sur les os).
-    if(o.obj.reel){for(let i=0;i<3;i++){o.obj.updateMatrixWorld(true);mdAnimer(o.obj,.05,0,false,'moto',MD.t)}const G=o.obj.userData.guidon, O=o.obj.reel.anim.os, v=new T.Vector3();
-      r.pieds=G&&G.pg&&O.foot_l&&O.foot_r?Math.max(O.foot_l.getWorldPosition(v).distanceTo(G.pg),O.foot_r.getWorldPosition(v).distanceTo(G.pd)):9}}
-  const cp=MD.cam.position;r.sans=MD.trafic.v.filter(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='moto'&&Math.hypot(c.x-cp.x,c.z-cp.z)<120&&!MD.pnj.some(q=>q.c===c)).length;
-  r.prises=MD.pnj.filter(q=>q.c).length;
+  if(o&&m.mat){const si=mdvhSiege(M,m.mat,m.aa,new THREE.Vector3());r.ecart=o.obj.position.distanceTo(si);r.geste=o.obj.reel?o.obj.reel.anim.etat:'(modèle à venir)'}
+  // Les cavaliers figés, cuits dès que quatre PNJ sont prêts : chaque monture visible a quelqu'un.
+  for(let k=0;k<40&&!MD.statues;k++){MD.cavT=0;mdPnjFrame(MD,1/30)}
+  mdvhFrame(MD,1/30);const cp=MD.cam.position;
+  const vus=MD.trafic.v.filter(c=>!c.loin&&c.mat), sans=vus.filter(c=>!c.pnj).length, stat=(MD.statues||[]).reduce((s,q)=>s+q.n,0);
+  r.statues=!!MD.statues;r.sans=sans;r.stat=stat;r.prises=MD.pnj.filter(q=>q.c).length;
   return r});
-ok(!circ.ko&&circ.droite>20&&circ.gauche===0,'la circulation roule à droite ('+circ.droite+' véhicules dans la voie de droite, '+circ.gauche+' à gauche)');
-ok(circ.gD>30&&circ.gG===0,'garés dans le sens de la marche, le trottoir à leur droite ('+circ.gD+' / '+(circ.gD+circ.gG)+')');
-ok(circ.motos>=3&&circ.motosG>0&&circ.bequille===circ.motosG,'des motos dans la circulation ('+circ.motos+'), les motos garées penchent sur leur béquille ('+circ.bequille+' / '+circ.motosG+')');
-ok(circ.pnj>=6&&circ.pilote&&circ.ecart<.01&&circ.sans===0,'des PNJ conduisent : la moto de la circulation a son pilote, assis à sa place (écart '+(circ.ecart||0).toFixed(3)+' m, '+circ.prises+' PNJ au volant ou en selle, '+circ.sans+' moto sans pilote)');
-if(circ.pieds!=null)ok(circ.pieds<.08,'à moto, les pieds du pilote sont sur les repose-pieds (écart max '+circ.pieds.toFixed(3)+' m)');
-// Une moto d'un seul bloc (sans colonne de direction à part) garde sa roue avant dans l'axe ; une voiture braque ses roues.
-const roue=await p.evaluate(()=>{if(!MDVH)return {};const A=MD.autos, x=(id,b)=>{A.debut();A.ajouter(id,0,0,0,0,0,0,null,0,b,false);const e=A.ty[id], V=MDVH[id], w=V.roues.find(q=>q.av&&(q.g||V.cat==='moto')), k=V.roues.filter(q=>q.p===w.p).indexOf(w), L=e.roues[w.p][0], m=new THREE.Matrix4();L.im.getMatrixAt(k,m);const v=new THREE.Vector3().setFromMatrixColumn(m,0).normalize();return Math.abs(Math.atan2(-v.z,v.x))};
-  const r={bloc:x('roadster',.4),sport:x('moto_sport',.4),voiture:x('berline',.4)};
-  // Les feux, exemplaire par exemplaire : une berline garée (éteints), une qui roule (allumés).
-  A.debut();A.ajouter('berline',0,0,0,0,0,0,null,0,0,false,0);A.ajouter('berline',4,0,0,0,0,0,null,0,0,false,1);const f=A.ty.berline.corps.find(c=>c.feu);r.feux=f?[f.feu.array[0],f.feu.array[1]]:null;
-  mdvhFrame(MD,0);return r});
-ok(roue.feux&&roue.feux[0]===0&&roue.feux[1]===1,'la nuit, les feux d’une voiture garée sont éteints, ceux d’une voiture qui roule allumés');
-ok(roue.bloc<.01&&roue.sport<.01&&Math.abs(roue.voiture-.4)<.01,'les roues : celle d’une moto d’un seul bloc reste dans sa fourche ('+(roue.bloc||0).toFixed(2)+' rad), celles d’une voiture braquent ('+(roue.voiture||0).toFixed(2)+' rad)');
-// Un véhicule laissé au milieu de la voie : la voiture qui arrive s'arrête derrière (sans le toucher), puis le double par
+ok(!circ.ko&&circ.droite>20&&circ.gauche===0,'la circulation va à droite ('+circ.droite+' dans la voie de droite, '+circ.gauche+' à gauche)');
+ok(circ.gD>30&&circ.gG===0,'attachées dans le sens de la marche, le trottoir à leur droite ('+circ.gD+' / '+(circ.gD+circ.gG)+')');
+ok(circ.cav>=10&&circ.chars>=10,'des cavaliers ('+circ.cav+') et des chars ('+circ.chars+') dans la circulation');
+ok(circ.pnj>=6&&circ.pilote&&circ.ecart<.01,'des PNJ en selle : le cavalier de la circulation est assis sur le dos de son cheval (écart '+(circ.ecart||0).toFixed(3)+' m, '+circ.prises+' PNJ)');
+ok(circ.statues&&circ.stat===circ.sans,'au-delà, des cavaliers figés : jamais une monture sans personne ('+circ.stat+' figés pour '+circ.sans+' montures sans PNJ)');
+// Une monture laissée au milieu de la voie : le char qui arrive s'arrête derrière (sans la toucher), puis la double par
 // la gauche et revient dans sa voie.
 const dep=await p.evaluate(()=>{if(!MDVH)return {};
-  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='auto'&&!q.anneau&&!q.vir&&(q.sens>0?q.A.L-q.s:q.s)>26);if(!c)return {rien:true};
+  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='char'&&!q.anneau&&!q.vir&&(q.sens>0?q.A.L-q.s:q.s)>30);if(!c)return {rien:true};
   const autres=MD.trafic.v.filter(q=>q!==c);MD.trafic.v.length=0;MD.trafic.v.push(c);
-  const hx=Math.sin(c.ry), hz=Math.cos(c.ry), M=MDVH.citadine, x=c.x+hx*12, z=c.z+hz*12;
-  const g={id:'citadine',x,y:c.y,z,ry:c.ry+.12,ci:2,c:mdvhTeinte('citadine',2),col:mdvhObstacle(M,x,z,c.ry+.12),rl:0,laisse:true};MD.garees.push(g);
-  // Deux rectangles (centre, cap, demi-longueur, demi-largeur) se touchent-ils ? (les axes séparateurs)
+  const hx=Math.sin(c.ry), hz=Math.cos(c.ry), M=MDVH.bige, x=c.x+hx*14, z=c.z+hz*14;
+  const g={id:'bige',x,y:c.y,z,ry:c.ry+.12,ci:2,c:mdvhTeinte('bige',2),col:mdvhObstacle(M,x,z,c.ry+.12),rl:0,laisse:true};MD.garees.push(g);
   const rect=(x,z,ry,a,b)=>({x,z,u:[Math.sin(ry),Math.cos(ry)],v:[Math.cos(ry),-Math.sin(ry)],a,b});
   const touche=(P,Q)=>[P.u,P.v,Q.u,Q.v].every(ax=>{const pr=R=>Math.abs(R.u[0]*ax[0]+R.u[1]*ax[1])*R.a+Math.abs(R.v[0]*ax[0]+R.v[1]*ax[1])*R.b, d=Math.abs((Q.x-P.x)*ax[0]+(Q.z-P.z)*ax[1]);return d<pr(P)+pr(Q)});
   const Mc=MDVH[c.vh], r={arret:false,touche:0,passe:false,dec:0,retour:false,t:0};
-  for(let i=0;i<30*24;i++){MD.trafic.maj(1/30,MD.cam.position,null);
+  for(let i=0;i<30*26;i++){MD.trafic.maj(1/30,MD.cam.position,null);
     if(touche(rect(c.x,c.z,c.ry,Mc.L/2,mdvhDemiL(Mc)),rect(g.x,g.z,g.ry,M.L/2,mdvhDemiL(M))))r.touche++;
     if(c.vit<.2&&!c.dep)r.arret=true;r.dec=Math.max(r.dec,c.decC||0);
     const a2=(g.x-c.x)*Math.sin(c.ry)+(g.z-c.z)*Math.cos(c.ry);if(a2<-(Mc.L+M.L)/2-1&&!r.passe){r.passe=true;r.t=i/30}
     if(r.passe&&!c.dep&&!(c.decC)){r.retour=true;break}}
   MD.trafic.v.length=0;MD.trafic.v.push(c,...autres);MD.garees=MD.garees.filter(q=>q!==g);
   return r});
-ok(dep.arret&&dep.touche===0&&dep.passe&&dep.dec>1&&dep.retour,'un véhicule laissé sur la chaussée : la voiture s’arrête derrière, le double par la gauche (décalée de '+(dep.dec||0).toFixed(1)+' m, passé en '+(dep.t||0).toFixed(1)+' s) sans le toucher ('+dep.touche+'), puis revient dans sa voie');
+ok(dep.arret&&dep.touche===0&&dep.passe&&dep.dec>1&&dep.retour,'une monture laissée sur la voie : le char s’arrête derrière, la double par la gauche (décalé de '+(dep.dec||0).toFixed(1)+' m, passé en '+(dep.t||0).toFixed(1)+' s) sans la toucher ('+dep.touche+'), puis revient dans sa voie');
 // Les bateaux : les vrais modèles (un superyacht par payout, des yachts, des voiliers ; au port, voiles affalées), dessinés
 // en instances, un pavillon chacun ; à quai comme au large, toute leur route est sur l'eau.
 const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).length;

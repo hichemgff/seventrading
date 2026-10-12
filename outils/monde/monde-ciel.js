@@ -178,13 +178,13 @@ function mdcLumieres(S,C){
   C.points.frustumCulled=false;S.scene.add(C.points);
 }
 /* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
-   bon — le sol, les façades, les personnages, les voitures — et ton véhicule a ses phares. Une lampe passe d'un
+   bon — le sol, les façades, les personnages, les montures — et ta monture porte sa lanterne. Une lampe passe d'un
    lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
    nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
 function mdcLampesInit(S,C){
   var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
   C.lampes=[];for(var i=0;i<n;i++){var l=new T.PointLight(0xFFC27E,0,19,1.5);l.castShadow=false;l.name='mdc-lampe';C.lampes.push({l:l,i:-1,k:0})}
-  C.phares=new T.SpotLight(0xFFF2DC,0,62,.5,.6,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
+  C.phares=new T.SpotLight(0xFFC27E,0,46,.62,.7,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
   C.lampesOn=false;C.lampesT=0;C.lampesV=[];
 }
 function mdcLampesAllumer(S,C,on){
@@ -210,12 +210,12 @@ function mdcLampesMaj(S,C,dt){
     else{o.k=Math.max(0,o.k-dt*2.8);if(o.k===0){o.i=-1;for(var j=0;j<V.length;j++)if(!pris[V[j]]){o.i=V[j];pris[V[j]]=1;var q=L[o.i];o.l.position.set(q.x,q.y-.3,q.z);break}}}
     o.l.intensity=o.i>=0?o.k*o.k*2.6*nuit:0;
   });
-  // Les phares de ton véhicule.
+  // La lanterne de ta monture : une lumière chaude qui éclaire la voie devant toi.
   var Vh=S.vh&&S.vh.moi, ph=C.phares;
   if(Vh&&typeof MDVH!=='undefined'&&MDVH&&MDVH[Vh.id]){
-    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.L*.5-.1, haut=M.cat==='moto'?.95:.72;
+    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.cat==='char'?M.D.zA+.4:.5, haut=M.cat==='char'?1.7:2.1;
     ph.position.set(Vh.x+hx*av,Vh.y+haut,Vh.z+hz*av);ph.target.position.set(Vh.x+hx*(av+24),Vh.y-.6,Vh.z+hz*(av+24));
-    ph.angle=M.cat==='moto'?.42:.52;ph.intensity=9*nuit;
+    ph.angle=.62;ph.intensity=7*nuit;
   }else ph.intensity=0;
 }
 /* La météo de Paris (une fois à l'ouverture, puis toutes les 15 min). */

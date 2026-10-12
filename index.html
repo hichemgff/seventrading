@@ -22774,7 +22774,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   #md .md-pan.on{transform:none}
 }
 @media (max-width:520px){#md .md-titre div span{display:none}#md #md-b-vh,#md #md-b-plein{display:none}}
-/* Au volant : le tableau de bord (la vitesse dans un arc vert plein), le nom du véhicule, « Descendre ». */
+/* En selle (ou à la barre) : la plaque (la vitesse dans un arc vert plein), le nom de la monture, son allure, « Descendre ». */
 #md .md-vh{position:absolute;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);
   background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
@@ -22797,7 +22797,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   background:rgba(16,17,20,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;transition:opacity .2s;pointer-events:none}
 #md .md-vh-i.on{opacity:1}
 @media (max-width:600px){#md .md-vh-n span{display:none}#md .md-vh{gap:10px}}
-/* « Mes véhicules » */
+/* « Mes montures » */
 #md .md-vcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 #md .md-vc{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 #md .md-vc>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -61168,12 +61168,12 @@ document.addEventListener('keydown',function(e){
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — la terre (outils/monde/).
    Un archipel IDENTIQUE pour tous les traders (choix de l'utilisateur : un open world où l'on se croise) :
-   au centre la Cité du Trésor, autour une île par prop firm du comparateur (rangées par identifiant, donc
-   les mêmes pour tout le monde). Une VILLE MODERNE (choix de l'utilisateur) : la Cité est une place en
-   étoile (le Trésor au centre, un boulevard circulaire, une avenue vers chaque pont, des îlots d'immeubles,
-   un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots de 27 m bordés de
-   trottoirs, la tour de la firme sur sa place), une grande avenue qui mène au pont, et la nature autour
-   (plages, collines, la montagne). Les comptes du trader deviennent SES immeubles, sur les parcelles.
+   au centre Cnossos, autour une île par prop firm du comparateur (rangées par identifiant, donc les mêmes pour
+   tout le monde). Une CITÉ ANTIQUE (choix de l'utilisateur : la Grèce antique, l'univers du Minotaure) : Cnossos
+   est une ville en étoile (l'agora et le Labyrinthe au centre, deux boulevards circulaires, une avenue vers chaque
+   pont, des îlots de palais, un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots
+   de 27 m bordés de trottoirs, le temple de la firme sur sa place), une grande avenue qui mène au pont, et la
+   nature autour (plages, collines, la montagne). Les comptes du trader deviennent SES édifices, sur les parcelles.
    Toute la ville est de niveau : jamais rien de bâti sur une pente.
    Unités : le mètre. Mer à y = 0. Le nord est vers −z.
    ══════════════════════════════════════════════════════════════════════ */
@@ -61426,8 +61426,8 @@ function mdTrottoir(W,x,z){
   }
   return mdIlotEtoile(U,x,z);
 }
-/* La ville en étoile de la cité : la place du Trésor, le boulevard circulaire, une avenue vers chaque pont, une
-   rue en anneau, la rue du quai et la promenade au bord de l'eau. Six immeubles par secteur. */
+/* La ville en étoile de Cnossos : l'agora (le Labyrinthe au milieu), le boulevard circulaire, une avenue vers chaque
+   pont, une rue en anneau, la rue du quai et la promenade au bord de l'eau. Six palais par secteur. */
 var MD_ETOILE={place:40,b1:[40,50],b2:[76,84],quai:[108,116],avenue:10};
 function mdUrbanismeHub(W){
   var il=W.hub, E=MD_ETOILE, U={type:'etoile',ile:il,cx:0,cz:0,ox:0,oz:0,placeH:3.2,place:E.place,anneaux:[E.b1,E.b2,E.quai],radiales:[],lots:[],secteurs:[],ports:[]};
@@ -61437,7 +61437,7 @@ function mdUrbanismeHub(W){
   U.radiales.forEach(function(a,k){
     var bis=a+dA/2, er=[Math.cos(bis),Math.sin(bis)], et=[-er[1],er[0]];
     U.secteurs.push({k:k,a0:a,a1:a+dA,bis:bis});
-    // Un immeuble : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
+    // Un palais : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
     var lot=function(rf,dedans,d,w,s,zone){
       var rc=rf+(dedans?d/2:-d/2), x=er[0]*rc+et[0]*s, z=er[1]*rc+et[1]*s, fx=dedans?-er[0]:er[0], fz=dedans?-er[1]:er[1];
       U.lots.push({x:x,z:z,w:w,d:d,ry:Math.atan2(fx,fz),fx:fx,fz:fz,cote:0,h:U.placeH+MD_TROT_H,secteur:k,ring:rf<80?0:1,a:bis,dc:Math.hypot(x,z),zone:zone,ile:il,quatre:true});
@@ -61482,9 +61482,9 @@ function mdDistRue(il,x,z){
   return d;
 }
 
-/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (de la tour de la
+/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (du temple de la
    firme), les challenges ensuite, du plus ancien au plus récent. Une île pleine déblaie ses plus vieilles ruines (le
-   mémorial de la place les compte). Les parcelles restantes reçoivent les immeubles de la ville, ou un square. ── */
+   mémorial de la place les compte). Les parcelles restantes reçoivent les maisons de la cité, ou un square. ── */
 function mdPeupler(W,D,firmeDe){
   var parIle={};
   D.liste.forEach(function(c){
@@ -62711,7 +62711,8 @@ MdGeo.prototype.bande=function(pts,hw,type,L0){
   var s=L0||0, prev=null, L=0, k;
   for(k=1;k<pts.length;k++)L+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].z-pts[k-1].z);
   for(k=0;k<pts.length;k++){
-    var a=pts[Math.max(0,k-1)], b=pts[Math.min(pts.length-1,k+1)], dx=b.x-a.x, dz=b.z-a.z, l=Math.hypot(dx,dz)||1, lx=-dz/l, lz=dx/l, q=pts[k];
+    // (un point peut porter sa tangente : un arc, pour que deux arcs bout à bout se raccordent sans fente)
+    var a=pts[Math.max(0,k-1)], b=pts[Math.min(pts.length-1,k+1)], q=pts[k], dx=q.tx!=null?q.tx:b.x-a.x, dz=q.tz!=null?q.tz:b.z-a.z, l=Math.hypot(dx,dz)||1, lx=-dz/l, lz=dx/l;
     if(k>0)s+=Math.hypot(q.x-pts[k-1].x,q.z-pts[k-1].z);
     var i0=this.v(q.x+lx*hw,q.y,q.z+lz*hw,0,1,0,s,hw,L,hw,type), i1=this.v(q.x-lx*hw,q.y,q.z-lz*hw,0,1,0,s,-hw,L,hw,type);
     if(prev)this.quad(prev[0],i0,i1,prev[1]);
@@ -62761,11 +62762,13 @@ function mdRueMats(env){
         'diffuseColor.rgb*=mix(cA,cB,bl)*1.35*(.9+.2*mdRN(W2*.21+3.))*mix(1.,mdOrm.r,.5);',
         // Les ornières : deux sillons lisses et plus sombres dans chaque voie (à 75 cm du milieu de la voie), effacés au carrefour.
         'float orn=ty>.5?(1.-smoothstep(.05,.22,abs(abs(abs(t)-hw*.5)-.72)))*(.55+.45*mdRN(vec2(vST.x*.08,t))):0.;',
-        'diffuseColor.rgb*=1.-.22*orn;',
+        // (des pierres usées, à peine plus sombres et plus lisses : brillantes, elles prenaient le ciel et passaient pour des
+        // bandes peintes)
+        'diffuseColor.rgb*=1.-.16*orn;',
         // Les pierres de bordure, plus grandes et plus claires, le long du trottoir.
         'float bord=step(.5,ty)*smoothstep(hw-.36,hw-.32,abs(t));',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.31,.3)*(.85+.3*mdRN(vec2(floor(vST.x/1.1),t))),bord*.85);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mdOrm.g,.42,orn*.8);')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mdOrm.g,.66,orn*.55);')
       .replace('#include <normal_fragment_maps>','{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=mdPerturbe(-vViewPosition,normal,mapN,faceDirection,mdUv);}\n{float mdF=mdRN(W2*2.6);float mdFl=smoothstep(.55,.78,mdF*.7+mdRN(W2*.21)*.5)+orn*.6;float mdMo=uPluie*(.45+.55*clamp(mdFl,0.,1.));diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*clamp(mdFl,0.,1.));}');
   });
   // Les trottoirs et les places : des dalles de pierre (chaque dalle sa nuance), la bordure de pierre sur les côtés.
@@ -62808,7 +62811,8 @@ function mdRect(U,u,v,hu,hv){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(s
    les carrefours ; les îlots courbes, l'agora et la promenade du quai. ── */
 function mdVoirieEtoile(il,Gc,Gt,Gp){
   var U=il.urb, E=MD_ETOILE, y=U.placeH+.02, yt=U.placeH+MD_TROT_H, N=U.radiales.length, dA=Math.PI*2/N, ha=E.avenue/2;
-  var arc=function(r,a0,a1,yy){var n=Math.max(2,Math.ceil(Math.abs(a1-a0)*r/2.5)), o=[];for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;o.push({x:Math.cos(a)*r,y:yy==null?y:yy,z:Math.sin(a)*r})}return o};
+  // (chaque point de l'arc porte sa tangente : les morceaux d'un anneau se raccordent sans laisser voir le sol)
+  var arc=function(r,a0,a1,yy){var n=Math.max(2,Math.ceil(Math.abs(a1-a0)*r/2.5)), o=[], sg=a1>a0?1:-1;for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;o.push({x:Math.cos(a)*r,y:yy==null?y:yy,z:Math.sin(a)*r,tx:-Math.sin(a)*sg,tz:Math.cos(a)*sg})}return o};
   [E.b1,E.b2,E.quai].forEach(function(A,ai){
     var rc=(A[0]+A[1])/2, hw=(A[1]-A[0])/2;
     U.radiales.forEach(function(a){
@@ -62818,9 +62822,11 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
     });
   });
   U.radiales.forEach(function(a){
-    var c=Math.cos(a), s=Math.sin(a), seg=function(r0,r1,ty){Gc.bande([{x:c*r0,y:y,z:s*r0},{x:c*r1,y:y,z:s*r1}],ha,ty)};
-    seg(E.b1[1],E.b2[0],1);seg(E.b2[1],E.quai[0],1);
-    var rq=mdRayonCote(il,a)-1.5;seg(E.quai[1],rq,2);
+    // (une avenue entre deux anneaux s'y engage de 60 cm, 12 mm plus bas : le bord courbe de l'anneau la recouvre, aucune
+    // fente entre lui et le bout droit de l'avenue)
+    var c=Math.cos(a), s=Math.sin(a), seg=function(r0,r1,ty,yy){Gc.bande([{x:c*r0,y:yy==null?y:yy,z:s*r0},{x:c*r1,y:yy==null?y:yy,z:s*r1}],ha,ty)};
+    seg(E.b1[1]-.6,E.b2[0]+.6,1,y-.012);seg(E.b2[1]-.6,E.quai[0]+.6,1,y-.012);
+    var rq=mdRayonCote(il,a)-1.5;seg(E.quai[1]-.6,rq,2,y-.012);
   });
   var dalleSect=function(r0,r1,a,yy,surCote){
     // (côté mer, l'avenue se découpe au rayon de la côte : avec r1 = 0, l'arc extérieur partait à un quart de tour et
@@ -63070,20 +63076,18 @@ function mdRueBatir(S){
   });
 }
 
-/* ── La circulation : des voitures qui roulent à droite dans les rues du damier (elles tournent aux carrefours, au
-   hasard) et sur les boulevards de la cité ; elles freinent derrière une autre voiture et s'arrêtent devant un piéton. ── */
+/* ── La circulation : des cavaliers et des chars qui vont à droite dans les rues du damier (ils tournent aux carrefours,
+   au hasard) et sur les boulevards de Cnossos ; ils ralentissent derrière un autre et s'arrêtent devant un piéton. ── */
 function MdTrafic(S){
   var T=THREE;this.S=S;this.v=[];this.ty={};var self=this, rnd=mdAlea(606);
-  var mods=['Auto_NormalCar1','Auto_NormalCar2','Auto_SUV','Auto_SportsCar','Auto_SportsCar2','Auto_Taxi'];
-  // Avec les vrais modèles (monde-auto.js), la circulation ne fait que rouler : MdAutos les dessine, roues comprises.
-  var vrais=typeof MDVH!=='undefined'&&MDVH?mdvhIds().filter(function(k){return k!=='supercar'&&k!=='police'}):null;
-  if(vrais&&vrais.length){mods=vrais;this.vh=this.v}
-  else mods.forEach(function(m){var e=mdnInstances(S,m,40,true);if(e){e.carr=new Float32Array(40*3);e.cattr=new T.InstancedBufferAttribute(e.carr,3);e.cattr.setUsage(T.DynamicDrawUsage);
-    e.meshes.forEach(function(ms){if(ms.material===mdVilleMats(S.env).carrosserie)ms.instanceColor=e.cattr});self.ty[m]=e}});
-  var peindre=function(m){if(!self.vh)return mdrPeinture(rnd);var ci=Math.floor(rnd()*MDR_PEINTURES.length);return mdvhTeinte(m,ci)};
-  // Avec les vrais véhicules, une moto sur huit (comme en ville) ; sinon un modèle au hasard.
-  var motos=self.vh?mods.filter(function(k){return MDVH[k].cat==='moto'}):[], autos=self.vh?mods.filter(function(k){return MDVH[k].cat!=='moto'}):mods;
-  var choisir=function(){return motos.length&&rnd()<.125?motos[Math.floor(rnd()*motos.length)]:autos[Math.floor(rnd()*autos.length)]};
+  // Les cavaliers et les chars (monde-montures.js) : MdMontures les dessine, chevaux compris. Sans eux, la cité est à pied.
+  var mods=typeof MDVH!=='undefined'&&MDVH?mdvhIds().filter(function(k){return k!=='pegase'&&k!=='apparat'&&k!=='quadrige'}):[];
+  this.vh=this.v;if(!mods.length)return;
+  var peindre=function(m){var ci=Math.floor(rnd()*MDCH_TAPIS.length);return mdvhTeinte(m,ci)};
+  // Un cavalier sur deux à peu près, des chars pour le reste.
+  var cav=mods.filter(function(k){return MDVH[k].cat==='cheval'}), chars=mods.filter(function(k){return MDVH[k].cat!=='cheval'});
+  var choisir=function(){return cav.length&&(!chars.length||rnd()<.46)?cav[Math.floor(rnd()*cav.length)]:chars[Math.floor(rnd()*chars.length)]};
+  var allure=function(m){return MDVH[m].cat==='cheval'?3.6+rnd()*3.6:4.4+rnd()*3};
   // Les rues de chaque île : un graphe (nœuds = carrefours).
   this.graphes=[];
   S.W.iles.forEach(function(il){
@@ -63095,13 +63099,13 @@ function MdTrafic(S){
     self.graphes.push(G);
     var n=Math.min(14,Math.max(6,Math.round(G.ars.length/3)));
     for(var i=0;i<n;i++){var A=G.ars[Math.floor(rnd()*G.ars.length)];
-      var m1=choisir();self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:7+rnd()*4,m:m1,vh:self.vh?m1:null,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
+      var m1=choisir();self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:allure(m1),m:m1,vh:m1,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
   });
   // Les boulevards de la cité : on y tourne en rond, dans un sens par chaussée.
   var U=S.W.hub.urb, E=MD_ETOILE;
   [[E.b2,1],[E.b2,-1],[E.quai,1],[E.quai,-1]].forEach(function(q){
     var rc=(q[0][0]+q[0][1])/2-q[1]*1.05;
-    for(var i=0;i<5;i++){var m2=choisir();self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:8+rnd()*3,m:m2,vh:self.vh?m2:null,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
+    for(var i=0;i<5;i++){var m2=choisir();self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:allure(m2)+1,m:m2,vh:m2,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
   });
   this.t=0;
 }
@@ -63109,21 +63113,21 @@ MdTrafic.prototype.maj=function(dt,cam,P){
   var T=THREE, self=this, m=MDT_M||(MDT_M=new T.Matrix4()), q=MDT_Q||(MDT_Q=new T.Quaternion()), v3=MDT_V||(MDT_V=new T.Vector3()), un=MDT_U||(MDT_U=new T.Vector3(1,1,1)), Y=MDT_Y||(MDT_Y=new T.Vector3(0,1,0)), mm=MDT_MM||(MDT_MM=new T.Matrix4());
   if(mdCalme())dt=0;
   for(var k in this.ty)this.ty[k].n=0;
-  // Ce qui barre la route hors de la circulation : ton véhicule, et ceux que tu as laissés (peut-être en travers).
+  // Ce qui barre la route hors de la circulation : ta monture, et celles que tu as laissées (peut-être en travers).
   var S=this.S, obs=[], VH=typeof MDVH!=='undefined'&&MDVH?MDVH:null;
   if(VH){var mv=S.vh&&S.vh.moi;if(mv&&VH[mv.id])obs.push({x:mv.x,z:mv.z,y:mv.y,l:mdvhDemiL(VH[mv.id]),L:VH[mv.id].L,fixe:Math.abs(mv.v)<.5});
     (S.garees||[]).forEach(function(g){if(g.laisse&&VH[g.id])obs.push({x:g.x,z:g.z,y:g.y,l:mdvhDemiL(VH[g.id]),L:VH[g.id].L,fixe:true})})}
   this.v.forEach(function(c){
-    // Freiner : un piéton devant (à moins de 7 m dans l'axe), une voiture devant.
+    // Ralentir : un piéton devant (à moins de 7 m dans l'axe), un cavalier ou un char devant.
     var hx=Math.sin(c.ry), hz=Math.cos(c.ry), cible=c.vmax, fant=(c.fant||0)>0;if(fant)c.fant-=dt;
     if(P){var dx=P.x-c.x, dz=P.z-c.z, av=dx*hx+dz*hz, la=Math.abs(-dx*hz+dz*hx);if(av>0&&av<8&&la<1.6&&Math.abs(P.y-c.y)<2)cible=0}
     var Mc=VH&&c.vh?VH[c.vh]:null, lc=mdvhDemiL(Mc), Lc=Mc?Mc.L:4.4, bl=null;
     if(!fant)for(var i=0;i<self.v.length;i++){var o=self.v[i];if(o===c)continue;
-      // Une voiture d'en face double un véhicule arrêté dans sa voie : on lui laisse la place (on s'arrête avant lui).
+      // Un char d'en face double une monture arrêtée dans sa voie : on lui laisse la place (on s'arrête avant lui).
       if(o.dep&&o.decC>.3){var X=o.dep.o, xx=X.x-c.x, xz=X.z-c.z, aX=xx*hx+xz*hz, lX=-xx*hz+xz*hx;
         if(aX>0&&aX<70&&lX<-.5&&lX>-4.4){var Lo=VH&&o.vh&&VH[o.vh]?VH[o.vh].L:4.4;cible=Math.min(cible,Math.max(0,(aX-(X.L*.5+Lo+Lc*.5+5.5))*2))}}
       var ex=o.x-c.x, ez=o.z-c.z;if(ex*ex+ez*ez>100)continue;var a2=ex*hx+ez*hz, l2=Math.abs(-ex*hz+ez*hx);if(a2>0&&a2<7.5&&l2<1.4)cible=Math.min(cible,Math.max(0,(a2-5.5)*2))}
-    // Ton véhicule, un véhicule laissé sur la chaussée : on s'arrête 3 m derrière (assez large pour ne pas le traverser) ;
+    // Ta monture, une monture laissée sur la chaussée : on s'arrête 3 m derrière (assez large pour ne pas la traverser) ;
     // immobile, on le double par la gauche dès que la voie d'en face est libre (sinon on attend, comme en ville) : on se
     // décale en avançant au pas, on ne le dépasse qu'avec 15 cm de marge, on le croise à 35 cm.
     if(!fant)for(var j=0;j<obs.length;j++){var ob=obs[j], fx=ob.x-c.x, fz=ob.z-c.z;if(fx*fx+fz*fz>484||Math.abs(ob.y-c.y)>2)continue;
@@ -63151,13 +63155,13 @@ MdTrafic.prototype.maj=function(dt,cam,P){
     if(c.decC&&!c.vir){c.x+=Math.cos(c.ry)*c.decC;c.z-=Math.sin(c.ry)*c.decC}
     // (la caisse se tourne vers où elle va pendant qu'elle se décale)
     if(c.decC!==d0&&dt>0&&!c.vir)c.ry+=Math.atan2((c.decC-d0)/dt,Math.max(c.vit,1.5));
-    // Dessiner seulement les voitures proches (moins de 260 m).
+    // Dessiner seulement les montures proches (moins de 260 m).
     c.loin=Math.hypot(c.x-cam.x,c.z-cam.z)>260;
     if(c.vh){var Vm=MDVH[c.vh];c.rot=(c.rot+d/(Vm?Vm.r:.33))%(Math.PI*2);
-      // Le virage : les roues avant braquent (la bicyclette : tan = lacet × empattement ÷ vitesse), une moto se penche.
+      // Le virage : l'attelage tourne (la bicyclette : tan = lacet × empattement ÷ vitesse), un cheval se penche un peu.
       if(Vm&&dt>0){var dry=c.ry0==null?0:((c.ry-c.ry0+Math.PI*3)%(Math.PI*2))-Math.PI, w=dry/dt, vv=Math.max(c.vit,.6);c.ry0=c.ry;
         var br=Math.max(-.55,Math.min(.55,Math.atan(w*Vm.emp/vv)));c.braq=(c.braq||0)+(br-(c.braq||0))*Math.min(1,dt*6);
-        if(Vm.cat==='moto'){var pen=Math.max(-.5,Math.min(.5,Math.atan(c.vit*w/9.81)));c.rl=(c.rl||0)+(-pen-(c.rl||0))*Math.min(1,dt*4)}}
+        if(Vm.cat==='cheval'){var pen=Math.max(-.14,Math.min(.14,Math.atan(c.vit*w/9.81)*.5));c.rl=(c.rl||0)+(-pen-(c.rl||0))*Math.min(1,dt*4)}}
       return}
     if(c.loin)return;
     var e=self.ty[c.m];if(!e||e.n>=40)return;
@@ -63195,62 +63199,491 @@ MdTrafic.prototype.rouler=function(c,d){
   c.vir={A2:A2,sens2:sens2,p0:p0,p1:p1,pc:pc,t:0,L:Math.max(3,Math.hypot(p1.x-p0.x,p1.z-p0.z)*1.15)};
 };
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — les voitures et les motos (outils/monde/). De vrais modèles (3d/ville/vehicules.glb, sources et
-   crédits dans 3d/ville/LICENCE.txt) garés le long des trottoirs, dans la circulation, et que le joueur CONDUIT (choix
-   de l'utilisateur) : E à côté d'un véhicule garé pour monter, ou « Mes véhicules » pour appeler le sien (débloqués par
-   les faits du trader, comme les skins) ; Z / S accélérer et freiner (puis marche arrière), Q / D tourner, Espace frein
-   à main, Maj un peu plus vite, E pour descendre ; au doigt, le pad. Une conduite d'arcade mais fidèle : le modèle de la
-   bicyclette (on tourne autour de l'essieu arrière, rayon = empattement ÷ tan du braquage), un braquage qui diminue avec
-   la vitesse, l'adhérence qui borne le virage (au frein à main l'arrière décroche), des roues qui tournent et braquent,
-   une caisse qui suit le relief et s'incline, une moto qui se penche dans le virage ; on ne traverse ni un immeuble, ni un
-   arbre, ni une voiture ; on ne roule ni dans l'eau ni sur un ponton (une moto passe les passerelles). Les autres
-   traders voient ton véhicule : « v:<modèle>.<couleur>.<vitesse> » dans le champ g de monde/{uid} (la règle ne change pas).
+   Le monde Minotor — les montures et les chars (outils/monde/). La Grèce antique (choix de l'utilisateur : « on remplacera
+   les véhicules par des chevaux, des chars et des bateaux anciens ») : des CHEVAUX que l'on monte et des CHARS que l'on
+   mène, attachés à une borne le long des trottoirs, dans la circulation (cavaliers et chars, à droite), le tien, ceux des
+   autres. E à côté d'une monture attachée pour monter (ou en selle), ou « Mes montures » pour appeler la tienne (débloquées
+   par les faits du trader, comme les skins) ; Z / S pour presser et retenir (puis reculer), Q / D tourner, Espace pour
+   s'arrêter net, Maj pour lâcher la bride ; E pour descendre. Le cheval (3d/ville/cheval.glb, « Horse » de Nicole Harris,
+   CC BY 4.0 : crédits obligatoires, dans 3d/ville/LICENCE.txt et le panneau « Les commandes ») est animé par le jeu : le
+   pas, le trot, le galop et la course ventre à terre, l'arrêt (il respire, chasse les mouches de la queue, repose un
+   postérieur) sont calculés une fois sur son squelette au chargement, puis cuits dans une texture (une ligne par pose) :
+   tous les chevaux du monde sont dessinés en instances, deux appels de dessin (près et loin), chacun à sa pose, sa robe
+   (bai, alezan, noir, gris pommelé, isabelle, blanc, pie) et son tapis de selle. Les chars (bige, char de course, char de
+   guerre, quadrige, char d'apparat) sont faits en code (caisse, roues à rayons, timon, joug) et tirés par leurs chevaux.
+   Les autres traders voient ta monture : « v:<modèle>.<couleur>.<vitesse> » dans le champ g de monde/{uid} (la règle ne
+   change pas).
    ══════════════════════════════════════════════════════════════════════ */
-var MDVH=null;
-// Jusqu'où un véhicule est le vrai modèle (au-delà, sa version allégée).
-var MDVH_PRES=38;
-// Les réglages de chaque modèle : vitesse de pointe (m/s), accélération et freinage (m/s²), braquage maximal (rad),
-// adhérence en virage (g), recul de la caméra (m) ; et ce qui le débloque (les faits du trader, mdFaits). Une moto : où se
-// posent les chevilles du pilote (repose-pieds gauche, x > 0 ; le droit en miroir) : en avant sur la custom, sous la selle
-// sur le scrambler, haut et en arrière sur la sportive.
-var MDVH_DEF={auto:{vmax:38,acc:6.5,frein:11,dmax:.62,adh:.95,cam:7.4,vrev:7},moto:{vmax:42,acc:7.5,frein:10,dmax:.55,adh:1.05,cam:5.2,vrev:2.5}};
+var MDVH=null, MDCH=null;
+// Jusqu'où un cheval est dessiné en détail (au-delà, sa version allégée), et un char avec ses détails.
+var MDVH_PRES=40;
+// Les réglages : vitesse de pointe (m/s), accélération et freinage (m/s²), braquage (rad), adhérence (g), recul de la
+// caméra (m), recul maximal (m/s). Un cheval tourne court (il pivote presque sur place au pas) ; un char tourne large.
+var MDVH_DEF={cheval:{vmax:13,acc:3.4,frein:6.5,dmax:.95,adh:.75,cam:5.4,vrev:1.4},char:{vmax:12,acc:2.8,frein:5.5,dmax:.5,adh:.7,cam:8.6,vrev:1.1}};
+/* Les montures et les chars, et ce qui les débloque (les faits du trader, mdFaits). robe : celle du cheval (ou de chaque
+   cheval d'un char) ; ci : la couleur du tapis (ou de la caisse) par défaut. */
 var MDVH_CAT={
-  citadine:{nom:'Citadine',quoi:'Ta première voiture',ok:function(){return true},vmax:34,acc:5.8},
-  roadster:{nom:'Moto scrambler',quoi:'Ta première moto',ok:function(){return true},vmax:40,acc:7.8,dmax:.58,pieds:[.22,.42,-.16]},
-  van:{nom:'Fourgon',quoi:'Le premier pas dans l’empire',ok:function(){return true},vmax:32,acc:4.6,adh:.78,cam:8.6},
-  berline:{nom:'Berline',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:42,acc:6.4},
-  taxi:{nom:'Taxi',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},vmax:38,acc:6},
-  suv:{nom:'SUV',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:40,acc:6.2,adh:.85},
-  pickup:{nom:'Pick-up',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},vmax:38,acc:6,adh:.82,cam:8.4},
-  coupe:{nom:'Coupé sport',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6,adh:1.05},
-  police:{nom:'Police',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},vmax:54,acc:8.6},
-  sportive:{nom:'Muscle car',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:60,acc:10,adh:1.05,frein:12},
-  moto_sport:{nom:'Moto sportive',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},vmax:68,acc:11.5,adh:1.2,pieds:[.2,.55,-.18]},
-  ancienne:{nom:'Cabriolet ancien',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:40,acc:5.4,adh:.88},
-  custom:{nom:'Moto custom',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},vmax:46,acc:7,adh:.95,pieds:[.3,.4,.34]},
-  luxe:{nom:'Limousine',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},vmax:48,acc:7,adh:.95},
-  supercar:{nom:'Supercar',quoi:'Un compte en live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},vmax:80,acc:13,adh:1.3,frein:14}
+  bai:{nom:'Cheval bai',quoi:'Ta première monture',ok:function(){return true},robe:'bai',vmax:12},
+  alezan:{nom:'Cheval alezan',quoi:'Ta première monture',ok:function(){return true},robe:'alezan',vmax:12.5},
+  bige:{nom:'Bige',quoi:'Le premier pas dans l’empire',ok:function(){return true},char:'bige',robe:'bai',vmax:10.5},
+  noir:{nom:'Cheval noir',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},robe:'noir',vmax:13.5,acc:3.8},
+  course:{nom:'Char de course',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},char:'course',robe:'noir',vmax:13,acc:3.3},
+  gris:{nom:'Cheval gris pommelé',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},robe:'gris',vmax:14,acc:3.9},
+  guerre:{nom:'Char de guerre',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},char:'guerre',robe:'gris',vmax:12,acc:3},
+  isabelle:{nom:'Cheval isabelle',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},robe:'isabelle',vmax:14.5,acc:4.1},
+  quadrige:{nom:'Quadrige',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},char:'quadrige',robe:'alezan',vmax:14,acc:3.6},
+  blanc:{nom:'Cheval blanc',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},robe:'blanc',vmax:15.5,acc:4.4},
+  pie:{nom:'Cheval pie',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},robe:'pie',vmax:14.5,acc:4.2},
+  apparat:{nom:'Char d’apparat',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},char:'apparat',robe:'blanc',vmax:14.5,acc:3.8},
+  pegase:{nom:'Pégase',quoi:'Un compte en live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},robe:'pegase',ailes:true,vmax:18,acc:5.2,adh:.95}
 };
-function mdvhC(id){var V=MDVH&&MDVH[id], c=MDVH_CAT[id]||{}, d=MDVH_DEF[V&&V.cat==='moto'?'moto':'auto'], o={};for(var k in d)o[k]=d[k];for(var k2 in c)o[k2]=c[k2];o.nom=o.nom||id;return o}
+function mdvhC(id){var V=MDVH&&MDVH[id], c=MDVH_CAT[id]||{}, d=MDVH_DEF[V&&V.cat==='char'?'char':'cheval'], o={};for(var k in d)o[k]=d[k];for(var k2 in c)o[k2]=c[k2];o.nom=o.nom||id;return o}
 
-/* ── Charger les modèles : un nœud par véhicule (« <id> »), sa caisse (« <id>-corps »), une géométrie par sorte de roue
-   (« <id>-<roue> », centrée sur son moyeu, l'essieu le long de x), le guidon d'une moto ; les mesures dans ses extras. ── */
+/* ── Les robes (couleurs linéaires) : le corps, les crins et les membres (les « extrémités »), pie (des taches blanches),
+   pommelé (des pommelures). La texture du modèle donne le modelé ; on la recolore dans le shader. ── */
+var MDCH_ROBES={
+  bai:{b:[.30,.125,.05],p:[.022,.016,.013]},
+  alezan:{b:[.42,.16,.055],p:[.33,.13,.045]},
+  noir:{b:[.028,.026,.026],p:[.011,.01,.01]},
+  gris:{b:[.47,.47,.46],p:[.13,.13,.13],pom:1},
+  isabelle:{b:[.47,.33,.16],p:[.026,.018,.014]},
+  blanc:{b:[.74,.73,.7],p:[.55,.54,.52]},
+  pie:{b:[.30,.125,.05],p:[.022,.016,.013],pie:1},
+  pegase:{b:[.86,.86,.84],p:[.78,.78,.76]}
+};
+// Les tapis de selle et les caisses des chars : les teintures de l'Antiquité (pourpre de Tyr, garance, indigo, safran,
+// vert de cuivre, noir, lin écru, ocre).
+var MDCH_TAPIS=[0x5B1F4A,0x9A2A22,0x2A3E6E,0xC8902E,0x3E5B3A,0x1E1C1A,0xE0D6C0,0xA0602E];
+var MDCH_TC=[];function mdvhCouleur(i){if(!MDCH_TC.length)MDCH_TAPIS.forEach(function(h){MDCH_TC.push(new THREE.Color(h).convertSRGBToLinear())});return MDCH_TC[Math.max(0,i||0)%MDCH_TC.length]}
+
+/* ══ Le cheval : charger, normaliser, animer sur le squelette, cuire les poses ══ */
+function mdChevalCharger(){
+  if(mdChevalCharger.p)return mdChevalCharger.p;
+  var T=THREE;
+  mdChevalCharger.p=mdPersosScripts().then(function(){
+    var L=new T.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);
+    return new Promise(function(ok,ko){L.load(MDV_URL+'cheval.glb',ok,undefined,ko)});
+  }).then(function(g){MDCH=mdchCuire(g);return MDCH}).catch(function(e){mdChevalCharger.p=null;throw e});
+  return mdChevalCharger.p;
+}
+/* Les allures : durée du cycle (s), part du cycle où le sabot porte (D), décalage de chaque membre (avant gauche, avant
+   droit, arrière gauche, arrière droit), amplitudes (rad) — épaule / hanche, coude, genou, boulet, grasset, jarret —,
+   tangage du corps, hochement de l'encolure, port de la queue ; n = poses cuites par cycle. */
+var MDCH_ALLURES={
+  pas:{T:.98,D:.63,ph:[.25,.75,0,.5],Af:.29,Ah:.27,E:.24,K:1.1,Pf:1,S:.44,H:.78,Ph:.88,tg:.012,nod:.06,nodN:2,queue:.05,n:32},
+  trot:{T:.68,D:.44,ph:[0,.5,.5,0],Af:.39,Ah:.36,E:.36,K:1.6,Pf:1.3,S:.64,H:1.08,Ph:1.12,tg:.018,nod:.035,nodN:2,queue:.12,n:24},
+  galop:{T:.56,D:.38,ph:[.42,.52,0,.1],Af:.46,Ah:.44,E:.46,K:1.8,Pf:1.45,S:.78,H:1.18,Ph:1.25,tg:.07,nod:.12,nodN:1,queue:.3,n:22},
+  course:{T:.46,D:.31,ph:[.44,.56,0,.12],Af:.54,Ah:.52,E:.56,K:1.95,Pf:1.6,S:.9,H:1.28,Ph:1.35,tg:.09,nod:.15,nodN:1,queue:.42,n:20}
+};
+var MDCH_ARRET_N=48, MDCH_ARRET_T=4;
+// Les seuils (m/s) d'une allure à l'autre : on passe au trot dès 2 m/s, au galop dès 5, ventre à terre dès 9,5.
+var MDCH_SEUILS=[[.12,'pas'],[2,'trot'],[5,'galop'],[9.5,'course']];
+function mdchCuire(g){
+  var T=THREE, sc=g.scene;sc.updateMatrixWorld(true);
+  var mP=null, mL=null;sc.traverse(function(o){if(o.isSkinnedMesh){if(/loin/.test(o.name))mL=o;else mP=o}});
+  if(!mP)throw new Error('cheval : pas de maillage');
+  var sk=mP.skeleton, os=sk.bones, nb=os.length, ix={};os.forEach(function(b,i){ix[b.name]=i});
+  var os_=function(n){var i=ix[n];if(i==null){for(var k in ix)if(k.indexOf(n)===0){i=ix[k];break}}return i};
+  var q0=os.map(function(b){return b.quaternion.clone()}), p0=os.map(function(b){return b.position.clone()});
+  var qW=os.map(function(b){return b.getWorldQuaternion(new T.Quaternion())});
+  // L'axe du monde (latéral X, vertical Y, longitudinal Z) dans le repère de chaque os, au repos.
+  var axe=function(v){return os.map(function(b,i){return v.clone().applyQuaternion(qW[i].clone().invert()).normalize()})};
+  var aX=axe(new T.Vector3(1,0,0)), aY=axe(new T.Vector3(0,1,0)), aZ=axe(new T.Vector3(0,0,1));
+  var pW=function(i){return os[i].getWorldPosition(new T.Vector3())};
+  // Les sommets au repos (dans le monde du modèle) : le sol, la hauteur du dos.
+  var pos=mP.geometry.attributes.position, v=new T.Vector3(), N=pos.count, rest=new Float32Array(N*3), ymin=1e9;
+  for(var i=0;i<N;i++){mP.boneTransform(i,v);v.applyMatrix4(mP.matrixWorld);rest[i*3]=v.x;rest[i*3+1]=v.y;rest[i*3+2]=v.z;if(v.y<ymin)ymin=v.y}
+  var iS=os_('Soine'), iC=os_('Chest'), zS=pW(iS).z, yDos=-1e9;
+  for(var j=0;j<N;j++)if(Math.abs(rest[j*3+2]-zS)<12&&Math.abs(rest[j*3])<10)yDos=Math.max(yDos,rest[j*3+1]);
+  // Les quatre membres (avant gauche, avant droit, arrière gauche, arrière droit) : épaule ou hanche, coude ou grasset,
+  // genou ou jarret, boulet, sabot.
+  var jambes=[['L_F',1],['R_F',1],['L_B',0],['R_B',0]].map(function(q){var p=q[0];
+    var ch=[os_(p+'_Leg_0'),os_(p+'_Leg_Top'),os_(p+'_Leg_Bot'),os_(p+'_Hoof_Top'),os_(p+'_Hoof_Bot')];
+    return {av:q[1],ch:ch,y0:pW(ch[4]).y-ymin}});
+  var zF=(pW(jambes[0].ch[4]).z+pW(jambes[1].ch[4]).z)/2, zH=(pW(jambes[2].ch[4]).z+pW(jambes[3].ch[4]).z)/2, z0=(zF+zH)/2;
+  // La normalisation : en mètres (le dos à 1,52 m), le sol à y = 0, le milieu entre les sabots à z = 0.
+  var s=1.52/(yDos-ymin), Nm=new T.Matrix4().makeTranslation(0,-ymin*s,-z0*s).multiply(new T.Matrix4().makeScale(s,s,s));
+  var Q=new T.Quaternion(), M=new T.Matrix4(), M2=new T.Matrix4();
+  var iN=os_('Neck'), iH=os_('Head'), queue=[os_('Tail_04'),os_('Tail_Top'),os_('Tail_Mid'),os_('Tail_End')].filter(function(x){return x!=null});
+  var oreilles=[os_('R_Ear_Bot'),os_('L_Ear_Bot')].filter(function(x){return x!=null}), iBu=os_('Butt');
+  var rot=function(i,ax,a){if(i==null||!a)return;os[i].quaternion.multiply(Q.setFromAxisAngle(ax[i],a))};
+  var repos=function(){for(var k=0;k<nb;k++){os[k].quaternion.copy(q0[k]);os[k].position.copy(p0[k])}};
+  // Une jambe à la phase p de sa foulée (0 = le sabot se pose ; D = il se lève).
+  var jambe=function(J,A,p){
+    var D=A.D, st=p<D, u=st?p/D:(p-D)/(1-D), sw=st?0:Math.sin(Math.PI*u), c=J.ch;
+    var amp=J.av?A.Af:A.Ah, th=st?-amp+2*amp*u:amp-2*amp*(.5-.5*Math.cos(Math.PI*u));
+    // (au poser, le membre est tendu devant ; il passe sous le corps puis s'étend derrière ; puis il se plie et revient)
+    rot(c[0],aX,th);
+    if(J.av){rot(c[1],aX,-A.E*sw);rot(c[2],aX,A.K*Math.pow(sw,.8));rot(c[3],aX,A.Pf*sw*(u<.5?1:.6)-(st?.28*A.Pf*Math.sin(Math.PI*u)*.5:0))}
+    else{rot(c[1],aX,A.S*sw);rot(c[2],aX,-A.H*sw);rot(c[3],aX,A.Ph*sw*.9-(st?.25*A.Ph*Math.sin(Math.PI*u)*.5:0))}
+  };
+  var lignes=[], gaits={}, dys=[], pieds=[];
+  var cuire=function(){sc.updateMatrixWorld(true);var L=new Float32Array(nb*16);
+    for(var k=0;k<nb;k++){M.multiplyMatrices(os[k].matrixWorld,sk.boneInverses[k]).multiply(mP.bindMatrix);M2.multiplyMatrices(Nm,M);L.set(M2.elements,k*16)}
+    return L};
+  var sabots=function(){return jambes.map(function(J){return (pW(J.ch[4]).y-ymin)*s-J.y0*s})};
+  Object.keys(MDCH_ALLURES).forEach(function(nom){
+    var A=MDCH_ALLURES[nom], d0=lignes.length, dy=[], zs=[];
+    for(var f=0;f<A.n;f++){var ph=f/A.n;repos();
+      // Le corps : le tangage (le galop berce), l'encolure qui hoche, la queue qui suit, les oreilles.
+      rot(iC,aX,A.tg*Math.sin(Math.PI*2*ph+.6));
+      rot(iN,aX,A.nod*Math.sin(Math.PI*2*A.nodN*ph+1.2));rot(iH,aX,-A.nod*.6*Math.sin(Math.PI*2*A.nodN*ph+1.2));
+      queue.forEach(function(q,k){rot(q,aX,-A.queue*(k===0?1:.4));rot(q,aY,.06*Math.sin(Math.PI*2*ph-k*.7))});
+      jambes.forEach(function(J,k){jambe(J,A,(ph+A.ph[k])%1)});
+      sc.updateMatrixWorld(true);
+      // Le sol : les sabots qui portent touchent terre (le corps monte et descend de lui-même).
+      var h=sabots(), por=[];jambes.forEach(function(J,k){if((ph+A.ph[k])%1<A.D)por.push(h[k])});
+      dy.push(por.length?-Math.min.apply(null,por):null);
+      zs.push(jambes.map(function(J){return pW(J.ch[4]).z*s}));
+      lignes.push(cuire());
+    }
+    // (en l'air, au galop : le corps suit sa course entre deux appuis)
+    for(var f2=0;f2<A.n;f2++)if(dy[f2]==null){var a=f2,b=f2;while(dy[(a+A.n)%A.n]==null)a--;while(dy[b%A.n]==null)b++;var ya=dy[(a+A.n)%A.n], yb=dy[b%A.n], t=(f2-a)/(b-a);dy[f2]=ya+(yb-ya)*t+.04*Math.sin(Math.PI*t)}
+    for(var f3=0;f3<A.n;f3++){var Lg=lignes[d0+f3];for(var k3=0;k3<nb;k3++)Lg[k3*16+13]+=dy[f3]}
+    // La vitesse où les sabots ne glissent pas : ce qu'un sabot qui porte recule, par seconde.
+    var rec=0, nr=0;jambes.forEach(function(J,k){for(var f4=0;f4<A.n;f4++){var p1=(f4/A.n+A.ph[k])%1, p2=((f4+1)/A.n+A.ph[k])%1;if(p1<A.D&&p2<A.D&&p2>p1){rec+=zs[f4][k]-zs[(f4+1)%A.n][k];nr++}}});
+    gaits[nom]={d:d0,n:A.n,T:A.T,vref:nr?rec/nr*A.n/A.T:1};
+  });
+  // L'arrêt : il respire, l'encolure se baisse un peu et se relève, la queue chasse les mouches, une oreille pivote, il
+  // repose un postérieur (le droit) ; 48 poses sur 4 s.
+  var d1=lignes.length;
+  for(var f5=0;f5<MDCH_ARRET_N;f5++){var t5=f5/MDCH_ARRET_N, w=Math.PI*2*t5;repos();
+    rot(iN,aX,.05+.05*Math.sin(w));rot(iH,aX,-.04*Math.sin(w+.5));
+    var fouet=Math.max(0,Math.sin(w*2-1.1)), fy=Math.sin(w*6)*fouet*.42;
+    queue.forEach(function(q,k){rot(q,aX,-.03);rot(q,aY,fy*(k===0?.5:1))});
+    oreilles.forEach(function(q,k){rot(q,aY,(k?.28:-.18)*Math.max(0,Math.sin(w+k*2.4)))});
+    var J=jambes[3];rot(J.ch[3],aX,.55);rot(J.ch[2],aX,-.18);rot(J.ch[0],aX,-.04);
+    rot(iBu,aZ,-.02);
+    lignes.push(cuire());
+  }
+  // (posé : chaque sabot à terre, le repos du postérieur compris)
+  var dyA=0;sc.updateMatrixWorld(true);dyA=-Math.min.apply(null,sabots().slice(0,3));
+  for(var f6=0;f6<MDCH_ARRET_N;f6++){var La=lignes[d1+f6];for(var k6=0;k6<nb;k6++)La[k6*16+13]+=dyA}
+  gaits.arret={d:d1,n:MDCH_ARRET_N,T:MDCH_ARRET_T,vref:1};
+  repos();sc.updateMatrixWorld(true);
+  // La texture des poses : une ligne par pose, quatre texels par os (les colonnes de sa matrice).
+  var nF=lignes.length, W=nb*4, data=new Float32Array(W*nF*4);
+  lignes.forEach(function(L,f){data.set(L,f*W*4)});
+  var tex=new T.DataTexture(data,W,nF,T.RGBAFormat,T.FloatType);tex.minFilter=tex.magFilter=T.NearestFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
+  // Les points du cavalier au repos (dans le repère du cheval) : la selle, les rênes, les mollets ; l'os qui les porte.
+  var pt=function(x,y,z){return new T.Vector3(x,y,z)};
+  var zSel=(pW(iS).z*s-z0*s)*.55+(pW(iC).z*s-z0*s)*.45, dos=1.52;
+  var geoP=mP.geometry, geoL=mL?mL.geometry:mP.geometry, carte=mP.material.map, nrm=mP.material.normalMap;
+  // Les matrices de repos de quelques os (pour suivre un point du corps d'une pose à l'autre).
+  repos();sc.updateMatrixWorld(true);var Rinv={};[iS,iC,iH].forEach(function(i){M.multiplyMatrices(os[i].matrixWorld,sk.boneInverses[i]).multiply(mP.bindMatrix);Rinv[i]=new T.Matrix4().multiplyMatrices(Nm,M).invert()});
+  var iNo=os_('Nose'), nez=pW(iNo), bouche=pt(0,(nez.y-ymin)*s-.1,(nez.z-z0)*s-.04);
+  // Le tapis de selle : la peau du dos et des flancs, décollée d'un centimètre, qui suit le corps (les mêmes os) ; sa
+  // bordure, la sangle de cuir qui fait le tour du ventre.
+  var geoT=mdchTapis(geoP,rest,ymin,z0,s,zSel);
+  return {nb:nb,tex:tex,data:data,W:W,nF:nF,gaits:gaits,s:s,N:Nm,iS:iS,iC:iC,iN:iN,iH:iH,geoP:geoP,geoL:geoL,geoT:geoT,carte:carte,nrm:nrm,Rinv:Rinv,
+    siege:pt(0,dos+.02,zSel),renes:pt(0,dos+.2,zSel+.5),mollet:pt(.33,dos-.62,zSel+.08),bouche:bouche,
+    L:((nez.z-z0)*s-(pW(queue[0]).z-z0)*s)+.25,z0:z0,ymin:ymin,
+    tete:(nez.z-z0)*s,croupe:(pW(queue[0]).z-z0)*s,garrot:(pW(iC).z-z0)*s,
+    emp:(zF-zH)*s};
+}
+/* Le tapis de selle : les triangles de la peau sur le dos (entre le garrot et les reins) et ceux d'une bande autour du
+   ventre (la sangle), copiés et décollés le long de leur normale ; leur place au repos (aTz : z et hauteur, en mètres) dit
+   au shader ce qui est l'étoffe, sa bordure et la sangle, et ce qui ne l'est pas (des bords nets, quelle que soit la
+   taille des triangles). */
+var MDCH_TAPIS_Z=null;
+function mdchTapis(geo,rest,ymin,z0,s,zSel){
+  var T=THREE, P=geo.attributes.position, Nn=geo.attributes.normal, I=geo.index, SI=geo.attributes.skinIndex, SW=geo.attributes.skinWeight;
+  var yN=function(i){return (rest[i*3+1]-ymin)*s}, zN=function(i){return (rest[i*3+2]-z0)*s};
+  var Z=MDCH_TAPIS_Z={c0:zSel-.3,c1:zSel+.24,bas:1.18,g:zSel+.1,gl:.035};
+  var pres=function(i){var y=yN(i), z=zN(i);return (z>Z.c0-.12&&z<Z.c1+.12&&y>Z.bas-.12)||(Math.abs(z-Z.g)<Z.gl+.1&&y>.7)};
+  var pos=[], nor=[], si=[], sw=[], tz=[], n=I?I.count:P.count, d=.016/s;
+  for(var k=0;k<n;k+=3){var a=I?I.getX(k):k, b=I?I.getX(k+1):k+1, c=I?I.getX(k+2):k+2;
+    if(!pres(a)&&!pres(b)&&!pres(c))continue;
+    [a,b,c].forEach(function(i){var nx=Nn.getX(i), ny=Nn.getY(i), nz=Nn.getZ(i);
+      pos.push(P.getX(i)+nx*d,P.getY(i)+ny*d,P.getZ(i)+nz*d);nor.push(nx,ny,nz);si.push(SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i));sw.push(SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i));tz.push(zN(i),yN(i))})}
+  var g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+  g.setAttribute('skinIndex',new T.Float32BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('aTz',new T.Float32BufferAttribute(tz,2));
+  return g;
+}
+/* La pose (ligne de la texture) d'un cheval et sa matrice d'un os (dans le repère du cheval) pour y poser le cavalier. */
+function mdchOs(f,i,out){var C=MDCH, o=f*C.W*4+i*16;return (out||new THREE.Matrix4()).fromArray(C.data,o)}
+/* L'allure d'un cheval selon sa vitesse : l'état {g, ph, g2, ph2, m} avance ; les poses A, B et le mélange sortent dans aa. */
+function mdchAvancer(st,v,dt,aa){
+  var C=MDCH, av=Math.abs(v), g='arret';
+  for(var i=0;i<MDCH_SEUILS.length;i++)if(av>MDCH_SEUILS[i][0]*(st.g===MDCH_SEUILS[i][1]?.85:1))g=MDCH_SEUILS[i][1];
+  if(g!==st.g){
+    // (revenu à l'allure d'où l'on partait, au milieu du fondu : on rebrousse le fondu ; sinon la foulée continue au même
+    // endroit du cycle, et à l'arrêt il reprend son souffle n'importe où)
+    if(st.m>0&&st.g2===g){var g0=st.g, p0=st.ph;st.g=st.g2;st.ph=st.ph2;st.g2=g0;st.ph2=p0;st.m=1-st.m}
+    else{st.g2=st.g;st.ph2=st.ph;st.m=1;if(g==='arret')st.ph=Math.random();else if(st.g==='arret')st.ph=0;st.g=g}
+  }
+  var G=C.gaits[st.g], k=st.g==='arret'?1:Math.max(.65,Math.min(1.8,av/G.vref));if(v<0&&st.g!=='arret')k=-k;
+  st.ph=((st.ph+dt*k/G.T)%1+1)%1;
+  if(st.m>0){st.m=Math.max(0,st.m-dt/.28);var G2=C.gaits[st.g2];st.ph2=((st.ph2+dt/G2.T*(st.g2==='arret'?1:k))%1+1)%1}
+  var x=st.ph*G.n, f0=Math.floor(x)%G.n;
+  if(st.m>0){var G3=C.gaits[st.g2];aa[0]=G.d+Math.round(x)%G.n;aa[1]=G3.d+Math.round(st.ph2*G3.n)%G3.n;aa[2]=st.m}
+  else{aa[0]=G.d+f0;aa[1]=G.d+(f0+1)%G.n;aa[2]=x-Math.floor(x)}
+  return aa;
+}
+function mdchEtat(){return {g:'arret',ph:Math.random(),g2:'arret',ph2:0,m:0}}
+
+/* ── La matière du cheval : la peau cuite (les poses dans la texture), la robe recolorée, la pommelure, les taches. ── */
+var MDCH_PEAU=[
+  'attribute vec3 aAnim;attribute vec3 aRb;attribute vec3 aRp;attribute vec2 aRx;',
+  'uniform sampler2D uOs;uniform vec2 uOsT;',
+  'varying vec3 vRb;varying vec3 vRp;varying vec2 vRx;varying vec3 vPl;',
+  'mat4 mdchO(float i,float f){float x=(i*4.+.5)/uOsT.x, y=(f+.5)/uOsT.y, dx=1./uOsT.x;return mat4(texture2D(uOs,vec2(x,y)),texture2D(uOs,vec2(x+dx,y)),texture2D(uOs,vec2(x+2.*dx,y)),texture2D(uOs,vec2(x+3.*dx,y)));}',
+  'mat4 mdchK(float f){return mdchO(skinIndex.x,f)*skinWeight.x+mdchO(skinIndex.y,f)*skinWeight.y+mdchO(skinIndex.z,f)*skinWeight.z+mdchO(skinIndex.w,f)*skinWeight.w;}'].join('\n');
+function mdchPatch(sh,depth){
+  var C=MDCH;sh.uniforms.uOs={value:C.tex};sh.uniforms.uOsT={value:new THREE.Vector2(C.W,C.nF)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 skinIndex;attribute vec4 skinWeight;\n'+MDCH_PEAU)
+    .replace('#include <skinbase_vertex>','mat4 mdK=mdchK(aAnim.x)*(1.-aAnim.z)+mdchK(aAnim.y)*aAnim.z;vRb=aRb;vRp=aRp;vRx=aRx;vPl=position*.01;')
+    .replace('#include <skinning_vertex>','transformed=(mdK*vec4(transformed,1.)).xyz;');
+  if(!depth)sh.vertexShader=sh.vertexShader.replace('#include <skinnormal_vertex>','objectNormal=normalize(mat3(mdK)*objectNormal);');
+}
+var MDCH_ROBE_F=[
+  'varying vec3 vRb;varying vec3 vRp;varying vec2 vRx;varying vec3 vPl;',
+  'float mdchH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}',
+  'float mdchN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(mdchH(i),mdchH(i+vec3(1,0,0)),f.x),mix(mdchH(i+vec3(0,1,0)),mdchH(i+vec3(1,1,0)),f.x),f.y),mix(mix(mdchH(i+vec3(0,0,1)),mdchH(i+vec3(1,0,1)),f.x),mix(mdchH(i+vec3(0,1,1)),mdchH(i+vec3(1,1,1)),f.x),f.y),f.z);}'].join('\n');
+function mdchMatiere(env,loin){
+  var T=THREE, C=MDCH, m=new T.MeshStandardMaterial({map:C.carte,normalMap:loin?null:C.nrm,roughness:.62,metalness:0,envMap:env,envMapIntensity:.9});
+  m.onBeforeCompile=function(sh){mdchPatch(sh,false);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+MDCH_ROBE_F)
+      .replace('#include <map_fragment>',['#include <map_fragment>',
+        '{vec3 c0=diffuseColor.rgb;float L=dot(c0,vec3(.2126,.7152,.0722));float t=smoothstep(.035,.14,L);',
+        'float sh=clamp(L/mix(.02,.27,t),.35,1.7);vec3 rb=vRb;',
+        // (gris pommelé : des pommelures plus claires sur le corps, plus sombres vers les membres)
+        'if(vRx.y>0.){float n=mdchN(vPl*vec3(9.,9.,9.));rb*=mix(1.,.72+.55*smoothstep(.35,.65,n),vRx.y*t);}',
+        'vec3 col=mix(vRp,rb,t)*sh;',
+        // (pie : de grandes taches blanches, nettes, qui suivent le corps)
+        'if(vRx.x>0.){float n=mdchN(vPl*vec3(1.7,1.3,1.7)+vec3(3.1,.7,1.9))*.75+mdchN(vPl*4.)*.25;float w=smoothstep(.57,.61,n)*smoothstep(.2,.32,vPl.y+.25);col=mix(col,vec3(.8,.78,.74)*clamp(sh,.7,1.3),w*vRx.x);}',
+        'diffuseColor.rgb=col;}'].join('\n'))
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.42,.7,smoothstep(.035,.14,dot(texture2D(map,vUv).rgb,vec3(.2126,.7152,.0722))));');
+  };
+  m.customProgramCacheKey=function(){return 'mdch-'+(loin?'l':'p')};
+  return m;
+}
+function mdchProfondeur(){
+  var T=THREE, m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+  m.onBeforeCompile=function(sh){mdchPatch(sh,true)};m.customProgramCacheKey=function(){return 'mdch-ombre'};return m;
+}
+
+/* ── Le tapis de selle : l'étoffe teinte et rayée, sa bordure plus sombre, la sangle de cuir. ── */
+function mdchTapisMatiere(env){
+  var T=THREE, m=new T.MeshStandardMaterial({color:0xffffff,roughness:.86,metalness:0,envMap:env,envMapIntensity:.8,side:T.DoubleSide});
+  m.onBeforeCompile=function(sh){mdchPatch(sh,false);
+    var Z=MDCH_TAPIS_Z;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTz;varying vec2 vTz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTz=aTz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRb;varying vec3 vRp;varying vec2 vTz;')
+      .replace('#include <map_fragment>',['#include <map_fragment>',
+        '{float zc='+((Z.c0+Z.c1)/2).toFixed(4)+', hz='+((Z.c1-Z.c0)/2).toFixed(4)+', yb='+Z.bas.toFixed(4)+';',
+        'float dz=hz-abs(vTz.x-zc), dy=vTz.y-yb, cl=step(0.,dz)*step(0.,dy), sa=step(abs(vTz.x-'+Z.g.toFixed(4)+'),'+Z.gl.toFixed(4)+')*step(.72,vTz.y)*(1.-cl);',
+        'if(cl+sa<.5)discard;',
+        'float bo=cl*(1.-step(.05,min(dz,dy)));',
+        // (l'étoffe rayée, sa bordure plus sombre — d'or sur un char d'apparat —, la sangle de cuir)
+        'vec3 tis=vRb*(.84+.16*step(.5,fract(vTz.x*9.)));vec3 bor=mix(vRb*.32,vRp,step(.5,vRp.r+vRp.g));',
+        'diffuseColor.rgb=sa>.5?vec3(.075,.04,.022):mix(tis,bor,bo);}'].join('\n'));
+  };
+  m.customProgramCacheKey=function(){return 'mdch-tapis'};return m;
+}
+/* Les ailes de Pégase : deux grandes ailes blanches levées en arrière du garrot (la silhouette et les plumes dessinées sur
+   un canevas puis découpées : le bord d'attaque et son poignet, les rémiges qui s'ouvrent en éventail au bout), un peu
+   creusées et cambrées, portées par l'os du garrot. */
+function mdchAiles(){
+  var T=THREE, C=MDCH, cv=document.createElement('canvas');cv.width=512;cv.height=256;var x=cv.getContext('2d');
+  // (x : de l'épaule à la pointe ; y : du bord d'attaque, en haut, au bout des plumes)
+  var le=function(u){return u<.42?30-24*Math.sin(Math.PI/2*u/.42):6+34*Math.pow((u-.42)/.58,1.5)};
+  var cvt=function(u){return le(u)+58-26*u};
+  var X=function(u){return 4+u*496};
+  x.clearRect(0,0,512,256);
+  // Une plume : son calamus en (x0, y0), sa direction (ang, depuis le bas), sa longueur, sa largeur ; le rachis sombre, les
+  // barbes plus claires au bord.
+  var plume=function(x0,y0,ang,L,w,c){x.save();x.translate(x0,y0);x.rotate(ang);
+    var g=x.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'rgb('+(c-34)+','+(c-38)+','+(c-46)+')');g.addColorStop(.42,'rgb('+c+','+(c-2)+','+(c-7)+')');g.addColorStop(1,'rgb('+(c-22)+','+(c-26)+','+(c-33)+')');
+    x.fillStyle=g;x.beginPath();x.moveTo(-w*.4,0);x.lineTo(-w*.5,L*.72);x.quadraticCurveTo(-w*.48,L,w*.08,L);x.quadraticCurveTo(w*.5,L*.96,w*.5,L*.66);x.lineTo(w*.4,0);x.closePath();x.fill();
+    x.strokeStyle='rgba(110,100,86,.55)';x.lineWidth=1.3;x.beginPath();x.moveTo(-w*.05,0);x.quadraticCurveTo(-w*.08,L*.5,0,L*.97);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;for(var b=1;b<5;b++){var yb=L*b/5;x.beginPath();x.moveTo(-w*.05,yb-6);x.lineTo(-w*.45,yb);x.moveTo(w*.02,yb-6);x.lineTo(w*.45,yb+2);x.stroke()}
+    x.restore()};
+  // Les rémiges primaires (au bout de l'aile) : longues, inclinées vers la pointe, écartées comme des doigts.
+  for(var k=11;k>=0;k--){var u=.42+.4*k/11, a=-(.15+.75*Math.pow(k/11,1.2)), x0=X(u)-6, y0=cvt(u)-14, L=190+20*Math.sin(Math.PI*Math.min(1,k/9))-k*4;
+    L=Math.min(L,(506-x0)/Math.max(.01,-Math.sin(a)),(250-y0)/Math.cos(a));plume(x0,y0,a,L,21-k*.5,246-k)}
+  // Les rémiges secondaires (vers l'épaule) : serrées, presque droites, le bout arrondi.
+  for(var k2=0;k2<13;k2++){var u2=.02+.44*k2/12;plume(X(u2),cvt(u2)-14,-.08-.1*u2,236-cvt(u2)-8*u2,30,250-k2)}
+  // Les couvertures : la partie haute de l'aile, en rangs d'écailles qui se recouvrent.
+  x.fillStyle='#F7F4EE';x.beginPath();x.moveTo(X(0),le(0));for(var i=1;i<=40;i++){var u3=i/40;x.lineTo(X(u3),le(u3))}
+  x.quadraticCurveTo(X(1)+8,le(1)+14,X(.96),cvt(.96)-8);for(var i2=40;i2>=0;i2--){var u4=i2/40;x.lineTo(X(u4)-4*Math.sin(i2*1.7),cvt(u4)+4*Math.sin(i2*2.3))}x.closePath();x.fill();
+  x.save();x.clip();
+  for(var r=0;r<5;r++)for(var c2=0;c2<36;c2++){var u5=c2/35, ya=le(u5)+8+r*((cvt(u5)-le(u5))/5), xa=X(u5)+(r%2)*7;
+    x.fillStyle='rgba(120,112,98,'+(.1+.05*r)+')';x.beginPath();x.arc(xa,ya+5,9-r*.6,.15*Math.PI,.85*Math.PI);x.lineTo(xa,ya);x.closePath();x.fill()}
+  var g1=x.createLinearGradient(0,0,0,90);g1.addColorStop(0,'rgba(255,255,255,.5)');g1.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g1;x.fillRect(0,0,512,90);
+  x.restore();
+  var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;
+  // La surface : 16 × 6 points ; l'envergure monte en dehors et en arrière (et se relève vers le bout), la corde descend
+  // vers l'arrière ; le dessin découpe la silhouette.
+  var pos=[], uv=[], idx=[], si=[], sw=[], Ri=C.Rinv[C.iC], v=new T.Vector3(), nu=16, nv=6;
+  [-1,1].forEach(function(sg){var o=pos.length/3, ax=new T.Vector3(sg*.72,.6,-.34).normalize(), co=new T.Vector3(0,-.3,-.95).normalize(), nn=new T.Vector3().crossVectors(ax,co).normalize(), r0=new T.Vector3(sg*.16,1.62,C.garrot+.05);
+    for(var j=0;j<=nv;j++)for(var i=0;i<=nu;i++){var u=i/nu, w=j/nv, sp=u*1.5, ch=w*1.02, cam=.12*Math.sin(Math.PI*w)*(1-u*.35), rel=.22*u*u;
+      v.copy(r0).addScaledVector(ax,sp).addScaledVector(co,ch).addScaledVector(nn,cam*sg);v.y+=rel;v.applyMatrix4(Ri);
+      pos.push(v.x,v.y,v.z);uv.push(u,1-w);si.push(C.iC,0,0,0);sw.push(1,0,0,0)}
+    for(var j2=0;j2<nv;j2++)for(var i3=0;i3<nu;i3++){var a=o+j2*(nu+1)+i3, b=a+1, c=a+nu+1, d=c+1;idx.push(a,c,b,b,c,d)}});
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  g.setAttribute('skinIndex',new T.Float32BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();
+  return {g:g,tex:tex};
+}
+
+/* ── Les chevaux en instances : près (le modèle complet, avec ombre), loin (allégé), leurs tapis, les ailes de Pégase ;
+   chaque image, on les ajoute. ── */
+function MdChevaux(scene,env,capP,capL){
+  var T=THREE, C=MDCH;this.sc=scene;
+  var faire=function(geo,mat,cap,nom,ombre){
+    var g=geo.clone();
+    var at={aAnim:3,aRb:3,aRp:3,aRx:2}, A={};
+    Object.keys(at).forEach(function(k){var a=new T.InstancedBufferAttribute(new Float32Array(cap*at[k]),at[k]);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);A[k]=a});
+    var im=new T.InstancedMesh(g,mat,cap);im.count=0;im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    im.castShadow=!!ombre;im.receiveShadow=true;if(ombre)im.customDepthMaterial=mdchProfondeur();im.name='mdch-'+nom;
+    scene.add(im);return {im:im,A:A,n:0,cap:cap};
+  };
+  capP=capP||48;capL=capL||200;
+  this.P=faire(C.geoP,mdchMatiere(env,false),capP,'pres',true);this.L=faire(C.geoL,mdchMatiere(env,true),capL,'loin',false);
+  this.T=faire(C.geoT,mdchTapisMatiere(env),capP+capL,'tapis',false);
+  var A=C.ailes||(C.ailes=mdchAiles()), ma=new T.MeshStandardMaterial({map:A.tex,alphaTest:.5,side:T.DoubleSide,roughness:.7,metalness:0,envMap:env,envMapIntensity:1});
+  ma.onBeforeCompile=function(sh){mdchPatch(sh,false)};ma.customProgramCacheKey=function(){return 'mdch-ailes'};
+  this.A=faire(A.g,ma,12,'ailes',true);
+  this.m=new T.Matrix4();this.q=new T.Quaternion();this.e=new T.Euler(0,0,0,'YXZ');this.v=new T.Vector3();this.u=new T.Vector3(1,1,1);
+}
+MdChevaux.prototype.debut=function(){this.P.n=0;this.L.n=0;this.T.n=0;this.A.n=0};
+MdChevaux.prototype.poser=function(B,aa,R,c){var n=B.n++, A=B.A;B.im.setMatrixAt(n,this.m);A.aAnim.setXYZ(n,aa[0],aa[1],aa[2]);
+  if(c){A.aRb.setXYZ(n,c.r,c.g,c.b);A.aRp.setXYZ(n,R.or?1:0,R.or?.62:0,0)}else{A.aRb.setXYZ(n,R.b[0],R.b[1],R.b[2]);A.aRp.setXYZ(n,R.p[0],R.p[1],R.p[2]);A.aRx.setXY(n,R.pie||0,R.pom||0)}};
+/* Un cheval : sa place (au sol, entre ses sabots), son cap, tangage et roulis, ses poses (aa), sa robe, près ou loin, son
+   tapis (une couleur, ou rien) et ses ailes. Rend sa matrice (pour y asseoir le cavalier), ou null s'il n'y a plus de place. */
+MdChevaux.prototype.ajouter=function(x,y,z,ry,tg,rl,aa,robe,pres,tapis,ailes,orne){
+  var B=pres?this.P:this.L;if(B.n>=B.cap){if(!pres)return null;B=this.L;if(B.n>=B.cap)return null}
+  var R=MDCH_ROBES[robe]||MDCH_ROBES.bai;
+  this.e.set(tg||0,ry,rl||0,'YXZ');this.q.setFromEuler(this.e);this.m.compose(this.v.set(x,y,z),this.q,this.u.set(1,1,1));
+  this.poser(B,aa,R,null);
+  if(tapis&&this.T.n<this.T.cap)this.poser(this.T,aa,{or:!!orne},tapis);
+  if(ailes&&this.A.n<this.A.cap)this.poser(this.A,aa,R,null);
+  return this.m;
+};
+MdChevaux.prototype.fin=function(){
+  [this.P,this.L,this.T,this.A].forEach(function(B){B.im.count=B.n;B.im.visible=B.n>0;B.im.instanceMatrix.needsUpdate=true;for(var k in B.A){B.A[k].needsUpdate=true;B.A[k].updateRange={offset:0,count:B.n*B.A[k].itemSize}}});
+};
+/* Un point du corps d'un cheval à sa pose (dans le repère du cheval) : la selle sur le dos, les rênes au garrot, la bouche. */
+var MDCH_PT=null;
+function mdchPoint(aa,i,p,out){
+  var T=THREE, Z=MDCH_PT||(MDCH_PT={a:new T.Matrix4(),b:new T.Matrix4(),v:new T.Vector3(),w:new T.Vector3()});
+  mdchOs(aa[0],i,Z.a);mdchOs(aa[1],i,Z.b);
+  Z.v.copy(p).applyMatrix4(MDCH.Rinv[i]);Z.w.copy(Z.v).applyMatrix4(Z.b);Z.v.applyMatrix4(Z.a);
+  return out.copy(Z.v).lerp(Z.w,aa[2]);
+}
+
+/* ══ Les chars : faits en code ══
+   Le repère d'un char : au sol, au milieu entre son essieu et les sabots avant de ses chevaux, +z vers l'avant. La caisse
+   (plancher à 60 cm, la rambarde en demi-ellipse devant, ouverte derrière), deux roues de 96 cm à six rayons (huit pour le
+   char d'apparat) sur l'essieu, le timon qui monte au joug posé sur le garrot des chevaux (deux, ou quatre de front). */
+var MDCH_CHARS={
+  bige:{n:2,caisse:'bois',coul:1,garni:'bronze',haut:.92},
+  course:{n:2,caisse:'bois',coul:1,garni:'bronze',haut:.74,leger:true},
+  guerre:{n:2,caisse:'bronze',garni:'bronze',haut:1.02,boucliers:true},
+  quadrige:{n:4,caisse:'bois',coul:1,garni:'bronze',haut:.96},
+  apparat:{n:4,caisse:'pourpre',garni:'or',haut:1.02,or:true,rayons:8}
+};
+function mdchCharDims(K){
+  var C=MDCH, e=C.emp, zA=-(.42+.3-C.croupe+.1+e/2+e/2)/2, zH=zA+.42+.3-C.croupe+.1+e/2, l=K.n===4?3.4:1.95;
+  var xs=K.n===4?[-1.45,-.5,.5,1.45]:[-.5,.5];
+  return {E:-2*zA,zA:zA,zH:zH,zY:zH+C.garrot+.02,yY:1.5,xs:xs,l:l,L:(zH+C.tete+.1)-(zA-.46),Rr:.48,voie:1.64};
+}
+/* Fusionner des pièces (géométrie + matrice) en une seule géométrie (positions, normales, uv). */
+function mdchFusion(L){
+  var T=THREE, pos=[], nor=[], uv=[];
+  L.forEach(function(q){var g=(q.g.index?q.g.toNonIndexed():q.g.clone());g.applyMatrix4(q.m);
+    var P=g.attributes.position, N=g.attributes.normal, U=g.attributes.uv;
+    for(var i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N.getX(i),N.getY(i),N.getZ(i));if(U)uv.push(U.getX(i),U.getY(i));else uv.push(0,0)}});
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  return g;
+}
+function mdchM(x,y,z,rx,ry,rz,sx,sy,sz){var T=THREE;return new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0,'YXZ')),new T.Vector3(sx==null?1:sx,sy==null?sx==null?1:sx:sy,sz==null?sx==null?1:sx:sz))}
+/* Un tube le long d'une courbe (le timon, le joug). */
+function mdchTube(pts,r){var T=THREE;return new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2])})),24,r,8,false)}
+/* Une coque double face : le dehors et le dedans (le cocher la voit de l'intérieur). */
+function mdchCoque(r,h,th0,thL,e){
+  var T=THREE, a=new T.CylinderGeometry(r,r,h,18,1,true,th0,thL), b=new T.CylinderGeometry(r-e,r-e,h,18,1,true,th0,thL);
+  b=b.toNonIndexed();var P=b.attributes.position, N=b.attributes.normal;
+  for(var i=0;i<P.count;i+=3){var x=P.getX(i+1),y=P.getY(i+1),z=P.getZ(i+1);P.setXYZ(i+1,P.getX(i+2),P.getY(i+2),P.getZ(i+2));P.setXYZ(i+2,x,y,z)}
+  b.computeVertexNormals();return mdchFusion([{g:a,m:new T.Matrix4()},{g:b,m:new T.Matrix4()}]);
+}
+function mdchCharGeo(type){
+  var T=THREE, K=MDCH_CHARS[type], D=mdchCharDims(K), parts={}, ajout=function(mat,g,m){(parts[mat]=parts[mat]||[]).push({g:g,m:m||new T.Matrix4()})};
+  var zA=D.zA, yP=.6, H=K.haut, cais=K.caisse, gar=K.garni;
+  // Le plancher, la rambarde de devant (une demi-ellipse), les côtés bas, le bord supérieur garni de métal.
+  ajout(cais,new T.BoxGeometry(1.24,.06,.88),mdchM(0,yP,zA-.02));
+  ajout(cais,mdchCoque(.62,H,-Math.PI/2,Math.PI,.04),mdchM(0,yP+H/2,zA+.02,0,0,0,1,1,.62));
+  [-1,1].forEach(function(sg){ajout(cais,new T.BoxGeometry(.04,H*.58,.44),mdchM(sg*.6,yP+H*.29,zA-.22));
+    ajout(gar,new T.CylinderGeometry(.025,.025,H*.58+.06,8),mdchM(sg*.6,yP+H*.29,zA-.44));
+    ajout(gar,new T.BoxGeometry(.06,.04,.46),mdchM(sg*.6,yP+H*.58+.02,zA-.22))});
+  ajout(gar,new T.TorusGeometry(.62,.03,6,24,Math.PI),mdchM(0,yP+H,zA+.02,Math.PI/2,0,0,1,1,1).multiply(new T.Matrix4().makeScale(1,.62,1)));
+  ajout(gar,new T.TorusGeometry(.62,.022,6,24,Math.PI),mdchM(0,yP+.08,zA+.02,Math.PI/2,0,0,1,1,1).multiply(new T.Matrix4().makeScale(1,.62,1)));
+  // (le char de course : léger, la caisse en osier tressé ; le char de guerre : ses deux boucliers ronds ; le char
+  // d'apparat : un disque solaire d'or devant)
+  if(K.boucliers)[-1,1].forEach(function(sg){ajout('bronze',new T.CylinderGeometry(.36,.36,.05,24),mdchM(sg*.66,yP+H*.48,zA-.16,0,0,Math.PI/2));ajout('or',new T.CylinderGeometry(.08,.08,.07,12),mdchM(sg*.69,yP+H*.48,zA-.16,0,0,Math.PI/2))});
+  if(K.or){ajout('or',new T.CylinderGeometry(.22,.22,.04,24),mdchM(0,yP+H*.6,zA+.42,Math.PI/2,0,0));for(var r=0;r<12;r++){var a=r/12*Math.PI*2;ajout('or',new T.BoxGeometry(.03,.1,.02),mdchM(Math.cos(a)*.28,yP+H*.6+Math.sin(a)*.28,zA+.43,0,0,a-Math.PI/2))}}
+  // L'essieu, le timon, le joug et ses deux fourches par paire de chevaux du milieu.
+  ajout(gar,new T.CylinderGeometry(.035,.035,D.voie+.14,8),mdchM(0,D.Rr,zA,0,0,Math.PI/2));
+  ajout('bois',mdchTube([[0,.5,zA+.12],[0,.52,zA+.6],[0,.72,(zA+D.zY)/2+.2],[0,1.2,D.zY-.25],[0,D.yY-.02,D.zY+.02],[0,D.yY+.06,D.zY+.2]],.042));
+  var xj=.8;
+  ajout('bois',mdchTube([[-xj,D.yY+.12,D.zY],[-xj*.5,D.yY+.02,D.zY],[0,D.yY,D.zY],[xj*.5,D.yY+.02,D.zY],[xj,D.yY+.12,D.zY]],.04));
+  [-.5,.5].forEach(function(x){[-1,1].forEach(function(sg){ajout(gar,new T.CylinderGeometry(.018,.018,.32,6),mdchM(x+sg*.12,D.yY-.13,D.zY,0,0,sg*.38))})});
+  // Les roues : la jante et les rayons de bois, le bandage et le moyeu de métal (centrées sur le moyeu, l'essieu le long de x).
+  var nr=K.rayons||6, bois=[], met=[];
+  bois.push({g:new T.TorusGeometry(D.Rr-.05,.04,6,32),m:mdchM(0,0,0,0,Math.PI/2,0)});
+  for(var i=0;i<nr;i++){var b=i/nr*Math.PI*2;bois.push({g:new T.BoxGeometry(.03,D.Rr-.1,.04),m:mdchM(0,Math.cos(b)*(D.Rr-.05)/2,Math.sin(b)*(D.Rr-.05)/2,b,0,0)})}
+  bois.push({g:new T.CylinderGeometry(.075,.075,.26,10),m:mdchM(0,0,0,0,0,Math.PI/2)});
+  met.push({g:new T.TorusGeometry(D.Rr-.012,.022,5,32),m:mdchM(0,0,0,0,Math.PI/2,0)});
+  [-1,1].forEach(function(sg){met.push({g:new T.CylinderGeometry(.088,.088,.04,10),m:mdchM(sg*.14,0,0,0,0,Math.PI/2)})});
+  var corps=Object.keys(parts).map(function(mat){return {mat:mat,geo:mdchFusion(parts[mat]),teinte:!!(K.coul&&mat===cais)}});
+  return {K:K,D:D,corps:corps,roue:[{mat:K.leger?'bois':'bois',geo:mdchFusion(bois)},{mat:K.or?'or':gar,geo:mdchFusion(met)}]};
+}
+/* Les chars en instances : une matière = un dessin pour tous les chars de cette sorte. */
+function MdChars(S){
+  var T=THREE, M=mdVilleMats(S.env), self=this;this.ty={};
+  Object.keys(MDCH_CHARS).forEach(function(t){
+    var G=mdchCharGeo(t), cap=t==='quadrige'||t==='apparat'?10:24, e={G:G,n:0,cap:cap,corps:[],roues:[]};
+    var faire=function(geo,mat,n,teinte){var im=new T.InstancedMesh(geo,M[mat]||M.bois,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      if(teinte||MDV_TEINTE[mat]){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}
+      im.name='mdch-char-'+t+'-'+mat;S.scene.add(im);return {im:im,teinte:!!teinte,n:0}};
+    G.corps.forEach(function(c){e.corps.push(faire(c.geo,c.mat,cap,c.teinte))});
+    G.roue.forEach(function(c){e.roues.push(faire(c.geo,c.mat,cap*2,false))});
+    self.ty[t]=e;
+  });
+  this.m=new T.Matrix4();this.w=new T.Matrix4();this.r=new T.Matrix4();
+}
+MdChars.prototype.debut=function(){for(var k in this.ty){var e=this.ty[k];e.n=0;e.roues.forEach(function(w){w.n=0})}};
+/* Un char à la matrice m (dans le monde), ses roues tournées de rot, sa caisse peinte de coul. */
+MdChars.prototype.ajouter=function(t,m,rot,coul){
+  var e=this.ty[t];if(!e||e.n>=e.cap)return false;var n=e.n++, D=e.G.D, self=this;
+  e.corps.forEach(function(c){c.im.setMatrixAt(n,m);if(c.im.instanceColor)c.im.setColorAt(n,c.teinte&&coul?coul:MDVH_BLANC())});
+  [-1,1].forEach(function(sg){self.w.copy(m).multiply(self.r.makeTranslation(sg*D.voie/2,D.Rr,D.zA)).multiply(self.r.makeRotationX(rot||0));
+    e.roues.forEach(function(w){if(w.n<e.cap*2){w.im.setMatrixAt(w.n,self.w);if(w.im.instanceColor)w.im.setColorAt(w.n,MDVH_BLANC());w.n++}})});
+  return true;
+};
+MdChars.prototype.fin=function(){
+  for(var k in this.ty){var e=this.ty[k];
+    e.corps.forEach(function(c){c.im.count=e.n;c.im.visible=e.n>0;c.im.instanceMatrix.needsUpdate=true;if(c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
+    e.roues.forEach(function(w){w.im.count=w.n;w.im.visible=w.n>0;w.im.instanceMatrix.needsUpdate=true;if(w.im.instanceColor)w.im.instanceColor.needsUpdate=true})}
+};
+var MDVH_B=null;function MDVH_BLANC(){return MDVH_B||(MDVH_B=new THREE.Color(1,1,1))}
+
+/* ══ Charger : le cheval, puis le catalogue des montures (MDVH) ══
+   Une monture : cat 'cheval' (montée) ou 'char' (menée) ; L, l, h : longueur, largeur, hauteur ; emp : de l'appui arrière
+   (les postérieurs, l'essieu) à l'appui avant (les antérieurs) ; voie ; r : le rayon des roues ; siege : la racine du
+   personnage (assis sur le dos, ou debout dans la caisse) ; poignees : ses mains (les rênes) ; pieds : ses chevilles. */
+// (dans la pose assise, le bassin est 0,56 m au-dessus de la racine du personnage et 0,31 m derrière elle)
+var MDCH_ASSIS={y:.6,z:.31};
 function mdVehiculesCharger(){
   if(mdVehiculesCharger.p)return mdVehiculesCharger.p;
-  var T=THREE;
-  mdVehiculesCharger.p=mdPersosScripts().then(function(){
-    var L=new T.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);
-    return new Promise(function(ok,ko){L.load(MDV_URL+'vehicules.glb',ok,undefined,ko)});
-  }).then(function(g){
-    g.scene.updateMatrixWorld(true);var V={};
-    g.scene.children.forEach(function(n){
-      var x=n.userData||{};if(!x.cat)return;
-      var piece=function(nom){var o=null;n.children.forEach(function(c){if(c.name===nom)o=c});if(!o)return [];var ps=[];o.traverse(function(q){if(q.isMesh)ps.push({geo:q.geometry,mat:q.material,m:q.matrixWorld.clone()})});return ps};
-      var roues=(x.roues||[]).map(function(r){return {c:new T.Vector3(r[0],r[1],r[2]),av:!!r[3],g:!!r[4],p:r[5]}});
-      var geos={};roues.forEach(function(r){if(!geos[r.p])geos[r.p]=piece(n.name+'-'+r.p)});
-      V[n.name]={id:n.name,cat:x.cat,corps:piece(n.name+'-corps'),guidon:piece(n.name+'-guidon'),loin:piece(n.name+'-loin'),roues:roues,geos:geos,
-        L:x.long||4.4,l:x.larg||1.8,h:x.haut||1.45,emp:x.emp||2.6,voie:x.voie||1.55,r:x.r||.33,siege:x.siege||[-.36,.45,-.1],
-        pivot:x.pivot||null,chasse:x.chasse||.42,peint:x.peinture||null,portes:x.portes||null,poignees:x.poignees||null,penche:x.penche!=null?x.penche:.3};
+  mdVehiculesCharger.p=mdChevalCharger().then(function(C){
+    var V={};
+    Object.keys(MDVH_CAT).forEach(function(id){var c=MDVH_CAT[id];
+      if(c.char){var G=mdchCharDims(MDCH_CHARS[c.char]);
+        V[id]={id:id,cat:'char',type:c.char,robe:c.robe,L:G.L,l:G.l,h:1.9,emp:G.E,voie:G.voie,r:G.Rr,D:G,siege:[0,.63,G.zA-.1],poignees:[.17,1.24,G.zA+.34],penche:.12,ci:c.ci!=null?c.ci:1}}
+      else V[id]={id:id,cat:'cheval',robe:c.robe,ailes:!!c.ailes,L:C.L,l:.72,h:1.8,emp:C.emp,voie:.3,r:.4,
+        siege:[0,C.siege.y-MDCH_ASSIS.y,C.siege.z+MDCH_ASSIS.z],poignees:[.13,C.renes.y,C.renes.z],pieds:[C.mollet.x,C.mollet.y,C.mollet.z],penche:.1,ci:c.ci!=null?c.ci:0};
     });
     MDVH=V;return V;
   }).catch(function(e){mdVehiculesCharger.p=null;throw e});
@@ -63258,131 +63691,110 @@ function mdVehiculesCharger(){
 }
 function mdvhIds(cat){return MDVH?Object.keys(MDVH).filter(function(k){return !cat||MDVH[k].cat===cat}):[]}
 
-/* ── Le rendu : toutes les voitures et les motos (garées, de la circulation, la tienne, celles des autres) en instances.
-   Chaque matière d'un modèle = un appel de dessin pour tous ses exemplaires ; une seule géométrie par sorte de roue. ── */
-var MDA=null;
-function MdAutos(S){
-  var T=THREE, self=this;this.S=S;this.ty={};
-  mdvhIds().forEach(function(id){
-    var V=MDVH[id], cap=id==='supercar'||id==='police'?24:56, e={V:V,cap:cap,n:0,nl:0,corps:[],guidon:[],roues:{},loin:[]};
-    var faire=function(p,n,peint){
-      var m=p.mat, feu=/light/i.test(m.name||''), fa=null;m.envMap=S.env;m.envMapIntensity=1;m.needsUpdate=true;if(feu)mdvhFeux(m);
-      var im=new T.InstancedMesh(p.geo,m,n);im.count=0;im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.name='mdvh-'+id;
-      im.instanceMatrix.setUsage(T.DynamicDrawUsage);
-      if(peint){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}
-      // Les feux, exemplaire par exemplaire : allumés quand on roule, éteints une fois garé.
-      if(feu){fa=new T.InstancedBufferAttribute(new Float32Array(n),1);fa.setUsage(T.DynamicDrawUsage);p.geo.setAttribute('aFeu',fa)}
-      S.scene.add(im);return {im:im,m:p.m,n:0,feu:fa};
-    };
-    V.corps.forEach(function(p){var pe=/^peinture/.test(p.mat.name||'');e.corps.push(Object.assign(faire(p,cap,pe),{peint:pe}))});
-    // Au loin : la version allégée, ses couleurs dans les sommets ; seule la carrosserie (_peint) prend la teinte.
-    V.loin.forEach(function(p){mdvhLoinMat(p.mat);var o=faire(p,cap*2,true);o.im.castShadow=false;e.loin.push(o)});
-    V.guidon.forEach(function(p){e.guidon.push(faire(p,cap,false))});
-    Object.keys(V.geos).forEach(function(k){var nb=V.roues.filter(function(r){return r.p===k}).length;e.roues[k]=V.geos[k].map(function(p){return faire(p,cap*nb,false)})});
-    self.ty[id]=e;
+/* ══ Le rendu : tous les chevaux et les chars (attachés, de la circulation, le tien, ceux des autres) ══ */
+function MdMontures(S){
+  var T=THREE;this.S=S;
+  this.ch=new MdChevaux(S.scene,S.env,window.matchMedia&&matchMedia('(pointer:coarse)').matches?28:48,220);
+  this.ca=new MdChars(S);
+  // Les rênes des montures proches : deux traits par cheval, de la bouche aux mains (un seul dessin).
+  var n=64, g=new T.BufferGeometry(), p=new Float32Array(n*4*3);g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));
+  this.renes=new T.LineSegments(g,new T.LineBasicMaterial({color:0x2A1A10}));this.renes.frustumCulled=false;this.renes.name='mdch-renes';S.scene.add(this.renes);
+  this.rN=0;this.rCap=n;this.aa=[0,0,0];
+  this.v=new T.Vector3();this.w=new T.Vector3();this.m=new T.Matrix4();this.mm=new T.Matrix4();this.q=new T.Quaternion();this.e=new T.Euler(0,0,0,'YXZ');this.u=new T.Vector3(1,1,1);
+}
+MdMontures.prototype.debut=function(){this.ch.debut();this.ca.debut();this.rN=0};
+MdMontures.prototype.fin=function(){this.ch.fin();this.ca.fin();var g=this.renes.geometry;g.setDrawRange(0,this.rN*2);g.attributes.position.needsUpdate=true;this.renes.visible=this.rN>0};
+/* Une rêne : de a à b (dans le monde). */
+MdMontures.prototype.rene=function(a,b){if(this.rN>=this.rCap*2)return;var P=this.renes.geometry.attributes.position.array, i=this.rN*6;P[i]=a.x;P[i+1]=a.y;P[i+2]=a.z;P[i+3]=b.x;P[i+4]=b.y;P[i+5]=b.z;this.rN++};
+/* Une monture : o = {id, x, y, z, ry, tg, rl, v (sa vitesse), an (l'état de ses allures : un par cheval), rot (les roues),
+   c (la couleur), pres, mains (les mains du cavalier, pour les rênes)}. Rend la matrice du cheval monté ou du char. */
+MdMontures.prototype.ajouter=function(o,dt){
+  var V=MDVH[o.id];if(!V)return null;var self=this, T=THREE;
+  if(!o.an)o.an=V.cat==='char'?V.D.xs.map(function(){return mdchEtat()}):[mdchEtat()];
+  this.e.set(o.tg||0,o.ry,o.rl||0,'YXZ');this.q.setFromEuler(this.e);this.m.compose(this.v.set(o.x,o.y,o.z),this.q,this.u);
+  if(V.cat==='cheval'){
+    mdchAvancer(o.an[0],o.v||0,dt,this.aa);o.aa=o.aa||[0,0,0];o.aa[0]=this.aa[0];o.aa[1]=this.aa[1];o.aa[2]=this.aa[2];
+    this.ch.ajouter(o.x,o.y,o.z,o.ry,o.tg,o.rl,this.aa,V.robe,o.pres,o.c,V.ailes,false);
+    if(o.mains&&o.pres)this.renesDe(this.m,this.aa,o.mains);
+    return this.m;
+  }
+  // Un char : la caisse et ses roues, puis chaque cheval à sa place sous le joug (un rien décalés dans leur foulée).
+  var mc=this.mm.copy(this.m), D=V.D, K=MDCH_CHARS[V.type];
+  this.ca.ajouter(V.type,mc,o.rot||0,o.c);
+  D.xs.forEach(function(x,i){var st=o.an[i];if(st.dec==null){st.dec=i*.13+.05*Math.random();st.ph=(st.ph+st.dec)%1}
+    mdchAvancer(st,o.v||0,dt,self.aa);
+    self.w.set(x,0,D.zH).applyMatrix4(mc);
+    self.ch.ajouter(self.w.x,self.w.y,self.w.z,o.ry,o.tg,o.rl,self.aa,V.robe,o.pres,K.or?mdvhCouleur(0):null,false,!!K.or);
+    if(o.mains&&o.pres&&Math.abs(x)<1){self.m.compose(self.w,self.q,self.u);self.renesDe(self.m,self.aa,o.mains,true)}
   });
-}
-MdAutos.prototype.debut=function(){for(var k in this.ty){var e=this.ty[k];e.n=0;e.nl=0;for(var r in e.roues)e.roues[r].forEach(function(w){w.n=0})}};
-/* Un véhicule : sa place, son cap, son tangage et son roulis (la moto penchée), sa couleur, l'angle des roues, le braquage,
-   la version lointaine ou non, les feux (allumés en roulant). */
-MdAutos.prototype.ajouter=function(id,x,y,z,ry,tg,rl,coul,rot,braq,loin,feux){
-  var e=this.ty[id];if(!e)return false;var T=THREE, V=e.V;
-  if(!MDA)MDA={m:new T.Matrix4(),mm:new T.Matrix4(),w:new T.Matrix4(),t:new T.Matrix4(),r:new T.Matrix4(),f:new T.Matrix4().makeRotationY(Math.PI),q:new T.Quaternion(),eu:new T.Euler(0,0,0,'YXZ'),v:new T.Vector3(),un:new T.Vector3(1,1,1),ax:new T.Vector3()};
-  var M=MDA;
-  M.eu.set(tg||0,ry,rl||0,'YXZ');M.q.setFromEuler(M.eu);M.m.compose(M.v.set(x,y,z),M.q,M.un);
-  if(loin&&e.loin.length){if(e.nl>=e.cap*2)return false;e.loin.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(e.nl,M.mm);c.im.setColorAt(e.nl,coul||MDVH_BLANC())});e.nl++;return true}
-  if(e.n>=e.cap)return false;
-  var n=e.n;
-  e.corps.forEach(function(c){M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(n,M.mm);if(c.peint)c.im.setColorAt(n,coul||MDVH_BLANC());if(c.feu)c.feu.array[n]=feux?1:0});
-  // Le guidon (et la fourche) d'une moto tourne autour de la colonne de direction, inclinée de la chasse.
-  var piv=V.pivot, ax=null;
-  if(piv&&braq){ax=M.ax.set(0,Math.cos(V.chasse),-Math.sin(V.chasse));M.r.makeRotationAxis(ax,braq);M.t.makeTranslation(piv[0],piv[1],piv[2]).multiply(M.r).multiply(M.w.makeTranslation(-piv[0],-piv[1],-piv[2]))}
-  e.guidon.forEach(function(c){if(ax)M.mm.multiplyMatrices(M.m,M.t).multiply(c.m);else M.mm.multiplyMatrices(M.m,c.m);c.im.setMatrixAt(n,M.mm)});
-  // Les roues : la place du moyeu, le braquage (roues avant), la rotation autour de l'essieu ; celles de droite retournées.
-  V.roues.forEach(function(w){
-    var L=e.roues[w.p];if(!L)return;
-    if(ax&&w.av)M.w.multiplyMatrices(M.m,M.t);else M.w.copy(M.m);
-    M.w.multiply(M.mm.makeTranslation(w.c.x,w.c.y,w.c.z));
-    // (une moto d'un seul bloc, sans colonne de direction à part, garde sa roue dans l'axe de sa fourche)
-    if(w.av&&braq&&!ax&&V.cat!=='moto')M.w.multiply(M.mm.makeRotationY(braq));
-    M.w.multiply(M.mm.makeRotationX(rot||0));
-    if(!w.g&&V.cat!=='moto')M.w.multiply(M.f);
-    L.forEach(function(q){M.mm.multiplyMatrices(M.w,q.m);q.im.setMatrixAt(q.n++,M.mm)});
-  });
-  e.n++;return true;
+  this.m.copy(mc);return mc;
 };
-MdAutos.prototype.fin=function(){
-  for(var k in this.ty){var e=this.ty[k];
-    e.corps.concat(e.guidon).forEach(function(c){c.im.count=e.n;c.im.visible=e.n>0;c.im.instanceMatrix.needsUpdate=true;if(c.peint&&c.im.instanceColor)c.im.instanceColor.needsUpdate=true;if(c.feu)c.feu.needsUpdate=true});
-    e.loin.forEach(function(c){c.im.count=e.nl;c.im.visible=e.nl>0;c.im.instanceMatrix.needsUpdate=true;if(c.im.instanceColor)c.im.instanceColor.needsUpdate=true});
-    for(var r in e.roues)e.roues[r].forEach(function(w){w.im.count=w.n;w.im.visible=w.n>0;w.im.instanceMatrix.needsUpdate=true})}
+/* Les rênes d'un cheval : de chaque côté de sa bouche aux mains (une seule main pour un cheval de char). */
+var MDCH_RV=null;
+MdMontures.prototype.renesDe=function(m,aa,mains,un){
+  var T=THREE, Z=MDCH_RV||(MDCH_RV={a:new T.Vector3(),b:new T.Vector3(),c:new T.Vector3()}), C=MDCH;
+  mdchPoint(aa,C.iH,C.bouche,Z.a);
+  [-1,1].forEach(function(sg){Z.b.copy(Z.a);Z.b.x+=sg*.07;Z.b.applyMatrix4(m);var h=sg<0?mains.g:mains.d;if(!h)return;this.rene(Z.b,h)},this);
 };
-var MDVH_B=null;function MDVH_BLANC(){return MDVH_B||(MDVH_B=new THREE.Color(1,1,1))}
-/* Les phares et les feux (les matières « …lights » des modèles) s'allument la nuit : leur texture devient leur lueur —
-   seulement sur les véhicules qui roulent (aFeu, exemplaire par exemplaire) : une voiture garée a les feux éteints. */
-function mdvhFeux(m){
-  if(m.userData.mdvhFeux||!m.map)return;m.userData.mdvhFeux=true;
-  m.emissive=new THREE.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=1.6;
-  m.onBeforeCompile=function(sh){sh.uniforms.uNuit=MDV_U.uNuit;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aFeu;\nvarying float vFeu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFeu=aFeu;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNuit;\nvarying float vFeu;')
-    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=uNuit*vFeu;')};
-  m.customProgramCacheKey=function(){return 'mdvh-feux'};
-}
-/* La matière lointaine (partagée par tous les modèles) : la teinte de l'exemplaire ne colore que la carrosserie. */
-function mdvhLoinMat(m){
-  if(m.userData.mdvh)return;m.userData.mdvh=true;m.vertexColors=true;
-  m.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float _peint;')
-    .replace('vColor.xyz *= instanceColor.xyz;','vColor.xyz *= mix(vec3(1.0),instanceColor.xyz,_peint);')};
-  m.customProgramCacheKey=function(){return 'mdvh-loin'};
-}
 
-/* ── Les véhicules garés : posés par la rue (mdBordRue) quand les modèles sont là ; chacun a son obstacle. ── */
+/* ── Les montures attachées : posées par la rue (mdBordRue) le long des trottoirs, chacune à sa borne ; un obstacle. ── */
 function mdvhGarer(S,x,y,z,ry,rnd,cat){
   if(!MDVH)return false;
-  var ids=mdvhIds(cat||(rnd()<.14?'moto':'auto')).filter(function(k){return k!=='police'&&k!=='supercar'||rnd()<.25});if(!ids.length)return false;
-  var id=ids[Math.floor(rnd()*ids.length)], V=MDVH[id], col=mdvhObstacle(V,x,z,ry);
-  var ci=Math.floor(rnd()*MDR_PEINTURES.length);
-  S.garees=S.garees||[];S.garees.push({id:id,x:x,y:y,z:z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:col,rl:mdvhBequille(V)});
-  S.cols.push(col);return true;
+  var veut=cat||(rnd()<.24?'char':'cheval');
+  var ids=mdvhIds(veut).filter(function(k){return k!=='pegase'&&k!=='apparat'&&k!=='quadrige'||rnd()<.1});if(!ids.length)return false;
+  var id=ids[Math.floor(rnd()*ids.length)], V=MDVH[id];
+  // (un char a besoin de deux places : pas si un voisin attaché est trop près)
+  if(V.cat==='char'&&(S.garees||[]).some(function(g){return Math.hypot(g.x-x,g.z-z)<V.L*.5+2.6})){id=mdvhIds('cheval').filter(function(k){return k!=='pegase'})[0];V=MDVH[id]}
+  var col=mdvhObstacle(V,x,z,ry), ci=Math.floor(rnd()*MDCH_TAPIS.length);
+  S.garees=S.garees||[];S.garees.push({id:id,x:x,y:y,z:z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:col,rl:0});
+  S.cols.push(col);
+  // La borne d'attache, sur le trottoir à la droite de la monture, à hauteur de la tête ; son anneau de bronze.
+  if(S.inst){var I=S.inst, m4=new THREE.Matrix4(), hx=Math.sin(ry), hz=Math.cos(ry), bx=x-hz*1.32+hx*(V.cat==='char'?V.D.zH+.9:.9), bz=z+hx*1.32+hz*(V.cat==='char'?V.D.zH+.9:.9), by=y+MD_TROT_H, gb=I.groupe(bx,bz,1,90);
+    I.poser(gb,mdvT(I,'cyl8','marbre'),mdvMatM(bx,by+.42,bz,0,.26,.84,.26,m4),mdvC(0xD8D0C0));I.poser(gb,mdvT(I,'sph','marbre'),mdvMatM(bx,by+.86,bz,0,.28,.16,.28,m4),mdvC(0xD8D0C0));
+    I.poser(gb,mdvT(I,'anneau','bronze'),mdvMatM(bx+hz*.14,by+.66,bz-hx*.14,Math.atan2(hx,hz),.2,.2,.2,m4));
+    S.cols.push({x:bx,z:bz,r:.2,h:1})}
+  return true;
 }
-
 function mdvhObstacle(V,x,z,ry){
-  if(V.cat==='moto')return {x:x,z:z,r:V.L*.42,h:V.h,auto:true};
-  var hx=V.l*.5+.05, hz=V.L*.5+.05;return {x:x,z:z,r:Math.hypot(hx,hz),h:V.h,auto:true,bx:true,hx:hx,hz:hz,c:Math.cos(ry),s:Math.sin(ry)};
+  var hx=V.l*.5+.05, hz=V.L*.5+.05, c=Math.cos(ry), s=Math.sin(ry);
+  // (le centre d'un cheval est entre ses sabots ; sa tête dépasse devant)
+  var dz=V.cat==='cheval'?.3:(V.D.zH+MDCH.tete+(V.D.zA-.46))/2, cx=x+Math.sin(ry)*dz, cz=z+Math.cos(ry)*dz;
+  return {x:cx,z:cz,r:Math.hypot(hx,hz),h:V.h,auto:true,bx:true,hx:hx,hz:hz,c:c,s:s};
 }
-// La teinte d'un exemplaire : seulement s'il a une carrosserie à peindre (la citadine, le taxi et la police gardent la leur —
-// sinon sa version lointaine, elle, se teintait : la citadine changeait de couleur à 38 m).
-function mdvhTeinte(id,ci){var V=MDVH&&MDVH[id];return !V||!V.peint?null:mdvhCouleur(ci)}
-// Une moto garée penche sur sa béquille latérale, à gauche (le flanc gauche, +x, descend) ; une voiture reste droite.
-function mdvhBequille(V){return V&&V.cat==='moto'?-.13:0}
-// La demi-largeur de la caisse (sans les rétroviseurs) : ce qui doit passer à côté d'un autre véhicule.
-function mdvhDemiL(V){return !V?.9:V.cat==='moto'?.32:Math.min(V.l*.5,V.voie*.5+.2)}
-/* ── Chaque image : garés (à moins de 170 m), la circulation, le tien, ceux des autres. ── */
+// La couleur d'un exemplaire : le tapis de selle d'un cheval, la caisse peinte d'un char (le char de guerre et le char
+// d'apparat gardent leur métal).
+function mdvhTeinte(id,ci){var V=MDVH&&MDVH[id];if(!V)return null;if(V.cat==='char'&&!MDCH_CHARS[V.type].coul)return null;return mdvhCouleur(ci)}
+function mdvhBequille(){return 0}
+// La demi-largeur de la monture : ce qui doit passer à côté d'une autre.
+function mdvhDemiL(V){return !V?.9:V.cat==='cheval'?.38:V.l*.5}
+/* ── Chaque image : les attachées (à moins de 170 m), la circulation, la tienne, celles des autres. ── */
 function mdvhFrame(S,dt){
-  var A=S.autos;if(!A)return;
-  var cp=S.cam.position;A.debut();
-  var loin=function(x,z){var dx=x-cp.x, dz=z-cp.z;return dx*dx+dz*dz>MDVH_PRES*MDVH_PRES};
-  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;A.ajouter(g.id,g.x,g.y,g.z,g.ry,0,g.rl||0,g.c,0,0,loin(g.x,g.z))});
-  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;A.ajouter(c.vh,c.x,c.y,c.z,c.ry,0,c.rl||0,c.c,c.rot,c.braq||0,loin(c.x,c.z),1)});
-  var V=S.vh&&S.vh.moi;if(V)A.ajouter(V.id,V.x,V.y,V.z,V.ry,V.tg,V.rl,V.c,V.rot,V.dir,false,1);
-  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(o.vh&&o.obj.visible)A.ajouter(o.vh.id,o.x,o.vh.y,o.z,o.r,0,o.vh.rl,o.vh.c,o.vh.rot,0,loin(o.x,o.z),1)});
+  var A=S.montures;if(!A)return;
+  var cp=S.cam.position, pres=function(x,z){var dx=x-cp.x, dz=z-cp.z;return dx*dx+dz*dz<MDVH_PRES*MDVH_PRES};
+  A.debut();
+  (S.garees||[]).forEach(function(g){if(Math.abs(g.x-cp.x)>170||Math.abs(g.z-cp.z)>170)return;g.v=0;g.pres=pres(g.x,g.z);g.mains=null;A.ajouter(g,dt)});
+  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c){if(c.loin)return;var o=c.mt||(c.mt={});o.id=c.vh;o.x=c.x;o.y=c.y;o.z=c.z;o.ry=c.ry;o.tg=0;o.rl=c.rl||0;o.v=c.vit;o.rot=c.rot;o.c=c.c;o.pres=pres(c.x,c.z);o.mains=c.mains||null;
+    c.mat=A.ajouter(o,dt);c.mat=c.mat&&(c.matC||(c.matC=new THREE.Matrix4())).copy(c.mat);c.aa=o.aa});
+  var V=S.vh&&S.vh.moi;if(V){V.pres=true;V.mains=S.moi.userData.guidon&&S.moi.userData.guidon.g?S.moi.userData.guidon:null;var mm=A.ajouter(V,dt);if(mm)(V.mat||(V.mat=new THREE.Matrix4())).copy(mm)}
+  if(S.autres)Object.keys(S.autres).forEach(function(k){var o=S.autres[k];if(!o.vh||!o.obj.visible)return;var q=o.vh;q.x=o.x;q.z=o.z;q.ry=o.r;q.pres=pres(o.x,o.z);q.mains=o.obj.userData.guidon||null;var m2=A.ajouter(q,dt);if(m2)(q.mat||(q.mat=new THREE.Matrix4())).copy(m2)});
+  if(S.statues)mdcavFrame(S);
   A.fin();
 }
 
 /* ── Monter, descendre ── */
 function mdvhProche(S){
-  var P=S.p, best=null, dm=3.6;
-  (S.garees||[]).forEach(function(g){var V=MDVH[g.id], d=Math.hypot(g.x-P.x,g.z-P.z)-V.l*.3;if(d<dm&&Math.abs(g.y-P.y)<1.6){dm=d;best=g}});
+  var P=S.p, best=null, dm=3.2;
+  (S.garees||[]).forEach(function(g){var V=MDVH[g.id];if(!V)return;var hx=Math.sin(g.ry), hz=Math.cos(g.ry), cz=V.cat==='char'?V.D.zA:0, x=g.x+hx*cz, z=g.z+hz*cz, d=Math.hypot(x-P.x,z-P.z)-(V.cat==='char'?.7:.5);
+    if(d<dm&&Math.abs(g.y-P.y)<1.6){dm=d;best=g}});
   return best;
 }
 function mdvhMonter(S,g){
   if(!g||!MDVH||!MDVH[g.id])return;
   var V=MDVH[g.id];
-  // La voiture garée quitte le trottoir (son obstacle aussi) ; elle devient la tienne.
+  // La monture attachée quitte sa borne (son obstacle aussi) ; elle devient la tienne.
   if(g.col){g.col.r=0;g.col.hx=0;g.col.hz=0;g.col.off=true}
   S.garees=(S.garees||[]).filter(function(x){return x!==g});
-  S.vh.moi={id:g.id,x:g.x,y:g.y,z:g.z,ry:g.ry,v:0,dir:0,rot:0,tg:0,rl:g.rl||0,ci:g.ci||0,c:g.c,glisse:0,choc:0,t0:S.t};
+  S.vh.moi={id:g.id,x:g.x,y:g.y,z:g.z,ry:g.ry,v:0,dir:0,rot:0,tg:0,rl:0,ci:g.ci||0,c:g.c,glisse:0,choc:0,t0:S.t,an:g.an||null};
   S.geste=null;S.p.v=0;S.camYaw=g.ry+Math.PI;S.camLache=0;S.p.nage=false;S.p.mouille=false;
   mdInvite(S,null);S.proche=null;S.vhProche=null;
   mdvhHud(S,true);
@@ -63390,19 +63802,19 @@ function mdvhMonter(S,g){
 }
 function mdvhSortir(S,force){
   var V=S.vh&&S.vh.moi;if(!V)return;
-  if(!force&&Math.abs(V.v)>3){mdvhInfo(S,'Ralentis pour descendre');return}
-  var M=MDVH[V.id], hx=Math.sin(V.ry), hz=Math.cos(V.ry), lx=hz, lz=-hx;
-  // On descend du côté du conducteur (à gauche), sinon de l'autre côté, sinon derrière.
-  var essais=[[M.l*.5+.7,0],[-(M.l*.5+.7),0],[0,-(M.L*.5+1)],[0,M.L*.5+1]], P=S.p, pose=null;
+  if(!force&&Math.abs(V.v)>2.2){mdvhInfo(S,'Ralentis pour descendre');return}
+  var M=MDVH[V.id], hx=Math.sin(V.ry), hz=Math.cos(V.ry), lx=hz, lz=-hx, zc=M.cat==='char'?M.D.zA-.3:0;
+  // On descend à gauche, sinon à droite, sinon derrière (d'un char, par l'arrière de la caisse).
+  var essais=M.cat==='char'?[[0,zc-.9],[M.l*.5+.7,zc],[-(M.l*.5+.7),zc]]:[[M.l*.5+.75,0],[-(M.l*.5+.75),0],[0,-(M.L*.5+.9)],[0,M.L*.5+.9]], P=S.p, pose=null;
   for(var i=0;i<essais.length&&!pose;i++){var x=V.x+lx*essais[i][0]+hx*essais[i][1], z=V.z+lz*essais[i][0]+hz*essais[i][1], s=mdSolMarche(S.W,x,z);
     if(!s.ok||Math.abs(s.y-V.y)>.8)continue;var ob=mdObstacles(S,x,z), libre=true;for(var k=0;k<ob.length;k++)if(!ob[k].off&&s.y<mdHautObs(S,ob[k])-.2&&mdDedans(ob[k],x,z,1.05))libre=false;if(libre)pose={x:x,z:z,y:s.y}}
   if(!pose&&force)pose={x:V.x,z:V.z,y:V.y};
   if(!pose){mdvhInfo(S,'Pas la place de descendre ici');return}
-  // Le véhicule reste où tu l'as laissé : il redevient un véhicule garé, avec son obstacle.
+  // La monture reste où tu l'as laissée (au repos), avec son obstacle.
   var col=mdvhObstacle(M,V.x,V.z,V.ry);
   S.cols.push(col);mdGrilleAjouter(S,col);
-  // (laissé par toi, peut-être en travers de la chaussée : la circulation s'arrête derrière, puis le double)
-  S.garees.push({id:V.id,x:V.x,y:V.y,z:V.z,ry:V.ry,ci:V.ci,c:V.c,col:col,rl:mdvhBequille(M),laisse:true});
+  // (laissée par toi, peut-être en travers de la chaussée : la circulation s'arrête derrière, puis la double)
+  S.garees.push({id:V.id,x:V.x,y:V.y,z:V.z,ry:V.ry,ci:V.ci,c:V.c,col:col,rl:0,laisse:true,an:V.an||null});
   S.vh.moi=null;S.moi.userData.guidon=null;P.x=pose.x;P.z=pose.z;P.y=pose.y;P.vy=0;P.sol=true;P.v=0;P.ry=V.ry;
   S.moi.rotation.set(0,P.ry,0);S.camDist=Math.min(S.camDist,9);
   mdvhHud(S,false);
@@ -63411,126 +63823,134 @@ function mdvhSortir(S,force){
 function mdGrilleAjouter(S,o){var G=S.grille;if(!G)return;var i0=Math.floor((o.x-o.r)/12),i1=Math.floor((o.x+o.r)/12),j0=Math.floor((o.z-o.r)/12),j1=Math.floor((o.z+o.r)/12);
   for(var i=i0;i<=i1;i++)for(var j=j0;j<=j1;j++)(G[i+','+j]=G[i+','+j]||[]).push(o)}
 
-/* ── Conduire ── */
+/* ── Mener : le cheval presse et retient son allure (pas, trot, galop, ventre à terre), il tourne court et peut pivoter à
+   l'arrêt ; un char tourne large autour de son essieu. On ne traverse ni un édifice, ni un arbre, ni une autre monture ; on
+   ne va ni dans l'eau ni sur un ponton (un cheval passe les passerelles, pas un char). ── */
 var MDVH_T=null;
 function mdConduire(S,dt){
-  var V=S.vh.moi, M=MDVH[V.id], C=mdvhC(V.id), K=S.cle, j=S.joy, W=S.W, moto=M.cat==='moto';
+  var V=S.vh.moi, M=MDVH[V.id], C=mdvhC(V.id), K=S.cle, j=S.joy, W=S.W, ch=M.cat==='cheval';
   var gaz=K.av?1:0, frein=K.ar?1:0, vol=(K.g?1:0)-(K.d?1:0);
   if(j){gaz=Math.max(0,-j.y*1.25);frein=Math.max(0,j.y*1.25);vol=-j.x;gaz=Math.min(1,gaz);frein=Math.min(1,frein)}
-  var main=!!K.saut, v=V.v, vmax=C.vmax*(K.run?1.12:1);
-  // Le moteur, les freins, la marche arrière, le roulement et l'air.
-  if(gaz>0){if(v<-.4)v=Math.min(0,v+C.frein*gaz*dt);else v+=C.acc*gaz*Math.max(.1,1-Math.pow(Math.max(0,v)/vmax,2))*dt}
-  if(frein>0){if(v>.4)v=Math.max(0,v-C.frein*frein*dt);else v=Math.max(-C.vrev,v-C.acc*.55*frein*dt)}
-  if(!gaz&&!frein){var dec=.45+.0045*v*v;v=v>0?Math.max(0,v-dec*dt):Math.min(0,v+dec*dt)}
-  if(main)v=v>0?Math.max(0,v-C.frein*.75*dt):Math.min(0,v+C.frein*.75*dt);
-  v=Math.max(-C.vrev,Math.min(vmax,v));
-  // Le volant : moins de braquage à haute vitesse, il revient seul au centre.
-  var dmax=C.dmax/(1+Math.abs(v)/11), cible=vol*dmax, vr=(vol?2.6:3.4)*dt;V.dir+=Math.max(-vr,Math.min(vr,cible-V.dir));
-  // Le virage : la bicyclette (autour de l'essieu arrière) ; l'adhérence le borne ; au frein à main, l'arrière décroche.
-  var w=v*Math.tan(V.dir)/M.emp, lim=C.adh*9.81*(main?.6:1), alat=Math.abs(v*w);
+  var stop=!!K.saut, v=V.v, vmax=C.vmax*(K.run?1:.72);
+  // (sans Maj, il trotte ou galope sans forcer ; avec Maj, il lâche tout)
+  if(gaz>0){if(v<-.3)v=Math.min(0,v+C.frein*gaz*dt);else v+=C.acc*gaz*Math.max(.12,1-Math.pow(Math.max(0,v)/vmax,2))*dt}
+  if(frein>0){if(v>.3)v=Math.max(0,v-C.frein*frein*dt);else v=Math.max(-C.vrev,v-C.acc*.5*frein*dt)}
+  if(!gaz&&!frein){var dec=.9+.02*v*v;v=v>0?Math.max(0,v-dec*dt):Math.min(0,v+dec*dt)}
+  if(v>vmax&&gaz)v=Math.max(vmax,v-C.frein*.4*dt);
+  if(stop)v=v>0?Math.max(0,v-C.frein*1.2*dt):Math.min(0,v+C.frein*1.2*dt);
+  v=Math.max(-C.vrev,Math.min(C.vmax,v));
+  var dmax=C.dmax/(1+Math.abs(v)/(ch?7:9)), cible=vol*dmax, vr=(vol?2.4:3.2)*dt;V.dir+=Math.max(-vr,Math.min(vr,cible-V.dir));
+  // Le virage : la bicyclette (autour de l'appui arrière) ; à l'arrêt, un cheval pivote sur ses hanches.
+  var w=v*Math.tan(V.dir)/M.emp, lim=C.adh*9.81, alat=Math.abs(v*w);
   if(alat>lim)w*=lim/alat;
-  V.glisse+=((main&&Math.abs(v)>5?Math.sign(w)*.32:0)-V.glisse)*Math.min(1,dt*3);
-  var ry2=V.ry+w*dt*(1+Math.abs(V.glisse)*.9);
-  // Avancer, puis vérifier : le sol sous les roues (ni eau, ni ponton, ni marche trop haute), les obstacles.
-  var hx=Math.sin(ry2), hz=Math.cos(ry2), dirx=Math.sin(ry2-V.glisse), dirz=Math.cos(ry2-V.glisse);
-  var nx=V.x+dirx*v*dt, nz=V.z+dirz*v*dt, sol=mdvhSol(S,M,nx,nz,ry2,V.y);
-  if(!sol){var s0=mdvhSol(S,M,V.x,V.z,ry2,V.y);if(s0)V.ry=ry2;if(!(V.choc>0))v=-v*.15;else v*=.5;V.choc=.35}
-  else{V.x=nx;V.z=nz;V.ry=ry2;V.y+=(sol.y-V.y)*Math.min(1,dt*14);V.tg+=(sol.tg-V.tg)*Math.min(1,dt*8);if(!moto)V.rl+=(sol.rl-V.rl)*Math.min(1,dt*8)}
-  // Les chocs : trois cercles le long de la caisse (une moto : deux) contre les immeubles, arbres, lampadaires, voitures.
-  var Rr=moto?.45:M.l*.5, n=moto?[-.3,.3]:[-.33,0,.33], choc=false, px=0, pz=0;
+  if(ch&&Math.abs(v)<.6&&vol)w=vol*1.35*(1-Math.abs(v)/.6)+w*Math.abs(v)/.6;
+  var ry2=V.ry+w*dt;
+  var hx=Math.sin(ry2), hz=Math.cos(ry2);
+  var nx=V.x+hx*v*dt, nz=V.z+hz*v*dt, sol=mdvhSol(S,M,nx,nz,ry2,V.y);
+  if(!sol){var s0=mdvhSol(S,M,V.x,V.z,ry2,V.y);if(s0)V.ry=ry2;if(!(V.choc>0))v=-v*.1;else v*=.5;V.choc=.35}
+  else{V.x=nx;V.z=nz;V.ry=ry2;V.y+=(sol.y-V.y)*Math.min(1,dt*12);V.tg+=(sol.tg-V.tg)*Math.min(1,dt*8);if(!ch)V.rl+=(sol.rl-V.rl)*Math.min(1,dt*8)}
+  // Les chocs : des cercles le long du corps (un cheval : deux ; un char : trois) contre édifices, arbres, braseros, montures.
+  var Rr=ch?.42:M.l*.5, n=ch?[-.28,.28]:[-.3,0,.3], choc=false, px=0, pz=0, dz=ch?.3:0;
   for(var it=0;it<2;it++)n.forEach(function(f){
-    var cx=V.x+hx*f*M.L, cz=V.z+hz*f*M.L, Q={x:cx,z:cz}, ob=mdObstacles(S,cx,cz);
+    var cx=V.x+hx*(f*M.L+dz), cz=V.z+hz*(f*M.L+dz), Q={x:cx,z:cz}, ob=mdObstacles(S,cx,cz);
     for(var i=0;i<ob.length;i++){var o=ob[i];if(o.off||(o.h!=null&&V.y>mdHautObs(S,o)-.1))continue;if(mdRepousse(o,Q,Rr))choc=true}
-    if(S.trafic&&S.trafic.v)S.trafic.v.forEach(function(c){var ex=Q.x-c.x, ez=Q.z-c.z, d=Math.hypot(ex,ez), rr=Rr+.95;if(d<rr&&d>1e-3&&Math.abs(c.y-V.y)<2){Q.x=c.x+ex/d*rr;Q.z=c.z+ez/d*rr;choc=true}});
+    if(S.trafic&&S.trafic.v)S.trafic.v.forEach(function(c){var ex=Q.x-c.x, ez=Q.z-c.z, d=Math.hypot(ex,ez), rr=Rr+.9;if(d<rr&&d>1e-3&&Math.abs(c.y-V.y)<2){Q.x=c.x+ex/d*rr;Q.z=c.z+ez/d*rr;choc=true}});
     V.x+=Q.x-cx;V.z+=Q.z-cz;px+=Q.x-cx;pz+=Q.z-cz;
   });
-  if(choc){var pl=Math.hypot(px,pz)||1, face=(px*dirx+pz*dirz)/pl*(v<0?-1:1);if(face<-.55&&!(V.choc>0)){v=-v*.2;V.choc=.35}else v*=.9}
+  if(choc){var pl=Math.hypot(px,pz)||1, face=(px*hx+pz*hz)/pl*(v<0?-1:1);if(face<-.55&&!(V.choc>0)){v=-v*.15;V.choc=.35}else v*=.9}
   V.choc=Math.max(0,(V.choc||0)-dt);
   V.v=v;
-  // Les roues tournent (rayon r), la moto se penche dans le virage (l'accélération latérale), le cadre suit.
+  // Les roues d'un char tournent ; un cheval se penche un peu dans le virage.
   V.rot=(V.rot+v*dt/M.r)%(Math.PI*2);
-  if(moto){var pen=Math.atan(v*w/9.81);pen=Math.max(-.62,Math.min(.62,pen));V.rl+=(-pen-V.rl)*Math.min(1,dt*5);if(Math.abs(v)<1)V.rl+=(.0-V.rl)*Math.min(1,dt*3)}
-  // Le conducteur : assis à sa place, il suit le véhicule.
+  if(ch){var pen=Math.max(-.16,Math.min(.16,Math.atan(v*w/9.81)*.5));V.rl+=(-pen-V.rl)*Math.min(1,dt*4)}
+  // Le cavalier ou le cocher : à sa place, il suit sa monture (sur le dos qui monte et descend).
   var P=S.p, st=MDVH_T||(MDVH_T={m:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),v:new THREE.Vector3(),u:new THREE.Vector3(1,1,1)});
   st.e.set(V.tg,V.ry,V.rl,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(V.x,V.y,V.z),st.q,st.u);
-  st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);P.x=st.v.x;P.y=st.v.y;P.z=st.v.z;P.ry=V.ry;P.v=0;P.sol=true;P.vy=0;
-  S.moi.quaternion.copy(st.q);mdvhPoignees(S.moi,M,st.m,V.dir);
-  // La caméra : derrière le véhicule (elle s'y remet seule quand tu ne regardes plus autour), plus loin à pleine vitesse.
+  mdvhSiege(M,st.m,V.aa,st.v);P.x=st.v.x;P.y=st.v.y;P.z=st.v.z;P.ry=V.ry;P.v=0;P.sol=true;P.vy=0;
+  S.moi.quaternion.copy(st.q);mdvhPoignees(S.moi,M,st.m,V.dir,V.aa);
+  // La caméra : derrière la monture (elle s'y remet seule quand tu ne regardes plus autour), plus loin au galop.
   S.camLache=(S.camLache||0)+dt;
-  if(S.camLache>1.2){var cy=V.ry+Math.PI+(v<-1?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(1.6+Math.abs(v)*.06))}
-  var fov=55+Math.min(9,Math.abs(v)*.16);if(Math.abs(S.cam.fov-fov)>.05){S.cam.fov+=(fov-S.cam.fov)*Math.min(1,dt*2);S.cam.updateProjectionMatrix()}
-  mdCamSuivre(S,dt,V.x,V.y+M.h*.72,V.z,C.cam+Math.min(2.4,Math.abs(v)*.05),.2);
+  if(S.camLache>1.2){var cy=V.ry+Math.PI+(v<-.6?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(1.6+Math.abs(v)*.08))}
+  var fov=55+Math.min(8,Math.abs(v)*.32);if(Math.abs(S.cam.fov-fov)>.05){S.cam.fov+=(fov-S.cam.fov)*Math.min(1,dt*2);S.cam.updateProjectionMatrix()}
+  mdCamSuivre(S,dt,V.x,V.y+(ch?1.85:1.7),V.z,C.cam+Math.min(2,Math.abs(v)*.1),.2);
   mdvhHudMaj(S,v);
   // Où es-tu ?
-  var il=mdIleDe(W,V.x,V.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
+  var il=mdIleDe(W,V.x,V.z), z0=il?(il.hub?'Cnossos':il.nom):'En mer';
   if(mdSurPont(W,V.x,V.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
-/* Le sol sous les quatre roues (deux pour une moto) : null s'il manque (eau, bord du pont, ponton) ou s'il monte trop
-   d'un coup (un mur, un escalier) ; sinon la hauteur, le tangage et le roulis. Une bordure de trottoir (15 cm) passe. */
+/* La place du cavalier (la racine de son personnage) : sur le dos du cheval à sa pose du moment (il monte et descend avec
+   lui), ou debout dans la caisse du char. */
+var MDVH_SV=null;
+function mdvhSiege(M,m,aa,out){
+  var T=THREE;
+  if(M.cat==='cheval'&&aa&&MDCH){var Z=MDVH_SV||(MDVH_SV={p:new T.Vector3()});mdchPoint(aa,MDCH.iS,MDCH.siege,Z.p);out.set(M.siege[0],Z.p.y-MDCH_ASSIS.y,Z.p.z+MDCH_ASSIS.z).applyMatrix4(m);return out}
+  return out.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(m);
+}
+/* Le sol sous les appuis (les sabots d'un cheval ; les roues et les chevaux d'un char) : null s'il manque (l'eau, le bord
+   du pont, un ponton) ou s'il monte trop d'un coup (un mur, un escalier) ; sinon la hauteur, le tangage et le roulis. */
 function mdvhSol(S,M,x,z,ry,y0){
-  var W=S.W, hx=Math.sin(ry), hz=Math.cos(ry), lx=hz, lz=-hx, e=M.emp*.5, v=M.cat==='moto'?0:M.voie*.5, ys=[], moto=M.cat==='moto';
-  var pts=moto?[[e,0],[-e,0]]:[[e,v],[e,-v],[-e,v],[-e,-v]];
+  var W=S.W, hx=Math.sin(ry), hz=Math.cos(ry), lx=hz, lz=-hx, e=M.emp*.5, v=M.cat==='cheval'?0:M.voie*.5, ys=[], ch=M.cat==='cheval';
+  var pts=ch?[[e,0],[-e,0]]:[[e,v],[e,-v],[-e,v],[-e,-v]];
   for(var i=0;i<pts.length;i++){
     var px=x+hx*pts[i][0]+lx*pts[i][1], pz=z+hz*pts[i][0]+lz*pts[i][1], s=mdSolMarche(W,px,pz);
     if(!s.ok)return null;
-    if(s.pont){var P=mdSurPont(W,px,pz);if(P&&P.P&&(P.P.type==='ponton'||(P.P.type==='passerelle'&&!moto)))return null}
-    if(s.y-y0>.42)return null;
+    if(s.pont){var P=mdSurPont(W,px,pz);if(P&&P.P&&(P.P.type==='ponton'||(P.P.type==='passerelle'&&!ch)))return null}
+    if(s.y-y0>(ch?.5:.42))return null;
     ys.push(s.y);
   }
-  if(moto)return {y:(ys[0]+ys[1])/2,tg:-Math.atan2(ys[0]-ys[1],M.emp),rl:0};
+  if(ch)return {y:(ys[0]+ys[1])/2,tg:-Math.atan2(ys[0]-ys[1],M.emp),rl:0};
   var av=(ys[0]+ys[1])/2, ar=(ys[2]+ys[3])/2, g=(ys[0]+ys[2])/2, d=(ys[1]+ys[3])/2;
   return {y:(av+ar)/2,tg:-Math.atan2(av-ar,M.emp),rl:Math.atan2(g-d,M.voie)};
 }
 
-/* ── L'interface : l'invite (monter), le tableau de bord (vitesse, descendre), « Mes véhicules ». ── */
+/* ── L'interface : l'invite (monter), la plaque (l'allure, la vitesse, descendre), « Mes montures ». ── */
+var MDVH_ALLURES={arret:'À l’arrêt',pas:'Au pas',trot:'Au trot',galop:'Au galop',course:'Ventre à terre'};
 function mdvhInvite(S,g){
-  var C=mdvhC(g.id);
-  mdInvite(S,'<b>'+mdE(C.nom)+'</b><span>'+(MDVH[g.id].cat==='moto'?'Une moto garée':'Une voiture garée')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Conduire</button>');
+  var C=mdvhC(g.id), ch=MDVH[g.id].cat==='cheval';
+  mdInvite(S,'<b>'+mdE(C.nom)+'</b><span>'+(ch?'Un cheval attaché à sa borne':'Un char attelé')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>'+(ch?'Monter':'Mener le char')+'</button>');
 }
 function mdvhInfo(S,txt){var h=document.getElementById('md-vh');if(!h)return;var i=h.querySelector('.md-vh-i');if(!i)return;i.textContent=txt;i.classList.add('on');clearTimeout(S.vhInfoT);S.vhInfoT=setTimeout(function(){i.classList.remove('on')},1800)}
 function mdvhHud(S,on){
   var h=document.getElementById('md-vh');if(!h)return;
   if(!on){h.classList.remove('on');document.getElementById('md').classList.remove('md-au-volant');return}
   var V=S.vh.moi, C=mdvhC(V.id);
-  h.innerHTML='<div class="md-vh-c"><b id="md-vh-v">0</b><em>km/h</em></div><div class="md-vh-n"><b>'+mdE(C.nom)+'</b><span><kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</span></div>'
+  h.innerHTML='<div class="md-vh-c"><b id="md-vh-v">0</b><em>km/h</em></div><div class="md-vh-n"><b>'+mdE(C.nom)+'</b><span id="md-vh-a">'+MDVH_ALLURES.arret+'</span><span><kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</span></div>'
     +'<button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Descendre</button><i class="md-vh-i"></i>';
   h.classList.add('on');document.getElementById('md').classList.add('md-au-volant');
 }
-function mdvhHudMaj(S,v){var b=document.getElementById('md-vh-v');if(!b)return;var k=String(Math.round(Math.abs(v)*3.6));if(b.textContent!==k)b.textContent=k;var c=document.querySelector('#md-vh .md-vh-c');if(c)c.style.setProperty('--p',Math.min(1,Math.abs(v)/mdvhC(S.vh.moi.id).vmax).toFixed(3))}
-/* « Mes véhicules » : chaque modèle, débloqué ou non (comme les skins) ; « Prendre le volant » l'amène à côté de toi. */
+function mdvhHudMaj(S,v){var b=document.getElementById('md-vh-v');if(!b)return;var k=String(Math.round(Math.abs(v)*3.6));if(b.textContent!==k)b.textContent=k;var c=document.querySelector('#md-vh .md-vh-c');if(c)c.style.setProperty('--p',Math.min(1,Math.abs(v)/mdvhC(S.vh.moi.id).vmax).toFixed(3));
+  var V=S.vh.moi, a=document.getElementById('md-vh-a'), g=V.an&&V.an[0]?V.an[0].g:'arret', t=MDVH_ALLURES[g]||'';if(a&&a.textContent!==t)a.textContent=t}
+/* « Mes montures » : chaque cheval et chaque char, débloqué ou non (comme les skins) ; « Monter » l'amène à côté de toi. */
 function mdVehiculesOuvrir(){
   var S=MD;if(!S)return;var pan=document.getElementById('md-pan');if(!pan)return;
-  if(!MDVH){pan.innerHTML='<header><div><b>Mes véhicules</b><em>Les voitures et les motos arrivent…</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>';pan.classList.add('on');return}
+  if(!MDVH){pan.innerHTML='<header><div><b>Mes montures</b><em>Les chevaux arrivent des écuries…</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>';pan.classList.add('on');return}
   var F=S.F||mdFaits(), ordre=Object.keys(MDVH_CAT).filter(function(k){return MDVH[k]});
-  mdvhIds().forEach(function(k){if(ordre.indexOf(k)<0)ordre.push(k)});
-  var cartes=ordre.map(function(id){var C=mdvhC(id), ok=!C.ok||C.ok(F), pr=!ok&&C.prog?C.prog(F):null;
-    return '<div class="md-vc'+(ok?'':' bloque')+'"><span class="md-vc-i">'+mdIco(MDVH[id].cat==='moto'?'moto':'auto')+'</span><div><b>'+mdE(C.nom)+'</b><em>'+(ok?Math.round(C.vmax*3.6)+' km/h':mdE(C.quoi)+(pr?' · '+Math.min(pr[0],pr[1])+' / '+pr[1]:''))+'</em></div>'
-      +(ok?'<button type="button" class="md-btn" onclick="mdVehiculeAppeler(\''+id+'\')">Prendre le volant</button>':'<i class="md-vc-k" aria-hidden="true">'+mdIco('cadenas')+'</i>')+'</div>'}).join('');
-  pan.innerHTML='<header><div><b>Mes véhicules</b><em>Débloqués par tes séances, tes validations et tes payouts. Une voiture garée se conduit aussi : approche-toi et appuie sur <kbd>E</kbd>.</em></div>'
+  var cartes=ordre.map(function(id){var C=mdvhC(id), ok=!C.ok||C.ok(F), pr=!ok&&C.prog?C.prog(F):null, ch=MDVH[id].cat==='cheval';
+    return '<div class="md-vc'+(ok?'':' bloque')+'"><span class="md-vc-i">'+mdIco(ch?'cheval':'char')+'</span><div><b>'+mdE(C.nom)+'</b><em>'+(ok?(ch?'Monture':'Char')+' · '+Math.round(C.vmax*3.6)+' km/h':mdE(C.quoi)+(pr?' · '+Math.min(pr[0],pr[1])+' / '+pr[1]:''))+'</em></div>'
+      +(ok?'<button type="button" class="md-btn" onclick="mdVehiculeAppeler(\''+id+'\')">'+(ch?'Monter':'Mener')+'</button>':'<i class="md-vc-k" aria-hidden="true">'+mdIco('cadenas')+'</i>')+'</div>'}).join('');
+  pan.innerHTML='<header><div><b>Mes montures</b><em>Débloquées par tes séances, tes validations et tes payouts. Un cheval attaché à sa borne se monte aussi : approche-toi et appuie sur <kbd>E</kbd>.</em></div>'
     +'<button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header><div class="md-pan-b"><div class="md-vcs">'+cartes+'</div></div>';
   pan.classList.add('on');
 }
 function mdVehiculeAppeler(id){
   var S=MD;if(!S||!MDVH||!MDVH[id]||S.mode!=='marche')return;
-  if(S.vh.moi){if(Math.abs(S.vh.moi.v)>3)return;mdvhSortir(S);if(S.vh.moi)return}
+  if(S.vh.moi){if(Math.abs(S.vh.moi.v)>2.2)return;mdvhSortir(S);if(S.vh.moi)return}
   var M=MDVH[id], P=S.p, ry=P.ry, hx=Math.sin(ry), hz=Math.cos(ry), lx=hz, lz=-hx, pose=null;
   // Une place libre et plate à côté de toi (à droite, à gauche, devant, derrière).
   var essais=[[-(M.l*.5+1.3),0],[M.l*.5+1.3,0],[0,M.L*.5+1.5],[0,-(M.L*.5+1.5)],[-(M.l*.5+3),0],[M.l*.5+3,0]];
   for(var i=0;i<essais.length&&!pose;i++){var x=P.x+lx*essais[i][0]+hx*essais[i][1], z=P.z+lz*essais[i][0]+hz*essais[i][1], s=mdvhSol(S,M,x,z,ry,P.y+.3);
     if(!s)continue;var ok=true;[-.35,0,.35].forEach(function(f){var cx=x+hx*f*M.L, cz=z+hz*f*M.L, ob=mdObstacles(S,cx,cz);for(var k=0;k<ob.length;k++)if(!ob[k].off&&s.y<mdHautObs(S,ob[k])-.2&&mdDedans(ob[k],cx,cz,1.1))ok=false});
     if(ok)pose={x:x,z:z,y:s.y}}
-  if(!pose){mdInvite(S,'<b>Pas la place ici</b><span>Va sur une rue dégagée pour appeler ton véhicule.</span>');document.getElementById('md-invite').classList.add('info');return}
+  if(!pose){mdInvite(S,'<b>Pas la place ici</b><span>Va sur une voie dégagée pour appeler ta monture.</span>');document.getElementById('md-invite').classList.add('info');return}
   mdPanFermer();
-  var ci=Math.floor(Math.random()*MDR_PEINTURES.length), g={id:id,x:pose.x,y:pose.y,z:pose.z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:null};
+  var ci=M.ci||0, g={id:id,x:pose.x,y:pose.y,z:pose.z,ry:ry,ci:ci,c:mdvhTeinte(id,ci),col:null};
   (S.garees=S.garees||[]).push(g);mdvhMonter(S,g);
 }
 
-/* ── Les conducteurs de la circulation (PNJ, choix de l'utilisateur) : des passants au volant et en selle. Une poignée de
-   personnages (10, 6 au doigt), aux tenues, coiffures, corps et teints variés, prend place dans les véhicules qui roulent
-   le plus près — d'abord les motos, jusqu'à 120 m (une moto ne roule pas sans pilote), puis les voitures, jusqu'à 36 m
-   (au-delà, la voiture est dans sa version allégée, aux vitres sombres). Libéré, un PNJ disparaît ; repris, il s'assoit
-   dans un autre véhicule. Animés à plein régime de près, plus rarement au loin, pas du tout hors de l'écran. ── */
+/* ── Les cavaliers et les cochers de la circulation (PNJ) : une poignée de personnages (10, 6 au doigt), aux tenues,
+   coiffures, corps et teints variés, prennent place sur les montures qui passent le plus près ; au-delà, des cavaliers
+   cuits (une pose figée, en instances : mdcav*) — jamais un cheval sans cavalier, jamais un char sans cocher. ── */
 var MD_PNJ_TENUES=[{t:'paysan',v:1},{t:'rodeur',v:1},{t:'paysan',v:2},{t:'rodeur',v:3},{t:'rodeur',v:1,fx:{h:.61,s:.85,v:.78}},
   {t:'rodeur',v:3,fx:{h:.975,s:.85,v:.62}},{t:'paysan',v:2,fx:{gris:1,s:.12,v:.72}},{t:'rodeur',v:1,fx:{h:.08,s:.7,v:.72}}];
 function mdPnjInit(S){
@@ -63548,59 +63968,101 @@ var MDPNJ_T=null;
 function mdPnjFrame(S,dt){
   var L=S.pnj;if(!L||!S.trafic||!S.trafic.vh)return;
   var T=THREE, cp=S.cam.position;
-  // Qui conduit quoi (refait trois fois par seconde) : les motos d'abord, puis les voitures, du plus près au plus loin.
+  // (les cavaliers cuits, dès que quatre personnages sont prêts ; on réessaie chaque seconde)
+  if(!S.statues&&(S.cavT=(S.cavT||0)-dt)<=0){S.cavT=1;try{mdcavCuire(S)}catch(e){console.warn('cavaliers :',e);S.cavT=1e9}}
+  // Qui monte quoi (refait trois fois par seconde) : du plus près au plus loin, à moins de 120 m.
   S.pnjT-=dt;
   if(S.pnjT<=0){S.pnjT=.3;
-    var vx=[];S.trafic.vh.forEach(function(c){var M=c.vh&&MDVH[c.vh];if(!M||c.loin)return;var d=Math.hypot(c.x-cp.x,c.z-cp.z), moto=M.cat==='moto';if(d<(moto?120:36))vx.push({c:c,p:(moto?0:500)+d})});
+    var vx=[];S.trafic.vh.forEach(function(c){var M=c.vh&&MDVH[c.vh];if(!M||c.loin)return;var d=Math.hypot(c.x-cp.x,c.z-cp.z);if(d<120)vx.push({c:c,p:d})});
     vx.sort(function(a,b){return a.p-b.p});var voulus=vx.slice(0,L.length).map(function(v){return v.c});
-    var pris=[];L.forEach(function(o){if(o.c&&voulus.indexOf(o.c)>=0)pris.push(o.c);else{o.c=null;o.obj.visible=false;o.obj.userData.guidon=null}});
-    voulus.forEach(function(c){if(pris.indexOf(c)>=0)return;for(var i=0;i<L.length;i++)if(!L[i].c){L[i].c=c;L[i].acc=1;pris.push(c);break}});
+    var pris=[];L.forEach(function(o){if(o.c&&voulus.indexOf(o.c)>=0)pris.push(o.c);else{if(o.c)o.c.pnj=null;o.c=null;o.obj.visible=false;o.obj.userData.guidon=null}});
+    voulus.forEach(function(c){if(pris.indexOf(c)>=0)return;for(var i=0;i<L.length;i++)if(!L[i].c){L[i].c=c;c.pnj=L[i];L[i].acc=1;pris.push(c);break}});
   }
-  var st=MDPNJ_T||(MDPNJ_T={m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(0,0,0,'YXZ'),v:new T.Vector3(),u:new T.Vector3(1,1,1),fr:new T.Frustum(),pm:new T.Matrix4(),sp:new T.Sphere(new T.Vector3(),1.4)});
+  var st=MDPNJ_T||(MDPNJ_T={fr:new T.Frustum(),pm:new T.Matrix4(),sp:new T.Sphere(new T.Vector3(),1.6),v:new T.Vector3(),q:new T.Quaternion(),e:new T.Euler(0,0,0,'YXZ')});
   S.cam.updateMatrixWorld();st.pm.multiplyMatrices(S.cam.projectionMatrix,S.cam.matrixWorldInverse);st.fr.setFromProjectionMatrix(st.pm);
   L.forEach(function(o){
-    var c=o.c;if(!c)return;var M=MDVH[c.vh];
-    // Assis à la place du conducteur, comme le véhicule (son cap, la moto penchée), les mains aux poignées.
-    st.e.set(0,c.ry,c.rl||0,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(c.x,c.y,c.z),st.q,st.u);
-    st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);
-    o.obj.position.copy(st.v);o.obj.quaternion.copy(st.q);o.obj.visible=true;
-    mdvhPoignees(o.obj,M,st.m,c.braq||0);
+    var c=o.c;if(!c||!c.mat)return;var M=MDVH[c.vh];
+    // À sa place : sur le dos du cheval (à sa pose), ou debout dans la caisse ; les mains aux rênes.
+    mdvhSiege(M,c.mat,c.aa,st.v);o.obj.position.copy(st.v);st.e.set(0,c.ry,c.rl||0,'YXZ');o.obj.quaternion.setFromEuler(st.e);o.obj.visible=true;
+    mdvhPoignees(o.obj,M,c.mat,0,c.aa);c.mains=o.obj.userData.guidon;
     var d=Math.hypot(c.x-cp.x,c.z-cp.z), pas=d<25?0:d<60?1/15:1/6;o.acc+=dt;
     st.sp.center.copy(st.v);
     if(o.acc>=pas&&st.fr.intersectsSphere(st.sp)){o.obj.updateMatrixWorld(true);mdAnimer(o.obj,Math.min(o.acc,.2),0,false,mdvhGeste(c.vh),S.t);o.acc=0}
   });
 }
 
-/* ── Le réseau : ton véhicule dans le champ g, celui des autres reconnu et dessiné (leur personnage au volant). ── */
+/* ── Les cavaliers cuits : quatre personnages des PNJ, figés dans la pose du cavalier et dans celle du cocher, cuits en
+   une géométrie à couleurs de sommets (la couleur lue dans leurs textures) ; dessinés en instances sur les montures de la
+   circulation qui n'ont pas de PNJ. ── */
+function mdcavCuire(S){
+  var T=THREE, L=(S.pnj||[]).slice(0,4).filter(function(o){return o.obj.reel});if(L.length<4||!MDVH)return false;
+  var px={}, pixels=function(t){if(!t||!t.image)return null;var k=t.uuid;if(px[k]!==undefined)return px[k];
+    try{var im=t.image, cv=document.createElement('canvas'), w=Math.min(256,im.width||256), h=Math.min(256,im.height||256);cv.width=w;cv.height=h;var x=cv.getContext('2d');x.drawImage(im,0,0,w,h);px[k]={d:x.getImageData(0,0,w,h).data,w:w,h:h,fy:t.flipY}}catch(e){px[k]=null}return px[k]};
+  var cuire=function(o){var r=o.obj.reel;o.obj.updateMatrixWorld(true);var inv=new T.Matrix4().copy(o.obj.matrixWorld).invert(), pos=[], col=[], idx=[], n0=0, v=new T.Vector3(), M=new T.Matrix4();
+    r.pieces.forEach(function(m){var g=m.geometry, P=g.attributes.position, U=g.attributes.uv, I=g.index, mat=m.material, X=pixels(mat.map), c=mat.color||{r:1,g:1,b:1};
+      M.multiplyMatrices(inv,m.matrixWorld);
+      for(var i=0;i<P.count;i++){m.boneTransform(i,v);v.applyMatrix4(M);pos.push(v.x,v.y,v.z);
+        var cr=1,cg=1,cb=1;if(X&&U){var u=U.getX(i)%1, w=U.getY(i)%1;if(u<0)u+=1;if(w<0)w+=1;var xx=Math.min(X.w-1,Math.floor(u*X.w)), yy=Math.min(X.h-1,Math.floor((X.fy?1-w:w)*X.h)), q=(yy*X.w+xx)*4;
+          cr=Math.pow(X.d[q]/255,2.2);cg=Math.pow(X.d[q+1]/255,2.2);cb=Math.pow(X.d[q+2]/255,2.2)}
+        col.push(cr*c.r,cg*c.g,cb*c.b)}
+      if(I)for(var k=0;k<I.count;k++)idx.push(I.getX(k)+n0);else for(var k2=0;k2<P.count;k2++)idx.push(k2+n0);
+      n0+=P.count});
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g};
+  var mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,envMap:S.env,envMapIntensity:1});
+  var Z={m:new T.Matrix4(),v:new T.Vector3()}, G=[];
+  // Chaque personnage, posé au repos sur un cheval (puis debout dans un char) au centre du monde, le temps de le cuire.
+  [['cheval','bai'],['char','bige']].forEach(function(q){var id=q[1], M=MDVH[id], m=new T.Matrix4(), aa=[MDCH.gaits.arret.d,MDCH.gaits.arret.d,0];
+    L.forEach(function(o){var vis=o.obj.visible, p0=o.obj.position.clone(), q0=o.obj.quaternion.clone();
+      mdvhSiege(M,m,aa,Z.v);o.obj.position.copy(Z.v);o.obj.quaternion.set(0,0,0,1);mdvhPoignees(o.obj,M,m,0,aa);
+      for(var i=0;i<4;i++){o.obj.updateMatrixWorld(true);mdAnimer(o.obj,.06,0,false,mdvhGeste(id),S.t)}
+      o.obj.position.copy(Z.v);var g=cuire(o);
+      // (la racine du personnage cuit : à sa place sur la monture, dans le repère de la monture)
+      G.push({cat:q[0],geo:g});
+      o.obj.position.copy(p0);o.obj.quaternion.copy(q0);o.obj.visible=vis;o.obj.userData.guidon=null});
+  });
+  S.statues=G.map(function(q){var im=new T.InstancedMesh(q.geo,mat,40);im.count=0;im.frustumCulled=false;im.castShadow=true;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.name='mdcav-'+q.cat;S.scene.add(im);return {cat:q.cat,im:im,n:0}});
+  return true;
+}
+var MDCAV_M=null, MDCAV_V=null, MDCAV_I=null;
+function mdcavFrame(S){
+  var L=S.statues, T=THREE, m=MDCAV_M||(MDCAV_M=new T.Matrix4()), v=MDCAV_V||(MDCAV_V=new T.Vector3()), I=MDCAV_I||(MDCAV_I=new T.Matrix4());
+  L.forEach(function(q){q.n=0});
+  if(S.trafic&&S.trafic.vh)S.trafic.vh.forEach(function(c,i){if(c.loin||c.pnj||!c.mat)return;var M=MDVH[c.vh];if(!M)return;
+    var cand=L.filter(function(q){return q.cat===M.cat}), q=cand[i%cand.length];if(!q||q.n>=40)return;
+    // (à sa place sur la monture, à la pose du moment : le dos du cheval monte et descend)
+    mdvhSiege(M,I.identity(),c.aa,v);m.copy(c.mat).multiply(I.makeTranslation(v.x,v.y,v.z));
+    q.im.setMatrixAt(q.n++,m)});
+  L.forEach(function(q){q.im.count=q.n;q.im.visible=q.n>0;q.im.instanceMatrix.needsUpdate=true});
+}
+
+/* ── Le réseau : ta monture dans le champ g, celle des autres reconnue et dessinée (leur personnage en selle). ── */
 function mdvhCode(S){var V=S.vh&&S.vh.moi;if(!V)return '';return 'v:'+V.id+'.'+(V.ci||0)+'.'+Math.round(V.v)}
 function mdvhLire(g){var m=/^v:([a-z_0-9]+)\.(\d+)\.(-?\d+)$/.exec(String(g||''));if(!m||!MDVH||!MDVH[m[1]])return null;return {id:m[1],ci:+m[2],v:+m[3]}}
 function mdvhAutre(S,o,dt){
   var L=mdvhLire(o.g);
   if(!L){if(o.vh){o.vh=null;o.obj.quaternion.set(0,0,0,1);o.obj.userData.guidon=null}return false}
-  var M=MDVH[L.id];if(!o.vh||o.vh.id!==L.id)o.vh={id:L.id,y:o.y,rot:0,rl:0,c:null};
+  var M=MDVH[L.id];if(!o.vh||o.vh.id!==L.id)o.vh={id:L.id,y:o.y,rot:0,rl:0,c:null,an:null};
   o.vh.c=mdvhTeinte(L.id,L.ci);o.vh.v=L.v;
   var sol=mdSolMarche(S.W,o.x,o.z);o.vh.y=sol.ok?sol.y:o.y;
   o.vh.rot=(o.vh.rot+L.v*dt/M.r)%(Math.PI*2);
-  // Son personnage, assis au volant.
+  // Son personnage, en selle ou debout dans son char (la pose de sa monture : celle de l'image d'avant).
   var st=MDVH_T||(MDVH_T={m:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(0,0,0,'YXZ'),v:new THREE.Vector3(),u:new THREE.Vector3(1,1,1)});
   st.e.set(0,o.r,o.vh.rl,'YXZ');st.q.setFromEuler(st.e);st.m.compose(st.v.set(o.x,o.vh.y,o.z),st.q,st.u);
-  st.v.set(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(st.m);o.obj.position.copy(st.v);o.obj.quaternion.copy(st.q);
-  mdvhPoignees(o.obj,M,st.m,0);
+  mdvhSiege(M,st.m,o.vh.aa,st.v);o.obj.position.copy(st.v);o.obj.quaternion.copy(st.q);
+  mdvhPoignees(o.obj,M,st.m,0,o.vh.aa);
   return true;
 }
-/* Les poignées d'une moto dans le monde (pour les mains du pilote) : relevées sur le modèle (extras), elles tournent avec le
-   guidon autour de la colonne de direction quand il en a une ; l'inclinaison du buste est celle du modèle. Rien pour une voiture. */
-function mdvhPoignees(obj,M,m,braq){
-  if(M.cat!=='moto'||!M.poignees){obj.userData.guidon=null;return}
-  var T=THREE, G=obj.userData.guidon||(obj.userData.guidon={g:new T.Vector3(),d:new T.Vector3(),pen:.3}), q=M.poignees, p=M.pivot, b=p?(braq||0):0, c=Math.cos(b), s=Math.sin(b);
-  [[G.g,q[0]],[G.d,-q[0]]].forEach(function(e){var rx=e[1]-(p?p[0]:0), rz=q[2]-(p?p[2]:0);e[0].set((p?p[0]:0)+rx*c+rz*s,q[1],(p?p[2]:0)-rx*s+rz*c).applyMatrix4(m)});
-  // Les pieds sur les repose-pieds (fixés au cadre : ils ne tournent pas avec le guidon).
-  var pi=(MDVH_CAT[M.id]||{}).pieds;
-  if(pi){if(!G.pg){G.pg=new T.Vector3();G.pd=new T.Vector3()}G.pg.set(pi[0],pi[1],pi[2]).applyMatrix4(m);G.pd.set(-pi[0],pi[1],pi[2]).applyMatrix4(m)}else G.pg=G.pd=null;
+/* Les mains du cavalier sur les rênes (au garrot, à la pose du cheval), ses chevilles le long des flancs (pas d'étriers dans
+   l'Antiquité : les jambes pendent) ; les mains du cocher devant lui, à hauteur de taille. Le buste penche un peu. */
+var MDVH_PG=null;
+function mdvhPoignees(obj,M,m,braq,aa){
+  var T=THREE, G=obj.userData.guidon||(obj.userData.guidon={g:new T.Vector3(),d:new T.Vector3(),pen:.1}), q=M.poignees, Z=MDVH_PG||(MDVH_PG={p:new T.Vector3()});
+  if(M.cat==='cheval'&&aa&&MDCH){mdchPoint(aa,MDCH.iC,MDCH.renes,Z.p);G.g.set(q[0],Z.p.y,Z.p.z).applyMatrix4(m);G.d.set(-q[0],Z.p.y,Z.p.z).applyMatrix4(m);
+    mdchPoint(aa,MDCH.iS,MDCH.mollet,Z.p);if(!G.pg){G.pg=new T.Vector3();G.pd=new T.Vector3()}G.pg.set(M.pieds[0],Z.p.y,Z.p.z).applyMatrix4(m);G.pd.set(-M.pieds[0],Z.p.y,Z.p.z).applyMatrix4(m)}
+  else{G.g.set(q[0],q[1],q[2]).applyMatrix4(m);G.d.set(-q[0],q[1],q[2]).applyMatrix4(m);G.pg=G.pd=null}
   G.pen=M.penche;
 }
-function mdvhGeste(id){return MDVH&&MDVH[id]&&MDVH[id].cat==='moto'?'moto':'conduite'}
-var MDVH_COUL=[];function mdvhCouleur(i){if(!MDVH_COUL.length)MDR_PEINTURES.forEach(function(h){MDVH_COUL.push(new THREE.Color(h).convertSRGBToLinear())});return MDVH_COUL[Math.max(0,i)%MDVH_COUL.length]}
+function mdvhGeste(id){return MDVH&&MDVH[id]&&MDVH[id].cat==='char'?'char':'moto'}
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — le sol (outils/monde/) : le relief de chaque île, texturé d'après le vrai (CC0, Poly Haven) :
    sable de la plage (mouillé au bord de l'eau), herbe grasse et prairie mêlées, roche sur les pentes (projetée sur
@@ -64264,7 +64726,7 @@ function mdBateauxLibres(S,dt){
   });
 }
 
-/* ── Le tableau de bord du bateau (le même cadran que celui des véhicules : la vitesse en nœuds) ── */
+/* ── Le tableau de bord du navire (le même cadran que celui des montures : la vitesse en nœuds) ── */
 function mdBarreInfo(S,txt){var h=document.getElementById('md-vh');if(!h)return;var i=h.querySelector('.md-vh-i');if(!i)return;i.textContent=txt;i.classList.add('on');clearTimeout(S.vhInfoT);S.vhInfoT=setTimeout(function(){i.classList.remove('on')},1800)}
 function mdBarreHud(S,on){
   var h=document.getElementById('md-vh'), md=document.getElementById('md');if(!h)return;
@@ -64477,13 +64939,13 @@ function mdcLumieres(S,C){
   C.points.frustumCulled=false;S.scene.add(C.points);
 }
 /* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
-   bon — le sol, les façades, les personnages, les voitures — et ton véhicule a ses phares. Une lampe passe d'un
+   bon — le sol, les façades, les personnages, les montures — et ta monture porte sa lanterne. Une lampe passe d'un
    lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
    nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
 function mdcLampesInit(S,C){
   var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
   C.lampes=[];for(var i=0;i<n;i++){var l=new T.PointLight(0xFFC27E,0,19,1.5);l.castShadow=false;l.name='mdc-lampe';C.lampes.push({l:l,i:-1,k:0})}
-  C.phares=new T.SpotLight(0xFFF2DC,0,62,.5,.6,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
+  C.phares=new T.SpotLight(0xFFC27E,0,46,.62,.7,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
   C.lampesOn=false;C.lampesT=0;C.lampesV=[];
 }
 function mdcLampesAllumer(S,C,on){
@@ -64509,12 +64971,12 @@ function mdcLampesMaj(S,C,dt){
     else{o.k=Math.max(0,o.k-dt*2.8);if(o.k===0){o.i=-1;for(var j=0;j<V.length;j++)if(!pris[V[j]]){o.i=V[j];pris[V[j]]=1;var q=L[o.i];o.l.position.set(q.x,q.y-.3,q.z);break}}}
     o.l.intensity=o.i>=0?o.k*o.k*2.6*nuit:0;
   });
-  // Les phares de ton véhicule.
+  // La lanterne de ta monture : une lumière chaude qui éclaire la voie devant toi.
   var Vh=S.vh&&S.vh.moi, ph=C.phares;
   if(Vh&&typeof MDVH!=='undefined'&&MDVH&&MDVH[Vh.id]){
-    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.L*.5-.1, haut=M.cat==='moto'?.95:.72;
+    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.cat==='char'?M.D.zA+.4:.5, haut=M.cat==='char'?1.7:2.1;
     ph.position.set(Vh.x+hx*av,Vh.y+haut,Vh.z+hz*av);ph.target.position.set(Vh.x+hx*(av+24),Vh.y-.6,Vh.z+hz*(av+24));
-    ph.angle=M.cat==='moto'?.42:.52;ph.intensity=9*nuit;
+    ph.angle=.62;ph.intensity=7*nuit;
   }else ph.intensity=0;
 }
 /* La météo de Paris (une fois à l'ouverture, puis toutes les 15 min). */
@@ -65049,10 +65511,13 @@ function mdJouer(A,cle,fondu,de){
 }
 function mdAnimerReel(r,dt,v,enLair,geste,t){
   var A=r.anim, k, fondu=.22;
-  // Au volant (ou en selle), assis : la pose suit le véhicule, quelle que soit sa vitesse.
+  // En selle, assis : la pose suit la monture, quelle que soit son allure.
   if(geste==='conduite'||geste==='moto'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
     var cg=geste==='moto'?'conduite':geste;mdJouer(A,mdAct(A,cg)?cg:'repos',.3);A.mixer.update(dt);
     if(geste!=='assis')mdPoseConduite(r,A,geste==='moto',r.guidon);return}
+  // Debout dans un char : la pose du repos, le buste un peu penché vers l'attelage, les mains aux rênes.
+  if(geste==='char'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    mdJouer(A,'repos',.3);A.mixer.update(dt);mdPoseConduite(r,A,'char',r.guidon);return}
   // Dans l'eau : la brasse (au rythme de la nage) ou la nage sur place ; à la barre d'un bateau, debout.
   if(geste==='nage'||geste==='flotte'||geste==='barre'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
     var an=mdJouer(A,geste==='barre'||!mdAct(A,geste)?'repos':geste,.35);if(an&&geste==='nage')an.setEffectiveTimeScale(Math.max(.6,Math.min(1.5,v/1.9)));
@@ -65087,10 +65552,10 @@ function mdAnimerReel(r,dt,v,enLair,geste,t){
   if(A.salut>.01)mdSaluer(r,A,A.salut,t);
   if(r.cape)mdCapeAnimer(r.cape,v,t);
 }
-/* La pose au volant ou en selle, retouchée sur les os après l'animation (Driving_Loop est une pose de voiture, les pieds
-   sous les genoux et les mains sur un volant devant la poitrine) : en voiture, les jambes allongées vers les pédales (sinon
-   les pieds passaient sous le plancher) ; à moto, le buste penché vers le guidon, la tête relevée vers la route et les mains
-   sur les poignées (guidon : leur place dans le monde, posée par le jeu ; deux os par bras, le coude vers l'extérieur). */
+/* La pose en selle ou dans un char, retouchée sur les os après l'animation (Driving_Loop est une pose assise, les pieds
+   sous les genoux et les mains devant la poitrine) : à cheval, le buste un peu penché, la tête relevée, les mains aux
+   rênes et les jambes le long des flancs (guidon : ces places dans le monde, posées par le jeu ; deux os par bras, le coude
+   vers l'extérieur ; deux par jambe, le genou vers l'avant) ; debout dans un char (moto = 'char'), les mains aux rênes. */
 var MDPC=null;
 function mdPoseConduite(r,A,moto,guidon){
   var T=THREE, O=A.os, P=MDPC||(MDPC={q:new T.Quaternion(),av:new T.Vector3(),ht:new T.Vector3(),cd:new T.Vector3(),d:new T.Vector3(),s:new T.Vector3(),e:new T.Vector3(),m:new T.Vector3(),c:new T.Vector3(),p:new T.Vector3()});
@@ -65119,7 +65584,9 @@ function mdPoseConduite(r,A,moto,guidon){
     P.e.subVectors(P.c,P.s).normalize();mdViser(ua,P.e,1);
     la.getWorldPosition(P.s);P.e.copy(c[1]).addScaledVector(P.d,-.07).sub(P.s).normalize();mdViser(la,P.e,1);
   });
-  // Les jambes : chaque cheville sur son repose-pied (le genou vers l'avant, un peu en dehors), le pied à plat vers l'avant.
+  // (debout dans un char : les jambes restent celles de la pose du repos)
+  if(moto==='char')return;
+  // Les jambes : chaque cheville à sa place (le long des flancs du cheval : le genou vers l'avant, un peu en dehors).
   if(guidon.pg)[['l',guidon.pg,-dr],['r',guidon.pd,dr]].forEach(function(c){
     var th=O['thigh_'+c[0]], ca=O['calf_'+c[0]], ft=O['foot_'+c[0]];if(!th||!ca||!ft||!c[1])return;
     th.getWorldPosition(P.s);ca.getWorldPosition(P.e);ft.getWorldPosition(P.m);
@@ -65235,7 +65702,9 @@ var MD_ICO={
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
   auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
-  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',
+  cheval:'<path d="M8.5 21v-4.6L5 14.2a1.3 1.3 0 01-.4-1.8L9.6 6.2 11 3l1.6 3.3c3.8 1.1 6.9 4.8 6.9 9.8V21"/><path d="M12.6 6.3c-.6 2.2-1.7 3.7-3.4 4.3"/><path d="M14 10.4h.01"/>',
+  char:'<circle cx="8" cy="15.5" r="5"/><path d="M8 10.5v10M3 15.5h10M4.5 12l7 7M11.5 12l-7 7"/><path d="M8 15.5l6-6h4.5M17 7.5l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
 /* Les crochets des modules du jeu (missions, empire, embellir, défis) : construit (avant la forêt et les instances),
@@ -65260,12 +65729,12 @@ function mdOuvrir(focus){
     // sinon il arrive dès qu'il est prêt et le bonhomme d'autrefois le remplace en attendant).
     var app=mdApparence(), sk=mdSkinChoisi();
     var pret=mdPersosCharger(app.corps).then(function(){mdPersoMats(app.corps,sk.p||{},app.teint);return mdPersoTexPrets()});
-    // La ville : les pièces des immeubles, les arbres, les voitures et leurs textures (le monde les attend 25 s au plus).
-    var ville=mdVilleCharger().then(function(){etape('Les immeubles sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
+    // La cité : les arbres et les textures des édifices (le monde les attend 25 s au plus).
+    var ville=mdVilleCharger().then(function(){etape('Les édifices sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
     // Les bateaux (sans eux, les yachts dessinés d'autrefois).
     var bateaux=mdBateauxCharger().catch(function(e){console.warn('bateaux :',e)});
-    // Les voitures et les motos (sans elles, celles du kit, qu'on ne conduit pas).
-    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('véhicules :',e)});
+    // Les chevaux et les chars (sans eux, la cité est à pied).
+    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('montures :',e)});
     return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
@@ -65347,8 +65816,8 @@ function mdConstruire(el,focus,etape){
   // La terre.
   S.sols=[];[W.hub].concat(W.iles).forEach(function(il){var m=mdSolMesh(W,il,S.env);sc.add(m);S.sols.push(m)});
   mdFondMer(S);
-  etape('Les architectes dessinent la ville…',64);
-  // La ville : les immeubles (tes comptes et ceux de la ville), la tour de chaque firme, le Trésor ; la rue et les ponts.
+  etape('Les architectes dessinent la cité…',64);
+  // La cité : les édifices (tes comptes et ceux de la cité), le temple de chaque firme, Cnossos et le Labyrinthe ; les voies et les ponts.
   mdVilleMats(S.env);mdRueMats(S.env);
   mdVilleBatir(S);
   S.vh={moi:null};S.garees=[];
@@ -65361,7 +65830,7 @@ function mdConstruire(el,focus,etape){
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);mdFeuilles(S);
   mdCrochets('construit',S);
-  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
+  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.montures=new MdMontures(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
   mdCielLumieresPret(S);
@@ -65377,7 +65846,7 @@ function mdConstruire(el,focus,etape){
   // chargement (sinon la première image gèlerait le jeu le temps de les compiler).
   mdcCalculer(S,0,true);
   S.inst.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.foret.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.herbe.maj(S.p,true);
-  etape('Les lumières de la ville s’allument…',96);
+  etape('Les braseros s’allument…',96);
   setTimeout(function(){
     if(MD!==S)return;
     try{var w=el.clientWidth||innerWidth, h=el.clientHeight||innerHeight;r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix();mdMarche(S,0);r.compile(sc,S.cam)}catch(e){console.warn('monde compile:',e)}
@@ -65506,7 +65975,7 @@ function mdInterfaceHTML(S){
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
         +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
-        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
+        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes montures">'+mdIco('cheval')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
         +'<button type="button" class="md-rond" id="md-b-aide" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
         +'<button type="button" class="md-rond" id="md-b-plein" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
@@ -65520,13 +65989,14 @@ function mdInterfaceHTML(S){
     +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant ou la barre, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, monter à cheval, mener un char, prendre la barre, descendre</div><div>À cheval ou en char : <kbd>Z</kbd><kbd>S</kbd> presser, retenir · <kbd>Q</kbd><kbd>D</kbd> tourner · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
       // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
         +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
         +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
         +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. '
-        +'Voitures : douze modèles de <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a> ; motos : Julio Cesar, Hurricane et dgeraci (Sketchfab, CC BY 4.0, modifiés : '
+        +'Le cheval : <a href="https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977" target="_blank" rel="noopener">« Horse »</a> de Nicole Harris (Sketchfab, '
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié : allégé, sans ses animations, animé par le jeu ; '
         +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
@@ -65652,7 +66122,7 @@ function mdMode(m){
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
   S.proche=null;S.vhProche=null;S.batProche=null;mdInvite(S,null);
-  // En vue du ciel, ton véhicule (ou ton bateau) s'arrête où il est (tu le retrouves en redescendant).
+  // En vue du ciel, ta monture (ou ton bateau) s'arrête où elle est (tu la retrouves en redescendant).
   if(S.vh&&S.vh.moi)S.vh.moi.v=0;if(S.barre){S.barre.v=0;S.barre.w=0;S.barre.vl=0}
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
@@ -65686,7 +66156,7 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
-  // Au volant : le véhicule reste garé là où il est, on part à pied (à la barre : le bateau reste où il est).
+  // En selle : la monture reste là où elle est, on part à pied (à la barre : le bateau reste où il est).
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);
   if(S.barre)mdBarreQuitter(S,true);
   S.p.nage=false;S.p.mouille=false;
@@ -65724,7 +66194,7 @@ function mdFrame(S,dt){
   else mdCielFrame(S,dt);
   mdFlotteSync(S);
   mdRondsMaj(S,dt);
-  // Le personnage et son geste (au volant assis, à la barre debout, dans l'eau il nage).
+  // Le personnage et son geste (en selle assis, debout dans un char ou à la barre, dans l'eau il nage).
   if(S.geste&&t>S.gesteT)S.geste=null;
   S.moi.position.set(P.x,P.y,P.z);if(!auVolant&&!aLaBarre)S.moi.rotation.y=P.ry;
   mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?mdvhGeste(S.vh.moi.id):aLaBarre?'barre':P.nage?mdNageCode(S):S.geste,t);
@@ -65732,14 +66202,14 @@ function mdFrame(S,dt){
   // Le ciel, l'heure, la pluie ; la mer suit le vent.
   var cp=S.cam.position;
   mdCielMaj(S,dt,cp);mdEauMaj(S);
-  // Les détails proches de la caméra : immeubles en pièces, arbres, herbe.
+  // Les détails proches de la caméra : édifices en pièces, arbres, herbe.
   var foc=S.mode==='marche'?new T.Vector3(P.x,P.y,P.z):new T.Vector3(S.ciel.tx,0,S.ciel.tz);
   var ref=S.mode==='marche'?cp:{x:S.ciel.tx,y:cp.y,z:S.ciel.tz};
   if(S.inst)S.inst.maj(ref,dt);
   if(S.foret)S.foret.maj(cp,dt);
   if(S.herbe&&S.mode==='marche')S.herbe.maj(P);
   if(S.trafic)S.trafic.maj(dt,cp,S.mode==='marche'?P:null);
-  if(S.autos)mdvhFrame(S,dt);
+  if(S.montures)mdvhFrame(S,dt);
   if(S.pnj)mdPnjFrame(S,dt);
   // Le soleil (ou la lune) suit le joueur : des ombres nettes là où l'on regarde.
   var L=(S.ciel2&&S.ciel2.lumiere)||new T.Vector3(.4,.8,.3), Ld=L.y<.08?new T.Vector3(L.x,.08,L.z).normalize():L;
@@ -65819,7 +66289,7 @@ function mdMarche(S,dt){
   var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
-  // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
+  // Un cheval attaché ou un char attelé juste à côté : on peut le prendre (il passe avant la fiche d'un édifice).
   var gv=MDVH&&S.garees&&!dansEau?mdvhProche(S):null;
   if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
   if(gv)return;
@@ -65834,7 +66304,7 @@ function mdMarche(S,dt){
     if(proche)mdInvite(S,'<b>'+mdE(proche.c.nom)+'</b><span>'+mdE(proche.c.f||'')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Ouvrir la fiche</button>');
     else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
 }
-/* La caméra qui suit (à pied comme au volant) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
+/* La caméra qui suit (à pied comme en selle) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
 function mdCamSuivre(S,dt,tx,ty,tz,dist,pitch){
   var T=THREE, W=S.W;
   // Un mur ou une colline derrière : la caméra monte d'abord (vue plongeante), et ne se rapproche qu'en dernier.
@@ -65867,7 +66337,7 @@ function mdCielFrame(S,dt){
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 
-/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes immeubles. ── */
+/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes édifices. ── */
 function mdMinimapPrep(S){
   var cv=document.getElementById('md-mini');if(!cv)return;
   var N=cv.width, k=N/(MD_ANNEAU*2+MD_ILE_R*2.7), off=document.createElement('canvas');off.width=off.height=N;var x=off.getContext('2d');
@@ -66045,7 +66515,7 @@ function mdReseauQuitter(S){
 function mdReseauPousser(S,force){
   var F=window.fbFns, db=window.fbDb;if(!F||!db||!S.uid||S.reseauKo)return;
   var P=S.p, now=Date.now(), R=S.res;
-  // Au volant ou à la barre, on publie la place et le cap du véhicule (chez les autres, ton personnage y est assis).
+  // En selle, dans un char ou à la barre, on publie la place et le cap de la monture (chez les autres, ton personnage y est).
   var V=S.vh&&S.vh.moi, B=S.barre, px=B?B.x:V?V.x:P.x, pz=B?B.z:V?V.z:P.z, py=V?V.y:P.y, pr=B?B.ry:V?V.ry:P.ry;
   var g=B&&typeof mdBarreCode==='function'?mdBarreCode(S):V&&typeof mdvhCode==='function'?mdvhCode(S):P.nage&&typeof mdNageCode==='function'?mdNageCode(S):(S.geste||'');
   var bouge=R.x==null||Math.hypot(px-R.x,pz-R.z)>.25||Math.abs(pr-R.r)>.15||g!==R.g;
@@ -66081,7 +66551,7 @@ function mdReseauFrame(S,dt){
   C.updateMatrixWorld();m4.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);fr.setFromProjectionMatrix(m4);
   Object.keys(S.autres).forEach(function(k){
     var o=S.autres[k], k1=Math.min(1,dt*6), ox=o.x, oz=o.z;
-    // Au volant, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
+    // En selle, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
     if(o.vh&&o.vh.v){o.tx+=Math.sin(o.tr)*o.vh.v*dt;o.tz+=Math.cos(o.tr)*o.vh.v*dt}
     if(o.bat){var Lb=typeof mdBarreLire==='function'?mdBarreLire(o.g):null;if(Lb&&Lb.v){o.tx+=Math.sin(o.tr)*Lb.v*dt;o.tz+=Math.cos(o.tr)*Lb.v*dt}}
     o.x+=(o.tx-o.x)*k1;o.z+=(o.tz-o.z)*k1;o.y+=(o.ty-o.y)*k1;
@@ -66175,7 +66645,7 @@ function mdePanneaux(S,mat,L,nom){
   im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.name=nom;S.scene.add(im);
   return im;
 }
-/* Libre ? Aucun obstacle (lampadaire, arbre, mur, voiture garée…) à moins de r de ce point. */
+/* Libre ? Aucun obstacle (brasero, arbre, mur, monture attachée…) à moins de r de ce point. */
 function mdeLibre(S,x,z,r){
   return !S.cols.some(function(o){
     if(o.bx){var dx=x-o.x, dz=z-o.z, lx=dx*o.c-dz*o.s, lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r}
@@ -66958,11 +67428,11 @@ MD_CROCHETS.fermer.push(function(){MDD_BRONZE=null;MDD_SCEAU=null});
          && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
      }
    ══════════════════════════════════════════════════════════════════════ */
-// engin : citadine, roadster (moto), bateau, nage ; min : un temps en dessous est impossible (ms).
+// engin : course (le char de course), bai (le cheval bai), bateau, nage ; min : un temps en dessous est impossible (ms).
 var MDF_DEFIS=[
-  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'citadine',ico:'auto',min:14000},
-  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'roadster',ico:'moto',min:12000},
-  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'citadine',ico:'portique',min:12000},
+  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'course',ico:'auto',min:14000},
+  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'bai',ico:'moto',min:12000},
+  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'course',ico:'portique',min:12000},
   {id:'regate',nom:'La régate de la marina',sous:'À la barre d’un yacht, six bouées',engin:'bateau',ico:'barre',min:20000},
   {id:'nage',nom:'La traversée à la nage',sous:'Du bout d’un ponton à la bouée, et retour',engin:'nage',ico:'vague',min:20000}
 ];
@@ -66985,7 +67455,7 @@ function mdfParcours(S,id){
     [E.b1[1]+8,E.b2[1]+10,E.quai[1]+6].forEach(function(r){P.push(porte(ux*r,uz*r,ux,uz,E.avenue/2+.5))});
     P.push(porte(B.x0+ux*B.L*.5,B.z0+uz*B.L*.5,ux,uz,4.6));
     var fx=Pt?Pt.x:B.x1+ux*10, fz=Pt?Pt.z:B.z1+uz*10;P.push(porte(fx,fz,ux,uz,4.6));
-    // (sur la voie de droite de l'avenue, avant les voitures garées)
+    // (sur la voie de droite de l'avenue, avant les montures attachées)
     return {depart:{x:ux*(E.b1[1]+2)-uz*1.8,z:uz*(E.b1[1]+2)+ux*1.8,ry:Math.atan2(ux,uz)},portes:P};
   }
   if(id==='regate'){

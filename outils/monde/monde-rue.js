@@ -24,7 +24,8 @@ MdGeo.prototype.bande=function(pts,hw,type,L0){
   var s=L0||0, prev=null, L=0, k;
   for(k=1;k<pts.length;k++)L+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].z-pts[k-1].z);
   for(k=0;k<pts.length;k++){
-    var a=pts[Math.max(0,k-1)], b=pts[Math.min(pts.length-1,k+1)], dx=b.x-a.x, dz=b.z-a.z, l=Math.hypot(dx,dz)||1, lx=-dz/l, lz=dx/l, q=pts[k];
+    // (un point peut porter sa tangente : un arc, pour que deux arcs bout à bout se raccordent sans fente)
+    var a=pts[Math.max(0,k-1)], b=pts[Math.min(pts.length-1,k+1)], q=pts[k], dx=q.tx!=null?q.tx:b.x-a.x, dz=q.tz!=null?q.tz:b.z-a.z, l=Math.hypot(dx,dz)||1, lx=-dz/l, lz=dx/l;
     if(k>0)s+=Math.hypot(q.x-pts[k-1].x,q.z-pts[k-1].z);
     var i0=this.v(q.x+lx*hw,q.y,q.z+lz*hw,0,1,0,s,hw,L,hw,type), i1=this.v(q.x-lx*hw,q.y,q.z-lz*hw,0,1,0,s,-hw,L,hw,type);
     if(prev)this.quad(prev[0],i0,i1,prev[1]);
@@ -74,11 +75,13 @@ function mdRueMats(env){
         'diffuseColor.rgb*=mix(cA,cB,bl)*1.35*(.9+.2*mdRN(W2*.21+3.))*mix(1.,mdOrm.r,.5);',
         // Les ornières : deux sillons lisses et plus sombres dans chaque voie (à 75 cm du milieu de la voie), effacés au carrefour.
         'float orn=ty>.5?(1.-smoothstep(.05,.22,abs(abs(abs(t)-hw*.5)-.72)))*(.55+.45*mdRN(vec2(vST.x*.08,t))):0.;',
-        'diffuseColor.rgb*=1.-.22*orn;',
+        // (des pierres usées, à peine plus sombres et plus lisses : brillantes, elles prenaient le ciel et passaient pour des
+        // bandes peintes)
+        'diffuseColor.rgb*=1.-.16*orn;',
         // Les pierres de bordure, plus grandes et plus claires, le long du trottoir.
         'float bord=step(.5,ty)*smoothstep(hw-.36,hw-.32,abs(t));',
         'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.31,.3)*(.85+.3*mdRN(vec2(floor(vST.x/1.1),t))),bord*.85);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mdOrm.g,.42,orn*.8);')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mdOrm.g,.66,orn*.55);')
       .replace('#include <normal_fragment_maps>','{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=mdPerturbe(-vViewPosition,normal,mapN,faceDirection,mdUv);}\n{float mdF=mdRN(W2*2.6);float mdFl=smoothstep(.55,.78,mdF*.7+mdRN(W2*.21)*.5)+orn*.6;float mdMo=uPluie*(.45+.55*clamp(mdFl,0.,1.));diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*clamp(mdFl,0.,1.));}');
   });
   // Les trottoirs et les places : des dalles de pierre (chaque dalle sa nuance), la bordure de pierre sur les côtés.
@@ -121,7 +124,8 @@ function mdRect(U,u,v,hu,hv){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(s
    les carrefours ; les îlots courbes, l'agora et la promenade du quai. ── */
 function mdVoirieEtoile(il,Gc,Gt,Gp){
   var U=il.urb, E=MD_ETOILE, y=U.placeH+.02, yt=U.placeH+MD_TROT_H, N=U.radiales.length, dA=Math.PI*2/N, ha=E.avenue/2;
-  var arc=function(r,a0,a1,yy){var n=Math.max(2,Math.ceil(Math.abs(a1-a0)*r/2.5)), o=[];for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;o.push({x:Math.cos(a)*r,y:yy==null?y:yy,z:Math.sin(a)*r})}return o};
+  // (chaque point de l'arc porte sa tangente : les morceaux d'un anneau se raccordent sans laisser voir le sol)
+  var arc=function(r,a0,a1,yy){var n=Math.max(2,Math.ceil(Math.abs(a1-a0)*r/2.5)), o=[], sg=a1>a0?1:-1;for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;o.push({x:Math.cos(a)*r,y:yy==null?y:yy,z:Math.sin(a)*r,tx:-Math.sin(a)*sg,tz:Math.cos(a)*sg})}return o};
   [E.b1,E.b2,E.quai].forEach(function(A,ai){
     var rc=(A[0]+A[1])/2, hw=(A[1]-A[0])/2;
     U.radiales.forEach(function(a){
@@ -131,9 +135,11 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
     });
   });
   U.radiales.forEach(function(a){
-    var c=Math.cos(a), s=Math.sin(a), seg=function(r0,r1,ty){Gc.bande([{x:c*r0,y:y,z:s*r0},{x:c*r1,y:y,z:s*r1}],ha,ty)};
-    seg(E.b1[1],E.b2[0],1);seg(E.b2[1],E.quai[0],1);
-    var rq=mdRayonCote(il,a)-1.5;seg(E.quai[1],rq,2);
+    // (une avenue entre deux anneaux s'y engage de 60 cm, 12 mm plus bas : le bord courbe de l'anneau la recouvre, aucune
+    // fente entre lui et le bout droit de l'avenue)
+    var c=Math.cos(a), s=Math.sin(a), seg=function(r0,r1,ty,yy){Gc.bande([{x:c*r0,y:yy==null?y:yy,z:s*r0},{x:c*r1,y:yy==null?y:yy,z:s*r1}],ha,ty)};
+    seg(E.b1[1]-.6,E.b2[0]+.6,1,y-.012);seg(E.b2[1]-.6,E.quai[0]+.6,1,y-.012);
+    var rq=mdRayonCote(il,a)-1.5;seg(E.quai[1]-.6,rq,2,y-.012);
   });
   var dalleSect=function(r0,r1,a,yy,surCote){
     // (côté mer, l'avenue se découpe au rayon de la côte : avec r1 = 0, l'arc extérieur partait à un quart de tour et
@@ -383,20 +389,18 @@ function mdRueBatir(S){
   });
 }
 
-/* ── La circulation : des voitures qui roulent à droite dans les rues du damier (elles tournent aux carrefours, au
-   hasard) et sur les boulevards de la cité ; elles freinent derrière une autre voiture et s'arrêtent devant un piéton. ── */
+/* ── La circulation : des cavaliers et des chars qui vont à droite dans les rues du damier (ils tournent aux carrefours,
+   au hasard) et sur les boulevards de Cnossos ; ils ralentissent derrière un autre et s'arrêtent devant un piéton. ── */
 function MdTrafic(S){
   var T=THREE;this.S=S;this.v=[];this.ty={};var self=this, rnd=mdAlea(606);
-  var mods=['Auto_NormalCar1','Auto_NormalCar2','Auto_SUV','Auto_SportsCar','Auto_SportsCar2','Auto_Taxi'];
-  // Avec les vrais modèles (monde-auto.js), la circulation ne fait que rouler : MdAutos les dessine, roues comprises.
-  var vrais=typeof MDVH!=='undefined'&&MDVH?mdvhIds().filter(function(k){return k!=='supercar'&&k!=='police'}):null;
-  if(vrais&&vrais.length){mods=vrais;this.vh=this.v}
-  else mods.forEach(function(m){var e=mdnInstances(S,m,40,true);if(e){e.carr=new Float32Array(40*3);e.cattr=new T.InstancedBufferAttribute(e.carr,3);e.cattr.setUsage(T.DynamicDrawUsage);
-    e.meshes.forEach(function(ms){if(ms.material===mdVilleMats(S.env).carrosserie)ms.instanceColor=e.cattr});self.ty[m]=e}});
-  var peindre=function(m){if(!self.vh)return mdrPeinture(rnd);var ci=Math.floor(rnd()*MDR_PEINTURES.length);return mdvhTeinte(m,ci)};
-  // Avec les vrais véhicules, une moto sur huit (comme en ville) ; sinon un modèle au hasard.
-  var motos=self.vh?mods.filter(function(k){return MDVH[k].cat==='moto'}):[], autos=self.vh?mods.filter(function(k){return MDVH[k].cat!=='moto'}):mods;
-  var choisir=function(){return motos.length&&rnd()<.125?motos[Math.floor(rnd()*motos.length)]:autos[Math.floor(rnd()*autos.length)]};
+  // Les cavaliers et les chars (monde-montures.js) : MdMontures les dessine, chevaux compris. Sans eux, la cité est à pied.
+  var mods=typeof MDVH!=='undefined'&&MDVH?mdvhIds().filter(function(k){return k!=='pegase'&&k!=='apparat'&&k!=='quadrige'}):[];
+  this.vh=this.v;if(!mods.length)return;
+  var peindre=function(m){var ci=Math.floor(rnd()*MDCH_TAPIS.length);return mdvhTeinte(m,ci)};
+  // Un cavalier sur deux à peu près, des chars pour le reste.
+  var cav=mods.filter(function(k){return MDVH[k].cat==='cheval'}), chars=mods.filter(function(k){return MDVH[k].cat!=='cheval'});
+  var choisir=function(){return cav.length&&(!chars.length||rnd()<.46)?cav[Math.floor(rnd()*cav.length)]:chars[Math.floor(rnd()*chars.length)]};
+  var allure=function(m){return MDVH[m].cat==='cheval'?3.6+rnd()*3.6:4.4+rnd()*3};
   // Les rues de chaque île : un graphe (nœuds = carrefours).
   this.graphes=[];
   S.W.iles.forEach(function(il){
@@ -408,13 +412,13 @@ function MdTrafic(S){
     self.graphes.push(G);
     var n=Math.min(14,Math.max(6,Math.round(G.ars.length/3)));
     for(var i=0;i<n;i++){var A=G.ars[Math.floor(rnd()*G.ars.length)];
-      var m1=choisir();self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:7+rnd()*4,m:m1,vh:self.vh?m1:null,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
+      var m1=choisir();self.v.push({G:G,A:A,sens:rnd()<.5?1:-1,s:rnd()*A.L,vit:0,vmax:allure(m1),m:m1,vh:m1,c:peindre(m1),rot:0,vir:null,x:0,z:0,ry:0,y:A.y})}
   });
   // Les boulevards de la cité : on y tourne en rond, dans un sens par chaussée.
   var U=S.W.hub.urb, E=MD_ETOILE;
   [[E.b2,1],[E.b2,-1],[E.quai,1],[E.quai,-1]].forEach(function(q){
     var rc=(q[0][0]+q[0][1])/2-q[1]*1.05;
-    for(var i=0;i<5;i++){var m2=choisir();self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:8+rnd()*3,m:m2,vh:self.vh?m2:null,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
+    for(var i=0;i<5;i++){var m2=choisir();self.v.push({anneau:true,r:rc,sens:q[1],a:rnd()*Math.PI*2,vit:0,vmax:allure(m2)+1,m:m2,vh:m2,c:peindre(m2),rot:0,y:U.placeH,x:0,z:0,ry:0})}
   });
   this.t=0;
 }
@@ -422,21 +426,21 @@ MdTrafic.prototype.maj=function(dt,cam,P){
   var T=THREE, self=this, m=MDT_M||(MDT_M=new T.Matrix4()), q=MDT_Q||(MDT_Q=new T.Quaternion()), v3=MDT_V||(MDT_V=new T.Vector3()), un=MDT_U||(MDT_U=new T.Vector3(1,1,1)), Y=MDT_Y||(MDT_Y=new T.Vector3(0,1,0)), mm=MDT_MM||(MDT_MM=new T.Matrix4());
   if(mdCalme())dt=0;
   for(var k in this.ty)this.ty[k].n=0;
-  // Ce qui barre la route hors de la circulation : ton véhicule, et ceux que tu as laissés (peut-être en travers).
+  // Ce qui barre la route hors de la circulation : ta monture, et celles que tu as laissées (peut-être en travers).
   var S=this.S, obs=[], VH=typeof MDVH!=='undefined'&&MDVH?MDVH:null;
   if(VH){var mv=S.vh&&S.vh.moi;if(mv&&VH[mv.id])obs.push({x:mv.x,z:mv.z,y:mv.y,l:mdvhDemiL(VH[mv.id]),L:VH[mv.id].L,fixe:Math.abs(mv.v)<.5});
     (S.garees||[]).forEach(function(g){if(g.laisse&&VH[g.id])obs.push({x:g.x,z:g.z,y:g.y,l:mdvhDemiL(VH[g.id]),L:VH[g.id].L,fixe:true})})}
   this.v.forEach(function(c){
-    // Freiner : un piéton devant (à moins de 7 m dans l'axe), une voiture devant.
+    // Ralentir : un piéton devant (à moins de 7 m dans l'axe), un cavalier ou un char devant.
     var hx=Math.sin(c.ry), hz=Math.cos(c.ry), cible=c.vmax, fant=(c.fant||0)>0;if(fant)c.fant-=dt;
     if(P){var dx=P.x-c.x, dz=P.z-c.z, av=dx*hx+dz*hz, la=Math.abs(-dx*hz+dz*hx);if(av>0&&av<8&&la<1.6&&Math.abs(P.y-c.y)<2)cible=0}
     var Mc=VH&&c.vh?VH[c.vh]:null, lc=mdvhDemiL(Mc), Lc=Mc?Mc.L:4.4, bl=null;
     if(!fant)for(var i=0;i<self.v.length;i++){var o=self.v[i];if(o===c)continue;
-      // Une voiture d'en face double un véhicule arrêté dans sa voie : on lui laisse la place (on s'arrête avant lui).
+      // Un char d'en face double une monture arrêtée dans sa voie : on lui laisse la place (on s'arrête avant lui).
       if(o.dep&&o.decC>.3){var X=o.dep.o, xx=X.x-c.x, xz=X.z-c.z, aX=xx*hx+xz*hz, lX=-xx*hz+xz*hx;
         if(aX>0&&aX<70&&lX<-.5&&lX>-4.4){var Lo=VH&&o.vh&&VH[o.vh]?VH[o.vh].L:4.4;cible=Math.min(cible,Math.max(0,(aX-(X.L*.5+Lo+Lc*.5+5.5))*2))}}
       var ex=o.x-c.x, ez=o.z-c.z;if(ex*ex+ez*ez>100)continue;var a2=ex*hx+ez*hz, l2=Math.abs(-ex*hz+ez*hx);if(a2>0&&a2<7.5&&l2<1.4)cible=Math.min(cible,Math.max(0,(a2-5.5)*2))}
-    // Ton véhicule, un véhicule laissé sur la chaussée : on s'arrête 3 m derrière (assez large pour ne pas le traverser) ;
+    // Ta monture, une monture laissée sur la chaussée : on s'arrête 3 m derrière (assez large pour ne pas la traverser) ;
     // immobile, on le double par la gauche dès que la voie d'en face est libre (sinon on attend, comme en ville) : on se
     // décale en avançant au pas, on ne le dépasse qu'avec 15 cm de marge, on le croise à 35 cm.
     if(!fant)for(var j=0;j<obs.length;j++){var ob=obs[j], fx=ob.x-c.x, fz=ob.z-c.z;if(fx*fx+fz*fz>484||Math.abs(ob.y-c.y)>2)continue;
@@ -464,13 +468,13 @@ MdTrafic.prototype.maj=function(dt,cam,P){
     if(c.decC&&!c.vir){c.x+=Math.cos(c.ry)*c.decC;c.z-=Math.sin(c.ry)*c.decC}
     // (la caisse se tourne vers où elle va pendant qu'elle se décale)
     if(c.decC!==d0&&dt>0&&!c.vir)c.ry+=Math.atan2((c.decC-d0)/dt,Math.max(c.vit,1.5));
-    // Dessiner seulement les voitures proches (moins de 260 m).
+    // Dessiner seulement les montures proches (moins de 260 m).
     c.loin=Math.hypot(c.x-cam.x,c.z-cam.z)>260;
     if(c.vh){var Vm=MDVH[c.vh];c.rot=(c.rot+d/(Vm?Vm.r:.33))%(Math.PI*2);
-      // Le virage : les roues avant braquent (la bicyclette : tan = lacet × empattement ÷ vitesse), une moto se penche.
+      // Le virage : l'attelage tourne (la bicyclette : tan = lacet × empattement ÷ vitesse), un cheval se penche un peu.
       if(Vm&&dt>0){var dry=c.ry0==null?0:((c.ry-c.ry0+Math.PI*3)%(Math.PI*2))-Math.PI, w=dry/dt, vv=Math.max(c.vit,.6);c.ry0=c.ry;
         var br=Math.max(-.55,Math.min(.55,Math.atan(w*Vm.emp/vv)));c.braq=(c.braq||0)+(br-(c.braq||0))*Math.min(1,dt*6);
-        if(Vm.cat==='moto'){var pen=Math.max(-.5,Math.min(.5,Math.atan(c.vit*w/9.81)));c.rl=(c.rl||0)+(-pen-(c.rl||0))*Math.min(1,dt*4)}}
+        if(Vm.cat==='cheval'){var pen=Math.max(-.14,Math.min(.14,Math.atan(c.vit*w/9.81)*.5));c.rl=(c.rl||0)+(-pen-(c.rl||0))*Math.min(1,dt*4)}}
       return}
     if(c.loin)return;
     var e=self.ty[c.m];if(!e||e.n>=40)return;

@@ -28,7 +28,7 @@ js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 # Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
 MO = ICI.parent / 'monde'
 css = css + (MO / 'monde.css').read_text(encoding='utf-8')
-js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-auto.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js'))
+js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-montures.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js'))
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
 # Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
 # avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.

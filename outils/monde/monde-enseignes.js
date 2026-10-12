@@ -76,7 +76,7 @@ function mdePanneaux(S,mat,L,nom){
   im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.name=nom;S.scene.add(im);
   return im;
 }
-/* Libre ? Aucun obstacle (lampadaire, arbre, mur, voiture garée…) à moins de r de ce point. */
+/* Libre ? Aucun obstacle (brasero, arbre, mur, monture attachée…) à moins de r de ce point. */
 function mdeLibre(S,x,z,r){
   return !S.cols.some(function(o){
     if(o.bx){var dx=x-o.x, dz=z-o.z, lx=dx*o.c-dz*o.s, lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r}

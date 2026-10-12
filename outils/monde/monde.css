@@ -217,7 +217,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   #md .md-pan.on{transform:none}
 }
 @media (max-width:520px){#md .md-titre div span{display:none}#md #md-b-vh,#md #md-b-plein{display:none}}
-/* Au volant : le tableau de bord (la vitesse dans un arc vert plein), le nom du véhicule, « Descendre ». */
+/* En selle (ou à la barre) : la plaque (la vitesse dans un arc vert plein), le nom de la monture, son allure, « Descendre ». */
 #md .md-vh{position:absolute;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);
   background:rgba(16,17,20,.62);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
@@ -240,7 +240,7 @@ html.v2-calme #md .md-sk2-attente{animation:none}
   background:rgba(16,17,20,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;transition:opacity .2s;pointer-events:none}
 #md .md-vh-i.on{opacity:1}
 @media (max-width:600px){#md .md-vh-n span{display:none}#md .md-vh{gap:10px}}
-/* « Mes véhicules » */
+/* « Mes montures » */
 #md .md-vcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 #md .md-vc{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 #md .md-vc>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}

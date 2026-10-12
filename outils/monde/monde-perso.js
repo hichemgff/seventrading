@@ -373,10 +373,13 @@ function mdJouer(A,cle,fondu,de){
 }
 function mdAnimerReel(r,dt,v,enLair,geste,t){
   var A=r.anim, k, fondu=.22;
-  // Au volant (ou en selle), assis : la pose suit le véhicule, quelle que soit sa vitesse.
+  // En selle, assis : la pose suit la monture, quelle que soit son allure.
   if(geste==='conduite'||geste==='moto'||geste==='assis'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
     var cg=geste==='moto'?'conduite':geste;mdJouer(A,mdAct(A,cg)?cg:'repos',.3);A.mixer.update(dt);
     if(geste!=='assis')mdPoseConduite(r,A,geste==='moto',r.guidon);return}
+  // Debout dans un char : la pose du repos, le buste un peu penché vers l'attelage, les mains aux rênes.
+  if(geste==='char'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
+    mdJouer(A,'repos',.3);A.mixer.update(dt);mdPoseConduite(r,A,'char',r.guidon);return}
   // Dans l'eau : la brasse (au rythme de la nage) ou la nage sur place ; à la barre d'un bateau, debout.
   if(geste==='nage'||geste==='flotte'||geste==='barre'){A.air=false;A.rec=0;A.immobile=0;A.variante=null;A.salut=0;
     var an=mdJouer(A,geste==='barre'||!mdAct(A,geste)?'repos':geste,.35);if(an&&geste==='nage')an.setEffectiveTimeScale(Math.max(.6,Math.min(1.5,v/1.9)));
@@ -411,10 +414,10 @@ function mdAnimerReel(r,dt,v,enLair,geste,t){
   if(A.salut>.01)mdSaluer(r,A,A.salut,t);
   if(r.cape)mdCapeAnimer(r.cape,v,t);
 }
-/* La pose au volant ou en selle, retouchée sur les os après l'animation (Driving_Loop est une pose de voiture, les pieds
-   sous les genoux et les mains sur un volant devant la poitrine) : en voiture, les jambes allongées vers les pédales (sinon
-   les pieds passaient sous le plancher) ; à moto, le buste penché vers le guidon, la tête relevée vers la route et les mains
-   sur les poignées (guidon : leur place dans le monde, posée par le jeu ; deux os par bras, le coude vers l'extérieur). */
+/* La pose en selle ou dans un char, retouchée sur les os après l'animation (Driving_Loop est une pose assise, les pieds
+   sous les genoux et les mains devant la poitrine) : à cheval, le buste un peu penché, la tête relevée, les mains aux
+   rênes et les jambes le long des flancs (guidon : ces places dans le monde, posées par le jeu ; deux os par bras, le coude
+   vers l'extérieur ; deux par jambe, le genou vers l'avant) ; debout dans un char (moto = 'char'), les mains aux rênes. */
 var MDPC=null;
 function mdPoseConduite(r,A,moto,guidon){
   var T=THREE, O=A.os, P=MDPC||(MDPC={q:new T.Quaternion(),av:new T.Vector3(),ht:new T.Vector3(),cd:new T.Vector3(),d:new T.Vector3(),s:new T.Vector3(),e:new T.Vector3(),m:new T.Vector3(),c:new T.Vector3(),p:new T.Vector3()});
@@ -443,7 +446,9 @@ function mdPoseConduite(r,A,moto,guidon){
     P.e.subVectors(P.c,P.s).normalize();mdViser(ua,P.e,1);
     la.getWorldPosition(P.s);P.e.copy(c[1]).addScaledVector(P.d,-.07).sub(P.s).normalize();mdViser(la,P.e,1);
   });
-  // Les jambes : chaque cheville sur son repose-pied (le genou vers l'avant, un peu en dehors), le pied à plat vers l'avant.
+  // (debout dans un char : les jambes restent celles de la pose du repos)
+  if(moto==='char')return;
+  // Les jambes : chaque cheville à sa place (le long des flancs du cheval : le genou vers l'avant, un peu en dehors).
   if(guidon.pg)[['l',guidon.pg,-dr],['r',guidon.pd,dr]].forEach(function(c){
     var th=O['thigh_'+c[0]], ca=O['calf_'+c[0]], ft=O['foot_'+c[0]];if(!th||!ca||!ft||!c[1])return;
     th.getWorldPosition(P.s);ca.getWorldPosition(P.e);ft.getWorldPosition(P.m);

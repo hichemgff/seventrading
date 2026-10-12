@@ -1,12 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — la terre (outils/monde/).
    Un archipel IDENTIQUE pour tous les traders (choix de l'utilisateur : un open world où l'on se croise) :
-   au centre la Cité du Trésor, autour une île par prop firm du comparateur (rangées par identifiant, donc
-   les mêmes pour tout le monde). Une VILLE MODERNE (choix de l'utilisateur) : la Cité est une place en
-   étoile (le Trésor au centre, un boulevard circulaire, une avenue vers chaque pont, des îlots d'immeubles,
-   un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots de 27 m bordés de
-   trottoirs, la tour de la firme sur sa place), une grande avenue qui mène au pont, et la nature autour
-   (plages, collines, la montagne). Les comptes du trader deviennent SES immeubles, sur les parcelles.
+   au centre Cnossos, autour une île par prop firm du comparateur (rangées par identifiant, donc les mêmes pour
+   tout le monde). Une CITÉ ANTIQUE (choix de l'utilisateur : la Grèce antique, l'univers du Minotaure) : Cnossos
+   est une ville en étoile (l'agora et le Labyrinthe au centre, deux boulevards circulaires, une avenue vers chaque
+   pont, des îlots de palais, un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots
+   de 27 m bordés de trottoirs, le temple de la firme sur sa place), une grande avenue qui mène au pont, et la
+   nature autour (plages, collines, la montagne). Les comptes du trader deviennent SES édifices, sur les parcelles.
    Toute la ville est de niveau : jamais rien de bâti sur une pente.
    Unités : le mètre. Mer à y = 0. Le nord est vers −z.
    ══════════════════════════════════════════════════════════════════════ */
@@ -259,8 +259,8 @@ function mdTrottoir(W,x,z){
   }
   return mdIlotEtoile(U,x,z);
 }
-/* La ville en étoile de la cité : la place du Trésor, le boulevard circulaire, une avenue vers chaque pont, une
-   rue en anneau, la rue du quai et la promenade au bord de l'eau. Six immeubles par secteur. */
+/* La ville en étoile de Cnossos : l'agora (le Labyrinthe au milieu), le boulevard circulaire, une avenue vers chaque
+   pont, une rue en anneau, la rue du quai et la promenade au bord de l'eau. Six palais par secteur. */
 var MD_ETOILE={place:40,b1:[40,50],b2:[76,84],quai:[108,116],avenue:10};
 function mdUrbanismeHub(W){
   var il=W.hub, E=MD_ETOILE, U={type:'etoile',ile:il,cx:0,cz:0,ox:0,oz:0,placeH:3.2,place:E.place,anneaux:[E.b1,E.b2,E.quai],radiales:[],lots:[],secteurs:[],ports:[]};
@@ -270,7 +270,7 @@ function mdUrbanismeHub(W){
   U.radiales.forEach(function(a,k){
     var bis=a+dA/2, er=[Math.cos(bis),Math.sin(bis)], et=[-er[1],er[0]];
     U.secteurs.push({k:k,a0:a,a1:a+dA,bis:bis});
-    // Un immeuble : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
+    // Un palais : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
     var lot=function(rf,dedans,d,w,s,zone){
       var rc=rf+(dedans?d/2:-d/2), x=er[0]*rc+et[0]*s, z=er[1]*rc+et[1]*s, fx=dedans?-er[0]:er[0], fz=dedans?-er[1]:er[1];
       U.lots.push({x:x,z:z,w:w,d:d,ry:Math.atan2(fx,fz),fx:fx,fz:fz,cote:0,h:U.placeH+MD_TROT_H,secteur:k,ring:rf<80?0:1,a:bis,dc:Math.hypot(x,z),zone:zone,ile:il,quatre:true});
@@ -315,9 +315,9 @@ function mdDistRue(il,x,z){
   return d;
 }
 
-/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (de la tour de la
+/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (du temple de la
    firme), les challenges ensuite, du plus ancien au plus récent. Une île pleine déblaie ses plus vieilles ruines (le
-   mémorial de la place les compte). Les parcelles restantes reçoivent les immeubles de la ville, ou un square. ── */
+   mémorial de la place les compte). Les parcelles restantes reçoivent les maisons de la cité, ou un square. ── */
 function mdPeupler(W,D,firmeDe){
   var parIle={};
   D.liste.forEach(function(c){

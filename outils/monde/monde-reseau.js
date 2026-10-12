@@ -44,7 +44,7 @@ function mdReseauQuitter(S){
 function mdReseauPousser(S,force){
   var F=window.fbFns, db=window.fbDb;if(!F||!db||!S.uid||S.reseauKo)return;
   var P=S.p, now=Date.now(), R=S.res;
-  // Au volant ou à la barre, on publie la place et le cap du véhicule (chez les autres, ton personnage y est assis).
+  // En selle, dans un char ou à la barre, on publie la place et le cap de la monture (chez les autres, ton personnage y est).
   var V=S.vh&&S.vh.moi, B=S.barre, px=B?B.x:V?V.x:P.x, pz=B?B.z:V?V.z:P.z, py=V?V.y:P.y, pr=B?B.ry:V?V.ry:P.ry;
   var g=B&&typeof mdBarreCode==='function'?mdBarreCode(S):V&&typeof mdvhCode==='function'?mdvhCode(S):P.nage&&typeof mdNageCode==='function'?mdNageCode(S):(S.geste||'');
   var bouge=R.x==null||Math.hypot(px-R.x,pz-R.z)>.25||Math.abs(pr-R.r)>.15||g!==R.g;
@@ -80,7 +80,7 @@ function mdReseauFrame(S,dt){
   C.updateMatrixWorld();m4.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);fr.setFromProjectionMatrix(m4);
   Object.keys(S.autres).forEach(function(k){
     var o=S.autres[k], k1=Math.min(1,dt*6), ox=o.x, oz=o.z;
-    // Au volant, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
+    // En selle, entre deux nouvelles, il continue sur sa lancée (sa vitesse est dans g).
     if(o.vh&&o.vh.v){o.tx+=Math.sin(o.tr)*o.vh.v*dt;o.tz+=Math.cos(o.tr)*o.vh.v*dt}
     if(o.bat){var Lb=typeof mdBarreLire==='function'?mdBarreLire(o.g):null;if(Lb&&Lb.v){o.tx+=Math.sin(o.tr)*Lb.v*dt;o.tz+=Math.cos(o.tr)*Lb.v*dt}}
     o.x+=(o.tx-o.x)*k1;o.z+=(o.tz-o.z)*k1;o.y+=(o.ty-o.y)*k1;

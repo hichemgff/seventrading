@@ -250,7 +250,7 @@ function mdBateauxLibres(S,dt){
   });
 }
 
-/* ── Le tableau de bord du bateau (le même cadran que celui des véhicules : la vitesse en nœuds) ── */
+/* ── Le tableau de bord du navire (le même cadran que celui des montures : la vitesse en nœuds) ── */
 function mdBarreInfo(S,txt){var h=document.getElementById('md-vh');if(!h)return;var i=h.querySelector('.md-vh-i');if(!i)return;i.textContent=txt;i.classList.add('on');clearTimeout(S.vhInfoT);S.vhInfoT=setTimeout(function(){i.classList.remove('on')},1800)}
 function mdBarreHud(S,on){
   var h=document.getElementById('md-vh'), md=document.getElementById('md');if(!h)return;

@@ -91,7 +91,7 @@ ok(d2.deco===0&&d2.decos===0&&d2.rendu===20,'« Ranger » : le banc disparaît, 
 
 // ── Les défis ──
 const f0=await p.evaluate(()=>{MDF_DEFIS.forEach(d=>d.min=0);mdfLancer('cite-auto');const D=MD.defi;return {defi:!!D,vh:MD.vh.moi&&MD.vh.moi.id,portes:D&&D.R.portes.length,hud:!!document.querySelector('#md-chrono.on'),g:!!(D&&D.g)}});
-ok(f0.defi&&f0.vh==='citadine'&&f0.portes===9&&f0.hud&&f0.g,'« Le tour de la Cité » : en citadine, neuf portes, le chrono affiché');
+ok(f0.defi&&f0.vh==='course'&&f0.portes===9&&f0.hud&&f0.g,'« Le tour de la Cité » : en char de course, neuf portes, le chrono affiché');
 const f1=await p.evaluate(async()=>{const D=MD.defi, V=MD.vh.moi;for(const q of D.R.portes){V.x=q.c.x-q.ux*3;V.z=q.c.z-q.uz*3;mdfFrame(MD,1/30);await new Promise(r=>setTimeout(r,25));if(!MD.defi)break;V.x=q.c.x+q.ux*3;V.z=q.c.z+q.uz*3;mdfFrame(MD,1/30);if(!MD.defi)break}
   const m=getUserData().monde;return {fini:!MD.defi,rec:(m.rec||{})['cite-auto'],recM:m.recM&&m.recM.t['cite-auto'],pub:_ecrits.filter(e=>e[0]==='defis/moi').length,defiCpt:MD.mis.c.defi,toast:document.querySelector('#md-toast').textContent}});
 ok(f1.fini&&f1.rec>0&&f1.recM===f1.rec,'toutes les portes passées : le temps est gardé ('+f1.rec+' ms, record du mois aussi)');
