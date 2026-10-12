@@ -58,6 +58,7 @@ function acc2Rendre(data){
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
   a2PuLier(h);
+  if(typeof objCourbeLier==='function')h.querySelectorAll('#obj-acc .obj-courbe[data-pts]').forEach(function(c){try{objCourbeLier(c)}catch(e){}});
   a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
@@ -486,12 +487,17 @@ function a2ObjectifsHTML(data){
       +'<span class="a2-gk-v"><b>'+f(val)+'</b> / '+f(tgt)+'</span>'
       +'<span class="a2-gk-r">'+(e==='ok'?a2Ico('check'):'')+reste+'</span></button>';
   }).join('');
+  // Les cartes-instruments de la page Objectifs elles-mêmes (choix de l'utilisateur : « reprends le style des cartes
+  // que tu avais fait dans Objectifs »), si le module est chargé ; sinon les petites cartes à cadran.
+  if(typeof objCarteHTML==='function'&&typeof objEtat==='function'){
+    try{cartes='<div class="obj-grille" id="obj-acc" data-casse="non">'+L.map(function(g,i){return objCarteHTML(objEtat(g),i)}).join('')+'</div>'}catch(e){console.warn('objectifs',e)}
+  }
   var P=typeof goalPace==='function'?goalPace({period:'week',periodKey:periodKey('week')}):null;
   return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'+a2PuFond('Objectifs')
     +'<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</span>'
       +'<h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2></div>'
       +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
-    +'<div class="a2-gk-g">'+cartes+'</div>'
+    +(cartes.indexOf('obj-acc')>0?cartes:'<div class="a2-gk-g">'+cartes+'</div>')
     +(P?'<p class="a2-gk-pace">'+a2Plur(P.left,'séance')+' restante'+(P.left>1?'s':'')+' cette semaine</p>':'')
     +'</section>';
 }

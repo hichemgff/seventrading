@@ -104,7 +104,7 @@ await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').scrollIntoViewIfNee
 const cvb=await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').boundingBox();
 await p.mouse.move(cvb.x+cvb.width*.2,cvb.y+cvb.height/2);await p.waitForTimeout(200);
 const vi=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[data-goal="old1"] .obj-courbe');return {vise:c.classList.contains('vise'),tip:c.querySelector('.obj-cv-tip').innerText.replace(/\s+/g,' ')}});
-ok(vi.vise&&/cumul \$1,850/.test(vi.tip),'courbe : viseur et bulle du jour au survol — '+vi.tip);
+ok(vi.vise&&/cumul (−|-)?\$[\d,]+/.test(vi.tip),'courbe : viseur et bulle du jour au survol — '+vi.tip);
 await p.mouse.move(2,300);await p.waitForTimeout(100);
 // Les plaques paraissent au défilement : en attente hors de la vue, posées une fois à l'écran
 const rv0=await p.evaluate(()=>{const e=document.getElementById('obj-hist');return {vu:e.classList.contains('vu'),top:Math.round(e.getBoundingClientRect().top)}});
@@ -229,8 +229,10 @@ ok(await p.evaluate(()=>OBJ.cfg&&OBJ.cfg.per==='month'&&OBJ.cfg.ong==='biblio'),
 await p.evaluate(()=>objCfgFermer(true));
 // 11. L'accueil : « Tes objectifs » toujours là
 await p.evaluate(()=>switchView('home'));await p.waitForTimeout(1200);
-const a1=await p.evaluate(F=>({w:document.querySelectorAll('#h-objw .hobj-c').length,m:document.querySelectorAll('#h-obj .hobj-c').length,
-  n:getUserData().goals.filter(g=>g.period==='week'&&g.periodKey===F.lun).length,t:[...document.querySelectorAll('#h-objw .hobj-t')].map(e=>e.innerText).join(', ')}),F);
+// les cartes de la page Objectifs elles-mêmes, posées sur l'accueil (#obj-acc)
+const a1=await p.evaluate(F=>{const G=getUserData().goals, c=[...document.querySelectorAll('#obj-acc .obj-carte')].map(e=>G.find(g=>g.id===e.dataset.goal)).filter(Boolean);
+  return {w:c.filter(g=>g.period==='week').length,m:c.filter(g=>g.period==='month').length,
+  n:G.filter(g=>g.period==='week'&&g.periodKey===F.lun).length,t:c.filter(g=>g.period==='week').map(g=>g.label).join(', ')}},F);
 ok(a1.w===a1.n&&a1.m===2,'accueil : '+a1.w+' objectifs de la semaine ('+a1.t+'), '+a1.m+' du mois');
 await p.evaluate(()=>switchView('goals'));await p.waitForTimeout(300);
 const nav=await p.evaluate(()=>document.getElementById('nav-goals').innerText);

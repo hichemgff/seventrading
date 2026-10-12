@@ -682,3 +682,7 @@ html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animat
   #acc2 .a2-gk-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   #acc2 .a2-pion{width:30px;height:30px;margin-left:-15px}
 }
+/* les cartes de la page Objectifs, posées sur l'accueil */
+#acc2 #obj-acc{padding:0 0 18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#acc2 #obj-acc .obj-c-x{display:none}
+@media (max-width:640px){#acc2 #obj-acc{grid-template-columns:minmax(0,1fr)}}

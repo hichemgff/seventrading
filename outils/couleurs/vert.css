@@ -38,13 +38,13 @@ html.v2 :is(
 /* les mêmes avec une bordure : le liseré passe par la bordure */
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
-  #obj .obj-cours,#st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
+  :is(#obj,#obj-acc) .obj-cours,#st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
   #kal-p .kal-p-net.pos,#vt-host .vt-mb.top,#acc2 .vt-mb.top,
   #cm .cm-serie,.cpt-bd.ok,.cpt-bd.ok.vif
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
 html.v2 :is(#view-admin .adm-live,#view-admin .cpf-adm-n
 ,#vc#vc#vc#vc){color:var(--v-txt)!important}
-html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,#obj .obj-cours,
+html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,:is(#obj,#obj-acc) .obj-cours,
   .cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* une tuile d'icône à la teinte de son ton (--t = r,g,b) : le certificat dans sa couleur */
@@ -89,7 +89,7 @@ html.v2 :is(
   .cpf-zone .cpf-ddr i.g,.cpf-ddr i.g,.cpf-zone .g u.cpx-bw,.cpx-fm-r i.cpx-bw,.cpf-zone .cpx-sty-r u.ok,.cpx-sty-r u.ok,.cpx-cw-bar u,
   .cpf-zone .cpx-lec-j.facile u,.cpx-lec-j.facile u,
   #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2,
-  #obj .obj-h.reussi i u,
+  :is(#obj,#obj-acc) .obj-h.reussi i u,
   .cpd-mini i,#view-admin .adm-jg em
 ,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
 /* … et rouge */
@@ -99,7 +99,7 @@ html.v2 :is(
   #cm .cc-fr-l i.r,#cm .cc-bd i.r,#cm .cc-cl-leg i.r,
   .cpf-zone .cpf-ddr i.r,.cpf-ddr i.r,.cpf-zone .r u.cpx-bw,.cpf-zone .bas i.bas,.bas i.bas.cpx-bw,.cpf-zone .cpx-sty-r u.bad,.cpx-sty-r u.bad,
   .cpf-zone .cpx-lec-j.dur u,.cpx-lec-j.dur u,
-  #obj .obj-h.manque i u,
+  :is(#obj,#obj-acc) .obj-h.manque i u,
   #kal .kal-sem-b u.n,#acc2 .kal-sem-b u.n
 ,#vc#vc#vc#vc){background:var(--rb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
 /* le long / short fendu d'une carte : le fond rouge devient une barre au trait */
@@ -199,9 +199,9 @@ html.v2 :is(.dsc-leg i.p0,#dsc .dsc-j.p0
 html.v2 :is(#dsc .dsc-j.p0 span
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* les Objectifs : les périodes gagnées et manquées */
-html.v2 :is(#obj .obj-h.reussi,.obj-leg i.reussi
+html.v2 :is(:is(#obj,#obj-acc) .obj-h.reussi,.obj-leg i.reussi
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
-html.v2 :is(#obj .obj-h.manque,.obj-leg i.manque
+html.v2 :is(:is(#obj,#obj-acc) .obj-h.manque,.obj-leg i.manque
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
 /* l'Empire : la légende « payé » */
 html.v2 :is(#emp .k-paye i
@@ -384,7 +384,7 @@ html.v2 :is(.kal-j.auj
 ,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(47,203,110,.55),rgba(47,203,110,.08) 28%,rgba(47,203,110,.08) 72%,rgba(47,203,110,.55))!important}
 html.v2 :is(.kal-j.auj .kal-j-n
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#F2F2F4!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
-html.v2 :is(#obj .obj-h.sel,#dsc .dsc-j.sel
+html.v2 :is(:is(#obj,#obj-acc) .obj-h.sel,#dsc .dsc-j.sel
 ,#vc#vc#vc#vc)::after{background:var(--ve-p)!important}
 /* le Mode Trading : « maintenant » à la couleur de la discipline, l'état du marché neutre quand rien ne se passe */
 html.v2 :is(#mt .mt-ses-now

@@ -734,8 +734,9 @@ prochain payout, couloirs dont l'écart suit la largeur, zone Mode boss, clic = 
 mode boss, prêts, le plus proche, reste à faire), puis les cartes (`.a2-cas-w`) ; **Séances** — le net des 30 dernières qui
 compte, l'anneau des gagnantes en tube, les barres des séances et la courbe du cumul en gris discret (`.a2-se-cum`), cinq
 instruments (série et ses pastilles, meilleure, pire, moyenne, gagnantes), les cinq dernières en petites cartes à page de
-date ; **Objectifs** — une carte à cadran par objectif de la semaine et du mois (`.a2-gk-*` : période, logo, anneau en tube,
-valeur / cible, reste ou marge ; atteint vert, dépassé rouge), « Tout voir », les séances restantes. Rien en mouvement réduit.
+date ; **Objectifs** — **les cartes-instruments de la page Objectifs elles-mêmes** (choix de l'utilisateur : `objCarteHTML(objEtat(g))`
+dans `#obj-acc`, les styles d'`objectifs.css` valent pour `:is(#obj,#obj-acc)` ; sans le module, de petites cartes à cadran `.a2-gk-*`),
+« Tout voir », les séances restantes. Rien en mouvement réduit.
 Test : `accueil.mjs` (et 390 844).
 
 ### La Discipline, ex-Risk Management (`outils/discipline/discipline.js` et `discipline.css`)

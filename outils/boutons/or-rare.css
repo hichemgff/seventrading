@@ -236,7 +236,7 @@ html.v2 .tbl td.num.or,html.v2 .tbl td .or{color:var(--nr-txt)!important}
 html.v2 .obj-anneau:not(.reussi):not(.rate) .obj-an .arc{stroke:#E8E8EC!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))!important}
 html.v2 .dsc-anneau:not(.parfait):not(.futur) .dsc-an .arc{stroke:#E8E8EC!important;filter:drop-shadow(0 0 8px rgba(255,255,255,.18))!important}
 html.v2 #dsc .dsc-mi .arc{stroke:#E8E8EC}
-html.v2 #obj i.partiel{background:rgba(255,255,255,.35)!important}
+html.v2 :is(#obj,#obj-acc) i.partiel{background:rgba(255,255,255,.35)!important}
 /* Cycles : le cycle choisi et l'ajout en blanc. */
 html.v2 .cyc-t.on b,html.v2 .cyc-t.on em{color:var(--nr-txt)!important}
 html.v2 .cyc-add{border-color:rgba(255,255,255,.18)!important}
