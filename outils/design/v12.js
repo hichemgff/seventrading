@@ -1,3 +1,18 @@
+/* Le tube du certificat (choix de l'utilisateur : « cet effet sur l'anneau, le sombre ») : un filtre SVG commun —
+   l'anneau vert garde son liseré, son cœur devient sombre, comme la pastille « Financé ». vert.css le pose sur les anneaux. */
+(function(){
+  function poser(){
+    if(document.getElementById('jd-tube'))return;
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML='<svg width="0" height="0" focusable="false"><filter id="jd-tube" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">'
+      +'<feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="m"/>'
+      +'<feComponentTransfer in="m" result="c"><feFuncA type="linear" slope="30"/></feComponentTransfer>'
+      +'<feFlood flood-color="#0F2318"/><feComposite in2="c" operator="in" result="coeur"/>'
+      +'<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="coeur"/></feMerge></filter></svg>';
+    document.body.appendChild(d);
+  }
+  if(document.body)poser();else document.addEventListener('DOMContentLoaded',poser);
+})();
 /* ═══ LE FILET DE SÉCURITÉ DES COINS ARRONDIS ═══
    Les vieux composants dessinés par le code (et ceux qui n'apparaissent qu'avec
    certaines données) peuvent encore arriver avec des angles vifs. Après chaque

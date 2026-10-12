@@ -14800,6 +14800,10 @@ html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important
 #acc2 .a2-an .f{stroke:rgba(255,255,255,.06);stroke-width:5}
 #acc2 .a2-an .v{stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
 #acc2 .a2-ca.fait .a2-an .v{stroke:var(--c2)}
+/* l'anneau en tube, à la matière de la pastille certificat (choix de l'utilisateur : « cet effet sur l'anneau, le sombre ») :
+   le liseré (.v, plus large) et, dessus, le cœur sombre teinté (.vi) */
+#acc2 .a2-an .v{stroke-width:7.5}
+#acc2 .a2-an .vi{fill:none;stroke:color-mix(in srgb,var(--c) 13%,#111113);stroke-width:4.6;stroke-linecap:round}
 #acc2 .a2-an .pt{fill:#0E0E10;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px var(--c))}
 #acc2 .a2-an .ddf{stroke:rgba(255,255,255,.05);stroke-width:2}
 #acc2 .a2-an .ddv{stroke:rgba(47,203,110,.45);stroke-width:2;stroke-linecap:round}
@@ -14831,7 +14835,7 @@ html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important
 /* l'arrivée : les crans s'allument un à un, l'anneau se trace, la courbe se dessine */
 .a2-entree .a2-an .cr line.on{animation:a2-cran .4s ease both;animation-delay:calc(var(--d,0ms) + 250ms + var(--k)*18ms)}
 @keyframes a2-cran{from{stroke:rgba(255,255,255,.13)}}
-.a2-entree .a2-an .v{animation:a2-anneau 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
+.a2-entree .a2-an :is(.v,.vi){animation:a2-anneau 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
 @keyframes a2-anneau{from{stroke-dasharray:0 100}}
 #acc2.a2-entree .a2-an .pt{animation:a2-pt .4s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0ms) + 1.2s) both,a2-souffle 2.6s ease-in-out 1.8s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes a2-pt{from{opacity:0;transform:scale(0)}}
@@ -14843,8 +14847,8 @@ html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important
 #acc2 .a2-an .pt{animation:a2-souffle 2.6s ease-in-out infinite}
 @keyframes a2-souffle{50%{filter:drop-shadow(0 0 11px var(--c))}}
 @media (max-width:640px){#acc2 .a2-ca-g,#acc2 .a2-an{width:168px}#acc2 .a2-an{height:168px}#acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:130px}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}}
-html.v2-calme #acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .vi,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}}
+html.v2-calme #acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .vi,.a2-an .pt,.a2-an .ddv,.a2-ca-sk path,.a2-ca-mot){animation:none!important}
 /* ══════ Tes séances : des cartes vivantes ══════ */
 .a2-se-tks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
 #acc2 .a2-st{min-height:118px}
@@ -20385,6 +20389,9 @@ html.v2 .account-card.cpt-c .cpt-mb:focus-visible{outline:2px solid #fff;outline
 .cpt-an .f{stroke:rgba(255,255,255,.06);stroke-width:5}
 .cpt-an .v{stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(var(--cf),.55))}
 .cpt-c.fait .cpt-an .v,.cpt-c.cpt-passed .cpt-an .v{stroke:var(--c2)}
+/* l'anneau en tube, à la matière de la pastille certificat : le liseré (.v) et son cœur sombre teinté (.vi) */
+.cpt-an .v{stroke-width:7.5}
+.cpt-an .vi{fill:none;stroke:color-mix(in srgb,var(--c) 13%,#111113);stroke-width:4.6;stroke-linecap:round}
 .cpt-an .pt{fill:#0E0E10;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px rgba(var(--cf),.6));transform-box:fill-box;transform-origin:center}
 .cpt-c.cpt-active .cpt-an .pt{animation:cpt-pt 2.6s ease-in-out infinite}
 @keyframes cpt-pt{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
@@ -20570,7 +20577,7 @@ html.v2 .cpt-menu .cpt-mi.danger:is(:hover,:focus,:focus-visible){background:rgb
 .cpt-entree .cpt-c{animation:cpt-monte .7s cubic-bezier(.2,.8,.2,1) both}
 .cpt-entree .cpt-an .cr line.on{animation:cpt-cran .4s ease both;animation-delay:calc(220ms + var(--k)*16ms)}
 @keyframes cpt-cran{from{stroke:rgba(255,255,255,.13)}}
-.cpt-entree .cpt-an .v,.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.3s cubic-bezier(.2,.8,.2,1) .15s both}
+.cpt-entree .cpt-an .v,.cpt-entree .cpt-an .vi,.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.3s cubic-bezier(.2,.8,.2,1) .15s both}
 @keyframes cpt-anneau{from{stroke-dasharray:0 100}}
 .cpt-entree .cpt-an .pt{animation:cpt-pt-in .45s cubic-bezier(.3,1.6,.5,1) 1.2s both}
 @keyframes cpt-pt-in{from{opacity:0;transform:scale(0)}}
@@ -20839,7 +20846,7 @@ html.v2 #account-page-host .modal-summary .summary-val{color:#F6F6F8!important;t
 #modal-hero.cpt-entree .cpt-fh-dec .mot{animation:cpt-mot 1.2s cubic-bezier(.16,1,.3,1) both}
 #modal-hero.cpt-entree .cpt-fh-dec .sol{animation:cpt-sol-in 1.1s cubic-bezier(.2,.8,.2,1) both,cpt-sol 6.5s linear 1.1s infinite}
 #modal-hero.cpt-entree .cpt-an .cr line.on{animation:cpt-cran .4s ease both;animation-delay:calc(200ms + var(--k)*16ms)}
-#modal-hero.cpt-entree .cpt-an .v,#modal-hero.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
+#modal-hero.cpt-entree .cpt-an .v,#modal-hero.cpt-entree .cpt-an .vi,#modal-hero.cpt-entree .cpt-an .ddv{animation:cpt-anneau 1.4s cubic-bezier(.2,.8,.2,1) .15s both}
 #modal-hero.cpt-entree .cpt-an .pt{animation:cpt-pt-in .45s cubic-bezier(.3,1.6,.5,1) 1.3s both}
 #modal-hero.cpt-entree .cpt-pc-v{animation:cpt-pc-v 1.2s cubic-bezier(.2,.8,.2,1) .3s both}
 @keyframes cpt-pc-v{from{width:0}}
@@ -21614,8 +21621,8 @@ html.v2 #account-page-host #modal-days .cpd-sbt>.day-field-label{display:flex!im
 .cpd-sb-mt>i{position:absolute;left:16px;font-style:normal;font-size:24px;font-weight:600;color:rgba(237,237,240,.45);pointer-events:none}
 html.v2 #account-page-host #modal-days .cpd-sb-mt input{width:100%!important;height:58px!important;padding:0 16px 0 36px!important;border-radius:14px!important;font-family:Geist,Inter,system-ui,sans-serif!important;
   font-size:28px!important;font-weight:700!important;font-variant-numeric:tabular-nums;color:#F6F6F8!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important}
-html.v2 #account-page-host #modal-days .day-card.validated .cpd-sb-mt input{color:#4BE08A!important;border-color:rgba(47,203,110,.35)!important}
-html.v2 #account-page-host #modal-days .day-card.failed .cpd-sb-mt input{color:#FF8A8E!important;border-color:rgba(242,85,90,.35)!important}
+html.v2 #account-page-host #modal-days .day-card.validated .cpd-sb-mt input{color:#F2F2F4!important;border-color:rgba(47,203,110,.35)!important}
+html.v2 #account-page-host #modal-days .day-card.failed .cpd-sb-mt input{color:#F2F2F4!important;border-color:rgba(242,85,90,.35)!important}
 html.v2 #account-page-host #modal-days .k-res .day-status-group{display:flex!important;width:100%;margin-top:10px;padding:3px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.09)!important}
 html.v2 #account-page-host #modal-days .k-res .day-st-btn{flex:1;justify-content:center;height:32px!important;border-radius:999px!important}
 /* la date */
@@ -21904,10 +21911,10 @@ html.v2 #account-page-host .cpd-dd-c .dd-c.mi .dd-v{color:#FF9F43!important}
 html.v2 #account-page-host .cpd-dd-c .dd-c.ko .dd-v{color:#FF8A8E!important}
 html.v2 #account-page-host .cpd .dd-s{font-size:12.5px;color:rgba(237,237,240,.5)}
 .cpd-dd-et{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;
-  color:#4BE08A;background:var(--vc-f,#111);border:1px solid var(--ve,rgba(47,203,110,.45))}
+  color:#F2F2F4;background:var(--vc-f,#111);border:1px solid var(--ve,rgba(47,203,110,.45))}
 .cpd-dd-et .cpt-ic{width:13px;height:13px}
-.cpd-dd-et.mi{color:#FFB66B;background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.17),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%);border-color:rgba(255,159,67,.5)}
-.cpd-dd-et.ko{color:#FF8A8E;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
+.cpd-dd-et.mi{color:#F2F2F4;background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.17),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%);border-color:rgba(255,159,67,.5)}
+.cpd-dd-et.ko{color:#F2F2F4;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
 .cpd-dd-bat{min-width:0}
 .cpd-dd-q{position:relative;height:18px}
 .cpd-dd-q span{position:absolute;left:var(--at);bottom:4px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:rgba(237,237,240,.4);white-space:nowrap}
@@ -24616,6 +24623,14 @@ html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.
   .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
   .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
 ,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:var(--ve-l)!important}
+/* … en tube, comme la pastille certificat (choix de l'utilisateur : « je veux cet effet sur l'anneau, le sombre ») : le liseré
+   garde le vert du certificat, le cœur est sombre (filtre #jd-tube de v12.js) ; pas les petits anneaux des cases du calendrier */
+html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,#acc2 .a2-ja .v,
+  #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ja-g path.v[stroke="#2FCB6E" i],
+  .dsc-anneau .arc,.dsc-mi .arc,.obj-anneau:not(.rate) .obj-an .arc,.obj-carte:not(.retard):not(.mal) .obj-ca .arc,.obj-ap-i:not(.mal) .obj-ap-an .arc,
+  .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
+  .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
+,#vc#vc#vc#vc){filter:url(#jd-tube) var(--ve-l)!important}
 /* les médaillons des repères (accueil) : la bague de crans */
 html.v2 :is(.ech3.plein .ech3-r .k
 ,#vc#vc#vc#vc){stroke:var(--ve)!important}
@@ -24706,6 +24721,7 @@ html.v2 :is(#cm .cm-pouls-pts>i.on
 html.v2 :is(
   .account-card.cpt-c .cpt-act.vif,.account-card.cpt-c .cpt-act.vif .cpt-ic,#modal-hero.cpt-fh .cpt-act.vif,#modal-hero.cpt-fh .cpt-act.vif .cpt-ic,
   .cpt-bd.ok.vif,.cpt-bd.ok.vif .cpt-bd-i,
+  #acc2 .a2-ca:not(.li) .a2-ca-ph,
   #acc2 .a2-st.vert b.a2-nb,#acc2 .a2-st.vert dd,#acc2 .a2-st.rouge b.a2-nb,#acc2 .a2-st.rouge dd,#acc2 .a2-st.reu .a2-st-r b,
   #view-home .hn-eq-c span svg,
   #account-page-host .cpd-tr .cpd-tr-v,#account-page-host .cpd-tr .hausse,#account-page-host .cpd-tr .baisse,#account-page-host .cpd-tr-m span,
@@ -54627,7 +54643,8 @@ function a2CarteHTML(c,i){
   var jauge='<svg class="a2-ja a2-an" viewBox="0 0 160 160" aria-hidden="true">'
     +'<g class="cr">'+crans+'</g>'
     +'<circle cx="80" cy="80" r="60" class="f" pathLength="100"/>'
-    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
+    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>'
+      +'<circle cx="80" cy="80" r="60" class="vi" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +(p>0?'<circle class="pt" cx="'+(80+60*Math.cos(ap)).toFixed(2)+'" cy="'+(80+60*Math.sin(ap)).toFixed(2)+'" r="4.2"/>':'')
     +(ddp!=null?'<circle cx="80" cy="80" r="51" class="ddf" pathLength="100"/><circle cx="80" cy="80" r="51" class="ddv'+(ddp<25?' alerte':ddp<50?' mi':'')+'" pathLength="100" stroke-dasharray="'+ddp.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +'</svg>';
@@ -71546,6 +71563,7 @@ function cptCadranHTML(E,R){
   var r=60*sc, ap=(p/100)*Math.PI*2-Math.PI/2, s='';
   s+='<g class="cr">'+crans+'</g><circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="f" pathLength="100"/>';
   if(p>0)s+='<circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
+    +'<circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="vi" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
     +'<circle class="pt" cx="'+(R+r*Math.cos(ap)).toFixed(2)+'" cy="'+(R+r*Math.sin(ap)).toFixed(2)+'" r="'+(4.2*sc).toFixed(2)+'"/>';
   if(E.apex&&E.cyc&&E.cyc.B>0&&E.cible>0){
     var ab=(E.cyc.B/E.cible)*Math.PI*2-Math.PI/2;
@@ -76712,6 +76730,21 @@ function jdMenuReplier(off){
   function go(){tout(document);new MutationObserver(function(M){M.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)tout(n)})})}).observe(document.body,{childList:true,subtree:true})}
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
   window.jdCalendrier=equiper; window.jdCalendrierFermer=fermer;
+})();
+/* Le tube du certificat (choix de l'utilisateur : « cet effet sur l'anneau, le sombre ») : un filtre SVG commun —
+   l'anneau vert garde son liseré, son cœur devient sombre, comme la pastille « Financé ». vert.css le pose sur les anneaux. */
+(function(){
+  function poser(){
+    if(document.getElementById('jd-tube'))return;
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML='<svg width="0" height="0" focusable="false"><filter id="jd-tube" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">'
+      +'<feMorphology in="SourceAlpha" operator="erode" radius="1.1" result="m"/>'
+      +'<feComponentTransfer in="m" result="c"><feFuncA type="linear" slope="30"/></feComponentTransfer>'
+      +'<feFlood flood-color="#0F2318"/><feComposite in2="c" operator="in" result="coeur"/>'
+      +'<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="coeur"/></feMerge></filter></svg>';
+    document.body.appendChild(d);
+  }
+  if(document.body)poser();else document.addEventListener('DOMContentLoaded',poser);
 })();
 /* ═══ LE FILET DE SÉCURITÉ DES COINS ARRONDIS ═══
    Les vieux composants dessinés par le code (et ceux qui n'apparaissent qu'avec

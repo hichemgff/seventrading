@@ -279,7 +279,8 @@ function a2CarteHTML(c,i){
   var jauge='<svg class="a2-ja a2-an" viewBox="0 0 160 160" aria-hidden="true">'
     +'<g class="cr">'+crans+'</g>'
     +'<circle cx="80" cy="80" r="60" class="f" pathLength="100"/>'
-    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
+    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>'
+      +'<circle cx="80" cy="80" r="60" class="vi" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +(p>0?'<circle class="pt" cx="'+(80+60*Math.cos(ap)).toFixed(2)+'" cy="'+(80+60*Math.sin(ap)).toFixed(2)+'" r="4.2"/>':'')
     +(ddp!=null?'<circle cx="80" cy="80" r="51" class="ddf" pathLength="100"/><circle cx="80" cy="80" r="51" class="ddv'+(ddp<25?' alerte':ddp<50?' mi':'')+'" pathLength="100" stroke-dasharray="'+ddp.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
     +'</svg>';

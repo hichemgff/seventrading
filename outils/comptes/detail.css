@@ -653,8 +653,8 @@ html.v2 #account-page-host #modal-days .cpd-sbt>.day-field-label{display:flex!im
 .cpd-sb-mt>i{position:absolute;left:16px;font-style:normal;font-size:24px;font-weight:600;color:rgba(237,237,240,.45);pointer-events:none}
 html.v2 #account-page-host #modal-days .cpd-sb-mt input{width:100%!important;height:58px!important;padding:0 16px 0 36px!important;border-radius:14px!important;font-family:Geist,Inter,system-ui,sans-serif!important;
   font-size:28px!important;font-weight:700!important;font-variant-numeric:tabular-nums;color:#F6F6F8!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important}
-html.v2 #account-page-host #modal-days .day-card.validated .cpd-sb-mt input{color:#4BE08A!important;border-color:rgba(47,203,110,.35)!important}
-html.v2 #account-page-host #modal-days .day-card.failed .cpd-sb-mt input{color:#FF8A8E!important;border-color:rgba(242,85,90,.35)!important}
+html.v2 #account-page-host #modal-days .day-card.validated .cpd-sb-mt input{color:#F2F2F4!important;border-color:rgba(47,203,110,.35)!important}
+html.v2 #account-page-host #modal-days .day-card.failed .cpd-sb-mt input{color:#F2F2F4!important;border-color:rgba(242,85,90,.35)!important}
 html.v2 #account-page-host #modal-days .k-res .day-status-group{display:flex!important;width:100%;margin-top:10px;padding:3px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.09)!important}
 html.v2 #account-page-host #modal-days .k-res .day-st-btn{flex:1;justify-content:center;height:32px!important;border-radius:999px!important}
 /* la date */
@@ -943,10 +943,10 @@ html.v2 #account-page-host .cpd-dd-c .dd-c.mi .dd-v{color:#FF9F43!important}
 html.v2 #account-page-host .cpd-dd-c .dd-c.ko .dd-v{color:#FF8A8E!important}
 html.v2 #account-page-host .cpd .dd-s{font-size:12.5px;color:rgba(237,237,240,.5)}
 .cpd-dd-et{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;
-  color:#4BE08A;background:var(--vc-f,#111);border:1px solid var(--ve,rgba(47,203,110,.45))}
+  color:#F2F2F4;background:var(--vc-f,#111);border:1px solid var(--ve,rgba(47,203,110,.45))}
 .cpd-dd-et .cpt-ic{width:13px;height:13px}
-.cpd-dd-et.mi{color:#FFB66B;background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.17),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%);border-color:rgba(255,159,67,.5)}
-.cpd-dd-et.ko{color:#FF8A8E;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
+.cpd-dd-et.mi{color:#F2F2F4;background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.17),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%);border-color:rgba(255,159,67,.5)}
+.cpd-dd-et.ko{color:#F2F2F4;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
 .cpd-dd-bat{min-width:0}
 .cpd-dd-q{position:relative;height:18px}
 .cpd-dd-q span{position:absolute;left:var(--at);bottom:4px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:rgba(237,237,240,.4);white-space:nowrap}

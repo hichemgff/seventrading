@@ -1496,6 +1496,11 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
   texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
   pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
+- **Les anneaux verts en tube, comme la pastille certificat** (choix de l'utilisateur : « je veux cet effet sur l'anneau, le sombre
+  pas le pâle ») : le liseré au vert du certificat, le cœur sombre teinté — cadrans des cartes de compte, de l'accueil et de la fiche
+  (`.v` + `.vi` de `cptCadranHTML` / `a2CarteHTML`), et tous les autres anneaux verts par le filtre SVG commun `#jd-tube` (posé par
+  `v12.js`, `filter:url(#jd-tube)` dans `vert.css` ; pas les petits anneaux des cases du calendrier). Les pastilles d'état
+  (« Financé », « Au-dessus de la base ») et le montant d'une séance validée : texte blanc.
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
   profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
   anneau sombre, pas blanc.
