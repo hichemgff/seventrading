@@ -328,3 +328,47 @@ function cptCalRendre(E){
   h.style.display=html?'':'none';
   if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html}
 }
+
+/* ══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache, upgrade le design ») ══
+   Le logo de la firme, le nom du compte, sa phase en pastille, la firme et la taille ; puis la vie du compte
+   en frise — Créé le → Passé le → Cramé le (mêmes champs date et même setAccountDate qu'avant), la durée —,
+   et « Dupliquer » en bouton de verre. L'ancien thème garde la barre d'origine. */
+(function(){
+  var orig=window.renderAccountLife;
+  if(typeof orig!=='function')return;
+  function jours(a,b){return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000))}
+  window.renderAccountLife=function(acc,name){
+    if(!cptV2())return orig.apply(this,arguments);
+    var host=document.getElementById('acc-life'), bar=host&&host.closest('.acc-page-bar');
+    if(!host||!bar)return orig.apply(this,arguments);
+    bar.classList.add('cpt-bar2');
+    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
+    var st=acc.state==='blown'?' ko':acc.state==='passed'?' ok':'';
+    // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
+    var t=document.getElementById('acc-page-title');
+    if(t){
+      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner';
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'
+        +'<small><em class="cpt-bar-ph '+ph[1]+st+'">'+ph[0]+(acc.state==='blown'?' · cramé':acc.state==='passed'?' · validé':'')+'</em>'
+        +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
+    }
+    // la vie du compte en frise
+    var E=[['createdAt','Créé le','new'],['passedAt','Passé le','ok'],['blownAt','Cramé le','ko']];
+    var html='<div class="cpt-vie" data-carre role="group" aria-label="La vie du compte">'+E.map(function(e,k){
+      var v=String(acc[e[0]]||'').slice(0,10), on=!!v;
+      return (k?'<i class="cpt-vie-l'+(on?' on '+e[2]:'')+'" aria-hidden="true"></i>':'')
+        +'<label class="cpt-vie-e '+e[2]+(on?' on':'')+'"><span class="cpt-vie-p" aria-hidden="true"></span>'
+        +'<span class="cpt-vie-t">'+e[1]+'</span>'
+        +'<input type="date" class="life-in d-'+e[2]+'" value="'+cptE(v)+'" aria-label="'+e[1]+'" '
+        +'onchange="setAccountDate(\''+cptE(name)+'\',\''+e[0]+'\',this.value,this)"/></label>';
+    }).join('');
+    var fin=acc.passedAt||acc.blownAt, dur=acc.createdAt?jours(acc.createdAt,fin||new Date().toISOString().slice(0,10)):null;
+    html+=(dur!=null?'<span class="cpt-vie-d"><span class="cpt-vie-t">'+(fin?'Durée':'En cours depuis')+'</span><span class="cpt-vie-n"><b>'+dur+'</b> jour'+(dur>1?'s':'')+'</span></span>':'')+'</div>';
+    host.innerHTML=html;
+    // Dupliquer : icône, bulle maison
+    var dup=bar.querySelector('.acc-dup');
+    if(dup&&!dup.dataset.cpt){dup.dataset.cpt='1';dup.removeAttribute('title');dup.setAttribute('data-tip','Créer un ou plusieurs comptes identiques');dup.innerHTML=cptIco('copie')+'<span>Dupliquer</span>'}
+    var bk=bar.querySelector('.acc-back:not(.acc-dup)');
+    if(bk&&!bk.dataset.cpt){bk.dataset.cpt='1';bk.innerHTML='<svg class="cpt-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 3.4L5.2 8l4.6 4.6"/></svg><span>Retour</span>'}
+  };
+})();

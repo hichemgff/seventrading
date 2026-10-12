@@ -21292,9 +21292,9 @@ html.v2 #view-account .acc-page-bar .acc-back:focus-visible{outline:2px solid rg
 html.v2 #view-account .acc-page-title{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:16px!important;font-weight:650!important;color:#F4F4F6!important;letter-spacing:-.01em!important;
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 180px}
 html.v2 #view-account .acc-life{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-html.v2 #view-account .acc-life>div{display:flex;flex-direction:column;gap:3px}
+html.v2 #view-account .acc-life>div:not(.cpt-vie){display:flex;flex-direction:column;gap:3px}
 html.v2 #view-account .acc-life b{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:10.5px!important;font-weight:600!important;color:rgba(237,237,240,.5)!important;padding-left:4px}
-html.v2 #view-account .acc-life span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#E8E8EC}
+html.v2 #view-account .acc-life>div:not(.cpt-vie)>span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#E8E8EC}
 html.v2 #view-account .acc-life input.life-in{height:32px!important;min-height:0!important;border-radius:10px!important;font-size:12.5px!important;padding:0 10px!important;width:138px!important}
 
 /* la fiche en page : plus de grand panneau autour, des plaques */
@@ -21574,8 +21574,71 @@ html.v2 #account-page-host #modal-days .day-card.cpt-eclaire{animation:cpt-eclai
   html.v2 #modal-kpi.cpt-fk .kpi-val{font-size:19px!important}
   html.v2 #view-account .acc-page-title{flex-basis:100%;order:2}
   html.v2 #view-account .acc-life{order:3;width:100%}
-  html.v2 #view-account .acc-life>div{flex:1 1 120px}
+  html.v2 #view-account .acc-life>div:not(.cpt-vie){flex:1 1 120px}
   html.v2 #view-account .acc-life input.life-in{width:100%!important}
+}
+
+/* ═══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache ») : identité, vie du compte en frise ═══ */
+html.v2 #view-account .acc-page-bar.cpt-bar2{position:relative;gap:12px 18px;padding:12px 14px!important;border-radius:22px!important;overflow:hidden;
+  background:var(--lg-bg,linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02)))!important;border:1px solid rgba(255,255,255,.09)!important}
+html.v2 #view-account .cpt-bar2::before{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);pointer-events:none}
+html.v2 #view-account .cpt-bar2 .acc-back{gap:6px!important;padding:0 14px 0 10px!important;height:38px!important}
+html.v2 #view-account .cpt-bar2 .acc-back .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.v2 #view-account .cpt-bar2 .acc-page-title{display:flex;align-items:center;gap:12px;flex:1 1 260px;min-width:0;white-space:normal}
+html.v2 #view-account .cpt-bar-lg .cpt-lg{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:12px}
+html.v2 #view-account .cpt-bar-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+html.v2 #view-account .cpt-bar-id b{font-size:17px;font-weight:650;color:#F4F4F6;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 #view-account .cpt-bar-id small{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:rgba(237,237,240,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #view-account .cpt-bar-ph{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:#F2F2F4;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+html.v2 #view-account .cpt-bar-ph::before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+html.v2 #view-account .cpt-bar-ph.fi,html.v2 #view-account .cpt-bar-ph.ok{background:var(--vc-f,#101a14);border-color:var(--ve,rgba(47,203,110,.45))}
+html.v2 #view-account .cpt-bar-ph.fi::before,html.v2 #view-account .cpt-bar-ph.ok::before{background:var(--ve-p,rgba(47,203,110,.55))}
+html.v2 #view-account .cpt-bar-ph.li{background:linear-gradient(160deg,#18141f,#0e0e10 72%);border-color:rgba(168,82,241,.5)}
+html.v2 #view-account .cpt-bar-ph.li::before{background:#A852F1}
+html.v2 #view-account .cpt-bar-ph.ko{background:var(--rc-f,#1a1011);border-color:var(--rc-b,rgba(242,85,90,.5))}
+html.v2 #view-account .cpt-bar-ph.ko::before{background:#F2555A}
+/* la vie du compte : trois étapes reliées, la durée */
+html.v2 #view-account .cpt-bar2 .acc-life{margin-left:auto!important;display:block!important}
+html.v2 #view-account .acc-life>div.cpt-vie{flex-direction:row;display:flex;align-items:center;gap:0;padding:6px 8px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06)}
+html.v2 #view-account .acc-life .cpt-vie-e{display:flex;flex-direction:column;gap:3px;position:relative;padding:2px 6px 2px 22px;cursor:pointer}
+html.v2 #view-account .acc-life .cpt-vie-p{position:absolute;left:6px;top:7px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:#0e0e10}
+html.v2 #view-account .acc-life .cpt-vie-e.on.new .cpt-vie-p{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.18)}
+html.v2 #view-account .acc-life .cpt-vie-e.on.ok .cpt-vie-p{border-color:var(--ve,rgba(47,203,110,.45));background:var(--ve-p,rgba(47,203,110,.55))}
+html.v2 #view-account .acc-life .cpt-vie-e.on.ko .cpt-vie-p{border-color:rgba(242,85,90,.6);background:#F2555A}
+html.v2 #view-account .acc-life .cpt-vie-t{font-size:10.5px;font-weight:600;color:rgba(237,237,240,.5);white-space:nowrap}
+html.v2 #view-account .acc-life .cpt-vie-e:not(.on) input.life-in{color:rgba(237,237,240,.35)!important}
+html.v2 #view-account .acc-life .cpt-vie input.life-in{width:120px!important;height:30px!important;border-radius:9px!important;font-size:12.5px!important;padding:0 8px!important;
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important}
+html.v2 #view-account .acc-life .cpt-vie input.life-in:hover{border-color:rgba(255,255,255,.2)!important}
+html.v2 #view-account .acc-life .cpt-vie-l{flex:0 0 18px;height:1.5px;margin:16px 2px 0;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 3px,transparent 3px 6px)}
+html.v2 #view-account .acc-life .cpt-vie-l.on{background:rgba(255,255,255,.35)}
+html.v2 #view-account .acc-life .cpt-vie-l.on.ok{background:var(--ve,rgba(47,203,110,.45))}
+html.v2 #view-account .acc-life .cpt-vie-l.on.ko{background:rgba(242,85,90,.55)}
+html.v2 #view-account .acc-life .cpt-vie-d{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding:2px 4px 2px 12px;border-left:1px solid rgba(255,255,255,.08);font-size:12px;color:rgba(237,237,240,.6);white-space:nowrap}
+html.v2 #view-account .acc-life .cpt-vie-n{display:block;font-size:12px;color:rgba(237,237,240,.6);line-height:30px}
+html.v2 #view-account .acc-life .cpt-vie-d b{display:inline!important;font-size:17px!important;font-weight:650!important;color:#F2F2F4!important;font-variant-numeric:tabular-nums;margin:0 3px 0 0!important;padding:0!important}
+@media (min-width:861px){
+  html.v2 #view-account .acc-page-bar.cpt-bar2{flex-wrap:nowrap}
+  html.v2 #view-account .cpt-bar2 .acc-page-title{flex:1 1 auto}
+  html.v2 #view-account .cpt-bar2 .acc-life,html.v2 #view-account .cpt-bar2 .acc-dup,html.v2 #view-account .cpt-bar2 .acc-back{flex:0 0 auto}
+}
+html.v2 #view-account .cpt-bar-f{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:861px) and (max-width:1280px){html.v2 #view-account .cpt-bar-f{display:none}}
+html.v2 #view-account .cpt-bar2 .acc-dup{gap:7px!important;height:38px!important;margin-left:0!important}
+html.v2 #view-account .cpt-bar2 .acc-dup .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){
+  html.v2 #view-account .cpt-bar2 .acc-page-title{order:2;flex:1 1 100%}
+  html.v2 #view-account .cpt-bar2 .acc-dup{order:1;margin-left:auto!important}
+  html.v2 #view-account .cpt-bar2 .acc-life{order:3;width:100%;margin-left:0!important}
+  html.v2 #view-account .acc-life>div.cpt-vie{flex-wrap:wrap;row-gap:8px}
+  html.v2 #view-account .acc-life .cpt-vie-e{flex:1 1 100%;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;padding:2px 2px 2px 22px}
+  html.v2 #view-account .acc-life .cpt-vie-p{top:50%;margin-top:-5px}
+  html.v2 #view-account .acc-life .cpt-vie-t{font-size:12.5px}
+  html.v2 #view-account .acc-life .cpt-vie input.life-in{width:170px!important;height:40px!important}
+  html.v2 #view-account .acc-life .cpt-vie-l{display:none}
+  html.v2 #view-account .acc-life .cpt-vie-d{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px;margin:0;border-left:0;border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 2px}
+  html.v2 #view-account .cpt-bar2 .acc-back,html.v2 #view-account .cpt-bar2 .acc-dup{height:40px!important}
 }
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, sous le pupitre (outils/comptes/detail.js) ═══
    Même langage que le pupitre du haut : verre gris du site, liseré à la couleur du compte, mot géant en
@@ -29950,6 +30013,7 @@ function jourBascule(i){
   const el=document.getElementById('dc-'+i);
   if(el)el.classList.toggle('open',!!jourPlis[k]);
   majFold();
+  if(jourPlis[k]&&el&&el.querySelector('.sg[data-sg]'))setTimeout(function(){try{sgMonterTout()}catch(e){console.error('graphique:',e)}},0);
 }
 function majFold(){
   const b=document.getElementById('fc-fold');
@@ -45313,6 +45377,8 @@ function sgMonterTout(){
     if(g&&g.hote&&!g.hote.isConnected){try{g.chart.remove()}catch(_){}delete sgGraphes[k]}
   });
   document.querySelectorAll('.sg[data-sg]').forEach(function(el){
+    // une séance repliée attend d'être ouverte : pas de bougies chargées pour rien
+    const dc=el.closest('.day-card');if(dc&&!dc.classList.contains('open'))return;
     const g=sgGraphes[el.dataset.sg];
     if(!g||g.hote!==el.querySelector('.sg-c'))sgMonter(el);
   });
@@ -45529,7 +45595,7 @@ function tvJourCarnet(i,d){
   const iso=String(d.date||'').slice(0,10);
   const l=iso?tvTrier(C.tv.trades.filter(function(t){return t.date===iso})):[];
   if(!l.length){
-    return '<div class="tvj vide"><span class="tvj-t">Carnet de la séance</span>'
+    return '<div class="tvj vide"><span class="tvj-t">Détail de la séance</span>'
       +'<span class="tvj-n">Aucun trade importé'+(iso?'':' — date à renseigner')
       +'</span><span class="tvj-a">« ⤓ CSV du jour » ci-dessus</span></div>';
   }
@@ -45560,9 +45626,8 @@ function tvJourCarnet(i,d){
         +tvCadrans(R)
         +tvGrille(R,true)
         +'<div class="tv-chart">'+tvCourbe(l,taux,'P&L de la séance — cumulé',tvSigne(R.net))+'</div>'
-        +sgBlocHTML(i,iso,l)
-        // L'ancien « Entrées et sorties de la séance » et sa relecture ont
-        // laissé la place au graphique en bougies.
+        // Le graphique en bougies est sorti du dépliant : il se montre dès que la
+        // séance est ouverte (choix de l'utilisateur), juste au-dessus du détail.
         +tvTable(l,taux)
       +'</div>'
     : '';
@@ -45570,11 +45635,11 @@ function tvJourCarnet(i,d){
   // bouton dans un bouton n'est pas du HTML valide, et le clic de l'un
   // déclencherait l'autre.
   tvBrancherTip();
-  return '<div class="tvj'+(ouvert?' on':'')+'">'
+  return sgBlocHTML(i,iso,l)+'<div class="tvj'+(ouvert?' on':'')+'">'
     +'<div class="tvj-hd">'
       +'<button type="button" class="tvj-h" onclick="event.stopPropagation();tvJourPlier('+i+')">'
         +'<span class="tvj-ch">▾</span>'
-        +'<span class="tvj-t">Carnet de la séance</span>'
+        +'<span class="tvj-t">Détail de la séance</span>'
         +'<span class="tvj-n">'+R.n+' trades · '+R.longs+'L / '+R.shorts+'S · '
           +tvPct(R.tauxG)+' gagnés · frais −'+tvUsd(R.frais)+'</span>'
         +'<span class="tvj-p '+tvCls(R.net)+'">'+tvSigne(R.net)+'</span>'
@@ -74466,6 +74531,50 @@ function cptCalRendre(E){
   h.style.display=html?'':'none';
   if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html}
 }
+
+/* ══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache, upgrade le design ») ══
+   Le logo de la firme, le nom du compte, sa phase en pastille, la firme et la taille ; puis la vie du compte
+   en frise — Créé le → Passé le → Cramé le (mêmes champs date et même setAccountDate qu'avant), la durée —,
+   et « Dupliquer » en bouton de verre. L'ancien thème garde la barre d'origine. */
+(function(){
+  var orig=window.renderAccountLife;
+  if(typeof orig!=='function')return;
+  function jours(a,b){return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000))}
+  window.renderAccountLife=function(acc,name){
+    if(!cptV2())return orig.apply(this,arguments);
+    var host=document.getElementById('acc-life'), bar=host&&host.closest('.acc-page-bar');
+    if(!host||!bar)return orig.apply(this,arguments);
+    bar.classList.add('cpt-bar2');
+    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
+    var st=acc.state==='blown'?' ko':acc.state==='passed'?' ok':'';
+    // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
+    var t=document.getElementById('acc-page-title');
+    if(t){
+      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner';
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'
+        +'<small><em class="cpt-bar-ph '+ph[1]+st+'">'+ph[0]+(acc.state==='blown'?' · cramé':acc.state==='passed'?' · validé':'')+'</em>'
+        +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
+    }
+    // la vie du compte en frise
+    var E=[['createdAt','Créé le','new'],['passedAt','Passé le','ok'],['blownAt','Cramé le','ko']];
+    var html='<div class="cpt-vie" data-carre role="group" aria-label="La vie du compte">'+E.map(function(e,k){
+      var v=String(acc[e[0]]||'').slice(0,10), on=!!v;
+      return (k?'<i class="cpt-vie-l'+(on?' on '+e[2]:'')+'" aria-hidden="true"></i>':'')
+        +'<label class="cpt-vie-e '+e[2]+(on?' on':'')+'"><span class="cpt-vie-p" aria-hidden="true"></span>'
+        +'<span class="cpt-vie-t">'+e[1]+'</span>'
+        +'<input type="date" class="life-in d-'+e[2]+'" value="'+cptE(v)+'" aria-label="'+e[1]+'" '
+        +'onchange="setAccountDate(\''+cptE(name)+'\',\''+e[0]+'\',this.value,this)"/></label>';
+    }).join('');
+    var fin=acc.passedAt||acc.blownAt, dur=acc.createdAt?jours(acc.createdAt,fin||new Date().toISOString().slice(0,10)):null;
+    html+=(dur!=null?'<span class="cpt-vie-d"><span class="cpt-vie-t">'+(fin?'Durée':'En cours depuis')+'</span><span class="cpt-vie-n"><b>'+dur+'</b> jour'+(dur>1?'s':'')+'</span></span>':'')+'</div>';
+    host.innerHTML=html;
+    // Dupliquer : icône, bulle maison
+    var dup=bar.querySelector('.acc-dup');
+    if(dup&&!dup.dataset.cpt){dup.dataset.cpt='1';dup.removeAttribute('title');dup.setAttribute('data-tip','Créer un ou plusieurs comptes identiques');dup.innerHTML=cptIco('copie')+'<span>Dupliquer</span>'}
+    var bk=bar.querySelector('.acc-back:not(.acc-dup)');
+    if(bk&&!bk.dataset.cpt){bk.dataset.cpt='1';bk.innerHTML='<svg class="cpt-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 3.4L5.2 8l4.6 4.6"/></svg><span>Retour</span>'}
+  };
+})();
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, sous le pupitre (outils/comptes/detail.js) ═══
    Choix de l'utilisateur : du haut de la fiche il ne garde que le pupitre (« la seule chose que j'aime
    bien c'est le haut ») ; tout le reste est refait dans le même langage, « beaucoup plus visuel », avec
@@ -75168,7 +75277,7 @@ var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="
 function cpdEstYT(u){return /youtu\.?be/i.test(String(u||''))}
 /* La séance dépliée, en plaques (choix de l'utilisateur : « pas fou, tu peux faire mieux ») : en tête le
    résultat (le P&L en grand, l'état), la date et son relevé, la note sur 10 en jauge ; puis les horaires et la
-   vidéo côte à côte, les notes, le carnet de la séance (avec son graphique) et l'équation. La capture du
+   vidéo côte à côte, les notes, le graphique de la séance, le détail de la séance et l’équation. La capture du
    graphique n'est plus proposée (le graphique de la séance la remplace) : elle reste cachée, et un relevé
    Tradovate lâché sur la séance va toujours dans son carnet. */
 var CPD_CHAMPS=[[/^P&L/,'usd','res'],[/Plages/,'horloge','hor'],[/Note de session/,'regle','note'],[/Vidéo/,'play','vid'],[/Capture/,'image','cap'],[/Notes de session/,'crayon','txt'],

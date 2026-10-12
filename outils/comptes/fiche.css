@@ -10,9 +10,9 @@ html.v2 #view-account .acc-page-bar .acc-back:focus-visible{outline:2px solid rg
 html.v2 #view-account .acc-page-title{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:16px!important;font-weight:650!important;color:#F4F4F6!important;letter-spacing:-.01em!important;
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 180px}
 html.v2 #view-account .acc-life{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-html.v2 #view-account .acc-life>div{display:flex;flex-direction:column;gap:3px}
+html.v2 #view-account .acc-life>div:not(.cpt-vie){display:flex;flex-direction:column;gap:3px}
 html.v2 #view-account .acc-life b{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:10.5px!important;font-weight:600!important;color:rgba(237,237,240,.5)!important;padding-left:4px}
-html.v2 #view-account .acc-life span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#E8E8EC}
+html.v2 #view-account .acc-life>div:not(.cpt-vie)>span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#E8E8EC}
 html.v2 #view-account .acc-life input.life-in{height:32px!important;min-height:0!important;border-radius:10px!important;font-size:12.5px!important;padding:0 10px!important;width:138px!important}
 
 /* la fiche en page : plus de grand panneau autour, des plaques */
@@ -292,6 +292,69 @@ html.v2 #account-page-host #modal-days .day-card.cpt-eclaire{animation:cpt-eclai
   html.v2 #modal-kpi.cpt-fk .kpi-val{font-size:19px!important}
   html.v2 #view-account .acc-page-title{flex-basis:100%;order:2}
   html.v2 #view-account .acc-life{order:3;width:100%}
-  html.v2 #view-account .acc-life>div{flex:1 1 120px}
+  html.v2 #view-account .acc-life>div:not(.cpt-vie){flex:1 1 120px}
   html.v2 #view-account .acc-life input.life-in{width:100%!important}
+}
+
+/* ═══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache ») : identité, vie du compte en frise ═══ */
+html.v2 #view-account .acc-page-bar.cpt-bar2{position:relative;gap:12px 18px;padding:12px 14px!important;border-radius:22px!important;overflow:hidden;
+  background:var(--lg-bg,linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02)))!important;border:1px solid rgba(255,255,255,.09)!important}
+html.v2 #view-account .cpt-bar2::before{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);pointer-events:none}
+html.v2 #view-account .cpt-bar2 .acc-back{gap:6px!important;padding:0 14px 0 10px!important;height:38px!important}
+html.v2 #view-account .cpt-bar2 .acc-back .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.v2 #view-account .cpt-bar2 .acc-page-title{display:flex;align-items:center;gap:12px;flex:1 1 260px;min-width:0;white-space:normal}
+html.v2 #view-account .cpt-bar-lg .cpt-lg{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:12px}
+html.v2 #view-account .cpt-bar-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+html.v2 #view-account .cpt-bar-id b{font-size:17px;font-weight:650;color:#F4F4F6;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 #view-account .cpt-bar-id small{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:rgba(237,237,240,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #view-account .cpt-bar-ph{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:#F2F2F4;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+html.v2 #view-account .cpt-bar-ph::before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+html.v2 #view-account .cpt-bar-ph.fi,html.v2 #view-account .cpt-bar-ph.ok{background:var(--vc-f,#101a14);border-color:var(--ve,rgba(47,203,110,.45))}
+html.v2 #view-account .cpt-bar-ph.fi::before,html.v2 #view-account .cpt-bar-ph.ok::before{background:var(--ve-p,rgba(47,203,110,.55))}
+html.v2 #view-account .cpt-bar-ph.li{background:linear-gradient(160deg,#18141f,#0e0e10 72%);border-color:rgba(168,82,241,.5)}
+html.v2 #view-account .cpt-bar-ph.li::before{background:#A852F1}
+html.v2 #view-account .cpt-bar-ph.ko{background:var(--rc-f,#1a1011);border-color:var(--rc-b,rgba(242,85,90,.5))}
+html.v2 #view-account .cpt-bar-ph.ko::before{background:#F2555A}
+/* la vie du compte : trois étapes reliées, la durée */
+html.v2 #view-account .cpt-bar2 .acc-life{margin-left:auto!important;display:block!important}
+html.v2 #view-account .acc-life>div.cpt-vie{flex-direction:row;display:flex;align-items:center;gap:0;padding:6px 8px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06)}
+html.v2 #view-account .acc-life .cpt-vie-e{display:flex;flex-direction:column;gap:3px;position:relative;padding:2px 6px 2px 22px;cursor:pointer}
+html.v2 #view-account .acc-life .cpt-vie-p{position:absolute;left:6px;top:7px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);background:#0e0e10}
+html.v2 #view-account .acc-life .cpt-vie-e.on.new .cpt-vie-p{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.18)}
+html.v2 #view-account .acc-life .cpt-vie-e.on.ok .cpt-vie-p{border-color:var(--ve,rgba(47,203,110,.45));background:var(--ve-p,rgba(47,203,110,.55))}
+html.v2 #view-account .acc-life .cpt-vie-e.on.ko .cpt-vie-p{border-color:rgba(242,85,90,.6);background:#F2555A}
+html.v2 #view-account .acc-life .cpt-vie-t{font-size:10.5px;font-weight:600;color:rgba(237,237,240,.5);white-space:nowrap}
+html.v2 #view-account .acc-life .cpt-vie-e:not(.on) input.life-in{color:rgba(237,237,240,.35)!important}
+html.v2 #view-account .acc-life .cpt-vie input.life-in{width:120px!important;height:30px!important;border-radius:9px!important;font-size:12.5px!important;padding:0 8px!important;
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important}
+html.v2 #view-account .acc-life .cpt-vie input.life-in:hover{border-color:rgba(255,255,255,.2)!important}
+html.v2 #view-account .acc-life .cpt-vie-l{flex:0 0 18px;height:1.5px;margin:16px 2px 0;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 3px,transparent 3px 6px)}
+html.v2 #view-account .acc-life .cpt-vie-l.on{background:rgba(255,255,255,.35)}
+html.v2 #view-account .acc-life .cpt-vie-l.on.ok{background:var(--ve,rgba(47,203,110,.45))}
+html.v2 #view-account .acc-life .cpt-vie-l.on.ko{background:rgba(242,85,90,.55)}
+html.v2 #view-account .acc-life .cpt-vie-d{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding:2px 4px 2px 12px;border-left:1px solid rgba(255,255,255,.08);font-size:12px;color:rgba(237,237,240,.6);white-space:nowrap}
+html.v2 #view-account .acc-life .cpt-vie-n{display:block;font-size:12px;color:rgba(237,237,240,.6);line-height:30px}
+html.v2 #view-account .acc-life .cpt-vie-d b{display:inline!important;font-size:17px!important;font-weight:650!important;color:#F2F2F4!important;font-variant-numeric:tabular-nums;margin:0 3px 0 0!important;padding:0!important}
+@media (min-width:861px){
+  html.v2 #view-account .acc-page-bar.cpt-bar2{flex-wrap:nowrap}
+  html.v2 #view-account .cpt-bar2 .acc-page-title{flex:1 1 auto}
+  html.v2 #view-account .cpt-bar2 .acc-life,html.v2 #view-account .cpt-bar2 .acc-dup,html.v2 #view-account .cpt-bar2 .acc-back{flex:0 0 auto}
+}
+html.v2 #view-account .cpt-bar-f{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:861px) and (max-width:1280px){html.v2 #view-account .cpt-bar-f{display:none}}
+html.v2 #view-account .cpt-bar2 .acc-dup{gap:7px!important;height:38px!important;margin-left:0!important}
+html.v2 #view-account .cpt-bar2 .acc-dup .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:860px){
+  html.v2 #view-account .cpt-bar2 .acc-page-title{order:2;flex:1 1 100%}
+  html.v2 #view-account .cpt-bar2 .acc-dup{order:1;margin-left:auto!important}
+  html.v2 #view-account .cpt-bar2 .acc-life{order:3;width:100%;margin-left:0!important}
+  html.v2 #view-account .acc-life>div.cpt-vie{flex-wrap:wrap;row-gap:8px}
+  html.v2 #view-account .acc-life .cpt-vie-e{flex:1 1 100%;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;padding:2px 2px 2px 22px}
+  html.v2 #view-account .acc-life .cpt-vie-p{top:50%;margin-top:-5px}
+  html.v2 #view-account .acc-life .cpt-vie-t{font-size:12.5px}
+  html.v2 #view-account .acc-life .cpt-vie input.life-in{width:170px!important;height:40px!important}
+  html.v2 #view-account .acc-life .cpt-vie-l{display:none}
+  html.v2 #view-account .acc-life .cpt-vie-d{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px;margin:0;border-left:0;border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 2px}
+  html.v2 #view-account .cpt-bar2 .acc-back,html.v2 #view-account .cpt-bar2 .acc-dup{height:40px!important}
 }

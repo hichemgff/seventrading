@@ -153,6 +153,9 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   Les trades sont dessinés au prix et à la seconde exacts (`sgTradesPrimitive` :
   triangle bleu achat / rouge vente, ligne verte gagnant / rouge perdant).
   L'ancien « Entrées et sorties de la séance » (`rpBloc` du carnet) est retiré.
+  **Le graphique se montre dès que la séance est ouverte** (choix de l'utilisateur), au-dessus du dépliant, qui s'appelle
+  **« Détail de la séance »** (anciennement « Carnet de la séance ») ; ses bougies ne se chargent que pour une séance ouverte
+  (`sgMonterTout` saute les `.day-card` repliées, `jourBascule` le monte à l'ouverture).
   La validation d'un challenge passe par la fenêtre `val-overlay`
   (Financé ou Live, buffer ou non) puis `validerChallenge`.
   **Frais d'activation du financé** : les deux chemins (confirmation en production,
@@ -1668,6 +1671,11 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
   le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
+- **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
+  Retour, le logo de la firme, le nom, la phase en pastille (Challenge / Financé / Live, « · cramé » / « · validé ») et la firme · taille
+  si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points et traits qui
+  s'allument, mêmes champs `life-in` et `setAccountDate`), la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une
+  étape par ligne. Le titre commence toujours par le nom du compte.
 - **Sous le pupitre** (`detail.js` / `detail.css`, choix de l'utilisateur : du haut il n'aime que le pupitre, le reste
   était « trop plat ») : tout est refait dans la même matière (plaques `.cpd` : verre gris, liseré à la couleur du compte,
   mot géant en contour, sol), vert / rouge pleins, pas d'or. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est

@@ -700,7 +700,7 @@ var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="
 function cpdEstYT(u){return /youtu\.?be/i.test(String(u||''))}
 /* La séance dépliée, en plaques (choix de l'utilisateur : « pas fou, tu peux faire mieux ») : en tête le
    résultat (le P&L en grand, l'état), la date et son relevé, la note sur 10 en jauge ; puis les horaires et la
-   vidéo côte à côte, les notes, le carnet de la séance (avec son graphique) et l'équation. La capture du
+   vidéo côte à côte, les notes, le graphique de la séance, le détail de la séance et l’équation. La capture du
    graphique n'est plus proposée (le graphique de la séance la remplace) : elle reste cachée, et un relevé
    Tradovate lâché sur la séance va toujours dans son carnet. */
 var CPD_CHAMPS=[[/^P&L/,'usd','res'],[/Plages/,'horloge','hor'],[/Note de session/,'regle','note'],[/Vidéo/,'play','vid'],[/Capture/,'image','cap'],[/Notes de session/,'crayon','txt'],
