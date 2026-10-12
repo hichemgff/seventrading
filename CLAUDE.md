@@ -75,7 +75,8 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
   L'écriture part 400 ms après l'appel : si Firestore la refuse, `saveUserData` émet `jd-ecriture-echec`
-  et l'île (`v5.js`) comme la pastille (`v3.js`) disent « Échec de l'enregistrement » (test `barre.mjs`).
+  et l'île (`v5.js`) comme la pastille (`v3.js`) disent « Échec de l'enregistrement » (test `barre.mjs`). L'écriture
+  retenue part tout de suite (`saveVider`) quand la page passe en arrière-plan ou se ferme, et avant une déconnexion.
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
   compte d'un groupe linké) y vivent aussi.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
@@ -1571,7 +1572,7 @@ node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, co
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance » ; frais corrigés dans l'aperçu → P&L de la séance
-node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation
+node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
@@ -1579,7 +1580,7 @@ node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes disti
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans choix ni niveau, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
-node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit (et 390 844)
+node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
