@@ -3,9 +3,17 @@
 // des news (proche, imminent, le chiffre qui tombe), règle news des firmes, comptes en séance,
 // discipline cochée, fil, niveaux, mouvement attendu, poids lourds, Personnaliser, formats
 // Mur / Colonne, cibles tactiles, mouvement réduit, Échap.
+// L'assistant (assistant.js) : le compte à rebours plein écran 30 s avant l'annonce (assombrissement,
+// chrono géant, règles des firmes, ta stratégie, « C'est tombé », le chiffre en grand, la salle qui
+// revient), les titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la
+// pause, jamais un titre déjà là à l'ouverture), les bulles (annonce à 5 min, zone news, flat 15 / 5 /
+// 1 min, jalons, cassures de niveaux) et le journal du jour, la pause anti-revanche, la lumière du
+// moment, le plan du jour tiré de l'équation, Essayer, les réglages, la fermeture à la main.
 //   node mtrade.mjs [1440 900]      (et 390 844 pour mobile)
-// Les fonctions Vercel (api/fil, api/agenda, api/marche) sont simulées ; l'heure est figée
-// au mercredi 14 octobre 2026, 14:26 à Paris, quatre minutes avant un CPI.
+// Les fonctions Vercel (api/fil, api/agenda, api/marche) sont simulées et répondent selon `maintenant` ;
+// l'heure vient de l'horloge de Playwright (p.clock : install, puis pauseAt / runFor pour l'avancer pas à
+// pas — elle mène aussi les animations CSS). Départ : mercredi 14 octobre 2026, 14:26 à Paris, quatre
+// minutes avant un CPI.
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<600;
 const {p,errs,fin}=await ouvrir(8471,W,H,false);
@@ -41,7 +49,8 @@ const titres=[
   [cpi+6000,'US CPI YoY Actual 2.8% (Forecast 2.9%, Previous 2.9%)'],
   [cpi+40000,'Nasdaq futures drop 0.6% after hotter CPI']
 ];
-const fil=()=>({t:maintenant,titres:titres.filter(x=>x[0]<=maintenant).map(([d,t],i)=>({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i}))
+// Chaque titre garde son identifiant (comme les guid de FinancialJuice), même ajouté plus tard au tableau.
+const fil=()=>({t:maintenant,titres:titres.map(([d,t],i)=>({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i})).filter(x=>x.d<=maintenant)
   .sort((a,b)=>b.d-a.d)});
 const sp=(a,b,n=24)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)+Math.sin(i)*(b-a)*.15).toFixed(2));
 const cote=(p,pc)=>({p,pc,pct:(p-pc)/pc*100,s:sp(pc,p)});
@@ -77,10 +86,23 @@ await p.evaluate(()=>{
     {id:'r4',label:'Pas de trade 2 minutes autour des news',desc:'',accounts:['MT-ALPHA'],jours:[]},
     {id:'r5',label:'Règle du week-end',desc:'',accounts:[],jours:[6,0]}];
   R.comptes['MT-APEX']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
+  // Ta stratégie de l'équation : « je coupe autour » des annonces fortes.
+  d.eqProfil={v:1,marche:'NQ',ampMin:60,heures:{type:'ouverture'},arbre:{challenge:1,funded:2,live:3},annonces:'coupe'};
   localStorage.removeItem('jd-mt');
   localStorage.setItem('jd-mt',JSON.stringify({comptes:['MT-ALPHA','MT-APEX','MT-TPT']}));
 });
 await p.clock.install({time:T0});
+// Rien ne doit gêner un clic : les bulles et les titres en grand se rangent (le journal les garde).
+const calmer=async()=>{await p.evaluate(()=>{MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true)});await p.clock.runFor(900)};
+const cine=()=>p.evaluate(()=>{const e=document.getElementById('mt-cine');return {vu:!e.hidden,etat:e.dataset.etat||'',cls:e.className,n:(document.getElementById('mtc-n')||{}).textContent||'',
+  nom:(e.querySelector('.mtc-nom')||{}).textContent||'',glose:(e.querySelector('.mtc-glose')||{}).textContent||'',
+  prev:[...e.querySelectorAll('.mtc-prev>div:not(.h)')].map(r=>r.textContent),rg:[...e.querySelectorAll('.mtc-rg')].map(r=>r.textContent),
+  zero:(e.querySelector('.mtc-zero')||{}).textContent||'',res:(e.querySelector('.mtc-res')||{}).className||'',v:(e.querySelector('.mtc-res-v')||{}).textContent||'',
+  ec:(e.querySelector('.mtc-res-e')||{}).textContent||'',r2:[...e.querySelectorAll('.mtc-r2')].map(r=>r.className+'|'+r.textContent),essai:!!e.querySelector('.mtc-essai'),
+  inerte:document.getElementById('mt-grille').inert,on:document.documentElement.classList.contains('mt-cine-on'),titre:document.title}});
+const flash=()=>p.evaluate(()=>{const e=document.getElementById('mt-flash');return {vu:!e.hidden&&!!e.querySelector('.mtf-p'),t:(e.querySelector('.mtf-t')||{}).textContent||'',
+  lbl:(e.querySelector('.mtf-tete b')||{}).textContent||'',suite:(e.querySelector('.mtf-a em')||{}).textContent||'',file:MTA.flash.file.length}});
+const bulles=()=>p.evaluate(()=>[...document.querySelectorAll('#mt-bulles .mt-bl:not(.sort)')].map(b=>({cls:b.className,b:getComputedStyle(b).getPropertyValue('--mt-c').trim(),t:b.textContent})));
 await p.evaluate(()=>switchView('home'));await p.waitForTimeout(900);
 
 // ── Le bouton du bandeau ──
@@ -100,6 +122,22 @@ ok(/^14:26:0\d$/.test(s0.paris)&&/^08:26:0\d$/.test(s0.ny),'heures de Paris et d
 ok(/Avant l’ouverture US/.test(s0.etat)&&/15:30/.test(s0.etat),'état du marché : '+s0.etat);
 ok(s0.tick>=10,'bandeau des marchés : '+s0.tick+' pastilles');
 ok(s0.scroll==='hidden','la page derrière ne défile plus');
+
+// ── L'assistant à l'ouverture ──
+// Le fil contient déjà des titres importants (tarifs de Trump, Waller) : aucun ne s'affiche en grand.
+const a0=await p.evaluate(()=>({amorce:MT.fil.amorce,file:MTA.flash.file.length,cur:!!MTA.flash.cur,cache:document.getElementById('mt-flash').hidden,
+  imp:(MT.fil.titres||[]).filter(t=>mtImportant(t.t)==='cle').length,moment:document.getElementById('mt').dataset.moment,mo:(document.querySelector('.mt-mo')||{}).textContent,
+  cs:(document.querySelector('.mt-bf-cs')||{}).textContent,avant:[...document.querySelectorAll('#mt-plan>.mt-b.avant')].map(b=>b.dataset.b).sort().join(','),
+  pj:(document.querySelector('.mt-pj')||{}).textContent||'',pjb:!!document.querySelector('.mt-pj .mt-bt.or')}));
+ok(a0.amorce&&a0.imp>=2&&!a0.file&&!a0.cur&&a0.cache,'aucun titre déjà là à l’ouverture ne s’affiche en grand ('+a0.imp+' titres importants dans le fil)');
+ok(a0.moment==='avant'&&a0.mo==='Pré-ouverture'&&/Relis ton plan/.test(a0.cs),'la salle selon le moment : pré-ouverture, « '+a0.cs+' »');
+ok(a0.avant==='briefing,chrono,niveaux','les blocs mis en avant pour la pré-ouverture : '+a0.avant);
+ok(/n’est pas posée/.test(a0.pj)&&a0.pjb,'le plan du jour : l’équation n’est pas posée, « Poser mon équation » (action principale)');
+const b0=await bulles();
+ok(b0.some(b=>/ambre/.test(b.cls)&&/CPI et 2 autres à 14:30/.test(b.t)&&/dans 03:5\d/.test(b.t)&&/Alpha Zero 50K dès 14:28/.test(b.t)&&/TPT Pro 50K avant 14:30/.test(b.t)&&/tu coupes autour, flat de 14:25 à 14:45/.test(b.t)),
+  'une bulle à 5 min de l’annonce : les comptes à mettre à plat et ta stratégie'+(b0.length?'':' (aucune bulle)'));
+ok(b0.length&&b0.every(b=>b.b),'chaque bulle porte la couleur de son bloc');
+await p.screenshot({path:S+'shots/mt_bulle_'+W+'.png'});
 
 // ── Une couleur par bloc ──
 // Couleur d'identité (--mt-c), contour teinté (color-mix de la couleur et d'un blanc à 12 %, à la force du bloc),
@@ -181,14 +219,89 @@ const off=await p.evaluate(()=>{const D=mtDispo();D.caches.push('chrono');mtGril
   const o={vu:!!l,bt:!!l&&l.tagName==='BUTTON',off:!!l&&l.classList.contains('off'),fl:!!l&&!!l.querySelector('svg')};D.caches.splice(D.caches.indexOf('chrono'),1);mtGrille();return o});
 ok(off.vu&&!off.bt&&off.off&&!off.fl,'un bloc masqué : sa ligne du briefing reste, sans lien');
 
-// ── Imminent (≤ 1 min) ──
-maintenant=T0+3.5*60e3;await p.clock.runFor(3.5*60e3);await p.waitForTimeout(150);
+// ── Imminent (≤ 1 min) : l'horloge s'arrête à 50 s de l'annonce, puis avance pas à pas ──
+maintenant=cpi-50e3;await p.clock.pauseAt(cpi-50e3);await p.clock.runFor(1100);await p.waitForTimeout(150);
 c=await p.evaluate(()=>({cls:document.querySelector('.mt-ch').className,a1:document.documentElement.classList.contains('mt-alerte-1'),a5:document.documentElement.classList.contains('mt-alerte-5'),n:document.querySelector('.mt-ch-n').textContent}));
-ok(/imminent/.test(c.cls)&&c.a1&&!c.a5,'à 30 secondes : cadre rouge ('+c.n+')');
+ok(/imminent/.test(c.cls)&&c.a1&&!c.a5,'à moins d’une minute : cadre rouge ('+c.n+')');
+let k=await cine();
+ok(!k.vu,'à 49 s : pas encore de compte à rebours plein écran');
+const b1=await bulles();
+ok(b1.some(b=>/rouge/.test(b.cls)&&/À plat maintenant · Alpha Zero 50K/.test(b.t)&&/14:28 à 14:32/.test(b.t)),'la zone news d’Alpha commence à 14:28 : bulle rouge « À plat maintenant »');
 await p.screenshot({path:S+'shots/mt_imminent_'+W+'.png'});
 
+// ── 30 s avant : la salle s'assombrit, le chrono géant prend le centre ──
+await p.clock.runFor(21000);await p.waitForTimeout(100);
+k=await cine();
+ok(k.vu&&k.etat==='compte'&&+k.n>=26&&+k.n<=30,'30 s avant l’annonce : le compte à rebours plein écran ('+k.n+' s)');
+ok(/CPI m\/m.*Core CPI m\/m.*CPI y\/y/.test(k.nom)&&/Inflation \(CPI\)/.test(k.glose),'l’annonce et sa glose : '+k.nom+' — '+k.glose);
+ok(k.prev.length===3&&/0\.3%/.test(k.prev[0])&&/0\.4%/.test(k.prev[0]),'prévu et précédent : '+k.prev.join(' | '));
+ok(k.rg.some(r=>/Alpha Zero 50K : sois flat de 14:28 à 14:32 \(±2 min\)/.test(r))&&k.rg.some(r=>/TPT Pro 50K : annonces Tier 1 interdites, sois flat avant 14:30/.test(r))
+  &&k.rg.some(r=>/1 autre compte : news autorisées/.test(r))&&k.rg.some(r=>/Ta stratégie : tu coupes autour, flat de 14:25 à 14:45/.test(r)),'la règle news de chaque firme et ta stratégie : '+k.rg.join(' | '));
+ok(k.inerte&&k.on&&/⏱ 00:2\d · CPI/.test(k.titre),'la salle derrière est inerte, le titre de l’onglet compte ('+k.titre+')');
+const sombre=await p.evaluate(()=>{const v=document.querySelector('#mt-cine .mtc-voile'),r=v.getBoundingClientRect(),cs=getComputedStyle(v),arc=document.getElementById('mtc-arc');
+  return {plein:r.left<=0&&r.top<=0&&r.right>=innerWidth&&r.bottom>=innerHeight,flou:/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter||''),fond:cs.backgroundImage,
+    bandes:document.querySelectorAll('#mt-cine .mtc-bande').length,off:+arc.getAttribute('stroke-dashoffset'),crans:document.querySelectorAll('#mt-cine .mtc-cran.off').length,
+    focus:document.activeElement&&document.activeElement.classList.contains('mtc-scene')}});
+ok(sombre.plein&&sombre.flou&&/rgba\(0, 0, 0, 0\.9/.test(sombre.fond)&&sombre.bandes===2,'toute la salle s’assombrit (voile flou sur tout l’écran, deux bandes de cinéma)');
+ok(sombre.off>0&&sombre.crans>=1,'l’anneau se vide et les crans s’éteignent ('+sombre.crans+' éteints)');
+ok(sombre.focus,'le focus passe sur le compte à rebours (Échap le ferme)');
+await p.clock.runFor(1500);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_cine_'+W+'.png'});
+// Un titre rouge arrive pendant le compte à rebours : il attend.
+titres.push([cpi-20e3,'White House says chip tariffs will start on Monday']);
+maintenant=cpi-19e3;await p.clock.runFor(Math.max(0,cpi-19e3-await p.evaluate(()=>Date.now())));await p.evaluate(()=>mtFil());await p.waitForTimeout(300);await p.clock.runFor(300);
+let f=await flash();
+ok(!f.vu&&f.file===1,'un titre rouge arrivé pendant le compte à rebours attend (jamais par-dessus)');
+// Les dernières secondes
+await p.clock.runFor(Math.max(0,cpi-3e3-await p.evaluate(()=>Date.now())));await p.clock.runFor(300);await p.waitForTimeout(100);
+k=await cine();
+ok(/fin10/.test(k.cls)&&/fin3/.test(k.cls)&&k.n==='3','les dernières secondes : le chiffre rougit et bat plus fort ('+k.n+')');
+await p.screenshot({path:S+'shots/mt_cine_fin_'+W+'.png'});
+// Zéro : « C'est tombé », en attendant le chiffre
+await p.clock.runFor(3500);await p.waitForTimeout(400);await p.clock.runFor(300);
+k=await cine();
+ok(k.etat==='zero'&&/C’est tombé/.test(k.zero)&&/en attente du chiffre/.test(k.zero)&&/C’est tombé · CPI/.test(k.titre),'à zéro : « C’est tombé », en attente du chiffre ('+k.titre+')');
+await p.clock.runFor(1200);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_cine_zero_'+W+'.png'});
+// Le chiffre arrive dans le fil (relu toutes les 5 s) : il s'affiche en grand
+maintenant=cpi+7e3;await p.clock.runFor(5000);await p.waitForTimeout(400);await p.clock.runFor(500);
+k=await cine();
+ok(k.etat==='chiffre'&&k.v==='0.4%'&&/haut/.test(k.res)&&k.ec==='Au-dessus des attentes','le chiffre tombé en grand : '+k.v+' · '+k.ec);
+ok(k.r2.length===2&&/egal/.test(k.r2[0])&&/0\.3%/.test(k.r2[0])&&/bas/.test(k.r2[1])&&/2\.8%/.test(k.r2[1]),'les autres chiffres du groupe : '+k.r2.map(x=>x.split('|')[1]).join(' · '));
+f=await flash();
+ok(!f.vu&&f.file===1,'le titre rouge attend toujours');
+await p.clock.runFor(1200);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_cine_chiffre_'+W+'.png'});
+// Une douzaine de secondes, puis la salle revient… et le titre en attente passe
+await p.clock.runFor(12000);await p.clock.runFor(1000);await p.waitForTimeout(100);
+k=await cine();
+const fait=await p.evaluate(()=>Object.entries(MTA.faits).map(([c,v])=>v).join(','));
+ok(!k.vu&&!k.on&&!k.inerte&&/fin/.test(fait),'la salle revient : plus de voile, la salle répond de nouveau');
+await p.clock.runFor(1000);await p.waitForTimeout(100);
+f=await flash();
+ok(f.vu&&f.lbl==='Important'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand : « '+f.t+' »');
+await p.clock.runFor(1200);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_flash_'+W+'.png'});
+// Un autre titre rouge arrive pendant que le premier est affiché : il fait la queue.
+maintenant=cpi+45000;await p.evaluate(()=>mtFil());await p.waitForTimeout(300);await p.clock.runFor(200);
+// ── La file des titres en grand ──
+f=await flash();
+ok(f.vu&&/White House/.test(f.t)&&f.suite==='+1 à suivre','la file d’attente : un autre titre suit ('+f.suite+')');
+await p.clock.runFor(400);
+await p.click('#mt-flash .mtf-p .mtf-t');
+const fl1=await p.evaluate(()=>{const li=[...document.querySelectorAll('.mt-fil li')].find(l=>/White House/.test(l.textContent));return {flashe:!!li&&li.classList.contains('flashe'),vole:!!document.querySelector('#mt-flash .mtf-p.vole')}});
+ok(fl1.flashe,'un clic le ferme : il rejoint le fil, qui l’allume'+(fl1.vole?' (la plaque vole jusqu’à sa ligne)':''));
+await p.clock.runFor(900);await p.waitForTimeout(100);
+f=await flash();
+ok(f.vu&&/Nasdaq futures drop/.test(f.t)&&!f.suite,'le titre suivant prend la place : « '+f.t+' »');
+await p.keyboard.press('Escape');await p.clock.runFor(900);await p.waitForTimeout(100);
+f=await flash();
+const fl2=await p.evaluate(()=>({n:Object.keys(MT.fil.flashes).length,on:document.getElementById('mt').classList.contains('on')}));
+ok(!f.vu&&!f.file&&fl2.n===2&&fl2.on,'Échap ferme toute la file, la salle reste ouverte');
+await calmer();
+
 // ── C'est tombé : le chiffre lu dans le fil ──
-maintenant=cpi+45000;await p.clock.runFor(75e3);await p.evaluate(()=>mtFil());await p.waitForTimeout(250);
+await p.clock.runFor(Math.max(0,cpi+45000-await p.evaluate(()=>Date.now())));await p.evaluate(()=>mtFil());await p.waitForTimeout(300);await p.clock.runFor(300);
 c=await p.evaluate(()=>({cls:document.querySelector('.mt-ch').className,res:[...document.querySelectorAll('.mt-res')].map(r=>r.textContent),
   a:document.documentElement.classList.contains('mt-alerte-1')||document.documentElement.classList.contains('mt-alerte-5'),
   ag:[...document.querySelectorAll('.mt-b-chrono .mt-ag:not(.suite) li.passe .mt-ag-r')].map(e=>e.textContent),neuf:document.querySelectorAll('.mt-fil li.recent').length}));
@@ -196,7 +309,11 @@ ok(/tombe/.test(c.cls)&&!c.a,'c’est tombé : plus d’alerte');
 ok(c.res.length===3&&/0\.4%/.test(c.res[0])&&/Au-dessus des attentes/.test(c.res[0])&&/Conforme/.test(c.res[1])&&/2\.8%/.test(c.res[2])&&/En dessous/.test(c.res[2]),'les trois chiffres : '+c.res.join(' | '));
 ok(c.ag.length===3,'les annonces passées du jour montrent leur chiffre');
 ok(c.neuf>=1,'les nouveaux titres du fil s’allument ('+c.neuf+')');
+// La suite d'origine (glisser, redimensionner…) laisse le temps s'écouler, comme avant.
+await p.clock.resume();
+await p.evaluate(()=>{const b=document.querySelector('.mt-b-chrono'),m=document.getElementById('mt');if(b.getBoundingClientRect().top>innerHeight-200)b.scrollIntoView({block:'start'})});
 await p.screenshot({path:S+'shots/mt_tombe_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-chrono').getBoundingClientRect();return {x:b.x,y:Math.max(0,b.y),width:b.width,height:Math.min(b.height,innerHeight-b.y)}})});
+
 
 // ── Tes comptes en séance ──
 const cp=await p.evaluate(()=>[...document.querySelectorAll('.mt-cpt')].map(a=>({n:a.querySelector('.mt-cpt-n b').textContent,flat:(a.querySelector('.mt-flat span')||{}).textContent,
@@ -321,7 +438,7 @@ if(!mobile){
   ok(Math.abs(L5.fil.x-L4.fil.x)<2&&Math.abs(L5.fil.y-L4.fil.y)<2&&Math.abs(L5.mouvement.w-L4.mouvement.w)<2,'rouverte, la salle garde la disposition');
 }
 // ── Personnaliser ──
-await p.click('.mt-act .mt-bt:has(svg) >> nth=0');await p.waitForTimeout(150);
+await p.click('.mt-act .mt-perso-b');await p.waitForTimeout(150);
 const e0=await p.evaluate(()=>({ed:document.getElementById('mt').classList.contains('edition'),ebs:document.querySelectorAll('.mt-ebs').length,panneau:!document.getElementById('mt-edit').hidden,
   fl:document.querySelectorAll('.mt-eb[aria-label="Monter"]').length}));
 ok(e0.ed&&e0.ebs===9&&e0.panneau&&(mobile?e0.fl===9:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
@@ -349,7 +466,7 @@ await p.screenshot({path:S+'shots/mt_edition_'+W+'.png'});
 await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(100);
 const e2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-b').length,br:!!document.querySelector('.mt-b-briefing')}));
 ok(e2.n===8&&!e2.br,'Terminé : le bloc masqué reste caché');
-await p.click('.mt-act .mt-bt:has(svg) >> nth=0');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(400);
+await p.click('.mt-act .mt-perso-b');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(400);
 const L6=await plan(),P6=await prefMur();
 ok(Object.keys(L6).length===9&&P6.fil.x===8&&P6.chrono.x===0&&P6.briefing.w===12&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
 
@@ -364,6 +481,188 @@ if(!mobile){
   await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(250);
 }
 
+// ══════════ L'assistant, suite ══════════
+// ── Le plan du jour : l'équation du risque, ouverte par-dessus la salle ──
+await calmer();
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+await p.click('.mt-pj .mt-bt.or');await p.clock.runFor(700);await p.waitForTimeout(200);
+const eq1=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:!!e&&e.classList.contains('on'),z:e?+getComputedStyle(e).zIndex:0,zm:+getComputedStyle(document.getElementById('mt')).zIndex,vue:MTA.eqVue}});
+ok(eq1.on&&eq1.z>eq1.zm&&eq1.vue,'« Poser mon équation » ouvre l’équation par-dessus la salle ('+eq1.z+' > '+eq1.zm+')');
+await p.keyboard.press('Escape');await p.clock.runFor(1300);await p.waitForTimeout(150);
+const eq2=await p.evaluate(()=>({eq:document.getElementById('eq').classList.contains('on'),mt:document.getElementById('mt').classList.contains('on'),vue:MTA.eqVue}));
+ok(!eq2.eq&&eq2.mt&&!eq2.vue,'Échap ferme l’équation : retour dans la salle, qui relit le plan');
+// Une équation posée ce matin : le feu, la taille, et compte par compte le clip, la branche, l'amplitude, l'heure.
+await p.evaluate(()=>{const d=getUserData(),k=todayISO();d.rituals=d.rituals||{};
+  d.rituals[k]={v:2,posee:Date.parse('2026-10-14T06:12:00Z'),feu:'prudence',score:13,marche:'NQ',accs:['MT-ALPHA','MT-APEX'],eq:{heure:'Prime time · 15:30 → 17:30'},n:{},
+    cpt:{'MT-ALPHA':{clipsize:{val:2,c:2},branche:{t:2,c:2},amplitude:{val:65,c:65}},'MT-APEX':{clipsize:{val:1,c:1},branche:{t:3,c:3},amplitude:{val:60,c:60}}}};
+  ['briefing','comptes'].forEach(mtRendreBloc);document.getElementById('mt').scrollTop=0});
+await p.clock.runFor(500);await p.waitForTimeout(100);
+const pl=await p.evaluate(()=>({pj:document.querySelector('.mt-pj').textContent,cls:document.querySelector('.mt-pj').className,
+  cpt:[...document.querySelectorAll('.mt-cpt')].map(a=>({n:a.querySelector('.mt-cpt-n b').textContent,p:(a.querySelector('.mt-cpt-plan')||{}).textContent||''}))}));
+ok(/prudence/.test(pl.cls)&&/Prudence · Demi-taille/.test(pl.pj)&&/13\/20/.test(pl.pj)&&/posée à 08:12/.test(pl.pj)&&/clip 1 à 2 contrats/.test(pl.pj)&&/branche T2 à T3/.test(pl.pj)
+  &&/amplitude ≥ 60 pts/.test(pl.pj)&&/Prime time · 15:30 → 17:30/.test(pl.pj),'le plan du jour dans le briefing : '+pl.pj);
+const pa=pl.cpt.find(x=>/Alpha/.test(x.n)),pp=pl.cpt.find(x=>/Apex/.test(x.n)),pt=pl.cpt.find(x=>/TPT/.test(x.n));
+ok(pa&&pp&&pt&&/Ton plan/.test(pa.p)&&/2 contrats max/.test(pa.p)&&/branche T2 au plus tôt/.test(pa.p)&&/amplitude ≥ 65 pts/.test(pa.p)&&/1 contrat max/.test(pp.p)&&/branche T3/.test(pp.p)&&!pt.p,
+  'compte par compte : '+(pa&&pa.p)+' | '+(pp&&pp.p)+' (TPT, hors de l’équation : rien)');
+await p.screenshot({path:S+'shots/mt_plan_'+W+'.png'});
+
+// ── La pause anti-revanche ──
+await p.click('.mt-act .mt-pause-b');await p.clock.runFor(400);await p.waitForTimeout(100);
+let pz=await p.evaluate(()=>{const e=document.getElementById('mt-pause');return {vu:!e.hidden,n:(document.getElementById('mtp-n')||{}).textContent,ph:(document.getElementById('mtp-souffle')||{}).dataset.ph,
+  t:(document.getElementById('mtp-ph')||{}).textContent,r:[...e.querySelectorAll('.mtp-r li')].map(l=>l.textContent),inerte:document.getElementById('mt-grille').inert,
+  focus:!!document.activeElement&&document.activeElement.classList.contains('mtp-scene')}});
+ok(pz.vu&&/^0?[45]:\d\d$/.test(pz.n)&&pz.ph==='in'&&pz.t==='Inspire'&&pz.inerte&&pz.focus,'la pause : 5 min, la respiration commence (« '+pz.t+' »), la salle derrière est inerte');
+ok(pz.r.some(r=>/Pas de revenge trading/.test(r))&&pz.r.some(r=>/Ton plan : Prudence · demi-taille/.test(r)),'tes règles contre la revanche et ton plan : '+pz.r.join(' | '));
+await p.clock.runFor(5200);await p.waitForTimeout(100);
+pz=await p.evaluate(()=>({ph:document.getElementById('mtp-souffle').dataset.ph,t:document.getElementById('mtp-ph').textContent}));
+ok(pz.ph==='out'&&pz.t==='Expire','5 s plus tard : expire');
+// Un titre rouge pendant la pause : il attend la fin de la pause.
+let tn=await p.evaluate(()=>Date.now());titres.push([tn-1000,'Fed Chair Powell to deliver unscheduled remarks at 16:00']);maintenant=tn;
+await p.evaluate(()=>mtFil());await p.waitForTimeout(300);await p.clock.runFor(300);
+f=await flash();
+ok(!f.vu&&f.file===1,'un titre rouge arrivé pendant la pause attend');
+await p.clock.runFor(900);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_pause_'+W+'.png'});
+await p.click('#mt-pause .mtp-a .mt-bt:has-text("Terminer la pause")');await p.clock.runFor(400);await p.waitForTimeout(100);
+const pzq=await p.evaluate(()=>{const o=document.querySelector('.jda-ov');return o?o.textContent:''});
+ok(/Reprendre déjà/.test(pzq),'la finir plus tôt demande confirmation (fenêtre de l’app)');
+await p.click('.jda-ov .jda-non');await p.clock.runFor(400);await p.waitForTimeout(100);
+ok(await p.evaluate(()=>MTA.pause.on&&!document.getElementById('mt-pause').hidden),'« Continuer ma pause » : elle continue');
+await p.clock.runFor(5*60e3);await p.waitForTimeout(100);
+pz=await p.evaluate(()=>({t:document.getElementById('mtp-t').textContent,b:(document.querySelector('#mt-pause .mtp-a .mt-bt.or')||{}).textContent||''}));
+ok(pz.t==='Pause terminée.'&&/Reprendre/.test(pz.b),'au bout du compte : « Pause terminée. », « Reprendre »');
+await p.click('#mt-pause .mtp-a .mt-bt.or');await p.clock.runFor(700);await p.waitForTimeout(100);
+await p.clock.runFor(600);await p.waitForTimeout(100);
+f=await flash();
+ok(await p.evaluate(()=>!MTA.pause.on&&document.getElementById('mt-pause').hidden&&!document.getElementById('mt-grille').inert)&&f.vu&&/Powell/.test(f.t),'la pause finie, la salle revient et le titre qui attendait passe');
+await p.keyboard.press('Escape');await calmer();
+
+// ── Les jalons de la séance et la lumière du moment ──
+await p.clock.pauseAt(Date.parse('2026-10-14T13:25:10Z'));await p.clock.runFor(1100);await p.waitForTimeout(100);
+let jt=await p.evaluate(()=>MTA.journal.map(j=>j.titre));
+ok(jt.includes('Wall Street ouvre à 15:30'),'jalon, 5 min avant : « Wall Street ouvre à 15:30 »');
+await p.clock.pauseAt(Date.parse('2026-10-14T13:30:05Z'));await p.clock.runFor(1100);await p.waitForTimeout(100);
+jt=await p.evaluate(()=>MTA.journal.map(j=>j.titre));
+const mo=await p.evaluate(()=>({m:document.getElementById('mt').dataset.moment,mo:document.querySelector('.mt-mo').textContent,cs:document.querySelector('.mt-bf-cs').textContent,
+  avant:[...document.querySelectorAll('#mt-plan>.mt-b.avant')].map(b=>b.dataset.b).sort().join(','),balai:document.getElementById('mt-balai').classList.contains('go')}));
+ok(jt.includes('Wall Street ouvre'),'jalon, à l’heure : « Wall Street ouvre »');
+ok(mo.m==='ouverture'&&mo.mo==='Ouverture'&&/range d’ouverture/.test(mo.cs)&&mo.avant==='mouvement,niveaux'&&mo.balai,'la salle change avec le moment : '+mo.mo+' (« '+mo.cs+' »), un trait de lumière, mis en avant : '+mo.avant);
+await p.clock.runFor(900);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_ouverture_'+W+'.png'});
+
+// ── Les cassures de niveaux (cours différés d'environ 10 min) ──
+cotes.cotes.NQ=cote(31380,30976);
+await p.evaluate(()=>mtCotes());await p.waitForTimeout(300);await p.clock.runFor(300);
+const jn=await p.evaluate(()=>MTA.journal.filter(j=>/^NQ passe/.test(j.titre)).map(j=>j.titre+' — '+j.texte));
+ok(jn.some(t=>/NQ passe au-dessus du plus haut de la veille/.test(t)&&/PDH 31,369\.75/.test(t)&&/différé/.test(t)),'une cassure de niveau, cours différé dit : '+jn.join(' | '));
+cotes.cotes.NQ=cote(31000,30976);
+
+// ── L'heure de flat : 15, 5 et 1 min avant ──
+await calmer();
+const fj=[];
+for(const iso of ['2026-10-14T20:05:10Z','2026-10-14T20:15:10Z','2026-10-14T20:19:10Z']){
+  await p.clock.pauseAt(Date.parse(iso));await p.clock.runFor(1100);await p.waitForTimeout(100);
+  fj.push(await p.evaluate(()=>{const j=MTA.journal.find(x=>/flat/i.test(x.titre));return j?{t:j.titre,x:j.texte,ton:j.ton}:null}));
+}
+ok(fj[0]&&/^Flat à 22:20 · dans 15 min$/.test(fj[0].t)&&/Alpha Zero 50K : la firme veut que tu sois à plat à 22:20/.test(fj[0].x)&&!fj[0].ton,'15 min avant le flat d’Alpha : '+(fj[0]&&fj[0].t+' — '+fj[0].x));
+ok(fj[1]&&/^Flat à 22:20 · dans 5 min$/.test(fj[1].t)&&fj[1].ton==='ambre','5 min avant : en ambre');
+ok(fj[2]&&/^Mets-toi à plat · flat à 22:20$/.test(fj[2].t)&&fj[2].ton==='rouge','1 min avant : en rouge, « Mets-toi à plat »');
+const blf=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-bulles .mt-bl.rouge')].find(x=>/Mets-toi à plat/.test(x.textContent));return b?(b.querySelector('[data-mt-chrono]')||{}).textContent||'':null});
+ok(blf&&/^00:[45]\d$/.test(blf),'la bulle rouge compte jusqu’au flat ('+blf+')');
+await p.clock.runFor(800);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_flat_'+W+'.png'});
+
+// ── Le journal du jour ──
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+await p.click('#mt-x-briefing .mt-jr-b');await p.clock.runFor(500);await p.waitForTimeout(100);
+const jr=await p.evaluate(()=>({n:document.querySelectorAll('#mt-jr li').length,t:[...document.querySelectorAll('#mt-jr li b')].map(b=>b.textContent),pil:document.querySelector('#mt-x-briefing .mt-jr-b').getAttribute('aria-expanded')}));
+ok(jr.n>=9&&jr.pil==='true'&&['CPI et 2 autres à 14:30','À plat maintenant · Alpha Zero 50K','Pause de 5 min','Wall Street ouvre à 15:30','Wall Street ouvre','Flat à 22:20 · dans 15 min','Mets-toi à plat · flat à 22:20'].every(x=>jr.t.includes(x))
+  &&jr.t.some(x=>/^NQ passe au-dessus/.test(x)),'le journal du jour : '+jr.n+' alertes ('+jr.t.slice(0,5).join(' · ')+'…)');
+await p.screenshot({path:S+'shots/mt_journal_'+W+'.png'});
+await p.click('#mt-jr li button >> nth=0');await p.waitForTimeout(150);
+ok(await p.evaluate(()=>!!document.querySelector('#mt-plan>.mt-b.mt-eclaire')),'une alerte du journal mène à son bloc');
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+await p.keyboard.press('Escape');await p.waitForTimeout(100);
+ok(await p.evaluate(()=>!MTA.jrOuv&&document.getElementById('mt').classList.contains('on')),'Échap replie le journal, la salle reste ouverte');
+
+// ── Fermer à la main : le compte à rebours ne revient pas ──
+await calmer();
+await p.clock.pauseAt(Date.parse('2026-10-15T12:29:40Z'));await p.clock.runFor(1100);await p.waitForTimeout(100);
+k=await cine();
+ok(k.vu&&/PPI m\/m/.test(k.nom),'le lendemain, 20 s avant le PPI : le compte à rebours ('+k.n+' s)');
+await p.keyboard.press('Escape');await p.clock.runFor(1000);await p.waitForTimeout(100);
+k=await cine();
+ok(!k.vu&&!k.inerte&&(await p.evaluate(()=>Object.values(MTA.faits))).includes('echap'),'Échap le ferme, la salle répond');
+await p.clock.runFor(4000);
+k=await cine();
+ok(!k.vu,'fermé à la main, il ne revient pas pour cette annonce');
+
+// ── Personnaliser : essayer, régler ──
+await calmer();
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+await p.click('.mt-act .mt-perso-b');await p.waitForTimeout(150);
+const as0=await p.evaluate(()=>({n:document.querySelectorAll('#mt-edit .mt-as').length,sw:[...document.querySelectorAll('#mt-edit .mt-as .mt-sw')].map(s=>s.getAttribute('aria-checked')),
+  rails:[...document.querySelectorAll('#mt-edit .mt-as [role="radiogroup"]')].map(r=>r.getAttribute('aria-label')+'='+(r.querySelector('[aria-checked="true"]')||{}).textContent)}));
+ok(as0.n===7&&as0.sw.length===5&&as0.sw.every(x=>x==='true')&&as0.rails.join('|')==='Délai avant l’annonce=30 s|Durée d’affichage=8 s|Durée de la pause=5 min','Personnaliser → Ton assistant : '+as0.rails.join(' · '));
+await p.screenshot({path:S+'shots/mt_assistant_'+W+'.png'});
+await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Le compte à rebours")');await p.clock.runFor(1000);await p.waitForTimeout(100);
+k=await cine();
+ok(k.vu&&k.essai&&+k.n<=10&&+k.n>=8,'« Essayer » : un compte à rebours de 10 s marqué « Essai » ('+k.n+')');
+await p.mouse.click(Math.round(W/2),H-12);await p.clock.runFor(1000);await p.waitForTimeout(100);
+k=await cine();
+ok(!k.vu,'un clic le ferme');
+await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Un titre important")');await p.clock.runFor(600);await p.waitForTimeout(100);
+f=await flash();
+ok(f.vu&&f.lbl==='Essai','« Essayer » : un titre en grand marqué « Essai »');
+await p.click('#mt-flash .mtf-p .mtf-t');await p.clock.runFor(900);await p.waitForTimeout(100);
+f=await flash();
+ok(!f.vu,'un clic le ferme');
+await p.click('#mt-edit .mt-sw:has-text("Compte à rebours plein écran")');
+await p.click('#mt-edit [role="radiogroup"][aria-label="Délai avant l’annonce"] button:has-text("45 s")');
+const rg=await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).as);
+ok(rg.cine===false&&rg.delai===45,'les réglages de l’assistant sont gardés (compte à rebours coupé, délai 45 s)');
+await p.click('#mt-edit .mt-sw:has-text("Compte à rebours plein écran")');
+await p.click('#mt-edit [role="radiogroup"][aria-label="Délai avant l’annonce"] button:has-text("30 s")');
+// Mouvement réduit : le compte à rebours garde ses informations, sans animation, et se ferme sur-le-champ.
+const rm=await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');mtEssaiCine();const e=document.getElementById('mt-cine');
+  return {entre:e.classList.contains('entre'),anim:getComputedStyle(e.querySelector('.mtc-voile')).animationName,balai:getComputedStyle(e.querySelector('.mtc-balai')).display,
+    n:document.getElementById('mtc-n').textContent,nom:e.querySelector('.mtc-nom').textContent}});
+await p.keyboard.press('Escape');
+const rm2=await p.evaluate(()=>{const o={vu:!document.getElementById('mt-cine').hidden};document.documentElement.classList.remove('v2-calme');return o});
+ok(!rm.entre&&rm.anim==='none'&&rm.balai==='none'&&rm.n==='10'&&/CPI m\/m/.test(rm.nom)&&!rm2.vu,'mouvement réduit : le compte à rebours garde ses informations, sans animation, et se ferme sur-le-champ');
+await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(150);
+
+// ── Rien ne déborde, plaques ouvertes (compte à rebours, titre, pause, bulles) ; au doigt, des cibles de 40 px ──
+const horsEcran=()=>p.evaluate(()=>{const vw=innerWidth,out=[],st=document.createElement('style');
+  st.textContent='#mt *,#mt *::before,#mt *::after{animation:none!important;transition:none!important}';document.head.appendChild(st);document.body.offsetWidth;
+  document.querySelectorAll('#mt-cine *,#mt-flash *,#mt-pause *,#mt-bulles *').forEach(e=>{if(e.closest('svg,[aria-hidden="true"]'))return;const r=e.getBoundingClientRect();if(!r.width||!r.height)return;
+    if(r.right>vw+1||r.left<-1)out.push((typeof e.className==='string'&&e.className||e.tagName)+' ['+Math.round(r.left)+'→'+Math.round(r.right)+']')});
+  st.remove();const m=document.getElementById('mt');return {out:[...new Set(out)].slice(0,6),hx:m.scrollWidth>m.clientWidth+1}});
+const petites=sel=>p.evaluate(sel=>{const st=document.createElement('style');st.textContent='#mt *,#mt *::before,#mt *::after{animation:none!important;transition:none!important}';document.head.appendChild(st);document.body.offsetWidth;
+  const o=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return {c:e.className,w:Math.round(r.width),h:Math.round(r.height)}}).filter(x=>x.w<40||x.h<40);st.remove();return o},sel);
+await p.evaluate(()=>mtEssaiCine());await p.clock.runFor(1500);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_cine_essai_'+W+'.png'});
+let hd=await horsEcran(),pc=mobile?await petites('#mt-cine .mtc-x'):[];
+await p.keyboard.press('Escape');await p.clock.runFor(1000);
+ok(!hd.out.length&&!hd.hx&&!pc.length,'le compte à rebours tient dans l’écran'+(hd.out.length?' : '+hd.out.join(', '):'')+(pc.length?' · cibles : '+JSON.stringify(pc):''));
+await p.evaluate(()=>mtEssaiFlash());await p.clock.runFor(1200);await p.waitForTimeout(100);
+hd=await horsEcran();pc=mobile?await petites('#mt-flash .mtf-x'):[];
+await p.keyboard.press('Escape');await p.clock.runFor(900);
+ok(!hd.out.length&&!hd.hx&&!pc.length,'le titre en grand tient dans l’écran'+(hd.out.length?' : '+hd.out.join(', '):'')+(pc.length?' · cibles : '+JSON.stringify(pc):''));
+await p.click('.mt-act .mt-pause-b');await p.clock.runFor(1200);await p.waitForTimeout(100);
+hd=await horsEcran();pc=mobile?await petites('#mt-pause .mtp-a .mt-bt'):[];
+await p.evaluate(()=>mtPauseFermer(true));await p.clock.runFor(700);
+ok(!hd.out.length&&!hd.hx&&!pc.length,'la pause tient dans l’écran'+(hd.out.length?' : '+hd.out.join(', '):'')+(pc.length?' · cibles : '+JSON.stringify(pc):''));
+await p.evaluate(()=>['un','deux','trois'].forEach((x,i)=>mtAlerter({cle:'essai-bulle-'+x,b:['chrono','comptes','niveaux'][i],ton:['','ambre','rouge'][i],titre:'Une alerte '+x,texte:'Une phrase d’explication assez longue pour passer sur deux lignes dans la bulle.'})));
+await p.clock.runFor(1200);await p.waitForTimeout(100);
+await p.screenshot({path:S+'shots/mt_bulles_'+W+'.png'});
+hd=await horsEcran();pc=mobile?await petites('#mt-bulles .mt-bl-x,#mt-bulles .mt-bl-c'):[];
+const nbl=(await bulles()).length;
+ok(!hd.out.length&&!hd.hx&&!pc.length&&nbl===(W<=520?1:W<=860?2:3),'les bulles tiennent dans l’écran ('+nbl+' à la fois)'+(hd.out.length?' : '+hd.out.join(', '):'')+(pc.length?' · cibles : '+JSON.stringify(pc):''));
+await calmer();
+// La fin d'origine laisse de nouveau le temps s'écouler.
+await p.clock.resume();
+
 // ── Rien ne déborde, aucun texte coupé n'importe comment ──
 const deb=await p.evaluate(()=>{const m=document.getElementById('mt'),out=[];
   m.querySelectorAll('.mt-b *').forEach(e=>{const r=e.getBoundingClientRect(),b=e.closest('.mt-b').getBoundingClientRect();if(r.width&&(r.right>b.right+1||r.left<b.left-1)&&!e.closest('.mt-fil,.mt-tk-rail,.mt-carte'))out.push(e.className||e.tagName)});
@@ -372,14 +671,15 @@ ok(!deb.out.length&&!deb.hx,'rien ne déborde des blocs'+(deb.out.length?' : '+d
 const debB=await p.evaluate(()=>{const pl=document.getElementById('mt-plan').getBoundingClientRect();return [...document.querySelectorAll('#mt-plan>.mt-b')].filter(b=>{const r=b.getBoundingClientRect();return r.left<pl.left-1||r.right>pl.right+1||r.right>innerWidth}).map(b=>b.dataset.b)});
 ok(!debB.length,'aucun bloc ne sort de la grille ni de l’écran'+(debB.length?' : '+debB.join(', '):''));
 if(mobile){
-  const cib=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-bt,#mt .mt-pil.bt,#mt .mt-rail.petit button,#mt .mt-it,#mt .mt-bf-l,#mt .mt-b-x .mt-lien')].filter(e=>e.getClientRects().length)
+  const cib=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-bt,#mt .mt-pil.bt,#mt .mt-rail.petit button,#mt .mt-it,#mt .mt-bf-l,#mt .mt-b-x .mt-lien,#mt .mt-jr li>button,#mt .mt-sw')].filter(e=>e.getClientRects().length)
     .map(e=>({c:e.className.split(' ').slice(0,2).join('.'),h:Math.round(e.getBoundingClientRect().height),w:Math.round(e.getBoundingClientRect().width)})).filter(x=>x.h<40||x.w<40));
   ok(!cib.length,'au doigt, toutes les cibles font au moins 40 px'+(cib.length?' : '+cib.slice(0,6).map(x=>x.c+' '+x.w+'×'+x.h).join(', '):''));
 }
 // Mouvement réduit : la ligne du briefing mène au bloc sans glisser, l'éclat reste fixe.
 const calme=await p.evaluate(async()=>{document.documentElement.classList.add('v2-calme');mtRendreBloc('briefing');document.getElementById('mt').scrollTop=0;
-  const l=document.querySelector('button.mt-bf-l');if(!l)return null;const b=l.dataset.vers;l.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const e=document.getElementById('mt-b-'+b),a=getComputedStyle(e,'::after'),o={b,ecl:e.classList.contains('mt-eclaire'),op:a.opacity,anim:a.animationName,tr:getComputedStyle(l).transitionDuration};
+  const l=document.querySelector('button.mt-bf-l');if(!l)return null;const b=l.dataset.vers;l.click();await new Promise(r=>setTimeout(r,60));
+  const l2=document.querySelector('button.mt-bf-l[data-vers="'+b+'"]')||l;
+  const e=document.getElementById('mt-b-'+b),a=getComputedStyle(e,'::after'),o={b,ecl:e.classList.contains('mt-eclaire'),op:a.opacity,anim:a.animationName,tr:getComputedStyle(l2).transitionDuration};
   document.documentElement.classList.remove('v2-calme');return o});
 ok(calme&&calme.ecl&&calme.op==='1'&&calme.anim==='none'&&/^0s/.test(calme.tr),'mouvement réduit : le bloc visé s’allume sans animation ('+JSON.stringify(calme)+')');
 

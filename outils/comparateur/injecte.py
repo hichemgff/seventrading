@@ -19,10 +19,11 @@ css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_
 js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js', 'cpf-pf.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.js').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.js').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.js').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.js').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.js').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'certificat.js').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.js').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.js').read_text(encoding='utf-8')
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-# Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres.
+# Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres,
+# puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour).
 TR = ICI.parent / 'trading'
-css = css + (TR / 'trading.css').read_text(encoding='utf-8')
-js = js + (TR / 'trading.js').read_text(encoding='utf-8')
+css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis

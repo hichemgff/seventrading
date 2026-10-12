@@ -21635,6 +21635,417 @@ html.v2-calme button.mt-bf-l:hover{transform:none}
   #mt .mt-b.mt-eclaire::after{opacity:1}
   button.mt-bf-l:hover{transform:none}
 }
+/* ══════════════════════════════════════════════════════════════════
+   L'ASSISTANT DU MODE TRADING (assistant.js) — le compte à rebours plein écran, les titres
+   importants en grand, les bulles, la pause, la lumière du moment, le plan du jour.
+   Dans #mt (z-index 2200) : bulles 30, titres 40, pause 42, compte à rebours 45, cadre d'alerte 50.
+   Rouge = l'urgence (fort impact, flat, zone news), ambre = bientôt ; « au-dessus des attentes » en
+   ambre, « en dessous » en bleu clair (comme le chrono) ; l'or seulement pour l'action principale.
+   Aucune couleur en dégradé sur le vert ou le rouge. Le texte ne prend ni espacement ni ombre (la
+   couche v2zero les remet à zéro) : les lueurs passent par filter / box-shadow.
+   ══════════════════════════════════════════════════════════════════ */
+@property --mt-amb{syntax:'<color>';inherits:true;initial-value:rgba(255,255,255,.05)}
+/* Les couleurs dérivées d'un bloc, pour ce qui en porte une hors de la grille (bulles, journal, pause). */
+.mtp-scene,.mt-bl,.mt-jr li{--mt-ct:color-mix(in srgb,var(--mt-c) 74%,#fff);--mt-ci:color-mix(in srgb,var(--mt-c) 86%,#fff)}
+/* Le focus clavier dans la salle : un anneau blanc (ou à la couleur du bloc), pas l'or de l'app ; une plaque qui
+   prend le focus à son ouverture (compte à rebours, pause) n'a pas d'anneau. */
+html.v2 #mt :focus-visible{outline-color:rgba(255,255,255,.8)!important}
+html.v2 #mt .mt-b:focus-visible,html.v2 #mt .mt-bf-l:focus-visible,html.v2 #mt .mt-bl-c:focus-visible,html.v2 #mt .mt-jr li>button:focus-visible{outline-color:var(--mt-ct)!important}
+html.v2 #mt :is(.mtc-scene,.mtp-scene):focus-visible{outline:none!important}
+.mt-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── La lumière du moment : une lueur au-dessus de la salle, qui change avec la séance ── */
+#mt{transition:--mt-amb 3s ease}
+#mt[data-moment=asie]{--mt-amb:rgba(150,170,255,.055)}
+#mt[data-moment=europe]{--mt-amb:rgba(196,212,255,.075)}
+#mt[data-moment=avant]{--mt-amb:rgba(190,198,255,.12)}
+#mt[data-moment=ouverture]{--mt-amb:rgba(255,255,255,.16)}
+#mt[data-moment=coeur]{--mt-amb:rgba(255,255,255,.075)}
+#mt[data-moment=fin]{--mt-amb:rgba(212,196,255,.09)}
+#mt[data-moment=apres],#mt[data-moment=pause]{--mt-amb:rgba(255,255,255,.03)}
+#mt[data-moment=ferme],#mt[data-moment=ferie]{--mt-amb:rgba(255,255,255,.018)}
+.mt-fond::before{content:'';position:absolute;inset:0;background:radial-gradient(1300px 460px at 50% -8%,var(--mt-amb),transparent 72%)}
+/* Le trait de lumière qui traverse la salle quand le moment change, ou quand elle revient. */
+.mt-balai{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+.mt-balai::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-45%;width:38%;opacity:0;transform:skewX(-16deg);
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.035) 40%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.035) 60%,transparent)}
+.mt-balai.go::before{animation:mtBalai 1.5s cubic-bezier(.45,0,.2,1)}
+@keyframes mtBalai{0%{left:-45%;opacity:1}100%{left:125%;opacity:1}}
+/* Les blocs mis en avant pour le moment : un halo discret dans leur couleur. */
+.mt-plan>.mt-b.avant:not(.prise){box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 30px 60px -40px rgba(0,0,0,.95),
+  0 0 0 1px color-mix(in srgb,var(--mt-c) 20%,transparent),0 0 64px -24px color-mix(in srgb,var(--mt-c) 62%,transparent)}
+.mt-b.avant::before{opacity:1}
+
+/* ── L'équation du risque ouverte depuis la salle passe par-dessus (« Poser mon équation », « Revoir ») ; le compte à
+   rebours, lui, passe par-dessus l'équation le temps qu'il dure. ── */
+html.mt-actif #eq{z-index:2250}
+html.mt-actif.mt-cine-on #mt{z-index:2260}
+
+/* ── Le bouton « Pause » de la barre du haut ── */
+.mt-pause-b svg{fill:currentColor;stroke:none}
+.mt-pause-b:hover{border-color:color-mix(in srgb,#C2B5FD 60%,transparent)}
+
+/* ── Le briefing : le moment, puis le plan du jour ── */
+.mt-bf-tete{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 6px}
+.mt-bf-tete .mt-bf-ph{margin:0;min-width:0}
+.mt-mo{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.mt-mo i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 9px rgba(255,255,255,.85);animation:mtPouls 2.4s ease-in-out infinite}
+.mt-bf-cs{margin:0 0 14px;font-size:13px;line-height:1.45;color:var(--mt-mu)}
+.mt-pj{--f:#E6E6EA;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+  background:radial-gradient(90% 140% at 0% 50%,color-mix(in srgb,var(--f) 10%,transparent),transparent 62%),rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.mt-pj.vert{--f:#2FCB6E}.mt-pj.prudence{--f:#F5A524}.mt-pj.stop{--f:#F2555A}
+.mt-pj.vert,.mt-pj.prudence,.mt-pj.stop{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f) 34%,transparent)}
+.mt-pj-feu{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--f) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f) 45%,transparent)}
+.mt-pj-feu i{width:14px;height:14px;border-radius:50%;background:var(--f);box-shadow:0 0 14px var(--f)}
+.mt-pj-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mt-pj-i svg{width:18px;height:18px;fill:none;stroke:#F2F2F4;stroke-width:1.8;stroke-linecap:round}
+.mt-pj-l{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mt-pj-l>b{font-size:14.5px;font-weight:600;color:#fff;line-height:1.3}
+.mt-pj.vert .mt-pj-l>b{color:var(--mt-vert-t)}.mt-pj.prudence .mt-pj-l>b{color:var(--mt-ambre-t)}.mt-pj.stop .mt-pj-l>b{color:var(--mt-rouge-t)}
+.mt-pj-l>span{font-size:12.5px;line-height:1.45;color:var(--mt-mu)}
+.mt-pj-l>span b{color:#fff;font-weight:600}
+.mt-pj-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.mt-pj-a .mt-bt{height:34px}
+/* Le plan d'un compte (bloc « Tes comptes »). */
+.mt-cpt-plan{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--mt-tx);
+  background:color-mix(in srgb,var(--mt-c) 7%,rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mt-c) 24%,transparent)}
+.mt-cpt-plan svg{flex:0 0 auto;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--mt-ct);stroke-width:1.8;stroke-linecap:round}
+.mt-cpt-plan em{flex:0 0 auto;font-style:normal;font-weight:600;color:var(--mt-ct)}
+.mt-cpt-plan span{min-width:0}
+.mt-cpt-plan.stop span{color:var(--mt-rouge-t)}
+/* Ta stratégie de l'équation, sous les règles des firmes du chrono. */
+.mt-zone-st{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;color:var(--mt-mu)}
+.mt-zone-st svg{flex:0 0 auto;width:15px;height:15px;margin-top:1px;fill:none;stroke:#F2F2F4;stroke-width:1.8;stroke-linecap:round}
+/* Le journal du jour. */
+.mt-jr{margin-top:14px}
+.mt-jr ol{list-style:none;margin:0;padding:0 4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 18px;max-height:300px;overflow-y:auto;scrollbar-width:thin}
+.mt-jr li>button,.mt-jr li>div{all:unset;box-sizing:border-box;display:grid;grid-template-columns:42px 8px minmax(0,1fr);align-items:baseline;gap:10px;width:100%;min-height:40px;padding:7px 8px;border-radius:10px}
+.mt-jr li>button{cursor:pointer}
+.mt-jr li>button:hover{background:color-mix(in srgb,var(--mt-c,#fff) 8%,rgba(255,255,255,.02))}
+.mt-jr li>button:focus-visible{outline:2px solid var(--mt-ct,#fff);outline-offset:-2px}
+.mt-jr time{font-size:12px;font-weight:600;color:var(--mt-mu)}
+.mt-jr-pt{width:8px;height:8px;border-radius:50%;background:var(--mt-c,#fff);transform:translateY(-1px)}
+.mt-jr-pt.ambre{background:var(--mt-ambre)}.mt-jr-pt.rouge{background:var(--mt-rouge)}
+.mt-jr span{min-width:0}
+.mt-jr b{display:block;font-size:13px;font-weight:600;color:#fff;line-height:1.35}
+.mt-jr small{display:block;font-size:12px;color:var(--mt-mu2);line-height:1.4}
+
+/* ══════════ Les bulles de l'assistant ══════════ */
+#mt-bulles{position:fixed;right:20px;bottom:20px;z-index:30;width:min(392px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.mt-bl{--mt-c:#DCDFE5;--b:color-mix(in srgb,var(--mt-c) 42%,rgba(255,255,255,.1));pointer-events:auto;position:relative;display:flex;align-items:stretch;border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--mt-c) 15%,transparent),transparent 62%),rgba(13,13,17,.93);
+  border:1px solid var(--b);box-shadow:0 22px 50px -18px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.mt-bl::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--mt-c);box-shadow:0 0 12px color-mix(in srgb,var(--mt-c) 60%,transparent)}
+.mt-bl.ambre{--b:rgba(245,165,36,.58)}
+.mt-bl.rouge{--b:rgba(242,85,90,.72);box-shadow:0 22px 50px -18px rgba(0,0,0,.92),0 0 44px -12px rgba(242,85,90,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.mt-bl-c{all:unset;box-sizing:border-box;flex:1 1 auto;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 6px 15px 17px;cursor:pointer}
+.mt-bl-c:focus-visible{outline:2px solid var(--mt-ct);outline-offset:-3px;border-radius:14px}
+.mt-bl-i{flex:0 0 auto;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mt-c) 24%,transparent),color-mix(in srgb,var(--mt-c) 8%,transparent));border:1px solid color-mix(in srgb,var(--mt-c) 48%,transparent)}
+.mt-bl-i svg{width:16px;height:16px;fill:none;stroke:var(--mt-ci);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt-bl.ambre .mt-bl-i{background:rgba(245,165,36,.14);border-color:rgba(245,165,36,.5)}.mt-bl.ambre .mt-bl-i svg{stroke:var(--mt-ambre-t)}
+.mt-bl.rouge .mt-bl-i{background:rgba(242,85,90,.16);border-color:rgba(242,85,90,.6)}.mt-bl.rouge .mt-bl-i svg{stroke:var(--mt-rouge-t)}
+.mt-bl-t{min-width:0;display:flex;flex-direction:column;gap:3px}
+.mt-bl-t b{font-size:14px;font-weight:600;line-height:1.3;color:#fff}
+.mt-bl.ambre .mt-bl-t b{color:#FFD08A}.mt-bl.rouge .mt-bl-t b{color:#FFC2C4}
+.mt-bl-t>span{font-size:12.5px;line-height:1.42;color:var(--mt-mu)}
+.mt-bl-t small{font-size:11.5px;color:var(--mt-mu2)}
+.mt-bl-t small em{font-style:normal;font-weight:600;color:#fff}
+.mt-bl-x{all:unset;box-sizing:border-box;flex:0 0 auto;width:36px;display:grid;place-items:center;cursor:pointer;color:var(--mt-mu);border-left:1px solid rgba(255,255,255,.05)}
+.mt-bl-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mt-bl-x:hover{color:#fff;background:rgba(255,255,255,.05)}
+.mt-bl-x:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.mt-bl-p{position:absolute;left:0;right:0;bottom:0;height:2px;background:color-mix(in srgb,var(--mt-c) 70%,transparent);transform-origin:left;animation:mtBlP linear forwards}
+.mt-bl.ambre .mt-bl-p{background:var(--mt-ambre)}.mt-bl.rouge .mt-bl-p{background:var(--mt-rouge)}
+.mt-bl:hover .mt-bl-p,.mt-bl:focus-within .mt-bl-p{animation-play-state:paused}
+@keyframes mtBlP{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.mt-bl.entre{animation:mtBlE .55s cubic-bezier(.2,.8,.2,1)}
+.mt-bl.entre::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.1) 50%,transparent 70%);
+  transform:translateX(-100%);animation:mtBlReflet 1.1s .25s cubic-bezier(.4,0,.2,1)}
+.mt-bl.sort{animation:mtBlS .3s ease forwards}
+@keyframes mtBlE{from{opacity:0;transform:translateX(36px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mtBlS{to{opacity:0;transform:translateX(36px)}}
+@keyframes mtBlReflet{to{transform:translateX(100%)}}
+
+/* ══════════ Les titres importants en grand ══════════ */
+#mt-flash{position:fixed;inset:0;z-index:40;pointer-events:none}
+#mt-flash[hidden]{display:none}
+.mtf-voile{position:absolute;inset:0;pointer-events:auto;cursor:pointer;background:radial-gradient(120% 90% at 50% 20%,rgba(30,6,10,.42),rgba(0,0,0,.6));
+  -webkit-backdrop-filter:blur(3px) saturate(75%);backdrop-filter:blur(3px) saturate(75%);transition:opacity .55s ease}
+.mtf-p{--f:#F2555A;pointer-events:auto;position:absolute;left:0;right:0;top:clamp(92px,17vh,200px);margin:0 auto;width:min(1080px,calc(100vw - 32px));box-sizing:border-box;
+  padding:20px 26px 24px;border-radius:24px;cursor:pointer;overflow:hidden;
+  background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--f) 20%,transparent),transparent 58%),linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.015)),rgba(14,11,13,.95);
+  border:1px solid color-mix(in srgb,var(--f) 60%,transparent);
+  box-shadow:0 44px 110px -30px rgba(0,0,0,.95),0 0 90px -24px color-mix(in srgb,var(--f) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.1);
+  transition:transform .66s cubic-bezier(.6,0,.2,1),opacity .62s ease}
+#mt-flash.mot .mtf-p{--f:#F87103}
+.mtf-p::before{content:'';position:absolute;left:28px;right:28px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--f),transparent)}
+.mtf-tete{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mt-mu)}
+.mtf-pt{width:10px;height:10px;border-radius:50%;background:var(--f);box-shadow:0 0 0 4px color-mix(in srgb,var(--f) 18%,transparent),0 0 14px var(--f);animation:mtPouls 1s ease-in-out infinite}
+.mtf-tete>b{font-size:13.5px;font-weight:700;color:color-mix(in srgb,var(--f) 45%,#fff)}
+.mtf-tete time{font-weight:600;color:#fff}
+.mtf-src{color:var(--mt-mu2)}
+.mtf-a{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.mtf-a em{font-style:normal;font-size:12px;color:var(--mt-mu)}
+.mtf-tout,.mtf-x{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;height:32px;border-radius:999px;font-size:12.5px;color:var(--mt-tx);
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .15s,border-color .15s}
+.mtf-tout{padding:0 12px}
+.mtf-x{width:32px}
+.mtf-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mtf-tout:hover,.mtf-x:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.mtf-tout:focus-visible,.mtf-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mtf-t{position:relative;margin:14px 0 0;font-size:clamp(22px,3.05vw,42px);font-weight:600;line-height:1.22;color:#fff;overflow-wrap:anywhere}
+.mtf-t mark{background:color-mix(in srgb,#F87103 34%,transparent);color:#fff;border-radius:6px;padding:0 6px}
+.mtf-pied{position:relative;margin-top:14px;font-size:12px;color:var(--mt-mu2)}
+.mtf-barre{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--f);transform-origin:left;animation:mtBlP linear forwards}
+.mtf-p:hover .mtf-barre{animation-play-state:paused}
+.mtf-balai{position:absolute;top:0;bottom:0;left:-40%;width:34%;pointer-events:none;transform:skewX(-16deg);opacity:0;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.1) 45%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.1) 55%,transparent)}
+#mt-flash.entre .mtf-voile{animation:mtFVoile .5s ease both}
+#mt-flash.entre .mtf-p{animation:mtFEntre .7s cubic-bezier(.16,1,.3,1) both}
+#mt-flash.entre .mtf-balai{animation:mtFBalai 1.2s .35s cubic-bezier(.4,0,.2,1)}
+#mt-flash.entre .mtf-t{animation:mtFTexte .8s .12s cubic-bezier(.16,1,.3,1) both}
+@keyframes mtFVoile{from{opacity:0}}
+@keyframes mtFEntre{from{opacity:0;transform:translateY(-40px) scale(.96)}}
+@keyframes mtFBalai{0%{left:-40%;opacity:1}100%{left:120%;opacity:1}}
+@keyframes mtFTexte{from{opacity:0;transform:translateY(10px);filter:blur(6px)}}
+.mtf-p.vole{pointer-events:none}
+/* Il rejoint le fil : sa ligne s'allume. */
+.mt-fil li.flashe{animation:mtFlashe 4.2s ease-out both}
+.mt-fil li.flashe::before{background:var(--mt-rouge);width:3px;box-shadow:0 0 12px rgba(242,85,90,.7)}
+@keyframes mtFlashe{0%,25%{background:rgba(242,85,90,.2)}100%{background:transparent}}
+
+/* ══════════ La pause ══════════ */
+#mt-pause{position:fixed;inset:0;z-index:42;display:grid;place-items:center;padding:20px 16px;overflow-y:auto;overscroll-behavior:contain}
+#mt-pause[hidden]{display:none}
+.mtp-voile{position:fixed;inset:0;background:radial-gradient(110% 80% at 50% 38%,rgba(28,26,48,.84),rgba(4,4,8,.97));
+  -webkit-backdrop-filter:blur(18px) saturate(55%);backdrop-filter:blur(18px) saturate(55%)}
+.mtp-scene{position:relative;box-sizing:border-box;width:min(560px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 26px 24px;border-radius:28px;outline:none;
+  background:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--mt-c) 14%,transparent),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),rgba(12,12,18,.82);
+  border:1px solid color-mix(in srgb,var(--mt-c) 34%,rgba(255,255,255,.1));box-shadow:0 50px 120px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.1)}
+.mtp-scene:focus-visible{outline:2px solid var(--mt-ct);outline-offset:4px}
+.mtp-tete{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mt-mu)}
+.mtp-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--mt-c) 18%,transparent);border:1px solid color-mix(in srgb,var(--mt-c) 45%,transparent)}
+.mtp-i svg{width:14px;height:14px;fill:var(--mt-ci);stroke:none}
+.mtp-tete b{color:var(--mt-ct);font-weight:600}
+.mtp-scene h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:600;line-height:1.2;color:#fff}
+.mtp-s{margin:0;max-width:440px;font-size:14px;line-height:1.5;color:var(--mt-mu)}
+.mtp-souffle{position:relative;width:min(250px,56vw);aspect-ratio:1;display:grid;place-items:center;margin:6px 0}
+.mtp-o{position:absolute;inset:0;border-radius:50%;transform:scale(.62);transition:transform 5s cubic-bezier(.45,0,.55,1),box-shadow 5s ease;
+  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--mt-c) 34%,transparent),color-mix(in srgb,var(--mt-c) 8%,transparent) 64%,transparent 72%);
+  border:1px solid color-mix(in srgb,var(--mt-c) 48%,transparent);box-shadow:0 0 40px -10px color-mix(in srgb,var(--mt-c) 50%,transparent)}
+.mtp-souffle[data-ph=in] .mtp-o{transform:scale(1);box-shadow:0 0 80px -6px color-mix(in srgb,var(--mt-c) 60%,transparent)}
+.mtp-souffle[data-ph=fin] .mtp-o{transform:scale(.8)}
+.mtp-o2{position:absolute;inset:-8px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--mt-c) 30%,transparent);animation:mtTourne 40s linear infinite}
+@keyframes mtTourne{to{transform:rotate(360deg)}}
+.mtp-souffle>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mtp-souffle b{font-size:22px;font-weight:600;color:#fff}
+.mtp-souffle span{font-size:15px;font-weight:600;color:var(--mt-ct);min-height:1.2em}
+.mtp-n{font-size:clamp(44px,7vw,64px);font-weight:600;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#mt-pause.finie .mtp-n{color:var(--mt-mu2)}
+.mtp-r{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px}
+.mtp-r li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4;color:var(--mt-tx);text-align:left;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.mtp-r li svg{flex:0 0 auto;width:15px;height:15px;fill:none;stroke:var(--mt-ct);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mtp-r li b{color:#fff;font-weight:600}
+.mtp-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#mt-pause.entre .mtp-voile{animation:mtFVoile .7s ease both}
+#mt-pause.entre .mtp-scene{animation:mtPEntre .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes mtPEntre{from{opacity:0;transform:translateY(18px) scale(.97)}}
+#mt-pause.sort{animation:mtPSort .45s ease forwards}
+@keyframes mtPSort{to{opacity:0}}
+
+/* ══════════ Le compte à rebours plein écran ══════════ */
+#mt-cine{--c:#F2555A;position:fixed;inset:0;z-index:45;display:grid;place-items:center;overflow:hidden;color:#fff;cursor:pointer;-webkit-user-select:none;user-select:none}
+#mt-cine[hidden]{display:none}
+#mt-cine.proche{--c:#F5A524}
+.mtc-voile{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 46%,rgba(14,8,20,.8),rgba(0,0,0,.95) 72%);
+  -webkit-backdrop-filter:blur(16px) saturate(45%) brightness(.55);backdrop-filter:blur(16px) saturate(45%) brightness(.55)}
+.mtc-voile::after{content:'';position:absolute;inset:0;background:radial-gradient(42vmin 42vmin at 50% 50%,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%);opacity:.9;transition:background .6s}
+.mtc-bande{position:absolute;left:0;right:0;z-index:1;height:8vh;background:#000;pointer-events:none}
+.mtc-bande.h{top:0;box-shadow:0 1px 0 color-mix(in srgb,var(--c) 45%,transparent),0 10px 40px -10px color-mix(in srgb,var(--c) 30%,transparent)}
+.mtc-bande.b{bottom:0;box-shadow:0 -1px 0 color-mix(in srgb,var(--c) 45%,transparent),0 -10px 40px -10px color-mix(in srgb,var(--c) 30%,transparent)}
+.mtc-balai{position:absolute;z-index:4;top:-20%;bottom:-20%;left:-45%;width:34%;pointer-events:none;opacity:0;transform:skewX(-16deg);
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.06) 42%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.06) 58%,transparent)}
+.mtc-eclat{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(60vmin 60vmin at 50% 48%,rgba(255,255,255,.9),rgba(255,255,255,.25) 45%,transparent 72%)}
+.mtc-x{all:unset;box-sizing:border-box;position:absolute;z-index:6;top:calc(4vh - 22px);right:20px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 13px;border-radius:999px;cursor:pointer;
+  font-size:13px;font-weight:500;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);transition:background .15s,border-color .15s}
+.mtc-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mtc-x:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.36)}
+.mtc-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mtc-aide{position:absolute;z-index:2;bottom:calc(4vh - 9px);left:0;right:0;margin:0;text-align:center;font-size:12px;color:rgba(255,255,255,.45);pointer-events:none}
+.mtc-scene{position:relative;z-index:3;box-sizing:border-box;width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 16vh - 16px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:8px 4px}
+.mtc-tete{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.62)}
+.mtc-tete b{font-weight:600;color:color-mix(in srgb,var(--c) 40%,#fff)}
+.mtc-pt{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent),0 0 16px var(--c);animation:mtPouls 1s ease-in-out infinite}
+.mtc-essai{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3)}
+.mtc-nom{margin:0;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:clamp(20px,2.6vw,32px);font-weight:600;line-height:1.2;color:#fff}
+.mtc-nom i{font-style:normal;color:rgba(255,255,255,.3)}
+.mtc-glose{margin:0;font-size:clamp(14px,1.4vw,17px);color:rgba(255,255,255,.66)}
+.mtc-coeur{display:grid;place-items:center;min-height:0}
+/* Le cadran : 60 crans qui s'éteignent un à un, un anneau qui se vide, sa tête qui brille, les secondes au centre. */
+.mtc-cadran{position:relative;width:clamp(200px,36vh,340px);aspect-ratio:1;margin:4px 0}
+.mtc-cadran svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.mtc-cran{stroke:rgba(255,255,255,.62);stroke-width:2;stroke-linecap:round;transition:stroke .4s,opacity .4s}
+.mtc-cran.off{stroke:rgba(255,255,255,.1)}
+.mtc-piste{fill:none;stroke:rgba(255,255,255,.07);stroke-width:7}
+.mtc-arc{fill:none;stroke:var(--c);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .26s linear,stroke .6s;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 80%,transparent))}
+.mtc-tete-pt{fill:#fff;transition:cx .26s linear,cy .26s linear;filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 2px #fff)}
+.mtc-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mtc-n b{display:block;font-size:clamp(84px,17vh,190px);font-weight:600;line-height:.9;color:#fff;font-variant-numeric:tabular-nums;transform-origin:50% 55%}
+.mtc-n b.bat{animation:mtcBat .9s cubic-bezier(.2,.8,.2,1)}
+#mt-cine.fin3 .mtc-n b.bat{animation:mtcBat3 .9s cubic-bezier(.2,.8,.2,1)}
+#mt-cine.fin10 .mtc-n b{color:var(--mt-rouge-t)}
+.mtc-n span{font-size:13px;color:rgba(255,255,255,.55)}
+@keyframes mtcBat{0%{transform:scale(1.07);filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 70%,transparent))}100%{transform:scale(1)}}
+@keyframes mtcBat3{0%{transform:scale(1.18);filter:drop-shadow(0 0 30px var(--c))}100%{transform:scale(1)}}
+#mt-cine.fin10 .mtc-voile::after{background:radial-gradient(52vmin 52vmin at 50% 50%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%)}
+#mt-cine.fin10:not(.sort) .mtc-voile::after{animation:mtcPouls 1s ease-in-out infinite}
+@keyframes mtcPouls{50%{opacity:.45}}
+/* Le bas : prévu / précédent, puis les règles des firmes et ta stratégie, côte à côte sur grand écran. */
+.mtc-bas{display:flex;align-items:flex-start;justify-content:center;gap:14px 22px;flex-wrap:wrap;width:100%}
+.mtc-prev,.mtc-regles{flex:1 1 300px;max-width:460px;box-sizing:border-box;padding:12px 16px;border-radius:16px;text-align:left;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(10,10,14,.6);border:1px solid rgba(255,255,255,.1)}
+.mtc-prev>div{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px;align-items:baseline;column-gap:12px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.mtc-prev>div.h{border-top:0;padding-top:0;font-size:11.5px;color:rgba(255,255,255,.5)}
+.mtc-prev>div>*{text-align:right;white-space:nowrap}
+.mtc-prev>div>:first-child{text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.85)}
+.mtc-prev b{font-size:16px;font-weight:600;color:#fff}
+.mtc-prev>div>span:last-child{color:rgba(255,255,255,.6)}
+.mtc-regles{display:flex;flex-direction:column;gap:8px}
+.mtc-regles-t{font-size:11.5px;color:rgba(255,255,255,.5)}
+.mtc-rg{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85)}
+.mtc-rg svg{flex:0 0 auto;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mtc-rg b{color:#fff;font-weight:600}
+.mtc-rg.ok svg{stroke:var(--mt-vert-t)}
+.mtc-rg.st svg{stroke:#F2F2F4}
+/* Zéro : « C'est tombé ». */
+.mtc-zero{display:flex;flex-direction:column;align-items:center;gap:12px;padding:clamp(18px,6vh,64px) 0}
+.mtc-zero b{font-size:clamp(54px,10vh,112px);font-weight:650;line-height:1;color:#fff}
+.mtc-zero span{font-size:15px;color:rgba(255,255,255,.7)}
+.mtc-zero time{font-weight:600;color:#fff}
+.mtc-pts{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.mtc-pts i{width:5px;height:5px;border-radius:50%;background:#fff;animation:mtcPts 1.2s ease-in-out infinite}
+.mtc-pts i:nth-child(2){animation-delay:.2s}.mtc-pts i:nth-child(3){animation-delay:.4s}
+@keyframes mtcPts{0%,100%{opacity:.25}50%{opacity:1}}
+#mt-cine[data-etat=zero],#mt-cine[data-etat=chiffre],#mt-cine[data-etat=rate]{--c:#E6E6EA}
+/* Le chiffre tombé, en grand. */
+.mtc-res{--e:#F2F2F4;display:flex;flex-direction:column;align-items:center;gap:8px;padding:clamp(6px,2.4vh,26px) 0}
+.mtc-res.haut{--e:#F5A524}.mtc-res.bas{--e:#7CC4FF}
+.mtc-res-n{font-size:15px;font-weight:600;color:rgba(255,255,255,.75)}
+.mtc-res-v{position:relative;font-size:clamp(84px,17vh,190px);font-weight:650;line-height:.95;color:#fff;font-variant-numeric:tabular-nums}
+.mtc-res-v::after{content:'';position:absolute;left:8%;right:8%;bottom:-10px;height:3px;border-radius:3px;background:var(--e);box-shadow:0 0 22px var(--e)}
+.mtc-res-c{margin-top:10px;font-size:15px;color:rgba(255,255,255,.7)}
+.mtc-res-c b{color:#fff;font-weight:600}
+.mtc-res-e{font-style:normal;font-size:14.5px;font-weight:600;padding:6px 16px;border-radius:999px;color:#fff;
+  background:color-mix(in srgb,var(--e) 16%,transparent);border:1px solid color-mix(in srgb,var(--e) 60%,transparent)}
+.mtc-res.haut .mtc-res-e{color:#FFD08A}.mtc-res.bas .mtc-res-e{color:#B9DEFF}
+.mtc-r2s{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:100%}
+.mtc-r2{--e:rgba(255,255,255,.4);flex:0 1 220px;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-radius:14px;text-align:left;
+  background:rgba(10,10,14,.6);border:1px solid rgba(255,255,255,.1);box-shadow:inset 3px 0 0 var(--e)}
+.mtc-r2.haut{--e:#F5A524}.mtc-r2.bas{--e:#7CC4FF}.mtc-r2.egal{--e:#F2F2F4}
+.mtc-r2 span{font-size:12.5px;color:rgba(255,255,255,.66)}
+.mtc-r2 b{font-size:24px;font-weight:600;color:#fff;line-height:1.1}
+.mtc-r2 small{font-size:12px;color:rgba(255,255,255,.55)}
+.mtc-revient{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(420px,100%);margin-top:6px}
+.mtc-revient i{display:block;width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.75);transform-origin:left;animation:mtBlP linear forwards}
+.mtc-revient span{font-size:12.5px;color:rgba(255,255,255,.6)}
+.mtc-revient b{color:#fff}
+/* L'arrivée : la salle s'assombrit, les bandes se posent, un trait de lumière, la scène s'avance. */
+#mt-cine.entre .mtc-voile{animation:mtcVoile 1s cubic-bezier(.2,.8,.2,1) both}
+#mt-cine.entre .mtc-bande.h{animation:mtcBandeH .85s .12s cubic-bezier(.7,0,.2,1) both}
+#mt-cine.entre .mtc-bande.b{animation:mtcBandeB .85s .12s cubic-bezier(.7,0,.2,1) both}
+#mt-cine.entre .mtc-balai{animation:mtcBalai 1.5s .45s cubic-bezier(.4,0,.2,1)}
+#mt-cine.entre .mtc-scene>*{animation:mtcMonte .8s cubic-bezier(.16,1,.3,1) both}
+#mt-cine.entre .mtc-scene>:nth-child(2){animation-delay:.12s}
+#mt-cine.entre .mtc-scene>:nth-child(3){animation-delay:.2s}
+#mt-cine.entre .mtc-scene>:nth-child(4){animation-delay:.28s}
+#mt-cine.entre .mtc-scene>:nth-child(5){animation-delay:.42s}
+#mt-cine.entre .mtc-arc{animation:mtcArc 1.1s .3s cubic-bezier(.2,.8,.2,1) both}
+#mt-cine.entre .mtc-x,#mt-cine.entre .mtc-aide{animation:mtcVoile .6s .6s ease both}
+@keyframes mtcVoile{from{opacity:0}}
+@keyframes mtcBandeH{from{transform:translateY(-100%)}}
+@keyframes mtcBandeB{from{transform:translateY(100%)}}
+@keyframes mtcBalai{0%{left:-45%;opacity:1}100%{left:125%;opacity:1}}
+@keyframes mtcMonte{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(6px)}}
+@keyframes mtcArc{from{opacity:0;stroke-width:1}}
+/* Zéro : un éclair blanc, puis le chiffre qui s'impose. */
+#mt-cine.eclate .mtc-eclat{animation:mtcEclat .9s cubic-bezier(.2,.8,.2,1)}
+#mt-cine.eclate .mtc-balai{animation:mtcBalai 1.2s .1s cubic-bezier(.4,0,.2,1)}
+@keyframes mtcEclat{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+#mt-cine[data-etat=zero] .mtc-zero b{animation:mtcImpose .9s cubic-bezier(.16,1,.3,1) both}
+#mt-cine[data-etat=chiffre] .mtc-res-v{animation:mtcImpose .9s cubic-bezier(.16,1,.3,1) both}
+#mt-cine[data-etat=chiffre] .mtc-res-e,#mt-cine[data-etat=chiffre] .mtc-res-c{animation:mtcMonte .7s .35s cubic-bezier(.16,1,.3,1) both}
+#mt-cine[data-etat=chiffre] .mtc-r2{animation:mtcMonte .7s .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes mtcImpose{from{opacity:0;transform:scale(1.25);filter:blur(12px)}}
+/* La salle revient. */
+#mt-cine.sort{pointer-events:none}
+#mt-cine.sort .mtc-voile{animation:mtcSortV .85s ease forwards}
+#mt-cine.sort .mtc-bande.h{animation:mtcBandeHs .7s cubic-bezier(.7,0,.2,1) forwards}
+#mt-cine.sort .mtc-bande.b{animation:mtcBandeBs .7s cubic-bezier(.7,0,.2,1) forwards}
+#mt-cine.sort .mtc-scene,#mt-cine.sort .mtc-x,#mt-cine.sort .mtc-aide{animation:mtcSortS .45s ease forwards}
+@keyframes mtcSortV{to{opacity:0}}
+@keyframes mtcBandeHs{to{transform:translateY(-100%)}}
+@keyframes mtcBandeBs{to{transform:translateY(100%)}}
+@keyframes mtcSortS{to{opacity:0;transform:scale(.97)}}
+
+/* ══════════ Personnaliser : l'assistant ══════════ */
+.mt-edit-as{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:2px;padding-top:16px;border-top:1px solid var(--mt-ln)}
+.mt-edit-ast{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mt-edit-ast b{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#fff}
+.mt-edit-ast b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.mt-edit-ast span{font-size:12.5px;color:var(--mt-mu)}
+.mt-as{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.mt-as small{font-size:12px;line-height:1.42;color:var(--mt-mu2)}
+.mt-as-t{display:inline-flex;align-items:center;gap:8px;min-height:30px;font-size:12.5px;font-weight:500;color:var(--mt-tx)}
+.mt-as-t svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.mt-as .mt-rail{max-width:100%;flex-wrap:wrap}
+.mt-as-b{display:flex;gap:8px;flex-wrap:wrap}
+.mt-as.essai{background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.0)}
+
+/* ── Au doigt, sur un écran étroit ── */
+@media (max-width:860px){
+  #mt-bulles{left:12px;right:12px;bottom:12px;width:auto}
+  .mt-bl-x{width:46px}
+  .mt-bl-c{min-height:56px}
+  .mtf-p{top:clamp(76px,12vh,120px);width:calc(100vw - 24px);padding:16px 18px 20px;border-radius:20px}
+  .mtf-t{font-size:clamp(20px,5.6vw,28px)}
+  .mtf-tout,.mtf-x{height:40px}.mtf-x{width:40px}
+  .mtf-src{display:none}
+  .mtc-x{top:12px;right:12px;height:44px}
+  .mtc-bande{height:6vh}
+  .mtc-scene{width:calc(100vw - 24px);max-height:calc(100vh - 12vh - 8px);padding-top:30px}
+  .mtc-cadran{width:clamp(180px,62vw,280px)}
+  .mtc-tete span:not(.mtc-pt){flex:1 1 100%}
+  .mtc-prev,.mtc-regles{flex:1 1 100%;max-width:none}
+  .mtc-prev>div{grid-template-columns:minmax(0,1fr) 64px 64px}
+  .mtp-scene{padding:22px 16px 20px;border-radius:24px}
+  .mtp-a .mt-bt{height:44px}
+  .mt-pj-a{margin-left:0}
+  .mt-pj-a .mt-bt{height:40px}
+  .mt-jr ol{grid-template-columns:minmax(0,1fr);max-height:340px}
+  .mt-edit-as{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .mt-bl-t>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .mt-pj.vide .mt-pj-l>span{display:none}
+}
+@media (max-width:400px){
+  .mt-barre{gap:8px 8px}
+  .mt-sceau{width:32px;height:32px}
+  .mt-act{gap:6px}
+  .mtc-nom{font-size:19px}
+}
+
+/* ── Mouvement réduit : tout reste, rien ne bouge ── */
+html.v2-calme #mt .mt-balai::before,html.v2-calme #mt .mtc-balai,html.v2-calme #mt .mtc-eclat,html.v2-calme #mt .mtf-balai{display:none}
+html.v2-calme #mt{transition:none}
+@media (prefers-reduced-motion:reduce){
+  #mt .mt-balai::before,#mt .mtc-balai,#mt .mtc-eclat,#mt .mtf-balai{display:none}
+  #mt{transition:none}
+}
 </style>
 <!--/CPF-->
 </head>
@@ -54115,9 +54526,12 @@ async function objCfgEnregistrer(){
    Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
    ne se met pas en veille (Wake Lock). Réglages dans localStorage « jd-mt ».
+   L'assistant (assistant.js, chargé juste après) veille chaque seconde : compte à
+   rebours plein écran avant une annonce forte, titres importants en grand, bulles
+   et journal du jour, pause anti-revanche, lumière du moment, plan du jour.
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
-  fil:{titres:null,vus:null,neufs:{},err:false,t:0},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
+  fil:{titres:null,vus:null,neufs:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
   niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -54192,6 +54606,7 @@ function mtPref(){
   if(!Array.isArray(p.mots))p.mots=[];
   if(['tout','important','mots'].indexOf(p.filtre)<0)p.filtre='tout';
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
+  p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
   MT.pref=p;return p;
 }
 // Une disposition sûre : chaque bloc une seule fois, dans la grille ; un bloc inconnu part, un bloc nouveau
@@ -54257,20 +54672,27 @@ function mtSigne(v){return v>0?'pos':v<0?'neg':''}
 
 /* ── Les données (fonctions Vercel) ── */
 function mtGet(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('statut '+r.status);return r.json()})}
+/* Le fil : les titres arrivés depuis le relevé d'avant sont « neufs » (ils s'allument). Le premier relevé
+   après l'ouverture de la salle n'en montre aucun en grand (amorce) : seuls les titres qui arrivent
+   pendant qu'elle est ouverte passent à l'assistant (mtFlashNeufs). */
 function mtFil(){
+  MT.fil.enCours=true;
   return mtGet('/api/fil').then(function(j){
     var L=(j&&j.titres)||[];if(!L.length)throw new Error('vide');
+    var now=Date.now(),neufs=[];
     if(!MT.fil.vus){MT.fil.vus={};L.forEach(function(x){MT.fil.vus[x.id]=1})}
-    else L.forEach(function(x){if(!MT.fil.vus[x.id]){MT.fil.vus[x.id]=1;MT.fil.neufs[x.id]=Date.now()}});
-    MT.fil.titres=L;MT.fil.err=false;MT.fil.t=Date.now();
-  }).catch(function(){MT.fil.err=true}).then(function(){mtRendreBloc('fil');mtRendreBloc('chrono');mtRendreBloc('briefing')});
+    else L.forEach(function(x){if(!MT.fil.vus[x.id]){MT.fil.vus[x.id]=1;MT.fil.neufs[x.id]=now;neufs.push(x)}});
+    if(!MT.fil.amorce){MT.fil.amorce=true;neufs=[]}
+    MT.fil.titres=L;MT.fil.err=false;MT.fil.t=now;
+    if(neufs.length&&MT.ouvert&&typeof mtFlashNeufs==='function')mtFlashNeufs(neufs);
+  }).catch(function(){MT.fil.err=true}).then(function(){MT.fil.enCours=false;mtRendreBloc('fil');mtRendreBloc('chrono');mtRendreBloc('briefing')});
 }
 function mtAgenda(){
   return mtGet('/api/agenda').then(function(j){MT.agenda.evts=(j&&j.evts)||[];MT.agenda.err=false;MT.agenda.t=Date.now()})
     .catch(function(){MT.agenda.err=true}).then(function(){mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing');mtBarre()});
 }
 function mtCotes(){
-  return mtGet('/api/marche?q=cotes').then(function(j){MT.cotes.c=(j&&j.cotes)||{};MT.cotes.err=false;MT.cotes.t=Date.now()})
+  return mtGet('/api/marche?q=cotes').then(function(j){MT.cotes.c=(j&&j.cotes)||{};MT.cotes.err=false;MT.cotes.t=Date.now();try{if(typeof mtNivCroise==='function')mtNivCroise()}catch(e){console.error('mode trading, niveaux :',e)}})
     .catch(function(){MT.cotes.err=true}).then(function(){mtBandeau();mtRendreBloc('lourds');mtRendreBloc('mouvement');mtRendreBloc('briefing')});
 }
 function mtNiveaux(){
@@ -54290,10 +54712,13 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
+  MT.fil.amorce=false;
+  if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
   el.classList.remove('sort');el.classList.add('on','entree');
   setTimeout(function(){el.classList.remove('entree')},1400);
+  if(typeof mtVeiller==='function')try{mtVeiller(Date.now())}catch(e){console.error('mode trading, assistant :',e)}
   mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();
   MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000)];
   mtVeille(true);
@@ -54313,9 +54738,10 @@ function mtFermer(){
   document.removeEventListener('fullscreenchange',mtBarre);
   window.removeEventListener('resize',mtRedim);
   mtLacher(null,true);if(MT.ro){MT.ro.disconnect();MT.ro=null}
+  if(typeof mtAssistantFermer==='function')mtAssistantFermer();
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
   if(MT.titre)document.title=MT.titre;
-  document.documentElement.classList.remove('mt-actif','mt-alerte-5','mt-alerte-1');
+  document.documentElement.classList.remove('mt-actif','mt-alerte-5','mt-alerte-1','mt-cine-on');
   var el=document.getElementById('mt');
   if(el){el.classList.add('sort');setTimeout(function(){if(!MT.ouvert){el.classList.remove('on','sort');el.innerHTML=''}},260)}
   var l=document.getElementById('mt-lance');if(l)try{l.focus({preventScroll:true})}catch(_){}
@@ -54326,6 +54752,14 @@ function mtClavier(e){
   if(MT.glisse||MT.prise){mtLacher(null,true);e.preventDefault();e.stopPropagation();return}
   // Une fenêtre de l'app au-dessus (confirmation, réglages) se ferme d'abord elle-même.
   if([].some.call(document.querySelectorAll('.jda-ov,.cpa-ov.on,.jd-cf-pop'),function(o){return o.getClientRects().length>0}))return;
+  // L'assistant : le compte à rebours, puis le titre en grand (toute la file), puis la pause, puis le journal.
+  if(typeof MTA!=='undefined'){
+    var stop=function(){e.preventDefault();e.stopPropagation()};
+    if(MTA.cine.on){stop();mtCineFermer('echap');return}
+    if(MTA.flash.cur){stop();mtFlashFermer(true);return}
+    if(MTA.pause.on){stop();mtPauseFermer();return}
+    if(MTA.jrOuv){stop();mtJournal(false);var jb=document.querySelector('#mt-x-briefing .mt-jr-b');if(jb)try{jb.focus({preventScroll:true})}catch(_){}return}
+  }
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
   if(MT.edition){mtEdition(false);e.preventDefault();return}
   if(document.fullscreenElement)return;
@@ -54355,7 +54789,12 @@ function mtCharpente(){
     +'<header class="mt-barre" id="mt-barre"></header>'
     +'<div class="mt-tick" id="mt-tick"'+(P.bandeau?'':' hidden')+'></div>'
     +'<div class="mt-edit" id="mt-edit" hidden></div>'
-    +'<main class="mt-grille" id="mt-grille"></main>';
+    +'<main class="mt-grille" id="mt-grille"></main>'
+    // L'assistant (assistant.js) : le trait de lumière, les bulles, le titre en grand, la pause, le compte à rebours.
+    +'<div class="mt-balai" id="mt-balai" aria-hidden="true"></div>'
+    +'<div id="mt-bulles" aria-label="Alertes de l’assistant"></div>'
+    +'<div id="mt-flash" hidden></div><div id="mt-pause" hidden></div><div id="mt-cine" hidden></div>'
+    +'<div class="mt-sr" id="mt-vif" aria-live="assertive" aria-atomic="true"></div><div class="mt-sr" id="mt-vif-p" aria-live="polite" aria-atomic="true"></div>';
   mtBarre();mtBandeau();mtGrille();
 }
 function mtBarre(){
@@ -54370,7 +54809,8 @@ function mtBarre(){
       +'<div class="mt-rail" role="tablist" aria-label="Format de l’écran">'
         +['mur','colonne'].map(function(f){var on=P.format===f;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="mtFormat(\''+f+'\')" data-tip="'+(f==='mur'?'Tout l’écran, sur trois colonnes':'Une colonne étroite, à côté de ta plateforme')+'">'+mtIco(f)+(f==='mur'?'Mur':'Colonne')+'</button>'}).join('')
       +'</div>'
-      +'<button type="button" class="mt-bt'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
+      +(typeof mtPauseOuvrir==='function'?'<button type="button" class="mt-bt mt-pause-b" onclick="mtPauseOuvrir()" data-tip="Une perte, un doute : respire avant le trade suivant" aria-label="Pause : respirer avant le trade suivant">'+mtIco('pause')+'<span>Pause</span></button>':'')
+      +'<button type="button" class="mt-bt mt-perso-b'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
       +'<button type="button" class="mt-bt rond" onclick="mtPleinEcran()" data-tip="'+(fs?'Quitter le plein écran':'Plein écran')+'" aria-label="'+(fs?'Quitter le plein écran':'Plein écran')+'">'+mtIco(fs?'sortir':'plein')+'</button>'
       +'<button type="button" class="mt-bt rond mt-quitter" onclick="mtFermer()" data-tip="Quitter le Mode Trading (Échap)" aria-label="Quitter le Mode Trading">'+mtIco('x')+'</button>'
     +'</div>';
@@ -54452,6 +54892,7 @@ function mtGrille(){
   Object.keys(MT_BLOCS).forEach(mtRendreBloc);
   mtDisposer(true);
   mtObserver();
+  if(typeof mtMiseEnAvant==='function')mtMiseEnAvant();
 }
 // Tasser : chaque bloc, dans l'ordre, se pose juste sous les blocs déjà posés qui partagent ses colonnes.
 // Pendant un glisser, l'ordre se lit au milieu des autres blocs : le bloc tenu passe devant un voisin dès
@@ -54664,7 +55105,8 @@ function mtEditRendre(){
       +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.map(function(b){return '<button type="button" class="mt-chip mt-chip-b" style="'+mtCouleur(b)+'" onclick="mtBouger(\''+b+'\',\'m\')" data-tip="Remettre ce bloc dans l’écran"><i class="mt-pt" aria-hidden="true"></i>'+esc(MT_BLOCS[b].t)+mtIco('plus')+'</button>'}).join('')+'</span>':'')
       +'<button type="button" class="mt-bt" onclick="mtRetablir()">Rétablir</button>'
       +'<button type="button" class="mt-bt or" onclick="mtEdition(false)">'+mtIco('ok')+'Terminé</button>'
-    +'</div>';
+    +'</div>'
+    +(typeof mtAsEditHTML==='function'?mtAsEditHTML():'');
 }
 function mtVerrou(){var P=mtPref();P.verrou=!P.verrou;mtGarder();var m=document.getElementById('mt');if(m)m.classList.toggle('verrou',P.verrou);mtEditRendre()}
 function mtBandeauBascule(){var P=mtPref();P.bandeau=!P.bandeau;mtGarder();var t=document.getElementById('mt-tick');if(t)t.hidden=!P.bandeau;mtEditRendre()}
@@ -54680,14 +55122,16 @@ function mtSeconde(){
   document.querySelectorAll('#mt [data-mt-chrono]').forEach(function(e){e.textContent=mtChrono(+e.getAttribute('data-mt-chrono')-now)});
   var N=mtProchaine(now),ph=N?N.phase:'';
   if(ph!==MT.phase||(N&&N.cle!==MT.cle)){MT.phase=ph;MT.cle=N&&N.cle;mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing')}
-  var root=document.documentElement;
+  var root=document.documentElement,C=typeof MTA!=='undefined'&&MTA.cine.on?MTA.cine:null;
   root.classList.toggle('mt-alerte-5',ph==='proche');root.classList.toggle('mt-alerte-1',ph==='imminent');
-  if(N&&(ph==='proche'||ph==='imminent'))document.title='⏱ '+mtChrono(N.ts-now)+' · '+mtNomCourt(N.evts[0])+' · Minotor';
+  if(C&&C.etat!=='compte')document.title=(C.etat==='chiffre'?'● ':'⏱ ')+'C’est tombé · '+mtNomCourt(C.N.evts[0])+' · Minotor';
+  else if(N&&(ph==='proche'||ph==='imminent'))document.title='⏱ '+mtChrono(N.ts-now)+' · '+mtNomCourt(N.evts[0])+' · Minotor';
   else if(MT.titre&&document.title!==MT.titre)document.title=MT.titre;
   if(++MT.tick%60===0){
     var M=document.getElementById('mt-etat');if(M&&mtMarche(now).etat!==(M.className.split(' ')[1]||''))mtBarre();
     mtRendreBloc('discipline');mtRendreBloc('comptes');mtRendreBloc('briefing');mtRendreBloc('fil');
   }
+  if(typeof mtVeiller==='function')try{mtVeiller(now)}catch(e){console.error('mode trading, assistant :',e)}
 }
 
 /* ══════════ Le chrono des news ══════════ */
@@ -54803,24 +55247,17 @@ function mtB_chrono(el,x){
         +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
       +'</div>';
     }
-    // La règle news de la firme de chaque compte en séance, pour cette annonce.
-    var zones=[],libres=0;
-    mtSel().forEach(function(n){
-      var a=mtCompte(n);if(!a)return;var r=mtNewsDe(a);if(!r){return}
-      if(!r.interdit){libres++;return}
-      zones.push({n:n,r:r});
-    });
-    if(zones.length||libres){
-      var parMin={};
-      zones.forEach(function(z){var k=z.r.min==null?'?':z.r.min;(parMin[k]=parMin[k]||[]).push(z)});
-      h+='<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Object.keys(parMin).map(function(k){
-        var Z=parMin[k],noms=Z.map(function(z){return esc(nomDe(z.n))}).join(', ');
-        return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+noms+'</b> : '
-          +(k==='?'?(/^tier 1 interdites$/i.test(Z[0].r.txt)?'annonces Tier 1 interdites':esc(Z[0].r.txt))+' — sois flat avant '+mtHM(N.ts)
-            :'sois flat de <b>'+mtHM(N.ts-k*60000)+'</b> à <b>'+mtHM(N.ts+k*60000)+'</b> (±'+k+' min)')
+    // La règle news de la firme de chaque compte en séance, pour cette annonce (mtZones, assistant.js), puis ta stratégie.
+    var Zs=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},libres=Zs.libres,st=N.phase!=='tombe'&&typeof mtStrategie==='function'?mtStrategie(N,Zs):'';
+    if(Zs.G.length||libres||st){
+      h+='<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Zs.G.map(function(g){
+        return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '
+          +(g.min==null?(/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':esc(g.r.txt))+' — sois flat avant '+mtHM(N.ts)
+            :'sois flat de <b>'+mtHM(g.de)+'</b> à <b>'+mtHM(g.a)+'</b> (±'+g.min+' min)')
           +'</span></div>';
       }).join('')
-      +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(zones.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
+      +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(Zs.G.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
+      +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
       +'</div>';
     }
     h+='</div>';
@@ -54928,6 +55365,7 @@ function mtB_comptes(el,x){
         return '<button type="button" class="mt-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="mtBascule(this.dataset.n)"><i class="mt-ph '+mtPhase(a)+'"></i>'+(fLogo(a.propFirm||'','mt-lg')||'')+esc(nomDe(n))+'</button>'}).join('')+'</div></div>';
   }
   if(!S.length){el.innerHTML=h+mtVide('Aucun compte choisi','Choisis les comptes que tu trades aujourd’hui.');return}
+  var PL=typeof mtPlan==='function'?mtPlan():null;   // le plan du jour (l'équation posée), lu une fois
   var rows=S.map(function(n){
     var a=mtCompte(n),R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now):null,E=null;
     try{E=typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
@@ -54948,6 +55386,7 @@ function mtB_comptes(el,x){
         +'<div class="mt-kv news '+(nw&&nw.interdit?'ambre':nw?'vert':'')+'"><em>News</em><b>'+(nw?(nw.interdit?(nw.min?'±'+nw.min+' min':'Interdites'):'Autorisées'):'—')+'</b><small>'+(nw?esc(mtNewsPrecision(nw)):'règle non renseignée')+'</small></div>'
       +'</div>'
       +(scal?'<p class="mt-cpt-r">'+mtIco('alerte')+'<span>'+esc(scal)+'</span></p>':'')
+      +(PL?mtPlanCompteHTML(n,PL):'')
     +'</article>'};
   });
   // En tête, deux lignes : le flat le plus proche et les comptes à mettre à plat pour la prochaine annonce.
@@ -55079,7 +55518,9 @@ function mtB_fil(el,x){
   var now=Date.now();
   h+=F.length?'<ul class="mt-fil" data-carre>'+F.map(function(t){
     var imp=mtImportant(t.t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
-    return '<li class="'+(imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+'"><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
+    // Un titre montré en grand rejoint le fil : sa ligne s'allume (l'animation reprend où elle en était si le fil se redessine).
+    var fl=MT.fil.flashes[t.id],flashe=fl&&now-fl<4200;
+    return '<li data-id="'+esc(t.id)+'" class="'+(imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+(flashe?' flashe':'')+'"'+(flashe?' style="animation-delay:-'+((now-fl)/1000).toFixed(2)+'s"':'')+'><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
       +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer">'+mtSurligne(t.t,mots)+'</a>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
@@ -55196,7 +55637,7 @@ function mtB_carte(el){
    Chaque ligne porte la couleur du bloc d'où elle vient et y mène (mtAller) ; un bloc masqué n'a pas de lien. */
 var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','lourds'];
 function mtB_briefing(el,x){
-  if(x)x.innerHTML='';
+  if(typeof mtJournalPil==='function')mtJournalPil();else if(x)x.innerHTML='';
   var now=Date.now(),auj=mtParts(now,'Europe/Paris').iso,L=mtEvts(),S=mtSel(),Nv=MT.niveaux.n,C=MT.cotes.c,N=mtProchaine(now);
   var J=L.filter(function(e){return e.impact!=='Holiday'&&mtParts(e.ts,'Europe/Paris').iso===auj}),fort=J.filter(function(e){return e.impact==='High'});
   var fer=L.filter(function(e){return e.impact==='Holiday'&&mtParts(e.ts,'America/New_York').iso===mtParts(now,'America/New_York').iso});
@@ -55255,14 +55696,805 @@ function mtB_briefing(el,x){
   if(Rr.length)lig.push({b:'lourds',p:Rr.some(function(r){return r.date===aNY})?72:55,h:Rr.map(function(r){var l=MT_LOURDS.find(function(z){return z[0]===r.sym});return '<b>'+(l?l[1]:esc(r.sym))+'</b> publie '+esc(mtResTxt(r))}).join(' · ')});
   else if(C){var LL=MT_LOURDS.filter(function(l){return C[l[0]]});if(LL.length)lig.push({b:'lourds',p:25,h:'<b>'+LL.filter(function(l){return C[l[0]].pct>0}).length+' sur '+LL.length+'</b> en hausse'})}
   lig.sort(function(a,b){return b.p-a.p||MT_BF_ORDRE.indexOf(a.b)-MT_BF_ORDRE.indexOf(b.b)});
-  var D=mtDispo();
-  el.innerHTML='<p class="mt-bf-ph">'+esc(phrase)+'</p>'
+  var D=mtDispo(),mo=typeof mtMoment==='function'?mtMoment(now):null;
+  // En tête : le moment de la séance (assistant.js) et sa phrase, puis le plan du jour tiré de l'équation.
+  el.innerHTML='<div class="mt-bf-tete">'+(mo?'<span class="mt-mo"><i aria-hidden="true"></i>'+esc(mo.nom)+'</span>':'')+'<p class="mt-bf-ph">'+esc(phrase)+'</p></div>'
+    +(mo?'<p class="mt-bf-cs">'+esc(mo.phrase)+'</p>':'')
+    +(typeof mtPlanHTML==='function'?mtPlanHTML():'')
     +(lig.length?'<div class="mt-bf">'+lig.slice(0,5).map(function(l){
       var B=MT_BLOCS[l.b],off=D.caches.indexOf(l.b)>=0,c='<span class="mt-bf-k">'+esc(B.n)+(off?'':mtIco('droite'))+'</span><span class="mt-bf-v">'+l.h+'</span>';
       return off?'<div class="mt-bf-l off" data-vers="'+l.b+'" style="'+mtCouleur(l.b)+'">'+c+'</div>'
         :'<button type="button" class="mt-bf-l" data-vers="'+l.b+'" style="'+mtCouleur(l.b)+'" onclick="mtAller(\''+l.b+'\')" data-tip="Aller à « '+esc(B.t)+' »">'+c+'</button>';
-    }).join('')+'</div>':mtVide('Le briefing arrive…','Les données de la séance se chargent.'));
+    }).join('')+'</div>':mtVide('Le briefing arrive…','Les données de la séance se chargent.'))
+    +(typeof mtJournalHTML==='function'?mtJournalHTML():'');
 }
+/* ══════════════════════════════════════════════════════════════════
+   L'ASSISTANT DU MODE TRADING — la salle qui veille pour toi (assistant.js, injecté après trading.js)
+   Tout est visuel : ni son ni vibration (choix de l'utilisateur). Chaque seconde, mtSeconde appelle
+   mtVeiller, qui fait passer les veilleurs :
+   · le compte à rebours plein écran (#mt-cine, « le cinéma ») — avant une annonce à fort impact
+     (mtProchaine : les annonces de la même minute ensemble), au délai réglé (30 s par défaut), la salle
+     s'assombrit, deux bandes noires se posent et un chrono géant prend le centre : les secondes, un
+     anneau qui se vide, l'annonce et sa glose (mtGlose), prévu et précédent, la règle news des firmes des
+     comptes en séance (mtZones / mtNewsDe) et ta stratégie de l'équation ; à zéro « C'est tombé », le fil
+     est relu toutes les 5 s jusqu'au chiffre (mtResultat), montré en grand (au-dessus / en dessous /
+     conforme) une douzaine de secondes, puis la salle revient. Échap, un clic ou « Fermer » : il ne
+     revient plus pour cette annonce ;
+   · les titres importants en grand (#mt-flash) — un nouveau titre rouge du fil (ou qui contient tes mots),
+     jamais un titre déjà là à l'ouverture : quelques secondes en grand, puis il rejoint le fil, qui
+     l'allume ; file d'attente, jamais par-dessus le compte à rebours, la pause ou l'équation ;
+   · les bulles (#mt-bulles) et le journal du jour (dans le briefing) — l'annonce à 5 min et les comptes à
+     mettre à plat, le début de la zone news d'une firme, l'heure de flat (15, 5 et 1 min), les jalons de
+     séance (ouverture, range d'ouverture, dernière heure, clôtures, reprise, annonces moyennes à 2 min),
+     les cassures de niveaux (cours différés d'environ 10 min) ;
+   · la pause anti-revanche (#mt-pause) — un compte à rebours et une respiration guidée (5 s / 5 s) ;
+   · la salle qui change selon le moment (mtMoment) — ambiance, blocs mis en avant, phrase du briefing ;
+   · le plan du jour tiré de l'équation du risque (mtPlan), dans le briefing et sur chaque compte.
+   Réglages dans Personnaliser (pref.as), avec « Essayer ». Mouvement réduit : les informations restent,
+   sans les animations.
+   ══════════════════════════════════════════════════════════════════ */
+var MT_AS_DEF={cine:true,delai:30,flash:true,duree:8,flat:true,jalons:true,niv:true,pause:5};
+var MT_AS_CHOIX={delai:[15,30,45,60,120],duree:[5,8,12,20],pause:[2,3,5,10]};
+var MT_CINE_RES=12000,MT_CINE_ATTENTE=90000,MT_CINE_POLL=5000;
+var MTA={cine:{on:false},faits:{},flash:{file:[],cur:null,t0:0,fin:0,sortie:0},bulles:{vis:[],file:[]},
+  vus:{},journal:[],jour:'',jrOuv:false,pause:{on:false},moment:'',prix:{},eqVue:false};
+Object.assign(MT_ICO,{
+  pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3"/>',
+  cloche:'<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
+  souffle:'<path d="M3 8.5h10.5a3 3 0 1 0-3-3M3 12.5h15a3 3 0 1 1-3 3M3 16.5h6.5"/>',
+  eclair:'<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/>'
+});
+
+/* ── Les réglages de l'assistant (pref.as) ── */
+function mtAsPropre(a){
+  a=a&&typeof a==='object'?a:{};var o={};
+  ['cine','flash','flat','jalons','niv'].forEach(function(k){o[k]=a[k]!==false});
+  Object.keys(MT_AS_CHOIX).forEach(function(k){var v=Number(a[k]);o[k]=MT_AS_CHOIX[k].indexOf(v)>=0?v:MT_AS_DEF[k]});
+  return o;
+}
+function mtCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+// Pour les lecteurs d'écran : une annonce à chaque étape, jamais à chaque seconde.
+function mtVif(t,fort){var e=document.getElementById(fort?'mt-vif':'mt-vif-p');if(!e)return;e.textContent=String(t)+(/\u200b$/.test(e.textContent)?'':'\u200b')}
+function mtEt(L){return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1]}
+// Jamais plus de trois noms de comptes dans une phrase (« A, B, C et 4 autres »).
+function mtNoms(L,max){max=max||3;var n=L.map(function(x){return String(nomDe(x))});return n.length<=max?mtEt(n):n.slice(0,max).join(', ')+' et '+(n.length-max)+' autre'+(n.length-max>1?'s':'')}
+function mtNomGroupe(N){var n=N.evts.length;return mtNomCourt(N.evts[0])+(n>1?' et '+(n-1)+' autre'+(n>2?'s':''):'')}
+function mtBlocVu(b){return !!document.getElementById('mt-b-'+b)&&mtDispo().caches.indexOf(b)<0}
+function mtEqOuverte(){return typeof EQ!=='undefined'&&!!EQ.ouvert}
+
+/* ══════════ Les règles news des firmes pendant une annonce ══════════
+   Les comptes en séance, réunis par règle : ±N min (une zone de flat) ou une interdiction sans durée
+   (« Tier 1 interdites ») ; libres = les comptes dont la firme autorise les news. */
+function mtZones(N){
+  var par={},libres=0;
+  mtSel().forEach(function(n){
+    var a=mtCompte(n);if(!a)return;var r=mtNewsDe(a);if(!r)return;
+    if(!r.interdit){libres++;return}
+    var k=r.min==null?'?':String(r.min);(par[k]=par[k]||{k:k,min:r.min,r:r,noms:[]}).noms.push(n);
+  });
+  var G=Object.keys(par).sort(function(a,b){return a==='?'?1:b==='?'?-1:(+a)-(+b)}).map(function(k){
+    var g=par[k];if(N&&g.min!=null){g.de=N.ts-g.min*60000;g.a=N.ts+g.min*60000}return g});
+  return {G:G,libres:libres};
+}
+// Une règle en mots : « sois flat de 14:28 à 14:32 (±2 min) » ou « annonces Tier 1 interdites, sois flat avant 14:30 ».
+function mtZoneRegle(g,N){
+  if(g.min!=null)return 'sois flat de '+mtHM(g.de)+' à '+mtHM(g.a)+' (±'+g.min+' min)';
+  return (/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':g.r.txt)+', sois flat avant '+mtHM(N.ts);
+}
+/* Ta stratégie de l'équation pour une annonce forte (si tu l'as posée) : tu coupes (flat de 5 min avant à
+   15 min après, élargi à la règle news la plus large de tes firmes), tu réduis, ou tu la trades. */
+function mtStrategie(N,Z){
+  try{
+    if(typeof eqProfil!=='function'||typeof EQ_ANN==='undefined')return '';
+    var P=eqProfil();if(!P)return '';
+    var A=EQ_ANN[P.annonces]||EQ_ANN.reduis,mx=0,pl=N.evts.length>1;
+    (Z||mtZones(N)).G.forEach(function(g){if(g.min)mx=Math.max(mx,g.min)});
+    var av=A.av,ap=A.ap;if(P.annonces==='coupe'){av=Math.min(av,-mx);ap=Math.max(ap,mx)}
+    var de=mtHM(N.ts+av*60000),a=mtHM(N.ts+ap*60000);
+    return P.annonces==='coupe'?'tu coupes autour, flat de '+de+' à '+a
+      :P.annonces==='trade'?'tu '+(pl?'les':'la')+' trades, prudence au moment où '+(pl?'elles tombent':'elle tombe')
+      :'taille réduite de '+de+' à '+a;
+  }catch(_){return ''}
+}
+
+/* ══════════ Les veilleurs : chaque seconde ══════════ */
+function mtVeiller(now){
+  if(!MT.ouvert)return;
+  now=now||Date.now();
+  var P=mtPref().as,jr=mtParts(now,'Europe/Paris').iso;
+  if(MTA.jour!==jr){MTA.jour=jr;MTA.journal=[];mtJournalPil()}
+  mtMomentVeille(now);
+  [mtAnnoncesVeille,mtFlatVeille,mtJalonsVeille].forEach(function(f){try{f(now,P)}catch(e){console.error('mode trading, '+f.name+' :',e)}});
+  mtCineVeille(now,P);
+  mtPauseTick(now);
+  mtFlashVeille(now,P);
+  mtBullesVeille(now);
+  mtEqVeille();
+}
+
+/* ══════════ Les bulles de l'assistant et le journal du jour ══════════
+   Une alerte ne passe qu'une fois (MTA.vus) ; elle entre au journal, puis en bulle (trois à la fois, deux
+   sur un téléphone ; les autres attendent). Pendant le compte à rebours ou l'équation, elles attendent ;
+   pendant la pause, seules les critiques passent (flat, zone news). Une bulle mène à son bloc. */
+function mtAlerter(o){
+  if(!o||!o.cle||MTA.vus[o.cle])return false;
+  var now=Date.now();MTA.vus[o.cle]=now;
+  var it={id:'b'+now.toString(36)+Math.random().toString(36).slice(2,6),cle:o.cle,b:o.b||'',ton:o.ton||'',ico:o.ico||'',titre:String(o.titre||''),texte:String(o.texte||''),
+    t:now,fin:o.fin&&o.fin>now+4000?o.fin:now+(o.duree||(o.ton==='rouge'?60000:9000)),critique:!!o.critique,cpt:o.cpt||0,cptL:o.cptL||'dans'};
+  MTA.journal.unshift({t:now,b:it.b,ton:it.ton,titre:it.titre,texte:it.texte});
+  if(MTA.journal.length>60)MTA.journal.length=60;
+  MTA.bulles.file.push(it);
+  mtVif(it.titre+(it.texte?'. '+it.texte:''),it.ton==='rouge');
+  mtJournalPil();
+  mtBullesVeille(now);
+  return true;
+}
+function mtBullesVeille(now){
+  var B=MTA.bulles,box=document.getElementById('mt-bulles');if(!box)return;
+  now=now||Date.now();
+  B.vis.slice().forEach(function(it){
+    var el=document.getElementById('mt-bl-'+it.id);
+    if(!el){B.vis.splice(B.vis.indexOf(it),1);return}
+    if(now>=it.fin){if(el.matches(':hover,:focus-within'))it.fin=now+1500;else mtBulleFermer(it.id)}
+  });
+  var tenu=MTA.cine.on||mtEqOuverte(),max=innerWidth<=520?1:mtEtroit()?2:3;   // une seule à la fois sur un téléphone
+  // La plus urgente d'abord : rouge, puis ambre, puis le reste (à urgence égale, la plus ancienne).
+  var rang=function(x){return x.ton==='rouge'?0:x.ton==='ambre'?1:2};
+  B.file.sort(function(a,b){return rang(a)-rang(b)||a.t-b.t});
+  // Une alerte rouge n'attend pas derrière une moins urgente : celle-ci cède sa place (elle reste au journal).
+  if(!tenu&&B.vis.length>=max&&B.file.some(function(x){return x.ton==='rouge'&&now<x.fin})){
+    var moins=B.vis.filter(function(x){return x.ton!=='rouge'}).sort(function(a,b){return rang(b)-rang(a)||a.t-b.t})[0];
+    if(moins){var em=document.getElementById('mt-bl-'+moins.id);B.vis.splice(B.vis.indexOf(moins),1);if(em)em.remove()}
+  }
+  while(B.vis.length<max&&B.file.length){
+    var i=B.file.findIndex(function(x){return !tenu&&(!MTA.pause.on||x.critique)});
+    if(i<0)break;
+    var it=B.file.splice(i,1)[0];
+    if(now>=it.fin)continue;   // passée en attendant : elle reste au journal
+    B.vis.push(it);mtBulleMontrer(it,box);
+  }
+}
+function mtBulleMontrer(it,box){
+  var B=MT_BLOCS[it.b],vers=B&&mtBlocVu(it.b),el=document.createElement('div');
+  el.className='mt-bl'+(it.ton?' '+it.ton:'')+(mtCalme()?'':' entre');el.id='mt-bl-'+it.id;
+  el.setAttribute('role',it.ton==='rouge'?'alert':'status');
+  if(B)el.setAttribute('style',mtCouleur(it.b));
+  el.innerHTML='<button type="button" class="mt-bl-c" data-id="'+it.id+'" onclick="'+(vers?'mtBulleAller':'mtBulleFermer')+'(this.dataset.id)"'+(vers?' data-tip="Aller à « '+esc(B.t)+' »"':'')+'>'
+      +'<span class="mt-bl-i">'+mtIco(it.ico||(B?B.i:'alerte'))+'</span>'
+      +'<span class="mt-bl-t"><b>'+esc(it.titre)+'</b>'+(it.texte?'<span>'+esc(it.texte)+'</span>':'')
+        +'<small>'+(B?esc(B.n)+' · ':'')+mtHM(it.t)+(it.cpt?' · '+esc(it.cptL)+' <em data-mt-chrono="'+it.cpt+'">'+mtChrono(it.cpt-Date.now())+'</em>':'')+'</small></span>'
+    +'</button>'
+    +'<button type="button" class="mt-bl-x" data-id="'+it.id+'" onclick="mtBulleFermer(this.dataset.id)" aria-label="Fermer cette alerte">'+mtIco('x')+'</button>'
+    +'<i class="mt-bl-p" aria-hidden="true" style="animation-duration:'+Math.max(1,(it.fin-it.t)/1000).toFixed(1)+'s;animation-delay:-'+Math.max(0,(Date.now()-it.t)/1000).toFixed(2)+'s"></i>';
+  box.appendChild(el);
+}
+function mtBulleFermer(id){
+  var B=MTA.bulles,i=B.vis.findIndex(function(x){return x.id===id}),el=document.getElementById('mt-bl-'+id);
+  if(i>=0)B.vis.splice(i,1);
+  if(el){if(mtCalme())el.remove();else{el.classList.add('sort');setTimeout(function(){el.remove()},320)}}
+  setTimeout(function(){mtBullesVeille(Date.now())},mtCalme()?0:330);
+}
+function mtBulleAller(id){var it=MTA.bulles.vis.find(function(x){return x.id===id});mtBulleFermer(id);if(it&&it.b)mtAller(it.b)}
+
+// Le journal du jour : la pastille du briefing (« 4 alertes ») et la liste qu'elle déplie.
+function mtJournalPil(){
+  var x=document.getElementById('mt-x-briefing');if(!x)return;
+  var n=MTA.journal.length;
+  x.innerHTML=n?'<button type="button" class="mt-pil bt mt-jr-b'+(MTA.jrOuv?' on':'')+'" aria-expanded="'+MTA.jrOuv+'" aria-controls="mt-jr" onclick="mtJournal()" data-tip="Les alertes du jour, de la plus récente à la plus ancienne">'
+    +mtIco(MTA.jrOuv?'x':'cloche')+'<span>'+(MTA.jrOuv?'Fermer':'<b>'+n+'</b> alerte'+(n>1?'s':''))+'</span></button>':'';
+}
+function mtJournal(on){MTA.jrOuv=on==null?!MTA.jrOuv:!!on;mtRendreBloc('briefing')}
+function mtJournalHTML(){
+  if(!MTA.jrOuv||!MTA.journal.length)return '';
+  return '<div class="mt-jr" id="mt-jr"><div class="mt-st">Les alertes du jour<em>'+MTA.journal.length+'</em></div><ol>'+MTA.journal.map(function(a){
+    var B=MT_BLOCS[a.b],vers=B&&mtBlocVu(a.b),c='<time>'+mtHM(a.t)+'</time><i class="mt-jr-pt'+(a.ton?' '+a.ton:'')+'" aria-hidden="true"></i><span><b>'+esc(a.titre)+'</b>'+(a.texte?'<small>'+esc(a.texte)+'</small>':'')+'</span>';
+    return '<li'+(B?' style="'+mtCouleur(a.b)+'"':'')+'>'+(vers?'<button type="button" onclick="mtAller(\''+a.b+'\')" data-tip="Aller à « '+esc(B.t)+' »">'+c+'</button>':'<div>'+c+'</div>')+'</li>';
+  }).join('')+'</ol></div>';
+}
+
+/* ══════════ Les annonces : à 5 min, la zone news des firmes, les annonces moyennes ══════════ */
+function mtAnnoncesVeille(now,P){
+  if(!MT.agenda.evts&&!MT.agenda.err)return;   // l'agenda arrive (sinon, le calendrier macro de secours)
+  var N=mtProchaine(now),dl=P.cine?P.delai*1000:0;
+  if(N&&N.phase!=='tombe'){
+    var d=N.ts-now,nom=mtNomGroupe(N),Z=mtZones(N);
+    if(d<=300000&&d>dl+5000){
+      var zs=Z.G.map(function(g){return mtNoms(g.noms)+(g.min!=null?' dès '+mtHM(g.de):' avant '+mtHM(N.ts))}),st=mtStrategie(N,Z);
+      mtAlerter({cle:'ann5:'+N.cle,b:'chrono',ton:'ambre',ico:'chrono',critique:true,fin:N.ts-dl,cpt:N.ts,
+        titre:nom+' à '+mtHM(N.ts),
+        texte:(zs.length?'À plat : '+zs.join(' · ')+'.':Z.libres?'Tes firmes autorisent les news.':'Annonce à fort impact à '+mtHM(N.ts)+'.')+(st?' Ta stratégie : '+st+'.':'')});
+    }
+    Z.G.forEach(function(g){
+      if(g.min==null||now<g.de||d<=dl+3000)return;
+      mtAlerter({cle:'zone:'+N.cle+':'+g.k,b:'comptes',ton:'rouge',ico:'alerte',critique:true,fin:g.a,cpt:g.a,cptL:'fin de la zone dans',
+        titre:'À plat maintenant · '+mtNoms(g.noms,2),
+        texte:'Règle news de la firme : ±'+g.min+' min autour de '+nom+', de '+mtHM(g.de)+' à '+mtHM(g.a)+'.'});
+    });
+  }
+  if(!P.jalons)return;
+  mtEvts().forEach(function(e){
+    if(e.impact!=='Medium')return;var d=e.ts-now;if(d<=0||d>120000)return;
+    var gl=mtGlose(e.titre);
+    mtAlerter({cle:'moy:'+e.id+':'+e.ts,b:'chrono',ico:'chrono',fin:e.ts,cpt:e.ts,titre:mtNomCourt(e)+' à '+mtHM(e.ts),
+      texte:(gl?gl+' · ':'')+'annonce à impact moyen'+(e.prevu?', prévu '+e.prevu:'')+'.'});
+  });
+}
+
+/* ══════════ L'heure de flat : 15, 5 et 1 minute avant ══════════
+   Les comptes en séance réunis par heure de flat ; seule l'étape en cours passe (en ouvrant la salle
+   à 4 minutes du flat, l'alerte des 5 minutes arrive aussitôt, pas celle des 15). */
+function mtFlatVeille(now,P){
+  if(!P.flat)return;
+  var G={};
+  mtSel().forEach(function(n){var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
+  Object.keys(G).forEach(function(k){
+    var t=+k,d=t-now,et=d<=60000?1:d<=300000?5:d<=900000?15:0;if(!et)return;
+    var noms=mtNoms(G[k],2),un=G[k].length===1;
+    mtAlerter({cle:'flat:'+t+':'+et,b:'comptes',ton:et===1?'rouge':et===5?'ambre':'',ico:'horloge',critique:et<=5,fin:et===1?t:Math.min(t,now+(et===5?30000:12000)),cpt:t,
+      titre:et===1?'Mets-toi à plat · flat à '+mtHM(t):'Flat à '+mtHM(t)+' · dans '+Math.max(1,Math.ceil(d/60000))+' min',
+      texte:noms+' : la firme veut que tu sois à plat à '+mtHM(t)+(un?'.':' (même heure).')});
+  });
+}
+
+/* ══════════ Les jalons de la séance (heure de New York, suivent les changements d'heure) ══════════ */
+function mtJalons(now){
+  var p=mtParts(now,'America/New_York'),iso=p.iso,wd=p.wd,ws=wd>=1&&wd<=5&&!mtFerieUS(iso),L=[],ny=function(m){return mtNyMs(iso,m)};
+  if(ws){
+    L.push({id:'ouv5',at:ny(565),fin:ny(570),b:'niveaux',titre:'Wall Street ouvre à '+mtHM(ny(570)),texte:'Les 30 premières minutes sont les plus agitées : ton plan, tes niveaux.'});
+    L.push({id:'ouv',at:ny(570),fin:ny(573),b:'niveaux',titre:'Wall Street ouvre',texte:'Le range d’ouverture se forme jusqu’à '+mtHM(ny(600))+'.'});
+    L.push({id:'ib',at:ny(600),fin:ny(603),b:'niveaux',titre:'Range d’ouverture posé',texte:'Les 30 premières minutes sont faites : IBH et IBL arrivent dans tes niveaux.'});
+    L.push({id:'der',at:ny(900),fin:ny(903),b:'comptes',titre:'Dernière heure de Wall Street',texte:'Clôture à '+mtHM(ny(960))+' : pense à tes heures de flat.'});
+    L.push({id:'clo5',at:ny(955),fin:ny(960),b:'comptes',titre:'Wall Street ferme à '+mtHM(ny(960)),texte:'Dernières minutes de la séance : tes positions, tes heures de flat.'});
+    L.push({id:'clo',at:ny(960),fin:ny(963),titre:'Wall Street a fermé',texte:'Les futures continuent jusqu’à '+mtHM(ny(1020))+'.'});
+  }
+  if(wd>=1&&wd<=5)L.push({id:'pau5',at:ny(1015),fin:ny(1020),titre:wd===5?'Les futures ferment pour le week-end à '+mtHM(ny(1020)):'Pause des futures à '+mtHM(ny(1020)),
+    texte:wd===5?'Les futures ferment à '+mtHM(ny(1020))+' et rouvrent dimanche.':'Reprise à '+mtHM(ny(1080))+'.'});
+  if(wd>=0&&wd<=4)L.push({id:'rep',at:ny(1080),fin:ny(1083),titre:'Les futures reprennent',texte:'Nouvelle séance : la nuit asiatique commence.'});
+  return L.map(function(j){j.iso=iso;return j});
+}
+function mtJalonsVeille(now,P){
+  if(!P.jalons)return;
+  mtJalons(now).forEach(function(j){
+    if(now<j.at||now>=j.fin)return;
+    mtAlerter({cle:'jal:'+j.iso+':'+j.id,b:j.b||'briefing',ico:j.b?MT_BLOCS[j.b].i:'soleil',titre:j.titre,texte:j.texte,fin:Math.max(j.fin,now+9000),cpt:/5$/.test(j.id)?j.fin:0});
+  });
+}
+
+/* ══════════ Les cassures de niveaux (à chaque relevé des cours, toutes les minutes) ══════════
+   Le cours passe un niveau du jour entre deux relevés : plus haut / bas de la veille, clôture,
+   ouverture ; ceux de la nuit seulement pendant la séance US (avant, ils bougent encore) ; le range
+   d'ouverture une fois complet. Les cours sont différés d'environ 10 minutes : la bulle le dit. */
+function mtDuNiveau(l){var t=l.charAt(0).toLowerCase()+l.slice(1);return /^ouverture/.test(t)?'de l’'+t:/^clôture/.test(t)?'de la '+t:'du '+t}
+function mtNivCroise(){
+  var N=MT.niveaux.n,C=MT.cotes.c,now=Date.now();if(!MT.ouvert||!C)return;
+  var P=mtPref().as,us=mtMarche(now).etat==='us';
+  ['NQ','ES'].forEach(function(k){
+    var q=C[k],n=N&&N[k];if(!q||!isFinite(q.p))return;
+    var prev=MTA.prix[k];MTA.prix[k]=q.p;
+    if(prev==null||!n||!P.niv||prev===q.p)return;
+    mtLevels(n).forEach(function(l){
+      var L=l[0],code=l[2];
+      if((code==='ONH'||code==='ONL')&&!us)return;
+      if((code==='IBH'||code==='IBL')&&!(n.ib&&n.ib.complet))return;
+      var dir=prev<L&&q.p>=L?'haut':prev>L&&q.p<=L?'bas':'';if(!dir)return;
+      mtAlerter({cle:'niv:'+k+':'+code+':'+dir+':'+Math.floor(now/1800000),b:'niveaux',ico:dir,
+        titre:k+' passe '+(dir==='haut'?'au-dessus':'en dessous')+' '+mtDuNiveau(l[1]),
+        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+' · cours différé d’environ 10 min.'});
+    });
+  });
+}
+
+/* ══════════ La salle selon le moment de la séance (heure de New York) ══════════ */
+var MT_MOMENTS={
+  asie:{nom:'Session asiatique',phrase:'Le marché est mince : les mouvements de la nuit se lisent avec prudence.',avant:['fil','niveaux']},
+  europe:{nom:'Session européenne',phrase:'Londres a ouvert : les niveaux de la nuit se dessinent.',avant:['niveaux','fil']},
+  avant:{nom:'Pré-ouverture',phrase:'Relis ton plan et repère tes niveaux avant l’ouverture de Wall Street.',avant:['briefing','niveaux','chrono']},
+  ouverture:{nom:'Ouverture',phrase:'Les 30 premières minutes : le range d’ouverture se forme, la volatilité est au plus haut.',avant:['niveaux','mouvement']},
+  coeur:{nom:'Cœur de séance',phrase:'Tes horaires, ton plan, ta taille : rien d’autre.',avant:['discipline','comptes']},
+  fin:{nom:'Dernière heure',phrase:'La clôture approche : pense à tes heures de flat.',avant:['comptes']},
+  apres:{nom:'Après la clôture',phrase:'Wall Street a fermé : les résultats d’entreprises tombent maintenant.',avant:['lourds','fil']},
+  pause:{nom:'Pause des futures',phrase:'Le CME fait sa pause quotidienne.',avant:[]},
+  ferme:{nom:'Marché fermé',phrase:'Le week-end : relis tes séances, prépare la semaine.',avant:[]},
+  ferie:{nom:'Jour férié',phrase:'Wall Street est fermée aujourd’hui : les futures tournent au ralenti.',avant:[]}
+};
+function mtMoment(now){
+  var p=mtParts(now,'America/New_York'),m=p.h*60+p.mi,wd=p.wd,id;
+  if(wd===6||(wd===5&&m>=1020)||(wd===0&&m<1080))id='ferme';
+  else if(m>=1020&&m<1080)id='pause';
+  else if(m>=1080||m<180)id='asie';
+  else if(wd>=1&&wd<=5&&mtFerieUS(p.iso)&&m>=480)id='ferie';
+  else if(m<480)id='europe';
+  else if(m<570)id='avant';
+  else if(m<600)id='ouverture';
+  else if(m<900)id='coeur';
+  else if(m<960)id='fin';
+  else id='apres';
+  var o=Object.assign({id:id},MT_MOMENTS[id]);
+  if(id==='pause')o.phrase+=' Reprise à '+mtHM(mtNyMs(p.iso,1080))+'.';
+  return o;
+}
+function mtMomentVeille(now){
+  var el=document.getElementById('mt');if(!el)return;
+  var m=mtMoment(now);if(MTA.moment===m.id)return;
+  var avant=MTA.moment;MTA.moment=m.id;
+  el.setAttribute('data-moment',m.id);
+  mtMiseEnAvant();
+  if(avant){mtBalai();mtRendreBloc('briefing');mtBarre()}   // la salle change de lumière (et l'état du marché, en haut, suit)
+}
+// Les blocs mis en avant pour le moment : un halo discret dans leur couleur.
+function mtMiseEnAvant(){
+  var m=MT_MOMENTS[MTA.moment],L=m?m.avant:[];
+  document.querySelectorAll('#mt-plan>.mt-b').forEach(function(b){b.classList.toggle('avant',L.indexOf(b.dataset.b)>=0)});
+}
+// Un trait de lumière traverse la salle (changement de moment, retour après le compte à rebours).
+function mtBalai(){
+  var b=document.getElementById('mt-balai');if(!b||mtCalme())return;
+  b.classList.remove('go');void b.offsetWidth;b.classList.add('go');
+  clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('go')},1700);
+}
+
+/* ══════════ La salle derrière une plaque (compte à rebours, pause) : inerte ══════════ */
+function mtSalleInerte(){
+  var c=!!MTA.cine.on,on=c||!!MTA.pause.on;
+  ['mt-barre','mt-tick','mt-edit','mt-grille','mt-bulles','mt-flash'].forEach(function(id){var e=document.getElementById(id);if(e)e.inert=on});
+  var pz=document.getElementById('mt-pause');if(pz)pz.inert=c;
+}
+function mtFocusRendre(f,repli){
+  if(f&&document.contains(f)&&!f.closest('[inert]'))try{f.focus({preventScroll:true});return}catch(_){}
+  var r=repli&&document.querySelector(repli);if(r)try{r.focus({preventScroll:true})}catch(_){}
+}
+
+/* ══════════ Le compte à rebours plein écran ══════════ */
+function mtCineVeille(now,P){
+  var C=MTA.cine;
+  if(C.on)return;   // il a sa propre horloge (quatre fois par seconde)
+  if(!P.cine||MT.glisse)return;   // un bloc tenu à la main : il attend qu'il soit posé
+  if(!MT.agenda.evts&&!MT.agenda.err)return;   // l'agenda arrive : toutes les annonces de la minute, avec leurs prévisions
+  var N=mtProchaine(now);if(!N||N.phase==='tombe'||MTA.faits[N.cle])return;
+  var d=N.ts-now;
+  if(d>0&&d<=P.delai*1000)mtCineOuvrir(N,false,P.delai*1000);
+}
+function mtCineOuvrir(N,essai,total){
+  var el=document.getElementById('mt-cine');if(!el||!MT.ouvert)return;
+  var now=Date.now(),C={on:true,N:N,etat:'compte',t0:now,total:total||30000,zero:0,res:null,resT:0,essai:!!essai,poll:0,dernier:null,sig:'',focus:document.activeElement};
+  if(MTA.cine.timer)clearInterval(MTA.cine.timer);
+  MTA.cine=C;
+  mtFlashSuspendre();
+  el.hidden=false;el.className=mtCalme()?'':'entre';el.setAttribute('data-etat','compte');
+  el.innerHTML=mtCineHTML();
+  el.onclick=function(){mtCineFermer('main')};
+  document.documentElement.classList.add('mt-cine-on');
+  mtSalleInerte();
+  mtCineCoeur();
+  mtCineTick(now);
+  C.timer=setInterval(function(){mtCineTick(Date.now())},250);
+  setTimeout(function(){if(MTA.cine===C&&C.on){var b=el.querySelector('.mtc-scene');if(b)try{b.focus({preventScroll:true})}catch(_){}}},60);
+  setTimeout(function(){if(MTA.cine===C)el.classList.remove('entre')},2600);
+  mtVif('Compte à rebours : '+mtNomGroupe(N)+' dans '+Math.ceil((N.ts-now)/1000)+' secondes.',true);
+}
+function mtCineHTML(){
+  var C=MTA.cine,N=C.N,gl=mtGlose(N.evts[0].titre);
+  return '<div class="mtc-voile" aria-hidden="true"></div><i class="mtc-bande h" aria-hidden="true"></i><i class="mtc-bande b" aria-hidden="true"></i>'
+    +'<i class="mtc-balai" aria-hidden="true"></i><i class="mtc-eclat" aria-hidden="true"></i>'
+    +'<button type="button" class="mtc-x" onclick="event.stopPropagation();mtCineFermer(\'bouton\')" aria-label="Fermer le compte à rebours (Échap)">'+mtIco('x')+'<span>Fermer</span></button>'
+    +'<div class="mtc-scene" role="alertdialog" aria-modal="true" aria-labelledby="mtc-nom" aria-describedby="mtc-glose" tabindex="-1">'
+      +'<div class="mtc-tete"><span class="mtc-pt" aria-hidden="true"></span><b>Annonce à fort impact</b><span>'+mtHM(N.ts)+' à Paris · '+mtHM(N.ts,'America/New_York')+' à New York</span>'
+        +(C.essai?'<em class="mtc-essai">Essai</em>':'')+'</div>'
+      +'<h2 class="mtc-nom" id="mtc-nom">'+N.evts.map(function(e){return '<span>'+esc(e.titre)+'</span>'}).join('<i aria-hidden="true">·</i>')+'</h2>'
+      +'<p class="mtc-glose" id="mtc-glose">'+esc(gl||'Annonce américaine')+'</p>'
+      +'<div class="mtc-coeur" id="mtc-coeur"></div>'
+      +'<div class="mtc-bas" id="mtc-bas"></div>'
+    +'</div>'
+    +'<p class="mtc-aide" aria-hidden="true">Échap ou un clic pour fermer</p>';
+}
+// Le cœur et le bas de la scène, selon l'étape : compte, zéro (« C'est tombé »), chiffre, raté.
+function mtCineCoeur(){
+  var C=MTA.cine,N=C.N,c=document.getElementById('mtc-coeur'),b=document.getElementById('mtc-bas');if(!c||!b)return;
+  if(C.etat==='compte'){
+    var cr='';for(var i=0;i<60;i++){var a=i*6*Math.PI/180,r1=i%5?101:99,r2=107;
+      cr+='<line class="mtc-cran" x1="'+(110+r1*Math.cos(a)).toFixed(2)+'" y1="'+(110+r1*Math.sin(a)).toFixed(2)+'" x2="'+(110+r2*Math.cos(a)).toFixed(2)+'" y2="'+(110+r2*Math.sin(a)).toFixed(2)+'"/>'}
+    c.innerHTML='<div class="mtc-cadran"><svg viewBox="0 0 220 220" aria-hidden="true"><g class="mtc-crans">'+cr+'</g>'
+        +'<circle class="mtc-piste" cx="110" cy="110" r="92"/><circle class="mtc-arc" id="mtc-arc" cx="110" cy="110" r="92" stroke-dasharray="578.05" stroke-dashoffset="0"/>'
+        +'<circle class="mtc-tete-pt" id="mtc-tp" cx="202" cy="110" r="5.5"/></svg>'
+      +'<div class="mtc-n"><b id="mtc-n"></b><span id="mtc-u">secondes</span></div></div>';
+    b.innerHTML=mtCinePrevHTML()+mtCineReglesHTML();
+  }else if(C.etat==='zero'||C.etat==='rate'){
+    c.innerHTML='<div class="mtc-zero"><b>C’est tombé</b><span><time>'+mtHMS(N.ts)+'</time> · '
+      +(C.etat==='rate'?'le chiffre n’est pas encore dans le fil : il s’affichera dans le chrono.':'en attente du chiffre<i class="mtc-pts" aria-hidden="true"><i></i><i></i><i></i></i>')+'</span></div>';
+    b.innerHTML=mtCinePrevHTML()+mtCineReglesHTML();
+  }else if(C.etat==='chiffre'){
+    var R=C.res,m=R.filter(function(x){return x.r})[0],ec={haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'};
+    c.innerHTML='<div class="mtc-res '+(m.r.ecart||'')+'"><span class="mtc-res-n">'+esc(m.e.titre)+'</span><b class="mtc-res-v">'+esc(m.r.actuel)+'</b>'
+      +'<span class="mtc-res-c">attendu <b>'+esc(m.r.prevu||m.e.prevu||'—')+'</b> · précédent <b>'+esc(m.r.prec||m.e.prec||'—')+'</b></span>'
+      +'<em class="mtc-res-e">'+(ec[m.r.ecart]||'Publié')+'</em></div>';
+    var autres=R.filter(function(x){return x!==m});
+    b.innerHTML=(autres.length?'<div class="mtc-r2s">'+autres.map(function(x){
+        return '<div class="mtc-r2 '+(x.r?x.r.ecart||'':'att')+'"><span>'+esc(x.e.titre)+'</span><b>'+(x.r?esc(x.r.actuel):'…')+'</b><small>'+(x.r?(ec[x.r.ecart]||'Publié')+' · attendu '+esc(x.r.prevu||x.e.prevu||'—'):'en attente')+'</small></div>'}).join('')+'</div>':'')
+      +'<div class="mtc-revient"><i style="animation-duration:'+(MT_CINE_RES/1000)+'s;animation-delay:-'+Math.max(0,(Date.now()-C.resT)/1000).toFixed(2)+'s"></i><span>La salle revient dans <b id="mtc-rv">'+Math.ceil(MT_CINE_RES/1000)+'</b> s</span></div>';
+  }
+}
+function mtCinePrevHTML(){
+  var N=MTA.cine.N,pv=N.evts.filter(function(e){return e.prevu||e.prec});
+  if(!pv.length)return '';
+  return '<div class="mtc-prev" role="table" aria-label="Prévu et précédent"><div role="row" class="h"><span role="columnheader">Annonce</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
+    +pv.slice(0,4).map(function(e){return '<div role="row"><span role="cell">'+esc(e.titre)+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')+'</div>';
+}
+function mtCineReglesHTML(){
+  var N=MTA.cine.N,Z=mtZones(N),st=mtStrategie(N,Z),L=Z.G.map(function(g){
+    return '<p class="mtc-rg">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '+esc(mtZoneRegle(g,N))+'</span></p>'});
+  if(Z.libres)L.push('<p class="mtc-rg ok">'+mtIco('ok')+'<span>'+(Z.G.length?Z.libres+' autre'+(Z.libres>1?'s':'')+' compte'+(Z.libres>1?'s':''):(Z.libres>1?'Tes '+Z.libres+' comptes':'Ton compte'))+' : news autorisées par la firme</span></p>');
+  if(st)L.push('<p class="mtc-rg st">'+mtIco('cible')+'<span><b>Ta stratégie</b> : '+esc(st)+'</span></p>');
+  return L.length?'<div class="mtc-regles"><div class="mtc-regles-t">Tes comptes pendant l’annonce</div>'+L.join('')+'</div>':'';
+}
+// Les chiffres du groupe : lus dans le fil (ou ceux de l'essai, deux secondes et demie après zéro).
+function mtCineRes(){
+  var C=MTA.cine;
+  return C.N.evts.map(function(e){return {e:e,r:C.essai?(Date.now()-C.zero>=2500?e._res||null:null):mtResultat(e)}});
+}
+function mtCineTick(now){
+  var C=MTA.cine,el=document.getElementById('mt-cine');if(!C.on||!el)return;
+  var N=C.N,d=N.ts-now;
+  if(C.etat==='compte'){
+    if(d<=0){mtCineZero(now);return}
+    var frac=Math.max(0,Math.min(1,d/C.total)),s=Math.ceil(d/1000),n=document.getElementById('mtc-n');
+    if(s!==C.dernier){
+      C.dernier=s;
+      if(n){n.textContent=s>=60?Math.floor(s/60)+':'+mtDeux(s%60):String(s);
+        if(!mtCalme()){n.classList.remove('bat');void n.offsetWidth;n.classList.add('bat')}}
+      var u=document.getElementById('mtc-u');if(u)u.textContent=s>=60?'avant l’annonce':s>1?'secondes':'seconde';
+      el.classList.toggle('fin10',s<=10);el.classList.toggle('fin3',s<=3);el.classList.toggle('proche',d>60000);
+      [].forEach.call(el.querySelectorAll('.mtc-cran'),function(l,i){l.classList.toggle('off',i>=Math.ceil(frac*60))});
+    }
+    var arc=document.getElementById('mtc-arc'),tp=document.getElementById('mtc-tp');
+    if(arc)arc.setAttribute('stroke-dashoffset',(578.05*(1-frac)).toFixed(2));
+    if(tp){var a=frac*2*Math.PI;tp.setAttribute('cx',(110+92*Math.cos(a)).toFixed(2));tp.setAttribute('cy',(110+92*Math.sin(a)).toFixed(2))}
+    return;
+  }
+  var R=mtCineRes();
+  if(C.etat==='zero'){
+    if(R.some(function(x){return x.r})){C.etat='chiffre';C.res=R;C.resT=now;C.sig=mtCineSig(R);el.setAttribute('data-etat','chiffre');mtCineCoeur();
+      var m=R.filter(function(x){return x.r})[0];
+      mtVif(m.e.titre+' : '+m.r.actuel+', '+({haut:'au-dessus des attentes',bas:'en dessous des attentes',egal:'conforme aux attentes'}[m.r.ecart]||'publié')+'.',true);
+      mtRendreBloc('chrono');mtRendreBloc('briefing');return}
+    if(now-C.zero>=MT_CINE_ATTENTE){C.etat='rate';C.resT=now;el.setAttribute('data-etat','rate');mtCineCoeur();return}
+    mtCinePoll(now);return;
+  }
+  if(C.etat==='chiffre'){
+    var sg=mtCineSig(R);if(sg!==C.sig&&R.some(function(x){return x.r})){C.sig=sg;C.res=R;mtCineCoeur()}
+    var rest=C.resT+MT_CINE_RES-now,rv=document.getElementById('mtc-rv');if(rv)rv.textContent=Math.max(0,Math.ceil(rest/1000));
+    if(R.some(function(x){return !x.r}))mtCinePoll(now);
+    if(rest<=0)mtCineFermer('fin');
+    return;
+  }
+  if(C.etat==='rate'&&now-C.resT>=5000)mtCineFermer('fin');
+}
+function mtCineSig(R){return R.map(function(x){return x.r?x.r.actuel:''}).join('|')}
+// Après zéro, le fil est relu toutes les 5 secondes jusqu'au chiffre (sa source garde 15 s au CDN).
+function mtCinePoll(now){var C=MTA.cine;if(C.essai||MT.fil.enCours||now-C.poll<MT_CINE_POLL)return;C.poll=now;mtFil()}
+function mtCineZero(now){
+  var C=MTA.cine,el=document.getElementById('mt-cine');
+  C.etat='zero';C.zero=now;C.poll=now-MT_CINE_POLL+800;
+  el.setAttribute('data-etat','zero');el.classList.remove('fin10','fin3','proche');
+  if(!mtCalme()){el.classList.remove('eclate');void el.offsetWidth;el.classList.add('eclate')}
+  mtCineCoeur();
+  mtVif('C’est tombé : '+mtNomGroupe(C.N)+'.',true);
+  mtCineTick(now);
+}
+// Fermer : à la main (Échap, clic, bouton) ou à la fin. Une annonce fermée ne revient pas.
+function mtCineFermer(raison){
+  var C=MTA.cine;if(!C.on)return;
+  if(raison==='main'&&Date.now()-C.t0<600)return;   // le clic qui précédait l'ouverture ne ferme rien
+  C.on=false;clearInterval(C.timer);
+  if(C.N)MTA.faits[C.N.cle]=raison||'fin';
+  var el=document.getElementById('mt-cine');
+  document.documentElement.classList.remove('mt-cine-on');
+  mtSalleInerte();
+  if(el){
+    el.onclick=null;
+    if(mtCalme()){el.hidden=true;el.innerHTML='';el.className=''}
+    else{el.classList.remove('entre');el.classList.add('sort');setTimeout(function(){if(!MTA.cine.on){el.hidden=true;el.innerHTML='';el.className=''}},850)}
+  }
+  mtBalai();
+  mtFocusRendre(C.focus,MTA.pause.on?'#mt-pause .mtp-scene':'#mt .mt-quitter');
+  mtRendreBloc('chrono');mtRendreBloc('briefing');
+  // Ce qui attendait passe, une fois la salle revenue.
+  setTimeout(function(){var n=Date.now();mtFlashVeille(n,mtPref().as);mtBullesVeille(n)},mtCalme()?0:900);
+}
+
+/* ══════════ Les titres importants en grand ══════════ */
+// Les nouveaux titres d'un relevé du fil (jamais ceux déjà là à l'ouverture de la salle : voir mtFil).
+function mtFlashNeufs(L){
+  var P=mtPref().as;if(!P.flash||!L||!L.length)return;
+  var now=Date.now(),mots=mtMots();
+  L.slice().sort(function(a,b){return a.d-b.d}).forEach(function(t){
+    if(!t||!(t.d>now-10*60000))return;           // un titre ancien qui réapparaît ne s'affiche pas
+    var imp=mtImportant(t.t),mot=mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
+    if(imp==='donnee'||(imp!=='cle'&&!mot))return;   // un chiffre américain : le chrono s'en charge
+    if(MTA.flash.file.some(function(x){return x.id===t.id})||(MTA.flash.cur&&MTA.flash.cur.id===t.id))return;
+    MTA.flash.file.push({id:t.id,t:t.t,d:t.d,l:t.l,mot:imp!=='cle'});
+  });
+  if(MTA.flash.file.length>6)MTA.flash.file=MTA.flash.file.slice(-6);
+  mtFlashCompteur();
+  mtFlashVeille(now,P);
+}
+function mtFlashCompteur(){
+  var a=document.querySelector('#mt-flash .mtf-a');if(!a||!MTA.flash.cur)return;
+  var n=MTA.flash.file.length;
+  a.innerHTML=(n?'<em>+'+n+' à suivre</em><button type="button" class="mtf-tout" onclick="event.stopPropagation();mtFlashFermer(true)">Tout fermer</button>':'')
+    +'<button type="button" class="mtf-x" onclick="event.stopPropagation();mtFlashFermer()" aria-label="Fermer ce titre">'+mtIco('x')+'</button>';
+}
+function mtFlashVeille(now,P){
+  var F=MTA.flash;now=now||Date.now();
+  if(F.cur){if(now>=F.fin){if(document.querySelector('#mt-flash .mtf-p:hover'))F.fin=now+1200;else mtFlashFermer(false,true)}return}
+  if(!F.file.length||MTA.cine.on||MTA.pause.on||mtEqOuverte()||now<F.sortie||!MT.ouvert)return;
+  if(!P.flash&&!F.file[0].essai){F.file=F.file.filter(function(x){return x.essai});if(!F.file.length)return}
+  mtFlashMontrer(F.file.shift(),now,P);
+}
+function mtFlashMontrer(it,now,P){
+  var el=document.getElementById('mt-flash'),F=MTA.flash;if(!el)return;
+  F.cur=it;F.t0=now;F.fin=now+P.duree*1000;
+  var lbl=it.essai?'Essai':it.mot?'Tes mots':'Important';
+  el.hidden=false;el.className=(it.mot?'mot':'')+(mtCalme()?'':' entre');
+  el.innerHTML='<div class="mtf-voile" aria-hidden="true" onclick="mtFlashFermer()"></div>'
+    +'<div class="mtf-p" role="alert" aria-label="'+lbl+' : '+esc(it.t)+'" onclick="mtFlashFermer()">'
+      +'<i class="mtf-balai" aria-hidden="true"></i>'
+      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b><time>'+mtHM(it.d)+'</time><span class="mtf-src">FinancialJuice</span>'
+        +'<span class="mtf-a"></span></div>'
+      +'<p class="mtf-t">'+mtSurligne(it.t,mtMots())+'</p>'
+      +'<div class="mtf-pied">'+(it.essai?'Un titre rouge du fil, ou qui contient tes mots, s’affiche ainsi':'Un clic pour fermer · il rejoint le fil')+'</div>'
+      +'<i class="mtf-barre" aria-hidden="true" style="animation-duration:'+P.duree+'s"></i>'
+    +'</div>';
+  mtFlashCompteur();
+  mtVif(lbl+' : '+it.t,true);
+}
+// Un titre montré au moment où le compte à rebours commence : il repart en tête de la file.
+function mtFlashSuspendre(){
+  var F=MTA.flash;if(!F.cur)return;
+  F.file.unshift(F.cur);F.cur=null;
+  var el=document.getElementById('mt-flash');if(el){el.hidden=true;el.innerHTML=''}
+}
+/* Fermer un titre (un clic, Échap pour toute la file, ou la fin du temps) : il rejoint le fil — la plaque
+   vole jusqu'à sa ligne si on la voit, la ligne et le bloc s'allument. */
+function mtFlashFermer(tout,auto){
+  var F=MTA.flash,it=F.cur;if(!it)return;
+  var now=Date.now();
+  if(!tout&&!auto&&now-F.t0<350)return;   // le clic qui précédait son arrivée ne la ferme pas
+  F.cur=null;
+  var marquer=function(x){if(!x.essai)MT.fil.flashes[x.id]=Date.now()};
+  marquer(it);
+  if(tout){F.file.forEach(marquer);F.file=[]}
+  mtRendreBloc('fil');
+  var el=document.getElementById('mt-flash'),p=el&&el.querySelector('.mtf-p');
+  var li=!it.essai&&document.querySelector('#mt-b-fil .mt-fil li[data-id="'+(window.CSS&&CSS.escape?CSS.escape(it.id):it.id)+'"]');
+  var cible=li||(mtBlocVu('fil')?document.querySelector('#mt-b-fil .mt-b-h'):null),vu=false;
+  if(cible){var r=cible.getBoundingClientRect();vu=r.bottom>60&&r.top<innerHeight-40&&r.width>0}
+  var calme=mtCalme();
+  if(p&&!calme){
+    var a=p.getBoundingClientRect(),v=el.querySelector('.mtf-voile');
+    if(v)v.style.opacity='0';
+    if(vu){
+      var b=cible.getBoundingClientRect(),sc=Math.max(.12,Math.min(1,b.width/a.width));
+      p.style.transformOrigin='50% 50%';
+      p.style.transform='translate('+((b.left+b.width/2)-(a.left+a.width/2)).toFixed(1)+'px,'+((b.top+b.height/2)-(a.top+a.height/2)).toFixed(1)+'px) scale('+sc.toFixed(3)+')';
+    }else p.style.transform='translateY(-24px) scale(.97)';
+    p.style.opacity='0';p.classList.add('vole');
+  }
+  F.sortie=now+(calme?0:680);
+  var fin=function(){if(!MTA.flash.cur&&el){el.hidden=true;el.innerHTML='';el.className=''}mtFlashVeille(Date.now(),mtPref().as)};
+  if(calme)fin();else setTimeout(fin,700);
+  if(vu){var fb=document.getElementById('mt-b-fil');if(fb){fb.classList.remove('mt-eclaire');void fb.offsetWidth;fb.classList.add('mt-eclaire');clearTimeout(fb._mtE);fb._mtE=setTimeout(function(){fb.classList.remove('mt-eclaire')},1700)}}
+}
+
+/* ══════════ La pause anti-revanche ══════════
+   Un bouton de la barre du haut : la salle s'efface derrière une plaque calme — un compte à rebours
+   (5 min par défaut, réglable), une respiration guidée (inspire 5 s, expire 5 s), tes règles de la
+   Discipline contre la revanche et ton plan du jour. Pendant la pause, les titres et les bulles
+   attendent (sauf le flat et les zones news des firmes) ; le compte à rebours d'une annonce passe
+   par-dessus. La finir plus tôt demande confirmation. */
+function mtPauseOuvrir(){
+  if(!MT.ouvert)return;
+  var Z=MTA.pause,el=document.getElementById('mt-pause');if(!el)return;
+  if(Z.on){var s0=el.querySelector('.mtp-scene');if(s0)try{s0.focus({preventScroll:true})}catch(_){}return}
+  var now=Date.now(),P=mtPref().as;
+  MTA.pause=Z={on:true,debut:now,fin:now+P.pause*60000,finie:false,focus:document.activeElement,timer:null,ph:''};
+  if(MTA.flash.cur)mtFlashSuspendre();
+  el.hidden=false;el.className=mtCalme()?'':'entre';
+  el.innerHTML=mtPauseHTML();
+  mtSalleInerte();
+  mtPauseTick(now);
+  Z.timer=setInterval(function(){mtPauseTick(Date.now())},250);
+  MTA.journal.unshift({t:now,b:'discipline',ton:'',titre:'Pause de '+P.pause+' min',texte:'Respiration guidée jusqu’à '+mtHM(Z.fin)+'.'});mtJournalPil();
+  setTimeout(function(){var s=el.querySelector('.mtp-scene');if(s&&MTA.pause.on)try{s.focus({preventScroll:true})}catch(_){}},60);
+  mtVif('Pause de '+P.pause+' minutes. Respire.',true);
+}
+function mtPauseHTML(){
+  var Z=MTA.pause,rg=[];
+  try{
+    if(typeof riskItems==='function')riskItems(todayISO()).forEach(function(i){if(/revenge|revanche|overtrading|surtrading|perte/i.test(i.label||'')&&rg.indexOf(i.label)<0)rg.push(i.label)});
+  }catch(_){}
+  var P=mtPlan(),plan=P.etat==='posee'&&P.feu&&typeof EQ_FEUX!=='undefined'&&EQ_FEUX[P.feu]?EQ_FEUX[P.feu]:null;
+  return '<div class="mtp-voile" aria-hidden="true"></div>'
+    +'<div class="mtp-scene" role="dialog" aria-modal="true" aria-labelledby="mtp-t" tabindex="-1" style="'+mtCouleur('discipline')+'">'
+      +'<div class="mtp-tete"><span class="mtp-i">'+mtIco('pause')+'</span><b>Pause</b><span id="mtp-fin">jusqu’à '+mtHM(Z.fin)+'</span></div>'
+      +'<h2 id="mtp-t">Respire. Le marché sera encore là.</h2>'
+      +'<p class="mtp-s" id="mtp-s">Une perte, un doute : rien ne presse. Le prochain trade se prend à froid.</p>'
+      +'<div class="mtp-souffle" id="mtp-souffle" data-ph="in" aria-hidden="true"><i class="mtp-o2"></i><i class="mtp-o"></i><div><b id="mtp-ph">Inspire</b><span id="mtp-c">5</span></div></div>'
+      +'<div class="mtp-n" id="mtp-n" role="timer" aria-label="Temps de pause restant">'+mtChrono(Z.fin-Date.now())+'</div>'
+      +'<ul class="mtp-r">'
+        +(rg.length?rg.slice(0,2).map(function(l){return '<li>'+mtIco('bouclier')+'<span>'+esc(l)+'</span></li>'}).join(''):'<li>'+mtIco('bouclier')+'<span>Pas de trade de revanche : seulement tes setups.</span></li>')
+        +(plan?'<li>'+mtIco('cible')+'<span>Ton plan : <b>'+esc(plan.nom)+'</b> · '+esc(plan.taille.toLowerCase())+'</span></li>':'')
+      +'</ul>'
+      +'<div class="mtp-a" id="mtp-a">'
+        +'<button type="button" class="mt-bt" onclick="mtPausePlus()">'+mtIco('plus')+'<span>1 min</span></button>'
+        +'<button type="button" class="mt-bt" onclick="mtPauseFermer()">Terminer la pause</button>'
+      +'</div>'
+    +'</div>';
+}
+function mtPauseTick(now){
+  var Z=MTA.pause;if(!Z.on)return;
+  var el=document.getElementById('mt-pause');if(!el)return;
+  var rest=Z.fin-now,n=document.getElementById('mtp-n');
+  if(rest<=0&&!Z.finie){
+    Z.finie=true;el.classList.add('finie');
+    var t=document.getElementById('mtp-t'),s=document.getElementById('mtp-s'),a=document.getElementById('mtp-a'),f=document.getElementById('mtp-fin');
+    if(t)t.textContent='Pause terminée.';if(s)s.textContent='Reprends à ton rythme : ton plan d’abord, tes setups seulement.';if(f)f.textContent='terminée à '+mtHM(Z.fin);
+    if(a){a.innerHTML='<button type="button" class="mt-bt or" onclick="mtPauseFermer(true)">'+mtIco('ok')+'<span>Reprendre</span></button>';var b=a.querySelector('button');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+    mtVif('Pause terminée.',true);
+  }
+  if(n)n.textContent=Z.finie?'0:00':mtChrono(rest);
+  // La respiration : 5 s pour inspirer, 5 s pour expirer.
+  var e=(now-Z.debut)/1000,ph=Z.finie?'fin':(e%10)<5?'in':'out',c=Z.finie?'':String(5-Math.floor(e%5));
+  var so=document.getElementById('mtp-souffle');if(so&&so.getAttribute('data-ph')!==ph)so.setAttribute('data-ph',ph);
+  var p=document.getElementById('mtp-ph');if(p){var tx=ph==='in'?'Inspire':ph==='out'?'Expire':'Prêt';if(p.textContent!==tx)p.textContent=tx}
+  var cc=document.getElementById('mtp-c');if(cc&&cc.textContent!==c)cc.textContent=c;
+}
+function mtPausePlus(){var Z=MTA.pause;if(!Z.on||Z.finie)return;Z.fin+=60000;var f=document.getElementById('mtp-fin');if(f)f.textContent='jusqu’à '+mtHM(Z.fin);mtPauseTick(Date.now())}
+function mtPauseFermer(force){
+  var Z=MTA.pause;if(!Z.on)return;
+  if(!Z.finie&&!force){
+    if(typeof jdConfirmer!=='function'){mtPauseFermer(true);return}
+    var reste=mtChrono(Z.fin-Date.now());
+    jdConfirmer({titre:'Reprendre déjà ?',texte:'Il reste '+reste+' de pause. Une pause écourtée protège moins bien du trade de revanche.',ok:'Reprendre',annuler:'Continuer ma pause'})
+      .then(function(ok){if(ok)mtPauseFermer(true);else{var s=document.querySelector('#mt-pause .mtp-scene');if(s)try{s.focus({preventScroll:true})}catch(_){}}});
+    return;
+  }
+  Z.on=false;clearInterval(Z.timer);
+  var el=document.getElementById('mt-pause');
+  if(el){if(mtCalme()){el.hidden=true;el.innerHTML='';el.className=''}else{el.classList.add('sort');setTimeout(function(){if(!MTA.pause.on){el.hidden=true;el.innerHTML='';el.className=''}},500)}}
+  mtSalleInerte();
+  mtFocusRendre(Z.focus,'#mt .mt-pause-b');
+  setTimeout(function(){var n=Date.now();mtFlashVeille(n,mtPref().as);mtBullesVeille(n)},mtCalme()?0:520);
+}
+
+/* ══════════ Le plan du jour, tiré de l'équation du risque ══════════
+   data.rituals[aujourd'hui] : posée (posee), sinon un brouillon. Le feu, le score, la taille ; compte par
+   compte, le clip, la branche, l'amplitude minimale et l'heure reportés par l'équation. */
+function mtPlan(){
+  var d=getUserData()||{},k=typeof todayISO==='function'?todayISO():mtParts(Date.now(),'Europe/Paris').iso,f=d.rituals&&d.rituals[k],o={k:k,etat:'aucune',f:null};
+  if(!f||typeof f!=='object')return o;
+  var rien=!f.posee&&!Object.keys(f.n||{}).length&&!Object.keys(f.eq||{}).filter(function(x){return x!=='avis'}).length;
+  if(rien)return o;
+  o.f=f;o.etat=f.posee?'posee':'brouillon';
+  var sc=null;try{if(typeof eqScoreFiche==='function')sc=eqScoreFiche(f)}catch(_){sc=null}
+  o.feu=f.feu||(sc&&sc.feu)||null;
+  o.s=sc&&sc.nb?sc.s:(typeof f.score==='number'?f.score:null);o.max=sc?sc.max:20;o.nb=sc?sc.nb:0;o.n=sc?sc.n:10;
+  o.mk=null;try{if(typeof eqMarche==='function')o.mk=eqMarche(f.marche||'NQ')}catch(_){}
+  return o;
+}
+function mtPlanCompte(P,n){
+  var f=P.f;if(!f)return null;
+  var c=f.cpt&&f.cpt[n],vise=(f.accs||[]).indexOf(n)>=0;if(!c&&!vise)return null;
+  var r={};
+  if(c&&c.clipsize&&c.clipsize.val!=null&&isFinite(+c.clipsize.val)){r.clip=Math.max(0,Math.round(+c.clipsize.val));r.clipC=c.clipsize.c!=null?+c.clipsize.c:null}
+  if(c&&c.branche){var t=null;try{t=typeof eqBrT==='function'?eqBrT(c.branche):+c.branche.t}catch(_){t=+c.branche.t||null}r.t=t;r.c=c.branche.c!=null?+c.branche.c:null;r.au=!!c.branche.au}
+  if(c&&c.amplitude&&c.amplitude.val!=null&&isFinite(+c.amplitude.val))r.amp=+c.amplitude.val;
+  var a=mtCompte(n),pd=a&&a[a.phase||'challenge'],j=pd&&Array.isArray(pd.days)?pd.days.find(function(x){return x&&x.date===P.k}):null;
+  r.heure=String(j&&j.risk&&j.risk.heure||f.eq&&f.eq.heure||'').split(' — ')[0].trim();
+  return r;
+}
+function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.mk)}catch(_){}return mtPx(v,v%1?2:0)+' pts'}
+// « 2 contrats max · branche T2 au plus tôt · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
+function mtPlanMots(P,r){
+  if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];
+  var L=[];
+  if(r.clip!=null)L.push(r.clip===0?'aucun contrat':r.clip+' contrat'+(r.clip>1?'s':'')+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+r.clipC+')':''));
+  if(r.t!=null||r.c!=null){var t=r.t||r.c;L.push(r.au?'branche T4 et au-delà':'branche T'+t+(r.c&&t<r.c?' (conseil T'+r.c+' au plus tôt)':' au plus tôt'))}
+  if(r.amp!=null)L.push('amplitude ≥ '+mtPlanAmp(P,r.amp));
+  return L;
+}
+// Ouvrir l'équation par-dessus la salle ; à sa fermeture, la salle relit le plan.
+function mtEquation(){if(typeof ouvrirRituel!=='function')return;MTA.eqVue=true;mtFlashSuspendre();ouvrirRituel()}
+function mtEqVeille(){
+  if(!MTA.eqVue||mtEqOuverte())return;
+  MTA.eqVue=false;mtRendreBloc('briefing');mtRendreBloc('comptes');mtRendreBloc('discipline');
+  var b=document.querySelector('#mt-b-briefing .mt-pj .mt-bt');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+// Le bandeau du plan dans le briefing.
+function mtPlanHTML(){
+  if(['ferme','ferie'].indexOf(mtMoment(Date.now()).id)>=0)return '';   // pas de séance aujourd'hui
+  var P=mtPlan();
+  if(P.etat!=='posee'){
+    var br=P.etat==='brouillon';
+    return '<div class="mt-pj vide"><span class="mt-pj-i">'+mtIco('cible')+'</span><div class="mt-pj-l"><b>'+(br?'Ton équation du jour est commencée':'Ton équation du jour n’est pas posée')+'</b>'
+      +'<span>'+(br?(P.nb?P.nb+' paramètre'+(P.nb>1?'s':'')+' sur '+P.n+' · ':'')+'pose-la pour que ton plan s’affiche ici.':'Ton feu, ta taille et ta branche pour chaque compte s’afficheront ici, et sur tes comptes.')+'</span></div>'
+      +'<div class="mt-pj-a"><button type="button" class="mt-bt or" onclick="mtEquation()">'+mtIco('cible')+'<span>'+(br?'La terminer':'Poser mon équation')+'</span></button></div></div>';
+  }
+  var F=typeof EQ_FEUX!=='undefined'&&P.feu?EQ_FEUX[P.feu]:null,f=P.f;
+  var cles=Object.keys(f.cpt||{}).filter(function(n){return !!mtCompte(n)}),R=cles.map(function(n){return mtPlanCompte(P,n)}).filter(Boolean);
+  var ent=function(v){return R.map(function(r){return r[v]}).filter(function(x){return x!=null&&isFinite(x)})};
+  var cl=ent('clip'),ts=ent('t'),am=ent('amp'),L=[];
+  if(P.feu!=='stop'){
+    if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?a:a+' à '+b)+' contrat'+(b>1?'s':'')+'</b>')}
+    if(ts.length){var t1=Math.min.apply(null,ts),t2=Math.max.apply(null,ts);L.push('branche <b>T'+(t1===t2?t1:t1+' à T'+t2)+'</b>')}
+    if(am.length)L.push('amplitude <b>≥ '+esc(mtPlanAmp(P,Math.min.apply(null,am)))+'</b>');
+    var hs=R.map(function(r){return r.heure}).filter(Boolean);if(!hs.length&&f.eq&&f.eq.heure)hs=[String(f.eq.heure).split(' — ')[0]];
+    if(hs.length)L.push(hs.every(function(h){return h===hs[0]})?esc(hs[0]):'heures selon le compte');
+  }else L.push('<b>aucune entrée</b> : la meilleure position est de ne pas en avoir');
+  return '<div class="mt-pj '+(P.feu||'')+'"><span class="mt-pj-feu" aria-hidden="true"><i></i></span><div class="mt-pj-l"><b>'+(F?esc(F.nom):'Équation posée')+(F?' · '+esc(F.taille):'')+'</b>'
+      +'<span>'+(P.s!=null?P.s+'/'+P.max+' · ':'')+'posée à '+mtHM(f.posee)+(L.length?' · '+L.join(' · '):'')+'</span></div>'
+    +'<div class="mt-pj-a">'+(R.length&&mtBlocVu('comptes')?'<button type="button" class="mt-bt" onclick="mtAller(\'comptes\')">Compte par compte</button>':'')
+      +'<button type="button" class="mt-bt" onclick="mtEquation()">'+mtIco('cible')+'<span>Revoir</span></button></div></div>';
+}
+// La ligne du plan sur la carte d'un compte (bloc « Tes comptes »).
+function mtPlanCompteHTML(n,P){
+  P=P||mtPlan();if(P.etat!=='posee')return '';
+  var r=mtPlanCompte(P,n);if(!r)return '';
+  var L=mtPlanMots(P,r);if(r.heure&&P.feu!=='stop')L.push(r.heure);
+  if(!L.length)return '';
+  return '<p class="mt-cpt-plan'+(P.feu==='stop'||r.c===0?' stop':'')+'">'+mtIco('cible')+'<em>Ton plan</em><span>'+L.map(esc).join(' · ')+'</span></p>';
+}
+
+/* ══════════ Personnaliser : l'assistant ══════════ */
+function mtAsEditHTML(){
+  var A=mtPref().as;
+  var sw=function(k,lbl){return '<button type="button" class="mt-sw'+(A[k]?' on':'')+'" role="switch" aria-checked="'+A[k]+'" onclick="mtAsBascule(\''+k+'\')"><i></i>'+lbl+'</button>'};
+  var rail=function(k,lbl,f){return '<div class="mt-rail petit" role="radiogroup" aria-label="'+lbl+'">'+MT_AS_CHOIX[k].map(function(v){var on=A[k]===v;
+    return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="mtAsChoix(\''+k+'\','+v+')">'+f(v)+'</button>'}).join('')+'</div>'};
+  var s=function(v){return v>=60?(v/60)+' min':v+' s'};
+  return '<div class="mt-edit-as"><div class="mt-edit-ast"><b>'+mtIco('eclair')+'Ton assistant</b><span>Ce que la salle fait pour toi pendant la séance. Tout est visuel, rien ne sonne.</span></div>'
+    +'<div class="mt-as">'+sw('cine','Compte à rebours plein écran')+'<small>Avant une annonce à fort impact, la salle s’assombrit et le chrono prend le centre.</small>'+rail('delai','Délai avant l’annonce',s)+'</div>'
+    +'<div class="mt-as">'+sw('flash','Titres importants en grand')+'<small>Un titre rouge du fil, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
+    +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
+    +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
+    +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'
+    +'<div class="mt-as"><b class="mt-as-t">'+mtIco('pause')+'Durée de la pause</b><small>Le bouton « Pause » de la barre du haut : respiration guidée, pas de trade de revanche.</small>'+rail('pause','Durée de la pause',function(v){return v+' min'})+'</div>'
+    +'<div class="mt-as essai"><b class="mt-as-t">Essayer</b><small>Pour voir l’effet sans attendre une vraie annonce (rien de réel).</small>'
+      +'<div class="mt-as-b"><button type="button" class="mt-bt" onclick="mtEssaiCine()">'+mtIco('chrono')+'<span>Le compte à rebours</span></button>'
+      +'<button type="button" class="mt-bt" onclick="mtEssaiFlash()">'+mtIco('fil')+'<span>Un titre important</span></button></div></div>'
+  +'</div>';
+}
+function mtAsBascule(k){var A=mtPref().as;A[k]=!A[k];mtGarder();if(k==='flash'&&!A[k])MTA.flash.file=MTA.flash.file.filter(function(x){return x.essai});mtEditRendre();
+  var b=document.querySelector('#mt-edit .mt-sw[onclick*="\''+k+'\'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+function mtAsChoix(k,v){var A=mtPref().as;if(MT_AS_CHOIX[k].indexOf(v)<0)return;A[k]=v;mtGarder();mtEditRendre();
+  var b=document.querySelector('#mt-edit [role="radiogroup"] button.on[onclick*="\''+k+'\'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+
+/* ── Essayer : un compte à rebours de 10 s et un titre, marqués « Essai » (rien de réel) ── */
+function mtEssaiCine(){
+  if(MTA.cine.on||!MT.ouvert)return;
+  var now=Date.now(),ts=now+10000;
+  var ev=function(i,t,pv,pc,res){return {id:'essai'+i+now,titre:t,pays:'USD',ts:ts,impact:'High',prevu:pv,prec:pc,_res:res}};
+  mtCineOuvrir({ts:ts,cle:'essai'+now,phase:'imminent',evts:[
+    ev(1,'CPI m/m','0.3%','0.4%',{actuel:'0.4%',prevu:'0.3%',prec:'0.4%',ecart:'haut'}),
+    ev(2,'Core CPI m/m','0.3%','0.3%',{actuel:'0.3%',prevu:'0.3%',prec:'0.3%',ecart:'egal'})]},true,10000);
+}
+function mtEssaiFlash(){
+  if(!MT.ouvert)return;
+  MTA.flash.file.push({id:'essai'+Date.now(),t:'Essai — Un titre important du fil s’affiche ainsi, en grand, quelques secondes, puis il rejoint le fil.',d:Date.now(),essai:true});
+  mtFlashVeille(Date.now(),mtPref().as);
+}
+
+/* ══════════ Fermer la salle : tout ce qui était en cours s'arrête ══════════ */
+function mtAssistantFermer(){
+  if(MTA.cine.on){MTA.cine.on=false;clearInterval(MTA.cine.timer)}
+  if(MTA.pause.on){MTA.pause.on=false;clearInterval(MTA.pause.timer)}
+  MTA.flash={file:[],cur:null,t0:0,fin:0,sortie:0};
+  MTA.bulles={vis:[],file:[]};
+  MTA.jrOuv=false;MTA.eqVue=false;
+  document.documentElement.classList.remove('mt-cine-on');
+}
+// À l'ouverture : la lumière du moment se pose sans balayage, les cours repartent de zéro.
+function mtAssistantOuvrir(){MTA.moment='';MTA.prix={};MTA.cine={on:false};MTA.pause={on:false};MTA.flash={file:[],cur:null,t0:0,fin:0,sortie:0};MTA.bulles={vis:[],file:[]};MTA.jrOuv=false}
 /* ══════════════════════════════════════════════════════════════════
    L'ÉQUATION DU RISQUE — le tableau de bord d'avant séance (#eq), v2 « le fond »
    Les douze paramètres (RISK_PARAMS : noms et trois niveaux, du pire au meilleur) se
@@ -58165,7 +59397,8 @@ function eqToast(t){
    ← → (ou Entrée) naviguent. Les raccourcis de l'app attendent. */
 document.addEventListener('keydown',function(e){
   if(!EQ.ouvert)return;
-  if(document.querySelector('.jda-ov,.jd-cf-pop.on,.jd-cal,.cpf-dlg.active'))return;
+  // Une fenêtre de l'app, ou le compte à rebours du Mode Trading passé par-dessus l'équation, prend la touche d'abord.
+  if(document.querySelector('.jda-ov,.jd-cf-pop.on,.jd-cal,.cpf-dlg.active,html.mt-cine-on #mt-cine'))return;
   var t=e.target,ecrit=t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='button'));
   var garde=function(){e.preventDefault();e.stopImmediatePropagation()};
   if(e.key==='Escape'){garde();if(EQ.strat)eqStratFermer();else if(EQ.cfg)eqCfgRetour();else if(EQ.hAjout)eqHeureAnnule();else if(EQ.mode==='pas')eqMode('tab');else eqFermer();return}

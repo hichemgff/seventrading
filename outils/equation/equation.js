@@ -2900,7 +2900,8 @@ function eqToast(t){
    ← → (ou Entrée) naviguent. Les raccourcis de l'app attendent. */
 document.addEventListener('keydown',function(e){
   if(!EQ.ouvert)return;
-  if(document.querySelector('.jda-ov,.jd-cf-pop.on,.jd-cal,.cpf-dlg.active'))return;
+  // Une fenêtre de l'app, ou le compte à rebours du Mode Trading passé par-dessus l'équation, prend la touche d'abord.
+  if(document.querySelector('.jda-ov,.jd-cf-pop.on,.jd-cal,.cpf-dlg.active,html.mt-cine-on #mt-cine'))return;
   var t=e.target,ecrit=t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='button'));
   var garde=function(){e.preventDefault();e.stopImmediatePropagation()};
   if(e.key==='Escape'){garde();if(EQ.strat)eqStratFermer();else if(EQ.cfg)eqCfgRetour();else if(EQ.hAjout)eqHeureAnnule();else if(EQ.mode==='pas')eqMode('tab');else eqFermer();return}

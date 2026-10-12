@@ -862,7 +862,7 @@ jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle`
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
-### Le Mode Trading (`outils/trading/trading.js` et `trading.css`)
+### Le Mode Trading (`outils/trading/trading.js` et `trading.css`, son assistant `assistant.js` et `assistant.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
 bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance` : petite plaque aux coins de 16 px et au liseré de la grande carte, voile de verre teinté d'or, fil d'or au pied, reflet au survol ; pour tous, sans sous-titre — choix de
@@ -927,6 +927,64 @@ officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur w
 `api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
+**L'assistant** (`outils/trading/assistant.js` et `assistant.css`, injectés juste après `trading.*` ; état `MTA` ; chaque
+seconde `mtSeconde` → `mtVeiller`) — demande de l'utilisateur : « l'assistant personnel numéro 1 des traders », un effet
+wow, **tout visuel** (ni son ni vibration) :
+- **Le compte à rebours plein écran** (`#mt-cine`, `mtCine*`) : avant une annonce à fort impact (`mtProchaine`, les annonces
+  de la même minute ensemble ; seulement une fois l'agenda arrivé, pas sur le secours d'avant), au délai réglé (30 s par
+  défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
+  géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
+  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, prévu / précédent, la règle news des
+  firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
+  **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /
+  prudence) ; à zéro « C'est tombé » (éclair blanc), le fil relu toutes les 5 s (`mtCinePoll`) jusqu'au chiffre
+  (`mtResultat`), montré en grand une douzaine de secondes (au-dessus des attentes en ambre, en dessous en bleu clair,
+  conforme en blanc ; les autres chiffres du groupe en cartes ; « La salle revient dans 12 s »), puis la salle revient ;
+  sans chiffre au bout de 90 s, elle revient aussi. **Échap, un clic ou « Fermer »** : il ne revient plus pour cette
+  annonce (`MTA.faits`). Il suit les cadres ambre / rouge (`mt-alerte-5` / `mt-alerte-1`, le cadre reste par-dessus), le
+  titre de l'onglet (« ⏱ 00:27 · CPI », puis « C'est tombé · CPI »), rend la salle `inert`, passe par-dessus la pause et
+  par-dessus l'équation ouverte depuis la salle (`html.mt-cine-on`, l'Échap de l'équation lui cède la touche) ; un bloc
+  tenu à la main le fait attendre.
+- **Les titres importants en grand** (`#mt-flash`, `mtFlash*`) : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
+  ou qui contient les mots du trader (« Tes mots », dans l'orange du fil ; jamais une donnée US, le chrono s'en charge)
+  s'affiche en grand quelques secondes (8 s par défaut ; 5, 12, 20 s) ; un clic le ferme et il **rejoint le fil** (la plaque
+  vole jusqu'à sa ligne, qui s'allume : `li.flashe`, `MT.fil.flashes`, `data-id`) ; file d'attente (« +N à suivre »,
+  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause ou l'équation. **Aucun titre déjà
+  là à l'ouverture** : le premier relevé après `mtOuvrir` sert d'amorce (`MT.fil.amorce`) et un titre de plus de 10 min
+  ne s'affiche jamais.
+- **Les bulles** (`#mt-bulles`, `mtAlerter` → `mtBulle*` ; une alerte ne passe qu'une fois, `MTA.vus` ; trois à la fois, deux
+  sous 860 px, une sous 520 ; couleur du bloc d'où elles viennent, état ambre / rouge, compte à rebours vivant, un clic mène
+  au bloc) : l'annonce forte à 5 min (« CPI et 2 autres à 14:30 », comptes à mettre à plat, ta stratégie), le début de la
+  zone news d'une firme (« À plat maintenant », rouge), **l'heure de flat** de chaque firme à 15, 5 (ambre) et 1 min (rouge,
+  « Mets-toi à plat », jusqu'au flat) — `mtFlatVeille`, seule l'étape en cours passe —, **les jalons** (`mtJalons`, heure de
+  New York : Wall Street ouvre à … (5 min avant), ouvre, range d'ouverture posé, dernière heure, ferme à …, a fermé, pause
+  des futures ou week-end, reprise ; les annonces à impact moyen 2 min avant) et **les cassures de niveaux** (`mtNivCroise`,
+  à chaque relevé des cours : PDH / PDL / PDC / ouverture ; ONH / ONL seulement pendant la séance US ; IBH / IBL une fois
+  complets ; « cours différé d'environ 10 min »). Pendant le compte à rebours ou l'équation elles attendent ; pendant la
+  pause, seules les critiques (flat, zone news, annonce) passent.
+- **Le journal du jour** : la pastille « N alertes » de l'en-tête du briefing (`mtJournalPil`) déplie la liste
+  (`mtJournalHTML`, de la plus récente ; un clic = le bloc ; Échap la replie).
+- **La pause anti-revanche** (bouton « Pause » de la barre, `mtPause*`, `#mt-pause`) : compte à rebours (5 min par défaut ;
+  2, 3, 10), respiration guidée (inspire 5 s, expire 5 s ; cercle lavande, la couleur de la Discipline), les règles
+  « revenge / overtrading » du jour et le plan ; « + 1 min » ; la finir plus tôt → `jdConfirmer` (« Continuer ma pause ») ;
+  à la fin « Pause terminée. » et « Reprendre » (verre doré). Ce qui a attendu passe ensuite.
+- **La salle selon le moment** (`mtMoment`, heure de New York : session asiatique, européenne, pré-ouverture, ouverture,
+  cœur de séance, dernière heure, après la clôture, pause des futures, marché fermé, jour férié) : `#mt[data-moment]` règle
+  la lueur du haut (`--mt-amb`, `@property`, transition de 3 s), les blocs mis en avant (`.avant` : halo à leur couleur,
+  `mtMiseEnAvant`), la pastille et la phrase du briefing ; un trait de lumière traverse la salle quand le moment change
+  (`mtBalai`).
+- **Le plan du jour** (`mtPlan`, `data.rituals[aujourd'hui]`) : dans le briefing (`mtPlanHTML`) le feu et la taille
+  (`EQ_FEUX`), le score, l'heure où l'équation a été posée, clip, branche, amplitude et heure de tes comptes ; sur chaque
+  compte de « Tes comptes » une ligne « Ton plan » (`mtPlanCompteHTML` : « 2 contrats max · branche T2 au plus tôt ·
+  amplitude ≥ 65 pts · Prime time · 15:30 → 17:30 ») ; sinon « Poser mon équation » (ou « La terminer », verre doré),
+  qui ouvre l'équation **par-dessus la salle** (`mtEquation`, `html.mt-actif #eq{z-index:2250}`), relue à sa fermeture
+  (`mtEqVeille`). Rien le week-end.
+- **Personnaliser → Ton assistant** (`mtAsEditHTML`, `pref.as` = `{cine, delai, flash, duree, flat, jalons, niv, pause}`,
+  `mtAsPropre`) : interrupteurs et pastilles, et **Essayer** (`mtEssaiCine` : un compte à rebours de 10 s puis un faux chiffre ;
+  `mtEssaiFlash`), marqués « Essai ».
+- Le focus clavier de la salle est blanc (ou à la couleur du bloc), plus l'or de l'app ; une plaque qui s'ouvre prend le
+  focus sans anneau. Lecteurs d'écran : `#mt-vif` (assertif) et `#mt-vif-p`. Mouvement réduit : toutes les informations,
+  sans animation. Dans les tests, l'horloge de Playwright (`p.clock.pauseAt` / `runFor`) mène aussi les animations CSS.
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
@@ -1519,7 +1577,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), arbre (conseil T1 – T4, bonne branche / un cran tôt / trop tôt), tendance sans sens (aucun achat ni vente), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
