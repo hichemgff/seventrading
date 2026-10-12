@@ -151,7 +151,7 @@ html .cpf-zone .cpf-pmax input{all:unset;-moz-appearance:textfield;width:64px;he
 .cpf-zone .cpf-c-firm small{color:var(--c-mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpf-zone .cpf-c-t{display:flex;align-items:center;gap:7px;font-weight:600;font-family:var(--c-mono);font-size:13px}
 .cpf-zone .cpf-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--c-mute)}
-.cpf-zone .cpf-dot.t25{background:#2FCB6E}.cpf-zone .cpf-dot.t50{background:#5B9DFF}.cpf-zone .cpf-dot.t75{background:#4FD1E8}
+.cpf-zone .cpf-dot.t25{background:rgba(47,203,110,.55)}.cpf-zone .cpf-dot.t50{background:#5B9DFF}.cpf-zone .cpf-dot.t75{background:#4FD1E8}
 .cpf-zone .cpf-dot.t100{background:#A58BFF}.cpf-zone .cpf-dot.t150{background:#F0B44C}.cpf-zone .cpf-dot.t200{background:#FF8A4C}.cpf-zone .cpf-dot.t250{background:#F2555A}.cpf-zone .cpf-dot.t300{background:#FF6FB1}
 .cpf-zone .cpf-px{display:flex;flex-direction:column;line-height:1.15;font-family:var(--c-mono)}
 .cpf-zone .cpf-px b{font-size:15px;font-weight:600}
@@ -317,7 +317,7 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-range-t{position:relative;height:8px;border-radius:999px;background:var(--c-s3)}
 .cpf-zone .cpf-range-t i{position:absolute;top:0;bottom:0;border-radius:999px}
 .cpf-zone .cpf-pdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
-.cpf-zone .c0{background:#2FCB6E;stroke:#2FCB6E}.cpf-zone .c1{background:#A58BFF;stroke:#A58BFF}.cpf-zone .c2{background:#F0B44C;stroke:#F0B44C}
+.cpf-zone .c0{background:rgba(47,203,110,.55);stroke:rgba(47,203,110,.45)}.cpf-zone .c1{background:#A58BFF;stroke:#A58BFF}.cpf-zone .c2{background:#F0B44C;stroke:#F0B44C}
 .cpf-zone .c3{background:#5B9DFF;stroke:#5B9DFF}.cpf-zone .c4{background:#FF6FB1;stroke:#FF6FB1}.cpf-zone .c5{background:#4FD1E8;stroke:#4FD1E8}
 .cpf-zone .cpf-ptabs{display:flex;gap:4px;flex-wrap:wrap;padding:4px;border-radius:999px;background:var(--c-bg);border:1px solid var(--c-l1);width:fit-content;max-width:100%;margin:6px 0 4px}
 .cpf-zone .cpf-ptabs button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--c-body);font-size:13px}

@@ -31,7 +31,7 @@ html.v2 .v7-tbl .pg{min-width:170px}
 html.v2 .v7-tbl .pg .v7-in{gap:10px}
 html.v2 .v7-bar{flex:1;height:6px;border-radius:9999px;background:rgba(255,255,255,.07);overflow:hidden}
 html.v2 .v7-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8A6614,#E9C75F)}
-html.v2 .v7-bar i.ok{background:linear-gradient(90deg,#1c8a49,#2FCB6E)}
+html.v2 .v7-bar i.ok{background:linear-gradient(90deg,#1c8a49,rgba(47,203,110,.55))}
 html.v2 .v7-tbl .pg span{min-width:38px;text-align:right;font-size:12px}
 html.v2 .v7-tbl .go{color:var(--v-mute);font-size:18px;width:20px}
 html.v2 .v7-st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:9999px;font-size:12px;font-weight:500;

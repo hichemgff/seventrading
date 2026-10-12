@@ -4,7 +4,7 @@
    turquoise / rouge des graphiques (lisible en daltonisme) pour l'argent
    qui entre et qui sort.
    ══════════════════════════════════════════════════════════════════ */
-.cp{--cp-in:#2FCB6E;--cp-in-2:#1C9E5A;--cp-out:#E5484D;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;
+.cp{--cp-in:rgba(47,203,110,.55);--cp-in-2:#1C9E5A;--cp-out:#E5484D;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;
   --cp-verre:var(--lg-teinte,rgba(15,15,17,.66));--cp-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
   --cp-filet:var(--lg-filet,rgba(255,255,255,.09));--cp-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12));
   --cp-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
@@ -99,7 +99,7 @@
 .cp-etat{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:500;
   color:var(--cp-mute);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);margin-top:4px}
 .cp-etat::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
-.cp-etat.ok::before{background:rgba(47,203,110,.85)}
+.cp-etat.ok::before{background:rgba(47,203,110,.55)}
 .cp-etat.ok{color:#4BE08A;background:rgba(47,203,110,.1);box-shadow:inset 0 0 0 1px rgba(47,203,110,.24)}
 .cp-etat.ko{color:#ffb0b3;background:rgba(229,72,77,.1);box-shadow:inset 0 0 0 1px rgba(229,72,77,.24)}
 .cp-courbe-w{margin-top:auto;padding-top:8px}
@@ -233,7 +233,7 @@ html.v2-calme .cp *,html.v2-calme .cp *::before{animation:none!important;transit
   font:500 12px/1 inherit;font-family:inherit;white-space:nowrap;color:#ddd;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
   transition:transform .2s,box-shadow .2s,background .2s}
 .cp-stp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cp-stp:is(.valide,.paye) svg{color:rgba(47,203,110,.85)}
+.cp-stp:is(.valide,.paye) svg{color:rgba(47,203,110,.55)}
 .cp-stp:hover{transform:translateY(-1px)}
 .cp-stp.cours{color:var(--cp-or-l);background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.32)}
 .cp-stp.valide{color:#4BE08A;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.35)}
@@ -285,7 +285,7 @@ html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;he
 /* ══════ Refonte « salle de contrôle » (choix de l'utilisateur) : un seul pupitre, couleurs pleines
    — jamais de dégradé sur le vert ou le rouge. ══════ */
 @property --cp-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.cp{--cpv:#2FCB6E;--cpv-l:#4BE08A;--cpr:#F2555A;--cpr-l:#FF8A8E}
+.cp{--cpv:rgba(47,203,110,.55);--cpv-l:#4BE08A;--cpr:#F2555A;--cpr-l:#FF8A8E}
 /* le pupitre */
 .cp-salle{--t:75,224,138;--te:47,203,110;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:0 0 18px;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
@@ -318,7 +318,7 @@ html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;he
 .cp-b-g{display:flex;flex-direction:column;justify-content:center;gap:12px}
 .cp-b-d{display:flex;flex-direction:column;gap:12px}
 .cp-salle .cp-lab{font-size:11.5px;font-weight:600;text-transform:uppercase;color:rgba(237,237,237,.6)}
-.cp-s-live{width:7px;height:7px;border-radius:50%;background:rgba(var(--te,var(--t)),.85);animation:cp-live 2s ease-out infinite}
+.cp-s-live{width:7px;height:7px;border-radius:50%;background:rgba(var(--te,var(--t)),.55);animation:cp-live 2s ease-out infinite}
 @keyframes cp-live{0%{box-shadow:0 0 0 0 rgba(var(--te,var(--t)),.6)}80%,100%{box-shadow:0 0 0 9px rgba(var(--te,var(--t)),0)}}
 .cp-salle .cp-net{font-size:clamp(46px,5vw,68px);font-weight:700;letter-spacing:-.04em;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
   color:rgb(var(--t))!important;text-shadow:0 0 44px rgba(var(--t),.4)}
@@ -331,10 +331,10 @@ html.v2 .cp .cp-bal-t i.out,html.v2 .cp .cp-f-b i.out{background:var(--cpr)!impo
 .cp-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cp-c .z{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
 .cp-c .aire{fill:rgba(var(--te,var(--t)),.1)}
-.cp-c .ligne{fill:none;stroke:rgba(var(--te,var(--t)),.85);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.cp-c-pt{position:absolute;z-index:2;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#1b1c20;border:1.5px solid rgba(var(--te,var(--t)),.85);pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
-.cp-c-pt.lie{transform:scale(1.9);background:rgba(var(--te,var(--t)),.85)}
-.cp-c-pt.fin{width:12px;height:12px;margin:-6px 0 0 -6px;background:rgba(var(--te,var(--t)),.9);border-color:#0E0E10;animation:cp-live 2s ease-out infinite}
+.cp-c .ligne{fill:none;stroke:rgba(var(--te,var(--t)),.55);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cp-c-pt{position:absolute;z-index:2;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#1b1c20;border:1.5px solid rgba(var(--te,var(--t)),.5);pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.cp-c-pt.lie{transform:scale(1.9);background:rgba(var(--te,var(--t)),.55)}
+.cp-c-pt.fin{width:12px;height:12px;margin:-6px 0 0 -6px;background:rgba(var(--te,var(--t)),.55);border-color:#0E0E10;animation:cp-live 2s ease-out infinite}
 .cp-c-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:rgba(255,255,255,.4);opacity:0;transition:opacity .2s;pointer-events:none}
 .cp-c-tip{position:absolute;z-index:3;display:grid;gap:1px;min-width:140px;padding:9px 12px;border-radius:12px;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px));
   background:rgba(14,15,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -12px rgba(0,0,0,.9);transition:opacity .15s}

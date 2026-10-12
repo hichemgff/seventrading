@@ -52,7 +52,7 @@ html.v2 .v2-save{display:inline-flex;align-items:center;gap:7px;height:26px;padd
 html.v2 .v2-save i{width:7px;height:7px;border-radius:50%;background:var(--v-mute)}
 html.v2 .v2-save.on{opacity:1;transform:none;border-color:var(--v-line)}
 html.v2 .v2-save.save i{background:var(--v-gold);animation:v2-pulse 1s var(--ease-io) infinite}
-html.v2 .v2-save.ok i{background:var(--v-green);box-shadow:0 0 8px rgba(47,203,110,.7)!important}
+html.v2 .v2-save.ok i{background:var(--v-green);box-shadow:0 0 8px rgba(47,203,110,.45)!important}
 html.v2 .v2-save.err i{background:var(--v-red)}
 @keyframes v2-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 html:not(.v2) .v2-save{display:none}

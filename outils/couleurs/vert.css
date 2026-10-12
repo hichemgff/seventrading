@@ -14,11 +14,11 @@
    rien) l'emporte sur celles des modules, même en !important. Test : outils/tests/vert.mjs (et « rouge »). */
 html.v2{
   --vc-f:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
-  --ve:rgba(47,203,110,.45);--ve-t:rgba(47,203,110,.62);--ve-p:rgba(47,203,110,.85);--ve-l:drop-shadow(0 0 6px rgba(47,203,110,.38));
+  --ve:rgba(47,203,110,.45);--ve-t:rgba(47,203,110,.45);--ve-p:rgba(47,203,110,.55);--ve-l:drop-shadow(0 0 5px rgba(47,203,110,.22));
   --vc-b:var(--ve);
   --rc-f:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
   --rc-b:rgba(255,138,142,.5);
-  --vb-f:rgba(47,203,110,.14);--vb-t:var(--ve-t);
+  --vb-f:rgba(47,203,110,.12);--vb-t:var(--ve-t);
   --rb-f:rgba(242,85,90,.18);--rb-t:rgba(255,138,142,.88);
   --v-net:var(--ve-p);--r-net:#F2555A;--v-txt:#4BE08A;--r-txt:#FF8A8E}
 
@@ -48,7 +48,7 @@ html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-
 /* une tuile d'icône à la teinte de son ton (--t = r,g,b) : le certificat dans sa couleur */
 html.v2 :is(#acc2 .a2-tk-i
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(var(--t),.22),transparent 62%),linear-gradient(160deg,#141416,#0e0e0f 72%)!important;
-  box-shadow:inset 0 0 0 1px rgba(var(--t),.55)!important;color:rgb(var(--t))!important}
+  box-shadow:inset 0 0 0 1px rgba(var(--t),.45)!important;color:rgba(var(--t),.55)!important}
 /* les règles du compte (clip size) */
 html.v2 :is(.acc-rule.clip .cpt-rl-i
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;color:var(--ve-p)!important}
@@ -113,7 +113,7 @@ html.v2 :is(.acc-boss .ab-run rect,.acc-boss .ab-ring circle
 html.v2 :is(.cpt-l-bar i,#account-page-host .cpt-pc i.cpt-pc-v,.cpt-pc-v
 ,#vc#vc#vc#vc){background:color-mix(in srgb,var(--c) 20%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2,var(--c)) 92%,transparent)!important}
 html.v2 :is(#acc2 .a2-tk-j u,#acc2 .a2-st .a2-tk-j u
-,#vc#vc#vc#vc){background:rgba(var(--t),.2)!important;box-shadow:inset 0 0 0 1px rgba(var(--t),.9)!important}
+,#vc#vc#vc#vc){background:rgba(var(--t),.14)!important;box-shadow:inset 0 0 0 1px rgba(var(--t),.45)!important}
 /* les barres des coffres d'une firme : à la couleur de la firme, au trait */
 html.v2 :is(#vt-host .vt-cp-bar i:not(.z)
 ,#vc#vc#vc#vc){background:color-mix(in srgb,var(--fc) 20%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 92%,transparent)!important;opacity:1!important}
@@ -157,8 +157,8 @@ html.v2 :is(.cpt-pc-n.ok i
 
 /* ── 4. Les cases : calendrier, Discipline, Objectifs, légendes ── */
 html.v2 :is(.kal-j.pos
-,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(47,203,110,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;
-  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(47,203,110,calc(.3 + var(--i,0)*.4))!important}
+,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(47,203,110,calc(.05 + var(--i,0)*.17)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;
+  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(47,203,110,calc(.28 + var(--i,0)*.17))!important}
 html.v2 :is(.kal-j.neg
 ,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(242,85,90,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%)!important;
   background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(255,138,142,calc(.26 + var(--i,0)*.5))!important}
@@ -218,9 +218,9 @@ html.v2 :is(.cpt-sk .ai.p,.cpd-svg path.p,.cpd-aire .p,.cpd-sp.p .a,.cpd-tvb-z .
 ,#vc#vc#vc#vc){fill:rgba(255,138,142,.06)!important;fill-opacity:1!important}
 /* les points du graphique « Mois par mois » : nets, et leur halo discret */
 html.v2 :is(#cp-g .ch-svg circle:not(.ch-halo),#cp-m .ch-svg circle:not(.ch-halo)
-,#vc#vc#vc#vc){fill:#2FCB6E}
+,#vc#vc#vc#vc){fill:rgba(47,203,110,.55)}
 html.v2 :is(#cp-g .ch-svg circle.ch-halo,#cp-m .ch-svg circle.ch-halo
-,#vc#vc#vc#vc){fill:#2FCB6E!important;opacity:.16!important}
+,#vc#vc#vc#vc){fill:rgba(47,203,110,.55)!important;opacity:.16!important}
 
 /* le graphique « Mois par mois » (renderMoneyChart) : barres au trait, ligne nette, aire en souffle, légende assortie */
 html.v2 :is(.ch-svg g.ch-bar[fill*="chI"] *,.ch-svg g.ch-bar[fill*="chI"]
@@ -248,7 +248,7 @@ html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#acc
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
 html.v2 :is(#mt-lance .mt-l-i
-,#vc#vc#vc#vc)::after{background:var(--ve-p)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(47,203,110,.6)!important}
+,#vc#vc#vc#vc)::after{background:var(--ve-p)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(47,203,110,.45)!important}
 html.v2 :is(#soc-host .cc-j.auj
 ,#vc#vc#vc#vc)::after{background:var(--v-net)!important}
 html.v2 :is(#eq .eq-cpt .v
@@ -379,7 +379,7 @@ html.v2 :is(.cp-etat:not(.ok):not(.ko)
 ,#vc#vc#vc#vc){color:#FF9F43!important;background:rgba(255,159,67,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.4)!important}
 /* aujourd'hui (calendrier, accueil) et la période choisie (objectifs, Discipline) : le vert profond, plus de disque blanc */
 html.v2 :is(.kal-j.auj
-,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(47,203,110,.95),rgba(47,203,110,.08) 28%,rgba(47,203,110,.08) 72%,rgba(47,203,110,.95))!important}
+,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(47,203,110,.55),rgba(47,203,110,.08) 28%,rgba(47,203,110,.08) 72%,rgba(47,203,110,.55))!important}
 html.v2 :is(.kal-j.auj .kal-j-n
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#4BE08A!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 html.v2 :is(#obj .obj-h.sel,#dsc .dsc-j.sel

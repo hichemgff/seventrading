@@ -163,7 +163,7 @@ html.v2 .sg-leg{display:inline-flex;align-items:center;gap:7px;height:24px;paddi
 html.v2 .sg-leg i{display:block;width:0;height:0}
 html.v2 .sg-leg i.a{border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #4C8DFF}
 html.v2 .sg-leg i.v{border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #F2555A}
-html.v2 .sg-leg i.g,html.v2 .sg-leg i.p{width:16px;height:3px;border-radius:2px;background:#2FCB6E}
+html.v2 .sg-leg i.g,html.v2 .sg-leg i.p{width:16px;height:3px;border-radius:2px;background:rgba(47,203,110,.55)}
 html.v2 .sg-leg i.p{background:#F2555A}
 html.v2 .sg-pied em{font-style:normal;font-size:12px;color:var(--v-mute);flex:1 1 260px;text-align:right}
 html.v2 .sg-pied em a{color:var(--v-body);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}

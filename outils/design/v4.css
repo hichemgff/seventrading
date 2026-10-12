@@ -32,7 +32,7 @@ html.v2 .v2-od-c{display:inline-block;animation:v2-titre .8s var(--ease-out) bot
    tête qui pulse) avec le coup de la dernière séance (--coup, vert pâle, qui flashe), et le reste en vert.
    Le niveau (50 / 75 / 90 %) accélère tout : trait plus rapide, arc plus vif, halo de la carte. 28 px :
    la carte boss reste à 635 px. */
-html.v2 .account-card.boss{--ab:#2FCB6E;--ab-c:#4BE08A;--ab-p:#B5F7CF;--ab-t:5.5s}
+html.v2 .account-card.boss{--ab:rgba(47,203,110,.55);--ab-c:#4BE08A;--ab-p:#B5F7CF;--ab-t:5.5s}
 html.v2 .account-card.boss-2{--ab-t:3.8s}
 html.v2 .account-card.boss-3{--ab-t:2.4s}
 html.v2 .account-card.boss.boss{border:1px solid rgba(47,203,110,.28)!important;animation:ab-halo 3.6s ease-in-out infinite}

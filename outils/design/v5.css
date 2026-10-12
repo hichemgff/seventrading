@@ -66,7 +66,7 @@ html.v2.v2-a-tick .v2-tick{display:flex;align-items:stretch;position:sticky;top:
 html.v2 .v2-tk-seau{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 35%,rgba(212,175,55,.22),#0d0d0f 72%);box-shadow:0 0 0 1.5px #D4AF37,0 0 10px -2px #D4AF37!important}
 html.v2 .v2-tk-seau svg{width:16px;height:16px}
-html.v2 .v2-tk.net.up .v2-tk-seau{background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.2),#0d0d0f 72%);box-shadow:0 0 0 1.5px var(--v-green,#2fcb6e),0 0 10px -2px var(--v-green,#2fcb6e)!important}
+html.v2 .v2-tk.net.up .v2-tk-seau{background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.2),#0d0d0f 72%);box-shadow:0 0 0 1.5px var(--v-green,rgba(47,203,110,.45)),0 0 10px -2px var(--v-green,rgba(47,203,110,.45))!important}
 html.v2 .v2-tk.net.down .v2-tk-seau{background:radial-gradient(circle at 50% 35%,rgba(242,85,90,.2),#0d0d0f 72%);box-shadow:0 0 0 1.5px var(--v-red,#f2555a),0 0 10px -2px var(--v-red,#f2555a)!important}
 /* La fenêtre qui défile : fondu à ses deux bords */
 html.v2 .v2-tick-f{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
@@ -85,19 +85,19 @@ html.v2 .v2-tk:hover{background:radial-gradient(60% 90% at 50% 100%,rgba(212,175
 html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px;letter-spacing:.01em;transition:color .2s}
 html.v2 .v2-tk:hover b{color:#F3DC8A}
 html.v2 .v2-tk{--ph:#D4AF37}
-html.v2 .v2-tk.ph-fi{--ph:rgba(47,203,110,.9)}
+html.v2 .v2-tk.ph-fi{--ph:rgba(47,203,110,.55)}
 html.v2 .v2-tk.ph-li{--ph:#A78BFA}
 html.v2 .v2-tk-ph{width:5px;height:5px;border-radius:50%;flex:0 0 5px;background:var(--ph);box-shadow:0 0 6px var(--ph)}
 html.v2 .v2-tk:has(.v7-firme.logo) .v2-tk-ph{display:none}
 html.v2 .v2-tk-sp{width:32px;height:12px;flex:0 0 32px;overflow:visible;opacity:.9}
 html.v2 .v2-tk-sp polyline{fill:none;stroke:rgba(237,237,237,.45);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-html.v2 .v2-tk-sp.up polyline{stroke:var(--v-green,#2fcb6e)}
+html.v2 .v2-tk-sp.up polyline{stroke:rgba(47,203,110,.55)}
 html.v2 .v2-tk-sp.down polyline{stroke:var(--v-red,#f2555a)}
 html.v2 .v2-tk-v{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:650;color:var(--v-body)}
 html.v2 .v2-tk-v.up{color:var(--v-green,#2fcb6e)}
 html.v2 .v2-tk-v.down{color:var(--v-red,#f2555a)}
 html.v2 .v2-tk-p{font-size:11px;color:var(--v-mute);margin-left:-2px}
-html.v2 .v2-tk-p.up{color:rgba(47,203,110,.62)}
+html.v2 .v2-tk-p.up{color:#4BE08A}
 html.v2 .v2-tk-p.down{color:rgba(242,85,90,.62)}
 html.v2 .v2-tk.flash-up{animation:v2-flu 1.6s ease-out}
 html.v2 .v2-tk.flash-down{animation:v2-fld 1.6s ease-out}
@@ -124,7 +124,7 @@ html.v2 .v2-verite.on{display:flex;animation:v2-voile .25s ease-out}
 .v2-verite-s{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:120px;margin:28px auto 8px;max-width:420px}
 .v2-verite-s div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
 .v2-verite-s i{display:block;width:100%;border-radius:6px 6px 2px 2px;transform-origin:50% 100%;transform:scaleY(0);animation:v2-barre .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.75s + var(--k) * .09s)}
-.v2-verite-s i.up{background:linear-gradient(180deg,#7BE3A6,#2FCB6E)}
+.v2-verite-s i.up{background:linear-gradient(180deg,#7BE3A6,rgba(47,203,110,.55))}
 .v2-verite-s i.down{background:linear-gradient(180deg,#F2555A,#8a1c20)}
 .v2-verite-s i.vide{background:#1f1f1f}
 .v2-verite-s div.ici i{box-shadow:0 0 0 2px #F6E3A1,0 0 24px rgba(212,175,55,.6)!important}
@@ -135,7 +135,7 @@ html.v2 .v2-verite.on{display:flex;animation:v2-voile .25s ease-out}
 .v2-verite-t b{color:var(--v-ink);font-weight:600}
 .v2-verite-d{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;border-radius:9999px;font-size:14px;font-weight:600;opacity:0;
   animation:v2-pose .55s cubic-bezier(.16,1,.3,1) 1.55s forwards}
-.v2-verite-d.ok{color:#04210f;background:linear-gradient(180deg,#7BE3A6,#2FCB6E)}
+.v2-verite-d.ok{color:#04210f;background:linear-gradient(180deg,#7BE3A6,rgba(47,203,110,.55))}
 .v2-verite-d.ko{color:#fff;background:linear-gradient(180deg,#F2555A,#b3262b)}
 .v2-verite-d.mi{color:#1a1203;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
 .v2-verite-f{margin-top:20px;font-size:11.5px;color:var(--v-mute);opacity:0;animation:v2-voile .5s ease-out 2s forwards}
@@ -164,7 +164,7 @@ html.v2 .v2-tour .h{left:0;top:0;width:100%;height:100%;transform:translateZ(var
 html.v2 .v2-tour .f{left:0;top:100%;width:100%;height:var(--h);transform:rotateX(90deg)}
 html.v2 .v2-tour .c{left:100%;top:0;width:var(--h);height:100%;transform:rotateY(-90deg)}
 html.v2 .v2-tour .o{left:0;top:0;width:var(--h);height:100%;transform:rotateY(-90deg)}
-html.v2 .v2-tour.up .h{background:linear-gradient(135deg,#9ff0c2,#2FCB6E);box-shadow:0 0 18px rgba(47,203,110,.5)!important}
+html.v2 .v2-tour.up .h{background:linear-gradient(135deg,#9ff0c2,rgba(47,203,110,.55));box-shadow:0 0 18px rgba(47,203,110,.5)!important}
 html.v2 .v2-tour.up .f{background:linear-gradient(0deg,#2bb865,#0f5a2e)}
 html.v2 .v2-tour.up .c,html.v2 .v2-tour.up .o{background:linear-gradient(270deg,#1c8a49,#0c4424)}
 html.v2 .v2-tour.down .h{background:linear-gradient(135deg,#ffb3b5,#F2555A);box-shadow:0 0 18px rgba(242,85,90,.5)!important}
@@ -191,7 +191,7 @@ html:not(.v2) .v2-ile{display:none}
 .v2-ile.on .v2-ile-in{opacity:1}
 .v2-ile-in i{width:24px;height:24px;border-radius:50%;flex:0 0 24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#1a1203;
   background:radial-gradient(circle at 30% 25%,#FFF6D5,#D4AF37 60%,#8A6614)}
-.v2-ile-in i.ok{background:radial-gradient(circle at 30% 25%,#c9f7dc,#2FCB6E 60%,#11683a);color:#04210f}
+.v2-ile-in i.ok{background:radial-gradient(circle at 30% 25%,#c9f7dc,rgba(47,203,110,.55) 60%,#11683a);color:#04210f}
 .v2-ile-in i.ko{background:radial-gradient(circle at 30% 25%,#ffc0c2,#F2555A 60%,#8a1c20);color:#fff}
 .v2-ile-in i.tourne{background:conic-gradient(#D4AF37,transparent 70%);-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px);animation:v2-tourne .8s linear infinite}
 @keyframes v2-tourne{to{transform:rotate(360deg)}}

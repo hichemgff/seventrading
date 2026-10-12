@@ -1475,9 +1475,11 @@ Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'a
 couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
 « arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
 - **Le vert pâle `#4BE08A` ne sert qu'aux chiffres et au texte** (montants, pourcentages, « Payé », « Validé »).
-- **Tout élément** — anneau, arc, crans, barre, trait, point, liseré, bord, icône, courbe — prend **le vert profond du
-  liseré de la carte certificat** : `#2FCB6E` en transparence (`--ve` .45 liseré et bord, `--ve-t` .62 anneau et trait,
-  `--ve-p` .85 point, icône et courbe, `--ve-l` sa lueur) ; jamais de `#2FCB6E` plein en aplat. Matières : la carte
+- **Tout élément** — anneau, arc, crans, barre, trait, point, liseré, bord, icône, courbe — prend **le vert sombre du
+  liseré de la carte certificat** (troisième demande, « même ça c'est le vert que j'aime pas », sur des anneaux à 62 % et
+  des points à 85 %) : `#2FCB6E` en transparence, **jamais plus vif que le liseré** (`--ve` et `--ve-t` .45 pour les
+  lisérés, bords, anneaux, crans, traits et courbes ; `--ve-p` .55 pour les points et les icônes ; `--ve-l` lueur .22) —
+  règle chiffrée : canal vert × opacité ≤ 120 ; jamais de `#2FCB6E` plein ni d'aplat vert. Matières : la carte
   certificat (fond noir, lueur verte dans le coin, liseré `--ve` : `--vc-f` / `--vc-b`) et la barre au trait (un trait net
   `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#F2555A` sur les éléments, `#FF8A8E` en texte).
 - Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
@@ -1488,9 +1490,12 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
 - **L'équilibre (zéro, breakeven) est orange** `#FF9F43` (texte `#FFB66B`) : case, semaine, mois (pupitre `eq`) ou année du
   calendrier tradés à 0 $, barre nulle du code-barres, carte, fiche, pupitre ou en-tête de section au P&L nul (`t-nul`, `.nul`),
   arc « moyen ». Ce qui n'a pas encore été tradé n'est pas un équilibre : chiffre neutre (`t-vide`, `vide`), éléments au vert profond.
-- Take Profit Trader, Lucid et deux teintes de la palette des firmes (`v7.js`) ont le vert profond `#2FCB6E`, comme la
-  première formule des guides (`CPX_PC`) ; les « + » de Cycles prennent la matière du certificat à la couleur de leur firme.
-- La roue de l'équation : niveaux en vert profond / ambre / rouge, segments verrouillés en gris.
+- Take Profit Trader, Lucid et deux teintes de la palette des firmes (`v7.js`) ont un vert forêt `#1D7443` (un vert de firme
+  qui reste sous l'éclat du liseré), comme la première formule des guides (`CPX_PC`) ; les « + » de Cycles prennent la
+  matière du certificat à la couleur de leur firme.
+- La roue de l'équation : chaque segment est **une petite carte certificat** (`eqRoueHTML` : un secteur fermé, fond sombre,
+  lueur au bord extérieur `#eq-cg-v` / `-a` / `-r`, liseré net vert / ambre / rouge selon le niveau, icône à sa couleur),
+  verrouillés en gris ; « Feu vert » en pastille certificat.
 - La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : la frise des 8 derniers payouts le long du temps (`.vt-fr` : un
   point par payout, le dernier allumé, pointillé jusqu'à aujourd'hui), plus la barre grise d'autrefois.
 Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après `or-rare.css`) ; chaque règle est forcée par
@@ -1498,7 +1503,8 @@ Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après
 `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde (`#md`), l'écran d'accès, le bilan,
 Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert pâle, le reste en vert profond.
 Test : `vert.mjs` — fonds délavés (sans option), `rouge`, `traits` (anneaux et arcs épais en vert pâle ou plein), `pale`
-(le vert pâle sur un élément), `blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
+(le vert pâle sur un élément), `vif` (un élément plus vif que le liseré du certificat : canal vert × opacité > 120),
+`blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
 
 ### L'or rare (`outils/boutons/or-rare.css`)
 

@@ -5,7 +5,7 @@
    lueur ; vert / rouge pleins pour les données ; chaque trader garde sa couleur.
    ══════════════════════════════════════════════════════════════════════════ */
 #soc-host .cc,#wow-cine.cc-cine{--cc-c:#A852F1;--cc-cl:#D9B8FF;--cc-ink:#EDEDED;--cc-body:rgba(237,237,237,.74);--cc-mute:rgba(237,237,237,.52);
-  --cc-mute2:rgba(237,237,237,.36);--cc-g:#2FCB6E;--cc-gt:#4BE08A;--cc-r:#F2555A;--cc-rt:#FF8A8E;
+  --cc-mute2:rgba(237,237,237,.36);--cc-g:rgba(47,203,110,.55);--cc-gt:#4BE08A;--cc-r:#F2555A;--cc-rt:#FF8A8E;
   --cc-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028))),var(--lg-teinte,rgba(15,15,17,.66));
   --cc-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14));--cc-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
   --cc-cols:minmax(190px,236px) minmax(0,1fr) 128px 118px 30px;--cc-gap:18px;
@@ -83,7 +83,7 @@ html.v2 :is(#soc-host .cc,#wow-cine.cc-cine) :focus-visible{outline:2px solid va
 #soc-host .cc-tete-t{flex:1 1 380px;min-width:0}
 #soc-host .cc-sur{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--cc-cl)}
 #soc-host .cc-live{width:7px;height:7px;border-radius:50%;background:var(--cc-g);animation:cc-live 2s ease-out infinite}
-@keyframes cc-live{0%{box-shadow:0 0 0 0 rgba(47,203,110,.6)}80%,100%{box-shadow:0 0 0 9px rgba(47,203,110,0)}}
+@keyframes cc-live{0%{box-shadow:0 0 0 0 rgba(47,203,110,.45)}80%,100%{box-shadow:0 0 0 9px rgba(47,203,110,0)}}
 #soc-host .cc-tete h2{margin-top:6px;font-size:20px;font-weight:650;line-height:1.2;color:#F6F6F7}
 #soc-host .cc-tete h2 span{font-weight:500;color:var(--cc-mute)}
 #soc-host .cc-tete-t>p{margin-top:8px;font-size:13.5px;color:var(--cc-body)}

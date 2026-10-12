@@ -54,7 +54,7 @@ html.v2 .cal-d.today{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(212,175,
 
 /* ── Petites pastilles de résultat (comptabilité) à la place des émojis ── */
 .jd-pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.jd-pt.ok{background:#2FCB6E;box-shadow:0 0 0 3px rgba(47,203,110,.15)}
+.jd-pt.ok{background:rgba(47,203,110,.55);box-shadow:0 0 0 3px rgba(47,203,110,.15)}
 .jd-pt.ko{background:#F2555A;box-shadow:0 0 0 3px rgba(242,85,90,.15)}
 
 /* ── L'ancienne police « machine à écrire » (Share Tech Mono) pointe désormais sur

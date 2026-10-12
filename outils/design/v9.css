@@ -290,7 +290,7 @@ html.v2 .acc-status.live{color:#7FB2FF!important;border-color:rgba(127,178,255,.
 .dd-barre i{display:block;height:100%;border-radius:inherit;background:var(--v-ink,#ededed);transition:width .4s cubic-bezier(.22,1,.36,1)}
 .dd-barre.mi i{background:var(--v-gold,#D4AF37)}
 .dd-barre.ko i{background:var(--v-red,#F2555A)}
-.dd-barre.up i{background:var(--v-green,#2FCB6E)}
+.dd-barre.up i{background:var(--v-green,rgba(47,203,110,.55))}
 .dd-hint{font-family:var(--v-sans,inherit);font-size:12.5px;color:var(--v-mute,#737373);line-height:1.5;margin-top:10px;max-width:780px}
 .dd-saisie{margin-top:14px}
 .dd-saisie .pf-champ span{font-family:var(--v-sans,inherit);font-size:13px;color:var(--v-body,#a1a1a1)}
