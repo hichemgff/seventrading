@@ -9653,13 +9653,33 @@ html.v2 .tvj-f span{font-family:var(--v-sans)!important;font-size:12.5px!importa
 /* ═══ Le graphique de la séance ═══ */
 html.v2 .sg:is(#jd-v13,div){margin:12px 0 14px!important;border-radius:18px!important;border:1px solid rgba(255,255,255,.075)!important;overflow:hidden;
   background-color:rgba(255,255,255,.018)!important;
-  background-image:radial-gradient(90% 60% at 50% 0%,rgba(212,175,55,.05),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 30%,rgba(255,255,255,.015))!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 30%,rgba(255,255,255,.015))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.02),0 14px 32px -20px rgba(0,0,0,.95)!important}
 html.v2 .sg-h{padding:14px 16px!important;gap:12px!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
 html.v2 .sg-h>b{font-family:var(--v-sans)!important;font-size:14.5px!important;font-weight:600!important;color:var(--v-ink)!important}
-html.v2 .sg-sym:is(#jd-v13,span){font-family:var(--v-sans)!important;font-size:12px!important;font-weight:600!important;color:var(--v-gold-lit)!important;
-  padding:4px 11px!important;border-radius:999px!important;background:rgba(212,175,55,.1)!important;border:0!important;
-  box-shadow:inset 0 0 0 1px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.v2 .sg-sym:is(#jd-v13,span){font-family:var(--v-sans)!important;font-size:12px!important;font-weight:650!important;color:#E8E8EC!important;letter-spacing:.02em!important;
+  padding:4px 11px!important;border-radius:999px!important;background:rgba(255,255,255,.05)!important;border:0!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+/* refait (choix de l'utilisateur : « upgrade le design du graphique ») : l'en-tête à icône, le résumé de la séance, plus d'or */
+html.v2 .sg:is(#jd-v13,div){position:relative}
+html.v2 .sg::before{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:0 0 3px 3px;background:rgba(255,255,255,.14);pointer-events:none;z-index:2}
+html.v2 .sg.t-up::before{background:rgba(47,203,110,.45)}html.v2 .sg.t-down::before{background:rgba(242,85,90,.55)}html.v2 .sg.t-eq::before{background:rgba(255,159,67,.55)}
+html.v2 .sg-h{display:flex!important;align-items:center;flex-wrap:wrap}
+html.v2 .sg-ic{flex:0 0 34px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#111113;border:1px solid rgba(255,255,255,.1)}
+html.v2 .sg-ic svg{width:18px;height:18px;fill:none;stroke:#E8E8EC;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .sg-tt{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:auto}
+html.v2 .sg-tt b{font-family:var(--v-sans)!important;font-size:15px!important;font-weight:650!important;color:#F4F4F6!important}
+html.v2 .sg-tt small{font-size:12px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .sg-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,.06)}
+html.v2 .sg-res>span{display:flex;flex-direction:column;gap:3px;padding:11px 16px 12px;min-width:0;border-left:1px solid rgba(255,255,255,.06)}
+html.v2 .sg-res>span:first-child{border-left:0}
+html.v2 .sg-res em{font-style:normal;font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(237,237,240,.48)}
+html.v2 .sg-res b{font-size:18px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 .sg-res b i{font-style:normal}
+html.v2 .sg-res :is(b,i).up{color:#4BE08A}html.v2 .sg-res :is(b,i).down{color:#FF8A8E}html.v2 .sg-res :is(b,i).eq{color:#FFB66B}
+html.v2 .sg-res small{font-size:11.5px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){html.v2 .sg-res{grid-template-columns:repeat(2,minmax(0,1fr))}html.v2 .sg-res>span:nth-child(3){border-left:0}html.v2 .sg-res>span:nth-child(n+3){border-top:1px solid rgba(255,255,255,.06)}
+  html.v2 .sg-tt small{white-space:normal}}
 /* Les unités de temps et les fuseaux : le rail de verre à lentille de la maison. */
 html.v2 .sg-tfs:is(#jd-v13,span){display:inline-flex;align-items:center;gap:2px!important;padding:3px!important;border-radius:999px!important;
   border:1px solid rgba(255,255,255,.08)!important;
@@ -9692,11 +9712,11 @@ html.v2 .sg-leg{display:inline-flex;align-items:center;gap:7px;height:24px;paddi
 html.v2 .sg-leg i{display:block;width:0;height:0}
 html.v2 .sg-leg i.a{border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #4C8DFF}
 html.v2 .sg-leg i.v{border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #F2555A}
-html.v2 .sg-leg i.g,html.v2 .sg-leg i.p{width:16px;height:3px;border-radius:2px;background:rgba(47,203,110,.55)}
-html.v2 .sg-leg i.p{background:#F2555A}
+html.v2 .sg-leg i.g,html.v2 .sg-leg i.p{width:16px;height:3px;border-radius:2px;background:#22A55C}
+html.v2 .sg-leg i.p{background:#E0474E}
 html.v2 .sg-pied em{font-style:normal;font-size:12px;color:var(--v-mute);flex:1 1 260px;text-align:right}
 html.v2 .sg-pied em a{color:var(--v-body);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18)}
-html.v2 .sg-pied em a:hover{color:var(--v-gold-lit);border-bottom-color:rgba(233,199,95,.5)}
+html.v2 .sg-pied em a:hover{color:#F2F2F4;border-bottom-color:rgba(255,255,255,.4)}
 
 /* ── Petits écrans ── */
 html.v2 :is(#tv-sec,.tvj-b) :is(.tv-net,.tv-cad,.tv-grid)>*{min-width:0}
@@ -45485,8 +45505,24 @@ function sgBlocHTML(i,iso,l){
   const cle=currentAccount+'|'+currentPhase+'|'+iso;
   const tf=sgChoix[cle]||sgTfDefaut(iso);
   const syms=l.map(function(t){return sgRacine(t.sym)}).filter(function(x,k,a){return x&&a.indexOf(x)===k});
-  return '<div class="sg" data-sg="'+esc(cle)+'" data-i="'+i+'" data-iso="'+esc(iso)+'">'
-    +'<div class="sg-h"><b>Graphique de la séance</b>'
+  // Le résumé de la séance, au-dessus des bougies : net, trades, réussite, meilleur et pire trade.
+  let res='', ton='';
+  try{
+    const C=tvCtx(), nets=l.map(function(t){return tvNet(t,C.taux)}), net=nets.reduce(function(a,b){return a+b},0);
+    const g=nets.filter(function(v){return v>0}).length, lg=l.filter(function(t){return t.sens==='L'}).length;
+    const best=Math.max.apply(null,nets), pire=Math.min.apply(null,nets), cl=function(v){return v>0?'up':v<0?'down':'eq'};
+    ton=cl(net);
+    res='<div class="sg-res" data-carre>'
+      +'<span><em>Net de la séance</em><b class="'+cl(net)+'">'+tvSigne(net)+'</b></span>'
+      +'<span><em>Trades</em><b>'+l.length+'</b><small>'+lg+' long'+(lg>1?'s':'')+' · '+(l.length-lg)+' short'+(l.length-lg>1?'s':'')+'</small></span>'
+      +'<span><em>Réussite</em><b>'+Math.round(g/l.length*100)+' %</b><small>'+g+' gagnant'+(g>1?'s':'')+' sur '+l.length+'</small></span>'
+      +'<span><em>Meilleur · pire</em><b><i class="'+cl(best)+'">'+tvSigne(best)+'</i> <i class="'+cl(pire)+'">'+tvSigne(pire)+'</i></b></span>'
+    +'</div>';
+  }catch(_){}
+  const plage=l.length?l[0].t0.slice(0,5)+' → '+String(l[l.length-1].t1||l[l.length-1].t0).slice(0,5):'';
+  return '<div class="sg'+(ton?' t-'+ton:'')+'" data-sg="'+esc(cle)+'" data-i="'+i+'" data-iso="'+esc(iso)+'">'
+    +'<div class="sg-h"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v3M6 17v3M18 4v5M18 19v1M12 3v2M12 15v6"/><rect x="4" y="7" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="10" rx="1"/><rect x="16" y="9" width="4" height="10" rx="1"/></svg></span>'
+      +'<span class="sg-tt"><b>Graphique de la séance</b><small>'+esc(l.length+' trade'+(l.length>1?'s':'')+(plage?' · '+plage:'')+' · heure de Paris')+'</small></span>'
       +'<span class="sg-sym">'+esc(syms.join(' · ')||'—')+'</span>'
       +'<span class="sg-tfs" role="group" aria-label="Unité de temps">'+SG_TF.map(function(x){
         return '<button type="button" class="sg-tf'+(x[0]===tf?' on':'')+'" aria-pressed="'+(x[0]===tf)+'" '
@@ -45494,6 +45530,7 @@ function sgBlocHTML(i,iso,l){
       }).join('')+'</span>'
       +'<span class="sg-etat"></span>'
     +'</div>'
+    +res
     +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
     +'<div class="sg-pied"><span>Heure du relevé Tradovate</span><span class="sg-tfs sg-fus" role="group" aria-label="Fuseau du relevé">'+sgFuseauxHTML()+'</span>'
       +'<span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
@@ -45554,18 +45591,18 @@ function sgCreer(hote,tip,D,T,de,a,bulle){
   // L'axe se lit en heure de Paris : on décale les instants du fuseau.
   const off=sgDecalage(de*1000), pas=(SG_TF.find(function(x){return x[0]===D.tf})||[0,{'2m':120,'30m':1800}[D.tf]||300])[1];
   // Aux couleurs de la maison : fond de verre (transparent), Geist, grille à peine
-  // tracée, axes sans filet, réticule d'or. L'attribution TradingView est dans le pied.
+  // tracée, axes sans filet, réticule gris discret. L'attribution TradingView est dans le pied.
   const chart=LC.createChart(hote,{autoSize:true,
-    layout:{background:{type:'solid',color:'transparent'},textColor:'#8f8f8f',fontFamily:"'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif",fontSize:11.5,attributionLogo:false},
-    grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.045)'}},
+    layout:{background:{type:'solid',color:'transparent'},textColor:'#7f7f88',fontFamily:"'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif",fontSize:11.5,attributionLogo:false},
+    grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.04)'}},
     rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.08}},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:4,barSpacing:9},
     crosshair:{mode:0,
-      vertLine:{color:'rgba(233,199,95,.45)',width:1,style:3,labelBackgroundColor:'#2a2418'},
-      horzLine:{color:'rgba(233,199,95,.45)',width:1,style:3,labelBackgroundColor:'#2a2418'}},
+      vertLine:{color:'rgba(237,237,240,.26)',width:1,style:3,labelBackgroundColor:'#25252b'},
+      horzLine:{color:'rgba(237,237,240,.26)',width:1,style:3,labelBackgroundColor:'#25252b'}},
     localization:{locale:'fr-FR'}});
-  const s=chart.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderVisible:false,
-    wickUpColor:'rgba(47,203,110,.75)',wickDownColor:'rgba(242,85,90,.75)',priceLineVisible:false,lastValueVisible:false,
+  const s=chart.addCandlestickSeries({upColor:'#22A55C',downColor:'#E0474E',borderVisible:false,
+    wickUpColor:'rgba(34,165,92,.75)',wickDownColor:'rgba(224,71,78,.75)',priceLineVisible:false,lastValueVisible:false,
     priceFormat:{type:'price',precision:2,minMove:.25}});
   const barres=D.bougies.map(function(b){return {time:b[0]+off,open:b[1],high:b[2],low:b[3],close:b[4]}});
   s.setData(barres);
@@ -45646,6 +45683,7 @@ function scBlocHTML(id,l,iso){
       }).join('')+'</span>'
       +'<span class="sg-etat"></span>'
     +'</div>'
+    +res
     +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
     +'<div class="sg-pied"><span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
         +'<span class="sg-leg"><i class="g"></i>Gagnant</span><span class="sg-leg"><i class="p"></i>Perdant</span></span>'

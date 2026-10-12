@@ -153,6 +153,9 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   Les trades sont dessinés au prix et à la seconde exacts (`sgTradesPrimitive` :
   triangle bleu achat / rouge vente, ligne verte gagnant / rouge perdant).
   L'ancien « Entrées et sorties de la séance » (`rpBloc` du carnet) est retiré.
+  **Le graphique refait** (choix de l'utilisateur : « upgrade le design du graphique ») : en-tête à icône (titre, nombre de trades,
+  plage horaire), le contrat en pastille neutre, la bande du résumé `.sg-res` (net de la séance, trades longs / shorts, réussite,
+  meilleur · pire trade), liseré du haut au ton du net ; bougies pleines `#22A55C` / `#E0474E`, réticule gris discret — plus d'or.
   **Le graphique se montre dès que la séance est ouverte** (choix de l'utilisateur), au-dessus du dépliant, qui s'appelle
   **« Détail de la séance »** (anciennement « Carnet de la séance ») ; ses bougies ne se chargent que pour une séance ouverte
   (`sgMonterTout` saute les `.day-card` repliées, `jourBascule` le monte à l'ouverture).
