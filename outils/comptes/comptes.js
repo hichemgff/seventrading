@@ -297,27 +297,51 @@ function cptTvHTML(E){
     +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-ls" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
       +'<em><b>'+R.longs+'</b>L</em><em><b>'+R.shorts+'</b>S</em></span></div>';
 }
-// La petite courbe : le P&L cumulé séance après séance, parti de zéro.
+// La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
+// (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
 function cptCourbeHTML(E,W,H){
-  W=W||288;H=H||52;
+  W=W||288;H=H||42;
   var S=[0], cum=0;
   E.jours.forEach(function(d){cum+=parseFloat(d.pl)||0;S.push(cum)});
   if(S.length<3)return '<div class="cpt-sk vide">'+(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance')+'</div>';
-  var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S);mx=Math.max(mx,0);mn=Math.min(mn,0);
-  var et=(mx-mn)||1, PT=5, PB=5;
-  var X=function(i){return 2+i/(S.length-1)*(W-4)}, Y=function(v){return PT+(H-PT-PB)*(mx-v)/et};
+  // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
+  var C=E.cyc, cb=null, lab='';
+  if(C){
+    var buf=E.apex?!E.bufOk:C.etape==='buffer';
+    cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer '+cptK(C.B):'Payout n°'+C.n;
+  }else if(E.cible>0){cb=E.cible;lab='Objectif '+cptK(E.cible)}
+  if(!(cb>0)){cb=null;lab=''}
+  var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S);mx=Math.max(mx,0,cb||0);mn=Math.min(mn,0);
+  if(mx===mn)mx=mn+1;
+  mx+=(mx-mn)*.12;
+  var PT=4, PB=4, et=mx-mn;
+  var X=function(i){return i/(S.length-1)*W}, Y=function(v){return PT+(H-PT-PB)*(mx-v)/et};
   var xy=S.map(function(v,i){return [X(i),Y(v)]});
-  var d=typeof chLisse==='function'?chLisse(xy):xy.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ');
-  var y0=Y(0), aire=d+' L'+X(S.length-1).toFixed(1)+','+y0.toFixed(1)+' L'+X(0).toFixed(1)+','+y0.toFixed(1)+' Z';
-  var id='cs'+Math.random().toString(36).slice(2,8), haut=mx>0, bas=mn<0, fin=S[S.length-1];
-  var pts=S.slice(1).map(function(v,i){return X(i+1).toFixed(1)+':'+Y(v).toFixed(1)+':'+Math.round(v)+':'+(i+1)}).join(';');
-  return '<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" data-w="'+W+'" data-h="'+H+'" data-pts="'+pts+'" aria-hidden="true">'
-    +'<defs><clipPath id="'+id+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+id+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(H-y0).toFixed(1)+'"/></clipPath></defs>'
-    +(haut?'<path class="ai g" d="'+aire+'" clip-path="url(#'+id+'h)"/>':'')+(bas?'<path class="ai p" d="'+aire+'" clip-path="url(#'+id+'b)"/>':'')
+  var d=xy.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
+  var y0=Y(0), aire=d+' L'+X(S.length-1).toFixed(1)+' '+y0.toFixed(1)+' L0 '+y0.toFixed(1)+' Z';
+  var id='cs'+Math.random().toString(36).slice(2,8), haut=mx>0&&S.some(function(v){return v>0}), bas=S.some(function(v){return v<0});
+  var n=S.length-1, gros=n<=24, dots='', data=[];
+  var dt=function(j){var k=String((E.jours[j-1]||{}).date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return '';
+    try{return new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}catch(_){return ''}};
+  for(var j=1;j<=n;j++){
+    var lx=X(j)/W*100, ly=Y(S[j])/H*100, der=j===n;
+    data.push(lx.toFixed(2)+'|'+ly.toFixed(2)+'|'+j+'|'+Math.round(S[j]-S[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
+    if(gros||der)dots+='<i class="cpt-cvp '+(S[j]<0?'p':'g')+(der?' fin'+(E.st==='active'?' vif':''):'')+'" style="left:'+lx.toFixed(2)+'%;top:'+ly.toFixed(2)+'%"></i>';
+  }
+  var yc=cb!=null?Y(cb):null;
+  var d1=dt(1), dn=dt(n);
+  return '<div class="cpt-cv" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'">'
+    +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+    +'<defs><clipPath id="'+id+'h"><rect x="-4" y="-4" width="'+(W+8)+'" height="'+(y0+4).toFixed(1)+'"/></clipPath>'
+    +'<clipPath id="'+id+'b"><rect x="-4" y="'+y0.toFixed(1)+'" width="'+(W+8)+'" height="'+(H-y0+4).toFixed(1)+'"/></clipPath></defs>'
     +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/>'
+    +(yc!=null?'<line class="cb" x1="0" x2="'+W+'" y1="'+yc.toFixed(1)+'" y2="'+yc.toFixed(1)+'"/>':'')
+    +(haut?'<path class="ai g" d="'+aire+'" clip-path="url(#'+id+'h)"/>':'')+(bas?'<path class="ai p" d="'+aire+'" clip-path="url(#'+id+'b)"/>':'')
     +(haut?'<path class="l g" d="'+d+'" pathLength="1" clip-path="url(#'+id+'h)"/>':'')+(bas?'<path class="l p" d="'+d+'" pathLength="1" clip-path="url(#'+id+'b)"/>':'')
-    +'<circle class="fin '+(fin>=0?'g':'p')+'" cx="'+X(S.length-1).toFixed(1)+'" cy="'+Y(fin).toFixed(1)+'" r="3"/></svg>';
+    +'</svg>'
+    +(yc!=null?'<span class="cpt-cv-lab'+(cb<=S[n]?' ok':'')+'" style="top:'+(yc/H*100).toFixed(2)+'%">'+cptE(lab)+'</span>':'')
+    +dots+'</div>'
+    +'<div class="cpt-ech"><span>'+cptE(d1||'Séance 1')+'</span><em>'+n+' séances</em><span>'+cptE(dn||'Séance '+n)+'</span></div>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
 function cptActionHTML(E,fiche){
@@ -375,25 +399,24 @@ function cptVoirFinance(name){
   openAccountPage(k);
 }
 
-/* ── La courbe d'une carte : un viseur et la bulle de la séance ── */
+/* ── La courbe d'une carte : un viseur et la bulle de la séance (comme la courbe des objectifs) ── */
 document.addEventListener('pointermove',function(e){
   var t=e.target&&e.target.closest?e.target.closest('.cpt-skw'):null;
   document.querySelectorAll('.cpt-skw.vise').forEach(function(w){if(w!==t)cptViseurOff(w)});
   if(!t)return;
-  var svg=t.querySelector('svg.cpt-sk[data-pts]');if(!svg)return;
-  var P=svg.dataset.pts.split(';').filter(Boolean).map(function(s){var q=s.split(':');return {x:+q[0],y:+q[1],v:+q[2],j:+q[3]}});
+  var cv=t.querySelector('.cpt-cv[data-pts]');if(!cv)return;
+  var P=cv.dataset.pts.split(';').filter(Boolean).map(function(z){var q=z.split('|');return {x:+q[0],y:+q[1],j:+q[2],v:+q[3],c:+q[4],d:q[5]||''}});
   if(!P.length)return;
-  var r=svg.getBoundingClientRect(), W=+svg.dataset.w||288, H=+svg.dataset.h||52, vx=(e.clientX-r.left)/r.width*W, b=P[0];
+  var r=cv.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*100, b=P[0], tgt=+cv.dataset.t||0;
   P.forEach(function(p){if(Math.abs(p.x-vx)<Math.abs(b.x-vx))b=p});
-  var x=t.querySelector('.cpt-sk-x'), bu=t.querySelector('.cpt-sk-b');
-  if(!x){x=document.createElement('i');x.className='cpt-sk-x';t.appendChild(x)}
-  if(!bu){bu=document.createElement('span');bu.className='cpt-sk-b';t.appendChild(bu)}
+  var x=cv.querySelector('.cpt-sk-x'), bu=cv.querySelector('.cpt-sk-b');
+  if(!x){x=document.createElement('i');x.className='cpt-sk-x';cv.appendChild(x)}
+  if(!bu){bu=document.createElement('span');bu.className='cpt-sk-b';cv.appendChild(bu)}
   t.classList.add('vise');
-  var tr=t.getBoundingClientRect(), px=r.left-tr.left+b.x/W*r.width, py=r.top-tr.top+b.y/H*r.height;
-  x.style.left=px.toFixed(1)+'px';x.style.setProperty('--py',py.toFixed(1)+'px');
-  bu.innerHTML='<b>Séance '+b.j+'</b><span class="'+(b.v>=0?'hausse':'baisse')+'">'+cptS(b.v)+'</span>';
-  var bw=bu.offsetWidth||90;
-  bu.style.left=Math.max(0,Math.min(tr.width-bw,px-bw/2)).toFixed(1)+'px';
+  x.style.left=b.x+'%';x.style.setProperty('--py',b.y+'%');x.classList.toggle('p',b.c<0);
+  bu.innerHTML='<small>Séance '+b.j+(b.d?' · '+cptE(b.d):'')+'</small><b class="'+(b.v>0?'hausse':b.v<0?'baisse':'nul')+'">'+cptS(b.v)+'</b>'
+    +'<em>cumul '+cptS(b.c)+(tgt>0?' · '+Math.round(b.c/tgt*100)+' %':'')+'</em>';
+  bu.style.left=b.x+'%';bu.style.top=b.y+'%';bu.classList.toggle('g',b.x>66);bu.classList.toggle('d',b.x<30);
 },{passive:true});
 function cptViseurOff(w){w.classList.remove('vise');var x=w.querySelector('.cpt-sk-x'),b=w.querySelector('.cpt-sk-b');if(x)x.remove();if(b)b.remove()}
 

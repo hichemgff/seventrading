@@ -1659,8 +1659,13 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
   « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
   (en « Aucun ») et **⋯** ; **cadran** à 48 crans (`cptCadranHTML`, anneau de l'objectif et point de tête, drawdown en
-  anneau intérieur, repère du buffer Apex), P&L qui compte et sa phrase ; solde et % ; **courbe** du P&L cumulé
-  (`cptCourbeHTML`, viseur et bulle « Séance N », clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
+  anneau intérieur, repère du buffer Apex), P&L qui compte **en blanc** (choix de l'utilisateur, quel que soit le ton) et sa
+  phrase ; solde et % ; **courbe** du P&L cumulé **au dessin de la courbe des objectifs** (choix de l'utilisateur ;
+  `cptCourbeHTML`, `.cpt-skw` de 68 px : cadre sombre, zéro et objectif en pointillés — l'objectif du challenge, ou l'étape du
+  cycle d'un financé en P&L cumulé, payouts retirés compris — avec son étiquette « Objectif $3K » / « Buffer $1.1K » /
+  « Payout n°N », ligne verte au-dessus de zéro et rouge en dessous, points `.cpt-cvp` jusqu'à 24 séances puis le dernier
+  seul, qui pulse si le compte est en cours ; dates de la première et de la dernière séance dessous ; viseur et bulle
+  « Séance N · date », le P&L de la séance, « cumul $X · N % » ; clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
   la ligne du cycle (mêmes mots que `cycleLigneCarte`), du drawdown ou de la dernière séance (`.cpt-ln`) ; le carnet
   en trois pastilles (`.cpt-tv`) ou le **code-barres des séances** (`.cpt-cb`) ; **l'action utile** (`.cpt-act` :
   Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
