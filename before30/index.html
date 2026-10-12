@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Before 30</title>
+<meta name="description" content="Before 30 — l'argent réel, pocket par pocket, jusqu'au 24 février."/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="theme-color" content="#050506"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="icone.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="icone-180.png"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Before 30"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Inter:wght@400..700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<script>window.B30_T0=performance.now();</script>
+<script type="module">
+  /* Le même projet Firebase que Minotor Trading : le même compte, le même document. */
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  const app = initializeApp({
+    apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
+    authDomain: "seven-tracking.firebaseapp.com",
+    projectId: "seven-tracking",
+    storageBucket: "seven-tracking.firebasestorage.app",
+    messagingSenderId: "506928569389",
+    appId: "1:506928569389:web:75cd0c293048978137aca4"
+  });
+  window.fb = { auth: getAuth(app), db: getFirestore(app),
+    fns: { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, doc, getDoc, setDoc, onSnapshot } };
+  window.dispatchEvent(new Event('fb-pret'));
+</script>
+</head>
+<body data-ecran="boot">
+
+<!-- Le décor : deux aurores d'azur qui dérivent, très lentement. -->
+<div class="fond" aria-hidden="true"><i class="au a1"></i><i class="au a2"></i><i class="grille"></i></div>
+
+<!-- Le logo : un cadran — l'arc dit le temps déjà passé sur la route vers 30 ans. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <circle class="lg-f" cx="24" cy="24" r="20"/>
+      <g class="lg-c">
+        <path d="M24 2.5v3M45.5 24h-3M24 45.5v-3M2.5 24h3M39.2 8.8l-2.1 2.1M39.2 39.2l-2.1-2.1M8.8 39.2l2.1-2.1M8.8 8.8l2.1 2.1"/>
+      </g>
+      <text x="24" y="29.6" text-anchor="middle" class="lg-n">30</text>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ═══ LE PRÉCHARGEUR ═══ -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-c">
+    <svg class="logo grand" viewBox="0 0 48 48"><use href="#logo"/><circle class="lg-t" cx="24" cy="24" r="20" pathLength="100" transform="rotate(-90 24 24)"/></svg>
+    <div class="marque grande"><b><i>B</i><i>E</i><i>F</i><i>O</i><i>R</i><i>E</i><i class="esp"> </i><i>3</i><i>0</i></b><span>L’argent réel</span></div>
+  </div>
+  <i class="boot-l"></i>
+</div>
+
+<!-- ═══ L'ACCÈS ═══ -->
+<main id="acces" class="ecran">
+  <section class="acc-g">
+    <div class="acc-marque"><svg class="logo" viewBox="0 0 48 48"><use href="#logo"/><circle class="lg-t" cx="24" cy="24" r="20" pathLength="100" transform="rotate(-90 24 24)" style="--p:62"/></svg>
+      <div class="marque"><b>BEFORE 30</b><span>L’argent réel</span></div></div>
+    <h1>L’argent réel, <em>pocket par pocket</em>, jusqu’au 24 février.</h1>
+    <p>Ton capital, ce qu’il représente en temps, et la route qu’il reste à faire. Les payouts se répartissent tout seuls ; les relevés s’importent ; rien n’est jamais compté deux fois.</p>
+    <div class="vitrine" aria-hidden="true">
+      <div class="v-anneaux"><i style="--c:#C9D3E3;--s:1"></i><i style="--c:#F26BC9;--s:.82"></i><i style="--c:#A98BFF;--s:.64"></i><i style="--c:#4D9DFF;--s:.46"></i><i style="--c:#D4AF37;--s:.28"></i></div>
+      <div class="v-txt"><span>Autonomie</span><b>7 mois 12 j</b><em>sans aucune rentrée</em></div>
+    </div>
+  </section>
+  <section class="acc-d">
+    <form id="acc-f" class="acc-carte" novalidate>
+      <h2>Connexion</h2>
+      <p class="acc-s">Les mêmes identifiants que sur Minotor Trading.</p>
+      <button type="button" class="btn g" id="acc-g"><svg viewBox="0 0 24 24" class="ic g" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5v2.8h3.7c2.1-2 3.2-4.9 3.2-8.2z"/><path fill="#34A853" d="M12 23c3 0 5.6-1 7.4-2.7l-3.7-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2v2.9C3.8 20.6 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2C1.3 8.5.9 10.2.9 12s.4 3.5 1.1 5l3.8-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.6 2.1 15 1 12 1 7.6 1 3.8 3.4 2 7l3.8 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continuer avec Google</button>
+      <div class="ou"><span>ou</span></div>
+      <label class="acc-ch"><span>E-mail</span><input id="acc-mail" type="email" autocomplete="username" inputmode="email" placeholder="toi@exemple.com"/></label>
+      <label class="acc-ch"><span>Mot de passe</span><span class="acc-mdp"><input id="acc-mdp" type="password" autocomplete="current-password" placeholder="••••••••"/>
+        <button type="button" class="btn-ic" id="acc-oeil" aria-label="Afficher le mot de passe" aria-pressed="false" data-tip="Afficher"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+      <p id="acc-msg" class="acc-msg" role="alert"></p>
+      <button type="submit" class="btn prim large" id="acc-ok"><span>Entrer</span></button>
+      <div class="acc-pied"><button type="button" class="lien" id="acc-oubli">Mot de passe oublié</button><a class="lien" href="?demo">Voir la démo</a></div>
+    </form>
+  </section>
+</main>
+
+<!-- ═══ UN ESPACE PRIVÉ ═══ -->
+<main id="prive" class="ecran">
+  <div class="acc-carte prive-c">
+    <svg class="logo grand" viewBox="0 0 48 48"><use href="#logo"/></svg>
+    <h2>Before 30 est un espace privé</h2>
+    <p class="acc-s">Il tient les finances personnelles de son propriétaire. Le compte <b id="prive-mail"></b> n’y a pas accès.</p>
+    <div class="prive-a"><button class="btn" id="prive-sortir">Changer de compte</button><a class="btn prim" href="?demo">Voir la démo</a></div>
+  </div>
+</main>
+
+<!-- ═══ L'APPLICATION ═══ -->
+<div id="app" class="ecran">
+  <header class="barre">
+    <a class="barre-m" href="#/accueil" aria-label="Before 30, accueil">
+      <svg class="logo" viewBox="0 0 48 48"><use href="#logo"/><circle class="lg-t" cx="24" cy="24" r="20" pathLength="100" transform="rotate(-90 24 24)"/></svg>
+      <span class="marque"><b>BEFORE 30</b><span>L’argent réel</span></span>
+    </a>
+    <div class="barre-c"><span class="bar-cd" id="bar-cd">—</span></div>
+    <div class="barre-d">
+      <span class="demo-b">Démo · données fictives</span>
+      <span class="bar-cap"><span>Capital</span><b id="bar-cap">—</b></span>
+      <span class="sync" id="sync" hidden data-tip=""><i></i><span></span></span>
+      <button class="btn prim bar-po" data-a="payout"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Payout</span></button>
+      <button class="moi" id="moi" data-a="compte" aria-label="Mon compte" aria-haspopup="menu">B</button>
+    </div>
+  </header>
+
+  <nav class="cote" aria-label="Before 30">
+    <i class="pil" aria-hidden="true"></i>
+    <button class="nv" data-nav data-a="vue" data-v="accueil"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+    <button class="nv" data-nav data-a="vue" data-v="pockets"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg><span>Pockets</span><em id="nv-pockets"></em></button>
+    <button class="nv" data-nav data-a="vue" data-v="cap"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Le cap</span><em id="nv-cap"></em></button>
+    <button class="nv" data-nav data-a="vue" data-v="objectifs"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Objectifs</span><em id="nv-objectifs"></em></button>
+    <button class="nv" data-nav data-a="vue" data-v="calendrier"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></button>
+    <a class="cote-mt" href="https://minotortrading.com" target="_blank" rel="noopener">
+      <span class="cote-mt-i"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4l2.5 6.5L12 13l4.5-2.5L19 4M8 13l4 7 4-7"/></svg></span>
+      <span><b>Minotor Trading</b><em>Le cockpit du trading</em></span><i>↗</i>
+    </a>
+  </nav>
+
+  <main class="page"><div id="vue" class="vue"></div>
+    <footer class="pied">Before 30 · l’argent réel, lu depuis tes mouvements — rien n’est jamais compté deux fois.</footer>
+  </main>
+</div>
+
+<script src="js/donnees.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/vues.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

@@ -71,9 +71,10 @@ html.v2 .hud-bar{height:var(--bar-h)!important;padding:0 16px 0 20px!important;
 html.v2 .hud-bar::after,html.v2 .hud-bar::before{display:none!important}
 html.v2 .hud-brand{gap:0!important;cursor:default;align-self:stretch;align-items:center}
 html.v2 .hud-seal{width:44px!important;height:44px!important;margin-right:12px!important;animation:hudFlotte 4.6s ease-in-out infinite!important;isolation:isolate}
-/* Le logo vit comme sur l'écran d'accès : halo d'or qui tourne, reflet qui passe, léger flottement. */
+/* Le logo vit comme sur l'écran d'accès : halo d'or qui tourne (très discret, choix de l'utilisateur : « trop dominant »),
+   reflet qui passe, léger flottement. */
 .hud-seal>.hud-halo,.hud-seal>.hud-reflet{display:none}
-html.v2 .hud-seal>.hud-halo{display:block;position:absolute;inset:6%;border-radius:50%;z-index:-1;opacity:.6;filter:blur(7px);pointer-events:none;
+html.v2 .hud-seal>.hud-halo{display:block;position:absolute;inset:16%;border-radius:50%;z-index:-1;opacity:.2;filter:blur(8px);pointer-events:none;
   background:conic-gradient(from 0deg,rgba(243,220,138,0),rgba(243,220,138,.85),rgba(212,175,55,.1) 35%,rgba(255,248,222,.75) 60%,rgba(176,120,26,.2) 80%,rgba(243,220,138,0));
   animation:auTourne 5.5s linear infinite}
 html.v2 .hud-seal>.hud-reflet{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
@@ -624,3 +625,11 @@ html.v2 .hud-status .hud-act::before{font-size:13px}
 html.v2 .hud-status .hud-act kbd{font-size:11px!important}
 /* Le mode boss : « BOSS » espacé (outils/design/v4.css). */
 html.v2 .acc-boss .ab-l{letter-spacing:.14em!important}
+/* L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : la marque espacée,
+   les grands titres resserrés. */
+html.v2 .ob-nom b{letter-spacing:.16em!important}
+html.v2 .ob-nom span{letter-spacing:.42em!important}
+html.v2 .ob-ap-bar-h>b{letter-spacing:.18em!important}
+html.v2 :is(.ob-h,.ob-arr-h,.ob-hero-h){letter-spacing:-.035em!important}
+html.v2 :is(.ob-tk,.ob-arr-c>b){letter-spacing:-.02em!important}
+html.v2 :is(.tu-h,.tu-fin-h){letter-spacing:-.025em!important}

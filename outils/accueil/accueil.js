@@ -8,7 +8,8 @@
         validation et la part des financés payés.
      3. Tes séances : les 30 dernières, tous comptes confondus.
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
-     5. Les objectifs de la semaine et du mois, seulement s'il y en a.
+     5. Tes objectifs de la semaine et du mois, seulement s'il y en a : un pupitre (une plaque
+        par période) et une carte-instrument par objectif (a2ObjectifsHTML, plus bas).
    */
 
 var A2_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -186,7 +187,7 @@ function a2TresorHTML(D){
   var ilya=Math.round((new Date(auj+'T12:00:00')-new Date(der.date+'T12:00:00'))/864e5);
   var roi=D.deps>0?tot/D.deps:0;
   // Quatre tuiles vivantes : une icône, une couleur, un petit graphique chacune (choix de l'utilisateur : « trop plat »).
-  var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.toISOString().slice(0,7);
+  var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.getFullYear()+'-'+String(dm.getMonth()+1).padStart(2,'0');
     mois12.push(pays.filter(function(p){return String(p.date).slice(0,7)===km}).reduce(function(x,p){return x+p.v},0))}
   var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
   // La bande d'instruments du coffre-fort (même dessin que le trésor du coffre : coffre.css, .vt-ks / .vt-k).

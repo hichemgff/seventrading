@@ -15,14 +15,15 @@ ICI = Path(__file__).resolve().parent
 P = ICI.parent.parent / 'index.html'
 h = P.read_text(encoding='utf-8')
 ADM = ICI.parent / 'admin'
-css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_text(encoding='utf-8') + (ICI / 'cpx.css').read_text(encoding='utf-8') + (ICI / 'cpx-guide.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.css').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.css').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.css').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.css').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.css').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.css').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.css').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.css').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.css').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'equation.css').read_text(encoding='utf-8') + (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-verre.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-rare.css').read_text(encoding='utf-8')
+css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_text(encoding='utf-8') + (ICI / 'cpx.css').read_text(encoding='utf-8') + (ICI / 'cpx-guide.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.css').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.css').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.css').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.css').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.css').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.css').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.css').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.css').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.css').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'equation.css').read_text(encoding='utf-8') + (ICI.parent / 'onboarding' / 'onboarding.css').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.css').read_text(encoding='utf-8') + (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-verre.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-rare.css').read_text(encoding='utf-8')
 js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js', 'cpf-pf.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.js').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.js').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.js').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.js').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.js').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'certificat.js').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.js').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.js').read_text(encoding='utf-8')
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-# Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres.
+# Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres,
+# puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour).
 TR = ICI.parent / 'trading'
-css = css + (TR / 'trading.css').read_text(encoding='utf-8')
-js = js + (TR / 'trading.js').read_text(encoding='utf-8')
+css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 # Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
@@ -60,6 +61,13 @@ js = js + (EM / 'empire.js').read_text(encoding='utf-8')
 CY = ICI.parent / 'cycles'
 css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (CY / 'cycles.js').read_text(encoding='utf-8')
+# L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : après tous les modules,
+# dont ils lisent les données (comparateur, Discipline, comptes linkés…).
+js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.js').read_text(encoding='utf-8')
+# Les vocaux des notes de session (outils/vocal/) : styles avant responsive.css, code en dernier.
+VX = ICI.parent / 'vocal'
+css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

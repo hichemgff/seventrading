@@ -65,7 +65,7 @@ ok(await p.evaluate(()=>['mvHTML','cstHTML','murHTML','autopsieOuvrir','statsMoi
 // 2. Un seul hôte, l'ordre des sections, le sommaire, l'accessibilité
 ok(await p.evaluate(()=>!!document.querySelector('#view-stats #st2[data-casse="non"]')),'hôte #st2[data-casse=non]');
 const secs=await p.evaluate(()=>[...document.querySelectorAll('#st2>section')].map(s=>s.id));
-const ordre=['st2-verdict','st2-coach','st2-courbe','st2-edge','st2-semaine','st2-horaires','st2-maniere','st2-profil','st2-trades','st2-comptes'];
+const ordre=['st2-verdict','st2-coach','st2-courbe','st2-edge','st2-semaine','st2-horaires','st2-maniere','st2-trades','st2-comptes'];
 ok(JSON.stringify(secs)===JSON.stringify(ordre),'sections dans l’ordre : '+secs.join(', '));
 ok(await p.evaluate(()=>document.querySelectorAll('#st2 .st2-nav button').length===document.querySelectorAll('#st2>section').length),'le sommaire a une pastille par section');
 ok(await p.evaluate(()=>[...document.querySelectorAll('#st2 section')].every(s=>{const t=document.getElementById(s.getAttribute('aria-labelledby'));return t&&t.tagName==='H2'})&&document.querySelectorAll('#view-stats h1').length===1),'chaque section a son h2 (aria-labelledby), un seul h1');
@@ -199,7 +199,7 @@ const s0=await p.evaluate(()=>{document.getElementById('st2-courbe').dataset.x='
 await p.click('#st2-semaine [aria-label="Semaine précédente"]');await p.waitForTimeout(250);
 const s1=await p.evaluate(()=>({h:document.querySelector('#st2-semaine .st2-pl-h').textContent,x:document.getElementById('st2-courbe').dataset.x,nav:document.querySelectorAll('#st2 .st2-nav button').length,
   f:document.activeElement&&document.activeElement.getAttribute('aria-label')}));
-ok(s1.h!==s0&&s1.x==='1'&&s1.nav===10,'semaine précédente : l’en-tête change, la courbe n’est pas redessinée');
+ok(s1.h!==s0&&s1.x==='1'&&s1.nav===9,'semaine précédente : l’en-tête change, la courbe n’est pas redessinée');
 ok(s1.f==='Semaine précédente','le focus reste sur la flèche');
 await p.click('#st2-semaine [aria-label="Semaine suivante"]');await p.waitForTimeout(250);
 ok(await p.evaluate(()=>rapSem===0&&document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled),'retour à la semaine en cours');
@@ -247,10 +247,7 @@ ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la 
 ok(S1&&S1.zero&&S1.arr&&S1.cale,'rapport de la semaine : même langage');
 const ma=await p.evaluate(()=>[...document.querySelectorAll('#st2-maniere .st2-mp h3')].map(h=>h.textContent));
 ok(['Long ou short','Par instrument','Combien de temps tu tiens','Le rang du trade dans la séance','Après une perte','Quand tu tiens tes règles'].every(t=>ma.includes(t)),'Ta manière : '+ma.join(' · '));
-const pr=await p.evaluate(()=>({pts:document.querySelectorAll('#st2-profil .st2-rd-s').length,rx:document.querySelectorAll('#st2-profil .st2-rx').length,note:(document.querySelector('#st2-profil .a2-taux')||{}).textContent,
-  sig:document.querySelectorAll('#st2-profil .st2-pt').length,hal:document.querySelectorAll('#st2-profil .st2-hal').length}));
-ok(pr.pts===6&&pr.rx===6&&/Note \d+\/100/.test(pr.note)&&pr.sig===4&&pr.hal===6,'profil : radar à 6 sommets, '+pr.note.trim()+', signature (4 pastilles, 6 haltères)');
-await cap('profil','#st2-profil');
+ok(await p.evaluate(()=>!document.getElementById('st2-profil')&&!/Ton profil|radar/i.test(document.getElementById('st2').textContent)),'plus de section « Ton profil » (choix de l’utilisateur)');
 ok(await p.evaluate(()=>document.querySelectorAll('#st2-trades .st2-k9>div').length===9&&!!document.querySelector('#st2-trades .st2-cas')),'synthèse : cascade et 9 tuiles');
 await cap('trades','#st2-trades');
 
@@ -530,7 +527,7 @@ await cap('vide_periode');
 await p.evaluate(()=>{ST2.per='30j';st2Garder()});
 const sauve=await p.evaluate(()=>JSON.stringify(getUserData()));
 await p.evaluate(()=>{const d=getUserData();Object.values(d.accounts).forEach(a=>['challenge','funded'].forEach(ph=>{if(a[ph]&&a[ph].tv)a[ph].tv.trades=[]}));window._st2T=null;renderStats()});await p.waitForTimeout(200);
-ok(await p.evaluate(()=>/Tes trades n’ont pas encore parlé/.test(document.querySelector('#st2-trades').textContent)&&!document.querySelector('#st2-maniere,#st2-profil')&&document.querySelectorAll('#st2-trades .st2-tv-c').length===4),'séances sans trades : « Tes trades n’ont pas encore parlé », ni manière ni profil');
+ok(await p.evaluate(()=>/Tes trades n’ont pas encore parlé/.test(document.querySelector('#st2-trades').textContent)&&!document.querySelector('#st2-maniere,#st2-profil')&&document.querySelectorAll('#st2-trades .st2-tv-c').length===3),'séances sans trades : « Tes trades n’ont pas encore parlé », ni manière ni profil');
 await cap('sans_trades','#st2-trades');
 await p.evaluate(()=>{userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,accounts:{},accounting:{months:[],expenses:[],payouts:[]}}));renderStats()});await p.waitForTimeout(200);
 ok(await p.evaluate(()=>!!document.querySelector('#st2-vierge')&&!document.querySelector('#st2 .st2-barre')&&document.querySelectorAll('#st2 section').length===1&&document.querySelectorAll('#st2-vierge button').length===2),'compte neuf : la page vierge seule');

@@ -3,16 +3,17 @@ import http from 'http'; import fs from 'fs'; import {execFileSync} from 'child_
 import {fileURLToPath} from 'url'; import path from 'path';
 export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
 const INDEX=path.resolve(S,'../../index.html');
+export const DECALAGE=(Number(process.env.JD_PORT)||0)+(Number(process.env.JD_PORT_DECALE)||0);
 fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
-export async function ouvrir(port,W,H,gl){
-  // Plusieurs séances de tests en même temps (des copies du dépôt) : JD_PORT_DECALE décale tous les ports.
-  port+=(+process.env.JD_PORT_DECALE||0);
+export async function ouvrir(port,W,H,gl,extra){
+  // JD_PORT (ou JD_PORT_DECALE) décale tous les ports : deux copies du dépôt peuvent lancer le même test en même temps.
+  port+=DECALAGE;
   // La page, et les fichiers servis à côté d'elle par Vercel (3d/ : les personnages du monde).
   const RACINE=path.dirname(INDEX), TYPES={'.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json'};
   const srv=http.createServer((q,r)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]);
     if(/^\/3d\/[\w\/.-]+$/.test(u)&&!u.includes('..')){const f=path.join(RACINE,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.setHeader('content-type',TYPES[path.extname(f)]||'application/octet-stream');return r.end(fs.readFileSync(f))}r.statusCode=404;return r.end()}
     r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
-  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
@@ -70,3 +71,23 @@ export async function empireGros(p){
   });
   await p.waitForTimeout(1500);
 }
+// Des objectifs pour la semaine et le mois en cours (le bloc « Tes objectifs » de l'accueil n'apparaît
+// qu'avec eux) : un payout et une dépense le lundi, et six objectifs de toutes les sortes — montant,
+// plafond, saisie libre, comptés sur une prop firm, mesurés à l'instant. Leurs états suivent le jour
+// où le test tourne (le moteur est celui de la page Objectifs).
+export const OBJECTIFS_JS=`(()=>{
+  const d=getUserData(), lun=mondayOf(parisNow()), mo=todayISO().slice(0,7), apex=firmGroupOf('Apex');
+  d.accounting.payouts=d.accounting.payouts.filter(x=>!/^obj-/.test(x.id)).concat([{id:'obj-p1',date:lun,propfirm:'Apex',account:'',amount:1200,comment:''}]);
+  d.accounting.expenses=d.accounting.expenses.filter(x=>!/^obj-/.test(x.id)).concat([{id:'obj-e1',date:lun,propfirm:'Apex',account:'',price:248,validated:false,paidOut:false,comment:''}]);
+  const g=(id,period,label,source,dir,target,o)=>Object.assign({id,period,periodKey:period==='week'?lun:mo,label,source,firm:'',size:0,dir,target,current:0,log:{}},o||{});
+  d.goals=[
+    g('w1','week','Payouts de la semaine','payout','up',1500),
+    g('w2','week','Budget de la semaine','expense','down',400),
+    g('w3','week','Pas d’écran après 22 h','manual','up',5,{log:{[lun]:1}}),
+    g('m1','month','Payouts du mois','payout','up',5000),
+    g('m2','month','Challenges Apex','passed','up',2,{firm:apex}),
+    g('m3','month','Financés ouverts','funded','up',10)];
+})()`;
+// Fait paraître tout de suite ce que l'accueil fait attendre le défilement (les morceaux du bloc).
+export const OBJECTIFS_VOIR_JS="if(window.A2O&&A2O.obs)A2O.obs.disconnect();document.querySelectorAll('#acc2 .a2o-att').forEach(e=>e.classList.remove('a2o-att'))";
+export async function objectifsDuJour(p){await p.evaluate(OBJECTIFS_JS)}

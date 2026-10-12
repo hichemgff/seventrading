@@ -104,7 +104,9 @@ await p.evaluate(id=>wowCineOuvrir('blk-'+id),id);await p.waitForTimeout(700);
 const pe=await p.evaluate(()=>{const c=document.querySelector('#wow-cine .sg-com .sg-c');return c?{w:c.clientWidth,cv:!!c.querySelector('canvas'),tk:document.getElementById('wow-cine-tk').textContent}:null});
 ok(pe&&pe.cv&&pe.w>300,'plein écran : graphique en bougies ('+(pe&&pe.w)+' px, net '+(pe&&pe.tk)+')');
 await p.screenshot({path:S+'shots/sccmp_plein_'+W+'.png'});
-await p.keyboard.press('Escape');await p.waitForTimeout(450);
+await p.keyboard.press('Escape');
+// La fermeture s'anime : on attend qu'elle soit finie (4 s au plus, une machine chargée la ralentit).
+await p.waitForFunction(id=>{const b=document.getElementById('blk-'+id);return !document.getElementById('wow-cine')&&!!(b&&b.closest('#soc-host'))},id,{timeout:4000}).catch(()=>{});
 ok(await p.evaluate(id=>!document.getElementById('wow-cine')&&!!document.getElementById('blk-'+id).closest('#soc-host'),id),'Échap ferme le plein écran, le bloc revient à sa place');
 
 // 5. Par compte : un graphique par compte, rejeu compris ; le choix se garde

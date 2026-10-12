@@ -48,7 +48,7 @@ console.log('heure :',await p.evaluate(()=>document.getElementById('t-h').value+
 // Au doigt
 const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 const q=await ctx.newPage(); await q.route(/(cdnjs|jsdelivr|unpkg|fonts\.)/,r=>r.abort());
-await q.goto('http://localhost:'+(8379+(+process.env.JD_PORT_DECALE||0))+'/'); await q.waitForTimeout(800); await empireGros(q);
+await q.goto('http://localhost:'+(8379+(Number(process.env.JD_PORT)||0)+(Number(process.env.JD_PORT_DECALE)||0))+'/'); await q.waitForTimeout(800); await empireGros(q);
 await q.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'t@e.fr'};switchView('compta-global')}); await q.waitForTimeout(800);
 const qd=q.locator('#view-compta-global input[type=date]').first(); await qd.scrollIntoViewIfNeeded();
 await qd.tap({force:true}); await q.waitForTimeout(300);

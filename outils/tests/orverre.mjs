@@ -1,7 +1,7 @@
 // Les boutons d'or en verre liquide : aucun bouton d'or plein ne reste, dans toutes les vues et
 // les fenêtres principales (Before 30 excepté : l'espace de Hichem).
 //   node orverre.mjs [largeur hauteur]   (« liste » en 3e argument : affiche tous les boutons dorés trouvés)
-import {ouvrir,empireGros,S} from './base.mjs';
+import {ouvrir,empireGros,OBJECTIFS_JS,OBJECTIFS_VOIR_JS,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 const W=+process.argv[2]||1440, H=+process.argv[3]||900, LISTE=process.argv[4]==='liste';
 const {p,errs,fin}=await ouvrir(8445,W,H,false);
@@ -20,10 +20,16 @@ const scan=()=>p.evaluate(()=>{
     if(e.closest('#view-before30,.b30,[id^="b30"]'))return;
     const l=cols(cs.backgroundColor).concat(cols(cs.backgroundImage));
     const dor=l.filter(c=>or(c.r,c.g,c.b,c.a));
+    const cls=(e.className&&e.className.baseVal==null?String(e.className):'').trim().split(/\s+/).slice(0,3).join('.');
     if(dor.length){
-      const cls=(e.className&&e.className.baseVal==null?String(e.className):'').trim().split(/\s+/).slice(0,3).join('.');
       out.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(cls?'.'+cls:'')+' « '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,30).replace(/\n/g,' ')+' »');
     }
+    // Un bouton dessiné par un pseudo-élément (le « Ouvrir → » de l'empire est un ::before)
+    ['::before','::after'].forEach(ps=>{
+      const s=getComputedStyle(e,ps); if(!/^["'].+["']$/.test(s.content)||s.display==='none')return;
+      if(cols(s.backgroundColor).concat(cols(s.backgroundImage)).some(c=>or(c.r,c.g,c.b,c.a)))
+        out.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(cls?'.'+cls:'')+ps+' « '+s.content.slice(1,-1).slice(0,30)+' »');
+    });
   });
   return [...new Set(out)];
 });
@@ -35,6 +41,9 @@ for(const [v,nom] of vues){
   await p.evaluate(v=>{try{switchView(v)}catch(e){}},v);await p.waitForTimeout(900);
   noter(nom,await scan());
 }
+// L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs »
+await p.evaluate(OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS);await p.waitForTimeout(900);
+noter('accueil objectifs',await scan());
 // Les fenêtres
 const fen=[['centre d’ajout (payouts)',()=>{switchView('compta-global');cpaOuvrir('rapide','g','pay')},()=>cpaFermer(true)],
   ['centre d’ajout (dépenses)',()=>{cpaOuvrir('rapide','g','dep')},()=>cpaFermer(true)],

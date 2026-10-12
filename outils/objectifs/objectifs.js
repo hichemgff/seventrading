@@ -299,16 +299,29 @@ function objAReprendre(per,k,L){
 }
 
 /* ── La page ── */
-// haut : venu d'une case de l'historique (en bas de page), on remonte au pupitre.
+// haut : true, venu d'une case de l'historique (en bas de page) : on remonte au pupitre ; ou l'id d'un objectif (venu
+// d'une carte de l'accueil) : sa carte vient au milieu de l'écran et s'allume (objViser).
 function objAller(per,k,haut){
-  OBJ.per=per;
+  OBJ.per=per;OBJ.vise=typeof haut==='string'?haut:null;
   if(per==='week')selWeek=(k===mondayOf(parisNow()))?null:k;else selMonth=(k===todayISO().slice(0,7))?null:k;
-  if(typeof currentView!=='undefined'&&currentView==='goals'){renderGoals();if(haut)objVersHaut()}else switchView('goals');
+  if(typeof currentView!=='undefined'&&currentView==='goals'){renderGoals();if(haut===true)objVersHaut()}else switchView('goals');
 }
 function objVersHaut(){
   var s=document.querySelector('#obj .obj-salle');if(!s)return;
   var t=s.getBoundingClientRect().top;
   if(t<70)window.scrollTo({top:Math.max(0,window.scrollY+t-118),behavior:objCalme()?'auto':'smooth'});
+}
+function objViser(h){
+  var id=OBJ.vise;OBJ.vise=null;if(!id)return;
+  var c=[].filter.call(h.querySelectorAll('.obj-carte[data-goal]'),function(e){return e.dataset.goal===id})[0];
+  if(!c)return;
+  var calme=document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  setTimeout(function(){
+    if(!c.isConnected)return;
+    c.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'});
+    c.classList.remove('vise');void c.offsetWidth;c.classList.add('vise');
+    clearTimeout(c._vise);c._vise=setTimeout(function(){c.classList.remove('vise')},3200);
+  },calme?0:140);
 }
 function objMode(per){OBJ.per=per;renderGoals()}
 function objDecaler(n){var per=objPer();objAller(per,objDecale(per,periodKey(per),n))}
@@ -350,6 +363,7 @@ function objRendre(){
   objLier(h);
   objAnimer(h,anim,dir);
   objRv(h);
+  if(OBJ.vise)objViser(h);
 }
 /* Le pupitre : la période, le titre, le cadran, le temps, les actions ; le code-barres ; les instruments. */
 function objSalleHTML(per,k,b,E,serie,H,reprise){

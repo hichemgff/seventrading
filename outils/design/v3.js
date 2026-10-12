@@ -127,7 +127,7 @@
   /* ── Le fil d'Ariane de la barre haute ── */
   var brand=document.querySelector('.hud-brand'),crumb=null;
   if(brand){crumb=document.createElement('div');crumb.className='v2-crumb';crumb.innerHTML='<i></i><b></b>';brand.parentNode.insertBefore(crumb,brand.nextSibling)}
-  var NOMS={account:'Fiche compte',lien:'Comptes linkés',riskday:'Journée',before30:'Before 30',admin:'Admin'};
+  var NOMS={account:'Fiche compte',lien:'Comptes linkés',riskday:'Journée',admin:'Admin'};
   function nomVue(){
     var a=side&&side.querySelector('.nav-item.active');
     if(a&&typeof currentView!=='undefined'&&currentView==='account')a=null;
@@ -228,6 +228,8 @@
   }
   enveloppe();
   window.jdV2Enveloppe=enveloppe;
+  // L'écriture elle-même a échoué (Firestore l'a refusée) : la pastille le dit.
+  document.addEventListener('jd-ecriture-echec',function(){etat('err')});
 
   /* ── Raccourcis clavier : G puis une lettre, ? pour l'aide ── */
   var ALLER=[
@@ -241,8 +243,8 @@
     ['s','Statistiques','stats',function(){switchView('stats')}],
     ['m','Cycles','firme',function(){switchView('sim')}],
     ['t','Mode Trading','ecran',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
-    ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
-    ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],
+    ['a','Comptabilité','compta',function(){switchView('compta-global')}],
+    ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['d','Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
@@ -269,7 +271,8 @@
     aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
     fermer:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
     livre:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
-    clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>'
+    clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>',
+    boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
   };
   function ica(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
   var boite=document.createElement('div');boite.className='v2-aide';boite.setAttribute('data-casse','non');
@@ -285,12 +288,15 @@
     +ligne('aide','Cette aide','<kbd>?</kbd>')
     +ligne('fermer','Fermer une fenêtre','<kbd>Échap</kbd>')
     +'</div></div>'
+    // La visite guidée de l'app (outils/tutoriel/), relancée d'ici.
+    +'<button type="button" class="v2-aide-visite"><i class="v2-aide-ic">'+ica('boussole')+'</i><span><b>Revoir la visite guidée</b><small>Le tour de Minotor en deux minutes, rubrique par rubrique.</small></span><em aria-hidden="true">→</em></button>'
     +'<div class="v2-aide-g"><h5>Aller à <em>appuie sur <kbd>G</kbd> puis la lettre</em></h5><div class="v2-aide-grille">'
     +ALLER.map(function(a){return '<button type="button" class="v2-aide-t" data-k="'+a[0]+'"><i class="v2-aide-ic">'+ica(a[2])+'</i><b>'+a[1]+'</b><kbd>'+a[0].toUpperCase()+'</kbd></button>'}).join('')
     +'</div></div><div class="v2-aide-f">Les raccourcis ne se déclenchent pas pendant la saisie dans un champ.</div></div>';
   document.body.appendChild(boite);
   boite.addEventListener('click',function(e){
     if(e.target===boite||e.target.closest('.v2-aide-h button')){aide(false);return}
+    if(e.target.closest('.v2-aide-visite')){aide(false);if(typeof tuOuvrir==='function')setTimeout(function(){tuOuvrir()},60);return}
     // Une destination se clique aussi.
     var t=e.target.closest('.v2-aide-t');if(!t)return;
     var a=ALLER.filter(function(x){return x[0]===t.dataset.k})[0];
@@ -302,7 +308,7 @@
   var arme=0;
   function desarme(){arme=0;puce.classList.remove('on')}
   function bloque(){
-    if(['login-overlay','boot-overlay','onb-overlay'].some(montre))return true;
+    if(['login-overlay','boot-overlay','ob','tu'].some(montre))return true;
     return !!document.querySelector('.modal-overlay.active,.settings-overlay.active,.jdk.on');
   }
   document.addEventListener('keydown',function(e){

@@ -59,7 +59,8 @@ ok(t.tot===t.pay,'total au centre du coffre '+t.tot);
 ok(t.ce===Math.min(40,t.n)&&t.rec===1,'vitrine : '+t.ce+' certificats, un « Record »');
 ok(t.pf===0&&t.lg===0&&t.sansLogo===0,'logos à leur taille partout, plus de barre des prop firms dans le trésor');
 // La bulle d'un certificat et d'un mois
-const ce=await p.$('.a2-ce.rec');await ce.scrollIntoViewIfNeeded();await p.waitForTimeout(200);const b=await ce.boundingBox();
+// (la vitrine s'aimante après le défilement : on attend qu'elle se pose, tout défilement efface la bulle)
+const ce=await p.$('.a2-ce.rec');await ce.scrollIntoViewIfNeeded();await p.waitForTimeout(700);const b=await ce.boundingBox();
 await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(250);
 const tip=await p.evaluate(()=>{const e=document.querySelector('.a2-tt.on');return e?e.textContent:''});
 ok(/\$/.test(tip)&&/le plus gros/.test(tip),'bulle du record : '+tip.slice(0,70));

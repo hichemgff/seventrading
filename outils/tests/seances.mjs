@@ -10,13 +10,34 @@ await p.evaluate(()=>{
   // Un compte ancien : trois séances et deux cases vides prévues d'avance.
   const vieux={propFirm:'Apex',size:50000,phase:'challenge',state:'active',displayName:'Apex ancien',createdAt:'2026-09-01',
     rules:[{label:'CLIP SIZE',value:'3',desc:'contrats max par trade',kind:'clip'},{label:'DRAWDOWN',value:'$2,000',desc:'perte totale tolérée',kind:'danger'}],
-    challenge:{target:3000,daysCount:5,days:[j('2026-09-02',500),j('2026-09-03',-90,'note'),j('2026-09-04',800),emptyDay(),emptyDay()]},funded:{target:250,days:[emptyDay(),emptyDay()]}};
+    challenge:{target:3000,daysCount:5,days:[j('2026-09-02',500),j('2026-09-03',-90,'note'),j('2026-09-04',800),emptyDay(),emptyDay(),
+      // Le samedi et le dimanche que le report de l'équation avait créés (« À saisir », seulement ◆)
+      Object.assign(emptyDay(),{date:'2026-10-10',risk:{amplitude:'Franche · 65 pts',avis:'Feu vert'}}),Object.assign(emptyDay(),{date:'2026-10-11',risk:{branche:'Attends T2'}})]},funded:{target:250,days:[emptyDay(),emptyDay()]}};
   userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts:{'ACC-01-C':vieux}}));
   document.getElementById('login-overlay').style.display='none';document.getElementById('boot-overlay').style.display='none';
   openPhase('challenge');
 });
 await p.waitForTimeout(500);
 ok(await p.evaluate(()=>getUserData().accounts['ACC-01-C'].challenge.days.length===3&&getUserData().accounts['ACC-01-C'].funded.days.length===0),'cases vides effacées, séances gardées');
+// Pas de séance le samedi ni le dimanche : le report de l'équation n'en crée plus, et une séance du week-end
+// qui porte vraiment quelque chose (P&L, trades, note) reste.
+const we=await p.evaluate(()=>{
+  const r=Object.assign(emptyDay(),{date:'2026-10-10',risk:{avis:'x'}});
+  const pd={days:[Object.assign({},r),Object.assign({},r,{date:'2026-10-11',pl:120}),Object.assign({},r,{date:'2026-10-11',notes:'revue'}),
+    Object.assign({},r,{date:'2026-10-12'}),Object.assign({},r,{ajoutee:true})],tv:{trades:[]}};
+  const garde=pd.days.map(d=>!jourEquationSeule(d,pd));
+  pd.tv.trades=[{date:'2026-10-10'}];
+  const avecTrades=!jourEquationSeule(pd.days[0],pd);
+  const acc={phase:'challenge',challenge:{days:[]}};
+  const sam=eqJourDuCompte(acc,'2026-10-10'), dim=eqJourDuCompte(acc,'2026-10-11'), lun=eqJourDuCompte(acc,'2026-10-12');
+  const acc2={phase:'challenge',challenge:{days:[Object.assign(emptyDay(),{date:'2026-10-10',pl:50})]}};
+  return {garde:garde.join(),avecTrades,sam:sam===null,dim:dim===null,lun:!!lun&&lun.date==='2026-10-12',n:acc.challenge.days.length,
+    deja:eqJourDuCompte(acc2,'2026-10-10')===acc2.challenge.days[0],
+    jours:['2026-10-09','2026-10-10','2026-10-11','2026-10-12'].map(jourWeekend).join()};
+});
+ok(we.jours==='false,true,true,false','samedi et dimanche reconnus à la date écrite : '+we.jours);
+ok(we.garde==='false,true,true,true,true'&&we.avecTrades,'séance du week-end effacée seulement si elle ne porte que l’équation : '+we.garde+' · avec trades gardée '+we.avecTrades);
+ok(we.sam&&we.dim&&we.lun&&we.n===1&&we.deja,'le report de l’équation ne crée plus de séance le samedi ni le dimanche (lundi oui, une séance du week-end déjà là la reçoit) : '+JSON.stringify(we));
 // Un compte neuf naît sans séance
 await p.evaluate(()=>addAccount());
 await p.click('#size-picker-choices .onb-choice[data-val="50000"]');

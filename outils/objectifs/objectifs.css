@@ -757,3 +757,12 @@ html.v2 .obj-ov .obj-li.mal .obj-li-b u{background:rgba(242,85,90,.16);box-shado
   .obj-ov .cpa-tabs button{padding:0 11px;gap:6px}
   .obj-ov .cpa-tabs button>svg{display:none}
 }
+
+/* Venue d'une carte de l'accueil (objAller avec un id) : la carte de l'objectif s'allume — un anneau au vert du certificat
+   qui respire deux fois puis s'efface (objViser). Sans mouvement : l'anneau, fixe, le temps de la repérer. */
+#obj .obj-carte::before{content:'';position:absolute;inset:-1px;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 2px rgba(47,203,110,.55),0 0 34px -4px rgba(47,203,110,.22)!important;transition:opacity .5s}
+#obj .obj-carte.vise::before{opacity:1;animation:obj-vise 1.5s ease-in-out 2}
+@keyframes obj-vise{0%,100%{box-shadow:0 0 0 2px rgba(47,203,110,.55),0 0 34px -4px rgba(47,203,110,.22)}50%{box-shadow:0 0 0 3px rgba(47,203,110,.55),0 0 46px 0 rgba(47,203,110,.22)}}
+html.v2-calme #obj .obj-carte.vise::before{animation:none!important}
+@media (prefers-reduced-motion:reduce){#obj .obj-carte.vise::before{animation:none!important}}

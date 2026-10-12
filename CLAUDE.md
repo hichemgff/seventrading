@@ -1,7 +1,7 @@
 # Minotor Trading — notes pour Claude
 
 Application web de suivi pour traders de **prop firms** (futures) : challenges,
-comptes financés, payouts, dépenses, risk management, budget « Before 30 »,
+comptes financés, payouts, dépenses, risk management,
 le Mode Trading (salle de séance), et une **Communauté** façon Strava × Instagram.
 Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app.
@@ -42,7 +42,7 @@ par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chance
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
 Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
-des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil.
+des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil.
 
 ### Préférences de contenu
 
@@ -52,14 +52,22 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
 - **Rien de natif du navigateur** dans les écrans : pas de `prompt`/`confirm`/`alert`
   (utiliser les fenêtres `modal-overlay` de l'app, cf. `cpfDialogue`), pas de `<select>`
   ni de case à cocher visibles (listes de choix et interrupteurs maison), pas de bulles
-  `title` (bulles `data-tip`). Les écrans d'admin reprennent les composants de « Mon
+  `title` (bulles `data-tip` ; filet de sécurité dans `v11.js` : tout `title`, même posé plus tard,
+  devient un `data-tip`). Les écrans d'admin reprennent les composants de « Mon
   profil » (`settings-section`, `pf-champ`, `settings-btn`).
+- **Libellés en français** (le jargon des traders reste : drawdown, payout, buffer, profit factor…) : plus de « Accounts
+  Tracking » (la page des comptes s'appelle « Mes comptes »), « EQUITY DETAILS », « Win Rate », « FUNDED PAYOUT » ; une
+  phase s'écrit Challenge / Financé / Live (`estLive`). La palette (⌘K) et l'aide (?) nomment les vues **comme le menu**
+  (« Comptabilité », « Mois par mois »).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
-- Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
+- Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
+  quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites
+  (`createdAt`, `passedAt`…) viennent de `todayISO()`, pas de `toISOString()`. Test : `fuseau.mjs`.
 - Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
   (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
-  passe tout seul en **profil privé** ; Before 30 et l'import Notion restent à lui seul — **ne pas
-  modifier Before 30** (son espace à lui ; l'utilisateur de ces sessions est son associé).
+  passe tout seul en **profil privé** ; l'import Notion reste à lui seul (l'utilisateur de ces sessions est son associé).
+  **Before 30 a quitté Minotor** (11 octobre 2026, demande de l'utilisateur, avec l'accord de Hichem) : c'est
+  maintenant un site à part, `before30/` (voir « Before 30, le site à part » plus bas).
 
 ## Architecture
 
@@ -70,6 +78,11 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+  L'écriture part 400 ms après l'appel : si Firestore la refuse, `saveUserData` émet `jd-ecriture-echec`
+  et l'île (`v5.js`) comme la pastille (`v3.js`) disent « Échec de l'enregistrement » (test `barre.mjs`). L'écriture
+  retenue part tout de suite (`saveVider`) quand la page passe en arrière-plan ou se ferme, et avant une déconnexion.
+  Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
+  compte d'un groupe linké) y vivent aussi.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel`, bouton `.phase-rit` à côté de la
@@ -78,7 +91,8 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » —, Mois par mois,
-  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; **Apprendre** (Dictionnaire, `data-view="dico"`) ; puis Communauté seule, et Before 30 / Admin comme avant. Icônes du
+  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; **Apprendre** (Dictionnaire, `data-view="dico"`) ; puis Communauté seule, et Admin comme avant (plus d'entrée
+  Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
   **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
@@ -182,7 +196,8 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   « Activation du compte financé » (`validerChallenge`, `o.activation`). Test : `activ.mjs`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
   `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
-  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
+  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon ; de même le financé né d'une
+  validation, si un autre financé porte déjà le nom du challenge).
 - **Pas de notion de jour** pour challenges et financés : un compte n'a que les
   séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
   case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
@@ -190,6 +205,30 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   une séance ajoutée à la main (« + Séance » : `ajoutee:true`), qui attend son CSV
   (bouton « CSV de la séance ») ou sa saisie. Test : `csvjour.mjs`.
   Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
+  **Pas de séance le samedi ni le dimanche** (demande de l'utilisateur) : le report de l'équation du risque
+  (`eqJourDuCompte`) ne crée plus de séance un jour de week-end (`jourWeekend`, date lue telle quelle), il ne
+  s'écrit que dans une séance déjà là ; au chargement, une séance du week-end qui ne porte que ce report
+  (« À saisir », seulement ◆ — `jourEquationSeule` : ni P&L, ni trades ce jour-là, ni note, ni capture, ni vocal,
+  ni payout) s'efface. Test : `seances.mjs`.
+- **Les vocaux des notes de session** (`outils/vocal/vocal.js` et `vocal.css`, préfixe `vx`, état `VX` ; demande de
+  l'utilisateur : « pouvoir faire des vocaux pour la description de notre session ») : sous le champ « Notes de
+  session » d'une séance (`vxHTML('f', index)` dans `renderDays`) et dans le journal d'un groupe linké
+  (`vxHTML('g', date)` dans `lkSeanceHTML`, pour tous ses comptes), « Enregistrer un vocal » (`vxDemarrer`) :
+  micro du navigateur (`getUserMedia` + `MediaRecorder`, opus 16 kb/s, **5 min au plus**), point rouge, minuteur,
+  niveau de la voix, et **ce qui est dit s'écrit en direct** (`SpeechRecognition`, `fr-FR` ; Chrome, Edge, Safari —
+  sinon le vocal est gardé tel quel et le bouton le dit). « Terminer » (`vxTerminer`) : le texte (majuscule, point)
+  s'ajoute aux notes (`vxNotes`, recopié dans les comptes linkés de même date), le son va dans la réserve IndexedDB
+  du coffre-fort (`vaultPut`, comme les captures : un document Firestore plafonne à 1 Mo) et sa fiche dans la séance :
+  `d.vocaux = [{id, ms, at ('AAAA-MM-JJ HH:MM' de Paris), type, size, pk (onde : 40 chiffres 0-9), tx (texte écrit),
+  sync}]` ; marque micro dans le résumé de la séance (`.dm.vxk`). « Annuler » ne garde rien ; un flux muet (micro pris
+  par la retranscription sur certains téléphones) ne garde que le texte ; la fiche fermée en route termine et garde le
+  vocal sur le bon compte. **Lecteur maison** (rien de natif) : lecture / pause, onde qu'on touche ou qu'on règle au
+  clavier pour avancer (`vxAller`, `vxTouche`), durée, vitesse ×1 / ×1,5 / ×2, suppression (`vxSupprimer`,
+  `jdConfirmer` : le son part, le texte des notes reste). **Copie dans Firestore** (`vocaux/{uid}_{id}`, son en base64,
+  ≤ 640 Ko) pour l'écouter sur un autre appareil (`vxRapatrier`) ; tant que la règle ci-dessous n'est pas publiée,
+  l'écriture est refusée sans bruit et le vocal reste écoutable sur l'appareil où il a été enregistré (ailleurs : bouton
+  éteint, « sur l'appareil où il a été enregistré »). Micro refusé ou absent : fenêtre `jdAlerte`. Test : `vocal.mjs`
+  (micro et retranscription simulés ; 1440, 390, 360).
 - **Comptes linkés** (`lk*`) : `data.liens = [{id, nom, comptes:[…]}]`, des
   comptes d'une même phase tradés ensemble. Chaque compte garde ses journées et
   son carnet ; un CSV importé **depuis la page du groupe** `view-lien` (`tvImp.lien`)
@@ -235,6 +274,47 @@ match /prive/{uid} {
     || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.autorises);
 }
 ```
+
+### Règle Firestore attendue pour les vocaux (à publier)
+
+```
+match /vocaux/{id} {
+  allow read, delete: if connecte() && resource.data.uid == request.auth.uid;
+  allow create, update: if connecte() && request.resource.data.uid == request.auth.uid;
+}
+```
+
+## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
+
+- **Retiré de Minotor** (choix de l'utilisateur, accord de Hichem) : plus d'entrée de menu, de vue, de fenêtres ni de
+  code `before30*` dans `index.html`. Restent : `B30_TAUX_DEFAUT` / `B30_TAUX_MAJ`, `eurC`, `b30CsvParse` (lecture des
+  relevés Tradovate) et la mention « Before 30 » des stats de l'admin (lecture seule).
+- **Le site** : `before30/index.html` (coquille, Firebase 10.12 en module, même projet `seven-tracking`), `style.css`
+  (la matière de Minotor à l'azur : verre liquide, pupitres « salle de contrôle », sol en perspective, mot géant en
+  contour ; l'or reste à la pocket Minotor Trading), `js/donnees.js` (données, calculs, import CSV / PDF, démo),
+  `js/ui.js` (composants maison : listes, calendrier, fenêtres, bulles `data-tip`, courbes, anneaux — rien de natif),
+  `js/vues.js` (Accueil, Pockets en bocaux de verre, Le cap, Objectifs, Calendrier, détail d'une pocket et d'une
+  journée), `js/app.js` (connexion, enregistrement, gestes). Pas de build : servi tel quel. Accès réservé à
+  `hichemgff@gmail.com` (`B30_EMAILS`, écran « espace privé » pour les autres) ; **démo** à données fictives : `?demo`.
+- **Données inchangées** : le champ `before30` de `users/{uid}` (`date`, `taux`, `tauxMaj`, `pockets`, `moves`,
+  `goals`), relu tel quel. Le site **n'écrit que ce champ** : `setDoc(ref,{before30},{mergeFields:['before30']})`,
+  et suit les écritures d'un autre appareil (`onSnapshot`). Il lit `accounting` pour « Ce que le trading finance ».
+- **Minotor ne l'écrase jamais** : pour le document de Hichem (`B30_DOCS`), `saveUserData` passe par `jdEcrireUser` —
+  chaque champ de premier niveau remplacé tel quel (`mergeFields` en `FieldPath`), `before30` exclu, un champ retiré
+  effacé par `deleteField` (clés suivies dans `window._jdCles`) ; les autres membres s'écrivent comme avant. L'admin qui
+  retire un compte n'écrit que `accounts`. **Le taux de change de Minotor** vit dans `data.taux` (`jdTaux`, repris une
+  fois de `before30.taux`) : repères de l'accueil, bilan, convertisseur.
+- **Adresse : https://before30-seven.vercel.app** (projet Vercel `before30`, `prj_d7BpofIgZyeyd3FYMPtV6hvwz7rb`, dossier
+  racine `before30/`, déployé depuis `main` comme Minotor ; `before30.vercel.app` était déjà pris). Le `.vercelignore`
+  de la racine s'applique AUSSI à ce projet : ne jamais y mettre `before30`. Côté Minotor, `vercel.json` redirige
+  `/before30…` vers le nouveau site. **`before30/vercel.json`** (`git.deploymentEnabled` : `"claude/**": false`) : le projet Before 30 ne
+  construit plus les branches de travail de Claude (elles le faisaient échouer tant qu'elles n'avaient pas le dossier :
+  « Root Directory "before30" does not exist ») ; `main` et les autres branches se construisent comme avant. Google : ajouter `before30-seven.vercel.app` dans Firebase → Authentication →
+  Settings → Authorized domains (sinon le site le dit et propose l'e-mail).
+- Tests : `node before30.mjs 1440 900` (et 390 844 : écrans de la démo, payout, pocket, import CSV et doublons,
+  journée, objectifs, Firebase simulé — seul `before30` est écrit) et `node b30minotor.mjs` (plus de vue, taux,
+  écriture protégée). Vérifier le déploiement comme Minotor : SHA-256 de la page de production contre
+  `sha256sum before30/index.html`.
 
 ## La couche de design v2 (« nouveau design »)
 
@@ -571,7 +651,7 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.onb2-brand`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclare `v2.css` passe (couche `v2fort`) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css`. Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclare `v2.css` passe (couche `v2fort`) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css`. Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
@@ -610,6 +690,68 @@ champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à
 `getRedirectResult` pour les erreurs) ; un profil vide prend le prénom et le nom du
 compte Google (`enterApp`). À activer dans la console Firebase (Authentication →
 Sign-in method → Google) avec les domaines autorisés.
+
+### L'onboarding et la visite guidée (`outils/onboarding/`, `outils/tutoriel/`)
+
+**L'onboarding** (`onboarding.js` et `onboarding.css`, préfixe `ob`, état `OB`) remplace l'ancien `#onb-overlay` :
+`enterApp` → `startOnboarding()` → `obOuvrir()` pour un compte neuf (`data.onboarded` faux) ; un compte installé ne le
+revoit jamais (`obOuvrir({force:true})` seulement pour un essai). Plein écran `#ob` (z-index 2300, `data-casse="non"`,
+dialogue modal, l'app derrière `inert`, page figée `html.ob-actif`) ; sous le préchargeur il attend que celui-ci ait cédé
+la place (`.attend`). Verre gris du site, marque comme partout (taureau, MINOTOR blanc, TRADING en or), or rare : seul
+« Continuer » est en verre doré ; un choix s'éclaire en verre clair avec une coche verte, un interrupteur actif est vert plein.
+**Le parcours** — une idée par écran, quatre chapitres en haut (barre de progression par chapitre, « Étape N sur M ») :
+**Bienvenue** (le logo en verre, « Ton cockpit de trader de prop firms. », trois idées illustrées par les scènes de la visite,
+« Commencer ») → **Toi** : *Comment on t'appelle ?* (pseudo vérifié comme dans Mon profil — 3 à 20 caractères sans accent —,
+photo recadrée 256 / 96 px, prénom), *Comment tu trades ?* (expérience en quatre cartes à barres, style Scalping / Day trading /
+Swing), *Ce que tu trades* (NQ, ES, YM, RTY, CL, GC avec leur micro, plateformes du comparateur avec logos, fuseau du relevé
+Tradovate) → **Tes comptes** : *Où en es-tu ?* (seule étape exigée : « Je débute », « Je viens d'acheter », « J'ai déjà des
+comptes » ; « Je débute » saute les deux suivantes), *Chez qui tu trades ?* (logos du comparateur, « dès $X », « Une autre »),
+*Tes comptes* (une carte par firme choisie — elles suivent l'étape d'avant, `obSemer` : une firme cochée en revenant reçoit sa
+carte, une firme décochée emporte sa carte encore vide, un compte rempli ou une carte retirée à la main ne bougent plus —, une
+seule ouverte à la fois : phase Challenge / Financé / Live, formule et taille du
+comparateur — `wcfReglages` remplit objectif, drawdown et son type, perte max, contrats, buffer, prix avec code —, « Ajuster »,
+nombre de comptes identiques et « Les lier ensemble », achat en comptabilité ; en cours : date d'ouverture et « Déjà réalisé » ;
+« Autre » = saisie à la main) → **Tes règles** (routine, session ou horaires à soi, clip size − / +, mental : les textes de
+`DSC_BIBLIO`) → **Communauté** (public / privé, classement, « Comparer les séances », story) → **Récapitulatif** (« Modifier » /
+« Compléter » par section, « Créer mon espace ») → **l'arrivée** (« Bienvenue à bord, pseudo. », comptes créés, règles,
+achats, profil ; « Lancer la visite guidée » ou « Explorer par moi-même »). Sur grand écran, **l'aperçu** « Ton espace se
+construit » suit chaque choix (`obApercu`). Tout se passe (« Plus tard » : l'étape n'est pas appliquée) sauf la situation ;
+« Passer la configuration » (confirmation `jdConfirmer`) crée tout de suite ce qui est saisi. Clavier : Entrée continue (sur une
+carte : la choisit, puis continue ; Espace bascule), Échap revient, ← → entre les étapes hors d'un champ, flèches dans un groupe
+de choix ; ⌘K et les raccourcis attendent. Un redessin qui suit un clic attend sa fin (`obApresClic`). Un message d'erreur
+(`.ob-msg`, « Compte n°2 : choisis sa formule. ») s'efface dès que ce qu'il nommait est réglé.
+**Le brouillon** (`OB.s`, version `OB_V`) est gardé à chaque geste dans `localStorage` `jd-ob:<uid>` et dans
+`users/{uid}.obBrouillon` (écriture muette) : on reprend à la même étape, choix intacts (« On reprend là où tu t'étais arrêté »,
+« Recommencer »). **Les données écrites** (`obEcrire`, en partant des données déjà là — l'ancien `finishOnboarding` repartait
+de zéro —, sur une copie posée d'un coup à la fin : une erreur en route ne laisse rien à moitié écrit) : `profil.prenom` / `photo` / `mini`,
+`social.pseudo`, `social.tags` (style et contrats, s'ils sont vides), `social.prive` / `visible` / `cmp` / `story` ;
+`setup = {instrument, clipSize, experience, styles, instruments, plateformes, firmes}`, `tvFuseau` ; les comptes (`ACC-NN-C` /
+`-F`, forme de `createAccountFromWizard` : `cpf`, `rules`, `drawdown`, `ddType`, `dailyLoss`, `clipSize`, `buffer`, `live`, noms
+par `assurerNoms`, « Déjà réalisé » = première séance « Reporté à la création du compte »), leurs achats dans
+`accounting.expenses` (reliés par `lot`), les comptes identiques liés dans `data.liens` ; les règles dans `risk.regles` (comme
+la Discipline les écrit : `{id, label, desc, accounts:[], jours:[]}`) et l'ancienne liste `data.rules` gardée d'accord ;
+`hasChallenge`, `hasFunded`, `onboarded=true`, `onboardedAt` ; le brouillon effacé ; `socPublier()`. Règles passées : la
+Discipline garde ses règles de départ. Test : `onboarding.mjs`.
+
+**La visite guidée** (`tutoriel.js` et `tutoriel.css`, préfixe `tu`, état `TU`) : `tuOuvrir()` — après l'onboarding
+(« Lancer la visite guidée »), puis depuis **Mon profil → Préférences** (« Revoir la visite » / « Reprendre la visite »,
+`profilVisiteHTML`), **la palette ⌘K** (« Visite guidée ») et **l'aide ?** (« Revoir la visite guidée », `v3.js`). Un projecteur :
+`.tu-trou` (son ombre fait le voile, la découpe arrondie glisse d'une cible à l'autre, une grande cible n'en montre que le haut),
+`.tu-lien` éclaire l'entrée du menu de la page montrée ; une bulle de verre (`.tu-bulle`, dialogue modal, focus gardé dedans,
+l'app `inert`) avec une petite scène animée par étape (`tuIllu`, aussi utilisées par la bienvenue de l'onboarding), titre, texte,
+progression, Précédent / Suivant, « Passer la visite ». Vingt et une étapes (`tuEtapes`) : bienvenue, le menu, Tableau de bord, Mes
+comptes (puis une carte de compte, ou « Ajouter compte »), Ma journée (puis la Discipline), Ma progression (puis le calendrier),
+Mon argent (puis la comptabilité), Prop firms (puis le comparateur), Communauté (l'entrée du menu, puis **le pupitre en direct** `#cm-seuil` de la vue ouverte : instruments sans montant et les quatre rubriques), la recherche ⌘K,
+les notifications, le menu du compte, la bande défilante (ou ce qu'elle montrera), les raccourcis, la fin (« Ajouter mon premier
+compte », « Poser l'équation du risque », « Ouvrir le comparateur », « Régler ma Discipline »). Elle ouvre la vue à montrer et
+ramène à celle de départ (le menu replié le redevient). La vue montrée est posée tout de suite sous le voile (`tuPoser` termine
+ses animations d'arrivée : sinon la cible, encore en train de glisser, serait cadrée trop haut, sous la bande défilante) ; une
+cible redessinée (un enregistrement) est reprise par le suivi ; sur un écran peu haut, la bulle d'une grande cible laisse son
+illustration (`.compacte`) avant que le projecteur ne coupe la cible. Sur téléphone (< 760 px) le menu latéral s'ouvre pour les
+étapes du menu et la bulle se pose en bas (sans son illustration si elle couperait la cible). Clavier : ← → (Entrée), Échap ; les raccourcis de l'app attendent. **`data.tutoriel`** =
+`{v, etat ('en-cours' | 'interrompu' | 'plus-tard' | 'termine'), etape, vues, debut, maj, fin, n, rappel}` (écritures muettes) :
+une visite interrompue reprend à son étape (« Reprendre · chapitre N/21 » ou « Recommencer ») ; une visite en pause ou remise à
+plus tard se rappelle une fois, discrètement (`tuRappel`, appelé par `enterApp`). Test : `tutoriel.mjs`.
 
 ### La comptabilité (`outils/compta/compta.js` et `compta.css`)
 
@@ -739,8 +881,8 @@ dernières tous comptes confondus, **en cinq cartes vivantes** `.a2-st` : Gagnan
 courbe, Série en cours en pastilles, Meilleure, Pire ; barres vert / rouge qui poussent dans une carte de verre et les
 5 dernières en petites cartes à liseré vert / rouge, en cascade) ; **le mois en grand** (`#kal-home`, toute la largeur :
 `kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
-sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (cette
-semaine / ce mois, `hobjBloc`). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
+sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (semaine et mois **en cours**, `objCleAuj` ; les cartes-instruments de la page
+Objectifs, voir plus bas). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
 lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
 jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
 **Tes comptes en cours, tes séances, tes objectifs refaits en pupitres** (choix de l'utilisateur : « refaire » comme les
@@ -807,7 +949,7 @@ jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle`
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
-### Le Mode Trading (`outils/trading/trading.js` et `trading.css`)
+### Le Mode Trading (`outils/trading/trading.js` et `trading.css`, son assistant `assistant.js` et `assistant.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
 bouton **« Mode Trading »** du bandeau « Bonjour » (`#mt-lance` : petite plaque aux coins de 16 px et au liseré de la grande carte, voile de verre teinté d'or, fil d'or au pied, reflet au survol ; pour tous, sans sous-titre — choix de
@@ -859,19 +1001,93 @@ heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changem
 instruments à filets : drawdown restant `ddEtat`, perte max du jour, taille max, news ; règle de scalping) ; **ta
 discipline** (`mtDscEtat`, partagé avec le briefing : les règles du jour de la Discipline, `riskItems`, cochées ici →
 `mtCocher` → bilan du soir ; frise des sessions en gris et des horaires du trader dans la couleur du bloc, avec
-« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil,
-trait rouge = important, trait blanc et « Donnée US » = chiffre américain, nouveau titre qui s'allume) ; **les niveaux
-du jour** NQ / ES (veille, nuit, ouverture, 30 premières minutes, en échelle autour du prix, retard affiché) ; **le
+« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
+**important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
+lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
+`.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
+s'allume) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
+premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
 `NASDAQ100`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
 **Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
-officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget), `api/agenda.js`
+officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
+donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
+`Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le
+dit pas), `api/agenda.js`
 (calendrier de la semaine de Forex Factory, CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 / 14 h de New York),
 `api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
+**L'assistant** (`outils/trading/assistant.js` et `assistant.css`, injectés juste après `trading.*` ; état `MTA` ; chaque
+seconde `mtSeconde` → `mtVeiller`) — demande de l'utilisateur : « l'assistant personnel numéro 1 des traders », un effet
+wow, **tout visuel** (ni son ni vibration) :
+- **Le compte à rebours plein écran** (`#mt-cine`, `mtCine*`) : avant une annonce à fort impact (`mtProchaine`, les annonces
+  de la même minute ensemble ; seulement une fois l'agenda arrivé, pas sur le secours d'avant), au délai réglé (30 s par
+  défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
+  géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
+  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, prévu / précédent, la règle news des
+  firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
+  **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /
+  prudence) ; à zéro « C'est tombé » (éclair blanc), le fil relu toutes les 5 s (`mtCinePoll`) jusqu'au chiffre
+  (`mtResultat`), montré en grand une douzaine de secondes (au-dessus des attentes en ambre, en dessous en bleu clair,
+  conforme en blanc ; les autres chiffres du groupe en cartes ; « La salle revient dans 12 s »), puis la salle revient ;
+  sans chiffre au bout de 90 s, elle revient aussi. **Échap, un clic ou « Fermer »** : il ne revient plus pour cette
+  annonce (`MTA.faits`). Il suit les cadres ambre / rouge (`mt-alerte-5` / `mt-alerte-1`, le cadre reste par-dessus), le
+  titre de l'onglet (« ⏱ 00:27 · CPI », puis « C'est tombé · CPI »), rend la salle `inert`, passe par-dessus la pause et
+  par-dessus l'équation ouverte depuis la salle (`html.mt-cine-on`, l'Échap de l'équation lui cède la touche) ; un bloc
+  tenu à la main le fait attendre.
+- **Les titres importants en grand** (`#mt-flash`, `mtFlash*`) : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
+  ou qui contient les mots du trader (« Tes mots », dans l'orange du fil ; jamais une donnée US, le chrono s'en charge)
+  s'affiche en grand quelques secondes (8 s par défaut ; 5, 12, 20 s) ; un clic le ferme et il **rejoint le fil** (la plaque
+  vole jusqu'à sa ligne, qui s'allume : `li.flashe`, `MT.fil.flashes`, `data-id`) ; file d'attente (« +N à suivre »,
+  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause ou l'équation. **Aucun titre déjà
+  là à l'ouverture** : le premier relevé après `mtOuvrir` sert d'amorce (`MT.fil.amorce`) et un titre de plus de 10 min
+  ne s'affiche jamais.
+- **Les bulles** (`#mt-bulles`, `mtAlerter` → `mtBulle*` ; une alerte ne passe qu'une fois, `MTA.vus` ; trois à la fois, deux
+  sous 860 px, une sous 520 ; couleur du bloc d'où elles viennent, état ambre / rouge, compte à rebours vivant, un clic mène
+  au bloc) : l'annonce forte à 5 min (« CPI et 2 autres à 14:30 », comptes à mettre à plat, ta stratégie), le début de la
+  zone news d'une firme (« À plat maintenant », rouge), **l'heure de flat** de chaque firme à 15, 5 (ambre) et 1 min (rouge,
+  « Mets-toi à plat », jusqu'au flat) — `mtFlatVeille`, seule l'étape en cours passe —, **les jalons** (`mtJalons`, heure de
+  New York : Wall Street ouvre à … (5 min avant), ouvre, range d'ouverture posé, dernière heure, ferme à …, a fermé, pause
+  des futures ou week-end, reprise ; les annonces à impact moyen 2 min avant) et **les cassures de niveaux** (`mtNivCroise`,
+  à chaque relevé des cours : PDH / PDL / PDC / ouverture ; ONH / ONL seulement pendant la séance US ; IBH / IBL une fois
+  complets ; « cours différé d'environ 10 min »). Pendant le compte à rebours ou l'équation elles attendent ; pendant la
+  pause, seules les critiques (flat, zone news, annonce) passent.
+- **Le journal du jour** : la pastille « N alertes » de l'en-tête du briefing (`mtJournalPil`) déplie la liste
+  (`mtJournalHTML`, de la plus récente ; un clic = le bloc ; Échap la replie).
+- **La pause anti-revanche** (bouton « Pause » de la barre, `mtPause*`, `#mt-pause`) : compte à rebours (5 min par défaut ;
+  2, 3, 10), respiration guidée (inspire 5 s, expire 5 s ; cercle lavande, la couleur de la Discipline), les règles
+  « revenge / overtrading » du jour et le plan ; « + 1 min » ; la finir plus tôt → `jdConfirmer` (« Continuer ma pause ») ;
+  à la fin « Pause terminée. » et « Reprendre » (verre doré). Ce qui a attendu passe ensuite.
+- **La salle selon le moment** (`mtMoment`, heure de New York : session asiatique, européenne, pré-ouverture, ouverture,
+  cœur de séance, dernière heure, après la clôture, pause des futures, marché fermé, jour férié) : `#mt[data-moment]` règle
+  la lueur du haut (`--mt-amb`, `@property`, transition de 3 s), les blocs mis en avant (`.avant` : halo à leur couleur,
+  `mtMiseEnAvant`), la pastille et la phrase du briefing ; un trait de lumière traverse la salle quand le moment change
+  (`mtBalai`).
+- **Le plan du jour** (`mtPlan`, `data.rituals[aujourd'hui]`) : dans le briefing (`mtPlanHTML`) le feu et la taille
+  (`EQ_FEUX`), le score affiché sur 20 (`eqScoreFiche` → `aff`), l'heure où l'équation a été posée, clip, **branche à
+  attendre** (un conseil, comme l'équation v3 : « attends T2 → T3 », `T4+` au-delà ; `mtPlanBranche` / `mtPlanBrN`),
+  amplitude et heure de tes comptes ; sur chaque compte de « Tes comptes » une ligne « Ton plan » (`mtPlanCompteHTML` :
+  « 2 contrats max · attends T2 · amplitude ≥ 65 pts · Prime time · 15:30 → 17:30 » ; une fiche v2 garde la branche
+  choisie, « branche T2 (conseil : attends T3) » ; journée au stop : « aucune entrée aujourd'hui ») ; sinon « Poser mon
+  équation » (ou « La terminer », verre doré),
+  qui ouvre l'équation **par-dessus la salle** (`mtEquation`, `html.mt-actif #eq{z-index:2250}`), relue à sa fermeture
+  (`mtEqVeille`). Rien le week-end.
+- **Personnaliser → Ton assistant** (`mtAsEditHTML`, `pref.as` = `{cine, delai, flash, duree, flat, jalons, niv, pause}`,
+  `mtAsPropre`) : interrupteurs et pastilles, et **Essayer** (`mtEssaiCine` : un compte à rebours de 10 s puis un faux chiffre ;
+  `mtEssaiFlash`), marqués « Essai ».
+- Le focus clavier de la salle est blanc (ou à la couleur du bloc), plus l'or de l'app ; une plaque qui s'ouvre prend le
+  focus sans anneau. Lecteurs d'écran : `#mt-vif` (assertif) et `#mt-vif-p`. Mouvement réduit : toutes les informations,
+  sans animation. Dans les tests, l'horloge de Playwright (`p.clock.pauseAt` / `runFor`) mène aussi les animations CSS.
+- **À valider avec l'utilisateur** (valeurs de départ) : 30 s avant l'annonce, chiffre montré 12 s, salle rendue au bout de
+  90 s sans chiffre, titres 8 s, pause 5 min, respiration 5 s / 5 s ; fermer le compte à rebours l'annule pour toute
+  l'annonce ; titres en grand = « importants » du fil et « Tes mots » (ni données US, ni titres de plus de 10 min) ;
+  cassures de niveaux sur des cours différés (~10 min, désactivables) ; ambiances et blocs mis en avant par moment
+  (`MT_MOMENTS`) ; le fil FinancialJuice relu toutes les 5 s pendant l'attente d'un chiffre (vérifier leurs conditions).
+- Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
+  dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
 
 ### La page de l'Empire (`outils/empire/empire.js` et `empire.css`)
 
@@ -1160,83 +1376,195 @@ match /defis/{uid} {
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
-À valider avec l'utilisateur : tous les seuils sont des valeurs de départ, réglables dans « Ta stratégie ». Deux choix à
-confirmer : une branche sans choix prend le conseil (un challenge sain, autorisé jusqu'à T4, part donc au rouge sur ce
-paramètre, comme le veut la spec) ; le feu retenu n'est jamais plus clément que celui des huit paramètres qui ne dépendent pas de lui.
+À valider avec l'utilisateur : tous les seuils sont des valeurs de départ ; les admins les règlent dans « Réglages experts ».
+Choix à confirmer : le feu retenu n'est jamais plus clément que celui des huit paramètres notés sans le clip ; les bases
+d'amplitude par marché (l'ES à 10 pts d'après le range quotidien, pas 15 au rapport des prix) ; **le plancher du seuil
+d'amplitude : jamais sous 80 % de la base** (plafond 200 %) ; le facteur de la semaine (moyenne géométrique ATR / indice,
+borné 0,85 – 1,3 ; « calme » sous 0,95, « agitée » au-delà de 1,1) ; « bien à l'aise » (× 0,9 : challenge au drawdown
+restant ≥ 90 % et sous 25 % de l'objectif ; financé / live au gain ≥ 150 % de son buffer, payout pas encore disponible ;
+drawdown inconnu = pas à l'aise pour un challenge) ; les heures de la stratégie ne règlent que l'Heure (l'amplitude et le
+retracement gardent la fenêtre de la Discipline, sinon la séance du marché) ; deux tranches bout à bout restent deux
+(chacune son prime time) et tes heures déclarées ne sont jamais « hors zone » ; avec l'« Ouverture US » conseillée, un
+compte sans horaires et sans 20 trades passe en prime time (fenêtre = ouverture) ; « Passer » garde les réponses déjà
+données ; les fenêtres autour d'une annonce ; les poids de la macro par marché ; le Russell lit le VIX (Yahoo ne sert plus
+le RVX).
 
 L'ancien « Rituel du matin » est un **tableau de bord plein écran** `#eq` (z-index 2150, `data-casse="non"`, page derrière
 figée `html.eq-actif`), même matière que la Discipline et le Mode Trading. Points d'entrée : `ouvrirRituel(jour)` /
 `fermerRituel()` (bouton `.phase-rit`, palette ⌘K). Tout le code est préfixé `eq` (état `EQ`). **v2 « le fond »** : les
-12 paramètres (`RISK_PARAMS`, inchangés) se remplissent seuls — niveau, valeur clé et surtout **le pourquoi** (chiffres
-lus, source, heure de la donnée) — et restent modifiables d'un clic ; une saisie (`man`) n'est plus jamais écrasée,
-« Ta saisie ↺ » (`eqRetour`) rend l'automatique. Aujourd'hui l'automatique suit les sources ; un autre jour, ce qui a été
-enregistré reste. Une lecture des données, jamais une prédiction (aucune chance de réussite).
-- **Dix paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 → **score sur 20**). **Dynamique et matelas ne se notent pas** : la
+12 paramètres (`RISK_PARAMS`, inchangés ; l'équation retouche deux libellés, `EQ_PAR_V2` : la branche — un conseil
+aujourd'hui ; une fiche v2 la notait « Trop tôt / Un cran tôt / Bonne branche » —, la tendance se lit sans sens — une fiche
+d'avant garde les mots d'autrefois, `eqP(id, f)`)
+se remplissent seuls — niveau, valeur clé et surtout **le pourquoi** (chiffres lus, source, heure de la donnée) — et
+restent modifiables d'un clic ; une saisie (`man`) n'est plus jamais écrasée, « Ta saisie ↺ » (`eqRetour`) rend
+l'automatique. Aujourd'hui l'automatique suit les sources ; un autre jour, ce qui a été enregistré reste. Une lecture des
+données, jamais une prédiction (aucune chance de réussite), **jamais un conseil d'achat ou de vente**.
+- **Neuf paramètres notés** (`EQ_NOTES`, 0 / 1 / 2 sur 18, **ramenés sur 20** : le feu se décide sur la valeur exacte
+  `s20` — 10 sur 18 = 11,1 —, l'écran affiche l'arrondi `aff` / `affMax`, `eqSur20` ; `f.score` garde l'affiché). **La
+  branche est un conseil** (`EQ_CONSEIL`, `eqEstConseil` : ni niveau ni choix, hors du score ; choix de l'utilisateur, voir
+  plus bas). Les fiches d'avant gardent leur notation : sans `v`, douze paramètres sur 24 (`eqAncienne`) ; **v2**, dix
+  paramètres dont la branche, sur 20 (`EQ_NOTES_V2`, `eqFicheV2`, `eqNotes(f)`) — un jour passé reste en v2, la fiche du
+  jour (ou d'un jour à venir) passe en v3 dès qu'elle est ouverte (`eqFicheDe` : l'ancien niveau de la branche s'efface,
+  sa note reste). **Dynamique et matelas
+  ne se notent pas** : la
   famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », segments
   blancs au cadenas dans la roue, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
 - **Quatre paramètres par compte** (`EQ_CPT` : amplitude, heure, clip size, branche) : une ligne par compte visé (logo,
-  phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` ; sur une tuile large, en cartes
-  côte à côte), la tuile prend **le plus faible**, chaque compte a
-  **son feu** (`eqFeuCompte`). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
+  phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` — clip size et branche, côte à côte sur une même rangée, se déplient et se replient **ensemble** ; sur une tuile large, en cartes
+  côte à côte), la tuile prend **le plus faible** (la branche : de « Attends T2 » à « Attends T2 → T4 »), chaque compte a
+  **son feu** (`eqFeuCompte`, sur les paramètres notés de la fiche). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
   « A, B, C et N autres »), conseils identiques réunis (« 1 contrat pour tes 36 comptes »).
 - **La semaine de référence** = les cinq dernières séances terminées avant le jour de l'équation (date de New York),
-  pondérées 1, 1, 1, P, P (P = 2). Le Nasdaq (NQ) fait référence ; le S&P (ES) le remplace (minimum d'amplitude × 0,25).
+  pondérées 1, 1, 1, P, P (P = 2), sur **le marché de ta stratégie** (sa séance principale). Repli : le NQ lu sur l'ES
+  (base × 0,25), sinon un autre marché à l'échelle des bases conseillées ; « données ES (repli) ».
+
+**« Ta stratégie »** (`EQ_CFG`, `eqCfg*`, `#eq-cfg` par-dessus l'équation rendue inerte) — la première ouverture sans
+`data.eqProfil` pose d'abord **cinq questions**, une par écran, dans l'esprit de l'onboarding (grandes cartes, le choix
+conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ; chaque écran dit en une phrase ce que
+la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
+à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **ton amplitude de base**
+(« Quelle amplitude attends-tu ? » ; choix de l'utilisateur : « l'amplitude attendue est la base ; après, selon les comptes,
+selon leur avancement, elle peut être plus ou moins grande » — − / + au pas du marché, champ — sans équivalent en dollars,
+retiré à la demande de l'utilisateur —, « Revenir au conseil », et « Aujourd'hui, pour un compte sans rien à protéger » :
+le seuil du jour par type de compte avec son calcul, la semaine passée et les facteurs d'avancement, `eqCfgApercu`),
+**les heures** (« Quand trades-tu ? » : des **cases** qui se cochent une à une, plusieurs à la fois — ouverture et ses
+120 premières minutes, conseillée ; toute la séance ; session européenne ; **Session Asian** 00:00 → 09:00, celle de la
+Discipline, `DSC_SESSIONS` / `eqAsie` — et **Tes horaires** : autant de tranches de … à … qu'il en faut (« Ajouter une
+tranche » part de la fin de la dernière, × en retire une ; décoché, « Tes horaires » garde ses tranches de côté) — champs de
+136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; au moins une session ou une tranche, une tranche sans durée bloque
+« Continuer » ; ← → d'une case à l'autre, Espace coche, Entrée continue ; frise avec la réunion des tranches et le prime
+time de chacune ; `eqCfgHeure`, `eqCfgTrancheAjouter`, `eqCfgTrancheRetirer`), **l'arbre** (l'image de
+la séquence amplitude → dynamique → matelas répétée quatre fois, `eqArbreHTML`, et T1 à T4 par type de compte ;
+conseillé : challenge T1, financé T2, live T3, `EQ_ARBRE_DEF`), **les annonces** (je coupe autour · je réduis ma taille —
+conseillé — · je les trade, `EQ_ANN`) ; puis **le récapitulatif** (une ligne par réponse et ce qu'elle règle — « Ouverture
+US + Session Asian · 2 tranches à toi », « Ta fenêtre : 14:00 → 17:30 · 22:30 → 09:00 », le prime time de chaque tranche —,
+« Modifier » → la question seule, « Valider » / « Annuler »), « Enregistrer ma stratégie » → l'équation se recalcule (les
+saisies restent, un jour passé garde ce qui a été enregistré). « Passer » enregistre la stratégie conseillée (avec les
+réponses déjà données) marquée `passe:true` : elle ne revient plus d'elle-même, une pastille « Stratégie par défaut ·
+Régler » reste dans l'en-tête (`eqDefautHTML`). Ensuite le bouton **« Ta stratégie »** (`eqStratOuvrir`) ouvre le
+récapitulatif ; **les deux admins** (`adminAutorise()`) y ont **« Réglages experts »** (`eqExpertsOuvrir`, `.eq-st` : 69
+seuils en 12 groupes rangés par famille, `EQ_STRAT_DEF`, chacun expliqué, montrés tels que la stratégie les règle, dans
+l'unité du marché ; une surcharge s'écrit dans `data.eqStrat` avec `_marche` — un seuil en points ou d'indice de
+volatilité ne vaut que pour ce marché — et se marque « Ta stratégie : … » ; « Rétablir ta stratégie » les efface). Un
+membre ne voit pas ces réglages et ses anciennes surcharges sont ignorées (un ancien minimum d'amplitude est repris comme
+base conseillée). Clavier : Entrée continue (sur une carte : la choisit), flèches dans un groupe, Échap revient d'un
+écran (au premier écran de la première fois : l'équation se ferme sans rien écrire ; au récapitulatif ouvert ensuite :
+retour à l'équation, `jdConfirmer` s'il y a des changements) ; ⌘K, le pas à pas et les raccourcis de l'app attendent.
+**`data.eqProfil`** = `{v:1, marche, ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'…],
+perso:[{de, a}…]}, arbre:{challenge, funded, live}, annonces:'coupe'|'reduis'|'trade', maj, passe}` ; l'ancienne forme des
+heures `{type, de, a}` se relit (`eqHeuresNet` : sessions rangées sans doublon, tranches invalides écartées, l'ouverture si
+rien).
+**Les seuils en coulisse** (`eqStrat()` = `eqStratDe(eqProfilEff(d), surcharges des admins seulement)`) : les valeurs
+d'avant la stratégie (celles du NQ, `eqStratDefaut`) → le marché (seuils en points ramenés à son échelle, son indice de
+volatilité) → les réponses (base, heures, arbre, annonces : une annonce forte pèse `mxNews` 90 / 60 / 15 min ; « je les
+trade » ôte au Jour son cran d'annonce) → les surcharges. Sans stratégie, ou avec la stratégie conseillée sur le NQ :
+exactement les seuils d'avant.
+
+**Les marchés** (`EQ_MARCHES`, `EQ_VOLX` ; seuils de volatilité aux mêmes rangs que VXN 30 / 16 sur cinq ans de clôtures ;
+bases à la même part du range quotidien que 60 pts sur le NQ ; séance de New York ramenée à Paris en suivant les
+changements d'heure, `eqNyVersParis`) :
+
+| Marché | Yahoo | Indice (extrême / endormi) | Base conseillée | Repli compté · chiffres ronds | Séance (New York) | Macro |
+|---|---|---|---|---|---|---|
+| NQ / MNQ | `NQ=F` | VXN 30 / 16, sinon VIX 26 / 13 | 60 pts (1 200 $ / 120 $) | 5 pts · 100 | 9:30 → 16:00 | tout |
+| ES / MES | `ES=F` | VIX 26 / 13, sinon VXN | 10 pts (500 $ / 50 $) | 1 pt · 25 | 9:30 → 16:00 | poids lourds × 0,75, semis × 0,5 |
+| YM / MYM | `YM=F` | VXD 22,5 / 11,5, sinon VIX | 75 pts | 6 pts · 100 | 9:30 → 16:00 | × 0,35, × 0,2 |
+| RTY / M2K | `RTY=F` | RVX 34 / 17 (absent : VIX) | 6 pts | 0,5 pt · 10 | 9:30 → 16:00 | × 0,25, × 0,25 |
+| CL / MCL | `CL=F` | OVX 54 / 27 | 50 ticks = 0,50 $ (500 $ / 50 $) | 4 ticks · 1 $ | 9:00 → 14:30 | sans pétrole ni tech ; stocks de pétrole = annonce forte |
+| GC / MGC | `GC=F` | GVZ 25 / 12 | 12 pts (1 200 $ / 120 $) | 1 pt · 25 | 8:20 → 13:30 | sans tech, pétrole × 0,5 |
+
+Une composante pondérée pèse au seuil ÷ poids (S&P : poids lourds dès −1,33 %, semis dès −4 %). Unités : `eqPts` (points,
+ticks pour le pétrole), `eqPx` (prix au centime sous 10 000).
 
 **Les sources** (`eqSources` ; pastilles Marché · Agenda macro · Le fil · Tes carnets · Ta discipline ; relues toutes les
 2 min tant que l'équation du jour est ouverte ; caches frais partagés avec le Mode Trading `MT`) :
-**`api/equation.js`** (fonction Vercel, un seul appel, CDN 120 s) — Yahoo : `NQ=F` (sinon `ES=F`) en séances sur 3 mois et
-en barres de 5 min sur 10 jours (24 h, prix au quart de point), VXN et VIX sur 3 mois, pétrole `CL=F`, SOX, 10 ans `^TNX`,
+**`api/equation.js`** (fonction Vercel, un seul appel, CDN 120 s ; `?ref=NQ|ES|YM|RTY|CL|GC`, sans paramètre le NQ,
+`out.ref`) — Yahoo : le contrat du marché (sinon son micro, sinon un voisin : NQ ↔ ES, YM et RTY → ES) en séances sur 3 mois et en barres de 5 min
+sur 10 jours (24 h, prix au tick), ses indices de volatilité sur 3 mois, pétrole `CL=F`, SOX, 10 ans `^TNX`,
 3 mois `^IRX`, dollar, la nuit asiatique (Nikkei, Hang Seng, Kospi, Taïwan), MSCI AC Far East, les huit poids lourds ;
 la fourchette de la Fed (API de la Fed de New York, `markets.newyorkfed.org`, sinon FRED — muet depuis Vercel ; gardée 6 h en mémoire) ; fed funds des six prochains mois (`ZQ…CBT`, taux = 100 − prix) ;
-un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Repli : `api/marche` (cotes et niveaux :
-volatilité et position seulement). Puis `api/agenda` (sinon `MACRO_CAL`), `api/fil` (chiffre tombé : `mtResultat`) et
-l'app (séances, carnets `st2Trades`, Discipline, `ddEtat`, `objectifGlobal`, `fundedCycle`, règles news `mtNewsDe`).
-Relevé réel du 10 octobre 2026 : `outils/tests/eqmarche.json`.
+un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le client garde une réponse par marché
+(`EQ.src.marche` + `EQ.src.mk`) et ne lit une donnée que si son `ref` est celui de la stratégie. Repli : `api/marche`
+(cotes et niveaux : volatilité et position seulement). Puis `api/agenda` (sinon `MACRO_CAL`), `api/fil` (chiffre tombé :
+`mtResultat`) et l'app (séances, carnets `st2Trades`, Discipline, `ddEtat`, `objectifGlobal`, `fundedCycle`, règles news
+`mtNewsDe`). Relevés réels : `outils/tests/eqmarche.json` (NQ, 10 octobre 2026), `eqmarche-cl.json` (pétrole, 11 octobre).
 
-**Les formules par défaut** (moteur pur `eqCalc*`, testé directement ; seuils dans « Ta stratégie ») :
-- **Amplitude** (par compte) : seuil = max(60 pts, arrondi à 5 de ATR pondéré × 15 % × (VXN ÷ sa moyenne 20 j, borné
-  0,85 – 1,3) × type : challenge 1, financé 1,1, live 1,2), ou le seuil tapé ; puis les mouvements d'au moins ce seuil
-  (zigzag) par séance dans la fenêtre du compte, en moyenne pondérée : ≥ 4 Franche, ≥ 2 Limite, sinon Insuffisante
-  (sans barres de 5 min : ATR × volatilité ÷ seuil, 5 et 3,5).
+**Les formules par défaut** (moteur pur `eqCalc*`, testé directement ; valeurs du NQ, ramenées au marché) :
+- **Amplitude** (par compte, `eqCalcSeuil`) : seuil = **ta base** (Ta stratégie) × **la semaine** (`eqFacteurSemaine` :
+  moyenne géométrique de l'ATR pondéré ÷ ATR 20 j et de l'indice ÷ sa moyenne 20 j, bornée 0,85 – 1,3) × **le type**
+  (challenge 1, financé 1,1, live 1,2) × **l'avancement** (`eqCalcAvancement`, sur la logique de protection de l'arbre :
+  drawdown restant sous `brDd1` 50 % × 1,15 `ampDd1`, sous `brDd2` 25 % × 1,3 `ampDd2` ; challenge à `brObj` 80 % de
+  l'objectif ou financé / live au palier de payout × 1,15 `ampAcquis` ; **bien à l'aise** × 0,9 `ampAise` — challenge au
+  drawdown restant ≥ 90 % `ampAiseDd` et sous 25 % de l'objectif `ampAiseObj`, financé / live au-delà de son buffer d'au
+  moins 50 % `ampAiseBuf`, payout pas encore disponible) : les facteurs se multiplient, bornés à **80 % de la base au
+  moins** (`ampPlancher`) et 200 % au plus (`ampPlafond`), arrondi au pas du marché (5 pts NQ, 1 pt ES, 5 ticks CL). La
+  part de l'ATR d'autrefois (`ampPart`) n'existe plus. En mots (`eqSeuilTxt`) : « base 100 × live 1,2 × drawdown 40 % 1,15
+  × semaine calme 0,9 → 125 pts » — chaque ligne de compte de la tuile montre son seuil et ce calcul, le pourquoi la base,
+  la semaine et les seuils par conseil (« 65 pts : Apex · 70 pts : Alpha »), le détail le calcul de chaque compte. Ou le
+  seuil tapé (gardé, « plus bas que le conseil » et en alerte) ; puis les mouvements d'au moins ce seuil (zigzag) par
+  séance dans la fenêtre du compte (Discipline, sinon la séance du marché), en moyenne pondérée : ≥ 4 Franche, ≥ 2 Limite,
+  sinon Insuffisante (sans barres de 5 min : ATR × volatilité ÷ seuil, 5 et 3,5).
 - **Retracement** : sur les cinq séances (fenêtre commune, seuil du challenge), après une montée (une baisse) d'au moins
-  le seuil, la part reprise (médiane pondérée, repli compté dès 5 pts) et l'efficacité |clôture − ouverture| ÷ chemin :
-  ≥ 45 % et efficacité ≤ 0,35 Net ; < 25 % ou efficacité ≥ 0,45 Aucun ; sinon Partiel. Moins de 4 retours : la séance
-  la plus récente (« échantillon court »).
+  le seuil, la part reprise (médiane pondérée, repli compté dès 5 pts sur le NQ) et l'efficacité |clôture − ouverture| ÷
+  chemin : ≥ 45 % et efficacité ≤ 0,35 Net ; < 25 % ou efficacité ≥ 0,45 Aucun ; sinon Partiel. Moins de 4 retours : la
+  séance la plus récente (« échantillon court »).
 - **Jour** : tes journées (comptes additionnés) du même jour de semaine, 3 au moins : P&L moyen > 0 et ≥ 55 % gagnantes
   Favorable, < 0 et ≤ 45 % Défavorable, sinon Neutre ; un cran de moins si les cramages s'y concentrent (≥ 2 et ≥ 35 %)
   ou si ≥ 40 % de ses séances ont été compliquées (perte ≥ 60 % de la perte max du jour, sinon 2 × le P&L moyen, ou
-  Discipline non respectée), un de moins un jour d'annonce à fort impact ; week-end Défavorable.
+  Discipline non respectée), un de moins un jour d'annonce à fort impact (pas si tu les trades) ; week-end Défavorable.
 - **Heure** (par compte) : fenêtres de la Discipline (`data.risk.comptes[nom].horaires` et exceptions du jour, règles
-  « Trader uniquement de … à … » ; sinon séance US 15:30 → 22:00). Avec 20 trades ou plus : part de la fenêtre sur des
-  heures gagnantes (tranches d'1 h calées sur :30, heure de Paris) ≥ 60 % Prime time, sur des heures perdantes ≥ 60 %
-  Hors zone ; sinon l'ouverture de Wall Street + 120 min (heure de New York : suit les changements d'heure) fait le prime
-  time. Une plage ajoutée depuis la tuile va dans la Discipline ; une annonce forte dans la fenêtre est signalée.
-- **Volatilité** : VXN (sinon VIX) du moment — d'un jour passé, la clôture de la veille — et ATR pondéré ÷ ATR 20 j :
-  Extrême si VXN ≥ 30 (VIX 26) ou ATR × 1,6 ; Modérée (marché endormi) si VXN < 16 (VIX 13) et ATR < 0,9 × ; sinon Idéale.
-- **Tendance au carnet** : les deux dernières séances (24 h), moyenne de la variation et de la pente (régression des
-  clôtures) en ATR : ≥ 0,35 haussière, ≤ −0,35 baissière ; structure des plus hauts / bas ; le niveau suit **ton sens**
-  (`f.sens` : achat, vente ou les deux — alors Pour moi, avec le sens conseillé).
+  « Trader uniquement de … à … » ; sinon **les heures de ta stratégie**, `eqHeuresFen` : la réunion `eqUnion` des sessions
+  cochées et de tes tranches — celles qui se chevauchent ne font qu'une, deux bout à bout restent deux, une tranche qui
+  passe minuit compte, `eqSegs` / `eqDans`). Avec 20 trades ou plus : part de la fenêtre sur des heures gagnantes
+  (tranches d'1 h calées sur :30, heure de Paris) ≥ 60 % Prime time, sur des heures perdantes ≥ 60 % Hors zone ; sinon les
+  120 premières minutes de **chaque** tranche font le prime time (`eqPrimes`, `primeDuree`), et hors zone = hors de 09:00 →
+  22:00 et de tes heures déclarées (la nuit asiatique cochée n'est jamais hors zone). Une plage ajoutée depuis la tuile va
+  dans la Discipline ; une annonce forte dans la fenêtre est signalée.
+- **Volatilité** : l'indice du marché (sinon le second) du moment — d'un jour passé, la clôture de la veille — et ATR
+  pondéré ÷ ATR 20 j : Extrême à son seuil extrême (VXN 30) ou ATR × 1,6 ; Modérée (marché endormi) sous son seuil endormi
+  (VXN 16) et ATR < 0,9 × ; sinon Idéale.
+- **Tendance au carnet**, **lue sans sens** (la stratégie est contrarienne ; plus de sens du jour, `eqSensHTML` / `f.sens`
+  retirés — une fiche d'avant qui en a un se relit) : les deux dernières séances (24 h), moyenne de la variation et de la
+  pente (régression des clôtures) en ATR ; |score| < 0,35 (`tendSeuil`) marché équilibré = Pour moi (la contrepartie est
+  là), ≥ 0,35 tendance nette = Neutre, ≥ 0,7 (`tendFort`) à sens unique = Contre moi ; structure des plus hauts / bas.
 - **Clip size** (par compte) : base (clip de la Discipline, règle « N contrats au maximum », `acc.clipSize`, clip habituel
   des carnets, sinon 1) × financé 0,8 / live 0,6 × 0,5 si drawdown restant < 35 % ou challenge à 80 % de l'objectif × 0,5
   un jour de prudence × 0,67 en volatilité extrême, arrondi en dessous, au moins 1 (0 un jour de stop). Au conseil ou
   dessous Prudent, un contrat (ou 25 %) de plus Standard, au-delà Trop gros.
 - **Où on se situe** (aujourd'hui seulement) : le prix face à la veille (plus haut, plus bas, clôture), la nuit,
-  l'ouverture, la semaine, les chiffres ronds (échelle `.eq-ech`) : à moins de 0,08 × ATR d'un niveau majeur Extrême de
-  zone, entre 35 et 65 % du range de la veille Milieu de range, sinon Zone correcte.
-- **Branche** (par compte, choisie, conseillée) : drawdown restant ≥ 75 % jusqu'à T4 (challenge), ≥ 45 % T2 – T3, sinon
-  T1 ; financé et live au plus T2 – T3, live en T1 sous 80 % ; un cran de moins à 80 % de l'objectif ou au palier de
-  payout ; prudence ou volatilité extrême : au plus T2 – T3 ; stop : aucune. Niveau = celui de la branche (T1 2, T2 – T3 1,
-  T4 0), 0 au-delà du conseil ; sans choix, le conseil est pris.
-- **Contexte macro** (`eqCalcMacro`, sept composantes en couleurs pleines) : annonces du jour (chiffre tombé, règle news
-  des firmes visées), pétrole (± 3 % pèse), poids lourds (poids approximatifs NVDA 9, MSFT 8, AAPL 8, AMZN 5, META 4,
-  GOOGL 4, AVGO 4, TSLA 3 ; −1 %), Asie pondérée et MSCI (−1,5 %), semis (SOX −2 %), Fed et taux (attente des fed funds ;
-  10 ans +8 pb), fil. News majeure = une annonce forte pas encore tombée (ou depuis moins de 60 min) ; Calme relatif =
-  deux composantes pesantes ; sinon Dégagé. Les marchés ne comptent que pour aujourd'hui et demain.
+  l'ouverture, la semaine, les chiffres ronds du marché (échelle `.eq-ech`) : à moins de 0,08 × ATR d'un niveau majeur
+  Extrême de zone, entre 35 et 65 % du range de la veille Milieu de range, sinon Zone correcte.
+- **Branche** (par compte, `eqCalcBranche`) : **Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique →
+  matelas ; plus tard = plus sûr.** **Un conseil, sans choix ni note** (choix de l'utilisateur : « juste conseiller selon
+  les comptes et selon l'environnement global de la journée quelle branche attendre ») : **la branche à attendre
+  aujourd'hui** = l'arbre de ta stratégie pour ce type de compte (T1 / T2 / T3), + 1 cran si le drawdown restant < 50 %
+  (`brDd1`), + 2 sous 25 % (`brDd2`), + 1 pour un challenge à 80 % de l'objectif (`brObj`) ou un financé / live au palier
+  de payout, + 1 un jour de prudence (pré-feu) ou de volatilité extrême ; au-delà de T4 « T4 ou au-delà » ; un jour de
+  stop, aucune entrée (`eqBrConseil`, `eqBrAttends`, `eqBrCourt`). **Modifiable compte par compte** (choix de l'utilisateur, ensuite : « les branches doivent être modifiables ») :
+  − / + autour de la pastille (`eqBrPas`, de T1 à « T4 ou au-delà » = 5), ↺ rend le conseil (`eqCptRetour`) ; la saisie est
+  gardée dans `cpt[nom].branche = {c (le conseil), au, man:true, t}`, appliquée dans `eqAutoBranche` (le conseil reste dans
+  `R.cons`, dit à côté : « ta saisie · conseil T2 ») ; un jour de stop, aucune entrée quoi qu'il arrive ; **toujours hors du
+  score**. Le Mode Trading lit la branche choisie (« attends T3 (ton choix · conseil T2) », `mtPlanBranche`). La tuile : « Attends T2 → T4 », une pastille neutre
+  « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
+  prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. La roue la montre en segment neutre
+  (blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
+  dit « attends T2 », le report « Attends T2 » (« Aucune entrée · journée au stop »), le pas à pas la rappelle (1 2 3 sans
+  effet). Plus de pastilles T1 – T4 ni d'alerte de branche.
+- **Contexte macro** (`eqCalcMacro`, composantes en couleurs pleines) : annonces du jour (chiffre tombé), pétrole (± 3 %
+  pèse), poids lourds (poids approximatifs NVDA 9, MSFT 8, AAPL 8, AMZN 5, META 4, GOOGL 4, AVGO 4, TSLA 3 ; −1 %), Asie
+  pondérée et MSCI (−1,5 %), semis (SOX −2 %), Fed et taux (attente des fed funds ; 10 ans +8 pb), fil (mots du marché) ;
+  pondérées par marché (tableau ci-dessus). News majeure = une annonce forte pas encore tombée (ou depuis moins de 90 / 60
+  / 15 min selon ta réponse) ; Calme relatif = deux composantes pesantes ; sinon Dégagé. Les marchés ne comptent que pour
+  aujourd'hui et demain. Par annonce forte (réunies par heure, `R.plans`) : je coupe → « tu coupes autour, flat de … à … »
+  (5 min avant, 15 après, élargi à la règle news la plus large de tes firmes) ; je réduis → « taille réduite de … à … »
+  (15 min avant et après) ; je les trade → « prudence au moment où elle tombe » ; puis les règles news des firmes
+  (`mtNewsDe`), seulement pour une annonce à fort impact de l'agenda.
 
 **Le feu** (`eqCalcFeu`) : vert dès 15 / 20 avec moins de 3 rouges, stop sous 10 ou dès 5 rouges, prudence entre les deux.
-Il se calcule d'abord sans le clip et la branche (`eqPreFeu`, ramené sur 20 : il règle leurs conseils), puis avec ;
-**le feu retenu est le plus sévère des deux** (`eqCalcFeuJour`, `.eq-retenu` l'explique). Les fiches d'avant gardent la
-règle sur 24 (`eqFeu24`). **L'avis** (`eqAvisPropose`) : le feu et la taille ; le marché en six lignes ; tes comptes —
+Il se calcule d'abord sans le clip (`eqPreFeu`, huit paramètres ramenés sur 20 : il règle les conseils du clip et de la
+branche), puis avec ; **le feu retenu est le plus sévère des deux** (`eqCalcFeuJour`, `.eq-retenu` l'explique : 9 sur 18 =
+10 / 20 en prudence, mais 7 sur 16 sans le clip → stop). Les fiches d'avant gardent leur règle : sur 24 (`eqFeu24`), ou
+dix paramètres dont la branche (v2). **L'avis** (`eqAvisPropose`) : le feu et la taille ; le marché en six lignes ; tes comptes —
 les comptes visés seulement s'il y en a, une ligne chacun jusqu'à 4, au-delà regroupés par conseil identique
 (`eqGroupesAvis` : logos empilés, « 17 challenges ») et « Voir compte par compte (N) » (`eqAvisComptesBascule`) ; les
 alertes ; le rappel (dynamique et matelas). Modifiable (Modifier / Terminé), `avisAuto`, « Reprendre la proposition ».
@@ -1251,14 +1579,16 @@ section (icône, titre, sous-score), au sommaire, à l'anneau de la roue, aux no
 le **niveau** reste en rouge / ambre / vert (pastille d'état mot + point à côté de la valeur, trois niveaux, segments de
 la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleur de famille. **Un seul ordre partout**
 (`EQ_ORDRE`) : la roue (depuis midi), les sections, le sommaire, « ce qui pèse », l'avis, le pas à pas (`EQ.pas` indexe
-`EQ_ORDRE` ; dynamique et matelas en dernier, avant l'avis), « Ta stratégie » (groupes rangés par famille).
-- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu ; sur téléphone, sous 860 px, la journée descend au
-  début de la page `.eq-jour-m`) et **le sommaire** `.eq-nav` : le feu (score, retour en haut), L'avis, une pastille par
-  famille à sa couleur avec son sous-score (« 7/10 ») et ses niveaux (`eqLvHTML`), Historique. Clic → `eqSection` (défilement,
-  focus sur le titre de la section) ; la pastille de la section lue s'allume (IntersectionObserver sur `#eq`, `eqNavSuivre`,
-  `eqNavMaj` ; après un clic, `EQ.navLock` tient la pastille jusqu'au prochain geste du trader ; en bas de page, l'historique).
-  Le haut passé, « Poser l'équation » reste à droite du sommaire (`.eq-nav-d`). Sur téléphone, rail qui défile (fondus).
-  Survoler une famille du sommaire éclaire ses segments sur la roue.
+`EQ_ORDRE` ; dynamique et matelas en dernier, avant l'avis), les réglages experts (groupes rangés par famille).
+- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu — colonne de droite `minmax(max-content,1fr)` : les actions
+  gardent leur ligne, jamais par-dessus la journée ; avec la pastille « Stratégie par défaut », Tableau / Pas à pas / Ta stratégie
+  passent en icônes sous 1 560 px, et la pastille se réduit à « Régler » sous 1 180 px ; sur téléphone, sous 860 px, la journée descend au
+  début de la page `.eq-jour-m` ; « Ta stratégie » à droite) et **le sommaire** `.eq-nav` : le feu (score, retour en haut),
+  L'avis, une pastille par famille à sa couleur avec son sous-score (« 7/10 ») et ses niveaux (`eqLvHTML`), Historique.
+  Clic → `eqSection` (défilement, focus sur le titre de la section) ; la pastille de la section lue s'allume
+  (IntersectionObserver sur `#eq`, `eqNavSuivre`, `eqNavMaj` ; après un clic, `EQ.navLock` tient la pastille jusqu'au
+  prochain geste du trader ; en bas de page, l'historique). Le haut passé, « Poser l'équation » reste à droite du sommaire
+  (`.eq-nav-d`). Sur téléphone, rail qui défile (fondus). Survoler une famille du sommaire éclaire ses segments sur la roue.
 - **Le haut** `#eq-haut-s` : la roue (segments au niveau avec l'icône de leur tuile ; anneau fin découpé par famille
   `.eq-fa` et noms `.eq-fl` ; score à l'intérieur ; clic sur un segment = `eqVers` : la tuile vient et s'allume dans la
   couleur de sa famille `.vise` ; clic sur l'anneau = la section), le feu en grand, « Demi-taille. » et sa phrase, les trois
@@ -1269,29 +1599,33 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
 - **Les tuiles**, même anatomie partout : en-tête (icône à la couleur de famille, nom, badge source / « Ta saisie ↺ » /
   « Relu »), valeur clé et **pastille d'état** (`.eq-etat`), les trois niveaux (côte à côte avec la valeur sur une tuile
   large, requête de conteneur `eqt`), **deux lignes de pourquoi** (`.eq-pq` : une tuile étirée par sa rangée en montre
-  autant que la place libre, coupé à la ligne entière par `eqPqAjuste` ; en entier dans « Détail »), ce qui lui est propre
-  (comptes, sens, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la demande,
-  `eqNoteOuvre`), **« Détail »** (`eqDetail` : barres ATR, jauges du retour, courbe VXN, deux jours, échelle des niveaux,
-  jours de la semaine, P&L par heure, liste macro). Grille de 12 : amplitude et heure en pleine largeur (comptes en cartes),
-  quatre tuiles du marché sur une rangée, jour + macro, clip + branche ; 2 colonnes sous 1 320 px, 1 sous 700 px.
+  autant que la place libre, coupé à la ligne entière par `eqPqAjuste` — le texte mesuré à sa hauteur naturelle (`.eq-pq-mesure`), jamais plus de lignes qu'il n'en a : la place qui reste va sous le contenu, pas dans un grand vide sous le pourquoi ; en entier dans « Détail »), ce qui lui est propre
+  (comptes, la branche à attendre, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la
+  demande, `eqNoteOuvre`), **« Détail »** (`eqDetail` : barres ATR, jauges du retour, courbe de l'indice, deux jours,
+  échelle des niveaux, jours de la semaine, P&L par heure, liste macro, le calcul du seuil de chaque compte, l'image de
+  l'arbre avec la branche à attendre de chaque type). Grille de 12 : amplitude et heure en pleine largeur (comptes en cartes), quatre tuiles du marché sur une rangée,
+  jour + macro, clip + branche ; 2 colonnes sous 1 320 px, 1 sous 700 px.
 - **Animations** : apparition au défilement (`animation-timeline: view()` — opacité seule, rien ne bouge sous le doigt ;
-  liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), roue qui se dessine à l'ouverture ; rien en
-  mouvement réduit. Sur téléphone et au doigt : cibles d'au moins 40 px.
-**« Ta stratégie »** (`eqStratOuvrir`, `.eq-st`) : 60 réglages en 12 groupes (`EQ_STRAT_DEF`), rangés par famille, chacun
-expliqué, saisie à la française, « Rétablir les valeurs conseillées » ; gardés dans `data.eqStrat`. Report, « Poser »
-(`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), pas à pas (la carte à la couleur de
-la famille, points rangés par famille ; les verrouillées rappelées, 1 2 3 sans effet sur elles), historique (scores
-ramenés sur 20) : comme avant. Échap : Ta stratégie → plage en cours → pas à pas → l'équation ; ⌘K et les raccourcis de
-l'app sont tenus derrière.
-**Données** : `data.rituals[iso] = {v:2, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src, pq}},
-cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{niv, man, c}}}, sens, avisAuto, posee, poseeDsc,
-score, feu}` ; `pq` = le pourquoi enregistré (relire un jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk`
-de chaque compte visé **son** texte pour amplitude, heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 →
-17:30 », « Prudent · 3 contrats », « T2 – T3 · conseil T2 – T3 »). Les fiches d'avant (sans `v`, sur 24) restent lisibles
-(`eqLire`, « Relu ») et gardent leur score et leur note libre. Ouvrir sans rien toucher n'écrit rien (`_neuf`).
-Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `responsive.css` /
-`or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (moteur sur données synthétiques, relevé réel, écran,
-`empireGros` à 36 comptes ; 1440 900, 1280 800, 390 844, 360 740).
+  liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), roue qui se dessine à l'ouverture, l'arbre de
+  la stratégie qui se trace (`eqArTrace`) ; rien en mouvement réduit. Sur téléphone et au doigt : cibles d'au moins 40 px
+  (la stratégie comprise).
+Report, « Poser » (`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), pas à pas (la
+carte à la couleur de la famille, points rangés par famille ; les verrouillées rappelées, 1 2 3 sans effet sur elles),
+historique (scores ramenés sur 20) : comme avant. Échap : réglages experts → stratégie (un écran en arrière) → plage en
+cours → pas à pas → l'équation ; ⌘K et les raccourcis de l'app sont tenus derrière.
+**Données** : `data.rituals[iso] = {v:3, marche, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src,
+pq}}, cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{c, au}}}, avisAuto, posee, poseeDsc, score,
+feu}` (`branche.c` = la branche conseillée, `au` au-delà de T4, `eq.branche` = « Attends T2 → T4 » ; `score` = l'affiché sur
+20 ; une fiche v2 garde `branche:{t, man, c}` et son niveau, l'ancien `{niv}` se relit, `eqBrT`) ; `pq` = le pourquoi
+enregistré (relire un jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk` de chaque compte visé **son** texte
+pour amplitude, heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 → 17:30 », « Prudent · 3 contrats »,
+« Attends T2 »). Les fiches d'avant (sans `v`, sur 24) restent lisibles (`eqLire` avec leurs mots d'alors, « Relu »), leur
+`sens` et leur branche « T2 – T3 » compris, et gardent leur score et leur note libre. Ouvrir sans rien toucher n'écrit
+rien (`_neuf`). Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
+`responsive.css` / `or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (moteur sur données synthétiques — NQ,
+ES et pétrole : seuils par avancement, plancher et plafond, heures en plusieurs tranches, branche en conseil, neuf
+paramètres ramenés sur 20 —, relevés réels, stratégie, écran, fiches v1 / v2 / v3, `empireGros` à 36 comptes ; 1440 900,
+1280 800, 390 844, 360 740).
 
 ### Le dictionnaire (`outils/apprendre/` : `lexique.js`, `dico.js`, `dico.css`)
 
@@ -1372,7 +1706,9 @@ id})`, `#obj-cfg`, classes `cpa-*`) : bascule Semaine / Mois (`.obj-c-mode`) et 
 sens, prop firm en logos + « Une autre prop firm… », taille, cible − / + `objCfgPas`, « Proposé »), aperçu de la carte à
 droite ; tout sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » ; Échap ou × avec des changements → `jdConfirmer` ;
 au téléphone, les trois onglets tiennent sur la ligne. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
-(calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil (`hobjBloc`) est inchangé. Injecté par
+(calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil : voir « L'accueil » (les cartes-instruments de cette page) ; venu d'une carte qui passe l'id
+d'un objectif, `objAller(per, k, id)` ouvre la période et **la carte de l'objectif vient au milieu de l'écran et s'allume**
+(`objViser`, `.obj-carte.vise::before` : anneau au vert du certificat qui respire deux fois ; fixe en mouvement réduit). Injecté par
 `python3 outils/comparateur/injecte.py` (CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
@@ -1416,7 +1752,9 @@ d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bo
 verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête
 (`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une
 petite aiguille (`.vt-cf-aig`) — plus de triangle flou (« horrible »). Une version en verre gris et lingots verts a été
-essayée puis refusée : ne pas y revenir. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
+essayée puis refusée : ne pas y revenir. **Le survol d'un mois** (choix de l'utilisateur : « tout s'éclaire, ça rend pas bien ») : ses aiguilles
+restent fines et passent en ivoire, ses crans vides s'allument, les autres mois s'estompent (`.vt-cf2:has(.vt-sg:hover)`) —
+jamais de trait épaissi ni de grand halo. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
 vers la souris avec un projecteur, arrive en se retournant. **Les compartiments** : liseré du haut à la couleur de la firme,
 rang en filigrane (`.vt-cp-rg`), petite roue de porte qui tourne au survol (`.vt-cp-porte`), total en vert qui compte, barres
 pleines à la couleur de la firme, inclinaison et projecteur. **Les justificatifs** : la fente du coffre (`.vt-fente`, une
@@ -1490,7 +1828,8 @@ de l'accueil aligné à gauche sous 900 px (et, de 1024 à 1440 px, le bloc « B
 au lieu de passer dessous), barre de sélection du comparateur sans décalage du menu sous 1200 px
 et sur deux lignes en tablette, colonnes de l'admin « Prop firms du comparateur » qui se partagent la place ;
 la photo du compte reste dans la barre jusqu'à 860 px (`barre.css`) ; la **vue liste du comparateur suit la
-largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran.
+largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran ; sous 820 px, les choix
+de la barre du tableau de bord (Grouper, Afficher, Vue) défilent au doigt au lieu d'être coupés (test `cartes.mjs`).
 
 ### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
 
@@ -1499,7 +1838,8 @@ les boutons dorés sont du **verre teinté d'or, discret** : fond translucide (`
 doré fin, texte or pâle `#F1DB94`, reflet en haut, léger halo au survol ; les onglets, jours et pastilles choisis
 prennent la même matière, plus légère. Fichier injecté **en dernier** par `python3 outils/comparateur/injecte.py`
 (après tous les modules) ; chaque sélecteur reprend celui d'origine précédé de `html.v2`. Un nouveau bouton doré :
-l'ajouter à la liste de ce fichier (ou lui donner directement cette matière). Before 30 n'est pas touché (espace de
+l'ajouter à la liste de ce fichier (ou lui donner directement cette matière) — un bouton dessiné par un pseudo-élément
+aussi (le « Ouvrir → » de l'entrée de l'empire est le `::before` de `.m3-entree` ; `orverre.mjs` les regarde). Before 30 n'est pas touché (espace de
 Hichem). Les repères de données (cases du calendrier « parfait », cases cochées, compteurs) restent en or. Test :
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
@@ -1625,7 +1965,7 @@ décalage lu une fois par semaine (heure par heure la semaine d'un passage à l'
 jumelle ; la courbe du cumul avec la jumelle en fantôme et le code-barres des journées ; cinq instruments à filets) et les
 autres blocs des **plaques de verre** (`st2SecHTML` : liseré du haut, titre à icône, mot géant en contour) qui paraissent au
 défilement ; contenu blanc sur la matière du certificat (« Dans tes règles » compris), éléments au vert sombre.
-Les dix plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
+Les neuf plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
 **le verdict** (cadran des journées, phrase « Tu progresses / recules / tiens ton niveau », 4 tuiles avec
 delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
 d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
@@ -1634,7 +1974,7 @@ mois), **ton edge** (six jauges **droites à crans** — plus de demi-cercles, c
 (indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
 gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
 **ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en
-parallèle), **ton profil** (radar à 6 axes, signature des meilleures journées), **la synthèse des trades**
+parallèle), **la synthèse des trades**
 (cascade brut → frais → net, 9 tuiles ; sans trades : « Tes trades n'ont pas encore parlé ») et **tes
 comptes** (anneaux Challenge / Financé / Live, durée de vie, par prop firm, par taille). Compte neuf :
 page vierge `#st2-vierge`. La barre collante vit dans un dock `.st2-dock` collé juste sous la bande défilante ; collée (`#st2.st2-colle`, `st2Colle`), un voile opaque masque ce qui défile derrière. Graphiques divergents communs (`st2DivHTML`, `st2Echelle` : zéro net, graduations, meilleure colonne cerclée d'or, pire de rouge) pour l'horloge, les jours de la semaine et le rapport de la semaine. Chaque constat du coach a un gros chiffre qui dit la même chose que son titre (`fig`), « À faire » rappelle la fuite visée et un second geste. Anneaux de « Tes comptes » : taux sur les comptes terminés, sinon « N en cours » en pointillé, sinon « Aucun… ». Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`). Arrivée (`stEntree` posé
@@ -1808,6 +2148,8 @@ s'éclairent d'or au survol.
 est transparente, et un message vide (`tbl-empty`, `adm-vide`, `st-vide`) posé
 dans une carte n'a pas son propre cadre. Le filet ne touche pas aux enfants d'un
 parent arrondi qui les découpe (`overflow`). `coins.mjs` vérifie les deux.
+Le contour de focus garde la forme de l'élément : son rayon de 4 px ne vaut que pour l'ancien thème (il faisait
+d'une pilule qui prend le focus un rectangle, que le filet figeait ensuite à 10 px ; test `csvdepot.mjs`).
 
 ### Le carnet de trades et le graphique de la séance (`outils/design/v13.css`)
 
@@ -1892,12 +2234,13 @@ node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans mo
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node cycles.mjs          # la page Cycles en salle de contrôle : pupitre, panier, cartes des prop firms
-node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
+node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe Live titré « Live » (et 390 844)
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
-node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
-node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
+node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire », pas de séance le week-end
+node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
+node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
 node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
@@ -1906,21 +2249,21 @@ node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mo
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
-node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; et 390 844)
+node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; mesurés au repos, animations d'entrée finies ; et 390 844)
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
-node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres ; et 390 844)
+node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres, pseudo-éléments compris ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
 node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, crans, trade par trade), journal des séances, prochain payout, aucune bulle title (et 390 844)
-node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe (et 390 844)
+node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
-node activ.mjs            # frais d'activation du financé à la validation d'un challenge
+node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
@@ -1934,20 +2277,25 @@ node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
-node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
+node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance » ; frais corrigés dans l'aperçu → P&L de la séance
+node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
-node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
+node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
-node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire : menu, un seul hôte, niveau / titre / XP du monde, instruments justes, ligne d'horizon, ce qui se construit, missions, terres (nets = payouts − dépenses), chronique, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
-node barre.mjs           # menu du compte et notifications (et 390 844)
+node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
+node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
+node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
 node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
+node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
+node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
@@ -1955,7 +2303,10 @@ node vert.mjs              # le vert du certificat : aucun aplat, voile ni barre
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 
-`base.mjs` sert la page et injecte des données fictives (`empireGros`) ;
+`base.mjs` sert la page (port décalé par `JD_PORT` : deux copies du dépôt, ou deux tailles du même test lancées en même
+temps, prennent chacune un `JD_PORT` différent) et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
+des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
+`orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;
 `sfmock.mjs` simule Firestore et une communauté de traders. Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.

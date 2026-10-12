@@ -205,10 +205,6 @@
 .a2-se-v{font-weight:600;text-align:right}
 .a2-se-v.pos{color:var(--a2-in-l)}.a2-se-v.neg{color:var(--a2-out-l)}
 
-/* ── 5. Objectifs ── */
-.a2-ob-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.a2-ob-c h3{margin:0 0 10px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--a2-tx)}
-
 /* ── La bulle ── */
 .a2-tt{position:fixed;left:0;top:0;z-index:4000;pointer-events:none;opacity:0;max-width:280px;padding:10px 12px;border-radius:12px;
   font-family:Geist,Inter,system-ui,sans-serif;font-size:12.5px;line-height:1.45;color:rgba(237,237,237,.78);font-variant-numeric:tabular-nums;

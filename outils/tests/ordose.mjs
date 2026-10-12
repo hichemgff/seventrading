@@ -1,7 +1,7 @@
 // La dose d'or : parcourt les vues et compte ce qui est doré (texte, icônes, cadres, fonds),
 // pour garder l'or rare. Liste les sélecteurs les plus dorés de chaque vue.
 //   node ordose.mjs [largeur hauteur] [detail]
-import {ouvrir,empireGros,S} from './base.mjs';
+import {ouvrir,empireGros,OBJECTIFS_JS,OBJECTIFS_VOIR_JS,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900), detail=process.argv.includes('detail');
 const {p,errs,fin}=await ouvrir(8460+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
@@ -12,6 +12,8 @@ const etats=[['accueil',"switchView('home')"],['tableau de bord',"switchView('da
   ['discipline',"switchView('risk')"],['calendrier',"switchView('calendar')"],['empire',"switchView('empire')"],['macro',"switchView('macro')"],
   ['comparateur',"switchView('comparateur');cpfAller('liste')"],['guides',"switchView('comparateur');cpfAller('guides')"],
   ['guide',"switchView('comparateur');cpfAller('guide','apex')"],['fiche compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]];
+// L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS]);
 let total=0;
 for(const [nom,js] of etats){
   await p.evaluate(()=>{try{closeModal()}catch(e){}});
