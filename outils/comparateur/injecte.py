@@ -54,6 +54,12 @@ js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').rea
 EM = ICI.parent / 'empire'
 css = css.replace(_resp, (EM / 'empire.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (EM / 'empire.js').read_text(encoding='utf-8')
+# Les cycles d'achat (outils/cycles/) : la page « Cycles » (vue sim) en salle de contrôle — le pupitre, le panier, les
+# cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
+# autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).
+CY = ICI.parent / 'cycles'
+css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CY / 'cycles.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

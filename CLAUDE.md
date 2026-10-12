@@ -1797,6 +1797,14 @@ une liste maison (`.pf2-gam.liste`). Plus d'éditeur de catalogue à l'écran :
 sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
+**La page Cycles refaite en salle de contrôle** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-`, choix de
+l'utilisateur : « comme les autres ») : dans le nouveau design, `renderSim` dessine **le pupitre** (les cycles en pilules,
+ce que coûte le cycle qui compte, en €, l'économie des codes promo, « Ajouter des comptes » ; la composition du cycle par firme
+en barres à sa couleur ; « Tout le plan » et un histogramme par cycle, un clic l'ouvre ; six instruments : comptes, remise,
+resets, activations, HT / TVA, abonnements − / +), **le panier** (une bande par ligne : logo, formule · taille, part du cycle,
+quantité − / +, total) et **les prop firms** (une carte à la couleur de la firme : comptes en cours et leurs états, formule,
+tailles avec prix à code — prix et remise en blanc sur une firme au vert, `--cy-px`). L'ancien thème garde l'ancienne page.
+Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
 **La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
@@ -1823,6 +1831,7 @@ node socprive.mjs        # profil privé : bandeau du classement / Comparer, « 
 node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
+node cycles.mjs          # la page Cycles en salle de contrôle : pupitre, panier, cartes des prop firms
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
