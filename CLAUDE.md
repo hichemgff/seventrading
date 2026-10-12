@@ -1484,6 +1484,12 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#F2555A` sur les éléments, `#FF8A8E` en texte).
 - Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
   comptes, de la comptabilité et du calendrier (point « en direct », courbe, ses points, son aire).
+- **Sur un fond vert sombre, le contenu est blanc** (quatrième demande : « quand il y a le fond vert sombre, pas besoin de
+  mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça fait trop de vert ») :
+  pastilles et étiquettes du certificat, tuiles d'icône, cases du calendrier (accueil, page, fiche), cartes de trade,
+  crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
+  texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
+  pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
   profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
   anneau sombre, pas blanc.
@@ -1504,7 +1510,8 @@ Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après
 Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert pâle, le reste en vert profond.
 Test : `vert.mjs` — fonds délavés (sans option), `rouge`, `traits` (anneaux et arcs épais en vert pâle ou plein), `pale`
 (le vert pâle sur un élément), `vif` (un élément plus vif que le liseré du certificat : canal vert × opacité > 120),
-`blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
+`surfond` (un texte, un chiffre ou une icône verts sur un fond vert sombre — ou rouges sur rouge), `blanc` (le blanc en
+accent) ; `seul=vue,…` ; et 390 844.
 
 ### L'or rare (`outils/boutons/or-rare.css`)
 

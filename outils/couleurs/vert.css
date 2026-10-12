@@ -34,7 +34,7 @@ html.v2 :is(
   #cp-g .cp-etat.ok,#cp-m .cp-etat.ok,
   #view-admin .adm-ec.up,
   .cpd-sens.l
-,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:var(--v-txt)!important}
+,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 /* les mêmes avec une bordure : le liseré passe par la bordure */
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
@@ -42,13 +42,15 @@ html.v2 :is(
   #kal-p .kal-p-net.pos,#vt-host .vt-mb.top,#acc2 .vt-mb.top,
   #cm .cm-serie,.cpt-bd.ok,.cpt-bd.ok.vif
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
-html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,#obj .obj-cours,#view-admin .adm-live,
-  #view-admin .cpf-adm-n,.cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
+html.v2 :is(#view-admin .adm-live,#view-admin .cpf-adm-n
 ,#vc#vc#vc#vc){color:var(--v-txt)!important}
+html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,#obj .obj-cours,
+  .cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* une tuile d'icône à la teinte de son ton (--t = r,g,b) : le certificat dans sa couleur */
 html.v2 :is(#acc2 .a2-tk-i
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(var(--t),.22),transparent 62%),linear-gradient(160deg,#141416,#0e0e0f 72%)!important;
-  box-shadow:inset 0 0 0 1px rgba(var(--t),.45)!important;color:rgba(var(--t),.55)!important}
+  box-shadow:inset 0 0 0 1px rgba(var(--t),.45)!important;color:#F2F2F4!important}
 /* les règles du compte (clip size) */
 html.v2 :is(.acc-rule.clip .cpt-rl-i
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;color:var(--ve-p)!important}
@@ -61,18 +63,18 @@ html.v2 :is(
   #cm .cc-sens.s,#view-sim .pf2-chips i.x,
   #cp-g .dep em,#cp-m .dep em,#cp-m .cp-cmp.ko,#cp-g .cp-cmp.ko,#cp-g .cp-etat.ko,#cp-m .cp-etat.ko,
   #view-admin .adm-ec.dn,#kal .kal-mac em,#acc2 .kal-mac em,.cpd-sens.s
-,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:var(--r-txt)!important}
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
   #kal-p .kal-p-net.neg,.cpt-bd.ko,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:none!important}
 html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpf-pill.bad,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame
-,#vc#vc#vc#vc){color:var(--r-txt)!important}
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* la bascule Dépenses / Payouts du centre d'ajout */
 html.v2 :is(.cpa:not(.pay) .cpa-mode button.on
-,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:var(--r-txt)!important}
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(.cpa.pay .cpa-mode button.on
-,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:var(--v-txt)!important}
+,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 
 /* ── 2. Les barres au trait (vert) ── */
 html.v2 :is(
@@ -163,9 +165,9 @@ html.v2 :is(.kal-j.neg
 ,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(242,85,90,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%)!important;
   background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(255,138,142,calc(.26 + var(--i,0)*.5))!important}
 html.v2 :is(.kal-j.pos .kal-j-pl,.kal-j.pos .kal-j-v,.kal-j.pos b
-,#vc#vc#vc#vc){color:var(--v-txt)!important}
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 html.v2 :is(.kal-j.neg .kal-j-pl,.kal-j.neg .kal-j-v,.kal-j.neg b
-,#vc#vc#vc#vc){color:var(--r-txt)!important}
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* un jour tradé à zéro : le breakeven, en orange */
 html.v2 :is(.kal-j.eq
 ,#vc#vc#vc#vc){background:radial-gradient(130% 110% at 0 0,rgba(255,159,67,.2),transparent 66%),linear-gradient(160deg,#1a1712,#0e0e0f 72%)!important;border-color:rgba(255,159,67,.55)!important}
@@ -191,11 +193,11 @@ html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70
 html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.3),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 html.v2 :is(#dsc .dsc-j.p100 span,#dsc .dsc-j.p70 span
-,#vc#vc#vc#vc){color:var(--v-txt)!important}
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 html.v2 :is(.dsc-leg i.p0,#dsc .dsc-j.p0
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
 html.v2 :is(#dsc .dsc-j.p0 span
-,#vc#vc#vc#vc){color:var(--r-txt)!important}
+,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* les Objectifs : les périodes gagnées et manquées */
 html.v2 :is(#obj .obj-h.reussi,.obj-leg i.reussi
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
@@ -381,7 +383,7 @@ html.v2 :is(.cp-etat:not(.ok):not(.ko)
 html.v2 :is(.kal-j.auj
 ,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(47,203,110,.55),rgba(47,203,110,.08) 28%,rgba(47,203,110,.08) 72%,rgba(47,203,110,.55))!important}
 html.v2 :is(.kal-j.auj .kal-j-n
-,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#4BE08A!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
+,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#F2F2F4!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 html.v2 :is(#obj .obj-h.sel,#dsc .dsc-j.sel
 ,#vc#vc#vc#vc)::after{background:var(--ve-p)!important}
 /* le Mode Trading : « maintenant » à la couleur de la discipline, l'état du marché neutre quand rien ne se passe */
@@ -400,3 +402,37 @@ html.v2 :is(#cm .cm-histo-b>div>i.zero
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.1)!important;box-shadow:none!important}
 html.v2 :is(#cm .cm-pouls-pts>i.on
 ,#vc#vc#vc#vc){background:var(--ct,#4D9DFF)!important}
+
+/* ── 11. Sur un fond vert sombre (ou rouge), le contenu est blanc (choix de l'utilisateur : « quand il y a le fond vert
+   sombre, pas besoin de mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça
+   fait trop de vert ») : la couleur reste au liseré, à la lueur et aux petits points d'état. ── */
+html.v2 :is(
+  .account-card.cpt-c .cpt-act.vif,.account-card.cpt-c .cpt-act.vif .cpt-ic,#modal-hero.cpt-fh .cpt-act.vif,#modal-hero.cpt-fh .cpt-act.vif .cpt-ic,
+  .cpt-bd.ok.vif,.cpt-bd.ok.vif .cpt-bd-i,
+  #acc2 .a2-st.vert b.a2-nb,#acc2 .a2-st.vert dd,#acc2 .a2-st.rouge b.a2-nb,#acc2 .a2-st.rouge dd,#acc2 .a2-st.reu .a2-st-r b,
+  #view-home .hn-eq-c span svg,
+  #account-page-host .cpd-tr .cpd-tr-v,#account-page-host .cpd-tr .hausse,#account-page-host .cpd-tr .baisse,#account-page-host .cpd-tr-m span,
+  #account-page-host #modal-days .k-note .score-cell.active-high,#account-page-host #modal-days .k-note .score-cell.active-mid,#account-page-host #modal-days .k-note .score-cell.active-low,
+  #account-page-host .cpd-et.der.g,#account-page-host .cpd-et.der.p,#account-page-host .modal-remaining-grid .mr-cell.highlight .mr-val,
+  #account-page-host .acc-rule.clip .cpt-rl-i,#account-page-host .cpd-rg .acc-rule.clip .cpt-rl-i,#account-page-host .acc-rule.danger .cpt-rl-i,
+  #account-page-host button.cpd-j.g b,#account-page-host button.cpd-j.p b,
+  #account-page-host .cpd-jg-ce small,#account-page-host .cpd-jg-page em,#account-page-host .cpd-jg-portee,#account-page-host .cpd-jg-portee b,
+  #account-page-host .cpd-jg-portee .cpt-ic,#account-page-host .cpd-jg-ok,#account-page-host .cpd-sens.l,#account-page-host .cpd-sens.s,
+  #account-page-host .cpd-ds .dm.po,#account-page-host .cpd-ds-cal em,#account-page-host .day-st-btn.ok.active,
+  #view-sim .pf2-step>button,
+  #emp .emp-te :is(.emp-te-net,.hausse,.baisse),#emp .emp-col :is(.hausse,.baisse),#emp .emp-col-h strong,#emp .emp-mi-i,#emp .emp-ch-i,#emp .emp-col-i,
+  #cm .cm-serie svg,
+  .cpf-zone .cpf-alert.bad b,.cpf-zone .cpf-alert.ok b,.cpf-zone .cpf-pc .ok b,.cpf-zone .cpf-pc .bad b,.cpf-zone .cpf-pc .ok svg,.cpf-zone .cpf-pc .bad svg,
+  #view-comparateur .ok>svg.cpx-gi,#view-comparateur .bad>svg.cpx-gi,.cpf-zone .cpx-gc-v .cpx-ic,
+  #eq .eq-etat.n2,#eq .eq-n.n2.on,#eq .eq-n.n2.on span,
+  #vt-host .a2-ce>b,#acc2 .a2-ce>b,
+  #cp-g .cp-stp:is(.paye,.valide),#cp-g .cp-stp:is(.paye,.valide) :is(svg,span),#cp-m .cp-stp:is(.paye,.valide),#cp-m .cp-stp:is(.paye,.valide) :is(svg,span),
+  #emp .emp-db-pas span.ok,#emp .emp-db-pas span.ok svg,
+  #view-comparateur :is(.ok,.bad)>i svg.cpx-gi,.cpf-zone :is(.ok,.bad)>i svg.cpx-gi
+,#vc#vc#vc#vc){color:#F2F2F4!important}
+/* « Mode boss », posé dans sa zone teintée : un gris clair */
+html.v2 :is(.cpt-co-boss em
+,#vc#vc#vc#vc){color:rgba(237,237,240,.7)!important}
+/* les icônes au trait posées dans une tuile verte / rouge du guide (points forts et faibles, styles, notes) : en blanc */
+html.v2 :is(.cpf-zone .cpx-gp .cpf-pc :is(.ok,.bad)>b .cpx-gi,.cpf-zone .cpx-sty-c:is(.ok,.bad) .cpx-gi,.cpf-zone .cpx-gp .cpf-rc>b .cpx-gi,.cpf-zone .cpx-pf.lic .cpx-gi
+,#vc#vc#vc#vc){stroke:#F2F2F4!important}
