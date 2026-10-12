@@ -1023,3 +1023,83 @@ function cpdReglesRendre(b){
   var oA=window.renderAccountRules;
   if(typeof oA==='function')window.renderAccountRules=function(){var r=oA.apply(this,arguments);try{if(cptV2())cpdReglesSous(document.querySelector('.acc-rules-section'))}catch(e){}return r};
 })();
+
+/* ══ La fenêtre « agrandir la courbe » (Equity · P&L par séance · Répartition), refaite (choix de l'utilisateur :
+   « c'est de l'ancien design, il faut upgrade ») : en-tête à logo et phase, le rail des vues, une bande de sept
+   chiffres à filets, la courbe du compte de la fiche (mêmes repères, survol, clavier, clic = la séance), les séances
+   en barres, la répartition des séances, puis toutes les séances en cartes à page de date. L'ancien thème garde
+   la fenêtre d'origine (son contenu est remis tel quel). ══ */
+(function(){
+  var orig=window.renderChartModal;if(typeof orig!=='function')return;
+  var VUES=[['equity','Courbe','courbe'],['bars','Séances','liste'],['dist','Répartition','cible']];
+  function boite(){return document.querySelector('#chart-modal-overlay .chart-modal')}
+  window.renderChartModal=function(){
+    var bx=boite();if(!bx)return orig.apply(this,arguments);
+    if(!bx._orig)bx._orig=bx.innerHTML;
+    if(!cptV2()){if(bx.classList.contains('cpg')){bx.classList.remove('cpg');bx.innerHTML=bx._orig}return orig.apply(this,arguments)}
+    var n=chartModalState.account, data=getUserData();if(!n||!data.accounts[n])return;
+    var E=cptEtat(n,data,currentPhase), S=computeAccountStats(E.pd), P=cpdPoints(E), mode=chartModalState.mode||'equity';
+    bx.classList.add('cpg');bx.setAttribute('data-casse','non');
+    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(E.a||data.accounts[n])?['Live','li']:['Financé','fi']);
+    var fm=function(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')};
+    var cl=function(v){return v>0?'hausse':v<0?'baisse':'nul'};
+    var pf=S.profitFactor===Infinity?'∞':S.profitFactor?S.profitFactor.toFixed(2):'—';
+    var k=function(lib,val,sous,c){return '<span class="cpg-k"><em>'+lib+'</em><b class="'+(c||'')+'">'+val+'</b>'+(sous?'<small>'+sous+'</small>':'')+'</span>'};
+    var ks='<div class="cpg-ks" data-carre>'
+      +k('P&amp;L total',fm(S.total),S.tradedDays+' séance'+(S.tradedDays>1?'s':''),cl(S.total))
+      +k('Réussite',Math.round(S.winRate)+' %',S.wins+' gagnante'+(S.wins>1?'s':'')+' · '+S.losses+' perdante'+(S.losses>1?'s':''))
+      +k('Profit factor',pf,S.losses?'gains ÷ pertes':'aucune perte')
+      +k('Meilleure',fm(S.best),'séance',cl(S.best))
+      +k('Pire',fm(S.worst),'séance',cl(S.worst))
+      +k('Plus gros recul',S.maxDD>0?'−$'+Math.round(S.maxDD).toLocaleString('en-US'):'$0','depuis un sommet',S.maxDD>0?'baisse':'')
+      +k('Moyenne',fm(S.avgPerDay),'par séance',cl(S.avgPerDay))
+      +'</div>';
+    var rail='<div class="cpg-rail" role="tablist" aria-label="Vue">'+VUES.map(function(v){
+      return '<button type="button" role="tab" class="chart-tab'+(mode===v[0]?' active':'')+'" data-mode="'+v[0]+'" aria-selected="'+(mode===v[0])+'" onclick="setChartMode(\''+v[0]+'\')">'+cptIco(v[2])+'<span>'+v[1]+'</span></button>'}).join('')+'</div>';
+    var sous=[cptE(E.firme||'—'),E.size?'$'+Math.round(E.size/1000)+'K':'',P.length+' séance'+(P.length>1?'s':'')].filter(Boolean).join(' · ');
+    var tete='<header class="cpg-h"><span class="cpg-lg">'+cptLogo(E.firme)+'</span><span class="cpg-t"><b>'+cptE(E.nom)+'</b><small><i class="cpg-ph '+ph[1]+'">'+ph[0]+'</i>'+sous+'</small></span>'
+      +rail+'<button type="button" class="chart-modal-close cpg-x" onclick="closeChartModal()" aria-label="Fermer">'+cptIco('x')+'</button></header>';
+    // la vue
+    var vue='';
+    if(!P.length)vue='<div class="cpg-vide">La courbe se dessinera dès la première séance.</div>';
+    else if(mode==='equity')vue='<div class="cpg-plot cpd-plot" tabindex="0" role="group" aria-label="La courbe du compte : flèches pour passer d’une séance à l’autre, Entrée pour l’ouvrir"></div>';
+    else if(mode==='bars')vue=cpgBarres(P,fm);
+    else vue=cpgRepart(P,fm);
+    // les séances en cartes
+    var cartes=E.days.map(function(d,i){
+      var f=cptFaite(d), v=parseFloat(d.pl)||0, dt=d.date?new Date(String(d.date).slice(0,10)+'T12:00:00'):null;
+      var pl=typeof plagesDe==='function'?plagesDe(d):[];
+      return '<div class="cpg-s '+(f?cl(v):'avenir')+'"><span class="cpg-pg" aria-hidden="true"><em>'+(dt?dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''):'—')+'</em><b>'+(dt?dt.getDate():'·')+'</b></span>'
+        +'<span class="cpg-s-t"><b>Séance '+(i+1)+'</b><small>'+(pl.length&&typeof plageTxt==='function'?cptE(pl.map(plageTxt).join(' · ')):f?'':'à venir')+'</small></span>'
+        +'<span class="cpg-s-v '+cl(v)+'">'+(f?fm(v):'—')+'</span></div>';
+    }).join('');
+    bx.innerHTML=tete+'<div class="cpg-b">'+ks+'<section class="cpg-pl" data-carre>'+vue+'</section>'
+      +'<section class="cpg-se"><h3>Toutes les séances <span>'+E.days.length+'</span></h3><div class="cpg-ss">'+cartes+'</div></section></div>';
+    if(mode==='equity'&&P.length){
+      var plot=bx.querySelector('.cpg-plot');
+      requestAnimationFrame(function(){try{cpdDessiner(plot,E,P,cpdLignes(E),cpdSeuils(E,P));cpdBrancherPlot(plot,E,P);plot.addEventListener('click',function(){if(plot._P)closeChartModal()},true)}catch(e){console.warn('courbe',e)}});
+    }
+  };
+  // Les séances en barres : une barre par séance, partie de zéro, la valeur au bout.
+  window.cpgBarres=function(P,fm){
+    var W=1000,H=300,m=Math.max.apply(null,P.map(function(x){return Math.abs(x.v)}).concat([1]));
+    var up=Math.max(0,Math.max.apply(null,P.map(function(x){return x.v}))), dn=Math.max(0,-Math.min.apply(null,P.map(function(x){return x.v}))), tt=(up+dn)||1;
+    var y0=24+(H-76)*up/tt, ech=(H-76)/tt, pas=W/P.length, bw=Math.min(54,Math.max(6,pas*.6));
+    var b=P.map(function(x,i){var h=Math.max(2,Math.abs(x.v)*ech), cx=i*pas+pas/2, y=x.v>=0?y0-h:y0;
+      return '<g class="'+(x.v>0?'p':x.v<0?'n':'z')+'"><rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" style="--k:'+i+'"/>'
+        +(P.length<=24?'<text x="'+cx.toFixed(1)+'" y="'+(x.v>=0?y-7:y+h+15).toFixed(1)+'">'+fm(x.v)+'</text>':'')
+        +'<text class="ax" x="'+cx.toFixed(1)+'" y="'+(H-6)+'">S'+x.k+'</text></g>'}).join('');
+    return '<div class="cpg-pt"><span class="cpg-pt-t">Le P&amp;L de chaque séance</span><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="cpg-bars"><line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="z0"/>'+b+'</svg></div>';
+  };
+  // La répartition : combien de séances dans chaque tranche de résultat.
+  window.cpgRepart=function(P,fm){
+    var v=P.map(function(x){return x.v}), lo=Math.min.apply(null,v), hi=Math.max.apply(null,v), N=Math.min(10,Math.max(4,Math.ceil(Math.sqrt(P.length))+2));
+    if(lo===hi){lo-=1;hi+=1}
+    var pas=(hi-lo)/N, B=[];for(var i=0;i<N;i++)B.push({a:lo+i*pas,b:lo+(i+1)*pas,n:0});
+    v.forEach(function(x){var i=Math.min(N-1,Math.floor((x-lo)/pas));B[i].n++});
+    var mx=Math.max.apply(null,B.map(function(x){return x.n}));
+    return '<div class="cpg-rp"><span class="cpg-pt-t">Combien de séances dans chaque tranche</span><div class="cpg-rp-g">'+B.map(function(x,i){
+      var mil=(x.a+x.b)/2, c=x.b<=0?'n':x.a>=0?'p':(mil>=0?'p':'n');
+      return '<div class="cpg-rp-c '+c+'" style="--k:'+i+'"><b>'+(x.n||'')+'</b><i style="height:'+(mx?x.n/mx*100:0).toFixed(1)+'%"></i><small>'+fm(x.a)+'<br>'+fm(x.b)+'</small></div>'}).join('')+'</div></div>';
+  };
+})();

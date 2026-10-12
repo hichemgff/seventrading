@@ -1686,6 +1686,11 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
   le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
+- **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ;
+  l'ancien thème retrouve le contenu d'origine) : en-tête à logo et phase, rail Courbe / Séances / Répartition (`.chart-tab`,
+  `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`,
+  `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances en barres (`cpgBarres`), la répartition
+  (`cpgRepart`), toutes les séances en cartes à page de date.
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
   Retour, le logo de la firme, le nom, la phase en pastille (Challenge / Financé / Live, « · cramé » / « · validé ») et la firme · taille
   si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points et traits qui
