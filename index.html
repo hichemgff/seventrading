@@ -14130,6 +14130,8 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-bp i::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--l);border-radius:3px;transform-origin:left}
 .kal-bp .v b{color:#4BE08A}.kal-bp .v i::before{background:#2FCB6E}
 .kal-bp .r b{color:#ff8a8e}.kal-bp .r i::before{background:#F2555A}
+/* la couleur suit le signe : un meilleur jour en perte est rouge ; un pire jour qui gagne reste neutre (comme « Pire séance » de la fiche) */
+.kal-bp .z b{color:#EDEDF0}.kal-bp .z i::before{background:rgba(255,255,255,.1)}
 .kal-bp button:hover b{filter:brightness(1.2)}
 .kal-salle .kal-k.serie>b{font-size:28px}
 .kal-k.serie>b svg{width:22px;height:22px;stroke:rgba(237,237,237,.4)}
@@ -20953,9 +20955,12 @@ html.v2 #account-page-host #modal-days .day-st-btn.fail>i{background:#E5484D}
 /* le total, au pied du journal : la part de l'objectif en barre pleine */
 html.v2 #account-page-host .modal-summary.cpd-som{position:relative;overflow:hidden;border-radius:18px!important;padding:16px 20px 26px!important;background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;
   background-image:var(--lg-voile)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important}
-html.v2 #account-page-host .modal-summary.cpd-som::after{content:''!important;display:block!important;position:absolute!important;left:20px;right:20px;bottom:12px;height:6px;border-radius:999px;
-  background:linear-gradient(90deg,var(--c,#2FCB6E) 0 var(--p,0%),rgba(255,255,255,.07) var(--p,0%) 100%)!important;opacity:1!important}
-html.v2 #account-page-host .modal-summary.cpd-som.neg::after{background:rgba(229,72,77,.5)!important}
+/* le total en barre : une piste neutre (::before) et la part faite au trait, comme les autres barres de la fiche (::after) */
+html.v2 #account-page-host .modal-summary.cpd-som::before{content:''!important;display:block!important;position:absolute!important;left:20px;right:20px;bottom:12px;height:6px;border-radius:999px;
+  background:rgba(255,255,255,.07)!important;pointer-events:none}
+html.v2 #account-page-host .modal-summary.cpd-som::after{content:''!important;display:block!important;position:absolute!important;left:20px;right:auto;bottom:12px;height:6px;border-radius:999px;
+  width:calc((100% - 40px)*var(--pf,0));min-width:6px;background:var(--cg-barf,rgba(47,203,110,.14))!important;box-shadow:inset 0 0 0 1px var(--cg-bart,rgba(75,224,138,.88))!important;opacity:1!important;pointer-events:none}
+html.v2 #account-page-host .modal-summary.cpd-som.neg::after{width:calc(100% - 40px);background:var(--cr-barf,rgba(242,85,90,.14))!important;box-shadow:inset 0 0 0 1px var(--cr-bart,rgba(255,138,142,.85))!important}
 html.v2 #account-page-host .modal-summary.cpd-som .summary-val{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:24px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
 
 /* ── les réglages : une icône par plaque ── */
@@ -23731,6 +23736,278 @@ html.v2-calme #md .md-toast,html.v2-calme #md .md-guide,html.v2-calme #md .md-ch
   #md .md-guide p{font-size:12.5px}
 }
 @media (pointer:coarse){#md .md-mis-r,#md .md-em-tabs button{min-height:40px}#md .md-eb .md-rond,#md .md-mi-go,#md .md-eb-r{min-height:40px;min-width:40px}}
+/* ══ Le vert de la carte certificat, partout (choix de l'utilisateur) ══
+   « Remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette couleur, le reste avec le vert que
+   j'aime » : le vert plein (#4BE08A) ne reste que sur les chiffres et le texte ; tout ce qui avait un fond vert —
+   aplat, voile délavé, dégradé, barre pleine — prend l'une de ces matières :
+   - la carte certificat (cartes, cases, pastilles, étiquettes, tuiles d'icône) : fond noir, lueur verte dans le coin,
+     liseré vert net ;
+   - la barre au trait (barres, jauges, segments) : un fond à peine teinté et un trait vert net autour ;
+   - le trait net (points, repères, traits de moins de 5 px) : #4BE08A plein, comme un chiffre ;
+   - l'aire d'une courbe : un souffle à 6 %.
+   Le rouge des pertes suit la même règle (#FF8A8E / #F2555A). Injecté en tout dernier par outils/comparateur/injecte.py.
+   Chaque règle passe par :is(…, #vc#vc#vc#vc) : la spécificité de quatre identifiants (le sélecteur fantôme ne vise
+   rien) l'emporte sur celles des modules, même en !important. Test : outils/tests/vert.mjs (et « rouge »). */
+html.v2{
+  --vc-f:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
+  --vc-b:rgba(75,224,138,.55);
+  --rc-f:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
+  --rc-b:rgba(255,138,142,.5);
+  --vb-f:rgba(47,203,110,.18);--vb-t:rgba(75,224,138,.9);
+  --rb-f:rgba(242,85,90,.18);--rb-t:rgba(255,138,142,.88);
+  --v-net:#4BE08A;--r-net:#F2555A;--v-txt:#4BE08A;--r-txt:#FF8A8E}
+
+/* ── 1. La carte certificat : pastilles, étiquettes, cases, tuiles (sans bordure : liseré en anneau intérieur) ── */
+html.v2 :is(
+  #view-dashboard .c-etat i.cpt-pill.ok,#view-dashboard .cpt-pill.ok,#view-dashboard .cpt-pill.v,.cpt-pill.ok,.cpt-pill.v,.cpt-pill.boss,
+  .cpt-sec-h .acc-grp-e em.passed,.cpt-sec-h .acc-grp-e em.payout,.acc-grp-e em.passed,.acc-grp-e em.payout,
+  .cpf-zone .cpx-px em,.cpx-px em,.cpx-tl-h em,.cpx-gc-h em.cpx-gc-p,.cpx-cw-o-p em,
+  .cpx-c-s i.cpf-ddt.dd-static,.cpx-gc-dd i.cpf-ddt.dd-static,.cpx-fm-t i.cpf-ddt.dd-static,.cpx-ddt-h i.cpf-ddt.dd-static,
+  .cpf-zone .cpx-sty-c.ok .cpx-sty-i,.cpx-pf span.cpx-pf-l,.cpf-zone .ok i,#view-comparateur .ok>i,
+  #cm .cc-sens.l,#cm .cc-mb-top,
+  #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p,
+  #cp-g .cp-etat.ok,#cp-m .cp-etat.ok,
+  #view-admin .adm-ec.up,
+  .cpd-sens.l
+,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:var(--v-txt)!important}
+/* les mêmes avec une bordure : le liseré passe par la bordure */
+html.v2 :is(
+  .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
+  #obj .obj-cours,#st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
+  #kal-p .kal-p-net.pos,#vt-host .vt-mb.top,#acc2 .vt-mb.top,
+  #cm .cm-serie,.cpt-bd.ok,.cpt-bd.ok.vif
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
+html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,#obj .obj-cours,#view-admin .adm-live,
+  #view-admin .cpf-adm-n,.cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
+,#vc#vc#vc#vc){color:var(--v-txt)!important}
+/* une tuile d'icône à la teinte de son ton (--t = r,g,b) : le certificat dans sa couleur */
+html.v2 :is(#acc2 .a2-tk-i
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(var(--t),.22),transparent 62%),linear-gradient(160deg,#141416,#0e0e0f 72%)!important;
+  box-shadow:inset 0 0 0 1px rgba(var(--t),.55)!important;color:rgb(var(--t))!important}
+/* les règles du compte (clip size) */
+html.v2 :is(.acc-rule.clip .cpt-rl-i
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;color:var(--v-txt)!important}
+
+/* ── 1 bis. Le certificat rouge ── */
+html.v2 :is(
+  .cpt-pill.ko,.acc-grp-e em.blown,.cpt-sec-h .acc-grp-e em.blown,
+  .cpx-c-s i.cpf-ddt.dd-trail,.cpx-gc-dd i.cpf-ddt.dd-trail,.cpx-fm-t i.cpf-ddt.dd-trail,.cpx-ddt-h i.cpf-ddt.dd-trail,
+  .cpf-zone .cpx-sty-c.bad .cpx-sty-i,.cpf-zone .bad i,
+  #cm .cc-sens.s,#view-sim .pf2-chips i.x,
+  #cp-g .dep em,#cp-m .dep em,#cp-m .cp-cmp.ko,#cp-g .cp-cmp.ko,#cp-g .cp-etat.ko,#cp-m .cp-etat.ko,
+  #view-admin .adm-ec.dn,#kal .kal-mac em,#acc2 .kal-mac em,.cpd-sens.s
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:var(--r-txt)!important}
+html.v2 :is(
+  .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
+  #kal-p .kal-p-net.neg,.cpt-bd.ko,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
+,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:none!important}
+html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpf-pill.bad,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame
+,#vc#vc#vc#vc){color:var(--r-txt)!important}
+/* la bascule Dépenses / Payouts du centre d'ajout */
+html.v2 :is(.cpa:not(.pay) .cpa-mode button.on
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:var(--r-txt)!important}
+html.v2 :is(.cpa.pay .cpa-mode button.on
+,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:var(--v-txt)!important}
+
+/* ── 2. Les barres au trait (vert) ── */
+html.v2 :is(
+  #view-dashboard .ab-hp i.ab-hp-v,#account-page-host .ab-hp i.ab-hp-v,.ab-hp i.ab-hp-v,
+  .cpt-tv-ls i,
+  #cp-g .cp-mb i.in,#cp-m .cp-mb i.in,#cp-g .d i.in,#cp-g .cp-code b.in,#cp-m .cp-code b.in,#cp-g .cp-bal-t i.in,#cp-m .cp-bal-t i.in,
+  #cp-g .cp-jg i,#cp-m .cp-jg i,#cp-g .cp-split i,#cp-m .cp-split i,#cp-m .cp-mo-g i.in,#cp-g .cp-mo-g i.in,
+  #vt-host .vt-mb-g i,#acc2 .vt-mb-g i,#vt-host .vt-jg i,#acc2 .vt-jg i,
+  #kal .kal-sem-b u.p,#acc2 .kal-sem-b u.p,
+  #st2 .st2-dv-p i.g,#st2 .st2-dg-c i.p,#st2 .st2-cas-b i.n,
+  #cm .cc-fr-l i.g,#cm .cc-bd i.g,#cm .cm-moral i.v,#cm .auj i.g,#cm .cc-cl-leg i.g,
+  .cpf-zone .cpf-ddr i.g,.cpf-ddr i.g,.cpf-zone .g u.cpx-bw,.cpx-fm-r i.cpx-bw,.cpf-zone .cpx-sty-r u.ok,.cpx-sty-r u.ok,.cpx-cw-bar u,
+  .cpf-zone .cpx-lec-j.facile u,.cpx-lec-j.facile u,
+  #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2,
+  #obj .obj-h.reussi i u,
+  .cpd-mini i,#view-admin .adm-jg em
+,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
+/* … et rouge */
+html.v2 :is(
+  #cp-g .g i.out,#cp-g .cp-bal-t i.out,#cp-m .cp-bal-t i.out,#cp-g .cp-code b.out,#cp-m .cp-code b.out,#cp-g .cp-mb i.out,#cp-m .cp-mb i.out,
+  #st2 .st2-dv-p i.p,#st2 .st2-dg-c i.n,#st2 .st2-cas-b i.f,
+  #cm .cc-fr-l i.r,#cm .cc-bd i.r,#cm .cc-cl-leg i.r,
+  .cpf-zone .cpf-ddr i.r,.cpf-ddr i.r,.cpf-zone .r u.cpx-bw,.cpf-zone .bas i.bas,.bas i.bas.cpx-bw,.cpf-zone .cpx-sty-r u.bad,.cpx-sty-r u.bad,
+  .cpf-zone .cpx-lec-j.dur u,.cpx-lec-j.dur u,
+  #obj .obj-h.manque i u
+,#vc#vc#vc#vc){background:var(--rb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
+/* le long / short fendu d'une carte : le fond rouge devient une barre au trait */
+html.v2 :is(.cpt-tv-ls
+,#vc#vc#vc#vc){background:var(--rb-f)!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
+/* le coup de la dernière séance du mode boss : un vert pâle au trait */
+html.v2 :is(.ab-hp i.ab-hp-c
+,#vc#vc#vc#vc){background:rgba(181,247,207,.22)!important;box-shadow:inset 0 0 0 1px rgba(181,247,207,.75)!important}
+/* les barres qui suivent la couleur de leur compte (--c / --c2) ou de leur ton (--t) */
+html.v2 :is(.cpt-l-bar i,#account-page-host .cpt-pc i.cpt-pc-v,.cpt-pc-v
+,#vc#vc#vc#vc){background:color-mix(in srgb,var(--c) 20%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2,var(--c)) 92%,transparent)!important}
+html.v2 :is(#acc2 .a2-tk-j u,#acc2 .a2-st .a2-tk-j u
+,#vc#vc#vc#vc){background:rgba(var(--t),.2)!important;box-shadow:inset 0 0 0 1px rgba(var(--t),.9)!important}
+/* les barres des coffres d'une firme : à la couleur de la firme, au trait */
+html.v2 :is(#vt-host .vt-cp-bar i:not(.z)
+,#vc#vc#vc#vc){background:color-mix(in srgb,var(--fc) 20%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 92%,transparent)!important;opacity:1!important}
+/* le meilleur mois du coffre : la barre au trait vert franc */
+html.v2 :is(#vt-host .vt-mb.top .vt-mb-g i,#acc2 .vt-mb.top .vt-mb-g i
+,#vc#vc#vc#vc){background:rgba(75,224,138,.26)!important;box-shadow:inset 0 0 0 1.5px #4BE08A!important}
+/* l'interrupteur d'admin allumé */
+html.v2 :is(.cpf-zone .cpf-sw.on i,.cpf-dlg .cpf-sw.on i
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important}
+
+/* ── 3. Le trait net : points, repères, traits fins ── */
+html.v2 :is(
+  .cpt-sec-b i.g,.cpt-cb-b i.g,.cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
+  #acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,
+  #cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln,
+  #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
+  .cpf-zone .cpx-lec-j u,.cpx-fm-h i.cpf-pdot.c0,.cpf-ddc i.cpf-pdot.c0,.on i.cpf-pdot.c0,.cpf-pdot.c0,
+  #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
+  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n i,#eq .eq-src i,#eq .eq-etat i,#eq .eq-leg i.vert,#eq .eq-fr-n i,
+  #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
+  #account-page-host .day-st-btn.ok i,#modal-days .day-st-btn.ok i
+,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
+html.v2 :is(.cpt-sec-b i.p,.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd i,#view-home .hn-eq-fil em.out,.hn-eq-fil em.out
+,#vc#vc#vc#vc){background:var(--r-net)!important;background-image:none!important}
+/* les points « en direct » à la teinte de leur ton */
+html.v2 :is(.cpt-s-live,.kal-s-live,.vt-live,.cp-s-live
+,#vc#vc#vc#vc){background:color-mix(in srgb,rgb(var(--t,75,224,138)) 70%,#fff 30%)!important}
+html.v2 :is(.cpt-fh-lab .cpt-s-live
+,#vc#vc#vc#vc){background:var(--c2,var(--c))!important}
+/* les étapes du parcours (fiche) : un rond noir cerclé de vert, un point net au centre */
+html.v2 :is(.cpt-pc-n.ok i
+,#vc#vc#vc#vc){background:radial-gradient(circle,var(--c2,var(--c)) 0 3px,#0e0e0f 3.5px)!important;border-color:var(--c2,var(--c))!important}
+
+/* ── 4. Les cases : calendrier, Discipline, Objectifs, légendes ── */
+html.v2 :is(.kal-j.pos
+,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(47,203,110,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;
+  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(75,224,138,calc(.28 + var(--i,0)*.5))!important}
+html.v2 :is(.kal-j.neg
+,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(242,85,90,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%)!important;
+  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(255,138,142,calc(.26 + var(--i,0)*.5))!important}
+html.v2 :is(.kal-j.pos .kal-j-pl,.kal-j.pos .kal-j-v,.kal-j.pos b
+,#vc#vc#vc#vc){color:var(--v-txt)!important}
+html.v2 :is(.kal-j.neg .kal-j-pl,.kal-j.neg .kal-j-v,.kal-j.neg b
+,#vc#vc#vc#vc){color:var(--r-txt)!important}
+/* la lueur qui monte du bas d'un jour : un souffle qui s'éteint vers le haut */
+html.v2 :is(.kal-j-niv
+,#vc#vc#vc#vc){background:linear-gradient(0deg,rgba(var(--c2,47,203,110),.2),transparent)!important;opacity:1!important}
+html.v2 :is(.kal-leg i.pos
+,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
+html.v2 :is(.kal-leg i.neg
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
+/* le sol du pupitre : des lignes plus discrètes */
+html.v2 :is(.kal-s-fond .sol
+,#vc#vc#vc#vc){opacity:.6!important}
+/* la Discipline : les jours tenus (40 %, 70 %, 100 %) en certificat de plus en plus franc, le jour raté en rouge */
+html.v2 :is(.dsc-leg i.p40,#dsc .dsc-j.p40
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.12),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(75,224,138,.3)!important}
+html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.2),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(75,224,138,.55)!important}
+html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.3),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1.5px #4BE08A!important}
+html.v2 :is(#dsc .dsc-j.p100 span,#dsc .dsc-j.p70 span
+,#vc#vc#vc#vc){color:var(--v-txt)!important}
+html.v2 :is(.dsc-leg i.p0,#dsc .dsc-j.p0
+,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
+html.v2 :is(#dsc .dsc-j.p0 span
+,#vc#vc#vc#vc){color:var(--r-txt)!important}
+/* les Objectifs : les périodes gagnées et manquées */
+html.v2 :is(#obj .obj-h.reussi,.obj-leg i.reussi
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
+html.v2 :is(#obj .obj-h.manque,.obj-leg i.manque
+,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
+/* l'Empire : la légende « payé » */
+html.v2 :is(#emp .k-paye i
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:#4BE08A!important}
+
+/* ── 5. Les graphiques en SVG ── */
+/* les barres : au trait */
+html.v2 :is(#acc2 .a2-se-svg rect.p
+,#vc#vc#vc#vc){fill:rgba(47,203,110,.16)!important;stroke:#4BE08A!important;stroke-width:1.2px!important;vector-effect:non-scaling-stroke}
+html.v2 :is(#acc2 .a2-se-svg rect.n
+,#vc#vc#vc#vc){fill:rgba(242,85,90,.16)!important;stroke:#FF8A8E!important;stroke-width:1.2px!important;vector-effect:non-scaling-stroke}
+/* les aires sous les courbes : un souffle */
+html.v2 :is(.cpt-sk .ai.g,.cpd-svg path.g,.cpd-aire .g,.cpd-sp.g .a,#cp-g .cp-c path.aire,#cp-m .cp-c path.aire,#cm .cm-cv path.a,.cpd-tvb-z .aire.g
+,#vc#vc#vc#vc){fill:rgba(75,224,138,.06)!important;fill-opacity:1!important}
+html.v2 :is(.cpt-sk .ai.p,.cpd-svg path.p,.cpd-aire .p,.cpd-sp.p .a,.cpd-tvb-z .aire.p
+,#vc#vc#vc#vc){fill:rgba(255,138,142,.06)!important;fill-opacity:1!important}
+/* les points du graphique « Mois par mois » : nets, et leur halo discret */
+html.v2 :is(#cp-g .ch-svg circle:not(.ch-halo),#cp-m .ch-svg circle:not(.ch-halo)
+,#vc#vc#vc#vc){fill:#4BE08A}
+html.v2 :is(#cp-g .ch-svg circle.ch-halo,#cp-m .ch-svg circle.ch-halo
+,#vc#vc#vc#vc){fill:#4BE08A!important;opacity:.16!important}
+
+/* le graphique « Mois par mois » (renderMoneyChart) : barres au trait, ligne nette, aire en souffle, légende assortie */
+html.v2 :is(.ch-svg g.ch-bar[fill*="chI"] *,.ch-svg g.ch-bar[fill*="chI"]
+,#vc#vc#vc#vc){fill:rgba(47,203,110,.16)!important;stroke:#4BE08A!important;stroke-width:1.2px!important;vector-effect:non-scaling-stroke}
+html.v2 :is(.ch-svg g.ch-bar[fill*="chO"] *,.ch-svg g.ch-bar[fill*="chO"]
+,#vc#vc#vc#vc){fill:rgba(242,85,90,.16)!important;stroke:#FF8A8E!important;stroke-width:1.2px!important;vector-effect:non-scaling-stroke}
+html.v2 :is(.ch-svg .ch-line[stroke="#1C9E5A" i]
+,#vc#vc#vc#vc){stroke:#4BE08A!important}
+html.v2 :is(.ch-svg .ch-area
+,#vc#vc#vc#vc){opacity:.4!important}
+html.v2 :is(.ch-legend i[style*="#1C9E5A" i]:not(.ln),.ch-legend i[style*="#2FCB6E" i]:not(.ln)
+,#vc#vc#vc#vc){background:rgba(47,203,110,.16)!important;box-shadow:inset 0 0 0 1px #4BE08A!important}
+html.v2 :is(.ch-legend i[style*="#E5484D" i]:not(.ln)
+,#vc#vc#vc#vc){background:rgba(242,85,90,.16)!important;box-shadow:inset 0 0 0 1px #FF8A8E!important}
+/* les aires des courbes du calendrier et de l'admin : un souffle */
+html.v2 :is(.kal-v-c svg path.aire,#view-admin .adm-sp path,#view-admin .adm-sp.in path
+,#vc#vc#vc#vc){opacity:.4!important}
+
+/* ── 6. Les lisérés, points et barres dessinés en CSS (::before / ::after) ── */
+/* le liseré du haut d'une carte, d'une plaque de la fiche, d'une ligne de la liste : le vert net du certificat (#4BE08A),
+   à l'opacité d'origine (à .55, c'est exactement le liseré de la carte certificat) */
+html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#account-page-host .modal-body.cpd-on.t-pos .cpd,
+  #acc2 .a2-ca:not(.neg):not(.li):not(.plus):not(.ajout),#emp-cite,#emp-terres
+,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
+/* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
+html.v2 :is(#mt-lance .mt-l-i
+,#vc#vc#vc#vc)::after{background:var(--v-net)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(75,224,138,.75)!important}
+html.v2 :is(#soc-host .cc-j.auj
+,#vc#vc#vc#vc)::after{background:var(--v-net)!important}
+html.v2 :is(#eq .eq-cpt .v
+,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
+/* le code-barres des jours (calendrier, accueil) : des barres au trait */
+html.v2 :is(.kal-code i.p
+,#vc#vc#vc#vc)::before{background:var(--vb-f)!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important;filter:none!important}
+html.v2 :is(.kal-code i.n
+,#vc#vc#vc#vc)::before{background:var(--rb-f)!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important;filter:none!important}
+html.v2 :is(.kal-code i.p.lie,.kal-code i.p:hover
+,#vc#vc#vc#vc)::before{background:rgba(47,203,110,.34)!important;box-shadow:inset 0 0 0 1px #4BE08A,0 0 10px rgba(75,224,138,.35)!important}
+html.v2 :is(.kal-code i.n.lie,.kal-code i.n:hover
+,#vc#vc#vc#vc)::before{background:rgba(242,85,90,.34)!important;box-shadow:inset 0 0 0 1px #FF8A8E,0 0 10px rgba(255,138,142,.35)!important}
+/* meilleur / pire jour du pupitre du calendrier */
+html.v2 :is(.kal-bp .v i
+,#vc#vc#vc#vc)::before{background:var(--vb-f)!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
+html.v2 :is(.kal-bp .r i
+,#vc#vc#vc#vc)::before{background:var(--rb-f)!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
+/* les légendes qui suivent leurs barres au trait : guide (objectif / drawdown), statistiques (par prop firm) */
+html.v2 :is(.cpf-zone .cpx-leg span.g,#st2 .st2-pf-leg span.v
+,#vc#vc#vc#vc)::before{background:var(--vb-f)!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
+html.v2 :is(.cpf-zone .cpx-leg span.r,#st2 .st2-pf-leg span.c
+,#vc#vc#vc#vc)::before{background:var(--rb-f)!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
+html.v2 :is(#st2 .st2-pf-bar i.v
+,#vc#vc#vc#vc){background:var(--vb-f)!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
+html.v2 :is(#st2 .st2-pf-bar i.c
+,#vc#vc#vc#vc){background:var(--rb-f)!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
+
+/* ── 7. Ce que color-mix() teinte de vert ── */
+/* la phase d'une carte de l'accueil (« Challenge », « Financé ») : une pastille certificat */
+html.v2 :is(#acc2 .a2-ca:not(.li):not(.neg) .a2-ca-ph
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important}
+html.v2 :is(#acc2 .a2-ca.neg:not(.li) .a2-ca-ph
+,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important}
+/* la formule choisie d'un guide : son liseré revient (l'effacement global des ombres l'avait retiré) */
+html.v2 :is(.cpf-zone .cpx-fm-c.on
+,#vc#vc#vc#vc){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 75%,transparent)!important}
+/* le « + » d'une carte de Cycles : la matière du certificat à la couleur de la firme (plus de disque plein) */
+html.v2 :is(.pf2-step button:last-child
+,#vc#vc#vc#vc){color:color-mix(in srgb,var(--fc) 72%,#fff)!important;
+  background:radial-gradient(120% 100% at 0 0,color-mix(in srgb,var(--fc) 30%,transparent),transparent 62%),linear-gradient(160deg,#17181a,#0e0e0f 72%)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 62%,transparent)!important}
+html.v2 :is(.pf2-step button:last-child:hover:not(:disabled)
+,#vc#vc#vc#vc){filter:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 90%,#fff),0 0 14px -2px color-mix(in srgb,var(--fc) 45%,transparent)!important}
 </style>
 <!--/CPF-->
 </head>
@@ -48557,7 +48834,7 @@ function cpfFaqAuto(f){
    navigation qui suit la lecture, puis dix sections qui apparaissent au défilement, chacune
    avec ses graphiques : cartes des formules, tuiles par taille, drawdown dessiné, horloge de
    clôture, frise du financé, notes en anneaux… Rien ne bouge en mouvement réduit. */
-var CPX_PC=['#2FCB6E','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
+var CPX_PC=['#4BE08A','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
 var CPX_GI={
   prix:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
   dd:'<path d="M3 6l5 5 4-3 5 6 4-3"/><path d="M3 19h18" stroke-dasharray="2 3"/>',
@@ -52983,8 +53260,8 @@ function kalMoisHTML(k,opt){
     +'</div>'
     +'<div data-carre class="kal-k kal-i-an"><span>Jours gagnants</span><div class="kal-k-a">'+anneau+'<b>'+(trad.length?pv+'<small>%</small>':'—')+'</b></div><em><i class="v">'+verts+' verts</i> · <i class="r">'+rouges+' rouges</i>'+(trades?' · '+Math.round(gagn/trades*100)+' % des trades':'')+'</em></div>'
     +'<div data-carre class="kal-k kal-i-bp"><span>Meilleur · pire jour</span>'
-      +'<div class="kal-bp"><button type="button" class="v" '+(best?'onclick="'+ouvre+'(\''+best.iso+'\')"':'disabled')+'><i style="--l:'+(best?Math.abs(best.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(best?kalM(best.pl):'—')+'</b><small>'+(best?'le '+new Date(best.iso+'T00:00:00').getDate():'')+'</small></button>'
-      +'<button type="button" class="r" '+(pire?'onclick="'+ouvre+'(\''+pire.iso+'\')"':'disabled')+'><i style="--l:'+(pire?Math.abs(pire.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(pire?kalM(pire.pl):'—')+'</b><small>'+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</small></button></div></div>'
+      +'<div class="kal-bp"><button type="button" class="'+(best&&best.pl<0?'r':best&&best.pl>0?'v':'z')+'" '+(best?'onclick="'+ouvre+'(\''+best.iso+'\')"':'disabled')+'><i style="--l:'+(best?Math.abs(best.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(best?kalM(best.pl):'—')+'</b><small>'+(best?'le '+new Date(best.iso+'T00:00:00').getDate():'')+'</small></button>'
+      +'<button type="button" class="'+(pire&&pire.pl<0?'r':'z')+'" '+(pire?'onclick="'+ouvre+'(\''+pire.iso+'\')"':'disabled')+'><i style="--l:'+(pire?Math.abs(pire.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(pire?kalM(pire.pl):'—')+'</b><small>'+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</small></button></div></div>'
     +'<div data-carre class="kal-k serie'+(serie?' vive':'')+'"><span>Série verte</span><b>'+kalIco('flamme')+serie+'<small>'+(serie>1?'jours':'jour')+'</small></b><span class="kal-pips" aria-hidden="true">'+pips+'</span><em>record du mois : '+bestSerie+' jour'+(bestSerie>1?'s':'')+'</em></div>'
     +(KAL.couches.argent?'<div data-carre class="kal-k kal-i-ar"><span>Argent réel</span><b class="kal-nb '+(pay-dep>=0?'v':'r')+'" data-v="'+(pay-dep)+'">'+kalM(pay-dep)+'</b><span class="kal-ar" aria-hidden="true"><i class="p" style="--l:'+(pay+dep?pay/(pay+dep)*100:0).toFixed(0)+'%"></i><i class="d" style="--l:'+(pay+dep?dep/(pay+dep)*100:0).toFixed(0)+'%"></i></span><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
     +(KAL.couches.jalons?'<div data-carre class="kal-k kal-i-jl"><span>Jalons</span><b class="jal"><i class="v">'+kalIco('ok')+nVal+'</i><i class="r">'+kalIco('x')+nCra+'</i></b><em>validés · cramés</em></div>':'')
@@ -72101,7 +72378,7 @@ function cpdRendre(E){
   try{cpdReglagesHabiller(b);cpdTvTete()}catch(e){console.warn('fiche',e)}
   // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
   var sm=b.querySelector(':scope>.modal-summary');
-  if(sm){sm.classList.add('cpd-som');sm.style.setProperty('--p',(E.st==='passed'?100:E.pct).toFixed(1)+'%');sm.classList.toggle('neg',E.total<0)}
+  if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
   requestAnimationFrame(cpdNavSuivre);
 }
 
@@ -74708,9 +74985,9 @@ function jdMenuReplier(off){
   }
 
   /* ══ 4. La pastille de chaque prop firm ══ */
-  var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#22C55E'],[/my ?funded|^mff/i,'#3B82F6'],[/top ?step/i,'#A855F7'],
-    [/tradeify/i,'#06B6D4'],[/lucid/i,'#2FCB6E'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444'],[/trade ?day/i,'#84CC16']];
-  var PAL=['#60A5FA','#34D399','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#4BE08A','#A78BFA','#F87171'];
+  var FIRMES=[[/apex/i,'#F97316'],[/take ?profit|^tpt/i,'#4BE08A'],[/my ?funded|^mff/i,'#3B82F6'],[/top ?step/i,'#A855F7'],
+    [/tradeify/i,'#06B6D4'],[/lucid/i,'#4BE08A'],[/alpha/i,'#EC4899'],[/bulenox/i,'#EAB308'],[/funded ?next/i,'#8B5CF6'],[/earn ?2 ?trade|^e2t/i,'#EF4444'],[/trade ?day/i,'#84CC16']];
+  var PAL=['#60A5FA','#4BE08A','#C084FC','#FB923C','#22D3EE','#F472B6','#FACC15','#4BE08A','#A78BFA','#F87171'];
   function couleur(f){
     for(var i=0;i<FIRMES.length;i++)if(FIRMES[i][0].test(f))return FIRMES[i][1];
     var h=0;for(i=0;i<f.length;i++)h=(h*31+f.charCodeAt(i))>>>0;

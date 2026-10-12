@@ -55,6 +55,9 @@ EM = ICI.parent / 'empire'
 css = css.replace(_resp, (EM / 'empire.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (EM / 'empire.js').read_text(encoding='utf-8')
 
+# Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
+# matière du certificat — en tout dernier, après or-rare et le monde.
+css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
      + js + '</script>\n<!--/CPF-JS-->\n')

@@ -1469,6 +1469,23 @@ même vert que les gains : `#2FCB6E` (base, `--v-green`), `#4BE08A` (clair), `#7
 d'`index.html` (objectifs d'autrefois, jalons, cycles, graphique « Mois par mois » `CH_IN`). La phase **Financé** prend
 ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduire de turquoise.
 
+### Le vert du certificat, partout (`outils/couleurs/vert.css`)
+
+Choix de l'utilisateur (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette couleur, le reste
+avec le vert que j'aime ») : **le vert plein ne reste que sur les chiffres et le texte** (`#4BE08A`) ; tout le reste prend la
+matière de la **carte certificat** — fond noir, lueur verte dans le coin, liseré vert net (`--vc-f` / `--vc-b` ; rouge
+`--rc-f` / `--rc-b`) : pastilles, étiquettes, cases (calendrier, Discipline, Objectifs), tuiles d'icône (au ton `--t`) — et
+une barre devient **un trait net autour d'un fond à peine teinté** (`--vb-f` / `--vb-t` ; rouge `--rb-*`), barres SVG
+comprises (`stroke` `#4BE08A`) ; les aires sous les courbes ne sont plus qu'un souffle ; lisérés, points et repères fins en
+`#4BE08A` net, jamais `#2FCB6E` (le liseré du haut des cartes, de la fiche, de la liste, à son opacité d'origine). Lucid,
+Take Profit Trader, la palette des firmes (`v7.js`) et la première formule des guides (`CPX_PC`) prennent ce vert ; les « + »
+de Cycles prennent la matière du certificat à la couleur de leur firme ; la formule choisie d'un guide retrouve son liseré.
+Même règle pour le rouge des pertes. Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après
+`or-rare.css`) ; chaque règle est forcée par `html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe
+devant les règles des modules, même en `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde
+(`#md`), l'écran d'accès, le bilan, Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert
+plein, le reste en certificat ou au trait. Test : `vert.mjs` (et `rouge`, 390 844).
+
 ### L'or rare (`outils/boutons/or-rare.css`)
 
 Choix de l'utilisateur : « de l'or un peu trop partout, ça fait pas classe — rare, léger, équilibré ». L'or ne reste
@@ -1618,7 +1635,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
   et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
   **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
-  caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre, puis les
+  caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre (piste neutre et part faite au trait, `--pf`), puis les
   **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
   vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
   jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
@@ -1795,6 +1812,7 @@ node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (e
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
+node vert.mjs              # le vert du certificat : aucun aplat, voile ni barre pleine en vert hors des chiffres (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 

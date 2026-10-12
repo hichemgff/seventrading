@@ -382,6 +382,8 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-bp i::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--l);border-radius:3px;transform-origin:left}
 .kal-bp .v b{color:#4BE08A}.kal-bp .v i::before{background:#2FCB6E}
 .kal-bp .r b{color:#ff8a8e}.kal-bp .r i::before{background:#F2555A}
+/* la couleur suit le signe : un meilleur jour en perte est rouge ; un pire jour qui gagne reste neutre (comme « Pire séance » de la fiche) */
+.kal-bp .z b{color:#EDEDF0}.kal-bp .z i::before{background:rgba(255,255,255,.1)}
 .kal-bp button:hover b{filter:brightness(1.2)}
 .kal-salle .kal-k.serie>b{font-size:28px}
 .kal-k.serie>b svg{width:22px;height:22px;stroke:rgba(237,237,237,.4)}

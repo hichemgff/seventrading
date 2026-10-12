@@ -1,0 +1,133 @@
+// Le vert « délavé » : liste tout fond vert (aplat, voile, dégradé fort, barre pleine, aire de courbe) qui n'est pas à la
+// matière de la carte certificat. Choix de l'utilisateur : « remplace tout le vert du site que j'aime pas, laisse que les
+// chiffres dans cette couleur, le reste avec le vert que j'aime » — le vert plein ne reste que sur les chiffres (le texte) ;
+// cartes, cases, pastilles, icônes, barres prennent la matière du certificat (fond noir, lueur verte dans le coin, liseré
+// vert net) ou un trait vert net autour d'un fond à peine teinté. Même règle pour le rouge des pertes (« rouge » à part).
+//   node vert.mjs [largeur hauteur] [rouge] [json]
+// Sans rien à signaler : « OK   aucun vert délavé ». Les sélecteurs trouvés vont aussi dans shots/vert.json.
+import fs from 'fs';
+import {ouvrir,empireGros,S} from './base.mjs';
+import {communaute} from './sfmock.mjs';
+const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
+const ROUGE=A.includes('rouge');
+const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
+const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
+await p.route(/flag-icons/,r=>r.continue());
+await empireGros(p);await communaute(p);
+await p.evaluate(()=>{window.fbFns=window.fbFns||null;currentUser=Object.assign(currentUser||{},{uid:'moi',email:'eyniss.bouzned@gmail.com'})});
+const F="try{closeModal()}catch(e){};['cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
+  +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
+const K=()=>Object.keys(getUserData().accounts);
+const etats=[
+ ['accueil',"switchView('home')"],
+ ['challenges',"switchView('dashboard');openPhase('challenge')"],['challenges liste',"switchView('dashboard');openPhase('challenge');accVue('vue','liste')"],
+ ['financés',"switchView('dashboard');accVue('vue','cartes');openPhase('funded')"],['live',"switchView('dashboard');openPhase('live')"],
+ ['fiche challenge',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0])"],
+ ['fiche financée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k)"],
+ ['séance ouverte',"var d=document.querySelector('#modal-days .day-card .dc-sum');d&&d.click()"],
+ ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
+ ['objectifs',"switchView('goals')"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],
+ ['dictionnaire',"switchView('dico')"],
+ ['compta',"switchView('compta-global')"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
+ ['ajout payout',"switchView('compta-global');cpaOuvrir('saisie','payout','payout')"],
+ ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
+ ['certificat',"switchView('payout');var P=(getUserData().accounting||{}).payouts||[];P.length&&vcOuvrir('pay',P[0].id)"],
+ ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
+ ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
+ ['empire',"switchView('empire')"],
+ ['commu fil',"switchView('commu');socOnglet('fil')"],['commu profil',"switchView('commu');sfProfil(sfMoi())"],
+ ['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
+ ['comparateur',"switchView('comparateur');cpfAller('liste')"],
+ ['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
+ ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
+ ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"],
+ ['admin',"switchView('admin');try{cpfAdmOnglet('pilotage')}catch(e){}"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
+ ['admin firmes',"switchView('admin');cpfAdmOnglet('firmes')"],['admin commu',"switchView('admin');cpfAdmOnglet('com')"]];
+const tout={};
+for(const [nom,js] of etats){
+  if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
+  if(!nom.startsWith('séance'))await p.evaluate(F);
+  try{await p.evaluate(js)}catch(e){console.log('!',nom,e.message.slice(0,80));continue}
+  await p.waitForTimeout(1400);
+  // tout faire paraître (blocs révélés au défilement) et finir les animations
+  await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));
+    document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
+  await p.waitForTimeout(250);
+  const r=await p.evaluate(([ROUGE])=>{
+    const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
+      const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
+    const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
+    // rgb() / rgba(), et color(srgb r g b / a) — ce que rend color-mix(in srgb, …)
+    const stops=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
+      const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, bl=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
+      return {c:ton(r,g,bl),a,l:hsl(r,g,bl).l}});
+    const VISE=ROUGE?'r':'v';
+    const bordVert=s=>['Top','Left','Right','Bottom'].some(k=>{const w=parseFloat(s['border'+k+'Width'])||0;if(w<.8)return false;const x=stops(s['border'+k+'Color'])[0];return x&&x.c===VISE&&x.a>=.4});
+    const exclu='#boot-overlay,#login-overlay,#md,.mapx-scene,#view-before30,#cpb-print,.cpb-doc,.jd-cal,.jd-av,.cm-av,.sf-av,.adm2-av,.pf-av,.v2-av';
+    const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-admin','view-dashboard','view-home','view-sim','cpa-ov','vc-ov','settings-modal','wizard-modal','modal-overlay'];
+    const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
+    const ech={};
+    const nomDe=e=>{const c=[...e.classList].filter(x=>!/^jd-|^vu$|^fini$|^deja$/.test(x)).slice(0,3).join('.');let a=e.parentElement;
+      while(a&&!(a.classList&&[...a.classList].filter(x=>!/^jd-/.test(x)).length)&&!a.id)a=a.parentElement;
+      const pa=a?(a.id&&!/^(dc|dc2|cpd|kal|sf|cm|vt|a2)-?\d/.test(a.id)?'#'+a.id:'.'+([...a.classList].filter(x=>!/^jd-/.test(x))[0]||'')):'';
+      return (pa?pa+' > ':'')+e.tagName.toLowerCase()+(c?'.'+c:'')};
+    const o={};
+    // 1. Les fonds HTML, et leurs pseudo-éléments (::before / ::after : barres d'un code-barres, pastilles dessinées en CSS)
+    const juge=(e,s,q,op,pe)=>{
+      const fond=stops(s.backgroundColor).filter(z=>z.c===VISE&&z.a>=.04);
+      const im=stops(s.backgroundImage), grad=im.filter(z=>z.c===VISE);
+      if(!fond.length&&!grad.length)return;
+      const sombre=im.some(z=>z.l<.13&&z.a>=.85)||stops(s.backgroundColor).some(z=>z.l<.13&&z.a>=.85);
+      const anneau=/inset/.test(s.boxShadow)&&stops(s.boxShadow).some(z=>z.c===VISE&&z.a>=.4);
+      const bv=bordVert(s)||anneau, maxA=Math.max(0,...fond.map(z=>z.a),...grad.map(z=>z.a))*Math.min(1,op);
+      if(sombre&&(maxA<=.4||!fond.length))return;       // la matière du certificat (et ses fenêtres allumées)
+      if(bv&&maxA<=.34)return;                          // un trait net autour d'un fond à peine teinté
+      const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
+      if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
+      if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
+      const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.85&&pc.l>=.52&&!grad.length;
+      if(net&&(Math.min(q.width,q.height)<=4||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)
+      if(Math.min(q.width,q.height)<=4&&grad.length&&!fond.length&&grad.every(z=>z.l>=.52))return;   // un liseré net qui s'éteint aux bouts
+      const k=hote(e)+' '+nomDe(e)+(pe||'')+(Math.min(q.width,q.height)<12?'  [fin]':'')+(fond.length?'':'  [dégradé]');
+      o[k]=(o[k]||0)+1;
+      if(!ech[k]){const tx=pe?'':(e.innerText||'').trim();ech[k]={w:Math.round(q.width),h:Math.round(q.height),b:parseFloat(s.borderTopWidth)||0,rad:s.borderTopLeftRadius,
+        txt:tx.slice(0,24),num:/\d/.test(tx),enf:pe?0:e.children.length,col:s.color,bg:s.backgroundColor,bi:s.backgroundImage.slice(0,90)}}};
+    document.querySelectorAll('body *').forEach(e=>{
+      if(e instanceof SVGElement)return;if(e.closest(exclu))return;
+      const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;
+      const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none')return;
+      let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;if(op<.15)return;x=x.parentElement}
+      juge(e,s,q,op,'');
+      for(const pe of ['::before','::after']){
+        const t=getComputedStyle(e,pe);if(!t||t.content==='none'||t.content==='normal'||t.display==='none'||t.visibility==='hidden')continue;
+        const w=parseFloat(t.width),h=parseFloat(t.height);if(!(w>=2&&h>=2))continue;   // la taille utilisée du pseudo-élément
+        const v=+t.opacity;juge(e,t,{width:w,height:h},op*(isNaN(v)?1:v),pe)}});
+    // 2. Les formes SVG
+    document.querySelectorAll('svg rect, svg path, svg circle, svg ellipse, svg polygon').forEach(e=>{
+      if(e.closest(exclu)||e.closest('defs,clipPath,mask,pattern,linearGradient,radialGradient'))return;
+      const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;
+      const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;
+      let f=stops(s.fill)[0];
+      if(!f&&/url\(/.test(s.fill)){const id=(s.fill.match(/url\("?#([^")]+)"?\)/)||[])[1];const g=id&&document.getElementById(id);
+        if(g){const st=[...g.querySelectorAll('stop')].map(x=>{const cs=getComputedStyle(x);const z=stops(cs.stopColor)[0];const so=parseFloat(cs.stopOpacity);if(z)z.a*=isNaN(so)?1:so;return z}).filter(Boolean);
+          f=st.filter(z=>z.c===VISE).sort((a,b)=>b.a-a.a)[0]||st[0];if(f&&st.some(z=>z.a<=.02))f=Object.assign({},f,{lueur:1})}}
+      if(!f||f.c!==VISE)return;
+      let op=(+s.fillOpacity||1)*(+s.opacity||1)*f.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
+      const st=stops(s.stroke)[0], sw=parseFloat(s.strokeWidth)||0, trait=st&&st.c===VISE&&st.a>=.5&&sw>=.8;
+      const aire=q.width*q.height;
+      if(trait&&op<=.34)return;
+      if(aire<40&&q.width<9&&q.height<9)return;        // un point de tête, un repère
+      if(f.l>=.52&&f.a>=.85&&q.width<=20&&q.height<=20)return;   // un point net
+      if(f.lueur&&op<=.2)return;                        // une aire qui s'éteint vers le bas (lueur)
+      if(op<(aire>3000?.09:.25))return;
+      const svg=e.ownerSVGElement||e.closest('svg');const k=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [svg]';
+      o[k]=(o[k]||0)+1;if(!ech[k])ech[k]={w:Math.round(q.width),h:Math.round(q.height),svg:1,op:+op.toFixed(2),fill:s.fill,stroke:s.stroke}});
+    return {o,ech}},[ROUGE]);
+  Object.entries(r.o).forEach(([k,n])=>{tout[k]=tout[k]||{n:0,v:new Set(),e:r.ech[k]};tout[k].n+=n;tout[k].v.add(nom)});
+}
+const L=Object.entries(tout).sort((a,b)=>b[1].n-a[1].n);
+L.forEach(([k,x])=>console.log(String(x.n).padStart(4),' ',k,'  ←',[...x.v].slice(0,6).join(', ')+(x.v.size>6?' …':''),A.includes('detail')&&x.e?'\n        '+JSON.stringify(x.e):''));
+try{fs.mkdirSync(S+'shots',{recursive:true});fs.writeFileSync(S+'shots/vert'+(ROUGE?'-rouge':'')+'.json',JSON.stringify(L.map(([k,x])=>({k,n:x.n,v:[...x.v],e:x.e})),null,1))}catch(e){}
+console.log(L.length?L.length+' sortes de '+(ROUGE?'rouge':'vert')+' délavé':'OK   aucun '+(ROUGE?'rouge':'vert')+' délavé');
+console.log(errs.length?errs.slice(0,4).join('\n'):'NO ERRORS');
+await fin();

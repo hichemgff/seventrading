@@ -792,7 +792,7 @@ function cpdRendre(E){
   try{cpdReglagesHabiller(b);cpdTvTete()}catch(e){console.warn('fiche',e)}
   // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
   var sm=b.querySelector(':scope>.modal-summary');
-  if(sm){sm.classList.add('cpd-som');sm.style.setProperty('--p',(E.st==='passed'?100:E.pct).toFixed(1)+'%');sm.classList.toggle('neg',E.total<0)}
+  if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
   requestAnimationFrame(cpdNavSuivre);
 }
 
