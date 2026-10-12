@@ -256,8 +256,8 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vt-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
 .vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(47,203,110,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(47,203,110,.32)}
 .vt-ce.chal::before{border-color:rgba(47,203,110,.14)}
-.vt-ce.chal header i.ok{color:#04201c;background:linear-gradient(180deg,rgba(47,203,110,.55),rgba(47,203,110,.55))}
-.vt-sceau.ok{pointer-events:none;color:#04201c;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.55),rgba(47,203,110,.55) 60%,#167A45);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(47,203,110,.45)}
+.vt-ce.chal header i.ok{color:#F2F2F4;background:linear-gradient(180deg,rgba(47,203,110,.55),rgba(47,203,110,.55))}
+.vt-sceau.ok{pointer-events:none;color:#F2F2F4;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.55),rgba(47,203,110,.55) 60%,#167A45);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(47,203,110,.45)}
 
 /* ─── La fenêtre du certificat ─── */
 .vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);

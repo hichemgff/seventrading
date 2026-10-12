@@ -3,7 +3,7 @@
 // chiffres dans cette couleur, le reste avec le vert que j'aime » — le vert plein ne reste que sur les chiffres (le texte) ;
 // cartes, cases, pastilles, icônes, barres prennent la matière du certificat (fond noir, lueur verte dans le coin, liseré
 // vert net) ou un trait vert net autour d'un fond à peine teinté. Même règle pour le rouge des pertes (« rouge » à part).
-//   node vert.mjs [largeur hauteur] [rouge|traits|blanc|pale] [seul=vue,vue] [json]
+//   node vert.mjs [largeur hauteur] [rouge|traits|blanc|pale|vif|surfond|noir] [seul=vue,vue] [json]
 //   « traits » : anneaux et arcs épais en vert pâle ou plein ; « blanc » : le blanc en accent (« arrête de mettre en accent
 //   le blanc ») ; « pale » : le vert pâle #4BE08A hors des chiffres (« le vert pâle c'est que pour les chiffres ») ;
 //   « vif » : tout élément vert plus vif que le liseré de la carte certificat (canal vert × opacité > 120) ;
@@ -13,13 +13,13 @@ import fs from 'fs';
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
-const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits'), BLANC=A.includes('blanc'), PALE=A.includes('pale'), VIF=A.includes('vif'), SURFOND=A.includes('surfond');
+const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits'), BLANC=A.includes('blanc'), PALE=A.includes('pale'), VIF=A.includes('vif'), SURFOND=A.includes('surfond'), NOIR=A.includes('noir');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
 await empireGros(p);await communaute(p);
 await p.evaluate(()=>{window.fbFns=window.fbFns||null;currentUser=Object.assign(currentUser||{},{uid:'moi',email:'eyniss.bouzned@gmail.com'})});
-const F="try{closeModal()}catch(e){};['cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
+const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
   +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
 const K=()=>Object.keys(getUserData().accounts);
 const etats=[
@@ -28,6 +28,7 @@ const etats=[
  ['financés',"switchView('dashboard');accVue('vue','cartes');openPhase('funded')"],['live',"switchView('dashboard');openPhase('live')"],
  ['fiche challenge',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0])"],
  ['fiche financée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k)"],
+ ['agrandir la courbe',"openPhase('challenge');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].challenge&&(D[k].challenge.days||[]).length>2);k&&openChartModal(k)"],
  ['séance ouverte',"var d=document.querySelector('#modal-days .day-card .dc-sum');d&&d.click()"],
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
  ['objectifs',"switchView('goals')"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],
@@ -57,7 +58,7 @@ for(const [nom,js] of etats){
   await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));
     document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
   await p.waitForTimeout(250);
-  const r=await p.evaluate(([ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND])=>{
+  const r=await p.evaluate(([ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR])=>{
     const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
       const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
     const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
@@ -79,6 +80,36 @@ for(const [nom,js] of etats){
     // 0 quater. Du vert sur du vert (« quand il y a le fond vert sombre, mets le texte ou l'icône en blanc pour que ça
     //    ressorte mieux, sinon ça fait trop de vert ») : un texte, un chiffre ou une icône verts (ou rouges) posés sur la
     //    matière du certificat de la même couleur (fond teinté, lueur, liseré) — le contenu doit être blanc.
+    // 0 quinquies. Jamais de noir sur du vert (« jamais de noir sur du vert, toujours du blanc ») : un texte sombre (ou une
+    //    icône sombre) posé sur un fond vert ou rouge assez couvrant — le contenu doit être blanc.
+    if(NOIR){
+      const coulN=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
+        const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
+        return {c:ton(r,g,b),a,l:hsl(r,g,b).l}});
+      const exN=exclu+',img,.jd-flogo,.cpb-doc,input,textarea,select,.mt-tv,.tradingview-widget-container';
+      const note=(k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
+      const fondN=e=>{let x=e;while(x&&x!==document.body){const s=getComputedStyle(x);
+          const L=coulN(s.backgroundColor).concat(s.backgroundImage!=='none'?coulN(s.backgroundImage):[]).filter(z=>z.a>.02);
+          if(L.length){const z=L.find(z=>(z.c==='v'||z.c==='r')&&z.a>=.35);return z?{t:z.c,el:x}:null}
+          x=x.parentElement}return null};
+      document.querySelectorAll('body *').forEach(e=>{
+        if(e.closest(exN))return;
+        const svg=e instanceof SVGElement;
+        if(svg&&!/^(path|circle|line|polyline|rect|ellipse|polygon|text)$/i.test(e.tagName))return;
+        const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;
+        const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.2)return;
+        let z=null,quoi='';
+        if(svg){const svgE=e.ownerSVGElement;const sq=svgE&&svgE.getBoundingClientRect();if(!sq||sq.width>40||sq.height>40)return;
+          const st=s.stroke!=='none'?coulN(s.stroke)[0]:null, fi=s.fill!=='none'?coulN(s.fill)[0]:null;
+          z=[st,fi].find(k=>k&&k.a>=.5&&k.l<.3);quoi='icône'}
+        else{const txt=[...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim());if(!txt)return;
+          const c=coulN(s.color)[0]||coulN(s.webkitTextFillColor)[0];if(!c||c.a<.5||c.l>=.3)return;z=c;quoi='texte'}
+        if(!z)return;
+        const f=fondN(svg?e.ownerSVGElement:e);if(!f)return;
+        note(hote(e)+' '+nomDe(f.el)+' ⟶ '+(svg?nomDe(e.ownerSVGElement):nomDe(e))+'  ['+quoi+' sombre sur fond '+(f.t==='v'?'vert':'rouge')+']',{txt:svg?'':(e.textContent||'').trim().slice(0,30),col:svg?s.fill:s.color});
+      });
+      return {o,ech};
+    }
     if(SURFOND){
       const coul=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
@@ -306,12 +337,12 @@ for(const [nom,js] of etats){
       if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
       const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
       o[key]=(o[key]||0)+1;if(!ech[key])ech[key]={w:Math.round(q.width),h:Math.round(q.height),trait:+w.toFixed(1),op:+op.toFixed(2),stroke:s.stroke}});
-    return {o,ech}},[ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND]);
+    return {o,ech}},[ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR]);
   Object.entries(r.o).forEach(([k,n])=>{tout[k]=tout[k]||{n:0,v:new Set(),e:r.ech[k]};tout[k].n+=n;tout[k].v.add(nom)});
 }
 const L=Object.entries(tout).sort((a,b)=>b[1].n-a[1].n);
 L.forEach(([k,x])=>console.log(String(x.n).padStart(4),' ',k,'  ←',[...x.v].slice(0,6).join(', ')+(x.v.size>6?' …':''),A.includes('detail')&&x.e?'\n        '+JSON.stringify(x.e):''));
-try{fs.mkdirSync(S+'shots',{recursive:true});fs.writeFileSync(S+'shots/vert'+(ROUGE?'-rouge':'')+(BLANC?'-blanc':'')+(PALE?'-pale':'')+(VIF?'-vif':'')+(SURFOND?'-surfond':'')+'.json',JSON.stringify(L.map(([k,x])=>({k,n:x.n,v:[...x.v],e:x.e})),null,1))}catch(e){}
-console.log(SURFOND?(L.length?L.length+' sortes de texte ou d’icône colorés sur un fond de la même couleur':'OK   le contenu des fonds verts et rouges est blanc'):VIF?(L.length?L.length+' sortes de vert trop vif hors des chiffres':'OK   aucun vert plus vif que le liseré du certificat'):PALE?(L.length?L.length+' sortes de vert pâle hors des chiffres':'OK   vert pâle seulement sur les chiffres'):BLANC?(L.length?L.length+' sortes de blanc en accent':'OK   aucun blanc en accent'):L.length?L.length+' sortes de '+(ROUGE?'rouge':'vert')+' délavé':'OK   aucun '+(ROUGE?'rouge':'vert')+' délavé');
+try{fs.mkdirSync(S+'shots',{recursive:true});fs.writeFileSync(S+'shots/vert'+(ROUGE?'-rouge':'')+(BLANC?'-blanc':'')+(PALE?'-pale':'')+(VIF?'-vif':'')+(SURFOND?'-surfond':'')+(NOIR?'-noir':'')+'.json',JSON.stringify(L.map(([k,x])=>({k,n:x.n,v:[...x.v],e:x.e})),null,1))}catch(e){}
+console.log(NOIR?(L.length?L.length+' sortes de texte sombre sur du vert ou du rouge':'OK   jamais de noir sur du vert ni du rouge'):SURFOND?(L.length?L.length+' sortes de texte ou d’icône colorés sur un fond de la même couleur':'OK   le contenu des fonds verts et rouges est blanc'):VIF?(L.length?L.length+' sortes de vert trop vif hors des chiffres':'OK   aucun vert plus vif que le liseré du certificat'):PALE?(L.length?L.length+' sortes de vert pâle hors des chiffres':'OK   vert pâle seulement sur les chiffres'):BLANC?(L.length?L.length+' sortes de blanc en accent':'OK   aucun blanc en accent'):L.length?L.length+' sortes de '+(ROUGE?'rouge':'vert')+' délavé':'OK   aucun '+(ROUGE?'rouge':'vert')+' délavé');
 console.log(errs.length?errs.slice(0,4).join('\n'):'NO ERRORS');
 await fin();

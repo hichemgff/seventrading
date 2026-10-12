@@ -414,7 +414,7 @@ html.v2 :is(
   #view-home .hn-eq-c span svg,
   #account-page-host .cpd-tr .cpd-tr-v,#account-page-host .cpd-tr .hausse,#account-page-host .cpd-tr .baisse,#account-page-host .cpd-tr-m span,
   #account-page-host #modal-days .k-note .score-cell.active-high,#account-page-host #modal-days .k-note .score-cell.active-mid,#account-page-host #modal-days .k-note .score-cell.active-low,
-  #account-page-host .cpd-et.der.g,#account-page-host .cpd-et.der.p,#account-page-host .modal-remaining-grid .mr-cell.highlight .mr-val,
+  #account-page-host .cpd-et.der.g,#account-page-host .cpd-et.der.p,.cpg .cpd-et.der.g,.cpg .cpd-et.der.p,#account-page-host .modal-remaining-grid .mr-cell.highlight .mr-val,
   #account-page-host .acc-rule.clip .cpt-rl-i,#account-page-host .cpd-rg .acc-rule.clip .cpt-rl-i,#account-page-host .acc-rule.danger .cpt-rl-i,
   #account-page-host button.cpd-j.g b,#account-page-host button.cpd-j.p b,
   #account-page-host .cpd-jg-ce small,#account-page-host .cpd-jg-page em,#account-page-host .cpd-jg-portee,#account-page-host .cpd-jg-portee b,

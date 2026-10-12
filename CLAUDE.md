@@ -1521,6 +1521,9 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
   texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
   pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
+  **Jamais de noir sur du vert** (choix de l'utilisateur : « jamais de noir sur du vert, toujours du blanc ») : sur un fond vert ou
+  rouge, même plein, le texte et les icônes sont blancs `#F2F2F4` (étiquette du dernier point de la courbe de la fiche et de la
+  fenêtre « agrandir » — à la matière du certificat —, coches de la Discipline, sceau du coffre, pastilles du monde…). Test : `vert.mjs noir`.
 - **Les anneaux : le dégradé vert → noir, en plein, de la carte « Challenge validé »** (choix de l'utilisateur : « je veux pas voir
   ce vert [translucide] dans les anneaux nulle part ») : dégradés SVG communs `#jd-an-v` / `#jd-an-r` (posés par `v12.js`),
   `--ve-an` / `--re-an` dans `vert.css` (`url(#jd-an-v) #1A7842` : une couleur pleine de secours) — cadrans des comptes, de
@@ -1547,8 +1550,8 @@ Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après
 Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert pâle, le reste en vert profond.
 Test : `vert.mjs` — fonds délavés (sans option), `rouge`, `traits` (anneaux et arcs épais en vert pâle ou plein), `pale`
 (le vert pâle sur un élément), `vif` (un élément plus vif que le liseré du certificat : canal vert × opacité > 120),
-`surfond` (un texte, un chiffre ou une icône verts sur un fond vert sombre — ou rouges sur rouge), `blanc` (le blanc en
-accent) ; `seul=vue,…` ; et 390 844.
+`surfond` (un texte, un chiffre ou une icône verts sur un fond vert sombre — ou rouges sur rouge), `noir` (un texte ou une
+icône sombres sur un fond vert ou rouge), `blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
 
 ### L'or rare (`outils/boutons/or-rare.css`)
 

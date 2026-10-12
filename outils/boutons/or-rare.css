@@ -296,7 +296,7 @@ html.v2 .kal-mac em{color:#FFD1D3!important;background:rgba(229,72,77,.2)!import
 html.v2 :is(.a2-ce header i,.cpf-zone .cpx-gp .cpf-notes b em,.cpf-zone .cpx-b>i.n,.cpf-zone .cpx-cmp i,.cpx-cwov .cpx-cw-pin-r>span.premier .cpx-cw-lt,
   .cpf-zone .cpx-fr-n em,.v2-verite-d.mi,.vt-ty.ok){
   color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
-html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#06210f!important;stroke:#06210f!important;background:linear-gradient(180deg,rgba(47,203,110,.55),#22B35E)!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#F2F2F4!important;stroke:#F2F2F4!important;background:linear-gradient(180deg,rgba(47,203,110,.55),#22B35E)!important}
 html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-vt{color:#4BE08A!important}
 html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-bar u{background:linear-gradient(90deg,#1C9E5A,rgba(47,203,110,.55))!important;box-shadow:none!important}
 html.v2 .cpf-zone .cpx-gp .cpx-s h3::before{background:rgba(255,255,255,.35)!important}
@@ -309,7 +309,7 @@ html.v2 #vt-host.vt-sur::after{color:#F4F4F6!important;background:rgba(20,20,22,
 /* Cases cochées (partout) et coches de la Discipline : en vert. */
 html.v2{--jd-or:radial-gradient(120% 85% at 30% 10%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%),linear-gradient(180deg,#6EE7A0,#2FCB6E 52%,#1C9E5A)}
 html.v2 input[type=checkbox]:is(#jd-ck,[type=checkbox]):checked{border-color:rgba(160,245,195,.75)!important}
-html.v2 #dsc .dsc-it.on .dsc-ck{color:#06210f!important;border-color:rgba(110,231,160,.8)!important;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.55),rgba(47,203,110,.55) 55%,#1C9E5A)!important;box-shadow:0 0 12px -3px rgba(47,203,110,.45)!important}
+html.v2 #dsc .dsc-it.on .dsc-ck{color:#F2F2F4!important;border-color:rgba(110,231,160,.8)!important;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.55),rgba(47,203,110,.55) 55%,#1C9E5A)!important;box-shadow:0 0 12px -3px rgba(47,203,110,.45)!important}
 /* Le jour choisi dans le calendrier maison : un disque blanc (choisir n'est pas gagner). */
 html.v2 .jd-cal button.on{background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;color:#0d0d0f!important;box-shadow:none!important}
 /* La vitrine (accueil et coffre) : les montants sont des gains, en vert ; le record a un liseré vert. */
