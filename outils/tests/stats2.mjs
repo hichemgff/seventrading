@@ -1,5 +1,7 @@
-// Statistiques « le cockpit » (outils/stats/) : période et période jumelle, dédoublonnage
-// des comptes linkés, heure de Paris, coach et Discipline, états vides, rien qui déborde.
+// Statistiques « le cockpit » en salle de contrôle (outils/stats/) : le pupitre (net, écart à la jumelle,
+// courbe, code-barres, instruments), les plaques, le sommaire qui suit la lecture, période et période jumelle,
+// dédoublonnage des comptes linkés, heure de Paris, coach et Discipline, états vides, la palette, rien qui
+// déborde, cibles de 40 px au doigt, mouvement réduit.
 //   node stats2.mjs [1440 900]   puis   node stats2.mjs 390 844
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900);
@@ -73,11 +75,48 @@ ok(await p.evaluate(()=>[...document.querySelectorAll('#st2 [data-st]')].every(e
 // 3. La période
 ok(await p.evaluate(()=>(document.querySelector('.st2-barre .a2-rail .on')||{}).textContent==='30 jours'),'période par défaut : 30 jours');
 await cap('verdict','#st2-verdict');
+
+// 3 bis. Le pupitre : la salle de contrôle, le net, l'écart à la jumelle, la courbe et le code-barres.
+const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=window._st2D,E=D.EJ,E0=D.EJ0,Sr=D._sr;
+  const net=v.querySelector('.st2-net'),chip=v.querySelector('.st2-s-cmp'),c=getComputedStyle(net).color;
+  const cb=[...v.querySelectorAll('.st2-cb i')],tr=cb.filter(i=>/\b(g|p|z)\b/.test(i.className));
+  const d=E.net-E0.net;
+  return {salle:v.classList.contains('st2-salle'),fond:['sol','halo','rayon'].every(k=>v.querySelector('.st2-s-fond .'+k)),live:!!v.querySelector('.st2-s-live'),
+    mot:(v.querySelector('.st2-s-mot')||{}).textContent,net:+net.dataset.v,E:E.net,coul:c,
+    chip:chip?chip.textContent:'',chipCl:chip?chip.className:'',d,attendu:ST2_F.usd(d),
+    verdict:(v.querySelector('h2.st2-ve-v')||{}).textContent,
+    cols:Sr.cols.length,cb:cb.length,tr:tr.length,jours:Sr.cols.filter(o=>o.n>0).length,J:D.J.length,
+    ligne:!!v.querySelector('.st2-sc svg path.ligne'),gh:!!v.querySelector('.st2-sc svg path.gh'),J0:(D.J0||[]).length,
+    ks:v.querySelectorAll('dl.st2-ks>.st2-k').length,
+    ks5:['Journées vertes','Profit factor','Espérance par journée','Plus gros recul','Journées'].every(t=>[...v.querySelectorAll('dl.st2-ks dt')].some(x=>x.textContent.trim()===t))}});
+ok(pu.salle&&pu.fond&&pu.live,'pupitre en salle de contrôle : sol, halo, faisceau, point « en direct »');
+ok(pu.mot==='30 jours','le mot géant de la période : « '+pu.mot+' »');
+ok(Math.abs(pu.net-pu.E)<0.005,'net du pupitre = D.EJ.net ('+pu.net+')');
+ok(pu.E>0?/75, 224, 138/.test(pu.coul):pu.E<0?/255, 138, 142/.test(pu.coul):/255, 182, 107/.test(pu.coul),'net en '+(pu.E>0?'vert pâle':pu.E<0?'rouge':'orange')+' ('+pu.coul+')');
+ok(pu.chip.includes(pu.attendu)&&(Math.abs(pu.d)<50||(pu.d>0?/mieux/:/moins/).test(pu.chipCl))&&/(▲|▼)/.test(pu.chip),'écart à la jumelle : '+pu.chip.trim()+' (net − net d’avant = '+pu.attendu+')');
+ok(/^Tu (progresses|recules|tiens ton niveau)\.$/.test(pu.verdict)||/Première|trop courte/.test(pu.verdict),'la phrase du verdict : « '+pu.verdict+' »');
+ok(pu.cb===pu.cols&&pu.tr===pu.jours&&pu.jours===pu.J,'code-barres : '+pu.cb+' colonnes, '+pu.tr+' journées tradées (= '+pu.J+')');
+ok(pu.ligne&&(pu.J0?pu.gh:!pu.gh),'courbe du cumul et fantôme de la période d’avant ('+pu.J0+' journées avant)');
+ok(pu.ks===5&&pu.ks5,'cinq instruments : réussite, profit factor, espérance, recul, journées');
+// Survoler une barre du code-barres allume le même jour sur la courbe ; le viseur dit le cumul et la date.
+const lien=await p.evaluate(async()=>{const v=document.getElementById('st2-verdict');v.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,250));
+  const b=[...v.querySelectorAll('.st2-cb i[data-iso]')].filter(i=>/\b(g|p)\b/.test(i.className)).pop();const k=b.getAttribute('data-iso');
+  b.dispatchEvent(new PointerEvent('pointerenter',{bubbles:false,pointerType:'mouse'}));await new Promise(r=>setTimeout(r,80));
+  const pt=v.querySelector('.st2-sc-pt[data-iso="'+k+'"]');const r={k,pt:!!pt&&pt.classList.contains('lie'),on:v.classList.contains('lie-on'),vise:v.querySelector('.st2-sc').classList.contains('vise')};
+  b.dispatchEvent(new PointerEvent('pointerleave',{bubbles:false,pointerType:'mouse'}));await new Promise(r=>setTimeout(r,50));
+  r.apres=!v.classList.contains('lie-on');return r});
+ok(lien.pt&&lien.on&&lien.vise&&lien.apres,'une barre survolée allume son jour sur la courbe ('+lien.k+'), puis s’éteint');
+const vz=await p.evaluate(()=>{const r=document.querySelector('#st2-verdict .st2-sc').getBoundingClientRect();return {x:r.left+r.width*.6,y:r.top+r.height/2}});
+await p.mouse.move(vz.x,vz.y);await p.waitForTimeout(150);
+ok(await p.evaluate(()=>{const t=document.querySelector('#st2-tt.on');return !!t&&/Cumul/.test(t.textContent)&&/\d{4}/.test(t.textContent)}),'viseur du pupitre : « Cumul » et une date');
+await p.mouse.move(2,H-2);await p.waitForTimeout(100);
 const cov30=await p.evaluate(()=>document.querySelector('#st2-verdict .st2-cov').textContent);
 await p.click('.st2-barre [data-per="tout"]');await p.waitForTimeout(1500);
-const tt=await p.evaluate(()=>{const b=document.querySelector('#st2-verdict .st2-cf-c b');const S=statsCalc();const auj=todayISO();
-  return {v:+b.dataset.v,s:Object.keys(S.parJour).filter(k=>k<=auj).reduce((a,k)=>a+S.parJour[k].net,0),per:JSON.parse(localStorage['jd-st2']).per}});
-ok(Math.abs(tt.v-tt.s)<0.01&&tt.per==='tout','Depuis le début : cœur '+tt.v+' = Σ parJour '+tt.s.toFixed(2)+', per gardé « tout »');
+const tt=await p.evaluate(()=>{const b=document.querySelector('#st2-verdict .st2-net');const S=statsCalc();const auj=todayISO();
+  return {v:+b.dataset.v,s:Object.keys(S.parJour).filter(k=>k<=auj).reduce((a,k)=>a+S.parJour[k].net,0),per:JSON.parse(localStorage['jd-st2']).per,
+    mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent}});
+ok(Math.abs(tt.v-tt.s)<0.01&&tt.per==='tout','Depuis le début : net du pupitre '+tt.v+' = Σ parJour '+tt.s.toFixed(2)+', per gardé « tout »');
+ok(tt.mot==='Tout','Depuis le début : le mot géant dit « '+tt.mot+' »');
 // Les logos des firmes (toute l'histoire : toutes les firmes)
 const lg=await p.evaluate(()=>{const l=[...document.querySelectorAll('#st2-comptes .st2-pf-r .jd-flogo img')];
   return {n:l.length,etires:[...document.querySelectorAll('#st2-comptes .st2-pf-r .jd-flogo')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.abs(r.width-r.height)>1}).length}});
@@ -110,7 +149,7 @@ await p.click('.st2-barre [data-per="30j"]');await p.waitForTimeout(1500);
 
 // 6. Les deltas
 const ddl=await p.evaluate(()=>document.querySelectorAll('#st2-verdict .st2-k i.st2-up,#st2-verdict .st2-k i.st2-dn,#st2-verdict .st2-k i.st2-eg').length);
-ok(ddl>=3,'deltas du verdict contre la période d’avant ('+ddl+')');
+ok(ddl>=3,'deltas des instruments du pupitre contre la période d’avant ('+ddl+')');
 
 // 7. Le dédoublonnage des comptes linkés
 const dd=await p.evaluate(()=>{const d=getUserData(),D=st2Donnees(d),de=D.B.de,a=D.B.a;let net=0;
@@ -132,11 +171,11 @@ ok(par[2]<60,'cache ST2_OFF : '+par[2]+' clés (pas d’Intl par trade)');
 ok(await p.evaluate(()=>/Chicago/.test(document.querySelector('#st2-horaires .st2-tz').textContent)),'pastille « relevé en heure de Chicago »');
 
 // 9. Les bulles
-const zone=await p.evaluate(()=>{const z=document.querySelector('#st2-verdict .st2-trt .zo');z.scrollIntoView({block:'center'});return 1});
+const zone=await p.evaluate(()=>{const z=[...document.querySelectorAll('#st2-verdict .st2-cb i[data-st]')].pop();z.scrollIntoView({block:'center'});return 1});
 await p.waitForTimeout(250);
-const bz=await p.evaluate(()=>{const z=document.querySelector('#st2-verdict .st2-trt .zo').getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2}});
+const bz=await p.evaluate(()=>{const z=[...document.querySelectorAll('#st2-verdict .st2-cb i[data-st]')].pop().getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2}});
 await p.mouse.move(bz.x,bz.y);await p.waitForTimeout(150);
-ok(await p.evaluate(()=>{const t=document.querySelector('body>.a2-tt.on');return !!t&&/\$/.test(t.textContent)}),'bulle d’un trait du cadran (montant)');
+ok(await p.evaluate(()=>{const t=document.querySelector('body>.a2-tt.on');return !!t&&/\$/.test(t.textContent)}),'bulle d’une barre du code-barres (montant)');
 await p.evaluate(()=>document.querySelector('#st2-edge .st2-ja').scrollIntoView({block:'center'}));await p.waitForTimeout(250);
 const bj=await p.evaluate(()=>{const z=document.querySelector('#st2-edge .st2-ja').getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2}});
 await p.mouse.move(bj.x,bj.y);await p.waitForTimeout(150);
@@ -156,9 +195,9 @@ await p.mouse.move(2,H-2);
 
 // 11. La semaine : seule sa plaque se redessine
 ok(await p.evaluate(()=>document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled),'« Semaine suivante » désactivé sur la semaine en cours');
-const s0=await p.evaluate(()=>{document.getElementById('st2-courbe').dataset.x='1';return document.querySelector('#st2-semaine .a2-h').textContent});
+const s0=await p.evaluate(()=>{document.getElementById('st2-courbe').dataset.x='1';return document.querySelector('#st2-semaine .st2-pl-h').textContent});
 await p.click('#st2-semaine [aria-label="Semaine précédente"]');await p.waitForTimeout(250);
-const s1=await p.evaluate(()=>({h:document.querySelector('#st2-semaine .a2-h').textContent,x:document.getElementById('st2-courbe').dataset.x,nav:document.querySelectorAll('#st2 .st2-nav button').length,
+const s1=await p.evaluate(()=>({h:document.querySelector('#st2-semaine .st2-pl-h').textContent,x:document.getElementById('st2-courbe').dataset.x,nav:document.querySelectorAll('#st2 .st2-nav button').length,
   f:document.activeElement&&document.activeElement.getAttribute('aria-label')}));
 ok(s1.h!==s0&&s1.x==='1'&&s1.nav===10,'semaine précédente : l’en-tête change, la courbe n’est pas redessinée');
 ok(s1.f==='Semaine précédente','le focus reste sur la flèche');
@@ -177,6 +216,8 @@ await cap('horaires','#st2-horaires');
 // 8b. Les graphiques divergents (horloge, jours de la semaine) : zéro net, graduations, toutes les heures,
 // barres à l'échelle (3 px au moins), arrondies loin du zéro, liseré d'or (meilleure) et rouge (pire).
 const dg=await p.evaluate(()=>{
+  // Les barres se mesurent posées (l'entrée de leur plaque jouée).
+  document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));
   const out={};
   ['#st2-horaires .st2-ho-gr','#st2-horaires .st2-jw-gr','#st2-semaine .st2-se-gr'].forEach(sel=>{
     const g=document.querySelector(sel);if(!g){out[sel]=null;return}
@@ -202,7 +243,7 @@ ok(H1&&H1.zero&&H1.ys.includes('$0')&&H1.ys.length>=3,'horloge : ligne du zéro 
 ok(dg.ax.length===dg.heures||(innerW<=640&&dg.ax.length>=Math.ceil(dg.heures/2)),'horloge : les heures sur l’axe ('+dg.ax.join(' ')+')');
 ok(H1&&!H1.petites&&H1.arr&&H1.cale,'horloge : barres à l’échelle (3 px au moins), arrondies loin du zéro, posées sur le zéro');
 ok(H1&&(H1.pos?/solid/.test(H1.top)&&/(255, 255, 255|243, 220, 138)/.test(H1.top):!H1.top)&&(H1.neg?H1.pire==='solid':!H1.pire),'horloge : liseré blanc sur la meilleure tranche (s’il y en a une), rouge sur la pire');
-ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : même langage (zéro, graduations, barres)');
+ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : même langage (zéro, graduations, barres)'+(J1?' '+JSON.stringify({z:J1.zero,ys:J1.ys,p:J1.petites,a:J1.arr,c:J1.cale}):''));
 ok(S1&&S1.zero&&S1.arr&&S1.cale,'rapport de la semaine : même langage');
 const ma=await p.evaluate(()=>[...document.querySelectorAll('#st2-maniere .st2-mp h3')].map(h=>h.textContent));
 ok(['Long ou short','Par instrument','Combien de temps tu tiens','Le rang du trade dans la séance','Après une perte','Quand tu tiens tes règles'].every(t=>ma.includes(t)),'Ta manière : '+ma.join(' · '));
@@ -230,23 +271,23 @@ const lisible=await p.evaluate(async()=>{
     // Le français : jamais « à les », « sur depuis le début »… ni dans la page ni dans les bulles.
     const txt=h.innerText+' '+ST2_TIPS.join(' ').replace(/<[^>]+>/g,' ');
     const faute=(txt.match(/(?:\bà les |sur depuis|dans depuis|de depuis|\b1 (?:trade|journée) font|[0-9] -[0-9]|-\$)/g)||[]);
-    // Le cœur du cadran reste dans le disque libre (sous l'arc de réussite et son cran d'or).
-    const cf=h.querySelector('#st2-verdict .st2-cf-svg');let pire=0;
-    if(cf){const R=cf.getBoundingClientRect(),k=R.width/360,cx=R.left+R.width/2,cy=R.top+R.height/2;
-      h.querySelectorAll('#st2-verdict .st2-cf-c>*').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;
-        [[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].forEach(([x,y])=>{const dx=(x-cx)/k,dy=(y-cy)/k,d=Math.hypot(dx,dy),a=Math.abs(Math.atan2(dx,-dy)*180/Math.PI);
-          if(a<=152&&d>89)pire=Math.max(pire,d-89)})})}
+    // Le pupitre se lit : le net et la phrase tiennent dans leur colonne, la courbe ne passe pas dessous.
+    let pire=0;const g=h.querySelector('#st2-verdict .st2-s-g'),dr=h.querySelector('#st2-verdict .st2-s-d');
+    if(g&&dr){const G=g.getBoundingClientRect(),R=dr.getBoundingClientRect();
+      g.querySelectorAll('.st2-net,h2,.st2-s-cmp,.st2-ve-p').forEach(e=>{const r=e.getBoundingClientRect();if(r.width)pire=Math.max(pire,r.right-G.right-1,G.left-r.left-1)});
+      const ix=Math.min(G.right,R.right)-Math.max(G.left,R.left),iy=Math.min(G.bottom,R.bottom)-Math.max(G.top,R.top);if(ix>1&&iy>1)pire=Math.max(pire,Math.min(ix,iy))}
     // Rien de coupé par des points de suspension ou une coupe à deux lignes.
     const coupes=[...h.querySelectorAll('*')].filter(e=>{if(e.closest('.st2-nav,.a2-rail,[data-st2-rail],svg'))return false;const c=getComputedStyle(e);if(!e.clientWidth)return false;
       return (c.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)||(c.webkitLineClamp!=='none'&&c.webkitLineClamp&&e.scrollHeight>e.clientHeight+2)}).map(e=>e.textContent.trim().slice(0,40));
-    out.push({per,faute,pire:Math.round(pire*10)/10,coupes});
+    out.push({per,faute,pire:Math.round(pire*10)/10,coupes,mot:(h.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,B:window._st2D.B.code});
   }
   st2Per('30j');return out;
 });
 await p.waitForTimeout(1500);
+ok(lisible.every(o=>o.mot&&(o.per==='30j'?o.mot==='30 jours':o.per==='3m'?o.mot==='3 mois':o.per==='tout'?o.mot==='Tout':o.per==='an'?/^\d{4}$/.test(o.mot):/^[A-ZÉÛ][a-zéû]+( \d{4})?$/.test(o.mot))),'le mot géant suit la période : '+lisible.map(o=>o.per+' → '+o.mot).join(' · '));
 lisible.forEach(o=>{
   ok(!o.faute.length,'français ('+o.per+')'+(o.faute.length?' : '+o.faute.slice(0,4).join(' | '):''));
-  ok(o.pire===0,'cœur du cadran dans le disque libre ('+o.per+')'+(o.pire?' : dépasse de '+o.pire+' unités':''));
+  ok(o.pire<=0,'pupitre lisible ('+o.per+') : net et phrase dans leur colonne, rien sous la courbe'+(o.pire>0?' : dépasse de '+o.pire+' px':''));
   ok(!o.coupes.length,'aucun texte coupé ('+o.per+')'+(o.coupes.length?' : '+o.coupes.slice(0,6).join(' | '):''));
 });
 
@@ -280,7 +321,7 @@ if(lab){
 }else ok(false,'aucun bouton « Ajouter à ma Discipline »');
 
 // 21. La flèche suit le sens de l'écart : ▲ vert = mieux et plus haut, ▼ rouge = moins et plus bas (pire descente comprise).
-ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i.st2-dn')].every(i=>/^▼/.test(i.textContent))),'verdict : ▲ va avec le turquoise, ▼ avec le rouge');
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i.st2-dn')].every(i=>/^▼/.test(i.textContent))),'pupitre : ▲ va avec le vert, ▼ avec le rouge');
 
 // 22. La mémoire des trades : des frais corrigés (même longueur) ou un compte renommé se voient tout de suite.
 const mem=await p.evaluate(()=>{const d=getUserData(),a=d.accounts['ST-A-C'],tv=a.challenge.tv;const iso=tv.trades[0].date;
@@ -301,11 +342,23 @@ await p.evaluate(()=>{if(ST2.cts)st2CtsBascule()});
 ok(!!dbl&&dbl.n===1&&dbl.c===1,'double clic : '+(dbl?dbl.n+' fenêtre, « '+dbl.lab+' » ajoutée '+dbl.c+' fois':'aucun bouton à tester'));
 
 // 24. Mouvement réduit : les tracés sont là d'emblée (pas de trait caché le temps d'une animation).
-const calme=await p.evaluate(async()=>{document.documentElement.classList.add('v2-calme');st2Per('3m');await new Promise(r=>setTimeout(r,200));
-  const v=document.querySelector('#st2-verdict .st2-trt .v'), l=document.querySelector('#st2 .st2-co-l');
-  const r={cls:document.getElementById('st2').className,v:v?getComputedStyle(v).strokeDashoffset:'',l:l?getComputedStyle(l).strokeDasharray:''};
+const calme=await p.evaluate(async()=>{document.documentElement.classList.add('v2-calme');window.stEntree=1;renderStats();st2Per('3m');await new Promise(r=>setTimeout(r,200));
+  const h=document.getElementById('st2'),v=document.querySelector('#st2-verdict .st2-sc .ligne'), l=document.querySelector('#st2 .st2-co-l');
+  const an=document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.closest&&t.closest('#st2')&&a.playState==='running'});
+  const caches=[...h.querySelectorAll('.st2-pl')].filter(e=>+getComputedStyle(e).opacity<1).length;
+  const r={cls:h.className,v:v?getComputedStyle(v).strokeDashoffset:'',va:v?getComputedStyle(v).strokeDasharray:'',l:l?getComputedStyle(l).strokeDasharray:'',an:an.length,
+    noms:[...new Set(an.map(a=>a.animationName||a.transitionProperty||'?'))].slice(0,6).join(','),caches};
   document.documentElement.classList.remove('v2-calme');return r});
-ok(!/st2-entree|st2-trace/.test(calme.cls)&&(calme.v===''||calme.v==='0px')&&(calme.l===''||calme.l==='none'),'mouvement réduit : traits du cadran et courbe visibles tout de suite ('+calme.v+', '+calme.l+')');
+ok(!/st2-entree|st2-trace/.test(calme.cls)&&(calme.v===''||calme.v==='0px')&&(calme.va===''||calme.va==='none')&&(calme.l===''||calme.l==='none'),'mouvement réduit : courbes du pupitre et de la plaque visibles tout de suite ('+calme.v+', '+calme.l+')');
+ok(calme.an===0&&calme.caches===0,'mouvement réduit : aucune animation dans la page ('+calme.an+(calme.noms?' : '+calme.noms:'')+'), toutes les plaques là ('+calme.caches+' cachée)');
+// prefers-reduced-motion : la même chose, sans la classe de l'app.
+await p.emulateMedia({reducedMotion:'reduce'});
+const pr2=await p.evaluate(async()=>{window.stEntree=1;renderStats();await new Promise(r=>setTimeout(r,200));
+  return {an:document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.closest&&t.closest('#st2')&&a.playState==='running'}).length,
+    caches:[...document.querySelectorAll('#st2 .st2-pl')].filter(e=>+getComputedStyle(e).opacity<1).length}});
+await p.emulateMedia({reducedMotion:'no-preference'});
+ok(pr2.an===0&&pr2.caches===0,'prefers-reduced-motion : aucune animation, toutes les plaques là ('+pr2.an+', '+pr2.caches+')');
+await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(400);
 
 // 25. Le focus clavier survit au changement de période.
 await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.st2-barre [data-per="30j"]').focus()});
@@ -329,7 +382,7 @@ await p.waitForTimeout(2600);
 
 // 27. Au doigt : la bulle s'ouvre au-dessus de l'élément ; un premier toucher sur une journée la montre, le second ouvre le calendrier.
 const doigt=await p.evaluate(async()=>{
-  const z=document.querySelector('#st2-verdict .st2-trt .zo[data-kal]');if(!z)return null;
+  const z=[...document.querySelectorAll('#st2-verdict .st2-cb i[data-kal]')].pop();if(!z)return null;
   z.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));
   const tape=()=>{const r=z.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     z.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:x,clientY:y}));
@@ -377,15 +430,83 @@ for(const y of [700,1650,3200]){
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.getElementById('st2').classList.contains('st2-colle')),'en haut de page, la barre n’est pas collée (pas de voile)');
 // Les ancres : une section atteinte par le sommaire s'arrête sous la barre et son fondu.
-await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-aller="st2-edge"]').click());await p.waitForTimeout(1200);
+await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-aller="st2-edge"]').click());
+// Le défilement est doux : on attend qu'il se pose (le moteur de rendu des tests est lent).
+await p.waitForTimeout(600);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}
 const anc=await p.evaluate(()=>{const s=document.getElementById('st2-edge').getBoundingClientRect(),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:s.top,b:b.bottom}});
 ok(anc.s>=anc.b+12&&anc.s<=anc.b+60,'ancre : la section s’arrête sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
+// 17c. Le sommaire suit la lecture, section par section, et sa pastille se pose sous le bouton choisi.
+const suivi=await p.evaluate(async()=>{const out=[];const ids=[...document.querySelectorAll('#st2>section')].map(s=>s.id);
+  for(const id of ids){const s=document.getElementById(id);
+    const y=s.getBoundingClientRect().top+scrollY-st2DockBas()-30;window.scrollTo(0,Math.max(0,y));
+    await new Promise(r=>setTimeout(r,1000));st2NavSuivre(true);await new Promise(r=>setTimeout(r,550));
+    const on=document.querySelector('#st2 .st2-nav button.on'),pil=document.querySelector('#st2 .st2-nav-pil');
+    const m=(pil.style.transform||'').match(/translateX\(([-\d.]+)px\)/);
+    const bas=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+    out.push({id,on:on&&on.getAttribute('data-aller'),cale:!!on&&!!m&&Math.abs(+m[1]-on.offsetLeft)<1.5&&Math.abs(parseFloat(pil.style.width)-on.offsetWidth)<1.5,bas})}
+  window.scrollTo(0,0);return out});
+ok(suivi.every(o=>o.on===o.id||(o.bas&&o.on===suivi[suivi.length-1].id)),'le sommaire suit la lecture : '+suivi.map(o=>o.id.slice(4)+(o.on===o.id?'':'→'+(o.on||'∅').slice(4))).join(' · '));
+ok(suivi.every(o=>o.cale),'la pastille se pose sous le bouton de la section lue');
+await p.waitForTimeout(300);
+
 // 16. Rien ne déborde
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
-const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail]')})
+const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail],.st2-s-fond,.st2-pl-dec')})
   .map(e=>(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+' '+Math.round(e.getBoundingClientRect().right)).slice(0,8));
 ok(!deb.length,'rien ne déborde à '+W+' px'+(deb.length?' : '+deb.join(' ; '):''));
+
+// 16 bis. Au doigt (sous 860 px) : boutons, onglets et pastilles d'au moins 40 px.
+if(W<=860){
+  const petits=await p.evaluate(()=>[...document.querySelectorAll('#st2 button,#st2 [role=tab],#st2 a[href]')].filter(b=>{if(b.closest('[hidden]')||!b.offsetParent)return false;
+    const r=b.getBoundingClientRect();return r.width&&(r.height<39.5||r.width<39.5)}).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||b.className).slice(0,24)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)).slice(0,8));
+  ok(!petits.length,'au doigt, cibles d’au moins 40 px'+(petits.length?' : '+petits.join(' | '):''));
+}
+// 16 ter. La palette : le vert pâle seulement pour les chiffres et le texte ; un vert d'élément jamais plus clair
+// que le vert profond de la maison (--ve-p) ; aucun blanc en accent (anneau, barre, point, trait) ; pas d'or plein.
+const pal=await p.evaluate(()=>{
+  const rgba=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/g);return (m||[]).map(x=>{const v=x.replace(/rgba?\(|\)/g,'').split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}})};
+  const hsl=c=>{const r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+    if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return {h,s,l}};
+  const ve=rgba(getComputedStyle(document.documentElement).getPropertyValue('--ve-p'))[0]||{a:.55};
+  const maxA=Math.max(.55,ve.a)+.02, bad=[];
+  const vert=c=>{const x=hsl(c);return x.h>=105&&x.h<=165&&x.s>.35&&c.a>.04}, pale=c=>hsl(c).l>=.52;
+  const blanc=c=>c.r>235&&c.g>235&&c.b>235;
+  const nom=e=>(e.getAttribute&&e.getAttribute('class')||e.tagName).toString().slice(0,40);
+  const voir=(e,pseudo)=>{const c=getComputedStyle(e,pseudo);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return;
+    const svg=!pseudo&&e instanceof SVGElement, texte=/^(text|tspan)$/i.test(e.tagName);
+    // Une icône au trait (24 px au plus) prend la couleur de son texte : elle n'est pas un accent.
+    const ico=svg&&(()=>{const o=e.ownerSVGElement||e, r=o.getBoundingClientRect();return r.width<=26&&r.height<=26})();
+    if(ico)return;
+    const props=['backgroundColor','borderTopColor','borderLeftColor','outlineColor','boxShadow'].concat(svg?(texte?['stroke']:['fill','stroke']):[]);
+    props.forEach(k=>{const v=c[k];if(!v||v==='none')return;
+      if(k.startsWith('border')&&parseFloat(c[k.replace('Color','Width')])<0.5)return;
+      if(k==='outlineColor'&&(c.outlineStyle==='none'||parseFloat(c.outlineWidth)<0.5))return;
+      if(k==='stroke'&&parseFloat(c.strokeWidth)<0.5)return;
+      rgba(v).forEach(x=>{if(vert(x)&&(pale(x)||x.a>maxA))bad.push(nom(e)+(pseudo||'')+' '+k+' '+v);
+        if(blanc(x)&&x.a>=.5&&(k==='stroke'||k==='fill'||k==='outlineColor'||(k==='backgroundColor'&&e.getBoundingClientRect().height<=14)))bad.push(nom(e)+(pseudo||'')+' blanc '+k+' '+v);
+        const hh=hsl(x);if(hh.h>=38&&hh.h<=52&&hh.s>.5&&x.a>.85&&k==='backgroundColor'&&!e.closest('.st2-or'))bad.push(nom(e)+(pseudo||'')+' or plein '+v)})});
+    // Un dégradé vert : une lueur (au plus .2), ou le cœur d'un petit point d'état (au plus le vert de la maison).
+    const pt=(()=>{const r=e.getBoundingClientRect();return r.width<=16&&r.height<=16})();
+    rgba(c.backgroundImage).forEach(x=>{if(vert(x)&&(pale(x)||x.a>(pt?maxA:.2)))bad.push(nom(e)+(pseudo||'')+' dégradé '+c.backgroundImage.slice(0,60))});
+  };
+  document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo,.st2-or'))return;voir(e);voir(e,'::before');voir(e,'::after')});
+  return {bad:[...new Set(bad)],maxA:maxA.toFixed(2)}});
+ok(!pal.bad.length,'palette : vert profond (≤ '+pal.maxA+') sur les éléments, vert pâle au texte, aucun blanc en accent, aucun or plein'+(pal.bad.length?' : '+pal.bad.slice(0,8).join(' | '):''));
+
+// 16 quater. Sur la matière du certificat (fond sombre, lueur verte ou rouge), le texte, les chiffres et les icônes
+// sont blancs ; la couleur ne reste qu'au liseré, à la lueur et aux petits points d'état.
+const cert=await p.evaluate(()=>{
+  const rgba=s=>(String(s).match(/rgba?\([^)]+\)/g)||[]).map(x=>{const v=x.replace(/rgba?\(|\)/g,'').split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}});
+  const teinte=c=>{const mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b);if(mx-mn<40)return '';return c.g===mx&&c.g-c.r>60?'vert':c.r===mx&&c.r-c.g>60?'rouge':''};
+  const bad=[];let n=0;
+  document.querySelectorAll('#st2 *').forEach(e=>{const c=getComputedStyle(e);if(!/radial-gradient/.test(c.backgroundImage))return;
+    const t=rgba(c.backgroundImage).find(x=>x.a>=.1&&teinte(x));if(!t||!e.offsetParent)return;n++;
+    [e,...e.querySelectorAll('*')].forEach(x=>{if(x.closest('.jd-flogo'))return;const txt=[...x.childNodes].some(k=>k.nodeType===3&&k.textContent.trim());const ic=x.tagName==='svg';
+      if(!txt&&!ic)return;const k=getComputedStyle(x);if(k.display==='none'||!x.getClientRects().length)return;
+      const col=rgba(k.color)[0];if(col&&teinte(col))bad.push((e.className||e.tagName).toString().slice(0,26)+' › '+(x.textContent.trim()||x.tagName).slice(0,22)+' '+k.color)})});
+  return {n,bad:[...new Set(bad)]}});
+ok(cert.n>0&&!cert.bad.length,'matière du certificat ('+cert.n+' éléments) : texte, chiffres et icônes en blanc'+(cert.bad.length?' : '+cert.bad.slice(0,8).join(' | '):''));
 
 // 18. Les performances
 const ms=await p.evaluate(()=>{const l=[];for(let i=0;i<3;i++){window.stEntree=0;void document.getElementById('st2').offsetHeight;const t0=performance.now();renderStats();l.push(performance.now()-t0)}return Math.min(...l)});

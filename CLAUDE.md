@@ -1579,6 +1579,11 @@ depuis un groupe linké est copié dans chaque compte avec les mêmes `id` — u
 entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit l'heure du relevé (`data.tvFuseau`),
 décalage lu une fois par semaine (heure par heure la semaine d'un passage à l'heure d'été) dans le cache
 `ST2_OFF`, jamais d'`Intl` par trade. Pendant un rendu, `firmGroupOf` est mémorisé (`st2AvecCache`).
+**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres ») : le verdict devient **le pupitre**
+`#st2-verdict.st2-salle` (mot géant de la période, sol, halo qui suit la souris ; le net qui compte, la phrase face à la période
+jumelle ; la courbe du cumul avec la jumelle en fantôme et le code-barres des journées ; cinq instruments à filets) et les
+autres blocs des **plaques de verre** (`st2SecHTML` : liseré du haut, titre à icône, mot géant en contour) qui paraissent au
+défilement ; contenu blanc sur la matière du certificat (« Dans tes règles » compris), éléments au vert sombre.
 Les dix plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
 **le verdict** (cadran des journées, phrase « Tu progresses / recules / tiens ton niveau », 4 tuiles avec
 delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
