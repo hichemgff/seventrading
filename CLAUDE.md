@@ -1485,8 +1485,9 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
   profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
   anneau sombre, pas blanc.
-- **L'équilibre (zéro, breakeven) est orange** `#FF9F43` (texte `#FFB66B`) : case du calendrier à 0 $, barre nulle du
-  code-barres, carte, fiche ou pupitre au P&L nul (`t-nul`, `.nul`), arc « moyen ».
+- **L'équilibre (zéro, breakeven) est orange** `#FF9F43` (texte `#FFB66B`) : case, semaine, mois (pupitre `eq`) ou année du
+  calendrier tradés à 0 $, barre nulle du code-barres, carte, fiche, pupitre ou en-tête de section au P&L nul (`t-nul`, `.nul`),
+  arc « moyen ». Ce qui n'a pas encore été tradé n'est pas un équilibre : chiffre neutre (`t-vide`, `vide`), éléments au vert profond.
 - Take Profit Trader, Lucid et deux teintes de la palette des firmes (`v7.js`) ont le vert profond `#2FCB6E`, comme la
   première formule des guides (`CPX_PC`) ; les « + » de Cycles prennent la matière du certificat à la couleur de leur firme.
 - La roue de l'équation : niveaux en vert profond / ambre / rouge, segments verrouillés en gris.
@@ -1577,7 +1578,9 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
 - **Un compte** (`cptEtat`) : les calculs de la carte d'origine — objectif du challenge, cycle du financé
   (`fundedCycle` : buffer → payout n°N → disponible, Apex), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
   drawdown **seulement à l'essai** (`ESSAI_DD`), carnet (`tvStats`), dernière séance, financé né d'un challenge validé
-  (`sourceChallengeName` → « Voir le financé »), ton : vert en gain, rouge en perte, violet live, gris cramé (`t-pos`…).
+  (`sourceChallengeName` → « Voir le financé »), ton : vert en gain, rouge en perte, violet live, gris cramé (`t-pos`…),
+  **orange à l'équilibre** (`t-nul` : P&L nul après des séances) et **neutre** pour un compte qui n'a pas encore tradé
+  (`t-vide` : chiffre blanc, éléments au vert profond ; aussi le pupitre des financés sans payout retiré).
   Classes de signe `hausse` / `baisse` (jamais `.pos` / `.neg` : règles globales en `!important`).
 - **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (mot de la page géant en contour, sol en
   perspective, halo qui suit la souris, « Ajouter un compte » en verre doré et « Lier des comptes » ; challenges : P&L
@@ -1585,10 +1588,16 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   posé à son avancement (logo cerclé de son ton, couloirs `cptLargPiste` pour ne pas se chevaucher, zone « Mode boss »
   de 50 à 100 %, clic = la fiche) ; cinq instruments : réussite / en cours / validés / cramés / reste à faire, ou
   retirable / payouts prêts / en cours / payés / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se
-  cache. **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme,
+  cache. Dans la course, « Mode boss » a sa propre rangée (les pions ne la touchent plus) et le logo d'un pion reste un
+  rond de 20 px (`flex:0 0 20px` : il s'étirait en ovale). **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme,
   « 50K »), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés, Payout), Grouper (Mois, Semaine,
-  Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections** (`.acc-grp.cpt-sec`) : nom, nombre,
-  états sans redire le titre, % validés d'un mois, bande des comptes (un trait vert / rouge par compte), P&L.
+  Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections** (`.acc-grp.cpt-sec`) : l'en-tête est
+  **une plaque de verre** (`cptSecTeteHTML`, choix de l'utilisateur : « ça faut me le styliser ») — liseré du haut et lueur
+  de coin au ton de son P&L (`pos` / `neg` / `nul` orange), nom et « N comptes », **anneau des issues** (`.cpt-sec-an` :
+  validés — payés pour un financé — en vert, cramés en rouge, et le taux), états en pastilles à point, accordés (« 1 cramé » ;
+  « N en mode boss », « à valider » dans « En cours »), **la bande des comptes en histogramme** autour de zéro (`.cpt-sec-b` :
+  une barre au trait par compte, gain au-dessus, perte en dessous, zéro en orange, bulle `data-tip`, barres plus larges
+  quand il y a peu de comptes `--bw`, qui poussent à l'arrivée), puis « P&L du mois » à droite.
   États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
   phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
 - **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,

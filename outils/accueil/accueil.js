@@ -300,7 +300,9 @@ function a2CarteHTML(c,i){
   else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
   var sous=c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
-  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
+  // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (chiffre neutre).
+  var zero=!c.live&&!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
+  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'

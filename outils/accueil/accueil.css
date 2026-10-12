@@ -470,6 +470,9 @@ html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important
 #acc2 .a2-ca-c b{font-size:23px;font-weight:700;color:#4BE08A;font-variant-numeric:tabular-nums}
 #acc2 .a2-ca.neg .a2-ca-c b{color:#FF8A8E}
 #acc2 .a2-ca.li .a2-ca-c b{color:#C4B5FD}
+#acc2 .a2-ca.nul{--c:#FF9F43;--c2:#FFB66B;--cf:rgba(255,159,67,.16)}
+#acc2 .a2-ca.nul .a2-ca-c b{color:#FFB66B}
+#acc2 .a2-ca.vide .a2-ca-c b{color:#F2F2F4}
 #acc2 .a2-ca-c em{font-size:10.5px;color:var(--a2-mu);white-space:nowrap;letter-spacing:.01em}
 /* la courbe du compte */
 .a2-ca-sk{display:block;width:100%;height:34px;margin:8px 0 0;overflow:visible}

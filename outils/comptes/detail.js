@@ -785,7 +785,7 @@ function cpdRendre(E){
   var b=cpdCorps();if(!b)return;
   if(!cptV2()){cpdRestaurer();return}
   b.classList.add('cpd-on');
-  b.classList.remove('t-pos','t-neg','t-li','t-nul','t-off');b.classList.add(E.ton);
+  b.classList.remove('t-pos','t-neg','t-li','t-nul','t-vide','t-off');b.classList.add(E.ton);
   try{cpdNavRendre(b,E)}catch(e){console.warn('sommaire',e)}
   try{cpdCourbeRendre(b,E)}catch(e){console.warn('courbe',e)}
   var cal=document.getElementById('cpt-fcal');

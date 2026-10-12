@@ -5,6 +5,7 @@ html.v2 #account-page-host .modal-body.cpd-on{--c:#2FCB6E;--cf:47,203,110;--t:75
 html.v2 #account-page-host .modal-body.cpd-on.t-neg{--c:#E5484D;--cf:229,72,77;--t:242,85,90}
 html.v2 #account-page-host .modal-body.cpd-on.t-li{--c:#8B5CF6;--cf:139,92,246;--t:196,181,253}
 html.v2 #account-page-host .modal-body.cpd-on.t-nul{--c:#FF9F43;--cf:255,159,67;--t:255,159,67}
+html.v2 #account-page-host .modal-body.cpd-on.t-vide{--c:#2FCB6E;--cf:47,203,110;--t:232,232,236}
 html.v2 #account-page-host .modal-body.cpd-on.t-off{--c:#77777F;--cf:150,150,158;--t:180,180,188}
 html.v2 #account-page-host .modal-body.cpd-on>.cpd-cache{display:none!important}
 

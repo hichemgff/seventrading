@@ -122,7 +122,8 @@ function cptEtat(name,data,ph){
   E.tv=null;
   try{var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];if(tr.length)E.tv=tvStats(tr,tvTauxFn(pd,a))}catch(_){}
   // Le ton de la carte : vert en gain, rouge en perte, violet live, gris quand il est cramé.
-  E.ton=st==='blown'?'t-off':E.live?'t-li':total<0?'t-neg':(total>0||st==='passed')?'t-pos':'t-nul';
+  // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (neutre).
+  E.ton=st==='blown'?'t-off':E.live?'t-li':total<0?'t-neg':(total>0||st==='passed')?'t-pos':E.nSe?'t-nul':'t-vide';
   // Le financé né d'un challenge validé.
   E.enfant='';
   if(st==='passed'&&ph==='challenge'){
@@ -579,25 +580,47 @@ function cptRendre(){
   }).join('');
   cptApres(grid);
 }
-/* L'en-tête d'une section : son nom, son nombre, ses états (sans redire le titre), la bande de ses
-   comptes (un trait par compte, vert / rouge), son P&L. */
+/* L'en-tête d'une section : une plaque de verre — son nom et son nombre de comptes, l'anneau de ses issues
+   (validés ou payés en vert, cramés en rouge), ses états en pastilles, la bande de ses comptes en histogramme
+   (un compte = une barre, gain au-dessus de zéro, perte en dessous) et son P&L. */
 function cptSecTeteHTML(k,l,E,data){
-  var pl=0, e={active:0,passed:0,blown:0}, po=0;
-  l.forEach(function(n){pl+=E[n].total;e[E[n].st]++;if(data.accounts[n].payoutSorti)po++});
-  var puces=['active','passed','blown'].filter(function(s){return e[s]&&!(k==='encours'&&s==='active')})
-    .map(function(s){return '<em class="'+s+'">'+e[s]+' '+ACC_ETATS[s]+'</em>'}).join('');
-  if(po)puces+='<em class="payout">'+po+' payout'+(po>1?'s':'')+'</em>';
-  var fini=e.passed+e.blown, taux=fini?Math.round(e.passed/fini*100):null;
+  var pl=0, e={active:0,passed:0,blown:0}, po=0, boss=0, prets=0, fin=l.length&&E[l[0]].ph==='funded';
+  l.forEach(function(n){var x=E[n];pl+=x.total;e[x.st]++;if(x.nPay||data.accounts[n].payoutSorti)po++;if(x.boss)boss++;if(x.st==='active'&&x.fait)prets++});
+  var acc=function(v,s,p){return v+' '+(v>1?p:s)};
+  var puces='';
+  if(k!=='encours'&&e.active)puces+='<em class="active">'+e.active+' en cours</em>';
+  if(!fin&&e.passed)puces+='<em class="passed">'+acc(e.passed,'validé','validés')+'</em>';
+  if(po)puces+='<em class="payout">'+(fin?acc(po,'payé','payés'):acc(po,'payout','payouts'))+'</em>';
+  if(e.blown)puces+='<em class="blown">'+acc(e.blown,'cramé','cramés')+'</em>';
+  if(k==='encours'&&boss)puces+='<em class="boss">'+boss+' en mode boss</em>';
+  if(k==='encours'&&prets)puces+='<em class="pret">'+acc(prets,fin?'payout prêt':'à valider',fin?'payouts prêts':'à valider')+'</em>';
+  // L'anneau des issues : un challenge se juge sur les terminés, un financé sur tous ses comptes.
+  var an='';
+  if(k!=='encours'){
+    var tot=fin?l.length:e.passed+e.blown, bon=fin?po:e.passed, mal=e.blown;
+    if(tot){
+      var C=2*Math.PI*14, vb=bon/tot*C, vm=Math.min(C-vb,mal/tot*C), taux=Math.round(bon/tot*100);
+      an='<span class="cpt-sec-an" data-tip="'+cptE(fin?bon+' compte'+(bon>1?'s':'')+' payé'+(bon>1?'s':'')+' sur '+tot:e.passed+' validé'+(e.passed>1?'s':'')+' sur '+tot+' terminé'+(tot>1?'s':''))+'">'
+        +'<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="f"/>'
+        +(vb?'<circle cx="17" cy="17" r="14" class="b" stroke-dasharray="'+vb.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 17 17)"/>':'')
+        +(vm?'<circle cx="17" cy="17" r="14" class="m" stroke-dasharray="'+vm.toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-vb).toFixed(1)+'" transform="rotate(-90 17 17)"/>':'')
+        +'</svg><span><b class="taux">'+taux+' %</b><small>'+(fin?'payés':'validés')+'</small></span></span>';
+    }
+  }
+  // La bande des comptes : un histogramme autour de zéro (40 comptes au plus), une bulle par barre.
   var mx=1;l.forEach(function(n){mx=Math.max(mx,Math.abs(E[n].total))});
-  var bande='<span class="cpt-sec-b" aria-hidden="true">'+l.slice(0,40).map(function(n){var v=E[n].total;
-    return '<i class="'+(v>0?'g':v<0?'p':'z')+'" style="--h:'+(Math.max(.12,Math.abs(v)/mx)).toFixed(2)+'"></i>'}).join('')+'</span>';
-  return '<button type="button" class="acc-grp-h cpt-sec-h" aria-expanded="'+(accPlie[k]?'false':'true')+'" onclick="accPlier(\''+cptJs(k)+'\')">'
+  var bw=l.length<=6?10:l.length<=16?8:6;   // peu de comptes : des barres plus larges
+  var bande='<span class="cpt-sec-b" style="--bw:'+bw+'px">'+l.slice(0,40).map(function(n,i){var v=E[n].total;
+    return '<i class="'+(v>0?'g':v<0?'p':'z')+'" style="--h:'+(Math.max(.1,Math.abs(v)/mx)).toFixed(2)+';--k:'+i+'" data-tip="'+cptE(E[n].nom+' · '+cptS(v))+'"></i>'}).join('')+'</span>';
+  var lib=k==='encours'?'P&L en cours':/^\d{4}-\d{2}$/.test(k)?'P&L du mois':'P&L';
+  return '<button type="button" class="acc-grp-h cpt-sec-h '+(pl>0?'pos':pl<0?'neg':'nul')+'" aria-expanded="'+(accPlie[k]?'false':'true')+'" onclick="accPlier(\''+cptJs(k)+'\')">'
     +'<span class="acc-grp-ch" aria-hidden="true"></span>'
-    +'<span class="acc-grp-t">'+cptE(accLibelle(k))+'</span>'
-    +'<span class="acc-grp-n">'+l.length+'</span>'
-    +'<span class="acc-grp-e">'+puces+(taux!=null&&k!=='encours'?'<em class="taux">'+taux+' % validés</em>':'')+'</span>'
+    +'<span class="cpt-sec-id"><span class="acc-grp-t">'+cptE(accLibelle(k))+'</span>'
+      +'<span class="cpt-sec-sous"><span class="acc-grp-n">'+l.length+'</span>compte'+(l.length>1?'s':'')+'</span></span>'
+    +an
+    +'<span class="acc-grp-e">'+puces+'</span>'
     +bande
-    +'<span class="acc-grp-pl '+(pl>0?'hausse':pl<0?'baisse':'')+'">'+cptS(pl)+'</span>'
+    +'<span class="cpt-sec-r"><small>'+lib+'</small><span class="acc-grp-pl '+(pl>0?'hausse':pl<0?'baisse':'nul')+'">'+cptS(pl)+'</span></span>'
   +'</button>';
 }
 function cptVideHTML(nTous,fil,P){
@@ -663,7 +686,8 @@ function cptSalle(data,tous,E,P){
   if(P.k==='challenge'){
     var pl=0, reste=0, boss=0;act.forEach(function(n){pl+=E[n].total;reste+=E[n].reste;if(E[n].boss)boss++});
     var prets=act.filter(function(n){return E[n].fait}).length;
-    big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':'t-nul';
+    // À zéro : l'équilibre si l'un d'eux a tradé, sinon rien n'a encore commencé.
+    big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
     bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
     ks.push(cptInstrHTML('Réussite',taux==null?'—':Math.round(taux)+' %',fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé',taux,'anneau'));
     ks.push(cptInstrHTML('En cours',String(act.length),boss?boss+' en mode boss':(prets?prets+' à valider':'')));
@@ -674,7 +698,7 @@ function cptSalle(data,tous,E,P){
     var po=0, nPo=0, payes=0, libre=0, dispo=0;
     tous.forEach(function(n){po+=E[n].po;nPo+=E[n].nPay;if(E[n].nPay)payes++});
     act.forEach(function(n){var C=E[n].cyc;if(C){libre+=C.libre;if(C.etape==='dispo')dispo++}});
-    big=po;ton=po>0?'t-pos':'t-nul';
+    big=po;ton=po>0?'t-pos':'t-vide';   // aucun payout retiré : rien à saluer, ce n'est pas un équilibre
     bigLab=nPo?nPo+' payout'+(nPo>1?'s':'')+' retiré'+(nPo>1?'s':'')+' sur '+tous.length+' '+(tous.length>1?P.des:P.un):'Aucun payout retiré pour l’instant';
     ks.push(cptInstrHTML('Retirable',act.length?cptM(libre):'—',act.length?'sur '+act.length+' compte'+(act.length>1?'s':'')+' en cours':'','',libre>0?'v':''));
     ks.push(cptInstrHTML('Payouts prêts',String(dispo),dispo?'à retirer maintenant':'aucun pour l’instant','',dispo?'v':''));
@@ -695,7 +719,7 @@ function cptSalle(data,tous,E,P){
     var hv=fond+'<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
       +'<span class="cpt-s-lab"><i class="cpt-s-live"></i>'+cptE(P.titre)+'</span><b class="cpt-s-titre">'+V[0]+'</b><span class="cpt-s-sous">'+V[1]+'</span>'+boutons+'</div></div>';
     if(h.dataset.sig!==hv){h.innerHTML=hv;h.dataset.sig=hv;cptSalleLier(h)}
-    h.className='cpt-salle t-nul vide';
+    h.className='cpt-salle t-vide vide';
     return;
   }
   var html=fond

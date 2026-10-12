@@ -75,6 +75,7 @@
 .kal-k>b svg{width:20px;height:20px;fill:none;stroke:rgba(237,237,237,.5);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kal-k>em{font-style:normal;font-size:11.5px;color:var(--k-mute);line-height:1.4}
 .kal-k i.v,.kal-k b.v,.kal-k em i.v{color:#4BE08A;font-style:normal}
+.kal-k b.eq{color:#FFB66B}
 .kal-k i.r,.kal-k b.r,.kal-k em i.r{color:#ff9b9e;font-style:normal}
 .kal-k{container-type:inline-size}
 .kal-k b.duo{gap:2px 12px;flex-wrap:wrap;font-size:clamp(15px,7.2cqi,19px)}
@@ -85,8 +86,11 @@
 .kal-k b.jal svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4}
 .kal-k.vedette{position:relative;overflow:hidden}
 .kal-k.vedette>b{font-size:32px}
-.kal-k.vedette.pos>b{background:linear-gradient(180deg,#fff 10%,rgba(47,203,110,.85) 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kal-k.vedette.neg>b{background:linear-gradient(180deg,#fff 10%,#ffb3b5 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* le chiffre en couleur pleine (jamais de dégradé sur le vert ou le rouge) ; zéro : orange s'il a été tradé, neutre sinon */
+.kal-k.vedette.pos>b{color:#4BE08A}
+.kal-k.vedette.neg>b{color:#FF8A8E}
+.kal-k.vedette.eq>b{color:#FFB66B}
+.kal-k.vedette.vide>b{color:#F2F2F4}
 .kal-k.vedette::before{content:'';position:absolute;inset:-50% -30% auto auto;width:80%;height:160%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--k-in),.16),transparent 70%)}
 .kal-k.vedette.neg::before{background:radial-gradient(closest-side,rgba(var(--k-out),.16),transparent 70%)}
 .kal-k-a{display:flex;align-items:center;gap:10px}
@@ -160,13 +164,14 @@
 .kal-mo-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .kal-mo-h b{font-size:14px;color:#fff;font-weight:600}
 .kal-mo-h em{font-style:normal;font-size:13px;font-weight:600;color:var(--k-mute2)}
-.kal-mo-h em.v{color:#4BE08A}.kal-mo-h em.r{color:#ff9b9e}
+.kal-mo-h em.v{color:#4BE08A}.kal-mo-h em.r{color:#ff9b9e}.kal-mo-h em.eq{color:#FFB66B}
 .kal-mo-j,.kal-mo-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .kal-mo-j u{text-decoration:none;font-size:9px;text-align:center;color:var(--k-mute2)}
 .kal-mo-g i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05)}
 .kal-mo-g i.v{background:transparent}
 .kal-mo-g i.pos{background:rgba(var(--k-in),calc(.25 + var(--i)*.7))}
 .kal-mo-g i.neg{background:rgba(var(--k-out),calc(.25 + var(--i)*.7))}
+.kal-mo-g i.eq{background:rgba(255,159,67,.55)}
 .kal-mo-g i.auj{box-shadow:0 0 0 1.5px #fff}
 .kal-mo-p{font-size:11px;color:var(--k-mute2)}
 
@@ -188,6 +193,7 @@
 .kal-p-net b{font-size:30px;font-weight:600;letter-spacing:-.03em;color:#fff}
 .kal-p-net.pos{background:rgba(var(--k-in),.1);border-color:rgba(var(--k-in),.3)}.kal-p-net.pos b{color:#4BE08A}
 .kal-p-net.neg{background:rgba(var(--k-out),.1);border-color:rgba(var(--k-out),.3)}.kal-p-net.neg b{color:#ffb3b5}
+.kal-p-net.eq{background:rgba(255,159,67,.08);border-color:rgba(255,159,67,.4)}.kal-p-net.eq b{color:#FFB66B}
 .kal-p-net em{font-style:normal;font-size:12px;color:var(--k-mute)}
 .kal-p-s{margin:0 0 16px}
 .kal-p-s h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--k-mute);text-transform:none}
@@ -313,6 +319,8 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-salle{--t:75,224,138;--te:47,203,110;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;padding:0;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
 .kal-salle.neg{--t:242,85,90;--te:242,85,90}
+.kal-salle.eq{--t:255,182,107;--te:255,159,67}
+.kal-salle.vide{--t:232,232,236;--te:47,203,110}
 .kal-salle>.kal-k{position:relative;background:none;border:0;border-radius:0;padding:16px 18px 15px;box-shadow:-1px 0 0 rgba(255,255,255,.065),0 -1px 0 rgba(255,255,255,.065);transition:background .3s}
 .kal-salle>.kal-k:not(.vedette):hover{background:rgba(255,255,255,.025)}
 .kal-salle>.kal-k>span:first-child{font-size:11px;font-weight:600;color:rgba(237,237,237,.46);text-transform:uppercase}
@@ -445,6 +453,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-sem b{font-size:17px}
 .kal-sem.pos{border-color:rgba(var(--k-in),.25);box-shadow:inset 0 1.5px 0 rgba(var(--k-in),.4)}.kal-sem.pos b{color:#4BE08A}
 .kal-sem.neg{border-color:rgba(var(--k-out),.25);box-shadow:inset 0 1.5px 0 rgba(var(--k-out),.4)}.kal-sem.neg b{color:#ff8a8e}
+.kal-sem.eq{border-color:rgba(255,159,67,.3)}.kal-sem.eq b{color:#FFB66B}
 .kal-sem-b{display:flex;align-items:flex-end;gap:2px;height:24px;margin:4px 0 2px}
 .kal-sem-b u{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.08);transform-origin:bottom}
 .kal-sem-b u.p{height:var(--h);background:#2FCB6E}

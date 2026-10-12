@@ -97,7 +97,8 @@ html.v2 :is(
   #cm .cc-fr-l i.r,#cm .cc-bd i.r,#cm .cc-cl-leg i.r,
   .cpf-zone .cpf-ddr i.r,.cpf-ddr i.r,.cpf-zone .r u.cpx-bw,.cpf-zone .bas i.bas,.bas i.bas.cpx-bw,.cpf-zone .cpx-sty-r u.bad,.cpx-sty-r u.bad,
   .cpf-zone .cpx-lec-j.dur u,.cpx-lec-j.dur u,
-  #obj .obj-h.manque i u
+  #obj .obj-h.manque i u,
+  #kal .kal-sem-b u.n,#acc2 .kal-sem-b u.n
 ,#vc#vc#vc#vc){background:var(--rb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--rb-t)!important}
 /* le long / short fendu d'une carte : le fond rouge devient une barre au trait */
 html.v2 :is(.cpt-tv-ls
@@ -125,7 +126,7 @@ html.v2 :is(.cpf-zone .cpf-sw.on i,.cpf-dlg .cpf-sw.on i
 
 /* ── 3. Le trait net : points, repères, traits fins ── */
 html.v2 :is(
-  .cpt-sec-b i.g,.cpt-cb-b i.g,.cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
+  .cpt-cb-b i.g,.cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
   #acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,
   #cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln,
   #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
@@ -135,14 +136,14 @@ html.v2 :is(
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
   #account-page-host .day-st-btn.ok i,#modal-days .day-st-btn.ok i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
-html.v2 :is(.cpt-sec-b i.p,.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd i,#view-home .hn-eq-fil em.out,.hn-eq-fil em.out
+html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd i,#view-home .hn-eq-fil em.out,.hn-eq-fil em.out
 ,#vc#vc#vc#vc){background:var(--r-net)!important;background-image:none!important}
 /* les points « en direct » à la teinte de leur ton */
-html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,.kal-salle:not(.neg) .kal-s-live,.vt-live,.cp-hero:not(.neg):not(.nul) .cp-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
+html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,.kal-salle:not(.neg):not(.eq) .kal-s-live,.vt-live,.cp-hero:not(.neg):not(.nul) .cp-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
 ,#vc#vc#vc#vc){background:var(--ve-p)!important}
 html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
 ,#vc#vc#vc#vc)::after{border-color:var(--ve-p)!important}
-html.v2 :is(.cpt-salle.t-nul .cpt-s-live,.cp-hero.nul .cp-s-live,#modal-hero.t-nul .cpt-s-live
+html.v2 :is(.cpt-salle.t-nul .cpt-s-live,.cp-hero.nul .cp-s-live,#modal-hero.t-nul .cpt-s-live,.kal-salle.eq .kal-s-live
 ,#vc#vc#vc#vc){background:#FF9F43!important}
 html.v2 :is(.cpt-salle.t-nul .cpt-s-live,#modal-hero.t-nul .cpt-s-live
 ,#vc#vc#vc#vc)::after{border-color:#FF9F43!important}
@@ -242,7 +243,8 @@ html.v2 :is(.kal-v-c svg path.aire,#view-admin .adm-sp path,#view-admin .adm-sp.
 /* le liseré du haut d'une carte, d'une plaque de la fiche, d'une ligne de la liste : le vert profond du certificat,
    à l'opacité d'origine (à .55, c'est exactement le liseré de la carte certificat) */
 html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#account-page-host .modal-body.cpd-on.t-pos .cpd,
-  #acc2 .a2-ca:not(.neg):not(.li):not(.plus):not(.ajout),#emp-cite,#emp-terres
+  .account-card.cpt-c.t-vide,#modal-hero.cpt-fh.t-vide,.cpt-l.t-vide,#account-page-host .modal-body.cpd-on.t-vide .cpd,
+  #acc2 .a2-ca:not(.neg):not(.li):not(.nul):not(.plus):not(.ajout),#emp-cite,#emp-terres
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
 html.v2 :is(#mt-lance .mt-l-i
@@ -277,7 +279,7 @@ html.v2 :is(#st2 .st2-pf-bar i.c
 
 /* ── 7. Ce que color-mix() teinte de vert ── */
 /* la phase d'une carte de l'accueil (« Challenge », « Financé ») : une pastille certificat */
-html.v2 :is(#acc2 .a2-ca:not(.li):not(.neg) .a2-ca-ph
+html.v2 :is(#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-ca-ph
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important}
 html.v2 :is(#acc2 .a2-ca.neg:not(.li) .a2-ca-ph
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important}
@@ -297,15 +299,15 @@ html.v2 :is(.pf2-step button:last-child:hover:not(:disabled)
    l'orange du breakeven et le violet du live restent ; jamais de blanc en accent ── */
 /* les cadrans des comptes : cartes, fiche, accueil (crans allumés, anneau, point de tête) */
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on,
-  #acc2 .a2-ca:not(.li):not(.neg) .a2-an .cr line.on
+  #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .cr line.on
 ,#vc#vc#vc#vc){stroke:var(--ve-t)!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on.maj,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on.maj,
-  #acc2 .a2-ca:not(.li):not(.neg) .a2-an .cr line.on.maj
+  #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .cr line.on.maj
 ,#vc#vc#vc#vc){stroke:var(--ve-p)!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,
-  #acc2 .a2-ca:not(.li):not(.neg) .a2-an .v,#acc2 .a2-ca:not(.li):not(.neg) .a2-ja .v
+  #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .v,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-ja .v
 ,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:var(--ve-l)!important}
-html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li):not(.neg) .a2-an .pt
+html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .pt
 ,#vc#vc#vc#vc){fill:#0E0E10!important;stroke:var(--ve-p)!important;filter:var(--ve-l)!important}
 /* les autres anneaux, arcs et crans verts : réussite, jours gagnants, prochain payout, carnet, statistiques, Discipline,
    Objectifs, quiz, Empire, notes du comparateur et des guides, repères de l'accueil */
