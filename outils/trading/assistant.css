@@ -63,7 +63,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mt-pj-feu i{width:14px;height:14px;border-radius:50%;background:var(--f);box-shadow:0 0 14px var(--f)}
 .mt-pj-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .mt-pj-i svg{width:18px;height:18px;fill:none;stroke:#F2F2F4;stroke-width:1.8;stroke-linecap:round}
-.mt-pj-l{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mt-pj-l{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mt-pj-l>b{font-size:14.5px;font-weight:600;color:#fff;line-height:1.3}
 .mt-pj.vert .mt-pj-l>b{color:var(--mt-vert-t)}.mt-pj.prudence .mt-pj-l>b{color:var(--mt-ambre-t)}.mt-pj.stop .mt-pj-l>b{color:var(--mt-rouge-t)}
 .mt-pj-l>span{font-size:12.5px;line-height:1.45;color:var(--mt-mu)}

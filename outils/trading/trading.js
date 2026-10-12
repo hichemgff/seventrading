@@ -861,7 +861,7 @@ function mtB_comptes(el,x){
     var flCls=fl==null?'':fl-now<0?'passe':fl-now<5*60000?'rouge':fl-now<15*60000?'ambre':'';
     return {n:n,fl:fl,html:'<article class="mt-cpt '+ph+'">'
       +'<header><span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>'
-        +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i>'+MT_PH[ph]+(F?' · '+esc(F.nom):'')+'</small></div>'
+        +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F?' · '+esc(F.nom):'')+'</span></small></div>'
         +(fl!=null?'<span class="mt-flat '+flCls+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
       +'</header>'
       +'<div class="mt-cpt-g">'
