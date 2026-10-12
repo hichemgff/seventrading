@@ -41,7 +41,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* ── La tête collante : la barre, puis le sommaire ── */
 .eq-tete{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,rgba(5,5,6,.95),rgba(6,6,8,.86));border-bottom:1px solid var(--e-ln);
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-.eq-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;height:62px;max-width:1400px;margin:0 auto;padding:0 28px}
+.eq-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:16px;height:62px;max-width:1400px;margin:0 auto;padding:0 28px}
 .eq-marque{display:flex;align-items:center;gap:12px;min-width:0}
 .eq-logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
   background:var(--e-clair),rgba(12,12,14,.8);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
@@ -71,6 +71,17 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-pil.or,#eq .eq-go,#eq .eq-nav-go{background:var(--e-ov);border:1px solid rgba(212,175,55,.42);color:#F1DB94;box-shadow:inset 0 1px 0 rgba(255,236,180,.22),inset 0 -1px 0 rgba(0,0,0,.28),0 6px 18px -12px rgba(212,175,55,.5)!important}
 #eq .eq-pil.or:hover,#eq .eq-go:hover,#eq .eq-nav-go:hover{border-color:rgba(233,199,95,.65);color:#FBEBB8;box-shadow:inset 0 1px 0 rgba(255,236,180,.22),inset 0 -1px 0 rgba(0,0,0,.28),0 10px 26px -12px rgba(212,175,55,.62)!important}
 .eq-act{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+/* Les actions gardent leur ligne : la colonne de droite prend leur largeur (la marque, à gauche, se coupe la première) —
+   avant, « Stratégie par défaut » débordait sur la journée et « Pas à pas » s'écrivait sur trois lignes. */
+#eq .eq-act>*{flex:0 0 auto}
+#eq .eq-rail button,#eq .eq-strat-b,.eq-defaut{white-space:nowrap}
+/* Avec la pastille « Stratégie par défaut », les boutons voisins passent en icônes (bulles et libellés gardés) : la journée
+   reste au milieu. */
+@media (max-width:1560px){
+  #eq .eq-act:has(.eq-defaut) .eq-rail button span,#eq .eq-act:has(.eq-defaut) .eq-strat-b span{display:none}
+  #eq .eq-act:has(.eq-defaut) .eq-rail button{padding:0 11px}
+  #eq .eq-act:has(.eq-defaut) .eq-strat-b{padding:0 10px}
+}
 .eq-rail{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--e-ln)}
 #eq .eq-rail button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--e-mu);background:transparent;border:1px solid transparent;transition:color .2s,background .2s}
 #eq .eq-rail button svg{width:15px;height:15px}
@@ -448,6 +459,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
    En entier quand le détail est ouvert. */
 .eq-pq{margin:0;font-size:12.5px;line-height:1.55;color:rgba(237,237,237,.76);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .eq-grille>.eq-t:not(.ouv)>.eq-pq{flex:1 0 auto;min-height:3.1em;contain:size}
+/* Le temps d'une mesure (eqPqAjuste) : le texte entier à sa hauteur naturelle, sans la place que la rangée lui donne. */
+.eq-grille>.eq-t:not(.ouv)>.eq-pq.eq-pq-mesure{flex:0 0 auto;contain:none;display:block;min-height:0;-webkit-line-clamp:unset;line-clamp:none}
 .eq-t.ouv .eq-pq{display:block;-webkit-line-clamp:unset!important;line-clamp:none;overflow:visible}
 .eq-pq.vide{color:var(--e-mu2)}
 /* Le pied : l'heure de la donnée, « Note », « Détail ». */
@@ -1067,6 +1080,11 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-hist-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .eq-hist-g>.eq-bloc:last-child{grid-column:1/-1}
   #eq .eq-nv .eq-lv{display:none}
+  /* La barre du haut se serre : « Tableau », « Pas à pas » et « Ta stratégie » en icônes (bulles et libellés gardés). */
+  #eq .eq-rail button span,#eq .eq-strat-b span{display:none}
+  #eq .eq-rail button{padding:0 11px}
+  #eq .eq-strat-b{padding:0 10px}
+  .eq-act .eq-defaut span{display:none}
 }
 @media (max-width:860px){
   #eq{scroll-padding-top:112px}

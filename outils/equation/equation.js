@@ -2065,10 +2065,13 @@ function eqRendre(){
 function eqPqAjuste(){
   var el=document.getElementById('eq');if(!el)return;
   var P=[].slice.call(el.querySelectorAll('.eq-grille>.eq-t:not(.ouv)>.eq-pq'));
-  // D'abord tout libérer, puis tout mesurer (une seule mise en page), puis couper : n lignes entières, et la boîte à leur hauteur.
-  P.forEach(function(p){p.style.maxHeight=p.style.minHeight='';p.style.removeProperty('-webkit-line-clamp')});
-  var M=P.map(function(p){var lh=parseFloat(getComputedStyle(p).lineHeight)||19.4,besoin=Math.max(1,Math.round(p.scrollHeight/lh));
-    return [lh,Math.min(besoin,Math.max(2,Math.floor((p.clientHeight+1)/lh)))]});
+  // D'abord tout libérer et mesurer le texte à sa hauteur naturelle (les lignes qu'il lui faut : une boîte étirée par sa
+  // rangée ne mesure jamais moins que sa place, et une tuile voisine dépliée faisait croire à cent lignes de texte), puis
+  // la place libre de la tuile, puis couper : n lignes entières, et la boîte à leur hauteur.
+  P.forEach(function(p){p.style.maxHeight=p.style.minHeight='';p.style.removeProperty('-webkit-line-clamp');p.classList.add('eq-pq-mesure')});
+  var B=P.map(function(p){var lh=parseFloat(getComputedStyle(p).lineHeight)||19.4;return [lh,Math.max(1,Math.round(p.scrollHeight/lh))]});
+  P.forEach(function(p){p.classList.remove('eq-pq-mesure')});
+  var M=P.map(function(p,i){var lh=B[i][0];return [lh,Math.min(B[i][1],Math.max(2,Math.floor((p.clientHeight+1)/lh)))]});
   // Une boîte de n lignes exactement (une seule si le texte tient en une) : la place restante va sous le contenu.
   P.forEach(function(p,i){var h=(M[i][0]*M[i][1]).toFixed(2)+'px';p.style.setProperty('-webkit-line-clamp',String(M[i][1]));p.style.maxHeight=h;p.style.minHeight=h});
 }
@@ -2097,8 +2100,8 @@ function eqBarreHTML(mob){
     +'<div class="eq-act">'+(mob?'':eqDefautHTML())
       +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="Ta stratégie : tes réponses, et ce qu’elles règlent" data-tip="Ta stratégie : marché, amplitude, heures, arbre, annonces">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
       +'<div class="eq-rail" role="group" aria-label="Affichage">'
-      +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
-      +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Pas à pas" onclick="eqMode(\'pas\')">'+eqIco('pas')+'<span>Pas à pas</span></button></div>'
+      +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" data-tip="Tableau : toutes les tuiles" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
+      +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Pas à pas" data-tip="Pas à pas : un paramètre à la fois" onclick="eqMode(\'pas\')">'+eqIco('pas')+'<span>Pas à pas</span></button></div>'
       +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer l’équation (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
   +'</header>';
 }
@@ -2999,7 +3002,9 @@ function eqAmpPas(nom,dir){
 function eqClipVal(nom,v){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqCptRetour('clipsize',nom);return}eqCptSet('clipsize',nom,{val:Math.min(999,x)})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
-function eqPlusComptes(id){EQ.plus[id]=!EQ.plus[id];eqRendre()}
+// Clip size et branche se partagent une rangée (mêmes comptes, côte à côte) : déplier ou replier l'une fait de même pour
+// l'autre — sinon la plus courte, étirée par sa voisine, montrait un grand vide.
+function eqPlusComptes(id){var v=!EQ.plus[id];(id==='clipsize'||id==='branche'?['clipsize','branche']:[id]).forEach(function(x){EQ.plus[x]=v});eqRendre()}
 // « Note » : le champ s'ouvre (une note écrite le garde ouvert), et prend le focus.
 function eqNoteOuvre(id){EQ.notes[id]=1;eqRendre();var i=document.querySelector('#eq [data-f="note-'+id+'"]');if(i)try{i.focus({preventScroll:true})}catch(_){}}
 // Les horaires d'un compte : écrits dans la Discipline (data.risk.comptes[nom].horaires) ; les exceptions par jour ne bougent pas.

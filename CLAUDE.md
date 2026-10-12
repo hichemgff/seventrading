@@ -1079,7 +1079,7 @@ données, jamais une prédiction (aucune chance de réussite), **jamais un conse
   famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », segments
   blancs au cadenas dans la roue, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
 - **Quatre paramètres par compte** (`EQ_CPT` : amplitude, heure, clip size, branche) : une ligne par compte visé (logo,
-  phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` ; sur une tuile large, en cartes
+  phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` — clip size et branche, côte à côte sur une même rangée, se déplient et se replient **ensemble** ; sur une tuile large, en cartes
   côte à côte), la tuile prend **le plus faible** (la branche : de « Attends T2 » à « Attends T2 → T4 »), chaque compte a
   **son feu** (`eqFeuCompte`, sur les paramètres notés de la fiche). Beaucoup de comptes : jamais plus de quatre noms dans une phrase (`eqParConseil`, `eqNoms` :
   « A, B, C et N autres »), conseils identiques réunis (« 1 contrat pour tes 36 comptes »).
@@ -1245,7 +1245,9 @@ le **niveau** reste en rouge / ambre / vert (pastille d'état mot + point à cô
 la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleur de famille. **Un seul ordre partout**
 (`EQ_ORDRE`) : la roue (depuis midi), les sections, le sommaire, « ce qui pèse », l'avis, le pas à pas (`EQ.pas` indexe
 `EQ_ORDRE` ; dynamique et matelas en dernier, avant l'avis), les réglages experts (groupes rangés par famille).
-- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu ; sur téléphone, sous 860 px, la journée descend au
+- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu — colonne de droite `minmax(max-content,1fr)` : les actions
+  gardent leur ligne, jamais par-dessus la journée ; avec la pastille « Stratégie par défaut », Tableau / Pas à pas / Ta stratégie
+  passent en icônes sous 1 560 px, et la pastille se réduit à « Régler » sous 1 180 px ; sur téléphone, sous 860 px, la journée descend au
   début de la page `.eq-jour-m` ; « Ta stratégie » à droite) et **le sommaire** `.eq-nav` : le feu (score, retour en haut),
   L'avis, une pastille par famille à sa couleur avec son sous-score (« 7/10 ») et ses niveaux (`eqLvHTML`), Historique.
   Clic → `eqSection` (défilement, focus sur le titre de la section) ; la pastille de la section lue s'allume
@@ -1262,7 +1264,7 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
 - **Les tuiles**, même anatomie partout : en-tête (icône à la couleur de famille, nom, badge source / « Ta saisie ↺ » /
   « Relu »), valeur clé et **pastille d'état** (`.eq-etat`), les trois niveaux (côte à côte avec la valeur sur une tuile
   large, requête de conteneur `eqt`), **deux lignes de pourquoi** (`.eq-pq` : une tuile étirée par sa rangée en montre
-  autant que la place libre, coupé à la ligne entière par `eqPqAjuste` ; en entier dans « Détail »), ce qui lui est propre
+  autant que la place libre, coupé à la ligne entière par `eqPqAjuste` — le texte mesuré à sa hauteur naturelle (`.eq-pq-mesure`), jamais plus de lignes qu'il n'en a : la place qui reste va sous le contenu, pas dans un grand vide sous le pourquoi ; en entier dans « Détail »), ce qui lui est propre
   (comptes, la branche à attendre, range, composantes macro), puis le pied : heure de la donnée, « Note » (le champ s'ouvre à la
   demande, `eqNoteOuvre`), **« Détail »** (`eqDetail` : barres ATR, jauges du retour, courbe de l'indice, deux jours,
   échelle des niveaux, jours de la semaine, P&L par heure, liste macro, le calcul du seuil de chaque compte, l'image de

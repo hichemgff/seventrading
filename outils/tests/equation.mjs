@@ -1213,6 +1213,13 @@ ok(pas.P&&pas.P.passe===true&&pas.P.marche==='ES'&&pas.P.ampMin===10&&JSON.strin
   '« Passer » : la stratégie conseillée (avec la réponse déjà donnée), passe:true ; la pastille « '+pas.pil+' »');
 await p.evaluate(()=>fermerRituel());await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(300);await p.waitForTimeout(200);
 ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&!!document.querySelector('#eq .eq-defaut')),'passée, la stratégie ne revient plus d’elle-même ; la pastille reste');
+// La pastille ne déborde plus sur la journée, les boutons de la barre gardent leur ligne, la journée reste au milieu.
+if(!mobile){
+  const bh=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),j=r('#eq .eq-top .eq-jour'),a=r('#eq .eq-top .eq-act'),d=r('#eq .eq-top .eq-defaut');
+    const hb=[...document.querySelectorAll('#eq .eq-top .eq-act button')].filter(b=>b.offsetWidth).map(b=>Math.round(b.getBoundingClientRect().height));
+    return {chev:Math.round(Math.max(j.right-a.left,j.right-d.left)),hmax:Math.max(...hb),centre:Math.round(j.left+j.width/2-innerWidth/2)}});
+  ok(bh.chev<=0&&bh.hmax<=40&&Math.abs(bh.centre)<=40,'barre du haut avec « Stratégie par défaut » : rien ne chevauche la journée ('+bh.chev+' px), boutons sur une ligne ('+bh.hmax+' px), journée au milieu (écart '+bh.centre+' px)');
+}
 await p.click('#eq .eq-defaut');await p.waitForTimeout(200);
 const rg=await cfg();
 ok(rg&&rg.et===0&&rg.passer&&rg.cartes.find(x=>x.on).v==='ES','« Régler » : les cinq questions, depuis la première, avec les réponses gardées');
@@ -1245,6 +1252,20 @@ ok(/^Conseil : /.test(eg.clip)&&eg.clip.length<200&&/^Attends T\d/.test(eg.br)&&
 ok(/^Ta base 60 pts × semaine/.test(nb(eg.amp))&&eg.amp.length<360,'amplitude : la base, la semaine, puis les seuils par conseil (« '+nb(eg.amp)+' »)');
 ok(/Pas d’horaire dans ta Discipline pour tes \d+ comptes : tes heures/.test(eg.heure),'heure : « '+eg.heure.slice(0,100)+' »');
 ok(eg.rows===3&&eg.cps===3&&/^\+ \d+ comptes/.test(eg.plus),'les lignes réglables : trois par tuile, puis « '+eg.plus+' »');
+// Clip size et branche se partagent une rangée : déplier l'une déplie l'autre ; jamais de grand vide sous le « pourquoi ».
+const pqVide=()=>p.evaluate(()=>['clipsize','branche'].map(id=>{const t=document.getElementById('eq-t-'+id),q=t.querySelector('.eq-pq'),lh=parseFloat(getComputedStyle(q).lineHeight)||19;
+  return {id,n:t.querySelectorAll('.eq-cp').length,lignes:Math.round(q.getBoundingClientRect().height/lh),trou:Math.round(t.querySelector('.eq-cps').getBoundingClientRect().top-q.getBoundingClientRect().bottom)}}));
+await p.click('#eq-t-clipsize .eq-cp-plusl');await p.waitForTimeout(250);
+const dp=await pqVide();
+ok(dp[0].n===eg.n&&dp[1].n===eg.n&&dp.every(x=>x.lignes<=6&&x.trou<40),'« + N comptes » sur le clip : la branche se déplie aussi ('+dp.map(x=>x.id+' '+x.n+' lignes de comptes, pourquoi '+x.lignes+' lignes, écart '+x.trou+' px').join(' ; ')+')');
+await p.click('#eq-t-branche .eq-cp-plusl');await p.waitForTimeout(250);
+const rp=await pqVide();
+ok(rp.every(x=>x.n===3&&x.lignes<=6&&x.trou<40),'« Replier » sur la branche : les deux se replient, sans vide sous le pourquoi ('+rp.map(x=>x.id+' '+x.n+', pourquoi '+x.lignes+' lignes, écart '+x.trou+' px').join(' ; ')+')');
+// Une tuile étirée par sa voisine (dépliée seule) : le pourquoi garde ses lignes, la place restante va sous le contenu.
+await p.evaluate(()=>{EQ.plus.clipsize=true;EQ.plus.branche=false;eqRendre()});await p.waitForTimeout(250);
+const et=await pqVide();
+ok(et[1].n===3&&et[1].lignes<=6&&et[1].trou<40,'tuile étirée par sa voisine : le pourquoi de la branche garde '+et[1].lignes+' lignes (écart '+et[1].trou+' px), pas la hauteur de la rangée');
+await p.evaluate(()=>{EQ.plus.clipsize=false;eqRendre()});await p.waitForTimeout(200);
 ok(mobile||eg.haut<560,'le haut reste compact : '+eg.haut+' px');
 ok(eg.sh<(mobile?9800:4700),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
 ok(eg.lignes<=5&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' lignes regroupées par conseil, puis « '+eg.bt+' »');
