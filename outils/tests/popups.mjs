@@ -66,6 +66,26 @@ ok((await p.evaluate(()=>document.querySelectorAll('.jda-ov').length))===1,'une 
 await p.click('.jda-non');await p.waitForTimeout(400);
 o=await ouverte();ok(o&&o.t==='Pour info','la suivante arrive ensuite');
 await p.click('.jda-ok');await ferme();
+// Aucune bulle du navigateur : les title des écrans deviennent des bulles maison (data-tip), même posés plus tard
+const bu=await p.evaluate(async()=>{
+  const vus={},att=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const v of ['home','challenge','funded','fiche','compta-global','compta-mensuel','stats','calendar','goals','risk','payout','sim','comparateur','empire']){
+    try{if(v==='challenge'||v==='funded')openPhase(v);else if(v==='fiche'){openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].phase==='challenge'))}else switchView(v)}catch(e){}
+    await att(600);
+    const t=[...document.querySelectorAll('[title]')].filter(e=>e.tagName!=='IFRAME'&&!e.hasAttribute('data-natif'));
+    if(t.length)vus[v]=t.slice(0,3).map(e=>e.tagName+':'+e.getAttribute('title'));
+    if(v==='fiche')closeAccountPage();
+  }
+  switchView('dashboard');
+  const pts=[...document.querySelectorAll('.account-card .dot[data-tip]')].slice(0,3).map(e=>e.getAttribute('data-tip'));
+  const b=document.createElement('button');document.body.appendChild(b);b.title='Masquer le menu';
+  await att(50);const t1=b.getAttribute('data-tip');
+  b.title='Afficher le menu';await att(50);
+  const r={vus,pts,t1,t2:b.getAttribute('data-tip'),aria:b.getAttribute('aria-label'),reste:b.hasAttribute('title')};
+  b.remove();return r});
+ok(!Object.keys(bu.vus).length,'aucun title dans les vues : '+JSON.stringify(bu.vus));
+ok(bu.pts.length&&bu.pts.every(t=>/^Séance \d+ · (positive|négative|à zéro|à saisir)$/.test(t)),'points des séances des cartes en français : '+bu.pts.join(' | '));
+ok(bu.t1==='Masquer le menu'&&bu.t2==='Afficher le menu'&&bu.aria==='Afficher le menu'&&!bu.reste,'un title posé plus tard devient une bulle maison, et la suit : '+JSON.stringify({t1:bu.t1,t2:bu.t2,aria:bu.aria}));
 ok(!natives.length,'aucune fenêtre native ('+natives.join(' ; ')+')');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));
 await fin();
