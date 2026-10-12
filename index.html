@@ -20662,6 +20662,11 @@ html.v2 :is(.cp-btn.cp-or,.cpa-ov .cp-btn.cp-or,.cp .cp-btn.cp-or,#dsc .dsc-btn.
   box-shadow:var(--ov-arete),var(--ov-ombre-h)!important;
   filter:none!important;
 }
+/* Le « Ouvrir → » de l'entrée de l'empire 3D est un pseudo-élément (::before de .m3-entree) :
+   la liste ci-dessus ne l'attrapait pas, il était resté d'or plein. */
+html.v2 .m3-entree::before{background:var(--ov-fond),var(--ov-teinte)!important;border:1px solid var(--ov-bord);
+  color:var(--ov-txt)!important;box-shadow:var(--ov-arete),var(--ov-ombre)}
+html.v2 .m3-entree:hover::before{background:var(--ov-fond-h),var(--ov-teinte)!important;border-color:var(--ov-bord-h);color:var(--ov-txt-h)!important}
 /* Les reflets qui balayaient l'or plein : trop vifs sur du verre */
 html.v2 :is(.sf-btn.dore,#login-overlay .au-go)::after{display:none!important}
 /* Les onglets, jours et pastilles choisis : la même matière, plus légère */
