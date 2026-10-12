@@ -28,6 +28,19 @@ await p.waitForTimeout(1600);
 const T=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.name,t:e.offsetWidth+'x'+e.offsetHeight,carnet:!!e.querySelector('.acc-tv')})));
 console.log(JSON.stringify(T));
 ok(T.length===4&&T.every(c=>c.t===(c.carnet?'320x661':'320x599')),'tailles des cartes : 320×599, 320×661 avec le carnet');
+// Un P&L négatif s'écrit « -$670 / -1.34% » (le signe devant le dollar), jamais « $-670 ».
+const pl=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="A3"] .acc-pl');return e?e.textContent.trim():''});
+ok(/^-\$670 \/ -1\.34%$/.test(pl),'P&L négatif d’une carte : « '+pl+' »');
+// Dans la fiche et la fenêtre du graphique non plus (« $-670 », « +$-300 », « −$-0 »…)
+const fi=await p.evaluate(async()=>{
+  openAccountPage('A3');await new Promise(r=>setTimeout(r,500));
+  const tx=id=>(document.getElementById(id)||{}).textContent||'';
+  const r={total:tx('modal-total'),prog:tx('modal-progress-text'),fait:tx('mr-done')};
+  closeAccountPage();openChartModal('A3');await new Promise(r=>setTimeout(r,500));
+  r.graphe=[...document.querySelectorAll('#chart-modal-overlay .cm-stat-val,#chart-modal-overlay text')].map(e=>e.textContent.trim()).filter(t=>/\$/.test(t));
+  closeChartModal();return r});
+ok(fi.total==='-$670'&&/^-\$670 \/ \$3,000 \(/.test(fi.prog)&&!/NaN/.test(fi.prog)&&(!fi.fait||fi.fait==='-$670'),'fiche : '+fi.total+' · '+fi.prog+' · '+fi.fait);
+ok(fi.graphe.length>3&&!fi.graphe.some(t=>/\$[-−]|[+−-][+−-]/.test(t)),'fenêtre du graphique : '+fi.graphe.join(' | '));
 await p.evaluate(()=>{const c=document.querySelector('.account-card');c.scrollIntoView({block:'start'});window.scrollBy(0,-100)});
 await p.waitForTimeout(1800);
 await p.screenshot({path:S+'shots/cartes_'+W+'.png'});

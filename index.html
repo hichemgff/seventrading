@@ -23781,7 +23781,8 @@ function renderChartModal(){
   document.getElementById('chart-modal-sub').textContent=(acc.propFirm||'—')+' · $'+(acc.size/1000)+'K · '+stats.tradedDays+' sessions tradées';
 
   // Stats grid (7 KPIs)
-  const fmt=v=>(v>=0?'+':'')+'$'+v.toLocaleString('en-US',{maximumFractionDigits:0});
+  // Le signe devant le dollar, comme la frise des séances : « -$450 », jamais « $-450 ».
+  const fmt=v=>{const r=Math.round(v);return (r>0?'+':r<0?'-':'')+'$'+Math.abs(r).toLocaleString('en-US')};
   const totalCls=stats.total>=0?'pos':'neg';
   const pfStr=stats.profitFactor===Infinity?'∞':stats.profitFactor.toFixed(2);
   document.getElementById('chart-modal-stats').innerHTML=`
@@ -23790,7 +23791,7 @@ function renderChartModal(){
     <div class="cm-stat gold"><div class="cm-stat-lbl">Profit Factor</div><div class="cm-stat-val">${pfStr}</div></div>
     <div class="cm-stat pos"><div class="cm-stat-lbl">Meilleur Jour</div><div class="cm-stat-val">${fmt(stats.best)}</div></div>
     <div class="cm-stat neg"><div class="cm-stat-lbl">Pire Jour</div><div class="cm-stat-val">${fmt(stats.worst)}</div></div>
-    <div class="cm-stat neg"><div class="cm-stat-lbl">Max Drawdown</div><div class="cm-stat-val">−$${stats.maxDD.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
+    <div class="cm-stat neg"><div class="cm-stat-lbl">Max Drawdown</div><div class="cm-stat-val">${Math.round(stats.maxDD)>0?'-':''}$${Math.round(stats.maxDD).toLocaleString('en-US')}</div></div>
     <div class="cm-stat ${stats.avgPerDay>=0?'pos':'neg'}"><div class="cm-stat-lbl">Moyenne / jour</div><div class="cm-stat-val">${fmt(Math.round(stats.avgPerDay))}</div></div>
   `;
 
@@ -23868,7 +23869,7 @@ function buildEquityChartLarge(days){
   const yLabels=Array.from({length:yTicks+1},(_,i)=>{
     const v=ymin+(ymax-ymin)*(i/yTicks);
     const yp=py(v);
-    return `<line class="cm-grid-line" x1="${P}" y1="${yp}" x2="${W-P}" y2="${yp}"/><text class="cm-axis-label" x="${P-6}" y="${yp+3}" text-anchor="end">${(v>=0?'+':'')+'$'+Math.round(v).toLocaleString('en-US')}</text>`;
+    return `<line class="cm-grid-line" x1="${P}" y1="${yp}" x2="${W-P}" y2="${yp}"/><text class="cm-axis-label" x="${P-6}" y="${yp+3}" text-anchor="end">${(v>=0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}</text>`;
   }).join('');
   // X axis labels (show ~10 sessions)
   const sessionPoints=points.slice(1);
@@ -23886,7 +23887,7 @@ function buildEquityChartLarge(days){
     ${points.slice(1).map((p,i,arr)=>{
       const skip=Math.max(1,Math.ceil(arr.length/14));
       if(i!==arr.length-1 && i%skip!==0)return '';
-      const v=p.y;const lbl=(v>=0?'+':'')+'$'+Math.round(v).toLocaleString('en-US');
+      const v=p.y;const lbl=(v>=0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
       const yOff=v>=0?-10:18;
       return `<text x="${px(p.x).toFixed(1)}" y="${(py(p.y)+yOff).toFixed(1)}" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="10" font-weight="700" fill="${v>=0?'#00ff88':'#ff3040'}" filter="drop-shadow(0 0 3px ${v>=0?'#00ff88':'#ff3040'})">${lbl}</text>`;
     }).join('')}
@@ -23922,7 +23923,7 @@ function buildBarsChart(days){
   const yLabels=Array.from({length:yTicks+1},(_,i)=>{
     const v=ymin+(ymax-ymin)*(i/yTicks);
     const yp=py(v);
-    return `<line class="cm-grid-line" x1="${P}" y1="${yp}" x2="${W-P}" y2="${yp}"/><text class="cm-axis-label" x="${P-6}" y="${yp+3}" text-anchor="end">${(v>=0?'+':'')+'$'+Math.round(v).toLocaleString('en-US')}</text>`;
+    return `<line class="cm-grid-line" x1="${P}" y1="${yp}" x2="${W-P}" y2="${yp}"/><text class="cm-axis-label" x="${P-6}" y="${yp+3}" text-anchor="end">${(v>=0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}</text>`;
   }).join('');
   const xLabels=days.map((d,i)=>{
     if(days.length>15 && i%Math.ceil(days.length/12)!==0 && i!==days.length-1)return '';
@@ -24258,7 +24259,8 @@ function carteCompte(name,data){
     const total=phaseData.days.reduce((s,d)=>s+(parseFloat(d.pl)||0),0);
     const validated=phaseData.days.filter(d=>d.validated).length;
     const newBal=size+total-payoutsTotal(phaseData);
-    const sign=total>=0?'+':'';
+    // Le signe devant le dollar, comme la courbe de la carte : « -$1,234 / -2.47% », jamais « $-1,234 ».
+    const sign=total>=0?'+':'-';
     const plClass=total>=0?'positive':'negative';
     const dotClassFor=(d)=>{
       const st=d.status||(d.validated?'validated':'');
@@ -24384,7 +24386,7 @@ function carteCompte(name,data){
       <div class="acc-drag-handle" title="Glisser pour réorganiser" draggable="true" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">⠿</div>
       <div class="acc-header"><div><div class="acc-name">${esc(nomCompte(acc))}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:3px;text-transform:uppercase">${acc.propFirm||'—'} · $${(size/1000)}K</div></div>${statusBadge}</div>
       <div class="acc-balance">$${newBal.toLocaleString('en-US')}</div>
-      <div class="acc-pl ${plClass}">${sign}$${total.toLocaleString('en-US')} / ${sign}${(total/(size/100)).toFixed(2)}%</div>
+      <div class="acc-pl ${plClass}">${sign}$${Math.abs(total).toLocaleString('en-US')} / ${sign}${Math.abs(total/(size/100)).toFixed(2)}%</div>
       ${tvBadge}
 
       <div onclick="event.stopPropagation();openChartModal('${name.replace(/'/g,"\\'")}')" style="cursor:pointer">${buildEquityChart(phaseData, total, currentPhase)}<div class="acc-chart-expand-hint">CLIQUE POUR AGRANDIR ↗</div></div>
@@ -24393,7 +24395,7 @@ function carteCompte(name,data){
       <div class="acc-target-block apex ${reachedClass}">
         <div class="acc-apex-tag">APEX FUNDED · Objectif Payout</div>
         <div class="acc-target-row">
-          <div class="acc-target-cell"><div class="acc-target-lbl">Actuel</div><div class="acc-target-val">$${newBal.toLocaleString('en-US')}</div><div class="acc-target-sub">+$${total.toLocaleString('en-US')}</div></div>
+          <div class="acc-target-cell"><div class="acc-target-lbl">Actuel</div><div class="acc-target-val">$${newBal.toLocaleString('en-US')}</div><div class="acc-target-sub">${sign}$${Math.abs(total).toLocaleString('en-US')}</div></div>
           <div class="acc-target-cell"><div class="acc-target-lbl">Buffer ${bufferReached?'✓':''}</div><div class="acc-target-val ${bufferReached?'green':'gold'}">$${(size+bufferAmt).toLocaleString('en-US')}</div><div class="acc-target-sub">+$${bufferAmt.toLocaleString('en-US')}</div></div>
           <div class="acc-target-cell"><div class="acc-target-lbl">Payout ${payoutReached?'✓':''}</div><div class="acc-target-val ${payoutReached?'green':'gold'}">$${(size+payoutAmt).toLocaleString('en-US')}</div><div class="acc-target-sub">+$${payoutAmt.toLocaleString('en-US')}</div></div>
         </div>
@@ -25665,9 +25667,11 @@ function updateModalSummary(){
   //  - Challenge : data.target (le total saisi)
   //  - Funded : data.phaseTotal si défini, sinon fallback daily × days
   const totalTarget=objectifGlobal(data,currentPhase);
-  const pct=Math.min(100,(total/totalTarget)*100);
-  document.getElementById('modal-total').textContent='$'+total.toLocaleString('en-US');
-  document.getElementById('modal-progress-text').textContent='$'+total.toLocaleString('en-US')+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
+  // Sans objectif, pas de part (c'était « NaN % ») ; le signe devant le dollar (« -$266 », pas « $-266 »).
+  const pct=totalTarget>0?Math.min(100,(total/totalTarget)*100):0;
+  const usd=function(v){return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US')};
+  document.getElementById('modal-total').textContent=usd(total);
+  document.getElementById('modal-progress-text').textContent=usd(total)+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
   updateModalRemaining(data, total, totalTarget);
   try{setHTML('acc-dd',currentPhase==='challenge'?(ESSAI_DD?ddPanneauHTML(currentAccount):''):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
   ficheHero(data, total, totalTarget, pct);
@@ -25774,7 +25778,7 @@ function updateModalRemaining(phaseData, totalDone, totalTarget){
   // Update DOM
   const $=(id)=>document.getElementById(id);
   if($('mr-total'))$('mr-total').textContent='$'+totalTarget.toLocaleString('en-US');
-  if($('mr-done')){$('mr-done').textContent=(totalDone>=0?'+':'')+'$'+totalDone.toLocaleString('en-US');$('mr-done').style.color=totalDone>=0?'#9effd0':'#ff9ba4';}
+  if($('mr-done')){$('mr-done').textContent=(totalDone>=0?'+':'-')+'$'+Math.abs(totalDone).toLocaleString('en-US');$('mr-done').style.color=totalDone>=0?'#9effd0':'#ff9ba4';}
   if($('mr-left')){$('mr-left').textContent=reached?'✓ ATTEINT':'$'+left.toLocaleString('en-US');}
   // Highlight reached
   document.querySelectorAll('.mr-cell.highlight').forEach(c=>c.classList.toggle('reached', reached));
