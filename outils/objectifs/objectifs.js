@@ -228,10 +228,23 @@ function objAReprendre(per,k,L){
 }
 
 /* ── La page ── */
-function objAller(per,k){
-  OBJ.per=per;
+// id : venu d'une carte de l'accueil, la carte de cet objectif vient au milieu de l'écran et s'allume (objViser).
+function objAller(per,k,id){
+  OBJ.per=per;OBJ.vise=id||null;
   if(per==='week')selWeek=(k===mondayOf(parisNow()))?null:k;else selMonth=(k===todayISO().slice(0,7))?null:k;
   if(typeof currentView!=='undefined'&&currentView==='goals')renderGoals();else switchView('goals');
+}
+function objViser(h){
+  var id=OBJ.vise;OBJ.vise=null;if(!id)return;
+  var c=[].filter.call(h.querySelectorAll('.obj-carte[data-goal]'),function(e){return e.dataset.goal===id})[0];
+  if(!c)return;
+  var calme=document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  setTimeout(function(){
+    if(!c.isConnected)return;
+    c.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'});
+    c.classList.remove('vise');void c.offsetWidth;c.classList.add('vise');
+    clearTimeout(c._vise);c._vise=setTimeout(function(){c.classList.remove('vise')},3200);
+  },calme?0:140);
 }
 function objMode(per){OBJ.per=per;renderGoals()}
 function objDecaler(n){var per=objPer();objAller(per,objDecale(per,periodKey(per),n))}
@@ -295,6 +308,7 @@ function objRendre(){
   }else corps=objVideHTML(per,k,b,reprise);
   h.innerHTML=hero+corps+objBasHTML(per,k,d.goals);
   h.classList.toggle('entree',anim);
+  if(OBJ.vise)objViser(h);
 }
 /* Une carte : la mesure, la portée, l'anneau, le rythme, la courbe jour par jour. */
 function objCarteHTML(E,i,o){

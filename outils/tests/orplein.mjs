@@ -1,7 +1,7 @@
 // L'or plein : liste tout élément visible au fond d'or opaque (bouton, rond, pastille, étiquette),
 // sur toutes les vues et quelques fenêtres. Choix de l'utilisateur : « je ne veux plus le voir nulle part ».
 //   node orplein.mjs [largeur hauteur]
-import {ouvrir,empireGros,S} from './base.mjs';
+import {ouvrir,empireGros,OBJECTIFS_JS,OBJECTIFS_VOIR_JS,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8470+W%31,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
@@ -14,6 +14,8 @@ const etats=[['accueil',"switchView('home')"],['accueil 1 compte',"switchView('h
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
  ['fiche',"openAccountPage(Object.keys(getUserData().accounts)[0])"],['assistant',"addAccount()"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['disc cfg',"switchView('risk');dscCfgOuvrir()"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],['mode trading',"mtOuvrir()"],['profil',"openSettings()"]];
+// L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS]);
 const tout={};
 for(const [nom,js] of etats){
   await p.evaluate(()=>{try{closeModal()}catch(e){};['cpaFermer','dscCfgFermer','objCfgFermer','mtFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov').forEach(e=>e.remove());
