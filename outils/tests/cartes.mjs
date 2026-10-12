@@ -47,6 +47,15 @@ await p.screenshot({path:S+'shots/cartes_'+W+'.png'});
 // Survol de la courbe
 const sv=await p.evaluate(()=>{const s=document.querySelector('.account-card[data-name="A2"] .acc-chart-svg');if(!s)return null;const r=s.getBoundingClientRect();return {x:r.left+r.width*.62,y:r.top+r.height/2}});
 if(sv){await p.mouse.move(sv.x,sv.y);await p.waitForTimeout(300);await p.screenshot({path:S+'shots/cartes_survol_'+W+'.png'})}
+// Les repères du cumul ne se chevauchent pas (un creux de -$150 juste sous le zéro, un objectif de $3,000)
+const ch=await p.evaluate(async()=>{
+  const d=getUserData(),a=JSON.parse(JSON.stringify(d.accounts.A4)),j=(k,pl)=>Object.assign(emptyDay(),{date:'2026-10-0'+k,pl,status:pl>0?'validated':'failed',validated:pl>0});
+  a.displayName='Creux';a.challenge.days=[j(5,-150),j(6,60)];
+  d.accounts.A6=a;openChartModal('A6');await new Promise(r=>setTimeout(r,600));
+  const T=[...document.querySelectorAll('#chart-modal-overlay text.ch-tick')].map(t=>{const r=t.getBoundingClientRect();return {t:t.textContent,x:Math.round(r.right),y0:r.top,y1:r.bottom}});
+  const sup=[];T.forEach((u,i)=>T.forEach((v,k)=>{if(k>i&&Math.abs(u.x-v.x)<4&&u.y0<v.y1-1&&v.y0<u.y1-1)sup.push(u.t+' / '+v.t)}));
+  closeChartModal();delete d.accounts.A6;return {T:T.map(x=>x.t),sup}});
+ok(ch.T.length>2&&!ch.sup.length,'repères du graphique sans chevauchement : '+ch.T.join(' | ')+(ch.sup.length?' — chevauchés : '+ch.sup.join(', '):''));
 // Ce qu'on a saisi reste du texte (nom, firme, notes de séance, règles du compte) et la carte s'ouvre toujours
 const xs=await p.evaluate(async()=>{
   const d=getUserData(), k='L\'atelier "2"', a=JSON.parse(JSON.stringify(d.accounts.A4));

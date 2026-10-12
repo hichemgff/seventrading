@@ -32530,11 +32530,14 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     refCible='<line x1="'+PL+'" y1="'+yc+'" x2="'+(W-PR)+'" y2="'+yc+'" stroke="rgba(212,175,55,.5)" stroke-width="1"/>'
       +'<text x="'+(W-PR)+'" y="'+(yc-6)+'" text-anchor="end" class="ch-note">Objectif '+F(cible)+'</text>';
   }
-  const reps=[hi,0,lo].filter(function(v,k,a){return a.indexOf(v)===k});
+  // Le zéro d'abord : une étiquette trop près d'une autre (un creux de -$189 sous un objectif
+  // de $3,000) ne s'écrit pas, elles se chevauchaient ; sa ligne reste.
+  const reps=[0,hi,lo].filter(function(v,k,a){return a.indexOf(v)===k}), poses=[];
   reps.forEach(function(v){
-    const y=yl(v), zero=v===0;
+    const y=yl(v), zero=v===0, libre=poses.every(function(q){return Math.abs(q-y)>=12});
+    if(libre)poses.push(y);
     grid+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(212,175,55,'+(zero?'.2':'.08')+')" stroke-width="1"/>'
-        +'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+F(v)+'</text>';
+        +(libre?'<text x="'+(PL-12)+'" y="'+(y+3.5)+'" text-anchor="end" class="ch-tick">'+F(v)+'</text>':'');
   });
 
   buckets.forEach(function(b,i){
