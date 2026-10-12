@@ -43170,7 +43170,9 @@ function jumpWeek(iso){
         function(){applyPhase(ph==='funded'&&a.live?'live':ph);openAccountPage(n)});
       out[out.length-1].firme=a.propFirm||'';
     });
-    const douze=[]; (function(){var d=parisNow();
+    // Le 1er du mois d'abord : reculer d'un mois depuis un 31 donnait le « 31 septembre »,
+    // c'est-à-dire le 1er octobre, et un des douze mois manquait.
+    const douze=[]; (function(){var d=parisNow();d.setDate(1);
       for(var i=0;i<12;i++){douze.push(isoDay(d).slice(0,7));d.setMonth(d.getMonth()-1)}})();
     ((data.accounting&&data.accounting.months)||[]).concat(douze).concat(
       Object.keys((function(){const m={};
