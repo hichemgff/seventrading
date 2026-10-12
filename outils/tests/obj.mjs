@@ -1,8 +1,13 @@
 // Objectifs : la page (#obj) et la fenêtre Configurer (#obj-cfg). Objectifs d'autrefois repris
-// (sans période, sans sens), cartes, période ‹ › et Semaine / Mois, historique en mosaïque, série,
-// création depuis la bibliothèque (portée prop firm, taille, cible − / +), modification au clic,
-// Échap avec changements, suppression en fenêtre maison, saisie manuelle, page vide et suggestions,
-// « Reprendre », lien du calendrier, bloc de l'accueil, aucune fenêtre native, rien ne déborde.
+// (sans période, sans sens), le pupitre (mot géant, sol, halo, faisceau, point en direct, cadran à
+// 48 crans et repère du rythme, temps de la période, code-barres des 16 semaines qui ouvre la période,
+// une seule action en verre doré, quatre instruments), les cartes-instruments (cadran, dépassement,
+// courbe avec viseur et bulle, trois instruments, détail par firme), période ‹ › et Semaine / Mois
+// (groupe de choix maison, au clavier), historique en mosaïque (liens avec le code-barres), série,
+// plaques qui paraissent au défilement, l'arrivée animée, création depuis la bibliothèque (portée
+// prop firm, taille, cible − / +), modification au clic, Échap avec changements, suppression en
+// fenêtre maison, saisie manuelle, page vide et suggestions, « Reprendre », lien du calendrier, bloc
+// de l'accueil, aucune fenêtre native, rien ne déborde, cibles de 40 px au doigt, mouvement réduit.
 //   node obj.mjs              (1440 × 900, puis une passe mobile 390 × 844 et 360 × 740)
 //   node obj.mjs 390 844      (tout le parcours à cette taille)
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -39,6 +44,25 @@ const F=await p.evaluate(()=>{
 });
 await p.evaluate(()=>{switchView('goals')});await p.waitForTimeout(1400);
 const nbC=()=>p.evaluate(()=>document.querySelectorAll('#obj .obj-carte').length);
+// Sur la matière du certificat (fond sombre, lueur et liseré du ton), le texte, les chiffres et les icônes sont blancs ;
+// le chiffre au centre d'un cadran, posé sur la lueur du ton, aussi. Rend la liste de ce qui reste en couleur.
+const blancCert=()=>p.evaluate(()=>{
+  const rgb=c=>{const m=(c||'').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);return m?{r:+m[1],g:+m[2],b:+m[3],a:m[4]==null?1:+m[4]}:null};
+  const teinte=c=>{const k=rgb(c);return !!k&&k.a>.05&&Math.max(k.r,k.g,k.b)-Math.min(k.r,k.g,k.b)>36};   // une couleur, pas un blanc ni un gris
+  const cert=e=>{const bi=getComputedStyle(e).backgroundImage;return /radial-gradient/.test(bi)&&/linear-gradient/.test(bi)&&(bi.match(/rgba?\([^)]*\)/g)||[]).some(teinte)};
+  const nom=e=>e.tagName.toLowerCase()+'.'+[...e.classList].slice(0,2).join('.');
+  const out=new Set();let n=0;
+  document.querySelectorAll('#obj *, #obj-cfg.on *').forEach(e=>{
+    if(e instanceof SVGElement||!e.getClientRects().length||!cert(e))return;n++;
+    [e,...e.querySelectorAll('*')].forEach(x=>{
+      if(x.closest('.jd-flogo'))return;
+      const s=getComputedStyle(x);
+      if(x instanceof SVGElement){if(s.stroke!=='none'&&teinte(s.stroke))out.add(nom(e)+' > svg '+s.stroke);return}
+      if([...x.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())&&teinte(s.color))out.add(nom(e)+(x===e?'':' > '+nom(x))+' '+s.color)});
+  });
+  document.querySelectorAll('#obj .obj-an-c b, #obj .obj-c-v b, #obj-cfg.on .obj-c-v b').forEach(b=>{const c=getComputedStyle(b).color;if(teinte(c))out.add('cadran '+c)});
+  return {n,l:[...out]};
+});
 // 1. La page de la semaine
 const r0=await p.evaluate(F=>{const g=getUserData().goals.find(x=>x.id==='old1');
   return {cartes:[...document.querySelectorAll('#obj .obj-carte .obj-c-t b')].map(b=>b.innerText),old:g&&{k:g.periodKey,dir:g.dir,firm:g.firm,size:g.size},
@@ -53,21 +77,64 @@ ok(r0.k===4&&/atteint/.test(r0.an),'anneau ('+r0.an+') et 4 tuiles — titre : '
 const c0=await p.evaluate(()=>[...document.querySelectorAll('#obj .obj-carte')].map(c=>c.dataset.goal+':'+c.className.replace('obj-carte','').trim()+':'+(c.querySelector('.obj-st')||{}).innerText).join(' | '));
 ok(/g2:/.test(c0)&&/g3:/.test(c0),'états des cartes : '+c0);
 ok(await p.evaluate(()=>document.querySelectorAll('#obj .obj-carte[data-goal="old1"] .obj-courbe svg .li').length===1&&!!document.querySelector('#obj .obj-carte[data-goal="g3"] .obj-jours')),'courbe jour par jour, pastilles de saisie pour l’objectif manuel');
-await p.waitForTimeout(900);await shot('semaine');
+// 1 bis. Le pupitre : mot géant, sol, halo, faisceau, point « en direct », cadran à 48 crans, temps, code-barres
+const pu=await p.evaluate(()=>{const s=document.querySelector('#obj .obj-salle');if(!s)return null;
+  const pct=+(s.querySelector('.obj-an-c b span')||{}).textContent;
+  return {mot:(s.querySelector('.obj-s-mot')||{}).textContent,deco:['.obj-s-fond .sol','.obj-s-fond .halo','.obj-s-fond .rayon','.obj-s-live'].every(q=>s.querySelector(q)),
+    crans:s.querySelectorAll('.obj-cad .cr line').length,on:s.querySelectorAll('.obj-cad .cr line.on').length,pct,ry:!!s.querySelector('.obj-cad .ry'),
+    cb:s.querySelectorAll('.obj-cb-b').length,cbSel:(s.querySelector('.obj-cb-b.sel')||{dataset:{}}).dataset.c,temps:s.querySelectorAll('.obj-temps-b i').length,
+    radio:(s.querySelector('.obj-rail')||{getAttribute:()=>''}).getAttribute('role'),checked:[...s.querySelectorAll('.obj-rail [role=radio]')].map(b=>b.getAttribute('aria-checked')).join(','),
+    dore:[...document.querySelectorAll('#obj .obj-btn.dore')].map(b=>b.textContent.trim()).join(','),carre:s.hasAttribute('data-carre')}});
+ok(pu&&/^Semaine \d+$/.test(pu.mot)&&pu.deco&&pu.carre,'pupitre : mot géant « '+(pu&&pu.mot)+' », sol, halo, faisceau, point en direct');
+ok(pu&&pu.crans===48&&pu.on===Math.round(pu.pct/100*48)&&pu.ry,'cadran de la période : 48 crans, '+(pu&&pu.on)+' allumés pour '+(pu&&pu.pct)+' %, repère du rythme');
+ok(pu&&pu.cb===16&&pu.cbSel===F.lun&&pu.temps===5,'code-barres des 16 semaines (la semaine affichée choisie), le temps en 5 séances');
+ok(pu&&pu.radio==='radiogroup'&&pu.checked==='true,false','Semaine / Mois : groupe de choix maison ('+(pu&&pu.checked)+')');
+ok(pu&&pu.dore==='Configurer','une seule action principale en verre doré : '+(pu&&pu.dore));
+// Les cartes-instruments : cadran, dépassement, repère du rythme, trois instruments, cible sur la courbe, détail par firme
+const ca=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[data-goal="old1"]');
+  return {cad:c.querySelectorAll('.obj-c-g .cr line').length,on:c.querySelectorAll('.obj-c-g .cr line.on').length,xv:!!c.querySelector('.obj-c-g .xv'),ry:!!c.querySelector('.obj-c-g .ry'),
+    cks:c.querySelectorAll('.obj-cks .obj-ck').length,lab:(c.querySelector('.obj-cv-lab')||{}).textContent,split:c.querySelectorAll('.obj-split>div').length,
+    lis:getComputedStyle(c,'::before').borderTopColor,g2:getComputedStyle(document.querySelector('#obj .obj-carte[data-goal="g2"]'),'::before').borderTopColor}});
+ok(ca.cad===48&&ca.on===48&&ca.xv&&ca.ry&&ca.cks===3&&/^Cible \$1,500$/.test(ca.lab)&&ca.split===2,'carte-instrument : cadran plein et dépassement, repère du rythme, 3 instruments, « '+ca.lab+' » sur la courbe, détail par firme');
+ok(/47, 203, 110/.test(ca.lis)&&/255, 159, 67/.test(ca.g2),'liseré du haut selon l’état : vert profond atteint ('+ca.lis+'), orange en retard ('+ca.g2+')');
+let bc=await blancCert();
+ok(bc.n>=8&&!bc.l.length,'semaine : sur les '+bc.n+' matières certificat, texte et icônes en blanc ; chiffres des cadrans en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
+// La courbe : un viseur et la bulle du jour au survol
+await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').scrollIntoViewIfNeeded();await p.waitForTimeout(150);
+const cvb=await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').boundingBox();
+await p.mouse.move(cvb.x+cvb.width*.2,cvb.y+cvb.height/2);await p.waitForTimeout(200);
+const vi=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[data-goal="old1"] .obj-courbe');return {vise:c.classList.contains('vise'),tip:c.querySelector('.obj-cv-tip').innerText.replace(/\s+/g,' ')}});
+ok(vi.vise&&/cumul \$1,850/.test(vi.tip),'courbe : viseur et bulle du jour au survol — '+vi.tip);
+await p.mouse.move(2,300);await p.waitForTimeout(100);
+// Les plaques paraissent au défilement : en attente hors de la vue, posées une fois à l'écran
+const rv0=await p.evaluate(()=>{const e=document.getElementById('obj-hist');return {vu:e.classList.contains('vu'),top:Math.round(e.getBoundingClientRect().top)}});
+await p.evaluate(()=>document.getElementById('obj-hist').scrollIntoView({block:'center'}));await p.waitForTimeout(600);
+const rv1=await p.evaluate(()=>document.getElementById('obj-hist').classList.contains('vu'));
+ok(!rv0.vu&&rv0.top>H&&rv1,'les plaques paraissent au défilement (en attente à '+rv0.top+' px, puis .vu à l’écran)');
+await p.waitForTimeout(3300);await p.evaluate(()=>scrollTo(0,0));
+await p.waitForTimeout(400);await shot('semaine');
 // 2. La période : ‹ ›, Cette semaine, Semaine / Mois
 await p.click('#obj .obj-nav .obj-nb:first-child');await p.waitForTimeout(300);
 const n1=await p.evaluate(()=>({t:document.querySelector('#obj .obj-nav time').innerText,c:[...document.querySelectorAll('#obj .obj-carte')].map(c=>c.dataset.goal).join(','),auj:!!document.querySelector('#obj .obj-auj'),h1:document.querySelector('#obj h1').innerText}));
 ok(n1.c==='h1'&&n1.auj,'semaine précédente : '+n1.t+' · '+n1.c+' · « '+n1.h1+' »');
 await p.click('#obj .obj-auj');await p.waitForTimeout(300);
-ok(await nbC()===3&&await p.evaluate(()=>!!document.querySelector('#obj .obj-cours')),'« Cette semaine » ramène à la semaine en cours');
+ok(await nbC()===3&&await p.evaluate(()=>!!document.querySelector('#obj .obj-maint')),'« Cette semaine » ramène à la semaine en cours');
 await p.click('#obj .obj-rail button:nth-child(2)');await p.waitForTimeout(500);
 const m1=await p.evaluate(()=>({c:[...document.querySelectorAll('#obj .obj-carte')].map(c=>c.dataset.goal).join(','),t:document.querySelector('#obj .obj-nav time').innerText,
   ap:(document.querySelector('#obj .obj-carte[data-goal="g5"] .obj-tags')||{}).innerText,logo:!!document.querySelector('#obj .obj-carte[data-goal="g5"] .obj-c-logo .jd-flogo'),
   v5:(document.querySelector('#obj .obj-carte[data-goal="g5"] .obj-c-v b')||{}).innerText,pick:!!document.getElementById('gl-month-pick')}));
 ok(m1.c==='g4,g5'&&m1.pick,'mode Mois : '+m1.t+' · '+m1.c);
 ok(m1.logo&&/Apex/i.test(m1.ap)&&+m1.v5>=1,'portée prop firm : logo et nom ('+m1.ap.replace(/\s+/g,' ')+'), valeur '+m1.v5);
+bc=await blancCert();
+ok(bc.n>=3&&!bc.l.length,'mois : sur les '+bc.n+' matières certificat, texte et icônes en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
 await p.waitForTimeout(700);await shot('mois');
 await p.click('#obj .obj-rail button:nth-child(1)');await p.waitForTimeout(400);
+// Au clavier : les flèches passent d'une période à l'autre, le focus reste sur le choix
+await p.focus('#obj .obj-rail [data-per="week"]');await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);
+const kb=await p.evaluate(()=>({per:objPer(),foc:document.activeElement&&document.activeElement.getAttribute('data-per'),n:document.querySelectorAll('#obj .obj-cb-b').length,mot:document.querySelector('#obj .obj-s-mot').textContent}));
+ok(kb.per==='month'&&kb.foc==='month'&&kb.n===12&&/^\S+$/.test(kb.mot),'au clavier, la flèche passe au mois (focus gardé, 12 mois au code-barres, mot « '+kb.mot+' »)');
+await p.keyboard.press('ArrowLeft');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>objPer()==='week'&&document.activeElement.getAttribute('data-per')==='week'),'… et la flèche inverse revient à la semaine');
 // 3. L'historique et la série
 const hi=await p.evaluate(F=>{const t=k=>{const b=document.querySelector('#obj .obj-h[data-c="'+k+'"]');return b?b.className.replace('obj-h','').trim():'—'};
   return {n:document.querySelectorAll('#obj .obj-h').length,s1:t(F.s1),s2:t(F.s2),s3:t(F.s3),serie:[...document.querySelectorAll('#obj .obj-k')].pop().innerText.replace(/\s+/g,' '),
@@ -78,6 +145,12 @@ ok(/Séances propres/.test(hi.mm)&&/Lectures/.test(hi.mm),'mesure par mesure : '
 await p.click('#obj .obj-h[data-c="'+F.s2+'"]');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>[...document.querySelectorAll('#obj .obj-carte')].map(c=>c.dataset.goal).join(','))==='h2','clic sur une case de l’historique : la semaine s’ouvre');
 await p.click('#obj .obj-auj');await p.waitForTimeout(300);
+// Le code-barres du pupitre : survoler une barre allume sa case dans l'historique ; un clic ouvre la période
+await p.hover('#obj .obj-cb-b[data-c="'+F.s3+'"]');await p.waitForTimeout(150);
+ok(await p.evaluate(F=>document.querySelector('#obj .obj-h[data-c="'+F.s3+'"]').classList.contains('lie')&&document.querySelector('#obj .obj-cb-b[data-c="'+F.s3+'"]').classList.contains('lie'),F),'survoler une barre du code-barres allume sa case dans l’historique');
+await p.click('#obj .obj-cb-b[data-c="'+F.s3+'"]');await p.waitForTimeout(300);
+ok(await p.evaluate(()=>[...document.querySelectorAll('#obj .obj-carte')].map(c=>c.dataset.goal).join(','))==='h3,h4','clic sur une barre du code-barres : la semaine s’ouvre');
+await p.mouse.move(2,300);await p.click('#obj .obj-auj');await p.waitForTimeout(300);
 // 4. Créer depuis la fenêtre : bibliothèque, portée, taille, cible
 await p.click('#obj .obj-act .obj-btn:not(.dore)');await p.waitForSelector('#obj-cfg.on');await p.waitForTimeout(500);
 const b0=await p.evaluate(()=>({tab:document.querySelector('#obj-cfg .cpa-tabs button.on').innerText.trim(),cats:[...document.querySelectorAll('#obj-cfg .obj-bc>.cpa-lab')].map(e=>e.innerText.trim()).join(','),
@@ -105,6 +178,8 @@ ok(!r3.ouvert&&r3.n===4&&r3.g===1,'enregistré : la fenêtre se ferme, 4 cartes'
 // 5. Modifier au clic sur la carte ; Échap avec changements → fenêtre maison
 await p.click('#obj .obj-carte[data-goal="old1"] .obj-c-t');await p.waitForSelector('#obj-cfg.on');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>OBJ.cfg.sel==='old1'&&document.querySelector('#obj-cfg .cpa-tabs button.on').innerText.trim()==='Réglages'),'clic sur la carte : ses réglages');
+bc=await blancCert();
+ok(!bc.l.length,'fenêtre : texte et icônes en blanc sur le certificat de l’aperçu'+(bc.l.length?' — '+bc.l.join(' | '):''));
 await p.fill('#obj-f-nom','Payouts de la semaine');await p.click('#obj-cfg .obj-cible .cpa-qte button:first-child');await p.waitForTimeout(200);
 await p.keyboard.press('Escape');await p.waitForTimeout(300);
 const e1=await p.evaluate(()=>({conf:!!document.querySelector('.jda-ov'),t:(document.querySelector('.jda-ov .jda-t')||{}).innerText,ouvert:!!document.querySelector('#obj-cfg.on')}));
@@ -160,12 +235,26 @@ ok(a1.w===a1.n&&a1.m===2,'accueil : '+a1.w+' objectifs de la semaine ('+a1.t+'),
 await p.evaluate(()=>switchView('goals'));await p.waitForTimeout(300);
 const nav=await p.evaluate(()=>document.getElementById('nav-goals').innerText);
 ok(/^\d+\/\d+$/.test(nav),'pastille du menu : '+nav);
+// 11 bis. L'arrivée : entrer sur la page joue l'animation (les chiffres comptent), puis la page se pose
+await p.evaluate(()=>switchView('home'));await p.waitForTimeout(300);
+await p.evaluate(()=>switchView('goals'));await p.waitForTimeout(150);
+const an=await p.evaluate(()=>({e:document.getElementById('obj').classList.contains('obj-entree'),
+  n:document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#obj')).length}));
+await p.waitForTimeout(3000);
+const an2=await p.evaluate(()=>({e:document.getElementById('obj').classList.contains('obj-entree'),v:document.querySelector('#obj .obj-carte[data-goal="old1"] .obj-c-v b').innerText}));
+ok(an.e&&an.n>20&&!an2.e&&an2.v==='$1,850','l’arrivée s’anime ('+an.n+' animations), puis se pose : '+an2.v);
 // 12. Rien ne déborde, à cette taille puis (sans argument) en mobile
 const deborde=()=>p.evaluate(()=>{const W=innerWidth, out=[];
   if(document.documentElement.scrollWidth>W+1)out.push('page '+document.documentElement.scrollWidth);
   document.querySelectorAll('#obj *,#obj-cfg.on .cpa *').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest('svg'))return;
     if(r.right>W+1||r.left<-1){let el=e.parentElement,coupe=false;while(el&&el!==document.body){const s=getComputedStyle(el);if(/(auto|scroll|hidden)/.test(s.overflowX)&&el.getBoundingClientRect().right<=W+1){coupe=true;break}el=el.parentElement}
       if(!coupe)out.push((e.className&&String(e.className).split(' ')[0])||e.tagName)}});
+  return [...new Set(out)].slice(0,8)});
+// Au doigt (sous 860 px) : tout ce qui se touche fait au moins 40 × 40 px (le code-barres du pupitre se lit seulement).
+const cibles=()=>p.evaluate(()=>{const out=[];document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});   // mesuré au repos, l'arrivée jouée
+  document.querySelectorAll('#obj button,#obj [role=radio],#obj label.obj-pick').forEach(e=>{
+  const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const s=getComputedStyle(e);if(s.pointerEvents==='none'||s.visibility==='hidden'||s.display==='none')return;
+  if(r.width<39.5||r.height<39.5)out.push(String(e.className||e.tagName).split(' ')[0]+' '+Math.round(r.width)+'×'+Math.round(r.height))});
   return [...new Set(out)].slice(0,8)});
 const mesure=async(nom)=>{
   await p.evaluate(()=>{objAller('week',mondayOf(parisNow()))});await p.waitForTimeout(900);
@@ -188,9 +277,11 @@ if(!ARG){
     const W0=w;
     await p.evaluate(()=>{objAller('week',mondayOf(parisNow()))});await p.waitForTimeout(900);
     let d=await deborde();ok(!d.length,w+'×'+h+' · semaine : rien ne déborde '+(d.length?JSON.stringify(d):''));
+    if(w<860){const c=await cibles();ok(!c.length,w+'×'+h+' · cibles de 40 px au doigt '+(c.length?JSON.stringify(c):''))}
     await p.screenshot({path:S+'shots/obj_semaine_'+W0+'.png',fullPage:true});
     await p.evaluate(()=>objMode('month'));await p.waitForTimeout(400);
     d=await deborde();ok(!d.length,w+'×'+h+' · mois : rien ne déborde '+(d.length?JSON.stringify(d):''));
+    if(w<860){const c=await cibles();ok(!c.length,w+'×'+h+' · mois · cibles de 40 px au doigt '+(c.length?JSON.stringify(c):''))}
     await p.evaluate(()=>{objMode('week');objCfgOuvrir({id:'old1'})});await p.waitForTimeout(500);
     d=await deborde();ok(!d.length,w+'×'+h+' · fenêtre : rien ne déborde '+(d.length?JSON.stringify(d):''));
     await p.screenshot({path:S+'shots/obj_cfg_regler_'+W0+'.png'});
@@ -199,12 +290,15 @@ if(!ARG){
     await p.evaluate(()=>objCfgFermer(true));
     await p.evaluate(()=>objAller('week',(()=>{const d=new Date(mondayOf(parisNow())+'T00:00:00');d.setDate(d.getDate()+21);return isoDay(d)})()));await p.waitForTimeout(400);
     d=await deborde();ok(!d.length,w+'×'+h+' · page vide : rien ne déborde '+(d.length?JSON.stringify(d):''));
+    if(w<860){const c=await cibles();ok(!c.length,w+'×'+h+' · page vide · cibles de 40 px au doigt '+(c.length?JSON.stringify(c):''))}
     await p.screenshot({path:S+'shots/obj_vide_'+W0+'.png',fullPage:true});
   }
 }
 // Mouvement réduit : aucune animation dans la page
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');objAller('week',mondayOf(parisNow()))});await p.waitForTimeout(300);
-ok(await p.evaluate(()=>[...document.querySelectorAll('#obj *')].every(e=>{const s=getComputedStyle(e);return s.animationName==='none'||parseFloat(s.animationDuration)===0})),'mouvement réduit : aucune animation');
+ok(await p.evaluate(()=>[...document.querySelectorAll('#obj *')].every(e=>[null,'::before','::after'].every(pe=>{const s=getComputedStyle(e,pe);return s.animationName==='none'||parseFloat(s.animationDuration)===0}))),'mouvement réduit : aucune animation (pseudo-éléments compris)');
+ok(await p.evaluate(()=>!document.getElementById('obj').classList.contains('obj-entree')&&[...document.querySelectorAll('#obj .obj-pl')].every(e=>e.classList.contains('vu')&&e.classList.contains('fini'))
+  &&document.querySelector('#obj .obj-carte[data-goal="old1"] .obj-c-v b').innerText==='$1,850'),'mouvement réduit : plaques posées d’emblée, chiffres à leur valeur');
 ok(natives===0,'aucune fenêtre native ('+natives+')');
 ok(!errs.length,errs.length?'erreurs : '+errs.slice(0,4).join(' / '):'aucune erreur console');
 await fin();

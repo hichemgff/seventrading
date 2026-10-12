@@ -1298,37 +1298,43 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
-La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre`
-(appelé par `renderGoals`, qui garde la migration des objectifs d'autrefois et la pastille `#nav-goals` —
-semaine et mois **en cours**). Même matière que la Discipline. **Données inchangées** : `data.goals =
-[{id, period:'week'|'month', periodKey, label, source, firm, size, dir, target, current, log}]`, mesures par
-`goalValue` / `goalSeries` / `goalPace` / `goalSplit` / `goalHint` d'`index.html` (`GOAL_SOURCES`) ; un objectif
-vaut pour **une seule période**. En haut : bascule **Semaine / Mois** (`OBJ.per`, `objMode`), ‹ › (`objDecaler`),
-calendrier maison (`#gl-week-pick` / `#gl-month-pick` sous l'icône), « Cette semaine » / « Ce mois », titre selon
-l'état, **anneau** de la période (`objBilan` : moyenne des avancements — un plafond tenu compte la part de la période
-déjà passée), quatre tuiles (atteints, en bonne voie, en retard / manqués, **série** de périodes gagnées d'affilée
-`objSerie` — une période sans objectif ne la casse pas), « Configurer », « + Objectif », « Reprendre la semaine
-d'avant » (`objReprendre`, `objAReprendre` : même mesure, portée et sens). **Une carte par objectif**
-(`objCarteHTML`, état `objEtat` : atteint · en avance / dans le rythme · en retard sur le rythme · manqué · plafond
-tenu / dépassé · à venir ; vert gagné, rouge perdu, or en cours) : logo de la firme (`fLogo`) ou icône de la
-mesure, portée en pastilles, anneau, valeur / cible, **courbe du cumul jour par jour** avec la ligne du rythme et la
-cible (`objCourbeHTML`), reste et « par séance » (montants et saisie libre seulement, `objParSeance`), « au rythme
-actuel », détail par prop firm ; saisie manuelle : une pastille par séance → `jdDemander` (`objSaisir` →
-`setGoalDay`). Clic sur la carte ou « Régler » = ses réglages ; × → `jdConfirmer` (`objSupprimer`). Dessous : la
-**mosaïque** des 16 semaines / 12 mois (gagnée, partielle, manquée, sans objectif ; clic = la période,
-`objAller`) et la **mesure par mesure** (périodes closes, un objectif libre sous son nom). Période vide : **trois
-objectifs suggérés** d'après les données du membre (`objSuggestions`, cibles `objPropose` tirées de la moyenne des
-6 périodes closes), « Ajouter les trois », la bibliothèque, « Reprendre » ; période passée vide : retour à la
-période en cours. **« Configurer »** (`objCfgOuvrir({per, ong, id})`, `#obj-cfg`, classes `cpa-*` du centre
-d'ajout) : bascule Semaine / Mois et ‹ › de la période, onglets **Bibliothèque** (`OBJ_BIBLIO` : Argent, Comptes,
-Discipline, Libre ; valeur actuelle et cible proposée ; « Déjà là · régler »), **Mes objectifs** (liste,
-Reprendre), **Réglages** (nom, mesure en pastilles, sens, prop firm en logos + « Une autre prop firm… », taille,
-cible − / + `objCfgPas` et « Proposé »), à droite l'**aperçu** de la carte avec la valeur de la période et la
-liste de la période ; tout se fait sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » écrit `data.goals` ;
-Échap ou × avec des changements → `jdConfirmer`. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
-(colonne Semaine du calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil
-(`hobjBloc`) est inchangé. Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py`
-(CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
+La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre` (appelé par
+`renderGoals`, qui garde la migration des objectifs d'autrefois et la pastille `#nav-goals` — semaine et mois **en cours**).
+**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres »). **Données inchangées** : `data.goals =
+[{id, period:'week'|'month', periodKey, label, source, firm, size, dir, target, current, log}]`, mesures par `goalValue` /
+`goalSeries` / `goalPace` / `goalSplit` / `goalHint` d'`index.html` (`GOAL_SOURCES`) ; un objectif vaut pour **une seule
+période**. **Le pupitre** `.obj-salle` (verre gris, `data-carre`, mot géant « Semaine 42 » ou le mois en contour `objMot`,
+sol, halo `--mx/--my`, faisceau, point « en direct » au ton de la période) : Semaine / Mois en `role=radiogroup` maison
+(flèches, `OBJ.per`, `objMode`), ‹ › (`objDecaler`), calendrier maison (`#gl-week-pick` / `#gl-month-pick`), « Cette semaine »
+/ « Ce mois », « en cours » (`.obj-maint`) ; **le cadran de la période** (`objCadranHTML` : 48 crans allumés selon `objBilan` —
+moyenne des avancements, un plafond tenu compte la part de la période passée —, repère du rythme orange, dépassement en anneau
+intérieur, chiffre blanc qui compte), titre selon l'état, le temps de la période en segments (`objTempsHTML`), « Configurer »
+(seule action en verre doré), « + Objectif », « Reprendre la semaine d'avant » (`objReprendre`, `objAReprendre`) ; à droite
+**le code-barres** des 16 semaines / 12 mois (`objCodeHTML`, barres au trait, `data-tip`, clic = `objAller`, survol = la case
+de l'historique `.lie`) ; quatre instruments à filets (atteints, en bonne voie, en retard / manqués, **série** `objSerie` — une
+période sans objectif ne la casse pas). **Une carte-instrument par objectif** (`objCarteHTML`, état `objEtat` : atteint · en
+avance / dans le rythme · en retard · manqué · plafond tenu / dépassé · à venir) : liseré du haut (bordure) au ton de l'état,
+bandeau d'état, logo `fLogo` ou icône de la mesure, portée en pastilles, cadran à 48 crans, valeur / cible, **courbe du cumul
+jour par jour** avec le rythme et la cible, viseur et bulle (`objCourbeHTML`, `objCourbeLier`), trois instruments
+(`objCksHTML` : reste / marge, par séance `objParSeance`, au rythme actuel), détail par prop firm, saisie manuelle en pastilles
+par séance → `jdDemander` (`objSaisir` → `setGoalDay`) ; clic ou « Régler » = ses réglages, × → `jdConfirmer`
+(`objSupprimer`) ; tuile « Ajouter un objectif » (`.obj-plus`). **Les plaques** `.obj-pl` (paraissent au défilement, `objRv` :
+`.vu` puis `.fini`) : **l'historique** en cases certificat (gagnée, partielle orange, manquée, en cours, sans objectif ; clic =
+la période) et **la mesure par mesure** (périodes closes, un objectif libre sous son nom ; en pied « La mieux tenue » /
+« Celle qui te résiste »). Période vide : **trois suggestions** (`objSuggestions`, `objPropose` sur les 6 périodes closes),
+« Ajouter les trois », la bibliothèque, « Reprendre » ; période passée vide : retour à la période en cours. **Couleurs** :
+éléments au vert sombre du certificat (variables de `vert.css`), orange pour le retard et le partiel, rouge pour le manqué ;
+**sur la matière du certificat, texte, chiffres et icônes en blanc**, comme le chiffre au centre des cadrans ; le vert pâle /
+rouge seulement sur les chiffres posés sur le verre gris. **Arrivée** (`window.objEntree` posé par `switchView`, `objAnimer`) :
+cascade, crans, arcs, courbes, barres, chiffres qui comptent (`objCompter`) ; changer de période tourne la page
+(`obj-glisse-d/g`, rotation qui ne déborde jamais) ; rien en mouvement réduit. **« Configurer »** (`objCfgOuvrir({per, ong,
+id})`, `#obj-cfg`, classes `cpa-*`) : bascule Semaine / Mois (`.obj-c-mode`) et ‹ › de la période, onglets **Bibliothèque**
+(`OBJ_BIBLIO` : Argent, Comptes, Discipline, Libre ; « Déjà là · régler »), **Mes objectifs**, **Réglages** (nom, mesure,
+sens, prop firm en logos + « Une autre prop firm… », taille, cible − / + `objCfgPas`, « Proposé »), aperçu de la carte à
+droite ; tout sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » ; Échap ou × avec des changements → `jdConfirmer` ;
+au téléphone, les trois onglets tiennent sur la ligne. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
+(calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil (`hobjBloc`) est inchangé. Injecté par
+`python3 outils/comparateur/injecte.py` (CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
 
