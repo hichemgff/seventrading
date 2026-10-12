@@ -63,6 +63,13 @@ await p.evaluate(()=>{try{closeSettings()}catch(e){}document.querySelectorAll('.
 await p.click('#hud-moi-b'); await p.waitForTimeout(200);
 await p.click('#hud-moi-pop button:has-text("Déconnexion")'); await p.waitForTimeout(200);
 console.log('déconnexion appelée :',await p.evaluate(()=>!!window.__sortie));
+// La page passe en arrière-plan ou se ferme moins de 400 ms après une saisie : l'écriture retenue part tout de suite
+const vide=await p.evaluate(async()=>{let n=0;const s=window.fbFns.setDoc;window.fbFns.setDoc=async function(d,v){if(/^users\//.test(d.path))n++;return s.apply(this,arguments)};
+  saveUserData(getUserData());await new Promise(r=>setTimeout(r,50));const avant=n;
+  window.dispatchEvent(new Event('pagehide'));await new Promise(r=>setTimeout(r,50));const apres=n;
+  await new Promise(r=>setTimeout(r,600));window.fbFns.setDoc=s;return {avant,apres,fin:n}});
+console.log('page quittée → écritures : '+JSON.stringify(vide));
+if(!(vide.avant===0&&vide.apres===1&&vide.fin===1)){console.log('ÉCHEC la dernière saisie attendait encore l’anti-rebond quand la page se fermait');process.exitCode=1}
 // Une écriture que Firestore refuse (document trop gros, champ invalide…) : l'île et la pastille le disent,
 // au lieu d'un « Enregistré » (l'écriture part 400 ms après l'appel, qui a déjà répondu).
 await p.evaluate(()=>{const s=window.fbFns.setDoc;window.fbFns.setDoc=async function(d,v){if(/^users\//.test(d.path))throw new Error('refusée');return s.apply(this,arguments)}});

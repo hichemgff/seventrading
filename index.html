@@ -22567,6 +22567,7 @@ let currentPhase='funded';
 let currentAccount=null;
 let userDataCache=null;
 let saveTimeout=null;
+let saveEnAttente=null;   // l'écriture que l'anti-rebond de saveUserData retient encore (saveVider)
 
 // Instrument and prop firm were removed from the HUD; their writes stay but
 // must tolerate the missing elements.
@@ -23500,7 +23501,8 @@ async function saveUserData(data){
   if(currentView==='stats'){try{st2Planifier()}catch(_){}}
   // Debounced save to reduce Firestore writes
   clearTimeout(saveTimeout);
-  saveTimeout=setTimeout(async()=>{
+  saveEnAttente=async function(){
+    saveEnAttente=null;
     try{
       await jdEcrireUser(window.fbFns.doc(window.fbDb,'users',currentUser.uid),data);
     }catch(e){
@@ -23509,8 +23511,19 @@ async function saveUserData(data){
       // pastille disait « Enregistré » même quand Firestore refusait le document.
       try{document.dispatchEvent(new CustomEvent('jd-ecriture-echec',{detail:e}))}catch(_){}
     }
-  },400);
+  };
+  saveTimeout=setTimeout(function(){if(saveEnAttente)saveEnAttente()},400);
 }
+/* L'écriture retenue par l'anti-rebond part tout de suite quand la page passe en arrière-plan
+   ou se ferme (appli quittée au téléphone, onglet fermé), et avant une déconnexion : la
+   dernière saisie, faite moins de 400 ms avant, se perdait. */
+function saveVider(){
+  if(!saveEnAttente)return Promise.resolve();
+  clearTimeout(saveTimeout);
+  return saveEnAttente();
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveVider()});
+window.addEventListener('pagehide',function(){saveVider()});
 
 /* Before 30 vit sur son propre site (before30.vercel.app) et n'écrit que le champ
    « before30 » du document de son propriétaire. Pour ce document-là, Minotor n'écrit
@@ -23636,6 +23649,9 @@ function translateFbError(code){
 }
 
 async function logout(){
+  // La dernière saisie part avant de quitter le compte (elle attendait encore l'anti-rebond) ;
+  // hors ligne, la déconnexion ne l'attend pas plus de 3 s.
+  try{await Promise.race([saveVider(),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
   await window.fbFns.signOut(window.fbAuth);
   location.reload();
 }
