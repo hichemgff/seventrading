@@ -23119,16 +23119,16 @@ html.v2-calme #mt{transition:none}
         <div class="chart-modal-sub" id="chart-modal-sub">—</div>
       </div>
       <div class="chart-modal-tabs">
-        <button class="chart-tab active" data-mode="equity" onclick="setChartMode('equity')">📈 EQUITY</button>
-        <button class="chart-tab" data-mode="bars" onclick="setChartMode('bars')">📊 P&L JOUR</button>
-        <button class="chart-tab" data-mode="dist" onclick="setChartMode('dist')">🎯 DISTRIBUTION</button>
+        <button class="chart-tab active" data-mode="equity" onclick="setChartMode('equity')">Équity</button>
+        <button class="chart-tab" data-mode="bars" onclick="setChartMode('bars')">P&L par séance</button>
+        <button class="chart-tab" data-mode="dist" onclick="setChartMode('dist')">Distribution</button>
       </div>
       <button class="chart-modal-close" onclick="closeChartModal()">×</button>
     </div>
     <div class="chart-modal-body">
       <div class="chart-modal-stats" id="chart-modal-stats"></div>
       <div class="chart-modal-canvas" id="chart-modal-canvas"></div>
-      <div class="chart-modal-timeline-title">📅 TIMELINE COMPLÈTE</div>
+      <div class="chart-modal-timeline-title">Toutes les séances</div>
       <div class="chart-modal-timeline" id="chart-modal-timeline"></div>
     </div>
   </div>
@@ -33272,7 +33272,7 @@ function renderMoneyChart(hostId,buckets,footLabel,opts){
     if(b.dep>0)
       vals+='<text class="ch-val" data-bx="'+(x+bw/2+1).toFixed(1)+'" data-y0="'+(yb(b.dep)-8).toFixed(1)+'" '
            +'x="'+(duo?x+3:x+bw/2+1).toFixed(1)+'" y="'+(yb(b.dep)-8).toFixed(1)+'" '
-           +'text-anchor="'+(duo?'start':'middle')+'">'+F(b.dep)+'</text>';
+           +'text-anchor="'+(duo?'start':'middle')+'">'+(o.simple?'-':'')+F(b.dep)+'</text>';
     const pas=Math.ceil(n/14);
     const showX=n<=16||i===0||i===n-1||i%pas===0;
     if(showX)axis+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="ch-axis'+(b.weekend?' we':'')+'">'+esc2(b.label)+'</text>';
