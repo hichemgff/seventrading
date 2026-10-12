@@ -65,6 +65,7 @@ function cpdOrdonner(b,E){
 function cpdRestaurer(){
   var b=cpdCorps();if(!b||!CPD.orig)return;
   CPD.orig.forEach(function(x){if(x.parentNode===b)b.appendChild(x)});
+  var rg=b.querySelector('.acc-rules-section.cpd-rg');if(rg){rg.classList.remove('cpd','cpd-rg','vide');rg.querySelectorAll('.cpd-dec,.cpd-h-i').forEach(function(x){x.remove()});var hh=rg.querySelector('.acc-rules-header');if(hh)hh.classList.remove('cpd-h');var tt=rg.querySelector('.cpd-rg-t');if(tt)tt.classList.remove('cpd-h-t','cpd-rg-t');var ad=rg.querySelector('.acc-rules-add');if(ad)ad.classList.remove('cpd-bt')}
   b.querySelectorAll('.cpd-cache').forEach(function(x){x.classList.remove('cpd-cache')});
 }
 function cpdNavItems(E){
@@ -789,7 +790,7 @@ function cpdRendre(E){
   try{cpdCourbeRendre(b,E)}catch(e){console.warn('courbe',e)}
   var cal=document.getElementById('cpt-fcal');
   cpdOrdonner(b,E);
-  try{cpdReglagesHabiller(b);cpdTvTete()}catch(e){console.warn('fiche',e)}
+  try{cpdReglagesHabiller(b);cpdTvTete();cpdReglesRendre(b)}catch(e){console.warn('fiche',e)}
   // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
   var sm=b.querySelector(':scope>.modal-summary');
   if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
@@ -849,3 +850,176 @@ function cpdJaugeHTML(nom,ph,cible,total){
     +(portee?'<div class="cpd-jg-portee">'+cptIco('cible')+'<span>À portée d’une seule bonne séance : ta meilleure a fait <b>'+cptS(best)+'</b>.</span></div>':'')
     +'</section>';
 }
+
+/* ══ 8. Le drawdown d'un challenge, les retraits d'un financé et les règles du compte, en plaques ══
+   Choix de l'utilisateur (« pas au niveau du design du reste de la page ») : la même matière que la courbe ou le
+   prochain payout. Les chiffres sont ceux d'index.html (ddEtat, fundedCycle, payoutsListe), les champs et les
+   gestes aussi (ddChoisirType, ddChoisirBase, ddSaisir, bufferChoisir, payoutViseChoisir, signalerPayout,
+   retirerPayout) ; les classes que lisent les tests restent (.dd-c, .dd-l, .dd-v, .dd-seg, .dd-saisie, .po-l, .po-x).
+   Le vert ne reste que sur les chiffres : le matelas est en argent, ambre sous 50 %, rouge sous 25 %. */
+CPT_IC.info='<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.4M8 5.2v.1"/>';
+function cpdDdNiv(room,base){var r=base>0?room/base:0;return r<.25?'ko':r<.5?'mi':r>1?'up':'ok'}
+// Le matelas séance après séance : ce qu'il restait à la clôture de chaque séance (EOD : le seuil d'avant minuit,
+// recalculé ensuite comme ddEtat ; statique : le seuil fixe ; trailing : la saisie de la plateforme).
+function cpdDdHisto(acc){
+  var t=ddType(acc), base=ddBase(acc), pd=acc.challenge||{days:[]}, size=Number(acc.size)||0, auj=todayISO(), L=[];
+  if(!(base>0))return L;
+  if(t==='trailing'){
+    (pd.days||[]).forEach(function(d,i){var iso=String(d.date||'').slice(0,10);if(typeof d.ddReste==='number'&&isFinite(d.ddReste))L.push({iso:iso,room:d.ddReste,i:i})});
+    return L.sort(function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:0});
+  }
+  var parDate={}, ids={}, avant=0;
+  (pd.days||[]).forEach(function(d,i){
+    var iso=String(d.date||'').slice(0,10), v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    parDate[iso]=(parDate[iso]||0)+v;if(ids[iso]==null)ids[iso]=i;
+  });
+  var bal=size+avant, seuil=t==='statique'?size-base:Math.max(size-base,Math.min(size,size-base+Math.max(0,avant)));
+  Object.keys(parDate).sort().forEach(function(iso){
+    bal+=parDate[iso];
+    L.push({iso:iso,room:bal-seuil,seuil:seuil,solde:bal,i:ids[iso]});
+    if(t==='eod'&&iso<auj)seuil=Math.max(seuil,Math.min(size,bal-base));
+  });
+  return L;
+}
+function cpdDdEtat(niv,room){
+  return niv==='ko'?(room<=0?'Liquidé':'Sous 25 % : danger'):niv==='mi'?'Sous 50 % : prudence':niv==='up'?'Au-dessus de la base':'Marge confortable';
+}
+function cpdDdHTML(nom){
+  var acc=getUserData().accounts[nom];if(!acc)return '';
+  var E=ddEtat(acc,'challenge'), t=ddType(acc), base=ddBase(acc), size=Number(acc.size)||0;
+  var TY={eod:'EOD',trailing:'Trailing',statique:'Statique'};
+  var seg=function(v){return '<button type="button" class="dd-seg'+(t===v?' on':'')+'" aria-pressed="'+(t===v)+'" onclick="ddChoisirType(\''+v+'\')">'+TY[v]+'</button>'};
+  var sous=!E?'Indique la base pour suivre ce qu’il te reste avant la liquidation'
+    :t==='eod'?'Fin de journée · base '+argentDD(E.base)+' · le seuil remonte à minuit (heure de Paris)'
+    :t==='statique'?'Statique · base '+argentDD(E.base)+' · le seuil ne bouge jamais'
+    :'Trailing · base '+argentDD(E.base)+' · à reporter après chaque séance';
+  var niv=E?cpdDdNiv(E.room,E.base):'';
+  var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Drawdown</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('bouclier')+'</span><span class="cpd-h-t"><b>Drawdown</b><em>'+cptE(sous)+'</em></span>'
+    +'<span class="cpd-h-d"><span class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod')+seg('trailing')+seg('statique')+'</span>'
+      +'<label class="dd-base"><span>Base</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(base||'')+'" placeholder="2000" aria-label="Drawdown de base" onchange="ddChoisirBase(this.value)"/></span></label></span></header>';
+  if(!E)return '<section class="cpd cpd-dd" data-casse="non" data-carre>'+tete
+    +'<div class="cpd-vide">Indique le drawdown de base de ce compte (en haut à droite) : la plaque suivra ce qu’il te reste avant la liquidation, séance après séance.</div></section>';
+  var pctT=E.room/E.base*100, pct=Math.max(0,Math.min(100,pctT));
+  // le matelas en crans : 40, le quart du bas marqué (la zone de danger)
+  var N=40, on=Math.round(pct/100*N), crans='';
+  for(var k=0;k<N;k++)crans+='<i class="'+(k<on?'on':'')+(k<N/4?' dg':'')+'" style="--k:'+k+'"></i>';
+  var bat='<div class="cpd-dd-bat" role="img" aria-label="'+cptE('Matelas : '+Math.round(pctT)+' % du drawdown de base, liquidation à '+argentDD(E.seuil))+'">'
+      +'<div class="cpd-dd-q" aria-hidden="true"><span class="dg" style="--at:25%">25 %</span><span style="--at:50%">50 %</span></div>'
+      +'<div class="cpd-dd-cr">'+crans+'<u class="dz" aria-hidden="true"></u></div>'
+      +'<div class="cpd-dd-ech"><span class="g"><b>Liquidation</b><small>'+argentDD(E.seuil)+'</small></span>'
+        +'<span class="d"><b>Base</b><small>'+argentDD(E.base)+'</small></span></div></div>';
+  var tete2='<div class="cpd-dd-c">'
+    +'<div class="dd-c fort '+niv+'"><span class="dd-l">Drawdown restant</span><b class="dd-v">'+argentDD(E.room)+'</b>'
+      +'<span class="dd-s">'+Math.round(pctT)+' % du drawdown de base'+(E.type==='eod'&&E.jourPL?' · aujourd’hui '+(E.jourPL>0?'+':'')+argentDD(E.jourPL):'')+'</span>'
+      +'<span class="cpd-dd-et '+niv+'">'+cptIco(niv==='ko'||niv==='mi'?'feu':'bouclier')+cptE(cpdDdEtat(niv,E.room))+'</span></div>'
+    +bat+'</div>';
+  // les instruments : le seuil, le solde (les deux .dd-c que lit le test), puis ce que dit l'histoire
+  var H=cpdDdHisto(acc), auj=todayISO();
+  var haut=size;H.forEach(function(x){if(x.iso<auj&&x.solde>haut)haut=x.solde});
+  var bas=null;H.forEach(function(x){if(!bas||x.room<bas.room)bas=x});
+  var k3=E.type==='eod'?'<div class="cpd-k"><em>Plus haut solde de clôture</em><b>'+argentDD(haut)+'</b><small>'+(E.verrou?'seuil verrouillé au départ':'le seuil le suit, moins la base')+'</small></div>'
+    :E.type==='trailing'?'<div class="cpd-k'+(E.aSaisir?' a':'')+'"><em>Dernière saisie</em><b>'+(E.saisie?cptE(cptDate(E.saisie)):'—')+'</b><small>'+(E.aSaisir?'la dernière séance est à saisir':E.saisie?'à jour':'aucune séance saisie')+'</small></div>'
+    :'<div class="cpd-k"><em>Base</em><b>'+argentDD(E.base)+'</b><small>perte totale tolérée</small></div>';
+  var k4=bas&&H.length>1?'<div class="cpd-k '+(cpdDdNiv(bas.room,E.base)==='ko'?'r':cpdDdNiv(bas.room,E.base)==='mi'?'a':'')+'"><em>Plus bas atteint</em><b>'+argentDD(bas.room)+'</b><small>'+(bas.iso?cptE(cptDate(bas.iso))+' · ':'')+Math.round(bas.room/E.base*100)+' % de la base</small></div>'
+    :E.type==='trailing'?'<div class="cpd-k"><em>Saisies</em><b>'+H.length+'</b><small>'+(H.length?'une de plus et le matelas se trace':'reporte-le après chaque séance')+'</small></div>'
+    :'<div class="cpd-k"><em>Séances suivies</em><b>'+H.length+'</b><small>'+(H.length?'une séance de plus et le matelas se trace':'aucune séance datée')+'</small></div>';
+  var ks='<div class="cpd-ks cpd-dd-ks">'
+    +'<div class="dd-c"><span class="dd-l">Seuil de liquidation</span><b class="dd-v">'+argentDD(E.seuil)+'</b><span class="dd-s">'+(E.type==='eod'?(E.verrou?'Verrouillé au solde de départ':'Solde sous lequel le compte tombe'):E.type==='statique'?'Fixe : le départ moins la base':'Solde actuel moins le restant')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(E.solde)+'</b><span class="dd-s">départ '+argentDD(size)+'</span></div>'
+    +k3+k4+'</div>';
+  // le matelas séance après séance
+  var hist='';
+  if(H.length>1){
+    var D=H.slice(-30), n0=H.length-D.length, an=String(D[0].iso).slice(0,4)!==String(D[D.length-1].iso).slice(0,4);
+    var barres=D.map(function(x,j){
+      var p=Math.max(3,Math.min(100,x.room/E.base*100)), nv=cpdDdNiv(x.room,E.base);
+      var tip=(x.iso?cptDate(x.iso)+' · ':'')+'il restait '+argentDD(x.room)+' ('+Math.round(x.room/E.base*100)+' %)'+(x.seuil!=null?' · seuil '+argentDD(x.seuil):'');
+      return '<button type="button" class="'+nv+'" style="--h:'+p.toFixed(1)+'%;--k:'+j+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE('Séance '+(n0+j+1)+' : '+tip)+'"'+(x.i!=null?' onclick="cptAllerSeance('+x.i+')"':' tabindex="-1"')+'></button>';
+    }).join('');
+    hist='<div class="cpd-dd-h"><div class="cpd-lab">Ton matelas, séance après séance <em>ce qu’il restait à la clôture'+(H.length>D.length?' · les '+D.length+' dernières':'')+'</em></div>'
+      +'<div class="cpd-dd-hb">'+barres+'<u class="l50" aria-hidden="true"></u><u class="l25" aria-hidden="true"></u></div>'
+      +'<div class="cpd-dd-hx" aria-hidden="true"><span>'+cptE(D[0].iso?cptDate(D[0].iso,an):'S'+(n0+1))+'</span><span>'+cptE(D[D.length-1].iso?cptDate(D[D.length-1].iso,an):'S'+H.length)+'</span></div></div>';
+  }
+  // trailing : la saisie de la plateforme
+  var sai='';
+  if(E.type==='trailing'){
+    var j=E.jour, i=j?(acc.challenge.days||[]).indexOf(j):-1;
+    sai='<div class="dd-saisie cpd-dd-sai"><label><span>Drawdown restant après la dernière séance'+(j&&j.date?' ('+cptE(fmtDay(String(j.date).slice(0,10)))+')':'')+'</span>'
+      +'<span class="jd-usd"><input type="number" step="0.01" inputmode="decimal" '+(i<0?'disabled ':'')+'value="'+(j&&typeof j.ddReste==='number'?j.ddReste:'')+'" placeholder="'+(i<0?'Aucune séance':'Affiché par ta plateforme')+'" onchange="ddSaisir('+i+',this.value)"/></span></label>'
+      +(E.aSaisir?'<span class="cpd-dd-et mi">'+cptIco('sablier')+'À saisir</span>':'')+'</div>';
+  }
+  var ex=E.type==='statique'?'Drawdown statique : le seuil reste au solde de départ moins '+argentDD(E.base)+', quoi qu’il arrive.'
+    :E.type==='eod'?'Drawdown de fin de journée : le profit de la séance s’ajoute à ce qu’il te reste, la perte s’en retire. À minuit (heure de Paris), le seuil remonte au plus haut solde de clôture moins '+argentDD(E.base)+' : après une journée record, tu repars avec '+argentDD(E.base)+'.'
+    :'Drawdown trailing : il suit ton plus haut en cours de séance, que seule la plateforme connaît. Reporte-le après chaque fin de séance'+(E.saisie?' — dernière saisie le '+fmtDay(E.saisie):'')+'.';
+  return '<section class="cpd cpd-dd n-'+niv+'" data-casse="non" data-carre>'+tete+tete2+ks+hist+sai
+    +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>'+cptE(ex)+'</span></p></section>';
+}
+// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, puis la liste des payouts.
+function cpdRetraitsHTML(nom){
+  var acc=getUserData().accounts[nom];if(!acc)return '';
+  var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
+  var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  var po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
+  var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
+  var sous=n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(po)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant';
+  var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Retraits</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('coffre')+'</span><span class="cpd-h-t"><b>Retraits</b><em>'+cptE(sous)+'</em></span>'
+    +'<span class="cpd-h-d"><label class="dd-base"><span>Buffer</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(b||(C0.apex?Math.round(bc):''))+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label></span></header>';
+  var prochain=C0.etape==='dispo'?'<div class="cpd-k v"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
+    :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
+    :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
+  var ks='<div class="cpd-ks cpd-rt-ks">'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(po)+' retirés':'aucun payout retiré')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(po)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
+    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder':'pas de buffer')+'</span></div>'
+    +prochain+'</div>';
+  var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
+      var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
+      var page=ok?'<span class="cpd-rt-pg" aria-hidden="true"><em>'+cptE(d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</em><b>'+d.getDate()+'</b></span>':'<span class="cpd-rt-pg vide" aria-hidden="true"><b>—</b></span>';
+      return '<div class="po-l" style="--k:'+k+'">'+page
+        +'<span class="cpd-rt-t"><b>Payout n°'+(n-k)+'</b><em>'+cptE((r.date?fmtDay(r.date):'Sans date')+' · '+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte'))+'</em></span>'
+        +'<b class="cpd-rt-m">'+argentDD(r.montant)+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':'')+'</b>'
+        +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" aria-label="Retirer ce payout" onclick="retirerPayout('+r.compte+')">'+cptIco('x')+'</button>':'<i class="po-x0" aria-hidden="true"></i>')
+        +'</div>';
+    }).join('')+'</div>'
+    :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
+  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
+    +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cptIco('plus')+'<span>Signaler un payout</span></button>'
+    +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
+}
+(function(){
+  var oD=window.ddPanneauHTML, oR=window.retraitsPanneauHTML;
+  if(typeof oD==='function')window.ddPanneauHTML=function(nom){if(!cptV2())return oD.apply(this,arguments);try{return cpdDdHTML(nom)}catch(e){console.warn('drawdown',e);return oD.apply(this,arguments)}};
+  if(typeof oR==='function')window.retraitsPanneauHTML=function(nom){if(!cptV2())return oR.apply(this,arguments);try{return cpdRetraitsHTML(nom)}catch(e){console.warn('retraits',e);return oR.apply(this,arguments)}};
+})();
+// Les règles du compte : la section d'index.html devient une plaque (une fois), les cartes gardent leurs champs.
+function cpdReglesSous(s){
+  var sub=s&&s.querySelector('.acc-rules-sub');if(!sub)return;
+  var n=s.querySelectorAll('#acc-rules-grid .acc-rule').length;
+  var t=n?n+' règle'+(n>1?'s':'')+' propre'+(n>1?'s':'')+' à ce compte · clique sur un texte pour le modifier':'Aucune règle pour ce compte : ajoute ton clip size, ta perte max du jour…';
+  if(sub.textContent!==t)sub.textContent=t;
+  s.classList.toggle('vide',!n);
+}
+function cpdReglesRendre(b){
+  var s=b.querySelector(':scope>.acc-rules-section');if(!s)return;
+  if(!s.classList.contains('cpd-rg')){
+    // pas de data-casse ici : les libellés des règles sont souvent saisis en capitales (« CLIP SIZE »), le normaliseur les remet en casse de phrase
+    s.classList.add('cpd','cpd-rg');s.setAttribute('data-carre','');
+    s.insertAdjacentHTML('afterbegin','<span class="cpd-dec" aria-hidden="true"><i class="mot">Règles</i><i class="sol"></i><i class="halo"></i></span>');
+    var h=s.querySelector('.acc-rules-header');
+    if(h){
+      h.classList.add('cpd-h');
+      var t=h.querySelector(':scope>div');if(t)t.classList.add('cpd-h-t','cpd-rg-t');
+      h.insertAdjacentHTML('afterbegin','<span class="cpd-h-i" aria-hidden="true">'+cptIco('regle')+'</span>');
+      var add=h.querySelector('.acc-rules-add');if(add)add.classList.add('cpd-bt');
+    }
+  }
+  cpdReglesSous(s);
+}
+(function(){
+  var oA=window.renderAccountRules;
+  if(typeof oA==='function')window.renderAccountRules=function(){var r=oA.apply(this,arguments);try{if(cptV2())cpdReglesSous(document.querySelector('.acc-rules-section'))}catch(e){}return r};
+})();

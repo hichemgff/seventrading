@@ -123,7 +123,7 @@ html.v2 :is(
   #acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,
   #cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln,
   #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
-  .cpf-zone .cpx-lec-j u,.cpx-fm-h i.cpf-pdot.c0,.cpf-ddc i.cpf-pdot.c0,.on i.cpf-pdot.c0,.cpf-pdot.c0,
+  .cpf-zone .cpx-lec-j u,
   #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
   #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n i,#eq .eq-src i,#eq .eq-etat i,#eq .eq-leg i.vert,#eq .eq-fr-n i,
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
@@ -270,3 +270,49 @@ html.v2 :is(.pf2-step button:last-child
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 62%,transparent)!important}
 html.v2 :is(.pf2-step button:last-child:hover:not(:disabled)
 ,#vc#vc#vc#vc){filter:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 90%,#fff),0 0 14px -2px color-mix(in srgb,var(--fc) 45%,transparent)!important}
+
+/* ── 8. Les anneaux, arcs et crans : en argent (choix de l'utilisateur : « le vert, que dans les chiffres, pas dans les
+   anneaux ») — le chiffre garde sa couleur ; le rouge (perte, alerte) et l'ambre (moyen) restent, le violet du live aussi ── */
+html.v2{--an-v:#DCDDE3;--an-on:rgba(228,229,235,.82);--an-maj:#F2F2F5;--an-lueur:drop-shadow(0 0 4px rgba(255,255,255,.16))}
+/* les cadrans des comptes : cartes, fiche, accueil (crans allumés, anneau, point de tête) */
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .cr line.on,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .cr line.on,
+  #acc2 .a2-ca:not(.li) .a2-an .cr line.on
+,#vc#vc#vc#vc){stroke:var(--an-on)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .cr line.on.maj,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .cr line.on.maj,
+  #acc2 .a2-ca:not(.li) .a2-an .cr line.on.maj
+,#vc#vc#vc#vc){stroke:var(--an-maj)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .v,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .v,
+  #acc2 .a2-ca:not(.li) .a2-an .v,#acc2 .a2-ca:not(.li) .a2-ja .v
+,#vc#vc#vc#vc){stroke:var(--an-v)!important;filter:var(--an-lueur)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li) .a2-an .pt
+,#vc#vc#vc#vc){stroke:rgba(255,255,255,.5)!important;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))!important}
+html.v2 :is(.cpt-an .rep.ok
+,#vc#vc#vc#vc){stroke:#FFFFFF!important}
+/* la bague qui tourne autour du cadran de la fiche */
+html.v2 :is(#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-fh-g
+,#vc#vc#vc#vc)::after{border-top-color:rgba(255,255,255,.38)!important}
+/* les autres anneaux, arcs et crans qui étaient verts : réussite, jours gagnants, prochain payout, carnet, statistiques,
+   Discipline, Objectifs, quiz, Empire, notes du comparateur et des guides, repères de l'accueil */
+html.v2 :is(.cpt-i-an .v,.cpt-tvc:not(.down) .cpt-tv-ring circle+circle,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.kal-j-r circle.v,
+  #account-page-host .cpd-crans .cr.g,#account-page-host .cpd-jg-cad .cr.on,#account-page-host .cpd-jg-cad .an-v,#account-page-host .jg .jg-v,
+  #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ring.fi circle.pt,#st2 .st2-ja-g path.v[stroke="#2FCB6E" i],
+  .dsc-anneau.parfait .arc,.dsc-carte.plein .dsc-mi .arc,.obj-anneau.reussi .obj-an .arc,.obj-carte.ok .obj-ca .arc,.obj-ap-i.ok .obj-ap-an .arc,
+  .dc2-an .v,.emp-an.g .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,.ech3-r .a,
+  svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i],#account-page-host .cpd-halo.g,#view-lien .cpd-halo.g
+,#vc#vc#vc#vc){stroke:var(--an-v)!important;filter:none!important}
+html.v2 :is(#account-page-host .cpd-jg-cad .tete
+,#vc#vc#vc#vc){fill:#FFFFFF!important}
+html.v2 :is(.ech3.plein .ech3-r .a
+,#vc#vc#vc#vc){filter:var(--an-lueur)!important}
+html.v2 :is(.ech3.plein .ech3-r .k
+,#vc#vc#vc#vc){stroke:rgba(255,255,255,.4)!important}
+html.v2 :is(.ech3-r
+,#vc#vc#vc#vc){background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.07),rgba(0,0,0,.25) 70%)!important}
+/* … et le chiffre au centre prend la couleur que l'anneau n'a plus */
+html.v2 :is(.cpf-zone .cpf-ring.haut b,.cpf-zone .cpf-notes .haut .cpx-nt b,.dsc-anneau.parfait .dsc-an-c b,.obj-anneau.reussi .obj-an-c b,
+  .obj-carte.ok .obj-c-an span,.ech3.plein .ech3-r b
+,#vc#vc#vc#vc){color:#4BE08A!important}
+html.v2 :is(.cpf-zone .cpf-ring.moyen b,.cpf-zone .cpf-notes .moyen .cpx-nt b
+,#vc#vc#vc#vc){color:#F0B44C!important}
+html.v2 :is(.cpf-zone .cpf-ring.bas b,.cpf-zone .cpf-notes .bas .cpx-nt b
+,#vc#vc#vc#vc){color:#FF8A8E!important}

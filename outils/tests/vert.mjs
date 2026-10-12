@@ -9,7 +9,7 @@ import fs from 'fs';
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
-const ROUGE=A.includes('rouge');
+const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
@@ -53,7 +53,7 @@ for(const [nom,js] of etats){
   await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));
     document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
   await p.waitForTimeout(250);
-  const r=await p.evaluate(([ROUGE])=>{
+  const r=await p.evaluate(([ROUGE,TRAITS])=>{
     const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
       const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
     const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
@@ -122,7 +122,25 @@ for(const [nom,js] of etats){
       if(op<(aire>3000?.09:.25))return;
       const svg=e.ownerSVGElement||e.closest('svg');const k=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [svg]';
       o[k]=(o[k]||0)+1;if(!ech[k])ech[k]={w:Math.round(q.width),h:Math.round(q.height),svg:1,op:+op.toFixed(2),fill:s.fill,stroke:s.stroke}});
-    return {o,ech}},[ROUGE]);
+    // 3. Les traits épais en vert (anneaux, arcs, crans épais) : « le vert seulement dans les chiffres, pas dans les anneaux »
+    if(TRAITS)document.querySelectorAll('svg circle, svg path, svg line, svg polyline, svg rect, svg ellipse').forEach(e=>{
+      if(e.closest(exclu)||e.closest('defs,clipPath,mask,pattern'))return;
+      const q=e.getBoundingClientRect();if(q.width<2&&q.height<2)return;
+      const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||s.stroke==='none')return;
+      let st=stops(s.stroke)[0];
+      if(!st&&/url\(/.test(s.stroke)){const id=(s.stroke.match(/url\("?#([^")]+)"?\)/)||[])[1];const g=id&&document.getElementById(id);
+        if(g){const L=[...g.querySelectorAll('stop')].map(x=>{const cs=getComputedStyle(x);const z=stops(cs.stopColor)[0];const so=parseFloat(cs.stopOpacity);if(z)z.a*=isNaN(so)?1:so;return z}).filter(Boolean);st=L.filter(z=>z.c===VISE).sort((a,b)=>b.a-a.a)[0]}}
+      if(!st||st.c!==VISE)return;
+      let op=(+s.strokeOpacity||1)*(+s.opacity||1)*st.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
+      if(op<.35)return;
+      const m=e.getScreenCTM();const k=m?Math.hypot(m.a,m.b):1;
+      const w=(parseFloat(s.strokeWidth)||1)*(s.vectorEffect==='non-scaling-stroke'?1:k);
+      if(w<3)return;                                   // un trait fin reste un trait net
+      if(q.width<16&&q.height<16)return;               // un point, un halo : un repère, pas un anneau
+      if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
+      const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
+      o[key]=(o[key]||0)+1;if(!ech[key])ech[key]={w:Math.round(q.width),h:Math.round(q.height),trait:+w.toFixed(1),op:+op.toFixed(2),stroke:s.stroke}});
+    return {o,ech}},[ROUGE,TRAITS]);
   Object.entries(r.o).forEach(([k,n])=>{tout[k]=tout[k]||{n:0,v:new Set(),e:r.ech[k]};tout[k].n+=n;tout[k].v.add(nom)});
 }
 const L=Object.entries(tout).sort((a,b)=>b[1].n-a[1].n);

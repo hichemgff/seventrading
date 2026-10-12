@@ -10127,7 +10127,7 @@ html.v2:not(.v2-side-off) .cpf-zone .cpf-selbar{margin-left:calc(var(--v-side,27
 .cpf-zone .cpf-range-t{position:relative;height:8px;border-radius:999px;background:var(--c-s3)}
 .cpf-zone .cpf-range-t i{position:absolute;top:0;bottom:0;border-radius:999px}
 .cpf-zone .cpf-pdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
-.cpf-zone .c0{background:#2FCB6E;stroke:#2FCB6E}.cpf-zone .c1{background:#A58BFF;stroke:#A58BFF}.cpf-zone .c2{background:#F0B44C;stroke:#F0B44C}
+.cpf-zone .c0{background:#DCDFE5;stroke:#DCDFE5}.cpf-zone .c1{background:#A58BFF;stroke:#A58BFF}.cpf-zone .c2{background:#F0B44C;stroke:#F0B44C}
 .cpf-zone .c3{background:#5B9DFF;stroke:#5B9DFF}.cpf-zone .c4{background:#FF6FB1;stroke:#FF6FB1}.cpf-zone .c5{background:#4FD1E8;stroke:#4FD1E8}
 .cpf-zone .cpf-ptabs{display:flex;gap:4px;flex-wrap:wrap;padding:4px;border-radius:999px;background:var(--c-bg);border:1px solid var(--c-l1);width:fit-content;max-width:100%;margin:6px 0 4px}
 .cpf-zone .cpf-ptabs button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--c-body);font-size:13px}
@@ -21447,6 +21447,10 @@ html.v2 #account-page-host button.cpd-j :is(i,em){color:rgba(237,237,240,.5)}
 html.v2 #account-page-host button.cpd-j.auj{border-color:rgba(255,255,255,.55)}
 /* les barres : un trait net, un fond à peine teinté */
 html.v2 #account-page-host :is(.cpd-dj-c i,.cpd-sw-t i,.cpd-jg-ry i,.cpd-tpt .cpd-wf-c>i:not(.nul)){box-sizing:border-box}
+/* une barre ne déborde jamais sur sa voisine (sinon le survol attrape la suivante quand elles sont serrées) ;
+   serrées, elles n'ont plus de bord sur les côtés : le trait du bout reste */
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c{overflow:hidden}
+html.v2 #account-page-host .cpd-tpt.dense .cpd-wf-c>i:not(.nul){border-left-width:0!important;border-right-width:0!important}
 html.v2 #account-page-host :is(.cpd-dj-c i.g,.cpd-sw-t i.g,.cpd-jg-ry i.g,.cpd-tpt .cpd-wf-c>i.g,.cpd-tpt .cpd-wf-c:hover>i.g){background:var(--cg-barf)!important;border:1.5px solid var(--cg-bart)}
 html.v2 #account-page-host :is(.cpd-dj-c i.p,.cpd-sw-t i.p,.cpd-jg-ry i.p,.cpd-tpt .cpd-wf-c>i.p,.cpd-tpt .cpd-wf-c:hover>i.p){background:var(--cr-barf)!important;border:1.5px solid var(--cr-bart)}
 html.v2 #account-page-host .cpd-tpt .cpd-wf-c>i.g{border-bottom:0}
@@ -21486,6 +21490,172 @@ html.v2 #account-page-host :is(.cpd-tvb-leg,.cpd-leg) i.p{background:var(--cr-ba
 html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#4BE08A!important;background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--cg-f);border-color:var(--cg-b)}
+
+/* ══ 8. Le drawdown, les retraits et les règles du compte : des plaques ══ */
+/* l'en-tête : le type en rail, la base (et le buffer, le payout visé) en champs à « $ » */
+html.v2 #account-page-host .cpd .dd-segs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important}
+html.v2 #account-page-host .cpd .dd-seg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;font-weight:600;color:rgba(237,237,240,.6);transition:color .2s,background .2s}
+html.v2 #account-page-host .cpd .dd-seg:hover{color:#fff}
+html.v2 #account-page-host .cpd .dd-seg.on{color:#fff;background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+html.v2 #account-page-host .cpd .dd-seg:focus-visible{outline:2px solid #fff;outline-offset:1px}
+html.v2 #account-page-host .cpd .dd-base{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input{box-sizing:border-box;height:34px!important;width:120px!important;padding:0 10px 0 24px!important;border-radius:10px!important;
+  font:600 13.5px Geist,Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;color:#F2F2F4!important;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input:focus{outline:none;border-color:rgba(255,255,255,.42)!important}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input:disabled{opacity:.45}
+/* le cœur : le restant en grand, le matelas en crans */
+.cpd-dd-c{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:30px;align-items:center;margin-top:18px}
+html.v2 #account-page-host .cpd .dd-c{padding:0;border-top:0!important;border-right:0!important;border-bottom:0!important;background:none!important;border-radius:0;min-width:0}
+html.v2 #account-page-host .cpd-dd-c .dd-c{border-left:0!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.fort{display:flex;flex-direction:column;gap:4px}
+html.v2 #account-page-host .cpd .dd-l{font-size:11.5px;font-weight:600;color:rgba(237,237,240,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-dd-c .dd-v{font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.04;font-variant-numeric:tabular-nums;color:#4BE08A!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.mi .dd-v{color:#F0B44C!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.ko .dd-v{color:#FF8A8E!important}
+html.v2 #account-page-host .cpd .dd-s{font-size:12.5px;color:rgba(237,237,240,.5)}
+.cpd-dd-et{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;
+  color:#E8E8EC;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13)}
+.cpd-dd-et .cpt-ic{width:13px;height:13px}
+.cpd-dd-et.mi{color:#F8C46A;background:rgba(240,180,76,.08);border-color:rgba(240,180,76,.42)}
+.cpd-dd-et.ko{color:#FF8A8E;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
+.cpd-dd-bat{min-width:0}
+.cpd-dd-q{position:relative;height:18px}
+.cpd-dd-q span{position:absolute;left:var(--at);bottom:4px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:rgba(237,237,240,.4);white-space:nowrap}
+.cpd-dd-q span::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:6px;background:rgba(255,255,255,.22)}
+.cpd-dd-q span.dg{color:rgba(255,138,142,.75)}.cpd-dd-q span.dg::after{background:rgba(255,138,142,.55)}
+.cpd-dd-cr{position:relative;display:flex;gap:3px;height:40px}
+.cpd-dd-cr i{flex:1 1 0;min-width:2px;border-radius:3px;background:rgba(255,255,255,.055)}
+html.v2 #account-page-host .cpd-dd-cr i.on{background:rgba(236,237,242,.3);box-shadow:inset 0 0 0 1px rgba(236,237,242,.78)!important}
+html.v2 #account-page-host .n-mi .cpd-dd-cr i.on{background:rgba(240,180,76,.3);box-shadow:inset 0 0 0 1px rgba(240,180,76,.9)!important}
+html.v2 #account-page-host .n-ko .cpd-dd-cr i.on{background:rgba(242,85,90,.32);box-shadow:inset 0 0 0 1px rgba(255,138,142,.9)!important}
+.cpd-dd-cr .dz{position:absolute;left:0;width:calc(25% - 2px);bottom:-7px;height:2px;border-radius:2px;background:rgba(242,85,90,.55)}
+.cpd-dd-ech{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.cpd-dd-ech span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cpd-dd-ech span.d{text-align:right;align-items:flex-end}
+.cpd-dd-ech b{font-size:11px;font-weight:600;color:rgba(237,237,240,.5)}
+.cpd-dd-ech small{font-size:13px;font-weight:600;color:#EDEDF0;font-variant-numeric:tabular-nums}
+/* les instruments : le seuil, le solde, ce que dit l'histoire */
+html.v2 #account-page-host .cpd-ks :is(.dd-c,.cpd-k){display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 16px!important}
+html.v2 #account-page-host .cpd-ks .dd-v{font-size:17px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-ks .dd-l{font-size:11px}
+html.v2 #account-page-host .cpd-ks .dd-s{font-size:11px;color:rgba(237,237,240,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-ks .dd-c.fort.up .dd-v{color:#4BE08A}
+.cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*+*{border-left:1px solid rgba(255,255,255,.07)!important}
+html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>:first-child{border-left:0!important}
+.cpd-k.a b{color:#F0B44C}
+/* le matelas séance après séance : une barre au trait par séance, les seuils de 50 % et 25 % en pointillés */
+.cpd-dd-h{margin-top:20px}
+.cpd-dd-hb{position:relative;display:flex;align-items:flex-end;justify-content:space-evenly;gap:4px;height:100px;padding:0 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+html.v2 #account-page-host .cpd-dd-hb button{all:unset;box-sizing:border-box;position:relative;z-index:1;flex:1 1 0;min-width:4px;max-width:44px;height:var(--h);border-radius:5px 5px 2px 2px;cursor:pointer;
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(236,237,242,.5)!important;transform-origin:50% 100%;transition:background .2s}
+html.v2 #account-page-host .cpd-dd-hb button.mi{background:rgba(240,180,76,.13);box-shadow:inset 0 0 0 1px rgba(240,180,76,.85)!important}
+html.v2 #account-page-host .cpd-dd-hb button.ko{background:var(--rb-f,rgba(242,85,90,.18));box-shadow:inset 0 0 0 1px var(--rb-t,rgba(255,138,142,.88))!important}
+html.v2 #account-page-host .cpd-dd-hb button:is(:hover,:focus-visible){background:rgba(255,255,255,.17);outline:none}
+html.v2 #account-page-host .cpd-dd-hb button.mi:is(:hover,:focus-visible){background:rgba(240,180,76,.26)}
+html.v2 #account-page-host .cpd-dd-hb button.ko:is(:hover,:focus-visible){background:rgba(242,85,90,.3)}
+.cpd-dd-hb u{position:absolute;left:0;right:0;height:0;border-top:1px dashed;pointer-events:none;z-index:0}
+.cpd-dd-hb .l50{bottom:50%;border-color:rgba(240,180,76,.38)}.cpd-dd-hb .l25{bottom:25%;border-color:rgba(242,85,90,.45)}
+.cpd-dd-hx{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:rgba(237,237,240,.42)}
+/* trailing : la saisie de la plateforme */
+.cpd-dd-sai{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07)}
+.cpd-dd-sai label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600;color:rgba(237,237,240,.62);min-width:0}
+html.v2 #account-page-host .cpd .cpd-dd-sai input{width:240px!important;height:38px!important}
+.cpd-dd-sai .cpd-dd-et{margin:0 0 6px}
+/* l'explication */
+html.v2 #account-page-host .cpd .cpd-dd-ex{display:flex;align-items:flex-start;gap:9px;margin:18px 0 0!important;max-width:860px;font-size:12.5px!important;line-height:1.55!important;color:rgba(237,237,240,.5)!important}
+.cpd-dd-ex .cpt-ic{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:rgba(237,237,240,.42)}
+/* les retraits : une ligne par payout, à la matière du certificat (un payout est un gain) */
+.cpd-rt-lab{margin-top:20px}
+html.v2 #account-page-host .cpd-rt .po-liste{display:flex;flex-direction:column;gap:8px;margin-top:0!important}
+html.v2 #account-page-host .cpd-rt .po-l{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 34px;align-items:center;gap:14px;padding:10px 12px 10px 10px!important;border-radius:16px;
+  background:var(--vc-f,#111)!important;border:1px solid var(--vc-b,rgba(75,224,138,.5))!important}
+.cpd-rt-pg{width:44px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1)}
+.cpd-rt-pg em{font-style:normal;font-size:9.5px;font-weight:700;color:rgba(237,237,240,.55);text-transform:uppercase}
+.cpd-rt-pg b{font-size:17px;font-weight:700;line-height:1;color:#F2F2F4}
+.cpd-rt-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.v2 #account-page-host .cpd-rt .cpd-rt-t b{font:650 14px Geist,Inter,system-ui,sans-serif!important;color:#F2F2F4;text-align:left!important}
+.cpd-rt-t em{font-style:normal;font-size:12px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-rt .cpd-rt-m{text-align:right;font:700 17px Geist,Inter,system-ui,sans-serif!important;color:#4BE08A;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-rt .cpd-rt-m small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:rgba(237,237,240,.55)!important}
+html.v2 #account-page-host .cpd-rt .po-x{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  color:rgba(237,237,240,.6);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:color .2s,background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rt .po-x:hover{color:#FF8A8E;background:rgba(242,85,90,.1);border-color:rgba(255,138,142,.5)}
+html.v2 #account-page-host .cpd-rt .po-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cpd-rt .po-x .cpt-ic{width:13px;height:13px}
+html.v2 #account-page-host .cpd-rt .po-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+html.v2 #account-page-host .cpd-rt .po-act .cpd-dd-ex{margin:0!important;flex:1 1 320px}
+.cpd-rt-vide{margin-top:18px}
+/* les règles du compte : la section d'index.html en plaque */
+html.v2 #account-page-host .cpd-rg .acc-rules-header{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0!important;padding:0!important;border:0!important;background:none!important}
+.cpd-rg .cpd-rg-t{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
+html.v2 #account-page-host .cpd-rg .acc-rules-title{font:700 17px Geist,Inter,system-ui,sans-serif!important;color:#F6F6F8!important;letter-spacing:-.015em!important;text-transform:none!important;margin:0!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-sub{font:400 12.5px Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.52)!important;margin:0!important;text-transform:none!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-add{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;gap:7px;height:34px!important;padding:0 14px!important;margin-left:auto;border-radius:999px!important;cursor:pointer;
+  font:600 12.5px Geist,Inter,system-ui,sans-serif!important;color:#E8E8EC!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;text-transform:none!important;clip-path:none!important;transition:background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rules-add:hover{background:rgba(255,255,255,.11)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html.v2 #account-page-host .cpd-rg .acc-rules-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:12px!important;margin-top:18px!important;counter-reset:rg}
+html.v2 #account-page-host .cpd-rg .acc-rule{position:relative;display:flex!important;flex-direction:column;gap:3px;min-height:148px;padding:58px 16px 16px!important;border-radius:18px!important;counter-increment:rg;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rule:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule::after{content:counter(rg,decimal-leading-zero);position:absolute;right:12px;bottom:-8px;z-index:0;font:800 60px/1 Geist,Inter,system-ui,sans-serif;color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.07);pointer-events:none}
+html.v2 #account-page-host .cpd-rg .cpt-rl-i{left:16px;top:16px;width:32px;height:32px;border-radius:10px}
+html.v2 #account-page-host .cpd-rg .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--vc-f);border-color:var(--vc-b)}
+html.v2 #account-page-host .cpd-rg .acc-rule.danger .cpt-rl-i{color:#FF8A8E;background:var(--rc-f);border-color:var(--rc-b)}
+html.v2 #account-page-host .cpd-rg :is(.acc-rule-label,.acc-rule-value,.acc-rule-desc){position:relative;z-index:1;margin:0 -5px!important;padding:1px 5px!important;border-radius:7px;outline:none;transition:background .15s}
+html.v2 #account-page-host .cpd-rg .acc-rule-label{font:600 12.5px Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.72)!important;text-transform:none!important;letter-spacing:0!important}
+html.v2 #account-page-host .cpd-rg .acc-rule-value{font:700 26px/1.15 Geist,Inter,system-ui,sans-serif!important;color:#F6F6F8!important;letter-spacing:-.025em!important;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-rg .acc-rule-desc{font:400 12px/1.4 Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.46)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:hover{background:rgba(255,255,255,.05)}
+html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:focus{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule-del{all:unset;box-sizing:border-box;position:absolute!important;z-index:2;top:16px;right:14px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:16px;line-height:1;color:rgba(237,237,240,.6);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);opacity:0;transition:opacity .2s,color .2s,background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rule:is(:hover,:focus-within) .acc-rule-del{opacity:1}
+html.v2 #account-page-host .cpd-rg .acc-rule-del:hover{color:#FF8A8E;background:rgba(242,85,90,.1);border-color:rgba(255,138,142,.5)}
+html.v2 #account-page-host .cpd-rg .acc-rule-del:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:2px}
+@media (hover:none){html.v2 #account-page-host .cpd-rg .acc-rule-del{opacity:1}}
+html.v2 #account-page-host .cpd-rg.vide .acc-rules-grid{display:none!important}
+/* l'arrivée : les crans s'allument, les barres poussent, les lignes montent (une fois) */
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-cr i.on{animation:cpd-dd-cran .4s ease both;animation-delay:calc(var(--k)*16ms + .25s)}
+@keyframes cpd-dd-cran{from{background:rgba(255,255,255,.055);box-shadow:none}}
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-hb button{animation:cpd-pousse .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*28ms + .35s)}
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-et{animation:cpd-et .5s cubic-bezier(.2,.8,.2,1) .9s both}
+html.v2 #account-page-host .cpd-rt.vu:not(.fini):not(.deja) .po-l{animation:cpt-monte .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*70ms + .3s)}
+html.v2 #account-page-host :is(.cpd-dd,.cpd-rt).vu:not(.fini):not(.deja) .cpd-ks>*{animation:cpt-monte .6s cubic-bezier(.2,.8,.2,1) both}
+html.v2-calme #account-page-host :is(.cpd-dd,.cpd-rt,.cpd-rg) *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#account-page-host :is(.cpd-dd,.cpd-rt,.cpd-rg) *{animation:none!important;transition:none!important}}
+@media (max-width:1100px){
+  .cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(odd){border-left:0!important}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(even){border-left:1px solid rgba(255,255,255,.07)!important}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)!important}
+}
+@media (max-width:760px){
+  .cpd-dd-c{grid-template-columns:1fr;gap:18px}
+  html.v2 #account-page-host .cpd-dd-c .dd-v{font-size:38px}
+  html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input{height:40px!important}
+  html.v2 #account-page-host .cpd .dd-seg{height:36px}
+  html.v2 #account-page-host .cpd .cpd-dd-sai input{width:100%!important}
+  .cpd-dd-sai label{flex:1 1 100%}
+}
+@media (max-width:640px){
+  .cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 #account-page-host .cpd-ks.cpd-dd-ks>*,html.v2 #account-page-host .cpd-ks.cpd-rt-ks>*{grid-column:auto!important}
+  html.v2 #account-page-host .cpd-rt .po-l{grid-template-columns:40px minmax(0,1fr) auto 32px;gap:10px}
+  .cpd-rt-pg{width:40px;height:40px}
+  html.v2 #account-page-host .cpd-rg .acc-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html.v2 #account-page-host .cpd-rg .acc-rule{min-height:136px;padding:52px 12px 12px!important}
+  html.v2 #account-page-host .cpd-rg .acc-rule-value{font-size:22px!important}
+  .cpd-dd-hb{gap:2px}
+  .cpd-dd-cr{gap:2px}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks) :is(.dd-l,.dd-s,em,small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .cpd-dd-h .cpd-lab,.cpd-rt-lab{flex-wrap:wrap;row-gap:2px}
+  html.v2 #account-page-host .cpd-rt .po-act .cpd-dd-ex{flex-basis:100%}
+}
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
    Verre gris du site (--lg-*), une couleur d'identité par catégorie
@@ -23861,7 +24031,7 @@ html.v2 :is(
   #acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,
   #cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln,
   #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
-  .cpf-zone .cpx-lec-j u,.cpx-fm-h i.cpf-pdot.c0,.cpf-ddc i.cpf-pdot.c0,.on i.cpf-pdot.c0,.cpf-pdot.c0,
+  .cpf-zone .cpx-lec-j u,
   #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
   #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n i,#eq .eq-src i,#eq .eq-etat i,#eq .eq-leg i.vert,#eq .eq-fr-n i,
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
@@ -24008,6 +24178,52 @@ html.v2 :is(.pf2-step button:last-child
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 62%,transparent)!important}
 html.v2 :is(.pf2-step button:last-child:hover:not(:disabled)
 ,#vc#vc#vc#vc){filter:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 90%,#fff),0 0 14px -2px color-mix(in srgb,var(--fc) 45%,transparent)!important}
+
+/* ── 8. Les anneaux, arcs et crans : en argent (choix de l'utilisateur : « le vert, que dans les chiffres, pas dans les
+   anneaux ») — le chiffre garde sa couleur ; le rouge (perte, alerte) et l'ambre (moyen) restent, le violet du live aussi ── */
+html.v2{--an-v:#DCDDE3;--an-on:rgba(228,229,235,.82);--an-maj:#F2F2F5;--an-lueur:drop-shadow(0 0 4px rgba(255,255,255,.16))}
+/* les cadrans des comptes : cartes, fiche, accueil (crans allumés, anneau, point de tête) */
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .cr line.on,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .cr line.on,
+  #acc2 .a2-ca:not(.li) .a2-an .cr line.on
+,#vc#vc#vc#vc){stroke:var(--an-on)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .cr line.on.maj,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .cr line.on.maj,
+  #acc2 .a2-ca:not(.li) .a2-an .cr line.on.maj
+,#vc#vc#vc#vc){stroke:var(--an-maj)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .v,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .v,
+  #acc2 .a2-ca:not(.li) .a2-an .v,#acc2 .a2-ca:not(.li) .a2-ja .v
+,#vc#vc#vc#vc){stroke:var(--an-v)!important;filter:var(--an-lueur)!important}
+html.v2 :is(.account-card.cpt-c:not(.t-li):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li) .a2-an .pt
+,#vc#vc#vc#vc){stroke:rgba(255,255,255,.5)!important;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))!important}
+html.v2 :is(.cpt-an .rep.ok
+,#vc#vc#vc#vc){stroke:#FFFFFF!important}
+/* la bague qui tourne autour du cadran de la fiche */
+html.v2 :is(#modal-hero.cpt-fh:not(.t-li):not(.t-off) .cpt-fh-g
+,#vc#vc#vc#vc)::after{border-top-color:rgba(255,255,255,.38)!important}
+/* les autres anneaux, arcs et crans qui étaient verts : réussite, jours gagnants, prochain payout, carnet, statistiques,
+   Discipline, Objectifs, quiz, Empire, notes du comparateur et des guides, repères de l'accueil */
+html.v2 :is(.cpt-i-an .v,.cpt-tvc:not(.down) .cpt-tv-ring circle+circle,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.kal-j-r circle.v,
+  #account-page-host .cpd-crans .cr.g,#account-page-host .cpd-jg-cad .cr.on,#account-page-host .cpd-jg-cad .an-v,#account-page-host .jg .jg-v,
+  #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ring.fi circle.pt,#st2 .st2-ja-g path.v[stroke="#2FCB6E" i],
+  .dsc-anneau.parfait .arc,.dsc-carte.plein .dsc-mi .arc,.obj-anneau.reussi .obj-an .arc,.obj-carte.ok .obj-ca .arc,.obj-ap-i.ok .obj-ap-an .arc,
+  .dc2-an .v,.emp-an.g .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,.ech3-r .a,
+  svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i],#account-page-host .cpd-halo.g,#view-lien .cpd-halo.g
+,#vc#vc#vc#vc){stroke:var(--an-v)!important;filter:none!important}
+html.v2 :is(#account-page-host .cpd-jg-cad .tete
+,#vc#vc#vc#vc){fill:#FFFFFF!important}
+html.v2 :is(.ech3.plein .ech3-r .a
+,#vc#vc#vc#vc){filter:var(--an-lueur)!important}
+html.v2 :is(.ech3.plein .ech3-r .k
+,#vc#vc#vc#vc){stroke:rgba(255,255,255,.4)!important}
+html.v2 :is(.ech3-r
+,#vc#vc#vc#vc){background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.07),rgba(0,0,0,.25) 70%)!important}
+/* … et le chiffre au centre prend la couleur que l'anneau n'a plus */
+html.v2 :is(.cpf-zone .cpf-ring.haut b,.cpf-zone .cpf-notes .haut .cpx-nt b,.dsc-anneau.parfait .dsc-an-c b,.obj-anneau.reussi .obj-an-c b,
+  .obj-carte.ok .obj-c-an span,.ech3.plein .ech3-r b
+,#vc#vc#vc#vc){color:#4BE08A!important}
+html.v2 :is(.cpf-zone .cpf-ring.moyen b,.cpf-zone .cpf-notes .moyen .cpx-nt b
+,#vc#vc#vc#vc){color:#F0B44C!important}
+html.v2 :is(.cpf-zone .cpf-ring.bas b,.cpf-zone .cpf-notes .bas .cpx-nt b
+,#vc#vc#vc#vc){color:#FF8A8E!important}
 </style>
 <!--/CPF-->
 </head>
@@ -48834,7 +49050,7 @@ function cpfFaqAuto(f){
    navigation qui suit la lecture, puis dix sections qui apparaissent au défilement, chacune
    avec ses graphiques : cartes des formules, tuiles par taille, drawdown dessiné, horloge de
    clôture, frise du financé, notes en anneaux… Rien ne bouge en mouvement réduit. */
-var CPX_PC=['#4BE08A','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
+var CPX_PC=['#DCDFE5','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
 var CPX_GI={
   prix:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
   dd:'<path d="M3 6l5 5 4-3 5 6 4-3"/><path d="M3 19h18" stroke-dasharray="2 3"/>',
@@ -71651,6 +71867,7 @@ function cpdOrdonner(b,E){
 function cpdRestaurer(){
   var b=cpdCorps();if(!b||!CPD.orig)return;
   CPD.orig.forEach(function(x){if(x.parentNode===b)b.appendChild(x)});
+  var rg=b.querySelector('.acc-rules-section.cpd-rg');if(rg){rg.classList.remove('cpd','cpd-rg','vide');rg.querySelectorAll('.cpd-dec,.cpd-h-i').forEach(function(x){x.remove()});var hh=rg.querySelector('.acc-rules-header');if(hh)hh.classList.remove('cpd-h');var tt=rg.querySelector('.cpd-rg-t');if(tt)tt.classList.remove('cpd-h-t','cpd-rg-t');var ad=rg.querySelector('.acc-rules-add');if(ad)ad.classList.remove('cpd-bt')}
   b.querySelectorAll('.cpd-cache').forEach(function(x){x.classList.remove('cpd-cache')});
 }
 function cpdNavItems(E){
@@ -72375,7 +72592,7 @@ function cpdRendre(E){
   try{cpdCourbeRendre(b,E)}catch(e){console.warn('courbe',e)}
   var cal=document.getElementById('cpt-fcal');
   cpdOrdonner(b,E);
-  try{cpdReglagesHabiller(b);cpdTvTete()}catch(e){console.warn('fiche',e)}
+  try{cpdReglagesHabiller(b);cpdTvTete();cpdReglesRendre(b)}catch(e){console.warn('fiche',e)}
   // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
   var sm=b.querySelector(':scope>.modal-summary');
   if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
@@ -72435,6 +72652,179 @@ function cpdJaugeHTML(nom,ph,cible,total){
     +(portee?'<div class="cpd-jg-portee">'+cptIco('cible')+'<span>À portée d’une seule bonne séance : ta meilleure a fait <b>'+cptS(best)+'</b>.</span></div>':'')
     +'</section>';
 }
+
+/* ══ 8. Le drawdown d'un challenge, les retraits d'un financé et les règles du compte, en plaques ══
+   Choix de l'utilisateur (« pas au niveau du design du reste de la page ») : la même matière que la courbe ou le
+   prochain payout. Les chiffres sont ceux d'index.html (ddEtat, fundedCycle, payoutsListe), les champs et les
+   gestes aussi (ddChoisirType, ddChoisirBase, ddSaisir, bufferChoisir, payoutViseChoisir, signalerPayout,
+   retirerPayout) ; les classes que lisent les tests restent (.dd-c, .dd-l, .dd-v, .dd-seg, .dd-saisie, .po-l, .po-x).
+   Le vert ne reste que sur les chiffres : le matelas est en argent, ambre sous 50 %, rouge sous 25 %. */
+CPT_IC.info='<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.4M8 5.2v.1"/>';
+function cpdDdNiv(room,base){var r=base>0?room/base:0;return r<.25?'ko':r<.5?'mi':r>1?'up':'ok'}
+// Le matelas séance après séance : ce qu'il restait à la clôture de chaque séance (EOD : le seuil d'avant minuit,
+// recalculé ensuite comme ddEtat ; statique : le seuil fixe ; trailing : la saisie de la plateforme).
+function cpdDdHisto(acc){
+  var t=ddType(acc), base=ddBase(acc), pd=acc.challenge||{days:[]}, size=Number(acc.size)||0, auj=todayISO(), L=[];
+  if(!(base>0))return L;
+  if(t==='trailing'){
+    (pd.days||[]).forEach(function(d,i){var iso=String(d.date||'').slice(0,10);if(typeof d.ddReste==='number'&&isFinite(d.ddReste))L.push({iso:iso,room:d.ddReste,i:i})});
+    return L.sort(function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:0});
+  }
+  var parDate={}, ids={}, avant=0;
+  (pd.days||[]).forEach(function(d,i){
+    var iso=String(d.date||'').slice(0,10), v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    parDate[iso]=(parDate[iso]||0)+v;if(ids[iso]==null)ids[iso]=i;
+  });
+  var bal=size+avant, seuil=t==='statique'?size-base:Math.max(size-base,Math.min(size,size-base+Math.max(0,avant)));
+  Object.keys(parDate).sort().forEach(function(iso){
+    bal+=parDate[iso];
+    L.push({iso:iso,room:bal-seuil,seuil:seuil,solde:bal,i:ids[iso]});
+    if(t==='eod'&&iso<auj)seuil=Math.max(seuil,Math.min(size,bal-base));
+  });
+  return L;
+}
+function cpdDdEtat(niv,room){
+  return niv==='ko'?(room<=0?'Liquidé':'Sous 25 % : danger'):niv==='mi'?'Sous 50 % : prudence':niv==='up'?'Au-dessus de la base':'Marge confortable';
+}
+function cpdDdHTML(nom){
+  var acc=getUserData().accounts[nom];if(!acc)return '';
+  var E=ddEtat(acc,'challenge'), t=ddType(acc), base=ddBase(acc), size=Number(acc.size)||0;
+  var TY={eod:'EOD',trailing:'Trailing',statique:'Statique'};
+  var seg=function(v){return '<button type="button" class="dd-seg'+(t===v?' on':'')+'" aria-pressed="'+(t===v)+'" onclick="ddChoisirType(\''+v+'\')">'+TY[v]+'</button>'};
+  var sous=!E?'Indique la base pour suivre ce qu’il te reste avant la liquidation'
+    :t==='eod'?'Fin de journée · base '+argentDD(E.base)+' · le seuil remonte à minuit (heure de Paris)'
+    :t==='statique'?'Statique · base '+argentDD(E.base)+' · le seuil ne bouge jamais'
+    :'Trailing · base '+argentDD(E.base)+' · à reporter après chaque séance';
+  var niv=E?cpdDdNiv(E.room,E.base):'';
+  var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Drawdown</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('bouclier')+'</span><span class="cpd-h-t"><b>Drawdown</b><em>'+cptE(sous)+'</em></span>'
+    +'<span class="cpd-h-d"><span class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod')+seg('trailing')+seg('statique')+'</span>'
+      +'<label class="dd-base"><span>Base</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(base||'')+'" placeholder="2000" aria-label="Drawdown de base" onchange="ddChoisirBase(this.value)"/></span></label></span></header>';
+  if(!E)return '<section class="cpd cpd-dd" data-casse="non" data-carre>'+tete
+    +'<div class="cpd-vide">Indique le drawdown de base de ce compte (en haut à droite) : la plaque suivra ce qu’il te reste avant la liquidation, séance après séance.</div></section>';
+  var pctT=E.room/E.base*100, pct=Math.max(0,Math.min(100,pctT));
+  // le matelas en crans : 40, le quart du bas marqué (la zone de danger)
+  var N=40, on=Math.round(pct/100*N), crans='';
+  for(var k=0;k<N;k++)crans+='<i class="'+(k<on?'on':'')+(k<N/4?' dg':'')+'" style="--k:'+k+'"></i>';
+  var bat='<div class="cpd-dd-bat" role="img" aria-label="'+cptE('Matelas : '+Math.round(pctT)+' % du drawdown de base, liquidation à '+argentDD(E.seuil))+'">'
+      +'<div class="cpd-dd-q" aria-hidden="true"><span class="dg" style="--at:25%">25 %</span><span style="--at:50%">50 %</span></div>'
+      +'<div class="cpd-dd-cr">'+crans+'<u class="dz" aria-hidden="true"></u></div>'
+      +'<div class="cpd-dd-ech"><span class="g"><b>Liquidation</b><small>'+argentDD(E.seuil)+'</small></span>'
+        +'<span class="d"><b>Base</b><small>'+argentDD(E.base)+'</small></span></div></div>';
+  var tete2='<div class="cpd-dd-c">'
+    +'<div class="dd-c fort '+niv+'"><span class="dd-l">Drawdown restant</span><b class="dd-v">'+argentDD(E.room)+'</b>'
+      +'<span class="dd-s">'+Math.round(pctT)+' % du drawdown de base'+(E.type==='eod'&&E.jourPL?' · aujourd’hui '+(E.jourPL>0?'+':'')+argentDD(E.jourPL):'')+'</span>'
+      +'<span class="cpd-dd-et '+niv+'">'+cptIco(niv==='ko'||niv==='mi'?'feu':'bouclier')+cptE(cpdDdEtat(niv,E.room))+'</span></div>'
+    +bat+'</div>';
+  // les instruments : le seuil, le solde (les deux .dd-c que lit le test), puis ce que dit l'histoire
+  var H=cpdDdHisto(acc), auj=todayISO();
+  var haut=size;H.forEach(function(x){if(x.iso<auj&&x.solde>haut)haut=x.solde});
+  var bas=null;H.forEach(function(x){if(!bas||x.room<bas.room)bas=x});
+  var k3=E.type==='eod'?'<div class="cpd-k"><em>Plus haut solde de clôture</em><b>'+argentDD(haut)+'</b><small>'+(E.verrou?'seuil verrouillé au départ':'le seuil le suit, moins la base')+'</small></div>'
+    :E.type==='trailing'?'<div class="cpd-k'+(E.aSaisir?' a':'')+'"><em>Dernière saisie</em><b>'+(E.saisie?cptE(cptDate(E.saisie)):'—')+'</b><small>'+(E.aSaisir?'la dernière séance est à saisir':E.saisie?'à jour':'aucune séance saisie')+'</small></div>'
+    :'<div class="cpd-k"><em>Base</em><b>'+argentDD(E.base)+'</b><small>perte totale tolérée</small></div>';
+  var k4=bas&&H.length>1?'<div class="cpd-k '+(cpdDdNiv(bas.room,E.base)==='ko'?'r':cpdDdNiv(bas.room,E.base)==='mi'?'a':'')+'"><em>Plus bas atteint</em><b>'+argentDD(bas.room)+'</b><small>'+(bas.iso?cptE(cptDate(bas.iso))+' · ':'')+Math.round(bas.room/E.base*100)+' % de la base</small></div>'
+    :E.type==='trailing'?'<div class="cpd-k"><em>Saisies</em><b>'+H.length+'</b><small>'+(H.length?'une de plus et le matelas se trace':'reporte-le après chaque séance')+'</small></div>'
+    :'<div class="cpd-k"><em>Séances suivies</em><b>'+H.length+'</b><small>'+(H.length?'une séance de plus et le matelas se trace':'aucune séance datée')+'</small></div>';
+  var ks='<div class="cpd-ks cpd-dd-ks">'
+    +'<div class="dd-c"><span class="dd-l">Seuil de liquidation</span><b class="dd-v">'+argentDD(E.seuil)+'</b><span class="dd-s">'+(E.type==='eod'?(E.verrou?'Verrouillé au solde de départ':'Solde sous lequel le compte tombe'):E.type==='statique'?'Fixe : le départ moins la base':'Solde actuel moins le restant')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(E.solde)+'</b><span class="dd-s">départ '+argentDD(size)+'</span></div>'
+    +k3+k4+'</div>';
+  // le matelas séance après séance
+  var hist='';
+  if(H.length>1){
+    var D=H.slice(-30), n0=H.length-D.length, an=String(D[0].iso).slice(0,4)!==String(D[D.length-1].iso).slice(0,4);
+    var barres=D.map(function(x,j){
+      var p=Math.max(3,Math.min(100,x.room/E.base*100)), nv=cpdDdNiv(x.room,E.base);
+      var tip=(x.iso?cptDate(x.iso)+' · ':'')+'il restait '+argentDD(x.room)+' ('+Math.round(x.room/E.base*100)+' %)'+(x.seuil!=null?' · seuil '+argentDD(x.seuil):'');
+      return '<button type="button" class="'+nv+'" style="--h:'+p.toFixed(1)+'%;--k:'+j+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE('Séance '+(n0+j+1)+' : '+tip)+'"'+(x.i!=null?' onclick="cptAllerSeance('+x.i+')"':' tabindex="-1"')+'></button>';
+    }).join('');
+    hist='<div class="cpd-dd-h"><div class="cpd-lab">Ton matelas, séance après séance <em>ce qu’il restait à la clôture'+(H.length>D.length?' · les '+D.length+' dernières':'')+'</em></div>'
+      +'<div class="cpd-dd-hb">'+barres+'<u class="l50" aria-hidden="true"></u><u class="l25" aria-hidden="true"></u></div>'
+      +'<div class="cpd-dd-hx" aria-hidden="true"><span>'+cptE(D[0].iso?cptDate(D[0].iso,an):'S'+(n0+1))+'</span><span>'+cptE(D[D.length-1].iso?cptDate(D[D.length-1].iso,an):'S'+H.length)+'</span></div></div>';
+  }
+  // trailing : la saisie de la plateforme
+  var sai='';
+  if(E.type==='trailing'){
+    var j=E.jour, i=j?(acc.challenge.days||[]).indexOf(j):-1;
+    sai='<div class="dd-saisie cpd-dd-sai"><label><span>Drawdown restant après la dernière séance'+(j&&j.date?' ('+cptE(fmtDay(String(j.date).slice(0,10)))+')':'')+'</span>'
+      +'<span class="jd-usd"><input type="number" step="0.01" inputmode="decimal" '+(i<0?'disabled ':'')+'value="'+(j&&typeof j.ddReste==='number'?j.ddReste:'')+'" placeholder="'+(i<0?'Aucune séance':'Affiché par ta plateforme')+'" onchange="ddSaisir('+i+',this.value)"/></span></label>'
+      +(E.aSaisir?'<span class="cpd-dd-et mi">'+cptIco('sablier')+'À saisir</span>':'')+'</div>';
+  }
+  var ex=E.type==='statique'?'Drawdown statique : le seuil reste au solde de départ moins '+argentDD(E.base)+', quoi qu’il arrive.'
+    :E.type==='eod'?'Drawdown de fin de journée : le profit de la séance s’ajoute à ce qu’il te reste, la perte s’en retire. À minuit (heure de Paris), le seuil remonte au plus haut solde de clôture moins '+argentDD(E.base)+' : après une journée record, tu repars avec '+argentDD(E.base)+'.'
+    :'Drawdown trailing : il suit ton plus haut en cours de séance, que seule la plateforme connaît. Reporte-le après chaque fin de séance'+(E.saisie?' — dernière saisie le '+fmtDay(E.saisie):'')+'.';
+  return '<section class="cpd cpd-dd n-'+niv+'" data-casse="non" data-carre>'+tete+tete2+ks+hist+sai
+    +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>'+cptE(ex)+'</span></p></section>';
+}
+// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, puis la liste des payouts.
+function cpdRetraitsHTML(nom){
+  var acc=getUserData().accounts[nom];if(!acc)return '';
+  var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
+  var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
+  var po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
+  var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
+  var sous=n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(po)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant';
+  var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Retraits</i><i class="sol"></i><i class="halo"></i></span>'
+    +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('coffre')+'</span><span class="cpd-h-t"><b>Retraits</b><em>'+cptE(sous)+'</em></span>'
+    +'<span class="cpd-h-d"><label class="dd-base"><span>Buffer</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(b||(C0.apex?Math.round(bc):''))+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label></span></header>';
+  var prochain=C0.etape==='dispo'?'<div class="cpd-k v"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
+    :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
+    :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
+  var ks='<div class="cpd-ks cpd-rt-ks">'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(po)+' retirés':'aucun payout retiré')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(po)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
+    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder':'pas de buffer')+'</span></div>'
+    +prochain+'</div>';
+  var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
+      var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
+      var page=ok?'<span class="cpd-rt-pg" aria-hidden="true"><em>'+cptE(d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</em><b>'+d.getDate()+'</b></span>':'<span class="cpd-rt-pg vide" aria-hidden="true"><b>—</b></span>';
+      return '<div class="po-l" style="--k:'+k+'">'+page
+        +'<span class="cpd-rt-t"><b>Payout n°'+(n-k)+'</b><em>'+cptE((r.date?fmtDay(r.date):'Sans date')+' · '+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte'))+'</em></span>'
+        +'<b class="cpd-rt-m">'+argentDD(r.montant)+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':'')+'</b>'
+        +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" aria-label="Retirer ce payout" onclick="retirerPayout('+r.compte+')">'+cptIco('x')+'</button>':'<i class="po-x0" aria-hidden="true"></i>')
+        +'</div>';
+    }).join('')+'</div>'
+    :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
+  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
+    +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cptIco('plus')+'<span>Signaler un payout</span></button>'
+    +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
+}
+(function(){
+  var oD=window.ddPanneauHTML, oR=window.retraitsPanneauHTML;
+  if(typeof oD==='function')window.ddPanneauHTML=function(nom){if(!cptV2())return oD.apply(this,arguments);try{return cpdDdHTML(nom)}catch(e){console.warn('drawdown',e);return oD.apply(this,arguments)}};
+  if(typeof oR==='function')window.retraitsPanneauHTML=function(nom){if(!cptV2())return oR.apply(this,arguments);try{return cpdRetraitsHTML(nom)}catch(e){console.warn('retraits',e);return oR.apply(this,arguments)}};
+})();
+// Les règles du compte : la section d'index.html devient une plaque (une fois), les cartes gardent leurs champs.
+function cpdReglesSous(s){
+  var sub=s&&s.querySelector('.acc-rules-sub');if(!sub)return;
+  var n=s.querySelectorAll('#acc-rules-grid .acc-rule').length;
+  var t=n?n+' règle'+(n>1?'s':'')+' propre'+(n>1?'s':'')+' à ce compte · clique sur un texte pour le modifier':'Aucune règle pour ce compte : ajoute ton clip size, ta perte max du jour…';
+  if(sub.textContent!==t)sub.textContent=t;
+  s.classList.toggle('vide',!n);
+}
+function cpdReglesRendre(b){
+  var s=b.querySelector(':scope>.acc-rules-section');if(!s)return;
+  if(!s.classList.contains('cpd-rg')){
+    // pas de data-casse ici : les libellés des règles sont souvent saisis en capitales (« CLIP SIZE »), le normaliseur les remet en casse de phrase
+    s.classList.add('cpd','cpd-rg');s.setAttribute('data-carre','');
+    s.insertAdjacentHTML('afterbegin','<span class="cpd-dec" aria-hidden="true"><i class="mot">Règles</i><i class="sol"></i><i class="halo"></i></span>');
+    var h=s.querySelector('.acc-rules-header');
+    if(h){
+      h.classList.add('cpd-h');
+      var t=h.querySelector(':scope>div');if(t)t.classList.add('cpd-h-t','cpd-rg-t');
+      h.insertAdjacentHTML('afterbegin','<span class="cpd-h-i" aria-hidden="true">'+cptIco('regle')+'</span>');
+      var add=h.querySelector('.acc-rules-add');if(add)add.classList.add('cpd-bt');
+    }
+  }
+  cpdReglesSous(s);
+}
+(function(){
+  var oA=window.renderAccountRules;
+  if(typeof oA==='function')window.renderAccountRules=function(){var r=oA.apply(this,arguments);try{if(cptV2())cpdReglesSous(document.querySelector('.acc-rules-section'))}catch(e){}return r};
+})();
 /* ══════════════════════════════════════════════════════════════════
    LE LEXIQUE DU TRADER — les données du Dictionnaire (outils/apprendre/)
    Une entrée : i (identifiant, jamais affiché), t (le terme), en (le nom

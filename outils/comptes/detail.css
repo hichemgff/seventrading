@@ -874,6 +874,10 @@ html.v2 #account-page-host button.cpd-j :is(i,em){color:rgba(237,237,240,.5)}
 html.v2 #account-page-host button.cpd-j.auj{border-color:rgba(255,255,255,.55)}
 /* les barres : un trait net, un fond à peine teinté */
 html.v2 #account-page-host :is(.cpd-dj-c i,.cpd-sw-t i,.cpd-jg-ry i,.cpd-tpt .cpd-wf-c>i:not(.nul)){box-sizing:border-box}
+/* une barre ne déborde jamais sur sa voisine (sinon le survol attrape la suivante quand elles sont serrées) ;
+   serrées, elles n'ont plus de bord sur les côtés : le trait du bout reste */
+html.v2 #account-page-host .cpd-tpt .cpd-wf-c{overflow:hidden}
+html.v2 #account-page-host .cpd-tpt.dense .cpd-wf-c>i:not(.nul){border-left-width:0!important;border-right-width:0!important}
 html.v2 #account-page-host :is(.cpd-dj-c i.g,.cpd-sw-t i.g,.cpd-jg-ry i.g,.cpd-tpt .cpd-wf-c>i.g,.cpd-tpt .cpd-wf-c:hover>i.g){background:var(--cg-barf)!important;border:1.5px solid var(--cg-bart)}
 html.v2 #account-page-host :is(.cpd-dj-c i.p,.cpd-sw-t i.p,.cpd-jg-ry i.p,.cpd-tpt .cpd-wf-c>i.p,.cpd-tpt .cpd-wf-c:hover>i.p){background:var(--cr-barf)!important;border:1.5px solid var(--cr-bart)}
 html.v2 #account-page-host .cpd-tpt .cpd-wf-c>i.g{border-bottom:0}
@@ -913,3 +917,169 @@ html.v2 #account-page-host :is(.cpd-tvb-leg,.cpd-leg) i.p{background:var(--cr-ba
 html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#4BE08A!important;background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--cg-f);border-color:var(--cg-b)}
+
+/* ══ 8. Le drawdown, les retraits et les règles du compte : des plaques ══ */
+/* l'en-tête : le type en rail, la base (et le buffer, le payout visé) en champs à « $ » */
+html.v2 #account-page-host .cpd .dd-segs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important}
+html.v2 #account-page-host .cpd .dd-seg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;font-weight:600;color:rgba(237,237,240,.6);transition:color .2s,background .2s}
+html.v2 #account-page-host .cpd .dd-seg:hover{color:#fff}
+html.v2 #account-page-host .cpd .dd-seg.on{color:#fff;background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+html.v2 #account-page-host .cpd .dd-seg:focus-visible{outline:2px solid #fff;outline-offset:1px}
+html.v2 #account-page-host .cpd .dd-base{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input{box-sizing:border-box;height:34px!important;width:120px!important;padding:0 10px 0 24px!important;border-radius:10px!important;
+  font:600 13.5px Geist,Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;color:#F2F2F4!important;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input:focus{outline:none;border-color:rgba(255,255,255,.42)!important}
+html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input:disabled{opacity:.45}
+/* le cœur : le restant en grand, le matelas en crans */
+.cpd-dd-c{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:30px;align-items:center;margin-top:18px}
+html.v2 #account-page-host .cpd .dd-c{padding:0;border-top:0!important;border-right:0!important;border-bottom:0!important;background:none!important;border-radius:0;min-width:0}
+html.v2 #account-page-host .cpd-dd-c .dd-c{border-left:0!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.fort{display:flex;flex-direction:column;gap:4px}
+html.v2 #account-page-host .cpd .dd-l{font-size:11.5px;font-weight:600;color:rgba(237,237,240,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-dd-c .dd-v{font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.04;font-variant-numeric:tabular-nums;color:#4BE08A!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.mi .dd-v{color:#F0B44C!important}
+html.v2 #account-page-host .cpd-dd-c .dd-c.ko .dd-v{color:#FF8A8E!important}
+html.v2 #account-page-host .cpd .dd-s{font-size:12.5px;color:rgba(237,237,240,.5)}
+.cpd-dd-et{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;
+  color:#E8E8EC;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13)}
+.cpd-dd-et .cpt-ic{width:13px;height:13px}
+.cpd-dd-et.mi{color:#F8C46A;background:rgba(240,180,76,.08);border-color:rgba(240,180,76,.42)}
+.cpd-dd-et.ko{color:#FF8A8E;background:var(--rc-f,rgba(242,85,90,.1));border-color:var(--rc-b,rgba(255,138,142,.5))}
+.cpd-dd-bat{min-width:0}
+.cpd-dd-q{position:relative;height:18px}
+.cpd-dd-q span{position:absolute;left:var(--at);bottom:4px;transform:translateX(-50%);font-size:10.5px;font-weight:600;color:rgba(237,237,240,.4);white-space:nowrap}
+.cpd-dd-q span::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:6px;background:rgba(255,255,255,.22)}
+.cpd-dd-q span.dg{color:rgba(255,138,142,.75)}.cpd-dd-q span.dg::after{background:rgba(255,138,142,.55)}
+.cpd-dd-cr{position:relative;display:flex;gap:3px;height:40px}
+.cpd-dd-cr i{flex:1 1 0;min-width:2px;border-radius:3px;background:rgba(255,255,255,.055)}
+html.v2 #account-page-host .cpd-dd-cr i.on{background:rgba(236,237,242,.3);box-shadow:inset 0 0 0 1px rgba(236,237,242,.78)!important}
+html.v2 #account-page-host .n-mi .cpd-dd-cr i.on{background:rgba(240,180,76,.3);box-shadow:inset 0 0 0 1px rgba(240,180,76,.9)!important}
+html.v2 #account-page-host .n-ko .cpd-dd-cr i.on{background:rgba(242,85,90,.32);box-shadow:inset 0 0 0 1px rgba(255,138,142,.9)!important}
+.cpd-dd-cr .dz{position:absolute;left:0;width:calc(25% - 2px);bottom:-7px;height:2px;border-radius:2px;background:rgba(242,85,90,.55)}
+.cpd-dd-ech{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.cpd-dd-ech span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cpd-dd-ech span.d{text-align:right;align-items:flex-end}
+.cpd-dd-ech b{font-size:11px;font-weight:600;color:rgba(237,237,240,.5)}
+.cpd-dd-ech small{font-size:13px;font-weight:600;color:#EDEDF0;font-variant-numeric:tabular-nums}
+/* les instruments : le seuil, le solde, ce que dit l'histoire */
+html.v2 #account-page-host .cpd-ks :is(.dd-c,.cpd-k){display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 16px!important}
+html.v2 #account-page-host .cpd-ks .dd-v{font-size:17px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-ks .dd-l{font-size:11px}
+html.v2 #account-page-host .cpd-ks .dd-s{font-size:11px;color:rgba(237,237,240,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-ks .dd-c.fort.up .dd-v{color:#4BE08A}
+.cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*+*{border-left:1px solid rgba(255,255,255,.07)!important}
+html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>:first-child{border-left:0!important}
+.cpd-k.a b{color:#F0B44C}
+/* le matelas séance après séance : une barre au trait par séance, les seuils de 50 % et 25 % en pointillés */
+.cpd-dd-h{margin-top:20px}
+.cpd-dd-hb{position:relative;display:flex;align-items:flex-end;justify-content:space-evenly;gap:4px;height:100px;padding:0 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+html.v2 #account-page-host .cpd-dd-hb button{all:unset;box-sizing:border-box;position:relative;z-index:1;flex:1 1 0;min-width:4px;max-width:44px;height:var(--h);border-radius:5px 5px 2px 2px;cursor:pointer;
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(236,237,242,.5)!important;transform-origin:50% 100%;transition:background .2s}
+html.v2 #account-page-host .cpd-dd-hb button.mi{background:rgba(240,180,76,.13);box-shadow:inset 0 0 0 1px rgba(240,180,76,.85)!important}
+html.v2 #account-page-host .cpd-dd-hb button.ko{background:var(--rb-f,rgba(242,85,90,.18));box-shadow:inset 0 0 0 1px var(--rb-t,rgba(255,138,142,.88))!important}
+html.v2 #account-page-host .cpd-dd-hb button:is(:hover,:focus-visible){background:rgba(255,255,255,.17);outline:none}
+html.v2 #account-page-host .cpd-dd-hb button.mi:is(:hover,:focus-visible){background:rgba(240,180,76,.26)}
+html.v2 #account-page-host .cpd-dd-hb button.ko:is(:hover,:focus-visible){background:rgba(242,85,90,.3)}
+.cpd-dd-hb u{position:absolute;left:0;right:0;height:0;border-top:1px dashed;pointer-events:none;z-index:0}
+.cpd-dd-hb .l50{bottom:50%;border-color:rgba(240,180,76,.38)}.cpd-dd-hb .l25{bottom:25%;border-color:rgba(242,85,90,.45)}
+.cpd-dd-hx{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:rgba(237,237,240,.42)}
+/* trailing : la saisie de la plateforme */
+.cpd-dd-sai{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07)}
+.cpd-dd-sai label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600;color:rgba(237,237,240,.62);min-width:0}
+html.v2 #account-page-host .cpd .cpd-dd-sai input{width:240px!important;height:38px!important}
+.cpd-dd-sai .cpd-dd-et{margin:0 0 6px}
+/* l'explication */
+html.v2 #account-page-host .cpd .cpd-dd-ex{display:flex;align-items:flex-start;gap:9px;margin:18px 0 0!important;max-width:860px;font-size:12.5px!important;line-height:1.55!important;color:rgba(237,237,240,.5)!important}
+.cpd-dd-ex .cpt-ic{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:rgba(237,237,240,.42)}
+/* les retraits : une ligne par payout, à la matière du certificat (un payout est un gain) */
+.cpd-rt-lab{margin-top:20px}
+html.v2 #account-page-host .cpd-rt .po-liste{display:flex;flex-direction:column;gap:8px;margin-top:0!important}
+html.v2 #account-page-host .cpd-rt .po-l{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 34px;align-items:center;gap:14px;padding:10px 12px 10px 10px!important;border-radius:16px;
+  background:var(--vc-f,#111)!important;border:1px solid var(--vc-b,rgba(75,224,138,.5))!important}
+.cpd-rt-pg{width:44px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1)}
+.cpd-rt-pg em{font-style:normal;font-size:9.5px;font-weight:700;color:rgba(237,237,240,.55);text-transform:uppercase}
+.cpd-rt-pg b{font-size:17px;font-weight:700;line-height:1;color:#F2F2F4}
+.cpd-rt-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.v2 #account-page-host .cpd-rt .cpd-rt-t b{font:650 14px Geist,Inter,system-ui,sans-serif!important;color:#F2F2F4;text-align:left!important}
+.cpd-rt-t em{font-style:normal;font-size:12px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #account-page-host .cpd-rt .cpd-rt-m{text-align:right;font:700 17px Geist,Inter,system-ui,sans-serif!important;color:#4BE08A;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-rt .cpd-rt-m small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:rgba(237,237,240,.55)!important}
+html.v2 #account-page-host .cpd-rt .po-x{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  color:rgba(237,237,240,.6);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:color .2s,background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rt .po-x:hover{color:#FF8A8E;background:rgba(242,85,90,.1);border-color:rgba(255,138,142,.5)}
+html.v2 #account-page-host .cpd-rt .po-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cpd-rt .po-x .cpt-ic{width:13px;height:13px}
+html.v2 #account-page-host .cpd-rt .po-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+html.v2 #account-page-host .cpd-rt .po-act .cpd-dd-ex{margin:0!important;flex:1 1 320px}
+.cpd-rt-vide{margin-top:18px}
+/* les règles du compte : la section d'index.html en plaque */
+html.v2 #account-page-host .cpd-rg .acc-rules-header{display:flex!important;align-items:center;gap:12px;flex-wrap:wrap;margin:0!important;padding:0!important;border:0!important;background:none!important}
+.cpd-rg .cpd-rg-t{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
+html.v2 #account-page-host .cpd-rg .acc-rules-title{font:700 17px Geist,Inter,system-ui,sans-serif!important;color:#F6F6F8!important;letter-spacing:-.015em!important;text-transform:none!important;margin:0!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-sub{font:400 12.5px Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.52)!important;margin:0!important;text-transform:none!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-add{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;gap:7px;height:34px!important;padding:0 14px!important;margin-left:auto;border-radius:999px!important;cursor:pointer;
+  font:600 12.5px Geist,Inter,system-ui,sans-serif!important;color:#E8E8EC!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;text-transform:none!important;clip-path:none!important;transition:background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rules-add:hover{background:rgba(255,255,255,.11)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important}
+html.v2 #account-page-host .cpd-rg .acc-rules-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html.v2 #account-page-host .cpd-rg .acc-rules-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:12px!important;margin-top:18px!important;counter-reset:rg}
+html.v2 #account-page-host .cpd-rg .acc-rule{position:relative;display:flex!important;flex-direction:column;gap:3px;min-height:148px;padding:58px 16px 16px!important;border-radius:18px!important;counter-increment:rg;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rule:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule::after{content:counter(rg,decimal-leading-zero);position:absolute;right:12px;bottom:-8px;z-index:0;font:800 60px/1 Geist,Inter,system-ui,sans-serif;color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.07);pointer-events:none}
+html.v2 #account-page-host .cpd-rg .cpt-rl-i{left:16px;top:16px;width:32px;height:32px;border-radius:10px}
+html.v2 #account-page-host .cpd-rg .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--vc-f);border-color:var(--vc-b)}
+html.v2 #account-page-host .cpd-rg .acc-rule.danger .cpt-rl-i{color:#FF8A8E;background:var(--rc-f);border-color:var(--rc-b)}
+html.v2 #account-page-host .cpd-rg :is(.acc-rule-label,.acc-rule-value,.acc-rule-desc){position:relative;z-index:1;margin:0 -5px!important;padding:1px 5px!important;border-radius:7px;outline:none;transition:background .15s}
+html.v2 #account-page-host .cpd-rg .acc-rule-label{font:600 12.5px Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.72)!important;text-transform:none!important;letter-spacing:0!important}
+html.v2 #account-page-host .cpd-rg .acc-rule-value{font:700 26px/1.15 Geist,Inter,system-ui,sans-serif!important;color:#F6F6F8!important;letter-spacing:-.025em!important;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-rg .acc-rule-desc{font:400 12px/1.4 Geist,Inter,system-ui,sans-serif!important;color:rgba(237,237,240,.46)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:hover{background:rgba(255,255,255,.05)}
+html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:focus{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule-del{all:unset;box-sizing:border-box;position:absolute!important;z-index:2;top:16px;right:14px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:16px;line-height:1;color:rgba(237,237,240,.6);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);opacity:0;transition:opacity .2s,color .2s,background .2s,border-color .2s}
+html.v2 #account-page-host .cpd-rg .acc-rule:is(:hover,:focus-within) .acc-rule-del{opacity:1}
+html.v2 #account-page-host .cpd-rg .acc-rule-del:hover{color:#FF8A8E;background:rgba(242,85,90,.1);border-color:rgba(255,138,142,.5)}
+html.v2 #account-page-host .cpd-rg .acc-rule-del:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:2px}
+@media (hover:none){html.v2 #account-page-host .cpd-rg .acc-rule-del{opacity:1}}
+html.v2 #account-page-host .cpd-rg.vide .acc-rules-grid{display:none!important}
+/* l'arrivée : les crans s'allument, les barres poussent, les lignes montent (une fois) */
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-cr i.on{animation:cpd-dd-cran .4s ease both;animation-delay:calc(var(--k)*16ms + .25s)}
+@keyframes cpd-dd-cran{from{background:rgba(255,255,255,.055);box-shadow:none}}
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-hb button{animation:cpd-pousse .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k)*28ms + .35s)}
+html.v2 #account-page-host .cpd-dd.vu:not(.fini):not(.deja) .cpd-dd-et{animation:cpd-et .5s cubic-bezier(.2,.8,.2,1) .9s both}
+html.v2 #account-page-host .cpd-rt.vu:not(.fini):not(.deja) .po-l{animation:cpt-monte .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*70ms + .3s)}
+html.v2 #account-page-host :is(.cpd-dd,.cpd-rt).vu:not(.fini):not(.deja) .cpd-ks>*{animation:cpt-monte .6s cubic-bezier(.2,.8,.2,1) both}
+html.v2-calme #account-page-host :is(.cpd-dd,.cpd-rt,.cpd-rg) *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#account-page-host :is(.cpd-dd,.cpd-rt,.cpd-rg) *{animation:none!important;transition:none!important}}
+@media (max-width:1100px){
+  .cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(odd){border-left:0!important}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(even){border-left:1px solid rgba(255,255,255,.07)!important}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks)>*:nth-child(n+3){border-top:1px solid rgba(255,255,255,.07)!important}
+}
+@media (max-width:760px){
+  .cpd-dd-c{grid-template-columns:1fr;gap:18px}
+  html.v2 #account-page-host .cpd-dd-c .dd-v{font-size:38px}
+  html.v2 #account-page-host .cpd :is(.dd-base,.dd-saisie) input{height:40px!important}
+  html.v2 #account-page-host .cpd .dd-seg{height:36px}
+  html.v2 #account-page-host .cpd .cpd-dd-sai input{width:100%!important}
+  .cpd-dd-sai label{flex:1 1 100%}
+}
+@media (max-width:640px){
+  .cpd-ks.cpd-dd-ks,.cpd-ks.cpd-rt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 #account-page-host .cpd-ks.cpd-dd-ks>*,html.v2 #account-page-host .cpd-ks.cpd-rt-ks>*{grid-column:auto!important}
+  html.v2 #account-page-host .cpd-rt .po-l{grid-template-columns:40px minmax(0,1fr) auto 32px;gap:10px}
+  .cpd-rt-pg{width:40px;height:40px}
+  html.v2 #account-page-host .cpd-rg .acc-rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  html.v2 #account-page-host .cpd-rg .acc-rule{min-height:136px;padding:52px 12px 12px!important}
+  html.v2 #account-page-host .cpd-rg .acc-rule-value{font-size:22px!important}
+  .cpd-dd-hb{gap:2px}
+  .cpd-dd-cr{gap:2px}
+  html.v2 #account-page-host :is(.cpd-dd-ks,.cpd-rt-ks) :is(.dd-l,.dd-s,em,small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .cpd-dd-h .cpd-lab,.cpd-rt-lab{flex-wrap:wrap;row-gap:2px}
+  html.v2 #account-page-host .cpd-rt .po-act .cpd-dd-ex{flex-basis:100%}
+}

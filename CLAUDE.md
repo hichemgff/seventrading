@@ -1484,7 +1484,12 @@ Même règle pour le rouge des pertes. Injecté **en tout dernier** par `python3
 `or-rare.css`) ; chaque règle est forcée par `html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe
 devant les règles des modules, même en `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde
 (`#md`), l'écran d'accès, le bilan, Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert
-plein, le reste en certificat ou au trait. Test : `vert.mjs` (et `rouge`, 390 844).
+plein, le reste en certificat ou au trait. **Les anneaux, arcs et crans** (deuxième demande : « le vert, que dans les chiffres,
+pas dans les anneaux ») sont **en argent** (`--an-v` `#DCDDE3`, crans allumés `--an-on`) : cadrans des cartes, de la fiche et de l'accueil,
+prochain payout, jours gagnants, carnet, statistiques, Discipline, Objectifs, quiz, Empire, notes du comparateur et des guides,
+repères de l'accueil ; le chiffre au centre garde (ou prend) la couleur ; le rouge (perte, alerte), l'ambre (moyen) et le violet du live
+restent ; la roue de l'équation garde ses niveaux rouge / ambre / vert (règle de l'équation, à revoir avec l'utilisateur). La première
+formule des guides n'est plus verte. Test : `vert.mjs` (et `rouge`, `traits` pour les anneaux, 390 844).
 
 ### L'or rare (`outils/boutons/or-rare.css`)
 
@@ -1636,7 +1641,17 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
   **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
   caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre (piste neutre et part faite au trait, `--pf`), puis les
-  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
+  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Drawdown, retraits et règles en plaques**
+  (choix de l'utilisateur : « pas au niveau du design du reste de la page ») : `ddPanneauHTML` / `retraitsPanneauHTML` enveloppés
+  (`cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et mêmes gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`,
+  `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : en-tête (type en rail, base en champ « $ »), le restant en grand (vert, ambre sous 50 %,
+  rouge sous 25 %) et son état en pastille, **le matelas en 40 crans** (quart de danger souligné de rouge, repères 25 / 50 %, liquidation
+  et base dessous), quatre instruments (seuil, solde, plus haut solde de clôture / dernière saisie / base, plus bas atteint), **le matelas
+  séance après séance** (`cpdDdHisto` : ce qu'il restait à la clôture, barres au trait argent / ambre / rouge, seuils en pointillés, clic =
+  la séance), saisie trailing, explication. Retraits : buffer et payout visé en tête, solde / retirés / retirable / prochaine étape, une
+  ligne certificat par payout (page de date, n°, séance, montant, part « pour toi », retirer). Règles : la section d'index.html devient une
+  plaque (`cpdReglesRendre`, mot « Règles »), cartes à icône certificat (clip vert, danger rouge), numéro en filigrane, champs éditables
+  soulignés au survol, retirer au survol. **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
   vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
   jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
   cartes, cases du calendrier, pastilles et icônes à la matière du certificat (`--cg-f` / `--cg-b`, rouge `--cr-*`), barres en
@@ -1812,7 +1827,7 @@ node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (e
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
-node vert.mjs              # le vert du certificat : aucun aplat, voile ni barre pleine en vert hors des chiffres (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; seul=vue,… ; detail (et 390 844)
+node vert.mjs              # le vert du certificat : aucun aplat, voile ni barre pleine en vert hors des chiffres (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 

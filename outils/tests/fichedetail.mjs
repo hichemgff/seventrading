@@ -104,7 +104,9 @@ ok(tv.titre==='Le carnet de trades'&&tv.boutons.length===3,'en-tête du carnet :
 await p.evaluate(()=>document.querySelector('#tv-sec .cpd-tvb').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
 const bar=await p.evaluate(()=>{const r=document.querySelectorAll('#tv-sec .cpd-tvb .tv-bar')[10].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
 await p.mouse.move(bar.x,bar.y);await p.waitForTimeout(200);
-ok(/Trade n°11/.test(await p.evaluate(()=>{const t=document.getElementById('tv-tip');return t&&t.classList.contains('on')?t.textContent:''})),'survol d’un trade : sa bulle');
+// serrées (390 px : 1,9 px par trade), la colonne sous le pointeur peut être la voisine : la bulle doit être la sienne
+const sous=await p.evaluate(b=>{const L=[...document.querySelectorAll('#tv-sec .cpd-tvb .tv-bar')];const e=document.elementFromPoint(b.x,b.y);return L.indexOf(e&&e.closest('.tv-bar'))+1},bar);
+ok(sous>0&&await p.evaluate(n=>{const t=document.getElementById('tv-tip');if(!t||!t.classList.contains('on'))return false;return [...t.querySelectorAll('b,u')].some(x=>x.textContent.trim()==='Trade n°'+n||x.textContent.trim().startsWith('Trade n°'+n+' '))},sous),'survol d’un trade : sa bulle (trade n°'+sous+')');
 await p.click('#tv-sec .tv-seance .tv-s-h');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.querySelector('#tv-sec .tv-seance').classList.contains('plie')&&getComputedStyle(document.querySelector('#tv-sec .tv-seance .tv-s-b')).display!=='none'),'une séance du carnet se déplie');
 
