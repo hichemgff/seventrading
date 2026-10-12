@@ -49,6 +49,11 @@ js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', '
 AP = ICI.parent / 'apprendre'
 css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8')
+# La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
+# comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
+EM = ICI.parent / 'empire'
+css = css.replace(_resp, (EM / 'empire.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (EM / 'empire.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
