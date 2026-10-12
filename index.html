@@ -21481,6 +21481,405 @@ html.v2 #account-page-host :is(.cpd-tvb-leg,.cpd-leg) i.p{background:var(--cr-ba
 html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#4BE08A!important;background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:var(--cg-f)!important;border-color:var(--cg-b)!important}
 html.v2 #account-page-host .acc-rule.clip .cpt-rl-i{color:#4BE08A;background:var(--cg-f);border-color:var(--cg-b)}
+/* ══════════════════════════════════════════════════════════════════
+   LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
+   Verre gris du site (--lg-*), une couleur d'identité par catégorie
+   (--c / --cr, jamais vert, rouge, or ni turquoise), vert et rouge pleins
+   seulement pour « Je savais » / « À revoir » et les réponses du quiz.
+   ══════════════════════════════════════════════════════════════════ */
+#dico,#dc2-fiche{--d-ink:#EDEDED;--d-mute:rgba(237,237,237,.62);--d-mute2:rgba(237,237,237,.44);--d-filet:rgba(255,255,255,.085);
+  --d-vert:#4BE08A;--d-vert-b:#2FCB6E;--d-rouge:#FF8A8E;--d-rouge-b:#F2555A;
+  --d-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 38%)),var(--lg-teinte,rgba(15,15,17,.66));
+  color:var(--d-ink);font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums}
+#dico{display:grid;gap:18px;padding:28px 0 64px;min-width:0}
+#dico *,#dc2-fiche *{box-sizing:border-box}
+#dico button,#dc2-fiche button{font:inherit;color:inherit;letter-spacing:0;text-transform:none;margin:0;-webkit-tap-highlight-color:transparent}
+#dico svg,#dc2-fiche svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dico :focus-visible,#dc2-fiche :focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+#dico h1,#dico h2,#dico h3,#dc2-fiche h2,#dc2-fiche h3{text-transform:none;font-family:inherit}
+.dc2-plq,.dc2-c,.dc2-p,.dc2-coin-h{background:var(--d-verre);border:1px solid var(--d-filet);
+  -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
+.dc2-pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,#D6D6DB);flex:0 0 auto}
+
+/* ── Les boutons ── */
+#dico .dc2-btn,#dc2-fiche .dc2-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:13.5px;font-weight:500;color:var(--d-ink);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s,transform .2s}
+#dico .dc2-btn svg,#dc2-fiche .dc2-btn svg{width:16px;height:16px}
+#dico .dc2-btn:hover,#dc2-fiche .dc2-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+#dico .dc2-btn:active{transform:scale(.97)}
+#dico .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:34px;padding:0 13px;font-size:12.5px}
+#dico .dc2-btn.clair{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+#dico .dc2-btn.clair:hover{background:rgba(255,255,255,.18)}
+#dico .dc2-btn.large{min-height:46px;padding:0 22px;font-size:14px}
+#dc2-fiche .dc2-btn[disabled]{opacity:.35;cursor:default}
+.dc2-tuile{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;flex:0 0 auto;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.dc2-tuile svg{width:19px;height:19px}
+.dc2-tuile.gr{color:var(--d-vert);border-color:rgba(75,224,138,.5);background:rgba(75,224,138,.08)}
+.dc2-pil{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap;
+  color:var(--c,#D6D6DB);background:rgba(var(--cr,214,214,219),.1);border:1px solid rgba(var(--cr,214,214,219),.38);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dc2-pil svg{width:13px;height:13px}
+/* l'étoile */
+#dico .dc2-fav,#dc2-fiche .dc2-fav{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;cursor:pointer;flex:0 0 auto;color:var(--d-mute2);background:transparent;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+#dico .dc2-fav svg,#dc2-fiche .dc2-fav svg{width:18px;height:18px}
+#dico .dc2-fav:hover,#dc2-fiche .dc2-fav:hover{color:#fff;background:rgba(255,255,255,.07)}
+#dico .dc2-fav[aria-pressed="true"],#dc2-fiche .dc2-fav[aria-pressed="true"]{color:#fff}
+#dico .dc2-fav[aria-pressed="true"] svg,#dc2-fiche .dc2-fav[aria-pressed="true"] svg{fill:currentColor}
+#dc2-fiche .dc2-fav.lg{width:auto;height:40px;padding:0 15px;gap:8px;display:inline-flex;align-items:center;border-radius:999px;font-size:13px;color:var(--d-ink);border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05)}
+.dc2-fav.pop svg{animation:dc2-pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dc2-pop{40%{transform:scale(1.35)}}
+
+/* ══════ Le pupitre ══════ */
+.dc2-salle{--t:116,178,248;position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.9fr);gap:26px 34px;padding:30px 32px 0;border-radius:26px;overflow:hidden;isolation:isolate;
+  background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
+.dc2-s-fond{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.dc2-s-fond .sol{position:absolute;left:-30%;right:-30%;bottom:-6%;height:80%;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  background-image:linear-gradient(rgba(var(--t),.2) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--t),.2) 1px,transparent 1px);background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 78%);mask-image:linear-gradient(0deg,#000 5%,transparent 78%);opacity:.5;animation:dc2-sol 6s linear infinite}
+@keyframes dc2-sol{to{background-position:0 46px,0 0}}
+.dc2-s-fond .halo{position:absolute;width:620px;height:620px;left:calc(var(--mx,.3)*100% - 310px);top:calc(var(--my,.35)*100% - 310px);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(var(--t),.17),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
+.dc2-s-fond .rayon{position:absolute;top:-40%;bottom:-40%;width:22%;left:-30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);animation:dc2-rayon 8s ease-in-out infinite}
+@keyframes dc2-rayon{0%,55%{left:-30%}100%{left:130%}}
+.dc2-s-mot{position:absolute;right:-1%;top:34%;transform:translate(calc((var(--mx,.5) - .5)*-34px),-50%);white-space:nowrap;
+  font-size:clamp(90px,14vw,216px);line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.dc2-s-g{min-width:0;display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.dc2-sur{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--d-mute)}
+.dc2-live{width:7px;height:7px;border-radius:50%;background:rgb(var(--t));animation:dc2-live 2.2s ease-out infinite}
+@keyframes dc2-live{50%{opacity:.3}}
+#dico .dc2-s-g h1{margin:0;font-size:clamp(28px,3.2vw,42px);line-height:1.05;font-weight:650;letter-spacing:-.03em;color:#fff}
+.dc2-s-p{margin:0;max-width:56ch;font-size:14.5px;line-height:1.55;color:var(--d-mute)}
+/* la recherche */
+.dc2-q{position:relative;margin-top:6px;max-width:560px}
+.dc2-q>svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--d-mute);pointer-events:none;z-index:1}
+#view-dico .dc2-q input#dc2-q[type=search]{width:100%!important;height:48px!important;min-height:48px!important;padding:0 18px 0 46px!important;border-radius:999px!important;font-size:15px!important;
+  color:#fff!important;background:rgba(0,0,0,.34)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important;outline:none!important;-webkit-appearance:none;appearance:none}
+#view-dico .dc2-q input#dc2-q[type=search]:focus{border-color:rgba(255,255,255,.4)!important;background:rgba(0,0,0,.44)!important}
+#view-dico .dc2-q input#dc2-q::placeholder{color:rgba(237,237,237,.42)!important}
+#view-dico .dc2-q input#dc2-q::-webkit-search-cancel-button{-webkit-appearance:none}
+.dc2-res{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;max-height:340px;overflow:auto;padding:6px;border-radius:18px;
+  background:rgba(20,20,23,.96);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.dc2-r{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:12px;cursor:pointer;min-width:0}
+.dc2-r b{font-weight:600;font-size:14px;color:#fff;white-space:nowrap}
+.dc2-r em{font-style:normal;font-size:12.5px;color:var(--d-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dc2-r span{margin-left:auto;font-size:11.5px;color:var(--c);white-space:nowrap;flex:0 0 auto}
+.dc2-r:hover,.dc2-r.sel{background:rgba(255,255,255,.08)}
+.dc2-r.sel{outline:1px solid rgba(255,255,255,.22)}
+.dc2-r-vide{padding:12px;font-size:13px;color:var(--d-mute)}
+#dico mark{background:rgba(255,255,255,.16);color:#fff;border-radius:3px;padding:0 1px}
+.dc2-raccs{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+/* le terme du jour */
+.dc2-jour{position:relative;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px 22px 22px;border-radius:22px;min-width:0;overflow:hidden;
+  background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--c) 46%,rgba(255,255,255,.12))}
+.dc2-jour::before{content:'';position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85}
+.dc2-jour::after{content:'';position:absolute;right:-90px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cr),.2),transparent);pointer-events:none}
+.dc2-j-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:-6px -8px 0 0}
+.dc2-j-sur{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--d-mute);min-width:0}
+.dc2-j-sur svg{width:14px;height:14px}
+.dc2-j-t{font-size:28px;line-height:1.1;font-weight:650;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.dc2-j-en{font-style:normal;font-size:13px;color:var(--c);margin-top:-4px}
+.dc2-j-d{margin:2px 0 6px;font-size:14px;line-height:1.55;color:rgba(237,237,237,.78);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+/* les instruments */
+.dc2-ks{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -32px;border-top:1px solid rgba(255,255,255,.07)}
+.dc2-k{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 20px 17px;min-width:0;border-left:1px solid rgba(255,255,255,.065)}
+.dc2-k:first-child{border-left:0}
+.dc2-k>span{font-size:11.5px;font-weight:600;color:var(--d-mute2)}
+.dc2-k>b{font-size:26px;line-height:1.1;font-weight:650;color:#fff;letter-spacing:-.02em;white-space:nowrap}
+.dc2-k>b small{font-size:.55em;font-weight:500;color:var(--d-mute)}
+.dc2-k>em{font-style:normal;font-size:12px;color:var(--d-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc2-k-b{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 2px}
+.dc2-k-b u{display:block;height:100%;border-radius:4px;background:var(--d-vert-b);transform-origin:left}
+.dc2-k.serie>b{display:inline-flex;align-items:baseline;gap:4px}
+
+/* ══════ Les catégories et l'index ══════ */
+.dc2-bar{display:grid;gap:10px;min-width:0}
+.dc2-cats{display:flex;flex-wrap:wrap;gap:8px}
+#dico .dc2-cat{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px 0 12px;border-radius:999px;cursor:pointer;font-size:13px;color:var(--d-mute);
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);transition:color .2s,background .2s,border-color .2s}
+#dico .dc2-cat svg{width:15px;height:15px}
+#dico .dc2-cat b{font-weight:500;font-size:11.5px;min-width:22px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.07);color:var(--d-mute)}
+#dico .dc2-cat:hover{color:#fff;border-color:rgba(255,255,255,.18)}
+#dico .dc2-cat[aria-pressed="true"]{color:#fff;background:rgba(var(--cr,255,255,255),.12);border-color:color-mix(in srgb,var(--c,#fff) 60%,transparent)}
+#dico .dc2-cat[aria-pressed="true"] b{color:#fff;background:rgba(var(--cr,255,255,255),.2)}
+.dc2-az{display:flex;flex-wrap:wrap;gap:3px;padding:5px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
+#dico .dc2-l{flex:1 1 0;min-width:28px;height:32px;border-radius:9px;border:0;background:transparent;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--d-ink);transition:background .15s}
+#dico .dc2-l:hover:not([disabled]){background:rgba(255,255,255,.1)}
+#dico .dc2-l[disabled]{color:rgba(237,237,237,.2);cursor:default}
+
+/* ══════ La liste ══════ */
+.dc2-liste{display:grid;gap:22px;min-width:0}
+.dc2-l-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dc2-l-tete>b{font-size:15px;font-weight:600;color:#fff}
+.dc2-grp{display:grid;gap:12px;scroll-margin-top:140px}
+.dc2-l-h{display:flex;align-items:baseline;gap:10px;margin:0;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.dc2-l-h b{font-size:24px;font-weight:700;color:#fff}
+.dc2-l-h small{font-size:12px;color:var(--d-mute2)}
+.dc2-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dc2-c{position:relative;display:flex;border-radius:18px;min-width:0;overflow:hidden;transition:border-color .25s,transform .25s,background .25s;
+  border-color:color-mix(in srgb,var(--c) 26%,rgba(255,255,255,.08))}
+.dc2-c::before{content:'';position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.7}
+.dc2-c::after{content:'';position:absolute;right:-60px;top:-60px;width:150px;height:150px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cr),.13),transparent);pointer-events:none;opacity:.8;transition:opacity .25s}
+.dc2-c:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.1))}
+.dc2-c:hover::after{opacity:1}
+#dico .dc2-c-o{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:15px 8px 16px 17px;text-align:left;background:none;border:0;cursor:pointer}
+.dc2-c-cat{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--c)}
+.dc2-c-cat .dc2-pt{width:6px;height:6px}
+.dc2-c-t{font-size:16.5px;line-height:1.2;font-weight:620;color:#fff;overflow-wrap:anywhere}
+.dc2-c-en{font-style:normal;font-size:12px;color:var(--d-mute2);margin-top:-2px;overflow-wrap:anywhere}
+.dc2-c-d{font-size:13px;line-height:1.5;color:var(--d-mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#dico .dc2-c>.dc2-fav{position:relative;z-index:1;margin:6px 6px 0 0}
+.dc2-plus{display:flex;justify-content:center}
+.dc2-vide{display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 18px;text-align:center;border-radius:20px;border:1px dashed rgba(255,255,255,.12);color:var(--d-mute)}
+.dc2-vide svg{width:26px;height:26px}
+.dc2-vide b{color:#fff;font-size:15px}
+.dc2-vide span{font-size:13px}
+
+/* ══════ Le coin apprentissage ══════ */
+.dc2-coin{display:grid;gap:14px;min-width:0;scroll-margin-top:120px}
+.dc2-coin-h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:22px}
+#dico .dc2-coin-h h2{margin:0;font-size:21px;font-weight:650;color:#fff;letter-spacing:-.02em}
+.dc2-coin-h p{margin:3px 0 0;font-size:13.5px;color:var(--d-mute)}
+.dc2-coin-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.dc2-plq{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;min-width:0;scroll-margin-top:120px}
+.dc2-plq-h{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.dc2-plq-h>div{flex:1;min-width:0}
+#dico .dc2-plq-h h3{margin:0;font-size:16.5px;font-weight:620;color:#fff}
+.dc2-plq-h p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--d-mute)}
+.dc2-x-pil{flex:0 0 auto;align-self:center;height:26px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;font-size:11.5px;color:var(--d-mute);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.dc2-dks{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -4px;padding-left:4px;padding-right:4px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+#dico .dc2-dk{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12.5px;color:var(--d-mute);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+#dico .dc2-dk .dc2-pt{width:6px;height:6px}
+#dico .dc2-dk:hover{color:#fff}
+#dico .dc2-dk[aria-pressed="true"]{color:#fff;background:rgba(var(--cr,255,255,255),.12);border-color:color-mix(in srgb,var(--c,#fff) 60%,transparent)}
+/* la carte qui se retourne */
+.dc2-mc-pr{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.dc2-mc-pr i{display:block;height:100%;background:rgba(255,255,255,.55);border-radius:4px;transition:width .4s}
+.dc2-mc-et{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--d-mute);margin-top:-6px}
+.dc2-mc-sc{perspective:1400px}
+#dico .dc2-mc-c{display:block;width:100%;height:290px;padding:0;border:0;background:none;cursor:pointer;text-align:left;border-radius:22px}
+.dc2-mc-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.2,.4,1)}
+.dc2-mc-c.ret .dc2-mc-in{transform:rotateY(180deg)}
+.dc2-mc-f{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:22px;padding:22px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background:rgba(0,0,0,.34);border:1px solid color-mix(in srgb,var(--c) 38%,rgba(255,255,255,.1))}
+.dc2-mc-f::before{content:'';position:absolute;left:20px;right:20px;top:0;height:2px;background:var(--c);border-radius:0 0 3px 3px}
+.dc2-mc-f::after{content:'';position:absolute;right:-80px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cr),.18),transparent);pointer-events:none}
+.dc2-mc-f.recto{align-items:center;justify-content:center;gap:10px;text-align:center}
+.dc2-mc-f.recto b{font-size:clamp(26px,3vw,36px);line-height:1.1;font-weight:650;color:#fff;letter-spacing:-.02em;overflow-wrap:anywhere}
+.dc2-mc-f.recto em{font-style:normal;font-size:13.5px;color:var(--c)}
+.dc2-mc-f.recto small{position:absolute;left:0;right:0;bottom:18px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;color:var(--d-mute2)}
+.dc2-mc-f.recto small svg{width:14px;height:14px}
+.dc2-mc-f.verso{transform:rotateY(180deg);gap:10px;overflow:auto}
+.dc2-mc-vt{font-size:13px;font-weight:600;color:var(--c)}
+.dc2-mc-vd{font-size:15px;line-height:1.6;color:#fff}
+.dc2-mc-vx{font-size:13px;line-height:1.55;color:var(--d-mute);padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.dc2-mc-c.entre .dc2-mc-in{animation:dc2-carte .6s cubic-bezier(.16,1,.3,1)}
+@keyframes dc2-carte{from{opacity:0;transform:translateX(40px) rotate(2deg)}to{opacity:1}}
+.dc2-mc-act{display:flex;gap:10px}
+#dico .dc2-mc-act .dc2-btn{flex:1;min-height:46px}
+#dico .dc2-btn.sus{color:var(--d-vert);border-color:rgba(75,224,138,.55);background:rgba(75,224,138,.07)}
+#dico .dc2-btn.sus:hover{background:rgba(75,224,138,.14)}
+#dico .dc2-btn.rev{color:var(--d-rouge);border-color:rgba(242,85,90,.55);background:rgba(242,85,90,.07)}
+#dico .dc2-btn.rev:hover{background:rgba(242,85,90,.14)}
+.dc2-mc-fin,.dc2-qz-dep{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 8px 10px;text-align:center}
+.dc2-mc-fin>b{font-size:17px;color:#fff}
+.dc2-mc-fin>span,.dc2-qz-dep>p{max-width:46ch;font-size:13.5px;line-height:1.55;color:var(--d-mute);margin:0}
+/* l'anneau */
+.dc2-an{position:relative;display:grid;place-items:center;width:112px;height:112px;flex:0 0 auto}
+.dc2-an svg{position:absolute;inset:0;width:100%;height:100%}
+.dc2-an circle{fill:none;stroke-width:6}
+.dc2-an .f{stroke:rgba(255,255,255,.08)}
+.dc2-an .v{stroke:var(--d-vert-b);stroke-linecap:round}
+.dc2-an b{font-size:30px;font-weight:650;color:#fff;line-height:1;margin-top:-10px}
+.dc2-an b small{font-size:.5em;color:var(--d-mute)}
+.dc2-an em{position:absolute;bottom:27px;font-style:normal;font-size:10.5px;color:var(--d-mute)}
+/* le quiz */
+.dc2-qz-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.dc2-qz-st>div{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-left:1px solid rgba(255,255,255,.065)}
+.dc2-qz-st>div:first-child{border-left:0}
+.dc2-qz-st b{font-size:24px;font-weight:650;color:#fff}
+.dc2-qz-st b small{font-size:.55em;color:var(--d-mute)}
+.dc2-qz-st span{font-size:11.5px;color:var(--d-mute2)}
+.dc2-qz-crans{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dc2-qz-crans i{height:5px;border-radius:3px;background:rgba(255,255,255,.08)}
+.dc2-qz-crans i.cur{background:rgba(255,255,255,.6)}
+.dc2-qz-crans i.ok{background:var(--d-vert-b)}
+.dc2-qz-crans i.ko{background:var(--d-rouge-b)}
+.dc2-qz-q{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dc2-qz-q.entre{animation:dc2-entre .5s cubic-bezier(.16,1,.3,1)}
+.dc2-qz-n{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--d-mute);min-width:0}
+.dc2-qz-k{font-size:12.5px;font-weight:600;color:var(--c)}
+.dc2-qz-e{margin:0;padding:16px 18px;border-radius:16px;font-size:15px;line-height:1.6;color:#fff;background:rgba(0,0,0,.3);border:1px solid color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.08))}
+.dc2-qz-e.terme{display:flex;flex-direction:column;gap:3px}
+.dc2-qz-e.terme b{font-size:24px;font-weight:650}
+.dc2-qz-e.terme em{font-style:normal;font-size:13px;color:var(--c)}
+.dc2-cache{font-style:normal;letter-spacing:0;color:var(--c);padding:0 2px}
+.dc2-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dc2-ops.longs{grid-template-columns:1fr}
+#dico .dc2-op{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;font-size:13.5px;line-height:1.4;color:var(--d-ink);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:background .2s,border-color .2s,transform .15s}
+#dico .dc2-op span{flex:1;min-width:0}
+#dico .dc2-op kbd{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;font:600 11.5px/1 var(--v-sans,inherit);color:var(--d-mute);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+#dico .dc2-op svg{width:18px;height:18px}
+#dico .dc2-op:hover:not([aria-disabled]){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+#dico .dc2-op:active:not([aria-disabled]){transform:scale(.985)}
+#dico .dc2-op[aria-disabled]{cursor:default}
+#dico .dc2-op.juste{color:#fff;border-color:var(--d-vert-b);background:rgba(47,203,110,.1)}
+#dico .dc2-op.juste svg,#dico .dc2-op.juste kbd{color:var(--d-vert)}
+#dico .dc2-op.faux{color:#fff;border-color:var(--d-rouge-b);background:rgba(242,85,90,.1)}
+#dico .dc2-op.faux svg,#dico .dc2-op.faux kbd{color:var(--d-rouge)}
+#dico .dc2-op.eteint{opacity:.45}
+.dc2-qz-ex{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);animation:dc2-entre .4s cubic-bezier(.16,1,.3,1)}
+.dc2-qz-ex>b{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.dc2-qz-ex>b svg{width:17px;height:17px}
+.dc2-qz-ex.ok{border-color:rgba(75,224,138,.5)}.dc2-qz-ex.ok>b{color:var(--d-vert)}
+.dc2-qz-ex.ko{border-color:rgba(242,85,90,.5)}.dc2-qz-ex.ko>b{color:var(--d-rouge)}
+.dc2-qz-ex p{margin:0;font-size:13.5px;line-height:1.55;color:rgba(237,237,237,.8)}
+.dc2-qz-ex p strong{color:#fff;font-weight:600}
+.dc2-qz-fa{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dc2-qz-fin{display:flex;align-items:center;gap:20px;padding:6px 0}
+.dc2-qz-fin>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dc2-qz-fin>div>b{font-size:15px;line-height:1.5;font-weight:500;color:#fff}
+.dc2-qz-fin .dc2-qz-fa{justify-content:flex-start}
+.dc2-rec{display:inline-flex;align-items:center;height:22px;padding:0 9px;margin-right:8px;border-radius:999px;font-size:11.5px;color:var(--d-vert);border:1px solid rgba(75,224,138,.5);vertical-align:2px}
+.dc2-corr{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid rgba(255,255,255,.07)}
+.dc2-corr li{display:flex;gap:12px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+.dc2-corr li>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc2-corr-i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:0 0 auto;margin-top:1px}
+.dc2-corr-i svg{width:14px;height:14px}
+.dc2-corr li.ok .dc2-corr-i{color:var(--d-vert);border:1px solid rgba(75,224,138,.5)}
+.dc2-corr li.ko .dc2-corr-i{color:var(--d-rouge);border:1px solid rgba(242,85,90,.5)}
+#dico .dc2-corr-t{align-self:flex-start;padding:0;border:0;background:none;cursor:pointer;font-size:14px;font-weight:600;color:#fff;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px;min-height:24px}
+.dc2-corr small{font-size:12px;color:var(--d-rouge)}
+.dc2-corr p{margin:0;font-size:12.5px;line-height:1.5;color:var(--d-mute)}
+
+/* ══════ La fiche d'un terme ══════ */
+.dc2-ov{position:fixed;inset:0;z-index:2300;display:none;overflow:hidden}
+.dc2-ov.on{display:block}
+html.dc2-bloque,html.dc2-bloque body{overflow:hidden!important}
+.dc2-voile{position:absolute;inset:0;background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:dc2-fondu .3s ease both}
+.dc2-p{position:absolute;top:12px;right:12px;bottom:12px;width:min(480px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:26px;overflow:hidden;
+  border-color:color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.1));background-color:rgba(18,18,21,.94);animation:dc2-glisse .45s cubic-bezier(.16,1,.3,1) both}
+.dc2-p::before{content:'';position:absolute;left:24px;right:24px;top:0;height:2px;background:var(--c);border-radius:0 0 3px 3px;z-index:2}
+.dc2-p::after{content:'';position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--cr),.2),transparent);pointer-events:none}
+.dc2-p.change .dc2-p-b{animation:dc2-entre .4s cubic-bezier(.16,1,.3,1)}
+@keyframes dc2-glisse{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes dc2-fondu{from{opacity:0}}
+.dc2-p-h{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:16px 16px 6px 22px}
+.dc2-p-pos{margin-left:auto;font-size:12px;color:var(--d-mute2)}
+#dc2-fiche .dc2-x{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;cursor:pointer;color:var(--d-ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+#dc2-fiche .dc2-x svg{width:16px;height:16px}
+#dc2-fiche .dc2-x:hover{background:rgba(255,255,255,.12)}
+.dc2-p-b{position:relative;z-index:1;flex:1;overflow:auto;padding:8px 24px 22px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.dc2-p-mot{position:absolute;right:10px;top:-4px;font-size:92px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden}
+#dc2-fiche .dc2-p-b h2:focus{outline:none!important}
+#dc2-fiche .dc2-p-b h2{margin:12px 0 0;font-size:32px;line-height:1.08;font-weight:650;color:#fff;letter-spacing:-.025em;outline:none;overflow-wrap:anywhere}
+.dc2-p-en{font-style:normal;font-size:13.5px;color:var(--c);margin-top:-8px}
+.dc2-p-d{margin:0;font-size:15.5px;line-height:1.65;color:rgba(237,237,237,.9)}
+.dc2-ex{padding:14px 16px;border-radius:16px;background:rgba(var(--cr),.07);border:1px solid rgba(var(--cr),.3)}
+.dc2-ex span{display:block;font-size:11.5px;font-weight:600;color:var(--c);margin-bottom:4px}
+.dc2-ex p{margin:0;font-size:14px;line-height:1.6;color:#fff}
+.dc2-p-s{display:flex;flex-direction:column;gap:9px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+#dc2-fiche .dc2-p-s h3{margin:0;font-size:12px;font-weight:600;color:var(--d-mute2)}
+.dc2-lies{display:flex;flex-wrap:wrap;gap:7px}
+#dc2-fiche .dc2-lie{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:999px;cursor:pointer;font-size:13px;color:#fff;background:rgba(255,255,255,.04);border:1px solid color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.08));transition:background .2s}
+#dc2-fiche .dc2-lie .dc2-pt{width:6px;height:6px}
+#dc2-fiche .dc2-lie:hover{background:rgba(var(--cr),.14)}
+#dc2-fiche .dc2-go{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border-radius:16px;cursor:pointer;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:background .2s,border-color .2s}
+#dc2-fiche .dc2-go>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+#dc2-fiche .dc2-go b{font-size:14px;font-weight:600;color:#fff}
+#dc2-fiche .dc2-go small{font-size:12px;color:var(--d-mute)}
+#dc2-fiche .dc2-go>svg{width:17px;height:17px;color:var(--d-mute);transition:transform .2s}
+#dc2-fiche .dc2-go:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+#dc2-fiche .dc2-go:hover>svg{transform:translateX(3px);color:#fff}
+.dc2-p-mc{display:flex;align-items:center;gap:9px;margin:0;font-size:13px;color:var(--d-mute)}
+.dc2-p-mc svg{width:16px;height:16px}
+.dc2-p-f{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.2)}
+
+/* ══════ L'arrivée ══════ */
+@keyframes dc2-entre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dc2-mot{from{opacity:0;letter-spacing:.18em;filter:blur(6px)}to{opacity:1;filter:none}}
+@keyframes dc2-sol-in{from{opacity:0;transform:perspective(420px) rotateX(80deg)}to{opacity:.5}}
+@keyframes dc2-barre{from{transform:scaleX(0)}}
+.dc2-anim .dc2-salle{animation:dc2-entre .7s cubic-bezier(.16,1,.3,1) both}
+.dc2-anim .dc2-s-mot{animation:dc2-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
+.dc2-anim .dc2-s-fond .sol{animation:dc2-sol-in 1.1s cubic-bezier(.16,1,.3,1) both,dc2-sol 6s linear 1.1s infinite}
+.dc2-anim .dc2-s-g>*{animation:dc2-entre .65s cubic-bezier(.16,1,.3,1) both}
+.dc2-anim .dc2-s-g>*:nth-child(2){animation-delay:.06s}.dc2-anim .dc2-s-g>*:nth-child(3){animation-delay:.12s}.dc2-anim .dc2-s-g>*:nth-child(4){animation-delay:.18s}.dc2-anim .dc2-s-g>*:nth-child(5){animation-delay:.24s}
+.dc2-anim .dc2-jour{animation:dc2-entre .8s cubic-bezier(.16,1,.3,1) .2s both}
+.dc2-anim .dc2-k{animation:dc2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--n,0)*60ms)}
+.dc2-anim .dc2-k:nth-child(2){--n:1}.dc2-anim .dc2-k:nth-child(3){--n:2}.dc2-anim .dc2-k:nth-child(4){--n:3}.dc2-anim .dc2-k:nth-child(5){--n:4}
+.dc2-anim .dc2-k-b u{animation:dc2-barre 1.1s cubic-bezier(.2,.8,.2,1) .5s both}
+.dc2-anim .dc2-cat{animation:dc2-entre .5s cubic-bezier(.16,1,.3,1) both;animation-delay:.3s}
+:is(.dc2-anim,.dc2-casc) .dc2-c{animation:dc2-c-in .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*28ms + .1s)}
+.dc2-anim .dc2-c{animation-delay:calc(var(--i,0)*28ms + .45s)}
+@keyframes dc2-c-in{from{opacity:0;transform:perspective(800px) translateY(18px) rotateX(-18deg)}to{opacity:1;transform:none}}
+.dc2-anim .dc2-plq,.dc2-anim .dc2-coin-h{animation:dc2-entre .7s cubic-bezier(.16,1,.3,1) .5s both}
+.dc2-anim .dc2-an .v{animation:dc2-anneau 1.1s cubic-bezier(.2,.8,.2,1) .6s both}
+@keyframes dc2-anneau{from{stroke-dasharray:0 300}}
+
+/* ══════ Les tailles ══════ */
+@media (max-width:1100px){
+  .dc2-salle{grid-template-columns:1fr;gap:20px}
+  .dc2-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dc2-k:nth-child(4){border-left:0}
+  .dc2-k:nth-child(n+4){border-top:1px solid rgba(255,255,255,.065)}
+  .dc2-coin-g{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  #dico{padding:18px 0 48px;gap:14px}
+  .dc2-salle{padding:20px 16px 0;border-radius:22px}
+  .dc2-s-mot{font-size:74px;top:auto;bottom:auto;top:12%;transform:none}
+  .dc2-s-p{font-size:13.5px}
+  .dc2-raccs .dc2-btn{flex:1 1 0;min-height:44px;padding:0 10px;font-size:13px}
+  .dc2-jour{padding:16px 16px 18px}
+  .dc2-j-t{font-size:24px}
+  .dc2-ks{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px}
+  .dc2-k{padding:12px 14px 13px}
+  .dc2-k:nth-child(n){border-left:1px solid rgba(255,255,255,.065);border-top:1px solid rgba(255,255,255,.065)}
+  .dc2-k:nth-child(odd){border-left:0}
+  .dc2-k:first-child{border-top:0;grid-column:1/-1}
+  .dc2-k:nth-child(2){border-left:0}.dc2-k:nth-child(3){border-left:1px solid rgba(255,255,255,.065)}
+  .dc2-k:nth-child(4){border-left:0}.dc2-k:nth-child(5){border-left:1px solid rgba(255,255,255,.065)}
+  .dc2-k>b{font-size:22px}
+  .dc2-cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+  .dc2-cats::-webkit-scrollbar{display:none}
+  #dico .dc2-cat{flex:0 0 auto;min-height:40px}
+  .dc2-az{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .dc2-az::-webkit-scrollbar{display:none}
+  #dico .dc2-l{flex:0 0 40px;width:40px;height:40px}
+  #dc2-fiche .dc2-lie{min-height:40px}
+  .dc2-grille{grid-template-columns:1fr;gap:10px}
+  .dc2-plq{padding:16px;border-radius:20px}
+  .dc2-plq-h{flex-wrap:wrap}
+  .dc2-plq-h>div{flex:1 1 calc(100% - 52px)}
+  .dc2-x-pil{order:3;margin-left:50px}
+  #dico .dc2-dk{min-height:40px}
+  #dico .dc2-mc-c{height:320px}
+  .dc2-ops{grid-template-columns:1fr}
+  .dc2-qz-fin{flex-direction:column;text-align:center}
+  .dc2-qz-fin .dc2-qz-fa{justify-content:center}
+  .dc2-qz-fa .dc2-btn{flex:1 1 auto}
+  .dc2-coin-h{padding:14px 16px;align-items:flex-start}
+  #dico .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:40px}
+  #dico .dc2-corr-t{min-height:40px;min-width:40px;display:flex;align-items:center}
+  /* la fiche en bas d'écran */
+  .dc2-p{top:auto;left:0;right:0;bottom:0;width:100%;max-height:88vh;max-height:88dvh;border-radius:24px 24px 0 0;animation-name:dc2-monte}
+  @keyframes dc2-monte{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  #dc2-fiche .dc2-p-b h2{font-size:27px}
+  .dc2-p-b{padding:6px 18px 18px}
+  .dc2-p-f .dc2-btn span{display:none}
+  #dc2-fiche .dc2-p-f .dc2-btn{width:44px;padding:0;min-height:44px}
+  #dc2-fiche .dc2-fav.lg{flex:1;justify-content:center;min-height:44px}
+}
+@media (pointer:coarse){
+  #dico .dc2-btn.sm,#dico .dc2-cat,#dico .dc2-dk,#dc2-fiche .dc2-lie{min-height:40px}
+  #dico .dc2-l{min-height:40px}
+}
+
+/* ══════ Mouvement réduit : rien ne bouge ══════ */
+@media (prefers-reduced-motion:reduce){
+  #dico *,#dico *::before,#dico *::after,#dc2-fiche *,#dc2-fiche *::before,#dc2-fiche *::after{animation:none!important;transition:none!important}
+}
+html.v2-calme #dico *,html.v2-calme #dico *::before,html.v2-calme #dico *::after,html.v2-calme #dc2-fiche *,html.v2-calme #dc2-fiche *::before,html.v2-calme #dc2-fiche *::after{animation:none!important;transition:none!important}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -23236,6 +23635,11 @@ html.v2-calme #md .md-toast,html.v2-calme #md .md-guide,html.v2-calme #md .md-ch
     <span class="nav-item-icon">▦</span> Cycles
   </div>
   <div class="nav-sep"></div>
+  <div class="nav-group">▾ Apprendre</div>
+  <div class="nav-item" data-view="dico" onclick="switchView('dico')">
+    <span class="nav-item-icon">◇</span> Dictionnaire
+  </div>
+  <div class="nav-sep"></div>
   <div class="nav-item" data-view="commu" onclick="switchView('commu')">
     <span class="nav-item-icon">✦</span> Communauté
   </div>
@@ -23413,6 +23817,12 @@ html.v2-calme #md .md-toast,html.v2-calme #md .md-guide,html.v2-calme #md .md-ch
 
 <!-- ═══ VIEW · OBJECTIFS ═══ -->
 <!-- Un seul hôte, dessiné par outils/objectifs/objectifs.js (objRendre, via renderGoals). -->
+<!-- ═══ VIEW · DICTIONNAIRE ═══ -->
+<!-- Un seul hôte, dessiné par outils/apprendre/dico.js (dicoRendre) : le lexique du trader, les cartes mémoire et le quiz. -->
+<div class="view" id="view-dico">
+  <div class="container"><div class="dc2" id="dico" data-casse="non"></div></div>
+</div>
+
 <div class="view" id="view-goals">
   <div class="container"><div class="obj" id="obj" data-casse="non"></div></div>
 </div>
@@ -33789,6 +34199,7 @@ function switchView(view){
   else if(view==='risk')renderRisk();
   else if(view==='riskday')renderRiskDay();
   else if(view==='goals')renderGoals();
+  else if(view==='dico'){window.dicoEntree=1;if(typeof dicoRendre==='function')dicoRendre()}
   else if(view==='stats'){window.stEntree=1;renderStats()}
   else if(view==='calendar'){window.kalEntree=1;renderCalendar()}
   else if(view==='compta-global'){window.cpEntree=1;renderGlobal()}
@@ -46619,7 +47030,8 @@ function jumpWeek(iso){
     plus:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
     profil:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
     admin:'<path d="M12 3l2.4 1.4 2.8-.2 1.3 2.5 2.4 1.4-.2 2.8 1.4 2.4-1.4 2.4.2 2.8-2.4 1.4-1.3 2.5-2.8-.2L12 21l-2.4-1.4-2.8.2-1.3-2.5-2.4-1.4.2-2.8L2 12l1.4-2.4-.2-2.8 2.4-1.4 1.3-2.5 2.8.2z"/><circle cx="12" cy="12" r="3"/>',
-    loupe:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
+    loupe:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    livre:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'
   };
   const ico=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[k]||ICO.accueil)+'</svg>'};
   const pal=D('div','jdk');
@@ -46646,7 +47058,7 @@ function jumpWeek(iso){
     [['Tableau de bord','accueil','home'],['Challenges','cible','_c'],['Comptes financés','carte','_f'],['Live','live','_l'],
      ['Discipline','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
      ['Statistiques','stats','stats'],['Empire','couronne','empire'],['Cycles','firme','sim'],['Comparateur','comparer','comparateur'],
-     ['Communauté','commu','commu'],['Mode Trading','ecran','_mt'],
+     ['Communauté','commu','commu'],['Dictionnaire du trader','livre','dico'],['Mode Trading','ecran','_mt'],
      ['Comptabilité globale','compta','compta-global'],['Comptabilité mensuelle','mois','compta-mensuel'],
      ['Coffre-fort des payouts','coffre','payout']].forEach(function(v){
       if(!document.getElementById('view-'+v[2])&&v[2].charAt(0)!=='_')return;
@@ -46661,6 +47073,11 @@ function jumpWeek(iso){
     add('Aller à','profil','Mon profil','Données personnelles et sécurité',function(){openSettings()});
     try{if(typeof adminAutorise==='function'&&adminAutorise())add('Aller à','admin','Admin','Pilotage, membres, comparateur',function(){switchView('admin')})}catch(_){}
     add('Équation du risque','soleil','Équation du risque','Tes 12 paramètres avant la séance',function(){ouvrirRituel()});
+    // Les termes du dictionnaire : seulement quand on cherche (q), pour ne pas noyer la liste d'ouverture.
+    if(typeof DICO_TERMES!=='undefined')DICO_TERMES.forEach(function(t){
+      add('Lexique','livre',t.t,(t.en?t.en+' · ':'')+'Dictionnaire',function(){switchView('dico');setTimeout(function(){if(typeof dicoOuvrir==='function')dicoOuvrir(t.i)},120)});
+      out[out.length-1].q=1;
+    });
 
     var data={};
     try{data=ensureRiskShape(ensureAccountingShape(getUserData()||{}))}catch(_){data={accounts:{}}}
@@ -46718,7 +47135,7 @@ function jumpWeek(iso){
     const q=qEl.value.trim();
     const vus=items.map(function(it){
       return {it:it,s:q?Math.max(score(q,it.lab),score(q,it.det)-40,score(q,it.grp)-80):0};
-    }).filter(function(x){return !q||x.s>=0})
+    }).filter(function(x){return q?x.s>=0:!x.it.q})
       .sort(function(x,y){return y.s-x.s}).slice(0,q?40:60);
     if(!vus.length){lEl.innerHTML='<div class="jdk-empty">'+ico('loupe')+'<b>Rien pour « '+E(q)+' »</b><span>Essaie un compte, une page, un mois…</span></div>';items._v=[];return}
     var html='',grp='';
@@ -71380,6 +71797,956 @@ function cpdJaugeHTML(nom,ph,cible,total){
     +(portee?'<div class="cpd-jg-portee">'+cptIco('cible')+'<span>À portée d’une seule bonne séance : ta meilleure a fait <b>'+cptS(best)+'</b>.</span></div>':'')
     +'</section>';
 }
+/* ══════════════════════════════════════════════════════════════════
+   LE LEXIQUE DU TRADER — les données du Dictionnaire (outils/apprendre/)
+   Une entrée : i (identifiant, jamais affiché), t (le terme), en (le nom
+   anglais s'il diffère), c (la catégorie, DICO_CATS), d (la définition,
+   1 à 3 phrases), x (un exemple chiffré), l (les termes liés, par i),
+   m (l'endroit de Minotor où la notion sert, DICO_MINOTOR), a (d'autres
+   mots pour la recherche). Des définitions, jamais un conseil financier ;
+   aucune règle d'une firme présentée comme générale.
+   Chiffres des contrats (CME) : NQ 20 $ le point, 5 $ le tick de 0,25 ;
+   MNQ 2 $ / 0,50 $ ; ES 50 $ / 12,50 $ ; MES 5 $ / 1,25 $ ; YM 5 $ le point ;
+   RTY 5 $ le tick de 0,10 ; CL 10 $ le tick de 0,01 ; GC 10 $ le tick de 0,10.
+   ══════════════════════════════════════════════════════════════════ */
+var DICO_CATS=[
+  {k:'prop',n:'Prop firms & comptes',c:'#74B2F8',ic:'immeuble'},
+  {k:'risque',n:'Risque & gestion',c:'#FD6CD4',ic:'bouclier'},
+  {k:'ordres',n:'Ordres & exécution',c:'#DCDFE5',ic:'eclair'},
+  {k:'futures',n:'Futures & marchés',c:'#4F76E2',ic:'globe'},
+  {k:'analyse',n:'Analyse technique',c:'#A852F1',ic:'bougies'},
+  {k:'macro',n:'Macro & annonces',c:'#F87103',ic:'annonce'},
+  {k:'stats',n:'Statistiques',c:'#C2B5FD',ic:'stats'},
+  {k:'psycho',n:'Psychologie',c:'#FDBDD7',ic:'tete'},
+  {k:'outils',n:'Plateformes & outils',c:'#8990A3',ic:'ecran'}
+];
+/* Les endroits de Minotor où une notion sert : [libellé, ce qui s'ouvre]. */
+var DICO_MINOTOR={
+  eq:['L’Équation du risque',function(){if(typeof ouvrirRituel==='function')ouvrirRituel()}],
+  disc:['La Discipline',function(){switchView('risk')}],
+  chal:['Tes challenges',function(){openPhase('challenge')}],
+  fin:['Tes comptes financés',function(){openPhase('funded')}],
+  live:['Tes comptes live',function(){openPhase('live')}],
+  cmp:['Le comparateur de prop firms',function(){switchView('comparateur')}],
+  stats:['Tes statistiques',function(){switchView('stats')}],
+  cal:['Le calendrier',function(){switchView('calendar')}],
+  mt:['Le Mode Trading',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
+  compta:['La comptabilité',function(){switchView('compta-global')}],
+  coffre:['Le coffre-fort',function(){switchView('payout')}],
+  obj:['Tes objectifs',function(){switchView('goals')}],
+  cycles:['Les cycles d’achat',function(){switchView('sim')}]
+};
+var DICO_TERMES=[
+/* ── Prop firms & comptes ── */
+{i:'prop-firm',t:'Prop firm',en:'Proprietary trading firm',c:'prop',d:'Société qui vend des évaluations et confie un compte de trading à ceux qui les réussissent, en partageant les gains. Dans les futures, la plupart des comptes financés sont simulés : les payouts, eux, sont bien réels.',l:['challenge','compte-finance','payout','profit-split'],m:'cmp',a:'firme société'},
+{i:'challenge',t:'Challenge',en:'Evaluation',c:'prop',d:'Phase d’évaluation payante : atteindre un objectif de profit sans franchir les limites de perte (drawdown, perte max du jour) et en respectant les règles de la firme. Réussi, il ouvre l’accès à un compte financé.',x:'Compte 50K, objectif 3 000 $, drawdown 2 000 $ : il faut finir à 53 000 $ sans jamais toucher le seuil de liquidation.',l:['objectif-profit','drawdown-max','compte-finance','reset'],m:'chal',a:'évaluation eval examen'},
+{i:'objectif-profit',t:'Objectif de profit',en:'Profit target',c:'prop',d:'Le gain à atteindre pour valider un challenge, fixé par la firme selon la taille du compte (souvent autour de 6 % du solde de départ).',x:'Compte 50K à 6 % : 3 000 $ à gagner.',l:['challenge','regle-constance','jours-min'],m:'chal',a:'target cible'},
+{i:'compte-finance',t:'Compte financé',en:'Funded account',c:'prop',d:'Compte obtenu après un challenge réussi (ou acheté directement) sur lequel les gains peuvent être retirés en payouts. Chez la plupart des prop firms de futures, il reste simulé : la firme te verse ta part de ce que tu y gagnes.',l:['payout','buffer','profit-split','compte-live','activation'],m:'fin',a:'funded PA performance account'},
+{i:'compte-live',t:'Compte live',en:'Live account',c:'prop',d:'Compte dont les ordres partent réellement sur le marché, avec l’argent de la firme (ou le tien chez un courtier). Certaines firmes y font passer leurs meilleurs comptes financés.',l:['compte-finance','slippage','file-attente'],m:'live',a:'réel live'},
+{i:'payout',t:'Payout',en:'Withdrawal',c:'prop',d:'Retrait des gains d’un compte financé. Chaque firme fixe ses conditions : nombre de séances, montant minimum et maximum, buffer à garder, fréquence.',x:'Payout demandé 1 000 $ avec un partage 90/10 : 900 $ reçus.',l:['profit-split','buffer','compte-finance','kyc'],m:'coffre',a:'retrait virement'},
+{i:'profit-split',t:'Profit split',en:'',c:'prop',d:'Partage des gains entre le trader et la firme : 90/10 veut dire 90 % pour toi. Certaines firmes laissent 100 % des premiers gains puis passent à un autre partage.',x:'2 000 $ retirés à 80/20 : 1 600 $ pour toi, 400 $ pour la firme.',l:['payout','compte-finance'],m:'compta',a:'partage des gains split'},
+{i:'buffer',t:'Buffer',en:'',c:'prop',d:'Gain à laisser sur le compte financé avant de pouvoir retirer, pour garder une marge au-dessus du seuil de liquidation. Son montant, et même son existence, dépendent de la firme.',x:'Buffer de 2 000 $ et 2 600 $ de gains : 600 $ retirables, si la firme n’ajoute pas d’autre condition.',l:['payout','seuil-liquidation','compte-finance'],m:'fin',a:'coussin marge avant retrait'},
+{i:'regle-constance',t:'Règle de constance',en:'Consistency rule',c:'prop',d:'Règle qui empêche une seule journée de peser trop lourd : ta meilleure journée ne doit pas dépasser un certain pourcentage de ton profit total, fixé par la firme.',x:'Total 3 000 $, meilleure journée 1 500 $ (50 %). Avec une règle à 40 %, il faut atteindre 3 750 $ pour que ces 1 500 $ n’en fassent plus que 40 %.',l:['objectif-profit','payout','journee-verte'],m:'cmp',a:'consistency cohérence'},
+{i:'activation',t:'Frais d’activation',en:'Activation fee',c:'prop',d:'Somme payée une fois, chez certaines firmes, pour ouvrir le compte financé après un challenge réussi. D’autres formules n’en demandent pas.',l:['compte-finance','reset','abonnement'],m:'compta',a:'activation fee'},
+{i:'reset',t:'Reset',en:'',c:'prop',d:'Remise à zéro payante d’un challenge : le solde revient à son départ et les compteurs repartent, sans racheter un compte neuf.',l:['challenge','compte-crame','couts-irrecuperables'],m:'cycles',a:'réinitialisation'},
+{i:'drawdown-max',t:'Drawdown maximum',en:'Max drawdown, max loss limit',c:'prop',d:'Perte totale autorisée sur un compte de prop firm : la franchir liquide le compte. Elle peut être fixe (statique), suivre ton plus haut solde de clôture (EOD) ou ton plus haut en temps réel (trailing intraday).',l:['eod-drawdown','trailing-drawdown','drawdown-statique','seuil-liquidation'],m:'chal',a:'MLL DD perte max'},
+{i:'eod-drawdown',t:'Drawdown EOD',en:'End-of-day trailing drawdown',c:'prop',d:'Drawdown suiveur recalculé à la clôture : le seuil monte d’après ton plus haut solde de fin de journée et ne bouge pas pendant la séance. Il cesse souvent de monter une fois arrivé au solde de départ (le détail dépend de la firme).',x:'Compte 50K, drawdown 2 000 $ : seuil à 48 000 $. Tu clôtures à 51 000 $ : seuil à 49 000 $ dès la séance suivante.',l:['trailing-drawdown','drawdown-statique','drawdown-max','solde'],m:'chal',a:'EOD fin de journée'},
+{i:'trailing-drawdown',t:'Drawdown trailing intraday',en:'Intraday trailing drawdown',c:'prop',d:'Drawdown qui suit en temps réel ton plus haut solde, gains latents compris : un trade qui monte puis revient fait monter le seuil pour de bon.',x:'Compte 50K, drawdown 2 500 $ : un trade ouvert monte à +800 $ puis ressort à 0 $. Le seuil est passé de 47 500 $ à 48 300 $.',l:['eod-drawdown','mfe','pnl-latent','equity'],m:'chal',a:'trailing suiveur'},
+{i:'drawdown-statique',t:'Drawdown statique',en:'Static drawdown',c:'prop',d:'Seuil de liquidation fixe, qui ne suit jamais les gains : ta marge grandit à mesure que le compte gagne.',x:'Compte 50K, drawdown statique 2 000 $ : le seuil reste à 48 000 $, même avec 53 000 $ de solde.',l:['eod-drawdown','trailing-drawdown','drawdown-max'],m:'chal',a:'static fixe'},
+{i:'dll',t:'Perte max du jour',en:'Daily loss limit (DLL)',c:'prop',d:'Perte maximale autorisée sur une seule journée. Selon la firme, la franchir met fin à la journée (positions fermées, compte bloqué jusqu’à la séance suivante) ou liquide le compte.',x:'DLL de 1 000 $ : à −1 000 $ sur la journée, plus aucun trade possible jusqu’au lendemain chez une firme qui la traite en simple arrêt.',l:['drawdown-max','stop-journee','seuil-liquidation'],m:'disc',a:'DLL daily loss perte journalière'},
+{i:'seuil-liquidation',t:'Seuil de liquidation',en:'Liquidation threshold',c:'prop',d:'Le niveau de solde à ne jamais toucher : l’atteindre ferme les positions et fait échouer le compte (on dit qu’il est cramé).',l:['drawdown-max','compte-crame','buffer'],m:'chal',a:'liquidation'},
+{i:'compte-crame',t:'Compte cramé',en:'Blown account',c:'prop',d:'Compte perdu pour avoir franchi une règle éliminatoire : drawdown, perte max du jour quand elle liquide, pratique interdite. Il faut racheter ou faire un reset pour recommencer.',l:['seuil-liquidation','reset','revenge-trading'],m:'chal',a:'blown liquidé perdu'},
+{i:'jours-min',t:'Jours de trading minimum',en:'Minimum trading days',c:'prop',d:'Nombre minimum de séances tradées exigé par certaines firmes avant de valider un challenge ou de demander un payout.',l:['challenge','payout','objectif-profit'],m:'cmp',a:'minimum days'},
+{i:'scaling',t:'Plan de scaling',en:'Scaling plan',c:'prop',d:'Règle qui limite le nombre de contrats autorisés tant que le compte n’a pas assez gagné, puis l’augmente par paliers.',x:'Par exemple : 3 contrats jusqu’à 1 500 $ de gain, 5 au-delà.',l:['contrats-max','clip-size','sizing'],m:'cmp',a:'paliers'},
+{i:'contrats-max',t:'Contrats maximum',en:'Max position size',c:'prop',d:'La taille maximale de position autorisée sur le compte, souvent exprimée en contrats mini ; beaucoup de firmes comptent 10 micros pour 1 mini.',x:'Limite de 5 minis : jusqu’à 5 NQ, ou 50 MNQ si la firme applique l’équivalence de 10 pour 1.',l:['micro','scaling','clip-size'],m:'cmp',a:'max contracts limite de taille'},
+{i:'regle-news',t:'Règle des annonces',en:'News rule',c:'prop',d:'Chez certaines firmes, interdiction d’ouvrir ou de garder une position quelques minutes avant et après une annonce à fort impact (CPI, NFP, FOMC…). D’autres l’autorisent : c’est à vérifier formule par formule.',l:['cpi','nfp','fomc','calendrier-eco'],m:'mt',a:'news annonce'},
+{i:'flat',t:'Être à plat',en:'Flat',c:'prop',d:'N’avoir aucune position ouverte. Les prop firms de futures imposent en général d’être à plat avant une heure donnée chaque soir ; sinon les positions sont fermées d’office.',l:['overnight','flatten','position'],m:'mt',a:'flat clôture'},
+{i:'inactivite',t:'Règle d’inactivité',en:'Inactivity rule',c:'prop',d:'Un compte qui ne trade pas pendant un certain nombre de jours peut être suspendu ou fermé par la firme.',l:['compte-finance','jours-min'],m:'cmp',a:'inactivity'},
+{i:'copy-trading',t:'Copy trading',en:'Trade copier',c:'prop',d:'Recopier automatiquement les ordres d’un compte sur d’autres. Souvent permis entre tes propres comptes et interdit entre comptes de personnes différentes : à vérifier dans les règles de chaque firme.',l:['comptes-lies','hedging'],m:'chal',a:'copieur copier'},
+{i:'hedging',t:'Couverture',en:'Hedging',c:'prop',d:'Tenir en même temps des positions opposées : long sur un compte et short sur un autre, ou NQ contre MNQ. La plupart des prop firms l’interdisent.',l:['copy-trading','correlation','comptes-lies'],m:'cmp',a:'hedge positions opposées'},
+{i:'compte-direct',t:'Compte direct',en:'Instant funding',c:'prop',d:'Formule où l’on achète directement un compte financé, sans phase d’évaluation. En général plus chère, avec des règles plus strictes.',l:['compte-finance','challenge'],m:'cmp',a:'direct funded instantané'},
+{i:'abonnement',t:'Abonnement mensuel',en:'Monthly subscription',c:'prop',d:'Certaines évaluations se paient chaque mois tant qu’elles ne sont pas réussies ; d’autres en une seule fois. Le coût réel d’un challenge dépend donc aussi du temps qu’il prend.',l:['challenge','reset','roi'],m:'cycles',a:'mensuel paiement unique'},
+{i:'solde',t:'Solde',en:'Balance',c:'prop',d:'L’argent du compte, positions fermées : solde de départ + P&L réalisé − frais.',l:['equity','pnl-realise','frais'],m:'chal',a:'balance'},
+{i:'equity',t:'Equity',en:'',c:'prop',d:'La valeur du compte à l’instant, positions ouvertes comprises : solde + P&L latent.',x:'Solde 50 400 $ et une position à −300 $ : equity de 50 100 $.',l:['solde','pnl-latent','trailing-drawdown'],m:'chal',a:'valeur liquidative capital'},
+{i:'kyc',t:'KYC',en:'Know your customer',c:'prop',d:'Vérification d’identité demandée avant un premier payout ou l’ouverture d’un compte financé : pièce d’identité, justificatif, contrat.',l:['payout','compte-finance'],m:'fin',a:'identité vérification'},
+{i:'comptes-lies',t:'Comptes liés',en:'Linked accounts',c:'prop',d:'Plusieurs comptes tradés ensemble, les mêmes ordres passant sur chacun par un copieur. Le risque se multiplie : une erreur se paie sur tous les comptes à la fois.',l:['copy-trading','correlation','exposition'],m:'chal',a:'linkés groupe'},
+{i:'code-promo',t:'Code promo',en:'Discount code',c:'prop',d:'Réduction officielle proposée par une firme sur ses évaluations, souvent pour quelques jours. Le prix d’un même challenge peut beaucoup varier d’une semaine à l’autre.',l:['challenge','abonnement'],m:'cmp',a:'promotion réduction remise'},
+
+/* ── Risque & gestion ── */
+{i:'r-multiple',t:'R',en:'R multiple',c:'risque',d:'Le montant risqué sur un trade, de l’entrée au stop. On mesure les résultats en multiples de R : +2R, c’est avoir gagné deux fois ce qu’on risquait.',x:'Stop à 10 points sur 1 MNQ : 1R = 20 $. Sortie à +30 points : +60 $, soit +3R.',l:['risk-reward','stop-loss','esperance'],m:'stats',a:'risque unitaire'},
+{i:'risk-reward',t:'Ratio risque / rendement',en:'Risk/reward (R:R)',c:'risque',d:'Le rapport entre ce qu’un trade peut rapporter jusqu’à son objectif et ce qu’il risque jusqu’à son stop.',x:'Stop à 8 points, objectif à 24 points : 1 pour 3 (1:3).',l:['r-multiple','win-rate','esperance','asymetrie'],m:'stats',a:'RR R:R rapport'},
+{i:'stop-loss',t:'Stop loss',en:'',c:'risque',d:'Ordre qui ferme la position si le prix va contre toi jusqu’à un niveau choisi : il borne la perte du trade.',x:'Long NQ à 20 000, stop à 19 990 : perte de 10 points × 20 $ = 200 $, hors glissement.',l:['ordre-stop','slippage','r-multiple','stop-mental'],m:'eq',a:'SL stop perte'},
+{i:'take-profit',t:'Take profit',en:'',c:'risque',d:'Ordre limite qui ferme la position en gain à un niveau choisi d’avance.',l:['ordre-limite','bracket','risk-reward'],m:'eq',a:'TP objectif'},
+{i:'sizing',t:'Taille de position',en:'Position sizing',c:'risque',d:'Choisir le nombre de contrats d’après ce que tu acceptes de perdre et la distance de ton stop.',x:'Tu risques 200 $ avec un stop de 20 points : 200 ÷ (20 × 2 $) = 5 MNQ.',l:['clip-size','r-multiple','stop-loss','contrats-max'],m:'eq',a:'sizing taille'},
+{i:'clip-size',t:'Clip size',en:'',c:'risque',d:'Ta taille habituelle de position, en nombre de contrats. La garder stable évite qu’une seule erreur coûte plusieurs journées.',l:['sizing','contrats-max','scaling'],m:'disc',a:'taille habituelle'},
+{i:'break-even',t:'Break-even',en:'',c:'risque',d:'Le prix où un trade ne gagne ni ne perd. Passer son stop à break-even, c’est le remonter au prix d’entrée une fois le trade en gain (les frais restent dus).',l:['stop-suiveur','frais','stop-loss'],m:'stats',a:'BE point mort seuil de rentabilité'},
+{i:'stop-suiveur',t:'Stop suiveur',en:'Trailing stop',c:'risque',d:'Stop qui suit le prix à distance fixe quand le trade avance, et ne recule jamais.',x:'Stop suiveur à 15 points : le prix monte de 40 points, le stop monte de 40 points aussi.',l:['stop-loss','break-even','runner'],m:'eq',a:'trailing stop'},
+{i:'mae',t:'MAE',en:'Maximum adverse excursion',c:'risque',d:'La pire perte latente atteinte pendant un trade avant sa sortie. Elle dit si tes stops sont trop larges ou trop serrés.',x:'Long à 20 000, le prix descend à 19 988 puis tu sors en gain : MAE de 12 points.',l:['mfe','stop-loss','pnl-latent'],m:'stats',a:'excursion adverse'},
+{i:'mfe',t:'MFE',en:'Maximum favorable excursion',c:'risque',d:'Le meilleur gain latent atteint pendant un trade. Comparé au gain encaissé, il dit combien tu laisses sur la table.',l:['mae','take-profit','runner'],m:'stats',a:'excursion favorable'},
+{i:'risque-ruine',t:'Risque de ruine',en:'Risk of ruin',c:'risque',d:'La probabilité de perdre tout le capital, ou tout le drawdown, avec une stratégie donnée. Il grimpe très vite quand chaque trade risque une grosse part du drawdown.',l:['sizing','drawdown-max','kelly'],m:'eq',a:'ruine'},
+{i:'scale-in',t:'Renforcer une position',en:'Scale in',c:'risque',d:'Ajouter des contrats à une position déjà ouverte. Pyramider, c’est renforcer une position gagnante ; moyenner à la baisse, une perdante.',l:['moyenne-baisse','scale-out','sizing'],a:'pyramider pyramidage'},
+{i:'scale-out',t:'Sortie partielle',en:'Scale out',c:'risque',d:'Fermer une partie des contrats en route (par exemple à +1R) et laisser courir le reste.',l:['runner','take-profit','r-multiple'],a:'partiel partial'},
+{i:'runner',t:'Runner',en:'',c:'risque',d:'La part de la position qu’on laisse courir après une sortie partielle, souvent avec un stop remonté.',l:['scale-out','stop-suiveur','mfe']},
+{i:'moyenne-baisse',t:'Moyenner à la baisse',en:'Averaging down',c:'risque',d:'Racheter quand une position perd pour améliorer son prix moyen. Sans plan ni stop, c’est l’une des façons les plus courantes de cramer un compte.',l:['scale-in','revenge-trading','compte-crame'],m:'disc',a:'moyenne'},
+{i:'levier',t:'Effet de levier',en:'Leverage',c:'risque',d:'Un contrat future contrôle une valeur bien plus grande que l’argent engagé : gains et pertes se calculent sur cette valeur entière.',x:'NQ à 20 000 points : 20 000 × 20 $ = 400 000 $ de valeur pour un seul contrat.',l:['notionnel','marge','sizing'],a:'leverage'},
+{i:'correlation',t:'Corrélation',en:'Correlation',c:'risque',d:'La tendance de deux marchés à bouger ensemble. NQ et ES sont très corrélés : être long sur les deux, c’est presque doubler le même pari.',l:['hedging','comptes-lies','exposition'],a:'corrélés'},
+{i:'exposition',t:'Exposition',en:'Exposure',c:'risque',d:'Ce que tu as en jeu à l’instant : nombre de contrats, sens, et perte possible jusqu’aux stops.',l:['sizing','correlation','position']},
+{i:'stop-mental',t:'Stop mental',en:'Mental stop',c:'risque',d:'Un niveau de sortie gardé en tête plutôt que posé en ordre. Il ne protège ni d’une coupure de connexion ni d’une hésitation.',l:['stop-loss','discipline'],m:'disc'},
+{i:'stop-journee',t:'Stop de journée',en:'Daily stop',c:'risque',d:'La perte, ou le nombre de trades perdants, à partir de laquelle tu arrêtes la séance. Tu la fixes toi-même, en dessous de la perte max du jour de la firme.',l:['dll','tilt','revenge-trading'],m:'disc',a:'arrêt de séance'},
+{i:'asymetrie',t:'Asymétrie',en:'Asymmetric trade',c:'risque',d:'Un trade où le gain possible est nettement plus grand que la perte possible. C’est ce qui permet d’être gagnant avec moins d’un trade sur deux.',l:['risk-reward','win-rate','ratio-gain-perte'],m:'stats'},
+
+/* ── Ordres & exécution ── */
+{i:'ordre-marche',t:'Ordre au marché',en:'Market order',c:'ordres',d:'Ordre exécuté tout de suite au meilleur prix disponible. Rapide, mais le prix obtenu peut glisser quand le marché va vite.',l:['slippage','ordre-limite','bid-ask'],a:'market'},
+{i:'ordre-limite',t:'Ordre limite',en:'Limit order',c:'ordres',d:'Ordre d’achat sous le prix actuel (ou de vente au-dessus) qui ne s’exécute qu’à ton prix ou mieux. Le prix est garanti, l’exécution non.',l:['ordre-marche','file-attente','take-profit'],a:'limit'},
+{i:'ordre-stop',t:'Ordre stop',en:'Stop market order',c:'ordres',d:'Ordre qui devient un ordre au marché quand le prix touche ton niveau. Il sert à sortir d’une perte ou à entrer sur une cassure.',l:['stop-loss','stop-limite','slippage'],a:'stop market'},
+{i:'stop-limite',t:'Ordre stop limite',en:'Stop-limit order',c:'ordres',d:'Ordre qui devient un ordre limite quand le prix touche ton niveau : pas de glissement au-delà de ta limite, mais il peut ne jamais s’exécuter si le marché saute.',l:['ordre-stop','ordre-limite'],a:'stop limit'},
+{i:'oco',t:'OCO',en:'One cancels the other',c:'ordres',d:'Deux ordres liés : quand l’un s’exécute, l’autre s’annule. Typiquement le stop et l’objectif autour d’une position.',l:['bracket','stop-loss','take-profit']},
+{i:'bracket',t:'Ordre bracket',en:'Bracket order',c:'ordres',d:'Une entrée accompagnée d’un stop et d’un objectif posés d’emblée, en OCO : dès que la position est ouverte, elle est protégée.',l:['oco','stop-loss','take-profit','atm'],a:'bracket'},
+{i:'mit',t:'Market if touched',en:'MIT',c:'ordres',d:'Ordre qui devient un ordre au marché quand le prix touche un niveau plus favorable que le cours actuel : l’inverse d’un ordre stop.',l:['ordre-stop','ordre-limite'],a:'MIT'},
+{i:'fill',t:'Exécution',en:'Fill',c:'ordres',d:'Le moment où ton ordre trouve une contrepartie. Une exécution partielle ne remplit qu’une partie des contrats demandés.',l:['file-attente','slippage','ordre-limite'],a:'fill rempli partiel'},
+{i:'slippage',t:'Glissement',en:'Slippage',c:'ordres',d:'L’écart entre le prix voulu et le prix obtenu, surtout sur les ordres au marché et les stops quand le marché va vite (annonces, ouverture).',x:'Stop à 19 990 exécuté à 19 987,50 : 2,5 points de glissement, soit 50 $ sur 1 NQ.',l:['ordre-stop','liquidite','ordre-marche'],m:'stats',a:'slippage glissement'},
+{i:'bid-ask',t:'Bid et ask',en:'Bid / ask (offer)',c:'ordres',d:'Le bid est le meilleur prix proposé par les acheteurs, l’ask (ou offer) le meilleur prix demandé par les vendeurs. Acheter au marché, c’est payer l’ask ; vendre au marché, c’est toucher le bid.',l:['spread','carnet','ordre-marche'],a:'offre demande acheteur vendeur'},
+{i:'spread',t:'Spread',en:'',c:'ordres',d:'L’écart entre le bid et l’ask. Sur NQ et ES, il fait en général un seul tick quand le marché est calme, et s’élargit quand la liquidité se retire.',l:['bid-ask','tick','liquidite'],a:'écart'},
+{i:'file-attente',t:'File d’attente',en:'Queue position',c:'ordres',d:'Sur les futures sur indices du CME, les ordres limites posés au même prix sont servis dans l’ordre d’arrivée. Être loin dans la file, c’est risquer de voir le prix toucher ton niveau sans être exécuté.',l:['ordre-limite','carnet','fill'],a:'queue FIFO'},
+{i:'maker-taker',t:'Liquidité passive et active',en:'Maker / taker',c:'ordres',d:'Un ordre limite qui attend dans le carnet apporte de la liquidité (passif) ; un ordre au marché la consomme (actif).',l:['ordre-limite','ordre-marche','liquidite'],a:'maker taker'},
+{i:'ioc-fok',t:'IOC et FOK',en:'Immediate or cancel, fill or kill',c:'ordres',d:'IOC : exécuter tout de suite ce qui peut l’être et annuler le reste. FOK : tout ou rien, immédiatement.',l:['fill','ordre-limite']},
+{i:'day-gtc',t:'Ordre jour et ordre GTC',en:'Day / good till canceled',c:'ordres',d:'Un ordre « jour » s’annule à la fin de la séance ; un ordre GTC reste posé jusqu’à son exécution ou son annulation.',l:['ordre-limite','overnight'],a:'GTC day'},
+{i:'flatten',t:'Tout fermer',en:'Flatten',c:'ordres',d:'Le bouton qui ferme toutes les positions et annule les ordres en attente d’un coup. Précieux avant une annonce ou à l’heure de clôture imposée par la firme.',l:['flat','raccourcis'],m:'mt',a:'flatten fermer tout'},
+{i:'reverse',t:'Retourner sa position',en:'Reverse',c:'ordres',d:'Passer d’un coup d’une position longue à une position courte de même taille, ou l’inverse.',l:['long','short','position']},
+{i:'long',t:'Long',en:'',c:'ordres',d:'Être acheteur : on gagne si le prix monte.',x:'Long 1 MES à 5 000, sortie à 5 010 : +10 points × 5 $ = +50 $.',l:['short','position'],a:'achat acheteur buy'},
+{i:'short',t:'Short',en:'',c:'ordres',d:'Être vendeur : on gagne si le prix baisse. Sur les futures, vendre sans rien posséder est aussi simple qu’acheter.',l:['long','position'],a:'vente à découvert sell'},
+{i:'position',t:'Position',en:'',c:'ordres',d:'Ce que tu détiens sur un contrat : un sens (long ou short), une taille et un prix moyen.',l:['long','short','exposition']},
+{i:'scalping',t:'Scalping',en:'',c:'ordres',d:'Style de trading très court : beaucoup de trades de quelques secondes à quelques minutes, pour quelques ticks ou points chacun. Les frais y pèsent lourd.',l:['day-trading','frais','latence']},
+{i:'day-trading',t:'Day trading',en:'',c:'ordres',d:'Ouvrir et fermer ses positions dans la même journée, sans rien garder la nuit. C’est le cadre de la plupart des prop firms de futures.',l:['scalping','swing-trading','overnight']},
+{i:'swing-trading',t:'Swing trading',en:'',c:'ordres',d:'Garder une position plusieurs jours pour capter un mouvement plus large. Rarement possible en prop firm de futures, où il faut en général être à plat chaque soir.',l:['day-trading','overnight','flat']},
+{i:'latence',t:'Latence',en:'Latency',c:'ordres',d:'Le délai entre ton clic et l’arrivée de l’ordre à la bourse, puis le retour de l’information. Elle compte surtout en scalping et pendant les annonces.',l:['slippage','vps','scalping']},
+{i:'iceberg',t:'Ordre iceberg',en:'Iceberg order',c:'ordres',d:'Gros ordre limite dont seule une petite partie est visible dans le carnet ; la suite se recharge à chaque exécution.',l:['carnet','absorption','order-flow']},
+{i:'frais',t:'Frais et commissions',en:'Commissions & fees',c:'ordres',d:'Ce que coûte chaque contrat tradé (courtier, bourse, plateforme), compté à l’aller-retour. Ils font passer d’un P&L brut à un P&L net.',x:'4 $ l’aller-retour par NQ, 10 trades de 2 contrats : 80 $ de frais.',l:['round-turn','pnl-net','scalping'],m:'stats',a:'commissions coût'},
+{i:'round-turn',t:'Aller-retour',en:'Round turn',c:'ordres',d:'Un achat et une vente du même contrat : l’entrée et la sortie. Les commissions se donnent souvent par aller-retour.',l:['frais','pnl-net'],a:'round turn RT'},
+
+/* ── Futures & marchés ── */
+{i:'future',t:'Contrat à terme',en:'Futures contract',c:'futures',d:'Engagement standardisé d’acheter ou de vendre un actif (un indice, du pétrole, de l’or…) à une date future. En day trading, on n’attend jamais l’échéance : on gagne ou perd l’écart de prix entre l’entrée et la sortie.',l:['echeance','tick','marge','cme'],a:'future futures'},
+{i:'cme',t:'CME Group',en:'',c:'futures',d:'Le groupe de bourses de Chicago et de New York (CME, CBOT, NYMEX, COMEX) où se traitent NQ, ES, YM, RTY, le pétrole et l’or.',l:['globex','future'],a:'Chicago bourse'},
+{i:'globex',t:'Globex',en:'CME Globex',c:'futures',d:'La plateforme électronique du CME, ouverte presque 24 h sur 24 du dimanche soir au vendredi soir, avec une pause d’une heure chaque jour (17 h – 18 h à New York).',l:['eth','pause-quotidienne','cme']},
+{i:'tick',t:'Tick',en:'',c:'futures',d:'Le plus petit écart de prix possible sur un contrat. Sur NQ, MNQ, ES et MES, un tick vaut 0,25 point.',l:['point','valeur-tick','spread']},
+{i:'point',t:'Point',en:'',c:'futures',d:'Une unité entière de l’indice. Sur NQ et ES, un point fait 4 ticks de 0,25.',x:'Le NQ passe de 20 000 à 20 012,50 : +12,5 points, soit 50 ticks.',l:['tick','valeur-tick']},
+{i:'valeur-tick',t:'Valeur du tick',en:'Tick value',c:'futures',d:'Ce que rapporte ou coûte un tick, par contrat.',x:'Tick de 0,25 point : NQ 5 $ · MNQ 0,50 $ · ES 12,50 $ · MES 1,25 $.',l:['nq','mnq','es','mes'],m:'eq',a:'tick value'},
+{i:'nq',t:'NQ',en:'E-mini Nasdaq-100',c:'futures',d:'Le contrat future sur le Nasdaq-100, les 100 plus grandes sociétés non financières du Nasdaq, très pondéré en technologie.',x:'1 point = 20 $, 1 tick (0,25) = 5 $.',l:['mnq','es','vxn','poids-lourds'],m:'mt',a:'nasdaq'},
+{i:'mnq',t:'MNQ',en:'Micro E-mini Nasdaq-100',c:'futures',d:'La version micro du NQ, dix fois plus petite : pratique pour régler finement sa taille.',x:'1 point = 2 $, 1 tick = 0,50 $ ; 10 MNQ = 1 NQ.',l:['nq','micro','valeur-tick'],m:'mt',a:'micro nasdaq'},
+{i:'es',t:'ES',en:'E-mini S&P 500',c:'futures',d:'Le contrat future sur le S&P 500, l’indice des 500 grandes entreprises américaines. C’est le plus échangé des futures sur indice.',x:'1 point = 50 $, 1 tick (0,25) = 12,50 $.',l:['mes','nq','vix'],m:'mt',a:'S&P SP500 spx'},
+{i:'mes',t:'MES',en:'Micro E-mini S&P 500',c:'futures',d:'La version micro de l’ES, dix fois plus petite.',x:'1 point = 5 $, 1 tick = 1,25 $ ; 10 MES = 1 ES.',l:['es','micro','valeur-tick'],m:'mt',a:'micro S&P'},
+{i:'ym',t:'YM',en:'E-mini Dow',c:'futures',d:'Le contrat future sur le Dow Jones et ses 30 valeurs. Son tick vaut un point entier.',x:'1 point = 5 $ ; le micro MYM : 0,50 $ le point.',l:['es','nq','micro'],a:'dow jones MYM'},
+{i:'rty',t:'RTY',en:'E-mini Russell 2000',c:'futures',d:'Le contrat future sur le Russell 2000, l’indice des petites capitalisations américaines.',x:'Tick de 0,10 point = 5 $ (1 point = 50 $) ; le micro M2K : 0,50 $ le tick.',l:['es','micro'],a:'russell M2K'},
+{i:'cl',t:'CL',en:'WTI crude oil',c:'futures',d:'Le contrat sur 1 000 barils de pétrole brut WTI, au NYMEX. Très sensible aux stocks publiés chaque mercredi.',x:'Tick de 0,01 $ = 10 $ ; le micro MCL (100 barils) : 1 $ le tick.',l:['stocks-petrole','micro'],a:'pétrole oil MCL'},
+{i:'gc',t:'GC',en:'Gold futures',c:'futures',d:'Le contrat sur 100 onces d’or, au COMEX.',x:'Tick de 0,10 $ = 10 $ ; le micro MGC (10 onces) : 1 $ le tick.',l:['micro','risk-on'],a:'or gold MGC'},
+{i:'micro',t:'Contrat micro',en:'Micro contract',c:'futures',d:'Version au dixième d’un contrat standard (MNQ, MES, MYM, M2K, MCL, MGC) : même marché, même graphique, risque dix fois plus petit.',l:['emini','mnq','mes','contrats-max'],a:'micros'},
+{i:'emini',t:'E-mini',en:'',c:'futures',d:'Le nom des contrats « mini » du CME sur indices (ES, NQ, YM, RTY), créés pour être plus accessibles que les anciens contrats standards.',l:['micro','es','nq'],a:'mini'},
+{i:'contrat-continu',t:'Contrat continu',en:'Continuous contract',c:'futures',d:'Une série de prix qui enchaîne les échéances successives pour donner un historique sans trou (NQ1!, ES1! sur TradingView). L’écart au changement d’échéance peut être ajusté ou non.',l:['roll','echeance','tradingview'],a:'NQ1! ES1!'},
+{i:'echeance',t:'Échéance',en:'Expiration',c:'futures',d:'La date à laquelle un contrat cesse d’exister. Les futures sur indices américains expirent chaque trimestre, le troisième vendredi de mars, juin, septembre et décembre.',l:['roll','code-mois','triple-witching'],a:'expiration'},
+{i:'roll',t:'Roll',en:'Rollover',c:'futures',d:'Le passage du contrat qui arrive à échéance au suivant. Sur les indices, le volume bascule environ une semaine avant l’échéance : c’est le moment de changer de contrat dans ta plateforme.',l:['echeance','contrat-continu','open-interest'],a:'rollover changement d’échéance'},
+{i:'code-mois',t:'Code du mois',en:'Month code',c:'futures',d:'La lettre qui désigne l’échéance d’un contrat : H mars, M juin, U septembre, Z décembre (et F janvier, G février, J avril, K mai, N juillet, Q août, V octobre, X novembre).',x:'NQZ6 : le NQ de décembre 2026.',l:['echeance','roll']},
+{i:'marge',t:'Marge',en:'Margin',c:'futures',d:'Le dépôt de garantie exigé pour tenir un contrat. La bourse en fixe une pour garder une position d’un jour à l’autre ; les courtiers acceptent souvent une marge « intraday » bien plus basse pendant la séance. En prop firm, tu n’avances pas de marge : ce sont les règles de drawdown qui encadrent le risque.',l:['levier','notionnel','overnight'],a:'margin garantie'},
+{i:'notionnel',t:'Valeur notionnelle',en:'Notional value',c:'futures',d:'La valeur totale contrôlée par un contrat : prix × multiplicateur.',x:'ES à 6 000 points × 50 $ = 300 000 $.',l:['levier','marge']},
+{i:'overnight',t:'Overnight',en:'',c:'futures',d:'Garder une position après la clôture, jusqu’à la séance suivante ; désigne aussi les heures de nuit. La plupart des prop firms de futures interdisent de garder une position la nuit.',l:['flat','eth','day-trading'],a:'nuit'},
+{i:'rth',t:'RTH',en:'Regular trading hours',c:'futures',d:'Les heures de la séance principale américaine, en général 9 h 30 – 16 h à New York, soit 15 h 30 – 22 h à Paris (sauf les quelques semaines où les changements d’heure ne tombent pas le même jour).',l:['eth','session-us','ouverture'],m:'disc',a:'séance principale'},
+{i:'eth',t:'ETH',en:'Extended trading hours',c:'futures',d:'Toutes les heures en dehors de la séance principale : la nuit asiatique, la matinée européenne, la fin de soirée. Le volume y est plus faible.',l:['rth','globex','session-asie'],a:'globex nuit hors séance'},
+{i:'pause-quotidienne',t:'Pause quotidienne',en:'Daily maintenance break',c:'futures',d:'Les futures du CME s’arrêtent une heure par jour, de 17 h à 18 h à New York (23 h – minuit à Paris la plupart de l’année). La nouvelle journée de trading commence à 18 h.',l:['globex','eth'],a:'break pause'},
+{i:'session-asie',t:'Session asiatique',en:'Asian session',c:'futures',d:'Les heures où Tokyo, Hong Kong et Sydney sont ouverts, en gros la nuit de Paris (Minotor la compte de 0 h à 9 h). Le volume est souvent faible sur les indices américains.',l:['session-europe','session-us','eth'],m:'disc',a:'asie tokyo'},
+{i:'session-europe',t:'Session européenne',en:'London session',c:'futures',d:'Les heures des bourses européennes : le volume revient sur les futures américains vers 9 h à Paris, à l’ouverture de Londres, Francfort et Paris (Minotor la compte de 9 h à 15 h 30).',l:['session-asie','session-us'],m:'disc',a:'londres europe'},
+{i:'session-us',t:'Session américaine',en:'New York session',c:'futures',d:'La séance principale, de l’ouverture de Wall Street (9 h 30 à New York, 15 h 30 à Paris) à sa clôture (16 h, soit 22 h à Paris). Les plus gros volumes ; beaucoup d’annonces tombent juste avant, à 8 h 30 à New York.',l:['rth','ouverture','session-europe'],m:'disc',a:'new york US'},
+{i:'ouverture',t:'Ouverture de Wall Street',en:'Cash open',c:'futures',d:'9 h 30 à New York : l’ouverture des actions américaines. Les futures, ouverts depuis la veille au soir, y connaissent souvent leur plus forte agitation de la journée.',l:['opening-range','initial-balance','session-us'],m:'eq',a:'open ouverture cloche'},
+{i:'reglement',t:'Prix de règlement',en:'Settlement price',c:'futures',d:'Le prix officiel de fin de journée calculé par la bourse pour chaque contrat. Les courtiers s’en servent pour calculer le P&L du jour et les appels de marge.',l:['marge','pnl'],a:'settlement'},
+{i:'volume',t:'Volume',en:'',c:'futures',d:'Le nombre de contrats échangés sur une période. Un mouvement avec beaucoup de volume est porté par beaucoup d’acteurs.',l:['volume-profile','open-interest','vwap']},
+{i:'open-interest',t:'Intérêt ouvert',en:'Open interest',c:'futures',d:'Le nombre de contrats encore ouverts à un moment donné. Il fond sur l’ancienne échéance pendant le roll.',l:['volume','roll']},
+{i:'limites-prix',t:'Limites de prix',en:'Price limits, circuit breakers',c:'futures',d:'Des bornes de variation fixées par le CME. Hors séance, les futures sur indices ne peuvent pas aller au-delà de ±7 % ; pendant la séance, des coupe-circuits arrêtent le marché à −7 %, −13 % et −20 %.',l:['volatilite','globex'],a:'limit up limit down coupe-circuit'},
+{i:'base',t:'Base et fair value',en:'Basis, fair value',c:'futures',d:'L’écart entre le future et l’indice au comptant. Il reflète surtout les taux d’intérêt et les dividendes d’ici l’échéance, et se resserre à mesure qu’elle approche.',l:['indice-comptant','echeance'],a:'basis'},
+{i:'indice-comptant',t:'Indice au comptant',en:'Cash index',c:'futures',d:'L’indice lui-même (SPX pour le S&P 500, NDX pour le Nasdaq-100), calculé seulement pendant les heures de bourse, quand le future se traite presque 24 h sur 24.',l:['base','es','nq'],a:'SPX NDX spot cash'},
+{i:'premarket',t:'Pré-ouverture',en:'Pre-market',c:'futures',d:'Les heures avant l’ouverture de Wall Street, où les annonces de 8 h 30 (New York) font souvent bouger les futures.',l:['ouverture','cpi','nfp'],a:'premarket'},
+{i:'poids-lourds',t:'Poids lourds',en:'Megacaps',c:'futures',d:'Les plus grosses capitalisations (Nvidia, Microsoft, Apple, Amazon…). Elles pèsent assez dans le Nasdaq-100 et le S&P 500 pour faire bouger les indices à elles seules, surtout autour de leurs résultats.',l:['nq','resultats','es'],m:'mt',a:'megacaps magnificent seven'},
+{i:'triple-witching',t:'Quatre sorcières',en:'Triple witching',c:'futures',d:'Le troisième vendredi de mars, juin, septembre et décembre, quand expirent ensemble futures et options sur indices et sur actions : gros volumes et mouvements parfois brusques en fin de séance.',l:['echeance','volume'],m:'cal',a:'witching expiration'},
+
+/* ── Analyse technique ── */
+{i:'support',t:'Support',en:'',c:'analyse',d:'Une zone de prix où les acheteurs se sont déjà montrés et où une baisse s’est arrêtée. Plus elle a été testée, plus elle est surveillée.',l:['resistance','range','retest'],m:'eq'},
+{i:'resistance',t:'Résistance',en:'Resistance',c:'analyse',d:'Une zone de prix où les vendeurs ont déjà stoppé une hausse. Une résistance cassée devient souvent un support.',l:['support','breakout','retest'],m:'eq'},
+{i:'tendance',t:'Tendance',en:'Trend',c:'analyse',d:'La direction dominante du prix. Haussière : des plus hauts et des plus bas de plus en plus hauts ; baissière : l’inverse.',l:['hh-hl','structure','ligne-tendance'],m:'eq'},
+{i:'range',t:'Range',en:'',c:'analyse',d:'Un marché qui oscille entre un support et une résistance sans tendance nette. Le mot désigne aussi l’écart entre le plus haut et le plus bas d’une période.',l:['breakout','atr','consolidation'],m:'eq',a:'fourchette'},
+{i:'breakout',t:'Cassure',en:'Breakout',c:'analyse',d:'Une sortie franche du prix au-delà d’un niveau (résistance, haut du range), souvent avec du volume.',l:['fakeout','retest','range'],a:'breakout'},
+{i:'fakeout',t:'Fausse cassure',en:'Fakeout',c:'analyse',d:'Une cassure qui échoue : le prix franchit le niveau puis revient vite à l’intérieur, piégeant ceux qui l’ont suivie.',l:['breakout','sweep','liquidite'],a:'false breakout piège'},
+{i:'retest',t:'Retest',en:'',c:'analyse',d:'Le retour du prix sur un niveau qu’il vient de casser, pour le tester dans l’autre sens : une résistance cassée revisitée comme support.',l:['breakout','support','resistance']},
+{i:'retracement',t:'Retracement',en:'Pullback',c:'analyse',d:'Un retour partiel du prix contre le mouvement principal, avant qu’il ne reprenne (ou non).',x:'Le NQ monte de 100 points puis redescend de 40 : retracement de 40 %.',l:['fibonacci','tendance','structure'],m:'eq',a:'pullback repli'},
+{i:'fibonacci',t:'Retracements de Fibonacci',en:'Fibonacci retracements',c:'analyse',d:'Des niveaux tracés entre un plus bas et un plus haut, à 23,6 %, 38,2 %, 50 %, 61,8 % et 78,6 % du mouvement, utilisés comme zones de retracement possibles.',x:'Montée de 20 000 à 20 200 : le retracement de 61,8 % tombe vers 20 076.',l:['retracement','extension-fibo','confluence'],a:'fibo'},
+{i:'extension-fibo',t:'Extensions de Fibonacci',en:'Fibonacci extensions',c:'analyse',d:'Des niveaux projetés au-delà du mouvement (127,2 %, 161,8 %) pour estimer jusqu’où il pourrait aller.',l:['fibonacci','take-profit']},
+{i:'vwap',t:'VWAP',en:'Volume weighted average price',c:'analyse',d:'Le prix moyen de la séance pondéré par le volume, remis à zéro chaque jour. Au-dessus, les acheteurs du jour sont en moyenne gagnants ; en dessous, perdants.',l:['bandes-vwap','moyenne-mobile','mean-reversion'],a:'prix moyen pondéré'},
+{i:'bandes-vwap',t:'Bandes du VWAP',en:'VWAP bands',c:'analyse',d:'Des écarts-types tracés autour du VWAP (±1, ±2…), qui montrent jusqu’où le prix s’éloigne de sa moyenne du jour.',l:['vwap','ecart-type','mean-reversion']},
+{i:'moyenne-mobile',t:'Moyenne mobile',en:'Moving average',c:'analyse',d:'La moyenne des derniers prix de clôture, recalculée à chaque bougie. La simple (SMA) pèse chaque bougie de la même façon ; l’exponentielle (EMA) donne plus de poids aux plus récentes.',l:['vwap','macd','tendance'],a:'SMA EMA MM'},
+{i:'atr',t:'ATR',en:'Average true range',c:'analyse',d:'La moyenne de l’amplitude réelle des bougies (souvent sur 14 périodes), écarts d’ouverture compris. Elle mesure la volatilité, pas la direction.',x:'ATR journalier du NQ à 300 points : une journée de 150 points est calme pour lui.',l:['volatilite','stop-loss','range'],m:'eq',a:'amplitude moyenne'},
+{i:'volume-profile',t:'Profil de volume',en:'Volume profile',c:'analyse',d:'Un histogramme horizontal du volume échangé à chaque prix sur une période : il montre où le marché a accepté de traiter.',l:['poc','value-area','hvn-lvn'],a:'volume profile VP'},
+{i:'poc',t:'POC',en:'Point of control',c:'analyse',d:'Le prix où il s’est échangé le plus de volume sur la période étudiée. Il agit souvent comme un aimant.',l:['volume-profile','value-area']},
+{i:'value-area',t:'Zone de valeur',en:'Value area (VAH, VAL)',c:'analyse',d:'La plage de prix où se sont échangés environ 70 % du volume de la séance ; VAH en est le haut, VAL le bas.',l:['volume-profile','poc','hvn-lvn'],a:'VAH VAL value area'},
+{i:'hvn-lvn',t:'HVN et LVN',en:'High / low volume node',c:'analyse',d:'Sur un profil de volume, les nœuds à fort volume (HVN) freinent le prix ; les creux à faible volume (LVN) sont traversés vite.',l:['volume-profile','value-area']},
+{i:'liquidite',t:'Liquidité',en:'Liquidity',c:'analyse',d:'La quantité d’ordres prêts à être exécutés : un marché liquide absorbe de gros ordres sans bouger. En price action, on appelle aussi liquidité les stops accumulés au-dessus des sommets et sous les creux.',l:['sweep','carnet','slippage','equal-highs']},
+{i:'sweep',t:'Chasse aux stops',en:'Liquidity sweep, stop run',c:'analyse',d:'Un passage rapide du prix au-delà d’un sommet ou d’un creux évident, qui déclenche les stops posés là, avant un retournement.',l:['liquidite','fakeout','equal-highs'],a:'sweep stop hunt'},
+{i:'equal-highs',t:'Sommets égaux',en:'Equal highs / lows',c:'analyse',d:'Deux sommets, ou deux creux, au même niveau : beaucoup de stops s’y accumulent, ce qui en fait une cible fréquente.',l:['sweep','liquidite','double-top'],a:'EQH EQL'},
+{i:'order-block',t:'Order block',en:'',c:'analyse',d:'Dans l’approche dite « smart money », la dernière bougie de sens contraire avant un fort mouvement : une zone où l’on suppose que de gros ordres ont été placés, et où le prix peut réagir à son retour.',l:['fvg','bos','premium-discount'],a:'OB smart money'},
+{i:'fvg',t:'FVG',en:'Fair value gap',c:'analyse',d:'Le trou laissé par une bougie très forte : la mèche de la bougie d’avant et celle de la bougie d’après ne se recouvrent pas. Le prix revient souvent le combler, en partie.',x:'Bougie 1 : plus haut 20 010 ; bougie 3 : plus bas 20 025. FVG de 20 010 à 20 025.',l:['order-block','gap','bos'],a:'imbalance déséquilibre'},
+{i:'bos',t:'BOS',en:'Break of structure',c:'analyse',d:'La cassure d’un sommet (en tendance haussière) ou d’un creux (en tendance baissière) dans le sens de la tendance : la structure se poursuit.',l:['choch','structure','swing-point'],a:'cassure de structure'},
+{i:'choch',t:'CHoCH',en:'Change of character',c:'analyse',d:'La première cassure contre la tendance, par exemple un creux cassé en tendance haussière : un premier signe possible de retournement.',l:['bos','structure','swing-point'],a:'changement de caractère'},
+{i:'swing-point',t:'Swing high et swing low',en:'',c:'analyse',d:'Un sommet local entouré de bougies plus basses (swing high), ou un creux local entouré de bougies plus hautes (swing low). Ce sont les repères de la structure.',l:['hh-hl','structure','bos'],a:'sommet creux pivot'},
+{i:'hh-hl',t:'HH, HL, LH, LL',en:'Higher high, higher low, lower high, lower low',c:'analyse',d:'Plus haut plus haut et plus bas plus haut en tendance haussière ; plus haut plus bas et plus bas plus bas en baissière. La façon la plus simple de lire une tendance.',l:['tendance','structure','swing-point']},
+{i:'structure',t:'Structure de marché',en:'Market structure',c:'analyse',d:'L’enchaînement des sommets et des creux, qui dit si le marché monte, baisse ou hésite.',l:['hh-hl','bos','choch'],m:'eq'},
+{i:'bougie',t:'Bougie',en:'Candlestick',c:'analyse',d:'La représentation du prix sur une période : ouverture, plus haut, plus bas, clôture. Le corps relie l’ouverture à la clôture, les mèches montent jusqu’aux extrêmes.',l:['meche','doji','unite-temps'],a:'chandelier'},
+{i:'meche',t:'Mèche',en:'Wick',c:'analyse',d:'Le trait au-dessus ou au-dessous du corps d’une bougie : la partie du parcours que le prix a rendue avant la clôture. Une longue mèche marque un rejet.',l:['bougie','pin-bar'],a:'ombre shadow'},
+{i:'doji',t:'Doji',en:'',c:'analyse',d:'Une bougie dont l’ouverture et la clôture sont presque au même prix : l’indécision.',l:['bougie','meche']},
+{i:'engulfing',t:'Bougie englobante',en:'Engulfing',c:'analyse',d:'Une bougie dont le corps recouvre entièrement celui de la précédente, dans le sens opposé : un signe possible de retournement.',l:['bougie','pin-bar']},
+{i:'pin-bar',t:'Pin bar',en:'',c:'analyse',d:'Une bougie à petit corps et à très longue mèche d’un seul côté : le prix est allé loin, puis a été rejeté.',l:['meche','bougie','sweep']},
+{i:'gap',t:'Gap',en:'',c:'analyse',d:'Un écart entre la clôture d’une période et l’ouverture de la suivante, sans échange entre les deux. Les futures se traitant presque 24 h sur 24, on parle surtout de l’écart entre la clôture de la veille et l’ouverture de la séance américaine.',l:['fvg','ouverture'],a:'trou'},
+{i:'initial-balance',t:'Initial balance',en:'',c:'analyse',d:'Le range de la première heure de la séance américaine (9 h 30 – 10 h 30 à New York). Le voir cassé ou respecté donne le ton de la journée.',l:['opening-range','ouverture','range'],m:'eq',a:'IB'},
+{i:'opening-range',t:'Range d’ouverture',en:'Opening range (ORB)',c:'analyse',d:'Le plus haut et le plus bas des premières minutes de la séance (5, 15 ou 30 selon le trader). Les stratégies dites ORB jouent sa cassure.',l:['initial-balance','breakout','ouverture'],m:'eq',a:'ORB'},
+{i:'pdh-pdl',t:'PDH et PDL',en:'Previous day high / low',c:'analyse',d:'Le plus haut et le plus bas de la veille, des niveaux très regardés. Avec la clôture de la veille, ils encadrent la journée.',l:['support','resistance','pivots'],m:'mt',a:'veille plus haut plus bas'},
+{i:'pivots',t:'Points pivots',en:'Pivot points',c:'analyse',d:'Des niveaux calculés à partir du plus haut, du plus bas et de la clôture de la veille : le pivot P = (H + B + C) ÷ 3, puis des supports et des résistances autour (S1, R1…).',x:'Veille : plus haut 20 300, plus bas 20 000, clôture 20 210 : P = 60 510 ÷ 3 = 20 170.',l:['pdh-pdl','support','resistance']},
+{i:'confluence',t:'Confluence',en:'',c:'analyse',d:'Plusieurs raisons de s’intéresser au même prix : un support, le VWAP, un 61,8 %… Plus il y en a, plus le niveau compte pour beaucoup de traders.',l:['support','fibonacci','vwap']},
+{i:'delta',t:'Delta',en:'',c:'analyse',d:'La différence entre le volume exécuté à l’ask (achats agressifs) et celui exécuté au bid (ventes agressives), sur une bougie ou à un prix.',x:'1 200 contrats achetés à l’ask, 800 vendus au bid : delta de +400.',l:['delta-cumule','footprint','order-flow']},
+{i:'delta-cumule',t:'Delta cumulé',en:'Cumulative volume delta (CVD)',c:'analyse',d:'La somme du delta au fil de la séance. Un prix qui monte quand le delta cumulé baisse est une divergence surveillée.',l:['delta','divergence','order-flow'],a:'CVD'},
+{i:'footprint',t:'Footprint',en:'',c:'analyse',d:'Un graphique qui montre, à l’intérieur de chaque bougie, le volume échangé au bid et à l’ask à chaque prix.',l:['delta','order-flow','absorption']},
+{i:'order-flow',t:'Flux d’ordres',en:'Order flow',c:'analyse',d:'La lecture des ordres réellement exécutés et posés (carnet, time & sales, footprint) pour comprendre qui pousse le prix.',l:['footprint','dom','time-sales'],a:'orderflow'},
+{i:'absorption',t:'Absorption',en:'',c:'analyse',d:'De gros ordres limites encaissent les ordres agressifs sans que le prix avance : le côté agressif s’épuise contre un mur.',l:['iceberg','order-flow','carnet']},
+{i:'divergence',t:'Divergence',en:'',c:'analyse',d:'Le prix fait un nouveau sommet mais l’indicateur (RSI, delta…) non, ou l’inverse : le mouvement s’essouffle peut-être.',l:['rsi','delta-cumule','momentum']},
+{i:'rsi',t:'RSI',en:'Relative strength index',c:'analyse',d:'Un oscillateur de 0 à 100 qui compare les hausses et les baisses récentes, souvent sur 14 périodes. Au-dessus de 70 on parle de surachat, sous 30 de survente.',l:['divergence','macd','momentum']},
+{i:'macd',t:'MACD',en:'Moving average convergence divergence',c:'analyse',d:'L’écart entre deux moyennes mobiles exponentielles (12 et 26 périodes par défaut) et sa ligne de signal (9) : un indicateur de momentum.',l:['moyenne-mobile','rsi','momentum']},
+{i:'momentum',t:'Momentum',en:'',c:'analyse',d:'La vitesse et la force d’un mouvement : de grandes bougies dans le même sens, avec du volume.',l:['rsi','macd','tendance']},
+{i:'unite-temps',t:'Unité de temps',en:'Timeframe',c:'analyse',d:'La durée de chaque bougie : 1 min, 5 min, 1 h, un jour. Une lecture multi-unités regarde le contexte en grand avant d’entrer en petit.',l:['bougie','structure'],a:'timeframe UT'},
+{i:'consolidation',t:'Consolidation',en:'',c:'analyse',d:'Une période où le prix se resserre dans un range étroit après un mouvement, souvent avant une nouvelle impulsion.',l:['range','breakout'],a:'compression'},
+{i:'ligne-tendance',t:'Ligne de tendance',en:'Trendline',c:'analyse',d:'Une droite qui relie au moins deux creux (tendance haussière) ou deux sommets (baissière). Deux lignes parallèles dessinent un canal.',l:['tendance','support','resistance'],a:'canal oblique'},
+{i:'double-top',t:'Double sommet',en:'Double top / bottom',c:'analyse',d:'Deux sommets, ou deux creux, au même niveau, séparés par un repli : une figure de retournement possible si le creux qui les sépare est cassé.',l:['equal-highs','resistance','choch'],a:'double creux'},
+{i:'mean-reversion',t:'Retour à la moyenne',en:'Mean reversion',c:'analyse',d:'Une approche qui parie que le prix revient vers une moyenne (VWAP, POC) après s’en être trop éloigné. L’inverse du suivi de tendance.',l:['vwap','bandes-vwap','trend-following']},
+{i:'trend-following',t:'Suivi de tendance',en:'Trend following',c:'analyse',d:'Une approche qui entre dans le sens du mouvement en cours et le laisse courir tant que la structure tient.',l:['tendance','mean-reversion','runner']},
+{i:'premium-discount',t:'Premium et discount',en:'',c:'analyse',d:'Dans l’approche « smart money », la moitié haute (premium) et la moitié basse (discount) d’un range : on y cherche plutôt à acheter en discount et à vendre en premium.',l:['order-block','range','fibonacci']},
+{i:'killzone',t:'Killzone',en:'',c:'analyse',d:'Un terme popularisé par le formateur ICT pour les plages horaires les plus actives (ouverture de Londres, de New York), où il conseille de concentrer son trading.',l:['session-europe','session-us','ouverture']},
+{i:'volatilite',t:'Volatilité',en:'Volatility',c:'analyse',d:'L’ampleur des variations de prix. Une forte volatilité agrandit à la fois les gains possibles et les pertes : la taille doit suivre.',l:['atr','vix','mouvement-attendu'],m:'eq'},
+
+/* ── Macro & annonces ── */
+{i:'cpi',t:'CPI',en:'Consumer price index',c:'macro',d:'L’indice des prix à la consommation américain, publié chaque mois par le BLS à 8 h 30 à New York, soit 14 h 30 à Paris la plupart de l’année. L’une des annonces qui font le plus bouger les indices.',l:['ppi','pce','fed','regle-news'],m:'cal',a:'inflation IPC prix'},
+{i:'ppi',t:'PPI',en:'Producer price index',c:'macro',d:'Les prix payés aux producteurs, publiés chaque mois par le BLS à 8 h 30 (New York). Un signal avancé de l’inflation.',l:['cpi','pce'],m:'cal',a:'prix à la production'},
+{i:'nfp',t:'NFP',en:'Non-farm payrolls',c:'macro',d:'Les créations d’emplois hors agriculture, publiées avec le taux de chômage dans le rapport sur l’emploi du BLS, en général le premier vendredi du mois à 8 h 30 (New York).',l:['jobless','jolts','fed'],m:'cal',a:'emploi chômage payrolls'},
+{i:'fomc',t:'FOMC',en:'Federal Open Market Committee',c:'macro',d:'Le comité de la Fed qui fixe les taux directeurs, réuni huit fois par an. Communiqué à 14 h à New York (20 h à Paris), puis conférence de presse du président à 14 h 30.',l:['fed','taux-directeur','dot-plot','minutes'],m:'cal',a:'fed réunion'},
+{i:'fed',t:'Fed',en:'Federal Reserve',c:'macro',d:'La banque centrale américaine. Son double mandat : l’emploi maximal et la stabilité des prix, avec une cible d’inflation de 2 % mesurée par le PCE.',l:['fomc','taux-directeur','pce'],m:'eq',a:'réserve fédérale banque centrale'},
+{i:'taux-directeur',t:'Taux directeur',en:'Fed funds rate',c:'macro',d:'Le taux auquel les banques se prêtent au jour le jour, que la Fed vise dans une fourchette (4,25 – 4,50 % par exemple). Une baisse soutient en général les actions ; une hausse les pèse.',l:['fomc','fed-funds-futures','hawkish-dovish'],m:'eq',a:'fed funds taux'},
+{i:'fed-funds-futures',t:'Futures sur fed funds',en:'30-day fed funds futures (ZQ)',c:'macro',d:'Des contrats dont le prix vaut 100 moins le taux moyen attendu sur le mois : ils disent ce que le marché anticipe pour les prochaines décisions de la Fed (c’est ce que lit l’outil FedWatch du CME).',x:'ZQ à 95,90 : taux moyen attendu de 4,10 %.',l:['taux-directeur','fomc'],m:'eq',a:'ZQ fedwatch'},
+{i:'pce',t:'PCE',en:'Personal consumption expenditures',c:'macro',d:'L’indice des prix de la consommation des ménages, publié chaque mois par le BEA à 8 h 30 (New York) : la mesure d’inflation préférée de la Fed.',l:['cpi','fed'],m:'cal',a:'inflation'},
+{i:'pib',t:'PIB',en:'GDP',c:'macro',d:'La croissance de l’économie américaine, publiée chaque trimestre par le BEA : une première estimation environ un mois après la fin du trimestre, à 8 h 30 (New York).',l:['calendrier-eco','consensus'],m:'cal',a:'GDP croissance'},
+{i:'jobless',t:'Inscriptions au chômage',en:'Initial jobless claims',c:'macro',d:'Les nouvelles demandes d’allocations chômage de la semaine, publiées chaque jeudi à 8 h 30 (New York).',l:['nfp','jolts'],m:'cal',a:'jobless claims'},
+{i:'ism',t:'ISM',en:'ISM PMI',c:'macro',d:'Des enquêtes auprès des directeurs d’achat (l’industrie le premier jour ouvré du mois, les services le troisième), publiées à 10 h (New York). Au-dessus de 50, l’activité progresse.',l:['calendrier-eco','consensus'],m:'cal',a:'PMI'},
+{i:'ventes-detail',t:'Ventes au détail',en:'Retail sales',c:'macro',d:'Les dépenses des consommateurs dans le commerce, publiées chaque mois par le Census Bureau à 8 h 30 (New York).',l:['calendrier-eco','pib'],m:'cal',a:'retail'},
+{i:'jolts',t:'JOLTS',en:'Job openings and labor turnover survey',c:'macro',d:'Le nombre d’offres d’emploi non pourvues aux États-Unis, publié chaque mois par le BLS à 10 h (New York).',l:['nfp','jobless'],m:'cal',a:'offres d’emploi'},
+{i:'dot-plot',t:'Dot plot',en:'',c:'macro',d:'Le graphique des projections de taux de chaque membre du FOMC, publié quatre fois par an (mars, juin, septembre, décembre) avec les prévisions économiques de la Fed.',l:['fomc','taux-directeur']},
+{i:'minutes',t:'Minutes du FOMC',en:'FOMC minutes',c:'macro',d:'Le compte rendu détaillé d’une réunion de la Fed, publié trois semaines après, à 14 h (New York).',l:['fomc','hawkish-dovish'],m:'cal',a:'compte rendu'},
+{i:'hawkish-dovish',t:'Faucon et colombe',en:'Hawkish / dovish',c:'macro',d:'Faucon : un ton favorable à des taux plus hauts pour combattre l’inflation. Colombe : un ton favorable à des baisses de taux. Un discours plus faucon que prévu pèse en général sur les indices.',l:['fomc','taux-directeur'],a:'hawkish dovish'},
+{i:'vix',t:'VIX',en:'Cboe Volatility Index',c:'macro',d:'L’indice de volatilité du Cboe, tiré des options sur le S&P 500 : la volatilité attendue sur 30 jours, en % annualisé. Il monte quand le marché a peur.',l:['vxn','mouvement-attendu','volatilite'],m:'eq',a:'indice de la peur'},
+{i:'vxn',t:'VXN',en:'Cboe Nasdaq-100 Volatility Index',c:'macro',d:'L’équivalent du VIX pour le Nasdaq-100, calculé sur ses options. En général plus haut que le VIX : le Nasdaq bouge davantage.',l:['vix','nq','mouvement-attendu'],m:'eq'},
+{i:'mouvement-attendu',t:'Mouvement attendu',en:'Expected move',c:'macro',d:'L’amplitude que le prix des options laisse prévoir. Approximation courante : VIX ÷ 16 donne la variation quotidienne attendue du S&P 500, en %.',x:'VIX à 16 : environ 1 % par jour, soit 60 points sur un ES à 6 000.',l:['vix','vxn','atr'],m:'mt',a:'expected move'},
+{i:'taux-10-ans',t:'Taux à 10 ans',en:'10-year Treasury yield',c:'macro',d:'Le rendement de la dette américaine à 10 ans. Quand il monte vite, il pèse souvent sur les valeurs de croissance, et donc sur le Nasdaq.',l:['taux-directeur','nq','dxy'],m:'eq',a:'obligations rendement TNX'},
+{i:'dxy',t:'Indice dollar',en:'US Dollar Index (DXY)',c:'macro',d:'La valeur du dollar face à un panier de six devises, dominé par l’euro.',l:['taux-10-ans','risk-on'],m:'mt',a:'DXY dollar'},
+{i:'resultats',t:'Résultats trimestriels',en:'Earnings',c:'macro',d:'Les comptes que les sociétés cotées publient chaque trimestre, souvent avant l’ouverture ou après la clôture. Ceux des poids lourds peuvent faire bouger tout l’indice.',l:['poids-lourds','calendrier-eco'],m:'mt',a:'earnings résultats'},
+{i:'calendrier-eco',t:'Calendrier économique',en:'Economic calendar',c:'macro',d:'La liste des annonces de la semaine, avec l’heure, l’impact attendu, le consensus et le chiffre précédent.',l:['consensus','cpi','nfp','regle-news'],m:'cal',a:'agenda annonces'},
+{i:'consensus',t:'Consensus',en:'Forecast',c:'macro',d:'La moyenne des prévisions des économistes pour une annonce. C’est l’écart entre le chiffre publié et le consensus qui fait bouger le marché, plus que le chiffre lui-même.',l:['calendrier-eco','cpi'],m:'mt',a:'prévision attendu'},
+{i:'risk-on',t:'Risk-on et risk-off',en:'',c:'macro',d:'Risk-on : les investisseurs recherchent le risque, les actions montent. Risk-off : ils s’en protègent, les actions baissent et les valeurs refuges (or, obligations) sont recherchées.',l:['vix','gc','dxy']},
+{i:'stocks-petrole',t:'Stocks de pétrole',en:'EIA crude oil inventories',c:'macro',d:'Les stocks de brut américains, publiés chaque mercredi à 10 h 30 (New York) par l’EIA : l’annonce principale de la semaine pour le pétrole.',l:['cl','calendrier-eco'],a:'EIA'},
+
+/* ── Statistiques ── */
+{i:'win-rate',t:'Taux de réussite',en:'Win rate',c:'stats',d:'La part de trades, ou de journées, gagnants. Seul, il ne dit rien : 40 % de réussite peuvent rapporter, 80 % peuvent perdre, selon la taille des gains et des pertes.',l:['profit-factor','esperance','risk-reward'],m:'stats',a:'win rate % gagnants'},
+{i:'profit-factor',t:'Profit factor',en:'',c:'stats',d:'Le total des gains divisé par le total des pertes. Au-dessus de 1, la stratégie gagne de l’argent sur la période.',x:'6 000 $ de gains et 4 000 $ de pertes : profit factor de 1,5.',l:['win-rate','esperance','ratio-gain-perte'],m:'stats',a:'PF'},
+{i:'esperance',t:'Espérance',en:'Expectancy',c:'stats',d:'Ce que rapporte un trade en moyenne : taux de réussite × gain moyen − taux d’échec × perte moyenne.',x:'45 % × 300 $ − 55 % × 150 $ = 135 $ − 82,50 $ = 52,50 $ par trade.',l:['win-rate','gain-moyen','r-multiple'],m:'stats',a:'expectancy'},
+{i:'gain-moyen',t:'Gain moyen et perte moyenne',en:'Average win / loss',c:'stats',d:'La moyenne des trades gagnants et celle des trades perdants. Avec le taux de réussite, elles font l’espérance.',l:['esperance','ratio-gain-perte'],m:'stats'},
+{i:'ratio-gain-perte',t:'Ratio gain / perte',en:'Payoff ratio',c:'stats',d:'Le gain moyen divisé par la perte moyenne. Avec un ratio de 2, il suffit de gagner un peu plus d’un trade sur trois pour être rentable, hors frais.',l:['gain-moyen','win-rate','asymetrie'],m:'stats',a:'payoff'},
+{i:'drawdown-perf',t:'Drawdown (courbe)',en:'Drawdown, max drawdown',c:'stats',d:'Le recul depuis le plus haut de la courbe d’équité. Le drawdown maximum est le plus grand recul de tout l’historique.',x:'Courbe montée à +4 000 $, puis redescendue à +2 500 $ : drawdown de 1 500 $.',l:['run-up','courbe-equite','drawdown-max','recovery'],m:'stats',a:'recul creux'},
+{i:'run-up',t:'Run-up',en:'',c:'stats',d:'La plus forte hausse de la courbe depuis un creux : l’inverse du drawdown.',l:['drawdown-perf','courbe-equite'],m:'stats'},
+{i:'courbe-equite',t:'Courbe d’équité',en:'Equity curve',c:'stats',d:'Le P&L cumulé, trade après trade ou jour après jour. Sa pente dit si tu gagnes, ses creux combien tu traverses.',l:['drawdown-perf','run-up','pnl'],m:'stats',a:'courbe P&L cumulé'},
+{i:'sharpe',t:'Ratio de Sharpe',en:'Sharpe ratio',c:'stats',d:'Le rendement moyen au-delà du taux sans risque, divisé par l’écart-type des rendements : ce que rapporte chaque unité de volatilité.',l:['sortino','ecart-type'],a:'sharpe'},
+{i:'sortino',t:'Ratio de Sortino',en:'Sortino ratio',c:'stats',d:'Comme le Sharpe, mais ne compte que la volatilité à la baisse : une hausse brusque n’y est pas pénalisée.',l:['sharpe','ecart-type']},
+{i:'ecart-type',t:'Écart-type',en:'Standard deviation',c:'stats',d:'La mesure de la dispersion autour de la moyenne. Des journées à fort écart-type donnent une courbe en dents de scie.',l:['sharpe','bandes-vwap'],a:'volatilité dispersion'},
+{i:'serie',t:'Série',en:'Streak',c:'stats',d:'Une suite de trades ou de journées du même signe. Les séries de pertes arrivent même avec une bonne stratégie : à 50 % de réussite, cinq pertes de suite ont une chance sur 32 de tomber sur cinq trades donnés.',l:['win-rate','gambler','biais-recence'],m:'stats',a:'streak série verte'},
+{i:'pnl',t:'P&L',en:'Profit and loss',c:'stats',d:'Le gain ou la perte, d’un trade, d’une journée ou d’un compte.',l:['pnl-realise','pnl-latent','pnl-net'],m:'stats',a:'PnL résultat'},
+{i:'pnl-realise',t:'P&L réalisé',en:'Realized P&L',c:'stats',d:'Le gain ou la perte des positions fermées : il est acquis.',l:['pnl-latent','solde'],m:'chal'},
+{i:'pnl-latent',t:'P&L latent',en:'Unrealized P&L',c:'stats',d:'Le gain ou la perte des positions encore ouvertes : il bouge avec le prix tant que tu n’es pas sorti.',l:['pnl-realise','equity','trailing-drawdown'],a:'open P&L non réalisé'},
+{i:'pnl-net',t:'P&L brut et net',en:'Gross / net P&L',c:'stats',d:'Le brut est le résultat des prix ; le net, ce qui reste une fois les commissions et les frais payés.',x:'Brut +420 $, 12 allers-retours à 4 $ : net +372 $.',l:['frais','round-turn','pnl'],m:'stats',a:'brut net'},
+{i:'echantillon',t:'Échantillon',en:'Sample size',c:'stats',d:'Le nombre de trades sur lesquels on juge une stratégie. Sur 20 trades, le hasard pèse lourd : il en faut bien plus pour conclure.',l:['win-rate','esperance','biais-recence'],m:'stats',a:'sample'},
+{i:'journee-verte',t:'Journée verte',en:'Green day',c:'stats',d:'Une journée terminée en gain ; une journée rouge, en perte. En prop firm, la part de journées vertes compte souvent autant que le taux de réussite des trades.',l:['serie','regle-constance','win-rate'],m:'cal',a:'green day jour vert'},
+{i:'recovery',t:'Facteur de récupération',en:'Recovery factor',c:'stats',d:'Le gain net total divisé par le drawdown maximum : ce que la stratégie a rapporté par dollar de pire recul.',l:['drawdown-perf','profit-factor']},
+{i:'roi',t:'ROI',en:'Return on investment',c:'stats',d:'Ce que rapporte l’argent dépensé : (reçu − dépensé) ÷ dépensé. En prop firm, les payouts reçus face aux évaluations, resets et activations payés.',x:'1 200 $ dépensés, 3 000 $ de payouts : ROI de 150 %.',l:['payout','taux-validation','couts-irrecuperables'],m:'compta',a:'rentabilité retour sur investissement'},
+{i:'kelly',t:'Critère de Kelly',en:'Kelly criterion',c:'stats',d:'Une formule qui donne la part du capital à risquer pour le faire croître le plus vite possible, d’après le taux de réussite et le ratio gain / perte. Très agressive : on n’en prend souvent qu’une fraction.',l:['sizing','risque-ruine','ratio-gain-perte']},
+{i:'taux-validation',t:'Taux de validation',en:'Pass rate',c:'stats',d:'La part de tes challenges terminés qui ont été réussis. Rapportée au prix d’un challenge, elle dit ce que te coûte en moyenne un compte financé.',x:'Challenge à 100 $, un sur quatre réussi : un financé te coûte en moyenne 400 $.',l:['challenge','roi','compte-crame'],m:'stats',a:'réussite challenges'},
+
+/* ── Psychologie ── */
+{i:'revenge-trading',t:'Revenge trading',en:'',c:'psycho',d:'Reprendre un trade tout de suite après une perte pour se refaire, souvent plus gros et sans setup. Le chemin le plus court vers un compte cramé.',l:['tilt','overtrading','stop-journee'],m:'disc',a:'vengeance se refaire'},
+{i:'overtrading',t:'Overtrading',en:'',c:'psycho',d:'Trader trop : plus de trades que ton plan n’en prévoit, par ennui, par envie ou par peur de rater. Les frais et les erreurs s’accumulent.',l:['revenge-trading','fomo','frais'],m:'disc',a:'surtrading'},
+{i:'fomo',t:'FOMO',en:'Fear of missing out',c:'psycho',d:'La peur de rater le mouvement, qui fait entrer en retard, sans setup, souvent au pire prix.',l:['overtrading','patience','setup'],a:'peur de rater'},
+{i:'tilt',t:'Tilt',en:'',c:'psycho',d:'Un état émotionnel où l’on ne suit plus son plan, après une perte, une erreur ou une frustration. Le reconnaître tôt et s’arrêter évite le pire.',l:['revenge-trading','stop-journee','discipline'],m:'disc'},
+{i:'discipline',t:'Discipline',en:'',c:'psycho',d:'Faire ce que ton plan dit, surtout quand tu n’en as pas envie : respecter tes horaires, ta taille, ton stop et ton nombre de trades.',l:['plan-trading','routine','process'],m:'disc'},
+{i:'plan-trading',t:'Plan de trading',en:'Trading plan',c:'psycho',d:'Ce que tu trades, quand, sur quel setup, avec quelle taille, quel stop, et quand tu t’arrêtes : écrit avant la séance.',l:['setup','checklist','discipline'],m:'eq',a:'plan'},
+{i:'journal',t:'Journal de trading',en:'Trading journal',c:'psycho',d:'Le carnet où l’on note chaque trade ou chaque séance : la raison d’entrer, les émotions, les erreurs, une capture. C’est sa relecture qui fait progresser.',l:['revue','process','csv'],m:'chal',a:'carnet journal'},
+{i:'setup',t:'Setup',en:'',c:'psycho',d:'Une configuration de marché précise et répétable dans laquelle tu as décidé d’entrer, avec ses conditions d’entrée, de stop et d’objectif.',l:['plan-trading','checklist','patience']},
+{i:'checklist',t:'Checklist',en:'',c:'psycho',d:'La liste des conditions à vérifier avant chaque entrée ou chaque séance. Elle remplace l’impulsion par une décision.',l:['plan-trading','setup','routine'],m:'eq',a:'liste'},
+{i:'routine',t:'Routine',en:'',c:'psycho',d:'Les mêmes gestes avant, pendant et après la séance : préparation, niveaux, annonces, bilan. Elle met dans le même état d’esprit chaque jour.',l:['checklist','discipline','revue'],m:'disc'},
+{i:'biais-confirmation',t:'Biais de confirmation',en:'Confirmation bias',c:'psycho',d:'Ne voir que les signaux qui vont dans le sens de sa position, et ignorer les autres.',l:['exces-confiance','plan-trading']},
+{i:'aversion-perte',t:'Aversion à la perte',en:'Loss aversion',c:'psycho',d:'Une perte fait plus mal qu’un gain de même taille ne fait plaisir. Elle pousse à couper ses gains trop tôt et à laisser courir ses pertes.',l:['stop-loss','runner','moyenne-baisse']},
+{i:'exces-confiance',t:'Excès de confiance',en:'Overconfidence',c:'psycho',d:'Après une série de gains, se croire infaillible : augmenter sa taille ou relâcher ses règles.',l:['biais-recence','clip-size','serie']},
+{i:'biais-recence',t:'Biais de récence',en:'Recency bias',c:'psycho',d:'Donner trop de poids aux derniers trades : trois pertes et l’on change de méthode, trois gains et l’on double la taille.',l:['echantillon','serie','exces-confiance']},
+{i:'gambler',t:'Erreur du joueur',en:'Gambler’s fallacy',c:'psycho',d:'Croire qu’après plusieurs pertes, un gain « doit » arriver. Le résultat d’un trade ne rend pas le suivant plus probable.',l:['serie','revenge-trading']},
+{i:'couts-irrecuperables',t:'Coûts irrécupérables',en:'Sunk cost fallacy',c:'psycho',d:'Continuer parce qu’on a déjà beaucoup dépensé : racheter challenge sur challenge pour « rentabiliser » ce qui est déjà perdu.',l:['reset','roi','taux-validation'],m:'compta',a:'sunk cost'},
+{i:'process',t:'Le process avant le résultat',en:'Process over outcome',c:'psycho',d:'Juger une séance sur le respect du plan, pas sur son P&L : un bon trade peut perdre, un mauvais peut gagner.',l:['discipline','journal','revue'],m:'disc',a:'processus'},
+{i:'patience',t:'Patience',en:'',c:'psycho',d:'Attendre que ton setup se présente, et ne rien faire tant qu’il n’est pas là. Ne pas trader est aussi une décision.',l:['fomo','setup','overtrading']},
+{i:'revue',t:'Revue de la semaine',en:'Weekly review',c:'psycho',d:'Relire ses trades et ses journées une fois par semaine : ce qui a marché, les erreurs qui reviennent, une seule chose à changer.',l:['journal','process','routine'],m:'cal',a:'review bilan'},
+{i:'repos',t:'Jour de repos',en:'Day off',c:'psycho',d:'Une journée sans trader, choisie. Elle évite la fatigue de décision et l’overtrading des jours sans conviction.',l:['overtrading','routine'],m:'cal',a:'pause'},
+{i:'biais-retrospectif',t:'Biais rétrospectif',en:'Hindsight bias',c:'psycho',d:'Croire après coup que le mouvement était évident. Il fait regretter des trades qu’on ne pouvait pas connaître d’avance.',l:['fomo','biais-confirmation'],a:'hindsight'},
+
+/* ── Plateformes & outils ── */
+{i:'tradovate',t:'Tradovate',en:'',c:'outils',d:'Plateforme et courtier de futures en ligne (navigateur, ordinateur, mobile), très utilisée par les prop firms. Elle exporte les relevés de trades en CSV ; elle appartient à NinjaTrader depuis 2022.',l:['csv','ninjatrader','rithmic'],m:'chal'},
+{i:'rithmic',t:'Rithmic',en:'',c:'outils',d:'Un fournisseur de données et d’exécution pour les futures, sur lequel s’appuient de nombreuses plateformes (R Trader, NinjaTrader, Quantower…) et prop firms.',l:['ninjatrader','quantower','cqg']},
+{i:'ninjatrader',t:'NinjaTrader',en:'',c:'outils',d:'Une plateforme de trading de futures (graphiques, DOM, stratégies automatisées), utilisable avec plusieurs fournisseurs de données, dont Rithmic.',l:['atm','dom','rithmic','tradovate']},
+{i:'tradingview',t:'TradingView',en:'',c:'outils',d:'La plateforme de graphiques en ligne la plus répandue. Certains courtiers et prop firms permettent d’y passer des ordres directement.',l:['contrat-continu','unite-temps']},
+{i:'dom',t:'DOM',en:'Depth of market',c:'outils',d:'L’échelle de prix verticale qui montre les ordres en attente à chaque niveau, côté acheteur et côté vendeur ; on y clique pour poser ou déplacer ses ordres.',l:['carnet','file-attente','order-flow'],a:'ladder échelle profondeur'},
+{i:'carnet',t:'Carnet d’ordres',en:'Order book, level 2',c:'outils',d:'L’ensemble des ordres limites en attente, prix par prix. Il montre la liquidité visible, qui peut être retirée à tout moment.',l:['dom','bid-ask','iceberg'],a:'order book level 2'},
+{i:'time-sales',t:'Time & sales',en:'',c:'outils',d:'La liste en direct de chaque transaction : heure, prix, quantité et côté. Lire la tape, c’est suivre ce flux.',l:['order-flow','delta'],a:'tape tape reading'},
+{i:'cqg',t:'CQG',en:'',c:'outils',d:'Un fournisseur de données et d’exécution pour les futures, utilisé par plusieurs plateformes et courtiers.',l:['rithmic','tradovate']},
+{i:'sierra',t:'Sierra Chart',en:'',c:'outils',d:'Une plateforme de graphiques et d’order flow, réputée pour sa légèreté et ses outils (footprint, profils de volume).',l:['footprint','volume-profile']},
+{i:'quantower',t:'Quantower',en:'',c:'outils',d:'Une plateforme multi-courtiers (DOM, footprint, profils de volume) compatible avec Rithmic et d’autres fournisseurs.',l:['rithmic','dom','footprint']},
+{i:'atm',t:'Stratégie ATM',en:'ATM strategy',c:'outils',d:'Dans NinjaTrader, un modèle de stop et d’objectifs posés automatiquement à chaque entrée : une forme d’ordre bracket.',l:['bracket','ninjatrader','oco']},
+{i:'replay',t:'Replay de marché',en:'Market replay',c:'outils',d:'Rejouer une séance passée, tick par tick, pour s’entraîner comme en direct.',l:['simulation','routine']},
+{i:'simulation',t:'Compte de simulation',en:'Sim, paper trading',c:'outils',d:'Un compte fictif pour s’entraîner sans argent réel. Les exécutions y sont plus faciles qu’en réel : pas de vraie file d’attente, peu de glissement.',l:['replay','compte-finance','slippage'],a:'démo sim paper'},
+{i:'donnees-differees',t:'Données en différé',en:'Delayed data',c:'outils',d:'Des cours affichés avec un retard, souvent de 10 à 15 minutes, faute d’abonnement aux données en temps réel de la bourse. Inutilisables pour trader.',l:['tradingview','latence'],m:'mt',a:'différé delayed'},
+{i:'vps',t:'VPS',en:'Virtual private server',c:'outils',d:'Un ordinateur distant allumé en permanence, parfois près des serveurs de la bourse. Certaines prop firms interdisent de trader depuis un VPS : à vérifier.',l:['latence','copy-trading']},
+{i:'heatmap',t:'Heatmap de liquidité',en:'Liquidity heatmap',c:'outils',d:'Le carnet d’ordres dessiné en couleurs dans le temps (comme sur Bookmap) : on voit où les gros ordres attendent, et quand ils disparaissent.',l:['carnet','iceberg','absorption'],a:'bookmap'},
+{i:'csv',t:'Relevé CSV',en:'CSV export',c:'outils',d:'Le fichier texte de tes trades exporté par la plateforme : heure, prix, quantité, P&L. Minotor le lit pour remplir le carnet de chaque séance.',l:['tradovate','journal'],m:'chal',a:'export fichier'},
+{i:'raccourcis',t:'Raccourcis de trading',en:'Hotkeys',c:'outils',d:'Des touches qui envoient un ordre, déplacent un stop ou ferment tout. Rapides, mais une fausse touche coûte cher : à essayer d’abord en simulation.',l:['flatten','simulation','dom'],a:'hotkeys clavier'}
+];
+/* ══════════════════════════════════════════════════════════════════
+   LE DICTIONNAIRE — le lexique du trader et le coin apprentissage
+   (vue « dico », hôte #dico, données DICO_TERMES de lexique.js)
+   En haut un pupitre (mot « LEXIQUE » géant en contour, sol, halo qui
+   suit la souris) : le titre, la recherche (#dc2-q, liste .dc2-res :
+   flèches, Entrée, Échap), le terme du jour (un par jour de Paris) et
+   cinq instruments (appris, à revoir, série, meilleur quiz, favoris).
+   Puis les catégories en pastilles, l'index A → Z, les termes en cartes ;
+   une fiche s'ouvre en panneau latéral (#dc2-fiche, bas d'écran au
+   téléphone) : définition, exemple, termes liés, « Dans Minotor ».
+   Le coin apprentissage : cartes mémoire (répétition espacée) et quiz
+   de 10 questions. Données : data.apprendre = {favs:[], cartes:{id:{n,
+   prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der, max}}.
+   La recherche n'est jamais redessinée : elle garde la main en tapant.
+   ══════════════════════════════════════════════════════════════════ */
+var DICO={cat:'tous',q:'',fav:false,tout:false,sel:-1,vus:[],ouvert:null,retour:null,
+  mc:null,mcDeck:'tous',qz:null,qzDeck:'tous'};
+/* Intervalles de la répétition espacée, en jours, selon le nombre de fois sue d'affilée. */
+var DICO_INTERV=[0,1,3,7,16,35,90];
+var DICO_SERIE=12, DICO_APPRIS=2;
+var DICO_ICO={
+  loupe:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  livre:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  cartes:'<rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2.5 2.5 0 0121 6v11"/>',
+  quiz:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
+  flamme:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2.2 1-3.7 2.3-4.8.2 1.6 1 2.6 2 3 .1-3.2-.3-5.6.7-8.2z"/>',
+  coche:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  croix:'<path d="M7 7l10 10M17 7L7 17"/>',
+  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  gauche:'<path d="M15 6l-6 6 6 6"/>', droite:'<path d="M9 6l6 6-6 6"/>',
+  retourner:'<path d="M4 12a8 8 0 0113.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 01-13.7 5.6L4 15"/><path d="M4 20v-5h5"/>',
+  cerveau:'<path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 003 3h1V4z"/><path d="M15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-3 3h-1V4z"/>',
+  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  immeuble:'<path d="M4 21h16M6 21V8l6-4 6 4v13"/><path d="M10 21v-5h4v5M9.5 11h.01M14.5 11h.01"/>',
+  bouclier:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  eclair:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',
+  bougies:'<path d="M7 3v4M7 15v6M17 5v3M17 17v4"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="8" width="4" height="9" rx="1"/>',
+  annonce:'<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11"/>',
+  stats:'<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="6" width="3" height="12" rx="1"/><rect x="16" y="13.5" width="3" height="4.5" rx="1"/>',
+  tete:'<path d="M15 20v-3h2a2 2 0 002-2v-2l1.5-.5-1.5-3A7 7 0 005 9c0 2.5 1 4 2 5v6"/><path d="M10 9.5a2 2 0 114 .5c0 1-1 1.3-1.5 2"/>',
+  ecran:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/>',
+  eq:'<path d="M5 8h6M8 5v6M13 8h6M5 16h6M13 15h6M13 18h6"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
+  carte:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 15h2.5"/>',
+  live:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/>',
+  comparer:'<path d="M4 7.5h14.5M15 4l3.5 3.5L15 11"/><path d="M20 16.5H5.5M9 13l-3.5 3.5L9 20"/>',
+  compta:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  coffre:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7.5M12 16.5v-1.3M8.8 12H7.5M16.5 12h-1.3"/>',
+  drapeau:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  firme:'<path d="M4 20h16M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/>'
+};
+var DICO_MIC={eq:'eq',disc:'bouclier',chal:'cible',fin:'carte',live:'live',cmp:'comparer',stats:'stats',cal:'calendrier',mt:'ecran',compta:'compta',coffre:'coffre',obj:'drapeau',cycles:'firme'};
+function dicoIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(DICO_ICO[k]||'')+'</svg>'}
+
+/* ── Petits outils ── */
+function dicoE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* La typographie française : espaces insécables devant : ; ? ! » % $, après «, entre les milliers. */
+function dicoTypo(h){return h.replace(/ ([:;?!»%$€])/g,' $1').replace(/« /g,'« ').replace(/(\d) (?=\d{3}\b)/g,'$1 ')}
+function dicoT(s){return dicoTypo(dicoE(s))}
+function dicoNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,' ')}
+function dicoCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function dicoAuj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
+function dicoDecale(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return typeof isoDay==='function'?isoDay(d):d.toISOString().slice(0,10)}
+function dicoJourLib(iso,o){return new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})}
+function dicoPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function dicoRgb(h){h=h.replace('#','');return parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)}
+function dicoCat(k){for(var i=0;i<DICO_CATS.length;i++)if(DICO_CATS[i].k===k)return DICO_CATS[i];return DICO_CATS[0]}
+function dicoStyle(t){var c=dicoCat(t.c);return '--c:'+c.c+';--cr:'+dicoRgb(c.c)}
+var _dicoIdx=null,_dicoTri=null;
+function dicoTerme(id){if(!_dicoIdx){_dicoIdx={};DICO_TERMES.forEach(function(t){_dicoIdx[t.i]=t})}return _dicoIdx[id]||null}
+function dicoTries(){
+  if(!_dicoTri)_dicoTri=DICO_TERMES.slice().sort(function(a,b){return dicoNorm(a.t).localeCompare(dicoNorm(b.t),'fr')});
+  return _dicoTri;
+}
+function dicoLettre(t){var l=dicoNorm(t.t).charAt(0).toUpperCase();return /[A-Z]/.test(l)?l:'#'}
+function dicoPhrase1(s){var m=String(s).match(/^.*?[.!?](\s|$)/);return (m?m[0]:s).trim()}
+
+/* ── Les données du membre ── */
+function dicoD(){
+  var d=(typeof getUserData==='function'&&getUserData())||(window._dicoTmp=window._dicoTmp||{});
+  var a=d.apprendre;
+  if(!a||typeof a!=='object')a=d.apprendre={};
+  if(!Array.isArray(a.favs))a.favs=[];
+  if(!a.cartes||typeof a.cartes!=='object')a.cartes={};
+  if(!a.quiz||typeof a.quiz!=='object')a.quiz={meilleur:0,faits:0};
+  if(!a.serie||typeof a.serie!=='object')a.serie={n:0,der:'',max:0};
+  return a;
+}
+function dicoSauver(){var d=typeof getUserData==='function'&&getUserData();if(d&&typeof saveUserData==='function'){try{saveUserData(d)}catch(e){console.error(e)}}}
+function dicoEstFav(id){return dicoD().favs.indexOf(id)>=0}
+function dicoAppris(){var c=dicoD().cartes,n=0;for(var k in c)if(dicoTerme(k)&&(c[k].n||0)>=DICO_APPRIS)n++;return n}
+function dicoDus(deck){var c=dicoD().cartes,auj=dicoAuj();return DICO_TERMES.filter(function(t){var x=c[t.i];return x&&(deck==='tous'||!deck||t.c===deck)&&(x.prochain||'')<=auj})}
+function dicoSerieVue(){var s=dicoD().serie,auj=dicoAuj();return (s.der===auj||s.der===dicoDecale(auj,-1))?(s.n||0):0}
+/* Une activité d'apprentissage (une carte répondue, un quiz fini) fait vivre la série de jours. */
+function dicoSerieTouche(){
+  var s=dicoD().serie,auj=dicoAuj();
+  if(s.der===auj)return;
+  s.n=s.der===dicoDecale(auj,-1)?(s.n||0)+1:1;s.der=auj;s.max=Math.max(s.max||0,s.n);
+}
+/* Le terme du jour : un par jour de Paris, tous vus avant qu'un revienne (97 est premier avec le nombre de termes). */
+function dicoDuJour(iso){
+  var n=DICO_TERMES.length, j=Math.round(Date.parse((iso||dicoAuj())+'T00:00:00Z')/864e5);
+  return DICO_TERMES[(((j*97+13)%n)+n)%n];
+}
+/* Un tirage reproductible (les nouvelles cartes d'un jour restent les mêmes). */
+function dicoMelange(l,graine){
+  var a=l.slice(),s=graine%2147483647;if(s<=0)s+=2147483646;
+  for(var i=a.length-1;i>0;i--){s=s*16807%2147483647;var j=s%(i+1);var x=a[i];a[i]=a[j];a[j]=x}
+  return a;
+}
+function dicoAlea(l){var a=l.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+
+/* ── La recherche ── */
+function dicoScore(t,q){
+  var nt=dicoNorm(t.t),ne=dicoNorm(t.en),na=dicoNorm(t.a);
+  if(nt===q)return 1000;
+  if(nt.indexOf(q)===0)return 900-nt.length;
+  if((' '+nt).indexOf(' '+q)>=0)return 800-nt.length;
+  if(nt.indexOf(q)>=0)return 700;
+  if(ne&&(ne===q||ne.indexOf(q)===0||(' '+ne).indexOf(' '+q)>=0))return 600;
+  if(na&&(' '+na).indexOf(' '+q)>=0)return 550;
+  if(ne.indexOf(q)>=0||na.indexOf(q)>=0)return 450;
+  if(q.length>=3&&dicoNorm(t.d).indexOf(q)>=0)return 200;
+  return -1;
+}
+function dicoCherche(q){
+  q=dicoNorm(q).trim();if(!q)return [];
+  return DICO_TERMES.map(function(t){return {t:t,s:dicoScore(t,q)}}).filter(function(x){return x.s>=0})
+    .sort(function(a,b){return b.s-a.s||dicoNorm(a.t.t).localeCompare(dicoNorm(b.t.t),'fr')}).map(function(x){return x.t});
+}
+/* Surligne la recherche dans un nom, sans tenir compte des accents. */
+function dicoMarque(txt,q){
+  q=dicoNorm(q).trim();if(!q)return dicoT(txt);
+  var map=[],n='';
+  for(var i=0;i<txt.length;i++){var c=dicoNorm(txt.charAt(i));for(var k=0;k<c.length;k++){n+=c.charAt(k);map.push(i)}}
+  var p=n.indexOf(q);if(p<0)return dicoT(txt);
+  var a=map[p],b=map[p+q.length-1]+1;
+  return dicoT(txt.slice(0,a))+'<mark>'+dicoT(txt.slice(a,b))+'</mark>'+dicoT(txt.slice(b));
+}
+/* Les termes que la page montre, dans l'ordre (aussi l'ordre de « Précédent / Suivant » de la fiche). */
+function dicoListe(){
+  var l=DICO.q.trim()?dicoCherche(DICO.q):dicoTries();
+  if(DICO.cat!=='tous')l=l.filter(function(t){return t.c===DICO.cat});
+  if(DICO.fav)l=l.filter(function(t){return dicoEstFav(t.i)});
+  return l;
+}
+
+/* ══════ Le rendu ══════ */
+function dicoRendre(){
+  var h=document.getElementById('dico');if(!h)return;
+  if(!h.dataset.pret)dicoSquelette(h);
+  dicoHautMaj();dicoNavMaj();dicoListeMaj();dicoMcMaj();dicoQzMaj();
+  if(window.dicoEntree){
+    window.dicoEntree=0;
+    if(!dicoCalme()){h.classList.remove('dc2-anim');void h.offsetWidth;h.classList.add('dc2-anim');clearTimeout(DICO._an);DICO._an=setTimeout(function(){h.classList.remove('dc2-anim')},2400)}
+  }
+}
+function dicoSquelette(h){
+  h.dataset.pret='1';
+  h.innerHTML='<section class="dc2-salle" id="dc2-salle" aria-label="Le lexique du trader">'
+    +'<div class="dc2-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i><b class="dc2-s-mot">LEXIQUE</b></div>'
+    +'<div class="dc2-s-g">'
+      +'<div class="dc2-sur"><i class="dc2-live"></i>Apprendre · <span id="dc2-nb"></span></div>'
+      +'<h1>Le dictionnaire du trader</h1>'
+      +'<p class="dc2-s-p">Les mots des prop firms, des futures et du marché, expliqués simplement, avec des exemples chiffrés. Puis des cartes mémoire et un quiz pour les retenir.</p>'
+      +'<div class="dc2-q">'+dicoIco('loupe')
+        +'<input id="dc2-q" type="search" role="combobox" aria-expanded="false" aria-controls="dc2-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, VWAP, FOMC…" aria-label="Chercher un terme">'
+        +'<div class="dc2-res" id="dc2-res" role="listbox" aria-label="Termes trouvés" hidden></div></div>'
+      +'<div class="dc2-raccs"><button type="button" class="dc2-btn" data-aller="dc2-coin-mc">'+dicoIco('cartes')+'Cartes mémoire</button>'
+        +'<button type="button" class="dc2-btn" data-aller="dc2-coin-qz">'+dicoIco('quiz')+'Quiz de 10 questions</button></div>'
+    +'</div>'
+    +'<div class="dc2-jour" id="dc2-jour"></div>'
+    +'<div class="dc2-ks" id="dc2-ks" data-carre></div>'
+  +'</section>'
+  +'<div class="dc2-bar">'
+    +'<div class="dc2-cats" id="dc2-cats" role="group" aria-label="Catégories"></div>'
+    +'<div class="dc2-az" id="dc2-az" role="group" aria-label="Index de A à Z"></div>'
+  +'</div>'
+  +'<section class="dc2-liste" id="dc2-liste" aria-label="Les termes"></section>'
+  +'<section class="dc2-coin" id="dc2-coin" aria-labelledby="dc2-coin-t">'
+    +'<div class="dc2-coin-h"><span class="dc2-tuile">'+dicoIco('cerveau')+'</span><div><h2 id="dc2-coin-t">Le coin apprentissage</h2>'
+      +'<p>Révise un peu chaque jour : une carte sue revient de plus en plus tard, une carte ratée revient vite.</p></div></div>'
+    +'<div class="dc2-coin-g"><div class="dc2-plq" id="dc2-coin-mc"></div><div class="dc2-plq" id="dc2-coin-qz"></div></div>'
+  +'</section>';
+  var q=h.querySelector('#dc2-q');
+  q.addEventListener('input',function(){DICO.q=q.value;DICO.sel=-1;DICO.tout=false;dicoListeMaj();dicoResMaj()});
+  q.addEventListener('keydown',dicoQTouche);
+  q.addEventListener('focus',function(){if(q.value.trim())dicoResMaj()});
+  q.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==q)dicoResFermer()},120)});
+  h.addEventListener('click',dicoClic);
+  h.addEventListener('keydown',dicoToucheHote);
+  var s=h.querySelector('#dc2-salle');
+  s.addEventListener('pointermove',function(e){
+    if(dicoCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+    var r=s.getBoundingClientRect();s.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));s.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
+  });
+}
+
+/* Le pupitre : le terme du jour et les instruments. */
+function dicoHautMaj(){
+  var a=dicoD(), t=dicoDuJour(), c=dicoCat(t.c), n=DICO_TERMES.length;
+  var s=document.getElementById('dc2-salle');s.style.setProperty('--t',dicoRgb(c.c));
+  document.getElementById('dc2-nb').textContent=n+' termes';
+  var fav=dicoEstFav(t.i);
+  document.getElementById('dc2-jour').setAttribute('style',dicoStyle(t));
+  document.getElementById('dc2-jour').innerHTML='<div class="dc2-j-h"><span class="dc2-j-sur">'+dicoIco('calendrier')+'Le terme du jour · '+dicoE(dicoJourLib(dicoAuj()))+'</span>'
+      +dicoFavBtn(t.i,fav)+'</div>'
+    +'<span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span>'
+    +'<b class="dc2-j-t">'+dicoT(t.t)+'</b>'+(t.en?'<em class="dc2-j-en">'+dicoT(t.en)+'</em>':'')
+    +'<p class="dc2-j-d">'+dicoT(t.d)+'</p>'
+    +'<button type="button" class="dc2-btn clair" data-ouvrir="'+t.i+'">Lire la fiche'+dicoIco('fleche')+'</button>';
+  var ap=dicoAppris(), dus=dicoDus('tous').length, se=dicoSerieVue(), q=a.quiz;
+  var k=function(cls,lab,val,sous,extra){return '<div class="dc2-k '+cls+'"><span>'+lab+'</span><b>'+val+'</b>'+(extra||'')+'<em>'+sous+'</em></div>'};
+  document.getElementById('dc2-ks').innerHTML=
+    k('appris','Termes appris',ap+'<small>/'+n+'</small>','Sus '+DICO_APPRIS+' fois de suite','<i class="dc2-k-b"><u style="width:'+Math.round(ap/n*100)+'%"></u></i>')
+   +k('revoir','À revoir aujourd’hui',dus,dus?'Les cartes qui reviennent':'Rien d’urgent')
+   +k('serie','Série',se+'<small> '+(se>1?'jours':'jour')+'</small>',(a.serie.max?'Record '+dicoPlur(a.serie.max,'jour'):'Un peu chaque jour'))
+   +k('quiz','Meilleur quiz',(q.faits?(q.meilleur||0):'—')+'<small>/10</small>',q.faits?dicoPlur(q.faits,'quiz fait','quiz faits'):'Pas encore tenté')
+   +k('favs','Favoris',a.favs.filter(dicoTerme).length,'Tes termes étoilés');
+}
+function dicoFavBtn(id,on,cls){
+  return '<button type="button" class="dc2-fav'+(cls?' '+cls:'')+'" data-fav="'+id+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'" data-tip="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'">'+dicoIco('etoile')+'</button>';
+}
+/* Les catégories et l'index A → Z. */
+function dicoNavMaj(){
+  var nb={tous:DICO_TERMES.length};DICO_TERMES.forEach(function(t){nb[t.c]=(nb[t.c]||0)+1});
+  var nf=dicoD().favs.filter(dicoTerme).length;
+  var b=function(k,lab,n,st,ic){var on=k==='_fav'?DICO.fav:(!DICO.fav&&DICO.cat===k);
+    return '<button type="button" class="dc2-cat" data-cat="'+k+'" aria-pressed="'+on+'"'+(st?' style="'+st+'"':'')+'>'+(ic||'<i class="dc2-pt"></i>')+'<span>'+lab+'</span><b>'+n+'</b></button>'};
+  document.getElementById('dc2-cats').innerHTML=b('tous','Tous',nb.tous,'',dicoIco('livre'))
+    +DICO_CATS.map(function(c){return b(c.k,c.n,nb[c.k]||0,'--c:'+c.c+';--cr:'+dicoRgb(c.c))}).join('')
+    +b('_fav','Favoris',nf,'',dicoIco('etoile'));
+  var pres={};dicoListe().forEach(function(t){pres[dicoLettre(t)]=1});
+  var cherche=!!DICO.q.trim();
+  document.getElementById('dc2-az').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(l){
+    var ok=pres[l]&&!cherche;
+    return '<button type="button" class="dc2-l" data-lettre="'+l+'"'+(ok?'':' disabled aria-disabled="true"')+' aria-label="Les termes en '+l+'">'+l+'</button>'}).join('');
+}
+function dicoCarteHTML(t,i){
+  var c=dicoCat(t.c),fav=dicoEstFav(t.i);
+  return '<article class="dc2-c" data-id="'+t.i+'" style="'+dicoStyle(t)+';--i:'+Math.min(i,30)+'">'
+    +'<button type="button" class="dc2-c-o" data-ouvrir="'+t.i+'" aria-label="Ouvrir la fiche : '+dicoE(t.t)+'">'
+      +'<span class="dc2-c-cat"><i class="dc2-pt"></i>'+dicoE(c.n)+'</span>'
+      +'<b class="dc2-c-t">'+dicoMarque(t.t,DICO.q)+'</b>'+(t.en?'<em class="dc2-c-en">'+dicoMarque(t.en,DICO.q)+'</em>':'')
+      +'<span class="dc2-c-d">'+dicoT(dicoPhrase1(t.d))+'</span>'
+    +'</button>'+dicoFavBtn(t.i,fav)+'</article>';
+}
+var DICO_PAGE=36;
+function dicoListeMaj(){
+  var h=document.getElementById('dc2-liste');if(!h)return;
+  var l=dicoListe(), q=DICO.q.trim(), tous=l.length;
+  DICO.vus=l.map(function(t){return t.i});
+  var coupe=!q&&DICO.cat==='tous'&&!DICO.fav&&!DICO.tout&&l.length>DICO_PAGE;
+  if(coupe)l=l.slice(0,DICO_PAGE);
+  var tete='<div class="dc2-l-tete"><b>'+(q?dicoPlur(tous,'résultat')+' pour « '+dicoE(q)+' »':DICO.fav?dicoPlur(tous,'favori'):DICO.cat==='tous'?'Tout le lexique · '+dicoPlur(tous,'terme'):dicoE(dicoCat(DICO.cat).n)+' · '+dicoPlur(tous,'terme'))+'</b>'
+    +(q||DICO.cat!=='tous'||DICO.fav?'<button type="button" class="dc2-btn sm" data-raz>'+dicoIco('croix')+'Tout le lexique</button>':'')+'</div>';
+  var corps='';
+  if(!tous){
+    corps='<div class="dc2-vide">'+dicoIco(DICO.fav?'etoile':'loupe')+'<b>'+(DICO.fav?'Aucun favori pour l’instant':'Aucun terme pour « '+dicoE(q)+' »')+'</b>'
+      +'<span>'+(DICO.fav?'Touche l’étoile d’un terme pour le garder ici.':'Essaie le mot anglais, un sigle (DLL, VWAP…) ou un mot plus court.')+'</span></div>';
+  }else if(q){
+    corps='<div class="dc2-grille">'+l.map(dicoCarteHTML).join('')+'</div>';
+  }else{
+    var groupes=[],cur=null;
+    l.forEach(function(t){var le=dicoLettre(t);if(!cur||cur.l!==le){cur={l:le,t:[]};groupes.push(cur)}cur.t.push(t)});
+    var k=0;
+    corps=groupes.map(function(g){return '<div class="dc2-grp" id="dc2-l-'+g.l+'"><h3 class="dc2-l-h"><b>'+g.l+'</b><small>'+g.t.length+'</small></h3>'
+      +'<div class="dc2-grille">'+g.t.map(function(t){return dicoCarteHTML(t,k++)}).join('')+'</div></div>'}).join('');
+    if(coupe)corps+='<div class="dc2-plus"><button type="button" class="dc2-btn clair" data-plus>Voir les '+(tous-l.length)+' autres termes'+dicoIco('fleche')+'</button></div>';
+  }
+  h.innerHTML=tete+corps;
+}
+function dicoCascade(){
+  var h=document.getElementById('dc2-liste');if(!h||dicoCalme())return;
+  h.classList.remove('dc2-casc');void h.offsetWidth;h.classList.add('dc2-casc');
+  clearTimeout(DICO._ca);DICO._ca=setTimeout(function(){h.classList.remove('dc2-casc')},1400);
+}
+/* La liste sous la recherche. */
+function dicoResMaj(){
+  var r=document.getElementById('dc2-res'),q=document.getElementById('dc2-q');if(!r)return;
+  var l=dicoCherche(DICO.q).slice(0,7);
+  if(!DICO.q.trim()){dicoResFermer();return}
+  if(DICO.sel>=l.length)DICO.sel=l.length-1;
+  r.innerHTML=l.length?l.map(function(t,i){var c=dicoCat(t.c);
+      return '<div class="dc2-r'+(i===DICO.sel?' sel':'')+'" role="option" id="dc2-r-'+i+'" aria-selected="'+(i===DICO.sel)+'" data-ouvrir="'+t.i+'" style="'+dicoStyle(t)+'">'
+        +'<i class="dc2-pt"></i><b>'+dicoMarque(t.t,DICO.q)+'</b>'+(t.en?'<em>'+dicoMarque(t.en,DICO.q)+'</em>':'')+'<span>'+dicoE(c.n)+'</span></div>'}).join('')
+    :'<div class="dc2-r-vide">Aucun terme ne correspond.</div>';
+  r.hidden=false;q.setAttribute('aria-expanded','true');
+  if(DICO.sel>=0)q.setAttribute('aria-activedescendant','dc2-r-'+DICO.sel);else q.removeAttribute('aria-activedescendant');
+  r._l=l;
+}
+function dicoResFermer(){var r=document.getElementById('dc2-res'),q=document.getElementById('dc2-q');if(r){r.hidden=true;r._l=null}if(q){q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')}DICO.sel=-1}
+function dicoQTouche(e){
+  var r=document.getElementById('dc2-res'),l=(r&&r._l)||[],q=e.currentTarget;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!q.value.trim())return;e.preventDefault();
+    if(r.hidden){dicoResMaj();l=r._l||[]}
+    if(!l.length)return;
+    DICO.sel=e.key==='ArrowDown'?(DICO.sel+1)%l.length:(DICO.sel<=0?l.length-1:DICO.sel-1);dicoResMaj();
+    var s=r.querySelector('.sel');if(s&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'){
+    e.preventDefault();var t=l[DICO.sel>=0?DICO.sel:0];
+    if(t){dicoResFermer();dicoOuvrir(t.i,q)}
+  }else if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();
+    if(r&&!r.hidden)dicoResFermer();
+    else if(q.value){q.value='';DICO.q='';dicoListeMaj();dicoNavMaj()}
+  }
+}
+function dicoClic(e){
+  var el;
+  if((el=e.target.closest('[data-fav]'))){e.preventDefault();dicoFav(el.dataset.fav);return}
+  if((el=e.target.closest('[data-ouvrir]'))){dicoResFermer();dicoOuvrir(el.dataset.ouvrir,el);return}
+  if((el=e.target.closest('.dc2-cat'))){
+    var k=el.dataset.cat;
+    if(k==='_fav'){DICO.fav=!DICO.fav;if(DICO.fav)DICO.cat='tous'}else{DICO.fav=false;DICO.cat=k}
+    DICO.tout=false;dicoNavMaj();dicoListeMaj();dicoCascade();
+    var cats=document.querySelector('#dico .dc2-cats [data-cat="'+k+'"]');if(cats)cats.focus();
+    return;
+  }
+  if((el=e.target.closest('.dc2-l'))){if(el.disabled)return;dicoAllerLettre(el.dataset.lettre);return}
+  if(e.target.closest('[data-plus]')){DICO.tout=true;dicoListeMaj();var bt=document.querySelectorAll('#dc2-liste .dc2-c-o')[DICO_PAGE];if(bt)bt.focus({preventScroll:true});return}
+  if(e.target.closest('[data-raz]')){DICO.q='';DICO.cat='tous';DICO.fav=false;DICO.tout=false;var q=document.getElementById('dc2-q');if(q)q.value='';dicoNavMaj();dicoListeMaj();dicoCascade();return}
+  if((el=e.target.closest('[data-aller]'))){var c=document.getElementById(el.dataset.aller);if(c){c.scrollIntoView({behavior:dicoCalme()?'auto':'smooth',block:'start'});var f=c.querySelector('button:not([disabled])');if(f)setTimeout(function(){f.focus({preventScroll:true})},dicoCalme()?0:450)}return}
+  if((el=e.target.closest('[data-mc]'))){dicoMcAction(el.dataset.mc,el);return}
+  if((el=e.target.closest('[data-qz]'))){dicoQzAction(el.dataset.qz,el);return}
+  if((el=e.target.closest('[data-deck]'))){dicoDeck(el.dataset.deck,el.dataset.v);return}
+}
+function dicoToucheHote(e){
+  // Au quiz, 1 à 4 (ou A à D) répondent.
+  if(!DICO.qz||DICO.qz.fini||!e.target.closest('#dc2-coin-qz'))return;
+  var m={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3}[String(e.key).toLowerCase()];
+  if(m==null||e.metaKey||e.ctrlKey||e.altKey)return;
+  var q=DICO.qz.qs[DICO.qz.i];if(!q||q.rep!=null)return;
+  e.preventDefault();dicoQzRepondre(m);
+}
+function dicoAllerLettre(l){
+  if(!DICO.tout&&DICO.cat==='tous'&&!DICO.fav&&!DICO.q.trim()){DICO.tout=true;dicoListeMaj()}
+  var g=document.getElementById('dc2-l-'+l);if(!g)return;
+  var y=g.getBoundingClientRect().top+window.scrollY-130;
+  window.scrollTo({top:Math.max(0,y),behavior:dicoCalme()?'auto':'smooth'});
+  var b=g.querySelector('.dc2-c-o');if(b)setTimeout(function(){b.focus({preventScroll:true})},dicoCalme()?0:420);
+}
+function dicoFav(id){
+  var a=dicoD(),p=a.favs.indexOf(id);
+  if(p>=0)a.favs.splice(p,1);else a.favs.push(id);
+  dicoSauver();
+  var on=p<0;
+  document.querySelectorAll('[data-fav="'+id+'"]').forEach(function(b){b.setAttribute('aria-pressed',on?'true':'false');var l=on?'Retirer des favoris':'Ajouter aux favoris';
+    if(!b.classList.contains('lg'))b.setAttribute('aria-label',l);b.setAttribute('data-tip',l);var s=b.querySelector('span');if(s)s.textContent=on?'Dans tes favoris':'Ajouter aux favoris';
+    if(on&&!dicoCalme()){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
+  dicoHautMaj();dicoNavMaj();
+  if(DICO.fav)dicoListeMaj();
+}
+
+/* ══════ La fiche d'un terme (panneau latéral) ══════ */
+function dicoOuvrir(id,depuis){
+  var t=dicoTerme(id);if(!t)return;
+  var ov=document.getElementById('dc2-fiche');
+  if(!ov){
+    ov=document.createElement('div');ov.id='dc2-fiche';ov.className='dc2-ov';ov.setAttribute('data-casse','non');
+    ov.innerHTML='<div class="dc2-voile" data-fermer></div><aside class="dc2-p" role="dialog" aria-modal="true" aria-labelledby="dc2-p-t"></aside>';
+    ov.addEventListener('click',dicoFicheClic);
+    ov.addEventListener('keydown',dicoFicheTouche);
+    document.body.appendChild(ov);
+  }
+  var deja=ov.classList.contains('on');
+  if(!deja)DICO.retour=depuis&&depuis.focus?depuis:document.activeElement;
+  DICO.ouvert=id;
+  var p=ov.querySelector('.dc2-p'),c=dicoCat(t.c),a=dicoD(),cr=a.cartes[id],auj=dicoAuj();
+  p.setAttribute('style',dicoStyle(t));
+  var liste=DICO.vus.indexOf(id)>=0?DICO.vus:dicoTries().map(function(x){return x.i});
+  var pos=liste.indexOf(id);
+  var etat=!cr?'Pas encore révisée en carte mémoire.'
+    :(cr.n||0)>=DICO_APPRIS?'Apprise : sue '+dicoPlur(cr.n,'fois')+' de suite. Elle revient '+(cr.prochain<=auj?'aujourd’hui':'le '+dicoJourLib(cr.prochain,{day:'numeric',month:'long'}))+'.'
+    :(cr.n||0)>0?'Sue une fois. Elle revient '+(cr.prochain<=auj?'aujourd’hui':'le '+dicoJourLib(cr.prochain,{day:'numeric',month:'long'}))+'.'
+    :'À revoir : elle revient dans tes prochaines cartes.';
+  var m=t.m&&DICO_MINOTOR[t.m];
+  p.innerHTML='<header class="dc2-p-h"><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span>'
+      +'<span class="dc2-p-pos">'+(pos+1)+' / '+liste.length+'</span>'
+      +'<button type="button" class="dc2-x" data-fermer aria-label="Fermer la fiche">'+dicoIco('croix')+'</button></header>'
+    +'<div class="dc2-p-b">'
+      +'<div class="dc2-p-mot" aria-hidden="true">'+dicoE(t.t)+'</div>'
+      +'<h2 id="dc2-p-t" tabindex="-1">'+dicoT(t.t)+'</h2>'+(t.en?'<em class="dc2-p-en">En anglais : '+dicoT(t.en)+'</em>':'')
+      +'<p class="dc2-p-d">'+dicoT(t.d)+'</p>'
+      +(t.x?'<div class="dc2-ex"><span>Exemple</span><p>'+dicoT(t.x)+'</p></div>':'')
+      +((t.l||[]).length?'<div class="dc2-p-s"><h3>Termes liés</h3><div class="dc2-lies">'+t.l.map(function(i){var u=dicoTerme(i);if(!u)return '';var uc=dicoCat(u.c);
+          return '<button type="button" class="dc2-lie" data-lie="'+i+'" style="'+dicoStyle(u)+'"><i class="dc2-pt"></i>'+dicoT(u.t)+'</button>'}).join('')+'</div></div>':'')
+      +(m?'<div class="dc2-p-s"><h3>Dans Minotor</h3><button type="button" class="dc2-go" data-go="'+t.m+'"><span class="dc2-tuile">'+dicoIco(DICO_MIC[t.m]||'livre')+'</span><span><b>'+dicoE(m[0])+'</b><small>La notion y sert : ouvre-le</small></span>'+dicoIco('fleche')+'</button></div>':'')
+      +'<div class="dc2-p-s"><h3>Ta carte mémoire</h3><p class="dc2-p-mc">'+dicoIco('cartes')+dicoE(etat)+'</p></div>'
+    +'</div>'
+    +'<footer class="dc2-p-f"><button type="button" class="dc2-btn sm" data-pas="-1" aria-label="Terme précédent"'+(pos<=0?' disabled':'')+'>'+dicoIco('gauche')+'<span>Précédent</span></button>'
+      +'<button type="button" class="dc2-fav lg" data-fav="'+id+'" aria-pressed="'+dicoEstFav(id)+'" data-tip="'+(dicoEstFav(id)?'Retirer des favoris':'Ajouter aux favoris')+'">'+dicoIco('etoile')+'<span>'+(dicoEstFav(id)?'Dans tes favoris':'Ajouter aux favoris')+'</span></button>'
+      +'<button type="button" class="dc2-btn sm" data-pas="1" aria-label="Terme suivant"'+(pos>=liste.length-1?' disabled':'')+'><span>Suivant</span>'+dicoIco('droite')+'</button></footer>';
+  p._liste=liste;
+  if(!deja){ov.classList.add('on');document.documentElement.classList.add('dc2-bloque')}
+  else if(!dicoCalme()){p.classList.remove('change');void p.offsetWidth;p.classList.add('change')}
+  p.querySelector('.dc2-p-b').scrollTop=0;
+  var h2=p.querySelector('#dc2-p-t');setTimeout(function(){h2.focus({preventScroll:true})},deja?0:30);
+}
+function dicoFermer(){
+  var ov=document.getElementById('dc2-fiche');if(!ov||!ov.classList.contains('on'))return;
+  ov.classList.remove('on');document.documentElement.classList.remove('dc2-bloque');DICO.ouvert=null;
+  var r=DICO.retour;DICO.retour=null;
+  if(r&&document.contains(r)&&r.focus)r.focus({preventScroll:true});
+  else if(DICO._ouvrant){var b=document.querySelector('#dico [data-ouvrir="'+DICO._ouvrant+'"]');if(b)b.focus({preventScroll:true})}
+}
+function dicoFicheClic(e){
+  var el;
+  if(e.target.closest('[data-fermer]')){dicoFermer();return}
+  if((el=e.target.closest('[data-fav]'))){dicoFav(el.dataset.fav);return}
+  if((el=e.target.closest('[data-lie]'))){dicoOuvrir(el.dataset.lie);return}
+  if((el=e.target.closest('[data-pas]'))){dicoPas(+el.dataset.pas);return}
+  if((el=e.target.closest('[data-go]'))){var m=DICO_MINOTOR[el.dataset.go];dicoFermer();if(m)setTimeout(function(){try{m[1]()}catch(x){console.error(x)}},60);return}
+}
+function dicoPas(n){
+  var p=document.querySelector('#dc2-fiche .dc2-p');if(!p||!p._liste)return;
+  var i=p._liste.indexOf(DICO.ouvert)+n;if(i<0||i>=p._liste.length)return;
+  dicoOuvrir(p._liste[i]);
+}
+function dicoFicheTouche(e){
+  if(e.key==='Escape'){if(document.querySelector('.jda-ov'))return;e.preventDefault();e.stopPropagation();dicoFermer();return}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();dicoPas(e.key==='ArrowLeft'?-1:1);return}
+  if(e.key==='Tab'){
+    var f=[].slice.call(document.querySelectorAll('#dc2-fiche .dc2-p button:not([disabled]),#dc2-fiche .dc2-p [tabindex="-1"]'));
+    if(!f.length)return;var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===a)){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+}
+
+/* ══════ Le coin apprentissage : les paquets ══════ */
+function dicoDeckRail(qui,cur){
+  var nb={};DICO_TERMES.forEach(function(t){nb[t.c]=(nb[t.c]||0)+1});
+  var b=function(k,lab,st){return '<button type="button" class="dc2-dk" data-deck="'+qui+'" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(st?' style="'+st+'"':'')+'><i class="dc2-pt"></i>'+dicoE(lab)+'</button>'};
+  return '<div class="dc2-dks" role="group" aria-label="Le paquet">'+b('tous','Tout le lexique')+DICO_CATS.map(function(c){return b(c.k,c.n,'--c:'+c.c+';--cr:'+dicoRgb(c.c))}).join('')+'</div>';
+}
+function dicoDeck(qui,v){
+  if(qui==='mc'){DICO.mcDeck=v;DICO.mc=null;dicoMcMaj();var b=document.querySelector('#dc2-coin-mc [data-v="'+v+'"]');if(b)b.focus()}
+  else{DICO.qzDeck=v;if(DICO.qz&&!DICO.qz.fini&&DICO.qz.i>0){}else DICO.qz=null;dicoQzMaj();var c=document.querySelector('#dc2-coin-qz [data-v="'+v+'"]');if(c)c.focus()}
+}
+
+/* ══════ Les cartes mémoire ══════ */
+function dicoMcPreparer(prio){
+  var a=dicoD(),deck=DICO.mcDeck,auj=dicoAuj();
+  var dus=dicoDus(deck).sort(function(x,y){return (a.cartes[x.i].prochain||'').localeCompare(a.cartes[y.i].prochain||'')}).map(function(t){return t.i});
+  if(prio&&prio.length)dus=prio.concat(dus.filter(function(i){return prio.indexOf(i)<0}));
+  var neuves=dicoMelange(DICO_TERMES.filter(function(t){return !a.cartes[t.i]&&(deck==='tous'||t.c===deck)}),Math.round(Date.parse(auj+'T00:00:00Z')/864e5)+7).map(function(t){return t.i});
+  var file=dus.slice(0,DICO_SERIE);
+  for(var i=0;file.length<DICO_SERIE&&i<neuves.length;i++)file.push(neuves[i]);
+  DICO.mc={file:file,i:0,ret:false,sus:0,rev:0,rejoue:{},fini:!file.length,vide:!file.length,dus:dus.length,neuves:neuves.length};
+}
+function dicoMcMaj(){
+  var h=document.getElementById('dc2-coin-mc');if(!h)return;
+  if(!DICO.mc)dicoMcPreparer();
+  var M=DICO.mc, n=M.file.length;
+  var tete='<div class="dc2-plq-h"><span class="dc2-tuile">'+dicoIco('cartes')+'</span><div><h3>Cartes mémoire</h3><p>Le terme d’un côté, la définition de l’autre. Sois honnête : c’est ce qui fait marcher la répétition.</p></div>'
+    +'<span class="dc2-x-pil">'+dicoPlur(M.dus,'à revoir','à revoir')+' · '+dicoPlur(M.neuves,'nouvelle')+'</span></div>'+dicoDeckRail('mc',DICO.mcDeck);
+  if(M.fini){
+    var tot=M.sus+M.rev;
+    h.innerHTML=tete+'<div class="dc2-mc-fin">'
+      +(M.vide?'<span class="dc2-tuile gr">'+dicoIco('coche')+'</span><b>Tout est à jour dans ce paquet</b><span>Aucune carte à revoir ni à découvrir aujourd’hui. Reviens demain, ou choisis un autre paquet.</span>'
+        :dicoAnneauHTML(M.sus,tot,'sues')+'<b>Série terminée</b><span>'+dicoPlur(M.sus,'carte sue','cartes sues')+', '+dicoPlur(M.rev,'à revoir','à revoir')+'. Les cartes sues reviendront plus tard, les autres très vite.</span>')
+      +'<button type="button" class="dc2-btn clair" data-mc="encore">'+dicoIco('retourner')+'Une autre série</button></div>';
+    return;
+  }
+  var id=M.file[M.i],t=dicoTerme(id),c=dicoCat(t.c),cr=dicoD().cartes[id];
+  var bande='<div class="dc2-mc-pr" aria-hidden="true"><i style="width:'+Math.round(M.i/n*100)+'%"></i></div>'
+    +'<div class="dc2-mc-et"><span>Carte '+(M.i+1)+' sur '+n+'</span><span>'+(!cr?'Nouvelle':(cr.n||0)>0?'Sue '+dicoPlur(cr.n,'fois'):'À revoir')+'</span></div>';
+  var carte='<div class="dc2-mc-sc"><button type="button" class="dc2-mc-c'+(M.ret?' ret':'')+(M.entre&&!dicoCalme()?' entre':'')+'" id="dc2-mc-c" data-mc="tourner" style="'+dicoStyle(t)+'" aria-pressed="'+M.ret+'" aria-label="'+(M.ret?'Définition de '+dicoE(t.t)+'. Retourner la carte':'Terme : '+dicoE(t.t)+'. Retourner pour voir la définition')+'">'
+      +'<span class="dc2-mc-in">'
+        +'<span class="dc2-mc-f recto"><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span><b>'+dicoT(t.t)+'</b>'+(t.en?'<em>'+dicoT(t.en)+'</em>':'')+'<small>'+dicoIco('retourner')+'Retourne la carte pour voir la définition</small></span>'
+        +'<span class="dc2-mc-f verso"><span class="dc2-mc-vt">'+dicoT(t.t)+'</span><span class="dc2-mc-vd">'+dicoT(t.d)+'</span>'+(t.x?'<span class="dc2-mc-vx">'+dicoT(t.x)+'</span>':'')+'</span>'
+      +'</span></button></div>';
+  var act=M.ret?'<div class="dc2-mc-act"><button type="button" class="dc2-btn rev" data-mc="revoir">'+dicoIco('retourner')+'À revoir</button><button type="button" class="dc2-btn sus" data-mc="savais">'+dicoIco('coche')+'Je savais</button></div>'
+    :'<div class="dc2-mc-act"><button type="button" class="dc2-btn clair large" data-mc="tourner">'+dicoIco('retourner')+'Retourner la carte</button></div>';
+  h.innerHTML=tete+bande+carte+act;
+  M.entre=false;
+}
+function dicoMcAction(k){
+  var M=DICO.mc;if(!M)return;
+  if(k==='encore'){dicoMcPreparer();dicoMcMaj();var c=document.getElementById('dc2-mc-c');if(c)c.focus({preventScroll:true});return}
+  if(M.fini)return;
+  if(k==='tourner'){
+    M.ret=!M.ret;
+    var b=document.getElementById('dc2-mc-c');
+    if(b&&!dicoCalme()){
+      // On retourne la carte en place (la transition joue), puis on change les boutons.
+      b.classList.toggle('ret',M.ret);b.setAttribute('aria-pressed',M.ret);
+      var act=document.querySelector('#dc2-coin-mc .dc2-mc-act');
+      if(act)act.outerHTML=M.ret?'<div class="dc2-mc-act"><button type="button" class="dc2-btn rev" data-mc="revoir">'+dicoIco('retourner')+'À revoir</button><button type="button" class="dc2-btn sus" data-mc="savais">'+dicoIco('coche')+'Je savais</button></div>'
+        :'<div class="dc2-mc-act"><button type="button" class="dc2-btn clair large" data-mc="tourner">'+dicoIco('retourner')+'Retourner la carte</button></div>';
+      var t=dicoTerme(M.file[M.i]);b.setAttribute('aria-label',M.ret?'Définition de '+t.t+'. Retourner la carte':'Terme : '+t.t+'. Retourner pour voir la définition');
+    }else dicoMcMaj();
+    var f=document.querySelector('#dc2-coin-mc [data-mc="'+(M.ret?'savais':'tourner')+'"]');
+    if(f&&document.activeElement&&!document.activeElement.closest('.dc2-mc-c'))f.focus({preventScroll:true});
+    return;
+  }
+  if(k==='savais'||k==='revoir'){
+    var id=M.file[M.i],a=dicoD(),c=a.cartes[id]||{n:0,prochain:''},auj=dicoAuj();
+    if(k==='savais'){c.n=Math.min((c.n||0)+1,DICO_INTERV.length-1);c.prochain=dicoDecale(auj,DICO_INTERV[c.n]);M.sus++}
+    else{c.n=0;c.prochain=auj;M.rev++;if(!M.rejoue[id]){M.rejoue[id]=1;M.file.push(id)}}
+    a.cartes[id]=c;dicoSerieTouche();dicoSauver();
+    M.i++;M.ret=false;M.entre=true;
+    if(M.i>=M.file.length)M.fini=true;
+    dicoMcMaj();dicoHautMaj();
+    var n=document.getElementById('dc2-mc-c')||document.querySelector('#dc2-coin-mc [data-mc="encore"]');
+    if(n)n.focus({preventScroll:true});
+  }
+}
+function dicoAnneauHTML(v,tot,lib){
+  var p=tot?v/tot:0,r=34,C=2*Math.PI*r;
+  return '<span class="dc2-an" style="--p:'+p.toFixed(3)+'"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="f" cx="40" cy="40" r="'+r+'"/>'
+    +'<circle class="v" cx="40" cy="40" r="'+r+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 40 40)"/></svg>'
+    +'<b>'+v+'<small>/'+tot+'</small></b><em>'+dicoE(lib)+'</em></span>';
+}
+
+/* ══════ Le quiz ══════ */
+function dicoQzLancer(){
+  var deck=DICO.qzDeck,pool=DICO_TERMES.filter(function(t){return deck==='tous'||t.c===deck});
+  if(pool.length<10)pool=DICO_TERMES.slice();
+  var choisis=dicoAlea(pool).slice(0,10);
+  var qs=choisis.map(function(t,k){
+    var memes=DICO_TERMES.filter(function(u){return u.c===t.c&&u.i!==t.i});
+    var autres=dicoAlea(memes.length>=3?memes:DICO_TERMES.filter(function(u){return u.i!==t.i})).slice(0,3);
+    return {id:t.i,type:k%2?'terme':'def',ops:dicoAlea([t].concat(autres)).map(function(u){return u.i}),rep:null};
+  });
+  DICO.qz={qs:qs,i:0,fini:false,score:0,record:false};
+}
+/* Dans une définition posée en question, le terme lui-même est masqué. */
+function dicoMasque(t){
+  var h=dicoT(t.d);
+  var mots=[t.t,t.en].concat(t.t.split(/ et |, /),(t.en||'').split(/ \/ |, | et /)).filter(function(m,i,l){return m&&m.trim().length>=2&&l.indexOf(m)===i})
+    .sort(function(a,b){return b.length-a.length});
+  mots.forEach(function(m){
+    var re=new RegExp('(^|[^\\p{L}\\p{N}])('+dicoT(m.trim()).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}\\p{N}])','giu');
+    h=h.replace(re,'$1\u0001');
+  });
+  return h.replace(/\u0001/g,'<i class="dc2-cache">……</i>');
+}
+function dicoQzMaj(){
+  var h=document.getElementById('dc2-coin-qz');if(!h)return;
+  var a=dicoD(),Q=DICO.qz;
+  var tete='<div class="dc2-plq-h"><span class="dc2-tuile">'+dicoIco('quiz')+'</span><div><h3>Le quiz</h3><p>Dix questions tirées du lexique, chacune corrigée et expliquée.</p></div>'
+    +'<span class="dc2-x-pil">Record '+(a.quiz.faits?(a.quiz.meilleur||0)+'/10':'—')+'</span></div>';
+  if(!Q){
+    h.innerHTML=tete+dicoDeckRail('qz',DICO.qzDeck)+'<div class="dc2-qz-dep">'
+      +'<div class="dc2-qz-st"><div><b>'+(a.quiz.faits?(a.quiz.meilleur||0):'—')+'<small>/10</small></b><span>Ton meilleur score</span></div>'
+        +'<div><b>'+(a.quiz.faits||0)+'</b><span>'+(a.quiz.faits>1?'Quiz faits':'Quiz fait')+'</span></div>'
+        +'<div><b>'+(a.quiz.dernier!=null&&a.quiz.faits?a.quiz.dernier+'<small>/10</small>':'—')+'</b><span>Le dernier</span></div></div>'
+      +'<p>Deux sortes de questions : retrouver le terme d’après sa définition, ou la définition d’un terme. Réponds à la souris, au doigt, ou avec les touches 1 à 4.</p>'
+      +'<button type="button" class="dc2-btn clair large" data-qz="lancer">'+dicoIco('fleche')+'Lancer le quiz</button></div>';
+    return;
+  }
+  var crans='<div class="dc2-qz-crans" aria-hidden="true">'+Q.qs.map(function(q,i){return '<i class="'+(q.rep==null?(i===Q.i&&!Q.fini?'cur':''):(q.ops[q.rep]===q.id?'ok':'ko'))+'"></i>'}).join('')+'</div>';
+  if(Q.fini){
+    var faux=Q.qs.filter(function(q){return q.ops[q.rep]!==q.id});
+    var msg=Q.score===10?'Sans faute. Le lexique n’a plus de secret pour toi.':Q.score>=8?'Très solide : relis les quelques corrections.':Q.score>=5?'Une bonne base. Les corrections ci-dessous t’aident à finir le travail.':'Le lexique t’attend : relis les fiches corrigées, puis retente.';
+    h.innerHTML=tete+crans+'<div class="dc2-qz-fin">'+dicoAnneauHTML(Q.score,10,'justes')
+      +'<div><b>'+(Q.record?'<span class="dc2-rec">Nouveau record</span>':'')+dicoE(msg)+'</b>'
+      +'<div class="dc2-qz-fa"><button type="button" class="dc2-btn clair" data-qz="lancer">'+dicoIco('retourner')+'Rejouer</button>'
+      +(faux.length?'<button type="button" class="dc2-btn" data-qz="erreurs">'+dicoIco('cartes')+'Revoir mes erreurs en cartes</button>':'')+'</div></div></div>'
+      +'<ol class="dc2-corr">'+Q.qs.slice().sort(function(x,y){return (x.ops[x.rep]===x.id)-(y.ops[y.rep]===y.id)}).map(function(q){var t=dicoTerme(q.id),ok=q.ops[q.rep]===q.id,mauv=dicoTerme(q.ops[q.rep]);
+        return '<li class="'+(ok?'ok':'ko')+'"><span class="dc2-corr-i">'+dicoIco(ok?'coche':'croix')+'</span><div><button type="button" class="dc2-corr-t" data-ouvrir="'+t.i+'">'+dicoT(t.t)+'</button>'
+          +(ok?'':'<small>Tu as répondu « '+dicoT(q.type==='def'?mauv.t:dicoPhrase1(mauv.d))+' »</small>')
+          +'<p>'+dicoT(dicoPhrase1(t.d))+'</p></div></li>'}).join('')+'</ol>';
+    return;
+  }
+  var q=Q.qs[Q.i],t=dicoTerme(q.id),c=dicoCat(t.c),rep=q.rep!=null;
+  var enonce=q.type==='def'?'<span class="dc2-qz-k">Quel terme correspond à cette définition ?</span><p class="dc2-qz-e">'+dicoMasque(t)+'</p>'
+    :'<span class="dc2-qz-k">Que veut dire ce terme ?</span><p class="dc2-qz-e terme"><b>'+dicoT(t.t)+'</b>'+(t.en?'<em>'+dicoT(t.en)+'</em>':'')+'</p>';
+  var ops='<div class="dc2-ops'+(q.type==='terme'?' longs':'')+'" role="group" aria-label="Les réponses">'+q.ops.map(function(o,k){var u=dicoTerme(o);
+    var cl=rep?(o===q.id?' juste':(k===q.rep?' faux':' eteint')):'';
+    return '<button type="button" class="dc2-op'+cl+'" data-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+(q.type==='def'?dicoT(u.t):dicoT(dicoPhrase1(u.d)))+'</span>'
+      +(rep&&o===q.id?dicoIco('coche'):rep&&k===q.rep?dicoIco('croix'):'')+'</button>'}).join('')+'</div>';
+  var ex='';
+  if(rep){var ok=q.ops[q.rep]===q.id;
+    ex='<div class="dc2-qz-ex '+(ok?'ok':'ko')+'" role="status"><b>'+dicoIco(ok?'coche':'croix')+(ok?'Bonne réponse':'Pas tout à fait : c’était « '+dicoT(t.t)+' »')+'</b>'
+      +'<p><strong>'+dicoT(t.t)+'</strong> : '+dicoT(t.d)+'</p>'
+      +'<div class="dc2-qz-fa"><button type="button" class="dc2-btn sm" data-ouvrir="'+t.i+'">'+dicoIco('livre')+'Voir la fiche</button>'
+      +'<button type="button" class="dc2-btn clair" data-qz="suivante">'+(Q.i>=Q.qs.length-1?'Voir mon score':'Question suivante')+dicoIco('fleche')+'</button></div></div>';
+  }
+  h.innerHTML=tete+crans+'<div class="dc2-qz-q'+(Q.entre&&!dicoCalme()?' entre':'')+'" style="'+dicoStyle(t)+'"><div class="dc2-qz-n"><span>Question '+(Q.i+1)+' sur '+Q.qs.length+'</span><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span></div>'+enonce+ops+ex+'</div>';
+  Q.entre=false;
+}
+function dicoQzRepondre(k){
+  var Q=DICO.qz,q=Q&&Q.qs[Q.i];if(!q||q.rep!=null)return;
+  q.rep=k;if(q.ops[k]===q.id)Q.score++;
+  dicoQzMaj();
+  var s=document.querySelector('#dc2-coin-qz [data-qz="suivante"]');if(s)s.focus({preventScroll:true});
+}
+function dicoQzAction(k,el){
+  if(k==='lancer'){dicoQzLancer();DICO.qz.entre=true;dicoQzMaj();var o=document.querySelector('#dc2-coin-qz .dc2-op');if(o)o.focus({preventScroll:true});return}
+  var Q=DICO.qz;if(!Q)return;
+  if(k==='rep'){if(el.getAttribute('aria-disabled')==='true')return;dicoQzRepondre(+el.dataset.k);return}
+  if(k==='suivante'){
+    if(Q.i>=Q.qs.length-1){
+      Q.fini=true;var a=dicoD();a.quiz.faits=(a.quiz.faits||0)+1;
+      Q.record=Q.score>(a.quiz.meilleur||0)&&a.quiz.faits>1;
+      a.quiz.meilleur=Math.max(a.quiz.meilleur||0,Q.score);a.quiz.dernier=Q.score;a.quiz.der=dicoAuj();
+      dicoSerieTouche();dicoSauver();dicoQzMaj();dicoHautMaj();
+      var r=document.querySelector('#dc2-coin-qz [data-qz="lancer"]');if(r)r.focus({preventScroll:true});
+    }else{Q.i++;Q.entre=true;dicoQzMaj();var o=document.querySelector('#dc2-coin-qz .dc2-op');if(o)o.focus({preventScroll:true})}
+    return;
+  }
+  if(k==='erreurs'){
+    var a2=dicoD(),auj=dicoAuj(),ids=Q.qs.filter(function(q){return q.ops[q.rep]!==q.id}).map(function(q){return q.id});
+    ids.forEach(function(i){a2.cartes[i]={n:0,prochain:auj}});dicoSauver();
+    DICO.mcDeck='tous';dicoMcPreparer(ids);dicoMcMaj();dicoHautMaj();
+    var mc=document.getElementById('dc2-coin-mc');if(mc){mc.scrollIntoView({behavior:dicoCalme()?'auto':'smooth',block:'start'});var c=document.getElementById('dc2-mc-c');if(c)setTimeout(function(){c.focus({preventScroll:true})},dicoCalme()?0:450)}
+  }
+}
+
+/* Échap sur la page : ferme la fiche (son propre écouteur), sinon vide la recherche. */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||typeof currentView==='undefined'||currentView!=='dico')return;
+  var ov=document.getElementById('dc2-fiche');
+  if(ov&&ov.classList.contains('on')&&!document.querySelector('.jda-ov')){e.preventDefault();dicoFermer()}
+});
+/* Une autre vue : la fiche ne suit pas. */
+(function(){
+  var sw=window.switchView;
+  if(typeof sw!=='function'||sw._dico)return;
+  var w=function(v){if(v!=='dico')dicoFermer();return sw.apply(this,arguments)};
+  w._dico=1;window.switchView=w;
+})();
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->
@@ -71407,6 +72774,7 @@ var JD_V2_ICONES={
   'compta-global':'<path d="M4 19.5V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19.5A2 2 0 006 21.5h13"/><path d="M9 8h6M9 12h4"/>',
   'compta-mensuel':'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>',
   payout:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5"/>',
+  dico:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   commu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 014 5"/>',
   admin:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17a4 4 0 017 0"/>'
 };
@@ -71780,6 +73148,7 @@ function jdMenuReplier(off){
     ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
     ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
+    ['d','Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];
   // Les mêmes icônes au trait que la palette (⌘K).
@@ -71803,6 +73172,7 @@ function jdMenuReplier(off){
     menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
     aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
     fermer:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    livre:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
     clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>'
   };
   function ica(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
@@ -71831,7 +73201,7 @@ function jdMenuReplier(off){
     aide(false);if(a)(window.jdTransition||function(f){f()})(a[3]);
   });
   function aide(on){boite.classList.toggle('on',!!on)}
-  var puce=document.createElement('div');puce.className='v2-g';puce.innerHTML='<kbd>G</kbd><span>Aller à… H, C, F, R, K, O, E, S, M, A, N, V, U</span>';
+  var puce=document.createElement('div');puce.className='v2-g';puce.innerHTML='<kbd>G</kbd><span>Aller à… H, C, F, R, K, O, E, S, M, A, N, V, D, U</span>';
   document.body.appendChild(puce);
   var arme=0;
   function desarme(){arme=0;puce.classList.remove('on')}

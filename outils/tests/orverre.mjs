@@ -27,7 +27,7 @@ const scan=()=>p.evaluate(()=>{
   });
   return [...new Set(out)];
 });
-const vues=[['home','accueil'],['dashboard','tableau de bord'],['compta-global','compta'],['compta-mensuel','compta mois'],['payout','coffre-fort'],['risk','discipline'],
+const vues=[['home','accueil'],['dashboard','tableau de bord'],['compta-global','compta'],['compta-mensuel','compta mois'],['payout','coffre-fort'],['risk','discipline'],['dico','dictionnaire'],
   ['calendar','calendrier'],['sim','propfirms'],['comparateur','comparateur'],['commu','communauté'],['stats','statistiques'],['goals','objectifs'],['empire','empire'],['macro','macro'],['admin','admin']];
 const tous={};
 const noter=(ou,l)=>{l.forEach(x=>{(tous[x]=tous[x]||[]).push(ou)})};

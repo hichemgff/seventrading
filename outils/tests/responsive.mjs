@@ -21,7 +21,7 @@ const ferme=()=>p.evaluate(()=>{
   document.documentElement.classList.remove('cpf-bloque');
 });
 const etats=[];
-const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
+const vues=['home','dashboard','goals','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);

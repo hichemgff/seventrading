@@ -78,7 +78,7 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » —, Mois par mois,
-  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis Communauté seule, et Before 30 / Admin comme avant. Icônes du
+  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; **Apprendre** (Dictionnaire, `data-view="dico"`) ; puis Communauté seule, et Before 30 / Admin comme avant. Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
   **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
@@ -1227,6 +1227,48 @@ Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/inje
 `or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (moteur sur données synthétiques, relevé réel, écran,
 `empireGros` à 36 comptes ; 1440 900, 1280 800, 390 844, 360 740).
 
+### Le dictionnaire (`outils/apprendre/` : `lexique.js`, `dico.js`, `dico.css`)
+
+Demandé par l'utilisateur : « une section dictionnaire avec le lexique du trader, un coin apprentissage ». Menu
+**Apprendre → Dictionnaire** (vue `dico`, juste avant Communauté ; icône `dico` de `JD_V2_ICONES`), palette ⌘K (la page
+« Dictionnaire du trader », et chaque terme dans le groupe « Lexique » — **seulement quand on cherche**, `q:1`), G puis D.
+Un seul hôte `#dico` (`data-casse="non"`) dessiné par `dicoRendre` ; tout est préfixé `dico` / `dc2-` (`dc-` est pris par les
+séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où `.dc2-pt`).
+- **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — les teintes vérifiées du
+  Mode Trading : Prop firms azur `#74B2F8`, Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`,
+  Analyse violet `#A852F1`, Macro orange `#F87103`, Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier
+  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**264 termes** `{i, t, en, c, d, x, l, m, a}` : nom,
+  nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de Minotor, mots de recherche)
+  et `DICO_MINOTOR` (clé → [libellé, ouverture] : équation, Discipline, challenges, financés, live, comparateur, stats,
+  calendrier, Mode Trading, comptabilité, coffre, objectifs, cycles). Des définitions, **jamais un conseil** ; aucune règle
+  d'une firme présentée comme générale (« selon la firme », « souvent »). Chiffres des contrats vérifiés (CME) : NQ 20 $ le
+  point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL
+  10 $ le tick, GC 10 $ le tick ; heures en New York et Paris. Un terme ajouté : identifiant unique, liens qui existent
+  (le test le vérifie), apostrophes typographiques.
+- **Le pupitre** `.dc2-salle` (verre gris, sol, halo `--mx/--my`, faisceau, mot « LEXIQUE » géant en contour ; `--t` = la
+  couleur de la catégorie du terme du jour) : titre, la recherche `#dc2-q` (combobox ; n'est jamais redessinée, garde la main ;
+  liste `.dc2-res` : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
+  définition, `dicoScore` ; surlignage `dicoMarque`), « Cartes mémoire » / « Quiz » (défilent jusqu'au coin), **le terme du
+  jour** (`dicoDuJour` : un par jour de Paris, `(jour × 97 + 13) mod N`, tous vus avant qu'un revienne) et cinq instruments
+  (termes appris, à revoir aujourd'hui, série de jours, meilleur quiz, favoris).
+- **Les termes** : catégories en pastilles avec leur nombre (+ Favoris), index A → Z (lettres vides éteintes ; un clic déplie
+  tout et y va), cartes `.dc2-c` rangées par lettre (36 puis « Voir les N autres » sans filtre ; une recherche les range par
+  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
+  700 px) : catégorie, rang dans la liste, définition, exemple, termes liés cliquables, « Dans Minotor » (ferme et ouvre l'écran),
+  état de la carte mémoire, Précédent / Suivant (et ← →), favori ; Échap, piège du focus, retour du focus.
+- **Le coin apprentissage** : **cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord puis des nouvelles tirées
+  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic —, « Je savais » (vert) = `n+1`, revient dans
+  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » (rouge) = `n=0`, revient aujourd'hui et en fin de série ;
+  **apprise** à `n ≥ 2`) et **le quiz** (`dicoQzLancer` : 10 termes au hasard, distracteurs de la même catégorie, une question
+  sur deux « quel terme ? » — le terme est masqué dans la définition, `dicoMasque` — ou « que veut dire ? » ; touches 1 à 4 ;
+  correction expliquée à chaque question, score en anneau, « Nouveau record », correction complète erreurs d'abord,
+  « Revoir mes erreurs en cartes »). Vert / rouge pleins seulement pour juste / faux ; pas d'or.
+- **Données** : `data.apprendre = {favs:[id], cartes:{id:{n, prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der,
+  max}}` (`dicoD`, écrit par `saveUserData`) ; la série compte les jours où une carte a été répondue ou un quiz fini.
+- Animations à l'arrivée (`window.dicoEntree` posé par `switchView` : mot, sol, cascade des cartes, instruments ; cascade au
+  changement de catégorie `.dc2-casc`), retournement des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px.
+  Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `responsive.css`, JS à la fin). Test : `dico.mjs`.
+
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
 La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre`
@@ -1703,6 +1745,7 @@ node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
+node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
 node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach, états vides (et 390 844)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)

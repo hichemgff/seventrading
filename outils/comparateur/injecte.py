@@ -44,6 +44,11 @@ js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').rea
 CO = ICI.parent / 'comptes'
 css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css')) + _resp, 1)
 js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js'))
+# Le Dictionnaire (outils/apprendre/) : le lexique du trader, les cartes mémoire et le quiz. Styles avant
+# responsive.css (donc avant or-verre / or-rare), code à la fin (lexique.js d'abord : les données).
+AP = ICI.parent / 'apprendre'
+css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8')
 
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
