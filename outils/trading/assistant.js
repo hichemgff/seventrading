@@ -259,7 +259,7 @@ function mtDuNiveau(l){var t=l.charAt(0).toLowerCase()+l.slice(1);return /^ouver
 function mtNivCroise(){
   var N=MT.niveaux.n,C=MT.cotes.c,now=Date.now();if(!MT.ouvert||!C)return;
   var P=mtPref().as,us=mtMarche(now).etat==='us';
-  ['NQ','ES'].forEach(function(k){
+  ['NQ'].forEach(function(k){   // les niveaux du jour : le NQ seul
     var q=C[k],n=N&&N[k];if(!q||!isFinite(q.p))return;
     var prev=MTA.prix[k];MTA.prix[k]=q.p;
     if(prev==null||!n||!P.niv||prev===q.p)return;
@@ -499,10 +499,10 @@ function mtFlashNeufs(L){
   var now=Date.now(),mots=mtMots();
   L.slice().sort(function(a,b){return a.d-b.d}).forEach(function(t){
     if(!t||!(t.d>now-10*60000))return;           // un titre ancien qui réapparaît ne s'affiche pas
-    var imp=mtImportant(t.t),mot=mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
-    if(imp==='donnee'||(imp!=='cle'&&!mot))return;   // un chiffre américain : le chrono s'en charge
+    var imp=mtImportant(t),mot=mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
+    if(imp==='donnee'||(imp!=='rouge'&&!mot))return;   // un chiffre américain : le chrono s'en charge
     if(MTA.flash.file.some(function(x){return x.id===t.id})||(MTA.flash.cur&&MTA.flash.cur.id===t.id))return;
-    MTA.flash.file.push({id:t.id,t:t.t,d:t.d,l:t.l,mot:imp!=='cle'});
+    MTA.flash.file.push({id:t.id,t:t.t,d:t.d,l:t.l,mot:imp!=='rouge'});
   });
   if(MTA.flash.file.length>6)MTA.flash.file=MTA.flash.file.slice(-6);
   mtFlashCompteur();

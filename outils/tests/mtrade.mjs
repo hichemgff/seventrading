@@ -50,7 +50,9 @@ const titres=[
   [cpi+40000,'Nasdaq futures drop 0.6% after hotter CPI']
 ];
 // Chaque titre garde son identifiant (comme les guid de FinancialJuice), même ajouté plus tard au tableau.
-const fil=()=>({t:maintenant,titres:titres.map(([d,t],i)=>({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i})).filter(x=>x.d<=maintenant)
+// Les titres rouges chez FinancialJuice arrivent avec r:1 (api/fil lit leur niveau) : seuls ceux-là sont « importants ».
+const ROUGES=/Waller|Trump says new tariffs|Nasdaq futures drop|White House says|Fed Chair Powell/;
+const fil=()=>({t:maintenant,rg:true,titres:titres.map(([d,t],i)=>Object.assign({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i},ROUGES.test(t)?{r:1}:{})).filter(x=>x.d<=maintenant)
   .sort((a,b)=>b.d-a.d)});
 const sp=(a,b,n=24)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)+Math.sin(i)*(b-a)*.15).toFixed(2));
 const cote=(p,pc)=>({p,pc,pct:(p-pc)/pc*100,s:sp(pc,p)});
@@ -126,7 +128,7 @@ ok(s0.scroll==='hidden','la page derrière ne défile plus');
 // ── L'assistant à l'ouverture ──
 // Le fil contient déjà des titres importants (tarifs de Trump, Waller) : aucun ne s'affiche en grand.
 const a0=await p.evaluate(()=>({amorce:MT.fil.amorce,file:MTA.flash.file.length,cur:!!MTA.flash.cur,cache:document.getElementById('mt-flash').hidden,
-  imp:(MT.fil.titres||[]).filter(t=>mtImportant(t.t)==='cle').length,moment:document.getElementById('mt').dataset.moment,mo:(document.querySelector('.mt-mo')||{}).textContent,
+  imp:(MT.fil.titres||[]).filter(t=>mtImportant(t)==='rouge').length,moment:document.getElementById('mt').dataset.moment,mo:(document.querySelector('.mt-mo')||{}).textContent,
   cs:(document.querySelector('.mt-bf-cs')||{}).textContent,avant:[...document.querySelectorAll('#mt-plan>.mt-b.avant')].map(b=>b.dataset.b).sort().join(','),
   pj:(document.querySelector('.mt-pj')||{}).textContent||'',pjb:!!document.querySelector('.mt-pj .mt-bt.or')}));
 ok(a0.amorce&&a0.imp>=2&&!a0.file&&!a0.cur&&a0.cache,'aucun titre déjà là à l’ouverture ne s’affiche en grand ('+a0.imp+' titres importants dans le fil)');
@@ -346,8 +348,15 @@ ok(ck.k.length===1&&ck.on===1&&ck.v&&/^1\/\d+$/.test(ck.sc),'cocher une règle :
 // ── Le fil ──
 const f0=await p.evaluate(()=>document.querySelectorAll('.mt-fil li').length);
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
-const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,imp:document.querySelectorAll('.mt-fil li.imp').length,d:document.querySelectorAll('.mt-tag-d').length}));
-ok(f1.n<f0&&f1.n===f1.imp&&f1.d===3,'filtre « Important » : '+f1.n+' sur '+f0+' (dont 3 données US)');
+const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,d:document.querySelectorAll('.mt-tag-d').length,
+  fond:(()=>{const l=document.querySelector('.mt-fil li.fj-rouge');return l?getComputedStyle(l).backgroundColor+'|'+getComputedStyle(l).backgroundImage+'|'+getComputedStyle(l.querySelector('a')).color:''})()}));
+ok(f1.n<f0&&f1.n===f1.r&&f1.d===0,'filtre « Important » : les titres rouges de FinancialJuice seulement, '+f1.n+' sur '+f0);
+ok(f1.fond==='rgb(180, 35, 42)|none|rgb(255, 255, 255)','une info rouge chez FinancialJuice : fond rouge plein, texte blanc ('+f1.fond+')');
+await p.click('.mt-b-fil .mt-rail button:has-text("Tout")');await p.waitForTimeout(100);
+const fRouge=await p.evaluate(()=>({rouges:[...document.querySelectorAll('.mt-fil li.fj-rouge a')].map(a=>a.textContent),trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(242, 85, 90\)/.test(b)}).length,
+  nvidia:!!document.querySelector('.mt-fil li:not(.fj-rouge) a[href$="/0"]')}));
+ok(fRouge.trait===0&&fRouge.nvidia&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),'« Tout » : seuls les titres rouges de FinancialJuice sont en rouge, aucun trait rouge deviné par mots-clés (Nvidia reste neutre)');
+await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
 await p.click('.mt-b-fil .mt-rail button:has-text("Mes mots")');await p.waitForTimeout(100);
 await p.fill('#mt-mot','yuan');await p.press('#mt-mot','Enter');await p.waitForTimeout(100);
 const f2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,m:document.querySelectorAll('.mt-fil mark').length,mots:JSON.parse(localStorage.getItem('jd-mt')).mots}));
@@ -361,6 +370,7 @@ const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].q
   ld:document.querySelectorAll('.mt-lds li').length,res:[...document.querySelectorAll('.mt-res-c')].map(e=>e.textContent),proche:document.querySelectorAll('.mt-res-c.proche').length,
   bf:document.querySelector('.mt-bf-ph').textContent,bfc:getComputedStyle(document.querySelector('.mt-bf-ph')).color}));
 ok(nv.nq.join(',')==='PDH,ONH,Prix,PDC,ONL,PDL'&&nv.prix==='31,000.00','l’échelle des niveaux NQ : '+nv.nq.join(' › '));
+ok(await p.evaluate(()=>document.querySelectorAll('.mt-niv').length===1&&/^NQ/.test(document.querySelector('.mt-niv-h b').textContent)&&!/\bES\b/.test(document.querySelector('.mt-b-niveaux').textContent)),'les niveaux du jour : le NQ seul, plus l’ES');
 ok(/Différé ~1\d min/.test(nv.dif),'le retard des cours est dit : '+nv.dif);
 ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvement attendu NQ : '+nv.mv[0]+' — '+nv.mvp);
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));

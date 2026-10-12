@@ -490,6 +490,18 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-fil li.neuf{animation:mtNeuf 3s ease-out}
 .mt-fil li.recent time::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--mt-c);vertical-align:1px;box-shadow:0 0 6px var(--mt-c)}
 @keyframes mtNeuf{0%{background:color-mix(in srgb,var(--mt-c) 22%,transparent)}100%{background:transparent}}
+/* Une info rouge chez FinancialJuice : fond rouge plein, comme sur leur site (choix de l'utilisateur) — et seulement elle. */
+.mt-fil li.fj-rouge{background:#B4232A;border-radius:10px;border-top-color:transparent;margin:3px 0}
+.mt-fil li.fj-rouge+li{border-top-color:transparent}
+.mt-fil li.fj-rouge::before{display:none}
+#mt .mt-fil li.fj-rouge a,#mt .mt-fil li.fj-rouge time{color:#fff}
+.mt-fil li.fj-rouge a{font-weight:500}
+#mt .mt-fil li.fj-rouge a:hover{color:#fff;text-decoration-color:rgba(255,255,255,.7)}
+.mt-fil li.fj-rouge a:focus-visible{outline-color:#fff}
+.mt-fil li.fj-rouge mark{background:rgba(0,0,0,.28);box-shadow:none}
+.mt-fil li.fj-rouge.recent time::after{background:#fff;box-shadow:none}
+.mt-fil li.fj-rouge.neuf{animation-name:mtNeufR}
+@keyframes mtNeufR{0%{background:#DC3A41}100%{background:#B4232A}}
 .mt-mots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
 .mt-mots form{display:flex;align-items:center;gap:6px;flex:1;min-width:200px}
 .mt-mots input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
@@ -555,10 +567,6 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-carte iframe{display:block}
 
 /* ── Un bloc étroit (sa propre largeur, pas celle de l'écran : un bloc se rétrécit librement) ── */
-@container mtb (min-width:600px){
-  .mt-nivs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
-  .mt-niv+.mt-niv{margin-top:0;padding-top:0;border-top:0;padding-left:24px;border-left:1px solid var(--mt-ln)}
-}
 @container mtb (max-width:440px){
   /* Au téléphone, la phase et la firme d'un compte passent sur deux lignes plutôt que d'être coupées. */
   .mt-cpt-n small{align-items:flex-start}

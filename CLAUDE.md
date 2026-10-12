@@ -961,15 +961,21 @@ heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changem
 instruments à filets : drawdown restant `ddEtat`, perte max du jour, taille max, news ; règle de scalping) ; **ta
 discipline** (`mtDscEtat`, partagé avec le briefing : les règles du jour de la Discipline, `riskItems`, cochées ici →
 `mtCocher` → bilan du soir ; frise des sessions en gris et des horaires du trader dans la couleur du bloc, avec
-« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil,
-trait rouge = important, trait blanc et « Donnée US » = chiffre américain, nouveau titre qui s'allume) ; **les niveaux
-du jour** NQ / ES (veille, nuit, ouverture, 30 premières minutes, en échelle autour du prix, retard affiché) ; **le
+« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
+**important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
+lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
+`.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
+s'allume) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
+premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
 `NASDAQ100`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
 **Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
-officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget), `api/agenda.js`
+officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
+donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
+`Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le
+dit pas), `api/agenda.js`
 (calendrier de la semaine de Forex Factory, CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 / 14 h de New York),
 `api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
@@ -1370,7 +1376,9 @@ d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bo
 verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête
 (`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une
 petite aiguille (`.vt-cf-aig`) — plus de triangle flou (« horrible »). Une version en verre gris et lingots verts a été
-essayée puis refusée : ne pas y revenir. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
+essayée puis refusée : ne pas y revenir. **Le survol d'un mois** (choix de l'utilisateur : « tout s'éclaire, ça rend pas bien ») : ses aiguilles
+restent fines et passent en ivoire, ses crans vides s'allument, les autres mois s'estompent (`.vt-cf2:has(.vt-sg:hover)`) —
+jamais de trait épaissi ni de grand halo. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
 vers la souris avec un projecteur, arrive en se retournant. **Les compartiments** : liseré du haut à la couleur de la firme,
 rang en filigrane (`.vt-cp-rg`), petite roue de porte qui tourne au survol (`.vt-cp-porte`), total en vert qui compte, barres
 pleines à la couleur de la firme, inclinaison et projecteur. **Les justificatifs** : la fente du coffre (`.vt-fente`, une

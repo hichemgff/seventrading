@@ -7,7 +7,7 @@
    le briefing, le chrono des news (et le chiffre qui tombe, et la règle news
    de chaque firme), tes comptes en séance (flat, drawdown, perte max du jour,
    taille), ta discipline (tes règles du jour à cocher, sessions et horaires),
-   le fil FinancialJuice, les niveaux du jour NQ / ES, le mouvement attendu,
+   le fil FinancialJuice, les niveaux du jour (NQ), le mouvement attendu,
    les poids lourds du Nasdaq et la carte thermique du Nasdaq 100.
    Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
@@ -17,7 +17,7 @@
    et journal du jour, pause anti-revanche, lumière du moment, plan du jour.
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
-  fil:{titres:null,vus:null,neufs:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
+  fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
   niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -32,7 +32,7 @@ var MT_BLOCS={
   comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
   discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
   fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
-  niveaux:{t:'Les niveaux du jour',s:'NQ et ES : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
+  niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
   carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
@@ -169,6 +169,8 @@ function mtFil(){
     if(!MT.fil.vus){MT.fil.vus={};L.forEach(function(x){MT.fil.vus[x.id]=1})}
     else L.forEach(function(x){if(!MT.fil.vus[x.id]){MT.fil.vus[x.id]=1;MT.fil.neufs[x.id]=now;neufs.push(x)}});
     if(!MT.fil.amorce){MT.fil.amorce=true;neufs=[]}
+    // Le rouge de FinancialJuice (lu sur ses 20 derniers titres) : gardé pour chaque titre, même quand il sort des 20.
+    MT.fil.rouges=MT.fil.rouges||{};L.forEach(function(x){if(x.r)MT.fil.rouges[x.id]=1});
     MT.fil.titres=L;MT.fil.err=false;MT.fil.t=now;
     if(neufs.length&&MT.ouvert&&typeof mtFlashNeufs==='function')mtFlashNeufs(neufs);
   }).catch(function(){MT.fil.err=true}).then(function(){MT.fil.enCours=false;mtRendreBloc('fil');mtRendreBloc('chrono');mtRendreBloc('briefing')});
@@ -972,13 +974,12 @@ function mtB_discipline(el,x){
 function mtVersDiscipline(){mtFermer();try{switchView('risk')}catch(_){}}
 
 /* ══════════ Le fil FinancialJuice ══════════ */
-var MT_CLES=['fed','fomc','rate cut','rate hike','interest rate','cpi','pce','ppi','payroll','non-farm','nonfarm','jobless','unemployment','gdp','ism','retail sales',
-  'treasury','yield','tariff','trump','white house','nasdaq','s&p','nvidia','apple','microsoft','amazon','meta','alphabet','google','tesla','broadcom',
-  'opec','war','attack','missile','sanction','shutdown','recession','default','downgrade','earnings','guidance','breaking'];
-var MT_CLES_RE=new RegExp('(^|[^a-z])('+MT_CLES.map(function(k){return k.replace(/[.*+?^${}()|[\]\\&]/g,'\\$&')+(k.length<5?'(?![a-z])':'')}).join('|')+')','i');
-function mtImportant(t){
-  if(/^US\b.*\bactual\b/i.test(t))return 'donnee';
-  return MT_CLES_RE.test(t)?'cle':'';
+// Important = rouge chez FinancialJuice, et seulement lui (choix de l'utilisateur : plus de mots-clés devinés) — le rouge
+// vient d'api/fil (r:1), gardé par titre dans MT.fil.rouges. Un chiffre américain tombé reste « Donnée US ».
+function mtImportant(x){
+  if(!x)return '';
+  if(x.r||(MT.fil.rouges&&MT.fil.rouges[x.id]))return 'rouge';
+  return /^US\b.*\bactual\b/i.test(x.t||'')?'donnee':'';
 }
 function mtMots(){return mtPref().mots.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean)}
 function mtSurligne(t,mots){
@@ -997,16 +998,16 @@ function mtB_fil(el,x){
   }
   if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil de FinancialJuice ne répond pas. Nouvel essai dans 30 secondes.');return}
   var F=L.filter(function(t){
-    if(P.filtre==='important')return !!mtImportant(t.t)||mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
+    if(P.filtre==='important')return mtImportant(t)==='rouge'||mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
     if(P.filtre==='mots')return mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
     return true;
   }).slice(0,60);
   var now=Date.now();
   h+=F.length?'<ul class="mt-fil" data-carre>'+F.map(function(t){
-    var imp=mtImportant(t.t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
+    var imp=mtImportant(t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
     // Un titre montré en grand rejoint le fil : sa ligne s'allume (l'animation reprend où elle en était si le fil se redessine).
     var fl=MT.fil.flashes[t.id],flashe=fl&&now-fl<4200;
-    return '<li data-id="'+esc(t.id)+'" class="'+(imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+(flashe?' flashe':'')+'"'+(flashe?' style="animation-delay:-'+((now-fl)/1000).toFixed(2)+'s"':'')+'><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
+    return '<li data-id="'+esc(t.id)+'" class="'+(imp==='rouge'?'imp fj-rouge':imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+(flashe?' flashe':'')+'"'+(flashe?' style="animation-delay:-'+((now-fl)/1000).toFixed(2)+'s"':'')+'><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
       +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer">'+mtSurligne(t.t,mots)+'</a>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
@@ -1041,7 +1042,8 @@ function mtB_niveaux(el,x){
   if(!N){el.innerHTML=mtAttente(MT.niveaux.err);return}
   var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0;
   if(x)x.innerHTML=ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
-  el.innerHTML='<div class="mt-nivs">'+['NQ','ES'].filter(function(k){return N[k]}).map(function(k){
+  // Le NQ seul (choix de l'utilisateur : plus l'ES).
+  el.innerHTML='<div class="mt-nivs">'+['NQ'].filter(function(k){return N[k]}).map(function(k){
     var n=N[k],L=mtLevels(n),p=n.prix;
     var rows=L.map(function(l){return {p:l[0],lib:l[1],c:l[2]}});
     rows.push({p:p,lib:'Dernier cours',c:'Prix',prix:true});
@@ -1166,7 +1168,7 @@ function mtB_briefing(el,x){
     var td=dp.join(' · ');lig.push({b:'discipline',p:pd,h:td.charAt(0).toUpperCase()+td.slice(1)});
   }
   // Le fil : le dernier titre important des trois dernières heures.
-  var tf=(MT.fil.titres||[]).filter(function(t){return t.d>now-3*3600e3&&!!mtImportant(t.t)}).sort(function(a,b){return b.d-a.d})[0];
+  var tf=(MT.fil.titres||[]).filter(function(t){return t.d>now-3*3600e3&&mtImportant(t)==='rouge'}).sort(function(a,b){return b.d-a.d})[0];
   if(tf){var ag=now-tf.d;lig.push({b:'fil',p:ag<15*60000?85:ag<3600e3?64:38,h:'<time>'+mtHM(tf.d)+'</time> '+esc(tf.t)})}
   // Les niveaux : où est le NQ, le niveau juste au-dessus et juste en dessous.
   if(nq&&isFinite(nq.prix)){
