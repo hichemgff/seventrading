@@ -50,27 +50,27 @@ function mdSeuil(n){return Math.round(60*(n-1)*(n-1)+40*(n-1))}
    cap capuche, epa épaulières, cape (couleur), couronne, cornes, aura (couleur). */
 var MD_CHEV={brun:0x3B2618,chatain:0x6A4628,noir:0x1A1512,blond:0xB8925A,roux:0x8A3E1E,gris:0x9A948C};
 var MD_SKINS=[
-  {id:'recrue',nom:'Recrue',quoi:'Le premier pas dans l’empire',ok:function(){return true},look:{haut:0xE4DCC8,bas:0x3A2A20,bottes:0x3A2A1E,ceinture:0x5A3E26,col:0xE8E0D0},
+  {id:'recrue',nom:'Citoyen',quoi:'Le premier pas dans l’empire',ok:function(){return true},look:{haut:0xE4DCC8,bas:0x3A2A20,bottes:0x3A2A1E,ceinture:0x5A3E26,col:0xE8E0D0},
     p:{t:'paysan',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.chatain}},
-  {id:'apprenti',nom:'Apprenti',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},look:{haut:0x5E5038,bas:0x2E261E,bottes:0x2A211A,ceinture:0x2B1E14},
-    p:{t:'paysan',v:2,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.brun}},
-  {id:'conquerant',nom:'Conquérant',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},look:{haut:0x6E5634,bas:0xCFC6B2,bottes:0x4A3222,ceinture:0x1E1A14},
-    p:{t:'rodeur',v:3,ch:{h:'raie',f:'longs'},cc:MD_CHEV.blond}},
-  {id:'finance',nom:'Financé',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},look:{haut:0x4E9A3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x5C3E26,cape:0x1F6A3C},
-    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.brun,cape:0x1F5A34}},
-  {id:'premier',nom:'Premier payout',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},look:{haut:0x2B3E6C,bas:0x1C2440,bottes:0xB07850,ceinture:0x1A1612},
-    p:{t:'rodeur',v:1,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.noir,fx:{h:.61,s:.85,v:.78},or:.6}},
-  {id:'serie5',nom:'Série verte',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},look:{haut:0x2F7D3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x2B2018,aura:0x2FCB6E},
-    p:{t:'rodeur',v:1,cap:true,aura:0x2FCB6E}},
-  {id:'marchand',nom:'Marchand',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},look:{haut:0x6E2230,bas:0x3A141C,bottes:0xB07850,ceinture:0xD9B44A,cape:0x4A1420},
+  {id:'apprenti',nom:'Éphèbe',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},look:{haut:0x5E5038,bas:0x2E261E,bottes:0x2A211A,ceinture:0x2B1E14},
+    p:{t:'paysan',v:2,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.brun,laurier:0x6A8A3A}},
+  {id:'conquerant',nom:'Hoplite',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},look:{haut:0x6E5634,bas:0xCFC6B2,bottes:0x4A3222,ceinture:0x1E1A14},
+    p:{t:'rodeur',v:3,ch:{h:'raie',f:'longs'},cc:MD_CHEV.blond,casque:{cimier:0x8E2A22},bouclier:{c:0x8E2A22,lance:true}}},
+  {id:'finance',nom:'Stratège',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},look:{haut:0x4E9A3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x5C3E26,cape:0x1F6A3C},
+    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.brun,cape:0x1F5A34,casque:{cimier:0xEDE6D8,travers:true}}},
+  {id:'premier',nom:'Thésée',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},look:{haut:0x2B3E6C,bas:0x1C2440,bottes:0xB07850,ceinture:0x1A1612},
+    p:{t:'rodeur',v:1,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.noir,fx:{h:.61,s:.85,v:.78},or:.6,laurier:0xC9952E,bouclier:{c:0x2A3E6E}}},
+  {id:'serie5',nom:'Coureur d’Olympie',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},look:{haut:0x2F7D3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x2B2018,aura:0x2FCB6E},
+    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.chatain,laurier:0x5E8A3A,aura:0x2FCB6E}},
+  {id:'marchand',nom:'Armateur',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},look:{haut:0x6E2230,bas:0x3A141C,bottes:0xB07850,ceinture:0xD9B44A,cape:0x4A1420},
     p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},barbe:true,cc:MD_CHEV.roux,fx:{h:.975,s:.85,v:.62},or:.75,cape:0x4A1420}},
-  {id:'serie10',nom:'Inarrêtable',quoi:'10 journées vertes d’affilée',ok:function(F){return F.serie>=10},prog:function(F){return [F.serie,10]},look:{haut:0x8A9098,bas:0x4A4E56,bottes:0xB07850,ceinture:0x2FCB6E,armure:0xB8C0C8,cape:0x1C6A3E,aura:0x4BE08A},
-    p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},cc:MD_CHEV.noir,fx:{gris:1,s:.12,v:.82},epa:true,cape:0x1C5A36,aura:0x4BE08A}},
-  {id:'live',nom:'Mage du live',quoi:'Un compte live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},look:{haut:0x4B2E96,bas:0x2A1E52,bottes:0xB07850,ceinture:0xC4B5FD,aura:0x8B5CF6},
+  {id:'serie10',nom:'Achille',quoi:'10 journées vertes d’affilée',ok:function(F){return F.serie>=10},prog:function(F){return [F.serie,10]},look:{haut:0x8A9098,bas:0x4A4E56,bottes:0xB07850,ceinture:0x2FCB6E,armure:0xB8C0C8,cape:0x1C6A3E,aura:0x4BE08A},
+    p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},cc:MD_CHEV.blond,fx:{gris:1,s:.12,v:.82},epa:true,cape:0x1C5A36,aura:0x4BE08A,casque:{cimier:0xD9B44A,or:true},bouclier:{c:0x1C2A4A,or:true,lance:true}}},
+  {id:'live',nom:'Pythie de Delphes',quoi:'Un compte live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},look:{haut:0x4B2E96,bas:0x2A1E52,bottes:0xB07850,ceinture:0xC4B5FD,aura:0x8B5CF6},
     p:{t:'rodeur',v:1,fx:{h:.74,s:.9,v:.8},cap:true,aura:0x8B5CF6}},
-  {id:'chevalier',nom:'Chevalier d’or',quoi:'10 000 $ de payouts',ok:function(F){return F.pay>=10000},prog:function(F){return [Math.round(F.pay),10000]},look:{haut:0xC9B488,bas:0xD8D0BC,bottes:0x6A4A30,ceinture:0xD9B44A,armure:0xD9B44A,cape:0x1F6A3C},
-    p:{t:'rodeur',v:3,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.blond,or:1,epa:true,cape:0x1F5A34}},
-  {id:'roi',nom:'Roi',quoi:'25 000 $ de payouts',ok:function(F){return F.pay>=25000},prog:function(F){return [Math.round(F.pay),25000]},look:{haut:0x5A2A7A,bas:0x2A1E30,bottes:0xB07850,ceinture:0xD9B44A,cape:0x5A2272,aura:0xD9B44A},
+  {id:'chevalier',nom:'Héraclès',quoi:'10 000 $ de payouts',ok:function(F){return F.pay>=10000},prog:function(F){return [Math.round(F.pay),10000]},look:{haut:0xC9B488,bas:0xD8D0BC,bottes:0x6A4A30,ceinture:0xD9B44A,armure:0xD9B44A,cape:0x1F6A3C},
+    p:{t:'rodeur',v:3,ch:{h:'raie',f:'chignons'},barbe:true,cc:MD_CHEV.brun,or:1,lion:true}},
+  {id:'roi',nom:'Minos, roi de Crète',quoi:'25 000 $ de payouts',ok:function(F){return F.pay>=25000},prog:function(F){return [Math.round(F.pay),25000]},look:{haut:0x5A2A7A,bas:0x2A1E30,bottes:0xB07850,ceinture:0xD9B44A,cape:0x5A2272,aura:0xD9B44A},
     p:{t:'rodeur',v:1,ch:{h:'raie',f:'longs'},barbe:true,cc:MD_CHEV.gris,fx:{h:.82,s:.8,v:.62},or:.9,couronne:true,cape:0x4A1C62,aura:0xD9B44A}},
   {id:'minotaure',nom:'Minotaure',quoi:'50 000 $ de payouts',ok:function(F){return F.pay>=50000},prog:function(F){return [Math.round(F.pay),50000]},look:{haut:0x1E1E22,bas:0x141418,bottes:0x2A2A2E,ceinture:0xD9B44A,armure:0x2A2A30,cape:0x111114,aura:0xD9B44A},
     p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},barbe:true,cc:MD_CHEV.noir,fx:{gris:1,s:.15,v:.3},or:1,epa:true,cornes:true,cape:0x111114,aura:0xD9B44A}}
@@ -268,7 +268,7 @@ function mdPersoInstaller(g,tpl){
   var ajoute=function(nom,mat){var geo=tpl.geo[nom];if(!geo)return null;var m=new T.SkinnedMesh(geo,mat);m.name=nom;m.bind(sk,Z.id);m.castShadow=true;r.add(m);pieces.push(m);return m};
   var t=p.t||'paysan';
   ajoute('peau_'+t,M.peau);ajoute('yeux',M.yeux);ajoute('tenue_'+t,M.tenue);
-  var ch=p.cap?null:(p.ch&&p.ch[cr]);
+  var ch=p.cap||p.casque||p.lion?null:(p.ch&&p.ch[cr]);
   ajoute(ch?'cheveux_'+ch:'sourcils',M.cheveux);
   if(cr==='h'&&p.barbe)ajoute('barbe',M.cheveux);
   if(p.cap)ajoute('capuche',M.tenue);
@@ -279,6 +279,11 @@ function mdPersoInstaller(g,tpl){
   if(p.cape&&tpl.dos)r.cape=mdCape(accroche('spine_03'),tpl,p.cape);
   if(p.couronne&&tpl.tete)mdCouronne(accroche('Head'),tpl,ch?'cheveux_'+ch:null);
   if(p.cornes&&tpl.tete)mdCornes(accroche('Head'),tpl);
+  // (les attributs des héros : le casque, le laurier, le bouclier et la lance, la peau du lion)
+  if(p.casque&&tpl.tete)mdCasque(accroche('Head'),tpl,p.casque);
+  if(p.laurier&&tpl.tete&&!p.casque)mdLaurier(accroche('Head'),tpl,p.laurier,ch?'cheveux_'+ch:null);
+  if(p.bouclier&&tpl.dos)mdBouclier(accroche('spine_03'),tpl,p.bouclier);
+  if(p.lion&&tpl.tete&&tpl.dos)mdLion(accroche('spine_03'),accroche('Head'),tpl);
   if(p.aura){var au=new T.Mesh(new T.RingGeometry(.46,.6,48),new T.MeshBasicMaterial({color:p.aura,transparent:true,opacity:.4,side:T.DoubleSide,depthWrite:false}));
     au.rotation.x=-Math.PI/2;au.position.y=.04;g.add(au);g.aura=au}
   r.pieces=pieces;
@@ -336,6 +341,69 @@ function mdCornes(h,tpl){
     var m=new T.Mesh(g,mat);m.castShadow=true;h.add(m);
   });
 }
+/* ── Les attributs des héros (choix de l'utilisateur : « des skins de héros, hoplite, Thésée, Achille… ») : le casque
+   corinthien de bronze et son cimier de crin, le bouclier rond (l'aspis) et la lance portés dans le dos, la couronne de
+   laurier, la peau du lion de Némée et la massue d'Héraclès. Fixés aux os (la tête, le haut du dos), faits en code. ── */
+var MDH_MATS={};
+function mdhMat(cle,o){if(MDH_MATS[cle])return MDH_MATS[cle];var T=THREE, m=new T.MeshStandardMaterial(Object.assign({roughness:.5,metalness:0,envMap:MD_PERSOS.env,envMapIntensity:.8},o));MDH_MATS[cle]=m;return m}
+function mdhBronze(or){return mdhMat(or?'or':'bronze',or?{color:0xC9952E,metalness:1,roughness:.3,envMapIntensity:.9}:{color:0x7A5532,metalness:.85,roughness:.38,envMapIntensity:.85})}
+function mdhOmbre(g){g.traverse(function(m){if(m.isMesh)m.castShadow=true})}
+/* Le casque corinthien : la calotte qui enveloppe la tête, le nasal, les paragnathides (les joues), l'ouverture des yeux ;
+   le cimier de crin sur son support, d'avant en arrière (ou d'une tempe à l'autre pour un stratège). */
+function mdCasque(h,tpl,o){
+  var T=THREE, H=tpl.tete, oo=h.origine, br=mdhBronze(o.or), g=new T.Group();g.name='md-casque';g.position.set(H.cx-oo.x,H.haut-.1-oo.y,H.cz-oo.z);h.add(g);
+  var r=H.r*1.32+.012;
+  var cal=new T.Mesh(new T.SphereGeometry(r,26,18,0,Math.PI*2,0,Math.PI*.62),br);cal.scale.set(1,1.08,1.12);cal.position.y=.012;g.add(cal);
+  // (le bas, du menton à la nuque, ouvert en T devant les yeux et la bouche)
+  var bas=new T.Mesh(new T.CylinderGeometry(r*.98,r*.9,.12,26,1,true,Math.PI*.22,Math.PI*1.56),br);bas.material.side=T.DoubleSide;bas.scale.z=1.12;bas.position.y=-.06;bas.rotation.y=Math.PI;g.add(bas);
+  [-1,1].forEach(function(sg){var j=new T.Mesh(new T.BoxGeometry(.05,.11,.02),br);j.position.set(sg*.035,-.07,r*1.08);j.rotation.y=sg*.5;g.add(j)});
+  var nas=new T.Mesh(new T.BoxGeometry(.018,.07,.02),br);nas.position.set(0,-.025,r*1.13);g.add(nas);
+  var cr=mdhMat('crin'+o.cimier,{color:o.cimier||0x8E2A22,roughness:.95});
+  var sup=new T.Mesh(new T.BoxGeometry(.016,.035,r*1.6),br);sup.position.y=r*1.08+.01;g.add(sup);
+  var cim=new T.Mesh(new T.CylinderGeometry(.03,.03,r*2.4,10,1,false,0,Math.PI),cr);cim.rotation.x=Math.PI/2;cim.rotation.z=Math.PI/2;cim.scale.set(1,1,2.6);cim.position.set(0,r*1.1+.05,-.01);
+  if(o.travers)cim.rotation.y=Math.PI/2;g.add(cim);
+  var queue=new T.Mesh(new T.BoxGeometry(.05,.22,.02),cr);queue.position.set(0,r*.6,-r*1.25);queue.rotation.x=.25;if(!o.travers)g.add(queue);
+  mdhOmbre(g);
+}
+/* La couronne de laurier : des feuilles autour du front (d'or pour un champion). */
+function mdLaurier(h,tpl,c,coiffure){
+  var T=THREE, H=tpl.tete, oo=h.origine, ch=coiffure&&tpl.cheveux&&tpl.cheveux[coiffure], r=Math.max(H.r,ch?ch.r:0)+.012, y=Math.max(H.haut,ch?ch.haut:0)-.07;
+  var m=mdhMat('laurier'+c,c===0xC9952E?{color:c,metalness:1,roughness:.32}:{color:c,roughness:.6,side:T.DoubleSide});
+  var g=new T.Group();g.name='md-laurier';g.position.set(H.cx-oo.x,y-oo.y,H.cz-oo.z);h.add(g);
+  var f=new T.SphereGeometry(.024,6,4);
+  for(var i=0;i<26;i++){var a=-Math.PI*.92+i/25*Math.PI*1.84, x=Math.sin(a)*r, z=-Math.cos(a)*r*-1;
+    [-1,1].forEach(function(sg){var l=new T.Mesh(f,m);l.scale.set(.42,.22,1);l.position.set(x,sg*.012,z);l.rotation.set(sg*.5,a+Math.PI/2*sg*.3,0);g.add(l)})}
+  mdhOmbre(g);
+}
+/* Le bouclier rond (l'aspis), la lance : dans le dos (ils ne gênent ni les gestes ni la monture). */
+function mdBouclier(h,tpl,o){
+  var T=THREE, D=tpl.dos, oo=h.origine, br=mdhBronze(o.or), g=new T.Group();g.name='md-bouclier';g.position.set(-oo.x,D.y-.18-oo.y,D.z-.12-oo.z);h.add(g);
+  var R=.42, bo=new T.Mesh(new T.CylinderGeometry(R,R,.035,32),br);bo.rotation.x=Math.PI/2;g.add(bo);
+  var bord=new T.Mesh(new T.TorusGeometry(R,.022,6,32),br);g.add(bord);
+  var cc=mdhMat('aspis'+o.c,{color:o.c||0x8E2A22,roughness:.6});
+  var fond=new T.Mesh(new T.CircleGeometry(R*.86,32),cc);fond.position.z=-.019;fond.rotation.y=Math.PI;g.add(fond);
+  // (l'emblème : un taureau stylisé, deux cornes et un mufle, de bronze sur le champ peint)
+  var em=new T.Group();em.position.z=-.022;em.rotation.y=Math.PI;g.add(em);
+  [-1,1].forEach(function(sg){var c=new T.Mesh(new T.TorusGeometry(.11,.018,6,14,Math.PI*.7),br);c.position.set(sg*.06,.08,0);c.rotation.z=sg>0?-.2:Math.PI+.2;em.add(c)});
+  var mu=new T.Mesh(new T.CircleGeometry(.07,16),br);mu.position.y=-.03;em.add(mu);
+  if(o.lance){var hs=new T.Mesh(new T.CylinderGeometry(.014,.014,2.3,6),mdhMat('hampe',{color:0x6A4A30,roughness:.8}));hs.position.set(0,.2,.05);hs.rotation.z=.42;g.add(hs);
+    var pt=new T.Mesh(new T.ConeGeometry(.03,.2,6),br);pt.position.set(-Math.sin(.42)*1.24,.2+Math.cos(.42)*1.24,.05);pt.rotation.z=.42;g.add(pt)}
+  mdhOmbre(g);
+}
+/* La peau du lion de Némée : la crinière fauve sur les épaules et la tête du lion en capuche ; la massue d'olivier dans le dos. */
+function mdLion(h,hd,tpl){
+  var T=THREE, D=tpl.dos, oo=h.origine, fv=mdhMat('lion',{color:0xB07A3A,roughness:.95}), cr=mdhMat('criniere',{color:0x6A4220,roughness:1});
+  var g=new T.Group();g.name='md-lion';g.position.set(-oo.x,D.y-oo.y,D.z-oo.z);h.add(g);
+  var man=new T.Mesh(new T.TorusGeometry(.17,.07,8,18),cr);man.rotation.x=Math.PI/2;man.scale.set(1.25,1,.9);man.position.set(0,.08,.06);g.add(man);
+  var dos=new T.Mesh(new T.SphereGeometry(.26,14,10,0,Math.PI*2,0,Math.PI*.55),fv);dos.scale.set(1,1.6,.42);dos.position.set(0,-.12,-.08);dos.rotation.x=Math.PI;g.add(dos);
+  var H=tpl.tete, o2=hd.origine, t=new T.Group();t.position.set(H.cx-o2.x,H.haut-.02-o2.y,H.cz-o2.z);hd.add(t);
+  var cap=new T.Mesh(new T.SphereGeometry(H.r*1.42,16,12,0,Math.PI*2,0,Math.PI*.55),fv);cap.scale.z=1.25;t.add(cap);
+  [-1,1].forEach(function(sg){var o=new T.Mesh(new T.SphereGeometry(.03,8,6),fv);o.position.set(sg*H.r*1.05,.05,-.02);t.add(o)});
+  var mu=new T.Mesh(new T.SphereGeometry(.06,10,8),fv);mu.scale.set(1,.7,1.3);mu.position.set(0,.02,H.r*1.4);t.add(mu);
+  var ms=new T.Mesh(new T.CylinderGeometry(.06,.025,1,8),mdhMat('massue',{color:0x5A3E26,roughness:.9}));ms.position.set(.12,-.25,-.16);ms.rotation.z=-.5;g.add(ms);
+  mdhOmbre(g);mdhOmbre(t);
+}
+
 /* Retirer un personnage de la scène : les géométries et matières partagées restent pour les autres. */
 function mdPersoJeter(P){
   if(!P)return;P.jete=true;if(P.parent)P.parent.remove(P);

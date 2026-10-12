@@ -210,7 +210,7 @@ function mdPiloter(S,dt){
   if(S.camLache>1.5){var cy=B.ry+Math.PI+(v<-.8?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(.9+Math.abs(v)*.05))}
   mdCamSuivre(S,dt,B.x,P.y+1.4,B.z,Math.max(10,d.L*.95+4)+Math.min(4,Math.abs(v)*.2),.24);
   mdBarreHudMaj(S,v);
-  var il=mdIleDe(W,B.x,B.z), z0='En mer'+(il?' · '+(il.hub?'La Cité du Trésor':il.nom):'');
+  var il=mdIleDe(W,B.x,B.z), z0='En mer'+(il?' · '+(il.hub?'Cnossos':il.nom):'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 /* Le bateau peut-il être en (x, z), cap ry ? Sinon, pourquoi : un haut-fond, un pont, un ponton, un autre bateau,

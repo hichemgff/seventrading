@@ -2,7 +2,7 @@
    Le monde Minotor — le sol (outils/monde/) : le relief de chaque île, texturé d'après le vrai (CC0, Poly Haven) :
    sable de la plage (mouillé au bord de l'eau), herbe grasse et prairie mêlées, roche sur les pentes (projetée sur
    trois axes pour ne jamais s'étirer), le tout varié par de grandes taches pour qu'aucun motif ne se répète. La pluie
-   le mouille, la neige le blanchit. Le quai de pierre de la Cité et le fond de la mer.
+   le mouille, la neige le blanchit. Le quai de pierre de Cnossos et le fond de la mer.
    ══════════════════════════════════════════════════════════════════════ */
 var MDS_MAT=null;
 var MDS_GLSL=[

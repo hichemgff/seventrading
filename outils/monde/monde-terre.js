@@ -27,8 +27,8 @@ function mdFbm(x,y){return mdBruit(x,y)*.6+mdBruit(x*2.1+7,y*2.1+3)*.28+mdBruit(
 /* ── Le plan du monde : la cité, les îles, leurs villes, les ponts. Ne dépend que de la liste des firmes. ── */
 function mdPlanMonde(firmes){
   var W={iles:[],ponts:[],passerelles:[],pontons:[]};
-  // La Cité du Trésor : une côte régulière (c'est un quai).
-  W.hub={id:'_hub',nom:'La Cité du Trésor',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
+  // Cnossos : une côte régulière (c'est un quai).
+  W.hub={id:'_hub',nom:'Cnossos',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
   var N=firmes.length||1;
   firmes.forEach(function(f,i){
     var a=-Math.PI/2+i/N*Math.PI*2, seed=mdHash(f.id);

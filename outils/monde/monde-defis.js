@@ -1,13 +1,14 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — les défis entre traders (outils/monde/). Choix de l'utilisateur : « des courses en voiture et en
-   bateau, un classement du monde, les rencontres ; les meilleurs traders du mois ont leur statue dans la Cité ».
-   Cinq défis contre la montre, chacun avec le même engin pour tous (c'est l'adresse qui compte, pas le garage) : le tour
-   de la Cité en citadine, puis à moto, le sprint du pont jusqu'au portique d'une île, la régate de la marina à la barre
-   d'un yacht, la traversée à la nage. Des portes balisent le parcours (la prochaine s'allume) ; le chrono part au passage
+   Le monde Minotor — les défis entre traders, les Jeux (outils/monde/). Choix de l'utilisateur : « des courses en voiture
+   et en bateau, un classement du monde, les rencontres ; les meilleurs traders du mois ont leur statue dans la Cité » ;
+   avec la Grèce antique : la course de chars, la course à cheval, la régate des galères, la traversée à la nage.
+   Cinq épreuves contre la montre, chacune avec la même monture pour tous (c'est l'adresse qui compte, pas l'écurie) : la
+   course de chars autour de Cnossos, la course à cheval, le sprint du pont jusqu'aux propylées d'une île, la régate du
+   port à la barre d'une galère, la traversée à la nage. Des portes balisent le parcours (la prochaine s'allume) ; le chrono part au passage
    de la première et s'arrête à la dernière. Le record de chacun est gardé (users/{uid}.monde.rec, et .recM pour le mois)
    et publié dans defis/{uid} = {p (pseudo, « Un trader » pour un profil privé), s (skin), t {défi: ms} (records),
    m (mois « AAAA-MM »), tm {défi: ms} (records du mois), u}. Le meilleur temps du mois de chaque défi a sa statue de
-   bronze dans l'allée des champions, au bord de la marina. Sans la règle Firestore, les records restent à soi.
+   bronze dans l'allée des champions, au bord du port. Sans la règle Firestore, les records restent à soi.
    Règle attendue :
      match /defis/{uid} {
        allow read: if connecte();
@@ -17,10 +18,10 @@
    ══════════════════════════════════════════════════════════════════════ */
 // engin : course (le char de course), bai (le cheval bai), bateau, nage ; min : un temps en dessous est impossible (ms).
 var MDF_DEFIS=[
-  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'course',ico:'auto',min:14000},
-  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'bai',ico:'moto',min:12000},
-  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'course',ico:'portique',min:12000},
-  {id:'regate',nom:'La régate de la marina',sous:'À la barre d’un yacht, six bouées',engin:'bateau',ico:'barre',min:20000},
+  {id:'cite-auto',nom:'La course de chars',sous:'En char de course, autour du grand boulevard de Cnossos',engin:'course',ico:'char',min:14000},
+  {id:'cite-moto',nom:'La course à cheval',sous:'Sur un cheval bai, le même tour',engin:'bai',ico:'cheval',min:12000},
+  {id:'pont',nom:'Le sprint du pont',sous:'En char, de l’agora de Cnossos aux propylées d’une île',engin:'course',ico:'portique',min:12000},
+  {id:'regate',nom:'La régate du port',sous:'À la barre d’une galère, six bouées',engin:'bateau',ico:'barre',min:20000},
   {id:'nage',nom:'La traversée à la nage',sous:'Du bout d’un ponton à la bouée, et retour',engin:'nage',ico:'vague',min:20000}
 ];
 function mdfDefi(id){return MDF_DEFIS.find(function(d){return d.id===id})}
@@ -98,7 +99,7 @@ function mdfLancer(id){
   if(S.mode!=='marche')mdMode('marche');
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
   if(d.engin==='bateau'){
-    // Le yacht amarré le plus proche du départ, à la marina.
+    // Le navire amarré le plus proche du départ, au port.
     var p0=R.portes[0].c, best=null, dm=1e9;(S.navires||[]).forEach(function(N){if(!N.quai||N.distant)return;var q=N.n.position, dd=Math.hypot(q.x-p0.x,q.z-p0.z);if(dd<dm){dm=dd;best=N}});
     if(!best){mdmToast(S,'info','Pas de bateau libre','Reviens dans un instant','');return}
     mdTeleporter(S,best.n.position.x,best.n.position.z,0);mdBarrePrendre(S,best);
@@ -106,7 +107,7 @@ function mdfLancer(id){
   }else if(d.engin==='nage'){
     mdTeleporter(S,R.depart.x,R.depart.z,R.depart.ry);
   }else{
-    if(!MDVH||!MDVH[d.engin]){mdmToast(S,'info','Les véhicules arrivent','Réessaie dans un instant','');return}
+    if(!MDVH||!MDVH[d.engin]){mdmToast(S,'info','Les chevaux arrivent','Réessaie dans un instant','');return}
     mdTeleporter(S,R.depart.x+Math.cos(R.depart.ry)*2.6,R.depart.z-Math.sin(R.depart.ry)*2.6,R.depart.ry);
     var y=mdSolMarche(S.W,R.depart.x,R.depart.z).y, g={id:d.engin,x:R.depart.x,y:y,z:R.depart.z,ry:R.depart.ry,ci:3,c:mdvhTeinte(d.engin,3),col:null};
     (S.garees=S.garees||[]).push(g);mdvhMonter(S,g);
@@ -140,7 +141,7 @@ function mdfFrame(S,dt){
 }
 function mdfAbandon(msg){
   var S=MD;if(!S||!S.defi)return;mdfPortesJeter(S);S.defi=null;mdfHud(S);
-  if(msg!==true)mdmToast(S,'info','Défi abandonné',typeof msg==='string'?msg:'Relance-le depuis l’onglet Défis','');
+  if(msg!==true)mdmToast(S,'info','Défi abandonné',typeof msg==='string'?msg:'Relance-la depuis l’onglet Les Jeux','');
 }
 function mdfFini(S){
   var D=S.defi, d=D.d, ms=Math.round(performance.now()-D.t0);mdfPortesJeter(S);S.defi=null;
@@ -203,8 +204,8 @@ function mdfPanneauHTML(S){
       +'<span class="md-mi-g">Ton record : '+mdfTemps(rec[d.id])+(recM[d.id]?' · ce mois-ci '+mdfTemps(recM[d.id]):'')+'</span><div class="md-df-cl" data-defi="'+d.id+'"></div></div>'
       +'<div class="md-mi-d"><button type="button" class="md-btn md-mi-go" onclick="mdfLancer(\''+d.id+'\')">Lancer'+mdIco('fleche')+'</button></div></div>'}).join('');
   setTimeout(function(){mdfClassement(S,function(L){mdfClassementRemplir(S,L)})},0);
-  return '<p class="md-em-p">Le même engin pour tous : c’est l’adresse qui compte. Le chrono part à la première porte ; quitter l’engin ou Échap abandonne. Le meilleur temps du mois de chaque défi a sa statue de bronze dans l’allée des champions, au bord de la marina.</p>'
-    +'<section class="md-em-s"><header><b>Les défis</b><em>Contre la montre, contre les autres traders</em></header>'+cartes+'</section>'
+  return '<p class="md-em-p">Comme à Olympie, la même monture pour tous : c’est l’adresse qui compte. Le chrono part à la première porte ; quitter sa monture ou Échap abandonne. Le meilleur temps du mois de chaque épreuve a sa statue de bronze dans l’allée des champions, au bord du port.</p>'
+    +'<section class="md-em-s"><header><b>Les Jeux</b><em>Contre la montre, contre les autres traders</em></header>'+cartes+'</section>'
     +'<p class="md-vide md-df-ko" id="mdf-ko"></p>';
 }
 function mdfClassementRemplir(S,L){
@@ -214,7 +215,7 @@ function mdfClassementRemplir(S,L){
     el.innerHTML=T.length?'<b>Ce mois-ci</b>'+T.map(function(x,i){return '<span class="'+(x.uid===moi?'moi':'')+'"><i>'+(i+1)+'</i>'+mdE(x.p)+'<em>'+mdfTemps(x.t)+'</em></span>'}).join(''):'<em>Personne ce mois-ci : la statue t’attend.</em>'});
 }
 
-/* ── L'allée des champions : la statue du meilleur temps du mois de chaque défi, au bord de la marina. ── */
+/* ── L'allée des champions : la statue du meilleur temps du mois de chaque épreuve, au bord du port. ── */
 function mdfStatues(S,L){
   if(MD!==S||!L)return;
   (S.mdfStat||[]).forEach(function(o){if(o.P)mdPersoJeter(o.P);if(o.socle){S.scene.remove(o.socle);o.socle.geometry.dispose()}if(o.lab&&o.lab.el){o.lab.el.remove();var i=S.labels.indexOf(o.lab);if(i>=0)S.labels.splice(i,1)}});

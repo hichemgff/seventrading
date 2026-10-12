@@ -1,14 +1,15 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — ton empire raconté (outils/monde/). Choix de l'utilisateur : « donner du sens au jeu ».
+   Le monde Minotor — ton empire raconté (outils/monde/), au fil du mythe (le challenge est ton Labyrinthe, la Discipline
+   ton fil d'Ariane). Choix de l'utilisateur : « donner du sens au jeu ».
    - Le GUIDE d'arrivée (la première fois, puis à revoir depuis « Ton empire » ou les commandes) : six étapes, la caméra
-     vole vers ce qu'elles racontent — une île = une prop firm, un immeuble = un compte (chantier = challenge en cours,
-     drapeau vert = validé, drapeau d'or = financé payé, couronnement violet = live, ruine = cramé), un yacht = un payout,
-     le mémorial, puis les missions, l'or et les défis. Gardé dans users/{uid}.monde.guide.
+     vole vers ce qu'elles racontent — Cnossos et le Labyrinthe, une île = une prop firm, un édifice = un compte (chantier =
+     challenge en cours, étendard vert = validé, temple doré = financé payé, tholos de porphyre = live, colonnes tombées =
+     cramé), une trière = un payout, le mémorial, puis les Travaux, l'or et les Jeux. Gardé dans users/{uid}.monde.guide.
    - Le panneau « Ton empire » (bouton de la barre du haut) : quatre onglets — Empire (tes comptes île par île, avec « Y
-     aller » qui t'amène devant l'immeuble et « Fiche »), Missions (monde-missions.js), Embellir (monde-deco.js) et Défis
-     (monde-defis.js).
+     aller » qui t'amène devant l'édifice et « Fiche »), Les Travaux (monde-missions.js), Embellir (monde-deco.js) et Les
+     Jeux (monde-defis.js).
    ══════════════════════════════════════════════════════════════════════ */
-var MDE_ONGLETS=[['empire','Empire','empire'],['missions','Missions','mission'],['embellir','Embellir','pinceau'],['defis','Défis','chrono']];
+var MDE_ONGLETS=[['empire','Empire','empire'],['missions','Les Travaux','mission'],['embellir','Embellir','pinceau'],['defis','Les Jeux','chrono']];
 function mdEmpireOuvrir(ong){
   var S=MD;if(!S)return;
   ong=ong||S.empOng||'empire';S.empOng=ong;
@@ -37,13 +38,13 @@ function mdEmpireHTML(S){
       +'<button type="button" class="md-rond" onclick="mdEmpireAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
       +'<button type="button" class="md-rond" onclick="mdOuvrirCompte(MD.batis['+i+'])" data-tip="Ouvrir la fiche" aria-label="Ouvrir la fiche">'+mdIco('fleche')+'</button></div>'};
   var groupes=iles.map(function(il){
-    return '<section class="md-em-s"><header>'+(typeof fLogo==='function'?fLogo(il.nom,'md-em-lg'):'')+'<b>'+mdE(il.nom)+'</b><em>'+parIle[il.id].length+' bâtiment'+(parIle[il.id].length>1?'s':'')+'</em>'
+    return '<section class="md-em-s"><header>'+(typeof fLogo==='function'?fLogo(il.nom,'md-em-lg'):'')+'<b>'+mdE(il.nom)+'</b><em>'+parIle[il.id].length+' édifice'+(parIle[il.id].length>1?'s':'')+'</em>'
       +'<button type="button" class="md-btn md-em-go" onclick="mdEmpireIle(\''+il.id+'\')">'+mdIco('marche')+'Y aller</button></header>'+parIle[il.id].map(ligne).join('')+'</section>'}).join('')
-    +(parIle._hub?'<section class="md-em-s"><header><span class="md-ile-or md-em-lg" aria-hidden="true"></span><b>Dans la Cité du Trésor</b><em>Firme à préciser</em></header>'+parIle._hub.map(ligne).join('')+'</section>':'');
+    +(parIle._hub?'<section class="md-em-s"><header><span class="md-ile-or md-em-lg" aria-hidden="true"></span><b>À Cnossos</b><em>Firme à préciser</em></header>'+parIle._hub.map(ligne).join('')+'</section>':'');
   return '<div class="md-faits"><span><b>'+actifs+'</b>en cours</span><span><b>'+F.val+'</b>validés</span><span><b>'+F.nbPay+'</b>payouts</span><span><b>'+tomb+'</b>tombés</span></div>'
-    +'<div class="md-em-legende"><b>Comment lire ton empire</b><span><i class="c"></i>Chantier : un challenge en cours, il monte avec ta progression</span><span><i class="v"></i>Drapeau vert : challenge validé, ou financé</span><span><i class="o"></i>Drapeau d’or : un financé qui a payé</span><span><i class="li"></i>Couronnement violet : un compte live</span><span><i class="r"></i>Ruine : un compte cramé, compté au mémorial</span><span><i class="y"></i>Un yacht au large par payout : '+mdM(pay)+' au Trésor</span></div>'
+    +'<div class="md-em-legende"><b>Comment lire ton empire</b><span><i class="c"></i>Chantier : un challenge en cours, ses colonnes montent avec ta progression</span><span><i class="v"></i>Étendard vert : un challenge validé</span><span><i class="o"></i>Temple doré : un financé qui a payé</span><span><i class="li"></i>Tholos de porphyre : un compte live</span><span><i class="r"></i>Colonnes tombées : un compte cramé, compté au mémorial</span><span><i class="y"></i>Une trière au large par payout : '+mdM(pay)+' gardés par le Minotaure</span></div>'
     +'<button type="button" class="md-btn md-em-guide" onclick="mdGuideOuvrir()">'+mdIco('livre')+'Revoir le guide</button>'
-    +(groupes||'<p class="md-vide">Ajoute tes comptes dans « Mes comptes » : chacun deviendra un immeuble sur l’île de sa prop firm.</p>');
+    +(groupes||'<p class="md-vide">Ajoute tes comptes dans « Mes comptes » : chacun deviendra un édifice sur l’île de sa prop firm.</p>');
 }
 function mdEmpirePhrase(b){
   var c=b.c;
@@ -52,7 +53,7 @@ function mdEmpirePhrase(b){
   if(b.k==='c-actif')return (c.taille?mdM(c.taille)+' · ':'')+'challenge en cours';
   return (c.taille?mdM(c.taille)+' · ':'')+(c.live?'live':'financé')+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'');
 }
-/* « Y aller » : à pied, devant la façade de l'immeuble, face à lui. */
+/* « Y aller » : à pied, devant la façade de l'édifice, face à lui. */
 function mdEmpireAller(i){
   var S=MD;if(!S)return;var b=S.batis[i];if(!b)return;var L=b.lot, d=(L.d||10)/2+4.5;
   var x=L.x+(L.fx||0)*d, z=L.z+(L.fz||1)*d;
@@ -67,19 +68,19 @@ function mdGuideEtapes(S){
   var W=S.W, B=S.batis||[], E=[];
   var parIle={};B.forEach(function(b){if(b.ile&&!b.ile.hub)parIle[b.ile.id]=(parIle[b.ile.id]||0)+1});
   var ileP=W.iles.slice().sort(function(a,b){return (parIle[b.id]||0)-(parIle[a.id]||0)})[0]||W.iles[0];
-  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, la Cité du Trésor ; autour, les îles.',
+  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, Cnossos et le Labyrinthe du Minotaure ; autour, les îles.',
     v:{tx:0,tz:0,d:1150,pitch:.92,yaw:.6}});
-  if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : son portique au bout du pont, sa tour et son logo, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
+  if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : ses propylées au bout du pont, son temple et son logo au fronton, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
     v:{tx:ileP.urb.cx,tz:ileP.urb.cz,d:320,pitch:.62,yaw:ileP.vers+Math.PI/2},lg:ileP.nom});
   var b=B.find(function(x){return x.k==='c-actif'})||B[0];
-  E.push({t:'Tes comptes deviennent des immeubles',x:b?'Un challenge en cours est un chantier qui monte avec ta progression ; validé, l’immeuble est achevé et porte un drapeau vert ; un financé qui paie hisse un drapeau d’or ; un live a son couronnement violet ; un compte cramé reste en ruine.':'Ajoute tes comptes dans « Mes comptes » : un challenge en cours devient un chantier qui monte avec ta progression, un compte validé un immeuble achevé, un financé qui paie hisse un drapeau d’or.',
+  E.push({t:'Tes comptes deviennent des édifices',x:b?'Un challenge, c’est ton Labyrinthe : en cours, c’est un chantier dont les colonnes montent avec ta progression ; validé, le temple est achevé et porte un étendard vert ; un financé qui paie se couvre d’or ; un live est une tholos de porphyre ; un compte cramé laisse ses colonnes tombées.':'Ajoute tes comptes dans « Mes comptes » : un challenge en cours devient un chantier dont les colonnes montent avec ta progression, un compte validé un temple achevé, un financé qui paie se couvre d’or.',
     v:b?{tx:b.x,tz:b.z,d:95,pitch:.48,yaw:Math.atan2(b.lot.fx||0,b.lot.fz||1)}:{tx:W.iles[0].urb.cx,tz:W.iles[0].urb.cz,d:160,pitch:.55,yaw:.4},legende:true});
   var N=(S.navires||[]).find(function(n){return n.or})||(S.navires||[]).find(function(n){return n.quai});
-  if(N)E.push({t:'Tes payouts, ce sont tes yachts',x:'Un superyacht croise au large de la Cité pour chaque payout ; le dôme du Trésor garde le total. À la marina, tu peux prendre la barre.',
+  if(N)E.push({t:'Tes payouts, ce sont tes trières',x:'Une trière aux ornements d’or croise au large de Cnossos pour chaque payout ; au cœur du Labyrinthe, le Minotaure garde le trésor. Au port, tu peux prendre la barre d’une galère.',
     v:{tx:N.n.position.x,tz:N.n.position.z,d:140,pitch:.4,yaw:N.n.rotation.y+1.2}});
   var M=(W.memoriaux||[]).find(function(m){return m.x!=null});
   if(M)E.push({t:'Le mémorial',x:'Les comptes tombés ne disparaissent pas : le mémorial de la place les compte. Ils font partie du chemin.',v:{tx:M.x,tz:M.z,d:70,pitch:.42,yaw:.8}});
-  E.push({t:'Missions, or et défis',x:'Chaque jour, des missions récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Elles rapportent de l’XP et de l’or pour embellir ta ville ; les défis t’opposent aux autres traders.',
+  E.push({t:'Les Travaux, l’or et les Jeux',x:'Ta Discipline est ton fil d’Ariane. Chaque jour, les Travaux récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Ils rapportent de l’XP et de l’or pour embellir ta cité ; les Jeux t’opposent aux autres traders.',
     v:{tx:0,tz:0,d:420,pitch:.7,yaw:2.2},fin:true});
   return E;
 }
@@ -113,7 +114,7 @@ function mdGuideFermer(){
 /* ── Les crochets : le bouton de la barre du haut, le guide la première fois, Échap et les flèches pendant le guide. ── */
 MD_CROCHETS.pret.push(function(S){
   var act=S.el.querySelector('.md-actions');
-  if(act&&!document.getElementById('md-b-empire')){var b=document.createElement('button');b.type='button';b.className='md-rond md-rond-em';b.id='md-b-empire';b.setAttribute('data-tip','Ton empire : comptes, missions, embellir, défis');b.setAttribute('aria-label','Ton empire');
+  if(act&&!document.getElementById('md-b-empire')){var b=document.createElement('button');b.type='button';b.className='md-rond md-rond-em';b.id='md-b-empire';b.setAttribute('data-tip','Ton empire : comptes, Travaux, embellir, Jeux');b.setAttribute('aria-label','Ton empire');
     b.onclick=function(){mdEmpireOuvrir()};b.innerHTML=mdIco('empire');var ref=document.getElementById('md-b-vh')||document.getElementById('md-b-joueurs');act.insertBefore(b,ref)}
   // (« Revoir le guide » dans les commandes)
   var aide=document.getElementById('md-aide');if(aide&&!aide.querySelector('.md-aide-g')){var g=document.createElement('button');g.type='button';g.className='md-btn md-aide-g';g.innerHTML=mdIco('livre')+'Revoir le guide';g.onclick=function(){aide.classList.remove('on');mdGuideOuvrir()};var cr=aide.querySelector('.md-aide-cr');aide.insertBefore(g,cr)}

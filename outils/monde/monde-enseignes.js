@@ -1,12 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — les enseignes des prop firms (outils/monde/). Choix de l'utilisateur : « qu'on voie les logos
-   des firmes dans le monde ». Chaque île porte les couleurs de sa firme, de la Cité jusqu'à sa tour :
-   - dans la Cité, au départ de chaque avenue, un TOTEM « Avenue … » (l'avenue porte le nom de la firme où elle mène) ;
-   - des BANNIÈRES aux lampadaires de cette avenue, du pont, et de l'avenue de l'île ;
-   - sur le pylône du pont, le MÉDAILLON de la firme, qu'on voit de toute la Cité ;
-   - au bout du pont, un PORTIQUE au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville) ;
-   - sur la place de la tour, le logo en MOSAÏQUE devant l'entrée.
-   Portiques, totems et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
+   des firmes dans le monde ». Chaque île porte les couleurs de sa firme, de Cnossos jusqu'à son temple :
+   - à Cnossos, au départ de chaque avenue, une STÈLE « Avenue … » (l'avenue porte le nom de la firme où elle mène) ;
+   - des BANNIÈRES (des étendards de laine) aux braseros de cette avenue, du pont, et de l'avenue de l'île ;
+   - sur le pylône du pont, le MÉDAILLON de la firme, qu'on voit de tout Cnossos ;
+   - au bout du pont, les PROPYLÉES au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville) ;
+   - sur la place du temple, le logo en MOSAÏQUE devant l'entrée.
+   Propylées, stèles et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
    posés sur une tuile sombre, comme sur le site, et redessinés sur canevas ; chaque sorte d'enseigne n'est qu'un dessin
    pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un lampadaire, un arbre ou un
    mur (`mdeLibre`).
@@ -100,7 +100,7 @@ function mdeDessinPortique(x,c,w,h){
   x.font=mdeFonte(h*.13,600);x.fillStyle='rgba(70,52,30,.75)';x.fillText(c.dos?'À BIENTÔT':'BIENVENUE CHEZ',h*1.04,h*.38);
   mdeTexte(x,c.il.nom.toUpperCase(),h*1.02,h*.74,w-h*1.02-h*.16,h*.32,'#4A3620',700);
 }
-// Le totem de la Cité : « Avenue » et le nom de la firme, 2 : 3.
+// La stèle de Cnossos : « Avenue » et le nom de la firme, 2 : 3.
 function mdeDessinTotem(x,c,w,h){
   mdeMarbre(x,w,h);
   x.fillStyle=c.col;x.fillRect(0,0,w,h*.022);

@@ -207,7 +207,9 @@ ok(circ.statues&&circ.stat===circ.sans,'au-delà, des cavaliers figés : jamais 
 // Une monture laissée au milieu de la voie : le char qui arrive s'arrête derrière (sans la toucher), puis la double par
 // la gauche et revient dans sa voie.
 const dep=await p.evaluate(()=>{if(!MDVH)return {};
-  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='char'&&!q.anneau&&!q.vir&&(q.sens>0?q.A.L-q.s:q.s)>30);if(!c)return {rien:true};
+  // (un char de la circulation, ramené au début de sa rue : toute la rue devant lui)
+  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='char'&&!q.anneau&&!q.vir);if(!c)return {rien:true};
+  c.s=c.sens>0?MD_RUE/2:c.A.L-MD_RUE/2;c.dep=null;c.decC=0;c.fant=0;c.att=0;MD.trafic.rouler(c,0);
   const autres=MD.trafic.v.filter(q=>q!==c);MD.trafic.v.length=0;MD.trafic.v.push(c);
   const hx=Math.sin(c.ry), hz=Math.cos(c.ry), M=MDVH.bige, x=c.x+hx*14, z=c.z+hz*14;
   const g={id:'bige',x,y:c.y,z,ry:c.ry+.12,ci:2,c:mdvhTeinte('bige',2),col:mdvhObstacle(M,x,z,c.ry+.12),rl:0,laisse:true};MD.garees.push(g);
@@ -252,7 +254,9 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   const x0=B.x,z0=B.z;let pire=0,ko=0;
   const pas=(cle,n)=>{MD.cle=cle;for(let i=0;i<n;i++){mdPiloter(MD,1/30);
     for(const f of [[0,.5],[.5,0],[-.5,0],[0,-.5]]){const lx=f[0]*d.l,lz=f[1]*d.L,cc=Math.cos(B.ry),ss=Math.sin(B.ry),px=B.x+lx*cc+lz*ss,pz=B.z-lx*ss+lz*cc;const h=mdHaut(MD.W,px,pz);pire=Math.max(pire,h);if(mdSurPont(MD.W,px,pz))ko++}}};
-  pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;pire=-99;ko=0;
+  pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;
+  // (encore tout droit, le temps de dépasser le bout du ponton, puis la barre)
+  pas({av:true},240);pire=-99;ko=0;
   pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
   r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
@@ -289,6 +293,13 @@ const sk=await p.evaluate(async()=>{mdSkinsOuvrir();for(let i=0;i<60&&!(MD.portr
   const libre=MD_SKINS.find(s=>s.ok(MD.F)&&s.id!=='recrue');mdSkinChoisir(libre.id);return {n,bl,img,choisi:MD.skin.id,attendu:libre.id,sauve:(getUserData().monde||{}).skin}});
 ok(sk.n===12&&sk.bl<12&&sk.choisi===sk.attendu&&sk.sauve===sk.attendu,'skins : '+sk.n+', '+(sk.n-sk.bl)+' débloqués, choix gardé ('+sk.choisi+')');
 ok(sk.img===12,'chaque skin a son portrait en 3D ('+sk.img+')');
+// Les héros : leurs attributs faits en code (Achille : casque à cimier, bouclier et lance ; Héraclès : la peau du lion ;
+// l'éphèbe : la couronne de laurier).
+const her=await p.evaluate(async()=>{const S=id=>MD_SKINS.find(s=>s.id===id);const a=mdPerso(S('serie10'),{corps:'h',teint:1}), h=mdPerso(S('chevalier'),{corps:'h',teint:2}), t=mdPerso(S('apprenti'),{corps:'h',teint:0});
+  for(let i=0;i<150&&!(a.reel&&h.reel&&t.reel);i++)await new Promise(r=>setTimeout(r,100));
+  const r={casque:!!a.getObjectByName('md-casque'),bouclier:!!a.getObjectByName('md-bouclier'),lion:!!h.getObjectByName('md-lion'),laurier:!!t.getObjectByName('md-laurier'),noms:MD_SKINS.map(s=>s.nom).join(', ')};
+  [a,h,t].forEach(o=>{try{mdPersoJeter(o)}catch(e){}});return r});
+ok(her.casque&&her.bouclier&&her.lion&&her.laurier,'les héros ont leurs attributs : casque, bouclier et lance, peau du lion, laurier ('+her.noms+')');
 await p.screenshot({path:S+'shots/monde-skins-'+W+'.png'});
 // Le corps et le teint : gardés, portés, et vus des autres (« skin.f2 »).
 const app=await p.evaluate(async()=>{mdTeintChoisir(2);mdCorpsChoisir('f');for(let i=0;i<60&&!(MD.moi.reel&&MD.moi.reel.anim.tpl.corps==='f');i++)await new Promise(r=>setTimeout(r,200));

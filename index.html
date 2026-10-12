@@ -61194,8 +61194,8 @@ function mdFbm(x,y){return mdBruit(x,y)*.6+mdBruit(x*2.1+7,y*2.1+3)*.28+mdBruit(
 /* ── Le plan du monde : la cité, les îles, leurs villes, les ponts. Ne dépend que de la liste des firmes. ── */
 function mdPlanMonde(firmes){
   var W={iles:[],ponts:[],passerelles:[],pontons:[]};
-  // La Cité du Trésor : une côte régulière (c'est un quai).
-  W.hub={id:'_hub',nom:'La Cité du Trésor',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
+  // Cnossos : une côte régulière (c'est un quai).
+  W.hub={id:'_hub',nom:'Cnossos',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
   var N=firmes.length||1;
   firmes.forEach(function(f,i){
     var a=-Math.PI/2+i/N*Math.PI*2, seed=mdHash(f.id);
@@ -64141,7 +64141,7 @@ function mdvhGeste(id){return MDVH&&MDVH[id]&&MDVH[id].cat==='char'?'char':'moto
    Le monde Minotor — le sol (outils/monde/) : le relief de chaque île, texturé d'après le vrai (CC0, Poly Haven) :
    sable de la plage (mouillé au bord de l'eau), herbe grasse et prairie mêlées, roche sur les pentes (projetée sur
    trois axes pour ne jamais s'étirer), le tout varié par de grandes taches pour qu'aucun motif ne se répète. La pluie
-   le mouille, la neige le blanchit. Le quai de pierre de la Cité et le fond de la mer.
+   le mouille, la neige le blanchit. Le quai de pierre de Cnossos et le fond de la mer.
    ══════════════════════════════════════════════════════════════════════ */
 var MDS_MAT=null;
 var MDS_GLSL=[
@@ -64760,7 +64760,7 @@ function mdPiloter(S,dt){
   if(S.camLache>1.5){var cy=B.ry+Math.PI+(v<-.8?Math.PI:0), dy=((cy-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;S.camYaw+=dy*Math.min(1,dt*(.9+Math.abs(v)*.05))}
   mdCamSuivre(S,dt,B.x,P.y+1.4,B.z,Math.max(10,d.L*.95+4)+Math.min(4,Math.abs(v)*.2),.24);
   mdBarreHudMaj(S,v);
-  var il=mdIleDe(W,B.x,B.z), z0='En mer'+(il?' · '+(il.hub?'La Cité du Trésor':il.nom):'');
+  var il=mdIleDe(W,B.x,B.z), z0='En mer'+(il?' · '+(il.hub?'Cnossos':il.nom):'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 /* Le bateau peut-il être en (x, z), cap ry ? Sinon, pourquoi : un haut-fond, un pont, un ponton, un autre bateau,
@@ -65261,27 +65261,27 @@ function mdSeuil(n){return Math.round(60*(n-1)*(n-1)+40*(n-1))}
    cap capuche, epa épaulières, cape (couleur), couronne, cornes, aura (couleur). */
 var MD_CHEV={brun:0x3B2618,chatain:0x6A4628,noir:0x1A1512,blond:0xB8925A,roux:0x8A3E1E,gris:0x9A948C};
 var MD_SKINS=[
-  {id:'recrue',nom:'Recrue',quoi:'Le premier pas dans l’empire',ok:function(){return true},look:{haut:0xE4DCC8,bas:0x3A2A20,bottes:0x3A2A1E,ceinture:0x5A3E26,col:0xE8E0D0},
+  {id:'recrue',nom:'Citoyen',quoi:'Le premier pas dans l’empire',ok:function(){return true},look:{haut:0xE4DCC8,bas:0x3A2A20,bottes:0x3A2A1E,ceinture:0x5A3E26,col:0xE8E0D0},
     p:{t:'paysan',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.chatain}},
-  {id:'apprenti',nom:'Apprenti',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},look:{haut:0x5E5038,bas:0x2E261E,bottes:0x2A211A,ceinture:0x2B1E14},
-    p:{t:'paysan',v:2,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.brun}},
-  {id:'conquerant',nom:'Conquérant',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},look:{haut:0x6E5634,bas:0xCFC6B2,bottes:0x4A3222,ceinture:0x1E1A14},
-    p:{t:'rodeur',v:3,ch:{h:'raie',f:'longs'},cc:MD_CHEV.blond}},
-  {id:'finance',nom:'Financé',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},look:{haut:0x4E9A3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x5C3E26,cape:0x1F6A3C},
-    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.brun,cape:0x1F5A34}},
-  {id:'premier',nom:'Premier payout',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},look:{haut:0x2B3E6C,bas:0x1C2440,bottes:0xB07850,ceinture:0x1A1612},
-    p:{t:'rodeur',v:1,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.noir,fx:{h:.61,s:.85,v:.78},or:.6}},
-  {id:'serie5',nom:'Série verte',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},look:{haut:0x2F7D3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x2B2018,aura:0x2FCB6E},
-    p:{t:'rodeur',v:1,cap:true,aura:0x2FCB6E}},
-  {id:'marchand',nom:'Marchand',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},look:{haut:0x6E2230,bas:0x3A141C,bottes:0xB07850,ceinture:0xD9B44A,cape:0x4A1420},
+  {id:'apprenti',nom:'Éphèbe',quoi:'10 séances tradées',ok:function(F){return F.seances>=10},prog:function(F){return [F.seances,10]},look:{haut:0x5E5038,bas:0x2E261E,bottes:0x2A211A,ceinture:0x2B1E14},
+    p:{t:'paysan',v:2,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.brun,laurier:0x6A8A3A}},
+  {id:'conquerant',nom:'Hoplite',quoi:'Un challenge validé',ok:function(F){return F.val>=1},prog:function(F){return [F.val,1]},look:{haut:0x6E5634,bas:0xCFC6B2,bottes:0x4A3222,ceinture:0x1E1A14},
+    p:{t:'rodeur',v:3,ch:{h:'raie',f:'longs'},cc:MD_CHEV.blond,casque:{cimier:0x8E2A22},bouclier:{c:0x8E2A22,lance:true}}},
+  {id:'finance',nom:'Stratège',quoi:'Un compte financé',ok:function(F){return F.fin>=1},prog:function(F){return [F.fin,1]},look:{haut:0x4E9A3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x5C3E26,cape:0x1F6A3C},
+    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.brun,cape:0x1F5A34,casque:{cimier:0xEDE6D8,travers:true}}},
+  {id:'premier',nom:'Thésée',quoi:'Ton premier payout',ok:function(F){return F.nbPay>=1},prog:function(F){return [F.nbPay,1]},look:{haut:0x2B3E6C,bas:0x1C2440,bottes:0xB07850,ceinture:0x1A1612},
+    p:{t:'rodeur',v:1,ch:{h:'rase',f:'longs'},barbe:true,cc:MD_CHEV.noir,fx:{h:.61,s:.85,v:.78},or:.6,laurier:0xC9952E,bouclier:{c:0x2A3E6E}}},
+  {id:'serie5',nom:'Coureur d’Olympie',quoi:'5 journées vertes d’affilée',ok:function(F){return F.serie>=5},prog:function(F){return [F.serie,5]},look:{haut:0x2F7D3C,bas:0x1E4A26,bottes:0xB07850,ceinture:0x2B2018,aura:0x2FCB6E},
+    p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.chatain,laurier:0x5E8A3A,aura:0x2FCB6E}},
+  {id:'marchand',nom:'Armateur',quoi:'5 payouts',ok:function(F){return F.nbPay>=5},prog:function(F){return [F.nbPay,5]},look:{haut:0x6E2230,bas:0x3A141C,bottes:0xB07850,ceinture:0xD9B44A,cape:0x4A1420},
     p:{t:'rodeur',v:1,ch:{h:'raie',f:'chignons'},barbe:true,cc:MD_CHEV.roux,fx:{h:.975,s:.85,v:.62},or:.75,cape:0x4A1420}},
-  {id:'serie10',nom:'Inarrêtable',quoi:'10 journées vertes d’affilée',ok:function(F){return F.serie>=10},prog:function(F){return [F.serie,10]},look:{haut:0x8A9098,bas:0x4A4E56,bottes:0xB07850,ceinture:0x2FCB6E,armure:0xB8C0C8,cape:0x1C6A3E,aura:0x4BE08A},
-    p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},cc:MD_CHEV.noir,fx:{gris:1,s:.12,v:.82},epa:true,cape:0x1C5A36,aura:0x4BE08A}},
-  {id:'live',nom:'Mage du live',quoi:'Un compte live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},look:{haut:0x4B2E96,bas:0x2A1E52,bottes:0xB07850,ceinture:0xC4B5FD,aura:0x8B5CF6},
+  {id:'serie10',nom:'Achille',quoi:'10 journées vertes d’affilée',ok:function(F){return F.serie>=10},prog:function(F){return [F.serie,10]},look:{haut:0x8A9098,bas:0x4A4E56,bottes:0xB07850,ceinture:0x2FCB6E,armure:0xB8C0C8,cape:0x1C6A3E,aura:0x4BE08A},
+    p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},cc:MD_CHEV.blond,fx:{gris:1,s:.12,v:.82},epa:true,cape:0x1C5A36,aura:0x4BE08A,casque:{cimier:0xD9B44A,or:true},bouclier:{c:0x1C2A4A,or:true,lance:true}}},
+  {id:'live',nom:'Pythie de Delphes',quoi:'Un compte live',ok:function(F){return F.live>=1},prog:function(F){return [F.live,1]},look:{haut:0x4B2E96,bas:0x2A1E52,bottes:0xB07850,ceinture:0xC4B5FD,aura:0x8B5CF6},
     p:{t:'rodeur',v:1,fx:{h:.74,s:.9,v:.8},cap:true,aura:0x8B5CF6}},
-  {id:'chevalier',nom:'Chevalier d’or',quoi:'10 000 $ de payouts',ok:function(F){return F.pay>=10000},prog:function(F){return [Math.round(F.pay),10000]},look:{haut:0xC9B488,bas:0xD8D0BC,bottes:0x6A4A30,ceinture:0xD9B44A,armure:0xD9B44A,cape:0x1F6A3C},
-    p:{t:'rodeur',v:3,ch:{h:'raie',f:'chignons'},cc:MD_CHEV.blond,or:1,epa:true,cape:0x1F5A34}},
-  {id:'roi',nom:'Roi',quoi:'25 000 $ de payouts',ok:function(F){return F.pay>=25000},prog:function(F){return [Math.round(F.pay),25000]},look:{haut:0x5A2A7A,bas:0x2A1E30,bottes:0xB07850,ceinture:0xD9B44A,cape:0x5A2272,aura:0xD9B44A},
+  {id:'chevalier',nom:'Héraclès',quoi:'10 000 $ de payouts',ok:function(F){return F.pay>=10000},prog:function(F){return [Math.round(F.pay),10000]},look:{haut:0xC9B488,bas:0xD8D0BC,bottes:0x6A4A30,ceinture:0xD9B44A,armure:0xD9B44A,cape:0x1F6A3C},
+    p:{t:'rodeur',v:3,ch:{h:'raie',f:'chignons'},barbe:true,cc:MD_CHEV.brun,or:1,lion:true}},
+  {id:'roi',nom:'Minos, roi de Crète',quoi:'25 000 $ de payouts',ok:function(F){return F.pay>=25000},prog:function(F){return [Math.round(F.pay),25000]},look:{haut:0x5A2A7A,bas:0x2A1E30,bottes:0xB07850,ceinture:0xD9B44A,cape:0x5A2272,aura:0xD9B44A},
     p:{t:'rodeur',v:1,ch:{h:'raie',f:'longs'},barbe:true,cc:MD_CHEV.gris,fx:{h:.82,s:.8,v:.62},or:.9,couronne:true,cape:0x4A1C62,aura:0xD9B44A}},
   {id:'minotaure',nom:'Minotaure',quoi:'50 000 $ de payouts',ok:function(F){return F.pay>=50000},prog:function(F){return [Math.round(F.pay),50000]},look:{haut:0x1E1E22,bas:0x141418,bottes:0x2A2A2E,ceinture:0xD9B44A,armure:0x2A2A30,cape:0x111114,aura:0xD9B44A},
     p:{t:'rodeur',v:1,ch:{h:'rase',f:'rases'},barbe:true,cc:MD_CHEV.noir,fx:{gris:1,s:.15,v:.3},or:1,epa:true,cornes:true,cape:0x111114,aura:0xD9B44A}}
@@ -65479,7 +65479,7 @@ function mdPersoInstaller(g,tpl){
   var ajoute=function(nom,mat){var geo=tpl.geo[nom];if(!geo)return null;var m=new T.SkinnedMesh(geo,mat);m.name=nom;m.bind(sk,Z.id);m.castShadow=true;r.add(m);pieces.push(m);return m};
   var t=p.t||'paysan';
   ajoute('peau_'+t,M.peau);ajoute('yeux',M.yeux);ajoute('tenue_'+t,M.tenue);
-  var ch=p.cap?null:(p.ch&&p.ch[cr]);
+  var ch=p.cap||p.casque||p.lion?null:(p.ch&&p.ch[cr]);
   ajoute(ch?'cheveux_'+ch:'sourcils',M.cheveux);
   if(cr==='h'&&p.barbe)ajoute('barbe',M.cheveux);
   if(p.cap)ajoute('capuche',M.tenue);
@@ -65490,6 +65490,11 @@ function mdPersoInstaller(g,tpl){
   if(p.cape&&tpl.dos)r.cape=mdCape(accroche('spine_03'),tpl,p.cape);
   if(p.couronne&&tpl.tete)mdCouronne(accroche('Head'),tpl,ch?'cheveux_'+ch:null);
   if(p.cornes&&tpl.tete)mdCornes(accroche('Head'),tpl);
+  // (les attributs des héros : le casque, le laurier, le bouclier et la lance, la peau du lion)
+  if(p.casque&&tpl.tete)mdCasque(accroche('Head'),tpl,p.casque);
+  if(p.laurier&&tpl.tete&&!p.casque)mdLaurier(accroche('Head'),tpl,p.laurier,ch?'cheveux_'+ch:null);
+  if(p.bouclier&&tpl.dos)mdBouclier(accroche('spine_03'),tpl,p.bouclier);
+  if(p.lion&&tpl.tete&&tpl.dos)mdLion(accroche('spine_03'),accroche('Head'),tpl);
   if(p.aura){var au=new T.Mesh(new T.RingGeometry(.46,.6,48),new T.MeshBasicMaterial({color:p.aura,transparent:true,opacity:.4,side:T.DoubleSide,depthWrite:false}));
     au.rotation.x=-Math.PI/2;au.position.y=.04;g.add(au);g.aura=au}
   r.pieces=pieces;
@@ -65547,6 +65552,69 @@ function mdCornes(h,tpl){
     var m=new T.Mesh(g,mat);m.castShadow=true;h.add(m);
   });
 }
+/* ── Les attributs des héros (choix de l'utilisateur : « des skins de héros, hoplite, Thésée, Achille… ») : le casque
+   corinthien de bronze et son cimier de crin, le bouclier rond (l'aspis) et la lance portés dans le dos, la couronne de
+   laurier, la peau du lion de Némée et la massue d'Héraclès. Fixés aux os (la tête, le haut du dos), faits en code. ── */
+var MDH_MATS={};
+function mdhMat(cle,o){if(MDH_MATS[cle])return MDH_MATS[cle];var T=THREE, m=new T.MeshStandardMaterial(Object.assign({roughness:.5,metalness:0,envMap:MD_PERSOS.env,envMapIntensity:.8},o));MDH_MATS[cle]=m;return m}
+function mdhBronze(or){return mdhMat(or?'or':'bronze',or?{color:0xC9952E,metalness:1,roughness:.3,envMapIntensity:.9}:{color:0x7A5532,metalness:.85,roughness:.38,envMapIntensity:.85})}
+function mdhOmbre(g){g.traverse(function(m){if(m.isMesh)m.castShadow=true})}
+/* Le casque corinthien : la calotte qui enveloppe la tête, le nasal, les paragnathides (les joues), l'ouverture des yeux ;
+   le cimier de crin sur son support, d'avant en arrière (ou d'une tempe à l'autre pour un stratège). */
+function mdCasque(h,tpl,o){
+  var T=THREE, H=tpl.tete, oo=h.origine, br=mdhBronze(o.or), g=new T.Group();g.name='md-casque';g.position.set(H.cx-oo.x,H.haut-.1-oo.y,H.cz-oo.z);h.add(g);
+  var r=H.r*1.32+.012;
+  var cal=new T.Mesh(new T.SphereGeometry(r,26,18,0,Math.PI*2,0,Math.PI*.62),br);cal.scale.set(1,1.08,1.12);cal.position.y=.012;g.add(cal);
+  // (le bas, du menton à la nuque, ouvert en T devant les yeux et la bouche)
+  var bas=new T.Mesh(new T.CylinderGeometry(r*.98,r*.9,.12,26,1,true,Math.PI*.22,Math.PI*1.56),br);bas.material.side=T.DoubleSide;bas.scale.z=1.12;bas.position.y=-.06;bas.rotation.y=Math.PI;g.add(bas);
+  [-1,1].forEach(function(sg){var j=new T.Mesh(new T.BoxGeometry(.05,.11,.02),br);j.position.set(sg*.035,-.07,r*1.08);j.rotation.y=sg*.5;g.add(j)});
+  var nas=new T.Mesh(new T.BoxGeometry(.018,.07,.02),br);nas.position.set(0,-.025,r*1.13);g.add(nas);
+  var cr=mdhMat('crin'+o.cimier,{color:o.cimier||0x8E2A22,roughness:.95});
+  var sup=new T.Mesh(new T.BoxGeometry(.016,.035,r*1.6),br);sup.position.y=r*1.08+.01;g.add(sup);
+  var cim=new T.Mesh(new T.CylinderGeometry(.03,.03,r*2.4,10,1,false,0,Math.PI),cr);cim.rotation.x=Math.PI/2;cim.rotation.z=Math.PI/2;cim.scale.set(1,1,2.6);cim.position.set(0,r*1.1+.05,-.01);
+  if(o.travers)cim.rotation.y=Math.PI/2;g.add(cim);
+  var queue=new T.Mesh(new T.BoxGeometry(.05,.22,.02),cr);queue.position.set(0,r*.6,-r*1.25);queue.rotation.x=.25;if(!o.travers)g.add(queue);
+  mdhOmbre(g);
+}
+/* La couronne de laurier : des feuilles autour du front (d'or pour un champion). */
+function mdLaurier(h,tpl,c,coiffure){
+  var T=THREE, H=tpl.tete, oo=h.origine, ch=coiffure&&tpl.cheveux&&tpl.cheveux[coiffure], r=Math.max(H.r,ch?ch.r:0)+.012, y=Math.max(H.haut,ch?ch.haut:0)-.07;
+  var m=mdhMat('laurier'+c,c===0xC9952E?{color:c,metalness:1,roughness:.32}:{color:c,roughness:.6,side:T.DoubleSide});
+  var g=new T.Group();g.name='md-laurier';g.position.set(H.cx-oo.x,y-oo.y,H.cz-oo.z);h.add(g);
+  var f=new T.SphereGeometry(.024,6,4);
+  for(var i=0;i<26;i++){var a=-Math.PI*.92+i/25*Math.PI*1.84, x=Math.sin(a)*r, z=-Math.cos(a)*r*-1;
+    [-1,1].forEach(function(sg){var l=new T.Mesh(f,m);l.scale.set(.42,.22,1);l.position.set(x,sg*.012,z);l.rotation.set(sg*.5,a+Math.PI/2*sg*.3,0);g.add(l)})}
+  mdhOmbre(g);
+}
+/* Le bouclier rond (l'aspis), la lance : dans le dos (ils ne gênent ni les gestes ni la monture). */
+function mdBouclier(h,tpl,o){
+  var T=THREE, D=tpl.dos, oo=h.origine, br=mdhBronze(o.or), g=new T.Group();g.name='md-bouclier';g.position.set(-oo.x,D.y-.18-oo.y,D.z-.12-oo.z);h.add(g);
+  var R=.42, bo=new T.Mesh(new T.CylinderGeometry(R,R,.035,32),br);bo.rotation.x=Math.PI/2;g.add(bo);
+  var bord=new T.Mesh(new T.TorusGeometry(R,.022,6,32),br);g.add(bord);
+  var cc=mdhMat('aspis'+o.c,{color:o.c||0x8E2A22,roughness:.6});
+  var fond=new T.Mesh(new T.CircleGeometry(R*.86,32),cc);fond.position.z=-.019;fond.rotation.y=Math.PI;g.add(fond);
+  // (l'emblème : un taureau stylisé, deux cornes et un mufle, de bronze sur le champ peint)
+  var em=new T.Group();em.position.z=-.022;em.rotation.y=Math.PI;g.add(em);
+  [-1,1].forEach(function(sg){var c=new T.Mesh(new T.TorusGeometry(.11,.018,6,14,Math.PI*.7),br);c.position.set(sg*.06,.08,0);c.rotation.z=sg>0?-.2:Math.PI+.2;em.add(c)});
+  var mu=new T.Mesh(new T.CircleGeometry(.07,16),br);mu.position.y=-.03;em.add(mu);
+  if(o.lance){var hs=new T.Mesh(new T.CylinderGeometry(.014,.014,2.3,6),mdhMat('hampe',{color:0x6A4A30,roughness:.8}));hs.position.set(0,.2,.05);hs.rotation.z=.42;g.add(hs);
+    var pt=new T.Mesh(new T.ConeGeometry(.03,.2,6),br);pt.position.set(-Math.sin(.42)*1.24,.2+Math.cos(.42)*1.24,.05);pt.rotation.z=.42;g.add(pt)}
+  mdhOmbre(g);
+}
+/* La peau du lion de Némée : la crinière fauve sur les épaules et la tête du lion en capuche ; la massue d'olivier dans le dos. */
+function mdLion(h,hd,tpl){
+  var T=THREE, D=tpl.dos, oo=h.origine, fv=mdhMat('lion',{color:0xB07A3A,roughness:.95}), cr=mdhMat('criniere',{color:0x6A4220,roughness:1});
+  var g=new T.Group();g.name='md-lion';g.position.set(-oo.x,D.y-oo.y,D.z-oo.z);h.add(g);
+  var man=new T.Mesh(new T.TorusGeometry(.17,.07,8,18),cr);man.rotation.x=Math.PI/2;man.scale.set(1.25,1,.9);man.position.set(0,.08,.06);g.add(man);
+  var dos=new T.Mesh(new T.SphereGeometry(.26,14,10,0,Math.PI*2,0,Math.PI*.55),fv);dos.scale.set(1,1.6,.42);dos.position.set(0,-.12,-.08);dos.rotation.x=Math.PI;g.add(dos);
+  var H=tpl.tete, o2=hd.origine, t=new T.Group();t.position.set(H.cx-o2.x,H.haut-.02-o2.y,H.cz-o2.z);hd.add(t);
+  var cap=new T.Mesh(new T.SphereGeometry(H.r*1.42,16,12,0,Math.PI*2,0,Math.PI*.55),fv);cap.scale.z=1.25;t.add(cap);
+  [-1,1].forEach(function(sg){var o=new T.Mesh(new T.SphereGeometry(.03,8,6),fv);o.position.set(sg*H.r*1.05,.05,-.02);t.add(o)});
+  var mu=new T.Mesh(new T.SphereGeometry(.06,10,8),fv);mu.scale.set(1,.7,1.3);mu.position.set(0,.02,H.r*1.4);t.add(mu);
+  var ms=new T.Mesh(new T.CylinderGeometry(.06,.025,1,8),mdhMat('massue',{color:0x5A3E26,roughness:.9}));ms.position.set(.12,-.25,-.16);ms.rotation.z=-.5;g.add(ms);
+  mdhOmbre(g);mdhOmbre(t);
+}
+
 /* Retirer un personnage de la scène : les géométries et matières partagées restent pour les autres. */
 function mdPersoJeter(P){
   if(!P)return;P.jete=true;if(P.parent)P.parent.remove(P);
@@ -65966,10 +66034,10 @@ function mdArrivee(S,il){
 function mdDepart(S,focus){
   var W=S.W;
   if(focus&&focus.ile){var il=W.iles.find(function(i){return i.id===focus.ile});if(il)return mdArrivee(S,il)}
-  // Sur la place de la Cité du Trésor, face au Trésor.
+  // Sur l'agora de Cnossos, face au Labyrinthe.
   return {x:0,z:36,ry:Math.PI};
 }
-/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur la place du Trésor). */
+/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur l'agora de Cnossos). */
 function mdMemoriaux(S){
   var I=S.inst, m4=new THREE.Matrix4();
   (S.W.memoriaux||[]).forEach(function(m){
@@ -66039,11 +66107,11 @@ function mdInterfaceHTML(S){
   var N=S.niv, sk=S.skin;
   var iles=S.W.iles.map(function(il,i){
     var nb=il.nbComptes||0;
-    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
+    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' édifice'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
   }).join('');
   return '<div class="md-labs"></div>'
     +'<div class="md-haut">'
-      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">La Cité du Trésor</span></div></div>'
+      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">Cnossos</span></div></div>'
       +'<div class="md-actions">'
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
@@ -66059,7 +66127,7 @@ function mdInterfaceHTML(S){
     +'<div class="md-gestes" id="md-gestes"><button type="button" onclick="mdGeste(\'salut\')" data-tip="Saluer (1)">'+mdIco('salut')+'</button><button type="button" onclick="mdGeste(\'bravo\')" data-tip="Bravo (2)">'+mdIco('bravo')+'</button><button type="button" onclick="mdGeste(\'danse\')" data-tip="Danser (3)">'+mdIco('danse')+'</button></div>'
     +'<div class="md-invite" id="md-invite"></div>'
     +'<div class="md-mini"><canvas id="md-mini" width="220" height="220"></canvas></div>'
-    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
+    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
       +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, monter à cheval, mener un char, prendre la barre, descendre</div><div>À cheval ou en char : <kbd>Z</kbd><kbd>S</kbd> presser, retenir · <kbd>Q</kbd><kbd>D</kbd> tourner · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
@@ -66077,7 +66145,7 @@ function mdPseudo(){
 }
 function mdBienvenue(S){
   var inv=document.getElementById('md-invite');if(!inv)return;
-  inv.innerHTML='<b>Bienvenue dans la Cité du Trésor</b><span>Chaque île est le quartier d’une prop firm : sa tour, ses rues, et tes comptes devenus immeubles. Prends un pont pour aller les voir.</span>';
+  inv.innerHTML='<b>Bienvenue à Cnossos</b><span>Au centre, le Labyrinthe et son Minotaure de bronze. Chaque île est la cité d’une prop firm : son temple, ses rues, et tes comptes devenus édifices. Prends un pont pour aller les voir.</span>';
   inv.classList.add('on','info');
   setTimeout(function(){if(inv.classList.contains('info'))inv.classList.remove('on','info')},6500);
 }
@@ -66092,7 +66160,7 @@ function mdEtiquettes(S){
     var lg=typeof fLogo==='function'?fLogo(il.nom,'md-lab-lg'):'';
     add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile'+(lg?' lg':''),html:lg+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em></span>'});
   });
-  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
+  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
   var etat={'c-actif':['Challenge en cours',''],'c-valide':['Challenge validé','v'],'c-crame':['Cramé','r'],'f-actif':['Financé','v'],'f-payout':['Financé · payé','v'],'f-crame':['Cramé','r']};
   S.batis.forEach(function(b){
@@ -66211,13 +66279,13 @@ function mdAllerIle(i){
   var S=MD;if(!S)return;var il=S.W.iles[i];if(!il)return;
   if(S.mode==='marche'){var q=mdArrivee(S,il);mdTeleporter(S,q.x,q.z,q.ry);return}
   S.vol={tx:il.urb.cx,tz:il.urb.cz,d:300,pitch:.72,yaw:il.vers+Math.PI/2};
-  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' bâtiment'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' édifice'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdAllerTresor(){
   var S=MD;if(!S)return;
   if(S.mode==='marche'){mdTeleporter(S,0,38,Math.PI);return}
   S.vol={tx:0,tz:0,d:300,pitch:.8,yaw:S.ciel.yaw};
-  mdInvite(S,'<b>La Cité du Trésor</b><span>Le temple garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>Cnossos</b><span>Le Minotaure garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdDescendre(i){
   var S=MD;if(!S)return;
@@ -66356,7 +66424,7 @@ function mdMarche(S,dt){
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
   mdCamSuivre(S,dt,P.x,P.y+(P.nage?1.25:1.55),P.z,S.camDist,S.camPitch);
   // Où es-tu ? Et quel bâtiment est devant toi ?
-  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
+  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'Cnossos':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
   // Un cheval attaché ou un char attelé juste à côté : on peut le prendre (il passe avant la fiche d'un édifice).
@@ -66402,7 +66470,7 @@ function mdCielFrame(S,dt){
   var x=C.tx+Math.sin(C.yaw)*cy*C.d, z=C.tz+Math.cos(C.yaw)*cy*C.d, y=Math.sin(C.pitch)*C.d+10;
   y=Math.max(y,mdHaut(S.W,x,z)+8);
   S.cam.position.set(x,y,z);S.cam.lookAt(C.tx,6,C.tz);
-  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'La Cité du Trésor':il.nom):'L’archipel';
+  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'Cnossos':il.nom):'L’archipel';
   if(C.d>600)z0='L’archipel';
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
@@ -66533,7 +66601,7 @@ function mdJoueursOuvrir(){
   var L=Object.keys(S.autres||{}).map(function(u){return S.autres[u]}).filter(function(o){return o.vu});
   var p=document.getElementById('md-pan');
   p.innerHTML='<header><div><b>Les traders dans le monde</b><em>'+(L.length?L.length+' autre'+(L.length>1?'s':'')+' en ce moment':'Personne d’autre pour l’instant')+'</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>'
-    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cité du Trésor':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
+    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cnossos':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
       :'<p class="md-vide">Quand d’autres traders entrent dans le monde, ils apparaissent ici et tu peux les rejoindre.</p>')
     +(S.reseauKo?'<p class="md-vide">La salle commune n’est pas encore ouverte : les autres traders apparaîtront dès qu’elle le sera.</p>':'');
   p.classList.add('on');
@@ -66639,13 +66707,13 @@ function mdReseauFrame(S,dt){
 }
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — les enseignes des prop firms (outils/monde/). Choix de l'utilisateur : « qu'on voie les logos
-   des firmes dans le monde ». Chaque île porte les couleurs de sa firme, de la Cité jusqu'à sa tour :
-   - dans la Cité, au départ de chaque avenue, un TOTEM « Avenue … » (l'avenue porte le nom de la firme où elle mène) ;
-   - des BANNIÈRES aux lampadaires de cette avenue, du pont, et de l'avenue de l'île ;
-   - sur le pylône du pont, le MÉDAILLON de la firme, qu'on voit de toute la Cité ;
-   - au bout du pont, un PORTIQUE au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville) ;
-   - sur la place de la tour, le logo en MOSAÏQUE devant l'entrée.
-   Portiques, totems et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
+   des firmes dans le monde ». Chaque île porte les couleurs de sa firme, de Cnossos jusqu'à son temple :
+   - à Cnossos, au départ de chaque avenue, une STÈLE « Avenue … » (l'avenue porte le nom de la firme où elle mène) ;
+   - des BANNIÈRES (des étendards de laine) aux braseros de cette avenue, du pont, et de l'avenue de l'île ;
+   - sur le pylône du pont, le MÉDAILLON de la firme, qu'on voit de tout Cnossos ;
+   - au bout du pont, les PROPYLÉES au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville) ;
+   - sur la place du temple, le logo en MOSAÏQUE devant l'entrée.
+   Propylées, stèles et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
    posés sur une tuile sombre, comme sur le site, et redessinés sur canevas ; chaque sorte d'enseigne n'est qu'un dessin
    pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un lampadaire, un arbre ou un
    mur (`mdeLibre`).
@@ -66739,7 +66807,7 @@ function mdeDessinPortique(x,c,w,h){
   x.font=mdeFonte(h*.13,600);x.fillStyle='rgba(70,52,30,.75)';x.fillText(c.dos?'À BIENTÔT':'BIENVENUE CHEZ',h*1.04,h*.38);
   mdeTexte(x,c.il.nom.toUpperCase(),h*1.02,h*.74,w-h*1.02-h*.16,h*.32,'#4A3620',700);
 }
-// Le totem de la Cité : « Avenue » et le nom de la firme, 2 : 3.
+// La stèle de Cnossos : « Avenue » et le nom de la firme, 2 : 3.
 function mdeDessinTotem(x,c,w,h){
   mdeMarbre(x,w,h);
   x.fillStyle=c.col;x.fillRect(0,0,w,h*.022);
@@ -66893,7 +66961,8 @@ Object.assign(MD_ICO,{
   pinceau:'<path d="M14.5 4.5l5 5-8.5 8.5-5-5z"/><path d="M6 13l-2.5 5.5L9 16"/>',
   drapeau:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   livre:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>',
-  tresor:'<path d="M4 10l8-5 8 5M5 10h14v9H5zM9 19v-6h6v6"/>'
+  tresor:'<path d="M4 10l8-5 8 5M5 10h14v9H5zM9 19v-6h6v6"/>',
+  labyrinthe:'<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 6.5a5.5 5.5 0 105.5 5.5M12 9a3 3 0 103 3"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'
 });
 
 /* ── Les dates (heure de Paris) ── */
@@ -66927,37 +66996,38 @@ function mdmContexte(data){
 
 /* ── Les missions ── p : jour, semaine, monde ; si : « si tu trades » (ne compte que les jours tradés). ── */
 var MDM_DEF=[
-  {id:'eq',p:'jour',ico:'cible',nom:'Pose ton équation du risque',quoi:'Avant le premier graphique : le feu, la taille, tes comptes.',xp:40,or:15,aller:'eq',
+  {id:'eq',p:'jour',ico:'cible',nom:'Consulte l’oracle',quoi:'Pose ton équation du risque avant le premier graphique : le feu, la taille, tes comptes.',xp:40,or:15,aller:'eq',
     lire:function(C){return {ok:!!(C.rit[C.j]&&C.rit[C.j].posee)}}},
-  {id:'dsc',p:'jour',ico:'bouclier',nom:'Fais ton bilan de Discipline',quoi:'Coche ce que tu as tenu aujourd’hui.',xp:40,or:15,aller:'dsc',
+  {id:'dsc',p:'jour',ico:'bouclier',nom:'Suis le fil d’Ariane',quoi:'Fais ton bilan de Discipline : coche ce que tu as tenu aujourd’hui.',xp:40,or:15,aller:'dsc',
     lire:function(C){return {ok:C.tenu(C.j)}}},
-  {id:'regles',p:'jour',ico:'ok',nom:'Tiens toutes tes règles',quoi:'Un bilan du soir sans case vide.',xp:50,or:20,aller:'dsc',
+  {id:'regles',p:'jour',ico:'ok',nom:'Ne lâche jamais le fil',quoi:'Tiens toutes tes règles : un bilan du soir sans case vide.',xp:50,or:20,aller:'dsc',
     lire:function(C){return {ok:C.parfait(C.j)}}},
-  {id:'perte',p:'jour',si:true,ico:'bouclier',nom:'Reste sous ta perte max du jour',quoi:'Si tu trades : aucune séance au-delà de la perte max de son compte, aucun compte cramé.',xp:50,or:20,aller:'cal',
+  {id:'perte',p:'jour',si:true,ico:'bouclier',nom:'Hors de portée du Minotaure',quoi:'Si tu trades : aucune séance au-delà de la perte max de son compte, aucun compte cramé.',xp:50,or:20,aller:'cal',
     lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var ok=!C.crame&&S.every(function(x){return !(x.dll>0)||x.pl>=-x.dll});return {ok:ok,rate:!ok}}},
-  {id:'noter',p:'jour',si:true,ico:'note',nom:'Note ta séance',quoi:'Si tu trades : une note sur 10 pour chaque séance du jour.',xp:30,or:10,aller:'cal',
+  {id:'noter',p:'jour',si:true,ico:'note',nom:'Grave ta séance',quoi:'Si tu trades : une note sur 10 pour chaque séance du jour.',xp:30,or:10,aller:'cal',
     lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var n=S.filter(function(x){return x.note}).length;return {ok:n===S.length,prog:[n,S.length]}}},
-  {id:'mot',p:'jour',ico:'note',nom:'Écris le mot du jour',quoi:'Une ligne dans ton calendrier ou ta Discipline : ce que tu retiens.',xp:30,or:10,aller:'cal',
+  {id:'mot',p:'jour',ico:'note',nom:'Écris sur la tablette',quoi:'Le mot du jour, dans ton calendrier ou ta Discipline : ce que tu retiens.',xp:30,or:10,aller:'cal',
     lire:function(C){var c=C.cal[C.j], r=C.risk[C.j];return {ok:!!(c&&String(c.txt||'').trim())||!!(r&&String(r.conclusion||'').trim())}}},
-  {id:'eq3',p:'semaine',ico:'cible',nom:'Pose l’équation 3 jours',quoi:'Trois matins cette semaine.',xp:120,or:50,aller:'eq',
+  {id:'eq3',p:'semaine',ico:'cible',nom:'Trois oracles',quoi:'Pose ton équation trois matins cette semaine.',xp:120,or:50,aller:'eq',
     lire:function(C){var n=C.sem.jours.filter(function(d){return C.rit[d]&&C.rit[d].posee}).length;return {ok:n>=3,prog:[Math.min(n,3),3]}}},
-  {id:'dsc4',p:'semaine',ico:'bouclier',nom:'Tiens ta Discipline 4 jours',quoi:'Quatre bilans du soir cette semaine.',xp:120,or:50,aller:'dsc',
+  {id:'dsc4',p:'semaine',ico:'bouclier',nom:'Quatre soirs au fil',quoi:'Tiens ta Discipline quatre jours cette semaine.',xp:120,or:50,aller:'dsc',
     lire:function(C){var n=C.sem.jours.filter(function(d){return C.tenu(d)}).length;return {ok:n>=4,prog:[Math.min(n,4),4]}}},
-  {id:'repos',p:'semaine',ico:'lune',nom:'Prends un vrai jour de repos',quoi:'Marque un jour « Repos » dans ton calendrier : se reposer fait partie du métier.',xp:60,or:30,aller:'cal',
+  {id:'repos',p:'semaine',ico:'lune',nom:'Le repos du héros',quoi:'Marque un jour « Repos » dans ton calendrier : se reposer fait partie du métier.',xp:60,or:30,aller:'cal',
     lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='repos'})}}},
-  {id:'revue',p:'semaine',ico:'calendrier',nom:'Fais ta revue de la semaine',quoi:'Marque un jour « Revue » dans ton calendrier.',xp:80,or:40,aller:'cal',
+  {id:'revue',p:'semaine',ico:'calendrier',nom:'Le conseil des sages',quoi:'Fais ta revue de la semaine : marque un jour « Revue » dans ton calendrier.',xp:80,or:40,aller:'cal',
     lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='revue'})}}},
-  {id:'payout',p:'semaine',bonus:true,ico:'payout',nom:'Encaisse un payout',quoi:'En bonus : un payout reçu cette semaine.',xp:150,or:80,aller:'compta',
+  {id:'payout',p:'semaine',bonus:true,ico:'payout',nom:'La toison d’or',quoi:'En bonus : un payout reçu cette semaine.',xp:150,or:80,aller:'compta',
     lire:function(C){return {ok:C.pays.some(function(p){return C.sem.jours.indexOf(String(p.date||'').slice(0,10))>=0})}}},
   // Dans le monde : deux par jour, tirées du jour (les mêmes pour tout le monde).
-  {id:'w-port',p:'monde',ico:'portique',nom:'Passe sous 3 portiques',quoi:'L’entrée de trois îles, au bout de leur pont.',xp:20,or:10,cible:3,cpt:'port'},
-  {id:'w-km',p:'monde',ico:'auto',nom:'Roule 2 km',quoi:'En voiture ou à moto, dans les rues de l’archipel.',xp:20,or:10,cible:2000,cpt:'km',unite:'m'},
+  {id:'w-port',p:'monde',ico:'portique',nom:'Passe trois propylées',quoi:'L’entrée de trois îles, au bout de leur pont.',xp:20,or:10,cible:3,cpt:'port'},
+  {id:'w-km',p:'monde',ico:'cheval',nom:'Chevauche 2 km',quoi:'À cheval ou en char, sur les voies de l’archipel.',xp:20,or:10,cible:2000,cpt:'km',unite:'m'},
   {id:'w-nage',p:'monde',ico:'vague',nom:'Nage 150 m',quoi:'Entre dans la mer depuis une plage, ou saute d’un ponton.',xp:20,or:10,cible:150,cpt:'nage',unite:'m'},
-  {id:'w-barre',p:'monde',ico:'barre',nom:'Prends la barre d’un yacht',quoi:'À la marina de la Cité.',xp:20,or:10,cible:1,cpt:'barre'},
+  {id:'w-barre',p:'monde',ico:'barre',nom:'Prends la barre d’une galère',quoi:'Au port de Cnossos.',xp:20,or:10,cible:1,cpt:'barre'},
   {id:'w-iles',p:'monde',ico:'ile',nom:'Visite 3 îles',quoi:'Trois quartiers de prop firms.',xp:20,or:10,cible:3,cpt:'iles'},
   {id:'w-geste',p:'monde',ico:'salut',nom:'Salue, applaudis et danse',quoi:'Les trois gestes (touches 1, 2, 3).',xp:15,or:8,cible:3,cpt:'gestes'},
-  {id:'w-tresor',p:'monde',ico:'tresor',nom:'Fais le tour du Trésor',quoi:'Sur la place, tout autour de la rotonde.',xp:15,or:8,cible:4,cpt:'tresor'},
-  {id:'w-defi',p:'monde',ico:'chrono',nom:'Termine un défi',quoi:'Une course de l’onglet Défis.',xp:30,or:15,cible:1,cpt:'defi'}
+  {id:'w-tresor',p:'monde',ico:'tresor',nom:'Fais le tour du Labyrinthe',quoi:'Sur l’agora de Cnossos, tout autour de ses murs.',xp:15,or:8,cible:4,cpt:'tresor'},
+  {id:'w-lab',p:'monde',ico:'labyrinthe',nom:'Traverse le Labyrinthe',quoi:'De l’entrée jusqu’au Minotaure, sans perdre le fil.',xp:30,or:15,cible:1,cpt:'lab'},
+  {id:'w-defi',p:'monde',ico:'chrono',nom:'Dispute une épreuve des Jeux',quoi:'Une course de l’onglet Les Jeux.',xp:30,or:15,cible:1,cpt:'defi'}
 ];
 function mdmDef(id){return MDM_DEF.find(function(m){return m.id===id})}
 /* Les deux missions du monde du jour (les mêmes pour tous). */
@@ -67006,7 +67076,7 @@ function mdmVerifier(S,muet){
     gain.forEach(function(g){xp+=g.xp;or+=g.or});
     mdMondeSauver({mis:mdmCopie(mis),xp:xp,or:or});
     S.F.xpM=xp;S.niv=mdNiveau(S.F);
-    if(!muet)gain.forEach(function(g){mdmToast(S,'ok','Mission accomplie',g.nom,'+'+g.xp+' XP · +'+g.or+' or')});
+    if(!muet)gain.forEach(function(g){mdmToast(S,'ok','Travail accompli',g.nom,'+'+g.xp+' XP · +'+g.or+' or')});
     if(S.niv.n>n0&&!muet)mdmToast(S,'niv','Niveau '+S.niv.n,'Ton empire grandit','Encore '+S.niv.reste+' XP pour le suivant');
     mdmMoiMaj(S);
   }
@@ -67042,7 +67112,7 @@ function mdmTracker(S){
   var L=mdmListe(S), jour=L.filter(function(q){return q.d.p!=='semaine'}), comptees=jour.filter(function(q){return q.compte}), faites=comptees.filter(function(q){return q.fait}).length;
   var ouvert=mdmOuvert();
   el.classList.toggle('ferme',!ouvert);
-  el.innerHTML='<button type="button" class="md-mis-h" onclick="mdmBascule()" aria-expanded="'+ouvert+'">'+mdIco('mission')+'<b>Missions du jour</b><span class="md-mis-n'+(faites===comptees.length&&comptees.length?' tout':'')+'">'+faites+'/'+comptees.length+'</span>'+mdIco('fleche')+'</button>'
+  el.innerHTML='<button type="button" class="md-mis-h" onclick="mdmBascule()" aria-expanded="'+ouvert+'">'+mdIco('mission')+'<b>Les Travaux du jour</b><span class="md-mis-n'+(faites===comptees.length&&comptees.length?' tout':'')+'">'+faites+'/'+comptees.length+'</span>'+mdIco('fleche')+'</button>'
     +'<div class="md-mis-l">'+jour.map(function(q){
       var pr=q.e.prog&&!q.fait&&q.d.p==='monde'?mdmProgTxt(q):'';
       return '<button type="button" class="md-mis-r'+(q.fait?' fait':'')+(q.e.sans?' sans':'')+(q.e.rate&&!q.fait?' rate':'')+'" onclick="mdEmpireOuvrir(\'missions\')">'
@@ -67064,8 +67134,8 @@ function mdmPanneauHTML(S){
         +(pr&&!q.fait?'<span class="md-sk-p"><i style="width:'+pct.toFixed(1)+'%"></i></span>':'')+'<span class="md-mi-g">+'+q.d.xp+' XP · +'+q.d.or+' or</span></div><div class="md-mi-d">'+etat+aller+'</div></div>'}).join('')+'</section>'};
   var sem=mdmSemaine(mdmAuj());
   return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dépensés':'')+'</em></div></div>'
-    +'<p class="md-em-p">Les missions récompensent tes habitudes, jamais le risque : rien ne te demande de trader plus. Un jour sans séance, les missions « si tu trades » ne comptent pas.</p>'
-    +bloc('Aujourd’hui','Tes habitudes de trader',L.filter(function(q){return q.d.p==='jour'}))
+    +'<p class="md-em-p">Comme Héraclès, tu as tes Travaux : ils récompensent tes habitudes, jamais le risque — rien ne te demande de trader plus. Un jour sans séance, les Travaux « si tu trades » ne comptent pas.</p>'
+    +bloc('Les Travaux du jour','Tes habitudes de trader',L.filter(function(q){return q.d.p==='jour'}))
     +bloc('Dans le monde','Deux par jour, les mêmes pour tous',L.filter(function(q){return q.d.p==='monde'}))
     +bloc('Cette semaine','Du lundi '+mdmJourCourt(sem.jours[0])+' au dimanche '+mdmJourCourt(sem.jours[6]),L.filter(function(q){return q.d.p==='semaine'}));
 }
@@ -67094,10 +67164,13 @@ function mdmFrame(S,dt){
   var E=S.enseignes;if(E&&!tele&&pv.x!=null)E.portiques.forEach(function(q){
     var s1=(x-q.x)*q.ux+(z-q.z)*q.uz, s0=(pv.px-q.x)*q.ux+(pv.pz-q.z)*q.uz, o=Math.abs(-(x-q.x)*q.uz+(z-q.z)*q.ux);
     if(o<5.2&&s0*s1<=0&&Math.abs(s1-s0)<8){var L=c.port=c.port||[];if(L.indexOf(q.ile)<0){L.push(q.ile);sale=true}}});
-  // Les îles et le tour du Trésor : deux fois par seconde.
+  // Les îles, le tour et la traversée du Labyrinthe : deux fois par seconde.
   if((S.mdmT=(S.mdmT||0)-dt)<=0){S.mdmT=.5;
     var il=mdIleDe(S.W,x,z);if(il&&!il.hub){var I=c.iles=c.iles||[];if(I.indexOf(il.id)<0){I.push(il.id);sale=true}}
-    var r=Math.hypot(x,z);if(il&&il.hub&&r>24&&r<36){var q4=Math.floor(((Math.atan2(z,x)+Math.PI)/(Math.PI*2))*4)%4, T4=c.tresor=Array.isArray(c.tresor)?c.tresor:[];if(T4.indexOf(q4)<0){T4.push(q4);sale=true}}
+    var r=Math.hypot(x,z);
+    // (le Labyrinthe : on n'atteint la salle du Minotaure qu'en suivant le seul chemin)
+    if(il&&il.hub&&r<4.6&&!B&&!(c.lab>0)&&P.y<S.W.hub.urb.placeH+2){c.lab=1;sale=true}
+    if(il&&il.hub&&r>27.6&&r<36){var q4=Math.floor(((Math.atan2(z,x)+Math.PI)/(Math.PI*2))*4)%4, T4=c.tresor=Array.isArray(c.tresor)?c.tresor:[];if(T4.indexOf(q4)<0){T4.push(q4);sale=true}}
   }
   pv.x=P.x;pv.z=P.z;pv.vx=V?V.x:null;pv.vz=V?V.z:null;pv.b=!!B;pv.g=S.geste;pv.px=x;pv.pz=z;
   if(sale){S.mdmSale=true;var dm=mdmDuMonde(mis.j);if(dm.some(function(d){return !mis.f[d.id]&&mdmCompteur(mis,d)>=d.cible}))mdmVerifier(S);else if((S.mdmTk=(S.mdmTk||0)+1)%20===0)mdmTracker(S)}
@@ -67118,16 +67191,17 @@ MD_CROCHETS.pret.push(function(S){
 MD_CROCHETS.image.push(function(S,dt){mdmFrame(S,dt)});
 MD_CROCHETS.fermer.push(function(S){if(S.mis&&S.mdmSale)mdMondeSauver({mis:mdmCopie(S.mis)});clearTimeout(S.toastT)});
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — ton empire raconté (outils/monde/). Choix de l'utilisateur : « donner du sens au jeu ».
+   Le monde Minotor — ton empire raconté (outils/monde/), au fil du mythe (le challenge est ton Labyrinthe, la Discipline
+   ton fil d'Ariane). Choix de l'utilisateur : « donner du sens au jeu ».
    - Le GUIDE d'arrivée (la première fois, puis à revoir depuis « Ton empire » ou les commandes) : six étapes, la caméra
-     vole vers ce qu'elles racontent — une île = une prop firm, un immeuble = un compte (chantier = challenge en cours,
-     drapeau vert = validé, drapeau d'or = financé payé, couronnement violet = live, ruine = cramé), un yacht = un payout,
-     le mémorial, puis les missions, l'or et les défis. Gardé dans users/{uid}.monde.guide.
+     vole vers ce qu'elles racontent — Cnossos et le Labyrinthe, une île = une prop firm, un édifice = un compte (chantier =
+     challenge en cours, étendard vert = validé, temple doré = financé payé, tholos de porphyre = live, colonnes tombées =
+     cramé), une trière = un payout, le mémorial, puis les Travaux, l'or et les Jeux. Gardé dans users/{uid}.monde.guide.
    - Le panneau « Ton empire » (bouton de la barre du haut) : quatre onglets — Empire (tes comptes île par île, avec « Y
-     aller » qui t'amène devant l'immeuble et « Fiche »), Missions (monde-missions.js), Embellir (monde-deco.js) et Défis
-     (monde-defis.js).
+     aller » qui t'amène devant l'édifice et « Fiche »), Les Travaux (monde-missions.js), Embellir (monde-deco.js) et Les
+     Jeux (monde-defis.js).
    ══════════════════════════════════════════════════════════════════════ */
-var MDE_ONGLETS=[['empire','Empire','empire'],['missions','Missions','mission'],['embellir','Embellir','pinceau'],['defis','Défis','chrono']];
+var MDE_ONGLETS=[['empire','Empire','empire'],['missions','Les Travaux','mission'],['embellir','Embellir','pinceau'],['defis','Les Jeux','chrono']];
 function mdEmpireOuvrir(ong){
   var S=MD;if(!S)return;
   ong=ong||S.empOng||'empire';S.empOng=ong;
@@ -67156,13 +67230,13 @@ function mdEmpireHTML(S){
       +'<button type="button" class="md-rond" onclick="mdEmpireAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
       +'<button type="button" class="md-rond" onclick="mdOuvrirCompte(MD.batis['+i+'])" data-tip="Ouvrir la fiche" aria-label="Ouvrir la fiche">'+mdIco('fleche')+'</button></div>'};
   var groupes=iles.map(function(il){
-    return '<section class="md-em-s"><header>'+(typeof fLogo==='function'?fLogo(il.nom,'md-em-lg'):'')+'<b>'+mdE(il.nom)+'</b><em>'+parIle[il.id].length+' bâtiment'+(parIle[il.id].length>1?'s':'')+'</em>'
+    return '<section class="md-em-s"><header>'+(typeof fLogo==='function'?fLogo(il.nom,'md-em-lg'):'')+'<b>'+mdE(il.nom)+'</b><em>'+parIle[il.id].length+' édifice'+(parIle[il.id].length>1?'s':'')+'</em>'
       +'<button type="button" class="md-btn md-em-go" onclick="mdEmpireIle(\''+il.id+'\')">'+mdIco('marche')+'Y aller</button></header>'+parIle[il.id].map(ligne).join('')+'</section>'}).join('')
-    +(parIle._hub?'<section class="md-em-s"><header><span class="md-ile-or md-em-lg" aria-hidden="true"></span><b>Dans la Cité du Trésor</b><em>Firme à préciser</em></header>'+parIle._hub.map(ligne).join('')+'</section>':'');
+    +(parIle._hub?'<section class="md-em-s"><header><span class="md-ile-or md-em-lg" aria-hidden="true"></span><b>À Cnossos</b><em>Firme à préciser</em></header>'+parIle._hub.map(ligne).join('')+'</section>':'');
   return '<div class="md-faits"><span><b>'+actifs+'</b>en cours</span><span><b>'+F.val+'</b>validés</span><span><b>'+F.nbPay+'</b>payouts</span><span><b>'+tomb+'</b>tombés</span></div>'
-    +'<div class="md-em-legende"><b>Comment lire ton empire</b><span><i class="c"></i>Chantier : un challenge en cours, il monte avec ta progression</span><span><i class="v"></i>Drapeau vert : challenge validé, ou financé</span><span><i class="o"></i>Drapeau d’or : un financé qui a payé</span><span><i class="li"></i>Couronnement violet : un compte live</span><span><i class="r"></i>Ruine : un compte cramé, compté au mémorial</span><span><i class="y"></i>Un yacht au large par payout : '+mdM(pay)+' au Trésor</span></div>'
+    +'<div class="md-em-legende"><b>Comment lire ton empire</b><span><i class="c"></i>Chantier : un challenge en cours, ses colonnes montent avec ta progression</span><span><i class="v"></i>Étendard vert : un challenge validé</span><span><i class="o"></i>Temple doré : un financé qui a payé</span><span><i class="li"></i>Tholos de porphyre : un compte live</span><span><i class="r"></i>Colonnes tombées : un compte cramé, compté au mémorial</span><span><i class="y"></i>Une trière au large par payout : '+mdM(pay)+' gardés par le Minotaure</span></div>'
     +'<button type="button" class="md-btn md-em-guide" onclick="mdGuideOuvrir()">'+mdIco('livre')+'Revoir le guide</button>'
-    +(groupes||'<p class="md-vide">Ajoute tes comptes dans « Mes comptes » : chacun deviendra un immeuble sur l’île de sa prop firm.</p>');
+    +(groupes||'<p class="md-vide">Ajoute tes comptes dans « Mes comptes » : chacun deviendra un édifice sur l’île de sa prop firm.</p>');
 }
 function mdEmpirePhrase(b){
   var c=b.c;
@@ -67171,7 +67245,7 @@ function mdEmpirePhrase(b){
   if(b.k==='c-actif')return (c.taille?mdM(c.taille)+' · ':'')+'challenge en cours';
   return (c.taille?mdM(c.taille)+' · ':'')+(c.live?'live':'financé')+(b.e.nbP?' · '+b.e.nbP+' payout'+(b.e.nbP>1?'s':''):'');
 }
-/* « Y aller » : à pied, devant la façade de l'immeuble, face à lui. */
+/* « Y aller » : à pied, devant la façade de l'édifice, face à lui. */
 function mdEmpireAller(i){
   var S=MD;if(!S)return;var b=S.batis[i];if(!b)return;var L=b.lot, d=(L.d||10)/2+4.5;
   var x=L.x+(L.fx||0)*d, z=L.z+(L.fz||1)*d;
@@ -67186,19 +67260,19 @@ function mdGuideEtapes(S){
   var W=S.W, B=S.batis||[], E=[];
   var parIle={};B.forEach(function(b){if(b.ile&&!b.ile.hub)parIle[b.ile.id]=(parIle[b.ile.id]||0)+1});
   var ileP=W.iles.slice().sort(function(a,b){return (parIle[b.id]||0)-(parIle[a.id]||0)})[0]||W.iles[0];
-  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, la Cité du Trésor ; autour, les îles.',
+  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, Cnossos et le Labyrinthe du Minotaure ; autour, les îles.',
     v:{tx:0,tz:0,d:1150,pitch:.92,yaw:.6}});
-  if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : son portique au bout du pont, sa tour et son logo, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
+  if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : ses propylées au bout du pont, son temple et son logo au fronton, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
     v:{tx:ileP.urb.cx,tz:ileP.urb.cz,d:320,pitch:.62,yaw:ileP.vers+Math.PI/2},lg:ileP.nom});
   var b=B.find(function(x){return x.k==='c-actif'})||B[0];
-  E.push({t:'Tes comptes deviennent des immeubles',x:b?'Un challenge en cours est un chantier qui monte avec ta progression ; validé, l’immeuble est achevé et porte un drapeau vert ; un financé qui paie hisse un drapeau d’or ; un live a son couronnement violet ; un compte cramé reste en ruine.':'Ajoute tes comptes dans « Mes comptes » : un challenge en cours devient un chantier qui monte avec ta progression, un compte validé un immeuble achevé, un financé qui paie hisse un drapeau d’or.',
+  E.push({t:'Tes comptes deviennent des édifices',x:b?'Un challenge, c’est ton Labyrinthe : en cours, c’est un chantier dont les colonnes montent avec ta progression ; validé, le temple est achevé et porte un étendard vert ; un financé qui paie se couvre d’or ; un live est une tholos de porphyre ; un compte cramé laisse ses colonnes tombées.':'Ajoute tes comptes dans « Mes comptes » : un challenge en cours devient un chantier dont les colonnes montent avec ta progression, un compte validé un temple achevé, un financé qui paie se couvre d’or.',
     v:b?{tx:b.x,tz:b.z,d:95,pitch:.48,yaw:Math.atan2(b.lot.fx||0,b.lot.fz||1)}:{tx:W.iles[0].urb.cx,tz:W.iles[0].urb.cz,d:160,pitch:.55,yaw:.4},legende:true});
   var N=(S.navires||[]).find(function(n){return n.or})||(S.navires||[]).find(function(n){return n.quai});
-  if(N)E.push({t:'Tes payouts, ce sont tes yachts',x:'Un superyacht croise au large de la Cité pour chaque payout ; le dôme du Trésor garde le total. À la marina, tu peux prendre la barre.',
+  if(N)E.push({t:'Tes payouts, ce sont tes trières',x:'Une trière aux ornements d’or croise au large de Cnossos pour chaque payout ; au cœur du Labyrinthe, le Minotaure garde le trésor. Au port, tu peux prendre la barre d’une galère.',
     v:{tx:N.n.position.x,tz:N.n.position.z,d:140,pitch:.4,yaw:N.n.rotation.y+1.2}});
   var M=(W.memoriaux||[]).find(function(m){return m.x!=null});
   if(M)E.push({t:'Le mémorial',x:'Les comptes tombés ne disparaissent pas : le mémorial de la place les compte. Ils font partie du chemin.',v:{tx:M.x,tz:M.z,d:70,pitch:.42,yaw:.8}});
-  E.push({t:'Missions, or et défis',x:'Chaque jour, des missions récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Elles rapportent de l’XP et de l’or pour embellir ta ville ; les défis t’opposent aux autres traders.',
+  E.push({t:'Les Travaux, l’or et les Jeux',x:'Ta Discipline est ton fil d’Ariane. Chaque jour, les Travaux récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Ils rapportent de l’XP et de l’or pour embellir ta cité ; les Jeux t’opposent aux autres traders.',
     v:{tx:0,tz:0,d:420,pitch:.7,yaw:2.2},fin:true});
   return E;
 }
@@ -67232,7 +67306,7 @@ function mdGuideFermer(){
 /* ── Les crochets : le bouton de la barre du haut, le guide la première fois, Échap et les flèches pendant le guide. ── */
 MD_CROCHETS.pret.push(function(S){
   var act=S.el.querySelector('.md-actions');
-  if(act&&!document.getElementById('md-b-empire')){var b=document.createElement('button');b.type='button';b.className='md-rond md-rond-em';b.id='md-b-empire';b.setAttribute('data-tip','Ton empire : comptes, missions, embellir, défis');b.setAttribute('aria-label','Ton empire');
+  if(act&&!document.getElementById('md-b-empire')){var b=document.createElement('button');b.type='button';b.className='md-rond md-rond-em';b.id='md-b-empire';b.setAttribute('data-tip','Ton empire : comptes, Travaux, embellir, Jeux');b.setAttribute('aria-label','Ton empire');
     b.onclick=function(){mdEmpireOuvrir()};b.innerHTML=mdIco('empire');var ref=document.getElementById('md-b-vh')||document.getElementById('md-b-joueurs');act.insertBefore(b,ref)}
   // (« Revoir le guide » dans les commandes)
   var aide=document.getElementById('md-aide');if(aide&&!aide.querySelector('.md-aide-g')){var g=document.createElement('button');g.type='button';g.className='md-btn md-aide-g';g.innerHTML=mdIco('livre')+'Revoir le guide';g.onclick=function(){aide.classList.remove('on');mdGuideOuvrir()};var cr=aide.querySelector('.md-aide-cr');aide.insertBefore(g,cr)}
@@ -67241,13 +67315,14 @@ MD_CROCHETS.pret.push(function(S){
 MD_CROCHETS.echap.push(function(S){if(S.guide){mdGuideFermer();return true}var p=document.getElementById('md-pan');if(p&&p.classList.contains('on')){mdPanFermer();return true}});
 MD_CROCHETS.touche.push(function(S,k){if(!S.guide)return false;if(k==='arrowright'||k==='enter'){var e=S.guide.E[S.guide.i];if(e.fin)mdGuideFermer();else mdGuideAller(1);return true}if(k==='arrowleft'){mdGuideAller(-1);return true}return k!=='escape'});
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — embellir sa ville (outils/monde/). Choix de l'utilisateur : « les payouts deviennent de l'or du jeu
+   Le monde Minotor — embellir sa cité (outils/monde/). Choix de l'utilisateur : « les payouts deviennent de l'or du jeu
    pour décorer la ville ; les réussites ouvrent de nouveaux quartiers ». L'or (monde-missions.js : 1 pour 25 $ de payouts
-   reçus, plus celui des missions) s'échange contre des embellissements : massifs, buissons, jardinières, platanes,
-   rocailles, bancs, lampadaires, le drapeau de la firme, une fontaine, un obélisque, le sceau Minotor, ta statue de bronze.
+   reçus, plus celui des Travaux) s'échange contre des embellissements de l'Antiquité : massifs, buissons, jarres fleuries,
+   amphores, rocailles, platanes, cyprès, bancs de marbre, braseros, hermès, l'étendard de la firme, un autel, une fontaine,
+   une colonne votive, le sceau Minotor, ta statue de bronze.
    On les pose soi-même (« Placer » : l'objet suit, vert là où il peut aller, R pour tourner, Entrée pour poser) et on les
    range quand on veut (l'or revient). Des quartiers s'ouvrent avec les réussites : les rues de tes îles d'emblée, leur
-   nature dès un challenge validé, la Cité du Trésor dès le premier payout. Les plus beaux objets aussi (validé, financé,
+   nature dès un challenge validé, Cnossos dès le premier payout. Les plus beaux objets aussi (validé, financé,
    payout, niveau). Rien ne se pose sur la chaussée, dans l'eau, sur une pente, ni sur un autre objet.
    Données : users/{uid}.monde.deco = [{t, x, z, r}] (80 au plus). Chaque embellissement est posé en instances avec le
    reste de la ville (ses arbres rejoignent la forêt).
@@ -67256,29 +67331,44 @@ var MDD_RESERVE=40, MDD_MAX=80;
 var MDD_QUARTIERS=[
   {id:'rues',nom:'Les rues de tes îles',quoi:'Les trottoirs et les places des îles où tu as un compte.',ok:function(){return true}},
   {id:'nature',nom:'La nature de tes îles',quoi:'Leurs prairies et leurs collines.',si:'Ton premier challenge validé',ok:function(F){return F.val>=1}},
-  {id:'cite',nom:'La Cité du Trésor',quoi:'Ses places, ses trottoirs et sa promenade.',si:'Ton premier payout',ok:function(F){return F.nbPay>=1}}
+  {id:'cite',nom:'Cnossos',quoi:'Son agora, ses trottoirs et son quai.',si:'Ton premier payout',ok:function(F){return F.nbPay>=1}}
 ];
 // pieces : [nom, x, y, z, ry, sx, sy, sz] autour du point posé ; r : rayon d'encombrement ; ok : ce qui l'ouvre.
+// pieces : [nom, x, y, z, ry, sx, sy, sz, teinte] autour du point posé (« #forme.matière » : une pièce faite en code) ;
+// r : rayon d'encombrement ; ok : ce qui l'ouvre.
+var MDD_TERRE=0xB0603A, MDD_MARBRE=0xEAE3D4;
 var MDD_CAT={
   massif:{nom:'Massif de fleurs',prix:15,ico:'fleur',r:.9,h:.5,pieces:[['Flower_3_Group',0,0,0,0,1,1,1],['Flower_4_Group',.62,0,.28,1.2,1,1,1],['Flower_3_Group',-.5,0,-.42,2.4,.9,.9,.9]]},
   buisson:{nom:'Buisson',prix:10,ico:'fleur',r:.8,h:1,pieces:[['Bush_Common',0,0,0,0,1.1,1.1,1.1]]},
-  jardiniere:{nom:'Jardinière',prix:25,ico:'fleur',r:.7,h:1,pieces:[['Prop_Planter_Single',0,0,0,0,1,1,1],['Bush_Common_Flowers',0,.55,0,0,.55,.55,.55]]},
+  jardiniere:{nom:'Jarre fleurie',prix:25,ico:'amphore',r:.7,h:1.4,pieces:[['#sph.enduit',0,.5,0,0,.86,.95,.86,MDD_TERRE],['#cyl.enduit',0,1,0,0,.42,.22,.42,MDD_TERRE],['#anneau.enduit',0,1.1,0,0,.5,.5,.5,MDD_TERRE],['Bush_Common_Flowers',0,1.02,0,0,.5,.5,.5]]},
+  amphores:{nom:'Amphores',prix:12,ico:'amphore',r:.8,h:1.2,pieces:[['#sph.enduit',0,.42,0,0,.5,.82,.5,MDD_TERRE],['#cone.enduit',0,.9,0,0,.2,.3,.2,MDD_TERRE],['#sph.enduit',.55,.36,.2,0,.44,.72,.44,0xA85A34],['#cone.enduit',.55,.78,.2,0,.17,.26,.17,0xA85A34],['#sph.enduit',-.3,.3,.45,0,.4,.6,.4,0xC07040]]},
   rocaille:{nom:'Rocaille',prix:15,ico:'rocher',r:1,h:.8,pieces:[['Rock_Medium_1',0,-.12,0,0,.62,.45,.62],['Rock_Medium_2',.82,-.08,.3,1,.42,.32,.42],['Flower_4_Group',-.6,0,.5,.4,.8,.8,.8]]},
   platane:{nom:'Platane',prix:35,ico:'arbre',r:.6,h:8,arbre:'CommonTree_3',pieces:[['#c_noir',0,.005,0,0,1.2,.012,1.2]]},
-  banc:{nom:'Banc',prix:20,ico:'banc',r:1.1,h:1,banc:true},
-  lampadaire:{nom:'Lampadaire',prix:40,ico:'lampe',r:.4,h:4.4,pieces:[['Lampadaire_1',0,0,0,0,1.08,1.08,1.08]]},
-  drapeau:{nom:'Drapeau de la firme',prix:60,ico:'drapeau',r:.5,h:6.5,drapeau:true,si:'Ton premier compte financé',ok:function(F){return F.fin>=1},pieces:[['#c_pierre',0,.15,0,0,.6,.3,.6],['#c_metal',0,3.3,0,0,.08,6.4,.08]]},
+  cypres:{nom:'Cyprès',prix:30,ico:'cypres',r:.6,h:6.5,pieces:[['#cyl8.bois',0,.6,0,0,.18,1.2,.18,0x5A4030],['#sph.pelouse',0,2.2,0,0,1.1,2.6,1.1,0x3A5A34],['#sph.pelouse',0,3.9,0,0,.9,2.4,.9,0x34522E],['#cone.pelouse',0,5.5,0,0,.6,1.9,.6,0x304C2A]]},
+  banc:{nom:'Banc de marbre',prix:20,ico:'banc',r:1.1,h:1,banc:true},
+  lampadaire:{nom:'Brasero',prix:40,ico:'lampe',r:.5,h:2.6,brasero:true,pieces:[['#boite.marbre',0,.21,0,0,.46,.42,.46,MDD_MARBRE],['#cyl8.bronze',0,1.1,0,0,.11,1.5,.11],['#vasque.bronze',0,1.95,0,0,.72,.36,.72],['#sph.braise',0,2,0,0,.52,.12,.52],['#cone.feu',0,2.42,0,0,.46,.8,.46]]},
+  herme:{nom:'Hermès de pierre',prix:45,ico:'herme',r:.5,h:2,pieces:[['#boite.marbre',0,.15,0,0,.62,.3,.62,MDD_MARBRE],['#boite.marbre',0,.95,0,0,.36,1.3,.32,MDD_MARBRE],['#boite.marbre',0,1.66,0,0,.5,.14,.4,MDD_MARBRE],['#sph.marbre',0,1.92,0,0,.3,.36,.32,MDD_MARBRE]]},
+  drapeau:{nom:'Étendard de la firme',prix:60,ico:'drapeau',r:.5,h:6.5,drapeau:true,si:'Ton premier compte financé',ok:function(F){return F.fin>=1},pieces:[['#boite.marbre',0,.15,0,0,.6,.3,.6,MDD_MARBRE],['#cyl8.bronze',0,3.3,0,0,.08,6.4,.08],['#boite.bronze',.84,6.42,0,0,1.75,.05,.05]]},
+  autel:{nom:'Autel des offrandes',prix:90,ico:'autel',r:1.1,h:1.6,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
+    pieces:[['#boite.marbre',0,.12,0,0,1.9,.24,1.2,MDD_MARBRE],['#boite.marbre',0,.62,0,0,1.6,.8,.9,MDD_MARBRE],['#boite.marbre',0,1.08,0,0,1.75,.14,1.02,MDD_MARBRE],['#cyl.marbre',-.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#cyl.marbre',.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#sph.braise',0,1.2,0,0,.7,.12,.5],['#cone.feuSacre',0,1.55,0,0,.5,.7,.5]]},
   fontaine:{nom:'Fontaine',prix:150,ico:'fontaine',r:3.5,h:2.5,fontaine:true,si:'Ton premier challenge validé',ok:function(F){return F.val>=1}},
-  obelisque:{nom:'Obélisque',prix:180,ico:'obelisque',r:1.4,h:7,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
-    pieces:[['#c_pierre',0,.25,0,0,2.4,.5,2.4],['#c_pierre',0,.65,0,0,1.7,.3,1.7],['#c_pierre',0,3.6,0,0,.82,5.6,.82],['#c_pierre',0,6.62,0,Math.PI/4,.46,.46,.46]]},
+  obelisque:{nom:'Colonne votive',prix:180,ico:'colonne',r:1.2,h:7,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
+    pieces:[['#boite.marbre',0,.3,0,0,1.7,.6,1.7,MDD_MARBRE],['#boite.marbre',0,.75,0,0,1.3,.3,1.3,MDD_MARBRE],['#col.colonne',0,3.6,0,0,.82,5.4,.82,MDD_MARBRE],['#echine.marbre',0,6.42,0,0,1.02,.26,1.02,MDD_MARBRE],['#boite.marbre',0,6.62,0,0,1.06,.16,1.06,MDD_MARBRE],['#vasque.or',0,7.05,0,0,.62,.6,.62]]},
   sceau:{nom:'Le sceau Minotor',prix:250,ico:'sceau',r:1.5,h:4,sceau:true,si:'Ton premier payout',ok:function(F){return F.nbPay>=1},
     pieces:[['#cyl_pierre',0,.35,0,0,1.35,.7,1.35],['#cyl_pierre',0,.8,0,0,1.1,.2,1.1],['#c_noir',0,2.25,0,0,.22,2.7,.5]]},
   statue:{nom:'Ta statue de bronze',prix:600,ico:'statue',r:1.3,h:3.4,statue:true,si:'Le niveau 8',ok:function(F,N){return N.n>=8},
     pieces:[['#cyl_pierre',0,.45,0,0,1.15,.9,1.15],['#cyl_pierre',0,.95,0,0,.95,.12,.95]]}
 };
+/* Le nom d'une pièce en instances : « #forme.matière » se crée à la demande (mdvT) ; les autres sont des pièces du kit. */
+function mddPiece(I,nom){var m=/^#(\w+)\.(\w+)$/.exec(nom);return m?mdvT(I,m[1],m[2]):nom}
 Object.assign(MD_ICO,{
   fleur:'<circle cx="12" cy="9" r="2.4"/><path d="M12 6.6c0-2.4 3-2.4 3 0M12 6.6c0-2.4-3-2.4-3 0M14.4 9c2.4 0 2.4 3 0 3M9.6 9c-2.4 0-2.4 3 0 3M12 11.4V21M12 17c-2.5 0-4-1.5-4.5-3.5M12 18c2.5 0 4-1.5 4.5-3.5"/>',
-  rocher:'<path d="M3 19l3.5-7 4 2 3-6 7.5 11z"/>',arbre:'<path d="M12 21v-6M7 15h10l-5-11z"/>',banc:'<path d="M4 11h16M5 15h14M6 15v4M18 15v4M5 7h14v4H5z"/>',
+  rocher:'<path d="M3 19l3.5-7 4 2 3-6 7.5 11z"/>',
+  amphore:'<path d="M10 3h4M10.5 3v2.5C7 7 6 10 6.5 13.5 7 17.5 9.5 20 12 21c2.5-1 5-3.5 5.5-7.5.5-3.5-.5-6.5-4-8V3"/><path d="M7.5 7.5c-2 .5-2 3.5 0 4M16.5 7.5c2 .5 2 3.5 0 4"/>',
+  cypres:'<path d="M12 21v-3M12 3c-3 4-3.5 9-2.5 12.5.5 1.8 1.5 2.5 2.5 2.5s2-.7 2.5-2.5C15.5 12 15 7 12 3z"/>',
+  herme:'<circle cx="12" cy="5" r="2.2"/><path d="M10 8h4v10h-4zM8 21h8M9 18h6"/>',
+  autel:'<path d="M4 11h16v3H4zM6 14v5h12v-5M3 21h18M12 11V8M10 5c0 1.5 2 1.5 2 3 0-1.5 2-1.5 2-3"/>',
+  colonne:'<path d="M7 21h10M8 19h8M9 19V7M15 19V7M12 19V7M7.5 5h9M8 7h8M10 3h4l1 2H9z"/>',arbre:'<path d="M12 21v-6M7 15h10l-5-11z"/>',banc:'<path d="M4 11h16M5 15h14M6 15v4M18 15v4M5 7h14v4H5z"/>',
   lampe:'<path d="M12 21V8M9 21h6M8 8h8l-1.5-4h-5z"/>',fontaine:'<path d="M4 15h16v4H4zM12 15V7M8 7c0-2 2-3 4-3s4 1 4 3M7 11c1.5 0 2-1.5 5-1.5S15.5 11 17 11"/>',
   obelisque:'<path d="M9 21l1.5-15L12 3l1.5 3L15 21zM6 21h12"/>',sceau:'<circle cx="12" cy="11" r="6.5"/><path d="M8 21h8M9 6.5c1 1.5 5 1.5 6 0M9.5 11h5"/>',statue:'<circle cx="12" cy="5" r="2"/><path d="M12 7v7M9 9l3 1 3-1M10 21l2-7 2 7M7 21h10"/>'
 });
@@ -67291,9 +67381,9 @@ function mddZone(S,x,z){
   var il=mdIleDe(W,x,z);if(!il)return {ok:false,msg:'Ici, rien ne t’appartient'};
   var tr=mdTrottoir(W,x,z);
   if(il.hub){
-    if(!(F.nbPay>=1))return {ok:false,msg:'La Cité s’ouvre avec ton premier payout'};
+    if(!(F.nbPay>=1))return {ok:false,msg:'Cnossos s’ouvre avec ton premier payout'};
     if(!tr)return {ok:false,msg:'Sur un trottoir, une place ou la promenade'};
-    if(Math.hypot(x,z)<27)return {ok:false,msg:'Trop près du Trésor'};
+    if(Math.hypot(x,z)<27)return {ok:false,msg:'Trop près du Labyrinthe'};
     return {ok:true,q:'cite'};
   }
   if(!(il.nbComptes>0))return {ok:false,msg:'Cette île n’est pas encore à toi : ouvre un compte chez '+il.nom};
@@ -67312,7 +67402,9 @@ function mddPoser(S,d){
   var it=MDD_CAT[d.t];if(!it)return null;
   var T=THREE, I=S.inst, W=S.W, y=mdSolMarche(W,d.x,d.z).y, c=Math.cos(d.r||0), s=Math.sin(d.r||0), m4=new T.Matrix4(), n0=S.cols.length;
   var g=I.groupe(d.x,d.z,(it.r||1)+3,it.h>5?130:90);
-  (it.pieces||[]).forEach(function(q){var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,q[0],mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4))});
+  (it.pieces||[]).forEach(function(q){var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,mddPiece(I,q[0]),mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4),q[8]!=null?mdvC(q[8]):null)});
+  // (un brasero ou un autel éclaire la nuit)
+  if(it.brasero)(S.lumieres=S.lumieres||[]).push({x:d.x,y:y+2.7,z:d.z,feu:true,sol:y,halo:.62});
   if(it.banc)mdBanc(S,I,g,d.x,y,d.z,d.r||0);
   if(it.fontaine)mdFontaine(S,I,g,d.x,y,d.z);
   else S.cols.push({x:d.x,z:d.z,r:it.r*.8,h:it.h||2,deco:true});
@@ -67400,7 +67492,7 @@ function mddChoisir(t){
 }
 function mddFantome(S,it){
   var T=THREE, g=new T.Group(), I=S.inst, mat=new T.MeshBasicMaterial({color:0x4BE08A,transparent:true,opacity:.42,depthWrite:false});
-  var ajoute=function(nom,x,y,z,ry,sx,sy,sz){var ty=I.type(nom);if(!ty)return;ty.prims.forEach(function(pr){var m=new T.Mesh(pr.geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(mdvMatM(x,y,z,ry,sx,sy,sz)).multiply(pr.m);g.add(m)})};
+  var ajoute=function(nom,x,y,z,ry,sx,sy,sz){var ty=I.type(mddPiece(I,nom));if(!ty)return;ty.prims.forEach(function(pr){var m=new T.Mesh(pr.geo,mat);m.matrixAutoUpdate=false;m.matrix.copy(mdvMatM(x,y,z,ry,sx,sy,sz)).multiply(pr.m);g.add(m)})};
   (it.pieces||[]).forEach(function(q){ajoute(q[0],q[1],q[2],q[3],q[4]||0,q[5],q[6],q[7])});
   if(it.banc){ajoute('#c_bois',0,.46,0,0,1.9,.07,.48);ajoute('#c_bois',0,.78,-.24,0,1.9,.36,.05)}
   if(it.fontaine){ajoute('#cyl_pierre',0,.35,0,0,3.3,.7,3.3);ajoute('#cyl_pierre',0,1.1,0,0,.45,1.5,.45);ajoute('#cyl_pierre',0,1.9,0,0,1.25,.25,1.25)}
@@ -67461,7 +67553,7 @@ function mddPanneauHTML(S){
     return '<button type="button" class="md-dc'+(ouvert?'':' bloque')+(ouvert&&!assez?' cher':'')+'"'+(ouvert&&assez?' onclick="mddChoisir(\''+k+'\')"':' disabled')+'>'
       +'<span class="md-dc-i">'+mdIco(it.ico)+'</span><b>'+mdE(it.nom)+'</b><em>'+(ouvert?it.prix+' or':mdE(it.si||''))+'</em>'+(ouvert?'':'<span class="md-dc-c">'+mdIco('cadenas')+'</span>')+'</button>'}).join('');
   var quart=MDD_QUARTIERS.map(function(q){var ok=q.ok(F);return '<div class="md-dq'+(ok?' ok':'')+'"><i>'+mdIco(ok?'ok':'cadenas')+'</i><span><b>'+mdE(q.nom)+'</b><em>'+mdE(q.quoi)+(ok?'':' S’ouvre avec : '+q.si.toLowerCase()+'.')+'</em></span></div>'}).join('');
-  var L=(S.decos||[]).map(function(o,i){var il=mdIleDe(S.W,o.d.x,o.d.z);return '<div class="md-eb"><span class="md-dc-i petit">'+mdIco(o.it.ico)+'</span><span class="md-eb-n"><b>'+mdE(o.it.nom)+'</b><em>'+mdE(il?(il.hub?'La Cité du Trésor':il.nom):'')+'</em></span>'
+  var L=(S.decos||[]).map(function(o,i){var il=mdIleDe(S.W,o.d.x,o.d.z);return '<div class="md-eb"><span class="md-dc-i petit">'+mdIco(o.it.ico)+'</span><span class="md-eb-n"><b>'+mdE(o.it.nom)+'</b><em>'+mdE(il?(il.hub?'Cnossos':il.nom):'')+'</em></span>'
     +'<button type="button" class="md-rond" onclick="mddAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
     +'<button type="button" class="md-btn md-eb-r" onclick="mddRanger('+i+')">Ranger</button></div>'}).join('');
   return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta ville':'')+'</em></div></div>'
@@ -67482,15 +67574,16 @@ MD_CROCHETS.echap.push(function(S){if(S.place){mddAnnuler();return true}});
 // (les matières partagées partent avec le monde : refaites au prochain, sur son reflet du ciel)
 MD_CROCHETS.fermer.push(function(){MDD_BRONZE=null;MDD_SCEAU=null});
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — les défis entre traders (outils/monde/). Choix de l'utilisateur : « des courses en voiture et en
-   bateau, un classement du monde, les rencontres ; les meilleurs traders du mois ont leur statue dans la Cité ».
-   Cinq défis contre la montre, chacun avec le même engin pour tous (c'est l'adresse qui compte, pas le garage) : le tour
-   de la Cité en citadine, puis à moto, le sprint du pont jusqu'au portique d'une île, la régate de la marina à la barre
-   d'un yacht, la traversée à la nage. Des portes balisent le parcours (la prochaine s'allume) ; le chrono part au passage
+   Le monde Minotor — les défis entre traders, les Jeux (outils/monde/). Choix de l'utilisateur : « des courses en voiture
+   et en bateau, un classement du monde, les rencontres ; les meilleurs traders du mois ont leur statue dans la Cité » ;
+   avec la Grèce antique : la course de chars, la course à cheval, la régate des galères, la traversée à la nage.
+   Cinq épreuves contre la montre, chacune avec la même monture pour tous (c'est l'adresse qui compte, pas l'écurie) : la
+   course de chars autour de Cnossos, la course à cheval, le sprint du pont jusqu'aux propylées d'une île, la régate du
+   port à la barre d'une galère, la traversée à la nage. Des portes balisent le parcours (la prochaine s'allume) ; le chrono part au passage
    de la première et s'arrête à la dernière. Le record de chacun est gardé (users/{uid}.monde.rec, et .recM pour le mois)
    et publié dans defis/{uid} = {p (pseudo, « Un trader » pour un profil privé), s (skin), t {défi: ms} (records),
    m (mois « AAAA-MM »), tm {défi: ms} (records du mois), u}. Le meilleur temps du mois de chaque défi a sa statue de
-   bronze dans l'allée des champions, au bord de la marina. Sans la règle Firestore, les records restent à soi.
+   bronze dans l'allée des champions, au bord du port. Sans la règle Firestore, les records restent à soi.
    Règle attendue :
      match /defis/{uid} {
        allow read: if connecte();
@@ -67500,10 +67593,10 @@ MD_CROCHETS.fermer.push(function(){MDD_BRONZE=null;MDD_SCEAU=null});
    ══════════════════════════════════════════════════════════════════════ */
 // engin : course (le char de course), bai (le cheval bai), bateau, nage ; min : un temps en dessous est impossible (ms).
 var MDF_DEFIS=[
-  {id:'cite-auto',nom:'Le tour de la Cité',sous:'En citadine, autour du grand boulevard',engin:'course',ico:'auto',min:14000},
-  {id:'cite-moto',nom:'Le tour de la Cité à moto',sous:'En scrambler, le même tour',engin:'bai',ico:'moto',min:12000},
-  {id:'pont',nom:'Le sprint du pont',sous:'De la place du Trésor au portique d’une île',engin:'course',ico:'portique',min:12000},
-  {id:'regate',nom:'La régate de la marina',sous:'À la barre d’un yacht, six bouées',engin:'bateau',ico:'barre',min:20000},
+  {id:'cite-auto',nom:'La course de chars',sous:'En char de course, autour du grand boulevard de Cnossos',engin:'course',ico:'char',min:14000},
+  {id:'cite-moto',nom:'La course à cheval',sous:'Sur un cheval bai, le même tour',engin:'bai',ico:'cheval',min:12000},
+  {id:'pont',nom:'Le sprint du pont',sous:'En char, de l’agora de Cnossos aux propylées d’une île',engin:'course',ico:'portique',min:12000},
+  {id:'regate',nom:'La régate du port',sous:'À la barre d’une galère, six bouées',engin:'bateau',ico:'barre',min:20000},
   {id:'nage',nom:'La traversée à la nage',sous:'Du bout d’un ponton à la bouée, et retour',engin:'nage',ico:'vague',min:20000}
 ];
 function mdfDefi(id){return MDF_DEFIS.find(function(d){return d.id===id})}
@@ -67581,7 +67674,7 @@ function mdfLancer(id){
   if(S.mode!=='marche')mdMode('marche');
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
   if(d.engin==='bateau'){
-    // Le yacht amarré le plus proche du départ, à la marina.
+    // Le navire amarré le plus proche du départ, au port.
     var p0=R.portes[0].c, best=null, dm=1e9;(S.navires||[]).forEach(function(N){if(!N.quai||N.distant)return;var q=N.n.position, dd=Math.hypot(q.x-p0.x,q.z-p0.z);if(dd<dm){dm=dd;best=N}});
     if(!best){mdmToast(S,'info','Pas de bateau libre','Reviens dans un instant','');return}
     mdTeleporter(S,best.n.position.x,best.n.position.z,0);mdBarrePrendre(S,best);
@@ -67589,7 +67682,7 @@ function mdfLancer(id){
   }else if(d.engin==='nage'){
     mdTeleporter(S,R.depart.x,R.depart.z,R.depart.ry);
   }else{
-    if(!MDVH||!MDVH[d.engin]){mdmToast(S,'info','Les véhicules arrivent','Réessaie dans un instant','');return}
+    if(!MDVH||!MDVH[d.engin]){mdmToast(S,'info','Les chevaux arrivent','Réessaie dans un instant','');return}
     mdTeleporter(S,R.depart.x+Math.cos(R.depart.ry)*2.6,R.depart.z-Math.sin(R.depart.ry)*2.6,R.depart.ry);
     var y=mdSolMarche(S.W,R.depart.x,R.depart.z).y, g={id:d.engin,x:R.depart.x,y:y,z:R.depart.z,ry:R.depart.ry,ci:3,c:mdvhTeinte(d.engin,3),col:null};
     (S.garees=S.garees||[]).push(g);mdvhMonter(S,g);
@@ -67623,7 +67716,7 @@ function mdfFrame(S,dt){
 }
 function mdfAbandon(msg){
   var S=MD;if(!S||!S.defi)return;mdfPortesJeter(S);S.defi=null;mdfHud(S);
-  if(msg!==true)mdmToast(S,'info','Défi abandonné',typeof msg==='string'?msg:'Relance-le depuis l’onglet Défis','');
+  if(msg!==true)mdmToast(S,'info','Défi abandonné',typeof msg==='string'?msg:'Relance-la depuis l’onglet Les Jeux','');
 }
 function mdfFini(S){
   var D=S.defi, d=D.d, ms=Math.round(performance.now()-D.t0);mdfPortesJeter(S);S.defi=null;
@@ -67686,8 +67779,8 @@ function mdfPanneauHTML(S){
       +'<span class="md-mi-g">Ton record : '+mdfTemps(rec[d.id])+(recM[d.id]?' · ce mois-ci '+mdfTemps(recM[d.id]):'')+'</span><div class="md-df-cl" data-defi="'+d.id+'"></div></div>'
       +'<div class="md-mi-d"><button type="button" class="md-btn md-mi-go" onclick="mdfLancer(\''+d.id+'\')">Lancer'+mdIco('fleche')+'</button></div></div>'}).join('');
   setTimeout(function(){mdfClassement(S,function(L){mdfClassementRemplir(S,L)})},0);
-  return '<p class="md-em-p">Le même engin pour tous : c’est l’adresse qui compte. Le chrono part à la première porte ; quitter l’engin ou Échap abandonne. Le meilleur temps du mois de chaque défi a sa statue de bronze dans l’allée des champions, au bord de la marina.</p>'
-    +'<section class="md-em-s"><header><b>Les défis</b><em>Contre la montre, contre les autres traders</em></header>'+cartes+'</section>'
+  return '<p class="md-em-p">Comme à Olympie, la même monture pour tous : c’est l’adresse qui compte. Le chrono part à la première porte ; quitter sa monture ou Échap abandonne. Le meilleur temps du mois de chaque épreuve a sa statue de bronze dans l’allée des champions, au bord du port.</p>'
+    +'<section class="md-em-s"><header><b>Les Jeux</b><em>Contre la montre, contre les autres traders</em></header>'+cartes+'</section>'
     +'<p class="md-vide md-df-ko" id="mdf-ko"></p>';
 }
 function mdfClassementRemplir(S,L){
@@ -67697,7 +67790,7 @@ function mdfClassementRemplir(S,L){
     el.innerHTML=T.length?'<b>Ce mois-ci</b>'+T.map(function(x,i){return '<span class="'+(x.uid===moi?'moi':'')+'"><i>'+(i+1)+'</i>'+mdE(x.p)+'<em>'+mdfTemps(x.t)+'</em></span>'}).join(''):'<em>Personne ce mois-ci : la statue t’attend.</em>'});
 }
 
-/* ── L'allée des champions : la statue du meilleur temps du mois de chaque défi, au bord de la marina. ── */
+/* ── L'allée des champions : la statue du meilleur temps du mois de chaque épreuve, au bord du port. ── */
 function mdfStatues(S,L){
   if(MD!==S||!L)return;
   (S.mdfStat||[]).forEach(function(o){if(o.P)mdPersoJeter(o.P);if(o.socle){S.scene.remove(o.socle);o.socle.geometry.dispose()}if(o.lab&&o.lab.el){o.lab.el.remove();var i=S.labels.indexOf(o.lab);if(i>=0)S.labels.splice(i,1)}});

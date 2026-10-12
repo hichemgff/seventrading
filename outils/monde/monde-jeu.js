@@ -209,10 +209,10 @@ function mdArrivee(S,il){
 function mdDepart(S,focus){
   var W=S.W;
   if(focus&&focus.ile){var il=W.iles.find(function(i){return i.id===focus.ile});if(il)return mdArrivee(S,il)}
-  // Sur la place de la Cité du Trésor, face au Trésor.
+  // Sur l'agora de Cnossos, face au Labyrinthe.
   return {x:0,z:36,ry:Math.PI};
 }
-/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur la place du Trésor). */
+/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur l'agora de Cnossos). */
 function mdMemoriaux(S){
   var I=S.inst, m4=new THREE.Matrix4();
   (S.W.memoriaux||[]).forEach(function(m){
@@ -282,11 +282,11 @@ function mdInterfaceHTML(S){
   var N=S.niv, sk=S.skin;
   var iles=S.W.iles.map(function(il,i){
     var nb=il.nbComptes||0;
-    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
+    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' édifice'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
   }).join('');
   return '<div class="md-labs"></div>'
     +'<div class="md-haut">'
-      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">La Cité du Trésor</span></div></div>'
+      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">Cnossos</span></div></div>'
       +'<div class="md-actions">'
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
@@ -302,7 +302,7 @@ function mdInterfaceHTML(S){
     +'<div class="md-gestes" id="md-gestes"><button type="button" onclick="mdGeste(\'salut\')" data-tip="Saluer (1)">'+mdIco('salut')+'</button><button type="button" onclick="mdGeste(\'bravo\')" data-tip="Bravo (2)">'+mdIco('bravo')+'</button><button type="button" onclick="mdGeste(\'danse\')" data-tip="Danser (3)">'+mdIco('danse')+'</button></div>'
     +'<div class="md-invite" id="md-invite"></div>'
     +'<div class="md-mini"><canvas id="md-mini" width="220" height="220"></canvas></div>'
-    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
+    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
       +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, monter à cheval, mener un char, prendre la barre, descendre</div><div>À cheval ou en char : <kbd>Z</kbd><kbd>S</kbd> presser, retenir · <kbd>Q</kbd><kbd>D</kbd> tourner · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
@@ -320,7 +320,7 @@ function mdPseudo(){
 }
 function mdBienvenue(S){
   var inv=document.getElementById('md-invite');if(!inv)return;
-  inv.innerHTML='<b>Bienvenue dans la Cité du Trésor</b><span>Chaque île est le quartier d’une prop firm : sa tour, ses rues, et tes comptes devenus immeubles. Prends un pont pour aller les voir.</span>';
+  inv.innerHTML='<b>Bienvenue à Cnossos</b><span>Au centre, le Labyrinthe et son Minotaure de bronze. Chaque île est la cité d’une prop firm : son temple, ses rues, et tes comptes devenus édifices. Prends un pont pour aller les voir.</span>';
   inv.classList.add('on','info');
   setTimeout(function(){if(inv.classList.contains('info'))inv.classList.remove('on','info')},6500);
 }
@@ -335,7 +335,7 @@ function mdEtiquettes(S){
     var lg=typeof fLogo==='function'?fLogo(il.nom,'md-lab-lg'):'';
     add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile'+(lg?' lg':''),html:lg+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em></span>'});
   });
-  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
+  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
   var etat={'c-actif':['Challenge en cours',''],'c-valide':['Challenge validé','v'],'c-crame':['Cramé','r'],'f-actif':['Financé','v'],'f-payout':['Financé · payé','v'],'f-crame':['Cramé','r']};
   S.batis.forEach(function(b){
@@ -454,13 +454,13 @@ function mdAllerIle(i){
   var S=MD;if(!S)return;var il=S.W.iles[i];if(!il)return;
   if(S.mode==='marche'){var q=mdArrivee(S,il);mdTeleporter(S,q.x,q.z,q.ry);return}
   S.vol={tx:il.urb.cx,tz:il.urb.cz,d:300,pitch:.72,yaw:il.vers+Math.PI/2};
-  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' bâtiment'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' édifice'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdAllerTresor(){
   var S=MD;if(!S)return;
   if(S.mode==='marche'){mdTeleporter(S,0,38,Math.PI);return}
   S.vol={tx:0,tz:0,d:300,pitch:.8,yaw:S.ciel.yaw};
-  mdInvite(S,'<b>La Cité du Trésor</b><span>Le temple garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>Cnossos</b><span>Le Minotaure garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdDescendre(i){
   var S=MD;if(!S)return;
@@ -599,7 +599,7 @@ function mdMarche(S,dt){
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
   mdCamSuivre(S,dt,P.x,P.y+(P.nage?1.25:1.55),P.z,S.camDist,S.camPitch);
   // Où es-tu ? Et quel bâtiment est devant toi ?
-  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
+  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'Cnossos':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
   // Un cheval attaché ou un char attelé juste à côté : on peut le prendre (il passe avant la fiche d'un édifice).
@@ -645,7 +645,7 @@ function mdCielFrame(S,dt){
   var x=C.tx+Math.sin(C.yaw)*cy*C.d, z=C.tz+Math.cos(C.yaw)*cy*C.d, y=Math.sin(C.pitch)*C.d+10;
   y=Math.max(y,mdHaut(S.W,x,z)+8);
   S.cam.position.set(x,y,z);S.cam.lookAt(C.tx,6,C.tz);
-  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'La Cité du Trésor':il.nom):'L’archipel';
+  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'Cnossos':il.nom):'L’archipel';
   if(C.d>600)z0='L’archipel';
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
@@ -776,7 +776,7 @@ function mdJoueursOuvrir(){
   var L=Object.keys(S.autres||{}).map(function(u){return S.autres[u]}).filter(function(o){return o.vu});
   var p=document.getElementById('md-pan');
   p.innerHTML='<header><div><b>Les traders dans le monde</b><em>'+(L.length?L.length+' autre'+(L.length>1?'s':'')+' en ce moment':'Personne d’autre pour l’instant')+'</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>'
-    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cité du Trésor':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
+    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cnossos':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
       :'<p class="md-vide">Quand d’autres traders entrent dans le monde, ils apparaissent ici et tu peux les rejoindre.</p>')
     +(S.reseauKo?'<p class="md-vide">La salle commune n’est pas encore ouverte : les autres traders apparaîtront dès qu’elle le sera.</p>':'');
   p.classList.add('on');
