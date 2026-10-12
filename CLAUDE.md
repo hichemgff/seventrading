@@ -42,7 +42,7 @@ par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chance
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
 Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
-des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil.
+des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil.
 
 ### Préférences de contenu
 
@@ -1517,7 +1517,7 @@ depuis un groupe linké est copié dans chaque compte avec les mêmes `id` — u
 entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit l'heure du relevé (`data.tvFuseau`),
 décalage lu une fois par semaine (heure par heure la semaine d'un passage à l'heure d'été) dans le cache
 `ST2_OFF`, jamais d'`Intl` par trade. Pendant un rendu, `firmGroupOf` est mémorisé (`st2AvecCache`).
-Les dix plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
+Les neuf plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
 **le verdict** (cadran des journées, phrase « Tu progresses / recules / tiens ton niveau », 4 tuiles avec
 delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
 d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
@@ -1526,7 +1526,7 @@ mois), **ton edge** (six jauges, par trade ou par journée, seuil d'équilibre),
 (indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
 gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
 **ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en
-parallèle), **ton profil** (radar à 6 axes, signature des meilleures journées), **la synthèse des trades**
+parallèle), **la synthèse des trades**
 (cascade brut → frais → net, 9 tuiles ; sans trades : « Tes trades n'ont pas encore parlé ») et **tes
 comptes** (anneaux Challenge / Financé / Live, durée de vie, par prop firm, par taille). Compte neuf :
 page vierge `#st2-vierge`. La barre collante vit dans un dock `.st2-dock` collé juste sous la bande défilante ; collée (`#st2.st2-colle`, `st2Colle`), un voile opaque masque ce qui défile derrière. Graphiques divergents communs (`st2DivHTML`, `st2Echelle` : zéro net, graduations, meilleure colonne cerclée d'or, pire de rouge) pour l'horloge, les jours de la semaine et le rapport de la semaine. Chaque constat du coach a un gros chiffre qui dit la même chose que son titre (`fig`), « À faire » rappelle la fuite visée et un second geste. Anneaux de « Tes comptes » : taux sur les comptes terminés, sinon « N en cours » en pointillé, sinon « Aucun… ». Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`). Arrivée (`stEntree` posé

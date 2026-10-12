@@ -542,7 +542,15 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host *::before,html.v2-calme #vt-host
 .vt-cf2 .vt-sg.top .vt-sg-v{stroke:#F6E3A1}
 .vt-cf2 .vt-sg-z{stroke-width:44}
 .vt-cf2 .vt-sg.top .vt-sg-v{filter:drop-shadow(0 0 10px rgba(243,220,138,.85))}
-.vt-cf2 .vt-sg:hover .vt-sg-v{filter:drop-shadow(0 0 12px rgba(255,236,170,.95)) brightness(1.15)}
+/* Le survol d'un mois (choix de l'utilisateur : « tout s'éclaire, ça rend pas bien ») : ses aiguilles restent fines et
+   s'éclaircissent, ses crans vides s'allument, les autres mois s'estompent — plus de trait épaissi ni de grand halo. */
+.vt-cf2 :is(.vt-sg-v,.vt-sg-pt,.vt-sg-l,.vt-sg-f line){transition:opacity .25s ease,stroke .25s ease,fill .25s ease,filter .25s ease}
+.vt-cf2 .vt-sg:hover .vt-sg-v{stroke-width:3;stroke:#FFF1C2;opacity:1;filter:drop-shadow(0 0 4px rgba(255,236,170,.7))}
+.vt-cf2 .vt-sg:hover .vt-sg-pt{fill:#fff;opacity:1}
+.vt-cf2 .vt-sg:hover .vt-sg-f line{stroke:rgba(243,220,138,.42)}
+.vt-cf2:has(.vt-sg:hover) .vt-sg:not(:hover) :is(.vt-sg-v,.vt-sg-pt){opacity:calc(var(--o) * .3);filter:none}
+.vt-cf2:has(.vt-sg:hover) .vt-sg:not(:hover):not(.auj) .vt-sg-l{fill:rgba(237,237,237,.22)}
+html.v2-calme .vt-cf2 :is(.vt-sg-v,.vt-sg-pt,.vt-sg-l,.vt-sg-f line){transition:none}
 .vt-cf2 .vt-sg-l{font-size:10px;fill:rgba(237,237,237,.42)}
 .vt-cf2 .vt-sg.plein .vt-sg-l{fill:rgba(243,220,138,.75)}
 .vt-cf2 .vt-sg.auj .vt-sg-l{fill:#1a1204;font-weight:700}
