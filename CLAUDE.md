@@ -1035,6 +1035,11 @@ wow, **tout visuel** (ni son ni vibration) :
 - Le focus clavier de la salle est blanc (ou à la couleur du bloc), plus l'or de l'app ; une plaque qui s'ouvre prend le
   focus sans anneau. Lecteurs d'écran : `#mt-vif` (assertif) et `#mt-vif-p`. Mouvement réduit : toutes les informations,
   sans animation. Dans les tests, l'horloge de Playwright (`p.clock.pauseAt` / `runFor`) mène aussi les animations CSS.
+- **À valider avec l'utilisateur** (valeurs de départ) : 30 s avant l'annonce, chiffre montré 12 s, salle rendue au bout de
+  90 s sans chiffre, titres 8 s, pause 5 min, respiration 5 s / 5 s ; fermer le compte à rebours l'annule pour toute
+  l'annonce ; titres en grand = « importants » du fil et « Tes mots » (ni données US, ni titres de plus de 10 min) ;
+  cassures de niveaux sur des cours différés (~10 min, désactivables) ; ambiances et blocs mis en avant par moment
+  (`MT_MOMENTS`) ; le fil FinancialJuice relu toutes les 5 s pendant l'attente d'un chiffre (vérifier leurs conditions).
 - Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
   dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
 
