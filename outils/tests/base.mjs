@@ -5,6 +5,8 @@ export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
 const INDEX=path.resolve(S,'../../index.html');
 fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
 export async function ouvrir(port,W,H,gl){
+  // Plusieurs séances de tests en même temps (des copies du dépôt) : JD_PORT_DECALE décale tous les ports.
+  port+=(+process.env.JD_PORT_DECALE||0);
   // La page, et les fichiers servis à côté d'elle par Vercel (3d/ : les personnages du monde).
   const RACINE=path.dirname(INDEX), TYPES={'.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json'};
   const srv=http.createServer((q,r)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]);
