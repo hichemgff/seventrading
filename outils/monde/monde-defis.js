@@ -101,9 +101,9 @@ function mdfLancer(id){
   if(d.engin==='bateau'){
     // Le navire amarré le plus proche du départ, au port.
     var p0=R.portes[0].c, best=null, dm=1e9;(S.navires||[]).forEach(function(N){if(!N.quai||N.distant)return;var q=N.n.position, dd=Math.hypot(q.x-p0.x,q.z-p0.z);if(dd<dm){dm=dd;best=N}});
-    if(!best){mdmToast(S,'info','Pas de bateau libre','Reviens dans un instant','');return}
+    if(!best){mdmToast(S,'info','Pas de galère libre','Reviens dans un instant','');return}
     mdTeleporter(S,best.n.position.x,best.n.position.z,0);mdBarrePrendre(S,best);
-    if(!S.barre){mdmToast(S,'info','La barre n’est pas libre','Essaie un autre bateau','');return}
+    if(!S.barre){mdmToast(S,'info','La barre n’est pas libre','Essaie une autre galère','');return}
   }else if(d.engin==='nage'){
     mdTeleporter(S,R.depart.x,R.depart.z,R.depart.ry);
   }else{

@@ -17,8 +17,6 @@ var MD_ICO={
   danse:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-  auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
-  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',
   cheval:'<path d="M8.5 21v-4.6L5 14.2a1.3 1.3 0 01-.4-1.8L9.6 6.2 11 3l1.6 3.3c3.8 1.1 6.9 4.8 6.9 9.8V21"/><path d="M12.6 6.3c-.6 2.2-1.7 3.7-3.4 4.3"/><path d="M14 10.4h.01"/>',
   char:'<circle cx="8" cy="15.5" r="5"/><path d="M8 10.5v10M3 15.5h10M4.5 12l7 7M11.5 12l-7 7"/><path d="M8 15.5l6-6h4.5M17 7.5l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
@@ -75,7 +73,6 @@ function mdFermer(vite){
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
     if(S.env)S.env.dispose();
     S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();
-    MD_MATS=null;MD_GEO=null;
     if(S.ciel2){clearTimeout(S.ciel2.tMeteo);if(S.ciel2.pm)S.ciel2.pm.dispose()}
     if(S.envRT)S.envRT.dispose();if(S.eauFonds)S.eauFonds.dispose();if(S.foret&&S.foret.portraits)S.foret.portraits.rt.dispose();
     MDV_MATS=null;MDR_MATS=null;MDS_MAT=null;
@@ -141,7 +138,7 @@ function mdConstruire(el,focus,etape){
   mdQuai(S);
   // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
   mdMemoriaux(S);
-  // Les couleurs de chaque firme : portiques, médaillons des ponts, bannières, totems de la Cité, mosaïques.
+  // Les couleurs de chaque firme : propylées, médaillons des ponts, bannières, stèles de Cnossos, mosaïques.
   if(typeof mdEnseignes==='function')try{mdEnseignes(S)}catch(e){console.warn('monde enseignes:',e)}
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);mdFeuilles(S);

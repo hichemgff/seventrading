@@ -61311,7 +61311,7 @@ function mdMonde(U,u,v){return {x:U.ox+U.ux*u+U.vx*v,z:U.oz+U.uz*u+U.vz*v}}
 /* Distance d'un point à un rectangle orienté (centre, demi-tailles, axes). */
 function mdDistRect(du,dv,hu,hv){var qu=Math.abs(du)-hu, qv=Math.abs(dv)-hv;return Math.hypot(Math.max(qu,0),Math.max(qv,0))+Math.min(Math.max(qu,qv),0)}
 
-/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et la tour de la firme) est l'îlot (0, 0) ;
+/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et le temple de la firme) est l'îlot (0, 0) ;
    on garde les îlots qui tiennent sur le plateau (loin du rivage et de la montagne) et qui se rattachent à la
    place ; les rues bordent les îlots gardés ; une avenue file vers le pont. */
 function mdUrbanisme(W,il){
@@ -61515,95 +61515,10 @@ function mdPeupler(W,D,firmeDe){
   return places;
 }
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — l'atelier des volumes (outils/monde/) : les matières à couleurs de sommets, les formes de base,
-   le chantier qui empile des pièces puis les fusionne (une géométrie par matière, peu d'appels de dessin), et les
-   navires de l'Antiquité. La cité elle-même (édifices, voies, ponts) est dans monde-ville.js et monde-rue.js.
+   Le monde Minotor — les navires de l'Antiquité (outils/monde/), faits en code : trières, galères, navires marchands
+   et barques, leurs matières, leurs rames et leurs pavillons, dessinés en instances. La cité elle-même (édifices, voies,
+   ponts) est dans monde-ville.js et monde-rue.js.
    ══════════════════════════════════════════════════════════════════════ */
-var MD_MATS=null, MD_GEO=null;
-function mdMatieres(){
-  if(MD_MATS)return MD_MATS;
-  var T=THREE, std=function(o){return new T.MeshStandardMaterial(Object.assign({vertexColors:true},o))};
-  MD_MATS={
-    pierre:std({roughness:.92,metalness:0}),
-    enduit:std({roughness:.96,metalness:0}),
-    bois:std({roughness:.82,metalness:0}),
-    tuile:std({roughness:.72,metalness:0}),
-    metal:std({roughness:.45,metalness:.65}),
-    or:std({roughness:.28,metalness:1}),
-    verre:new T.MeshStandardMaterial({color:0x26323C,emissive:0xffb35a,emissiveIntensity:.06,roughness:.12,metalness:.55}),
-    tissu:std({roughness:.9,metalness:0,side:T.DoubleSide}),
-    feuille:std({roughness:.88,metalness:0}),
-    lumiere:new T.MeshBasicMaterial({color:0xffd9a0})
-  };
-  // Le métal ne brille que s'il reflète quelque chose : le ciel (sans lui, le dôme d'or du temple était noir).
-  // Le reflet du ciel est la lumière d'ambiance de tout le monde (et ce qui fait briller le métal, l'or et le verre).
-  var env=MD&&MD.env;
-  if(env)Object.keys(MD_MATS).forEach(function(k){var m=MD_MATS[k];if(m.isMeshStandardMaterial){m.envMap=env;m.envMapIntensity=1}});
-  return MD_MATS;
-}
-function mdGeos(){
-  if(MD_GEO)return MD_GEO;
-  var T=THREE, ni=function(g){return g.index?g.toNonIndexed():g};
-  MD_GEO={
-    boite:ni(new T.BoxGeometry(1,1,1)),
-    cyl:ni(new T.CylinderGeometry(1,1,1,14)),
-    cyl8:ni(new T.CylinderGeometry(1,1,1,8)),
-    cyl6:ni(new T.CylinderGeometry(1,1,1,6)),
-    cone:ni(new T.ConeGeometry(1,1,16)),
-    cone8:ni(new T.ConeGeometry(1,1,8)),
-    pyr:ni(new T.ConeGeometry(1,1,4)),
-    sphere:ni(new T.SphereGeometry(1,14,10)),
-    sph6:ni(new T.SphereGeometry(1,8,6)),
-    dome:ni(new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2)),
-    plan:ni(new T.PlaneGeometry(1,1)),
-    roche:ni(new T.DodecahedronGeometry(1,0))
-  };
-  return MD_GEO;
-}
-/* Le chantier : on y empile des pièces (forme, place, taille, rotation, couleur, matière), puis on fusionne. */
-function MdChantier(){this.parts={};this.base=null;this.cols=[]}
-MdChantier.prototype.poser=function(x,y,z,ry,s){
-  var T=THREE;this.base=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry||0,0)),new T.Vector3(s||1,s||1,s||1));
-  this.bx=x;this.by=y;this.bz=z;this.bry=ry||0;
-};
-MdChantier.prototype.p=function(mat,forme,x,y,z,sx,sy,sz,coul,ry,rx,rz){
-  var T=THREE, m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(sx,sy,sz));
-  if(this.base)m.premultiply(this.base);
-  (this.parts[mat]=this.parts[mat]||[]).push({g:mdGeos()[forme],m:m,c:new T.Color(coul).convertSRGBToLinear()});
-};
-/* Un collisionneur au sol (cercle), en coordonnées du monde. */
-MdChantier.prototype.bloque=function(lx,lz,r,h){
-  var c=Math.cos(this.bry), s=Math.sin(this.bry);
-  this.cols.push({x:this.bx+lx*c+lz*s,z:this.bz-lx*s+lz*c,r:r,h:h||10});
-};
-MdChantier.prototype.fusion=function(groupe,ombre){
-  var T=THREE, M=mdMatieres(), self=this;
-  Object.keys(this.parts).forEach(function(k){
-    var L=self.parts[k], n=0;L.forEach(function(q){n+=q.g.attributes.position.count});
-    var pos=new Float32Array(n*3), nor=new Float32Array(n*3), col=new Float32Array(n*3), v=new T.Vector3(), nm=new T.Matrix3(), o=0;
-    L.forEach(function(q){
-      var a=q.g.attributes.position, b=q.g.attributes.normal;nm.getNormalMatrix(q.m);
-      for(var i=0;i<a.count;i++){
-        v.fromBufferAttribute(a,i).applyMatrix4(q.m);pos[o*3]=v.x;pos[o*3+1]=v.y;pos[o*3+2]=v.z;
-        v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();nor[o*3]=v.x;nor[o*3+1]=v.y;nor[o*3+2]=v.z;
-        col[o*3]=q.c.r;col[o*3+1]=q.c.g;col[o*3+2]=q.c.b;o++;
-      }
-    });
-    var g=new T.BufferGeometry();
-    g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));
-    g.computeBoundingSphere();
-    var mesh=new T.Mesh(g,M[k]);
-    mesh.castShadow=ombre!==false&&k!=='verre'&&k!=='lumiere';mesh.receiveShadow=k!=='lumiere'&&k!=='verre';
-    groupe.add(mesh);
-  });
-  this.parts={};
-};
-
-/* ── Les teintes, prises au vrai. ── */
-var MDC={pierre:0xCFC8BA,pierreF:0xA39C90,pierreS:0x857F76,enduit:0xF1EBDD,enduitR:0xEBD9BC,chene:0x5C3E26,cheneF:0x3E2A1A,
-  tuile:0xA4563A,tuileF:0x7E3F2B,ardoise:0x47505A,ardoiseF:0x343B44,porte:0x5A3920,volet:0x47705A,suie:0x5C5650,brule:0x3A2C24,
-  vert:0x1F7A48,violet:0x5B3AA8,or:0xD9B44A,blanc:0xF2EEE6,toile:0xEDE3CC,corde:0x8A7350};
-
 /* ── Les navires de l'Antiquité (choix de l'utilisateur : « des bateaux anciens »), faits en code : la coque lissée
    station par station (quille, bouchain, flancs, la tonture qui se relève aux deux bouts), poix noire sous la bande peinte,
    le pont, et selon le navire : l'éperon de bronze, les yeux peints à la proue, l'acrostole en volute, l'aphlaste en
@@ -61640,9 +61555,14 @@ function mdnMats(env){
   if(MDN_MATS)return MDN_MATS;
   var T=THREE, V=mdVilleMats(env), bois=function(c){var m=mdvTexMat(env,'bois',.45,{color:c,side:T.DoubleSide},'b');return m}, M={};
   ['Triere','Galere','Marchand','Barque'].forEach(function(t){var K=MDNAV_TYPES[t];M[t]={coque:bois(K.coque),bande:new T.MeshStandardMaterial({color:K.bande,roughness:.7,metalness:0,envMap:env,envMapIntensity:.9,side:T.DoubleSide}),pont:bois(K.pont)}});
-  M.bois=bois(0xC8A47A);M.mat=bois(0x9A7650);M.bronze=V.bronze;M.or=V.or;M.blanc=V.marbre;M.noir=V.noir;M.argile=new T.MeshStandardMaterial({color:0xA85A34,roughness:.85,metalness:0,envMap:env,envMapIntensity:.8});
+  M.bois=bois(0xC8A47A);M.mat=bois(0x9A7650);
+  // (des matières à eux : celles de la cité prennent une teinte par exemplaire, que les navires n'ont pas — partagées, le
+  // premier dessiné imposait son programme à l'autre, et les colonnes rouges de l'agora devenaient blanches)
+  var S0=function(o){return new T.MeshStandardMaterial(Object.assign({roughness:.5,metalness:0,envMap:env,envMapIntensity:.9},o))};
+  M.bronze=S0({color:0x6E4A2A,roughness:.46,metalness:.82,envMapIntensity:.8});M.or=S0({color:0xC9952E,roughness:.3,metalness:1});
+  M.blanc=S0({color:0xEDE6D8});M.noir=S0({color:0x17181B,roughness:.6,metalness:.1});M.argile=new T.MeshStandardMaterial({color:0xA85A34,roughness:.85,metalness:0,envMap:env,envMapIntensity:.8});
   M.voile=new T.MeshStandardMaterial({map:mdnVoileTex(),roughness:.9,metalness:0,side:T.DoubleSide,envMap:env,envMapIntensity:.8});
-  M.toile=V.tissu;
+  M.toile=S0({color:0xE6DCC6,roughness:.9,envMapIntensity:.8});
   // Les rames : elles battent (dans l'eau, on tire ; au retour, la pale se lève), toutes ensemble, quand le navire avance.
   M.rame=mdvTexMat(env,'bois',.45,{color:0xD2B086},'b');var ob=M.rame.onBeforeCompile;
   M.rame.onBeforeCompile=function(sh){ob(sh);
@@ -61813,7 +61733,7 @@ function mdFlotteSync(S){
    antique, dans l'univers de la marque (le Minotaure). Tout est modélisé en code (aucun kit de temples n'est libre) :
    - les maisons des îles : enduit blanc, ocre ou rosé, socle de pierre, toit de tuiles à quatre pans, fenêtres à volets
      peints, portes de bois sous leur linteau, parfois un portique, un balcon, une échoppe (taberna) et son auvent ;
-   - à Cnossos (la Cité du centre), les palais minoens : murs ocre, poutres rouges, colonnes rouges qui s'évasent vers le
+   - à Cnossos (la cité du centre), les palais minoens : murs ocre, poutres rouges, colonnes rouges qui s'évasent vers le
      haut et leurs chapiteaux noirs, toits plats, cornes de consécration ;
    - un compte = un ÉDIFICE, un trésor comme ceux de Delphes (soubassement à trois degrés, colonnes doriques cannelées,
      architrave, frise à triglyphes, fronton, toit de tuiles) : challenge en cours = chantier (les colonnes montent tambour
@@ -62019,8 +61939,9 @@ function mdvGeo(n){
   else if(n==='cyl8')g=new T.CylinderGeometry(.5,.5,1,8);
   else if(n==='disque')g=new T.CylinderGeometry(.5,.5,1,28);
   else if(n==='col'||n==='colmin'){
-    // Le fût : la dorique s'amincit vers le haut avec un léger galbe (l'entasis) ; la minoenne s'évase vers le haut.
-    g=new T.CylinderGeometry(.5,.5,1,24,8);var p=g.attributes.position;
+    // Le fût : la dorique s'amincit vers le haut avec un léger galbe (l'entasis : quatre rangées de facettes suffisent) ;
+    // la minoenne s'évase vers le haut, en ligne droite (une seule rangée).
+    g=new T.CylinderGeometry(.5,.5,1,24,n==='col'?4:1);var p=g.attributes.position;
     for(var i=0;i<p.count;i++){var y=p.getY(i), t=y+.5, x=p.getX(i), z=p.getZ(i), r=Math.hypot(x,z);if(r<1e-6)continue;
       var R=n==='col'?(.5-.09*t+.018*Math.sin(Math.PI*t)):(.38+.12*t);p.setX(i,x/r*R);p.setZ(i,z/r*R)}
     g.computeVertexNormals();
@@ -62031,6 +61952,10 @@ function mdvGeo(n){
     var pr=[[0,-.5],[.16,-.5],[.2,-.42],[.3,-.3],[.42,-.06],[.5,.36],[.5,.5],[.45,.5],[.41,.18],[.3,-.12],[.14,-.24],[0,-.26]].map(function(q){return new T.Vector2(q[0],q[1])});
     g=new T.LatheGeometry(pr,14);
   }
+  else if(n==='vasque6'){
+    // La même, vue de loin : six pans, le profil réduit à l'essentiel.
+    g=new T.LatheGeometry([[0,-.5],[.2,-.42],[.42,-.06],[.5,.5],[.41,.18],[0,-.26]].map(function(q){return new T.Vector2(q[0],q[1])}),6);
+  }
   else if(n==='anneau')g=new T.TorusGeometry(.5,.07,6,28);
   else if(n==='tas'){
     // Un tas de pièces d'or : un dôme bas et bosselé (des pièces qui ont glissé), la base à y = 0.
@@ -62040,7 +61965,9 @@ function mdvGeo(n){
   }
   else if(/^cavea|^analemme/.test(n))g=mdvThGeo(n);
   else if(n==='cone')g=new T.ConeGeometry(.5,1,20);
+  else if(n==='cone6')g=new T.ConeGeometry(.5,1,6);
   else if(n==='sph')g=new T.SphereGeometry(.5,16,12);
+  else if(n==='sph10')g=new T.SphereGeometry(.5,10,7);
   else if(n==='pignon'){
     // Le fronton (ou un pignon) : un prisme triangulaire, la base en bas, la pointe en haut, l'épaisseur le long de z.
     var P=[-.5,-.5,.5, .5,-.5,.5, 0,.5,.5,  .5,-.5,-.5, -.5,-.5,-.5, 0,.5,-.5,
@@ -62069,6 +61996,9 @@ function mdvT(I,geo,mat){
   var nom='#'+geo+'.'+mat, ty=I.types[nom];if(ty)return nom;
   ty=I.type(nom,mdvGeo(geo),mat);ty.ombre=mat!=='fenetre'&&!/^feu/.test(mat)&&mat!=='eau';return nom;
 }
+/* La même chose pour une pièce vue de loin seulement : sans ombre (la carte des ombres ne couvre que les abords du joueur,
+   mais une instance qui porte ombre y est dessinée une seconde fois, où qu'elle soit). */
+function mdvTLoin(I,geo,mat){var nom=mdvT(I,geo,mat);I.types[nom].ombre=false;return nom}
 
 /* ── Les instances : chaque type de pièce = un InstancedMesh (une forme, une matière) ; on range les pièces par « groupes »
    (un édifice, un tronçon de rue). Un groupe proche est dans les instances ; un groupe « loin » (le volume d'un édifice
@@ -62244,7 +62174,7 @@ function mdbFenetre(P,s,u,y,w,h,zc,volet,volets){
   if(volets)[-1,1].forEach(function(sg){var v=mdbLoc(s,u+sg*(w/2+w*.27),y,.05,zc);P.b('bois',v.x,v.y,v.z,w*.5,h,.04,s.ry,volet)});
 }
 
-/* ── Un palais de Cnossos (les parcelles de la Cité) : deux ou trois étages, murs ocre, poutres peintes en rouge à
+/* ── Un palais de Cnossos (les parcelles du centre) : deux ou trois étages, murs ocre, poutres peintes en rouge à
    chaque plancher, fenêtres en rangs à cadre rouge, toit plat bordé d'un parapet et de cornes de consécration, et en
    façade un portique de colonnes minoennes (rouges, plus larges en haut, chapiteau noir en coussin). ── */
 function mdbMinoen(L,rnd,o){
@@ -62594,7 +62524,7 @@ function mdvObstacle(L,hx,hz,h,dx,dz){
   var c=Math.cos(L.ry), s=Math.sin(L.ry), x=L.x+(dx||0)*c+(dz||0)*s, z=L.z-(dx||0)*s+(dz||0)*c;
   return {x:x,z:z,r:Math.hypot(hx,hz),bx:true,hx:hx,hz:hz,c:c,s:s,h:h||10,y0:L.h};
 }
-/* Le temple de la firme : sur la place de son île, un périptère dorique de 6 × 9 colonnes tourné vers la Cité, la frise
+/* Le temple de la firme : sur la place de son île, un périptère dorique de 6 × 9 colonnes tourné vers Cnossos, la frise
    peinte, le logo de la firme au centre de chaque fronton (un bouclier de bronze, lumineux la nuit). */
 function mdvTempleFirme(S,I,il){
   var U=il.urb, rnd=mdAlea(il.seed+5), ry=Math.atan2(U.ux,U.uz);
@@ -63025,14 +62955,17 @@ function mdLampadaire(S,I,g,gT,x,y,z,k){
   // (un socle carré de marbre mouluré, une colonnette de bronze et sa bague, un petit chapiteau, la vasque et ses braises ;
   // le feu y brûle la nuit, et il éclaire pour de bon : S.lumieres)
   var m4=new THREE.Matrix4();k=k||1;
+  // (près de 1 800 braseros dans l'archipel : au loin — quand le groupe g ne l'est plus —, la vasque et la flamme à six
+  // pans et sans ombre ; seuls le socle et la colonne sont de toutes les distances)
+  var gL=g.gL||(g.gL=I.groupe(g.x,g.z,g.r,g.d,{loin:true}));
   I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.21*k,z,0,.46*k,.42*k,.46*k,m4),mdvC(0xE6DECE));
   I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(x,y+.45*k,z,0,.54*k,.07*k,.54*k,m4),mdvC(0xE6DECE));
   I.poser(gT,mdvT(I,'cyl8','bronze'),mdvMatM(x,y+1.74*k,z,0,.11*k,2.52*k,.11*k,m4));
-  I.poser(g,mdvT(I,'sph','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
+  I.poser(g,mdvT(I,'sph10','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
   I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
-  I.poser(gT,mdvT(I,'vasque','bronze'),mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4));
-  I.poser(g,mdvT(I,'sph','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
-  I.poser(gT,mdvT(I,'cone','feu'),mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4));
+  mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4);I.poser(g,mdvT(I,'vasque','bronze'),m4);I.poser(gL,mdvTLoin(I,'vasque6','bronze'),m4);
+  I.poser(g,mdvT(I,'sph10','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
+  mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4);I.poser(g,mdvT(I,'cone','feu'),m4);I.poser(gL,mdvT(I,'cone6','feu'),m4);
   (S.lumieres=S.lumieres||[]).push({x:x,y:y+3.95*k,z:z,feu:true,sol:y});
   S.cols.push({x:x,z:z,r:.3,h:3.7*k});
 }
@@ -64781,7 +64714,7 @@ function mdBateauBloque(S,B,x,z,ry,compter){
   for(var k=0;k<S.navires.length;k++){var N=S.navires[k];if(N===Nm)continue;var n=N.n, dx=x-n.position.x, dz=z-n.position.z;if(dx*dx+dz*dz>Math.pow(d.L+60,2))continue;
     var e=mdBateauDim(N), c2=Math.cos(n.rotation.y), s2=Math.sin(n.rotation.y);
     for(var q=0;q<pts.length;q++){var lx2=pts[q][0]*d.l, lz2=pts[q][1]*d.L, qx=x+lx2*c+lz2*s-n.position.x, qz=z-lx2*s+lz2*c-n.position.z;
-      var ux=qx*c2-qz*s2, uz=qx*s2+qz*c2;if(Math.abs(ux)<e.l/2+.4&&Math.abs(uz)<e.L/2+.4)return 'Attention à l’autre bateau'}}
+      var ux=qx*c2-qz*s2, uz=qx*s2+qz*c2;if(Math.abs(ux)<e.l/2+.4&&Math.abs(uz)<e.L/2+.4)return 'Attention à l’autre navire'}}
   var ob=mdObstacles(S,x,z);for(var o=0;o<ob.length;o++){var b=ob[o];if(b.y0==null||b.off)continue;if(Math.hypot(b.x-x,b.z-z)<b.r+d.l*.5)return 'Attention aux piles du pont'}
   return '';
 }
@@ -64836,7 +64769,7 @@ function mdNageCode(S){var P=S.p;return P.nage?(P.v>.25?'nage':'flotte'):''}
    Le monde Minotor — le ciel, l'heure et le temps qu'il fait (outils/monde/).
    Le soleil et la lune sont à leur vraie place au-dessus de Paris, à l'heure de Paris (éphémérides simplifiées de
    l'Almanach : déclinaison, ascension droite, temps sidéral) ; le ciel est physique (diffusion de Rayleigh et de
-   Mie, three.js Sky) ; la nuit, les étoiles et la lune (sa phase est celle du jour), les fenêtres et les lampadaires
+   Mie, three.js Sky) ; la nuit, les étoiles et la lune (sa phase est celle du jour), les fenêtres et les braseros
    s'allument. Les nuages passent avec le vent ; la météo est celle de Paris (api/meteo : MET Norway) — pluie, neige,
    orage et éclairs, brouillard — et le sol se mouille. Réglages : « Heure de Paris » ou « Toujours le jour »,
    « Météo de Paris » ou un temps choisi (gardés dans localStorage jd-monde-ciel).
@@ -64895,7 +64828,7 @@ function mdCielInit(S){
   S.ciel2=C;
   // Le ciel physique.
   var sky=new T.Sky();sky.scale.setScalar(9000);sky.name='mdc-ciel';sc.add(sky);C.sky=sky;
-  // Le reflet du ciel (ce que reflètent les vitres, l'eau, la carrosserie ; la lumière d'ambiance de tout le monde) :
+  // Le reflet du ciel (ce que reflètent le marbre, l'eau, le bronze et l'or ; la lumière d'ambiance de tout le monde) :
   // le ciel au-dessus de l'horizon, voilé par les nuages, et dessous le sol (la mer, la ville) qui renvoie une part de la
   // lumière qu'il reçoit. Tout est dans un seul shader opaque : le reflet est encodé en RGBE, et un objet transparent y
   // écraserait l'exposant (des valeurs de 10^18, une scène toute blanche).
@@ -64955,7 +64888,7 @@ function mdCielInit(S){
   C.nuages=new T.Mesh(new T.PlaneGeometry(14000,14000,1,1),nm);C.nuages.rotation.x=-Math.PI/2;C.nuages.position.y=900;C.nuages.renderOrder=-1;C.nuages.frustumCulled=false;sc.add(C.nuages);
   // La pluie (des traits) et la neige (des flocons) : un volume autour de la caméra, animé par le shader.
   mdcPrecipitations(S,C);
-  // Les halos des lampadaires sur le sol et leurs lumières vues de loin.
+  // Les halos des braseros sur le sol et leurs lumières vues de loin.
   mdcLumieres(S,C);
   C.maj=0;C.envAlt=-9;C.envCouv=-1;
   C.nuitDir=new T.Vector3();C.cielHaut=mdcDir({alt:mdcRad(62),az:mdcRad(200)},new T.Vector3());
@@ -64991,7 +64924,7 @@ function mdcPrecipitations(S,C){
   // L'éclair : une ligne brisée, montrée un instant.
   C.foudre=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xE8EEFF,transparent:true,opacity:0}));C.foudre.frustumCulled=false;S.scene.add(C.foudre);
 }
-/* La nuit : un halo chaud au pied de chaque lampadaire (une tache additive sur le sol) et un point lumineux au loin. */
+/* La nuit : un halo chaud au pied de chaque brasero (une tache additive sur le sol) et un point lumineux au loin. */
 function mdcLumieres(S,C){
   var T=THREE, L=S.lumieres||[], n=L.length;if(!n)return;
   var cv=document.createElement('canvas');cv.width=cv.height=128;var x=cv.getContext('2d'), gr=x.createRadialGradient(64,64,0,64,64,64);
@@ -65011,9 +64944,9 @@ function mdcLumieres(S,C){
     fragmentShader:'uniform float uOp;void main(){float d=1.-smoothstep(0.,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.,.78,.5)*d*d*uOp,1.);}'}));
   C.points.frustumCulled=false;S.scene.add(C.points);
 }
-/* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
+/* Les lampes vraies (la nuit) : les braseros les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
    bon — le sol, les façades, les personnages, les montures — et ta monture porte sa lanterne. Une lampe passe d'un
-   lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
+   brasero à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
    nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
 function mdcLampesInit(S,C){
   var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
@@ -65031,7 +64964,7 @@ function mdcLampesMaj(S,C,dt){
   if(!C.lampesOn)return;
   var L=S.lumieres||[], nuit=MDV_U.uNuit.value, fx=S.p.x, fz=S.p.z, loin=false;
   if(S.mode==='ciel'&&S.ciel){fx=S.ciel.tx;fz=S.ciel.tz;loin=S.ciel.d>220}
-  // Les lampadaires voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
+  // Les braseros voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
   C.lampesT-=dt;
   if(C.lampesT<=0){C.lampesT=.25;var best=[];
     if(!loin)for(var i=0;i<L.length;i++){var dx=L[i].x-fx, dz=L[i].z-fz, d=dx*dx+dz*dz;if(d>4900)continue;
@@ -65139,7 +65072,7 @@ function mdcCalculer(S,dt,force){
   S.scene.fog.color.copy(fc);S.scene.fog.density=.00016+E.brume*.0016+E.couv*.0001+E.pluie*.0006+E.neige*.0012+(E.brume>.9?.005:0);
   C.hemi.groundColor.copy(fc).multiplyScalar(.6).lerp(C.solNuit,kNuit*.85);
   C.cielU.uCielNH.value.copy(nuitH).multiplyScalar(kNuit);C.cielU.uCielNZ.value.copy(nuitZ).multiplyScalar(kNuit);
-  // L'exposition : on voit encore la nuit (la lune, les lampadaires).
+  // L'exposition : on voit encore la nuit (la lune, les braseros).
   S.renderer.toneMappingExposure=.62+.9*mdLiss(.12,-.2,h)+.15*E.couv;
   // Les étoiles et la lune, la nuit (moins sous les nuages).
   C.etoilesU.uOp.value=mdLiss(-.02,-.16,h)*(1-E.couv*.95);
@@ -65170,7 +65103,6 @@ function mdcCalculer(S,dt,force){
     S.envRT=rt;var vieux=S.env;S.env=rt.texture;
     if(vieux&&vieux!==S.env)S.scene.traverse(function(o){var ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(function(m){if(m.envMap===vieux)m.envMap=S.env})});
     [MDV_MATS,MDR_MATS].forEach(function(M){if(M)for(var k in M){if(M[k]&&M[k].envMap===vieux)M[k].envMap=S.env}});
-    if(typeof MD_MATS!=='undefined'&&MD_MATS)for(var k2 in MD_MATS){if(MD_MATS[k2].envMap===vieux)MD_MATS[k2].envMap=S.env}
     if(typeof MDS_MAT!=='undefined'&&MDS_MAT&&MDS_MAT.envMap===vieux)MDS_MAT.envMap=S.env;
     if(typeof mdPersosEnv==='function')try{mdPersosEnv(S.env)}catch(_){}
     if(ancien)ancien.dispose();
@@ -65842,8 +65774,6 @@ var MD_ICO={
   danse:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-  auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
-  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',
   cheval:'<path d="M8.5 21v-4.6L5 14.2a1.3 1.3 0 01-.4-1.8L9.6 6.2 11 3l1.6 3.3c3.8 1.1 6.9 4.8 6.9 9.8V21"/><path d="M12.6 6.3c-.6 2.2-1.7 3.7-3.4 4.3"/><path d="M14 10.4h.01"/>',
   char:'<circle cx="8" cy="15.5" r="5"/><path d="M8 10.5v10M3 15.5h10M4.5 12l7 7M11.5 12l-7 7"/><path d="M8 15.5l6-6h4.5M17 7.5l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
@@ -65900,7 +65830,6 @@ function mdFermer(vite){
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
     if(S.env)S.env.dispose();
     S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();
-    MD_MATS=null;MD_GEO=null;
     if(S.ciel2){clearTimeout(S.ciel2.tMeteo);if(S.ciel2.pm)S.ciel2.pm.dispose()}
     if(S.envRT)S.envRT.dispose();if(S.eauFonds)S.eauFonds.dispose();if(S.foret&&S.foret.portraits)S.foret.portraits.rt.dispose();
     MDV_MATS=null;MDR_MATS=null;MDS_MAT=null;
@@ -65966,7 +65895,7 @@ function mdConstruire(el,focus,etape){
   mdQuai(S);
   // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
   mdMemoriaux(S);
-  // Les couleurs de chaque firme : portiques, médaillons des ponts, bannières, totems de la Cité, mosaïques.
+  // Les couleurs de chaque firme : propylées, médaillons des ponts, bannières, stèles de Cnossos, mosaïques.
   if(typeof mdEnseignes==='function')try{mdEnseignes(S)}catch(e){console.warn('monde enseignes:',e)}
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);mdFeuilles(S);
@@ -66715,7 +66644,7 @@ function mdReseauFrame(S,dt){
    - sur la place du temple, le logo en MOSAÏQUE devant l'entrée.
    Propylées, stèles et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
    posés sur une tuile sombre, comme sur le site, et redessinés sur canevas ; chaque sorte d'enseigne n'est qu'un dessin
-   pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un lampadaire, un arbre ou un
+   pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un brasero, un arbre ou un
    mur (`mdeLibre`).
    ══════════════════════════════════════════════════════════════════════ */
 var MDE_POLICE='{P} {T}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif';
@@ -66864,7 +66793,7 @@ function mdEnseignes(S){
     var U=il.urb, P=W.ponts.find(function(p){return p.ile===il.id});if(!P)return;
     var ux=P.ux, uz=P.uz, lx=-uz, lz=ux, ry=Math.atan2(ux,uz);
     // ① Le portique : sur l'avenue de l'île, à une douzaine de mètres du bout du pont (on le voit en arrivant), là où ses
-    // deux piliers tombent sur les trottoirs, loin des lampadaires et des platanes. Une avenue trop courte : au bout du pont.
+    // deux colonnes tombent sur les trottoirs, loin des braseros et des platanes. Une avenue trop courte : au bout du pont.
     var A=U.avenue, dMax=A?A.u1-A.u0-5.5:0, choix=null;
     [12,13,11,14,10,15,16,9,17,18,8,19,20,7,21,22,6].some(function(d){if(d>dMax)return false;
       var cx=P.x1+ux*d, cz=P.z1+uz*d, ok=[-1,1].every(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3;return mdTrottoir(W,px,pz)&&mdeLibre(S,px,pz,.75)&&!mdeArbre(S,px,pz,3.3)});
@@ -66894,7 +66823,7 @@ function mdEnseignes(S){
     [-1,1].forEach(function(sg){var nx=lx*sg, nz=lz*sg, rf=Math.atan2(nx,nz);
       med.push({x:xm+nx*6.42,y:yd,z:zm+nz*6.42,ry:rf,w:3.1,h:3.1,k:k});dos.push({x:xm+nx*6.2,y:yd,z:zm+nz*6.2,ry:rf})});
     E.medaillons.push({ile:il.id,x:xm,y:yd,z:zm});
-    // ③ Le totem de la Cité, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
+    // ③ La stèle de Cnossos, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
     var a=il.a, ca=Math.cos(a), sa=Math.sin(a), tl=-sa, tz=ca, posT=null;
     [[51.8,6.8],[52.6,6.8],[51.8,-6.8],[52.6,-6.8],[54,7.2],[54,-7.2]].some(function(q){var x0=ca*q[0]+tl*q[1], z0=sa*q[0]+tz*q[1];
       var ok=mdTrottoir(W,x0,z0)&&mdeLibre(S,x0,z0,.6)&&mdeLibre(S,x0+tl*1.15,z0+tz*1.15,.35)&&mdeLibre(S,x0-tl*1.15,z0-tz*1.15,.35);if(ok)posT={x:x0,z:z0};return ok});
@@ -66909,7 +66838,7 @@ function mdEnseignes(S){
     if(il.tour){var pm=null;[0,1.2,-1.2,2.4,-2.4].some(function(v){var q=mdMonde(U,11.65,v);if(!mdeArbre(S,q.x,q.z,2.1)){pm=q;return true}return false});
       if(pm){mos.push({x:pm.x,y:U.placeH+MD_TROT_H+.012,z:pm.z,ry:Math.atan2(U.ux,U.uz),rx:-Math.PI/2,w:3.2,h:3.2,k:k});E.mosaiques.push({ile:il.id,x:pm.x,z:pm.z})}}
   });
-  // ④ Les bannières : à chaque lampadaire d'une avenue qui mène à une firme (la Cité, le pont, l'île), deux faces dos à
+  // ④ Les bannières : à chaque brasero d'une avenue qui mène à une firme (Cnossos, le pont, l'île), deux faces dos à
   // dos, accrochées côté chaussée, tournées vers ceux qui passent ; une potence les tient.
   (S.lampesBan||[]).forEach(function(L){var c=cIle[L.ile];if(!c)return;
     var ry=Math.atan2(L.ux,L.uz), bx=L.x+L.tx*.5, bz=L.z+L.tz*.5, yb=L.y+2.25;
@@ -66925,6 +66854,9 @@ function mdEnseignes(S){
   var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
   E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
   if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=mdVilleMats(S.env).bronze, ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
+    // (une couleur d'instance, comme la cité : three r128 ne recompile pas une matière partagée entre instances avec et
+    //  sans couleur — la première dessinée imposait la sienne à l'autre)
+    ci.instanceColor=new T.InstancedBufferAttribute(new Float32Array(dos.length*3).fill(1),3);
     dos.forEach(function(p,i){e.set(Math.PI/2,p.ry,0,'YXZ');q.setFromEuler(e);m4.compose(v.set(p.x,p.y,p.z),q,sc);ci.setMatrixAt(i,m4)});
     ci.frustumCulled=false;ci.castShadow=true;ci.receiveShadow=true;ci.name='mde-medaillons-dos';S.scene.add(ci);E.im.push(ci)}
   return E;
@@ -67435,7 +67367,7 @@ function mddRetirerObjet(S,o){
 var MDD_SCEAU=null;
 function mddSpeciaux(S){
   var T=THREE, L=S.decos||[];
-  // Les drapeaux : la bannière de la firme de l'île (ta firme principale dans la Cité), deux faces, en haut du mât.
+  // Les drapeaux : la bannière de la firme de l'île (ta firme principale à Cnossos), deux faces, en haut du mât.
   if(S.mddDrap){S.scene.remove(S.mddDrap);S.mddDrap.geometry.dispose();S.mddDrap=null}
   var dr=[], E=S.enseignes, fid=mddFirmeDe(S);
   L.forEach(function(o){if(!o.it.drapeau)return;var il=mdIleDe(S.W,o.d.x,o.d.z), k=E&&E.cases?E.cases[(il&&!il.hub?il.id:fid)]:null;if(k==null)return;
@@ -67482,7 +67414,7 @@ function mddChoisir(t){
   var S=MD;if(!S)return;var it=MDD_CAT[t];if(!it)return;
   if(!mddOuvert(S,it))return;
   if(mdOr(S).solde<it.prix){mdmToast(S,'info','Pas assez d’or',it.nom+' coûte '+it.prix+' or','');return}
-  if((((getUserData()||{}).monde||{}).deco||[]).length>=MDD_MAX){mdmToast(S,'info','Ta ville est pleine',MDD_MAX+' embellissements au plus : range-en un d’abord','');return}
+  if((((getUserData()||{}).monde||{}).deco||[]).length>=MDD_MAX){mdmToast(S,'info','Ta cité est pleine',MDD_MAX+' embellissements au plus : range-en un d’abord','');return}
   mdPanFermer();
   if(S.mode!=='marche')mdMode('marche');
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
@@ -67532,7 +67464,7 @@ function mddValider(){
   mdMondeSauver({deco:deco});
   mddAnnuler(true);mdInvite(S,null);
   mddPoser(S,d);mddRelancer(S);
-  mdmToast(S,'ok','Posé : '+it.nom,'Ta ville s’embellit','−'+it.prix+' or');
+  mdmToast(S,'ok','Posé : '+it.nom,'Ta cité s’embellit','−'+it.prix+' or');
   if(typeof mdmMoiMaj==='function')mdmMoiMaj(S);
 }
 function mddRanger(i){
@@ -67556,11 +67488,11 @@ function mddPanneauHTML(S){
   var L=(S.decos||[]).map(function(o,i){var il=mdIleDe(S.W,o.d.x,o.d.z);return '<div class="md-eb"><span class="md-dc-i petit">'+mdIco(o.it.ico)+'</span><span class="md-eb-n"><b>'+mdE(o.it.nom)+'</b><em>'+mdE(il?(il.hub?'Cnossos':il.nom):'')+'</em></span>'
     +'<button type="button" class="md-rond" onclick="mddAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
     +'<button type="button" class="md-btn md-eb-r" onclick="mddRanger('+i+')">Ranger</button></div>'}).join('');
-  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta ville':'')+'</em></div></div>'
+  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta cité':'')+'</em></div></div>'
     +'<p class="md-em-p">Choisis un objet, avance jusqu’à l’endroit voulu (il devient vert), tourne-le avec R et pose-le avec Entrée. Tu peux le ranger quand tu veux : l’or te revient.</p>'
     +'<section class="md-em-s"><header><b>Les quartiers</b><em>Tes réussites ouvrent de nouveaux endroits</em></header>'+quart+'</section>'
     +'<section class="md-em-s"><header><b>La boutique</b><em>'+(S.decos||[]).length+' / '+MDD_MAX+' posés</em></header><div class="md-dcs">'+cartes+'</div></section>'
-    +(L?'<section class="md-em-s"><header><b>Ta ville</b><em>Ce que tu as posé</em></header>'+L+'</section>':'');
+    +(L?'<section class="md-em-s"><header><b>Ta cité</b><em>Ce que tu as posé</em></header>'+L+'</section>':'');
 }
 
 /* ── Les crochets ── */
@@ -67676,9 +67608,9 @@ function mdfLancer(id){
   if(d.engin==='bateau'){
     // Le navire amarré le plus proche du départ, au port.
     var p0=R.portes[0].c, best=null, dm=1e9;(S.navires||[]).forEach(function(N){if(!N.quai||N.distant)return;var q=N.n.position, dd=Math.hypot(q.x-p0.x,q.z-p0.z);if(dd<dm){dm=dd;best=N}});
-    if(!best){mdmToast(S,'info','Pas de bateau libre','Reviens dans un instant','');return}
+    if(!best){mdmToast(S,'info','Pas de galère libre','Reviens dans un instant','');return}
     mdTeleporter(S,best.n.position.x,best.n.position.z,0);mdBarrePrendre(S,best);
-    if(!S.barre){mdmToast(S,'info','La barre n’est pas libre','Essaie un autre bateau','');return}
+    if(!S.barre){mdmToast(S,'info','La barre n’est pas libre','Essaie une autre galère','');return}
   }else if(d.engin==='nage'){
     mdTeleporter(S,R.depart.x,R.depart.z,R.depart.ry);
   }else{

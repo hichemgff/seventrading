@@ -114,7 +114,7 @@ await p.evaluate(()=>{mdMode('ciel');MD.vol=null;MD.ciel={tx:0,tz:0,ty:0,d:1250,
 const lab=await p.evaluate(()=>{const R=[...document.querySelectorAll('.md-lab.on')].map(e=>e.getBoundingClientRect());let n=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)n++}return {n:R.length,chev:n}});
 ok(lab.n>=(W<600?2:10)&&lab.chev===0,'vue du ciel : '+lab.n+' noms, aucun chevauchement');
 await p.screenshot({path:S+'shots/monde-ciel-'+W+'.png'});
-// Le ciel : le soleil de Paris, la nuit (fenêtres et lampadaires allumés), la pluie (le sol se mouille).
+// Le ciel : le soleil de Paris, la nuit (fenêtres et braseros allumés), la pluie (le sol se mouille).
 const ciel=await p.evaluate(()=>{const C=MD.ciel2, r={};
   const regle=(h,m)=>{C.prefs={heure:h,meteo:m};mdcCible(MD);for(const k of ['couv','pluie','neige','orage','brume'])C.etat[k]=C.cible[k]||0;C.pluieDeja=C.cible.pluie?1:0;mdcCalculer(MD,0,true);mdCielMaj(MD,.05,MD.cam.position)};
   regle('jour','clair');r.jour={alt:+(C.so.alt*180/Math.PI).toFixed(1),nuit:MDV_U.uNuit.value,lune:C.luneM.visible};
@@ -130,10 +130,10 @@ const ciel=await p.evaluate(()=>{const C=MD.ciel2, r={};
   regle('jour','pluie');r.pluie={visible:C.pluie.visible,mouille:MDV_U.uPluie.value};r.jourLampes=C.lampes.filter(o=>o.l.parent).length;
   regle('jour','clair');r.puce=document.getElementById('md-ciel').textContent;
   return r});
-ok(ciel.jour.alt>5&&ciel.jour.nuit<.1,'le jour : le soleil de Paris est haut ('+ciel.jour.alt+'°), la ville éteinte');
-ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.3&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et lampadaires allumés, étoiles');
+ok(ciel.jour.alt>5&&ciel.jour.nuit<.1,'le jour : le soleil de Paris est haut ('+ciel.jour.alt+'°), la cité éteinte');
+ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.3&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et braseros allumés, étoiles');
 ok(ciel.lisible.lumiere>.08&&ciel.lisible.hemi>.1&&ciel.lisible.lueur>.02,'la nuit reste lisible, même sans lune ('+ciel.lisible.lune*100+' % éclairée) : clarté du ciel '+ciel.lisible.lumiere+', ambiance '+ciel.lisible.hemi+', lueur de la ville '+ciel.lisible.lueur);
-ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les lampadaires proches éclairent pour de bon ('+ciel.lisible.lampes+' lampes, la plus proche à '+ciel.lisible.pres.toFixed(1)+' m)');
+ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les braseros proches éclairent pour de bon ('+ciel.lisible.lampes+' lampes, la plus proche à '+ciel.lisible.pres.toFixed(1)+' m)');
 ok(ciel.jourLampes===0,'le jour, aucune lampe allumée (rien de plus à calculer)');
 ok(ciel.pluie.visible&&ciel.pluie.mouille>.5,'la pluie tombe et mouille le sol');
 ok(/\d\d:\d\d/.test(ciel.puce),'la puce du ciel donne l’heure ('+ciel.puce+')');
@@ -240,7 +240,7 @@ const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).lengt
 ok(bat.vrais&&/Triere/.test(bat.types)&&/Galere/.test(bat.types)&&/Marchand/.test(bat.types)&&/Barque/.test(bat.types),'les navires de l’Antiquité, faits en code ('+bat.types+')');
 ok(bat.sy===bat.att&&bat.affales>0&&bat.galeres>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'la flotte : '+bat.n+' navires (dont '+bat.sy+' trières pour '+bat.att+' payouts, '+bat.quai+' à quai : '+bat.galeres+' galères et '+bat.affales+' barques, '+bat.voiles+' marchand'+(bat.voiles>1?'s':'')+' sous voile), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
 ok(bat.rames>=3&&bat.bat>.3,'les rames battent au large (trois rangs pour une trière ; '+bat.rames+' dessins de rames, '+(bat.bat*100).toFixed(0)+' %)');
-ok(bat.quaiKo===0&&bat.largeKo===0,'tous les bateaux sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
+ok(bat.quaiKo===0&&bat.largeKo===0,'tous les navires sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
 console.log('     modèles : '+bat.tri);
 const barre=await p.evaluate(()=>{mdMode('marche');
   // Une galère à quai, la proue vers le large.
@@ -251,6 +251,9 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   mdTeleporter(MD,q.x+c*(d.l/2+1.6),q.z-s*(d.l/2+1.6),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;for(let i=0;i<3;i++)mdMarche(MD,1/30);
   const r={invite:MD.batProche===N};mdInteragir();const B=MD.barre;r.pris=!!B&&B.N===N;if(!B)return r;
   r.poste=+(MD.p.y-q.y).toFixed(2);r.hud=document.getElementById('md-vh').classList.contains('on');
+  // (seule sur l'eau le temps de l'essai : les autres navires vont et viennent au large, et selon l'heure l'un d'eux barrait
+  //  sa route ; qu'un autre navire l'arrête est vérifié à part, plus bas)
+  const tous=MD.navires;MD.navires=[N];
   const x0=B.x,z0=B.z;let pire=0,ko=0;
   const pas=(cle,n)=>{MD.cle=cle;for(let i=0;i<n;i++){mdPiloter(MD,1/30);
     for(const f of [[0,.5],[.5,0],[-.5,0],[0,-.5]]){const lx=f[0]*d.l,lz=f[1]*d.L,cc=Math.cos(B.ry),ss=Math.sin(B.ry),px=B.x+lx*cc+lz*ss,pz=B.z-lx*ss+lz*cc;const h=mdHaut(MD.W,px,pz);pire=Math.max(pire,h);if(mdSurPont(MD.W,px,pz))ko++}}};
@@ -259,13 +262,15 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   pas({av:true},240);pire=-99;ko=0;
   pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
+  MD.navires=tous;
+  const M=tous.find(n=>n!==N&&!n.quai&&!n.libre&&!n.distant);r.autre=M?mdBateauBloque(MD,B,M.n.position.x,M.n.position.z,B.ry):'';
   r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
   pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
   mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
   return r});
 ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’une galère à quai : E pour prendre la barre (debout au poste du timonier, à '+barre.poste+' m)');
 ok(barre.v>2&&barre.d>8&&barre.cabre&&barre.rame>.3,'les rameurs : elle prend de la vitesse, ses rames battent, elle se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre la fait virer ('+(barre.vire?'oui':'non')+')');
-ok(barre.vire&&barre.fond<-(barre.tirant+.2)&&barre.pont===0,'elle ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m pour '+(barre.tirant||0).toFixed(2)+' m de tirant d’eau) et ne passe sous aucun pont ('+barre.pont+')');
+ok(barre.vire&&barre.fond<-(barre.tirant+.2)&&barre.pont===0&&/autre navire/.test(barre.autre),'elle ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m pour '+(barre.tirant||0).toFixed(2)+' m de tirant d’eau), ne passe sous aucun pont ('+barre.pont+') ni dans un autre navire (« '+barre.autre+' »)');
 ok(/^b:\d+\.-?[\d.]+$/.test(barre.vu),'les autres te voient à la barre (g = « '+barre.vu+' »)');
 ok(barre.quitte,'on lâche la barre : la galère reste où elle est, on descend ('+barre.apres+')');
 await p.evaluate(()=>{mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.14;MD.camDist=9;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);

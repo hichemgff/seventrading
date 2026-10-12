@@ -231,7 +231,7 @@ function mdBateauBloque(S,B,x,z,ry,compter){
   for(var k=0;k<S.navires.length;k++){var N=S.navires[k];if(N===Nm)continue;var n=N.n, dx=x-n.position.x, dz=z-n.position.z;if(dx*dx+dz*dz>Math.pow(d.L+60,2))continue;
     var e=mdBateauDim(N), c2=Math.cos(n.rotation.y), s2=Math.sin(n.rotation.y);
     for(var q=0;q<pts.length;q++){var lx2=pts[q][0]*d.l, lz2=pts[q][1]*d.L, qx=x+lx2*c+lz2*s-n.position.x, qz=z-lx2*s+lz2*c-n.position.z;
-      var ux=qx*c2-qz*s2, uz=qx*s2+qz*c2;if(Math.abs(ux)<e.l/2+.4&&Math.abs(uz)<e.L/2+.4)return 'Attention à l’autre bateau'}}
+      var ux=qx*c2-qz*s2, uz=qx*s2+qz*c2;if(Math.abs(ux)<e.l/2+.4&&Math.abs(uz)<e.L/2+.4)return 'Attention à l’autre navire'}}
   var ob=mdObstacles(S,x,z);for(var o=0;o<ob.length;o++){var b=ob[o];if(b.y0==null||b.off)continue;if(Math.hypot(b.x-x,b.z-z)<b.r+d.l*.5)return 'Attention aux piles du pont'}
   return '';
 }

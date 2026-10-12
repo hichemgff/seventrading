@@ -3,7 +3,7 @@
    antique, dans l'univers de la marque (le Minotaure). Tout est modélisé en code (aucun kit de temples n'est libre) :
    - les maisons des îles : enduit blanc, ocre ou rosé, socle de pierre, toit de tuiles à quatre pans, fenêtres à volets
      peints, portes de bois sous leur linteau, parfois un portique, un balcon, une échoppe (taberna) et son auvent ;
-   - à Cnossos (la Cité du centre), les palais minoens : murs ocre, poutres rouges, colonnes rouges qui s'évasent vers le
+   - à Cnossos (la cité du centre), les palais minoens : murs ocre, poutres rouges, colonnes rouges qui s'évasent vers le
      haut et leurs chapiteaux noirs, toits plats, cornes de consécration ;
    - un compte = un ÉDIFICE, un trésor comme ceux de Delphes (soubassement à trois degrés, colonnes doriques cannelées,
      architrave, frise à triglyphes, fronton, toit de tuiles) : challenge en cours = chantier (les colonnes montent tambour
@@ -209,8 +209,9 @@ function mdvGeo(n){
   else if(n==='cyl8')g=new T.CylinderGeometry(.5,.5,1,8);
   else if(n==='disque')g=new T.CylinderGeometry(.5,.5,1,28);
   else if(n==='col'||n==='colmin'){
-    // Le fût : la dorique s'amincit vers le haut avec un léger galbe (l'entasis) ; la minoenne s'évase vers le haut.
-    g=new T.CylinderGeometry(.5,.5,1,24,8);var p=g.attributes.position;
+    // Le fût : la dorique s'amincit vers le haut avec un léger galbe (l'entasis : quatre rangées de facettes suffisent) ;
+    // la minoenne s'évase vers le haut, en ligne droite (une seule rangée).
+    g=new T.CylinderGeometry(.5,.5,1,24,n==='col'?4:1);var p=g.attributes.position;
     for(var i=0;i<p.count;i++){var y=p.getY(i), t=y+.5, x=p.getX(i), z=p.getZ(i), r=Math.hypot(x,z);if(r<1e-6)continue;
       var R=n==='col'?(.5-.09*t+.018*Math.sin(Math.PI*t)):(.38+.12*t);p.setX(i,x/r*R);p.setZ(i,z/r*R)}
     g.computeVertexNormals();
@@ -221,6 +222,10 @@ function mdvGeo(n){
     var pr=[[0,-.5],[.16,-.5],[.2,-.42],[.3,-.3],[.42,-.06],[.5,.36],[.5,.5],[.45,.5],[.41,.18],[.3,-.12],[.14,-.24],[0,-.26]].map(function(q){return new T.Vector2(q[0],q[1])});
     g=new T.LatheGeometry(pr,14);
   }
+  else if(n==='vasque6'){
+    // La même, vue de loin : six pans, le profil réduit à l'essentiel.
+    g=new T.LatheGeometry([[0,-.5],[.2,-.42],[.42,-.06],[.5,.5],[.41,.18],[0,-.26]].map(function(q){return new T.Vector2(q[0],q[1])}),6);
+  }
   else if(n==='anneau')g=new T.TorusGeometry(.5,.07,6,28);
   else if(n==='tas'){
     // Un tas de pièces d'or : un dôme bas et bosselé (des pièces qui ont glissé), la base à y = 0.
@@ -230,7 +235,9 @@ function mdvGeo(n){
   }
   else if(/^cavea|^analemme/.test(n))g=mdvThGeo(n);
   else if(n==='cone')g=new T.ConeGeometry(.5,1,20);
+  else if(n==='cone6')g=new T.ConeGeometry(.5,1,6);
   else if(n==='sph')g=new T.SphereGeometry(.5,16,12);
+  else if(n==='sph10')g=new T.SphereGeometry(.5,10,7);
   else if(n==='pignon'){
     // Le fronton (ou un pignon) : un prisme triangulaire, la base en bas, la pointe en haut, l'épaisseur le long de z.
     var P=[-.5,-.5,.5, .5,-.5,.5, 0,.5,.5,  .5,-.5,-.5, -.5,-.5,-.5, 0,.5,-.5,
@@ -259,6 +266,9 @@ function mdvT(I,geo,mat){
   var nom='#'+geo+'.'+mat, ty=I.types[nom];if(ty)return nom;
   ty=I.type(nom,mdvGeo(geo),mat);ty.ombre=mat!=='fenetre'&&!/^feu/.test(mat)&&mat!=='eau';return nom;
 }
+/* La même chose pour une pièce vue de loin seulement : sans ombre (la carte des ombres ne couvre que les abords du joueur,
+   mais une instance qui porte ombre y est dessinée une seconde fois, où qu'elle soit). */
+function mdvTLoin(I,geo,mat){var nom=mdvT(I,geo,mat);I.types[nom].ombre=false;return nom}
 
 /* ── Les instances : chaque type de pièce = un InstancedMesh (une forme, une matière) ; on range les pièces par « groupes »
    (un édifice, un tronçon de rue). Un groupe proche est dans les instances ; un groupe « loin » (le volume d'un édifice
@@ -434,7 +444,7 @@ function mdbFenetre(P,s,u,y,w,h,zc,volet,volets){
   if(volets)[-1,1].forEach(function(sg){var v=mdbLoc(s,u+sg*(w/2+w*.27),y,.05,zc);P.b('bois',v.x,v.y,v.z,w*.5,h,.04,s.ry,volet)});
 }
 
-/* ── Un palais de Cnossos (les parcelles de la Cité) : deux ou trois étages, murs ocre, poutres peintes en rouge à
+/* ── Un palais de Cnossos (les parcelles du centre) : deux ou trois étages, murs ocre, poutres peintes en rouge à
    chaque plancher, fenêtres en rangs à cadre rouge, toit plat bordé d'un parapet et de cornes de consécration, et en
    façade un portique de colonnes minoennes (rouges, plus larges en haut, chapiteau noir en coussin). ── */
 function mdbMinoen(L,rnd,o){
@@ -784,7 +794,7 @@ function mdvObstacle(L,hx,hz,h,dx,dz){
   var c=Math.cos(L.ry), s=Math.sin(L.ry), x=L.x+(dx||0)*c+(dz||0)*s, z=L.z-(dx||0)*s+(dz||0)*c;
   return {x:x,z:z,r:Math.hypot(hx,hz),bx:true,hx:hx,hz:hz,c:c,s:s,h:h||10,y0:L.h};
 }
-/* Le temple de la firme : sur la place de son île, un périptère dorique de 6 × 9 colonnes tourné vers la Cité, la frise
+/* Le temple de la firme : sur la place de son île, un périptère dorique de 6 × 9 colonnes tourné vers Cnossos, la frise
    peinte, le logo de la firme au centre de chaque fronton (un bouclier de bronze, lumineux la nuit). */
 function mdvTempleFirme(S,I,il){
   var U=il.urb, rnd=mdAlea(il.seed+5), ry=Math.atan2(U.ux,U.uz);

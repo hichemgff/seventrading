@@ -1,29 +1,20 @@
-Le décor de la ville du monde Minotor (ville.glb, nature.glb, rue.glb, tx/) est fabriqué à partir de ressources
-libres dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) : aucune
-attribution n'est exigée, nous remercions leurs auteurs. Le cheval (cheval.glb) est sous CC BY 4.0 : ses crédits,
-plus bas, sont obligatoires. Les navires sont faits en code par le jeu.
+Le décor du monde Minotor (nature.glb, cheval.glb, tx/) est fabriqué à partir de ressources libres. La cité antique
+(maisons, palais, temples, théâtres, le Labyrinthe, les ponts, les chars, les navires) est faite en code par le jeu.
+Presque tout est dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) :
+aucune attribution n'est exigée, nous remercions leurs auteurs. Le cheval (cheval.glb) est sous CC BY 4.0 : ses
+crédits, plus bas, sont obligatoires.
 
-Modèles 3D — Quaternius (https://quaternius.com)
-  Downtown City MegaKit [Standard]   https://quaternius.itch.io/downtown-city-megakit
+Modèles 3D — Quaternius (https://quaternius.com, CC0)
   Stylized Nature MegaKit [Standard] https://quaternius.itch.io/stylized-nature-megakit
-  LowPoly Cars (Realistic Car Pack)  https://quaternius.itch.io/lowpoly-cars
-  LowPoly Modular Street Pack        https://quaternius.itch.io/lowpoly-modular-street
+  (arbres, buissons, fleurs, herbes, rochers ; leurs textures réduites et recompressées)
 
 Textures du sol — Poly Haven (https://polyhaven.com, CC0)
-  leafy_grass, rocky_terrain_02, sand_01, rock_05, clean_asphalt, concrete_pavement, marble_01
+  leafy_grass, rocky_terrain_02, sand_01, rock_05, marble_01
 
 Textures de la cité antique — Poly Haven (https://polyhaven.com, CC0), fabriquées par outils/monde/antique/textures.py :
   white_stucco_02 (enduit), clay_roof_tiles_03 (tuiles), sandstone_blocks_08 (pierre_taille),
   white_sandstone_blocks_02 (pierre_blanche), seaworn_stone_tiles (maconnerie), volcanic_rock_tiles (voie),
   rock_tile_floor (sol_dalle), weathered_planks (bois)
-
-Les textures des immeubles et de la végétation viennent des kits Quaternius ci-dessus (réduites et recompressées).
-
-Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
-(https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
-
-Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; voir LISEZMOI.md) ;
-outils/monde/antique/ pour les textures de la cité antique et le cheval.
 
 Le cheval (cheval.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/). Modifié pour le jeu : ses animations d'origine ôtées (le jeu l'anime
@@ -32,3 +23,9 @@ textures réduites et recompressées, robes et tapis de selle peints par le jeu 
   « Horse » par Nicole Harris (https://sketchfab.com/16nharris)
      https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977
 Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).
+
+Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
+(https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
+
+Fabrication : outils/monde/ville/ pour la nature (construire.py puis compresser.mjs ; voir LISEZMOI.md) ;
+outils/monde/antique/ pour les textures de la cité antique et le cheval (voir LISEZMOI.md).

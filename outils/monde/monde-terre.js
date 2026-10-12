@@ -144,7 +144,7 @@ function mdMonde(U,u,v){return {x:U.ox+U.ux*u+U.vx*v,z:U.oz+U.uz*u+U.vz*v}}
 /* Distance d'un point à un rectangle orienté (centre, demi-tailles, axes). */
 function mdDistRect(du,dv,hu,hv){var qu=Math.abs(du)-hu, qv=Math.abs(dv)-hv;return Math.hypot(Math.max(qu,0),Math.max(qv,0))+Math.min(Math.max(qu,qv),0)}
 
-/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et la tour de la firme) est l'îlot (0, 0) ;
+/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et le temple de la firme) est l'îlot (0, 0) ;
    on garde les îlots qui tiennent sur le plateau (loin du rivage et de la montagne) et qui se rattachent à la
    place ; les rues bordent les îlots gardés ; une avenue file vers le pont. */
 function mdUrbanisme(W,il){

@@ -265,14 +265,17 @@ function mdLampadaire(S,I,g,gT,x,y,z,k){
   // (un socle carré de marbre mouluré, une colonnette de bronze et sa bague, un petit chapiteau, la vasque et ses braises ;
   // le feu y brûle la nuit, et il éclaire pour de bon : S.lumieres)
   var m4=new THREE.Matrix4();k=k||1;
+  // (près de 1 800 braseros dans l'archipel : au loin — quand le groupe g ne l'est plus —, la vasque et la flamme à six
+  // pans et sans ombre ; seuls le socle et la colonne sont de toutes les distances)
+  var gL=g.gL||(g.gL=I.groupe(g.x,g.z,g.r,g.d,{loin:true}));
   I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.21*k,z,0,.46*k,.42*k,.46*k,m4),mdvC(0xE6DECE));
   I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(x,y+.45*k,z,0,.54*k,.07*k,.54*k,m4),mdvC(0xE6DECE));
   I.poser(gT,mdvT(I,'cyl8','bronze'),mdvMatM(x,y+1.74*k,z,0,.11*k,2.52*k,.11*k,m4));
-  I.poser(g,mdvT(I,'sph','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
+  I.poser(g,mdvT(I,'sph10','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
   I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
-  I.poser(gT,mdvT(I,'vasque','bronze'),mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4));
-  I.poser(g,mdvT(I,'sph','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
-  I.poser(gT,mdvT(I,'cone','feu'),mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4));
+  mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4);I.poser(g,mdvT(I,'vasque','bronze'),m4);I.poser(gL,mdvTLoin(I,'vasque6','bronze'),m4);
+  I.poser(g,mdvT(I,'sph10','braise'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
+  mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4);I.poser(g,mdvT(I,'cone','feu'),m4);I.poser(gL,mdvT(I,'cone6','feu'),m4);
   (S.lumieres=S.lumieres||[]).push({x:x,y:y+3.95*k,z:z,feu:true,sol:y});
   S.cols.push({x:x,z:z,r:.3,h:3.7*k});
 }

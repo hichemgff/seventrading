@@ -838,179 +838,152 @@ futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 out
 
 Avec le nouveau design, « Entrer dans l'empire en 3D » (`m3Ouvrir`) ouvre **un nouveau monde** (`mdOuvrir`, `#md`, z-index 2150) ;
 l'ancien monde 3D (`m3*`) ne sert plus qu'à l'ancien thème. Choix de l'utilisateur : « un vrai jeu, parfait », **réaliste** (« va loin
-dans le détail » : constructions, eau, ciel, temps, sol), une **ville moderne** avec ses immeubles (choisie plutôt que le village
-d'autrefois), des constructions **logiques** (jamais sur une pente), de **vrais yachts**, de **belles voitures et des motos** que l'on
-**conduit**, **nager** et **piloter les yachts**, une **nuit où l'on voit bien** (« on voit pas bien »), un **open world** où les traders se
-croisent, des **skins débloqués par le niveau** ; puis (demande « le sol n'est pas parfait, donner du sens au jeu, voir les logos des firmes ») :
-un **sol sans défaut** (textures sans répétition ni flou, raccords, objets bien posés, détails), **les logos des firmes partout**, et du sens :
-**missions** liées au trading, **ton empire raconté**, **embellir sa ville**, **défis entre traders** (les quatre choisis). Aucun son, aucun
-confetti. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`, dans l'ordre terre, bati, ville, rue, auto,
-sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, deco, defis) :
-- `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : la Cité du Trésor au centre (`MD_HUB_R` 140 m), une île par
-  prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 110 m, anneau `MD_ANNEAU` 465 m), un pont routier de la cité à chaque
-  île, des passerelles entre voisines, trois pontons de marina (34 m) au quai de la cité. **Urbanisme** : la Cité **en étoile**
-  (`MD_ETOILE` : la place du Trésor, deux boulevards circulaires, une avenue par pont, des îlots d'immeubles, un quai à pic) ; chaque île
-  **en damier** (`mdUrbanisme` : pas de 35 m = îlot de 27 m + rue de 8 m, trottoirs de 2,5 m à 15 cm de haut `MD_TROT_H`, la tour de la
-  firme sur sa place, une avenue vers le pont), la nature autour (plage, talus, colline). Les parcelles (`lots`, 36 à 44 par île, 72 dans
-  la cité) sont aplanies (`mdHaut` : fondations exactement de niveau) ; `mdSolMarche` (le trottoir compris) pour la marche.
+dans le détail » : constructions, eau, ciel, temps, sol), des constructions **logiques** (jamais sur une pente), **nager**, une **nuit où
+l'on voit bien** (« on voit pas bien »), un **open world** où les traders se croisent, des **skins débloqués par le niveau** ; puis un **sol
+sans défaut**, **les logos des firmes partout**, et du sens (missions liées au trading, ton empire raconté, embellir sa cité, défis entre
+traders). Le 11 octobre 2026, l'utilisateur a choisi **la Grèce antique**, dans l'univers de la marque (le Minotaure) : la ville moderne,
+les voitures et les yachts d'avant sont remplacés par **une cité antique** (maisons blanches et ocre à tuiles, palais minoens, stoas,
+temples, agora, théâtres, voies dallées, braseros, ponts de pierre en arches, port antique), **Cnossos et le Labyrinthe du Minotaure**,
+**le temple de chaque firme** (logo au fronton), **des chevaux et des chars**, **des trières, des galères et des barques**, **des skins de
+héros**, des textes au fil du mythe (le challenge = ton Labyrinthe, la Discipline = ton fil d'Ariane), **les Travaux** (missions) et
+**les Jeux** (défis). Aucun son, aucun confetti. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`,
+dans l'ordre terre, bati, ville, rue, montures, sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, deco,
+defis). **La page de l'Empire** (`outils/empire/`) lit `MD_SKINS`, `mdFaits`, `mdNiveau`, `mdOr`, `mdmEtat`, `mdmListe`, `mdmDuMonde`,
+`MD_CROCHETS.fermer` : garder ces noms et leurs signatures.
+- `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : **Cnossos** au centre (`W.hub`, `MD_HUB_R` 140 m), une île par
+  prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 110 m, anneau `MD_ANNEAU` 465 m), un pont de la cité à chaque île, des
+  passerelles entre voisines, trois pontons au port de Cnossos (34 m). **Urbanisme** : Cnossos **en étoile** (`MD_ETOILE` : l'agora et le
+  Labyrinthe au centre, deux boulevards circulaires, une avenue par pont, des îlots de palais, un quai à pic) ; chaque île **en damier**
+  (`mdUrbanisme` : pas de 35 m = îlot de 27 m + rue de 8 m, trottoirs de 2,5 m à 15 cm de haut `MD_TROT_H`, le temple de la firme sur sa
+  place, une avenue vers le pont), la nature autour (plage, talus, colline). Les parcelles (`lots`, quatre de 11 × 11 m par îlot, 36 à 44
+  par île, 72 à Cnossos) sont aplanies (`mdHaut` : fondations exactement de niveau) ; `mdSolMarche` (le trottoir compris) pour la marche.
   `mdPeupler` : les comptes du trader sur l'île de leur firme (`cpfPfTrouver`) ; île pleine = les plus vieilles ruines déblayées,
   comptées par **le mémorial** de la place (`W.memoriaux`). **Les trottoirs du bord de la ville** (`U.bandes`, rectangles en (u, v)) :
-  une rue sans îlot d'un côté a quand même son trottoir à bordure, les carrefours du bord sont bordés et leurs angles refermés — plus
-  jamais une chaussée qui donne sur l'herbe ; rien ne se chevauche (les bandes des rues « u » prennent les coins), l'avenue du pont
-  garde les siens ; `mdTrottoir` et `mdDistVille` les connaissent.
-- `monde-ville.js` — **les immeubles**, assemblés en pièces modulaires du kit Downtown City (Quaternius, CC0 : murs de brique, de
-  pierre ou de métal, fenêtres à intérieurs, vitrines, portes, corniches, toits) aux couleurs variées (`MDV_TEINTE`), tours de verre, la
-  **tour de chaque firme** avec son logo (`mdvTourFirme`), le **Trésor** (`mdvTresor`) ; un compte = un immeuble (challenge en cours =
-  chantier, cramé = ruine). Tout est en instances (`MdInst`, par groupes de distance) : en pièces jusqu'à `MDV_PRES` (48 m), au-delà une
-  **façade peinte au chargement** d'après les mêmes pièces (atlas `mdvAtlas`, `mdFacadeMat` : fenêtres qui s'allument la nuit). Matières
-  partagées `mdVilleMats` (clés de shader regroupées : peu de programmes), uniformes `MDV_U` (nuit, part des fenêtres allumées, temps, pluie
-  qui mouille `mdvMouille`).
-- `monde-rue.js` — la voirie (chaussée et marquages, passages piétons, trottoirs à bordure, places dallées, promenade du quai), les
-  **ponts à haubans** (`mdPonts`), la vie de la rue (lampadaires parisiens, feux, arbres d'alignement, bancs, fontaines, voitures garées ;
-  sur la place du Trésor les lampadaires encadrent l'entrée des avenues) et **la circulation** (`MdTrafic` : **à droite**, comme en
-  France — les voitures roulaient à l'anglaise, corrigé ; les garées sont dans le sens de la marche, le trottoir à leur droite ; elles
-  tournent aux carrefours et s'arrêtent devant le joueur ; avec les vrais véhicules, ce sont eux qui circulent, `mdvhIds`, sans
-  supercar ni police, une moto sur huit, les roues avant braquent et les motos se penchent dans les virages ; elles freinent derrière
-  ton véhicule et derrière ceux que tu laisses sur la chaussée (`laisse`, `mdvhDemiL` : jamais l'un dans l'autre), puis, s'il est
-  immobile, le **doublent par la gauche** quand la voie d'en face est libre sur 42 m (`c.dep`, décalage `c.decC` en douceur, caisse
-  tournée vers où elle va), sinon elles attendent ; une voiture coincée longtemps loin de tout regard passe).
-  **Un asphalte qui a vécu** (shader de la chaussée, de près seulement) : grain et grandes nuances, reprises d'enrobé, **fissures en
-  réseau** par petites plaques, surtout dans les traces de roues (à 80 cm du milieu de chaque voie ; au carrefour, plus pâles) — cellules
-  de Voronoï dont une arête sur deux manque (`mdFis` rend aussi le tirage de l'arête : le réseau se rompt), largeur qui varie ; plus de
-  dallage qui couvrait toute la voie —, **fissures pontées** au bitume noir un peu brillant (`pon` : en travers depuis un bord, une fois
-  sur deux tous les 19 m, effilée au bout ; le long d'une trace de roue sur 6 à 20 m), taches d'huile au milieu des voies,
-  caniveau de béton à joints le long de la bordure, **plaques d'égout** (une tous les 23 m) et **grilles d'avaloir** (tous les 25 m), dont
-  le quadrillage s'efface au-delà de quelques mètres (il scintillait en points clairs) ; le marquage s'arrête sur une plaque.
-  La promenade du quai de la Cité se découpe au rayon de la côte (`dalleSect`, `surCote` : avec un rayon nul, ses dalles se tordaient et
-  regardaient vers le bas, un sol noir en plein soleil). Les trottoirs : **chaque dalle a sa nuance** (`dalle(…, grille)`, `uDalleG`) et quelques taches.
-  Les lampadaires d'une avenue qui mène à une firme (Cité, pont, île) sont notés dans `S.lampesBan` pour ses bannières.
-- `monde-auto.js` — **les voitures et les motos** (choix de l'utilisateur : « de belles voitures, une variété, même des motos », que les
-  joueurs **utilisent**) : `3d/ville/vehicules.glb` (`mdVehiculesCharger`, `MDVH` : 12 voitures et 3 motos, vrais modèles de Sketchfab
-  **CC BY 4.0, crédits obligatoires**, voir plus bas) garées le long des trottoirs (`mdvhGarer` depuis `mdBordRue`, un obstacle chacune
-  `mdvhObstacle`), dans la circulation, la tienne, celles des autres — tout en instances (`MdAutos`, une matière = un dessin pour tous les
-  exemplaires ; carrosserie teinte par exemplaire `peinture…`/`instanceColor` ; au-delà de `MDVH_PRES` 38 m la version lointaine
-  `mdvhLoinMat`, couleurs cuites dans les sommets, un dessin par modèle). **Conduire** : `E` à côté d'un véhicule garé (`mdvhProche`,
-  `mdvhMonter`), ou « Mes véhicules » (`mdVehiculesOuvrir`, bouton `#md-b-vh`) qui appelle le sien à côté de toi (`mdVehiculeAppeler`) —
-  débloqués par les faits du trader comme les skins (`MDVH_CAT` : citadine, scrambler et fourgon d'emblée ; berline et taxi à 10 séances ;
-  SUV et pick-up au premier challenge validé ; coupé sport et police au premier financé ; muscle car et moto sportive au premier payout ;
-  cabriolet ancien et moto custom à 5 journées vertes d'affilée ; limousine à 5 payouts ; supercar au premier live). `mdConduire` :
-  Z / S gaz et frein puis marche arrière, Q / D, Espace frein à main, Maj ; modèle de la bicyclette, braquage qui diminue avec la vitesse,
-  adhérence, glisse, la caisse suit le sol sous les quatre roues (`mdvhSol` : jamais dans l'eau, ni sur un ponton, une voiture pas sur
-  une passerelle ; une marche de plus de 42 cm arrête), chocs contre immeubles, arbres, voitures ; la moto se penche ; le conducteur
-  assis (`Driving_Loop`) à `siege` (la racine du personnage : le bassin sur l'assise, relevé par `vehicules.mjs`), la pose retouchée
-  sur les os (`mdPoseConduite` de `monde-perso.js`) : en voiture (geste `conduite`) les jambes vers les pédales, à moto (geste `moto`,
-  `mdvhGeste`) le buste penché (`penche` du modèle), les mains sur les poignées (`poignees`, deux os par bras, `mdvhPoignees`) et
-  les chevilles sur les repose-pieds (`pieds` de `MDVH_CAT` : en avant sur la custom, sous la selle sur le scrambler, haut et en
-  arrière sur la sportive ; deux os par jambe, genou vers l'avant) ;
-  caméra derrière (elle s'y remet quand la souris lâche, `S.camLache`) et champ qui s'ouvre avec la vitesse ; tableau de bord
-  `#md-vh` (km/h). `E` descend (`mdvhSortir`) : le véhicule reste garé là. La nuit, phares et feux s'allument (`mdvhFeux` : les
-  matières « …lights » prennent leur texture pour lueur, × `uNuit`) — seulement sur les véhicules qui roulent (attribut par
-  exemplaire `aFeu`, dernier argument de `MdAutos.ajouter`) : une voiture garée a les feux éteints. Seul un modèle à carrosserie
-  peinte (`peinture…`) prend une teinte (`mdvhTeinte`) : la citadine, le taxi, la police et les motos gardent la leur (sinon leur
-  version lointaine se teintait seule et la citadine changeait de couleur à 38 m). Une moto garée penche sur sa béquille (`mdvhBequille`, flanc
-  gauche) ; une moto d'un seul bloc (scrambler, sportive : pas de colonne de direction à part) garde sa roue avant dans l'axe de sa
-  fourche. **Les conducteurs de la circulation** (PNJ, choix de l'utilisateur : `mdPnjInit`, `mdPnjFrame`) : 10 personnages (6 au
-  doigt) aux tenues, coiffures, corps et teints variés (`MD_PNJ_TENUES`), assis comme le joueur (même siège, même pose, mains aux
-  poignées) dans les véhicules qui roulent le plus près — les motos d'abord, jusqu'à 120 m (jamais une moto sans pilote), puis les
-  voitures jusqu'à 36 m (au-delà, la version lointaine aux vitres sombres) ; réattribués trois fois par seconde, animés à plein
-  régime de près, moins souvent au loin, pas hors de l'écran.
+  une rue sans îlot d'un côté a quand même son trottoir à bordure, les carrefours du bord sont bordés et leurs angles refermés ; rien ne
+  se chevauche ; `mdTrottoir` et `mdDistVille` les connaissent.
+- `monde-ville.js` — **la cité, faite en code** (plus aucun kit d'immeubles) : des pièces (`MdbP` : listes `tj` toujours, `pr` de près,
+  `lo` de loin ; formes `mdvGeo`) posées en instances (`MdInst`, par groupes de distance, `MDV_PRES` 52 m). **Les maisons** (`mdbMaison` :
+  enduit blanc ou ocre `MDV_ENDUITS`, toit de tuiles à quatre pans, volets peints, parfois un portique, une échoppe à auvent, un balcon de
+  bois) ; à Cnossos **les palais minoens** (`mdbMinoen` : colonnes rouges évasées vers le haut, toits plats, terrasses à pergola) ; au
+  premier rang des îles, **des stoas** (`mdbStoa` : portique dorique, boutiques sous le portique) ; sur chaque île (si un îlot entier y est libre), **un théâtre** sur un
+  îlot entier loin de la place (`mdvTheatreIle`, `mdbTheatre` : cavea de neuf gradins de pierre blanche `MDV_TH`, murs de soutènement,
+  orchestra et son autel, proskénion à colonnes, skéné tournée vers la place ; on entre dans l'orchestra par les parodoi) ; **le temple de
+  chaque firme** sur sa place (`mdvTempleFirme` : périptère dorique 6 × 9, frise à triglyphes, logo au fronton `mdvLogoFronton`, lumineux la
+  nuit) ; **Cnossos** (`mdvCnossos`) : **le Labyrinthe** (`MD_LAB`, `mdLabPlan` : sept anneaux de murs, un seul chemin de l'entrée à la salle
+  du centre, `S.labyrinthe`), **le Minotaure de bronze** au centre (`mdMinotaure`), les braseros du feu sacré, les tas d'or du trésor, la
+  colonnade circulaire de l'agora (coupée au droit des avenues). **Un compte = un édifice** (`mdSpecCompte`) : challenge en cours = chantier
+  (les colonnes montent tambour par tambour avec la progression, échafaudage, chèvre à poulie, roue à cage, blocs à terre), validé = temple
+  achevé et son étendard vert, financé = temple à quatre colonnes, financé qui a payé = **temple doré** (chapiteaux, acrotères, boucliers et
+  étendard d'or), live = **tholos de porphyre**, cramé = **colonnes tombées**. `S.edifices` (une ligne par édifice, sa `sorte`, `n` parcelles).
+  **Les matières** (`mdVilleMats`, clés de shader regroupées : peu de programmes) : textures Poly Haven (enduit, tuiles, pierre de taille,
+  pierre blanche, maçonnerie, bois, voie, dallage) plaquées en coordonnées locales (`mdvTexMat`, nuances, pied des murs sali), marbre aux
+  veines discrètes (`mdvMarbre`) et **fûts cannelés** (vingt cannelures en relief calculé, effacées au loin et quand elles ne couvrent plus
+  quatre pixels : sinon elles moirent), bronze patiné, porphyre, fenêtres qui luisent la nuit ; uniformes `MDV_U` (nuit, temps, pluie qui
+  mouille `mdvMouille`). Les flammes (`feu`, `feuSacre` qui brûle aussi le jour) : mélange normal, jamais additif (elles blanchissaient).
+  **Piège de three r128** : une matière qui prend une teinte par exemplaire (`MDV_TEINTE` : `instanceColor`) ne se partage jamais avec
+  des instances sans couleur — three ne recompile pas pour elles, la première dessinée impose son programme à l'autre (les colonnes
+  rouges de l'agora devenaient blanches) : leur donner leur matière, ou une couleur d'instance à 1.
+- `monde-rue.js` — **les voies dallées** de basalte (`voie`), trottoirs à bordure, places et quai dallés, **ponts de pierre en arches**
+  (`mdPonts`), **les braseros** sur colonne de bronze à la place des lampadaires (`mdLampadaire`, `S.lumieres` : ils éclairent la nuit ;
+  près de 1 800 dans l'archipel : au loin, vasque et flamme à six pans et sans ombre, `mdvTLoin` — une instance qui porte ombre est
+  dessinée une seconde fois dans la carte des ombres, où qu'elle soit), les
+  arbres d'alignement, bancs, fontaines ; les bornes où sont attachées les montures (`mdBordRue` → `mdvhGarer`) ; **la circulation**
+  (`MdTrafic` : cavaliers et chars **à droite**, ils tournent aux carrefours, s'arrêtent devant le joueur et derrière une monture laissée
+  sur la chaussée — `laisse`, `mdvhDemiL` : jamais l'un dans l'autre —, puis la **doublent par la gauche** quand la voie d'en face est libre
+  sur 42 m, `c.dep`, `c.decC` ; un coincé loin de tout regard passe). Les braseros d'une avenue qui mène à une firme sont notés dans
+  `S.lampesBan` pour ses bannières.
+- `monde-montures.js` — **les chevaux et les chars** (choix de l'utilisateur : « on remplacera les véhicules par des chevaux, des
+  chars ») : le cheval de `3d/ville/cheval.glb` (« Horse » de Nicole Harris, **CC BY 4.0, crédits obligatoires**), que le jeu anime lui-même :
+  le pas, le trot, le galop, la course et l'arrêt (`MDCH_ALLURES`, `mdchCuire` : calculés sur ses 36 os puis **cuits en poses** dans une
+  texture, lue par le shader — un dessin pour tous les chevaux, `MdChevaux` : près, loin, tapis, ailes), l'allure suit la vitesse
+  (`MDCH_SEUILS`, `mdchAvancer`), les sabots restent au sol ; les robes (`MDCH_ROBES` : bai, alezan, noir, gris pommelé, isabelle, blanc,
+  pie, Pégase) et les tapis de selle (`MDCH_TAPIS`, teintures antiques) peints par le shader ; **les ailes de Pégase** (`mdchAiles` : plumes
+  dessinées une à une, rémiges écartées au bout) ; **les chars** faits en code (`MDCH_CHARS`, `MdChars` : char de course, bige, char de
+  guerre, quadrige, char d'apparat ; caisse, roues qui tournent, timon, joug, chevaux attelés `D.xs`). Le catalogue `MDVH_CAT` (débloqué par
+  les faits du trader comme les skins : bai, alezan et bige d'emblée ; noir et char de course à 10 séances ; gris et char de guerre au premier
+  challenge validé ; isabelle et quadrige au premier financé ; blanc au premier payout ; pie à 5 journées vertes ; char d'apparat à 5
+  payouts ; **Pégase** au premier live), `MDVH` (`mdVehiculesCharger`, `mdvhIds`). Attachées le long des trottoirs (une borne, un obstacle
+  `mdvhObstacle`) ; `E` à côté (`mdvhProche`, `mdvhMonter`) ou « Mes montures » (`mdVehiculesOuvrir`, `#md-b-vh`, `mdVehiculeAppeler`).
+  **Mener** (`mdConduire`) : Z / S presser et retenir, Q / D tourner (un cheval pivote à l'arrêt, un char tourne large), Maj au galop, Espace
+  halte ; jamais dans l'eau ni sur un ponton, un char pas sur une passerelle (`mdvhSol`) ; chocs contre édifices, arbres, braseros,
+  montures ; le cavalier assis sur le dos qui monte et descend (`mdvhSiege`, geste `moto` de `mdPoseConduite` : mains aux rênes
+  `mdvhPoignees`, jambes le long des flancs), le cocher debout dans la caisse (geste `char`) ; plaque `#md-vh` (allure, km/h) ; `E` descend
+  (`mdvhSortir`), la monture reste là ; la nuit, ta monture porte une lanterne (`C.phares` de `monde-ciel.js`). **Les PNJ** (`mdPnjInit`,
+  `mdPnjFrame`) : 10 cavaliers et cochers (6 au doigt) aux tenues variées sur les montures de la circulation les plus proches ; au-delà,
+  **des cavaliers figés** cuits en statues (`mdcavCuire`, `mdcavFrame`) : jamais une monture sans personne.
 - `monde-sol.js` — le relief texturé (Poly Haven, CC0, `mdSolMat`) : sable mouillé au bord de l'eau, herbe et prairie mêlées, roche sur
-  les pentes (projetée sur trois axes), neige ; le quai de pierre (`mdQuai`), le fond de la mer. **Sans répétition ni flou** : chaque
-  texture est lue deux fois (tournée, à une autre échelle) et mêlée par un bruit lent (`mdAT`, normales ramenées `mdATn`), le détail fin
-  reprend de près (`prS`, moins de 24 m), les UV du relief sont les coordonnées du monde ; le reflet du ciel y est plus fort
-  (`envMapIntensity` 1,5) : sous les arbres, le sol ne tombe plus dans le noir ; un sommet plat reste en herbe (la roche des hauteurs
-  ne prend que ce qui penche). Le fond de la mer (−14,3 m) a la teinte du sable profond des pentes.
+  les pentes (projetée sur trois axes), neige ; le quai de pierre (`mdQuai`, la pierre de la cité), le fond de la mer. **Sans répétition ni
+  flou** : chaque texture est lue deux fois (tournée, à une autre échelle) et mêlée par un bruit lent (`mdAT`, normales ramenées `mdATn`),
+  le détail fin reprend de près (`prS`, moins de 24 m), les UV du relief sont les coordonnées du monde ; le reflet du ciel y est plus fort
+  (`envMapIntensity` 1,5) ; un sommet plat reste en herbe. Le fond de la mer (−14,3 m) a la teinte du sable profond des pentes.
 - `monde-nature.js` — les arbres du kit Stylized Nature (CC0) en trois niveaux (`MdForet` : le modèle complet à moins de 32 m, allégé
   à moins de 95 m, au loin un portrait peint au chargement `mdnPortraits`, toujours tourné vers la caméra), buissons, rochers ; l'herbe et
-  les fleurs autour du joueur (`MdHerbe`). **Bien posés** : arbres, rochers, buissons et fleurs s'assoient sur le point le plus bas de
-  leur emprise (`mdSolMin`, centre et six points) — plus rien ne flotte sur une pente. **Les feuilles mortes** (`mdFeuilles`) sous les
-  platanes, plus nombreuses selon le mois (`MDN_SAISON`), quatre formes (`mdFeuillesAtlas`), sept teintes d'automne, effacées au loin.
-  `MdForet` garde de la place pour les arbres plantés en embellissant (`MDD_RESERVE`).
+  les fleurs autour du joueur (`MdHerbe`). **Bien posés** (`mdSolMin`, centre et six points). **Les feuilles mortes** (`mdFeuilles`) sous les
+  platanes, selon le mois (`MDN_SAISON`). `MdForet` garde de la place pour les arbres plantés en embellissant (`MDD_RESERVE`).
 - `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
-  nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie. La profondeur est
-  lissée sur 1,6 m (`mdProf`, cinq lectures) et l'écume suit un bruit continu (`mdEn`) : plus de marches dans les hauts-fonds ni sur la
-  ligne d'écume. **Le trajet du regard** (`chem` = profondeur ÷ incidence) : l'eau s'opacifie aussi selon la longueur d'eau traversée
-  (32 % de la lumière absorbés par mètre, la plus forte des deux opacités ; vue d'en haut, presque rien ne change) — sans lui, la pente
-  sous-marine qui plonge plus vite que le regard laissait voir le fond lointain, et la silhouette des facettes du relief faisait des
-  dents de scie. L'eau s'efface tout à fait au ras du sable (`rive`) et l'écume commence juste après la ligne d'eau.
-- `monde-mer.js` — **nager et piloter les yachts** (choix de l'utilisateur). Le sol sous les pieds : `mdSolPied` (un tablier à portée
-  de main, la terre, ou la mer). **Nager** : on entre dans la mer depuis une plage (on y marche tant qu'on a pied, `P.mouille`, plus
-  lentement ; on nage au-delà de `MD_NAGE_PROF` 1,15 m) ou l'on saute d'un quai, d'un ponton (éclaboussure `mdEclabousser`) — jamais par-dessus
-  le garde-corps d'un pont ; en surface (`P.nage`, `MD_NAGE_Y` −1,05 m en nageant, `MD_NAGE_Y_PLACE` −1,32 m sur place : mesurés sur les
-  animations `Swim_Fwd_Loop` / `Swim_Idle_Loop`), 2 m/s (3,2 avec Maj), sous les ponts (leurs piles sont des obstacles, `y0`), jusqu'au
-  large de l'archipel (`mdNageR`) ; on ressort sur une plage ou en remontant sur un ponton (moins de 1,35 m) ; les coques repoussent le
-  nageur (`mdBateauxRepousse`). **Piloter** : `E` à côté d'un bateau de la marina (depuis son ponton ou à la nage : `mdBateauProche`,
-  `mdBarrePrendre`) ; debout au **poste de barre** (`mdBarrePoste` : le plus haut pont tourné vers le ciel au-dessus du milieu, cherché
-  dans les triangles de la coque — les sommets quantifiés sont dénormalisés à la main, three r128 ne le fait pas) ; `mdPiloter` : gaz
-  et marche arrière, barre qui ne mord qu'en avançant (un peu au ralenti), retard, dérive en virage, assiette (se cabre, s'incline),
-  houle, sillage ; `mdBateauBloque` : ni haut-fond (tirant d'eau), ni pont, ni ponton, ni autre bateau, ni le large (un bateau déjà
-  coincé à quai peut se dégager) ; tableau de bord en nœuds. `E` lâche la barre (`mdBarreQuitter`) : sur un ponton ou un quai bas à
-  côté, sinon on plonge ; le bateau dérive jusqu'à s'arrêter (`mdBateauxLibres`) et l'on peut y remonter à la nage.
+  nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie ; profondeur lissée
+  (`mdProf`), écume continue (`mdEn`), **le trajet du regard** (`chem` : l'eau s'opacifie selon la longueur d'eau traversée), l'eau
+  s'efface au ras du sable (`rive`).
+- `monde-mer.js` — **nager et tenir la barre** (choix de l'utilisateur). Le sol sous les pieds : `mdSolPied`. **Nager** : depuis une plage
+  (on marche tant qu'on a pied, `P.mouille` ; on nage au-delà de `MD_NAGE_PROF` 1,15 m) ou d'un quai, d'un ponton (éclaboussure
+  `mdEclabousser`) — jamais par-dessus le garde-corps d'un pont ; en surface (`MD_NAGE_Y` −1,05 m, `MD_NAGE_Y_PLACE` −1,32 m sur place), 2 m/s
+  (3,2 avec Maj), sous les ponts, jusqu'au large (`mdNageR`) ; on ressort sur une plage ou un ponton (moins de 1,35 m) ; les coques
+  repoussent le nageur (`mdBateauxRepousse`). **La barre** : `E` à côté d'un navire du port (`mdBateauProche`, `mdBarrePrendre`), debout au
+  poste du timonier entre les deux rames-gouvernails (`mdBarrePoste`, donné par le navire) ; `mdPiloter` : rameurs et marche arrière,
+  barre qui ne mord qu'en avançant, dérive, assiette, houle, sillage ; les rames battent selon la vitesse ; `mdBateauBloque` : ni haut-fond
+  (tirant d'eau du navire, `mdBateauC`), ni pont, ni ponton, ni autre navire, ni le large ; plaque en nœuds. `E` lâche la barre
+  (`mdBarreQuitter`) : sur un ponton ou un quai bas, sinon on plonge ; le navire dérive jusqu'à s'arrêter (`mdBateauxLibres`).
 - `monde-ciel.js` — **le ciel de Paris** : soleil et lune à leur vraie place à l'heure de Paris (éphémérides), ciel physique (three.js
-  Sky), nuages qui passent avec le vent, étoiles, lune et sa phase ; **la météo réelle** (`api/meteo.js` : MET Norway, secours
-  Open-Meteo, cache 10 min) — pluie, neige, orage et éclairs, brouillard ; le sol se mouille, la ville s'allume la nuit. **Le reflet du
-  ciel** (`C.envSc` → PMREM : la lumière d'ambiance de tout le monde, et ce que reflètent vitres, eau, carrosseries) est **un seul shader
-  opaque** (le ciel sans le disque du soleil, à l'échelle `uEnvK`, voilé par les nuages `uVoile`, le sol renvoyé `uBasC`) : il est encodé
-  en RGBE et un objet transparent y écraserait l'exposant (lumière à 10¹⁸, scène toute blanche) — n'y jamais mettre de transparent.
-  **L'ombre du jour** : la clarté du ciel (`C.hemi`, ≈ .2 par temps clair) éclaire ce qui est à l'ombre — un trottoir au pied d'une
-  tour, un sous-bois — au lieu de le laisser tomber dans le noir. **La nuit lisible** (choix de l'utilisateur : « on voit pas bien ») : la lune quand elle est levée, sinon la clarté du ciel nocturne
-  venue de haut (`C.cielHaut`, .13 — une nuit de nouvelle lune reste lisible), une ambiance bleutée (`C.hemi`, .12 la nuit) et le sol des
-  rues qui renvoie une lumière chaude (`C.solNuit`), **la lueur de la ville** dans le ciel vu (`C.cielU` : `uCielNH` horizon chaud et mauve,
-  `uCielNZ` zénith bleu nuit, plus forte sous les nuages ; le brouillard de la nuit prend la même couleur) et dans le reflet (`uNuitH`,
-  `uNuitZ`), les nuages éclairés par en dessous ; **les lampes vraies** (`mdcLampes*`) : les 6 lampadaires les plus proches (4 au doigt)
-  éclairent pour de bon (des `PointLight` qui passent d'un lampadaire à l'autre en fondu) et **les phares** de ton véhicule (`SpotLight`) —
-  elles n'existent que la nuit (les ajouter recompile les matières, une fois au crépuscule) ; les halos au sol sont hors du tone mapping
-  (sinon l'exposition de la nuit les blanchit).
-  Réglages (puce de la barre du haut, panneau `mdCielOuvrir`) : Heure de Paris / Toujours le jour, Météo de Paris / un temps choisi
-  (`localStorage` `jd-monde-ciel`).
-- `monde-bati.js` — les matières d'autrefois (`mdMatieres`, `MdChantier`) et **les bateaux** (choix de l'utilisateur : de vrais yachts
-  trouvés en ligne) : `3d/ville/bateaux.glb` (`mdBateauxCharger`, `MDB`) — « Superyacht » de 40 m (un par payout, 9 au plus, pavillon
-  d'or), « Yacht » de 24 m, « Voilier » de 17 m sous voiles (il gîte), « Voilier_amarre » (voiles affalées, à la marina) ; dessinés en
-  instances (`mdFlotteInstances`, `mdFlotteSync` après chaque image), un pavillon en tête de mât qui flotte dans le vent de Paris ; sans
-  le fichier, le yacht dessiné d'autrefois (`mdYacht`). Placement (`mdFlotte` de `monde-jeu.js`) : à couple des pontons, puis une baie
-  par bateau entre deux ponts, sa boucle à la mesure de sa longueur. Ces modèles sont **CC BY 4.0 : leurs crédits sont obligatoires**
-  (panneau « Les commandes » `.md-aide-cr`, et `3d/ville/LICENCE.txt`).
-- `monde-perso.js` — **de vrais personnages** (choix de l'utilisateur : « beaucoup plus réaliste et beaucoup plus performant ») :
-  modèles animés CC0 de Quaternius (`3d/persos/`, voir plus bas), un squelette de 65 os, visage, yeux, cheveux, tenues texturées,
-  animations capturées re-ciblées au chargement (`mdCibler` : chaque rotation en écart à la pose de repos du personnage). Un personnage
-  = 4 à 6 dessins (une matière par pièce, un squelette partagé par toutes ses pièces) ; `mdPerso(skin, app)` rend un groupe que le jeu
-  place, le modèle s'y installe dès qu'il est chargé (`mdPersosCharger`, le bonhomme d'autrefois `mdPersoSimple` en secours) ; jamais
-  détruire ses géométries ni ses matières partagées (`mdPersoJeter`). **Allures** (`mdAnimerReel`) : repos, marche, jogging, sprint (vitesse
-  de lecture = vitesse réelle / allure mesurée pied posé au sol `MD_ALLURE`, les pieds ne glissent pas), envol, air, réception ; immobile
-  9 s : bras croisés, téléphone ou discussion. **Gestes** : saluer (bras droit levé et main ouverte, calculé sur les os `mdSaluer`), bravo
-  (pouce levé, clip « Yes »), danser. **12 skins** (`MD_SKINS[].p` : tenue Paysan / Rôdeur et sa planche, coiffure par corps, couleur des
-  cheveux, barbe, teinture des verts de la tenue `mdTeinter` — bleu nuit, bordeaux, violet, pourpre, acier, noir —, métal en or, capuche,
-  épaulières, cape `mdCape`, couronne `mdCouronne`, cornes `mdCornes`, aura) : Recrue, Apprenti, Conquérant, Financé, Premier payout,
-  Série verte, Marchand, Inarrêtable, Mage du live, Chevalier d'or, Roi, Minotaure. **L'apparence** : corps Homme / Femme et 4 teints
-  (`MD_TEINTS`), gardés dans `users/{uid}.monde` (`skin`, `corps`, `teint`). **Les faits** du trader (`mdFaits`) et **le niveau** (`mdNiveau`).
-  Le panneau « Ton personnage » montre un **portrait 3D** de chaque skin (`mdPortraits`, rendu hors écran par le moteur du monde).
+  Sky), nuages qui passent avec le vent, étoiles, lune et sa phase ; **la météo réelle** (`api/meteo.js` : MET Norway, secours Open-Meteo,
+  cache 10 min) — pluie, neige, orage et éclairs, brouillard ; le sol se mouille, la cité s'allume la nuit. **Le reflet du ciel**
+  (`C.envSc` → PMREM) est **un seul shader opaque** (encodé en RGBE : un objet transparent y écraserait l'exposant — n'y jamais mettre de
+  transparent). **L'ombre du jour** : la clarté du ciel (`C.hemi`) éclaire ce qui est à l'ombre. **La nuit lisible** (choix de
+  l'utilisateur) : la lune, sinon la clarté du ciel nocturne (`C.cielHaut`), une ambiance bleutée, le sol des rues qui renvoie une lumière
+  chaude (`C.solNuit`), **la lueur de la cité** dans le ciel (`C.cielU`, `uCielNH`, `uCielNZ`) et dans le reflet (`uNuitH`, `uNuitZ`) ; **les
+  lampes vraies** (`mdcLampes*`) : les 6 braseros les plus proches (4 au doigt) éclairent pour de bon (des `PointLight` qui passent d'un
+  brasero à l'autre en fondu) et **la lanterne** de ta monture (`C.phares`, une `SpotLight` chaude) — elles n'existent que la nuit (les
+  ajouter recompile les matières, une fois au crépuscule) ; les halos au sol (`l.halo`) sont hors du tone mapping. Réglages (puce de la
+  barre du haut, `mdCielOuvrir`) : Heure de Paris / Toujours le jour, Météo de Paris / un temps choisi (`localStorage` `jd-monde-ciel`).
+- `monde-bati.js` — **les navires de l'Antiquité, faits en code** (`MDNAV_TYPES`
+  — `MDN_TYPES` est pris par la nature —, `mdnFaire`, `mdNaviresFaire` → `MDB`) : la **trière** (36 m, trois rangs de rames, éperon de bronze, yeux peints, acrostole, aphlaste,
+  ornements d'or : une par payout, 9 au plus), la **galère** (24 m, un rang), le **navire marchand** (17 m, sous voile, cou de cygne,
+  amphores sur le pont), la **barque** (7 m) ; la coque lissée station par station (`mdnForme`, `mdnCoqueGeo` : poix noire, bande peinte,
+  tonture), la voile de lin au taureau de Minotor (`mdnVoileTex`), **les rames qui battent** (`M.rame` : pivot `aPiv`, `aRame` par navire,
+  `mdnRame`). Dessinés en instances (`mdFlotteInstances`, `mdFlotteSync`) avec leurs matières à eux (`mdnMats`), un pavillon en tête
+  de mât qui flotte au vent de Paris.
+  Placement (`mdFlotte` de `monde-jeu.js`) : galères et barques à couple des pontons, puis une baie par navire entre deux ponts.
+- `monde-perso.js` — **de vrais personnages** (choix de l'utilisateur) : modèles animés CC0 de Quaternius (`3d/persos/`), un squelette de
+  65 os, visage, yeux, cheveux, tenues texturées, animations re-ciblées au chargement (`mdCibler`) ; `mdPerso(skin, app)` (le bonhomme
+  d'autrefois `mdPersoSimple` en secours) ; jamais détruire ses géométries ni ses matières partagées (`mdPersoJeter`). **Allures**
+  (`mdAnimerReel`) : repos, marche, jogging, sprint (les pieds ne glissent pas, `MD_ALLURE`), envol, air, réception ; immobile 9 s : bras
+  croisés, téléphone ou discussion. **Gestes** : saluer (`mdSaluer`), bravo, danser ; en selle (`mdPoseConduite`), debout dans un char.
+  **12 skins de héros** (`MD_SKINS` : `id` inchangés — recrue, apprenti, conquerant, finance, premier, serie5, marchand, serie10, live,
+  chevalier, roi, minotaure — ; noms affichés : Citoyen, Éphèbe, Hoplite, Stratège, Thésée, Coureur d'Olympie, Armateur, Achille, Pythie
+  de Delphes, Héraclès, Minos roi de Crète, Minotaure) ; leurs attributs faits en code : **casque corinthien** à cimier (`mdCasque`),
+  **couronne de laurier** (`mdLaurier`), **bouclier rond et lance** dans le dos (`mdBouclier`), **peau du lion de Némée** et massue
+  (`mdLion`), cape (`mdCape`), couronne (`mdCouronne`), cornes (`mdCornes`), aura, teintures (`mdTeinter`). **L'apparence** : corps Homme /
+  Femme et 4 teints (`MD_TEINTS`), gardés dans `users/{uid}.monde` (`skin`, `corps`, `teint`). **Les faits** du trader (`mdFaits`) et **le
+  niveau** (`mdNiveau`). « Ton personnage » montre un **portrait 3D** de chaque skin (`mdPortraits`).
 - `monde-jeu.js` — la construction (`mdConstruire`, `renderer.compile` pendant le chargement), le rendu (ACES, soleil et ombres qui
-  suivent le joueur, résolution qui s'adapte à la vitesse de l'appareil `mdQualite`), **marcher**
-  (ZQSD / WASD / flèches, Maj, Espace, souris, pad au doigt ; `mdMarche` : ni dans un mur, ni sur une pente trop raide, glisse le long des
-  obstacles, entre dans l'eau et nage (`monde-mer.js`) ; 4,8 m/s au clavier, 7,6 m/s avec Maj ; caméra commune à la marche, au volant et
-  à la barre `mdCamSuivre`, qui monte puis se rapproche plutôt que de traverser relief et murs) ; `mdFrame` : au volant `mdConduire`, à la
-  barre `mdPiloter`, sinon `mdMarche` ; `E` (`mdInteragir`) : descendre, lâcher la barre, monter, prendre la barre, la fiche ; et **la vue du ciel**
-  (clic sur une île, « Marcher ici » `mdDescendre`, arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : les plus
-  importantes d'abord, aucune ne se chevauche, cachées derrière le relief ou un mur, jamais sous l'interface — `mdZonesUI`, relu trois
-  fois par seconde : carte du joueur, gestes, mini-carte, îles, suivi des missions, panneau, guide, bandeaux, chrono, tableau de bord) ; `E` ouvre la fiche du
-  compte devant soi ; mini-carte (le logo de chaque firme sur sa tour, cerclé de sa couleur) ; panneau « Ton personnage » (`mdSkinsOuvrir`)
-  et « Les traders dans le monde » (`mdJoueursOuvrir`) ; « Les commandes » (`mdAideBascule`) porte les crédits du décor et « Revoir le
-  guide ». Les étiquettes des îles portent le logo de leur firme (`fLogo`, `.md-lab.ile.lg`). **Les crochets des modules**
-  (`MD_CROCHETS`, `mdCrochets`) : `construit` (avant la forêt et les instances), `pret` (l'interface posée), `image` (avant le rendu),
-  `touche` (une touche prise), `echap`, `fermer`. Échap ne se lit plus qu'à l'appui (il fermait le panneau puis, au relâché, le monde).
-- Le relief : une grille par île, à la taille de **toute sa pente sous-marine** (jusqu'à 1,6 fois le rayon de sa côte, là où elle
-  s'avance le plus), à la hauteur de cette île seule (`mdHautIle`), sans les carrés posés sur le fond (un plan à −14,3 m) : plus de bord
-  carré qui coupait les îles sous l'eau. Tout le décor reflète le ciel (`S.env`, refait quand le soleil a bougé ou que les nuages
-  ont changé ; chaque matière qui le porte est mise à jour).
+  suivent le joueur, résolution qui s'adapte `mdQualite`), **marcher** (ZQSD / WASD / flèches, Maj, Espace, souris, pad au doigt ;
+  `mdMarche` : ni dans un mur, ni sur une pente trop raide, glisse le long des obstacles, entre dans l'eau et nage ; 4,8 m/s, 7,6 avec Maj ;
+  caméra commune `mdCamSuivre`) ; `mdFrame` : en selle `mdConduire`, à la barre `mdPiloter`, sinon `mdMarche` ; `E` (`mdInteragir`) :
+  descendre, lâcher la barre, monter, prendre la barre, la fiche ; **la vue du ciel** (clic sur une île, « Marcher ici » `mdDescendre`,
+  arrivée au pied du pont `mdArrivee`) ; **étiquettes** (`mdEtiquettesFrame` : aucune ne se chevauche, cachées derrière le relief ou un mur,
+  jamais sous l'interface — `mdZonesUI`) ; mini-carte (le logo de chaque firme sur son temple) ; « Ton personnage » (`mdSkinsOuvrir`), « Les
+  traders dans le monde » (`mdJoueursOuvrir`) ; « Les commandes » (`mdAideBascule`) porte **les crédits** (Quaternius et Poly Haven CC0 ; le
+  cheval CC BY 4.0 ; météo MET Norway) et « Revoir le guide ». **Les crochets des modules** (`MD_CROCHETS`, `mdCrochets`) : `construit`,
+  `pret`, `image`, `touche`, `echap`, `fermer`. Échap ne se lit qu'à l'appui.
+- Le relief : une grille par île, à la taille de **toute sa pente sous-marine**, à la hauteur de cette île seule (`mdHautIle`), sans les
+  carrés posés sur le fond (un plan à −14,3 m). Tout le décor reflète le ciel (`S.env`, refait quand le soleil a bougé ou que les nuages
+  ont changé).
 - `monde-reseau.js` — **l'open world** : présence dans `monde/{uid}` (`p` pseudo, « Un trader » pour un profil privé, `s` skin, corps et
-  teint en un seul champ `mdSkinCode` « roi.f2 », `x y z r` — au volant ou à la barre, la place et le cap du véhicule —,
-  `g` geste, ou `v:<modèle>.<couleur>.<vitesse>` au volant (`mdvhCode`, `mdvhAutre` : la voiture dessinée, le personnage assis),
-  `b:<bateau>.<vitesse>` à la barre (`mdBarreCode`, `mdBarreAutre` : chez les autres, ce bateau de la marina quitte son quai et suit,
-  le personnage debout au poste ; il y revient quand la barre est lâchée), `nage` / `flotte` dans l'eau ; `t`, `v`), une écriture par
-  seconde au plus en mouvement (et à chaque changement de `g`), un battement toutes les 12 s, effacée en quittant ; écoute de la
-  collection (`onSnapshot`, ajouté aux `fbFns`), les autres apparaissent avec leur skin, leur pseudo et leurs gestes (plus de 45 s sans
-  nouvelles = parti) ; animés à plein régime de près, moins souvent au loin, pas du tout hors de l'écran ni au-delà de 260 m. Sans la
-  règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
+  teint en un seul champ `mdSkinCode` « roi.f2 », `x y z r` — en selle ou à la barre, la place et le cap de la monture ou du navire —, `g`
+  geste, ou `v:<monture>.<couleur>.<vitesse>` en selle (`mdvhCode`, `mdvhAutre` : la monture dessinée, le personnage dessus),
+  `b:<navire>.<vitesse>` à la barre (`mdBarreCode`, `mdBarreAutre` : chez les autres, ce navire du port quitte son quai et suit), `nage` /
+  `flotte` dans l'eau ; `t`, `v`), une écriture par seconde au plus en mouvement, un battement toutes les 12 s, effacée en quittant ;
+  écoute de la collection (`onSnapshot`) ; plus de 45 s sans nouvelles = parti ; animés à plein régime de près, pas hors de l'écran ni
+  au-delà de 260 m. Sans la règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
 
 ```
 match /monde/{uid} {
@@ -1021,52 +994,47 @@ match /monde/{uid} {
 }
 ```
 - `monde-enseignes.js` — **les logos des firmes dans le monde** (choix de l'utilisateur) : chaque île porte les couleurs de sa firme
-  (`jdFirmeCouleur`), de la Cité jusqu'à sa tour — dans la Cité, au départ de chaque avenue, un **totem « Avenue … »** (l'avenue porte le
-  nom de la firme où elle mène) ; des **bannières** aux lampadaires de cette avenue, du pont et de l'avenue de l'île (`S.lampesBan`, deux
-  faces, une potence) ; sur le pylône de chaque pont, le **médaillon** de la firme (entre les fûts, au-dessus de la traverse, disque
-  d'acier sombre) ; au bout du pont, un **portique** au-dessus de l'avenue (« Bienvenue chez … » côté pont, « À bientôt » côté ville),
-  posé là où ses piliers tombent sur les trottoirs loin des lampadaires et des platanes (`mdeLibre`, `mdeArbre`) ; sur la place, le logo
-  en **mosaïque** devant la tour (entre la tour et la rangée de platanes). Portiques, totems et médaillons s'éclairent la nuit (`uNuit`).
-  Les logos du comparateur (72 px, blancs pour la plupart) sont posés sur une tuile sombre comme sur le site (`mdeTuile`), redessinés sur
-  canevas ; chaque sorte d'enseigne = un atlas et un seul dessin pour toutes les firmes (`mdeAtlas`, `mdeMatiere`, case par exemplaire
-  `aCase` ; atlas plus légers au doigt, `MDE_K`). `S.enseignes` : `portiques` (avec l'axe du pont), `totems`, `medaillons`, `mosaiques`,
-  `cases` (île → case), `matBan` (les drapeaux d'embellissement la reprennent).
-- `monde-missions.js` — **les missions** (choix de l'utilisateur : « liées au trading »). Elles récompensent les **bonnes habitudes,
-  jamais la prise de risque** : rien ne demande de trader, de gagner ni de prendre plus de positions ; une mission « si tu trades » ne
-  compte que les jours tradés. Chaque jour (`MDM_DEF`, lues dans les données, on ne déclare rien — `mdmContexte`) : pose ton équation du
-  risque (`rituals[jour].posee`), fais ton bilan de Discipline (`dscTenu`), tiens toutes tes règles (`dscParfait`), si tu trades : reste
-  sous ta perte max du jour (`dailyLoss`, aucun compte cramé) et note ta séance (`score`), écris le mot du jour (calendrier ou conclusion
-  de la Discipline) ; chaque semaine (du lundi au dimanche) : l'équation 3 jours, la Discipline 4 jours, **un vrai jour de repos**
-  (étiquette « Repos » du calendrier), la revue de la semaine (« Revue »), en bonus un payout reçu ; **deux missions du monde** par jour,
-  les mêmes pour tous (`mdmDuMonde`, tirées du jour) : 3 portiques, 2 km au volant, 150 m à la nage, prendre la barre, 3 îles, les trois
-  gestes, le tour du Trésor, un défi — comptées à chaque image (`mdmFrame`). Elles rapportent **de l'XP** (le niveau : `mdFaits` → `xpM`,
-  ajouté par `mdNiveau`) et **de l'or** ; annoncées par un bandeau sobre (`#md-toast`, l'un après l'autre ; « Niveau N »). **L'or**
-  (`mdOr`) : 1 pour 25 $ de payouts reçus, plus celui des missions, moins ce que coûte la ville. Le **suivi** en haut à gauche (`#md-mis`,
-  replié sous 720 px, `localStorage` `jd-monde-mis`) ; « Y aller » (`mdmAller`) quitte le monde pour l'équation, la Discipline, le
-  calendrier ou la comptabilité, et au retour les missions remplies sont annoncées. Données : `users/{uid}.monde.mis` = `{j, f, s, fs, c}`
-  (jour de Paris, faites ce jour-là, semaine, faites cette semaine, compteurs du monde), `monde.xp`, `monde.or`.
-- `monde-empire.js` — **ton empire raconté** : le **guide d'arrivée** (la première fois, `monde.guide` ; à revoir depuis « Ton empire » ou
-  les commandes) — six étapes, la caméra vole vers ce qu'elles racontent (une île = une prop firm ; un compte = un immeuble : chantier,
-  drapeau vert, drapeau d'or, couronnement violet, ruine ; un yacht = un payout ; le mémorial ; missions, or et défis), flèches et
-  Entrée pour avancer, Échap pour passer. Le **panneau « Ton empire »** (bouton de la barre du haut `#md-b-empire`, `mdEmpireOuvrir(onglet)`,
-  430 px) : quatre onglets — **Empire** (quatre chiffres, la légende de la ville, tes comptes île par île avec leur état, « Y aller » devant
-  l'immeuble `mdEmpireAller`, la fiche), **Missions**, **Embellir**, **Défis**.
-- `monde-deco.js` — **embellir sa ville** avec l'or (choix de l'utilisateur) : la boutique (`MDD_CAT`) — massif, buisson, jardinière,
-  rocaille, platane (il rejoint la forêt), banc, lampadaire, drapeau de la firme (la bannière de l'île), fontaine, obélisque, le sceau
-  Minotor (le taureau `#jd-seal`), **ta statue de bronze** (`mdStatue` : ton personnage, pouce levé) ; les plus beaux s'ouvrent avec les
-  réussites (financé, validé, payout, niveau 8). **Les quartiers** (`MDD_QUARTIERS`) : les rues de tes îles d'emblée, leur nature dès un
-  challenge validé, la Cité du Trésor dès le premier payout. **Placer** (`mddChoisir`) : l'objet suit devant toi, vert là où il peut aller
-  (`mddZone` : jamais sur la chaussée, dans l'eau, sur la plage, en pente, ni sur un autre objet `mdeLibre`), R pour tourner, Entrée pour
-  poser, Échap pour annuler ; **ranger** rend l'or. Posé en instances avec la ville (`mddPoser`, `mddRelancer` refait les instances qui
-  débordent et la grille des obstacles). Données : `users/{uid}.monde.deco` = `[{t, x, z, r}]` (80 au plus, `MDD_MAX`).
-- `monde-defis.js` — **les défis entre traders** : cinq courses contre la montre (`MDF_DEFIS`), **le même engin pour tous** (c'est
-  l'adresse qui compte) : le tour de la Cité en citadine (le grand boulevard, huit portes), puis à moto (scrambler), le sprint du pont
-  (de la place du Trésor au portique de la première île), la régate de la marina (à la barre d'un yacht, six bouées), la traversée à la
-  nage (du bout d'un ponton à la bouée et retour). Des portes balisent le parcours (`mdfPortesPoser` : la prochaine s'allume en vert,
-  la suivante en blanc) ; le chrono part à la première, quitter l'engin, la vue du ciel ou Échap abandonne ; un temps trop court
-  n'est pas retenu (`min`). Records dans `users/{uid}.monde.rec` (et `recM` pour le mois), publiés dans `defis/{uid}` (`mdfPublier`) ;
-  le classement du mois dans l'onglet Défis ; **le meilleur temps du mois de chaque défi a sa statue de bronze** dans l'allée des
-  champions, au bord de la marina (`mdfStatues`, son étiquette). Sans la règle, les records restent à soi. **Règle Firestore à publier** :
+  (`jdFirmeCouleur`) — à Cnossos, au départ de chaque avenue, une **stèle « Avenue … »** (`totems`) ; des **bannières** aux braseros de
+  cette avenue, du pont et de l'avenue de l'île (`S.lampesBan` : étendards de laine à grecque crème et frange, deux faces, une potence) ;
+  sur le pylône de chaque pont, le **médaillon** de la firme ; au bout du pont, **les propylées** au-dessus de l'avenue (« Bienvenue chez … »
+  côté pont, « À bientôt » côté ville ; `portiques`), posées là où leurs colonnes tombent sur les trottoirs (`mdeLibre`, `mdeArbre`) ; sur la
+  place, le logo en **mosaïque** devant le temple. Propylées, stèles et médaillons s'éclairent la nuit (`uNuit`). Les logos du comparateur
+  sont posés sur une tuile sombre comme sur le site (`mdeTuile`) ; chaque sorte d'enseigne = un atlas et un seul dessin pour toutes les
+  firmes (`mdeAtlas`, `mdeMatiere`, case par exemplaire `aCase` ; atlas plus légers au doigt, `MDE_K`). `S.enseignes` : `portiques`,
+  `totems`, `medaillons`, `mosaiques`, `cases`, `matBan` (les étendards d'embellissement la reprennent).
+- `monde-missions.js` — **les Travaux** (les missions ; choix de l'utilisateur : « liées au trading »). Ils récompensent les **bonnes
+  habitudes, jamais la prise de risque** : rien ne demande de trader, de gagner ni de prendre plus de positions ; un Travail « si tu
+  trades » ne compte que les jours tradés. Chaque jour (`MDM_DEF`, lus dans les données — `mdmContexte`) : « Consulte l'oracle » (l'équation
+  du risque, `rituals[jour].posee`), « Suis le fil d'Ariane » (le bilan de Discipline, `dscTenu`), « Ne lâche jamais le fil » (toutes les
+  règles, `dscParfait`), si tu trades : « Hors de portée du Minotaure » (sous la perte max du jour, aucun compte cramé) et « Grave ta
+  séance » (la note), « Écris sur la tablette » (le mot du jour) ; chaque semaine : trois oracles, quatre soirs au fil, **le repos du héros**
+  (étiquette « Repos »), le conseil des sages (« Revue »), en bonus la toison d'or (un payout reçu) ; **deux Travaux du monde** par jour, les
+  mêmes pour tous (`mdmDuMonde`) : trois propylées, 2 km à cheval ou en char, 150 m à la nage, la barre d'une galère, 3 îles, les trois
+  gestes, le tour du Labyrinthe, **la traversée du Labyrinthe** jusqu'au Minotaure (`c.lab`), une épreuve des Jeux — comptés à chaque image
+  (`mdmFrame`). Ils rapportent **de l'XP** (`mdFaits` → `xpM`, ajouté par `mdNiveau`) et **de l'or** (`mdOr` : 1 pour 25 $ de payouts reçus,
+  plus celui des Travaux, moins ce que coûte la cité) ; bandeau sobre `#md-toast` (« Travail accompli », « Niveau N »). Le **suivi** en
+  haut à gauche (`#md-mis`, replié sous 720 px, `localStorage` `jd-monde-mis`) ; « Y aller » (`mdmAller`). Données :
+  `users/{uid}.monde.mis` = `{j, f, s, fs, c}`, `monde.xp`, `monde.or`.
+- `monde-empire.js` — **ton empire raconté, au fil du mythe** : le **guide d'arrivée** (la première fois, `monde.guide`) — six étapes,
+  la caméra vole vers ce qu'elles racontent (Cnossos et le Labyrinthe ; une île = une prop firm, ses propylées et son temple ; un compte =
+  un édifice : le challenge est ton Labyrinthe ; une trière = un payout ; le mémorial ; les Travaux, l'or et les Jeux, la Discipline ton fil
+  d'Ariane). Le **panneau « Ton empire »** (`#md-b-empire`, `mdEmpireOuvrir(onglet)`) : **Empire** (quatre chiffres, la légende de la cité,
+  tes comptes île par île, « Y aller » devant l'édifice `mdEmpireAller`, la fiche), **Les Travaux**, **Embellir**, **Les Jeux**.
+- `monde-deco.js` — **embellir sa cité** avec l'or : la boutique antique (`MDD_CAT`, `mddPiece` pour les pièces faites en code) — massif,
+  buisson, jarre fleurie, amphores, rocaille, platane, cyprès, banc de marbre, brasero (il éclaire la nuit), hermès, étendard de la firme,
+  autel des offrandes (son feu sacré), fontaine, colonne votive, le sceau Minotor, **ta statue de bronze** (`mdStatue`) ; les plus beaux
+  s'ouvrent avec les réussites. **Les quartiers** (`MDD_QUARTIERS`) : les rues de tes îles d'emblée, leur nature dès un challenge validé,
+  Cnossos dès le premier payout. **Placer** (`mddChoisir`, `mddZone` : jamais sur la chaussée, dans l'eau, sur la plage, en pente, ni sur
+  un autre objet), R pour tourner, Entrée pour poser, Échap pour annuler ; **ranger** rend l'or. Données : `users/{uid}.monde.deco` =
+  `[{t, x, z, r}]` (80 au plus, `MDD_MAX` ; les identifiants d'avant restent valables).
+- `monde-defis.js` — **les Jeux** : cinq épreuves contre la montre (`MDF_DEFIS`, identifiants d'avant gardés), **la même monture pour
+  tous** : la course de chars (`cite-auto`, en char de course autour du grand boulevard de Cnossos), la course à cheval (`cite-moto`, sur un
+  cheval bai), le sprint du pont (en char, de l'agora aux propylées d'une île), la régate du port (à la barre d'une galère, six bouées), la
+  traversée à la nage. Des portes balisent le parcours (`mdfPortesPoser`) ; le chrono part à la première, quitter sa monture, la vue du ciel
+  ou Échap abandonne ; un temps trop court n'est pas retenu (`min`). Records dans `users/{uid}.monde.rec` (et `recM`), publiés dans
+  `defis/{uid}` (`mdfPublier`) ; le classement du mois dans l'onglet Les Jeux ; **le meilleur temps du mois de chaque épreuve a sa statue
+  de bronze** dans l'allée des champions, au bord du port (`mdfStatues`). Sans la règle, les records restent à soi. **Règle Firestore à
+  publier** :
 
 ```
 match /defis/{uid} {
@@ -1075,22 +1043,18 @@ match /defis/{uid} {
     && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
 }
 ```
-- `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein ; le suivi des missions, les bandeaux, le
-  panneau « Ton empire », le guide, le chrono). Tests : `monde.mjs` et `monde-sens.mjs` (et 390 844) ; captures de travail :
-  `monde-vues.mjs [960 600] [base|port|auto|siege|galerie|pnj|lod|mer|nuit|nuit2|pluie|sol|enseignes|sens|tout]` (plusieurs à la suite :
-  « sol,enseignes » ; `MV_OUT` = dossier des images, à mettre dans le bloc-notes de la session ; `MV_SEUL=sol-rue,sol-plage` = seulement
-  ces vues posées à la main ; SwiftShader : une première image en ~90 s, puis une minute par vue). Pendant une course, le suivi des
-  missions se range (`#md.md-defi`) ; la barre d'invite prend la largeur de son contenu.
+- `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Tests : `monde.mjs` et `monde-sens.mjs` (et
+  390 844) ; captures de travail : `monde-grec.mjs [960 600] [vues]` (ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre,
+  theatre2, orchestra, stoa, colonnes, compte, chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere,
+  galere, barque, barre, nuit, galerie — les douze héros côte à côte —, heros — le panneau « Ton personnage » ; `MV_OUT` = dossier des
+  images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en ~90 s, puis une minute par vue).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
-  `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`
-  (textures chargées au besoin), `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`construire.py`, `compresser.mjs`,
-  sources et marche à suivre dans `LISEZMOI.md`). `base.mjs` sert `/3d/` aux tests.
-- **Le décor de la ville** : `3d/ville/` — `ville.glb` (pièces des immeubles), `nature.glb` (arbres, buissons, rochers ; leur version
-  `_loin`), `rue.glb` (voitures d'autrefois — en secours —, lampadaires, feux), `bateaux.glb`, `vehicules.glb` (4,8 Mo, chargé avec le
-  monde), `tx/` (textures JPEG / WebP), `LICENCE.txt` (sources et crédits : **les bateaux, les voitures et les motos sont CC BY 4.0** —
-  titres, auteurs, liens et modifications ; rappelés dans « Les commandes » avec un lien vers ce fichier). Ils se refabriquent avec
-  `outils/monde/ville/` (`construire.py`, `compresser.mjs`, `bateaux.mjs`, `vehicules.mjs` ; kits, modèles et marche à suivre dans
-  `LISEZMOI.md`).
+  `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`,
+  `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`LISEZMOI.md`). `base.mjs` sert `/3d/` aux tests.
+- **Le décor** : `3d/ville/` — `nature.glb` (arbres, buissons, rochers ; leur version `_loin`), `cheval.glb` (le cheval, **CC BY 4.0**),
+  `tx/` (textures JPEG / WebP : la cité, le sol, la nature), `LICENCE.txt` (sources et crédits ; ceux du cheval sont obligatoires, rappelés
+  dans « Les commandes » avec un lien vers ce fichier). La nature se refabrique avec `outils/monde/ville/` ; les textures de la cité et le
+  cheval avec `outils/monde/antique/` (`phdl.py`, `textures.py`, `cheval.mjs`, `inspecter.mjs` ; marche à suivre dans `LISEZMOI.md`).
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
@@ -1713,8 +1677,8 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit (et 390 844)
-node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
-node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
+node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
@@ -1731,21 +1695,6 @@ node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtre
 `sfmock.mjs` simule Firestore et une communauté de traders. Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
-
-## Prochain chantier : le monde en mythologie grecque (décidé, à lancer quand l'utilisateur le dira)
-
-Choix de l'utilisateur (11 octobre 2026) : le monde de l'Empire passe en **Grèce antique**, dans l'univers de la marque
-(le Minotaure) — « on remplacera les véhicules par des chevaux, des chars et des bateaux anciens ». Il donnera le signal
-(« ce soir quand j'irai dormir »). À faire : voitures et motos → **chevaux** (montés) et **chars** ; yachts et voiliers →
-**trières**, galères, barques ; la ville moderne → **cité antique** (maisons blanches et ocre à tuiles, stoas, temples,
-agora, théâtre, stade ; voies dallées ; braseros au lieu des lampadaires ; ponts de pierre en arches ; port antique) ;
-au centre **Cnossos et le Labyrinthe du Minotaure** (Minotaure de bronze) ; sur chaque île **le temple de la firme**
-(logo au fronton), portiques → propylées ; un compte = un édifice (chantier aux colonnes qui montent, achevé, doré
-s'il paie, pourpre en live, **colonnes tombées** s'il est cramé) ; skins de héros (hoplite, Thésée, Achille…) ; textes
-et guide au fil du mythe (le challenge = le Labyrinthe, la discipline = le fil d'Ariane), missions « les Travaux », défis
-« les Jeux » (course de chars, à cheval, régate de trières, nage). Sources libres repérées : Quaternius (animaux animés
-CC0, dont le cheval), Poly Haven et ambientCG (marbre, enduit, tuiles, CC0), scans CC0 de statues du SMK ; pas de kit de
-temples ni de trière libre : les modéliser en code. Retirer les crédits CC BY des voitures et des yachts s'ils ne servent plus.
 
 ## Idées évoquées, pas encore demandées
 

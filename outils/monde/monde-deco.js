@@ -119,7 +119,7 @@ function mddRetirerObjet(S,o){
 var MDD_SCEAU=null;
 function mddSpeciaux(S){
   var T=THREE, L=S.decos||[];
-  // Les drapeaux : la bannière de la firme de l'île (ta firme principale dans la Cité), deux faces, en haut du mât.
+  // Les drapeaux : la bannière de la firme de l'île (ta firme principale à Cnossos), deux faces, en haut du mât.
   if(S.mddDrap){S.scene.remove(S.mddDrap);S.mddDrap.geometry.dispose();S.mddDrap=null}
   var dr=[], E=S.enseignes, fid=mddFirmeDe(S);
   L.forEach(function(o){if(!o.it.drapeau)return;var il=mdIleDe(S.W,o.d.x,o.d.z), k=E&&E.cases?E.cases[(il&&!il.hub?il.id:fid)]:null;if(k==null)return;
@@ -166,7 +166,7 @@ function mddChoisir(t){
   var S=MD;if(!S)return;var it=MDD_CAT[t];if(!it)return;
   if(!mddOuvert(S,it))return;
   if(mdOr(S).solde<it.prix){mdmToast(S,'info','Pas assez d’or',it.nom+' coûte '+it.prix+' or','');return}
-  if((((getUserData()||{}).monde||{}).deco||[]).length>=MDD_MAX){mdmToast(S,'info','Ta ville est pleine',MDD_MAX+' embellissements au plus : range-en un d’abord','');return}
+  if((((getUserData()||{}).monde||{}).deco||[]).length>=MDD_MAX){mdmToast(S,'info','Ta cité est pleine',MDD_MAX+' embellissements au plus : range-en un d’abord','');return}
   mdPanFermer();
   if(S.mode!=='marche')mdMode('marche');
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);if(S.barre)mdBarreQuitter(S,true);
@@ -216,7 +216,7 @@ function mddValider(){
   mdMondeSauver({deco:deco});
   mddAnnuler(true);mdInvite(S,null);
   mddPoser(S,d);mddRelancer(S);
-  mdmToast(S,'ok','Posé : '+it.nom,'Ta ville s’embellit','−'+it.prix+' or');
+  mdmToast(S,'ok','Posé : '+it.nom,'Ta cité s’embellit','−'+it.prix+' or');
   if(typeof mdmMoiMaj==='function')mdmMoiMaj(S);
 }
 function mddRanger(i){
@@ -240,11 +240,11 @@ function mddPanneauHTML(S){
   var L=(S.decos||[]).map(function(o,i){var il=mdIleDe(S.W,o.d.x,o.d.z);return '<div class="md-eb"><span class="md-dc-i petit">'+mdIco(o.it.ico)+'</span><span class="md-eb-n"><b>'+mdE(o.it.nom)+'</b><em>'+mdE(il?(il.hub?'Cnossos':il.nom):'')+'</em></span>'
     +'<button type="button" class="md-rond" onclick="mddAller('+i+')" data-tip="Y aller" aria-label="Y aller">'+mdIco('pin')+'</button>'
     +'<button type="button" class="md-btn md-eb-r" onclick="mddRanger('+i+')">Ranger</button></div>'}).join('');
-  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta ville':'')+'</em></div></div>'
+  return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts (1 or pour 25 $) · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dans ta cité':'')+'</em></div></div>'
     +'<p class="md-em-p">Choisis un objet, avance jusqu’à l’endroit voulu (il devient vert), tourne-le avec R et pose-le avec Entrée. Tu peux le ranger quand tu veux : l’or te revient.</p>'
     +'<section class="md-em-s"><header><b>Les quartiers</b><em>Tes réussites ouvrent de nouveaux endroits</em></header>'+quart+'</section>'
     +'<section class="md-em-s"><header><b>La boutique</b><em>'+(S.decos||[]).length+' / '+MDD_MAX+' posés</em></header><div class="md-dcs">'+cartes+'</div></section>'
-    +(L?'<section class="md-em-s"><header><b>Ta ville</b><em>Ce que tu as posé</em></header>'+L+'</section>':'');
+    +(L?'<section class="md-em-s"><header><b>Ta cité</b><em>Ce que tu as posé</em></header>'+L+'</section>':'');
 }
 
 /* ── Les crochets ── */

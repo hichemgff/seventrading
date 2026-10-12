@@ -1,93 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — l'atelier des volumes (outils/monde/) : les matières à couleurs de sommets, les formes de base,
-   le chantier qui empile des pièces puis les fusionne (une géométrie par matière, peu d'appels de dessin), et les
-   navires de l'Antiquité. La cité elle-même (édifices, voies, ponts) est dans monde-ville.js et monde-rue.js.
+   Le monde Minotor — les navires de l'Antiquité (outils/monde/), faits en code : trières, galères, navires marchands
+   et barques, leurs matières, leurs rames et leurs pavillons, dessinés en instances. La cité elle-même (édifices, voies,
+   ponts) est dans monde-ville.js et monde-rue.js.
    ══════════════════════════════════════════════════════════════════════ */
-var MD_MATS=null, MD_GEO=null;
-function mdMatieres(){
-  if(MD_MATS)return MD_MATS;
-  var T=THREE, std=function(o){return new T.MeshStandardMaterial(Object.assign({vertexColors:true},o))};
-  MD_MATS={
-    pierre:std({roughness:.92,metalness:0}),
-    enduit:std({roughness:.96,metalness:0}),
-    bois:std({roughness:.82,metalness:0}),
-    tuile:std({roughness:.72,metalness:0}),
-    metal:std({roughness:.45,metalness:.65}),
-    or:std({roughness:.28,metalness:1}),
-    verre:new T.MeshStandardMaterial({color:0x26323C,emissive:0xffb35a,emissiveIntensity:.06,roughness:.12,metalness:.55}),
-    tissu:std({roughness:.9,metalness:0,side:T.DoubleSide}),
-    feuille:std({roughness:.88,metalness:0}),
-    lumiere:new T.MeshBasicMaterial({color:0xffd9a0})
-  };
-  // Le métal ne brille que s'il reflète quelque chose : le ciel (sans lui, le dôme d'or du temple était noir).
-  // Le reflet du ciel est la lumière d'ambiance de tout le monde (et ce qui fait briller le métal, l'or et le verre).
-  var env=MD&&MD.env;
-  if(env)Object.keys(MD_MATS).forEach(function(k){var m=MD_MATS[k];if(m.isMeshStandardMaterial){m.envMap=env;m.envMapIntensity=1}});
-  return MD_MATS;
-}
-function mdGeos(){
-  if(MD_GEO)return MD_GEO;
-  var T=THREE, ni=function(g){return g.index?g.toNonIndexed():g};
-  MD_GEO={
-    boite:ni(new T.BoxGeometry(1,1,1)),
-    cyl:ni(new T.CylinderGeometry(1,1,1,14)),
-    cyl8:ni(new T.CylinderGeometry(1,1,1,8)),
-    cyl6:ni(new T.CylinderGeometry(1,1,1,6)),
-    cone:ni(new T.ConeGeometry(1,1,16)),
-    cone8:ni(new T.ConeGeometry(1,1,8)),
-    pyr:ni(new T.ConeGeometry(1,1,4)),
-    sphere:ni(new T.SphereGeometry(1,14,10)),
-    sph6:ni(new T.SphereGeometry(1,8,6)),
-    dome:ni(new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2)),
-    plan:ni(new T.PlaneGeometry(1,1)),
-    roche:ni(new T.DodecahedronGeometry(1,0))
-  };
-  return MD_GEO;
-}
-/* Le chantier : on y empile des pièces (forme, place, taille, rotation, couleur, matière), puis on fusionne. */
-function MdChantier(){this.parts={};this.base=null;this.cols=[]}
-MdChantier.prototype.poser=function(x,y,z,ry,s){
-  var T=THREE;this.base=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry||0,0)),new T.Vector3(s||1,s||1,s||1));
-  this.bx=x;this.by=y;this.bz=z;this.bry=ry||0;
-};
-MdChantier.prototype.p=function(mat,forme,x,y,z,sx,sy,sz,coul,ry,rx,rz){
-  var T=THREE, m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(sx,sy,sz));
-  if(this.base)m.premultiply(this.base);
-  (this.parts[mat]=this.parts[mat]||[]).push({g:mdGeos()[forme],m:m,c:new T.Color(coul).convertSRGBToLinear()});
-};
-/* Un collisionneur au sol (cercle), en coordonnées du monde. */
-MdChantier.prototype.bloque=function(lx,lz,r,h){
-  var c=Math.cos(this.bry), s=Math.sin(this.bry);
-  this.cols.push({x:this.bx+lx*c+lz*s,z:this.bz-lx*s+lz*c,r:r,h:h||10});
-};
-MdChantier.prototype.fusion=function(groupe,ombre){
-  var T=THREE, M=mdMatieres(), self=this;
-  Object.keys(this.parts).forEach(function(k){
-    var L=self.parts[k], n=0;L.forEach(function(q){n+=q.g.attributes.position.count});
-    var pos=new Float32Array(n*3), nor=new Float32Array(n*3), col=new Float32Array(n*3), v=new T.Vector3(), nm=new T.Matrix3(), o=0;
-    L.forEach(function(q){
-      var a=q.g.attributes.position, b=q.g.attributes.normal;nm.getNormalMatrix(q.m);
-      for(var i=0;i<a.count;i++){
-        v.fromBufferAttribute(a,i).applyMatrix4(q.m);pos[o*3]=v.x;pos[o*3+1]=v.y;pos[o*3+2]=v.z;
-        v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();nor[o*3]=v.x;nor[o*3+1]=v.y;nor[o*3+2]=v.z;
-        col[o*3]=q.c.r;col[o*3+1]=q.c.g;col[o*3+2]=q.c.b;o++;
-      }
-    });
-    var g=new T.BufferGeometry();
-    g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));
-    g.computeBoundingSphere();
-    var mesh=new T.Mesh(g,M[k]);
-    mesh.castShadow=ombre!==false&&k!=='verre'&&k!=='lumiere';mesh.receiveShadow=k!=='lumiere'&&k!=='verre';
-    groupe.add(mesh);
-  });
-  this.parts={};
-};
-
-/* ── Les teintes, prises au vrai. ── */
-var MDC={pierre:0xCFC8BA,pierreF:0xA39C90,pierreS:0x857F76,enduit:0xF1EBDD,enduitR:0xEBD9BC,chene:0x5C3E26,cheneF:0x3E2A1A,
-  tuile:0xA4563A,tuileF:0x7E3F2B,ardoise:0x47505A,ardoiseF:0x343B44,porte:0x5A3920,volet:0x47705A,suie:0x5C5650,brule:0x3A2C24,
-  vert:0x1F7A48,violet:0x5B3AA8,or:0xD9B44A,blanc:0xF2EEE6,toile:0xEDE3CC,corde:0x8A7350};
-
 /* ── Les navires de l'Antiquité (choix de l'utilisateur : « des bateaux anciens »), faits en code : la coque lissée
    station par station (quille, bouchain, flancs, la tonture qui se relève aux deux bouts), poix noire sous la bande peinte,
    le pont, et selon le navire : l'éperon de bronze, les yeux peints à la proue, l'acrostole en volute, l'aphlaste en
@@ -124,9 +39,14 @@ function mdnMats(env){
   if(MDN_MATS)return MDN_MATS;
   var T=THREE, V=mdVilleMats(env), bois=function(c){var m=mdvTexMat(env,'bois',.45,{color:c,side:T.DoubleSide},'b');return m}, M={};
   ['Triere','Galere','Marchand','Barque'].forEach(function(t){var K=MDNAV_TYPES[t];M[t]={coque:bois(K.coque),bande:new T.MeshStandardMaterial({color:K.bande,roughness:.7,metalness:0,envMap:env,envMapIntensity:.9,side:T.DoubleSide}),pont:bois(K.pont)}});
-  M.bois=bois(0xC8A47A);M.mat=bois(0x9A7650);M.bronze=V.bronze;M.or=V.or;M.blanc=V.marbre;M.noir=V.noir;M.argile=new T.MeshStandardMaterial({color:0xA85A34,roughness:.85,metalness:0,envMap:env,envMapIntensity:.8});
+  M.bois=bois(0xC8A47A);M.mat=bois(0x9A7650);
+  // (des matières à eux : celles de la cité prennent une teinte par exemplaire, que les navires n'ont pas — partagées, le
+  // premier dessiné imposait son programme à l'autre, et les colonnes rouges de l'agora devenaient blanches)
+  var S0=function(o){return new T.MeshStandardMaterial(Object.assign({roughness:.5,metalness:0,envMap:env,envMapIntensity:.9},o))};
+  M.bronze=S0({color:0x6E4A2A,roughness:.46,metalness:.82,envMapIntensity:.8});M.or=S0({color:0xC9952E,roughness:.3,metalness:1});
+  M.blanc=S0({color:0xEDE6D8});M.noir=S0({color:0x17181B,roughness:.6,metalness:.1});M.argile=new T.MeshStandardMaterial({color:0xA85A34,roughness:.85,metalness:0,envMap:env,envMapIntensity:.8});
   M.voile=new T.MeshStandardMaterial({map:mdnVoileTex(),roughness:.9,metalness:0,side:T.DoubleSide,envMap:env,envMapIntensity:.8});
-  M.toile=V.tissu;
+  M.toile=S0({color:0xE6DCC6,roughness:.9,envMapIntensity:.8});
   // Les rames : elles battent (dans l'eau, on tire ; au retour, la pale se lève), toutes ensemble, quand le navire avance.
   M.rame=mdvTexMat(env,'bois',.45,{color:0xD2B086},'b');var ob=M.rame.onBeforeCompile;
   M.rame.onBeforeCompile=function(sh){ob(sh);

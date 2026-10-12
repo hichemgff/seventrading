@@ -8,7 +8,7 @@
    - sur la place du temple, le logo en MOSAÏQUE devant l'entrée.
    Propylées, stèles et médaillons s'éclairent la nuit. Les logos du comparateur (72 px, blancs pour la plupart) sont
    posés sur une tuile sombre, comme sur le site, et redessinés sur canevas ; chaque sorte d'enseigne n'est qu'un dessin
-   pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un lampadaire, un arbre ou un
+   pour toutes les firmes (un atlas, une case par firme : `aCase`). Rien ne se pose sur un brasero, un arbre ou un
    mur (`mdeLibre`).
    ══════════════════════════════════════════════════════════════════════ */
 var MDE_POLICE='{P} {T}px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, sans-serif';
@@ -157,7 +157,7 @@ function mdEnseignes(S){
     var U=il.urb, P=W.ponts.find(function(p){return p.ile===il.id});if(!P)return;
     var ux=P.ux, uz=P.uz, lx=-uz, lz=ux, ry=Math.atan2(ux,uz);
     // ① Le portique : sur l'avenue de l'île, à une douzaine de mètres du bout du pont (on le voit en arrivant), là où ses
-    // deux piliers tombent sur les trottoirs, loin des lampadaires et des platanes. Une avenue trop courte : au bout du pont.
+    // deux colonnes tombent sur les trottoirs, loin des braseros et des platanes. Une avenue trop courte : au bout du pont.
     var A=U.avenue, dMax=A?A.u1-A.u0-5.5:0, choix=null;
     [12,13,11,14,10,15,16,9,17,18,8,19,20,7,21,22,6].some(function(d){if(d>dMax)return false;
       var cx=P.x1+ux*d, cz=P.z1+uz*d, ok=[-1,1].every(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3;return mdTrottoir(W,px,pz)&&mdeLibre(S,px,pz,.75)&&!mdeArbre(S,px,pz,3.3)});
@@ -187,7 +187,7 @@ function mdEnseignes(S){
     [-1,1].forEach(function(sg){var nx=lx*sg, nz=lz*sg, rf=Math.atan2(nx,nz);
       med.push({x:xm+nx*6.42,y:yd,z:zm+nz*6.42,ry:rf,w:3.1,h:3.1,k:k});dos.push({x:xm+nx*6.2,y:yd,z:zm+nz*6.2,ry:rf})});
     E.medaillons.push({ile:il.id,x:xm,y:yd,z:zm});
-    // ③ Le totem de la Cité, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
+    // ③ La stèle de Cnossos, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
     var a=il.a, ca=Math.cos(a), sa=Math.sin(a), tl=-sa, tz=ca, posT=null;
     [[51.8,6.8],[52.6,6.8],[51.8,-6.8],[52.6,-6.8],[54,7.2],[54,-7.2]].some(function(q){var x0=ca*q[0]+tl*q[1], z0=sa*q[0]+tz*q[1];
       var ok=mdTrottoir(W,x0,z0)&&mdeLibre(S,x0,z0,.6)&&mdeLibre(S,x0+tl*1.15,z0+tz*1.15,.35)&&mdeLibre(S,x0-tl*1.15,z0-tz*1.15,.35);if(ok)posT={x:x0,z:z0};return ok});
@@ -202,7 +202,7 @@ function mdEnseignes(S){
     if(il.tour){var pm=null;[0,1.2,-1.2,2.4,-2.4].some(function(v){var q=mdMonde(U,11.65,v);if(!mdeArbre(S,q.x,q.z,2.1)){pm=q;return true}return false});
       if(pm){mos.push({x:pm.x,y:U.placeH+MD_TROT_H+.012,z:pm.z,ry:Math.atan2(U.ux,U.uz),rx:-Math.PI/2,w:3.2,h:3.2,k:k});E.mosaiques.push({ile:il.id,x:pm.x,z:pm.z})}}
   });
-  // ④ Les bannières : à chaque lampadaire d'une avenue qui mène à une firme (la Cité, le pont, l'île), deux faces dos à
+  // ④ Les bannières : à chaque brasero d'une avenue qui mène à une firme (Cnossos, le pont, l'île), deux faces dos à
   // dos, accrochées côté chaussée, tournées vers ceux qui passent ; une potence les tient.
   (S.lampesBan||[]).forEach(function(L){var c=cIle[L.ile];if(!c)return;
     var ry=Math.atan2(L.ux,L.uz), bx=L.x+L.tx*.5, bz=L.z+L.tz*.5, yb=L.y+2.25;
@@ -218,6 +218,9 @@ function mdEnseignes(S){
   var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
   E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
   if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=mdVilleMats(S.env).bronze, ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
+    // (une couleur d'instance, comme la cité : three r128 ne recompile pas une matière partagée entre instances avec et
+    //  sans couleur — la première dessinée imposait la sienne à l'autre)
+    ci.instanceColor=new T.InstancedBufferAttribute(new Float32Array(dos.length*3).fill(1),3);
     dos.forEach(function(p,i){e.set(Math.PI/2,p.ry,0,'YXZ');q.setFromEuler(e);m4.compose(v.set(p.x,p.y,p.z),q,sc);ci.setMatrixAt(i,m4)});
     ci.frustumCulled=false;ci.castShadow=true;ci.receiveShadow=true;ci.name='mde-medaillons-dos';S.scene.add(ci);E.im.push(ci)}
   return E;

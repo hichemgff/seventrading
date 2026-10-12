@@ -12,8 +12,11 @@ def lire(f):
 for k, ph in TEX.items():
     lire(ph + '_d.jpg').resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, k + '.jpg'), quality=80, optimize=True)
     lire(ph + '_n.jpg').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, k + '_n.jpg'), quality=86, optimize=True)
+    print(k, '←', ph)
+    # (le dallage des trottoirs n'a pas besoin de son ORM : son shader, dalle() de monde-rue.js, ne le lit pas)
+    if k == 'sol_dalle':
+        continue
     fa = os.path.join(SRC, ph + '_ao.jpg')
     ao = lire(ph + '_ao.jpg').convert('L').resize((256, 256), Image.LANCZOS) if os.path.exists(fa) else Image.new('L', (256, 256), 255)
     ru = lire(ph + '_r.jpg').convert('L').resize((256, 256), Image.LANCZOS)
     Image.merge('RGB', (ao, ru, Image.new('L', (256, 256), 0))).save(os.path.join(OUT, k + '_orm.jpg'), quality=85, optimize=True)
-    print(k, '←', ph)

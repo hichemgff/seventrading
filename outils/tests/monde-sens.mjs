@@ -1,6 +1,6 @@
 // Le sens du jeu dans le monde Minotor : les logos des firmes (propylées, médaillons, bannières, stèles, mosaïques,
 // étiquettes), le guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais la prise de risque), le panneau « Ton
-// empire », embellir sa ville avec l'or, les défis (portes, chrono, record publié, statues du mois), Échap.
+// empire », embellir sa cité avec l'or, les défis (portes, chrono, record publié, statues du mois), Échap.
 //   node monde-sens.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
@@ -27,9 +27,9 @@ const E=await p.evaluate(()=>{const E=MD.enseignes;return {port:E.portiques.leng
   // le portique enjambe l'avenue : ses deux piliers sont sur un trottoir, loin des troncs
   piliers:E.portiques.every(q=>[-1,1].every(sg=>!!mdTrottoir(MD.W,q.x-q.uz*sg*5.3,q.z+q.ux*sg*5.3))),
   labs:document.querySelectorAll('#md .md-lab.ile.lg .jd-flogo').length,ims:E.im.filter(Boolean).length}});
-ok(E.port===12&&E.tot===12&&E.med===12,'chaque île a son portique, son totem dans la Cité et son médaillon de pylône ('+E.port+', '+E.tot+', '+E.med+')');
-ok(E.mos>=10&&E.ban>200,'les mosaïques des places ('+E.mos+') et les bannières aux lampadaires ('+E.ban+')');
-ok(E.piliers,'les piliers des portiques sont posés sur les trottoirs');
+ok(E.port===12&&E.tot===12&&E.med===12,'chaque île a ses propylées, sa stèle à Cnossos et son médaillon de pylône ('+E.port+', '+E.tot+', '+E.med+')');
+ok(E.mos>=10&&E.ban>200,'les mosaïques des places ('+E.mos+') et les étendards aux braseros ('+E.ban+')');
+ok(E.piliers,'les colonnes des propylées sont posées sur les trottoirs');
 ok(E.labs===12,'les étiquettes des îles portent le logo de leur firme ('+E.labs+')');
 // Rien ne flotte : chaque arbre repose sur le point le plus bas de son emprise (le sol où l'on marche : un arbre de square
 // est sur la pelouse de sa parcelle, à hauteur du trottoir).
@@ -68,7 +68,7 @@ ok(m3.def&&m3.lab===1,'« Traverse le Labyrinthe » : arrivé dans la salle du M
 // ── Le panneau « Ton empire » ──
 const e0=await p.evaluate(()=>{mdEmpireOuvrir('empire');const p=document.getElementById('md-pan');return {on:p.classList.contains('on'),tabs:p.querySelectorAll('.md-em-tabs button').length,
   rows:p.querySelectorAll('.md-eb').length,batis:MD.batis.length,w:p.getBoundingClientRect().width,leg:!!p.querySelector('.md-em-legende')}});
-ok(e0.on&&e0.tabs===4&&e0.rows===e0.batis&&e0.leg,'« Ton empire » : quatre onglets, un compte par ligne ('+e0.rows+'), la légende de la ville');
+ok(e0.on&&e0.tabs===4&&e0.rows===e0.batis&&e0.leg,'« Ton empire » : quatre onglets, un compte par ligne ('+e0.rows+'), la légende de la cité');
 const e1=await p.evaluate(()=>{const b=MD.batis[0];document.querySelector('#md-pan .md-eb .md-rond').click();return {d:Math.hypot(MD.p.x-b.x,MD.p.z-b.z),pan:document.getElementById('md-pan').classList.contains('on'),mode:MD.mode}});
 ok(e1.d<16&&!e1.pan&&e1.mode==='marche','« Y aller » : on arrive à pied devant l’édifice ('+e1.d.toFixed(1)+' m)');
 const e2=await p.evaluate(()=>{const r={};['missions','embellir','defis'].forEach(o=>{mdEmpireOuvrir(o);r[o]=document.querySelectorAll('#md-pan .md-mi,#md-pan .md-dc,#md-pan .md-df').length});r.tabs=[...document.querySelectorAll('#md-pan .md-em-tabs button')].map(b=>b.textContent.trim()).join(', ');return r});
