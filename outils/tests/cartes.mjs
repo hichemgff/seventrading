@@ -28,6 +28,10 @@ await p.waitForTimeout(1600);
 const T=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.name,t:e.offsetWidth+'x'+e.offsetHeight,carnet:!!e.querySelector('.acc-tv')})));
 console.log(JSON.stringify(T));
 ok(T.length===4&&T.every(c=>c.t===(c.carnet?'320x661':'320x599')),'tailles des cartes : 320×599, 320×661 avec le carnet');
+// Les choix de la barre (Grouper, Afficher, Vue) tiennent dans l'écran, ou défilent : aucun bouton coupé hors d'atteinte
+const seg=await p.evaluate(()=>[...document.querySelectorAll('#acc-bar .acc-seg')].filter(s=>s.offsetParent).map(s=>{const r=s.getBoundingClientRect(),o=getComputedStyle(s).overflowX;
+  return {t:(s.querySelector('span')||s).textContent.trim(),dans:r.right<=innerWidth+1&&r.left>=-1,coupe:s.scrollWidth>s.clientWidth+1,defile:/auto|scroll/.test(o)}}));
+ok(seg.length&&seg.every(s=>s.dans&&(!s.coupe||s.defile)),'choix de la barre dans l’écran (ou qui défilent) : '+JSON.stringify(seg));
 // Un P&L négatif s'écrit « -$670 / -1.34% » (le signe devant le dollar), jamais « $-670 ».
 const pl=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="A3"] .acc-pl');return e?e.textContent.trim():''});
 ok(/^-\$670 \/ -1\.34%$/.test(pl),'P&L négatif d’une carte : « '+pl+' »');

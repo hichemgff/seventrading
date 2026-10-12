@@ -44,3 +44,10 @@
    sous lui et laissait la moitié droite du bandeau vide. Il se rétrécit ; le net reste à droite. */
 html.v2 .home-hero>div:has(.home-hello){flex:1 1 360px;min-width:0}
 html.v2 .home-hero>.home-net{flex:0 0 auto}
+/* Tableau de bord, au téléphone : le choix « Afficher » (Tous, En cours, Validés, Cramés, Payout) est plus
+   large que l'écran et le segment coupait ses derniers boutons. Il défile au doigt. */
+@media (max-width:820px){
+  html.v2 #acc-bar .acc-seg{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  html.v2 #acc-bar .acc-seg::-webkit-scrollbar{display:none}
+  html.v2 #acc-bar .acc-seg>*{flex:0 0 auto}
+}
