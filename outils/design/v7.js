@@ -82,7 +82,7 @@
       var k=p.toFixed(1)+etat;
       if(c.dataset.v7r!==k){
         var o=c.querySelector(':scope > .v7-ring-h');if(o)o.remove();
-        c.insertAdjacentHTML('beforeend','<div class="v7-ring-h" title="'+Math.round(p)+' % de l\'objectif">'+anneau(p,etat)+'</div>');
+        c.insertAdjacentHTML('beforeend','<div class="v7-ring-h" data-tip="'+Math.round(p)+' % de l\'objectif">'+anneau(p,etat)+'</div>');
         c.dataset.v7r=k;c.classList.add('v7-a-ring');
       }
     });
