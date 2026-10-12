@@ -21,6 +21,21 @@ var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+/* Le rythme des payouts, en frise (choix de l'utilisateur : la barre grise « faisait tache ») : les derniers payouts
+   (8 au plus) posés à leur date sur une ligne qui va jusqu'à aujourd'hui ; le trait entre deux payouts, le pointillé
+   depuis le dernier. Vert profond pour le dessin (le vert pâle est réservé aux chiffres). */
+function vtRythmeHTML(pays,auj){
+  var L=(pays||[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}/.test(p.date||'')}).slice(-8);
+  if(L.length<2)return '';
+  var j=function(d){return new Date(String(d).slice(0,10)+'T12:00:00').getTime()};
+  var t0=j(L[0].date), t1=Math.max(j(auj||L[L.length-1].date),j(L[L.length-1].date)), sp=Math.max(1,t1-t0);
+  var x=function(d){return 3+(j(d)-t0)/sp*91};
+  var a=x(L[0].date), b=x(L[L.length-1].date);
+  return '<span class="vt-fr" aria-hidden="true"><i class="vt-fr-l" style="left:'+a.toFixed(1)+'%;width:'+(b-a).toFixed(1)+'%"></i>'
+    +(b<93.5?'<i class="vt-fr-d" style="left:'+b.toFixed(1)+'%;width:'+(94-b).toFixed(1)+'%"></i>':'')
+    +L.map(function(p,q){return '<b class="'+(q===L.length-1?'der':'')+'" style="left:'+x(p.date).toFixed(1)+'%;--q:'+q+'"></b>'}).join('')
+    +'<em></em></span>';
+}
 function vtIco(n){
   if(VT_IC2[n])return '<svg viewBox="0 0 24 24" aria-hidden="true">'+VT_IC2[n]+'</svg>';
   var I={
@@ -137,8 +152,7 @@ function vtTresorHTML(D){
     +tuile('','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
     +tuile('rec','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
     +tuile('','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',
-      ecL.length?'<span class="vt-ry" aria-hidden="true">'+ecL.map(function(e,q){return '<i style="--h:'+Math.max(10,e/ecMx*100).toFixed(0)+'%;--q:'+q+'"></i>'}).join('')+'</span>':'')
+    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',vtRythmeHTML(pays,auj))
     +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
       frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',
       roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')

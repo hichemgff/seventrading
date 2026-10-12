@@ -9,11 +9,11 @@
    courbent la lumiere.
    ════════════════════════════════════════════════════════════════════ */
 html.v2{
-  /* Le verre : un voile clair qui s'efface vers le bas, sur une teinte sombre. */
+  /* Le verre:un voile clair qui s'efface vers le bas, sur une teinte sombre. */
   --lg-voile:linear-gradient(180deg,rgba(255,255,255,.072),rgba(255,255,255,.022) 38%,rgba(255,255,255,.028));
   --lg-teinte:rgba(15,15,17,.66);
   --lg-teinte-forte:rgba(14,14,16,.58);
-  /* Les aretes : la lumiere tombe d'en haut a gauche. */
+  /* Les aretes:la lumiere tombe d'en haut a gauche. */
   --lg-arete:inset 0 1px 0 0 rgba(255,255,255,.15),inset 1px 0 0 0 rgba(255,255,255,.045),inset -1px 0 0 0 rgba(255,255,255,.025),inset 0 -1px 0 0 rgba(255,255,255,.035);
   --lg-ombre:0 12px 32px -14px rgba(0,0,0,.8),0 2px 6px -2px rgba(0,0,0,.45);
   --lg-flou:blur(22px) saturate(185%);

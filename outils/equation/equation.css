@@ -15,7 +15,7 @@
    portent !important : la couche v2 les efface toutes sinon (v2.css).
    ══════════════════════════════════════════════════════════════════ */
 html.eq-actif,html.eq-actif body{overflow:hidden!important}
-#eq{--e-or:#D4AF37;--e-or-l:#F1DB94;--e-v:#2FCB6E;--e-v-l:#4BE08A;--e-v-p:#B5F7CF;--e-a:#F5A524;--e-a-l:#F8C46A;--e-a-p:#FFE2A8;--e-r:#F2555A;--e-r-l:#FF8A8E;--e-r-p:#FFC9CB;
+#eq{--e-or:#D4AF37;--e-or-l:#F1DB94;--e-v:rgba(47,203,110,.62);--e-v-l:#4BE08A;--e-v-p:#4BE08A;--e-a:#F5A524;--e-a-l:#F8C46A;--e-a-p:#FFE2A8;--e-r:#F2555A;--e-r-l:#FF8A8E;--e-r-p:#FFC9CB;
   --e-tx:#EDEDED;--e-mu:rgba(237,237,237,.64);--e-mu2:rgba(237,237,237,.45);--e-ln:rgba(255,255,255,.08);--e-ln2:rgba(255,255,255,.13);--e-iv:#E6E1D3;
   --e-verre:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(13,13,16,.82);
   --e-ov:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11)),rgba(24,20,12,.5);
@@ -137,7 +137,10 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-seg{cursor:pointer}
 .eq-seg path{fill:none;stroke:rgba(255,255,255,.075);transition:stroke .35s,opacity .25s,filter .25s}
 .eq-seg.n0 path{stroke:var(--e-r)}.eq-seg.n1 path{stroke:var(--e-a)}.eq-seg.n2 path{stroke:var(--e-v)}
-.eq-seg.lock path{stroke:#E4E7EC}
+.eq-seg.lock path{stroke:rgba(255,255,255,.1)}
+.eq-seg.lock .eq-seg-i{stroke:rgba(237,237,240,.62)}
+.eq-seg.n2 .eq-seg-i{stroke:rgba(237,237,240,.85)}
+.eq-seg.n2 path{filter:drop-shadow(0 0 6px rgba(47,203,110,.35))}
 .eq-seg-i{fill:none;stroke:rgba(10,10,12,.84);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:opacity .25s}
 .eq-seg.vide .eq-seg-i{stroke:rgba(255,255,255,.46)}
 .eq-seg:hover path{filter:brightness(1.18)}

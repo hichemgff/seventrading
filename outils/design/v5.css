@@ -85,7 +85,7 @@ html.v2 .v2-tk:hover{background:radial-gradient(60% 90% at 50% 100%,rgba(212,175
 html.v2 .v2-tk b{font-family:var(--v-sans);font-weight:600;color:var(--v-ink);font-size:12px;letter-spacing:.01em;transition:color .2s}
 html.v2 .v2-tk:hover b{color:#F3DC8A}
 html.v2 .v2-tk{--ph:#D4AF37}
-html.v2 .v2-tk.ph-fi{--ph:#4BE08A}
+html.v2 .v2-tk.ph-fi{--ph:rgba(47,203,110,.9)}
 html.v2 .v2-tk.ph-li{--ph:#A78BFA}
 html.v2 .v2-tk-ph{width:5px;height:5px;border-radius:50%;flex:0 0 5px;background:var(--ph);box-shadow:0 0 6px var(--ph)}
 html.v2 .v2-tk:has(.v7-firme.logo) .v2-tk-ph{display:none}

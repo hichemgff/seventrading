@@ -35,8 +35,8 @@ html.v2 .v2-od-c{display:inline-block;animation:v2-titre .8s var(--ease-out) bot
 html.v2 .account-card.boss{--ab:#2FCB6E;--ab-c:#4BE08A;--ab-p:#B5F7CF;--ab-t:5.5s}
 html.v2 .account-card.boss-2{--ab-t:3.8s}
 html.v2 .account-card.boss-3{--ab-t:2.4s}
-html.v2 .account-card.boss.boss{border:1px solid rgba(75,224,138,.28)!important;animation:ab-halo 3.6s ease-in-out infinite}
-html.v2 .account-card.boss-3.boss-3{border-color:rgba(75,224,138,.42)!important;animation-duration:2s}
+html.v2 .account-card.boss.boss{border:1px solid rgba(47,203,110,.28)!important;animation:ab-halo 3.6s ease-in-out infinite}
+html.v2 .account-card.boss-3.boss-3{border-color:rgba(47,203,110,.42)!important;animation-duration:2s}
 @keyframes ab-halo{0%,100%{box-shadow:var(--lg-arete),var(--lg-ombre),0 0 0 0 transparent}50%{box-shadow:var(--lg-arete),var(--lg-ombre),0 0 28px -8px rgba(47,203,110,.5)}}
 html.v2 .account-card .acc-boss{position:relative;overflow:visible;display:flex!important;align-items:center;gap:8px;height:28px;box-sizing:border-box;
   margin:0 0 8px!important;padding:0 11px 0 2px!important;border-radius:999px!important;

@@ -1471,25 +1471,33 @@ ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduir
 
 ### Le vert du certificat, partout (`outils/couleurs/vert.css`)
 
-Choix de l'utilisateur (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette couleur, le reste
-avec le vert que j'aime ») : **le vert plein ne reste que sur les chiffres et le texte** (`#4BE08A`) ; tout le reste prend la
-matière de la **carte certificat** — fond noir, lueur verte dans le coin, liseré vert net (`--vc-f` / `--vc-b` ; rouge
-`--rc-f` / `--rc-b`) : pastilles, étiquettes, cases (calendrier, Discipline, Objectifs), tuiles d'icône (au ton `--t`) — et
-une barre devient **un trait net autour d'un fond à peine teinté** (`--vb-f` / `--vb-t` ; rouge `--rb-*`), barres SVG
-comprises (`stroke` `#4BE08A`) ; les aires sous les courbes ne sont plus qu'un souffle ; lisérés, points et repères fins en
-`#4BE08A` net, jamais `#2FCB6E` (le liseré du haut des cartes, de la fiche, de la liste, à son opacité d'origine). Lucid,
-Take Profit Trader, la palette des firmes (`v7.js`) et la première formule des guides (`CPX_PC`) prennent ce vert ; les « + »
-de Cycles prennent la matière du certificat à la couleur de leur firme ; la formule choisie d'un guide retrouve son liseré.
-Même règle pour le rouge des pertes. Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après
-`or-rare.css`) ; chaque règle est forcée par `html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe
-devant les règles des modules, même en `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde
-(`#md`), l'écran d'accès, le bilan, Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert
-plein, le reste en certificat ou au trait. **Les anneaux, arcs et crans** (deuxième demande : « le vert, que dans les chiffres,
-pas dans les anneaux ») sont **en argent** (`--an-v` `#DCDDE3`, crans allumés `--an-on`) : cadrans des cartes, de la fiche et de l'accueil,
-prochain payout, jours gagnants, carnet, statistiques, Discipline, Objectifs, quiz, Empire, notes du comparateur et des guides,
-repères de l'accueil ; le chiffre au centre garde (ou prend) la couleur ; le rouge (perte, alerte), l'ambre (moyen) et le violet du live
-restent ; la roue de l'équation garde ses niveaux rouge / ambre / vert (règle de l'équation, à revoir avec l'utilisateur). La première
-formule des guides n'est plus verte. Test : `vert.mjs` (et `rouge`, `traits` pour les anneaux, 390 844).
+Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette
+couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
+« arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
+- **Le vert pâle `#4BE08A` ne sert qu'aux chiffres et au texte** (montants, pourcentages, « Payé », « Validé »).
+- **Tout élément** — anneau, arc, crans, barre, trait, point, liseré, bord, icône, courbe — prend **le vert profond du
+  liseré de la carte certificat** : `#2FCB6E` en transparence (`--ve` .45 liseré et bord, `--ve-t` .62 anneau et trait,
+  `--ve-p` .85 point, icône et courbe, `--ve-l` sa lueur) ; jamais de `#2FCB6E` plein en aplat. Matières : la carte
+  certificat (fond noir, lueur verte dans le coin, liseré `--ve` : `--vc-f` / `--vc-b`) et la barre au trait (un trait net
+  `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#F2555A` sur les éléments, `#FF8A8E` en texte).
+- Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
+  comptes, de la comptabilité et du calendrier (point « en direct », courbe, ses points, son aire).
+- **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
+  profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
+  anneau sombre, pas blanc.
+- **L'équilibre (zéro, breakeven) est orange** `#FF9F43` (texte `#FFB66B`) : case du calendrier à 0 $, barre nulle du
+  code-barres, carte, fiche ou pupitre au P&L nul (`t-nul`, `.nul`), arc « moyen ».
+- Take Profit Trader, Lucid et deux teintes de la palette des firmes (`v7.js`) ont le vert profond `#2FCB6E`, comme la
+  première formule des guides (`CPX_PC`) ; les « + » de Cycles prennent la matière du certificat à la couleur de leur firme.
+- La roue de l'équation : niveaux en vert profond / ambre / rouge, segments verrouillés en gris.
+- La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : la frise des 8 derniers payouts le long du temps (`.vt-fr` : un
+  point par payout, le dernier allumé, pointillé jusqu'à aujourd'hui), plus la barre grise d'autrefois.
+Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après `or-rare.css`) ; chaque règle est forcée par
+`html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe devant les règles des modules, même en
+`!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde (`#md`), l'écran d'accès, le bilan,
+Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert pâle, le reste en vert profond.
+Test : `vert.mjs` — fonds délavés (sans option), `rouge`, `traits` (anneaux et arcs épais en vert pâle ou plein), `pale`
+(le vert pâle sur un élément), `blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
 
 ### L'or rare (`outils/boutons/or-rare.css`)
 

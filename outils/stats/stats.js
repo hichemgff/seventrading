@@ -1425,7 +1425,7 @@ function st2EdgeHTML(D){
   var mode=ST2.edge||(D.T.length?'trade':'journee');if(mode==='trade'&&!D.T.length)mode='journee';
   var tr=mode==='trade', E=tr?D.ET:D.EJ, E0=tr?D.ET0:D.EJ0, B=D.B, u=tr?'trade':'journée';
   if(!E||!E.n)return '';
-  var IN='#2FCB6E', OUT='#E5484D', OR='#D4AF37';
+  var IN='rgba(47,203,110,.68)', OUT='#F2555A', OR='#FF9F43';
   var court=tr?E.n<20:E.n<5;
   var rail=D.T.length?'<div class="a2-rail st2-edm" role="tablist" aria-label="Unité de l’edge" data-carre data-st2-rail>'+[['trade','Par trade'],['journee','Par journée']].map(function(x){
     var on=mode===x[0];return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' onclick="st2EdgeMode(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>':'';

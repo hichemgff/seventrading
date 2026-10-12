@@ -65,8 +65,8 @@
 #st2 h1.st2-t{margin:0;font-size:20px;font-weight:650;letter-spacing:-.015em;color:#fff;white-space:nowrap}
 #st2 .st2-live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;color:var(--a2-mu);
   background:rgba(47,203,110,.07);border:1px solid rgba(47,203,110,.25);white-space:nowrap;cursor:default}
-#st2 .st2-live i{width:7px;height:7px;border-radius:50%;background:var(--a2-in-l);box-shadow:0 0 0 0 rgba(75,224,138,.6);animation:st2-respire 2.4s ease-in-out infinite}
-@keyframes st2-respire{0%,100%{box-shadow:0 0 0 0 rgba(75,224,138,.55);opacity:1}50%{box-shadow:0 0 0 5px rgba(75,224,138,0);opacity:.6}}
+#st2 .st2-live i{width:7px;height:7px;border-radius:50%;background:rgba(47,203,110,.85);box-shadow:0 0 0 0 rgba(47,203,110,.6);animation:st2-respire 2.4s ease-in-out infinite}
+@keyframes st2-respire{0%,100%{box-shadow:0 0 0 0 rgba(47,203,110,.55);opacity:1}50%{box-shadow:0 0 0 5px rgba(47,203,110,0);opacity:.6}}
 #st2 .st2-cov0{margin:3px 0 0;font-size:12px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #st2 .st2-b-r{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
 #st2 .st2-b-r::-webkit-scrollbar{display:none}
@@ -138,7 +138,7 @@
 #st2 .st2-trt .v{stroke-linecap:round;transition:filter .15s,opacity .15s}
 #st2 .st2-trt.g .v{stroke:var(--a2-in)}
 #st2 .st2-trt.p .v{stroke:var(--a2-out)}
-#st2 .st2-trt.z .v{stroke:rgba(255,255,255,.25)}
+#st2 .st2-trt.z .v{stroke:rgba(255,159,67,.7)}
 #st2 .st2-trt.top .v{filter:drop-shadow(0 0 6px rgba(243,220,138,.85))}
 #st2 .zo{stroke:transparent;stroke-width:14;fill:none;cursor:default;outline:none}
 #st2 .st2-trt [role=button]{cursor:pointer}
@@ -333,7 +333,7 @@
 #st2 .st2-dg-c{position:relative;flex:1 1 0;min-width:0;border-radius:6px;cursor:default;outline:none;transition:background .15s}
 #st2 .st2-dg-c:not(.vide):hover,#st2 .st2-dg-c:focus-visible{background:rgba(255,255,255,.035)}
 #st2 .st2-dg-c>i{position:absolute;left:50%;width:min(68%,40px);transform:translateX(-50%);transition:opacity .15s,filter .15s}
-#st2 .st2-dg-c>i.p{border-radius:7px 7px 1px 1px;background:linear-gradient(0deg,rgba(47,203,110,.72),#4BE08A)}
+#st2 .st2-dg-c>i.p{border-radius:7px 7px 1px 1px;background:linear-gradient(0deg,rgba(47,203,110,.72),rgba(47,203,110,.85))}
 #st2 .st2-dg-c>i.n{border-radius:1px 1px 7px 7px;background:linear-gradient(180deg,rgba(229,72,77,.72),#FF7479)}
 #st2 .st2-dg-c>i.zz{top:var(--z);height:3px;margin-top:-1.5px;border-radius:2px;background:rgba(237,237,237,.45)}
 /* Les liserés (box-shadow est neutralisé par la couche v2) : un contour qui suit l'arrondi. */
@@ -442,10 +442,10 @@
 #st2 .st2-hal-l{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #st2 .st2-hal-t{position:relative;height:30px;margin:0 22px}
 #st2 .st2-hal-t::before{content:'';position:absolute;left:-22px;right:-22px;top:9px;height:2px;border-radius:2px;background:rgba(255,255,255,.06)}
-#st2 .st2-hal-t .tr{position:absolute;top:8px;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(75,224,138,.5),rgba(255,138,141,.5))}
-#st2 .st2-hal-t .tr.inv{background:linear-gradient(270deg,rgba(75,224,138,.5),rgba(255,138,141,.5))}
+#st2 .st2-hal-t .tr{position:absolute;top:8px;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(47,203,110,.5),rgba(255,138,141,.5))}
+#st2 .st2-hal-t .tr.inv{background:linear-gradient(270deg,rgba(47,203,110,.5),rgba(255,138,141,.5))}
 #st2 .st2-hal-t .pb,#st2 .st2-hal-t .pw{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
-#st2 .st2-hal-t .pb{background:var(--a2-in-l);box-shadow:0 0 0 3px rgba(75,224,138,.18)}
+#st2 .st2-hal-t .pb{background:var(--a2-in-l);box-shadow:0 0 0 3px rgba(47,203,110,.18)}
 #st2 .st2-hal-t .pw{background:var(--a2-out-l);box-shadow:0 0 0 3px rgba(255,138,141,.18)}
 #st2 .st2-hal-t em{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--a2-mu)}
 #st2 .st2-hal-t .g em{left:auto;right:50%;transform:none}

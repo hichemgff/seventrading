@@ -3,13 +3,15 @@
 // chiffres dans cette couleur, le reste avec le vert que j'aime » — le vert plein ne reste que sur les chiffres (le texte) ;
 // cartes, cases, pastilles, icônes, barres prennent la matière du certificat (fond noir, lueur verte dans le coin, liseré
 // vert net) ou un trait vert net autour d'un fond à peine teinté. Même règle pour le rouge des pertes (« rouge » à part).
-//   node vert.mjs [largeur hauteur] [rouge] [json]
+//   node vert.mjs [largeur hauteur] [rouge|traits|blanc|pale] [seul=vue,vue] [json]
+//   « traits » : anneaux et arcs épais en vert pâle ou plein ; « blanc » : le blanc en accent (« arrête de mettre en accent
+//   le blanc ») ; « pale » : le vert pâle #4BE08A hors des chiffres (« le vert pâle c'est que pour les chiffres »).
 // Sans rien à signaler : « OK   aucun vert délavé ». Les sélecteurs trouvés vont aussi dans shots/vert.json.
 import fs from 'fs';
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
-const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits');
+const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits'), BLANC=A.includes('blanc'), PALE=A.includes('pale');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
@@ -53,7 +55,7 @@ for(const [nom,js] of etats){
   await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));
     document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
   await p.waitForTimeout(250);
-  const r=await p.evaluate(([ROUGE,TRAITS])=>{
+  const r=await p.evaluate(([ROUGE,TRAITS,BLANC,PALE])=>{
     const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
       const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
     const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
@@ -72,6 +74,86 @@ for(const [nom,js] of etats){
       const pa=a?(a.id&&!/^(dc|dc2|cpd|kal|sf|cm|vt|a2)-?\d/.test(a.id)?'#'+a.id:'.'+([...a.classList].filter(x=>!/^jd-/.test(x))[0]||'')):'';
       return (pa?pa+' > ':'')+e.tagName.toLowerCase()+(c?'.'+c:'')};
     const o={};
+    // 0 bis. Le vert pâle hors des chiffres (« le vert pâle c'est que pour les chiffres, pas les autres éléments ») :
+    //    une bordure, un anneau, un fond, un trait, un point en #4BE08A (ou plus pâle) ; le texte n'est pas regardé
+    if(PALE){
+      const pv=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
+        const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
+        const h=hsl(r,g,b);return {p:h.h>=105&&h.h<=165&&h.s>.3&&h.l>=.52&&h.l<=.92,a}});
+      const exP=exclu+',img,.jd-flogo,#view-admin,.cpb-doc,#vc-ov,.vc,input,textarea,select';
+      const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
+      const note=(k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
+      document.querySelectorAll('body *').forEach(e=>{
+        if(e instanceof SVGElement||e.closest(exP))return;
+        const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;
+        const juge=(s,pe)=>{
+          if(s.display==='none'||s.visibility==='hidden')return;
+          const op=opac(e)*(+s.opacity||1);if(op<.25)return;
+          const f=pv(s.backgroundColor)[0], im=pv(s.backgroundImage).filter(z=>z.p);
+          const bd=['Top','Left','Right','Bottom'].some(k=>{const bw=parseFloat(s['border'+k+'Width'])||0;const z=pv(s['border'+k+'Color'])[0];return bw>=.8&&z&&z.p&&z.a*op>=.3});
+          const an=pv(s.boxShadow).some(z=>z.p&&z.a*op>=.3)&&/inset/.test(s.boxShadow);
+          const fd=(f&&f.p&&f.a*op>=.25)||(im.length&&Math.max(...im.map(z=>z.a))*op>=.3);
+          if(fd||bd||an)note(hote(e)+' '+nomDe(e)+(pe||'')+(fd?'  [fond pâle]':bd?'  [bord pâle]':'  [anneau pâle]'),{bg:s.backgroundColor,bi:s.backgroundImage.slice(0,70),bd:s.borderTopColor,bs:s.boxShadow.slice(0,70)});
+        };
+        juge(getComputedStyle(e),'');
+        for(const pe of ['::before','::after']){const t=getComputedStyle(e,pe);if(!t||t.content==='none'||t.content==='normal')continue;if((parseFloat(t.width)||0)>=2&&(parseFloat(t.height)||0)>=2)juge(t,pe)}
+      });
+      document.querySelectorAll('svg circle, svg path, svg line, svg polyline, svg rect, svg ellipse, svg polygon').forEach(e=>{
+        if(e.closest(exP)||e.closest('defs,clipPath,mask,pattern'))return;
+        const q=e.getBoundingClientRect();if(q.width<2&&q.height<2)return;
+        const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;
+        const op=opac(e)*(+s.opacity||1);
+        const st=pv(s.stroke)[0], fi=pv(s.fill)[0], svg=e.ownerSVGElement;
+        const key=hote(e)+' '+nomDe(svg||e)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'');
+        if(st&&st.p&&st.a*(+s.strokeOpacity||1)*op>=.3&&s.stroke!=='none')note(key+'  [trait pâle]',{stroke:s.stroke});
+        else if(fi&&fi.p&&fi.a*(+s.fillOpacity||1)*op>=.3&&s.fill!=='none'&&!/^(line|polyline)$/i.test(e.tagName))note(key+'  [plein pâle]',{fill:s.fill});
+      });
+      return {o,ech};
+    }
+    // 0. Le blanc en accent (« arrête de mettre en accent le blanc ») : un anneau, un trait, un point, un disque, une bordure
+    //    blancs (pas le texte, pas une icône, pas le verre clair d'un onglet choisi)
+    if(BLANC){
+      const bl=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
+        const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
+        return {w:Math.min(r,g,b)>=196&&Math.max(r,g,b)-Math.min(r,g,b)<=34,a}});
+      const exB=exclu+',.jd-flogo,img,.cpt-lg,.a2-lg,.cm-av,.sf-av,.hud-stat,#hud-moi-b,.v2-tk,.jd-cal,#view-admin,.jdk,.v2-aide,.cpb-doc,#vc-ov,.vc,.mt-tv,.tradingview-widget-container,input,textarea,select,.cpd-yt'
+        +',.st2-pr-v svg,.hud-brand,.seal,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
+      const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
+      const note=(e,k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
+      document.querySelectorAll('body *').forEach(e=>{
+        if(e instanceof SVGElement||e.closest(exB))return;
+        const q=e.getBoundingClientRect();if(q.width<3||q.height<3)return;
+        const juge=(s,w,h,pe)=>{
+          if(s.display==='none'||s.visibility==='hidden')return;
+          const op=opac(e)*(+s.opacity||1);if(op<.3)return;
+          const f=bl(s.backgroundColor)[0], im=bl(s.backgroundImage).filter(z=>z.w);
+          const fondB=(f&&f.w&&f.a*op>=.42)||(im.length&&Math.max(...im.map(z=>z.a))*op>=.55&&!/transparent|rgba\(0, 0, 0, 0\)/.test(s.backgroundImage.split(',').slice(0,2).join()));
+          const bords=['Top','Left','Right','Bottom'].filter(k=>{const bw=parseFloat(s['border'+k+'Width'])||0;const z=bl(s['border'+k+'Color'])[0];return bw>=1.4&&z&&z.w&&z.a*op>=.5});
+          const anneau=/inset/.test(s.boxShadow)&&bl(s.boxShadow).some(z=>z.w&&z.a*op>=.5)&&/(\d+(\.\d+)?px)\s*(rgba?\(|color\()/.test(s.boxShadow);
+          const txt=pe?'':(e.innerText||'').trim();
+          if(fondB&&!(txt&&w>40&&h>18)){note(e,hote(e)+' '+nomDe(e)+(pe||'')+'  [fond blanc]',{w:Math.round(w),h:Math.round(h),bg:s.backgroundColor,bi:s.backgroundImage.slice(0,80),txt:txt.slice(0,20)})}
+          else if(bords.length>=2||(bords.length&&Math.min(w,h)<=60)){note(e,hote(e)+' '+nomDe(e)+(pe||'')+'  [bord blanc]',{w:Math.round(w),h:Math.round(h),bd:s.borderTopColor+' '+s.borderTopWidth,txt:txt.slice(0,20)})}
+          else if(anneau&&Math.min(w,h)<=80){note(e,hote(e)+' '+nomDe(e)+(pe||'')+'  [anneau blanc]',{w:Math.round(w),h:Math.round(h),bs:s.boxShadow.slice(0,90)})}
+        };
+        juge(getComputedStyle(e),q.width,q.height,'');
+        for(const pe of ['::before','::after']){const t=getComputedStyle(e,pe);if(!t||t.content==='none'||t.content==='normal')continue;const w=parseFloat(t.width),h=parseFloat(t.height);if(w>=3&&h>=3)juge(t,w,h,pe)}
+      });
+      document.querySelectorAll('svg circle, svg path, svg line, svg polyline, svg rect, svg ellipse, svg polygon').forEach(e=>{
+        if(e.closest(exB)||e.closest('defs,clipPath,mask,pattern'))return;
+        const svg=e.ownerSVGElement;if(!svg)return;const sq=svg.getBoundingClientRect();if(sq.width<=28&&sq.height<=28)return;   // une icône
+        const q=e.getBoundingClientRect();if(q.width<3&&q.height<3)return;
+        const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return;
+        const op=opac(e)*(+s.opacity||1);
+        const st=bl(s.stroke)[0], fi=bl(s.fill)[0];
+        const m=e.getScreenCTM();const k=m?Math.hypot(m.a,m.b):1;
+        const sw=(parseFloat(s.strokeWidth)||1)*(s.vectorEffect==='non-scaling-stroke'?1:k);
+        const so=(+s.strokeOpacity||1)*op, fo=(+s.fillOpacity||1)*op;
+        const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'');
+        if(st&&st.w&&st.a*so>=.45&&sw>=1.5&&Math.max(q.width,q.height)>=12)note(e,key+'  [trait blanc '+Math.round(sw)+' px]',{w:Math.round(q.width),h:Math.round(q.height),stroke:s.stroke,op:+(st.a*so).toFixed(2)});
+        else if(fi&&fi.w&&fi.a*fo>=.45&&q.width*q.height>=30&&s.fill!=='none'&&!/^(line|polyline)$/i.test(e.tagName))note(e,key+'  [plein blanc]',{w:Math.round(q.width),h:Math.round(q.height),fill:s.fill,op:+(fi.a*fo).toFixed(2)});
+      });
+      return {o,ech};
+    }
     // 1. Les fonds HTML, et leurs pseudo-éléments (::before / ::after : barres d'un code-barres, pastilles dessinées en CSS)
     const juge=(e,s,q,op,pe)=>{
       const fond=stops(s.backgroundColor).filter(z=>z.c===VISE&&z.a>=.04);
@@ -85,9 +167,10 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
-      const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.85&&pc.l>=.52&&!grad.length;
-      if(net&&(Math.min(q.width,q.height)<=4||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)
-      if(Math.min(q.width,q.height)<=4&&grad.length&&!fond.length&&grad.every(z=>z.l>=.52))return;   // un liseré net qui s'éteint aux bouts
+      const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.6&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond
+      if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)
+      if(Math.min(q.width,q.height)<=4&&grad.length&&!fond.length&&Math.max(...grad.map(z=>z.a))>=.4)return;   // un liseré net qui s'éteint aux bouts
+      if(/conic-gradient/.test(s.backgroundImage)&&!fond.length&&Math.max(...grad.map(z=>z.a))>=.4&&((s.webkitMaskImage||s.maskImage||'none')!=='none'))return;   // un liseré qui tourne (masqué en anneau)
       const k=hote(e)+' '+nomDe(e)+(pe||'')+(Math.min(q.width,q.height)<12?'  [fin]':'')+(fond.length?'':'  [dégradé]');
       o[k]=(o[k]||0)+1;
       if(!ech[k]){const tx=pe?'':(e.innerText||'').trim();ech[k]={w:Math.round(q.width),h:Math.round(q.height),b:parseFloat(s.borderTopWidth)||0,rad:s.borderTopLeftRadius,
@@ -117,7 +200,7 @@ for(const [nom,js] of etats){
       const aire=q.width*q.height;
       if(trait&&op<=.34)return;
       if(aire<40&&q.width<9&&q.height<9)return;        // un point de tête, un repère
-      if(f.l>=.52&&f.a>=.85&&q.width<=20&&q.height<=20)return;   // un point net
+      if(f.a>=.6&&q.width<=20&&q.height<=20)return;   // un point net (pâle ou profond)
       if(f.lueur&&op<=.2)return;                        // une aire qui s'éteint vers le bas (lueur)
       if(op<(aire>3000?.09:.25))return;
       const svg=e.ownerSVGElement||e.closest('svg');const k=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [svg]';
@@ -133,6 +216,7 @@ for(const [nom,js] of etats){
       if(!st||st.c!==VISE)return;
       let op=(+s.strokeOpacity||1)*(+s.opacity||1)*st.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
       if(op<.35)return;
+      if(!(st.l>=.52||op>.9))return;                    // le vert profond (#2FCB6E à 45–90 %) est celui du certificat
       const m=e.getScreenCTM();const k=m?Math.hypot(m.a,m.b):1;
       const w=(parseFloat(s.strokeWidth)||1)*(s.vectorEffect==='non-scaling-stroke'?1:k);
       if(w<3)return;                                   // un trait fin reste un trait net
@@ -140,12 +224,12 @@ for(const [nom,js] of etats){
       if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
       const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
       o[key]=(o[key]||0)+1;if(!ech[key])ech[key]={w:Math.round(q.width),h:Math.round(q.height),trait:+w.toFixed(1),op:+op.toFixed(2),stroke:s.stroke}});
-    return {o,ech}},[ROUGE,TRAITS]);
+    return {o,ech}},[ROUGE,TRAITS,BLANC,PALE]);
   Object.entries(r.o).forEach(([k,n])=>{tout[k]=tout[k]||{n:0,v:new Set(),e:r.ech[k]};tout[k].n+=n;tout[k].v.add(nom)});
 }
 const L=Object.entries(tout).sort((a,b)=>b[1].n-a[1].n);
 L.forEach(([k,x])=>console.log(String(x.n).padStart(4),' ',k,'  ←',[...x.v].slice(0,6).join(', ')+(x.v.size>6?' …':''),A.includes('detail')&&x.e?'\n        '+JSON.stringify(x.e):''));
-try{fs.mkdirSync(S+'shots',{recursive:true});fs.writeFileSync(S+'shots/vert'+(ROUGE?'-rouge':'')+'.json',JSON.stringify(L.map(([k,x])=>({k,n:x.n,v:[...x.v],e:x.e})),null,1))}catch(e){}
-console.log(L.length?L.length+' sortes de '+(ROUGE?'rouge':'vert')+' délavé':'OK   aucun '+(ROUGE?'rouge':'vert')+' délavé');
+try{fs.mkdirSync(S+'shots',{recursive:true});fs.writeFileSync(S+'shots/vert'+(ROUGE?'-rouge':'')+(BLANC?'-blanc':'')+(PALE?'-pale':'')+'.json',JSON.stringify(L.map(([k,x])=>({k,n:x.n,v:[...x.v],e:x.e})),null,1))}catch(e){}
+console.log(PALE?(L.length?L.length+' sortes de vert pâle hors des chiffres':'OK   vert pâle seulement sur les chiffres'):BLANC?(L.length?L.length+' sortes de blanc en accent':'OK   aucun blanc en accent'):L.length?L.length+' sortes de '+(ROUGE?'rouge':'vert')+' délavé':'OK   aucun '+(ROUGE?'rouge':'vert')+' délavé');
 console.log(errs.length?errs.slice(0,4).join('\n'):'NO ERRORS');
 await fin();

@@ -148,7 +148,7 @@
 .a2-ca-k b.or{color:var(--a2-or-l)}
 .a2-ca-k.alerte b{color:var(--a2-out-l)}
 .a2-ca-dd{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
-.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2FCB6E,#7DEBA8)}
+.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2FCB6E,rgba(47,203,110,.85))}
 .a2-ca-k.alerte .a2-ca-dd i{background:linear-gradient(90deg,#E5484D,#FF8A8D)}
 .a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
 .a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(212,175,55,.45)}
@@ -178,7 +178,7 @@
 .a2-se-ring svg{width:84px;height:84px}
 .a2-se-ring circle{fill:none;stroke-width:7}
 .a2-se-ring .f{stroke:rgba(229,72,77,.32)}
-.a2-se-ring .v{stroke:var(--a2-in);stroke-linecap:round}
+.a2-se-ring .v{stroke:rgba(47,203,110,.62);stroke-linecap:round}
 .a2-se-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .a2-se-ring b{font-size:17px;font-weight:700}
 .a2-se-ring em{font-style:normal;font-size:10px;color:var(--a2-mu)}
@@ -298,7 +298,7 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .hn-eq-c{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 16px 12px}
 .hn-eq-c span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:rgba(237,237,237,.52);white-space:nowrap}
 .hn-eq-c span svg{width:16px;height:16px;padding:3px;box-sizing:border-box;border-radius:50%;flex:0 0 16px}
-.hn-eq-c.in span svg{color:#4BE08A;background:rgba(75,224,138,.14)}
+.hn-eq-c.in span svg{color:rgba(47,203,110,.85);background:rgba(47,203,110,.14)}
 .hn-eq-c.out span svg{color:#FF8A8D;background:rgba(229,72,77,.14)}
 .hn-eq-c b{font-size:16px;font-weight:650;color:#fff;letter-spacing:-.01em;line-height:1.1}
 .hn-eq-c.roi{border-left:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(212,175,55,.1),rgba(212,175,55,.02))}
@@ -308,7 +308,7 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 /* Le fil du bas : la part des payouts (turquoise) et des dépenses (rouge) */
 .hn-eq-fil{position:absolute;left:0;right:0;bottom:0;height:2px;display:flex;gap:2px;opacity:.85}
 .hn-eq-fil em{display:block;height:100%}
-.hn-eq-fil em.in{background:linear-gradient(90deg,rgba(75,224,138,.15),#4BE08A)}
+.hn-eq-fil em.in{background:linear-gradient(90deg,rgba(47,203,110,.15),rgba(47,203,110,.85))}
 .hn-eq-fil em.out{background:linear-gradient(90deg,#FF6B70,rgba(229,72,77,.2))}
 /* « Ton net te paie » : un médaillon par repère (×N ou part payée en %) */
 .ech2{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-top:12px;font-family:var(--v-sans,Geist,sans-serif);font-size:12.5px;color:rgba(237,237,237,.6)}
@@ -328,8 +328,8 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .ech3 em{font-style:normal;font-size:11px;line-height:1.25;text-align:center;color:rgba(237,237,237,.66);max-width:76px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* Plein : il brille, la bague de crans tourne */
 .ech3.plein .ech3-r{background:radial-gradient(circle at 50% 35%,rgba(47,203,110,.26),rgba(47,203,110,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px -6px rgba(47,203,110,.6)}
-.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(75,224,138,.7))}
-.ech3.plein .ech3-r .k{stroke:rgba(75,224,138,.5);animation:ech3Tourne 24s linear infinite}
+.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(47,203,110,.7))}
+.ech3.plein .ech3-r .k{stroke:rgba(47,203,110,.5);animation:ech3Tourne 24s linear infinite}
 .ech3.plein .ech3-r b{color:#FFFFFF;text-shadow:0 0 10px rgba(75,224,138,.5)}
 @keyframes ech3Tourne{to{transform:rotate(360deg)}}
 html.v2-calme .ech3-r .a,html.v2-calme .ech3-r .k{animation:none!important}
@@ -402,7 +402,7 @@ html.v2 .ech2 button:focus-visible{outline:2px solid rgba(243,220,138,.6);outlin
 #acc2 .a2-tk dt{padding-right:34px}
 #acc2 .a2-tk dd{margin:2px 0 0;font-size:19px!important;font-weight:650;letter-spacing:-.015em;color:#fff!important}
 #acc2 .a2-tk dd b{font-weight:inherit;color:inherit}
-#acc2 .a2-tk.vert dd,#acc2 .a2-tk.roi.vert dd{color:#7DEBA8!important}
+#acc2 .a2-tk.vert dd,#acc2 .a2-tk.roi.vert dd{color:#4BE08A!important}
 #acc2 .a2-tk.rouge dd{color:#FF8A8D!important}
 #acc2 .a2-tk>span{margin-top:auto;padding-top:5px}
 /* Les 12 mois en barres */
@@ -461,9 +461,10 @@ html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important
 #acc2 .a2-an .f{stroke:rgba(255,255,255,.06);stroke-width:5}
 #acc2 .a2-an .v{stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
 #acc2 .a2-ca.fait .a2-an .v{stroke:var(--c2)}
-#acc2 .a2-an .pt{fill:#fff;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px var(--c))}
+#acc2 .a2-an .pt{fill:#0E0E10;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 6px var(--c))}
 #acc2 .a2-an .ddf{stroke:rgba(255,255,255,.05);stroke-width:2}
-#acc2 .a2-an .ddv{stroke:rgba(255,255,255,.45);stroke-width:2;stroke-linecap:round}
+#acc2 .a2-an .ddv{stroke:rgba(47,203,110,.7);stroke-width:2;stroke-linecap:round}
+#acc2 .a2-an .ddv.mi{stroke:#FF9F43}
 #acc2 .a2-an .ddv.alerte{stroke:#F2555A}
 #acc2 .a2-ca-c{top:50%;bottom:auto;transform:translateY(-50%);padding:0 30px;gap:3px}
 #acc2 .a2-ca-c b{font-size:23px;font-weight:700;color:#4BE08A;font-variant-numeric:tabular-nums}
@@ -511,7 +512,7 @@ html.v2-calme #acc2 :is(.a2-an .cr line,.a2-an .v,.a2-an .pt,.a2-an .ddv,.a2-ca-
 .a2-st-r svg{width:46px;height:46px;flex:0 0 auto}
 .a2-st-r circle{fill:none;stroke-width:7}
 .a2-st-r .f{stroke:rgba(242,85,90,.3)}
-.a2-st-r .v{stroke:#2FCB6E;stroke-linecap:round}
+.a2-st-r .v{stroke:rgba(47,203,110,.62);stroke-linecap:round}
 .a2-sk{display:block;width:100%;height:28px;margin-top:8px;overflow:visible}
 .a2-sk path{fill:none;stroke:rgb(var(--t));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .a2-se-pips{display:flex;gap:3px;margin-top:10px}

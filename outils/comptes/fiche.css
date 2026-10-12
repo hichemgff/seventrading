@@ -23,13 +23,13 @@ html.v2 #account-page-host .modal-header{display:none!important}
 html.v2 #account-page-host .modal-body{padding:0!important;overflow:visible!important;max-height:none!important}
 
 /* ── le pupitre ── */
-html.v2 #modal-hero.cpt-fh{--c:#2FCB6E;--c2:#7DEBA8;--cf:47,203,110;--t:75,224,138;
+html.v2 #modal-hero.cpt-fh{--c:#2FCB6E;--c2:#2FCB6E;--cf:47,203,110;--t:75,224,138;
   position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:18px;margin:0!important;padding:20px 24px 24px!important;
   border-radius:26px 26px 0 0!important;background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;
   border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;border-bottom:0!important;box-shadow:var(--lg-arete)!important;color:#EDEDF0;font-family:Geist,Inter,system-ui,sans-serif}
 html.v2 #modal-hero.cpt-fh.t-neg{--c:#E5484D;--c2:#FF8A8E;--cf:229,72,77;--t:242,85,90}
 html.v2 #modal-hero.cpt-fh.t-li{--c:#8B5CF6;--c2:#C4B5FD;--cf:139,92,246;--t:196,181,253}
-html.v2 #modal-hero.cpt-fh.t-nul{--c:#C9C9D0;--c2:#EDEDF0;--cf:220,220,228;--t:232,232,236}
+html.v2 #modal-hero.cpt-fh.t-nul{--c:#FF9F43;--c2:#FF9F43;--cf:255,159,67;--t:255,159,67}
 html.v2 #modal-hero.cpt-fh.t-off{--c:#77777F;--c2:#A4A4AC;--cf:150,150,158;--t:242,85,90}
 html.v2 #modal-hero.cpt-fh::before{content:''!important;display:block!important;position:absolute!important;left:28px;right:28px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.9;
   box-shadow:0 0 16px 1px rgba(var(--cf),.5)!important;z-index:2}
@@ -63,9 +63,9 @@ html.v2 #modal-hero.cpt-fh .cpt-act{all:unset;box-sizing:border-box;display:inli
   font-family:Geist,Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;line-height:1!important;color:#EDEDF0!important;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;
   border:1px solid rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;transition:background .2s,border-color .2s,color .2s,transform .15s}
 html.v2 #modal-hero.cpt-fh .cpt-act .cpt-ic{width:15px;height:15px;stroke-width:1.8}
-html.v2 #modal-hero.cpt-fh :is(.pass-btn,.payout-btn).cpt-act .cpt-ic{color:#4BE08A}
+html.v2 #modal-hero.cpt-fh :is(.pass-btn,.payout-btn).cpt-act .cpt-ic{color:rgba(47,203,110,.85)}
 html.v2 #modal-hero.cpt-fh .cpt-act:hover{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.24)!important;color:#fff!important}
-html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(75,224,138,.45)!important}
+html.v2 #modal-hero.cpt-fh .cpt-act.vif{color:#4BE08A!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important}
 html.v2 #modal-hero.cpt-fh .cpt-act:focus-visible{outline:2px solid #fff;outline-offset:2px}
 html.v2 #modal-hero.cpt-fh .cpt-mb{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(237,237,240,.75);
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:background .2s,color .2s}
@@ -116,7 +116,7 @@ html.v2 #modal-hero.cpt-fh .cpt-mb:focus-visible{outline:2px solid #fff;outline-
 .cpt-ff em{font-style:normal;font-size:11px;color:rgba(237,237,240,.48);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpt-ff b{font-size:15px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpt-ff small{font-size:11px;color:rgba(237,237,240,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cpt-ff.v b{color:#7DEBA8}.cpt-ff.r b{color:#FF8A8E}
+.cpt-ff.v b{color:#4BE08A}.cpt-ff.r b{color:#FF8A8E}
 /* la bande des chiffres de séance, sous le pupitre */
 html.v2 #modal-kpi.kpi-grid.fc-kpi.cpt-fk{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;margin:0 0 28px!important;padding:0!important;
   border-radius:0 0 26px 26px!important;overflow:hidden;background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.012),rgba(255,255,255,.03))!important;
@@ -144,8 +144,8 @@ html.v2 #account-page-host .cfg-grid .target-config>div:first-child::before{disp
 html.v2 #account-page-host .target-config{border-radius:20px!important}
 html.v2 #account-page-host .target-config-label{color:#F2F2F4!important;font-size:12.5px!important;font-weight:650!important}
 /* le reste à faire : en vert quand il s'agit de ce qui reste, plus d'or */
-html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:rgba(47,203,110,.07)!important;border-color:rgba(75,224,138,.3)!important;box-shadow:none!important}
-html.v2 #account-page-host #modal-remaining .mr-cell.highlight .mr-val{color:#7DEBA8!important;text-shadow:none!important}
+html.v2 #account-page-host #modal-remaining .mr-cell.highlight{background:rgba(47,203,110,.07)!important;border-color:rgba(47,203,110,.3)!important;box-shadow:none!important}
+html.v2 #account-page-host #modal-remaining .mr-cell.highlight .mr-val{color:#4BE08A!important;text-shadow:none!important}
 html.v2 #account-page-host #modal-remaining .mr-tag{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:14.5px!important;font-weight:650!important;color:#F2F2F4!important;letter-spacing:0!important;text-transform:none!important;background:none!important;border:0!important;padding:0!important}
 /* les règles du compte */
 html.v2 #account-page-host .acc-rules-title{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:15px!important;font-weight:650!important;color:#F2F2F4!important;letter-spacing:0!important;text-transform:none!important}
@@ -157,11 +157,11 @@ html.v2 #account-page-host #modal-buffer-config input{border-color:rgba(255,255,
 html.v2 #account-page-host #acc-jauge>.section-title.cpt-st{display:flex!important;align-items:center;gap:10px;margin:30px 0 14px!important;padding:0!important;border:0!important;
   font-family:Geist,Inter,system-ui,sans-serif!important;font-size:18px!important;font-weight:650!important;color:#F4F4F6!important;letter-spacing:-.01em!important;text-transform:none!important}
 html.v2 #account-page-host #acc-jauge>.section-title.cpt-st::before,html.v2 #account-page-host #acc-jauge>.section-title.cpt-st::after{display:none!important}
-html.v2 #account-page-host .jg .jg-v{stroke:#2FCB6E!important;filter:none!important}
-html.v2 #account-page-host .jg.ok .jg-v{stroke:#4BE08A!important}
+html.v2 #account-page-host .jg .jg-v{stroke:rgba(47,203,110,.62)!important;filter:none!important}
+html.v2 #account-page-host .jg.ok .jg-v{stroke:rgba(47,203,110,.85)!important}
 html.v2 #account-page-host .jg .jg-f{stroke:rgba(255,255,255,.07)!important}
 html.v2 #account-page-host .jg .jg-t1{fill:#F6F6F8!important}
-html.v2 #account-page-host .jg em{color:#7DEBA8!important}
+html.v2 #account-page-host .jg em{color:#4BE08A!important}
 /* le total réalisé : verre neutre */
 html.v2 #account-page-host .modal-summary{background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;border-radius:20px!important;
   box-shadow:var(--lg-arete)!important}
@@ -231,7 +231,7 @@ html.v2 #account-page-host .cpt-rv.deja :is(.target-config,.mr-cell,.cpt-mr-f,.d
 html.v2 #account-page-host .acc-rule{padding-top:46px!important}
 .cpt-rl-i{position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#E8E8EC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .cpt-rl-i .cpt-ic{width:14px;height:14px}
-.acc-rule.clip .cpt-rl-i{color:#B5F7CF;background:rgba(47,203,110,.1);border-color:rgba(75,224,138,.28)}
+.acc-rule.clip .cpt-rl-i{color:rgba(47,203,110,.85);background:rgba(47,203,110,.1);border-color:rgba(47,203,110,.28)}
 .acc-rule.danger .cpt-rl-i{color:#FFB4B6;background:rgba(229,72,77,.1);border-color:rgba(229,72,77,.3)}
 /* les séances : la barre de chaleur de leur P&L, derrière la ligne */
 html.v2 #account-page-host #modal-days .dc-sum{position:relative;isolation:isolate}

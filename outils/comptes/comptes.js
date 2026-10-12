@@ -153,7 +153,7 @@ function cptCadranHTML(E,R){
   if(E.dd){
     var dp=Math.max(0,Math.min(100,E.dd.room/E.dd.base*100)), rd=51*sc;
     s+='<circle cx="'+R+'" cy="'+R+'" r="'+rd+'" class="ddf" pathLength="100"/>'
-      +(dp>0?'<circle cx="'+R+'" cy="'+R+'" r="'+rd+'" class="ddv'+(dp<25?' alerte':'')+'" pathLength="100" stroke-dasharray="'+dp.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>':'');
+      +(dp>0?'<circle cx="'+R+'" cy="'+R+'" r="'+rd+'" class="ddv'+(dp<25?' alerte':dp<50?' mi':'')+'" pathLength="100" stroke-dasharray="'+dp.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>':'');
   }
   return '<svg class="cpt-an" viewBox="0 0 '+(2*R)+' '+(2*R)+'" aria-hidden="true">'+s+'</svg>';
 }

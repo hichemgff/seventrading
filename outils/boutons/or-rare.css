@@ -183,7 +183,7 @@ html.v2 #st2 .st2-tv-i{background:rgba(255,255,255,.06)!important;box-shadow:ins
 /* Discipline : les jours tenus en vert, de plus en plus franc. */
 html.v2 :is(.dsc-leg i.p40,#dsc .dsc-j.p40){background:rgba(47,203,110,.25)!important}
 html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70){background:rgba(47,203,110,.5)!important}
-html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100){background:linear-gradient(135deg,#6EE7A0,#22B35E)!important}
+html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100){background:linear-gradient(135deg,rgba(47,203,110,.85),#22B35E)!important}
 html.v2 #dsc .dsc-j.p100{box-shadow:0 0 14px -4px rgba(47,203,110,.7)!important}
 /* Comparateur : « moyen » en ambre (le blanc n'avait rien à faire là, choix de l'utilisateur), « facile » vert, « dur » rouge. */
 html.v2 .cpf-zone .cpx-lec-j.moyen u{background:#F0B44C!important}
@@ -206,8 +206,8 @@ html.v2 .cpf-zone .cpx-ddt-l .s::before{background:#F2F2F4!important}
 html.v2 .cpf-zone .cpx-ddv stop{stop-color:#FFFFFF!important}
 html.v2 .cpf-zone .cpx-gp .cpf-notes b em{color:#0d0d0f!important;background:#F2F2F4!important}
 /* Le coffre : un payout justifié porte un sceau vert (plus d'or sur chaque certificat). */
-html.v2 .vt-sceau{color:#4BE08A!important;--sc:#4BE08A}
-html.v2 .vt-sceau svg *{stroke:#4BE08A!important}
+html.v2 .vt-sceau{color:#4BE08A!important;--sc:rgba(47,203,110,.85)}
+html.v2 .vt-sceau svg *{stroke:rgba(47,203,110,.85)!important}
 /* Fiche d'un compte, Cycles, Empire : chiffres en blanc. */
 html.v2 :is(.kpi-val,.mr-val,.summary-label,.acc-rule-label,.tv-vide-t):not(.green):not(.red):not(.pos):not(.neg){color:var(--nr-txt)!important;text-shadow:none!important}
 html.v2 .summary-label{color:var(--nr-mu)!important}
@@ -224,7 +224,7 @@ html.v2 .kal-mac em{color:#E4E4E8!important;background:rgba(255,255,255,.07)!imp
 html.v2 .kal-j.auj .kal-j-n{color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important}
 html.v2 .kal-couches button.on{color:var(--nr-txt)!important;background:rgba(255,255,255,.08)!important}
 /* Comptabilité : statut « En cours » blanc, « Payé » vert ; part des firmes en gris ; graphique sans filets dorés. */
-html.v2 .cp-stp.paye{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
+html.v2 .cp-stp.paye{color:#4BE08A!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
 html.v2 .cp-stp.vide:hover{border-color:rgba(255,255,255,.4)!important}
 html.v2 .cp-split{background:rgba(255,255,255,.28)!important}
 html.v2 .cp-avis-i{color:#0d0d0f!important;background:#F2F2F4!important;box-shadow:none!important}
@@ -266,7 +266,7 @@ html.v2 #st2 :is(.st2-dv-p,.st2-cas-b,.st2-pf-bar) i.d,html.v2 #st2 i.d,html.v2 
 html.v2 .st2-pop .st2-an>b{color:var(--nr-mu)!important}
 html.v2 #st2 .st2-s.st2-flash{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 30px 60px -40px rgba(0,0,0,.9)!important}
 /* Priorités : ces deux-là étaient repris par des règles plus fortes. */
-html.v2 body .view .cp-stp.paye{color:#D9FBE7!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
+html.v2 body .view .cp-stp.paye{color:#4BE08A!important;background:rgba(47,203,110,.16)!important;border-color:rgba(47,203,110,.45)!important;box-shadow:none!important}
 html.v2 .spn .cyc-t.on:is(#jd-v12,.cyc-t):is(.on){background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.16)!important}
 html.v2 .spn .cyc-t.on:is(.cyc-t) :is(b,em){color:var(--nr-txt)!important}
 html.v2 .pf2-chips i.c{color:var(--nr-txt)!important;background:rgba(255,255,255,.07)!important}
@@ -282,26 +282,26 @@ html.v2 .pf-av-btn{box-shadow:0 0 0 3px #121214,inset 0 0 0 1px rgba(255,255,255
 html.v2 .a2-ca.ajout{border-color:rgba(255,255,255,.12)!important}
 html.v2 .a2-ca.ajout:hover{border-color:rgba(255,255,255,.25)!important}
 /* Les comptes en cours : en gain le vert du financé, en perte le rouge. */
-html.v2 .a2-ca.a2-ca:not(.li){--c:#2FCB6E;--c2:#7DEBA8;--cf:rgba(47,203,110,.14)}
+html.v2 .a2-ca.a2-ca:not(.li){--c:#2FCB6E;--c2:#2FCB6E;--cf:rgba(47,203,110,.14)}
 html.v2 .a2-ca.a2-ca.neg:not(.li){--c:#E5484D;--c2:#FF8A8D;--cf:rgba(229,72,77,.12)}
 html.v2 .a2-ca:not(.fi):not(.li) .a2-ca-ph{color:#E4E4E8!important}
-html.v2 .a2-ca .a2-ca-k b.or{color:#7DEBA8!important}
+html.v2 .a2-ca .a2-ca-k b.or{color:#4BE08A!important}
 /* Les gains en vert : payout du calendrier, « Payé » de la compta, meilleur mois du coffre. */
-html.v2 .kal-pay{color:#D9FBE7!important;background:rgba(47,203,110,.2)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.45)!important}
-html.v2 .vt-mb.top .vt-mb-g i{background:linear-gradient(180deg,#6EE7A0,#1C9E5A)!important}
-html.v2 .vt-mb.top .vt-mb-v{color:#7DEBA8!important}
+html.v2 .kal-pay{color:#4BE08A!important;background:rgba(47,203,110,.2)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.45)!important}
+html.v2 .vt-mb.top .vt-mb-g i{background:linear-gradient(180deg,rgba(47,203,110,.85),#1C9E5A)!important}
+html.v2 .vt-mb.top .vt-mb-v{color:#4BE08A!important}
 /* Les annonces (CPI, PPI, NFP, FOMC) en rouge : c'est important. */
 html.v2 .kal-mac em{color:#FFD1D3!important;background:rgba(229,72,77,.2)!important;box-shadow:inset 0 0 0 1px rgba(229,72,77,.5)!important}
 /* Les étiquettes et pastilles qui étaient d'or plein : verre clair. */
 html.v2 :is(.a2-ce header i,.cpf-zone .cpx-gp .cpf-notes b em,.cpf-zone .cpx-b>i.n,.cpf-zone .cpx-cmp i,.cpx-cwov .cpx-cw-pin-r>span.premier .cpx-cw-lt,
   .cpf-zone .cpx-fr-n em,.v2-verite-d.mi,.vt-ty.ok){
   color:#0d0d0f!important;background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
-html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#06210f!important;stroke:#06210f!important;background:linear-gradient(180deg,#6EE7A0,#22B35E)!important}
-html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-vt{color:#7DEBA8!important}
-html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-bar u{background:linear-gradient(90deg,#1C9E5A,#4BE08A)!important;box-shadow:none!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-ic{color:#06210f!important;stroke:#06210f!important;background:linear-gradient(180deg,rgba(47,203,110,.85),#22B35E)!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-vt{color:#4BE08A!important}
+html.v2 .cpx-cwov .cpx-cw-v.best .cpx-cw-bar u{background:linear-gradient(90deg,#1C9E5A,rgba(47,203,110,.85))!important;box-shadow:none!important}
 html.v2 .cpf-zone .cpx-gp .cpx-s h3::before{background:rgba(255,255,255,.35)!important}
 /* Ce qui est activé (interrupteurs, cases, coches) : en vert. */
-html.v2 :is(.cpf-zone .cpf-sw.on>i,.cpf-dlg .cpf-sw.on>i,.lk-ed-c.on .lk-ed-box,.mt-it.on .mt-ck){background:linear-gradient(180deg,#4BE08A,#22B35E)!important;border-color:#22B35E!important;box-shadow:none!important}
+html.v2 :is(.cpf-zone .cpf-sw.on>i,.cpf-dlg .cpf-sw.on>i,.lk-ed-c.on .lk-ed-box,.mt-it.on .mt-ck){background:linear-gradient(180deg,rgba(47,203,110,.85),#22B35E)!important;border-color:#22B35E!important;box-shadow:none!important}
 /* La palette (⌘K), l'aide et l'onglet du coffre déposé : verre clair au lieu de l'or plein. */
 html.v2 .jdk .jdk-it.sel .jdk-ic:not(.logo),html.v2 .v2-aide-ic.or,html.v2 .v2-aide-t:hover .v2-aide-ic{
   color:#F4F4F6!important;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
@@ -309,7 +309,7 @@ html.v2 #vt-host.vt-sur::after{color:#F4F4F6!important;background:rgba(20,20,22,
 /* Cases cochées (partout) et coches de la Discipline : en vert. */
 html.v2{--jd-or:radial-gradient(120% 85% at 30% 10%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%),linear-gradient(180deg,#6EE7A0,#2FCB6E 52%,#1C9E5A)}
 html.v2 input[type=checkbox]:is(#jd-ck,[type=checkbox]):checked{border-color:rgba(160,245,195,.75)!important}
-html.v2 #dsc .dsc-it.on .dsc-ck{color:#06210f!important;border-color:rgba(110,231,160,.8)!important;background:radial-gradient(circle at 35% 30%,#B5F7CF,#2FCB6E 55%,#1C9E5A)!important;box-shadow:0 0 12px -3px rgba(47,203,110,.7)!important}
+html.v2 #dsc .dsc-it.on .dsc-ck{color:#06210f!important;border-color:rgba(110,231,160,.8)!important;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.85),#2FCB6E 55%,#1C9E5A)!important;box-shadow:0 0 12px -3px rgba(47,203,110,.7)!important}
 /* Le jour choisi dans le calendrier maison : un disque blanc (choisir n'est pas gagner). */
 html.v2 .jd-cal button.on{background:linear-gradient(180deg,#FFFFFF,#D9D9DE)!important;color:#0d0d0f!important;box-shadow:none!important}
 /* La vitrine (accueil et coffre) : les montants sont des gains, en vert ; le record a un liseré vert. */
@@ -325,7 +325,7 @@ html.v2 :is(#acc2,#vt-host) .a2-ce.rec header i:is(i){color:#F1DB94!important;ba
    le record est une carte d'or brillante (reflet qui passe), étiquette « Record » en or, montant en blanc. */
 html.v2 .a2-ce:not(.rec):not(.plus){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.12),transparent 60%),linear-gradient(160deg,#141a16,#0e0e0f 70%)!important;
   border-color:rgba(47,203,110,.45)!important;box-shadow:inset 0 1px 0 rgba(200,255,220,.1),0 16px 34px -18px rgba(0,0,0,.95)!important}
-html.v2 .a2-ce:not(.rec):not(.plus):hover{border-color:rgba(75,224,138,.7)!important}
+html.v2 .a2-ce:not(.rec):not(.plus):hover{border-color:rgba(47,203,110,.7)!important}
 html.v2 .a2-ce.rec{background:radial-gradient(120% 110% at 0 0,rgba(255,240,190,.38),transparent 55%),linear-gradient(150deg,#6b5418 0%,#3a2d0c 45%,#1a1508 100%)!important;
   border-color:rgba(255,226,140,.85)!important;
   box-shadow:inset 0 1px 0 rgba(255,246,210,.45),inset 0 0 0 1px rgba(255,226,140,.15),0 0 26px -6px rgba(232,192,80,.55),0 16px 34px -18px rgba(0,0,0,.95)!important}
