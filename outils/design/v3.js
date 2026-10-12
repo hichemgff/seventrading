@@ -228,6 +228,8 @@
   }
   enveloppe();
   window.jdV2Enveloppe=enveloppe;
+  // L'écriture elle-même a échoué (Firestore l'a refusée) : la pastille le dit.
+  document.addEventListener('jd-ecriture-echec',function(){etat('err')});
 
   /* ── Raccourcis clavier : G puis une lettre, ? pour l'aide ── */
   var ALLER=[

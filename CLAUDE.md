@@ -52,10 +52,13 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
 - **Rien de natif du navigateur** dans les écrans : pas de `prompt`/`confirm`/`alert`
   (utiliser les fenêtres `modal-overlay` de l'app, cf. `cpfDialogue`), pas de `<select>`
   ni de case à cocher visibles (listes de choix et interrupteurs maison), pas de bulles
-  `title` (bulles `data-tip`). Les écrans d'admin reprennent les composants de « Mon
+  `title` (bulles `data-tip` ; filet de sécurité dans `v11.js` : tout `title`, même posé plus tard,
+  devient un `data-tip`). Les écrans d'admin reprennent les composants de « Mon
   profil » (`settings-section`, `pf-champ`, `settings-btn`).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
-- Heure de référence : **Paris** (`parisNow()`, `todayISO()`).
+- Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
+  quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites
+  (`createdAt`, `passedAt`…) viennent de `todayISO()`, pas de `toISOString()`. Test : `fuseau.mjs`.
 - Admins (les deux créateurs) : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com`
   (`ADMIN_EMAILS`, et `admin()` dans les règles Firestore). Seul le compte de Hichem
   passe tout seul en **profil privé** ; l'import Notion reste à lui seul (l'utilisateur de ces sessions est son associé).
@@ -71,6 +74,11 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   `window.fbAuth`, `window.fbDb`, `window.fbFns`. Auth e-mail/mot de passe.
 - Données d'un utilisateur : `users/{uid}` (un seul document), lu dans
   `userDataCache` via `getUserData()`, écrit par `saveUserData(d)` (anti-rebond).
+  L'écriture part 400 ms après l'appel : si Firestore la refuse, `saveUserData` émet `jd-ecriture-echec`
+  et l'île (`v5.js`) comme la pastille (`v3.js`) disent « Échec de l'enregistrement » (test `barre.mjs`). L'écriture
+  retenue part tout de suite (`saveVider`) quand la page passe en arrière-plan ou se ferme, et avant une déconnexion.
+  Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
+  compte d'un groupe linké) y vivent aussi.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel`, bouton `.phase-rit` à côté de la
@@ -164,7 +172,8 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   « Activation du compte financé » (`validerChallenge`, `o.activation`). Test : `activ.mjs`.
 - **Jamais d'identifiant interne affiché** (ACC-88-F) : `nomCompte(a)` /
   `nomDe(id)` ; chaque compte reçoit un nom lisible s'il n'en a pas
-  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon).
+  (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon ; de même le financé né d'une
+  validation, si un autre financé porte déjà le nom du challenge).
 - **Pas de notion de jour** pour challenges et financés : un compte n'a que les
   séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
   case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
@@ -1418,7 +1427,8 @@ de l'accueil aligné à gauche sous 900 px (et, de 1024 à 1440 px, le bloc « B
 au lieu de passer dessous), barre de sélection du comparateur sans décalage du menu sous 1200 px
 et sur deux lignes en tablette, colonnes de l'admin « Prop firms du comparateur » qui se partagent la place ;
 la photo du compte reste dans la barre jusqu'à 860 px (`barre.css`) ; la **vue liste du comparateur suit la
-largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran.
+largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran ; sous 820 px, les choix
+de la barre du tableau de bord (Grouper, Afficher, Vue) défilent au doigt au lieu d'être coupés (test `cartes.mjs`).
 
 ### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
 
@@ -1427,7 +1437,8 @@ les boutons dorés sont du **verre teinté d'or, discret** : fond translucide (`
 doré fin, texte or pâle `#F1DB94`, reflet en haut, léger halo au survol ; les onglets, jours et pastilles choisis
 prennent la même matière, plus légère. Fichier injecté **en dernier** par `python3 outils/comparateur/injecte.py`
 (après tous les modules) ; chaque sélecteur reprend celui d'origine précédé de `html.v2`. Un nouveau bouton doré :
-l'ajouter à la liste de ce fichier (ou lui donner directement cette matière). Before 30 n'est pas touché (espace de
+l'ajouter à la liste de ce fichier (ou lui donner directement cette matière) — un bouton dessiné par un pseudo-élément
+aussi (le « Ouvrir → » de l'entrée de l'empire est le `::before` de `.m3-entree` ; `orverre.mjs` les regarde). Before 30 n'est pas touché (espace de
 Hichem). Les repères de données (cases du calendrier « parfait », cases cochées, compteurs) restent en or. Test :
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
@@ -1546,6 +1557,8 @@ s'éclairent d'or au survol.
 est transparente, et un message vide (`tbl-empty`, `adm-vide`, `st-vide`) posé
 dans une carte n'a pas son propre cadre. Le filet ne touche pas aux enfants d'un
 parent arrondi qui les découpe (`overflow`). `coins.mjs` vérifie les deux.
+Le contour de focus garde la forme de l'élément : son rayon de 4 px ne vaut que pour l'ancien thème (il faisait
+d'une pilule qui prend le focus un rectangle, que le filet figeait ensuite à 10 px ; test `csvdepot.mjs`).
 
 ### Le carnet de trades et le graphique de la séance (`outils/design/v13.css`)
 
@@ -1620,12 +1633,12 @@ node socprive.mjs        # profil privé : bandeau du classement / Comparer, « 
 node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
-node lien.mjs            # comptes linkés : groupe, CSV commun, notes (et 390 844)
+node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe Live titré « Live » (et 390 844)
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire »
-node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts
+node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
 node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
@@ -1634,18 +1647,18 @@ node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mo
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
-node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; et 390 844)
+node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; mesurés au repos, animations d'entrée finies ; et 390 844)
 node menus.mjs           # aucun menu natif : souris, clavier, doigt, suggestions
 node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre liquide
-node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres ; et 390 844)
+node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres, pseudo-éléments compris ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
-node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661 (et 390 844)
+node cartes.mjs           # cartes : ligne du carnet, petite courbe, tailles 599 / 661, P&L négatif « -$670 » (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars
-node activ.mjs            # frais d'activation du financé à la validation d'un challenge
+node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
@@ -1658,15 +1671,16 @@ node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
-node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance »
+node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance » ; frais corrigés dans l'aperçu → P&L de la séance
+node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
-node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native (et 390 844)
+node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans choix ni niveau, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand, « Tes objectifs » (seulement avec des objectifs ; attente du défilement puis apparition ; une carte par objectif ; états et valeurs du moteur de la page ; couleurs ; pas d'or ; clic → l'objectif allumé dans Objectifs ; plaque → la période ; « Ajouter » jamais seul ; « + N » ; période vide ; objectif d'autrefois ; rien ne déborde, aucun libellé coupé, 40 px au doigt ; mouvement réduit) (et 390 844, 360 740, 768 1024, 1024 768, 1280 800)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
-node barre.mjs           # menu du compte et notifications (et 390 844)
+node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)

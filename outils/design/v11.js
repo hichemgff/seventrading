@@ -168,3 +168,29 @@
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
   window.jdCalendrier=equiper; window.jdCalendrierFermer=fermer;
 })();
+
+/* ═══ AUCUNE BULLE DU NAVIGATEUR ═══
+   Un attribut title fait paraître la bulle native du navigateur ; la maison a les siennes
+   (data-tip). Tout title posé sur un élément de l'app — même plus tard, par un rendu ou un
+   script — devient un data-tip, et un élément sans texte garde son nom (aria-label). Un
+   title changé ensuite (« Masquer le menu » → « Afficher le menu ») met la bulle à jour ;
+   un data-tip écrit par le code n'est jamais remplacé. Un iframe garde le sien ; data-natif
+   exclut un élément. */
+(function(){
+  var deTitre=new WeakSet(), nomDeTitre=new WeakSet();
+  function bulle(e){
+    if(!e||e.nodeType!==1||!e.hasAttribute('title')||e.tagName==='IFRAME'||e.hasAttribute('data-natif'))return;
+    var t=e.getAttribute('title');e.removeAttribute('title');
+    if(!t||!t.trim())return;
+    if(!e.hasAttribute('data-tip')||deTitre.has(e)){e.setAttribute('data-tip',t);deTitre.add(e)}
+    if((!e.hasAttribute('aria-label')||nomDeTitre.has(e))&&!(e.textContent||'').trim()){e.setAttribute('aria-label',t);nomDeTitre.add(e)}
+  }
+  function tout(r){bulle(r);if(r.querySelectorAll)r.querySelectorAll('[title]').forEach(bulle)}
+  function go(){
+    tout(document.body);
+    new MutationObserver(function(M){M.forEach(function(m){
+      if(m.type==='attributes')bulle(m.target);else m.addedNodes.forEach(function(n){if(n.nodeType===1)tout(n)});
+    })}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['title']});
+  }
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();

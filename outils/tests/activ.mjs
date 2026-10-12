@@ -47,5 +47,12 @@ await p.waitForTimeout(700);await p.screenshot({path:S+'shots/activ-essai.png'})
 await p.fill('#val-activ','');await p.click('#val-ok');await p.waitForTimeout(300);
 ok((await dep()).length===2,'champ vidé : aucune dépense');
 ok(await p.evaluate(()=>Object.values(getUserData().accounts).filter(a=>a.phase==='funded').length===4),'4 comptes financés créés');
+// Un financé du même nom existe déjà (ouvert en direct) : le nouveau est numéroté, jamais en double
+const nf=await p.evaluate(()=>{const d=getUserData(),v=()=>({phase:'challenge',state:'active',challenge:{target:3000,days:[]},funded:{target:250,days:[]}});
+  d.accounts['ACC-05-C']=Object.assign(v(),{propFirm:'Topstep',size:100000,displayName:'Topstep 100K'});
+  d.accounts['ACC-06-F']=Object.assign(v(),{propFirm:'Topstep',size:100000,phase:'funded',displayName:'Topstep 100K'});
+  validerChallenge({nom:'ACC-05-C',live:false,buffer:0,activation:0});
+  return Object.values(d.accounts).filter(a=>a.phase==='funded').map(a=>a.displayName)});
+ok(nf.filter(n=>n==='Topstep 100K').length===1&&nf.includes('Topstep 100K #2')&&new Set(nf).size===nf.length,'financé numéroté quand son nom est déjà pris : '+nf.join(', '));
 console.log('fenêtres natives :',natives,'erreurs :',errs.length?errs.slice(0,3):'aucune');
 await fin();

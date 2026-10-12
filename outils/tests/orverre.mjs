@@ -20,10 +20,16 @@ const scan=()=>p.evaluate(()=>{
     if(e.closest('#view-before30,.b30,[id^="b30"]'))return;
     const l=cols(cs.backgroundColor).concat(cols(cs.backgroundImage));
     const dor=l.filter(c=>or(c.r,c.g,c.b,c.a));
+    const cls=(e.className&&e.className.baseVal==null?String(e.className):'').trim().split(/\s+/).slice(0,3).join('.');
     if(dor.length){
-      const cls=(e.className&&e.className.baseVal==null?String(e.className):'').trim().split(/\s+/).slice(0,3).join('.');
       out.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(cls?'.'+cls:'')+' « '+(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,30).replace(/\n/g,' ')+' »');
     }
+    // Un bouton dessiné par un pseudo-élément (le « Ouvrir → » de l'empire est un ::before)
+    ['::before','::after'].forEach(ps=>{
+      const s=getComputedStyle(e,ps); if(!/^["'].+["']$/.test(s.content)||s.display==='none')return;
+      if(cols(s.backgroundColor).concat(cols(s.backgroundImage)).some(c=>or(c.r,c.g,c.b,c.a)))
+        out.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(cls?'.'+cls:'')+ps+' « '+s.content.slice(1,-1).slice(0,30)+' »');
+    });
   });
   return [...new Set(out)];
 });
