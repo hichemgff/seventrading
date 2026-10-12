@@ -16042,6 +16042,13 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vc-cadre img{width:100%;height:100%;display:block;object-fit:contain}
 .vc-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(243,220,138,.7);animation:vcPulse 1.2s ease-in-out infinite}
 @keyframes vcPulse{50%{opacity:.4}}
+/* Le certificat vert (payouts, challenges validés) : la fenêtre suit son ton ; l'or ne reste qu'au record. */
+.vc-ov.vert .vc-img{background:radial-gradient(70% 60% at 50% 40%,rgba(47,203,110,.07),transparent 70%),#0a0a0c}
+.vc-ov.vert .vc-cadre{background:#070908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(47,203,110,.25)}
+.vc-ov.vert .vc-att{color:rgba(237,237,240,.6)}
+.vc-ov.vert .vc-r header em{color:#4BE08A}
+.vc-ov.vert .vc-lum{background:radial-gradient(40% 35% at var(--lx,50%) var(--ly,30%),rgba(240,255,246,.22),transparent 70%)}
+.vc-ov.vert .vc-eclat{background:linear-gradient(90deg,transparent,rgba(240,255,246,.3),transparent)}
 .vc-r{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
 .vc-r header{display:flex;align-items:flex-start;gap:10px}
 .vc-r header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -22830,6 +22837,9 @@ html.v2 #account-page-host .cpd .cpd-dd-ex{display:flex;align-items:flex-start;g
 html.v2 #account-page-host .cpd-rt .po-liste{display:flex;flex-direction:column;gap:8px;margin-top:0!important}
 html.v2 #account-page-host .cpd-rt .po-l{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 34px;align-items:center;gap:14px;padding:10px 12px 10px 10px!important;border-radius:16px;
   background:var(--vc-f,#111)!important;border:1px solid var(--vc-b,rgba(47,203,110,.5))!important}
+/* un achat payé avec le solde : pas un payout — verre neutre, le montant en rouge (ce qui sort) */
+html.v2 #account-page-host .cpd-rt .po-l.so{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.1)!important}
+html.v2 #account-page-host .cpd-rt .po-l.so .cpd-rt-m{color:#FF8A8E}
 .cpd-rt-pg{width:44px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1)}
 .cpd-rt-pg em{font-style:normal;font-size:9.5px;font-weight:700;color:rgba(237,237,240,.55);text-transform:uppercase}
 .cpd-rt-pg b{font-size:17px;font-weight:700;line-height:1;color:#F2F2F4}
@@ -27404,8 +27414,53 @@ function payoutsCompte(pd){return Array.isArray(pd&&pd.retraits)?pd.retraits:[]}
 function payoutsListe(pd){
   const l=[];
   ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i,split:Number(d.payoutSplit)||0,cpta:d.payoutCpta||''})});
-  payoutsCompte(pd).forEach(function(r,i){if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||'',groupe:!!r.groupe})});
+  payoutsCompte(pd).forEach(function(r,i){if(r&&r.achat)return;if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||'',groupe:!!r.groupe})});
   return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+}
+/* Les sorties du solde qui ne sont pas des payouts : un achat réglé avec l'argent d'un financé (un nouveau compte, un
+   reset…, choix de l'utilisateur : « j'ai payé le compte du 09/10 avec l'argent de mon solde »). Elles font baisser le
+   solde (payoutsTotal, le drawdown) sans compter comme un payout : ni n°, ni payout visé, ni comptabilité, ni vitrine. */
+function soldeSorties(pd){
+  const l=[];
+  payoutsCompte(pd).forEach(function(r,i){if(r&&r.achat&&Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),lib:r.lib||'',compte:i,dep:r.dep||''})});
+  return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+}
+function soldeSortiesTotal(pd){return soldeSorties(pd).reduce(function(s,r){return s+r.montant},0)}
+async function payerAvecSolde(nom){
+  const data=getUserData(), a=data.accounts[nom];
+  if(!a)return;
+  const pd=a[a.phase||'funded'];
+  const lire=function(v){return parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))};
+  const r=await cpfDialogue({titre:'Payé avec le solde',sous:nomCompte(a),
+    texte:'Un achat réglé avec l’argent du compte (un nouveau compte, un reset…) : le montant sort du solde, sans compter comme un payout.',
+    champs:[{k:'montant',l:'Montant ($)',ph:'ex. 90'},
+      {k:'lib',l:'Ce que tu as payé',v:'Un compte',ph:'ex. le compte du 09/10'},
+      {k:'date',l:'Date',v:new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR'),ph:'jj/mm/aaaa'}],
+    ok:'Retirer du solde',
+    verifier:function(v){
+      if(!(lire(v.montant)>0))return 'Indique le montant payé avec le solde.';
+      if(!isoSaisie(v.date))return 'Date attendue : jj/mm/aaaa.';
+      return '';
+    }});
+  if(!r)return;
+  const iso=isoSaisie(r.date), n=Math.round(lire(r.montant)*100)/100;
+  const ret={date:iso,montant:n,achat:true,lib:String(r.lib||'').trim().slice(0,80)};
+  // La dépense de cet achat, si elle est dans la comptabilité : l'argent n'est pas sorti de la poche du trader.
+  const ex=(ensureAccountingShape(data).accounting.expenses||[]);
+  const ecart=function(x){const t=Date.parse(String(x||'').slice(0,10)+'T12:00:00');return isNaN(t)?1e9:Math.abs(t-Date.parse(iso+'T12:00:00'))/864e5};
+  const dep=ex.filter(function(e){return e&&!e.payeSolde&&Math.abs((Number(e.price)||0)-n)<.5&&ecart(e.date)<=3})
+    .sort(function(x,y){return ecart(x.date)-ecart(y.date)})[0];
+  if(dep){
+    const ok=await jdConfirmer({titre:'Et dans ta comptabilité ?',
+      texte:'« '+(dep.account||dep.propfirm||'Achat')+' » ('+argentDD(n)+', le '+fmtDay(String(dep.date||iso).slice(0,10))+') a été payé avec le solde : l’argent n’est pas sorti de ta poche. Cette dépense passe à 0 $ (le prix reste noté sur la ligne) — sinon ton net compterait ces '+argentDD(n)+' deux fois.',
+      ok:'Passer à 0 $',annuler:'Laisser la dépense'});
+    if(ok){dep.payeSolde={compte:nomCompte(a),montant:Number(dep.price)||n};dep.price=0;if(!dep.comment)dep.comment='Payé avec le solde de '+nomCompte(a);ret.dep=dep.id}
+  }
+  if(!Array.isArray(pd.retraits))pd.retraits=[];
+  pd.retraits.push(ret);
+  await saveUserData(data);
+  renderAccounts();
+  if(currentAccount===nom){try{updateModalSummary()}catch(_){}}
 }
 /* ── Un payout signalé sur un compte rejoint la comptabilité ──
    Le montant retiré sort du solde du compte ; la part du trader, après le
@@ -27600,7 +27655,7 @@ function cptaLigneVersCompte(data,row,geste){
   const libre=function(id){return !id||!(data.accounting.payouts||[]).some(function(r){return r.id===id})};
   const d=(pd.days||[]).find(function(x){return Number(x.payout)>0&&libre(x.payoutCpta)&&proche(String(x.date||'').slice(0,10))&&pareil(Number(x.payout),Number(x.payoutSplit)||100)});
   if(d){d.payoutCpta=row.id;return true}
-  const r=payoutsCompte(pd).find(function(x){return Number(x.montant)>0&&libre(x.cpta)&&proche(x.date)&&pareil(Number(x.montant),Number(x.split)||100)});
+  const r=payoutsCompte(pd).find(function(x){return !x.achat&&Number(x.montant)>0&&libre(x.cpta)&&proche(x.date)&&pareil(Number(x.montant),Number(x.split)||100)});
   if(r){r.cpta=row.id;return true}
   const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date}).length,sp=splitDefaut(C.a,rang);
   if(!Array.isArray(pd.retraits))pd.retraits=[];
@@ -27668,6 +27723,15 @@ async function retirerPayout(i){
   if(!a)return;
   const pd=a[a.phase||'funded'], l=payoutsCompte(pd);
   if(!l[i])return;
+  if(l[i].achat){
+    const ok=await cpfDialogue({titre:'Annuler cette sortie ?',texte:argentDD(l[i].montant)+' du '+fmtDay(l[i].date)+' reviendront dans le solde du compte'+(l[i].dep?', et la dépense liée retrouvera son prix.':'.'),ok:'Annuler la sortie',danger:true});
+    if(!ok)return;
+    if(l[i].dep){const e=((data.accounting||{}).expenses||[]).find(function(x){return x&&x.id===l[i].dep});if(e&&e.payeSolde){if(!(Number(e.price)>0))e.price=e.payeSolde.montant;delete e.payeSolde}}
+    l.splice(i,1);
+    await saveUserData(data);
+    updateModalSummary();renderAccounts();
+    return;
+  }
   if(l[i].groupe){
     await cpfDialogue({titre:'Payout groupé',texte:'Ce retrait est la part de '+nomCompte(a)+' dans un payout de plusieurs comptes. Modifie-le ou supprime-le dans le registre des payouts de la comptabilité : tous les comptes suivront.',ok:'Compris',seul:true});
     return;
@@ -27769,6 +27833,37 @@ function ddLigneCarte(acc){
    l'utilisateur), sinon pas d'étape buffer ; Apex : son buffer et son palier
    de payout. Payout visé : saisi (acc.payoutVise), sinon le dernier payout
    retiré, sinon le buffer, sinon l'objectif du financé. */
+/* Le buffer d'un financé : celui saisi sur le compte (0 = aucun, choisi par le trader), sinon la règle de la firme
+   lue dans le comparateur (Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K), sinon aucun. Une règle
+   ambiguë — plusieurs formules qui ne disent pas la même chose pour cette taille — ne compte pas ; un « objectif de
+   1er payout » n'est pas un buffer. */
+function bufferFirme(a){
+  let f=null,forms=null;
+  try{
+    if(a.cpf&&a.cpf.f&&typeof cpfFirme==='function'){
+      f=cpfFirme(a.cpf.f);
+      if(f&&a.cpf.type==='fin'){const p=(f.finances||[]).find(function(x){return x.id===a.cpf.p});if(p)forms=[p]}
+      else if(f&&a.cpf.p&&typeof wcfFinPour==='function'){const p=wcfFinPour(f,a.cpf.p);if(p)forms=[p]}
+    }
+    if(!f&&typeof cpfPfTrouver==='function')f=cpfPfTrouver(a.propFirm);
+  }catch(_){f=null}
+  if(!f)return 0;
+  forms=forms||(f.finances||[]);
+  const size=Number(a.size)||0, vus={};
+  forms.forEach(function(fm){(fm.tailles||[]).forEach(function(x){
+    if(!size||Number(x.t)!==size)return;
+    const t=String(x.buffer||'');
+    if(!/buffer|safety net|solde min/i.test(t)||/objectif/i.test(t))return;
+    vus[wcfBuffer(t,size)]=1;
+  })});
+  const k=Object.keys(vus).map(Number);
+  return k.length===1&&k[0]>0?k[0]:0;
+}
+function bufferCompte(a){
+  if(a&&typeof a.buffer==='number'&&a.buffer>=0)return {v:a.buffer,src:'saisi'};
+  const v=a?bufferFirme(a):0;
+  return {v:v,src:v>0?'firme':''};
+}
 function fundedCycle(acc,pd,total){
   pd=pd||{days:[]};
   const size=Number(acc.size)||0;
@@ -27777,13 +27872,13 @@ function fundedCycle(acc,pd,total){
   const l=payoutsListe(pd);
   const APX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
   const apex=/apex/i.test(acc.propFirm||'')&&(APX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
-  var B,P;
+  var B,P,bSrc=apex?'firme':'';
   if(apex){
     const def=APX[size]||{buffer:1100,payout:2100};
     B=(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0)?acc.apexBuffer:def.buffer;
     P=((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:def.payout)-B;
   }else{
-    B=Number(acc.buffer)>0?Number(acc.buffer):0;
+    const BC=bufferCompte(acc);B=BC.v;bSrc=BC.src;
     P=Number(acc.payoutVise)>0?Number(acc.payoutVise):(l.length?l[0].montant:0)||B||objectifGlobal(pd,'funded')||1000;
   }
   if(!(P>0))P=1000;
@@ -27792,7 +27887,7 @@ function fundedCycle(acc,pd,total){
   if(B>0&&gain<B)r={etape:'buffer',cible:size+B,reste:B-gain,pct:Math.max(0,gain)/B*100};
   else if(libre<P)r={etape:'payout',cible:size+B+P,reste:P-libre,pct:Math.max(0,libre)/P*100};
   else r={etape:'dispo',cible:size+B+P,reste:0,pct:100};
-  r.B=B;r.P=P;r.n=n;r.libre=Math.max(0,libre);r.gain=gain;r.solde=solde;r.po=po;r.apex=!!apex;
+  r.B=B;r.P=P;r.n=n;r.libre=Math.max(0,libre);r.gain=gain;r.solde=solde;r.po=po;r.apex=!!apex;r.bSrc=B>0?bSrc:'';
   r.pct=Math.max(0,Math.min(100,r.pct));
   // Sur toute la course buffer + payout (la barre Apex et son repère)
   r.pctTout=B+P>0?Math.max(0,Math.min(100,gain/(B+P)*100)):0;
@@ -27888,21 +27983,21 @@ function retraitsPanneauHTML(nom){
   if(!acc)return '';
   const pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
-  const po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
-  // Le retirable se lit sur le même buffer que le cycle (Apex : son palier, même sans buffer saisi).
-  const C0=fundedCycle(acc,pd,total), bc=C0.B;
+  const po=payoutsTotal(pd), solde=size+total-po;
+  // Le retirable se lit sur le même buffer que le cycle (Apex : son palier ; sinon la règle de la firme, même sans buffer saisi).
+  const C0=fundedCycle(acc,pd,total), bc=C0.B, b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):'');
   const libre=solde-size-bc;
-  const n=payoutsListe(pd).length;
+  const n=payoutsListe(pd).length, deb=soldeSortiesTotal(pd), poP=po-deb;
   const cell=function(lbl,val,cls,sub){return '<div class="dd-c '+(cls||'')+'"><div class="dd-l">'+lbl+'</div><div class="dd-v">'+val+'</div>'+(sub?'<div class="dd-s">'+sub+'</div>':'')+'</div>'};
   return '<div class="dd-pan">'
     +'<div class="dd-h"><b>Retraits</b>'
-      +'<label class="dd-base"><span>Buffer</span><input type="number" min="0" step="50" value="'+(b||(C0.apex?Math.round(bc):''))+'" placeholder="Aucun" onchange="bufferChoisir(this.value)"/></label>'
+      +'<label class="dd-base"><span>Buffer</span><input type="number" min="0" step="50" value="'+b+'" placeholder="Aucun" onchange="bufferChoisir(this.value)"/></label>'
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><input type="number" min="0" step="50" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+(function(){const C=fundedCycle(acc,pd,total);return Math.round(C.P)})()+'" onchange="payoutViseChoisir(this.value)"/></label>'
     +'</div>'
     +'<div class="dd-g">'
-      +cell('Solde',argentDD(solde),'',po?('après '+argentDD(po)+' retirés'):'aucun payout retiré')
-      +cell('Payouts retirés',argentDD(po),'',n?(n+' payout'+(n>1?'s':'')):'Signale-les sur la séance')
-      +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),bc>0?('buffer de '+argentDD(bc)+' à garder'):'pas de buffer')
+      +cell('Solde',argentDD(solde),'',po?('après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':'')):'aucun payout retiré')
+      +cell('Payouts retirés',argentDD(poP),'',n?(n+' payout'+(n>1?'s':'')):'Signale-les sur la séance')
+      +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),bc>0?('buffer de '+argentDD(bc)+' à garder'+(C0.bSrc==='firme'?' · règle de la firme':'')):'pas de buffer')
     +'</div>'
     +(function(){
       const l=payoutsListe(pd);
@@ -27910,9 +28005,13 @@ function retraitsPanneauHTML(nom){
         return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>'+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte')+'</em>'
           +'<b>'+argentDD(r.montant)+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':'')+'</b>'
           +(r.compte!=null?'<button type="button" class="po-x" data-tip="Retirer ce payout" onclick="retirerPayout('+r.compte+')">×</button>':'<i></i>')+'</div>';
-      }).join(''):'')+'</div>';
+      }).join(''):'')+soldeSorties(pd).map(function(r){
+        return '<div class="po-l"><span>'+esc(r.date?fmtDay(r.date):'Sans date')+'</span><em>Payé avec le solde'+(r.lib?' · '+esc(r.lib):'')+'</em>'
+          +'<b>−'+argentDD(r.montant)+'</b><button type="button" class="po-x" data-tip="Annuler cette sortie" onclick="retirerPayout('+r.compte+')">×</button></div>';
+      }).join('')+'</div>';
     })()
     +'<div class="po-act"><button type="button" class="tv-b go" onclick="signalerPayout(currentAccount)">+ Signaler un payout</button>'
+    +'<button type="button" class="tv-b" onclick="payerAvecSolde(currentAccount)">Payé avec le solde</button>'
     +'<span class="dd-hint">Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></div>'
   +'</div>';
 }
@@ -27927,8 +28026,9 @@ async function payoutViseChoisir(v){
 async function bufferChoisir(v){
   const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
   if(!a)return;
-  const n=Math.max(0,parseFloat(String(v).replace(',','.'))||0);
-  if(n>0)a.buffer=n;else delete a.buffer;
+  // Vide : la règle de la firme (comparateur) reprend ; 0 : aucun buffer, choisi.
+  const brut=String(v==null?'':v).trim(), n=Math.max(0,parseFloat(brut.replace(',','.'))||0);
+  if(brut==='')delete a.buffer;else a.buffer=n;
   // Chez Apex, le cycle lit son propre buffer : le même champ le règle.
   if(/apex/i.test(a.propFirm||'')){if(n>0)a.apexBuffer=n;else delete a.apexBuffer}
   await saveUserData(data);
@@ -45612,7 +45712,8 @@ function sgBlocHTML(i,iso,l){
       +'<span><em>Meilleur · pire</em><b><i class="'+cl(best)+'">'+tvSigne(best)+'</i> <i class="'+cl(pire)+'">'+tvSigne(pire)+'</i></b></span>'
     +'</div>';
   }catch(_){}
-  const plage=l.length?l[0].t0.slice(0,5)+' → '+String(l[l.length-1].t1||l[l.length-1].t0).slice(0,5):'';
+  const h0=String((l[0]||{}).t0||''), dl=l[l.length-1]||{}, h1=String(dl.t1||dl.t0||'');
+  const plage=h0?h0.slice(0,5)+(h1?' → '+h1.slice(0,5):''):'';
   return '<div class="sg'+(ton?' t-'+ton:'')+'" data-sg="'+esc(cle)+'" data-i="'+i+'" data-iso="'+esc(iso)+'">'
     +'<div class="sg-h"><span class="sg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v3M6 17v3M18 4v5M18 19v1M12 3v2M12 15v6"/><rect x="4" y="7" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="10" rx="1"/><rect x="16" y="9" width="4" height="10" rx="1"/></svg></span>'
       +'<span class="sg-tt"><b>Graphique de la séance</b><small>'+esc(l.length+' trade'+(l.length>1?'s':'')+(plage?' · '+plage:'')+' · heure de Paris')+'</small></span>'
@@ -56163,7 +56264,7 @@ function a2CarteHTML(c,i){
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.pl)+'">'+a2M(c.pl,true)+'</b><em>'+sous+'</em></span></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.cyc?c.cyc.gain:c.pl)+'">'+a2M(c.cyc?c.cyc.gain:c.pl,true)+'</b><em>'+sous+'</em></span></span>'
     +sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
@@ -58269,13 +58370,15 @@ function vcDonnees(type,id){
     var brut=Number(row.brut)||0;
     var memes=D.pays.filter(function(x){return vcTxt(x.f)===vcTxt(p.f)});
     var rang=memes.indexOf(p)+1, cumul=memes.slice(0,rang).reduce(function(s,x){return s+x.v},0);
-    return {type:'pay',id:id,titre:'PAYOUT',sous:'CERTIFICAT',label:'Montant du payout',montant:p.v,firme:p.f,compte:p.c||'—',date:p.date,
+    // Le record : le plus gros payout, comme dans la vitrine (le seul certificat en or).
+    var gros=D.pays.reduce(function(b,x){return !b||x.v>b.v?x:b},null), rec=p===gros;
+    return {type:'pay',id:id,record:rec,titre:'PAYOUT',sous:'CERTIFICAT',label:rec?'Ton plus gros payout':'Montant du payout',montant:p.v,firme:p.f,compte:p.c||'—',date:p.date,
       lignes:[['Prop firm',vcTxt(p.f)||'—'],['Compte',p.c||'—'],['Date',vcJour(p.date)],
         ['Payout',rang===1?'1ᵉʳ chez '+vcTxt(p.f):rang+'ᵉ chez '+vcTxt(p.f)],
         brut>p.v?['Profit split',Math.round(p.v/brut*100)+' %']:['Au total',(D.pays.indexOf(p)+1)+(D.pays.indexOf(p)?'ᵉ':'ᵉʳ')+' payout'],
         ['Cumul chez elle',vcMontant(cumul)]],
       serie:'MT-'+String(p.date).slice(0,4)+'-P'+vcSerie(id),
-      partage:'Nouveau payout chez '+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
+      partage:(rec?'Record de payout chez ':'Nouveau payout chez ')+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
   }
   var A=data.accounts||{}, a=A[id];
   if(!a)return null;
@@ -58324,65 +58427,105 @@ function vcEspace(x,t,px,y,esp,align){
 }
 function vcAjuste(x,police,taille,texte,max,min){var t=taille;do{x.font=police.replace('§',t);if(x.measureText(texte).width<=max)break;t-=2}while(t>(min||10));return t}
 
+/* Les deux tons du certificat (choix de l'utilisateur) : le vert de la carte certificat pour les payouts et les
+   challenges validés — fond noir, lueur verte dans le coin, liseré vert net, contenu blanc, montant en vert plein,
+   jamais de dégradé sur le vert —, et l'or pour le seul record (le plus gros payout). La marque garde son or. */
+function vcTon(C){
+  if(C.record)return {or:true,fond:'#0a0908',l1:['rgba(231,194,90,.26)','rgba(231,194,90,.07)','rgba(231,194,90,0)'],l2:['rgba(212,175,55,.12)','rgba(212,175,55,0)'],
+    rayon:'#F3DC8A',cadre:function(x){return vcOr(x,0,0,VC_W,VC_H)},filet:'rgba(243,220,138,.28)',equerre:'rgba(243,220,138,.85)',tuile:'rgba(243,220,138,.4)',lettre:'#F3DC8A',
+    sous:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},crochet:'rgba(243,220,138,.9)',ruban:['#C9A23C','#6E5212'],anneau:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},halo:'rgba(231,194,90,.55)',
+    disque:['#2b2414','#14110c','#0b0a08'],cercle:'rgba(243,220,138,.5)',crans:['rgba(243,220,138,.7)','rgba(243,220,138,.3)'],
+    montant:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurM:'rgba(231,194,90,.35)',trait:'rgba(243,220,138,.22)',info0:'#F3DC8A',signe:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
+    story:'rgba(231,194,90,.22)',lien:'rgba(243,220,138,.85)'};
+  return {or:false,fond:'#070908',l1:['rgba(47,203,110,.2)','rgba(47,203,110,.05)','rgba(47,203,110,0)'],l2:['rgba(47,203,110,.07)','rgba(47,203,110,0)'],
+    rayon:'#2FCB6E',cadre:function(){return 'rgba(47,203,110,.55)'},filet:'rgba(47,203,110,.2)',equerre:'rgba(47,203,110,.55)',tuile:'rgba(47,203,110,.45)',lettre:'#F2F2F4',
+    sous:function(){return '#4BE08A'},crochet:'rgba(47,203,110,.55)',ruban:['#1E8E50','#0B2416'],
+    anneau:function(x,a,b,c,d){var g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#1E8E50');g.addColorStop(.55,'#135A33');g.addColorStop(1,'#0B2416');return g},halo:'',
+    disque:['#0f1a13','#0b120d','#080a09'],cercle:'rgba(47,203,110,.45)',crans:['rgba(47,203,110,.55)','rgba(47,203,110,.25)'],
+    montant:function(){return '#4BE08A'},lueurM:'',trait:'rgba(47,203,110,.28)',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
+    story:'rgba(47,203,110,.16)',lien:'rgba(237,237,240,.8)'};
+}
+/* Le taureau en blanc (sur la médaille verte, le contenu est blanc) : ses détails gardés, l'or ramené à l'argent. */
+function vcTaureauBlanc(img,t){
+  var c=document.createElement('canvas');c.width=c.height=t;var x=c.getContext('2d');x.drawImage(img,0,0,t,t);
+  try{var d=x.getImageData(0,0,t,t),p=d.data;
+    for(var i=0;i<p.length;i+=4){var l=.299*p[i]+.587*p[i+1]+.114*p[i+2], v=Math.min(255,60+l*1.05);p[i]=v;p[i+1]=v;p[i+2]=Math.min(255,v+4)}
+    x.putImageData(d,0,0)}catch(e){x.globalCompositeOperation='source-in';x.fillStyle='#F2F2F4';x.fillRect(0,0,t,t)}
+  return c;
+}
 async function vcDessiner(C){
   await vcPolices();
+  var P=vcTon(C);
   var seal=document.querySelector('#jd-seal image');
   var bull=await vcImage(seal?seal.getAttribute('href'):'');
   var logo=await vcImage(typeof jdFirmeLogo==='function'?jdFirmeLogo(C.firme):'');
   var cv=document.createElement('canvas');cv.width=VC_W;cv.height=VC_H;
   var x=cv.getContext('2d'), W=VC_W, H=VC_H, M=92;
   x.textBaseline='alphabetic';
-  // Le fond : noir chaud, lueurs d'or, rayons
-  x.fillStyle='#0a0908';x.fillRect(0,0,W,H);
-  var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,'rgba(231,194,90,.26)');g.addColorStop(.45,'rgba(231,194,90,.07)');g.addColorStop(1,'rgba(231,194,90,0)');
+  // Le fond : noir, la lueur du coin (verte, ou d'or pour le record), des rayons à peine visibles
+  x.fillStyle=P.fond;x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,P.l1[0]);g.addColorStop(.45,P.l1[1]);g.addColorStop(1,P.l1[2]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,'rgba(212,175,55,.12)');g.addColorStop(1,'rgba(212,175,55,0)');
+  g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,P.l2[0]);g.addColorStop(1,P.l2[1]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.save();x.globalAlpha=.05;x.strokeStyle='#F3DC8A';x.lineWidth=2;
+  x.save();x.globalAlpha=.05;x.strokeStyle=P.rayon;x.lineWidth=2;
   for(var r=0;r<9;r++){x.beginPath();x.moveTo(W*.86,H*.14);var a=Math.PI*(.62+r*.07);x.lineTo(W*.86+Math.cos(a)*2200,H*.14+Math.sin(a)*2200);x.stroke()}
   x.restore();
-  // Le cadre : un filet d'or, un filet fin, des équerres aux coins
-  x.lineWidth=2.5;x.strokeStyle=vcOr(x,0,0,W,H);vcRR(x,34,34,W-68,H-68,30);x.stroke();
-  x.lineWidth=1;x.strokeStyle='rgba(243,220,138,.28)';vcRR(x,50,50,W-100,H-100,22);x.stroke();
-  x.strokeStyle='rgba(243,220,138,.85)';x.lineWidth=3;
+  // Le cadre : un liseré net, un filet fin, des équerres aux coins
+  x.lineWidth=2.5;x.strokeStyle=P.cadre(x);vcRR(x,34,34,W-68,H-68,30);x.stroke();
+  x.lineWidth=1;x.strokeStyle=P.filet;vcRR(x,50,50,W-100,H-100,22);x.stroke();
+  x.strokeStyle=P.equerre;x.lineWidth=3;
   [[60,60,1,1],[W-60,60,-1,1],[60,H-60,1,-1],[W-60,H-60,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*26);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*26,c[1]);x.stroke()});
 
-  // L'en-tête : la marque à gauche, la firme à droite
+  // L'en-tête : la marque à gauche (MINOTOR blanc, TRADING or : la marque), la firme à droite
   if(bull)x.drawImage(bull,M,92,78,78);
   x.font='600 33px '+VC_MARQUE;x.fillStyle=vcBlanc(x,M+96,100,M+96,140);vcEspace(x,'MINOTOR',M+98,132,7);
   x.font='600 14px Geist, system-ui, sans-serif';x.fillStyle='rgba(243,220,138,.8)';vcEspace(x,'TRADING',M+100,160,9.5);
   var T=96, lx=W-M-T;
-  x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.4)';x.stroke();x.clip();
+  x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle=P.tuile;x.stroke();x.clip();
   if(logo){var s=T*.68;x.drawImage(logo,lx+(T-s)/2,86+(T-s)/2,s,s)}
-  else{x.font='700 40px Geist, sans-serif';x.fillStyle='#F3DC8A';x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
+  else{x.font='700 40px Geist, sans-serif';x.fillStyle=P.lettre;x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
   x.restore();
   x.font='600 15px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.textAlign='right';vcEspace(x,(vcTxt(C.firme)||'').toUpperCase().slice(0,26),W-M,212,2.5,'right');x.textAlign='left';
 
-  // Le titre : un mot en grand, un mot d'or entre crochets
+  // Le titre : un mot en grand, un mot entre équerres (vert plein, ou or pour le record)
   var t1=vcAjuste(x,'400 §px Michroma, Cinzel, sans-serif',140,C.titre,W-2*M,60);
   x.font='400 '+t1+'px Michroma, Cinzel, sans-serif';x.fillStyle='#FFFFFF';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;x.fillText(C.titre,M-4,410);x.shadowBlur=0;
   x.font='400 62px Michroma, Cinzel, sans-serif';
   var w2=x.measureText(C.sous).width, bx=M, by=440, bw=w2+56, bh=96;
-  x.fillStyle=vcOr(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
-  x.strokeStyle='rgba(243,220,138,.9)';x.lineWidth=3;
+  x.fillStyle=P.sous(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
+  x.strokeStyle=P.crochet;x.lineWidth=3;
   [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*22);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*22,c[1]);x.stroke()});
 
-  // La médaille, à droite : anneau d'or, crans, le taureau au cœur, deux rubans
+  // La médaille, à droite : anneau (le dégradé vert → noir de la carte certificat, ou l'or), crans, le taureau, deux rubans
   var mx=W-M-140, my=752, mr=136;
   x.save();
-  x.fillStyle='rgba(143,106,23,.9)';
   [[-1],[1]].forEach(function(s){s=s[0];x.beginPath();x.moveTo(mx+s*40,my+mr-30);x.lineTo(mx+s*84,my+mr+62);x.lineTo(mx+s*58,my+mr+50);x.lineTo(mx+s*42,my+mr+76);x.lineTo(mx+s*4,my+mr-10);x.closePath();
-    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,'#C9A23C');rg.addColorStop(1,'#6E5212');x.fillStyle=rg;x.fill()});
-  x.shadowColor='rgba(231,194,90,.55)';x.shadowBlur=60;
-  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=vcOr(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
-  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,'#2b2414');ig.addColorStop(.7,'#14110c');ig.addColorStop(1,'#0b0a08');x.fillStyle=ig;x.fill();
-  x.strokeStyle='rgba(243,220,138,.5)';x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
+    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,P.ruban[0]);rg.addColorStop(1,P.ruban[1]);x.fillStyle=rg;x.fill()});
+  if(P.halo){x.shadowColor=P.halo;x.shadowBlur=60}
+  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=P.anneau(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
+  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,P.disque[0]);ig.addColorStop(.7,P.disque[1]);ig.addColorStop(1,P.disque[2]);x.fillStyle=ig;x.fill();
+  x.strokeStyle=P.cercle;x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
   for(var k=0;k<60;k++){var an=k/60*Math.PI*2, l=k%5===0?12:6;x.beginPath();x.moveTo(mx+Math.cos(an)*(mr-30),my+Math.sin(an)*(mr-30));x.lineTo(mx+Math.cos(an)*(mr-30-l),my+Math.sin(an)*(mr-30-l));
-    x.strokeStyle=k%5===0?'rgba(243,220,138,.7)':'rgba(243,220,138,.3)';x.lineWidth=k%5===0?2:1;x.stroke()}
-  if(bull){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
+    x.strokeStyle=k%5===0?P.crans[0]:P.crans[1];x.lineWidth=k%5===0?2:1;x.stroke()}
+  if(bull){
+    if(P.or){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
+    else x.drawImage(vcTaureauBlanc(bull,288),mx-72,my-76,144,144);
+  }
   x.restore();
+  // Le record : une pastille d'or au-dessus de la médaille
+  if(C.record){
+    x.font='700 19px Geist, sans-serif';
+    var rt='RECORD', rw=0;for(var q=0;q<rt.length;q++)rw+=x.measureText(rt[q]).width+(q<rt.length-1?5:0);
+    var pw=rw+74, ph=44, px=mx-pw/2, py=my-mr-ph-30;
+    vcRR(x,px,py,pw,ph,ph/2);x.fillStyle='rgba(231,194,90,.14)';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.7)';x.stroke();
+    var sx=px+28, sy=py+ph/2;x.beginPath();
+    for(var e=0;e<10;e++){var ra=e%2?5.2:12, aa=-Math.PI/2+e*Math.PI/5;x[e?'lineTo':'moveTo'](sx+Math.cos(aa)*ra,sy+Math.sin(aa)*ra)}
+    x.closePath();x.fillStyle=vcOr(x,sx-12,sy-12,sx+12,sy+12);x.fill();
+    x.fillStyle=vcOr(x,px,py,px+pw,py+ph);vcEspace(x,rt,sx+20,py+ph/2+7,5);
+  }
 
-  // Décerné à, puis le montant
+  // Décerné à, puis le montant (vert plein, ou or pour le record)
   var colW=W-2*M-310;
   x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,'DÉCERNÉ À',M,650,4);
   var nom=String(C.nomAffiche||vcNomTrader());
@@ -58391,31 +58534,34 @@ async function vcDessiner(C){
   x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,C.label.toUpperCase(),M,812,4);
   var mt=vcMontant(C.montant);
   var tm=vcAjuste(x,'800 §px Geist, sans-serif',112,mt,colW,48);
-  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=vcOr(x,M,830,M,930);x.shadowColor='rgba(231,194,90,.35)';x.shadowBlur=30;x.fillText(mt,M-4,922);x.shadowBlur=0;
+  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=P.montant(x,M,830,M,930);
+  if(P.lueurM){x.shadowColor=P.lueurM;x.shadowBlur=30}
+  x.fillText(mt,M-4,922);x.shadowBlur=0;
 
   // Les informations, sur deux rangées de trois
-  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,985,W-2*M,1);
+  x.fillStyle=P.trait;x.fillRect(M,985,W-2*M,1);
   var cw=(W-2*M)/3;
   C.lignes.forEach(function(li,i){
     var cx=M+(i%3)*cw, cy=i<3?1030:1122;
     x.font='600 13.5px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,li[0].toUpperCase(),cx,cy,3);
     var tv=vcAjuste(x,'600 §px Geist, sans-serif',29,li[1],cw-24,16);
-    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?'#F3DC8A':'#FFFFFF';x.fillText(li[1],cx,cy+40);
+    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?P.info0:'#FFFFFF';x.fillText(li[1],cx,cy+40);
   });
 
   // La signature et le numéro
-  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,1192,W-2*M,1);
+  x.fillStyle=P.trait;x.fillRect(M,1192,W-2*M,1);
   x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'VÉRIFIÉ PAR',M,1226,3);
-  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=vcOr(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
+  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=P.signe(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
   x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'N° DE CERTIFICAT',W-M,1226,3,'right');
   x.font='500 22px "Geist Mono", Geist, monospace';x.fillStyle='rgba(255,255,255,.88)';x.textAlign='right';x.fillText(C.serie,W-M,1262);x.textAlign='left';
   return cv;
 }
 /* La story : le certificat posé sur un fond, la marque en haut, une invitation en bas. */
-async function vcStory(cert){
+async function vcStory(cert,C){
+  var P=vcTon(C||{});
   var W=1080,H=1920, cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
-  x.fillStyle='#070605';x.fillRect(0,0,W,H);
-  var g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W);g.addColorStop(0,'rgba(231,194,90,.22)');g.addColorStop(1,'rgba(231,194,90,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=P.or?'#070605':'#050706';x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W);g.addColorStop(0,P.story);g.addColorStop(1,P.story.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(0,0,W,H);
   var s=.9, w=VC_W*s, h=VC_H*s, X=(W-w)/2, Y=(H-h)/2+20;
   x.save();x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=80;x.shadowOffsetY=30;vcRR(x,X,Y,w,h,28);x.fillStyle='#000';x.fill();x.restore();
   x.save();vcRR(x,X,Y,w,h,28);x.clip();x.drawImage(cert,X,Y,w,h);x.restore();
@@ -58427,7 +58573,7 @@ async function vcStory(cert){
   x.fillStyle=vcBlanc(x,0,200,0,240);var w1=vcEspace(x,'MINOTOR',d0,232,e1);
   x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'TRADING',d0+w1+gap,232,e1);
   x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
-  x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
+  x.font='600 28px Geist, sans-serif';x.fillStyle=P.lien;x.fillText('minotortrading.com',W/2,H-160);
   return cv;
 }
 /* Un dessin par tour : si un autre est demandé entre-temps (nom, format), le
@@ -58437,7 +58583,7 @@ async function vcRendre(){
   var C=vcDonnees(VC.type,VC.id);if(!C)return null;
   C.nomAffiche=VC.nom;
   var cv=await vcDessiner(C);
-  if(format==='story')cv=await vcStory(cv);
+  if(format==='story')cv=await vcStory(cv,C);
   var blob=await new Promise(function(ok){cv.toBlob(ok,'image/png')});
   if(tour!==VC.tour)return null;
   if(VC.url)URL.revokeObjectURL(VC.url);
@@ -58457,11 +58603,12 @@ async function vcOuvrir(type,id){
     ov.addEventListener('click',function(e){if(e.target===ov)vcFermer()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on')){e.stopPropagation();vcFermer()}},true)}
   var D=vcDonnees(type,id);if(!D)return;
+  ov.classList.toggle('or',!!D.record);ov.classList.toggle('vert',!D.record);
   var peutPartager=!!(navigator.canShare&&navigator.share);
   ov.innerHTML='<div class="vc">'
     +'<div class="vc-img"><div class="vc-cadre'+(VC.format==='story'?' story':'')+'"><span class="vc-att">Le certificat se dessine…</span></div></div>'
     +'<aside class="vc-r">'
-      +'<header><div><em>'+(type==='chal'?'Challenge validé':'Certificat de payout')+'</em><b>'+a2E(vcTxt(D.firme)||'Minotor')+' · '+vcMontant(D.montant)+'</b><span>'+a2E(D.compte)+(D.date?' · '+a2E(vcJour(D.date)):'')+'</span></div>'
+      +'<header><div><em>'+(type==='chal'?'Challenge validé':D.record?'Certificat de payout · record':'Certificat de payout')+'</em><b>'+a2E(vcTxt(D.firme)||'Minotor')+' · '+vcMontant(D.montant)+'</b><span>'+a2E(D.compte)+(D.date?' · '+a2E(vcJour(D.date)):'')+'</span></div>'
         +'<button type="button" class="vc-x" aria-label="Fermer" onclick="vcFermer()">'+vtIco('fermer')+'</button></header>'
       +'<div class="vc-champ"><span>Format</span><div class="vc-seg" role="tablist">'
         +'<button type="button" role="tab" class="'+(VC.format==='post'?'on':'')+'" onclick="vcFormat(\'post\')">Publication 4:5</button>'
@@ -73749,7 +73896,8 @@ function cptEtat(name,data,ph){
   var total=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var po=payoutsTotal(pd), lp=payoutsListe(pd);
   var jours=days.filter(cptFaite);
-  var E={n:name,a:a,ph:ph,pd:pd,days:days,size:size,st:st,live:ph==='funded'&&estLive(a),total:total,po:po,pay:lp,nPay:lp.length,
+  var poP=lp.reduce(function(s,r){return s+(Number(r.montant)||0)},0);
+  var E={n:name,a:a,ph:ph,pd:pd,days:days,size:size,st:st,live:ph==='funded'&&estLive(a),total:total,po:po,poP:poP,deb:Math.max(0,po-poP),pay:lp,nPay:lp.length,
     solde:size+total-po,jours:jours,nSe:jours.length,nG:jours.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,
     nom:nomCompte(a),firme:(a.propFirm&&a.propFirm!=='—')?String(a.propFirm):''};
   var C=null;
@@ -73882,7 +74030,7 @@ function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
     if(E.st!=='active'){
-      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.po)+' retirés':'',E.nPay?'v':''));
+      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':'',E.nPay?'v':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
     }else if(E.apex){
@@ -73958,6 +74106,10 @@ function cptTvHTML(E){
     +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-ls" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
       +'<em><b>'+R.longs+'</b>L</em><em><b>'+R.shorts+'</b>S</em></span></div>';
 }
+// Le chiffre de l'anneau : pour un financé / live, le gain encore dans le compte (solde − départ, payouts retirés
+// déduits) — la base du cycle que l'anneau mesure — ; pour un challenge, son P&L. Le % du solde se lit de même.
+function cptPlCadran(E){return E.cyc?E.cyc.gain:E.total}
+function cptPctSolde(E){return E.size?(E.solde-E.size)/E.size*100:0}
 // La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
 // (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
 function cptCourbeHTML(E,W,H){
@@ -74033,7 +74185,7 @@ function cptCarteHTML(name,data){
     +(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'');
   var grip=!ro&&accGroupe==='aucun'?'<span class="acc-drag-handle cpt-grip" draggable="true" data-tip="Glisser pour ranger" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">'+CPT_GRIP+'</span>':'';
   var menu=ro?'':'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button>';
-  var plS=E.size?(E.total/E.size*100):0;
+  var plS=cptPctSolde(E), pv=cptPlCadran(E);
   // Toute la carte s'ouvre d'un clic ; au clavier, c'est le nom (un vrai bouton) qui ouvre la fiche.
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
       +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
@@ -74043,8 +74195,8 @@ function cptCarteHTML(name,data){
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-g">'+cptCadranHTML(E)
-      +'<span class="cpt-ce"><b class="cpt-pl '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" data-v="'+Math.round(E.total)+'">'+cptS(E.total)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
-    +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(E.total>0?'hausse':E.total<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div>'
+      +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+    +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div>'
     +'<div class="cpt-skw"'+(ro?'':' onclick="event.stopPropagation();openChartModal(\''+n+'\')"')+'>'+cptCourbeHTML(E)+(ro||E.jours.length<2?'':'<span class="cpt-sk-ag">Agrandir ↗</span>')+'</div>'
     +cptKsHTML(E)
     +cptLigneHTML(E)
@@ -74087,7 +74239,7 @@ function cptMenuItems(E,fiche){
   var it=[], a=E.a, mk=function(ic,t,fn,cls){it.push({ic:ic,t:t,fn:fn,cls:cls||''})}, sep=function(){if(it.length&&it[it.length-1]!=='-')it.push('-')};
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
-    if(E.cyc)mk('usd','Payout sorti','signalerPayout');
+    if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
     sep();mk('copie','Dupliquer','dupliquerCompte');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
@@ -74380,7 +74532,7 @@ function cptSalle(data,tous,E,P){
     ks.push(cptInstrHTML('Reste à faire',act.length?cptM(reste):'—',act.length?'pour tout valider':''));
   }else{
     var po=0, nPo=0, payes=0, libre=0, dispo=0;
-    tous.forEach(function(n){po+=E[n].po;nPo+=E[n].nPay;if(E[n].nPay)payes++});
+    tous.forEach(function(n){po+=E[n].poP;nPo+=E[n].nPay;if(E[n].nPay)payes++});   // les payouts seuls (pas les achats payés avec le solde)
     act.forEach(function(n){var C=E[n].cyc;if(C){libre+=C.libre;if(C.etape==='dispo')dispo++}});
     big=po;ton=po>0?'t-pos':'t-vide';   // aucun payout retiré : rien à saluer, ce n'est pas un équilibre
     bigLab=nPo?nPo+' payout'+(nPo>1?'s':'')+' retiré'+(nPo>1?'s':'')+' sur '+tous.length+' '+(tous.length>1?P.des:P.un):'Aucun payout retiré pour l’instant';
@@ -74629,13 +74781,13 @@ function cptFaitHTML(lab,val,sub,cls){
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
   var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
-  var plS=E.size?E.total/E.size*100:0;
+  var plS=cptPctSolde(E), pv=cptPlCadran(E);
   var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
   var f=[];
   f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
   if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore'),sv.cours?'v':''));
   else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max?'séance'+(sv.max>1?'s':'')+' verte'+(sv.max>1?'s':'')+' d’affilée':'aucune'));
-  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.po)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
   else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
@@ -74647,12 +74799,12 @@ function cptFicheHeroHTML(E){
     +'</div>'
     +'<div class="cpt-fh-corps">'
       +'<div class="cpt-fh-g">'+cptCadranHTML(E)
-        +'<span class="cpt-ce"><b class="cpt-pl '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" data-v="'+Math.round(E.total)+'">'+cptS(E.total)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+        +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
       +'<div class="cpt-fh-c">'
         +'<span class="cpt-fh-lab"><i class="cpt-s-live"></i>Solde du compte</span>'
         +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
-        +'<span class="cpt-fh-pl"><b class="'+(E.total>0?'hausse':E.total<0?'baisse':'')+'">'+cptS(E.total)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
-          +'<i>départ '+cptM(E.size)+'</i>'+(E.po>0?'<i>'+cptM(E.po)+' retirés</i>':'')+'</span>'
+        +'<span class="cpt-fh-pl"><b class="'+(pv>0?'hausse':pv<0?'baisse':'')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
+          +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+(E.deb>0?'<i>'+cptM(E.deb)+' payés avec le solde</i>':'')+(E.po>0?'<i>P&amp;L des séances '+cptS(E.total)+'</i>':'')+'</span>'
         +'<div class="cpt-fh-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'
       +'</div>'
       +'<div class="cpt-fh-d">'
@@ -75094,7 +75246,7 @@ function cpdPoints(E){
   E.days.forEach(function(d,i){
     if(!cptFaite(d))return;
     var v=parseFloat(d.pl)||0;cum+=v;
-    P.push({i:i,k:P.length+1,d:d,v:v,cum:cum,date:String(d.date||'').slice(0,10),po:0,tv:tv[String(d.date||'').slice(0,10)]||null});
+    P.push({i:i,k:P.length+1,d:d,v:v,cum:cum,date:String(d.date||'').slice(0,10),po:0,so:0,tv:tv[String(d.date||'').slice(0,10)]||null});
   });
   if(fin)L.forEach(function(p){
     var cible=null;
@@ -75103,7 +75255,14 @@ function cpdPoints(E){
     if(!cible&&P.length)cible=P[0];
     if(cible)cible.po+=p.montant;
   });
-  P.forEach(function(x){x.av=x.cum-poAv;poAv+=x.po;x.y=x.cum-poAv});
+  // Un achat payé avec le solde (pas un payout) : la courbe redescend d'autant, sans losange.
+  if(fin&&typeof soldeSorties==='function')soldeSorties(E.pd).forEach(function(p){
+    var cible=null;
+    if(p.date)P.forEach(function(x){if(x.date&&x.date<=p.date)cible=x});
+    if(!cible&&P.length)cible=P[0];
+    if(cible)cible.so+=p.montant;
+  });
+  P.forEach(function(x){x.av=x.cum-poAv;poAv+=x.po+x.so;x.y=x.cum-poAv});
   return P;
 }
 function cpdLignes(E){
@@ -75144,7 +75303,7 @@ function cpdCourbeRendre(b,E){
   var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Courbe</i><i class="sol"></i><i class="halo"></i></span>'
     +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('courbe')+'</span><span class="cpd-h-t"><b>La courbe du compte</b><em>'+cptE(sous)+'</em></span>'
     +'<span class="cpd-h-d">'+(n?'<span class="cpd-lgs">'+leg+'</span><button type="button" class="cpd-bt'+(CPD.tab?' on':'')+'" aria-pressed="'+(CPD.tab?'true':'false')+'" onclick="cpdTableau()">'+cptIco('tableau')+'<span>Tableau</span></button>':'')+'</span></header>';
-  var sig=JSON.stringify([E.n,E.ph,P.map(function(x){return [x.i,x.v,x.po,x.date,x.d.score||0]}),lig,seuils,CPD.tab]);
+  var sig=JSON.stringify([E.n,E.ph,P.map(function(x){return [x.i,x.v,x.po,x.so,x.date,x.d.score||0]}),lig,seuils,CPD.tab]);
   if(h.dataset.sig===sig&&h.querySelector('.cpd-plot'))return;
   h.dataset.sig=sig;
   if(!n){h.innerHTML=tete+'<div class="cpd-vide">La courbe se dessinera dès la première séance : importe un CSV Tradovate dans le carnet, ou ajoute une séance avec « + Séance ».</div>';return}
@@ -75203,7 +75362,7 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   }
   // la courbe : l'aire et le trait, verts au-dessus de zéro, rouges en dessous
   var d='M'+X(0).toFixed(1)+' '+y0.toFixed(1);
-  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
+  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po||x.so)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
   var aire=d+' L'+X(n).toFixed(1)+' '+y0.toFixed(1)+' Z';
   s+='<g class="cpd-aire"><path class="g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="p" d="'+aire+'" clip-path="url(#'+uid+'b)"/></g>'
     +'<g class="cpd-ln"><path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/></g>';
@@ -75239,7 +75398,8 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   else if(seuilVu)et+='<span class="cpd-et dd fin" style="left:'+(W-gR)+'px;top:'+Y(sNow).toFixed(1)+'px">Seuil de liquidation <b>'+cpdC(sNow)+'</b></span>';
   if(R.hY>0&&R.kH>0&&R.kH!==n)et+='<span class="cpd-et som" style="left:'+X(R.kH).toFixed(1)+'px;top:'+Y(R.hY).toFixed(1)+'px">Sommet <b>'+cpdC(R.hY)+'</b></span>';
   if(bande)et+='<span class="cpd-et rec" style="left:'+((X(kA)+X(kB))/2).toFixed(1)+'px;top:'+Y(pA-rec).toFixed(1)+'px">Recul <b>'+cpdC(-rec)+'</b></span>';
-  P.forEach(function(x){if(x.po)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">Payout <b>'+cptM(x.po)+'</b></span>'});
+  P.forEach(function(x){if(x.po||x.so)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">'
+    +(x.po?'Payout <b>'+cptM(x.po)+'</b>':'')+(x.po&&x.so?' · ':'')+(x.so?'Payé avec le solde <b>'+cptM(x.so)+'</b>':'')+'</span>'});
   var dr=P[n-1];
   et+='<span class="cpd-et der '+cpdTon(dr.y)+'" style="left:'+X(dr.k).toFixed(1)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>';
   plot.style.height=H+'px';
@@ -75255,7 +75415,7 @@ function cpdRecul(P){
     if(y>pic){pic=y;kPic=x.k}
     if(pic-y>rec){rec=pic-y;kA=kPic;kB=x.k;pA=pic}
     if(x.y>hY){hY=x.y;kH=x.k}
-    if(x.po){base+=x.po;pic-=x.po}
+    var dp=(x.po||0)+(x.so||0);if(dp){base+=dp;pic-=dp}
   });
   return {pic:pic,kPic:kPic,rec:rec,kA:kA,kB:kB,pA:pA,hY:hY,kH:kH};
 }
@@ -75264,6 +75424,7 @@ function cpdTipHTML(E,x){
     +'<span><em>P&amp;L de la séance</em><b class="'+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</b></span>'
     +'<span><em>'+(fin?'Gain dans le compte':'Cumul')+'</em><b>'+cptS(x.y)+'</b></span>';
   if(x.po)h+='<span><em>Payout retiré</em><b>'+cptM(x.po)+'</b></span>';
+  if(x.so)h+='<span><em>Payé avec le solde</em><b>'+cptM(x.so)+'</b></span>';
   if(x.tv)h+='<span><em>Carnet</em><b>'+x.tv.n+' trade'+(x.tv.n>1?'s':'')+' · '+Math.round(x.tv.g/x.tv.n*100)+' % gagnés</b></span>';
   if(x.d&&x.d.score)h+='<span><em>Note</em><b>'+x.d.score+'/10</b></span>';
   return h+'<small>Clic : ouvrir la séance</small>';
@@ -75312,7 +75473,7 @@ function cpdTableHTML(E,P){
   return '<div class="cpd-tab"><table><caption>Les séances, une par ligne</caption><thead><tr><th scope="col">Séance</th><th scope="col">Date</th><th scope="col" class="r">P&amp;L</th>'
     +(fin?'<th scope="col" class="r">Payout</th>':'')+'<th scope="col" class="r">'+(fin?'Dans le compte':'Cumul')+'</th></tr></thead><tbody>'
     +P.map(function(x){return '<tr><td>S'+x.k+'</td><td>'+cptE(cpdJour(x.date)||'—')+'</td><td class="r '+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</td>'
-      +(fin?'<td class="r">'+(x.po?cptM(x.po):'')+'</td>':'')+'<td class="r">'+cptS(x.y)+'</td></tr>'}).join('')
+      +(fin?'<td class="r">'+(x.po?cptM(x.po):'')+(x.so?(x.po?' · ':'')+cptM(x.so)+' payés avec le solde':'')+'</td>':'')+'<td class="r">'+cptS(x.y)+'</td></tr>'}).join('')
     +'</tbody></table></div>';
 }
 function cpdTableau(){CPD.tab=!CPD.tab;var h=document.getElementById('cpd-courbe');if(h)h.dataset.sig='';var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E=cptEtat(currentAccount,d,currentPhase);cpdCourbeRendre(cpdCorps(),E)}}
@@ -75920,20 +76081,22 @@ function cpdRetraitsHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
-  var po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
+  var po=payoutsTotal(pd), solde=size+total-po, deb=soldeSortiesTotal(pd), poP=po-deb, so=soldeSorties(pd);
   var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
-  var sous=n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(po)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant';
+  // Le champ Buffer montre celui du cycle : saisi, sinon la règle de la firme (vide la rend, 0 = aucun).
+  var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
+  var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Retraits</i><i class="sol"></i><i class="halo"></i></span>'
     +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('coffre')+'</span><span class="cpd-h-t"><b>Retraits</b><em>'+cptE(sous)+'</em></span>'
-    +'<span class="cpd-h-d"><label class="dd-base"><span>Buffer</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(b||(C0.apex?Math.round(bc):''))+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
+    +'<span class="cpd-h-d"><label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label></span></header>';
   var prochain=C0.etape==='dispo'?'<div class="cpd-k v"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
     :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
     :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
   var ks='<div class="cpd-ks cpd-rt-ks">'
-    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(po)+' retirés':'aucun payout retiré')+'</span></div>'
-    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(po)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
-    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder':'pas de buffer')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
+    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')+'</span></div>'
     +prochain+'</div>';
   var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
       var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
@@ -75945,8 +76108,18 @@ function cpdRetraitsHTML(nom){
         +'</div>';
     }).join('')+'</div>'
     :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
+  // Les achats payés avec le solde : ils sortent du compte sans être des payouts.
+  if(so.length)liste+='<div class="cpd-lab cpd-rt-lab">Payés avec le solde <em>pas des payouts : seul le solde baisse</em></div><div class="po-liste cpd-rt-l">'+so.map(function(r,k){
+      var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
+      var page=ok?'<span class="cpd-rt-pg" aria-hidden="true"><em>'+cptE(d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</em><b>'+d.getDate()+'</b></span>':'<span class="cpd-rt-pg vide" aria-hidden="true"><b>—</b></span>';
+      return '<div class="po-l so" style="--k:'+k+'">'+page
+        +'<span class="cpd-rt-t"><b>'+cptE(r.lib||'Payé avec le solde')+'</b><em>'+cptE((r.date?fmtDay(r.date):'Sans date')+' · payé avec le solde'+(r.dep?' · dépense à 0 $':''))+'</em></span>'
+        +'<b class="cpd-rt-m">−'+argentDD(r.montant)+'</b>'
+        +'<button type="button" class="po-x" data-tip="Annuler cette sortie" aria-label="Annuler cette sortie" onclick="retirerPayout('+r.compte+')">'+cptIco('x')+'</button></div>';
+    }).join('')+'</div>';
   return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cptIco('plus')+'<span>Signaler un payout</span></button>'
+    +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cptIco('usd')+'<span>Payé avec le solde</span></button>'
     +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
 }
 (function(){

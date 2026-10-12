@@ -135,7 +135,7 @@ function cpdPoints(E){
   E.days.forEach(function(d,i){
     if(!cptFaite(d))return;
     var v=parseFloat(d.pl)||0;cum+=v;
-    P.push({i:i,k:P.length+1,d:d,v:v,cum:cum,date:String(d.date||'').slice(0,10),po:0,tv:tv[String(d.date||'').slice(0,10)]||null});
+    P.push({i:i,k:P.length+1,d:d,v:v,cum:cum,date:String(d.date||'').slice(0,10),po:0,so:0,tv:tv[String(d.date||'').slice(0,10)]||null});
   });
   if(fin)L.forEach(function(p){
     var cible=null;
@@ -144,7 +144,14 @@ function cpdPoints(E){
     if(!cible&&P.length)cible=P[0];
     if(cible)cible.po+=p.montant;
   });
-  P.forEach(function(x){x.av=x.cum-poAv;poAv+=x.po;x.y=x.cum-poAv});
+  // Un achat payé avec le solde (pas un payout) : la courbe redescend d'autant, sans losange.
+  if(fin&&typeof soldeSorties==='function')soldeSorties(E.pd).forEach(function(p){
+    var cible=null;
+    if(p.date)P.forEach(function(x){if(x.date&&x.date<=p.date)cible=x});
+    if(!cible&&P.length)cible=P[0];
+    if(cible)cible.so+=p.montant;
+  });
+  P.forEach(function(x){x.av=x.cum-poAv;poAv+=x.po+x.so;x.y=x.cum-poAv});
   return P;
 }
 function cpdLignes(E){
@@ -185,7 +192,7 @@ function cpdCourbeRendre(b,E){
   var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Courbe</i><i class="sol"></i><i class="halo"></i></span>'
     +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('courbe')+'</span><span class="cpd-h-t"><b>La courbe du compte</b><em>'+cptE(sous)+'</em></span>'
     +'<span class="cpd-h-d">'+(n?'<span class="cpd-lgs">'+leg+'</span><button type="button" class="cpd-bt'+(CPD.tab?' on':'')+'" aria-pressed="'+(CPD.tab?'true':'false')+'" onclick="cpdTableau()">'+cptIco('tableau')+'<span>Tableau</span></button>':'')+'</span></header>';
-  var sig=JSON.stringify([E.n,E.ph,P.map(function(x){return [x.i,x.v,x.po,x.date,x.d.score||0]}),lig,seuils,CPD.tab]);
+  var sig=JSON.stringify([E.n,E.ph,P.map(function(x){return [x.i,x.v,x.po,x.so,x.date,x.d.score||0]}),lig,seuils,CPD.tab]);
   if(h.dataset.sig===sig&&h.querySelector('.cpd-plot'))return;
   h.dataset.sig=sig;
   if(!n){h.innerHTML=tete+'<div class="cpd-vide">La courbe se dessinera dès la première séance : importe un CSV Tradovate dans le carnet, ou ajoute une séance avec « + Séance ».</div>';return}
@@ -244,7 +251,7 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   }
   // la courbe : l'aire et le trait, verts au-dessus de zéro, rouges en dessous
   var d='M'+X(0).toFixed(1)+' '+y0.toFixed(1);
-  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
+  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po||x.so)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
   var aire=d+' L'+X(n).toFixed(1)+' '+y0.toFixed(1)+' Z';
   s+='<g class="cpd-aire"><path class="g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="p" d="'+aire+'" clip-path="url(#'+uid+'b)"/></g>'
     +'<g class="cpd-ln"><path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/></g>';
@@ -280,7 +287,8 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   else if(seuilVu)et+='<span class="cpd-et dd fin" style="left:'+(W-gR)+'px;top:'+Y(sNow).toFixed(1)+'px">Seuil de liquidation <b>'+cpdC(sNow)+'</b></span>';
   if(R.hY>0&&R.kH>0&&R.kH!==n)et+='<span class="cpd-et som" style="left:'+X(R.kH).toFixed(1)+'px;top:'+Y(R.hY).toFixed(1)+'px">Sommet <b>'+cpdC(R.hY)+'</b></span>';
   if(bande)et+='<span class="cpd-et rec" style="left:'+((X(kA)+X(kB))/2).toFixed(1)+'px;top:'+Y(pA-rec).toFixed(1)+'px">Recul <b>'+cpdC(-rec)+'</b></span>';
-  P.forEach(function(x){if(x.po)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">Payout <b>'+cptM(x.po)+'</b></span>'});
+  P.forEach(function(x){if(x.po||x.so)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">'
+    +(x.po?'Payout <b>'+cptM(x.po)+'</b>':'')+(x.po&&x.so?' · ':'')+(x.so?'Payé avec le solde <b>'+cptM(x.so)+'</b>':'')+'</span>'});
   var dr=P[n-1];
   et+='<span class="cpd-et der '+cpdTon(dr.y)+'" style="left:'+X(dr.k).toFixed(1)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>';
   plot.style.height=H+'px';
@@ -296,7 +304,7 @@ function cpdRecul(P){
     if(y>pic){pic=y;kPic=x.k}
     if(pic-y>rec){rec=pic-y;kA=kPic;kB=x.k;pA=pic}
     if(x.y>hY){hY=x.y;kH=x.k}
-    if(x.po){base+=x.po;pic-=x.po}
+    var dp=(x.po||0)+(x.so||0);if(dp){base+=dp;pic-=dp}
   });
   return {pic:pic,kPic:kPic,rec:rec,kA:kA,kB:kB,pA:pA,hY:hY,kH:kH};
 }
@@ -305,6 +313,7 @@ function cpdTipHTML(E,x){
     +'<span><em>P&amp;L de la séance</em><b class="'+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</b></span>'
     +'<span><em>'+(fin?'Gain dans le compte':'Cumul')+'</em><b>'+cptS(x.y)+'</b></span>';
   if(x.po)h+='<span><em>Payout retiré</em><b>'+cptM(x.po)+'</b></span>';
+  if(x.so)h+='<span><em>Payé avec le solde</em><b>'+cptM(x.so)+'</b></span>';
   if(x.tv)h+='<span><em>Carnet</em><b>'+x.tv.n+' trade'+(x.tv.n>1?'s':'')+' · '+Math.round(x.tv.g/x.tv.n*100)+' % gagnés</b></span>';
   if(x.d&&x.d.score)h+='<span><em>Note</em><b>'+x.d.score+'/10</b></span>';
   return h+'<small>Clic : ouvrir la séance</small>';
@@ -353,7 +362,7 @@ function cpdTableHTML(E,P){
   return '<div class="cpd-tab"><table><caption>Les séances, une par ligne</caption><thead><tr><th scope="col">Séance</th><th scope="col">Date</th><th scope="col" class="r">P&amp;L</th>'
     +(fin?'<th scope="col" class="r">Payout</th>':'')+'<th scope="col" class="r">'+(fin?'Dans le compte':'Cumul')+'</th></tr></thead><tbody>'
     +P.map(function(x){return '<tr><td>S'+x.k+'</td><td>'+cptE(cpdJour(x.date)||'—')+'</td><td class="r '+(x.v>0?'hausse':x.v<0?'baisse':'')+'">'+cptS(x.v)+'</td>'
-      +(fin?'<td class="r">'+(x.po?cptM(x.po):'')+'</td>':'')+'<td class="r">'+cptS(x.y)+'</td></tr>'}).join('')
+      +(fin?'<td class="r">'+(x.po?cptM(x.po):'')+(x.so?(x.po?' · ':'')+cptM(x.so)+' payés avec le solde':'')+'</td>':'')+'<td class="r">'+cptS(x.y)+'</td></tr>'}).join('')
     +'</tbody></table></div>';
 }
 function cpdTableau(){CPD.tab=!CPD.tab;var h=document.getElementById('cpd-courbe');if(h)h.dataset.sig='';var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E=cptEtat(currentAccount,d,currentPhase);cpdCourbeRendre(cpdCorps(),E)}}
@@ -961,20 +970,22 @@ function cpdRetraitsHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
-  var po=payoutsTotal(pd), solde=size+total-po, b=Number(acc.buffer)||0;
+  var po=payoutsTotal(pd), solde=size+total-po, deb=soldeSortiesTotal(pd), poP=po-deb, so=soldeSorties(pd);
   var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
-  var sous=n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(po)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant';
+  // Le champ Buffer montre celui du cycle : saisi, sinon la règle de la firme (vide la rend, 0 = aucun).
+  var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
+  var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete='<span class="cpd-dec" aria-hidden="true"><i class="mot">Retraits</i><i class="sol"></i><i class="halo"></i></span>'
     +'<header class="cpd-h"><span class="cpd-h-i" aria-hidden="true">'+cptIco('coffre')+'</span><span class="cpd-h-t"><b>Retraits</b><em>'+cptE(sous)+'</em></span>'
-    +'<span class="cpd-h-d"><label class="dd-base"><span>Buffer</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(b||(C0.apex?Math.round(bc):''))+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
+    +'<span class="cpd-h-d"><label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label></span></header>';
   var prochain=C0.etape==='dispo'?'<div class="cpd-k v"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
     :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
     :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
   var ks='<div class="cpd-ks cpd-rt-ks">'
-    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(po)+' retirés':'aucun payout retiré')+'</span></div>'
-    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(po)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
-    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder':'pas de buffer')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
+    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')+'</span></div>'
     +prochain+'</div>';
   var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
       var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
@@ -986,8 +997,18 @@ function cpdRetraitsHTML(nom){
         +'</div>';
     }).join('')+'</div>'
     :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
+  // Les achats payés avec le solde : ils sortent du compte sans être des payouts.
+  if(so.length)liste+='<div class="cpd-lab cpd-rt-lab">Payés avec le solde <em>pas des payouts : seul le solde baisse</em></div><div class="po-liste cpd-rt-l">'+so.map(function(r,k){
+      var d=r.date?new Date(r.date+'T00:00:00'):null, ok=d&&!isNaN(d);
+      var page=ok?'<span class="cpd-rt-pg" aria-hidden="true"><em>'+cptE(d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''))+'</em><b>'+d.getDate()+'</b></span>':'<span class="cpd-rt-pg vide" aria-hidden="true"><b>—</b></span>';
+      return '<div class="po-l so" style="--k:'+k+'">'+page
+        +'<span class="cpd-rt-t"><b>'+cptE(r.lib||'Payé avec le solde')+'</b><em>'+cptE((r.date?fmtDay(r.date):'Sans date')+' · payé avec le solde'+(r.dep?' · dépense à 0 $':''))+'</em></span>'
+        +'<b class="cpd-rt-m">−'+argentDD(r.montant)+'</b>'
+        +'<button type="button" class="po-x" data-tip="Annuler cette sortie" aria-label="Annuler cette sortie" onclick="retirerPayout('+r.compte+')">'+cptIco('x')+'</button></div>';
+    }).join('')+'</div>';
   return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cptIco('plus')+'<span>Signaler un payout</span></button>'
+    +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cptIco('usd')+'<span>Payé avec le solde</span></button>'
     +'<p class="dd-hint cpd-dd-ex">'+cptIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
 }
 (function(){

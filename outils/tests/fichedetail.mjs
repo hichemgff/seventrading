@@ -55,9 +55,11 @@ await tous();await p.waitForTimeout(500);
 // 2. La courbe du compte
 const crb=await p.evaluate(()=>({pts:document.querySelectorAll('#cpd-courbe .cpd-pt').length,bars:document.querySelectorAll('#cpd-courbe .cpd-bar').length,
   n:getUserData().accounts['APX-01-C'].challenge.days.length,obj:!!document.querySelector('#cpd-courbe .cpd-rp.obj'),boss:!!document.querySelector('#cpd-courbe .cpd-rp.boss'),
-  der:(document.querySelector('#cpd-courbe .cpd-et.der')||{}).textContent,ks:[...document.querySelectorAll('#cpd-courbe .cpd-k em')].map(e=>e.textContent)}));
+  der:(document.querySelector('#cpd-courbe .cpd-et.der')||{}).textContent,ks:[...document.querySelectorAll('#cpd-courbe .cpd-k em')].map(e=>e.textContent),
+  // le cumul attendu, lu dans les données (les séances fictives suivent la date du jour : jamais un montant écrit en dur)
+  att:cptS(getUserData().accounts['APX-01-C'].challenge.days.filter(cptFaite).reduce((s,d)=>s+(parseFloat(d.pl)||0),0))}));
 ok(crb.pts===crb.n&&crb.bars===crb.n&&crb.obj&&crb.boss,'courbe : un point et une barre par séance, objectif et mode boss ('+crb.pts+'/'+crb.n+')');
-ok(/\$1,313/.test(crb.der||'')&&crb.ks.join('|')==='Sommet|Plus gros recul|Séances vertes|Gain / perte moyens|Par séance','dernière valeur '+crb.der+' · '+crb.ks.join(', '));
+ok((crb.der||'').trim()===crb.att&&crb.ks.join('|')==='Sommet|Plus gros recul|Séances vertes|Gain / perte moyens|Par séance','dernière valeur '+crb.der+' (attendu '+crb.att+') · '+crb.ks.join(', '));
 await p.evaluate(()=>document.getElementById('cpd-courbe').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
 const pt=await p.evaluate(()=>{const c=document.querySelectorAll('#cpd-courbe .cpd-pt')[4].getBoundingClientRect();return {x:c.x+c.width/2,y:c.y+c.height/2}});
 await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(250);
@@ -113,9 +115,10 @@ ok(await p.evaluate(()=>!document.querySelector('#tv-sec .tv-seance').classList.
 // 5. Le journal des séances
 const js=await p.evaluate(()=>({n:[...document.querySelectorAll('#modal-days .dc-n')].map(e=>e.textContent),mc:document.querySelectorAll('#modal-days .cpd-ds .cpd-sp').length,
   sc:document.querySelectorAll('#modal-days .cpd-sc .cpd-sc-c').length,cum:(document.querySelector('#modal-days .day-card:last-child .cpd-ds-r small')||{}).textContent,
-  titres:document.querySelectorAll('#account-page-host [title]').length}));
+  titres:document.querySelectorAll('#account-page-host [title]').length,
+  att:cptS(getUserData().accounts['APX-01-C'].challenge.days.filter(cptFaite).reduce((s,d)=>s+(parseFloat(d.pl)||0),0))}));
 ok(js.n[0]==='S1'&&js.n.length>10&&js.mc===js.n.length&&js.sc>0,'journal : '+js.n.length+' séances, code-barres des trades sur chacune, notes en crans');
-ok(/cumul \+\$1,313/.test(js.cum||''),'la dernière séance porte le cumul : '+js.cum);
+ok((js.cum||'').indexOf('cumul '+js.att)>=0,'la dernière séance porte le cumul : '+js.cum+' (attendu '+js.att+')');
 ok(js.titres===0,'aucune bulle title dans la fiche ('+js.titres+')');
 await p.evaluate(()=>jourBascule(2));await p.waitForTimeout(500);
 ok(await p.evaluate(()=>document.querySelectorAll('#dc-2 .cpd-fi').length>=4),'une séance dépliée : ses champs à icône');

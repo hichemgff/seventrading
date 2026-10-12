@@ -100,9 +100,14 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
   **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil) : sur
-  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** **seulement si
-  un buffer est saisi** sur le compte (`acc.buffer` ; sinon aucune étape ni mention « Buffer », choix de
-  l'utilisateur ; Apex : son palier) → **payout n°N** (buffer + payout visé : `acc.payoutVise`
+  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** : celui **saisi** sur le
+  compte (`acc.buffer`, 0 = aucun, choisi), **sinon la règle de la firme** lue dans le comparateur (`bufferCompte` /
+  `bufferFirme`, choix de l'utilisateur après « je peux retirer ce qui est au-dessus de 1 500 » sur un TPT PRO 25K :
+  TPT buffer = drawdown, FFN, Funded Next, MFF, Lucid, Phidias, Bulenox… ; une règle ambiguë — deux formules qui ne
+  disent pas la même chose pour la taille — ou un « objectif de 1er payout » ne compte pas), sinon aucun (aucune étape
+  ni mention « Buffer ») ; Apex : son palier. Le champ Buffer des retraits montre ce buffer (« Buffer · règle », bulle ;
+  vide = la règle de la firme revient, 0 = aucun) et le retirable le dit (« buffer de $1,500 à garder · règle de la
+  firme ») → **payout n°N** (buffer + payout visé : `acc.payoutVise`
   saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé) → **payout disponible**
   (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
@@ -114,7 +119,16 @@ des cicatrices (et l'autopsie) de Statistiques, le bandeau arc-en-ciel « Équat
   la **barre de la dernière ligne droite** (`.ab-hp`, `--pr` = avancement, vert plein, crans de 10 %, point de tête qui
   pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; carte au liseré
   vert et au halo qui respire, anneau de la carte en vert ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
-  bulle) accélère tout (`--ab-t`). Test : `cycle.mjs`. Chaque payout
+  bulle) accélère tout (`--ab-t`). Test : `cycle.mjs`.
+  **Payé avec le solde** (`payerAvecSolde`, choix de l'utilisateur : « j'ai payé le compte du 09/10 avec l'argent de mon
+  solde ») : un achat réglé avec l'argent d'un financé (un compte, un reset…) — bouton de la plaque Retraits et menu ⋯ —
+  est un retrait `achat:true` (montant, date, `lib`) : il fait baisser le solde (`payoutsTotal`, drawdown, courbe de la
+  fiche qui redescend, sans losange) **sans être un payout** (`payoutsListe` l'ignore : ni n°, ni payout visé, ni « Payé
+  ×N », ni comptabilité, ni vitrine ; `soldeSorties` / `soldeSortiesTotal`, `E.poP` = payouts seuls, `E.deb` = ces
+  sorties). La dépense de cet achat dans la comptabilité (même montant, à 3 jours près) est proposée à 0 $
+  (`jdConfirmer` : l'argent n'est pas sorti de la poche, sinon le net le compterait deux fois ; `payeSolde` garde le prix,
+  `dep` relie la sortie) ; annuler la sortie (×) rend le solde et le prix. Ligne neutre, montant en rouge. Test : `solde.mjs`.
+  Chaque payout
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
   `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
@@ -1411,7 +1425,13 @@ feuille y glisse en boucle). **La vitrine** est une section à part (`vtVitrineH
 **Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
 `vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
 certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDessiner`, 1080 × 1350 ;
-story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. Contenu : marque, logo de la firme,
+story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. **Deux tons** (`vcTon`, choix de l'utilisateur :
+« en vert pour les payouts et les challenges, en or juste pour le record ») : **vert** — la matière de la carte certificat :
+fond noir, lueur verte dans le coin, liseré et équerres au vert sombre, « CERTIFICAT » / « VALIDÉ » et le montant en vert
+plein `#4BE08A` (sans dégradé ni lueur), médaille au dégradé vert → noir avec **le taureau en blanc** (`vcTaureauBlanc`),
+signature en blanc ivoire — pour tous les payouts et les challenges validés ; **or** pour **le record** seul (le plus gros
+payout, la même règle que la vitrine : `C.record`), avec une pastille « ★ RECORD » au-dessus de la médaille et « Ton plus gros
+payout ». La marque (taureau de l'en-tête, TRADING) garde son or. La fenêtre suit le ton (`#vc-ov.vert` / `.or`). Contenu : marque, logo de la firme,
 « PAYOUT » + « CERTIFICAT » (ou « CHALLENGE » + « VALIDÉ ») entre équerres d'or, « Décerné à » (pseudo,
 sinon prénom nom, modifiable dans la fenêtre), montant, médaille au taureau, six informations
 (`vcDonnees`), « Vérifié par Minotor Trading » et un n° `MT-AAAA-P…`/`C…`. Fenêtre `#vc-ov` : format,
@@ -1658,6 +1678,10 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   quand il y a peu de comptes `--bw`, qui poussent à l'arrivée), puis « P&L du mois » à droite.
   États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
   phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
+- **Le chiffre de l'anneau** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
+  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que l'anneau mesure — plus le P&L total des séances,
+  qui ne disait rien une fois des payouts retirés (choix de l'utilisateur) ; le % à côté du solde aussi (`cptPctSolde`) ; la
+  fiche garde « P&L des séances » dans la ligne sous le solde. Pour un challenge, son P&L (le même nombre).
 - **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
   sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
   « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
@@ -1895,6 +1919,7 @@ node cptapay.mjs          # payouts → comptabilité (profit split), séances d
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars
+node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots

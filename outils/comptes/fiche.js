@@ -44,13 +44,13 @@ function cptFaitHTML(lab,val,sub,cls){
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
   var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
-  var plS=E.size?E.total/E.size*100:0;
+  var plS=cptPctSolde(E), pv=cptPlCadran(E);
   var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
   var f=[];
   f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
   if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore'),sv.cours?'v':''));
   else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max?'séance'+(sv.max>1?'s':'')+' verte'+(sv.max>1?'s':'')+' d’affilée':'aucune'));
-  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.po)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
   else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
@@ -62,12 +62,12 @@ function cptFicheHeroHTML(E){
     +'</div>'
     +'<div class="cpt-fh-corps">'
       +'<div class="cpt-fh-g">'+cptCadranHTML(E)
-        +'<span class="cpt-ce"><b class="cpt-pl '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" data-v="'+Math.round(E.total)+'">'+cptS(E.total)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+        +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
       +'<div class="cpt-fh-c">'
         +'<span class="cpt-fh-lab"><i class="cpt-s-live"></i>Solde du compte</span>'
         +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
-        +'<span class="cpt-fh-pl"><b class="'+(E.total>0?'hausse':E.total<0?'baisse':'')+'">'+cptS(E.total)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
-          +'<i>départ '+cptM(E.size)+'</i>'+(E.po>0?'<i>'+cptM(E.po)+' retirés</i>':'')+'</span>'
+        +'<span class="cpt-fh-pl"><b class="'+(pv>0?'hausse':pv<0?'baisse':'')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
+          +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+(E.deb>0?'<i>'+cptM(E.deb)+' payés avec le solde</i>':'')+(E.po>0?'<i>P&amp;L des séances '+cptS(E.total)+'</i>':'')+'</span>'
         +'<div class="cpt-fh-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'
       +'</div>'
       +'<div class="cpt-fh-d">'

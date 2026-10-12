@@ -45,11 +45,21 @@ ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans\s*\$200/.t
 // Payout visé saisi
 await poser(2754,[987],{payoutVise:2000,buffer:1500});await p.waitForTimeout(700);r=await lire();
 ok(/28,500/.test(r.cells[1])&&/^13 %/.test(r.ring),'payout visé de $2,000 : objectif $28,500, cadran '+r.ring);
-// Sans buffer saisi : aucune étape buffer (choix de l'utilisateur)
+// Sans buffer saisi : la règle de la firme (comparateur) — Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K
 await poser(1300,[]);await p.waitForTimeout(700);r=await lire();
-ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer : cap sur le payout n°1 ('+r.cells.join(' | ')+' · '+r.meta+')');
-await poser(973,[104]);await p.waitForTimeout(700);r=await lire();
-ok(!/Buffer/.test(r.cells.join(' ')+r.meta)&&/Payout n°2/.test(r.meta),'sans buffer, après un payout : « '+r.meta+' » ('+r.cells.join(' | ')+')');
+ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer saisi : la règle de TPT (buffer $1,500) ('+r.cells.join(' | ')+' · '+r.meta+')');
+// Le cas de l'utilisateur : +2 902 $, 987 $ retirés (609 + 378), solde 26 915 $ → retirable 415 $ (au-dessus des 1 500 $)
+await poser(2902,[609,378]);await p.waitForTimeout(700);r=await lire();
+const pv=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');return (c.querySelector('.cpt-pl')||{}).textContent||''});
+ok(/26,915/.test(r.cells[0])&&r.cells.some(x=>/Retirable\s*\$415/.test(x))&&/1,915/.test(pv),'TPT 25K, solde $26,915 : retirable $415, anneau '+pv+' ('+r.cells.join(' | ')+')');
+// 0 saisi : aucun buffer, choisi (aucune étape buffer)
+await poser(1300,[],{buffer:0});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'buffer à 0 : cap sur le payout n°1 ('+r.cells.join(' | ')+' · '+r.meta+')');
+await poser(973,[104],{buffer:0});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta)&&/Payout n°2/.test(r.meta),'buffer à 0, après un payout : « '+r.meta+' » ('+r.cells.join(' | ')+')');
+// Une firme sans règle de buffer : rien
+await poser(1300,[],{propFirm:'Firme inconnue',displayName:'Inconnue 25K'});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss),'firme sans règle : aucune étape buffer ('+r.cells.join(' | ')+')');
 await p.screenshot({path:S+'shots/cycle_sansbuffer.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
 // La carte garde sa taille
 // Apex : le payout dispo est le vrai montant, et repart après un retrait

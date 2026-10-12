@@ -88,7 +88,8 @@ function cptEtat(name,data,ph){
   var total=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var po=payoutsTotal(pd), lp=payoutsListe(pd);
   var jours=days.filter(cptFaite);
-  var E={n:name,a:a,ph:ph,pd:pd,days:days,size:size,st:st,live:ph==='funded'&&estLive(a),total:total,po:po,pay:lp,nPay:lp.length,
+  var poP=lp.reduce(function(s,r){return s+(Number(r.montant)||0)},0);
+  var E={n:name,a:a,ph:ph,pd:pd,days:days,size:size,st:st,live:ph==='funded'&&estLive(a),total:total,po:po,poP:poP,deb:Math.max(0,po-poP),pay:lp,nPay:lp.length,
     solde:size+total-po,jours:jours,nSe:jours.length,nG:jours.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,
     nom:nomCompte(a),firme:(a.propFirm&&a.propFirm!=='—')?String(a.propFirm):''};
   var C=null;
@@ -221,7 +222,7 @@ function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
     if(E.st!=='active'){
-      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.po)+' retirés':'',E.nPay?'v':''));
+      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':'',E.nPay?'v':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
     }else if(E.apex){
@@ -297,6 +298,10 @@ function cptTvHTML(E){
     +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-ls" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
       +'<em><b>'+R.longs+'</b>L</em><em><b>'+R.shorts+'</b>S</em></span></div>';
 }
+// Le chiffre de l'anneau : pour un financé / live, le gain encore dans le compte (solde − départ, payouts retirés
+// déduits) — la base du cycle que l'anneau mesure — ; pour un challenge, son P&L. Le % du solde se lit de même.
+function cptPlCadran(E){return E.cyc?E.cyc.gain:E.total}
+function cptPctSolde(E){return E.size?(E.solde-E.size)/E.size*100:0}
 // La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
 // (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
 function cptCourbeHTML(E,W,H){
@@ -372,7 +377,7 @@ function cptCarteHTML(name,data){
     +(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'');
   var grip=!ro&&accGroupe==='aucun'?'<span class="acc-drag-handle cpt-grip" draggable="true" data-tip="Glisser pour ranger" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">'+CPT_GRIP+'</span>':'';
   var menu=ro?'':'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button>';
-  var plS=E.size?(E.total/E.size*100):0;
+  var plS=cptPctSolde(E), pv=cptPlCadran(E);
   // Toute la carte s'ouvre d'un clic ; au clavier, c'est le nom (un vrai bouton) qui ouvre la fiche.
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
       +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
@@ -382,8 +387,8 @@ function cptCarteHTML(name,data){
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-g">'+cptCadranHTML(E)
-      +'<span class="cpt-ce"><b class="cpt-pl '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" data-v="'+Math.round(E.total)+'">'+cptS(E.total)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
-    +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(E.total>0?'hausse':E.total<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div>'
+      +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+    +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div>'
     +'<div class="cpt-skw"'+(ro?'':' onclick="event.stopPropagation();openChartModal(\''+n+'\')"')+'>'+cptCourbeHTML(E)+(ro||E.jours.length<2?'':'<span class="cpt-sk-ag">Agrandir ↗</span>')+'</div>'
     +cptKsHTML(E)
     +cptLigneHTML(E)
@@ -426,7 +431,7 @@ function cptMenuItems(E,fiche){
   var it=[], a=E.a, mk=function(ic,t,fn,cls){it.push({ic:ic,t:t,fn:fn,cls:cls||''})}, sep=function(){if(it.length&&it[it.length-1]!=='-')it.push('-')};
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
-    if(E.cyc)mk('usd','Payout sorti','signalerPayout');
+    if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
     sep();mk('copie','Dupliquer','dupliquerCompte');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
@@ -719,7 +724,7 @@ function cptSalle(data,tous,E,P){
     ks.push(cptInstrHTML('Reste à faire',act.length?cptM(reste):'—',act.length?'pour tout valider':''));
   }else{
     var po=0, nPo=0, payes=0, libre=0, dispo=0;
-    tous.forEach(function(n){po+=E[n].po;nPo+=E[n].nPay;if(E[n].nPay)payes++});
+    tous.forEach(function(n){po+=E[n].poP;nPo+=E[n].nPay;if(E[n].nPay)payes++});   // les payouts seuls (pas les achats payés avec le solde)
     act.forEach(function(n){var C=E[n].cyc;if(C){libre+=C.libre;if(C.etape==='dispo')dispo++}});
     big=po;ton=po>0?'t-pos':'t-vide';   // aucun payout retiré : rien à saluer, ce n'est pas un équilibre
     bigLab=nPo?nPo+' payout'+(nPo>1?'s':'')+' retiré'+(nPo>1?'s':'')+' sur '+tous.length+' '+(tous.length>1?P.des:P.un):'Aucun payout retiré pour l’instant';

@@ -273,6 +273,13 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vc-cadre img{width:100%;height:100%;display:block;object-fit:contain}
 .vc-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(243,220,138,.7);animation:vcPulse 1.2s ease-in-out infinite}
 @keyframes vcPulse{50%{opacity:.4}}
+/* Le certificat vert (payouts, challenges validés) : la fenêtre suit son ton ; l'or ne reste qu'au record. */
+.vc-ov.vert .vc-img{background:radial-gradient(70% 60% at 50% 40%,rgba(47,203,110,.07),transparent 70%),#0a0a0c}
+.vc-ov.vert .vc-cadre{background:#070908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(47,203,110,.25)}
+.vc-ov.vert .vc-att{color:rgba(237,237,240,.6)}
+.vc-ov.vert .vc-r header em{color:#4BE08A}
+.vc-ov.vert .vc-lum{background:radial-gradient(40% 35% at var(--lx,50%) var(--ly,30%),rgba(240,255,246,.22),transparent 70%)}
+.vc-ov.vert .vc-eclat{background:linear-gradient(90deg,transparent,rgba(240,255,246,.3),transparent)}
 .vc-r{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
 .vc-r header{display:flex;align-items:flex-start;gap:10px}
 .vc-r header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}

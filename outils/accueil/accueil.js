@@ -313,7 +313,7 @@ function a2CarteHTML(c,i){
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.pl)+'">'+a2M(c.pl,true)+'</b><em>'+sous+'</em></span></span>'
+    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.cyc?c.cyc.gain:c.pl)+'">'+a2M(c.cyc?c.cyc.gain:c.pl,true)+'</b><em>'+sous+'</em></span></span>'
     +sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
