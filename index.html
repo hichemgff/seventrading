@@ -38196,6 +38196,10 @@ async function tvAppliquer(muet,Cx){
   // Les séances se rangent du plus ancien au plus récent : les journées d'un
   // compte se lisent dans l'ordre du calendrier, et la première séance doit
   // donc prendre la première journée libre, pas la dernière.
+  // Le taux se relit ici, pas dans le contexte : l'import pose ses trades et
+  // les frais corrigés dans l'aperçu après avoir pris ce contexte, et un taux
+  // d'avant appliquait le barème à la place des frais saisis.
+  C.taux=tvTauxFn(C.pd,C.acc);
   const S=tvSeances(C.tv.trades,C.taux).slice().reverse(), pris=[];
   var touchees=0;
   S.forEach(function(s){
