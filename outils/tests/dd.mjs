@@ -57,6 +57,9 @@ await p.screenshot({path:S+'shots/dd_validation_'+W+'.png'});
 await p.click('#val-ok');await p.waitForTimeout(500);
 const f=await p.evaluate(()=>{const d=getUserData();const n=Object.keys(d.accounts).find(k=>d.accounts[k].sourceChallengeName==='ACC-02-C');const a=d.accounts[n];return {n,live:a.live,buffer:a.buffer,nom:a.displayName,ch:d.accounts['ACC-02-C'].state}});
 ok(f.live===true&&f.buffer===1600&&f.ch==='passed'&&f.nom==='EOD record','compte live créé avec buffer : '+JSON.stringify(f));
+// Dans la liste des comptes des registres, il se dit « Live »
+const lab=await p.evaluate(()=>{majListeComptes();const o=[...document.querySelectorAll('#account-list option')].find(o=>o.value==='EOD record'&&!/^Challenge/.test(o.label));return o?o.label:''});
+ok(/^Live · /.test(lab),'liste des comptes des registres : « '+lab+' »');
 // Sections Financés et Live
 await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(300);
 const fin1=await p.evaluate(()=>document.querySelectorAll('.account-card').length);
@@ -74,6 +77,8 @@ ok(po.sortis===500&&po.flag===true&&po.pan.join()==='Solde=$52,000,Payouts retir
 await p.evaluate(()=>{const e=document.getElementById('acc-dd');e.scrollIntoView({block:'start'});window.scrollBy(0,-100)});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/dd_retraits_'+W+'.png'});
 await p.evaluate(()=>{closeAccountPage();openPhase('live')});await p.waitForTimeout(1800);
+// (les soldes des cartes comptent à l'arrivée : on attend la fin du compte, sous charge il dépasse 1,8 s)
+await p.waitForFunction(()=>{const c=document.querySelector('.account-card .acc-balance');return c&&c.textContent==='$52,000'},null,{timeout:6000}).catch(()=>{});
 const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.acc-balance').textContent,apex:/Buffer[\s\S]*\$51,600/.test(c.innerText),h:c.offsetHeight}});
 ok(cl.bal==='$52,000'&&cl.apex,'carte live : solde net du payout, buffer dans le bloc Apex : '+JSON.stringify(cl));
 await p.screenshot({path:S+'shots/dd_live_'+W+'.png'});
@@ -87,6 +92,7 @@ await p.evaluate(()=>{closeAccountPage()});await p.waitForTimeout(300);
 await p.evaluate(()=>{const d=getUserData();d.accounts['ACC-09-F']={propFirm:'Tradeify',size:50000,phase:'funded',state:'active',displayName:'Tradeify financé',buffer:1000,
   challenge:{target:3000,days:[]},funded:{target:250,phaseTotal:2600,days:[Object.assign(emptyDay(),{date:todayISO(),pl:1800,status:'validated',validated:true,payout:300})]}};openPhase('funded')});
 await p.waitForTimeout(1800);
+await p.waitForFunction(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"] .acc-balance');return c&&c.textContent==='$51,500'},null,{timeout:6000}).catch(()=>{});
 const tf=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"]');return {bal:c.querySelector('.acc-balance').textContent,ligne:(c.querySelector('.acc-dd')||{}).textContent}});
 ok(tf.bal==='$51,500'&&/Payout n°\d|Buffer ✓/.test(tf.ligne)&&/Retirable \$500/.test(tf.ligne),'carte financée : cycle buffer → payout et retirable : '+JSON.stringify(tf));
 await p.screenshot({path:S+'shots/dd_finance_'+W+'.png'});

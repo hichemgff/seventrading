@@ -90,6 +90,13 @@ await p.click('.lk-ligne .lk-go');
 await p.waitForTimeout(500);
 ok(await p.evaluate(()=>currentView==='lien'),'page du groupe ouverte');
 ok((await p.textContent('#lk-titre')).includes('Apex 50K × 3'),'titre : '+await p.textContent('#lk-titre'));
+// Un groupe de comptes Live se dit « Live » (un groupe qui mêle Financés et Live reste « Financé »)
+const tl=await p.evaluate(()=>{const d=getUserData(),av=lkCourant,base=k=>({propFirm:'Apex Trader Funding',size:50000,phase:'funded',state:'active',live:true,displayName:'Live '+k,challenge:{target:3000,days:[]},funded:{target:250,days:[]}});
+  d.accounts['LV-1-F']=base(1);d.accounts['LV-2-F']=base(2);d.liens.push({id:'lk-live',nom:'Duo live',comptes:['LV-1-F','LV-2-F']});
+  lkCourant='lk-live';lkRendre();const t=document.getElementById('lk-titre').textContent;
+  d.accounts['LV-2-F'].live=false;lkRendre();const t2=document.getElementById('lk-titre').textContent;
+  d.liens=d.liens.filter(l=>l.id!=='lk-live');delete d.accounts['LV-1-F'];delete d.accounts['LV-2-F'];lkCourant=av;lkRendre();return [t,t2]});
+ok(/— Live$/.test(tl[0])&&/— Financé$/.test(tl[1]),'groupe Live titré « Live », groupe mêlé « Financé » : '+tl.join(' / '));
 
 // 3. Un seul CSV : deux séances, déjà importé en partie dans APE-1-C ? non — import neuf
 const csv=['symbol,_priceFormat,_priceFormatType,_tickSize,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,duration',

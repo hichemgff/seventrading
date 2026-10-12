@@ -32177,7 +32177,7 @@ function majListeComptes(){
   if(!dl)return;
   const a=(getUserData()||{}).accounts||{};
   dl.innerHTML=Object.keys(a).map(function(n){
-    const c=a[n], ph=(c.phase||'challenge')==='funded'?'Financé':'Challenge';
+    const c=a[n], ph=(c.phase||'challenge')==='funded'?(estLive(c)?'Live':'Financé'):'Challenge';
     const et=c.state==='blown'?' · cramé':c.state==='passed'?' · validé':'';
     return {v:c.displayName||n, l:ph+' · '+(c.propFirm||'—')+' · $'+((c.size||0)/1000)+'K'+et};
   }).sort(function(x,y){return x.v.localeCompare(y.v)})
@@ -40030,7 +40030,9 @@ function lkRendre(){
   if(!l){host.innerHTML='<div class="lk-vide">Ce groupe n\'existe plus.</div>';return}
   const ph=lkPhase(l,data);
   const noms=l.comptes.filter(function(n){return data.accounts[n][ph]});
-  setTxt('lk-titre','🔗 '+(l.nom||'Comptes linkés')+' — '+(ph==='challenge'?'Challenge':'Financé'));
+  // Un groupe de comptes Live se dit « Live » (les Live sont des financés : la phase seule disait « Financé »).
+  const live=ph==='funded'&&noms.length&&noms.every(function(n){return estLive(data.accounts[n])});
+  setTxt('lk-titre','🔗 '+(l.nom||'Comptes linkés')+' — '+(ph==='challenge'?'Challenge':live?'Live':'Financé'));
   const S=lkSeances(l,data,ph);
   var tot=0, cible=0;
   const membres=noms.map(function(n){
