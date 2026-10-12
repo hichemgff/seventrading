@@ -1,17 +1,26 @@
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — le bilan du soir (l'ancien Risk Management)
-   La page (#dsc, vue « risk ») : le jour choisi (‹ ›, Aujourd'hui), son
-   anneau, la série de jours parfaits, puis une carte « Pour tous les
-   comptes » et une carte par compte où l'on coche, le soir, ce qui a été
-   tenu ; le mot du soir et le verdict ; les cinq dernières semaines et la
-   règle par règle.
+   La page (#dsc, vue « risk »), refaite en salle de contrôle comme les
+   autres sections (choix de l'utilisateur) :
+   - l'en-tête : le jour (‹ ›, « Aujourd'hui ») et « Configurer » ;
+   - le pupitre (.dsc-salle : verre gris, sol, halo, faisceau, le nom du
+     jour géant en contour) : la question du soir, le score, « Tout est
+     respecté » ; le cadran du jour, une case par règle ; la courbe et le
+     code-barres des 35 derniers jours ; cinq instruments (série, moyenne,
+     jours parfaits, règles du jour, comptes suivis) ;
+   - la checklist du soir : une plaque « Pour tous les comptes », puis une
+     par compte, où l'on coche ce qui a été tenu ;
+   - le mot du soir, les cinq dernières semaines, la règle par règle.
+   Cocher allume la ligne, sa case du cadran et le score ; l'arrivée et le
+   changement de jour s'animent ; rien ne bouge en mouvement réduit.
    « Configurer » (dscCfgOuvrir) : la fenêtre de verre du centre d'ajout —
-   règles pour tous les comptes ou par compte (jours de la semaine), fenêtres
-   horaires et contrats maximum d'un compte, bibliothèque de règles, et à
-   droite la checklist du soir telle qu'elle sera. Les données restent
-   celles de data.risk (regles, comptes, days) : l'historique ne bouge pas.
+   règles pour tous les comptes ou par compte (jours de la semaine),
+   fenêtres horaires et contrats maximum d'un compte, bibliothèque de
+   règles, et à droite la checklist du soir telle qu'elle sera. Les
+   données restent celles de data.risk (regles, comptes, days) :
+   l'historique ne bouge pas.
    ══════════════════════════════════════════════════════════════════ */
-var DSC={date:null,cfg:null,vu:null,tNote:null};
+var DSC={date:null,cfg:null,vu:null,tNote:null,vus:{},rr:false,vient:null,entree:false};
 var DSC_J=[[1,'L','Lundi'],[2,'M','Mardi'],[3,'M','Mercredi'],[4,'J','Jeudi'],[5,'V','Vendredi'],[6,'S','Samedi'],[0,'D','Dimanche']];
 var DSC_ICO={
   reglage:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
@@ -27,14 +36,23 @@ var DSC_ICO={
   lien:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
   etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   lune:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
-  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  gauche:'<path d="M14.5 6l-6 6 6 6"/>', droite:'<path d="M9.5 6l6 6-6 6"/>',
+  tous:'<path d="M2.8 12.6l4 4L14.3 9"/><path d="M10.6 16.1l.9.9L21.2 9"/>',
+  croix:'<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>',
+  liste:'<path d="M10.5 7h9.5M10.5 12h9.5M10.5 17h9.5"/><path d="M3.8 7l1.3 1.3L7.6 5.8M3.8 12l1.3 1.3 2.5-2.5M3.8 17l1.3 1.3 2.5-2.5"/>',
+  compte:'<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M3.5 10h17M7.5 14.5h4"/>'
 };
 function dscIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(DSC_ICO[k]||'')+'</svg>'}
 function dscIso(){return DSC.date||todayISO()}
 function dscNom(n){return typeof nomDe==='function'?nomDe(n):compteNom(n)}
 function dscDate(iso,o){return new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})}
+function dscMaj(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1)}
 function dscDecale(iso,n){var d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return isoDay(d)}
 function dscPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function dscCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+// La taille d'un compte, en mot géant dans sa plaque (50K, 150K).
+function dscTaille(v){v=Number(v)||0;return v>=1000?(Math.round(v/100)/10).toString().replace(/\.0$/,'')+'K':''}
 
 /* ── Les chiffres ── */
 // Le score d'une journée tenue (null si elle n'a pas de bilan).
@@ -49,6 +67,12 @@ function dscTenu(s){return !!s&&s.total>0&&(s.done>0||!!s.d.verdict||!!String(s.
 function dscVerdictAuto(pct){return pct>=100?'ok':pct>=60?'partial':'ko'}
 // Un jour parfait : toutes les cases cochées, ou jugé « Respecté » par le trader lui-même.
 function dscParfait(s){return dscTenu(s)&&(s.done===s.total||s.d.verdict==='ok')}
+// L'état d'une journée, qui donne sa couleur : parfait (vert), partiel (orange, dès 60 % — le seuil du verdict),
+// non tenu (rouge), sans bilan (gris).
+function dscEtat(s){if(!dscTenu(s))return 'vide';if(dscParfait(s))return 'ok';return s.pct>=60?'mi':'ko'}
+// L'état d'un jour dans les frises : ce soir, tant que tout n'est pas tenu, le bilan est « en cours » (neutre, comme le pupitre).
+function dscEtatJour(iso,s){var e=dscEtat(s);return iso===todayISO()&&e!=='vide'&&e!=='ok'?'cours':e}
+var DSC_ETAT={ok:'parfait',mi:'partiel',ko:'non tenu',cours:'bilan en cours',vide:'pas de bilan',futur:'à venir'};
 // Les jours parfaits d'affilée : un jour sans bilan (pas de trading) ne casse pas la série.
 function dscSerie(){
   var R=riskData(), auj=todayISO();
@@ -79,6 +103,36 @@ function dscStats(){
   l.sort(function(a,b){return a.pct-b.pct||b.n-a.n});
   return {n:n,moy:n?Math.round(somme/n):null,parfaits:parfaits,regles:l};
 }
+// Les n derniers jours, jusqu'à aujourd'hui : la courbe et le code-barres du pupitre.
+function dscFrise(n){
+  var auj=todayISO(), F=[];
+  for(var i=n-1;i>=0;i--){var iso=dscDecale(auj,-i), s=dscScoreDe(iso), e=dscEtatJour(iso,s);F.push({iso:iso,s:s,e:e,pct:e==='vide'?null:s.pct})}
+  return F;
+}
+// Les derniers bilans, du plus ancien au plus récent (les pastilles de la série) ; ce soir n'y entre que parfait, comme dans la série.
+function dscDerniers(n){
+  var R=riskData(), auj=todayISO(), L=[];
+  var ks=Object.keys(R.days).filter(function(k){return k<=auj}).sort().reverse();
+  for(var i=0;i<ks.length&&L.length<n;i++){var e=dscEtat(dscScoreDe(ks[i]));if(e!=='vide'&&(ks[i]!==auj||e==='ok'))L.unshift({iso:ks[i],e:e})}
+  return L;
+}
+// Le numéro de la semaine (lundi premier jour, comme le calendrier).
+function dscNumSem(iso){
+  var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7)+3);
+  var p=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-p)/864e5-3+((p.getDay()+6)%7))/7);
+}
+// Les cinq dernières semaines, du lundi au dimanche, et le bilan de chacune.
+function dscSemaines(){
+  var auj=todayISO(), d0=new Date(auj+'T00:00:00'), lundi=dscDecale(auj,-((d0.getDay()+6)%7)-28), S=[];
+  for(var w=0;w<5;w++){
+    var j=[];
+    for(var i=0;i<7;i++){var iso=dscDecale(lundi,w*7+i), s=iso<=auj?dscScoreDe(iso):null;j.push({iso:iso,s:s,e:iso>auj?'futur':dscEtatJour(iso,s)})}
+    var t=j.filter(function(x){return x.e!=='futur'&&x.e!=='vide'});
+    S.push({j:j,n:t.length,parf:t.filter(function(x){return x.e==='ok'}).length,num:dscNumSem(j[0].iso),
+      moy:t.length?Math.round(t.reduce(function(a,x){return a+x.s.pct},0)/t.length):null});
+  }
+  return S;
+}
 function dscMajNav(){
   var sc=riskScore(todayISO()), nb=document.getElementById('nav-risk');
   if(nb)nb.textContent=sc.total?sc.done+'/'+sc.total:'—';
@@ -93,21 +147,23 @@ function dscComptesActifs(){
     return (rang[dscPhaseDe(A[x])]-rang[dscPhaseDe(A[y])])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   });
 }
+// Le logo de la firme d'un compte (celui du comparateur), sinon son sigle à la couleur de la firme.
+function dscLogo(f){
+  f=String(f||'').trim();
+  var l=f&&f!=='—'?fLogo(f,'dsc-lg'):'';
+  if(l)return l;
+  var c=typeof jdFirmeCouleur==='function'&&f?jdFirmeCouleur(f):'#8A8A92';
+  var s=typeof jdFirmeSigle==='function'&&f?jdFirmeSigle(f):(f.slice(0,2)||'?');
+  return '<span class="dsc-lg sigle" style="--fc:'+c+'">'+esc(s)+'</span>';
+}
 
-/* ── La page ── */
+/* ══════════ La page ══════════ */
 function dscOuvrirJour(k){
   DSC.date=k||todayISO();
   if(typeof currentView!=='undefined'&&currentView==='risk')dscRendre();
   else switchView('risk');
 }
 function dscDecaler(n){DSC.date=dscDecale(dscIso(),n);dscRendre()}
-function dscAnneau(pct,r,ep,cls){
-  var C=2*Math.PI*r, v=Math.max(0,Math.min(100,pct))/100*C, t=r*2+ep*2;
-  return '<svg class="'+(cls||'')+(v<.5?' zero':'')+'" viewBox="0 0 '+t+' '+t+'" aria-hidden="true">'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" class="fond"/>'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" stroke-linecap="round" class="arc"'
-    +' stroke-dasharray="'+v.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+t/2+' '+t/2+')"/></svg>';
-}
 function dscRendre(){
   var h=document.getElementById('dsc'); if(!h)return;
   var k=dscIso(), auj=todayISO(), R=riskData(), it=riskItems(k);
@@ -125,110 +181,443 @@ function dscRendre(){
     var a=A[x]||{},b=A[y]||{};
     return (rang[dscPhaseDe(a)]-rang[dscPhaseDe(b)])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
-  var nC=Object.keys(parC).length;
-  var st=dscStats(), serie=dscSerie();
+  // Le cadran suit l'ordre des cartes : une case par règle, de midi dans le sens des aiguilles.
+  var ordre=[];cartes.forEach(function(c){ordre=ordre.concat(c.items)});
   // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
   var v=done?dscVerdictAuto(pct):(d.verdict||'');
   if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
-  var demain=k===dscDecale(auj,1);
-  var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
-    :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
-    :'Le bilan du '+dscDate(k,{weekday:'long',day:'numeric',month:'long'});
-  var sous=tot?dscPlur(tot,'engagement')+(nC?' · '+dscPlur(nC,'compte')+' avec ses propres règles':'')+(futur?' · à cocher le soir venu':'')
-    :'Aucune règle pour ce jour.';
-  var anim=DSC.vu!==k||!h.firstChild; DSC.vu=k;
-  var tuile=function(ic,lbl,val,sub,cls){return '<div class="dsc-k '+(cls||'')+'"><span class="dsc-k-i">'+dscIco(ic)+'</span><div><em>'+lbl+'</em><b>'+val+'</b><small>'+sub+'</small></div></div>'};
-  var hero='<section class="dsc-hero'+(parfait?' parfait':'')+'">'
-    +'<div class="dsc-hero-t">'
-      +'<div class="dsc-sur">'+dscIco('bouclier')+'Discipline</div>'
-      +'<div class="dsc-nav"><button type="button" class="dsc-nb" onclick="dscDecaler(-1)" aria-label="Jour précédent">‹</button>'
-        +'<time datetime="'+k+'">'+esc(dscDate(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</time>'
-        +'<button type="button" class="dsc-nb" onclick="dscDecaler(1)" aria-label="Jour suivant">›</button>'
-        +(k!==auj?'<button type="button" class="dsc-auj" onclick="dscOuvrirJour(todayISO())">Aujourd’hui</button>':'')+'</div>'
-      +'<h1>'+esc(titre)+'</h1><p>'+esc(sous)+'</p>'
-      +'<div class="dsc-act"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button>'
-        +(tot&&!futur&&!parfait?'<button type="button" class="dsc-btn" onclick="dscTout()">'+dscIco('ok')+'Tout est respecté</button>':'')+'</div>'
-    +'</div>'
-    +'<div class="dsc-anneau'+(parfait?' parfait':'')+(futur?' futur':'')+'">'+dscAnneau(pct,64,11,'dsc-an')
-      +'<div class="dsc-an-c"><b>'+(tot?pct:'—')+(tot?'<i>%</i>':'')+'</b><span>'+(tot?done+' / '+tot+' tenus':'à configurer')+'</span>'
-      +(v&&tot&&!futur?'<em class="dsc-v '+v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[v])+'</em>':'')+'</div></div>'
-    +'<div class="dsc-kpis">'
-      +tuile('flamme','Série',dscPlur(serie,'jour'),serie?'parfaits d’affilée':'coche tout ce soir pour l’allumer',serie>=3?'chaud':'')
-      +tuile('cible','Moyenne',st.moy==null?'—':st.moy+' %',st.n?'sur '+dscPlur(st.n,'bilan')+' (30 jours)':'pas encore de bilan')
-      +tuile('etoile','Jours parfaits',String(st.parfaits),'sur les 30 derniers jours')
-    +'</div>'
-  +'</section>';
-  var corps;
-  if(tot){
-    corps='<section class="dsc-grille">'+cartes.map(function(c,i){return dscCarteHTML(c,ch,futur,i)}).join('')+'</section>';
-  }else{
-    var aucune=!dscRegles().length&&!Object.keys(R.comptes||{}).some(function(n){return ficheHoraires(R.comptes[n]).length||Number(R.comptes[n].clip)>0});
-    corps='<section class="dsc-vide"><span class="dsc-vide-i">'+dscIco(aucune?'bouclier':'lune')+'</span>'
-      +(aucune?'<b>Pose tes règles</b><span>Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu.</span>'
-        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
-        +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button></div>'
-        :'<b>Rien à cocher ce '+esc(dscDate(k,{weekday:'long'}))+'</b><span>Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</span>'
-        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button></div>')
-    +'</section>';
-  }
-  var soir=tot&&!futur?'<section class="dsc-soir">'
-    +'<div class="dsc-soir-h"><b>'+dscIco('plume')+'Le mot du soir</b><span>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</span></div>'
-    +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)">'+esc(d.conclusion||'')+'</textarea>'
-    +'<span class="dsc-saved" id="dsc-saved">'+dscIco('ok')+'Enregistré</span>'
-  +'</section>':'';
-  h.innerHTML=hero+corps+soir+dscBasHTML(k,st);
-  h.classList.toggle('entree',anim);
+  var bilan=done>0||!!v||!!String(d.conclusion||'').trim();
+  var O={k:k,auj:auj,it:ordre,ch:ch,d:d,done:done,tot:tot,pct:pct,v:v,futur:futur,parfait:parfait,cartes:cartes,
+    nGen:gen.length,nC:Object.keys(parC).length,st:dscStats(),serie:dscSerie(),
+    // cours : ce soir · passe : le bilan d'un autre jour · sans : un jour passé sans bilan · futur : à cocher le soir venu
+    mode:futur?'futur':k===auj?'cours':bilan?'passe':'sans',
+    // le ton du pupitre : vert dès que tout est tenu ; ce soir, il reste neutre tant que le bilan se fait (le verdict a sa
+    // pastille) ; un autre jour, il prend la couleur de son verdict
+    ton:!tot||futur?'nul':(parfait||v==='ok')?'ok':k===auj?'nul':v==='partial'?'mi':v==='ko'?'ko':'nul'};
+  O.aucune=!dscRegles().length&&!Object.keys(R.comptes||{}).some(function(n){return ficheHoraires(R.comptes[n]).length||Number(R.comptes[n].clip)>0});
+  // Ce qui bouge : l'arrivée (sur la page, ou d'un jour à l'autre), sinon ce qui a changé depuis le dessin d'avant.
+  var dir=DSC.vu&&DSC.vu!==k?(k>DSC.vu?1:-1):0, avant=!dir&&DSC.vu===k&&h.firstChild?dscAvant(h):null;
+  var entree=DSC.entree||!h.firstChild, arrivee=entree||!!dir; DSC.entree=false; DSC.vu=k;
+  if(arrivee)DSC.vus={};
+  var foc=dscFocusAvant(h);
+  h.innerHTML=dscTeteHTML(O)+dscSalleHTML(O)+(tot?dscListeHTML(O):O.aucune?dscPremiersPasHTML():'')
+    +(tot&&!futur?dscSoirHTML(O):'')+dscBasHTML(O);
+  dscLier(h);
+  dscRv(h);
+  if(arrivee&&!dscCalme())dscAnimer(h,entree?0:dir);
+  else{dscFinAnim(h);if(avant&&!dscCalme())dscTween(h,avant)}
+  dscVient(h);
+  dscFocusApres(h,foc);
   dscMajNav();
 }
-function dscCarteHTML(c,ch,futur,i){
-  var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{});
-  var ok=c.items.filter(function(x){return ch[x.key]}).length, n=c.items.length, plein=ok===n;
+
+/* ── L'en-tête : le jour (‹ ›, Aujourd'hui) et « Configurer », l'action principale (verre doré) ── */
+function dscTeteHTML(O){
+  var auj=O.k===O.auj;
+  return '<header class="dsc-tete">'
+    +'<div class="dsc-tete-t"><span class="dsc-sur">Ma journée</span><h1>Discipline</h1>'
+      +'<p>Tes engagements, tenus soir après soir : coche ce que tu as respecté, la série fait le reste.</p></div>'
+    +'<div class="dsc-tete-a">'
+      +'<div class="dsc-nav" role="group" aria-label="Le jour du bilan">'
+        +'<button type="button" class="dsc-nb" onclick="dscDecaler(-1)" aria-label="Jour précédent" data-tip="Jour précédent">'+dscIco('gauche')+'</button>'
+        +'<time datetime="'+O.k+'"><span class="lg">'+esc(dscMaj(dscDate(O.k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})))+'</span>'
+          +'<span class="ct">'+esc(dscMaj(dscDate(O.k,{weekday:'short',day:'numeric',month:'short'})))+'</span></time>'
+        +'<button type="button" class="dsc-nb" onclick="dscDecaler(1)" aria-label="Jour suivant" data-tip="Jour suivant">'+dscIco('droite')+'</button></div>'
+      +'<button type="button" class="dsc-auj'+(auj?' on':'')+'" aria-pressed="'+auj+'" onclick="dscOuvrirJour(todayISO())">Aujourd’hui</button>'
+      // Sans aucune règle, l'action principale passe dans le pupitre (« Configurer mes règles ») : un seul or.
+      +'<button type="button" class="dsc-btn'+(O.aucune?'':' dore')+'" id="dsc-cfg-b" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button>'
+    +'</div></header>';
+}
+
+/* ── Le pupitre ── */
+function dscSalleHTML(O){
+  var k=O.k, jour=dscDate(k,{weekday:'long'}), date=dscDate(k,{weekday:'long',day:'numeric',month:'long'});
+  var demain=k===dscDecale(O.auj,1), rien=!O.tot&&!O.aucune;
+  var titre=O.aucune?'Ta discipline commence ici.'
+    :rien?(O.futur?'Rien à tenir '+(demain?'demain':'le '+date)+'.':'Rien à cocher ce '+jour+'.')
+    :O.futur?'Ce qui t’attend '+(demain?'demain':'le '+date)
+    :k===O.auj?(O.parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
+    :'Le bilan du '+date;
+  var lab=O.aucune?'Ta checklist du soir':O.mode==='cours'?'En direct · le bilan du soir':O.mode==='futur'?'À venir · à cocher le soir venu'
+    :O.mode==='passe'?'Le bilan enregistré':'Pas de bilan ce jour-là';
+  var sc;
+  if(O.aucune)sc='<p class="dsc-s-p">Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu : ta série et ta courbe se dessinent seules.</p>';
+  else if(rien)sc='<p class="dsc-s-p">Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</p>';
+  else if(O.futur)sc='<div class="dsc-sc"><b data-v="'+O.tot+'">'+O.tot+'</b><em>'+(O.tot>1?'engagements à tenir':'engagement à tenir')+'</em></div>';
+  else sc='<div class="dsc-sc"><b data-v="'+O.done+'" data-avant="sc" data-val="'+O.done+'">'+O.done+'</b><span>/ '+O.tot+'</span><em>'+(O.done>1?'engagements tenus':'engagement tenu')+'</em></div>';
+  var sous=O.tot?dscPlur(O.tot,'engagement')+(O.nC?' · '+dscPlur(O.nC,'compte')+' avec ses propres règles':''):'';
+  var act='';
+  if(O.aucune)act='<button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
+    +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button>';
+  else if(rien)act='<button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('plus')+'Ajouter une règle</button>';
+  else if(!O.futur&&!O.parfait)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('tous')+'Tout est respecté</button>';
+  else if(!O.futur)act='<span class="dsc-bravo">'+dscIco('ok')+'Toutes tes règles sont tenues</span>';
+  // Le verdict suit les cases : sa pastille, sous l'anneau.
+  var pill=!O.tot?'':O.futur?'<em class="dsc-v nul">À venir</em>'
+    :O.v?'<em class="dsc-v '+O.v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[O.v])+'</em>'
+    :'<em class="dsc-v nul">'+(O.mode==='cours'?'Bilan à faire ce soir':'Pas de bilan')+'</em>';
+  return '<section class="dsc-salle t-'+O.ton+' m-'+O.mode+(O.aucune?' vide':'')+'" id="dsc-salle" data-carre data-avant="ton" data-val="'+O.ton+'">'
+    +'<span class="dsc-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<i class="dsc-s-mot" aria-hidden="true">'+esc(dscMaj(jour))+'</i>'
+    +'<div class="dsc-s-haut">'
+      +'<div class="dsc-s-g"><div class="dsc-lab"><i class="dsc-live"></i><span>'+lab+'</span></div><h2 class="dsc-titre">'+esc(titre)+'</h2>'+sc
+        +(sous?'<p class="dsc-sous">'+esc(sous)+'</p>':'')+(act?'<div class="dsc-act">'+act+'</div>':'')+'</div>'
+      +'<div class="dsc-s-c">'+dscCadranHTML(O)+pill+'</div>'
+      +dscFriseHTML(dscFrise(35),O)
+    +'</div>'+dscKsHTML(O)+'</section>';
+}
+
+/* Le cadran du jour : la bague de crans qui tourne ; une case par règle (allumée quand elle est tenue ; un jour passé, ce
+   qui n'a pas été tenu passe au rouge) ; l'anneau de l'avancement et son point de tête ; au centre, la part de parole tenue. */
+function dscXY(c,r,a){var t=(a-90)*Math.PI/180;return [+(c+r*Math.cos(t)).toFixed(2),+(c+r*Math.sin(t)).toFixed(2)]}
+function dscArc(c,r,a0,a1){
+  var p=function(a){return dscXY(c,r,a).join(' ')};
+  if(a1-a0>=359.5)return 'M'+p(0)+' A'+r+' '+r+' 0 1 1 '+p(180)+' A'+r+' '+r+' 0 1 1 '+p(359.99);
+  return 'M'+p(a0)+' A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+p(a1);
+}
+// Les cases d'un cadran : de midi, dans le sens des aiguilles ; l'écart entre deux et la place des bouts arrondis selon leur nombre.
+function dscCasesHTML(it,ch,mode,c,r,ep,mini){
+  var N=it.length;
+  if(!N)return '<circle class="sg vide" cx="'+c+'" cy="'+c+'" r="'+r+'"/>';
+  var pas=360/N, gap=N>1?Math.min(mini?11:5,pas*(mini?.36:.3)):0, cap=N>1?Math.min(ep/2/r*180/Math.PI,(pas-gap)*.32):0;
+  return it.map(function(x,i){
+    var on=!!ch[x.key], a0=N>1?i*pas+gap/2+cap:0, a1=N>1?(i+1)*pas-gap/2-cap:360;
+    var cls='sg'+(on?' on':mode==='passe'?' ko':mode==='futur'?' futur':'');
+    var d=dscArc(c,r,a0,a1);
+    if(mini)return '<path class="'+cls+'" d="'+d+'" data-k="'+esc(x.key)+'" style="--k:'+i+'"/>';
+    // Sur le grand cadran, une case est une pastille : son liseré, et dessus son fond sombre (la matière du certificat).
+    var tip=x.label+(x.compte?' · '+dscNom(x.compte):'')+' — '+(mode==='futur'?'à tenir':on?'tenue':mode==='passe'?'pas tenue':'à cocher');
+    return '<g class="'+cls+'" data-k="'+esc(x.key)+'" data-tip="'+esc(tip)+'" style="--k:'+i+'"><path class="l" d="'+d+'"/><path class="f" d="'+d+'"/></g>';
+  }).join('');
+}
+function dscCadranHTML(O){
+  var c=110, b='';
+  for(var t=0;t<72;t++){var maj=t%6===0, p0=dscXY(c,107,t*5), p1=dscXY(c,maj?99:102.5,t*5);
+    b+='<line'+(maj?' class="maj"':'')+' x1="'+p0[0]+'" y1="'+p0[1]+'" x2="'+p1[0]+'" y2="'+p1[1]+'"/>'}
+  var vif=O.tot&&!O.futur, p=O.pct;
+  var s='<svg class="dsc-cad-s" viewBox="0 0 220 220" aria-hidden="true"><g class="bg">'+b+'</g>'
+    +'<g class="sgs">'+dscCasesHTML(O.it,O.ch,O.mode,c,88,10.4,false)+'</g>'
+    +'<circle class="tr" cx="110" cy="110" r="70"/>'
+    +(vif?'<circle class="av" cx="110" cy="110" r="70" pathLength="100" style="stroke-dasharray:'+p+' 100" transform="rotate(-90 110 110)" data-avant="an" data-val="'+p+'"/>'
+      +'<g class="pt" style="transform:rotate('+(p*3.6).toFixed(1)+'deg)" data-avant="pt" data-val="'+p+'"><circle cx="110" cy="40" r="5"/></g>':'')
+    +'</svg>';
+  var centre=!O.tot?'<b>—</b><span>'+(O.aucune?'à configurer':'rien ce jour')+'</span>'
+    :O.futur?'<b>'+O.tot+'</b><span>'+(O.tot>1?'règles à tenir':'règle à tenir')+'</span>'
+    :'<b><span data-v="'+p+'" data-avant="pc" data-val="'+p+'">'+p+'</span><i>%</i></b><span>de parole tenue</span>';
+  return '<div class="dsc-cad">'+s+'<div class="dsc-cad-c">'+centre+'</div></div>';
+}
+// Le petit cadran d'une plaque : une case par règle de la carte, le compte au centre.
+function dscMiniHTML(items,ch,mode){
+  var ok=items.filter(function(x){return ch[x.key]}).length;
+  return '<span class="dsc-md'+(ok===items.length&&mode!=='futur'?' plein':'')+'" data-tip="'+ok+' sur '+items.length+' tenus"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="sgs">'
+    +dscCasesHTML(items,ch,mode,24,20,4,true)+'</g></svg><em>'+ok+'/'+items.length+'</em></span>';
+}
+
+/* À droite du pupitre : les 35 derniers jours — la courbe du score de chaque bilan (100 % en haut) et, dessous, le
+   code-barres, une barre par jour (parfait en vert, partiel en orange, non tenu en rouge, sans bilan en pointillé).
+   Un survol allume le même jour sur la courbe, le code-barres et les cinq semaines ; un clic l'ouvre. */
+function dscFriseHTML(F,O){
+  var n=F.length, pts=[];F.forEach(function(x,i){if(x.pct!=null)pts.push({i:i,x:x})});
+  var X=function(i){return (i+.5)/n*600}, Y=function(p){return 10+(100-p)/100*118};
+  var moy=pts.length?Math.round(pts.reduce(function(a,q){return a+q.x.pct},0)/pts.length):null;
+  var tete='<div class="dsc-lab"><span>Tes 35 derniers jours</span><em>'+(pts.length?dscPlur(pts.length,'bilan')+' · '+moy+' % en moyenne':'aucun bilan pour l’instant')+'</em></div>';
+  var courbe;
+  if(pts.length>=2){
+    var lig=pts.map(function(q,j){return (j?'L':'M')+X(q.i).toFixed(1)+' '+Y(q.x.pct).toFixed(1)}).join(' ');
+    var aire=lig+' L'+X(pts[pts.length-1].i).toFixed(1)+' 128 L'+X(pts[0].i).toFixed(1)+' 128 Z';
+    courbe='<div class="dsc-cb"><svg viewBox="0 0 600 138" preserveAspectRatio="none" aria-hidden="true">'
+      +'<line class="cent" x1="0" x2="600" y1="10" y2="10"/><line class="z" x1="0" x2="600" y1="128" y2="128"/>'
+      +'<path class="aire" d="'+aire+'"/><path class="ligne" d="'+lig+'" pathLength="1"/></svg>'
+      +'<span class="dsc-cb-g" aria-hidden="true">100 %</span><i class="dsc-cb-x" aria-hidden="true"></i><span class="dsc-cb-tip" aria-hidden="true"></span>'
+      +pts.map(function(q,j){var x=q.x;return '<i class="dsc-cb-pt '+x.e+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" style="left:'
+        +(X(q.i)/6).toFixed(2)+'%;top:'+(Y(x.pct)/1.38).toFixed(2)+'%;--q:'+j+'"></i>'}).join('')
+    +'</div>';
+  }else courbe='<div class="dsc-cb vide"><span>'+(pts.length?'Encore un bilan, et ta courbe se dessine.':'Tes bilans du soir dessineront ici ta courbe.')+'</span></div>';
+  var code='<div class="dsc-code" aria-hidden="true">'+F.map(function(x,i){
+    var hh=x.pct==null?20:Math.max(7,x.pct), lun=i&&new Date(x.iso+'T00:00:00').getDay()===1;
+    return '<i class="'+x.e+(lun?' lun':'')+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" style="--q:'+i+'"><b style="height:'+hh+'%"'
+      +(x.iso===O.auj?' data-avant="bar" data-val="'+hh+'"':'')+'></b></i>'}).join('')+'</div>';
+  var pied='<div class="dsc-axe"><span>'+esc(dscDate(F[0].iso,{day:'numeric',month:'short'}))+'</span>'
+    +'<span class="dsc-legende"><i class="ok"></i>Parfait<i class="mi"></i>Partiel<i class="ko"></i>Non tenu<i class="vide"></i>Sans bilan</span><span>Aujourd’hui</span></div>';
+  return '<div class="dsc-s-d">'+tete+courbe+code+pied+'</div>';
+}
+// La bulle d'un jour (courbe, code-barres).
+function dscTipHTML(iso){
+  var s=dscScoreDe(iso), e=dscEtatJour(iso,s);
+  return '<small>'+esc(dscMaj(dscDate(iso,{weekday:'long',day:'numeric',month:'long'})))+'</small>'
+    +(e==='vide'?'<b>—</b><em>pas de bilan</em>':'<b class="'+e+'">'+s.pct+' %</b><em>'+s.done+' / '+s.total+' tenues · '+DSC_ETAT[e]+'</em>');
+}
+
+/* Les cinq instruments, sans cadre, séparés par des filets. */
+function dscKsHTML(O){
+  var st=O.st, se=O.serie, P=dscDerniers(10), cl=function(p){return p==null?'':p>=90?'ok':p>=60?'mi':'ko'};
+  var cm=cl(st.moy), tp=st.n?st.parfaits/st.n*100:0, C=2*Math.PI*15;
+  var A=(getUserData()||{}).accounts||{}, cps=O.cartes.filter(function(c){return c.cle!=='*'});
+  var k=function(cls,ico,lab,corps,sous,tip){return '<div class="dsc-k '+cls+'"'+(tip?' data-tip="'+esc(tip)+'"':'')+'><span class="dsc-k-h">'+dscIco(ico)+lab+'</span>'+corps+'<em>'+sous+'</em></div>'};
+  return '<div class="dsc-ks" data-carre>'
+    +k('serie'+(se?' vive':''),'flamme','Série','<b><span data-v="'+se+'" data-avant="k:se" data-val="'+se+'">'+se+'</span> <small>'+(se>1?'jours':'jour')+'</small></b>'
+        +'<span class="dsc-pips" aria-hidden="true">'+P.map(function(x,i){return '<i class="'+x.e+'" style="--p:'+i+'"></i>'}).join('')+'</span>',
+      se?'parfaits d’affilée':'coche tout ce soir pour l’allumer','Un jour sans bilan (pas de trading) ne casse pas la série')
+    +k('moy '+cm,'cible','Moyenne',st.moy==null?'<b>—</b>':'<b><span data-v="'+st.moy+'" data-avant="k:moy" data-val="'+st.moy+'">'+st.moy+'</span> <small>%</small></b>'
+        +'<span class="dsc-jg '+cm+'" aria-hidden="true"><u style="width:'+st.moy+'%"></u></span>',
+      st.n?'sur '+dscPlur(st.n,'bilan')+' · 30 jours':'pas encore de bilan')
+    +k('parf'+(st.parfaits?' ok':''),'etoile','Jours parfaits','<div class="dsc-k-an"><svg class="dsc-an" viewBox="0 0 36 36" aria-hidden="true"><circle class="f" cx="18" cy="18" r="15"/>'
+        +(tp>0?'<circle class="v" cx="18" cy="18" r="15" stroke-dasharray="'+(C*tp/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)"/>':'')+'</svg>'
+        +'<b><span data-v="'+st.parfaits+'" data-avant="k:pa" data-val="'+st.parfaits+'">'+st.parfaits+'</span>'+(st.n?' <small>/ '+st.n+'</small>':'')+'</b></div>',
+      'sur les 30 derniers jours')
+    +k('regles','liste','Règles du jour','<b><span data-v="'+O.tot+'">'+O.tot+'</span></b>',
+      O.tot?(O.nGen?O.nGen+' pour tous':'aucune pour tous')+' · '+(O.tot-O.nGen)+' par compte':O.aucune?'à configurer':'aucune ce jour-là')
+    +k('comptes','compte','Comptes suivis','<div class="dsc-k-lg">'+(cps.length?'<span class="dsc-lgs" aria-hidden="true">'+cps.slice(0,4).map(function(c){return dscLogo((A[c.cle]||{}).propFirm)}).join('')+'</span>':'')
+        +'<b><span data-v="'+cps.length+'">'+cps.length+'</span></b></div>',
+      cps.length?'avec leurs propres règles':'tes règles valent pour tous')
+  +'</div>';
+}
+
+/* ── La checklist du soir : une plaque par carte ── */
+function dscListeHTML(O){
+  var sous=O.futur?'À cocher le soir venu · '+dscPlur(O.cartes.length,'carte')
+    :O.mode==='cours'?O.done+' sur '+O.tot+' cochés · un clic sur une règle la coche'
+    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
+  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em>'+esc(sous)+'</em></div></header>'
+    +'<div class="dsc-grille" data-n="'+Math.min(9,O.cartes.filter(function(c){return c.cle!=='*'}).length)+'">'+O.cartes.map(function(c,i){return dscCarteHTML(c,O,i)}).join('')+'</div></section>';
+}
+function dscCarteHTML(c,O,i){
+  var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{}), ch=O.ch, mode=O.mode;
+  var ok=c.items.filter(function(x){return ch[x.key]}).length, n=c.items.length, plein=n>0&&ok===n&&mode!=='futur', p=n?ok/n*100:0;
+  // Le liseré : vert quand tout est tenu ; un jour passé, orange ou rouge ; ce soir, il attend.
+  var ton=plein?'ok':mode==='passe'?(p>=60?'mi':'ko'):'nul';
+  var ph=gen?'':dscPhaseDe(a), mot=gen?'Tous':dscTaille(a.size)||DSC_PH[ph];
+  // « Pour tous les comptes » prend toute la largeur (ses règles sur deux colonnes) dès qu'elle en a trois, ou qu'elle est seule.
+  var large=gen&&(n>=3||O.cartes.length===1);
   var tete=gen
     ?'<span class="dsc-c-logo gen">'+dscIco('pile')+'</span><div class="dsc-c-t"><b>Pour tous les comptes</b><small>Tes règles de trader</small></div>'
-    :'<span class="dsc-c-logo">'+(fLogo(a.propFirm||'')||'<i>'+esc(dscNom(c.cle).slice(0,2))+'</i>')+'</span>'
-      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+dscPhaseDe(a)+'">'+DSC_PH[dscPhaseDe(a)]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
-  return '<article class="dsc-carte'+(plein?' plein':'')+'" style="--i:'+i+'">'
-    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">×</button>'
-    +'<header>'+tete+'<span class="dsc-mini" data-tip="'+ok+' sur '+n+' tenus">'+dscAnneau(n?ok/n*100:0,15,4,'dsc-mi')+'<em>'+ok+'/'+n+'</em></span></header>'
-    +'<div class="dsc-its">'+c.items.map(function(x){
-      var on=!!ch[x.key], tag=x.group==='Horaires'?x.desc:'', desc=x.group==='Horaires'?'':x.desc;
-      return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)"'+(futur?' disabled':'')+'>'
-        +'<span class="dsc-ck">'+dscIco('ok')+'</span>'
-        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
-          +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')+'</span>'
-        +(x.group==='Clip size'?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')
-      +'</button>';
-    }).join('')+'</div>'
-    +'<footer>'+(n>1&&!futur?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
+    :'<span class="dsc-c-logo">'+dscLogo(a.propFirm)+'</span>'
+      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
+  return '<article class="dsc-carte dsc-rv t-'+ton+(plein?' plein':'')+(large?' large':'')+'" data-c="'+esc(c.cle)+'" data-rv="c:'+esc(c.cle)+'" style="--i:'+i+'">'
+    +'<span class="dsc-c-dec" aria-hidden="true"><i class="mot">'+esc(mot)+'</i></span>'
+    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">'+dscIco('croix')+'</button>'
+    +'<header class="dsc-c-h">'+tete+dscMiniHTML(c.items,ch,mode)+'</header>'
+    +'<div class="dsc-its'+(large?' c'+(n<=2?n:n===4?2:3):'')+'">'+c.items.map(function(x,j){return dscLigneHTML(x,ch,mode,j)}).join('')+'</div>'
+    +'<footer class="dsc-c-p">'+(n>1&&mode!=='futur'?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(plein?'moins':'tous')+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
       +'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscCfgOuvrir(this.dataset.c===\'*\'?\'tous\':\'compte\',this.dataset.c===\'*\'?null:[this.dataset.c])">'+dscIco('reglage')+'Régler</button></footer>'
   +'</article>';
 }
-// Les cinq dernières semaines (lundi en premier) et la règle par règle.
-function dscBasHTML(k,st){
-  var auj=todayISO(), d0=new Date(auj+'T00:00:00');
-  var lundi=dscDecale(auj,-((d0.getDay()+6)%7)-28), cases='';
-  for(var i=0;i<35;i++){
-    var iso=dscDecale(lundi,i), s=iso<=auj?dscScoreDe(iso):null, cls='dsc-j', tip=dscDate(iso,{weekday:'long',day:'numeric',month:'long'});
-    if(iso>auj)cls+=' futur';
-    else if(!dscTenu(s))cls+=' vide';
-    else{cls+=dscParfait(s)?' p100':s.pct>=70?' p70':s.pct>=40?' p40':' p0';tip+=' · '+s.pct+' % ('+s.done+'/'+s.total+')'+(s.d.verdict==='ok'?' · respecté':'')}
-    if(iso===k)cls+=' sel';
-    if(iso===auj)cls+=' auj';
-    cases+='<button type="button" class="'+cls+'" data-tip="'+esc(tip)+'" onclick="dscOuvrirJour(\''+iso+'\')"'+(iso>auj?' tabindex="-1"':'')+'><span>'+Number(iso.slice(8))+'</span></button>';
-  }
-  var regles=st.regles.slice(0,6);
-  return '<section class="dsc-bas">'
-    +'<div class="dsc-bloc"><header><b>'+dscIco('calendrier')+'Tes cinq dernières semaines</b>'
-      +'<span class="dsc-leg"><i class="p0"></i>moins de 40 %<i class="p40"></i><i class="p70"></i><i class="p100"></i>parfait</span></header>'
-      +'<div class="dsc-cal">'+DSC_J.map(function(j){return '<em>'+j[1]+'</em>'}).join('')+cases+'</div></div>'
-    +'<div class="dsc-bloc"><header><b>'+dscIco('cible')+'Règle par règle</b><span>30 derniers jours · de la plus difficile à la mieux tenue</span></header>'
-      +(regles.length?'<ul class="dsc-rr">'+regles.map(function(o){
-        var c=o.pct>=90?'haut':o.pct>=60?'mi':'bas';
-        return '<li class="'+c+'"><span>'+esc(o.label)+'</span><i style="--w:'+o.pct+'%"><b></b></i><em>'+o.pct+' %</em><small>'+o.ok+'/'+o.n+'</small></li>';
-      }).join('')+'</ul>':'<p class="dsc-rien">Tes premiers bilans du soir dessineront ici les règles que tu tiens… et celles qui te coûtent.</p>')
-    +'</div>'
+// Une règle à cocher : une case maison (role=checkbox), jamais une case du navigateur.
+function dscLigneHTML(x,ch,mode,j){
+  var on=!!ch[x.key], hor=x.group==='Horaires', clip=x.group==='Clip size', desc=hor?'':x.desc;
+  var etat=mode==='passe'?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
+  return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+'>'
+    +'<span class="dsc-co" aria-hidden="true">'+dscIco('ok')+'</span>'
+    +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
+      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+'</span>'
+    +etat+'</button>';
+}
+// Sans aucune règle : comment la page vit, en trois gestes.
+function dscPremiersPasHTML(){
+  var pas=[['reglage','Pose tes règles','Pour tous tes comptes ou compte par compte, chaque jour ou certains jours seulement.'],
+    ['ok','Coche le soir','À froid, ce que tu as tenu. Le verdict suit tes cases, tu n’as rien à juger.'],
+    ['flamme','Tiens la série','Les jours parfaits s’enchaînent ; un jour sans bilan ne casse rien.']];
+  return '<section class="dsc-pl dsc-rv dsc-pas" data-rv="pas"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Parole</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Comment ça marche</h2><em>Trois gestes, chaque soir quelques secondes.</em></div></header>'
+    +'<div class="dsc-pas-l">'+pas.map(function(x,i){return '<div class="dsc-pa" style="--n:'+i+'"><i class="dsc-pa-n" aria-hidden="true">0'+(i+1)+'</i><span class="dsc-pl-i">'+dscIco(x[0])+'</span><b>'+x[1]+'</b><em>'+x[2]+'</em></div>'}).join('')+'</div></section>';
+}
+
+/* ── Le mot du soir ── */
+function dscSoirHTML(O){
+  // Un jour passé : ce qui a été laissé filer, pour écrire à froid (ce soir, les cases ne sont peut-être pas finies).
+  var reste=O.mode==='passe'&&O.done<O.tot?O.it.filter(function(x){return !O.ch[x.key]}):[];
+  return '<section class="dsc-pl dsc-rv dsc-soir" id="dsc-soir" data-rv="soir">'
+    +'<span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Soir</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('plume')+'</span><div class="dsc-pl-t"><h2>Le mot du soir</h2><em>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</em></div>'
+      +'<span class="dsc-saved" id="dsc-saved" role="status">'+dscIco('ok')+'Enregistré</span></header>'
+    +(reste.length?'<div class="dsc-filer"><span>Laissé filer</span>'+reste.slice(0,6).map(function(x){
+        return '<em>'+esc(x.label)+(x.compte?' · '+esc(dscNom(x.compte)):'')+'</em>'}).join('')+(reste.length>6?'<em>+ '+(reste.length-6)+'</em>':'')+'</div>':'')
+    +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)" aria-label="Le mot du soir">'+esc(O.d.conclusion||'')+'</textarea>'
   +'</section>';
 }
+
+/* ── Le bas : les cinq dernières semaines et la règle par règle ── */
+function dscBasHTML(O){return '<section class="dsc-bas">'+dscSemHTML(O)+dscRrHTML(O)+'</section>'}
+function dscSemHTML(O){
+  var S=dscSemaines(), tete=DSC_J.map(function(j){return '<em>'+j[1]+'</em>'}).join('')+'<em class="dsc-ms-t">Semaine</em>';
+  var corps=S.map(function(w,wi){
+    return w.j.map(function(x,i){
+      var e=x.e, s=x.s, tip=dscMaj(dscDate(x.iso,{weekday:'long',day:'numeric',month:'long'}))
+        +(e==='futur'?' · à venir':e==='vide'?' · pas de bilan':' · '+s.pct+' % ('+s.done+'/'+s.total+') · '+DSC_ETAT[e]);
+      return '<button type="button" class="dsc-mj '+e+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'"'
+        +' onclick="dscOuvrirJour(\''+x.iso+'\')" style="--r:'+wi+';--c:'+i+'"'+(e==='futur'?' tabindex="-1" disabled':'')+'>'
+        +'<b>'+Number(x.iso.slice(8))+'</b>'+(e!=='futur'&&e!=='vide'?'<small>'+(e==='ok'?dscIco('ok'):s.pct+' %')+'</small>':'')+'</button>';
+    }).join('')
+    +'<div class="dsc-ms '+(w.moy==null?'vide':w.parf===w.n?'ok':w.moy>=60?'mi':'ko')+'" style="--r:'+wi+'"><span>S'+w.num+'</span><b>'+(w.moy==null?'—':w.moy+' %')+'</b><small>'
+      +(w.n?w.parf+' parfait'+(w.parf>1?'s':'')+' / '+w.n:'aucun bilan')+'</small></div>';
+  }).join('');
+  return '<div class="dsc-pl dsc-rv dsc-sem" id="dsc-sem" data-rv="sem"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Semaines</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('calendrier')+'</span><div class="dsc-pl-t"><h2>Tes cinq dernières semaines</h2><em>Un clic ouvre le bilan du jour</em></div>'
+      +'<span class="dsc-legende"><i class="ok"></i>Parfait<i class="mi"></i>Partiel<i class="ko"></i>Non tenu<i class="vide"></i>Sans bilan</span></header>'
+    +'<div class="dsc-mos" data-carre>'+tete+corps+'</div></div>';
+}
+function dscRrHTML(O){
+  var L=O.st.regles, tout=DSC.rr, vus=tout?L:L.slice(0,8);
+  var corps=L.length?'<ol class="dsc-rr">'+vus.map(function(o,i){
+      var c=o.pct>=90?'ok':o.pct>=60?'mi':'ko';
+      return '<li class="'+c+'" style="--n:'+i+'"><i class="rg" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</i>'
+        +'<span class="nm"><span>'+esc(o.label)+'</span>'+(i===0&&c!=='ok'&&L.length>1?'<em>La plus difficile</em>':'')+'</span>'
+        +'<span class="br" aria-hidden="true"><i style="--w:'+Math.max(2,o.pct)+'%"></i></span><b>'+o.pct+' %</b><small>'+o.ok+'/'+o.n+'</small></li>'}).join('')+'</ol>'
+      +(L.length>8?'<div class="dsc-pl-pied"><button type="button" class="dsc-lien" id="dsc-rr-plus" onclick="DSC.rr=!DSC.rr;dscRendre()">'+(tout?'Replier':'Voir les '+L.length+' règles')+'</button></div>':'')
+    :'<p class="dsc-rien">Tes premiers bilans du soir dessineront ici les règles que tu tiens… et celles qui te coûtent.</p>';
+  return '<div class="dsc-pl dsc-rv dsc-rr-p" id="dsc-rr" data-rv="rr"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Règles</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('cible')+'</span><div class="dsc-pl-t"><h2>Règle par règle</h2><em>30 derniers jours · de la plus difficile à la mieux tenue</em></div></header>'
+    +corps+'</div>';
+}
+
+/* ── Les liens : le halo suit la souris ; survoler la courbe, une barre ou une case des cinq semaines allume le même jour
+   partout, une case du cadran allume sa règle (et la règle sa case) ; un clic ouvre le jour, ou va à la règle. ── */
+function dscLier(h){
+  var S=h.querySelector('.dsc-salle'); if(!S)return;
+  var fin=!dscCalme()&&!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);
+  if(fin)S.onpointermove=function(e){var q=S.getBoundingClientRect();S.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));S.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
+  var C=S.querySelector('.dsc-cb:not(.vide)'), pts=C?[].slice.call(C.querySelectorAll('.dsc-cb-pt')):[], X=C&&C.querySelector('.dsc-cb-x'), T=C&&C.querySelector('.dsc-cb-tip');
+  var cour=null;
+  var allume=function(iso){if(cour===iso)return;
+    if(cour)h.querySelectorAll('[data-iso="'+cour+'"]').forEach(function(e){e.classList.remove('lie')});
+    cour=iso;if(iso)h.querySelectorAll('[data-iso="'+iso+'"]').forEach(function(e){e.classList.add('lie')})};
+  var montre=function(iso){
+    allume(iso);if(!C)return;
+    var p=iso&&pts.find(function(x){return x.getAttribute('data-iso')===iso});
+    if(!p){C.classList.remove('vise');return}
+    C.classList.add('vise');X.style.left=p.style.left;T.style.left=p.style.left;T.style.top=p.style.top;
+    // à droite, la bulle passe à gauche du point ; en haut, dessous (le pupitre la couperait)
+    T.classList.toggle('g',parseFloat(p.style.left)>64);T.classList.toggle('b',parseFloat(p.style.top)<40);T.innerHTML=dscTipHTML(iso);
+  };
+  var eteint=function(){if(C)C.classList.remove('vise');allume(null)};
+  if(C){
+    C.onpointermove=function(e){var q=C.getBoundingClientRect(), r=(e.clientX-q.left)/q.width*100, best=null, bd=1e9;
+      pts.forEach(function(p){var dd=Math.abs(parseFloat(p.style.left)-r);if(dd<bd){bd=dd;best=p}});if(best)montre(best.getAttribute('data-iso'))};
+    C.onpointerleave=eteint;
+    C.onclick=function(){if(cour)dscOuvrirJour(cour)};
+  }
+  S.querySelectorAll('.dsc-code i[data-iso]').forEach(function(b){
+    b.onpointerenter=function(){montre(b.getAttribute('data-iso'))};
+    b.onpointerleave=eteint;
+    b.onclick=function(){dscOuvrirJour(b.getAttribute('data-iso'))};
+  });
+  h.querySelectorAll('.dsc-mj[data-iso]').forEach(function(m){
+    m.addEventListener('pointerenter',function(){allume(m.getAttribute('data-iso'))});
+    m.addEventListener('pointerleave',function(){allume(null)});
+    if(fin&&!m.disabled){
+      m.addEventListener('pointermove',function(e){var q=m.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+        m.style.setProperty('--px',(px*100).toFixed(1)+'%');m.style.setProperty('--py',(py*100).toFixed(1)+'%');
+        m.style.setProperty('--rx',((.5-py)*14).toFixed(2)+'deg');m.style.setProperty('--ry',((px-.5)*14).toFixed(2)+'deg')});
+      m.addEventListener('pointerleave',function(){m.style.removeProperty('--rx');m.style.removeProperty('--ry')});
+    }
+  });
+  // Les règles : une case du cadran et sa ligne s'allument ensemble.
+  var regle=function(k,on){if(k)h.querySelectorAll('[data-k="'+CSS.escape(k)+'"]').forEach(function(e){e.classList.toggle('lie',on)})};
+  h.querySelectorAll('.dsc-cad-s .sg[data-k]').forEach(function(g){
+    g.onpointerenter=function(){regle(g.getAttribute('data-k'),true)};
+    g.onpointerleave=function(){regle(g.getAttribute('data-k'),false)};
+    g.onclick=function(){var r=h.querySelector('.dsc-it[data-k="'+CSS.escape(g.getAttribute('data-k'))+'"]');
+      if(r){r.scrollIntoView({block:'center',behavior:dscCalme()?'auto':'smooth'});r.focus({preventScroll:true})}};
+  });
+  h.querySelectorAll('.dsc-it[data-k]').forEach(function(r){
+    r.addEventListener('pointerenter',function(){regle(r.getAttribute('data-k'),true)});
+    r.addEventListener('pointerleave',function(){regle(r.getAttribute('data-k'),false)});
+  });
+  // Les plaques des comptes : un projecteur suit la souris.
+  if(fin)h.querySelectorAll('.dsc-carte').forEach(function(c){
+    c.onpointermove=function(e){var q=c.getBoundingClientRect();c.style.setProperty('--px',((e.clientX-q.left)/q.width*100).toFixed(1)+'%');c.style.setProperty('--py',((e.clientY-q.top)/q.height*100).toFixed(1)+'%')};
+  });
+}
+
+/* ── Ce qui bouge ──
+   L'arrivée (dscAnimer : sur la page, ou d'un jour à l'autre, la page tourne dans le sens du jour choisi) : le mot du jour
+   se resserre, le sol se pose, les cases du cadran s'allument une à une, l'anneau et la courbe se tracent, les barres
+   poussent, les chiffres comptent, les instruments arrivent en cascade. Une case cochée (dscVient) : sa ligne et ses cases
+   s'allument, le score et l'anneau vont de l'ancienne valeur à la nouvelle (dscTween). Les plaques paraissent quand on les
+   voit (dscRv). Rien en mouvement réduit. */
+function dscAnimer(h,dir){
+  dscFinAnim(h);void h.offsetWidth;
+  // sur la page, tout arrive (dsc-anim) ; d'un jour à l'autre, le pupitre se refait et glisse dans le sens du jour (dsc-jour)
+  h.classList.add(dir?'dsc-jour':'dsc-anim');if(dir)h.classList.add(dir>0?'dsc-glisse-d':'dsc-glisse-g');
+  DSC.tAnim=setTimeout(function(){dscFinAnim(h)},2800);
+  h.querySelectorAll('.dsc-salle [data-v]').forEach(function(el,i){dscCompter(el,0,+el.getAttribute('data-v'),900+Math.min(i,6)*70)});
+}
+function dscFinAnim(h){clearTimeout(DSC.tAnim);h.classList.remove('dsc-anim','dsc-jour','dsc-glisse-d','dsc-glisse-g')}
+// Un nombre va de « de » à « a » (le texte final est celui du rendu).
+function dscCompter(el,de,a,D){
+  if(dscCalme()||de===a||isNaN(de)||isNaN(a))return;
+  var fin=el.textContent, t0=0;
+  el.textContent=String(de);
+  requestAnimationFrame(function pas(t){
+    if(!el.isConnected)return;
+    if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    el.textContent=k<1?String(Math.round(de+(a-de)*e)):fin;
+    if(k<1)requestAnimationFrame(pas);
+  });
+}
+// Ce que montrait le dessin d'avant (le ton, le score, l'anneau, la barre du jour, les instruments).
+function dscAvant(h){var o={};h.querySelectorAll('[data-avant]').forEach(function(e){o[e.getAttribute('data-avant')]=e.getAttribute('data-val')});return o}
+function dscTween(h,av){
+  h.querySelectorAll('[data-avant]').forEach(function(e){
+    var cle=e.getAttribute('data-avant'), a=av[cle], b=e.getAttribute('data-val');
+    if(a==null||a===b)return;
+    // Le pupitre change de ton (orange → vert…) : le sol et le halo se rallument.
+    if(cle==='ton'){e.classList.remove('vire');void e.offsetWidth;e.classList.add('vire');setTimeout(function(){e.classList.remove('vire')},1300);return}
+    var x=+a, y=+b; if(isNaN(x)||isNaN(y))return;
+    var aller=function(prop,de,vers){e.style.transition='none';e.style[prop]=de;void e.getBoundingClientRect();e.style.transition='';e.style[prop]=vers};
+    if(cle==='an')aller('strokeDasharray',x+' 100',y+' 100');
+    else if(cle==='pt')aller('transform','rotate('+(x*3.6).toFixed(1)+'deg)','rotate('+(y*3.6).toFixed(1)+'deg)');
+    else if(cle==='bar')aller('height',x+'%',y+'%');
+    else dscCompter(e,x,y,560);
+  });
+}
+// La règle qu'on vient de cocher (ou toutes celles d'un « Tout cocher ») : sa ligne et ses cases s'allument.
+function dscVient(h){
+  var V=DSC.vient; DSC.vient=null;
+  if(!V||dscCalme())return;
+  (Array.isArray(V)?V:[V]).forEach(function(k,i){
+    h.querySelectorAll('[data-k="'+CSS.escape(k)+'"]').forEach(function(e){e.style.setProperty('--v',Math.min(i,14));e.classList.add('vient')});
+  });
+  clearTimeout(DSC.tVient);DSC.tVient=setTimeout(function(){h.querySelectorAll('.vient').forEach(function(e){e.classList.remove('vient')})},1800);
+}
+// Les plaques paraissent quand on les voit ; une plaque déjà vue ne rejoue pas quand une case la redessine.
+var DSC_RV=null;
+function dscRv(h){
+  var calme=dscCalme()||!('IntersectionObserver' in window);
+  if(DSC_RV)DSC_RV.disconnect();
+  if(!calme&&!DSC_RV)DSC_RV=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){DSC_RV.unobserve(x.target);dscVoir(x.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+  h.querySelectorAll('.dsc-rv').forEach(function(e){
+    if(calme||DSC.vus[e.getAttribute('data-rv')]){e.classList.add('vu','deja');return}
+    DSC_RV.observe(e);
+  });
+}
+function dscVoir(e){DSC.vus[e.getAttribute('data-rv')]=1;e.classList.add('vu');setTimeout(function(){e.classList.add('fini')},2600)}
+// Le focus clavier survit au nouveau dessin : on le rend à l'équivalent (la même règle, le même bouton).
+function dscFocusAvant(h){
+  var a=document.activeElement;if(!a||a===document.body||!h.contains(a))return null;
+  return {k:a.getAttribute('data-k'),id:a.id,c:a.getAttribute('data-c'),lab:a.getAttribute('aria-label'),cls:typeof a.className==='string'?a.className.split(' ')[0]:'',
+    t:(a.textContent||'').trim().slice(0,40),sel:a.tagName==='TEXTAREA'?[a.selectionStart,a.selectionEnd]:null};
+}
+function dscFocusApres(h,f){
+  if(!f)return;
+  var e=null;
+  if(f.k)e=h.querySelector('.dsc-it[data-k="'+CSS.escape(f.k)+'"]');
+  else if(f.id)e=document.getElementById(f.id);
+  else if(f.cls){var l=[].slice.call(h.querySelectorAll('.'+CSS.escape(f.cls)));
+    e=l.find(function(x){return x.getAttribute('data-c')===f.c&&x.getAttribute('aria-label')===f.lab&&(x.textContent||'').trim().slice(0,40)===f.t})
+      ||l.find(function(x){return x.getAttribute('data-c')===f.c&&x.getAttribute('aria-label')===f.lab})||null}
+  if(!e||!e.focus)return;
+  e.focus({preventScroll:true});
+  if(f.sel&&e.setSelectionRange)try{e.setSelectionRange(f.sel[0],f.sel[1])}catch(_){}
+}
+// L'arrivée sur la page : switchView est enveloppé (sans toucher à index.html), comme pour les autres sections.
+(function(){
+  var oS=window.switchView;
+  if(typeof oS==='function')window.switchView=function(v){
+    if(v==='risk'&&(typeof currentView==='undefined'||currentView!=='risk'))DSC.entree=true;
+    return oS.apply(this,arguments);
+  };
+})();
 
 /* ── Effacer les règles d'une carte (la croix en haut à droite) ──
    « Pour tous les comptes » : les règles générales. Un compte : ses règles à
@@ -273,13 +662,15 @@ function dscCocher(key){
   var d=riskDay(k); d.checks=d.checks||{};
   if(d.checks[key])delete d.checks[key]; else d.checks[key]=true;
   dscMajVerdict(d);
+  DSC.vient=key;
   dscRendre(); riskSave();
 }
 function dscPoser(items,val){
   var k=dscIso(); if(k>todayISO())return;
-  var d=riskDay(k); d.checks=d.checks||{};
-  items.forEach(function(x){if(val)d.checks[x.key]=true;else delete d.checks[x.key]});
+  var d=riskDay(k), bouge=[]; d.checks=d.checks||{};
+  items.forEach(function(x){var avant=!!d.checks[x.key];if(val)d.checks[x.key]=true;else delete d.checks[x.key];if(avant!==!!val)bouge.push(x.key)});
   dscMajVerdict(d);
+  DSC.vient=bouge;
   dscRendre(); riskSave();
 }
 function dscTout(){dscPoser(riskItems(dscIso()),true)}
@@ -499,7 +890,7 @@ function dscCfgReglesHTML(){
     +liste
     +'<div class="dsc-add"><input id="dsc-new" maxlength="120" placeholder="Nouvelle règle, ex. « Pas plus de 3 trades par séance »" onkeydown="if(event.key===\'Enter\'){event.preventDefault();dscCfgAjouter()}" aria-label="Nouvelle règle"/>'
       +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgAjouter()">'+dscIco('plus')+'Ajouter</button></div>'
-    +'<p class="dsc-c-aide">Les jours en or sont ceux où la règle s’applique. Une règle retirée ne touche pas aux bilans déjà faits.</p>';
+    +'<p class="dsc-c-aide">Les jours allumés sont ceux où la règle s’applique. Une règle retirée ne touche pas aux bilans déjà faits.</p>';
 }
 function dscCfgTrouve(id){return DSC.cfg.B.regles.find(function(r){return r.id===id})}
 function dscCfgRegle(id,k,v){var r=dscCfgTrouve(id);if(!r)return;r[k]=String(v||'').trim().slice(0,k==='label'?120:200);if(k==='label'&&!r.label)r.label='Règle sans nom';dscCfgSale();dscCfgApercu()}

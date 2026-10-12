@@ -740,6 +740,14 @@ règles générales) où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot
 respecté suit toujours les cases — `vAuto` — et s'affiche en pastille sous l'anneau) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
 de la plus difficile). Un jour parfait = toutes les cases, ou jugé « Respecté ». `openRiskDay(k)` ouvre la
 Discipline à cette date (`dscOuvrirJour`) ; l'ancienne vue `riskday` n'est plus utilisée.
+**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres ») : en-tête (le jour ‹ ›, « Aujourd'hui »,
+« Configurer » en verre doré), **le pupitre** `.dsc-salle` (verre gris, sol, halo, faisceau, nom du jour géant en contour, point
+« en direct » : la question du soir, le score « N / M » qui compte, « Tout est respecté » ; **le cadran du jour**, une case par
+règle ; la courbe et le code-barres des 35 derniers jours ; cinq instruments : série, moyenne, jours parfaits, règles du jour,
+comptes suivis), puis la checklist du soir en plaques (« Pour tous les comptes », une par compte : cases en cartes, anneau, Tout
+cocher, Régler, ×), le mot du soir, les cinq dernières semaines et la règle par règle en plaques qui paraissent au défilement
+(`.dsc-rv` → `.vu` / `.fini`). Cocher allume la ligne, sa case du cadran et le score ; arrivée et changement de jour animés ;
+rien en mouvement réduit. Contenu blanc sur la matière du certificat, éléments au vert sombre.
 **Données** (inchangées pour l'historique) : `data.risk.days[iso] = {checks, conclusion, verdict, vAuto}` ;
 `data.risk.comptes[n] = {horaires, clip, parJour}` (fenêtres horaires et contrats max d'un compte, exception
 par jour de la semaine) ; **`data.risk.regles`** = une seule liste `{id, label, desc, accounts (vide = tous),

@@ -1,12 +1,44 @@
-// Discipline (ex-Risk Management) : reprise des règles par jour d'autrefois, bilan du soir
-// par compte, « Tout est respecté », jours ‹ ›, fenêtre Configurer (tous / par compte,
-// bibliothèque, horaires & contrats, aperçu), aucune fenêtre native.
+// Discipline (ex-Risk Management), refaite en salle de contrôle : reprise des règles par jour d'autrefois ; l'en-tête
+// (le jour ‹ ›, « Aujourd'hui », « Configurer » en verre doré, seul or de la page) ; le pupitre (la question du soir, le
+// score, le cadran — une case par règle —, le verdict sous l'anneau, la courbe et le code-barres des 35 derniers jours,
+// cinq instruments) ; la checklist du soir par compte (cocher, « Tout est respecté », la croix qui efface une carte) ;
+// cocher allume la ligne et sa case du cadran, le focus clavier reste sur la règle ; le mot du soir ; les cinq semaines
+// et la règle par règle (un clic sur un jour l'ouvre) ; la fenêtre Configurer (tous / par compte, bibliothèque, horaires
+// & contrats, aperçu) ; l'arrivée animée, rien en mouvement réduit ; rien ne déborde, aucune bulle title, aucun menu ni
+// case natifs, aucune fenêtre native, cibles de 40 px au doigt ; l'état sans aucune règle.
 //   node disc.mjs [largeur hauteur]
 import {ouvrir,S} from './base.mjs';
 const W=+process.argv[2]||1440, H=+process.argv[3]||900;
 const {p,errs,fin}=await ouvrir(8441,W,H,false);
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+// Rien ne sort de la page ni de son hôte (les décors aria-hidden, découpés par leur plaque, ne comptent pas).
+const deborde=()=>p.evaluate(()=>{const Wi=innerWidth, out=[], h=document.getElementById('dsc').getBoundingClientRect();
+  if(document.documentElement.scrollWidth>Wi+1)out.push('page '+document.documentElement.scrollWidth);
+  document.querySelectorAll('#dsc *').forEach(e=>{if(e.closest('[aria-hidden="true"],svg'))return;const r=e.getBoundingClientRect();if(!r.width)return;
+    if(r.right>Math.min(Wi,h.right)+1||r.left<Math.max(0,h.left)-1)out.push((e.className&&String(e.className).split(' ')[0])||e.tagName)});
+  return [...new Set(out)].slice(0,8)});
+// Les règles de la maison : aucune bulle title, aucun menu ni case natifs ; au doigt (sous 860 px), des cibles de 40 px.
+// Sur la matière du certificat (fond vert, orange ou rouge sombre : la lueur de coin à 17 % sur le fond noir), le texte, les
+// chiffres et les icônes sont blancs — la couleur ne reste que sur le liseré, la lueur et les petits points d'état.
+const blancSurCertificat=()=>p.evaluate(()=>{
+  const teinte=c=>{const m=String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(!m)return 0;const v=[+m[1],+m[2],+m[3]];return Math.max(...v)-Math.min(...v)};
+  const out=[];let n=0;
+  document.querySelectorAll('#dsc *,#dsc-cfg *').forEach(e=>{
+    const s=getComputedStyle(e);if(s.display==='none'||!/rgba\((47, 203, 110|242, 85, 90|255, 159, 67), 0\.17\)/.test(s.backgroundImage))return;
+    if(!e.getBoundingClientRect().width)return;n++;
+    [e,...e.querySelectorAll('*')].forEach(x=>{
+      if(x.closest('.jd-flogo,img'))return;const cs=getComputedStyle(x);
+      const txt=[...x.childNodes].some(z=>z.nodeType===3&&z.textContent.trim());
+      if(txt&&teinte(cs.color)>30)out.push((x.getAttribute('class')||x.tagName).split(' ')[0]+' texte '+cs.color);
+      if(x.tagName==='svg'&&cs.stroke!=='none'&&teinte(cs.stroke)>30)out.push((e.getAttribute('class')||'').split(' ')[0]+' icône '+cs.stroke);
+    });
+  });
+  return {n,out:[...new Set(out)].slice(0,8)};
+});
+const reglesMaison=()=>p.evaluate(()=>({title:document.querySelectorAll('#dsc [title]').length,natif:document.querySelectorAll('#dsc select,#dsc input[type=checkbox]').length,
+  petits:innerWidth<860?[...document.querySelectorAll('#dsc button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&!b.disabled&&(r.height<39.5||r.width<39.5)})
+    .map(b=>String(b.className).split(' ')[0]+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)):[]}));
 await p.evaluate(()=>{
   window.saveUserData=async d=>{userDataCache=d};
   const auj=todayISO(), hier=(()=>{const d=new Date(auj+'T00:00:00');d.setDate(d.getDate()-1);return isoDay(d)})();
@@ -22,45 +54,118 @@ await p.evaluate(()=>{
       comptes:{C:{horaires:[{de:'15:30',a:'17:00'}],clip:2,parJour:{}}},
       days:{[hier]:{checks:{'rule:r1':true},conclusion:'Bien',verdict:'ok'}}}}));
   document.getElementById('login-overlay').style.display='none';document.getElementById('boot-overlay').style.display='none';
-  switchView('risk');
+  switchView('home');switchView('risk');
 });
 await p.waitForTimeout(900);
+const HIER=await p.evaluate(()=>{const d=new Date(todayISO()+'T00:00:00');d.setDate(d.getDate()-1);return isoDay(d)});
 const reg=await p.evaluate(()=>riskData().regles.map(r=>r.id+':'+(r.jours||[]).join('')).join(' '));
 ok(/r1:/.test(reg)&&/r2:/.test(reg)&&/r9:1\b/.test(reg)&&!/r1:\d/.test(reg),'règles reprises (r1, r2 tous les jours ; r9 le lundi) : '+reg);
 const nav=await p.evaluate(()=>document.querySelector('.nav-item[data-view="risk"]').innerText.trim());
 ok(/^Discipline/.test(nav),'menu : '+nav);
-const c0=await p.evaluate(()=>({h1:document.querySelector('#dsc h1').innerText,cartes:[...document.querySelectorAll('#dsc .dsc-carte .dsc-c-t b')].map(b=>b.innerText),
-  its:document.querySelectorAll('#dsc .dsc-it').length,pct:document.querySelector('.dsc-an-c b').innerText}));
-ok(/Aujourd’hui, as-tu tenu parole/.test(c0.h1)&&c0.cartes[0]==='Pour tous les comptes'&&c0.cartes.includes('TPT PRO+ 11')&&!c0.cartes.includes('Apex cramé'),'page : '+JSON.stringify(c0));
+// Les fonctions dont dépendent les autres modules (Mode Trading, équation, statistiques, monde, objectifs) sont là.
+ok(await p.evaluate(()=>['dscTenu','dscParfait','dscScoreDe','dscVerdictAuto','dscRegles','dscId','dscPhaseDe','dscItemsDe','dscRendre','dscMajNav','dscToast','dscCfgOuvrir','dscCfgFermer','dscOuvrirJour','openRiskDay','riskItems','mtDscEtat','eqCocherDiscipline']
+  .every(f=>typeof window[f]==='function')),'les fonctions partagées (dscTenu, dscParfait, mtDscEtat, eqCocherDiscipline…) sont là');
+
+// 1. L'arrivée et le pupitre
+const c0=await p.evaluate(HIER=>{const q=s=>document.querySelector(s), qa=s=>[...document.querySelectorAll(s)];
+  const it=riskItems(todayISO()), code=qa('#dsc .dsc-code i'), dore=qa('#dsc .dore'), cfg=q('#dsc-cfg-b');
+  return {hote:!!q('#view-risk.active #dsc[data-casse="non"] #dsc-salle'),anim:q('#dsc').classList.contains('dsc-anim'),
+    titre:q('#dsc .dsc-titre').innerText,h1:q('#dsc h1').innerText,cartes:qa('#dsc .dsc-carte .dsc-c-t b').map(b=>b.innerText),its:qa('#dsc .dsc-it').length,tot:it.length,
+    mot:q('#dsc .dsc-s-mot').textContent,jour:new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long'}),
+    sc:q('#dsc .dsc-sc b').textContent+' '+q('#dsc .dsc-sc span').textContent,pct:q('#dsc .dsc-cad-c b').innerText,
+    cases:qa('#dsc .dsc-cad-s .sg').length,casesOn:qa('#dsc .dsc-cad-s .sg.on').length,pill:q('#dsc .dsc-s-c .dsc-v').textContent,
+    ks:qa('#dsc .dsc-k .dsc-k-h').map(e=>e.textContent.trim()).join(','),
+    code:code.length,auj:code[code.length-1].className,hier:(q('#dsc .dsc-code i[data-iso="'+HIER+'"]')||{}).className,
+    tenus:code.filter(i=>!i.classList.contains('vide')).length,courbe:q('#dsc .dsc-cb').className,
+    mj:qa('#dsc .dsc-mj').length,ms:qa('#dsc .dsc-ms').length,mjAuj:(q('#dsc .dsc-mj.auj')||{}).dataset.iso,mjHier:(q('#dsc .dsc-mj[data-iso="'+HIER+'"]')||{}).className,
+    dore:dore.length,cfgDore:cfg.classList.contains('dore'),cfgCouleur:getComputedStyle(cfg).color}},HIER);
+ok(c0.hote&&c0.anim,'la page arrive : un seul hôte #dsc (data-casse="non"), le pupitre, l’arrivée animée (dsc-anim)');
+ok(/Aujourd’hui, as-tu tenu parole/.test(c0.titre)&&c0.h1==='Discipline'&&c0.cartes[0]==='Pour tous les comptes'&&c0.cartes.includes('TPT PRO+ 11')&&!c0.cartes.includes('Apex cramé'),
+  'page : '+JSON.stringify({titre:c0.titre,cartes:c0.cartes,its:c0.its}));
+ok(c0.mot.toLowerCase()===c0.jour&&c0.sc==='0 / '+c0.tot&&/^0\s*%$/.test(c0.pct)&&c0.cases===c0.tot&&!c0.casesOn&&/Bilan à faire/.test(c0.pill),
+  'pupitre : le jour en mot géant ('+c0.mot+'), score '+c0.sc+', cadran de '+c0.cases+' cases, '+c0.pct+', « '+c0.pill+' »');
+ok(c0.ks==='Série,Moyenne,Jours parfaits,Règles du jour,Comptes suivis','cinq instruments : '+c0.ks);
+ok(c0.code===35&&/\bvide\b/.test(c0.auj)&&/\bauj\b/.test(c0.auj)&&/\bok\b/.test(c0.hier)&&c0.tenus===1&&/\bvide\b/.test(c0.courbe),
+  'code-barres : 35 jours, hier parfait, aujourd’hui sans bilan ('+c0.tenus+' bilan), la courbe attend un deuxième bilan');
+ok(c0.mj===35&&c0.ms===5&&c0.mjAuj===await p.evaluate(()=>todayISO())&&/\bok\b/.test(c0.mjHier),'cinq semaines : 35 cases, 5 bilans de semaine, aujourd’hui marqué, hier parfait');
+ok(c0.dore===1&&c0.cfgDore&&c0.cfgCouleur==='rgb(241, 219, 148)','« Configurer » : la seule action en verre doré ('+c0.cfgCouleur+')');
 await p.screenshot({path:S+'shots/disc_'+W+'.png',fullPage:true});
-// Cocher une règle
-await p.locator('#dsc .dsc-it').first().click();await p.waitForTimeout(300);
-const c1=await p.evaluate(()=>{const d=riskData().days[todayISO()];return {n:Object.keys(d.checks).length,v:d.verdict,auto:!!d.vAuto,on:document.querySelectorAll('#dsc .dsc-it.on').length,pct:document.querySelector('.dsc-an-c b').innerText}});
-ok(c1.n===1&&c1.on===1&&c1.auto&&c1.v==='ko','une case cochée, verdict auto : '+JSON.stringify(c1));
-// Tout est respecté
-await p.click('#dsc .dsc-act .dsc-btn:not(.dore)');await p.waitForTimeout(400);
-const c2=await p.evaluate(()=>({pct:document.querySelector('.dsc-an-c b').innerText,parfait:!!document.querySelector('.dsc-hero.parfait'),v:riskData().days[todayISO()].verdict,serie:document.querySelector('.dsc-k b').innerText,h1:document.querySelector('#dsc h1').innerText}));
-ok(/100/.test(c2.pct)&&c2.parfait&&c2.v==='ok'&&/Journée parfaite/.test(c2.h1),'tout est respecté : '+JSON.stringify(c2));
+
+// 2. Cocher une règle : la ligne et sa case du cadran s'allument, le score suit, le verdict aussi
+const k1=await p.evaluate(()=>document.querySelector('#dsc .dsc-it').dataset.k);
+await p.locator('#dsc .dsc-it').first().click();await p.waitForTimeout(250);
+const c1=await p.evaluate(k=>{const d=riskData().days[todayISO()], q=s=>document.querySelector(s), e=CSS.escape(k);
+  return {n:Object.keys(d.checks).length,v:d.verdict,auto:!!d.vAuto,on:document.querySelectorAll('#dsc .dsc-it.on').length,
+    ligne:q('#dsc .dsc-it[data-k="'+e+'"]').className,cas:q('#dsc .dsc-cad-s .sg[data-k="'+e+'"]').getAttribute('class'),
+    pill:q('#dsc .dsc-s-c .dsc-v').textContent,ton:q('#dsc-salle').className}},k1);
+// le score et l'anneau vont de l'ancienne valeur à la nouvelle : on les lit une fois arrivés
+await p.waitForTimeout(300);await p.waitForFunction(()=>{const s=document.querySelector('#dsc .dsc-cad-c b span[data-val]'), b=document.querySelector('#dsc .dsc-sc b[data-val]');return (!s||s.textContent===s.dataset.val)&&(!b||b.textContent===b.dataset.val)},null,{timeout:4000}).catch(()=>{});
+const c1b=await p.evaluate(()=>({sc:document.querySelector('#dsc .dsc-sc b').textContent,pct:document.querySelector('#dsc .dsc-cad-c b').innerText.replace(/\s+/g,' ')}));
+ok(c1.n===1&&c1.on===1&&c1.auto&&c1.v==='ko','une case cochée, verdict auto : '+JSON.stringify({n:c1.n,v:c1.v,on:c1.on}));
+ok(/\bon\b/.test(c1.ligne)&&/\bvient\b/.test(c1.ligne)&&/\bon\b/.test(c1.cas)&&/\bvient\b/.test(c1.cas)&&c1b.sc==='1'&&/^20\s*%$/.test(c1b.pct)&&/Non respecté/.test(c1.pill),
+  'la ligne et sa case du cadran s’allument (vient), score 1, '+c1b.pct+', « '+c1.pill+' »');
+ok(/\bt-nul\b/.test(c1.ton),'ce soir, le pupitre reste neutre tant que tout n’est pas tenu ('+c1.ton.replace(/\s+/g,' ')+')');
+const cours=await p.evaluate(()=>{const a=todayISO();return {b:document.querySelector('#dsc .dsc-code i[data-iso="'+a+'"]').className,m:document.querySelector('#dsc .dsc-mj.auj').className}});
+ok(/\bcours\b/.test(cours.b)&&/\bcours\b/.test(cours.m),'ce soir, le jour est « en cours » (neutre) dans le code-barres et les cinq semaines');
+// Au clavier : Espace coche, le focus reste sur la même règle après le nouveau dessin
+const k2=await p.evaluate(()=>document.querySelectorAll('#dsc .dsc-it')[1].dataset.k);
+await p.evaluate(k=>document.querySelector('#dsc .dsc-it[data-k="'+CSS.escape(k)+'"]').focus(),k2);
+await p.keyboard.press('Space');await p.waitForTimeout(250);
+const fo1=await p.evaluate(()=>({k:document.activeElement.dataset.k,a:document.activeElement.getAttribute('aria-checked')}));
+await p.keyboard.press('Space');await p.waitForTimeout(250);
+const fo2=await p.evaluate(()=>({k:document.activeElement.dataset.k,a:document.activeElement.getAttribute('aria-checked')}));
+ok(fo1.k===k2&&fo1.a==='true'&&fo2.k===k2&&fo2.a==='false','au clavier : Espace coche puis décoche, le focus reste sur la règle');
+// Une case du cadran allume sa ligne
+const lie=await p.evaluate(k=>{const e=CSS.escape(k), g=document.querySelector('#dsc .dsc-cad-s .sg[data-k="'+e+'"]');
+  g.dispatchEvent(new PointerEvent('pointerenter'));const a=document.querySelector('#dsc .dsc-it[data-k="'+e+'"]').classList.contains('lie');
+  g.dispatchEvent(new PointerEvent('pointerleave'));const b=document.querySelector('#dsc .dsc-it[data-k="'+e+'"]').classList.contains('lie');return a&&!b},k2);
+ok(lie,'survoler une case du cadran allume sa règle');
+
+// 3. Tout est respecté : le pupitre passe au vert
+await p.click('#dsc-tout');await p.waitForTimeout(300);
+const vire=await p.evaluate(()=>document.getElementById('dsc-salle').className);
+await p.waitForTimeout(300);await p.waitForFunction(()=>{const s=document.querySelector('#dsc .dsc-cad-c b span[data-val]'), b=document.querySelector('#dsc .dsc-sc b[data-val]');return (!s||s.textContent===s.dataset.val)&&(!b||b.textContent===b.dataset.val)},null,{timeout:4000}).catch(()=>{});
+const c2=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {pct:q('#dsc .dsc-cad-c b').innerText,salle:q('#dsc-salle').className,v:riskData().days[todayISO()].verdict,
+  serie:q('#dsc .dsc-k.serie b').innerText,titre:q('#dsc .dsc-titre').innerText,tout:!!q('#dsc-tout'),bravo:!!q('#dsc .dsc-bravo'),
+  courbe:q('#dsc .dsc-cb').className,pts:document.querySelectorAll('#dsc .dsc-cb-pt').length,pill:q('#dsc .dsc-s-c .dsc-v').textContent}});
+ok(/100/.test(c2.pct)&&/\bt-ok\b/.test(c2.salle)&&c2.v==='ok'&&/Journée parfaite/.test(c2.titre)&&!c2.tout&&c2.bravo&&c2.pill==='Respecté','tout est respecté : '+JSON.stringify({pct:c2.pct,v:c2.v,titre:c2.titre,pill:c2.pill}));
+ok(/\bvire\b/.test(vire),'le pupitre change de ton : le sol et le halo se rallument (vire)');
+let bc=await blancSurCertificat();ok(bc.n>=5&&!bc.out.length,'sur le fond vert sombre, texte et icônes en blanc ('+bc.n+' éléments) '+(bc.out.length?JSON.stringify(bc.out):''));
 ok(/^2 jours/.test(c2.serie),'série : hier parfait + aujourd’hui = '+c2.serie);
+ok(!/\bvide\b/.test(c2.courbe)&&c2.pts===2,'la courbe se dessine dès deux bilans ('+c2.pts+' points)');
 // Mot du soir : plus de boutons de verdict, le verdict suit les cases
 ok(await p.evaluate(()=>!document.querySelector('#dsc .dsc-verd')),'pas de boutons Respecté / Partiel / Non respecté');
 await p.fill('#dsc-note','Bonne séance, un trade de trop.');await p.waitForTimeout(800);
-const c3=await p.evaluate(()=>{const d=riskData().days[todayISO()];return {v:d.verdict,auto:!!d.vAuto,c:d.conclusion}});
-ok(c3.v==='ok'&&c3.auto&&/trade de trop/.test(c3.c),'mot du soir enregistré, verdict d’après les cases : '+JSON.stringify(c3));
+const c3=await p.evaluate(()=>{const d=riskData().days[todayISO()];return {v:d.verdict,auto:!!d.vAuto,c:d.conclusion,vu:document.getElementById('dsc-saved').classList.contains('on')}});
+ok(c3.v==='ok'&&c3.auto&&/trade de trop/.test(c3.c)&&c3.vu,'mot du soir enregistré (« Enregistré »), verdict d’après les cases : '+JSON.stringify(c3));
 await p.locator('#dsc .dsc-it.on').first().click();await p.waitForTimeout(300);
 ok(await p.evaluate(()=>riskData().days[todayISO()].verdict==='partial'),'une case décochée : le verdict suit (partiel)');
-// Hier, puis demain
-await p.click('#dsc .dsc-nav .dsc-nb:first-child');await p.waitForTimeout(300);
-ok(/Le bilan du/.test(await p.textContent('#dsc h1')),'jour précédent : '+await p.textContent('#dsc h1'));
+
+// 4. Hier, puis demain : la page tourne dans le sens du jour choisi
+await p.click('#dsc .dsc-nav .dsc-nb:first-child');await p.waitForTimeout(250);
+const c4a=await p.evaluate(()=>({titre:document.querySelector('#dsc .dsc-titre').innerText,cls:document.getElementById('dsc').className,mot:document.querySelector('#dsc .dsc-s-mot').textContent}));
+ok(/Le bilan du/.test(c4a.titre)&&/dsc-jour/.test(c4a.cls)&&/dsc-glisse-g/.test(c4a.cls),'jour précédent : '+c4a.titre+' (la page glisse vers la gauche, « '+c4a.mot+' »)');
+bc=await blancSurCertificat();const filer=await p.evaluate(()=>document.querySelectorAll('#dsc .dsc-filer em').length);
+ok(filer>0&&bc.n>=3&&!bc.out.length,'un jour passé : « Laissé filer » ('+filer+') et le verdict en blanc sur le rouge sombre '+(bc.out.length?JSON.stringify(bc.out):''));
 await p.evaluate(()=>dscOuvrirJour(todayISO()));await p.click('#dsc .dsc-nav .dsc-nb:nth-child(3)');await p.waitForTimeout(300);
-const c4=await p.evaluate(()=>({h1:document.querySelector('#dsc h1').innerText,dis:document.querySelectorAll('#dsc .dsc-it[disabled]').length,tot:document.querySelectorAll('#dsc .dsc-it').length}));
-ok(/demain/.test(c4.h1)&&c4.dis===c4.tot&&c4.tot>0,'demain : cases à cocher le soir venu '+JSON.stringify(c4));
+const c4=await p.evaluate(()=>({titre:document.querySelector('#dsc .dsc-titre').innerText,dis:document.querySelectorAll('#dsc .dsc-it[disabled]').length,tot:document.querySelectorAll('#dsc .dsc-it').length,
+  fut:document.querySelectorAll('#dsc .dsc-cad-s .sg.futur').length,pill:document.querySelector('#dsc .dsc-s-c .dsc-v').textContent,tout:!!document.getElementById('dsc-tout'),note:!!document.getElementById('dsc-note')}));
+ok(/demain/.test(c4.titre)&&c4.dis===c4.tot&&c4.tot>0&&c4.fut===c4.tot&&c4.pill==='À venir'&&!c4.tout&&!c4.note,'demain : cases à cocher le soir venu '+JSON.stringify(c4));
+// Un clic sur une barre du code-barres, puis sur une case des cinq semaines, ouvre le jour
 await p.evaluate(()=>dscOuvrirJour(todayISO()));await p.waitForTimeout(300);
-// Configurer : tous les comptes
-await p.click('#dsc .dsc-act .dsc-btn.dore');await p.waitForSelector('#dsc-cfg.on');
+await p.click('#dsc .dsc-code i[data-iso="'+HIER+'"]');await p.waitForTimeout(300);
+const b1=await p.evaluate(()=>({k:DSC.date,titre:document.querySelector('#dsc .dsc-titre').innerText}));
+await p.click('#dsc .dsc-mj.auj');await p.waitForTimeout(300);
+const b2=await p.evaluate(()=>DSC.date===todayISO());
+ok(b1.k===HIER&&/Le bilan du/.test(b1.titre)&&b2,'un clic sur une barre ouvre ce jour ('+b1.titre+'), une case des cinq semaines aussi');
+
+// 5. Configurer : tous les comptes
+await p.click('#dsc-cfg-b');await p.waitForSelector('#dsc-cfg.on');
 await p.waitForTimeout(400);await p.screenshot({path:S+'shots/disc_cfg_'+W+'.png'});
 const t0=await p.evaluate(()=>[...document.querySelectorAll('#dsc-cfg .cpa-tabs button')].map(b=>b.innerText.replace(/\d+$/,'').trim()+(b.classList.contains('on')?'*':'')).join(','));
 ok(t0==='Règles*,Mes règles','tous les comptes : « Règles » par défaut, puis « Mes règles » ('+t0+')');
+const mo=await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#dsc-cfg .cpa-mode button.on'));return s.color+' | '+s.backgroundImage.slice(0,60)});
+ok(!/255, 138, 142|242, 85, 90/.test(mo),'« Tous les comptes » choisi en verre clair, pas au rouge des dépenses ('+mo+')');
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
 const ap0=await p.evaluate(()=>document.querySelector('#dsc-cfg .cpa-lot-h span').innerText);
 await p.fill('#dsc-new','Pas plus de 3 trades par séance');await p.press('#dsc-new','Enter');await p.waitForTimeout(200);
@@ -88,11 +193,15 @@ const hm=await p.evaluate(()=>({r:DSC.cfg.B.regles.some(r=>r.label==='Trader uni
 ok(hm.r&&hm.chip.join()==='10:00 → 11:30','horaires à la main → règle pour tous : '+JSON.stringify(hm));
 await p.evaluate(()=>{DSC.cfg.hm={de:'12:00',a:'12:00'};dscCfgHorairePerso()});await p.waitForTimeout(150);
 ok(await p.evaluate(()=>!DSC.cfg.B.regles.some(r=>/12:00 à 12:00/.test(r.label))),'début = fin : refusé');
+// Le petit mot (« Indique une heure… ») : du verre sombre, plus d'or plein
+const toast=await p.evaluate(()=>{const s=getComputedStyle(document.getElementById('dsc-toast'));return s.backgroundColor+' '+s.backgroundImage});
+ok(!/(212, 175, 55|224, 184, 74|246, 227, 161)/.test(toast),'le petit mot n’est plus en or plein ('+toast.slice(0,40)+')');
 await p.screenshot({path:S+'shots/disc_biblio_tous_'+W+'.png'});
 await p.click('#dsc-cfg .dsc-hman .dsc-r-cp button');await p.waitForTimeout(150);
 ok(await p.evaluate(()=>!DSC.cfg.B.regles.some(r=>/10:00 à 11:30/.test(r.label))),'la croix retire ces horaires');
 await p.click('#dsc-clip .cp-or');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>DSC.cfg.B.regles.some(r=>r.label==='2 contrats au maximum'&&!r.accounts.length)&&!!document.querySelector('#dsc-clip .dsc-clip-ok')),'pour tous les comptes, le clip devient une règle (« Réglé »)');
+ok(await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#dsc-clip .dsc-clip-ok'));return s.color==='rgb(242, 242, 244)'&&/radial-gradient/.test(s.backgroundImage)}),'« Réglé » : la matière du certificat, texte blanc');
 await p.click('#dsc-clip .cpa-qte button:last-child');await p.waitForTimeout(100);
 ok(await p.evaluate(()=>document.querySelector('#dsc-clip input').value==='3'&&/Mettre à jour/.test(document.querySelector('#dsc-clip .cp-or').innerText)),'+ : 3 contrats, « Mettre à jour »');
 await p.click('#dsc-clip .cp-or');await p.waitForTimeout(200);
@@ -110,7 +219,7 @@ ok(j1.J==='12345'&&j1.on===5&&/du lundi au vendredi/.test(j1.sous),'« Semaine �
 await p.fill('#dsc-new','Pas de trade le vendredi après 18h');await p.press('#dsc-new','Enter');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/vendredi après/.test(r.label)).jours.join('')==='12345'),'la règle ajoutée vaut pour ces 5 jours');
 await p.click('#dsc-cfg .dsc-apj-j button:nth-child(1)');await p.click('#dsc-cfg .dsc-apj-j button:nth-child(2)');await p.waitForTimeout(200);
-ok(await p.evaluate(()=>DSC.cfg.jours.join('')==='345'&&/\bM J V\b|M J V/.test('M J V')),'un clic retire un jour (mercredi, jeudi, vendredi restent)');
+ok(await p.evaluate(()=>DSC.cfg.jours.join('')==='345'),'un clic retire un jour (mercredi, jeudi, vendredi restent)');
 await p.screenshot({path:S+'shots/disc_jours_'+W+'.png'});
 await p.click('#dsc-cfg .dsc-apj-p button:nth-child(1)');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>DSC.cfg.jours.length===7),'« Tous » : retour à toute la semaine');
@@ -157,6 +266,7 @@ const c5=await p.evaluate(()=>({on:!!document.querySelector('#dsc-cfg.on'),regle
   cartes:[...document.querySelectorAll('#dsc .dsc-carte .dsc-c-t b')].map(b=>b.innerText),
   itA:riskItems(todayISO()).filter(x=>x.compte==='A').map(x=>x.label).join(' | ')}));
 ok(!c5.on&&c5.cartes.includes('Apex 50K')&&/3 contrats au maximum/.test(c5.itA)&&/revenge/.test(c5.itA)&&/fenêtre/.test(c5.itA),'enregistré, la page suit : '+JSON.stringify(c5));
+ok(await p.evaluate(()=>document.querySelectorAll('#dsc .dsc-cad-s .sg').length===riskItems(todayISO()).length),'le cadran suit les nouvelles règles : une case par règle');
 // La croix d'une carte : effacer les règles d'Apex 50K (la règle partagée reste pour Tradeday 07)
 await p.click('#dsc .dsc-carte:has(.dsc-c-t b:text-is("Apex 50K")) .dsc-c-x');await p.waitForTimeout(400);
 ok(/Effacer les règles de Apex 50K/.test(await p.evaluate(()=>document.body.innerText)),'croix : confirmation maison');
@@ -170,7 +280,7 @@ await p.click('#dsc .dsc-carte:first-child .dsc-c-x');await p.waitForTimeout(400
 await p.evaluate(()=>{const b=[...document.querySelectorAll('.jda-ov button')].find(b=>/^Effacer$/.test(b.textContent.trim()));b&&b.click()});await p.waitForTimeout(500);
 ok(nGen>0&&await p.evaluate(()=>!riskData().regles.some(r=>!(r.accounts||[]).length)&&![...document.querySelectorAll('#dsc .dsc-carte .dsc-c-t b')].some(b=>b.innerText==='Pour tous les comptes')),'règles pour tous effacées ('+nGen+')');
 // Fermer sans enregistrer : fenêtre maison
-await p.click('#dsc .dsc-act .dsc-btn.dore');await p.waitForSelector('#dsc-cfg.on');
+await p.click('#dsc-cfg-b');await p.waitForSelector('#dsc-cfg.on');
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(150);
 await p.fill('#dsc-new','Brouillon');await p.press('#dsc-new','Enter');await p.waitForTimeout(150);
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
@@ -179,9 +289,45 @@ await p.evaluate(()=>{const b=[...document.querySelectorAll('.jda-ov button')].f
 ok(await p.evaluate(()=>!document.querySelector('#dsc-cfg.on')&&!riskData().regles.some(r=>r.label==='Brouillon')),'fermé sans enregistrer le brouillon');
 // Depuis le calendrier : la journée d'hier
 await p.evaluate(()=>{switchView('calendar');const d=new Date(todayISO()+'T00:00:00');d.setDate(d.getDate()-1);openRiskDay(isoDay(d))});await p.waitForTimeout(500);
-ok(await p.evaluate(()=>currentView==='risk'&&/Le bilan du/.test(document.querySelector('#dsc h1').innerText)),'openRiskDay ouvre la Discipline à la bonne date');
-await p.evaluate(()=>dscOuvrirJour(todayISO()));await p.waitForTimeout(400);
+ok(await p.evaluate(()=>currentView==='risk'&&/Le bilan du/.test(document.querySelector('#dsc .dsc-titre').innerText)),'openRiskDay ouvre la Discipline à la bonne date');
+await p.evaluate(()=>dscOuvrirJour(todayISO()));await p.waitForTimeout(2800);
+
+// 6. Rien ne déborde, les règles de la maison, les plaques paraissent au défilement
+await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=360){scrollTo(0,y);await new Promise(r=>setTimeout(r,160))}scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,400))});
+const pasVu=await p.evaluate(()=>[...document.querySelectorAll('#dsc .dsc-rv')].filter(e=>!e.classList.contains('vu')).map(e=>e.dataset.rv+' '+Math.round(e.getBoundingClientRect().height)));
+ok(!pasVu.length,'les plaques paraissent quand on les voit (dsc-rv → vu) '+(pasVu.length?JSON.stringify(pasVu):''));
+await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
+let d=await deborde();ok(!d.length,W+'×'+H+' : rien ne déborde '+(d.length?JSON.stringify(d):''));
+let rm=await reglesMaison();ok(!rm.title&&!rm.natif,'aucune bulle title, aucun menu ni case natifs');
+if(W<860)ok(!rm.petits.length,'cibles d’au moins 40 px au doigt '+(rm.petits.length?JSON.stringify(rm.petits.slice(0,6)):''));
 await p.screenshot({path:S+'shots/disc_apres_'+W+'.png',fullPage:true});
+
+// 7. Mouvement réduit : rien ne bouge
+await p.emulateMedia({reducedMotion:'reduce'});
+await p.evaluate(()=>{switchView('home');switchView('risk')});await p.waitForTimeout(300);
+const calme=await p.evaluate(()=>({anim:document.getElementById('dsc').classList.contains('dsc-anim'),
+  enCours:[...document.querySelectorAll('#dsc *')].filter(e=>{const s=getComputedStyle(e);return s.animationName!=='none'&&parseFloat(s.animationDuration)>0}).length,
+  rv:[...document.querySelectorAll('#dsc .dsc-rv')].every(e=>e.classList.contains('deja')),
+  vis:[...document.querySelectorAll('#dsc .dsc-rv')].every(e=>getComputedStyle(e).opacity==='1')}));
+await p.evaluate(()=>{const k=document.querySelector('#dsc .dsc-it').dataset.k;dscCocher(k)});await p.waitForTimeout(100);
+const calme2=await p.evaluate(()=>!document.querySelector('#dsc .vient'));
+await p.evaluate(()=>{const k=document.querySelector('#dsc .dsc-it').dataset.k;dscCocher(k)});
+ok(!calme.anim&&!calme.enCours&&calme.rv&&calme.vis&&calme2,'mouvement réduit : rien ne bouge, tout est déjà là '+JSON.stringify(calme));
+await p.emulateMedia({reducedMotion:'no-preference'});
+
+// 8. Sans aucune règle : le pupitre dit quoi faire, l'action principale y passe (un seul or)
+await p.evaluate(()=>{const R=riskData();R.regles=[];R.comptes={};R.days={};switchView('home');switchView('risk')});await p.waitForTimeout(2800);
+const v=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {vide:!!q('#dsc-salle.vide'),titre:q('#dsc .dsc-titre').innerText,
+  or:[...document.querySelectorAll('#dsc .dore')].map(b=>b.textContent.trim()),cfg:q('#dsc-cfg-b').classList.contains('dore'),pas:document.querySelectorAll('#dsc .dsc-pa').length,
+  cartes:document.querySelectorAll('#dsc .dsc-carte').length,cases:document.querySelectorAll('#dsc .dsc-cad-s .sg.vide').length}});
+ok(v.vide&&/Ta discipline commence ici/.test(v.titre)&&v.or.length===1&&/Configurer mes règles/.test(v.or[0])&&!v.cfg&&v.pas===3&&!v.cartes&&v.cases===1,
+  'sans aucune règle : « '+v.titre+' », « Configurer mes règles » en verre doré, « Comment ça marche » en 3 gestes '+JSON.stringify({or:v.or,pas:v.pas}));
+const vb=await p.evaluate(async()=>{const o=window.dscCfgOuvrir;let a=[];window.dscCfgOuvrir=function(){a.push([].slice.call(arguments).join('|'))};
+  document.querySelector('#dsc-salle .dsc-btn.dore').click();[...document.querySelectorAll('#dsc-salle .dsc-btn')].find(b=>/toutes prêtes/.test(b.textContent)).click();window.dscCfgOuvrir=o;return a});
+ok(vb.length===2&&vb[1]==='tous||biblio','« Configurer mes règles » ouvre Configurer, « Partir des règles toutes prêtes » sa bibliothèque');
+d=await deborde();ok(!d.length,'sans aucune règle : rien ne déborde '+(d.length?JSON.stringify(d):''));
+rm=await reglesMaison();ok(!rm.title&&!rm.natif&&!rm.petits.length,'sans aucune règle : ni title ni natif'+(W<860?', cibles de 40 px':''));
+await p.screenshot({path:S+'shots/disc_vide_'+W+'.png',fullPage:true});
 ok(natives===0,'aucune fenêtre native');
 console.log(errs.length?errs.slice(0,5):'NO ERRORS');
 await fin();

@@ -14888,268 +14888,626 @@ html.v2 #acc2 .a2-se-gr{background:rgba(255,255,255,.025)!important;border:1px s
 @media (prefers-reduced-motion:reduce){#acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}}
 html.v2-calme #acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}
 /* ══════════════════════════════════════════════════════════════════
-   DISCIPLINE — la page du bilan du soir (#dsc) et la fenêtre Configurer
-   (#dsc-cfg, même matière que le centre d'ajout de la comptabilité).
+   DISCIPLINE — la page du bilan du soir (#dsc), refaite en salle de
+   contrôle comme les autres sections (choix de l'utilisateur), et la
+   fenêtre Configurer (#dsc-cfg, même matière que le centre d'ajout).
+   Le pupitre et les plaques : verre gris du site (--lg-*), mot géant en
+   contour, sol en perspective qui défile, halo qui suit la souris.
+   Couleurs : le vert pâle (#4BE08A) seulement sur les chiffres et le
+   texte posés sur le verre gris ; sur la matière du certificat (fond
+   vert, orange ou rouge sombre), texte, chiffres et icônes en blanc ;
+   cases, anneaux, barres, points et liserés au vert profond du
+   certificat (#2FCB6E à 45–55 %) ; partiel en orange, non tenu en rouge,
+   jamais de dégradé sur le vert ou le rouge ; le blanc n'est pas un
+   accent ; l'or n'a que l'action principale (« Configurer », verre doré
+   d'or-verre.css). Rien ne bouge en mouvement réduit.
    ══════════════════════════════════════════════════════════════════ */
-#dsc{--d-or:#D4AF37;--d-or-l:#F3DC8A;--d-or-s:rgba(212,175,55,.12);--d-vert:#2FCB6E;--d-rouge:#F2555A;--d-ink:#EDEDED;
-  --d-mute:rgba(237,237,237,.56);--d-mute2:rgba(237,237,237,.36);--d-filet:rgba(255,255,255,.08);
-  --d-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 38%)),var(--lg-teinte,rgba(15,15,17,.66));
-  display:grid;gap:18px;padding:28px 0 60px;color:var(--d-ink);font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums}
+#dsc{--d-ink:#EDEDF0;--d-mute:rgba(237,237,240,.58);--d-mute2:rgba(237,237,240,.4);--d-filet:rgba(255,255,255,.075);
+  --d-gt:#4BE08A;--d-ot:#FFB66B;--d-rt:#FF8A8E;
+  /* le vert profond du liseré de la carte certificat (variables de vert.css) : traits, anneaux, crans, courbes et liserés ;
+     petits points et icônes ; le fond d'une forme verte, toujours sombre. Même règle pour l'orange et le rouge. */
+  --d-ve:var(--ve,rgba(47,203,110,.45));--d-vp:var(--ve-p,rgba(47,203,110,.55));--d-vf:rgba(47,203,110,.12);--d-vl:drop-shadow(0 0 5px rgba(47,203,110,.22));
+  --d-of:rgba(255,159,67,.12);--d-ol:rgba(255,159,67,.55);--d-rf:rgba(242,85,90,.12);--d-rl:rgba(255,138,142,.5);
+  /* les petits points d'état, opaques : le vert, l'orange et le rouge à 55 % posés sur le fond sombre */
+  --d-pv:#217745;--d-po:#935E2C;--d-pr:#8B3538;
+  /* sur la matière du certificat (fond vert, orange ou rouge sombre), le texte et les icônes sont blancs */
+  --d-bl:#F2F2F4;--d-bl2:rgba(237,237,240,.6);
+  --d-cg:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
+  --d-co:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.17),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%);
+  --d-cr:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
+  --d-verre:var(--lg-teinte,rgba(15,15,17,.66));--d-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  display:block;container:dsc/inline-size;padding:28px 0 60px;color:var(--d-ink);font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums;min-width:0}
 #dsc *{box-sizing:border-box}
-#dsc button{font-family:inherit;letter-spacing:0;text-transform:none}
+#dsc button{font-family:inherit}
 #dsc svg{flex:0 0 auto}
-.dsc-carte,.dsc-hero,.dsc-soir,.dsc-bloc,.dsc-vide{background:var(--d-verre);border:1px solid var(--d-filet);border-radius:24px;
-  box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
-  -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
+/* le ton d'un bloc (r,g,b des éléments ; couleur du texte) : parfait, partiel, non tenu, neutre */
+#dsc .t-ok{--te:47,203,110;--tt:#4BE08A}
+#dsc .t-mi{--te:255,159,67;--tt:#FFB66B}
+#dsc .t-ko{--te:242,85,90;--tt:#FF8A8E}
+#dsc .t-nul{--te:150,150,160;--tt:#F4F4F6}
 
-/* Le haut : le jour, l'anneau, la série */
-.dsc-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(220px,260px);gap:28px;align-items:center;padding:28px 30px}
-.dsc-hero::before{content:'';position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(212,175,55,.16),transparent 70%)}
-.dsc-hero.parfait::before{background:radial-gradient(closest-side,rgba(47,203,110,.16),transparent 70%)}
-.dsc-hero>*{position:relative}
-.dsc-sur{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--d-or);text-transform:none}
-.dsc-sur svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.dsc-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
-.dsc-nav time{font-size:13.5px;font-weight:500;color:var(--d-mute);text-transform:capitalize;min-width:0}
-#dsc .dsc-nb{width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--d-ink);
-  background:rgba(255,255,255,.05);border:1px solid var(--d-filet);transition:background .2s,border-color .2s}
-#dsc .dsc-nb:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
-#dsc .dsc-auj{height:28px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;color:var(--d-or-l);background:var(--d-or-s);border:1px solid rgba(212,175,55,.35)}
-.dsc-hero h1{margin:4px 0 8px;font-size:clamp(24px,2.6vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.025em;color:#fff;text-transform:none}
-.dsc-hero p{margin:0;font-size:14px;color:var(--d-mute)}
-.dsc-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-#dsc .dsc-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;cursor:pointer;white-space:nowrap;
-  font-size:13.5px;font-weight:500;color:var(--d-ink);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s,box-shadow .2s}
+/* ══════════ L'en-tête : le jour et « Configurer » ══════════ */
+.dsc-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin:0 0 18px}
+.dsc-tete-t{min-width:0}
+.dsc-sur{display:block;font-size:12.5px;font-weight:500;color:var(--d-mute)}
+#dsc .dsc-tete h1{margin:2px 0 4px;font-size:30px;line-height:1.15;font-weight:700;color:#F4F4F6}
+.dsc-tete p{margin:0;font-size:13.5px;line-height:1.5;color:var(--d-mute);max-width:430px}
+.dsc-tete-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsc-nav{display:inline-flex;align-items:center;gap:2px;height:44px;padding:3px;border-radius:999px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.dsc-nav time{min-width:190px;padding:0 6px;text-align:center;font-size:13.5px;font-weight:600;color:#F2F2F4;white-space:nowrap}
+.dsc-nav time .ct{display:none}
+#dsc .dsc-nb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#E8E8EC;background:transparent;border:1px solid transparent;transition:background .2s,border-color .2s}
+#dsc .dsc-nb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsc-nb:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+#dsc .dsc-auj{height:44px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:#E8E8EC;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);transition:background .2s,border-color .2s}
+#dsc .dsc-auj:hover{background:rgba(255,255,255,.07)}
+#dsc .dsc-auj.on{color:#F6F6F8;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045));border-color:rgba(255,255,255,.16)}
+#dsc .dsc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:13.5px;font-weight:600;color:#E8E8EC;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.13);transition:background .2s,border-color .2s,color .2s,transform .2s}
 #dsc .dsc-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#dsc .dsc-btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
-#dsc .dsc-btn.dore{color:#1a1204;border-color:rgba(243,220,138,.6);background:linear-gradient(180deg,#F6E3A1,#E0B84A 55%,#C99A2E);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -10px rgba(212,175,55,.75)}
-#dsc .dsc-btn.dore:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 28px -10px rgba(212,175,55,.9)}
+#dsc .dsc-btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border-color:rgba(255,255,255,.24);color:#fff}
+#dsc .dsc-btn:active{transform:scale(.97)}
+/* l'action principale : le verre doré d'or-verre.css (ici sa matière, pour l'ancien thème) */
+#dsc .dsc-btn.dore{color:#F1DB94;background:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11)),rgba(24,20,12,.5);border-color:rgba(212,175,55,.42)}
+#dsc :is(.dsc-btn,.dsc-nb,.dsc-auj,.dsc-lien,.dsc-c-x,.dsc-it,.dsc-mj):focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
 
-.dsc-anneau{position:relative;width:172px;height:172px;display:grid;place-items:center}
-.dsc-anneau::before{content:'';position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(212,175,55,.2),rgba(212,175,55,.06) 62%,transparent 100%)}
-.dsc-anneau.parfait::before{background:radial-gradient(closest-side,rgba(47,203,110,.24),rgba(47,203,110,.07) 62%,transparent 100%)}
-.dsc-anneau.futur::before{display:none}
-.dsc-anneau>*{position:relative}
-.dsc-anneau>.dsc-an-c{position:absolute}
-.dsc-an{width:172px;height:172px;overflow:visible}
-/* Le halo déborde de l'anneau au lieu d'être coupé en carré par le cadre du dessin. */
-.dsc-mi{overflow:visible}
-.dsc-an .fond{stroke:rgba(255,255,255,.07)}
-#dsc svg.zero .arc{stroke-opacity:0}
-.dsc-an .arc{stroke:#E0B84A;filter:drop-shadow(0 0 10px rgba(212,175,55,.45));transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
-.dsc-anneau.parfait .arc{stroke:var(--d-vert);filter:drop-shadow(0 0 12px rgba(47,203,110,.55))}
-.dsc-anneau.futur .arc{stroke:rgba(255,255,255,.18);filter:none}
-.dsc-an-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
-.dsc-an-c b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff}
-.dsc-an-c b i{font-style:normal;font-size:20px;color:var(--d-mute);margin-left:2px}
-.dsc-an-c span{font-size:12px;color:var(--d-mute)}
-.dsc-v{margin-top:6px;font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
-.dsc-v.ok{color:#86efac;background:rgba(47,203,110,.14)}
-.dsc-v.partial{color:var(--d-or-l);background:var(--d-or-s)}
-.dsc-v.ko{color:#ffb3b5;background:rgba(242,85,90,.14)}
+/* ══════════ Le pupitre ══════════ */
+.dsc-salle{--te:150,150,160;--tt:#F4F4F6;position:relative;isolation:isolate;overflow:hidden;container:dscs/inline-size;margin:0 0 22px;border-radius:26px;
+  background-color:var(--d-verre);background-image:var(--d-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
+.dsc-s-fond{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.dsc-s-fond .sol{position:absolute;left:-30%;right:-30%;bottom:-8%;height:80%;transform:perspective(440px) rotateX(62deg);transform-origin:50% 100%;
+  background-image:linear-gradient(rgba(var(--te),.2) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--te),.2) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 80%);mask-image:linear-gradient(0deg,#000 5%,transparent 80%);opacity:.5;animation:dsc-sol 5.5s linear infinite}
+@keyframes dsc-sol{to{background-position:0 48px,0 0}}
+.dsc-s-fond .halo{position:absolute;width:640px;height:640px;left:calc(var(--mx,.3)*100% - 320px);top:calc(var(--my,.42)*100% - 320px);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(var(--te),.11),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
+.dsc-s-fond .rayon{position:absolute;top:-40%;bottom:-40%;width:20%;left:-30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);animation:dsc-rayon 8s ease-in-out infinite}
+@keyframes dsc-rayon{0%,55%{left:-30%}100%{left:130%}}
+/* le nom du jour, géant, en contour */
+.dsc-s-mot{position:absolute;z-index:0;right:2%;top:44%;transform:translate(calc((var(--mx,.5) - .5)*-34px),-50%);pointer-events:none;white-space:nowrap;font-style:normal;
+  font-size:clamp(84px,17cqi,200px);line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.dsc-s-haut{position:relative;z-index:1;display:grid;grid-template-columns:minmax(240px,1fr) auto minmax(270px,1.18fr);gap:28px;align-items:center;padding:28px 30px 26px;min-height:300px}
+.dsc-s-g{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dsc-lab{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;font-weight:600;color:rgba(237,237,240,.62)}
+.dsc-lab>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-lab em{flex:0 1 auto;min-width:0;margin-left:auto;font-style:normal;font-weight:500;color:var(--d-mute2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-live{position:relative;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:rgba(var(--te),.62)}
+.m-cours .dsc-live::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgba(var(--te),.62);animation:dsc-pouls 2s ease-out infinite}
+/* neutre (ce soir, un jour sans bilan) : le point « en direct », l'anneau et son point de tête gardent le vert profond */
+.dsc-salle:is(.t-ok,.t-nul) .dsc-live{background:var(--d-vp)}
+.dsc-salle:is(.t-ok,.t-nul) .dsc-live::after{border-color:var(--d-vp)}
+.dsc-salle:is(.t-ok,.t-nul) .dsc-cad-s .av{stroke:var(--d-ve)}
+.dsc-salle:is(.t-ok,.t-nul) .dsc-cad-s .pt circle{stroke:var(--d-vp)}
+.dsc-salle:is(.t-ok,.t-nul) .dsc-code i.sel::after{background:var(--d-vp)}
+@keyframes dsc-pouls{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(2.8);opacity:0}}
+#dsc .dsc-titre{margin:0;font-size:clamp(23px,2.25vw,31px);line-height:1.14;font-weight:650;color:#F6F6F8;overflow-wrap:break-word}
+.dsc-sc{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;line-height:1}
+.dsc-sc b{font-size:clamp(54px,5.2vw,76px);font-weight:700;color:var(--tt);filter:drop-shadow(0 0 22px rgba(var(--te),.16));transition:color .4s}
+.dsc-sc span{font-size:26px;font-weight:600;color:rgba(237,237,240,.46)}
+.dsc-sc em{flex:0 0 100%;margin-top:7px;font-style:normal;font-size:13px;font-weight:500;color:var(--d-mute)}
+.dsc-sous{margin:0;font-size:13px;line-height:1.5;color:var(--d-mute)}
+.dsc-s-p{margin:0;max-width:46ch;font-size:14px;line-height:1.6;color:var(--d-mute)}
+.dsc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.dsc-bravo{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--d-bl);background:var(--d-cg);border:1px solid var(--d-ve)}
+.dsc-bravo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
-.dsc-kpis{display:grid;gap:10px}
-.dsc-k{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
-.dsc-k-i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--d-or);background:var(--d-or-s);flex:0 0 auto}
-.dsc-k-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dsc-k.chaud .dsc-k-i{color:#ffb86b;background:rgba(255,140,50,.14);box-shadow:0 0 18px -4px rgba(255,140,50,.55)}
-.dsc-k div{display:grid;min-width:0}
-.dsc-k em{font-style:normal;font-size:11.5px;color:var(--d-mute)}
-.dsc-k b{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.01em}
-.dsc-k small{font-size:11.5px;color:var(--d-mute2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* le cadran du jour : la bague, une case par règle, l'anneau de l'avancement */
+.dsc-s-c{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.dsc-cad{position:relative;width:224px;height:224px}
+.dsc-cad::before{content:'';position:absolute;inset:16%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--te),.13),transparent 78%)}
+.dsc-cad-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dsc-cad-s .bg{transform-box:view-box;transform-origin:50% 50%;animation:dsc-bague 140s linear infinite}
+@keyframes dsc-bague{to{transform:rotate(360deg)}}
+.dsc-cad-s .bg line{stroke:rgba(255,255,255,.1);stroke-width:1.2;stroke-linecap:round}
+.dsc-cad-s .bg line.maj{stroke:rgba(255,255,255,.2);stroke-width:1.6}
+/* une case = une pastille : le liseré (.l) et, dessus, son fond sombre (.f) — la matière de la carte certificat */
+.dsc-cad-s .sg{cursor:pointer;transform-box:view-box;transform-origin:50% 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dsc-cad-s .sg path{fill:none;stroke-linecap:round;transition:stroke .3s}
+.dsc-cad-s .sg .l{stroke:rgba(255,255,255,.1);stroke-width:10.4}
+.dsc-cad-s .sg .f{stroke:#141417;stroke-width:8}
+.dsc-cad-s .sg.on{filter:var(--d-vl)}
+.dsc-cad-s .sg.on .l{stroke:var(--d-ve)}
+.dsc-cad-s .sg.on .f{stroke:#11231a}
+.dsc-cad-s .sg.ko .l{stroke:var(--d-rl)}
+.dsc-cad-s .sg.ko .f{stroke:#211416}
+.dsc-cad-s .sg.futur .l{stroke:rgba(255,255,255,.16);stroke-width:2.2;stroke-dasharray:2 5}
+.dsc-cad-s .sg.futur .f{display:none}
+.dsc-cad-s circle.sg.vide{fill:none;stroke:rgba(255,255,255,.12);stroke-width:6;stroke-dasharray:2 6;cursor:default}
+.dsc-cad-s .sg.lie{transform:scale(1.035)}
+.dsc-cad-s .sg.lie .l{stroke:rgba(255,255,255,.24)}
+.dsc-cad-s .sg.on.lie .l{stroke:var(--d-vp)}
+.dsc-cad-s .sg.ko.lie .l{stroke:rgba(255,138,142,.7)}
+.dsc-cad-s .tr{fill:none;stroke:rgba(255,255,255,.06);stroke-width:3}
+.dsc-cad-s .av{fill:none;stroke:rgba(var(--te),.5);stroke-width:3;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+.dsc-cad-s .pt{transform-box:view-box;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.dsc-cad-s .pt circle{fill:#0E0E10;stroke:rgba(var(--te),.62);stroke-width:2.5}
+.dsc-cad-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
+.dsc-cad-c b{font-size:44px;line-height:1;font-weight:650;color:#F4F4F6}
+.dsc-cad-c b i{font-style:normal;font-size:20px;font-weight:600;color:rgba(237,237,240,.5);margin-left:2px}
+.dsc-cad-c>span{max-width:120px;font-size:12px;line-height:1.3;color:var(--d-mute)}
+/* le verdict, sous l'anneau */
+.dsc-v{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:999px;font-style:normal;font-size:12px;font-weight:600;white-space:nowrap}
+.dsc-v.ok{color:var(--d-bl);background:var(--d-cg);border:1px solid var(--d-ve)}
+.dsc-v.partial{color:var(--d-bl);background:var(--d-co);border:1px solid rgba(255,159,67,.5)}
+.dsc-v.ko{color:var(--d-bl);background:var(--d-cr);border:1px solid rgba(255,138,142,.5)}
+.dsc-v:is(.ok,.partial,.ko)::before{content:'';width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--d-pv)}
+.dsc-v.partial::before{background:var(--d-po)}.dsc-v.ko::before{background:var(--d-pr)}
+.dsc-v.nul{color:var(--d-mute);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
 
-/* Les cartes : tous les comptes, puis un compte par carte */
-.dsc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
-.dsc-carte{padding:18px;display:flex;flex-direction:column;gap:14px;transition:border-color .3s,box-shadow .3s}
-.dsc-carte.plein{border-color:rgba(47,203,110,.35);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.14)),0 0 0 1px rgba(47,203,110,.12),0 16px 40px -20px rgba(47,203,110,.45)}
-.dsc-carte{position:relative}
-.dsc-carte header{display:flex;align-items:center;gap:12px;padding-right:22px}
-/* La croix : effacer les règles de la carte. Discrète, rouge au survol. */
-#dsc .dsc-c-x{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;
-  font-size:15px;line-height:1;color:var(--d-mute2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:color .2s,background .2s,border-color .2s}
-#dsc .dsc-c-x:hover,#dsc .dsc-c-x:focus-visible{color:#ffb3b5;background:rgba(242,85,90,.14);border-color:rgba(242,85,90,.45)}
-.dsc-c-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);overflow:hidden}
-.dsc-c-logo .jd-flogo{width:30px;height:30px;border-radius:8px;background:transparent}
-.dsc-c-logo i{font-style:normal;font-size:13px;font-weight:600;color:#fff}
-.dsc-c-logo.gen{color:var(--d-or);background:var(--d-or-s);border-color:rgba(212,175,55,.3)}
-.dsc-c-logo.gen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dsc-c-t{flex:1 1 auto;min-width:0;display:grid;gap:3px}
-.dsc-c-t b{font-size:15px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsc-c-t small{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--d-mute);overflow:hidden;white-space:nowrap}
-.dsc-ph{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;color:var(--d-or-l);background:var(--d-or-s)}
-.dsc-ph.funded{color:#4BE08A;background:rgba(47,203,110,.14)}
-.dsc-ph.live{color:#c4b5fd;background:rgba(139,92,246,.16)}
-.dsc-mini{position:relative;width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center}
-.dsc-mi{position:absolute;inset:0;width:46px;height:46px}
-.dsc-mi .fond{stroke:rgba(255,255,255,.08)}
-.dsc-mi .arc{stroke:#E0B84A;transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1)}
-.dsc-carte.plein .dsc-mi .arc{stroke:var(--d-vert)}
-.dsc-mini em{position:relative;font-style:normal;font-size:11px;font-weight:600;color:#fff}
-.dsc-its{display:grid;gap:8px}
-#dsc .dsc-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;
-  color:var(--d-ink);background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07);transition:background .2s,border-color .2s,transform .15s}
-#dsc .dsc-it:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)}
-#dsc .dsc-it:active{transform:scale(.99)}
-#dsc .dsc-it:focus-visible{outline:2px solid rgba(212,175,55,.6);outline-offset:2px}
-#dsc .dsc-it.on{background:linear-gradient(90deg,rgba(212,175,55,.11),rgba(212,175,55,.035));border-color:rgba(212,175,55,.32)}
-#dsc .dsc-it[disabled]{cursor:default;opacity:.62}
-.dsc-ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:transparent;
-  background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
-.dsc-ck svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .35s .05s ease-out}
-.dsc-it.on .dsc-ck{color:#1a1204;border-color:rgba(243,220,138,.8);background:radial-gradient(circle at 35% 30%,#FBEFC0,#E0B84A 55%,#B8892A);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 14px -2px rgba(212,175,55,.7);animation:dsc-pop .45s cubic-bezier(.3,1.6,.5,1)}
-.dsc-it.on .dsc-ck svg{stroke-dashoffset:0}
-@keyframes dsc-pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-.dsc-it-t{display:grid;gap:3px;min-width:0}
-.dsc-it-t b{font-size:14px;font-weight:500;color:#fff;line-height:1.3}
-.dsc-it-t small{font-size:12px;line-height:1.4;color:var(--d-mute)}
-.dsc-tag{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--d-mute);padding:4px 9px;border-radius:999px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
-.dsc-it-t .dsc-tag{justify-self:start;margin-top:3px;white-space:normal}
-.dsc-tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dsc-carte footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#dsc .dsc-lien{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:500;
-  color:var(--d-mute);background:transparent;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
-#dsc .dsc-lien svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-#dsc .dsc-lien:hover{color:var(--d-or-l);background:var(--d-or-s);border-color:rgba(212,175,55,.3)}
+/* les 35 derniers jours : la courbe et le code-barres */
+.dsc-s-d{display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch;justify-content:flex-end}
+.dsc-cb{position:relative;flex:1 1 auto;min-height:150px;cursor:crosshair}
+.dsc-cb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dsc-cb .cent{stroke:rgba(255,255,255,.12);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.dsc-cb .z{stroke:rgba(255,255,255,.07);stroke-width:1;vector-effect:non-scaling-stroke}
+.dsc-cb .aire{fill:rgba(47,203,110,.06)}
+.dsc-cb .ligne{fill:none;stroke:var(--d-ve);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dsc-cb-g{position:absolute;right:0;top:calc(10 / 138 * 100%);transform:translateY(-125%);font-size:10px;color:var(--d-mute2);pointer-events:none}
+.dsc-cb-pt{position:absolute;z-index:2;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#141417;border:2px solid rgba(var(--te),.62);pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.dsc-cb-pt.ok{border-color:var(--d-vp)}
+.dsc-cb-pt.mi{border-color:rgba(255,159,67,.75)}
+.dsc-cb-pt.ko{border-color:rgba(255,138,142,.72)}
+.dsc-cb-pt.cours{border-color:rgba(255,255,255,.42)}
+.dsc-cb-pt.sel{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+.dsc-cb-pt.sel.ok{background:var(--d-vp)}.dsc-cb-pt.sel.mi{background:rgba(255,159,67,.7)}.dsc-cb-pt.sel.ko{background:rgba(242,85,90,.7)}
+.dsc-cb-pt.lie{transform:scale(1.7)}
+.dsc-cb-pt.auj::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:1.5px solid currentColor;color:rgba(var(--te),.62);animation:dsc-pouls 2s ease-out infinite}
+.dsc-cb-pt.sel.cours{background:rgba(255,255,255,.2)}.dsc-cb-pt.auj.cours::after{color:rgba(255,255,255,.4)}
+.dsc-cb-pt.auj.ok::after{color:var(--d-vp)}.dsc-cb-pt.auj.mi::after{color:rgba(255,159,67,.7)}.dsc-cb-pt.auj.ko::after{color:rgba(255,138,142,.7)}
+.dsc-cb-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:rgba(255,255,255,.35);opacity:0;transition:opacity .2s;pointer-events:none}
+.dsc-cb-tip{position:absolute;z-index:3;display:grid;gap:2px;min-width:156px;padding:9px 12px;border-radius:12px;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px));
+  background:rgba(14,15,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);transition:opacity .15s}
+.dsc-cb-tip.g{transform:translate(calc(-100% - 14px),-50%)}
+.dsc-cb-tip.b{transform:translate(-50%,16px)}
+.dsc-cb-tip.g.b{transform:translate(calc(-100% - 14px),-30%)}
+.dsc-cb-tip small{font-size:10.5px;color:rgba(237,237,240,.55)}
+.dsc-cb-tip b{font-size:16px;font-weight:650;color:#F4F4F6}
+.dsc-cb-tip b.cours{color:#F4F4F6}.dsc-cb-tip b.ok{color:var(--d-gt)}.dsc-cb-tip b.mi{color:var(--d-ot)}.dsc-cb-tip b.ko{color:var(--d-rt)}
+.dsc-cb-tip em{font-style:normal;font-size:11px;color:rgba(237,237,240,.72)}
+.dsc-cb.vise .dsc-cb-x,.dsc-cb.vise .dsc-cb-tip{opacity:1}
+.dsc-cb.vide{display:grid;place-items:center;cursor:default;border-radius:16px;border:1px dashed rgba(255,255,255,.1)}
+.dsc-cb.vide span{padding:0 16px;text-align:center;font-size:12.5px;line-height:1.5;color:rgba(237,237,240,.45)}
+.dsc-code{display:flex;align-items:flex-end;gap:3px;height:56px;padding:0 1px;border-bottom:1px solid rgba(255,255,255,.12)}
+.dsc-code i{position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+.dsc-code i.lun{margin-left:4px}
+.dsc-code b{display:block;width:100%;max-width:18px;margin:0 auto;border-radius:3px 3px 0 0;transform-origin:50% 100%;transition:height .7s cubic-bezier(.2,.8,.2,1),filter .2s}
+#dsc .dsc-code i.ok b{background:var(--d-vf);box-shadow:inset 0 0 0 1px var(--d-ve)!important}
+#dsc .dsc-code i.mi b{background:var(--d-of);box-shadow:inset 0 0 0 1px var(--d-ol)!important}
+#dsc .dsc-code i.ko b{background:var(--d-rf);box-shadow:inset 0 0 0 1px var(--d-rl)!important}
+#dsc .dsc-code i.vide b{background:transparent;border:1px dashed rgba(255,255,255,.2);border-bottom:0}
+/* ce soir, tant que tout n'est pas tenu : le bilan en cours, neutre */
+#dsc .dsc-code i.cours b{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important}
+#dsc .dsc-code i:is(:hover,.lie) b{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important}
+#dsc .dsc-code i.ok:is(:hover,.lie) b{background:rgba(47,203,110,.14);box-shadow:inset 0 0 0 1px var(--d-vp)!important}
+#dsc .dsc-code i.mi:is(:hover,.lie) b{background:rgba(255,159,67,.16);box-shadow:inset 0 0 0 1px rgba(255,159,67,.8)!important}
+#dsc .dsc-code i.ko:is(:hover,.lie) b{background:rgba(242,85,90,.16);box-shadow:inset 0 0 0 1px rgba(255,138,142,.75)!important}
+#dsc .dsc-code i.cours:is(:hover,.lie) b{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.44)!important}
+.dsc-code i.sel::after{content:'';position:absolute;left:50%;top:-9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:rgba(var(--te),.62)}
+.dsc-axe{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--d-mute2)}
+.dsc-legende{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:11px;color:var(--d-mute)}
+.dsc-legende i{width:9px;height:9px;border-radius:3px;margin-left:6px}
+.dsc-legende i:first-child{margin-left:0}
+#dsc .dsc-legende i.ok{background:var(--d-vf);box-shadow:inset 0 0 0 1px var(--d-ve)!important}
+#dsc .dsc-legende i.mi{background:var(--d-of);box-shadow:inset 0 0 0 1px var(--d-ol)!important}
+#dsc .dsc-legende i.ko{background:var(--d-rf);box-shadow:inset 0 0 0 1px var(--d-rl)!important}
+#dsc .dsc-legende i.vide{border:1px dashed rgba(255,255,255,.28)}
 
-/* Le mot du soir */
-.dsc-soir{padding:20px 22px;display:grid;gap:14px;position:relative}
-.dsc-soir-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.dsc-soir-h b{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#fff}
-.dsc-soir-h b svg{width:17px;height:17px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dsc-soir-h span{font-size:12.5px;color:var(--d-mute)}
-#dsc #dsc-note{width:100%;min-height:92px;resize:vertical;padding:13px 15px;border-radius:16px;font:400 14px/1.55 inherit;font-family:inherit;color:#fff;
-  background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);outline:0;transition:border-color .2s,box-shadow .2s}
-#dsc #dsc-note:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.13)}
-.dsc-saved{position:absolute;right:22px;top:20px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#86efac;opacity:0;transition:opacity .3s}
-.dsc-saved svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.dsc-saved.on{opacity:1}
+/* les cinq instruments, sans cadre, à filets */
+.dsc-ks{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--d-filet)}
+.dsc-k{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 20px 17px;border-left:1px solid var(--d-filet);transition:background .3s}
+.dsc-k:first-child{border-left:0}
+.dsc-k:hover{background:rgba(255,255,255,.022)}
+.dsc-k-h{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:rgba(237,237,240,.52)}
+.dsc-k-h svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dsc-k b{font-size:27px;line-height:1.1;font-weight:650;color:#F2F2F4;white-space:nowrap}
+.dsc-k b small{font-size:.52em;font-weight:500;color:rgba(237,237,240,.55)}
+.dsc-k>em{font-style:normal;font-size:12px;line-height:1.4;color:var(--d-mute)}
+.dsc-k.serie.vive .dsc-k-h svg{stroke:#FF9D5C;filter:drop-shadow(0 0 6px rgba(255,140,60,.6));transform-origin:50% 90%;animation:dsc-flamme 1.5s ease-in-out infinite}
+@keyframes dsc-flamme{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14,1.22) rotate(3deg)}}
+.dsc-k.moy.ok b,.dsc-k.parf.ok b{color:var(--d-gt)}.dsc-k.moy.mi b{color:var(--d-ot)}.dsc-k.moy.ko b{color:var(--d-rt)}
+.dsc-k.parf.ok b small,.dsc-k.moy b small{color:rgba(237,237,240,.55)}
+.dsc-pips{display:flex;gap:3px;min-height:9px;overflow:hidden}
+.dsc-pips i{width:9px;height:9px;flex:0 0 9px;border-radius:3px}
+#dsc .dsc-pips i.ok{background:rgba(47,203,110,.14);box-shadow:inset 0 0 0 1px var(--d-ve)!important}
+#dsc .dsc-pips i.mi{background:rgba(255,159,67,.14);box-shadow:inset 0 0 0 1px var(--d-ol)!important}
+#dsc .dsc-pips i.ko{background:rgba(242,85,90,.14);box-shadow:inset 0 0 0 1px var(--d-rl)!important}
+.dsc-jg{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.dsc-jg u{display:block;height:100%;border-radius:999px;transform-origin:0 50%}
+#dsc .dsc-jg.ok u{background:var(--d-vf);box-shadow:inset 0 0 0 1px var(--d-ve)!important}
+#dsc .dsc-jg.mi u{background:var(--d-of);box-shadow:inset 0 0 0 1px var(--d-ol)!important}
+#dsc .dsc-jg.ko u{background:var(--d-rf);box-shadow:inset 0 0 0 1px var(--d-rl)!important}
+.dsc-k-an,.dsc-k-lg{display:flex;align-items:center;gap:10px;min-width:0}
+.dsc-an{width:34px;height:34px;flex:0 0 34px}
+.dsc-an circle{fill:none;stroke-width:3.4}
+.dsc-an .f{stroke:rgba(255,255,255,.09)}
+.dsc-an .v{stroke:var(--d-ve);stroke-linecap:round}
+.dsc-lgs{display:flex;align-items:center}
+#dsc .dsc-lgs>*{width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:9px!important;margin-left:-9px;border:2px solid #141416}
+#dsc .dsc-lgs>*:first-child{margin-left:0}
 
-/* Le bas : cinq semaines, règle par règle */
-.dsc-bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.dsc-bloc{padding:20px 22px}
-.dsc-bloc header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.dsc-bloc header b{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#fff}
-.dsc-bloc header b svg{width:16px;height:16px;fill:none;stroke:var(--d-or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dsc-bloc header>span{font-size:12px;color:var(--d-mute)}
-.dsc-leg{display:inline-flex;align-items:center;gap:5px}
-.dsc-leg i{width:11px;height:11px;border-radius:4px;display:inline-block}
-.dsc-leg i.p0,#dsc .dsc-j.p0{background:rgba(242,85,90,.38)}
-.dsc-leg i.p40,#dsc .dsc-j.p40{background:rgba(212,175,55,.3)}
-.dsc-leg i.p70,#dsc .dsc-j.p70{background:rgba(212,175,55,.62)}
-.dsc-leg i.p100,#dsc .dsc-j.p100{background:linear-gradient(135deg,#F6E3A1,#D4AF37)}
-.dsc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dsc-cal>em{font-style:normal;text-align:center;font-size:11px;font-weight:500;color:var(--d-mute2);padding-bottom:2px}
-#dsc .dsc-j{aspect-ratio:1/1;border-radius:11px;cursor:pointer;display:grid;place-items:center;position:relative;border:1px solid transparent;
-  background:rgba(255,255,255,.035);transition:transform .15s,box-shadow .2s;padding:0}
-#dsc .dsc-j span{font-size:11.5px;font-weight:500;color:rgba(255,255,255,.55)}
-#dsc .dsc-j.p100 span,#dsc .dsc-j.p70 span{color:#1a1204;font-weight:600}
-#dsc .dsc-j.p100{box-shadow:0 0 14px -4px rgba(212,175,55,.8)}
-#dsc .dsc-j:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.2)}
-#dsc .dsc-j.vide{background:rgba(255,255,255,.025);border-style:dashed;border-color:rgba(255,255,255,.07)}
-#dsc .dsc-j.futur{opacity:.32;cursor:default;pointer-events:none}
-#dsc .dsc-j.sel{outline:2px solid var(--d-or-l);outline-offset:2px}
-#dsc .dsc-j.auj::after{content:'';position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
-.dsc-rr{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.dsc-rr li{display:grid;grid-template-columns:minmax(0,1fr) 54px;grid-template-rows:auto auto;gap:6px 12px;align-items:center}
-.dsc-rr li>span{font-size:13px;color:var(--d-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsc-rr li>i{grid-row:2;height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
-.dsc-rr li>i b{display:block;height:100%;width:var(--w);border-radius:999px;background:linear-gradient(90deg,#C99A2E,#F3DC8A)}
-.dsc-rr li.haut>i b{background:linear-gradient(90deg,#1f9d55,#2FCB6E)}
-.dsc-rr li.bas>i b{background:linear-gradient(90deg,#b8323a,#F2555A)}
-.dsc-rr li>em{grid-row:1;grid-column:2;text-align:right;font-style:normal;font-size:13px;font-weight:600;color:#fff}
-.dsc-rr li>small{grid-row:2;grid-column:2;text-align:right;font-size:11px;color:var(--d-mute2)}
+/* ══════════ Les plaques ══════════ */
+.dsc-pl{position:relative;isolation:isolate;overflow:hidden;margin:0 0 22px;padding:22px 24px;border-radius:26px;
+  background-color:var(--d-verre);background-image:var(--d-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
+.dsc-pl::before{content:'';position:absolute;left:28px;right:28px;top:0;height:2px;border-radius:0 0 3px 3px;background:rgba(255,255,255,.22);z-index:2;pointer-events:none}
+/* le liseré du haut, net, qui s'éteint aux bouts */
+.dsc-pl.dsc-sem::before{background:linear-gradient(90deg,transparent,var(--d-ve) 14%,var(--d-ve) 86%,transparent)}
+.dsc-pl-dec{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.dsc-pl-dec .mot{position:absolute;right:2%;top:12px;font-style:normal;font-size:clamp(64px,8vw,120px);line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.05);white-space:nowrap}
+.dsc-pl-dec .sol{position:absolute;left:-30%;right:-30%;bottom:-14%;height:44%;transform:perspective(440px) rotateX(64deg);transform-origin:50% 100%;
+  background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 80%);mask-image:linear-gradient(0deg,#000 5%,transparent 80%);opacity:.3;animation:dsc-sol 8s linear infinite}
+.dsc-pl-h,.dsc-st{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.dsc-pl-i{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F2F2F4;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11)}
+.dsc-pl-i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dsc-pl-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+#dsc .dsc-pl-t h2{margin:0;font-size:17px;line-height:1.3;font-weight:700;color:#F6F6F8}
+.dsc-pl-t em{font-style:normal;font-size:12.5px;line-height:1.45;color:rgba(237,237,240,.52)}
+.dsc-pl-pied{display:flex;justify-content:center;margin-top:12px}
 .dsc-rien{margin:0;font-size:13px;line-height:1.55;color:var(--d-mute)}
+#dsc .dsc-lien{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:600;
+  color:rgba(237,237,240,.66);background:transparent;border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+#dsc .dsc-lien svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsc-lien:hover{color:#F6F6F8;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 
-/* Rien à cocher */
-.dsc-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:44px 24px}
-.dsc-vide-i{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:var(--d-or);background:var(--d-or-s);box-shadow:0 0 30px -8px rgba(212,175,55,.6)}
-.dsc-vide-i svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.dsc-vide b{font-size:19px;font-weight:600;color:#fff}
-.dsc-vide>span{max-width:520px;font-size:13.5px;line-height:1.55;color:var(--d-mute)}
-.dsc-vide-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+/* ── la checklist du soir : une plaque par carte ── */
+.dsc-liste{margin:0 0 22px}
+.dsc-st{margin:0 0 14px}
+/* trois colonnes ; deux pour 1, 2 ou 4 comptes (des rangées pleines) ; moins quand la page est étroite */
+.dsc-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dsc-grille:is([data-n="1"],[data-n="2"],[data-n="4"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.dsc-carte{--te:150,150,160;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px 18px 10px;border-radius:24px;
+  background-color:var(--d-verre);background-image:var(--d-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.09));transition:border-color .4s}
+.dsc-carte::before{content:'';position:absolute;left:26px;right:26px;top:0;height:2px;border-radius:0 0 3px 3px;background:rgba(var(--te),.55);z-index:2;pointer-events:none;transition:background .4s}
+.dsc-carte.t-nul::before{background:rgba(255,255,255,.16)}
+.dsc-carte.t-ok::before{background:linear-gradient(90deg,transparent,var(--d-ve) 14%,var(--d-ve) 86%,transparent)}
+.dsc-carte::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--px,50%) var(--py,0%),rgba(255,255,255,.055),transparent 55%)}
+.dsc-carte:hover::after{opacity:1}
+.dsc-carte.plein{border-color:rgba(47,203,110,.32)}
+/* « Pour tous les comptes » en grand : toute la largeur, ses règles sur plusieurs colonnes */
+.dsc-carte.large{grid-column:1/-1}
+.dsc-carte.large .dsc-its{align-items:stretch}
+.dsc-its.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.dsc-its.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dsc-c-dec{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.dsc-c-dec .mot{position:absolute;right:16px;bottom:-14px;font-style:normal;font-size:88px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.05);white-space:nowrap}
+.dsc-carte.plein .dsc-c-dec::before{content:'';position:absolute;inset:0;background:radial-gradient(110% 70% at 0 0,rgba(47,203,110,.1),transparent 62%)}
+.dsc-c-h{display:flex;align-items:center;gap:12px;min-width:0;padding-right:34px}
+.dsc-c-logo{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.dsc-c-logo.gen{color:#F2F2F4;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11)}
+.dsc-c-logo.gen svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsc-c-logo .jd-flogo.dsc-lg{width:40px;height:40px;border-radius:12px}
+#dsc .dsc-c-logo .jd-flogo.dsc-lg img{padding:5px}
+.dsc-lg.sigle{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:13px;font-weight:700;color:#fff;
+  background:color-mix(in srgb,var(--fc) 22%,#121214);border:1px solid color-mix(in srgb,var(--fc) 45%,transparent)}
+.dsc-c-t{flex:1 1 auto;min-width:0;display:grid;gap:4px}
+.dsc-c-t b{font-size:15px;font-weight:650;color:#F6F6F8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-c-t small{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;color:var(--d-mute);overflow:hidden;white-space:nowrap}
+.dsc-ph{flex:0 0 auto;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:#E8E8EC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.dsc-ph.funded{color:var(--d-bl);background:var(--d-cg);border-color:var(--d-ve)}
+.dsc-ph.live{color:var(--d-bl);background:radial-gradient(120% 100% at 0 0,rgba(139,92,246,.2),transparent 62%),linear-gradient(160deg,#17141c,#0e0e0f 72%);border-color:rgba(196,181,253,.55)}
+/* le petit cadran de la plaque : une case par règle */
+.dsc-md{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center}
+.dsc-md svg{position:absolute;inset:0;width:48px;height:48px;overflow:visible}
+.dsc-md .sg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:4;stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
+.dsc-md .sg.on{stroke:var(--d-ve)}
+.dsc-md .sg.ko{stroke:var(--d-rl)}
+.dsc-md .sg.futur{stroke:rgba(255,255,255,.14);stroke-dasharray:1.5 3.5}
+.dsc-md .sg.lie{stroke-width:6}
+.dsc-md em{position:relative;font-style:normal;font-size:11.5px;font-weight:650;color:#F2F2F4}
+/* la croix : effacer les règles de la carte (rouge au survol) */
+#dsc .dsc-c-x{position:absolute;top:12px;right:12px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
+  color:rgba(237,237,240,.45);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:color .2s,background .2s,border-color .2s}
+#dsc .dsc-c-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#dsc .dsc-c-x:hover{color:var(--d-bl);background:var(--d-cr);border-color:rgba(255,138,142,.5)}
+/* une règle à cocher : la case maison ; tenue, la ligne prend la matière du certificat */
+.dsc-its{display:grid;gap:8px}
+#dsc .dsc-it{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:11px 14px;border-radius:16px;cursor:pointer;text-align:left;
+  color:var(--d-ink);background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);transition:background .3s,border-color .3s,transform .15s}
+#dsc .dsc-it:hover,#dsc .dsc-it.lie{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15)}
+#dsc .dsc-it:active{transform:scale(.99)}
+#dsc .dsc-it.on{background:var(--d-cg);border-color:var(--d-ve)}
+#dsc .dsc-it.on:hover,#dsc .dsc-it.on.lie{border-color:var(--d-vp)}
+#dsc .dsc-it[disabled]{cursor:default;opacity:.62}
+#dsc .dsc-it[disabled]:hover{background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.07)}
+.dsc-co{position:relative;width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;color:transparent;
+  background:rgba(0,0,0,.3);border:1.5px solid rgba(255,255,255,.2);transition:background .3s,border-color .3s,color .3s}
+.dsc-co svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+.dsc-it.on .dsc-co{color:var(--d-bl);background:radial-gradient(circle at 30% 25%,rgba(47,203,110,.16),transparent 70%),#0E0E10;border-color:var(--d-ve)}
+.dsc-it.on .dsc-co svg{stroke-dashoffset:0}
+.dsc-it-t{display:grid;gap:3px;min-width:0}
+.dsc-it-t b{font-size:14px;font-weight:550;line-height:1.3;color:#F4F4F6;overflow-wrap:break-word}
+.dsc-it-t small{font-size:12px;line-height:1.4;color:var(--d-mute)}
+.dsc-tag{justify-self:start;display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:3px 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:500;color:var(--d-mute);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.dsc-tag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dsc-it-e{font-size:11.5px;font-weight:600;white-space:nowrap}
+.dsc-it-e.ok{color:var(--d-bl)}.dsc-it-e.ko{color:var(--d-rt)}
+.dsc-c-p{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -6px}
 
-/* L'arrivée */
-#dsc.entree>section{animation:dsc-monte .55s cubic-bezier(.2,.8,.2,1) both}
-#dsc.entree>section:nth-child(2){animation-delay:.06s}
-#dsc.entree>section:nth-child(3){animation-delay:.12s}
-#dsc.entree>section:nth-child(4){animation-delay:.18s}
-#dsc.entree .dsc-carte{animation:dsc-monte .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.05s)}
-#dsc.entree .dsc-an .arc{animation:dsc-arc 1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes dsc-monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes dsc-arc{from{stroke-dasharray:0 999}}
+/* ── sans aucune règle : comment ça marche ── */
+.dsc-pas-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dsc-pa{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:18px 16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09)}
+.dsc-pa-n{position:absolute;right:12px;top:8px;font-style:normal;font-size:40px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1)}
+.dsc-pa b{font-size:14px;font-weight:650;color:#F2F2F4}
+.dsc-pa em{font-style:normal;font-size:12.5px;line-height:1.5;color:var(--d-mute)}
 
-@media (max-width:1100px){
-  .dsc-hero{grid-template-columns:minmax(0,1fr) auto}
-  .dsc-kpis{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+/* ── le mot du soir ── */
+.dsc-soir .dsc-pl-h{margin-bottom:14px}
+.dsc-saved{position:absolute;top:24px;right:24px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--d-gt);opacity:0;pointer-events:none;transition:opacity .3s}
+.dsc-saved svg{width:13px;height:13px;fill:none;stroke:var(--d-vp);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dsc-saved.on{opacity:1}
+.dsc-filer{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.dsc-filer>span{margin-right:4px;font-size:12px;font-weight:600;color:var(--d-mute)}
+.dsc-filer em{font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;color:var(--d-bl);background:var(--d-cr);border:1px solid rgba(255,138,142,.45)}
+#dsc #dsc-note{display:block;width:100%;min-height:106px;resize:vertical;padding:14px 16px;border-radius:16px!important;font:400 14px/1.6 var(--v-sans,'Geist',system-ui,sans-serif)!important;color:#F6F6F8!important;
+  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0;transition:border-color .2s}
+#dsc #dsc-note:focus{border-color:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.05)!important}
+
+/* ── le bas : les cinq semaines, la règle par règle ── */
+.dsc-bas{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start}
+.dsc-bas>.dsc-pl{margin:0}
+.dsc-sem .dsc-pl-h .dsc-legende{margin-left:auto}
+.dsc-mos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(84px,1.05fr);gap:6px}
+.dsc-mos>em{padding-bottom:2px;text-align:center;font-style:normal;font-size:11px;font-weight:600;color:var(--d-mute2)}
+.dsc-mos>em.dsc-ms-t{padding-left:8px;text-align:left}
+#dsc .dsc-mj{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1/1;min-height:40px;border-radius:12px;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);
+  transform:perspective(600px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .25s}
+#dsc .dsc-mj::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.12),transparent 60%)}
+#dsc .dsc-mj:hover::after{opacity:1}
+#dsc .dsc-mj b{font-size:13px;font-weight:600;line-height:1;color:rgba(255,255,255,.6)}
+#dsc .dsc-mj small{display:flex;align-items:center;font-size:10px;font-weight:600;line-height:1;color:var(--d-mute)}
+#dsc .dsc-mj small svg{width:12px;height:12px;fill:none;stroke:var(--d-bl);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsc-mj.ok{background:var(--d-cg);border-color:var(--d-ve)}
+#dsc .dsc-mj:is(.ok,.mi,.ko) b{color:var(--d-bl)}
+#dsc .dsc-mj:is(.ok,.mi,.ko) small{color:var(--d-bl2)}
+#dsc .dsc-mj.mi{background:var(--d-co);border-color:rgba(255,159,67,.5)}
+#dsc .dsc-mj.ko{background:var(--d-cr);border-color:rgba(255,138,142,.5)}
+#dsc .dsc-mj.vide{background:transparent;border:1px dashed rgba(255,255,255,.1)}
+#dsc .dsc-mj.cours{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.2)}
+#dsc .dsc-mj.cours b{color:var(--d-bl)}#dsc .dsc-mj.cours small{color:var(--d-bl2)}
+#dsc .dsc-mj.futur{opacity:.3;cursor:default;pointer-events:none;background:transparent;border-color:rgba(255,255,255,.05)}
+#dsc .dsc-mj:hover,#dsc .dsc-mj.lie{--ty:-3px;border-color:rgba(255,255,255,.24)}
+#dsc .dsc-mj.ok:hover,#dsc .dsc-mj.ok.lie{border-color:var(--d-vp)}
+#dsc .dsc-mj.sel{outline:1.5px solid rgba(255,255,255,.32);outline-offset:2px}
+#dsc .dsc-mj.auj b{min-width:24px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:#0E0E10;border:1.5px solid var(--d-ve);color:var(--d-bl)}
+.dsc-ms{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.dsc-ms span{font-size:10.5px;font-weight:600;color:var(--d-mute2)}
+.dsc-ms b{font-size:15px;line-height:1.1;font-weight:650;color:#F2F2F4;white-space:nowrap}
+.dsc-ms small{font-size:10.5px;color:var(--d-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsc .dsc-ms.ok{border-color:var(--d-ve);box-shadow:inset 0 1.5px 0 var(--d-ve)!important}
+#dsc .dsc-ms.mi{box-shadow:inset 0 1.5px 0 var(--d-ol)!important}
+#dsc .dsc-ms.ko{box-shadow:inset 0 1.5px 0 var(--d-rl)!important}
+.dsc-ms.ok b{color:var(--d-gt)}.dsc-ms.mi b{color:var(--d-ot)}.dsc-ms.ko b{color:var(--d-rt)}
+.dsc-ms.vide{background:transparent;border-style:dashed}
+.dsc-rr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.dsc-rr li{display:grid;grid-template-columns:34px minmax(0,1fr) 58px;grid-template-areas:"rg nm pc" "rg br nb";gap:6px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--d-filet)}
+.dsc-rr li:first-child{padding-top:2px}
+.dsc-rr li:last-child{border-bottom:0;padding-bottom:0}
+.dsc-rr .rg{grid-area:rg;font-style:normal;font-size:24px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.24)}
+.dsc-rr .nm{grid-area:nm;display:flex;align-items:center;gap:8px;min-width:0}
+.dsc-rr .nm>span{min-width:0;font-size:13.5px;font-weight:550;color:#ECECEF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsc-rr .nm em{flex:0 0 auto;padding:2px 8px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--d-bl);background:var(--d-cr);border:1px solid rgba(255,138,142,.5)}
+.dsc-rr .br{grid-area:br;display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.06)}
+.dsc-rr .br i{display:block;width:var(--w);height:100%;border-radius:999px;transform-origin:0 50%}
+#dsc .dsc-rr .ok .br i{background:var(--d-vf);box-shadow:inset 0 0 0 1px var(--d-ve)!important}
+#dsc .dsc-rr .mi .br i{background:var(--d-of);box-shadow:inset 0 0 0 1px var(--d-ol)!important}
+#dsc .dsc-rr .ko .br i{background:var(--d-rf);box-shadow:inset 0 0 0 1px var(--d-rl)!important}
+.dsc-rr li>b{grid-area:pc;text-align:right;font-size:14px;font-weight:650;color:#F2F2F4}
+.dsc-rr li.ok>b{color:var(--d-gt)}.dsc-rr li.mi>b{color:var(--d-ot)}.dsc-rr li.ko>b{color:var(--d-rt)}
+.dsc-rr li>small{grid-area:nb;text-align:right;font-size:11px;color:var(--d-mute2)}
+
+/* ══════════ Ce qui bouge ══════════ */
+@keyframes dsc-monte{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes dsc-fondu{from{opacity:0}to{opacity:1}}
+@keyframes dsc-mot{from{opacity:0;filter:blur(6px);transform:translate(0,-50%) scale(1.14)}to{opacity:1;filter:none}}
+@keyframes dsc-sol-in{from{opacity:0;transform:perspective(440px) rotateX(82deg)}to{opacity:.5}}
+@keyframes dsc-bague-in{from{opacity:0;transform:rotate(-70deg)}to{opacity:1;transform:none}}
+@keyframes dsc-case-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes dsc-anneau{from{stroke-dasharray:0 100}}
+@keyframes dsc-pt-in{from{transform:rotate(0deg)}}
+@keyframes dsc-trace{to{stroke-dashoffset:0}}
+@keyframes dsc-point{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@keyframes dsc-barre{from{transform:scaleY(0)}to{transform:none}}
+@keyframes dsc-pousse{from{transform:scaleX(0)}to{transform:none}}
+@keyframes dsc-rv{from{opacity:0;transform:translate(var(--rx0,0px),var(--ry0,26px)) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dsc-allume{from{opacity:0;transform:perspective(600px) translateY(14px) rotateX(-50deg) scale(.92)}to{opacity:1;transform:perspective(600px)}}
+/* l'arrivée sur la page : le pupitre se pose, le mot se resserre, le sol se pose, le cadran s'allume case après case, la
+   courbe se trace, les barres poussent, les chiffres comptent (dscCompter), les instruments arrivent en cascade */
+#dsc.dsc-anim .dsc-salle{animation:dsc-monte .7s cubic-bezier(.16,1,.3,1) both}
+#dsc.dsc-anim .dsc-tete>*{animation:dsc-monte .6s cubic-bezier(.16,1,.3,1) both}
+#dsc.dsc-anim .dsc-tete>:nth-child(2){animation-delay:.06s}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-mot{animation:dsc-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
+#dsc.dsc-anim .dsc-s-fond .sol{animation:dsc-sol-in 1.1s cubic-bezier(.16,1,.3,1) both,dsc-sol 5.5s linear 1.1s infinite}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-g>*{animation:dsc-monte .7s cubic-bezier(.16,1,.3,1) both}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-g>:nth-child(2){animation-delay:.06s}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-g>:nth-child(3){animation-delay:.12s}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-g>:nth-child(4){animation-delay:.18s}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-g>:nth-child(5){animation-delay:.24s}
+#dsc.dsc-anim .dsc-cad-s .bg{animation:dsc-bague-in 1.4s cubic-bezier(.16,1,.3,1) both,dsc-bague 140s linear 1.4s infinite}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-cad-s .sg{animation:dsc-case-in .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.3s + min(var(--k,0),40)*38ms)}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-cad-s .av{animation:dsc-anneau 1.3s cubic-bezier(.2,.8,.2,1) .35s both}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-cad-s .pt{animation:dsc-pt-in 1.3s cubic-bezier(.2,.8,.2,1) .35s both}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-cad-c{animation:dsc-fondu .8s ease .45s both}
+#dsc:is(.dsc-anim,.dsc-jour) .dsc-s-c>.dsc-v{animation:dsc-monte .6s cubic-bezier(.16,1,.3,1) .85s both}
+#dsc.dsc-anim .dsc-cb .ligne{stroke-dasharray:1;stroke-dashoffset:1;animation:dsc-trace 1.4s cubic-bezier(.45,0,.2,1) .3s forwards}
+#dsc.dsc-anim .dsc-cb .aire{animation:dsc-fondu .9s ease 1s both}
+#dsc.dsc-anim .dsc-cb-pt{animation:dsc-point .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--q,0)*42ms)}
+#dsc.dsc-anim .dsc-code b{animation:dsc-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.45s + var(--q,0)*22ms)}
+#dsc.dsc-anim .dsc-k{animation:dsc-monte .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + var(--n,0)*70ms)}
+.dsc-k:nth-child(2){--n:1}.dsc-k:nth-child(3){--n:2}.dsc-k:nth-child(4){--n:3}.dsc-k:nth-child(5){--n:4}
+#dsc.dsc-anim .dsc-jg u{animation:dsc-pousse 1s cubic-bezier(.16,1,.3,1) .8s both}
+#dsc.dsc-anim .dsc-an .v{animation:dsc-anneau 1.2s cubic-bezier(.2,.8,.2,1) .7s both}
+#dsc.dsc-anim .dsc-pips i{animation:dsc-point .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.6s + var(--p,0)*40ms)}
+/* d'un jour à l'autre : le mot du jour glisse dans le sens choisi, les plaques arrivent de ce côté */
+#dsc.dsc-jour.dsc-glisse-d .dsc-s-mot{animation-name:dsc-mot-d}
+#dsc.dsc-jour.dsc-glisse-g .dsc-s-mot{animation-name:dsc-mot-g}
+@keyframes dsc-mot-d{from{opacity:0;transform:translate(120px,-50%)}}
+@keyframes dsc-mot-g{from{opacity:0;transform:translate(-120px,-50%)}}
+#dsc.dsc-glisse-d{--rx0:40px;--ry0:0px}
+#dsc.dsc-glisse-g{--rx0:-40px;--ry0:0px}
+/* les plaques paraissent quand on les voit (dscRv : .vu), une fois ; déjà vues, elles ne rejouent pas (.deja) */
+#dsc .dsc-rv{animation:dsc-rv .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),8)*70ms);animation-play-state:paused}
+#dsc .dsc-rv.vu{animation-play-state:running}
+#dsc .dsc-rv:is(.deja,.fini){animation:none}
+#dsc .dsc-carte.vu:not(.fini):not(.deja) .dsc-it{animation:dsc-monte .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(min(var(--i,0),8)*70ms + .15s + min(var(--r,0),10)*45ms)}
+#dsc .dsc-carte.vu:not(.fini):not(.deja) .dsc-md .sg{animation:dsc-case-in .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),8)*70ms + .3s + min(var(--k,0),20)*40ms)}
+#dsc .dsc-sem.vu:not(.fini):not(.deja) .dsc-mj{animation:dsc-allume .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc((var(--r,0) + var(--c,0))*34ms + .2s)}
+#dsc .dsc-sem.vu:not(.fini):not(.deja) .dsc-mj.futur{animation-name:dsc-fondu}
+#dsc .dsc-sem.vu:not(.fini):not(.deja) .dsc-ms{animation:dsc-monte .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--r,0)*60ms + .45s)}
+#dsc .dsc-rr-p.vu:not(.fini):not(.deja) .br i{animation:dsc-pousse 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.25s + min(var(--n,0),12)*60ms)}
+#dsc .dsc-rr-p.vu:not(.fini):not(.deja) li{animation:dsc-monte .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.1s + min(var(--n,0),12)*50ms)}
+#dsc .dsc-pas.vu:not(.fini):not(.deja) .dsc-pa{animation:dsc-monte .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.15s + var(--n,0)*80ms)}
+/* une case qu'on vient de cocher : la ligne se balaie de lumière, la case saute et se coche, ses cases du cadran s'allument */
+@keyframes dsc-balaie{from{background-position:130% 0}to{background-position:-60% 0}}
+@keyframes dsc-coche{0%{transform:scale(.6)}60%{transform:scale(1.16)}100%{transform:none}}
+@keyframes dsc-decoche{0%{transform:scale(1.14)}100%{transform:none}}
+@keyframes dsc-trait-in{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+@keyframes dsc-case{0%{transform:none}35%{transform:scale(1.07)}100%{transform:none}}
+@keyframes dsc-case-m{0%{stroke-width:4}35%{stroke-width:7.5}100%{stroke-width:4}}
+#dsc .dsc-it.vient::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%) 0 0/250% 100% no-repeat;animation:dsc-balaie .9s cubic-bezier(.2,.8,.2,1) calc(var(--v,0)*45ms) both}
+#dsc .dsc-it.on.vient .dsc-co{animation:dsc-coche .5s cubic-bezier(.3,1.6,.5,1) calc(var(--v,0)*45ms) both}
+#dsc .dsc-it.on.vient .dsc-co svg{animation:dsc-trait-in .4s ease-out calc(var(--v,0)*45ms + .08s) both}
+#dsc .dsc-it.vient:not(.on) .dsc-co{animation:dsc-decoche .35s ease-out calc(var(--v,0)*45ms) both}
+#dsc .dsc-cad-s .sg.vient{animation:dsc-case .9s ease-out calc(var(--v,0)*45ms) both}
+#dsc .dsc-md .sg.vient{animation:dsc-case-m .9s ease-out calc(var(--v,0)*45ms) both}
+/* le pupitre change de ton (rouge → orange → vert) : le sol et le halo se rallument, les chiffres sautent */
+@keyframes dsc-vire-sol{0%{opacity:1}100%{opacity:.5}}
+@keyframes dsc-vire-halo{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes dsc-vire-n{0%{transform:scale(.92)}50%{transform:scale(1.06)}100%{transform:none}}
+.dsc-salle.vire .dsc-s-fond .sol{animation:dsc-vire-sol 1.2s cubic-bezier(.2,.8,.2,1) both,dsc-sol 5.5s linear infinite}
+.dsc-salle.vire .dsc-s-fond .halo{animation:dsc-vire-halo 1.2s ease-out both}
+.dsc-salle.vire :is(.dsc-sc b,.dsc-cad-c b){animation:dsc-vire-n .8s cubic-bezier(.3,1.6,.5,1) both}
+/* mouvement réduit : rien ne bouge */
+html.v2-calme #dsc,html.v2-calme #dsc *,html.v2-calme #dsc *::before,html.v2-calme #dsc *::after,html.v2-calme #dsc-toast{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#dsc,#dsc *,#dsc *::before,#dsc *::after,#dsc-toast{animation:none!important;transition:none!important}}
+
+/* ══════════ Les tailles ══════════ */
+@container dscs (max-width:900px){
+  .dsc-s-haut{grid-template-columns:minmax(0,1fr) auto;gap:22px 26px}
+  .dsc-s-d{grid-column:1/-1}
+  .dsc-cb{min-height:132px}
 }
-@media (max-width:760px){
-  #dsc{padding-top:16px;gap:14px}
-  .dsc-hero{grid-template-columns:minmax(0,1fr);padding:22px 18px;gap:18px;text-align:center}
-  .dsc-nav,.dsc-act{justify-content:center}
-  .dsc-anneau{margin:0 auto;width:150px;height:150px}.dsc-an{width:150px;height:150px}
-  .dsc-an-c b{font-size:38px}
-  .dsc-kpis{grid-template-columns:minmax(0,1fr);text-align:left}
-  .dsc-grille{grid-template-columns:minmax(0,1fr)}
+@container dscs (max-width:760px){
+  .dsc-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dsc-k:nth-child(4){border-left:0}
+  .dsc-k:nth-child(n+4){border-top:1px solid var(--d-filet)}
+}
+/* au téléphone : le cadran à côté du score, la frise dessous, les instruments deux par deux */
+@container dscs (max-width:580px){
+  .dsc-s-haut{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"lab lab" "ti ti" "c sc" "so so" "act act" "d d";gap:14px 16px;padding:20px 16px 18px;min-height:0}
+  .dsc-s-g{display:contents}
+  .dsc-lab{grid-area:lab}.dsc-titre{grid-area:ti}.dsc-sc,.dsc-s-p{grid-area:sc;align-self:center}.dsc-sous{grid-area:so}.dsc-act{grid-area:act}.dsc-s-c{grid-area:c}.dsc-s-d{grid-area:d}
+  .dsc-s-haut:has(.dsc-s-p){grid-template-areas:"lab lab" "ti ti" "c sc" "act act" "d d"}
+  .dsc-cad{width:150px;height:150px}
+  .dsc-cad-c b{font-size:32px}.dsc-cad-c b i{font-size:15px}.dsc-cad-c>span{font-size:11px;max-width:90px}
+  .dsc-sc b{font-size:52px}.dsc-sc span{font-size:22px}
+  .dsc-s-p{font-size:13px}
+  .dsc-act>*{flex:1 1 100%}
+  .dsc-s-mot{font-size:84px;top:auto;bottom:-6px;transform:none}
+  .dsc-cb{min-height:110px}
+  .dsc-code{height:44px;gap:2px}.dsc-code i.lun{margin-left:2px}
+  .dsc-axe{flex-wrap:wrap}.dsc-axe .dsc-legende{order:3;flex:0 0 100%;justify-content:flex-start}
+  .dsc-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsc-k{padding:14px 14px 15px}
+  .dsc-k:nth-child(odd){border-left:0}.dsc-k:nth-child(4){border-left:1px solid var(--d-filet)}
+  .dsc-k:nth-child(n+3){border-top:1px solid var(--d-filet)}
+  .dsc-k:last-child:nth-child(odd){grid-column:1/-1}
+  .dsc-k b{font-size:22px}
+}
+@container dsc (max-width:980px){
+  .dsc-grille,.dsc-grille[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsc-its.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container dsc (max-width:920px){
   .dsc-bas{grid-template-columns:minmax(0,1fr)}
-  #dsc .dsc-it{grid-template-columns:auto minmax(0,1fr)}
-  #dsc .dsc-it .dsc-tag{grid-column:2;justify-self:start}
-  .dsc-soir,.dsc-bloc{padding:18px 16px}
-  .dsc-saved{top:auto;bottom:10px;right:16px}
 }
-html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none!important}
+@container dsc (max-width:640px){
+  .dsc-grille,.dsc-grille[data-n],.dsc-its.c2,.dsc-its.c3{grid-template-columns:minmax(0,1fr)}
+  .dsc-pl{padding:18px 14px 16px;border-radius:22px}
+  .dsc-pl-dec .mot{font-size:64px}
+  .dsc-salle{border-radius:22px}
+  .dsc-pas-l{grid-template-columns:minmax(0,1fr)}
+  .dsc-mos{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .dsc-mos>.dsc-ms,.dsc-mos>em.dsc-ms-t{display:none}
+  .dsc-sem .dsc-pl-h .dsc-legende{margin-left:0;flex:0 0 100%}
+  .dsc-carte{padding:16px 14px 8px}
+  .dsc-rr li{grid-template-columns:28px minmax(0,1fr) 52px}
+  .dsc-rr .rg{font-size:20px}
+}
+@container dsc (max-width:380px){
+  .dsc-sem{padding-left:12px;padding-right:12px}
+  .dsc-mos{gap:3px}
+}
+@media (max-width:860px){
+  #dsc{padding-top:16px}
+  #dsc .dsc-nb{width:40px;height:40px}
+  .dsc-nav{height:48px}
+  #dsc .dsc-auj,#dsc .dsc-btn{height:48px}
+  #dsc .dsc-lien{height:40px}
+  #dsc .dsc-c-x{top:8px;right:8px;width:40px;height:40px;background:transparent;border-color:transparent}
+  #dsc .dsc-c-x::before{content:'';position:absolute;inset:7px;border-radius:50%;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);z-index:-1}
+  .dsc-c-h{padding-right:40px}
+}
+@media (max-width:640px){
+  .dsc-tete{flex-direction:column;align-items:stretch;gap:14px;margin-bottom:16px}
+  #dsc .dsc-tete h1{font-size:26px}
+  .dsc-tete-a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .dsc-nav{min-width:0}
+  .dsc-nav time{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .dsc-nav time .lg{display:none}.dsc-nav time .ct{display:inline}
+  #dsc .dsc-tete-a .dsc-btn{grid-column:1/-1}
+}
 
-/* ══ La fenêtre « Configurer » : la matière du centre d'ajout, en or ══ */
-.dsc-ov .cpa.dsc-c .cpa-mode button.on{color:var(--cp-or-l)!important;background:rgba(212,175,55,.16)!important}
-.dsc-ov .cpa-tabs em{background:var(--cp-or)}
+/* ══ La fenêtre « Configurer » : la matière du centre d'ajout ; l'or ne reste qu'aux actions principales ══ */
+/* « Tous les comptes » / « Par compte » : le choix en verre clair (le rouge des dépenses du centre d'ajout ne vaut pas ici) */
+html.v2 :is(#dsc-cfg .cpa-mode button.on,#dsc-c#dsc-c#dsc-c#dsc-c#dsc-c){color:#F4F4F6!important;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.dsc-ov .cpa.dsc-c .cpa-mode button.on{color:#F4F4F6;background:rgba(255,255,255,.1)}
+.dsc-ov .cpa-tabs em{background:rgba(255,255,255,.08);color:#EDEDF0}
 .dsc-ov svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dsc-ov .cpa-lab{display:flex;align-items:center;gap:7px}
-.dsc-ov .cpa-lab svg{width:14px;height:14px;color:var(--cp-or)}
+.dsc-ov .cpa-lab svg{width:14px;height:14px;color:rgba(237,237,240,.6)}
 .dsc-ov .cpa-lab-i{font-style:normal;color:var(--cp-mute2);font-weight:400}
 .dsc-cc{padding:0 0 16px;margin:0 0 16px!important;border-bottom:1px solid rgba(255,255,255,.07)}
 .dsc-grps{margin:0 0 10px}
 .dsc-cph{display:grid;gap:7px;margin:0 0 10px}
 .dsc-cph>span{font-size:11.5px;color:var(--cp-mute2)}
 .dsc-ov .cpa-chip .jd-flogo{width:20px;height:20px;border-radius:6px}
-.dsc-ov .cpa-coche{font-style:normal;color:var(--cp-or-l);font-size:12px}
+.dsc-ov .cpa-coche{font-style:normal;color:var(--ve-p,rgba(47,203,110,.55));font-size:12px}
 .dsc-ov .cpa-grp-i{font-style:normal}
-.dsc-nb-r{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;font-size:10.5px!important;color:#1a1204!important;background:var(--cp-or)}
+.dsc-nb-r{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;font-size:10.5px!important;color:#EDEDF0!important;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
 /* Par compte : les comptes choisis rappelés en tête des onglets, et la suite après le choix */
-.dsc-pour{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border-radius:14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.22)}
+.dsc-pour{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
 .dsc-pour>span{font-size:12px;color:var(--cp-mute);margin-right:2px}
 .dsc-pour b{font-size:12.5px;font-weight:500;color:#fff;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-.dsc-ov .dsc-pour-x{margin-left:auto;height:28px;padding:0 12px;border-radius:999px;cursor:pointer;font:500 12px/1 inherit;font-family:inherit;color:var(--cp-or-l);background:transparent;border:1px solid rgba(212,175,55,.35)}
-.dsc-ov .dsc-pour-x:hover{background:rgba(212,175,55,.12)}
-.dsc-suite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.25)}
+.dsc-ov .dsc-pour-x{margin-left:auto;height:28px;padding:0 12px;border-radius:999px;cursor:pointer;font:500 12px/1 inherit;font-family:inherit;color:#E8E8EC;background:transparent;border:1px solid rgba(255,255,255,.16)}
+.dsc-ov .dsc-pour-x:hover{background:rgba(255,255,255,.08)}
+.dsc-suite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1)}
 .dsc-suite span{font-size:13px;color:#fff}
 .dsc-c-vide .cp-btn{margin-top:8px}
 .dsc-c-aide{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--cp-mute2)}
 .dsc-c-intro{margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--cp-mute)}
 .dsc-c-intro b{color:#fff;font-weight:600}
-.dsc-c-vide{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 16px;margin:0 0 12px;border-radius:18px;border:1.5px dashed rgba(212,175,55,.3);background:rgba(212,175,55,.03)}
-.dsc-c-vide svg{width:26px;height:26px;color:var(--cp-or)}
+.dsc-c-vide{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 16px;margin:0 0 12px;border-radius:18px;border:1.5px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
+.dsc-c-vide svg{width:26px;height:26px;color:rgba(237,237,240,.6)}
 .dsc-c-vide b{font-size:14px;color:#fff}
 .dsc-c-vide span{font-size:12.5px;color:var(--cp-mute)}
 .dsc-rl{display:grid;gap:8px;margin:0 0 12px}
 .dsc-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 12px 12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
-.dsc-r:focus-within{border-color:rgba(212,175,55,.4)}
-.dsc-r-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--cp-or);background:rgba(212,175,55,.12);margin-top:2px}
+.dsc-r:focus-within{border-color:rgba(255,255,255,.22)}
+.dsc-r-i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#E8E8EC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);margin-top:2px}
 .dsc-r-i svg{width:16px;height:16px}
 .dsc-r-c{display:grid;gap:4px;min-width:0}
 .dsc-ov .dsc-r input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding:2px 0!important;height:auto!important;font-family:inherit;color:#fff!important}
 .dsc-ov .dsc-r .dsc-r-lab{font-size:14px!important;font-weight:600}
 .dsc-ov .dsc-r .dsc-r-desc{font-size:12.5px!important;color:var(--cp-mute)!important}
-.dsc-ov .dsc-r input:focus{box-shadow:0 1px 0 rgba(212,175,55,.6)!important}
+.dsc-ov .dsc-r input:focus{box-shadow:0 1px 0 rgba(255,255,255,.3)!important}
 .dsc-r-pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .dsc-r-j{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 .dsc-r-j button{width:26px;height:26px;border-radius:50%;cursor:pointer;font:600 11px/1 inherit;font-family:inherit;color:var(--cp-mute);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
 .dsc-r-j button:hover{color:#fff;border-color:rgba(255,255,255,.2)}
-.dsc-r-j button.on{color:#1a1204;border-color:rgba(243,220,138,.7);background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
+.dsc-r-j button.on{color:#F4F4F6;border-color:rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))}
 .dsc-r-jt{font-size:11.5px;color:var(--cp-mute2);margin-left:4px}
 .dsc-r-cps{display:inline-flex;gap:5px;flex-wrap:wrap}
 .dsc-r-cp{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 10px;border-radius:999px;font-size:11.5px;color:#ddd;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
@@ -15160,22 +15518,22 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-add{display:flex;gap:8px;align-items:center}
 .dsc-ov .dsc-add input{flex:1 1 auto;min-width:0;height:42px;padding:0 14px!important;border-radius:12px!important;font:400 14px/1.3 inherit;font-family:inherit;color:#fff!important;
   background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0}
-.dsc-ov .dsc-add input:focus{border-color:rgba(212,175,55,.55)!important;box-shadow:0 0 0 3px rgba(212,175,55,.13)!important}
+.dsc-ov .dsc-add input:focus{border-color:rgba(255,255,255,.26)!important;box-shadow:0 0 0 3px rgba(255,255,255,.05)!important}
 .dsc-ov .dsc-add .cp-btn{height:42px}
 .dsc-bc{margin:0 0 16px}
 .dsc-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;align-items:start}
 .dsc-b{display:grid;gap:4px;text-align:left;padding:13px 14px;border-radius:16px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:transform .2s,border-color .2s,background .2s}
-.dsc-b:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
+.dsc-b:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.055)}
 .dsc-b b{font-size:13.5px;font-weight:600}
 .dsc-b{position:relative}
-.dsc-b-tag{position:absolute;top:11px;right:12px;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--cp-or-l);background:rgba(212,175,55,.12)}
+.dsc-b-tag{position:absolute;top:11px;right:12px;font-style:normal;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:#E8E8EC;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .dsc-b:has(.dsc-b-tag) b{padding-right:86px}
 .dsc-b span{font-size:12px;line-height:1.4;color:var(--cp-mute)}
 .dsc-b em{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cp-or-l)}
 .dsc-b em svg{width:13px;height:13px;stroke-width:2.2}
 .dsc-b.deja{cursor:default;opacity:.6;transform:none}
 /* Tes propres horaires : une carte de saisie, pas un bouton */
-.dsc-b.dsc-hman{cursor:default;gap:6px;border-style:dashed;border-color:rgba(212,175,55,.3)}
+.dsc-b.dsc-hman{cursor:default;gap:6px;border-style:dashed;border-color:rgba(255,255,255,.16)}
 .dsc-b.dsc-hman:hover{transform:none}
 .dsc-hman-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
 .dsc-hman-l em{font-style:normal;color:var(--cp-mute)}
@@ -15183,7 +15541,7 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
   background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
 .dsc-ov .dsc-hman-l .cp-btn{height:36px;margin-left:auto}
 .dsc-hman-c{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
-.dsc-b.deja em{color:#4BE08A}.dsc-b.deja em svg{color:rgba(47,203,110,.85)}
+.dsc-b.deja em{color:#4BE08A}.dsc-b.deja em svg{color:var(--ve-p,rgba(47,203,110,.55))}
 /* Clip size : le réglage − / +, la répartition de tes trades par taille */
 .dsc-clip{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);display:grid;gap:14px}
 .dsc-clip-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -15191,15 +15549,16 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-clip-t{flex:1 1 160px;display:grid;gap:2px;min-width:0}
 .dsc-clip-t b{font-size:15px;font-weight:600;color:#fff}
 .dsc-clip-t span{font-size:12px;color:var(--cp-mute)}
-.dsc-ov .dsc-clip-ok{color:#86efac!important;border-color:rgba(47,203,110,.35)!important;background:rgba(47,203,110,.1)!important;opacity:1!important}
+.dsc-ov .dsc-clip-ok{color:#F2F2F4!important;border-color:var(--ve,rgba(47,203,110,.45))!important;opacity:1!important;
+  background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important}
 .dsc-clip-rep{display:grid;gap:6px}
 .dsc-cr{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;font-family:inherit;
   background:transparent;border:1px solid transparent;transition:background .2s,border-color .2s}
 .dsc-cr:hover{background:rgba(255,255,255,.04)}
-.dsc-cr.on{background:rgba(212,175,55,.08);border-color:rgba(212,175,55,.35)}
+.dsc-cr.on{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
 .dsc-cr span{font-size:12.5px;color:#ddd;text-align:left}
 .dsc-cr i{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
-.dsc-cr i b{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C99A2E,#F3DC8A)}
+.dsc-cr i b{display:block;height:100%;border-radius:999px;background:rgba(47,203,110,.12);box-shadow:inset 0 0 0 1px var(--ve,rgba(47,203,110,.45))!important}
 .dsc-cr em{font-style:normal;font-size:12.5px;font-weight:600;color:#fff;text-align:right}
 .dsc-clip-s{margin:0;font-size:12.5px;line-height:1.55;color:var(--cp-mute)}
 .dsc-clip-s b{color:#fff;font-weight:600}
@@ -15210,31 +15569,33 @@ html.v2-calme #dsc *,html.v2-calme #dsc{animation:none!important;transition:none
 .dsc-apj-p button{height:26px;padding:0 11px;border-radius:999px;cursor:pointer;font:500 11.5px/1 inherit;font-family:inherit;color:var(--cp-mute);
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:all .2s}
 .dsc-apj-p button:hover{color:#fff;border-color:rgba(255,255,255,.2)}
-.dsc-apj-p button.on{color:var(--cp-or-l);background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.45)}
+.dsc-apj-p button.on{color:#F4F4F6;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16)}
 .dsc-apj-t{font-size:11.5px;color:var(--cp-mute2)}
-.dsc-ap-jx{text-decoration:none;font-size:10.5px;font-weight:600;color:var(--cp-or-l);margin-left:4px;letter-spacing:.08em}
+.dsc-ap-jx{text-decoration:none;font-size:10.5px;font-weight:600;color:rgba(237,237,240,.72);margin-left:4px}
 .dsc-ap-l{gap:10px!important}
 .dsc-ap-g{list-style:none;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:grid;gap:8px}
 .dsc-ap-gh{display:flex;align-items:center;gap:9px}
 .dsc-ap-gh b{flex:1 1 auto;font-size:13px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsc-ap-gh em{font-style:normal;font-size:11px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#1a1204;background:var(--cp-or)}
+.dsc-ap-gh em{font-style:normal;font-size:11px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;color:#EDEDF0;background:rgba(255,255,255,.08)}
 .dsc-ap-lg{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.05);flex:0 0 auto;overflow:hidden}
 .dsc-ap-lg .jd-flogo{width:22px;height:22px}
-.dsc-ap-lg.gen{color:var(--cp-or);background:rgba(212,175,55,.12)}
+.dsc-ap-lg.gen{color:#E8E8EC;background:rgba(255,255,255,.06)}
 .dsc-ap-lg.gen svg{width:15px;height:15px}
 .dsc-ap-i{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.4;color:#ddd}
-.dsc-ap-i i{width:15px;height:15px;margin-top:1px;border-radius:50%;flex:0 0 auto;border:1.5px solid rgba(212,175,55,.55)}
+.dsc-ap-i i{width:15px;height:15px;margin-top:1px;border-radius:50%;flex:0 0 auto;border:1.5px solid rgba(255,255,255,.22)}
 .dsc-ap-i small{color:var(--cp-mute2)}
-#dsc-toast{position:fixed;left:50%;bottom:28px;z-index:2600;transform:translate(-50%,20px);opacity:0;pointer-events:none;
-  padding:10px 18px;border-radius:999px;font:500 13px/1 var(--v-sans,'Geist',sans-serif);color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#E0B84A);
-  box-shadow:0 10px 30px -10px rgba(212,175,55,.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
-#dsc-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){
   .dsc-apj{margin:0 16px 12px}
   .dsc-bg{grid-template-columns:minmax(0,1fr)}
   .dsc-r{grid-template-columns:minmax(0,1fr) auto}
   .dsc-r-i{display:none}
 }
+/* Le petit mot de confirmation (« Règle ajoutée », « Choisis d'abord un compte ») : du verre sombre, plus d'or plein. */
+#dsc-toast{position:fixed;left:50%;bottom:28px;z-index:2600;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:calc(100vw - 32px);
+  padding:12px 20px;border-radius:999px;font:600 13px/1.3 var(--v-sans,'Geist',system-ui,sans-serif);color:#F4F4F6;text-align:center;
+  background:rgba(16,16,19,.94);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+#dsc-toast.on{opacity:1;transform:translate(-50%,0)}
 /* Le coffre-fort (coffre.js) : le trésor, les compartiments par prop firm, les justificatifs. */
 #vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(47,203,110,.55);--a2-in-l:rgba(47,203,110,.55);--a2-out:#E5484D;--a2-out-l:#FF8A8D;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
@@ -54928,18 +55289,27 @@ function a2Phrase(){
 }
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — le bilan du soir (l'ancien Risk Management)
-   La page (#dsc, vue « risk ») : le jour choisi (‹ ›, Aujourd'hui), son
-   anneau, la série de jours parfaits, puis une carte « Pour tous les
-   comptes » et une carte par compte où l'on coche, le soir, ce qui a été
-   tenu ; le mot du soir et le verdict ; les cinq dernières semaines et la
-   règle par règle.
+   La page (#dsc, vue « risk »), refaite en salle de contrôle comme les
+   autres sections (choix de l'utilisateur) :
+   - l'en-tête : le jour (‹ ›, « Aujourd'hui ») et « Configurer » ;
+   - le pupitre (.dsc-salle : verre gris, sol, halo, faisceau, le nom du
+     jour géant en contour) : la question du soir, le score, « Tout est
+     respecté » ; le cadran du jour, une case par règle ; la courbe et le
+     code-barres des 35 derniers jours ; cinq instruments (série, moyenne,
+     jours parfaits, règles du jour, comptes suivis) ;
+   - la checklist du soir : une plaque « Pour tous les comptes », puis une
+     par compte, où l'on coche ce qui a été tenu ;
+   - le mot du soir, les cinq dernières semaines, la règle par règle.
+   Cocher allume la ligne, sa case du cadran et le score ; l'arrivée et le
+   changement de jour s'animent ; rien ne bouge en mouvement réduit.
    « Configurer » (dscCfgOuvrir) : la fenêtre de verre du centre d'ajout —
-   règles pour tous les comptes ou par compte (jours de la semaine), fenêtres
-   horaires et contrats maximum d'un compte, bibliothèque de règles, et à
-   droite la checklist du soir telle qu'elle sera. Les données restent
-   celles de data.risk (regles, comptes, days) : l'historique ne bouge pas.
+   règles pour tous les comptes ou par compte (jours de la semaine),
+   fenêtres horaires et contrats maximum d'un compte, bibliothèque de
+   règles, et à droite la checklist du soir telle qu'elle sera. Les
+   données restent celles de data.risk (regles, comptes, days) :
+   l'historique ne bouge pas.
    ══════════════════════════════════════════════════════════════════ */
-var DSC={date:null,cfg:null,vu:null,tNote:null};
+var DSC={date:null,cfg:null,vu:null,tNote:null,vus:{},rr:false,vient:null,entree:false};
 var DSC_J=[[1,'L','Lundi'],[2,'M','Mardi'],[3,'M','Mercredi'],[4,'J','Jeudi'],[5,'V','Vendredi'],[6,'S','Samedi'],[0,'D','Dimanche']];
 var DSC_ICO={
   reglage:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
@@ -54955,14 +55325,23 @@ var DSC_ICO={
   lien:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
   etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   lune:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
-  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  gauche:'<path d="M14.5 6l-6 6 6 6"/>', droite:'<path d="M9.5 6l6 6-6 6"/>',
+  tous:'<path d="M2.8 12.6l4 4L14.3 9"/><path d="M10.6 16.1l.9.9L21.2 9"/>',
+  croix:'<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>',
+  liste:'<path d="M10.5 7h9.5M10.5 12h9.5M10.5 17h9.5"/><path d="M3.8 7l1.3 1.3L7.6 5.8M3.8 12l1.3 1.3 2.5-2.5M3.8 17l1.3 1.3 2.5-2.5"/>',
+  compte:'<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M3.5 10h17M7.5 14.5h4"/>'
 };
 function dscIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(DSC_ICO[k]||'')+'</svg>'}
 function dscIso(){return DSC.date||todayISO()}
 function dscNom(n){return typeof nomDe==='function'?nomDe(n):compteNom(n)}
 function dscDate(iso,o){return new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})}
+function dscMaj(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1)}
 function dscDecale(iso,n){var d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return isoDay(d)}
 function dscPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function dscCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+// La taille d'un compte, en mot géant dans sa plaque (50K, 150K).
+function dscTaille(v){v=Number(v)||0;return v>=1000?(Math.round(v/100)/10).toString().replace(/\.0$/,'')+'K':''}
 
 /* ── Les chiffres ── */
 // Le score d'une journée tenue (null si elle n'a pas de bilan).
@@ -54977,6 +55356,12 @@ function dscTenu(s){return !!s&&s.total>0&&(s.done>0||!!s.d.verdict||!!String(s.
 function dscVerdictAuto(pct){return pct>=100?'ok':pct>=60?'partial':'ko'}
 // Un jour parfait : toutes les cases cochées, ou jugé « Respecté » par le trader lui-même.
 function dscParfait(s){return dscTenu(s)&&(s.done===s.total||s.d.verdict==='ok')}
+// L'état d'une journée, qui donne sa couleur : parfait (vert), partiel (orange, dès 60 % — le seuil du verdict),
+// non tenu (rouge), sans bilan (gris).
+function dscEtat(s){if(!dscTenu(s))return 'vide';if(dscParfait(s))return 'ok';return s.pct>=60?'mi':'ko'}
+// L'état d'un jour dans les frises : ce soir, tant que tout n'est pas tenu, le bilan est « en cours » (neutre, comme le pupitre).
+function dscEtatJour(iso,s){var e=dscEtat(s);return iso===todayISO()&&e!=='vide'&&e!=='ok'?'cours':e}
+var DSC_ETAT={ok:'parfait',mi:'partiel',ko:'non tenu',cours:'bilan en cours',vide:'pas de bilan',futur:'à venir'};
 // Les jours parfaits d'affilée : un jour sans bilan (pas de trading) ne casse pas la série.
 function dscSerie(){
   var R=riskData(), auj=todayISO();
@@ -55007,6 +55392,36 @@ function dscStats(){
   l.sort(function(a,b){return a.pct-b.pct||b.n-a.n});
   return {n:n,moy:n?Math.round(somme/n):null,parfaits:parfaits,regles:l};
 }
+// Les n derniers jours, jusqu'à aujourd'hui : la courbe et le code-barres du pupitre.
+function dscFrise(n){
+  var auj=todayISO(), F=[];
+  for(var i=n-1;i>=0;i--){var iso=dscDecale(auj,-i), s=dscScoreDe(iso), e=dscEtatJour(iso,s);F.push({iso:iso,s:s,e:e,pct:e==='vide'?null:s.pct})}
+  return F;
+}
+// Les derniers bilans, du plus ancien au plus récent (les pastilles de la série) ; ce soir n'y entre que parfait, comme dans la série.
+function dscDerniers(n){
+  var R=riskData(), auj=todayISO(), L=[];
+  var ks=Object.keys(R.days).filter(function(k){return k<=auj}).sort().reverse();
+  for(var i=0;i<ks.length&&L.length<n;i++){var e=dscEtat(dscScoreDe(ks[i]));if(e!=='vide'&&(ks[i]!==auj||e==='ok'))L.unshift({iso:ks[i],e:e})}
+  return L;
+}
+// Le numéro de la semaine (lundi premier jour, comme le calendrier).
+function dscNumSem(iso){
+  var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7)+3);
+  var p=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-p)/864e5-3+((p.getDay()+6)%7))/7);
+}
+// Les cinq dernières semaines, du lundi au dimanche, et le bilan de chacune.
+function dscSemaines(){
+  var auj=todayISO(), d0=new Date(auj+'T00:00:00'), lundi=dscDecale(auj,-((d0.getDay()+6)%7)-28), S=[];
+  for(var w=0;w<5;w++){
+    var j=[];
+    for(var i=0;i<7;i++){var iso=dscDecale(lundi,w*7+i), s=iso<=auj?dscScoreDe(iso):null;j.push({iso:iso,s:s,e:iso>auj?'futur':dscEtatJour(iso,s)})}
+    var t=j.filter(function(x){return x.e!=='futur'&&x.e!=='vide'});
+    S.push({j:j,n:t.length,parf:t.filter(function(x){return x.e==='ok'}).length,num:dscNumSem(j[0].iso),
+      moy:t.length?Math.round(t.reduce(function(a,x){return a+x.s.pct},0)/t.length):null});
+  }
+  return S;
+}
 function dscMajNav(){
   var sc=riskScore(todayISO()), nb=document.getElementById('nav-risk');
   if(nb)nb.textContent=sc.total?sc.done+'/'+sc.total:'—';
@@ -55021,21 +55436,23 @@ function dscComptesActifs(){
     return (rang[dscPhaseDe(A[x])]-rang[dscPhaseDe(A[y])])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   });
 }
+// Le logo de la firme d'un compte (celui du comparateur), sinon son sigle à la couleur de la firme.
+function dscLogo(f){
+  f=String(f||'').trim();
+  var l=f&&f!=='—'?fLogo(f,'dsc-lg'):'';
+  if(l)return l;
+  var c=typeof jdFirmeCouleur==='function'&&f?jdFirmeCouleur(f):'#8A8A92';
+  var s=typeof jdFirmeSigle==='function'&&f?jdFirmeSigle(f):(f.slice(0,2)||'?');
+  return '<span class="dsc-lg sigle" style="--fc:'+c+'">'+esc(s)+'</span>';
+}
 
-/* ── La page ── */
+/* ══════════ La page ══════════ */
 function dscOuvrirJour(k){
   DSC.date=k||todayISO();
   if(typeof currentView!=='undefined'&&currentView==='risk')dscRendre();
   else switchView('risk');
 }
 function dscDecaler(n){DSC.date=dscDecale(dscIso(),n);dscRendre()}
-function dscAnneau(pct,r,ep,cls){
-  var C=2*Math.PI*r, v=Math.max(0,Math.min(100,pct))/100*C, t=r*2+ep*2;
-  return '<svg class="'+(cls||'')+(v<.5?' zero':'')+'" viewBox="0 0 '+t+' '+t+'" aria-hidden="true">'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" class="fond"/>'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" stroke-linecap="round" class="arc"'
-    +' stroke-dasharray="'+v.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+t/2+' '+t/2+')"/></svg>';
-}
 function dscRendre(){
   var h=document.getElementById('dsc'); if(!h)return;
   var k=dscIso(), auj=todayISO(), R=riskData(), it=riskItems(k);
@@ -55053,110 +55470,443 @@ function dscRendre(){
     var a=A[x]||{},b=A[y]||{};
     return (rang[dscPhaseDe(a)]-rang[dscPhaseDe(b)])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
-  var nC=Object.keys(parC).length;
-  var st=dscStats(), serie=dscSerie();
+  // Le cadran suit l'ordre des cartes : une case par règle, de midi dans le sens des aiguilles.
+  var ordre=[];cartes.forEach(function(c){ordre=ordre.concat(c.items)});
   // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
   var v=done?dscVerdictAuto(pct):(d.verdict||'');
   if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
-  var demain=k===dscDecale(auj,1);
-  var titre=futur?'Ce qui t’attend '+(demain?'demain':'le '+dscDate(k,{weekday:'long',day:'numeric',month:'long'}))
-    :k===auj?(parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
-    :'Le bilan du '+dscDate(k,{weekday:'long',day:'numeric',month:'long'});
-  var sous=tot?dscPlur(tot,'engagement')+(nC?' · '+dscPlur(nC,'compte')+' avec ses propres règles':'')+(futur?' · à cocher le soir venu':'')
-    :'Aucune règle pour ce jour.';
-  var anim=DSC.vu!==k||!h.firstChild; DSC.vu=k;
-  var tuile=function(ic,lbl,val,sub,cls){return '<div class="dsc-k '+(cls||'')+'"><span class="dsc-k-i">'+dscIco(ic)+'</span><div><em>'+lbl+'</em><b>'+val+'</b><small>'+sub+'</small></div></div>'};
-  var hero='<section class="dsc-hero'+(parfait?' parfait':'')+'">'
-    +'<div class="dsc-hero-t">'
-      +'<div class="dsc-sur">'+dscIco('bouclier')+'Discipline</div>'
-      +'<div class="dsc-nav"><button type="button" class="dsc-nb" onclick="dscDecaler(-1)" aria-label="Jour précédent">‹</button>'
-        +'<time datetime="'+k+'">'+esc(dscDate(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</time>'
-        +'<button type="button" class="dsc-nb" onclick="dscDecaler(1)" aria-label="Jour suivant">›</button>'
-        +(k!==auj?'<button type="button" class="dsc-auj" onclick="dscOuvrirJour(todayISO())">Aujourd’hui</button>':'')+'</div>'
-      +'<h1>'+esc(titre)+'</h1><p>'+esc(sous)+'</p>'
-      +'<div class="dsc-act"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button>'
-        +(tot&&!futur&&!parfait?'<button type="button" class="dsc-btn" onclick="dscTout()">'+dscIco('ok')+'Tout est respecté</button>':'')+'</div>'
-    +'</div>'
-    +'<div class="dsc-anneau'+(parfait?' parfait':'')+(futur?' futur':'')+'">'+dscAnneau(pct,64,11,'dsc-an')
-      +'<div class="dsc-an-c"><b>'+(tot?pct:'—')+(tot?'<i>%</i>':'')+'</b><span>'+(tot?done+' / '+tot+' tenus':'à configurer')+'</span>'
-      +(v&&tot&&!futur?'<em class="dsc-v '+v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[v])+'</em>':'')+'</div></div>'
-    +'<div class="dsc-kpis">'
-      +tuile('flamme','Série',dscPlur(serie,'jour'),serie?'parfaits d’affilée':'coche tout ce soir pour l’allumer',serie>=3?'chaud':'')
-      +tuile('cible','Moyenne',st.moy==null?'—':st.moy+' %',st.n?'sur '+dscPlur(st.n,'bilan')+' (30 jours)':'pas encore de bilan')
-      +tuile('etoile','Jours parfaits',String(st.parfaits),'sur les 30 derniers jours')
-    +'</div>'
-  +'</section>';
-  var corps;
-  if(tot){
-    corps='<section class="dsc-grille">'+cartes.map(function(c,i){return dscCarteHTML(c,ch,futur,i)}).join('')+'</section>';
-  }else{
-    var aucune=!dscRegles().length&&!Object.keys(R.comptes||{}).some(function(n){return ficheHoraires(R.comptes[n]).length||Number(R.comptes[n].clip)>0});
-    corps='<section class="dsc-vide"><span class="dsc-vide-i">'+dscIco(aucune?'bouclier':'lune')+'</span>'
-      +(aucune?'<b>Pose tes règles</b><span>Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu.</span>'
-        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
-        +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button></div>'
-        :'<b>Rien à cocher ce '+esc(dscDate(k,{weekday:'long'}))+'</b><span>Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</span>'
-        +'<div class="dsc-vide-a"><button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button></div>')
-    +'</section>';
-  }
-  var soir=tot&&!futur?'<section class="dsc-soir">'
-    +'<div class="dsc-soir-h"><b>'+dscIco('plume')+'Le mot du soir</b><span>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</span></div>'
-    +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)">'+esc(d.conclusion||'')+'</textarea>'
-    +'<span class="dsc-saved" id="dsc-saved">'+dscIco('ok')+'Enregistré</span>'
-  +'</section>':'';
-  h.innerHTML=hero+corps+soir+dscBasHTML(k,st);
-  h.classList.toggle('entree',anim);
+  var bilan=done>0||!!v||!!String(d.conclusion||'').trim();
+  var O={k:k,auj:auj,it:ordre,ch:ch,d:d,done:done,tot:tot,pct:pct,v:v,futur:futur,parfait:parfait,cartes:cartes,
+    nGen:gen.length,nC:Object.keys(parC).length,st:dscStats(),serie:dscSerie(),
+    // cours : ce soir · passe : le bilan d'un autre jour · sans : un jour passé sans bilan · futur : à cocher le soir venu
+    mode:futur?'futur':k===auj?'cours':bilan?'passe':'sans',
+    // le ton du pupitre : vert dès que tout est tenu ; ce soir, il reste neutre tant que le bilan se fait (le verdict a sa
+    // pastille) ; un autre jour, il prend la couleur de son verdict
+    ton:!tot||futur?'nul':(parfait||v==='ok')?'ok':k===auj?'nul':v==='partial'?'mi':v==='ko'?'ko':'nul'};
+  O.aucune=!dscRegles().length&&!Object.keys(R.comptes||{}).some(function(n){return ficheHoraires(R.comptes[n]).length||Number(R.comptes[n].clip)>0});
+  // Ce qui bouge : l'arrivée (sur la page, ou d'un jour à l'autre), sinon ce qui a changé depuis le dessin d'avant.
+  var dir=DSC.vu&&DSC.vu!==k?(k>DSC.vu?1:-1):0, avant=!dir&&DSC.vu===k&&h.firstChild?dscAvant(h):null;
+  var entree=DSC.entree||!h.firstChild, arrivee=entree||!!dir; DSC.entree=false; DSC.vu=k;
+  if(arrivee)DSC.vus={};
+  var foc=dscFocusAvant(h);
+  h.innerHTML=dscTeteHTML(O)+dscSalleHTML(O)+(tot?dscListeHTML(O):O.aucune?dscPremiersPasHTML():'')
+    +(tot&&!futur?dscSoirHTML(O):'')+dscBasHTML(O);
+  dscLier(h);
+  dscRv(h);
+  if(arrivee&&!dscCalme())dscAnimer(h,entree?0:dir);
+  else{dscFinAnim(h);if(avant&&!dscCalme())dscTween(h,avant)}
+  dscVient(h);
+  dscFocusApres(h,foc);
   dscMajNav();
 }
-function dscCarteHTML(c,ch,futur,i){
-  var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{});
-  var ok=c.items.filter(function(x){return ch[x.key]}).length, n=c.items.length, plein=ok===n;
+
+/* ── L'en-tête : le jour (‹ ›, Aujourd'hui) et « Configurer », l'action principale (verre doré) ── */
+function dscTeteHTML(O){
+  var auj=O.k===O.auj;
+  return '<header class="dsc-tete">'
+    +'<div class="dsc-tete-t"><span class="dsc-sur">Ma journée</span><h1>Discipline</h1>'
+      +'<p>Tes engagements, tenus soir après soir : coche ce que tu as respecté, la série fait le reste.</p></div>'
+    +'<div class="dsc-tete-a">'
+      +'<div class="dsc-nav" role="group" aria-label="Le jour du bilan">'
+        +'<button type="button" class="dsc-nb" onclick="dscDecaler(-1)" aria-label="Jour précédent" data-tip="Jour précédent">'+dscIco('gauche')+'</button>'
+        +'<time datetime="'+O.k+'"><span class="lg">'+esc(dscMaj(dscDate(O.k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})))+'</span>'
+          +'<span class="ct">'+esc(dscMaj(dscDate(O.k,{weekday:'short',day:'numeric',month:'short'})))+'</span></time>'
+        +'<button type="button" class="dsc-nb" onclick="dscDecaler(1)" aria-label="Jour suivant" data-tip="Jour suivant">'+dscIco('droite')+'</button></div>'
+      +'<button type="button" class="dsc-auj'+(auj?' on':'')+'" aria-pressed="'+auj+'" onclick="dscOuvrirJour(todayISO())">Aujourd’hui</button>'
+      // Sans aucune règle, l'action principale passe dans le pupitre (« Configurer mes règles ») : un seul or.
+      +'<button type="button" class="dsc-btn'+(O.aucune?'':' dore')+'" id="dsc-cfg-b" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer</button>'
+    +'</div></header>';
+}
+
+/* ── Le pupitre ── */
+function dscSalleHTML(O){
+  var k=O.k, jour=dscDate(k,{weekday:'long'}), date=dscDate(k,{weekday:'long',day:'numeric',month:'long'});
+  var demain=k===dscDecale(O.auj,1), rien=!O.tot&&!O.aucune;
+  var titre=O.aucune?'Ta discipline commence ici.'
+    :rien?(O.futur?'Rien à tenir '+(demain?'demain':'le '+date)+'.':'Rien à cocher ce '+jour+'.')
+    :O.futur?'Ce qui t’attend '+(demain?'demain':'le '+date)
+    :k===O.auj?(O.parfait?'Journée parfaite. Tu as tenu parole.':'Aujourd’hui, as-tu tenu parole ?')
+    :'Le bilan du '+date;
+  var lab=O.aucune?'Ta checklist du soir':O.mode==='cours'?'En direct · le bilan du soir':O.mode==='futur'?'À venir · à cocher le soir venu'
+    :O.mode==='passe'?'Le bilan enregistré':'Pas de bilan ce jour-là';
+  var sc;
+  if(O.aucune)sc='<p class="dsc-s-p">Écris ce que tu t’engages à respecter — pour tous tes comptes ou compte par compte. Le soir, tu reviens cocher ce que tu as tenu : ta série et ta courbe se dessinent seules.</p>';
+  else if(rien)sc='<p class="dsc-s-p">Aucune de tes règles ne vaut pour ce jour de la semaine. Profites-en, ou ajoutes-en une.</p>';
+  else if(O.futur)sc='<div class="dsc-sc"><b data-v="'+O.tot+'">'+O.tot+'</b><em>'+(O.tot>1?'engagements à tenir':'engagement à tenir')+'</em></div>';
+  else sc='<div class="dsc-sc"><b data-v="'+O.done+'" data-avant="sc" data-val="'+O.done+'">'+O.done+'</b><span>/ '+O.tot+'</span><em>'+(O.done>1?'engagements tenus':'engagement tenu')+'</em></div>';
+  var sous=O.tot?dscPlur(O.tot,'engagement')+(O.nC?' · '+dscPlur(O.nC,'compte')+' avec ses propres règles':''):'';
+  var act='';
+  if(O.aucune)act='<button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
+    +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button>';
+  else if(rien)act='<button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('plus')+'Ajouter une règle</button>';
+  else if(!O.futur&&!O.parfait)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('tous')+'Tout est respecté</button>';
+  else if(!O.futur)act='<span class="dsc-bravo">'+dscIco('ok')+'Toutes tes règles sont tenues</span>';
+  // Le verdict suit les cases : sa pastille, sous l'anneau.
+  var pill=!O.tot?'':O.futur?'<em class="dsc-v nul">À venir</em>'
+    :O.v?'<em class="dsc-v '+O.v+'">'+({ok:'Respecté',partial:'Partiel',ko:'Non respecté'}[O.v])+'</em>'
+    :'<em class="dsc-v nul">'+(O.mode==='cours'?'Bilan à faire ce soir':'Pas de bilan')+'</em>';
+  return '<section class="dsc-salle t-'+O.ton+' m-'+O.mode+(O.aucune?' vide':'')+'" id="dsc-salle" data-carre data-avant="ton" data-val="'+O.ton+'">'
+    +'<span class="dsc-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<i class="dsc-s-mot" aria-hidden="true">'+esc(dscMaj(jour))+'</i>'
+    +'<div class="dsc-s-haut">'
+      +'<div class="dsc-s-g"><div class="dsc-lab"><i class="dsc-live"></i><span>'+lab+'</span></div><h2 class="dsc-titre">'+esc(titre)+'</h2>'+sc
+        +(sous?'<p class="dsc-sous">'+esc(sous)+'</p>':'')+(act?'<div class="dsc-act">'+act+'</div>':'')+'</div>'
+      +'<div class="dsc-s-c">'+dscCadranHTML(O)+pill+'</div>'
+      +dscFriseHTML(dscFrise(35),O)
+    +'</div>'+dscKsHTML(O)+'</section>';
+}
+
+/* Le cadran du jour : la bague de crans qui tourne ; une case par règle (allumée quand elle est tenue ; un jour passé, ce
+   qui n'a pas été tenu passe au rouge) ; l'anneau de l'avancement et son point de tête ; au centre, la part de parole tenue. */
+function dscXY(c,r,a){var t=(a-90)*Math.PI/180;return [+(c+r*Math.cos(t)).toFixed(2),+(c+r*Math.sin(t)).toFixed(2)]}
+function dscArc(c,r,a0,a1){
+  var p=function(a){return dscXY(c,r,a).join(' ')};
+  if(a1-a0>=359.5)return 'M'+p(0)+' A'+r+' '+r+' 0 1 1 '+p(180)+' A'+r+' '+r+' 0 1 1 '+p(359.99);
+  return 'M'+p(a0)+' A'+r+' '+r+' 0 '+(a1-a0>180?1:0)+' 1 '+p(a1);
+}
+// Les cases d'un cadran : de midi, dans le sens des aiguilles ; l'écart entre deux et la place des bouts arrondis selon leur nombre.
+function dscCasesHTML(it,ch,mode,c,r,ep,mini){
+  var N=it.length;
+  if(!N)return '<circle class="sg vide" cx="'+c+'" cy="'+c+'" r="'+r+'"/>';
+  var pas=360/N, gap=N>1?Math.min(mini?11:5,pas*(mini?.36:.3)):0, cap=N>1?Math.min(ep/2/r*180/Math.PI,(pas-gap)*.32):0;
+  return it.map(function(x,i){
+    var on=!!ch[x.key], a0=N>1?i*pas+gap/2+cap:0, a1=N>1?(i+1)*pas-gap/2-cap:360;
+    var cls='sg'+(on?' on':mode==='passe'?' ko':mode==='futur'?' futur':'');
+    var d=dscArc(c,r,a0,a1);
+    if(mini)return '<path class="'+cls+'" d="'+d+'" data-k="'+esc(x.key)+'" style="--k:'+i+'"/>';
+    // Sur le grand cadran, une case est une pastille : son liseré, et dessus son fond sombre (la matière du certificat).
+    var tip=x.label+(x.compte?' · '+dscNom(x.compte):'')+' — '+(mode==='futur'?'à tenir':on?'tenue':mode==='passe'?'pas tenue':'à cocher');
+    return '<g class="'+cls+'" data-k="'+esc(x.key)+'" data-tip="'+esc(tip)+'" style="--k:'+i+'"><path class="l" d="'+d+'"/><path class="f" d="'+d+'"/></g>';
+  }).join('');
+}
+function dscCadranHTML(O){
+  var c=110, b='';
+  for(var t=0;t<72;t++){var maj=t%6===0, p0=dscXY(c,107,t*5), p1=dscXY(c,maj?99:102.5,t*5);
+    b+='<line'+(maj?' class="maj"':'')+' x1="'+p0[0]+'" y1="'+p0[1]+'" x2="'+p1[0]+'" y2="'+p1[1]+'"/>'}
+  var vif=O.tot&&!O.futur, p=O.pct;
+  var s='<svg class="dsc-cad-s" viewBox="0 0 220 220" aria-hidden="true"><g class="bg">'+b+'</g>'
+    +'<g class="sgs">'+dscCasesHTML(O.it,O.ch,O.mode,c,88,10.4,false)+'</g>'
+    +'<circle class="tr" cx="110" cy="110" r="70"/>'
+    +(vif?'<circle class="av" cx="110" cy="110" r="70" pathLength="100" style="stroke-dasharray:'+p+' 100" transform="rotate(-90 110 110)" data-avant="an" data-val="'+p+'"/>'
+      +'<g class="pt" style="transform:rotate('+(p*3.6).toFixed(1)+'deg)" data-avant="pt" data-val="'+p+'"><circle cx="110" cy="40" r="5"/></g>':'')
+    +'</svg>';
+  var centre=!O.tot?'<b>—</b><span>'+(O.aucune?'à configurer':'rien ce jour')+'</span>'
+    :O.futur?'<b>'+O.tot+'</b><span>'+(O.tot>1?'règles à tenir':'règle à tenir')+'</span>'
+    :'<b><span data-v="'+p+'" data-avant="pc" data-val="'+p+'">'+p+'</span><i>%</i></b><span>de parole tenue</span>';
+  return '<div class="dsc-cad">'+s+'<div class="dsc-cad-c">'+centre+'</div></div>';
+}
+// Le petit cadran d'une plaque : une case par règle de la carte, le compte au centre.
+function dscMiniHTML(items,ch,mode){
+  var ok=items.filter(function(x){return ch[x.key]}).length;
+  return '<span class="dsc-md'+(ok===items.length&&mode!=='futur'?' plein':'')+'" data-tip="'+ok+' sur '+items.length+' tenus"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="sgs">'
+    +dscCasesHTML(items,ch,mode,24,20,4,true)+'</g></svg><em>'+ok+'/'+items.length+'</em></span>';
+}
+
+/* À droite du pupitre : les 35 derniers jours — la courbe du score de chaque bilan (100 % en haut) et, dessous, le
+   code-barres, une barre par jour (parfait en vert, partiel en orange, non tenu en rouge, sans bilan en pointillé).
+   Un survol allume le même jour sur la courbe, le code-barres et les cinq semaines ; un clic l'ouvre. */
+function dscFriseHTML(F,O){
+  var n=F.length, pts=[];F.forEach(function(x,i){if(x.pct!=null)pts.push({i:i,x:x})});
+  var X=function(i){return (i+.5)/n*600}, Y=function(p){return 10+(100-p)/100*118};
+  var moy=pts.length?Math.round(pts.reduce(function(a,q){return a+q.x.pct},0)/pts.length):null;
+  var tete='<div class="dsc-lab"><span>Tes 35 derniers jours</span><em>'+(pts.length?dscPlur(pts.length,'bilan')+' · '+moy+' % en moyenne':'aucun bilan pour l’instant')+'</em></div>';
+  var courbe;
+  if(pts.length>=2){
+    var lig=pts.map(function(q,j){return (j?'L':'M')+X(q.i).toFixed(1)+' '+Y(q.x.pct).toFixed(1)}).join(' ');
+    var aire=lig+' L'+X(pts[pts.length-1].i).toFixed(1)+' 128 L'+X(pts[0].i).toFixed(1)+' 128 Z';
+    courbe='<div class="dsc-cb"><svg viewBox="0 0 600 138" preserveAspectRatio="none" aria-hidden="true">'
+      +'<line class="cent" x1="0" x2="600" y1="10" y2="10"/><line class="z" x1="0" x2="600" y1="128" y2="128"/>'
+      +'<path class="aire" d="'+aire+'"/><path class="ligne" d="'+lig+'" pathLength="1"/></svg>'
+      +'<span class="dsc-cb-g" aria-hidden="true">100 %</span><i class="dsc-cb-x" aria-hidden="true"></i><span class="dsc-cb-tip" aria-hidden="true"></span>'
+      +pts.map(function(q,j){var x=q.x;return '<i class="dsc-cb-pt '+x.e+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" style="left:'
+        +(X(q.i)/6).toFixed(2)+'%;top:'+(Y(x.pct)/1.38).toFixed(2)+'%;--q:'+j+'"></i>'}).join('')
+    +'</div>';
+  }else courbe='<div class="dsc-cb vide"><span>'+(pts.length?'Encore un bilan, et ta courbe se dessine.':'Tes bilans du soir dessineront ici ta courbe.')+'</span></div>';
+  var code='<div class="dsc-code" aria-hidden="true">'+F.map(function(x,i){
+    var hh=x.pct==null?20:Math.max(7,x.pct), lun=i&&new Date(x.iso+'T00:00:00').getDay()===1;
+    return '<i class="'+x.e+(lun?' lun':'')+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" style="--q:'+i+'"><b style="height:'+hh+'%"'
+      +(x.iso===O.auj?' data-avant="bar" data-val="'+hh+'"':'')+'></b></i>'}).join('')+'</div>';
+  var pied='<div class="dsc-axe"><span>'+esc(dscDate(F[0].iso,{day:'numeric',month:'short'}))+'</span>'
+    +'<span class="dsc-legende"><i class="ok"></i>Parfait<i class="mi"></i>Partiel<i class="ko"></i>Non tenu<i class="vide"></i>Sans bilan</span><span>Aujourd’hui</span></div>';
+  return '<div class="dsc-s-d">'+tete+courbe+code+pied+'</div>';
+}
+// La bulle d'un jour (courbe, code-barres).
+function dscTipHTML(iso){
+  var s=dscScoreDe(iso), e=dscEtatJour(iso,s);
+  return '<small>'+esc(dscMaj(dscDate(iso,{weekday:'long',day:'numeric',month:'long'})))+'</small>'
+    +(e==='vide'?'<b>—</b><em>pas de bilan</em>':'<b class="'+e+'">'+s.pct+' %</b><em>'+s.done+' / '+s.total+' tenues · '+DSC_ETAT[e]+'</em>');
+}
+
+/* Les cinq instruments, sans cadre, séparés par des filets. */
+function dscKsHTML(O){
+  var st=O.st, se=O.serie, P=dscDerniers(10), cl=function(p){return p==null?'':p>=90?'ok':p>=60?'mi':'ko'};
+  var cm=cl(st.moy), tp=st.n?st.parfaits/st.n*100:0, C=2*Math.PI*15;
+  var A=(getUserData()||{}).accounts||{}, cps=O.cartes.filter(function(c){return c.cle!=='*'});
+  var k=function(cls,ico,lab,corps,sous,tip){return '<div class="dsc-k '+cls+'"'+(tip?' data-tip="'+esc(tip)+'"':'')+'><span class="dsc-k-h">'+dscIco(ico)+lab+'</span>'+corps+'<em>'+sous+'</em></div>'};
+  return '<div class="dsc-ks" data-carre>'
+    +k('serie'+(se?' vive':''),'flamme','Série','<b><span data-v="'+se+'" data-avant="k:se" data-val="'+se+'">'+se+'</span> <small>'+(se>1?'jours':'jour')+'</small></b>'
+        +'<span class="dsc-pips" aria-hidden="true">'+P.map(function(x,i){return '<i class="'+x.e+'" style="--p:'+i+'"></i>'}).join('')+'</span>',
+      se?'parfaits d’affilée':'coche tout ce soir pour l’allumer','Un jour sans bilan (pas de trading) ne casse pas la série')
+    +k('moy '+cm,'cible','Moyenne',st.moy==null?'<b>—</b>':'<b><span data-v="'+st.moy+'" data-avant="k:moy" data-val="'+st.moy+'">'+st.moy+'</span> <small>%</small></b>'
+        +'<span class="dsc-jg '+cm+'" aria-hidden="true"><u style="width:'+st.moy+'%"></u></span>',
+      st.n?'sur '+dscPlur(st.n,'bilan')+' · 30 jours':'pas encore de bilan')
+    +k('parf'+(st.parfaits?' ok':''),'etoile','Jours parfaits','<div class="dsc-k-an"><svg class="dsc-an" viewBox="0 0 36 36" aria-hidden="true"><circle class="f" cx="18" cy="18" r="15"/>'
+        +(tp>0?'<circle class="v" cx="18" cy="18" r="15" stroke-dasharray="'+(C*tp/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)"/>':'')+'</svg>'
+        +'<b><span data-v="'+st.parfaits+'" data-avant="k:pa" data-val="'+st.parfaits+'">'+st.parfaits+'</span>'+(st.n?' <small>/ '+st.n+'</small>':'')+'</b></div>',
+      'sur les 30 derniers jours')
+    +k('regles','liste','Règles du jour','<b><span data-v="'+O.tot+'">'+O.tot+'</span></b>',
+      O.tot?(O.nGen?O.nGen+' pour tous':'aucune pour tous')+' · '+(O.tot-O.nGen)+' par compte':O.aucune?'à configurer':'aucune ce jour-là')
+    +k('comptes','compte','Comptes suivis','<div class="dsc-k-lg">'+(cps.length?'<span class="dsc-lgs" aria-hidden="true">'+cps.slice(0,4).map(function(c){return dscLogo((A[c.cle]||{}).propFirm)}).join('')+'</span>':'')
+        +'<b><span data-v="'+cps.length+'">'+cps.length+'</span></b></div>',
+      cps.length?'avec leurs propres règles':'tes règles valent pour tous')
+  +'</div>';
+}
+
+/* ── La checklist du soir : une plaque par carte ── */
+function dscListeHTML(O){
+  var sous=O.futur?'À cocher le soir venu · '+dscPlur(O.cartes.length,'carte')
+    :O.mode==='cours'?O.done+' sur '+O.tot+' cochés · un clic sur une règle la coche'
+    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
+  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em>'+esc(sous)+'</em></div></header>'
+    +'<div class="dsc-grille" data-n="'+Math.min(9,O.cartes.filter(function(c){return c.cle!=='*'}).length)+'">'+O.cartes.map(function(c,i){return dscCarteHTML(c,O,i)}).join('')+'</div></section>';
+}
+function dscCarteHTML(c,O,i){
+  var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{}), ch=O.ch, mode=O.mode;
+  var ok=c.items.filter(function(x){return ch[x.key]}).length, n=c.items.length, plein=n>0&&ok===n&&mode!=='futur', p=n?ok/n*100:0;
+  // Le liseré : vert quand tout est tenu ; un jour passé, orange ou rouge ; ce soir, il attend.
+  var ton=plein?'ok':mode==='passe'?(p>=60?'mi':'ko'):'nul';
+  var ph=gen?'':dscPhaseDe(a), mot=gen?'Tous':dscTaille(a.size)||DSC_PH[ph];
+  // « Pour tous les comptes » prend toute la largeur (ses règles sur deux colonnes) dès qu'elle en a trois, ou qu'elle est seule.
+  var large=gen&&(n>=3||O.cartes.length===1);
   var tete=gen
     ?'<span class="dsc-c-logo gen">'+dscIco('pile')+'</span><div class="dsc-c-t"><b>Pour tous les comptes</b><small>Tes règles de trader</small></div>'
-    :'<span class="dsc-c-logo">'+(fLogo(a.propFirm||'')||'<i>'+esc(dscNom(c.cle).slice(0,2))+'</i>')+'</span>'
-      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+dscPhaseDe(a)+'">'+DSC_PH[dscPhaseDe(a)]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
-  return '<article class="dsc-carte'+(plein?' plein':'')+'" style="--i:'+i+'">'
-    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">×</button>'
-    +'<header>'+tete+'<span class="dsc-mini" data-tip="'+ok+' sur '+n+' tenus">'+dscAnneau(n?ok/n*100:0,15,4,'dsc-mi')+'<em>'+ok+'/'+n+'</em></span></header>'
-    +'<div class="dsc-its">'+c.items.map(function(x){
-      var on=!!ch[x.key], tag=x.group==='Horaires'?x.desc:'', desc=x.group==='Horaires'?'':x.desc;
-      return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)"'+(futur?' disabled':'')+'>'
-        +'<span class="dsc-ck">'+dscIco('ok')+'</span>'
-        +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
-          +(tag?'<em class="dsc-tag">'+dscIco('horloge')+esc(tag)+'</em>':'')+'</span>'
-        +(x.group==='Clip size'?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')
-      +'</button>';
-    }).join('')+'</div>'
-    +'<footer>'+(n>1&&!futur?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
+    :'<span class="dsc-c-logo">'+dscLogo(a.propFirm)+'</span>'
+      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
+  return '<article class="dsc-carte dsc-rv t-'+ton+(plein?' plein':'')+(large?' large':'')+'" data-c="'+esc(c.cle)+'" data-rv="c:'+esc(c.cle)+'" style="--i:'+i+'">'
+    +'<span class="dsc-c-dec" aria-hidden="true"><i class="mot">'+esc(mot)+'</i></span>'
+    +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">'+dscIco('croix')+'</button>'
+    +'<header class="dsc-c-h">'+tete+dscMiniHTML(c.items,ch,mode)+'</header>'
+    +'<div class="dsc-its'+(large?' c'+(n<=2?n:n===4?2:3):'')+'">'+c.items.map(function(x,j){return dscLigneHTML(x,ch,mode,j)}).join('')+'</div>'
+    +'<footer class="dsc-c-p">'+(n>1&&mode!=='futur'?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(plein?'moins':'tous')+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
       +'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscCfgOuvrir(this.dataset.c===\'*\'?\'tous\':\'compte\',this.dataset.c===\'*\'?null:[this.dataset.c])">'+dscIco('reglage')+'Régler</button></footer>'
   +'</article>';
 }
-// Les cinq dernières semaines (lundi en premier) et la règle par règle.
-function dscBasHTML(k,st){
-  var auj=todayISO(), d0=new Date(auj+'T00:00:00');
-  var lundi=dscDecale(auj,-((d0.getDay()+6)%7)-28), cases='';
-  for(var i=0;i<35;i++){
-    var iso=dscDecale(lundi,i), s=iso<=auj?dscScoreDe(iso):null, cls='dsc-j', tip=dscDate(iso,{weekday:'long',day:'numeric',month:'long'});
-    if(iso>auj)cls+=' futur';
-    else if(!dscTenu(s))cls+=' vide';
-    else{cls+=dscParfait(s)?' p100':s.pct>=70?' p70':s.pct>=40?' p40':' p0';tip+=' · '+s.pct+' % ('+s.done+'/'+s.total+')'+(s.d.verdict==='ok'?' · respecté':'')}
-    if(iso===k)cls+=' sel';
-    if(iso===auj)cls+=' auj';
-    cases+='<button type="button" class="'+cls+'" data-tip="'+esc(tip)+'" onclick="dscOuvrirJour(\''+iso+'\')"'+(iso>auj?' tabindex="-1"':'')+'><span>'+Number(iso.slice(8))+'</span></button>';
-  }
-  var regles=st.regles.slice(0,6);
-  return '<section class="dsc-bas">'
-    +'<div class="dsc-bloc"><header><b>'+dscIco('calendrier')+'Tes cinq dernières semaines</b>'
-      +'<span class="dsc-leg"><i class="p0"></i>moins de 40 %<i class="p40"></i><i class="p70"></i><i class="p100"></i>parfait</span></header>'
-      +'<div class="dsc-cal">'+DSC_J.map(function(j){return '<em>'+j[1]+'</em>'}).join('')+cases+'</div></div>'
-    +'<div class="dsc-bloc"><header><b>'+dscIco('cible')+'Règle par règle</b><span>30 derniers jours · de la plus difficile à la mieux tenue</span></header>'
-      +(regles.length?'<ul class="dsc-rr">'+regles.map(function(o){
-        var c=o.pct>=90?'haut':o.pct>=60?'mi':'bas';
-        return '<li class="'+c+'"><span>'+esc(o.label)+'</span><i style="--w:'+o.pct+'%"><b></b></i><em>'+o.pct+' %</em><small>'+o.ok+'/'+o.n+'</small></li>';
-      }).join('')+'</ul>':'<p class="dsc-rien">Tes premiers bilans du soir dessineront ici les règles que tu tiens… et celles qui te coûtent.</p>')
-    +'</div>'
+// Une règle à cocher : une case maison (role=checkbox), jamais une case du navigateur.
+function dscLigneHTML(x,ch,mode,j){
+  var on=!!ch[x.key], hor=x.group==='Horaires', clip=x.group==='Clip size', desc=hor?'':x.desc;
+  var etat=mode==='passe'?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
+  return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+'>'
+    +'<span class="dsc-co" aria-hidden="true">'+dscIco('ok')+'</span>'
+    +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small>'+esc(desc)+'</small>':'')
+      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+'</span>'
+    +etat+'</button>';
+}
+// Sans aucune règle : comment la page vit, en trois gestes.
+function dscPremiersPasHTML(){
+  var pas=[['reglage','Pose tes règles','Pour tous tes comptes ou compte par compte, chaque jour ou certains jours seulement.'],
+    ['ok','Coche le soir','À froid, ce que tu as tenu. Le verdict suit tes cases, tu n’as rien à juger.'],
+    ['flamme','Tiens la série','Les jours parfaits s’enchaînent ; un jour sans bilan ne casse rien.']];
+  return '<section class="dsc-pl dsc-rv dsc-pas" data-rv="pas"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Parole</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Comment ça marche</h2><em>Trois gestes, chaque soir quelques secondes.</em></div></header>'
+    +'<div class="dsc-pas-l">'+pas.map(function(x,i){return '<div class="dsc-pa" style="--n:'+i+'"><i class="dsc-pa-n" aria-hidden="true">0'+(i+1)+'</i><span class="dsc-pl-i">'+dscIco(x[0])+'</span><b>'+x[1]+'</b><em>'+x[2]+'</em></div>'}).join('')+'</div></section>';
+}
+
+/* ── Le mot du soir ── */
+function dscSoirHTML(O){
+  // Un jour passé : ce qui a été laissé filer, pour écrire à froid (ce soir, les cases ne sont peut-être pas finies).
+  var reste=O.mode==='passe'&&O.done<O.tot?O.it.filter(function(x){return !O.ch[x.key]}):[];
+  return '<section class="dsc-pl dsc-rv dsc-soir" id="dsc-soir" data-rv="soir">'
+    +'<span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Soir</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('plume')+'</span><div class="dsc-pl-t"><h2>Le mot du soir</h2><em>À froid : ce que tu as tenu, ce que tu as laissé filer, et pourquoi.</em></div>'
+      +'<span class="dsc-saved" id="dsc-saved" role="status">'+dscIco('ok')+'Enregistré</span></header>'
+    +(reste.length?'<div class="dsc-filer"><span>Laissé filer</span>'+reste.slice(0,6).map(function(x){
+        return '<em>'+esc(x.label)+(x.compte?' · '+esc(dscNom(x.compte)):'')+'</em>'}).join('')+(reste.length>6?'<em>+ '+(reste.length-6)+'</em>':'')+'</div>':'')
+    +'<textarea id="dsc-note" rows="3" placeholder="Ce que j’ai respecté, ce que j’ai laissé filer, et pourquoi." oninput="dscNote(this.value)" aria-label="Le mot du soir">'+esc(O.d.conclusion||'')+'</textarea>'
   +'</section>';
 }
+
+/* ── Le bas : les cinq dernières semaines et la règle par règle ── */
+function dscBasHTML(O){return '<section class="dsc-bas">'+dscSemHTML(O)+dscRrHTML(O)+'</section>'}
+function dscSemHTML(O){
+  var S=dscSemaines(), tete=DSC_J.map(function(j){return '<em>'+j[1]+'</em>'}).join('')+'<em class="dsc-ms-t">Semaine</em>';
+  var corps=S.map(function(w,wi){
+    return w.j.map(function(x,i){
+      var e=x.e, s=x.s, tip=dscMaj(dscDate(x.iso,{weekday:'long',day:'numeric',month:'long'}))
+        +(e==='futur'?' · à venir':e==='vide'?' · pas de bilan':' · '+s.pct+' % ('+s.done+'/'+s.total+') · '+DSC_ETAT[e]);
+      return '<button type="button" class="dsc-mj '+e+(x.iso===O.k?' sel':'')+(x.iso===O.auj?' auj':'')+'" data-iso="'+x.iso+'" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'"'
+        +' onclick="dscOuvrirJour(\''+x.iso+'\')" style="--r:'+wi+';--c:'+i+'"'+(e==='futur'?' tabindex="-1" disabled':'')+'>'
+        +'<b>'+Number(x.iso.slice(8))+'</b>'+(e!=='futur'&&e!=='vide'?'<small>'+(e==='ok'?dscIco('ok'):s.pct+' %')+'</small>':'')+'</button>';
+    }).join('')
+    +'<div class="dsc-ms '+(w.moy==null?'vide':w.parf===w.n?'ok':w.moy>=60?'mi':'ko')+'" style="--r:'+wi+'"><span>S'+w.num+'</span><b>'+(w.moy==null?'—':w.moy+' %')+'</b><small>'
+      +(w.n?w.parf+' parfait'+(w.parf>1?'s':'')+' / '+w.n:'aucun bilan')+'</small></div>';
+  }).join('');
+  return '<div class="dsc-pl dsc-rv dsc-sem" id="dsc-sem" data-rv="sem"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Semaines</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('calendrier')+'</span><div class="dsc-pl-t"><h2>Tes cinq dernières semaines</h2><em>Un clic ouvre le bilan du jour</em></div>'
+      +'<span class="dsc-legende"><i class="ok"></i>Parfait<i class="mi"></i>Partiel<i class="ko"></i>Non tenu<i class="vide"></i>Sans bilan</span></header>'
+    +'<div class="dsc-mos" data-carre>'+tete+corps+'</div></div>';
+}
+function dscRrHTML(O){
+  var L=O.st.regles, tout=DSC.rr, vus=tout?L:L.slice(0,8);
+  var corps=L.length?'<ol class="dsc-rr">'+vus.map(function(o,i){
+      var c=o.pct>=90?'ok':o.pct>=60?'mi':'ko';
+      return '<li class="'+c+'" style="--n:'+i+'"><i class="rg" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</i>'
+        +'<span class="nm"><span>'+esc(o.label)+'</span>'+(i===0&&c!=='ok'&&L.length>1?'<em>La plus difficile</em>':'')+'</span>'
+        +'<span class="br" aria-hidden="true"><i style="--w:'+Math.max(2,o.pct)+'%"></i></span><b>'+o.pct+' %</b><small>'+o.ok+'/'+o.n+'</small></li>'}).join('')+'</ol>'
+      +(L.length>8?'<div class="dsc-pl-pied"><button type="button" class="dsc-lien" id="dsc-rr-plus" onclick="DSC.rr=!DSC.rr;dscRendre()">'+(tout?'Replier':'Voir les '+L.length+' règles')+'</button></div>':'')
+    :'<p class="dsc-rien">Tes premiers bilans du soir dessineront ici les règles que tu tiens… et celles qui te coûtent.</p>';
+  return '<div class="dsc-pl dsc-rv dsc-rr-p" id="dsc-rr" data-rv="rr"><span class="dsc-pl-dec" aria-hidden="true"><i class="mot">Règles</i><i class="sol"></i></span>'
+    +'<header class="dsc-pl-h"><span class="dsc-pl-i">'+dscIco('cible')+'</span><div class="dsc-pl-t"><h2>Règle par règle</h2><em>30 derniers jours · de la plus difficile à la mieux tenue</em></div></header>'
+    +corps+'</div>';
+}
+
+/* ── Les liens : le halo suit la souris ; survoler la courbe, une barre ou une case des cinq semaines allume le même jour
+   partout, une case du cadran allume sa règle (et la règle sa case) ; un clic ouvre le jour, ou va à la règle. ── */
+function dscLier(h){
+  var S=h.querySelector('.dsc-salle'); if(!S)return;
+  var fin=!dscCalme()&&!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);
+  if(fin)S.onpointermove=function(e){var q=S.getBoundingClientRect();S.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));S.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
+  var C=S.querySelector('.dsc-cb:not(.vide)'), pts=C?[].slice.call(C.querySelectorAll('.dsc-cb-pt')):[], X=C&&C.querySelector('.dsc-cb-x'), T=C&&C.querySelector('.dsc-cb-tip');
+  var cour=null;
+  var allume=function(iso){if(cour===iso)return;
+    if(cour)h.querySelectorAll('[data-iso="'+cour+'"]').forEach(function(e){e.classList.remove('lie')});
+    cour=iso;if(iso)h.querySelectorAll('[data-iso="'+iso+'"]').forEach(function(e){e.classList.add('lie')})};
+  var montre=function(iso){
+    allume(iso);if(!C)return;
+    var p=iso&&pts.find(function(x){return x.getAttribute('data-iso')===iso});
+    if(!p){C.classList.remove('vise');return}
+    C.classList.add('vise');X.style.left=p.style.left;T.style.left=p.style.left;T.style.top=p.style.top;
+    // à droite, la bulle passe à gauche du point ; en haut, dessous (le pupitre la couperait)
+    T.classList.toggle('g',parseFloat(p.style.left)>64);T.classList.toggle('b',parseFloat(p.style.top)<40);T.innerHTML=dscTipHTML(iso);
+  };
+  var eteint=function(){if(C)C.classList.remove('vise');allume(null)};
+  if(C){
+    C.onpointermove=function(e){var q=C.getBoundingClientRect(), r=(e.clientX-q.left)/q.width*100, best=null, bd=1e9;
+      pts.forEach(function(p){var dd=Math.abs(parseFloat(p.style.left)-r);if(dd<bd){bd=dd;best=p}});if(best)montre(best.getAttribute('data-iso'))};
+    C.onpointerleave=eteint;
+    C.onclick=function(){if(cour)dscOuvrirJour(cour)};
+  }
+  S.querySelectorAll('.dsc-code i[data-iso]').forEach(function(b){
+    b.onpointerenter=function(){montre(b.getAttribute('data-iso'))};
+    b.onpointerleave=eteint;
+    b.onclick=function(){dscOuvrirJour(b.getAttribute('data-iso'))};
+  });
+  h.querySelectorAll('.dsc-mj[data-iso]').forEach(function(m){
+    m.addEventListener('pointerenter',function(){allume(m.getAttribute('data-iso'))});
+    m.addEventListener('pointerleave',function(){allume(null)});
+    if(fin&&!m.disabled){
+      m.addEventListener('pointermove',function(e){var q=m.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
+        m.style.setProperty('--px',(px*100).toFixed(1)+'%');m.style.setProperty('--py',(py*100).toFixed(1)+'%');
+        m.style.setProperty('--rx',((.5-py)*14).toFixed(2)+'deg');m.style.setProperty('--ry',((px-.5)*14).toFixed(2)+'deg')});
+      m.addEventListener('pointerleave',function(){m.style.removeProperty('--rx');m.style.removeProperty('--ry')});
+    }
+  });
+  // Les règles : une case du cadran et sa ligne s'allument ensemble.
+  var regle=function(k,on){if(k)h.querySelectorAll('[data-k="'+CSS.escape(k)+'"]').forEach(function(e){e.classList.toggle('lie',on)})};
+  h.querySelectorAll('.dsc-cad-s .sg[data-k]').forEach(function(g){
+    g.onpointerenter=function(){regle(g.getAttribute('data-k'),true)};
+    g.onpointerleave=function(){regle(g.getAttribute('data-k'),false)};
+    g.onclick=function(){var r=h.querySelector('.dsc-it[data-k="'+CSS.escape(g.getAttribute('data-k'))+'"]');
+      if(r){r.scrollIntoView({block:'center',behavior:dscCalme()?'auto':'smooth'});r.focus({preventScroll:true})}};
+  });
+  h.querySelectorAll('.dsc-it[data-k]').forEach(function(r){
+    r.addEventListener('pointerenter',function(){regle(r.getAttribute('data-k'),true)});
+    r.addEventListener('pointerleave',function(){regle(r.getAttribute('data-k'),false)});
+  });
+  // Les plaques des comptes : un projecteur suit la souris.
+  if(fin)h.querySelectorAll('.dsc-carte').forEach(function(c){
+    c.onpointermove=function(e){var q=c.getBoundingClientRect();c.style.setProperty('--px',((e.clientX-q.left)/q.width*100).toFixed(1)+'%');c.style.setProperty('--py',((e.clientY-q.top)/q.height*100).toFixed(1)+'%')};
+  });
+}
+
+/* ── Ce qui bouge ──
+   L'arrivée (dscAnimer : sur la page, ou d'un jour à l'autre, la page tourne dans le sens du jour choisi) : le mot du jour
+   se resserre, le sol se pose, les cases du cadran s'allument une à une, l'anneau et la courbe se tracent, les barres
+   poussent, les chiffres comptent, les instruments arrivent en cascade. Une case cochée (dscVient) : sa ligne et ses cases
+   s'allument, le score et l'anneau vont de l'ancienne valeur à la nouvelle (dscTween). Les plaques paraissent quand on les
+   voit (dscRv). Rien en mouvement réduit. */
+function dscAnimer(h,dir){
+  dscFinAnim(h);void h.offsetWidth;
+  // sur la page, tout arrive (dsc-anim) ; d'un jour à l'autre, le pupitre se refait et glisse dans le sens du jour (dsc-jour)
+  h.classList.add(dir?'dsc-jour':'dsc-anim');if(dir)h.classList.add(dir>0?'dsc-glisse-d':'dsc-glisse-g');
+  DSC.tAnim=setTimeout(function(){dscFinAnim(h)},2800);
+  h.querySelectorAll('.dsc-salle [data-v]').forEach(function(el,i){dscCompter(el,0,+el.getAttribute('data-v'),900+Math.min(i,6)*70)});
+}
+function dscFinAnim(h){clearTimeout(DSC.tAnim);h.classList.remove('dsc-anim','dsc-jour','dsc-glisse-d','dsc-glisse-g')}
+// Un nombre va de « de » à « a » (le texte final est celui du rendu).
+function dscCompter(el,de,a,D){
+  if(dscCalme()||de===a||isNaN(de)||isNaN(a))return;
+  var fin=el.textContent, t0=0;
+  el.textContent=String(de);
+  requestAnimationFrame(function pas(t){
+    if(!el.isConnected)return;
+    if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    el.textContent=k<1?String(Math.round(de+(a-de)*e)):fin;
+    if(k<1)requestAnimationFrame(pas);
+  });
+}
+// Ce que montrait le dessin d'avant (le ton, le score, l'anneau, la barre du jour, les instruments).
+function dscAvant(h){var o={};h.querySelectorAll('[data-avant]').forEach(function(e){o[e.getAttribute('data-avant')]=e.getAttribute('data-val')});return o}
+function dscTween(h,av){
+  h.querySelectorAll('[data-avant]').forEach(function(e){
+    var cle=e.getAttribute('data-avant'), a=av[cle], b=e.getAttribute('data-val');
+    if(a==null||a===b)return;
+    // Le pupitre change de ton (orange → vert…) : le sol et le halo se rallument.
+    if(cle==='ton'){e.classList.remove('vire');void e.offsetWidth;e.classList.add('vire');setTimeout(function(){e.classList.remove('vire')},1300);return}
+    var x=+a, y=+b; if(isNaN(x)||isNaN(y))return;
+    var aller=function(prop,de,vers){e.style.transition='none';e.style[prop]=de;void e.getBoundingClientRect();e.style.transition='';e.style[prop]=vers};
+    if(cle==='an')aller('strokeDasharray',x+' 100',y+' 100');
+    else if(cle==='pt')aller('transform','rotate('+(x*3.6).toFixed(1)+'deg)','rotate('+(y*3.6).toFixed(1)+'deg)');
+    else if(cle==='bar')aller('height',x+'%',y+'%');
+    else dscCompter(e,x,y,560);
+  });
+}
+// La règle qu'on vient de cocher (ou toutes celles d'un « Tout cocher ») : sa ligne et ses cases s'allument.
+function dscVient(h){
+  var V=DSC.vient; DSC.vient=null;
+  if(!V||dscCalme())return;
+  (Array.isArray(V)?V:[V]).forEach(function(k,i){
+    h.querySelectorAll('[data-k="'+CSS.escape(k)+'"]').forEach(function(e){e.style.setProperty('--v',Math.min(i,14));e.classList.add('vient')});
+  });
+  clearTimeout(DSC.tVient);DSC.tVient=setTimeout(function(){h.querySelectorAll('.vient').forEach(function(e){e.classList.remove('vient')})},1800);
+}
+// Les plaques paraissent quand on les voit ; une plaque déjà vue ne rejoue pas quand une case la redessine.
+var DSC_RV=null;
+function dscRv(h){
+  var calme=dscCalme()||!('IntersectionObserver' in window);
+  if(DSC_RV)DSC_RV.disconnect();
+  if(!calme&&!DSC_RV)DSC_RV=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){DSC_RV.unobserve(x.target);dscVoir(x.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+  h.querySelectorAll('.dsc-rv').forEach(function(e){
+    if(calme||DSC.vus[e.getAttribute('data-rv')]){e.classList.add('vu','deja');return}
+    DSC_RV.observe(e);
+  });
+}
+function dscVoir(e){DSC.vus[e.getAttribute('data-rv')]=1;e.classList.add('vu');setTimeout(function(){e.classList.add('fini')},2600)}
+// Le focus clavier survit au nouveau dessin : on le rend à l'équivalent (la même règle, le même bouton).
+function dscFocusAvant(h){
+  var a=document.activeElement;if(!a||a===document.body||!h.contains(a))return null;
+  return {k:a.getAttribute('data-k'),id:a.id,c:a.getAttribute('data-c'),lab:a.getAttribute('aria-label'),cls:typeof a.className==='string'?a.className.split(' ')[0]:'',
+    t:(a.textContent||'').trim().slice(0,40),sel:a.tagName==='TEXTAREA'?[a.selectionStart,a.selectionEnd]:null};
+}
+function dscFocusApres(h,f){
+  if(!f)return;
+  var e=null;
+  if(f.k)e=h.querySelector('.dsc-it[data-k="'+CSS.escape(f.k)+'"]');
+  else if(f.id)e=document.getElementById(f.id);
+  else if(f.cls){var l=[].slice.call(h.querySelectorAll('.'+CSS.escape(f.cls)));
+    e=l.find(function(x){return x.getAttribute('data-c')===f.c&&x.getAttribute('aria-label')===f.lab&&(x.textContent||'').trim().slice(0,40)===f.t})
+      ||l.find(function(x){return x.getAttribute('data-c')===f.c&&x.getAttribute('aria-label')===f.lab})||null}
+  if(!e||!e.focus)return;
+  e.focus({preventScroll:true});
+  if(f.sel&&e.setSelectionRange)try{e.setSelectionRange(f.sel[0],f.sel[1])}catch(_){}
+}
+// L'arrivée sur la page : switchView est enveloppé (sans toucher à index.html), comme pour les autres sections.
+(function(){
+  var oS=window.switchView;
+  if(typeof oS==='function')window.switchView=function(v){
+    if(v==='risk'&&(typeof currentView==='undefined'||currentView!=='risk'))DSC.entree=true;
+    return oS.apply(this,arguments);
+  };
+})();
 
 /* ── Effacer les règles d'une carte (la croix en haut à droite) ──
    « Pour tous les comptes » : les règles générales. Un compte : ses règles à
@@ -55201,13 +55951,15 @@ function dscCocher(key){
   var d=riskDay(k); d.checks=d.checks||{};
   if(d.checks[key])delete d.checks[key]; else d.checks[key]=true;
   dscMajVerdict(d);
+  DSC.vient=key;
   dscRendre(); riskSave();
 }
 function dscPoser(items,val){
   var k=dscIso(); if(k>todayISO())return;
-  var d=riskDay(k); d.checks=d.checks||{};
-  items.forEach(function(x){if(val)d.checks[x.key]=true;else delete d.checks[x.key]});
+  var d=riskDay(k), bouge=[]; d.checks=d.checks||{};
+  items.forEach(function(x){var avant=!!d.checks[x.key];if(val)d.checks[x.key]=true;else delete d.checks[x.key];if(avant!==!!val)bouge.push(x.key)});
   dscMajVerdict(d);
+  DSC.vient=bouge;
   dscRendre(); riskSave();
 }
 function dscTout(){dscPoser(riskItems(dscIso()),true)}
@@ -55427,7 +56179,7 @@ function dscCfgReglesHTML(){
     +liste
     +'<div class="dsc-add"><input id="dsc-new" maxlength="120" placeholder="Nouvelle règle, ex. « Pas plus de 3 trades par séance »" onkeydown="if(event.key===\'Enter\'){event.preventDefault();dscCfgAjouter()}" aria-label="Nouvelle règle"/>'
       +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgAjouter()">'+dscIco('plus')+'Ajouter</button></div>'
-    +'<p class="dsc-c-aide">Les jours en or sont ceux où la règle s’applique. Une règle retirée ne touche pas aux bilans déjà faits.</p>';
+    +'<p class="dsc-c-aide">Les jours allumés sont ceux où la règle s’applique. Une règle retirée ne touche pas aux bilans déjà faits.</p>';
 }
 function dscCfgTrouve(id){return DSC.cfg.B.regles.find(function(r){return r.id===id})}
 function dscCfgRegle(id,k,v){var r=dscCfgTrouve(id);if(!r)return;r[k]=String(v||'').trim().slice(0,k==='label'?120:200);if(k==='label'&&!r.label)r.label='Règle sans nom';dscCfgSale();dscCfgApercu()}
