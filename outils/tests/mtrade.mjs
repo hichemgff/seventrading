@@ -9,17 +9,82 @@
 // pause, jamais un titre déjà là à l'ouverture), les bulles (annonce à 5 min, zone news, flat 15 / 5 /
 // 1 min, jalons, cassures de niveaux) et le journal du jour, la pause anti-revanche, la lumière du
 // moment, le plan du jour tiré de l'équation, Essayer, les réglages, la fermeture à la main.
+// Le calendrier Forex Factory jour par jour (dans le bloc du chrono : jours, flèches et clavier, filtres d'impact et de
+// devises gardés, « maintenant », passées éteintes, prochaine annonce et son compte à rebours, réel lu dans le fil,
+// semaine suivante de Minotor, secours), les comptes et la discipline en menus déroulants par groupe linké puis par firme
+// (résumé, aria-expanded, clavier, état gardé, même règle de plusieurs comptes en une ligne), le bloc des taux (la Fed
+// d'après les contrats fed funds, méthode FedWatch ; les rendements à 2, 10 et 30 ans, pentes, inversion), les sources
+// en panne, aucun title.
 //   node mtrade.mjs [1440 900]      (et 390 844 pour mobile)
 // Les fonctions Vercel (api/fil, api/agenda, api/marche) sont simulées et répondent selon `maintenant` ;
-// l'heure vient de l'horloge de Playwright (p.clock : install, puis pauseAt / runFor pour l'avancer pas à
+// api/agenda.js et api/taux.js tournent d'abord pour de vrai sur des relevés réels (mtdonnees.mjs, sans réseau), puis
+// la page reçoit la Fed et les rendements qu'elles en tirent (les rendements du vendredi posés au mercredi du test).
+// L'heure vient de l'horloge de Playwright (p.clock : install, puis pauseAt / runFor pour l'avancer pas à
 // pas — elle mène aussi les animations CSS). Départ : mercredi 14 octobre 2026, 14:26 à Paris, quatre
 // minutes avant un CPI.
 import {ouvrir,empireGros,S} from './base.mjs';
+import {api,FOMC,taux as tauxMod} from './mtdonnees.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<600;
 const {p,errs,fin}=await ouvrir(8471,W,H,false);
 const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 
+// ══════════ Les fonctions Vercel, sur des relevés réels (12 octobre 2026) ══════════
+// api/agenda.js : la semaine de Forex Factory entière (108 annonces : fortes, moyennes, fériés dans evts — comme avant —,
+// le reste dans faibles), la semaine suivante pas encore publiée (404) ignorée.
+const ag=await api('agenda.js');
+const agTous=ag.corps?ag.corps.evts.concat(ag.corps.faibles):[];
+ok(ag.st===200&&ag.corps.evts.length===26&&ag.corps.faibles.length===82&&ag.corps.evts.every(e=>['High','Medium','Holiday'].includes(e.impact))&&ag.corps.faibles.every(e=>e.impact==='Low')
+  &&JSON.stringify(ag.corps.sem)==='[{"de":"2026-10-11","a":"2026-10-17"}]'&&/s-maxage=1800/.test(ag.cache),
+  'api/agenda : la semaine complète de Forex Factory ('+ag.corps.evts.length+' fortes / moyennes / fériés + '+ag.corps.faibles.length+' faibles, semaine '+JSON.stringify(ag.corps.sem)+')');
+ok(agTous.every(e=>/^ff\d+-\d+$/.test(e.id)&&e.titre&&e.pays&&isFinite(e.ts))&&new Set(agTous.map(e=>e.pays)).size>=9&&ag.corps.evts.every((e,i,t)=>!i||t[i-1].ts<=e.ts)
+  &&ag.corps.evts.filter(e=>/CPI/.test(e.titre)&&e.pays==='USD').length===4,'api/agenda : identifiants d’avant, toutes les devises ('+[...new Set(agTous.map(e=>e.pays))].join(' ')+'), dans l’ordre, les quatre CPI du mercredi');
+const ag502=await api('agenda.js',{},['ff']);
+ok(ag502.st===502,'api/agenda : Forex Factory muet → 502 (le navigateur retombe sur le calendrier de Minotor)');
+// api/taux.js?q=fed : la méthode FedWatch sur les quinze contrats fed funds et la page du FOMC.
+const fed=await api('taux.js',{q:'fed'}),R0=fed.corps&&fed.corps.reunions||[];
+const somme=r=>r.dist.reduce((s,x)=>s+x[1],0);
+ok(fed.st===200&&fed.corps.fed.bas===3.75&&fed.corps.fed.haut===4&&fed.corps.calendrier==='fed'&&R0.length>=8&&R0[0].date==='2026-10-28'&&!R0[0].sep&&R0[1].date==='2026-12-09'&&R0[1].sep,
+  'api/taux (Fed) : fourchette 3,75 – 4,00 %, réunions lues sur la page du FOMC ('+R0.slice(0,4).map(r=>r.date+(r.sep?'*':'')).join(', ')+'…)');
+ok(Math.abs(R0[0].statu-.8007)<.002&&Math.abs(R0[0].hausse-.1993)<.002&&R0[0].baisse===0&&R0[0].dpb===5&&R0.every(r=>Math.abs(somme(r)-1)<.003&&Math.abs(r.baisse+r.statu+r.hausse-1)<.003),
+  'api/taux (Fed) : 28 octobre, statu quo '+Math.round(R0[0].statu*100)+' % / hausse '+Math.round(R0[0].hausse*100)+' % (taux implicite '+R0[0].taux+' %), chaque distribution fait 100 %');
+ok(R0[1].dist.length===3&&R0[1].plus[0]===4&&R0.every(r=>r.veille&&r.veille.dist)&&Math.abs(R0[0].veille.statu-.8229)<.002&&R0[3].dist.length>=4,
+  'api/taux (Fed) : l’arbre s’élargit réunion après réunion (déc. : '+R0[1].dist.map(x=>x[0]+'→'+Math.round(x[1]*100)+'%').join(' ')+'), la veille aussi');
+const T=tauxMod(),FD=T.fomcDates(FOMC);
+ok(FD.length===17&&FD.map(r=>r.date+(r.sep?'*':'')).join()===T.FOMC_SECOURS.join(),'la page du FOMC lue : 17 réunions 2026 – janvier 2028, projections marquées, identiques au calendrier de secours');
+const fedS=await api('taux.js',{q:'fed'},['fomc']);
+ok(fedS.st===200&&fedS.corps.calendrier==='secours'&&JSON.stringify(fedS.corps.reunions)===JSON.stringify(R0),'page du FOMC muette : le calendrier de secours donne le même résultat');
+ok((await api('taux.js',{q:'fed'},['nyfed'])).st===502,'fourchette introuvable (Fed de New York et FRED muettes) → 502, le bloc le dit');
+// La méthode sur un cas fait main : une baisse sûre en octobre (le 28), une demi-baisse en décembre (le 9).
+const oct=(28*3.88+3*3.63)/31,dec=(9*3.63+22*3.505)/31;
+const FW=T.fedwatch({fed:{bas:3.75,haut:4,effr:3.88},auj:'2026-10-14',reunions:[{date:'2026-10-28'},{date:'2026-12-09',sep:true}],
+  zq:[{ym:'2026-10',taux:oct},{ym:'2026-11',taux:3.63},{ym:'2026-12',taux:dec},{ym:'2027-01',taux:3.505}]});
+ok(FW.length===2&&FW[0].baisse>.999&&FW[0].plus[0]===3.5&&Math.abs(FW[1].dist.find(x=>x[0]===3.25)[1]-.5)<.001&&Math.abs(FW[1].dist.find(x=>x[0]===3.5)[1]-.5)<.001,
+  'la méthode FedWatch : −25 pb sûrs en octobre, puis 50 / 50 entre 3,25 et 3,50 % en décembre');
+// api/taux.js?q=oblig : MarketWatch (2, 10, 30 ans au pas de 15 min), sinon Yahoo et le Trésor.
+const ob=await api('taux.js',{q:'oblig'}),TX=ob.corps&&ob.corps.taux||{};
+ok(ob.st===200&&['2','10','30'].every(k=>TX[k]&&TX[k].src==='marketwatch'&&TX[k].s.length>=50&&TX[k].jour==='2026-10-09')&&TX['2'].p===4.797&&TX['10'].p===5.237&&TX['30'].p===5.602
+  &&TX['2'].pc===4.768&&TX['10'].pc===5.233&&TX['30'].pc===5.608&&/s-maxage=60/.test(ob.cache),
+  'api/taux (obligations) : 2 ans '+TX['2'].p+' % (veille '+TX['2'].pc+'), 10 ans '+TX['10'].p+' %, 30 ans '+TX['30'].p+' %, '+TX['2'].s.length+' points sur la séance (MarketWatch)');
+const obT=await api('taux.js',{q:'oblig'},['mw']);
+ok(obT.st===200&&['2','10','30'].every(k=>obT.corps.taux[k]&&obT.corps.taux[k].src==='tresor')&&obT.corps.taux['2'].p===4.8&&obT.corps.taux['2'].pc===4.75&&obT.corps.manque.includes('marketwatch'),
+  'MarketWatch muet : la courbe du Trésor (2 ans 4,80 %, veille 4,75 %)');
+ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de rendements → 502');
+// Pour la page : les rendements du vendredi posés au mercredi du test (dernier point à 14:15 à Paris).
+const decal=Date.parse('2026-10-14T12:15:00Z')-Math.max(...Object.values(TX).map(t=>t.maj));
+Object.values(TX).forEach(t=>{t.maj+=decal;t.s=t.s.map(x=>[x[0]+decal,x[1]]);t.jour='2026-10-14'});
+let tauxKO=false,agendaKO=false;
+
+// Ce que montre le calendrier du chrono : les jours, les lignes du jour choisi, les comptes à rebours, les gloses.
+const calJS=()=>({jours:[...document.querySelectorAll('.mt-cj-d')].map(d=>d.querySelector('small').textContent+d.querySelector('b').textContent+(d.getAttribute('aria-selected')==='true'?'*':'')+'·'+d.querySelectorAll('.mt-cj-p i').length).join(' '),
+  sel:(document.querySelector('.mt-cj-d[aria-selected="true"]')||{dataset:{}}).dataset.j,
+  lignes:[...document.querySelectorAll('.mt-b-chrono .mt-cal li')].map(l=>l.classList.contains('mt-cal-now')?'MAINTENANT '+l.textContent.replace(/^.*·\s*/,''):
+    (l.querySelector('time').firstChild.textContent||'')+' '+l.querySelector('.mt-cal-d').textContent+' '+l.querySelector('.mt-cal-t b').textContent+(l.classList.contains('passe')?' ·passe':'')+(l.classList.contains('prochain')?' ·prochain':'')),
+  cpt:[...document.querySelectorAll('.mt-b-chrono .mt-cal li time small')].map(e=>e.textContent),glose:[...document.querySelectorAll('.mt-b-chrono .mt-cal-t small')].map(e=>e.textContent).join(' | '),
+  vide:(document.querySelector('.mt-b-chrono .mt-cal-vide')||{}).textContent||'',src:[...document.querySelectorAll('.mt-b-chrono .mt-src')].map(e=>e.textContent).join(' '),
+  filtres:(document.querySelector('.mt-cf-b')||{}).textContent||'',ouvert:(document.querySelector('.mt-cf-b')||{getAttribute:()=>''}).getAttribute('aria-expanded'),panneau:!!document.getElementById('mt-cf-p'),
+  pref:(JSON.parse(localStorage.getItem('jd-mt')||'{}').cal)||null,mem:mtPref().cal});
+const cal=()=>p.evaluate('('+calJS.toString()+')()');
 // ── L'heure figée et les données simulées ──
 const T0=Date.parse('2026-10-14T12:26:00Z');           // 14:26 à Paris, 08:26 à New York
 let maintenant=T0;
@@ -36,7 +101,16 @@ const agenda={t:T0,evts:[
   evt('PPI m/m','2026-10-15T12:30:00Z','High','0.2%','0.1%'),
   evt('Retail Sales m/m','2026-10-16T12:30:00Z','High','0.4%','0.6%'),
   {id:'eur',titre:'ECB President Speaks',pays:'EUR',ts:Date.parse('2026-10-14T09:00:00Z'),impact:'High',prevu:'',prec:''}
-]};
+],
+// Le reste du calendrier (impact faible, autres devises) et la semaine couverte, comme api/agenda les donne.
+faibles:[
+  evt('NFIB Small Business Index','2026-10-13T10:00:00Z','Low','98.1','98.7'),
+  evt('FOMC Member Bowman Speaks','2026-10-14T09:40:00Z','Low'),
+  evt('Beige Book','2026-10-14T18:00:00Z','Low'),
+  evt('Empire State Manufacturing Index','2026-10-15T12:30:00Z','Low','12.1','7.6'),
+  {id:'gbp',titre:'MPC Member Mann Speaks',pays:'GBP',ts:Date.parse('2026-10-14T11:50:00Z'),impact:'Low',prevu:'',prec:''},
+  {id:'aud',titre:'Employment Change',pays:'AUD',ts:Date.parse('2026-10-15T00:30:00Z'),impact:'Low',prevu:'19.6K',prec:'39.5K'}
+],sem:[{de:'2026-10-11',a:'2026-10-17'}]};
 const titres=[
   [T0-3*3600e3,'Nvidia shares rise 2% in premarket after new AI chip orders'],
   [T0-2*3600e3,'China PBOC sets yuan midpoint at 6.6973 per dollar'],
@@ -63,9 +137,11 @@ const niveaux={t:T0,niveaux:{
   NQ:{jour:'2026-10-14',prix:31000,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:31369.75,b:30792,o:31234,c:30976},nuit:{h:31072.5,b:30953},ouverture:null,seance:null,ib:null},
   ES:{jour:'2026-10-14',prix:7828.5,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:7850,b:7783,o:7827.25,c:7817.25},nuit:{h:7830.5,b:7817},ouverture:null,seance:null,ib:null}}};
 const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{sym:'TSLA',date:'2026-10-21',quand:'apres'}]};
-await p.route(/\/api\/(fil|agenda|marche)/,r=>{
+await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
   const u=new URL(r.request().url()),q=u.searchParams.get('q');
-  const body=/\/api\/fil/.test(u.pathname)?fil():/\/api\/agenda/.test(u.pathname)?agenda:q==='niveaux'?niveaux:q==='resultats'?resultats:cotes;
+  if((/\/api\/taux/.test(u.pathname)&&tauxKO)||(/\/api\/agenda/.test(u.pathname)&&agendaKO))return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'});
+  const body=/\/api\/fil/.test(u.pathname)?fil():/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:ob.corps)
+    :q==='niveaux'?niveaux:q==='resultats'?resultats:cotes;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
 });
 await p.route(/tradingview/,r=>r.abort());
@@ -81,6 +157,10 @@ await p.evaluate(()=>{
     cpf:{f:'apex',p:'eod',t:50000,type:'eval'},challenge:{target:3000,days:[j(6,640),j(7,-1350)]},funded:{target:250,days:[]},createdAt:'2026-10-01T09:00:00Z'};
   d.accounts['MT-TPT']={propFirm:'Take Profit Trader',displayName:'TPT Pro 50K',size:50000,phase:'funded',live:true,state:'active',ddType:'eod',drawdown:2000,clipSize:6,
     cpf:{f:'tpt',p:'pro',t:50000,type:'fin'},challenge:{target:3000,days:[]},funded:{target:250,days:[j(8,250)]},createdAt:'2026-09-01T09:00:00Z'};
+  // Un deuxième Apex, linké au premier (tradé ensemble) : hors de la séance au départ, il y entre pour les menus déroulants.
+  d.accounts['MT-APEX2']={propFirm:'Apex Trader Funding',displayName:'Apex EOD 50K #2',size:50000,phase:'challenge',state:'active',ddType:'eod',drawdown:2000,dailyLoss:800,clipSize:6,
+    cpf:{f:'apex',p:'eod',t:50000,type:'eval'},challenge:{target:3000,days:[j(6,640),j(7,-1650)]},funded:{target:250,days:[]},createdAt:'2026-10-01T09:00:00Z'};
+  d.liens=[{id:'apex',nom:'Les Apex',comptes:['MT-APEX','MT-APEX2']}];
   const R=riskData();
   R.regles=[{id:'r1',label:'Équation du risque remplie',desc:'Risque par trade et stop du jour écrits avant la séance.',accounts:[],jours:[]},
     {id:'r2',label:'Pas de revenge trading',desc:'Après une perte, je respire avant le trade suivant.',accounts:[],jours:[]},
@@ -88,6 +168,7 @@ await p.evaluate(()=>{
     {id:'r4',label:'Pas de trade 2 minutes autour des news',desc:'',accounts:['MT-ALPHA'],jours:[]},
     {id:'r5',label:'Règle du week-end',desc:'',accounts:[],jours:[6,0]}];
   R.comptes['MT-APEX']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
+  R.comptes['MT-APEX2']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
   // Ta stratégie de l'équation : « je coupe autour » des annonces fortes.
   d.eqProfil={v:1,marche:'NQ',ampMin:60,heures:{sessions:['ouverture'],perso:[]},arbre:{challenge:1,funded:2,live:3},annonces:'coupe'};
   localStorage.removeItem('jd-mt');
@@ -119,7 +200,7 @@ const s0=await p.evaluate(()=>{const m=document.getElementById('mt');return {on:
   paris:document.getElementById('mt-h-paris').textContent,ny:document.getElementById('mt-h-ny').textContent,etat:document.getElementById('mt-etat').textContent,
   tick:document.querySelectorAll('#mt-tick .mt-tk').length,fixe:getComputedStyle(m).position,z:+getComputedStyle(m).zIndex,scroll:getComputedStyle(document.body).overflow}});
 ok(s0.on&&s0.fixe==='fixed'&&s0.z>=2000,'la salle s’ouvre au-dessus de l’app');
-ok(s0.blocs.length===9,'neuf blocs en mur : '+s0.blocs.join(', '));
+ok(s0.blocs.length===10,'dix blocs en mur : '+s0.blocs.join(', '));
 ok(/^14:26:0\d$/.test(s0.paris)&&/^08:26:0\d$/.test(s0.ny),'heures de Paris et de New York : '+s0.paris+' / '+s0.ny);
 ok(/Avant l’ouverture US/.test(s0.etat)&&/15:30/.test(s0.etat),'état du marché : '+s0.etat);
 ok(s0.tick>=10,'bandeau des marchés : '+s0.tick+' pastilles');
@@ -143,7 +224,7 @@ await p.screenshot({path:S+'shots/mt_bulle_'+W+'.png'});
 
 // ── Une couleur par bloc ──
 // Couleur d'identité (--mt-c), contour teinté (color-mix de la couleur et d'un blanc à 12 %, à la force du bloc),
-// liseré du haut et tuile de l'icône ; neuf teintes différentes, bien séparées (OKLab), lisibles sur la plaque.
+// liseré du haut et tuile de l'icône ; dix teintes différentes, bien séparées (OKLab), lisibles sur la plaque.
 const lab=h=>{const l=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,[r,g,b]=[0,2,4].map(i=>l(parseInt(h.slice(i+1,i+3),16)/255));
   const L=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),M=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),S2=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   return [.2104542553*L+.793617785*M-.0040720468*S2,1.9779984951*L-2.428592205*M+.4505937099*S2,.0259040371*L+.7827717662*M-.808675766*S2]};
@@ -162,8 +243,8 @@ const coul=await p.evaluate(()=>{
       tuile:Math.max(...C.map((v,i)=>Math.abs(v-ti.c[i]))),lis:getComputedStyle(e,'::before').backgroundImage}});
   st.remove();return o;
 });
-ok(coul.length===9&&coul.every(x=>x.c.toUpperCase()===x.hex.toUpperCase()),'chaque bloc porte sa couleur : '+coul.map(x=>x.b+' '+x.c).join(', '));
-ok(new Set(coul.map(x=>x.c.toUpperCase())).size===9,'neuf couleurs toutes différentes');
+ok(coul.length===10&&coul.every(x=>x.c.toUpperCase()===x.hex.toUpperCase()),'chaque bloc porte sa couleur : '+coul.map(x=>x.b+' '+x.c).join(', '));
+ok(new Set(coul.map(x=>x.c.toUpperCase())).size===10,'dix couleurs toutes différentes');
 let dmin=9,paire='';coul.forEach((x,i)=>coul.slice(i+1).forEach(y=>{const A=lab(x.hex),B=lab(y.hex),d=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);if(d<dmin){dmin=d;paire=x.b+'/'+y.b}}));
 ok(dmin>=.08,'bien distinctes à l’œil : écart OKLab minimal '+dmin.toFixed(3)+' ('+paire+')');
 const interdits={'vert des gains':'#2FCB6E','rouge des pertes':'#F2555A','ambre':'#F5A524','or':'#D4AF37','turquoise':'#14B8A6','cyan':'#22D3EE'};
@@ -181,8 +262,7 @@ ok(tetes.every(x=>x.x<=1&&x.i===34)&&(mobile||new Set(tetes.map(x=>x.h)).size===
 let c=await p.evaluate(()=>{const e=document.querySelector('.mt-ch');return {cls:e.className,t:e.querySelector('.mt-ch-t').textContent,n:(e.querySelector('.mt-ch-n')||{}).textContent,
   zones:[...document.querySelectorAll('.mt-zone')].map(z=>z.textContent),ok:(document.querySelector('.mt-zone-ok')||{}).textContent||'',
   alerte:document.documentElement.classList.contains('mt-alerte-5'),titre:document.title,
-  ag:[...document.querySelectorAll('.mt-b-chrono .mt-ag:not(.suite) li')].map(l=>l.querySelector('time').textContent+' '+l.querySelector('b').textContent),
-  suite:[...document.querySelectorAll('.mt-b-chrono .mt-ag.suite li')].length}});
+  }});Object.assign(c,await cal());
 ok(/proche/.test(c.cls)&&c.alerte,'à 4 minutes du CPI : cadre ambre');
 ok(/CPI m\/m · Core CPI m\/m · CPI y\/y/.test(c.t)&&/Inflation/.test(c.t)&&/14:30/.test(c.t),'le groupe d’annonces : '+c.t);
 ok(/^0?3:5\d$/.test(c.n),'le compte à rebours : '+c.n);
@@ -190,8 +270,10 @@ ok(/⏱/.test(c.titre)&&/CPI/.test(c.titre),'le titre de l’onglet compte aussi
 ok(c.zones.some(z=>/Alpha Zero 50K/.test(z)&&/14:28/.test(z)&&/14:32/.test(z)),'Alpha : flat de 14:28 à 14:32 : '+c.zones.join(' | '));
 ok(c.zones.some(z=>/TPT Pro 50K/.test(z)&&/Tier 1 interdites/.test(z)),'TPT : Tier 1 interdites');
 ok(/1 autre compte/.test(c.ok),'Apex : news autorisées ('+c.ok+')');
-ok(c.ag.length===5&&c.ag[0]==='14:30 CPI m/m'&&!c.ag.some(a=>/ECB/.test(a)),'les annonces du jour (USD seulement) : '+c.ag.join(' · '));
-ok(c.suite>=2,'ensuite : '+c.suite+' annonces à fort impact');
+ok(c.jours==='L12·0 M13·0 M14*·3 J15·1 V16·1','le calendrier : les jours de la semaine en pastilles, aujourd’hui choisi, un point rouge par annonce forte ('+c.jours+')');
+ok(c.lignes.join(' | ')==='11:40 USD FOMC Member Bowman Speaks ·passe | MAINTENANT 14:26 | 14:30 USD CPI m/m ·prochain | 14:30 USD Core CPI m/m ·prochain | 14:30 USD CPI y/y ·prochain | 16:30 USD Crude Oil Inventories | 19:00 USD FOMC Member Waller Speaks | 20:00 USD Beige Book',
+  'aujourd’hui (USD, tous impacts) : passées éteintes, « maintenant », la prochaine en avant : '+c.lignes.join(' | '));
+ok(c.cpt.length===1&&/^0?3:5\d$/.test(c.cpt[0])&&c.glose.includes('Livre beige de la Fed')&&c.glose.includes('Inflation (CPI)'),'la prochaine annonce a son compte à rebours ('+c.cpt.join()+'), chaque annonce sa glose en français');
 await p.screenshot({path:S+'shots/mt_mur_'+W+'.png'});
 // Ce qui compte maintenant : 4 à 5 lignes, chacune à la couleur de son bloc, qui mènent au bloc et l'allument.
 const bf=await p.evaluate(()=>[...document.querySelectorAll('.mt-bf-l')].map(l=>({b:l.dataset.vers,c:getComputedStyle(l).getPropertyValue('--mt-c').trim(),bt:l.tagName==='BUTTON',
@@ -220,6 +302,50 @@ await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 const off=await p.evaluate(()=>{const D=mtDispo();D.caches.push('chrono');mtGrille();const l=document.querySelector('.mt-bf-l[data-vers="chrono"]');
   const o={vu:!!l,bt:!!l&&l.tagName==='BUTTON',off:!!l&&l.classList.contains('off'),fl:!!l&&!!l.querySelector('svg')};D.caches.splice(D.caches.indexOf('chrono'),1);mtGrille();return o});
 ok(off.vu&&!off.bt&&off.off&&!off.fl,'un bloc masqué : sa ligne du briefing reste, sans lien');
+
+// ── Le calendrier Forex Factory, jour par jour ──
+const voirCal=async()=>{await p.evaluate(()=>{const e=document.querySelector('#mt-b-chrono .mt-cj');const m=document.getElementById('mt');m.scrollTop+=e.getBoundingClientRect().top-160});await p.waitForTimeout(60)};
+await voirCal();
+await p.click('.mt-cj-d[data-j="2026-10-15"]');await p.waitForTimeout(80);
+let k1=await cal();
+ok(k1.sel==='2026-10-15'&&k1.lignes.join(' | ')==='14:30 USD PPI m/m | 14:30 USD Unemployment Claims | 14:30 USD Empire State Manufacturing Index'&&!k1.lignes.some(l=>/MAINTENANT|passe|prochain/.test(l))&&!k1.cpt.length
+  &&!k1.lignes.some(l=>/AUD/.test(l)),'jeudi : '+k1.lignes.join(' | ')+' (rien de passé, pas de « maintenant »)');
+await p.focus('.mt-cj-d[aria-selected="true"]');await p.keyboard.press('ArrowRight');await p.waitForTimeout(80);
+k1=await cal();let foc=await p.evaluate(()=>(document.activeElement||{dataset:{}}).dataset.j);
+ok(k1.sel==='2026-10-16'&&foc==='2026-10-16'&&/Retail Sales/.test(k1.lignes.join()),'au clavier : → passe au vendredi, le focus suit');
+await p.keyboard.press('Home');await p.waitForTimeout(80);k1=await cal();
+ok(k1.sel==='2026-10-12'&&k1.lignes.join()==='16:00 USD ISM Services PMI ·passe','Début : lundi, l’annonce passée éteinte');
+await p.keyboard.press('End');await p.waitForTimeout(80);k1=await cal();
+ok(k1.sel==='2026-10-28'&&/19:00 USD Federal Funds Rate/.test(k1.lignes.join())&&/semaine suivante/.test(k1.src)&&k1.jours==='M28*·1',
+  'au-delà de la semaine publiée, les grandes annonces de Minotor : '+k1.lignes.join()+' (« '+k1.src.slice(0,60)+'… »)');
+await p.click('.mt-cj-fl[aria-label="Jour précédent"]');await p.waitForTimeout(80);k1=await cal();
+ok(k1.sel==='2026-10-16','‹ : le jour d’avant');
+await p.click('.mt-cj-d[data-j="2026-10-14"]');await p.waitForTimeout(80);
+// Les filtres : impact et devises, gardés.
+await p.click('.mt-cf-b');await p.waitForTimeout(80);k1=await cal();
+ok(k1.ouvert==='true'&&k1.panneau&&/USD · tous impacts/.test(k1.filtres)&&JSON.stringify(k1.mem)==='{"dev":["USD"],"imp":["High","Medium","Low","Holiday"]}','les filtres : USD par défaut, tous les impacts ('+k1.filtres+')');
+await p.click('.mt-cf-c[data-mf="cal-i-Low"]');await p.waitForTimeout(80);k1=await cal();
+ok(!k1.lignes.some(l=>/Bowman|Beige/.test(l))&&k1.lignes.some(l=>/Crude/.test(l))&&JSON.stringify(k1.pref.imp)==='["High","Medium","Holiday"]'&&/fort, moyen, férié/.test(k1.filtres),'« Faible » retiré : '+k1.lignes.length+' lignes, gardé');
+await p.click('.mt-cf-c[data-mf="cal-i-Low"]');await p.waitForTimeout(80);
+await p.click('.mt-cf-c[data-mf="cal-d-EUR"]');await p.waitForTimeout(80);k1=await cal();
+ok(k1.lignes.some(l=>/^11:00 EUR ECB President Speaks ·passe$/.test(l))&&!k1.lignes.some(l=>/GBP/.test(l))&&JSON.stringify(k1.pref.dev)==='["USD","EUR"]','+ EUR : la BCE à 11:00 ('+k1.filtres+')');
+await p.click('.mt-cf-c[data-mf="cal-d-tout"]');await p.waitForTimeout(80);k1=await cal();
+ok(k1.lignes.some(l=>/GBP MPC Member Mann Speaks/.test(l))&&k1.pref.dev===null&&/Toutes devises/.test(k1.filtres),'« Toutes » les devises');
+if(mobile){const cc=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-cf-c,#mt .mt-cj-d,#mt .mt-cj-fl,#mt .mt-cf-b')].filter(e=>e.getClientRects().length)
+  .map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'×'+Math.round(r.height)}).filter(t=>t.split('×').some(v=>+v<40)));
+  ok(!cc.length,'au doigt, les jours, les flèches et les filtres du calendrier font au moins 40 px'+(cc.length?' : '+cc.join(', '):''))}
+await p.screenshot({path:S+'shots/mt_calendrier_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-chrono').getBoundingClientRect(),c=document.querySelector('.mt-cal-st').getBoundingClientRect();
+  return {x:b.x,y:Math.max(0,c.y-12),width:b.width,height:Math.min(b.bottom,innerHeight)-Math.max(0,c.y-12)}})});
+await p.click('.mt-cf-c[data-mf="cal-d-USD"]');await p.waitForTimeout(80);
+await p.evaluate(()=>{mtPref().cal.dev=['CNY'];mtGarder();mtRendreBloc('chrono')});k1=await cal();
+ok(/Aucune annonce avec tes filtres/.test(k1.vide)&&/9 annonces masquées/.test(k1.vide)&&/Tout afficher/.test(k1.vide),'un jour vide avec ces filtres : '+k1.vide);
+await p.click('.mt-cal-vide .mt-lien[data-mf="cal-tout"]');await p.waitForTimeout(80);k1=await cal();
+ok(k1.pref.dev===null&&k1.lignes.length>=10,'« Tout afficher » : '+k1.lignes.length+' lignes');
+await p.evaluate(()=>{mtPref().cal={dev:['USD'],imp:['High','Medium','Low','Holiday']};mtGarder();MT.cal.filtres=true;mtRendreBloc('chrono')});
+await p.focus('.mt-cf-b');await p.keyboard.press('Escape');await p.waitForTimeout(80);k1=await cal();
+foc=await p.evaluate(()=>(document.activeElement||{}).getAttribute&&document.activeElement.getAttribute('data-mf'));
+ok(k1.ouvert==='false'&&!k1.panneau&&foc==='cal-f'&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap ferme les filtres (le focus revient au bouton), la salle reste ouverte');
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Imminent (≤ 1 min) : l'horloge s'arrête à 50 s de l'annonce, puis avance pas à pas ──
 maintenant=cpi-50e3;await p.clock.pauseAt(cpi-50e3);await p.clock.runFor(1100);await p.waitForTimeout(150);
@@ -306,10 +432,10 @@ await calmer();
 await p.clock.runFor(Math.max(0,cpi+45000-await p.evaluate(()=>Date.now())));await p.evaluate(()=>mtFil());await p.waitForTimeout(300);await p.clock.runFor(300);
 c=await p.evaluate(()=>({cls:document.querySelector('.mt-ch').className,res:[...document.querySelectorAll('.mt-res')].map(r=>r.textContent),
   a:document.documentElement.classList.contains('mt-alerte-1')||document.documentElement.classList.contains('mt-alerte-5'),
-  ag:[...document.querySelectorAll('.mt-b-chrono .mt-ag:not(.suite) li.passe .mt-ag-r')].map(e=>e.textContent),neuf:document.querySelectorAll('.mt-fil li.recent').length}));
+  ag:[...document.querySelectorAll('.mt-b-chrono .mt-cal li.passe .mt-cal-r')].map(e=>e.textContent),reel:!!document.querySelector('.mt-b-chrono .mt-cal.avec-reel'),neuf:document.querySelectorAll('.mt-fil li.recent').length}));
 ok(/tombe/.test(c.cls)&&!c.a,'c’est tombé : plus d’alerte');
 ok(c.res.length===3&&/0\.4%/.test(c.res[0])&&/Au-dessus des attentes/.test(c.res[0])&&/Conforme/.test(c.res[1])&&/2\.8%/.test(c.res[2])&&/En dessous/.test(c.res[2]),'les trois chiffres : '+c.res.join(' | '));
-ok(c.ag.length===3,'les annonces passées du jour montrent leur chiffre');
+ok(c.ag.length===3&&c.ag.join()==='0.4%,0.3%,2.8%'&&c.reel,'le calendrier montre le réel des annonces tombées (lu dans le fil) : '+c.ag.join(' · '));
 ok(c.neuf>=1,'les nouveaux titres du fil s’allument ('+c.neuf+')');
 // La suite d'origine (glisser, redimensionner…) laisse le temps s'écouler, comme avant.
 await p.clock.resume();
@@ -323,7 +449,7 @@ const cp=await p.evaluate(()=>[...document.querySelectorAll('.mt-cpt')].map(a=>(
 ok(cp.length===3,'trois comptes choisis : '+cp.map(x=>x.n).join(', '));
 const al=cp.find(x=>/Alpha/.test(x.n)),ap=cp.find(x=>/Apex/.test(x.n)),tp=cp.find(x=>/TPT/.test(x.n));
 ok(al&&al.flat==='Flat 22:20'&&ap.flat==='Flat 22:59'&&tp.flat==='Flat 23:00','heures de flat des firmes : '+cp.map(x=>x.flat).join(' · '));
-ok(al&&al.kv.includes('Perte max du jour=$1,000')&&al.kv.some(k=>/^News=±2 min$/.test(k))&&/10 ticks/.test(al.r),'Alpha : perte max, news ±2 min, règle de scalping');
+ok(al&&al.kv.includes('Perte max=$1,000')&&al.kv.some(k=>/^News=±2 min$/.test(k))&&/10 ticks/.test(al.r),'Alpha : perte max, news ±2 min, règle de scalping');
 ok(ap&&ap.kv.some(k=>/^Drawdown=\$/.test(k))&&ap.kv.includes('Taille max=6 minis'),'Apex : drawdown restant et taille max : '+ap.kv.join(' · '));
 // Choisir les comptes
 await p.click('.mt-b-comptes .mt-b-x .mt-lien');await p.waitForTimeout(150);
@@ -344,6 +470,49 @@ ok(ds.tags.length>=2&&ds.tags.every(t=>/hors fenêtre/.test(t)),'chaque horaire 
 await p.click('.mt-b-discipline .mt-it >> nth=0');await p.waitForTimeout(150);
 const ck=await p.evaluate(()=>{const d=riskData().days[todayISO()];return {k:Object.keys(d.checks),v:d.verdict,on:document.querySelectorAll('.mt-b-discipline .mt-it.on').length,sc:document.querySelector('.mt-dsc-sc').textContent}});
 ok(ck.k.length===1&&ck.on===1&&ck.v&&/^1\/\d+$/.test(ck.sc),'cocher une règle : elle rejoint le bilan du soir ('+ck.k[0]+', verdict '+ck.v+')');
+
+// ── Les menus déroulants : le groupe linké « Les Apex » (Apex et Apex #2) entre en séance ──
+await p.evaluate(()=>{const P=mtPref();P.comptes=['MT-ALPHA','MT-APEX','MT-APEX2','MT-TPT'];mtGarder();['comptes','discipline','chrono','briefing'].forEach(mtRendreBloc)});
+const gr=()=>p.evaluate(()=>[...document.querySelectorAll('.mt-b-comptes .mt-gr')].map(g=>{const h=g.querySelector('.mt-gr-h'),c=document.getElementById(h.getAttribute('aria-controls'));
+  return {nom:h.querySelector('.mt-gr-n b').textContent,sous:h.querySelector('.mt-gr-n small').textContent,exp:h.getAttribute('aria-expanded'),cache:c.hidden,lien:!!h.querySelector('.mt-gr-ln svg'),
+    k:[...h.querySelectorAll('.mt-gr-k')].map(k=>k.querySelector('em').textContent+'='+k.querySelector('b').firstChild.textContent),n:c.querySelectorAll('.mt-cpt').length,
+    cpt:(h.querySelector('.mt-gr-k b small[data-mt-dans]')||{}).textContent||'',
+    noms:[...c.querySelectorAll('.mt-cpt-n b')].map(b=>b.textContent)}}));
+let g0=await gr();
+const seuls=await p.evaluate(()=>[...document.querySelectorAll('.mt-b-comptes .mt-cpts.seuls .mt-cpt-n b')].map(b=>b.textContent));
+ok(g0.length===1&&g0[0].nom==='Les Apex'&&g0[0].lien&&/^2 comptes · Challenge · Apex/.test(g0[0].sous)&&g0[0].exp==='true'&&!g0[0].cache&&g0[0].noms.join()==='Apex EOD 50K,Apex EOD 50K #2'
+  &&seuls.join()==='Alpha Zero 50K,TPT Pro 50K','un menu déroulant par groupe linké (ouvert : un seul groupe), les autres comptes à part : '+g0.map(g=>g.nom+' ('+g.sous+')').join()+' · '+seuls.join(', '));
+ok(g0[0].k.join(' | ')==='Drawdown=$350 | Flat=22:59 | News=Autorisées | Perte max=$800 | Taille=6 minis'&&/^\d+ h \d+$/.test(g0[0].cpt),'son résumé, ce qui sert quand on trade : '+g0[0].k.join(' | ')+' (flat dans '+g0[0].cpt+')');
+await p.evaluate(()=>{const e=document.querySelector('.mt-b-comptes .mt-gr');const m=document.getElementById('mt');m.scrollTop+=e.getBoundingClientRect().top-200});await p.waitForTimeout(60);
+await p.screenshot({path:S+'shots/mt_comptes_groupe_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-comptes').getBoundingClientRect();return {x:b.x,y:Math.max(0,b.y),width:b.width,height:Math.min(b.bottom,innerHeight)-Math.max(0,b.y)}})});
+await p.click('.mt-b-comptes .mt-gr-h');await p.waitForTimeout(150);
+g0=await gr();let po=await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).ouv);
+ok(g0[0].exp==='false'&&g0[0].cache&&po['c|lk:apex']===false,'un clic le replie (aria-expanded, région cachée), gardé dans les réglages');
+await p.focus('.mt-b-comptes .mt-gr-h');await p.keyboard.press('Enter');await p.waitForTimeout(150);g0=await gr();
+ok(g0[0].exp==='true'&&!g0[0].cache,'au clavier, Entrée le déplie');
+await p.keyboard.press('Space');await p.waitForTimeout(150);
+await p.evaluate(()=>{MT.pref=null;mtRendreBloc('comptes')});g0=await gr();
+ok(g0[0].exp==='false'&&g0[0].cache,'Espace le replie ; relu des réglages, il le reste');
+await p.click('.mt-b-comptes .mt-gr-tout');await p.waitForTimeout(150);g0=await gr();
+ok(g0[0].exp==='true','« Tout déplier »');
+// La discipline par groupe : la même règle des deux Apex ne fait qu'une ligne (×2), qu'on coche d'un coup.
+const dg=()=>p.evaluate(()=>{const g=document.querySelector('.mt-b-discipline .mt-gr');if(!g)return null;const h=g.querySelector('.mt-gr-h');
+  return {nom:h.querySelector('.mt-gr-n b').textContent,exp:h.getAttribute('aria-expanded'),sc:h.querySelector('.mt-dsc-sc2').textContent,
+    it:[...g.querySelectorAll('.mt-it')].map(i=>i.querySelector('b').textContent+'|'+i.getAttribute('aria-checked')+'|'+((i.querySelector('.mt-it-x')||{}).textContent||'')),
+    ck:Object.keys((riskData().days[todayISO()]||{}).checks||{}).sort().join()}});
+let d0=await dg();
+ok(d0&&d0.nom==='Les Apex'&&d0.exp==='true'&&d0.it.join(' / ')==='Tradé dans la fenêtre|false|×2 / 2 contrats au maximum|false|×2'&&d0.sc==='0/2','la discipline en menus déroulants par groupe : '+(d0&&d0.it.join(' / ')));
+await p.click('.mt-b-discipline .mt-gr .mt-it >> nth=0');await p.waitForTimeout(120);d0=await dg();
+ok(d0.it[0].split('|')[1]==='true'&&/hor:MT-APEX,hor:MT-APEX2/.test(d0.ck)&&d0.sc==='1/2','un clic coche la règle sur les deux comptes ('+d0.ck+')');
+await p.evaluate(()=>mtCocher('hor:MT-APEX'));d0=await dg();
+ok(d0.it[0].split('|')[1]==='mixed','cochée sur un seul compte : à moitié (aria-checked « mixed »)');
+await p.click('.mt-b-discipline .mt-gr .mt-it >> nth=0');await p.waitForTimeout(120);d0=await dg();
+ok(d0.it[0].split('|')[1]==='true','à moitié + un clic : cochée partout');
+await p.screenshot({path:S+'shots/mt_discipline_groupe_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-discipline');const m=document.getElementById('mt');m.scrollTop+=b.getBoundingClientRect().top-120;
+  const r=b.getBoundingClientRect();return {x:r.x,y:Math.max(0,r.y),width:r.width,height:Math.min(r.bottom,innerHeight)-Math.max(0,r.y)}})});
+await p.click('.mt-b-discipline .mt-gr .mt-it >> nth=0');await p.waitForTimeout(120);d0=await dg();
+ok(d0.it[0].split('|')[1]==='false'&&!/hor:/.test(d0.ck),'et un clic de plus la décoche partout');
+await p.evaluate(()=>{const P=mtPref();P.comptes=['MT-ALPHA','MT-APEX','MT-TPT'];mtGarder();['comptes','discipline','chrono','briefing'].forEach(mtRendreBloc);document.getElementById('mt').scrollTop=0});
 
 // ── Le fil ──
 const f0=await p.evaluate(()=>document.querySelectorAll('.mt-fil li').length);
@@ -376,6 +545,41 @@ ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvemen
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));
 ok(/3 annonces à fort impact/.test(nv.bf)&&/±429 pts/.test(nv.bf)&&/^rgb\(255, 255, 255\)$/.test(nv.bfc),'le briefing, une phrase-titre neutre (blanche) : '+nv.bf);
 
+// ── Les taux américains : la Fed (méthode FedWatch) et les obligations ──
+const txLire=()=>p.evaluate(()=>{const b=document.getElementById('mt-b-taux'),q=s=>(b.querySelector(s)||{}).textContent||'';return {pil:(document.querySelector('#mt-x-taux .mt-pil')||{}).textContent||'',
+  act:q('.mt-fed-act b'),pro:q('.mt-fed-pro'),leg:[...b.querySelectorAll('.mt-fed-3l span')].map(s=>s.textContent),dist:[...b.querySelectorAll('.mt-fed-d li')].map(l=>l.textContent),
+  traj:[...b.querySelectorAll('.mt-fed-t>div:not(.mt-fed-th)')].map(r=>r.textContent),pts:b.querySelectorAll('.mt-fed-tr .pt').length,src:q('.mt-fed-src'),
+  obl:[...b.querySelectorAll('.mt-obl li')].map(l=>l.querySelector('.mt-obl-n b').textContent+' '+l.querySelector('.mt-obl-v').textContent+' '+l.querySelector('.mt-obl-d').textContent),
+  sp:b.querySelectorAll('.mt-obl li svg.mt-obl-sp polyline').length,pentes:[...b.querySelectorAll('.mt-obl-k')].map(k=>k.textContent),inv:b.querySelectorAll('.mt-obl-k.inv').length,
+  courbe:b.querySelectorAll('.mt-obl-cg i').length,etat:(b.querySelectorAll('.mt-tx-st em')[1]||{}).textContent||'',vides:[...b.querySelectorAll('.mt-vide b')].map(e=>e.textContent),
+  bf:(mtTauxBrief(Date.now())||{h:''}).h.replace(/<[^>]+>/g,'')}});
+let tx=await txLire();
+ok(/^Fed 28 oct\. · 1[34] j \d+ h$/.test(tx.pil)&&tx.act==='3,75 – 4,00 %'&&/Statu quo\s*80 %/.test(tx.pro)&&/hier 82 % \(−2 pts\)/.test(tx.pro)&&/décision à 19:00/.test(tx.pro),
+  'la Fed : '+tx.pil+' · fourchette '+tx.act+' · '+tx.pro);
+ok(tx.leg.join(' | ')==='Baisse 0 % | Statu quo 80 %−2 | Hausse 20 %+2'&&tx.dist.length===2&&/^3,75 – 4,00 %actuelle80 %−2 pts$/.test(tx.dist[0])&&/^4,00 – 4,25 %20 %\+2 pts$/.test(tx.dist[1]),
+  'baisse / statu quo / hausse et la distribution par fourchette, avec hier : '+tx.leg.join(' · ')+' — '+tx.dist.join(' · '));
+ok(tx.traj.length===8&&tx.pts===9&&/^28 oct\..*\+5 pb3,75 – 4,00 % · 80 %$/.test(tx.traj[0])&&/^9 déc\.\*.*\+27 pb4,00 – 4,25 % · 72 %$/.test(tx.traj[1]),'la trajectoire attendue, réunion par réunion : '+tx.traj.slice(0,3).join(' · ')+'…');
+ok(/^Estimation Minotor d’après les contrats fed funds \(méthode FedWatch\)/.test(tx.src)&&/pas l’outil du CME/.test(tx.src),'dit clairement : « '+tx.src.slice(0,90)+'… »');
+ok(tx.obl.join(' | ')==='2 ans 4,797 % ▲ +2,9 pb | 10 ans 5,237 % ▲ +0,4 pb | 30 ans 5,602 % ▼ −0,6 pb'&&tx.sp===3&&tx.courbe===3&&/^différé ~\d+ min$/.test(tx.etat),
+  'les obligations : '+tx.obl.join(' · ')+', courbes du jour, retard dit (« '+tx.etat+' »)');
+ok(tx.pentes.join(' | ')==='Pente 2 – 10 ans+44 pbs’aplatit (−2,5 pb) | Pente 10 – 30 ans+36,5 pbs’aplatit (−1 pb)'&&!tx.inv,'les pentes : '+tx.pentes.join(' · '));
+ok(/^Fed le 28 oct\. : statu quo 80 % · 10 ans 5,237 % \(\+0,4 pb\)$/.test(tx.bf),'le briefing peut citer la Fed et le 10 ans : « '+tx.bf+' »');
+await p.evaluate(()=>{MT.oblig.d.taux['2'].p=5.4;mtRendreBloc('taux')});tx=await txLire();
+ok(tx.inv===1&&/Pente 2 – 10 ans−16,3 pbcourbe inversée/.test(tx.pentes[0])&&/courbe 2 – 10 ans inversée/.test(tx.bf),'courbe inversée : signalée ('+tx.pentes[0]+')');
+await p.evaluate(()=>{MT.oblig.d.taux['2'].p=4.797;mtRendreBloc('taux')});
+await p.evaluate(()=>document.querySelector('.mt-b-taux').scrollIntoView({block:'start'}));await p.waitForTimeout(80);
+await p.screenshot({path:S+'shots/mt_taux_haut_'+W+'.png'});
+// Les sources en panne : jamais un bloc cassé.
+tauxKO=true;await p.evaluate(async()=>{MT.fed.d=null;MT.oblig.d=null;await Promise.all([mtFed(),mtOblig()])});tx=await txLire();
+ok(tx.vides.filter(v=>/Source indisponible/.test(v)).length===2&&!tx.pil&&!tx.obl.length,'la Fed et les rendements muets : le bloc le dit, sans se casser');
+tauxKO=false;await p.evaluate(async()=>{await Promise.all([mtFed(),mtOblig()])});tx=await txLire();
+ok(tx.obl.length===3&&tx.act==='3,75 – 4,00 %','les sources reviennent : le bloc aussi');
+agendaKO=true;await p.evaluate(async()=>{MT.agenda.evts=null;MT.agenda.faibles=null;MT.agenda.sem=null;MT.cal.jour=null;await mtAgenda()});let kS=await cal();
+ok(/Forex Factory ne répond pas/.test(kS.src)&&kS.lignes.some(l=>/^14:30 USD CPI m\/m/.test(l))&&kS.sel==='2026-10-14','Forex Factory muet : le calendrier de Minotor prend le relais ('+kS.lignes.join(' | ')+')');
+agendaKO=false;await p.evaluate(async()=>{await mtAgenda()});kS=await cal();
+ok(kS.lignes.length>=8&&!/ne répond pas/.test(kS.src),'Forex Factory revient : le calendrier complet aussi');
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+
 // ── Attraper, poser, redimensionner ──
 // Les places visées (les blocs y glissent en 0,3 s) : left, top, largeur et hauteur écrites par mtDisposer.
 const plan=()=>p.evaluate(()=>{const o={};document.querySelectorAll('#mt-plan>.mt-b').forEach(b=>{const s=b.style;
@@ -387,7 +591,7 @@ const prefMur=()=>p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('jd-mt
 const chevauche=L=>{const k=Object.keys(L);for(const a of k)for(const b of k)if(a<b){const A=L[a],B=L[b];if(A.x<B.x+B.w-1&&B.x<A.x+A.w-1&&A.y<B.y+B.h-1&&B.y<A.y+A.h-1)return a+'/'+b}return ''};
 // Migration : une ancienne disposition en colonnes devient une grille.
 const mig=await p.evaluate(()=>{const d=mtDispoPropre({cols:[['fil'],['chrono','comptes'],['briefing']],caches:['carte']},'mur');return {n:d.blocs.length,fil:d.blocs.find(b=>b.b==='fil'),br:d.blocs.find(b=>b.b==='briefing'),c:d.caches}});
-ok(mig.n===9&&mig.fil.x===0&&mig.fil.w===4&&mig.br.x===8&&mig.c[0]==='carte','ancienne disposition en colonnes reprise dans la grille');
+ok(mig.n===10&&mig.fil.x===0&&mig.fil.w===4&&mig.br.x===8&&mig.c[0]==='carte','ancienne disposition en colonnes reprise dans la grille');
 if(!mobile){
   const L0=await plan();
   ok(!chevauche(L0)&&L0.briefing.y<L0.chrono.y&&L0.briefing.w>L0.chrono.w*2.5&&L0.chrono.y===L0.comptes.y&&L0.chrono.x<L0.comptes.x&&L0.comptes.x<L0.fil.x,
@@ -413,7 +617,10 @@ if(!mobile){
   ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).filtre==='important'),'les boutons du titre marchent toujours (filtre du fil)');
   await p.click('.mt-b-fil .mt-b-x button:has-text("Tout")');await p.waitForTimeout(80);
   // Redimensionner la discipline par son coin : plus large, moins haut
-  const c=await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-discipline');m.scrollTop=Math.max(0,parseFloat(e.style.top)+e.offsetHeight-500);const r=e.querySelector('.mt-rz.se').getBoundingClientRect();return {x:r.left+11,y:r.top+11}});
+  // (Les blocs glissent 0,3 s vers leur place quand un voisin change de hauteur — le fil vient d'être refiltré : on attend qu'ils soient posés.)
+  await p.waitForTimeout(450);
+  await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-discipline');m.scrollTop=Math.max(0,parseFloat(e.style.top)+e.offsetHeight-500)});await p.waitForTimeout(120);
+  const c=await p.evaluate(()=>{const r=document.querySelector('.mt-b-discipline .mt-rz.se').getBoundingClientRect();return {x:r.left+11,y:r.top+11}});
   const avant=(await plan()).discipline;
   await p.mouse.move(c.x,c.y);await p.mouse.down();for(let i=1;i<=8;i++)await p.mouse.move(c.x+260*i/8,c.y-200*i/8);await p.mouse.up();await p.waitForTimeout(450);
   const L2=await plan(),P2=await prefMur();
@@ -451,7 +658,7 @@ if(!mobile){
 await p.click('.mt-act .mt-perso-b');await p.waitForTimeout(150);
 const e0=await p.evaluate(()=>({ed:document.getElementById('mt').classList.contains('edition'),ebs:document.querySelectorAll('.mt-ebs').length,panneau:!document.getElementById('mt-edit').hidden,
   fl:document.querySelectorAll('.mt-eb[aria-label="Monter"]').length}));
-ok(e0.ed&&e0.ebs===9&&e0.panneau&&(mobile?e0.fl===9:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
+ok(e0.ed&&e0.ebs===10&&e0.panneau&&(mobile?e0.fl===10:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
 await p.click('.mt-b-briefing .mt-eb[aria-label="Masquer ce bloc"]');await p.waitForTimeout(100);
 if(mobile){
   const o0=await p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(b=>b.dataset.b));
@@ -475,10 +682,10 @@ if(mobile)ok(e1.eb.length&&Math.min(...e1.eb)>=40,'au doigt, les boutons Monter 
 await p.screenshot({path:S+'shots/mt_edition_'+W+'.png'});
 await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(100);
 const e2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-b').length,br:!!document.querySelector('.mt-b-briefing')}));
-ok(e2.n===8&&!e2.br,'Terminé : le bloc masqué reste caché');
+ok(e2.n===9&&!e2.br,'Terminé : le bloc masqué reste caché');
 await p.click('.mt-act .mt-perso-b');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(400);
 const L6=await plan(),P6=await prefMur();
-ok(Object.keys(L6).length===9&&P6.fil.x===8&&P6.chrono.x===0&&P6.briefing.w===12&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
+ok(Object.keys(L6).length===10&&P6.fil.x===8&&P6.chrono.x===0&&P6.briefing.w===12&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
 
 // ── Colonne ──
 if(!mobile){
@@ -486,7 +693,7 @@ if(!mobile){
   const co=await p.evaluate(()=>{const g=document.getElementById('mt-plan').getBoundingClientRect(),B=[...document.querySelectorAll('#mt-plan>.mt-b')].map(b=>b.getBoundingClientRect());
     return {w:Math.round(g.width),n:B.length,memes:B.every(r=>Math.abs(r.left-B[0].left)<1&&Math.abs(r.width-B[0].width)<1),f:JSON.parse(localStorage.getItem('jd-mt')).format,
       e:getComputedStyle(document.querySelector('.mt-rz.e')).display}});
-  ok(co.memes&&co.w<=560&&co.n===7&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
+  ok(co.memes&&co.w<=560&&co.n===8&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
   await p.screenshot({path:S+'shots/mt_colonne_'+W+'.png'});
   await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(250);
 }
@@ -687,7 +894,7 @@ ok(!deb.out.length&&!deb.hx,'rien ne déborde des blocs'+(deb.out.length?' : '+d
 const debB=await p.evaluate(()=>{const pl=document.getElementById('mt-plan').getBoundingClientRect();return [...document.querySelectorAll('#mt-plan>.mt-b')].filter(b=>{const r=b.getBoundingClientRect();return r.left<pl.left-1||r.right>pl.right+1||r.right>innerWidth}).map(b=>b.dataset.b)});
 ok(!debB.length,'aucun bloc ne sort de la grille ni de l’écran'+(debB.length?' : '+debB.join(', '):''));
 if(mobile){
-  const cib=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-bt,#mt .mt-pil.bt,#mt .mt-rail.petit button,#mt .mt-it,#mt .mt-bf-l,#mt .mt-b-x .mt-lien,#mt .mt-jr li>button,#mt .mt-sw')].filter(e=>e.getClientRects().length)
+  const cib=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-bt,#mt .mt-pil.bt,#mt .mt-rail.petit button,#mt .mt-it,#mt .mt-bf-l,#mt .mt-b-x .mt-lien,#mt .mt-jr li>button,#mt .mt-sw,#mt .mt-cj-d,#mt .mt-cj-fl,#mt .mt-cf-b,#mt .mt-cf-c,#mt .mt-gr-h,#mt .mt-gr-tout')].filter(e=>e.getClientRects().length)
     .map(e=>({c:e.className.split(' ').slice(0,2).join('.'),h:Math.round(e.getBoundingClientRect().height),w:Math.round(e.getBoundingClientRect().width)})).filter(x=>x.h<40||x.w<40));
   ok(!cib.length,'au doigt, toutes les cibles font au moins 40 px'+(cib.length?' : '+cib.slice(0,6).map(x=>x.c+' '+x.w+'×'+x.h).join(', '):''));
 }
@@ -700,13 +907,17 @@ const calme=await p.evaluate(async()=>{document.documentElement.classList.add('v
 ok(calme&&calme.ecl&&calme.op==='1'&&calme.anim==='none'&&/^0s/.test(calme.tr),'mouvement réduit : le bloc visé s’allume sans animation ('+JSON.stringify(calme)+')');
 
 // Captures de chaque bloc et de toute la salle (hauteur dépliée)
-for(const b of ['briefing','chrono','comptes','discipline','fil','niveaux','mouvement','lourds','carte']){
+for(const b of ['briefing','chrono','comptes','discipline','fil','niveaux','mouvement','taux','lourds','carte']){
   await p.evaluate(b=>document.querySelector('.mt-b-'+b).scrollIntoView({block:'start'}),b);await p.waitForTimeout(60);
   const r=await p.evaluate(b=>{const e=document.querySelector('.mt-b-'+b).getBoundingClientRect();return {x:e.x,y:Math.max(0,e.y),width:e.width,height:Math.min(e.height,innerHeight-Math.max(0,e.y))}},b);
   if(r.height>20)await p.screenshot({path:S+'shots/mt_'+b+'_'+W+'.png',clip:r});
 }
 await p.evaluate(()=>document.getElementById('mt').scrollTop=0);
 
+// Rien de natif : ni title (les bulles sont maison), ni menu déroulant, ni case à cocher du navigateur (filtres du calendrier ouverts, groupes dépliés).
+await p.evaluate(()=>{MT.cal.filtres=true;mtRendreBloc('chrono')});
+const nat=await p.evaluate(()=>({titres:document.querySelectorAll('#mt [title]').length,selects:document.querySelectorAll('#mt select,#mt input[type="checkbox"],#mt input[type="radio"]').length}));
+await p.evaluate(()=>{MT.cal.filtres=false;mtRendreBloc('chrono')});
 // ── Une fenêtre de l'app par-dessus : Échap la ferme elle, pas la salle ──
 await p.evaluate(()=>{window.__r=jdConfirmer({titre:'Une question',texte:'Par-dessus le Mode Trading.'})});await p.clock.runFor(300);await p.waitForTimeout(100);
 const dz=await p.evaluate(()=>{const o=document.querySelector('.jda-ov');return o&&+getComputedStyle(o).zIndex>+getComputedStyle(document.getElementById('mt')).zIndex});
@@ -733,5 +944,6 @@ ok(await p.evaluate(()=>document.getElementById('mt').classList.contains('on')&&
 await p.keyboard.press('Escape');await p.clock.runFor(400);await p.waitForTimeout(100);
 
 ok(!natives.length,'aucune boîte native');
+ok(nat.titres===0&&nat.selects===0,'rien de natif dans la salle : aucun title (bulles maison), aucun menu ni case du navigateur ('+JSON.stringify(nat)+')');
 ok(!errs.length,'aucune erreur'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
 await fin();
