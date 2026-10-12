@@ -1,11 +1,13 @@
-// Le monde Minotor (outils/monde/) : l'archipel partagé, la ville moderne (damier des îles, étoile de la cité, immeubles
-// en pièces du kit, tours de verre, chantiers et ruines des comptes), la rue (trottoirs, ponts, voitures), le ciel (soleil
-// et lune de Paris, nuit, pluie), la marche (jamais dans l'eau, jamais dans un mur), les étiquettes, les skins, l'open world.
+// Le monde Minotor (outils/monde/) : l'archipel partagé, la cité antique (damier des îles, étoile de Cnossos, maisons et
+// palais, le temple de chaque firme, les comptes en édifices : chantier, temple, tholos, ruine), le Labyrinthe et son
+// Minotaure, la rue (trottoirs, ponts de pierre, braseros), le ciel (soleil et lune de Paris, nuit, pluie), la marche (jamais
+// dans l'eau, jamais dans un mur), les étiquettes, les skins, l'open world.
 //   node monde.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8471+W%17,W,H,false);
-p.setDefaultTimeout(240000);
+// (le rendu logiciel des tests — SwiftShader — met parfois plusieurs minutes à dessiner une image de tout l'archipel)
+p.setDefaultTimeout(600000);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 await empireGros(p);
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};switchView('empire')});await p.waitForTimeout(1500);
@@ -37,12 +39,29 @@ const chev=await p.evaluate(()=>{const L=[MD.W.hub].concat(MD.W.iles).flatMap(i=
     A.forEach(q=>{const v=q[0]*nx+q[1]*nz;a0=Math.min(a0,v);a1=Math.max(a1,v)});B.forEach(q=>{const v=q[0]*nx+q[1]*nz;b0=Math.min(b0,v);b1=Math.max(b1,v)});if(a1<b0||b1<a0)return true}return false};
   const C=L.map(coins);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(Math.hypot(L[i].x-L[j].x,L[i].z-L[j].z)>30)continue;if(!sep(C[i],C[j]))n++}return n});
 ok(chev===0,'aucune parcelle ne chevauche sa voisine');
-// La ville : des immeubles en pièces près de soi, une façade dessinée par immeuble au loin, la tour de chaque firme, le Trésor.
-const ville=await p.evaluate(()=>{const st=MD.inst.stats();const ch=MD.places.filter(q=>q.c.etat==='active'&&q.c.phase==='challenge').length;
-  return {pieces:st.instances,facades:MD.fac.n,tours:MD.W.iles.filter(i=>i.tour).length,tresor:!!MD.tresorH,lots:[MD.W.hub].concat(MD.W.iles).reduce((s,i)=>s+i.urb.lots.length,0),squares:MD.squares.length,
-    types:Object.keys(MD.inst.types).length,ruines:MD.places.filter(q=>q.c.etat==='blown').length,chantiers:ch}});
-ok(ville.pieces>500&&ville.types>40,'les immeubles proches sont en pièces du kit ('+ville.pieces+' pièces, '+ville.types+' sortes)');
-ok(ville.facades>=ville.lots-ville.squares&&ville.tours===12&&ville.tresor,'une façade par immeuble au loin ('+ville.facades+'), une tour par firme ('+ville.tours+'), le Trésor');
+// La cité : chaque parcelle bâtie a son édifice (son volume vu de loin, ses détails de près), chaque firme son temple et son
+// logo au fronton ; les comptes sont des chantiers (des colonnes qui montent), des temples (dorés s'ils paient), des tholos
+// de porphyre (en live), des ruines (cramés).
+const ville=await p.evaluate(()=>{const st=MD.inst.stats(), E=MD.edifices||[], so={};E.forEach(e=>so[e.sorte]=(so[e.sorte]||0)+1);
+  return {pieces:st.instances,edifices:E.length,complets:E.filter(e=>e.tj>0&&e.pr>0).length,sortes:so,temples:MD.W.iles.filter(i=>i.tour&&i.tour.temple).length,
+    logos:MD.W.iles.filter(i=>MD.scene.getObjectByName('mdv-logo-'+i.id)).length,tresor:!!MD.tresorH,lots:[MD.W.hub].concat(MD.W.iles).reduce((s,i)=>s+i.urb.lots.length,0),squares:MD.squares.length,
+    types:Object.keys(MD.inst.types).length,batis:MD.batis.length}});
+ok(ville.pieces>500&&ville.types>30,'les édifices sont faits de pièces en instances ('+ville.pieces+' pièces, '+ville.types+' sortes)');
+ok(ville.edifices===ville.lots-ville.squares&&ville.complets===ville.edifices,'chaque parcelle bâtie a son édifice, son volume de loin et ses détails de près ('+ville.edifices+' : '+JSON.stringify(ville.sortes)+')');
+ok(ville.temples===12&&ville.logos===12&&ville.tresor,'chaque firme a son temple et son logo au fronton ('+ville.temples+', '+ville.logos+'), le trésor du Minotaure');
+ok(ville.sortes.chantier>0&&ville.sortes.ruine>0&&ville.sortes.temple>0,'les comptes en édifices : chantiers, temples et ruines ('+(ville.sortes.chantier||0)+', '+(ville.sortes.temple||0)+', '+(ville.sortes.ruine||0)+')');
+// Le Labyrinthe de Cnossos : de l'entrée à la salle du Minotaure, un seul chemin, bien plus long que le rayon (on ne
+// traverse aucun mur) ; le Minotaure de bronze garde le centre.
+const laby=await p.evaluate(()=>{const Lb=MD.labyrinthe, R=Lb.R, pas=.3, Rm=R[R.length-1]+2.5, N=Math.ceil(Rm*2/pas), vu=new Int32Array(N*N).fill(-1);
+  const dedans=(o,x,z,m)=>{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+m&&Math.abs(lz)<o.hz+m};
+  const libre=(x,z)=>!mdObstacles(MD,x,z).some(c=>c.lab&&dedans(c,x,z,.3));
+  const cel=(x,z)=>[Math.floor((x+Rm)/pas),Math.floor((z+Rm)/pas)];
+  const e=MD_LAB.entree, d=cel(Math.cos(e)*(R[R.length-1]+1.4),Math.sin(e)*(R[R.length-1]+1.4));let F=[d],arr=-1;vu[d[1]*N+d[0]]=0;
+  while(F.length&&arr<0){const G=[];for(const [i,j] of F){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,w=j+b;if(u<0||w<0||u>=N||w>=N||vu[w*N+u]>=0)continue;
+    const x=(u+.5)*pas-Rm,z=(w+.5)*pas-Rm;if(Math.hypot(x,z)>Rm||!libre(x,z))continue;vu[w*N+u]=vu[j*N+i]+1;if(Math.hypot(x,z)<R[0]-1){arr=vu[w*N+u];break}G.push([u,w])}if(arr>=0)break}F=G}
+  const M=MD.minotaure;return {ok:arr>0,long:Math.round(arr*pas),R:R[R.length-1],murs:MD.cols.filter(c=>c.lab).length,mino:!!M&&M.scale.x>3,bronze:!!(M&&M.reel&&M.reel.pieces.every(m=>m.material&&/bronze/.test(m.material.customProgramCacheKey?m.material.customProgramCacheKey():'')))}});
+ok(laby.ok&&laby.long>laby.R*4,'le Labyrinthe : on va de l’entrée à la salle du centre par un seul chemin de '+laby.long+' m (le Labyrinthe fait '+laby.R+' m de rayon, '+laby.murs+' pans de mur)');
+ok(laby.mino,'le Minotaure de bronze garde le centre'+(laby.bronze?' (coulé dans le bronze)':''));
 // Les trottoirs : 15 cm au-dessus de la chaussée.
 const trot=await p.evaluate(()=>{const il=MD.W.iles[0],U=il.urb,B=U.ilots.find(b=>!b.place),c=mdMonde(U,B.u,B.v),r=U.rues[0],m={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
   return {trottoir:mdSolMarche(MD.W,c.x,c.z).y-U.placeH,rue:mdSolMarche(MD.W,m.x,m.z).y-U.placeH}});
@@ -84,7 +103,7 @@ ok(il&&il!=='_hub','le grand pont mène à une île ('+il+')');
 // Les murs : on ne traverse pas un bâtiment.
 const mur=await p.evaluate(()=>{const b=MD.batis.find(b=>!/crame/.test(b.k));const L=b.lot;
   mdTeleporter(MD,b.x+L.fx*(L.d/2+3),b.z+L.fz*(L.d/2+3),0);MD.camYaw=Math.atan2(L.fx,L.fz);MD.cle={av:true};for(let i=0;i<150;i++)mdMarche(MD,1/30);MD.cle={};return Math.hypot(MD.p.x-b.x,MD.p.z-b.z)});
-ok(mur>4.5,'un immeuble arrête la marche (à '+mur.toFixed(1)+' m de son centre)');
+ok(mur>4.5,'un édifice arrête la marche (à '+mur.toFixed(1)+' m de son centre)');
 // La caméra ne passe jamais sous le relief.
 const cam=await p.evaluate(()=>{let pire=99;for(let k=0;k<24;k++){MD.camYaw=k/24*Math.PI*2;MD.camPitch=-.2;for(let i=0;i<20;i++)mdMarche(MD,1/30);pire=Math.min(pire,MD.cam.position.y-Math.max(mdHaut(MD.W,MD.cam.position.x,MD.cam.position.z),0))}return pire});
 ok(cam>.3,'la caméra reste au-dessus du sol (marge mini '+cam.toFixed(2)+' m)');

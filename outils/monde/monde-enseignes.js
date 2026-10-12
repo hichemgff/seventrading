@@ -87,24 +87,27 @@ function mdeArbre(S,x,z,r){return (S.arbres||[]).some(function(a){return Math.hy
 
 /* ── Les dessins ── */
 // Le portique : deux cases par île (« Bienvenue chez », puis « À bientôt » au dos), 4 : 1.
+function mdeMarbre(x,w,h){
+  x.fillStyle='#E8E1D2';x.fillRect(0,0,w,h);
+  var g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,255,255,.25)');g.addColorStop(.6,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(90,70,40,.12)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle='rgba(120,105,80,.16)';x.lineWidth=Math.max(1,h*.006);for(var k=0;k<6;k++){x.beginPath();var y=h*(.1+k*.17);x.moveTo(0,y);x.bezierCurveTo(w*.3,y+h*.08,w*.6,y-h*.06,w,y+h*.04);x.stroke()}
+}
 function mdeDessinPortique(x,c,w,h){
-  x.fillStyle='#15171C';x.fillRect(0,0,w,h);
-  var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(.5,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(0,0,0,.12)');x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.fillStyle=c.col;x.fillRect(0,0,w,h*.045);x.fillRect(0,h*.955,w,h*.045);
+  mdeMarbre(x,w,h);
+  x.fillStyle=c.col;x.fillRect(0,0,w,h*.05);x.fillRect(0,h*.95,w,h*.05);
   mdeTuile(x,c.im,h*.13,h*.14,h*.72,c.il);
   x.textAlign='left';x.textBaseline='alphabetic';
-  x.font=mdeFonte(h*.13,600);x.fillStyle='rgba(255,255,255,.6)';x.fillText(c.dos?'À BIENTÔT':'BIENVENUE CHEZ',h*1.04,h*.38);
-  mdeTexte(x,c.il.nom,h*1.02,h*.74,w-h*1.02-h*.16,h*.34,'#fff',650);
+  x.font=mdeFonte(h*.13,600);x.fillStyle='rgba(70,52,30,.75)';x.fillText(c.dos?'À BIENTÔT':'BIENVENUE CHEZ',h*1.04,h*.38);
+  mdeTexte(x,c.il.nom.toUpperCase(),h*1.02,h*.74,w-h*1.02-h*.16,h*.32,'#4A3620',700);
 }
 // Le totem de la Cité : « Avenue » et le nom de la firme, 2 : 3.
 function mdeDessinTotem(x,c,w,h){
-  x.fillStyle='#15171C';x.fillRect(0,0,w,h);
-  var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.14)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  mdeMarbre(x,w,h);
   x.fillStyle=c.col;x.fillRect(0,0,w,h*.022);
   mdeTuile(x,c.im,w*.2,h*.1,w*.6,c.il);
   x.textAlign='center';x.textBaseline='alphabetic';
-  x.font=mdeFonte(h*.042,600);x.fillStyle='rgba(255,255,255,.58)';x.fillText('AVENUE',w/2,h*.64);
-  mdeTexte(x,c.il.nom,w/2,h*.75,w*.86,h*.085,'#fff',650);
+  x.font=mdeFonte(h*.042,600);x.fillStyle='rgba(70,52,30,.7)';x.fillText('AVENUE',w/2,h*.64);
+  mdeTexte(x,c.il.nom.toUpperCase(),w/2,h*.75,w*.86,h*.08,'#4A3620',700);
   x.fillStyle=c.col;x.fillRect(w*.36,h*.81,w*.28,Math.max(2,h*.008));
 }
 // La bannière : le logo et le nom sur la couleur de la firme, 1 : 2.
@@ -149,35 +152,49 @@ function mdEnseignes(S){
       var cx=P.x1+ux*d, cz=P.z1+uz*d, ok=[-1,1].every(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3;return mdTrottoir(W,px,pz)&&mdeLibre(S,px,pz,.75)&&!mdeArbre(S,px,pz,3.3)});
       if(ok)choix=d;return ok});
     if(choix==null)choix=-1.5;
-    var cx=P.x1+ux*choix, cz=P.z1+uz*choix, y=mdSolMarche(W,cx,cz).y, g=I.groupe(cx,cz,7,170);
-    [-1,1].forEach(function(sg){var px=cx+lx*sg*5.3, pz=cz+lz*sg*5.3, py=mdSolMarche(W,px,pz).y;
-      I.poser(g,'#c_metal',mdvMatM(px,py+3.6,pz,ry,.5,7.2,.5,m4));I.poser(g,'#c_noir',mdvMatM(px,py+.2,pz,ry,.82,.4,.82,m4));
-      S.cols.push({x:px,z:pz,r:.45,h:8})});
-    I.poser(g,'#c_metal',mdvMatM(cx,y+7.42,cz,ry,11.4,.42,.5,m4));I.poser(g,'#c_noir',mdvMatM(cx,y+6.25,cz,ry,7.6,1.95,.24,m4));
-    // (côté pont « Bienvenue chez … », côté ville « À bientôt »)
-    port.push({x:cx-ux*.13,y:y+6.25,z:cz-uz*.13,ry:ry+Math.PI,w:7.3,h:1.82,k:k*2},{x:cx+ux*.13,y:y+6.25,z:cz+uz*.13,ry:ry,w:7.3,h:1.82,k:k*2+1});
+    var cx=P.x1+ux*choix, cz=P.z1+uz*choix, y=mdSolMarche(W,cx,cz).y, g=I.groupe(cx,cz,7,1e9), gp=I.groupe(cx,cz,7,120), hc=5.4;
+    // Les propylées : quatre colonnes doriques sur les trottoirs, l'architrave, la frise et son inscription, le fronton.
+    var Lp={x:cx,z:cz,h:y,ry:ry};
+    [-6.0,-4.75,4.75,6.0].forEach(function(o){var px=cx+lx*o, pz=cz+lz*o, py=mdSolMarche(W,px,pz).y;
+      I.poser(g,mdvT(I,'col','colonne'),mdvMatM(px,py+(hc-.38-(py-y))/2,pz,0,.62,hc-.38-(py-y),.62,m4));
+      I.poser(gp,mdvT(I,'echine','marbre'),mdvMatM(px,y+hc-.26,pz,0,.78,.22,.78,m4));I.poser(gp,mdvT(I,'boite','marbre'),mdvMatM(px,y+hc-.07,pz,ry,.82,.14,.82,m4));
+      I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(px,py+.1,pz,ry,.86,.2,.86,m4));
+      S.cols.push({x:px,z:pz,r:.42,h:hc+3})});
+    I.poser(g,mdvT(I,'boite','marbre'),mdvMatE(Lp,0,hc+.28,0,0,0,0,13.4,.56,1.2,m4));
+    I.poser(g,mdvT(I,'boite','marbre'),mdvMatE(Lp,0,hc+.56+.75,0,0,0,0,13.3,1.5,1.1,m4));
+    I.poser(gp,mdvT(I,'boite','enduit'),mdvMatE(Lp,0,hc+.6,0,0,0,0,13.36,.08,1.16,m4),mdvC(MDV_TENIA));
+    I.poser(g,mdvT(I,'boite','marbre'),mdvMatE(Lp,0,hc+2.2,0,0,0,0,13.9,.26,1.5,m4));
+    I.poser(g,mdvT(I,'pignon','marbre'),mdvMatE(Lp,0,hc+2.33+.75,0,0,0,0,13.6,1.5,1.25,m4));
+    [-1,1].forEach(function(sg){I.poser(g,mdvT(I,'boite','tuiles'),mdvMatE(Lp,sg*3.45,hc+2.33+.8,0,0,0,-sg*.215,7.2,.14,1.7,m4))});
+    I.poser(gp,mdvT(I,'cone','marbre'),mdvMatE(Lp,0,hc+2.33+1.95,0,0,0,0,.5,.8,.2,m4));
+    // (côté pont « Bienvenue chez … », côté ville « À bientôt » : sur la frise)
+    port.push({x:cx-ux*.57,y:y+hc+1.31,z:cz-uz*.57,ry:ry+Math.PI,w:5.6,h:1.4,k:k*2},{x:cx+ux*.57,y:y+hc+1.31,z:cz+uz*.57,ry:ry,w:5.6,h:1.4,k:k*2+1});
     E.portiques.push({ile:il.id,x:cx,y:y,z:cz,d:choix,ux:ux,uz:uz});
-    // ② Le médaillon du pylône : entre les deux fûts, au-dessus de la traverse, sur ses deux faces.
-    var sm=P.L/2, ym=mdTablier(W,P,sm), xm=P.x0+ux*sm, zm=P.z0+uz*sm, yd=ym+27;
-    med.push({x:xm-ux*.27,y:yd,z:zm-uz*.27,ry:ry+Math.PI,w:3.3,h:3.3,k:k},{x:xm+ux*.27,y:yd,z:zm+uz*.27,ry:ry,w:3.3,h:3.3,k:k});
-    dos.push({x:xm,y:yd,z:zm,ry:ry});E.medaillons.push({ile:il.id,x:xm,y:yd,z:zm});
+    // ② Le médaillon du pont : sur la clef, au-dessus de la pile la plus proche du milieu, sur ses deux faces (vers la mer).
+    var piles=typeof mdPontPiles==='function'?mdPontPiles(P):[P.L/2], sm=piles.reduce(function(b,q){return Math.abs(q-P.L/2)<Math.abs(b-P.L/2)?q:b},piles[0]||P.L/2);
+    var ym=mdTablier(W,P,sm), xm=P.x0+ux*sm, zm=P.z0+uz*sm, yd=ym-2.25;
+    [-1,1].forEach(function(sg){var nx=lx*sg, nz=lz*sg, rf=Math.atan2(nx,nz);
+      med.push({x:xm+nx*6.42,y:yd,z:zm+nz*6.42,ry:rf,w:3.1,h:3.1,k:k});dos.push({x:xm+nx*6.2,y:yd,z:zm+nz*6.2,ry:rf})});
+    E.medaillons.push({ile:il.id,x:xm,y:yd,z:zm});
     // ③ Le totem de la Cité, au départ de l'avenue qui mène au pont (sur le trottoir de droite en sortant de la place).
     var a=il.a, ca=Math.cos(a), sa=Math.sin(a), tl=-sa, tz=ca, posT=null;
     [[51.8,6.8],[52.6,6.8],[51.8,-6.8],[52.6,-6.8],[54,7.2],[54,-7.2]].some(function(q){var x0=ca*q[0]+tl*q[1], z0=sa*q[0]+tz*q[1];
       var ok=mdTrottoir(W,x0,z0)&&mdeLibre(S,x0,z0,.6)&&mdeLibre(S,x0+tl*1.15,z0+tz*1.15,.35)&&mdeLibre(S,x0-tl*1.15,z0-tz*1.15,.35);if(ok)posT={x:x0,z:z0};return ok});
-    if(posT){var ra=Math.atan2(ca,sa), hy=mdSolMarche(W,posT.x,posT.z).y, g2=I.groupe(posT.x,posT.z,3,150);
-      I.poser(g2,'#c_pierre',mdvMatM(posT.x,hy+.25,posT.z,ra,2.6,.5,.62,m4));I.poser(g2,'#c_noir',mdvMatM(posT.x,hy+2.2,posT.z,ra,2.3,3.5,.2,m4));
+    if(posT){var ra=Math.atan2(ca,sa), hy=mdSolMarche(W,posT.x,posT.z).y, g2=I.groupe(posT.x,posT.z,3,1e9);
+      // La stèle : un socle de pierre, la stèle de marbre gravée sur ses deux faces, son petit fronton.
+      I.poser(g2,'#c_pierre',mdvMatM(posT.x,hy+.25,posT.z,ra,2.6,.5,.62,m4));I.poser(g2,mdvT(I,'boite','marbre'),mdvMatM(posT.x,hy+2.2,posT.z,ra,2.36,3.5,.2,m4));
+      I.poser(g2,mdvT(I,'pignon','marbre'),mdvMatM(posT.x,hy+4.24,posT.z,ra,2.5,.58,.26,m4));
       tot.push({x:posT.x-ca*.11,y:hy+2.22,z:posT.z-sa*.11,ry:ra+Math.PI,w:2.18,h:3.27,k:k},{x:posT.x+ca*.11,y:hy+2.22,z:posT.z+sa*.11,ry:ra,w:2.18,h:3.27,k:k});
       S.cols.push({x:posT.x,z:posT.z,r:1.3,h:4});E.totems.push({ile:il.id,x:posT.x,y:hy,z:posT.z})}
     // ⑤ La mosaïque, sur la place, devant l'entrée de la tour (côté Cité).
     // (entre la tour et la rangée de platanes du bord de la place : 3,4 m, décalée si un tronc est trop près)
-    if(il.tour){var pm=null;[0,1.2,-1.2,2.4,-2.4].some(function(v){var q=mdMonde(U,10.05,v);if(!mdeArbre(S,q.x,q.z,2.15)){pm=q;return true}return false});
-      if(pm){mos.push({x:pm.x,y:U.placeH+MD_TROT_H+.012,z:pm.z,ry:Math.atan2(U.ux,U.uz),rx:-Math.PI/2,w:3.4,h:3.4,k:k});E.mosaiques.push({ile:il.id,x:pm.x,z:pm.z})}}
+    if(il.tour){var pm=null;[0,1.2,-1.2,2.4,-2.4].some(function(v){var q=mdMonde(U,11.65,v);if(!mdeArbre(S,q.x,q.z,2.1)){pm=q;return true}return false});
+      if(pm){mos.push({x:pm.x,y:U.placeH+MD_TROT_H+.012,z:pm.z,ry:Math.atan2(U.ux,U.uz),rx:-Math.PI/2,w:3.2,h:3.2,k:k});E.mosaiques.push({ile:il.id,x:pm.x,z:pm.z})}}
   });
   // ④ Les bannières : à chaque lampadaire d'une avenue qui mène à une firme (la Cité, le pont, l'île), deux faces dos à
   // dos, accrochées côté chaussée, tournées vers ceux qui passent ; une potence les tient.
   (S.lampesBan||[]).forEach(function(L){var c=cIle[L.ile];if(!c)return;
-    var ry=Math.atan2(L.ux,L.uz), bx=L.x+L.tx*.5, bz=L.z+L.tz*.5, yb=L.y+3.15;
+    var ry=Math.atan2(L.ux,L.uz), bx=L.x+L.tx*.5, bz=L.z+L.tz*.5, yb=L.y+2.25;
     ban.push({x:bx+L.ux*.025,y:yb,z:bz+L.uz*.025,ry:ry,w:.68,h:1.36,k:c.k},{x:bx-L.ux*.025,y:yb,z:bz-L.uz*.025,ry:ry+Math.PI,w:.68,h:1.36,k:c.k});
     var gb=I.groupe(bx,bz,1.5,80);
     I.poser(gb,'#c_metal',mdvMatM(L.x+L.tx*.48,yb+.72,L.z+L.tz*.48,ry,.96,.045,.045,m4));
@@ -189,7 +206,7 @@ function mdEnseignes(S){
   var mB=mdeMatiere(S,tBan,false,{roughness:.82},'b');E.matBan=mB;
   var mM=mdeMatiere(S,tMed,true,{alphaTest:.5,roughness:.5},'m'), mO=mdeMatiere(S,tMed,false,{alphaTest:.5,roughness:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},'o');
   E.im=[mdePanneaux(S,mP,port,'mde-portiques'),mdePanneaux(S,mT,tot,'mde-totems'),mdePanneaux(S,mB,ban,'mde-bannieres'),mdePanneaux(S,mM,med,'mde-medaillons'),mdePanneaux(S,mO,mos,'mde-mosaiques')];
-  if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=new T.MeshStandardMaterial({color:0x1B1D22,roughness:.38,metalness:.6,envMap:S.env,envMapIntensity:.7}), ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
+  if(dos.length){var gd=new T.CylinderGeometry(1,1,1,40), md=mdVilleMats(S.env).bronze, ci=new T.InstancedMesh(gd,md,dos.length), q=new T.Quaternion(), e=new T.Euler(), v=new T.Vector3(), sc=new T.Vector3(1.78,.46,1.78);
     dos.forEach(function(p,i){e.set(Math.PI/2,p.ry,0,'YXZ');q.setFromEuler(e);m4.compose(v.set(p.x,p.y,p.z),q,sc);ci.setMatrixAt(i,m4)});
     ci.frustumCulled=false;ci.castShadow=true;ci.receiveShadow=true;ci.name='mde-medaillons-dos';S.scene.add(ci);E.im.push(ci)}
   return E;

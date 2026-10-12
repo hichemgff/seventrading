@@ -167,7 +167,7 @@ function mdcLumieres(S,C){
   var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
   var g=new T.PlaneGeometry(12,12);g.rotateX(-Math.PI/2);
   var im=new T.InstancedMesh(g,hm,n), m4=new T.Matrix4();
-  L.forEach(function(l,i){m4.makeTranslation(l.x,l.y-4.18,l.z);im.setMatrixAt(i,m4)});
+  L.forEach(function(l,i){var k=l.halo||1;m4.makeScale(k,1,k).setPosition(l.x,l.sol!=null?l.sol:l.y-4.18,l.z);im.setMatrixAt(i,m4)});
   im.frustumCulled=false;im.renderOrder=2;S.scene.add(im);C.halos=im;C.halosM=hm;
   var pos=new Float32Array(n*3);L.forEach(function(l,i){pos[i*3]=l.x;pos[i*3+1]=l.y;pos[i*3+2]=l.z});
   var pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));

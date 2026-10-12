@@ -1,8 +1,10 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Le monde Minotor — la rue (outils/monde/) : les chaussées et leurs marquages (pointillés, passages piétons,
-   lignes d'arrêt), les trottoirs à bordure de granit (15 cm), les places dallées, la promenade du quai, les ponts
-   (un tablier routier à haubans et ses trottoirs, des passerelles, les pontons de la marina), et la vie de la rue :
-   lampadaires parisiens, feux tricolores, arbres d'alignement, bornes, bancs, fontaines, voitures garées.
+   Le monde Minotor — la rue antique (outils/monde/) : les voies dallées de grandes pierres de basalte (comme à
+   Pompéi : des dalles polygonales, les ornières que les roues des chars y ont creusées, les flaques entre les pierres
+   quand il pleut), les trottoirs de dalles de pierre à bordure (15 cm), les places de marbre, la promenade du quai, les
+   ponts de pierre en arches (et leurs parapets), les passerelles et les pontons de bois, et la vie de la rue : les
+   candélabres de bronze à feu (ils éclairent pour de bon la nuit), les arbres d'alignement, les bancs de marbre, les
+   bornes, les fontaines.
    ══════════════════════════════════════════════════════════════════════ */
 
 /* Un petit constructeur de géométrie : on y empile des triangles, puis on fait un BufferGeometry. */
@@ -17,7 +19,7 @@ MdGeo.prototype.geo=function(){
   g.setIndex(this.p.length/3>65535?new T.Uint32BufferAttribute(this.i,1):new T.Uint16BufferAttribute(this.i,1));
   g.computeBoundingSphere();return g;
 };
-/* Une bande le long d'une ligne (points {x,y,z}) : demi-largeur hw, marquage (type) ; s le long, t en travers. */
+/* Une bande le long d'une ligne (points {x,y,z}) : demi-largeur hw, type de voie ; s le long, t en travers. */
 MdGeo.prototype.bande=function(pts,hw,type,L0){
   var s=L0||0, prev=null, L=0, k;
   for(k=1;k<pts.length;k++)L+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].z-pts[k-1].z);
@@ -57,107 +59,48 @@ var MDR_MATS=null;
 function mdRueMats(env){
   if(MDR_MATS)return MDR_MATS;
   var T=THREE, M={};
-  // La chaussée : l'asphalte (texture tous les 4 m), puis le marquage blanc dessiné d'après (s, t) et le type de voie :
-  // 1 = rue (pointillés, passages piétons et lignes d'arrêt aux carrefours), 2 = avenue ou pont (ligne continue double
-  // au centre), 3 = anneau de la cité (pointillés, passages piétons aux extrémités), 0 = carrefour (rien).
-  M.chaussee=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('sol_asphalte.jpg',true),roughness:.92,metalness:0,envMap:env,envMapIntensity:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'chaussee',function(sh){
+  // La voie : des dalles polygonales de basalte (lues deux fois, tournées et à deux échelles, mêlées par un bruit lent :
+  // aucune répétition ne se voit), les ornières des roues dans chaque voie, les flaques entre les pierres sous la pluie.
+  // aR = (longueur, demi-largeur, type) : 1 = rue, 2 = avenue ou pont, 3 = anneau de la cité, 0 = carrefour.
+  M.chaussee=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('voie.jpg',true),normalMap:mdvTx('voie_n.jpg'),roughnessMap:mdvTx('voie_orm.jpg'),roughness:1,metalness:0,envMap:env,envMapIntensity:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),'voie',function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aR;varying vec3 vR;varying vec2 vST;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aR;vST=uv;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;\nfloat mdRN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n'
-      // Les fissures d'un vieil enrobé : un réseau de cellules (Voronoï) ; chaque arête (la paire des deux cellules qui la
-      // bordent) a son tirage, et une sur deux manque : le réseau se rompt, des fissures s'arrêtent net.
-      +'vec2 mdVh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}\n'
-      +'vec2 mdFis(vec2 p){vec2 i=floor(p),f=fract(p),c1=vec2(0.),c2=vec2(0.);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=g+mdVh(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;c2=c1;d1=d;c1=i+g;}else if(d<d2){d2=d;c2=i+g;}}'
-      +'return vec2(sqrt(d2)-sqrt(d1),fract(sin(dot(c1+c2,vec2(41.3,289.1))+dot(abs(c1-c2),vec2(17.7,93.9)))*43758.5453));}')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying vec2 vST;\n'+MDV_PERTURBE+'\nfloat mdRN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}')
       .replace('#include <map_fragment>',[
-        'vec4 mdA=mapTexelToLinear(texture2D(map,vMdPos.xz*.22));vec4 mdB=mapTexelToLinear(texture2D(map,vMdPos.zx*.031+.37));',
-        'diffuseColor.rgb*=mix(mdA.rgb,mdB.rgb,.35)*1.05;',
-        'float s=vST.x, t=vST.y, L=vR.x, hw=vR.y, ty=floor(vR.z+.5), mk=0.;',
-        'float bout=min(s,L-s);',
-        // Un asphalte qui a vécu (de près seulement : au loin, ces détails scintilleraient) : le grain, de grandes nuances,
-        // des reprises d'enrobé plus sombres, des fissures en réseau par petites plaques (surtout dans les traces de roues),
-        // des fissures pontées au bitume, des taches d'huile au milieu des voies.
-        'vec2 W2=vMdPos.xz; float proche=1.-smoothstep(28.,70.,length(vMdPos-cameraPosition));',
-        'diffuseColor.rgb*=.94+.1*(mdRN(W2*2.9)-.5)*proche+.1*(mdRN(W2*.33+5.)-.5);',
-        'float cR=floor(s/7.), hR=mdH1(vec3(cR,floor(L),ty));',
-        'if(ty>.5&&hR>.74){float sR=s-cR*7., lR=1.6+hR*4.5, t0=(mdH1(vec3(cR,3.,ty))-.5)*hw;diffuseColor.rgb*=1.-.2*step(.5,sR)*step(sR,.5+lR)*step(abs(t-t0),.8+mdH1(vec3(cR,5.,1.))*1.1)*step(1.,bout);}',
-        // (les traces de roues : à 80 cm de part et d'autre du milieu de chaque voie ; au carrefour, un peu partout et plus pâle)
-        'float roue=ty>.5?1.-smoothstep(.25,.85,abs(abs(abs(t)-hw*.5)-.8)):.55;',
-        'float fzM=smoothstep(.62,.78,mdRN(W2*.09+2.)*.7+mdRN(W2*.31+8.)*.3)*roue*proche;',
-        'if(fzM>.001){vec2 fz=mdFis(W2*1.3+(vec2(mdRN(W2*3.1),mdRN(W2*3.1+7.))-.5)*.32);float wF=.012+.03*mdRN(W2*1.9+4.);',
-        '  diffuseColor.rgb*=1.-.3*(1.-smoothstep(wF*.45,wF,fz.x))*step(fz.y,.55)*fzM;}',
-        // Les fissures pontées (bitume noir, un peu brillant) : en travers de la voie depuis un bord (une fois sur deux tous
-        // les 19 m, elle s'effile avant de s'arrêter), et parfois le long d'une trace de roue sur 6 à 20 m.
-        'float pon=0.;',
-        'if(ty>.5){float cP=floor(s/19.), hP=mdH1(vec3(cP,floor(L)+11.,ty));',
-        '  if(hP>.5){float sP=cP*19.+3.+(hP-.5)*26., sg=hP>.75?1.:-1., tE=mix(-.3,1.,mdH1(vec3(cP,17.,ty)))*hw;',
-        '    float dP=s-sP-(mdRN(vec2(t*.85,cP*7.3))-.5)*1.2-(mdRN(vec2(t*3.9,cP*2.1))-.5)*.14;',
-        '    pon=(1.-smoothstep(.02,.034,abs(dP)))*smoothstep(0.,.5,tE-sg*t)*step(abs(t),hw-.28)*step(2.5,min(sP,L-sP));}',
-        '  float cQ=floor(s/31.), hQ=mdH1(vec3(cQ,floor(L)+23.,ty));',
-        '  if(hQ>.6){float s0=cQ*31.+2.+hQ*6., s1=s0+6.+(hQ-.6)*35., tQ=(hQ>.8?1.:-1.)*(hw*.5+(mdH1(vec3(cQ,29.,ty))>.5?.8:-.8));',
-        '    float dQ=t-tQ-(mdRN(vec2(s*.55,cQ*3.7))-.5)*.7-(mdRN(vec2(s*3.3,cQ))-.5)*.1;',
-        '    pon=max(pon,(1.-smoothstep(.02,.034,abs(dQ)))*smoothstep(s0,s0+.8,s)*(1.-smoothstep(s1-.8,s1,s))*step(2.,bout));}',
-        '  pon*=1.-smoothstep(22.,55.,length(vMdPos-cameraPosition));}',
-        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.028,.03),pon*.88);',
-        'diffuseColor.rgb*=1.-.22*smoothstep(.62,.82,mdRN(W2*.9))*smoothstep(.8,.2,abs(abs(t)-hw*.5))*step(.5,ty);',
-        // Le caniveau, le long de la bordure : une bande de béton clair à joints.
-        'float cani=step(.5,ty)*smoothstep(hw-.25,hw-.21,abs(t));',
-        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.36,.35)*(.88+.24*mdA.g)*(1.-.4*step(.93,fract(s/.6))),cani);',
-        // Les plaques d'égout (une tous les 23 m, dans une voie) et les grilles d'avaloir contre la bordure (tous les 25 m).
-        'float plq=0.;',
-        'if((ty>.5&&ty<1.5)||ty>2.5){float cm=floor(s/23.), hm=mdH1(vec3(cm,floor(L),ty+4.));',
-        '  if(hm>.3){vec2 dm=vec2(s,t)-vec2(cm*23.+6.+hm*11.,(hm>.65?1.:-1.)*hw*.45);float rm=length(dm);',
-        '    plq=(1.-smoothstep(.335,.36,rm))*step(6.5,min(cm*23.+6.+hm*11.,L-cm*23.-6.-hm*11.));',
-        // (le quadrillage de la fonte s'efface au-delà de 5 à 11 m : plus loin, ses carreaux de 15 cm scintillaient en points clairs)
-        '    float gF=1.-smoothstep(5.,11.,length(vMdPos-cameraPosition)), grille=mix(.25,step(.5,fract((dm.x+dm.y)*6.5))*step(.5,fract((dm.x-dm.y)*6.5)),gF);',
-        '    vec3 fonte=vec3(.045,.045,.047)*(1.+1.4*grille*step(rm,.27))+vec3(.05)*smoothstep(.27,.29,rm)*(1.-smoothstep(.31,.33,rm));',
-        '    diffuseColor.rgb=mix(diffuseColor.rgb,fonte,plq);}}',
-        'if(ty>.5){float cg=floor(s/25.), hg=mdH1(vec3(cg,floor(L)+3.,ty)), sg=cg*25.+12.5;',
-        '  vec2 dg=vec2(s-sg,t-(hg>.5?1.:-1.)*(hw-.43));float av=step(abs(dg.x),.45)*step(abs(dg.y),.16)*step(5.,min(sg,L-sg));',
-        '  float bF=1.-smoothstep(4.,9.,length(vMdPos-cameraPosition));',
-        '  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.03,.032)*(1.+1.5*mix(.5,step(.5,fract(dg.x*12.)),bF)),av);plq=max(plq,av);}',
-        'if(ty>.5&&ty<1.5||ty>2.5){',
-        '  mk+=step(abs(t),.07)*step(.5,fract(s/6.))*step(6.,bout);',
-        '  mk+=step(1.2,bout)*step(bout,4.)*step(fract((t+hw)/1.1),.5)*step(abs(t),hw-.45);',
-        '  if(ty<1.5){mk+=step(4.35,s)*step(s,4.7)*step(0.,t)*step(t,hw-.4)+step(4.35,L-s)*step(L-s,4.7)*step(t,0.)*step(-hw+.4,t);}',
-        '}',
-        'if(ty>1.5&&ty<2.5){mk+=step(abs(abs(t)-.12),.06);mk+=step(abs(abs(t)-hw+.35),.07)*.85;}',
-        'mk=clamp(mk,0.,1.)*(.82+.18*mdA.g)*(1.-plq);',
-        // Les traces de pneus, au milieu de chaque voie : un peu plus sombres et lisses.
-        'float trace=smoothstep(.9,0.,abs(abs(t)-hw*.5))*step(.5,ty)*.12;',
-        'diffuseColor.rgb*=1.-trace;',
-        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),mk);'].join('\n'))
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.42,pon),.62,mk),.72,plq);')
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float mdF=fract(sin(dot(floor(vMdPos.xz*.35),vec2(12.99,78.23)))*43758.5);float mdFl=smoothstep(.55,.75,sin(vMdPos.x*.21+sin(vMdPos.z*.17)*2.)*.5+.5+mdF*.2);float mdMo=uPluie*(.45+.55*mdFl);diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*mdFl);}');
+        'vec2 W2=vMdPos.xz; float t=vST.y, hw=vR.y, ty=floor(vR.z+.5);',
+        'vec2 uA=W2*.19, uB=vec2(W2.y,-W2.x)*.153+.37; float bl=smoothstep(.38,.62,mdRN(W2*.045)+.15*(mdRN(W2*.4)-.5));',
+        'vec2 mdUv=bl<.5?uA:uB;',
+        'vec3 cA=mapTexelToLinear(texture2D(map,uA)).rgb, cB=mapTexelToLinear(texture2D(map,uB)).rgb;',
+        'vec3 mdOrm=mix(texture2D(roughnessMap,uA).rgb,texture2D(roughnessMap,uB).rgb,bl);',
+        'diffuseColor.rgb*=mix(cA,cB,bl)*1.35*(.9+.2*mdRN(W2*.21+3.))*mix(1.,mdOrm.r,.5);',
+        // Les ornières : deux sillons lisses et plus sombres dans chaque voie (à 75 cm du milieu de la voie), effacés au carrefour.
+        'float orn=ty>.5?(1.-smoothstep(.05,.22,abs(abs(abs(t)-hw*.5)-.72)))*(.55+.45*mdRN(vec2(vST.x*.08,t))):0.;',
+        'diffuseColor.rgb*=1.-.22*orn;',
+        // Les pierres de bordure, plus grandes et plus claires, le long du trottoir.
+        'float bord=step(.5,ty)*smoothstep(hw-.36,hw-.32,abs(t));',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.31,.3)*(.85+.3*mdRN(vec2(floor(vST.x/1.1),t))),bord*.85);'].join('\n'))
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mdOrm.g,.42,orn*.8);')
+      .replace('#include <normal_fragment_maps>','{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=mdPerturbe(-vViewPosition,normal,mapN,faceDirection,mdUv);}\n{float mdF=mdRN(W2*2.6);float mdFl=smoothstep(.55,.78,mdF*.7+mdRN(W2*.21)*.5)+orn*.6;float mdMo=uPluie*(.45+.55*clamp(mdFl,0.,1.));diffuseColor.rgb*=1.-.45*mdMo;roughnessFactor=mix(roughnessFactor,.04,mdMo*clamp(mdFl,0.,1.));}');
   });
-  // Les trottoirs : dalles de béton (tous les 3 m) ; la bordure de granit sur les côtés.
-  // (grille : le calepinage de la texture — colonnes et rangées par carreau, à joints décalés une rangée sur deux —
-  //  pour donner à chaque dalle sa nuance ; sans grille, des nuances par taches)
-  var dalle=function(tex,ech,coul,grille){var u={value:parseFloat(ech)}, ug={value:new T.Vector2(grille?grille[0]:0,grille?grille[1]:0)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
-    sh.uniforms.uDalleE=u;sh.uniforms.uDalleG=ug;
+  // Les trottoirs et les places : des dalles de pierre (chaque dalle sa nuance), la bordure de pierre sur les côtés.
+  var dalle=function(tex,ech,coul){var u={value:parseFloat(ech)};return mdvPatch(new T.MeshStandardMaterial({map:mdvTx(tex,true),normalMap:mdvTx(tex.replace('.jpg','_n.jpg')),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,color:coul||0xffffff}),'dalle',function(sh){
+    sh.uniforms.uDalleE=u;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vHaut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHaut=normal.y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;uniform vec2 uDalleG;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vHaut;uniform float uDalleE;\n'+MDV_PERTURBE)
       .replace('#include <map_fragment>',['vec2 mdUv=vHaut>.5?vMdPos.xz*uDalleE:vec2(vMdPos.x+vMdPos.z,vMdPos.y)*.8;vec4 mdT=mapTexelToLinear(texture2D(map,mdUv));vec3 mdD=mdT.rgb;',
-        // Chaque dalle sa nuance (quelques-unes tachées), les petites taches sombres des trottoirs (de près).
-        'if(vHaut>.5){float hs;if(uDalleG.x>0.){float rg=floor(mdUv.y*uDalleG.y), cg=floor(mdUv.x*uDalleG.x-mod(rg,2.)*.5);hs=mdH1(vec3(cg,rg,7.));}else hs=mdH1(vec3(floor(vMdPos.xz*.55),3.))*.6+.4*mdH1(vec3(floor(vMdPos.xz*.21),5.));',
-        '  mdD*=(.91+.18*hs)*(1.-.16*step(.95,hs));',
-        '  vec2 fc=fract(vMdPos.xz*7.)-.5;float gm=step(.982,mdH1(vec3(floor(vMdPos.xz*7.),1.)))*(1.-smoothstep(.12,.2,length(fc)))*(1.-smoothstep(20.,40.,length(vMdPos-cameraPosition)));mdD*=1.-.4*gm;}',
-        'diffuseColor.rgb*=vHaut>.5?mdD:vec3(.36,.37,.38)*(.8+.4*mdT.g);'].join('\n'))
-      .replace('#include <normal_fragment_maps>','#ifdef OBJECTSPACE_NORMALMAP\n#include <normal_fragment_maps>\n#else\n{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}\n#endif'+MDV_MOUILLE);
+        'if(vHaut>.5){float hs=mdH1(vec3(floor(vMdPos.xz*.55),3.))*.6+.4*mdH1(vec3(floor(vMdPos.xz*.21),5.));mdD*=(.92+.16*hs);',
+        '  vec2 fc=fract(vMdPos.xz*7.)-.5;float gm=step(.982,mdH1(vec3(floor(vMdPos.xz*7.),1.)))*(1.-smoothstep(.12,.2,length(fc)))*(1.-smoothstep(20.,40.,length(vMdPos-cameraPosition)));mdD*=1.-.35*gm;}',
+        'diffuseColor.rgb*=vHaut>.5?mdD:vec3(.36,.35,.33)*(.8+.4*mdT.g);'].join('\n'))
+      .replace('#include <normal_fragment_maps>','{vec3 mapN=texture2D(normalMap,mdUv).xyz*2.-1.;mapN.xy*=normalScale;normal=mdPerturbe(-vViewPosition,normal,mapN,faceDirection,mdUv);}'+MDV_MOUILLE);
   })};
-  M.trottoir=dalle('sol_trottoir.jpg','.34',0xE8E4DE,[3,6]);M.trottoir.side=T.DoubleSide;
+  M.trottoir=dalle('sol_dalle.jpg','.3',0xEDE7DC);M.trottoir.side=T.DoubleSide;
   M.place=dalle('sol_place.jpg','.24',0xF4EEE4);M.place.side=T.DoubleSide;
-  M.pont=mdvPatch(new T.MeshStandardMaterial({map:mdvTx('beton.jpg',true),roughness:.85,metalness:0,envMap:env,envMapIntensity:1,side:T.DoubleSide}),'pont',function(sh){
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMdN2;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvMdN2=objectNormal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMdN2;')
-      .replace('#include <map_fragment>','{vec3 mdA=abs(vMdN2);mdA/=(mdA.x+mdA.y+mdA.z);vec3 p=vMdPos*.12;vec4 mdT=texture2D(map,p.zy)*mdA.x+texture2D(map,p.xz)*mdA.y+texture2D(map,p.xy)*mdA.z;diffuseColor*=mapTexelToLinear(mdT)*1.1;}');
-    mdvMouille(sh);
-  });
-  M.cable=new T.LineBasicMaterial({color:0xD8DCE0,transparent:true,opacity:.85});
+  // Les ponts : la maçonnerie de pierre de taille (lue dans le repère du monde).
+  M.pont=mdVilleMats(env).maconnerie;
   MDR_MATS=M;return M;
 }
 
 /* ── La voirie d'une île en damier : les rues entre les carrefours, les carrefours, l'avenue du pont ; les trottoirs
-   de chaque îlot (la place a ses dalles de pierre) et ceux de l'avenue. ── */
+   de chaque îlot (la place a ses dalles de marbre) et ceux de l'avenue. ── */
 function mdVoirieGrille(il,Gc,Gt,Gp){
   var U=il.urb, y=U.placeH+.02, yt=U.placeH+MD_TROT_H, h=MD_RUE/2, T=MD_PAS;
   var P=function(u,v,yy){var q=mdMonde(U,u,v);return {x:q.x,y:yy==null?y:yy,z:q.z}};
@@ -170,13 +113,12 @@ function mdVoirieGrille(il,Gc,Gt,Gp){
   if(A){Gc.bande([P(A.u0+h,A.v),P(A.u1,A.v)],h,2);
     [-1,1].forEach(function(sg){var o=A.v+sg*(h+MD_TROT/2);Gt.dalle(mdRect(U,(A.u0+h+A.u1)/2,o,(A.u1-A.u0-h)/2,MD_TROT/2),U.placeH-.3,yt)})}
   U.ilots.forEach(function(B){(B.place?Gp:Gt).dalle(mdRect(U,B.u,B.v,MD_ILOT/2,MD_ILOT/2),U.placeH-.3,yt)});
-  // Les trottoirs du bord de la ville (là où une rue n'a pas d'îlot d'un côté).
   (U.bandes||[]).forEach(function(R){Gt.dalle(mdRect(U,R.cu,R.cv,R.hu,R.hv),U.placeH-.3,yt)});
 }
 /* Un rectangle du damier (centre u, v ; demi-tailles) en contour du monde, sens trigonométrique vu du dessus. */
 function mdRect(U,u,v,hu,hv){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(function(s){var q=mdMonde(U,u+s[0]*hu,v+s[1]*hv);return {x:q.x,z:q.z}})}
-/* ── La voirie de la cité en étoile : les anneaux coupés par les avenues, les avenues entre les anneaux (jusqu'au quai),
-   les carrefours ; les îlots courbes, la place du Trésor et la promenade du quai. ── */
+/* ── La voirie de Cnossos, en étoile : les anneaux coupés par les avenues, les avenues entre les anneaux (jusqu'au quai),
+   les carrefours ; les îlots courbes, l'agora et la promenade du quai. ── */
 function mdVoirieEtoile(il,Gc,Gt,Gp){
   var U=il.urb, E=MD_ETOILE, y=U.placeH+.02, yt=U.placeH+MD_TROT_H, N=U.radiales.length, dA=Math.PI*2/N, ha=E.avenue/2;
   var arc=function(r,a0,a1,yy){var n=Math.max(2,Math.ceil(Math.abs(a1-a0)*r/2.5)), o=[];for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;o.push({x:Math.cos(a)*r,y:yy==null?y:yy,z:Math.sin(a)*r})}return o};
@@ -185,7 +127,6 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
     U.radiales.forEach(function(a){
       var d0=Math.asin(Math.min(1,(ha)/rc)), a0=a+d0, a1=a+dA-d0;
       Gc.bande(arc(rc,a0,a1),hw,ai===0?3:1);
-      // Le carrefour sous l'avenue.
       Gc.bande(arc(rc,a-d0,a+d0),hw,0);
     });
   });
@@ -194,11 +135,9 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
     seg(E.b1[1],E.b2[0],1);seg(E.b2[1],E.quai[0],1);
     var rq=mdRayonCote(il,a)-1.5;seg(E.quai[1],rq,2);
   });
-  // Les îlots de chaque secteur, la place, la promenade.
   var dalleSect=function(r0,r1,a,yy,surCote){
-    // (assez de points pour suivre la côte : en quatre morceaux, la promenade laissait voir la terre le long du parapet)
     // (côté mer, l'avenue se découpe au rayon de la côte : avec r1 = 0, l'arc extérieur partait à un quart de tour et
-    // tordait les dalles de la promenade — la moitié regardait vers le bas et le quai paraissait noir en plein soleil)
+    // tordait les dalles de la promenade)
     var rn=surCote?mdRayonCote(il,a+dA/2):r1, d0=Math.asin(Math.min(1,ha/r0)), d1=Math.asin(Math.min(1,ha/Math.max(rn,ha))), n=Math.max(4,Math.ceil(dA*rn/(surCote?1.5:3))), ext=[], int=[];
     for(var k=0;k<=n;k++){var f=k/n, ae=a+d1+(dA-2*d1)*f, ai=a+d0+(dA-2*d0)*f, re=surCote?mdRayonCote(il,ae)-.3:r1;
       ext.push({x:Math.cos(ae)*re,z:Math.sin(ae)*re});int.push({x:Math.cos(ai)*r0,z:Math.sin(ai)*r0})}
@@ -209,69 +148,95 @@ function mdVoirieEtoile(il,Gc,Gt,Gp){
   Gp.dalle(pl.reverse(),U.placeH-.3,yt);
 }
 
-/* ── Les ponts : un tablier routier (deux voies, deux trottoirs), un pylône central et ses haubans, des piles dans la
-   mer ; les passerelles de bois et d'acier ; les pontons de la marina. ── */
+/* ── Les ponts de pierre : un tablier (deux voies dallées, deux trottoirs, deux parapets) porté par des arches. Les piles
+   (tous les 15 m, 3 m d'épaisseur) descendent jusqu'au fond ; entre elles, une arche en plein cintre (surbaissée là où le
+   tablier est bas), sous laquelle on passe à la nage. Les passerelles de bois entre les îles, les pontons de la marina. ── */
+var MDR_PILE=3, MDR_TRAVEE=15;
+function mdPontPiles(P){
+  if(P.piles)return P.piles;
+  var L=[], s=18;while(s<P.L-10){L.push(s);s+=MDR_TRAVEE}
+  P.piles=L;return L;
+}
+/* Sous le tablier en s : la sous-face de la voûte (l'intrados), ou le fond sur une pile ; ys = la naissance des arches. */
+function mdPontIntrados(W,P,s,ys){
+  var piles=mdPontPiles(P), appuis=[-9].concat(piles,[P.L+9]), h=MDR_PILE/2;
+  for(var i=0;i<appuis.length-1;i++){
+    var a=appuis[i]+h, b=appuis[i+1]-h;
+    if(s<a||s>b)continue;
+    if(i===0&&s<a+1||i===appuis.length-2&&s>b-1)return null;
+    var c=b-a, sc=(a+b)/2, yd=Math.min(mdTablier(W,P,Math.max(0,Math.min(P.L,sc))),mdTablier(W,P,Math.max(0,Math.min(P.L,a))),mdTablier(W,P,Math.max(0,Math.min(P.L,b))));
+    var fl=Math.max(1,Math.min(c/2,yd-1.1-ys)), R=(c*c/4+fl*fl)/(2*fl), dx=s-sc;
+    return ys+Math.sqrt(Math.max(0,R*R-dx*dx))-(R-fl);
+  }
+  return null;
+}
 function mdPonts(S,Gc,Gt,I){
-  var T=THREE, W=S.W, M=mdRueMats(S.env), V=mdVilleMats(S.env), m4=new T.Matrix4();
-  var cables=[], piles=new MdGeo();
+  var T=THREE, W=S.W, M=mdRueMats(S.env), m4=new T.Matrix4();
+  var corps=new MdGeo();
   W.tous.forEach(function(P){
     var n=Math.max(4,Math.ceil(P.L/2.5)), pts=[];
     for(var k=0;k<=n;k++){var s=k/n*P.L;pts.push({x:P.x0+P.ux*s,y:mdTablier(W,P,s),z:P.z0+P.uz*s,s:s})}
-    var lx=-P.uz, lz=P.ux;
-    var g=I.groupe((P.x0+P.x1)/2,(P.z0+P.z1)/2,P.L/2+6,110);
+    var lx=-P.uz, lz=P.ux, ry=Math.atan2(P.ux,P.uz);
+    var g=I.groupe((P.x0+P.x1)/2,(P.z0+P.z1)/2,P.L/2+6,110), gT=I.groupe((P.x0+P.x1)/2,(P.z0+P.z1)/2,P.L/2+6,1e9);
     if(P.type==='route'){
       Gc.bande(pts.map(function(q){return {x:q.x,y:q.y+.02,z:q.z}}),4,2);
-      // Les trottoirs du pont et leur bordure.
       [-1,1].forEach(function(sg){
         var ext=[], int=[];
         pts.forEach(function(q){ext.push({x:q.x+lx*sg*6,y:q.y,z:q.z+lz*sg*6});int.push({x:q.x+lx*sg*4,y:q.y,z:q.z+lz*sg*4})});
         mdBandeDalle(Gt,sg>0?int:ext,sg>0?ext:int,MD_TROT_H);
       });
-      // Le caisson du tablier, sous la route.
-      mdCaisson(piles,pts,lx,lz,6.2,1.4);
-      // Les garde-corps (poteaux et lisses) et les lampadaires doubles.
-      for(var k2=0;k2<pts.length;k2++){var q=pts[k2];
-        [-1,1].forEach(function(sg){var x=q.x+lx*sg*5.92, z=q.z+lz*sg*5.92;I.poser(g,'#c_metal',mdvMatM(x,q.y+MD_TROT_H+.55,z,0,.07,1.1,.07,m4))});
-        if(k2<pts.length-1){var q2=pts[k2+1], mx=(q.x+q2.x)/2, mz=(q.z+q2.z)/2, my=(q.y+q2.y)/2, l=Math.hypot(q2.x-q.x,q2.z-q.z), pe=Math.atan2(q2.y-q.y,l), ry=Math.atan2(P.ux,P.uz);
-          [-1,1].forEach(function(sg){[1.05,.55].forEach(function(hh){I.poser(g,'#c_metal',mdvMatM(mx+lx*sg*5.92,my+MD_TROT_H+hh,mz+lz*sg*5.92,ry,.06,.06,l+.02,m4).multiply(mdvRotX(-pe)))})})}
-      }
+      // Les parapets de pierre, segment par segment (ils suivent la bosse du tablier), et leur chaperon.
+      for(var k2=0;k2<pts.length-1;k2++){var q=pts[k2], q2=pts[k2+1], mx=(q.x+q2.x)/2, mz=(q.z+q2.z)/2, my=(q.y+q2.y)/2, l=Math.hypot(q2.x-q.x,q2.z-q.z), pe=Math.atan2(q2.y-q.y,l);
+        [-1,1].forEach(function(sg){I.poser(gT,mdvT(I,'boite','maconnerie'),mdvMatE({x:0,z:0,h:0,ry:0},mx+lx*sg*5.78,my+MD_TROT_H+.47,mz+lz*sg*5.78,ry,-pe,0,.44,.94,l+.03,m4));
+          I.poser(g,mdvT(I,'boite','pierre'),mdvMatE({x:0,z:0,h:0,ry:0},mx+lx*sg*5.78,my+MD_TROT_H+1,mz+lz*sg*5.78,ry,-pe,0,.6,.12,l+.04,m4),mdvC(0xEDE4D2))})}
+      // Les candélabres de bronze tous les 24 m, des deux côtés (ils portent les fanions de la firme).
       for(var s2=12;s2<P.L-8;s2+=24){var y2=mdTablier(W,P,s2), x2=P.x0+P.ux*s2, z2=P.z0+P.uz*s2;
-        [-1,1].forEach(function(sg){I.poser(g,'Lampadaire_2',mdvMatM(x2+lx*sg*5.3,y2+MD_TROT_H,z2+lz*sg*5.3,Math.atan2(P.ux,P.uz)+Math.PI/2,1.1,1.1,1.1,m4));S.lumieres.push({x:x2+lx*sg*5.3,y:y2+4.6,z:z2+lz*sg*5.3});
-          (S.lampesBan=S.lampesBan||[]).push({x:x2+lx*sg*5.3,z:z2+lz*sg*5.3,y:y2+MD_TROT_H,tx:-lx*sg,tz:-lz*sg,ux:P.ux,uz:P.uz,ile:P.ile,pont:true})})}
-      // Le pylône au milieu : deux fûts en A au-dessus des trottoirs, une traverse ; les haubans en éventail.
-      var sm=P.L/2, ym=mdTablier(W,P,sm), xm=P.x0+P.ux*sm, zm=P.z0+P.uz*sm, hp=34;
-      [-1,1].forEach(function(sg){var bx=xm+lx*sg*6.6, bz=zm+lz*sg*6.6, tx=xm+lx*sg*1.2, tz=zm+lz*sg*1.2;
-        mdPoteau(piles,bx,ym-1.5,bz,tx,ym+hp,tz,.9,.6);
-        for(var c=1;c<=8;c++)[-1,1].forEach(function(dir){var sc=sm+dir*(10+c*8.5);if(sc<4||sc>P.L-4)return;
-          var yc=mdTablier(W,P,sc), f=1-c*.052, ay=ym-1.5+(hp+1.5)*f;
-          cables.push(bx+(tx-bx)*f,ay,bz+(tz-bz)*f, P.x0+P.ux*sc+lx*sg*5.95,yc+.7,P.z0+P.uz*sc+lz*sg*5.95)});
-      });
-      mdPoteau(piles,xm+lx*6.4,ym+hp*.62,zm+lz*6.4,xm-lx*6.4,ym+hp*.62,zm-lz*6.4,.55,.55);
-      // Les piles, tous les 30 m, jusqu'au fond.
-      for(var s3=26;s3<P.L-20;s3+=30){if(Math.abs(s3-sm)<12)continue;var y3=mdTablier(W,P,s3), x3=P.x0+P.ux*s3, z3=P.z0+P.uz*s3, fond=Math.min(-1,mdHaut(W,x3,z3));
-        // (des obstacles pour qui nage dessous : du fond jusqu'au tablier, qu'on enjambe en marchant dessus)
-        [-1,1].forEach(function(sg){mdPoteau(piles,x3+lx*sg*3.2,fond,z3+lz*sg*3.2,x3+lx*sg*3.2,y3-1.3,z3+lz*sg*3.2,1.1,1.1);S.cols.push({x:x3+lx*sg*3.2,z:z3+lz*sg*3.2,r:1.2,y0:fond,h:y3-1.3-fond})})}
-      S.cols.push({x:xm+lx*6.6,z:zm+lz*6.6,r:1.1,h:40},{x:xm-lx*6.6,z:zm-lz*6.6,r:1.1,h:40});
-    }else{
-      // Passerelle ou ponton : un platelage de bois, des garde-corps d'acier (le ponton n'en a pas).
-      var hw=P.l/2;
-      for(var k3=0;k3<pts.length-1;k3++){var a=pts[k3], b=pts[k3+1], l2=Math.hypot(b.x-a.x,b.z-a.z), pe2=Math.atan2(b.y-a.y,l2), ry2=Math.atan2(P.ux,P.uz);
-        I.poser(g,'#c_bois',mdvMatM((a.x+b.x)/2,(a.y+b.y)/2-.1,(a.z+b.z)/2,ry2,P.l,.2,l2+.04,m4).multiply(mdvRotX(-pe2)));
-        if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,'#c_metal',mdvMatM((a.x+b.x)/2+lx*sg*(hw-.05),(a.y+b.y)/2+1.05,(a.z+b.z)/2+lz*sg*(hw-.05),ry2,.05,.05,l2+.02,m4).multiply(mdvRotX(-pe2)))});}
-      for(var k4=0;k4<pts.length;k4+=2){var q4=pts[k4];
-        if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,'#c_metal',mdvMatM(q4.x+lx*sg*(hw-.05),q4.y+.52,q4.z+lz*sg*(hw-.05),0,.05,1.05,.05,m4))});
-        var fd=Math.min(-.5,mdHaut(W,q4.x,q4.z));
-        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,'#c_bois',mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.25,q4.y-fd,.25,m4));S.cols.push({x:q4.x+lx*sg*(hw-.2),z:q4.z+lz*sg*(hw-.2),r:.3,y0:fd,h:q4.y-.3-fd})});
+        [-1,1].forEach(function(sg){var x=x2+lx*sg*5.25, z=z2+lz*sg*5.25;mdLampadaire(S,I,g,gT,x,y2+MD_TROT_H,z);
+          (S.lampesBan=S.lampesBan||[]).push({x:x,z:z,y:y2+MD_TROT_H,tx:-lx*sg,tz:-lz*sg,ux:P.ux,uz:P.uz,ile:P.ile,pont:true})})}
+      // Le corps du pont : les faces des tympans, la voûte de chaque arche, les piles jusqu'au fond.
+      var ys=.35, dm=.5, prev=null, hl=6.15;
+      for(var s3=0;s3<=P.L+1e-6;s3+=dm){
+        var s=Math.min(P.L,s3), yd=mdTablier(W,P,s)-.05, x=P.x0+P.ux*s, z=P.z0+P.uz*s, fond=Math.min(-1,mdHaut(W,x,z)-.3), yi=mdPontIntrados(W,P,s,ys);
+        var bas=yi==null?fond:Math.min(yi,yd-.5), th=mdHaut(W,x,z);if(th>ys-1)bas=Math.min(bas,th-.6);
+        var cur={x:x,z:z,yd:yd,bas:bas,s:s};
+        if(prev){[-1,1].forEach(function(sg){var nx=lx*sg, nz=lz*sg;
+            var a0=corps.v(prev.x+nx*hl,prev.bas,prev.z+nz*hl,nx,0,nz,0,0,0,0,0), a1=corps.v(cur.x+nx*hl,cur.bas,cur.z+nz*hl,nx,0,nz,0,0,0,0,0),
+              a2=corps.v(cur.x+nx*hl,cur.yd,cur.z+nz*hl,nx,0,nz,0,0,0,0,0), a3=corps.v(prev.x+nx*hl,prev.yd,prev.z+nz*hl,nx,0,nz,0,0,0,0,0);
+            if(sg>0)corps.quad(a0,a1,a2,a3);else corps.quad(a0,a3,a2,a1)});
+          // La sous-face (voûte ou dessous de pile), tournée vers le bas, et les flancs des piles.
+          var b0=corps.v(prev.x+lx*hl,prev.bas,prev.z+lz*hl,0,-1,0,0,0,0,0,0), b1=corps.v(cur.x+lx*hl,cur.bas,cur.z+lz*hl,0,-1,0,0,0,0,0,0),
+            b2=corps.v(cur.x-lx*hl,cur.bas,cur.z-lz*hl,0,-1,0,0,0,0,0,0), b3=corps.v(prev.x-lx*hl,prev.bas,prev.z-lz*hl,0,-1,0,0,0,0,0,0);
+          corps.quad(b0,b3,b2,b1);
+          if(Math.abs(cur.bas-prev.bas)>.8){var hi=Math.max(cur.bas,prev.bas), lo=Math.min(cur.bas,prev.bas), xx=cur.bas<prev.bas?cur:prev, sgn=cur.bas<prev.bas?1:-1;
+            var c0=corps.v(xx.x+lx*hl,lo,xx.z+lz*hl,-P.ux*sgn,0,-P.uz*sgn,0,0,0,0,0), c1=corps.v(xx.x-lx*hl,lo,xx.z-lz*hl,-P.ux*sgn,0,-P.uz*sgn,0,0,0,0,0),
+              c2=corps.v(xx.x-lx*hl,hi,xx.z-lz*hl,-P.ux*sgn,0,-P.uz*sgn,0,0,0,0,0), c3=corps.v(xx.x+lx*hl,hi,xx.z+lz*hl,-P.ux*sgn,0,-P.uz*sgn,0,0,0,0,0);
+            corps.quad(c0,c3,c2,c1);corps.quad(c0,c1,c2,c3)}}
+        prev=cur;
       }
+      // Les piles : un obstacle chacune pour qui nage dessous (on les enjambe en marchant sur le tablier) ; un avant-bec.
+      mdPontPiles(P).forEach(function(sp){var x=P.x0+P.ux*sp, z=P.z0+P.uz*sp, fond=Math.min(-1,mdHaut(W,x,z)-.3);
+        S.cols.push({x:x,z:z,r:hl+MDR_PILE/2,bx:true,hx:hl+.9,hz:MDR_PILE/2,c:Math.cos(ry),s:Math.sin(ry),y0:fond,h:ys+.8-fond,pile:true});
+        [-1,1].forEach(function(sg){I.poser(gT,mdvT(I,'boite','maconnerie'),mdvMatE({x:0,z:0,h:0,ry:0},x+lx*sg*(hl+.45),(fond+ys+1.2)/2,z+lz*sg*(hl+.45),ry+Math.PI/4,0,0,MDR_PILE*.71,ys+1.2-fond,MDR_PILE*.71,m4))})});
+    }else{
+      // Passerelle ou ponton : un platelage de bois, des garde-corps de bois (le ponton n'en a pas), des pieux.
+      var hw=P.l/2;
+      for(var k3=0;k3<pts.length-1;k3++){var a=pts[k3], b=pts[k3+1], l2=Math.hypot(b.x-a.x,b.z-a.z), pe2=Math.atan2(b.y-a.y,l2);
+        I.poser(g,mdvT(I,'boite','bois'),mdvMatE({x:0,z:0,h:0,ry:0},(a.x+b.x)/2,(a.y+b.y)/2-.1,(a.z+b.z)/2,ry,-pe2,0,P.l,.2,l2+.04,m4),mdvC(0xA48A6A));
+        if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,mdvT(I,'boite','bois'),mdvMatE({x:0,z:0,h:0,ry:0},(a.x+b.x)/2+lx*sg*(hw-.06),(a.y+b.y)/2+1.02,(a.z+b.z)/2+lz*sg*(hw-.06),ry,-pe2,0,.09,.09,l2+.02,m4),mdvC(0x8A6A4A))})}
+      for(var k4=0;k4<pts.length;k4+=2){var q4=pts[k4];
+        if(P.type==='passerelle')[-1,1].forEach(function(sg){I.poser(g,mdvT(I,'boite','bois'),mdvMatM(q4.x+lx*sg*(hw-.06),q4.y+.52,q4.z+lz*sg*(hw-.06),ry,.1,1.05,.1,m4),mdvC(0x8A6A4A))});
+        var fd=Math.min(-.5,mdHaut(W,q4.x,q4.z));
+        if(q4.y-fd>1.2&&k4%4===0)[-1,1].forEach(function(sg){I.poser(g,mdvT(I,'cyl8','bois'),mdvMatM(q4.x+lx*sg*(hw-.2),(q4.y+fd)/2-.2,q4.z+lz*sg*(hw-.2),0,.3,q4.y-fd,.3,m4),mdvC(0x6A5038));S.cols.push({x:q4.x+lx*sg*(hw-.2),z:q4.z+lz*sg*(hw-.2),r:.3,y0:fd,h:q4.y-.3-fd})});
+      }
+      // Au bout d'un ponton, deux bittes d'amarrage de pierre.
+      if(P.type==='ponton'){var e=pts[pts.length-1];[-1,1].forEach(function(sg){I.poser(g,mdvT(I,'cyl','pierre'),mdvMatM(e.x+lx*sg*(hw-.35)-P.ux*.5,e.y+.25,e.z+lz*sg*(hw-.35)-P.uz*.5,0,.32,.5,.32,m4))})}
     }
   });
-  var cg=new T.BufferGeometry();cg.setAttribute('position',new T.Float32BufferAttribute(cables,3));
-  var cl=new T.LineSegments(cg,M.cable);cl.frustumCulled=false;S.scene.add(cl);
-  var pm=new T.Mesh(piles.geo(),M.pont);pm.castShadow=true;pm.receiveShadow=true;S.scene.add(pm);
+  var pm=new T.Mesh(corps.geo(),M.pont);pm.castShadow=true;pm.receiveShadow=true;pm.name='mdr-ponts';S.scene.add(pm);
 }
 function mdvMatM(x,y,z,ry,sx,sy,sz,out){
-  var T=THREE;if(!MDV_V3){MDV_V3=new T.Vector3();MDV_Q=new T.Quaternion();MDV_S=new T.Vector3()}
-  return (out||new T.Matrix4()).compose(MDV_V3.set(x,y,z),MDV_Q.setFromAxisAngle(MDV_Y||(MDV_Y=new T.Vector3(0,1,0)),ry||0),MDV_S.set(sx||1,sy||1,sz||1));
+  var T=THREE;mdvInit();
+  return (out||new T.Matrix4()).compose(MDV_V3.set(x,y,z),MDV_Q.setFromAxisAngle(MDV_Y,ry||0),MDV_S.set(sx||1,sy||1,sz||1));
 }
 /* Une bande de dalle entre deux lignes (gauche, droite), de hauteur h au-dessus des points. */
 function mdBandeDalle(G,A,B,h){
@@ -279,78 +244,67 @@ function mdBandeDalle(G,A,B,h){
   for(var k=0;k<A.length;k++){var a=A[k], b=B[k];
     var i0=G.v(a.x,a.y+h,a.z,0,1,0,a.x,a.z,1,0,0), i1=G.v(b.x,b.y+h,b.z,0,1,0,b.x,b.z,1,0,0);
     if(prev)G.quad(prev[0],prev[1],i1,i0);prev=[i0,i1]}
-  // La bordure côté chaussée.
   for(var k2=0;k2<A.length-1;k2++){var p=B[k2], q=B[k2+1], dx=q.x-p.x, dz=q.z-p.z, l=Math.hypot(dx,dz)||1;
     var j0=G.v(p.x,p.y,p.z,-dz/l,0,dx/l,0,0,0,0,0), j1=G.v(q.x,q.y,q.z,-dz/l,0,dx/l,l,0,0,0,0), j2=G.v(q.x,q.y+h,q.z,-dz/l,0,dx/l,l,h,0,0,0), j3=G.v(p.x,p.y+h,p.z,-dz/l,0,dx/l,0,h,0,0,0);
     G.quad(j0,j3,j2,j1)}
 }
-/* Le caisson d'un tablier : une poutre de béton sous la chaussée (largeur w, hauteur h), qui suit le profil. */
-function mdCaisson(G,pts,lx,lz,w,h){
-  var hw=w/2, prev=null;
-  for(var k=0;k<pts.length;k++){var q=pts[k];
-    var a=[q.x+lx*hw,q.y-.02,q.z+lz*hw], b=[q.x-lx*hw,q.y-.02,q.z-lz*hw], c=[q.x-lx*hw*.7,q.y-h,q.z-lz*hw*.7], d=[q.x+lx*hw*.7,q.y-h,q.z+lz*hw*.7];
-    var ids=[a,b,c,d].map(function(v,i){var n=i===0?[lx,0,lz]:i===1?[-lx,0,-lz]:[0,-1,0];return G.v(v[0],v[1],v[2],n[0],n[1],n[2],0,0,0,0,0)});
-    if(prev){G.quad(prev[0],ids[0],ids[3],prev[3]);G.quad(prev[3],ids[3],ids[2],prev[2]);G.quad(prev[2],ids[2],ids[1],prev[1])}
-    prev=ids}
-}
-/* Un poteau de section carrée entre deux points (base a, sommet b), de demi-largeurs wa en bas, wb en haut. */
-function mdPoteau(G,ax,ay,az,bx,by,bz,wa,wb){
-  var T=THREE, d=new T.Vector3(bx-ax,by-ay,bz-az), u=new T.Vector3(0,1,0);
-  if(Math.abs(d.clone().normalize().y)>.9)u.set(1,0,0);
-  var e1=new T.Vector3().crossVectors(d,u).normalize(), e2=new T.Vector3().crossVectors(e1,d).normalize();
-  var c=[[1,1],[-1,1],[-1,-1],[1,-1]];
-  for(var k=0;k<4;k++){var p=c[k], q=c[(k+1)%4], nx=(p[0]+q[0])/2, nz=(p[1]+q[1])/2, n=e1.clone().multiplyScalar(nx).add(e2.clone().multiplyScalar(nz)).normalize();
-    var v=function(w,s,o){return [o.x+(e1.x*s[0]+e2.x*s[1])*w,o.y+(e1.y*s[0]+e2.y*s[1])*w,o.z+(e1.z*s[0]+e2.z*s[1])*w]};
-    var A={x:ax,y:ay,z:az}, B={x:bx,y:by,z:bz}, p0=v(wa,p,A), p1=v(wa,q,A), p2=v(wb,q,B), p3=v(wb,p,B);
-    var i0=G.v(p0[0],p0[1],p0[2],n.x,n.y,n.z,0,0,0,0,0), i1=G.v(p1[0],p1[1],p1[2],n.x,n.y,n.z,1,0,0,0,0), i2=G.v(p2[0],p2[1],p2[2],n.x,n.y,n.z,1,1,0,0,0), i3=G.v(p3[0],p3[1],p3[2],n.x,n.y,n.z,0,1,0,0,0);
-    G.quad(i0,i1,i2,i3)}
-}
 
 /* ── La vie de la rue ── */
-// Les couleurs des voitures, prises au vrai (le blanc, le gris, le noir et l'argent dominent).
-var MDR_AUTOS=['Auto_NormalCar1','Auto_NormalCar2','Auto_SUV','Auto_SportsCar','Auto_SportsCar2','Auto_NormalCar1','Auto_NormalCar2','Auto_SUV','Auto_Taxi'];
 var MDR_PEINTURES=[0xF2F2F0,0xEDEDED,0x1A1B1E,0x111214,0x9EA3A8,0xB8BCC0,0x5E6369,0x22324A,0x7E1E22,0x2E4636,0xC9B79A,0x3C4E66,0xD8D2C4];
 var MDR_COUL=null;
 function mdrPeinture(rnd){if(!MDR_COUL)MDR_COUL=MDR_PEINTURES.map(function(h){return new THREE.Color(h).convertSRGBToLinear()});return MDR_COUL[Math.floor(rnd()*MDR_COUL.length)]}
-/* Ce qui borde une rue droite (de a à b, demi-chaussée h) : lampadaires, arbres d'alignement, voitures garées.
-   cote(+1 = à droite du sens a → b) dit s'il y a un trottoir ; o = {arbres, garer, lampe}. */
+/* Un candélabre de bronze : un socle de marbre, une tige cannelée, une vasque où brûle le feu la nuit (une lampe vraie
+   s'y allume quand on passe : S.lumieres). g : les détails ; gT : le volume, vu de loin aussi. */
+function mdLampadaire(S,I,g,gT,x,y,z,k){
+  // (un socle carré de marbre mouluré, une colonnette de bronze et sa bague, un petit chapiteau, la vasque et ses braises ;
+  // le feu y brûle la nuit, et il éclaire pour de bon : S.lumieres)
+  var m4=new THREE.Matrix4();k=k||1;
+  I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.21*k,z,0,.46*k,.42*k,.46*k,m4),mdvC(0xE6DECE));
+  I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(x,y+.45*k,z,0,.54*k,.07*k,.54*k,m4),mdvC(0xE6DECE));
+  I.poser(gT,mdvT(I,'cyl8','bronze'),mdvMatM(x,y+1.74*k,z,0,.11*k,2.52*k,.11*k,m4));
+  I.poser(g,mdvT(I,'sph','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
+  I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
+  I.poser(gT,mdvT(I,'vasque','bronze'),mdvMatM(x,y+3.2*k,z,0,.7*k,.36*k,.7*k,m4));
+  I.poser(g,mdvT(I,'sph','noir'),mdvMatM(x,y+3.25*k,z,0,.5*k,.12*k,.5*k,m4));
+  I.poser(gT,mdvT(I,'cone','feu'),mdvMatM(x,y+3.66*k,z,0,.46*k,.8*k,.46*k,m4));
+  (S.lumieres=S.lumieres||[]).push({x:x,y:y+3.95*k,z:z,feu:true,sol:y});
+  S.cols.push({x:x,z:z,r:.3,h:3.7*k});
+}
+/* Ce qui borde une rue droite (de a à b, demi-chaussée h) : candélabres, arbres d'alignement, montures attachées.
+   cote(+1 = à droite du sens a → b) dit s'il y a un trottoir ; o = {arbres, garer, ban}. */
 function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
   var T=THREE, dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz), ux=dx/L, uz=dz/L, lx=-uz, lz=ux, ry=Math.atan2(ux,uz), m4=new T.Matrix4();
+  var gT=o.gT||(o.gT=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,L/2+3,1e9));
   [-1,1].forEach(function(sg){
     if(!o.cote(sg))return;
     var off=h+.55, nl=o.sansLampe?0:Math.max(1,Math.round(L/(o.pasLampe||18)));
     for(var k=0;k<nl;k++){var s=(k+(sg>0?.25:.75))/nl*L, x=a.x+ux*s+lx*sg*off, z=a.z+uz*s+lz*sg*off;
-      I.poser(g,o.lampe||'Lampadaire_1',mdvMatM(x,yT,z,ry+(sg>0?-Math.PI/2:Math.PI/2),1.08,1.08,1.08,m4));S.lumieres.push({x:x,y:yT+4.25,z:z});
-      // (une avenue qui mène à une firme porte ses bannières : monde-enseignes.js)
-      if(o.ban)(S.lampesBan=S.lampesBan||[]).push({x:x,z:z,y:yT,tx:-lx*sg,tz:-lz*sg,ux:ux,uz:uz,ile:o.ban});
-      S.cols.push({x:x,z:z,r:.22,h:4.4})}
+      mdLampadaire(S,I,g,gT,x,yT,z);
+      if(o.ban)(S.lampesBan=S.lampesBan||[]).push({x:x,z:z,y:yT,tx:-lx*sg,tz:-lz*sg,ux:ux,uz:uz,ile:o.ban})}
     if(o.arbres){var na=Math.floor(L/8.5);
       for(var k2=0;k2<na;k2++){var s2=(k2+.5)/na*L;if(Math.abs((s2/L*nl-(sg>0?.25:.75))-Math.round(s2/L*nl-(sg>0?.25:.75)))<.18)continue;
         var x2=a.x+ux*s2+lx*sg*(h+1.25), z2=a.z+uz*s2+lz*sg*(h+1.25);
         mdArbreVille(S,x2,yT,z2,rnd,o.essence);
-        I.poser(g,'#c_noir',mdvMatM(x2,yT+.005,z2,ry,1.2,.012,1.2,m4))}}
+        I.poser(g,mdvT(I,'boite','pierre'),mdvMatM(x2,yT+.005,z2,ry,1.2,.03,1.2,m4),mdvC(0x8A8070))}}
     if(o.garer){for(var s3=5.5;s3<L-5;s3+=5.7){if(rnd()>.62)continue;
-      // (garées dans le sens de la marche : on roule à droite, le trottoir est à leur droite)
+      // (dans le sens de la marche : on roule à droite, le trottoir est à leur droite)
       var x3=a.x+ux*s3+lx*sg*(h-1.02), z3=a.z+uz*s3+lz*sg*(h-1.02), ry3=ry+(sg>0?0:Math.PI)+(rnd()-.5)*.04;
-      // Les vrais véhicules (on les conduit) ; sinon ceux du kit.
-      if(typeof mdvhGarer==='function'&&mdvhGarer(S,x3,yC,z3,ry3,rnd))continue;
-      var mod=MDR_AUTOS[Math.floor(rnd()*MDR_AUTOS.length)];
-      I.poser(g,mod,mdvMatM(x3,yC,z3,ry3,1,1,1,m4),mdrPeinture(rnd));
-      S.cols.push({x:x3,z:z3,r:1.15,h:1.5,auto:true})}}
+      if(typeof mdvhGarer==='function')mdvhGarer(S,x3,yC,z3,ry3,rnd)}}
   });
 }
-/* Un arbre de ville : un platane (un grand feuillu), parfois un plus petit ; il rejoint la forêt (ses lointains). */
+/* Un arbre de ville : un platane, parfois un plus petit ; il rejoint la forêt (ses lointains). */
 function mdArbreVille(S,x,y,z,rnd,ess){
   var t=ess||(rnd()<.7?'CommonTree_3':'CommonTree_5'), s=(t==='CommonTree_3'?1.35:1.5)*(.85+rnd()*.3);
   (S.arbres=S.arbres||[]).push({t:t,x:x,y:y-.05,z:z,s:s,r:rnd()*6.28,ville:true});
   S.cols.push({x:x,z:z,r:.35,h:8});
 }
+/* Un banc de marbre : une dalle sur deux pieds sculptés. */
 function mdBanc(S,I,g,x,y,z,ry){
   var m4=new THREE.Matrix4(), c=Math.cos(ry), s=Math.sin(ry), at=function(lx,ly,lz){return [x+lx*c+lz*s,y+ly,z-lx*s+lz*c]};
-  var p=at(0,.46,0);I.poser(g,'#c_bois',mdvMatM(p[0],p[1],p[2],ry,1.9,.07,.48,m4));
-  p=at(0,.78,-.24);I.poser(g,'#c_bois',mdvMatM(p[0],p[1],p[2],ry,1.9,.36,.05,m4));
-  [-.8,.8].forEach(function(lx){var q=at(lx,.23,0);I.poser(g,'#c_noir',mdvMatM(q[0],q[1],q[2],ry,.06,.46,.5,m4))});
+  var p=at(0,.44,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(p[0],p[1],p[2],ry,1.9,.1,.5,m4),mdvC(0xEFE8DA));
+  [-.72,.72].forEach(function(lx){var q=at(lx,.2,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(q[0],q[1],q[2],ry,.2,.4,.42,m4),mdvC(0xE2DACA))});
 }
+/* Une fontaine : une vasque de pierre, l'eau, une colonnette et sa coupe. */
 function mdFontaine(S,I,g,x,y,z){
   var m4=new THREE.Matrix4();
   I.poser(g,'#cyl_pierre',mdvMatM(x,y+.35,z,0,3.3,.7,3.3,m4));I.poser(g,'#c_eau',mdvMatM(x,y+.62,z,0,4.4,.04,4.4,m4));
@@ -371,59 +325,50 @@ function mdMobilierGrille(S,il,I){
   });
   var A=U.avenue;
   if(A){var a=mdMonde(U,A.u0+h,A.v), b=mdMonde(U,A.u1,A.v), g=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,(A.u1-A.u0)/2+3,90);
-    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,lampe:'Lampadaire_2',ban:il.id,cote:function(){return true}})}
-  // Les feux tricolores aux carrefours d'au moins trois rues, sur deux angles opposés.
-  Object.keys(U.noeuds).forEach(function(k){var n=U.noeuds[k];if(n.n<3)return;
-    var g=I.groupe(n.x,n.z,8,80);
-    [[1,1,0],[-1,-1,Math.PI]].forEach(function(c){var q=mdMonde(U,n.u+c[0]*(h+.7),n.v+c[1]*(h+.7)), ry=Math.atan2(U.ux,U.uz)+c[2];
-      if(!trot(q.x,q.z))return;
-      I.poser(g,'Feu_2',mdvMatM(q.x,yT,q.z,ry+Math.PI,1,1,1,m4));I.poser(g,'Feu_1',mdvMatM(q.x,yT,q.z,ry-Math.PI/2,1,1,1,m4).multiply(mdvEch(1,1,1)));
-      S.cols.push({x:q.x,z:q.z,r:.25,h:5})});
-  });
-  // La place : des bornes sur le pourtour, quatre arbres, des bancs face à la tour.
-  var B=U.ilotsCle['0,0'], g2=I.groupe(U.ox,U.oz,20,110), hb=MD_ILOT/2-.45;
-  for(var e=0;e<4;e++)for(var q2=-hb+2;q2<=hb-2;q2+=2.6){var uu=[q2,hb,-q2,-hb][e], vv=[-hb,q2,hb,-q2][e], p=mdMonde(U,uu,vv);I.poser(g2,'Prop_Bollard',mdvMatM(p.x,yT,p.z,0,1,1,1,m4))}
+    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,ban:il.id,cote:function(){return true}})}
+  // La place du temple : des bornes de marbre sur le pourtour, quatre platanes aux angles, des bancs le long des côtés.
+  var g2=I.groupe(U.ox,U.oz,20,110), hb=MD_ILOT/2-.45;
+  for(var e=0;e<4;e++)for(var q2=-hb+2;q2<=hb-2;q2+=2.6){var uu=[q2,hb,-q2,-hb][e], vv=[-hb,q2,hb,-q2][e], p=mdMonde(U,uu,vv);I.poser(g2,mdvT(I,'cyl','marbre'),mdvMatM(p.x,yT+.4,p.z,0,.32,.8,.32,m4),mdvC(0xE8E0D0))}
   [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){var p=mdMonde(U,s[0]*10.4,s[1]*10.4);mdArbreVille(S,p.x,yT,p.z,rnd,'CommonTree_3')});
-  [[0,10.5,0],[0,-10.5,Math.PI],[10.5,0,Math.PI/2],[-10.5,0,-Math.PI/2]].forEach(function(b0){var p=mdMonde(U,b0[0]+(b0[1]===0?0:4),b0[1]+(b0[0]===0?0:4)), ry=Math.atan2(U.ux,U.uz)+b0[2]+Math.PI;mdBanc(S,I,g2,p.x,yT,p.z,ry)});
+  [[4,10.6],[-4,10.6],[4,-10.6],[-4,-10.6]].forEach(function(b0){var p=mdMonde(U,b0[0],b0[1]);mdBanc(S,I,g2,p.x,yT,p.z,Math.atan2(U.ux,U.uz)+Math.PI/2);S.cols.push({x:p.x,z:p.z,r:1,h:1})});
 }
-/* Le mobilier de la cité : le long des anneaux et des avenues, la place du Trésor, la promenade du quai. */
+/* Le mobilier de Cnossos : le long des anneaux et des avenues, la promenade du quai (l'agora est dans monde-ville.js). */
 function mdMobilierEtoile(S,il,I){
   var U=il.urb, E=MD_ETOILE, yC=U.placeH, yT=U.placeH+MD_TROT_H, rnd=mdAlea(991), m4=new THREE.Matrix4(), N=U.radiales.length, dA=Math.PI*2/N, ha=E.avenue/2;
   var trot=function(x,z){return !!mdTrottoir(S.W,x,z)};
-  // Les anneaux, découpés en arcs droits de ~9 m (assez courts pour suivre la courbe).
   [E.b1,E.b2,E.quai].forEach(function(A,ai){
     var rc=(A[0]+A[1])/2, hw=(A[1]-A[0])/2;
     U.radiales.forEach(function(a){
       var d0=Math.asin(Math.min(1,(ha+2)/rc)), a0=a+d0, a1=a+dA-d0, n=Math.max(1,Math.round((a1-a0)*rc/9));
-      var g=I.groupe(Math.cos(a+dA/2)*rc,Math.sin(a+dA/2)*rc,(a1-a0)*rc/2+4,85);
+      var g=I.groupe(Math.cos(a+dA/2)*rc,Math.sin(a+dA/2)*rc,(a1-a0)*rc/2+4,85), o={};
       for(var k=0;k<n;k++){var b0=a0+(a1-a0)*k/n, b1=a0+(a1-a0)*(k+1)/n, P0={x:Math.cos(b0)*rc,z:Math.sin(b0)*rc}, P1={x:Math.cos(b1)*rc,z:Math.sin(b1)*rc};
-        mdBordRue(S,I,g,P0,P1,hw,yC,yT,rnd,{pasLampe:18,sansLampe:k%3!==1,arbres:ai>0&&k%2===0,garer:false,lampe:ai===0?'Lampadaire_2':'Lampadaire_1',cote:function(sg){var mx=(P0.x+P1.x)/2, mz=(P0.z+P1.z)/2, l=Math.hypot(P1.x-P0.x,P1.z-P0.z), lx=-(P1.z-P0.z)/l, lz=(P1.x-P0.x)/l;return trot(mx+lx*sg*(hw+1.2),mz+lz*sg*(hw+1.2))}})}
+        mdBordRue(S,I,g,P0,P1,hw,yC,yT,rnd,{gT:o.gT,pasLampe:18,sansLampe:k%3!==1,arbres:ai>0&&k%2===0,garer:false,cote:function(sg){var mx=(P0.x+P1.x)/2, mz=(P0.z+P1.z)/2, l=Math.hypot(P1.x-P0.x,P1.z-P0.z), lx=-(P1.z-P0.z)/l, lz=(P1.x-P0.x)/l;return trot(mx+lx*sg*(hw+1.2),mz+lz*sg*(hw+1.2))}});
+        if(!o.gT)o.gT=I.groupes[I.groupes.length-1]}
     });
   });
-  // Les avenues : une double rangée de platanes, des lampadaires doubles.
+  // Les avenues : une double rangée de platanes, des candélabres (et leurs fanions).
   U.radiales.forEach(function(a,ka){
     var c=Math.cos(a), s=Math.sin(a), segs=[[E.b1[1]+1,E.b2[0]-1],[E.b2[1]+1,E.quai[0]-1],[E.quai[1]+1,mdRayonCote(il,a)-2]], ile=S.W.iles[ka];
     segs.forEach(function(r,k){var P0={x:c*r[0],z:s*r[0]}, P1={x:c*r[1],z:s*r[1]}, g=I.groupe(c*(r[0]+r[1])/2,s*(r[0]+r[1])/2,(r[1]-r[0])/2+4,90);
-      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,lampe:'Lampadaire_2',ban:ile&&ile.id,cote:function(){return true}})});
+      mdBordRue(S,I,g,P0,P1,ha,yC,yT,rnd,{pasLampe:16,arbres:true,garer:k<2,ban:ile&&ile.id,cote:function(){return true}})});
   });
-  // La place du Trésor : lampadaires doubles en couronne, platanes, bancs tournés vers le Trésor, quatre fontaines.
-  var g=I.groupe(0,0,40,140);
-  // (décalés d'un demi-pas : ils encadrent l'entrée de chaque avenue au lieu de se dresser au milieu)
-  for(var k=0;k<24;k++){var b=(k+.5)/24*Math.PI*2, x=Math.cos(b)*38.6, z=Math.sin(b)*38.6;I.poser(g,'Lampadaire_2',mdvMatM(x,yT,z,-b,1.15,1.15,1.15,m4));S.lumieres.push({x:x,y:yT+4.6,z:z});S.cols.push({x:x,z:z,r:.25,h:5})}
-  for(var k2=0;k2<12;k2++){var b2=(k2+.5)/12*Math.PI*2;mdArbreVille(S,Math.cos(b2)*35,yT,Math.sin(b2)*35,rnd,'CommonTree_3')}
-  for(var k3=0;k3<16;k3++){var b3=(k3+.25)/16*Math.PI*2;if(k3%4===0)continue;mdBanc(S,I,g,Math.cos(b3)*28.5,yT,Math.sin(b3)*28.5,Math.atan2(-Math.cos(b3),-Math.sin(b3))+Math.PI)}
-  [0,1,2,3].forEach(function(q){var b4=Math.PI/4+q*Math.PI/2;mdFontaine(S,I,g,Math.cos(b4)*31,yT,Math.sin(b4)*31)});
-  // La promenade : le parapet de pierre au bord de l'eau, des lampadaires, des bancs face à la mer, des arbres.
+  // La promenade : le parapet de pierre au bord de l'eau, des candélabres, des bancs face à la mer, des arbres.
   var np=180, pts=[];for(var k4=0;k4<=np;k4++){var b5=k4/np*Math.PI*2, r5=mdRayonCote(il,b5)-.35;pts.push({x:Math.cos(b5)*r5,z:Math.sin(b5)*r5,a:b5})}
+  var gP=I.groupe(0,0,150,1e9);
   for(var k5=0;k5<np;k5++){var p0=pts[k5], p1=pts[k5+1], am=(p0.a+p1.a)/2;
     if(U.radiales.some(function(r){return Math.abs(((am-r+Math.PI*3)%(Math.PI*2))-Math.PI)*130<7}))continue;
     if(U.ports.some(function(p){return Math.abs(((am-p.a+Math.PI*3)%(Math.PI*2))-Math.PI)*130<2.2}))continue;
     var gg=I.groupe((p0.x+p1.x)/2,(p0.z+p1.z)/2,6,85), l=Math.hypot(p1.x-p0.x,p1.z-p0.z), ry=Math.atan2(p1.x-p0.x,p1.z-p0.z);
-    I.poser(gg,'#c_pierre',mdvMatM((p0.x+p1.x)/2,yT+.45,(p0.z+p1.z)/2,ry,.45,.9,l+.05,m4));
-    if(k5%4===0){var xl=(p0.x+p1.x)/2-Math.cos(am)*1.2, zl=(p0.z+p1.z)/2-Math.sin(am)*1.2;I.poser(gg,'Lampadaire_1',mdvMatM(xl,yT,zl,-am,1.1,1.1,1.1,m4));S.lumieres.push({x:xl,y:yT+4.25,z:zl})}
+    I.poser(gP,mdvT(I,'boite','maconnerie'),mdvMatM((p0.x+p1.x)/2,yT+.45,(p0.z+p1.z)/2,ry,.45,.9,l+.05,m4));
+    if(k5%4===0){var xl=(p0.x+p1.x)/2-Math.cos(am)*1.2, zl=(p0.z+p1.z)/2-Math.sin(am)*1.2;mdLampadaire(S,I,gg,gP,xl,yT,zl)}
     if(k5%6===3)mdBanc(S,I,gg,(p0.x+p1.x)/2-Math.cos(am)*3,yT,(p0.z+p1.z)/2-Math.sin(am)*3,Math.atan2(Math.cos(am),Math.sin(am)));
     if(k5%5===1){var rt=mdRayonCote(il,am)-8;if(rt>E.quai[1]+3)mdArbreVille(S,Math.cos(am)*rt,yT,Math.sin(am)*rt,rnd,'CommonTree_5')}
   }
+  // Le port antique : des amphores et des ballots sur le quai, au départ de chaque ponton.
+  U.ports.forEach(function(po){var c=Math.cos(po.a), s=Math.sin(po.a), tx=-s, tz=c, gq=I.groupe(po.x0,po.z0,8,90);
+    for(var i=0;i<7;i++){var d=-2.2-rnd()*2.4, o2=(i<4?-1:1)*(2.2+rnd()*2.2), x=po.x0+c*d+tx*o2, z=po.z0+s*d+tz*o2;
+      if(rnd()<.6)I.poser(gq,mdvT(I,'cyl','enduit'),mdvMatM(x,yT+.42,z,0,.46,.84,.46,m4),mdvC(MDV_TERRE));else I.poser(gq,mdvT(I,'boite','bois'),mdvMatM(x,yT+.3,z,rnd()*3,.9,.6,.7,m4),mdvC(0x9A7A58));
+      S.cols.push({x:x,z:z,r:.4,h:.9})}});
 }
 /* ── Tout bâtir : les maillages de la voirie (trois appels de dessin pour tout le monde), les ponts, le mobilier. ── */
 function mdRueBatir(S){

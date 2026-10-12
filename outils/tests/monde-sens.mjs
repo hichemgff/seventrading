@@ -5,7 +5,8 @@
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8671+W%17,W,H,false);
-p.setDefaultTimeout(240000);
+// (le rendu logiciel des tests — SwiftShader — met parfois plusieurs minutes à dessiner une image de tout l'archipel)
+p.setDefaultTimeout(600000);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 await empireGros(p);
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};const d=getUserData();d.monde={};

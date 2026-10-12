@@ -12,6 +12,11 @@ Modèles 3D — Quaternius (https://quaternius.com)
 Textures du sol — Poly Haven (https://polyhaven.com, CC0)
   leafy_grass, rocky_terrain_02, sand_01, rock_05, clean_asphalt, concrete_pavement, marble_01
 
+Textures de la cité antique — Poly Haven (https://polyhaven.com, CC0), fabriquées par outils/monde/antique/textures.py :
+  white_stucco_02 (enduit), clay_roof_tiles_03 (tuiles), sandstone_blocks_08 (pierre_taille),
+  white_sandstone_blocks_02 (pierre_blanche), seaworn_stone_tiles (maconnerie), volcanic_rock_tiles (voie),
+  rock_tile_floor (sol_dalle), weathered_planks (bois)
+
 Les textures des immeubles et de la végétation viennent des kits Quaternius ci-dessus (réduites et recompressées).
 
 Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
