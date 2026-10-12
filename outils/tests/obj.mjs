@@ -154,8 +154,8 @@ ok(await p.evaluate(()=>OBJ.cfg&&OBJ.cfg.per==='month'&&OBJ.cfg.ong==='biblio'),
 await p.evaluate(()=>objCfgFermer(true));
 // 11. L'accueil : « Tes objectifs » toujours là
 await p.evaluate(()=>switchView('home'));await p.waitForTimeout(1200);
-const a1=await p.evaluate(F=>({w:document.querySelectorAll('#h-objw .hobj-c').length,m:document.querySelectorAll('#h-obj .hobj-c').length,
-  n:getUserData().goals.filter(g=>g.period==='week'&&g.periodKey===F.lun).length,t:[...document.querySelectorAll('#h-objw .hobj-t')].map(e=>e.innerText).join(', ')}),F);
+const a1=await p.evaluate(F=>({w:document.querySelectorAll('#acc2 .a2o-g[data-per="week"] .a2o-c[data-goal]').length,m:document.querySelectorAll('#acc2 .a2o-g[data-per="month"] .a2o-c[data-goal]').length,
+  n:getUserData().goals.filter(g=>g.period==='week'&&g.periodKey===F.lun).length,t:[...document.querySelectorAll('#acc2 .a2o-g[data-per="week"] .a2o-c-n b')].map(e=>e.textContent).join(', ')}),F);
 ok(a1.w===a1.n&&a1.m===2,'accueil : '+a1.w+' objectifs de la semaine ('+a1.t+'), '+a1.m+' du mois');
 await p.evaluate(()=>switchView('goals'));await p.waitForTimeout(300);
 const nav=await p.evaluate(()=>document.getElementById('nav-goals').innerText);

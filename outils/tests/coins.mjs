@@ -2,7 +2,7 @@
 // à fond ou cadre aux coins < 6 px (hors titres en dégradé de texte).
 //   node coins.mjs [largeur hauteur]   (captures dans shots/coins/)
 import fs from 'fs';
-import {ouvrir,empireGros,S} from './base.mjs';
+import {ouvrir,empireGros,OBJECTIFS_JS,OBJECTIFS_VOIR_JS,S} from './base.mjs';
 const D=S+'shots/coins/'; fs.mkdirSync(D,{recursive:true});
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,fin}=await ouvrir(8386+(W<700?1:0),W,H,false);
@@ -22,6 +22,8 @@ etats.push(['mon profil',"openSettings()"]);
 etats.push(['profil commu',"switchView('commu');sfProfil(sfMoi())"]);
 etats.push(['guides',"switchView('comparateur');cpfAller('guides')"],['guide apex',"switchView('comparateur');cpfAller('guide','apex')"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
+// L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";document.querySelector('#acc2 .a2o').scrollIntoView()"]);
 const total={};
 for(const [nom,js] of etats){
   await ferme();

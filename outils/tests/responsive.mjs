@@ -3,7 +3,7 @@
 // gauche sans conteneur qui défile). Captures dans shots/resp/<largeur>/.
 //   node responsive.mjs [largeur hauteur]   (390 844 par défaut ; essayer 360 740, 768 1024, 1024 768, 1280 800)
 import fs from 'fs';
-import {ouvrir,empireGros,S} from './base.mjs';
+import {ouvrir,empireGros,OBJECTIFS_JS,OBJECTIFS_VOIR_JS,S} from './base.mjs';
 const W=+(process.argv[2]||390),H=+(process.argv[3]||844);
 const D=S+'shots/resp/'+W+'/'; fs.mkdirSync(D,{recursive:true});
 const {p,errs,fin}=await ouvrir(8400+Math.round(W/10)%90,W,H,false);
@@ -45,6 +45,8 @@ etats.push(['discipline config',"switchView('risk');dscCfgOuvrir()"]);
 etats.push(['objectifs config',"switchView('goals');objCfgOuvrir({})"]);
 etats.push(['mode trading',"mtOuvrir()"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
+// L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";document.querySelector('#acc2 .a2o').scrollIntoView()"]);
 const bilan=[];
 let n=0;
 for(const [nom,js] of etats){
