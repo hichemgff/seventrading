@@ -158,8 +158,8 @@ html.v2 .cpt-sec-an{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto
 html.v2 .cpt-sec-an svg{width:34px;height:34px;flex:0 0 34px;overflow:visible}
 html.v2 .cpt-sec-an circle{fill:none;stroke-width:3.5}
 html.v2 .cpt-sec-an .f{stroke:rgba(255,255,255,.08)}
-html.v2 .cpt-sec-an .b{stroke:rgba(47,203,110,.45);stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(47,203,110,.3))}
-html.v2 .cpt-sec-an .m{stroke:rgba(242,85,90,.72);stroke-linecap:round}
+html.v2 .cpt-sec-an .b{stroke:var(--ve-an,#1A7842);stroke-linecap:round}
+html.v2 .cpt-sec-an .m{stroke:var(--re-an,#A3343A);stroke-linecap:round}
 html.v2 .cpt-sec-an>span{display:flex;flex-direction:column;gap:1px;line-height:1.1}
 html.v2 .cpt-sec-an b{font-size:14.5px;font-weight:700;color:#F2F2F4;font-variant-numeric:tabular-nums;font-family:Geist,Inter,system-ui,sans-serif}
 html.v2 .cpt-sec-an small{font-size:11px;color:rgba(237,237,240,.5)}

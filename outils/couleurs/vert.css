@@ -14,7 +14,7 @@
    rien) l'emporte sur celles des modules, même en !important. Test : outils/tests/vert.mjs (et « rouge »). */
 html.v2{
   --vc-f:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
-  --ve:rgba(47,203,110,.45);--ve-t:rgba(47,203,110,.45);--ve-p:rgba(47,203,110,.55);--ve-l:drop-shadow(0 0 5px rgba(47,203,110,.22));
+  --ve:rgba(47,203,110,.45);--ve-t:rgba(47,203,110,.45);--ve-an:url(#jd-an-v) #1A7842;--re-an:url(#jd-an-r) #A3343A;--ve-p:rgba(47,203,110,.55);--ve-l:drop-shadow(0 0 5px rgba(47,203,110,.22));
   --vc-b:var(--ve);
   --rc-f:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
   --rc-b:rgba(255,138,142,.5);
@@ -302,15 +302,15 @@ html.v2 :is(.pf2-step button:last-child:hover:not(:disabled)
 /* les cadrans des comptes : cartes, fiche, accueil (crans allumés, anneau, point de tête) */
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on,
   #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .cr line.on
-,#vc#vc#vc#vc){stroke:var(--ve-t)!important}
+,#vc#vc#vc#vc){stroke:var(--ve-an)!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on.maj,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .cr line.on.maj,
   #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .cr line.on.maj
-,#vc#vc#vc#vc){stroke:var(--ve-p)!important}
+,#vc#vc#vc#vc){stroke:var(--ve-an)!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .v,
   #acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .v,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-ja .v
-,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:none!important}
+,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 html.v2 :is(.account-card.cpt-c:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .cpt-an .pt,#acc2 .a2-ca:not(.li):not(.neg):not(.nul) .a2-an .pt
-,#vc#vc#vc#vc){fill:#0E0E10!important;stroke:var(--ve-p)!important;filter:none!important}
+,#vc#vc#vc#vc){fill:#0E0E10!important;stroke:var(--ve-an)!important;filter:none!important}
 /* les autres anneaux, arcs et crans verts : réussite, jours gagnants, prochain payout, carnet, statistiques, Discipline,
    Objectifs, quiz, Empire, notes du comparateur et des guides, repères de l'accueil */
 html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.kal-j-r circle.v,
@@ -318,7 +318,7 @@ html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.
   .dsc-anneau .arc,.dsc-mi .arc,.obj-anneau:not(.rate) .obj-an .arc,.obj-carte:not(.retard):not(.mal) .obj-ca .arc,.obj-ap-i:not(.mal) .obj-ap-an .arc,
   .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
   .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
-,#vc#vc#vc#vc){stroke:var(--ve-t)!important;filter:var(--ve-l)!important}
+,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 /* les médaillons des repères (accueil) : la bague de crans */
 html.v2 :is(.ech3.plein .ech3-r .k
 ,#vc#vc#vc#vc){stroke:var(--ve)!important}

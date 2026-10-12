@@ -1517,7 +1517,10 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
   texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
   pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
-- **Les anneaux : un seul trait net** au vert du certificat (.45), **sans lueur ni double cercle** — l'effet « tube » (liseré +
+- **Les anneaux : le dégradé vert → noir, en plein, de la carte « Challenge validé »** (choix de l'utilisateur : « je veux pas voir
+  ce vert [translucide] dans les anneaux nulle part ») : dégradés SVG communs `#jd-an-v` / `#jd-an-r` (posés par `v12.js`),
+  `--ve-an` / `--re-an` dans `vert.css` (`url(#jd-an-v) #1A7842` : une couleur pleine de secours) — cadrans des comptes, de
+  l'accueil, de la fiche, anneaux des pages ; un seul trait, **sans lueur ni double cercle** — l'effet « tube » (liseré +
   cœur sombre) a été essayé puis refusé (« flou », « horrible ») : ne pas y revenir. Les pastilles d'état (« Financé », « Au-dessus
   de la base ») et le montant d'une séance validée : texte blanc.
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
@@ -1600,7 +1603,7 @@ Les dix plaques, après la barre collante (titre, période, sommaire `.st2-nav` 
 delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
 d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
 **la courbe** (cumul, période d'avant en fantôme, creux, jalons, viseur ; barres journées / semaines /
-mois), **ton edge** (six jauges, par trade ou par journée, seuil d'équilibre), **le rapport de la semaine**
+mois), **ton edge** (six jauges **droites à crans** — plus de demi-cercles, choix de l'utilisateur : `st2JaugeHTML`, 40 crans qui s'allument du noir au vert plein ou au rouge, zones en filet, repère d'équilibre orange, une valeur autour de zéro part du milieu — par trade ou par journée), **le rapport de la semaine**
 (indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
 gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
 **ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en

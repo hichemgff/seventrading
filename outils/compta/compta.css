@@ -459,3 +459,16 @@ html.v2 .cp .cp-journal{background-color:var(--lg-teinte,rgba(15,15,17,.66))!imp
 }
 @media (prefers-reduced-motion:reduce){.cp *,.cp *::before,.cp *::after{animation:none!important}}
 html.v2-calme .cp *::after{animation:none!important}
+
+/* La bulle du graphique « Mois par mois » (renderMoneyChart, .ch-tip) au dessin des autres bulles du site (choix de
+   l'utilisateur : « le remettre à jour du design ») : verre sombre, titre en blanc, montants vert / rouge / orange. */
+html.v2 .ch-tip{min-width:190px;padding:11px 13px!important;border-radius:14px!important;background:rgba(14,15,18,.94)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 14px 30px -12px rgba(0,0,0,.9)!important}
+html.v2 .ch-tip b{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important;
+  color:#F2F2F4!important;margin-bottom:6px!important;padding-bottom:7px!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+html.v2 .ch-tip span{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:12.5px!important;color:rgba(237,237,240,.62)!important;margin-top:5px!important;gap:8px!important}
+html.v2 .ch-tip em{font-weight:650;font-size:13px;color:#F2F2F4}
+html.v2 .ch-tip em.v{color:#4BE08A}html.v2 .ch-tip em.r{color:#FF8A8E}html.v2 .ch-tip em.n{color:#FFB66B}
+html.v2 .ch-tip i{width:8px!important;height:8px!important;border-radius:50%!important}
+html.v2 .ch-tip i.ln{height:2px!important;width:10px!important;border-radius:2px!important}
+html.v2 .ch-tip u{font-family:Geist,Inter,system-ui,sans-serif!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important;color:rgba(237,237,240,.45)!important;border-top-color:rgba(255,255,255,.08)!important}

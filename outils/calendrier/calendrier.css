@@ -97,7 +97,7 @@
 .kal-k-a b{font-size:22px;font-weight:600;color:#fff}
 .kal-anneau{width:40px;height:40px}
 .kal-anneau circle{fill:none;stroke-width:4}
-.kal-anneau .f{stroke:rgba(var(--k-out),.35)}
+.kal-anneau .f{stroke:var(--re-an,#A3343A)}   /* anneaux : couleurs pleines et sombres (choix de l'utilisateur) */
 .kal-anneau .v{stroke:rgb(var(--k-in));stroke-linecap:round}
 
 /* La grille du mois */
@@ -378,7 +378,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-i-an .kal-k-a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
 .kal-i-an .kal-anneau{width:58px;height:58px;transform:rotate(-90deg)}
 .kal-i-an .kal-anneau circle{stroke-width:3.4}
-.kal-i-an .kal-anneau .v{filter:drop-shadow(0 0 4px rgba(47,203,110,.22))}
+.kal-i-an .kal-anneau .v{filter:none}
 .kal-i-an .kal-k-a b{font-size:28px;font-weight:650;letter-spacing:-.03em}
 .kal-k-a b small,.kal-salle .kal-k>b small{font-size:.55em;font-weight:500;color:rgba(237,237,237,.55);margin-left:3px}
 .kal-bp{display:grid;gap:9px;margin-top:2px}

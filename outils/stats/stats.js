@@ -526,10 +526,10 @@ function st2Coach(D){
         if(l3.length>=4&&s<0&&m<moyG&&(!pireJ||s<pireJ.s))pireJ={w:+w,s:s,n:l3.length,t:E3.taux};
         if(l3.length>=4&&s>0&&E3.pf>=1.5&&(!mieuxJ||s>mieuxJ.s))mieuxJ={w:+w,s:s,n:l3.length,t:E3.taux};
       });
-      if(pireJ)mk({id:'jour',type:'fuite',titre:'Le '+ST2_JOURS[pireJ.w]+' te coûte '+st2M(-pireJ.s),impact:-pireJ.s,
+      if(pireJ)mk({id:'jour',type:'fuite',titre:'Le '+ST2_JOURS[pireJ.w]+' te coûte '+st2M(Math.round(-pireJ.s)),impact:-pireJ.s,
         preuve:a2Plur(pireJ.n,'journée')+' · '+Math.round(pireJ.t)+' % vertes · '+lib,
         action:'Le '+ST2_JOURS[pireJ.w]+', trade en demi-taille.',regle:'Le '+ST2_JOURS[pireJ.w]+' : demi-taille',sec:'st2-horaires',n:pireJ.n,seuil:4,
-        fig:{v:st2M(pireJ.s),u:'sur '+a2Plur(pireJ.n,ST2_JOURS[pireJ.w])},sous:st2M(pireJ.s/pireJ.n,true)+' par '+ST2_JOURS[pireJ.w]+' en moyenne',ech:a2Plur(pireJ.n,'journée')});
+        fig:{v:st2M(-Math.round(-pireJ.s)),u:'sur '+a2Plur(pireJ.n,ST2_JOURS[pireJ.w])},sous:st2M(pireJ.s/pireJ.n,true)+' par '+ST2_JOURS[pireJ.w]+' en moyenne',ech:a2Plur(pireJ.n,'journée')});
       if(mieuxJ)C.push({id:'jour+',type:'force',titre:'Le '+ST2_JOURS[mieuxJ.w]+' te rapporte '+st2M(mieuxJ.s),impact:mieuxJ.s,
         preuve:a2Plur(mieuxJ.n,'journée')+' · '+Math.round(mieuxJ.t)+' % vertes · '+lib,action:'',regle:null,sec:'st2-horaires',n:mieuxJ.n,seuil:4,fiable:mieuxJ.n>=30,
         fig:{v:st2M(mieuxJ.s,true),u:'sur '+a2Plur(mieuxJ.n,ST2_JOURS[mieuxJ.w])},sous:st2M(mieuxJ.s/mieuxJ.n,true)+' par '+ST2_JOURS[mieuxJ.w]+' en moyenne',ech:a2Plur(mieuxJ.n,'journée')});
@@ -1657,24 +1657,32 @@ function st2Viseurs(h){
   g.addEventListener('focus',function(){montre(cur<0?P.length-1:cur)});
 }
 
-/* ─── 8. Ton edge : six jauges ─── */
+/* ─── 8. Ton edge : six jauges ───
+   Plus de demi-cercles (choix de l'utilisateur) : une jauge droite à crans — le chiffre en grand, une rangée de
+   40 crans qui s'allument jusqu'à la valeur, du noir au vert plein (ou au rouge), comme la carte certificat ; les
+   zones en filet dessous, le repère d'équilibre en orange ; une valeur autour de zéro part du milieu. */
+var ST2_JA_N=40;
+function st2JaMix(a,b,t){return 'rgb('+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*t)}).join(',')+')'}
 function st2JaugeHTML(o){
   // o : {lib, f (0..1), zones:[[a,b,coul]], cran, coul, val, sub, dl, tip, centre (−1..1)}
-  var arc='M12 70 A58 58 0 0 1 128 70', zarc='M20 70 A50 50 0 0 1 120 70';
-  var zones=(o.zones||[]).map(function(z){var a=z[0]*100,b=z[1]*100;return '<path d="'+zarc+'" pathLength="100" class="z" stroke="'+z[2]+'" stroke-dasharray="0 '+a.toFixed(2)+' '+(b-a).toFixed(2)+' 100"/>'}).join('');
-  var v;
-  if(o.centre!=null){var q=Math.min(1,Math.abs(o.centre))*100;
-    // Du sommet (zéro) vers la droite pour un gain, vers la gauche pour une perte.
-    v=q>0.4?'<path d="'+(o.centre>=0?'M70 12 A58 58 0 0 1 128 70':'M70 12 A58 58 0 0 0 12 70')+'" pathLength="100" class="v c" stroke="'+o.coul+'" stroke-dasharray="'+q.toFixed(2)+' 100" style="color:'+o.coul+'"/>':'';
-  }else{var p=Math.max(0,Math.min(1,o.f||0))*100;v=p>0.2?'<path d="'+arc+'" pathLength="100" class="v" stroke="'+o.coul+'" stroke-dasharray="'+p.toFixed(2)+' 100" style="color:'+o.coul+'"/>':''}
-  var cran='';
-  if(o.cran!=null&&isFinite(o.cran)){var th=Math.PI*(1-Math.max(0,Math.min(1,o.cran))), c=function(r){return (70+r*Math.cos(th)).toFixed(2)+' '+(70-r*Math.sin(th)).toFixed(2)};
-    cran='<path d="M'+c(51)+' L'+c(65)+'" class="cr"/>'}
-  if(o.centre!=null)cran+='<path d="M70 9 L70 18" class="mi"/>';
   var ton=o.coul==='#F2555A'?'dn':o.coul==='#FF9F43'?'eq':'up';
+  var C={up:[[11,36,22],[30,142,80]],dn:[[46,16,18],[194,62,69]],eq:[[48,30,12],[255,159,67]]}[ton], N=ST2_JA_N;
+  var lo=0,hi=-1;
+  if(o.centre!=null){var q=Math.round(Math.min(1,Math.abs(o.centre))*N/2);if(q>0){if(o.centre>=0){lo=N/2;hi=N/2+q-1}else{lo=N/2-q;hi=N/2-1}}}
+  else{var p=Math.round(Math.max(0,Math.min(1,o.f||0))*N);if(o.f>0&&p<1)p=1;lo=0;hi=p-1}
+  var span=Math.max(1,hi-lo);
+  var crans='';
+  for(var k=0;k<N;k++){
+    var on=k>=lo&&k<=hi, t=o.centre!=null&&o.centre<0?(hi-k)/span:(k-lo)/span;
+    crans+='<i'+(on?' class="on" style="--k:'+(k-lo)+';background:'+st2JaMix(C[0],C[1],.25+.75*Math.max(0,Math.min(1,t)))+'"':'')+'></i>';
+  }
+  var zones=(o.zones||[]).map(function(z){return '<i style="left:'+(z[0]*100).toFixed(2)+'%;width:'+((z[1]-z[0])*100).toFixed(2)+'%;background:'+z[2]+'"></i>'}).join('');
+  var cran=o.cran!=null&&isFinite(o.cran)?'<i class="st2-ja-cr" style="left:'+(Math.max(0,Math.min(1,o.cran))*100).toFixed(2)+'%"></i>':'';
+  var mi=o.centre!=null?'<i class="st2-ja-mi"></i>':'';
   return '<div class="st2-ja t-'+ton+'"'+st2Tip(o.tip)+' tabindex="0"><span class="st2-ja-l">'+o.lib+'</span>'
-    +'<div class="st2-ja-g"><svg viewBox="0 0 140 80" aria-hidden="true" data-carre><path d="'+arc+'" class="f"/>'+zones+v+cran+'</svg>'
-    +'<b class="st2-ja-v">'+o.val+'</b></div><span class="st2-ja-s">'+o.sub+'</span>'+(o.dl?'<div class="st2-dl">'+o.dl+'</div>':'')+'</div>';
+    +'<b class="st2-ja-v">'+o.val+'</b><span class="st2-ja-s">'+o.sub+'</span>'
+    +'<div class="st2-ja-g" data-carre aria-hidden="true"><div class="st2-ja-c">'+crans+'</div>'+cran+mi+(zones?'<div class="st2-ja-z">'+zones+'</div>':'')+'</div>'
+    +(o.dl?'<div class="st2-dl">'+o.dl+'</div>':'')+'</div>';
 }
 function st2EdgeHTML(D){
   if(D.periodeVide)return '';

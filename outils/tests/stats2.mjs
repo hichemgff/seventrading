@@ -483,7 +483,7 @@ const pal=await p.evaluate(()=>{
       if(k.startsWith('border')&&parseFloat(c[k.replace('Color','Width')])<0.5)return;
       if(k==='outlineColor'&&(c.outlineStyle==='none'||parseFloat(c.outlineWidth)<0.5))return;
       if(k==='stroke'&&parseFloat(c.strokeWidth)<0.5)return;
-      rgba(v).forEach(x=>{if(vert(x)&&(pale(x)||x.a>maxA))bad.push(nom(e)+(pseudo||'')+' '+k+' '+v);
+      rgba(v).forEach(x=>{if(vert(x)&&(pale(x)||(x.a>maxA&&x.g>150)))bad.push(nom(e)+(pseudo||'')+' '+k+' '+v);
         if(blanc(x)&&x.a>=.5&&(k==='stroke'||k==='fill'||k==='outlineColor'||(k==='backgroundColor'&&e.getBoundingClientRect().height<=14)))bad.push(nom(e)+(pseudo||'')+' blanc '+k+' '+v);
         const hh=hsl(x);if(hh.h>=38&&hh.h<=52&&hh.s>.5&&x.a>.85&&k==='backgroundColor'&&!e.closest('.st2-or'))bad.push(nom(e)+(pseudo||'')+' or plein '+v)})});
     // Un dégradé vert : une lueur (au plus .2), ou le cœur d'un petit point d'état (au plus le vert de la maison).
