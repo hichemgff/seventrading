@@ -1859,12 +1859,15 @@ function eqEcrire(){
   Object.keys(d.rituals).forEach(function(x){var r=d.rituals[x];if(r&&r!==f&&!Object.keys(r.eq||{}).length&&!(r.accs||[]).length)delete d.rituals[x]});
   saveUserData(d);
 }
-/* La séance d'un compte qui porte cette date : celle qui l'a déjà, sinon une nouvelle (comme autrefois). */
+/* La séance d'un compte qui porte cette date : celle qui l'a déjà, sinon une nouvelle (comme autrefois).
+   Jamais le samedi ni le dimanche : il n'y a pas de séance le week-end, le report n'y va que dans
+   une séance déjà là (jourWeekend). */
 function eqJourDuCompte(acc,k){
   var ph=acc.phase||'challenge',pd=acc[ph]; if(!pd)return null;
   if(!Array.isArray(pd.days))pd.days=[];
-  var i=pd.days.findIndex(function(x){return (x.date||'')===k});
+  var i=pd.days.findIndex(function(x){return String(x.date||'').slice(0,10)===k});
   if(i>=0)return pd.days[i];
+  if(typeof jourWeekend==='function'&&jourWeekend(k))return null;
   i=pd.days.findIndex(function(x){return !String(x.date||'').trim()});
   if(i>=0){pd.days[i].date=k;return pd.days[i]}
   pd.days.push(Object.assign(typeof emptyDay==='function'?emptyDay():{pl:0,notes:'',date:''},{date:k}));
