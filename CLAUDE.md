@@ -834,6 +834,33 @@ officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur w
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
 (lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
 
+### La page de l'Empire (`outils/empire/empire.js` et `empire.css`)
+
+Refaite à la demande de l'utilisateur (« dans le style des autres sections, elle n'est pas du tout bonne ») : avec le
+nouveau design, `renderEmpire` dessine l'hôte `#emp` (`data-casse="non"`, `empRendre`) ; l'ancien thème garde la carte
+d'autrefois (`mapx*`, `#emp-host`, arrêtée et vidée en v2). Préfixe `emp-`, état `EMP`. **Le pupitre** `.emp-salle` (verre
+gris, mot « Empire » géant en contour, sol qui défile, halo qui suit la souris, point « en direct ») : le **niveau** et le
+**titre** (le plus haut personnage débloqué de `MD_SKINS`), la **barre d'XP** vers le niveau suivant (`mdNiveau` — le seul
+repère d'or, en verre doré), l'âge de l'empire (`empAge`, la règle de `mapxAge`), l'action principale **« Entrer dans
+l'empire en 3D »** (`m3Ouvrir` → `mdOuvrir`, verre doré) et « Mes comptes » ; à droite **la ligne d'horizon** (un édifice
+par compte, du premier au dernier, 140 au plus : hauteur selon la taille, étages et fenêtres ; chantier en pointillé qui
+se remplit jusqu'à l'avancement, validé / financé à la matière certificat, payé au toit vert, live violet, ruine rouge
+déchiquetée ; au-delà de 48 comptes, deux rangées qui se chevauchent `.dense` / `.arr` ; un clic = la fiche) ; cinq
+instruments à filets : édifices, payouts (le reçu du registre, vert), séances (`statsCalc()` **sans argument**), conquête
+(validés / challenges terminés), or (`mdOr`, sinon le net réel). **Les plaques** `.emp-pl` : **Ce qui se construit**
+(chantiers du plus avancé, validés, financés — payouts du registre rattachés par `mapxDonnees` —, ruines et leur raison ;
+une ligne = la fiche), **Les missions du jour** (`mdmListe`, habitudes du jour et de la semaine seulement, « Y aller » →
+`empAller` ; une mission remplie hors du monde est « Remplie », son XP se reçoit dans l'empire), **Tes terres** (une carte
+par prop firm de `mapxDonnees().terrs` : net, balance dépensé / reçu, % validés, ×ROI ; 6 puis « Voir les N terres »),
+**À débloquer** (personnages débloqués, les trois plus proches avec leur progression, **d'où vient ton XP** — la part de
+chaque fait lue sur `mdNiveau` lui-même), **La chronique** (`mapxDonnees().evts`, 8 puis 60 ; frise des 12 derniers mois :
+victoires / chutes). Sans le monde chargé, le niveau, l'or, les personnages et les missions s'effacent sans rien casser.
+Compte neuf : pupitre vide (« Ajouter un compte » en action principale, le 3D à côté), « Comment l'empire grandit » en
+quatre gestes, les personnages à débloquer. Arrivée (`window.empEntree` posé par `switchView`) : mot qui se resserre, sol,
+édifices qui montent, barres qui poussent, chiffres qui comptent, plaques en cascade ; rien en mouvement réduit. En
+sortant du monde, la page se redessine (crochet `MD_CROCHETS.fermer`). Injecté par `python3 outils/comparateur/injecte.py`
+(styles avant `responsive.css`, code après les comptes). Test : `empire.mjs` (1440 900, 1280 800, 390 844, 360 740).
+
 ### Le monde Minotor, le jeu de l'Empire (`outils/monde/`)
 
 Avec le nouveau design, « Entrer dans l'empire en 3D » (`m3Ouvrir`) ouvre **un nouveau monde** (`mdOuvrir`, `#md`, z-index 2150) ;
@@ -1716,6 +1743,7 @@ node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes disti
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (données synthétiques et relevé réel eqmarche.json), 10 tuiles notées sur 20 + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, Ta stratégie, feu, avis, report, Discipline, historique, pas à pas, sans API, 36 comptes regroupés, cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
+node empire.mjs 1440 900  # la page de l'Empire : menu, un seul hôte, niveau / titre / XP du monde, instruments justes, ligne d'horizon, ce qui se construit, missions, terres (nets = payouts − dépenses), chronique, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications (et 390 844)
