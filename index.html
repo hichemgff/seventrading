@@ -24940,13 +24940,24 @@ function validerChallenge(o){
   }
   // Build the new funded account — daily target auto by size
   const fundedTarget=getFundedDailyTarget(challengeAcc.size||TAILLE_DEFAUT);
+  // Le financé reprend le nom du challenge ; un autre financé le porte déjà (un « Apex 50K »
+  // ouvert en direct) : il est numéroté, comme le fait assurerNoms. Deux financés du même nom
+  // se confondaient dans le registre des payouts, la Discipline et le Mode Trading.
+  const nomFinance=(function(){
+    const base=nomCompte(challengeAcc), pris={};
+    Object.keys(data.accounts).forEach(function(n){const b=data.accounts[n];if(b&&(b.phase||'challenge')==='funded')pris[nomCompte(b)]=1});
+    if(!pris[base])return base;
+    const racine=base.replace(/\s#\d+$/,'');var k=2,nom;
+    do{nom=racine+' #'+(k++)}while(pris[nom]);
+    return nom;
+  })();
   data.accounts[fundedName]={
     phase:'funded',
     state:'active',
     createdAt:todayISO(),
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||'—',
-    displayName:nomCompte(challengeAcc),
+    displayName:nomFinance,
     sourceChallengeName:challengeName,
     live:!!o.live,
     drawdown:Number(challengeAcc.drawdown)||0,
@@ -24996,7 +25007,6 @@ async function undoChallengePassed(challengeName){
   const data=getUserData();
   const acc=data.accounts[challengeName];
   if(!acc||acc.state!=='passed')return;
-  delete acc.passedAt;
   // Find the linked funded account (if any)
   const linkedFundedName=Object.keys(data.accounts).find(n=>{
     const f=data.accounts[n];
@@ -25004,6 +25014,9 @@ async function undoChallengePassed(challengeName){
   });
   if(!await jdConfirmer({titre:'Annuler la validation de '+nomDe(challengeName)+' ?',
     texte:'Le compte redeviendra actif et tu pourras continuer à le trader.',ok:'Annuler la validation',annuler:'Garder'}))return;
+  // La date de validation ne part qu'une fois l'annulation confirmée : « Garder »
+  // laisse le challenge validé avec sa date.
+  delete acc.passedAt;
   // If a linked funded account exists, ask what to do with it
   if(linkedFundedName){
     const f=data.accounts[linkedFundedName];
@@ -25070,6 +25083,9 @@ async function restoreAccount(name){
   if(!data.accounts[name])return;
   data.accounts[name].state='active';
   delete data.accounts[name].blownAt;
+  // La raison du cramage part avec lui : sinon un prochain cramage sans raison
+  // reprendrait celle-ci.
+  delete data.accounts[name].blownReason;
   saveUserData(data);
   applyPhase(currentPhase);
 }
@@ -25594,6 +25610,8 @@ function updateDay(idx,field,val,el){
       }
       if(!(day.payout>0))delete day.payoutSplit;
       cptaPayoutSync(data,currentAccount,day,'payoutCpta',day.payout||0,String(day.date||'').slice(0,10),day.payoutSplit,'Payout de la séance');
+      // Le dernier payout effacé : la carte ne dit plus « Payout sorti » (comme retirerPayout).
+      if(!(day.payout>0)&&!payoutsListe(acc[currentPhase]).length){delete acc.payoutSorti;delete acc.payoutAt}
     }
     saveUserData(data);
     updateModalSummary();

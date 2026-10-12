@@ -35,6 +35,15 @@ o=await ouverte();
 ok(o&&/\bq\b/.test(o.cls)&&o.ok==='Restaurer'&&o.focus==='jda-ok','restaurer : question dorée, le bouton d’action a le focus');
 await p.keyboard.press('Enter');await ferme();await p.waitForTimeout(150);
 ok(await p.evaluate(n=>getUserData().accounts[n].state==='active',nom),'Entrée : le compte est restauré');
+ok(await p.evaluate(n=>!getUserData().accounts[n].blownReason,nom),'restauré : la raison du cramage part avec lui');
+// Annuler la validation d'un challenge, puis « Garder » : rien ne bouge, sa date de validation comprise
+const pa=await p.evaluate(()=>{const A=getUserData().accounts;const k=Object.keys(A).find(k=>A[k].phase==='challenge'&&A[k].state==='passed');return {k,d:A[k].passedAt}});
+await p.evaluate(k=>{undoChallengePassed(k)},pa.k);await attendre();
+o=await ouverte();
+ok(o&&o.non&&/Annuler la validation/.test(o.ok),'annuler la validation : une question maison');
+await p.click('.jda-non');await ferme();await p.waitForTimeout(150);
+const pa2=await p.evaluate(k=>{const a=getUserData().accounts[k];return {s:a.state,d:a.passedAt}},pa.k);
+ok(pa2.s==='passed'&&pa2.d===pa.d,'« Garder » : le challenge reste validé, daté du '+pa2.d+' (avant : '+pa.d+')');
 // Suppression définitive : le focus est sur Annuler (Entrée n'efface rien par mégarde)
 await p.evaluate(n=>{deleteAccountPermanently(n)},nom);await attendre();
 o=await ouverte();

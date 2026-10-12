@@ -77,6 +77,13 @@ await p.evaluate(()=>{closeAccountPage();openPhase('live')});await p.waitForTime
 const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.acc-balance').textContent,apex:/Buffer[\s\S]*\$51,600/.test(c.innerText),h:c.offsetHeight}});
 ok(cl.bal==='$52,000'&&cl.apex,'carte live : solde net du payout, buffer dans le bloc Apex : '+JSON.stringify(cl));
 await p.screenshot({path:S+'shots/dd_live_'+W+'.png'});
+// Le payout de la séance effacé (le seul du compte) : la carte ne dit plus « Payout sorti »
+await p.evaluate(n=>{openAccountPage(n)},f.n);await p.waitForTimeout(500);
+await p.evaluate(()=>{const c=document.querySelector('#dc-0');if(c)c.classList.add('open')});
+await p.fill('#modal-days input[onchange*="payout"]','');await p.locator('#modal-days input[onchange*="payout"]').dispatchEvent('change');await p.waitForTimeout(400);
+const po0=await p.evaluate(n=>{const a=getUserData().accounts[n];return {sortis:payoutsTotal(a.funded),flag:!!a.payoutSorti,at:a.payoutAt||''}},f.n);
+ok(po0.sortis===0&&!po0.flag&&!po0.at,'payout de la séance effacé : plus de « Payout sorti » '+JSON.stringify(po0));
+await p.evaluate(()=>{closeAccountPage()});await p.waitForTimeout(300);
 await p.evaluate(()=>{const d=getUserData();d.accounts['ACC-09-F']={propFirm:'Tradeify',size:50000,phase:'funded',state:'active',displayName:'Tradeify financé',buffer:1000,
   challenge:{target:3000,days:[]},funded:{target:250,phaseTotal:2600,days:[Object.assign(emptyDay(),{date:todayISO(),pl:1800,status:'validated',validated:true,payout:300})]}};openPhase('funded')});
 await p.waitForTimeout(1800);
