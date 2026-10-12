@@ -659,7 +659,7 @@ function mtPauseFermer(force){
 
 /* ══════════ Le plan du jour, tiré de l'équation du risque ══════════
    data.rituals[aujourd'hui] : posée (posee), sinon un brouillon. Le feu, le score, la taille ; compte par
-   compte, le clip, la branche, l'amplitude minimale et l'heure reportés par l'équation. */
+   compte, le clip, la branche à attendre, l'amplitude minimale et l'heure reportés par l'équation. */
 function mtPlan(){
   var d=getUserData()||{},k=typeof todayISO==='function'?todayISO():mtParts(Date.now(),'Europe/Paris').iso,f=d.rituals&&d.rituals[k],o={k:k,etat:'aucune',f:null};
   if(!f||typeof f!=='object')return o;
@@ -668,7 +668,7 @@ function mtPlan(){
   o.f=f;o.etat=f.posee?'posee':'brouillon';
   var sc=null;try{if(typeof eqScoreFiche==='function')sc=eqScoreFiche(f)}catch(_){sc=null}
   o.feu=f.feu||(sc&&sc.feu)||null;
-  o.s=sc&&sc.nb?sc.s:(typeof f.score==='number'?f.score:null);o.max=sc?sc.max:20;o.nb=sc?sc.nb:0;o.n=sc?sc.n:10;
+  o.s=sc&&sc.nb?(sc.aff!=null?sc.aff:sc.s):(typeof f.score==='number'?f.score:null);o.max=sc?(sc.affMax||sc.max):20;o.nb=sc?sc.nb:0;o.n=sc?sc.n:9;
   o.mk=null;try{if(typeof eqMarche==='function')o.mk=eqMarche(f.marche||'NQ')}catch(_){}
   return o;
 }
@@ -684,12 +684,21 @@ function mtPlanCompte(P,n){
   return r;
 }
 function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.mk)}catch(_){}return mtPx(v,v%1?2:0)+' pts'}
-// « 2 contrats max · branche T2 au plus tôt · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
+/* La branche d'un compte, comme l'équation la dit : un conseil, la branche à attendre (« attends T2 »,
+   « attends T4 ou au-delà ») ; une fiche v2 (branche choisie par le trader) garde son choix, et le
+   conseil s'il était plus tard. En court pour le briefing : 2, 3… (5 = au-delà de T4). */
+function mtPlanBranche(r){
+  if(r.au)return 'attends T4 ou au-delà';
+  if(r.t!=null&&r.c!=null&&r.t!==r.c)return 'branche T'+r.t+(r.t<r.c?' (conseil : attends T'+r.c+')':'');
+  var t=r.c!=null?r.c:r.t;return t?'attends T'+t:'';
+}
+function mtPlanBrN(r){return r.c===0?null:r.au?5:r.c!=null?r.c:r.t}
+// « 2 contrats max · attends T2 · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
 function mtPlanMots(P,r){
   if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];
   var L=[];
   if(r.clip!=null)L.push(r.clip===0?'aucun contrat':r.clip+' contrat'+(r.clip>1?'s':'')+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+r.clipC+')':''));
-  if(r.t!=null||r.c!=null){var t=r.t||r.c;L.push(r.au?'branche T4 et au-delà':'branche T'+t+(r.c&&t<r.c?' (conseil T'+r.c+' au plus tôt)':' au plus tôt'))}
+  var br=mtPlanBranche(r);if(br)L.push(br);
   if(r.amp!=null)L.push('amplitude ≥ '+mtPlanAmp(P,r.amp));
   return L;
 }
@@ -713,10 +722,10 @@ function mtPlanHTML(){
   var F=typeof EQ_FEUX!=='undefined'&&P.feu?EQ_FEUX[P.feu]:null,f=P.f;
   var cles=Object.keys(f.cpt||{}).filter(function(n){return !!mtCompte(n)}),R=cles.map(function(n){return mtPlanCompte(P,n)}).filter(Boolean);
   var ent=function(v){return R.map(function(r){return r[v]}).filter(function(x){return x!=null&&isFinite(x)})};
-  var cl=ent('clip'),ts=ent('t'),am=ent('amp'),L=[];
+  var cl=ent('clip'),am=ent('amp'),L=[],bs=R.map(mtPlanBrN).filter(function(x){return x!=null&&isFinite(x)});
   if(P.feu!=='stop'){
     if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?a:a+' à '+b)+' contrat'+(b>1?'s':'')+'</b>')}
-    if(ts.length){var t1=Math.min.apply(null,ts),t2=Math.max.apply(null,ts);L.push('branche <b>T'+(t1===t2?t1:t1+' à T'+t2)+'</b>')}
+    if(bs.length){var t1=Math.min.apply(null,bs),t2=Math.max.apply(null,bs),tx=function(t){return t>4?'T4+':'T'+t};L.push('attends <b>'+(t1===t2?tx(t1):tx(t1)+' → '+tx(t2))+'</b>')}
     if(am.length)L.push('amplitude <b>≥ '+esc(mtPlanAmp(P,Math.min.apply(null,am)))+'</b>');
     var hs=R.map(function(r){return r.heure}).filter(Boolean);if(!hs.length&&f.eq&&f.eq.heure)hs=[String(f.eq.heure).split(' — ')[0]];
     if(hs.length)L.push(hs.every(function(h){return h===hs[0]})?esc(hs[0]):'heures selon le compte');

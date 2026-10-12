@@ -1008,9 +1008,12 @@ wow, **tout visuel** (ni son ni vibration) :
   `mtMiseEnAvant`), la pastille et la phrase du briefing ; un trait de lumière traverse la salle quand le moment change
   (`mtBalai`).
 - **Le plan du jour** (`mtPlan`, `data.rituals[aujourd'hui]`) : dans le briefing (`mtPlanHTML`) le feu et la taille
-  (`EQ_FEUX`), le score, l'heure où l'équation a été posée, clip, branche, amplitude et heure de tes comptes ; sur chaque
-  compte de « Tes comptes » une ligne « Ton plan » (`mtPlanCompteHTML` : « 2 contrats max · branche T2 au plus tôt ·
-  amplitude ≥ 65 pts · Prime time · 15:30 → 17:30 ») ; sinon « Poser mon équation » (ou « La terminer », verre doré),
+  (`EQ_FEUX`), le score affiché sur 20 (`eqScoreFiche` → `aff`), l'heure où l'équation a été posée, clip, **branche à
+  attendre** (un conseil, comme l'équation v3 : « attends T2 → T3 », `T4+` au-delà ; `mtPlanBranche` / `mtPlanBrN`),
+  amplitude et heure de tes comptes ; sur chaque compte de « Tes comptes » une ligne « Ton plan » (`mtPlanCompteHTML` :
+  « 2 contrats max · attends T2 · amplitude ≥ 65 pts · Prime time · 15:30 → 17:30 » ; une fiche v2 garde la branche
+  choisie, « branche T2 (conseil : attends T3) » ; journée au stop : « aucune entrée aujourd'hui ») ; sinon « Poser mon
+  équation » (ou « La terminer », verre doré),
   qui ouvre l'équation **par-dessus la salle** (`mtEquation`, `html.mt-actif #eq{z-index:2250}`), relue à sa fermeture
   (`mtEqVeille`). Rien le week-end.
 - **Personnaliser → Ton assistant** (`mtAsEditHTML`, `pref.as` = `{cine, delai, flash, duree, flat, jalons, niv, pause}`,

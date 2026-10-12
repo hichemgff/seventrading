@@ -87,7 +87,7 @@ await p.evaluate(()=>{
     {id:'r5',label:'Règle du week-end',desc:'',accounts:[],jours:[6,0]}];
   R.comptes['MT-APEX']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
   // Ta stratégie de l'équation : « je coupe autour » des annonces fortes.
-  d.eqProfil={v:1,marche:'NQ',ampMin:60,heures:{type:'ouverture'},arbre:{challenge:1,funded:2,live:3},annonces:'coupe'};
+  d.eqProfil={v:1,marche:'NQ',ampMin:60,heures:{sessions:['ouverture'],perso:[]},arbre:{challenge:1,funded:2,live:3},annonces:'coupe'};
   localStorage.removeItem('jd-mt');
   localStorage.setItem('jd-mt',JSON.stringify({comptes:['MT-ALPHA','MT-APEX','MT-TPT']}));
 });
@@ -491,19 +491,25 @@ ok(eq1.on&&eq1.z>eq1.zm&&eq1.vue,'« Poser mon équation » ouvre l’équation 
 await p.keyboard.press('Escape');await p.clock.runFor(1300);await p.waitForTimeout(150);
 const eq2=await p.evaluate(()=>({eq:document.getElementById('eq').classList.contains('on'),mt:document.getElementById('mt').classList.contains('on'),vue:MTA.eqVue}));
 ok(!eq2.eq&&eq2.mt&&!eq2.vue,'Échap ferme l’équation : retour dans la salle, qui relit le plan');
-// Une équation posée ce matin : le feu, la taille, et compte par compte le clip, la branche, l'amplitude, l'heure.
+// Une équation posée ce matin (v3) : le feu, la taille, et compte par compte le clip, la branche à attendre (un conseil),
+// l'amplitude, l'heure.
 await p.evaluate(()=>{const d=getUserData(),k=todayISO();d.rituals=d.rituals||{};
-  d.rituals[k]={v:2,posee:Date.parse('2026-10-14T06:12:00Z'),feu:'prudence',score:13,marche:'NQ',accs:['MT-ALPHA','MT-APEX'],eq:{heure:'Prime time · 15:30 → 17:30'},n:{},
-    cpt:{'MT-ALPHA':{clipsize:{val:2,c:2},branche:{t:2,c:2},amplitude:{val:65,c:65}},'MT-APEX':{clipsize:{val:1,c:1},branche:{t:3,c:3},amplitude:{val:60,c:60}}}};
+  d.rituals[k]={v:3,posee:Date.parse('2026-10-14T06:12:00Z'),feu:'prudence',score:13,marche:'NQ',accs:['MT-ALPHA','MT-APEX'],eq:{heure:'Prime time · 15:30 → 17:30',branche:'Attends T2 → T3'},n:{},
+    cpt:{'MT-ALPHA':{clipsize:{val:2,c:2},branche:{c:2},amplitude:{val:65,c:65}},'MT-APEX':{clipsize:{val:1,c:1},branche:{c:3},amplitude:{val:60,c:60}}}};
   ['briefing','comptes'].forEach(mtRendreBloc);document.getElementById('mt').scrollTop=0});
 await p.clock.runFor(500);await p.waitForTimeout(100);
 const pl=await p.evaluate(()=>({pj:document.querySelector('.mt-pj').textContent,cls:document.querySelector('.mt-pj').className,
   cpt:[...document.querySelectorAll('.mt-cpt')].map(a=>({n:a.querySelector('.mt-cpt-n b').textContent,p:(a.querySelector('.mt-cpt-plan')||{}).textContent||''}))}));
-ok(/prudence/.test(pl.cls)&&/Prudence · Demi-taille/.test(pl.pj)&&/13\/20/.test(pl.pj)&&/posée à 08:12/.test(pl.pj)&&/clip 1 à 2 contrats/.test(pl.pj)&&/branche T2 à T3/.test(pl.pj)
+ok(/prudence/.test(pl.cls)&&/Prudence · Demi-taille/.test(pl.pj)&&/13\/20/.test(pl.pj)&&/posée à 08:12/.test(pl.pj)&&/clip 1 à 2 contrats/.test(pl.pj)&&/attends T2 → T3/.test(pl.pj)
   &&/amplitude ≥ 60 pts/.test(pl.pj)&&/Prime time · 15:30 → 17:30/.test(pl.pj),'le plan du jour dans le briefing : '+pl.pj);
 const pa=pl.cpt.find(x=>/Alpha/.test(x.n)),pp=pl.cpt.find(x=>/Apex/.test(x.n)),pt=pl.cpt.find(x=>/TPT/.test(x.n));
-ok(pa&&pp&&pt&&/Ton plan/.test(pa.p)&&/2 contrats max/.test(pa.p)&&/branche T2 au plus tôt/.test(pa.p)&&/amplitude ≥ 65 pts/.test(pa.p)&&/1 contrat max/.test(pp.p)&&/branche T3/.test(pp.p)&&!pt.p,
+ok(pa&&pp&&pt&&/Ton plan/.test(pa.p)&&/2 contrats max/.test(pa.p)&&/attends T2/.test(pa.p)&&/amplitude ≥ 65 pts/.test(pa.p)&&/1 contrat max/.test(pp.p)&&/attends T3/.test(pp.p)&&!pt.p,
   'compte par compte : '+(pa&&pa.p)+' | '+(pp&&pp.p)+' (TPT, hors de l’équation : rien)');
+// La branche comme l'équation la dit : au-delà de T4, une journée au stop, et une fiche v2 (la branche choisie, le conseil s'il était plus tard).
+const brs=await p.evaluate(()=>{const P={feu:'prudence'};return [mtPlanMots(P,{c:4,au:true}).join(' · '),mtPlanMots(P,{c:0}).join(' · '),
+  mtPlanMots(P,{t:2,c:3}).join(' · '),mtPlanMots(P,{t:3,c:3}).join(' · '),mtPlanBrN({c:4,au:true}),mtPlanBrN({c:0})]});
+ok(brs[0]==='attends T4 ou au-delà'&&brs[1]==='aucune entrée aujourd’hui'&&brs[2]==='branche T2 (conseil : attends T3)'&&brs[3]==='attends T3'&&brs[4]===5&&brs[5]===null,
+  'la branche en mots : '+brs.slice(0,4).join(' | '));
 await p.screenshot({path:S+'shots/mt_plan_'+W+'.png'});
 
 // ── La pause anti-revanche ──
