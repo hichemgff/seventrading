@@ -1181,7 +1181,7 @@ async function obEcrire(){
         var cible=Number(c.obj)||0;
         var acc={phase:phase,state:'active',size:size,
           ddType:['trailing','statique'].indexOf(c.ddType)>=0?c.ddType:'eod',
-          createdAt:ouv===obAuj()?new Date().toISOString():ouv+'T09:00:00.000Z',
+          createdAt:ouv,
           propFirm:firme,displayName:nom,drawdown:dd,dailyLoss:dll,clipSize:clip,
           rules:[
             {label:'CLIP SIZE',value:String(clip),desc:'contrats max par trade',kind:'clip'},

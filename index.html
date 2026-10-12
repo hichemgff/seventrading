@@ -24840,7 +24840,8 @@ function createAccountFromWizard(){
     const acc={
       phase:phase,state:'active',size:wizState.size,
       ddType:['trailing','statique'].indexOf(wizState.ddType)>=0?wizState.ddType:'eod',
-      createdAt:new Date().toISOString(),
+      // Le jour de création est celui de Paris (l'heure UTC le reculait d'un jour entre minuit et 2 h).
+      createdAt:todayISO(),
       propFirm:wizState.firm||'—',
       displayName:nom,
       drawdown:wizState.dd,
@@ -24942,7 +24943,7 @@ function validerChallenge(o){
   data.accounts[fundedName]={
     phase:'funded',
     state:'active',
-    createdAt:new Date().toISOString(),
+    createdAt:todayISO(),
     size:challengeAcc.size||50000,
     propFirm:challengeAcc.propFirm||'—',
     displayName:nomCompte(challengeAcc),
@@ -33971,7 +33972,9 @@ function sfRafraichir(){
 function sfConstruireStories(){
   const pv=soc.privs||{};
   const sources=(soc.partage||[]).filter(function(u){return !pv[u.uid]}).concat(Object.keys(pv).map(function(k){return {uid:k,pseudo:pv[k].pseudo,jours:pv[k].jours||{},story:pv[k].story}}));
-  const lim=new Date(new Date(todayISO()+'T00:00:00').getTime()-4*864e5).toISOString().slice(0,10);
+  // Quatre jours avant aujourd'hui (Paris), lus en jour local : en temps universel, minuit
+  // à Paris tombait la veille et la fenêtre gagnait un jour.
+  const lim=isoDay(new Date(new Date(todayISO()+'T12:00:00').getTime()-4*864e5));
   const moi=sfMoi(), out=[];
   sources.forEach(function(u){
     if(u.uid===moi||sfPrive(u.uid)||u.story==='non')return;
@@ -39525,7 +39528,10 @@ function milestoneOK(iso){return /^\d{4}-\d{2}-\d{2}$/.test(String(iso||'').slic
 // Lifecycle dates: when the account was opened, and how it ended.
 function fmtDay(iso){
   if(!iso)return null;
-  const d=new Date(iso);
+  // Une date seule (AAAA-MM-JJ) se lit à minuit, heure de l'appareil : lue en temps
+  // universel, elle reculait d'un jour à l'ouest de Greenwich (Antilles, Québec…).
+  const s=String(iso);
+  const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+'T00:00:00':s);
   return isNaN(d)?null:d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
 }
 function renderAccountLife(acc,name){
@@ -61958,7 +61964,7 @@ async function obEcrire(){
         var cible=Number(c.obj)||0;
         var acc={phase:phase,state:'active',size:size,
           ddType:['trailing','statique'].indexOf(c.ddType)>=0?c.ddType:'eod',
-          createdAt:ouv===obAuj()?new Date().toISOString():ouv+'T09:00:00.000Z',
+          createdAt:ouv,
           propFirm:firme,displayName:nom,drawdown:dd,dailyLoss:dll,clipSize:clip,
           rules:[
             {label:'CLIP SIZE',value:String(clip),desc:'contrats max par trade',kind:'clip'},
