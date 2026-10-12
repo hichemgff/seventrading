@@ -6,10 +6,14 @@
    bandeau des marchés, puis des blocs qu'on range soi-même (mtBlocs) :
    le briefing, le chrono des news (et le chiffre qui tombe, et la règle news
    de chaque firme), tes comptes en séance (flat, drawdown, perte max du jour,
-   taille), ta discipline (tes règles du jour à cocher, sessions et horaires),
-   le fil FinancialJuice, les niveaux du jour (NQ), le mouvement attendu,
-   les poids lourds du Nasdaq et la carte thermique du Nasdaq 100.
-   Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js.
+   taille, réunis par groupe linké puis par firme, en menus déroulants), ta
+   discipline (tes règles du jour à cocher, par groupe de comptes), le fil
+   FinancialJuice, le calendrier Forex Factory complet jour par jour (dans le
+   bloc du chrono), les taux américains (la Fed d'après les contrats fed funds,
+   méthode FedWatch ; les rendements à 2, 10 et 30 ans), les niveaux du jour
+   (NQ), le mouvement attendu, les poids lourds du Nasdaq et la carte
+   thermique du Nasdaq 100.
+   Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js, api/taux.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
    ne se met pas en veille (Wake Lock). Réglages dans localStorage « jd-mt ».
    L'assistant (assistant.js, chargé juste après) veille chaque seconde : compte à
@@ -17,23 +21,26 @@
    et journal du jour, pause anti-revanche, lumière du moment, plan du jour.
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
-  fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
+  fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
+  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
+  cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
    lueur du coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, ombre de dépôt,
    pastille dans « Masqués » et ligne du briefing qui mène au bloc. cp = force du contour (en %), réglée bloc par
    bloc pour que chaque contour ait le même contraste (~3:1) sur la plaque, du violet sombre à l'argent clair.
-   Neuf teintes bien distinctes (CIEDE2000 ≥ 18 entre deux blocs), loin du vert des gains, du rouge des pertes,
-   de l'ambre et de l'or (l'or rare) et du turquoise. n = nom court (briefing, Personnaliser). */
+   Dix teintes bien distinctes (CIEDE2000 ≥ 18 entre deux blocs), loin du vert des gains, du rouge des pertes,
+   de l'ambre et de l'or (l'or rare) et du turquoise. n = nom court (briefing, Personnaliser). Les taux : un vieux
+   rose framboise (#A96A82), la dernière teinte libre assez loin de toutes les autres (ΔE ≥ 19, contour 3,15:1). */
 var MT_BLOCS={
   briefing:{t:'Le briefing',s:'Ce qui compte maintenant',n:'Le briefing',i:'soleil',c:'#DCDFE5',cp:30},
-  chrono:{t:'Le chrono des news',s:'Annonces américaines, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
+  chrono:{t:'Le chrono des news',s:'Et le calendrier Forex Factory, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
   comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
   discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
   fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
   niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
+  taux:{t:'Les taux américains',s:'La Fed et les obligations US',n:'Les taux',i:'banque',c:'#A96A82',cp:68},
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
   carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
 };
@@ -42,14 +49,14 @@ function mtCouleur(b){var B=MT_BLOCS[b];return B?'--mt-c:'+B.c+';--mt-cp:'+B.cp+
 /* Une disposition = des blocs posés sur une grille (12 colonnes en Mur, 1 en Colonne ; rangées de 8 px) :
    {b, x, y, w, h, auto}. « auto » : la hauteur suit le contenu, jusqu'au premier redimensionnement.
    Mur : le briefing en bandeau sur toute la largeur (le sommaire en couleurs du mur), puis trois colonnes de
-   hauteurs voisines — le temps et le prix (chrono, niveaux), toi (comptes, discipline) et le mouvement attendu,
-   l'actualité (fil, poids lourds, carte). Deux voisins n'ont jamais des teintes proches. Colonne : le chrono
-   d'abord, le briefing juste dessous. */
+   hauteurs voisines — le temps et le prix (le chrono et son calendrier, niveaux, mouvement attendu), toi (comptes,
+   discipline) et les poids lourds, l'actualité et les taux (fil, taux, carte). Deux voisins n'ont jamais des
+   teintes proches. Colonne : le chrono d'abord, le briefing juste dessous. */
 var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['lourds',8,2,4],['mouvement',4,3,4],['carte',8,3,4]]
+  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['taux',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['carte',8,3,4]]
     .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:30,auto:true}}),caches:[]},
-  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
+  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','taux','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -76,7 +83,11 @@ var MT_ICO={
   lien:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   etoile:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  lune:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
+  lune:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  banque:'<path d="M3.5 9.5L12 4.5l8.5 5M5 9.5h14M6.5 9.5v8M10.3 9.5v8M13.7 9.5v8M17.5 9.5v8M4 20h16"/>',
+  filtre:'<path d="M4 6h16M7 12h10M10 18h4"/>',moins:'<path d="M6 12h12"/>',
+  chaine:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
 };
 function mtIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(MT_ICO[k]||'')+'</svg>'}
 
@@ -93,6 +104,9 @@ function mtPref(){
   if(['tout','important','mots'].indexOf(p.filtre)<0)p.filtre='tout';
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
+  p.cal=mtCalPropre(p.cal);
+  // Les menus déroulants des comptes et de la discipline : {« c|lk:id » : ouvert ?} (sans réglage : la valeur par défaut).
+  if(!p.ouv||typeof p.ouv!=='object'||Array.isArray(p.ouv))p.ouv={};
   MT.pref=p;return p;
 }
 // Une disposition sûre : chaque bloc une seule fois, dans la grille ; un bloc inconnu part, un bloc nouveau
@@ -155,6 +169,11 @@ function mtPct(v,d){if(v==null||!isFinite(v))return '—';return (v>0?'+':v<0?'�
 function mtPts(v){if(v==null||!isFinite(v))return '—';var a=Math.abs(v);return (v>0?'+':v<0?'−':'')+a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2})}
 function mtUsd(v){return typeof argentDD==='function'?argentDD(v):'$'+Math.round(v)}
 function mtSigne(v){return v>0?'pos':v<0?'neg':''}
+// Les taux : « 4,797 % », « +1,2 pb » (points de base), une fourchette de la Fed « 3,75 – 4,00 % », une probabilité « 80 % ».
+function mtTx(v,d){if(v==null||!isFinite(v))return '—';return Number(v).toLocaleString('fr-FR',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})+' %'}
+function mtPb(v,d){if(v==null||!isFinite(v))return '—';var a=Math.abs(v),r=a.toLocaleString('fr-FR',{maximumFractionDigits:d==null?1:d});return (r==='0'?'':v>0?'+':v<0?'−':'')+r+' pb'}
+function mtFour(b){return mtTx(b,2).replace(' %','')+' – '+mtTx(b+.25,2)}
+function mtProba(p){if(p==null||!isFinite(p))return '—';var v=p*100;return v>0&&v<.5?'< 1 %':v<100&&v>99.5?'> 99 %':Math.round(v)+' %'}
 
 /* ── Les données (fonctions Vercel) ── */
 function mtGet(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('statut '+r.status);return r.json()})}
@@ -175,9 +194,20 @@ function mtFil(){
     if(neufs.length&&MT.ouvert&&typeof mtFlashNeufs==='function')mtFlashNeufs(neufs);
   }).catch(function(){MT.fil.err=true}).then(function(){MT.fil.enCours=false;mtRendreBloc('fil');mtRendreBloc('chrono');mtRendreBloc('briefing')});
 }
+// L'agenda : evts (fort, moyen, fériés : le chrono, l'assistant et l'équation), faibles (le reste du calendrier) et les semaines couvertes.
 function mtAgenda(){
-  return mtGet('/api/agenda').then(function(j){MT.agenda.evts=(j&&j.evts)||[];MT.agenda.err=false;MT.agenda.t=Date.now()})
+  return mtGet('/api/agenda').then(function(j){if(!j||!Array.isArray(j.evts))throw new Error('vide');
+      MT.agenda.evts=j.evts;MT.agenda.faibles=Array.isArray(j.faibles)?j.faibles:[];MT.agenda.sem=Array.isArray(j.sem)?j.sem:null;MT.agenda.err=false;MT.agenda.t=Date.now()})
     .catch(function(){MT.agenda.err=true}).then(function(){mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing');mtBarre()});
+}
+// Les taux : la Fed (contrats fed funds, toutes les 10 min) et les obligations (toutes les 2 min).
+function mtFed(){
+  return mtGet('/api/taux?q=fed').then(function(j){if(!j||!j.fed||!Array.isArray(j.reunions)||!j.reunions.length)throw new Error('vide');MT.fed.d=j;MT.fed.err=false;MT.fed.t=Date.now()})
+    .catch(function(){MT.fed.err=true}).then(function(){mtRendreBloc('taux');mtRendreBloc('briefing')});
+}
+function mtOblig(){
+  return mtGet('/api/taux?q=oblig').then(function(j){if(!j||!j.taux||!Object.keys(j.taux).length)throw new Error('vide');MT.oblig.d=j;MT.oblig.err=false;MT.oblig.t=Date.now()})
+    .catch(function(){MT.oblig.err=true}).then(function(){mtRendreBloc('taux');mtRendreBloc('briefing')});
 }
 function mtCotes(){
   return mtGet('/api/marche?q=cotes').then(function(j){MT.cotes.c=(j&&j.cotes)||{};MT.cotes.err=false;MT.cotes.t=Date.now();try{if(typeof mtNivCroise==='function')mtNivCroise()}catch(e){console.error('mode trading, niveaux :',e)}})
@@ -200,15 +230,16 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
-  MT.fil.amorce=false;
+  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.filtres=false;
   if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
   el.classList.remove('sort');el.classList.add('on','entree');
   setTimeout(function(){el.classList.remove('entree')},1400);
   if(typeof mtVeiller==='function')try{mtVeiller(Date.now())}catch(e){console.error('mode trading, assistant :',e)}
-  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();
-  MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000)];
+  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();
+  MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000),
+    setInterval(mtFed,600000),setInterval(mtOblig,120000)];
   mtVeille(true);
   document.addEventListener('keydown',mtClavier,true);
   document.addEventListener('visibilitychange',mtVisible);
@@ -248,12 +279,13 @@ function mtClavier(e){
     if(MTA.pause.on){stop();mtPauseFermer();return}
     if(MTA.jrOuv){stop();mtJournal(false);var jb=document.querySelector('#mt-x-briefing .mt-jr-b');if(jb)try{jb.focus({preventScroll:true})}catch(_){}return}
   }
+  if(MT.cal.filtres){MT.cal.filtres=false;mtRendreBloc('chrono');var fb=document.querySelector('#mt [data-mf="cal-f"]');if(fb)try{fb.focus({preventScroll:true})}catch(_){}e.preventDefault();return}
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
   if(MT.edition){mtEdition(false);e.preventDefault();return}
   if(document.fullscreenElement)return;
   e.preventDefault();mtFermer();
 }
-function mtVisible(){if(MT.ouvert&&document.visibilityState==='visible'){mtVeille(true);mtFil();mtCotes()}}
+function mtVisible(){if(MT.ouvert&&document.visibilityState==='visible'){mtVeille(true);mtFil();mtCotes();mtOblig()}}
 // L'écran reste allumé tant que le mode est ouvert.
 function mtVeille(on){
   try{
@@ -532,10 +564,13 @@ function mtTouche(e){
 function mtRendreBloc(b){
   if(!MT.ouvert)return;
   var el=document.getElementById('mt-c-'+b);if(!el)return;
+  // Un bloc se redessine souvent (le fil toutes les 30 s) : l'élément qui avait le focus (data-mf) le retrouve.
+  var ae=document.activeElement,blc=document.getElementById('mt-b-'+b),mf=ae&&blc&&blc.contains(ae)&&ae.getAttribute('data-mf');
   try{
     var f=window['mtB_'+b];
     if(typeof f==='function')f(el,document.getElementById('mt-x-'+b));
   }catch(e){console.error('mode trading, bloc '+b+' :',e);el.innerHTML='<p class="mt-vide">Ce bloc n’a pas pu s’afficher.</p>'}
+  if(mf&&document.activeElement!==ae){var n=[].find.call(blc.querySelectorAll('[data-mf]'),function(x){return x.getAttribute('data-mf')===mf});if(n)try{n.focus({preventScroll:true})}catch(_){}}
   mtSuivre(b);
 }
 // Un bloc à hauteur libre qui vient de changer de taille repousse aussitôt ses voisins (sans attendre l'image suivante).
@@ -617,7 +652,7 @@ function mtSeconde(){
   else if(MT.titre&&document.title!==MT.titre)document.title=MT.titre;
   if(++MT.tick%60===0){
     var M=document.getElementById('mt-etat');if(M&&mtMarche(now).etat!==(M.className.split(' ')[1]||''))mtBarre();
-    mtRendreBloc('discipline');mtRendreBloc('comptes');mtRendreBloc('briefing');mtRendreBloc('fil');
+    mtRendreBloc('discipline');mtRendreBloc('comptes');mtRendreBloc('briefing');mtRendreBloc('fil');mtRendreBloc('taux');
   }
   if(typeof mtVeiller==='function')try{mtVeiller(now)}catch(e){console.error('mode trading, assistant :',e)}
 }
@@ -633,15 +668,35 @@ var MT_GLOSE=[
   [/ism manufacturing/i,'Industrie (ISM)'],[/ism services/i,'Services (ISM)'],[/\bgdp\b/i,'Croissance (PIB)'],[/jolts/i,'Offres d’emploi (JOLTS)'],
   [/uom consumer sentiment/i,'Moral des ménages (Michigan)'],[/uom inflation/i,'Inflation anticipée (Michigan)'],[/trump/i,'Discours du président américain'],
   [/durable goods/i,'Commandes de biens durables'],[/empire state/i,'Industrie de New York'],[/philly fed/i,'Industrie de Philadelphie'],[/consumer confidence/i,'Confiance des ménages'],
-  [/crude oil inventories/i,'Stocks de pétrole'],[/pending home|existing home|new home|building permits|housing starts/i,'Immobilier'],[/opec/i,'Réunion de l’OPEP'],[/holiday/i,'Jour férié']
+  [/crude oil inventories/i,'Stocks de pétrole'],[/pending home|existing home|new home|building permits|housing starts/i,'Immobilier'],[/opec/i,'Réunion de l’OPEP'],[/holiday/i,'Jour férié'],
+  // Le reste du calendrier (impact faible, autres devises) : après les annonces américaines, qui gardent leurs mots.
+  [/beige book/i,'Livre beige de la Fed'],[/nfib/i,'Moral des petites entreprises (NFIB)'],[/api weekly/i,'Stocks de pétrole (API)'],[/natural gas/i,'Stocks de gaz naturel'],
+  [/business inventories/i,'Stocks des entreprises'],[/import prices/i,'Prix à l’importation'],[/export prices/i,'Prix à l’exportation'],
+  [/capacity utilization/i,'Utilisation des capacités'],[/industrial production/i,'Production industrielle'],[/federal budget/i,'Solde budgétaire fédéral'],
+  [/tic long-term/i,'Achats de titres américains par l’étranger (TIC)'],[/trade balance/i,'Balance commerciale'],[/current account/i,'Balance courante'],
+  [/employment change/i,'Créations d’emplois'],[/claimant count/i,'Inscriptions au chômage'],[/auction/i,'Adjudication de titres d’État'],
+  [/official bank rate|cash rate|main refinancing|overnight rate|policy rate|interest rate|rate statement|monetary policy/i,'Décision de taux de la banque centrale'],
+  [/ecb president|lagarde/i,'Discours de la présidente de la BCE'],[/boe gov|bailey/i,'Discours du gouverneur de la Banque d’Angleterre'],
+  [/mpc member/i,'Discours d’un membre de la Banque d’Angleterre'],[/boc gov|macklem/i,'Discours du gouverneur de la Banque du Canada'],
+  [/snb chairman|schlegel/i,'Discours du président de la BNS'],[/boj gov|ueda/i,'Discours du gouverneur de la Banque du Japon'],
+  [/rba gov|bullock/i,'Discours de la gouverneure de la RBA'],[/rbnz gov/i,'Discours du gouverneur de la RBNZ'],[/loan prime|pboc/i,'Taux de la Banque populaire de Chine'],
+  [/manufacturing pmi/i,'Industrie (PMI)'],[/services pmi/i,'Services (PMI)'],[/\bpmi\b/i,'Indice des directeurs d’achat (PMI)'],
+  [/zew/i,'Moral des investisseurs (ZEW)'],[/ifo/i,'Climat des affaires (Ifo)'],[/gfk|consumer climate/i,'Moral des ménages'],[/speaks|speech|testifies/i,'Discours']
 ];
 function mtGlose(t){for(var i=0;i<MT_GLOSE.length;i++)if(MT_GLOSE[i][0].test(t))return MT_GLOSE[i][1];return ''}
 function mtNomCourt(e){return e?String(e.titre).replace(/\s+m\/m$/i,'').slice(0,24):''}
-// Les annonces américaines de la semaine (Forex Factory), puis le calendrier macro de Minotor au-delà.
+/* Jusqu'où va le calendrier de Forex Factory : minuit à New York, le dimanche qui suit la dernière semaine couverte
+   (sem, donné par api/agenda ; sinon la semaine de la première annonce, comme avant). */
+function mtCouvertFin(){
+  var S=MT.agenda.sem,L=MT.agenda.evts||[];
+  if(Array.isArray(S)&&S.length)return mtNyMs(mtIsoPlus(S.map(function(s){return s.a}).sort().pop(),1),0);
+  if(L.length){var d0=mtParts(L[0].ts,'America/New_York').iso;return mtNyMs(mtIsoPlus(d0,7-mtWd(d0)),0)}
+  return -Infinity;
+}
+// Les annonces américaines fortes et moyennes, et les fériés (Forex Factory), puis le calendrier macro de Minotor au-delà.
 function mtEvts(){
-  var L=((MT.agenda.evts)||[]).filter(function(e){return e.pays==='USD'||(e.pays==='All'&&e.impact!=='Holiday')}).slice();
-  var fin=-Infinity;
-  if(L.length){var d0=mtParts(L[0].ts,'America/New_York').iso;fin=mtNyMs(mtIsoPlus(d0,7-mtWd(d0)),0)}
+  var L=((MT.agenda.evts)||[]).filter(function(e){return (e.pays==='USD'||(e.pays==='All'&&e.impact!=='Holiday'))&&['High','Medium','Holiday'].indexOf(e.impact)>=0});
+  var fin=mtCouvertFin();
   if(typeof MACRO_CAL!=='undefined'){
     var auj=mtParts(Date.now(),'America/New_York').iso;
     Object.keys(MACRO_CAL).forEach(function(iso){
@@ -667,13 +722,17 @@ function mtProchaine(now){
 var MT_ALIAS=[[/unemployment claims/i,/jobless claims/i],[/^non-farm employment change/i,/non-?farm payrolls/i],[/adp non-farm/i,/adp/i],
   [/federal funds rate/i,/interest rate decision|fed funds/i],[/uom consumer sentiment/i,/michigan (consumer )?sentiment/i],[/uom inflation/i,/michigan.*inflation/i],
   [/core retail sales/i,/retail sales ex/i],[/ism services/i,/ism (services|non-manufacturing)/i],[/jolts/i,/jolts/i],[/core pce/i,/core pce/i]];
+// Le titre d'un chiffre publié commence par son pays chez FinancialJuice (« US CPI MoM Actual… », « UK GDP… »).
+var MT_PAYS={USD:/^US\b/,GBP:/^(UK|British)\b/i,EUR:/^(EZ|EU|Euro ?zone|Euro Area|German|France|French|Italy|Italian|Spain|Spanish)\b/i,CAD:/^Canad/i,
+  AUD:/^Australi/i,NZD:/^(New Zealand|NZ)\b/i,JPY:/^Japan/i,CHF:/^(Swiss|Switzerland)\b/i,CNY:/^(China|Chinese)\b/i};
 function mtNorme(t){return String(t||'').toLowerCase().replace(/m\/m/g,'mom').replace(/y\/y/g,'yoy').replace(/q\/q/g,'qoq').replace(/\b(prelim|flash|final|advance|us)\b/g,' ').replace(/[^a-z0-9% ]/g,' ').split(/\s+/).filter(function(w){return w.length>1})}
 function mtResultat(e){
   var L=MT.fil.titres;if(!L||!e)return null;
-  var mots=mtNorme(e.titre),core=/core/i.test(e.titre),best=null,score=0;
+  var mots=mtNorme(e.titre),core=/core/i.test(e.titre),best=null,score=0,pays=MT_PAYS[e.pays||'USD'];
+  if(!pays)return null;
   L.forEach(function(x){
     if(x.d<e.ts-90000||x.d>e.ts+30*60000)return;
-    if(!/\bactual\b/i.test(x.t)||!/^US\b/.test(x.t))return;
+    if(!/\bactual\b/i.test(x.t)||!pays.test(x.t))return;
     if(!core&&/core/i.test(x.t))return;
     var tl=x.t.toLowerCase().replace(/m\/m/g,'mom'),s=0;
     var al=MT_ALIAS.find(function(a){return a[0].test(e.titre)});
@@ -690,7 +749,7 @@ function mtResultat(e){
   var a=v(m[1]),f=v(m[2]);
   return {actuel:m[1],prevu:(m[2]||'').trim(),prec:(m[3]||'').trim(),ecart:a!=null&&f!=null?(a>f?'haut':a<f?'bas':'egal'):'',t:best.d};
 }
-function mtImpact(e){return e.impact==='High'?'fort':e.impact==='Medium'?'moyen':'ferie'}
+function mtImpact(e){return e.impact==='High'?'fort':e.impact==='Medium'?'moyen':e.impact==='Holiday'?'ferie':'faible'}
 /* La règle news d'une firme pour un compte (comparateur) : {txt, min (fenêtre en minutes) ou null, interdit}. */
 function mtNewsDe(a){
   var R=mtRegles(a),t=R.news||'';
@@ -752,28 +811,162 @@ function mtB_chrono(el,x){
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');
   }
-  // Les annonces du jour (heure de Paris), en tableau : heure, impact, annonce, puis les chiffres alignés à droite.
-  // La colonne « Réel » n'apparaît qu'une fois une annonce du jour tombée (avant : prévu et précédent).
-  var auj=mtParts(now,'Europe/Paris').iso,num=function(v,c){return '<em class="mt-ag-v'+(c?' '+c:'')+'">'+(v?esc(v):'')+'</em>'};
-  var J=L.filter(function(e){return mtParts(e.ts,'Europe/Paris').iso===auj}),reel=J.some(function(e){return e.ts<=now&&e.impact!=='Holiday'});
-  h+='<div class="mt-st">Aujourd’hui<em>'+(J.length?J.length+' annonce'+(J.length>1?'s':''):'')+'</em></div>'
-    +(J.length?'<div class="mt-ag'+(reel?' avec-reel':'')+'" data-carre><div class="mt-ag-th" aria-hidden="true"><span>Heure</span><span></span><span>Annonce</span><span class="rl">Réel</span><span>Prévu</span><span class="pr">Préc.</span></div><ul>'+J.map(function(e){
-      var passe=e.ts<=now,r=passe&&e.impact!=='Holiday'?mtResultat(e):null,gl=mtGlose(e.titre);
-      return '<li class="'+mtImpact(e)+(passe?' passe':'')+(N&&N.ts===e.ts?' cible':'')+'"><time>'+(e.impact==='Holiday'?'—':mtHM(e.ts))+'</time><i aria-hidden="true"></i>'
-        +'<span><b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'</span>'
-        +(r?'<em class="mt-ag-r rl '+r.ecart+'" data-tip="'+({haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'}[r.ecart]||'Publié')+'">'+esc(r.actuel)+'</em>':num(passe&&(e.prevu||e.prec)?'…':'','rl'))
-        +num(r&&r.prevu||e.prevu)+num(r&&r.prec||e.prec,'pr')
-      +'</li>';
-    }).join('')+'</ul></div>':'<p class="mt-ag-vide">Aucune annonce américaine importante aujourd’hui.</p>');
-  var S=L.filter(function(e){return e.impact==='High'&&mtParts(e.ts,'Europe/Paris').iso>auj&&(!N||e.ts!==N.ts)}).slice(0,4);
-  if(S.length)h+='<div class="mt-st">Ensuite<em>fort impact</em></div><div class="mt-ag suite"><ul>'+S.map(function(e){
-    var gl=mtGlose(e.titre);
-    return '<li class="fort"><time><small>'+mtJourTxt(e.ts,{weekday:'short',day:'numeric'})+'</small>'+mtHM(e.ts)+'</time><i aria-hidden="true"></i><span><b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'</span>'
-      +num(e.prevu)+num(e.prec,'pr')+'</li>'}).join('')+'</ul></div>';
-  h+='<p class="mt-src">'+(MT.agenda.err?'<span class="ambre">Calendrier détaillé indisponible</span> : seules les grandes annonces (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle.'
-    :'<i class="mt-pt fort"></i> impact fort · <i class="mt-pt moyen"></i> impact moyen'+(MT.agenda.t?' · calendrier mis à jour à '+mtHM(MT.agenda.t):''))+'</p>';
+  // Puis le calendrier complet de Forex Factory, jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
+  h+=mtCalHTML(now,N);
   el.innerHTML=h;
 }
+
+/* ══════════ Le calendrier économique, jour par jour (Forex Factory) ══════════
+   Dans le bloc du chrono, sous la pièce maîtresse : toutes les annonces de la semaine (et de la suivante quand
+   Forex Factory la publie), toutes devises, tous impacts. Les jours en pastilles (L M M J V avec la date ;
+   aujourd'hui par défaut ; ‹ › et les flèches du clavier), des filtres d'impact et de devises (USD par défaut,
+   gardés dans pref.cal), heure de Paris, la ligne « maintenant », les annonces passées éteintes, la prochaine mise
+   en avant avec son compte à rebours ; prévu, précédent et réel (lu dans le fil de FinancialJuice, mtResultat).
+   Au-delà de ce que Forex Factory a publié, la semaine suivante montre les grandes annonces américaines du
+   calendrier de Minotor (MACRO_CAL). */
+var MT_DEVISES=['USD','EUR','GBP','JPY','CAD','AUD','NZD','CHF','CNY'];
+var MT_IMPACTS=[['High','Fort','fort'],['Medium','Moyen','moyen'],['Low','Faible','faible'],['Holiday','Férié','ferie']];
+var MT_JOURS_C=['D','L','M','M','J','V','S'];
+function mtCalPropre(c){
+  c=c&&typeof c==='object'?c:{};
+  var tous=MT_IMPACTS.map(function(x){return x[0]});
+  var dev=c.dev===null?null:Array.isArray(c.dev)?c.dev.filter(function(d,i,t){return MT_DEVISES.indexOf(d)>=0&&t.indexOf(d)===i}):['USD'];
+  if(Array.isArray(dev)&&!dev.length)dev=null;
+  var imp=Array.isArray(c.imp)?tous.filter(function(k){return c.imp.indexOf(k)>=0}):tous;
+  return {dev:dev,imp:imp.length?imp:tous};
+}
+function mtImpK(e){return e.impact==='High'||e.impact==='Medium'||e.impact==='Holiday'?e.impact:'Low'}
+function mtCalGarde(e,F){return F.imp.indexOf(mtImpK(e))>=0&&(e.pays==='All'||!F.dev||F.dev.indexOf(e.pays)>=0)}
+// Toutes les annonces : Forex Factory (evts + faibles), puis les grandes annonces américaines de Minotor au-delà.
+function mtCalEvts(){
+  var A=MT.agenda,L=(A.evts||[]).concat(A.faibles||[]),fin=mtCouvertFin();
+  if(!L.length)return mtEvts();
+  return L.concat(mtEvts().filter(function(e){return e.macro&&e.ts>=fin})).sort(function(a,b){return a.ts-b.ts});
+}
+function mtLundi(iso){return mtIsoPlus(iso,-((mtWd(iso)+6)%7))}
+/* Les jours à montrer (heure de Paris) : du lundi de la semaine en cours au vendredi de la dernière semaine publiée par
+   Forex Factory ; un samedi ou un dimanche seulement s'il a des annonces avec tes filtres ; au-delà, les quinze jours
+   suivants qui ont une grande annonce du calendrier de Minotor. */
+function mtCalJours(L,now,F){
+  var auj=mtParts(now,'Europe/Paris').iso,lun=mtLundi(auj),S=MT.agenda.sem,couv=mtIsoPlus(lun,4),avec={};
+  if(Array.isArray(S)&&S.length){var v=mtIsoPlus(S.map(function(x){return x.a}).sort().pop(),-1);if(v>couv)couv=v}
+  var max=mtIsoPlus(couv,15),der=couv;
+  L.forEach(function(e){var d=mtParts(e.ts,'Europe/Paris').iso;if(!F||mtCalGarde(e,F)){avec[d]=1;if(d>der&&d<=max)der=d}});
+  var J=[];
+  for(var d=lun;d<=der;d=mtIsoPlus(d,1)){var w=mtWd(d);if(d<=couv?(w>=1&&w<=5)||avec[d]:avec[d])J.push(d)}
+  return J;
+}
+function mtCalSel(J,auj){
+  if(MT.cal.jour&&J.indexOf(MT.cal.jour)>=0)return MT.cal.jour;
+  if(J.indexOf(auj)>=0)return auj;
+  return J.filter(function(d){return d>auj})[0]||J[J.length-1]||auj;
+}
+function mtCalResume(F){
+  var d=!F.dev?'Toutes devises':F.dev.join(', '),i=F.imp.length===MT_IMPACTS.length?'tous impacts':MT_IMPACTS.filter(function(x){return F.imp.indexOf(x[0])>=0}).map(function(x){return x[1].toLowerCase()}).join(', ');
+  return d+' · '+i;
+}
+function mtCalHTML(now,N){
+  var P=mtPref(),F=P.cal,A=MT.agenda,auj=mtParts(now,'Europe/Paris').iso;
+  var tous=mtCalEvts(),J=mtCalJours(tous,now,F),sel=mtCalSel(J,auj);
+  MT.cal.J=J;MT.cal.sel=sel;
+  var deJour=function(d){return tous.filter(function(e){return mtParts(e.ts,'Europe/Paris').iso===d})};
+  var rang={Holiday:0,High:1,Medium:2,Low:3};
+  var D=deJour(sel),G=D.filter(function(e){return mtCalGarde(e,F)}).sort(function(a,b){
+    var fa=a.impact==='Holiday',fb=b.impact==='Holiday';if(fa!==fb)return fa?-1:1;
+    return a.ts-b.ts||rang[mtImpK(a)]-rang[mtImpK(b)]||(a.pays===b.pays?0:a.pays==='USD'?-1:b.pays==='USD'?1:String(a.pays).localeCompare(b.pays))});
+  var jtxt=function(d,o){return new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o))};
+  // Les jours de la semaine du jour choisi, en pastilles : la lettre, la date, un point par annonce forte (avec tes filtres).
+  var lun=mtLundi(sel),S=J.filter(function(d){return mtLundi(d)===lun}),i=J.indexOf(sel);
+  var h='<div class="mt-st mt-cal-st">'+mtIco('agenda')+'<span>Le calendrier</span><em>'+(G.length?G.length+' annonce'+(G.length>1?'s':''):'')+'</em></div>'
+    +'<div class="mt-cj"><button type="button" class="mt-cj-fl" data-mf="cal-prec" onclick="mtCalDecaler(-1)" aria-label="Jour précédent"'+(i<=0?' disabled':'')+'>'+mtIco('gauche')+'</button>'
+    +'<div class="mt-cj-l" role="tablist" aria-label="Jours du calendrier" onkeydown="mtCalClavier(event)">'+S.map(function(d){
+      var Ev=deJour(d).filter(function(e){return mtCalGarde(e,F)}),f=Ev.filter(function(e){return e.impact==='High'}).length,on=d===sel;
+      var lbl=jtxt(d,{weekday:'long',day:'numeric',month:'long'})+(d===auj?' (aujourd’hui)':'')+' : '+(Ev.length?Ev.length+' annonce'+(Ev.length>1?'s':'')+(f?', dont '+f+' à fort impact':''):'aucune annonce');
+      return '<button type="button" role="tab" class="mt-cj-d'+(on?' on':'')+(d===auj?' auj':'')+(d<auj?' passe':'')+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-j="'+d+'" data-mf="cal-j-'+d+'" onclick="mtCalJour(this.dataset.j)" aria-label="'+esc(lbl)+'">'
+        +'<small>'+MT_JOURS_C[mtWd(d)]+'</small><b>'+(+d.slice(8,10))+'</b><i class="mt-cj-p" aria-hidden="true">'+(f?new Array(Math.min(f,3)+1).join('<i></i>'):'')+'</i></button>';
+    }).join('')+'</div>'
+    +'<button type="button" class="mt-cj-fl" data-mf="cal-suiv" onclick="mtCalDecaler(1)" aria-label="Jour suivant"'+(i>=J.length-1?' disabled':'')+'>'+mtIco('droite')+'</button></div>';
+  // Les filtres : un bouton qui dit ce qui est montré, et le panneau des pastilles.
+  h+='<div class="mt-cf"><button type="button" class="mt-cf-b'+(MT.cal.filtres?' on':'')+'" data-mf="cal-f" aria-expanded="'+MT.cal.filtres+'" aria-controls="mt-cf-p" onclick="mtCalFiltres()">'
+      +mtIco('filtre')+'<span>Filtres</span><em>'+esc(mtCalResume(F))+'</em>'+mtIco(MT.cal.filtres?'haut':'bas')+'</button>'
+    +'<span class="mt-cf-j">'+esc(jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>';
+  if(MT.cal.filtres)h+='<div class="mt-cf-p" id="mt-cf-p" role="group" aria-label="Filtres du calendrier">'
+    +'<div class="mt-cf-g"><span>Impact</span><div>'+MT_IMPACTS.map(function(x){var on=F.imp.indexOf(x[0])>=0;
+      return '<button type="button" class="mt-chip mt-cf-c'+(on?' on':'')+'" aria-pressed="'+on+'" data-mf="cal-i-'+x[0]+'" onclick="mtCalImpact(\''+x[0]+'\')"><i class="mt-pt '+x[2]+'" aria-hidden="true"></i>'+x[1]+'</button>'}).join('')+'</div></div>'
+    +'<div class="mt-cf-g"><span>Devises</span><div><button type="button" class="mt-chip mt-cf-c'+(!F.dev?' on':'')+'" aria-pressed="'+!F.dev+'" data-mf="cal-d-tout" onclick="mtCalDevise(\'*\')">Toutes</button>'
+      +MT_DEVISES.map(function(d){var on=!!F.dev&&F.dev.indexOf(d)>=0;
+      return '<button type="button" class="mt-chip mt-cf-c dev'+(on?' on':'')+'" aria-pressed="'+on+'" data-mf="cal-d-'+d+'" onclick="mtCalDevise(\''+d+'\')">'+d+'</button>'}).join('')+'</div></div></div>';
+  // La liste du jour : heure (Paris), impact, devise, annonce et sa glose, réel / prévu / précédent.
+  var ajd=sel===auj,passes=G.filter(function(e){return e.ts<=now&&e.impact!=='Holiday'&&!e.macro});
+  var R={};passes.forEach(function(e){var r=mtResultat(e);if(r)R[e.id]=r});
+  var reel=Object.keys(R).length>0||passes.some(function(e){return now-e.ts<30*60000&&(e.prevu||e.prec)});
+  var proch=ajd?G.filter(function(e){return e.ts>now&&e.impact!=='Holiday'})[0]:null;
+  var num=function(v,c){return '<em class="mt-cal-v'+(c?' '+c:'')+'">'+(v?esc(v):'')+'</em>'};
+  var ligne=function(e){
+    var fe=e.impact==='Holiday',passe=!fe&&e.ts<=now,r=R[e.id]||null,gl=mtGlose(e.titre),pr=proch&&e.ts===proch.ts,dd=e.ts-now,cpt=pr&&e===proch;
+    var pays=e.pays==='All'?'Tous':e.pays;
+    return '<li class="'+mtImpact(e)+(passe?' passe':'')+(pr?' prochain':'')+(N&&N.ts===e.ts&&!fe?' cible':'')+(e.macro?' macro':'')+'">'
+      +'<time>'+(fe?'<span class="mt-cal-fe">Férié</span>':mtHM(e.ts))+(cpt?'<small '+(dd<3600e3?'data-mt-chrono="'+e.ts+'">'+mtChrono(dd):'data-mt-dans="'+e.ts+'">'+mtDuree(dd))+'</small>':'')+'</time>'
+      +'<i class="mt-cal-i" aria-hidden="true"></i><code class="mt-cal-d" aria-label="'+esc(pays)+'">'+esc(pays)+'</code>'
+      +'<span class="mt-cal-t"><b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'</span>'
+      +(r?'<em class="mt-cal-r rl '+r.ecart+'" data-tip="'+({haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'}[r.ecart]||'Publié')+'">'+esc(r.actuel)+'</em>'
+        :num(passe&&ajd&&(e.prevu||e.prec)&&now-e.ts<30*60000?'…':'','rl'))
+      +num(r&&r.prevu||e.prevu,'pv')+num(r&&r.prec||e.prec,'pr')+'</li>';
+  };
+  if(G.length){
+    var lis=[],posee=!ajd;
+    G.forEach(function(e){
+      if(!posee&&e.impact!=='Holiday'&&e.ts>now){posee=true;lis.push(mtCalMaintenant(now))}
+      lis.push(ligne(e));
+    });
+    if(!posee&&ajd)lis.push(mtCalMaintenant(now));
+    h+='<div class="mt-cal'+(reel?' avec-reel':'')+'" data-carre><div class="mt-cal-th" aria-hidden="true"><span>Heure</span><span></span><span>Devise</span><span>Annonce</span><span class="rl">Réel</span><span class="pv">Prévu</span><span class="pr">Préc.</span></div>'
+      +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'">'+lis.join('')+'</ul></div>';
+  }else{
+    var cache=D.length-G.length,suite=J.slice(i+1).find(function(d){return deJour(d).some(function(e){return mtCalGarde(e,F)})});
+    h+='<div class="mt-cal-vide"><b>'+(D.length?'Aucune annonce avec tes filtres ce jour-là':'Aucune annonce ce jour-là')+'</b>'
+      +(cache?'<span>'+cache+' annonce'+(cache>1?'s':'')+' masquée'+(cache>1?'s':'')+' par tes filtres.</span>':'')
+      +'<span class="mt-cal-va">'+(cache?'<button type="button" class="mt-lien" data-mf="cal-tout" onclick="mtCalTout()">Tout afficher</button>':'')
+      +(suite?'<button type="button" class="mt-lien" data-mf="cal-va" onclick="mtCalJour(\''+suite+'\')">Voir '+esc(jtxt(suite,{weekday:'long',day:'numeric'}))+'</button>':'')+'</span></div>';
+  }
+  var macroSeule=G.some(function(e){return e.macro})||(!A.evts&&!A.faibles);
+  h+='<p class="mt-src">'+(A.err&&!A.evts?'<span class="ambre">Forex Factory ne répond pas</span> : seules les grandes annonces américaines (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle.'
+    :macroSeule&&G.length?'Forex Factory publie la semaine suivante en fin de semaine : en attendant, les grandes annonces américaines du calendrier de Minotor.'
+    :'Source : Forex Factory'+(A.t?' · mis à jour à '+mtHM(A.t):'')+' · heures de Paris · le réel vient du fil de FinancialJuice')+'</p>';
+  return h;
+}
+function mtCalMaintenant(now){return '<li class="mt-cal-now"><span><i aria-hidden="true"></i>Maintenant · '+mtHM(now)+'</span></li>'}
+function mtCalJour(j){MT.cal.jour=j;mtRendreBloc('chrono')}
+function mtCalDecaler(n){
+  var J=MT.cal.J||[],i=J.indexOf(MT.cal.sel),k=Math.max(0,Math.min(J.length-1,i+n));
+  if(!J[k]||k===i)return;
+  MT.cal.jour=J[k];mtRendreBloc('chrono');
+}
+// Au clavier, dans les jours : ← → d'un jour à l'autre, Début / Fin = le premier / le dernier jour.
+function mtCalClavier(e){
+  var J=MT.cal.J||[],i=J.indexOf(MT.cal.sel),k=e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:e.key==='Home'?0:e.key==='End'?J.length-1:null;
+  if(k==null)return;
+  e.preventDefault();k=Math.max(0,Math.min(J.length-1,k));if(!J[k])return;
+  MT.cal.jour=J[k];mtRendreBloc('chrono');
+  var b=document.querySelector('#mt-b-chrono .mt-cj-d[data-j="'+J[k]+'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+function mtCalFiltres(){MT.cal.filtres=!MT.cal.filtres;mtRendreBloc('chrono')}
+function mtCalImpact(k){
+  var F=mtPref().cal,i=F.imp.indexOf(k);
+  if(i>=0){if(F.imp.length>1)F.imp.splice(i,1)}else F.imp.push(k);
+  F.imp=MT_IMPACTS.map(function(x){return x[0]}).filter(function(x){return F.imp.indexOf(x)>=0});
+  mtGarder();mtRendreBloc('chrono');
+}
+// Une devise : « Toutes » les montre toutes ; sinon chaque pastille s'ajoute ou se retire (la dernière retirée = toutes).
+function mtCalDevise(d){
+  var F=mtPref().cal;
+  if(d==='*')F.dev=null;
+  else if(!F.dev)F.dev=[d];
+  else{var i=F.dev.indexOf(d);if(i>=0)F.dev.splice(i,1);else F.dev.push(d);if(!F.dev.length)F.dev=null}
+  if(F.dev)F.dev=MT_DEVISES.filter(function(x){return F.dev.indexOf(x)>=0});
+  mtGarder();mtRendreBloc('chrono');
+}
+function mtCalTout(){var P=mtPref();P.cal={dev:null,imp:MT_IMPACTS.map(function(x){return x[0]})};mtGarder();mtRendreBloc('chrono')}
 
 /* ══════════ Tes comptes en séance ══════════ */
 function mtCompte(n){var A=(getUserData()||{}).accounts||{};return A[n]||null}
@@ -842,6 +1035,117 @@ function mtFlat(F,now){
   var w=mtWd(iso);if(w===6)iso=mtIsoPlus(iso,2);else if(w===0)iso=mtIsoPlus(iso,1);
   return mtNyMs(iso,ny);
 }
+/* Un compte en séance : ce qui sert quand on trade (heure de flat, drawdown restant, perte max du jour, taille, news,
+   règle de scalping) et la firme qui le regroupe (fk : la fiche du comparateur, sinon le nom saisi). */
+function mtInfo(n,now){
+  var a=mtCompte(n);if(!a)return null;
+  var R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now):null,E=null;
+  try{E=typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
+  var dll=Number(a.dailyLoss)>0?Number(a.dailyLoss):mtMontant(R.T&&R.T.dll),taille=R.T&&R.T.sizing&&!/^non$/i.test(R.T.sizing)&&!/^oui\s*\(scaling/i.test(R.T.sizing)?R.T.sizing:(Number(a.clipSize)>0?a.clipSize+' contrat'+(a.clipSize>1?'s':''):'');
+  var pf=String(a.propFirm||'').trim();
+  return {n:n,a:a,R:R,ph:ph,F:F,fl:fl,E:E,dll:dll,tl:mtTaille(taille),nw:mtNewsDe(a),scal:F&&F.scalping&&!/^tout type/i.test(F.scalping)?F.scalping:'',
+    ddPct:E&&E.base>0?Math.max(0,Math.min(100,E.room/E.base*100)):null,fk:F&&F.id?'f:'+F.id:'n:'+pf.toLowerCase(),fnom:F&&F.nom?F.nom:(pf||'Autre prop firm')};
+}
+/* Les groupes de comptes (Tes comptes, Ta discipline) : les groupes linkés d'abord (data.liens), puis les autres
+   comptes réunis par prop firm ; un compte seul de sa firme reste à part (seuls). L'ordre suit celui des comptes en séance. */
+function mtGroupes(S,now){
+  var d=getUserData()||{},L=[],I={},pris={},G=[],rang={};
+  try{L=typeof lkListe==='function'?lkListe(d):[]}catch(_){L=[]}
+  S.forEach(function(n,i){rang[n]=i;var x=mtInfo(n,now);if(x)I[n]=x});
+  L.forEach(function(l){
+    var c=(l.comptes||[]).filter(function(n){return !!I[n]}).sort(function(a,b){return rang[a]-rang[b]});if(!c.length)return;
+    c.forEach(function(n){pris[n]=1});G.push({cle:'lk:'+l.id,type:'lien',nom:String(l.nom||'Groupe linké'),I:c.map(function(n){return I[n]})});
+  });
+  var F={},ordre=[],seuls=[];
+  S.forEach(function(n){var x=I[n];if(!x||pris[n])return;if(!F[x.fk]){F[x.fk]={cle:x.fk,type:'firme',nom:x.fnom,I:[]};ordre.push(x.fk)}F[x.fk].I.push(x)});
+  ordre.forEach(function(k){if(F[k].I.length>1)G.push(F[k]);else seuls.push(F[k].I[0])});
+  G.sort(function(a,b){return (a.type===b.type?0:a.type==='lien'?-1:1)||rang[a.I[0].n]-rang[b.I[0].n]});
+  return {G:G,seuls:seuls,I:I};
+}
+/* Les menus déroulants (accordéons maison : un bouton aria-expanded qui commande sa région, Entrée / Espace au clavier).
+   Ouvert ou fermé : réglage gardé (pref.ouv) ; sans réglage, ouverts quand il y en a deux au plus dans le bloc. */
+var MT_GR_BLOC={c:'comptes',d:'discipline'};
+function mtOuvert(b,cle,n){var v=mtPref().ouv[b+'|'+cle];return typeof v==='boolean'?v:n<=2}
+function mtGroupeEtat(bt,on){
+  bt.setAttribute('aria-expanded',on?'true':'false');
+  var c=document.getElementById(bt.getAttribute('aria-controls'));if(c)c.hidden=!on;
+  var s=bt.closest('.mt-gr');if(s)s.classList.toggle('ouvert',on);
+}
+function mtGroupe(b,cle){
+  var blc=document.getElementById('mt-c-'+MT_GR_BLOC[b]);if(!blc)return;
+  var bt=[].find.call(blc.querySelectorAll('.mt-gr-h'),function(x){return x.getAttribute('data-g')===cle});if(!bt)return;
+  var on=bt.getAttribute('aria-expanded')!=='true';
+  mtPref().ouv[b+'|'+cle]=on;mtGarder();mtGroupeEtat(bt,on);
+  var t=blc.querySelector('.mt-gr-tout');if(t){var o=mtGrOuverts(blc);t.outerHTML=mtGroupesToutHTML(b,o)}
+  mtSuivre(MT_GR_BLOC[b]);
+}
+function mtGrOuverts(blc){return [].some.call(blc.querySelectorAll('.mt-gr-h'),function(x){return x.getAttribute('aria-expanded')==='true'})}
+function mtGroupesTous(b,on){
+  var blc=document.getElementById('mt-c-'+MT_GR_BLOC[b]);if(!blc)return;var P=mtPref();
+  [].forEach.call(blc.querySelectorAll('.mt-gr-h'),function(bt){P.ouv[b+'|'+bt.getAttribute('data-g')]=on});
+  mtGarder();mtRendreBloc(MT_GR_BLOC[b]);
+}
+// « Tout déplier » quand tout est replié, sinon « Tout replier ».
+function mtGroupesToutHTML(b,ouv){
+  return '<button type="button" class="mt-lien mt-gr-tout" data-mf="gr-tout-'+b+'" onclick="mtGroupesTous(\''+b+'\','+!ouv+')">'+mtIco(ouv?'haut':'bas')+'<span>'+(ouv?'Tout replier':'Tout déplier')+'</span></button>';
+}
+// Les logos d'un groupe (une fois par firme, trois au plus), empilés.
+function mtLogos(I){
+  var vus={},L=[];I.forEach(function(x){var p=String(x.a.propFirm||'');if(vus[x.fk])return;vus[x.fk]=1;L.push(fLogo(p,'mt-lg')||'<i>'+esc(p.slice(0,2)||'?')+'</i>')});
+  return '<span class="mt-gr-lg" aria-hidden="true">'+L.slice(0,3).map(function(l){return '<span>'+l+'</span>'}).join('')+'</span>';
+}
+function mtPhases(I){var P={};I.forEach(function(x){P[x.ph]=1});return Object.keys(P).map(function(p){return MT_PH[p]}).join(', ')}
+// Un menu déroulant : l'en-tête (logos, nom, ce qui le résume, chevron), puis sa région.
+function mtGroupeHTML(b,g,ouvert,id,resume,sous,corps){
+  return '<section class="mt-gr'+(ouvert?' ouvert':'')+' '+g.type+'">'
+    +'<button type="button" class="mt-gr-h" id="'+id+'-h" aria-expanded="'+ouvert+'" aria-controls="'+id+'" data-g="'+esc(g.cle)+'" data-mf="g-'+b+'-'+esc(g.cle)+'" onclick="mtGroupe(\''+b+'\',this.dataset.g)">'
+      +mtLogos(g.I)
+      +'<span class="mt-gr-n"><b>'+(g.type==='lien'?'<span class="mt-gr-ln" aria-label="Comptes linkés">'+mtIco('chaine')+'</span>':'')+'<span>'+esc(g.nom)+'</span></b><small>'+sous+'</small></span>'
+      +resume
+      +'<span class="mt-gr-ch" aria-hidden="true">'+mtIco('bas')+'</span>'
+    +'</button>'
+    +'<div class="mt-gr-c" id="'+id+'" role="region" aria-labelledby="'+id+'-h"'+(ouvert?'':' hidden')+'>'+corps+'</div></section>';
+}
+function mtFlatCls(fl,now){return fl==null?'':fl-now<0?'passe':fl-now<5*60000?'rouge':fl-now<15*60000?'ambre':''}
+function mtNewsVal(nw){return nw?(nw.interdit?(nw.min?'±'+nw.min+' min':'Interdites'):'Autorisées'):'—'}
+/* Le résumé d'un groupe, ce qui sert quand on trade : le drawdown le plus court, le flat le plus proche, la règle news
+   la plus stricte, la perte max du jour la plus basse et la taille. */
+function mtResumeG(I,now){
+  var dd=null;I.forEach(function(x){if(x.ddPct!=null&&(!dd||x.ddPct<dd.ddPct))dd=x});
+  var fl=I.filter(function(x){return x.fl!=null&&x.fl>now}).sort(function(a,b){return a.fl-b.fl})[0]||null;
+  var nwI=I.filter(function(x){return x.nw&&x.nw.interdit}),mn=Math.max.apply(null,nwI.map(function(x){return x.nw.min||0}).concat([0]));
+  var nw=nwI.length?(mn?'±'+mn+' min':'Interdites'):I.some(function(x){return x.nw})?'Autorisées':'—',nwc=nwI.length?'ambre':I.some(function(x){return x.nw})?'vert':'';
+  var dl=I.map(function(x){return x.dll}).filter(function(v){return v>0}),tl=I.map(function(x){return x.tl.b}).filter(Boolean).filter(function(v,i,t){return t.indexOf(v)===i});
+  var plus=I.length>1,k=function(cls,lb,v,tip,ex){return '<span class="mt-gr-k'+(cls?' '+cls:'')+'"'+(tip?' data-tip="'+esc(tip)+'"':'')+'><em>'+lb+'</em><b>'+v+'</b>'+(ex||'')+'</span>'};
+  return '<span class="mt-gr-s">'
+    +(dd?k('dd '+(dd.ddPct<25?'rouge':dd.ddPct<50?'ambre':''),'Drawdown',mtUsd(dd.E.room),(plus?'Le plus court : '+nomDe(dd.n)+' · ':'')+Math.round(dd.ddPct)+' % restant','<i style="--w:'+dd.ddPct.toFixed(1)+'%"></i>')
+      :k('','Drawdown','<span class="gris">—</span>','Drawdown non renseigné'))
+    +(fl?k(mtFlatCls(fl.fl,now),'Flat',mtHM(fl.fl)+'<small data-mt-dans="'+fl.fl+'">'+mtDuree(fl.fl-now)+'</small>',plus?'Le plus proche : '+nomDe(fl.n):'Heure de flat de la firme')
+      :k('','Flat','<span class="gris">—</span>','Heure de flat non renseignée'))
+    +k('news '+nwc,'News',nw,plus&&nwI.length?'La règle la plus stricte du groupe':'')
+    +k('','Perte max',dl.length?mtUsd(Math.min.apply(null,dl)):'Aucune',plus&&dl.length>1?'La plus basse du groupe':'')
+    +k('','Taille',tl.length===1?esc(tl[0]):tl.length?'Selon le compte':'—',tl.length>1?tl.join(' · '):'')
+  +'</span>';
+}
+// Une ligne de compte, compacte : nom, phase et firme, heure de flat ; puis drawdown, perte max du jour, taille et news.
+function mtCompteHTML(x,now,PL,logo,sansFirme){
+  var n=x.n,a=x.a,ph=x.ph,F=x.F,fl=x.fl,E=x.E,nw=x.nw,tl=x.tl,dll=x.dll,ddPct=x.ddPct;
+  return '<article class="mt-cpt '+ph+'">'
+    +'<header>'+(logo?'<span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>':'')
+      +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F&&!sansFirme?' · '+esc(F.nom):'')+'</span></small></div>'
+      +(fl!=null?'<span class="mt-flat '+mtFlatCls(fl,now)+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
+    +'</header>'
+    +'<div class="mt-cpt-g">'
+      +(E?'<div class="mt-kv dd '+(ddPct<25?'rouge':ddPct<50?'ambre':'')+'" data-tip="'+esc('Restant sur '+mtUsd(E.base)+' · '+({eod:'EOD',trailing:'trailing : la dernière valeur saisie après une séance',statique:'statique'}[E.type]||''))+'"><em>Drawdown</em><b>'+mtUsd(E.room)+'</b><i style="--w:'+(ddPct||0).toFixed(1)+'%"></i></div>'
+        :'<div class="mt-kv" data-tip="Drawdown non renseigné"><em>Drawdown</em><b class="gris">—</b></div>')
+      +'<div class="mt-kv" data-tip="'+esc(dll?'Perte max du jour'+(E&&E.jourPL?' · P&L saisi aujourd’hui : '+mtUsd(E.jourPL):' : le stop de la journée'):'Pas de perte max du jour chez la firme')+'"><em>Perte max</em><b>'+(dll?mtUsd(dll):'Aucune')+'</b></div>'
+      +'<div class="mt-kv"'+(tl.b?' data-tip="'+esc(tl.s)+'"':'')+'><em>Taille max</em><b>'+(tl.b?esc(tl.b):'—')+'</b></div>'
+      +'<div class="mt-kv news '+(nw&&nw.interdit?'ambre':nw?'vert':'')+'" data-tip="'+esc(nw?mtNewsPrecision(nw):'Règle non renseignée')+'"><em>News</em><b>'+mtNewsVal(nw)+'</b></div>'
+    +'</div>'
+    +(x.scal?'<p class="mt-cpt-r">'+mtIco('alerte')+'<span>'+esc(x.scal)+'</span></p>':'')
+    +(PL?mtPlanCompteHTML(n,PL):'')
+  +'</article>';
+}
 function mtB_comptes(el,x){
   var A=mtActifs(),S=mtSel(),now=Date.now(),N=mtProchaine(now);
   if(x)x.innerHTML=A.length?'<button type="button" class="mt-pil bt mt-lien'+(MT.choix?' on':'')+'" aria-expanded="'+MT.choix+'" onclick="mtChoisir()">'+(MT.choix?mtIco('x')+'<span>Fermer</span>':mtIco('reglage')+'<span>Choisir · <b>'+S.length+'</b>/'+A.length+'</span>')+'</button>':'';
@@ -854,45 +1158,34 @@ function mtB_comptes(el,x){
   }
   if(!S.length){el.innerHTML=h+mtVide('Aucun compte choisi','Choisis les comptes que tu trades aujourd’hui.');return}
   var PL=typeof mtPlan==='function'?mtPlan():null;   // le plan du jour (l'équation posée), lu une fois
-  var rows=S.map(function(n){
-    var a=mtCompte(n),R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now):null,E=null;
-    try{E=typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
-    var dll=Number(a.dailyLoss)>0?Number(a.dailyLoss):mtMontant(R.T&&R.T.dll),taille=R.T&&R.T.sizing&&!/^non$/i.test(R.T.sizing)&&!/^oui\s*\(scaling/i.test(R.T.sizing)?R.T.sizing:(Number(a.clipSize)>0?a.clipSize+' contrat'+(a.clipSize>1?'s':''):'');
-    var tl=mtTaille(taille),nw=mtNewsDe(a),scal=F&&F.scalping&&!/^tout type/i.test(F.scalping)?F.scalping:'';
-    var ddPct=E&&E.base>0?Math.max(0,Math.min(100,E.room/E.base*100)):null;
-    var flCls=fl==null?'':fl-now<0?'passe':fl-now<5*60000?'rouge':fl-now<15*60000?'ambre':'';
-    return {n:n,fl:fl,html:'<article class="mt-cpt '+ph+'">'
-      +'<header><span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>'
-        +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F?' · '+esc(F.nom):'')+'</span></small></div>'
-        +(fl!=null?'<span class="mt-flat '+flCls+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
-      +'</header>'
-      +'<div class="mt-cpt-g">'
-        +(E?'<div class="mt-kv dd '+(ddPct<25?'rouge':ddPct<50?'ambre':'')+'"'+(E.type==='trailing'?' data-tip="Trailing : la dernière valeur saisie après une séance"':'')+'><em>Drawdown</em><b>'+mtUsd(E.room)+'</b><i style="--w:'+(ddPct||0).toFixed(1)+'%"></i><small>restant sur '+mtUsd(E.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.type])+'</small></div>'
-          :'<div class="mt-kv"><em>Drawdown</em><b class="gris">—</b><small>non renseigné</small></div>')
-        +'<div class="mt-kv"><em>Perte max du jour</em><b>'+(dll?mtUsd(dll):'Aucune')+'</b><small>'+(dll&&E&&E.jourPL?'P&L saisi aujourd’hui : '+mtUsd(E.jourPL):dll?'stop de la journée':'pas de limite chez la firme')+'</small></div>'
-        +'<div class="mt-kv"><em>Taille max</em><b>'+(tl.b?esc(tl.b):'—')+'</b><small>'+(tl.b?esc(tl.s):'non renseignée')+'</small></div>'
-        +'<div class="mt-kv news '+(nw&&nw.interdit?'ambre':nw?'vert':'')+'"><em>News</em><b>'+(nw?(nw.interdit?(nw.min?'±'+nw.min+' min':'Interdites'):'Autorisées'):'—')+'</b><small>'+(nw?esc(mtNewsPrecision(nw)):'règle non renseignée')+'</small></div>'
-      +'</div>'
-      +(scal?'<p class="mt-cpt-r">'+mtIco('alerte')+'<span>'+esc(scal)+'</span></p>':'')
-      +(PL?mtPlanCompteHTML(n,PL):'')
-    +'</article>'};
-  });
+  var GR=mtGroupes(S,now),I=Object.keys(GR.I).map(function(n){return GR.I[n]});
   // En tête, deux lignes : le flat le plus proche et les comptes à mettre à plat pour la prochaine annonce.
-  var proch=rows.filter(function(r){return r.fl!=null&&r.fl>now}).sort(function(a,b){return a.fl-b.fl})[0];
-  var zone=N&&N.phase!=='tombe'&&N.ts-now<12*3600e3?S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length:0;
+  var proch=I.filter(function(r){return r.fl!=null&&r.fl>now}).sort(function(a,b){return a.fl-b.fl})[0];
+  var zone=N&&N.phase!=='tombe'&&N.ts-now<12*3600e3?I.filter(function(r){return r.nw&&r.nw.interdit}).length:0;
   h+='<div class="mt-cpt-tete">'
     +(proch?'<p class="mt-ln">'+mtIco('horloge')+'<span>Premier flat <b>'+mtHM(proch.fl)+'</b>'+(S.length>1?' · '+esc(String(nomDe(proch.n))):'')+'</span><em data-mt-dans="'+proch.fl+'">'+mtDuree(proch.fl-now)+'</em></p>':'')
     +(zone?'<p class="mt-ln ambre">'+mtIco('alerte')+'<span><b>'+zone+' compte'+(zone>1?'s':'')+'</b> à mettre à plat pour '+esc(mtNomCourt(N.evts[0]))+'</span><em>'+mtHM(N.ts)+'</em></p>':'')
   +'</div>';
-  el.innerHTML=h+'<div class="mt-cpts">'+rows.map(function(r){return r.html}).join('')+'</div>';
+  // Un menu déroulant par groupe linké, puis par firme ; les comptes seuls de leur firme à part.
+  var nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('c',g.cle,nG)});
+  if(nG)h+='<div class="mt-gr-a"><span>'+nG+' groupe'+(nG>1?'s':'')+(GR.seuls.length?' · '+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+' à part':'')+'</span>'
+    +mtGroupesToutHTML('c',ouv.some(Boolean))+'</div>';
+  h+='<div class="mt-grs">'+GR.G.map(function(g,i){
+    var melange=g.I.some(function(z){return z.fk!==g.I[0].fk});
+    return mtGroupeHTML('c',g,ouv[i],'mt-gc-'+i,mtResumeG(g.I,now),g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+esc(mtPhases(g.I))+(g.type==='lien'&&!melange?' · '+esc(g.I[0].fnom):''),
+      '<div class="mt-cpts">'+g.I.map(function(r){return mtCompteHTML(r,now,PL,melange,!melange)}).join('')+'</div>');
+  }).join('')+'</div>';
+  if(GR.seuls.length)h+=(nG?'<div class="mt-st">À part<em>'+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+'</em></div>':'')+'<div class="mt-cpts seuls">'+GR.seuls.map(function(r){return mtCompteHTML(r,now,PL,true)}).join('')+'</div>';
+  el.innerHTML=h;
 }
-
 /* ══════════ Ta discipline ══════════ */
 var MT_HM_RE=/^Trader uniquement de (\d{2}:\d{2}) à (\d{2}:\d{2})$/;
 function mtMin(hm){var p=String(hm).split(':');return (+p[0])*60+(+p[1]||0)}
+// Cocher une règle (ou la même règle sur tous les comptes d'un groupe : toutes cochées → toutes décochées, sinon toutes cochées).
 function mtCocher(key){
-  var k=todayISO(),d=riskDay(k);d.checks=d.checks||{};
-  if(d.checks[key])delete d.checks[key];else d.checks[key]=true;
+  var keys=Array.isArray(key)?key:[key],k=todayISO(),d=riskDay(k);d.checks=d.checks||{};
+  var toutes=keys.every(function(c){return d.checks[c]});
+  keys.forEach(function(c){if(toutes)delete d.checks[c];else d.checks[c]=true});
   var it=riskItems(k),done=it.filter(function(x){return d.checks[x.key]}).length;
   if(done&&it.length){d.verdict=typeof dscVerdictAuto==='function'?dscVerdictAuto(Math.round(done/it.length*100)):'';d.vAuto=true}else{d.verdict='';delete d.vAuto}
   mtRendreBloc('discipline');mtRendreBloc('briefing');
@@ -946,28 +1239,46 @@ function mtB_discipline(el,x){
       +'<div class="mt-dsc-a"><button type="button" class="mt-bt or" onclick="mtVersDiscipline()">'+mtIco('bouclier')+'Poser mes règles</button></div>';
     el.innerHTML=h;return;
   }
-  // Pour tous les comptes, puis les comptes en séance ; les autres comptes restent repliés.
+  // Pour tous les comptes ; puis un menu déroulant par groupe de comptes (groupes linkés, puis par firme), où la même
+  // règle des comptes du groupe ne fait qu'une ligne (« ×3 ») ; les comptes seuls de leur firme à part.
   var gen=it.filter(function(i){return !i.compte}),par={};
   it.forEach(function(i){if(i.compte)(par[i.compte]=par[i.compte]||[]).push(i)});
-  var item=function(i){
-    var on=!!ch[i.key],tag='';
-    if(i.group==='Horaires'||MT_HM_RE.test(String(i.label||'').trim())){
-      var f=mtFenetres([i],i.compte?[i.compte]:[]),ok=f.some(function(w){return mtDans(w,mn)});
-      if(f.length)tag='<em class="mt-dsc-tag '+(ok?'vert':'ambre')+'">'+(ok?'maintenant : dans la fenêtre':'maintenant : hors fenêtre')+'</em>';
-    }
-    return '<button type="button" class="mt-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(i.key)+'" onclick="mtCocher(this.dataset.k)">'
-      +'<span class="mt-ck">'+mtIco('ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tag+'</span></button>';
+  var tagDe=function(i){
+    if(i.group!=='Horaires'&&!MT_HM_RE.test(String(i.label||'').trim()))return '';
+    var f=mtFenetres([i],i.compte?[i.compte]:[]),ok=f.some(function(w){return mtDans(w,mn)});
+    return f.length?'<em class="mt-dsc-tag '+(ok?'vert':'ambre')+'">'+(ok?'maintenant : dans la fenêtre':'maintenant : hors fenêtre')+'</em>':'';
+  };
+  // Une règle à cocher ; m = la même règle sur plusieurs comptes (keys, noms) : cochée si toutes le sont, « mixed » si une partie.
+  var item=function(i,m){
+    var keys=m?m.keys:[i.key],nb=keys.filter(function(k){return ch[k]}).length,on=nb===keys.length,mix=nb>0&&!on;
+    return '<button type="button" class="mt-it'+(on?' on':mix?' mix':'')+'" role="checkbox" aria-checked="'+(on?'true':mix?'mixed':'false')+'" data-k="'+esc(keys.length>1?JSON.stringify(keys):keys[0])+'" data-mf="dsc-'+esc(keys.join('|'))+'"'
+      +' onclick="mtCocher('+(keys.length>1?'JSON.parse(this.dataset.k)':'this.dataset.k')+')">'
+      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)+'</span>'
+      +(keys.length>1?'<em class="mt-it-x" data-tip="'+esc(mtNoms(m.noms,6)+(mix?' · '+nb+' sur '+keys.length+' cochés':''))+'">×'+keys.length+'</em>':'')+'</button>';
   };
   var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;
-    return '<div class="mt-dsc-g"><div class="mt-st mt-dsc-gt">'+(lg||'')+'<span>'+t+'</span><em class="mt-dsc-n'+(ok===L.length?' vert':'')+'">'+ok+'/'+L.length+'</em></div>'+L.map(item).join('')+'</div>'};
+    return '<div class="mt-dsc-g"><div class="mt-st mt-dsc-gt">'+(lg||'')+'<span>'+t+'</span><em class="mt-dsc-n'+(ok===L.length?' vert':'')+'">'+ok+'/'+L.length+'</em></div>'+L.map(function(i){return item(i)}).join('')+'</div>'};
   h+='<div class="mt-dsc-an"><div class="mt-an'+(done===tot?' plein':'')+'" style="--p:'+pct+'" role="img" aria-label="'+pct+' % de tes règles cochées"><b>'+pct+'<i>%</i></b></div>'
     +'<div><b>'+(done===tot?'Tout est tenu pour l’instant':'Tes engagements du jour')+'</b><span>'+done+' sur '+tot+' cochés · ils rejoignent ton bilan du soir</span></div></div>';
   if(gen.length)h+=grp('Pour tous les comptes',gen);
-  var autres=0;
-  Object.keys(par).forEach(function(n){
-    if(S.indexOf(n)<0){autres+=par[n].length;return}
-    var a=mtCompte(n)||{};h+=grp(esc(nomDe(n)),par[n],fLogo(a.propFirm||'','mt-lg'));
-  });
+  var autres=0,avec=[];
+  Object.keys(par).forEach(function(n){if(S.indexOf(n)<0)autres+=par[n].length});
+  S.forEach(function(n){if(par[n])avec.push(n)});
+  var GR=mtGroupes(avec,Date.now()),nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('d',g.cle,nG)});
+  if(nG)h+='<div class="mt-gr-a"><span>Par groupe de comptes</span>'+mtGroupesToutHTML('d',ouv.some(Boolean))+'</div>';
+  h+=GR.G.map(function(g,gi){
+    var M=[],ix={};
+    g.I.forEach(function(x){(par[x.n]||[]).forEach(function(i){
+      var c=i.group+'\u0001'+i.label+'\u0001'+(i.desc||'');
+      if(!ix[c]){ix[c]={i:i,keys:[],noms:[]};M.push(ix[c])}
+      ix[c].keys.push(i.key);ix[c].noms.push(i.compte);
+    })});
+    var ok=M.filter(function(m){return m.keys.every(function(k){return ch[k]})}).length,pc=M.length?Math.round(ok/M.length*100):0;
+    var res='<span class="mt-gr-s dsc"><span class="mt-dsc-sc2'+(ok===M.length?' plein':'')+'"><span><b>'+ok+'</b>/'+M.length+'</span><i style="--w:'+pc+'%"></i></span></span>';
+    return mtGroupeHTML('d',g,ouv[gi],'mt-gd-'+gi,res,g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+esc(mtPhases(g.I)),
+      '<div class="mt-dsc-gl">'+M.map(function(m){return item(m.i,m)}).join('')+'</div>');
+  }).join('');
+  GR.seuls.forEach(function(x){h+=grp(esc(nomDe(x.n)),par[x.n],fLogo(x.a.propFirm||'','mt-lg'))});
   if(autres)h+='<p class="mt-src">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>';
   el.innerHTML=h;
 }
@@ -1039,7 +1350,7 @@ function mtLevels(n){
 }
 function mtB_niveaux(el,x){
   var N=MT.niveaux.n;
-  if(!N){el.innerHTML=mtAttente(MT.niveaux.err);return}
+  if(!N||!N.NQ){if(x)x.innerHTML='';el.innerHTML=mtAttente(MT.niveaux.err||!!N);return}
   var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0;
   if(x)x.innerHTML=ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
   // Le NQ seul (choix de l'utilisateur : plus l'ES).
@@ -1078,6 +1389,137 @@ function mtB_mouvement(el,x){
     +'</div>';
   }).join('');
   el.innerHTML=(h||mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.</p>';
+}
+
+/* ══════════ Les taux américains : la Fed (méthode FedWatch) et les obligations ══════════
+   La Fed : les probabilités de chaque issue à la prochaine réunion (baisse, statu quo, hausse ; la distribution par
+   fourchette), l'issue la plus probable et ce qu'elle était hier, puis la trajectoire attendue réunion par réunion.
+   Une estimation de Minotor d'après les contrats fed funds (api/taux.js, la méthode publiée pour FedWatch) — jamais
+   l'outil du CME, et jamais un conseil. Les obligations : 2, 10 et 30 ans, la variation depuis la clôture d'avant en
+   points de base, la courbe du jour, les pentes 2 – 10 ans et 10 – 30 ans (inversion signalée), la courbe des taux. */
+function mtDateC(iso,o){return new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'short'}))}
+// Les réunions qui viennent (décision à 14 h à New York ; celle du jour reste une heure après la décision).
+function mtFedReunions(now){var D=MT.fed.d;return D?(D.reunions||[]).filter(function(r){return mtNyMs(r.date,840)>now-3600e3}):[]}
+var MT_FED_K=[['baisse','Baisse'],['statu','Statu quo'],['hausse','Hausse']];
+function mtFedTop(r){return MT_FED_K.slice().sort(function(a,b){return (r[b[0]]||0)-(r[a[0]]||0)})[0]}
+function mtFedHTML(now){
+  var D=MT.fed.d,t='<div class="mt-st mt-tx-st">'+mtIco('banque')+'<span>La Fed</span><em>méthode FedWatch</em></div>';
+  if(!D)return t+mtAttente(MT.fed.err,'Les contrats fed funds ne répondent pas. Nouvel essai dans quelques minutes.');
+  var F=D.fed,R=mtFedReunions(now);
+  if(!R.length)return t+mtVide('Aucune réunion à venir dans les contrats');
+  var r=R[0],ts=mtNyMs(r.date,840),top=mtFedTop(r),v=r.veille,dv=v?Math.round((r[top[0]]-v[top[0]])*100):null;
+  var h=t+'<div class="mt-fed-h">'
+    +'<div class="mt-fed-act"><em>Fourchette actuelle</em><b>'+mtFour(F.bas)+'</b><small>taux effectif '+mtTx(F.effr)+(F.date?' · au '+esc(mtDateC(F.date))+'':'')+'</small></div>'
+    +'<div class="mt-fed-pro"><em>Réunion du '+esc(mtDateC(r.date,{day:'numeric',month:'long'}))+(r.sep?' · avec projections':'')+'</em>'
+      +'<b><span>'+top[1]+'</span><strong>'+mtProba(r[top[0]])+'</strong></b>'
+      +'<small>'+(dv!=null?'hier '+mtProba(v[top[0]])+(dv?' ('+(dv>0?'+':'−')+Math.abs(dv)+' pt'+(Math.abs(dv)>1?'s':'')+')':'')+' · ':'')+'décision à '+mtHM(ts)+'</small></div>'
+  +'</div>';
+  // Baisse / statu quo / hausse : une barre en trois, et la légende chiffrée (avec hier).
+  h+='<div class="mt-fed-3" role="img" aria-label="'+esc(MT_FED_K.map(function(k){return k[1]+' '+mtProba(r[k[0]])}).join(', '))+'">'
+    +MT_FED_K.map(function(k){var p=r[k[0]]||0;return p>=.005?'<i class="'+k[0]+'" style="flex-grow:'+p.toFixed(4)+'"></i>':''}).join('')+'</div>'
+    +'<div class="mt-fed-3l">'+MT_FED_K.map(function(k){var p=r[k[0]]||0,pv=v?v[k[0]]:null,d=pv!=null?Math.round((p-pv)*100):0;
+      return '<span class="'+k[0]+(k===top?' top':'')+'"><i aria-hidden="true"></i>'+k[1]+' <b>'+mtProba(p)+'</b>'+(d?'<em>'+(d>0?'+':'−')+Math.abs(d)+'</em>':'')+'</span>'}).join('')+'</div>';
+  // La distribution par fourchette à cette réunion (la fourchette actuelle marquée).
+  var pv=function(b){if(!v||!v.dist)return null;var z=v.dist.find(function(x){return Math.abs(x[0]-b)<.001});return z?z[1]:0};
+  var mx=Math.max.apply(null,r.dist.map(function(x){return x[1]}).concat([.01]));
+  h+='<ol class="mt-fed-d" aria-label="Probabilité de chaque fourchette après la réunion">'+r.dist.filter(function(x){return x[1]>=.005}).map(function(x){
+    var act=Math.abs(x[0]-F.bas)<.001,p0=pv(x[0]),d=p0!=null?Math.round((x[1]-p0)*100):0;
+    return '<li class="'+(act?'act':'')+(x===r.dist.reduce(function(a,b){return b[1]>a[1]?b:a})?' top':'')+'"><span>'+mtFour(x[0])+(act?'<small>actuelle</small>':'')+'</span>'
+      +'<i aria-hidden="true"><i style="--w:'+(x[1]/mx*100).toFixed(1)+'%"></i></i><b>'+mtProba(x[1])+'</b><em>'+(d?(d>0?'+':'−')+Math.abs(d)+' pt'+(Math.abs(d)>1?'s':''):'')+'</em></li>';
+  }).join('')+'</ol>';
+  // La trajectoire : le taux attendu après chaque réunion, en marches, sur la fourchette actuelle.
+  var T=R.slice(0,8),ref=F.effr!=null?F.effr:(F.bas+F.haut)/2,V=[ref].concat(T.map(function(x){return x.taux}));
+  var lo=Math.min.apply(null,V.concat([F.bas]))-.06,hi=Math.max.apply(null,V.concat([F.haut]))+.06,y=function(q){return ((hi-q)/(hi-lo)*100).toFixed(2)};
+  var X=function(i){return (i/(V.length-1)*100).toFixed(2)},pts=[];
+  V.forEach(function(q,i){if(i)pts.push(X(i)+','+y(V[i-1]));pts.push(X(i)+','+y(q))});
+  h+='<div class="mt-st"><span>La trajectoire attendue</span><em>'+T.length+' réunion'+(T.length>1?'s':'')+'</em></div>'
+    +'<div class="mt-fed-tr" role="img" aria-label="'+esc('Taux attendu : '+T.map(function(x){return mtDateC(x.date)+' '+mtTx(x.taux)}).join(', '))+'">'
+      +'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bande" x="0" width="100" y="'+y(F.haut)+'" height="'+(y(F.bas)-y(F.haut)).toFixed(2)+'"/>'
+        +'<polyline points="'+pts.join(' ')+'"/></svg>'
+      +V.map(function(q,i){return '<i class="pt'+(i?'':' auj')+'" style="left:'+X(i)+'%;top:'+y(q)+'%"></i>'}).join('')
+      +'<span class="mt-fed-tr-b" style="top:'+y(F.haut)+'%">'+mtTx(F.haut)+'</span><span class="mt-fed-tr-b bas" style="top:'+y(F.bas)+'%">'+mtTx(F.bas)+'</span>'
+    +'</div>'
+    +'<div class="mt-fed-x" aria-hidden="true">'+V.map(function(q,i){return '<span style="left:'+X(i)+'%">'+(i?esc(mtDateC(T[i-1].date,{month:'short'}).replace('.','')):'auj.')+'</span>'}).join('')+'</div>';
+  h+='<div class="mt-fed-t" role="table" aria-label="La trajectoire attendue, réunion par réunion">'
+    +'<div class="mt-fed-th" role="row"><span role="columnheader">Réunion</span><span role="columnheader">Taux attendu</span><span role="columnheader">Depuis auj.</span><span role="columnheader">Le plus probable</span></div>'
+    +T.map(function(x){var p=x.plus||[F.bas,0];
+      return '<div role="row"><span role="cell">'+esc(mtDateC(x.date))+(x.sep?'<sup data-tip="Avec les projections économiques de la Fed">*</sup>':'')+'</span><b role="cell">'+mtTx(x.taux)+'</b>'
+        +'<em role="cell" class="'+(x.cumul>=12.5?'hausse':x.cumul<=-12.5?'baisse':'')+'">'+mtPb(x.cumul,0)+'</em><span role="cell">'+mtFour(p[0])+' · <b>'+mtProba(p[1])+'</b></span></div>'}).join('')
+  +'</div>';
+  return h+'<p class="mt-src mt-fed-src">Estimation Minotor d’après les contrats fed funds (méthode FedWatch) : un calcul à partir des prix, pas l’outil du CME, ni un conseil.'
+    +' Contrats différés d’environ 10 min'+(MT.fed.t?' · mis à jour à '+mtHM(MT.fed.t):'')+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.</p>';
+}
+// La courbe du jour d'un rendement (pas de 15 min), avec la clôture d'avant en pointillé.
+function mtSparkT(s,pc,w,h){
+  var V=(s||[]).map(function(x){return x[1]});if(V.length<2)return '';
+  var all=V.concat(pc!=null?[pc]:[]),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),rg=mx-mn||.01,yy=function(v){return (h-2-(v-mn)/rg*(h-4)).toFixed(1)};
+  return '<svg class="mt-obl-sp" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true">'+(pc!=null?'<line x1="0" x2="'+w+'" y1="'+yy(pc)+'" y2="'+yy(pc)+'"/>':'')
+    +'<polyline points="'+V.map(function(v,i){return (i/(V.length-1)*w).toFixed(1)+','+yy(v)}).join(' ')+'"/><circle r="2.2" cx="'+w+'" cy="'+yy(V[V.length-1])+'"/></svg>';
+}
+var MT_OBL=[['2','2 ans','US 2Y'],['10','10 ans','US 10Y'],['30','30 ans','US 30Y']];
+function mtOblHTML(now){
+  var D=MT.oblig.d,T=D&&D.taux,t=function(em){return '<div class="mt-st mt-tx-st">'+mtIco('niveaux')+'<span>Les obligations US</span><em>'+(em||'')+'</em></div>'};
+  if(!T)return t('')+mtAttente(MT.oblig.err,'Les rendements ne répondent pas. Nouvel essai dans 2 minutes.');
+  var K=MT_OBL.filter(function(k){return T[k[0]]}),maj=Math.max.apply(null,K.map(function(k){return T[k[0]].maj||0})),tres=K.some(function(k){return T[k[0]].src==='tresor'});
+  var jr=K.length?T[K[0][0]].jour:'',age=now-maj,etat;
+  if(tres)etat='<span data-tip="La courbe officielle du Trésor américain, publiée en fin de journée">clôture du Trésor'+(jr?' du '+esc(mtDateC(jr)):'')+'</span>';
+  else if(age>3*3600e3)etat='<span data-tip="Le marché des Treasuries ferme de 17 h à 18 h (New York), le week-end et les jours fériés">marché fermé · dernière séance '+esc(mtDateC(jr,{weekday:'short',day:'numeric',month:'short'}))+'</span>';
+  else if(age>=3*60000)etat='<span data-tip="Rendements différés (source gratuite)">différé ~'+Math.round(age/60000)+' min</span>';
+  else etat='à '+mtHM(maj);
+  var h=t(etat)+'<ul class="mt-obl" aria-label="Rendements des emprunts d’État américains">'+K.map(function(k){
+    var q=T[k[0]],d=q.pc!=null?(q.p-q.pc)*100:null;
+    return '<li><span class="mt-obl-n"><b>'+k[1]+'</b><small>'+k[2]+'</small></span><b class="mt-obl-v">'+mtTx(q.p,3)+'</b>'
+      +'<em class="mt-obl-d'+(d>0.05?' hausse':d<-0.05?' baisse':'')+'" data-tip="Depuis la clôture d’avant ('+mtTx(q.pc,3)+')">'+(d==null?'—':(d>0.05?'▲ ':d<-0.05?'▼ ':'')+mtPb(d))+'</em>'
+      +(q.s&&q.s.length>1?mtSparkT(q.s,q.pc,92,26):'<span class="mt-obl-sp vide" aria-hidden="true"></span>')+'</li>';
+  }).join('')+'</ul>';
+  // Les pentes : 2 – 10 ans et 10 – 30 ans (négative = courbe inversée), ce qu'elles ont fait depuis hier, et la courbe des taux.
+  var pente=function(a,b,lib){
+    if(!T[a]||!T[b])return '';
+    var e=(T[b].p-T[a].p)*100,ev=T[a].pc!=null&&T[b].pc!=null?(T[b].pc-T[a].pc)*100:null,dd=ev!=null?e-ev:null;
+    return '<div class="mt-kv mt-obl-k'+(e<0?' inv':'')+'"><em>'+lib+'</em><b>'+mtPb(Math.round(e*10)/10)+'</b><small>'+(e<0?'<span class="mt-pil ambre">courbe inversée</span> ':'')
+      +(dd==null?'':Math.abs(dd)<.5?'stable depuis hier':dd>0?'se pentifie ('+mtPb(dd)+')':'s’aplatit ('+mtPb(dd)+')')+'</small></div>';
+  };
+  h+='<div class="mt-obl-e">'+pente('2','10','Pente 2 – 10 ans')+pente('10','30','Pente 10 – 30 ans')+mtCourbeTaux(T)+'</div>';
+  return h+'<p class="mt-src">'+(tres?'Courbe du Trésor américain (taux de clôture).':K.some(function(k){return T[k[0]].src==='yahoo'})?'Rendements : MarketWatch, Yahoo et le Trésor américain.':'Rendements : MarketWatch')
+    +(MT.oblig.t?' · relu à '+mtHM(MT.oblig.t):'')+(MT.oblig.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
+}
+// La courbe des taux (2, 10, 30 ans) : maintenant, et la clôture d'avant en pointillé (les lignes s'étirent, les points restent ronds).
+function mtCourbeTaux(T){
+  if(!T['2']||!T['10']||!T['30'])return '';
+  var M=[['2',8,'2 a'],['10',50,'10 a'],['30',92,'30 a']],V=[];M.forEach(function(m){V.push(T[m[0]].p);if(T[m[0]].pc!=null)V.push(T[m[0]].pc)});
+  var mn=Math.min.apply(null,V),mx=Math.max.apply(null,V),rg=mx-mn||.05,y=function(v){return (10+(mx-v)/rg*80).toFixed(1)};
+  var ligne=function(ch){if(M.some(function(m){return T[m[0]][ch]==null}))return '';return M.map(function(m){return m[1]+','+y(T[m[0]][ch])}).join(' ')};
+  var av=ligne('pc');
+  return '<div class="mt-obl-c" role="img" aria-label="'+esc('La courbe des taux : 2 ans '+mtTx(T['2'].p,3)+', 10 ans '+mtTx(T['10'].p,3)+', 30 ans '+mtTx(T['30'].p,3))+'">'
+    +'<div class="mt-obl-cg"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+(av?'<polyline class="av" points="'+av+'"/>':'')+'<polyline class="ap" points="'+ligne('p')+'"/></svg>'
+    +M.map(function(m){return '<i style="left:'+m[1]+'%;top:'+y(T[m[0]].p)+'%"></i>'}).join('')+'</div>'
+    +'<span aria-hidden="true">'+M.map(function(m){return '<i style="left:'+m[1]+'%">'+m[2]+'</i>'}).join('')+'</span></div>';
+}
+function mtB_taux(el,x){
+  var now=Date.now(),R=mtFedReunions(now),r=R[0];
+  if(x){
+    if(r){var ts=mtNyMs(r.date,840),d=ts-now,ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
+      x.innerHTML='<span class="mt-pil'+(d<=0?'':d<864e5?' ambre':'')+'" data-tip="Prochaine décision de la Fed : '+esc(mtDateC(r.date,{weekday:'long',day:'numeric',month:'long'}))+' à '+mtHM(ts)+'">'+mtIco('banque')
+        +'<span>'+(d<=0?'Fed : décision tombée':'Fed '+(ajd?'à '+mtHM(ts):esc(mtDateC(r.date)))+' · <b data-mt-dans="'+ts+'">'+mtDuree(d)+'</b>')+'</span></span>';
+    }else x.innerHTML='';
+  }
+  if(!MT.fed.d&&!MT.oblig.d&&!MT.fed.err&&!MT.oblig.err){el.innerHTML=mtAttente(false);return}
+  el.innerHTML='<div class="mt-tx"><div class="mt-tx-fed">'+mtFedHTML(now)+'</div><div class="mt-tx-obl">'+mtOblHTML(now)+'</div></div>';
+}
+// Pour le briefing : la Fed quand la réunion approche, le 10 ans quand il bouge, la courbe quand elle est inversée.
+function mtTauxBrief(now){
+  var L=[],p=0,R=mtFedReunions(now),r=R[0],O=MT.oblig.d&&MT.oblig.d.taux;
+  if(r){
+    var ts=mtNyMs(r.date,840),dj=(ts-now)/864e5,top=mtFedTop(r),ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
+    L.push('Fed '+(ajd?'<b>aujourd’hui à '+mtHM(ts)+'</b>':'le <b>'+esc(mtDateC(r.date))+'</b>')+' : '+top[1].toLowerCase()+' <b>'+mtProba(r[top[0]])+'</b>');
+    p=ajd?92:dj<=2?72:dj<=7?50:22;
+  }
+  if(O&&O['10']&&O['10'].pc!=null){
+    var d=(O['10'].p-O['10'].pc)*100,a=Math.abs(d);
+    L.push('10 ans <b>'+mtTx(O['10'].p,3)+'</b> ('+mtPb(d)+')');p=Math.max(p,a>=8?74:a>=5?52:18);
+    if(O['2']&&O['10'].p-O['2'].p<0){L.push('courbe 2 – 10 ans inversée');p=Math.max(p,40)}
+  }
+  return L.length?{p:p,h:L.join(' · ')}:null;
 }
 
 /* ══════════ Les poids lourds du Nasdaq ══════════ */
@@ -1123,7 +1565,7 @@ function mtB_carte(el){
    Une vraie synthèse, pas une copie des autres blocs : une phrase-titre (le jour, les annonces fortes, le
    mouvement attendu), puis les cinq choses qui comptent maintenant, de la plus pressante à la moins pressante.
    Chaque ligne porte la couleur du bloc d'où elle vient et y mène (mtAller) ; un bloc masqué n'a pas de lien. */
-var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','lourds'];
+var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','taux','lourds'];
 function mtB_briefing(el,x){
   if(typeof mtJournalPil==='function')mtJournalPil();else if(x)x.innerHTML='';
   var now=Date.now(),auj=mtParts(now,'Europe/Paris').iso,L=mtEvts(),S=mtSel(),Nv=MT.niveaux.n,C=MT.cotes.c,N=mtProchaine(now);
@@ -1179,6 +1621,8 @@ function mtB_briefing(el,x){
   // Le mouvement attendu : la part déjà faite.
   if(att&&nq){var ref=nq.veille&&nq.veille.c||nq.prix,fa=Math.round(Math.abs(nq.prix-ref)/att*100);
     lig.push({b:'mouvement',p:fa>=80?80:45,h:'NQ a fait <b>'+fa+' %</b> du mouvement attendu (±'+mtPx(att,0)+' pts)'})}
+  // Les taux : la Fed quand sa réunion approche, le 10 ans quand il bouge, la courbe quand elle est inversée.
+  var tx=mtTauxBrief(now);if(tx)lig.push({b:'taux',p:tx.p,h:tx.h});
   // Les poids lourds : un résultat aujourd'hui ou demain, sinon combien montent.
   var aNY=mtParts(now,'America/New_York').iso,Rr=(MT.resultats.r||[]).filter(function(r){return r.date===aNY||r.date===mtIsoPlus(aNY,1)});
   if(Rr.length)lig.push({b:'lourds',p:Rr.some(function(r){return r.date===aNY})?72:55,h:Rr.map(function(r){var l=MT_LOURDS.find(function(z){return z[0]===r.sym});return '<b>'+(l?l[1]:esc(r.sym))+'</b> publie '+esc(mtResTxt(r))}).join(' · ')});

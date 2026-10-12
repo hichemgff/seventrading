@@ -1,0 +1,286 @@
+/* Les taux américains, pour le Mode Trading (bloc « Les taux »).
+
+   GET /api/taux?q=fed → ce que les contrats fed funds disent des prochaines réunions de la Fed :
+     {t, fed:{bas, haut, effr, date}, reunions:[{date, sep, taux, dpb, cumul, dist:[[bas, p]…], baisse, statu, hausse,
+       plus:[bas, p], veille:{taux, baisse, statu, hausse, plus, dist}}], zq:[{ym, sym, taux, veille, maj}], calendrier, manque}
+   Une estimation de Minotor, calculée avec la méthode publiée par le CME pour son outil FedWatch (le CME n'ouvre pas
+   FedWatch à un usage libre : rien n'est lu chez lui) :
+     · chaque contrat fed funds 30 jours (ZQ, Yahoo, ~10 min de retard) donne le taux effectif moyen attendu sur son
+       mois : 100 − prix ;
+     · un mois sans réunion donne le taux au début et à la fin du mois ; un mois de réunion (décision le jour d, N jours,
+       le nouveau taux vaut dès le lendemain) : taux du mois = d/N × taux de départ + (N − d)/N × taux d'arrivée. Le
+       départ = l'arrivée de la réunion d'avant (ou le mois sans réunion d'avant) ; l'arrivée = le mois suivant s'il
+       n'a pas de réunion, sinon on la tire de l'équation ; pour la première réunion, le départ se tire du mois suivant ;
+     · variation attendue à une réunion, en crans de 25 pb : n = (arrivée − départ) / 0,25 ; on la répartit entre les
+       deux crans voisins (k = partie entière, k + 1 avec la probabilité n − k), réunion après réunion, en partant de la
+       fourchette actuelle : c'est l'arbre de FedWatch, qui donne la probabilité de chaque fourchette à chaque réunion.
+   La veille : le même calcul avec les clôtures de la séance d'avant. La fourchette et le taux effectif : la Fed de New
+   York (sinon FRED). Les dates des réunions : la page officielle du FOMC (gardée un jour), sinon le calendrier écrit
+   ci-dessous (relu sur la page officielle le 12 octobre 2026).
+
+   GET /api/taux?q=oblig → {t, taux:{'2':{p, pc, maj, jour, s:[[ms, v]…], src}, '10':…, '30':…}, manque}
+   Les rendements américains à 2, 10 et 30 ans (en %) : la courbe du jour (pas de 15 min) et la clôture de la séance
+   d'avant (17 h à New York). Source : les séries publiques des graphiques de MarketWatch (non documentées, un jeton
+   public de leurs pages) ; sinon Yahoo pour le 10 et le 30 ans (^TNX, ^TYX) et la courbe du Trésor américain pour le
+   2 ans ; en dernier recours, la courbe du Trésor (taux de clôture, publiés en fin de journée) pour les trois. */
+const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'};
+const MOIS_ZQ='FGHJKMNQUVXZ';
+function num(v){return typeof v==='number'&&isFinite(v)?v:null}
+function arr(v,d){return Math.round(v*Math.pow(10,d))/Math.pow(10,d)}
+const FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+function dateNY(ms){return FMT.format(new Date(ms))}
+async function texte(u,ms,h){
+  const r=await fetch(u,{headers:Object.assign({},UA,h||{}),signal:AbortSignal.timeout(ms||7000)});
+  if(!r.ok)throw new Error('statut '+r.status);
+  return r.text();
+}
+async function graphe(y,qs){
+  const j=JSON.parse(await texte('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(y)+'?'+qs));
+  return j&&j.chart&&j.chart.result&&j.chart.result[0]||null;
+}
+
+/* ══════════ La Fed ══════════ */
+// Les réunions du FOMC (jour de la décision, * = avec projections économiques), relues sur la page officielle le 12 octobre 2026.
+const FOMC_SECOURS=['2026-01-28','2026-03-18*','2026-04-29','2026-06-17*','2026-07-29','2026-09-16*','2026-10-28','2026-12-09*',
+  '2027-01-27','2027-03-17*','2027-04-28','2027-06-09*','2027-07-28','2027-09-15*','2027-10-27','2027-12-08*','2028-01-26'];
+const MOIS_EN={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+/* La page du FOMC : un panneau par année (« 2026 FOMC Meetings »), une ligne par réunion (mois, « 27-28* » ; une
+   réunion à cheval sur deux mois : « Apr/May », « 30-1 »). Les votes par écrit et les réunions imprévues ne comptent
+   pas. La note de bas de page annonce la première réunion de l'année d'après. */
+function fomcDates(html){
+  const out=[],vus={};
+  const ajoute=function(a,m,j,sep){if(!(a>2000&&m>=1&&m<=12&&j>=1&&j<=31))return;const d=a+'-'+String(m).padStart(2,'0')+'-'+String(j).padStart(2,'0');
+    if(vus[d])return;vus[d]=1;out.push({date:d,sep:!!sep})};
+  const P=String(html||'').split(/<h4>\s*<a[^>]*>\s*(?=\d{4} FOMC Meetings)/);
+  P.slice(1).forEach(function(bloc){
+    const a=+bloc.slice(0,4),re=/fomc-meeting__month[^>]*>\s*<strong>([^<]+)<\/strong>[\s\S]*?fomc-meeting__date[^>]*>([^<]+)</g;let r;
+    while((r=re.exec(bloc))){
+      const mois=r[1].trim().toLowerCase(),dt=r[2].trim();
+      if(/notation|unscheduled|cancel|conference call/i.test(dt))continue;
+      const m=/^(\d{1,2})(?:\s*-\s*(\d{1,2}))?\s*(\*)?/.exec(dt);if(!m)continue;
+      const noms=mois.split('/'),mo=MOIS_EN[(m[2]&&noms.length>1?noms[noms.length-1]:noms[0]).slice(0,3)];
+      ajoute(a,mo,+(m[2]||m[1]),m[3]);
+    }
+    const n=/two-day meeting is scheduled for ([A-Za-z]+) (\d{1,2})-(\d{1,2}), (\d{4})/.exec(bloc);
+    if(n)ajoute(+n[4],MOIS_EN[n[1].slice(0,3).toLowerCase()],+n[3],false);
+  });
+  return out.sort(function(x,y){return x.date<y.date?-1:1});
+}
+var CAL=null;
+async function calendrierFomc(){
+  if(CAL&&Date.now()-CAL.lu<24*3600e3)return CAL.v;
+  let v=null;
+  try{const L=fomcDates(await texte('https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',8000));if(L.length>=8)v={src:'fed',dates:L}}catch(_){}
+  if(!v)v={src:'secours',dates:FOMC_SECOURS.map(function(s){return {date:s.slice(0,10),sep:/\*$/.test(s)}})};
+  CAL={lu:Date.now(),v:v};
+  return v;
+}
+// La fourchette de la Fed et le taux effectif : la Fed de New York, sinon FRED (gardés six heures).
+var FED=null;
+async function fourchette(){
+  if(FED&&Date.now()-FED.lu<6*3600e3)return FED.v;
+  let v=null;
+  try{
+    const j=JSON.parse(await texte('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json',5000)),x=j&&j.refRates&&j.refRates[0];
+    const bas=x?Number(x.targetRateFrom):NaN,haut=x?Number(x.targetRateTo):NaN;
+    if(isFinite(bas)&&isFinite(haut)&&haut>=bas)v={bas:bas,haut:haut,effr:isFinite(Number(x.percentRate))?Number(x.percentRate):null,date:String(x.effectiveDate||'')};
+  }catch(_){}
+  if(!v){
+    const der=async function(id){const L=(await texte('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+id,7000)).trim().split(/\r?\n/).reverse();
+      for(const l of L){const c=l.split(','),n=parseFloat(c[1]);if(/^\d{4}-\d{2}-\d{2}$/.test(c[0])&&isFinite(n))return {d:c[0],v:n}}throw new Error('vide')};
+    const r=await Promise.all([der('DFEDTARL'),der('DFEDTARU')]);
+    v={bas:r[0].v,haut:r[1].v,effr:null,date:r[0].d>r[1].d?r[0].d:r[1].d};
+  }
+  FED={lu:Date.now(),v:v};
+  return v;
+}
+// Les contrats du mois en cours et des quatorze suivants.
+function moisZq(auj,n){
+  const out=[];let a=+auj.slice(0,4),mo=+auj.slice(5,7)-1;
+  for(let i=0;i<(n||15);i++){out.push({ym:a+'-'+String(mo+1).padStart(2,'0'),sym:'ZQ'+MOIS_ZQ[mo]+String(a%100).padStart(2,'0')+'.CBT'});mo++;if(mo>11){mo=0;a++}}
+  return out;
+}
+// Un contrat : le dernier prix et la clôture de la séance d'avant (la dernière barre d'un jour antérieur).
+async function contrat(sym){
+  const res=await graphe(sym,'range=5d&interval=1d');
+  if(!res)return null;
+  const m=res.meta||{},q=(res.indicators&&res.indicators.quote&&res.indicators.quote[0])||{};
+  const p=num(m.regularMarketPrice);if(p==null||p<=0)return null;
+  const tm=num(m.regularMarketTime),dj=tm?dateNY(tm*1000):null;let pc=null;
+  (res.timestamp||[]).forEach(function(t,i){const c=num(q.close&&q.close[i]);if(c!=null&&c>0&&(!dj||dateNY(t*1000)<dj))pc=c});
+  return {p:p,pc:pc,t:tm};
+}
+function joursMois(ym){return new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate()}
+/* Les taux de départ et d'arrivée de chaque mois de réunion (méthode FedWatch).
+   mois : [{ym, v (taux implicite du mois, en %)}] consécutifs depuis le mois en cours ; R : {ym: {date, sep}} ;
+   effr : le taux effectif publié (départ de secours). Une réunion déjà passée du mois en cours n'est pas montrée, mais
+   elle compte : le taux qui suit est le taux effectif publié. */
+function chaine(mois,R,effr,auj){
+  const out=[];let fin=null;
+  for(let i=0;i<mois.length;i++){
+    const m=mois[i],s=mois[i+1],r=R[m.ym];
+    if(m.v==null){fin=null;continue}
+    if(!r){fin=m.v;continue}
+    const N=joursMois(m.ym),d=+r.date.slice(8,10),libre=s&&!R[s.ym]&&s.v!=null;
+    if(r.date<auj){fin=libre?s.v:effr!=null?effr:m.v;continue}
+    let deb;
+    if(fin!=null)deb=fin;
+    else if(libre)deb=(m.v-(N-d)/N*s.v)/(d/N);
+    else deb=effr!=null?effr:m.v;
+    const f=libre?s.v:N-d>0?(m.v-d/N*deb)/((N-d)/N):deb;
+    out.push({date:r.date,sep:r.sep,deb:deb,fin:f});
+    fin=f;
+  }
+  return out;
+}
+// L'arbre : la probabilité de chaque fourchette (borne basse, en pb) après chaque réunion, depuis la fourchette actuelle.
+function arbre(bas0,etapes){
+  let D={};D[bas0]=1;
+  return etapes.map(function(e){
+    const n=(e.fin-e.deb)*100/25,k=Math.floor(n+1e-9),f=Math.min(1,Math.max(0,n-k)),N={};
+    Object.keys(D).forEach(function(b){
+      const p=D[b],ajoute=function(x,q){if(q>1e-7)N[x]=(N[x]||0)+q};
+      ajoute(+b+25*k,p*(1-f));ajoute(+b+25*(k+1),p*f);
+    });
+    D=N;return N;
+  });
+}
+function resume(D,bas0){
+  const L=Object.keys(D).map(Number).sort(function(a,b){return a-b});let ba=0,st=0,ha=0,plus=null;
+  L.forEach(function(b){const p=D[b];if(b<bas0)ba+=p;else if(b>bas0)ha+=p;else st+=p;if(!plus||p>plus[1]+1e-9)plus=[b,p]});
+  const r4=function(v){return arr(v,4)};
+  return {dist:L.map(function(b){return [arr(b/100,2),r4(D[b])]}).filter(function(x){return x[1]>=.0005}),baisse:r4(ba),statu:r4(st),hausse:r4(ha),plus:plus?[arr(plus[0]/100,2),r4(plus[1])]:null};
+}
+/* Le calcul entier, sans réseau (testé sur des relevés réels) : o = {fed:{bas, haut, effr}, zq:[{ym, taux, veille}],
+   reunions:[{date, sep}], auj}. */
+function fedwatch(o){
+  const R={};(o.reunions||[]).forEach(function(r){R[r.date.slice(0,7)]=r});
+  const bas0=Math.round(o.fed.bas*100),pa=function(ch){return o.zq.map(function(z){return {ym:z.ym,v:z[ch]}})};
+  const E=chaine(pa('taux'),R,o.fed.effr,o.auj),Ev=chaine(pa('veille'),R,o.fed.effr,o.auj);
+  const A=arbre(bas0,E),Av=arbre(bas0,Ev),ref=o.fed.effr!=null?o.fed.effr:E.length?E[0].deb:null;
+  return E.map(function(e,i){
+    const r=Object.assign({date:e.date,sep:!!e.sep,taux:arr(e.fin,3),dpb:arr((e.fin-e.deb)*100,1),cumul:ref!=null?arr((e.fin-ref)*100,1):null},resume(A[i],bas0));
+    const v=Ev.find(function(x){return x.date===e.date});
+    if(v){const iv=Ev.indexOf(v);r.veille=Object.assign({taux:arr(v.fin,3)},resume(Av[iv],bas0))}
+    return r;
+  });
+}
+
+/* ══════════ Les obligations ══════════ */
+const MW_JETON='cecc4267a0194af89ca343805a3e57af';
+const MW={'2':'TMUBMUSD02Y','10':'TMUBMUSD10Y','30':'TMUBMUSD30Y'};
+// La journée d'un instant sur le marché des Treasuries : la séance se clôt à 17 h à New York.
+function jourObl(ms){return dateNY(ms+7*3600e3)}
+// Les points d'une série → la dernière séance (au moins 3 points), sa courbe et la clôture de la séance d'avant.
+function seance(P,src){
+  const G=[];P.forEach(function(x){const j=jourObl(x[0]),g=G[G.length-1];if(!g||g.j!==j)G.push({j:j,P:[x]});else g.P.push(x)});
+  const ok=G.filter(function(g){return g.P.length>=3});
+  if(!ok.length)return null;
+  const der=ok[ok.length-1],av=ok[ok.length-2],S=der.P;
+  return {p:S[S.length-1][1],pc:av?av.P[av.P.length-1][1]:null,maj:S[S.length-1][0],jour:der.j,s:S.map(function(x){return [x[0],arr(x[1],3)]}),src:src};
+}
+// Les séries des graphiques de MarketWatch : cinq jours au pas de 15 minutes, une série par échéance.
+function mwLire(j){
+  const T=j&&j.TimeInfo&&j.TimeInfo.Ticks;if(!Array.isArray(T))return null;
+  const out={};
+  (j.Series||[]).forEach(function(s){
+    const k=Object.keys(MW).find(function(x){return MW[x]===s.Ticker});if(!k)return;
+    const P=[];(s.DataPoints||[]).forEach(function(d,i){const v=num(d&&d[0]);if(v!=null&&v>0&&T[i])P.push([T[i],v])});
+    const r=seance(P,'marketwatch');if(r)out[k]=r;
+  });
+  return Object.keys(out).length?out:null;
+}
+async function marketwatch(){
+  const q={Step:'PT15M',TimeFrame:'D5',EntitlementToken:MW_JETON,IncludeMockTick:false,FilterNullSlots:false,FilterClosedPoints:true,IncludeClosedSlots:false,
+    IncludeOfficialClose:true,InjectOpen:false,ShowPreMarket:false,ShowAfterHours:false,UseExtendedTimeFrame:true,WantPriorClose:true,IncludeCurrentQuotes:false,
+    ResetTodaysAfterHoursPercentChange:false,Series:Object.keys(MW).map(function(k){return {Key:'BOND/BX//'+MW[k],Dialect:'Charting',Kind:'Ticker',SeriesId:'s'+k,DataTypes:['Last']}})};
+  const t=await texte('https://api.wsj.net/api/michelangelo/timeseries/history?json='+encodeURIComponent(JSON.stringify(q))+'&ckey='+MW_JETON.slice(0,10),8000,
+    {'Dylan2010.EntitlementToken':MW_JETON,Accept:'application/json'});
+  return mwLire(JSON.parse(t));
+}
+// Yahoo : ^TNX (10 ans) et ^TYX (30 ans), au pas de 5 minutes sur la journée.
+async function yahoo(y){
+  const res=await graphe(y,'range=1d&interval=5m');if(!res)return null;
+  const m=res.meta||{},q=(res.indicators&&res.indicators.quote&&res.indicators.quote[0])||{},P=[];
+  (res.timestamp||[]).forEach(function(t,i){const c=num(q.close&&q.close[i]);if(c!=null&&c>0)P.push([t*1000,arr(c,3)])});
+  const p=num(m.regularMarketPrice)!=null?m.regularMarketPrice:P.length?P[P.length-1][1]:null;if(p==null)return null;
+  const maj=num(m.regularMarketTime)?m.regularMarketTime*1000:P.length?P[P.length-1][0]:Date.now();
+  return {p:p,pc:num(m.chartPreviousClose),maj:maj,jour:jourObl(maj),s:P,src:'yahoo'};
+}
+/* La courbe du Trésor américain (CSV de l'année, le plus récent en tête) : les deux dernières clôtures. */
+function tresorLire(csv){
+  const L=String(csv||'').trim().split(/\r?\n/);if(L.length<3)return null;
+  const tete=L[0].split(',').map(function(c){return c.replace(/"/g,'').trim()}),col={'2':tete.indexOf('2 Yr'),'10':tete.indexOf('10 Yr'),'30':tete.indexOf('30 Yr')};
+  const lignes=L.slice(1).map(function(l){const c=l.split(','),m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(c[0].trim());return m?{d:m[3]+'-'+m[1]+'-'+m[2],c:c}:null}).filter(Boolean)
+    .sort(function(a,b){return a.d<b.d?1:-1});
+  const out={};
+  Object.keys(col).forEach(function(k){
+    if(col[k]<0)return;
+    const V=lignes.map(function(l){return {d:l.d,v:parseFloat(l.c[col[k]])}}).filter(function(x){return isFinite(x.v)});
+    if(!V.length)return;
+    out[k]={p:V[0].v,pc:V[1]?V[1].v:null,maj:Date.parse(V[0].d+'T21:00:00Z'),jour:V[0].d,s:[],src:'tresor'};
+  });
+  return Object.keys(out).length?out:null;
+}
+async function tresor(){
+  const an=+dateNY(Date.now()).slice(0,4),u=function(a){return 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'+a
+    +'/all?type=daily_treasury_yield_curve&field_tdr_date_value='+a+'&page&_format=csv'};
+  let t=await texte(u(an),8000);
+  // Début janvier : moins de deux clôtures dans l'année, on y ajoute l'année d'avant.
+  if(t.trim().split(/\r?\n/).length<3){try{t=t.trim()+'\n'+(await texte(u(an-1),8000)).trim().split(/\r?\n/).slice(1).join('\n')}catch(_){}}
+  return tresorLire(t);
+}
+
+async function oblig(){
+  const manque=[];
+  let T=null;
+  try{T=await marketwatch()}catch(_){T=null}
+  if(!T||!T['2']||!T['10']||!T['30']){
+    if(!T)manque.push('marketwatch');
+    T=T||{};
+    const R=await Promise.all([T['10']?null:yahoo('^TNX').catch(function(){return null}),T['30']?null:yahoo('^TYX').catch(function(){return null}),tresor().catch(function(){return null})]);
+    if(!T['10']&&R[0])T['10']=R[0];
+    if(!T['30']&&R[1])T['30']=R[1];
+    ['2','10','30'].forEach(function(k){if(!T[k]&&R[2]&&R[2][k])T[k]=R[2][k]});
+    ['2','10','30'].forEach(function(k){if(!T[k])manque.push(k)});
+  }
+  return {taux:T,manque:manque};
+}
+
+module.exports=async function(req,res){
+  res.setHeader('Access-Control-Allow-Origin','*');
+  let q=(req&&req.query&&req.query.q)||'';
+  if(!q){try{q=new URL(req.url||'/','http://local').searchParams.get('q')||''}catch(_){q=''}}
+  try{
+    if(q==='fed'){
+      const auj=dateNY(Date.now()),Z=moisZq(auj,15),manque=[];
+      const R=await Promise.all([fourchette().catch(function(){manque.push('fourchette');return null}),calendrierFomc(),
+        Promise.all(Z.map(function(z){return contrat(z.sym).catch(function(){return null})}))]);
+      const F=R[0],C=R[1],Q=R[2];
+      if(!F)throw new Error('fourchette');
+      const zq=Z.map(function(z,i){const c=Q[i];if(!c)manque.push(z.sym);return {ym:z.ym,sym:z.sym,taux:c?arr(100-c.p,4):null,veille:c&&c.pc?arr(100-c.pc,4):null,maj:c&&c.t?c.t*1000:null}});
+      const reunions=fedwatch({fed:F,zq:zq,reunions:C.dates.filter(function(r){return r.date.slice(0,7)>=auj.slice(0,7)}),auj:auj});
+      if(!reunions.length)throw new Error('vide');
+      res.setHeader('Cache-Control','public, s-maxage=300, stale-while-revalidate=600');
+      res.status(200).json({t:Date.now(),fed:F,reunions:reunions,zq:zq,calendrier:C.src,manque:manque});
+      return;
+    }
+    if(q==='oblig'){
+      const o=await oblig();
+      if(!Object.keys(o.taux).length)throw new Error('vide');
+      res.setHeader('Cache-Control','public, s-maxage=60, stale-while-revalidate=120');
+      res.status(200).json({t:Date.now(),taux:o.taux,manque:o.manque});
+      return;
+    }
+    res.status(400).json({erreur:'q = fed ou oblig'});
+  }catch(e){
+    res.setHeader('Cache-Control','public, s-maxage=20');
+    res.status(502).json({erreur:'Source indisponible'});
+  }
+};
+// Pour les tests (outils/tests/mtrade.mjs) : le calcul et les lectures, sans réseau.
+module.exports.fedwatch=fedwatch;
+module.exports.fomcDates=fomcDates;
+module.exports.mwLire=mwLire;
+module.exports.tresorLire=tresorLire;
+module.exports.FOMC_SECOURS=FOMC_SECOURS;
