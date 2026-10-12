@@ -243,8 +243,8 @@
     ['s','Statistiques','stats',function(){switchView('stats')}],
     ['m','Cycles','firme',function(){switchView('sim')}],
     ['t','Mode Trading','ecran',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
-    ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
-    ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],
+    ['a','Comptabilité','compta',function(){switchView('compta-global')}],
+    ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];

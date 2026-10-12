@@ -21701,6 +21701,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cpt-n{min-width:0;flex:1}
 .mt-cpt-n b{display:block;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-cpt-n small{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;color:var(--mt-mu2);white-space:nowrap;overflow:hidden}
+.mt-cpt-n small>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mt-flat{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.04);border:1px solid var(--mt-ln);white-space:nowrap}
 .mt-flat svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 .mt-flat span{color:#fff;font-weight:600}
@@ -21857,6 +21858,10 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-niv+.mt-niv{margin-top:0;padding-top:0;border-top:0;padding-left:24px;border-left:1px solid var(--mt-ln)}
 }
 @container mtb (max-width:440px){
+  /* Au téléphone, la phase et la firme d'un compte passent sur deux lignes plutôt que d'être coupées. */
+  .mt-cpt-n small{align-items:flex-start}
+  .mt-cpt-n small .mt-ph{margin-top:5px}
+  .mt-cpt-n small>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .mt-cpt-g{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
   .mt-kv:nth-child(3){border-left:0;padding-left:0}
   .mt-ag{--ag:40px 8px minmax(0,1fr) 52px 52px}
@@ -21995,7 +22000,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mt-pj-feu i{width:14px;height:14px;border-radius:50%;background:var(--f);box-shadow:0 0 14px var(--f)}
 .mt-pj-i{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .mt-pj-i svg{width:18px;height:18px;fill:none;stroke:#F2F2F4;stroke-width:1.8;stroke-linecap:round}
-.mt-pj-l{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mt-pj-l{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mt-pj-l>b{font-size:14.5px;font-weight:600;color:#fff;line-height:1.3}
 .mt-pj.vert .mt-pj-l>b{color:var(--mt-vert-t)}.mt-pj.prudence .mt-pj-l>b{color:var(--mt-ambre-t)}.mt-pj.stop .mt-pj-l>b{color:var(--mt-rouge-t)}
 .mt-pj-l>span{font-size:12.5px;line-height:1.45;color:var(--mt-mu)}
@@ -22665,7 +22670,7 @@ html.v2-calme #mt{transition:none}
     </button>
   </div>
 
-  <div class="section-title">Accounts Tracking <button onclick="addAccount()" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">+ AJOUTER COMPTE</button></div>
+  <div class="section-title">Mes comptes <button onclick="addAccount()" style="margin-left:auto;font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1.5px;padding:6px 14px;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan);border-radius:2px;cursor:pointer;text-transform:uppercase">+ AJOUTER COMPTE</button></div>
   <div class="acc-bar" id="acc-bar"></div>
   <div class="accounts-grid" id="accounts-grid"></div>
 
@@ -23110,7 +23115,7 @@ html.v2-calme #mt{transition:none}
   <div class="chart-modal" onclick="event.stopPropagation()">
     <div class="chart-modal-header">
       <div>
-        <div class="chart-modal-title" id="chart-modal-title">EQUITY DETAILS</div>
+        <div class="chart-modal-title" id="chart-modal-title">Courbe du compte</div>
         <div class="chart-modal-sub" id="chart-modal-sub">—</div>
       </div>
       <div class="chart-modal-tabs">
@@ -24494,8 +24499,8 @@ function renderChartModal(){
   const stats=computeAccountStats(phaseData);
   const display=acc.displayName||accName;
 
-  document.getElementById('chart-modal-title').textContent=display+' — '+(currentPhase==='challenge'?'CHALLENGE':'FUNDED PAYOUT');
-  document.getElementById('chart-modal-sub').textContent=(acc.propFirm||'—')+' · $'+(acc.size/1000)+'K · '+stats.tradedDays+' sessions tradées';
+  document.getElementById('chart-modal-title').textContent=display+' — '+(currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
+  document.getElementById('chart-modal-sub').textContent=(acc.propFirm||'—')+' · $'+(acc.size/1000)+'K · '+stats.tradedDays+' séance'+(stats.tradedDays>1?'s':'')+' tradée'+(stats.tradedDays>1?'s':'');
 
   // Stats grid (7 KPIs)
   // Le signe devant le dollar, comme la frise des séances : « -$450 », jamais « $-450 ».
@@ -24503,13 +24508,13 @@ function renderChartModal(){
   const totalCls=stats.total>=0?'pos':'neg';
   const pfStr=stats.profitFactor===Infinity?'∞':stats.profitFactor.toFixed(2);
   document.getElementById('chart-modal-stats').innerHTML=`
-    <div class="cm-stat ${totalCls}"><div class="cm-stat-lbl">P&L Total</div><div class="cm-stat-val">${fmt(stats.total)}</div></div>
-    <div class="cm-stat cyan"><div class="cm-stat-lbl">Win Rate</div><div class="cm-stat-val">${stats.winRate.toFixed(0)}%</div></div>
-    <div class="cm-stat gold"><div class="cm-stat-lbl">Profit Factor</div><div class="cm-stat-val">${pfStr}</div></div>
-    <div class="cm-stat pos"><div class="cm-stat-lbl">Meilleur Jour</div><div class="cm-stat-val">${fmt(stats.best)}</div></div>
-    <div class="cm-stat neg"><div class="cm-stat-lbl">Pire Jour</div><div class="cm-stat-val">${fmt(stats.worst)}</div></div>
-    <div class="cm-stat neg"><div class="cm-stat-lbl">Max Drawdown</div><div class="cm-stat-val">${Math.round(stats.maxDD)>0?'-':''}$${Math.round(stats.maxDD).toLocaleString('en-US')}</div></div>
-    <div class="cm-stat ${stats.avgPerDay>=0?'pos':'neg'}"><div class="cm-stat-lbl">Moyenne / jour</div><div class="cm-stat-val">${fmt(Math.round(stats.avgPerDay))}</div></div>
+    <div class="cm-stat ${totalCls}"><div class="cm-stat-lbl">P&L total</div><div class="cm-stat-val">${fmt(stats.total)}</div></div>
+    <div class="cm-stat cyan"><div class="cm-stat-lbl">Réussite</div><div class="cm-stat-val">${stats.winRate.toFixed(0)}%</div></div>
+    <div class="cm-stat gold"><div class="cm-stat-lbl">Profit factor</div><div class="cm-stat-val">${pfStr}</div></div>
+    <div class="cm-stat pos"><div class="cm-stat-lbl">Meilleure séance</div><div class="cm-stat-val">${fmt(stats.best)}</div></div>
+    <div class="cm-stat neg"><div class="cm-stat-lbl">Pire séance</div><div class="cm-stat-val">${fmt(stats.worst)}</div></div>
+    <div class="cm-stat neg"><div class="cm-stat-lbl">Drawdown max</div><div class="cm-stat-val">${Math.round(stats.maxDD)>0?'-':''}$${Math.round(stats.maxDD).toLocaleString('en-US')}</div></div>
+    <div class="cm-stat ${stats.avgPerDay>=0?'pos':'neg'}"><div class="cm-stat-lbl">Moyenne / séance</div><div class="cm-stat-val">${fmt(Math.round(stats.avgPerDay))}</div></div>
   `;
 
   // Canvas based on mode
@@ -25878,7 +25883,7 @@ function openModal(accName){
   currentAccount=accName;
   const acc=getUserData().accounts[accName];
   const data=acc[currentPhase];
-  document.getElementById('modal-title').textContent=(acc.displayName||accName)+' — '+(currentPhase==='challenge'?'CHALLENGE DETAIL':'FUNDED PAYOUT DETAIL');
+  document.getElementById('modal-title').textContent=nomCompte(acc)+' — '+(currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
   // Pre-fill prop firm field for this account
   tvFirmeMenu('modal-propfirm',acc.propFirm);
   const displayNameInput=document.getElementById('modal-displayname');
@@ -26620,7 +26625,7 @@ document.getElementById('modal-displayname').addEventListener('input',e=>{
   // Update modal title live
   const title=document.getElementById('modal-title');
   if(title){
-    const phaseLabel=currentPhase==='challenge'?'CHALLENGE DETAIL':'FUNDED PAYOUT DETAIL';
+    const phaseLabel=currentPhase==='challenge'?'Challenge':(estLive(data.accounts[currentAccount])?'Live':'Financé');
     title.textContent=nomCompte(data.accounts[currentAccount])+' — '+phaseLabel;
   }
   const pt=document.getElementById('acc-page-title');
@@ -43825,7 +43830,7 @@ function jumpWeek(iso){
      ['Discipline','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
      ['Statistiques','stats','stats'],['Empire','couronne','empire'],['Cycles','firme','sim'],['Comparateur','comparer','comparateur'],
      ['Communauté','commu','commu'],['Mode Trading','ecran','_mt'],
-     ['Comptabilité globale','compta','compta-global'],['Comptabilité mensuelle','mois','compta-mensuel'],
+     ['Comptabilité','compta','compta-global'],['Mois par mois','mois','compta-mensuel'],
      ['Coffre-fort des payouts','coffre','payout']].forEach(function(v){
       if(!document.getElementById('view-'+v[2])&&v[2].charAt(0)!=='_')return;
       add('Aller à',v[1],v[0],'',function(){
@@ -43862,7 +43867,7 @@ function jumpWeek(iso){
         (data.accounting?data.accounting.payouts:[]).forEach(function(r){if(r.date)m[r.date.slice(0,7)]=1});
         return m})())
     ).filter(function(v,i,a){return v&&a.indexOf(v)===i}).sort().reverse().forEach(function(k){
-      add('Mois','mois',libMois(k),'Comptabilité mensuelle',function(){selectMonth(k);switchView('compta-mensuel')});
+      add('Mois','mois',libMois(k),'Mois par mois',function(){selectMonth(k);switchView('compta-mensuel')});
     });
     Object.keys((data.risk&&data.risk.days)||{}).sort().reverse().slice(0,40).forEach(function(k){
       const d=data.risk.days[k];
@@ -49929,7 +49934,7 @@ function a2TresorHTML(D){
   var ilya=Math.round((new Date(auj+'T12:00:00')-new Date(der.date+'T12:00:00'))/864e5);
   var roi=D.deps>0?tot/D.deps:0;
   // Quatre tuiles vivantes : une icône, une couleur, un petit graphique chacune (choix de l'utilisateur : « trop plat »).
-  var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.toISOString().slice(0,7);
+  var mois12=[];for(var mi=11;mi>=0;mi--){var dm=new Date(auj+'T12:00:00');dm.setDate(1);dm.setMonth(dm.getMonth()-mi);var km=dm.getFullYear()+'-'+String(dm.getMonth()+1).padStart(2,'0');
     mois12.push(pays.filter(function(p){return String(p.date).slice(0,7)===km}).reduce(function(x,p){return x+p.v},0))}
   var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
   // La bande d'instruments du coffre-fort (même dessin que le trésor du coffre : coffre.css, .vt-ks / .vt-k).
@@ -56031,7 +56036,7 @@ function mtB_comptes(el,x){
     var flCls=fl==null?'':fl-now<0?'passe':fl-now<5*60000?'rouge':fl-now<15*60000?'ambre':'';
     return {n:n,fl:fl,html:'<article class="mt-cpt '+ph+'">'
       +'<header><span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>'
-        +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i>'+MT_PH[ph]+(F?' · '+esc(F.nom):'')+'</small></div>'
+        +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F?' · '+esc(F.nom):'')+'</span></small></div>'
         +(fl!=null?'<span class="mt-flat '+flCls+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
       +'</header>'
       +'<div class="mt-cpt-g">'
@@ -64980,8 +64985,8 @@ function jdMenuReplier(off){
     ['s','Statistiques','stats',function(){switchView('stats')}],
     ['m','Cycles','firme',function(){switchView('sim')}],
     ['t','Mode Trading','ecran',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
-    ['a','Comptabilité globale','compta',function(){switchView('compta-global')}],
-    ['n','Comptabilité mensuelle','mois',function(){switchView('compta-mensuel')}],
+    ['a','Comptabilité','compta',function(){switchView('compta-global')}],
+    ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];
