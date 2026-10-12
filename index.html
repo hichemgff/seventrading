@@ -23487,7 +23487,12 @@ async function saveUserData(data){
   saveTimeout=setTimeout(async()=>{
     try{
       await jdEcrireUser(window.fbFns.doc(window.fbDb,'users',currentUser.uid),data);
-    }catch(e){console.error('Save error:',e)}
+    }catch(e){
+      console.error('Save error:',e);
+      // L'écriture part 400 ms après l'appel, qui a déjà répondu : sans ce signal, la
+      // pastille disait « Enregistré » même quand Firestore refusait le document.
+      try{document.dispatchEvent(new CustomEvent('jd-ecriture-echec',{detail:e}))}catch(_){}
+    }
   },400);
 }
 
@@ -63112,6 +63117,8 @@ function jdMenuReplier(off){
   }
   enveloppe();
   window.jdV2Enveloppe=enveloppe;
+  // L'écriture elle-même a échoué (Firestore l'a refusée) : la pastille le dit.
+  document.addEventListener('jd-ecriture-echec',function(){etat('err')});
 
   /* ── Raccourcis clavier : G puis une lettre, ? pour l'aide ── */
   var ALLER=[
@@ -63412,6 +63419,8 @@ function jdMenuReplier(off){
       return r;
     };
     w._v5=true;w._v2=true;window.saveUserData=w;
+    // L'écriture elle-même a échoué (Firestore l'a refusée), après le « Enregistré » de l'appel : l'île le dit.
+    document.addEventListener('jd-ecriture-echec',function(){if(interagi)ileDire('!','ko','Échec de l\'enregistrement','Tes dernières modifications ne sont pas enregistrées',6000)});
   })();
   function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||(a&&typeof nomBase==='function'?nomBase(a):n)}
   function guette(nom,test,dire){

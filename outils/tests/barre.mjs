@@ -63,6 +63,16 @@ await p.evaluate(()=>{try{closeSettings()}catch(e){}document.querySelectorAll('.
 await p.click('#hud-moi-b'); await p.waitForTimeout(200);
 await p.click('#hud-moi-pop button:has-text("Déconnexion")'); await p.waitForTimeout(200);
 console.log('déconnexion appelée :',await p.evaluate(()=>!!window.__sortie));
+// Une écriture que Firestore refuse (document trop gros, champ invalide…) : l'île et la pastille le disent,
+// au lieu d'un « Enregistré » (l'écriture part 400 ms après l'appel, qui a déjà répondu).
+await p.evaluate(()=>{const s=window.fbFns.setDoc;window.fbFns.setDoc=async function(d,v){if(/^users\//.test(d.path))throw new Error('refusée');return s.apply(this,arguments)}});
+await p.keyboard.press('Shift');
+await p.evaluate(()=>{saveUserData(getUserData())});await p.waitForTimeout(1200);
+const refus=await p.evaluate(()=>{const i=document.querySelector('.v2-ile.on'),v=document.querySelector('.v2-save.on');return {ile:i?i.textContent:'',pastille:v?v.textContent:''}});
+console.log('écriture refusée → « '+refus.ile+' » / « '+refus.pastille+' »');
+if(!/Échec/.test(refus.ile)||!/Échec/.test(refus.pastille)){console.log('ÉCHEC l’écriture refusée ne se voit pas');process.exitCode=1}
+// (le « Save error » de cette écriture refusée est voulu)
+for(let i=errs.length-1;i>=0;i--)if(/Save error/.test(errs[i]))errs.splice(i,1);
 console.log('fenêtres natives :',natives);
 console.log('erreurs :',errs.length?errs.join('\n'):'aucune');
 await fin();

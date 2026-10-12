@@ -50,6 +50,8 @@
       return r;
     };
     w._v5=true;w._v2=true;window.saveUserData=w;
+    // L'écriture elle-même a échoué (Firestore l'a refusée), après le « Enregistré » de l'appel : l'île le dit.
+    document.addEventListener('jd-ecriture-echec',function(){if(interagi)ileDire('!','ko','Échec de l\'enregistrement','Tes dernières modifications ne sont pas enregistrées',6000)});
   })();
   function nomDe(n){var a=(D().accounts||{})[n];return (a&&a.displayName)||(a&&typeof nomBase==='function'?nomBase(a):n)}
   function guette(nom,test,dire){
