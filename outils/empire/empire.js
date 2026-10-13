@@ -29,7 +29,9 @@
 var EMP={chron:false,terres:false,ouv:{},cap:0,nC:0,der:0};
 /* Les symboles façon SF Symbols (JD_SF, outils/apple/symboles.js). Quelques tracés sont dessinés sur une grille de 48 ou
    50 et non de 56 : leur cadre est recentré ici (sinon ils penchent vers le coin du haut). */
-var EMP_SFX={money_dollar_circle:'-4 -4 56 56',building_2:'-3 -5.35 56 56',building_columns:'-3 -3.75 56 56'};
+// Les symboles tombent tous à leur place sur la grille 56 × 56 (symboles.py applique les translate de Framework7) :
+// plus de recentrage à faire ici. EMP_SFX reste pour un symbole qui en aurait besoin.
+var EMP_SFX={};
 function empSF(n,c){var d=typeof JD_SF==='object'&&JD_SF&&JD_SF[n];if(!d)return '';
   return '<svg class="jd-sf emp-sf'+(c?' '+c:'')+'" viewBox="'+(EMP_SFX[n]||'0 0 56 56')+'" aria-hidden="true" focusable="false"><path fill="currentColor" d="'+d+'"/></svg>'}
 // Le symbole de chaque mission, de chaque personnage, de chaque source d'XP.

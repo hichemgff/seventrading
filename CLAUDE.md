@@ -383,7 +383,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   - Les tableaux en listes de macOS, des barres de défilement fines, **l'anneau de focus clair** (`outline-color`, plus l'or).
 - **`symboles.js`** — **les icônes façon SF Symbols** : `JD_SF` (145 tracés pleins sur la grille 56 × 56 de Framework7 Icons
   5.0.5, licence MIT recopiée en tête du fichier) et `jdSF(nom, classe)`. Fabriqué par
-  `python3 -I outils/apple/symboles.py <dossier svg de framework7-icons>` (la liste `NOMS`, tracés à deux décimales). Injecté
+  `python3 -I outils/apple/symboles.py <dossier svg de framework7-icons>` (la liste `NOMS`, tracés à deux décimales ; le `transform="translate(…)"` d'un tracé ou de son `<g>` est appliqué aux coordonnées — sinon une quinzaine de symboles, `money_dollar_circle`, `building_2`, `layers`… sortaient décalés en haut à gauche). Injecté
   **en tête** du bloc `JD-V2-JS` (`outils/design/injecte.py`) : le menu latéral (`JD_V2_SF` de `v2-body.js`), la palette
   (`ICO_SF` d'`index.html`) et l'aide (`ICA_SF` de `v3.js`) s'en servent d'eux-mêmes.
 - **`apple.js`** puis **`apple-icones.js`**, à la fin du bloc `JD-V2-JS` (le dernier de la page, après tous les modules) : la
@@ -756,7 +756,7 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclare `v2.css` passe (couche `v2fort`) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css`. Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
@@ -1277,8 +1277,8 @@ page », « c'est pas dans l'esprit du site » ; la salle de contrôle d'avant �
 édifices à fenêtres, ruines déchiquetées — est retirée : ne pas y revenir). Avec le nouveau design, `renderEmpire` dessine l'hôte
 `#emp` (`data-casse="non"`, `empRendre`) ; l'ancien thème garde la carte d'autrefois (`mapx*`, `#emp-host`, arrêtée et vidée en
 v2). Préfixe `emp-`, état `EMP` (`chron`, `terres`, `ouv` = listes dépliées, `cap`). Les pièces du socle (`apAnneau`, `apProg`,
-`.ap-gr` / `.ap-li` / `.ap-tu`, `.ap-badge`, `.ap-date`), le verre sombre du site, les symboles `JD_SF` par `empSF` (qui recentre
-les tracés dessinés sur une grille de 48 ou 50 : `EMP_SFX`) ; mise en page par requêtes de conteneur `emp`. Le vert ne dit qu'un
+`.ap-gr` / `.ap-li` / `.ap-tu`, `.ap-badge`, `.ap-date`), le verre sombre du site, les symboles `JD_SF` par `empSF` (`EMP_SFX`,
+vide : `symboles.py` place déjà chaque tracé sur la grille 56 × 56) ; mise en page par requêtes de conteneur `emp`. Le vert ne dit qu'un
 gain (payouts, net positif, validé ou payé), le rouge une perte ou une ruine, l'or seulement l'action principale ; le reste blanc
 ou gris.
 - **L'en-tête** : « Empire » en grand titre, sa phrase grise.
@@ -1310,7 +1310,7 @@ ou gris.
 - **La chronique** `#emp-chron` : les 12 derniers mois en barres pleines (victoires vertes au-dessus, chutes rouges en dessous,
   chaque moitié haute comme son plus grand mois), **les temps forts** (premier édifice, meilleur mois, plus gros payout, mois le
   plus dur), puis les événements (`mapxDonnees().evts`, 8 puis 60), chacun sur sa page de calendrier `.ap-date` (le jour écrit
-  en capitales dans le texte : la couche v2 annule `text-transform`), un payout en vert, clic = la fiche.
+  en capitales), un payout en vert, clic = la fiche.
 - **Compte neuf** : la carte héros (« Ajouter un compte » en action principale, le 3D à côté), « Comment l'empire grandit » en
   quatre lignes (`.emp-pa`), les personnages à débloquer. Sans le monde chargé, niveau, or, personnages et missions s'effacent
   sans rien casser.
