@@ -111,7 +111,7 @@ for(const [nom,js] of etats){
       const txt=ownTxt(e);
       // texte vert / rouge sans chiffre
       const c=prem(s.color);
-      if(txt&&c&&(c.t==='v'||c.t==='r')&&c.a>.5&&!ctrl){if(c.t==='v'?!GAIN.test(txt):!PERTE.test(txt))note('accent',e,'texte '+(c.t==='v'?'vert':'rouge')+' sans chiffre',txt)}
+      if(txt&&c&&(c.t==='v'||c.t==='r')&&c.a>.5&&!ctrl&&!(/^[+−\-]?[$€%]?$/.test(txt)&&/\d/.test((e.parentElement||e).textContent||''))){if(c.t==='v'?!GAIN.test(txt):!PERTE.test(txt))note('accent',e,'texte '+(c.t==='v'?'vert':'rouge')+' sans chiffre',txt)}
       // bordures
       const bords=['Top','Right','Bottom','Left'].map(k=>{const w=parseFloat(s['border'+k+'Width'])||0;const x=w>=.8&&s['border'+k+'Style']!=='none'?prem(s['border'+k+'Color']):null;return x&&x.t&&x.a>=.25?{k,w,x,st:s['border'+k+'Style']}:null});
       const nb=bords.filter(Boolean);
