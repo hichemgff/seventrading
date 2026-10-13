@@ -25,7 +25,7 @@ const blancSurCertificat=()=>p.evaluate(()=>{
   const teinte=c=>{const m=String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(!m)return 0;const v=[+m[1],+m[2],+m[3]];return Math.max(...v)-Math.min(...v)};
   const out=[];let n=0;
   document.querySelectorAll('#dsc *,#dsc-cfg *').forEach(e=>{
-    const s=getComputedStyle(e);if(s.display==='none'||!/rgba\((47, 203, 110|242, 85, 90|255, 159, 67), 0\.17\)/.test(s.backgroundImage))return;
+    const s=getComputedStyle(e);if(s.display==='none'||!/rgba\((48, 209, 88|255, 69, 58|255, 159, 67), 0\.17\)/.test(s.backgroundImage))return;
     if(!e.getBoundingClientRect().width)return;n++;
     [e,...e.querySelectorAll('*')].forEach(x=>{
       if(x.closest('.jd-flogo,img'))return;const cs=getComputedStyle(x);
@@ -165,7 +165,7 @@ await p.waitForTimeout(400);await p.screenshot({path:S+'shots/disc_cfg_'+W+'.png
 const t0=await p.evaluate(()=>[...document.querySelectorAll('#dsc-cfg .cpa-tabs button')].map(b=>b.innerText.replace(/\d+$/,'').trim()+(b.classList.contains('on')?'*':'')).join(','));
 ok(t0==='Règles*,Mes règles','tous les comptes : « Règles » par défaut, puis « Mes règles » ('+t0+')');
 const mo=await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#dsc-cfg .cpa-mode button.on'));return s.color+' | '+s.backgroundImage.slice(0,60)});
-ok(!/255, 138, 142|242, 85, 90/.test(mo),'« Tous les comptes » choisi en verre clair, pas au rouge des dépenses ('+mo+')');
+ok(!/255, 69, 58/.test(mo),'« Tous les comptes » choisi en verre clair, pas au rouge des dépenses ('+mo+')');
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(2)');await p.waitForTimeout(200);
 const ap0=await p.evaluate(()=>document.querySelector('#dsc-cfg .cpa-lot-h span').innerText);
 await p.fill('#dsc-new','Pas plus de 3 trades par séance');await p.press('#dsc-new','Enter');await p.waitForTimeout(200);

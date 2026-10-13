@@ -128,7 +128,7 @@ const F=await p.evaluate(()=>{const qa=s=>[...document.querySelectorAll(s)];cons
 ok(F.n===F.g&&F.noms,'une plaque par firme, dans l’ordre ('+F.n+')');
 ok(F.rang==='01,02,03'&&F.fc,'rang en filigrane et couleur de chaque firme ('+F.rang+')');
 ok(F.logos>=F.n-1,'les logos du comparateur ('+F.logos+' / '+F.n+')');
-ok(F.prix==='rgb(75, 224, 138)','le prix des tailles en vert, comme dans le comparateur (sur le verre gris)');
+ok(F.prix==='rgb(48, 209, 88)','le prix des tailles en vert (le vert d’Apple), comme dans le comparateur (sur le verre gris)');
 ok(F.prixOn==='rgb(242, 242, 244)','la taille choisie est teintée : son prix passe en blanc (pas de vert sur le vert)');
 ok(F.code&&F.code.col==='rgb(241, 219, 148)'&&/gradient/.test(F.code.bg),'le code promo en verre doré (texte or pâle, pas d’or plein)');
 ok(F.listes>0&&F.listes===F.listesMaison&&F.rails>0,'formules : rail jusqu’à trois, liste maison au-delà ('+F.rails+' rails, '+F.listes+' listes, toutes à l’habit maison)');

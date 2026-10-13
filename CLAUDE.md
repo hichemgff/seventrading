@@ -183,7 +183,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   L'ancien « Entrées et sorties de la séance » (`rpBloc` du carnet) est retiré.
   **Le graphique refait** (choix de l'utilisateur : « upgrade le design du graphique ») : en-tête à icône (titre, nombre de trades,
   plage horaire), le contrat en pastille neutre, la bande du résumé `.sg-res` (net de la séance, trades longs / shorts, réussite,
-  meilleur · pire trade), liseré du haut au ton du net ; bougies pleines `#22A55C` / `#E0474E`, réticule gris discret — plus d'or.
+  meilleur · pire trade), liseré du haut au ton du net ; bougies pleines `#30D158` / `#FF453A` (le vert et le rouge d'Apple), réticule gris discret — plus d'or.
   **Le graphique se montre dès que la séance est ouverte** (choix de l'utilisateur), au-dessus du dépliant, qui s'appelle
   **« Détail de la séance »** (anciennement « Carnet de la séance ») ; ses bougies ne se chargent que pour une séance ouverte
   (`sgMonterTout` saute les `.day-card` repliées, `jourBascule` le monte à l'ouverture).
@@ -1819,7 +1819,7 @@ certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDe
 story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. **Deux tons** (`vcTon`, choix de l'utilisateur :
 « en vert pour les payouts et les challenges, en or juste pour le record ») : **vert** — la matière de la carte certificat :
 fond noir, lueur verte dans le coin, liseré et équerres au vert sombre, « CERTIFICAT » / « VALIDÉ » et le montant en vert
-plein `#4BE08A` (sans dégradé ni lueur), médaille au dégradé vert → noir avec **le taureau en blanc** (`vcTaureauBlanc`),
+plein `#30D158` (sans dégradé ni lueur), médaille au dégradé vert → noir avec **le taureau en blanc** (`vcTaureauBlanc`),
 signature en blanc ivoire — pour tous les payouts et les challenges validés ; **or** pour **le record** seul (le plus gros
 payout, la même règle que la vitrine : `C.record`), avec une pastille « ★ RECORD » au-dessus de la médaille et « Ton plus gros
 payout ». La marque (taureau de l'en-tête, TRADING) garde son or. La fenêtre suit le ton (`#vc-ov.vert` / `.or`). Contenu : marque, logo de la firme,
@@ -1897,11 +1897,25 @@ Hichem). Les repères de données (cases du calendrier « parfait », cases coch
 `orverre.mjs` (parcourt les vues et les fenêtres, liste tout bouton encore en or plein ; « liste » pour le détail ;
 et 390 844).
 
+### Le vert et le rouge d'Apple (choix de l'utilisateur, définitif)
+
+« Le vert et le rouge d'Apple » (couleurs système du mode sombre) : **un seul vert `#30D158`** et **un seul rouge `#FF453A`**,
+partout où il y avait du vert ou du rouge — marques des graphiques (barres, capsules, jauges, code-barres : `--ch-v` / `--ch-r`),
+traits et points des courbes (`--ch-lv` / `--ch-lr`), chiffres et texte (`--v-txt` / `--r-txt`), matière translucide du
+certificat (`--ve`, `--ve-p`, `--rc-*`…), anneaux. Les trois verts d'avant (barres `#22A55C`, traits `#2FCB6E`, texte `#4BE08A`)
+et les trois rouges (`#E0474E`, `#F2555A`, texte `#FF8A8E`, avec `#E5484D`) ne font plus qu'un ; structure, opacités et règles
+inchangées. Nuances : vert foncé `#248A3D`, pâles `#8DE6A3`, `#C1F1CD`, `#E0F8E6`, rouge pâle `#FFB5B0` ; anneaux (voir plus bas) ;
+teintes pleines de survol des barres `#18692C` / `#7C221C`. Toute autre nuance de vert ou de rouge prend la teinte d'Apple à la
+même clarté. Gardent leurs couleurs : les marques (Google, YouTube, Trustpilot, le rouge de FinancialJuice `#B4232A` et son éclair),
+les firmes (`#1D7443`, palette de `v7.js`), les avatars, les identités (Mode Trading, lexique), le monde (`outils/monde/`),
+Before 30, et la palette néon de l'ancien thème (`#00FF88`, `#FF3040`…), invisible dans le nouveau design. Ne pas réintroduire
+les anciens verts et rouges.
+
 ### Jamais de dégradé sur le vert ou le rouge (choix de l'utilisateur)
 
 « Quand tu mets les couleurs rouge ou vert, je ne veux pas de dégradé, ça fait moche » : un montant, une barre, une
-jauge, une case ou une aire en vert / rouge est d'**une seule couleur pleine** (`#2FCB6E` / `#4BE08A` en texte,
-`#F2555A` / `#FF8A8E` en texte) — plus de texte en dégradé (`background-clip:text`), plus de barre en dégradé. Fait
+jauge, une case ou une aire en vert / rouge est d'**une seule couleur pleine** (le vert `#30D158`, le rouge `#FF453A` d'Apple,
+voir plus bas) — plus de texte en dégradé (`background-clip:text`), plus de barre en dégradé. Fait
 dans la comptabilité, le calendrier (cases, code-barres, instruments, tours du relief) et le graphique « Mois par mois »
 (`renderMoneyChart`). Un nouveau bloc : couleur pleine.
 
@@ -1909,24 +1923,24 @@ dans la comptabilité, le calendrier (cases, code-barres, instruments, tours du 
 
 « J'aime pas l'effet transparent vert et rouge » sur les barres, curseurs et courbes, « la courbe doit être beaucoup plus
 visible et plus design », « je veux plus d'effet transparent sur les curseurs, courbes, graphiques » : **les marques des
-graphiques sont pleines**, à la manière d'Apple — barres, capsules, jauges, code-barres, barres fendues en `#22A55C` / `#E0474E`
-(les couleurs des bougies du graphique de la séance ; `--ch-v` / `--ch-r` de `vert.css`, `--vb-f` / `--rb-f` y renvoient, sans
-trait autour), traits et points des courbes en `#2FCB6E` / `#F2555A` (`--ch-lv` / `--ch-lr`), l'équilibre en orange plein ;
+graphiques sont pleines**, à la manière d'Apple — barres, capsules, jauges, code-barres, barres fendues en `#30D158` / `#FF453A`
+(le vert et le rouge d'Apple, ceux des bougies du graphique de la séance ; `--ch-v` / `--ch-r` de `vert.css`, `--vb-f` / `--rb-f` y
+renvoient, sans trait autour), traits et points des courbes des mêmes couleurs (`--ch-lv` / `--ch-lr`), l'équilibre en orange plein ;
 **plus d'aire** sous les courbes, un trait plein et épais (2,6 à 3 px), les points pleins cerclés de la couleur de la plaque
-(`#141416`), le dernier plus gros ; au survol, les autres barres passent à une teinte **pleine plus sombre** (jamais d'opacité) ;
+(`#141416`), le dernier plus gros ; au survol, les autres barres passent à une teinte **pleine plus sombre** (`#18692C` / `#7C221C`, jamais d'opacité) ;
 le viseur gris plein `#5A5A61` ; l'étiquette de la dernière valeur en pastille pleine (texte blanc). **Le découpage vert / rouge
 d'une courbe** passe par `jdDecoupeSigne` (`comptes.js`, aussi utilisé par la fiche et les Statistiques) : chaque tronçon prend
 la couleur de son signe, seul l'endroit où la courbe croise zéro change de couleur à la hauteur du zéro (un découpage à la hauteur
 du zéro teintait des deux couleurs un tronçon qui longe zéro). Restent translucides : les lisérés et la matière du certificat,
-les points « en direct » et les pastilles d'état, les cases du calendrier (chaleur). Le vert pâle `#4BE08A` reste aux chiffres.
+les points « en direct » et les pastilles d'état, les cases du calendrier (chaleur). Les chiffres prennent le même vert, plein.
 Tests : `vert.mjs` (les couleurs pleines des graphiques passent, `PLEINS`), la palette de `stats2.mjs` (un vert translucide sur
 une barre ou un point est signalé).
 
 ### Un seul vert (choix de l'utilisateur)
 
 Le turquoise d'autrefois (`#14B8A6`, `#2DD4BF`, `#5EEAD4`, `#0D9488`, « tire sur le cyan ») est remplacé **partout** par le
-même vert que les gains : `#2FCB6E` (base, `--v-green`), `#4BE08A` (clair), `#7DEBA8` (pâle), `#1C9E5A` (foncé),
-`#B5F7CF` / `#D9FBE7` (très pâles), dans tous les modules (`outils/*`), la couche v2 et les parties d'origine
+même vert que les gains, celui d'Apple : `#30D158` (base et chiffres, `--v-green`), `#8DE6A3` (pâle), `#248A3D` (foncé),
+`#C1F1CD` / `#E0F8E6` (très pâles), dans tous les modules (`outils/*`), la couche v2 et les parties d'origine
 d'`index.html` (objectifs d'autrefois, jalons, cycles, graphique « Mois par mois » `CH_IN`). La phase **Financé** prend
 ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduire de turquoise.
 
@@ -1935,14 +1949,15 @@ ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduir
 Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette
 couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
 « arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
-- **Le vert pâle `#4BE08A` ne sert qu'aux chiffres et au texte** (montants, pourcentages, « Payé », « Validé »).
+- **Le vert plein ne sert qu'aux chiffres et au texte** (montants, pourcentages, « Payé », « Validé ») : `#30D158`, le vert d'Apple
+  (autrefois un vert pâle à part, `#4BE08A`).
 - **Tout élément** — anneau, arc, crans, liseré, bord, icône — prend **le vert sombre du
   liseré de la carte certificat** (les graphiques — barres, courbes, points, curseurs — sont pleins, voir plus haut) (troisième demande, « même ça c'est le vert que j'aime pas », sur des anneaux à 62 % et
-  des points à 85 %) : `#2FCB6E` en transparence, **jamais plus vif que le liseré** (`--ve` et `--ve-t` .45 pour les
+  des points à 85 %) : `#30D158` en transparence, **jamais plus vif que le liseré** (`--ve` et `--ve-t` .45 pour les
   lisérés, bords, anneaux, crans, traits et courbes ; `--ve-p` .55 pour les points et les icônes ; `--ve-l` lueur .22) —
-  règle chiffrée : canal vert × opacité ≤ 120 ; jamais de `#2FCB6E` plein ni d'aplat vert. Matières : la carte
+  règle chiffrée : canal vert × opacité ≤ 124 (`#30D158` jusqu'à 59 %) ; jamais de `#30D158` plein ni d'aplat vert. Matières : la carte
   certificat (fond noir, lueur verte dans le coin, liseré `--ve` : `--vc-f` / `--vc-b`) et la barre au trait (un trait net
-  `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#F2555A` sur les éléments, `#FF8A8E` en texte).
+  `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#FF453A` : en transparence sur les éléments, plein en texte).
 - Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
   comptes, de la comptabilité et du calendrier (point « en direct », courbe, ses points, son aire).
 - **Sur un fond vert sombre, le contenu est blanc** (quatrième demande : « quand il y a le fond vert sombre, pas besoin de
@@ -1956,7 +1971,8 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   fenêtre « agrandir » — à la matière du certificat —, coches de la Discipline, sceau du coffre, pastilles du monde…). Test : `vert.mjs noir`.
 - **Les anneaux : le dégradé vert → noir, en plein, de la carte « Challenge validé »** (choix de l'utilisateur : « je veux pas voir
   ce vert [translucide] dans les anneaux nulle part ») : dégradés SVG communs `#jd-an-v` / `#jd-an-r` (posés par `v12.js`),
-  `--ve-an` / `--re-an` dans `vert.css` (`url(#jd-an-v) #1A7842` : une couleur pleine de secours) — cadrans des comptes, de
+  `--ve-an` / `--re-an` dans `vert.css` (`url(#jd-an-v) #1C7B34` : une couleur pleine de secours ; vert `#26A746` → `#18692C` →
+  `#08240F`, rouge `#CC372E` → `#80231D` → `#2E0C0A`, secours `#9E2B24`) — cadrans des comptes, de
   l'accueil, de la fiche, anneaux des pages ; un seul trait, **sans lueur ni double cercle** — l'effet « tube » (liseré +
   cœur sombre) a été essayé puis refusé (« flou », « horrible ») : ne pas y revenir. Les pastilles d'état (« Financé », « Au-dessus
   de la base ») et le montant d'une séance validée : texte blanc.
@@ -1979,9 +1995,10 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
 Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après `or-rare.css`) ; chaque règle est forcée par
 `html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe devant les règles des modules, même en
 `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde (`#md`), l'écran d'accès, le bilan,
-Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert pâle, le reste en vert profond.
+Before 30 et les avatars ne sont pas touchés. Un nouveau bloc vert : chiffre en vert plein `#30D158`, le reste en vert profond (le même,
+en transparence).
 Test : `vert.mjs` — fonds délavés (sans option), `rouge`, `traits` (anneaux et arcs épais en vert pâle ou plein), `pale`
-(le vert pâle sur un élément), `vif` (un élément plus vif que le liseré du certificat : canal vert × opacité > 120),
+(un vert plus pâle que `#30D158` sur un élément), `vif` (un élément plus vif que le liseré du certificat : canal vert × opacité > 124),
 `surfond` (un texte, un chiffre ou une icône verts sur un fond vert sombre — ou rouges sur rouge), `noir` (un texte ou une
 icône sombres sur un fond vert ou rouge), `blanc` (le blanc en accent) ; `seul=vue,…` ; et 390 844.
 
@@ -2108,7 +2125,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   `cptCadranHTML` ne sert plus qu'à la fiche) : **le haut** `.cpt-hero` — « P&L du challenge » / « Gain dans le compte », le
   chiffre en grand (34 px) qui compte **en blanc** (choix de l'utilisateur, quel que soit le ton) et sa phrase, le solde et
   son % à droite — puis **la piste** (`cptPisteHTML`, `.cpt-pst`) : l'avancement en capsule pleine à la couleur du compte
-  (`--cs` : vert #22A55C, rouge, violet live, orange à l'équilibre), le repère « Mode boss » à mi-chemin, le repère orange du
+  (`--cs` : vert #30D158, rouge #FF453A, violet live, orange à l'équilibre), le repère « Mode boss » à mi-chemin, le repère orange du
   buffer d'Apex (la piste d'un Apex va jusqu'au payout, buffer + payout), un curseur plein cerclé de la carte, « Départ ·
   Mode boss · Objectif $3K » dessous ; **courbe** du P&L cumulé **au dessin de la courbe des objectifs** (choix de l'utilisateur ;
   `cptCourbeHTML`, `.cpt-skw` de 132 px, trait plein de 2,6 px sans aire : cadre sombre, zéro et objectif en pointillés — l'objectif du challenge, ou l'étape du
@@ -2188,7 +2205,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   la séance), saisie trailing, explication. Retraits : buffer et payout visé en tête, solde / retirés / retirable / prochaine étape, une
   ligne certificat par payout (page de date, n°, séance, montant, part « pour toi », retirer). Règles : la section d'index.html devient une
   plaque (`cpdReglesRendre`, mot « Règles »), cartes à icône certificat (clip vert, danger rouge), numéro en filigrane, champs éditables
-  soulignés au survol, retirer au survol. **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#4BE08A` franc, liseré
+  soulignés au survol, retirer au survol. **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#30D158` franc (le vert d'Apple), liseré
   vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
   jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
   cartes, cases du calendrier, pastilles et icônes à la matière du certificat (`--cg-f` / `--cg-b`, rouge `--cr-*`), barres en
@@ -2382,7 +2399,7 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
-node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
+node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 

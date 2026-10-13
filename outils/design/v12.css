@@ -19,10 +19,10 @@ html.v2 #modal-days .day-card:is(#jd-v12,.day-card){
   -webkit-backdrop-filter:var(--lg-flou,blur(22px) saturate(185%));backdrop-filter:var(--lg-flou,blur(22px) saturate(185%))}
 /* La couleur qui faisait le sens de chaque carte reste, en lueur dans le coin. */
 html.v2 .st-note-g,html.v2 .cfg-grid .target-config{--teinte-v12:rgba(212,175,55,.13)}
-html.v2 :is(.st-pos-g,.adm-err),html.v2 .st-jal .st-note-g{--teinte-v12:rgba(242,85,90,.14)}
+html.v2 :is(.st-pos-g,.adm-err),html.v2 .st-jal .st-note-g{--teinte-v12:rgba(255,69,58,.14)}
 html.v2 .sim-tot{--teinte-v12:rgba(212,175,55,.16)}
 html.v2 :is(.b30-top,.b30-split,.b30-flux){--teinte-v12:rgba(47,129,247,.16)}
-html.v2 .adm-err:is(#jd-v12,.adm-err){border-color:rgba(242,85,90,.3)!important}
+html.v2 .adm-err:is(#jd-v12,.adm-err){border-color:rgba(255,69,58,.3)!important}
 html.v2 :is(.b30-top,.b30-split,.b30-flux):is(#jd-v12,div){border-color:rgba(47,129,247,.24)!important}
 html.v2 .sim-tot:is(#jd-v12,.sim-tot){border-color:rgba(212,175,55,.26)!important}
 html.v2 .st-j:hover{box-shadow:var(--lg-arete),0 0 0 1px rgba(212,175,55,.2),0 18px 40px -22px rgba(0,0,0,.95)!important}
@@ -35,7 +35,7 @@ html.v2 :is(.sim-tot,.b30-top)::before{left:24px!important;right:24px!important}
 /* ── Les lignes de liste ── */
 html.v2 .st-m:is(#jd-v12,.st-m),html.v2 .st-ng-r:is(#jd-v12,.st-ng-r){clip-path:none!important;border-radius:12px!important;
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),rgba(12,12,14,.4)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
-html.v2 .st-ng-r.top:is(#jd-v12,.st-ng-r){background:linear-gradient(90deg,rgba(47,203,110,.12),rgba(12,12,14,.4) 60%)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.35)!important}
+html.v2 .st-ng-r.top:is(#jd-v12,.st-ng-r){background:linear-gradient(90deg,rgba(48,209,88,.12),rgba(12,12,14,.4) 60%)!important;box-shadow:inset 0 0 0 1px rgba(48,209,88,.35)!important}
 html.v2 .cr-liste .cr-r:nth-child(odd){background:rgba(255,255,255,.018)}
 html.v2 .acc-rules-add:is(#jd-v12,.acc-rules-add){clip-path:none!important;border-radius:999px!important}
 html.v2 .m3-entree{clip-path:none!important}
@@ -54,8 +54,8 @@ html.v2 .cal-d.today{border-radius:12px;box-shadow:inset 0 0 0 1px rgba(212,175,
 
 /* ── Petites pastilles de résultat (comptabilité) à la place des émojis ── */
 .jd-pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-.jd-pt.ok{background:rgba(47,203,110,.55);box-shadow:0 0 0 3px rgba(47,203,110,.15)}
-.jd-pt.ko{background:#F2555A;box-shadow:0 0 0 3px rgba(242,85,90,.15)}
+.jd-pt.ok{background:rgba(48,209,88,.55);box-shadow:0 0 0 3px rgba(48,209,88,.15)}
+.jd-pt.ko{background:#FF453A;box-shadow:0 0 0 3px rgba(255,69,58,.15)}
 
 /* ── L'ancienne police « machine à écrire » (Share Tech Mono) pointe désormais sur
    Geist, comme le reste du texte (v2-head.html) ; les chiffres gardent leur

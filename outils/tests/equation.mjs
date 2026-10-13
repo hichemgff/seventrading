@@ -707,7 +707,7 @@ const couleurs=await p.evaluate(()=>{
 });
 const F4=couleurs.secs.map(s=>s.id.replace('eq-f-','')).join('|'),cs4=couleurs.secs.map(s=>s.c);
 ok(F4==='marche|moment|comptes|entree'&&couleurs.secs.map(s=>s.titre).join('|')==='Le marché|Le moment|Tes comptes|À chaque entrée','quatre familles en sections : '+couleurs.secs.map(s=>s.titre+' '+s.c).join(' · '));
-ok(new Set(cs4).size===4&&cs4.every(c=>/^#[0-9A-F]{6}$/.test(c))&&!cs4.some(c=>['#2FCB6E','#4BE08A','#F2555A','#FF8A8E','#D4AF37','#F0B44C','#F5A524','#14B8A6','#2DD4BF'].includes(c)),'quatre couleurs d’identité, toutes différentes, aucune couleur d’état (vert, rouge, ambre, or) ni turquoise');
+ok(new Set(cs4).size===4&&cs4.every(c=>/^#[0-9A-F]{6}$/.test(c))&&!cs4.some(c=>['#30D158','#FF453A','#D4AF37','#F0B44C','#F5A524','#14B8A6','#2DD4BF'].includes(c)),'quatre couleurs d’identité, toutes différentes, aucune couleur d’état (vert, rouge, ambre, or) ni turquoise');
 const malTeintes=couleurs.secs.flatMap(s=>s.tuiles.filter(t=>!(t.c===s.c&&t.ico===couleurs.rgb[s.id.replace('eq-f-','')])).map(t=>t.id+' '+t.c+' '+t.ico));
 ok(couleurs.secs.every(s=>s.tuiles.length)&&!malTeintes.length,'chaque tuile porte la couleur de sa famille (contour, liseré, icône)'+(malTeintes.length?' : '+malTeintes.join(' | '):''));
 ok(couleurs.secs.every(s=>s.icone>=3)&&couleurs.secs.every(s=>s.tuiles.every(t=>t.lock||t.contour>=3))&&couleurs.entContour>=3,
@@ -717,14 +717,14 @@ ok(couleurs.ordre==='amplitude|retracement|volatilite|carnet|position|jour|macro
 const etats=await p.evaluate(()=>EQ_NOTES.map(id=>{const t=document.getElementById('eq-t-'+id),e=t.querySelector('.eq-etat'),on=t.querySelector('.eq-n.on');
   return {id,txt:e&&e.textContent,n:e&&(/\bn(\d)\b/.exec(e.className)||[])[1],onN:on&&(/\bn(\d)\b/.exec(on.className)||[])[1],on:on&&on.textContent,
     onBord:on&&getComputedStyle(on).borderTopColor,etatBord:e&&getComputedStyle(e).borderTopColor,famBord:getComputedStyle(t).borderTopColor}}));
-const ETAT_RGB={0:'242, 85, 90',1:'245, 165, 36',2:'47, 203, 110'};
+const ETAT_RGB={0:'255, 69, 58',1:'245, 165, 36',2:'48, 209, 88'};
 ok(etats.every(x=>x.on&&x.txt===x.on&&x.n!=null&&x.n===x.onN),'chaque tuile notée dit son niveau en mot, avec son point d’état, à côté de sa valeur ('+etats.map(x=>x.txt).join(', ')+')');
 ok(etats.every(x=>x.onBord.indexOf(ETAT_RGB[x.n])>=0&&x.etatBord.indexOf(ETAT_RGB[x.n])>=0&&x.onBord!==x.famBord),'le niveau choisi et la pastille d’état sont aux couleurs d’état (rouge, ambre, vert), jamais à celle de la famille');
 // La roue : les segments dans l'ordre des familles, l'anneau fin découpé par famille (à sa couleur), leurs noms.
 const roue=await p.evaluate(()=>({segs:[...document.querySelectorAll('#eq .eq-seg')].map(g=>g.className.baseVal.match(/f-(\w+)/)[1]).join(','),
   anneau:[...document.querySelectorAll('#eq .eq-fa')].map(a=>getComputedStyle(a).stroke),noms:[...document.querySelectorAll('#eq .eq-fl')].map(t=>t.textContent).join(','),
   nomsVus:[...document.querySelectorAll('#eq .eq-fl')].filter(t=>getComputedStyle(t).display!=='none').length,
-  niv:[...document.querySelectorAll('#eq .eq-seg:not(.lock):not(.vide):not(.conseil) path')].every(x=>/242, 85, 90|245, 165, 36|47, 203, 110/.test(getComputedStyle(x).stroke))}));
+  niv:[...document.querySelectorAll('#eq .eq-seg:not(.lock):not(.vide):not(.conseil) path')].every(x=>/255, 69, 58|245, 165, 36|48, 209, 88/.test(getComputedStyle(x).stroke))}));
 ok(roue.segs==='marche,marche,marche,marche,marche,moment,moment,moment,comptes,comptes,entree,entree'&&roue.anneau.length===4&&roue.anneau.every((c,i)=>c===couleurs.rgb[['marche','moment','comptes','entree'][i]])
   &&roue.noms==='Marché,Moment,Comptes,Entrée'&&roue.niv,'la roue : segments aux couleurs du niveau, rangés par famille, et l’anneau des familles à leurs couleurs ('+roue.noms+(roue.nomsVus?'':', noms masqués sur un petit écran')+')');
 ok(mobile?roue.nomsVus===0:roue.nomsVus===4,'les noms des familles autour de la roue : '+(mobile?'masqués sur téléphone (roue réduite)':'lisibles'));

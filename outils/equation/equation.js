@@ -2204,7 +2204,7 @@ function eqRoueHTML(S){
   var secteur=function(a0,a1){var A=pt(a0,R1),B=pt(a1,R1),C2=pt(a1,R2),D=pt(a0,R2);
     return 'M'+f2(A[0])+' '+f2(A[1])+' A'+R1+' '+R1+' 0 0 1 '+f2(B[0])+' '+f2(B[1])+' L'+f2(C2[0])+' '+f2(C2[1])+' A'+R2+' '+R2+' 0 0 0 '+f2(D[0])+' '+f2(D[1])+' Z'};
   var lueur=function(id,rgb,a){return '<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="150" cy="150" r="'+R1+'"><stop offset="'+(R2/R1).toFixed(3)+'" stop-color="rgb('+rgb+')" stop-opacity=".05"/><stop offset="1" stop-color="rgb('+rgb+')" stop-opacity="'+a+'"/></radialGradient>'};
-  defs+=lueur('eq-cg-v','47,203,110',.2)+lueur('eq-cg-a','245,165,36',.22)+lueur('eq-cg-r','242,85,90',.24);
+  defs+=lueur('eq-cg-v','48,209,88',.2)+lueur('eq-cg-a','245,165,36',.22)+lueur('eq-cg-r','255,69,58',.24);
   var pt=function(a,rr){var t=(a-90)*Math.PI/180;return [c+rr*Math.cos(t),c+rr*Math.sin(t)]},f2=function(x){return x.toFixed(2)};
   var arc=function(a0,a1,rr,rev){var A=pt(rev?a1:a0,rr),B=pt(rev?a0:a1,rr);
     return 'M'+f2(A[0])+' '+f2(A[1])+' A'+rr+' '+rr+' 0 '+(Math.abs(a1-a0)>180?1:0)+' '+(rev?0:1)+' '+f2(B[0])+' '+f2(B[1])};

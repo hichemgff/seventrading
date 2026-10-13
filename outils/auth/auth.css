@@ -249,7 +249,7 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 .au-v-stats b i{font-style:normal}
 .au-v-dd{flex-wrap:wrap}
 .au-v-dd em{flex:0 0 100%;height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
-.au-v-dd em i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#2E9E67,#5FD3A0);box-shadow:0 0 10px rgba(95,211,160,.5);animation:auVBarre 1.7s var(--au-ease) 1.1s forwards}
+.au-v-dd em i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#248A3D,#30D158);box-shadow:0 0 10px rgba(48,209,88,.5);animation:auVBarre 1.7s var(--au-ease) 1.1s forwards}
 @keyframes auVBarre{to{width:61%}}
 .au-v-courbe{display:block;width:100%;height:64px;margin-top:14px;overflow:visible}
 .au-v-courbe .ligne{fill:none;stroke:url(#au-v-l);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:auTrace 2.2s var(--au-ease) 1s forwards}
@@ -264,7 +264,7 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 .au-v-flot b{display:block;font-size:13px;font-weight:600;color:var(--au-ink)}
 .au-v-flot>i{width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700}
 .au-v-flot>i.or{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.38),rgba(212,175,55,.1));box-shadow:inset 0 0 0 1px rgba(212,175,55,.55)}
-.au-v-flot>i.ok{color:#7BE0AE;background:linear-gradient(180deg,rgba(63,191,127,.34),rgba(63,191,127,.1));box-shadow:inset 0 0 0 1px rgba(63,191,127,.5)}
+.au-v-flot>i.ok{color:#7AE193;background:linear-gradient(180deg,rgba(48,209,88,.34),rgba(48,209,88,.1));box-shadow:inset 0 0 0 1px rgba(48,209,88,.5)}
 .au-v-flot>i.note{color:#9CC8FF;background:linear-gradient(180deg,rgba(90,150,255,.32),rgba(90,150,255,.08));box-shadow:inset 0 0 0 1px rgba(120,170,255,.45)}
 .au-v-flot.f1{right:0;top:12px;transform:translateZ(80px);animation-delay:1.3s,2.2s}
 .au-v-flot.f2{left:0;bottom:26px;transform:translateZ(60px);animation-delay:1.7s,2.6s;animation-duration:.9s,5.6s}
@@ -338,10 +338,10 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 .au-force{display:flex;align-items:center;gap:6px;margin-top:10px}
 .au-force i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.08);transition:background .35s}
 .au-force span{min-width:70px;text-align:right;font-size:12px;color:var(--au-mute)}
-.au-force[data-n="1"] i:nth-child(-n+1){background:#F2555A}
+.au-force[data-n="1"] i:nth-child(-n+1){background:#FF453A}
 .au-force[data-n="2"] i:nth-child(-n+2){background:#F5A524}
 .au-force[data-n="3"] i:nth-child(-n+3){background:#D4AF37}
-.au-force[data-n="4"] i:nth-child(-n+4){background:#3FBF7F}
+.au-force[data-n="4"] i:nth-child(-n+4){background:#30D158}
 /* Le bouton d'or, et sa roue quand il travaille. */
 #login-overlay .au-go{position:relative;width:100%;height:52px!important;margin:10px 0 0!important;padding:0!important;border-radius:14px!important;border:0!important;cursor:pointer;overflow:hidden;
   background:linear-gradient(180deg,#F7E6A8,#D4AF37 55%,#B38D24)!important;color:#1a1206!important;font-family:var(--au-sans)!important;font-size:15.5px!important;font-weight:600!important;
@@ -359,10 +359,10 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 .au-google.au-tourne::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:auTourne .7s linear infinite}
 .au-google.au-tourne>.au-g{opacity:0}
 #login-overlay button:disabled{cursor:default}
-#login-overlay .login-error{margin-top:12px!important;min-height:0!important;font-size:13px!important;line-height:1.45;letter-spacing:0!important;text-align:left!important;color:#F2797D!important}
-#login-overlay .login-error:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(242,85,90,.08);border:1px solid rgba(242,85,90,.25);animation:auSecoue .45s var(--au-ease)}
-#login-overlay .login-error.ok{color:#5FD3A0!important}
-#login-overlay .login-error.ok:not(:empty){background:rgba(63,191,127,.08);border-color:rgba(63,191,127,.28);animation:auForm .4s var(--au-ease)}
+#login-overlay .login-error{margin-top:12px!important;min-height:0!important;font-size:13px!important;line-height:1.45;letter-spacing:0!important;text-align:left!important;color:#FF453A!important}
+#login-overlay .login-error:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(255,69,58,.08);border:1px solid rgba(255,69,58,.25);animation:auSecoue .45s var(--au-ease)}
+#login-overlay .login-error.ok{color:#30D158!important}
+#login-overlay .login-error.ok:not(:empty){background:rgba(48,209,88,.08);border-color:rgba(48,209,88,.28);animation:auForm .4s var(--au-ease)}
 @keyframes auSecoue{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
 .au-bas{margin:22px 0 0;text-align:center;font-size:13.5px;color:var(--au-mute)}
 .au-lien,#login-overlay .login-oubli.au-lien{all:unset;cursor:pointer;color:var(--au-or-l);font-family:var(--au-sans);font-weight:500;border-radius:4px}

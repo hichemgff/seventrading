@@ -56,7 +56,7 @@ const R=await p.evaluate(()=>{
 const E=R.exp;
 ok(R.niv===E.niv&&R.titre===E.titre&&R.xp===E.xp,'niveau '+R.niv+' « '+R.titre+' », '+R.xp+' XP (mdNiveau, plus haut personnage débloqué)');
 ok(R.k[0]===E.n&&R.k[1]===E.pay&&R.k[2]===E.seances&&R.k[3]===E.taux&&R.k[4]===E.or,'instruments : '+R.k.join(' · ')+' (attendu '+[E.n,E.pay,E.seances,E.taux,E.or].join(' · ')+')');
-ok(R.payVert==='rgb(75, 224, 138)','le montant des payouts en vert plein');
+ok(R.payVert==='rgb(48, 209, 88)','le montant des payouts en vert plein (le vert d’Apple)');
 ok(R.cols.join()===[E.chantier,E.valide,E.finance,E.ruine].join(),'ce qui se construit : '+R.cols.join(' / ')+' (chantiers, validés, financés, ruines)');
 ok(R.bats===Math.min(140,E.n)&&R.ruines===E.ruine&&R.payes>0&&R.hMin>=30,'ligne d’horizon : '+R.bats+' édifices (au moins '+Math.round(R.hMin)+' px), '+R.ruines+' ruines, '+R.payes+' qui ont payé');
 ok(R.terres===6&&R.nets===E.pay-E.dep,'tes terres : 6 prop firms, somme des nets '+R.nets+' = payouts − dépenses '+(E.pay-E.dep));

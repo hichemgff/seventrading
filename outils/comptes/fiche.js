@@ -261,7 +261,7 @@ function cptResteViz(E){
     tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
     var $=function(id){return document.getElementById(id)};
     if($('mr-total'))$('mr-total').textContent=cptM(tot);
-    if($('mr-done')){$('mr-done').textContent=cptS(fait);$('mr-done').style.color=fait>=0?'#9effd0':'#ff9ba4'}
+    if($('mr-done')){$('mr-done').textContent=cptS(fait);$('mr-done').style.color=fait>=0?'#30d158':'#ff453a'}
     if($('mr-left'))$('mr-left').textContent=fait>=tot?'✓ ATTEINT':cptM(tot-fait);
     h.querySelectorAll('.mr-cell.highlight').forEach(function(c){c.classList.toggle('reached',fait>=tot)});
     var hint=document.getElementById('mr-hint');

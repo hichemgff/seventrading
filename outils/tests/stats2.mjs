@@ -92,7 +92,7 @@ const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=
 ok(pu.salle&&pu.fond&&pu.live,'pupitre en salle de contrôle : sol, halo, faisceau, point « en direct »');
 ok(pu.mot==='30 jours','le mot géant de la période : « '+pu.mot+' »');
 ok(Math.abs(pu.net-pu.E)<0.005,'net du pupitre = D.EJ.net ('+pu.net+')');
-ok(pu.E>0?/75, 224, 138/.test(pu.coul):pu.E<0?/255, 138, 142/.test(pu.coul):/255, 182, 107/.test(pu.coul),'net en '+(pu.E>0?'vert pâle':pu.E<0?'rouge':'orange')+' ('+pu.coul+')');
+ok(pu.E>0?/48, 209, 88/.test(pu.coul):pu.E<0?/255, 69, 58/.test(pu.coul):/255, 182, 107/.test(pu.coul),'net en '+(pu.E>0?'vert':pu.E<0?'rouge':'orange')+' ('+pu.coul+')');
 ok(pu.chip.includes(pu.attendu)&&(Math.abs(pu.d)<50||(pu.d>0?/mieux/:/moins/).test(pu.chipCl))&&/(▲|▼)/.test(pu.chip),'écart à la jumelle : '+pu.chip.trim()+' (net − net d’avant = '+pu.attendu+')');
 ok(/^Tu (progresses|recules|tiens ton niveau)\.$/.test(pu.verdict)||/Première|trop courte/.test(pu.verdict),'la phrase du verdict : « '+pu.verdict+' »');
 ok(pu.cb===pu.cols&&pu.tr===pu.jours&&pu.jours===pu.J,'code-barres : '+pu.cb+' colonnes, '+pu.tr+' journées tradées (= '+pu.J+')');
@@ -460,7 +460,7 @@ if(W<=860){
   ok(!petits.length,'au doigt, cibles d’au moins 40 px'+(petits.length?' : '+petits.join(' | '):''));
 }
 // 16 ter. La palette : le vert pâle seulement pour les chiffres et le texte ; les graphiques en couleurs pleines (choix de
-// l'utilisateur : « plus d'effet transparent ») — barres, capsules, points et traits en #22A55C / #2FCB6E, jamais un vert
+// l'utilisateur : « plus d'effet transparent ») — barres, capsules, points et traits au vert d'Apple #30D158, jamais un vert
 // translucide sur une barre ou un point ; un autre vert d'élément jamais plus clair que le vert profond de la maison
 // (--ve-p) ; aucun blanc en accent (anneau, barre, point, trait) ; pas d'or plein.
 const pal=await p.evaluate(()=>{
@@ -470,8 +470,8 @@ const pal=await p.evaluate(()=>{
   const ve=rgba(getComputedStyle(document.documentElement).getPropertyValue('--ve-p'))[0]||{a:.55};
   const maxA=Math.max(.55,ve.a)+.02, bad=[];
   const vert=c=>{const x=hsl(c);return x.h>=105&&x.h<=165&&x.s>.35&&c.a>.04}, pale=c=>hsl(c).l>=.52;
-  // les verts pleins des graphiques : #22A55C (barres, capsules), #2FCB6E (traits, points)
-  const plein=c=>c.a>=.9&&[[34,165,92],[47,203,110]].some(q=>Math.abs(q[0]-c.r)+Math.abs(q[1]-c.g)+Math.abs(q[2]-c.b)<=12);
+  // le vert plein des graphiques : #30D158, le vert d'Apple (barres, capsules, traits, points)
+  const plein=c=>c.a>=.9&&[[48,209,88]].some(q=>Math.abs(q[0]-c.r)+Math.abs(q[1]-c.g)+Math.abs(q[2]-c.b)<=12);
   const blanc=c=>c.r>235&&c.g>235&&c.b>235;
   const nom=e=>(e.getAttribute&&e.getAttribute('class')||e.tagName).toString().slice(0,40);
   const voir=(e,pseudo)=>{const c=getComputedStyle(e,pseudo);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return;

@@ -33,7 +33,7 @@ html.mt-actif,html.mt-actif body{overflow:hidden!important}
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,8,9,.8);border:1px solid rgba(255,255,255,.12);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 #mt-lance .mt-l-i svg{width:19px;height:19px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:rgba(47,203,110,.55);box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(47,203,110,.45);animation:mtPouls 2s ease-in-out infinite}
+#mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:rgba(48,209,88,.55);box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(48,209,88,.45);animation:mtPouls 2s ease-in-out infinite}
 #mt-lance .mt-l-t{display:flex;flex-direction:column;line-height:1.15}
 #mt-lance .mt-l-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F4F4F6}
 #mt-lance .mt-l-f{box-sizing:border-box;width:30px;height:30px;padding:8px;margin-left:6px;border-radius:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;
@@ -48,7 +48,7 @@ html.v2-calme #mt-lance::before{display:none}
    trading.js d'après MT_BLOCS) et la force de son contour (--mt-cp) ; tout le reste en découle : contour,
    liseré, lueur, icône, sous-titres, poignée, ombre de dépôt. Le texte courant reste blanc / gris. Échelle :
    titre 15, corps 13,5, méta 12, étiquettes 11,5 ; espacements de 4 en 4 (8 / 12 / 16 / 20). */
-#mt{--mt-or:#D4AF37;--mt-or-l:#F3DC8A;--mt-vert:#2FCB6E;--mt-vert-t:#4BE08A;--mt-rouge:#F2555A;--mt-rouge-t:#FF8A8E;--mt-ambre:#F5A524;--mt-ambre-t:#FFC266;
+#mt{--mt-or:#D4AF37;--mt-or-l:#F3DC8A;--mt-vert:#30D158;--mt-vert-t:#30D158;--mt-rouge:#FF453A;--mt-rouge-t:#FF453A;--mt-ambre:#F5A524;--mt-ambre-t:#FFC266;
   --mt-tx:#EDEDED;--mt-mu:rgba(237,237,237,.64);--mt-mu2:rgba(237,237,237,.46);
   --mt-ln:rgba(255,255,255,.08);--mt-ln2:rgba(255,255,255,.055);--mt-plaque:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 42%),rgba(12,12,15,.86);
   --mt-ov:linear-gradient(180deg,rgba(243,220,138,.17),rgba(212,175,55,.07) 55%,rgba(212,175,55,.11)),rgba(24,20,12,.5);
@@ -72,8 +72,8 @@ html.v2-calme #mt-lance::before{display:none}
 /* Les alertes : un cadre lumineux sur tout l'écran */
 #mt::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;border-radius:0;opacity:0;transition:opacity .4s}
 html.mt-alerte-5 #mt::after{opacity:1;box-shadow:inset 0 0 0 2px rgba(245,165,36,.65),inset 0 0 80px rgba(245,165,36,.16)}
-html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,.85),inset 0 0 110px rgba(242,85,90,.24);animation:mtAlerte 1s ease-in-out infinite}
-@keyframes mtAlerte{50%{box-shadow:inset 0 0 0 3px rgba(242,85,90,.45),inset 0 0 50px rgba(242,85,90,.1)}}
+html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(255,69,58,.85),inset 0 0 110px rgba(255,69,58,.24);animation:mtAlerte 1s ease-in-out infinite}
+@keyframes mtAlerte{50%{box-shadow:inset 0 0 0 3px rgba(255,69,58,.45),inset 0 0 50px rgba(255,69,58,.1)}}
 
 /* ── La barre du haut ── */
 .mt-barre{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:22px;height:66px;padding:0 20px;
@@ -108,7 +108,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-bt.on{color:#fff;background:var(--mt-verre);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .mt-bt.or{background:var(--mt-ov);border-color:rgba(212,175,55,.42);color:#F1DB94;box-shadow:inset 0 1px 0 rgba(255,236,180,.2)}
 .mt-bt.or:hover{border-color:rgba(233,199,95,.65);color:#FBEBB8}
-.mt-quitter:hover{border-color:rgba(242,85,90,.55)!important;color:#fff}
+.mt-quitter:hover{border-color:rgba(255,69,58,.55)!important;color:#fff}
 #mt :is(.mt-bt,.mt-rail button,.mt-chip,.mt-lien,.mt-eb,.mt-sw,.mt-pil.bt):focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
 .mt-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .mt-rail button{all:unset;cursor:pointer;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;color:var(--mt-mu);display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s;white-space:nowrap}
@@ -123,8 +123,8 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-pil b{color:#fff;font-weight:600}
 .mt-pil.gris{color:var(--mt-mu)}
 .mt-pil.ambre{color:#FFD08A;background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.42)}.mt-pil.ambre b{color:#FFD08A}
-.mt-pil.rouge{color:#FFC2C4;background:rgba(242,85,90,.16);border-color:rgba(242,85,90,.6)}.mt-pil.rouge b{color:#fff}
-.mt-pil.vert{color:#4BE08A;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.42)}
+.mt-pil.rouge{color:#FFC5C2;background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.6)}.mt-pil.rouge b{color:#fff}
+.mt-pil.vert{color:#30D158;background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.42)}
 .mt-pil.bt{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;
   color:var(--mt-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .15s,border-color .15s}
 .mt-pil.bt:hover{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--mt-c,#fff) 55%,rgba(255,255,255,.12))}
@@ -156,7 +156,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-tk em{font-style:normal;color:var(--mt-mu)}
 .mt-tk b{font-weight:600;color:#fff}
 .mt-tk>i{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.05)}
-.mt-tk>i.pos{background:rgba(47,203,110,.12)}.mt-tk>i.neg{background:rgba(242,85,90,.12)}
+.mt-tk>i.pos{background:rgba(48,209,88,.12)}.mt-tk>i.neg{background:rgba(255,69,58,.12)}
 .mt-sp{display:block;overflow:visible}
 .mt-sp polyline{fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .mt-sp.pos polyline{stroke:var(--mt-vert)}.mt-sp.neg polyline{stroke:var(--mt-rouge)}
@@ -316,7 +316,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   background:radial-gradient(140% 90% at 100% 0%,color-mix(in srgb,var(--mt-c) 16%,transparent),transparent 62%),rgba(0,0,0,.26);
   border:1px solid color-mix(in srgb,var(--mt-c) 42%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .3s,box-shadow .3s}
 .mt-ch.proche{--mt-c:#F5A524;background:rgba(245,165,36,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 40px -14px rgba(245,165,36,.55)}
-.mt-ch.imminent{--mt-c:#F2555A;background:rgba(242,85,90,.12);border-color:rgba(242,85,90,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 50px -12px rgba(242,85,90,.6)}
+.mt-ch.imminent{--mt-c:#FF453A;background:rgba(255,69,58,.12);border-color:rgba(255,69,58,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 50px -12px rgba(255,69,58,.6)}
 .mt-ch.tombe{--mt-c:#DCDFE5}
 .mt-ch-t em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--mt-c) 70%,#fff)}
 .mt-ch-t em i{width:8px;height:8px;border-radius:50%;background:var(--mt-c);box-shadow:0 0 10px var(--mt-c)}
@@ -352,7 +352,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-zone svg{width:15px;height:15px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mt-zone b{color:#fff;font-weight:600}
 .mt-zone-ok{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mt-mu)}
-.mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(47,203,110,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(48,209,88,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ── Le calendrier Forex Factory, jour par jour (dans le bloc du chrono) ──
    Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
    puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
@@ -515,7 +515,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-flat span{color:#fff;font-weight:600}
 .mt-flat em{font-style:normal;color:var(--mt-mu)}
 .mt-flat.ambre{border-color:rgba(245,165,36,.45);background:rgba(245,165,36,.1)}.mt-flat.ambre em{color:var(--mt-ambre-t)}
-.mt-flat.rouge{border-color:rgba(242,85,90,.6);background:rgba(242,85,90,.14)}.mt-flat.rouge em{color:var(--mt-rouge-t)}
+.mt-flat.rouge{border-color:rgba(255,69,58,.6);background:rgba(255,69,58,.14)}.mt-flat.rouge em{color:var(--mt-rouge-t)}
 .mt-flat.passe{opacity:.55}
 /* Les quatre chiffres d'un compte : une bande d'instruments à filets, sans carte ; le détail en bulle. */
 .mt-cpt-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -535,7 +535,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cpt-r svg{width:14px;height:14px;margin-top:1px;flex:0 0 auto;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round}
 
 /* ── Ta discipline ── */
-.mt-dsc-sc.plein{color:#4BE08A;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.45)!important}.mt-dsc-sc.plein b{color:#4BE08A}
+.mt-dsc-sc.plein{color:#30D158;background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.45)!important}.mt-dsc-sc.plein b{color:#30D158}
 .mt-ses{margin-bottom:4px}
 .mt-ses-l{position:relative;height:28px;border-radius:9px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);margin-top:24px}
 .mt-ses-l>i{position:absolute;top:6px;bottom:6px;border-radius:5px}
@@ -567,7 +567,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-it:hover{background:color-mix(in srgb,var(--mt-c) 7%,rgba(255,255,255,.02))}
 .mt-it:focus-visible{outline:2px solid var(--mt-ct);outline-offset:-2px}
 .mt-ck{flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));background:rgba(255,255,255,.03);transition:background .15s,border-color .15s}
-.mt-ck svg{width:14px;height:14px;fill:none;stroke:#06210f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.mt-ck svg{width:14px;height:14px;fill:none;stroke:#08240f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
 .mt-it.on .mt-ck{background:var(--mt-vert);border-color:var(--mt-vert)}
 .mt-it.on .mt-ck svg{opacity:1;transform:none}
 .mt-it-t{min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
@@ -579,7 +579,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-dsc-a{display:flex;justify-content:center;margin-top:4px}
 /* Dans un groupe : la même règle de plusieurs comptes ne fait qu'une ligne (×N) ; cochée en partie = un trait. */
 .mt-it.mix .mt-ck{background:color-mix(in srgb,var(--mt-vert) 22%,transparent);border-color:color-mix(in srgb,var(--mt-vert) 70%,transparent)}
-.mt-it.mix .mt-ck svg{opacity:1;transform:none;stroke:#D9FBE7}
+.mt-it.mix .mt-ck svg{opacity:1;transform:none;stroke:#E0F8E6}
 .mt-it-x{flex:0 0 auto;align-self:center;margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--mt-ct);padding:2px 8px;border-radius:999px;
   background:color-mix(in srgb,var(--mt-c) 12%,transparent);border:1px solid color-mix(in srgb,var(--mt-c) 35%,transparent)}
 .mt-dsc-gl{display:flex;flex-direction:column;border-top:1px solid var(--mt-ln);padding-top:4px}
@@ -661,8 +661,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-mv-g>i.jour{top:11px;bottom:11px;border-radius:4px;background:rgba(255,255,255,.35)}
 .mt-mv-g>i.ref{width:1px;background:rgba(255,255,255,.45)}
 .mt-mv-g>b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #0d0d10;box-shadow:0 0 0 1px #fff,0 0 12px rgba(255,255,255,.6)}
-.mt-mv-g>b.pos{background:var(--mt-vert);box-shadow:0 0 0 1px var(--mt-vert),0 0 12px rgba(47,203,110,.45)}
-.mt-mv-g>b.neg{background:var(--mt-rouge);box-shadow:0 0 0 1px var(--mt-rouge),0 0 12px rgba(242,85,90,.7)}
+.mt-mv-g>b.pos{background:var(--mt-vert);box-shadow:0 0 0 1px var(--mt-vert),0 0 12px rgba(48,209,88,.45)}
+.mt-mv-g>b.neg{background:var(--mt-rouge);box-shadow:0 0 0 1px var(--mt-rouge),0 0 12px rgba(255,69,58,.7)}
 .mt-mv-e{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mt-mu2);padding:0 calc(16.66% - 20px)}
 .mt-mv p{margin:8px 0 0;font-size:12.5px;color:var(--mt-mu);line-height:1.5}
 .mt-mv p b{color:#fff;font-weight:600}

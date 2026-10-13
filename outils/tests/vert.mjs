@@ -5,10 +5,10 @@
 // vert net) ou un trait vert net autour d'un fond à peine teinté. Même règle pour le rouge des pertes (« rouge » à part).
 //   node vert.mjs [largeur hauteur] [rouge|traits|blanc|pale|vif|surfond|noir] [seul=vue,vue] [json]
 //   « traits » : anneaux et arcs épais en vert pâle ou plein ; « blanc » : le blanc en accent (« arrête de mettre en accent
-//   le blanc ») ; « pale » : le vert pâle #4BE08A hors des chiffres (« le vert pâle c'est que pour les chiffres ») ;
+//   le blanc ») ; « pale » : un vert plus pâle que #30D158 hors des chiffres (« le vert pâle c'est que pour les chiffres ») ;
 //   « vif » : tout élément vert plus vif que le liseré de la carte certificat (canal vert × opacité > 120) — sauf les
 //   graphiques, en couleurs pleines (choix de l'utilisateur : « plus d'effet transparent sur les curseurs, courbes,
-//   graphiques ») : barres, capsules, points et traits en #22A55C / #2FCB6E, rouges #E0474E / #F2555A ;
+//   graphiques ») : barres, capsules, points et traits au vert d'Apple #30D158, au rouge d'Apple #FF453A ;
 //   « surfond » : un texte, un chiffre ou une icône verts (rouges) sur un fond vert (rouge) sombre — le contenu doit être blanc.
 // Sans rien à signaler : « OK   aucun vert délavé ». Les sélecteurs trouvés vont aussi dans shots/vert.json.
 import fs from 'fs';
@@ -63,9 +63,10 @@ for(const [nom,js] of etats){
   const r=await p.evaluate(([ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR])=>{
     const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
       const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
-    const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
+    const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.93)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
     // Les couleurs pleines des graphiques (barres, capsules, points, traits ; leurs teintes de survol) : pas un aplat délavé.
-    const PLEINS=[[34,165,92],[47,203,110],[28,90,55],[224,71,78],[242,85,90],[110,42,46],[122,43,47],[92,34,38]];
+    // Le vert et le rouge d'Apple (choix de l'utilisateur) : #30D158, #FF453A, et leurs teintes pleines plus sombres.
+    const PLEINS=[[48,209,88],[24,105,44],[255,69,58],[124,34,28],[128,35,29]];
     const plein=(r,g,b,a)=>a>=.9&&PLEINS.some(q=>Math.abs(q[0]-r)+Math.abs(q[1]-g)+Math.abs(q[2]-b)<=12);
     // rgb() / rgba(), et color(srgb r g b / a) — ce que rend color-mix(in srgb, …)
     const stops=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
@@ -152,9 +153,10 @@ for(const [nom,js] of etats){
     }
     // 0 ter. Le vert trop vif hors des chiffres (« même ça c'est le vert que j'aime pas — prends celui de la carte
     //    certificat ») : un élément vert (fond, dégradé, bord, anneau, trait, point, icône) ne dépasse pas l'éclat du
-    //    liseré de la carte certificat — canal vert × opacité effective ≤ 120 (#2FCB6E jusqu'à 55 %, #4BE08A jusqu'à 50 %).
+    //    liseré de la carte certificat — canal vert × opacité effective ≤ 124 (#30D158 jusqu'à 59 % : la marge d'avant,
+    //    120 sur le vert #2FCB6E, ramenée au vert d'Apple).
     if(VIF){
-      const SEUIL=120;
+      const SEUIL=124;
       const gv=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
         const h=hsl(r,g,b);return {v:h.h>=105&&h.h<=165&&h.s>.3&&h.l>.12&&!plein(r,g,b,a),g,a}});
@@ -194,11 +196,11 @@ for(const [nom,js] of etats){
       return {o,ech};
     }
     // 0 bis. Le vert pâle hors des chiffres (« le vert pâle c'est que pour les chiffres, pas les autres éléments ») :
-    //    une bordure, un anneau, un fond, un trait, un point en #4BE08A (ou plus pâle) ; le texte n'est pas regardé
+    //    une bordure, un anneau, un fond, un trait, un point plus pâle que le vert #30D158 ; le texte n'est pas regardé
     if(PALE){
       const pv=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
-        const h=hsl(r,g,b);return {p:h.h>=105&&h.h<=165&&h.s>.3&&h.l>=.52&&h.l<=.92,a}});
+        const h=hsl(r,g,b);return {p:h.h>=105&&h.h<=165&&h.s>.3&&h.l>=.52&&h.l<=.93,a}});
       const exP=exclu+',img,.jd-flogo,#view-admin,.cpb-doc,#vc-ov,.vc,input,textarea,select';
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
@@ -338,9 +340,11 @@ for(const [nom,js] of etats){
       if(!st||st.c!==VISE)return;
       if(/#jd-an-[vr]\b/.test(s.stroke))return;           // les anneaux au dégradé vert → noir du certificat (choix de l'utilisateur)
       if(st.pl&&/^(path|line|polyline)$/i.test(e.tagName)&&!/[Aa]/.test(e.getAttribute('d')||''))return;   // une courbe en trait plein
-      let op=(+s.strokeOpacity||1)*(+s.opacity||1)*st.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
+      // une opacité nulle compte pour 0 (un halo qui s'éteint, à la fin de son battement, ne se voit pas)
+      const nb=v=>{const y=parseFloat(v);return isNaN(y)?1:y};
+      let op=nb(s.strokeOpacity)*nb(s.opacity)*st.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
       if(op<.35)return;
-      if(!(st.l>=.52||op>.9))return;                    // le vert profond (#2FCB6E à 45–90 %) est celui du certificat
+      if(!(st.l>=.52||op>.9))return;                    // le vert profond (#30D158 à 45–90 %) est celui du certificat
       const m=e.getScreenCTM();const k=m?Math.hypot(m.a,m.b):1;
       const w=(parseFloat(s.strokeWidth)||1)*(s.vectorEffect==='non-scaling-stroke'?1:k);
       if(w<3)return;                                   // un trait fin reste un trait net

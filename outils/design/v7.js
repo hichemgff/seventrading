@@ -60,7 +60,7 @@
   /* ══ 5. L'anneau des cartes, et leurs pastilles ══ */
   function anneau(p,etat){
     var r=19,c=2*Math.PI*r,ok=p>=100;
-    var col=etat==='blown'?'#6b6b6b':ok||etat==='passed'?'#2FCB6E':'url(#v7-or)';
+    var col=etat==='blown'?'#6b6b6b':ok||etat==='passed'?'#30D158':'url(#v7-or)';
     return '<svg class="v7-ring" viewBox="0 0 48 48" aria-hidden="true">'
       +'<defs><linearGradient id="v7-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6614"/><stop offset="1" stop-color="#F6E3A1"/></linearGradient></defs>'
       +'<circle cx="24" cy="24" r="'+r+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>'
