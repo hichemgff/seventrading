@@ -259,7 +259,7 @@ html.v2 :is(#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .c
 html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,
   #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ring.fi circle.pt,
   .dsc-anneau .arc,.dsc-mi .arc,
-  .dc2-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
+  .cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
   .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#30D158" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#30D158" i],.v7-ring circle[stroke="#30D158" i]
 ,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 /* les médaillons des repères (accueil) : la bague de crans */
