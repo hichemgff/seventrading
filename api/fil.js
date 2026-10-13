@@ -60,8 +60,9 @@ function decode(s){
     .replace(/&quot;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
 }
 function champ(item,nom){const m=new RegExp('<'+nom+'[^>]*>([\\s\\S]*?)</'+nom+'>').exec(item);return m?decode(m[1]):''}
-/* La source refuse parfois les serveurs de Vercel (une demande sur deux ou trois, octobre 2026) : un second essai, puis
-   le dernier flux reçu par cette instance s'il a moins de 15 minutes (vieux:true) — le fil ne tombe pas pour autant. */
+/* La source limite les demandes (429 « trop de demandes », octobre 2026) et refuse parfois les serveurs de Vercel : un
+   second essai (pas après un 429), puis le dernier flux reçu par cette instance s'il a moins de 15 minutes (vieux:true),
+   gardé au CDN comme un flux frais pour ne pas la solliciter davantage — le fil ne tombe pas pour autant. */
 let DERNIER=null;   // {t, xml}
 async function source(){
   let err=null;
@@ -73,7 +74,7 @@ async function source(){
       if(!/<item>/.test(xml))throw new Error('flux vide');
       DERNIER={t:Date.now(),xml:xml};
       return {xml:xml,vieux:false};
-    }catch(e){err=e;if(!k)await new Promise(function(f){setTimeout(f,400)})}
+    }catch(e){err=e;if(/429/.test(e&&e.message))break;if(!k)await new Promise(function(f){setTimeout(f,400)})}   // « trop de demandes » : pas de second essai
   }
   console.error('fil : FinancialJuice ne répond pas ('+(err&&err.message)+')'+(DERNIER?', dernier flux de '+Math.round((Date.now()-DERNIER.t)/1000)+' s':''));
   if(DERNIER&&Date.now()-DERNIER.t<15*60e3)return {xml:DERNIER.xml,vieux:true};
@@ -103,7 +104,7 @@ module.exports=async function(req,res){
     }
     const R=await niv;
     if(R)titres.forEach(function(x){if(R[x.id])x.r=1});
-    res.setHeader('Cache-Control',S.vieux?'public, s-maxage=5':'public, s-maxage=15, stale-while-revalidate=45');
+    res.setHeader('Cache-Control','public, s-maxage=15, stale-while-revalidate=45');
     const out={t:Date.now(),rg:!!R,titres:titres};
     if(S.vieux)out.vieux=true;
     if(fr)out.tr=tr;
