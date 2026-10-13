@@ -77,7 +77,7 @@ for(const [nom,js] of etats){
     const o={},ech={};
     const note=(cat,e,quoi,txt)=>{const k=cat+' · '+hote(e)+' '+nomDe(e)+'  ['+quoi+']';o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=(txt||'').slice(0,40)};
     const ownTxt=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
-    const GAIN=/[▲↑+]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
+    const GAIN=/[▲↑+∞]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
     const PERTE=/[▼↓−-]|\d|cramé|perd|négati|manqué|rouge|baisse|en dessous|perte|stop|liquid|danger/i;
     const vis=e=>{const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return null;if(q.bottom<-50||q.top>innerHeight*12)return null;
       const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.15)return null;return {q,s}};

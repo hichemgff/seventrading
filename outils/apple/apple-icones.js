@@ -50,7 +50,10 @@
   var L={A2_ICO:24,JDA_ICO:24,DICO_ICO:24,VT_IC2:24,ST2_ICO:24,OBJ_ICO:24,CPT_IC:16,CM_IC:24,CC_IC:24,CPX_IC:24,CPF_SIC:24,EQ_ICO:24,MT_ICO:24,
     VX_IC:24,CY2_IC:24,DSC_ICO:24,CPA_ICO:24,CP_ICO:24,TU_IC:24,KAL_ICO:24,EMP_ICO:24,OB_IC:24};
   function dedans(n,w,h){var k=.88,x=(w*(1-k)/2).toFixed(2),y=(h*(1-k)/2).toFixed(2);
-    return '<svg class="jd-sfi" x="'+x+'" y="'+y+'" width="'+(w*k).toFixed(2)+'" height="'+(h*k).toFixed(2)+'" viewBox="0 0 56 56"><path class="jd-sfp" d="'+JD_SF[n]+'"/></svg>'}
+    // la taille aussi en style (en unités du dessin) : une règle d'un module du genre « #hote svg{width:13px} » ou
+    // « .eq-roue svg{width:100%} » viserait sinon le symbole intérieur et l'étirerait
+    var W=(w*k).toFixed(2),H=(h*k).toFixed(2);
+    return '<svg class="jd-sfi" x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" style="width:'+W+'px;height:'+H+'px" viewBox="0 0 56 56"><path class="jd-sfp" d="'+JD_SF[n]+'"/></svg>'}
   Object.keys(L).forEach(function(nom){
     var M=window[nom];if(!M||typeof M!=='object')return;var Q=P[nom]||{};
     Object.keys(M).forEach(function(k){
