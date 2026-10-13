@@ -1,24 +1,26 @@
 /* ══════════════════════════════════════════════════════════════════
    OBJECTIFS — la semaine et le mois (vue « goals », hôte #obj)
-   Refaite en salle de contrôle, comme la comptabilité, le calendrier et les comptes (choix de
-   l'utilisateur : « refais la page Objectifs comme les autres », beaucoup visuel, des animations) :
-   - le pupitre (.obj-salle) : verre gris du site, mot géant en contour (« Semaine 42 », « Octobre »),
-     sol en perspective qui défile, halo qui suit la souris, faisceau, point « en direct » ; la période
-     (Semaine / Mois en groupe de choix maison, ‹ ›, calendrier maison, « Cette semaine »), le titre
-     selon l'état, le cadran de la période (48 crans allumés jusqu'à l'avancement moyen qui compte,
-     anneau, point de tête, repère orange du rythme), le temps de la période en séances, « Configurer »
-     (verre doré) et « + Objectif » ; à droite le code-barres des 16 dernières semaines (12 mois) ;
-     dessous quatre instruments à filets (atteints, en bonne voie, en retard, série) ;
-   - une carte-instrument par objectif (.obj-carte) : liseré du haut selon l'état, logo de la firme
-     ou icône de la mesure, portée, cadran à crans (repère du rythme, dépassement en anneau intérieur),
-     la valeur qui compte, la courbe du cumul jour par jour (rythme, cible, viseur et bulle), trois
-     instruments (reste, par séance, au rythme actuel), le détail par prop firm, la saisie séance par
-     séance ;
-   - deux plaques (.obj-pl) qui paraissent au défilement : l'historique en cases certificat et la
-     mesure par mesure.
-   Couleurs : le vert profond du certificat pour les éléments, le vert pâle pour les chiffres, l'orange
-   pour le retard et le partiel, le rouge pour le manqué ; l'or n'a que l'action principale ; jamais de
-   blanc en accent. Rien ne bouge en mouvement réduit.
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026 : « le rond il faut le changer, je veux pas de
+   transparent sur les bougies ou barres de progression », « La mieux tenue / Celle qui te résiste… ça fait
+   pas Apple ») :
+   - le pupitre (.obj-salle) : verre sombre du site, le mot géant de la page (« Semaine 42 », « Octobre »,
+     le seul de la page, immobile) ; la période (Semaine / Mois en sélecteur segmenté, ‹ ›, calendrier maison,
+     « Cette semaine »), « en cours » en pastille grise, le titre selon l'état, l'anneau d'Activité de la
+     période (apAnneau : l'avancement moyen, au ton de la période — vert réussie ou dans le rythme, orange à
+     rattraper, rouge manquée, gris à venir —, le chiffre blanc au centre), le temps de la période en
+     séances (capsules grises pleines), « Configurer » (la capsule teintée d'or) et « + Objectif » ; à droite
+     les 16 dernières semaines (12 mois) en barres pleines aux coins arrondis ; dessous quatre instruments
+     (atteints, en bonne voie, en retard, série) avec leurs pistes pleines (apProg) ;
+   - une carte par objectif (.obj-carte), le verre sombre du site sans liseré : l'état en pastille (.ap-badge),
+     logo de la firme ou symbole de la mesure, portée, l'anneau de l'objectif, la valeur, la courbe du cumul
+     jour par jour (trait plein, rythme et cible en filets gris, viseur et bulle), trois instruments, le
+     détail par prop firm en pistes pleines, la saisie séance par séance ;
+   - deux plaques (.obj-pl) qui paraissent au défilement : l'historique en cases grises (la couleur dans le
+     chiffre et la piste pleine), la mesure par mesure (pistes pleines ; « La mieux tenue » et « Celle qui te
+     résiste » en cartes neutres, le chiffre seul en couleur).
+   Couleurs : le vert seulement pour ce qui est atteint ou en avance, l'orange pour le retard et le partiel,
+   le rouge pour le manqué, le gris d'Apple pour le reste ; l'or n'a que l'action principale. Plus de crans,
+   de lueur, de mot géant ni de matière certificat dans les cartes. Rien ne bouge en mouvement réduit.
    « Configurer » / « + Objectif » (objCfgOuvrir) : la fenêtre de verre du centre d'ajout (classes
    cpa-*) — bibliothèque, réglages, mes objectifs, et à droite l'aperçu avec la valeur de la période.
    Les données restent celles d'autrefois : data.goals = [{id, period, periodKey, label, source, firm,
@@ -90,11 +92,6 @@ function objM(v){
 function objF(src,v){return src.unit==='$'?objM(v):(Math.round((Number(v)||0)*100)/100).toLocaleString('fr-FR')}
 // Un montant de rythme ou de moyenne : à l'unité au-delà de 20 $ (« $197 par séance », pas « $196.88 »).
 function objFr(src,v){return objF(src,src.unit==='$'&&Math.abs(v)>=20?Math.round(v):Math.round(v*100)/100)}
-// Un montant court, pour le mot géant d'une carte : $1.5K, $400, 4.
-function objK(src,v){
-  v=Number(v)||0;if(src.unit!=='$')return (Math.round(v*100)/100).toLocaleString('fr-FR');
-  var a=Math.abs(v);return (v<0?'−':'')+'$'+(a>=1000?(Math.round(a/100)/10).toString().replace(/\.0$/,'')+'K':Math.round(a));
-}
 function objCleAuj(per){return per==='week'?mondayOf(parisNow()):todayISO().slice(0,7)}
 function objDecale(per,k,n){
   if(per==='week'){var d=new Date(k+'T00:00:00');d.setDate(d.getDate()+7*n);return isoDay(d)}
@@ -110,6 +107,8 @@ function objLib(per,k,court){
   var md=d.getMonth()===e.getMonth();
   return (court?'Semaine du ':'la semaine du ')+d.getDate()+(md?'':' '+OBJ_MOIS[d.getMonth()])+' au '+e.getDate()+' '+OBJ_MOIS[e.getMonth()]+(court?' '+e.getFullYear():'');
 }
+// « Semaine du » à part : au téléphone, la période se lit « 12 au 16 oct. » (le texte reste entier pour les lecteurs d'écran).
+function objLibPre(t){var m=/^(Semaine du )/.exec(t);return m?'<span class="pre">'+esc(m[1])+'</span>'+esc(t.slice(m[1].length)):esc(t)}
 function objNomPer(per,k){
   var a=objCleAuj(per);
   if(k===a)return per==='week'?'cette semaine':'ce mois-ci';
@@ -126,32 +125,31 @@ function objDonnees(){return ensureRiskShape(ensureAccountingShape(getUserData()
 function objDe(per,k,L){return (L||objDonnees().goals||[]).filter(function(g){return g.period===per&&g.periodKey===k})}
 function objToast(t){if(typeof dscToast==='function')dscToast(t)}
 function objCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function objAnneau(pct,r,ep,cls){
-  var C=2*Math.PI*r, v=Math.max(0,Math.min(100,pct))/100*C, t=r*2+ep*2;
-  return '<svg class="'+(cls||'')+(v<.5?' zero':'')+'" viewBox="0 0 '+t+' '+t+'" aria-hidden="true">'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" class="fond"/>'
-    +'<circle cx="'+t/2+'" cy="'+t/2+'" r="'+r+'" fill="none" stroke-width="'+ep+'" stroke-linecap="round" class="arc"'
-    +' stroke-dasharray="'+v.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 '+t/2+' '+t/2+')"/></svg>';
-}
-/* Le cadran (comme celui des cartes de compte) : N crans qui s'allument jusqu'à l'avancement, l'anneau
-   et son point de tête ; o.rythme (0 → 1) pose le repère orange de « là où tu devrais être » ; o.exces
-   (en %) trace le dépassement de la cible en anneau intérieur. */
-function objCadranHTML(pct,o){
+/* L'anneau d'Activité d'Apple (apAnneau, outils/apple/apple-ui.js) : un trait épais aux bouts ronds, départ à midi, piste
+   opaque, couleur pleine. Le ton suit l'état (objTonAn) : 'pos' atteint, en avance ou dans le rythme ; 'ora' en retard ou
+   partiel ; 'neg' manqué ou plafond dépassé ; 'neu' à venir ou sans cible. Plus de crans, de graduations, de bouton au bout
+   de l'arc, de repère du rythme ni d'anneau intérieur de dépassement : le rythme se dit en mots et sur la piste du temps,
+   le dépassement dans la pastille d'état (« Atteint · +23 % »). Il se trace à l'arrivée sur la page et au changement de
+   période (OBJ._an, posé par objRendre), pas à chaque enregistrement. */
+function objTonAn(c){return c==='ok'||c==='voie'?'pos':c==='retard'?'ora':c==='mal'?'neg':'neu'}
+function objAn(p,o){
   o=o||{};
-  var R=o.R||80, N=o.N||48, sc=R/80, p=Math.max(0,Math.min(100,Number(pct)||0)), on=Math.round(p/100*N), cr='', q=function(v){return v.toFixed(2)};
-  for(var t=0;t<N;t++){
-    var an=t/N*Math.PI*2-Math.PI/2, maj=t%(N/4)===0, r1=76*sc, r2=(maj?66:70)*sc;
-    cr+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+q(R+r1*Math.cos(an))+'" y1="'+q(R+r1*Math.sin(an))+'" x2="'+q(R+r2*Math.cos(an))+'" y2="'+q(R+r2*Math.sin(an))+'"/>';
-  }
-  var r=60*sc, ap=p/100*Math.PI*2-Math.PI/2, s='<g class="cr">'+cr+'</g><circle cx="'+R+'" cy="'+R+'" r="'+q(r)+'" class="f" pathLength="100"/>';
-  if(o.exces>0){var ri=51*sc;s+='<circle cx="'+R+'" cy="'+R+'" r="'+q(ri)+'" class="xf" pathLength="100"/><circle cx="'+R+'" cy="'+R+'" r="'+q(ri)+'" class="xv" pathLength="100" stroke-dasharray="'+Math.min(100,o.exces).toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'}
-  if(p>0)s+='<circle cx="'+R+'" cy="'+R+'" r="'+q(r)+'" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
-    +'<circle class="pt'+(o.vif?' vif':'')+'" cx="'+q(R+r*Math.cos(ap))+'" cy="'+q(R+r*Math.sin(ap))+'" r="'+q(4.2*sc)+'"/>';
-  if(o.rythme!=null){
-    var ar=Math.max(0,Math.min(1,o.rythme))*Math.PI*2-Math.PI/2;
-    s+='<line class="ry" x1="'+q(R+(r-8*sc)*Math.cos(ar))+'" y1="'+q(R+(r-8*sc)*Math.sin(ar))+'" x2="'+q(R+(r+8*sc)*Math.cos(ar))+'" y2="'+q(R+(r+8*sc)*Math.sin(ar))+'"/>';
-  }
-  return '<svg class="obj-cad-s" viewBox="0 0 '+(2*R)+' '+(2*R)+'" aria-hidden="true">'+s+'</svg>';
+  var anim=o.anim!=null?o.anim:OBJ._an!=null?OBJ._an:undefined;
+  if(typeof apAnneau==='function')return apAnneau(p,{t:o.t,ep:o.ep,w:o.w,c:o.c,cls:o.cls,tip:o.tip,lib:o.lib,anim:anim});
+  var v=Math.max(0,Math.min(1,+p||0)), ep=o.ep||12, r=50-ep/2;
+  return '<span class="ap-an ap-fixe'+(o.cls?' '+o.cls:'')+'"'+(o.w?' style="--ap-an-w:'+o.w+'px"':'')+'><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ap-an-p" cx="50" cy="50" r="'+r+'" stroke-width="'+ep+'"/>'
+    +(v>0?'<circle class="ap-an-v ap-t-'+(o.t||'neu')+'" cx="50" cy="50" r="'+r+'" stroke-width="'+ep+'" pathLength="100" stroke-dasharray="'+(v*100).toFixed(2)+' 100"/>':'')+'</svg>'
+    +(o.c?'<span class="ap-an-c">'+o.c+'</span>':'')+'</span>';
+}
+// La piste de progression d'Apple (apProg) : une capsule opaque, la part faite en couleur pleine.
+function objPg(p,t,cls,h){
+  if(typeof apProg==='function')return apProg(p,{t:t,cls:cls,h:h});
+  var v=Math.max(0,Math.min(1,+p||0));return '<span class="ap-pg ap-t-'+(t||'neu')+' '+(cls||'')+'" style="--p:'+(v*100).toFixed(2)+'%'+(h?';--ap-pg-h:'+h+'px':'')+'">'+(v>0?'<i></i>':'')+'</span>';
+}
+// L'état d'une carte en pastille d'Apple : le texte au ton de l'état (vert, orange, rouge), gris sinon.
+function objBadge(lib,c,cls){
+  var t=objTonAn(c);
+  return '<span class="ap-badge'+(t!=='neu'?' ap-t-'+t:'')+(cls?' '+cls:'')+'">'+esc(lib)+'</span>';
 }
 
 /* ── Où en est un objectif ──
@@ -344,21 +342,23 @@ function objRendre(){
   if(prec&&prec!==cle&&prec.indexOf(per)===0)dir=k>prec.slice(per.length)?1:-1;
   var anim=entree||prec!==cle;OBJ.vu=cle;
   if(entree)OBJ.vus={};
+  // Les anneaux et les pistes se tracent à l'arrivée et au changement de période, pas à chaque enregistrement.
+  OBJ._an=anim&&!objCalme();
   // Le focus clavier revient sur son bouton après le nouveau dessin.
   var ae=document.activeElement, foc=ae&&h.contains(ae)&&ae.getAttribute('data-focus');
   var reprise=objAReprendre(per,k,d.goals);
   var corps;
   if(b.n){
     var nb={ok:b.ok,voie:b.voie,retard:b.retard,mal:b.mal};
-    var puces=[nb.ok?'<em class="t-ok">'+objPlur(nb.ok,'atteint')+'</em>':'',nb.voie?'<em class="t-voie">'+nb.voie+' en bonne voie</em>':'',
-      nb.retard?'<em class="t-retard">'+nb.retard+' en retard</em>':'',nb.mal?'<em class="t-mal">'+nb.mal+' '+(b.passe?(nb.mal>1?'manqués':'manqué'):(nb.mal>1?'perdus':'perdu'))+'</em>':''].join('');
+    var puces=[nb.ok?'<em class="ap-badge ap-t-pos t-ok">'+objPlur(nb.ok,'atteint')+'</em>':'',nb.voie?'<em class="ap-badge t-voie">'+nb.voie+' en bonne voie</em>':'',
+      nb.retard?'<em class="ap-badge ap-t-ora t-retard">'+nb.retard+' en retard</em>':'',nb.mal?'<em class="ap-badge ap-t-neg t-mal">'+nb.mal+' '+(b.passe?(nb.mal>1?'manqués':'manqué'):(nb.mal>1?'perdus':'perdu'))+'</em>':''].join('');
     corps='<div class="obj-sec-h"><h2>'+(b.passe?'Tes objectifs de '+esc(objLib(per,k)):b.futur?'Ce qui t’attend '+esc(objNomPer(per,k)):'Tes objectifs '+esc(sem?'de la semaine':'du mois'))+'<em>'+b.n+'</em></h2><span class="obj-sec-e">'+puces+'</span></div>'
       +'<section class="obj-grille" aria-label="Tes objectifs">'+E.map(function(e,i){return objCarteHTML(e,i)}).join('')
       +(b.passe?'':'<button type="button" class="obj-plus" onclick="objCfgOuvrir({ong:\'biblio\'})" style="--i:'+E.length+'">'
-        +'<span class="obj-plus-c" aria-hidden="true">'+objCadranHTML(0,{R:56,N:36})+'<i>'+objIco('plus')+'</i></span><b>Ajouter un objectif</b><small>Depuis la bibliothèque, en deux clics</small></button>')
+        +'<span class="obj-plus-c" aria-hidden="true">'+objIco('plus')+'</span><b>Ajouter un objectif</b><small>Depuis la bibliothèque, en deux clics</small></button>')
     +'</section>';
   }else corps=objVideHTML(per,k,b,reprise);
-  h.innerHTML=objSalleHTML(per,k,b,E,serie,H,reprise)+corps+objBasHTML(per,k,d.goals,H);
+  try{h.innerHTML=objSalleHTML(per,k,b,E,serie,H,reprise)+corps+objBasHTML(per,k,d.goals,H)}finally{OBJ._an=null}
   if(foc){var n=h.querySelector('[data-focus="'+foc+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
   objLier(h);
   objAnimer(h,anim,dir);
@@ -380,26 +380,27 @@ function objSalleHTML(per,k,b,E,serie,H,reprise){
     sous=objPlur(b.n,'objectif')+(b.futur?' · commence le '+objJour(R.from,{weekday:'long',day:'numeric',month:'long'}):det.length?' · '+det.join(', '):'');
   }else sous=b.passe?'Rien n’était fixé pour '+objLib(per,k)+'.':'Un objectif clair par '+(sem?'semaine':'mois')+', mesuré tout seul depuis tes comptes, tes registres et ta Discipline.';
   var pct=Math.round(b.prog*100), cls=' t-'+ton+(b.n?'':' vide');
-  var etiq=!b.n?'':b.etat==='reussi'?'<em class="obj-v ok">'+objIco('ok')+(sem?'Semaine gagnée':'Mois gagné')+'</em>'
-    :b.passe?'<em class="obj-v '+(b.ok?'partiel':'mal')+'">'+(b.ok?'Partiel':'Manqué')+'</em>'
-    :b.futur?'<em class="obj-v neutre">À venir</em>'
-    :'<em class="obj-v '+(b.retard||b.mal?'retard':'voie')+'">'+(b.retard||b.mal?'À rattraper':'En bonne voie')+'</em>';
+  // L'état de la période, en pastille d'Apple au ton de l'état (sans icône ni point).
+  var etiq=!b.n?'':b.etat==='reussi'?'<em class="obj-v ok ap-badge ap-t-pos">'+(sem?'Semaine gagnée':'Mois gagné')+'</em>'
+    :b.passe?'<em class="obj-v '+(b.ok?'partiel ap-badge ap-t-ora':'mal ap-badge ap-t-neg')+'">'+(b.ok?'Partiel':'Manqué')+'</em>'
+    :b.futur?'<em class="obj-v neutre ap-badge">À venir</em>'
+    :'<em class="obj-v '+(b.retard||b.mal?'retard ap-badge ap-t-ora':'voie ap-badge ap-t-pos')+'">'+(b.retard||b.mal?'À rattraper':'En bonne voie')+'</em>';
   var jours=periodDays(per,k), aujJ=todayISO(), avant=jours.filter(function(x){return x<aujJ}).length;
   var rythme=b.n&&!b.passe&&!b.futur&&jours.length?avant/jours.length:null;
-  var cad='<div class="obj-cad'+cls+'" data-tip="'+esc(b.n?'L’avancement moyen de tes '+b.n+' objectifs'+(rythme!=null?' ; le repère orange, la part de la période déjà passée':''):'Aucun objectif sur cette période')+'">'
-    +objCadranHTML(b.n?pct:0,{R:110,rythme:rythme,vif:b.n&&!b.passe&&!b.futur})
-    +'<div class="obj-an-c"><b><span'+(b.n&&pct>=2?' data-objv="'+pct+'" data-objf="p"':'')+'>'+(b.n?pct:'—')+'</span>'+(b.n?'<i>%</i>':'')+'</b>'
-      +'<span>'+(b.n?b.ok+' / '+b.n+' atteint'+(b.ok>1?'s':''):'aucun objectif')+'</span>'+etiq+'</div></div>';
+  var centre='<span class="obj-an-c"><b><span'+(b.n&&pct>=2?' data-objv="'+pct+'" data-objf="p"':'')+'>'+(b.n?pct:'—')+'</span>'+(b.n?'<i>%</i>':'')+'</b>'
+      +'<span>'+(b.n?b.ok+' / '+b.n+' atteint'+(b.ok>1?'s':''):'aucun objectif')+'</span>'+etiq+'</span>';
+  var cad='<div class="obj-cad'+cls+'" data-tip="'+esc(b.n?'L’avancement moyen de tes '+b.n+' objectifs'+(rythme!=null?' · '+Math.round(rythme*100)+' % de la période est passée':''):'Aucun objectif sur cette période')+'">'
+    +objAn(b.n?b.prog:0,{t:b.n?objTonAn(ton):'neu',ep:9,cls:'obj-cad-an',c:centre})+'</div>';
   var picker=sem?'<input type="date" id="gl-week-pick" value="'+k+'" onchange="pickPeriod(\'week\',this.value);OBJ.per=\'week\'" aria-label="Aller à la semaine de cette date"/>'
     :'<input type="month" id="gl-month-pick" value="'+k+'" onchange="pickPeriod(\'month\',this.value);OBJ.per=\'month\'" aria-label="Aller à ce mois"/>';
   var lib=objLib(per,k,true), an=sem?lib.slice(-5):'';
   var tete='<div class="obj-s-tete">'
-    +'<span class="obj-s-lab"><i class="obj-s-live"></i>Objectifs</span>'+(maint?'<span class="obj-maint">en cours</span>':'')
+    +'<span class="obj-s-lab">Objectifs</span>'+(maint?'<span class="obj-maint ap-badge">en cours</span>':'')
     +'<div class="obj-rail" role="radiogroup" aria-label="Période" onkeydown="objRailTouche(event)">'
       +'<button type="button" role="radio" aria-checked="'+sem+'" tabindex="'+(sem?0:-1)+'" class="'+(sem?'on':'')+'" data-per="week" data-focus="per-week" onclick="objMode(\'week\')">Semaine</button>'
       +'<button type="button" role="radio" aria-checked="'+(!sem)+'" tabindex="'+(sem?-1:0)+'" class="'+(!sem?'on':'')+'" data-per="month" data-focus="per-month" onclick="objMode(\'month\')">Mois</button></div>'
     +'<div class="obj-nav"><button type="button" class="obj-nb" data-focus="prec" onclick="objDecaler(-1)" aria-label="'+(sem?'Semaine précédente':'Mois précédent')+'" data-tip="'+(sem?'Semaine précédente':'Mois précédent')+'">'+objIco('gauche')+'</button>'
-      +'<time id="gl-'+per+'-lbl">'+(an?esc(lib.slice(0,-5))+'<span class="an">'+esc(an)+'</span>':esc(lib))+'</time>'
+      +'<time id="gl-'+per+'-lbl">'+(an?objLibPre(lib.slice(0,-5))+'<span class="an">'+esc(an)+'</span>':esc(lib))+'</time>'
       +'<button type="button" class="obj-nb" data-focus="suiv" onclick="objDecaler(1)" aria-label="'+(sem?'Semaine suivante':'Mois suivant')+'" data-tip="'+(sem?'Semaine suivante':'Mois suivant')+'">'+objIco('droite')+'</button>'
       +'<label class="obj-pick" data-tip="'+(sem?'Aller à la semaine d’une date':'Aller à un mois')+'">'+objIco('calendrier')+picker+'</label>'
       +(maint?'':'<button type="button" class="obj-auj" data-focus="auj" onclick="objAller(\''+per+'\',\''+auj+'\')">'+(sem?'Cette semaine':'Ce mois')+'</button>')+'</div>'
@@ -409,10 +410,9 @@ function objSalleHTML(per,k,b,E,serie,H,reprise){
     +'<button type="button" class="obj-btn" onclick="objCfgOuvrir({ong:\'biblio\'})">'+objIco('plus')+'Objectif</button>'
     +(b.n&&reprise.length&&!b.passe?'<button type="button" class="obj-btn fin" onclick="objReprendre()" data-tip="'+esc(reprise.map(function(g){return g.label}).join(' · '))+'">'+objIco('reprendre')+'Reprendre '+(sem?'la semaine d’avant':'le mois d’avant')+'</button>':'')+'</div>';
   var txt='<div class="obj-s-t"><h1>'+esc(titre)+'</h1><p>'+esc(sous)+'</p>'+objTempsHTML(per,k,b)+act+'</div>';
+  // Le mot géant se pose derrière le code-barres (comme celui du calendrier) : à sa place à toutes les largeurs.
   return '<section class="obj-salle t-'+ton+'" data-carre aria-label="'+esc('Objectifs de '+objNomPer(per,k))+'">'
-    +'<span class="obj-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
-    +'<i class="obj-s-mot" aria-hidden="true">'+esc(objMot(per,k))+'</i>'
-    +'<div class="obj-s-haut">'+tete+cad+txt+'<div class="obj-s-d">'+objCodeHTML(per,k,H)+'</div></div>'
+    +'<div class="obj-s-haut">'+tete+cad+txt+'<div class="obj-s-d"><i class="obj-s-mot" aria-hidden="true">'+esc(objMot(per,k))+'</i>'+objCodeHTML(per,k,H)+'</div></div>'
     +objKpisHTML(per,b,E,serie,H)
   +'</section>';
 }
@@ -428,13 +428,14 @@ function objTempsHTML(per,k,b){
     :(idx>=0?'Séance '+(idx+1)+' sur '+n:'Hors séance')+' · '+objPlur(apres,'séance')+' à venir';
   return '<div class="obj-temps'+(n>7?' mois':'')+'"><span class="obj-temps-b" aria-hidden="true">'+segs+'</span><em>'+esc(lab)+'</em></div>';
 }
-/* Le code-barres du pupitre : une barre par période, sa hauteur dit la part des objectifs atteints
-   (ou l'avancement de celle en cours) ; la couleur, l'état. Un clic ouvre la période. */
+/* Les barres du pupitre : une barre pleine aux coins arrondis par période, sa hauteur dit la part des objectifs
+   atteints (ou l'avancement de celle en cours) ; la couleur, l'état — gagnée en vert, partielle en orange, manquée en
+   rouge, en cours en gris ; sans objectif, un petit trait gris (jamais une barre vide en contour). Un clic ouvre la période. */
 function objCodeHTML(per,k,H){
   var sem=per==='week', auj=objCleAuj(per), won=0, clos=0;
   H.forEach(function(x){if(x.b.passe&&x.b.n){clos++;if(x.b.etat==='reussi')won++}});
   var bars=H.map(function(x,i){
-    var b=x.b, e=b.etat, ht=!b.n?10:b.passe?Math.max(14,b.ok/b.n*100):b.futur?22:Math.max(10,b.prog*100);
+    var b=x.b, e=b.etat, ht=!b.n?0:b.passe?Math.max(10,b.ok/b.n*100):b.futur?16:Math.max(8,b.prog*100);
     var t=e==='encours'?(b.retard||b.mal?' r':' v'):'', tip=objTipPer(per,x.k,b);
     return '<button type="button" class="obj-cb-b k-'+e+t+(x.k===k?' sel':'')+(x.k===auj?' auj':'')+'" style="--h:'+ht.toFixed(0)+'%;--q:'+i+'" data-c="'+x.k+'" onclick="objAller(\''+per+'\',this.dataset.c,1)" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'
       +'<span class="obj-cb-t"><i></i></span><em>'+objEtiq(per,x.k)+'</em></button>';
@@ -442,7 +443,13 @@ function objCodeHTML(per,k,H){
   return '<div class="obj-cb-h"><span class="obj-s-lab">'+objIco('barres')+(sem?'Tes 16 dernières semaines':'Tes 12 derniers mois')+'</span>'
       +'<em>'+(clos?'<b>'+won+'</b> '+(sem?(won>1?'gagnées':'gagnée'):(won>1?'gagnés':'gagné'))+' sur '+clos:'aucune période close')+'</em></div>'
     +'<div class="obj-cb'+(sem?'':' mois')+'">'+bars+'</div>'
-    +'<div class="obj-cb-leg" aria-hidden="true"><span><i class="k-reussi"></i>'+(sem?'gagnée':'gagné')+'</span><span><i class="k-partiel"></i>'+(sem?'partielle':'partiel')+'</span><span><i class="k-manque"></i>'+(sem?'manquée':'manqué')+'</span><span><i class="k-vide"></i>sans objectif</span></div>';
+    +objLegHTML(sem,false);
+}
+// La légende des barres et de l'historique : de petites barres pleines (plus de carrés en contour), un trait gris pour « sans objectif ».
+function objLegHTML(sem,hist){
+  var it=function(c,t){return '<span><i class="obj-lg l-'+c+'"></i>'+t+'</span>'};
+  return '<div class="'+(hist?'obj-leg':'obj-cb-leg')+'" aria-hidden="true">'+it('reussi',sem?'gagnée':'gagné')+it('partiel',sem?'partielle':'partiel')
+    +it('manque',sem?'manquée':'manqué')+it('encours','en cours')+it('vide','sans objectif')+'</div>';
 }
 /* Les quatre instruments du pupitre. */
 function objKHTML(ic,lab,val,sub,cls,extra,tip){
@@ -451,16 +458,17 @@ function objKHTML(ic,lab,val,sub,cls,extra,tip){
 }
 function objKpisHTML(per,b,E,serie,H){
   var sem=per==='week', n=b.n;
+  // Une petite barre pleine par objectif : atteint en vert, dans le rythme en gris, en retard en orange, manqué en rouge.
   var puces=n?'<span class="obj-k-p" aria-hidden="true">'+E.map(function(e){return '<i class="k-'+objStCls(e)+'"></i>'}).join('')+'</span>':'';
-  var jauge=function(v,c){return '<span class="obj-k-j '+c+'" aria-hidden="true"><i style="--w:'+Math.max(0,Math.min(100,v)).toFixed(1)+'%"></i></span>'};
+  var jauge=function(v,t){return objPg(v,t,'obj-k-j')};
   var bon=b.ok+b.voie, mauvais=b.retard+b.mal;
   var hist=H.filter(function(x){return !x.b.futur}).slice(-8);
   var serieP='<span class="obj-k-p s" aria-hidden="true">'+hist.map(function(x){var e=x.b.etat;return '<i class="k-'+(e==='reussi'?'ok':e==='partiel'?'retard':e==='manque'?'mal':e==='encours'?'voie':'vide')+'"></i>'}).join('')+'</span>';
   return '<div class="obj-kpis" data-carre>'
     +objKHTML('etoile','Atteints',n?b.ok+' / '+n:'—',n?(b.ok===n?'tout est fait':'objectifs réussis'):'rien de fixé',n&&b.ok===n?'v':'',puces)
-    +objKHTML('cible','En bonne voie',n?String(b.voie):'—',b.passe?'période close':'dans le rythme','',n?jauge(bon/n*100,'v'):'',n?'Atteints ou dans le rythme : '+bon+' sur '+n:'')
-    +objKHTML('horloge',b.passe?'Manqués':'En retard',n?String(mauvais):'—',b.mal&&!b.passe?'dont '+objPlur(b.mal,'plafond')+' dépassé'+(b.mal>1?'s':''):b.passe?'pas atteints':'à rattraper',mauvais?(b.passe||b.mal?'r':'o'):'',n?jauge(mauvais/n*100,b.passe||b.mal?'r':'o'):'')
-    +objKHTML('flamme','Série',String(serie),serie?(sem?(serie>1?'semaines gagnées':'semaine gagnée'):(serie>1?'mois gagnés':'mois gagné'))+' d’affilée':'gagne '+(sem?'celle-ci':'celui-ci')+' pour l’allumer',serie>=3?'chaud':serie?'v':'',serieP,
+    +objKHTML('cible','En bonne voie',n?String(b.voie):'—',b.passe?'période close':'dans le rythme','',n?jauge(bon/n,'pos'):'',n?'Atteints ou dans le rythme : '+bon+' sur '+n:'')
+    +objKHTML('horloge',b.passe?'Manqués':'En retard',n?String(mauvais):'—',b.mal&&!b.passe?'dont '+objPlur(b.mal,'plafond')+' dépassé'+(b.mal>1?'s':''):b.passe?'pas atteints':'à rattraper',mauvais?(b.passe||b.mal?'r':'o'):'',n?jauge(mauvais/n,b.passe||b.mal?'neg':'ora'):'')
+    +objKHTML('flamme','Série',String(serie),serie?(sem?(serie>1?'semaines gagnées':'semaine gagnée'):(serie>1?'mois gagnés':'mois gagné'))+' d’affilée':'gagne '+(sem?'celle-ci':'celui-ci')+' pour l’allumer',serie?'v':'',serieP,
       'Les '+(sem?'semaines':'mois')+' où tous tes objectifs ont été atteints, d’affilée. Sans objectif, la série ne casse pas.')
   +'</div>';
 }
@@ -477,17 +485,15 @@ function objCarteHTML(E,i,o){
   var c=objStCls(E), lib=objStLib(E), id=esc(g.id);
   var ij=E.jours.indexOf(todayISO());
   var temps=E.passe?'Période close':E.futur?'Dès le '+objJour(E.R.from,{weekday:'short',day:'numeric',month:'short'}):src.kind==='stock'?'À l’instant':ij>=0?'Séance '+(ij+1)+'/'+E.tot:objPlur(E.reste,'séance')+' à venir';
-  var bande='<div class="obj-c-bd"><span class="obj-st '+c+'">'+(E.ok?objIco('ok'):'<i class="obj-st-p"></i>')+esc(lib)+'</span><em>'+esc(temps)+'</em>'
+  var bande='<div class="obj-c-bd">'+objBadge(lib,c,'obj-st '+c)+'<em>'+esc(temps)+'</em>'
     +(ap?'':'<button type="button" class="obj-c-x" data-g="'+id+'" onclick="event.stopPropagation();objSupprimer(this.dataset.g)" data-tip="Supprimer l’objectif" aria-label="Supprimer l’objectif '+esc(g.label||src.name)+'">'+objIco('x')+'</button>')+'</div>';
-  // Le cadran : l'avancement (la consommation d'un plafond), le repère du rythme, le dépassement.
-  var ry=null, ex=0;
-  if(E.tgt>0&&!E.passe&&!E.futur&&src.kind!=='stock'&&E.tot)ry=E.bas?Math.min(1,(E.avant+1)/E.tot):E.avant/E.tot;
-  if(!E.bas&&E.tgt>0&&E.val>E.tgt)ex=(E.val/E.tgt-1)*100;
+  // L'anneau : l'avancement (la consommation d'un plafond), plein au-delà de la cible ; le dépassement se lit dans la
+  // pastille d'état et au centre (« 123 % »), le rythme dans la pastille et sur la courbe.
   var vt=f(E.val), lc=vt.length>8?' l9':vt.length>6?' l7':'';
-  var cad='<div class="obj-c-g">'+objCadranHTML(E.tgt>0?Math.min(100,E.pct):0,{R:88,rythme:ry,exces:ex,vif:!E.passe&&!E.futur&&!ap})
-    +'<span class="obj-c-v"><b class="'+lc.trim()+'"'+(!ap&&Math.abs(E.val)>=2?' data-objv="'+E.val+'" data-objf="'+(src.unit==='$'?'m':'n')+'"':'')+'>'+vt+'</b>'
+  var cad='<div class="obj-c-g">'+objAn(E.tgt>0?Math.min(1,E.pct/100):0,{t:objTonAn(c),ep:9,cls:'obj-c-an',anim:ap?false:undefined,
+      c:'<span class="obj-c-v"><b class="'+lc.trim()+'"'+(!ap&&Math.abs(E.val)>=2?' data-objv="'+E.val+'" data-objf="'+(src.unit==='$'?'m':'n')+'"':'')+'>'+vt+'</b>'
       +'<span>'+(E.bas?'plafond ':'sur ')+(E.tgt>0?f(E.tgt):'—')+'</span>'
-      +(E.tgt>0?'<em>'+Math.round(E.pct)+' %</em>':'')+'</span></div>';
+      +(E.tgt>0?'<em>'+Math.round(E.pct)+' %</em>':'')+'</span>'})+'</div>';
   var split='';
   if(!ap&&src.firm&&!g.firm&&typeof goalSplit==='function'){
     var parts=goalSplit(g);
@@ -495,14 +501,12 @@ function objCarteHTML(E,i,o){
       var mx=0;parts.forEach(function(r){if(Math.abs(r.val)>mx)mx=Math.abs(r.val)});
       split='<div class="obj-split"><span class="obj-lab">Par prop firm</span>'+parts.slice(0,3).map(function(r){
         var neg=r.val<0||g.dir==='down';
-        return '<div><span>'+(fLogo(r.name,'sm')||'')+'<em>'+esc(r.name)+'</em></span><i class="'+(neg?'r':'v')+'"><b style="--w:'+(mx?Math.abs(r.val)/mx*100:0).toFixed(0)+'%"></b></i><strong>'+f(r.val)+'</strong></div>';
+        return '<div><span>'+(fLogo(r.name,'sm')||'')+'<em>'+esc(r.name)+'</em></span>'+objPg(mx?Math.abs(r.val)/mx:0,neg?'neg':'pos','obj-split-b')+'<strong>'+f(r.val)+'</strong></div>';
       }).join('')+(parts.length>3?'<small>+ '+objPlur(parts.length-3,'autre firme','autres firmes')+'</small>':'')+'</div>';
     }
   }
   var jours=src.kind==='log'&&!ap?objJoursHTML(E):'';
-  var mot=E.tgt>0?objK(src,E.tgt):'';
   return '<article class="obj-carte '+c+(ap?' apercu':'')+'" style="--i:'+(i||0)+'" data-goal="'+id+'"'+(ap?'':' onclick="objCarteClic(event,this.dataset.goal)"')+'>'
-    +'<span class="obj-c-dec" aria-hidden="true"><i class="obj-c-mot">'+esc(mot)+'</i><i class="obj-c-sol"></i><i class="obj-c-spot"></i></span>'
     +bande
     +'<header>'+logo+'<div class="obj-c-t"><b>'+esc(g.label||src.name)+'</b><small>'+esc(src.name)+'</small></div></header>'
     +'<div class="obj-tags">'+port.join('')+'</div>'
@@ -544,14 +548,14 @@ function objCarteClic(e,id){
   if(e.target.closest('button,a,input,label'))return;
   objCfgOuvrir({id:id});
 }
-/* La courbe : le cumul jour par jour, la ligne du rythme, la cible (ou le plafond) et aujourd'hui ;
-   au survol, un viseur et la bulle du jour (objCourbeLier). */
+/* La courbe : le cumul jour par jour en trait plein (au ton de l'état, ni aire ni points), la ligne du rythme et la cible
+   (ou le plafond) en filets gris, aujourd'hui ; au survol, un viseur, le point du jour et sa bulle (objCourbeLier). */
 function objCourbeHTML(E){
   var g=E.g, src=E.src;
   if(src.kind==='stock'){
-    var p=E.tgt>0?Math.min(100,E.val/E.tgt*100):0;
+    var p=E.tgt>0?Math.min(1,E.val/E.tgt):0;
     return '<div class="obj-courbe stock"><span class="obj-lab">En ce moment<em>'+objF(src,E.val)+' sur '+(E.tgt>0?objF(src,E.tgt):'—')+'</em></span>'
-      +'<div class="obj-jauge"><i style="--w:'+p.toFixed(1)+'%"></i></div><span>Compté à l’instant, pas cumulé sur la période.</span></div>';
+      +objPg(p,objTonAn(objStCls(E)),'obj-jauge',8)+'<span>Compté à l’instant, pas cumulé sur la période.</span></div>';
   }
   var s=goalSeries(g), keys=Object.keys(s).sort(), n=keys.length, auj=todayISO();
   if(!n)return '';
@@ -565,27 +569,24 @@ function objCourbeHTML(E){
   var y=function(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))}, x=function(i){return (i+1)/n*W};
   var pts=[[0,y(0)]];for(var i=0;i<vis;i++)pts.push([x(i),y(cum[i])]);
   var ligne=pts.map(function(q,j){return (j?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
-  var aire=vis?ligne+' L'+pts[pts.length-1][0].toFixed(1)+' '+y(0).toFixed(1)+' Z':'';
   var cls=objStCls(E);
   var yc=E.tgt>0?y(E.tgt):null;
   var cible=yc!=null?'<line class="cb'+(E.bas?' pl':'')+'" x1="0" x2="'+W+'" y1="'+yc.toFixed(1)+'" y2="'+yc.toFixed(1)+'"/>':'';
   var ideal=E.tgt>0&&!E.futur?'<line class="id" x1="0" y1="'+y(0).toFixed(1)+'" x2="'+W+'" y2="'+yc.toFixed(1)+'"/>':'';
   var ia=keys.indexOf(auj), mq=ia>=0&&!E.passe?'<line class="auj" x1="'+x(ia).toFixed(1)+'" x2="'+x(ia).toFixed(1)+'" y1="0" y2="'+H+'"/>':'';
-  // Les points : un par jour qui a bougé, et le dernier ; le viseur lit tous les jours passés.
-  var dots='', data=[];
+  // Le viseur lit tous les jours passés (pas de point dessiné : le trait suffit, le point du jour paraît au survol).
+  var data=[];
   for(var j=0;j<vis;j++){
-    var lx=x(j)/W*100, ly=y(cum[j])/H*100, der=j===vis-1;
+    var lx=x(j)/W*100, ly=y(cum[j])/H*100;
     data.push(lx.toFixed(2)+'|'+ly.toFixed(2)+'|'+objJour(keys[j],{weekday:'short',day:'numeric',month:'short'})+'|'+(Number(s[keys[j]])||0)+'|'+cum[j]);
-    if(s[keys[j]]||der)dots+='<i class="obj-pt'+(der?' fin'+(E.passe?'':' vif'):'')+'" style="left:'+lx.toFixed(2)+'%;top:'+ly.toFixed(2)+'%;--q:'+j+'"></i>';
   }
   var lab=yc!=null?'<span class="obj-cv-lab'+(E.bas?' pl':'')+'" style="top:'+(yc/H*100).toFixed(2)+'%">'+(E.bas?'Plafond ':'Cible ')+objF(src,E.tgt)+'</span>':'';
   return '<div class="obj-courbe '+cls+'"'+(data.length?' data-pts="'+esc(data.join(';'))+'" data-u="'+(src.unit==='$'?'$':'')+'" data-t="'+E.tgt+'"':'')+'>'
     +'<div class="obj-cv"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
       +'<line class="z" x1="0" x2="'+W+'" y1="'+y(0).toFixed(1)+'" y2="'+y(0).toFixed(1)+'"/>'
       +ideal+cible+mq
-      +(aire?'<path class="ai" d="'+aire+'"/>':'')
       +(vis?'<path class="li" d="'+ligne+'" pathLength="1"/>':'')
-    +'</svg>'+lab+dots
+    +'</svg>'+lab
     +(data.length?'<i class="obj-cv-x" aria-hidden="true"></i><span class="obj-cv-tip" aria-hidden="true"></span>':'')+'</div>'
     +'<div class="obj-ech"><span>'+esc(objJour(keys[0]))+'</span>'+(vis&&!E.futur?'<em><i></i>le rythme</em>':'<em>pas encore commencé</em>')+'<span>'+esc(objJour(keys[n-1]))+'</span></div>'
   +'</div>';
@@ -640,10 +641,9 @@ async function objReprendre(){
   await saveUserData(d);renderGoals();
   objToast(objPlur(l.length,'objectif repris','objectifs repris'));
 }
-/* Une plaque : verre gris, liseré du haut, mot géant en contour, sol ; elle paraît au défilement (objRv). */
+/* Une plaque : le verre sombre du site, sans liseré ni mot géant ; elle paraît au défilement (objRv). */
 function objPlHTML(o){
   return '<section class="obj-pl'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+'>'
-    +'<span class="obj-pl-dec" aria-hidden="true"><i class="mot">'+esc(o.mot||'')+'</i><i class="sol"></i></span>'
     +'<header class="obj-pl-h"><span class="obj-pl-i">'+objIco(o.ico)+'</span><div class="obj-pl-t"><h2>'+o.titre+'</h2>'+(o.sous?'<em>'+o.sous+'</em>':'')+'</div>'+(o.droite||'')+'</header>'
     +o.corps+'</section>';
 }
@@ -651,7 +651,7 @@ function objPlHTML(o){
 function objVideHTML(per,k,b,reprise){
   var sem=per==='week';
   if(b.passe){
-    return '<section class="obj-pl obj-vide passe"><span class="obj-pl-dec" aria-hidden="true"><i class="mot">Repos</i><i class="sol"></i></span>'
+    return '<section class="obj-pl obj-vide passe">'
       +'<span class="obj-vide-i">'+objIco('lune')+'</span><b>Rien n’était fixé pour '+esc(objLib(per,k))+'</b>'
       +'<span>Les objectifs se fixent période par période. Reviens à '+(sem?'cette semaine':'ce mois')+' pour fixer le cap.</span>'
       +'<div class="obj-vide-a"><button type="button" class="obj-btn" onclick="objAller(\''+per+'\',\''+objCleAuj(per)+'\')">'+objIco('calendrier')+(sem?'Cette semaine':'Ce mois')+'</button></div></section>';
@@ -659,8 +659,8 @@ function objVideHTML(per,k,b,reprise){
   var S=objSuggestions(per);OBJ.sug=S;
   var cartes='<div class="obj-sug">'+S.map(function(s,i){
     var src=goalSrc(s.source);
-    return '<article class="obj-s" style="--i:'+i+'"><span class="obj-s-dec" aria-hidden="true"><i>'+esc(objK(src,s.target))+'</i></span>'
-      +'<span class="obj-s-g" aria-hidden="true">'+objCadranHTML(0,{R:40,N:32})+'<i class="obj-c-logo ic">'+objIco(OBJ_SRC_ICO[s.source]||'drapeau')+'</i></span>'
+    return '<article class="obj-s" style="--i:'+i+'">'
+      +'<span class="obj-s-g obj-c-logo ic" aria-hidden="true">'+objIco(OBJ_SRC_ICO[s.source]||'drapeau')+'</span>'
       +'<b>'+esc(s.label)+'</b><div class="obj-s-v"><em>'+(s.dir==='down'?'au plus':'au moins')+'</em><strong>'+objF(src,s.target)+'</strong><small>'+(sem?'sur la semaine':'sur le mois')+'</small></div>'
       +'<p>'+esc(s.pq)+'</p>'
       +'<button type="button" class="obj-btn sm" onclick="objSuggerer('+i+')">'+objIco('plus')+'Ajouter</button></article>';
@@ -668,8 +668,8 @@ function objVideHTML(per,k,b,reprise){
   var actions='<div class="obj-vide-a"><button type="button" class="obj-btn dore" onclick="objSuggerer(-1)">'+objIco('ok')+'Ajouter les trois</button>'
     +'<button type="button" class="obj-btn" onclick="objCfgOuvrir({ong:\'biblio\'})">'+objIco('livre')+'Ouvrir la bibliothèque</button>'
     +(reprise.length?'<button type="button" class="obj-btn" onclick="objReprendre()">'+objIco('reprendre')+'Reprendre '+(sem?'ceux de la semaine d’avant':'ceux du mois d’avant')+' ('+reprise.length+')</button>':'')+'</div>';
-  return objPlHTML({id:'obj-depart',cls:'obj-vide',ico:'cible',mot:'Départ',titre:'Trois objectifs pour bien démarrer',
-    sous:'Tirés de ce que tu fais vraiment : un clic les ajoute à '+esc(objNomPer(per,k))+'. Tu pourras régler chaque cible.',corps:cartes+actions});
+  return objPlHTML({id:'obj-depart',cls:'obj-vide',ico:'cible',titre:'Trois objectifs pour bien démarrer',
+    sous:'Tirés de ce que tu fais vraiment : un clic les ajoute à '+esc(objNomPer(per,k).replace(/\.$/,''))+'. Tu pourras régler chaque cible.',corps:cartes+actions});
 }
 async function objSuggerer(i){
   var S=OBJ.sug||[], per=objPer(), k=periodKey(per), d=objDonnees();
@@ -678,17 +678,18 @@ async function objSuggerer(i){
   await saveUserData(d);renderGoals();
   objToast(l.length>1?objPlur(l.length,'objectif ajouté','objectifs ajoutés'):'Objectif ajouté');
 }
-// Le bas : l'historique en cases certificat, et la mesure par mesure.
+// Le bas : l'historique en cases grises (la couleur dans le chiffre et la piste pleine), et la mesure par mesure.
 function objBasHTML(per,k,L,H){
   var sem=per==='week', auj=objCleAuj(per), st={reussi:0,partiel:0,manque:0,tenus:0};
   H=H||objHistoire(per,L);
+  var TON={reussi:'pos',partiel:'ora',manque:'neg'};
   var cases=H.map(function(x,i){
     var c=x.k, b=x.b;
     if(b.passe&&b.n){st.tenus++;if(st[b.etat]!=null)st[b.etat]++}
     var lab=objEtiq(per,c), sub=sem?objJour(c):(c.slice(5,7)==='01'||i===0?c.slice(0,4):'');
-    var tip=objTipPer(per,c,b);
-    return '<button type="button" class="obj-h '+b.etat+(b.etat==='encours'&&(b.retard||b.mal)?' r':'')+(c===k?' sel':'')+(c===auj?' auj':'')+'" style="--p:'+(b.n?Math.round((b.passe?b.ok/b.n:b.prog)*100):0)+'%;--n:'+i+'" data-c="'+c+'" onclick="objAller(\''+per+'\',this.dataset.c,1)" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'
-      +'<b>'+lab+'</b><small>'+esc(sub)+'</small><i><u></u></i><em>'+(b.n?b.ok+'/'+b.n:'—')+'</em></button>';
+    var tip=objTipPer(per,c,b), part=b.n?(b.passe?b.ok/b.n:b.prog):0;
+    return '<button type="button" class="obj-h '+b.etat+(b.etat==='encours'&&(b.retard||b.mal)?' r':'')+(c===k?' sel':'')+(c===auj?' auj':'')+'" style="--n:'+i+'" data-c="'+c+'" onclick="objAller(\''+per+'\',this.dataset.c,1)" data-tip="'+esc(tip)+'" aria-label="'+esc(tip)+'">'
+      +'<b>'+lab+'</b><small>'+esc(sub)+'</small>'+objPg(part,TON[b.etat]||'neu','obj-h-b',5)+'<em>'+(b.n?b.ok+'/'+b.n:'—')+'</em></button>';
   }).join('');
   // Mesure par mesure : sur les périodes closes, de la plus difficile à la mieux tenue ; les dernières fois en pastilles.
   var M={}, aujJ=todayISO();
@@ -700,43 +701,38 @@ function objBasHTML(per,k,L,H){
   });
   var mes=Object.keys(M).map(function(c){var o=M[c];o.pct=Math.round(o.ok/o.n*100);return o}).sort(function(a,b){return a.pct-b.pct||b.n-a.n}).slice(0,6);
   var resume=st.tenus?objPlur(st.reussi,sem?'semaine gagnée':'mois gagné',sem?'semaines gagnées':'mois gagnés')+' sur '+st.tenus+' avec objectifs':'Pas encore de période close avec objectifs';
-  var cpt=function(cls,n,s,p){return '<span class="'+cls+'"><b>'+n+'</b>'+(n>1?p:s)+'</span>'};
-  var droite='<div class="obj-pl-n" aria-hidden="true">'+cpt('k-reussi',st.reussi,sem?'gagnée':'gagné',sem?'gagnées':'gagnés')+cpt('k-partiel',st.partiel,sem?'partielle':'partiel',sem?'partielles':'partiels')+cpt('k-manque',st.manque,sem?'manquée':'manqué',sem?'manquées':'manqués')+'</div>';
-  var hist=objPlHTML({id:'obj-hist',ico:'grille',mot:'Historique',titre:sem?'Tes 16 dernières semaines':'Tes 12 derniers mois',sous:esc(resume)+' · un clic ouvre la période',droite:droite,
-    corps:'<div class="obj-hist'+(sem?'':' mois')+'">'+cases+'</div>'
-      +'<div class="obj-leg"><span><i class="reussi"></i>'+(sem?'gagnée':'gagné')+'</span><span><i class="partiel"></i>'+(sem?'partielle':'partiel')+'</span><span><i class="manque"></i>'+(sem?'manquée':'manqué')+'</span><span><i class="vide"></i>sans objectif</span><span><i class="encours"></i>en cours</span></div>'});
+  var cpt=function(cls,t,n,s,p){return '<span class="ap-badge '+cls+'"><b class="ap-t-'+(n?t:'neu')+'">'+n+'</b>'+(n>1?p:s)+'</span>'};
+  var droite='<div class="obj-pl-n" aria-hidden="true">'+cpt('k-reussi','pos',st.reussi,sem?'gagnée':'gagné',sem?'gagnées':'gagnés')+cpt('k-partiel','ora',st.partiel,sem?'partielle':'partiel',sem?'partielles':'partiels')+cpt('k-manque','neg',st.manque,sem?'manquée':'manqué',sem?'manquées':'manqués')+'</div>';
+  var hist=objPlHTML({id:'obj-hist',ico:'grille',titre:sem?'Tes 16 dernières semaines':'Tes 12 derniers mois',sous:esc(resume)+' · un clic ouvre la période',droite:droite,
+    corps:'<div class="obj-hist'+(sem?'':' mois')+'">'+cases+'</div>'+objLegHTML(sem,true)});
+  var MT={haut:'pos',mi:'ora',bas:'neg'};
   var liste=mes.length?'<ul class="obj-mm">'+mes.map(function(o,j){
     var c=o.pct>=75?'haut':o.pct>=40?'mi':'bas', fois=o.fois.sort(function(a,b){return a.k<b.k?-1:1}).slice(-8);
-    return '<li class="'+c+'" style="--n:'+j+'"><span>'+objIco(OBJ_SRC_ICO[o.src]||'drapeau')+esc(o.lab)+'</span><i style="--w:'+o.pct+'%"><b></b></i><em>'+o.pct+' %</em><small>'+o.ok+'/'+o.n+'</small>'
+    return '<li class="'+c+'" style="--n:'+j+'"><span>'+objIco(OBJ_SRC_ICO[o.src]||'drapeau')+esc(o.lab)+'</span>'+objPg(o.pct/100,MT[c],'obj-mm-pg',6)+'<em>'+o.pct+' %</em><small>'+o.ok+'/'+o.n+'</small>'
       +'<span class="obj-mm-p" aria-hidden="true">'+fois.map(function(x){return '<i class="'+(x.ok?'k-ok':'k-mal')+'"></i>'}).join('')+'</span></li>';
   }).join('')+'</ul>'
     :'<p class="obj-rien">Quand tes premières '+(sem?'semaines':'périodes')+' avec objectifs seront closes, tu verras ici ce que tu tiens… et ce qui te résiste.</p>';
   // En pied : ce que tu tiens le mieux, et ce qui te résiste (dès deux mesures).
   if(mes.length>1){
     var t=function(o,lab){var c=o.pct>=75?'haut':o.pct>=40?'mi':'bas';
-      return '<span class="'+c+'"><em>'+lab+'</em><b>'+objIco(OBJ_SRC_ICO[o.src]||'drapeau')+esc(o.lab)+'</b><strong>'+o.pct+' %</strong><small>'+o.ok+' sur '+o.n+'</small></span>'};
+      return '<span class="'+c+'"><em>'+lab+'</em><b>'+objIco(OBJ_SRC_ICO[o.src]||'drapeau')+'<span class="nm">'+esc(o.lab)+'</span></b><strong>'+o.pct+' %</strong><small>'+o.ok+' sur '+o.n+'</small></span>'};
     liste+='<div class="obj-mm-b">'+t(mes[mes.length-1],'La mieux tenue')+t(mes[0],'Celle qui te résiste')+'</div>';
   }
-  var mm=objPlHTML({id:'obj-mes',ico:'cible',mot:'Mesures',titre:'Mesure par mesure',sous:'Périodes closes · de la plus difficile à la mieux tenue',corps:liste});
+  var mm=objPlHTML({id:'obj-mes',ico:'cible',titre:'Mesure par mesure',sous:'Périodes closes · de la plus difficile à la mieux tenue',corps:liste});
   return '<div class="obj-bas">'+hist+mm+'</div>';
 }
 
-/* ── Les gestes : le halo du pupitre suit la souris, le projecteur des cartes, le viseur des courbes ── */
+/* ── Les gestes : le viseur des courbes ; survoler une barre allume sa case dans l'historique (et l'inverse) ──
+   (plus de halo qui suit la souris ni de projecteur sur les cartes : aucun décor, choix de l'utilisateur) */
 function objLier(h){
   h.querySelectorAll('.obj-courbe[data-pts]').forEach(objCourbeLier);
   var cour=null, allume=function(c){if(c===cour)return;if(cour)h.querySelectorAll('[data-c="'+cour+'"]').forEach(function(e){e.classList.remove('lie')});cour=c;
     if(c)h.querySelectorAll('[data-c="'+c+'"]').forEach(function(e){e.classList.add('lie')})};
   h.querySelectorAll('.obj-cb-b[data-c],.obj-h[data-c]').forEach(function(b){b.onpointerenter=function(){allume(b.getAttribute('data-c'))};b.onpointerleave=function(){allume(null)}});
-  if(objCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  var s=h.querySelector('.obj-salle');
-  if(s)s.onpointermove=function(e){var q=s.getBoundingClientRect();s.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));s.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
-  h.querySelectorAll('.obj-carte,.obj-s,.obj-plus').forEach(function(c){
-    c.onpointermove=function(e){var q=c.getBoundingClientRect();c.style.setProperty('--px',((e.clientX-q.left)/q.width*100).toFixed(1)+'%');c.style.setProperty('--py',((e.clientY-q.top)/q.height*100).toFixed(1)+'%')};
-  });
 }
-/* L'arrivée : le pupitre se pose, le mot se resserre, le sol se pose, les crans s'allument, l'anneau et
-   les courbes se tracent, les barres poussent, les chiffres comptent, les cartes arrivent en cascade ;
-   changer de période tourne la page dans son sens. Rien en mouvement réduit. */
+/* L'arrivée, au mouvement d'Apple : le pupitre et les cartes montent en douceur, les anneaux se tracent, les pistes se
+   remplissent, les barres poussent, les courbes se tracent, les chiffres comptent ; changer de période tourne la page
+   dans son sens. Rien en mouvement réduit. */
 function objAnimer(h,anime,dir){
   h.classList.remove('obj-entree','obj-glisse-d','obj-glisse-g');
   if(!anime||objCalme())return;
@@ -906,7 +902,7 @@ function objCfgListeHTML(){
     return '<div class="obj-li '+objStCls(E)+(C.sel===g.id?' sel':'')+'">'
       +'<span class="obj-c-logo ic">'+(fn&&fLogo(fn)?fLogo(fn):objIco(OBJ_SRC_ICO[g.source]||'drapeau'))+'</span>'
       +'<button type="button" class="obj-li-t" data-g="'+esc(g.id)+'" onclick="objCfgChoisir(this.dataset.g)"><b>'+esc(g.label||src.name)+'</b><small>'+esc(port.join(' · '))+'</small>'
-        +'<i class="obj-li-b"><u style="width:'+Math.min(100,E.pct).toFixed(0)+'%"></u></i></button>'
+        +objPg(Math.min(1,E.pct/100),objTonAn(objStCls(E)),'obj-li-b',5)+'</button>'
       +'<span class="obj-li-v"><b>'+objF(src,E.val)+'</b><small>'+(E.bas?'≤ ':'≥ ')+(E.tgt>0?objF(src,E.tgt):'—')+'</small></span>'
       +'<button type="button" class="obj-li-a" data-g="'+esc(g.id)+'" onclick="objCfgChoisir(this.dataset.g)" data-tip="Régler" aria-label="Régler '+esc(g.label)+'">'+objIco('crayon')+'</button>'
       +'<button type="button" class="obj-li-a x" data-g="'+esc(g.id)+'" onclick="objCfgRetirer(this.dataset.g)" data-tip="Retirer" aria-label="Retirer '+esc(g.label)+'">×</button>'
@@ -1029,7 +1025,7 @@ function objCfgApercu(){
   var resume=L.length?'<div class="obj-ap-l"><div class="obj-ap-lh">'+(sem?'Ta semaine':'Ton mois')+'<em>'+L.length+'</em></div>'+L.map(function(x){
     var E=objEtat(x);
     return '<button type="button" class="obj-ap-i '+objStCls(E)+(x.id===C.sel?' on':'')+'" data-g="'+esc(x.id)+'" onclick="objCfgChoisir(this.dataset.g)">'
-      +objAnneau(E.tgt>0?Math.min(100,E.pct):0,7,2.6,'obj-ap-an')+'<span>'+esc(x.label||E.src.name)+'</span><small>'+objF(E.src,E.val)+' / '+(E.tgt>0?objF(E.src,E.tgt):'—')+'</small></button>';
+      +objAn(E.tgt>0?Math.min(1,E.pct/100):0,{t:objTonAn(objStCls(E)),ep:18,w:20,anim:false,cls:'obj-ap-an'})+'<span>'+esc(x.label||E.src.name)+'</span><small>'+objF(E.src,E.val)+' / '+(E.tgt>0?objF(E.src,E.tgt):'—')+'</small></button>';
   }).join('')+'</div>':'';
   h.innerHTML='<header class="cpa-lot-h"><div><h3>Aperçu</h3><span>'+esc(objLib(C.per,C.k,true))+'</span></div></header>'
     +'<div class="obj-ap-s">'+haut+resume+'</div>'
