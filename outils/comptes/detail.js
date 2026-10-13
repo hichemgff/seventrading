@@ -863,7 +863,8 @@ function cpdResteRendre(E){
   var C=E.cyc, tot, fait, pct;
   if(C){tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0}
   else{tot=E.cible;fait=E.total;pct=Math.max(0,Math.min(100,+E.pct||0))}
-  if(E.st==='passed')pct=100;
+  // un challenge validé est fait ; la partie financée d'un compte validé suit son cycle (le payout à venir)
+  if(E.st==='passed'&&!C)pct=100;
   var t=fait<0?'neg':fait>0?'pos':'neu';
   // le repère : le mode boss (50 %) d'un challenge, le buffer d'un financé — un filet gris qui coupe la piste
   var rep=C&&C.B>0&&tot>0?C.B/tot*100:(C?null:50);
@@ -894,7 +895,7 @@ function cpdRendre(E){
   try{cpdReglagesHabiller(b);cpdResteRendre(E);cpdTvTete();cpdReglesRendre(b)}catch(e){console.warn('fiche',e)}
   // Le total, au pied du journal : la part de l'objectif (ou de l'étape du cycle) en barre.
   var sm=b.querySelector(':scope>.modal-summary');
-  if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
+  if(sm){sm.classList.add('cpd-som');var pf=E.st==='passed'&&!E.cyc?100:Math.max(0,Math.min(100,+E.pct||0));sm.style.setProperty('--p',pf.toFixed(1)+'%');sm.style.setProperty('--pf',(pf/100).toFixed(4));sm.classList.toggle('neg',E.total<0)}
   requestAnimationFrame(cpdNavSuivre);
 }
 
