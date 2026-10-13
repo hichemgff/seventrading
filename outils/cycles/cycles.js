@@ -1,16 +1,19 @@
 /* ═══ MINOTOR — LES CYCLES (outils/cycles/cycles.js et cycles.css) ═══
-   La page « Cycles » (vue sim) refaite en salle de contrôle, comme la comptabilité, le coffre et les comptes
-   (choix de l'utilisateur : « refais-la comme les autres »). Avec le nouveau design, renderSim dessine ici :
-   - l'en-tête de la page, puis le pupitre #cy2-salle (dans #sim-hero) : les cycles en pastilles (les mêmes
-     .cyc-tabs .cyc-t qu'avant : glisser-déposer, Alt+← →, Renommer, Supprimer), le total du cycle en grand qui
-     compte, ≈ en euros, « N comptes chez M prop firms », la composition du cycle (une barre au trait par firme, à
-     sa couleur), « Tout le plan » en colonnes quand il y a plusieurs cycles, puis six instruments à filets
-     (comptes, remise, resets, activations, HT / TVA, durée des abonnements − / +) ;
-   - le panier #cy2-pan : une bande de verre par ligne (logo, firme, formule · taille, quantité − / +, total et
-     détail, ×) ; un panier vide fait du pupitre une invitation (« Voir les prop firms ») ;
-   - les prop firms (#sim-cartes) : une plaque par firme (liseré du haut à sa couleur, rang en filigrane, formules
-     en rail ou en liste maison, tailles au prix du comparateur en vert, code promo en verre doré, quantité, ce
-     que la taille engage, ce que la firme pèse dans le cycle), inclinée vers la souris avec un projecteur ;
+   La page « Cycles » (vue sim), au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13 octobre 2026).
+   Avec le nouveau design, renderSim dessine ici :
+   - l'en-tête de la page, puis le pupitre #cy2-salle (dans #sim-hero) : les cycles en sélecteur segmenté (les
+     mêmes .cyc-tabs .cyc-t qu'avant : glisser-déposer, Alt+← →, Renommer, Supprimer), le total du cycle en grand
+     qui compte, ≈ en euros, « N comptes chez M prop firms », la composition du cycle (une barre pleine et grise par
+     firme — un coût n'est ni un gain ni une perte —, le logo de la firme dit qui elle est), « Tout le plan » en
+     colonnes quand il y a plusieurs cycles, puis six instruments à filets (comptes, remise, resets, activations,
+     HT / TVA, durée des abonnements − / +) ; le nom du cycle en mot géant, le seul de la page ;
+   - le panier #cy2-pan : une ligne de verre par achat (logo, firme, formule · taille, sa part du cycle sur la piste
+     d'Apple, quantité − / +, total et détail, ×) ; un panier vide fait du pupitre une invitation (« Voir les prop
+     firms ») ;
+   - les prop firms (#sim-cartes) : une carte d'Apple neutre par firme (plus de liseré, de lueur ni de rang en
+     filigrane à sa couleur : son logo suffit), formules en sélecteur segmenté ou en liste maison, tailles en
+     tuiles (la taille choisie sur le pouce gris d'Apple, le prix au vert du comparateur), code promo en verre doré,
+     quantité, ce que la taille engage, ce que la firme pèse dans le cycle ;
    - le plan, cycle par cycle (#sim-recap), quand il y a plusieurs cycles.
    Réinvestir ses payouts (outils/cycles/reinvest.js) s'y branche : la cagnotte, le plan proposé et ce que les payouts
    permettent entre l'en-tête et le pupitre (rvHautHTML), « Tes tranches » sous le panier (rvTranchesHTML), ce que le
@@ -19,7 +22,7 @@
    simSetActives, simCycle…, cpfPfSync à chaque affichage (ensureSimShape), l'ordre du comparateur (simGroupes).
    L'ancien thème garde son rendu (.sim-v1, renderSim d'origine). Préfixe cy2-, état CY2.
    Test : outils/tests/cycles.mjs (et cycdrag, pftout, pfcpf). */
-var CY2={entree:false,actif:'',tot:{},sig:{},vus:{},io:null,ancre:null,focus:null,survol:null,rendu:0};
+var CY2={entree:false,actif:'',tot:{},sig:{},vus:{},io:null,ancre:null,focus:null,rendu:0};
 
 function cy2V2(){return document.documentElement.classList.contains('v2')}
 function cy2Calme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
@@ -30,21 +33,16 @@ function cy2K(t){return '$'+Math.round((Number(t)||0)/1000)+'K'}
 function cy2Pl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function cy2Pct(v){return Math.round(v)+'\u00A0%'}
 function cy2Coul(nom){try{return window.jdFirmeCouleur?jdFirmeCouleur(nom):'#9AA0AA'}catch(e){return '#9AA0AA'}}
-/* La couleur d'une firme, toujours au trait. Une firme verte (Take Profit Trader, Lucid…) ou rouge prend la retenue du
-   liseré de la carte certificat (choix de l'utilisateur : « le vert que j'aime pas ») : trait et liseré à .45, petit
-   repère à .55, fond à .12, lueur à .17 — le vert pâle ne reste qu'aux chiffres. Les autres gardent leur éclat.
-   --fc la couleur, --fl le trait, --ff le fond, --fg la lueur, --fp un petit repère. Sur ces fonds teintés, le texte et
-   les icônes restent blancs (choix de l'utilisateur : « sinon ça fait trop de vert »). */
+/* La couleur d'une firme (--fc) ne va plus sur une bordure, un liseré, une lueur ni une barre (le style Apple : une
+   couleur d'identité, au plus dans une tuile d'icône). Elle ne sert qu'à la tuile du sigle d'une firme sans logo (--ft) ;
+   une firme verte ou rouge (Take Profit Trader, Lucid…) y prend le gris d'Apple : le vert dit un gain, le rouge une perte. */
 function cy2TeinteHex(hex){
   var m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex||''));
   var r=m?parseInt(m[1],16):161, g=m?parseInt(m[2],16):161, b=m?parseInt(m[3],16):166;
   var R=r/255,G=g/255,B=b/255, mx=Math.max(R,G,B), mn=Math.min(R,G,B), l=(mx+mn)/2, d=mx-mn, s=d?d/(1-Math.abs(2*l-1)):0, h=0;
   if(d){h=mx===R?((G-B)/d)%6:mx===G?(B-R)/d+2:(R-G)/d+4;h*=60;if(h<0)h+=360}
-  var sobre=s>.3&&((h>=95&&h<=170)||h>=338||h<=14);
-  var a=function(x){return 'rgba('+r+','+g+','+b+','+x+')'};
-  return '--fc:'+(m?'#'+m[1]+m[2]+m[3]:'#A1A1A6')+';--fl:'+a(sobre?.45:.78)+';--ff:'+a(sobre?.12:.15)+';--fg:'+a(sobre?.17:.24)+';--fp:'+a(sobre?.55:.9)
-    // une firme au vert : le prix et la remise en blanc sur sa carte (choix de l'utilisateur : jamais de vert sur du vert)
-    +(s>.3&&h>=95&&h<=170?';--cy-px:#F2F2F4':'');
+  var vr=s>.3&&((h>=95&&h<=170)||h>=338||h<=14), fc=m?'#'+m[1]+m[2]+m[3]:'#A1A1A6';
+  return '--fc:'+fc+';--ft:'+(vr||!m?'#3A3A3C':fc);
 }
 function cy2Teinte(nom){return cy2TeinteHex(cy2Coul(nom))}
 function cy2Sigle(nom){try{return window.jdFirmeSigle?jdFirmeSigle(nom):String(nom||'?').slice(0,2).toUpperCase()}catch(e){return '?'}}
@@ -69,7 +67,11 @@ var CY2_IC={
   tailles:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M17 14v6M14 17h6"/>',
   addition:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M12 12h4M8 16h2M12 16h4"/>',
   balance:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.5 2.5 0 0 0 5 0zM19 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
-  code:'<path d="M20.4 13.4l-7 7a2 2 0 0 1-2.8 0L3.5 13.3V3.5h9.8l7.1 7.1a2 2 0 0 1 0 2.8z"/><path d="M8 8.2h.01"/>'
+  code:'<path d="M20.4 13.4l-7 7a2 2 0 0 1-2.8 0L3.5 13.3V3.5h9.8l7.1 7.1a2 2 0 0 1 0 2.8z"/><path d="M8 8.2h.01"/>',
+  // « Le comparateur » : deux flèches qui se croisent (le symbole arrow_right_arrow_left du style Apple)
+  comparer:'<path d="M4 7.5h14.5M15 4l3.5 3.5L15 11"/><path d="M20 16.5H5.5M9 13l-3.5 3.5L9 20"/>',
+  // le bouton menu d'iOS : deux petits chevrons, l'un vers le haut, l'autre vers le bas
+  menu:'<path d="M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5"/>'
 };
 function cy2Ico(k,cls){return '<svg class="cy2-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CY2_IC[k]||'')+'</svg>'}
 
@@ -132,7 +134,7 @@ async function cy2Vider(){
 function cy2TeteHTML(D){
   return '<header class="cy2-tete"><div class="cy2-tete-t"><span class="cy2-sur">Prop firms</span><h1>Cycles</h1>'
     +'<p>Compose tes vagues d’achats, une à une : les prix viennent du comparateur et se mettent à jour tout seuls, abonnements, resets et activations compris.</p></div>'
-    +'<div class="cy2-tete-a"><button type="button" class="cy2-b2" onclick="switchView(\'comparateur\')">'+cy2Ico('balance')+'<span>Le comparateur</span></button></div></header>';
+    +'<div class="cy2-tete-a"><button type="button" class="cy2-b2" onclick="switchView(\'comparateur\')">'+cy2Ico('comparer')+'<span>Le comparateur</span></button></div></header>';
 }
 
 /* ══ Le pupitre ══ */
@@ -142,13 +144,11 @@ function cy2PastillesHTML(D){
     +'<span class="cyc-lbl">Cycles</span>'
     +'<div class="cyc-tabs" role="group" aria-label="Les cycles">'
     +L.map(function(c){
-      var K=c.id===D.C.P.id?D.C:panierCalc(c), on=c.id===act, F=cy2ParFirme(K);
-      var raie=K.net>0?'<i class="cy2-pil-r" aria-hidden="true">'+F.map(function(f){
-        return '<i style="'+cy2Teinte(f.nom)+';flex:'+Math.max(.04,f.total/K.net).toFixed(3)+'"></i>'}).join('')+'</i>':'';
+      var K=c.id===D.C.P.id?D.C:panierCalc(c), on=c.id===act;
       return '<button type="button" class="cyc-t'+(on?' on':'')+'" aria-pressed="'+on+'" data-cid="'+cy2E(c.id)+'" '
         +'onclick="simCycleAller(\''+cy2Js(c.id)+'\')" data-tip="Glisser pour déplacer · Alt+← → au clavier">'
         +'<b>'+cy2E(c.nom)+'</b>'
-        +'<em>'+(K.comptes?cy2Pl(K.comptes,'compte')+' · '+simFmt(K.net):'vide')+'</em>'+raie
+        +'<em>'+(K.comptes?cy2Pl(K.comptes,'compte')+' · '+simFmt(K.net):'vide')+'</em>'
       +'</button>';
     }).join('')
     +'</div>'
@@ -158,12 +158,14 @@ function cy2PastillesHTML(D){
       +(L.length>1?'<button type="button" class="cyc-ic ko" aria-label="Supprimer" data-tip="Supprimer ce cycle" onclick="simCycleSupprimer(\''+cy2Js(act)+'\')">'+cy2Ico('poubelle')+'</button>':'')
     +'</span></div>';
 }
+/* La composition du cycle : la barre de tout le cycle partagée par firme (des segments pleins et gris, séparés), puis une
+   ligne par firme — son logo, son nom, sa barre pleine, sa part. Un coût n'est ni un gain ni une perte : le gris d'Apple. */
 function cy2CompoHTML(D){
   var C=D.C, F=D.F, tot=C.net||1;
   var vis=F.length>6?F.slice(0,5):F, reste=F.slice(vis.length);
   var mx=Math.max.apply(null,F.map(function(f){return f.total}).concat([1]));
   var spec='<div class="cy2-spec" aria-hidden="true">'+F.map(function(f,i){
-    return '<i data-k="'+cy2E(f.nom)+'" style="'+cy2Teinte(f.nom)+';flex:'+Math.max(.012,f.total/tot).toFixed(4)+';--k:'+i+'"></i>'}).join('')+'</div>';
+    return '<i data-k="'+cy2E(f.nom)+'" style="flex:'+Math.max(.012,f.total/tot).toFixed(4)+';--k:'+i+'"></i>'}).join('')+'</div>';
   var ligne=function(f,i){
     return '<div class="cy2-co-r" data-k="'+cy2E(f.nom)+'" style="'+cy2Teinte(f.nom)+';--k:'+i+'">'
       +'<span class="cy2-co-lg">'+cy2LogoNom(f.nom,'cy2-lg')+'</span>'
@@ -183,18 +185,18 @@ function cy2CompoHTML(D){
         +'<span class="cy2-co-v"><b>'+simFmt(r.total)+'</b><em>'+cy2Pct(r.total/tot*100)+'</em></span></div>':'')
     +'</div></div>';
 }
+/* Tout le plan : une colonne par cycle, une barre pleine à la hauteur de ce qu'il coûte (le cycle affiché sur le pouce gris). */
 function cy2ColonnesHTML(D){
   if(!D.plan.length)return '';
   var tot=0, cpt=0, mx=0;
   D.plan.forEach(function(x){tot+=x.K.net;cpt+=x.K.comptes;mx=Math.max(mx,x.K.net)});
   var cols=D.plan.map(function(x,i){
     var on=x.c.id===D.C.P.id, h=mx>0?x.K.net/mx*100:0;
-    var seg=x.K.net>0?x.F.map(function(f){return '<i style="'+cy2Teinte(f.nom)+';flex:'+Math.max(.03,f.total/x.K.net).toFixed(4)+'"></i>'}).join(''):'';
     return '<button type="button" class="cy2-pc'+(on?' on':'')+(x.K.net>0?'':' vide')+'" style="--h:'+Math.max(x.K.net>0?6:0,h).toFixed(1)+'%;--k:'+i+'" '
       +'onclick="simCycleAller(\''+cy2Js(x.c.id)+'\')" aria-pressed="'+on+'" data-cy="pc:'+cy2E(x.c.id)+'" '
       +'aria-label="'+cy2E(x.c.nom+' · '+(x.K.comptes?cy2Pl(x.K.comptes,'compte')+' · '+simFmt(x.K.net):'vide')+(on?' · le cycle affiché':''))+'">'
       +'<span class="cy2-pc-v" data-v="'+x.K.net.toFixed(2)+'">'+(x.K.net>0?simFmt(x.K.net):'vide')+'</span>'
-      +'<span class="cy2-pc-t"><span class="cy2-pc-b">'+seg+'</span></span>'
+      +'<span class="cy2-pc-t">'+(x.K.net>0?'<span class="cy2-pc-b"></span>':'')+'</span>'
       +'<span class="cy2-pc-n">'+cy2E(x.c.nom)+'</span></button>';
   }).join('');
   return '<div class="cy2-plan">'
@@ -207,15 +209,12 @@ function cy2KHTML(cls,ico,lab,val,sub,viz,num){
     +'<b'+(num!=null?' data-v="'+(+num).toFixed(2)+'"':'')+'>'+val+'</b>'
     +(sub?'<small>'+sub+'</small>':'')+(viz||'')+'</div>';
 }
+/* Les six instruments : la remise (ce que les codes font économiser : le vert d'un gain) et les activations sur la piste
+   d'Apple (apProg : capsule opaque, la part faite pleine). */
 function cy2KsHTML(D){
-  var C=D.C, P=C.P;
-  // Comptes : un trait par compte, à la couleur de sa firme (40 au plus).
-  var traits=[];C.lignes.forEach(function(x){for(var i=0;i<x.l.n&&traits.length<40;i++)traits.push(cy2Teinte(x.f.nom).match(/--fp:[^;]+/)[0])});
-  var vC='<span class="cy2-k-tr" aria-hidden="true">'+traits.map(function(c,i){return '<i style="'+c+';--k:'+i+'"></i>'}).join('')+(C.comptes>40?'<em>+'+(C.comptes-40)+'</em>':'')+'</span>';
+  var C=D.C, P=C.P, piste=function(p,t){return typeof apProg==='function'?apProg(p,{t:t,h:6,cls:'cy2-k-j'}):''};
   var pr=C.brut>0?C.remise/C.brut*100:0;
-  var vR='<span class="cy2-k-j" aria-hidden="true"><i style="--l:'+Math.min(100,pr).toFixed(1)+'%"></i></span>';
-  var pa=D.nActivables?D.nAct/D.nActivables*100:0;
-  var vA='<span class="cy2-k-j" aria-hidden="true"><i style="--l:'+pa.toFixed(1)+'%"></i></span>';
+  var pa=D.nActivables?D.nAct/D.nActivables:0;
   var abo=D.recur
     ?'<div class="cy2-k ab"><span class="cy2-k-h"><i class="cy2-k-i">'+cy2Ico('calendrier')+'</i>Abonnements</span>'
       +'<div class="cy2-q cy2-q-mois" role="group" aria-label="Durée des abonnements">'
@@ -225,25 +224,25 @@ function cy2KsHTML(D){
       +'<small>'+cy2Pl(D.nFormules,'ligne')+' au mois</small></div>'
     :cy2KHTML('z','calendrier','Abonnements','Achat unique','aucun abonnement au mois');
   return '<div class="cy2-ks" data-carre>'
-    +cy2KHTML('','comptes','Comptes',simFmt(C.brut),cy2Pl(C.comptes,'compte')+(D.pack?' · tarif de pack':''),vC,C.brut)
-    +cy2KHTML(C.remise?'v':'z','remise','Remise',C.remise?'−'+simFmt(C.remise):'—',C.remise?cy2Pct(pr)+' du prix des comptes':(D.eco>=1?'codes déjà déduits':'aucune remise'),C.remise?vR:'',C.remise||null)
+    +cy2KHTML('','comptes','Comptes',simFmt(C.brut),cy2Pl(C.comptes,'compte')+(D.pack?' · tarif de pack':''),'',C.brut)
+    +cy2KHTML(C.remise?'v':'z','remise','Remise',C.remise?'−'+simFmt(C.remise):'—',C.remise?cy2Pct(pr)+' du prix des comptes':(D.eco>=1?'codes déjà déduits':'aucune remise'),C.remise?piste(Math.min(100,pr)/100,'pos'):'',C.remise||null)
     +cy2KHTML(C.resets?'':'z','reset','Resets',C.resets?simFmt(C.resets):'—',D.nRes?cy2Pl(D.nRes,'reset')+' prévu'+(D.nRes>1?'s':''):'aucun reset prévu','',C.resets||null)
-    +cy2KHTML(C.activ?'':'z','eclair','Activations',C.activ?simFmt(C.activ):'—',D.nActivables?D.nAct+' activé'+(D.nAct>1?'s':'')+' sur '+D.nActivables:'sans frais d’activation',D.nActivables?vA:'',C.activ||null)
+    +cy2KHTML(C.activ?'':'z','eclair','Activations',C.activ?simFmt(C.activ):'—',D.nActivables?D.nAct+' activé'+(D.nAct>1?'s':'')+' sur '+D.nActivables:'sans frais d’activation',D.nActivables?piste(pa,'neu'):'',C.activ||null)
     +cy2KHTML('','recu','HT / TVA',simFmt(C.ht),C.tva?'TVA '+simFmt(C.tva):'sans TVA','',C.ht)
     +abo
   +'</div>';
 }
 function cy2SalleHTML(D){
   var C=D.C, P=C.P, vide=!C.lignes.length;
-  var fond='<div class="cy2-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></div>';
-  var mot='<i class="cy2-s-mot" aria-hidden="true">'+cy2E(P.nom||'Panier')+'</i>';
+  // le nom du cycle en mot géant : sa taille suit sa longueur (--n), il tient toujours dans le pupitre
+  var nomM=String(P.nom||'Panier'), mot='<i class="cy2-s-mot" aria-hidden="true" style="--n:'+Math.max(4,nomM.length)+'">'+cy2E(nomM)+'</i>';
   var rail='<div class="cy2-s-rail">'+cy2PastillesHTML(D)+'</div>';
-  var lab='<span class="cy2-s-lab"><i class="cy2-live" aria-hidden="true"></i>'+cy2E(P.nom)+(vide?' · vide':' · ce qu’il te coûte')+(C.tva?'<em>TTC</em>':'')+'</span>';
+  var lab='<span class="cy2-s-lab">'+cy2E(P.nom)+(vide?' · vide':' · ce qu’il te coûte')+(C.tva?'<em>TTC</em>':'')+'</span>';
   if(vide){
     var pas=[['firme','Choisis une prop firm','et sa formule, plus bas : les prix sont ceux du comparateur.'],
       ['tailles','Une taille, puis +','chaque + ajoute un compte de cette taille au cycle.'],
       ['addition','L’addition se fait seule','abonnements, resets, activations et TVA compris, en dollars et en euros.']];
-    return '<section class="cy2-salle t-vide" id="cy2-salle" data-casse="non">'+fond+mot+rail
+    return '<section class="cy2-salle t-vide" id="cy2-salle" data-casse="non">'+mot+rail
       +'<div class="cy2-s-haut">'
         +'<div class="cy2-s-g">'+lab
           +'<b class="cy2-s-titre">Ton panier est vide</b>'
@@ -251,7 +250,7 @@ function cy2SalleHTML(D){
           +'<span class="cy2-s-act"><button type="button" class="cy2-b1" onclick="cy2AllerFirmes()" data-cy="aller">'+cy2Ico('bas')+'<span>Voir les prop firms</span></button></span>'
         +'</div>'
         +'<div class="cy2-s-d">'
-          +'<div class="cy2-pas">'+pas.map(function(e,i){return '<div class="cy2-pa" style="--k:'+i+'"><span class="cy2-pa-n">0'+(i+1)+'</span><span class="cy2-pa-i">'+cy2Ico(e[0])+'</span><b>'+e[1]+'</b><em>'+e[2]+'</em></div>'}).join('')+'</div>'
+          +'<div class="cy2-pas">'+pas.map(function(e,i){return '<div class="cy2-pa" style="--k:'+i+'"><span class="cy2-pa-i">'+cy2Ico(e[0])+'</span><b>'+e[1]+'</b><em>'+e[2]+'</em></div>'}).join('')+'</div>'
         +'</div>'
       +'</div>'+cy2ColonnesHTML(D)+'</section>';
   }
@@ -264,7 +263,7 @@ function cy2SalleHTML(D){
     +(typeof rvCouvHTML==='function'?rvCouvHTML(D):'')
     +'<span class="cy2-s-act"><button type="button" class="cy2-b1" onclick="cy2AllerFirmes()" data-cy="aller">'+cy2Ico('plus')+'<span>Ajouter des comptes</span></button></span>'
   +'</div>';
-  return '<section class="cy2-salle" id="cy2-salle" data-casse="non">'+fond+mot+rail
+  return '<section class="cy2-salle" id="cy2-salle" data-casse="non">'+mot+rail
     +'<div class="cy2-s-haut">'+g+'<div class="cy2-s-d">'+cy2CompoHTML(D)+'</div></div>'
     +cy2ColonnesHTML(D)
     +cy2KsHTML(D)
@@ -282,10 +281,12 @@ function cy2LigneHTML(x,i,C){
   if(x.activ)det.push(simFmt(x.activ)+' d’activation');
   if(x.tva)det.push('TVA '+simFmt(x.tva));
   var part=C.net>0?x.total/C.net*100:0;
+  // sa part du cycle : la piste d'Apple, grise (un coût n'est ni un gain ni une perte)
+  var piste=typeof apProg==='function'?apProg(part/100,{t:'neu',h:6}):'<span></span>';
   return '<div class="cy2-li" style="'+cy2Teinte(x.f.nom)+';--k:'+i+'" data-cy-l="'+cy2E(x.l.firm+'|'+x.l.offre)+'">'
     +'<span class="cy2-li-lg">'+cy2LogoNom(x.f.nom,'cy2-lg')+'</span>'
     +'<div class="cy2-li-n"><b>'+cy2E(x.f.nom)+'</b><span>'+(x.f.gamme?cy2E(x.f.gamme)+' · ':'')+cy2K(x.o.taille)+'</span></div>'
-    +'<div class="cy2-li-pa" aria-hidden="true"><span><i style="--l:'+part.toFixed(1)+'%"></i></span><em>'+cy2Pct(part)+' du cycle</em></div>'
+    +'<div class="cy2-li-pa" aria-hidden="true">'+piste+'<em>'+cy2Pct(part)+' du cycle</em></div>'
     +cy2QteHTML(cle,x.l.n,'simQte(\''+k+'\',\''+o+'\',-1)','simQte(\''+k+'\',\''+o+'\',1)','Comptes '+x.f.nom+' '+cy2K(x.o.taille),'')
     +'<div class="cy2-li-p"><b>'+simFmt(x.total)+'</b><span>'+det.join(' · ')+'</span></div>'
     +'<button type="button" class="cy2-x" aria-label="Retirer '+cy2E(x.f.nom+' '+cy2K(x.o.taille))+' du panier" data-tip="Retirer du panier" '
@@ -345,7 +346,7 @@ function cy2CarteHTML(g,i,C,PARC){
   var gam=liste
     ?'<div class="cy2-f-gam liste"><select class="cy2-sel" aria-label="Type de compte" onchange="simPick(\''+nomJ+'\',this.value,null)">'+g.gammes.map(function(gg){
         return '<option value="'+cy2E(gg.k)+'"'+(gg.k===S.k?' selected':'')+'>'+cy2E(gg.f.gamme||'Gamme unique')+'</option>'}).join('')+'</select>'
-      +'<em>'+cy2Pl(g.gammes.length,'formule')+'</em></div>'
+      +'<em>'+cy2Pl(g.gammes.length,'formule')+'</em>'+cy2Ico('menu','cy2-f-chev')+'</div>'
     :'<div class="cy2-f-gam'+(g.gammes.length>1?'':' seule')+'" role="group" aria-label="Formule">'+g.gammes.map(function(gg){
         var on=gg.k===S.k;
         return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="simPick(\''+nomJ+'\',\''+cy2Js(gg.k)+'\',null)" data-cy="gam:'+cy2E(gg.k)+'">'+cy2E(gg.f.gamme||'Gamme unique')+'</button>'}).join('')+'</div>';
@@ -377,7 +378,6 @@ function cy2CarteHTML(g,i,C,PARC){
       +'</div>'
     :'<div class="cy2-f-vide">Aucune taille enregistrée pour cette formule</div>';
   return '<article class="cy2-f cpx-rv'+(siennes.length?' on':'')+'" data-casse="non" data-cy-f="'+cy2E(g.nom)+'" style="'+cy2Teinte(g.nom)+';--r:'+i+'">'
-    +'<span class="cy2-f-dec" aria-hidden="true"><i class="spot"></i><i class="rg">'+String(i+1).padStart(2,'0')+'</i></span>'
     +'<header class="cy2-f-h">'
       +(logo||'<span class="cy2-f-lg sig">'+cy2E(cy2Sigle(g.nom))+'</span>')
       +'<div class="cy2-f-t'+(g.nom.length>17?' long':'')+'"><b>'+cy2E(g.nom)+'</b><span>'+type+'</span></div>'
@@ -413,17 +413,11 @@ function cy2PlanHTML(D){
       +'<span class="cy2-pl-f">'+(logos||'<em>aucun compte</em>')+'</span>'
       +'<span class="cy2-pl-n">'+cy2Pl(x.K.comptes,'compte')+'</span>'
       +'<span class="cy2-pl-rm">'+(x.K.remise?'−'+simFmt(x.K.remise):'—')+'</span>'
-      +'<span class="cy2-pl-b" aria-hidden="true"><span style="--l:'+(mx>0?x.K.net/mx*100:0).toFixed(1)+'%">'+(x.K.net>0?x.F.map(function(f){
-        return '<i style="'+cy2Teinte(f.nom)+';flex:'+Math.max(.03,f.total/x.K.net).toFixed(4)+'"></i>'}).join(''):'')+'</span></span>'
+      // ce que le cycle coûte face au plus cher : la piste d'Apple, grise
+      +(typeof apProg==='function'?apProg(mx>0?x.K.net/mx:0,{t:'neu',h:6,cls:'cy2-pl-b'}):'<span class="cy2-pl-b"></span>')
       +'<b class="cy2-pl-v">'+simFmt(x.K.net)+'</b></div>';
   }).join('');
-  // Le liseré de la plaque : le spectre du plan entier, une couleur par firme.
-  var tous={};D.plan.forEach(function(x){x.F.forEach(function(f){tous[f.nom]=(tous[f.nom]||0)+f.total})});
-  var lis=Object.keys(tous).sort(function(a,b){return tous[b]-tous[a]}).map(function(n){
-    return '<i style="'+cy2Teinte(n)+';flex:'+Math.max(.02,tot>0?tous[n]/tot:0).toFixed(4)+'"></i>'}).join('');
   return '<section class="cy2-pl cpx-rv" id="cy2-plan" data-casse="non">'
-    +'<span class="cy2-pl-lis" aria-hidden="true">'+lis+'</span>'
-    +'<div class="cy2-pl-dec" aria-hidden="true"><i class="mot">Plan</i><i class="sol"></i></div>'
     +'<header class="cy2-st"><span class="cy2-st-i">'+cy2Ico('plan')+'</span><div class="cy2-st-t"><h2>Le plan, cycle par cycle</h2>'
       +'<em>Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.</em></div></header>'
     +'<div class="cy2-pl-th" aria-hidden="true"><span>Cycle</span><span>Ce qu’il contient</span><span>Comptes</span><span>Remise</span><span></span><span>Total</span></div>'
@@ -466,7 +460,6 @@ function cy2Rendre(){
   };
   if(maj.hero)cy2LierSalle(hero);
   if(maj.hero&&typeof rvLier==='function')rvLier(hero,entree);
-  if(maj.cartes)cy2LierCartes(cartes);
   cy2Reveler(entree);
   var calme=cy2Calme();
   if(!calme&&maj.hero){
@@ -488,9 +481,8 @@ function cy2Rendre(){
     if(e){var dy=cy2Haut(e)-rep.ancre.top;if(Math.abs(dy)>1)window.scrollBy(0,dy)}
   }
   CY2.ancre=null;
-  if(maj.cartes&&!calme)cy2GarderSurvol();
 }
-// La place d'un élément à l'écran, sans les inclinaisons ni le soulèvement au survol (offsetTop ignore les transformations).
+// La place d'un élément à l'écran (offsetTop ignore les transformations des animations d'arrivée).
 function cy2Haut(el){var y=0;for(var e=el;e;e=e.offsetParent)y+=e.offsetTop;return y-(window.scrollY||0)}
 // Le geste sous le doigt ou la souris, retenu juste avant le clic.
 document.addEventListener('pointerdown',function(e){
@@ -506,7 +498,8 @@ document.addEventListener('keydown',function(e){
   CY2.ancre={cle:t.getAttribute('data-cy'),top:cy2Haut(t),f:f?f.getAttribute('data-cy-f'):'',t:Date.now()};
 },true);
 
-/* Les liens du pupitre : le halo suit la souris, une ligne de la composition allume son segment. */
+/* Les liens du pupitre : une ligne de la composition allume son segment (les autres segments et lignes s'effacent dans leur
+   teinte sombre). Plus de halo qui suit la souris (le style Apple). */
 function cy2LierSalle(hero){
   var s=hero.querySelector('#cy2-salle');if(!s)return;
   var allume=function(k,on){s.querySelectorAll('.cy2-spec i,.cy2-co-r').forEach(function(e){if(e.getAttribute('data-k')===k)e.classList.toggle('lie',on)})};
@@ -517,32 +510,6 @@ function cy2LierSalle(hero){
   // Le cycle affiché reste en vue dans le rail quand les pastilles débordent (au téléphone).
   var tabs=s.querySelector('.cyc-tabs'), on=tabs&&tabs.querySelector('.cyc-t.on');
   if(tabs&&on&&tabs.scrollWidth>tabs.clientWidth+2)tabs.scrollLeft=Math.max(0,on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2);
-  if(cy2Calme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  s.addEventListener('pointermove',function(e){var r=s.getBoundingClientRect();
-    s.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));s.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3))});
-}
-/* Les plaques des firmes s'inclinent vers la souris, un projecteur les suit. */
-function cy2LierCartes(cartes){
-  if(cy2Calme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  cartes.querySelectorAll('.cy2-f').forEach(function(f){
-    f.addEventListener('pointermove',function(e){var q=f.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
-      var v={'--px':(px*100).toFixed(1)+'%','--py':(py*100).toFixed(1)+'%','--rx':((.5-py)*3.2).toFixed(2)+'deg','--ry':((px-.5)*4.4).toFixed(2)+'deg'};
-      for(var k in v)f.style.setProperty(k,v[k]);
-      CY2.survol={f:f.getAttribute('data-cy-f'),x:e.clientX,y:e.clientY,v:v}});
-    f.addEventListener('pointerleave',function(){f.style.removeProperty('--rx');f.style.removeProperty('--ry');f.classList.remove('cy2-sv');
-      if(CY2.survol&&CY2.survol.f===f.getAttribute('data-cy-f'))CY2.survol=null});
-  });
-}
-/* Redessinée sous la souris (un + dans la carte), la plaque garde son inclinaison et son soulèvement : elle ne
-   retombe pas pour se relever. Au premier mouvement, le survol du navigateur reprend la main. */
-function cy2GarderSurvol(){
-  var s=CY2.survol;if(!s)return;
-  var sous=document.elementFromPoint(s.x,s.y), f=sous&&sous.closest&&sous.closest('#sim-cartes .cy2-f');
-  if(!f||f.getAttribute('data-cy-f')!==s.f||f.style.getPropertyValue('--rx'))return;
-  for(var k in s.v)f.style.setProperty(k,s.v[k]);
-  f.classList.add('cy2-sv');
-  document.addEventListener('pointermove',function(e){var g=e.target&&e.target.closest&&e.target.closest('.cy2-f');
-    f.classList.remove('cy2-sv');if(g!==f){f.style.removeProperty('--rx');f.style.removeProperty('--ry')}},{once:true,capture:true});
 }
 /* Les plaques paraissent quand on les voit (IntersectionObserver → .vu) ; celles déjà vues ne rejouent pas.
    Le crochet .cpx-rv est celui des guides du comparateur : les tests de la maison font paraître .cpx-rv. */
@@ -572,8 +539,8 @@ function cy2Voir(el,delai){
   el.classList.add('vu','cy2-a');
   clearTimeout(el._cy2T);el._cy2T=setTimeout(function(){if(el.isConnected){el.classList.remove('cy2-a');el.classList.add('fini')}},(delai||0)+1700);
 }
-/* L'arrivée (entrée sur la page) et le changement de cycle (la page se retourne dans le sens du cycle choisi) :
-   le mot se resserre, le sol se pose, les barres poussent, les chiffres comptent, le panier arrive en cascade. */
+/* L'arrivée (entrée sur la page) et le changement de cycle (le pupitre glisse dans le sens du cycle choisi) : le mouvement
+   d'Apple — les barres poussent, les pistes se remplissent, les chiffres comptent, le panier arrive en fondu. */
 function cy2Animer(vue,cls,duree,hero,de){
   var C=cls.split(' ');
   vue.classList.remove('cy2-anim','cy2-tourne','cy2-tourne-d','cy2-tourne-g');void vue.offsetWidth;
@@ -624,7 +591,7 @@ function cy2Nettoyer(){
     try{return cy2Rendre()}catch(e){console.warn('cycles',e);cy2Nettoyer();return oR.apply(this,arguments)}
   };
   if(typeof oS==='function')window.switchView=function(v){
-    if(v==='sim'&&(typeof currentView==='undefined'||currentView!=='sim')){CY2.entree=true;CY2.survol=null}
+    if(v==='sim'&&(typeof currentView==='undefined'||currentView!=='sim'))CY2.entree=true;
     return oS.apply(this,arguments);
   };
   if(typeof oD==='function')window.simCycleSupprimer=async function(id){

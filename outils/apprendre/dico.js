@@ -1,10 +1,14 @@
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — le lexique du trader et le coin apprentissage
    (vue « dico », hôte #dico, données DICO_TERMES de lexique.js)
-   En haut un pupitre (mot « LEXIQUE » géant en contour, sol, halo qui
-   suit la souris) : le titre, la recherche (#dc2-q, liste .dc2-res :
-   flèches, Entrée, Échap), le terme du jour (un par jour de Paris) et
-   cinq instruments (appris, à revoir, série, meilleur quiz, favoris).
+   Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13
+   octobre 2026) : cartes de verre neutres, la couleur d'une catégorie
+   seulement dans sa tuile d'icône ou son point, vert et rouge pleins
+   seulement pour juste / faux (« Je savais », « À revoir », le quiz).
+   En haut un pupitre (le mot « LEXIQUE » géant, le seul de la page) :
+   le titre, la recherche (#dc2-q, liste .dc2-res : flèches, Entrée,
+   Échap), le terme du jour (un par jour de Paris) et cinq instruments
+   (appris, à revoir, série, meilleur quiz, favoris).
    Puis les catégories en pastilles, l'index A → Z, les termes en cartes ;
    une fiche s'ouvre en panneau latéral (#dc2-fiche, bas d'écran au
    téléphone) : définition, exemple, termes liés, « Dans Minotor ».
@@ -160,9 +164,9 @@ function dicoRendre(){
 function dicoSquelette(h){
   h.dataset.pret='1';
   h.innerHTML='<section class="dc2-salle" id="dc2-salle" aria-label="Le lexique du trader">'
-    +'<div class="dc2-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i><b class="dc2-s-mot">LEXIQUE</b></div>'
+    +'<div class="dc2-s-fond" aria-hidden="true"><b class="dc2-s-mot">LEXIQUE</b></div>'
     +'<div class="dc2-s-g">'
-      +'<div class="dc2-sur"><i class="dc2-live"></i>Apprendre · <span id="dc2-nb"></span></div>'
+      +'<div class="dc2-sur">Apprendre · <span id="dc2-nb"></span></div>'
       +'<h1>Le dictionnaire du trader</h1>'
       +'<p class="dc2-s-p">Les mots des prop firms, des futures et du marché, expliqués simplement, avec des exemples chiffrés. Puis des cartes mémoire et un quiz pour les retenir.</p>'
       +'<div class="dc2-q">'+dicoIco('loupe')
@@ -191,34 +195,35 @@ function dicoSquelette(h){
   q.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==q)dicoResFermer()},120)});
   h.addEventListener('click',dicoClic);
   h.addEventListener('keydown',dicoToucheHote);
-  var s=h.querySelector('#dc2-salle');
-  s.addEventListener('pointermove',function(e){
-    if(dicoCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-    var r=s.getBoundingClientRect();s.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));s.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
-  });
 }
 
 /* Le pupitre : le terme du jour et les instruments. */
 function dicoHautMaj(){
   var a=dicoD(), t=dicoDuJour(), c=dicoCat(t.c), n=DICO_TERMES.length;
-  var s=document.getElementById('dc2-salle');s.style.setProperty('--t',dicoRgb(c.c));
   document.getElementById('dc2-nb').textContent=n+' termes';
   var fav=dicoEstFav(t.i);
   document.getElementById('dc2-jour').setAttribute('style',dicoStyle(t));
   document.getElementById('dc2-jour').innerHTML='<div class="dc2-j-h"><span class="dc2-j-sur">'+dicoIco('calendrier')+'Le terme du jour · '+dicoE(dicoJourLib(dicoAuj()))+'</span>'
       +dicoFavBtn(t.i,fav)+'</div>'
-    +'<span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span>'
+    +dicoCatLib(c)
     +'<b class="dc2-j-t">'+dicoT(t.t)+'</b>'+(t.en?'<em class="dc2-j-en">'+dicoT(t.en)+'</em>':'')
     +'<p class="dc2-j-d">'+dicoT(t.d)+'</p>'
     +'<button type="button" class="dc2-btn clair" data-ouvrir="'+t.i+'">Lire la fiche'+dicoIco('fleche')+'</button>';
   var ap=dicoAppris(), dus=dicoDus('tous').length, se=dicoSerieVue(), q=a.quiz;
   var k=function(cls,lab,val,sous,extra){return '<div class="dc2-k '+cls+'"><span>'+lab+'</span><b>'+val+'</b>'+(extra||'')+'<em>'+sous+'</em></div>'};
   document.getElementById('dc2-ks').innerHTML=
-    k('appris','Termes appris',ap+'<small>/'+n+'</small>','Sus '+DICO_APPRIS+' fois de suite','<i class="dc2-k-b"><u style="width:'+Math.round(ap/n*100)+'%"></u></i>')
+    k('appris','Termes appris',ap+'<small>/'+n+'</small>','Sus '+DICO_APPRIS+' fois de suite',dicoPiste(ap/n,'dc2-k-b'))
    +k('revoir','À revoir aujourd’hui',dus,dus?'Les cartes qui reviennent':'Rien d’urgent')
    +k('serie','Série',se+'<small> '+(se>1?'jours':'jour')+'</small>',(a.serie.max?'Record '+dicoPlur(a.serie.max,'jour'):'Un peu chaque jour'))
    +k('quiz','Meilleur quiz',(q.faits?(q.meilleur||0):'—')+'<small>/10</small>',q.faits?dicoPlur(q.faits,'quiz fait','quiz faits'):'Pas encore tenté')
    +k('favs','Favoris',a.favs.filter(dicoTerme).length,'Tes termes étoilés');
+}
+/* La catégorie d'un terme : sa tuile d'icône (le symbole à la couleur de la catégorie, sur le gris d'Apple) et son nom en gris. */
+function dicoCatLib(c){return '<span class="dc2-pil" style="--c:'+c.c+'"><span class="dc2-ct">'+dicoIco(c.ic)+'</span>'+dicoE(c.n)+'</span>'}
+/* La piste de progression d'Apple (apProg du socle) : opaque, la part faite pleine et grise. */
+function dicoPiste(p,cls){
+  if(typeof apProg==='function')return apProg(p,{t:'neu',h:4,cls:cls});
+  return '<i class="ap-pg '+(cls||'')+'" style="--p:'+Math.round(Math.max(0,Math.min(1,p))*100)+'%"><i></i></i>';
 }
 function dicoFavBtn(id,on,cls){
   return '<button type="button" class="dc2-fav'+(cls?' '+cls:'')+'" data-fav="'+id+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'" data-tip="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'">'+dicoIco('etoile')+'</button>';
@@ -228,7 +233,7 @@ function dicoNavMaj(){
   var nb={tous:DICO_TERMES.length};DICO_TERMES.forEach(function(t){nb[t.c]=(nb[t.c]||0)+1});
   var nf=dicoD().favs.filter(dicoTerme).length;
   var b=function(k,lab,n,st,ic){var on=k==='_fav'?DICO.fav:(!DICO.fav&&DICO.cat===k);
-    return '<button type="button" class="dc2-cat" data-cat="'+k+'" aria-pressed="'+on+'"'+(st?' style="'+st+'"':'')+'>'+(ic||'<i class="dc2-pt"></i>')+'<span>'+lab+'</span><b>'+n+'</b></button>'};
+    return '<button type="button" class="dc2-cat" data-cat="'+k+'" aria-pressed="'+on+'"'+(st?' style="'+st+'"':'')+'>'+(ic||'<span class="dc2-pt"></span>')+'<span>'+lab+'</span><b>'+n+'</b></button>'};
   document.getElementById('dc2-cats').innerHTML=b('tous','Tous',nb.tous,'',dicoIco('livre'))
     +DICO_CATS.map(function(c){return b(c.k,c.n,nb[c.k]||0,'--c:'+c.c+';--cr:'+dicoRgb(c.c))}).join('')
     +b('_fav','Favoris',nf,'',dicoIco('etoile'));
@@ -242,7 +247,7 @@ function dicoCarteHTML(t,i){
   var c=dicoCat(t.c),fav=dicoEstFav(t.i);
   return '<article class="dc2-c" data-id="'+t.i+'" style="'+dicoStyle(t)+';--i:'+Math.min(i,30)+'">'
     +'<button type="button" class="dc2-c-o" data-ouvrir="'+t.i+'" aria-label="Ouvrir la fiche : '+dicoE(t.t)+'">'
-      +'<span class="dc2-c-cat"><i class="dc2-pt"></i>'+dicoE(c.n)+'</span>'
+      +'<span class="dc2-c-cat"><span class="dc2-pt"></span>'+dicoE(c.n)+'</span>'
       +'<b class="dc2-c-t">'+dicoMarque(t.t,DICO.q)+'</b>'+(t.en?'<em class="dc2-c-en">'+dicoMarque(t.en,DICO.q)+'</em>':'')
       +'<span class="dc2-c-d">'+dicoT(dicoPhrase1(t.d))+'</span>'
     +'</button>'+dicoFavBtn(t.i,fav)+'</article>';
@@ -285,7 +290,7 @@ function dicoResMaj(){
   if(DICO.sel>=l.length)DICO.sel=l.length-1;
   r.innerHTML=l.length?l.map(function(t,i){var c=dicoCat(t.c);
       return '<div class="dc2-r'+(i===DICO.sel?' sel':'')+'" role="option" id="dc2-r-'+i+'" aria-selected="'+(i===DICO.sel)+'" data-ouvrir="'+t.i+'" style="'+dicoStyle(t)+'">'
-        +'<i class="dc2-pt"></i><b>'+dicoMarque(t.t,DICO.q)+'</b>'+(t.en?'<em>'+dicoMarque(t.en,DICO.q)+'</em>':'')+'<span>'+dicoE(c.n)+'</span></div>'}).join('')
+        +'<span class="dc2-pt"></span><b>'+dicoMarque(t.t,DICO.q)+'</b>'+(t.en?'<em>'+dicoMarque(t.en,DICO.q)+'</em>':'')+'<span class="dc2-r-c">'+dicoE(c.n)+'</span></div>'}).join('')
     :'<div class="dc2-r-vide">Aucun terme ne correspond.</div>';
   r.hidden=false;q.setAttribute('aria-expanded','true');
   if(DICO.sel>=0)q.setAttribute('aria-activedescendant','dc2-r-'+DICO.sel);else q.removeAttribute('aria-activedescendant');
@@ -378,17 +383,16 @@ function dicoOuvrir(id,depuis){
     :(cr.n||0)>0?'Sue une fois. Elle revient '+(cr.prochain<=auj?'aujourd’hui':'le '+dicoJourLib(cr.prochain,{day:'numeric',month:'long'}))+'.'
     :'À revoir : elle revient dans tes prochaines cartes.';
   var m=t.m&&DICO_MINOTOR[t.m];
-  p.innerHTML='<header class="dc2-p-h"><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span>'
+  p.innerHTML='<header class="dc2-p-h">'+dicoCatLib(c)
       +'<span class="dc2-p-pos">'+(pos+1)+' / '+liste.length+'</span>'
       +'<button type="button" class="dc2-x" data-fermer aria-label="Fermer la fiche">'+dicoIco('croix')+'</button></header>'
     +'<div class="dc2-p-b">'
-      +'<div class="dc2-p-mot" aria-hidden="true">'+dicoE(t.t)+'</div>'
       +'<h2 id="dc2-p-t" tabindex="-1">'+dicoT(t.t)+'</h2>'+(t.en?'<em class="dc2-p-en">En anglais : '+dicoT(t.en)+'</em>':'')
       +'<p class="dc2-p-d">'+dicoT(t.d)+'</p>'
       +(t.x?'<div class="dc2-ex"><span>Exemple</span><p>'+dicoT(t.x)+'</p></div>':'')
       +((t.l||[]).length?'<div class="dc2-p-s"><h3>Termes liés</h3><div class="dc2-lies">'+t.l.map(function(i){var u=dicoTerme(i);if(!u)return '';var uc=dicoCat(u.c);
-          return '<button type="button" class="dc2-lie" data-lie="'+i+'" style="'+dicoStyle(u)+'"><i class="dc2-pt"></i>'+dicoT(u.t)+'</button>'}).join('')+'</div></div>':'')
-      +(m?'<div class="dc2-p-s"><h3>Dans Minotor</h3><button type="button" class="dc2-go" data-go="'+t.m+'"><span class="dc2-tuile">'+dicoIco(DICO_MIC[t.m]||'livre')+'</span><span><b>'+dicoE(m[0])+'</b><small>La notion y sert : ouvre-le</small></span>'+dicoIco('fleche')+'</button></div>':'')
+          return '<button type="button" class="dc2-lie" data-lie="'+i+'" style="'+dicoStyle(u)+'"><span class="dc2-pt"></span>'+dicoT(u.t)+'</button>'}).join('')+'</div></div>':'')
+      +(m?'<div class="dc2-p-s"><h3>Dans Minotor</h3><button type="button" class="dc2-go" data-go="'+t.m+'"><span class="dc2-tuile">'+dicoIco(DICO_MIC[t.m]||'livre')+'</span><span><b>'+dicoE(m[0])+'</b><small>La notion y sert : ouvre-le</small></span>'+dicoIco('droite')+'</button></div>':'')
       +'<div class="dc2-p-s"><h3>Ta carte mémoire</h3><p class="dc2-p-mc">'+dicoIco('cartes')+dicoE(etat)+'</p></div>'
     +'</div>'
     +'<footer class="dc2-p-f"><button type="button" class="dc2-btn sm" data-pas="-1" aria-label="Terme précédent"'+(pos<=0?' disabled':'')+'>'+dicoIco('gauche')+'<span>Précédent</span></button>'
@@ -434,7 +438,7 @@ function dicoFicheTouche(e){
 /* ══════ Le coin apprentissage : les paquets ══════ */
 function dicoDeckRail(qui,cur){
   var nb={};DICO_TERMES.forEach(function(t){nb[t.c]=(nb[t.c]||0)+1});
-  var b=function(k,lab,st){return '<button type="button" class="dc2-dk" data-deck="'+qui+'" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(st?' style="'+st+'"':'')+'><i class="dc2-pt"></i>'+dicoE(lab)+'</button>'};
+  var b=function(k,lab,st){return '<button type="button" class="dc2-dk" data-deck="'+qui+'" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(st?' style="'+st+'"':'')+'><span class="dc2-pt"></span>'+dicoE(lab)+'</button>'};
   return '<div class="dc2-dks" role="group" aria-label="Le paquet">'+b('tous','Tout le lexique')+DICO_CATS.map(function(c){return b(c.k,c.n,'--c:'+c.c+';--cr:'+dicoRgb(c.c))}).join('')+'</div>';
 }
 function dicoDeck(qui,v){
@@ -461,17 +465,17 @@ function dicoMcMaj(){
   if(M.fini){
     var tot=M.sus+M.rev;
     h.innerHTML=tete+'<div class="dc2-mc-fin">'
-      +(M.vide?'<span class="dc2-tuile gr">'+dicoIco('coche')+'</span><b>Tout est à jour dans ce paquet</b><span>Aucune carte à revoir ni à découvrir aujourd’hui. Reviens demain, ou choisis un autre paquet.</span>'
+      +(M.vide?'<span class="dc2-tuile">'+dicoIco('coche')+'</span><b>Tout est à jour dans ce paquet</b><span>Aucune carte à revoir ni à découvrir aujourd’hui. Reviens demain, ou choisis un autre paquet.</span>'
         :dicoAnneauHTML(M.sus,tot,'sues')+'<b>Série terminée</b><span>'+dicoPlur(M.sus,'carte sue','cartes sues')+', '+dicoPlur(M.rev,'à revoir','à revoir')+'. Les cartes sues reviendront plus tard, les autres très vite.</span>')
       +'<button type="button" class="dc2-btn clair" data-mc="encore">'+dicoIco('retourner')+'Une autre série</button></div>';
     return;
   }
   var id=M.file[M.i],t=dicoTerme(id),c=dicoCat(t.c),cr=dicoD().cartes[id];
-  var bande='<div class="dc2-mc-pr" aria-hidden="true"><i style="width:'+Math.round(M.i/n*100)+'%"></i></div>'
+  var bande='<div class="dc2-mc-pr" aria-hidden="true">'+dicoPiste(M.i/n)+'</div>'
     +'<div class="dc2-mc-et"><span>Carte '+(M.i+1)+' sur '+n+'</span><span>'+(!cr?'Nouvelle':(cr.n||0)>0?'Sue '+dicoPlur(cr.n,'fois'):'À revoir')+'</span></div>';
   var carte='<div class="dc2-mc-sc"><button type="button" class="dc2-mc-c'+(M.ret?' ret':'')+(M.entre&&!dicoCalme()?' entre':'')+'" id="dc2-mc-c" data-mc="tourner" style="'+dicoStyle(t)+'" aria-pressed="'+M.ret+'" aria-label="'+(M.ret?'Définition de '+dicoE(t.t)+'. Retourner la carte':'Terme : '+dicoE(t.t)+'. Retourner pour voir la définition')+'">'
       +'<span class="dc2-mc-in">'
-        +'<span class="dc2-mc-f recto"><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span><b>'+dicoT(t.t)+'</b>'+(t.en?'<em>'+dicoT(t.en)+'</em>':'')+'<small>'+dicoIco('retourner')+'Retourne la carte pour voir la définition</small></span>'
+        +'<span class="dc2-mc-f recto">'+dicoCatLib(c)+'<b>'+dicoT(t.t)+'</b>'+(t.en?'<em>'+dicoT(t.en)+'</em>':'')+'<small>'+dicoIco('retourner')+'Retourne la carte pour voir la définition</small></span>'
         +'<span class="dc2-mc-f verso"><span class="dc2-mc-vt">'+dicoT(t.t)+'</span><span class="dc2-mc-vd">'+dicoT(t.d)+'</span>'+(t.x?'<span class="dc2-mc-vx">'+dicoT(t.x)+'</span>':'')+'</span>'
       +'</span></button></div>';
   var act=M.ret?'<div class="dc2-mc-act"><button type="button" class="dc2-btn rev" data-mc="revoir">'+dicoIco('retourner')+'À revoir</button><button type="button" class="dc2-btn sus" data-mc="savais">'+dicoIco('coche')+'Je savais</button></div>'
@@ -510,12 +514,15 @@ function dicoMcAction(k){
     if(n)n.focus({preventScroll:true});
   }
 }
+/* L'anneau d'Activité d'Apple (apAnneau du socle) : la part juste (ou sue) en vert, la part fausse (ou à revoir) en rouge,
+   séparées, bouts ronds ; le score au centre, en blanc. */
 function dicoAnneauHTML(v,tot,lib){
-  var p=tot?v/tot:0,r=34,C=2*Math.PI*r;
-  return '<span class="dc2-an" style="--p:'+p.toFixed(3)+'"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="f" cx="40" cy="40" r="'+r+'"/>'
-    +'<circle class="v" cx="40" cy="40" r="'+r+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 40 40)"/></svg>'
-    +'<b>'+v+'<small>/'+tot+'</small></b><em>'+dicoE(lib)+'</em></span>';
+  var c='<b>'+v+'<small>/'+tot+'</small></b><em>'+dicoE(lib)+'</em>';
+  if(typeof apAnneau==='function')return apAnneau(tot?[{v:v,t:'pos'},{v:tot-v,t:'neg'}]:[],{ep:10,w:112,cls:'dc2-an',c:c,lib:v+' sur '+tot+' '+lib});
+  return '<span class="dc2-an"><b>'+v+'<small>/'+tot+'</small></b><em>'+dicoE(lib)+'</em></span>';
 }
+/* La marque d'une réponse : le rond plein d'Apple, vert et coche (juste) ou rouge et croix (faux), le symbole en blanc. */
+function dicoMarqueRep(ok,cls){return '<span class="dc2-rep '+(ok?'ok':'ko')+(cls?' '+cls:'')+'" aria-hidden="true">'+dicoIco(ok?'coche':'croix')+'</span>'}
 
 /* ══════ Le quiz ══════ */
 function dicoQzLancer(){
@@ -559,11 +566,11 @@ function dicoQzMaj(){
     var faux=Q.qs.filter(function(q){return q.ops[q.rep]!==q.id});
     var msg=Q.score===10?'Sans faute. Le lexique n’a plus de secret pour toi.':Q.score>=8?'Très solide : relis les quelques corrections.':Q.score>=5?'Une bonne base. Les corrections ci-dessous t’aident à finir le travail.':'Le lexique t’attend : relis les fiches corrigées, puis retente.';
     h.innerHTML=tete+crans+'<div class="dc2-qz-fin">'+dicoAnneauHTML(Q.score,10,'justes')
-      +'<div><b>'+(Q.record?'<span class="dc2-rec">Nouveau record</span>':'')+dicoE(msg)+'</b>'
+      +'<div><b>'+(Q.record?'<span class="dc2-rec ap-badge">Nouveau record</span>':'')+dicoE(msg)+'</b>'
       +'<div class="dc2-qz-fa"><button type="button" class="dc2-btn clair" data-qz="lancer">'+dicoIco('retourner')+'Rejouer</button>'
       +(faux.length?'<button type="button" class="dc2-btn" data-qz="erreurs">'+dicoIco('cartes')+'Revoir mes erreurs en cartes</button>':'')+'</div></div></div>'
       +'<ol class="dc2-corr">'+Q.qs.slice().sort(function(x,y){return (x.ops[x.rep]===x.id)-(y.ops[y.rep]===y.id)}).map(function(q){var t=dicoTerme(q.id),ok=q.ops[q.rep]===q.id,mauv=dicoTerme(q.ops[q.rep]);
-        return '<li class="'+(ok?'ok':'ko')+'"><span class="dc2-corr-i">'+dicoIco(ok?'coche':'croix')+'</span><div><button type="button" class="dc2-corr-t" data-ouvrir="'+t.i+'">'+dicoT(t.t)+'</button>'
+        return '<li class="'+(ok?'ok':'ko')+'">'+dicoMarqueRep(ok,'dc2-corr-i')+'<div><button type="button" class="dc2-corr-t" data-ouvrir="'+t.i+'">'+dicoT(t.t)+'</button>'
           +(ok?'':'<small>Tu as répondu « '+dicoT(q.type==='def'?mauv.t:dicoPhrase1(mauv.d))+' »</small>')
           +'<p>'+dicoT(dicoPhrase1(t.d))+'</p></div></li>'}).join('')+'</ol>';
     return;
@@ -574,15 +581,15 @@ function dicoQzMaj(){
   var ops='<div class="dc2-ops'+(q.type==='terme'?' longs':'')+'" role="group" aria-label="Les réponses">'+q.ops.map(function(o,k){var u=dicoTerme(o);
     var cl=rep?(o===q.id?' juste':(k===q.rep?' faux':' eteint')):'';
     return '<button type="button" class="dc2-op'+cl+'" data-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+(q.type==='def'?dicoT(u.t):dicoT(dicoPhrase1(u.d)))+'</span>'
-      +(rep&&o===q.id?dicoIco('coche'):rep&&k===q.rep?dicoIco('croix'):'')+'</button>'}).join('')+'</div>';
+      +(rep&&o===q.id?dicoMarqueRep(true):rep&&k===q.rep?dicoMarqueRep(false):'')+'</button>'}).join('')+'</div>';
   var ex='';
   if(rep){var ok=q.ops[q.rep]===q.id;
-    ex='<div class="dc2-qz-ex '+(ok?'ok':'ko')+'" role="status"><b>'+dicoIco(ok?'coche':'croix')+(ok?'Bonne réponse':'Pas tout à fait : c’était « '+dicoT(t.t)+' »')+'</b>'
+    ex='<div class="dc2-qz-ex '+(ok?'ok':'ko')+'" role="status"><b>'+dicoMarqueRep(ok)+(ok?'Bonne réponse':'Pas tout à fait : c’était « '+dicoT(t.t)+' »')+'</b>'
       +'<p><strong>'+dicoT(t.t)+'</strong> : '+dicoT(t.d)+'</p>'
       +'<div class="dc2-qz-fa"><button type="button" class="dc2-btn sm" data-ouvrir="'+t.i+'">'+dicoIco('livre')+'Voir la fiche</button>'
       +'<button type="button" class="dc2-btn clair" data-qz="suivante">'+(Q.i>=Q.qs.length-1?'Voir mon score':'Question suivante')+dicoIco('fleche')+'</button></div></div>';
   }
-  h.innerHTML=tete+crans+'<div class="dc2-qz-q'+(Q.entre&&!dicoCalme()?' entre':'')+'" style="'+dicoStyle(t)+'"><div class="dc2-qz-n"><span>Question '+(Q.i+1)+' sur '+Q.qs.length+'</span><span class="dc2-pil">'+dicoIco(c.ic)+dicoE(c.n)+'</span></div>'+enonce+ops+ex+'</div>';
+  h.innerHTML=tete+crans+'<div class="dc2-qz-q'+(Q.entre&&!dicoCalme()?' entre':'')+'" style="'+dicoStyle(t)+'"><div class="dc2-qz-n"><span>Question '+(Q.i+1)+' sur '+Q.qs.length+'</span>'+dicoCatLib(c)+'</div>'+enonce+ops+ex+'</div>';
   Q.entre=false;
 }
 function dicoQzRepondre(k){
